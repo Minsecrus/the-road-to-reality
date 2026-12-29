@@ -1,17 +1,17 @@
 """Settlers module (docs/021 sections 3-5; ADR-015): flags, work tag, charge sheet, coins, market stall,
 value seeds, trader goods, tags, recipes, translations."""
 from trtr_gen import drops_self, item_model, lang, shapeless, tag, unlock, write
-from world_model_kit import CUTOUT, block_item, block_model, cuboid, facing_state, plane, round_solid
+from world_model_kit import CUTOUT, block_item, block_model, cuboid, facing_state, one_state, plane, ring, round_solid
 
 MC = 'minecraft:'
 
 # ---- items
-for name in ['work_tag', 'charge_sheet', 'coin', 'raw_coin_mold', 'coin_mold', 'work_order']:
+for name in ['work_tag', 'charge_sheet', 'coin', 'raw_coin_mold', 'coin_mold', 'work_order', 'blueprint', 'copper_ring']:
     item_model(name)
 
 # ---- flags: a banner on a crossbar; the cloth's texture tells the kinds apart. FACING is the way the player looked
 # when putting it down, so the cloth hangs on the south side of the pole.
-FLAGS = ['storage_flag', 'gather_flag', 'field_flag', 'forest_flag', 'heap_flag']
+FLAGS = ['storage_flag', 'gather_flag', 'field_flag', 'forest_flag', 'heap_flag', 'mine_flag', 'quarry_flag', 'route_flag']
 BANNER = [cuboid([7, 0, 7], [9, 15.5, 9], 'pole'), cuboid([6.5, 0, 6.5], [9.5, 1, 9.5], 'pole'), cuboid([6.5, 15, 6.5], [9.5, 16, 9.5], 'pole'),
           cuboid([1.5, 13, 9], [14.5, 14, 10], 'pole', uv={'side': [0, 0, 1, 13], 'end': [0, 0, 1, 13], 'east': [0, 0, 1, 1], 'west': [0, 0, 1, 1]},
                  turn={'north': 90, 'south': 90, 'end': 90})]
@@ -45,6 +45,35 @@ facing_state('market_stall')
 block_item('market_stall')
 drops_self('market_stall')
 
+# ---- plain cubes: the mason's ashlar and the three grades of road
+CUBES = ['ashlar', 'packed_earth_road', 'gravel_road', 'stone_slab_road']
+for name in CUBES:
+    write(f'assets/trtr/models/block/{name}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}})
+    one_state(name)
+    block_item(name)
+    drops_self(name)
+
+# ---- posts: the mooring post is a bare bollard with a rope turn; the infirmary and school signs carry a board
+block_model('mooring_post', [cuboid([5, 0, 5], [11, 14, 11], 'post'), cuboid([4, 14, 4], [12, 16, 12], 'post'),
+                             cuboid([4.5, 8, 4.5], [11.5, 10, 11.5], 'rope', uv={'all': [0, 0, 7, 2]})],
+            {'post': 'mooring_post', 'rope': 'wooden_bucket_rope'}, particle='mooring_post')
+for name in ['infirmary_sign', 'school_sign']:
+    block_model(name, [cuboid([7, 0, 7], [9, 16, 9], 'post'), cuboid([1, 7, 6.5], [15, 15, 7], 'board', uv={
+        'north': [1, 1, 15, 9], 'south': [1, 1, 15, 9], 'east': [0, 1, 1, 9], 'west': [15, 1, 16, 9], 'end': [1, 0, 15, 1]})],
+                {'post': 'flag_pole', 'board': name}, particle='flag_pole')
+for name in ['mooring_post', 'infirmary_sign', 'school_sign']:
+    one_state(name)
+    block_item(name)
+    drops_self(name)
+
+# ---- well head: a low stone curb around an open shaft, two posts and a windlass bar over it
+block_model('well', [*ring(0, 0, 16, 16, 0, 12, 3, side='curb', inner='curb', top='curb', bottom='curb'),
+                     cuboid([0, 12, 7], [2, 16, 9], 'post'), cuboid([14, 12, 7], [16, 16, 9], 'post')],
+            {'curb': 'well_curb', 'post': 'flag_pole'}, particle='well_curb')
+one_state('well')
+block_item('well')
+drops_self('well')
+
 # ---- recipes: every one contains a work tag (or a mold blank), so none can collide with another module's
 shapeless('work_tag', ['#minecraft:planks', 'flint_blade'], count=4)
 unlock('work_tag', 'flint_blade')
@@ -57,6 +86,26 @@ shapeless('heap_flag', ['work_tag', MC + 'stick', 'firewood'])
 shapeless('market_stall', ['work_tag', '#minecraft:planks', '#minecraft:planks', MC + 'stick'])
 shapeless('raw_coin_mold', ['mold_blank', 'flint_shard'])
 shapeless('work_order', ['work_tag', 'flint_shard'])
+shapeless('mine_flag', ['work_tag', MC + 'stick', 'timber_prop'])
+shapeless('quarry_flag', ['work_tag', MC + 'stick', 'wooden_wedge'])
+shapeless('route_flag', ['work_tag', MC + 'stick', MC + 'leather'])
+shapeless('mooring_post', ['work_tag', '#minecraft:logs', 'rope'])
+shapeless('blueprint', ['work_tag', MC + 'charcoal', 'squared_stone'])
+shapeless('well', ['work_tag', 'squared_stone', 'squared_stone', 'rope'])
+shapeless('infirmary_sign', ['work_tag', '#minecraft:planks', 'cloth'])
+shapeless('school_sign', ['work_tag', '#minecraft:planks', MC + 'charcoal'])
+shapeless('ashlar', ['squared_stone', 'squared_stone', 'lime_mortar'], count=2)
+shapeless('packed_earth_road', [MC + 'dirt', MC + 'dirt', MC + 'dirt', MC + 'clay_ball'], count=4)
+shapeless('gravel_road', [MC + 'gravel', MC + 'gravel', 'loose_stone', MC + 'clay_ball'], count=4)
+shapeless('stone_slab_road', ['cut_stone_slab', 'cut_stone_slab', MC + 'sand'], count=2)
+shapeless('copper_ring', [MC + 'copper_ingot', MC + 'stick'], count=8)
+for name in ['mine_flag', 'quarry_flag', 'route_flag', 'mooring_post', 'blueprint', 'well', 'infirmary_sign', 'school_sign']:
+    unlock(name, 'work_tag')
+unlock('ashlar', 'squared_stone')
+unlock('packed_earth_road', MC + 'clay_ball')
+unlock('gravel_road', MC + 'gravel')
+unlock('stone_slab_road', 'cut_stone_slab')
+unlock('copper_ring', MC + 'copper_ingot')
 for name in ['work_order', 'charge_sheet', 'storage_flag', 'gather_flag', 'field_flag', 'forest_flag', 'heap_flag', 'market_stall']:
     unlock(name, 'work_tag')
 unlock('raw_coin_mold', 'mold_blank')
@@ -72,7 +121,21 @@ tag('item', 'settler/potter_ware', [MC + 'clay_ball', 'trtr:raw_crucible', 'trtr
     + [f'trtr:raw_{kind}_mold' for kind in ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']])
 tag('block', 'settler/gatherable', ['trtr:loose_stone', MC + 'clay'])
 tag('block', 'settler/fibre_plants', [MC + 'short_grass', MC + 'tall_grass', MC + 'fern', MC + 'large_fern'])
-tag('block', 'mineable/axe', [f'trtr:{name}' for name in FLAGS + ['market_stall']], namespace='minecraft')
+tag('block', 'mineable/axe', [f'trtr:{name}' for name in FLAGS + ['market_stall', 'mooring_post', 'infirmary_sign', 'school_sign']],
+    namespace='minecraft')
+tag('block', 'mineable/pickaxe', ['trtr:ashlar', 'trtr:stone_slab_road', 'trtr:well'], namespace='minecraft')
+tag('block', 'mineable/shovel', ['trtr:packed_earth_road', 'trtr:gravel_road'], namespace='minecraft')
+# Roads by grade (settlers walk faster on them, traders charge less freight); slag paving counts as gravel.
+tag('block', 'settler/road/earth', ['trtr:packed_earth_road', MC + 'dirt_path'])
+tag('block', 'settler/road/gravel', ['trtr:gravel_road', 'trtr:slag_paving'])
+tag('block', 'settler/road/paved', ['trtr:stone_slab_road'])
+# What passes for a wall around the houses, besides vanilla fences and walls.
+tag('block', 'settler/walls', ['trtr:ashlar', 'trtr:mortared_bricks', MC + 'bricks', MC + 'stone_bricks', MC + 'cobblestone',
+                               '#minecraft:fence_gates'])
+# Small change before coinage (docs/021 money): salt, cloth, copper rings.
+tag('item', 'settler/small_change', ['trtr:salt', 'trtr:cloth', 'trtr:copper_ring'])
+# The iron chisel is the chisel of the stone-cutting recipes (the tag was left empty at integration).
+tag('item', 'chisels', ['trtr:iron_chisel'])
 
 # ---- value seeds (docs/021 value table). 1 = one person-day of rations. Keys are the civilisation level a value
 # starts at. Mined and traded raw materials get cheaper as mining and transport improve; everything made from them
@@ -134,7 +197,8 @@ PROFESSIONS = {'gatherer': ('采集者', 'Gatherer'), 'farmer': ('农夫', 'Farm
                'smelter': ('冶工', 'Smelter'), 'tanner': ('皮匠', 'Tanner'), 'weaver': ('织工', 'Weaver'),
                'ore_dresser': ('选矿工', 'Ore Dresser'), 'lime_burner': ('石灰工', 'Lime Burner'),
                'glassmaker': ('玻璃匠', 'Glassmaker'), 'assayer': ('化验员', 'Assayer'), 'stoker': ('司炉', 'Stoker'),
-               'machinist': ('机工', 'Machinist')}
+               'machinist': ('机工', 'Machinist'), 'miner': ('矿工', 'Miner'), 'mason': ('石匠', 'Mason'),
+               'smith': ('锻工', 'Smith'), 'carter': ('车夫', 'Carter'), 'boatman': ('船工', 'Boatman')}
 translations = {f'profession.trtr.{key}': names for key, names in PROFESSIONS.items()}
 translations.update({
     'entity.trtr.settler': ('居民', 'Settler'),
@@ -143,6 +207,37 @@ translations.update({
     'item.trtr.charge_sheet': ('配料单', 'Charge Sheet'),
     'item.trtr.coin': ('铜币', 'Coin'),
     'item.trtr.work_order': ('订单', 'Work Order'),
+    'item.trtr.blueprint': ('图纸', 'Wall Plan'),
+    'item.trtr.copper_ring': ('铜环', 'Copper Ring'),
+    'block.trtr.mine_flag': ('矿旗', 'Mine Flag'),
+    'block.trtr.quarry_flag': ('采石旗', 'Quarry Flag'),
+    'block.trtr.route_flag': ('路线旗', 'Route Flag'),
+    'block.trtr.mooring_post': ('系船柱', 'Mooring Post'),
+    'block.trtr.ashlar': ('料石', 'Ashlar'),
+    'block.trtr.packed_earth_road': ('夯土路', 'Packed Earth Road'),
+    'block.trtr.gravel_road': ('碎石路', 'Gravel Road'),
+    'block.trtr.stone_slab_road': ('石板路', 'Stone Slab Road'),
+    'block.trtr.well': ('水井', 'Well'),
+    'block.trtr.infirmary_sign': ('医馆牌', 'Infirmary Sign'),
+    'block.trtr.school_sign': ('学堂牌', 'School Sign'),
+    'tooltip.trtr.blueprint.blank': ('空白。右键方块的一面标出墙的一端，再标另一端', 'Blank. Use on a block face to mark one end of a wall, then the other'),
+    'tooltip.trtr.blueprint.half': ('只标了一端', 'One end marked'),
+    'tooltip.trtr.blueprint': ('一道墙：长 %s，高 %s。右键石匠交给他', 'A wall %s long and %s high. Use on a mason to hand it over'),
+    'message.trtr.blueprint_start': ('墙的一端标好了，再标另一端', 'One end marked: now the other'),
+    'message.trtr.blueprint_crooked': ('两端要在同一高度、同一条直线上，最长 %s 格', 'Both ends must be level and in one straight line, at most %s blocks'),
+    'message.trtr.blueprint_done': ('墙标好了：长 %s，高 %s', 'Wall marked: %s long, %s high'),
+    'message.trtr.blueprint_height': ('墙高 %s', 'Wall height %s'),
+    'message.trtr.blueprint_blank': ('这张图纸还没标墙', 'This plan marks no wall yet'),
+    'message.trtr.blueprint_given': ('%s 收下了图纸', '%s took the plan'),
+    'message.trtr.gear_given': ('%s 穿上了', '%s put it on'),
+    'message.trtr.settler_off_work': ('%s；伤病停工，还要 %s 日', '%s; off work for %s more day(s)'),
+    'message.trtr.route_marked': ('这面旗记下了，把手里这面插到路线的另一头', 'Marked: plant the flag in your hand at the other end of the route'),
+    'message.trtr.route_linked': ('路线连好了，全长 %s 格', 'Route linked, %s blocks long'),
+    'message.trtr.route_end_gone': ('路线的另一头不见了', 'The other end of the route is gone'),
+    'message.trtr.route_too_long': ('路线最长 %s 格', 'A route may be at most %s blocks long'),
+    'message.trtr.route_not_yours': ('两头都不在你管得了的聚落里', 'Neither end lies in a settlement you manage'),
+    'message.trtr.well_dry': ('井口下面 %s 格内没有见到水', 'No water within %s blocks below the well head'),
+    'message.trtr.well_water': ('井深 %s 格，有水', 'Water at %s blocks'),
     'tooltip.trtr.work_order': ('产品：%s。对空右键换一种；右键居民交给他', 'Product: %s. Use in the air to change it; use on a settler to hand it over'),
     'tooltip.trtr.work_order.blank': ('空白。对空右键选一种产品', 'Blank. Use in the air to choose a product'),
     'message.trtr.order_set': ('订单：%s', 'Order: %s'),

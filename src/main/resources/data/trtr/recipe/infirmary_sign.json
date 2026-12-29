@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:work_tag"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "item": "trtr:cloth"
+    }
+  ],
+  "result": {
+    "id": "trtr:infirmary_sign",
+    "count": 1
+  }
+}

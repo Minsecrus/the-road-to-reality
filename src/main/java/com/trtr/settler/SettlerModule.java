@@ -58,6 +58,36 @@ public final class SettlerModule {
     public static final DeferredBlock<FlagBlock> FIELD_FLAG = flag("field_flag");
     public static final DeferredBlock<FlagBlock> FOREST_FLAG = flag("forest_flag");
     public static final DeferredBlock<FlagBlock> HEAP_FLAG = flag("heap_flag");
+    /** 矿旗：插在工作面前，矿工沿旗面朝的方向掘进。 */
+    public static final DeferredBlock<FlagBlock> MINE_FLAG = flag("mine_flag");
+    /** 采石旗：石匠在旗周围劈层状岩、修石，并照图纸砌墙。 */
+    public static final DeferredBlock<FlagBlock> QUARRY_FLAG = flag("quarry_flag");
+    /** 路线旗：两面连成一条路线，车夫（旁边有系船柱则是船工）从一头运到另一头。 */
+    public static final DeferredBlock<RouteFlagBlock> ROUTE_FLAG = TRTRBlocks.BLOCKS.register("route_flag",
+            () -> new RouteFlagBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5F).sound(SoundType.WOOD)
+                    .noOcclusion().noCollission().pushReaction(PushReaction.DESTROY)));
+    /** 系船柱：水边的码头；有它，路线旗是水路，行商的运费也低。 */
+    public static final DeferredBlock<Block> MOORING_POST = TRTRBlocks.BLOCKS.register("mooring_post",
+            () -> new PostBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion()));
+    /** 料石：石匠用修好的方石砌的墙体。 */
+    public static final DeferredBlock<Block> ASHLAR = TRTRBlocks.BLOCKS.registerSimpleBlock("ashlar",
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    // ---- 道路（docs/021 五）：居民在上面走得快，行商的运费随路的等级下降
+    public static final DeferredBlock<Block> PACKED_EARTH_ROAD = TRTRBlocks.BLOCKS.registerSimpleBlock("packed_earth_road",
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<Block> GRAVEL_ROAD = TRTRBlocks.BLOCKS.registerSimpleBlock("gravel_road",
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.0F).sound(SoundType.GRAVEL));
+    public static final DeferredBlock<Block> STONE_SLAB_ROAD = TRTRBlocks.BLOCKS.registerSimpleBlock("stone_slab_road",
+            BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0F, 6.0F).sound(SoundType.STONE).requiresCorrectToolForDrops());
+    // ---- 聚落设施（docs/021 五）
+    /** 水井：井口。正下方 {@link Facilities#WELL_DEPTH} 格内见水才算数。 */
+    public static final DeferredBlock<Block> WELL = TRTRBlocks.BLOCKS.register("well",
+            () -> new WellBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0F).sound(SoundType.STONE).noOcclusion()));
+    /** 医馆牌、学堂牌：挂在带顶的屋里，那间屋就是医馆、学堂。 */
+    public static final DeferredBlock<Block> INFIRMARY_SIGN = TRTRBlocks.BLOCKS.register("infirmary_sign",
+            () -> new PostBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
+    public static final DeferredBlock<Block> SCHOOL_SIGN = TRTRBlocks.BLOCKS.register("school_sign",
+            () -> new PostBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
     public static final DeferredBlock<MarketStallBlock> MARKET_STALL = TRTRBlocks.BLOCKS.register("market_stall",
             () -> new MarketStallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F)
                     .sound(SoundType.WOOD).noOcclusion()));
@@ -68,6 +98,17 @@ public final class SettlerModule {
     public static final DeferredItem<BlockItem> FOREST_FLAG_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(FOREST_FLAG);
     public static final DeferredItem<BlockItem> HEAP_FLAG_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(HEAP_FLAG);
     public static final DeferredItem<BlockItem> MARKET_STALL_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(MARKET_STALL);
+    public static final DeferredItem<BlockItem> MINE_FLAG_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(MINE_FLAG);
+    public static final DeferredItem<BlockItem> QUARRY_FLAG_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(QUARRY_FLAG);
+    public static final DeferredItem<BlockItem> ROUTE_FLAG_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(ROUTE_FLAG);
+    public static final DeferredItem<BlockItem> MOORING_POST_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(MOORING_POST);
+    public static final DeferredItem<BlockItem> ASHLAR_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(ASHLAR);
+    public static final DeferredItem<BlockItem> PACKED_EARTH_ROAD_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(PACKED_EARTH_ROAD);
+    public static final DeferredItem<BlockItem> GRAVEL_ROAD_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(GRAVEL_ROAD);
+    public static final DeferredItem<BlockItem> STONE_SLAB_ROAD_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(STONE_SLAB_ROAD);
+    public static final DeferredItem<BlockItem> WELL_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(WELL);
+    public static final DeferredItem<BlockItem> INFIRMARY_SIGN_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(INFIRMARY_SIGN);
+    public static final DeferredItem<BlockItem> SCHOOL_SIGN_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(SCHOOL_SIGN);
 
     // ---- 物品
     /** 工牌：右键居民，再右键工位。 */
@@ -78,6 +119,11 @@ public final class SettlerModule {
     /** 订单：写着做什么产品，交给锻工、玻璃匠、机工。 */
     public static final DeferredItem<WorkOrderItem> WORK_ORDER = TRTRItems.ITEMS.registerItem("work_order",
             WorkOrderItem::new, new Item.Properties().stacksTo(1));
+    /** 图纸：一道墙的两端和高度，交给石匠。 */
+    public static final DeferredItem<BlueprintItem> BLUEPRINT = TRTRItems.ITEMS.registerItem("blueprint",
+            BlueprintItem::new, new Item.Properties().stacksTo(1));
+    /** 铜环：铸币以前找零用的小钱。 */
+    public static final DeferredItem<Item> COPPER_RING = TRTRItems.ITEMS.registerItem("copper_ring", Item::new);
     /** 币：带成分，一枚 1 mol。 */
     public static final DeferredItem<CoinItem> COIN = TRTRItems.ITEMS.registerItem("coin", CoinItem::new);
     public static final DeferredItem<Item> RAW_COIN_MOLD = TRTRItems.ITEMS.registerItem("raw_coin_mold", Item::new,
@@ -101,6 +147,15 @@ public final class SettlerModule {
                     .persistent(com.mojang.serialization.Codec.STRING)
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
 
+    /** 图纸上的墙。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<BlueprintItem.Wall>> WALL_PLAN =
+            TRTRComponents.COMPONENTS.registerComponentType("wall_plan", builder -> builder
+                    .persistent(BlueprintItem.Wall.CODEC).networkSynchronized(BlueprintItem.Wall.STREAM_CODEC));
+    /** 还没放下的路线旗记着的另一头。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.core.BlockPos>> ROUTE_END =
+            TRTRComponents.COMPONENTS.registerComponentType("route_end", builder -> builder
+                    .persistent(net.minecraft.core.BlockPos.CODEC).networkSynchronized(net.minecraft.core.BlockPos.STREAM_CODEC));
+
     // ---- 标签：需求和职业读它们，别的模块往里加自己的物品
     public static final TagKey<Item> SALT = itemTag("settler/salt");
     public static final TagKey<Item> CLOTHING = itemTag("settler/clothing");
@@ -111,6 +166,15 @@ public final class SettlerModule {
     public static final TagKey<Block> GATHERABLE = blockTag("settler/gatherable");
     /** 采集者割下来得植物纤维的植物。 */
     public static final TagKey<Block> FIBRE_PLANTS = blockTag("settler/fibre_plants");
+
+    /** 道路的三个等级：夯土、碎石、石板。别的模组的路面加进对应的标签。 */
+    public static final TagKey<Block> ROAD_EARTH = blockTag("settler/road/earth");
+    public static final TagKey<Block> ROAD_GRAVEL = blockTag("settler/road/gravel");
+    public static final TagKey<Block> ROAD_PAVED = blockTag("settler/road/paved");
+    /** 算作围墙的方块（安全需求）。 */
+    public static final TagKey<Block> WALLS = blockTag("settler/walls");
+    /** 找零用的小钱（盐、布、铜环）：行商和集市按价值收付。 */
+    public static final TagKey<Item> SMALL_CHANGE = itemTag("settler/small_change");
 
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);

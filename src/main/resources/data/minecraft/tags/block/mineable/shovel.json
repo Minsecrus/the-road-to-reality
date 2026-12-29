@@ -17,6 +17,8 @@
     "trtr:slag_paving",
     "trtr:coal_heap",
     "trtr:coked_heap",
-    "trtr:sand_bed"
+    "trtr:sand_bed",
+    "trtr:packed_earth_road",
+    "trtr:gravel_road"
   ]
 }

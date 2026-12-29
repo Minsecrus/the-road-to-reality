@@ -1,0 +1,414 @@
+package com.trtr;
+
+import static com.trtr.SettlerGameTests.CENTER;
+import static com.trtr.SettlerGameTests.assign;
+import static com.trtr.SettlerGameTests.civ;
+import static com.trtr.SettlerGameTests.crafted;
+import static com.trtr.SettlerGameTests.finish;
+import static com.trtr.SettlerGameTests.floor;
+import static com.trtr.SettlerGameTests.player;
+import static com.trtr.SettlerGameTests.settlement;
+import static com.trtr.SettlerGameTests.settler;
+import static com.trtr.SettlerGameTests.stock;
+import static com.trtr.SettlerGameTests.stored;
+import static com.trtr.SettlerGameTests.work;
+
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.forge.ForgeAnvilBlockEntity;
+import com.trtr.forge.ForgeHearthBlockEntity;
+import com.trtr.forge.ForgeModule;
+import com.trtr.forge.ToolKind;
+import com.trtr.forge.Workpieces;
+import com.trtr.life.LifeModule;
+import com.trtr.mineworks.MineBlockEntities;
+import com.trtr.mineworks.MineWorksModule;
+import com.trtr.process.ForgeHeat;
+import com.trtr.process.Forging;
+import com.trtr.process.RoadRules;
+import com.trtr.rockbreak.RockBreakModule;
+import com.trtr.rockbreak.RoofCollapse;
+import com.trtr.settler.BlueprintItem;
+import com.trtr.settler.CarterJob;
+import com.trtr.settler.FlagBlock;
+import com.trtr.settler.Mastery;
+import com.trtr.settler.MinerJob;
+import com.trtr.settler.Professions;
+import com.trtr.settler.RouteFlagBlock;
+import com.trtr.settler.Settlement;
+import com.trtr.settler.SettlerEntity;
+import com.trtr.settler.SettlerModule;
+import com.trtr.settler.SmithJob;
+import com.trtr.settler.WorkOrderItem;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * 移民模块里要动土、动火、跑腿的几个职业（docs/021 职业表）：矿工、石匠、锻工、车夫、船工。
+ * 搭法同 {@link SettlerGameTests}；工作循环用 {@code workStep()} 推进。
+ */
+@GameTestHolder(TRTR.MODID)
+@PrefixGameTestTemplate(false)
+public class SettlerWorksGameTests {
+    private static BlockState flag(net.minecraft.world.level.block.Block block, Direction facing) {
+        return block.defaultBlockState().setValue(FlagBlock.FACING, facing);
+    }
+
+    @GameTest(template = "empty")
+    public static void minerDrivesAHeadingShovelsRubbleAndTimbersABadRoof(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "miner-owner");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 2);
+        level.getGameRules().getRule(RockBreakModule.roofCollapseRule()).set(true, level.getServer());
+        // A heading east from the flag into soft rock, under a roof of the same weak rock over the whole chamber.
+        BlockPos flagPos = new BlockPos(1, 2, 4);
+        helper.setBlock(flagPos, flag(SettlerModule.MINE_FLAG.get(), Direction.EAST));
+        for (int x = 2; x <= 5; x++) {
+            for (int z = 3; z <= 5; z++) {
+                for (int y = 2; y <= 3; y++) helper.setBlock(new BlockPos(x, y, z), TRTRBlocks.SOFT_ROCK.get());
+            }
+        }
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 9; z++) helper.setBlock(new BlockPos(x, 4, z), TRTRBlocks.SOFT_ROCK.get());
+        }
+        BlockPos barrowPos = new BlockPos(1, 3, 4); // parked right at the face, beside the first block to come down
+        helper.setBlock(barrowPos, MineWorksModule.WHEELBARROW.get());
+
+        SettlerEntity miner = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, miner, flagPos) != null, "The owner has never mined: no miners");
+        BlockPos spot = new BlockPos(7, 2, 7);
+        helper.setBlock(spot, Blocks.STONE);
+        helper.assertTrue(owner.gameMode.destroyBlock(helper.absolutePos(spot)), "The owner breaks rock himself");
+        helper.assertTrue(assign(helper, owner, miner, flagPos) == null && miner.profession() == Professions.MINER, "Now he can train a miner");
+
+        stock(helper, new ItemStack(RockBreakModule.TIMBER_PROP_ITEM.get(), 6));
+        work(helper, miner);
+        // The whole heading is out. A prop carries the roof block over it and that block's four neighbours, so inside
+        // the rock he timbers every other slice (one and three); the fourth, next to the open chamber, needs its own.
+        for (int x = 2; x <= 5; x++) {
+            for (int y = 2; y <= 3; y++) {
+                if (x != 3) {
+                    helper.assertBlockPresent(RockBreakModule.TIMBER_PROP.get(), new BlockPos(x, y, 4));
+                } else {
+                    helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, y, 4));
+                }
+                helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, y, 3));
+                helper.assertBlockPresent(Blocks.AIR, new BlockPos(x, y, 5));
+            }
+        }
+        for (int x = 2; x <= 5; x++) {
+            for (int z = 3; z <= 5; z++) {
+                helper.assertTrue(!RoofCollapse.isUnstable(level, helper.absolutePos(new BlockPos(x, 4, z))),
+                        "The props carry the roof over the heading at " + x + "," + z);
+            }
+        }
+        helper.assertTrue(RoofCollapse.isUnstable(level, helper.absolutePos(new BlockPos(6, 4, 5))),
+                "Beyond the last prop the roof hangs unsupported, and with no timber left he goes no further");
+        helper.assertTrue(stored(helper, RockBreakModule.TIMBER_PROP_ITEM.get()) == 0, "All six props are in the roof");
+        var barrow = (MineBlockEntities.WheelbarrowBlockEntity) helper.getBlockEntity(barrowPos);
+        int inBarrow = barrow.container().countItem(TRTRItems.LOOSE_STONE.get());
+        int inStore = stored(helper, TRTRItems.LOOSE_STONE.get());
+        helper.assertTrue(inBarrow == 8, "The block beside the barrow was shovelled straight into it: " + inBarrow);
+        helper.assertTrue(inBarrow + inStore == 24 * 8 && miner.carriedCount() == 0,
+                "Twenty-four blocks of rock, eight shovelfuls each, nothing lost: " + inBarrow + " + " + inStore);
+        level.getGameRules().getRule(RockBreakModule.roofCollapseRule()).set(true, level.getServer());
+        finish(helper, settlement);
+    }
+
+    @GameTest(template = "empty")
+    public static void minerWillNotEnterBadAir(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "gas-owner");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 2);
+        // A closed stone cell around the flag: the end of a blind heading.
+        BlockPos flagPos = new BlockPos(5, 2, 5);
+        for (BlockPos pos : BlockPos.betweenClosed(flagPos.offset(-1, -1, -1), flagPos.offset(1, 2, 1))) {
+            boolean inside = pos.getX() == flagPos.getX() && pos.getZ() == flagPos.getZ() && pos.getY() >= flagPos.getY() && pos.getY() <= flagPos.getY() + 1;
+            helper.setBlock(pos, inside ? Blocks.AIR : Blocks.STONE);
+        }
+        helper.setBlock(flagPos, flag(SettlerModule.MINE_FLAG.get(), Direction.EAST));
+        Mastery.grant(level, owner.getUUID(), Professions.MINER.id());
+        SettlerEntity miner = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, miner, flagPos) == null, "A miner");
+        BlockPos head = helper.absolutePos(flagPos.above());
+        helper.assertTrue(!MinerJob.badAir(level, head), "Clean air to begin with");
+        Atmosphere.release(level, head, TRTRSubstances.CARBON_MONOXIDE, 1.0);
+        helper.assertTrue(MinerJob.badAir(level, head), "Carbon monoxide in the heading: "
+                + Atmosphere.concentration(level, head, TRTRSubstances.CARBON_MONOXIDE));
+        helper.assertTrue(!miner.workStep(), "He refuses to go in");
+        helper.assertBlockPresent(Blocks.STONE, flagPos.east());
+        Atmosphere.clear(level);
+        helper.assertTrue(miner.workStep(), "With the air cleared he starts on the face");
+        helper.assertBlockPresent(RockBreakModule.RUBBLE.get(), flagPos.east().above());
+        finish(helper, settlement);
+    }
+
+    private static void use(GameTestHelper helper, FakePlayer player, ItemStack held, BlockPos target, Direction face) {
+        BlockPos pos = helper.absolutePos(target);
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        player.gameMode.useItemOn(player, helper.getLevel(), held, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false));
+    }
+
+    @GameTest(template = "empty")
+    public static void masonSplitsSquaresAndBuildsTheMarkedWall(GameTestHelper helper) {
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "mason-owner");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 2);
+        BlockPos flagPos = CENTER;
+        BlockPos rock = new BlockPos(6, 2, 4);
+        helper.setBlock(flagPos, flag(SettlerModule.QUARRY_FLAG.get(), Direction.NORTH));
+        helper.setBlock(rock, Blocks.SANDSTONE);
+        SettlerEntity mason = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, mason, flagPos) != null, "The owner has never squared a stone");
+        owner.getInventory().add(new ItemStack(RockBreakModule.SQUARED_STONE.get()));
+        Mastery.scan(helper.getLevel(), owner);
+        owner.getInventory().clearContent();
+        helper.assertTrue(assign(helper, owner, mason, flagPos) == null && mason.profession() == Professions.MASON, "A mason");
+
+        helper.assertTrue(mason.workStep() && !mason.workStep(), "He cracks the sandstone with the hammer, then wants a wedge");
+        helper.assertBlockPresent(Blocks.SANDSTONE, rock);
+        stock(helper, new ItemStack(RockBreakModule.WOODEN_WEDGE.get(), 2));
+        work(helper, mason);
+        helper.assertBlockPresent(Blocks.AIR, rock);
+        helper.assertTrue(stored(helper, RockBreakModule.SQUARED_STONE.get()) == 1 && stored(helper, RockBreakModule.STONE_BLANK.get()) == 0,
+                "The split-off blank is squared and delivered");
+        helper.assertTrue(mason.carried(stack -> stack.is(RockBreakModule.WOODEN_WEDGE.get())) == 1, "One wedge did it; he keeps the other");
+
+        // The wall: marked with the plan on the ground the way a player does it, four long and two high.
+        ItemStack plan = new ItemStack(SettlerModule.BLUEPRINT.get());
+        use(helper, owner, plan, new BlockPos(2, 1, 7), Direction.UP);
+        use(helper, owner, plan, new BlockPos(5, 1, 6), Direction.UP);
+        helper.assertTrue(!plan.get(SettlerModule.WALL_PLAN.get()).complete(), "A crooked second mark is refused");
+        use(helper, owner, plan, new BlockPos(5, 1, 7), Direction.UP);
+        BlueprintItem.Wall wall = plan.get(SettlerModule.WALL_PLAN.get());
+        helper.assertTrue(wall.complete() && wall.cells().size() == 8, "Four long, two high: " + wall.cells().size());
+        owner.setItemInHand(InteractionHand.MAIN_HAND, plan);
+        mason.interact(owner, InteractionHand.MAIN_HAND);
+        helper.assertTrue(mason.sheet().has(SettlerModule.WALL_PLAN.get()), "He takes the plan");
+        stock(helper, new ItemStack(RockBreakModule.SQUARED_STONE.get(), 6));
+        work(helper, mason);
+        int laid = 0;
+        for (int x = 2; x <= 5; x++) {
+            for (int y = 2; y <= 3; y++) {
+                if (helper.getBlockState(new BlockPos(x, y, 7)).is(SettlerModule.ASHLAR.get())) laid++;
+            }
+        }
+        helper.assertTrue(laid == 7 && helper.getBlockState(new BlockPos(2, 2, 7)).is(SettlerModule.ASHLAR.get())
+                && !helper.getBlockState(new BlockPos(5, 3, 7)).is(SettlerModule.ASHLAR.get()),
+                "Seven squared stones lay seven blocks, bottom course first: " + laid);
+        helper.assertTrue(stored(helper, RockBreakModule.SQUARED_STONE.get()) == 0, "One stone a block");
+        finish(helper, settlement);
+    }
+
+    @GameTest(template = "empty")
+    public static void smithForgesTheOrderAndIsBurntWithoutAnApron(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "smith-owner");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 4);
+        BlockPos hearthPos = new BlockPos(4, 2, 4);
+        BlockPos anvilPos = new BlockPos(6, 2, 4);
+        helper.setBlock(hearthPos, ForgeModule.FORGE_HEARTH.get());
+        helper.setBlock(anvilPos, ForgeModule.IRON_ANVIL.get());
+        ForgeHearthBlockEntity hearth = (ForgeHearthBlockEntity) helper.getBlockEntity(hearthPos);
+        ForgeAnvilBlockEntity anvil = (ForgeAnvilBlockEntity) helper.getBlockEntity(anvilPos);
+        SettlerEntity smith = settler(helper, settlement);
+        Item hoeHead = Workpieces.itemOf(Forging.Product.HOE_HEAD);
+        helper.assertTrue(assign(helper, owner, smith, hearthPos) != null, "The owner has forged nothing yet");
+        owner.getInventory().add(new ItemStack(Workpieces.itemOf(Forging.Product.KNIFE_HEAD)));
+        Mastery.scan(level, owner);
+        owner.getInventory().clearContent();
+        helper.assertTrue(assign(helper, owner, smith, hearthPos) == null && smith.profession() == Professions.SMITH, "A smith");
+
+        stock(helper, new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), 4), new ItemStack(Items.CHARCOAL, 32),
+                new ItemStack(ToolKind.HAMMER.tool()), new ItemStack(ForgeModule.WOODEN_TONGS.get()));
+        helper.assertTrue(!smith.workStep(), "No order, no work");
+        smith.giveSheet(WorkOrderItem.of("forge/hoe_head"));
+
+        float health = smith.getHealth();
+        forge(helper, smith, hearth, anvil, hoeHead, 1);
+        helper.assertTrue(stored(helper, hoeHead) == 1, "A hoe head: two bars welded, drawn, bent and finished");
+        helper.assertTrue(smith.getHealth() < health && smith.injuredToday(),
+                "Four blows on hot iron without an apron: the sparks burnt him (" + smith.getHealth() + ")");
+
+        // With a leather apron on (handed over like any gear) the second head costs him nothing.
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(LifeModule.LEATHER_APRON.get()));
+        smith.interact(owner, InteractionHand.MAIN_HAND);
+        helper.assertTrue(smith.gear().contains(com.trtr.process.ProtectionRules.Gear.APRON), "He wears the apron");
+        smith.invulnerableTime = 0;
+        health = smith.getHealth();
+        forge(helper, smith, hearth, anvil, hoeHead, 2);
+        helper.assertTrue(stored(helper, hoeHead) == 2 && smith.getHealth() == health, "The second head, and no burn");
+        helper.assertTrue(stored(helper, ForgeModule.WROUGHT_IRON_BAR.get()) == 0 && smith.carried(Workpieces::isBar) == 0
+                && anvil.piece().isEmpty() && hearth.isEmpty(), "Two bars a head: four bars, two heads, nothing left over");
+        helper.assertTrue(smith.carried(stack -> stack.is(ToolKind.HAMMER.tool())) == 1, "He keeps his hammer");
+        finish(helper, settlement);
+    }
+
+    /** Run the forge second by second until the store holds this many of the product. */
+    private static void forge(GameTestHelper helper, SettlerEntity smith, ForgeHearthBlockEntity hearth, ForgeAnvilBlockEntity anvil,
+            Item product, int wanted) {
+        long now = helper.getLevel().getGameTime();
+        for (int second = 0; second < 900 && stored(helper, product) < wanted; second++) {
+            hearth.stepSecond();
+            for (int step = 0; step < 20 && smith.workStep(); step++) {
+                // everything he can do this second
+            }
+            ItemStack piece = anvil.piece();
+            // The test runs inside one tick, so nothing cools by itself: a welding-hot piece waiting to be bent
+            // is set to a forging heat, which is what a quarter of a minute on the anvil does.
+            if (!piece.isEmpty() && Workpieces.isBar(piece) && !Workpieces.stock(piece).loose()
+                    && Workpieces.zone(piece, now) == ForgeHeat.Zone.WELD
+                    && SmithJob.nextStrike(Workpieces.state(piece), Forging.Product.HOE_HEAD.target()) == Forging.Strike.BEND) {
+                Workpieces.setTemperature(piece, 1300, now);
+            }
+        }
+    }
+
+    private static BarrelBlockEntity barrel(GameTestHelper helper, BlockPos pos, ItemStack... stacks) {
+        helper.setBlock(pos, Blocks.BARREL);
+        BarrelBlockEntity barrel = (BarrelBlockEntity) helper.getBlockEntity(pos);
+        for (int i = 0; i < stacks.length; i++) barrel.setItem(i, stacks[i]);
+        return barrel;
+    }
+
+    /** Plant the far flag from an item that remembers the near one: the way a player links a route. */
+    private static void plant(GameTestHelper helper, FakePlayer player, BlockPos near, BlockPos far) {
+        ItemStack held = new ItemStack(SettlerModule.ROUTE_FLAG_ITEM.get());
+        use(helper, player, held, near, Direction.UP);
+        helper.assertTrue(helper.absolutePos(near).equals(held.get(SettlerModule.ROUTE_END.get())), "The flag in hand remembers the planted one");
+        BlockState state = flag(SettlerModule.ROUTE_FLAG.get(), Direction.NORTH);
+        helper.setBlock(far, state);
+        state.getBlock().setPlacedBy(helper.getLevel(), helper.absolutePos(far), state, player, held);
+    }
+
+    @GameTest(template = "empty")
+    public static void carterHaulsAlongALinkedRouteAndRoadsShortenTheTrip(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "carter-owner");
+        FakePlayer stranger = player(helper, "carter-stranger");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 4);
+        BlockPos depot = new BlockPos(7, 2, 6); // by the mine: a barrel of ore
+        BlockPos home = new BlockPos(2, 2, 1); // inside the reach of the storage flag
+        BarrelBlockEntity barrel = barrel(helper, new BlockPos(7, 2, 7), new ItemStack(TRTRItems.MALACHITE_CHUNK.get(), 40),
+                new ItemStack(TRTRItems.LOOSE_STONE.get(), 12));
+        helper.setBlock(depot, flag(SettlerModule.ROUTE_FLAG.get(), Direction.NORTH));
+        SettlerEntity carter = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, carter, depot) != null, "Nobody has laid out a route yet");
+        plant(helper, stranger, depot, home);
+        helper.assertTrue(settlement.routeEnd(helper.absolutePos(depot)) == null, "A stranger cannot link a route in this settlement");
+        plant(helper, owner, depot, home);
+        helper.assertTrue(helper.absolutePos(home).equals(settlement.routeEnd(helper.absolutePos(depot)))
+                && helper.absolutePos(depot).equals(settlement.routeEnd(helper.absolutePos(home))), "Linked both ways");
+        helper.assertTrue(assign(helper, owner, carter, depot) == null && carter.profession() == Professions.CARTER, "A carter");
+
+        work(helper, carter);
+        helper.assertTrue(barrel.isEmpty() && stored(helper, TRTRItems.MALACHITE_CHUNK.get()) == 40
+                && stored(helper, TRTRItems.LOOSE_STONE.get()) == 12 && carter.carriedCount() == 0,
+                "Everything at the depot is in the communal store");
+
+        // Roads: the same trip over stone slabs takes two thirds of the time, and he walks faster on them.
+        BlockPos from = helper.absolutePos(depot);
+        BlockPos to = helper.absolutePos(home);
+        int rough = CarterJob.tripTicks(level, from, to);
+        helper.assertTrue(carter.updateRoadSpeed(level) == 1.0, "Bare earth");
+        floor(helper, SettlerModule.STONE_SLAB_ROAD.get());
+        int paved = CarterJob.tripTicks(level, from, to);
+        helper.assertTrue(paved == RoadRules.tripTicks(Math.sqrt(from.distSqr(to)), 1.5) && paved < rough * 0.7,
+                "Paved: " + paved + " ticks against " + rough);
+        helper.assertTrue(carter.updateRoadSpeed(level) == 1.5, "He walks half as fast again on slabs");
+        floor(helper, SettlerModule.PACKED_EARTH_ROAD.get());
+        helper.assertTrue(CarterJob.tripTicks(level, from, to) > paved && CarterJob.tripTicks(level, from, to) < rough, "Packed earth lies between");
+        helper.setBlock(depot, Blocks.AIR);
+        helper.assertTrue(settlement.routeEnd(to) == null, "Pulling up a flag breaks the route");
+        finish(helper, settlement);
+    }
+
+    @GameTest(template = "empty")
+    public static void boatmanCarriesBetweenTwoDocks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "boat-owner");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 4);
+        BlockPos here = new BlockPos(7, 2, 6);
+        BlockPos there = new BlockPos(1, 2, 6);
+        helper.setBlock(here, flag(SettlerModule.ROUTE_FLAG.get(), Direction.NORTH));
+        BarrelBlockEntity cargo = barrel(helper, new BlockPos(7, 2, 5), new ItemStack(LifeModule.SALT.get(), 20));
+        BarrelBlockEntity landing = barrel(helper, new BlockPos(1, 2, 5));
+        plant(helper, owner, here, there);
+        SettlerEntity boatman = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, boatman, here) == null && boatman.profession() == Professions.CARTER,
+                "Without docks the route goes by land");
+        // A mooring post by the water at each end makes it a water route.
+        for (BlockPos end : new BlockPos[] {here, there}) {
+            helper.setBlock(end.south(), SettlerModule.MOORING_POST.get());
+            helper.setBlock(end.south().below().below(), Blocks.DIRT);
+            helper.setBlock(end.south(2).below().below(), Blocks.DIRT);
+            helper.setBlock(end.south(2).below(), Blocks.WATER);
+        }
+        helper.assertTrue(com.trtr.settler.Facilities.isDock(level, helper.absolutePos(here)), "A post at the water's edge is a dock");
+        helper.assertTrue(assign(helper, owner, boatman, here) == null && boatman.profession() == Professions.BOATMAN, "Now he is a boatman");
+        helper.assertTrue(boatman.workStep(), "He loads");
+        helper.assertTrue(cargo.isEmpty() && boatman.carriedCount() == 20, "The cargo is aboard");
+        helper.assertTrue(boatman.workStep(), "He crosses and unloads");
+        helper.assertTrue(landing.countItem(LifeModule.SALT.get()) == 20 && boatman.blockPosition().distManhattan(helper.absolutePos(there)) <= 1,
+                "Man and cargo are at the far dock");
+        helper.assertTrue(boatman.workStep() && boatman.blockPosition().distManhattan(helper.absolutePos(here)) <= 1 && !boatman.workStep(),
+                "The empty boat comes back and waits for the next load");
+        double distance = Math.sqrt(helper.absolutePos(here).distSqr(helper.absolutePos(there)));
+        helper.assertTrue(RoadRules.boatTicks(distance) < RoadRules.tripTicks(distance, 1.5), "Water beats even a paved road");
+        finish(helper, settlement);
+    }
+
+    @GameTest(template = "empty")
+    public static void newSettlerRecipesAreUniqueAndTheChiselCutsStoneAgain(GameTestHelper helper) {
+        Item tag = SettlerModule.WORK_TAG.get();
+        helper.assertTrue(crafted(helper, tag, TRTRItems.FLINT.get()).is(SettlerModule.WORK_ORDER.get()), "Work order");
+        helper.assertTrue(crafted(helper, tag, Items.STICK, RockBreakModule.TIMBER_PROP_ITEM.get()).is(SettlerModule.MINE_FLAG_ITEM.get()), "Mine flag");
+        helper.assertTrue(crafted(helper, tag, Items.STICK, RockBreakModule.WOODEN_WEDGE.get()).is(SettlerModule.QUARRY_FLAG_ITEM.get()), "Quarry flag");
+        helper.assertTrue(crafted(helper, tag, Items.STICK, Items.LEATHER).is(SettlerModule.ROUTE_FLAG_ITEM.get()), "Route flag");
+        helper.assertTrue(crafted(helper, tag, Items.OAK_LOG, TRTRItems.ROPE.get()).is(SettlerModule.MOORING_POST_ITEM.get()), "Mooring post");
+        helper.assertTrue(crafted(helper, tag, Items.CHARCOAL, RockBreakModule.SQUARED_STONE.get()).is(SettlerModule.BLUEPRINT.get()), "Wall plan");
+        helper.assertTrue(crafted(helper, tag, RockBreakModule.SQUARED_STONE.get(), RockBreakModule.SQUARED_STONE.get(), TRTRItems.ROPE.get())
+                .is(SettlerModule.WELL_ITEM.get()), "Well");
+        helper.assertTrue(crafted(helper, tag, Items.OAK_PLANKS, LifeModule.CLOTH.get()).is(SettlerModule.INFIRMARY_SIGN_ITEM.get()), "Infirmary sign");
+        helper.assertTrue(crafted(helper, tag, Items.OAK_PLANKS, Items.CHARCOAL).is(SettlerModule.SCHOOL_SIGN_ITEM.get()), "School sign");
+        ItemStack ashlar = crafted(helper, RockBreakModule.SQUARED_STONE.get(), RockBreakModule.SQUARED_STONE.get(), com.trtr.lime.LimeModule.LIME_MORTAR.get());
+        helper.assertTrue(ashlar.is(SettlerModule.ASHLAR_ITEM.get()) && ashlar.getCount() == 2, "Ashlar");
+        helper.assertTrue(crafted(helper, Items.DIRT, Items.DIRT, Items.DIRT, Items.CLAY_BALL).is(SettlerModule.PACKED_EARTH_ROAD_ITEM.get()), "Packed earth road");
+        helper.assertTrue(crafted(helper, Items.GRAVEL, Items.GRAVEL, TRTRItems.LOOSE_STONE.get(), Items.CLAY_BALL).is(SettlerModule.GRAVEL_ROAD_ITEM.get()), "Gravel road");
+        helper.assertTrue(crafted(helper, RockBreakModule.CUT_STONE_SLAB.get(), RockBreakModule.CUT_STONE_SLAB.get(), Items.SAND)
+                .is(SettlerModule.STONE_SLAB_ROAD_ITEM.get()), "Stone slab road");
+        ItemStack rings = crafted(helper, Items.COPPER_INGOT, Items.STICK);
+        helper.assertTrue(rings.is(SettlerModule.COPPER_RING.get()) && rings.getCount() == 8, "Copper rings");
+        // The mason's trade can be learnt: an iron chisel squares a stone blank at the crafting grid.
+        helper.assertTrue(crafted(helper, ToolKind.CHISEL.tool(), RockBreakModule.STONE_BLANK.get()).is(RockBreakModule.SQUARED_STONE.get()),
+                "Chisel and blank give a squared stone");
+        helper.succeed();
+    }
+}

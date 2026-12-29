@@ -34,7 +34,26 @@ public final class SettlerRules {
     public static final int TRADER_MIN_POPULATION = 12;
     public static final int TRADER_INTERVAL_DAYS = 3;
 
+    /** 受一次这么重的伤（点，不算怪物打的）算工伤。 */
+    public static final float INJURY_DAMAGE = 1.0F;
+    /** 工伤停工几天；中毒、污染致病停工几天。 */
+    public static final int INJURY_DAYS = 2;
+    public static final int SICK_DAYS = 3;
+    /** 没有医馆每晚养好 1 天，有医馆 2 天。 */
+    public static final int INFIRMARY_RECOVERY = 2;
+
     static final int BASE_SATISFACTION = 60;
+
+    /**
+     * 过了一夜之后还要停工几天：先养好一些（有医馆快一倍），再记上今天新添的伤和病。
+     * 伤和病不叠加，取要养得久的那个。
+     */
+    public static int offWorkAfterNight(int offWorkDays, boolean infirmary, boolean injured, boolean sick) {
+        int left = Math.max(0, offWorkDays - (infirmary ? INFIRMARY_RECOVERY : 1));
+        if (injured) left = Math.max(left, INJURY_DAYS);
+        if (sick) left = Math.max(left, SICK_DAYS);
+        return left;
+    }
 
     /** 吸引力 = 空床位 × 2 + 余粮（人·日）× 0.2 + 已有居民的满意度 − 污染 × 0.5。 */
     public static double attraction(int emptyBeds, double surplusRationDays, double satisfaction, double pollution) {

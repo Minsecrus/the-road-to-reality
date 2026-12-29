@@ -188,6 +188,7 @@ public final class SmelterJob extends Profession {
         if (cast.isEmpty()) return;
         mold.hurtAndBreak(1, level, worker, item -> { });
         worker.carry(cast);
+        worker.hotWork(); // molten metal spits: sparks every few pours, an apron stops them
     }
 
     /** 有没有一只出风口对着这座炉子的风箱。 */

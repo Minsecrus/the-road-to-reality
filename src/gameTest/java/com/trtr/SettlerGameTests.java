@@ -217,7 +217,7 @@ public class SettlerGameTests {
 
     // ---- recipes
 
-    private static ItemStack crafted(GameTestHelper helper, Item... items) {
+    static ItemStack crafted(GameTestHelper helper, Item... items) {
         List<ItemStack> slots = new java.util.ArrayList<>();
         for (Item item : items) slots.add(new ItemStack(item));
         while (slots.size() < 4) slots.add(ItemStack.EMPTY);

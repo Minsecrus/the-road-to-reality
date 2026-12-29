@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:work_tag"
+    },
+    {
+      "item": "minecraft:charcoal"
+    },
+    {
+      "item": "trtr:squared_stone"
+    }
+  ],
+  "result": {
+    "id": "trtr:blueprint",
+    "count": 1
+  }
+}

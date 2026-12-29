@@ -31,6 +31,8 @@ public final class Settlement {
     private final Set<UUID> residents = new LinkedHashSet<>();
     private final Set<BlockPos> storageFlags = new LinkedHashSet<>();
     private final Map<String, Double> consumption = new HashMap<>();
+    /** 路线：旗 → 另一头的旗，两个方向都记。 */
+    private final Map<BlockPos, BlockPos> routes = new HashMap<>();
     private int radius = DEFAULT_RADIUS;
     private long lastDay;
     private long lastArrivalDay;
@@ -140,6 +142,29 @@ public final class Settlement {
         if (storageFlags.remove(flag)) setDirty();
     }
 
+    /** 把两面路线旗连成一条路线（各自原来的线先断开）。 */
+    public void link(BlockPos a, BlockPos b) {
+        unlink(a);
+        unlink(b);
+        routes.put(a.immutable(), b.immutable());
+        routes.put(b.immutable(), a.immutable());
+        setDirty();
+    }
+
+    public void unlink(BlockPos flag) {
+        BlockPos other = routes.remove(flag);
+        if (other != null) {
+            routes.remove(other);
+            setDirty();
+        }
+    }
+
+    /** 这面路线旗的另一头；没连返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public BlockPos routeEnd(BlockPos flag) {
+        return routes.get(flag);
+    }
+
     /** 与行商的账：卖出去的东西折成的余额。 */
     public double credit() {
         return credit;
@@ -247,6 +272,14 @@ public final class Settlement {
         CompoundTag used = new CompoundTag();
         consumption.forEach(used::putDouble);
         tag.put("consumption", used);
+        ListTag lines = new ListTag();
+        routes.forEach((from, to) -> {
+            CompoundTag line = new CompoundTag();
+            line.put("from", NbtUtils.writeBlockPos(from));
+            line.put("to", NbtUtils.writeBlockPos(to));
+            lines.add(line);
+        });
+        tag.put("routes", lines);
         tag.putInt("radius", radius);
         tag.putLong("last_day", lastDay);
         tag.putLong("last_arrival", lastArrivalDay);
@@ -272,6 +305,12 @@ public final class Settlement {
         CompoundTag used = tag.getCompound("consumption");
         for (String item : used.getAllKeys()) {
             settlement.consumption.put(item, used.getDouble(item));
+        }
+        ListTag lines = tag.getList("routes", Tag.TAG_COMPOUND);
+        for (int i = 0; i < lines.size(); i++) {
+            BlockPos from = NbtUtils.readBlockPos(lines.getCompound(i), "from").orElse(null);
+            BlockPos to = NbtUtils.readBlockPos(lines.getCompound(i), "to").orElse(null);
+            if (from != null && to != null) settlement.routes.put(from, to);
         }
         settlement.radius = tag.contains("radius") ? tag.getInt("radius") : DEFAULT_RADIUS;
         settlement.lastArrivalDay = tag.getLong("last_arrival");

@@ -17,6 +17,11 @@
 | `trtr:item/forest_flag` | 林旗：深绿色旗面，中间一棵树记号 |
 | `trtr:item/heap_flag` | 柴堆场旗：炭灰色旗面，中间一团橙色火苗记号 |
 | `trtr:item/work_order` | 订单：一张浅色薄木板，上端钉着一截麻绳，板面炭笔画着一个小锤子和两道短横线（未绘制） |
+| `trtr:item/blueprint` | 图纸：摊开的浅色树皮纸，炭笔画着一道砌了几层的墙的侧面和两个端点记号（未绘制） |
+| `trtr:item/copper_ring` | 铜环：三四个用细绳串在一起的小铜环，铜红色，环口没有焊死（未绘制） |
+| `trtr:item/mine_flag` | 矿旗：同别的旗的杆和旗，深灰色旗面，中间一把镐的记号（未绘制） |
+| `trtr:item/quarry_flag` | 采石旗：浅灰色旗面，中间一块方石和一个楔子的记号（未绘制） |
+| `trtr:item/route_flag` | 路线旗：靛蓝色旗面，中间一个车轮记号（未绘制） |
 
 ## 方块 `assets/trtr/textures/block/`
 
@@ -25,6 +30,17 @@
 | `trtr:block/flag_pole` | 旗杆与摊位立柱：去皮的浅色原木杆，竖向木纹，可平铺 |
 | `trtr:block/market_stall_counter` | 集市摊位柜台：横向拼接的旧木板，有木纹和两条深色接缝 |
 | `trtr:block/market_stall_awning` | 集市摊位棚顶：红白相间的宽条纹粗布 |
+| `trtr:block/mine_flag` | 矿旗的旗面：深灰色粗布，中间一把白色的镐（未绘制；布局同别的旗面） |
+| `trtr:block/quarry_flag` | 采石旗的旗面：浅灰色粗布，中间一块方石和一个楔子（未绘制） |
+| `trtr:block/route_flag` | 路线旗的旗面：靛蓝色粗布，中间一个白色车轮（未绘制） |
+| `trtr:block/ashlar` | 料石：凿平的浅灰色方石错缝砌成，两道横缝、交错的竖缝，石面有细密的凿痕（未绘制，可平铺） |
+| `trtr:block/packed_earth_road` | 夯土路：压实的黄褐色土，比泥土平整，带零星小石子和几道浅浅的车辙（未绘制，可平铺） |
+| `trtr:block/gravel_road` | 碎石路：灰色碎石铺面，石子大小不一、压得紧密，缝里是黄土（未绘制，可平铺） |
+| `trtr:block/stone_slab_road` | 石板路：三四块不规则的大石板拼成，板缝深色，板面磨得发亮（未绘制，可平铺） |
+| `trtr:block/mooring_post` | 系船柱：粗圆木柱的树皮面，下半截颜色深（常年泡水），顶面是年轮（未绘制） |
+| `trtr:block/infirmary_sign` | 医馆牌的牌面：旧木板，中间画一片草药叶和一只研钵（未绘制） |
+| `trtr:block/school_sign` | 学堂牌的牌面：旧木板，中间画一块写着三道横线的小木板和一截炭条（未绘制） |
+| `trtr:block/well_curb` | 井栏：粗凿的灰色石块砌成，石缝里有青苔，顶面磨圆（未绘制，可平铺） |
 
 ## 实体 `assets/trtr/textures/entity/`
 

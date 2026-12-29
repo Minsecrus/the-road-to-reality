@@ -88,6 +88,8 @@ public final class Mastery {
             grant(level, player, Professions.WOODCUTTER.id());
         } else if (state.is(TRTRBlocks.CHARCOAL_HEAP.get())) {
             grant(level, player, Professions.CHARCOAL_BURNER.id());
+        } else if (com.trtr.rockbreak.RockBreak.isNaturalRock(state) || com.trtr.rockbreak.RockBreak.isOre(state)) {
+            grant(level, player, Professions.MINER.id());
         }
     }
 
