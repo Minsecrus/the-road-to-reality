@@ -8,26 +8,26 @@ import java.util.List;
 public final class ElectricSubstances {
     private static final double NA = Double.NaN;
 
-    public static final Substance ZINC = shared("zinc", "Zn", 693, 1180, 0xb8c4cc, 7.14);
+    public static final Substance ZINC = shared("zinc", "Zn", 693, 1180, 0x9cb4c8, 7.14);
     public static final Substance SILVER = shared("silver", "Ag", 1235, 2435, 0xe4e6ea, 10.49);
     public static final Substance GOLD = shared("gold", "Au", 1337, 3243, 0xf2c744, 19.3);
-    public static final Substance PLATINUM = shared("platinum", "Pt", 2041, 4098, 0xdfe2e4, 21.45);
-    public static final Substance NICKEL = shared("nickel", "Ni", 1728, 3003, 0xc9c8b8, 8.90);
-    public static final Substance MERCURY = shared("mercury", "Hg", 234, 630, 0xc8ccd0, 13.53);
-    public static final Substance ALUMINUM = shared("aluminum", "Al", 933, 2743, 0xd6dade, 2.70);
-    public static final Substance MAGNESIUM = shared("magnesium", "Mg", 923, 1363, 0xd8d8d4, 1.74);
-    public static final Substance SODIUM = shared("sodium", "Na", 371, 1156, 0xd2d2cc, 0.97);
-    public static final Substance CHROMIUM = shared("chromium", "Cr", 2180, 2944, 0xc4ccd4, 7.19);
-    public static final Substance MANGANESE = shared("manganese", "Mn", 1519, 2334, 0xb4b0ac, 7.21);
+    public static final Substance PLATINUM = shared("platinum", "Pt", 2041, 4098, 0xd2cdbc, 21.45);
+    public static final Substance NICKEL = shared("nickel", "Ni", 1728, 3003, 0xd0c294, 8.90);
+    public static final Substance MERCURY = shared("mercury", "Hg", 234, 630, 0xc8ccd2, 13.53);
+    public static final Substance ALUMINUM = shared("aluminum", "Al", 933, 2743, 0xdfe8f0, 2.70);
+    public static final Substance MAGNESIUM = shared("magnesium", "Mg", 923, 1363, 0xb4bcae, 1.74);
+    public static final Substance SODIUM = shared("sodium", "Na", 371, 1156, 0xe0d8bc, 0.97);
+    public static final Substance CHROMIUM = shared("chromium", "Cr", 2180, 2944, 0xa4c8e8, 7.19);
+    public static final Substance MANGANESE = shared("manganese", "Mn", 1519, 2334, 0xb89890, 7.21);
     public static final Substance PHOSPHORUS = shared("phosphorus", "P4", 317, 553, 0xf0e8b0, 1.82);
     public static final Substance GRAPHITE = shared("graphite", "C", 3800, 4300, 0x33363a, 2.26);
 
     public static final Substance ALUMINA = shared("alumina", "Al2O3", 2345, 3250, 0xf4f4f0, 3.95);
-    public static final Substance CRYOLITE = shared("cryolite", "Na3AlF6", 1285, NA, 0xf0f2f4, 2.95);
+    public static final Substance CRYOLITE = shared("cryolite", "Na3AlF6", 1285, NA, 0xd2e6f2, 2.95);
     public static final Substance LEAD_DIOXIDE = shared("lead_dioxide", "PbO2", NA, 563, 0x4a3a30, 9.38);
-    public static final Substance PYROLUSITE = shared("pyrolusite", "MnO2", NA, 808, 0x2a2a2e, 5.03);
-    public static final Substance CHROMITE = shared("chromite", "FeCr2O4", 2450, NA, 0x2c2a28, 4.8);
-    public static final Substance TRICALCIUM_PHOSPHATE = shared("tricalcium_phosphate", "Ca3(PO4)2", 1943, NA, 0xe8e4d8, 3.14);
+    public static final Substance PYROLUSITE = shared("pyrolusite", "MnO2", NA, 808, 0x2b2b30, 5.03);
+    public static final Substance CHROMITE = shared("chromite", "FeCr2O4", 2450, NA, 0x2a2a2e, 4.8);
+    public static final Substance TRICALCIUM_PHOSPHATE = shared("tricalcium_phosphate", "Ca3(PO4)2", 1943, NA, 0xd8d0b8, 3.14);
 
     public static final Substance ZINC_SULFATE = shared("zinc_sulfate", "ZnSO4", NA, NA, 0xf2f2f2, 3.54);
     public static final Substance NICKEL_SULFATE = shared("nickel_sulfate", "NiSO4", NA, NA, 0x4fb58c, 3.68);

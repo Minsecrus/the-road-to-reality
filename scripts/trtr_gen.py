@@ -52,6 +52,24 @@ def item_model(name, texture=None, parent='minecraft:item/generated'):
           {'parent': parent, 'textures': {'layer0': texture or f'trtr:item/{name}'}})
 
 
+def layered_item_model(name, *textures):
+    """Flat item of several layers; the item colour handler tints layer 0."""
+    write(f'assets/trtr/models/item/{name}.json', {'parent': 'minecraft:item/generated', 'textures': {
+        f'layer{index}': f'trtr:item/{texture}' for index, texture in enumerate(textures)}})
+
+
+# Forms of the goods told apart only by their composition, in the order of com.trtr.process.ProductForm.
+PRODUCT_FORMS = ['button', 'ingot', 'lump', 'powder', 'crystals', 'jar', 'flask']
+
+
+def product_item_model(name, usual):
+    """Item whose composition decides its shape: the client sets trtr:form, each value picks a model item/form/<form>."""
+    write(f'assets/trtr/models/item/{name}.json', {
+        'parent': f'trtr:item/form/{usual}',
+        'overrides': [{'predicate': {'trtr:form': index}, 'model': f'trtr:item/form/{form}'}
+                      for index, form in enumerate(PRODUCT_FORMS)]})
+
+
 def block_item_model(name, model=None):
     write(f'assets/trtr/models/item/{name}.json', {'parent': f'trtr:block/{model or name}'})
 

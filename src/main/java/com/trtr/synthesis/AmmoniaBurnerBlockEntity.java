@@ -76,6 +76,11 @@ public class AmmoniaBurnerBlockEntity extends SynthesisBlockEntity implements Ga
     }
 
     @Override
+    protected boolean showsRunning() {
+        return lit;
+    }
+
+    @Override
     public void stepSecond() {
         if (!lit || gauze.isEmpty()) {
             Mixture[] through = split(buffer, 10);

@@ -70,6 +70,7 @@ public class SynthesisBlock extends Block implements EntityBlock {
         if (!level.isClientSide()) {
             entity.use(player, hand, stack);
             entity.setChanged();
+            entity.showState();
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -85,6 +86,7 @@ public class SynthesisBlock extends Block implements EntityBlock {
         if (level.getBlockEntity(pos) instanceof SynthesisBlockEntity entity) {
             entity.useEmpty(player);
             entity.setChanged();
+            entity.showState();
         }
         return InteractionResult.CONSUME;
     }

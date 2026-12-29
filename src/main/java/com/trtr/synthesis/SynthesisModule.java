@@ -70,7 +70,7 @@ public final class SynthesisModule {
     public static final DeferredItem<Item> PITCH_STANDIN = item("pitch_standin");
 
     // —— 方块 ——
-    public static final DeferredBlock<SynthesisBlock> GAS_PRODUCER = device("gas_producer", brick(), GasProducerBlockEntity::new);
+    public static final DeferredBlock<SynthesisBlock> GAS_PRODUCER = running("gas_producer", brick(), GasProducerBlockEntity::new, 9);
     public static final DeferredBlock<SynthesisBlock> SHIFT_CONVERTER = device("shift_converter", iron(), ShiftConverterBlockEntity::new);
     public static final DeferredBlock<ScrubberBlock> GAS_SCRUBBER = block("gas_scrubber",
             () -> new ScrubberBlock(iron(), Material.IRON, 4000));
@@ -82,13 +82,13 @@ public final class SynthesisModule {
             () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), CompressorBlockEntity::new));
     public static final DeferredBlock<SynthesisBlock> AMMONIA_CONVERTER = device("ammonia_converter", iron(), AmmoniaConverterBlockEntity::new);
     public static final DeferredBlock<Block> AMMONIA_CONDENSER = block("ammonia_condenser", () -> new Block(iron()));
-    public static final DeferredBlock<SynthesisBlock> AMMONIA_BURNER = device("ammonia_burner", iron(), AmmoniaBurnerBlockEntity::new);
+    public static final DeferredBlock<SynthesisBlock> AMMONIA_BURNER = running("ammonia_burner", iron(), AmmoniaBurnerBlockEntity::new, 9);
     public static final DeferredBlock<SynthesisBlock> BAYER_DIGESTER = device("bayer_digester", iron(), DigesterBlockEntity::new);
     public static final DeferredBlock<MachineBlock> ROTARY_KILN = block("rotary_kiln",
-            () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), RotaryKilnBlockEntity::new));
+            () -> new RotaryKilnBlock(iron(), 10));
     public static final DeferredBlock<SynthesisBlock> LEAD_RETORT = device("lead_retort", iron(), LeadRetortBlockEntity::new);
     public static final DeferredBlock<SynthesisBlock> THERMITE_POT = device("thermite_pot", brick(), ThermitePotBlockEntity::new);
-    public static final DeferredBlock<SynthesisBlock> STEEL_LADLE = device("steel_ladle", iron(), LadleBlockEntity::new);
+    public static final DeferredBlock<SynthesisBlock> STEEL_LADLE = running("steel_ladle", iron(), LadleBlockEntity::new, 13);
     public static final DeferredBlock<SynthesisBlock> TUBE_FURNACE = device("tube_furnace", brick(), TubeFurnaceBlockEntity::new);
 
     // —— 方块实体 ——
@@ -197,6 +197,13 @@ public final class SynthesisModule {
     private static DeferredBlock<SynthesisBlock> device(String name, BlockBehaviour.Properties properties,
             java.util.function.BiFunction<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, ? extends BlockEntity> factory) {
         return block(name, () -> new SynthesisBlock(properties, factory));
+    }
+
+    /** 点着了换一个模型、发光的设备。 */
+    private static DeferredBlock<SynthesisBlock> running(String name, BlockBehaviour.Properties properties,
+            java.util.function.BiFunction<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, ? extends BlockEntity> factory,
+            int light) {
+        return block(name, () -> new RunningSynthesisBlock(properties, factory, light));
     }
 
     @SafeVarargs

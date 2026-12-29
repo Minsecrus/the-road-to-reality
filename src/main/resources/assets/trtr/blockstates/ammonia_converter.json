@@ -1,8 +1,7 @@
 {
   "variants": {
     "facing=north": {
-      "model": "trtr:block/ammonia_converter",
-      "y": 0
+      "model": "trtr:block/ammonia_converter"
     },
     "facing=east": {
       "model": "trtr:block/ammonia_converter",

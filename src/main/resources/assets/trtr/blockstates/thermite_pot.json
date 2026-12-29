@@ -1,8 +1,7 @@
 {
   "variants": {
     "facing=north": {
-      "model": "trtr:block/thermite_pot",
-      "y": 0
+      "model": "trtr:block/thermite_pot"
     },
     "facing=east": {
       "model": "trtr:block/thermite_pot",
