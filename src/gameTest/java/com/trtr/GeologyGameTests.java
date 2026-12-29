@@ -322,7 +322,8 @@ public class GeologyGameTests {
         int[] supergene = depth.get(Blocks.COPPER_ORE);
         int[] primary = depth.get(GeologyModule.ORES.get(OreType.CHALCOPYRITE).get());
         helper.assertTrue(gossan != null && oxide != null && supergene != null && primary != null, "All four zones present: " + depth.keySet());
-        helper.assertTrue(gossan[0] == 1 && gossan[1] <= 8, "Gossan caps the vein right under the soil: " + gossan[0] + ".." + gossan[1]);
+        // 铁帽就是露头：穿过表土露在地面上（真实地形的表土有三四格厚，压在土下就看不见了，见 docs/031）
+        helper.assertTrue(gossan[0] == 0 && gossan[1] <= 8, "Gossan caps the vein and shows through the soil: " + gossan[0] + ".." + gossan[1]);
         helper.assertTrue(oxide[0] >= 4 && oxide[1] <= 22, "Malachite zone 6-20: " + oxide[0] + ".." + oxide[1]);
         helper.assertTrue(supergene[0] >= 18 && supergene[1] <= 37, "Chalcocite zone 20-35: " + supergene[0] + ".." + supergene[1]);
         helper.assertTrue(primary[0] >= 33, "Chalcopyrite below 35: " + primary[0]);
@@ -583,6 +584,12 @@ public class GeologyGameTests {
         }
         helper.assertTrue(forced != null, "A graphite lens fits the stone slab");
         world.field().addForced(forced);
+        // 红石、青金石、钻石、绿宝石保持原版生成（docs/015 原则 5）：排在它们之后的地质特征不能把它们清掉
+        Block[] kept = {Blocks.REDSTONE_ORE, Blocks.LAPIS_ORE, Blocks.DIAMOND_ORE, Blocks.EMERALD_ORE,
+                Blocks.DEEPSLATE_REDSTONE_ORE, Blocks.DEEPSLATE_LAPIS_ORE, Blocks.DEEPSLATE_DIAMOND_ORE, Blocks.DEEPSLATE_EMERALD_ORE};
+        for (int index = 0; index < kept.length; index++) {
+            level.setBlock(new BlockPos(target.getMinBlockX() + index, -59, target.getMinBlockZ()), kept[index].defaultBlockState(), Block.UPDATE_CLIENTS);
+        }
         PlacedFeature feature = level.registryAccess().registryOrThrow(Registries.PLACED_FEATURE)
                 .getOrThrow(ResourceKey.create(Registries.PLACED_FEATURE, ResourceLocation.parse("trtr:geology")));
         helper.assertTrue(feature.place(level, level.getChunkSource().getGenerator(), RandomSource.create(1),
@@ -600,6 +607,10 @@ public class GeologyGameTests {
             }
         }
         helper.assertTrue(leftover == 0, "No vanilla stone or vein ore survives in a province with registered rock, left " + leftover);
+        for (int index = 0; index < kept.length; index++) {
+            helper.assertTrue(chunk.getBlockState(new BlockPos(target.getMinBlockX() + index, -59, target.getMinBlockZ())).is(kept[index]),
+                    "The geology feature must leave " + kept[index] + " alone");
+        }
         helper.assertTrue(ore > 100 && rock + ore + other == filled && rock > filled / 2,
                 "Rock " + rock + " + graphite " + ore + " + other ore " + other + " must account for all " + filled);
 
