@@ -1,0 +1,117 @@
+package com.trtr.process;
+
+/**
+ * 机械动力的数值规则（docs/018 动力源、负载；docs/013 水力）。纯数值，不依赖 Minecraft。
+ * 网络结算本身在 com.trtr.network.PowerSettlement。
+ */
+public final class MechanicalPower {
+    // —— 动力源（W）——
+    public static final double CRANK_WATTS = 75;
+    public static final double WHIM_WATTS = 400;
+    public static final double UNDERSHOT_WATTS = 400;
+    public static final double OVERSHOT_WATTS_PER_HEAD = 400;
+    /** 上击水轮最多利用 4 格落差，即 1600 W。 */
+    public static final int OVERSHOT_MAX_HEAD = 4;
+    /** 流量 = 引水槽上游 16 格内的水源方块数，封顶 8。 */
+    public static final int FLOW_CAP = 8;
+    public static final int FLOW_SEARCH = 16;
+    public static final double WINDMILL_MAX_WATTS = 1200;
+
+    // —— 负载（W）与产能 ——
+    public static final double BELLOWS_WATTS = 150;
+    public static final double TRIP_HAMMER_WATTS = 300;
+    /** 每秒 1 锤，力度为手锤 2 倍。 */
+    public static final double TRIP_HAMMER_SECONDS = 1;
+    public static final double TRIP_HAMMER_FORCE = 2;
+    public static final double STAMP_MILL_WATTS = 400;
+    public static final double STAMP_MILL_SECONDS = 4;
+    public static final double MILLSTONE_WATTS = 300;
+    public static final double MILLSTONE_SECONDS = 4;
+    public static final double SAW_WATTS = 300;
+    public static final double SAW_SECONDS = 6;
+    /** 水力锯一根原木出 6 块板，手工 4 块。 */
+    public static final int SAW_PLANKS = 6;
+    public static final int HAND_PLANKS = 4;
+    public static final double PUMP_WATTS_PER_STAGE = 200;
+    public static final int PUMP_STAGE_BLOCKS = 8;
+    public static final int PUMP_MB_PER_SECOND = 100;
+    public static final double HOIST_WATTS_PER_STAGE = 300;
+    public static final int HOIST_STAGE_BLOCKS = 10;
+    public static final double HOIST_SECONDS = 2;
+
+    // —— 人与牲畜 ——
+    /** 摇一秒曲柄消耗的饥饿（疲劳值）。手拉风箱一次 0.1，约 5 秒一次；曲柄是持续出力。 */
+    public static final float CRANK_EXHAUSTION_PER_SECOND = 0.1F;
+    /** 一份小麦让牲畜干活的秒数；干草块是 9 份。 */
+    public static final int FODDER_SECONDS_PER_WHEAT = 300;
+    public static final int FODDER_CAPACITY_SECONDS = 9 * FODDER_SECONDS_PER_WHEAT * 2;
+
+    public enum Weather {
+        CLEAR(0.5), RAIN(0.8), THUNDER(1.0);
+
+        private final double wind;
+
+        Weather(double wind) {
+            this.wind = wind;
+        }
+
+        public double wind() {
+            return wind;
+        }
+    }
+
+    /** 下击水轮：轮底浸在流水里就是 400 W；封冻为零。 */
+    public static double undershot(boolean inFlowingWater, boolean frozen) {
+        return inFlowingWater && !frozen ? UNDERSHOT_WATTS : 0;
+    }
+
+    /** 上击水轮：每格落差 400 W，最多 4 格；再乘 流量 ÷ 8；封冻为零。 */
+    public static double overshot(int headBlocks, int flow, boolean frozen) {
+        if (frozen || headBlocks <= 0 || flow <= 0) return 0;
+        int head = Math.min(headBlocks, OVERSHOT_MAX_HEAD);
+        return OVERSHOT_WATTS_PER_HEAD * head * Math.min(flow, FLOW_CAP) / FLOW_CAP;
+    }
+
+    /** 高度系数：海平面（Y 63）0.4，高 64 格到顶；低处不低于 0.2（风车停转靠"不开阔"，不靠海拔）。 */
+    public static double heightFactor(int y) {
+        return Math.max(0.2, Math.min(1, 0.4 + 0.6 * (y - 63) / 64.0));
+    }
+
+    /**
+     * 风车：0～1200 W。
+     *
+     * @param openness 开阔程度 0～1（周围无遮挡的比例；看不到天为 0）
+     * @param gust     阵风 0～1，随时间缓慢起伏
+     */
+    public static double windmill(int y, Weather weather, double openness, double gust) {
+        double clampedGust = Math.max(0, Math.min(1, gust));
+        double clampedOpen = Math.max(0, Math.min(1, openness));
+        return WINDMILL_MAX_WATTS * heightFactor(y) * weather.wind() * clampedOpen * (0.6 + 0.4 * clampedGust);
+    }
+
+    /** 链泵：每 8 格扬程 200 W（不足 8 格按 8 格）。 */
+    public static double pump(int headBlocks) {
+        return headBlocks <= 0 ? 0 : PUMP_WATTS_PER_STAGE * stages(headBlocks, PUMP_STAGE_BLOCKS);
+    }
+
+    /** 提升机：每 10 格 300 W。 */
+    public static double hoist(int heightBlocks) {
+        return heightBlocks <= 0 ? 0 : HOIST_WATTS_PER_STAGE * stages(heightBlocks, HOIST_STAGE_BLOCKS);
+    }
+
+    private static int stages(int blocks, int perStage) {
+        return (blocks + perStage - 1) / perStage;
+    }
+
+    /**
+     * 一台按周期出活的机器在可用比例 ratio 下干一秒：进度加 ratio，满一个周期出一件。
+     * 返回 {新进度, 完成件数}。
+     */
+    public static double[] advance(double progress, double ratio, double periodSeconds) {
+        double total = progress + ratio;
+        int done = (int) Math.floor(total / periodSeconds + 1e-9);
+        return new double[] {Math.max(0, total - done * periodSeconds), done};
+    }
+
+    private MechanicalPower() {}
+}

@@ -1,0 +1,164 @@
+package com.trtr.power;
+
+import java.util.Set;
+import java.util.function.Supplier;
+import com.trtr.TRTR;
+import com.trtr.TRTRBlockEntities;
+import com.trtr.TRTRBlocks;
+import com.trtr.TRTRItems;
+import com.trtr.module.Module;
+import com.trtr.network.PowerSettlement;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+/**
+ * 动力模块（docs/018 机械动力；docs/013 水力、木工与机械件）：
+ * 传动件、动力源、负载、木工台和桶。网络图与结算在 com.trtr.network，数值规则在 process.MechanicalPower。
+ */
+@Module
+public final class PowerModule {
+    // —— 机械件（木工台出品）——
+    public static final DeferredItem<Item> WOODEN_GEAR = TRTRItems.ITEMS.registerItem("wooden_gear", Item::new);
+    public static final DeferredItem<Item> WHEEL_SPOKE = TRTRItems.ITEMS.registerItem("wheel_spoke", Item::new);
+    public static final DeferredItem<Item> WHEEL_PADDLE = TRTRItems.ITEMS.registerItem("wheel_paddle", Item::new);
+    public static final DeferredItem<Item> BARREL_STAVE = TRTRItems.ITEMS.registerItem("barrel_stave", Item::new);
+    public static final DeferredItem<Item> BARREL_HOOP = TRTRItems.ITEMS.registerItem("barrel_hoop", Item::new);
+    public static final DeferredItem<Item> DRIVE_BELT = TRTRItems.ITEMS.registerItem("drive_belt", Item::new);
+
+    // —— 传动 ——
+    public static final DeferredBlock<ShaftBlock> WOODEN_SHAFT = block("wooden_shaft",
+            () -> new ShaftBlock(wood(), PowerSettlement.WOODEN_SHAFT_LOSS, false, 2, TransmissionBlockEntity::new));
+    public static final DeferredBlock<ShaftBlock> IRON_SHAFT = block("iron_shaft",
+            () -> new ShaftBlock(iron(), PowerSettlement.IRON_SHAFT_LOSS, false, 2, TransmissionBlockEntity::new));
+    public static final DeferredBlock<GearboxBlock> GEARBOX = block("gearbox", () -> new GearboxBlock(wood()));
+    public static final DeferredBlock<ShaftBlock> CAMSHAFT = block("camshaft",
+            () -> new ShaftBlock(wood(), PowerSettlement.WOODEN_SHAFT_LOSS, true, 4, TransmissionBlockEntity::new));
+    public static final DeferredBlock<ClutchBlock> CLUTCH = block("clutch", () -> new ClutchBlock(wood()));
+    public static final DeferredBlock<PulleyBlock> PULLEY = block("pulley", () -> new PulleyBlock(wood()));
+    public static final DeferredBlock<ShaftBlock> FLYWHEEL = block("flywheel",
+            () -> new ShaftBlock(wood(), 0, false, 7, FlywheelBlockEntity::new));
+
+    // —— 动力源 ——
+    public static final DeferredBlock<SourceMachineBlock> HAND_CRANK = block("hand_crank",
+            () -> new SourceMachineBlock(wood(), SourceBlockEntity.Kind.CRANK));
+    public static final DeferredBlock<SourceMachineBlock> ANIMAL_WHIM = block("animal_whim",
+            () -> new SourceMachineBlock(wood(), SourceBlockEntity.Kind.WHIM));
+    public static final DeferredBlock<WheelBlock> UNDERSHOT_WHEEL = block("undershot_wheel",
+            () -> new WheelBlock(wood(), SourceBlockEntity.Kind.UNDERSHOT));
+    public static final DeferredBlock<WheelBlock> OVERSHOT_WHEEL = block("overshot_wheel",
+            () -> new WheelBlock(wood(), SourceBlockEntity.Kind.OVERSHOT));
+    public static final DeferredBlock<WheelBlock> WINDMILL = block("windmill",
+            () -> new WheelBlock(wood(), SourceBlockEntity.Kind.WINDMILL));
+
+    // —— 负载 ——
+    public static final DeferredBlock<MachineBlock> POWERED_BELLOWS = block("powered_bellows",
+            () -> new MachineBlock(wood(), Block.box(1, 0, 1, 15, 12, 15), PoweredBellowsBlockEntity::new));
+    /** 锤头悬在上半格，下半格空着摆工件。 */
+    public static final DeferredBlock<MachineBlock> TRIP_HAMMER = block("trip_hammer",
+            () -> new MachineBlock(wood(), Block.box(0, 10, 0, 16, 16, 16), TripHammerBlockEntity::new));
+    public static final DeferredBlock<ProcessorBlock> STAMP_MILL = block("stamp_mill",
+            () -> new ProcessorBlock(wood(), ProcessorBlockEntity.Kind.STAMP_MILL));
+    public static final DeferredBlock<ProcessorBlock> MILLSTONE = block("millstone",
+            () -> new ProcessorBlock(stone(), ProcessorBlockEntity.Kind.MILLSTONE));
+    public static final DeferredBlock<ProcessorBlock> SAW = block("saw",
+            () -> new ProcessorBlock(wood(), ProcessorBlockEntity.Kind.SAW));
+    public static final DeferredBlock<MachineBlock> CHAIN_PUMP = block("chain_pump",
+            () -> new MachineBlock(wood(), Block.box(0, 0, 0, 16, 16, 16), ChainPumpBlockEntity::new));
+    public static final DeferredBlock<MachineBlock> WINCH = block("winch",
+            () -> new MachineBlock(wood(), Block.box(0, 0, 0, 16, 16, 16), WinchBlockEntity::new));
+
+    // —— 木工 ——
+    public static final DeferredBlock<WoodworkingBenchBlock> WOODWORKING_BENCH = block("woodworking_bench",
+            () -> new WoodworkingBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD)));
+    public static final DeferredBlock<BarrelBlock> BARREL = block("barrel",
+            () -> new BarrelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD)));
+
+    // —— 方块实体 ——
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransmissionBlockEntity>> TRANSMISSION_ENTITY =
+            entity("power_transmission", TransmissionBlockEntity::new, WOODEN_SHAFT, IRON_SHAFT, GEARBOX, CAMSHAFT, CLUTCH);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PulleyBlockEntity>> PULLEY_ENTITY =
+            entity("pulley", PulleyBlockEntity::new, PULLEY);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FlywheelBlockEntity>> FLYWHEEL_ENTITY =
+            entity("flywheel", FlywheelBlockEntity::new, FLYWHEEL);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SourceBlockEntity>> SOURCE_ENTITY =
+            entity("power_source", SourceBlockEntity::new, HAND_CRANK, ANIMAL_WHIM, UNDERSHOT_WHEEL, OVERSHOT_WHEEL, WINDMILL);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PoweredBellowsBlockEntity>> BELLOWS_ENTITY =
+            entity("powered_bellows", PoweredBellowsBlockEntity::new, POWERED_BELLOWS);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TripHammerBlockEntity>> TRIP_HAMMER_ENTITY =
+            entity("trip_hammer", TripHammerBlockEntity::new, TRIP_HAMMER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessorBlockEntity>> PROCESSOR_ENTITY =
+            entity("power_processor", ProcessorBlockEntity::new, STAMP_MILL, MILLSTONE, SAW);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChainPumpBlockEntity>> CHAIN_PUMP_ENTITY =
+            entity("chain_pump", ChainPumpBlockEntity::new, CHAIN_PUMP);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WinchBlockEntity>> WINCH_ENTITY =
+            entity("winch", WinchBlockEntity::new, WINCH);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WoodworkingBenchBlockEntity>> WOODWORKING_BENCH_ENTITY =
+            entity("woodworking_bench", WoodworkingBenchBlockEntity::new, WOODWORKING_BENCH);
+
+    /** 有一行用法提示的物品（tooltip.trtr.&lt;id&gt;）。 */
+    private static final Set<String> HINTS = Set.of("wooden_shaft", "iron_shaft", "gearbox", "camshaft", "clutch", "pulley",
+            "flywheel", "hand_crank", "animal_whim", "undershot_wheel", "overshot_wheel", "windmill", "powered_bellows",
+            "trip_hammer", "stamp_mill", "millstone", "saw", "chain_pump", "winch", "woodworking_bench", "barrel", "drive_belt");
+
+    public static void init(IEventBus modBus) {
+        modBus.addListener(RegisterCapabilitiesEvent.class, event -> event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK, PROCESSOR_ENTITY.get(), (entity, side) -> entity));
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
+            if (id.getNamespace().equals(TRTR.MODID) && HINTS.contains(id.getPath())) {
+                event.getToolTip().add(Component.translatable("tooltip.trtr." + id.getPath()).withStyle(ChatFormatting.GRAY));
+            }
+        });
+    }
+
+    private static BlockBehaviour.Properties wood() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD)
+                .noOcclusion().forceSolidOn();
+    }
+
+    private static BlockBehaviour.Properties iron() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL)
+                .noOcclusion().forceSolidOn();
+    }
+
+    private static BlockBehaviour.Properties stone() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.0F).sound(SoundType.STONE)
+                .noOcclusion().forceSolidOn();
+    }
+
+    /** 登记方块和它的方块物品。 */
+    private static <B extends Block> DeferredBlock<B> block(String name, Supplier<B> supplier) {
+        DeferredBlock<B> block = TRTRBlocks.BLOCKS.register(name, supplier);
+        TRTRItems.ITEMS.registerSimpleBlockItem(block);
+        return block;
+    }
+
+    @SafeVarargs
+    private static <E extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<E>> entity(String name,
+            BlockEntityType.BlockEntitySupplier<E> factory, Supplier<? extends Block>... blocks) {
+        return TRTRBlockEntities.TYPES.register(name, () -> {
+            Block[] valid = new Block[blocks.length];
+            for (int i = 0; i < blocks.length; i++) valid[i] = blocks[i].get();
+            return BlockEntityType.Builder.of(factory, valid).build(null);
+        });
+    }
+
+    private PowerModule() {}
+}

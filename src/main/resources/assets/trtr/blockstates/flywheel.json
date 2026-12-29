@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "trtr:block/flywheel"
+    },
+    "axis=x": {
+      "model": "trtr:block/flywheel",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "trtr:block/flywheel",
+      "x": 90
+    }
+  }
+}

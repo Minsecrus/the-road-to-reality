@@ -1,0 +1,64 @@
+package com.trtr.network;
+
+/**
+ * 电网节点（docs/018 电）。每个节点是一段导体，自己给出这一段的电阻；
+ * 发电机给出功率，用电器给出需求。电气方块由后续模块实现，这里只有接口和结算规则。
+ */
+public interface ElectricNode {
+    /** 这一段的电阻，欧姆。导线用 {@link ElectricSettlement#segmentResistance}；设备本身通常为 0。 */
+    default double resistanceOhm() {
+        return 0;
+    }
+
+    /** 此刻的发电功率，W。 */
+    default double generationWatts() {
+        return 0;
+    }
+
+    /** 此刻的用电需求，W（在母线电压下）。 */
+    default double demandWatts() {
+        return 0;
+    }
+
+    /** 蓄电池组；没有返回 null。 */
+    default EnergyBuffer battery() {
+        return null;
+    }
+
+    /**
+     * 结算结果写回。
+     *
+     * @param ratio   可用比例 0～1：电解槽按它降电流，电动机按它降速，电灯按它变暗
+     * @param amperes 流过这一段的电流
+     */
+    default void settled(ElectricSettlement.Result result, double ratio, double amperes) {
+    }
+
+    /** 发电机：把机械功率变成电功率的端点。 */
+    interface Generator extends ElectricNode {
+        /** 输入的机械功率，W。 */
+        double shaftWatts();
+
+        @Override
+        default double generationWatts() {
+            return shaftWatts() * ElectricSettlement.GENERATOR_EFFICIENCY;
+        }
+    }
+
+    /** 电动机：机械输出 = 得到的电功率 × 85%。 */
+    interface Motor extends ElectricNode {
+        static double shaftWatts(double electricWatts) {
+            return electricWatts * ElectricSettlement.MOTOR_EFFICIENCY;
+        }
+    }
+
+    /** 串联电解槽组，见 {@link SeriesCellGroup}。 */
+    interface CellGroup extends ElectricNode {
+        SeriesCellGroup cells();
+
+        @Override
+        default double demandWatts() {
+            return cells().demandWatts();
+        }
+    }
+}

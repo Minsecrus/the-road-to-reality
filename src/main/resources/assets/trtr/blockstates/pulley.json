@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "axis=y,engaged=true": {
+      "model": "trtr:block/pulley"
+    },
+    "axis=x,engaged=true": {
+      "model": "trtr:block/pulley",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,engaged=true": {
+      "model": "trtr:block/pulley",
+      "x": 90
+    },
+    "axis=y,engaged=false": {
+      "model": "trtr:block/pulley_released"
+    },
+    "axis=x,engaged=false": {
+      "model": "trtr:block/pulley_released",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,engaged=false": {
+      "model": "trtr:block/pulley_released",
+      "x": 90
+    }
+  }
+}

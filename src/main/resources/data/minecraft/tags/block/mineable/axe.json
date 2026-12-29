@@ -3,6 +3,25 @@
   "values": [
     "trtr:drying_rack",
     "trtr:firewood_stack",
-    "trtr:bellows"
+    "trtr:bellows",
+    "trtr:wooden_shaft",
+    "trtr:gearbox",
+    "trtr:camshaft",
+    "trtr:clutch",
+    "trtr:pulley",
+    "trtr:flywheel",
+    "trtr:hand_crank",
+    "trtr:animal_whim",
+    "trtr:undershot_wheel",
+    "trtr:overshot_wheel",
+    "trtr:windmill",
+    "trtr:powered_bellows",
+    "trtr:trip_hammer",
+    "trtr:stamp_mill",
+    "trtr:saw",
+    "trtr:chain_pump",
+    "trtr:winch",
+    "trtr:woodworking_bench",
+    "trtr:barrel"
   ]
 }

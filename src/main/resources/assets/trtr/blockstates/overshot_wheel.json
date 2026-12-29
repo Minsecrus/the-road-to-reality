@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "trtr:block/overshot_wheel"
+    },
+    "axis=x": {
+      "model": "trtr:block/overshot_wheel",
+      "y": 90
+    }
+  }
+}
