@@ -47,6 +47,12 @@
     "trtr:manure_pen",
     "trtr:tanning_pit",
     "trtr:hand_loom",
-    "trtr:oil_press"
+    "trtr:oil_press",
+    "trtr:storage_flag",
+    "trtr:gather_flag",
+    "trtr:field_flag",
+    "trtr:forest_flag",
+    "trtr:heap_flag",
+    "trtr:market_stall"
   ]
 }
