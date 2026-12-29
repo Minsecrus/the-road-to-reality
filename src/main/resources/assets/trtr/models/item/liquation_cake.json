@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/liquation_cake"
+    "layer0": "trtr:item/tint/liquation_cake",
+    "layer1": "trtr:item/tint/liquation_cake_outline"
   }
 }

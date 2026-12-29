@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/crushed_ore"
+    "layer0": "trtr:item/tint/crushed_ore",
+    "layer1": "trtr:item/tint/crushed_ore_outline"
   }
 }

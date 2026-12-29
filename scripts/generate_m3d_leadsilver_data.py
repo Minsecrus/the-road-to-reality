@@ -221,4 +221,10 @@ for name, values in SUBSTANCES.items():
     if 'substance.trtr.' + name not in known:
         t['substance.trtr.' + name] = values
 lang(t)
+# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+from trtr_gen import tinted_item_model  # noqa: E402
+
+for name in ['liquation_cake']:
+    tinted_item_model(name)
+
 print('M3d leadsilver data generated.')

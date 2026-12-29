@@ -320,7 +320,8 @@ for name, (half, full) in LEVELS.items():
     overlays = liquid_levels(name, half, full)
     if name == 'filter_rack':
         overlays.append(({'fitted': 'true'}, 'filter_rack_cloth'))
-    overlay_states(name, overlays)
+    if overlays:  # closed vessels keep their plain variants: every level and liquid class shows the one model
+        overlay_states(name, overlays)
 
 # The pump at work: the crank and the drive wheel stand a quarter turn on, the wheel is blurred.
 block_model('pump_running', PUMP[:-3] + [

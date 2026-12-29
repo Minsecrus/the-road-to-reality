@@ -659,6 +659,13 @@ public final class LifeBlocks {
             }
             super.onRemove(state, level, pos, newState, moved);
         }
+
+        /** 模型不是实心立方体：不按整块给邻面压环境光暗影（docs/033，见 {@link com.trtr.block.OpenModel}）。 */
+        @Override
+        protected float getShadeBrightness(net.minecraft.world.level.block.state.BlockState state,
+                net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {
+            return com.trtr.block.OpenModel.SHADE;
+        }
     }
 
     /** 本模块的作物：需求数据在 process.CropNeeds，掉落在战利品表。 */
@@ -894,7 +901,7 @@ public final class LifeBlocks {
             ItemStack soaking = vat.items().get(0);
             Hide hide = hideOf(soaking);
             if (soaking.isEmpty() || hide == null) {
-                say(player, "pit_" + liquor.name().toLowerCase(java.util.Locale.ROOT));
+                say(player, "tanning_pit_" + liquor.name().toLowerCase(java.util.Locale.ROOT));
                 return InteractionResult.SUCCESS;
             }
             Hide result = TanningRules.result(liquor, hide, vat.elapsed());

@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/ore_concentrate"
+    "layer0": "trtr:item/tint/ore_concentrate",
+    "layer1": "trtr:item/tint/ore_concentrate_outline"
   }
 }

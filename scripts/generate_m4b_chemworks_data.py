@@ -474,4 +474,10 @@ lang({
  'tooltip.trtr.bleach_chamber': ('摊上熟石灰，接氯气；别加热', 'Spread slaked lime and pipe in the chlorine; keep it cool'),
  'tooltip.trtr.lead_evaporating_pan': ('室酸蒸到 78% 为止，再浓蚀穿铅锅', 'Boil chamber acid to 78%; past that it eats the lead'),
 })
+# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+from trtr_gen import tinted_item_model  # noqa: E402
+
+for name in ['cement_clinker', 'platinum_net']:
+    tinted_item_model(name)
+
 print('Chemworks data generated.')

@@ -109,6 +109,36 @@ def spinning(k) -> None:
     k['sheet']('look/spin_arms', disc)
 
 
+def tint_layers(k) -> None:
+    """Items coloured by composition (trtr_gen.tinted_item_model): split each fixed sprite into a grey body, which the
+    item colour handler tints, and its outline with the darkest details, which keeps its own colour."""
+    import json
+    item_models = k['ROOT'] / 'src/main/resources/assets/trtr/models/item'
+    items = k['ROOT'] / 'src/main/resources/assets/trtr/textures/item'
+    for path in sorted(item_models.glob('*.json')):
+        layers = json.loads(path.read_text(encoding='utf-8')).get('textures', {})
+        if layers.get('layer0') != f'trtr:item/tint/{path.stem}':
+            continue
+        src = k['Image'].open(items / f'{path.stem}.png').convert('RGBA')
+        body = k['Image'].new('RGBA', (16, 16), (0, 0, 0, 0))
+        line = k['Image'].new('RGBA', (16, 16), (0, 0, 0, 0))
+        lum = lambda p: (p[0] * 3 + p[1] * 6 + p[2]) / 10
+        solid = [(x, y) for y in range(16) for x in range(16) if src.getpixel((x, y))[3] > 0]
+        clear = lambda x, y: not (0 <= x < 16 and 0 <= y < 16) or src.getpixel((x, y))[3] == 0
+        edge = {(x, y) for x, y in solid if any(clear(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))}
+        inner = [p for p in solid if p not in edge]
+        mean = sum(lum(src.getpixel(p)) for p in inner) / max(1, len(inner))
+        for p in solid:
+            pixel = src.getpixel(p)
+            if p in edge or lum(pixel) < mean * 0.45:
+                line.putpixel(p, pixel)
+            else:
+                value = max(90, min(255, round(lum(pixel) * 205 / max(1.0, mean))))
+                body.putpixel(p, (value, value, value, 255))
+        k['sheet'](f'../item/tint/{path.stem}', body)
+        k['sheet'](f'../item/tint/{path.stem}_outline', line)
+
+
 def paint_all(k) -> None:
-    for painter in (fluids, life, metals, works, spinning):
+    for painter in (fluids, life, metals, works, spinning, tint_layers):
         painter(k)

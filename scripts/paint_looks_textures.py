@@ -14,7 +14,7 @@ from __future__ import annotations
 import random
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image  # noqa: F401 (the part painters reach it through globals())
 
 ROOT = Path(__file__).resolve().parents[1]
 BLOCK = ROOT / 'src/main/resources/assets/trtr/textures/block'

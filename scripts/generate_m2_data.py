@@ -273,4 +273,10 @@ SUBSTANCES = {
 for name, values in SUBSTANCES.items():
     t['substance.trtr.' + name] = values
 lang(t)
+# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+from trtr_gen import tinted_item_model  # noqa: E402
+
+for name in ['crushed_ore', 'ore_concentrate', 'slag', 'crude_copper']:
+    tinted_item_model(name)
+
 print('M2 data generated.')

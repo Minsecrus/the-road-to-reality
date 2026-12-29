@@ -85,7 +85,7 @@ public final class SynthesisModule {
     public static final DeferredBlock<MachineBlock> GAS_COMPRESSOR = block("gas_compressor",
             () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), CompressorBlockEntity::new));
     public static final DeferredBlock<SynthesisBlock> AMMONIA_CONVERTER = block("ammonia_converter", () -> new CatalystBlock(iron(), AmmoniaConverterBlockEntity::new));
-    public static final DeferredBlock<Block> AMMONIA_CONDENSER = block("ammonia_condenser", () -> new Block(iron()));
+    public static final DeferredBlock<Block> AMMONIA_CONDENSER = block("ammonia_condenser", () -> com.trtr.block.OpenModel.plain(iron()));
     public static final DeferredBlock<SynthesisBlock> AMMONIA_BURNER = running("ammonia_burner", iron(), AmmoniaBurnerBlockEntity::new, 9);
     public static final DeferredBlock<SynthesisBlock> BAYER_DIGESTER = device("bayer_digester", iron(), DigesterBlockEntity::new);
     public static final DeferredBlock<MachineBlock> ROTARY_KILN = block("rotary_kiln",

@@ -153,4 +153,16 @@ class ProductFormTest {
         assertTrue(distance(plain, stainless) > 28 && distance(plain, highSpeed) > 28 && distance(stainless, highSpeed) > 100);
         assertTrue((stainless & 255) > (highSpeed & 255), "stainless is the bright one");
     }
+
+    /** docs/033: a catalyst goes from bright platinum to a dull grey-brown as its activity is lost. */
+    @Test
+    void catalystDarkensAsItIsPoisoned() {
+        int fresh = ProductForm.tintOfCatalyst(1);
+        int half = ProductForm.tintOfCatalyst(0.5);
+        int dead = ProductForm.tintOfCatalyst(0);
+        assertTrue((fresh >> 8 & 255) > (half >> 8 & 255) && (half >> 8 & 255) > (dead >> 8 & 255), "steadily darker");
+        assertEquals(fresh, ProductForm.tintOfCatalyst(7), "activity is clamped");
+        assertEquals(dead, ProductForm.tintOfCatalyst(-1));
+        assertTrue((dead >> 16 & 255) > (dead & 255), "the poisoned end is brownish, not blue");
+    }
 }

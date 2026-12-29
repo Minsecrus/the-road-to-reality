@@ -226,3 +226,10 @@ def running_states(name, textures=None, models=None):
         _swap_textures(value, None if textures is None else set(textures))
         write(f'assets/trtr/models/block/{model}_running.json', value)
     split_states(name, 'running', {'false': '', 'true': (lambda model: 'trtr:block/' + models[model.split('/', 1)[1]]) if models else '_running'})
+
+
+def tinted_item_model(name):
+    """Item coloured by what it is made of (docs/033, com.trtr.integration.ProductTints): layer 0 is the grey body the
+    item colour handler tints, layer 1 the outline; both are derived from textures/item/<name>.png by
+    paint_looks_textures.py."""
+    layered_item_model(name, f'tint/{name}', f'tint/{name}_outline')

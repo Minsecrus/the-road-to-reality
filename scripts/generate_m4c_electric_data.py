@@ -205,4 +205,10 @@ for name, moving in {'dynamo': ['dynamo_armature', 'dynamo_armature_end', 'dynam
                      'water_turbine': ['water_turbine_hub']}.items():
     running_states(name, moving)
 
+# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+from trtr_gen import tinted_item_model  # noqa: E402
+
+for name in ['anode_slime']:
+    tinted_item_model(name)
+
 print('Electric data generated.')

@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/cement_clinker"
+    "layer0": "trtr:item/tint/cement_clinker",
+    "layer1": "trtr:item/tint/cement_clinker_outline"
   }
 }

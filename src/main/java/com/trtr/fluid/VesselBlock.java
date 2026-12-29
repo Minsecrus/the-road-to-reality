@@ -201,4 +201,11 @@ public class VesselBlock extends Block implements EntityBlock, com.trtr.block.Lo
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return kind == VesselKind.EARTHEN_JAR ? new ItemStack(BronzeModule.JAR.get()) : super.getCloneItemStack(level, pos, state);
     }
+
+    /** 模型不是实心立方体：不按整块给邻面压环境光暗影（docs/033，见 {@link com.trtr.block.OpenModel}）。 */
+    @Override
+    protected float getShadeBrightness(net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {
+        return com.trtr.block.OpenModel.SHADE;
+    }
 }

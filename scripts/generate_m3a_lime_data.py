@@ -268,4 +268,10 @@ t = {
  'substance.trtr.sodium_silicate': ('硅酸钠', 'Sodium silicate'),
 }
 lang(t)
+# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+from trtr_gen import tinted_item_model  # noqa: E402
+
+for name in ['glass_batch']:
+    tinted_item_model(name)
+
 print('M3a lime data generated.')

@@ -379,4 +379,51 @@ public class LooksGameTests {
         shows(helper, A, Looks.FILL, 2, "Caught up on the first step");
         helper.succeed();
     }
+
+    /** docs/033 缺陷：消化坑和鞣池曾共用 message.trtr.pit_water，消化坑显示的是鞣池的话。 */
+    @GameTest(template = "empty")
+    public static void slakingPitAndTanningPitSpeakForThemselves(GameTestHelper helper) throws java.io.IOException {
+        SlakingPitBlockEntity pit = put(helper, A, LimeModule.SLAKING_PIT.get());
+        pit.addBucket();
+        var status = (net.minecraft.network.chat.contents.TranslatableContents) pit.status(helper.getLevel().getGameTime()).getContents();
+        helper.assertTrue(status.getKey().equals("message.trtr.pit_water") && status.getArgs().length == 1, "The slaking pit reports its water");
+        for (String locale : List.of("en_us", "zh_cn")) {
+            try (var in = TRTR.class.getResourceAsStream("/assets/trtr/lang/" + locale + ".json")) {
+                var lang = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                helper.assertTrue(lang.get("message.trtr.pit_water").getAsString().contains("%s"), locale + ": the slaking pit's line names the amount of water");
+                for (LifeBlocks.TanningPitBlock.Bath bath : LifeBlocks.TanningPitBlock.Bath.values()) {
+                    String key = "message.trtr.tanning_pit_" + bath.getSerializedName();
+                    helper.assertTrue(lang.has(key) && !lang.get(key).getAsString().contains("%s"), locale + ": " + key);
+                }
+            }
+        }
+        helper.succeed();
+    }
+
+    /**
+     * docs/033 缺陷：模型不是实心立方体、碰撞箱却是整块的方块，按整块给邻面压环境光暗影（截图里齿轮箱、滤布架周围那一圈）。
+     * 名单是客户端自检查出来的（open_model_lit_as_full_cube，docs/032）；这里守住它们不再按整块遮蔽，也不遮挡邻面。
+     */
+    @GameTest(template = "empty")
+    public static void openModelsDoNotShadeTheirNeighboursLikeFullCubes(GameTestHelper helper) {
+        List<String> ids = List.of(
+                "absorption_tower", "ammonia_burner", "ammonia_condenser", "ammonia_converter", "arc_furnace", "barrel", "bayer_digester",
+                "bloomery_door", "brick_oven", "copper_refining_cell", "diaphragm_cell", "downs_cell", "dynamo", "electric_motor",
+                "filter_rack", "firewood_stack", "gas_compressor", "gas_holder", "gas_producer", "gas_scrubber", "gearbox",
+                "hall_heroult_cell", "iron_tank", "large_barrel", "lead_acid_battery", "lead_chamber", "lead_retort", "lead_scrubber",
+                "lead_tank", "magnesium_cell", "mercury_cell", "plating_bath", "pump", "resistance_furnace", "rotary_kiln",
+                "rubble", "shift_converter", "steel_ladle", "stoneware_scrubber", "thermite_pot", "tube_furnace", "water_electrolyser",
+                "water_turbine", "zinc_electrowinning_cell",
+                "nitre_bed");
+        BlockPos pos = helper.absolutePos(A);
+        for (String id : ids) {
+            Block block = BuiltInRegistries.BLOCK.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, id));
+            helper.assertTrue(block != Blocks.AIR, id + " is registered");
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                helper.assertTrue(state.getShadeBrightness(helper.getLevel(), pos) == 1.0F, state + " shades its neighbours like a full cube");
+                helper.assertTrue(!state.isSolidRender(helper.getLevel(), pos), state + " would hide its neighbours' faces");
+            }
+        }
+        helper.succeed();
+    }
 }
