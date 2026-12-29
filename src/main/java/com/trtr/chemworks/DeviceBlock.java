@@ -11,6 +11,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -19,6 +20,8 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 化工设备的通用方块：方块实体是一座 {@link FurnaceStation}（右键投料、空手取出），
@@ -52,10 +55,17 @@ public class DeviceBlock extends Block implements EntityBlock {
     }
 
     private final Supplier<? extends BlockEntityType<?>> type;
+    private final VoxelShape shape;
 
-    public DeviceBlock(Properties properties, Supplier<? extends BlockEntityType<?>> type) {
+    public DeviceBlock(Properties properties, Supplier<? extends BlockEntityType<?>> type, VoxelShape shape) {
         super(properties);
         this.type = type;
+        this.shape = shape;
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shape;
     }
 
     @Override

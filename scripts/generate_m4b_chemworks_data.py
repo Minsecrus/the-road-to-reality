@@ -1,12 +1,117 @@
 """M4b chemworks (docs/014 M4b): cement and concrete. Recipes, models, loot, tags, translations.
 
 Kiln, millstone and curing behaviour live in code (com.trtr.chemworks, com.trtr.process.CementRules).
-Textures are not painted here: see scripts/texture_requests/chemworks.md.
+Textures are painted by scripts/paint_upgrade_chem_textures.py (devices, salts and products) and
+scripts/paint_metals_group_textures.py (cement items and concrete); the list with descriptions is
+scripts/texture_requests/chemworks.md. scripts/preview_chem_models.py draws the models without a client.
+The collision shapes in com.trtr.chemworks.DeviceShapes follow the geometry below.
 """
 from trtr_gen import (FACING_ROTATION, block_item_model, block_loot, drops_self, item_model, lang, pool, shaped,
                       shapeless, tag, unlock, write)
 
 SURVIVES = [{'condition': 'minecraft:survives_explosion'}]
+
+# ---- geometry: every device is drawn facing north from elevations, one sprite per side of the machine.
+# A face shows the part of its elevation that lies in front of it, so a protruding pipe or flange is painted
+# where it is seen.
+ELEVATION = {'north': '#front', 'south': '#side', 'west': '#side', 'east': '#side', 'up': '#top', 'down': '#top'}
+
+
+def flat_uv(face, a, b, mirror):
+    """The sprite rectangle straight in front of the face. mirror: the east side reads the side elevation from
+    the front like the west side does, for machines whose front and back halves differ."""
+    (x0, y0, z0), (x1, y1, z1) = a, b
+    return {'down': [x0, 16 - z1, x1, 16 - z0], 'up': [x0, z0, x1, z1],
+            'north': [16 - x1, 16 - y1, 16 - x0, 16 - y0], 'south': [x0, 16 - y1, x1, 16 - y0],
+            'west': [z0, 16 - y1, z1, 16 - y0],
+            'east': [z1, 16 - y1, z0, 16 - y0] if mirror else [16 - z1, 16 - y1, 16 - z0, 16 - y0]}[face]
+
+
+def part(a, b, mirror=False, skins=None, **own):
+    """One box. own: face='#texture', face=('#texture', uv) or face=None to leave a hidden face out."""
+    edges = {'down': a[1] == 0, 'up': b[1] == 16, 'north': a[2] == 0, 'south': b[2] == 16,
+             'west': a[0] == 0, 'east': b[0] == 16}
+    faces = {}
+    for face, skin in {**ELEVATION, **(skins or {}), **own}.items():
+        if skin is None:
+            continue
+        texture, uv = skin if isinstance(skin, tuple) else (skin, flat_uv(face, a, b, mirror))
+        faces[face] = {'uv': uv, 'texture': texture, **({'cullface': face} if edges[face] else {})}
+    return {'from': a, 'to': b, 'faces': faces}
+
+
+def only(a, b, **own):
+    """A box of which only the named faces are drawn."""
+    return part(a, b, skins=dict.fromkeys(ELEVATION), **own)
+
+
+def ring(a, b, wall=1, **own):
+    """Four walls around an open middle; the ends of the west and east walls are hidden and left out."""
+    (x0, y0, z0), (x1, y1, z1) = a, b
+    return [part([x0, y0, z0], [x1, y1, z0 + wall], **own), part([x0, y0, z1 - wall], [x1, y1, z1], **own),
+            part([x0, y0, z0 + wall], [x0 + wall, y1, z1 - wall], **{**own, 'north': None, 'south': None}),
+            part([x1 - wall, y0, z0 + wall], [x1, y1, z1 - wall], **{**own, 'north': None, 'south': None})]
+
+
+def corners(size, y0, y1, x0=0, x1=16, **own):
+    return [part([x, y0, z], [x + size, y1, z + size], **own) for x in (x0, x1 - size) for z in (x0, x1 - size)]
+
+
+# Round bodies as three or four crossed boxes: half extents along the two cross axes.
+STEPS = {5: ((5, 3), (4, 4), (3, 5)), 6: ((6, 3), (5, 5), (3, 6)), 7: ((7, 3), (6, 5), (5, 6), (3, 7)),
+         8: ((8, 3), (7, 5), (5, 7), (3, 8))}
+
+
+def upright(radius, y0, y1, **own):
+    return [part([8 - w, y0, 8 - d], [8 + w, y1, 8 + d], **own) for w, d in STEPS[radius]]
+
+
+def lying(radius, z0, z1, **own):
+    return [part([8 - w, 8 - h, z0], [8 + w, 8 + h, z1], **own) for w, h in STEPS[radius]]
+
+
+def pipe_ends(depth):
+    """Round stubs on both sides and the back, where a gas pipe meets the machine."""
+    return [part([0, 6, 6], [depth, 10, 10], east=None), part([16 - depth, 6, 6], [16, 10, 10], west=None),
+            part([6, 6, 16 - depth], [10, 10, 16], north=None)]
+
+
+def flange_ends():
+    """Flat flanges for the pipes on machines whose walls reach almost to the edge of the block."""
+    tall, flat, low = ('#side', [5, 5, 6, 11]), ('#side', [5, 5, 11, 6]), ('#side', [5, 10, 11, 11])
+    return [*[part([x, 5, 5], [x + 1, 11, 11], **{hidden: None}, north=tall, south=tall, up=tall, down=tall)
+              for x, hidden in ((0, 'east'), (15, 'west'))],
+            part([5, 5, 15], [11, 11, 16], north=None, west=tall, east=tall, up=flat, down=low)]
+
+
+def plate(a, b, **own):
+    """A fitting on the front: its edges repeat the border of its own picture."""
+    u0, u1, v0, v1 = 16 - b[0], 16 - a[0], 16 - b[1], 16 - a[1]
+    return part(a, b, **{'south': None, 'up': ('#front', [u0, v0, u1, v0 + 1]), 'down': ('#front', [u0, v1 - 1, u1, v1]),
+                         'east': ('#front', [u0, v0, u0 + 1, v1]), 'west': ('#front', [u1 - 1, v0, u1, v1]), **own})
+
+
+def block_model(name, textures, elements, render_type=None):
+    particle = textures.get('side') or next(iter(textures.values()))
+    write(f'assets/trtr/models/block/{name}.json', {
+        'parent': 'minecraft:block/block', **({'render_type': f'minecraft:{render_type}'} if render_type else {}),
+        'textures': {**{key: f'trtr:block/{value}' for key, value in textures.items()},
+                     'particle': f'trtr:block/{particle}'},
+        'elements': elements})
+
+
+def facing_state(name, models=None):
+    """One variant per facing; models: extra state key -> model name."""
+    variants = {}
+    for facing, rotation in FACING_ROTATION.items():
+        for state, model in (models or {'': name}).items():
+            variants[f'facing={facing}' + (f',{state}' if state else '')] = {
+                'model': f'trtr:block/{model}', **({'y': rotation} if rotation else {})}
+    write(f'assets/trtr/blockstates/{name}.json', {'variants': variants})
+
+
+def elevations(name, *views):
+    return {view: f'{name}_{view}' for view in views}
 ITEMS = ['cement_raw_mix', 'cement_raw_meal', 'cement_clinker', 'ground_clinker', 'cement', 'reinforcing_bar']
 CUBES = {'formwork': 'axe', 'fresh_concrete': 'shovel', 'fresh_reinforced_concrete': 'shovel',
          'cast_concrete': 'pickaxe', 'reinforced_concrete': 'pickaxe'}
@@ -16,18 +121,29 @@ for name in ITEMS:
 
 for name, tool in CUBES.items():
     write(f'assets/trtr/models/block/{name}.json', {
-        'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}})
+        'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}}
+        if name != 'formwork' else {
+        'parent': 'minecraft:block/cube_column',
+        'textures': {'side': 'trtr:block/formwork', 'end': 'trtr:block/formwork_top'}})
     write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
     block_item_model(name)
     tag('block', f'mineable/{tool}', [f'trtr:{name}'], 'minecraft')
 
-write('assets/trtr/models/block/cement_kiln.json', {
-    'parent': 'minecraft:block/orientable', 'textures': {
-        'top': 'trtr:block/cement_kiln_top', 'side': 'trtr:block/cement_kiln_side',
-        'front': 'trtr:block/cement_kiln_front'}})
-write('assets/trtr/blockstates/cement_kiln.json', {'variants': {
-    f'facing={facing}': {'model': 'trtr:block/cement_kiln', **({'y': rotation} if rotation else {})}
-    for facing, rotation in FACING_ROTATION.items()}})
+# Rotary kiln: a brick-lined drum lying on rollers, driven by its girth gear; hood and mouth in front, the raw
+# meal hopper over the back end. The front rollers are hidden behind the hood.
+KILN = {'south': '#back', 'mirror': True}
+block_model('cement_kiln', elevations('cement_kiln', 'front', 'side', 'top', 'back'), [
+    # bed beams, and the rollers under both tyres
+    *[part([x, 0, 1], [x + 3, 2, 15], **KILN) for x in (2, 11)],
+    *[part([x, 2, 11], [x + 3, 4, 13], **KILN) for x in (2, 11)],
+    *lying(5, 2, 15, **KILN), *lying(6, 11, 13, **KILN),
+    *lying(8, 7, 9, **KILN),
+    part([6, 6, 15], [10, 10, 16], north=None, **KILN),
+    # firing hood around the mouth
+    part([2, 2, 0], [5, 14, 2], **KILN), part([11, 2, 0], [14, 14, 2], **KILN),
+    part([5, 2, 0], [11, 5, 2], west=None, east=None, **KILN), part([5, 11, 0], [11, 14, 2], west=None, east=None, **KILN),
+    part([5, 12, 12], [11, 16, 16], down=None, **KILN)])
+facing_state('cement_kiln')
 block_item_model('cement_kiln')
 tag('block', 'mineable/pickaxe', ['trtr:cement_kiln'], 'minecraft')
 
@@ -93,57 +209,121 @@ for name in ACID_ITEMS:
     item_model(name)
 
 
-def faces(texture):
-    return {face: {'texture': texture} for face in ['north', 'south', 'east', 'west', 'up', 'down']}
-
-
-def element(start, end):
-    return {'from': start, 'to': end, 'faces': faces('#all')}
-
-
-def tub(x0, x1, height, wall=1, floor=1):
-    return [element([x0, 0, x0], [x1, floor, x1]),
-            element([x0, floor, x0], [x1, height, x0 + wall]), element([x0, floor, x1 - wall], [x1, height, x1]),
-            element([x0, floor, x0 + wall], [x0 + wall, height, x1 - wall]),
-            element([x1 - wall, floor, x0 + wall], [x1, height, x1 - wall])]
-
-
-def device(name, tool, elements=None):
-    if elements is None:
-        write(f'assets/trtr/models/block/{name}.json', {
-            'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}})
+def device(name, tool, textures, elements, render_type=None, facing=True):
+    block_model(name, textures, elements, render_type)
+    if facing:
+        facing_state(name)
     else:
-        write(f'assets/trtr/models/block/{name}.json', {
-            'parent': 'minecraft:block/block',
-            'textures': {'all': f'trtr:block/{name}', 'particle': f'trtr:block/{name}'}, 'elements': elements})
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
+        write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
     block_item_model(name)
     tag('block', f'mineable/{tool}', [f'trtr:{name}'], 'minecraft')
     drops_self(name)
 
 
-device('nitre_bed', 'axe', tub(0, 16, 10, 2, 2))
-device('bell_jar', 'pickaxe', [element([3, 2, 3], [13, 14, 13]), element([6, 14, 6], [10, 16, 10]),
-                               element([2, 0, 2], [14, 2, 14])])
-device('lead_chamber', 'pickaxe')
-device('glover_tower', 'pickaxe')
-device('gay_lussac_tower', 'pickaxe')
-device('contact_converter', 'pickaxe')
-device('carbonating_tower', 'pickaxe')
-device('bleach_chamber', 'pickaxe')
-# 铅锅：流体模块的容器（VesselKind.LEAD_EVAPORATING_PAN），本模块出数据
-device('lead_evaporating_pan', 'pickaxe', tub(0, 16, 5, 1, 1))
+# 硝田：四根角桩、一圈矮板墙，中间堆着沤肥的土
+BED = {'north': '#side'}
+SOIL = {face: ('#top', [4, 7, 12, 8]) for face in ['north', 'south', 'west', 'east']}
+device('nitre_bed', 'axe', elevations('nitre_bed', 'side', 'top'), [
+    *corners(2, 0, 11, **BED),
+    part([2, 0, 1], [14, 10, 2], west=None, east=None, **BED), part([2, 0, 14], [14, 10, 15], west=None, east=None, **BED),
+    part([1, 0, 2], [2, 10, 14], north=None, south=None), part([14, 0, 2], [15, 10, 14], north=None, south=None),
+    part([2, 0, 2], [14, 8, 14], north=None, south=None, west=None, east=None),
+    part([4, 8, 4], [12, 9, 12], down=None, **SOIL)], facing=False)
 
-# 硫磺炉带 facing 与 lit
+# 钟罩：薄壁玻璃罩住一只陶座浅碟，罩裙和座脚伸到下面的容器里（水封）。不透明的部分排在前面，玻璃最后画
+GLASS = {face: '#glass' for face in ELEVATION}
+DISH = {face: '#dish' for face in ELEVATION}
+KNOB = ('#glass', [6, 1, 10, 3])
+SKIRT = {face: ('#glass', [4, 10, 12, 14]) for face in ['north', 'south', 'west', 'east']}
+device('bell_jar', 'pickaxe', {'glass': 'bell_jar_glass', 'dish': 'bell_jar_dish'}, [
+    only([7, -5, 7], [9, 0, 9], **{face: ('#dish', [7, 12, 9, 15]) for face in SKIRT}),
+    *ring([4, -4, 4], [12, 0, 12], **SKIRT, up=None, down=None),
+    part([6, 0, 6], [10, 1, 10], skins=DISH, up=('#dish', [1, 2, 5, 6])), part([7, 1, 7], [9, 4, 9], skins=DISH, up=None, down=None),
+    part([5, 4, 5], [11, 5, 11], skins=DISH, up=('#dish', [5, 5, 11, 11])),
+    *ring([5, 5, 5], [11, 6, 11], skins=DISH, up=('#dish', [1, 1, 7, 2])),
+    *ring([2, 0, 2], [14, 1, 14], skins=GLASS), *ring([3, 1, 3], [13, 10, 13], skins=GLASS, down=None),
+    part([4, 10, 4], [12, 12, 12], skins=GLASS, down=None, up=('#glass', [4, 7, 12, 15])),
+    part([7, 12, 7], [9, 13, 9], skins=GLASS, up=None, down=None),
+    part([6, 13, 6], [10, 15, 10], skins=GLASS, up=KNOB, down=KNOB)],
+    render_type='translucent', facing=False)
+
+# 铅室：木架里吊着铅皮箱；正面开看窗和放酸嘴，两侧、背面、顶上是气管接口
+device('lead_chamber', 'pickaxe', elevations('lead_chamber', 'front', 'side', 'top'), [
+    part([1, 1, 1], [15, 15, 15]), *corners(2, 0, 16),
+    *[part([2, y, z], [14, y + 2, z + 2], west=None, east=None) for y in (0, 14) for z in (0, 14)],
+    *[part([x, y, 2], [x + 2, y + 2, 14], north=None, south=None) for y in (0, 14) for x in (0, 14)],
+    *flange_ends(),
+    part([5, 15, 5], [11, 16, 11], down=None, **dict.fromkeys(['north', 'south', 'west', 'east'], ('#top', [5, 5, 11, 6]))),
+    plate([5, 7, 0], [11, 12, 1]), plate([7, 3, 0], [9, 5, 1])])
+
+# 格洛弗塔：耐酸砖座、铅壳方塔，正面看得见燧石填料，顶上是淋酸槽
+device('glover_tower', 'pickaxe', elevations('glover_tower', 'front', 'side', 'top'), [
+    part([1, 0, 1], [15, 3, 15], up=('#side', [1, 13, 15, 14])), part([2, 3, 3], [14, 13, 14], down=None),
+    part([2, 3, 2], [5, 13, 3], south=None), part([11, 3, 2], [14, 13, 3], south=None),
+    part([5, 3, 2], [11, 5, 3], south=None, west=None, east=None), part([5, 11, 2], [11, 13, 3], south=None, west=None, east=None),
+    part([1, 12, 1], [15, 14, 15]), *ring([2, 14, 2], [14, 16, 14], down=None),
+    part([7, 14, 7], [9, 16, 9], down=None), *pipe_ends(2)])
+
+# 盖吕萨克塔：细高的铅圆塔箍着两道铁箍，正面一根玻璃液位管
+device('gay_lussac_tower', 'pickaxe', {**elevations('gay_lussac_tower', 'front', 'side', 'top'), 'glass': 'gay_lussac_tower_glass'}, [
+    part([2, 0, 2], [14, 2, 14]), *upright(5, 2, 14, down=None),
+    *[box for y in (5, 10) for box in upright(6, y, y + 1)],
+    part([5, 14, 5], [11, 15, 11], down=None), part([6, 15, 6], [10, 16, 10], down=None), *pipe_ends(3),
+    *[plate([6, y, 0], [10, y + 1, 3]) for y in (3, 12)],
+    part([7, 4, 0], [9, 12, 2], up=None, down=None, north=('#glass', [0, 4, 2, 12]), south=('#glass', [2, 4, 4, 12]),
+         west=('#glass', [2, 4, 4, 12]), east=('#glass', [2, 4, 4, 12]))], render_type='cutout')
+
+# 转化器：四条腿架在火上，铆接铁壳、三道法兰，正面是装催化剂的炉门
+device('contact_converter', 'pickaxe', elevations('contact_converter', 'front', 'side', 'top'), [
+    *corners(2, 0, 3, 3, 13), *upright(6, 3, 13), *[box for y in (3, 8, 12) for box in upright(7, y, y + 1)],
+    part([4, 13, 4], [12, 14, 12], down=None), part([5, 14, 5], [11, 15, 11], down=None),
+    part([6, 15, 6], [10, 16, 10], down=None), *pipe_ends(2),
+    plate([5, 4, 1], [11, 8, 2]), plate([5, 9, 1], [11, 12, 2])])
+
+# 碳化塔：一节节陶筒叠起来，敞口；正面下部是刮碱的小门和接碱槽
+device('carbonating_tower', 'pickaxe', elevations('carbonating_tower', 'front', 'side', 'top'), [
+    part([1, 0, 1], [15, 2, 15]), *upright(5, 2, 14, down=None),
+    *[box for y in (4, 8, 12) for box in upright(6, y, y + 1)],
+    *ring([3, 14, 3], [13, 16, 13]), *pipe_ends(3),
+    plate([5, 5, 2], [11, 8, 3]), plate([5, 2, 0], [11, 4, 3], up='#top')])
+
+# 漂白粉室：木框铅衬的矮屋，正面有门，阶梯状的铅皮屋顶
+device('bleach_chamber', 'pickaxe', elevations('bleach_chamber', 'front', 'side', 'top'), [
+    part([0, 0, 0], [16, 2, 16], up=('#side', [0, 14, 16, 15])), part([1, 2, 1], [15, 12, 15], up=None, down=None),
+    *corners(2, 2, 12, up=None, down=None),
+    part([0, 12, 0], [16, 13, 16]), part([0, 13, 3], [16, 14, 13], down=None), part([0, 14, 6], [16, 15, 10], down=None),
+    *flange_ends(), plate([4, 2, 0], [12, 11, 1])])
+
+# 铅锅：流体模块的容器（VesselKind.LEAD_EVAPORATING_PAN），本模块出数据。敞口浅锅，卷边，架在两根铁条上
+PAN = {'north': '#side'}
+device('lead_evaporating_pan', 'pickaxe', elevations('lead_evaporating_pan', 'side', 'top'), [
+    *[part([0, 0, z], [16, 1, z + 2], **PAN, up=('#side', [0, 3, 16, 5]), down=('#side', [0, 3, 16, 5])) for z in (3, 11)],
+    part([1, 1, 1], [15, 2, 15], **PAN), *ring([1, 2, 1], [15, 4, 15], up=None, down=None, **PAN),
+    *ring([0, 4, 0], [16, 5, 16], 2, **PAN)], facing=False)
+
+# 硫磺炉带 facing 与 lit：砖砌炉膛，炉口里一只铁盘盛硫磺，顶上是铁烟嘴；点燃时盘上跳着蓝火
+BRICK = {'mirror': True}
+HEARTH_BACK, HEARTH_CHEEK, TRAY_EDGE = ('#hearth', [3, 0, 13, 7]), ('#hearth', [3, 0, 10, 7]), ('#hearth', [4, 15, 12, 16])
 for lit in [False, True]:
-    model = 'sulfur_burner' + ('_lit' if lit else '')
-    write(f'assets/trtr/models/block/{model}.json', {'parent': 'minecraft:block/orientable', 'textures': {
-        'top': 'trtr:block/sulfur_burner_top', 'side': 'trtr:block/sulfur_burner_side',
-        'front': 'trtr:block/sulfur_burner_front' + ('_lit' if lit else '')}})
-write('assets/trtr/blockstates/sulfur_burner.json', {'variants': {
-    f'facing={facing},lit={str(lit).lower()}': {'model': 'trtr:block/sulfur_burner' + ('_lit' if lit else ''),
-                                                **({'y': rotation} if rotation else {})}
-    for facing, rotation in FACING_ROTATION.items() for lit in [False, True]}})
+    suffix = '_lit' if lit else ''
+    flames = [only([4, 4, z], [12, 10, z], north=('#flame', uv), south=('#flame', uv))
+              for z, uv in ((5, [8, 0, 16, 6]), (3, [0, 0, 8, 6]))] if lit else []
+    block_model('sulfur_burner' + suffix, {
+        'front': 'sulfur_burner_front' + suffix, 'side': 'sulfur_burner_side', 'top': 'sulfur_burner_top',
+        'hearth': 'sulfur_burner_hearth' + suffix, **({'flame': 'sulfur_burner_flame'} if lit else {})}, [
+        part([0, 0, 0], [16, 3, 16], up=None, **BRICK), part([0, 3, 7], [16, 13, 16], north=None, down=None, **BRICK),
+        part([0, 3, 0], [3, 13, 7], south=None, down=None, east=HEARTH_CHEEK, **BRICK),
+        part([13, 3, 0], [16, 13, 7], south=None, down=None, west=HEARTH_CHEEK, **BRICK),
+        part([3, 10, 0], [13, 13, 7], south=None, west=None, east=None, down=HEARTH_BACK),
+        # 炉口两个上角的发券砖，炉底和炉膛后墙
+        *[part([x, 9, 0], [x + 1, 10, 7], south=None, up=None, down=HEARTH_CHEEK, west=HEARTH_CHEEK, east=HEARTH_CHEEK)
+          for x in (3, 12)],
+        only([3, 2, 0], [13, 3, 7], up=('#hearth', [3, 8, 13, 15])), only([3, 3, 7], [13, 10, 8], north=HEARTH_BACK),
+        part([4, 3, 1], [12, 4, 6], south=None, down=None, north=TRAY_EDGE, west=TRAY_EDGE, east=TRAY_EDGE,
+             up=('#hearth', [4, 9, 12, 14])),
+        part([2, 13, 2], [14, 14, 14], down=None, **BRICK), part([5, 14, 5], [11, 16, 11], down=None, **BRICK), *flames],
+        render_type='cutout' if lit else None)
+facing_state('sulfur_burner', {f'lit={str(lit).lower()}': 'sulfur_burner' + ('_lit' if lit else '') for lit in [False, True]})
 block_item_model('sulfur_burner')
 tag('block', 'mineable/pickaxe', ['trtr:sulfur_burner'], 'minecraft')
 drops_self('sulfur_burner')

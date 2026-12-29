@@ -76,9 +76,8 @@ public final class ChemWorksModule {
             new Item.Properties().stacksTo(16));
 
     // ---- 方块
-    public static final DeferredBlock<MachineBlock> CEMENT_KILN = block("cement_kiln", () -> new MachineBlock(
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL).noOcclusion().forceSolidOn(),
-            Block.box(0, 0, 0, 16, 16, 16), CementKilnBlockEntity::new));
+    public static final DeferredBlock<MachineBlock> CEMENT_KILN = block("cement_kiln", () -> new CementKilnBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL).noOcclusion().forceSolidOn()));
     public static final DeferredBlock<Block> FORMWORK = block("formwork", () -> new Block(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.8F).sound(SoundType.WOOD).ignitedByLava()));
     public static final DeferredBlock<FreshConcreteBlock> FRESH_CONCRETE = block("fresh_concrete",
@@ -92,34 +91,36 @@ public final class ChemWorksModule {
 
     // ---- M4b 酸与碱的设备
     public static final DeferredBlock<DeviceBlock> NITRE_BED = block("nitre_bed", () -> new DeviceBlock(
-            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.ROOTED_DIRT),
-            () -> ChemWorksModule.NITRE_BED_ENTITY.get()));
+            BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.ROOTED_DIRT).noOcclusion(),
+            () -> ChemWorksModule.NITRE_BED_ENTITY.get(), DeviceShapes.NITRE_BED));
     public static final DeferredBlock<DeviceBlock> BELL_JAR = block("bell_jar", () -> new DeviceBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.NONE).strength(0.5F).sound(SoundType.GLASS).noOcclusion(),
-            () -> ChemWorksModule.BELL_JAR_ENTITY.get()));
+            () -> ChemWorksModule.BELL_JAR_ENTITY.get(), DeviceShapes.BELL_JAR));
     public static final DeferredBlock<com.trtr.lime.FurnaceCoreBlock> SULFUR_BURNER = block("sulfur_burner",
-            () -> new com.trtr.lime.FurnaceCoreBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
+            () -> new SulfurBurnerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .strength(2.0F).sound(SoundType.STONE).noOcclusion()
                     .lightLevel(state -> state.getValue(com.trtr.lime.FurnaceCoreBlock.LIT) ? 13 : 0),
                     () -> ChemWorksModule.SULFUR_BURNER_ENTITY.get()));
-    public static final DeferredBlock<DeviceBlock> LEAD_CHAMBER = block("lead_chamber", () -> new DeviceBlock(
+    public static final DeferredBlock<DeviceBlock> LEAD_CHAMBER = block("lead_chamber", () -> new FacingDeviceBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion(),
-            () -> ChemWorksModule.LEAD_CHAMBER_ENTITY.get()));
+            () -> ChemWorksModule.LEAD_CHAMBER_ENTITY.get(), DeviceShapes.LEAD_CHAMBER));
     /** 格洛弗塔：热炉气把 NOx 吹回铅室并浓缩酸；与盖吕萨克塔一起把硝耗降到 0.01。 */
-    public static final DeferredBlock<Block> GLOVER_TOWER = block("glover_tower", () -> new Block(
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()));
-    /** 盖吕萨克塔：浓酸吸收尾气里的 NOx。 */
-    public static final DeferredBlock<Block> GAY_LUSSAC_TOWER = block("gay_lussac_tower", () -> new Block(
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()));
-    public static final DeferredBlock<DeviceBlock> CONTACT_CONVERTER = block("contact_converter", () -> new DeviceBlock(
-            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion(),
-            () -> ChemWorksModule.CONTACT_CONVERTER_ENTITY.get()));
-    public static final DeferredBlock<DeviceBlock> CARBONATING_TOWER = block("carbonating_tower", () -> new DeviceBlock(
-            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.5F).sound(SoundType.STONE).noOcclusion(),
-            () -> ChemWorksModule.CARBONATING_TOWER_ENTITY.get()));
-    public static final DeferredBlock<DeviceBlock> BLEACH_CHAMBER = block("bleach_chamber", () -> new DeviceBlock(
+    public static final DeferredBlock<Block> GLOVER_TOWER = block("glover_tower", () -> new RecoveryTowerBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion(),
-            () -> ChemWorksModule.BLEACH_CHAMBER_ENTITY.get()));
+            DeviceShapes.GLOVER_TOWER));
+    /** 盖吕萨克塔：浓酸吸收尾气里的 NOx。 */
+    public static final DeferredBlock<Block> GAY_LUSSAC_TOWER = block("gay_lussac_tower", () -> new RecoveryTowerBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion(),
+            DeviceShapes.GAY_LUSSAC_TOWER));
+    public static final DeferredBlock<DeviceBlock> CONTACT_CONVERTER = block("contact_converter", () -> new FacingDeviceBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion(),
+            () -> ChemWorksModule.CONTACT_CONVERTER_ENTITY.get(), DeviceShapes.CONTACT_CONVERTER));
+    public static final DeferredBlock<DeviceBlock> CARBONATING_TOWER = block("carbonating_tower", () -> new FacingDeviceBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(1.5F).sound(SoundType.STONE).noOcclusion(),
+            () -> ChemWorksModule.CARBONATING_TOWER_ENTITY.get(), DeviceShapes.CARBONATING_TOWER));
+    public static final DeferredBlock<DeviceBlock> BLEACH_CHAMBER = block("bleach_chamber", () -> new FacingDeviceBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion(),
+            () -> ChemWorksModule.BLEACH_CHAMBER_ENTITY.get(), DeviceShapes.BLEACH_CHAMBER));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NitreBedBlockEntity>> NITRE_BED_ENTITY =
             TRTRBlockEntities.TYPES.register("nitre_bed", () -> BlockEntityType.Builder

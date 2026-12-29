@@ -400,7 +400,7 @@ public class RockBreakGameTests {
         });
     }
 
-    @GameTest(template = "empty", batch = "rockbreak_roof")
+    @GameTest(template = "empty", batch = "rockbreak_roof_supports")
     public static void timberPropTimberSetAndMasonryArchHoldTheRoof(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         level.getGameRules().getRule(RockBreakModule.roofCollapseRule()).set(true, level.getServer());

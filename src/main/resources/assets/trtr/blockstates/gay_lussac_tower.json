@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "trtr:block/gay_lussac_tower"
+    },
+    "facing=east": {
+      "model": "trtr:block/gay_lussac_tower",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/gay_lussac_tower",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/gay_lussac_tower",
+      "y": 270
     }
   }
 }

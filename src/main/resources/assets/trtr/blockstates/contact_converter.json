@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "trtr:block/contact_converter"
+    },
+    "facing=east": {
+      "model": "trtr:block/contact_converter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/contact_converter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/contact_converter",
+      "y": 270
     }
   }
 }

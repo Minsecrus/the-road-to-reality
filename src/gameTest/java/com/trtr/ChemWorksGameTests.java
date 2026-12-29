@@ -915,4 +915,102 @@ public class ChemWorksGameTests {
                 .is(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.LEAD_EVAPORATING_PAN)), "lead pan");
         helper.succeed();
     }
+
+    // ---- 外形与朝向
+
+    private static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING =
+            net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+
+    private static List<net.minecraft.world.level.block.Block> facingDevices() {
+        return List.of(ChemWorksModule.CEMENT_KILN.get(), ChemWorksModule.SULFUR_BURNER.get(), ChemWorksModule.LEAD_CHAMBER.get(),
+                ChemWorksModule.GLOVER_TOWER.get(), ChemWorksModule.GAY_LUSSAC_TOWER.get(), ChemWorksModule.CONTACT_CONVERTER.get(),
+                ChemWorksModule.CARBONATING_TOWER.get(), ChemWorksModule.BLEACH_CHAMBER.get());
+    }
+
+    /** 手里拿着方块、面朝四个方向放下去：正面都朝着放它的人。 */
+    @GameTest(template = "empty")
+    public static void devicesShowTheirFrontToThePlayerWhoPlacesThem(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        BlockPos pos = new BlockPos(2, 2, 2);
+        helper.setBlock(pos.below(), Blocks.STONE);
+        for (var device : facingDevices()) {
+            for (Direction looking : Direction.Plane.HORIZONTAL) {
+                helper.setBlock(pos, Blocks.AIR);
+                player.setYRot(looking.toYRot());
+                player.setYHeadRot(looking.toYRot());
+                ItemStack left = pour(helper, player, new ItemStack(device), pos);
+                BlockState state = helper.getBlockState(pos);
+                helper.assertTrue(left.isEmpty() && state.is(device), "Places " + device);
+                helper.assertTrue(state.getValue(FACING) == looking.getOpposite(),
+                        device + " placed looking " + looking + " faces " + state.getValue(FACING));
+            }
+        }
+        helper.setBlock(pos, Blocks.AIR);
+        helper.succeed();
+    }
+
+    /** 加 facing 之前存下的方块没有这个属性：照样读得出来，朝北。 */
+    @GameTest(template = "empty")
+    public static void devicesSavedBeforeTheyHadAFrontStillLoad(GameTestHelper helper) {
+        for (var device : facingDevices()) {
+            net.minecraft.nbt.CompoundTag saved = new net.minecraft.nbt.CompoundTag();
+            saved.putString("Name", BuiltInRegistries.BLOCK.getKey(device).toString());
+            BlockState state = net.minecraft.nbt.NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), saved);
+            helper.assertTrue(state == device.defaultBlockState() && state.getValue(FACING) == Direction.NORTH,
+                    "An old " + device + " loads facing north, got " + state);
+        }
+        helper.succeed();
+    }
+
+    private static net.minecraft.world.phys.shapes.VoxelShape shape(GameTestHelper helper, BlockState state) {
+        return state.getShape(helper.getLevel(), helper.absolutePos(new BlockPos(2, 2, 2)));
+    }
+
+    private static boolean solidAt(net.minecraft.world.phys.shapes.VoxelShape shape, double x, double y, double z) {
+        return shape.toAabbs().stream().anyMatch(box -> box.contains(x / 16, y / 16, z / 16));
+    }
+
+    /** 碰撞外形的外廓与模型的盒子一致；伸进下面容器里的部分（钟罩的罩裙）不算。 */
+    @GameTest(template = "empty")
+    public static void deviceShapesFollowTheirModels(GameTestHelper helper) {
+        List<net.minecraft.world.level.block.Block> devices = new ArrayList<>(facingDevices());
+        devices.add(ChemWorksModule.NITRE_BED.get());
+        devices.add(ChemWorksModule.BELL_JAR.get());
+        for (var device : devices) {
+            String path = "/assets/trtr/models/block/" + BuiltInRegistries.BLOCK.getKey(device).getPath() + ".json";
+            double[] low = {16, 16, 16};
+            double[] high = {0, 0, 0};
+            try (var stream = ChemWorksModule.class.getResourceAsStream(path)) {
+                var model = com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(stream,
+                        java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                for (var element : model.getAsJsonArray("elements")) {
+                    for (int axis = 0; axis < 3; axis++) {
+                        low[axis] = Math.min(low[axis], Math.max(0, element.getAsJsonObject().getAsJsonArray("from").get(axis).getAsDouble()));
+                        high[axis] = Math.max(high[axis], element.getAsJsonObject().getAsJsonArray("to").get(axis).getAsDouble());
+                    }
+                }
+            } catch (java.io.IOException e) {
+                throw new IllegalStateException(path, e);
+            }
+            BlockState state = device.defaultBlockState();
+            var bounds = shape(helper, state).bounds();
+            helper.assertTrue(!state.canOcclude(), device + " must not hide the faces of its neighbours");
+            near(helper, low[0], bounds.minX * 16, 1e-6, device + " west edge");
+            near(helper, low[1], bounds.minY * 16, 1e-6, device + " bottom");
+            near(helper, low[2], bounds.minZ * 16, 1e-6, device + " front");
+            near(helper, high[0], bounds.maxX * 16, 1e-6, device + " east edge");
+            near(helper, high[1], bounds.maxY * 16, 1e-6, device + " top");
+            near(helper, high[2], bounds.maxZ * 16, 1e-6, device + " back");
+        }
+        // 外形跟着朝向转：炉口开在正面
+        BlockState burner = ChemWorksModule.SULFUR_BURNER.get().defaultBlockState();
+        for (Direction facing : Direction.Plane.HORIZONTAL) {
+            var turned = shape(helper, burner.setValue(FACING, facing));
+            helper.assertTrue(!solidAt(turned, 8 + 5 * facing.getStepX(), 7, 8 + 5 * facing.getStepZ()),
+                    "The mouth is open towards " + facing);
+            helper.assertTrue(solidAt(turned, 8 - 5 * facing.getStepX(), 7, 8 - 5 * facing.getStepZ()),
+                    "The wall is closed behind " + facing);
+        }
+        helper.succeed();
+    }
 }
