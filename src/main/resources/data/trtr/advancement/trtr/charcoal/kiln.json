@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/charcoal/clay_and_sand",
+  "display": {
+    "icon": {
+      "id": "trtr:kiln"
+    },
+    "title": {
+      "translate": "advancement.trtr.charcoal.kiln"
+    },
+    "description": {
+      "translate": "advancement.trtr.charcoal.kiln.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "charcoal/kiln"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

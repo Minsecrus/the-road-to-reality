@@ -1,0 +1,1 @@
+com.trtr.compat.kubejs.TrtrKubeJSPlugin

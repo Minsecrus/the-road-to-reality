@@ -1,0 +1,65 @@
+{
+  "frequency": 0.8,
+  "host": [
+    "limestone",
+    "dolomite"
+  ],
+  "shape": {
+    "type": "lens",
+    "radius": [
+      4,
+      8
+    ],
+    "thickness": [
+      5,
+      9
+    ]
+  },
+  "bodies": {
+    "count": [
+      4,
+      7
+    ],
+    "spread": 22
+  },
+  "top": [
+    8,
+    40
+  ],
+  "zones": [
+    {
+      "name": "fill",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:galena_ore",
+          "weight": 4
+        },
+        {
+          "block": "trtr:sphalerite_ore",
+          "weight": 3
+        },
+        {
+          "block": "trtr:fluorite_ore",
+          "weight": 1.5
+        },
+        {
+          "block": "trtr:barite_ore",
+          "weight": 1.5
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "float": {
+      "block": "trtr:galena_float",
+      "radius": 16,
+      "density": 0.01
+    },
+    "plant": {
+      "block": "trtr:calamine_violet",
+      "radius": 2,
+      "density": 0.02
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "trtr:block/brick_oven"
+    },
+    "lit=true": {
+      "model": "trtr:block/brick_oven_lit"
+    }
+  }
+}

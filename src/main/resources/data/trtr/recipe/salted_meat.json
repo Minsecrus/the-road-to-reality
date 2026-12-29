@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "trtr:raw_meat"
+    },
+    {
+      "item": "trtr:salt"
+    }
+  ],
+  "result": {
+    "id": "trtr:salted_meat",
+    "count": 1
+  }
+}

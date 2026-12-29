@@ -1,0 +1,86 @@
+package com.trtr.geology;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.saveddata.SavedData;
+
+/** 随存档保存的地质数据：只有校正步骤的结果。其余一切都能由种子重算。 */
+public final class GeologyData extends SavedData {
+    /** 校正步骤指定的矿床：类型、种子和锚点。 */
+    public record Forced(String type, long seed, int x, int surfaceY, int z) {}
+
+    private static final Factory<GeologyData> FACTORY = new Factory<>(GeologyData::new, GeologyData::load);
+
+    final List<Forced> forced = new ArrayList<>();
+    boolean corrected;
+    BlockPos outcrop;
+    BlockPos clay;
+
+    public static GeologyData get(ServerLevel level) {
+        return level.getDataStorage().computeIfAbsent(FACTORY, "trtr_geology");
+    }
+
+    /** 出生点校正是否已经做过。 */
+    public boolean corrected() {
+        return corrected;
+    }
+
+    /** 保证存在的孔雀石露头（天然的或补放的）；没做过校正时为 null。 */
+    public BlockPos outcrop() {
+        return outcrop;
+    }
+
+    /** 保证存在的带黏土的水边。 */
+    public BlockPos clay() {
+        return clay;
+    }
+
+    public void addForced(Forced entry) {
+        forced.add(entry);
+        setDirty();
+    }
+
+    public List<Forced> forced() {
+        return List.copyOf(forced);
+    }
+
+    public static GeologyData load(CompoundTag tag, HolderLookup.Provider registries) {
+        GeologyData data = new GeologyData();
+        data.corrected = tag.getBoolean("corrected");
+        data.outcrop = NbtUtils.readBlockPos(tag, "outcrop").orElse(null);
+        data.clay = NbtUtils.readBlockPos(tag, "clay").orElse(null);
+        for (Tag element : tag.getList("forced", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) element;
+            data.forced.add(new Forced(entry.getString("type"), entry.getLong("seed"), entry.getInt("x"),
+                    entry.getInt("surface_y"), entry.getInt("z")));
+        }
+        return data;
+    }
+
+    @Override
+    public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
+        tag.putBoolean("corrected", corrected);
+        if (outcrop != null) tag.put("outcrop", NbtUtils.writeBlockPos(outcrop));
+        if (clay != null) tag.put("clay", NbtUtils.writeBlockPos(clay));
+        ListTag list = new ListTag();
+        for (Forced entry : forced) {
+            CompoundTag element = new CompoundTag();
+            element.putString("type", entry.type());
+            element.putLong("seed", entry.seed());
+            element.putInt("x", entry.x());
+            element.putInt("surface_y", entry.surfaceY());
+            element.putInt("z", entry.z());
+            list.add(element);
+        }
+        tag.put("forced", list);
+        return tag;
+    }
+}

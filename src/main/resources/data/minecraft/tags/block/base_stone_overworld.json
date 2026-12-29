@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:shale",
+    "trtr:conglomerate",
+    "trtr:dolomite",
+    "trtr:gabbro",
+    "trtr:slate",
+    "trtr:schist",
+    "trtr:marble",
+    "trtr:quartzite"
+  ]
+}

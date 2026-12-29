@@ -1,0 +1,79 @@
+{
+  "frequency": 0.5,
+  "host": [
+    "slate",
+    "andesite"
+  ],
+  "shape": {
+    "type": "vein",
+    "length": [
+      30,
+      60
+    ],
+    "thickness": [
+      1,
+      3
+    ],
+    "depth": 50,
+    "dip": [
+      65,
+      90
+    ]
+  },
+  "zones_from": "surface",
+  "zones": [
+    {
+      "name": "gossan",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:gossan"
+        }
+      ],
+      "to": 5
+    },
+    {
+      "name": "oxide",
+      "from": 5,
+      "ores": [
+        {
+          "block": "trtr:smithsonite_ore"
+        },
+        {
+          "block": "trtr:galena_ore"
+        }
+      ],
+      "to": 16
+    },
+    {
+      "name": "primary",
+      "from": 16,
+      "ores": [
+        {
+          "block": "trtr:galena_ore",
+          "weight": 4,
+          "grade_bias": 0.1
+        },
+        {
+          "block": "trtr:sphalerite_ore",
+          "weight": 2
+        },
+        {
+          "block": "trtr:pyrite_ore"
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "float": {
+      "block": "trtr:galena_float",
+      "radius": 24,
+      "density": 0.03
+    },
+    "plant": {
+      "block": "trtr:leadwort",
+      "radius": 2,
+      "density": 0.04
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:tanned_leather"
+    },
+    {
+      "item": "trtr:tanned_leather"
+    },
+    {
+      "item": "trtr:tanned_leather"
+    },
+    {
+      "item": "trtr:sinew"
+    },
+    {
+      "item": "trtr:bone_needle"
+    }
+  ],
+  "result": {
+    "id": "trtr:leather_apron",
+    "count": 1,
+    "components": {
+      "minecraft:max_damage": 240
+    }
+  }
+}

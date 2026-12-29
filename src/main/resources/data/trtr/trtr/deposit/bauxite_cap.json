@@ -1,0 +1,52 @@
+{
+  "frequency": 2.0,
+  "biomes": [
+    "#minecraft:is_jungle",
+    "#minecraft:is_savanna"
+  ],
+  "shape": {
+    "type": "layer",
+    "radius": [
+      14,
+      24
+    ],
+    "thickness": [
+      2,
+      3
+    ],
+    "follow_surface": true
+  },
+  "top": [
+    1,
+    2
+  ],
+  "replace": [
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel"
+  ],
+  "zones": [
+    {
+      "name": "cap",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:bauxite"
+        }
+      ]
+    }
+  ],
+  "accessories": [
+    {
+      "block": "trtr:laterite",
+      "side": "below",
+      "thickness": 3
+    }
+  ]
+}

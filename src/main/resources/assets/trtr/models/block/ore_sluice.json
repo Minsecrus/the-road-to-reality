@@ -1,0 +1,203 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/ore_sluice",
+    "wood": "trtr:block/ore_sluice",
+    "riffle": "trtr:block/ore_sluice_riffle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        0
+      ],
+      "to": [
+        2,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        14,
+        2,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#wood"
+        },
+        "south": {
+          "texture": "#wood"
+        },
+        "east": {
+          "texture": "#wood"
+        },
+        "west": {
+          "texture": "#wood"
+        },
+        "up": {
+          "texture": "#wood"
+        },
+        "down": {
+          "texture": "#wood"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        2
+      ],
+      "to": [
+        14,
+        4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#riffle"
+        },
+        "south": {
+          "texture": "#riffle"
+        },
+        "east": {
+          "texture": "#riffle"
+        },
+        "west": {
+          "texture": "#riffle"
+        },
+        "up": {
+          "texture": "#riffle"
+        },
+        "down": {
+          "texture": "#riffle"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        7
+      ],
+      "to": [
+        14,
+        4,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#riffle"
+        },
+        "south": {
+          "texture": "#riffle"
+        },
+        "east": {
+          "texture": "#riffle"
+        },
+        "west": {
+          "texture": "#riffle"
+        },
+        "up": {
+          "texture": "#riffle"
+        },
+        "down": {
+          "texture": "#riffle"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        12
+      ],
+      "to": [
+        14,
+        4,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#riffle"
+        },
+        "south": {
+          "texture": "#riffle"
+        },
+        "east": {
+          "texture": "#riffle"
+        },
+        "west": {
+          "texture": "#riffle"
+        },
+        "up": {
+          "texture": "#riffle"
+        },
+        "down": {
+          "texture": "#riffle"
+        }
+      }
+    }
+  ]
+}

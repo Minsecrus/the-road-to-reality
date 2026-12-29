@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GG",
+    "GR"
+  ],
+  "key": {
+    "G": {
+      "item": "trtr:grass_bundle"
+    },
+    "R": {
+      "item": "trtr:rope"
+    }
+  },
+  "result": {
+    "id": "trtr:straw_hat",
+    "count": 1
+  }
+}

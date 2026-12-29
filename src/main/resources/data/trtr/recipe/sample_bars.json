@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:copper_ingot"
+    },
+    {
+      "item": "trtr:bronze_ingot"
+    },
+    {
+      "item": "trtr:tin_ingot"
+    },
+    {
+      "item": "trtr:rope"
+    }
+  ],
+  "result": {
+    "id": "trtr:sample_bars",
+    "count": 1
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "frequency": 0.4,
+  "host": [
+    "andesite",
+    "basalt",
+    "tuff"
+  ],
+  "min_origin_distance": 700,
+  "shape": {
+    "type": "lens",
+    "radius": [
+      5,
+      9
+    ],
+    "thickness": [
+      4,
+      8
+    ]
+  },
+  "bodies": {
+    "count": [
+      1,
+      3
+    ],
+    "spread": 12
+  },
+  "top": [
+    0,
+    6
+  ],
+  "zones": [
+    {
+      "name": "fumarole",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:sulfur_ore"
+        }
+      ]
+    }
+  ]
+}

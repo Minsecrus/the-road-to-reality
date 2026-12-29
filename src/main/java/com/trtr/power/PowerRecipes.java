@@ -46,8 +46,19 @@ public final class PowerRecipes {
 
     /** 碎矿：与石锤同一条规则，矿块的成分原样带到碎矿上。 */
     public static ItemStack crush(ItemStack input) {
-        return HammerItem.isOreChunk(input) ? Compositions.with(TRTRItems.CRUSHED_ORE.get(), Compositions.of(input))
+        ItemStack crushed = HammerItem.isOreChunk(input) ? Compositions.with(TRTRItems.CRUSHED_ORE.get(), Compositions.of(input))
                 : ItemStack.EMPTY;
+        for (java.util.function.UnaryOperator<ItemStack> finisher : CRUSH_FINISHERS) {
+            if (!crushed.isEmpty()) crushed = finisher.apply(crushed);
+        }
+        return crushed;
+    }
+
+    private static final List<java.util.function.UnaryOperator<ItemStack>> CRUSH_FINISHERS = new CopyOnWriteArrayList<>();
+
+    /** 扩展点：水力锻锤和捣矿机碎出的料出机前再过一遍（选矿模块据此标上粒度）。成分不得改动。 */
+    public static void registerCrushFinisher(java.util.function.UnaryOperator<ItemStack> finisher) {
+        CRUSH_FINISHERS.add(finisher);
     }
 
     public static ItemStack stamp(ItemStack input) {

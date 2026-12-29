@@ -73,14 +73,14 @@ public class ChainPumpBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public double demandWatts() {
-        return level != null && outletFree() ? MechanicalPower.pump(head()) : 0;
+        return level != null && outletFree() && !frozen() ? MechanicalPower.pump(head()) : 0;
     }
 
     @Override
     protected void work(double ratio) {
         if (ratio <= 0) return;
         BlockPos intake = intake();
-        if (intake == null || !outletFree()) return;
+        if (intake == null || !outletFree() || freezeTest.test(level, intake)) return;
         collected += MechanicalPower.PUMP_MB_PER_SECOND * ratio;
         if (collected >= BUCKET_MB) {
             collected -= BUCKET_MB;
@@ -108,5 +108,21 @@ public class ChainPumpBlockEntity extends MechanicalBlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         collected = tag.getDouble("collected");
+    }
+
+    // —— 气候接缝（compat-world）：默认不封冻，季节模组接入时由 com.trtr.compat 换掉 ——
+
+    private static volatile java.util.function.BiPredicate<net.minecraft.world.level.Level, BlockPos> freezeTest =
+            (level, pos) -> false;
+
+    /** 扩展点：进水口那一格水是否封冻（默认：从不）。封冻时链泵不耗功也不提水。 */
+    public static void setFreezeTest(java.util.function.BiPredicate<net.minecraft.world.level.Level, BlockPos> test) {
+        freezeTest = java.util.Objects.requireNonNull(test);
+    }
+
+    /** 进水口是否封冻；没有进水口返回 false。 */
+    public boolean frozen() {
+        BlockPos intake = intake();
+        return intake != null && freezeTest.test(level, intake);
     }
 }

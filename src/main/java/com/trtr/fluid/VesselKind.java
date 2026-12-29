@@ -1,0 +1,75 @@
+package com.trtr.fluid;
+
+import com.trtr.process.MaterialCompatibility.Material;
+
+/**
+ * 容器的种类（docs/018「容器与管道」「溶液」）：容量 mB、材质、用途。
+ * portable：拆下来时带着里面的液体（组件 trtr:fluid），也可以拿在手里舀和倒。
+ */
+public enum VesselKind {
+    EARTHEN_JAR(250, Material.EARTHENWARE, Role.STORAGE, true),
+    GLAZED_JAR(250, Material.GLAZED, Role.STORAGE, true),
+    WOODEN_BUCKET(1000, Material.WOOD, Role.STORAGE, true),
+    LARGE_BARREL(8000, Material.WOOD, Role.STORAGE, false),
+    STONEWARE_VAT(4000, Material.GLAZED, Role.DISSOLVER, false),
+    LEAD_TANK(1000, Material.LEAD, Role.STORAGE, false),
+    IRON_TANK(16000, Material.IRON, Role.STORAGE, false),
+    LEACHING_TANK(4000, Material.WOOD, Role.DISSOLVER, false),
+    EVAPORATING_PAN(1000, Material.GLAZED, Role.PAN, false),
+    CRYSTALLISING_POND(2000, Material.GLAZED, Role.CRYSTALLISER, false),
+    FILTER_RACK(1000, Material.WOOD, Role.FILTER, false),
+    SETTLING_TANK(4000, Material.WOOD, Role.SETTLER, false),
+    RETORT(1000, Material.GLAZED, Role.STILL, false),
+    ABSORPTION_TOWER(1000, Material.GLAZED, Role.TOWER, false);
+
+    public enum Role {
+        /** 只储存。 */
+        STORAGE,
+        /** 溶解、浸出槽：可以投入带成分的固体物品。 */
+        DISSOLVER,
+        /** 蒸发锅：下面有火就煮，露天白天就晒。 */
+        PAN,
+        /** 结晶池：缓慢降温，析出的晶体干净。 */
+        CRYSTALLISER,
+        /** 滤布架：悬浮物留在滤布上，清液漏到下面的容器。 */
+        FILTER,
+        /** 沉降池：悬浮物慢慢沉底。 */
+        SETTLER,
+        /** 甑：下面有火就蒸，蒸气去旁边的冷凝器。 */
+        STILL,
+        /** 填料吸收塔的一段。 */
+        TOWER
+    }
+
+    private final int capacityMb;
+    private final Material material;
+    private final Role role;
+    private final boolean portable;
+
+    VesselKind(int capacityMb, Material material, Role role, boolean portable) {
+        this.capacityMb = capacityMb;
+        this.material = material;
+        this.role = role;
+        this.portable = portable;
+    }
+
+    public int capacityMb() {
+        return capacityMb;
+    }
+
+    public Material material() {
+        return material;
+    }
+
+    public Role role() {
+        return role;
+    }
+
+    public boolean portable() {
+        return portable;
+    }
+
+    public String id() {
+        return name().toLowerCase(java.util.Locale.ROOT);
+    }
+}

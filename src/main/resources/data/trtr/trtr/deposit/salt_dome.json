@@ -1,0 +1,54 @@
+{
+  "frequency": 0.08,
+  "host": [
+    "sandstone",
+    "shale",
+    "limestone",
+    "dolomite"
+  ],
+  "min_origin_distance": 1000,
+  "shape": {
+    "type": "pipe",
+    "radius": [
+      14,
+      22
+    ],
+    "depth": 80
+  },
+  "top": [
+    10,
+    24
+  ],
+  "zones": [
+    {
+      "name": "cap",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:sulfur_ore"
+        },
+        {
+          "block": "trtr:gypsum_rock",
+          "weight": 2
+        }
+      ],
+      "to": 4
+    },
+    {
+      "name": "salt",
+      "from": 4,
+      "ores": [
+        {
+          "block": "trtr:rock_salt"
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "plant": {
+      "block": "trtr:saltwort",
+      "radius": 2,
+      "density": 0.02
+    }
+  }
+}

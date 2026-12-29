@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/acid/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:recovery_compass"
+    },
+    "title": {
+      "translate": "advancement.trtr.acid.closed_loop"
+    },
+    "description": {
+      "translate": "advancement.trtr.acid.closed_loop.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "acid/closed_loop"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

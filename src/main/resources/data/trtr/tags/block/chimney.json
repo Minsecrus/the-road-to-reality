@@ -5,6 +5,7 @@
     "minecraft:brick_wall",
     "trtr:mortared_bricks",
     "trtr:refractory_bricks",
-    "trtr:mortared_refractory_bricks"
+    "trtr:mortared_refractory_bricks",
+    "trtr:chimney"
   ]
 }

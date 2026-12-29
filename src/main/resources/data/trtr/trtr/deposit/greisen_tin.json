@@ -1,0 +1,61 @@
+{
+  "frequency": 0.5,
+  "host": [
+    "granite"
+  ],
+  "min_origin_distance": 700,
+  "shape": {
+    "type": "vein",
+    "length": [
+      20,
+      40
+    ],
+    "thickness": [
+      1,
+      2
+    ],
+    "depth": 30,
+    "dip": [
+      65,
+      90
+    ]
+  },
+  "bodies": {
+    "count": [
+      3,
+      5
+    ],
+    "spread": 10
+  },
+  "top": [
+    0,
+    4
+  ],
+  "zones": [
+    {
+      "name": "greisen",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:cassiterite_quartz_ore"
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "float": {
+      "block": "trtr:cassiterite_float",
+      "radius": 20,
+      "density": 0.03
+    },
+    "plant": {
+      "block": "trtr:thrift",
+      "radius": 2,
+      "density": 0.03
+    }
+  },
+  "placer": {
+    "mineral": "cassiterite",
+    "range": 200
+  }
+}

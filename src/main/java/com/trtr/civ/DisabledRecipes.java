@@ -82,6 +82,7 @@ public final class DisabledRecipes {
             }
             disabled.addAll(merged);
         });
+        ADJUSTERS.forEach(adjuster -> adjuster.accept(disabled));
         return disabled;
     }
 
@@ -95,4 +96,12 @@ public final class DisabledRecipes {
     }
 
     private DisabledRecipes() {}
+
+    private static final List<java.util.function.Consumer<Set<ResourceLocation>>> ADJUSTERS =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：读完数据包里的清单后再增删配方 id（脚本接入用）。每次重载都会调用，可能不在主线程。 */
+    public static void registerAdjuster(java.util.function.Consumer<Set<ResourceLocation>> adjuster) {
+        ADJUSTERS.add(adjuster);
+    }
 }

@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/acid/vitriol_oil",
+  "display": {
+    "icon": {
+      "id": "minecraft:gray_stained_glass"
+    },
+    "title": {
+      "translate": "advancement.trtr.acid.lead_chamber"
+    },
+    "description": {
+      "translate": "advancement.trtr.acid.lead_chamber.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "acid/lead_chamber"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

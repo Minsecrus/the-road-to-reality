@@ -1,0 +1,595 @@
+package com.trtr.fluid;
+
+import com.trtr.block.entity.ThermalBlockEntity;
+import com.trtr.chem.FluidReactions;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Solution;
+import com.trtr.chem.Substance;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.component.Composition;
+import com.trtr.component.MixtureNbt;
+import com.trtr.process.Absorption;
+import com.trtr.process.Corrosion;
+import com.trtr.process.Distillation;
+import com.trtr.process.MaterialCompatibility;
+import com.trtr.process.Solutions;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * 容器的方块实体（docs/023 VesselBlockEntity）：一份溶液、沉底的固体、容量、材质、完好度、温度。
+ * 每秒一步：溶解与反应 → 受热或冷却（蒸发、蒸馏）→ 降温析晶 → 按用途的额外动作 → 腐蚀 → 沿管道自流。
+ * 全部规则在 com.trtr.process 里，这里只保存状态并把结果落到世界上。
+ */
+public class VesselBlockEntity extends BlockEntity {
+    public static final int STEP_TICKS = 20;
+    /** 日晒蒸发 mB/秒。 */
+    public static final double SOLAR_MB = 2;
+    /** 沸腾蒸发 mB/秒。 */
+    public static final double BOIL_MB = 20;
+    /** 甑每秒蒸出的 mol。 */
+    public static final double STILL_MOL = 5;
+    /** 滤布架每秒滤过的 mB。 */
+    public static final double FILTER_MB = 50;
+    /** 一块滤布能用的次数（每截下一次滤饼算一次）。 */
+    public static final int CLOTH_USES = 64;
+    /** 沉降池每秒沉下的悬浮物比例。 */
+    public static final double SETTLE_FRACTION = 0.1;
+    /** 蚀穿后每秒漏掉的 mB。 */
+    public static final double LEAK_MB = 100;
+    /** 吸收塔每秒处理的气体 mol，每段每秒下淋的 mB。 */
+    public static final double TOWER_GAS_MOL = 5;
+    public static final double TRICKLE_MB = 100;
+    /** 结晶池冷到这个温度就算冷透，按常温出晶。 */
+    public static final double POND_COLD_K = 300;
+    public static final double CAMPFIRE_K = 900;
+    public static final double FURNACE_K = 1100;
+    public static final double CONDENSER_K = 310;
+    private static final double EPS = 1e-6;
+
+    private Solution solution = Solution.EMPTY;
+    private Mixture sediment = Mixture.empty(Heat.AMBIENT_K);
+    private Mixture gas = Mixture.empty(Heat.AMBIENT_K);
+    private int integrity = Corrosion.FULL_INTEGRITY;
+    private int corrosionClock;
+    private int cloth;
+    private boolean cropTaken;
+
+    public VesselBlockEntity(BlockPos pos, BlockState state) {
+        super(FluidModule.VESSEL.get(), pos, state);
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, VesselBlockEntity entity) {
+        if (Math.floorMod(level.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
+            entity.stepSecond();
+        }
+    }
+
+    public VesselKind kind() {
+        return ((VesselBlock) getBlockState().getBlock()).kind();
+    }
+
+    public Solution solution() {
+        return solution;
+    }
+
+    /** 沉在底部的固体：晶体、滤饼、没溶完的料。 */
+    public Mixture sediment() {
+        return sediment;
+    }
+
+    /** 吸收塔底段里等待上行的气体。 */
+    public Mixture gas() {
+        return gas;
+    }
+
+    public int integrity() {
+        return integrity;
+    }
+
+    public int cloth() {
+        return cloth;
+    }
+
+    public double capacityMb() {
+        return kind().capacityMb();
+    }
+
+    public double volumeMb() {
+        return solution.volumeMb();
+    }
+
+    public double freeMb() {
+        return integrity <= 0 ? 0 : Math.max(0, capacityMb() - solution.volumeMb());
+    }
+
+    public MaterialCompatibility.Rating rating() {
+        return MaterialCompatibility.rating(kind().material(), solution);
+    }
+
+    /** 直接设定内容（放置带液体的容器、测试）。 */
+    public void setSolution(Solution solution) {
+        this.solution = solution;
+        this.cropTaken = false;
+        setChanged();
+    }
+
+    /**
+     * 倒入一份溶液：装得下多少收多少，与原有内容汇流并反应（放热、放气、喷溅）。
+     * 返回实际收下的体积 mB；调用者从来源里扣掉同样的体积。
+     */
+    public double fill(Solution incoming) {
+        double free = freeMb();
+        if (incoming.isEmpty() || free <= EPS) {
+            return 0;
+        }
+        double volume = incoming.volumeMb();
+        Solution part = volume <= free ? incoming : incoming.portion(free);
+        Solutions.Mixed mixed = Solutions.mix(solution, part, FluidReactions.AQUEOUS);
+        solution = mixed.solution();
+        cropTaken = false;
+        vent(mixed.gas());
+        if (mixed.spatter()) {
+            spatter();
+        }
+        setChanged();
+        return Math.min(volume, free);
+    }
+
+    /** 取出至多 mB 的一份（悬浮物随液体走，沉底的不走）。 */
+    public Solution drain(double milliBuckets) {
+        Solution taken = peek(milliBuckets);
+        double volume = solution.volumeMb();
+        solution = volume <= EPS || taken.volumeMb() >= volume - EPS
+                ? Solution.EMPTY.atTemperature(solution.temperatureK())
+                : solution.scaled(1 - taken.volumeMb() / volume);
+        setChanged();
+        return taken;
+    }
+
+    /** 看一眼将要取出的那一份，不改变内容。 */
+    public Solution peek(double milliBuckets) {
+        return solution.portion(milliBuckets);
+    }
+
+    /** 投入固体。 */
+    public void addSolids(Mixture solids) {
+        sediment = sediment.plusAll(solids);
+        cropTaken = false;
+        setChanged();
+    }
+
+    /** 把沉底的固体全部取出。 */
+    public Mixture takeSediment() {
+        Mixture taken = sediment;
+        sediment = Mixture.empty(Heat.AMBIENT_K);
+        setChanged();
+        return taken;
+    }
+
+    public boolean installCloth() {
+        if (kind().role() != VesselKind.Role.FILTER || cloth >= CLOTH_USES) {
+            return false;
+        }
+        cloth = CLOTH_USES;
+        setChanged();
+        return true;
+    }
+
+    /** 吸收塔：气体进塔。任何一段收到的气体都归到最底下那一段。 */
+    public void acceptGas(Mixture incoming) {
+        VesselBlockEntity bottom = this;
+        while (bottom.level != null && bottom.level.getBlockEntity(bottom.worldPosition.below()) instanceof VesselBlockEntity below
+                && below.kind().role() == VesselKind.Role.TOWER) {
+            bottom = below;
+        }
+        bottom.gas = bottom.gas.plusAll(incoming);
+        bottom.setChanged();
+    }
+
+    /** 容器下面的火的温度；没有火返回 NaN。篝火 900 K，炉窑取它自己的炉温，其余点着的炉子 1100 K。 */
+    public double heatSourceK() {
+        if (level == null) {
+            return Double.NaN;
+        }
+        BlockPos below = worldPosition.below();
+        BlockState state = level.getBlockState(below);
+        if (level.getBlockEntity(below) instanceof ThermalBlockEntity thermal) {
+            return thermal.isLit() ? thermal.temperature() : Double.NaN;
+        }
+        if (state.is(BlockTags.FIRE) || state.getFluidState().is(FluidTags.LAVA)) {
+            return CAMPFIRE_K;
+        }
+        if (state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)) {
+            return state.is(BlockTags.CAMPFIRES) ? CAMPFIRE_K : FURNACE_K;
+        }
+        return Double.NaN;
+    }
+
+    /** 露天、白天、没下雨：能晒。 */
+    public boolean sunlit() {
+        return level != null && level.canSeeSky(worldPosition.above()) && level.isDay() && !level.isRainingAt(worldPosition.above());
+    }
+
+    /** 一步 = 一秒。测试直接调用它。 */
+    public void stepSecond() {
+        if (level == null) {
+            return;
+        }
+        VesselKind.Role role = kind().role();
+        if (integrity <= 0 && !solution.isEmpty()) {
+            drain(LEAK_MB);
+            if (level instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.DRIPPING_WATER, worldPosition.getX() + 0.5, worldPosition.getY() + 0.1,
+                        worldPosition.getZ() + 0.5, 6, 0.3, 0.05, 0.3, 0);
+            }
+        }
+        chemistry();
+        double before = solution.temperatureK();
+        thermal(role);
+        crystallisation(role, solution.temperatureK() < before - 1e-9);
+        switch (role) {
+            case FILTER -> filter();
+            case SETTLER -> settle();
+            case TOWER -> tower();
+            default -> { }
+        }
+        if (++corrosionClock >= 60) {
+            corrosionClock = 0;
+            corrodeMinute();
+        }
+        if (!solution.isEmpty() && solution.temperatureK() > kind().material().maxTemperatureK()) {
+            damage(5);
+        }
+        if (role != VesselKind.Role.FILTER) {
+            FluidTransport.push(this);
+        }
+        setChanged();
+    }
+
+    private void chemistry() {
+        if (solution.isEmpty()) {
+            return;
+        }
+        boolean metastable = kind().role() == VesselKind.Role.CRYSTALLISER && cropTaken;
+        if (!sediment.isEmpty() && !metastable) {
+            Solutions.Separation dissolved = Solutions.dissolve(solution, sediment);
+            solution = dissolved.solution();
+            sediment = dissolved.solids();
+        }
+        if (!solution.suspended().isEmpty()) {
+            Solutions.Separation dissolved = Solutions.dissolve(
+                    solution.withSuspended(Mixture.empty(solution.temperatureK())), solution.suspended());
+            solution = dissolved.solution().withSuspended(dissolved.solids());
+        }
+        Solutions.Reacted reacted = Solutions.react(solution, sediment, FluidReactions.AQUEOUS);
+        if (reacted.occurred()) {
+            solution = reacted.solution();
+            sediment = reacted.sediment();
+            vent(reacted.gas());
+        }
+    }
+
+    private void thermal(VesselKind.Role role) {
+        double source = heatSourceK();
+        boolean heated = !Double.isNaN(source);
+        if (solution.isEmpty()) {
+            solution = solution.atTemperature(Heat.AMBIENT_K);
+            return;
+        }
+        if (role == VesselKind.Role.STILL && heated) {
+            Distillation.Step step = Distillation.step(solution, source, STILL_MOL);
+            solution = step.pot();
+            if (!step.vapour().isEmpty()) {
+                sendVapour(step.vapour());
+            }
+            return;
+        }
+        double next = Heat.step(solution.temperatureK(), heated ? source : Heat.AMBIENT_K);
+        if (solution.waterMb() > 0) {
+            next = Math.min(next, Solutions.BOILING_K);
+        }
+        solution = solution.atTemperature(next);
+        if (role == VesselKind.Role.PAN) {
+            if (heated) {
+                double rate = BOIL_MB * Math.max(0, Math.min(1, (next - Heat.AMBIENT_K) / (Solutions.BOILING_K - Heat.AMBIENT_K)));
+                evaporate(rate, true);
+            } else if (sunlit()) {
+                evaporate(SOLAR_MB, false);
+            }
+        }
+        if (next > 330) {
+            cropTaken = false;
+        }
+    }
+
+    /** 蒸掉一些水，析出的晶体沉底。蒸发锅每步调用；测试也可以直接推进。 */
+    public void evaporate(double milliBuckets, boolean toDryness) {
+        Solutions.Evaporation result = Solutions.evaporate(solution, milliBuckets, toDryness);
+        solution = result.solution();
+        sediment = sediment.plusAll(result.crystals());
+        setChanged();
+    }
+
+    /** 降温析出的晶体夹带杂质（结晶池除外）；其余原因（蒸发、反应）造成的过饱和干净地析出。 */
+    private void crystallisation(VesselKind.Role role, boolean cooled) {
+        if (solution.isEmpty()) {
+            return;
+        }
+        if (role == VesselKind.Role.CRYSTALLISER) {
+            if (cropTaken || solution.temperatureK() > POND_COLD_K) {
+                return;
+            }
+            Solutions.Separation crop = Solutions.crystallise(solution, Heat.AMBIENT_K);
+            if (!crop.solids().isEmpty()) {
+                solution = crop.solution();
+                sediment = sediment.plusAll(crop.solids());
+                cropTaken = true;
+            }
+            return;
+        }
+        if (role == VesselKind.Role.PAN && !cooled) {
+            return; // evaporation has already taken its crop, and bittern is left alone
+        }
+        Solutions.Separation crop = cooled ? Solutions.chill(solution, solution.temperatureK()) : Solutions.precipitate(solution);
+        if (!crop.solids().isEmpty()) {
+            solution = crop.solution();
+            sediment = sediment.plusAll(crop.solids());
+        }
+    }
+
+    private void sendVapour(Mixture vapour) {
+        for (Direction direction : new Direction[] {Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST}) {
+            BlockPos condenser = worldPosition.relative(direction);
+            if (level.getBlockState(condenser).is(FluidModule.CONDENSER.get())
+                    && level.getBlockEntity(condenser.below()) instanceof VesselBlockEntity receiver && receiver != this) {
+                Solution condensed = Distillation.condense(vapour, CONDENSER_K);
+                double accepted = receiver.fill(condensed);
+                double volume = condensed.volumeMb();
+                if (volume > EPS && accepted < volume - EPS) {
+                    vent(vapour.scaled(1 - accepted / volume));
+                }
+                return;
+            }
+        }
+        vent(vapour);
+    }
+
+    private void filter() {
+        if (cloth <= 0) {
+            return;
+        }
+        if (!solution.suspended().isEmpty()) {
+            sediment = sediment.plusAll(solution.suspended());
+            solution = solution.withSuspended(Mixture.empty(solution.temperatureK()));
+            cloth--;
+        }
+        if (!solution.isEmpty() && level.getBlockEntity(worldPosition.below()) instanceof VesselBlockEntity receiver) {
+            double accepted = receiver.fill(peek(FILTER_MB));
+            drain(accepted);
+        }
+    }
+
+    private void settle() {
+        Mixture suspended = solution.suspended();
+        if (suspended.isEmpty()) {
+            return;
+        }
+        Mixture down = suspended.totalMoles() < 1e-3 ? suspended : suspended.scaled(SETTLE_FRACTION);
+        Mixture rest = suspended;
+        for (var entry : down.asMap().entrySet()) {
+            rest = rest.plus(entry.getKey(), -entry.getValue());
+        }
+        sediment = sediment.plusAll(down);
+        solution = solution.withSuspended(rest);
+    }
+
+    /** 自下而上数这座塔有几段。 */
+    public int towerHeight() {
+        int height = 1;
+        BlockPos.MutableBlockPos cursor = worldPosition.mutable().move(Direction.UP);
+        while (height < 32 && level != null && level.getBlockState(cursor).is(FluidModule.block(VesselKind.ABSORPTION_TOWER))) {
+            height++;
+            cursor.move(Direction.UP);
+        }
+        return height;
+    }
+
+    private void tower() {
+        if (level.getBlockEntity(worldPosition.below()) instanceof VesselBlockEntity below
+                && below.kind().role() == VesselKind.Role.TOWER) {
+            // an upper segment: the spray trickles down
+            if (!solution.isEmpty()) {
+                drain(below.fill(peek(TRICKLE_MB)));
+            }
+            if (!gas.isEmpty()) {
+                Mixture mine = gas;
+                gas = Mixture.empty(Heat.AMBIENT_K);
+                below.acceptGas(mine);
+            }
+            return;
+        }
+        double total = gas.totalMoles();
+        if (total <= 1e-9) {
+            return;
+        }
+        int height = towerHeight();
+        Mixture batch = gas.scaled(Math.min(1, TOWER_GAS_MOL / total));
+        for (var entry : batch.asMap().entrySet()) {
+            gas = gas.plus(entry.getKey(), -entry.getValue());
+        }
+        Absorption.Pass pass = Absorption.pass(batch, solution, height, FluidReactions.AQUEOUS);
+        solution = pass.liquid();
+        Mixture exhaust = pass.exhaust().plusAll(pass.escaped());
+        if (!exhaust.isEmpty() && level instanceof ServerLevel server) {
+            Atmosphere.release(server, worldPosition.above(height - 1), exhaust);
+        }
+    }
+
+    /** 一分钟的腐蚀（docs/017）。每 60 步自动结算一次；测试可以直接调用。 */
+    public void corrodeMinute() {
+        if (solution.isEmpty()) {
+            return;
+        }
+        Corrosion.Result result = Corrosion.minute(kind().material(), solution);
+        solution = result.solution();
+        vent(result.gas());
+        if (result.integrityLoss() > 0) {
+            damage(result.integrityLoss());
+        }
+        setChanged();
+    }
+
+    private void damage(int points) {
+        boolean wasSound = integrity > 0;
+        integrity = Math.max(0, integrity - points);
+        if (wasSound && integrity <= 0 && level != null) {
+            level.playSound(null, worldPosition, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 1.0F, 0.7F);
+        }
+    }
+
+    private void vent(Mixture released) {
+        Mixture gases = released.filter(substance -> !substance.equals(TRTRSubstances.WATER));
+        if (!gases.isEmpty() && level instanceof ServerLevel server) {
+            Atmosphere.release(server, worldPosition, gases);
+        }
+    }
+
+    /** 往浓硫酸里加水：喷溅，烫伤 2 格内的人并损衣物耐久（docs/016 危险物）。 */
+    private void spatter() {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        server.playSound(null, worldPosition, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.4F);
+        server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1,
+                worldPosition.getZ() + 0.5, 12, 0.3, 0.2, 0.3, 0.05);
+        for (Player player : server.getEntitiesOfClass(Player.class, new AABB(worldPosition).inflate(2))) {
+            player.hurt(server.damageSources().hotFloor(), 4.0F);
+            for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
+                ItemStack worn = player.getItemBySlot(slot);
+                if (worn.isDamageableItem()) {
+                    worn.hurtAndBreak(8, player, slot);
+                }
+            }
+            player.displayClientMessage(Component.translatable("message.trtr.acid_spatter"), true);
+        }
+    }
+
+    /** 右键时给玩家看的一行：液量、温度、主要溶质、沉淀。 */
+    public Component status() {
+        MutableComponent text = Component.translatable("message.trtr.vessel", Math.round(solution.volumeMb()),
+                Math.round(capacityMb()), Math.round(solution.temperatureK()));
+        solution.solutes().asMap().entrySet().stream()
+                .sorted((a, b) -> Double.compare(b.getValue(), a.getValue())).limit(3)
+                .forEach(entry -> text.append(" · ").append(name(entry.getKey()))
+                        .append(String.format(java.util.Locale.ROOT, " %.2f mol/L", solution.concentration(entry.getKey()))));
+        if (!solution.suspended().isEmpty()) {
+            text.append(" · ").append(Component.translatable("message.trtr.vessel_turbid"));
+        }
+        if (!sediment.isEmpty()) {
+            text.append(" · ").append(Component.translatable("message.trtr.vessel_sediment",
+                    String.format(java.util.Locale.ROOT, "%.2f", sediment.totalMoles())));
+        }
+        if (integrity <= 0) {
+            text.append(" · ").append(Component.translatable("message.trtr.vessel_pierced"));
+        }
+        return text;
+    }
+
+    static Component name(Substance substance) {
+        return Component.translatable("substance.trtr." + substance.id());
+    }
+
+    private static CompoundTag write(Solution solution) {
+        CompoundTag tag = new CompoundTag();
+        tag.putDouble("water", solution.waterMb());
+        tag.putDouble("temperature", solution.temperatureK());
+        tag.put("solutes", MixtureNbt.write(solution.solutes()));
+        tag.put("suspended", MixtureNbt.write(solution.suspended()));
+        return tag;
+    }
+
+    private static Solution read(CompoundTag tag) {
+        return Solution.of(tag.getDouble("water"), MixtureNbt.read(tag.getCompound("solutes")),
+                MixtureNbt.read(tag.getCompound("suspended")),
+                tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("solution", write(solution));
+        tag.put("sediment", MixtureNbt.write(sediment));
+        tag.put("gas", MixtureNbt.write(gas));
+        tag.putInt("integrity", integrity);
+        tag.putInt("corrosion_clock", corrosionClock);
+        tag.putInt("cloth", cloth);
+        tag.putBoolean("crop_taken", cropTaken);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        solution = tag.contains("solution") ? read(tag.getCompound("solution")) : Solution.EMPTY;
+        sediment = MixtureNbt.read(tag.getCompound("sediment"));
+        gas = MixtureNbt.read(tag.getCompound("gas"));
+        integrity = tag.contains("integrity") ? tag.getInt("integrity") : Corrosion.FULL_INTEGRITY;
+        corrosionClock = tag.getInt("corrosion_clock");
+        cloth = tag.getInt("cloth");
+        cropTaken = tag.getBoolean("crop_taken");
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        FluidContent content = input.get(FluidModule.FLUID.get());
+        if (content != null) {
+            solution = content.toSolution();
+        }
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        if (kind().portable() && !solution.isEmpty()) {
+            builder.set(FluidModule.FLUID.get(), FluidContent.of(solution));
+            builder.set(DataComponents.MAX_STACK_SIZE, 1);
+        }
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        tag.remove("solution");
+    }
+
+    /** 沉淀换算成一件晶体物品；没有沉淀返回空。 */
+    public ItemStack scrape() {
+        Mixture taken = takeSediment();
+        return taken.isEmpty() ? ItemStack.EMPTY : FluidItems.crystals(taken);
+    }
+
+    static Composition composition(Mixture mixture) {
+        return Composition.of(mixture);
+    }
+}

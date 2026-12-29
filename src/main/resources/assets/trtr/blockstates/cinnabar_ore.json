@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "grade=poor": {
+      "model": "trtr:block/cinnabar_ore_poor"
+    },
+    "grade=medium": {
+      "model": "trtr:block/cinnabar_ore_medium"
+    },
+    "grade=rich": {
+      "model": "trtr:block/cinnabar_ore_rich"
+    }
+  }
+}

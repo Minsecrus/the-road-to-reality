@@ -1,0 +1,260 @@
+package com.trtr.knowledge;
+
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.OptionalDouble;
+
+import com.trtr.chem.CopperAlloy;
+import com.trtr.chem.Element;
+import com.trtr.chem.MaterialProperties;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Substance;
+import com.trtr.component.Compositions;
+import com.trtr.process.Describing;
+import com.trtr.process.Instrument;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+
+/**
+ * 仪器物品（docs/022 三）。放在背包里就解锁对应的显示层次；一部分还有手持操作：
+ * 样品条、试金石、吹管对另一只手里的样品右键；焰色丝对着火右键；比重计、石蕊、温度计、高温计对着方块右键。
+ * 每次读数都记进笔记本。
+ */
+public class InstrumentItem extends Item {
+    /** 一次读数：给玩家看的文字，以及记进笔记本的键与参数（参数以 # 开头表示它本身是语言键）。 */
+    public record Reading(String key, List<String> args) {
+        public Component text() {
+            return Notebook.render(key, args);
+        }
+    }
+
+    private static final String PREFIX = "message.trtr.knowledge.";
+
+    private final Instrument instrument;
+
+    public InstrumentItem(Instrument instrument, Properties properties) {
+        super(properties);
+        this.instrument = instrument;
+    }
+
+    public Instrument instrument() {
+        return instrument;
+    }
+
+    private static InteractionHand other(InteractionHand hand) {
+        return hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
+        if (instrument != Instrument.SAMPLE_BARS && instrument != Instrument.TOUCHSTONE
+                && instrument != Instrument.BLOWPIPE_KIT) {
+            return InteractionResultHolder.pass(held);
+        }
+        if (player instanceof ServerPlayer server) {
+            ItemStack sample = player.getItemInHand(other(hand));
+            Mixture mixture = Compositions.of(sample);
+            if (sample.isEmpty() || mixture.isEmpty()) {
+                server.displayClientMessage(Component.translatable(PREFIX + "no_sample"), true);
+            } else {
+                Reading reading = switch (instrument) {
+                    case SAMPLE_BARS -> sampleBars(mixture);
+                    case TOUCHSTONE -> touchstone(mixture);
+                    default -> blowpipe(mixture);
+                };
+                report(server, reading);
+                Notebook.sawSubstances(server, mixture);
+            }
+        }
+        return InteractionResultHolder.sidedSuccess(held, level.isClientSide());
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Player player = context.getPlayer();
+        Level level = context.getLevel();
+        if (player == null) {
+            return InteractionResult.PASS;
+        }
+        Reading reading;
+        switch (instrument) {
+            case FLAME_TEST_WIRE -> {
+                if (!isFlame(level.getBlockState(context.getClickedPos()))) {
+                    return InteractionResult.PASS;
+                }
+                ItemStack sample = player.getItemInHand(other(context.getHand()));
+                Mixture mixture = Compositions.of(sample);
+                reading = sample.isEmpty() || mixture.isEmpty() ? new Reading(PREFIX + "no_sample", List.of())
+                        : flameTest(mixture);
+            }
+            case HYDROMETER -> reading = probe(level, context, Probes::density, "hydrometer", "%.2f");
+            case LITMUS_PAPER -> {
+                OptionalDouble ph = probeValue(level, context, Probes::acidity);
+                reading = ph.isEmpty() ? new Reading(PREFIX + "nothing_to_measure", List.of())
+                        : new Reading(PREFIX + "litmus." + Probes.litmus(ph.getAsDouble()), List.of());
+                if (ph.isPresent() && !level.isClientSide()) {
+                    context.getItemInHand().consume(1, player);
+                }
+            }
+            case MERCURY_THERMOMETER -> {
+                OptionalDouble kelvin = probeValue(level, context, Probes::temperature);
+                if (kelvin.isEmpty()) {
+                    reading = new Reading(PREFIX + "nothing_to_measure", List.of());
+                } else if (!Describing.thermometerReads(kelvin.getAsDouble())) {
+                    reading = new Reading(PREFIX + "thermometer_out_of_range", List.of());
+                } else {
+                    reading = new Reading(PREFIX + "thermometer", List.of(String.valueOf(Math.round(kelvin.getAsDouble()))));
+                }
+            }
+            case PYROMETER -> {
+                OptionalDouble kelvin = probeValue(level, context, Probes::temperature);
+                reading = kelvin.isEmpty() ? new Reading(PREFIX + "nothing_to_measure", List.of())
+                        : new Reading(PREFIX + "pyrometer", List.of(String.valueOf(Describing.fire(kelvin.getAsDouble(),
+                                java.util.Set.of(Instrument.PYROMETER)).lowK()), String.valueOf(Describing.PYROMETER_STEP_K)));
+            }
+            default -> {
+                return InteractionResult.PASS;
+            }
+        }
+        if (player instanceof ServerPlayer server) {
+            report(server, reading);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    private void report(ServerPlayer player, Reading reading) {
+        player.displayClientMessage(reading.text(), true);
+        if (!reading.key().endsWith("no_sample") && !reading.key().endsWith("nothing_to_measure")) {
+            Notebook.reading(player, instrument.id(), reading.key(), reading.args().toArray(String[]::new));
+        }
+    }
+
+    private interface ProbeCall {
+        OptionalDouble read(Level level, BlockPos pos);
+    }
+
+    /** 先问被点的方块，再问它点中那一面外侧的一格（液面）。 */
+    private static OptionalDouble probeValue(Level level, UseOnContext context, ProbeCall call) {
+        OptionalDouble value = call.read(level, context.getClickedPos());
+        return value.isPresent() ? value : call.read(level, context.getClickedPos().relative(context.getClickedFace()));
+    }
+
+    private static Reading probe(Level level, UseOnContext context, ProbeCall call, String name, String format) {
+        OptionalDouble value = probeValue(level, context, call);
+        return value.isEmpty() ? new Reading(PREFIX + "nothing_to_measure", List.of())
+                : new Reading(PREFIX + name, List.of(String.format(Locale.ROOT, format, value.getAsDouble())));
+    }
+
+    private static boolean isFlame(BlockState state) {
+        return state.is(BlockTags.FIRE) || state.is(BlockTags.CAMPFIRES) && state.getValue(BlockStateProperties.LIT)
+                || state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT);
+    }
+
+    // ---- 读数规则（静态，测试直接调用）
+
+    /** 各元素的原子百分数，从多到少。 */
+    static List<Map.Entry<Element, Double>> elements(Mixture mixture) {
+        Map<Element, Double> atoms = new EnumMap<>(Element.class);
+        double total = 0;
+        for (Map.Entry<Substance, Double> entry : mixture.asMap().entrySet()) {
+            for (Map.Entry<Element, Integer> atom : entry.getKey().formula().atoms().entrySet()) {
+                double count = atom.getValue() * entry.getValue();
+                atoms.merge(atom.getKey(), count, Double::sum);
+                total += count;
+            }
+        }
+        List<Map.Entry<Element, Double>> sorted = new ArrayList<>();
+        for (Map.Entry<Element, Double> entry : atoms.entrySet()) {
+            if (entry.getValue() > 0) {
+                sorted.add(Map.entry(entry.getKey(), 100.0 * entry.getValue() / total));
+            }
+        }
+        sorted.sort(Map.Entry.<Element, Double>comparingByValue(Comparator.reverseOrder()));
+        return sorted;
+    }
+
+    private static String elementKey(Element element) {
+        return "#element.trtr." + element.name().toLowerCase(Locale.ROOT);
+    }
+
+    /** 样品条：和最接近的标准条（纯铜、含锡一成的青铜）比颜色，只说更红、更白、更灰。 */
+    public static Reading sampleBars(Mixture sample) {
+        double metal = 0;
+        for (Map.Entry<Element, Double> entry : elements(sample)) {
+            if (Describing.isMetal(entry.getKey().name())) metal += entry.getValue();
+        }
+        if (metal < 80) {
+            return new Reading(PREFIX + "sample.not_metal", List.of());
+        }
+        double tin = CopperAlloy.tin(sample);
+        double iron = MaterialProperties.atomPercent(sample, Element.FE);
+        double copper = MaterialProperties.atomPercent(sample, Element.CU);
+        boolean bronze = tin >= 5;
+        String verdict = bronze ? Describing.compareToStandard(copper - 90, tin - 10, iron)
+                : Describing.compareToStandard(copper - 100, tin, iron);
+        return new Reading(PREFIX + "sample." + verdict,
+                List.of("#" + PREFIX + (bronze ? "sample.standard_bronze" : "sample.standard_copper")));
+    }
+
+    /** 试金石：金、银的成色，取整到 5%。 */
+    public static Reading touchstone(Mixture sample) {
+        double gold = MaterialProperties.atomPercent(sample, Element.AU);
+        double silver = MaterialProperties.atomPercent(sample, Element.AG);
+        if (gold <= 0 && silver <= 0) {
+            return new Reading(PREFIX + "touchstone.none", List.of());
+        }
+        boolean isGold = gold >= silver;
+        return new Reading(PREFIX + "touchstone", List.of(elementKey(isGold ? Element.AU : Element.AG),
+                String.valueOf(Describing.touchstoneFineness(isGold ? gold : silver)),
+                String.valueOf(Describing.TOUCHSTONE_STEP_PERCENT)));
+    }
+
+    /** 吹管：小样里有哪些金属，从多到少，不给数量。 */
+    public static Reading blowpipe(Mixture sample) {
+        List<String> metals = new ArrayList<>();
+        for (Map.Entry<Element, Double> entry : elements(sample)) {
+            if (Describing.isMetal(entry.getKey().name())) {
+                metals.add(elementKey(entry.getKey()));
+            }
+        }
+        return metals.isEmpty() ? new Reading(PREFIX + "blowpipe.none", List.of())
+                : new Reading(PREFIX + "blowpipe", List.of(String.join("|", metals)));
+    }
+
+    /** 焰色丝：样品里会显色的元素各是什么颜色。 */
+    public static Reading flameTest(Mixture sample) {
+        List<String> colours = new ArrayList<>();
+        for (Map.Entry<Element, Double> entry : elements(sample)) {
+            String colour = Describing.flameColour(entry.getKey().name());
+            if (colour != null) {
+                colours.add("#flame.trtr." + colour);
+            }
+        }
+        return colours.isEmpty() ? new Reading(PREFIX + "flame.none", List.of())
+                : new Reading(PREFIX + "flame", List.of(String.join("|", colours)));
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
+        lines.add(Component.translatable("tooltip.trtr.knowledge." + instrument.id()).withStyle(ChatFormatting.GRAY));
+    }
+}

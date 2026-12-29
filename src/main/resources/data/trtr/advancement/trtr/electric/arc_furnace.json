@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/brine_three",
+  "display": {
+    "icon": {
+      "id": "minecraft:end_rod"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.arc_furnace"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.arc_furnace.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/arc_furnace"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/bronze/fire_and_water",
+  "display": {
+    "icon": {
+      "id": "minecraft:charcoal"
+    },
+    "title": {
+      "translate": "advancement.trtr.bronze.invisible_gas"
+    },
+    "description": {
+      "translate": "advancement.trtr.bronze.invisible_gas.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "bronze/invisible_gas"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

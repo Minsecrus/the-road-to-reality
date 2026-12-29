@@ -29,7 +29,24 @@ public final class KnappingScreen extends AbstractContainerScreen<KnappingMenu> 
                 .bounds(leftPos + 128, topPos + 112, 98, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.done"), button -> onClose())
                 .bounds(leftPos + 128, topPos + 138, 98, 20).build());
+        // docs/020: shape selector (one button per registered shape) and the pressure flaker's single undo.
+        var shapes = KnappingMenu.shapes();
+        for (int index = 0; index < shapes.size(); index++) {
+            int id = KnappingMenu.SELECT_SHAPE + index;
+            addRenderableWidget(Button.builder(Component.empty(),
+                    button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id))
+                    .bounds(leftPos + SHAPE_X + index % SHAPES_PER_ROW * 20, topPos + SHAPE_Y + index / SHAPES_PER_ROW * 20, 20, 20)
+                    .tooltip(net.minecraft.client.gui.components.Tooltip.create(shapes.get(index).result().get().getHoverName()))
+                    .build());
+        }
+        addRenderableWidget(Button.builder(Component.translatable("menu.trtr.knapping_undo"),
+                button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, KnappingMenu.UNDO))
+                .bounds(leftPos + 128, topPos + 160, 98, 18).build());
     }
+
+    private static final int SHAPE_X = 128;
+    private static final int SHAPE_Y = 8;
+    private static final int SHAPES_PER_ROW = 5;
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
@@ -39,7 +56,7 @@ public final class KnappingScreen extends AbstractContainerScreen<KnappingMenu> 
             int x = leftPos + GRID_X + cell % 5 * CELL;
             int y = topPos + GRID_Y + cell / 5 * CELL;
             boolean present = (menu.mask() & (1 << cell)) != 0;
-            boolean target = (KnappingPattern.BLADE & (1 << cell)) != 0;
+            boolean target = (menu.target() & (1 << cell)) != 0;
             int color = !present ? 0xFFB0A896 : target ? 0xFF656D72 : 0xFF938D82;
             graphics.fill(x, y, x + CELL - 1, y + CELL - 1, color);
             if (target) graphics.renderOutline(x + 2, y + 2, CELL - 5, CELL - 5, present ? 0xFFD8E3DE : 0xFFAC4139);
@@ -47,7 +64,17 @@ public final class KnappingScreen extends AbstractContainerScreen<KnappingMenu> 
                 graphics.renderOutline(x, y, CELL - 1, CELL - 1, 0xFFFFFFFF);
             }
         }
-        graphics.renderItem(TRTRItems.FLINT_BLADE.get().getDefaultInstance(), leftPos + 166, topPos + 43);
+        graphics.renderItem(menu.shape().result().get(), leftPos + 166, topPos + 43);
+    }
+
+    private void renderShapeIcons(GuiGraphics graphics) {
+        var shapes = KnappingMenu.shapes();
+        for (int index = 0; index < shapes.size(); index++) {
+            int x = leftPos + SHAPE_X + index % SHAPES_PER_ROW * 20;
+            int y = topPos + SHAPE_Y + index / SHAPES_PER_ROW * 20;
+            graphics.renderItem(shapes.get(index).result().get(), x + 2, y + 2);
+            if (index == menu.shapeIndex()) graphics.renderOutline(x, y, 20, 20, 0xFFFFFFFF);
+        }
     }
 
     @Override
@@ -55,7 +82,7 @@ public final class KnappingScreen extends AbstractContainerScreen<KnappingMenu> 
         graphics.drawString(font, title, 12, 12, 0xFF25282B, false);
         graphics.drawWordWrap(font, Component.translatable("menu.trtr.knapping_hint"), 128, 67, 98, 0xFF25282B);
         String key = !menu.hasMaterial() ? "menu.trtr.knapping_done"
-                : KnappingPattern.ruined(menu.mask()) ? "menu.trtr.knapping_ruined" : "menu.trtr.knapping_edge";
+                : KnappingPattern.ruined(menu.mask(), menu.target()) ? "menu.trtr.knapping_ruined" : "menu.trtr.knapping_edge";
         graphics.drawWordWrap(font, Component.translatable(key), 18, 143, 102, 0xFF25282B);
     }
 
@@ -75,6 +102,7 @@ public final class KnappingScreen extends AbstractContainerScreen<KnappingMenu> 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.render(graphics, mouseX, mouseY, partialTick);
+        renderShapeIcons(graphics);
         renderTooltip(graphics, mouseX, mouseY);
     }
 }

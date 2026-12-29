@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "fill=0": {
+      "model": "trtr:block/oil_press"
+    },
+    "fill=1": {
+      "model": "trtr:block/oil_press"
+    },
+    "fill=2": {
+      "model": "trtr:block/oil_press"
+    },
+    "fill=3": {
+      "model": "trtr:block/oil_press"
+    },
+    "fill=4": {
+      "model": "trtr:block/oil_press"
+    }
+  }
+}

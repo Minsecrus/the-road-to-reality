@@ -1,0 +1,19 @@
+// Serene Seasons (optional, modId "sereneseasons"): season API behind com.trtr.compat.sereneseasons.
+// -Ptrtr.compatRuntime=true also puts the mod (and GlitchCore, which it requires) on the run classpath.
+def sereneSeasonsVersion = '1.21.1-10.1.0.9'
+def glitchCoreVersion = '1.21.1-2.1.0.0'
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'MinecraftForge'; url = 'https://maven.minecraftforge.net/' } }
+        filter { includeGroup 'com.github.glitchfiend' }
+    }
+}
+
+dependencies {
+    compileOnly("com.github.glitchfiend:SereneSeasons-neoforge:${sereneSeasonsVersion}") { transitive = false }
+    if (project.findProperty('trtr.compatRuntime') == 'true') {
+        runtimeOnly("com.github.glitchfiend:SereneSeasons-neoforge:${sereneSeasonsVersion}") { transitive = false }
+        runtimeOnly("com.github.glitchfiend:GlitchCore-neoforge:${glitchCoreVersion}") { transitive = false }
+    }
+}

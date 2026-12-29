@@ -6,8 +6,8 @@
     "targets": [
       {
         "target": {
-          "predicate_type": "minecraft:tag_match",
-          "tag": "minecraft:base_stone_overworld"
+          "predicate_type": "minecraft:block_match",
+          "block": "trtr:limestone"
         },
         "state": {
           "Name": "trtr:marly_limestone"

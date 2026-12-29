@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/iron/root",
+  "display": {
+    "icon": {
+      "id": "trtr:overshot_wheel"
+    },
+    "title": {
+      "translate": "advancement.trtr.iron.one_river_factory"
+    },
+    "description": {
+      "translate": "advancement.trtr.iron.one_river_factory.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "iron/one_river_factory"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

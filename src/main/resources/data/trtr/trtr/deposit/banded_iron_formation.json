@@ -1,0 +1,43 @@
+{
+  "frequency": 0.2,
+  "host": [
+    "slate",
+    "schist",
+    "quartzite",
+    "marble"
+  ],
+  "shape": {
+    "type": "layer",
+    "radius": [
+      100,
+      130
+    ],
+    "thickness": [
+      8,
+      15
+    ]
+  },
+  "top": [
+    15,
+    50
+  ],
+  "grade_bias": -0.2,
+  "zones": [
+    {
+      "name": "formation",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:banded_iron"
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "plant": {
+      "block": "trtr:ironwort",
+      "radius": 0,
+      "density": 0.004
+    }
+  }
+}

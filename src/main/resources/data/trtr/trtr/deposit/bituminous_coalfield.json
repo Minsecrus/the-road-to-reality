@@ -1,0 +1,54 @@
+{
+  "frequency": 0.35,
+  "host": [
+    "shale",
+    "sandstone"
+  ],
+  "min_origin_distance": 700,
+  "shape": {
+    "type": "layer",
+    "radius": [
+      90,
+      140
+    ],
+    "thickness": [
+      1,
+      3
+    ]
+  },
+  "bodies": {
+    "count": [
+      2,
+      4
+    ],
+    "spread": 9
+  },
+  "top": [
+    12,
+    40
+  ],
+  "zones": [
+    {
+      "name": "seam",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:bituminous_coal_seam"
+        }
+      ]
+    }
+  ],
+  "accessories": [
+    {
+      "block": "trtr:fireclay",
+      "side": "below",
+      "thickness": 2
+    },
+    {
+      "block": "trtr:siderite_ore",
+      "side": "above",
+      "thickness": 1,
+      "chance": 0.12
+    }
+  ]
+}

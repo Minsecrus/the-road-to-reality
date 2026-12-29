@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/electro_copper",
+  "display": {
+    "icon": {
+      "id": "minecraft:gold_ingot"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.anode_mud"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.anode_mud.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/anode_mud"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

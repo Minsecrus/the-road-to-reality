@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "G": {
+      "item": "trtr:wooden_gear"
+    }
+  },
+  "result": {
+    "id": "trtr:buddle",
+    "count": 1
+  }
+}

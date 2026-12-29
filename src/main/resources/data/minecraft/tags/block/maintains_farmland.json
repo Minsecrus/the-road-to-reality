@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:barley",
+    "trtr:bean",
+    "trtr:flax",
+    "trtr:hemp",
+    "trtr:gourd_vine"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "trtr:sinew"
+    },
+    {
+      "item": "trtr:bone_needle"
+    }
+  ],
+  "result": {
+    "id": "trtr:leather_gloves",
+    "count": 1
+  }
+}
