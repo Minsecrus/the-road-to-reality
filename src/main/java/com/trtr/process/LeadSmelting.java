@@ -29,10 +29,14 @@ public final class LeadSmelting {
     private static final double EXCESS_AIR_MOL = 1.0e6;
 
     private static final ReactionRegistry ROAST = roastRegistry();
+    /**
+     * 铅锅里的反应。进来的那点空气只算给硫化铅：木炭压在料下面，升温途中不让它白白烧掉，
+     * 否则锅还没到 900 K 炭就没了。
+     */
     private static final ReactionRegistry PAN = new ReactionRegistry()
             .register(LeadSilverReactions.SMITHSONITE_DECOMPOSITION)
             .register(LeadSilverReactions.LITHARGE_REDUCTION).register(LeadSilverReactions.ROAST_REACTION_LEAD)
-            .register(Roasting.GALENA_ROASTING).register(TRTRReactions.REFINING_CARBON);
+            .register(Roasting.GALENA_ROASTING);
     /** 铅锅里熔成一汪、能舀出来的金属。铜在锅里化不开，留在渣里（熔析）。 */
     private static final Set<Substance> PAN_METAL = Set.of(LEAD, TRTRSubstances.TIN, SILVER, ZINC);
 
@@ -46,10 +50,9 @@ public final class LeadSmelting {
     /** 焙烧结果：留下的固体，和随烟走掉的 SO2 与汞蒸气（mol）。 */
     public record Roast(Mixture solids, double sulfurDioxide, double mercury) {}
 
-    /** 这份料进窑焙烧有没有本模块管的变化：炉甘石、朱砂，或整块的方铅矿、闪锌矿、黄铁矿。 */
+    /** 这份料进窑焙烧有没有本模块管的变化：炉甘石、朱砂、方铅矿、闪锌矿。 */
     public static boolean roastable(Mixture charge) {
-        return charge.contains(SMITHSONITE) || charge.contains(CINNABAR) || charge.contains(GALENA)
-                || charge.contains(SPHALERITE) || charge.contains(PYRITE) || charge.contains(CHALCOPYRITE);
+        return charge.contains(SMITHSONITE) || charge.contains(CINNABAR) || charge.contains(GALENA) || charge.contains(SPHALERITE);
     }
 
     /** 充足空气里在该窑温下烧到稳态。汞一还原出来就是蒸气，全部随烟走。 */

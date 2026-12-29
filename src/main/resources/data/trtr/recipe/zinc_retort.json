@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "JB",
+    "BB"
+  ],
+  "key": {
+    "J": {
+      "item": "trtr:jar"
+    },
+    "B": {
+      "item": "minecraft:brick"
+    }
+  },
+  "result": {
+    "id": "trtr:zinc_retort",
+    "count": 1
+  }
+}

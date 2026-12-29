@@ -83,6 +83,9 @@
     "trtr:graphite_ore",
     "trtr:lignite_seam",
     "trtr:bituminous_coal_seam",
-    "trtr:anthracite_seam"
+    "trtr:anthracite_seam",
+    "trtr:lead_pan",
+    "trtr:cupellation_hearth",
+    "trtr:zinc_retort"
   ]
 }
