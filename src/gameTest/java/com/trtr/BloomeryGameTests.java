@@ -9,8 +9,8 @@ import com.trtr.block.BellowsBlock;
 import com.trtr.bloomery.BloomeryBlockEntity;
 import com.trtr.bloomery.BloomeryEvents;
 import com.trtr.bloomery.BloomeryModule;
-import com.trtr.bloomery.BogIronBlock;
 import com.trtr.bloomery.FurnaceDoorBlock;
+import com.trtr.bloomery.IronOreBreakingRecipe;
 import com.trtr.bloomery.TuyereBlock;
 import com.trtr.bloomery.TuyereBlockEntity;
 import com.trtr.chem.Element;
@@ -18,6 +18,8 @@ import com.trtr.chem.IronChemistry;
 import com.trtr.chem.IronProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
+import com.trtr.civ.Civilization;
+import com.trtr.civ.Milestone;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.forge.ForgeAnvilBlockEntity;
@@ -26,6 +28,7 @@ import com.trtr.forge.ForgeModule;
 import com.trtr.forge.TongsItem;
 import com.trtr.forge.ToolKind;
 import com.trtr.forge.Workpieces;
+import com.trtr.geology.GeoOres;
 import com.trtr.lime.FurnaceCoreBlock;
 import com.trtr.lime.LimeModule;
 import com.trtr.multiblock.MasonryScan;
@@ -33,9 +36,12 @@ import com.trtr.multiblock.MasonryTags;
 import com.trtr.power.BlastReceiver;
 import com.trtr.process.BloomeryRules;
 import com.trtr.process.BloomeryRules.Outcome;
+import com.trtr.process.CivLedger;
 import com.trtr.process.ForgeHeat;
 import com.trtr.process.Forging;
+import com.trtr.process.Ores;
 import com.trtr.process.ShaftFurnace;
+import com.trtr.process.geo.OreType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -116,6 +122,11 @@ public class BloomeryGameTests {
     private static ItemStack crafted(GameTestHelper helper, Item... items) {
         List<ItemStack> slots = new ArrayList<>();
         for (Item item : items) slots.add(item == null ? ItemStack.EMPTY : new ItemStack(item));
+        return craftedFrom(helper, slots);
+    }
+
+    private static ItemStack craftedFrom(GameTestHelper helper, List<ItemStack> stacks) {
+        List<ItemStack> slots = new ArrayList<>(stacks);
         while (slots.size() < 4) slots.add(ItemStack.EMPTY);
         CraftingInput input = CraftingInput.of(2, 2, slots);
         var matches = helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
@@ -176,10 +187,19 @@ public class BloomeryGameTests {
         return furnace;
     }
 
+    /**
+     * One furnace-sized piece of roasted ore, made the way a player makes it: rich hematite as the geology module
+     * drops it, roasted whole in a kiln at 900 K, then broken up in the crafting grid.
+     */
     private static ItemStack roastedOre(GameTestHelper helper) {
-        ItemStack roasted = KilnRecipes.result(new ItemStack(Items.RAW_IRON), 900);
-        helper.assertTrue(roasted != null && roasted.is(BloomeryModule.ROASTED_IRON_ORE.get()), "Raw iron roasts in a kiln at 900 K");
-        return roasted;
+        ItemStack lump = GeoOres.drop(OreType.HEMATITE, Ores.Grade.RICH);
+        helper.assertTrue(lump.is(Items.RAW_IRON), "Rich hematite drops as raw iron");
+        ItemStack roasted = KilnRecipes.result(lump, 900);
+        helper.assertTrue(roasted != null && roasted.is(BloomeryModule.ROASTED_IRON_ORE.get()) && roasted.getCount() == 1,
+                "Raw iron roasts in a kiln at 900 K, lump for lump");
+        ItemStack pieces = craftedFrom(helper, List.of(roasted));
+        helper.assertTrue(pieces.is(BloomeryModule.ROASTED_IRON_ORE.get()) && pieces.getCount() == 8, "and breaks into eight pieces: " + pieces);
+        return pieces.copyWithCount(1);
     }
 
     /** Light a piece of charcoal and preheat for a minute, all through the tap hole block. */
@@ -234,9 +254,12 @@ public class BloomeryGameTests {
         helper.assertTrue(BloomeryBlockEntity.find(helper.getLevel(), helper.absolutePos(TUYERE)) == furnace, "The tuyere finds its furnace");
 
         ItemStack ore = roastedOre(helper);
-        helper.assertTrue(BloomeryRules.reducibility(Compositions.of(ore)) == 1.0
-                && BloomeryRules.reducibility(Compositions.of(new ItemStack(Items.RAW_IRON))) < 1.0, "Roasting is what makes ore reducible");
+        helper.assertTrue(BloomeryModule.reducibility(ore) == 1.0
+                && BloomeryModule.reducibility(new ItemStack(Items.RAW_IRON)) < 1.0, "Roasting is what makes ore reducible");
         lightAndPreheat(helper, player, furnace, TAP);
+        ItemStack lump = KilnRecipes.result(new ItemStack(Items.RAW_IRON), 900);
+        use(helper, player, TAP, lump);
+        helper.assertTrue(lump.getCount() == 1 && furnace.shaft().layerCount() == 1, "A whole lump of ore is too big to charge");
 
         // Charging: by hand at the tap hole, at the tuyere, and thrown into the mouth.
         use(helper, player, TAP, new ItemStack(Items.CHARCOAL));
@@ -291,7 +314,8 @@ public class BloomeryGameTests {
 
         // The bloom.
         double recovery = furnace.shaft().recovery();
-        helper.assertTrue(Math.abs(recovery - 0.50) < 0.04, "A four-high shaft recovers about half the iron, got " + recovery);
+        // Rich hematite as mined carries more gangue than the reference charge of docs/013 (50% at this height).
+        helper.assertTrue(Math.abs(recovery - 0.46) < 0.04, "A four-high shaft recovers a little under half the iron, got " + recovery);
         helper.assertTrue(furnace.shaft().outcome() == Outcome.WROUGHT, "One charcoal to one ore gives wrought iron");
         helper.assertTrue(stateKey(furnace).equals("message.trtr.bloomery.state.done"), "The status says the bloom is ready");
         double bloomIron = furnace.shaft().bloomIronMol();
@@ -299,6 +323,7 @@ public class BloomeryGameTests {
         double inBloom = iron(furnace.shaft().rawBloom());
         helper.assertTrue(Math.abs(inBloom + slagIron - charged) < 0.1, "Iron in = iron out: " + charged + " vs " + (inBloom + slagIron));
 
+        int civBefore = Civilization.level(player), worldBefore = Civilization.level(helper.getLevel());
         List<ItemStack> first = new ArrayList<>();
         java.util.function.BiConsumer<net.minecraft.world.entity.player.Player, ItemStack> hook = (who, bloom) -> first.add(bloom);
         BloomeryEvents.FIRST_BLOOM.add(hook);
@@ -313,6 +338,9 @@ public class BloomeryGameTests {
         ItemStack bloom = TongsItem.held(tongs);
         helper.assertTrue(bloom.is(ForgeModule.IRON_BLOOM.get()) && !furnace.hasBloom(), "Tongs lift the bloom out through the door");
         helper.assertTrue(first.size() == 1, "The first-bloom hook fires");
+        helper.assertTrue(Civilization.level(player) >= Milestone.WROUGHT_IRON.level(), "The first bloom opens the iron age");
+        Civilization.set(helper.getLevel().getServer(), Civilization.scopeOf(player), civBefore);
+        Civilization.set(helper.getLevel().getServer(), CivLedger.SERVER, worldBefore);
         use(helper, player, DOOR, tongs);
         helper.assertTrue(first.size() == 1 && TongsItem.held(tongs).getCount() == 1, "and there is no second bloom");
         BloomeryEvents.FIRST_BLOOM.remove(hook);
@@ -433,14 +461,15 @@ public class BloomeryGameTests {
     @GameTest(template = "empty")
     public static void overFuelledHotRunGivesPigIronThatTheForgeRefuses(GameTestHelper helper) {
         FakePlayer player = player(helper);
-        BloomeryBlockEntity furnace = shaft(helper, HEARTH, 4, mortared());
+        // 1650 K is past what red brick stands for a whole run (docs/013 炉体耐温): this furnace is of refractory brick.
+        BloomeryBlockEntity furnace = shaft(helper, HEARTH, 4, LimeModule.MORTARED_REFRACTORY_BRICKS.get().defaultBlockState());
         for (Direction side : List.of(Direction.SOUTH, Direction.EAST, Direction.WEST)) tuyere(helper, HEARTH, side);
         helper.assertTrue(furnace.scan().valid() && furnace.scan().openings() == 3, "Three tuyeres in the hearth wall");
         helper.setBlock(BELLOWS, TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.FACING, Direction.NORTH));
         TuyereBlockEntity east = helper.getBlockEntity(HEARTH.east());
         TuyereBlockEntity west = helper.getBlockEntity(HEARTH.west());
         lightAndPreheat(helper, player, furnace, TAP);
-        fill(furnace, 2, 1, roastedOre(helper));
+        fill(furnace, 2, 1, new ItemStack(BloomeryModule.ROASTED_IRON_ORE.get())); // the reference charge of docs/013
         int pig = 0;
         double peak = 0;
         for (int second = 0; second < 1200 && furnace.shaft().layerCount() > 0; second++) {
@@ -540,52 +569,68 @@ public class BloomeryGameTests {
     // ---- ores
 
     @GameTest(template = "empty")
-    public static void bogIronIsDugRegrowsUnderWaterAndRoastsToPhosphoricOre(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BlockPos crust = new BlockPos(4, 1, 4);
-        helper.setBlock(crust, BloomeryModule.BOG_IRON_CRUST.get());
-        helper.setBlock(crust.above(), Blocks.WATER);
-        BlockState state = helper.getBlockState(crust);
-        BlockPos absolute = helper.absolutePos(crust);
-        helper.assertTrue(state.getValue(BogIronBlock.RICH), "A fresh crust holds ore");
-        state.onDestroyedByPlayer(helper.getLevel(), absolute, player, true, helper.getLevel().getFluidState(absolute));
-        helper.assertBlockProperty(crust, BogIronBlock.RICH, false);
-        List<ItemStack> dug = itemsNear(helper, crust, BloomeryModule.BOG_IRON_NODULE.get());
-        helper.assertTrue(dug.stream().mapToInt(ItemStack::getCount).sum() == 2, "Digging yields two nodules and leaves the bed");
-
-        // Under water the bed grows back; dry it does not.
-        BlockState bare = helper.getBlockState(crust);
-        helper.setBlock(crust.above(), Blocks.AIR);
-        for (int i = 0; i < 20 * BogIronBlock.REGROW_ODDS; i++) bare.randomTick(helper.getLevel(), absolute, helper.getLevel().getRandom());
-        helper.assertBlockProperty(crust, BogIronBlock.RICH, false);
-        helper.setBlock(crust.above(), Blocks.WATER);
-        for (int i = 0; i < 20 * BogIronBlock.REGROW_ODDS && !helper.getBlockState(crust).getValue(BogIronBlock.RICH); i++) {
-            bare.randomTick(helper.getLevel(), absolute, helper.getLevel().getRandom());
+    public static void ironOresAreKnownByCompositionRoastedAndBrokenWithoutLoss(GameTestHelper helper) {
+        // Every iron ore of the geology module: recognised, roasted lump for lump, broken into portions, nothing lost.
+        for (OreType type : new OreType[] {OreType.HEMATITE, OreType.BOG_IRON, OreType.GOSSAN, OreType.MAGNETITE,
+                OreType.BANDED_IRON, OreType.SIDERITE}) {
+            ItemStack lump = GeoOres.drop(type, Ores.Grade.MEDIUM);
+            helper.assertTrue(BloomeryModule.chargeKind(lump) == BloomeryRules.Kind.ORE, type.key() + " is an iron ore");
+            helper.assertTrue(!BloomeryModule.isRoasted(lump) && BloomeryModule.reducibility(lump) == BloomeryRules.RAW_REDUCIBILITY,
+                    type.key() + " is raw as mined");
+            ItemStack stack = lump.copyWithCount(3);
+            helper.assertTrue(KilnRecipes.accepts(stack) && KilnRecipes.result(stack, 500) == null, "Too cool a kiln changes nothing");
+            ItemStack roasted = KilnRecipes.result(stack, 900);
+            helper.assertTrue(roasted.is(BloomeryModule.ROASTED_IRON_ORE.get()) && roasted.getCount() == 3, "Three in, three out");
+            Mixture before = Compositions.of(lump), after = Compositions.of(roasted);
+            helper.assertTrue(Math.abs(iron(before) - iron(after)) < 0.01, type.key() + " keeps its iron in the kiln");
+            helper.assertTrue(!after.contains(IronChemistry.GOETHITE) && !after.contains(IronChemistry.SIDERITE)
+                    && !after.contains(TRTRSubstances.MAGNETITE) && !after.contains(IronChemistry.PHOSPHORUS),
+                    type.key() + " roasts to hematite: " + after.components());
+            helper.assertTrue(KilnRecipes.finished(roasted) && BloomeryModule.reducibility(roasted) == 1.0, "Roasted once is enough");
+            // Raw or roasted, a lump breaks into portions of the same item; the pieces add up to the lump.
+            for (ItemStack whole : List.of(lump, roasted.copyWithCount(1))) {
+                helper.assertTrue(IronOreBreakingRecipe.breakable(whole), type.key() + " comes as a lump");
+                ItemStack pieces = craftedFrom(helper, List.of(whole));
+                helper.assertTrue(pieces.is(whole.getItem()) && pieces.getCount() == BloomeryRules.portions(Compositions.of(whole))
+                        && pieces.getCount() >= 2, type.key() + " breaks into portions: " + pieces);
+                helper.assertTrue(Math.abs(iron(Compositions.of(pieces)) * pieces.getCount() - iron(Compositions.of(whole))) < 0.02,
+                        "No iron is made or lost by breaking " + type.key() + ": " + Compositions.of(whole).asMap() + " -> " + pieces.getCount() + " x " + Compositions.of(pieces).asMap());
+                helper.assertTrue(!IronOreBreakingRecipe.breakable(pieces), "A piece does not break again");
+                helper.assertTrue(BloomeryModule.isRoasted(pieces) == BloomeryModule.isRoasted(whole), "Breaking does not roast");
+            }
         }
-        helper.assertBlockProperty(crust, BogIronBlock.RICH, true);
+        // Bog iron keeps its phosphorus through the kiln, as the oxide.
+        ItemStack bog = KilnRecipes.result(GeoOres.drop(OreType.BOG_IRON, Ores.Grade.MEDIUM), 900);
+        helper.assertTrue(Math.abs(Compositions.of(bog).amountOf(IronChemistry.PHOSPHORUS_PENTOXIDE)
+                - 2 * OreType.BOG_IRON.mediumMol("phosphorus")) < 2e-3, "The phosphorus is still there");
 
-        // Roasting: goethite to hematite, the phosphorus stays; a roasted piece does not change again.
-        ItemStack nodules = new ItemStack(BloomeryModule.BOG_IRON_NODULE.get(), 3);
-        helper.assertTrue(KilnRecipes.accepts(nodules) && KilnRecipes.result(nodules, 500) == null, "Too cool a kiln changes nothing");
-        ItemStack roasted = KilnRecipes.result(nodules, 900);
-        helper.assertTrue(roasted.is(BloomeryModule.ROASTED_IRON_ORE.get()) && roasted.getCount() == 3, "Three in, three out");
-        Mixture composition = Compositions.of(roasted);
-        helper.assertTrue(Math.abs(composition.amountOf(TRTRSubstances.HEMATITE) - BloomeryRules.ORE_IRON_MOL / 2) < 1e-3
-                && !composition.contains(IronChemistry.GOETHITE), "Goethite has become hematite");
-        helper.assertTrue(composition.contains(IronChemistry.PHOSPHORUS_PENTOXIDE), "The phosphorus is still there");
-        helper.assertTrue(KilnRecipes.finished(roasted) && BloomeryRules.reducibility(composition) == 1.0, "Roasted once is enough");
+        // The furnace takes the pieces, raw ones too, and refuses lumps.
+        BloomeryBlockEntity furnace = standard(helper, 4);
+        ItemStack rawLump = GeoOres.drop(OreType.HEMATITE, Ores.Grade.RICH);
+        ItemStack rawPiece = craftedFrom(helper, List.of(rawLump)).copyWithCount(1);
+        helper.assertTrue(furnace.charge(new ItemStack(Items.CHARCOAL)) && !furnace.charge(rawLump) && furnace.charge(rawPiece),
+                "Pieces go in, lumps do not");
+        helper.assertTrue(furnace.shaft().layers().getFirst().reducibility() == BloomeryRules.RAW_REDUCIBILITY, "Unroasted ore is charged as such");
         // Any item whose composition is an iron ore is accepted, here crushed ore carrying siderite.
+        ItemStack ground = Compositions.with(TRTRItems.ORE_CONCENTRATE.get(), BloomeryRules.magnetiteOre());
+        helper.assertTrue(BloomeryModule.chargeKind(ground) == BloomeryRules.Kind.ORE && BloomeryModule.reducibility(ground) == 1.0
+                && KilnRecipes.result(ground, 900) == null, "Ground magnetite concentrate is charged as it is");
         ItemStack siderite = Compositions.with(TRTRItems.CRUSHED_ORE.get(), BloomeryRules.sideriteOre());
         helper.assertTrue(BloomeryModule.chargeKind(siderite) == BloomeryRules.Kind.ORE, "Siderite ore is recognised by composition");
         ItemStack calcined = KilnRecipes.result(siderite, 900);
         helper.assertTrue(calcined.is(BloomeryModule.ROASTED_IRON_ORE.get())
                 && !Compositions.of(calcined).contains(IronChemistry.SIDERITE), "and roasts to hematite");
-        // Copper ores keep going through the M2 rules.
+        // Copper ores keep going through the M2 rules; ore packed with charcoal is the dressing module's.
         ItemStack malachite = new ItemStack(TRTRItems.MALACHITE_CHUNK.get());
-        helper.assertTrue(BloomeryModule.chargeKind(malachite) == null, "Malachite is not an iron ore");
-        ItemStack crushed = Compositions.with(TRTRItems.CRUSHED_ORE.get(), com.trtr.process.Ores.malachite(com.trtr.process.Ores.Grade.RICH));
+        helper.assertTrue(BloomeryModule.chargeKind(malachite) == null && !IronOreBreakingRecipe.breakable(malachite), "Malachite is not an iron ore");
+        ItemStack crushed = Compositions.with(TRTRItems.CRUSHED_ORE.get(), Ores.malachite(Ores.Grade.RICH));
         ItemStack fired = KilnRecipes.result(crushed, 900);
         helper.assertTrue(fired != null && fired.is(TRTRItems.CRUSHED_ORE.get()), "Crushed copper ore still roasts as before");
+        ItemStack packed = Compositions.with(TRTRItems.CRUSHED_ORE.get(),
+                BloomeryRules.richHematite().plus(TRTRSubstances.CARBON, 10));
+        ItemStack magnetised = KilnRecipes.result(packed, 900);
+        helper.assertTrue(magnetised == null || !magnetised.is(BloomeryModule.ROASTED_IRON_ORE.get()),
+                "A reducing pack is not roasted to hematite here");
         helper.succeed();
     }
 }

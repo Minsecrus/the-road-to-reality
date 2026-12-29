@@ -4,6 +4,7 @@ import com.trtr.TRTRBlockEntities;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
+import com.trtr.TRTRRecipes;
 import com.trtr.chem.IronChemistry;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Composition;
@@ -16,7 +17,8 @@ import com.trtr.process.KilnRules;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -50,15 +52,10 @@ public final class BloomeryModule {
     /** 炉门：一块可以拆开的砖，取铁坯用。 */
     public static final DeferredBlock<FurnaceDoorBlock> DOOR = TRTRBlocks.BLOCKS.register("bloomery_door",
             () -> new FurnaceDoorBlock(masonry()));
-    /** 沼铁矿壳：沼泽浅水底下的一层，挖走后在水下慢慢长回来。 */
-    public static final DeferredBlock<BogIronBlock> BOG_IRON_CRUST = TRTRBlocks.BLOCKS.register("bog_iron_crust",
-            () -> new BogIronBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_BROWN).strength(0.8F)
-                    .sound(SoundType.MUD).randomTicks()));
 
     public static final DeferredItem<BlockItem> TAP_HOLE_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(TAP_HOLE);
     public static final DeferredItem<BlockItem> TUYERE_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(TUYERE);
     public static final DeferredItem<BlockItem> DOOR_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(DOOR);
-    public static final DeferredItem<BlockItem> BOG_IRON_CRUST_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(BOG_IRON_CRUST);
 
     // ---- block entities
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BloomeryBlockEntity>> BLOOMERY_ENTITY =
@@ -69,9 +66,7 @@ public final class BloomeryModule {
                     .of(TuyereBlockEntity::new, TUYERE.get()).build(null));
 
     // ---- items
-    /** 沼铁矿结核：针铁矿，含磷。 */
-    public static final DeferredItem<Item> BOG_IRON_NODULE = TRTRItems.ITEMS.registerItem("bog_iron_nodule", Item::new);
-    /** 焙烧矿：成分写在组件里；不带组件的按焙烧过的富赤铁矿算。 */
+    /** 焙烧矿：成分写在组件里；不带组件的按一份焙烧过的富赤铁矿算（回收率参考值用的标准炉料）。 */
     public static final DeferredItem<Item> ROASTED_IRON_ORE = TRTRItems.ITEMS.registerItem("roasted_iron_ore", Item::new);
     /** 生铁块：含碳 4%，锻不动；可以回炉。 */
     public static final DeferredItem<Item> PIG_IRON = TRTRItems.ITEMS.registerItem("pig_iron", Item::new);
@@ -80,8 +75,6 @@ public final class BloomeryModule {
 
     /** 不带成分组件的物品的默认成分。 */
     private static Mixture defaultComposition(ItemStack stack) {
-        if (stack.is(Items.RAW_IRON)) return BloomeryRules.rawHematite();
-        if (stack.is(BOG_IRON_NODULE.get())) return BloomeryRules.bogIron();
         if (stack.is(ROASTED_IRON_ORE.get())) return BloomeryRules.richHematite();
         if (stack.is(PIG_IRON.get())) return BloomeryRules.pigIron();
         if (stack.is(LIME_FLUX.get())) return BloomeryRules.limeFlux();
@@ -103,26 +96,63 @@ public final class BloomeryModule {
         return stack.isEmpty() ? null : BloomeryRules.kindOf(Compositions.of(stack));
     }
 
+    /** 焙烧过的矿就是"焙烧矿"这件物品；别的带铁矿成分的物品都算生矿。 */
+    public static boolean isRoasted(ItemStack stack) {
+        return stack.is(ROASTED_IRON_ORE.get());
+    }
+
+    /** 选矿模块碎过、磨过的料（碎矿、精矿）：已经是碎粒，焙烧只改变成分，成分不变就不必再烧。 */
+    public static boolean isGround(ItemStack stack) {
+        return stack.is(TRTRItems.CRUSHED_ORE.get()) || stack.is(TRTRItems.ORE_CONCENTRATE.get());
+    }
+
+    /**
+     * 这件矿石进炉的还原性：焙烧矿按成分（正常是 1）；碎粒按成分，针铁矿、菱铁矿、带水的打折，磁铁矿不打折；
+     * 其余（整块或敲开的生矿）一律 {@link BloomeryRules#RAW_REDUCIBILITY}。
+     */
+    public static double reducibility(ItemStack stack) {
+        if (isGround(stack)) {
+            return BloomeryRules.groundReducibility(Compositions.of(stack));
+        }
+        return isRoasted(stack) ? BloomeryRules.reducibility(Compositions.of(stack)) : BloomeryRules.RAW_REDUCIBILITY;
+    }
+
     /**
      * 陶窑规则：铁矿焙烧（docs/013 铁矿）。针铁矿脱水、菱铁矿脱 CO2 再氧化、磁铁矿氧化，都成赤铁矿；
-     * 结果是带成分的焙烧矿。已经焙烧过的不再变。
+     * 结果是带成分的焙烧矿，一块对一块（整块矿石焙烧后仍是整块，敲碎见 {@link IronOreBreakingRecipe}）。
+     * 已经焙烧过的不再变。地质模块的矿块、原版粗铁、选矿模块的碎矿和精矿，只要成分是铁矿都走这条。
      */
     private static final KilnRecipes.Rule ROASTING_RULE = new KilnRecipes.Rule() {
         @Override public boolean accepts(ItemStack stack) {
-            return chargeKind(stack) == BloomeryRules.Kind.ORE;
+            // 掺了炭的矿是选矿模块磁化焙烧的配料，不归这里。
+            if (chargeKind(stack) != BloomeryRules.Kind.ORE) {
+                return false;
+            }
+            Mixture ore = Compositions.of(stack);
+            if (ore.contains(com.trtr.chem.TRTRSubstances.CARBON)) {
+                return false;
+            }
+            // 碎矿、精矿：只有焙烧会改变成分的才归这里，别的留给选矿模块的规则（硫化物焙烧等）。
+            return !isGround(stack) || !KilnRules.sameComposition(ore, BloomeryRules.calcine(ore, 1500));
         }
 
         @Override public ItemStack result(ItemStack stack, double temperatureK) {
-            Mixture before = Compositions.of(stack);
-            Mixture after = BloomeryRules.roast(before, temperatureK);
-            if (KilnRules.sameComposition(before, after)) {
+            if (isRoasted(stack) || temperatureK < BloomeryRules.ROAST_K) {
                 return null;
             }
+            Mixture before = Compositions.of(stack);
+            Mixture after = isGround(stack) ? BloomeryRules.calcine(before, temperatureK) : BloomeryRules.roast(before, temperatureK);
+            // Dense lump hematite hardly changes in composition; what roasting gives it is the porosity, carried by the item.
             ItemStack roasted = withComposition(ROASTED_IRON_ORE.get(), after);
             roasted.setCount(stack.getCount());
             return roasted;
         }
     };
+
+    /** 合成格里把整块铁矿敲成几份炉料。 */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<IronOreBreakingRecipe>> ORE_BREAKING =
+            TRTRRecipes.SERIALIZERS.register("iron_ore_breaking",
+                    () -> new SimpleCraftingRecipeSerializer<>(IronOreBreakingRecipe::new));
 
     public static void init(IEventBus modBus) {
         // Substances are looked up by id when item components are decoded, so they must exist before any world loads.

@@ -128,6 +128,13 @@ public final class ShaftFurnace {
      * 从炉口投入一份料。炭接着矿投就另起一层；一层装满也另起一层；料柱满了投不进，返回 false。
      */
     public boolean charge(Mixture piece, int height) {
+        return charge(piece, height, BloomeryRules.reducibility(piece));
+    }
+
+    /**
+     * 同上，还原性由调用方给出：致密的赤铁矿焙烧前后成分几乎一样，是否焙烧过要看物品（方块实体知道）。
+     */
+    public boolean charge(Mixture piece, int height, double reducibility) {
         Kind kind = BloomeryRules.kindOf(piece);
         if (!canCharge(kind, height)) {
             return false;
@@ -144,7 +151,7 @@ public final class ShaftFurnace {
                 double before = BloomeryRules.oreIronMol(top.solids);
                 double added = BloomeryRules.oreIronMol(piece);
                 if (before + added > 0) {
-                    top.reducibility = (top.reducibility * before + BloomeryRules.reducibility(piece) * added) / (before + added);
+                    top.reducibility = (top.reducibility * before + reducibility * added) / (before + added);
                 }
                 top.ore++;
                 ironCharged += added;
@@ -420,14 +427,16 @@ public final class ShaftFurnace {
             work = work.plus(IronChemistry.WUSTITE, -extent).plus(TRTRSubstances.IRON, extent);
             budget -= extent;
         }
+        // Phosphorus the lime did not fix: a share is reduced into the iron, the rest stays in the slag as oxide.
+        // Ore charged unroasted still carries it as the element, and all of that dissolves in the iron.
         if (hot(IronChemistry.PHOSPHORUS_REDUCTION, hearthK)) {
-            double extent = Math.min(work.amountOf(IronChemistry.PHOSPHORUS_PENTOXIDE) / 2, budget / 10);
+            double extent = Math.min(BloomeryRules.PHOSPHORUS_TO_METAL_SHARE
+                    * work.amountOf(IronChemistry.PHOSPHORUS_PENTOXIDE) / 2, budget / 10);
             work = work.plus(IronChemistry.PHOSPHORUS_PENTOXIDE, -2 * extent).plus(IronChemistry.PHOSPHORUS, extent);
             budget -= 10 * extent;
         }
-        Mixture solid = work.filter(substance -> substance.equals(TRTRSubstances.IRON)
+        Mixture metal = work.filter(substance -> substance.equals(TRTRSubstances.IRON)
                 || substance.equals(IronChemistry.CEMENTITE) || substance.equals(IronChemistry.PHOSPHORUS));
-        Mixture metal = solid;
         double iron = BloomeryRules.metallicIronMol(metal);
         boolean molten = iron > 1e-9 && hearthK >= BloomeryRules.liquidusK(IronProperties.carbonPercent(metal));
         if (molten) {

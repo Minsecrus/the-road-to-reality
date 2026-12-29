@@ -18,6 +18,7 @@ import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.process.BloomeryRules.Kind;
 import com.trtr.process.BloomeryRules.Outcome;
+import com.trtr.process.geo.OreType;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -347,7 +348,9 @@ class BloomeryRulesTest {
         Mixture bog = BloomeryRules.roast(BloomeryRules.bogIron(), kiln);
         assertEquals(BloomeryRules.ORE_IRON_MOL / 2, bog.amountOf(TRTRSubstances.HEMATITE), 1e-9, "goethite to hematite");
         assertFalse(bog.contains(IronChemistry.GOETHITE) || bog.contains(TRTRSubstances.WATER));
-        assertEquals(0.004, bog.amountOf(IronChemistry.PHOSPHORUS_PENTOXIDE), 1e-9, "the phosphorus stays");
+        assertEquals(2 * BloomeryRules.bogIron().amountOf(IronChemistry.PHOSPHORUS), bog.amountOf(IronChemistry.PHOSPHORUS_PENTOXIDE),
+                1e-9, "the phosphorus stays, burnt to its oxide");
+        assertFalse(bog.contains(IronChemistry.PHOSPHORUS));
         Mixture siderite = BloomeryRules.roast(BloomeryRules.sideriteOre(), kiln);
         assertEquals(BloomeryRules.ORE_IRON_MOL / 2, siderite.amountOf(TRTRSubstances.HEMATITE), 1e-9, "siderite through wustite to hematite");
         Mixture magnetite = BloomeryRules.roast(BloomeryRules.magnetiteOre(), kiln);
@@ -374,6 +377,66 @@ class BloomeryRulesTest {
         // Lime beyond what the silica takes fixes the phosphorus in the slag.
         Mixture limed = standard(4, roasted, BloomeryRules.limeFlux()).bloom();
         assertTrue(IronProperties.metalAtomPercent(limed, Element.P) < 0.5 * phosphorus);
+    }
+
+    // ---- 地质模块的矿石
+
+    private static Mixture portion(Mixture lump) {
+        return lump.scaled(1.0 / BloomeryRules.portions(lump));
+    }
+
+    @Test
+    void geologyOresAreIronOresAndBreakIntoStandardPortions() {
+        Mixture rich = OreType.HEMATITE.composition(Ores.Grade.RICH);
+        Mixture medium = OreType.HEMATITE.composition(Ores.Grade.MEDIUM);
+        for (OreType type : new OreType[] {OreType.HEMATITE, OreType.BOG_IRON, OreType.GOSSAN, OreType.SIDERITE, OreType.MAGNETITE,
+                OreType.BANDED_IRON}) {
+            Mixture lump = type.composition(Ores.Grade.MEDIUM);
+            assertEquals(Kind.ORE, BloomeryRules.kindOf(lump), type.key());
+            assertTrue(BloomeryRules.tooBig(lump), type.key() + " comes out of the ground as a lump");
+            Mixture piece = portion(lump);
+            assertFalse(BloomeryRules.tooBig(piece), type.key());
+            assertEquals(BloomeryRules.ORE_IRON_MOL, BloomeryRules.oreIronMol(piece), 0.5 * BloomeryRules.ORE_IRON_MOL, type.key());
+        }
+        assertEquals(8, BloomeryRules.portions(rich));
+        assertEquals(6, BloomeryRules.portions(medium));
+        assertFalse(BloomeryRules.tooBig(BloomeryRules.richHematite()), "the reference charge is one portion");
+        assertFalse(BloomeryRules.tooBig(CHARCOAL) || BloomeryRules.tooBig(BloomeryRules.pigIron()), "only ore is ever too big");
+        for (OreType type : new OreType[] {OreType.MALACHITE, OreType.CHALCOPYRITE, OreType.GALENA, OreType.PYROLUSITE}) {
+            assertNull(BloomeryRules.kindOf(type.composition(Ores.Grade.RICH)), type.key() + " is not an iron ore");
+        }
+    }
+
+    @Test
+    void gangueDecidesWhatGeologicalOreYields() {
+        // Rich hematite from the ground (62% Fe, 0.16 SiO2 per Fe) against the reference charge (65% Fe, 0.10 SiO2 per Fe).
+        Mixture rich = BloomeryRules.roast(portion(OreType.HEMATITE.composition(Ores.Grade.RICH)), 900);
+        Mixture medium = BloomeryRules.roast(portion(OreType.HEMATITE.composition(Ores.Grade.MEDIUM)), 900);
+        double reference = standard(4, BloomeryRules.richHematite(), null).recovery();
+        double fromRich = standard(4, rich, null).recovery();
+        double fromMedium = standard(4, medium, null).recovery();
+        assertEquals(0.42, fromRich, 0.04, "rich hematite as mined, height 4");
+        assertTrue(fromRich < reference - 0.03, "more gangue, less iron: " + fromRich + " vs " + reference);
+        assertEquals(0.37, fromMedium, 0.04, "medium hematite as mined, height 4");
+        assertTrue(fromMedium < fromRich - 0.02, "medium ore loses more of its iron to the slag: " + fromMedium);
+        // Lime on top of this heavy ore chills the hearth (one charcoal has more to heat) and costs more than it frees.
+        double limed = standard(4, medium, BloomeryRules.limeFlux()).recovery();
+        assertTrue(limed < fromMedium, "limed " + limed);
+        System.out.printf("geology hematite, height 4: rich %.3f, medium %.3f, medium limed %.3f, reference %.3f, P %.3f at%%%n",
+                fromRich, fromMedium, limed, reference,
+                IronProperties.metalAtomPercent(standard(4, rich, null).bloom(), Element.P));
+        for (int height = 3; height <= 5; height++) {
+            System.out.printf("height %d: reference %.3f, limed %.3f, raw %.3f, geology rich %.3f%n", height,
+                    standard(height, BloomeryRules.richHematite(), null).recovery(),
+                    standard(height, BloomeryRules.richHematite(), BloomeryRules.limeFlux()).recovery(),
+                    standard(height, BloomeryRules.rawHematite(), null).recovery(), standard(height, rich, null).recovery());
+        }
+        // Roasted hematite makes sound iron: P below the 0.1 atom% at which cold-shortness begins.
+        double phosphorus = IronProperties.metalAtomPercent(standard(4, rich, null).bloom(), Element.P);
+        assertTrue(phosphorus > 0 && phosphorus < 0.1, "P " + phosphorus + " atom%");
+        // Charged unroasted, all of the ore's phosphorus ends up in less iron.
+        Mixture raw = portion(OreType.HEMATITE.composition(Ores.Grade.RICH));
+        assertTrue(IronProperties.metalAtomPercent(standard(4, raw, null).bloom(), Element.P) > 3 * phosphorus);
     }
 
     @Test

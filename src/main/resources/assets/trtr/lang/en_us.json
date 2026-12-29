@@ -1382,5 +1382,7 @@
   "tooltip.trtr.iron_ore.roasted": "Iron ore, %s mol Fe, roasted",
   "substance.trtr.wustite": "Wustite",
   "substance.trtr.cementite": "Cementite",
-  "substance.trtr.phosphorus_pentoxide": "Phosphorus pentoxide"
+  "substance.trtr.phosphorus_pentoxide": "Phosphorus pentoxide",
+  "message.trtr.bloomery.lump_too_big": "A whole lump is too big: break it up in the crafting grid first",
+  "tooltip.trtr.iron_ore.lump": "A whole lump: alone in the crafting grid it breaks into %s pieces for the bloomery"
 }

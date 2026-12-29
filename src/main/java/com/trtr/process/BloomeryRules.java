@@ -65,6 +65,12 @@ public final class BloomeryRules {
     public static final double DIRECT_REDUCTION_SHARE = 0.41;
     /** 含 FeO 的渣流过海绵铁：每 mol 游离 FeO 烧掉这么多 mol 渗进铁里的碳。 */
     public static final double DECARB_PER_WUSTITE = 0.12;
+    /**
+     * 炉缸里没被石灰固定的磷，有这么大份额还原进铁里，其余留在渣里。
+     * 地质模块的赤铁矿（P 为铁的 0.28 原子%）焙烧后炼出的铁含磷不到 0.1 原子%，沼铁矿（1.5 原子%）炼出的铁冷脆。
+     * 没焙烧的矿里磷还是单质，全部进铁。
+     */
+    public static final double PHOSPHORUS_TO_METAL_SHARE = 0.15;
     /** 铁坯夹带的渣占该层渣量的份额。 */
     public static final double SLAG_ENTRAINED = 0.2;
     /** 渣和铁水积到这么多 mol 就淹到风口。 */
@@ -165,10 +171,10 @@ public final class BloomeryRules {
         return Mixture.of(Heat.AMBIENT_K, TRTRSubstances.HEMATITE, ORE_IRON_MOL / 2).plus(TRTRSubstances.SILICA, 3 * ORE_SILICA_MOL);
     }
 
-    /** 沼铁矿：针铁矿 3.1、SiO2 0.4、P2O5 0.004（炼出的铁含磷约 0.5 原子%，冷脆）。 */
+    /** 洗过的沼铁矿一份：针铁矿 3.1、SiO2 0.4、磷 0.0116 mol P4（磷铁比同地质模块的沼铁矿，炼出的铁冷脆）。 */
     public static Mixture bogIron() {
         return Mixture.of(Heat.AMBIENT_K, IronChemistry.GOETHITE, ORE_IRON_MOL).plus(TRTRSubstances.SILICA, 0.4)
-                .plus(IronChemistry.PHOSPHORUS_PENTOXIDE, 0.004);
+                .plus(IronChemistry.PHOSPHORUS, 0.0375 * ORE_IRON_MOL / 10);
     }
 
     public static Mixture magnetiteOre() {
@@ -225,15 +231,26 @@ public final class BloomeryRules {
         return ironAtoms(mixture, BloomeryRules::isMetallic);
     }
 
+    /** 别的金属的矿（铜、锡、铅、锌、砷的原子数超过矿里铁的 20%）不算铁矿；铁帽里那一点孔雀石不碍事。 */
     private static boolean foreignMetal(Mixture mixture) {
-        for (Substance substance : mixture.components()) {
-            var atoms = substance.formula().atoms();
-            if (atoms.containsKey(Element.CU) || atoms.containsKey(Element.SN) || atoms.containsKey(Element.PB)
-                    || atoms.containsKey(Element.ZN) || atoms.containsKey(Element.AS)) {
-                return true;
+        double foreign = 0;
+        for (var entry : mixture.asMap().entrySet()) {
+            var atoms = entry.getKey().formula().atoms();
+            for (Element element : new Element[] {Element.CU, Element.SN, Element.PB, Element.ZN, Element.AS}) {
+                foreign += atoms.getOrDefault(element, 0) * entry.getValue();
             }
         }
-        return false;
+        return foreign > 1e-9 && foreign > 0.2 * (oreIronMol(mixture) + metallicIronMol(mixture));
+    }
+
+    /** 这块矿相当于几份标准炉料（按铁计，四舍五入，至少 1）。 */
+    public static int portions(Mixture ore) {
+        return (int) Math.max(1, Math.round(oreIronMol(ore) / ORE_IRON_MOL));
+    }
+
+    /** 整块矿石太大，要先敲成小块才能和木炭一层隔一层地装。 */
+    public static boolean tooBig(Mixture piece) {
+        return kindOf(piece) == Kind.ORE && portions(piece) >= 2;
     }
 
     /**
@@ -271,6 +288,11 @@ public final class BloomeryRules {
      * 没焙烧的份额（按铁计）：针铁矿、菱铁矿、磁铁矿里的铁算生矿；带结合水的整份算生矿。
      */
     public static double rawFraction(Mixture ore) {
+        return rawFraction(ore, true);
+    }
+
+    /** lump 为假：磨细的料，磁铁矿不算生矿（粒细，煤气进得去）。 */
+    public static double rawFraction(Mixture ore, boolean lump) {
         double iron = oreIronMol(ore);
         if (iron <= 0) {
             return 0;
@@ -279,8 +301,13 @@ public final class BloomeryRules {
             return 1;
         }
         double raw = ironAtoms(ore, substance -> substance.equals(IronChemistry.GOETHITE)
-                || substance.equals(IronChemistry.SIDERITE) || substance.equals(TRTRSubstances.MAGNETITE));
+                || substance.equals(IronChemistry.SIDERITE) || (lump && substance.equals(TRTRSubstances.MAGNETITE)));
         return Math.min(1, raw / iron);
+    }
+
+    /** 磨细的料（碎矿、精矿）的还原性。 */
+    public static double groundReducibility(Mixture ore) {
+        return 1 - (1 - RAW_REDUCIBILITY) * rawFraction(ore, false);
     }
 
     /** 矿石的还原性：焙烧矿 1，生矿 {@link #RAW_REDUCIBILITY}。 */
@@ -288,17 +315,30 @@ public final class BloomeryRules {
         return 1 - (1 - RAW_REDUCIBILITY) * rawFraction(ore);
     }
 
+    /** 焙烧要的窑温：四条焙烧反应里门槛最高的一条（磁铁矿氧化）。docs/013 的陶窑 900 K 够。 */
+    public static final double ROAST_K = IronChemistry.MAGNETITE_ROASTING.condition().minTempK();
+
     private static final ReactionRegistry ROASTING = IronChemistry.roastingRegistry();
+    private static final ReactionRegistry CALCINING = IronChemistry.calciningRegistry();
     private static final double EXCESS_AIR_MOL = 1.0e6;
 
     /**
      * 陶窑焙烧（氧化气氛）：赶走水和 CO2，低价铁氧化成赤铁矿。门槛见各反应的条件；
-     * 结合水与针铁矿的水同一个门槛。磷以磷酸盐形式留在焙砂里，不随烟气走。
+     * 结合水与针铁矿的水同一个门槛。磷氧化成 P2O5 留在焙砂里，不随烟气走。
      */
     public static Mixture roast(Mixture ore, double temperatureK) {
+        return roast(ore, temperatureK, ROASTING);
+    }
+
+    /** 碎粒的焙烧：磁铁矿留着不动，其余同 {@link #roast}。 */
+    public static Mixture calcine(Mixture ore, double temperatureK) {
+        return roast(ore, temperatureK, CALCINING);
+    }
+
+    private static Mixture roast(Mixture ore, double temperatureK, ReactionRegistry reactions) {
         Mixture hot = ore.atTemperature(temperatureK).plus(TRTRSubstances.OXYGEN, EXCESS_AIR_MOL);
         boolean dried = temperatureK >= IronChemistry.GOETHITE_DEHYDRATION.condition().minTempK();
-        return ROASTING.settle(hot).filter(substance -> !substance.equals(TRTRSubstances.OXYGEN)
+        return reactions.settle(hot).filter(substance -> !substance.equals(TRTRSubstances.OXYGEN)
                 && !substance.equals(TRTRSubstances.CARBON_DIOXIDE)
                 && !(dried && substance.equals(TRTRSubstances.WATER))).atTemperature(Heat.AMBIENT_K);
     }

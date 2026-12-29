@@ -54,6 +54,12 @@ public final class IronChemistry {
             .product(TRTRSubstances.HEMATITE, 6)
             .condition(above(850)).build();
 
+    /** P4 + 5O2 → 2P2O5（矿里的磷在焙烧时氧化，留在焙砂里）。 */
+    public static final Reaction PHOSPHORUS_ROASTING = Reaction.of("phosphorus_roasting")
+            .reactant(PHOSPHORUS, 1).reactant(TRTRSubstances.OXYGEN, 5)
+            .product(PHOSPHORUS_PENTOXIDE, 2)
+            .condition(above(600)).build();
+
     // —— 炉身：间接还原三步 ——
 
     /** 3Fe2O3 + CO → 2Fe3O4 + CO2。 */
@@ -121,7 +127,13 @@ public final class IronChemistry {
     /** 陶窑里的铁矿焙烧：脱水、脱 CO2，再氧化成赤铁矿。 */
     public static ReactionRegistry roastingRegistry() {
         return new ReactionRegistry().register(GOETHITE_DEHYDRATION).register(SIDERITE_DECOMPOSITION)
-                .register(WUSTITE_ROASTING).register(MAGNETITE_ROASTING);
+                .register(WUSTITE_ROASTING).register(MAGNETITE_ROASTING).register(PHOSPHORUS_ROASTING);
+    }
+
+    /** 碎粒的焙烧：同上，但磨细的磁铁矿不必再氧化（选矿模块磁化焙烧出来的磁铁矿精矿要保持原样）。 */
+    public static ReactionRegistry calciningRegistry() {
+        return new ReactionRegistry().register(GOETHITE_DEHYDRATION).register(SIDERITE_DECOMPOSITION)
+                .register(WUSTITE_ROASTING).register(PHOSPHORUS_ROASTING);
     }
 
     public static List<Substance> substances() {
@@ -130,7 +142,7 @@ public final class IronChemistry {
     }
 
     public static List<Reaction> all() {
-        return List.of(GOETHITE_DEHYDRATION, SIDERITE_DECOMPOSITION, WUSTITE_ROASTING, MAGNETITE_ROASTING,
+        return List.of(GOETHITE_DEHYDRATION, SIDERITE_DECOMPOSITION, WUSTITE_ROASTING, MAGNETITE_ROASTING, PHOSPHORUS_ROASTING,
                 HEMATITE_TO_MAGNETITE, MAGNETITE_TO_WUSTITE, WUSTITE_REDUCTION, CARBURIZATION, DIRECT_REDUCTION,
                 SLAG_DECARBURIZATION, FAYALITE_FORMATION, FAYALITE_FLUXING, PHOSPHATE_SLAG, PHOSPHORUS_REDUCTION);
     }

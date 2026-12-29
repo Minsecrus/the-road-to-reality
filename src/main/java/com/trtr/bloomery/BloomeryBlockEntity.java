@@ -16,6 +16,7 @@ import com.trtr.crafting.KnappingMenu;
 import com.trtr.forge.Blooms;
 import com.trtr.forge.TongsItem;
 import com.trtr.forge.Workpieces;
+import com.trtr.knowledge.Milestones;
 import com.trtr.lime.FurnaceCoreBlock;
 import com.trtr.lime.FurnaceStation;
 import com.trtr.multiblock.MasonryScan;
@@ -209,8 +210,18 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
         return true;
     }
 
+    /** 整块矿石（两份标准炉料以上）不收：要先敲成小块。 */
     public boolean charge(ItemStack stack) {
-        return BloomeryModule.chargeKind(stack) != null && charge(Compositions.of(stack));
+        if (BloomeryModule.chargeKind(stack) == null) {
+            return false;
+        }
+        Mixture piece = Compositions.of(stack);
+        if (BloomeryRules.tooBig(piece) || !operable()
+                || !shaft.charge(piece, height(), BloomeryModule.reducibility(stack))) {
+            return false;
+        }
+        setChanged();
+        return true;
     }
 
     @Override
@@ -299,6 +310,9 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
             stack.consume(1, player);
             return true;
         }
+        if (operable() && BloomeryRules.tooBig(Compositions.of(stack))) {
+            player.displayClientMessage(Component.translatable("message.trtr.bloomery.lump_too_big"), true);
+        }
         return false;
     }
 
@@ -354,6 +368,9 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
             server.playSound(null, worldPosition, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 1.0F, 0.8F);
         }
         player.displayClientMessage(Component.translatable("message.trtr.bloomery.tapped", slag.size(), pig.size()), true);
+        if (!pig.isEmpty() && player instanceof net.minecraft.server.level.ServerPlayer server) {
+            Milestones.award(server, BloomeryEvents.MILESTONE_ACCIDENT);
+        }
         setChanged();
         return true;
     }
@@ -395,6 +412,9 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
         player.displayClientMessage(Component.translatable("message.trtr.bloomery.outcome." + outcome.key(),
                 (int) Math.round(Workpieces.slag(bloom))), true);
         BloomeryEvents.bloomTaken(player, bloom);
+        if (height() >= BloomeryEvents.TALL_FURNACE && player instanceof net.minecraft.server.level.ServerPlayer server) {
+            Milestones.award(server, BloomeryEvents.MILESTONE_TALLER_FURNACE);
+        }
         setChanged();
         return bloom;
     }
@@ -467,10 +487,10 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
             state = Component.translatable("message.trtr.bloomery.state.choked");
         } else if (doorOpen()) {
             state = Component.translatable("message.trtr.bloomery.state.door_open");
-        } else if (shaft.activeBellows() > 0) {
-            state = Component.translatable("message.trtr.bloomery.state.blast", shaft.activeBellows());
         } else if (shaft.layerCount() == 0 && shaft.hasBloom()) {
             state = Component.translatable("message.trtr.bloomery.state.done");
+        } else if (shaft.activeBellows() > 0) {
+            state = Component.translatable("message.trtr.bloomery.state.blast", shaft.activeBellows());
         } else {
             state = structureStatus();
         }

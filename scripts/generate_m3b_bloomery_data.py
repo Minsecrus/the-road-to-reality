@@ -6,6 +6,8 @@ shaped('bloomery_tap_hole', ['BB', 'BS'], {'B': 'minecraft:brick', 'S': 'minecra
 shaped('bloomery_tuyere', ['BB', 'BF'], {'B': 'minecraft:brick', 'F': 'fireclay_ball'})
 shaped('bloomery_door', ['BB', 'BM'], {'B': 'minecraft:brick', 'M': 'lime_mortar'})
 shapeless('lime_flux', ['quicklime'], count=16)
+# One whole lump of iron ore alone in the grid breaks into furnace-sized pieces (IronOreBreakingRecipe).
+write('data/trtr/recipe/iron_ore_breaking.json', {'type': 'trtr:iron_ore_breaking', 'category': 'misc'})
 for recipe, ingredient in {'bloomery_tap_hole': 'lime_mortar', 'bloomery_tuyere': 'lime_mortar',
                            'bloomery_door': 'lime_mortar', 'lime_flux': 'quicklime'}.items():
     unlock(recipe, ingredient)
@@ -70,6 +72,7 @@ t = {
  'message.trtr.bloomery.no_bloom': ('炉缸里没有铁坯', 'No bloom in the hearth'),
  'message.trtr.bloomery.door_closed': ('先拆开炉门', 'Open the door brick first'),
  'message.trtr.bloomery.bloom_hot': ('铁坯还烫，用空火钳夹', 'The bloom is hot: use empty tongs'),
+ 'message.trtr.bloomery.lump_too_big': ('整块矿石太大：先放进合成格敲成小块', 'A whole lump is too big: break it up in the crafting grid first'),
  'message.trtr.bloomery.raked': ('炉里的东西都扒出来了', 'Raked the furnace out'),
  'message.trtr.bloomery.outcome.none': ('空的', 'Nothing'),
  'message.trtr.bloomery.outcome.cold': ('冷炉结瘤：一坨夹渣 %s%% 的生料', 'Cold run: a scaffold, %s%% slag'),
@@ -84,6 +87,7 @@ t = {
  'tooltip.trtr.lime_flux': ('随矿石投进竖炉，把渣里的铁换出来', 'Charge with the ore: it frees iron from the slag'),
  'tooltip.trtr.iron_ore.raw': ('铁矿，含铁 %s mol，未焙烧', 'Iron ore, %s mol Fe, unroasted'),
  'tooltip.trtr.iron_ore.roasted': ('铁矿，含铁 %s mol，已焙烧', 'Iron ore, %s mol Fe, roasted'),
+ 'tooltip.trtr.iron_ore.lump': ('整块：单独放进合成格敲成 %s 小块再进竖炉', 'A whole lump: alone in the crafting grid it breaks into %s pieces for the bloomery'),
  'substance.trtr.wustite': ('方铁矿', 'Wustite'), 'substance.trtr.cementite': ('渗碳体', 'Cementite'),
  'substance.trtr.phosphorus_pentoxide': ('五氧化二磷', 'Phosphorus pentoxide'),
 }
