@@ -21,6 +21,7 @@
 | id | 式 | 熔 | 沸 | 密度 | 备注 |
 |---|---|---|---|---|---|
 | carbon | C | 3800 | 4300 | 1.6 | 木炭、焦炭；石墨另记 |
+| graphite | C | 3800 | 4300 | 2.26 | 石墨；与木炭分开记，不参与燃烧反应 |
 | sulfur | S | 388 | 718 | 2.07 | |
 | phosphorus | P4 | 317 | 553 | 1.82 | 白磷，自燃 |
 | iron | Fe | 1811 | 3134 | 7.87 | |
@@ -94,6 +95,7 @@
 | galena | PbS | 1391 | 7.6 | |
 | sphalerite | ZnS | 1973 | 4.1 | |
 | cinnabar | HgS | — | 8.1 | 853 K 升华 |
+| acanthite | Ag2S | 1098 | 7.2 | 辉银矿；银脉的主矿物 |
 | arsenopyrite | FeAsS | — | 6.1 | 毒砂 |
 | tennantite | Cu12As4S13 | — | 4.65 | 砷黝铜矿；900 K 起焙烧 |
 | copper_arsenide | Cu3As | 1100 | 7.5 | 砷化铜；溶在铜液里的砷，算金属相 |
@@ -134,6 +136,7 @@
 | id | 式 | 熔/沸/分解 | 密度 | 备注 |
 |---|---|---|---|---|
 | sodium_chloride | NaCl | 1074 | 2.16 | |
+| sylvite | KCl | 1043 | 1.98 | 钾盐；岩盐层顶部 |
 | potassium_nitrate | KNO3 | 607；670 分解 | 2.11 | 硝石 |
 | calcium_nitrate | Ca(NO3)2 | 834 | 2.5 | 硝土主成分 |
 | sodium_sulfate | Na2SO4 | 1157 | 2.66 | 芒硝、盐饼 |
@@ -170,6 +173,7 @@
 | ammonia | NH3 | 195；240 | — | 气 |
 | chloroauric_acid | HAuCl4 | — | — | 金溶于王水 |
 | cellulose | C6H10O5 | 550 分解 | 0.6 | 木材的计量替身 |
+| alum | KAl(SO4)2(H2O)12 | 365 | 1.76 | 明矾；溶解度随温度变化极大（018） |
 
 ## 反应
 
@@ -345,6 +349,23 @@
 | `lead_acid_charge` | `2PbSO4 + 2H2O -> Pb + PbO2 + 2H2SO4` | 2 | 充电 2.4 V | 蓄电池 |
 
 电解精炼铜没有净反应：粗铜阳极溶解、纯铜在阴极析出，耗电按 n = 2、E = 0.3 V 计。比铜活泼的杂质（Fe、Zn、Ni）留在溶液，比铜惰性的（Ag、Au、Pt）落入阳极泥。
+
+### 水溶液
+
+容器里两种溶液汇流、或溶液遇到投入的固体时发生（018「溶液」）。条件一律是液态水的温度范围 273～373 K。顺序即优先级：先中和，再酸与碳酸盐，然后是上面各表里条件为"溶液""常温"的行（`sulfur_trioxide_hydration`、`lime_slaking`、`copper_sulfate_from_oxide`、`copper_cementation`、`iron_in_acid`、`nitre_conversion`、`causticizing_soda`、`causticizing_potash`）。强酸强碱中和每 mol H⁺ 放热 57 kJ。
+
+| id | 方程式 | 条件 | 发生地 |
+|---|---|---|---|
+| `neutralisation_soda_sulfuric` | `2NaOH + H2SO4 -> Na2SO4 + 2H2O` | 溶液 | 中和池 |
+| `neutralisation_soda_hydrochloric` | `NaOH + HCl -> NaCl + H2O` | 溶液 | 中和池、碱液洗涤塔 |
+| `neutralisation_potash_nitric` | `KOH + HNO3 -> KNO3 + H2O` | 溶液 | |
+| `neutralisation_lime_sulfuric` | `Ca(OH)2 + H2SO4 -> CaSO4 + 2H2O` | 溶液 | 石灰中和池；析出石膏 |
+| `neutralisation_lime_hydrochloric` | `Ca(OH)2 + 2HCl -> CaCl2 + 2H2O` | 溶液 | 石灰中和池 |
+| `neutralisation_lime_nitric` | `Ca(OH)2 + 2HNO3 -> Ca(NO3)2 + 2H2O` | 溶液 | |
+| `soda_ash_sulfuric` | `Na2CO3 + H2SO4 -> Na2SO4 + H2O + CO2` | 溶液 | |
+| `soda_ash_hydrochloric` | `Na2CO3 + 2HCl -> 2NaCl + H2O + CO2` | 溶液 | |
+| `limestone_sulfuric` | `CaCO3 + H2SO4 -> CaSO4 + H2O + CO2` | 溶液 | 酸水过石灰石 |
+| `limestone_hydrochloric` | `CaCO3 + 2HCl -> CaCl2 + H2O + CO2` | 溶液 | |
 
 ## 混合物与非计量物料
 

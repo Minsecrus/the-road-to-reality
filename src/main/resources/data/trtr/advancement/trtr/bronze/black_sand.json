@@ -1,0 +1,35 @@
+{
+  "parent": "trtr:trtr/bronze/root",
+  "display": {
+    "icon": {
+      "id": "trtr:tin_concentrate"
+    },
+    "title": {
+      "translate": "advancement.trtr.bronze.black_sand"
+    },
+    "description": {
+      "translate": "advancement.trtr.bronze.black_sand.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "trtr:tin_concentrate"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

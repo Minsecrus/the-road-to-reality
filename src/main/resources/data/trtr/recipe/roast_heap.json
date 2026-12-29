@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:firewood"
+    },
+    {
+      "item": "trtr:firewood"
+    },
+    {
+      "item": "trtr:firewood"
+    },
+    {
+      "item": "minecraft:gravel"
+    }
+  ],
+  "result": {
+    "id": "trtr:roast_heap",
+    "count": 1
+  }
+}

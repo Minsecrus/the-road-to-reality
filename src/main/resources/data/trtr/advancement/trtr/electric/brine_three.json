@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/water_two_gases",
+  "display": {
+    "icon": {
+      "id": "minecraft:prismarine_crystals"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.brine_three"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.brine_three.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/brine_three"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BKB",
+    "BKB",
+    "BKB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "K": {
+      "item": "minecraft:charcoal"
+    }
+  },
+  "result": {
+    "id": "trtr:absorption_tower",
+    "count": 1
+  }
+}

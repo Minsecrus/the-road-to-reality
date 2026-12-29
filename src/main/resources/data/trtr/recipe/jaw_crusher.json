@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    "IGI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "trtr:wooden_gear"
+    }
+  },
+  "result": {
+    "id": "trtr:jaw_crusher",
+    "count": 1
+  }
+}

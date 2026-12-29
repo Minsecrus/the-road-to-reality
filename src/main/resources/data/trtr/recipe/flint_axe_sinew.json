@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "NS"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:flint_blade"
+    },
+    "N": {
+      "item": "trtr:sinew"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:flint_axe",
+    "count": 1,
+    "components": {
+      "minecraft:max_damage": 71
+    }
+  }
+}

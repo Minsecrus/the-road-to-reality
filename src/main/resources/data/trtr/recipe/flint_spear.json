@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P ",
+    "RS"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:spear_point"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:flint_spear",
+    "count": 1
+  }
+}

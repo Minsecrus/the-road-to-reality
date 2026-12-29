@@ -69,3 +69,6 @@ tasks.named('test') {
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
+
+// Optional integrations: one self-contained script per mod under gradle/compat.
+fileTree('gradle/compat').matching { include '*.gradle' }.files.sort().each { apply from: it }

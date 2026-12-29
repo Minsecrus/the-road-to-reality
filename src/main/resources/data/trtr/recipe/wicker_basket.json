@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WW",
+    "WW"
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:withe"
+    }
+  },
+  "result": {
+    "id": "trtr:wicker_basket",
+    "count": 1
+  }
+}

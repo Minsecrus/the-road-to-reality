@@ -1,0 +1,68 @@
+package com.trtr.fluid;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/** 阀门（docs/018）：手动的右键开关；红石的有信号才开。关着时管路在这里断开。 */
+public class ValveBlock extends Block {
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+
+    private final boolean redstone;
+
+    public ValveBlock(Properties properties, boolean redstone) {
+        super(properties);
+        this.redstone = redstone;
+        registerDefaultState(stateDefinition.any().setValue(OPEN, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(OPEN);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(OPEN, redstone && context.getLevel().hasNeighborSignal(context.getClickedPos()));
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (redstone) {
+            return InteractionResult.PASS;
+        }
+        if (!level.isClientSide()) {
+            level.setBlock(pos, state.cycle(OPEN), 3);
+            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.6F, state.getValue(OPEN) ? 0.8F : 1.1F);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
+        if (redstone && !level.isClientSide()) {
+            boolean powered = level.hasNeighborSignal(pos);
+            if (powered != state.getValue(OPEN)) {
+                level.setBlock(pos, state.setValue(OPEN, powered), 3);
+            }
+        }
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return PipeBlock.SHAPE;
+    }
+}

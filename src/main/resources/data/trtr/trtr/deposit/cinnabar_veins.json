@@ -1,0 +1,51 @@
+{
+  "frequency": 0.25,
+  "host": [
+    "andesite",
+    "tuff",
+    "basalt"
+  ],
+  "min_origin_distance": 800,
+  "shape": {
+    "type": "vein",
+    "length": [
+      12,
+      24
+    ],
+    "thickness": [
+      1,
+      2
+    ],
+    "depth": 25,
+    "dip": [
+      60,
+      90
+    ]
+  },
+  "bodies": {
+    "count": [
+      2,
+      3
+    ],
+    "spread": 6
+  },
+  "top": [
+    0,
+    10
+  ],
+  "zones": [
+    {
+      "name": "vein",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:cinnabar_ore"
+        }
+      ]
+    }
+  ],
+  "placer": {
+    "mineral": "cinnabar",
+    "range": 120
+  }
+}

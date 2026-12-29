@@ -1,0 +1,82 @@
+{
+  "frequency": 1.5,
+  "host": [
+    "andesite",
+    "diorite"
+  ],
+  "shape": {
+    "type": "vein",
+    "length": [
+      40,
+      80
+    ],
+    "thickness": [
+      2,
+      4
+    ],
+    "depth": 60,
+    "dip": [
+      70,
+      90
+    ]
+  },
+  "zones_from": "surface",
+  "zones": [
+    {
+      "name": "gossan",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:gossan"
+        }
+      ],
+      "to": 6
+    },
+    {
+      "name": "oxide",
+      "from": 6,
+      "ores": [
+        {
+          "block": "trtr:malachite_ore"
+        }
+      ],
+      "to": 20
+    },
+    {
+      "name": "supergene",
+      "from": 20,
+      "ores": [
+        {
+          "block": "minecraft:copper_ore",
+          "grade_bias": 0.25
+        }
+      ],
+      "to": 35
+    },
+    {
+      "name": "primary",
+      "from": 35,
+      "ores": [
+        {
+          "block": "trtr:chalcopyrite_ore",
+          "weight": 3
+        },
+        {
+          "block": "trtr:pyrite_ore"
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "float": {
+      "block": "trtr:malachite_float",
+      "radius": 30,
+      "density": 0.05
+    },
+    "plant": {
+      "block": "trtr:copper_flower",
+      "radius": 3,
+      "density": 0.04
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "replace": false,
+  "values": [
+    "#trtr:rocks/sandstone",
+    "#trtr:rocks/red_sandstone",
+    "#trtr:rocks/granite",
+    "#trtr:rocks/diorite",
+    "#trtr:rocks/andesite",
+    "#trtr:rocks/basalt",
+    "#trtr:rocks/tuff",
+    "#trtr:rocks/limestone",
+    "#trtr:rocks/shale",
+    "#trtr:rocks/conglomerate",
+    "#trtr:rocks/dolomite",
+    "#trtr:rocks/rock_salt",
+    "#trtr:rocks/gypsum_rock",
+    "#trtr:rocks/gabbro",
+    "#trtr:rocks/slate",
+    "#trtr:rocks/schist",
+    "#trtr:rocks/marble",
+    "#trtr:rocks/quartzite",
+    "#trtr:rocks/laterite",
+    "#trtr:rocks/kaolin",
+    "minecraft:stone",
+    "minecraft:deepslate",
+    "trtr:soft_rock"
+  ]
+}

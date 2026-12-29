@@ -1,0 +1,159 @@
+package com.trtr.fluid;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+import com.trtr.TRTRBlockEntities;
+import com.trtr.TRTRBlocks;
+import com.trtr.TRTRComponents;
+import com.trtr.TRTRItems;
+import com.trtr.chem.FluidReactions;
+import com.trtr.chem.FluidSubstances;
+import com.trtr.component.Compositions;
+import com.trtr.crafting.KilnRecipes;
+import com.trtr.module.Module;
+import com.trtr.process.Brines;
+import com.trtr.process.MaterialCompatibility.Material;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+/**
+ * 流体模块（docs/018「流体」「气体」「自动化」，接口见 docs/027）：
+ * 溶液、容器、单元操作、管道与泵、气路与空气、传感器。规则在 com.trtr.chem 与 com.trtr.process。
+ */
+@Module
+public final class FluidModule {
+    /** 容器里的溶液（物品上）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<FluidContent>> FLUID =
+            TRTRComponents.COMPONENTS.registerComponentType("fluid",
+                    builder -> builder.persistent(FluidContent.CODEC).networkSynchronized(FluidContent.STREAM_CODEC));
+
+    /** 气体毒性是否作用于玩家。 */
+    public static final GameRules.Key<GameRules.BooleanValue> RULE_GAS_HAZARDS =
+            GameRules.register("trtrGasHazards", GameRules.Category.PLAYER, GameRules.BooleanValue.create(true));
+
+    private static final Map<VesselKind, DeferredBlock<VesselBlock>> VESSELS = new EnumMap<>(VesselKind.class);
+    private static final Map<VesselKind, DeferredItem<? extends BlockItem>> VESSEL_ITEMS = new EnumMap<>(VesselKind.class);
+
+    static {
+        for (VesselKind kind : VesselKind.values()) {
+            DeferredBlock<VesselBlock> block = TRTRBlocks.BLOCKS.register(kind.id(), () -> new VesselBlock(kind, properties(kind.material())));
+            VESSELS.put(kind, block);
+            if (kind == VesselKind.EARTHEN_JAR) {
+                continue; // placed from, and broken back into, the bronze module's jar item
+            }
+            VESSEL_ITEMS.put(kind, kind.portable()
+                    ? TRTRItems.ITEMS.register(kind.id(), () -> new VesselBlockItem(block.get(), new Item.Properties().stacksTo(16)))
+                    : TRTRItems.ITEMS.registerSimpleBlockItem(block));
+        }
+    }
+
+    public static final DeferredBlock<Block> CONDENSER = simple("condenser", Material.COPPER);
+    public static final DeferredBlock<PipeBlock> WOODEN_TROUGH = pipe("wooden_trough", 50, Material.WOOD, true);
+    public static final DeferredBlock<PipeBlock> CERAMIC_PIPE = pipe("ceramic_pipe", 100, Material.GLAZED, false);
+    public static final DeferredBlock<PipeBlock> LEAD_PIPE = pipe("lead_pipe", 100, Material.LEAD, false);
+    public static final DeferredBlock<PipeBlock> CAST_IRON_PIPE = pipe("cast_iron_pipe", 300, Material.CAST_IRON, false);
+    public static final DeferredBlock<ValveBlock> VALVE = withItem("valve", () -> new ValveBlock(properties(Material.IRON), false));
+    public static final DeferredBlock<ValveBlock> REDSTONE_VALVE = withItem("redstone_valve", () -> new ValveBlock(properties(Material.IRON), true));
+    public static final DeferredBlock<PumpBlock> PUMP = withItem("pump", () -> new PumpBlock(properties(Material.IRON)));
+    public static final DeferredBlock<Block> CHIMNEY = simple("chimney", Material.GLAZED);
+    public static final DeferredBlock<FlueBlock> FLUE = withItem("flue", () -> new FlueBlock(properties(Material.GLAZED)));
+    public static final DeferredBlock<Block> GAS_PIPE = simple("gas_pipe", Material.IRON);
+    public static final DeferredBlock<GasHolderBlock> GAS_HOLDER = withItem("gas_holder", () -> new GasHolderBlock(properties(Material.IRON)));
+    public static final DeferredBlock<SensorBlock> FLOAT_SWITCH = withItem("float_switch",
+            () -> new SensorBlock(properties(Material.WOOD), SensorBlock.Kind.FLOAT));
+    public static final DeferredBlock<SensorBlock> HYDROMETER_SWITCH = withItem("hydrometer_switch",
+            () -> new SensorBlock(properties(Material.GLASS), SensorBlock.Kind.HYDROMETER));
+    public static final DeferredBlock<SensorBlock> PRESSURE_SWITCH = withItem("pressure_switch",
+            () -> new SensorBlock(properties(Material.IRON), SensorBlock.Kind.PRESSURE));
+
+    public static final DeferredItem<Item> FILTER_CLOTH = com.trtr.life.LifeModule.FILTER_CLOTH;
+    /** 晶体、滤饼、烟道灰：成分随批次，带成分组件。 */
+    public static final DeferredItem<Item> CRYSTALS = TRTRItems.ITEMS.registerItem("crystals", Item::new);
+    /** 炉灰（草木灰）：淋洗得钾碱。 */
+    public static final DeferredItem<Item> HEARTH_ASH = TRTRItems.ITEMS.registerItem("hearth_ash", Item::new);
+    public static final DeferredItem<Item> UNFIRED_GLAZED_JAR = TRTRItems.ITEMS.registerItem("unfired_glazed_jar", Item::new,
+            new Item.Properties().stacksTo(16));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VesselBlockEntity>> VESSEL =
+            TRTRBlockEntities.TYPES.register("vessel", () -> BlockEntityType.Builder.of(VesselBlockEntity::new,
+                    VESSELS.values().stream().map(DeferredBlock::get).toArray(Block[]::new)).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PumpBlockEntity>> PUMP_ENTITY =
+            TRTRBlockEntities.TYPES.register("pump", () -> BlockEntityType.Builder.of(PumpBlockEntity::new, PUMP.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FlueBlockEntity>> FLUE_ENTITY =
+            TRTRBlockEntities.TYPES.register("flue", () -> BlockEntityType.Builder.of(FlueBlockEntity::new, FLUE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GasHolderBlockEntity>> GAS_HOLDER_ENTITY =
+            TRTRBlockEntities.TYPES.register("gas_holder", () -> BlockEntityType.Builder.of(GasHolderBlockEntity::new, GAS_HOLDER.get()).build(null));
+
+    /** 釉陶罐要烧到这个温度釉才熔（灰釉）。 */
+    public static final double GLAZE_K = 1250;
+
+    public static VesselBlock block(VesselKind kind) {
+        return VESSELS.get(kind).get();
+    }
+
+    /** 容器对应的物品；陶罐方块没有自己的物品（用青铜模块的陶罐），返回 null。 */
+    public static Item item(VesselKind kind) {
+        DeferredItem<? extends BlockItem> item = VESSEL_ITEMS.get(kind);
+        return item == null ? null : item.get();
+    }
+
+    private static BlockBehaviour.Properties properties(Material material) {
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().strength(1.5F).noOcclusion();
+        return switch (material) {
+            case WOOD -> properties.mapColor(MapColor.WOOD).sound(SoundType.WOOD);
+            case LEAD, IRON, CAST_IRON, COPPER, STAINLESS, GALVANIZED, PLATINUM ->
+                    properties.mapColor(MapColor.METAL).sound(SoundType.METAL);
+            case GLASS, BOROSILICATE -> properties.mapColor(MapColor.NONE).sound(SoundType.GLASS);
+            default -> properties.mapColor(MapColor.TERRACOTTA_ORANGE).sound(SoundType.STONE);
+        };
+    }
+
+    private static <T extends Block> DeferredBlock<T> withItem(String name, java.util.function.Supplier<T> block) {
+        DeferredBlock<T> registered = TRTRBlocks.BLOCKS.register(name, block);
+        TRTRItems.ITEMS.registerSimpleBlockItem(registered);
+        return registered;
+    }
+
+    private static DeferredBlock<Block> simple(String name, Material material) {
+        return withItem(name, () -> new Block(properties(material)));
+    }
+
+    private static DeferredBlock<PipeBlock> pipe(String name, int flowMb, Material material, boolean gravityOnly) {
+        return withItem(name, () -> new PipeBlock(properties(material), flowMb, material, gravityOnly));
+    }
+
+    public static void init(IEventBus modBus) {
+        FluidSubstances.all();
+        FluidReactions.all();
+        Compositions.registerDefault(stack -> stack.is(HEARTH_ASH.get()) ? Brines.woodAsh() : null);
+        KilnRecipes.register(new GlazedJarFiring());
+    }
+
+    /** 上了灰釉的陶罐坯烧到 1250 K 成釉陶罐。 */
+    private static final class GlazedJarFiring implements KilnRecipes.Rule {
+        @Override
+        public boolean accepts(ItemStack stack) {
+            return stack.is(UNFIRED_GLAZED_JAR.get());
+        }
+
+        @Override
+        public ItemStack result(ItemStack stack, double temperatureK) {
+            return temperatureK < GLAZE_K ? null : new ItemStack(item(VesselKind.GLAZED_JAR), stack.getCount());
+        }
+    }
+
+    private FluidModule() {}
+}

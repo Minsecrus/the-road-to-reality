@@ -25,3 +25,38 @@ Real inorganic chemistry and a historically grounded industrial progression, fro
     versionRange = "[1.21.1]"
     ordering = "NONE"
     side = "BOTH"
+
+# ---- compat-world: optional integrations (docs/029)
+
+[[dependencies.trtr]]
+    modId = "sereneseasons"
+    type = "optional"
+    versionRange = "[10,)"
+    ordering = "AFTER"
+    side = "BOTH"
+
+[[dependencies.trtr]]
+    modId = "curios"
+    type = "optional"
+    versionRange = "[9,)"
+    ordering = "AFTER"
+    side = "BOTH"
+
+[[dependencies.trtr]]
+    modId = "xaerominimap"
+    type = "optional"
+    ordering = "NONE"
+    side = "CLIENT"
+
+[[dependencies.trtr]]
+    modId = "journeymap"
+    type = "optional"
+    ordering = "NONE"
+    side = "CLIENT"
+
+[[dependencies.trtr]]
+    modId = "kubejs"
+    type = "optional"
+    versionRange = "[2101,)"
+    ordering = "AFTER"
+    side = "BOTH"

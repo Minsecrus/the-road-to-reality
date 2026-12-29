@@ -1,0 +1,40 @@
+{
+  "frequency": 0.8,
+  "host": [
+    "sandstone",
+    "shale"
+  ],
+  "shape": {
+    "type": "layer",
+    "radius": [
+      30,
+      50
+    ],
+    "thickness": [
+      3,
+      6
+    ]
+  },
+  "top": [
+    6,
+    20
+  ],
+  "zones": [
+    {
+      "name": "seam",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:lignite_seam"
+        }
+      ]
+    }
+  ],
+  "accessories": [
+    {
+      "block": "trtr:fireclay",
+      "side": "below",
+      "thickness": 1
+    }
+  ]
+}

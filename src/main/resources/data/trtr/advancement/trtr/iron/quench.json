@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/iron/carbon_depth",
+  "display": {
+    "icon": {
+      "id": "trtr:iron_knife_head"
+    },
+    "title": {
+      "translate": "advancement.trtr.iron.quench"
+    },
+    "description": {
+      "translate": "advancement.trtr.iron.quench.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "iron/quench"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

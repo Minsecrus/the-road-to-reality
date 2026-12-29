@@ -1,0 +1,35 @@
+{
+  "parent": "trtr:trtr/copper/green_stone",
+  "display": {
+    "icon": {
+      "id": "trtr:ore_concentrate"
+    },
+    "title": {
+      "translate": "advancement.trtr.copper.crush_and_wash"
+    },
+    "description": {
+      "translate": "advancement.trtr.copper.crush_and_wash.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "trtr:ore_concentrate"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

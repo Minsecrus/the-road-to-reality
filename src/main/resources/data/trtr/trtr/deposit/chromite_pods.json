@@ -1,0 +1,44 @@
+{
+  "frequency": 0.08,
+  "host": [
+    "gabbro"
+  ],
+  "min_origin_distance": 2000,
+  "shape": {
+    "type": "lens",
+    "radius": [
+      3,
+      5
+    ],
+    "thickness": [
+      4,
+      6
+    ]
+  },
+  "bodies": {
+    "count": [
+      2,
+      4
+    ],
+    "spread": 14
+  },
+  "top": [
+    6,
+    40
+  ],
+  "zones": [
+    {
+      "name": "pod",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:chromite_ore"
+        }
+      ]
+    }
+  ],
+  "placer": {
+    "mineral": "chromite",
+    "range": 150
+  }
+}

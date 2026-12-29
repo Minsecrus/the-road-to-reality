@@ -1,0 +1,42 @@
+{
+  "frequency": 0.2,
+  "host": [
+    "slate",
+    "schist",
+    "quartzite"
+  ],
+  "min_origin_distance": 900,
+  "shape": {
+    "type": "layer",
+    "radius": [
+      60,
+      90
+    ],
+    "thickness": [
+      1,
+      3
+    ]
+  },
+  "bodies": {
+    "count": [
+      1,
+      3
+    ],
+    "spread": 9
+  },
+  "top": [
+    15,
+    45
+  ],
+  "zones": [
+    {
+      "name": "seam",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:anthracite_seam"
+        }
+      ]
+    }
+  ]
+}

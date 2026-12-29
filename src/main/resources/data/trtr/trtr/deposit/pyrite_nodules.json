@@ -1,0 +1,39 @@
+{
+  "frequency": 1.0,
+  "host": [
+    "shale"
+  ],
+  "shape": {
+    "type": "lens",
+    "radius": [
+      2,
+      3
+    ],
+    "thickness": [
+      3,
+      4
+    ]
+  },
+  "bodies": {
+    "count": [
+      3,
+      6
+    ],
+    "spread": 16
+  },
+  "top": [
+    6,
+    40
+  ],
+  "zones": [
+    {
+      "name": "nodule",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:pyrite_ore"
+        }
+      ]
+    }
+  ]
+}

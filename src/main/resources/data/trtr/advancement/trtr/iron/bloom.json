@@ -1,0 +1,35 @@
+{
+  "parent": "trtr:trtr/iron/glass",
+  "display": {
+    "icon": {
+      "id": "trtr:iron_bloom"
+    },
+    "title": {
+      "translate": "advancement.trtr.iron.bloom"
+    },
+    "description": {
+      "translate": "advancement.trtr.iron.bloom.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "trtr:iron_bloom"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

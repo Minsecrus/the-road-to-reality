@@ -1,0 +1,32 @@
+package com.trtr.process;
+
+/**
+ * 仪器（docs/022 三）中会改变"玩家能看到什么"的那些。id 与物品 id 相同。
+ * unlocks 是这件仪器对成分描述解锁的层次；只管读数的仪器（火色卡、温度计……）为 null。
+ */
+public enum Instrument {
+    SAMPLE_BARS(InfoLevel.COMPARISON),
+    TOUCHSTONE(InfoLevel.COMPARISON),
+    BLOWPIPE_KIT(InfoLevel.COMPARISON),
+    FLAME_TEST_WIRE(null),
+    FIRE_COLOUR_CARD(null),
+    BALANCE(InfoLevel.MEASUREMENT),
+    HYDROMETER(null),
+    LITMUS_PAPER(null),
+    MERCURY_THERMOMETER(null),
+    PYROMETER(null);
+
+    private final InfoLevel unlocks;
+
+    Instrument(InfoLevel unlocks) {
+        this.unlocks = unlocks;
+    }
+
+    public InfoLevel unlocks() {
+        return unlocks;
+    }
+
+    public String id() {
+        return name().toLowerCase(java.util.Locale.ROOT);
+    }
+}

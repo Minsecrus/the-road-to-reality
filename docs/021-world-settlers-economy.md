@@ -221,3 +221,99 @@
 | `trtrCampfireFuel` | 关 | 篝火永久燃烧（原版行为） |
 | `trtrTorchBurnout` | 关 | 火把永久 |
 | `trtrVanillaStructures` | 关 | 开启后恢复原版村庄和战利品（破坏进程，仅供整合包） |
+
+## 实现状态
+
+世界模块（`com.trtr.civ`，规则在 `process.CivLedger`，数据由 `scripts/generate_x_civ_data.py` 生成）实现了一、二、六、七里与文明等级和"世界不超过玩家科技"有关的部分。三（移民）、四（经济）、五（聚落设施）没有实现。
+
+### 文明等级（一、六）
+
+| 内容 | 做法 | 测试 |
+|---|---|---|
+| 等级 0～8，存档 | `CivSavedData`，挂在主世界数据存储 `trtr_civilization` | 单元 + 游戏 |
+| 里程碑只升不降，同一里程碑只算一次 | `Civilization.reach` → `CivLedger.raise` | 单元 + 游戏 |
+| 等级变化事件 | `CivilizationEvent.LevelChanged`（NeoForge 事件总线），同时给范围内的玩家发一条提示 | 游戏 |
+| 范围 `server` / `team` | 规则 `trtrCivTeamScope`（默认关 = 全服共享）。开启后各队伍分别记，没有队伍的玩家共用全服记录；世界内容始终按全部记录里的最高值 | 单元 + 游戏 |
+| 等级 1 定居 | 玩家背包里出现标签 `trtr:civ/fired_pottery` 的物品（砖、坩埚、各种陶范、陶罐） | 游戏 |
+| 等级 2 铜器 | 背包里出现标签 `trtr:civ/copper_tools` 的物品（铜工具头、铜工具） | 游戏 |
+| 等级 3 青铜 | 背包里出现标签 `trtr:civ/bronze_castings` 的物品且成分 Sn ≥ 5%（原子百分比） | 单元 + 游戏 |
+| 等级 4～8 | 只有里程碑枚举 `WROUGHT_IRON`、`STEEL_AND_WATER`、`STEAM`、`SULFURIC_ACID`、`ELECTROLYSIS`，由对应模块调用 `reach` | 单元 |
+| 命令 | `/trtr civ get [队伍]`、`/trtr civ set <0-8> [队伍]`，权限等级 2 | 游戏 |
+
+前三个里程碑的判据是"背包里有某物"，每秒看一次玩家背包（等级到 3 后不再看），合成出来的在合成事件里立刻判。出窑、浇铸都是把物品直接放进背包，没有事件可用，所以没有改陶窑和坩埚炉的代码。里程碑可以越级：直接达成青铜时等级从 0 到 3。
+
+给后续模块的接口：
+
+```java
+Civilization.level(ServerLevel)            // 世界内容用：全服最高等级
+Civilization.level(ServerPlayer)           // 针对玩家的内容用：他所在范围的等级
+Civilization.level(MinecraftServer, scope) // scope 是队伍名，空串为全服
+Civilization.reach(ServerLevel, Milestone) // 记在全服名下；返回等级是否升高
+Civilization.reach(ServerPlayer, Milestone)// 记在玩家的队伍名下
+Civilization.set(MinecraftServer, scope, level)
+Civilization.scopeOf(ServerPlayer) / levelName(int)
+CivilizationEvent.LevelChanged             // getScope/getOldLevel/getNewLevel/getOldWorldLevel/getNewWorldLevel/getMilestone
+BannedLoot.isBanned(ItemStack, civLevel)   // 这件东西此刻能不能由世界给出
+CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutRule()
+        / vanillaStructuresRule() / civTeamScopeRule()
+```
+
+### 结构（二）
+
+| 结构 | 做法 | 测试 |
+|---|---|---|
+| 村庄、前哨、府邸、沉船、埋藏的宝藏、海底废墟 | 内置数据包 `mod/trtr:datapacks/wild_world`（默认启用）把这六个结构集的结构列表覆盖为空，位置参数保持原版 | 游戏（注册表里六个结构集为空，其余仍在） |
+| 废弃矿井 | 保留巷道和木支护。新区块加载时把含矿井的区块里的铁轨换成空气；带矿井战利品表的箱子矿车在进入世界时取消。矿车没了，箱子表也换成遗物以防万一 | 游戏（规则函数与矿车；未在真实世界生成里跑过） |
+| 地牢、沙漠神殿、丛林神庙、雪屋 | 全局战利品修改器 `trtr:relic_loot` 把这几张箱子表的产出整个换成 `trtr:chests/relics`：燧石片、燧石、燧石刃、骨头、陶片、赭石、兽皮、绳、植物纤维、黏土球、石珠、小麦/甜菜/西瓜/南瓜种子 | 游戏 |
+| 要塞、远古城市、试炼密室、下界、末地、废弃传送门及其余一切 | 全局战利品修改器 `trtr:banned_loot` 作用于所有非方块掉落的战利品表（箱子、考古、生物、钓鱼、以物易物……），剔除禁入标签里的物品 | 游戏 |
+
+没有的物品没有引用：黑曜石片、骨器不存在，遗物表里没有；陶片、赭石、石珠是本模块新登记的物品（暂无用途，贴图见 `scripts/texture_requests/civ.md`）。
+
+禁入标签（`data/trtr/tags/item/banned_loot/`）：
+
+| 标签 | 内容 | 何时解禁 |
+|---|---|---|
+| `copper` | 铜锭、铜块、刷子、望远镜、避雷针 | 等级 2（在 `until_level_2` 里） |
+| `iron` | 铁锭、铁粒、铁块、铁工具与盔甲、锁链甲、铁马铠、各种桶、剪刀、打火石、盾、弩、指南针、锁链、铁栏杆、铁门、铁活板门、绊线钩、重质测重压力板、灯笼、炼药锅、漏斗、铁砧、铁轨、探测铁轨、激活铁轨、各种矿车 | 等级 4（在 `until_level_4` 里） |
+| `gold` | 金锭、金粒、金块、金工具与盔甲、金马铠、时钟、轻质测重压力板、动力铁轨、钟 | 不解禁 |
+| `diamond_netherite` | 钻石与下界合金的工具、盔甲、马铠，下界合金锭、碎片、块，远古残骸 | 不解禁 |
+| `tools` | 原版木、石工具，三叉戟 | 不解禁 |
+| `industrial` | TNT、熔炉、高炉、烟熏炉、切石机、酿造台、锻造台、火焰弹、磁石 | 不解禁 |
+| `mob_crops` | 胡萝卜、土豆、烤土豆、毒土豆 | 只用于僵尸、尸壳、僵尸村民的表 |
+
+`always` 汇总不解禁的四类；`until_level_1` ～ `until_level_8` 里的物品在文明等级低于 N 时剔除。以后某种金属有了自己的冶炼线，把它的标签从 `always` 挪到对应的 `until_level_N` 即可。宝石、红石、附魔书、药水、金苹果、鞍、唱片不在禁入之列。方块掉落不过滤：玩家拆自己放的铁块仍得到铁块。
+
+### 生物（二）
+
+| 生物 | 做法 | 测试 |
+|---|---|---|
+| 僵尸一族的铁锭、胡萝卜、土豆；溺尸的铜锭；铁傀儡的铁锭 | 上面的战利品过滤 | 游戏 |
+| 怪物身上的金属装备、溺尸的三叉戟 | 生成时把禁入物品所在栏位的掉落率设为 0：照样拿着用，不掉落。捡过玩家物品的怪物不动 | 游戏 |
+| 骷髅的弓 | 不在禁入标签里，保留 | 游戏 |
+| 掠夺者、女巫、流浪商人及其羊驼、铁傀儡 | 实体标签 `trtr:no_natural_spawn`；这些生物以自然、区块生成、结构、巡逻、事件、被生物召唤、骑乘、增援方式生成时取消进入世界。刷怪蛋、命令、玩家搭的铁傀儡不受影响 | 游戏 |
+| 女巫的群系生成表与沼泽小屋生成表 | `wild_world` 数据包里的 `neoforge:remove_spawns` 群系修改器和结构修改器（省掉无用的生成尝试） | 无（只确认加载无错） |
+| 被动动物 | 未改动 | — |
+
+### 游戏规则（七）
+
+本模块登记 `trtrSettlers`（开）、`trtrPollution`（开）、`trtrChronicPoison`（开）、`trtrTorchBurnout`（关）、`trtrVanillaStructures`（关）、`trtrCivTeamScope`（关）。前四个只是登记，供各自的系统读取，本模块里没有行为。
+
+`trtrVanillaStructures` 开启后**立即生效**的：战利品过滤、遗物替换、怪物装备掉落、生物生成拦截、矿井铁轨与箱子矿车（只对此后新生成的区块、新出现的生物）。**规则管不到**的：六个结构集和女巫的生成表在世界加载时就定了，要恢复需停用数据包（`/datapack disable "mod/trtr:datapacks/wild_world"` 后重启，或建世界时在数据包界面移除），且只影响此后新生成的区块。配方禁用清单不受这条规则影响。
+
+### 原版配方（ADR-008）
+
+`civ.DisabledRecipes` 在 `RecipeTakeover` 之后运行，读取所有数据包的 `data/<命名空间>/trtr/disabled_recipes/*.json`（格式同标签：`replace` + `values`，值是配方 id）并删除这些配方。没有改 `RecipeTakeover`，它原有的清单照旧。`data/trtr/trtr/disabled_recipes/vanilla_metal.json` 禁用 46 条：
+
+- 铁、金、钻石的剑、镐、斧、锹、锄（15 条）：`iron_sword` `iron_pickaxe` `iron_axe` `iron_shovel` `iron_hoe`，`golden_*`、`diamond_*` 同
+- 铁、金、钻石的头盔、胸甲、护腿、靴子（12 条）：`iron_helmet` `iron_chestplate` `iron_leggings` `iron_boots`，`golden_*`、`diamond_*` 同
+- 下界合金升级（9 条）：`netherite_sword_smithing` `netherite_pickaxe_smithing` `netherite_axe_smithing` `netherite_shovel_smithing` `netherite_hoe_smithing` `netherite_helmet_smithing` `netherite_chestplate_smithing` `netherite_leggings_smithing` `netherite_boots_smithing`
+- 其余（10 条）：`bucket` `shears` `flint_and_steel` `shield` `crossbow` `anvil` `smithing_table` `fire_charge` `tnt_minecart` `furnace_minecart`
+
+附魔台、书架、玻璃瓶等附魔与酿造相关配方未动（酿造台的配方早已由 `RecipeTakeover` 禁用）；铁轨、矿车、漏斗、炼药锅、指南针、时钟、盔甲纹饰的配方未动。
+
+### 没有做的
+
+- 三、四、五全部（移民、职业、配料单、经济、行商、聚落设施）。
+- 等级 4～8 的触发：对应的工艺还不存在。
+- 遗物里的亚麻、豆、葫芦、水稻种子：这些作物还没有，现在只有原版种子。
+- 矿井去铁轨没有在真实生成的矿井里验证，只测了去铁轨函数本身和箱子矿车的拦截。

@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "trtr:copper_shovel",
+    "trtr:digging_stick",
     "trtr:iron_shovel"
   ]
 }

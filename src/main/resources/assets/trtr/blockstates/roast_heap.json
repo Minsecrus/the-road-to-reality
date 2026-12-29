@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "trtr:block/roast_heap"
+    },
+    "lit=true": {
+      "model": "trtr:block/roast_heap_lit"
+    }
+  }
+}

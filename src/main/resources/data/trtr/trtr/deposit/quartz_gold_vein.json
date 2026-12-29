@@ -1,0 +1,45 @@
+{
+  "frequency": 0.3,
+  "host": [
+    "schist",
+    "slate",
+    "quartzite",
+    "granite"
+  ],
+  "min_origin_distance": 600,
+  "shape": {
+    "type": "vein",
+    "length": [
+      20,
+      40
+    ],
+    "thickness": [
+      1,
+      2
+    ],
+    "depth": 40,
+    "dip": [
+      60,
+      90
+    ]
+  },
+  "top": [
+    0,
+    8
+  ],
+  "zones": [
+    {
+      "name": "reef",
+      "from": 0,
+      "ores": [
+        {
+          "block": "minecraft:gold_ore"
+        }
+      ]
+    }
+  ],
+  "placer": {
+    "mineral": "gold",
+    "range": 200
+  }
+}

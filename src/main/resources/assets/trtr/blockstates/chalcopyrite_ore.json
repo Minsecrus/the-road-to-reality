@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "grade=poor": {
+      "model": "trtr:block/chalcopyrite_ore_poor"
+    },
+    "grade=medium": {
+      "model": "trtr:block/chalcopyrite_ore_medium"
+    },
+    "grade=rich": {
+      "model": "trtr:block/chalcopyrite_ore_rich"
+    }
+  }
+}

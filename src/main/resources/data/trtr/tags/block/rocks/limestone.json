@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "trtr:limestone",
+      "required": false
+    },
+    "trtr:limestone"
+  ]
+}

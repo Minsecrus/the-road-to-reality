@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/iron/quicklime",
+  "display": {
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": {
+      "translate": "advancement.trtr.iron.slaking"
+    },
+    "description": {
+      "translate": "advancement.trtr.iron.slaking.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "iron/slaking"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/iron/quench",
+  "display": {
+    "icon": {
+      "id": "trtr:iron_tongs"
+    },
+    "title": {
+      "translate": "advancement.trtr.iron.temper_colour"
+    },
+    "description": {
+      "translate": "advancement.trtr.iron.temper_colour.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "iron/temper_colour"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

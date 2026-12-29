@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/shaking_table"
+    },
+    "facing=east": {
+      "model": "trtr:block/shaking_table",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/shaking_table",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/shaking_table",
+      "y": 270
+    }
+  }
+}

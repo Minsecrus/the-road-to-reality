@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "trtr:loose_stone"
+    }
+  ],
+  "result": {
+    "id": "trtr:spindle",
+    "count": 1
+  }
+}

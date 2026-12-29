@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:tnt",
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:smoker",
+    "minecraft:stonecutter",
+    "minecraft:brewing_stand",
+    "minecraft:smithing_table",
+    "minecraft:fire_charge",
+    "minecraft:lodestone"
+  ]
+}

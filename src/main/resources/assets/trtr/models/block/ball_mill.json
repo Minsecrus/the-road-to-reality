@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/ball_mill_top",
+    "side": "trtr:block/ball_mill_side",
+    "front": "trtr:block/ball_mill_front"
+  }
+}

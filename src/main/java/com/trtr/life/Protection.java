@@ -1,0 +1,48 @@
+package com.trtr.life;
+
+import java.util.EnumSet;
+import java.util.Set;
+
+import com.trtr.process.ProtectionRules;
+import com.trtr.process.ProtectionRules.Gear;
+import com.trtr.process.ProtectionRules.Hazard;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * 工作防护的查询接口（docs/020 第四节）。产生危害的模块在结算伤害或负荷之前问一句：
+ * {@code damage *= 1 - Protection.reduces(player, Hazard.SPARKS)}。
+ */
+public final class Protection {
+    /** 这种危害被玩家身上的装备减掉多少，0～1。 */
+    public static double reduces(Player player, Hazard hazard) {
+        return ProtectionRules.reduction(hazard, worn(player));
+    }
+
+    /** 玩家能不能空手（或戴着手套）拿这个温度的工件。 */
+    public static boolean canHandle(Player player, double temperatureK) {
+        return ProtectionRules.canHandle(temperatureK, worn(player));
+    }
+
+    public static Set<Gear> worn(Player player) {
+        Set<Gear> worn = EnumSet.noneOf(Gear.class);
+        for (ItemStack armor : player.getArmorSlots()) {
+            if (armor.getItem() instanceof LifeItems.GearItem gear) worn.add(gear.gear());
+        }
+        return worn;
+    }
+
+    /** 危害真的发生了一次：给对应的装备掉一点耐久。 */
+    public static void wear(Player player, Hazard hazard) {
+        for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            if (!slot.isArmor()) continue;
+            ItemStack armor = player.getItemBySlot(slot);
+            if (armor.getItem() instanceof LifeItems.GearItem gear
+                    && ProtectionRules.reduction(hazard, EnumSet.of(gear.gear())) > 0) {
+                armor.hurtAndBreak(1, player, slot);
+            }
+        }
+    }
+
+    private Protection() {}
+}

@@ -1,0 +1,385 @@
+package com.trtr.dressing;
+
+import java.util.Locale;
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.process.Dressing;
+import com.trtr.process.GrainSize;
+import com.trtr.process.MechanicalPower;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
+
+/**
+ * 接机械动力的选矿设备（docs/019 破碎、重选、浮选；功率见 docs/018 负载）。
+ * 一个进料格、两个出料格（主产物；尾矿）。右键投料，空手取货，也接漏斗。没料或出料格满了就空转，不占功率。
+ * 跳汰机和摇床是往复式的，接在凸轮轴侧面；其余是旋转负载。
+ */
+public class DressingMachineBlockEntity extends MechanicalBlockEntity implements IItemHandler {
+    public enum Kind {
+        /** 碾：石碾盘，400 W 正好是一头牲口；碎到中粒。 */
+        EDGE_RUNNER(400, 4, false),
+        /** 颚式破碎机：只吃整块矿，出粗粒。 */
+        JAW_CRUSHER(1500, 1, false),
+        /** 球磨机：磨到细粒。 */
+        BALL_MILL(2000, 2, false),
+        BUDDLE(200, 4, false),
+        JIG(300, 2, true),
+        SHAKING_TABLE(500, 2, true),
+        FLOTATION_CELL(800, 4, false);
+
+        private final double watts;
+        private final double seconds;
+        private final boolean reciprocating;
+
+        Kind(double watts, double seconds, boolean reciprocating) {
+            this.watts = watts;
+            this.seconds = seconds;
+            this.reciprocating = reciprocating;
+        }
+
+        public double watts() {
+            return watts;
+        }
+
+        public double seconds() {
+            return seconds;
+        }
+
+        public boolean crusher() {
+            return this == EDGE_RUNNER || this == JAW_CRUSHER || this == BALL_MILL;
+        }
+
+        Dressing.Gravity gravity() {
+            return switch (this) {
+                case BUDDLE -> Dressing.Gravity.BUDDLE;
+                case JIG -> Dressing.Gravity.JIG;
+                case SHAKING_TABLE -> Dressing.Gravity.SHAKING_TABLE;
+                default -> null;
+            };
+        }
+    }
+
+    /** 一件给料的产物：主产物和尾矿，都可以为空物品。 */
+    public record Products(ItemStack primary, ItemStack secondary) {}
+
+    /** 球磨机的磨球（docs/019：钢球消耗）。钢球还没有，默认不消耗；炼钢模块用 {@link #setGrindingMedia} 接上。 */
+    public interface GrindingMedia {
+        /** 磨一份料之前调用：有球可用返回 true 并扣掉损耗；返回 false 则球磨机停下。 */
+        boolean consume(DressingMachineBlockEntity mill, boolean simulate);
+    }
+
+    private static volatile GrindingMedia grindingMedia = (mill, simulate) -> true;
+
+    public static void setGrindingMedia(GrindingMedia media) {
+        grindingMedia = media == null ? (mill, simulate) -> true : media;
+    }
+
+    /** 一份药剂够浮选这么多份矿。 */
+    public static final int REAGENT_DOSES = 8;
+    public static final int REAGENT_CAPACITY = 64;
+    private static final double[] CUTS = {Dressing.DEFAULT_CUT, 4.5, Dressing.GALENA_SPHALERITE_CUT, 6.5};
+
+    private ItemStack input = ItemStack.EMPTY;
+    private ItemStack primary = ItemStack.EMPTY;
+    private ItemStack secondary = ItemStack.EMPTY;
+    private double progress;
+    private double cut = Dressing.DEFAULT_CUT;
+    private int reagent;
+
+    public DressingMachineBlockEntity(BlockPos pos, BlockState state) {
+        super(DressingModule.MACHINE_ENTITY.get(), pos, state);
+    }
+
+    public Kind kind() {
+        return getBlockState().getBlock() instanceof DressingMachineBlock block ? block.kind() : Kind.EDGE_RUNNER;
+    }
+
+    public ItemStack input() {
+        return input;
+    }
+
+    /** 主产物：碎好的料或精矿。 */
+    public ItemStack output() {
+        return primary;
+    }
+
+    public ItemStack tailings() {
+        return secondary;
+    }
+
+    /** 摇床的密度分界。 */
+    public double cut() {
+        return cut;
+    }
+
+    public void setCut(double value) {
+        cut = Dressing.clampCut(value);
+        setChanged();
+    }
+
+    /** 浮选槽里剩下的药剂份数。 */
+    public int reagentDoses() {
+        return reagent;
+    }
+
+    /** 这件物品进这台机器会出什么；不收返回 null。 */
+    public Products process(ItemStack stack) {
+        if (stack.isEmpty()) return null;
+        Kind kind = kind();
+        switch (kind) {
+            case EDGE_RUNNER, BALL_MILL -> {
+                ItemStack crushed = Grains.crushed(stack, kind == Kind.BALL_MILL ? GrainSize.FINE : GrainSize.MEDIUM);
+                return crushed.isEmpty() ? null : new Products(crushed, ItemStack.EMPTY);
+            }
+            case JAW_CRUSHER -> {
+                return Grains.isChunk(stack) ? new Products(Grains.crushed(stack, GrainSize.COARSE), ItemStack.EMPTY) : null;
+            }
+            default -> {
+                if (!Grains.isMaterial(stack)) return null;
+                Dressing.Feed feed = Grains.feed(stack);
+                Dressing.Split split;
+                if (kind == Kind.FLOTATION_CELL) {
+                    if (!Dressing.floatable(feed.grain())) return null;
+                    split = Dressing.flotation(feed);
+                } else {
+                    split = Dressing.gravity(feed, kind.gravity(), kind == Kind.SHAKING_TABLE ? cut : kind.gravity().defaultCut());
+                }
+                return new Products(Grains.concentrate(split.concentrate(), feed.grain()),
+                        Grains.tailings(split.tailings(), feed.grain()));
+            }
+        }
+    }
+
+    @Override
+    public boolean isReciprocating() {
+        return kind().reciprocating;
+    }
+
+    @Override
+    public boolean connects(Direction side, MechanicalBlockEntity other) {
+        return isReciprocating() ? other.isCamshaft() : super.connects(side, other) && !other.isReciprocating();
+    }
+
+    private static boolean fits(ItemStack slot, ItemStack result) {
+        return result.isEmpty() || slot.isEmpty() || (ItemStack.isSameItemSameComponents(slot, result)
+                && slot.getCount() + result.getCount() <= slot.getMaxStackSize());
+    }
+
+    private boolean canWork() {
+        Products products = process(input);
+        if (products == null || !fits(primary, products.primary()) || !fits(secondary, products.secondary())) {
+            return false;
+        }
+        if (kind() == Kind.FLOTATION_CELL && reagent <= 0) {
+            return false;
+        }
+        return kind() != Kind.BALL_MILL || grindingMedia.consume(this, true);
+    }
+
+    @Override
+    public double demandWatts() {
+        return canWork() ? kind().watts() : 0;
+    }
+
+    private static ItemStack merge(ItemStack slot, ItemStack result) {
+        if (result.isEmpty()) return slot;
+        if (slot.isEmpty()) return result;
+        slot.grow(result.getCount());
+        return slot;
+    }
+
+    @Override
+    protected void work(double ratio) {
+        if (ratio <= 0 || !canWork()) {
+            return;
+        }
+        double[] step = MechanicalPower.advance(progress, ratio, kind().seconds());
+        progress = step[0];
+        for (int i = 0; i < (int) step[1] && canWork(); i++) {
+            Products products = process(input);
+            if (kind() == Kind.BALL_MILL) grindingMedia.consume(this, false);
+            if (kind() == Kind.FLOTATION_CELL) reagent--;
+            input.shrink(1);
+            primary = merge(primary, products.primary());
+            secondary = merge(secondary, products.secondary());
+        }
+        if (!canWork()) progress = 0;
+        level.playSound(null, worldPosition, kind().crusher() ? SoundEvents.STONE_BREAK : SoundEvents.GENERIC_SPLASH,
+                SoundSource.BLOCKS, 0.3F, 0.8F + (float) ratio * 0.4F);
+        if (level instanceof ServerLevel server) {
+            server.sendParticles(kind().crusher() ? new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GRAVEL.defaultBlockState())
+                            : ParticleTypes.SPLASH,
+                    worldPosition.getX() + 0.5, worldPosition.getY() + 1.05, worldPosition.getZ() + 0.5, 3, 0.2, 0.02, 0.2, 0.01);
+        }
+        setChanged();
+    }
+
+    /** 投料：放得进多少放多少，返回放进去的件数。 */
+    public int insert(ItemStack stack) {
+        int before = stack.getCount();
+        return before - insertItem(0, stack, false).getCount();
+    }
+
+    private boolean isReagent(ItemStack held) {
+        return kind() == Kind.FLOTATION_CELL && held.is(DressingModule.FLOTATION_REAGENT.get());
+    }
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return isReagent(held) || process(held) != null;
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (isReagent(held)) {
+            if (reagent + REAGENT_DOSES > REAGENT_CAPACITY) {
+                player.displayClientMessage(Component.translatable("message.trtr.processor_full"), true);
+                return;
+            }
+            reagent += REAGENT_DOSES;
+            held.shrink(1);
+            player.displayClientMessage(Component.translatable("message.trtr.flotation_reagent", reagent), true);
+            setChanged();
+            return;
+        }
+        int moved = insert(held);
+        if (moved > 0) {
+            held.shrink(moved);
+        } else {
+            player.displayClientMessage(Component.translatable("message.trtr.processor_full"), true);
+        }
+    }
+
+    /** 空手：潜行调摇床的分界；否则先取成品，没有成品取回原料，都没有就看状态。 */
+    @Override
+    public void useEmpty(Player player) {
+        if (kind() == Kind.SHAKING_TABLE && player.isShiftKeyDown()) {
+            int index = 0;
+            for (int i = 0; i < CUTS.length; i++) {
+                if (Math.abs(CUTS[i] - cut) < 1e-6) index = (i + 1) % CUTS.length;
+            }
+            setCut(CUTS[index]);
+            player.displayClientMessage(Component.translatable("message.trtr.shaking_table_cut",
+                    String.format(Locale.ROOT, "%.1f", cut)), true);
+            return;
+        }
+        if (!primary.isEmpty() || !secondary.isEmpty()) {
+            if (!primary.isEmpty()) KnappingMenu.give(player, primary);
+            if (!secondary.isEmpty()) KnappingMenu.give(player, secondary);
+            primary = ItemStack.EMPTY;
+            secondary = ItemStack.EMPTY;
+        } else if (!input.isEmpty()) {
+            KnappingMenu.give(player, input);
+            input = ItemStack.EMPTY;
+            progress = 0;
+        } else {
+            if (kind() == Kind.FLOTATION_CELL && reagent <= 0) {
+                player.displayClientMessage(Component.translatable("message.trtr.flotation_no_reagent"), true);
+            } else {
+                super.useEmpty(player);
+            }
+            return;
+        }
+        setChanged();
+    }
+
+    @Override
+    public void dropContents() {
+        drop(input);
+        drop(primary);
+        drop(secondary);
+        input = ItemStack.EMPTY;
+        primary = ItemStack.EMPTY;
+        secondary = ItemStack.EMPTY;
+    }
+
+    // —— IItemHandler：0 进料，1 主产物，2 尾矿 ——
+
+    @Override
+    public int getSlots() {
+        return 3;
+    }
+
+    @Override
+    public ItemStack getStackInSlot(int slot) {
+        return slot == 0 ? input : slot == 1 ? primary : secondary;
+    }
+
+    @Override
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+        if (slot != 0 || stack.isEmpty() || process(stack) == null) return stack;
+        if (!input.isEmpty() && !ItemStack.isSameItemSameComponents(input, stack)) return stack;
+        int moved = Math.min(stack.getCount(), stack.getMaxStackSize() - input.getCount());
+        if (moved <= 0) return stack;
+        if (!simulate) {
+            if (input.isEmpty()) input = stack.copyWithCount(moved); else input.grow(moved);
+            setChanged();
+        }
+        return stack.copyWithCount(stack.getCount() - moved);
+    }
+
+    @Override
+    public ItemStack extractItem(int slot, int amount, boolean simulate) {
+        ItemStack from = slot == 1 ? primary : slot == 2 ? secondary : ItemStack.EMPTY;
+        if (from.isEmpty() || amount <= 0) return ItemStack.EMPTY;
+        int moved = Math.min(amount, from.getCount());
+        ItemStack taken = from.copyWithCount(moved);
+        if (!simulate) {
+            from.shrink(moved);
+            if (slot == 1 && primary.isEmpty()) primary = ItemStack.EMPTY;
+            if (slot == 2 && secondary.isEmpty()) secondary = ItemStack.EMPTY;
+            setChanged();
+        }
+        return taken;
+    }
+
+    @Override
+    public int getSlotLimit(int slot) {
+        return 64;
+    }
+
+    @Override
+    public boolean isItemValid(int slot, ItemStack stack) {
+        return slot == 0 && process(stack) != null;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!input.isEmpty()) tag.put("input", input.save(registries));
+        if (!primary.isEmpty()) tag.put("output", primary.save(registries));
+        if (!secondary.isEmpty()) tag.put("tailings", secondary.save(registries));
+        tag.putDouble("progress", progress);
+        tag.putDouble("cut", cut);
+        tag.putInt("reagent", reagent);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        input = read(tag, "input", registries);
+        primary = read(tag, "output", registries);
+        secondary = read(tag, "tailings", registries);
+        progress = tag.getDouble("progress");
+        cut = tag.contains("cut") ? Dressing.clampCut(tag.getDouble("cut")) : Dressing.DEFAULT_CUT;
+        reagent = tag.getInt("reagent");
+    }
+
+    static ItemStack read(CompoundTag tag, String key, HolderLookup.Provider registries) {
+        return tag.contains(key) ? ItemStack.parseOptional(registries, tag.getCompound(key)) : ItemStack.EMPTY;
+    }
+}

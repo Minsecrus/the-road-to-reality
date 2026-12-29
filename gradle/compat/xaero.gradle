@@ -1,0 +1,16 @@
+// Xaero's Minimap (optional, modId "xaerominimap"; Xaero's World Map shows the minimap's waypoints and has
+// no waypoint storage of its own). Xaero publishes no API artifact and no Maven repository: this compiles
+// against the released mod jar from the Modrinth Maven, pinned by Modrinth version id
+// (irjR7dHk = xaerominimap-neoforge-1.21.1-26.6.0). Client mod: never added to the game-test server.
+def xaeroMinimapVersion = 'irjR7dHk'
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Modrinth'; url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
+}
+
+dependencies {
+    compileOnly("maven.modrinth:xaeros-minimap:${xaeroMinimapVersion}") { transitive = false }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "trtr:trtr/iron/bloom",
+  "display": {
+    "icon": {
+      "id": "trtr:wrought_iron_bar"
+    },
+    "title": {
+      "translate": "advancement.trtr.iron.wrought"
+    },
+    "description": {
+      "translate": "advancement.trtr.iron.wrought.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "trtr:wrought_iron_bar"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

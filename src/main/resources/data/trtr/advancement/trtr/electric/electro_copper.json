@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/induction",
+  "display": {
+    "icon": {
+      "id": "minecraft:cut_copper"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.electro_copper"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.electro_copper.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/electro_copper"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

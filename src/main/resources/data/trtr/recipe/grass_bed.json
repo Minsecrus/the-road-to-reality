@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GG",
+    "GG"
+  ],
+  "key": {
+    "G": {
+      "item": "trtr:grass_bundle"
+    }
+  },
+  "result": {
+    "id": "trtr:grass_bed",
+    "count": 1
+  }
+}
