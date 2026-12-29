@@ -209,6 +209,10 @@ public final class BronzeModule {
 | 陶窑里一格物品转变那一刻的通知（排烟） | `KilnRecipes.registerFiredListener(FiredListener)` |
 | 给玩家累加铅、汞、砷的慢性负荷 | `Toxicity.add(player, ChronicLoad.Kind, amount)`（铅银模块；受 `trtrChronicPoison` 控制） |
 | 自己的设备冒铅烟、汞蒸气 | 方块实体实现 `Fumes.Source`；正上方有烟囱、烟道或气管就不伤人（铅银模块） |
+| 接住本来要散到露天的气体、往浓度读数里加自己记的气体 | `Atmosphere.registerInterceptor`、`Atmosphere.registerSource`；`Atmosphere.take / amountIn / hasGas` 读写密闭空间（井巷模块追加） |
+| 岩石被损伤打碎时的回调 | `RockBreak.registerShatterListener`（井巷模块追加） |
+| 井下空气：查含氧、瓦斯比例，取所在的井下空间 | `MineAtmosphere.oxygenAt / methaneAt / spaceAt`；明火加进方块标签 `trtr:open_flames`（大火另加 `open_flames/large`），放瓦斯的方块加进 `trtr:firedamp_source` |
+| 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

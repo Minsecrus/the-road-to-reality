@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "trtr:block/ventilation_furnace"
+    },
+    "lit=true": {
+      "model": "trtr:block/ventilation_furnace_lit"
+    }
+  }
+}
