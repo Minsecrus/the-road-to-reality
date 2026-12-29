@@ -501,6 +501,27 @@ public class EnvironmentGameTests {
         helper.assertTrue(bloom.nutrients() > PollutionRules.ALGAE_ONSET && PollutionRules.waterTint(bloom) == 2
                 && Pollution.fishFactor(level, here) < 1 && Pollution.waterPh(level, here) == 7, "An algal bloom: green water, fewer fish");
 
+        // a tank eaten through by its contents leaks them onto the ground; breaking a full tank spills the lot
+        reset(helper);
+        BlockPos tankPos = p(helper, 3, 1, 1);
+        helper.setBlock(tankPos, FluidModule.block(VesselKind.IRON_TANK));
+        VesselBlockEntity tank = helper.getBlockEntity(tankPos);
+        tank.fill(Solution.of(4000, FluidSubstances.HYDROCHLORIC_ACID, 20));
+        for (int i = 0; i < 200 && tank.integrity() > 0; i++) tank.corrodeMinute();
+        helper.assertTrue(tank.integrity() == 0, "Hydrochloric acid eats through an iron tank");
+        reset(helper); // the hydrogen it gave off is not the point here
+        double volume = tank.volumeMb();
+        double units = Pollution.wasteUnits(tank.solution());
+        tank.stepSecond();
+        double leaked = total(level, home).wastewater();
+        helper.assertTrue(tank.volumeMb() < volume && leaked > 0, "The leak is recorded as waste water: " + leaked);
+        near(helper, units * (volume - tank.volumeMb()) / volume, leaked, 0.05 * units, "in proportion to what ran out");
+        double rest = Pollution.wasteUnits(tank.solution());
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(
+                level, helper.absolutePos(tankPos), helper.getBlockState(tankPos), player));
+        near(helper, leaked + rest, total(level, home).wastewater(), 1e-6, "Breaking the tank spills the rest");
+        helper.setBlock(tankPos, Blocks.AIR);
+
         // solid waste is what lies in the chunk; sulfide waste gives off hydrogen sulfide
         reset(helper);
         Pollution.Survey before = Pollution.survey(level, home, 0);
