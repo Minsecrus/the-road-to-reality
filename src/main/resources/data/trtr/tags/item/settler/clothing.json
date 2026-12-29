@@ -4,6 +4,11 @@
     "minecraft:leather_helmet",
     "minecraft:leather_chestplate",
     "minecraft:leather_leggings",
-    "minecraft:leather_boots"
+    "minecraft:leather_boots",
+    "trtr:cloth",
+    "trtr:leather_apron",
+    "trtr:leather_gloves",
+    "trtr:thick_boots",
+    "trtr:straw_hat"
   ]
 }

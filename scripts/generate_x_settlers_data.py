@@ -49,10 +49,11 @@ for name in ['charge_sheet', 'storage_flag', 'gather_flag', 'field_flag', 'fores
 unlock('raw_coin_mold', 'mold_blank')
 
 # ---- tags the rules read; other modules append their own items
-tag('item', 'settler/salt', [])  # no salt item exists yet
+tag('item', 'settler/salt', ['trtr:salt'])
 tag('item', 'settler/clothing', [MC + 'leather_helmet', MC + 'leather_chestplate', MC + 'leather_leggings',
-                                 MC + 'leather_boots'])
-tag('item', 'settler/pottery', ['trtr:jar', 'trtr:crock'])
+                                 MC + 'leather_boots', 'trtr:cloth', 'trtr:leather_apron', 'trtr:leather_gloves',
+                                 'trtr:thick_boots', 'trtr:straw_hat'])
+tag('item', 'settler/pottery', ['trtr:jar', 'trtr:crock', 'trtr:clay_pot'])
 tag('item', 'settler/potter_ware', [MC + 'clay_ball', 'trtr:raw_crucible', 'trtr:raw_jar', 'trtr:raw_crock',
                                     'trtr:raw_coin_mold']
     + [f'trtr:raw_{kind}_mold' for kind in ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']])
@@ -84,18 +85,34 @@ SEEDS = {
     'trtr:malachite_chunk': {0: 37.375, 5: 13.71875, 8: 3.3625},
     'trtr:tin_concentrate': {0: 99.6875, 5: 39.75, 8: 7.3125},
     'trtr:iron_bloom': {0: 14.0, 5: 11.125, 8: 1.25},
+    'trtr:salt': {0: 3.0, 5: 1.0, 8: 0.2},  # the reference table's salt row
+    # Ores only a trader brings. Not in the reference table: cassiterite follows the tin row (2 mol of tin a block,
+    # before dressing and smelting); the rest are estimates of the same order as other mined rock.
+    'trtr:cassiterite_quartz_ore': {0: 30.0, 5: 12.0, 8: 2.0},
+    'trtr:sulfur_ore': {0: 4.0, 8: 1.0},
+    'trtr:graphite_ore': {0: 6.0, 8: 2.0},
+    'trtr:pyrolusite_ore': {0: 5.0, 8: 1.5},
+    'trtr:cinnabar_ore': {0: 20.0, 8: 6.0},
+    'trtr:chromite_ore': {0: 8.0},
 }
 write('data/trtr/trtr/economy/settlers.json', {
     'values': {name: {str(level): value for level, value in levels.items()} for name, levels in SEEDS.items()}})
 
 # ---- trader goods (docs/021 trader table): raw materials only. Missing from the table because the items do not
-# exist yet: cassiterite ore, salt, livestock, sulfur, saltpetre, cinnabar, graphite, pyrolusite, Cr/W/Ni ores.
+# exist yet: saltpetre, livestock, tungsten and nickel ores (wolframite only occurs inside cassiterite ore).
 write('data/trtr/trtr/trader_goods/settlers.json', {'goods': [
+    {'item': 'trtr:salt', 'min_level': 1, 'count': 16, 'freight': 1.5},
     {'item': MC + 'wheat_seeds', 'min_level': 1, 'count': 16, 'freight': 1.5},
     {'item': MC + 'beetroot_seeds', 'min_level': 1, 'count': 8, 'freight': 1.5},
     {'item': MC + 'melon_seeds', 'min_level': 1, 'count': 4, 'freight': 1.5},
     {'item': MC + 'pumpkin_seeds', 'min_level': 1, 'count': 4, 'freight': 1.5},
     {'item': 'trtr:tin_concentrate', 'min_level': 2, 'count': 8, 'freight': 1.5},
+    {'item': 'trtr:cassiterite_quartz_ore', 'min_level': 2, 'count': 8, 'freight': 1.5},
+    {'item': 'trtr:sulfur_ore', 'min_level': 4, 'count': 8, 'freight': 1.5},
+    {'item': 'trtr:graphite_ore', 'min_level': 4, 'count': 4, 'freight': 1.5},
+    {'item': 'trtr:pyrolusite_ore', 'min_level': 4, 'count': 4, 'freight': 1.5},
+    {'item': 'trtr:cinnabar_ore', 'min_level': 4, 'count': 4, 'freight': 1.5},
+    {'item': 'trtr:chromite_ore', 'min_level': 7, 'count': 4, 'freight': 1.5},
 ]})
 
 # ---- translations

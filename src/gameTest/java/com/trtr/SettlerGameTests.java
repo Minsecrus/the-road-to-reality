@@ -21,6 +21,7 @@ import com.trtr.civ.CivModule;
 import com.trtr.civ.Civilization;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
+import com.trtr.life.LifeModule;
 import com.trtr.process.ChargeSheetRules;
 import com.trtr.process.CharcoalHeap;
 import com.trtr.process.Coinage;
@@ -60,6 +61,8 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.Block;
@@ -204,6 +207,35 @@ public class SettlerGameTests {
     }
 
     private static final BlockPos[] BEDS = {new BlockPos(1, 2, 2), new BlockPos(1, 2, 4), new BlockPos(1, 2, 6)};
+
+    // ---- recipes
+
+    private static ItemStack crafted(GameTestHelper helper, Item... items) {
+        List<ItemStack> slots = new java.util.ArrayList<>();
+        for (Item item : items) slots.add(new ItemStack(item));
+        while (slots.size() < 4) slots.add(ItemStack.EMPTY);
+        CraftingInput input = CraftingInput.of(2, 2, slots);
+        var matches = helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
+                .filter(recipe -> recipe.value().matches(input, helper.getLevel())).toList();
+        helper.assertTrue(matches.size() == 1, "Recipe must have exactly one match, got " + matches.stream().map(r -> r.id().toString()).toList());
+        return matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
+    }
+
+    @GameTest(template = "empty")
+    public static void settlerRecipesAreUniqueAndHandCraftable(GameTestHelper helper) {
+        Item tag = SettlerModule.WORK_TAG.get();
+        ItemStack tags = crafted(helper, Items.OAK_PLANKS, TRTRItems.FLINT_BLADE.get());
+        helper.assertTrue(tags.is(tag) && tags.getCount() == 4, "A plank and a flint blade make four work tags");
+        helper.assertTrue(crafted(helper, tag, Items.CHARCOAL).is(SettlerModule.CHARGE_SHEET.get()), "Charge sheet");
+        helper.assertTrue(crafted(helper, tag, Items.STICK, TRTRItems.ROPE.get()).is(SettlerModule.STORAGE_FLAG.get().asItem()), "Storage flag");
+        helper.assertTrue(crafted(helper, tag, Items.STICK, TRTRItems.LOOSE_STONE.get()).is(SettlerModule.GATHER_FLAG.get().asItem()), "Gathering flag");
+        helper.assertTrue(crafted(helper, tag, Items.STICK, Items.WHEAT_SEEDS).is(SettlerModule.FIELD_FLAG.get().asItem()), "Field flag");
+        helper.assertTrue(crafted(helper, tag, Items.STICK, Items.OAK_SAPLING).is(SettlerModule.FOREST_FLAG.get().asItem()), "Forest flag");
+        helper.assertTrue(crafted(helper, tag, Items.STICK, TRTRItems.FIREWOOD.get()).is(SettlerModule.HEAP_FLAG.get().asItem()), "Pit flag");
+        helper.assertTrue(crafted(helper, tag, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.STICK).is(SettlerModule.MARKET_STALL.get().asItem()), "Market stall");
+        helper.assertTrue(crafted(helper, TRTRItems.MOLD_BLANK.get(), TRTRItems.FLINT.get()).is(SettlerModule.RAW_COIN_MOLD.get()), "Coin mold blank");
+        helper.succeed();
+    }
 
     // ---- settlement core
 
@@ -370,6 +402,10 @@ public class SettlerGameTests {
         helper.assertTrue(settler.satisfaction() == 70, "Level 2 with a jar and clothing in store: " + settler.satisfaction());
         Settlements.dailyUpdate(level, settlement);
         helper.assertTrue(settler.satisfaction() == 60, "After ten person-days a portion of salt is due, and there is none");
+        stock(helper, new ItemStack(LifeModule.SALT.get(), 2));
+        Settlements.dailyUpdate(level, settlement);
+        helper.assertTrue(settler.satisfaction() == 70 && stored(helper, LifeModule.SALT.get()) == 1,
+                "The portion owed is taken from the store: " + settler.satisfaction());
 
         civ(helper, 5);
         double before = settler.output();
@@ -767,7 +803,8 @@ public class SettlerGameTests {
 
         civ(helper, 1);
         SettlerEntity early = Settlements.spawnTrader(level, settlement, spot);
-        helper.assertTrue(early.isTrader() && early.offers().size() == 4, "Level 1: four kinds of seed");
+        helper.assertTrue(early.isTrader() && early.offers().size() == 5, "Level 1: salt and four kinds of seed: " + early.offers().size());
+        helper.assertTrue(early.offers().stream().anyMatch(offer -> offer.stack().is(LifeModule.SALT.get())), "Salt from level 1");
         helper.assertTrue(early.offers().stream().noneMatch(offer -> offer.stack().is(BronzeModule.TIN_CONCENTRATE.get())),
                 "No tin before the copper age");
         early.discard();
