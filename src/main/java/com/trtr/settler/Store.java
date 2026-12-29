@@ -29,6 +29,10 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class Store {
     public static final int RADIUS = 4;
+    /** 不是原版式容器、但应算作仓库的方块。 */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> STORAGE = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.BLOCK,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("trtr", "settler/storage"));
     private static final int HEIGHT = 2;
 
     /** 这个聚落的全部仓库容器。顺手清掉已经被拆掉的旗。 */
@@ -41,13 +45,22 @@ public final class Store {
                 settlement.removeStorage(flag);
                 continue;
             }
-            for (BlockPos pos : BlockPos.betweenClosed(flag.offset(-RADIUS, -HEIGHT, -RADIUS), flag.offset(RADIUS, HEIGHT, RADIUS))) {
-                if (!seen.add(pos.immutable())) continue;
+            // Nearest container first: goods go into the chest beside the flag before one at the edge of its reach.
+            List<BlockPos> cells = new ArrayList<>();
+            for (BlockPos cell : BlockPos.betweenClosed(flag.offset(-RADIUS, -HEIGHT, -RADIUS), flag.offset(RADIUS, HEIGHT, RADIUS))) {
+                cells.add(cell.immutable());
+            }
+            cells.sort(java.util.Comparator.comparingDouble(cell -> cell.distSqr(flag)));
+            for (BlockPos pos : cells) {
+                if (!seen.add(pos)) continue;
                 BlockEntity entity = level.getBlockEntity(pos);
                 if (entity == null) continue;
                 // A container is wrapped directly so that the two halves of a double chest are not counted twice.
+                // Only real storage counts: a furnace or machine that happens to expose an item handler
+                // must not swallow the settlement's goods. Other mods' containers opt in through the tag.
                 IItemHandler handler = entity instanceof Container container ? new InvWrapper(container)
-                        : level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null);
+                        : level.getBlockState(pos).is(STORAGE) ? level.getCapability(Capabilities.ItemHandler.BLOCK, pos, null)
+                        : null;
                 if (handler != null) handlers.add(handler);
             }
         }

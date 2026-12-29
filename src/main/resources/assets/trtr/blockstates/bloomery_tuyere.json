@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/bloomery_tuyere"
+    },
+    "facing=east": {
+      "model": "trtr:block/bloomery_tuyere",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/bloomery_tuyere",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/bloomery_tuyere",
+      "y": 270
+    }
+  }
+}

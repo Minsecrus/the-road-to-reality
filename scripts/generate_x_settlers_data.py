@@ -187,3 +187,6 @@ translations.update({
     'commands.trtr.settlement.none': ('附近没有你的聚落', 'You own no settlement nearby'),
 })
 lang(translations)
+
+# Containers that are not vanilla-style inventories but should count as settlement storage.
+tag('block', 'settler/storage', ['trtr:bark_box', 'trtr:wicker_basket'])

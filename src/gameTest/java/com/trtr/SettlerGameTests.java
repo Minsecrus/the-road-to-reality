@@ -130,6 +130,11 @@ public class SettlerGameTests {
         ServerLevel level = helper.getLevel();
         Settlement settlement = Settlements.found(level, helper.absolutePos(CENTER), owner.getUUID());
         settlement.setRadius(4);
+        // Founding scans the default 32-block radius, which reaches the storage flags of tests running next door.
+        BlockPos origin = helper.absolutePos(CENTER);
+        for (BlockPos flag : java.util.List.copyOf(settlement.storageFlags())) {
+            if (flag.distManhattan(origin) > 16) settlement.removeStorage(flag);
+        }
         helper.setBlock(CHEST, Blocks.CHEST);
         helper.setBlock(STORE_FLAG, SettlerModule.STORAGE_FLAG.get());
         helper.assertTrue(settlement.storageFlags().contains(helper.absolutePos(STORE_FLAG)), "Placing a storage flag registers it");
