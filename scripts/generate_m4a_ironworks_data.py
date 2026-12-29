@@ -180,6 +180,19 @@ tag('item', 'materials/pig_iron', ['trtr:pig_iron', 'trtr:spiegeleisen'])
 tag('item', 'materials/coke', ['trtr:coke'])
 tag('item', 'materials/pitch', ['trtr:coal_tar_pitch'])
 
+# ---- second pass: fittings and coal products. Their sprites are requested in scripts/texture_requests/second_pass.md
+# (written by hand, shared with other modules), not in ironworks.md.
+MORE_ITEMS = {
+    'centrifugal_governor': ('离心调速器', 'Centrifugal Governor'),
+    'boiler_feed_pump': ('给水泵', 'Boiler Feed Pump'),
+    'washed_coal': ('洗煤', 'Washed Coal'),
+    'coal_refuse': ('矸石', 'Colliery Refuse'),
+}
+for name in MORE_ITEMS:
+    item_model(name)
+# what the jig throws out is pyrite and shale: thrown in water it fouls it, like tailings (environment module's tag)
+tag('item', 'waste/fouls_water', ['trtr:coal_refuse'])
+
 # ---- recipes
 BRICK, FIREBRICK, PLATE, PIPE, BAR = 'minecraft:brick', 'refractory_brick', 'iron_plate', 'iron_pipe', 'wrought_iron_bar'
 COPPER, PLANKS = 'minecraft:copper_ingot', '#minecraft:planks'
@@ -243,6 +256,8 @@ recipe('planer', ['LGL', ' F '], {'L': 'lead_screw', 'G': 'gear_blank', 'F': 'ma
 recipe('grinder', ['SWS', ' F '], {'S': 'steel_shaft', 'W': 'minecraft:sandstone', 'F': 'machined_frame'}, 'steel_shaft')
 recipe('rail_from_steel_rail', ['R R', 'RSR', 'R R'], {'R': 'steel_rail', 'S': 'minecraft:stick'}, 'steel_rail',
        output='minecraft:rail', count=16)
+recipe('centrifugal_governor', ['I I', ' T ', ' R '], {'I': BAR, 'T': 'turned_bushing', 'R': 'rope'}, 'turned_bushing')
+recipe('boiler_feed_pump', ['TP', 'LP'], {'T': 'turned_bushing', 'P': PIPE, 'L': 'minecraft:leather'}, 'turned_bushing')
 for name, ingredient in RECIPES.items():
     unlock(name, ingredient)
 
@@ -251,6 +266,8 @@ T = {}
 for name, (zh, en, *_rest) in BLOCKS.items():
     T[f'block.trtr.{name}'] = (zh, en)
 for name, (zh, en, _look) in ITEMS.items():
+    T[f'item.trtr.{name}'] = (zh, en)
+for name, (zh, en) in MORE_ITEMS.items():
     T[f'item.trtr.{name}'] = (zh, en)
 T.update({
     'casting.trtr.pig': ('生铁锭', 'Pig'), 'casting.trtr.grate': ('炉篦', 'Fire grate'), 'casting.trtr.pot': ('锅', 'Pot'),
@@ -277,8 +294,8 @@ T.update({
     'tooltip.trtr.wooden_pattern': ('对着空气右键换样子；与砂箱、型砂合成砂型，木模不消耗', 'Right-click the air to change shape; craft with a flask and sand, the pattern is kept'),
     'tooltip.trtr.puddling_furnace': ('封闭砖炉 + 高烟囱；装生铁，1600 K 以上用搅棒搅', 'Closed brick chamber and a tall chimney; charge pig iron and stir above 1600 K'),
     'tooltip.trtr.crucible_steel_furnace': ('焦炭、鼓风、五节烟囱到 1850 K；熟铁配生铁，每埚 3 锭', 'Coke, blast and five chimney blocks reach 1850 K; wrought iron with pig, 3 ingots a pot'),
-    'tooltip.trtr.acid_converter': ('硅砖衬：磷去不掉。铁水从砂沟流入，鼓风机吹约 80 秒', 'Silica lining: phosphorus stays. Iron runs in from the casting beds; blow for about 80 s'),
-    'tooltip.trtr.basic_converter': ('白云石衬：先加石灰，后吹把磷赶进渣里', 'Dolomite lining: add lime first, the afterblow drives phosphorus into the slag'),
+    'tooltip.trtr.acid_converter': ('硅砖衬：磷去不掉。铁水从砂沟流入，鼓风机吹约 80 秒；冷生铁要配焦炭先化开，或少量泡进铁水', 'Silica lining: phosphorus stays. Iron runs in from the casting beds; blow for about 80 s. Cold pig needs coke to melt it, or a little goes into the hot metal'),
+    'tooltip.trtr.basic_converter': ('白云石衬：先加石灰，后吹把磷赶进渣里；出钢时渣里的磷酸钙就是托马斯磷肥', 'Dolomite lining: add lime first, the afterblow drives phosphorus into the slag; the phosphate in the slag pours out as Thomas phosphate'),
     'tooltip.trtr.open_hearth': ('硅砖或白云石砖砌，挨两座蓄热室；用取样勺看含碳', 'Silica or dolomite brick with two regenerators beside it; sample with the spoon'),
     'tooltip.trtr.rolling_mill': ('3 kW；装两根轧辊，喂烧热的钢条', '3 kW; fit two rolls and feed hot bars'),
     'tooltip.trtr.copper_boiler': ('0.5 atm：大气式和瓦特机', '0.5 atm: atmospheric and Watt engines'),
@@ -328,6 +345,11 @@ T.update({
     'message.trtr.converter.empty': ('空炉 · 炉衬 %s%%', 'Empty · lining %s%%'),
     'message.trtr.converter.status': ('%s 锭 · %s · 已吹 %s 秒 · 炉衬 %s%%', '%s ingots · %s · blown %s s · lining %s%%'),
     'message.trtr.converter.poured': ('出钢 %s 根', 'Poured %s bars of steel'),
+    'message.trtr.converter.cold': ('铁水 %s 锭 · 冷料 %s 锭 · 焦炭 %s 块 · 炉温 %s K（%s K 凝固）· 炉衬 %s%%',
+                                    'Hot metal %s ingots · cold %s ingots · coke %s · bath %s K (freezes at %s K) · lining %s%%'),
+    'message.trtr.converter.frozen': ('冷料太多，整炉凝死了（%s 锭）；空手凿出来', 'Too much cold metal: the heat has frozen (%s ingots); dig it out by hand'),
+    'message.trtr.converter.dug_out': ('凿出凝铁 %s 锭，炉衬伤了一截', 'Dug out %s pigs of frozen metal; the lining took the damage'),
+    'message.trtr.converter.lime': ('石灰 %s / 要 %s mol · 能出磷肥 %s 份', 'lime %s of %s mol needed · good for %s pieces of phosphate'),
     'message.trtr.converter.flame.waiting': ('等待鼓风', 'waiting for blast'),
     'message.trtr.converter.flame.silicon': ('火焰短、暗红、多火星', 'short dull-red flame, many sparks'),
     'message.trtr.converter.flame.carbon': ('火焰长、亮白、轰鸣', 'long white roaring flame'),
@@ -356,6 +378,19 @@ T.update({
     'message.trtr.steam_engine.no_steam': ('汽不够', 'Not enough steam'),
     'message.trtr.steam_engine.no_flywheel': ('传动里要有飞轮', 'Needs a flywheel on the shafting'),
     'message.trtr.steam_engine.no_generator': ('汽轮机只带发电机', 'A turbine drives generators only'),
+    'message.trtr.steam_engine.tripped': ('超速脱扣；空手复位', 'Tripped on overspeed; reset it by hand'),
+    'message.trtr.steam_engine.self_acting': ('自己走冲程', 'self-acting'),
+    'message.trtr.steam_engine.governed': ('调速器 · 转速 %s%%', 'governor · speed %s%%'),
+    'message.trtr.steam_engine.hand_throttle': ('手定汽门 %s%%（潜行右键换档）· 转速 %s%%', 'hand throttle %s%% (sneak-click to change) · speed %s%%'),
+    'message.trtr.boiler.needs_fire': ('无烟煤火把点不着：先用木柴或煤把火烧起来再加', 'Anthracite will not take from a torch: get a fire going on wood or coal first'),
+    'tooltip.trtr.washed_coal': ('跳汰机洗过的烟煤：硫少六成、灰少一半；炼出的焦炭硫低', 'Coal washed in the jig: six tenths of the sulfur and half the ash gone; it makes low-sulfur coke'),
+    'tooltip.trtr.coal_refuse': ('洗煤沉下来的黄铁矿和矸石；扔进水里会把水弄脏', 'The pyrite and shale the jig sank; fouls water it is thrown into'),
+    'tooltip.trtr.lignite': ('褐煤：水分大，热值不到烟煤的三分之二，火软；炼不成焦', 'Lignite: wet, under two thirds of the heat of coal, a soft fire; it will not coke'),
+    'tooltip.trtr.anthracite': ('无烟煤：热值高、火硬、烧得久；火把点不着，要加在烧热的火上；炼不成焦', 'Anthracite: high heat, a hard long fire; a torch will not light it, add it to a hot fire; it will not coke'),
+    'message.trtr.boiler.feed_on': ('给水泵开着', 'feed pump running'),
+    'message.trtr.boiler.feed_off': ('给水泵停着', 'feed pump idle'),
+    'tooltip.trtr.centrifugal_governor': ('装在蒸汽机上：汽门跟着负荷走，不超速、不白耗汽', 'Fit it to a steam engine: the throttle follows the load, no racing and no wasted steam'),
+    'tooltip.trtr.boiler_feed_pump': ('装在锅炉上，挨着水或装水的容器：水位低于一半自己补水（要有汽压）', 'Fit it to a boiler beside water or a vessel of water: it feeds when the level falls below half (needs steam pressure)'),
     'message.trtr.machine_tool.status': ('精度 %s · 料 %s · 成品 %s · 进度 %s%%', 'Precision %s · stock %s · done %s · progress %s%%'),
 })
 lang(T)
