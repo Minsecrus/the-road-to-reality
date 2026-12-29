@@ -2130,7 +2130,7 @@
   "tooltip.trtr.wooden_pattern": "Right-click the air to change shape; craft with a flask and sand, the pattern is kept",
   "tooltip.trtr.puddling_furnace": "Closed brick chamber and a tall chimney; charge pig iron and stir above 1600 K",
   "tooltip.trtr.crucible_steel_furnace": "Coke, blast and five chimney blocks reach 1850 K; wrought iron with pig, 3 ingots a pot",
-  "tooltip.trtr.acid_converter": "Silica lining: phosphorus stays. Iron runs in from the casting beds; blow for about 80 s",
+  "tooltip.trtr.acid_converter": "Silica lining: phosphorus stays. Iron runs in from the casting beds; blow for about 80 s. Cold pig needs coke to melt it, or a little goes into the hot metal",
   "tooltip.trtr.basic_converter": "Dolomite lining: add lime first, the afterblow drives phosphorus into the slag",
   "tooltip.trtr.open_hearth": "Silica or dolomite brick with two regenerators beside it; sample with the spoon",
   "tooltip.trtr.rolling_mill": "3 kW; fit two rolls and feed hot bars",
@@ -2305,5 +2305,8 @@
   "item.trtr.form.crystals": "%s Crystals",
   "item.trtr.form.jar": "Jar of %s",
   "item.trtr.form.flask": "Flask of %s",
-  "block.trtr.spent_wall_torch": "Spent Torch"
+  "block.trtr.spent_wall_torch": "Spent Torch",
+  "message.trtr.converter.cold": "Hot metal %s ingots · cold %s ingots · coke %s · bath %s K (freezes at %s K) · lining %s%%",
+  "message.trtr.converter.frozen": "Too much cold metal: the heat has frozen (%s ingots); dig it out by hand",
+  "message.trtr.converter.dug_out": "Dug out %s pigs of frozen metal; the lining took the damage"
 }

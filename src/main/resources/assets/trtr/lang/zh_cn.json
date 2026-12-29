@@ -2130,7 +2130,7 @@
   "tooltip.trtr.wooden_pattern": "对着空气右键换样子；与砂箱、型砂合成砂型，木模不消耗",
   "tooltip.trtr.puddling_furnace": "封闭砖炉 + 高烟囱；装生铁，1600 K 以上用搅棒搅",
   "tooltip.trtr.crucible_steel_furnace": "焦炭、鼓风、五节烟囱到 1850 K；熟铁配生铁，每埚 3 锭",
-  "tooltip.trtr.acid_converter": "硅砖衬：磷去不掉。铁水从砂沟流入，鼓风机吹约 80 秒",
+  "tooltip.trtr.acid_converter": "硅砖衬：磷去不掉。铁水从砂沟流入，鼓风机吹约 80 秒；冷生铁要配焦炭先化开，或少量泡进铁水",
   "tooltip.trtr.basic_converter": "白云石衬：先加石灰，后吹把磷赶进渣里",
   "tooltip.trtr.open_hearth": "硅砖或白云石砖砌，挨两座蓄热室；用取样勺看含碳",
   "tooltip.trtr.rolling_mill": "3 kW；装两根轧辊，喂烧热的钢条",
@@ -2305,5 +2305,8 @@
   "item.trtr.form.crystals": "%s晶体",
   "item.trtr.form.jar": "罐装%s",
   "item.trtr.form.flask": "瓶装%s",
-  "block.trtr.spent_wall_torch": "燃尽的火把"
+  "block.trtr.spent_wall_torch": "燃尽的火把",
+  "message.trtr.converter.cold": "铁水 %s 锭 · 冷料 %s 锭 · 焦炭 %s 块 · 炉温 %s K（%s K 凝固）· 炉衬 %s%%",
+  "message.trtr.converter.frozen": "冷料太多，整炉凝死了（%s 锭）；空手凿出来",
+  "message.trtr.converter.dug_out": "凿出凝铁 %s 锭，炉衬伤了一截"
 }
