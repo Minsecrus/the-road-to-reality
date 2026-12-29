@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LGL",
+    "L L",
+    "LGL"
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:lead_sheet"
+    },
+    "G": {
+      "item": "trtr:glass_tube"
+    }
+  },
+  "result": {
+    "id": "trtr:gay_lussac_tower",
+    "count": 1
+  }
+}

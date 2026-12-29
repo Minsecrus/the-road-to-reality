@@ -2,43 +2,48 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "trtr:block/forge_hearth_side",
-    "side": "trtr:block/forge_hearth_side",
-    "front": "trtr:block/forge_hearth_front",
-    "top": "trtr:block/forge_hearth_top_lit"
+    "forge_hearth_side": "trtr:block/forge_hearth_side",
+    "embers": "trtr:block/fire/embers",
+    "hot_brick": "trtr:block/fire/hot_brick",
+    "forge_hearth_top_lit": "trtr:block/forge_hearth_top_lit",
+    "forge_hearth_front": "trtr:block/forge_hearth_front",
+    "soot_brick": "trtr:block/fire/soot_brick"
   },
   "elements": [
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        12,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#front"
-        },
-        "south": {
-          "texture": "#side"
-        },
-        "east": {
-          "texture": "#side"
-        },
-        "west": {
-          "texture": "#side"
-        },
-        "up": {
-          "texture": "#top"
-        },
-        "down": {
-          "texture": "#side",
-          "cullface": "down"
-        }
-      }
-    }
+    {"from": [0, 0, 0], "to": [0, 12, 16], "faces": {"west": {"texture": "#forge_hearth_side", "cullface": "west"}}},
+    {"from": [5, 10, 5], "to": [5, 11, 7], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"west": {"texture": "#embers"}}},
+    {"from": [10, 3, 0], "to": [10, 7, 3], "faces": {"west": {"texture": "#hot_brick"}}},
+    {"from": [12, 10, 4], "to": [12, 12, 12], "faces": {"west": {"texture": "#hot_brick"}}},
+    {"from": [4, 10, 4], "to": [4, 12, 12], "faces": {"east": {"texture": "#hot_brick"}}},
+    {"from": [6, 3, 0], "to": [6, 7, 3], "faces": {"east": {"texture": "#hot_brick"}}},
+    {"from": [8, 10, 5], "to": [8, 11, 7], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"east": {"texture": "#embers"}}},
+    {"from": [16, 0, 0], "to": [16, 12, 16], "faces": {"east": {"texture": "#forge_hearth_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#forge_hearth_side", "cullface": "down"}}},
+    {"from": [6, 7, 0], "to": [10, 7, 3], "faces": {"down": {"texture": "#hot_brick"}}},
+    {"from": [6, 3, 0], "to": [10, 3, 3], "faces": {"up": {"texture": "#hot_brick"}}},
+    {"from": [4, 10, 4], "to": [12, 10, 5], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"up": {"texture": "#forge_hearth_top_lit"}}},
+    {"from": [4, 10, 5], "to": [5, 10, 12], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"up": {"texture": "#forge_hearth_top_lit"}}},
+    {"from": [8, 10, 5], "to": [12, 10, 12], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"up": {"texture": "#forge_hearth_top_lit"}}},
+    {"from": [5, 10, 7], "to": [8, 10, 12], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"up": {"texture": "#forge_hearth_top_lit"}}},
+    {"from": [5, 11, 5], "to": [8, 11, 7], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"up": {"texture": "#forge_hearth_top_lit"}}},
+    {"from": [3, 12, 3], "to": [13, 12, 4], "faces": {"up": {"texture": "#hot_brick"}}},
+    {"from": [3, 12, 4], "to": [4, 12, 13], "faces": {"up": {"texture": "#hot_brick"}}},
+    {"from": [12, 12, 4], "to": [13, 12, 13], "faces": {"up": {"texture": "#hot_brick"}}},
+    {"from": [4, 12, 12], "to": [12, 12, 13], "faces": {"up": {"texture": "#hot_brick"}}},
+    {"from": [0, 12, 0], "to": [16, 12, 3], "faces": {"up": {"texture": "#forge_hearth_top_lit"}}},
+    {"from": [0, 12, 3], "to": [3, 12, 16], "faces": {"up": {"texture": "#forge_hearth_top_lit"}}},
+    {"from": [13, 12, 3], "to": [16, 12, 16], "faces": {"up": {"texture": "#forge_hearth_top_lit"}}},
+    {"from": [3, 12, 13], "to": [13, 12, 16], "faces": {"up": {"texture": "#forge_hearth_top_lit"}}},
+    {"from": [0, 0, 0], "to": [16, 3, 0], "faces": {"north": {"texture": "#forge_hearth_front", "cullface": "north"}}},
+    {"from": [0, 3, 0], "to": [6, 12, 0], "faces": {"north": {"texture": "#forge_hearth_front", "cullface": "north"}}},
+    {"from": [10, 3, 0], "to": [16, 12, 0], "faces": {"north": {"texture": "#forge_hearth_front", "cullface": "north"}}},
+    {"from": [6, 7, 0], "to": [10, 12, 0], "faces": {"north": {"texture": "#forge_hearth_front", "cullface": "north"}}},
+    {"from": [6, 3, 3], "to": [10, 7, 3], "faces": {"north": {"texture": "#forge_hearth_front"}}},
+    {"from": [5, 10, 5], "to": [8, 11, 5], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#embers"}}},
+    {"from": [4, 10, 12], "to": [12, 12, 12], "faces": {"north": {"texture": "#forge_hearth_front"}}},
+    {"from": [4, 10, 4], "to": [12, 12, 4], "faces": {"south": {"texture": "#hot_brick"}}},
+    {"from": [5, 10, 7], "to": [8, 11, 7], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"south": {"texture": "#embers"}}},
+    {"from": [0, 0, 16], "to": [16, 12, 16], "faces": {"south": {"texture": "#forge_hearth_side", "cullface": "south"}}},
+    {"from": [0, 12, 13], "to": [16, 16, 16], "faces": {"north": {"texture": "#soot_brick"}, "south": {"texture": "#forge_hearth_side", "cullface": "south"}, "east": {"texture": "#forge_hearth_side", "cullface": "east"}, "west": {"texture": "#forge_hearth_side", "cullface": "west"}, "up": {"texture": "#soot_brick", "cullface": "up"}}}
   ]
 }

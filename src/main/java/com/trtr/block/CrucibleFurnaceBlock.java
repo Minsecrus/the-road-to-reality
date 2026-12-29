@@ -22,6 +22,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShovelItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -34,6 +35,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 坩埚炉（docs/012）。侧面是炉膛：加燃料、点火、看炉况。顶面是炉口：开合盖、装料、扒渣、浇铸。
@@ -43,6 +47,10 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+
+    /** 砖身高 14 像素，上面是盖或坩埚口。口里不挖空：对着口点到的都算顶面。 */
+    private static final double BODY = 14 / 16.0;
+    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 14, 16), Block.box(2, 14, 2, 14, 15, 14));
 
     public CrucibleFurnaceBlock(Properties properties) {
         super(properties);
@@ -57,6 +65,16 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    /** 点的是炉口还是炉膛：顶面，以及高出砖身的盖沿、坩埚沿的侧面，都算炉口。 */
+    private static boolean onTop(BlockPos pos, BlockHitResult hit) {
+        return hit.getDirection() == Direction.UP || hit.getLocation().y - pos.getY() > BODY + 1e-4;
     }
 
     @Override
@@ -87,7 +105,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        boolean top = hit.getDirection() == Direction.UP;
+        boolean top = onTop(pos, hit);
         boolean open = state.getValue(OPEN);
         Heat.Fuel fuel = ThermalBlockEntity.fuelOf(stack);
         TRTRItems.CastShape mold = TRTRItems.CastShape.ofMold(stack);
@@ -174,7 +192,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace) {
-            if (hit.getDirection() == Direction.UP) {
+            if (onTop(pos, hit)) {
                 level.setBlock(pos, state.cycle(OPEN), 3);
                 level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.7F, state.getValue(OPEN) ? 0.8F : 1.1F);
             }

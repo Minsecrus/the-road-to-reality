@@ -2,5 +2,13 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/iron_chisel_head"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:steel": 0.5
+      },
+      "model": "trtr:item/steel_chisel_head"
+    }
+  ]
 }

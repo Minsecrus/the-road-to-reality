@@ -84,6 +84,14 @@
     {
       "id": "trtr:lead_retort",
       "required": false
+    },
+    {
+      "id": "trtr:sulfur_burner",
+      "required": false
+    },
+    {
+      "id": "trtr:bell_jar",
+      "required": false
     }
   ]
 }

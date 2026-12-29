@@ -2,5 +2,55 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/sand_mold"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:casting": 0.1
+      },
+      "model": "trtr:item/sand_mold_grate"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.2
+      },
+      "model": "trtr:item/sand_mold_pot"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.3
+      },
+      "model": "trtr:item/sand_mold_pipe"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.4
+      },
+      "model": "trtr:item/sand_mold_gear_blank"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.5
+      },
+      "model": "trtr:item/sand_mold_roll"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.6
+      },
+      "model": "trtr:item/sand_mold_cylinder"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.7
+      },
+      "model": "trtr:item/sand_mold_frame"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.8
+      },
+      "model": "trtr:item/sand_mold_anvil"
+    }
+  ]
 }

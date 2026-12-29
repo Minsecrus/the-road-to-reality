@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    "R R",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:refractory_brick"
+    }
+  },
+  "result": {
+    "id": "trtr:sulfur_burner",
+    "count": 1
+  }
+}

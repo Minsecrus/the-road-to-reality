@@ -45,7 +45,7 @@ public final class TRTRBlocks {
     // —— M2a ——
     public static final DeferredBlock<FirewoodStackBlock> FIREWOOD_STACK = BLOCKS.register("firewood_stack",
             () -> new FirewoodStackBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
-                    .strength(1.0F).sound(SoundType.WOOD)
+                    .strength(1.0F).sound(SoundType.WOOD).noOcclusion()
                     .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 7 : 0)));
 
     public static final DeferredBlock<CharcoalHeapBlock> CHARCOAL_HEAP = BLOCKS.register("charcoal_heap",
@@ -54,13 +54,13 @@ public final class TRTRBlocks {
 
     public static final DeferredBlock<KilnBlock> KILN = BLOCKS.register("kiln",
             () -> new KilnBlock(BlockBehaviour.Properties.of().mapColor(MapColor.DIRT)
-                    .strength(2.0F).sound(SoundType.MUD_BRICKS)
+                    .strength(2.0F).sound(SoundType.MUD_BRICKS).noOcclusion()
                     .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0)));
 
     // —— M2b ——
     public static final DeferredBlock<CrucibleFurnaceBlock> CRUCIBLE_FURNACE = BLOCKS.register("crucible_furnace",
             () -> new CrucibleFurnaceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
-                    .strength(2.0F).sound(SoundType.STONE)
+                    .strength(2.0F).sound(SoundType.STONE).noOcclusion()
                     .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0)));
 
     public static final DeferredBlock<BellowsBlock> BELLOWS = BLOCKS.register("bellows",

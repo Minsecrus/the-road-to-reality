@@ -47,7 +47,7 @@ public class VesselBlock extends Block implements EntityBlock {
             case EARTHEN_JAR, GLAZED_JAR -> box(3, 0, 3, 13, 10, 13);
             case WOODEN_BUCKET -> box(3, 0, 3, 13, 12, 13);
             case STONEWARE_VAT, LEACHING_TANK -> box(0, 0, 0, 16, 14, 16);
-            case EVAPORATING_PAN -> box(0, 0, 0, 16, 5, 16);
+            case EVAPORATING_PAN, LEAD_EVAPORATING_PAN -> box(0, 0, 0, 16, 5, 16);
             case CRYSTALLISING_POND -> box(0, 0, 0, 16, 8, 16);
             case SETTLING_TANK -> box(0, 0, 0, 16, 12, 16);
             case RETORT -> box(2, 0, 2, 14, 15, 14);

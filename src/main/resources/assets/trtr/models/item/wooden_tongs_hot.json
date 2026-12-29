@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/handheld",
+  "textures": {
+    "layer0": "trtr:item/wooden_tongs_hot"
+  }
+}

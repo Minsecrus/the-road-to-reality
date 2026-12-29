@@ -394,7 +394,11 @@ public class EnvironmentGameTests {
             helper.assertTrue(entity.isRemoved(), "Tailings lying in water are washed away");
             if (first[0] != null) throw first[0];
             try {
-            near(helper, expected, total(level, home).wastewater(), 1e-6, "and count as waste water");
+            // The settling pond in this scene ticks on its own (0.2 a second, phase set by its position),
+            // so it may already have taken a step or two between the wash and this check.
+            double counted = total(level, home).wastewater();
+            helper.assertTrue(counted <= expected + 1e-6 && counted >= expected - 3 * PollutionRules.settled(expected) - 1e-6,
+                    "and count as waste water: expected about " + expected + ", got " + counted);
             helper.assertTrue(Pollution.stored(level, new ChunkPos(water)).wastewater() > PollutionRules.WATER_ONSET
                     && Probes.acidity(level, water).orElse(7) < 7, "Four portions are enough to foul this chunk");
             // a settling pond clears it slowly, without lime

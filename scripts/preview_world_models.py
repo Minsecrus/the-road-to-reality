@@ -320,6 +320,7 @@ def check() -> int:
     for path in sorted((base / 'textures/block').glob('*.png')):
         if f'trtr:block/{path.stem}' not in used:
             print(f'note: no model uses block/{path.stem}')
+    problems = list(dict.fromkeys(problems))
     print('\n'.join(problems) if problems else 'all references resolve')
     return 1 if problems else 0
 

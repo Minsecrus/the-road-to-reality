@@ -86,7 +86,10 @@
 
 ### 反应
 
-`FluidReactions.AQUEOUS` 是容器默认用的反应表（016「水溶液」）。别的模块需要更多水溶液反应时自己建一张 `ReactionRegistry`，把 `FluidReactions.all()` 放在前面再追加自己的，然后直接调 `Solutions.react / mix`。方块实体目前固定用 `AQUEOUS`；要让容器里发生新反应，在 `FluidReactions` 里追加（它是本模块的文件，合并时注意）或向本模块提需求。
+`FluidReactions.AQUEOUS` 是容器默认用的反应表（016「水溶液」）。别的模块需要更多水溶液反应时自己建一张 `ReactionRegistry`，把 `FluidReactions.all()` 放在前面再追加自己的，然后直接调 `Solutions.react / mix`。方块实体目前固定用 `AQUEOUS`；要让容器里发生新反应，用 `FluidReactions.append(Reaction)` 追加（chemworks 加的扩展点：追加的排在既有各条之后，条件窗口自带，不限于 273～373——盐饼、蒸氨、韦尔登氯这几条在甑里水烧干后或热锅里才发生）。
+
+`Solutions.react` 的三条补充规则（chemworks）：反应放出的可溶气体（HCl、Cl₂、NH₃）只溶到饱和，多出来的冒出液面；
+溶解的气体从不结晶（过饱和的留在液里，由加热赶出）；没有水的干锅里新生成的固体全部落底，不悬浮。
 
 ## 耐蚀
 
@@ -133,6 +136,7 @@
 | `crystallising_pond` | 2000 | 炻器 | 冷到 300 K 出一茬干净的晶体，每批一茬 |
 | `filter_rack` | 1000 | 木 | 铺了滤布：悬浮物成滤饼，清液 50 mB/秒漏到正下方的容器；一块滤布 64 次 |
 | `settling_tank` | 4000 | 木 | 悬浮物每秒沉下十分之一 |
+| `lead_evaporating_pan` | 1000 | 铅 | 铅锅（chemworks 追加）：行为同蒸发锅；室酸蒸过 78% 就被腐蚀矩阵蚀穿 |
 | `retort` | 1000 | 炻器 | 下面有火就蒸馏，每秒 5 mol；蒸气进相邻的 `condenser`，凝液落进冷凝器正下方的容器，没有冷凝器则散失 |
 | `absorption_tower` | 每段 1000 | 炻器 | 竖直叠放；淋液从任何一段倒入都流到底段，气体进底段，每秒处理 5 mol，尾气从塔顶排出 |
 
@@ -202,6 +206,7 @@ int Atmosphere.afflict(level, player)          // 对一个玩家结算一次毒
 | 相邻的 `absorption_tower` | 全部进塔 |
 | 相邻的 `gas_holder` 储气柜 | 装到常压（每格 40 mol），多余的继续走 |
 | 相邻的、实现了 `GasReceiver` 的方块实体 | `receiveGas` 收下一部分，剩下的继续走（合成模块追加；洗涤塔、变换炉、压缩机等用它） |
+| 相邻的 `Atmosphere.GasAcceptor` 方块实体 | 交给它，收剩的继续走（chemworks 的铅室、转化器、碳化塔、漂白粉室） |
 | 烟囱 | 只向上；每格把到达地面的量乘 0.85（只对露天出口生效） |
 
 出了气路（或根本没有气路）就进空气：从出口洪泛，气体能进的格子是空气和没有碰撞箱的方块。4096 格以内围得住是**密闭空间**：气体留在里面，浓度 = mol ÷ 格数，重气体（摩尔质量 > 40：Cl₂、CO₂、SO₂）每高一层减半、总量守恒；每 5 秒重新洪泛，墙开了里面的气体转为露天。围不住是**露天**：只在出口周围 4 格内有效（按半径 4 的球体积稀释），每秒散掉四分之一。不做风向。状态只在内存里，不存档。
@@ -235,7 +240,7 @@ int Atmosphere.afflict(level, player)          // 对一个玩家结算一次毒
 都只影响模型和轮廓，流动规则不看它们。
 
 - 管、木槽、阀门、气管：六个布尔属性 `north/south/east/west/up/down`（`ConnectedBlock`），放下时和邻居变化时重算。
-  液路接管、槽、阀、容器和泵的两端；气路接气管、烟道、竖直方向的烟囱、容器、储气柜、`GasReceiver`，以及标签
+  液路接管、槽、阀、容器和泵的两端；气路接气管、烟道、竖直方向的烟囱、容器、储气柜、`GasReceiver`、`Atmosphere.GasAcceptor`，以及标签
   `trtr:gas_outlets` 里的设备。用 `setBlock` 直接放管子时自己的属性不会重算，要再调 `Block.updateFromNeighbourShapes`。
 - 甑 `facing`：鹤嘴的朝向，旁边有冷凝器就对着它。烟道 `facing`：清灰门的朝向。
 - 传感器的指针、浮球、比重计按 `power` 分三档显示：0、1～7、8～15。

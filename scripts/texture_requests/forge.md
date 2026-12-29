@@ -1,7 +1,7 @@
 # Texture requests: forge module
 
 Every texture path referenced by the models that `scripts/generate_m3b_forge_data.py` writes. None are painted yet.
-All 16×16. Steel variants reuse the iron texture (the name changes, the sprite does not).
+All 16×16. Steel and blister steel have sprites of their own, painted by `scripts/paint_upgrade_fire_textures.py`.
 
 ## Items (`assets/trtr/textures/item/`)
 
@@ -51,5 +51,3 @@ All 16×16. Steel variants reuse the iron texture (the name changes, the sprite 
 | `trtr:block/iron_anvil_top` | Polished brighter iron working face with a small square hardie hole near one end |
 | `trtr:block/workpiece` | A bar of hot iron: bright orange-yellow centre fading to dull red at the ends |
 | `trtr:block/quench_oil_side` | Fired-clay pot wall, brown, with dark oily drips below the rim |
-| `trtr:block/quench_oil_top` | Clay rim around a dark amber oil surface with a pale highlight |
-| `trtr:block/quench_oil_bottom` | Plain fired-clay base |

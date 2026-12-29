@@ -3,8 +3,8 @@
 Textures are not painted here; every texture path these models reference is listed in
 scripts/texture_requests/forge.md.
 """
-from trtr_gen import (FACING_ROTATION, FACES, block_item_model, drops_self, item_model, lang, shaped, shapeless, tag,
-                      unlock, write)
+from model_kit import Model, Solid, facing_states, item_looks, masonry, plain_states
+from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
 
 KINDS = ['pickaxe', 'axe', 'shovel', 'hoe', 'knife', 'saw', 'file', 'chisel', 'hammer']
 
@@ -34,78 +34,83 @@ for recipe, ingredient in {'forge_hearth': 'minecraft:brick', 'stone_anvil': 'mi
                            'quench_oil': 'crucible'}.items():
     unlock(recipe, ingredient)
 
-# ---- item models
-for name in ['iron_bloom', 'wrought_iron_bar', 'iron_plate', 'iron_pipe', 'iron_nails', 'iron_chain', 'iron_scrap',
-             'carburising_box']:
+# ---- item models. Steel has sprites of its own; com.trtr.forge.ForgeClient reports trtr:steel as 0 iron, 0.5 blister, 1 steel.
+for name in ['iron_bloom', 'iron_scrap', 'carburising_box']:
     item_model(name)
-for name in ['wooden_tongs', 'iron_tongs', 'punch']:
-    item_model(name, parent='minecraft:item/handheld')
+item_looks('wrought_iron_bar', 'steel', {0.5: 'blister_steel_bar', 1: 'steel_bar'})
+for name in ['plate', 'pipe', 'nails', 'chain']:
+    item_looks(f'iron_{name}', 'steel', {0.5: f'steel_{name}'})
+for name in ['wooden_tongs', 'iron_tongs']:  # trtr:holding: 0 empty, 0.5 a cold piece, 1 a glowing one
+    item_looks(name, 'holding', {0.5: f'{name}_cold', 1: f'{name}_hot'}, parent='minecraft:item/handheld')
+item_model('punch', parent='minecraft:item/handheld')
 for kind in KINDS:
-    item_model(f'iron_{kind}_head')
-    item_model(tool_id(kind), parent='minecraft:item/handheld')
+    item_looks(f'iron_{kind}_head', 'steel', {0.5: f'steel_{kind}_head'})
+    item_looks(tool_id(kind), 'steel', {0.5: 'steel_' + tool_id(kind).removeprefix('iron_')}, parent='minecraft:item/handheld')
 
 
 # ---- block models and states
-def element(start, end, textures, cull=None):
-    """textures: face -> texture variable; missing faces use textures['*']."""
-    faces = {face: {'texture': textures.get(face, textures.get('*'))} for face in FACES}
-    for face in cull or []:
-        faces[face]['cullface'] = face
-    return {'from': start, 'to': end, 'faces': faces}
-
-
-def facing_states(name, variants):
-    """variants: state suffix (may be empty) -> model name. The base model faces north."""
-    states = {}
-    for suffix, model in variants.items():
-        for facing, rotation in FACING_ROTATION.items():
-            variant = {'model': f'trtr:block/{model}'}
-            if rotation:
-                variant['y'] = rotation
-            states[f'facing={facing}' + (f',{suffix}' if suffix else '')] = variant
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': states})
+def forge_hearth(lit):
+    """A brick table with a sunken fire pot, an ash pit in front and a low fire back behind."""
+    on = '_lit' if lit else ''
+    looks = masonry('forge_hearth_front', 'forge_hearth_side', f'forge_hearth_top{on}', 'fire/hot_brick' if lit else 'fire/soot_brick')
+    looks['coals'] = {'in_u': f'forge_hearth_top{on}', 'in': 'fire/embers' if lit else 'fire/coals', 'glow': lit}
+    table = Solid(**looks).fill(0, 0, 0, 16, 12, 16, 'wall')
+    table.mouth({(9, 12): (6, 9)}, 3, 'back', 'lining')
+    table.well({(4, 11): (4, 11)}, 2, 'coals', 'lining', height=12)
+    for x, z, w, d in [(5, 5, 3, 2), (9, 7, 2, 3), (6, 9, 2, 2)]:  # coals heaped over the rim
+        table.fill(x, 9, z, x + w, 10 if z != 5 else 11, z + d, 'coals')
+    model = Model('forge_hearth_side').add(table)
+    model.box(0, 12, 13, 16, 16, 16, 'forge_hearth_side', hide='d', u='fire/soot_brick', n='fire/soot_brick')
+    return model
 
 
 for lit in [False, True]:
-    suffix = '_lit' if lit else ''
-    write(f'assets/trtr/models/block/forge_hearth{suffix}.json', {
-        'parent': 'minecraft:block/block',
-        'textures': {'particle': 'trtr:block/forge_hearth_side', 'side': 'trtr:block/forge_hearth_side',
-                     'front': 'trtr:block/forge_hearth_front', 'top': f'trtr:block/forge_hearth_top{suffix}'},
-        'elements': [element([0, 0, 0], [16, 12, 16], {'*': '#side', 'north': '#front', 'up': '#top'}, cull=['down'])]})
+    forge_hearth(lit).write('forge_hearth' + ('_lit' if lit else ''))
 facing_states('forge_hearth', {'lit=false': 'forge_hearth', 'lit=true': 'forge_hearth_lit'})
 block_item_model('forge_hearth')
 
-# The workpiece lying on an anvil: one small glowing bar, shown while the anvil is occupied.
-WORKPIECE = {'*': '#piece'}
+
+def stone_anvil():
+    """A boulder dressed flat on top: wider at the foot, corners knocked off, a worn dish in the face."""
+    look = {'*': 'stone_anvil_side', 'in': 'stone_anvil_side', 'in_u': 'stone_anvil_top', 'd': 'stone_anvil_side'}
+    rock = Solid(rock=look).fill(1, 0, 1, 15, 12, 15, 'rock')
+    for x, z, depth in [(1, 1, 7), (14, 1, 12), (1, 14, 12), (14, 14, 8)]:
+        rock.carve(x, 12 - depth, z, x + 1, 12, z + 1)
+    rock.carve(1, 9, 4, 2, 12, 9).carve(9, 10, 14, 14, 12, 15).carve(3, 8, 1, 6, 12, 2).carve(14, 7, 6, 15, 12, 10)
+    rock.carve(5, 11, 5, 11, 12, 11).carve(6, 11, 4, 10, 12, 12)
+    return Model('stone_anvil_side').add(rock)
+
+
+def iron_anvil():
+    """London pattern: spread foot, narrow waist, square heel with the hardy hole, and a tapering horn."""
+    anvil, iron, face = Model('iron_anvil'), 'iron_anvil', 'iron_anvil_top'
+    anvil.box(2, 0, 2, 14, 2, 14, iron).box(3, 2, 3, 13, 4, 13, iron, hide='d')
+    anvil.box(5, 4, 5, 12, 9, 11, iron, hide='ud').box(4, 4, 4.5, 13, 5, 11.5, iron, hide='d').box(4, 9, 4.5, 14, 11, 11.5, iron, hide='u')
+    anvil.box(5, 11, 3, 16, 16, 13, iron, u=(face, [2, 1, 16, 13]))
+    anvil.box(4, 11, 4, 5, 15, 12, iron)  # the step before the horn
+    for x0, x1, y0, y1, z0, z1 in [(2.5, 4, 11.5, 15, 4.75, 11.25), (1, 2.5, 12.25, 15, 5.75, 10.25), (0, 1, 13, 15, 6.75, 9.25)]:
+        anvil.box(x0, y0, z0, x1, y1, z1, iron, u=(face, [x0, z0, x1, z1]))
+    return anvil
+
+
 for occupied in [False, True]:
     suffix = '_occupied' if occupied else ''
-    stone = [element([1, 0, 1], [15, 12, 15], {'*': '#side', 'up': '#top', 'down': '#top'}, cull=['down'])]
-    iron = [element([2, 0, 2], [14, 4, 14], {'*': '#iron'}, cull=['down']), element([4, 4, 5], [12, 10, 11], {'*': '#iron'}),
-            element([0, 10, 3], [16, 16, 13], {'*': '#iron', 'up': '#face'})]
-    if occupied:
-        stone.append(element([4, 12, 7], [12, 13, 9], WORKPIECE))
-        iron.append(element([4, 16, 7], [12, 17, 9], WORKPIECE))
-    write(f'assets/trtr/models/block/stone_anvil{suffix}.json', {
-        'parent': 'minecraft:block/block',
-        'textures': {'particle': 'trtr:block/stone_anvil_side', 'side': 'trtr:block/stone_anvil_side',
-                     'top': 'trtr:block/stone_anvil_top', 'piece': 'trtr:block/workpiece'},
-        'elements': stone})
-    write(f'assets/trtr/models/block/iron_anvil{suffix}.json', {
-        'parent': 'minecraft:block/block',
-        'textures': {'particle': 'trtr:block/iron_anvil', 'iron': 'trtr:block/iron_anvil',
-                     'face': 'trtr:block/iron_anvil_top', 'piece': 'trtr:block/workpiece'},
-        'elements': iron})
-for name in ['stone_anvil', 'iron_anvil']:
-    facing_states(name, {'occupied=false': name, 'occupied=true': f'{name}_occupied'})
-    block_item_model(name)
+    for name, build, top in [('stone_anvil', stone_anvil, 11), ('iron_anvil', iron_anvil, 16)]:
+        model = build()
+        if occupied:  # a glowing bar lies across the face
+            model.box(4.5, top, 7, 12.5, top + 1.25, 9, 'workpiece', hide='d', glow=True, u=('workpiece', [0, 0, 16, 2]),
+                      n=('workpiece', [0, 4, 16, 5]), s=('workpiece', [0, 4, 16, 5]), e=('workpiece', [0, 0, 2, 1]), w=('workpiece', [0, 0, 2, 1]))
+        model.write(f'{name}{suffix}')
+        facing_states(name, {'occupied=false': name, 'occupied=true': f'{name}_occupied'})
+        block_item_model(name)
 
-write('assets/trtr/models/block/quench_oil.json', {
-    'parent': 'minecraft:block/block',
-    'textures': {'particle': 'trtr:block/quench_oil_side', 'side': 'trtr:block/quench_oil_side',
-                 'top': 'trtr:block/quench_oil_top', 'bottom': 'trtr:block/quench_oil_bottom'},
-    'elements': [element([2, 0, 2], [14, 12, 14], {'*': '#side', 'up': '#top', 'down': '#bottom'}, cull=['down'])]})
-write('assets/trtr/blockstates/quench_oil.json', {'variants': {'': {'model': 'trtr:block/quench_oil'}}})
+pot = Model('quench_oil_side')
+pot.box(3.5, 0, 3.5, 12.5, 1, 12.5, 'quench_oil_side')
+pot.tube('y', 8, 8, 6, 1.5, 0.5, 11, 'quench_oil_side', inner='quench_oil_side', ends='b')
+pot.tube('y', 8, 8, 6.5, 1.75, 10, 12, 'trim:copper')
+pot.box(3.4, 8, 3.4, 12.6, 9, 12.6, 'fire/oil', only='u')
+pot.write('quench_oil')
+plain_states('quench_oil', {'': 'quench_oil'})
 block_item_model('quench_oil')
 
 # ---- loot

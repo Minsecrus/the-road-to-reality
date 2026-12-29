@@ -2,43 +2,47 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "trtr:block/forge_hearth_side",
-    "side": "trtr:block/forge_hearth_side",
-    "front": "trtr:block/forge_hearth_front",
-    "top": "trtr:block/forge_hearth_top"
+    "forge_hearth_side": "trtr:block/forge_hearth_side",
+    "coals": "trtr:block/fire/coals",
+    "soot_brick": "trtr:block/fire/soot_brick",
+    "forge_hearth_top": "trtr:block/forge_hearth_top",
+    "forge_hearth_front": "trtr:block/forge_hearth_front"
   },
   "elements": [
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        12,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#front"
-        },
-        "south": {
-          "texture": "#side"
-        },
-        "east": {
-          "texture": "#side"
-        },
-        "west": {
-          "texture": "#side"
-        },
-        "up": {
-          "texture": "#top"
-        },
-        "down": {
-          "texture": "#side",
-          "cullface": "down"
-        }
-      }
-    }
+    {"from": [0, 0, 0], "to": [0, 12, 16], "faces": {"west": {"texture": "#forge_hearth_side", "cullface": "west"}}},
+    {"from": [5, 10, 5], "to": [5, 11, 7], "faces": {"west": {"texture": "#coals"}}},
+    {"from": [10, 3, 0], "to": [10, 7, 3], "faces": {"west": {"texture": "#soot_brick"}}},
+    {"from": [12, 10, 4], "to": [12, 12, 12], "faces": {"west": {"texture": "#soot_brick"}}},
+    {"from": [4, 10, 4], "to": [4, 12, 12], "faces": {"east": {"texture": "#soot_brick"}}},
+    {"from": [6, 3, 0], "to": [6, 7, 3], "faces": {"east": {"texture": "#soot_brick"}}},
+    {"from": [8, 10, 5], "to": [8, 11, 7], "faces": {"east": {"texture": "#coals"}}},
+    {"from": [16, 0, 0], "to": [16, 12, 16], "faces": {"east": {"texture": "#forge_hearth_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#forge_hearth_side", "cullface": "down"}}},
+    {"from": [6, 7, 0], "to": [10, 7, 3], "faces": {"down": {"texture": "#soot_brick"}}},
+    {"from": [6, 3, 0], "to": [10, 3, 3], "faces": {"up": {"texture": "#soot_brick"}}},
+    {"from": [4, 10, 4], "to": [12, 10, 5], "faces": {"up": {"texture": "#forge_hearth_top"}}},
+    {"from": [4, 10, 5], "to": [5, 10, 12], "faces": {"up": {"texture": "#forge_hearth_top"}}},
+    {"from": [8, 10, 5], "to": [12, 10, 12], "faces": {"up": {"texture": "#forge_hearth_top"}}},
+    {"from": [5, 10, 7], "to": [8, 10, 12], "faces": {"up": {"texture": "#forge_hearth_top"}}},
+    {"from": [5, 11, 5], "to": [8, 11, 7], "faces": {"up": {"texture": "#forge_hearth_top"}}},
+    {"from": [3, 12, 3], "to": [13, 12, 4], "faces": {"up": {"texture": "#soot_brick"}}},
+    {"from": [3, 12, 4], "to": [4, 12, 13], "faces": {"up": {"texture": "#soot_brick"}}},
+    {"from": [12, 12, 4], "to": [13, 12, 13], "faces": {"up": {"texture": "#soot_brick"}}},
+    {"from": [4, 12, 12], "to": [12, 12, 13], "faces": {"up": {"texture": "#soot_brick"}}},
+    {"from": [0, 12, 0], "to": [16, 12, 3], "faces": {"up": {"texture": "#forge_hearth_top"}}},
+    {"from": [0, 12, 3], "to": [3, 12, 16], "faces": {"up": {"texture": "#forge_hearth_top"}}},
+    {"from": [13, 12, 3], "to": [16, 12, 16], "faces": {"up": {"texture": "#forge_hearth_top"}}},
+    {"from": [3, 12, 13], "to": [13, 12, 16], "faces": {"up": {"texture": "#forge_hearth_top"}}},
+    {"from": [0, 0, 0], "to": [16, 3, 0], "faces": {"north": {"texture": "#forge_hearth_front", "cullface": "north"}}},
+    {"from": [0, 3, 0], "to": [6, 12, 0], "faces": {"north": {"texture": "#forge_hearth_front", "cullface": "north"}}},
+    {"from": [10, 3, 0], "to": [16, 12, 0], "faces": {"north": {"texture": "#forge_hearth_front", "cullface": "north"}}},
+    {"from": [6, 7, 0], "to": [10, 12, 0], "faces": {"north": {"texture": "#forge_hearth_front", "cullface": "north"}}},
+    {"from": [6, 3, 3], "to": [10, 7, 3], "faces": {"north": {"texture": "#forge_hearth_front"}}},
+    {"from": [5, 10, 5], "to": [8, 11, 5], "faces": {"north": {"texture": "#coals"}}},
+    {"from": [4, 10, 12], "to": [12, 12, 12], "faces": {"north": {"texture": "#forge_hearth_front"}}},
+    {"from": [4, 10, 4], "to": [12, 12, 4], "faces": {"south": {"texture": "#soot_brick"}}},
+    {"from": [5, 10, 7], "to": [8, 11, 7], "faces": {"south": {"texture": "#coals"}}},
+    {"from": [0, 0, 16], "to": [16, 12, 16], "faces": {"south": {"texture": "#forge_hearth_side", "cullface": "south"}}},
+    {"from": [0, 12, 13], "to": [16, 16, 16], "faces": {"north": {"texture": "#soot_brick"}, "south": {"texture": "#forge_hearth_side", "cullface": "south"}, "east": {"texture": "#forge_hearth_side", "cullface": "east"}, "west": {"texture": "#forge_hearth_side", "cullface": "west"}, "up": {"texture": "#soot_brick", "cullface": "up"}}}
   ]
 }

@@ -1,8 +1,45 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "trtr:block/blast_tuyere_top",
-    "side": "trtr:block/blast_tuyere_side",
-    "front": "trtr:block/blast_tuyere_front"
-  }
+    "particle": "trtr:block/blast_tuyere_side",
+    "blast_tuyere_side": "trtr:block/blast_tuyere_side",
+    "firebrick_soot": "trtr:block/fire/firebrick_soot",
+    "blast_tuyere_top": "trtr:block/blast_tuyere_top",
+    "blast_tuyere_front": "trtr:block/blast_tuyere_front",
+    "trim": "trtr:block/fire/trim",
+    "copper": "trtr:block/fire/copper",
+    "copper_plate": "trtr:block/fire/copper_plate"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 16, 16], "faces": {"west": {"texture": "#blast_tuyere_side", "cullface": "west"}}},
+    {"from": [10, 6, 0], "to": [10, 10, 6], "faces": {"west": {"texture": "#firebrick_soot"}}},
+    {"from": [6, 6, 0], "to": [6, 10, 6], "faces": {"east": {"texture": "#firebrick_soot"}}},
+    {"from": [16, 0, 0], "to": [16, 16, 16], "faces": {"east": {"texture": "#blast_tuyere_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#blast_tuyere_side", "cullface": "down"}}},
+    {"from": [6, 10, 0], "to": [10, 10, 6], "faces": {"down": {"texture": "#firebrick_soot"}}},
+    {"from": [6, 6, 0], "to": [10, 6, 6], "faces": {"up": {"texture": "#firebrick_soot"}}},
+    {"from": [0, 16, 0], "to": [16, 16, 16], "faces": {"up": {"texture": "#blast_tuyere_top", "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 6, 0], "faces": {"north": {"texture": "#blast_tuyere_front", "cullface": "north"}}},
+    {"from": [0, 6, 0], "to": [6, 16, 0], "faces": {"north": {"texture": "#blast_tuyere_front", "cullface": "north"}}},
+    {"from": [10, 6, 0], "to": [16, 16, 0], "faces": {"north": {"texture": "#blast_tuyere_front", "cullface": "north"}}},
+    {"from": [6, 10, 0], "to": [10, 16, 0], "faces": {"north": {"texture": "#blast_tuyere_front", "cullface": "north"}}},
+    {"from": [6, 6, 6], "to": [10, 10, 6], "faces": {"north": {"texture": "#trim", "uv": [0, 8, 4, 12]}}},
+    {"from": [0, 0, 16], "to": [16, 16, 16], "faces": {"south": {"texture": "#blast_tuyere_side", "cullface": "south"}}},
+    {"from": [5.929, 3, -0.75], "to": [10.071, 4.6, 1], "faces": {"north": {"texture": "#copper"}, "up": {"texture": "#copper", "uv": [5.929, 14.25, 10.071, 16]}, "down": {"texture": "#copper", "uv": [5.929, 14.25, 10.071, 16]}}},
+    {"from": [5.929, 11.4, -0.75], "to": [10.071, 13, 1], "faces": {"north": {"texture": "#copper"}, "up": {"texture": "#copper", "uv": [5.929, 14.25, 10.071, 16]}, "down": {"texture": "#copper", "uv": [5.929, 14.25, 10.071, 16]}}},
+    {"from": [3, 5.929, -0.75], "to": [4.6, 10.071, 1], "faces": {"north": {"texture": "#copper"}, "east": {"texture": "#copper", "uv": [14.25, 5.929, 16, 10.071]}, "west": {"texture": "#copper", "uv": [14.25, 5.929, 16, 10.071]}}},
+    {"from": [11.4, 5.929, -0.75], "to": [13, 10.071, 1], "faces": {"north": {"texture": "#copper"}, "east": {"texture": "#copper", "uv": [14.25, 5.929, 16, 10.071]}, "west": {"texture": "#copper", "uv": [14.25, 5.929, 16, 10.071]}}},
+    {"from": [5.929, 3, -0.73], "to": [10.071, 4.6, 0.98], "rotation": {"origin": [8, 8, 0.125], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#copper"}, "up": {"texture": "#copper", "uv": [5.929, 14.29, 10.071, 16]}, "down": {"texture": "#copper", "uv": [5.929, 14.29, 10.071, 16]}}},
+    {"from": [5.929, 11.4, -0.73], "to": [10.071, 13, 0.98], "rotation": {"origin": [8, 8, 0.125], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#copper"}, "up": {"texture": "#copper", "uv": [5.929, 14.29, 10.071, 16]}, "down": {"texture": "#copper", "uv": [5.929, 14.29, 10.071, 16]}}},
+    {"from": [3, 5.929, -0.73], "to": [4.6, 10.071, 0.98], "rotation": {"origin": [8, 8, 0.125], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#copper"}, "east": {"texture": "#copper", "uv": [14.29, 5.929, 16, 10.071]}, "west": {"texture": "#copper", "uv": [14.29, 5.929, 16, 10.071]}}},
+    {"from": [11.4, 5.929, -0.73], "to": [13, 10.071, 0.98], "rotation": {"origin": [8, 8, 0.125], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#copper"}, "east": {"texture": "#copper", "uv": [14.29, 5.929, 16, 10.071]}, "west": {"texture": "#copper", "uv": [14.29, 5.929, 16, 10.071]}}},
+    {"from": [6.509, 4.4, -0.25], "to": [9.491, 5.6, 1.5], "faces": {"north": {"texture": "#copper_plate"}, "up": {"texture": "#copper_plate", "uv": [6.509, 14.25, 9.491, 16]}, "down": {"texture": "#copper_plate", "uv": [6.509, 14.25, 9.491, 16]}}},
+    {"from": [6.509, 10.4, -0.25], "to": [9.491, 11.6, 1.5], "faces": {"north": {"texture": "#copper_plate"}, "up": {"texture": "#copper_plate", "uv": [6.509, 14.25, 9.491, 16]}, "down": {"texture": "#copper_plate", "uv": [6.509, 14.25, 9.491, 16]}}},
+    {"from": [4.4, 6.509, -0.25], "to": [5.6, 9.491, 1.5], "faces": {"north": {"texture": "#copper_plate"}, "east": {"texture": "#copper_plate", "uv": [14.25, 6.509, 16, 9.491]}, "west": {"texture": "#copper_plate", "uv": [14.25, 6.509, 16, 9.491]}}},
+    {"from": [10.4, 6.509, -0.25], "to": [11.6, 9.491, 1.5], "faces": {"north": {"texture": "#copper_plate"}, "east": {"texture": "#copper_plate", "uv": [14.25, 6.509, 16, 9.491]}, "west": {"texture": "#copper_plate", "uv": [14.25, 6.509, 16, 9.491]}}},
+    {"from": [6.509, 4.4, -0.23], "to": [9.491, 5.6, 1.48], "rotation": {"origin": [8, 8, 0.625], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#copper_plate"}, "up": {"texture": "#copper_plate", "uv": [6.509, 14.29, 9.491, 16]}, "down": {"texture": "#copper_plate", "uv": [6.509, 14.29, 9.491, 16]}}},
+    {"from": [6.509, 10.4, -0.23], "to": [9.491, 11.6, 1.48], "rotation": {"origin": [8, 8, 0.625], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#copper_plate"}, "up": {"texture": "#copper_plate", "uv": [6.509, 14.29, 9.491, 16]}, "down": {"texture": "#copper_plate", "uv": [6.509, 14.29, 9.491, 16]}}},
+    {"from": [4.4, 6.509, -0.23], "to": [5.6, 9.491, 1.48], "rotation": {"origin": [8, 8, 0.625], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#copper_plate"}, "east": {"texture": "#copper_plate", "uv": [14.29, 6.509, 16, 9.491]}, "west": {"texture": "#copper_plate", "uv": [14.29, 6.509, 16, 9.491]}}},
+    {"from": [10.4, 6.509, -0.23], "to": [11.6, 9.491, 1.48], "rotation": {"origin": [8, 8, 0.625], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#copper_plate"}, "east": {"texture": "#copper_plate", "uv": [14.29, 6.509, 16, 9.491]}, "west": {"texture": "#copper_plate", "uv": [14.29, 6.509, 16, 9.491]}}}
+  ]
 }

@@ -2,6 +2,7 @@ package com.trtr.block;
 
 import com.trtr.TRTRItems;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -10,11 +11,14 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -25,24 +29,31 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class DryingRackBlock extends Block {
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 3);
     public static final int DRYING_STEP_TICKS = 300;
-    private static final VoxelShape SHAPE = Shapes.or(
-            Block.box(1, 0, 6, 3, 16, 10), Block.box(13, 0, 6, 15, 16, 10),
-            Block.box(1, 13, 6, 15, 16, 10));
-    private static final VoxelShape LOADED_SHAPE = Shapes.or(SHAPE, Block.box(3, 4, 7, 13, 13, 9));
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    private static final VoxelShape FRAME = Shapes.or(
+            Block.box(1, 0, 7, 3, 16, 9), Block.box(13, 0, 7, 15, 16, 9),
+            Block.box(0, 1, 6, 16, 3, 9), Block.box(0, 13, 6, 16, 15, 9));
+    private static final FacingShapes SHAPE = FacingShapes.of(FRAME);
+    private static final FacingShapes LOADED_SHAPE = FacingShapes.of(Shapes.or(FRAME, Block.box(3, 2, 7, 13, 14, 8)));
 
     public DryingRackBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(STAGE, 0));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(STAGE, 0));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(STAGE);
+        builder.add(FACING, STAGE);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(STAGE) == 0 ? SHAPE : LOADED_SHAPE;
+        return (state.getValue(STAGE) == 0 ? SHAPE : LOADED_SHAPE).get(state.getValue(FACING));
     }
 
     @Override

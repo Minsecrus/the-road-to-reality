@@ -2,5 +2,13 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "trtr:item/forging_hammer"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:steel": 0.5
+      },
+      "model": "trtr:item/steel_forging_hammer"
+    }
+  ]
 }

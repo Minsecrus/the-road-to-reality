@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "minecraft:block/tuff"
+    "all": "trtr:block/soft_rock"
   }
 }

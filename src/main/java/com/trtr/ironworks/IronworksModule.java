@@ -55,6 +55,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -75,7 +76,7 @@ public final class IronworksModule {
     }
 
     private static BlockBehaviour.Properties furnace(MapColor color) {
-        return stone(color, 2.5F).lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0);
+        return stone(color, 2.5F).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0);
     }
 
     private static BlockBehaviour.Properties iron() {
@@ -112,15 +113,18 @@ public final class IronworksModule {
     public static final DeferredItem<Item> COKE = item("coke");
     public static final DeferredBlock<CoalHeapBlock> COAL_HEAP = block("coal_heap",
             () -> new CoalHeapBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0F)
-                    .sound(SoundType.GRAVEL).lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 7 : 0)));
-    public static final DeferredBlock<Block> COKED_HEAP = TRTRBlocks.BLOCKS.registerSimpleBlock("coked_heap",
-            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.0F).sound(SoundType.GRAVEL));
+                    .sound(SoundType.GRAVEL).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 7 : 0)));
+    public static final DeferredBlock<Block> COKED_HEAP = TRTRBlocks.BLOCKS.register("coked_heap",
+            () -> new CokedHeapBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.0F).sound(SoundType.GRAVEL)
+                    .noOcclusion()));
     public static final DeferredItem<net.minecraft.world.item.BlockItem> COKED_HEAP_ITEM =
             TRTRItems.ITEMS.registerSimpleBlockItem(COKED_HEAP);
     public static final DeferredBlock<FurnaceCoreBlock> BEEHIVE_OVEN = block("beehive_oven",
-            () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), () -> IronworksModule.COKE_OVEN_ENTITY.get()));
+            () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), Outlines.BEEHIVE_OVEN,
+                    () -> IronworksModule.COKE_OVEN_ENTITY.get()));
     public static final DeferredBlock<FurnaceCoreBlock> BYPRODUCT_OVEN = block("byproduct_oven",
-            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW), () -> IronworksModule.COKE_OVEN_ENTITY.get()));
+            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW), Outlines.BYPRODUCT_OVEN,
+                    () -> IronworksModule.COKE_OVEN_ENTITY.get()));
 
     // ---- refractories
     public static final DeferredItem<Item> RAW_SILICA_BRICK = item("raw_silica_brick");
@@ -139,20 +143,21 @@ public final class IronworksModule {
     public static final DeferredItem<Item> SPIEGELEISEN = item("spiegeleisen");
     public static final DeferredItem<Item> BLAST_FURNACE_SLAG = item("blast_furnace_slag");
     public static final DeferredBlock<FurnaceCoreBlock> BLAST_FURNACE_HEARTH = block("blast_furnace_hearth",
-            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW), () -> IronworksModule.BLAST_FURNACE_ENTITY.get()));
+            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW), Outlines.BLAST_FURNACE_HEARTH,
+                    () -> IronworksModule.BLAST_FURNACE_ENTITY.get()));
     public static final DeferredBlock<FurnacePartBlock> BLAST_TUYERE = block("blast_tuyere",
-            () -> new FurnacePartBlock(stone(MapColor.METAL, 3.0F), FurnacePartBlock.Part.TUYERE));
+            () -> new FurnacePartBlock(stone(MapColor.METAL, 3.0F).noOcclusion(), FurnacePartBlock.Part.TUYERE));
     public static final DeferredBlock<FurnacePartBlock> IRON_TAP_HOLE = block("iron_tap_hole",
-            () -> new FurnacePartBlock(stone(MapColor.TERRACOTTA_YELLOW, 3.0F), FurnacePartBlock.Part.TAP_HOLE));
+            () -> new FurnacePartBlock(stone(MapColor.TERRACOTTA_YELLOW, 3.0F).noOcclusion(), FurnacePartBlock.Part.TAP_HOLE));
     public static final DeferredBlock<FurnacePartBlock> SLAG_NOTCH = block("slag_notch",
-            () -> new FurnacePartBlock(stone(MapColor.TERRACOTTA_YELLOW, 3.0F), FurnacePartBlock.Part.SLAG_NOTCH));
+            () -> new FurnacePartBlock(stone(MapColor.TERRACOTTA_YELLOW, 3.0F).noOcclusion(), FurnacePartBlock.Part.SLAG_NOTCH));
     public static final DeferredBlock<FurnacePartBlock> CHARGING_BELL = block("charging_bell",
             () -> new FurnacePartBlock(iron().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 14 : 0),
                     FurnacePartBlock.Part.BELL));
     public static final DeferredBlock<DeviceBlock> HOT_BLAST_STOVE = block("hot_blast_stove",
-            () -> new DeviceBlock(furnace(MapColor.COLOR_RED), HotBlastStoveBlockEntity::new, false));
+            () -> new DeviceBlock(furnace(MapColor.COLOR_RED), Outlines.HOT_BLAST_STOVE, HotBlastStoveBlockEntity::new, false));
     public static final DeferredBlock<MachineBlock> PISTON_BLOWER = block("piston_blower",
-            () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), PistonBlowerBlockEntity::new));
+            () -> new FacingMachineBlock(iron(), Outlines.PISTON_BLOWER, false, PistonBlowerBlockEntity::new));
 
     // ---- founding
     public static final DeferredItem<Item> MOLDING_SAND = item("molding_sand");
@@ -168,8 +173,8 @@ public final class IronworksModule {
     public static final DeferredItem<Item> ROUGH_CYLINDER = item("rough_cylinder");
     public static final DeferredItem<Item> MACHINE_FRAME = item("machine_frame");
     public static final DeferredBlock<DeviceBlock> SAND_BED = block("sand_bed",
-            () -> new DeviceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.SAND)
-                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 9 : 0), SandBedBlockEntity::new, false));
+            () -> new DeviceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.SAND).noOcclusion()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 9 : 0), Outlines.SAND_BED, SandBedBlockEntity::new, false));
     /** 砂型或木模上的铸件种类（CastIron.Casting 的 key）。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> MOLD_KIND =
             TRTRComponents.COMPONENTS.registerComponentType("sand_mold_kind",
@@ -183,46 +188,48 @@ public final class IronworksModule {
     public static final DeferredItem<Item> SAMPLING_SPOON = TRTRItems.ITEMS.registerItem("sampling_spoon", Item::new,
             new Item.Properties().stacksTo(1));
     public static final DeferredBlock<FurnaceCoreBlock> PUDDLING_FURNACE = block("puddling_furnace",
-            () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), () -> IronworksModule.PUDDLING_FURNACE_ENTITY.get()));
+            () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), Outlines.PUDDLING_FURNACE,
+                    () -> IronworksModule.PUDDLING_FURNACE_ENTITY.get()));
     public static final DeferredBlock<FurnaceCoreBlock> CRUCIBLE_STEEL_FURNACE = block("crucible_steel_furnace",
-            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW),
+            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW), Outlines.CRUCIBLE_STEEL_FURNACE,
                     () -> IronworksModule.CRUCIBLE_STEEL_ENTITY.get()));
     public static final DeferredBlock<DeviceBlock> ACID_CONVERTER = block("acid_converter",
             () -> new DeviceBlock(iron().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 15 : 0),
-                    ConverterBlockEntity::new, false));
+                    Outlines.CONVERTER, ConverterBlockEntity::new, false));
     public static final DeferredBlock<DeviceBlock> BASIC_CONVERTER = block("basic_converter",
             () -> new DeviceBlock(iron().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 15 : 0),
-                    ConverterBlockEntity::new, false));
+                    Outlines.CONVERTER, ConverterBlockEntity::new, false));
     public static final DeferredBlock<FurnaceCoreBlock> OPEN_HEARTH = block("open_hearth",
-            () -> new FurnaceCoreBlock(furnace(MapColor.QUARTZ), () -> IronworksModule.OPEN_HEARTH_ENTITY.get()));
+            () -> new FurnaceCoreBlock(furnace(MapColor.QUARTZ), Outlines.OPEN_HEARTH,
+                    () -> IronworksModule.OPEN_HEARTH_ENTITY.get()));
 
     // ---- rolling
     public static final DeferredItem<Item> ANGLE_IRON = item("angle_iron");
     public static final DeferredItem<Item> I_BEAM = item("i_beam");
     public static final DeferredItem<Item> STEEL_RAIL = item("steel_rail");
     public static final DeferredBlock<MachineBlock> ROLLING_MILL = block("rolling_mill",
-            () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), RollingMillBlockEntity::new));
+            () -> new FacingMachineBlock(iron(), Outlines.ROLLING_MILL, true, RollingMillBlockEntity::new));
 
     // ---- steam
     public static final DeferredItem<Item> SAFETY_VALVE = item("safety_valve");
     public static final DeferredItem<Item> PRESSURE_GAUGE = item("pressure_gauge");
     public static final DeferredItem<Item> WATER_GAUGE = item("water_gauge");
-    public static final DeferredBlock<DeviceBlock> COPPER_BOILER = boiler("copper_boiler");
-    public static final DeferredBlock<DeviceBlock> IRON_BOILER = boiler("iron_boiler");
-    public static final DeferredBlock<DeviceBlock> STEEL_BOILER = boiler("steel_boiler");
-    public static final DeferredBlock<MachineBlock> ATMOSPHERIC_ENGINE = engine("atmospheric_engine");
-    public static final DeferredBlock<MachineBlock> WATT_ENGINE = engine("watt_engine");
-    public static final DeferredBlock<MachineBlock> HIGH_PRESSURE_ENGINE = engine("high_pressure_engine");
-    public static final DeferredBlock<MachineBlock> COMPOUND_ENGINE = engine("compound_engine");
-    public static final DeferredBlock<MachineBlock> STEAM_TURBINE = engine("steam_turbine");
+    public static final DeferredBlock<DeviceBlock> COPPER_BOILER = boiler("copper_boiler", Outlines.COPPER_BOILER);
+    public static final DeferredBlock<DeviceBlock> IRON_BOILER = boiler("iron_boiler", Outlines.IRON_BOILER);
+    public static final DeferredBlock<DeviceBlock> STEEL_BOILER = boiler("steel_boiler", Outlines.STEEL_BOILER);
+    public static final DeferredBlock<MachineBlock> ATMOSPHERIC_ENGINE = engine("atmospheric_engine", Outlines.ATMOSPHERIC_ENGINE);
+    public static final DeferredBlock<MachineBlock> WATT_ENGINE = engine("watt_engine", Outlines.WATT_ENGINE);
+    public static final DeferredBlock<MachineBlock> HIGH_PRESSURE_ENGINE = engine("high_pressure_engine", Outlines.HIGH_PRESSURE_ENGINE);
+    public static final DeferredBlock<MachineBlock> COMPOUND_ENGINE = engine("compound_engine", Outlines.COMPOUND_ENGINE);
+    public static final DeferredBlock<MachineBlock> STEAM_TURBINE = engine("steam_turbine", Outlines.STEAM_TURBINE);
 
-    private static DeferredBlock<DeviceBlock> boiler(String name) {
+    private static DeferredBlock<DeviceBlock> boiler(String name, VoxelShape north) {
         return block(name, () -> new DeviceBlock(iron().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 10 : 0),
-                BoilerBlockEntity::new, true));
+                north, BoilerBlockEntity::new, true));
     }
 
-    private static DeferredBlock<MachineBlock> engine(String name) {
-        return block(name, () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), SteamEngineBlockEntity::new));
+    private static DeferredBlock<MachineBlock> engine(String name, VoxelShape north) {
+        return block(name, () -> new FacingMachineBlock(iron(), north, true, SteamEngineBlockEntity::new));
     }
 
     // ---- machine tools
@@ -236,15 +243,14 @@ public final class IronworksModule {
     public static final DeferredItem<Item> MACHINED_FRAME = item("machined_frame");
     public static final DeferredItem<Item> BEARING = item("bearing");
     public static final DeferredItem<Item> VALVE_GEAR = item("valve_gear");
-    public static final DeferredBlock<MachineBlock> TREADLE_LATHE = tool("treadle_lathe", true);
-    public static final DeferredBlock<MachineBlock> BORING_MILL = tool("boring_mill", false);
-    public static final DeferredBlock<MachineBlock> SCREW_LATHE = tool("screw_lathe", false);
-    public static final DeferredBlock<MachineBlock> PLANER = tool("planer", false);
-    public static final DeferredBlock<MachineBlock> GRINDER = tool("grinder", false);
+    public static final DeferredBlock<MachineBlock> TREADLE_LATHE = tool("treadle_lathe", true, Outlines.TREADLE_LATHE);
+    public static final DeferredBlock<MachineBlock> BORING_MILL = tool("boring_mill", false, Outlines.BORING_MILL);
+    public static final DeferredBlock<MachineBlock> SCREW_LATHE = tool("screw_lathe", false, Outlines.SCREW_LATHE);
+    public static final DeferredBlock<MachineBlock> PLANER = tool("planer", false, Outlines.PLANER);
+    public static final DeferredBlock<MachineBlock> GRINDER = tool("grinder", false, Outlines.GRINDER);
 
-    private static DeferredBlock<MachineBlock> tool(String name, boolean wooden) {
-        return block(name, () -> new MachineBlock(wooden ? wood() : iron(), Block.box(0, 0, 0, 16, 14, 16),
-                MachineToolBlockEntity::new));
+    private static DeferredBlock<MachineBlock> tool(String name, boolean wooden, VoxelShape north) {
+        return block(name, () -> new FacingMachineBlock(wooden ? wood() : iron(), north, true, MachineToolBlockEntity::new));
     }
 
     // ---- block entities

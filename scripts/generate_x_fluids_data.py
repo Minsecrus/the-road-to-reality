@@ -373,7 +373,7 @@ tag('block', 'gas_outlets', [{'id': f'trtr:{name}', 'required': False} for name 
     'condenser', 'charging_bell', 'beehive_oven', 'byproduct_oven', 'gas_producer', 'rotary_kiln', 'ammonia_condenser',
     'ammonia_converter', 'water_electrolyser', 'diaphragm_cell', 'mercury_cell', 'downs_cell', 'magnesium_cell',
     'hall_heroult_cell', 'zinc_electrowinning_cell', 'resistance_furnace', 'arc_furnace', 'cupellation_hearth', 'lead_pan',
-    'zinc_retort', 'lead_retort']])
+    'zinc_retort', 'lead_retort', 'sulfur_burner', 'bell_jar']])
 
 # ---- recipes (crafting table)
 LEAD = '#c:ingots/lead'

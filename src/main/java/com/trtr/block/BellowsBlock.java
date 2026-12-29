@@ -20,12 +20,15 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** 皮风箱（docs/012）：出风口朝向坩埚炉，右键压一次给 5 秒鼓风。 */
 public class BellowsBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 10, 15);
+    /** 上板在风嘴一头铰接，往后翘起。 */
+    private static final FacingShapes SHAPE = FacingShapes.of(Shapes.or(Block.box(2, 0, 2, 14, 5, 16),
+            Block.box(2, 5, 6, 14, 8, 16), Block.box(2, 8, 11, 14, 10, 16), Block.box(5, 1, 0, 11, 5, 2)));
     private static final float EXHAUSTION = 0.1F;
 
     public BellowsBlock(Properties properties) {
@@ -46,7 +49,7 @@ public class BellowsBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return SHAPE.get(state.getValue(FACING));
     }
 
     @Override

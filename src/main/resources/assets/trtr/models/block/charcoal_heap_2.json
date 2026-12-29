@@ -2,41 +2,63 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "trtr:block/charcoal_heap",
-    "all": "trtr:block/charcoal_heap"
+    "charcoal_heap": "trtr:block/charcoal_heap"
   },
   "elements": [
-    {
-      "from": [
-        0,
-        0,
-        0
-      ],
-      "to": [
-        16,
-        11,
-        16
-      ],
-      "faces": {
-        "north": {
-          "texture": "#all"
-        },
-        "south": {
-          "texture": "#all"
-        },
-        "east": {
-          "texture": "#all"
-        },
-        "west": {
-          "texture": "#all"
-        },
-        "up": {
-          "texture": "#all"
-        },
-        "down": {
-          "texture": "#all",
-          "cullface": "down"
-        }
-      }
-    }
+    {"from": [0, 0, 0], "to": [0, 8, 16], "faces": {"west": {"texture": "#charcoal_heap", "cullface": "west"}}},
+    {"from": [1, 8, 1], "to": [1, 9, 15], "faces": {"west": {"texture": "#charcoal_heap"}}},
+    {"from": [1, 9, 2], "to": [1, 10, 5], "faces": {"west": {"texture": "#charcoal_heap"}}},
+    {"from": [2, 9, 5], "to": [2, 10, 15], "faces": {"west": {"texture": "#charcoal_heap"}}},
+    {"from": [4, 10, 4], "to": [4, 11, 12], "faces": {"west": {"texture": "#charcoal_heap"}}},
+    {"from": [6, 8, 0], "to": [6, 10, 1], "faces": {"west": {"texture": "#charcoal_heap"}}},
+    {"from": [6, 9, 1], "to": [6, 10, 2], "faces": {"west": {"texture": "#charcoal_heap"}}},
+    {"from": [11, 9, 1], "to": [11, 10, 2], "faces": {"west": {"texture": "#charcoal_heap"}}},
+    {"from": [6, 9, 14], "to": [6, 10, 15], "faces": {"east": {"texture": "#charcoal_heap"}}},
+    {"from": [9, 8, 0], "to": [9, 10, 1], "faces": {"east": {"texture": "#charcoal_heap"}}},
+    {"from": [9, 9, 1], "to": [9, 10, 2], "faces": {"east": {"texture": "#charcoal_heap"}}},
+    {"from": [12, 10, 4], "to": [12, 11, 12], "faces": {"east": {"texture": "#charcoal_heap"}}},
+    {"from": [14, 9, 4], "to": [14, 10, 10], "faces": {"east": {"texture": "#charcoal_heap"}}},
+    {"from": [15, 8, 1], "to": [15, 10, 4], "faces": {"east": {"texture": "#charcoal_heap"}}},
+    {"from": [15, 8, 4], "to": [15, 9, 15], "faces": {"east": {"texture": "#charcoal_heap"}}},
+    {"from": [15, 9, 10], "to": [15, 10, 14], "faces": {"east": {"texture": "#charcoal_heap"}}},
+    {"from": [16, 0, 0], "to": [16, 8, 16], "faces": {"east": {"texture": "#charcoal_heap", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#charcoal_heap", "cullface": "down"}}},
+    {"from": [0, 8, 0], "to": [6, 8, 1], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [9, 8, 0], "to": [16, 8, 1], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [0, 8, 1], "to": [1, 8, 16], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [15, 8, 1], "to": [16, 8, 16], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [1, 8, 15], "to": [15, 8, 16], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [1, 9, 1], "to": [6, 9, 2], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [9, 9, 1], "to": [11, 9, 2], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [14, 9, 4], "to": [15, 9, 10], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [1, 9, 5], "to": [2, 9, 15], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [6, 9, 14], "to": [15, 9, 15], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [6, 10, 0], "to": [9, 10, 4], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [11, 10, 1], "to": [15, 10, 4], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [1, 10, 2], "to": [6, 10, 4], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [9, 10, 2], "to": [11, 10, 4], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [1, 10, 4], "to": [4, 10, 5], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [12, 10, 4], "to": [14, 10, 14], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [2, 10, 5], "to": [4, 10, 15], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [14, 10, 10], "to": [15, 10, 14], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [4, 10, 12], "to": [12, 10, 14], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [4, 10, 14], "to": [6, 10, 15], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [4, 11, 4], "to": [12, 11, 12], "faces": {"up": {"texture": "#charcoal_heap"}}},
+    {"from": [0, 0, 0], "to": [16, 8, 0], "faces": {"north": {"texture": "#charcoal_heap", "cullface": "north"}}},
+    {"from": [6, 8, 0], "to": [9, 10, 0], "faces": {"north": {"texture": "#charcoal_heap", "cullface": "north"}}},
+    {"from": [1, 8, 1], "to": [6, 9, 1], "faces": {"north": {"texture": "#charcoal_heap"}}},
+    {"from": [9, 8, 1], "to": [15, 9, 1], "faces": {"north": {"texture": "#charcoal_heap"}}},
+    {"from": [11, 9, 1], "to": [15, 10, 1], "faces": {"north": {"texture": "#charcoal_heap"}}},
+    {"from": [1, 9, 2], "to": [6, 10, 2], "faces": {"north": {"texture": "#charcoal_heap"}}},
+    {"from": [9, 9, 2], "to": [11, 10, 2], "faces": {"north": {"texture": "#charcoal_heap"}}},
+    {"from": [4, 10, 4], "to": [12, 11, 4], "faces": {"north": {"texture": "#charcoal_heap"}}},
+    {"from": [14, 9, 10], "to": [15, 10, 10], "faces": {"north": {"texture": "#charcoal_heap"}}},
+    {"from": [14, 9, 4], "to": [15, 10, 4], "faces": {"south": {"texture": "#charcoal_heap"}}},
+    {"from": [1, 9, 5], "to": [2, 10, 5], "faces": {"south": {"texture": "#charcoal_heap"}}},
+    {"from": [4, 10, 12], "to": [12, 11, 12], "faces": {"south": {"texture": "#charcoal_heap"}}},
+    {"from": [6, 9, 14], "to": [15, 10, 14], "faces": {"south": {"texture": "#charcoal_heap"}}},
+    {"from": [1, 8, 15], "to": [15, 9, 15], "faces": {"south": {"texture": "#charcoal_heap"}}},
+    {"from": [2, 9, 15], "to": [6, 10, 15], "faces": {"south": {"texture": "#charcoal_heap"}}},
+    {"from": [0, 0, 16], "to": [16, 8, 16], "faces": {"south": {"texture": "#charcoal_heap", "cullface": "south"}}}
   ]
 }

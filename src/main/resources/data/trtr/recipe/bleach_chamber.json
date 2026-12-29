@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "L L",
+    "PPP"
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:lead_sheet"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:bleach_chamber",
+    "count": 1
+  }
+}

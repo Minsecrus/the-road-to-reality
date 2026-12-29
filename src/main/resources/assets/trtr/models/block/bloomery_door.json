@@ -1,8 +1,36 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "trtr:block/bloomery_top",
-    "side": "trtr:block/bloomery_side",
-    "front": "trtr:block/bloomery_door_front"
-  }
+    "particle": "trtr:block/bloomery_side",
+    "bloomery_side": "trtr:block/bloomery_side",
+    "soot_brick": "trtr:block/fire/soot_brick",
+    "bloomery_top": "trtr:block/bloomery_top",
+    "bloomery_door_front": "trtr:block/bloomery_door_front",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 16, 16], "faces": {"west": {"texture": "#bloomery_side", "cullface": "west"}}},
+    {"from": [3, 5, 1], "to": [3, 12, 2], "faces": {"west": {"texture": "#bloomery_side"}}},
+    {"from": [12, 3, 0], "to": [12, 13, 2], "faces": {"west": {"texture": "#soot_brick"}}},
+    {"from": [2, 3, 0], "to": [2, 13, 2], "faces": {"east": {"texture": "#soot_brick"}}},
+    {"from": [11, 5, 1], "to": [11, 12, 2], "faces": {"east": {"texture": "#bloomery_side"}}},
+    {"from": [16, 0, 0], "to": [16, 16, 16], "faces": {"east": {"texture": "#bloomery_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#bloomery_side", "cullface": "down"}}},
+    {"from": [3, 5, 1], "to": [11, 5, 2], "faces": {"down": {"texture": "#bloomery_side"}}},
+    {"from": [2, 13, 0], "to": [12, 13, 2], "faces": {"down": {"texture": "#soot_brick"}}},
+    {"from": [2, 3, 0], "to": [12, 3, 2], "faces": {"up": {"texture": "#soot_brick"}}},
+    {"from": [3, 12, 1], "to": [11, 12, 2], "faces": {"up": {"texture": "#bloomery_top"}}},
+    {"from": [0, 16, 0], "to": [16, 16, 16], "faces": {"up": {"texture": "#bloomery_top", "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 3, 0], "faces": {"north": {"texture": "#bloomery_door_front", "cullface": "north"}}},
+    {"from": [0, 3, 0], "to": [2, 16, 0], "faces": {"north": {"texture": "#bloomery_door_front", "cullface": "north"}}},
+    {"from": [12, 3, 0], "to": [16, 16, 0], "faces": {"north": {"texture": "#bloomery_door_front", "cullface": "north"}}},
+    {"from": [2, 13, 0], "to": [12, 16, 0], "faces": {"north": {"texture": "#bloomery_door_front", "cullface": "north"}}},
+    {"from": [3, 5, 1], "to": [11, 12, 1], "faces": {"north": {"texture": "#bloomery_door_front"}}},
+    {"from": [2, 3, 2], "to": [12, 5, 2], "faces": {"north": {"texture": "#bloomery_door_front"}}},
+    {"from": [2, 5, 2], "to": [3, 13, 2], "faces": {"north": {"texture": "#bloomery_door_front"}}},
+    {"from": [11, 5, 2], "to": [12, 13, 2], "faces": {"north": {"texture": "#bloomery_door_front"}}},
+    {"from": [3, 12, 2], "to": [11, 13, 2], "faces": {"north": {"texture": "#bloomery_door_front"}}},
+    {"from": [0, 0, 16], "to": [16, 16, 16], "faces": {"south": {"texture": "#bloomery_side", "cullface": "south"}}},
+    {"from": [6, 7, 0], "to": [8, 9, 1], "faces": {"north": {"texture": "#trim", "uv": [8, 0, 10, 2], "cullface": "north"}, "east": {"texture": "#trim", "uv": [8, 0, 9, 2]}, "west": {"texture": "#trim", "uv": [8, 0, 9, 2]}, "up": {"texture": "#trim", "uv": [8, 0, 10, 1]}, "down": {"texture": "#trim", "uv": [8, 0, 10, 1]}}}
+  ]
 }
