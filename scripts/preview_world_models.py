@@ -34,8 +34,6 @@ SIZE, SCALE = 208, 8.6
 SHADE = {'up': 1.0, 'down': 0.5, 'north': 0.8, 'south': 0.8, 'east': 0.6, 'west': 0.6}
 NORMAL = {'up': (0, 1, 0), 'down': (0, -1, 0), 'north': (0, 0, -1), 'south': (0, 0, 1), 'east': (1, 0, 0), 'west': (-1, 0, 0)}
 
-FLAT = ['minecraft:item/generated', 'minecraft:builtin/generated', 'builtin/generated', 'item/generated']
-
 
 def split(name: str) -> tuple[str, str]:
     return tuple(name.split(':', 1)) if ':' in name else ('minecraft', name)
@@ -325,6 +323,13 @@ SHEETS: dict[str, list[str]] = {
               'float_switch[facing=down,power=0]', 'float_switch[facing=down,power=15]', 'hydrometer_switch[facing=south,power=0]',
               'hydrometer_switch[facing=south,power=15]', 'pressure_switch[facing=south,power=0]', 'pressure_switch[facing=south,power=3]',
               'pressure_switch[facing=down,power=15]', 'item/valve'],
+    'life': ['tapped_spruce_log[facing=north,ready=true]', 'quern', 'bark_box', 'wicker_basket', 'boiling_pit', 'boiling_pit[water=4]',
+             'lean_to[facing=north]', 'grass_bed[facing=north]', 'meat_rack[facing=north,stage=0]', 'meat_rack[facing=north,stage=1]',
+             'meat_rack[facing=north,stage=3,smoked=true]', 'clay_pot', 'brick_oven[facing=north,loaves=0]',
+             'brick_oven[facing=north,loaves=8,lit=true]', 'brick_oven[facing=north,loaves=3,lit=false,baked=true]', 'manure_pen',
+             'tanning_pit', 'hand_loom[facing=north,fill=0]', 'hand_loom[facing=north,fill=2]', 'hand_loom[facing=north,fill=4]',
+             'oil_press[facing=north,fill=0]', 'oil_press[facing=north,fill=2]', 'oil_press[facing=north,fill=4]',
+             'oil_lamp[lit=false]', 'oil_lamp[lit=true]', 'tallow_candle', 'barley[age=7]', 'flax[age=7]'],
 }
 
 

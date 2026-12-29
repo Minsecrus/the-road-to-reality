@@ -1,41 +1,382 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "all": "trtr:block/tallow_candle",
+    "wax": "trtr:block/tallow_candle",
+    "flame": "trtr:block/lamp_flame",
     "particle": "trtr:block/tallow_candle"
   },
   "elements": [
     {
       "from": [
-        6,
+        5,
         0,
-        6
+        5
       ],
       "to": [
-        10,
-        9,
-        10
+        11,
+        1,
+        11
       ],
       "faces": {
         "north": {
-          "texture": "#all"
+          "uv": [
+            8,
+            0,
+            14,
+            1
+          ],
+          "texture": "#wax"
         },
         "south": {
-          "texture": "#all"
+          "uv": [
+            8,
+            0,
+            14,
+            1
+          ],
+          "texture": "#wax"
         },
         "east": {
-          "texture": "#all"
+          "uv": [
+            8,
+            0,
+            14,
+            1
+          ],
+          "texture": "#wax"
         },
         "west": {
-          "texture": "#all"
+          "uv": [
+            8,
+            0,
+            14,
+            1
+          ],
+          "texture": "#wax"
         },
         "up": {
-          "texture": "#all"
+          "uv": [
+            8,
+            2,
+            16,
+            10
+          ],
+          "texture": "#wax"
         },
         "down": {
-          "texture": "#all"
+          "uv": [
+            8,
+            2,
+            16,
+            10
+          ],
+          "texture": "#wax",
+          "cullface": "down"
         }
       }
+    },
+    {
+      "from": [
+        6.5,
+        1,
+        6.5
+      ],
+      "to": [
+        9.5,
+        7,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ],
+          "texture": "#wax"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ],
+          "texture": "#wax"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ],
+          "texture": "#wax"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            4,
+            7
+          ],
+          "texture": "#wax"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            8,
+            4
+          ],
+          "texture": "#wax"
+        }
+      }
+    },
+    {
+      "from": [
+        9.5,
+        1,
+        7.5
+      ],
+      "to": [
+        10,
+        4,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            4,
+            1,
+            7
+          ],
+          "texture": "#wax"
+        },
+        "south": {
+          "uv": [
+            0,
+            4,
+            1,
+            7
+          ],
+          "texture": "#wax"
+        },
+        "east": {
+          "uv": [
+            0,
+            4,
+            1,
+            7
+          ],
+          "texture": "#wax"
+        },
+        "up": {
+          "uv": [
+            0,
+            4,
+            1,
+            7
+          ],
+          "texture": "#wax"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        1,
+        7
+      ],
+      "to": [
+        6.5,
+        5,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            3,
+            3,
+            7
+          ],
+          "texture": "#wax"
+        },
+        "south": {
+          "uv": [
+            2,
+            3,
+            3,
+            7
+          ],
+          "texture": "#wax"
+        },
+        "west": {
+          "uv": [
+            2,
+            3,
+            3,
+            7
+          ],
+          "texture": "#wax"
+        },
+        "up": {
+          "uv": [
+            2,
+            3,
+            3,
+            7
+          ],
+          "texture": "#wax"
+        }
+      }
+    },
+    {
+      "from": [
+        7.75,
+        7,
+        7.75
+      ],
+      "to": [
+        8.25,
+        8,
+        8.25
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            4,
+            5,
+            6
+          ],
+          "texture": "#wax"
+        },
+        "south": {
+          "uv": [
+            4,
+            4,
+            5,
+            6
+          ],
+          "texture": "#wax"
+        },
+        "east": {
+          "uv": [
+            4,
+            4,
+            5,
+            6
+          ],
+          "texture": "#wax"
+        },
+        "west": {
+          "uv": [
+            4,
+            4,
+            5,
+            6
+          ],
+          "texture": "#wax"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            5,
+            6
+          ],
+          "texture": "#wax"
+        }
+      }
+    },
+    {
+      "from": [
+        6.0,
+        7.4,
+        8
+      ],
+      "to": [
+        10.0,
+        12.4,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            5,
+            11,
+            15
+          ],
+          "texture": "#flame"
+        },
+        "south": {
+          "uv": [
+            5,
+            5,
+            11,
+            15
+          ],
+          "texture": "#flame"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          7.4,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        8,
+        7.4,
+        6.0
+      ],
+      "to": [
+        8,
+        12.4,
+        10.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            5,
+            5,
+            11,
+            15
+          ],
+          "texture": "#flame"
+        },
+        "west": {
+          "uv": [
+            5,
+            5,
+            11,
+            15
+          ],
+          "texture": "#flame"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          7.4,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      },
+      "shade": false
     }
-  ]
+  ],
+  "render_type": "minecraft:cutout"
 }

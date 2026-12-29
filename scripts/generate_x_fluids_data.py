@@ -288,7 +288,6 @@ block_model('flue', [cuboid([0, 0, 0], [16, 14, 16], {'north': 'front', 'side': 
                      cuboid([0, 14, 0], [16, 16, 16], {'side': 'top', 'end': 'top'})],
             {'side': 'flue_side', 'front': 'flue', 'top': 'flue_top'})
 facing_state('flue')
-GUIDE = {'all': [0, 9, 1, 16]}
 block_model('gas_holder', [
     *round_ring(0, 16, 0, 7, 1, bottom='tank', side='tank', inner='tank'), *round_solid(1, 15, 5, 6, {'up': 'top'}),
     *round_solid(2, 14, 6, 13, {'side': 'bell', 'up': 'top'}), *round_solid(4, 12, 13, 14, {'side': 'bell', 'up': 'top'}, cut=2),

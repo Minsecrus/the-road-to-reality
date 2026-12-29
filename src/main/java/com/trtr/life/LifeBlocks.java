@@ -99,17 +99,18 @@ public final class LifeBlocks {
         }
     }
 
-    /** 割了口的云杉：过一段时间渗出树脂，右键收取，然后接着渗。 */
-    public static final class TappedLogBlock extends Block {
+    /** 割了口的云杉：过一段时间渗出树脂，右键收取，然后接着渗。FACING 是割口的那一面。 */
+    public static final class TappedLogBlock extends FacingBlock {
         public static final BooleanProperty READY = BooleanProperty.create("ready");
 
         public TappedLogBlock(Properties properties) {
-            super(properties);
-            registerDefaultState(stateDefinition.any().setValue(READY, false));
+            super(properties, Shapes.block());
+            registerDefaultState(defaultBlockState().setValue(READY, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
             builder.add(READY);
         }
 
@@ -150,7 +151,7 @@ public final class LifeBlocks {
         public static final int COOLDOWN = 8;
 
         public QuernBlock(Properties properties) {
-            super(properties, Shapes.or(Block.box(1, 0, 1, 15, 5, 15), Block.box(5, 5, 5, 11, 8, 11)));
+            super(properties, Shapes.or(Block.box(1, 0, 1, 15, 5, 15), Block.box(2, 5, 2, 14, 9, 14)));
         }
 
         @Override
@@ -176,7 +177,7 @@ public final class LifeBlocks {
 
     /** 树皮盒、藤筐。 */
     public static final class StorageBlock extends Block implements EntityBlock {
-        private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 10, 14);
+        private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 11, 15);
         private final int slots;
 
         public StorageBlock(Properties properties, int slots) {
@@ -280,11 +281,12 @@ public final class LifeBlocks {
         }
     }
 
-    /** 窝棚：木杆搭的斜顶。有碰撞的顶，所以下方算"遮蔽"：晾架不淋雨，草铺能睡。 */
-    public static final class LeanToBlock extends SmallBlock {
+    /** 窝棚：木杆搭的斜顶，敞口的高边是正面。有碰撞的顶，所以下方算"遮蔽"：晾架不淋雨，草铺能睡。 */
+    public static final class LeanToBlock extends FacingBlock {
         public LeanToBlock(Properties properties) {
-            super(properties, Shapes.or(Block.box(0, 12, 0, 16, 16, 16), Block.box(0, 0, 0, 2, 12, 2),
-                    Block.box(14, 0, 0, 16, 12, 2), Block.box(0, 0, 14, 2, 12, 16), Block.box(14, 0, 14, 16, 12, 16)));
+            super(properties, Shapes.or(Block.box(0, 13, 0, 16, 16, 5), Block.box(0, 11, 5, 16, 14, 11),
+                    Block.box(0, 9, 11, 16, 12, 16), Block.box(0.5, 0, 0.5, 2.5, 13, 2.5), Block.box(13.5, 0, 0.5, 15.5, 13, 2.5),
+                    Block.box(0.5, 0, 13.5, 2.5, 9, 15.5), Block.box(13.5, 0, 13.5, 15.5, 9, 15.5)));
         }
     }
 
@@ -292,7 +294,7 @@ public final class LifeBlocks {
     public static final class GrassBedBlock extends Block {
         public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
         public static final BooleanProperty OCCUPIED = BedBlock.OCCUPIED;
-        private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
+        private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 3, 16);
 
         public GrassBedBlock(Properties properties) {
             super(properties);
@@ -339,26 +341,21 @@ public final class LifeBlocks {
      * 晾架：挂生肉、鱼，两步晾成肉干；下雨淋着不前进；整个过程下方有闷烧的篝火则成熏肉。
      * 挂着的那块肉存在方块实体里，拆架子时原样掉出来。
      */
-    public static final class MeatRackBlock extends Block implements EntityBlock {
+    public static final class MeatRackBlock extends FacingBlock implements EntityBlock {
         public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 3);
         public static final BooleanProperty SMOKED = BooleanProperty.create("smoked");
         public static final int STEP_TICKS = 600;
-        private static final VoxelShape SHAPE = Shapes.or(
-                Block.box(1, 0, 6, 3, 16, 10), Block.box(13, 0, 6, 15, 16, 10), Block.box(1, 13, 6, 15, 16, 10));
 
         public MeatRackBlock(Properties properties) {
-            super(properties);
-            registerDefaultState(stateDefinition.any().setValue(STAGE, 0).setValue(SMOKED, false));
+            super(properties, Shapes.or(Block.box(1, 0, 2, 2.5, 8, 14), Block.box(13.5, 0, 2, 15, 8, 14),
+                    Block.box(1, 8, 5, 2.5, 16, 11), Block.box(13.5, 8, 5, 15, 16, 11), Block.box(0, 13, 7, 16, 15, 9)));
+            registerDefaultState(defaultBlockState().setValue(STAGE, 0).setValue(SMOKED, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
             builder.add(STAGE, SMOKED);
-        }
-
-        @Override
-        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return SHAPE;
         }
 
         @Override
@@ -448,7 +445,7 @@ public final class LifeBlocks {
      */
     public static final class PotBlock extends Block implements EntityBlock {
         public static final int COOK_TICKS = 600;
-        private static final VoxelShape SHAPE = Shapes.or(Block.box(3, 0, 3, 13, 10, 13), Block.box(4, 10, 4, 12, 12, 12));
+        private static final VoxelShape SHAPE = Shapes.or(Block.box(3, 0, 3, 13, 8, 13), Block.box(4, 8, 4, 12, 11, 12));
 
         public PotBlock(Properties properties) {
             super(properties);
@@ -567,7 +564,7 @@ public final class LifeBlocks {
     }
 
     /** 砖烤炉：放面粉（最多 8 份），添一份柴点着，烤好后空手取面包，一份面粉一个，外加一份草木灰。 */
-    public static final class BrickOvenBlock extends Block {
+    public static final class BrickOvenBlock extends FacingBlock {
         public static final int CAPACITY = 8;
         public static final int BAKE_TICKS = 600;
         public static final IntegerProperty LOAVES = IntegerProperty.create("loaves", 0, CAPACITY);
@@ -575,12 +572,13 @@ public final class LifeBlocks {
         public static final BooleanProperty BAKED = BooleanProperty.create("baked");
 
         public BrickOvenBlock(Properties properties) {
-            super(properties);
-            registerDefaultState(stateDefinition.any().setValue(LOAVES, 0).setValue(LIT, false).setValue(BAKED, false));
+            super(properties, Shapes.block());
+            registerDefaultState(defaultBlockState().setValue(LOAVES, 0).setValue(LIT, false).setValue(BAKED, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
             builder.add(LOAVES, LIT, BAKED);
         }
 
@@ -623,7 +621,7 @@ public final class LifeBlocks {
             if (!level.isClientSide()) {
                 KnappingMenu.give(player, new ItemStack(Items.BREAD, state.getValue(LOAVES)));
                 KnappingMenu.give(player, new ItemStack(LifeModule.WOOD_ASH.get()));
-                level.setBlock(pos, defaultBlockState(), 3);
+                level.setBlock(pos, state.setValue(LOAVES, 0).setValue(BAKED, false), 3);
             }
             return done(level);
         }
@@ -850,21 +848,22 @@ public final class LifeBlocks {
     }
 
     /** 凑够四份原料出一件成品的手工设备：织机（线 → 布）、榨机（亚麻籽 → 油）。 */
-    public static final class BatchBlock extends Block {
+    public static final class BatchBlock extends FacingBlock {
         public static final int BATCH = 4;
         public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, BATCH);
         private final Supplier<? extends Item> input;
         private final Supplier<ItemStack> output;
 
-        public BatchBlock(Properties properties, Supplier<? extends Item> input, Supplier<ItemStack> output) {
-            super(properties);
+        public BatchBlock(Properties properties, VoxelShape north, Supplier<? extends Item> input, Supplier<ItemStack> output) {
+            super(properties, north);
             this.input = input;
             this.output = output;
-            registerDefaultState(stateDefinition.any().setValue(FILL, 0));
+            registerDefaultState(defaultBlockState().setValue(FILL, 0));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
             builder.add(FILL);
         }
 
@@ -913,7 +912,7 @@ public final class LifeBlocks {
         public static final int BURN_TICKS = 24000;
 
         public OilLampBlock(Properties properties) {
-            super(properties, Block.box(5, 0, 5, 11, 4, 11));
+            super(properties, Block.box(4, 0, 3, 12, 4, 12));
             registerDefaultState(stateDefinition.any().setValue(LIT, false));
         }
 

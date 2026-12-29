@@ -4,16 +4,16 @@
       "model": "trtr:block/boiling_pit"
     },
     "water=1": {
-      "model": "trtr:block/boiling_pit_full"
+      "model": "trtr:block/boiling_pit_1"
     },
     "water=2": {
-      "model": "trtr:block/boiling_pit_full"
+      "model": "trtr:block/boiling_pit_2"
     },
     "water=3": {
-      "model": "trtr:block/boiling_pit_full"
+      "model": "trtr:block/boiling_pit_3"
     },
     "water=4": {
-      "model": "trtr:block/boiling_pit_full"
+      "model": "trtr:block/boiling_pit_4"
     }
   }
 }

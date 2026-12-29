@@ -1,12 +1,10 @@
 {
   "variants": {
     "facing=north,occupied=true": {
-      "model": "trtr:block/grass_bed",
-      "y": 0
+      "model": "trtr:block/grass_bed"
     },
     "facing=north,occupied=false": {
-      "model": "trtr:block/grass_bed",
-      "y": 0
+      "model": "trtr:block/grass_bed"
     },
     "facing=east,occupied=true": {
       "model": "trtr:block/grass_bed",

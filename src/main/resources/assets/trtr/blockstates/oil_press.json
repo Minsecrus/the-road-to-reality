@@ -1,19 +1,79 @@
 {
   "variants": {
-    "fill=0": {
+    "facing=north,fill=0": {
       "model": "trtr:block/oil_press"
     },
-    "fill=1": {
-      "model": "trtr:block/oil_press"
+    "facing=north,fill=1": {
+      "model": "trtr:block/oil_press_1"
     },
-    "fill=2": {
-      "model": "trtr:block/oil_press"
+    "facing=north,fill=2": {
+      "model": "trtr:block/oil_press_2"
     },
-    "fill=3": {
-      "model": "trtr:block/oil_press"
+    "facing=north,fill=3": {
+      "model": "trtr:block/oil_press_3"
     },
-    "fill=4": {
-      "model": "trtr:block/oil_press"
+    "facing=north,fill=4": {
+      "model": "trtr:block/oil_press_4"
+    },
+    "facing=east,fill=0": {
+      "model": "trtr:block/oil_press",
+      "y": 90
+    },
+    "facing=east,fill=1": {
+      "model": "trtr:block/oil_press_1",
+      "y": 90
+    },
+    "facing=east,fill=2": {
+      "model": "trtr:block/oil_press_2",
+      "y": 90
+    },
+    "facing=east,fill=3": {
+      "model": "trtr:block/oil_press_3",
+      "y": 90
+    },
+    "facing=east,fill=4": {
+      "model": "trtr:block/oil_press_4",
+      "y": 90
+    },
+    "facing=south,fill=0": {
+      "model": "trtr:block/oil_press",
+      "y": 180
+    },
+    "facing=south,fill=1": {
+      "model": "trtr:block/oil_press_1",
+      "y": 180
+    },
+    "facing=south,fill=2": {
+      "model": "trtr:block/oil_press_2",
+      "y": 180
+    },
+    "facing=south,fill=3": {
+      "model": "trtr:block/oil_press_3",
+      "y": 180
+    },
+    "facing=south,fill=4": {
+      "model": "trtr:block/oil_press_4",
+      "y": 180
+    },
+    "facing=west,fill=0": {
+      "model": "trtr:block/oil_press",
+      "y": 270
+    },
+    "facing=west,fill=1": {
+      "model": "trtr:block/oil_press_1",
+      "y": 270
+    },
+    "facing=west,fill=2": {
+      "model": "trtr:block/oil_press_2",
+      "y": 270
+    },
+    "facing=west,fill=3": {
+      "model": "trtr:block/oil_press_3",
+      "y": 270
+    },
+    "facing=west,fill=4": {
+      "model": "trtr:block/oil_press_4",
+      "y": 270
     }
   }
 }

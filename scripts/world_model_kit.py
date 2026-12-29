@@ -10,7 +10,7 @@ from trtr_gen import FACES, write
 NORMALS = {'up': (0, 1, 0), 'down': (0, -1, 0), 'north': (0, 0, -1), 'south': (0, 0, 1), 'east': (1, 0, 0), 'west': (-1, 0, 0)}
 FACING_ANY = {'north': {}, 'south': {'y': 180}, 'west': {'y': 270}, 'east': {'y': 90}, 'up': {'x': 270}, 'down': {'x': 90}}
 FACING_FLAT = {name: FACING_ANY[name] for name in ['north', 'east', 'south', 'west']}
-CUTOUT, TRANSLUCENT = 'minecraft:cutout', 'minecraft:translucent'
+CUTOUT = 'minecraft:cutout'
 
 
 def position_uv(face, a, b):

@@ -4,8 +4,9 @@ Recipes, models, loot, tags, translations and the texture request list of the `l
 """
 from pathlib import Path
 
-from trtr_gen import FACES, block_item_model, block_loot, box, drops_self, item_model, lang, pool, shaped, shapeless, \
-    state_is, tag, unlock, write
+from trtr_gen import block_loot, drops_self, item_model, lang, pool, shaped, shapeless, state_is, tag, unlock, write
+from world_model_kit import CUTOUT, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, flame, one_state, plane, ring, \
+    round_ring, round_solid, variants
 
 # ---------------------------------------------------------------------------------------------------------
 # Items: id -> (zh, en, texture description). Flat `item/generated` unless listed in HANDHELD.
@@ -104,16 +105,6 @@ def tex(name, description):
     return f'trtr:block/{name}'
 
 
-def model(name, elements, textures, extra=None):
-    body = {'parent': 'minecraft:block/block', 'textures': textures, 'elements': elements}
-    body.update(extra or {})
-    write(f'assets/trtr/models/block/{name}.json', body)
-
-
-def simple_state(name, model_name=None):
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{model_name or name}'}}})
-
-
 BLOCKS = {
     'tapped_spruce_log': ('割口的云杉原木', 'Tapped Spruce Log'),
     'quern': ('石磨盘', 'Quern'), 'bark_box': ('树皮盒', 'Bark Box'), 'wicker_basket': ('藤筐', 'Wicker Basket'),
@@ -125,100 +116,216 @@ BLOCKS = {
     'oil_lamp': ('油灯', 'Oil Lamp'), 'tallow_candle': ('脂烛', 'Tallow Candle'),
 }
 
-# tapped spruce log
+# Geometry from world_model_kit.py; every block texture below except the ones requested with tex() is painted by
+# paint_upgrade_world_textures.py, which lists the regions the UVs name. Machines face north.
+POLE = tex('meat_rack', 'Peeled pole wood, pale brown with knots; every pole, beam and handle of this module.').removeprefix('trtr:block/')
+
+# tapped spruce log: the cut is on the side that was tapped
 for suffix, description in [('', 'Spruce log side (match vanilla spruce_log) with a pale V-shaped cut in the bark.'),
                             ('_ready', 'The same cut with a bead and a run of amber resin below it.')]:
-    write(f'assets/trtr/models/block/tapped_spruce_log{suffix}.json', {
-        'parent': 'minecraft:block/cube_column',
-        'textures': {'end': 'minecraft:block/spruce_log_top',
-                     'side': tex('tapped_spruce_log' + suffix, description)}})
-write('assets/trtr/blockstates/tapped_spruce_log.json', {'variants': {
-    'ready=false': {'model': 'trtr:block/tapped_spruce_log'}, 'ready=true': {'model': 'trtr:block/tapped_spruce_log_ready'}}})
+    tex('tapped_spruce_log' + suffix, description)
+    block_model('tapped_spruce_log' + suffix, [cuboid([0, 0, 0], [16, 16, 16], {'north': 'cut', 'side': 'side', 'end': 'end'})],
+                {'cut': 'tapped_spruce_log' + suffix, 'side': 'minecraft:block/spruce_log', 'end': 'minecraft:block/spruce_log_top'})
+variants('tapped_spruce_log', {f'facing={facing},ready={ready}': ('tapped_spruce_log' + suffix, turn)
+                               for facing, turn in FACING_FLAT.items() for ready, suffix in [('false', ''), ('true', '_ready')]})
 block_loot('tapped_spruce_log', [pool('minecraft:spruce_log', [{'condition': 'minecraft:survives_explosion'}])])
 
-t = tex('quern', 'Rough grey sandstone-like grinding stone surface with a worn, smoother centre.')
-model('quern', [box([1, 0, 1], [15, 5, 15], '#all'), box([5, 5, 5], [11, 8, 11], '#all')], {'all': t, 'particle': t})
 
-t = tex('bark_box', 'Folded brown bark panel with a row of cord stitches along the top edge.')
-model('bark_box', [box([2, 0, 2], [14, 10, 14], '#all')], {'all': t, 'particle': t})
-t = tex('wicker_basket', 'Tight over-under basket weave of green-brown withes.')
-model('wicker_basket', [box([2, 0, 2], [14, 10, 14], '#all')], {'all': t, 'particle': t})
+def pole(a, b, along, rotation=None):
+    """A pole; the grain runs `along` its axis."""
+    axis = 'xyz'.index(along)
+    length, uv = min(16, b[axis] - a[axis]), {}
+    turn = {}
+    for face, across in {'north': 'xy', 'south': 'xy', 'east': 'zy', 'west': 'zy', 'up': 'xz', 'down': 'xz'}.items():
+        if along not in across:
+            uv[face] = [3, 0, 5, 2]
+            continue
+        uv[face] = [3, 0, 3 + min(3, max(1, b['xyz'.index(across.replace(along, ''))] - a['xyz'.index(across.replace(along, ''))])), length]
+        if across[0] == along:
+            turn[face] = 90
+    return cuboid(a, b, 'pole', uv=uv, turn=turn, rotation=rotation)
 
-side = tex('boiling_pit', 'Packed earth rim lined with dark stretched hide.')
-water = tex('boiling_pit_water', 'Top view: hide-lined pit filled with still blue-grey water and a few pebbles.')
-pit = box([0, 0, 0], [16, 6, 16], '#side')
-model('boiling_pit', [pit], {'side': side, 'particle': side})
-pit_full = box([0, 0, 0], [16, 6, 16], '#side')
-pit_full['faces']['up']['texture'] = '#water'
-model('boiling_pit_full', [pit_full], {'side': side, 'water': water, 'particle': side})
-write('assets/trtr/blockstates/boiling_pit.json', {'variants': {
-    f'water={level}': {'model': 'trtr:block/boiling_pit' + ('_full' if level else '')} for level in range(5)}})
 
-t = tex('lean_to', 'Thatch of dry grass bundles laid over poles: straw-yellow with darker pole lines.')
-model('lean_to', [box([0, 12, 0], [16, 16, 16], '#all'), box([0, 0, 0], [2, 12, 2], '#all'),
-                  box([14, 0, 0], [16, 12, 2], '#all'), box([0, 0, 14], [2, 12, 16], '#all'),
-                  box([14, 0, 14], [16, 12, 16], '#all')], {'all': t, 'particle': t})
+# quern: bed stone, runner with its eye, a peg to turn it by
+block_model('quern', [*round_solid(1, 15, 0, 5, {'side': 'side', 'up': 'top', 'down': 'side'}),
+                      *round_solid(2, 14, 5, 9, {'side': 'side', 'up': 'top'}), pole([3, 9, 7], [5, 13, 9], 'y')],
+            {'side': 'quern_side', 'top': 'quern_top', 'pole': POLE})
 
-t = tex('grass_bed', 'A flattened mat of dry grass bundles, straw-yellow with green-brown strands.')
-model('grass_bed', [box([0, 0, 0], [16, 4, 16], '#all')], {'all': t, 'particle': t})
-write('assets/trtr/blockstates/grass_bed.json', {'variants': {
-    f'facing={facing},occupied={occupied}': {'model': 'trtr:block/grass_bed', 'y': rotation}
-    for facing, rotation in [('north', 0), ('east', 90), ('south', 180), ('west', 270)]
-    for occupied in ['true', 'false']}})
+# bark box, basket
+block_model('bark_box', [*round_solid(2, 14, 0, 8, 'side'), *round_solid(1, 15, 8, 11, {'side': 'side', 'end': 'top'}),
+                         cuboid([6, 11, 7], [10, 12, 9], 'top', uv={'all': [6, 6, 10, 8]})],
+            {'side': 'bark_box_side', 'top': 'bark_box_top'})
+HANDLES = [box for x in (1, 14) for box in (cuboid([x, 9, 5], [x + 1, 13, 6], 'side'), cuboid([x, 9, 10], [x + 1, 13, 11], 'side'),
+                                            cuboid([x, 13, 5], [x + 1, 14, 11], 'side'))]
+block_model('wicker_basket', [*round_solid(3, 13, 0, 1, {'side': 'side', 'up': 'top', 'down': 'side'}),
+                              *round_ring(2, 14, 1, 9, bottom='side'), *round_ring(1, 15, 9, 11, bottom='side'), *HANDLES],
+            {'side': 'wicker_basket', 'inner': 'wicker_basket_inner', 'top': 'wicker_basket_top'})
 
-wood = tex('meat_rack', 'Peeled pole wood, pale brown with knots; used for the uprights and the crossbar.')
-rack_frame = [box([1, 0, 6], [3, 16, 10], '#wood'), box([13, 0, 6], [15, 16, 10], '#wood'),
-              box([1, 13, 6], [15, 16, 10], '#wood')]
-model('meat_rack', rack_frame, {'wood': wood, 'particle': wood})
-for suffix, description in [('_raw', 'Strips of raw red meat hanging side by side.'),
-                            ('_dried', 'The same strips dried: dark red-brown and shrunken.'),
-                            ('_smoked', 'The same strips smoked: black-brown with a golden sheen.')]:
-    model('meat_rack' + suffix, rack_frame + [box([3, 4, 7], [13, 13, 9], '#meat')],
-          {'wood': wood, 'meat': tex('meat_rack' + suffix, description), 'particle': wood})
-write('assets/trtr/blockstates/meat_rack.json', {'variants': {
-    f'stage={stage},smoked={smoked}': {'model': 'trtr:block/meat_rack' + (
-        '' if stage == 0 else '_raw' if stage < 3 else '_smoked' if smoked == 'true' else '_dried')}
-    for stage in range(4) for smoked in ['true', 'false']}})
+# boiling pit: a hide-lined hollow, one model per water level, hot stones on the bottom
+RIM_STONES = [cuboid(a, b, 'rock', uv={'all': [2, 10, 5, 13]}) for a, b in [
+    ([1, 5, 0], [4, 7, 3]), ([10, 5, 0.5], [13, 6, 2.5]), ([13, 5, 9], [16, 7, 12]), ([3, 5, 13], [6, 6.5, 16]), ([0, 5, 8], [2, 6, 10]),
+    ([11, 5, 13.5], [13, 6, 15.5])]]
+PEBBLES = [cuboid(a, b, 'rock', uv={'all': [2, 10, 4, 12]}) for a, b in [([5, 1, 5], [7, 2.5, 7]), ([9, 1, 8], [11, 2, 10]), ([6, 1, 10], [8, 2, 11.5])]]
+for level in range(5):
+    surface = [cuboid([3, 1, 3], [13, 1 + level * 0.9, 13], {'up': 'water'})] if level else []
+    block_model('boiling_pit' + (f'_{level}' if level else ''), [
+        cuboid([0, 0, 0], [16, 1, 16], {'side': 'side', 'down': 'side', 'up': 'top'}),
+        *ring(0, 0, 16, 16, 1, 5, 3, bottom=None), *RIM_STONES, *PEBBLES, *surface],
+        {'side': 'boiling_pit_side', 'inner': 'boiling_pit_inner', 'top': 'boiling_pit_top', 'rock': 'boiling_pit_side', 'water': 'boiling_pit_water'})
+variants('boiling_pit', {f'water={level}': ('boiling_pit' + (f'_{level}' if level else ''), {}) for level in range(5)})
 
-t = tex('clay_pot', 'Fired orange-red earthenware wall with a sooty lower third.')
-model('clay_pot', [box([3, 0, 3], [13, 10, 13], '#all'), box([4, 10, 4], [12, 12, 12], '#all')], {'all': t, 'particle': t})
+# lean-to: a thatched slope, high at the open front, on two long and two short poles
+SLOPE = ('x', 22.5, [8, 12, 8])
+block_model('lean_to', [
+    cuboid([0, 12, -0.6], [16, 13.5, 16.6], {'up': 'thatch', 'down': 'under', 'side': 'thatch'}, rotation=SLOPE,
+           uv={'up': [0, 0, 16, 16], 'down': [0, 0, 16, 16], 'side': [0, 0, 16, 1.5]}),
+    cuboid([1, 13.5, 10], [15, 14.2, 11.2], 'pole', rotation=SLOPE, uv={'all': [3, 0, 4, 14]}, turn={'all': 90}),
+    cuboid([1, 13.5, 3], [15, 14.2, 4.2], 'pole', rotation=SLOPE, uv={'all': [3, 0, 4, 14]}, turn={'all': 90}),
+    plane([0, 9.5, 16.5], [16, 13, 16.5], 'fringe', uv={'all': [0, 0, 16, 3.5]}, rotation=SLOPE),
+    pole([0.5, 0, 0.5], [2.5, 14.5, 2.5], 'y'), pole([13.5, 0, 0.5], [15.5, 14.5, 2.5], 'y'),
+    pole([0.5, 0, 13.5], [2.5, 9.5, 15.5], 'y'), pole([13.5, 0, 13.5], [15.5, 9.5, 15.5], 'y')],
+    {'thatch': 'lean_to_thatch', 'under': 'lean_to_under', 'fringe': 'lean_to_fringe', 'pole': POLE}, render_type=CUTOUT)
+facing_state('lean_to')
 
-for suffix, description in [('', 'Red brick masonry with a dark arched oven mouth in the middle.'),
-                            ('_lit', 'The same masonry with the oven mouth glowing orange.')]:
-    write(f'assets/trtr/models/block/brick_oven{suffix}.json', {
-        'parent': 'minecraft:block/cube_all', 'textures': {'all': tex('brick_oven' + suffix, description)}})
-write('assets/trtr/blockstates/brick_oven.json', {'variants': {
-    'lit=false': {'model': 'trtr:block/brick_oven'}, 'lit=true': {'model': 'trtr:block/brick_oven_lit'}}})
+# grass bed: four rolls side by side and a fifth for the head, which lies north
+ROLL = {'north': 'bed', 'south': 'bed', 'up': 'bed', 'down': 'bed', 'east': 'ends', 'west': 'ends'}
+BED = [cuboid([0, 0, z], [16, h, z + 4], ROLL, uv={'up': [0, z, 16, z + 4], 'down': [0, z, 16, z + 4], 'north': [0, 0, 16, h], 'south': [0, 4, 16, 4 + h],
+                                                   'east': [0, 0, 4, 4], 'west': [4, 4, 8, 8]}) for z, h in [(0, 3), (4, 2.5), (8, 3), (12, 2.5)]]
+block_model('grass_bed', BED + [cuboid([1, 3, 0.5], [15, 5.5, 4.5], ROLL, uv={'up': [1, 8, 15, 12], 'side': [1, 12, 15, 14.5], 'east': [8, 0, 12, 4],
+                                                                            'west': [8, 0, 12, 4]})],
+            {'bed': 'grass_bed', 'ends': 'grass_bed_ends'})
+variants('grass_bed', {f'facing={facing},occupied={occupied}': ('grass_bed', turn) for facing, turn in FACING_FLAT.items()
+                       for occupied in ['true', 'false']})
 
-t = tex('manure_pen', 'Rough wooden trough planks stained dark, with straw and dung showing at the top.')
-model('manure_pen', [box([1, 0, 1], [15, 6, 15], '#all')], {'all': t, 'particle': t})
-t = tex('tanning_pit', 'Wooden vat staves with two withy hoops; the top shows murky brown liquor.')
-model('tanning_pit', [box([0, 0, 0], [16, 10, 16], '#all')], {'all': t, 'particle': t})
-t = tex('hand_loom', 'Pole wood frame; between the poles a field of vertical off-white warp threads.')
-model('hand_loom', [box([0, 0, 6], [2, 16, 10], '#all'), box([14, 0, 6], [16, 16, 10], '#all'),
-                    box([0, 14, 6], [16, 16, 10], '#all'), box([2, 1, 7], [14, 14, 9], '#all')], {'all': t, 'particle': t})
-t = tex('oil_press', 'Heavy dark timber with wooden wedges driven in and an oily stain running down.')
-model('oil_press', [box([1, 0, 3], [15, 12, 13], '#all'), box([5, 12, 5], [11, 16, 11], '#all')], {'all': t, 'particle': t})
-for suffix, description in [('', 'Fired clay saucer lamp, orange-red, with a dark unlit wick.'),
-                            ('_lit', 'The same lamp with a small yellow flame at the spout.')]:
-    lamp = tex('oil_lamp' + suffix, description)
-    model('oil_lamp' + suffix, [box([5, 0, 5], [11, 4, 11], '#all')], {'all': lamp, 'particle': lamp})
-write('assets/trtr/blockstates/oil_lamp.json', {'variants': {
-    'lit=false': {'model': 'trtr:block/oil_lamp'}, 'lit=true': {'model': 'trtr:block/oil_lamp_lit'}}})
-t = tex('tallow_candle', 'A stubby cream-yellow candle with drips and a small flame on top.')
-model('tallow_candle', [box([6, 0, 6], [10, 9, 10], '#all')], {'all': t, 'particle': t})
+# meat rack: two trestles, a pole across, three strips
+RACK = [pole([x, 0, 7.25], [x + 1.5, 17, 8.75], 'y', rotation=('x', angle, [x + 0.75, 15, 8])) for x in (1, 13.5) for angle in (-22.5, 22.5)]
+RACK += [pole([0, 13.5, 7.25], [16, 15, 8.75], 'x')]
+STRIPS = [([3.5, 5, 7.4], [6.5, 13.5, 8.6]), ([6.75, 4, 7.2], [9.75, 13.5, 8.4]), ([10, 5.5, 7.5], [13, 13.5, 8.7])]
+block_model('meat_rack', RACK, {'pole': POLE})
+for stage in ['raw', 'half', 'dried', 'smoked']:
+    thin = {'raw': 0, 'half': 0.25}.get(stage, 0.5)
+    block_model('meat_rack_' + stage, RACK + [
+        cuboid([a[0] + thin, a[1] + thin * 3, a[2]], [b[0] - thin, b[1], b[2]], 'meat', uv={
+            'north': [4 * i, 0, 4 * i + 3, 10], 'south': [4 * i, 0, 4 * i + 3, 10], 'side': [4 * i + 3, 0, 4 * i + 4, 10], 'end': [4 * i, 8, 4 * i + 3, 9]})
+        for i, (a, b) in enumerate(STRIPS)], {'pole': POLE, 'meat': 'meat_rack_' + stage})
+variants('meat_rack', {f'facing={facing},stage={stage},smoked={smoked}': ('meat_rack' + (
+    '' if stage == 0 else '_raw' if stage == 1 else '_half' if stage == 2 else '_smoked' if smoked == 'true' else '_dried'), turn)
+    for facing, turn in FACING_FLAT.items() for stage in range(4) for smoked in ['true', 'false']})
 
-for name in ['quern', 'bark_box', 'wicker_basket', 'lean_to', 'clay_pot', 'manure_pen', 'tanning_pit',
-             'tallow_candle']:
-    simple_state(name)
+# clay pot: round bottom, flared open mouth
+block_model('clay_pot', [*round_solid(4, 12, 0, 1, 'side', cut=2), *round_solid(3, 13, 1, 7, 'side'),
+                         *round_solid(4, 12, 7, 8, {'side': 'side', 'end': 'top'}, cut=2),
+                         *round_solid(5, 11, 8, 9, {'side': 'side', 'end': 'top'}, cut=1), *round_ring(4, 12, 9, 11, 1, 2, bottom='side')],
+            {'side': 'clay_pot_side', 'inner': 'clay_pot_inner', 'top': 'clay_pot_top'})
+
+# brick oven: a hollow behind the arch; dough, bread and fire show in the mouth
+MOUTH = [cuboid([0, 0, 0], [16, 4, 16], {'north': 'front', 'side': 'side', 'down': 'side', 'up': 'bread'}, uv={'up': [0, 8, 8, 16]}),
+         cuboid([0, 4, 0], [4, 11, 16], {'north': 'front', 'side': 'side', 'east': 'inner'}),
+         cuboid([12, 4, 0], [16, 11, 16], {'north': 'front', 'side': 'side', 'west': 'inner'}),
+         cuboid([4, 4, 11], [12, 11, 16], {'side': 'side', 'north': 'inner'}),
+         cuboid([0, 11, 0], [16, 14, 16], {'north': 'front', 'side': 'side', 'up': 'top', 'down': 'inner'}),
+         cuboid([4, 10, 0], [5, 11, 11], {'north': 'front', 'all': 'inner'}), cuboid([11, 10, 0], [12, 11, 11], {'north': 'front', 'all': 'inner'}),
+         *ring(5, 5, 11, 11, 14, 16, 1, side='side', inner='inner', bottom=None)]
+
+
+def loaves(count, baked):
+    u = 8 if baked else 0
+    spots = [(4.5, 1.5), (8.5, 2), (4.5, 5.5), (8.5, 6)][:count]
+    return [cuboid([x, 4, z], [x + 3, 6 if baked else 5.5, z + 3], 'bread', uv={'up': [u + 1, 1, u + 7, 7], 'side': [u, 4, u + 8, 7]}) for x, z in spots]
+
+
+OVEN = {'side': 'brick_oven_side', 'front': 'brick_oven_front', 'top': 'brick_oven_top', 'inner': 'brick_oven_inner', 'bread': 'brick_oven_bread'}
+block_model('brick_oven', MOUTH, OVEN)
+for amount, count in [('half', 2), ('full', 4)]:
+    block_model(f'brick_oven_dough_{amount}', MOUTH + loaves(count, False), OVEN)
+    block_model(f'brick_oven_baked_{amount}', MOUTH + loaves(count, True), OVEN)
+    embers = cuboid([4, 4, 0.5], [12, 4.25, 11], {'up': 'bread', 'north': 'bread'}, uv={'up': [8, 8, 16, 16], 'north': [8, 8, 16, 8.5]}, shade=False)
+    fire = [plane([4, 4.2, z], [12, 10.5, z], 'fire', uv={'all': [0, 5, 16, 16]}, shade=False, faces=('north',)) for z in (8, 10.8)]
+    block_model(f'brick_oven_lit_{amount}', MOUTH + loaves(count, False) + [embers, *fire],
+                {**OVEN, 'inner': 'brick_oven_inner_lit', 'fire': 'brick_oven_fire'}, render_type=CUTOUT)
+
+
+def oven(load, lit, baked):
+    if load == 0:
+        return 'brick_oven'
+    return 'brick_oven_' + ('lit' if lit else 'baked' if baked else 'dough') + ('_half' if load <= 4 else '_full')
+
+
+variants('brick_oven', {f'facing={facing},loaves={load},lit={str(lit).lower()},baked={str(baked).lower()}': (oven(load, lit, baked), turn)
+                        for facing, turn in FACING_FLAT.items() for load in range(9) for lit in (False, True) for baked in (False, True)})
+
+# manure trough, tanning vat
+block_model('manure_pen', [*ring(1, 1, 15, 15, 0, 6, 1, inner='side', top='side', bottom='side'), cuboid([2, 0, 2], [14, 3, 14], {'up': 'fill', 'down': 'side'}),
+                           cuboid([3, 3, 4], [10, 4, 12], {'side': 'fill', 'up': 'fill'}), cuboid([4, 4, 6], [8, 5, 10], {'side': 'fill', 'up': 'fill'}),
+                           *[cuboid([x, 0, z], [x + 2, 7, z + 2], 'side') for x in (0, 14) for z in (0, 14)]],
+            {'side': 'manure_pen_side', 'fill': 'manure_pen_fill'})
+block_model('tanning_pit', [*round_ring(0, 16, 0, 10, bottom='side'), *round_solid(2, 14, 1, 2, {'up': 'top', 'down': 'side'}),
+                            pole([3, 1.5, 7.5], [4.5, 16, 9], 'y', rotation=('z', -22.5, [4, 2, 8]))],
+            {'side': 'tanning_pit_side', 'inner': 'tanning_pit_inner', 'top': 'tanning_pit_top', 'pole': POLE})
+
+# hand loom: uprights on feet, cloth beam, heddle; the warp and the finished cloth follow `fill`
+LOOM = [pole([x, 0, 7], [x + 2, 16, 9], 'y') for x in (0.5, 13.5)] + [pole([x, 0, 3], [x + 2, 1.5, 7], 'z') for x in (0.5, 13.5)] + \
+       [pole([x, 0, 9], [x + 2, 1.5, 13], 'z') for x in (0.5, 13.5)] + [pole([0, 13.5, 6.5], [16, 15.5, 9.5], 'x'), pole([0, 2, 6.5], [16, 4, 9.5], 'x'),
+                                                                         pole([1.5, 9.5, 5.5], [14.5, 10.5, 6.5], 'x')]
+for fill in range(5):
+    cloth = [cuboid([3, 4, 7.6], [13, 4 + 2.25 * fill, 8.4], 'cloth')] if fill else []
+    warp = [plane([3, 4, 8], [13, 13.5, 8], 'warp')] if 0 < fill < 4 else []
+    block_model('hand_loom' + (f'_{fill}' if fill else ''), LOOM + cloth + warp,
+                {'pole': POLE, 'cloth': 'hand_loom_cloth', 'warp': 'hand_loom_warp'}, render_type=CUTOUT)
+
+# wedge press: a slotted log on a cradle; seed bags fill the slot, the wedges go down with them, oil runs into the bowl
+LOG = {'side': 'log', 'end': 'log', 'east': 'cut', 'west': 'cut'}
+CUTS = {'east': [2, 2, 14, 13], 'west': [2, 2, 14, 13]}
+PRESS = [cuboid([0, 3, 3], [4, 14, 13], LOG, uv=CUTS), cuboid([12, 3, 3], [16, 14, 13], LOG, uv=CUTS), cuboid([4, 3, 3], [12, 5, 13], LOG),
+         cuboid([4, 5, 11], [12, 12, 13], LOG), cuboid([4, 5, 3], [12, 8, 5], LOG),
+         *[cuboid([x, 0, 4], [x + 2, 3, 12], 'log') for x in (1, 13)], cuboid([7, 3.5, 2], [9, 4.5, 3], 'part', uv={'all': [8, 0, 10, 1]}),
+         *ring(5.5, 0, 10.5, 3, 0, 2, 0.5, side='bowl', inner='bowl', top='bowl', bottom='bowl')]
+for box in PRESS[-4:]:
+    for face in box['faces'].values():
+        face['uv'] = [0, 8, 5, 10]
+BOWL_FLOOR = [cuboid([6, 0, 0.5], [10, 0.5, 2.5], {'up': 'part'}, uv={'all': [0, 12, 4, 14]})]
+for fill in range(5):
+    bags = [cuboid([4 + 1.25 * i, 5, 5], [5 + 1.25 * i, 11, 11], 'part', uv={'side': [0, 0, 8, 8], 'end': [0, 0, 2, 8]}) for i in range(fill)]
+    left = 4 + 1.25 * fill
+    down = [0, 0.5, 1, 1.5, 4][fill]
+    wedges = [cuboid([left + 0.25 + 1.75 * i, 5 + (4 - down) * (1 - 0.4 * i), 7 - 2 * (i % 2)], [left + 1.5 + 1.75 * i, 15.5 - down * (1 - 0.3 * i), 9 + 2 * (i % 2)], 'part',
+                     uv={'side': [8, 0, 12, 8], 'end': [12, 0, 16, 4]}) for i in range(2 if fill else 1)]
+    oil = [cuboid([6, 0.5, 0.5], [10, 1.6, 2.5], {'up': 'part'}, uv={'all': [8, 8, 12, 10]}),
+           cuboid([7.5, 1.5, 2], [8.5, 3.6, 2.4], 'part', uv={'all': [8, 8, 9, 10]})] if fill == 4 else BOWL_FLOOR
+    block_model('oil_press' + (f'_{fill}' if fill else ''), PRESS + bags + wedges + oil,
+                {'log': 'oil_press_log', 'cut': 'oil_press_end', 'part': 'oil_press_parts', 'bowl': 'oil_press_parts'}, particle='oil_press_log')
 for name in ['hand_loom', 'oil_press']:
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {
-        f'fill={fill}': {'model': f'trtr:block/{name}'} for fill in range(5)}})
+    variants(name, {f'facing={facing},fill={fill}': (name + (f'_{fill}' if fill else ''), turn)
+                    for facing, turn in FACING_FLAT.items() for fill in range(5)})
+
+# lights: a saucer lamp with a pinched spout, a candle on a dish
+SAUCER = {'side': [0, 0, 6, 3], 'end': [8, 0, 16, 8]}
+LAMP = [cuboid([5.5, 0, 5.5], [10.5, 1, 10.5], 'lamp', uv=SAUCER), *round_solid(4.5, 11.5, 1, 2, 'lamp', cut=2, uv=SAUCER),
+        *ring(4.5, 4.5, 11.5, 11.5, 2, 3.5, 1, side='lamp', inner='lamp', top='lamp', bottom='lamp'),
+        cuboid([7, 2, 3], [9, 3, 4.5], 'lamp', uv={'all': [0, 0, 2, 2]})]
+for box in LAMP[-5:-1]:
+    for face in box['faces'].values():
+        face['uv'] = [0, 0, 7, 1.5]
+OIL = cuboid([5.5, 2, 5.5], [10.5, 2.75, 10.5], {'up': 'lamp'}, uv={'all': [0, 8, 6, 14]})
+block_model('oil_lamp', LAMP + [cuboid([7.5, 2.75, 3.5], [8.5, 3.5, 6.5], 'lamp', uv={'all': [6, 8, 8, 10]})], {'lamp': 'oil_lamp'})
+block_model('oil_lamp_lit', LAMP + [OIL, cuboid([7.5, 2.75, 3.5], [8.5, 3.5, 6.5], 'lamp', uv={'all': [6, 10, 8, 12]}),
+                                    *flame(8, 3.8, 3.2, 7.7, 'flame', width=4, u=(5, 11), v=(5, 15))], {'lamp': 'oil_lamp', 'flame': 'lamp_flame'}, render_type=CUTOUT)
+variants('oil_lamp', {'lit=false': ('oil_lamp', {}), 'lit=true': ('oil_lamp_lit', {})})
+block_model('tallow_candle', [
+    cuboid([5, 0, 5], [11, 1, 11], 'wax', uv={'side': [8, 0, 14, 1], 'end': [8, 2, 16, 10]}), cuboid([6.5, 1, 6.5], [9.5, 7, 9.5], 'wax', uv={
+        'side': [0, 0, 4, 7], 'end': [4, 0, 8, 4]}), cuboid([9.5, 1, 7.5], [10, 4, 8.5], 'wax', uv={'all': [0, 4, 1, 7]}),
+    cuboid([6, 1, 7], [6.5, 5, 8], 'wax', uv={'all': [2, 3, 3, 7]}), cuboid([7.75, 7, 7.75], [8.25, 8, 8.25], 'wax', uv={'all': [4, 4, 5, 6]}),
+    *flame(8, 8, 7.4, 12.4, 'flame', width=4, u=(5, 11), v=(5, 15))], {'wax': 'tallow_candle', 'flame': 'lamp_flame'}, render_type=CUTOUT)
+
+for name in ['quern', 'bark_box', 'wicker_basket', 'clay_pot', 'manure_pen', 'tanning_pit', 'tallow_candle']:
+    one_state(name)
 
 BLOCK_ITEMS = ['quern', 'bark_box', 'wicker_basket', 'boiling_pit', 'lean_to', 'grass_bed', 'meat_rack', 'clay_pot',
                'brick_oven', 'manure_pen', 'tanning_pit', 'hand_loom', 'oil_press', 'oil_lamp', 'tallow_candle']
+SHOWN = {'quern': display(1.1, 2), 'clay_pot': display(1.3, 2), 'manure_pen': display(1.05, 3), 'oil_lamp': display(1.9, 6),
+         'tallow_candle': display(1.6, 3), 'grass_bed': display(1.05, 3), 'bark_box': display(1.1, 1.5), 'boiling_pit': display(1.05, 2.5)}
 for name in BLOCK_ITEMS:
-    block_item_model(name)
+    block_item(name, shown=SHOWN.get(name))
     drops_self(name)
 
 # ---- crops: four growth textures each, vanilla cross-hatched crop model
@@ -495,7 +602,8 @@ lang(t)
 # Texture request list (docs/024: models reference textures that are painted separately)
 # ---------------------------------------------------------------------------------------------------------
 rows = ['# Texture requests: life module (docs/020)', '',
-        'Every texture path the models of `scripts/generate_x_life_data.py` reference. None of them exist yet.',
+        'The textures painted by `scripts/paint_life_textures.py` for `scripts/generate_x_life_data.py`. The block models use',
+        'more, painted by `scripts/paint_upgrade_world_textures.py` together with their UV regions.',
         'All are 16x16. This file is written by the generator; edit the descriptions there.', '',
         '| Path | Used by | Description |', '|---|---|---|']
 for name, (_, en, description) in ITEMS.items():

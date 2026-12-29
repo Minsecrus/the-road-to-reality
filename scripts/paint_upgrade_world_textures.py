@@ -22,15 +22,18 @@ from collections.abc import Callable
 
 from PIL import Image
 
+from paint_life_textures import (
+    BARK, CANDLE, CLOTH as LINEN, EARTH, LAMP, OVEN, OVEN_GLOW, TIMBER, TROUGH, VAT, WITHE, mottle,
+)
 from paint_m2_textures import (
-    BRICK_TONES, CHARCOAL, COPPER, FIRE, FIRED_CLAY, MORTAR, MORTAR_DARK, RAW_CLAY, ROPE, SPLIT_WOOD,
+    COPPER, FIRED_CLAY, GRASS, HIDE, RAW_CLAY, ROPE, SPLIT_WOOD,
     Palette, atlas, over, paint_bricks, pal, stamp,
 )
 from paint_power_group_textures import (
     ASH_GLAZE, BRASS, BROWN_GLAZE, CAST_IRON, CLOTH, DARK_OAK, GREY_WARE, IRON, LEAD, LYE_WOOD, OAK, PALE_OAK,
     REDSTONE, RED_WARE, SALT_GLAZE, WET_OAK, dots, mix, per_pixel, planks, riveted, soot_over, step, ware,
 )
-from paint_textures import BLOCK, CLEAR, ITEM, K, PREVIEW, ROOT, STONE, WOOD, paint, save
+from paint_textures import BLOCK, CLEAR, ITEM, K, PREVIEW, STONE, paint, save
 
 RGBA = tuple[int, int, int, int]
 Where = Callable[[int, int], bool]
@@ -55,7 +58,8 @@ def square(low: float, high: float | None = None) -> Where:
 
 
 def octagon(low: int, high: int, cut: int = 3) -> Where:
-    """The inside of world_model_kit.round_ring's hole (or outline): a square less its stepped corners."""
+    """The outline of world_model_kit.round_solid (cut 3 or 2), or the hole of a round_ring (cut 1): a square less its
+    stepped corners."""
     def inside(x: int, y: int) -> bool:
         u, v = min(x - low, high - 1 - x), min(y - low, high - 1 - y)
         return u >= 0 and v >= 0 and (min(u, v) >= 1 or max(u, v) >= cut)
@@ -84,11 +88,6 @@ def mouth(rim: Image.Image, floor: Image.Image, hole: Where, palette: Palette, k
             return (hole(x - 1, y) or hole(x, y - 1)) - (hole(x + 1, y) or hole(x, y + 1)) * 0
         return (not hole(x - 1, y)) + (not hole(x, y - 1))
     return step(layered(rim, floor, hole), palette, keys, shadow)
-
-
-def region(img: Image.Image, part: Image.Image, x0: int, y0: int, width: int, height: int) -> None:
-    """Copy the top-left width x height of `part` to (x0, y0)."""
-    img.paste(part.crop((0, 0, width, height)), (x0, y0))
 
 
 def blank() -> Image.Image:
@@ -197,7 +196,7 @@ def paint_vat() -> dict[str, Image.Image]:
     floor = step(ware(brown, "vat_floor", speck=0.02, glint=0.0), brown, WARE_KEYS, lambda x, y: 2)
     rim = step(ware(brown, "vat_rim", speck=0.02, glint=0.05), brown, WARE_KEYS, lambda x, y: -(x < 2 or y < 2))
     return {"stoneware_vat_side": side, "stoneware_vat_inner": inner,
-            "stoneware_vat_top": mouth(rim, floor, octagon(3, 13), brown, WARE_KEYS)}
+            "stoneware_vat_top": mouth(rim, floor, square(3), brown, WARE_KEYS)}
 
 
 LEADED = {**LEAD, "S": (188, 197, 208, 255), "T": (164, 174, 188, 255)}
@@ -382,7 +381,6 @@ def paint_filter_rack() -> dict[str, Image.Image]:
 
 
 SLUDGE = pal(a=(150, 116, 78), b=(122, 92, 58), c=(98, 72, 45), d=(76, 55, 35), e=(56, 41, 27), s=(98, 72, 45), w=(176, 144, 104))
-STRAP_ROWS = (3, 11)
 
 
 def paint_settling() -> dict[str, Image.Image]:
@@ -438,7 +436,7 @@ def paint_condenser() -> dict[str, Image.Image]:
                                           "d" if 4 <= x < 12 and 4 <= y < 12 and not (6 <= x < 10 and 6 <= y < 10) else
                                           rng.choice("bccc")])
     rim = step(ware(GREY_WARE, "condenser_rim", speck=0.0, glint=0.03), GREY_WARE, WARE_KEYS, lambda x, y: -(x < 2 or y < 2) + (x > 13 or y > 13))
-    top = layered(rim, water, octagon(3, 13))
+    top = layered(rim, water, octagon(3, 13, 1))
     coil = rows_of(COIL, "hlmdhlmdhlmdhlmd", "coil", {"m": "l", "l": "m"}, 0.14)
     coil = dots(coil, COIL, {"g": ((2, 6), (3, 6), (11, 2), (6, 13), (13, 10)), "G": ((2, 7), (11, 3), (7, 13), (13, 11))})
     return {"condenser_tub": tub, "condenser_top": top, "condenser_coil": coil}
@@ -486,7 +484,7 @@ def paint_tower() -> dict[str, Image.Image]:
     rim = step(ware(SALT_GLAZE, "tower_rim", speck=0.03, glint=0.03), SALT_GLAZE, WARE_KEYS, lambda x, y: -(x < 1 or y < 1) + (x > 14 or y > 14))
     rim = bolts(rim, [(x, y) for x, y in ((4, 0), (10, 0), (4, 14), (10, 14), (1, 4), (1, 10), (14, 4), (14, 10))])
     return {"absorption_tower_side": side, "absorption_tower_window": window,
-            "absorption_tower_top": layered(rim, packing("tower_top"), octagon(3, 13))}
+            "absorption_tower_top": layered(rim, packing("tower_top"), octagon(2, 14, 1))}
 
 
 # ---------------------------------------------------------------------------
@@ -717,9 +715,9 @@ def paint_gauge(needle: int) -> Image.Image:
 
 
 def build_fluids() -> dict[str, Image.Image]:
-    bucket = wooden(PALE_OAK, "wooden_bucket", octagon(4, 12, 2), shift=1, lip=4)
+    bucket = wooden(PALE_OAK, "wooden_bucket", octagon(4, 12, 1), shift=1, lip=4)
     bucket["wooden_bucket_side"] = over(bucket["wooden_bucket_side"], HOOP, BUCKET_HOOPS)
-    barrel = wooden(DARK_OAK, "large_barrel", octagon(3, 13))
+    barrel = wooden(DARK_OAK, "large_barrel", octagon(3, 13, 1))
     barrel["large_barrel_side"] = over(barrel["large_barrel_side"], RUSTY, BARREL_HOOPS)
     trough = planks(WET_OAK, 4, "wooden_trough", shift=1)
     return {
@@ -738,10 +736,276 @@ def build_fluids() -> dict[str, Image.Image]:
 
 
 # ---------------------------------------------------------------------------
+# Life: stone, bark, baskets, grass
+# ---------------------------------------------------------------------------
+
+GRIT = {**STONE, "S": (206, 201, 190, 255), "x": (44, 40, 35, 255), "f": (238, 230, 210, 255), "F": (216, 204, 178, 255)}
+
+
+def paint_quern() -> dict[str, Image.Image]:
+    """Side: runner stone on rows 7-10, bed stone on 11-15, flour in the joint. Top: eye, furrows, floury rim."""
+    base = mottle(GRIT, "t", "quern", (("o", 14, 2, 1), ("s", 12, 2, 1), ("n", 8, 1, 1), ("o", 10, 1, 2)))
+    side = over(base, GRIT, art(*[""] * 7, "sSSssSSssSssSSss", "", "o..o..o...o..o..", "nnonnnonnnnonnno",
+                                "fFSfsFfSsfFsSfFs", "sS.ss.SsssS.ss.s", "", "o...o...o....o..", "nnnonnnnonnnnonn"))
+
+    def furrow(x: int, y: int) -> RGBA:
+        dx, dy = x - 7.5, y - 7.5
+        r, turn = math.hypot(dx, dy), math.atan2(dy, dx)
+        if r < 1.8:
+            return GRIT["x"]
+        if r < 2.6:
+            return GRIT["n"]
+        if r > 6.3:
+            return GRIT["fFsS"[(x * 3 + y * 5) % 4]]
+        if r > 5.6:
+            return GRIT["o" if dx + dy > 0 else "S"]
+        return GRIT["o"] if (turn + r * 0.16) % (math.pi / 4) < 0.24 else base.getpixel((x, y))
+    return {"quern_side": side, "quern_top": per_pixel(furrow)}
+
+
+def paint_bark_box() -> dict[str, Image.Image]:
+    """Bark bent into a drum and sewn; a flat lid with a stitched edge and a toggle."""
+    skin = mottle(BARK, "2", "bark_box", (("3", 20, 3, 1), ("1", 9, 3, 1), ("4", 5, 2, 1)))
+    side = over(skin, BARK, art(*[""] * 5, "1111211112111121", "2cC22cC22cC22cC2", "3333333333333333", "4444444444444444", "",
+                                "......cc........", ".....C4.C.......", "......cc........", ".....C4.C.......", "......cc........", "4334443344433444"))
+
+    def lid(x: int, y: int) -> RGBA:
+        r = math.hypot(x - 7.5, y - 7.5)
+        if 5.2 < r < 6.4 and (x + y) % 3 == 0:
+            return BARK["c"]
+        return BARK["1" if r > 6.4 and x + y < 15 else "3" if r > 6.4 or int(r * 1.3) % 3 == 0 else "2"]
+    top = over(per_pixel(lid), BARK, art(*[""] * 6, "......pppp", "......qrrq", "......3333"))
+    return {"bark_box_side": side, "bark_box_top": top}
+
+
+def paint_basket() -> dict[str, Image.Image]:
+    upper, lower = "12112234", "23323345"
+    weave = per_pixel(lambda x, y: WITHE[(lower if y % 2 else upper)[(x + (4 if y // 2 % 2 else 0)) % 8]])
+    inner = step(weave, WITHE, "12345", lambda x, y: 1 + (y > 12))
+    rim = per_pixel(lambda x, y: WITHE["12"[(x + y) // 2 % 2] if (x + y) % 4 else "4"])
+    return {"wicker_basket": weave, "wicker_basket_inner": inner,
+            "wicker_basket_top": mouth(rim, step(weave, WITHE, "12345", lambda x, y: 1), octagon(3, 13, 1), WITHE, "12345")}
+
+
+RAWHIDE = {**HIDE, "x": (62, 42, 30, 255), "X": (46, 31, 23, 255)}
+
+
+def paint_boiling_pit() -> dict[str, Image.Image]:
+    """A pit banked with earth and stones; the hide lining is pegged over the rim, hair side down."""
+    earth = mottle(EARTH, "2", "pit", (("3", 18, 2, 1), ("1", 12, 2, 1), ("4", 8, 1, 1)))
+    side = over(earth, EARTH, art(*[""] * 10, "..pp......pp....", ".pppP....ppPP..p", ".pPPP.pp.pPPP.pp", "PPPP4.pPP.PP4.PP", "4PP4..PPP4.44.P4", "4444444444444444"))
+    skin = mottle(RAWHIDE, "P", "lining", (("p", 14, 2, 1), ("h", 9, 2, 1), ("P", 6, 3, 1)))
+    inner = step(skin, RAWHIDE, "pPhfFDxX", lambda x, y: 1 + (y > 12) + (y == 11) + ((x * 7 + y) % 9 == 0))
+    rim = over(earth, RAWHIDE, art(
+        "", "..ppPpppPpPppp..", ".pphPpPPphPpPhp.", ".pP..........Pp.", ".ph..........hP.", ".Pp..........pP.", ".pP..........Pp.", ".pp..........hP.",
+        ".hP..........Pp.", ".pP..........pP.", ".Pp..........Ph.", ".pp..........pP.", ".ph..........PP.", ".pPpPhPpPPphPPP.", "..PPphPPpPPhPP..", ""))
+    floor = step(skin, RAWHIDE, "pPhfFDxX", lambda x, y: 3 + (x < 4 or y < 4))
+    top = layered(rim, floor, square(3))
+    rng = random.Random("pitwater")
+    water = per_pixel(lambda x, y: EARTH["l" if (x * 3 + y * 5) % 17 == 0 else rng.choice("WWWwv")])
+    water = over(water, EARTH, art("", "", "", "", ".....ll..", "......l...", "", "...........gg...", "....g......gG...", "....G...........", "", "..........ll....", "", "...ll..........."))
+    return {"boiling_pit_side": side, "boiling_pit_inner": inner, "boiling_pit_top": top, "boiling_pit_water": water}
+
+
+def straw(seed: str, vertical: bool = True) -> Image.Image:
+    """Combed dry grass: every stalk keeps its tone for a few pixels."""
+    rng = random.Random(seed)
+    img = blank()
+    px = img.load()
+    for a in range(16):
+        b = 0
+        while b < 16:
+            key, length = rng.choice("aagggee"), rng.randint(3, 7)
+            for i in range(b, min(16, b + length)):
+                px[(a, i) if vertical else (i, a)] = GRASS[key]
+            b += length
+    return img
+
+
+def paint_thatch() -> dict[str, Image.Image]:
+    """Roof in ragged courses running down the slope (rows), its fringe, and the poles underneath."""
+    rng = random.Random("courses")
+    drop = [rng.choice((0, 0, 1, 1, 2)) for _ in range(16)]
+    keys = "agedk"
+    top = step(straw("thatch"), GRASS, "aged", lambda x, y: {0: 2, 1: 1, 4: -1}.get((y - drop[x]) % 5, 0))
+    under = step(straw("under"), GRASS, "aged", lambda x, y: 1 + (y % 5 == 0))
+    pole = {"a": (150, 110, 68, 255), "b": (120, 84, 50, 255), "d": (60, 41, 26, 255)}
+    for y in (2, 7, 12):
+        for x in range(16):
+            under.putpixel((x, y), pole["a" if x % 5 else "b"])
+            under.putpixel((x, y + 1), pole["b"])
+            under.putpixel((x, y + 2), pole["d"])
+    fringe = straw("fringe")
+    px = fringe.load()
+    for x in range(16):
+        for y in range(16):
+            if y >= 2 + (x * 7 % 5 + drop[x]) % 4:
+                px[x, y] = CLEAR
+    return {"lean_to_thatch": top, "lean_to_under": under, "lean_to_fringe": fringe}
+
+
+def paint_grass_bed() -> dict[str, Image.Image]:
+    """Rolls of dry grass seen from the side (rows 11-15) and end-on (four rolls, 4 px each)."""
+    top = straw("bed", vertical=False)
+    top = step(top, GRASS, "aged", lambda x, y: (y % 4 == 3) * 2 - (y % 4 == 0))
+    for x in (3, 12):
+        for y in range(16):
+            for i, key in enumerate("rR"):
+                top.putpixel((x + i, y), GRASS[key if y % 4 != 3 else "R"])
+    ends = per_pixel(lambda x, y: GRASS["aagd"[int(math.hypot(x % 4 - 1.5, y % 4 - 1.5) * 1.6)]])
+    ends = step(ends, GRASS, "aged", lambda x, y: (x * 5 + y * 3) % 7 == 0)
+    return {"grass_bed": top, "grass_bed_ends": ends}
+
+
+# ---------------------------------------------------------------------------
+# Life: rack, pot, oven, vats
+# ---------------------------------------------------------------------------
+
+# Three strips, 3 px of face and 1 px of edge each, hung from row 0.
+STRIPS = art("1123112311230000", "1223122311230000", "1f23112312230000", "1223122312f30000", "11231f2311230000", "12231f3312230000",
+             "12f3112311230000", "1233122312330000", "2233123322330000", "2333223323330000")
+
+
+def meat(shades: tuple[tuple[int, int, int], ...], fat: tuple[int, int, int]) -> Image.Image:
+    a, b, c = shades
+    return paint({**pal(_1=a, _2=b, _3=c, f=fat), "0": CLEAR}, STRIPS)
+
+
+def paint_pot() -> dict[str, Image.Image]:
+    """Cord-marked cooking pot: rows 5-15; soot climbs the round bottom. Top: lip 4-11, dark mouth 5-10."""
+    clay = {**RED, "S": (74, 42, 33, 255), "t": (46, 31, 28, 255)}
+    turn = lambda x, y: (x in (4, 5)) * -1 + (x == 11) + 2 * (x >= 12) + {5: -1, 6: 1, 8: 1}.get(y, 0)
+    side = step(ware(clay, "claypot", speck=0.0, glint=0.0, mottle=0.3), clay, "abcde", turn)
+    side = step(side, clay, "abcde", lambda x, y: (y in (7, 9) and (x + y) % 2 == 0))
+    side = over(side, clay, art(*[""] * 11, "..s....s.....s..", "s.Ss..sSs...sSs.", "SsSSssSSSs.sSSSs", "SStSSSStSSSSStSS", "ttSttttSttttSttt"))
+    lip = step(ware(clay, "potlip", speck=0.0, glint=0.0, mottle=0.2), clay, "abcde", lambda x, y: (x > 10 or y > 10) - (x < 5 or y < 5))
+    hole = per_pixel(lambda x, y: (28, 18, 16, 255) if x + y < 15 else (48, 28, 23, 255))
+    return {"clay_pot_side": side, "clay_pot_inner": soot_over(step(side, clay, "abcde", lambda x, y: 2), lambda x, y: 0.35),
+            "clay_pot_top": layered(lip, hole, octagon(5, 11, 1))}
+
+
+ARCH_RING = art(
+    "", "", "",
+    "....mmmmmmmm....",
+    "...mbamabmabm...",
+    "..mabmbbmbbmcm..",
+    "..mbcm....mbcm..",
+    "..mmm......mmm..",
+    ".mabm......mabm.",
+    ".mbcm......mbcm.",
+    ".mmmm......mmmm.",
+    ".mabm......mabm.",
+    "aaaaabaaaabaaaab",
+    "bccbcccbccccbccc",
+    "mmmmmmmmmmmmmmmm",
+    "")
+
+
+def paint_oven() -> dict[str, Image.Image]:
+    """Brick shell; the arch leaves the mouth (columns 4-11, rows 5-11) to the model. Bread sheet: dough 0,0 8x8,
+    crust 8,0 8x8, ash bed 0,8 8x8, embers 8,8 8x8."""
+    bricks = paint_bricks()
+    soot = lambda x, y: max(0.0, 0.5 - 0.12 * max(0, 5 - y)) if 3 <= x < 13 and y < 5 else 0.0
+    front = over(soot_over(bricks, soot), OVEN, ARCH_RING)
+    inner = soot_over(bricks, lambda x, y: 0.62 + 0.1 * ((x * 3 + y * 7) % 4 == 0))
+    glow = {**OVEN_GLOW}
+    lit = per_pixel(lambda x, y: mix(inner.getpixel((x, y)), glow["o" if y > 8 else "R"], 0.28 + 0.035 * max(0, y - 4)))
+    slab = soot_over(blockwork(GREY_WARE, "oven_top", 8, 8), lambda x, y: 0.1 + 0.25 * (math.hypot(x - 7.5, y - 7.5) < 4.5))
+    top = over(slab, OVEN, art(*[""] * 5, ".....mmmmmm.....", ".....mKKKKm.....", ".....mKKKJm.....", ".....mKKJJm.....", ".....mKJJIm.....", ".....mmmmmm....."))
+    loaf = {**pal(a=(250, 240, 214), b=(236, 220, 184), c=(212, 190, 148), d=(178, 152, 112), A=(232, 176, 98), B=(204, 138, 62), C=(166, 102, 42), D=(118, 68, 30),
+                  _1=(150, 146, 140), _2=(116, 112, 108), _3=(80, 76, 74), _4=(50, 46, 46)), **{k: glow[k] for k in "rRoOyY"}}
+    bread = paint(loaf, art(
+        "aaaabaabAABAABBB", "aabbabbbABACABBC", "abaaabbcBABCBACC", "aabbbabcABBCABBC", "ababbbbcBACBACBC", "bbabbbccABCBBBCD", "bbbbcbcdBBBCBCCD", "ccdccddd" "CDCDDCDD",
+        "1121322" "1" "OyoROoRr", "2132123" "2" "oORroyOR", "1213412" "1" "RoyYOoRo", "3122132" "3" "rRoOyRrR", "2134121" "2" "oRrRoOyo", "1221321" "4" "yoROoRrR", "2312213" "1" "ORoyOoRo", "3243232" "3" "rRrRoRrr"))
+    fire = paint(glow, art(
+        "................", "................", "................", ".......r........", "...r...R....r...", "...R..rRr...R...", "..rRr.RoR..rRr..", "..RoR.RoRr.RoR..",
+        ".rRoRrRoORrRoRr.", ".RoORRoOoRRoORR.", ".RoOoRoOOoRoOoR.", "rRoyOooOyOooyoRr", "RooyyOoyyOoyyooR", "RoOyYyOyYyOyYyoR", "RoOYYYyYYYyYYyOR", "roOyYYYyYYYyyOor"))
+    return {"brick_oven_side": bricks, "brick_oven_front": front, "brick_oven_top": top, "brick_oven_inner": inner,
+            "brick_oven_inner_lit": lit, "brick_oven_bread": bread, "brick_oven_fire": fire}
+
+
+def paint_trough() -> dict[str, Image.Image]:
+    boards = planks({**TROUGH, "f": TROUGH["e"]}, 6, "manure_pen", shift=2)
+    rng = random.Random("dung")
+    dung = per_pixel(lambda x, y: TROUGH[rng.choice("122233334")])
+    for x, y, dx, dy in ((2, 3, 1, 1), (5, 9, 1, -1), (9, 4, 1, 0), (11, 10, 1, 1), (7, 12, 1, 0), (12, 6, 0, 1), (3, 7, 1, 0), (6, 2, 0, 1), (8, 7, 1, 1), (1, 12, 1, -1), (13, 2, -1, 1)):
+        for i in range(3):
+            dung.putpixel(((x + dx * i) % 16, (y + dy * i) % 16), TROUGH["s" if i < 2 else "S"])
+    return {"manure_pen_side": boards, "manure_pen_fill": dung}
+
+
+VAT_HOOPS = art(*[""] * 7, "xXyxxXyxxXyxxXyx", "yYXyyYXyyYXyyYXy", "", "", "", "", "XyxxXyxxXyxxXyxx", "YXyyYXyyYXyyYXyy", "")
+
+
+def paint_tanning_pit() -> dict[str, Image.Image]:
+    """Staves bound with withes, black-brown inside from the bark liquor; scraps of bark on the bottom."""
+    wood = {**VAT, "e": (52, 34, 21, 255), "f": VAT["o"]}
+    side = over(staves(wood, "tanning_pit", 0), VAT, VAT_HOOPS)
+    stained = {"a": VAT["l"], "b": VAT["m"], "c": VAT["n"], "d": (58, 34, 19, 255), "e": VAT["o"], "f": (34, 20, 13, 255)}
+    inner = step(staves(stained, "tanning_inner", 0), stained, WOOD_KEYS, lambda x, y: (y == 6) + (y > 12))
+    floor = over(planks(stained, 4, "tanning_floor"), {**BARK}, art("", "", "", "", ".....33.........", ".....23...2.....", "..........33....", "....2...........", "....33......3...", ".........2..2...", ".......2333.....", "", "....." "33"))
+    return {"tanning_pit_side": side, "tanning_pit_inner": inner,
+            "tanning_pit_top": mouth(end_grain(wood), floor, octagon(2, 14, 1), stained, WOOD_KEYS)}
+
+
+def paint_loom() -> dict[str, Image.Image]:
+    """Warp: one thread every other pixel. Cloth: plain weave with a selvedge."""
+    warp = per_pixel(lambda x, y: CLEAR if x % 2 else LINEN["1" if (x // 2 + y // 3) % 3 else "2"])
+    cloth = per_pixel(lambda x, y: LINEN["1" if (x + y) % 2 else "2"] if (x * 5 + y * 3) % 13 else LINEN["3"])
+    return {"hand_loom_warp": warp, "hand_loom_cloth": cloth}
+
+
+# oil_press_parts: 0,0 8x8 a bag of crushed seed; 8,0 4x8 wedge (thin end down); 12,0 4x4 wedge head; 0,8 8x4 clay bowl;
+#                  8,8 8x8 oil; 0,12 4x4 bowl floor
+PRESS = {**TIMBER, **pal(_1=(176, 152, 104), _2=(146, 122, 78), _3=(114, 92, 56), _4=(82, 64, 40)),
+         "A": FIRED_CLAY["a"], "B": FIRED_CLAY["b"], "C": FIRED_CLAY["c"], "D": FIRED_CLAY["d"]}
+PRESS_PARTS = art(
+    "12123123wwvuwwvv", "21232324wwvuwvuu", "12123233wvvuvuvu", "23212324wwvuvvuu", "12323133wvvu....", "21213244wwuu....", "32323234wvvu....", "33443444vvuu....",
+    "AAABAABBhhOohOoO", "BABBBBCCOhooOOoo", "BBBCBCCDoOoOooOo", "CCDCCDDDOoohOoOO", "DDDD....oOOoohOo", "DCDD....OoOoOoOO", "DDCD....hoooOOoo", "DDDD....OOoOoooO")
+
+
+def paint_press() -> dict[str, Image.Image]:
+    log = {**TIMBER, "f": TIMBER["e"]}
+    side = step(planks(log, 8, "oil_press", shift=4), log, WOOD_KEYS, lambda x, y: (y == 15) - (y == 4))
+
+    def rings(x: int, y: int) -> RGBA:
+        r = max(abs(x - 7.5), abs(y - 8)) * 0.6 + math.hypot(x - 7.5, y - 8) * 0.4
+        crack = abs(x - y) < 1 and 8 < x < 13 or x == 7 and y < 5
+        return log["e" if r > 7 or crack else "b" if r > 6 else "u" if int(r * 1.3) % 2 else "c"]
+    return {"oil_press_log": side, "oil_press_end": per_pixel(rings), "oil_press_parts": paint(PRESS, PRESS_PARTS)}
+
+
+# oil_lamp: 0,0 8x4 saucer wall; 8,0 8x8 saucer from above; 0,8 6x6 oil; 6,8 2x2 dead wick; 6,10 2x2 glowing wick
+LAMP_SHEET = art(
+    "aaaaaabbaaaaaabb", "bbabbbccadddddbc", "bbbcbbcdadxxxdbc", "ccccccddadxxxdbd", "........adxxddbd", "........bdddddcd", "........bbbbbccd", "........bccccddd",
+    "OOOOOOwW........", "OogoooWw........", "OoooOoyY........", "OooooorR........".replace("R", "y"), "OOoooo..........", "OOOOoo..........")
+FLAME = art("................", "................", "................", "................", "................", ".......r........", ".......o........", "......roo.......",
+            "......oyo.......", "......oyyr......", ".....royYo......", ".....oyYYo......", ".....oyYYo......", ".....ryYyr......", "......owo.......", ".......w........")
+# tallow_candle: 0,0 4x8 wax side with drips; 4,0 4x4 wax from above; 8,0 8x2 dish edge; 8,2 8x8 dish; 4,4 1x2 wick
+CANDLE_SHEET = art(
+    "12341121aaabbbcc", "11242w42ccccdddd", "21332332abbbbbbc", "22341233bccccccd", "1124w...bccccccd", "2134w...bccccccd", "2234....bccccccd", "2344....bccccccd",
+    "........bccccccd", "........cddddddd")
+
+
+def build_life() -> dict[str, Image.Image]:
+    lamp = {**LAMP}
+    return {
+        **paint_quern(), **paint_bark_box(), **paint_basket(), **paint_boiling_pit(), **paint_thatch(), **paint_grass_bed(),
+        "meat_rack_raw": meat(((232, 104, 92), (200, 62, 58), (152, 38, 42)), (250, 206, 190)),
+        "meat_rack_half": meat(((196, 90, 72), (158, 56, 46), (112, 36, 34)), (222, 168, 138)),
+        "meat_rack_dried": meat(((170, 78, 56), (128, 50, 38), (88, 32, 27)), (150, 66, 48)),
+        "meat_rack_smoked": meat(((206, 138, 56), (96, 56, 36), (56, 34, 27)), (232, 170, 74)),
+        **paint_pot(), **paint_oven(), **paint_trough(), **paint_tanning_pit(), **paint_loom(), **paint_press(),
+        "oil_lamp": paint(lamp, LAMP_SHEET), "lamp_flame": paint({**OVEN_GLOW, "w": LAMP["w"]}, FLAME),
+        "tallow_candle": paint({**CANDLE, **{k: FIRED_CLAY[k] for k in "abcd"}}, CANDLE_SHEET),
+    }
+
+
+# ---------------------------------------------------------------------------
 # Output
 # ---------------------------------------------------------------------------
 
-BLOCKS = {"fluids": build_fluids}
+BLOCKS = {"fluids": build_fluids, "life": build_life}
 ITEMS: dict[str, Callable[[], dict[str, Image.Image]]] = {}
 
 

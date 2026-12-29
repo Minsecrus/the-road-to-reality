@@ -96,7 +96,9 @@ public final class LifeEvents {
             // 割口取树脂
             consume(event);
             if (level instanceof ServerLevel && ready) {
-                level.setBlock(pos, LifeModule.TAPPED_LOG.get().defaultBlockState(), 3);
+                Direction cut = event.getFace() != null && event.getFace().getAxis().isHorizontal()
+                        ? event.getFace() : player.getDirection().getOpposite();
+                level.setBlock(pos, LifeModule.TAPPED_LOG.get().defaultBlockState().setValue(FacingBlock.FACING, cut), 3);
                 held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
                 player.getCooldowns().addCooldown(held.getItem(), COOLDOWN);
                 level.playSound(null, pos, SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 0.8F);

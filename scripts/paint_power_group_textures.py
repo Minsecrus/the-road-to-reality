@@ -25,7 +25,7 @@ from collections.abc import Callable
 from PIL import Image
 
 from paint_m2_textures import (
-    COPPER, FIRED_CLAY, LEATHER, ORE_CONCENTRATE, RAW_CLAY, ROPE, SPLIT_WOOD,
+    FIRED_CLAY, LEATHER, ORE_CONCENTRATE, RAW_CLAY, ROPE, SPLIT_WOOD,
     Palette, art, atlas, over, paint_bricks, pal, stamp,
 )
 from paint_textures import BLOCK, CLEAR, ITEM, K, PREVIEW, ROOT, STONE, WOOD, paint, save
