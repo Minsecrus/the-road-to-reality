@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:string"
+    },
+    {
+      "item": "trtr:black_powder"
+    }
+  ],
+  "result": {
+    "id": "trtr:fuse",
+    "count": 2
+  }
+}

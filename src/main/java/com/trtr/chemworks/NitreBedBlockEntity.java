@@ -1,0 +1,149 @@
+package com.trtr.chemworks;
+
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.fluid.FluidModule;
+import com.trtr.life.LifeModule;
+import com.trtr.lime.FurnaceStation;
+import com.trtr.lime.LimeModule;
+import com.trtr.process.NitreRules;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 硝田（docs/013 M3 支线）：2 粪 + 1 石灰 + 1 草木灰堆进床里，沤 3 个游戏日成硝土。
+ * 只记装满的时刻（惰性求值），空手一挖出 4 块硝土。
+ */
+public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity
+        implements FurnaceStation, DeviceBlock.Steppable {
+    private int manure;
+    private int lime;
+    private int ash;
+    private long chargedAt = Long.MIN_VALUE;
+
+    public NitreBedBlockEntity(BlockPos pos, BlockState state) {
+        super(ChemWorksModule.NITRE_BED_ENTITY.get(), pos, state);
+    }
+
+    private boolean charged() {
+        return chargedAt != Long.MIN_VALUE;
+    }
+
+    public boolean ripe() {
+        return charged() && level != null && NitreRules.ripe(chargedAt, level.getGameTime());
+    }
+
+    /** 测试：把装料时刻拨早。 */
+    public void advance(long ticks) {
+        if (charged()) {
+            chargedAt -= ticks;
+        }
+    }
+
+    private static boolean isManure(ItemStack stack) {
+        return stack.is(LifeModule.MANURE.get());
+    }
+
+    private static boolean isLime(ItemStack stack) {
+        return stack.is(LimeModule.SLAKED_LIME.get()) || stack.is(LifeModule.AGRICULTURAL_LIME.get());
+    }
+
+    private static boolean isAsh(ItemStack stack) {
+        return stack.is(LimeModule.WOOD_ASH.get()) || stack.is(FluidModule.HEARTH_ASH.get());
+    }
+
+    @Override
+    public boolean accepts(ItemStack stack) {
+        return isManure(stack) || isLime(stack) || isAsh(stack);
+    }
+
+    @Override
+    public boolean useItem(ItemStack stack, Player player, InteractionHand hand) {
+        if (charged()) {
+            return false;
+        }
+        if (isManure(stack) && manure < NitreRules.MANURE_ITEMS) {
+            manure++;
+        } else if (isLime(stack) && lime < NitreRules.LIME_ITEMS) {
+            lime++;
+        } else if (isAsh(stack) && ash < NitreRules.ASH_ITEMS) {
+            ash++;
+        } else {
+            return false;
+        }
+        stack.consume(1, player);
+        if (manure >= NitreRules.MANURE_ITEMS && lime >= NitreRules.LIME_ITEMS && ash >= NitreRules.ASH_ITEMS && level != null) {
+            chargedAt = level.getGameTime();
+        }
+        setChanged();
+        return true;
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        if (!ripe()) {
+            return;
+        }
+        KnappingMenu.give(player, new ItemStack(ChemWorksModule.NITRE_DIRT.get(), NitreRules.DIRT_PER_BED));
+        manure = 0;
+        lime = 0;
+        ash = 0;
+        chargedAt = Long.MIN_VALUE;
+        setChanged();
+    }
+
+    @Override
+    public void stepSecond() {
+        // 熟成只看时间戳，不需要步进。
+    }
+
+    @Override
+    public Component status() {
+        if (!charged()) {
+            return Component.translatable("message.trtr.nitre_bed.charging", manure, NitreRules.MANURE_ITEMS,
+                    lime, NitreRules.LIME_ITEMS, ash, NitreRules.ASH_ITEMS);
+        }
+        if (ripe()) {
+            return Component.translatable("message.trtr.nitre_bed.ripe");
+        }
+        long seconds = level == null ? 0 : NitreRules.ticksLeft(chargedAt, level.getGameTime()) / 20;
+        return Component.translatable("message.trtr.nitre_bed.ripening", seconds);
+    }
+
+    @Override
+    public void dropContents() {
+        if (level == null) {
+            return;
+        }
+        if (ripe()) {
+            net.minecraft.world.level.block.Block.popResource(level, worldPosition,
+                    new ItemStack(ChemWorksModule.NITRE_DIRT.get(), NitreRules.DIRT_PER_BED));
+        } else if (manure > 0) {
+            net.minecraft.world.level.block.Block.popResource(level, worldPosition,
+                    new ItemStack(LifeModule.MANURE.get(), manure));
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt("manure", manure);
+        tag.putInt("lime", lime);
+        tag.putInt("ash", ash);
+        tag.putLong("charged_at", chargedAt);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        manure = tag.getInt("manure");
+        lime = tag.getInt("lime");
+        ash = tag.getInt("ash");
+        chargedAt = tag.contains("charged_at") ? tag.getLong("charged_at") : Long.MIN_VALUE;
+    }
+}
