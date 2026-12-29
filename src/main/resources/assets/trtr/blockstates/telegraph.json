@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "trtr:block/telegraph"
+    },
+    "facing=east": {
+      "model": "trtr:block/telegraph",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/telegraph",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/telegraph",
+      "y": 270
     }
   }
 }

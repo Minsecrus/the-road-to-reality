@@ -1,0 +1,268 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "trtr:block/rotary_kiln_shell"},
+  "loader": "neoforge:composite",
+  "children": {
+    "solid": {
+      "render_type": "minecraft:solid",
+      "textures": {
+        "bed": "trtr:block/rotary_kiln_bed",
+        "bed_top": "trtr:block/rotary_kiln_bed_top",
+        "discharge": "trtr:block/rotary_kiln_discharge",
+        "mouth_running": "trtr:block/rotary_kiln_mouth_running",
+        "shell": "trtr:block/rotary_kiln_shell",
+        "shell_top": "trtr:block/rotary_kiln_shell_top",
+        "tyre": "trtr:block/rotary_kiln_tyre",
+        "tyre_edge": "trtr:block/rotary_kiln_tyre_edge",
+        "steel": "trtr:block/part/steel",
+        "gear": "trtr:block/rotary_kiln_gear",
+        "gear_edge": "trtr:block/rotary_kiln_gear_edge",
+        "gear_top": "trtr:block/rotary_kiln_gear_top",
+        "dark_iron": "trtr:block/part/dark_iron",
+        "particle": "trtr:block/rotary_kiln_shell"
+      },
+      "elements": [
+        {
+          "from": [2, 0, 1],
+          "to": [14, 1, 15],
+          "faces": {
+            "north": {"uv": [2, 15, 14, 16], "texture": "#bed"},
+            "south": {"uv": [2, 15, 14, 16], "texture": "#bed"},
+            "east": {"uv": [1, 15, 15, 16], "texture": "#bed"},
+            "west": {"uv": [1, 15, 15, 16], "texture": "#bed"},
+            "up": {"uv": [2, 1, 14, 15], "texture": "#bed_top"},
+            "down": {"uv": [2, 1, 14, 15], "texture": "#bed_top", "cullface": "down"}
+          }
+        },
+        {
+          "from": [5, 3, 0],
+          "to": [11, 15, 16],
+          "faces": {
+            "north": {"uv": [5, 1, 11, 13], "texture": "#discharge", "cullface": "north"},
+            "south": {"uv": [5, 1, 11, 13], "texture": "#mouth_running", "cullface": "south"},
+            "east": {"uv": [0, 1, 16, 13], "texture": "#shell"},
+            "west": {"uv": [0, 1, 16, 13], "texture": "#shell"},
+            "up": {"uv": [5, 0, 11, 16], "texture": "#shell_top"},
+            "down": {"uv": [5, 0, 11, 16], "texture": "#shell_top"}
+          }
+        },
+        {
+          "from": [2, 6, 0],
+          "to": [14, 12, 16],
+          "faces": {
+            "north": {"uv": [2, 4, 14, 10], "texture": "#discharge", "cullface": "north"},
+            "south": {"uv": [2, 4, 14, 10], "texture": "#mouth_running", "cullface": "south"},
+            "east": {"uv": [0, 4, 16, 10], "texture": "#shell"},
+            "west": {"uv": [0, 4, 16, 10], "texture": "#shell"},
+            "up": {"uv": [2, 0, 14, 16], "texture": "#shell_top"},
+            "down": {"uv": [2, 0, 14, 16], "texture": "#shell_top"}
+          }
+        },
+        {
+          "from": [3.5, 4.5, 0],
+          "to": [12.5, 13.5, 16],
+          "faces": {
+            "north": {"uv": [3.5, 2.5, 12.5, 11.5], "texture": "#discharge", "cullface": "north"},
+            "south": {"uv": [3.5, 2.5, 12.5, 11.5], "texture": "#mouth_running", "cullface": "south"},
+            "east": {"uv": [0, 2.5, 16, 11.5], "texture": "#shell"},
+            "west": {"uv": [0, 2.5, 16, 11.5], "texture": "#shell"},
+            "up": {"uv": [3.5, 0, 12.5, 16], "texture": "#shell_top"},
+            "down": {"uv": [3.5, 0, 12.5, 16], "texture": "#shell_top"}
+          }
+        },
+        {
+          "from": [4.5, 2.5, 2],
+          "to": [11.5, 15.5, 3.5],
+          "faces": {
+            "north": {"uv": [4.5, 0.5, 11.5, 13.5], "texture": "#tyre"},
+            "south": {"uv": [4.5, 0.5, 11.5, 13.5], "texture": "#tyre"},
+            "east": {"uv": [12.5, 0.5, 14, 13.5], "texture": "#tyre_edge"},
+            "west": {"uv": [2, 0.5, 3.5, 13.5], "texture": "#tyre_edge"},
+            "up": {"uv": [4.5, 2, 11.5, 3.5], "texture": "#tyre_edge"},
+            "down": {"uv": [4.5, 12.5, 11.5, 14], "texture": "#tyre_edge"}
+          }
+        },
+        {
+          "from": [1.5, 5.5, 2],
+          "to": [14.5, 12.5, 3.5],
+          "faces": {
+            "north": {"uv": [1.5, 3.5, 14.5, 10.5], "texture": "#tyre"},
+            "south": {"uv": [1.5, 3.5, 14.5, 10.5], "texture": "#tyre"},
+            "east": {"uv": [12.5, 3.5, 14, 10.5], "texture": "#tyre_edge"},
+            "west": {"uv": [2, 3.5, 3.5, 10.5], "texture": "#tyre_edge"},
+            "up": {"uv": [1.5, 2, 14.5, 3.5], "texture": "#tyre_edge"},
+            "down": {"uv": [1.5, 12.5, 14.5, 14], "texture": "#tyre_edge"}
+          }
+        },
+        {
+          "from": [3, 4, 2],
+          "to": [13, 14, 3.5],
+          "faces": {
+            "north": {"uv": [3, 2, 13, 12], "texture": "#tyre"},
+            "south": {"uv": [3, 2, 13, 12], "texture": "#tyre"},
+            "east": {"uv": [12.5, 2, 14, 12], "texture": "#tyre_edge"},
+            "west": {"uv": [2, 2, 3.5, 12], "texture": "#tyre_edge"},
+            "up": {"uv": [3, 2, 13, 3.5], "texture": "#tyre_edge"},
+            "down": {"uv": [3, 12.5, 13, 14], "texture": "#tyre_edge"}
+          }
+        },
+        {
+          "from": [2, 1, 1.75],
+          "to": [5, 4, 3.75],
+          "faces": {
+            "north": {"uv": [0, 3, 3, 6], "texture": "#steel"},
+            "south": {"uv": [0, 3, 3, 6], "texture": "#steel"},
+            "east": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "west": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "up": {"uv": [0, 1, 3, 3], "texture": "#steel"},
+            "down": {"uv": [0, 1, 3, 3], "texture": "#steel"}
+          }
+        },
+        {
+          "from": [11, 1, 1.75],
+          "to": [14, 4, 3.75],
+          "faces": {
+            "north": {"uv": [0, 3, 3, 6], "texture": "#steel"},
+            "south": {"uv": [0, 3, 3, 6], "texture": "#steel"},
+            "east": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "west": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "up": {"uv": [0, 1, 3, 3], "texture": "#steel"},
+            "down": {"uv": [0, 1, 3, 3], "texture": "#steel"}
+          }
+        },
+        {
+          "from": [4.5, 2.5, 12.5],
+          "to": [11.5, 15.5, 14],
+          "faces": {
+            "north": {"uv": [4.5, 0.5, 11.5, 13.5], "texture": "#tyre"},
+            "south": {"uv": [4.5, 0.5, 11.5, 13.5], "texture": "#tyre"},
+            "east": {"uv": [2, 0.5, 3.5, 13.5], "texture": "#tyre_edge"},
+            "west": {"uv": [12.5, 0.5, 14, 13.5], "texture": "#tyre_edge"},
+            "up": {"uv": [4.5, 12.5, 11.5, 14], "texture": "#tyre_edge"},
+            "down": {"uv": [4.5, 2, 11.5, 3.5], "texture": "#tyre_edge"}
+          }
+        },
+        {
+          "from": [1.5, 5.5, 12.5],
+          "to": [14.5, 12.5, 14],
+          "faces": {
+            "north": {"uv": [1.5, 3.5, 14.5, 10.5], "texture": "#tyre"},
+            "south": {"uv": [1.5, 3.5, 14.5, 10.5], "texture": "#tyre"},
+            "east": {"uv": [2, 3.5, 3.5, 10.5], "texture": "#tyre_edge"},
+            "west": {"uv": [12.5, 3.5, 14, 10.5], "texture": "#tyre_edge"},
+            "up": {"uv": [1.5, 12.5, 14.5, 14], "texture": "#tyre_edge"},
+            "down": {"uv": [1.5, 2, 14.5, 3.5], "texture": "#tyre_edge"}
+          }
+        },
+        {
+          "from": [3, 4, 12.5],
+          "to": [13, 14, 14],
+          "faces": {
+            "north": {"uv": [3, 2, 13, 12], "texture": "#tyre"},
+            "south": {"uv": [3, 2, 13, 12], "texture": "#tyre"},
+            "east": {"uv": [2, 2, 3.5, 12], "texture": "#tyre_edge"},
+            "west": {"uv": [12.5, 2, 14, 12], "texture": "#tyre_edge"},
+            "up": {"uv": [3, 12.5, 13, 14], "texture": "#tyre_edge"},
+            "down": {"uv": [3, 2, 13, 3.5], "texture": "#tyre_edge"}
+          }
+        },
+        {
+          "from": [2, 1, 12.25],
+          "to": [5, 4, 14.25],
+          "faces": {
+            "north": {"uv": [0, 3, 3, 6], "texture": "#steel"},
+            "south": {"uv": [0, 3, 3, 6], "texture": "#steel"},
+            "east": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "west": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "up": {"uv": [0, 1, 3, 3], "texture": "#steel"},
+            "down": {"uv": [0, 1, 3, 3], "texture": "#steel"}
+          }
+        },
+        {
+          "from": [11, 1, 12.25],
+          "to": [14, 4, 14.25],
+          "faces": {
+            "north": {"uv": [0, 3, 3, 6], "texture": "#steel"},
+            "south": {"uv": [0, 3, 3, 6], "texture": "#steel"},
+            "east": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "west": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "up": {"uv": [0, 1, 3, 3], "texture": "#steel"},
+            "down": {"uv": [0, 1, 3, 3], "texture": "#steel"}
+          }
+        },
+        {
+          "from": [4, 2, 7],
+          "to": [12, 16, 9],
+          "faces": {
+            "north": {"uv": [4, 0, 12, 14], "texture": "#gear"},
+            "south": {"uv": [4, 0, 12, 14], "texture": "#gear"},
+            "east": {"uv": [7, 0, 9, 14], "texture": "#gear_edge"},
+            "west": {"uv": [7, 0, 9, 14], "texture": "#gear_edge"},
+            "up": {"uv": [4, 7, 12, 9], "texture": "#gear_top", "cullface": "up"},
+            "down": {"uv": [4, 7, 12, 9], "texture": "#gear_top"}
+          }
+        },
+        {
+          "from": [1, 5, 7],
+          "to": [15, 13, 9],
+          "faces": {
+            "north": {"uv": [1, 3, 15, 11], "texture": "#gear"},
+            "south": {"uv": [1, 3, 15, 11], "texture": "#gear"},
+            "east": {"uv": [7, 3, 9, 11], "texture": "#gear_edge"},
+            "west": {"uv": [7, 3, 9, 11], "texture": "#gear_edge"},
+            "up": {"uv": [1, 7, 15, 9], "texture": "#gear_top"},
+            "down": {"uv": [1, 7, 15, 9], "texture": "#gear_top"}
+          }
+        },
+        {
+          "from": [2.5, 3.5, 7],
+          "to": [13.5, 14.5, 9],
+          "faces": {
+            "north": {"uv": [2.5, 1.5, 13.5, 12.5], "texture": "#gear"},
+            "south": {"uv": [2.5, 1.5, 13.5, 12.5], "texture": "#gear"},
+            "east": {"uv": [7, 1.5, 9, 12.5], "texture": "#gear_edge"},
+            "west": {"uv": [7, 1.5, 9, 12.5], "texture": "#gear_edge"},
+            "up": {"uv": [2.5, 7, 13.5, 9], "texture": "#gear_top"},
+            "down": {"uv": [2.5, 7, 13.5, 9], "texture": "#gear_top"}
+          }
+        },
+        {
+          "from": [0, 1, 6.5],
+          "to": [2, 4, 9.5],
+          "faces": {
+            "north": {"uv": [14, 12, 16, 15], "texture": "#gear_edge"},
+            "south": {"uv": [0, 12, 2, 15], "texture": "#gear_edge"},
+            "east": {"uv": [6.5, 12, 9.5, 15], "texture": "#gear_edge"},
+            "west": {"uv": [0, 3, 3, 6], "texture": "#dark_iron", "cullface": "west"},
+            "up": {"uv": [0, 6.5, 2, 9.5], "texture": "#gear_edge"},
+            "down": {"uv": [0, 6.5, 2, 9.5], "texture": "#gear_edge"}
+          }
+        },
+        {
+          "from": [0, 2, 9.5],
+          "to": [1.5, 3, 14],
+          "faces": {
+            "north": {"uv": [0, 0, 1.5, 1], "texture": "#steel"},
+            "south": {"uv": [0, 0, 1.5, 1], "texture": "#steel"},
+            "east": {"uv": [0, 0, 4.5, 1], "texture": "#steel"},
+            "west": {"uv": [0, 0, 4.5, 1], "texture": "#steel", "cullface": "west"},
+            "up": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "down": {"uv": [1, 10, 3, 16], "texture": "#steel"}
+          }
+        }
+      ]
+    },
+    "cutout": {
+      "render_type": "minecraft:cutout",
+      "textures": {"flame": "trtr:block/rotary_kiln_flame", "particle": "trtr:block/rotary_kiln_shell"},
+      "elements": [
+        {
+          "from": [5, 6, 16],
+          "to": [11, 12, 16.02],
+          "shade": false,
+          "faces": {"south": {"uv": [5, 4, 11, 10], "texture": "#flame", "cullface": "south", "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}}}
+        }
+      ]
+    }
+  }
+}

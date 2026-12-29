@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "trtr:block/water_electrolyser"
+    },
+    "facing=east": {
+      "model": "trtr:block/water_electrolyser",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/water_electrolyser",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/water_electrolyser",
+      "y": 270
     }
   }
 }

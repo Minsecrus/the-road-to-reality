@@ -403,6 +403,8 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 **合金钢**（`chem.AlloySteel`，017 的表）：硬度的合金项 Mn 1% +0.2、Cr 1% +0.3、Ni 3% +0.1、W 18% +1.0、V 1% +0.4（未到量按比例）；高锰 ≥ 13% 受冲击 +2.0（`impactHardness`）；Ni 3% 韧性 +0.2；Cr ≥ 1% 油淬按水淬的幅度硬化；Cr ≥ 13% 耐蚀类别由"熟铁、钢"变为"不锈钢"（`corrosionClass`）；W ≥ 18% `cuttingSpeedFactor` 返回 3（机床模块查询）；Si 3% `coreLossFactor` 0.5；合金钢族基础耐久 1200、速度 8.0、基准硬度 7.5。元素含量按原子百分数。
 
+**外观**：每台设备出口朝 `facing`，操作面朝玩家。发生炉、氨氧化炉、回转窑烧着时，钢包盛着液态钢水时，方块状态 `running` 为真，换模型并发光；它不是原版的 `lit`，不会被上面的设备当成火源。合金钢锭按主要的合金元素染色，铝热金属块按主要金属染色，渣壳不染。模型在 `scripts/synthesis_models.py`，贴图由 `scripts/paint_synthesis_machine_textures.py` 画。
+
 没做的：铝热焊钢轨的世界内效果；黑钨矿经钨酸制 WO₃ 的湿法；镍矿焙烧还原、锰铁、铬铁、硅铁的冶炼（电弧炉与鼓风炉属别的模块）；铬钼钢里的钼（元素表里没有，按含铬钢计）；合金钢的工具组装；氨冷器与合成塔的制冷功耗；NO₂ 的迟发伤害；氢气泄漏爆鸣；赤泥堆存与溃坝；本模块设备与液体管道的连接（只能手持容器或溶出器的红石放料）；碳化硅、过氧化氢、液态空气；知识系统里的里程碑。客户端只有方块模型与提示文字，未经客户端运行；贴图见 `scripts/texture_requests/synthesis.md`。
 
 ## 实现状态
@@ -459,6 +461,8 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 - **熔盐槽自己是锅**：按成分收料（含 `cryolite`、`alumina`、`sodium_chloride`、`calcium_chloride`、`magnesium_chloride` 的物品），碳阳极是任何成分九成以上为碳或石墨的物品。
 - **发电机怎样取轴功率**：只取电网用得上的（需求 + 线损 + 蓄电池充电），且不超过轴上此刻给得出的，所以一只水轮带不动整个车间时轴不会被拖停，电网按比例降电流。
 - **产品物品**：阴极铜够 10 mol 取成带成分的铜锭；其余金属取成 `trtr:metal_button`（成分组件写明是什么、多少 mol）；阳极泥是带成分的 `trtr:anode_slime`；汞阴极槽的烧碱是 `trtr:crystals`。
+- **产物的样子**（`process.ProductForm`，测试 `ProductFormTest`、`DeviceLooksGameTests`）：`metal_button` 和 `crystals` 由成分决定形态，名字和贴图用同一条规则。金属够半锭（5 mol）是锭，不到是小珠；铁和铬、锰、钨、硅等都占 10% 以上的是块；钠和白磷装罐，汞装瓶；散料里溶于水的盐和卤化物是晶体，氧化物、氢氧化物和还原出的金属是粉。颜色取主要物质的 `colorTint`，合金向第二多的成分偏一点。导线和母线也按所用金属染色。
+- **外观状态**：闸刀拉开、熔丝烧断看得见（方块状态 `open`）；电炉通电、熔盐槽到 800 K 以上发光（`running`）；白炽灯分灭、暗、亮三档。模型在 `scripts/electric_models.py`，贴图由 `scripts/paint_electric_machine_textures.py` 画，`scripts/render_models.py` 不开游戏就能看。
 - **表里钠的 13.5 MJ**：按 n × 96.5 kJ × E 算，每 mol 钠 1 个电子、7 V，每 10 mol 钠是 6.75 MJ；13.5 MJ 对应方程式 `2NaCl -> 2Na + Cl2` 进行 10 mol（20 mol 钠、10 mol 氯）。代码按公式，测试两个数都断言。
 - **电弧炉的温度是可调的**，表里的"3000 K+"是上限；烧过头金属会沸腾（锰 2334 K、铬 2944 K）。
 

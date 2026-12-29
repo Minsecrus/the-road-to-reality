@@ -1,7 +1,5 @@
 package com.trtr.electric;
 
-import java.util.Comparator;
-import java.util.Map;
 import java.util.Set;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
@@ -23,6 +21,7 @@ import com.trtr.power.MachineBlock;
 import com.trtr.process.Conductors;
 import com.trtr.process.ElectricHeat;
 import com.trtr.process.Plating;
+import com.trtr.process.ProductForm;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
@@ -60,7 +59,13 @@ public final class ElectricModule {
     private static final VoxelShape FULL = Block.box(0, 0, 0, 16, 16, 16);
     private static final VoxelShape WIRE_SHAPE = Block.box(5, 5, 5, 11, 11, 11);
     private static final VoxelShape BAR_SHAPE = Block.box(3, 3, 3, 13, 13, 13);
-    private static final VoxelShape LOW = Block.box(1, 0, 1, 15, 12, 15);
+    private static final VoxelShape SWITCH_SHAPE = Block.box(1, 0, 1, 15, 11, 15);
+    private static final VoxelShape METER_SHAPE = Block.box(1, 0, 2, 15, 15, 14);
+    private static final VoxelShape PILE_SHAPE = Block.box(3, 0, 3, 13, 15, 13);
+    private static final VoxelShape JAR_SHAPE = Block.box(2.5, 0, 2.5, 13.5, 15, 13.5);
+    private static final VoxelShape TELEGRAPH_SHAPE = Block.box(1, 0, 1, 15, 11, 15);
+    private static final VoxelShape BULB_SHAPE = Block.box(4, 0, 4, 12, 14, 12);
+    private static final VoxelShape LANTERN_SHAPE = Block.box(3, 0, 3, 13, 16, 13);
 
     /** 工件上的镀层：copper、nickel、silver、gold、zinc（process.Plating.Metal 的 id）。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> PLATING =
@@ -83,14 +88,14 @@ public final class ElectricModule {
     // —— 电网 ——
     public static final DeferredBlock<ElectricBlock> OVERHEAD_WIRE = conductor("overhead_wire", ConductorBlockEntity.Kind.WIRE, WIRE_SHAPE, true);
     public static final DeferredBlock<ElectricBlock> BUSBAR = conductor("busbar", ConductorBlockEntity.Kind.BUSBAR, BAR_SHAPE, true);
-    public static final DeferredBlock<ElectricBlock> KNIFE_SWITCH = conductor("knife_switch", ConductorBlockEntity.Kind.SWITCH, LOW, false);
-    public static final DeferredBlock<ElectricBlock> FUSE_BOX = conductor("fuse_box", ConductorBlockEntity.Kind.FUSE, LOW, false);
-    public static final DeferredBlock<ElectricBlock> AMMETER = conductor("ammeter", ConductorBlockEntity.Kind.AMMETER, LOW, false);
-    public static final DeferredBlock<ElectricBlock> VOLTMETER = conductor("voltmeter", ConductorBlockEntity.Kind.VOLTMETER, LOW, false);
+    public static final DeferredBlock<ElectricBlock> KNIFE_SWITCH = interrupter("knife_switch", ConductorBlockEntity.Kind.SWITCH, SWITCH_SHAPE);
+    public static final DeferredBlock<ElectricBlock> FUSE_BOX = interrupter("fuse_box", ConductorBlockEntity.Kind.FUSE, SWITCH_SHAPE);
+    public static final DeferredBlock<ElectricBlock> AMMETER = conductor("ammeter", ConductorBlockEntity.Kind.AMMETER, METER_SHAPE, false);
+    public static final DeferredBlock<ElectricBlock> VOLTMETER = conductor("voltmeter", ConductorBlockEntity.Kind.VOLTMETER, METER_SHAPE, false);
 
     // —— 电源 ——
-    public static final DeferredBlock<ElectricBlock> VOLTAIC_PILE = electric("voltaic_pile", BatteryBlockEntity.Kind.PILE, LOW, BatteryBlockEntity::new);
-    public static final DeferredBlock<ElectricBlock> DANIELL_CELL = electric("daniell_cell", BatteryBlockEntity.Kind.DANIELL, LOW, BatteryBlockEntity::new);
+    public static final DeferredBlock<ElectricBlock> VOLTAIC_PILE = electric("voltaic_pile", BatteryBlockEntity.Kind.PILE, PILE_SHAPE, BatteryBlockEntity::new);
+    public static final DeferredBlock<ElectricBlock> DANIELL_CELL = electric("daniell_cell", BatteryBlockEntity.Kind.DANIELL, JAR_SHAPE, BatteryBlockEntity::new);
     public static final DeferredBlock<ElectricBlock> LEAD_ACID_BATTERY = electric("lead_acid_battery", BatteryBlockEntity.Kind.LEAD_ACID, FULL, BatteryBlockEntity::new);
     public static final DeferredBlock<MachineBlock> DYNAMO = machine("dynamo", DynamoBlockEntity::new);
     public static final DeferredBlock<MachineBlock> ELECTRIC_MOTOR = machine("electric_motor", MotorBlockEntity::new);
@@ -102,23 +107,23 @@ public final class ElectricModule {
     public static final DeferredBlock<ElectricBlock> WATER_ELECTROLYSER = cell("water_electrolyser", CellBlockEntity.Kind.WATER);
     public static final DeferredBlock<ElectricBlock> DIAPHRAGM_CELL = cell("diaphragm_cell", CellBlockEntity.Kind.DIAPHRAGM);
     public static final DeferredBlock<ElectricBlock> MERCURY_CELL = cell("mercury_cell", CellBlockEntity.Kind.MERCURY);
-    public static final DeferredBlock<ElectricBlock> DOWNS_CELL = cell("downs_cell", CellBlockEntity.Kind.DOWNS);
-    public static final DeferredBlock<ElectricBlock> MAGNESIUM_CELL = cell("magnesium_cell", CellBlockEntity.Kind.MAGNESIUM);
-    public static final DeferredBlock<ElectricBlock> HALL_HEROULT_CELL = cell("hall_heroult_cell", CellBlockEntity.Kind.HALL_HEROULT);
+    public static final DeferredBlock<ElectricBlock> DOWNS_CELL = hot("downs_cell", CellBlockEntity.Kind.DOWNS, CellBlockEntity::new, 6);
+    public static final DeferredBlock<ElectricBlock> MAGNESIUM_CELL = hot("magnesium_cell", CellBlockEntity.Kind.MAGNESIUM, CellBlockEntity::new, 6);
+    public static final DeferredBlock<ElectricBlock> HALL_HEROULT_CELL = hot("hall_heroult_cell", CellBlockEntity.Kind.HALL_HEROULT, CellBlockEntity::new, 6);
     public static final DeferredBlock<ElectricBlock> PLATING_BATH = cell("plating_bath", CellBlockEntity.Kind.PLATING);
 
     // —— 电热 ——
-    public static final DeferredBlock<ElectricBlock> RESISTANCE_FURNACE = electric("resistance_furnace",
-            ElectricFurnaceBlockEntity.Kind.RESISTANCE, FULL, ElectricFurnaceBlockEntity::new);
-    public static final DeferredBlock<ElectricBlock> ARC_FURNACE = electric("arc_furnace",
-            ElectricFurnaceBlockEntity.Kind.ARC, FULL, ElectricFurnaceBlockEntity::new);
+    public static final DeferredBlock<ElectricBlock> RESISTANCE_FURNACE = hot("resistance_furnace",
+            ElectricFurnaceBlockEntity.Kind.RESISTANCE, ElectricFurnaceBlockEntity::new, 9);
+    public static final DeferredBlock<ElectricBlock> ARC_FURNACE = hot("arc_furnace",
+            ElectricFurnaceBlockEntity.Kind.ARC, ElectricFurnaceBlockEntity::new, 13);
 
     // —— 通信与照明 ——
-    public static final DeferredBlock<ElectricBlock> TELEGRAPH = electric("telegraph", ApplianceBlockEntity.Kind.TELEGRAPH, LOW, ApplianceBlockEntity::new);
+    public static final DeferredBlock<ElectricBlock> TELEGRAPH = electric("telegraph", ApplianceBlockEntity.Kind.TELEGRAPH, TELEGRAPH_SHAPE, ApplianceBlockEntity::new);
     public static final DeferredBlock<LampBlock> INCANDESCENT_LAMP = withItem("incandescent_lamp",
-            () -> new LampBlock(metal(), ApplianceBlockEntity.Kind.INCANDESCENT_LAMP, BAR_SHAPE, ApplianceBlockEntity::new));
+            () -> new LampBlock(metal(), ApplianceBlockEntity.Kind.INCANDESCENT_LAMP, BULB_SHAPE, ApplianceBlockEntity::new));
     public static final DeferredBlock<LampBlock> ARC_LAMP = withItem("arc_lamp",
-            () -> new LampBlock(metal(), ApplianceBlockEntity.Kind.ARC_LAMP, BAR_SHAPE, ApplianceBlockEntity::new));
+            () -> new LampBlock(metal(), ApplianceBlockEntity.Kind.ARC_LAMP, LANTERN_SHAPE, ApplianceBlockEntity::new));
 
     // —— 方块实体 ——
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConductorBlockEntity>> CONDUCTOR_ENTITY =
@@ -193,14 +198,12 @@ public final class ElectricModule {
         return id == null ? null : Plating.Metal.byId(id);
     }
 
-    /** 一块金属：成分就是 metal，名字取其中质量最多的那种。 */
+    /** 一块金属：成分就是 metal，名字取其中质量最多的那种，叫锭、珠还是罐见 {@link ProductForm}。 */
     public static ItemStack metal(Mixture metal) {
         ItemStack stack = Compositions.with(METAL_BUTTON.get(), metal);
-        Substance main = metal.asMap().entrySet().stream()
-                .max(Comparator.comparingDouble((Map.Entry<Substance, Double> entry) -> entry.getKey().molarMass() * entry.getValue()))
-                .map(Map.Entry::getKey).orElse(null);
+        Substance main = ProductForm.mainByMass(metal);
         if (main != null) {
-            stack.set(DataComponents.ITEM_NAME, Component.translatable("item.trtr.metal_button.of",
+            stack.set(DataComponents.ITEM_NAME, Component.translatable("item.trtr.form." + ProductForm.ofMetal(metal).id(),
                     Component.translatable("substance.trtr." + main.id())));
         }
         return stack;
@@ -224,6 +227,17 @@ public final class ElectricModule {
     /** 导线和母线是裸线：没有碰撞箱，走进去就碰到。 */
     private static DeferredBlock<ElectricBlock> conductor(String name, ConductorBlockEntity.Kind kind, VoxelShape shape, boolean bare) {
         return withItem(name, () -> new ElectricBlock(bare ? metal().noCollission() : metal(), kind, shape, ConductorBlockEntity::new));
+    }
+
+    /** 开关和熔断器：断开时换一个模型。 */
+    private static DeferredBlock<ElectricBlock> interrupter(String name, ConductorBlockEntity.Kind kind, VoxelShape shape) {
+        return withItem(name, () -> new SwitchBlock(metal(), kind, shape, ConductorBlockEntity::new));
+    }
+
+    /** 热起来发光的设备：电炉和熔盐槽。 */
+    private static DeferredBlock<ElectricBlock> hot(String name, Enum<?> kind, BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory,
+            int light) {
+        return withItem(name, () -> new RunningElectricBlock(metal(), kind, FULL, factory, light));
     }
 
     private static DeferredBlock<ElectricBlock> cell(String name, CellBlockEntity.Kind kind) {

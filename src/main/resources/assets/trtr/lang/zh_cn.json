@@ -2215,5 +2215,12 @@
   "message.trtr.steam_engine.no_steam": "汽不够",
   "message.trtr.steam_engine.no_flywheel": "传动里要有飞轮",
   "message.trtr.steam_engine.no_generator": "汽轮机只带发电机",
-  "message.trtr.machine_tool.status": "精度 %s · 料 %s · 成品 %s · 进度 %s%%"
+  "message.trtr.machine_tool.status": "精度 %s · 料 %s · 成品 %s · 进度 %s%%",
+  "item.trtr.form.button": "%s珠",
+  "item.trtr.form.ingot": "%s锭",
+  "item.trtr.form.lump": "%s块",
+  "item.trtr.form.powder": "%s粉",
+  "item.trtr.form.crystals": "%s晶体",
+  "item.trtr.form.jar": "罐装%s",
+  "item.trtr.form.flask": "瓶装%s"
 }

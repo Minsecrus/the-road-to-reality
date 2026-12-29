@@ -1,0 +1,160 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "side": "trtr:block/knife_switch_side",
+    "top": "trtr:block/knife_switch_top",
+    "brass": "trtr:block/part/brass",
+    "copper": "trtr:block/part/copper",
+    "ebony": "trtr:block/part/ebony",
+    "particle": "trtr:block/knife_switch_top"
+  },
+  "elements": [
+    {
+      "from": [1, 0, 1],
+      "to": [15, 4, 15],
+      "faces": {
+        "north": {"uv": [1, 12, 15, 16], "texture": "#side"},
+        "south": {"uv": [1, 12, 15, 16], "texture": "#side"},
+        "east": {"uv": [1, 12, 15, 16], "texture": "#side"},
+        "west": {"uv": [1, 12, 15, 16], "texture": "#side"},
+        "up": {"uv": [1, 1, 15, 15], "texture": "#top"},
+        "down": {"uv": [1, 1, 15, 15], "texture": "#side", "cullface": "down"}
+      }
+    },
+    {
+      "from": [5, 4, 2],
+      "to": [11, 5, 5],
+      "faces": {
+        "north": {"uv": [0, 0, 6, 1], "texture": "#brass"},
+        "south": {"uv": [0, 0, 6, 1], "texture": "#brass"},
+        "east": {"uv": [0, 0, 3, 1], "texture": "#brass"},
+        "west": {"uv": [0, 0, 3, 1], "texture": "#brass"},
+        "up": {"uv": [0, 3, 6, 6], "texture": "#brass"},
+        "down": {"uv": [0, 3, 6, 6], "texture": "#brass"}
+      }
+    },
+    {
+      "from": [6, 5, 2],
+      "to": [7, 10, 4.9],
+      "faces": {
+        "north": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "south": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "east": {"uv": [3, 10, 6, 16], "texture": "#brass"},
+        "west": {"uv": [3, 10, 6, 16], "texture": "#brass"},
+        "up": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "down": {"uv": [0, 10, 1, 16], "texture": "#brass"}
+      }
+    },
+    {
+      "from": [9, 5, 2],
+      "to": [10, 10, 4.9],
+      "faces": {
+        "north": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "south": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "east": {"uv": [3, 10, 6, 16], "texture": "#brass"},
+        "west": {"uv": [3, 10, 6, 16], "texture": "#brass"},
+        "up": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "down": {"uv": [0, 10, 1, 16], "texture": "#brass"}
+      }
+    },
+    {
+      "from": [5, 4, 12],
+      "to": [11, 5, 15],
+      "faces": {
+        "north": {"uv": [0, 0, 6, 1], "texture": "#brass"},
+        "south": {"uv": [0, 0, 6, 1], "texture": "#brass"},
+        "east": {"uv": [0, 0, 3, 1], "texture": "#brass"},
+        "west": {"uv": [0, 0, 3, 1], "texture": "#brass"},
+        "up": {"uv": [0, 3, 6, 6], "texture": "#brass"},
+        "down": {"uv": [0, 3, 6, 6], "texture": "#brass"}
+      }
+    },
+    {
+      "from": [6, 5, 12],
+      "to": [7, 10, 14.9],
+      "faces": {
+        "north": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "south": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "east": {"uv": [3, 10, 6, 16], "texture": "#brass"},
+        "west": {"uv": [3, 10, 6, 16], "texture": "#brass"},
+        "up": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "down": {"uv": [0, 10, 1, 16], "texture": "#brass"}
+      }
+    },
+    {
+      "from": [9, 5, 12],
+      "to": [10, 10, 14.9],
+      "faces": {
+        "north": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "south": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "east": {"uv": [3, 10, 6, 16], "texture": "#brass"},
+        "west": {"uv": [3, 10, 6, 16], "texture": "#brass"},
+        "up": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "down": {"uv": [0, 10, 1, 16], "texture": "#brass"}
+      }
+    },
+    {
+      "from": [7, 7, 0],
+      "to": [9, 9, 2],
+      "faces": {
+        "north": {"uv": [0, 1, 2, 3], "texture": "#copper", "cullface": "north"},
+        "south": {"uv": [0, 1, 2, 3], "texture": "#copper"},
+        "east": {"uv": [0, 1, 2, 3], "texture": "#copper"},
+        "west": {"uv": [0, 1, 2, 3], "texture": "#copper"},
+        "up": {"uv": [0, 1, 2, 3], "texture": "#copper"},
+        "down": {"uv": [0, 1, 2, 3], "texture": "#copper"}
+      }
+    },
+    {
+      "from": [7, 7, 15],
+      "to": [9, 9, 16],
+      "faces": {
+        "north": {"uv": [0, 1, 2, 3], "texture": "#copper"},
+        "south": {"uv": [0, 1, 2, 3], "texture": "#copper", "cullface": "south"},
+        "east": {"uv": [0, 10, 1, 16], "texture": "#copper"},
+        "west": {"uv": [0, 10, 1, 16], "texture": "#copper"},
+        "up": {"uv": [0, 0, 2, 1], "texture": "#copper"},
+        "down": {"uv": [0, 0, 2, 1], "texture": "#copper"}
+      }
+    },
+    {
+      "from": [7.25, 7, 2],
+      "to": [8.75, 9, 14.5],
+      "rotation": {"origin": [8, 8, 13.5], "axis": "x", "angle": 45},
+      "faces": {
+        "north": {"uv": [1, 10, 3, 16], "texture": "#copper"},
+        "south": {"uv": [1, 10, 3, 16], "texture": "#copper"},
+        "east": {"uv": [0, 1, 12.5, 3], "texture": "#copper"},
+        "west": {"uv": [0, 1, 12.5, 3], "texture": "#copper"},
+        "up": {"uv": [1, 10, 3, 16], "texture": "#copper"},
+        "down": {"uv": [1, 10, 3, 16], "texture": "#copper"}
+      }
+    },
+    {
+      "from": [7.5, 9, 5],
+      "to": [8.5, 10, 9],
+      "rotation": {"origin": [8, 8, 13.5], "axis": "x", "angle": 45},
+      "faces": {
+        "north": {"uv": [0, 0, 1, 1], "texture": "#brass"},
+        "south": {"uv": [0, 0, 1, 1], "texture": "#brass"},
+        "east": {"uv": [0, 0, 4, 1], "texture": "#brass"},
+        "west": {"uv": [0, 0, 4, 1], "texture": "#brass"},
+        "up": {"uv": [0, 10, 1, 16], "texture": "#brass"},
+        "down": {"uv": [0, 10, 1, 16], "texture": "#brass"}
+      }
+    },
+    {
+      "from": [6.5, 10, 5.5],
+      "to": [9.5, 13, 8.5],
+      "rotation": {"origin": [8, 8, 13.5], "axis": "x", "angle": 45},
+      "faces": {
+        "north": {"uv": [0, 3, 3, 6], "texture": "#ebony"},
+        "south": {"uv": [0, 3, 3, 6], "texture": "#ebony"},
+        "east": {"uv": [0, 3, 3, 6], "texture": "#ebony"},
+        "west": {"uv": [0, 3, 3, 6], "texture": "#ebony"},
+        "up": {"uv": [0, 3, 3, 6], "texture": "#ebony"},
+        "down": {"uv": [0, 3, 3, 6], "texture": "#ebony"}
+      }
+    }
+  ]
+}

@@ -2,6 +2,7 @@ package com.trtr.synthesis;
 
 import java.util.Locale;
 
+import com.trtr.block.RunningState;
 import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
@@ -50,11 +51,22 @@ public abstract class SynthesisBlockEntity extends BlockEntity {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
             entity.stepSecond();
             entity.setChanged();
+            entity.showState();
         }
     }
 
     /** 走一秒。 */
     public abstract void stepSecond();
+
+    /** 点着了、盛着钢水：看得见的那种。带 running 状态的方块据此换模型。 */
+    protected boolean showsRunning() {
+        return false;
+    }
+
+    /** 让方块状态跟上 {@link #showsRunning}：每秒一次，交互之后也调一次。 */
+    public final void showState() {
+        RunningState.show(this, showsRunning());
+    }
 
     /** 一行状态，空手右键显示。 */
     public abstract Component status();

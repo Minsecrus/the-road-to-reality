@@ -1,6 +1,47 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "trtr:item/crystals"
-  }
+  "parent": "trtr:item/form/crystals",
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:form": 0
+      },
+      "model": "trtr:item/form/button"
+    },
+    {
+      "predicate": {
+        "trtr:form": 1
+      },
+      "model": "trtr:item/form/ingot"
+    },
+    {
+      "predicate": {
+        "trtr:form": 2
+      },
+      "model": "trtr:item/form/lump"
+    },
+    {
+      "predicate": {
+        "trtr:form": 3
+      },
+      "model": "trtr:item/form/powder"
+    },
+    {
+      "predicate": {
+        "trtr:form": 4
+      },
+      "model": "trtr:item/form/crystals"
+    },
+    {
+      "predicate": {
+        "trtr:form": 5
+      },
+      "model": "trtr:item/form/jar"
+    },
+    {
+      "predicate": {
+        "trtr:form": 6
+      },
+      "model": "trtr:item/form/flask"
+    }
+  ]
 }

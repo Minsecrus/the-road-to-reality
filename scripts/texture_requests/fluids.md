@@ -36,7 +36,7 @@ should read as a plain material surface rather than a drawn picture of the objec
 | `assets/trtr/textures/block/hydrometer_switch.png` | block and item `hydrometer_switch` | Glass tube with a graduated paper scale and a redstone dot. |
 | `assets/trtr/textures/block/pressure_switch.png` | block and item `pressure_switch` | Brass diaphragm box with a round gauge face and a redstone dot. |
 | `assets/trtr/textures/item/filter_cloth.png` | item `filter_cloth` | A folded square of coarse off-white woven cloth. |
-| `assets/trtr/textures/item/crystals.png` | item `crystals` (salt, potash, saltpetre, filter cake, flue dust: one item, composition varies) | A small heap of colourless to white angular crystals; neutral enough to stand for any salt. |
+| `assets/trtr/textures/item/form/<form>.png` | item `crystals` (salt, potash, saltpetre, filter cake, flue dust: one item, composition varies) | Grey shapes picked and tinted by composition; see electric.md. |
 | `assets/trtr/textures/item/hearth_ash.png` | item `hearth_ash` | A heap of pale grey wood ash with a few black charcoal flecks. |
 | `assets/trtr/textures/item/unfired_glazed_jar.png` | item `unfired_glazed_jar` | The `raw_jar` shape dusted with a grey ash slurry. |
 

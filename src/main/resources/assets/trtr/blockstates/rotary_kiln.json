@@ -1,19 +1,33 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "trtr:block/rotary_kiln",
-      "y": 0
+    "facing=north,running=false": {
+      "model": "trtr:block/rotary_kiln"
     },
-    "facing=east": {
+    "facing=east,running=false": {
       "model": "trtr:block/rotary_kiln",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,running=false": {
       "model": "trtr:block/rotary_kiln",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,running=false": {
       "model": "trtr:block/rotary_kiln",
+      "y": 270
+    },
+    "facing=north,running=true": {
+      "model": "trtr:block/rotary_kiln_running"
+    },
+    "facing=east,running=true": {
+      "model": "trtr:block/rotary_kiln_running",
+      "y": 90
+    },
+    "facing=south,running=true": {
+      "model": "trtr:block/rotary_kiln_running",
+      "y": 180
+    },
+    "facing=west,running=true": {
+      "model": "trtr:block/rotary_kiln_running",
       "y": 270
     }
   }

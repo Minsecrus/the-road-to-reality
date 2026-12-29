@@ -2215,5 +2215,12 @@
   "message.trtr.steam_engine.no_steam": "Not enough steam",
   "message.trtr.steam_engine.no_flywheel": "Needs a flywheel on the shafting",
   "message.trtr.steam_engine.no_generator": "A turbine drives generators only",
-  "message.trtr.machine_tool.status": "Precision %s · stock %s · done %s · progress %s%%"
+  "message.trtr.machine_tool.status": "Precision %s · stock %s · done %s · progress %s%%",
+  "item.trtr.form.button": "%s Button",
+  "item.trtr.form.ingot": "%s Ingot",
+  "item.trtr.form.lump": "%s Lump",
+  "item.trtr.form.powder": "%s Powder",
+  "item.trtr.form.crystals": "%s Crystals",
+  "item.trtr.form.jar": "Jar of %s",
+  "item.trtr.form.flask": "Flask of %s"
 }

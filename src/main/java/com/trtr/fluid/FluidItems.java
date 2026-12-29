@@ -9,6 +9,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.Substance;
 import com.trtr.component.Composition;
+import com.trtr.process.ProductForm;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -70,7 +71,7 @@ public final class FluidItems {
         Substance main = solids.asMap().entrySet().stream()
                 .max(Comparator.comparingDouble(java.util.Map.Entry::getValue)).map(java.util.Map.Entry::getKey).orElse(null);
         if (main != null) {
-            stack.set(DataComponents.ITEM_NAME, Component.translatable("item.trtr.crystals.of",
+            stack.set(DataComponents.ITEM_NAME, Component.translatable("item.trtr.form." + ProductForm.ofLoose(solids).id(),
                     Component.translatable("substance.trtr." + main.id())));
         }
         return stack;
