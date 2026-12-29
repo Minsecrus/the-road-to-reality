@@ -1,6 +1,6 @@
 package com.trtr.block;
 
-import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
+import com.trtr.forge.BlastTarget;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -57,9 +57,10 @@ public class BellowsBlock extends Block {
         Direction facing = state.getValue(FACING);
         BlockPos target = pos.relative(facing);
         level.playSound(null, pos, SoundEvents.PHANTOM_FLAP, SoundSource.BLOCKS, 0.6F, 0.6F);
-        if (level.getBlockEntity(target) instanceof CrucibleFurnaceBlockEntity furnace) {
-            furnace.pump();
-            player.causeFoodExhaustion(EXHAUSTION);
+        if (level.getBlockEntity(target) instanceof BlastTarget furnace) {
+            if (furnace.blast()) {
+                player.causeFoodExhaustion(EXHAUSTION);
+            }
             ((ServerLevel) level).sendParticles(furnace.isLit() ? ParticleTypes.FLAME : ParticleTypes.POOF,
                     target.getX() + 0.5 - facing.getStepX() * 0.55, target.getY() + 0.3,
                     target.getZ() + 0.5 - facing.getStepZ() * 0.55, 3, 0.05, 0.05, 0.05, 0.01);

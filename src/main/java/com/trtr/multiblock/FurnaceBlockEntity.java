@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * 燃料物品与模型燃料的对应、LIT 方块状态同步。方块必须带 {@link BlockStateProperties#LIT}。
  * 单方块设备直接继承它；自由砌筑设备继承 {@link MultiblockCoreBlockEntity}。
  */
-public abstract class FurnaceBlockEntity extends BlockEntity {
+public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr.forge.BlastTarget {
     public static final int STEP_TICKS = 20;
 
     private static final List<Function<ItemStack, FurnaceFuel>> FUEL_RULES = new CopyOnWriteArrayList<>();
@@ -115,6 +115,18 @@ public abstract class FurnaceBlockEntity extends BlockEntity {
         syncLit();
         setChanged();
         return true;
+    }
+
+    /** 皮风箱对着炉子压一次（forge.BlastTarget）。 */
+    @Override
+    public boolean blast() {
+        return pump();
+    }
+
+    /** 压完风箱后给玩家看的炉况；设备自己有 status() 的（FurnaceStation）覆盖这里。 */
+    @Override
+    public Component status() {
+        return fireColorText();
     }
 
     /** 风箱压一次。设备不接受鼓风时返回 false。 */

@@ -21,6 +21,12 @@ public class TuyereBlockEntity extends BlockEntity implements BlastTarget, Blast
     }
 
     @Override
+    public boolean blast() {
+        pump();
+        return true;
+    }
+
+    @Override
     public void pump() {
         BloomeryBlockEntity furnace = furnace();
         if (furnace != null) {

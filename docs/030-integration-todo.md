@@ -4,8 +4,8 @@
 
 ## 接线
 
-- [ ] 风箱：`BellowsBlock` 只认坩埚炉；锻炉（`forge.BlastTarget`）、石灰/玻璃窑（`FurnaceBlockEntity`）各自用事件拦截。统一成一个接口后删掉两处拦截。
-- [ ] 流体泵 `PumpBlockEntity`（`fluid.PowerConsumer`）接入机械网络（`power` 的 `PowerNode`）。
+- [x] 风箱：`BellowsBlock` 只认坩埚炉；锻炉（`forge.BlastTarget`）、石灰/玻璃窑（`FurnaceBlockEntity`）各自用事件拦截。统一成一个接口后删掉两处拦截。——`BellowsBlock` 只认 `forge.BlastTarget`（方法改为 `boolean blast()`），坩埚炉与 `FurnaceBlockEntity` 都实现它，`ForgeEvents`、`LimeEvents` 的两处拦截已删（`oneBellowsBlowsEveryBlastTarget`）。
+- [x] 流体泵 `PumpBlockEntity`（`fluid.PowerConsumer`）接入机械网络（`power` 的 `PowerNode`）。——泵是 `MechanicalBlockEntity`，进出液两面以外接轴，按扬程要功率；没接轴时红石信号照旧（`theFluidPumpRunsOffTheMechanicalNetwork`）。
 - [ ] 选矿的湿法设备检查供水（流体系统）；磁选机接入电网（`ElectricNode`）。
 - [ ] 笔记本 `Notebook.markSite` → `compat.api.Sites.mark`（地图标记）。
 - [ ] 防护：生活模块的护具加入 `trtr:protective/*` 标签；`life.Protection` 改查 `compat.api.ProtectiveSlots`（饰品栏）。

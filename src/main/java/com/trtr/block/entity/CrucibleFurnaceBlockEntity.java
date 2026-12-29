@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 坩埚炉（docs/012）：保存坩埚内容物、炉温、鼓风余量。熔炼规则在 process.Crucible。 */
-public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity {
+public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements com.trtr.forge.BlastTarget {
     public static final int BLAST_PER_PUMP = 5;
     public static final int BLAST_LIMIT = 10;
     public static final double RECYCLE_WEAR_LOSS = 0.2;
@@ -51,6 +51,12 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity {
 
     public boolean lidOpen() {
         return getBlockState().getValue(com.trtr.block.CrucibleFurnaceBlock.OPEN);
+    }
+
+    @Override
+    public boolean blast() {
+        pump();
+        return true;
     }
 
     /** 风箱压一次：5 秒鼓风，最多积累 10 秒。 */

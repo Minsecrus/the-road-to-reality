@@ -34,39 +34,12 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 /** M3a 的事件接线：风箱对着新炉窑鼓风、石锤碾熟料、未退火玻璃炸裂、水玻璃遇雨溶解、物品提示。 */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class LimeEvents {
-    private static final float BELLOWS_EXHAUSTION = 0.1F;
     private static final int HAMMER_COOLDOWN = 10;
     private static final Set<String> HINTS = Set.of("limestone", "marly_limestone", "fireclay", "tabby", "refractory_bricks",
             "mortared_bricks", "mortared_refractory_bricks", "kiln_hearth", "glass_furnace", "annealing_oven", "slaking_pit",
             "quicklime", "hydraulic_lime", "slaked_lime", "fresh_lime_putty", "lime_putty", "lime_mortar", "hydraulic_mortar",
             "limewash", "fireclay_ball", "chamotte", "grog", "raw_refractory_brick", "refractory_brick", "wood_ash", "potash",
             "glass_batch", "blowpipe", "glass_cylinder", "ash_glaze", "lead_glaze", "raw_crock", "crock");
-
-    /** 皮风箱的出风口对着通用炉窑模型的炉子时，压一次给 5 秒鼓风（坩埚炉仍由风箱自己处理）。 */
-    @SubscribeEvent
-    public static void onBellows(PlayerInteractEvent.RightClickBlock event) {
-        Level level = event.getLevel();
-        BlockState state = level.getBlockState(event.getPos());
-        if (event.getHand() != InteractionHand.MAIN_HAND || !state.is(TRTRBlocks.BELLOWS.get())) {
-            return;
-        }
-        BlockPos target = event.getPos().relative(state.getValue(BellowsBlock.FACING));
-        if (!(level.getBlockEntity(target) instanceof FurnaceBlockEntity furnace)) {
-            return;
-        }
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-        if (level.isClientSide()) {
-            return;
-        }
-        level.playSound(null, event.getPos(), SoundEvents.PHANTOM_FLAP, SoundSource.BLOCKS, 0.6F, 0.6F);
-        if (furnace.pump()) {
-            event.getEntity().causeFoodExhaustion(BELLOWS_EXHAUSTION);
-        }
-        if (furnace instanceof FurnaceStation station) {
-            event.getEntity().displayClientMessage(station.status(), true);
-        }
-    }
 
     /** 一手石锤、一手熟料块：碾成熟料（docs/013 耐火材料）。 */
     @SubscribeEvent

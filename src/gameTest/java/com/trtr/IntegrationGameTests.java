@@ -132,6 +132,79 @@ public class IntegrationGameTests {
         }
     }
 
+    // ---- wiring
+
+    /** 皮风箱只认 BlastTarget：坩埚炉、锻炉、石灰窑、水煤气发生炉都由风箱方块自己鼓风，没有模块再拦截事件。 */
+    @GameTest(template = "empty")
+    public static void oneBellowsBlowsEveryBlastTarget(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        List<net.minecraft.world.level.block.Block> targets = List.of(TRTRBlocks.CRUCIBLE_FURNACE.get(), com.trtr.forge.ForgeModule.FORGE_HEARTH.get(),
+                LimeModule.KILN_HEARTH.get(), SynthesisModule.GAS_PRODUCER.get(), com.trtr.bloomery.BloomeryModule.TUYERE.get(),
+                com.trtr.leadsilver.LeadSilverModule.CUPELLATION_HEARTH.get());
+        int x = 0;
+        for (net.minecraft.world.level.block.Block block : targets) {
+            BlockPos target = x <= 8 ? new BlockPos(x, 1, 3) : new BlockPos(x - 10, 1, 6);
+            BlockPos bellows = target.south();
+            x += 2;
+            helper.setBlock(target, block);
+            helper.setBlock(bellows, TRTRBlocks.BELLOWS.get().defaultBlockState()
+                    .setValue(com.trtr.block.BellowsBlock.FACING, Direction.NORTH));
+            helper.assertTrue(helper.getBlockEntity(target) instanceof com.trtr.forge.BlastTarget, block + " is a blast target");
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            BlockPos absolute = helper.absolutePos(bellows);
+            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
+            var event = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, absolute, hit);
+            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
+            helper.assertTrue(!event.isCanceled(), "Nothing intercepts the bellows at " + block);
+            helper.getBlockState(bellows).useWithoutItem(helper.getLevel(), player, hit);
+        }
+        com.trtr.block.entity.CrucibleFurnaceBlockEntity crucible = helper.getBlockEntity(new BlockPos(0, 1, 3));
+        com.trtr.forge.ForgeHearthBlockEntity hearth = helper.getBlockEntity(new BlockPos(2, 1, 3));
+        com.trtr.lime.KilnHearthBlockEntity kiln = helper.getBlockEntity(new BlockPos(4, 1, 3));
+        helper.assertTrue(crucible.blastSeconds() == 5, "Crucible furnace: five seconds of blast");
+        helper.assertTrue(hearth.blastSeconds() == 5, "Forge hearth: five seconds of blast");
+        com.trtr.leadsilver.CupellationHearthBlockEntity cupel = helper.getBlockEntity(new BlockPos(0, 1, 6));
+        helper.assertTrue(cupel.furnace().blastSeconds() == 5, "Cupellation hearth (generic furnace model): five seconds of blast");
+        helper.assertTrue(kiln.furnace().blastSeconds() == 0, "A kiln hearth with no kiln built round it refuses the blast");
+        helper.succeed();
+    }
+
+    /** 流体泵是机械网络的负载：手摇曲柄接在泵侧面，泵就按网络给的比例抽液；没人摇就停。 */
+    @GameTest(template = "empty")
+    public static void theFluidPumpRunsOffTheMechanicalNetwork(GameTestHelper helper) {
+        BlockPos pumpPos = new BlockPos(2, 2, 2);
+        BlockPos crankPos = new BlockPos(3, 2, 2);
+        helper.setBlock(pumpPos.below(), FluidModule.block(VesselKind.WOODEN_BUCKET));
+        helper.setBlock(pumpPos, FluidModule.PUMP.get().defaultBlockState().setValue(com.trtr.fluid.PumpBlock.FACING, Direction.UP));
+        helper.setBlock(pumpPos.above(), FluidModule.block(VesselKind.STONEWARE_VAT));
+        helper.setBlock(crankPos.below(), Blocks.STONE);
+        helper.setBlock(crankPos, com.trtr.power.PowerModule.HAND_CRANK.get());
+        VesselBlockEntity low = helper.getBlockEntity(pumpPos.below());
+        VesselBlockEntity high = helper.getBlockEntity(pumpPos.above());
+        com.trtr.fluid.PumpBlockEntity pump = helper.getBlockEntity(pumpPos);
+        com.trtr.power.SourceBlockEntity crank = helper.getBlockEntity(crankPos);
+        helper.assertTrue(crank.ensureJoined() && pump.ensureJoined(), "Both join the mechanical network");
+        crank.rejoinNetwork();
+        helper.assertTrue(pump.networkComponent().size() == 2, "Crank and pump are one network: " + pump.networkComponent().size());
+        low.fill(com.trtr.chem.Solution.water(1000));
+        FakePlayer player = player(helper);
+
+        var idle = com.trtr.power.MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pumpPos));
+        helper.assertTrue(near(idle.ratedDemand(), 200, 1e-9) && idle.supply() == 0, "The pump asks the network for 200 W");
+        low.stepSecond();
+        helper.assertTrue(high.volumeMb() == 0, "Nobody at the crank: nothing is pumped");
+
+        use(helper, player, ItemStack.EMPTY, crankPos);
+        var turning = com.trtr.power.MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pumpPos));
+        helper.assertTrue(near(turning.supply(), com.trtr.process.MechanicalPower.CRANK_WATTS, 1e-9) && near(turning.ratio(), 75.0 / 200, 1e-9),
+                "75 W against 200 W: " + turning.ratio());
+        helper.assertTrue(near(pump.activeRatio(), turning.ratio(), 1e-9), "The pump runs at the network's ratio");
+        low.stepSecond();
+        helper.assertTrue(near(high.volumeMb(), 100 * turning.ratio(), 1e-6), "37.5 mB lifted in a second: " + high.volumeMb());
+        helper.assertTrue(near(low.volumeMb() + high.volumeMb(), 1000, 1e-6), "Liquid is conserved");
+        helper.succeed();
+    }
+
     // ---- stand-ins retired
 
     /** 副产焦炉的焦油 → 煤沥青 → 生阳极 → 碳阳极；焦炭是炼铁模块的焦炭。替身物品不再登记。 */
