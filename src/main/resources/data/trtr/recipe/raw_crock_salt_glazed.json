@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:raw_crock"
+    },
+    {
+      "tag": "trtr:glaze/salt"
+    }
+  ],
+  "result": {
+    "id": "trtr:raw_crock",
+    "count": 1,
+    "components": {
+      "trtr:glaze": "salt"
+    }
+  }
+}

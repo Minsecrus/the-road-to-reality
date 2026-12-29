@@ -39,6 +39,11 @@ public final class BronzeModule {
 | 不带组件的物品的默认成分 | `Compositions.registerDefault` |
 | 坩埚里的新金属、新反应、可装入的新物品 | `Crucible.registerMetalPhase`、`Crucible.setReactions`、`CrucibleFurnaceBlockEntity.registerChargeable` |
 | 物品提示 | 模块自己订阅 `ItemTooltipEvent` |
+| 多个模块都会用到的物质 | `TRTRSubstances.defineIfAbsent(...)`：已登记则返回已有的，不抛重复 id |
+| 新的炉窑（单方块或自由砌筑） | 继承 `FurnaceBlockEntity` 或 `MultiblockCoreBlockEntity`，见 025 |
+| 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |
+| 炉料的酸碱性 | `SlagChemistry.register(物质 id, 每 mol 碱度)` |
+| 新的炉壁材料、炉门、内膛里允许的方块 | 生成脚本里往方块标签 `trtr:refractory/tier_1..5`、`trtr:lining/acidic\|basic`、`trtr:mortar_bonded`、`trtr:furnace_opening`、`trtr:furnace_interior` 追加 |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

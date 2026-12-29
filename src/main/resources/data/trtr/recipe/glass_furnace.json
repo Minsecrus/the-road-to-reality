@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RR",
+    "RC"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:refractory_brick"
+    },
+    "C": {
+      "item": "trtr:crucible"
+    }
+  },
+  "result": {
+    "id": "trtr:glass_furnace",
+    "count": 1
+  }
+}

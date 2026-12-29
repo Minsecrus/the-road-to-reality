@@ -1,0 +1,138 @@
+package com.trtr.lime;
+
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.ToIntFunction;
+
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.item.ItemStack;
+
+/** 窑里的格位：每格一叠物品和它的保温计时。陶窑式的装入、取出、保温转变。 */
+final class WareSlots {
+    private final NonNullList<ItemStack> items;
+    private final int[] soak;
+    private final int limit;
+
+    WareSlots(int slots, int limit) {
+        this.items = NonNullList.withSize(slots, ItemStack.EMPTY);
+        this.soak = new int[slots];
+        this.limit = limit;
+    }
+
+    int size() {
+        return items.size();
+    }
+
+    ItemStack get(int slot) {
+        return items.get(slot);
+    }
+
+    void set(int slot, ItemStack stack) {
+        items.set(slot, stack);
+        soak[slot] = 0;
+    }
+
+    int count() {
+        return items.stream().mapToInt(ItemStack::getCount).sum();
+    }
+
+    boolean isEmpty() {
+        return items.stream().allMatch(ItemStack::isEmpty);
+    }
+
+    /** 装入尽可能多的件数（只用前 usable 格），返回装入了多少。 */
+    int insert(ItemStack stack, int usable) {
+        int moved = 0;
+        for (int pass = 0; pass < 2 && !stack.isEmpty(); pass++) {
+            for (int slot = 0; slot < Math.min(usable, items.size()) && !stack.isEmpty(); slot++) {
+                ItemStack present = items.get(slot);
+                boolean merge = pass == 0 && !present.isEmpty() && ItemStack.isSameItemSameComponents(present, stack);
+                boolean fresh = pass == 1 && present.isEmpty();
+                if (!merge && !fresh) continue;
+                int room = Math.min(limit, stack.getMaxStackSize()) - present.getCount();
+                int count = Math.min(room, stack.getCount());
+                if (count <= 0) continue;
+                if (fresh) {
+                    items.set(slot, stack.split(count));
+                    soak[slot] = 0;
+                } else {
+                    present.grow(count);
+                    stack.shrink(count);
+                }
+                moved += count;
+            }
+        }
+        return moved;
+    }
+
+    boolean any(Predicate<ItemStack> test) {
+        return items.stream().anyMatch(stack -> !stack.isEmpty() && test.test(stack));
+    }
+
+    /** 取出一格：先取已完成的。 */
+    ItemStack takeOut(Predicate<ItemStack> finished) {
+        int chosen = -1;
+        for (int slot = 0; slot < items.size(); slot++) {
+            if (items.get(slot).isEmpty()) continue;
+            chosen = slot;
+            if (finished.test(items.get(slot))) break;
+        }
+        if (chosen < 0) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack taken = items.get(chosen);
+        set(chosen, ItemStack.EMPTY);
+        return taken;
+    }
+
+    /** 一秒：result 给出此刻会变成什么（null 表示不变），连续满 seconds 秒后转变。 */
+    void step(Function<ItemStack, ItemStack> result, ToIntFunction<ItemStack> seconds) {
+        for (int slot = 0; slot < items.size(); slot++) {
+            ItemStack stack = items.get(slot);
+            ItemStack next = stack.isEmpty() ? null : result.apply(stack);
+            if (next == null) {
+                soak[slot] = 0;
+            } else if (++soak[slot] >= seconds.applyAsInt(stack)) {
+                items.set(slot, next);
+                soak[slot] = 0;
+            }
+        }
+    }
+
+    /** 清空并返回全部物品。 */
+    NonNullList<ItemStack> removeAll() {
+        NonNullList<ItemStack> all = NonNullList.create();
+        for (int slot = 0; slot < items.size(); slot++) {
+            if (!items.get(slot).isEmpty()) all.add(items.get(slot));
+            set(slot, ItemStack.EMPTY);
+        }
+        return all;
+    }
+
+    /** 清空第 usable 格之后的格位（内膛变小了），返回被挤出来的物品。 */
+    NonNullList<ItemStack> removeBeyond(int usable) {
+        NonNullList<ItemStack> all = NonNullList.create();
+        for (int slot = Math.max(0, usable); slot < items.size(); slot++) {
+            if (!items.get(slot).isEmpty()) all.add(items.get(slot));
+            set(slot, ItemStack.EMPTY);
+        }
+        return all;
+    }
+
+    void save(CompoundTag tag, HolderLookup.Provider registries) {
+        ContainerHelper.saveAllItems(tag, items, registries);
+        tag.putIntArray("soak", soak);
+    }
+
+    void load(CompoundTag tag, HolderLookup.Provider registries) {
+        items.clear();
+        ContainerHelper.loadAllItems(tag, items, registries);
+        int[] saved = tag.getIntArray("soak");
+        for (int slot = 0; slot < soak.length; slot++) {
+            soak[slot] = slot < saved.length ? saved[slot] : 0;
+        }
+    }
+}

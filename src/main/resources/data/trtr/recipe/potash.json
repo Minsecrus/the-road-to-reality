@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:wood_ash"
+    },
+    {
+      "item": "trtr:wood_ash"
+    },
+    {
+      "item": "trtr:wood_ash"
+    },
+    {
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "result": {
+    "id": "trtr:potash",
+    "count": 1
+  }
+}

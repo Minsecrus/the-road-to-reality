@@ -4,6 +4,16 @@
     "trtr:soft_rock",
     "trtr:malachite_ore",
     "trtr:kiln",
-    "trtr:crucible_furnace"
+    "trtr:crucible_furnace",
+    "trtr:limestone",
+    "trtr:marly_limestone",
+    "trtr:tabby",
+    "trtr:refractory_bricks",
+    "trtr:mortared_bricks",
+    "trtr:mortared_refractory_bricks",
+    "trtr:kiln_hearth",
+    "trtr:glass_furnace",
+    "trtr:annealing_oven",
+    "trtr:slaking_pit"
   ]
 }

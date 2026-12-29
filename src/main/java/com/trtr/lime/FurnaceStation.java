@@ -1,0 +1,22 @@
+package com.trtr.lime;
+
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+
+/** 炉窑方块实体对玩家操作的响应；{@link FurnaceCoreBlock} 处理完燃料和点火后把其余的交给它。 */
+public interface FurnaceStation {
+    /** 这件物品（非燃料、非火把）能否用在这台设备上。 */
+    boolean accepts(ItemStack stack);
+
+    /** 手持物品右键。返回 false 表示这次没做成（装满了、条件不够），由状态提示说明。 */
+    boolean useItem(ItemStack stack, Player player, InteractionHand hand);
+
+    /** 空手右键：取出成品。 */
+    void useEmpty(Player player);
+
+    Component status();
+
+    void dropContents();
+}
