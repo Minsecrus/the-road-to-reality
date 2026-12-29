@@ -6,6 +6,15 @@ import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
 import com.trtr.chem.IronProperties;
+import com.trtr.chem.IronworksChemistry;
+import com.trtr.life.LifeModule;
+import com.trtr.life.SoilEvents;
+import com.trtr.life.Soils;
+import com.trtr.process.SoilRules;
+import com.trtr.process.SoilRules.Soil;
+import com.trtr.process.ThomasSlag;
+import net.minecraft.world.level.block.CropBlock;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import com.trtr.geology.GeoOres;
 import com.trtr.ironworks.BlastFurnaceBlockEntity;
 import com.trtr.ironworks.FurnacePartBlock;
@@ -719,6 +728,81 @@ public class HeavyIndustryGameTests {
         }
         helper.assertTrue(right.liningLeft() == 1, "Acid heats in an acid vessel: lining untouched");
         helper.setBlock(rightPos, Blocks.AIR);
+        clearDrops(helper);
+        helper.succeed();
+    }
+
+    // ---- 4. Thomas phosphate: from the phosphorus of the pig to the field
+
+    @GameTest(template = "empty")
+    public static void basicSlagOfHighPhosphorusIronFeedsTheField(GameTestHelper helper) {
+        clearDrops(helper);
+        assertPricedAndTraded(helper, "trtr:thomas_phosphate", 6);
+        FakePlayer player = player(helper);
+        Mixture pig = Steelmaking.pig(1000, 3.8, 0.6, 1.0, 1.8);
+        double phosphorus = 4 * pig.amountOf(IronworksChemistry.PHOSPHORUS);
+
+        // a basic converter, limed, blown through the afterblow
+        BlockPos converterPos = new BlockPos(2, 1, 2);
+        ConverterBlockEntity converter = place(helper, converterPos, IronworksModule.BASIC_CONVERTER.get().defaultBlockState());
+        converter.accept(pig);
+        helper.assertTrue(converter.status().getString().contains("0") && ThomasSlag.limeNeeded(converter.bath()) > 50,
+                "The vessel says how much lime the phosphorus wants: " + ThomasSlag.limeNeeded(converter.bath()));
+        use(helper, player, new ItemStack(LimeModule.QUICKLIME.get(), 8), converterPos);
+        helper.assertTrue(converter.bath().amountOf(TRTRSubstances.CALCIUM_OXIDE) >= ThomasSlag.limeNeeded(converter.bath()), "Eight lumps of quicklime are enough");
+        int guard = 0;
+        while (converter.phase() != Steelmaking.Phase.END && guard++ < 400) converter.blow(1);
+        helper.assertTrue(converter.bath().amountOf(IronworksChemistry.PHOSPHORUS) < 1e-6, "The afterblow cleared the phosphorus");
+        converter.pour();
+        List<ItemStack> phosphate = dropped(helper, LifeModule.THOMAS_PHOSPHATE.get());
+        int pieces = total(phosphate);
+        helper.assertTrue(pieces == 17 && pieces == (int) Math.floor(ThomasSlag.phosphateFrom(pig)), "Seventeen pieces of Thomas phosphate: " + pieces);
+        helper.assertTrue(Math.abs(ThomasSlag.phosphorusIn(pieces) - phosphorus) < 2.0,
+                "They hold the phosphorus the pig brought: " + ThomasSlag.phosphorusIn(pieces) + " of " + phosphorus + " mol");
+        ItemStack bar = dropped(helper, ForgeModule.WROUGHT_IRON_BAR.get()).getFirst();
+        helper.assertTrue(com.trtr.process.CastIron.massPercent(Compositions.of(bar), com.trtr.chem.Element.P) < 0.01, "And the steel is free of it");
+
+        // too little lime: fewer pieces, phosphorus left in the steel
+        clearDrops(helper);
+        converter.accept(pig);
+        use(helper, player, new ItemStack(LimeModule.QUICKLIME.get(), 2), converterPos);
+        double lime = converter.bath().amountOf(TRTRSubstances.CALCIUM_OXIDE);
+        guard = 0;
+        while (converter.phase() != Steelmaking.Phase.END && converter.phase() != Steelmaking.Phase.OVERBLOWN && guard++ < 400) converter.blow(1);
+        converter.pour();
+        int fewer = total(dropped(helper, LifeModule.THOMAS_PHOSPHATE.get()));
+        helper.assertTrue(fewer < pieces && fewer == (int) Math.floor(ThomasSlag.phosphateFrom(pig, lime) + 1e-9), "Short of lime, short of phosphate: " + fewer);
+        ItemStack coldShort = dropped(helper, ForgeModule.WROUGHT_IRON_BAR.get()).getFirst();
+        helper.assertTrue(com.trtr.process.CastIron.massPercent(Compositions.of(coldShort), com.trtr.chem.Element.P) > 0.3, "The rest is in the steel");
+        clearDrops(helper);
+
+        // on the field, through the life module's fertiliser system: a phosphorus-starved field recovers
+        BlockPos fieldPos = new BlockPos(6, 1, 6);
+        BlockPos field = helper.absolutePos(fieldPos);
+        helper.setBlock(fieldPos, Blocks.FARMLAND);
+        helper.assertTrue(Soils.fertilizerOf(phosphate.getFirst()) == SoilRules.Fertilizer.THOMAS_PHOSPHATE, "The life module knows the slag as a fertiliser");
+        Soils.set(helper.getLevel(), field, new Soil(70, 5, 70, 6.0, 1, false, SoilRules.NOT_FALLOW));
+        helper.setBlock(fieldPos.above(), Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, 7));
+        double starved = SoilEvents.yieldFactor(helper.getLevel(), helper.absolutePos(fieldPos.above()));
+        helper.assertTrue(starved < 0.5, "Wheat on a field without phosphorus yields poorly: " + starved);
+        ItemStack held = phosphate.getFirst().copyWithCount(2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        BlockPos crop = helper.absolutePos(fieldPos.above());
+        var event = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, crop,
+                new BlockHitResult(Vec3.atCenterOf(crop), Direction.UP, crop, false));
+        NeoForge.EVENT_BUS.post(event);
+        Soil fed = Soils.get(helper.getLevel(), field);
+        helper.assertTrue(event.isCanceled() && held.getCount() == 1, "One piece is spread on the crop");
+        helper.assertTrue(Math.abs(fed.p() - 40) < 1e-9 && Math.abs(fed.ph() - 6.3) < 1e-9 && fed.n() == 70, "P +35, pH +0.3: " + fed);
+        double better = SoilEvents.yieldFactor(helper.getLevel(), crop);
+        helper.assertTrue(better > starved + 0.3, "The wheat does better at once: " + starved + " -> " + better);
+        NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, crop,
+                new BlockHitResult(Vec3.atCenterOf(crop), Direction.UP, crop, false)));
+        double restored = SoilEvents.yieldFactor(helper.getLevel(), crop);
+        helper.assertTrue(held.isEmpty() && restored == 1.0, "A second piece and it yields in full: " + restored);
+        helper.setBlock(fieldPos.above(), Blocks.AIR);
+        helper.setBlock(fieldPos, Blocks.AIR);
+        helper.setBlock(converterPos, Blocks.AIR);
         clearDrops(helper);
         helper.succeed();
     }

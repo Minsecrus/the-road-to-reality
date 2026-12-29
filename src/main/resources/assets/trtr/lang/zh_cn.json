@@ -2131,7 +2131,7 @@
   "tooltip.trtr.puddling_furnace": "封闭砖炉 + 高烟囱；装生铁，1600 K 以上用搅棒搅",
   "tooltip.trtr.crucible_steel_furnace": "焦炭、鼓风、五节烟囱到 1850 K；熟铁配生铁，每埚 3 锭",
   "tooltip.trtr.acid_converter": "硅砖衬：磷去不掉。铁水从砂沟流入，鼓风机吹约 80 秒；冷生铁要配焦炭先化开，或少量泡进铁水",
-  "tooltip.trtr.basic_converter": "白云石衬：先加石灰，后吹把磷赶进渣里",
+  "tooltip.trtr.basic_converter": "白云石衬：先加石灰，后吹把磷赶进渣里；出钢时渣里的磷酸钙就是托马斯磷肥",
   "tooltip.trtr.open_hearth": "硅砖或白云石砖砌，挨两座蓄热室；用取样勺看含碳",
   "tooltip.trtr.rolling_mill": "3 kW；装两根轧辊，喂烧热的钢条",
   "tooltip.trtr.copper_boiler": "0.5 atm：大气式和瓦特机",
@@ -2318,5 +2318,6 @@
   "message.trtr.boiler.feed_on": "给水泵开着",
   "message.trtr.boiler.feed_off": "给水泵停着",
   "tooltip.trtr.centrifugal_governor": "装在蒸汽机上：汽门跟着负荷走，不超速、不白耗汽",
-  "tooltip.trtr.boiler_feed_pump": "装在锅炉上，挨着水或装水的容器：水位低于一半自己补水（要有汽压）"
+  "tooltip.trtr.boiler_feed_pump": "装在锅炉上，挨着水或装水的容器：水位低于一半自己补水（要有汽压）",
+  "message.trtr.converter.lime": "石灰 %s / 要 %s mol · 能出磷肥 %s 份"
 }

@@ -395,10 +395,19 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
         if (!hasCharge()) {
             return Component.translatable("message.trtr.converter.empty", (int) Math.round(liningLeft() * 100));
         }
-        return Component.translatable("message.trtr.converter.status",
+        Component plain = Component.translatable("message.trtr.converter.status",
                 String.format(Locale.ROOT, "%.0f", Steelmaking.ironMol(bath) / Steelmaking.INGOT_FE_MOL),
                 Component.translatable("message.trtr.converter.flame." + (blownSeconds == 0 ? "waiting" : phase().key())),
                 blownSeconds, (int) Math.round(liningLeft() * 100));
+        double limeNeeded = com.trtr.process.ThomasSlag.limeNeeded(bath);
+        if (lining() != Cell.Lining.BASIC || limeNeeded <= 1e-6) {
+            return plain;
+        }
+        // a basic vessel with phosphorus still in the iron: is there lime enough to hold it (docs/014 托马斯磷肥)
+        return Component.empty().append(plain).append(" · ").append(Component.translatable("message.trtr.converter.lime",
+                String.format(Locale.ROOT, "%.0f", bath.amountOf(TRTRSubstances.CALCIUM_OXIDE)),
+                String.format(Locale.ROOT, "%.0f", limeNeeded),
+                String.format(Locale.ROOT, "%.0f", com.trtr.process.ThomasSlag.phosphateFrom(bath, bath.amountOf(TRTRSubstances.CALCIUM_OXIDE)))));
     }
 
     @Override

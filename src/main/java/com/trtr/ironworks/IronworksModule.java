@@ -546,6 +546,10 @@ public final class IronworksModule {
         com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/boiler_feed_pump",
                 "trtr:boiler_feed_pump", 1, java.util.Map.of("trtr:wrought_iron_bar", 2.0, "minecraft:copper_ingot", 1.0,
                         "trtr:hide", 1.0), 3, none, 6));
+        // Thomas phosphate is a by-product of the basic heat: its cost is breaking up and carting the slag (17 pieces a heat).
+        com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/thomas_phosphate",
+                "trtr:thomas_phosphate", 17, none, 4, none, 6));
+        com.trtr.settler.TraderGoods.register("trtr:thomas_phosphate", 6, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
         com.trtr.settler.TraderGoods.register("trtr:centrifugal_governor", 6, 1, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
         com.trtr.settler.TraderGoods.register("trtr:boiler_feed_pump", 6, 1, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
     }
