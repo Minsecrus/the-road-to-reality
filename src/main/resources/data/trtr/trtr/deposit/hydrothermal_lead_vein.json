@@ -20,6 +20,17 @@
       90
     ]
   },
+  "replace": [
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel"
+  ],
   "zones_from": "surface",
   "zones": [
     {

@@ -153,7 +153,8 @@ DEPOSITS = {
     'copper_vein': {
         'frequency': 1.5, 'host': ['andesite', 'diorite'],
         'shape': {'type': 'vein', 'length': [40, 80], 'thickness': [2, 4], 'depth': 60, 'dip': [70, 90]},
-        'zones_from': 'surface', 'zones': [
+        # the gossan cap is the outcrop: it shows through the soil instead of stopping under it
+        'replace': SOIL, 'zones_from': 'surface', 'zones': [
             zone('gossan', 0, 6, ore('gossan')),
             zone('oxide', 6, 20, ore('malachite_ore')),
             zone('supergene', 20, 35, ore('minecraft:copper_ore', grade_bias=0.25)),
@@ -219,7 +220,7 @@ DEPOSITS = {
     'hydrothermal_lead_vein': {
         'frequency': 0.5, 'host': ['slate', 'andesite'],
         'shape': {'type': 'vein', 'length': [30, 60], 'thickness': [1, 3], 'depth': 50, 'dip': [65, 90]},
-        'zones_from': 'surface', 'zones': [
+        'replace': SOIL, 'zones_from': 'surface', 'zones': [
             zone('gossan', 0, 5, ore('gossan')),
             zone('oxide', 5, 16, ore('smithsonite_ore'), ore('galena_ore')),
             zone('primary', 16, None, ore('galena_ore', 4, 0.1), ore('sphalerite_ore', 2), ore('pyrite_ore'))],

@@ -7,6 +7,8 @@ import com.trtr.process.geo.GeoNoise;
 import com.trtr.world.ChunkGeology;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.FluidTags;
@@ -25,6 +27,8 @@ public final class SpawnCorrection {
     public static final String OUTCROP_TYPE = "trtr:spawn_copper_outcrop";
     public static final String MALACHITE = "trtr:malachite_ore";
     public static final int RADIUS = 400;
+    /** 在矿床中心周围多大范围里找露出地表的孔雀石。 */
+    private static final int EXPOSURE_SEARCH = 20;
     private static final Logger LOGGER = LogUtils.getLogger();
 
     /** 只对噪声地形的世界生效（超平坦、调试世界和游戏测试世界不动）。 */
@@ -41,13 +45,18 @@ public final class SpawnCorrection {
         LOGGER.info("TRTR geology: spawn correction done, malachite outcrop at {}, clay at {}", data.outcrop, data.clay);
     }
 
-    /** 400 格内已有出露的含孔雀石矿床就用它，否则在 160～340 格处的陆地上补一处。返回露头位置。 */
+    /**
+     * 400 格内已有孔雀石真的露出地表的矿床就用它，否则在 160～340 格处的陆地上补一处。返回露头位置。
+     * 天然矿床只算"顶带就是孔雀石"的类型，并且要在世界里看到露出的孔雀石才算数：
+     * 脉状铜矿顶上盖着铁帽和表土，孔雀石在五六格以下，不是露头。
+     */
     public static BlockPos ensureOutcrop(ServerLevel level, BlockPos spawn) {
         GeologyWorld world = GeologyWorld.of(level);
         for (DepositType type : world.field().types()) {
             if (type.frequency() <= 0 || type.top().max() > 2 || !hasMalachite(type)) continue;
             for (DepositInstance deposit : world.field().within(type, spawn.getX(), spawn.getZ(), RADIUS - 60)) {
-                return new BlockPos(deposit.x(), deposit.surfaceY(), deposit.z());
+                BlockPos seen = exposedMalachite(level, deposit);
+                if (seen != null) return seen;
             }
         }
         ChunkGenerator generator = level.getChunkSource().getGenerator();
@@ -67,7 +76,34 @@ public final class SpawnCorrection {
             }
         }
         DepositInstance deposit = forceDeposit(level, OUTCROP_TYPE, x, z);
-        return deposit == null ? null : new BlockPos(deposit.x(), deposit.surfaceY(), deposit.z());
+        if (deposit == null) return null;
+        BlockPos seen = exposedMalachite(level, deposit);
+        if (seen == null) {
+            LOGGER.warn("TRTR geology: the guaranteed outcrop at {}, {} shows no malachite at the surface", deposit.x(), deposit.z());
+            return new BlockPos(deposit.x(), deposit.surfaceY(), deposit.z());
+        }
+        return seen;
+    }
+
+    /** 矿床中心周围地表上露出的孔雀石（上面没有实心方块），取离中心最近的一格；没有返回 null。 */
+    public static BlockPos exposedMalachite(ServerLevel level, DepositInstance deposit) {
+        Block malachite = BuiltInRegistries.BLOCK.get(ResourceLocation.parse(MALACHITE));
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int x = deposit.x() - EXPOSURE_SEARCH; x <= deposit.x() + EXPOSURE_SEARCH; x++) {
+            for (int z = deposit.z() - EXPOSURE_SEARCH; z <= deposit.z() + EXPOSURE_SEARCH; z++) {
+                double distance = Math.hypot(x - deposit.x(), z - deposit.z());
+                if (distance >= bestDistance) continue;
+                int top = level.getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z))
+                        .getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x & 15, z & 15);
+                if (level.getBlockState(cursor.set(x, top, z)).is(malachite)) {
+                    best = cursor.immutable();
+                    bestDistance = distance;
+                }
+            }
+        }
+        return best;
     }
 
     /**
@@ -178,8 +214,9 @@ public final class SpawnCorrection {
         return centre;
     }
 
+    /** 顶带（从 0 起）里有孔雀石的类型才可能露头。 */
     private static boolean hasMalachite(DepositType type) {
-        return type.zones().stream().anyMatch(zone -> zone.from() <= 8
+        return type.zones().stream().anyMatch(zone -> zone.from() <= 0
                 && zone.ores().stream().anyMatch(ore -> ore.block().equals(MALACHITE)));
     }
 

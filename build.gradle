@@ -46,6 +46,20 @@ neoForge {
             gameDirectory = file('run/m0-gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', 'trtr'
         }
+        // Headless check of real overworld generation (docs/031): ./gradlew runWorldgenCheck
+        //   -PworldgenSeed=<number>  -PworldgenRadius=<blocks>  -PworldgenBaseline=true (geology switched off)
+        //   -PworldgenTimingOnly=true (generate without scanning, log the time per chunk)
+        worldgenCheck {
+            server()
+            gameDirectory = file('run/worldgen-check')
+            programArgument '--nogui'
+            jvmArgument '-Xmx4G'
+            systemProperty 'trtr.worldgenCheck', (project.findProperty('worldgenRadius') ?: '500').toString()
+            systemProperty 'trtr.worldgenCheck.baseline', (project.findProperty('worldgenBaseline') ?: 'false').toString()
+            systemProperty 'trtr.worldgenCheck.timingOnly', (project.findProperty('worldgenTimingOnly') ?: 'false').toString()
+            systemProperty 'trtr.worldgenCheck.probes', (project.findProperty('worldgenProbes') ?: 'true').toString()
+            systemProperty 'trtr.worldgenCheck.timeoutMinutes', (project.findProperty('worldgenTimeoutMinutes') ?: '45').toString()
+        }
     }
 
     mods {
@@ -74,6 +88,34 @@ tasks.withType(JavaCompile).configureEach {
 // drying, curing) would otherwise see whatever time the saved world had reached.
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     doFirst { delete file('run/m0-gametest/world') }
+}
+
+// The worldgen check always starts from a fresh, normal (non-flat) world with a fixed seed. The run directory is
+// git-ignored; eula.txt is written here because the owner of the project accepted the Minecraft EULA for this
+// headless check. With -PworldgenBaseline=true a data pack switches the geology feature and the vanilla ore
+// removal off, to measure vanilla ore amounts and generation time without them.
+tasks.matching { it.name == 'runWorldgenCheck' }.configureEach {
+    doFirst {
+        def dir = file('run/worldgen-check')
+        delete new File(dir, 'world')
+        delete new File(dir, 'logs')
+        dir.mkdirs()
+        new File(dir, 'eula.txt').text = 'eula=true\n'
+        new File(dir, 'server.properties').text = [
+                "level-seed=${project.findProperty('worldgenSeed') ?: '20241229'}",
+                'level-name=world', 'level-type=minecraft\\:normal', 'generate-structures=true',
+                'online-mode=false', 'server-port=0', 'server-ip=127.0.0.1', 'enable-rcon=false', 'enable-query=false',
+                'max-tick-time=-1', 'sync-chunk-writes=false', 'view-distance=4', 'simulation-distance=4',
+                'spawn-monsters=false', 'spawn-animals=false', 'spawn-npcs=false', ''].join('\n')
+        if (project.findProperty('worldgenBaseline') == 'true') {
+            def pack = new File(dir, 'world/datapacks/trtr_no_geology')
+            new File(pack, 'data/trtr/neoforge/biome_modifier').mkdirs()
+            new File(pack, 'pack.mcmeta').text = '{"pack": {"pack_format": 48, "description": "worldgen check baseline"}}'
+            ['add_geology', 'remove_vanilla_ores'].each {
+                new File(pack, "data/trtr/neoforge/biome_modifier/${it}.json").text = '{"type": "neoforge:none"}'
+            }
+        }
+    }
 }
 
 // Optional integrations: one self-contained script per mod under gradle/compat.

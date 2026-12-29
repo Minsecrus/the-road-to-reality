@@ -33,15 +33,16 @@ public final class ChunkGeology {
     /** rockNanos、depositNanos：两步各自的耗时，供性能检查。 */
     public record Result(int rock, int sweptOre, DepositGenerator.Stats deposits, long rockNanos, long depositNanos) {}
 
-    /** 噪声阶段的"大矿脉"和残留的原版矿石：换回围岩（true 表示深板岩里的）。 */
+    /**
+     * 噪声阶段的"大矿脉"和残留的原版煤、铁、铜、金矿石：换回围岩（true 表示深板岩里的）。
+     * 红石、青金石、钻石、绿宝石不在此列：它们保持原版生成（docs/015 原则 5），这一步排在原版矿石特征之后，
+     * 清掉就等于关掉了它们。
+     */
     private static final Map<Block, Boolean> VANILLA_ORES = Map.ofEntries(
             Map.entry(Blocks.COAL_ORE, false), Map.entry(Blocks.IRON_ORE, false), Map.entry(Blocks.COPPER_ORE, false),
-            Map.entry(Blocks.GOLD_ORE, false), Map.entry(Blocks.REDSTONE_ORE, false), Map.entry(Blocks.LAPIS_ORE, false),
-            Map.entry(Blocks.DIAMOND_ORE, false), Map.entry(Blocks.EMERALD_ORE, false), Map.entry(Blocks.RAW_COPPER_BLOCK, false),
+            Map.entry(Blocks.GOLD_ORE, false), Map.entry(Blocks.RAW_COPPER_BLOCK, false),
             Map.entry(Blocks.DEEPSLATE_COAL_ORE, true), Map.entry(Blocks.DEEPSLATE_IRON_ORE, true),
             Map.entry(Blocks.DEEPSLATE_COPPER_ORE, true), Map.entry(Blocks.DEEPSLATE_GOLD_ORE, true),
-            Map.entry(Blocks.DEEPSLATE_REDSTONE_ORE, true), Map.entry(Blocks.DEEPSLATE_LAPIS_ORE, true),
-            Map.entry(Blocks.DEEPSLATE_DIAMOND_ORE, true), Map.entry(Blocks.DEEPSLATE_EMERALD_ORE, true),
             Map.entry(Blocks.RAW_IRON_BLOCK, true));
 
     /** 完整处理一个区块（世界生成入口）。 */
