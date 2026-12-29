@@ -3,6 +3,9 @@
   "values": [
     "trtr:malachite_chunk",
     "minecraft:raw_copper",
-    "trtr:tennantite_chunk"
+    "trtr:tennantite_chunk",
+    "trtr:ore_chunk",
+    "minecraft:raw_iron",
+    "minecraft:raw_gold"
   ]
 }

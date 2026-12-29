@@ -112,6 +112,9 @@ public final class DressingEvents {
     public static InteractionResult hammer(Level level, Player player, InteractionHand hand) {
         ItemStack hammer = player.getItemInHand(hand);
         ItemStack chunk = player.getItemInHand(other(hand));
+        if (player.isShiftKeyDown()) {
+            return null; // 潜行是敲样看断口（地质模块），不敲碎
+        }
         if (!chunk.is(DressingModule.ORE_CHUNKS) || HammerItem.isOreChunk(chunk) || chunk.is(BronzeModule.TENNANTITE_CHUNK.get())) {
             return null;
         }

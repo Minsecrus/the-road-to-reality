@@ -559,6 +559,152 @@ public class IntegrationGameTests {
         helper.succeed();
     }
 
+    /** 笔记本记下的矿点同时成为地图标记（compat.api.Sites）：新记的才标，重复的不标。 */
+    @GameTest(template = "empty")
+    public static void notebookSitesBecomeMapMarkers(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        var before = com.trtr.compat.api.MapMarkers.get();
+        List<String> marked = new ArrayList<>();
+        try {
+            com.trtr.compat.api.MapMarkers.set((who, pos, label, kind) -> marked.add(kind + "@" + pos.toShortString() + "/" + who.getUUID()));
+            BlockPos site = helper.absolutePos(new BlockPos(3, 1, 3));
+            helper.assertTrue(com.trtr.knowledge.Notebook.markSite(player, "malachite_float", site), "A new site goes into the notebook");
+            helper.assertTrue(marked.equals(List.of("ore_site@" + site.toShortString() + "/" + player.getUUID())), "and onto the map as an ore site: " + marked);
+            helper.assertTrue(!com.trtr.knowledge.Notebook.markSite(player, "malachite_float", site.above(2)), "The same outcrop is not recorded twice");
+            helper.assertTrue(marked.size() == 1, "nor marked twice");
+            com.trtr.knowledge.Notebook.markSite(player, com.trtr.compat.api.Sites.FURNACE, site.offset(40, 0, 0));
+            helper.assertTrue(marked.size() == 2 && marked.get(1).startsWith("furnace@"), "A site of a known kind keeps its kind: " + marked);
+        } finally {
+            com.trtr.compat.api.MapMarkers.set(before);
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    /** 护具：生活模块的护具在 trtr:protective/* 标签里；Protection 查的是防护接缝给出的全部穿戴（含饰品栏）。 */
+    @GameTest(template = "empty")
+    public static void protectiveGearIsReadThroughTheSlotSeam(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        ItemStack apron = new ItemStack(com.trtr.life.LifeModule.LEATHER_APRON.get());
+        ItemStack gloves = new ItemStack(com.trtr.life.LifeModule.LEATHER_GLOVES.get());
+        ItemStack mask = new ItemStack(com.trtr.life.LifeModule.CLOTH_MASK.get());
+        helper.assertTrue(apron.is(com.trtr.compat.api.ProtectiveSlots.APRON) && gloves.is(com.trtr.compat.api.ProtectiveSlots.GLOVES)
+                && mask.is(com.trtr.compat.api.ProtectiveSlots.MASK), "The life module's gear is in the protective tags");
+        var sparks = com.trtr.process.ProtectionRules.Hazard.SPARKS;
+        helper.assertTrue(com.trtr.life.Protection.reduces(player, sparks) == 0, "Bare: no protection");
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, apron.copy());
+        helper.assertTrue(com.trtr.life.Protection.reduces(player, sparks) == 0.8, "An apron in the armour slot");
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ItemStack.EMPTY);
+        // A trinket-slot mod supplies more worn slots through the seam: gear worn there protects just the same.
+        var before = com.trtr.compat.api.ProtectiveSlots.get();
+        try {
+            com.trtr.compat.api.ProtectiveSlots.set(who -> List.of(apron, gloves));
+            helper.assertTrue(com.trtr.life.Protection.reduces(player, sparks) == 0.8, "An apron in a trinket slot");
+            helper.assertTrue(com.trtr.life.Protection.canHandle(player, 500), "Gloves in a trinket slot handle a 500 K piece");
+            helper.assertTrue(com.trtr.compat.api.ProtectiveSlots.wearing(player, com.trtr.compat.api.ProtectiveSlots.APRON), "The seam sees it by tag too");
+        } finally {
+            com.trtr.compat.api.ProtectiveSlots.set(before);
+        }
+        helper.assertTrue(!com.trtr.life.Protection.canHandle(player, 500), "Without the trinket slots the gloves are gone again");
+        helper.succeed();
+    }
+
+    /**
+     * 淘砂的产出由地质决定：锡矿下游的河砂淘得出砂锡，没有矿床的河段淘不出。
+     * 用的是筛子真正调用的那一条规则（青铜模块的 placerSampler，由集成层接到 Prospecting.panSample）。
+     */
+    @GameTest(template = "empty")
+    public static void panningFollowsTheDepositsUpstream(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var sampler = com.trtr.bronze.BronzeInteractions.placerSampler();
+        helper.assertTrue(sampler != null, "Panning is wired to geology");
+        // Lodes far from the test ground, registered in memory only: tin at one place, gold at another.
+        BlockPos tinLode = new BlockPos(61_000, 0, -53_000);
+        BlockPos goldLode = new BlockPos(-58_000, 0, 44_000);
+        var field = com.trtr.geology.GeologyWorld.of(level).field();
+        field.addForced(com.trtr.process.geo.DepositInstance.create(com.trtr.geology.DepositLoader.type("trtr:greisen_tin"), 9, tinLode.getX(), 80, tinLode.getZ()));
+        var random = net.minecraft.util.RandomSource.create(7);
+        int tin = 0;
+        for (int pan = 0; pan < 2000; pan++) {
+            ItemStack found = sampler.pan(level, new BlockPos(tinLode.getX() + 30, 70, tinLode.getZ()), random);
+            if (found.is(com.trtr.bronze.BronzeModule.TIN_CONCENTRATE.get())) tin++;
+        }
+        // Near the lode a pan holds about 0.1 mol of cassiterite on average; a lot of placer tin is 5 mol.
+        helper.assertTrue(tin >= 10 && tin <= 120, "Placer tin below the lode, a few in a hundred pans: " + tin + " in 2000");
+        int barren = 0;
+        for (int pan = 0; pan < 2000; pan++) {
+            if (!sampler.pan(level, new BlockPos(tinLode.getX() + 600, 70, tinLode.getZ()), random).isEmpty()) barren++;
+        }
+        helper.assertTrue(barren == 0, "No lode upstream, nothing in the pan: " + barren);
+
+        // Any deposit type that sheds a placer mineral other than tin gives that mineral as a concentrate.
+        com.trtr.process.geo.DepositType other = null;
+        for (var type : com.trtr.geology.DepositLoader.types()) {
+            if (type.placerMineral() != null && !type.placerMineral().equals("cassiterite")) {
+                other = type;
+                break;
+            }
+        }
+        helper.assertTrue(other != null, "Some deposit sheds another heavy mineral");
+        field.addForced(com.trtr.process.geo.DepositInstance.create(other, 5, goldLode.getX(), 80, goldLode.getZ()));
+        Substance mineral = com.trtr.process.geo.GeoSubstances.get(other.placerMineral());
+        ItemStack heavy = ItemStack.EMPTY;
+        for (int pan = 0; pan < 4000 && heavy.isEmpty(); pan++) {
+            heavy = sampler.pan(level, new BlockPos(goldLode.getX() + 20, 70, goldLode.getZ()), random);
+        }
+        helper.assertTrue(heavy.is(TRTRItems.ORE_CONCENTRATE.get()) && near(Compositions.of(heavy).amountOf(mineral),
+                com.trtr.integration.CrossModuleLinks.PLACER_LOT_MOL, 1e-9), other.placerMineral() + " comes out as a concentrate: " + heavy);
+        helper.assertTrue(com.trtr.dressing.Grains.isMaterial(heavy), "which the dressing chain takes on");
+        helper.succeed();
+    }
+
+    /**
+     * 地质的矿块进选矿链：通用矿块在 trtr:ore_chunks 里，颚式破碎机收；石锤不潜行敲成粗粒碎矿，
+     * 潜行仍是敲样看断口（不消耗）。煤层在 trtr:firedamp_source 里。
+     */
+    @GameTest(template = "empty")
+    public static void geologyOreChunksEnterTheDressingChainAndSneakStillAssays(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        ItemStack chunk = com.trtr.geology.GeoOres.chunk(com.trtr.process.geo.OreType.MAGNETITE, com.trtr.process.Ores.Grade.RICH);
+        helper.assertTrue(chunk.is(com.trtr.dressing.DressingModule.ORE_CHUNKS) && new ItemStack(Items.RAW_IRON).is(com.trtr.dressing.DressingModule.ORE_CHUNKS)
+                && com.trtr.dressing.Grains.isChunk(chunk), "The geology ore chunk is an ore chunk for dressing");
+
+        // Sneaking: assay. The chunk is not used up and nothing is crushed.
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TRTRItems.STONE_HAMMER.get()));
+        player.setItemInHand(InteractionHand.OFF_HAND, chunk.copyWithCount(2));
+        player.setShiftKeyDown(true);
+        var assay = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(assay);
+        helper.assertTrue(assay.isCanceled() && player.getOffhandItem().getCount() == 2 && count(player, TRTRItems.CRUSHED_ORE.get()) == 0,
+                "Sneak-use looks at the break and leaves the chunk whole");
+        helper.assertTrue(com.trtr.geology.GeologyEvents.assayMessage(chunk).toString().contains("substance.trtr.magnetite"), "and names the mineral");
+        player.setShiftKeyDown(false);
+        player.getCooldowns().removeCooldown(TRTRItems.STONE_HAMMER.get());
+
+        // Not sneaking: crushed to coarse ore with the same composition.
+        var crush = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(crush);
+        ItemStack crushed = findAll(player, TRTRItems.CRUSHED_ORE.get()).stream().findFirst().orElse(ItemStack.EMPTY);
+        helper.assertTrue(crush.isCanceled() && player.getOffhandItem().getCount() == 1 && !crushed.isEmpty(), "The hammer crushes it");
+        helper.assertTrue(com.trtr.dressing.Grains.of(crushed) == com.trtr.process.GrainSize.COARSE
+                && near(Compositions.of(crushed).amountOf(TRTRSubstances.MAGNETITE), Compositions.of(chunk).amountOf(TRTRSubstances.MAGNETITE), 1e-6),
+                "Coarse crushed ore, nothing lost");
+
+        // The jaw crusher takes the chunk too.
+        BlockPos crusherPos = new BlockPos(4, 1, 4);
+        helper.setBlock(crusherPos, com.trtr.dressing.DressingModule.JAW_CRUSHER.get());
+        com.trtr.dressing.DressingMachineBlockEntity crusher = helper.getBlockEntity(crusherPos);
+        helper.assertTrue(crusher.insert(chunk.copy()) == 1, "The jaw crusher takes a geology ore chunk");
+        PowerSettlementFeed.run(crusher, 2);
+        helper.assertTrue(crusher.output().is(TRTRItems.CRUSHED_ORE.get()), "and breaks it");
+
+        for (var seam : List.of(com.trtr.geology.GeologyModule.LIGNITE_SEAM, com.trtr.geology.GeologyModule.BITUMINOUS_COAL_SEAM,
+                com.trtr.geology.GeologyModule.ANTHRACITE_SEAM)) {
+            helper.assertTrue(seam.get().defaultBlockState().is(com.trtr.mineworks.MineWorksModule.FIREDAMP_SOURCE), seam.getId() + " gives off firedamp");
+        }
+        helper.succeed();
+    }
+
     // ---- stand-ins retired
 
     /** 副产焦炉的焦油 → 煤沥青 → 生阳极 → 碳阳极；焦炭是炼铁模块的焦炭。替身物品不再登记。 */

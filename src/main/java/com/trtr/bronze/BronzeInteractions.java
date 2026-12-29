@@ -148,8 +148,26 @@ public final class BronzeInteractions {
         return false;
     }
 
+    /** 这一筛淘出了什么（可以是空物品）。地质模块接上后由上游矿床决定（Prospecting.panSample）。 */
+    @FunctionalInterface
+    public interface PlacerSampler {
+        ItemStack pan(net.minecraft.server.level.ServerLevel level, BlockPos water, net.minecraft.util.RandomSource random);
+    }
+
+    private static volatile PlacerSampler placerSampler;
+
+    /** 扩展点：淘砂的产出由谁决定。传 null 回到本模块自己的固定 4% 砂锡。 */
+    public static void setPlacerSampler(PlacerSampler sampler) {
+        placerSampler = sampler;
+    }
+
+    public static PlacerSampler placerSampler() {
+        return placerSampler;
+    }
+
     /**
-     * 筛子淘砂锡：另一只手没有碎矿，对着沙砾河床上的水右键。每次耗 1 点耐久，4% 出一份砂锡。
+     * 筛子淘砂：另一只手没有碎矿，对着沙砾河床上的水右键。每次耗 1 点耐久。
+     * 淘出什么由 {@link #setPlacerSampler} 接上的规则决定（上游有矿床才有重砂）；没接时 4% 出一份砂锡。
      * 返回 null 表示不归本模块管（洗碎矿、没对着水、河床不是沙砾）。
      */
     public static InteractionResult pan(Level level, Player player, InteractionHand hand) {
@@ -168,9 +186,13 @@ public final class BronzeInteractions {
         if (player.getCooldowns().isOnCooldown(sieve.getItem())) {
             return InteractionResult.CONSUME;
         }
-        boolean found = BronzeSmelting.placerFind(player.getRandom().nextDouble());
+        PlacerSampler sampler = placerSampler;
+        ItemStack panned = sampler == null
+                ? (BronzeSmelting.placerFind(player.getRandom().nextDouble()) ? new ItemStack(BronzeModule.TIN_CONCENTRATE.get()) : ItemStack.EMPTY)
+                : sampler.pan((net.minecraft.server.level.ServerLevel) level, hit.getBlockPos(), player.getRandom());
+        boolean found = !panned.isEmpty();
         if (found) {
-            KnappingMenu.give(player, new ItemStack(BronzeModule.TIN_CONCENTRATE.get()));
+            KnappingMenu.give(player, panned);
             player.displayClientMessage(Component.translatable("message.trtr.placer_found"), true);
         }
         level.playSound(null, player.blockPosition(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.5F, found ? 1.6F : 1.1F);

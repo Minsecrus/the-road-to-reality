@@ -7,13 +7,13 @@
 - [x] 风箱：`BellowsBlock` 只认坩埚炉；锻炉（`forge.BlastTarget`）、石灰/玻璃窑（`FurnaceBlockEntity`）各自用事件拦截。统一成一个接口后删掉两处拦截。——`BellowsBlock` 只认 `forge.BlastTarget`（方法改为 `boolean blast()`），坩埚炉与 `FurnaceBlockEntity` 都实现它，`ForgeEvents`、`LimeEvents` 的两处拦截已删（`oneBellowsBlowsEveryBlastTarget`）。
 - [x] 流体泵 `PumpBlockEntity`（`fluid.PowerConsumer`）接入机械网络（`power` 的 `PowerNode`）。——泵是 `MechanicalBlockEntity`，进出液两面以外接轴，按扬程要功率；没接轴时红石信号照旧（`theFluidPumpRunsOffTheMechanicalNetwork`）。
 - [x] 选矿的湿法设备检查供水（流体系统）；磁选机接入电网（`ElectricNode`）。——淘洗台、跳汰机、摇床、浮选槽要挨着水方块，或旁边有装水的流体容器（每份料 50 mB）；没水不转（`wetDressingMachinesNeedWater`）。磁选机电气模块已接（`ElectricGameTests.magneticSeparatorRunsOffTheGrid`）。
-- [ ] 笔记本 `Notebook.markSite` → `compat.api.Sites.mark`（地图标记）。
-- [ ] 防护：生活模块的护具加入 `trtr:protective/*` 标签；`life.Protection` 改查 `compat.api.ProtectiveSlots`（饰品栏）。
+- [x] 笔记本 `Notebook.markSite` → `compat.api.Sites.mark`（地图标记）。——新记下的地点同时标到地图接缝，默认种类是矿点（`notebookSitesBecomeMapMarkers`）。
+- [x] 防护：生活模块的护具加入 `trtr:protective/*` 标签；`life.Protection` 改查 `compat.api.ProtectiveSlots`（饰品栏）。——围裙、手套、口罩进了标签；`Protection.worn` 读接缝给出的全部穿戴，带标签的外来护具也认（`protectiveGearIsReadThroughTheSlotSeam`）。护目镜标签仍是空的：还没有这件物品。
 - [x] 文明等级：块炼铁 → `WROUGHT_IRON`；钢 + 水轮 → `STEEL_AND_WATER`；其余里程碑由各自模块调用，核对是否都接了。——1～3 civ 自判，4 块炼，6 蒸汽机，8 电解槽原已接；补上 5（转着的水轮 24 格内有人带淬硬的钢工具）和 7（吸收塔把 SO₃ 吸成硫酸），都在 `integration.ProgressLinks`（`everyCivilisationLevelHasItsMilestoneWired`）。铅室法由 chemworks 做出来后应同样调用 `Civilization.reach(..., SULFURIC_ACID)`。
 - [x] 进度树：页五以后的节点由各模块 `Milestones.award`；逐页核对。——见下面"合并 M3b～M4 之后新增"里的同一项。
 - [x] 查看器联动的 `InfoGate` 接上 `knowledge.Descriptor` 与笔记本。——核对过：`compat.KnowledgeGate` 已经这样做，`CompatViewersModule` 启动时装上（`CompatViewerGameTests` 里的知识门槛测试）。
-- [ ] 地质：`Prospecting.panSample` 接到筛子淘河砂（现在青铜模块是固定 4% 出砂锡，应改为依上游矿床）；地质的砂金同理。
-- [ ] 地质的矿石方块接入选矿的 `trtr:ore_chunks` 标签与解离粒度；煤层方块加入 `trtr:firedamp_source`。
+- [x] 地质：`Prospecting.panSample` 接到筛子淘河砂（现在青铜模块是固定 4% 出砂锡，应改为依上游矿床）；地质的砂金同理。——`BronzeInteractions.setPlacerSampler` 由 `CrossModuleLinks.panPlacer` 接到 `panSample`：锡石按 5 mol 一份出砂锡，别的重矿物（金、磁铁矿、朱砂……）按 0.5 mol 一份出精矿；上游没有矿床就淘不到（`panningFollowsTheDepositsUpstream`，青铜模块的淘砂测试在上游登记了一处锡矿）。
+- [x] 地质的矿石方块接入选矿的 `trtr:ore_chunks` 标签与解离粒度；煤层方块加入 `trtr:firedamp_source`。——见下面"直接加标签会让看断口被抢走"那一项；煤层井巷模块已加进标签（同一条测试里核对）。
 - [x] `TRTRItems.isKnife` 认铁刀、钢刀。——认锻造模块的 `iron_knife`（钢刀是同一件物品）（`ironAndSteelKnivesAreKnives`）。
 - [x] 坩埚炉炉况文字对青铜、铅、锡用对应的成色描述。——铜基熔体用 `CopperAlloy.appearance`（青铜按含锡量），别的金属报"某某液约 N 锭"（`furnaceStatusNamesTheMeltThatIsInIt`）。
 - [ ] KubeJS 脚本的反应只进坩埚；陶窑、石灰窑、柴堆的反应表加登记口。
@@ -47,9 +47,9 @@
 - [ ] 流体管道接入 synthesis、electric、ironworks 的设备（现在多靠手持容器）。
 - [ ] 转炉接受冷生铁重熔；蒸汽机的调速器与自动给水。
 - [ ] 移民：补矿工、锻工、石匠等职业；污染进入满意度（`Pollution.at`）；一氧化碳与铅烟对居民生效（`Toxicity`、`MineAtmosphere`）。
-- [ ] 地质的 `trtr:ore_chunk` 接入选矿标签 `trtr:ore_chunks`：直接加标签会让“看断口”被敲碎动作抢走，需要先区分潜行。
+- [x] 地质的 `trtr:ore_chunk` 接入选矿标签 `trtr:ore_chunks`：直接加标签会让“看断口”被敲碎动作抢走，需要先区分潜行。——`DressingEvents.hammer` 潜行时让开；`ore_chunk`、粗铁、粗金进了标签，颚式破碎机和石碾都收（`geologyOreChunksEnterTheDressingChainAndSneakStillAssays`）。
 - [x] `lime_slaking` 在石灰模块与流体模块各定义了一次，条件不同，合并成一条。——只留 `LimeChemistry.LIME_SLAKING`（<700 K），水溶液注册表登记的是同一个对象（`limeSlakingIsOneReaction`）。
-- [x] 进度树：页五以后各节点逐页核对是否有模块调用 `Milestones.award`（synthesis、electric 报告未加）。——`integration.ProgressLinks` 补了 28 个（`advancementPagesFiveToEightAreAwarded`）：
+- [x] 进度树：页五以后各节点逐页核对是否有模块调用 `Milestones.award`（synthesis、electric 报告未加）。——`integration.ProgressLinks` 补了 29 个（`advancementPagesFiveToEightAreAwarded`）：
   - 页五 铁：`slaking`、`refractory`、`glass`、`cupellation`、`zinc`（背包里有对应产物）、`mortar`（灰浆固化时在场）。
   - 页六 蒸汽：`deep_water`（水位标尺读出的排水功率超过人力曲柄）。
   - 页七 酸：`vitriol_oil`、`hydrochloric`、`nitric`、`caustic_soda`、`aqua_regia`（手里的容器装着）、`fertiliser`（过磷酸钙）、`chlorine`（隔膜槽、汞槽出氯）、`contact`（吸收塔吸 SO₃）。

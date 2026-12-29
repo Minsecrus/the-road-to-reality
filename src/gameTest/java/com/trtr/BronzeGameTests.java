@@ -132,6 +132,10 @@ public class BronzeGameTests {
 
         helper.setBlock(POS.below(), Blocks.GRAVEL);
         helper.assertTrue(BronzeInteractions.overPlacerBed(helper.getLevel(), helper.absolutePos(POS)), "Gravel bed below the water");
+        // Placer tin comes down from a lode (geology decides what the river sand holds): one is registered upstream of here.
+        BlockPos site = helper.absolutePos(POS);
+        com.trtr.geology.GeologyWorld.of(helper.getLevel()).field().addForced(com.trtr.process.geo.DepositInstance.create(
+                com.trtr.geology.DepositLoader.type("trtr:greisen_tin"), 9, site.getX() - 60, 80, site.getZ()));
         int tries = 0;
         int wear = 0;
         while (player.getInventory().countItem(BronzeModule.TIN_CONCENTRATE.get()) == 0 && tries < 2000) {
@@ -145,7 +149,7 @@ public class BronzeGameTests {
             tries++;
         }
         helper.assertTrue(player.getInventory().countItem(BronzeModule.TIN_CONCENTRATE.get()) == 1,
-                "At four in a hundred, tin must turn up well within 2000 tries");
+                "Below a tin lode, tin must turn up well within 2000 tries");
         helper.assertTrue(wear == tries, "Every try costs one durability: " + wear + " of " + tries);
         Mixture tin = Compositions.of(find(player, BronzeModule.TIN_CONCENTRATE.get()));
         helper.assertTrue(Math.abs(tin.amountOf(BronzeSubstances.CASSITERITE) - BronzeSmelting.TIN_CONCENTRATE_MOL) < 1e-9, "Placer tin is cassiterite");
