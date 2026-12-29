@@ -1,19 +1,39 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "trtr:block/retort"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "trtr:block/retort"
+      }
     },
-    "facing=east": {
-      "model": "trtr:block/retort",
-      "y": 90
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "trtr:block/retort",
+        "y": 90
+      }
     },
-    "facing=south": {
-      "model": "trtr:block/retort",
-      "y": 180
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "trtr:block/retort",
+        "y": 180
+      }
     },
-    "facing=west": {
-      "model": "trtr:block/retort",
-      "y": 270
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "trtr:block/retort",
+        "y": 270
+      }
     }
-  }
+  ]
 }

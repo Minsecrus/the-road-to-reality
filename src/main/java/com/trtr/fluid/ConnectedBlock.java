@@ -23,7 +23,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 只管外观：液体和气体怎么走仍由 {@link FluidTransport}、{@link Atmosphere} 按方块判断，不看这些属性。
  * 一面都没接的画成南北向的一段。
  */
-abstract class ConnectedBlock extends Block {
+abstract class ConnectedBlock extends Block implements com.trtr.block.Reconnecting {
     /** 六面的连接属性（与原版围栏、管状方块同名）。 */
     public static final Map<Direction, BooleanProperty> SIDES = net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION;
 
@@ -112,5 +112,25 @@ abstract class ConnectedBlock extends Block {
             result = result.setValue(SIDES.get(turn.apply(side)), state.getValue(SIDES.get(side)));
         }
         return result;
+    }
+
+    @Override
+    public boolean unconnected(BlockState state) {
+        return SIDES.values().stream().noneMatch(state::getValue);
+    }
+
+    @Override
+    public BlockState reconnected(BlockState state, LevelAccessor level, BlockPos pos) {
+        for (Direction side : Direction.values()) {
+            BlockPos next = pos.relative(side);
+            state = state.setValue(SIDES.get(side), connects(level, next, level.getBlockState(next), side));
+        }
+        return state;
+    }
+
+    /** 区块载入时排的那一刻（旧存档里没算过连接的管道，见 {@link com.trtr.block.Reconnecting}）。 */
+    @Override
+    protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        com.trtr.block.Reconnecting.repair(state, level, pos);
     }
 }

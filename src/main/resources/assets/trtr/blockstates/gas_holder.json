@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
+    "fill=0": {
+      "model": "trtr:block/gas_holder_0"
+    },
+    "fill=1": {
       "model": "trtr:block/gas_holder"
+    },
+    "fill=2": {
+      "model": "trtr:block/gas_holder_2"
     }
   }
 }

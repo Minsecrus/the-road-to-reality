@@ -59,6 +59,7 @@ public class ShaftBlock extends MechBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(AXIS);
     }
 

@@ -26,6 +26,13 @@ public abstract class MechBlock extends Block implements EntityBlock {
     protected MechBlock(Properties properties, BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory) {
         super(properties);
         this.factory = factory;
+        registerDefaultState(defaultBlockState().setValue(com.trtr.block.RunningState.RUNNING, false));
+    }
+
+    /** 每个机械件都有“在转”这个外观属性（docs/033）：所在网络每秒结算时由方块实体对上，只在变化时写。 */
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(com.trtr.block.RunningState.RUNNING);
     }
 
     /** 这一面有没有传动接口。 */

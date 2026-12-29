@@ -100,4 +100,11 @@ public class SlakingPitBlockEntity extends BlockEntity {
         putty = tag.getInt("putty");
         slakedAt = tag.getLong("slaked_at");
     }
+
+    /** 状态变了就把外观属性对上（docs/033）；只在档位变化时写方块。 */
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.Looks.refresh(this);
+    }
 }

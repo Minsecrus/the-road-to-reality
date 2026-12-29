@@ -153,4 +153,11 @@ public class SandBedBlockEntity extends BlockEntity implements Device {
         metal = MixtureNbt.read(tag.getCompound("metal"));
         castTick = tag.getLong("cast_tick");
     }
+
+    /** 状态变了就把外观属性对上（docs/033）；只在档位变化时写方块。 */
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.Looks.refresh(this);
+    }
 }

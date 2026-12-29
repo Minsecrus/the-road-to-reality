@@ -334,6 +334,22 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         if (level != null && getBlockState().getValue(BlockStateProperties.LIT) != lit) {
             level.setBlock(worldPosition, getBlockState().setValue(BlockStateProperties.LIT, lit), 3);
         }
+        showParts();
+    }
+
+    /** 风口、出铁口、出渣口跟着炉缸亮灭（docs/033）；只在变化时写，只通知客户端。料钟的火另由煤气去向决定。 */
+    private void showParts() {
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        for (Set<BlockPos> parts : List.of(tuyeres, tapHoles, notches)) {
+            for (BlockPos part : parts) {
+                BlockState state = level.getBlockState(part);
+                if (state.getBlock() instanceof FurnacePartBlock && state.getValue(FurnacePartBlock.LIT) != lit) {
+                    level.setBlock(part, state.setValue(FurnacePartBlock.LIT, lit), net.minecraft.world.level.block.Block.UPDATE_CLIENTS);
+                }
+            }
+        }
     }
 
     @Override

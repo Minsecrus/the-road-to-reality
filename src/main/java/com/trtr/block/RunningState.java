@@ -1,7 +1,5 @@
 package com.trtr.block;
 
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
@@ -21,11 +19,7 @@ public final class RunningState {
 
     /** 把方块状态对上设备此刻的情形；只在变化时写，只通知客户端。没有这个属性的方块不管。 */
     public static void show(BlockEntity entity, boolean running) {
-        Level level = entity.getLevel();
-        BlockState state = entity.getBlockState();
-        if (level != null && !level.isClientSide() && !entity.isRemoved() && state.hasProperty(RUNNING) && state.getValue(RUNNING) != running) {
-            level.setBlock(entity.getBlockPos(), state.setValue(RUNNING, running), Block.UPDATE_CLIENTS);
-        }
+        Looks.show(entity, RUNNING, running);
     }
 
     private RunningState() {}

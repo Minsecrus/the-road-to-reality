@@ -1,7 +1,9 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/absorption_tower"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/absorption_tower"
+      }
     }
-  }
+  ]
 }

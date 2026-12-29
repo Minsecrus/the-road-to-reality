@@ -16,9 +16,22 @@ import net.minecraft.world.phys.BlockHitResult;
  * 储气柜（docs/018「气体」）：常压储气，每格 40 mol。气管送来的气体存进来，装满后多余的继续往下游走。
  * 有红石信号时放气：每秒 2 mol 沿相连的气管送出。
  */
-public class GasHolderBlock extends Block implements EntityBlock {
+public class GasHolderBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
     public GasHolderBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(com.trtr.block.Looks.FILL, 0));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(com.trtr.block.Looks.FILL);
+    }
+
+    /** 钟罩的高度：空、半、满（docs/033）。 */
+    @Override
+    public BlockState look(BlockState state, BlockEntity entity) {
+        return entity instanceof GasHolderBlockEntity holder ? state.setValue(com.trtr.block.Looks.FILL,
+                com.trtr.block.Looks.fill(holder.contents().pressureAtm(), GasHolderBlockEntity.MAX_PRESSURE_ATM)) : state;
     }
 
     @Override

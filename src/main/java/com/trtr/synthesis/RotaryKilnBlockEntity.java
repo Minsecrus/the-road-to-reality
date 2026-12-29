@@ -94,7 +94,7 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity {
             charge = Mixture.empty(Heat.AMBIENT_K);
         }
         product = product.plusAll(result.product());
-        RunningState.show(this, burning);
+        shownBurning = burning;
         setChanged();
     }
 
@@ -159,5 +159,13 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity {
         product = MixtureNbt.read(tag.getCompound("product"));
         fuelKJ = tag.getDouble("fuel");
         temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
+    }
+
+    private boolean shownBurning;
+
+    /** 回转窑的 running 是“烧着”，不只是转着。 */
+    @Override
+    protected boolean showsRunning(double ratio) {
+        return shownBurning;
     }
 }

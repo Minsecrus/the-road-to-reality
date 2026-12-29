@@ -1,7 +1,25 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/large_barrel"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/large_barrel"
+      }
+    },
+    {
+      "when": {
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/large_barrel_liquid_1"
+      }
+    },
+    {
+      "when": {
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/large_barrel_liquid_2"
+      }
     }
-  }
+  ]
 }

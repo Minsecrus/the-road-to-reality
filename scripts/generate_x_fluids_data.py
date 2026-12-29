@@ -4,7 +4,8 @@ handling, sensors.
 Recipes, models, loot, tags and translations of the `fluids` module (com.trtr.fluid). Geometry comes from
 world_model_kit.py, textures from paint_upgrade_world_textures.py (which lists the regions used in the UVs below).
 """
-from trtr_gen import block_loot, drops_self, item_model, lang, product_item_model, shaped, shapeless, tag, unlock, write
+from trtr_gen import block_loot, drops_self, item_model, lang, liquid_levels, overlay_states, product_item_model, shaped, \
+    shapeless, split_states, surface_model, tag, unlock, write
 from world_model_kit import CUTOUT, FACING_ANY, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, \
     multipart, one_state, plane, ring, round_ring, round_solid, variants
 
@@ -77,11 +78,14 @@ RAILS = [cuboid([0.5, y, 2], [1.5, y + 2, 14], 'wood', uv=RAIL, turn={'east': 90
         [cuboid([14.5, y, 2], [15.5, y + 2, 14], 'wood', uv=RAIL, turn={'east': 90, 'west': 90}) for y in (3, 13)] + \
         [cuboid([2, y, z], [14, y + 2, z + 1], 'wood', uv=RAIL, turn={'all': 90}) for y in (3, 13) for z in (0.5, 14.5)]
 CLOTH = {'inner': 'cloth', 'side': 'cloth', 'top': 'cloth', 'bottom': 'cloth'}
+RACK = {'wood': 'filter_rack', 'cloth': 'filter_rack_cloth'}
 block_model('filter_rack', [
     *[cuboid([x, 0, z], [x + 2, 16, z + 2], 'wood', uv={'side': [1, 0, 3, 16], 'end': [1, 1, 3, 3]}) for x in (0, 14) for z in (0, 14)],
-    *RAILS, *ring(1.5, 1.5, 14.5, 14.5, 13, 14, 1.5, **CLOTH), *ring(2.5, 2.5, 13.5, 13.5, 11, 13, 1, **CLOTH),
-    *ring(3.5, 3.5, 12.5, 12.5, 9, 11, 1, **CLOTH), cuboid([4.5, 8, 4.5], [11.5, 9, 11.5], 'cloth')],
-    {'wood': 'filter_rack', 'cloth': 'filter_rack_cloth'})
+    *RAILS], RACK)
+# The cloth is its own model: the rack shows it only while one is fitted (docs/033).
+block_model('filter_rack_cloth', [
+    *ring(1.5, 1.5, 14.5, 14.5, 13, 14, 1.5, **CLOTH), *ring(2.5, 2.5, 13.5, 13.5, 11, 13, 1, **CLOTH),
+    *ring(3.5, 3.5, 12.5, 12.5, 9, 11, 1, **CLOTH), cuboid([4.5, 8, 4.5], [11.5, 9, 11.5], 'cloth')], RACK, particle='filter_rack')
 one_state('filter_rack')
 
 # ---- still, condenser, packed tower. The retort's beak points north (facing), down into the condenser beside it.
@@ -271,14 +275,16 @@ block_item('wooden_trough', 'wooden_trough_item', THIN)
 
 # ---- pump: suction flange south, delivery flange north (facing), crank and drive wheel on top
 WHEEL = {'east': [0, 0, 8, 8], 'west': [0, 0, 8, 8], 'all': [0, 8, 8, 10]}
-block_model('pump', [
+PUMP = [
     cuboid([4, 4, 0], [12, 12, 2], 'outlet'), cuboid([4, 4, 14], [12, 12, 16], 'flange'),
     cuboid([4, 3, 2], [12, 13, 14], 'body', turn={'east': 0}), cuboid([3, 4, 2], [13, 12, 14], 'body'),
     *[cuboid([3, 0, z], [13, 3, z + 3], 'drive', uv={'all': [0, 12, 8, 15]}) for z in (2, 11)],
     cuboid([5, 13, 5], [11, 16, 11], 'drive', uv={'side': [8, 4, 16, 8], 'end': [8, 0, 16, 4]}),
     cuboid([1, 14, 7.5], [15, 15, 8.5], 'drive', uv={'side': [0, 8, 14, 9], 'end': [0, 8, 14, 9], 'east': [0, 8, 1, 9], 'west': [0, 8, 1, 9]}),
     cuboid([14, 10.5, 5], [15, 18.5 - 2.5, 11], 'drive', uv=WHEEL), cuboid([14, 11.5, 4], [15, 15, 12], 'drive', uv=WHEEL),
-    cuboid([1, 13, 6.5], [2, 16, 9.5], 'drive', uv={'all': [8, 0, 11, 3]})],
+    cuboid([1, 13, 6.5], [2, 16, 9.5], 'drive', uv={'all': [8, 0, 11, 3]})]
+SPIN = {'east': [0, 0, 8, 8], 'west': [0, 0, 8, 8], 'all': [0, 8, 8, 10]}
+block_model('pump', PUMP,
     {'body': 'pump_body', 'flange': 'pump_flange', 'outlet': 'pump_outlet', 'drive': 'pump_drive'}, particle='pump_body')
 variants('pump', {f'facing={facing}': ('pump', turn) for facing, turn in FACING_ANY.items()})
 
@@ -288,15 +294,46 @@ block_model('flue', [cuboid([0, 0, 0], [16, 14, 16], {'north': 'front', 'side': 
                      cuboid([0, 14, 0], [16, 16, 16], {'side': 'top', 'end': 'top'})],
             {'side': 'flue_side', 'front': 'flue', 'top': 'flue_top'})
 facing_state('flue')
-block_model('gas_holder', [
-    *round_ring(0, 16, 0, 7, 1, bottom='tank', side='tank', inner='tank'), *round_solid(1, 15, 5, 6, {'up': 'top'}),
-    *round_solid(2, 14, 6, 13, {'side': 'bell', 'up': 'top'}), *round_solid(4, 12, 13, 14, {'side': 'bell', 'up': 'top'}, cut=2),
-    cuboid([7, 14, 7], [9, 15, 9], {'side': 'bell', 'up': 'top'}),
-    *[cuboid([x, 0, z], [x + 1, 16, z + 1], 'tank', uv={'side': [0, 0, 1, 16], 'end': [0, 9, 1, 10]}) for x in (0, 15) for z in (0, 15)],
-    *[cuboid([1, 15, z], [15, 16, z + 1], 'tank', uv={'all': [1, 9, 15, 10]}) for z in (0, 15)],
-    *[cuboid([x, 15, 1], [x + 1, 16, 15], 'tank', uv={'side': [1, 9, 15, 10], 'end': [1, 9, 15, 10]}, turn={'end': 90}) for x in (0, 15)]],
-    {'tank': 'gas_holder_tank', 'bell': 'gas_holder_bell', 'top': 'gas_holder_top'}, particle='gas_holder_tank')
-one_state('gas_holder')
+def gas_holder(rise):
+    """The bell stands `rise` px above its middle position."""
+    return [
+        *round_ring(0, 16, 0, 7, 1, bottom='tank', side='tank', inner='tank'), *round_solid(1, 15, 5, 6, {'up': 'top'}),
+        *round_solid(2, 14, 6, 13 + rise, {'side': 'bell', 'up': 'top'}),
+        *round_solid(4, 12, 13 + rise, 14 + rise, {'side': 'bell', 'up': 'top'}, cut=2),
+        *([cuboid([7, 14 + rise, 7], [9, 15 + rise, 9], {'side': 'bell', 'up': 'top'})] if rise < 1 else []),
+        *[cuboid([x, 0, z], [x + 1, 16, z + 1], 'tank', uv={'side': [0, 0, 1, 16], 'end': [0, 9, 1, 10]}) for x in (0, 15) for z in (0, 15)],
+        *[cuboid([1, 15, z], [15, 16, z + 1], 'tank', uv={'all': [1, 9, 15, 10]}) for z in (0, 15)],
+        *[cuboid([x, 15, 1], [x + 1, 16, 15], 'tank', uv={'side': [1, 9, 15, 10], 'end': [1, 9, 15, 10]}, turn={'end': 90}) for x in (0, 15)]]
+
+# ---- what the vessels hold (docs/033): a liquid surface at two heights, tinted by the block colour handler from the
+# `liquid` property. (x0, z0, x1, z1, y) of the surface when part full and when full; closed vessels show nothing.
+LEVELS = {
+    'earthen_jar': ((6, 6, 10, 10, 9.2), (6, 6, 10, 10, 9.8)), 'glazed_jar': ((6, 6, 10, 10, 9.2), (6, 6, 10, 10, 9.8)),
+    'wooden_bucket': ((5, 5, 11, 11, 5), (4, 4, 12, 12, 11)), 'large_barrel': ((2, 2, 14, 14, 8), (3, 3, 13, 13, 14.5)),
+    'stoneware_vat': ((3, 3, 13, 13, 7), (3, 3, 13, 13, 12.5)), 'lead_tank': ((2, 2, 14, 14, 8), (2, 2, 14, 14, 14)),
+    'leaching_tank': ((2, 2, 14, 14, 7), (2, 2, 14, 14, 12)), 'settling_tank': ((2, 2, 14, 14, 7), (2, 2, 14, 14, 11)),
+    'iron_tank': (None, (6, 6, 10, 10, 15)), 'evaporating_pan': ((1, 1, 15, 15, 3), (1, 1, 15, 15, 4.5)),
+    'crystallising_pond': ((2, 2, 14, 14, 4.5), (2, 2, 14, 14, 7)), 'filter_rack': ((4.5, 4.5, 11.5, 11.5, 10.5), (3.5, 3.5, 12.5, 12.5, 12.5)),
+    'retort': (None, None), 'absorption_tower': (None, None),
+}
+for name, (half, full) in LEVELS.items():
+    overlays = liquid_levels(name, half, full)
+    if name == 'filter_rack':
+        overlays.append(({'fitted': 'true'}, 'filter_rack_cloth'))
+    overlay_states(name, overlays)
+
+# The pump at work: the crank and the drive wheel stand a quarter turn on, the wheel is blurred.
+block_model('pump_running', PUMP[:-3] + [
+    cuboid([14, 10.5, 5], [15, 16, 11], 'drive', uv=SPIN), cuboid([14, 11.5, 4], [15, 15, 12], 'drive', uv=SPIN),
+    cuboid([1, 10, 6.5], [2, 13, 9.5], 'drive', uv={'all': [8, 0, 11, 3]})],
+    {'body': 'pump_body', 'flange': 'pump_flange', 'outlet': 'pump_outlet', 'drive': 'pump_drive_running'}, particle='pump_body')
+split_states('pump', 'running', {'false': '', 'true': '_running'})
+
+# The gas holder's bell rides on what it holds: down in the tank, half way, right up under the guide frame.
+for fill, rise in ((1, 0), (0, -5), (2, 2)):
+    block_model('gas_holder' + ('' if fill == 1 else f'_{fill}'), gas_holder(rise),
+                {'tank': 'gas_holder_tank', 'bell': 'gas_holder_bell', 'top': 'gas_holder_top'}, particle='gas_holder_tank')
+variants('gas_holder', {'fill=0': ('gas_holder_0', {}), 'fill=1': ('gas_holder', {}), 'fill=2': ('gas_holder_2', {})})
 
 # ---- sensors: modelled on a wall to the north (facing = the measured block). The reading shows in three steps.
 STEPS = [('', range(0, 1)), ('_mid', range(1, 8)), ('_high', range(8, 16))]

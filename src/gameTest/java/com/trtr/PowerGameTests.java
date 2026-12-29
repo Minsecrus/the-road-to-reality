@@ -538,4 +538,29 @@ public class PowerGameTests {
         helper.assertTrue(PowerModule.BARREL.get().capacityMb() == 8000 && BarrelBlock.CAPACITY_MB == 8000, "The barrel holds 8000 mB");
         helper.succeed();
     }
+
+    /** docs/033：轴、轮、机器都有 running 外观属性，网络转起来就亮，水一断就灭；只在变化时写。 */
+    @GameTest(template = "empty")
+    public static void turningPartsShowRunningWhileTheNetworkTurns(GameTestHelper helper) {
+        List<BlockPos> water = wheel(helper, WHEEL, 2, 8);
+        BlockPos shaftPos = new BlockPos(1, 1, 2);
+        place(helper, shaftPos, shaft(PowerModule.WOODEN_SHAFT.get(), Direction.Axis.Z));
+        BlockPos gearPos = new BlockPos(1, 1, 3);
+        place(helper, gearPos, PowerModule.GEARBOX.get().defaultBlockState());
+        helper.assertTrue(!helper.getBlockState(shaftPos).getValue(com.trtr.block.RunningState.RUNNING), "At rest when placed");
+        settle(helper, shaftPos);
+        for (BlockPos pos : List.of(WHEEL, WHEEL.above(), shaftPos, gearPos)) {
+            helper.assertTrue(helper.getBlockState(pos).getValue(com.trtr.block.RunningState.RUNNING), "Turning: " + helper.getBlockState(pos));
+        }
+        helper.assertTrue(helper.getBlockState(shaftPos).getValue(ShaftBlock.AXIS) == Direction.Axis.Z, "The axis is untouched");
+        BlockState turning = helper.getBlockState(shaftPos);
+        settle(helper, shaftPos);
+        helper.assertTrue(helper.getBlockState(shaftPos) == turning, "A second settlement writes nothing new");
+        drain(helper, water);
+        settle(helper, shaftPos);
+        for (BlockPos pos : List.of(WHEEL, shaftPos, gearPos)) {
+            helper.assertTrue(!helper.getBlockState(pos).getValue(com.trtr.block.RunningState.RUNNING), "Stopped: " + helper.getBlockState(pos));
+        }
+        helper.succeed();
+    }
 }
