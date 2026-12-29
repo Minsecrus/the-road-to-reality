@@ -24,6 +24,12 @@
     "trtr:chain_pump",
     "trtr:winch",
     "trtr:woodworking_bench",
-    "trtr:barrel"
+    "trtr:barrel",
+    "trtr:ore_sorting_table",
+    "trtr:ore_sluice",
+    "trtr:buddle",
+    "trtr:ore_jig",
+    "trtr:shaking_table",
+    "trtr:flotation_cell"
   ]
 }

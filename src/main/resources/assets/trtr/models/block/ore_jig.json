@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/ore_jig_top",
+    "side": "trtr:block/ore_jig_side",
+    "front": "trtr:block/ore_jig_front"
+  }
+}

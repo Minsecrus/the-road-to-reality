@@ -13,6 +13,11 @@
     "trtr:iron_anvil",
     "trtr:quench_oil",
     "trtr:iron_shaft",
-    "trtr:millstone"
+    "trtr:millstone",
+    "trtr:ore_mortar",
+    "trtr:edge_runner_mill",
+    "trtr:jaw_crusher",
+    "trtr:ball_mill",
+    "trtr:magnetic_separator"
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:barrel"
+    },
+    {
+      "item": "trtr:wooden_gear"
+    },
+    {
+      "item": "trtr:wheel_paddle"
+    }
+  ],
+  "result": {
+    "id": "trtr:flotation_cell",
+    "count": 1
+  }
+}
