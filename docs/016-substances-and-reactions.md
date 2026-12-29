@@ -301,7 +301,7 @@
 | `nitric_oxide_oxidation` | `2NO + O2 -> 2NO2` | <420 | 铅室、硝酸塔 |
 | `contact_oxidation` | `2SO2 + O2 -> 2SO3` | 700～900，cat Pt 或 V2O5 | 转化器 |
 | `sulfur_trioxide_hydration` | `SO3 + H2O -> H2SO4` | <500 | 吸收塔 |
-| `salt_cake_first` | `NaCl + H2SO4 -> NaHSO4 + HCl` | 350～800 | 盐饼锅 |
+| `salt_cake_first` | `NaCl + H2SO4 -> NaHSO4 + HCl` | 380～800 | 盐饼锅（熬干的浓酸浇盐；稀盐水煮不出来） |
 | `salt_cake_second` | `NaCl + NaHSO4 -> Na2SO4 + HCl` | ≥800 | 盐饼炉 |
 | `nitric_from_nitre` | `KNO3 + H2SO4 -> KHSO4 + HNO3` | ≥400 | 硝酸甑 |
 | `ammonia_oxidation` | `4NH3 + 5O2 -> 4NO + 6H2O` | 1000～1200，cat Pt | 氧化炉 |

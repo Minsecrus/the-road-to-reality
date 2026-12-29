@@ -88,7 +88,9 @@ public final class Solutions {
         for (Map.Entry<Substance, Double> entry : solution.solutes().asMap().entrySet()) {
             Substance solute = entry.getKey();
             double excess = entry.getValue() - Solubility.maxMoles(solute, solution.waterMb(), temperature);
-            if (excess <= EPS || (keepDeliquescent && Solubility.isDeliquescent(solute))) {
+            if (excess <= EPS || (keepDeliquescent && Solubility.isDeliquescent(solute))
+                    || solute.phaseAt(temperature) == Substance.Phase.GAS) {
+                // 溶解的气体（HCl、NH3、Cl2）不结晶：过饱和的部分留在液里，由加热赶出。
                 continue;
             }
             double amount = Math.min(excess, cropCap * entry.getValue());
@@ -213,6 +215,12 @@ public final class Solutions {
             }
         }
         Separation separated = precipitate(Solution.of(water, solutes, suspended, temperature));
+        if (water <= EPS) {
+            // 干锅：没有液体可悬浮，固体全都落底。
+            bottom = bottom.plusAll(separated.solution().suspended()).plusAll(separated.solids());
+            Solution dry = separated.solution().withSuspended(Mixture.empty(temperature));
+            return new Reacted(heated(dry, heat), bottom, gas, heat, true);
+        }
         Solution result = separated.solution().withSuspended(separated.solution().suspended().plusAll(separated.solids()));
         return new Reacted(heated(result, heat), bottom, gas, heat, true);
     }

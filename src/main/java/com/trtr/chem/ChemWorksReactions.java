@@ -43,10 +43,13 @@ public final class ChemWorksReactions {
             .product(FluidSubstances.SULFUR_TRIOXIDE, 2).condition(between(700, 900)).build();
 
     // —— 盐酸与芒硝 ——
-    /** NaCl + H2SO4 → NaHSO4 + HCl（铸铁锅，350～800 K；溶液里 373 K 封顶）。 */
+    /**
+     * NaCl + H2SO4 → NaHSO4 + HCl（铸铁锅，380～800 K）。
+     * 下限在水的沸点之上：稀酸的盐水煮不出盐酸，要把水熬干、让浓酸直接浇在盐上才反应。
+     */
     public static final Reaction SALT_CAKE_FIRST = Reaction.of("salt_cake_first")
             .reactant(SODIUM_CHLORIDE, 1).reactant(SULFURIC_ACID, 1)
-            .product(SODIUM_BISULFATE, 1).product(HYDROCHLORIC_ACID, 1).condition(between(350, 800)).build();
+            .product(SODIUM_BISULFATE, 1).product(HYDROCHLORIC_ACID, 1).condition(between(380, 800)).build();
     /** NaCl + NaHSO4 → Na2SO4 + HCl（反射炉，≥800 K；在陶窑里烧蒸干的盐饼料）。 */
     public static final Reaction SALT_CAKE_SECOND = Reaction.of("salt_cake_second")
             .reactant(SODIUM_CHLORIDE, 1).reactant(SODIUM_BISULFATE, 1)

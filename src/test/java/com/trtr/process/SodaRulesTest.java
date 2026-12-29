@@ -21,7 +21,7 @@ class SodaRulesTest {
     @Test
     void leblancBookNumbersPerTenMolesOfSoda() {
         // 盐饼两段
-        Mixture pot = Mixture.of(370, FluidSubstances.SODIUM_CHLORIDE, SodaRules.LEBLANC_SALT_PER_10)
+        Mixture pot = Mixture.of(390, FluidSubstances.SODIUM_CHLORIDE, SodaRules.LEBLANC_SALT_PER_10)
                 .plus(FluidSubstances.SULFURIC_ACID, SodaRules.LEBLANC_SULFURIC_PER_10);
         Mixture stageOne = ChemWorksReactions.SALT_CAKE_FIRST.solve(pot).output();
         assertEquals(10, stageOne.amountOf(ChemWorksSubstances.SODIUM_BISULFATE), 1e-9);
@@ -103,20 +103,21 @@ class SodaRulesTest {
     }
 
     @Test
-    void saltCakeRunsInAHotVatThroughTheDefaultTable() {
+    void saltCakeWantsADryPotNotABoilingBrine() {
         ChemWorksReactions.appendAqueous();
         Solution brine = Solution.of(500, Mixture.of(360, FluidSubstances.SODIUM_CHLORIDE, 4)
                 .plus(FluidSubstances.SULFURIC_ACID, 2), 360);
-        Solutions.Reacted reacted = Solutions.react(brine, Mixture.empty(360), FluidReactions.AQUEOUS);
-        assertEquals(2, reacted.solution().solutes().amountOf(FluidSubstances.HYDROCHLORIC_ACID)
-                + reacted.gas().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 1e-9, "two moles of acid gas are made");
-        assertEquals(2, reacted.solution().solutes().amountOf(ChemWorksSubstances.SODIUM_BISULFATE), 1e-9);
-        Distillation.Step boiled = Distillation.step(reacted.solution(), 900, 5);
-        assertEquals(Math.min(5, reacted.solution().solutes().amountOf(FluidSubstances.HYDROCHLORIC_ACID)),
-                boiled.vapour().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 1e-9,
-                "boiling drives the dissolved gas over before the water");
-        Solutions.Reacted cold = Solutions.react(brine.atTemperature(300), Mixture.empty(300), FluidReactions.AQUEOUS);
-        assertEquals(0, cold.gas().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 1e-9, "below 350 K nothing happens");
+        Solutions.Reacted boiling = Solutions.react(brine, Mixture.empty(360), FluidReactions.AQUEOUS);
+        assertTrue(!boiling.occurred(), "boiling salt brine with dilute acid gives no acid gas");
+
+        // 水熬干之后锅温才能过 380：浓酸浇在盐上，气体直接冒出来
+        Solution dry = Solution.of(0, Mixture.of(390, FluidSubstances.SULFURIC_ACID, 2), 390);
+        Solutions.Reacted hot = Solutions.react(dry, Mixture.of(390, FluidSubstances.SODIUM_CHLORIDE, 4), FluidReactions.AQUEOUS);
+        assertEquals(2, hot.gas().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 1e-9, "two moles of acid gas come off dry");
+        assertEquals(2, hot.solution().suspended().amountOf(ChemWorksSubstances.SODIUM_BISULFATE)
+                + hot.sediment().amountOf(ChemWorksSubstances.SODIUM_BISULFATE), 1e-9, "the bisulfate stays in the pot");
+        assertEquals(2, hot.sediment().amountOf(FluidSubstances.SODIUM_CHLORIDE), 1e-9,
+                "half the salt waits for the second, hotter stage");
     }
 
     @Test

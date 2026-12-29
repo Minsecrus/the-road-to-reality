@@ -62,7 +62,7 @@ public class BellJarBlockEntity extends BlockEntity implements FurnaceStation, D
     @Override
     public boolean useItem(ItemStack stack, Player player, InteractionHand hand) {
         if (FirewoodStackBlock.isTorch(stack)) {
-            if (burnLeft > 0 || !chargedEnough()) {
+            if (burnLeft > 0 || !chargedEnough() || !sealed()) {
                 return false;
             }
             burnLeft = AcidRules.BELL_SECONDS;
