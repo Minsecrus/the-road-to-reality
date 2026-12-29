@@ -88,17 +88,17 @@ def bar_end_sheet(metal: Palette) -> Image.Image:
     return img
 
 
-def plate_sheet(metal: Palette, seed: str) -> Image.Image:
+def plate_sheet(metal: Palette, seed: str, light: bool) -> Image.Image:
     """Rolled plate: soft horizontal wear, two rivet rows a tile."""
     rng = random.Random(seed)
-    grid = [["M"] * 16 for _ in range(16)]
+    grid = [["L" if light else "M"] * 16 for _ in range(16)]
     for _ in range(26):
-        y, x0, length, tone = rng.randrange(16), rng.randrange(16), rng.randint(2, 5), rng.choice("LLDM")
+        y, x0, length, tone = rng.randrange(16), rng.randrange(16), rng.randint(2, 5), rng.choice("HMMM" if light else "LLDM")
         for x in range(x0, x0 + length):
             grid[y][x % 16] = tone
     for y in (1, 9):
         for x in range(2, 16, 4):
-            grid[y][x], grid[y + 1][x], grid[y][x + 1], grid[y + 1][x + 1] = "H", "D", "D", "J"
+            grid[y][x], grid[y + 1][x], grid[y][x + 1], grid[y + 1][x + 1] = "H", "D", "D", "D" if light else "J"
     return per_pixel(lambda x, y: metal[grid[y][x]])
 
 
@@ -171,7 +171,7 @@ def build_materials() -> dict[str, Image.Image]:
     for name, metal, wood in (("iron", IRON, IRON_WOOD), ("cast", CAST_IRON, CAST_WOOD)):
         result[f"mech_{name}_beam"] = beam_sheet(wood, name, streaks=2)
         result[f"mech_{name}_end"] = bar_end_sheet(metal)
-        result[f"mech_{name}_boards"] = plate_sheet(metal, name)
+        result[f"mech_{name}_boards"] = plate_sheet(metal, name, light=name == "iron")
         result[f"mech_{name}_round"] = round_sheet(turned, metal)
     result["mech_rope_coil"] = rope_sheet()
     return result
@@ -412,6 +412,200 @@ def barrel_head(shoulder: bool) -> Image.Image:
     return per_pixel(tone)
 
 
+# ---------------------------------------------------------------------------
+# Dressing
+# ---------------------------------------------------------------------------
+
+EMBER = pal(a=(255, 178, 62), b=(236, 104, 26), c=(172, 48, 16), d=(96, 28, 16), e=(44, 18, 16), f=(26, 14, 14))
+BLACK_SAND = pal(a=(104, 104, 116), b=(66, 64, 74), c=(48, 46, 54), d=(34, 32, 38), e=(150, 150, 164))
+PALE_SAND = pal(a=(222, 210, 180), b=(200, 186, 154), c=(178, 163, 132), d=(152, 138, 110), e=(240, 232, 208))
+
+
+def grains(palette: Palette, seed: str) -> Image.Image:
+    return from_grid(palette, scatter(palette, seed, "b", "aaccccdde", 150, wide=0.2))
+
+
+def ember_beam() -> Image.Image:
+    """Billets burning through: charred skin, glowing cracks along the grain."""
+    rng = random.Random("mech_ember")
+    base = beam_sheet({**EMBER, "a": EMBER["d"], "b": EMBER["d"], "c": EMBER["e"], "d": EMBER["e"], "e": EMBER["f"]}, "ember")
+    px = base.load()
+    for _ in range(20):
+        x0, y, length = rng.randrange(16), rng.randrange(16), rng.randint(2, 5)
+        for i in range(length):
+            px[(x0 + i) % 16, y] = EMBER["a" if 0 < i < length - 1 else "b" if i else "c"]
+    return base
+
+
+def ember_end() -> Image.Image:
+    return end_sheet({"a": EMBER["a"], "b": EMBER["c"], "c": EMBER["b"], "d": EMBER["d"], "e": EMBER["f"], "f": EMBER["f"]})
+
+
+def mortar_rim(r: float, dx: float, dy: float) -> str:
+    lean = leaning(dx, dy)
+    return "s" if lean < 0.1 else "t" if lean < 0.7 else "o"
+
+
+def mortar_meal(r: float, dx: float, dy: float) -> str:
+    """Ground ore in the hollow, piled on the shaded side."""
+    n = (int(dx * 3 + 40) * 7 + int(dy * 5 + 40) * 11) % 6
+    return "gGdDdb"[n] if r < 2.8 else "KKddDK"[n]
+
+
+MORTAR_BITS = {**STONE, "g": (196, 176, 130, 255), "G": MALACHITE["2"], "b": (150, 128, 90, 255), "d": (106, 92, 70, 255),
+               "D": (76, 68, 54, 255), "K": (48, 45, 41, 255)}
+
+
+def pan_floor(r: float, dx: float, dy: float) -> str:
+    """Ore crushed along the track of the runners, bare worn stone inside and out."""
+    n = (int(dx * 2 + 40) * 5 + int(dy * 2 + 40) * 9 + int(dx * dy)) % 7
+    if 2.6 < r < 6.3:
+        return "gdDbKgD"[n]
+    return "s" if n == 0 else "t"
+
+
+def runner_face(r: float, dx: float, dy: float) -> str:
+    """Side of a stone runner: dressed in rings, iron box round the axle."""
+    if max(abs(dx), abs(dy)) < 1.6:
+        return "L" if dx + dy < 0 else "J"
+    if max(abs(dx), abs(dy)) < 2.6:
+        return "H" if dx + dy < 0 else "D"
+    lean = leaning(dx, dy)
+    if r > 4.2:
+        return "s" if lean < -0.2 else "o" if lean > 0.4 else "t"
+    return "n" if int(r * 2 + dx) % 3 == 0 else "t"
+
+
+def jaw_plate() -> Image.Image:
+    """Vertical chilled-iron teeth, worn bright."""
+    rows = "HPLD"
+    metal = {**IRON, "P": (188, 191, 198, 255)}
+    rng = random.Random("jaw_plate")
+    return per_pixel(lambda x, y: metal["M" if rng.random() < 0.08 else rows[x % 4]])
+
+
+def drum_end(r: float, dx: float, dy: float) -> str:
+    """Dished end of the mill drum with a ring of bolts."""
+    angle = (math.degrees(math.atan2(dy, dx)) + 382.5) % 45
+    if 4.2 < r < 5.6 and abs(angle - 22.5) < 9:
+        return "H" if dx + dy < 0 else "J"
+    lean = leaning(dx, dy)
+    if r > 5.6:
+        return "L" if lean < 0 else "D"
+    return "D" if 2.2 < r < 3.1 else "M" if lean < 0.4 else "D"
+
+
+def buddle_bed(r: float, dx: float, dy: float) -> str:
+    """Sand settled by weight: black by the cone, paling outwards, with the brush marks across it."""
+    sweep = (math.degrees(math.atan2(dy, dx)) + 6 * r) % 30 < 7
+    tones = "ddcbqqpPwwww"
+    key = tones[min(int(r * 1.45), 11)]
+    lighter = {"d": "c", "c": "b", "b": "a", "q": "p", "p": "P", "P": "w", "w": "P"}
+    return lighter[key] if sweep else key
+
+
+BUDDLE = {**BLACK_SAND, "q": (118, 106, 92, 255), "p": (152, 138, 110, 255), "P": (182, 168, 138, 255), "w": (206, 194, 164, 255)}
+
+
+def buddle_staves() -> Image.Image:
+    return planks(WET_OAK, 4, "buddle", vertical=True, shift=1)
+
+
+JIG = {**ORE, "c": COPPER["l"], "C": COPPER["m"], "h": COPPER["h"], "u": WATER["b"], "v": WATER["c"]}
+# Copper mesh with a bed of coarse ore on it, awash; rows 2 to 8 of the sheet are seen.
+JIG_BED = art(
+    "cCcCcCcCcCcCcCcC",
+    "CvCvCvCvCvCvCvCv",
+    "cuhCstCcuCcCuCcC",
+    "CstoDonDvCstDvCv",
+    "stoDrrDgGCtonDcC",
+    "toDyrRDGDsttoDvv",
+    "uDstDDstDtoDrrDC",
+    "CstooDtonDDyDRDv",
+    "utoDDuDDvCstDDuC",
+    "CDDvCvCuCvDDCvCv",
+    "cCcCcCcCcCcCcCcC",
+    "CvCvCvCvCvCvCvCv",
+    "cCcCcCcCcCcCcCcC",
+    "CvCvCvCvCvCvCvCv",
+    "cCcCcCcCcCcCcCcC",
+    "CvCvCvCvCvCvCvCv",
+)
+
+DECK = {**OAK, "K": BLACK_SAND["b"], "k": BLACK_SAND["c"], "r": (150, 104, 74, 255), "R": (118, 82, 60, 255),
+        "g": (176, 170, 158, 255), "G": (150, 144, 132, 255), "p": mix(OAK["a"], (255, 255, 255, 255), 0.35)}
+
+
+def table_deck() -> Image.Image:
+    """Seen from above, player's side at the top: heavy black band along the far edge, then red, then grey tails."""
+    rng = random.Random("mech_deck")
+
+    def tone(x: int, y: int) -> RGBA:
+        # The bands open out from the feed corner (top right of the sheet as seen from the north is x = 3).
+        reach = (x - 3) / 13
+        if y >= 14 or x < 3:
+            return DECK["b"]
+        heavy, middle, light = 12.8 - 1.4 * reach, 11.4 - 4.2 * reach, 9.8 - 8.0 * reach
+        if y > heavy:
+            return DECK[rng.choice("Kkk")]
+        if y > middle:
+            return DECK[rng.choice("rRr")] if y > (heavy + middle) / 2 or reach < 0.6 else DECK["p"]
+        if y > light:
+            return DECK[rng.choice("gGg")]
+        return DECK["p" if rng.random() < 0.7 else "a"]
+    return per_pixel(tone)
+
+
+FROTH = pal(a=(214, 222, 232), b=(150, 160, 176), c=(108, 116, 134), d=(76, 82, 98), e=(50, 54, 66), y=(196, 170, 88))
+FROTH_BUBBLES = {
+    "big": (".bbb.", "babcd", "bacdd", "bcdde", ".dee."),
+    "mid": (".bb.", "bacd", "bcde", ".de."),
+    "low": ("bab", "bcd", "ede"),
+}
+
+
+def froth() -> Image.Image:
+    """Mineral froth: packed bubbles with a metallic skin, wrapping at the tile edge."""
+    img = Image.new("RGBA", (16, 16), FROTH["d"])
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            if (x * 5 + y * 3) % 4 == 0:
+                px[x, y] = FROTH["e"]
+    for shape, x, y in (("low", 5, 4), ("low", 13, 9), ("low", 1, 13), ("low", 9, 13), ("low", 12, 0), ("mid", 0, 6), ("mid", 9, 3), ("mid", 4, 9),
+                        ("mid", 13, 12), ("big", 1, 0), ("big", 11, 5), ("big", 7, 8), ("mid", 6, 0), ("mid", 4, 13), ("low", 0, 10), ("low", 7, 5)):
+        stamp(img, FROTH, FROTH_BUBBLES[shape], x, y)
+    return dots(img, FROTH, {"y": ((2, 7), (10, 11), (14, 6))})
+
+
+def copper_coil() -> Image.Image:
+    """Insulated copper wire laid side by side, two texels a turn."""
+    rng = random.Random("mech_coil")
+    return per_pixel(lambda x, y: COPPER[("h" if rng.random() < 0.3 else "l") if y % 2 == 0 else ("d" if rng.random() < 0.3 else "m")])
+
+
+def build_dressing() -> dict[str, Image.Image]:
+    return {
+        "mech_ember_beam": ember_beam(),
+        "mech_ember_end": ember_end(),
+        "mech_black_sand": grains(BLACK_SAND, "black_sand"),
+        "mech_pale_sand": grains(PALE_SAND, "pale_sand"),
+        "mech_mortar_rim": round_sheet(mortar_rim, STONE),
+        "mech_mortar_bowl": per_pixel(lambda x, y: STONE["c" if y > 10 else "n" if (x + y) % 3 else "o"]),
+        "mech_mortar_meal": round_sheet(mortar_meal, MORTAR_BITS),
+        "mech_pan_floor": round_sheet(pan_floor, MORTAR_BITS),
+        "mech_runner_face": round_sheet(runner_face, {**STONE, **IRON}),
+        "mech_jaw_plate": jaw_plate(),
+        "mech_drum_end": round_sheet(drum_end, IRON),
+        "mech_buddle_bed": round_sheet(buddle_bed, BUDDLE),
+        "mech_buddle_staves": buddle_staves(),
+        "mech_jig_bed": paint(JIG, JIG_BED),
+        "mech_table_deck": table_deck(),
+        "mech_froth": froth(),
+        "mech_copper_coil": copper_coil(),
+    }
+
+
 def build_shared() -> dict[str, Image.Image]:
     return {"mech_stone": stone_sheet(), "mech_ore": ore_sheet(), "mech_water": water_sheet(), "mech_canvas": canvas()}
 
@@ -443,7 +637,7 @@ CUTOUT = {"mech_saw_blade"}
 
 
 def main() -> None:
-    groups = {"": build_materials() | build_shared(), "_power": build_power()}
+    groups = {"": build_materials() | build_shared(), "_power": build_power(), "_dressing": build_dressing()}
     for suffix, blocks in groups.items():
         for name, img in blocks.items():
             if name not in CUTOUT and img.getextrema()[3] != (255, 255):

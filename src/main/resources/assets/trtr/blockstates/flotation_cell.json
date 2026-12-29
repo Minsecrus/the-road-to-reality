@@ -1,19 +1,19 @@
 {
   "variants": {
     "facing=north": {
-      "model": "trtr:block/flotation_cell"
-    },
-    "facing=east": {
-      "model": "trtr:block/flotation_cell",
-      "y": 90
-    },
-    "facing=south": {
       "model": "trtr:block/flotation_cell",
       "y": 180
     },
-    "facing=west": {
+    "facing=east": {
       "model": "trtr:block/flotation_cell",
       "y": 270
+    },
+    "facing=south": {
+      "model": "trtr:block/flotation_cell"
+    },
+    "facing=west": {
+      "model": "trtr:block/flotation_cell",
+      "y": 90
     }
   }
 }

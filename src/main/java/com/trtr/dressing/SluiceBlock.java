@@ -1,5 +1,6 @@
 package com.trtr.dressing;
 
+import com.trtr.power.FacingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -21,6 +22,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -29,7 +31,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class SluiceBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 8, 16);
+    /** 敞口木槽：槽底和两块侧板。 */
+    private static final FacingShapes SHAPES = new FacingShapes(Shapes.or(Block.box(0, 0, 0, 16, 2, 16),
+            Block.box(0, 2, 0, 1.5, 8, 16), Block.box(14.5, 2, 0, 16, 8, 16)));
 
     public SluiceBlock(Properties properties) {
         super(properties);
@@ -48,7 +52,7 @@ public class SluiceBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return SHAPES.get(state.getValue(FACING));
     }
 
     @Override

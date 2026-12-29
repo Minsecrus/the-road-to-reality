@@ -2,39 +2,1452 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "trtr:block/ore_mortar_side",
-    "stone": "trtr:block/ore_mortar_side",
-    "top": "trtr:block/ore_mortar_top"
+    "mech_cast_beam": "trtr:block/mech_cast_beam",
+    "mech_cast_end": "trtr:block/mech_cast_end",
+    "mech_mortar_bowl": "trtr:block/mech_mortar_bowl",
+    "mech_mortar_meal": "trtr:block/mech_mortar_meal",
+    "mech_mortar_rim": "trtr:block/mech_mortar_rim",
+    "ore_mortar_side": "trtr:block/ore_mortar_side"
   },
   "elements": [
     {
       "from": [
-        2,
+        3,
         0,
-        2
+        6
+      ],
+      "to": [
+        13,
+        2,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "south": {
+          "uv": [
+            3,
+            14,
+            13,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            6,
+            14,
+            10,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            6,
+            14,
+            10,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            3,
+            6,
+            13,
+            10
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "down": {
+          "uv": [
+            3,
+            6,
+            13,
+            10
+          ],
+          "texture": "#ore_mortar_side"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        4
+      ],
+      "to": [
+        12,
+        2,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            14,
+            12,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            10,
+            14,
+            12,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            4,
+            14,
+            6,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            6
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "down": {
+          "uv": [
+            4,
+            10,
+            12,
+            12
+          ],
+          "texture": "#ore_mortar_side"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        10
+      ],
+      "to": [
+        12,
+        2,
+        12
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            4,
+            14,
+            12,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            4,
+            14,
+            6,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            10,
+            14,
+            12,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            4,
+            10,
+            12,
+            12
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            6
+          ],
+          "texture": "#ore_mortar_side"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0,
+        3
+      ],
+      "to": [
+        10,
+        2,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            14,
+            10,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            12,
+            14,
+            13,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            3,
+            14,
+            4,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            6,
+            3,
+            10,
+            4
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "down": {
+          "uv": [
+            6,
+            12,
+            10,
+            13
+          ],
+          "texture": "#ore_mortar_side"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        0,
+        12
+      ],
+      "to": [
+        10,
+        2,
+        13
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6,
+            14,
+            10,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            3,
+            14,
+            4,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            12,
+            14,
+            13,
+            16
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            6,
+            12,
+            10,
+            13
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "down": {
+          "uv": [
+            6,
+            3,
+            10,
+            4
+          ],
+          "texture": "#ore_mortar_side"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        6
+      ],
+      "to": [
+        4,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            6,
+            14,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "south": {
+          "uv": [
+            2,
+            6,
+            4,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            6,
+            6,
+            10,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "west": {
+          "uv": [
+            6,
+            6,
+            10,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            2,
+            6,
+            4,
+            10
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            2,
+            6,
+            4,
+            10
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        2,
+        6
       ],
       "to": [
         14,
+        10,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2,
+            6,
+            4,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "south": {
+          "uv": [
+            12,
+            6,
+            14,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            6,
+            6,
+            10,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            6,
+            6,
+            10,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "up": {
+          "uv": [
+            12,
+            6,
+            14,
+            10
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            12,
+            6,
+            14,
+            10
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        5
+      ],
+      "to": [
+        5,
+        10,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            6,
+            13,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "south": {
+          "uv": [
+            3,
+            6,
+            5,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "east": {
+          "uv": [
+            10,
+            6,
+            11,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "west": {
+          "uv": [
+            5,
+            6,
+            6,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            3,
+            5,
+            5,
+            6
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            3,
+            10,
+            5,
+            11
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        2,
+        5
+      ],
+      "to": [
+        13,
+        10,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            6,
+            5,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "south": {
+          "uv": [
+            11,
+            6,
+            13,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "east": {
+          "uv": [
+            10,
+            6,
+            11,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            5,
+            6,
+            6,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "up": {
+          "uv": [
+            11,
+            5,
+            13,
+            6
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            11,
+            10,
+            13,
+            11
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        10
+      ],
+      "to": [
+        5,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11,
+            6,
+            13,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "south": {
+          "uv": [
+            3,
+            6,
+            5,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            5,
+            6,
+            6,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "west": {
+          "uv": [
+            10,
+            6,
+            11,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            3,
+            10,
+            5,
+            11
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            3,
+            5,
+            5,
+            6
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        2,
+        10
+      ],
+      "to": [
+        13,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            6,
+            5,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "south": {
+          "uv": [
+            11,
+            6,
+            13,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            5,
+            6,
+            6,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            10,
+            6,
+            11,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "up": {
+          "uv": [
+            11,
+            10,
+            13,
+            11
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            11,
+            5,
+            13,
+            6
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        4
+      ],
+      "to": [
+        6,
+        10,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            6,
+            13,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "south": {
+          "uv": [
+            3,
+            6,
+            6,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "east": {
+          "uv": [
+            11,
+            6,
+            12,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "west": {
+          "uv": [
+            4,
+            6,
+            5,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            3,
+            4,
+            6,
+            5
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            3,
+            11,
+            6,
+            12
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        2,
+        4
+      ],
+      "to": [
+        13,
+        10,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            6,
+            6,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "south": {
+          "uv": [
+            10,
+            6,
+            13,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "east": {
+          "uv": [
+            11,
+            6,
+            12,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            4,
+            6,
+            5,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "up": {
+          "uv": [
+            10,
+            4,
+            13,
+            5
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            10,
+            11,
+            13,
+            12
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2,
+        11
+      ],
+      "to": [
+        6,
+        10,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            6,
+            13,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "south": {
+          "uv": [
+            3,
+            6,
+            6,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            4,
+            6,
+            5,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "west": {
+          "uv": [
+            11,
+            6,
+            12,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            3,
+            11,
+            6,
+            12
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            3,
+            4,
+            6,
+            5
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        2,
+        11
+      ],
+      "to": [
+        13,
+        10,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            6,
+            6,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "south": {
+          "uv": [
+            10,
+            6,
+            13,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            4,
+            6,
+            5,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            11,
+            6,
+            12,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "up": {
+          "uv": [
+            10,
+            11,
+            13,
+            12
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            10,
+            4,
+            13,
+            5
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        3
+      ],
+      "to": [
+        12,
+        10,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "south": {
+          "uv": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "east": {
+          "uv": [
+            12,
+            6,
+            13,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            3,
+            6,
+            4,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            4,
+            12,
+            12,
+            13
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        12
+      ],
+      "to": [
+        12,
+        10,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "south": {
+          "uv": [
+            4,
+            6,
+            12,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "east": {
+          "uv": [
+            3,
+            6,
+            4,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            12,
+            6,
+            13,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            4,
+            12,
+            12,
+            13
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        2,
+        2
+      ],
+      "to": [
+        10,
+        10,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            6,
+            10,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "south": {
+          "uv": [
+            6,
+            6,
+            10,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
+        },
+        "east": {
+          "uv": [
+            13,
+            6,
+            14,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "west": {
+          "uv": [
+            2,
+            6,
+            3,
+            14
+          ],
+          "texture": "#ore_mortar_side"
+        },
+        "up": {
+          "uv": [
+            6,
+            2,
+            10,
+            3
+          ],
+          "texture": "#mech_mortar_rim"
+        },
+        "down": {
+          "uv": [
+            6,
+            13,
+            10,
+            14
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        2,
+        13
+      ],
+      "to": [
+        10,
         10,
         14
       ],
       "faces": {
         "north": {
-          "texture": "#stone"
+          "uv": [
+            6,
+            6,
+            10,
+            14
+          ],
+          "texture": "#mech_mortar_bowl"
         },
         "south": {
-          "texture": "#stone"
+          "uv": [
+            6,
+            6,
+            10,
+            14
+          ],
+          "texture": "#ore_mortar_side"
         },
         "east": {
-          "texture": "#stone"
+          "uv": [
+            2,
+            6,
+            3,
+            14
+          ],
+          "texture": "#ore_mortar_side"
         },
         "west": {
-          "texture": "#stone"
+          "uv": [
+            13,
+            6,
+            14,
+            14
+          ],
+          "texture": "#ore_mortar_side"
         },
         "up": {
-          "texture": "#top"
+          "uv": [
+            6,
+            13,
+            10,
+            14
+          ],
+          "texture": "#mech_mortar_rim"
         },
         "down": {
-          "texture": "#stone"
+          "uv": [
+            6,
+            2,
+            10,
+            3
+          ],
+          "texture": "#mech_mortar_rim"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        4
+      ],
+      "to": [
+        12,
+        3.6,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#mech_mortar_meal"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        3,
+        6.5
+      ],
+      "to": [
+        9.4,
+        13.5,
+        8.9
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          3,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            13,
+            13,
+            15
+          ],
+          "texture": "#mech_cast_beam",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            2.5,
+            13,
+            13,
+            15
+          ],
+          "texture": "#mech_cast_beam",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            2.5,
+            13,
+            13,
+            15
+          ],
+          "texture": "#mech_cast_beam",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            2.5,
+            13,
+            13,
+            15
+          ],
+          "texture": "#mech_cast_beam",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            13,
+            0,
+            15,
+            2
+          ],
+          "texture": "#mech_cast_end"
+        },
+        "down": {
+          "uv": [
+            13,
+            0,
+            15,
+            2
+          ],
+          "texture": "#mech_cast_end"
+        }
+      }
+    },
+    {
+      "from": [
+        6.6,
+        3,
+        6.1
+      ],
+      "to": [
+        9.8,
+        5.5,
+        9.3
+      ],
+      "rotation": {
+        "origin": [
+          8,
+          3,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.5,
+            10,
+            13,
+            13
+          ],
+          "texture": "#mech_cast_beam",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            10.5,
+            10,
+            13,
+            13
+          ],
+          "texture": "#mech_cast_beam",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            10.5,
+            10,
+            13,
+            13
+          ],
+          "texture": "#mech_cast_beam",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            10.5,
+            10,
+            13,
+            13
+          ],
+          "texture": "#mech_cast_beam",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            13,
+            3
+          ],
+          "texture": "#mech_cast_end"
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            13,
+            3
+          ],
+          "texture": "#mech_cast_end"
         }
       }
     }

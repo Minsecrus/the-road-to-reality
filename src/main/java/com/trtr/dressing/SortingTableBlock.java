@@ -22,6 +22,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -31,7 +32,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class SortingTableBlock extends Block {
     /** 台上攒着的废石，三份凑成一块散石。 */
     public static final IntegerProperty WASTE = IntegerProperty.create("waste", 0, 2);
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 12, 16);
+    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 9.5, 0, 16, 12.5, 16), Block.box(1, 0, 1, 3, 9.5, 3),
+            Block.box(13, 0, 1, 15, 9.5, 3), Block.box(1, 0, 13, 3, 9.5, 15), Block.box(13, 0, 13, 15, 9.5, 15));
 
     public SortingTableBlock(Properties properties) {
         super(properties);

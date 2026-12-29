@@ -257,6 +257,36 @@ class Shape:
         """Direction of a radial box in degrees: 0 along +p, 90 along +q."""
         return ((90, 0, 270, 180)[side] + angle) % 360
 
+    def tube(self, axis, centre, outer, inner, lo, hi, cap, outside, inside, caps=(True, True)):
+        """The wall of a round vessel: a pixel circle with a smaller one cut out."""
+        low, high = {'x': ('west', 'east'), 'y': ('down', 'up'), 'z': ('north', 'south')}[axis]
+        back, front, left, right = {'y': ('north', 'south', 'west', 'east'), 'z': ('down', 'up', 'west', 'east'),
+                                    'x': ('down', 'up', 'north', 'south')}[axis]
+        ends = {low: cap if caps[0] else None, high: cap if caps[1] else None}
+
+        def half(circle, q):
+            return max((width for width, reach in CIRCLES[circle] if q < reach), default=0)
+
+        cuts = sorted({0, *(reach for circle in (outer, inner) for _, reach in CIRCLES[circle])})
+        for near, far in zip(cuts, cuts[1:]):
+            middle = (near + far) / 2
+            wide, hole = half(outer, middle), half(inner, middle)
+            if not wide:
+                continue
+            for q0, q1, towards in ([(-far, far, None)] if near == 0 else [(-far, -near, front), (near, far, back)]):
+                away = back if towards == front else front
+                if hole:
+                    for p0, p1, facing_in in ((-wide, -hole, right), (hole, wide, left)):
+                        faces = {**ends, facing_in: inside}
+                        if towards:
+                            faces[towards] = inside
+                        self.box(self._place(axis, centre[0] + p0, centre[1] + q0, lo),
+                                 self._place(axis, centre[0] + p1, centre[1] + q1, hi), outside, faces=faces)
+                else:
+                    self.box(self._place(axis, centre[0] - wide, centre[1] + q0, lo),
+                             self._place(axis, centre[0] + wide, centre[1] + q1, hi), outside, faces={**ends, towards: inside, away: outside})
+        return self
+
     def ring(self, axis, centre, inner, outer, lo, hi, wood, count=16, inset=0.06, skip=(), keep=None):
         """A felloe wheel rim built from rotated segments; every other one is a hair thinner so that the
         overlapping mitres do not fight."""
@@ -305,6 +335,14 @@ class Shape:
         self.disc(axis, centre, diameter, lo, hi, cap, rim)
         radius = diameter / 2
         return self.rays(axis, centre, -1, 1, radius - 1, radius + teeth, lo + 0.25, hi - 0.25, wood)
+
+    def log(self, axis, lo=0, hi=16, size=6, wood='mech_oak', centre=(8, 8), **options):
+        """A round axle or post."""
+        return self.disc(axis, centre, size, lo, hi, f'{wood}_round', Beam(wood, axis), **options)
+
+    def hoop(self, axis, size, lo, hi, metal='mech_iron', grow=0.3, centre=(8, 8), hollow=False):
+        """An iron band driven over a round part. hollow: round an open vessel, whose inside must stay empty."""
+        return self.disc(axis, centre, size, lo, hi, f'{metal}_round', Band(metal, axis), grow=grow, caps=(not hollow, not hollow))
 
     # ---- output
     def model(self):

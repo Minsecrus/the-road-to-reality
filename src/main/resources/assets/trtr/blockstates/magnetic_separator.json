@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "trtr:block/magnetic_separator"
+    },
+    "facing=east": {
+      "model": "trtr:block/magnetic_separator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/magnetic_separator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/magnetic_separator",
+      "y": 270
     }
   }
 }

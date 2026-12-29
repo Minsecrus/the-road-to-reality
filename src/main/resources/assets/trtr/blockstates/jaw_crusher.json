@@ -1,19 +1,19 @@
 {
   "variants": {
     "facing=north": {
-      "model": "trtr:block/jaw_crusher"
-    },
-    "facing=east": {
-      "model": "trtr:block/jaw_crusher",
-      "y": 90
-    },
-    "facing=south": {
       "model": "trtr:block/jaw_crusher",
       "y": 180
     },
-    "facing=west": {
+    "facing=east": {
       "model": "trtr:block/jaw_crusher",
       "y": 270
+    },
+    "facing=south": {
+      "model": "trtr:block/jaw_crusher"
+    },
+    "facing=west": {
+      "model": "trtr:block/jaw_crusher",
+      "y": 90
     }
   }
 }
