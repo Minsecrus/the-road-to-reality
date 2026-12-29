@@ -224,11 +224,16 @@ public final class RockBreak {
         SHATTER_LISTENERS.add(listener);
     }
 
-    /** 把岩石方块变成带炮眼的岩石，原岩记在方块实体里，已有的损伤保留。 */
+    /** 把岩石方块变成带炮眼的岩石，炮眼开在北面。 */
     public static boolean makeDrillHole(ServerLevel level, BlockPos pos) {
+        return makeDrillHole(level, pos, Direction.NORTH);
+    }
+
+    /** 把岩石方块变成带炮眼的岩石，炮眼开在 face 一面；原岩记在方块实体里，已有的损伤保留。 */
+    public static boolean makeDrillHole(ServerLevel level, BlockPos pos, Direction face) {
         BlockState rock = level.getBlockState(pos);
         if (!isNaturalRock(rock)) return false;
-        level.setBlock(pos, RockBreakModule.DRILL_HOLE.get().defaultBlockState(), 3);
+        level.setBlock(pos, RockBreakModule.DRILL_HOLE.get().defaultBlockState().setValue(DrillHoleBlock.FACING, face), 3);
         if (level.getBlockEntity(pos) instanceof DrillHoleBlockEntity hole) hole.setOriginal(rock);
         RockData data = existing(level, pos);
         if (data != null) {
@@ -242,11 +247,11 @@ public final class RockBreak {
     }
 
     /** 钢钎在同一方块上再打一下；打满 20 下成炮眼。返回是否打成。 */
-    static boolean drillStrike(ServerLevel level, BlockPos pos) {
+    static boolean drillStrike(ServerLevel level, BlockPos pos, Direction face) {
         RockData.Cell cell = data(level, pos).getOrCreate(pos.asLong());
         cell.drill++;
         dirty(level, pos, false);
-        return cell.drill >= RockDamage.DRILL_HOLE_STRIKES && makeDrillHole(level, pos);
+        return cell.drill >= RockDamage.DRILL_HOLE_STRIKES && makeDrillHole(level, pos, face);
     }
 
     /** 在裂纹里打入一根干木楔。 */

@@ -1,6 +1,539 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "trtr:block/drill_hole_lit"
-  }
+    "particle": "trtr:block/mech_drill_rock",
+    "mech_drill_bore": "trtr:block/mech_drill_bore",
+    "mech_drill_face": "trtr:block/mech_drill_face",
+    "mech_drill_plug": "trtr:block/mech_drill_plug",
+    "mech_drill_rock": "trtr:block/mech_drill_rock",
+    "mech_ember_end": "trtr:block/mech_ember_end",
+    "mech_rope_coil": "trtr:block/mech_rope_coil"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#mech_drill_bore"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "south"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            9,
+            16
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            7,
+            0,
+            16,
+            16
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            7,
+            16,
+            16
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            16,
+            9
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        6,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10,
+            16,
+            16
+          ],
+          "texture": "#mech_drill_face",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            9,
+            10,
+            16,
+            16
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            0,
+            10,
+            7,
+            16
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#mech_drill_bore"
+        },
+        "down": {
+          "uv": [
+            0,
+            9,
+            16,
+            16
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        10,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ],
+          "texture": "#mech_drill_face",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            9,
+            0,
+            16,
+            6
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            7,
+            6
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "west"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            7
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            0,
+            9,
+            16,
+            16
+          ],
+          "texture": "#mech_drill_bore"
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        0
+      ],
+      "to": [
+        6,
+        10,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            6,
+            16,
+            10
+          ],
+          "texture": "#mech_drill_face",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            9,
+            6,
+            16,
+            10
+          ],
+          "texture": "#mech_drill_bore"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            7,
+            10
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "west"
+        }
+      }
+    },
+    {
+      "from": [
+        10,
+        6,
+        0
+      ],
+      "to": [
+        16,
+        10,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            6,
+            6,
+            10
+          ],
+          "texture": "#mech_drill_face",
+          "cullface": "north"
+        },
+        "east": {
+          "uv": [
+            9,
+            6,
+            16,
+            10
+          ],
+          "texture": "#mech_drill_rock",
+          "cullface": "east"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            7,
+            10
+          ],
+          "texture": "#mech_drill_bore"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        0.8
+      ],
+      "to": [
+        10,
+        10,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#mech_drill_plug"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        7.5,
+        -1.5
+      ],
+      "to": [
+        8.5,
+        8.5,
+        0.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ],
+          "texture": "#mech_rope_coil",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            7.5,
+            7.5,
+            8.5,
+            8.5
+          ],
+          "texture": "#mech_rope_coil",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            13.7,
+            7.5,
+            16,
+            8.5
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "west": {
+          "uv": [
+            13.7,
+            7.5,
+            16,
+            8.5
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "up": {
+          "uv": [
+            13.7,
+            7.5,
+            16,
+            8.5
+          ],
+          "texture": "#mech_rope_coil",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            13.7,
+            7.5,
+            16,
+            8.5
+          ],
+          "texture": "#mech_rope_coil",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        5.8,
+        -2.3
+      ],
+      "to": [
+        8.5,
+        8.5,
+        -1.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.5,
+            7.5,
+            10.2,
+            8.5
+          ],
+          "texture": "#mech_rope_coil",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            7.5,
+            7.5,
+            10.2,
+            8.5
+          ],
+          "texture": "#mech_rope_coil",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            1.5,
+            7.5,
+            2.3,
+            10.2
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "west": {
+          "uv": [
+            13.7,
+            7.5,
+            14.5,
+            10.2
+          ],
+          "texture": "#mech_rope_coil"
+        },
+        "up": {
+          "uv": [
+            13.7,
+            7.5,
+            14.5,
+            8.5
+          ],
+          "texture": "#mech_rope_coil",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            1.5,
+            7.5,
+            2.3,
+            8.5
+          ],
+          "texture": "#mech_rope_coil",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "from": [
+        7.1,
+        4.8,
+        -2.7
+      ],
+      "to": [
+        8.9,
+        6.4,
+        -1.1
+      ],
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1,
+            9,
+            2.8,
+            10.6
+          ],
+          "texture": "#mech_ember_end"
+        },
+        "south": {
+          "uv": [
+            1,
+            9,
+            2.8,
+            10.6
+          ],
+          "texture": "#mech_ember_end"
+        },
+        "east": {
+          "uv": [
+            1,
+            9,
+            2.6,
+            10.6
+          ],
+          "texture": "#mech_ember_end"
+        },
+        "west": {
+          "uv": [
+            1,
+            9,
+            2.6,
+            10.6
+          ],
+          "texture": "#mech_ember_end"
+        },
+        "up": {
+          "uv": [
+            1,
+            9,
+            2.8,
+            10.6
+          ],
+          "texture": "#mech_ember_end"
+        },
+        "down": {
+          "uv": [
+            1,
+            9,
+            2.8,
+            10.6
+          ],
+          "texture": "#mech_ember_end"
+        }
+      }
+    }
+  ]
 }

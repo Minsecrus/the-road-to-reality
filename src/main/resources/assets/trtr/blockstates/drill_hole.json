@@ -1,16 +1,96 @@
 {
   "variants": {
-    "lit=false,tamped=false": {
+    "facing=north,lit=false,tamped=false": {
       "model": "trtr:block/drill_hole"
     },
-    "lit=false,tamped=true": {
+    "facing=north,lit=false,tamped=true": {
       "model": "trtr:block/drill_hole_tamped"
     },
-    "lit=true,tamped=false": {
+    "facing=north,lit=true,tamped=false": {
       "model": "trtr:block/drill_hole_lit"
     },
-    "lit=true,tamped=true": {
+    "facing=north,lit=true,tamped=true": {
       "model": "trtr:block/drill_hole_lit"
+    },
+    "facing=east,lit=false,tamped=false": {
+      "model": "trtr:block/drill_hole",
+      "y": 90
+    },
+    "facing=east,lit=false,tamped=true": {
+      "model": "trtr:block/drill_hole_tamped",
+      "y": 90
+    },
+    "facing=east,lit=true,tamped=false": {
+      "model": "trtr:block/drill_hole_lit",
+      "y": 90
+    },
+    "facing=east,lit=true,tamped=true": {
+      "model": "trtr:block/drill_hole_lit",
+      "y": 90
+    },
+    "facing=south,lit=false,tamped=false": {
+      "model": "trtr:block/drill_hole",
+      "y": 180
+    },
+    "facing=south,lit=false,tamped=true": {
+      "model": "trtr:block/drill_hole_tamped",
+      "y": 180
+    },
+    "facing=south,lit=true,tamped=false": {
+      "model": "trtr:block/drill_hole_lit",
+      "y": 180
+    },
+    "facing=south,lit=true,tamped=true": {
+      "model": "trtr:block/drill_hole_lit",
+      "y": 180
+    },
+    "facing=west,lit=false,tamped=false": {
+      "model": "trtr:block/drill_hole",
+      "y": 270
+    },
+    "facing=west,lit=false,tamped=true": {
+      "model": "trtr:block/drill_hole_tamped",
+      "y": 270
+    },
+    "facing=west,lit=true,tamped=false": {
+      "model": "trtr:block/drill_hole_lit",
+      "y": 270
+    },
+    "facing=west,lit=true,tamped=true": {
+      "model": "trtr:block/drill_hole_lit",
+      "y": 270
+    },
+    "facing=up,lit=false,tamped=false": {
+      "model": "trtr:block/drill_hole",
+      "x": 270
+    },
+    "facing=up,lit=false,tamped=true": {
+      "model": "trtr:block/drill_hole_tamped",
+      "x": 270
+    },
+    "facing=up,lit=true,tamped=false": {
+      "model": "trtr:block/drill_hole_lit",
+      "x": 270
+    },
+    "facing=up,lit=true,tamped=true": {
+      "model": "trtr:block/drill_hole_lit",
+      "x": 270
+    },
+    "facing=down,lit=false,tamped=false": {
+      "model": "trtr:block/drill_hole",
+      "x": 90
+    },
+    "facing=down,lit=false,tamped=true": {
+      "model": "trtr:block/drill_hole_tamped",
+      "x": 90
+    },
+    "facing=down,lit=true,tamped=false": {
+      "model": "trtr:block/drill_hole_lit",
+      "x": 90
+    },
+    "facing=down,lit=true,tamped=true": {
+      "model": "trtr:block/drill_hole_lit",
+      "x": 90
     }
   }
 }

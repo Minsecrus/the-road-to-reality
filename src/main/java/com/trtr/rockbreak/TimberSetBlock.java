@@ -1,5 +1,6 @@
 package com.trtr.rockbreak;
 
+import com.trtr.power.FacingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -10,6 +11,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -18,8 +20,9 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class TimberSetBlock extends Block {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
-    private static final VoxelShape SHAPE_X = Block.box(0, 10, 4, 16, 16, 12);
-    private static final VoxelShape SHAPE_Z = Block.box(4, 10, 0, 12, 16, 16);
+    /** 圆木梁，上面铺着背板贴住顶板。 */
+    private static final VoxelShape SHAPE_X = Shapes.or(Block.box(0, 9, 5, 16, 15, 11), Block.box(0, 15, 0, 16, 16, 16));
+    private static final VoxelShape SHAPE_Z = FacingShapes.clockwise(SHAPE_X);
 
     public TimberSetBlock(Properties properties) {
         super(properties);

@@ -341,8 +341,23 @@ class Shape:
         return self.disc(axis, centre, size, lo, hi, f'{wood}_round', Beam(wood, axis), **options)
 
     def hoop(self, axis, size, lo, hi, metal='mech_iron', grow=0.3, centre=(8, 8), hollow=False):
-        """An iron band driven over a round part. hollow: round an open vessel, whose inside must stay empty."""
-        return self.disc(axis, centre, size, lo, hi, f'{metal}_round', Band(metal, axis), grow=grow, caps=(not hollow, not hollow))
+        """An iron band driven over a round part. hollow: round an open vessel, made of thin plates so that
+        the inside stays empty."""
+        if not hollow:
+            return self.disc(axis, centre, size, lo, hi, f'{metal}_round', Band(metal, axis), grow=grow)
+        rects = CIRCLES[size]
+        previous = 0
+        for index, (half, reach) in enumerate(rects):
+            inner = rects[index + 1][0] if index + 1 < len(rects) else 0
+            for q_sign in (1, -1):
+                for p_sign in (1, -1):
+                    for (p0, p1), (q0, q1) in (((half, half + grow), (previous + (grow if index else 0), reach)), ((inner, half + grow), (reach, reach + grow))):
+                        p0, p1 = sorted((p_sign * p0, p_sign * p1))
+                        q0, q1 = sorted((q_sign * q0, q_sign * q1))
+                        self.box(self._place(axis, centre[0] + p0, centre[1] + q0, lo),
+                                 self._place(axis, centre[0] + p1, centre[1] + q1, hi), Band(metal, axis))
+            previous = reach
+        return self
 
     # ---- output
     def model(self):

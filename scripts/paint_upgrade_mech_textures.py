@@ -23,7 +23,7 @@ from PIL import Image
 
 from paint_m2_textures import COPPER, FIRE, LEATHER, MALACHITE, ROPE, Palette, art, atlas, over, paint_bricks, pal, stamp
 from paint_power_group_textures import (
-    BRASS, CAST_IRON, CLOTH, DARK_OAK, IRON, OAK, WET_OAK, dots, mix, per_pixel, planks, polar, step,
+    BRASS, CAST_IRON, CLOTH, DARK_OAK, IRON, OAK, PALE_OAK, WET_OAK, dots, mix, per_pixel, planks, polar,
 )
 from paint_textures import BLOCK, CLEAR, ITEM, K, PREVIEW, ROOT, STONE, WOOD, paint, save
 
@@ -38,6 +38,10 @@ STRIPS = ("abbcbd", "abcd", "abd", "ac", "b")
 IRON_KEYS = dict(zip("abcdef", "HLMMDJ"))
 IRON_WOOD = {key: IRON[tone] for key, tone in IRON_KEYS.items()}
 CAST_WOOD = {key: CAST_IRON[tone] for key, tone in IRON_KEYS.items()}
+# Brass as a bar metal, and split withies (the palette of the baskets) as a wood.
+BRASS_BAR = {"H": BRASS["B"], "L": mix(BRASS["B"], BRASS["G"], 0.6), "M": BRASS["G"], "D": BRASS["g"], "J": BRASS["q"]}
+BRASS_WOOD = {key: BRASS_BAR[tone] for key, tone in IRON_KEYS.items()}
+WITHY = pal(a=(178, 166, 88), b=(152, 142, 72), c=(136, 128, 60), d=(100, 90, 44), e=(66, 56, 32), f=(40, 34, 22))
 
 
 def beam_sheet(palette: Palette, seed: str, streaks: int = 3) -> Image.Image:
@@ -163,12 +167,14 @@ def rope_sheet() -> Image.Image:
 
 def build_materials() -> dict[str, Image.Image]:
     result = {}
-    for name, palette in (("oak", OAK), ("dark", DARK_OAK), ("wet", WET_OAK)):
+    for name, palette in (("oak", OAK), ("dark", DARK_OAK), ("wet", WET_OAK), ("pale", PALE_OAK), ("withy", WITHY)):
         result[f"mech_{name}_beam"] = beam_sheet(palette, name)
         result[f"mech_{name}_end"] = end_sheet(palette)
-        result[f"mech_{name}_boards"] = planks(palette, 4, f"mech_{name}_boards")
-        result[f"mech_{name}_round"] = round_sheet(log_end, palette)
-    for name, metal, wood in (("iron", IRON, IRON_WOOD), ("cast", CAST_IRON, CAST_WOOD)):
+        if name not in ("pale", "withy"):
+            result[f"mech_{name}_boards"] = planks(palette, 4, f"mech_{name}_boards")
+        if name != "withy":
+            result[f"mech_{name}_round"] = round_sheet(log_end, palette)
+    for name, metal, wood in (("iron", IRON, IRON_WOOD), ("cast", CAST_IRON, CAST_WOOD), ("brass", BRASS_BAR, BRASS_WOOD)):
         result[f"mech_{name}_beam"] = beam_sheet(wood, name, streaks=2)
         result[f"mech_{name}_end"] = bar_end_sheet(metal)
         result[f"mech_{name}_boards"] = plate_sheet(metal, name, light=name == "iron")
@@ -633,11 +639,221 @@ def build_power() -> dict[str, Image.Image]:
     }
 
 
-CUTOUT = {"mech_saw_blade"}
+# ---------------------------------------------------------------------------
+# Mineworks
+# ---------------------------------------------------------------------------
+
+def darken(img: Image.Image, amount) -> Image.Image:
+    """Towards soot black by amount(x, y) in 0..1."""
+    px = img.load()
+    return per_pixel(lambda x, y: mix(px[x, y], (22, 16, 14, 255), amount(x, y)))
+
+
+def bricks_soot() -> Image.Image:
+    rng = random.Random("bricks_soot")
+    return darken(paint_bricks(), lambda x, y: min(1, 0.55 + 0.3 * rng.random()))
+
+
+# One row of flames six texels high, wrapping; the grate fire is built from pieces of it.
+FLAMES = art(
+    "...o......O....o",
+    "o.oOo..o.oOo..oO",
+    "OoOyo.oOooyOo.oO",
+    "yOyYOoOyOOYyOoOy",
+    "yOYwYOyYyyYwYOyY",
+    "YyYwwYYwYYwwwYyY",
+    "", "", "", "", "", "", "", "", "", "",
+)
+FLAME = {**FIRE, "Y": (255, 232, 140, 255), "w": (255, 250, 214, 255)}
+ASHES = pal(a=(178, 172, 164), b=(146, 141, 134), c=(118, 113, 107), d=(84, 79, 75), e=(52, 47, 45))
+
+
+def flue(hot: bool) -> Image.Image:
+    p = pal(k=(14, 11, 11), K=(26, 20, 18), r=(120, 36, 16), R=(196, 74, 24))
+    rng = random.Random("flue")
+    return per_pixel(lambda x, y: p[rng.choice("rrRk" if hot else "kkkK")])
+
+
+def fan_blade() -> Image.Image:
+    """Thin board feathered towards one edge."""
+    img = planks(OAK, 4, "fan_blade")
+    px = img.load()
+    for y in range(3, 16, 4):
+        for x in range(16):
+            px[x, y] = OAK["d"]
+    return img
+
+
+def brattice_top() -> Image.Image:
+    """Sawn ends of the upright boards with the canvas strips between them (columns as on the sides)."""
+    tar = pal(a=(72, 66, 64), b=(54, 49, 48), c=(38, 34, 34), d=(24, 21, 22))
+    rng = random.Random("brattice_top")
+
+    def tone(x: int, y: int) -> RGBA:
+        column = (x - 5) % 8
+        if y in (0, 1, 14, 15) and column < 4:
+            return tar["abcd"[column]]
+        if column == 4:
+            return DARK_OAK["f"]
+        return mix(DARK_OAK["abcb"[(y // 2 + x) % 4]], OAK["b"], 0.35 if rng.random() < 0.8 else 0.1)
+    return per_pixel(tone)
+
+
+def cage_bars() -> Image.Image:
+    """Upright withies three texels apart."""
+    def tone(x: int, y: int) -> RGBA:
+        return WITHY["a" if y % 5 else "c"] if x % 3 == 0 else CLEAR
+    return per_pixel(tone)
+
+
+# Feathers on the left, folded wing below, the side of the head at (13, 0) and beak and legs at (13, 4).
+BIRD = pal(Y=(255, 236, 110), y=(246, 206, 56), o=(214, 158, 32), O=(170, 118, 24), e=(26, 20, 18), b=(244, 140, 44), B=(204, 100, 26),
+           w=(250, 244, 214))
+BIRD_SHEET = art(
+    "YYyYYyyYYyYyyyyY",
+    "YyyYyyoYyyyoyyey",
+    "yyoyyyyyoyyyyyyy",
+    "yyyyoyyyyyoyyyoy",
+    "YyyyyyyoyyyyybbB",
+    "yoyyoyyyyyoyybBB",
+    "yyyyyyoyoyyyybbB",
+    "yoyoyyyyyyyoyyyy",
+    "oyyooyyooyyoyyoy",
+    "yoOoyoOoyoOoyoOo",
+    "oOoOoOoOoOoOoOoO",
+    "OooOOooOOooOOooO",
+    "wOOwwOOwwOOwwOOw",
+    "OwwOOwwOOwwOOwwO",
+    "oOOooOOooOOooOOo",
+    "OooOOooOOooOOooO",
+)
+
+
+def gauze() -> Image.Image:
+    """Copper wire gauze: half the texels are meshes one looks through."""
+    def tone(x: int, y: int) -> RGBA:
+        if (x + y) % 2:
+            return CLEAR
+        return COPPER["l" if (x + 2 * y) % 5 < 2 else "m"]
+    return per_pixel(tone)
+
+
+LAMP_FLAME = {**pal(Y=(255, 246, 190), y=(255, 214, 96), O=(255, 150, 40), r=(206, 78, 24), c=(196, 226, 255), C=(122, 176, 244), b=(64, 118, 236)),
+              ".": CLEAR}
+# Four flames of 4x6 side by side: clean, a pale cap, the cap filling the gauze, a long blue flame.
+LAMP_FLAMES = art(
+    "................",
+    "........cCCc.Cb.",
+    ".........cCCb.Cb"[:16],
+    ".....cc.CccC.cb.",
+    ".O..cCCcCcCC.cb.",
+    ".yO.CyOCCyOCbcC.",
+    ".Yr.CYOCbYObbcCb",
+    "", "", "", "", "", "", "", "", "",
+)
+
+
+def build_mineworks() -> dict[str, Image.Image]:
+    return {
+        "mech_bricks": paint_bricks(),
+        "mech_bricks_soot": bricks_soot(),
+        "mech_fire": paint(FLAME, FLAMES),
+        "mech_ash": grains(ASHES, "ash"),
+        "mech_flue": flue(False),
+        "mech_hot_flue": flue(True),
+        "mech_fan_blade": fan_blade(),
+        "mech_brattice_top": brattice_top(),
+        "mech_cage_bars": cage_bars(),
+        "mech_bird": paint(BIRD, BIRD_SHEET),
+        "mech_gauze": gauze(),
+        "mech_lamp_flame": paint(LAMP_FLAME, LAMP_FLAMES),
+    }
+
+
+# ---------------------------------------------------------------------------
+# Rock breaking
+# ---------------------------------------------------------------------------
+
+ROCK = pal(a=(154, 154, 154), b=(134, 134, 134), c=(118, 118, 118), d=(102, 102, 102), e=(80, 80, 80))
+CLAY = pal(a=(178, 156, 124), b=(150, 128, 98), c=(122, 102, 78), d=(92, 76, 58))
+
+
+def drill_rock() -> Image.Image:
+    """Plain country rock: flat patches two or three texels wide."""
+    rng = random.Random("drill_rock")
+    grid = [["b"] * 16 for _ in range(16)]
+    for _ in range(26):
+        x0, y, length, key = rng.randrange(16), rng.randrange(16), rng.randint(2, 5), rng.choice("aaccd")
+        for i in range(length):
+            grid[y][(x0 + i) % 16] = key
+            if key == "d" and i and i < length - 1:
+                grid[(y + 1) % 16][(x0 + i) % 16] = "c"
+    return from_grid(ROCK, grid)
+
+
+def drill_face() -> Image.Image:
+    """The drilled side: a pale collar of rock dust round the bore, streaks of dust below it."""
+    img = drill_rock()
+    px = img.load()
+    for x, y, key in ((5, 5, "a"), (6, 5, "a"), (7, 5, "a"), (8, 5, "a"), (9, 5, "a"), (10, 5, "b"), (5, 6, "a"), (5, 7, "a"), (5, 8, "a"),
+                      (5, 9, "b"), (10, 6, "c"), (10, 7, "d"), (10, 8, "d"), (10, 9, "d"), (5, 10, "c"), (6, 10, "a"), (7, 10, "a"),
+                      (8, 10, "a"), (9, 10, "a"), (10, 10, "d"), (7, 11, "a"), (8, 11, "a"), (8, 12, "a"), (7, 13, "a"), (6, 4, "d"),
+                      (11, 8, "c"), (4, 7, "c")):
+        px[x, y] = mix(ROCK[key], (214, 208, 196, 255), 0.45 if key == "a" else 0)
+    return img
+
+
+def drill_bore() -> Image.Image:
+    p = pal(k=(16, 15, 15), K=(28, 27, 26), m=(44, 42, 40))
+    return per_pixel(lambda x, y: p["m" if (x + 2 * y) % 7 == 0 else "K" if (x + y) % 3 == 0 else "k"])
+
+
+def drill_plug() -> Image.Image:
+    img = from_grid(CLAY, scatter(CLAY, "plug", "b", "aacc", 90))
+    px = img.load()
+    for x, y in ((9, 6), (9, 7), (9, 8), (9, 9), (6, 9), (7, 9), (8, 9)):
+        px[x, y] = CLAY["d"]
+    return img
+
+
+ARCH = pal(a=(216, 214, 204), b=(190, 188, 178), c=(164, 162, 152), d=(110, 108, 102), m=(76, 74, 70))
+
+
+def arch_blocks(rows_: int, seed: str, bond: int) -> Image.Image:
+    """Dressed blocks in running bond with a lit top left arris and dark joints."""
+    rng = random.Random(seed)
+    height = 16 // rows_
+
+    def tone(x: int, y: int) -> RGBA:
+        row = y // height
+        u, v = (x + row * bond) % 8, y % height
+        if v == height - 1 or u == 7:
+            return ARCH["m" if (v == height - 1 and u == 7) or rng.random() < 0.7 else "d"]
+        if v == 0 or u == 0:
+            return ARCH["a"]
+        if u == 6 or v == height - 2:
+            return ARCH["c"]
+        return ARCH["b" if rng.random() < 0.8 else "c"]
+    return per_pixel(tone)
+
+
+def build_rockbreak() -> dict[str, Image.Image]:
+    return {
+        "mech_drill_rock": drill_rock(),
+        "mech_drill_face": drill_face(),
+        "mech_drill_bore": drill_bore(),
+        "mech_drill_plug": drill_plug(),
+        "mech_arch_top": arch_blocks(2, "arch_top", 4),
+        "mech_arch_soffit": darken(arch_blocks(4, "arch_soffit", 4), lambda x, y: 0.12),
+    }
+
+
+CUTOUT = {"mech_saw_blade", "mech_fire", "mech_cage_bars", "mech_gauze", "mech_lamp_flame"}
 
 
 def main() -> None:
-    groups = {"": build_materials() | build_shared(), "_power": build_power(), "_dressing": build_dressing()}
+    groups = {"": build_materials() | build_shared(), "_power": build_power(), "_dressing": build_dressing(),
+              "_mineworks": build_mineworks() | build_rockbreak()}
     for suffix, blocks in groups.items():
         for name, img in blocks.items():
             if name not in CUTOUT and img.getextrema()[3] != (255, 255):

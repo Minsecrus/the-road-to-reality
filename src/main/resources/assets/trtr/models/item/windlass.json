@@ -1,3 +1,22 @@
 {
-  "parent": "trtr:block/windlass"
+  "parent": "trtr:block/windlass",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    }
+  }
 }

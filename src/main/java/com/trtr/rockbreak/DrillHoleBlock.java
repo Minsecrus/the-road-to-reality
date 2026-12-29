@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.trtr.block.FirewoodStackBlock;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
@@ -33,15 +35,17 @@ import net.minecraft.world.phys.BlockHitResult;
 public class DrillHoleBlock extends Block implements EntityBlock {
     public static final BooleanProperty TAMPED = BooleanProperty.create("tamped");
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    /** 炮眼开在哪一面。 */
+    public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
     public DrillHoleBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(TAMPED, false).setValue(LIT, false));
+        registerDefaultState(stateDefinition.any().setValue(TAMPED, false).setValue(LIT, false).setValue(FACING, Direction.NORTH));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(TAMPED, LIT);
+        builder.add(TAMPED, LIT, FACING);
     }
 
     @Override
