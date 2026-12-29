@@ -24,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 停风后自动通蒸汽出水煤气，床温掉到 1100 K 就停，得再鼓风。水煤气从出口那一面送出；
  * 鼓风气从炉顶走：上面接气管、储气柜就收下来当氮源，什么都不接就放空。
  */
-public class GasProducerBlockEntity extends SynthesisBlockEntity implements BlastReceiver {
+public class GasProducerBlockEntity extends SynthesisBlockEntity implements BlastReceiver, com.trtr.forge.BlastTarget {
     public static final double MAX_CARBON_MOL = 640;
     public static final double MAX_WATER_MB = 4000;
     /** 一次冲程的风量够几秒，与手拉风箱一致。 */
@@ -50,6 +50,12 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity implements Blas
 
     public double temperatureK() {
         return temperature;
+    }
+
+    /** 手拉风箱（forge.BlastTarget）用：床是不是烧着。 */
+    @Override
+    public boolean isLit() {
+        return temperature >= SynGas.IGNITION_K;
     }
 
     public boolean blowing() {
