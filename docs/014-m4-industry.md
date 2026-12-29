@@ -574,3 +574,19 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 `salt_cake_first` 的下限改为 380 K（016 已同步）。拱形的素混凝土没有做，一律按不能悬空处理。
 没做的：迪肯法（`deacon_chlorine` 只在表里）、托马斯磷肥的配方（要等碱性转炉）、王水回收铂；
 粗氨水是副产焦炉（M4a）的替身物品。贴图未画，客户端未运行。
+
+### M4e（latechem 模块：后期化学补缺）
+
+代码在 `com.trtr.latechem`，规则在 `com.trtr.process`、`com.trtr.chem` 里以 `LateChem`、`Deacon`、`CellVoltage`、`Hazards` 等命名的新文件；数据由 `scripts/generate_m4e_latechem_data.py` 生成；接线测试 `LateChemGameTests`。只列已实现并有测试的。
+
+**原版锭的默认成分。** 不带成分组件的 `minecraft:iron_ingot` 按一根没有记录的熟铁条算（10 mol 铁、0.05% 碳），`minecraft:gold_ingot` 是 10 mol 金（铜锭原来就有）。铁条修成铁锭的配方改成 `trtr:ingot_trim`（`IngotTrimRecipe`）：铁锭带着那根铁条的成分（碳、磷、硫、夹渣原样），几根叠成的坯料出几块；没有记录的铁条修出不带组件的铁锭，和箱子里的叠得起来。逐处核对了按成分判断的地方（`Compositions.of` 的 166 处调用）：
+
+| 去处 | 结果 |
+|---|---|
+| 拉线、打母线（`ConductorRecipe`） | 铁锭拉成铁线，电阻约为铜的 6 倍；金不是导线料 |
+| 溶解槽、洗涤塔底（`VesselBlock`） | 铁锭可以投进酸里（`iron_in_acid`）、投进胆水置换铜；金锭可以投进王水 |
+| 鼓风炉、块炼炉、电弧炉、钢包 | 本来就按成分收铁料，铁锭和它原来那根铁条一样对待；因为成分跟着走，磷和渣洗不掉 |
+| 坩埚炉、炼钢炉（搅炼、平炉、转炉）、灰吹炉、铅锅、电池、铜精炼槽、铸币 | 按物品把关，照旧不收 |
+| 提示文字、笔记、化验 | 带成分的铁锭按住 Shift 看得到成分 |
+
+测试：`vanillaIngotsHaveCompositions`、`trimmingABarLaundersNothing`。
