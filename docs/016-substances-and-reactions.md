@@ -259,12 +259,17 @@
 |---|---|---|---|
 | `goethite_dehydration` | `2FeO(OH) -> Fe2O3 + H2O` | ≥600 | 焙烧 |
 | `siderite_decomposition` | `FeCO3 -> FeO + CO2` | ≥800 | 焙烧 |
+| `wustite_roasting` | `4FeO + O2 -> 2Fe2O3` | ≥800 | 焙烧（菱铁矿焙砂接着氧化） |
+| `magnetite_roasting` | `4Fe3O4 + O2 -> 6Fe2O3` | ≥850 | 焙烧（整块磁铁矿） |
+| `phosphorus_roasting` | `P4 + 5O2 -> 2P2O5` | ≥600 | 焙烧（矿里的磷留在焙砂里） |
 | `hematite_to_magnetite` | `3Fe2O3 + CO -> 2Fe3O4 + CO2` | ≥700 | 炉身上部 |
 | `magnetite_to_wustite` | `Fe3O4 + CO -> 3FeO + CO2` | ≥850 | 炉身中部 |
 | `wustite_reduction` | `FeO + CO -> Fe + CO2` | ≥1000 | 炉身下部 |
 | `direct_reduction` | `FeO + C -> Fe + CO` | ≥1500 | 高炉炉腹；搅炼脱碳 |
 | `fayalite_formation` | `2FeO + SiO2 -> Fe2SiO4` | ≥1450 | 块炼渣 |
 | `fayalite_fluxing` | `Fe2SiO4 + CaO -> CaSiO3 + 2FeO` | ≥1500 | 加石灰回收铁 |
+| `slag_decarburization` | `Fe3C + FeO -> 4Fe + CO` | ≥1400 | 块炼炉炉缸：含 FeO 的渣烧掉铁里的碳 |
+| `phosphorus_reduction` | `2P2O5 + 10C -> P4 + 10CO` | ≥1400 | 块炼炉、高炉炉缸：磷进铁 |
 | `carburization` | `3Fe + C -> Fe3C` | ≥1200，缺氧 | 渗碳盒、高炉 |
 | `silicon_blow` | `Si + O2 -> SiO2` | ≥1500 | 转炉硅期 |
 | `manganese_blow` | `2Mn + O2 -> 2MnO` | ≥1500 | 转炉 |
