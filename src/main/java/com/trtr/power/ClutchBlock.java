@@ -16,7 +16,7 @@ public class ClutchBlock extends ShaftBlock {
     public static final BooleanProperty POWERED = BlockStateProperties.POWERED;
 
     public ClutchBlock(Properties properties) {
-        super(properties, PowerSettlement.WOODEN_SHAFT_LOSS, false, 5, TransmissionBlockEntity::new);
+        super(properties, PowerSettlement.WOODEN_SHAFT_LOSS, false, 5, 1, 15, TransmissionBlockEntity::new);
         registerDefaultState(defaultBlockState().setValue(POWERED, false));
     }
 

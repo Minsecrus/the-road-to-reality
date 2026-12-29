@@ -4,6 +4,7 @@ import java.util.Locale;
 
 import com.mojang.serialization.MapCodec;
 import com.trtr.TRTRItems;
+import com.trtr.block.FacingShapes;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.life.LifeBlocks;
 import com.trtr.process.MineAir;
@@ -49,11 +50,12 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 
-/** 井巷模块的方块。 */
+/** 井巷模块的方块。外形以朝北为准，与 scripts/generate_x_mineworks_data.py 里的模型一致。 */
 public final class MineBlocks {
     private static InteractionResult done(Level level) {
         return InteractionResult.sidedSuccess(level.isClientSide());
@@ -70,16 +72,29 @@ public final class MineBlocks {
     /** 通风炉：井底烧火拔风。添一份柴或炭烧 5 分钟。是明火，瓦斯矿禁用。 */
     public static final class VentilationFurnaceBlock extends Block {
         public static final BooleanProperty LIT = BlockStateProperties.LIT;
+        /** 炉口的一面，放下时朝着玩家。 */
+        public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
         public static final int BURN_TICKS = 6000;
+        private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 13, 16), Block.box(3, 13, 3, 13, 16, 13));
 
         public VentilationFurnaceBlock(Properties properties) {
             super(properties);
-            registerDefaultState(stateDefinition.any().setValue(LIT, false));
+            registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(FACING, Direction.NORTH));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(LIT);
+            builder.add(LIT, FACING);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
         }
 
         public static boolean isFuel(ItemStack stack) {
@@ -116,7 +131,7 @@ public final class MineBlocks {
         public static final IntegerProperty FLAME = IntegerProperty.create("flame", 0, 3);
 
         public SafetyLampBlock(Properties properties) {
-            super(properties, Block.box(5, 0, 5, 11, 11, 11));
+            super(properties, Shapes.or(Block.box(4.5, 0, 4.5, 11.5, 10, 11.5), Block.box(6, 10, 6, 10, 13.7, 10)));
             registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(FLAME, 0));
         }
 
@@ -163,7 +178,7 @@ public final class MineBlocks {
         public static final BooleanProperty ALIVE = BooleanProperty.create("alive");
 
         public CagedBirdBlock(Properties properties) {
-            super(properties, Block.box(4, 0, 4, 12, 11, 12));
+            super(properties, Block.box(3.5, 0, 3.5, 12.5, 11.6, 12.5));
             registerDefaultState(stateDefinition.any().setValue(ALIVE, true));
         }
 
@@ -186,7 +201,7 @@ public final class MineBlocks {
     /** 水位标尺：读出附近的渗水量、要提的高度和所需的排水功率。 */
     public static final class SumpGaugeBlock extends LifeBlocks.SmallBlock {
         public SumpGaugeBlock(Properties properties) {
-            super(properties, Block.box(6, 0, 6, 10, 16, 10));
+            super(properties, Shapes.or(Block.box(4, 0, 4, 12, 5.4, 12), Block.box(5.6, 5.4, 5.6, 10.4, 16, 10.4)));
         }
 
         @Override
@@ -276,15 +291,29 @@ public final class MineBlocks {
     public static final class WindlassBlock extends Block {
         public static final int MAX_DEPTH = 10;
         public static final int ITEMS_PER_TURN = 4;
-        private static final VoxelShape SHAPE = Block.box(0, 4, 0, 16, 16, 16);
+        /** 吊桶的一面，放下时朝着玩家；摇把在玩家右手边。 */
+        public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+        private static final FacingShapes SHAPES = FacingShapes.of(Shapes.or(Block.box(0.5, 0, 0.5, 3.5, 9, 15.5),
+                Block.box(12.5, 0, 0.5, 15.5, 9, 15.5), Block.box(0.4, 7.5, 4, 15.6, 15.5, 12), Block.box(5.6, 0, 2.1, 10.4, 4, 6.9)));
 
         public WindlassBlock(Properties properties) {
             super(properties);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
         }
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return SHAPE;
+            return SHAPES.get(state.getValue(FACING));
         }
 
         /** 井底的容器；中间被挡住或超过 10 格返回 null。 */
@@ -364,7 +393,9 @@ public final class MineBlocks {
      */
     public static final class ChuteBlock extends Block implements EntityBlock {
         public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-        private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 8, 16);
+        /** 槽往 FACING 一侧斜下去，一格降一格；碰撞按四级台阶算。 */
+        private static final FacingShapes SHAPES = FacingShapes.of(Shapes.or(Block.box(0, 0, 0, 16, 4, 4), Block.box(0, 0, 4, 16, 8, 8),
+                Block.box(0, 3, 8, 16, 12, 12), Block.box(0, 7, 12, 16, 16, 16)));
 
         public ChuteBlock(Properties properties) {
             super(properties);
@@ -383,7 +414,7 @@ public final class MineBlocks {
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return SHAPE;
+            return SHAPES.get(state.getValue(FACING));
         }
 
         @Override
@@ -425,15 +456,29 @@ public final class MineBlocks {
 
     /** 手推车：18 格的容器，连货一起拆走、一起放下；装着货拿在手里走不快。 */
     public static final class WheelbarrowBlock extends Block implements EntityBlock {
-        private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 10, 15);
+        /** 车轮的一头；放下时轮子在前、车把朝着玩家。 */
+        public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+        private static final FacingShapes SHAPES = FacingShapes.of(Shapes.or(Block.box(1.4, 6, 4.6, 14.6, 11.5, 15),
+                Block.box(4, 4.6, 0, 12, 6, 16), Block.box(4, 0, 11, 12, 4.6, 12.5), Block.box(7, 0, 0, 9, 8, 6)));
 
         public WheelbarrowBlock(Properties properties) {
             super(properties);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
         }
 
         @Override
         protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return SHAPE;
+            return SHAPES.get(state.getValue(FACING));
         }
 
         @Override

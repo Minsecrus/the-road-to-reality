@@ -1,3 +1,22 @@
 {
-  "parent": "trtr:block/wheelbarrow"
+  "parent": "trtr:block/wheelbarrow",
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        135,
+        0
+      ],
+      "translation": [
+        0,
+        1,
+        0
+      ],
+      "scale": [
+        0.62,
+        0.62,
+        0.62
+      ]
+    }
+  }
 }

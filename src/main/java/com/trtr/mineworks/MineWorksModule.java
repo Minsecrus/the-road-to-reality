@@ -71,10 +71,10 @@ public final class MineWorksModule {
     // —— 通风 ——
     public static final DeferredBlock<MineBlocks.VentilationFurnaceBlock> VENTILATION_FURNACE = block("ventilation_furnace",
             () -> new MineBlocks.VentilationFurnaceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0F)
-                    .sound(SoundType.STONE).lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0)));
+                    .sound(SoundType.STONE).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0)));
     public static final DeferredBlock<MachineBlock> MINE_FAN = block("mine_fan",
             () -> new MachineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD)
-                    .noOcclusion().forceSolidOn(), Block.box(0, 0, 0, 16, 16, 16), MineBlockEntities.FanBlockEntity::new));
+                    .noOcclusion().forceSolidOn(), Block.box(0, 0, 1, 16, 16, 16), MineBlockEntities.FanBlockEntity::new));
     /** 风墙：便宜的整块隔断。原版的门本来就不透气，当风门用。 */
     public static final DeferredBlock<Block> BRATTICE = block("brattice",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.8F).sound(SoundType.WOOD)));

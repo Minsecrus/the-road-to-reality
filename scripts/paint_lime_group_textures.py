@@ -19,7 +19,7 @@ from typing import Callable
 
 from PIL import Image
 
-from paint_textures import BLOCK, CLEAR, FIBER, ITEM, K, PREVIEW, ROOT, STONE, WOOD, paint, save
+from paint_textures import BLOCK, FIBER, ITEM, K, PREVIEW, ROOT, STONE, WOOD, paint, save
 from paint_m2_textures import (
     BOARD, BRICK_TONES, COPPER, FIRE, FIRED_CLAY, FURNACE, KILN_STONES, LID, MORTAR, MORTAR_DARK, RAW_CLAY,
     SPLIT_WOOD, art, atlas, over, paint_bricks, pal, stamp,
@@ -53,9 +53,6 @@ POTASH = {"k": K, **pal(w=(255, 255, 255), _1=(238, 232, 214), _2=(214, 204, 180
                         _4=(142, 129, 104))}
 BATCH = {"k": K, **pal(w=(252, 251, 246), W=(222, 219, 208), _1=(238, 220, 164), _2=(220, 198, 138),
                        _3=(192, 168, 110), _4=(154, 131, 82))}
-TAILINGS = {"k": K, **pal(_1=(204, 203, 192), _2=(176, 175, 165), _3=(144, 143, 135), _4=(108, 108, 104),
-                          w=(234, 238, 238), x=(58, 56, 58))}
-
 # Glass: g/G thin and thick wall (translucent), e edge, d shade, w rim highlight.
 GLASS: Palette = {
     "k": (34, 66, 52, 255),
@@ -78,10 +75,8 @@ GRANITE = pal(_1=(178, 176, 172), _2=(150, 148, 145), _3=(124, 122, 120), _4=(98
               _6=(46, 44, 45))
 WET_BOARD = pal(a=(134, 106, 74), b=(110, 85, 58), c=(90, 68, 46), d=(68, 50, 34), e=(42, 30, 22),
                 s=(168, 150, 114), S=(136, 118, 86))
-WATER = pal(_1=(150, 192, 204), _2=(88, 136, 154), _3=(60, 100, 120), _4=(42, 72, 90))
 RUBBLE = pal(_1=(176, 162, 142), _2=(142, 128, 110), _3=(108, 96, 82), _4=(74, 64, 55), _0=(38, 31, 27))
 RUBBLE_LIT = pal(_1=(150, 82, 58), _2=(116, 54, 40), _3=(86, 36, 28), _4=(58, 25, 21), _0=(28, 16, 14))
-FROTH = pal(_1=(206, 214, 224), _2=(138, 145, 157), _3=(94, 99, 110), _4=(62, 65, 74), _5=(38, 40, 47))
 
 
 # ---------------------------------------------------------------------------
@@ -571,25 +566,6 @@ CROCK_RAW = {**RAW_CLAY, "x": RAW_CLAY["c"]}
 # Dressing items
 # ---------------------------------------------------------------------------
 
-TAILINGS_MAP = art(
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "......kkkkk.....",
-    "....kk11122kk...",
-    "...k1w1122x23k..",
-    "..k1w1x2222233k.",
-    ".k111222232x233k",
-    ".k12x22233223x3k",
-    "k22233x33334444k",
-    "k44444444444444k",
-    ".kkkkkkkkkkkkkk.",
-)
-
 REAGENT = {**FIRED_CLAY, **pal(o=(222, 144, 42), O=(255, 208, 104), q=(166, 92, 26), r=(222, 146, 104),
                                R=(150, 76, 48))}
 FLOTATION_REAGENT = art(
@@ -1056,18 +1032,6 @@ def boards(palette: Palette, seed: str, vertical: bool = False, seams: tuple[int
     return transpose(img) if vertical else img
 
 
-def wood_box(seed: str) -> Image.Image:
-    """Horizontal boards between two corner posts: the wall of a wooden machine."""
-    img = boards(BOARD, seed)
-    for x in (0, 14):
-        rect(img, x, 0, x, 15, BOARD["a"])
-        rect(img, x + 1, 0, x + 1, 15, BOARD["c"])
-    rect(img, 2, 0, 2, 15, BOARD["e"])
-    rect(img, 13, 0, 13, 15, BOARD["e"])
-    dots(img, BOARD["n"], (0, 2), (0, 10), (14, 5), (14, 13))
-    return img
-
-
 def wood_rim(img: Image.Image) -> None:
     """Top edge of a wooden box: a 2px board frame around whatever is inside."""
     b = BOARD
@@ -1148,26 +1112,6 @@ def paint_sorting_top() -> Image.Image:
     return img
 
 
-LEG = art(
-    "abbcbabbcdabbcbd",
-    "abbcbabbcdabbcbd",
-    "abccbabbbdabbcbd",
-    "abbcbabbcdacbcbd",
-    "abbbbabcccabbbbd",
-    "abbcbbbbcdabbcbd",
-    "accdcabbcdabbcbd",
-    "acddcabbcdabbccd",
-    "abccbabbcdaccdcd",
-    "abbcbabccdacddcd",
-    "abbcbabbcdabccbd",
-    "abbbbabbcdabbcbd",
-    "abbcbbbbcdabbcbd",
-    "abbcbabbbdabbbbd",
-    "abccbabbcdabbcbd",
-    "abbcbabbcdabccbd",
-)
-
-
 def granite(seed: str) -> Image.Image:
     rng = Random(seed)
     tones = "2333333332334"
@@ -1191,26 +1135,6 @@ def paint_mortar_side() -> Image.Image:
     return img
 
 
-def paint_mortar_top() -> Image.Image:
-    img = granite("mortar_top")
-    rect(img, 2, 2, 13, 2, GRANITE["1"])
-    rect(img, 2, 2, 2, 13, GRANITE["1"])
-    rect(img, 2, 13, 13, 13, GRANITE["4"])
-    rect(img, 13, 3, 13, 13, GRANITE["4"])
-    bowl = pal(a=(34, 33, 37), b=(52, 51, 56), c=(74, 73, 79), d=(108, 107, 114))
-
-    def shade(dx: float, dy: float, d: float) -> RGBA:
-        s = dx + dy
-        if d > 4.0:
-            return GRANITE["6" if s < 0 else "1"]
-        return bowl["a" if s < -2 else "b" if s < 1 else "c" if s < 3.6 else "d"]
-
-    disc(img, 8, 8, 4.9, shade)
-    ore = pal(a=(206, 190, 152), b=(164, 146, 110), g=(76, 196, 124))
-    stamp(img, ore, (".ab.", "aabg", "bgbb", ".bb."), 6, 7)
-    return img
-
-
 def paint_sluice() -> Image.Image:
     img = boards(WET_BOARD, "sluice", vertical=True, seams=(3, 7, 11, 15))
     # Silt settled along the seams, in long unbroken streaks.
@@ -1218,18 +1142,6 @@ def paint_sluice() -> Image.Image:
         rect(img, x, y0, x, y1, WET_BOARD["s"])
         dots(img, WET_BOARD["S"], (x, y0), (x, y1), (x, (y0 + y1) // 2), (x + 1, y0 + 2), (x + 1, y0 + 3), (x - 1, y1 - 1))
     return img
-
-
-def paint_riffle() -> Image.Image:
-    # Model faces sample rows 2, 7, 12 (top of each bar) and rows 12-13 (its sides).
-    wood = pal(a=(236, 206, 152), b=(212, 177, 120), c=(184, 146, 92), d=(142, 106, 62), s=(46, 40, 40), S=(78, 66, 58))
-    rng = Random("riffle")
-    lines = []
-    for y in range(16):
-        kind = (y - 2) % 5 if y < 15 else 2
-        lines.append(runs(rng, "a", "b", 0.3, 3) if kind == 0 else runs(rng, "s", "S", 0.4, 2) if kind == 1
-                     else runs(rng, "c", "d", 0.4, 3) if kind == 2 else runs(rng, "b", "c", 0.4, 4))
-    return paint(wood, tuple(lines))
 
 
 HEAP_WOOD = {**SPLIT_WOOD, **pal(_0=(30, 20, 13), c=(126, 88, 52), h=(160, 116, 68))}
@@ -1284,475 +1196,9 @@ def paint_heap_top(lit: bool) -> Image.Image:
     return img
 
 
-HEAP_BOTTOM = art(
-    "0D00DD0000D00D00",
-    "bbabbbbabbbbbabb",
-    "aapappaaaappaaap",
-    "ppqpppppqqppppqp",
-    "qBBqqBBqqqBBqqBB",
-    "BDBBBDBBBBDBBBDB",
-    "00D0000DD000D000",
-    "bbbbabbbbbbabbbb",
-    "bBbbbbBBbbbbbBbb",
-    "BBDBbbbBBbBBDBBb",
-    "DBBBDBBBDBBBBDBB",
-    "0D000D0000DD0000",
-    "abbbbabbbabbbbab",
-    "paaappapaaappapa",
-    "qppqqpppqqpppqpp",
-    "BqBBBqqBBBqqBBBq",
-)
-
-
 # ---------------------------------------------------------------------------
 # Dressing: powered machines
 # ---------------------------------------------------------------------------
-
-def paint_mill_top() -> Image.Image:
-    img = boards(WET_BOARD, "mill_top")
-
-    def pan(dx: float, dy: float, d: float) -> RGBA:
-        s = -dx - dy
-        if d > 7.2:
-            return GRANITE["1" if s > 2 else "3" if s > -5 else "4"]
-        if d > 6.1:
-            return GRANITE["2" if s > -3 else "3"]
-        if d > 5.4:
-            return GRANITE["6" if s > -2 else "5"]
-        if d > 3.0:
-            return RUBBLE["4"] if (round(dx * 2) + round(dy * 3)) % 4 else RUBBLE["2"]
-        if d > 2.3:
-            return GRANITE["4" if s > 0 else "1"]
-        return GRANITE["2"]
-
-    disc(img, 8, 8, 8.1, pan)
-    # Wooden post, axle, and the runner standing on edge in the groove.
-    rect(img, 8, 7, 14, 7, WOOD["H"])
-    rect(img, 8, 8, 14, 8, WOOD["M"])
-    stamp(img, WOOD, ("DHLD", "HHLM", "LLMM", "DMMD"), 6, 6)
-    stamp(img, {**GRANITE, "h": WOOD["H"], "m": WOOD["M"]}, (
-        ".666.",
-        "61126",
-        "61236",
-        "61236",
-        "6hhh6",
-        "6mmm6",
-        "61236",
-        "61236",
-        "62336",
-        ".666.",
-    ), 10, 3)
-    return img
-
-
-def paint_mill_side(front: bool) -> Image.Image:
-    img = Image.new("RGBA", (16, 16), (44, 38, 34, 255))
-    # Frame posts behind the runner.
-    for x in (0, 14):
-        rect(img, x, 0, x, 9, BOARD["b"])
-        rect(img, x + 1, 0, x + 1, 9, BOARD["d"])
-
-    def runner(dx: float, dy: float, d: float) -> RGBA:
-        s = -dx - dy
-        if d > 5.4:
-            return GRANITE["1" if s > 3 else "4" if s > -3 else "5"]
-        if d > 4.6:
-            return GRANITE["4"]
-        return GRANITE["2" if s > 1.5 else "3" if s > -3 else "4"]
-
-    disc(img, 8, 7, 6.4, runner)
-    dots(img, GRANITE["4"], (5, 4), (10, 5), (6, 9), (11, 8), (8, 3))
-    dots(img, GRANITE["1"], (6, 4), (4, 6), (9, 4))
-    stamp(img, WOOD, ("HLLD", "LLMD", "LMMD", "DDDD"), 6, 5)
-    # Pan wall.
-    rng = Random("pan")
-    for y, tone in zip(range(10, 16), "123335"):
-        for x, c in enumerate(runs(rng, tone, {"1": "2", "2": "13", "3": "24", "5": "4"}[tone], 0.5, 3)):
-            img.putpixel((x, y), GRANITE[c])
-    rect(img, 0, 9, 15, 9, GRANITE["6"])
-    dots(img, GRANITE["5"], (4, 12), (5, 11), (10, 13), (11, 12), (14, 11), (1, 14), (2, 13))
-    if front:
-        rect(img, 0, 5, 15, 5, WOOD["H"])
-        rect(img, 0, 6, 15, 6, WOOD["L"])
-        rect(img, 0, 7, 15, 7, WOOD["M"])
-        rect(img, 0, 8, 15, 8, (30, 24, 20, 255))
-        dots(img, WOOD["M"], (2, 6), (3, 6), (11, 5), (12, 6), (13, 6))
-        # Squared end of the draw bar, pointing at the viewer, with an iron ring.
-        stamp(img, {**SPLIT_WOOD, "k": (52, 34, 22, 255), "i": IRON["1"], "I": IRON["4"]}, (
-            "kkkkkk", "kaappk", "kpqqpk", "kpqrqk", "kBqqBk", "kkkkkk"), 5, 3)
-        stamp(img, IRON, ("1..4", "2444"), 6, 9)
-    return img
-
-
-def paint_jaw_top() -> Image.Image:
-    img = iron_plate("jaw_top", corners=False)
-    rivet(img, (1, 1), (7, 1), (13, 1), (1, 13), (7, 13), (13, 13))
-    rect(img, 2, 3, 13, 12, IRON["6"])
-    for y in range(4, 12):
-        # Teeth: ridges run down the jaws towards the slot, so they show as stripes.
-        ridge = y % 2 == 0
-        for i, (hi, lo) in enumerate((("0", "3"), ("1", "4"), ("2", "5"), ("4", "6"))):
-            tone = IRON[hi if ridge else lo]
-            dots(img, tone, (3 + i, y))
-            dots(img, IRON[str(min(6, int(hi if ridge else lo) + 1))], (12 - i, y))
-        dots(img, IRON["4"] if ridge else IRON["7"], (7, y))
-        dots(img, IRON["7"] if ridge else IRON["5"], (8, y))
-    return img
-
-
-def paint_jaw_side() -> Image.Image:
-    img = iron_plate("jaw_side", corners=False)
-    rivet(img, (1, 1), (13, 1), (1, 13), (13, 13))
-    disc(img, 8.8, 8.8, 6.2, lambda dx, dy, d: IRON["5"])
-
-    def wheel(dx: float, dy: float, d: float) -> RGBA:
-        s = -dx - dy
-        if d > 5.2:
-            return IRON["6"]
-        if d > 3.7:
-            return IRON["1" if s > 2 else "2" if s > -3 else "3"]
-        if abs(dx) < 1 or abs(dy) < 1:
-            return IRON["2"]
-        return IRON["6"]
-
-    disc(img, 8, 8, 6.3, wheel)
-    # Off-centre hub: the eccentric.
-    stamp(img, IRON, (".55.", "5015", "5135", ".55."), 7, 5)
-    return img
-
-
-def paint_jaw_front() -> Image.Image:
-    img = iron_plate("jaw_front", corners=False)
-    rect(img, 1, 6, 14, 6, IRON["5"])
-    rect(img, 1, 7, 14, 7, IRON["2"])
-    rivet(img, (2, 2), (7, 2), (12, 2), (1, 9), (13, 9), (1, 13), (13, 13))
-    rect(img, 3, 9, 12, 15, IRON["6"])
-    rect(img, 4, 10, 11, 15, IRON["7"])
-    look = {**GREY_RUBBLE, "0": IRON["7"]}
-    for lump, x, y in (("D", 7, 11), ("D", 4, 12), ("D", 10, 12)):
-        stamp(img, look, LUMPS[lump], x, y)
-    stamp(img, look, ("12.12.12", "23423423"), 4, 14)
-    rect(img, 3, 9, 3, 15, IRON["5"])
-    rect(img, 12, 10, 12, 15, IRON["2"])
-    return img
-
-
-DRUM = "5433221122334456"
-
-
-def paint_drum(top: bool) -> Image.Image:
-    """Lying cylinder, lit from above; drawn as the side view (axis horizontal) and transposed for the top."""
-    rng = Random("drum")
-    profile = DRUM if top else "3211222333444556"
-    img = paint(IRON, tuple(runs(rng, t, t, 0, 3) for t in profile))
-    for x in (2, 12):
-        for y, tone in enumerate(profile):
-            t = int(tone)
-            dots(img, IRON[str(max(0, t - 1))], (x, y), (x + 1, y))
-            dots(img, IRON[str(min(6, t + 2))], (x + 2, y), (x - 1, y))
-        for y in range(1, 16, 3):
-            dots(img, IRON["0"], (x, y))
-            dots(img, IRON["5"], (x + 1, y))
-    seam = 9
-    rect(img, 5, seam, 10, seam, IRON["4"])
-    if top:
-        for x in (5, 7, 9):
-            rivet(img, (x, seam - 2))
-    else:
-        rect(img, 0, 15, 15, 15, IRON["6"])
-    return transpose(img) if top else img
-
-
-def paint_drum_front() -> Image.Image:
-    img = Image.new("RGBA", (16, 16), IRON["6"])
-    rect(img, 0, 12, 15, 12, BOARD["a"])
-    rect(img, 0, 13, 15, 14, BOARD["b"])
-    rect(img, 0, 15, 15, 15, BOARD["d"])
-
-    def cap(dx: float, dy: float, d: float) -> RGBA:
-        s = -dx - dy
-        if d > 7.0:
-            return IRON["1" if s > 3 else "3" if s > -4 else "5"]
-        if d > 6.3:
-            return IRON["5"]
-        if d > 3.6:
-            return IRON["2" if s > 2 else "3" if s > -5 else "4"]
-        if d > 2.9:
-            return IRON["5"]
-        if d > 1.9:
-            return IRON["0" if s > 0 else "2"]
-        return IRON["7"]
-
-    disc(img, 8, 8, 7.9, cap)
-    for i in range(8):
-        a = math.pi / 8 + i * math.pi / 4
-        rivet(img, (math.floor(8 + 5.0 * math.cos(a)), math.floor(8 + 5.0 * math.sin(a))))
-    return img
-
-
-def paint_buddle_top() -> Image.Image:
-    img = boards(WET_BOARD, "buddle_top")
-    sand = pal(_0=(44, 39, 40), _1=(70, 60, 56), _2=(108, 93, 78), _3=(150, 132, 105), _4=(190, 174, 142),
-               _5=(214, 202, 174))
-
-    def pool(dx: float, dy: float, d: float) -> RGBA:
-        s = -dx - dy
-        if d > 7.0:
-            return BOARD["a" if s > 1 else "b" if s > -5 else "c"]
-        if d > 6.3:
-            return BOARD["e" if s > -2 else "d"]
-        jitter = 0.28 * (((round(dx * 2) * 3 + round(dy * 2) * 5) % 3) - 1)
-        for limit, tone in ((2.4, "0"), (3.3, "1"), (4.3, "2"), (5.3, "3")):
-            if d + jitter < limit:
-                return sand[tone]
-        return sand["4"]
-
-    disc(img, 8, 8, 8.0, pool)
-    dots(img, sand["5"], (4, 4), (11, 12), (3, 9))
-    # Rake arm from the centre post, tines trailing.
-    rect(img, 8, 7, 14, 7, WOOD["H"])
-    rect(img, 8, 8, 14, 8, WOOD["M"])
-    dots(img, WOOD["D"], (10, 9), (12, 9), (14, 9), (10, 10), (12, 10))
-    stamp(img, WOOD, ("DHLD", "HHLM", "LLMM", "DMMD"), 6, 6)
-    return img
-
-
-def paint_buddle_side(front: bool) -> Image.Image:
-    img = boards(BOARD, "buddle", vertical=True)
-    rect(img, 0, 0, 15, 0, BOARD["a"])
-    rect(img, 0, 15, 15, 15, BOARD["e"])
-    rect(img, 0, 9, 15, 9, IRON["2"])
-    rect(img, 0, 10, 15, 10, IRON["4"])
-    rect(img, 0, 11, 15, 11, BOARD["e"])
-    dots(img, IRON["0"], (2, 9), (10, 9))
-    dots(img, IRON["6"], (3, 10), (11, 10))
-    if front:
-        slurry = pal(_0=(38, 30, 26), a=(206, 194, 164), b=(176, 162, 130), c=(140, 126, 98), e=BOARD["e"][:3],
-                     l=BOARD["a"][:3], m=BOARD["c"][:3])
-        stamp(img, slurry, (
-            "e000000e",
-            "e000000e",
-            "e000000e",
-            "e0abab0e",
-            "eabaabbe",
-            "llaabbll",
-            "mmabbbmm",
-            "eeabbcee",
-            "..abbc..",
-            "..abbc..",
-            "..abbc..",
-            "..aabc..",
-            "..abbc..",
-            "..abbc..",
-            ".aabbcc.",
-            "aabbbbcc",
-        ), 4, 0)
-    return img
-
-
-def paint_jig_top() -> Image.Image:
-    img = Image.new("RGBA", (16, 16), WATER["4"])
-    for y in range(2, 14):
-        for x in range(2, 14):
-            if x % 2 == 0 and y % 2 == 0:
-                dots(img, COPPER["h"], (x, y))
-            elif x % 2 == 0 or y % 2 == 0:
-                dots(img, COPPER["l"] if x + y < 15 else COPPER["m"], (x, y))
-    # Bed of ore grains banked against the lower left half, thinning to bare screen.
-    grains = pal(a=(196, 184, 160), b=(150, 138, 118), c=(100, 90, 80), d=(58, 52, 52), g=(76, 196, 124), G=(32, 146, 88))
-    stamp(img, grains, (
-        "abd.........",
-        "bcdab.......",
-        "dabbcd......",
-        "abcdabd.....",
-        "bcdggcdab...",
-        "dabgGdabcd..",
-        "abcdabdbcdab",
-        "bcdabcdabdbc",
-        "dabdcdabcdda",
-        "abcdabdcdabb",
-        "bcdabcdabbcd",
-        "dabdcdabcdgG",
-    ), 2, 2)
-    dots(img, WATER["1"], (9, 3), (10, 3), (13, 7), (6, 3))
-    dots(img, WATER["2"], (11, 3), (13, 9), (13, 5), (7, 5))
-    wood_rim(img)
-    rect(img, 2, 2, 13, 2, WATER["3"])
-    rect(img, 2, 2, 2, 13, WATER["3"])
-    return img
-
-
-def paint_jig_side(front: bool) -> Image.Image:
-    img = wood_box("jig")
-    px = img.load()
-    # Water stain creeping up from the bottom and dripping from the rim.
-    height = (7, 6, 6, 5, 7, 8, 7, 5, 4, 5, 6, 8, 7, 6, 6, 7)
-    for x in range(16):
-        for y in range(16 - height[x], 16):
-            px[x, y] = mix(px[x, y], (44, 44, 44, 255), 0.36)
-    for x, n in ((4, 4), (9, 2), (11, 5)):
-        for y in range(n):
-            px[x, y] = mix(px[x, y], (44, 44, 44, 255), 0.36)
-    if front:
-        rect(img, 5, 0, 10, 9, BOARD["e"])
-        rect(img, 6, 0, 9, 8, (34, 26, 20, 255))
-        rect(img, 7, 0, 7, 9, IRON["0"])
-        rect(img, 8, 0, 8, 9, IRON["3"])
-        stamp(img, {**IRON, "a": BOARD["a"], "b": BOARD["b"], "d": BOARD["d"]},
-              ("aaaaaaaa", "bbb13bbb", "dddddddd"), 4, 2)
-        stamp(img, IRON, ("111122", "344445"), 5, 8)
-        rect(img, 5, 10, 10, 10, BOARD["e"])
-    return img
-
-
-def paint_table_top() -> Image.Image:
-    deck = pal(a=(228, 200, 152), b=(212, 181, 131), c=(176, 142, 95))
-    img = Image.new("RGBA", (16, 16), deck["a"])
-    px = img.load()
-    # Ore bands fan out from the feed box: heavy and dark at the top, pale tailings at the bottom.
-    bands = ((13, None), (27, (50, 45, 48, 255)), (32, None), (45, (112, 88, 72, 255)), (50, None),
-             (64, (168, 142, 104, 255)), (91, None))
-    for y in range(16):
-        for x in range(16):
-            angle = math.degrees(math.atan2(y - 0.5, x + 0.5))
-            ore = next(tone for limit, tone in bands if angle < limit)
-            riffle = (y * 4 + x) % 16 < 4
-            px[x, y] = mix(ore, deck["c"], 0.45 if riffle else 0) if ore else deck["c" if riffle else "a"]
-    rect(img, 0, 0, 15, 0, BOARD["b"])
-    rect(img, 0, 0, 0, 15, BOARD["b"])
-    rect(img, 0, 15, 15, 15, BOARD["d"])
-    rect(img, 15, 1, 15, 15, BOARD["d"])
-    stamp(img, WOOD, ("DDDD", "DLMD", "DMMD", "DDDD"), 0, 0)  # feed box
-    return img
-
-
-def paint_table_side(front: bool) -> Image.Image:
-    dark = (46, 36, 29, 255)
-    img = Image.new("RGBA", (16, 16), dark)
-    b = BOARD
-    # Deck edge.
-    rect(img, 0, 0, 15, 0, (222, 192, 142, 255))
-    rect(img, 0, 1, 15, 1, (184, 150, 102, 255))
-    rect(img, 0, 2, 15, 2, b["e"])
-    # Rails.
-    for y in (4, 13):
-        rect(img, 0, y, 15, y, b["a"])
-        rect(img, 0, y + 1, 15, y + 1, b["c"])
-        rect(img, 0, y + 2, 15, y + 2, (30, 23, 19, 255))
-    if not front:
-        for i in range(8):  # brace
-            dots(img, b["b"], (4 + i, 12 - i))
-            dots(img, b["d"], (4 + i, 13 - i) if i else (3, 12))
-    for x in (0, 13):
-        rect(img, x, 3, x, 15, b["a"])
-        rect(img, x + 1, 3, x + 1, 15, b["b"])
-        rect(img, x + 2, 3, x + 2, 15, b["d"])
-    dots(img, b["n"], (1, 4), (1, 13), (14, 4), (14, 13))
-    if front:
-        disc(img, 6.5, 9.5, 4.1, lambda dx, dy, d: IRON["6"] if d > 3.4 else
-             IRON["1" if -dx - dy > 1.5 else "2" if -dx - dy > -2 else "3"])
-        # Rod from the off-centre pin up to the deck.
-        for x, y in ((7, 8), (8, 7), (9, 6), (10, 5), (11, 4), (11, 3)):
-            dots(img, IRON["5"], (x + 1, y + 1))
-            dots(img, IRON["0"], (x, y), )
-            dots(img, IRON["3"], (x + 1, y))
-        stamp(img, IRON, ("66", "06"), 7, 8)
-        dots(img, IRON["5"], (6, 9), (5, 10))
-    return img
-
-
-BUBBLES = {"X": (".223.", "21133", "21334", "33344", ".344."), "L": (".23.", "2133", "2334", ".34."), "S": ("13", "34")}
-
-
-def paint_froth() -> Image.Image:
-    img = Image.new("RGBA", (16, 16), FROTH["5"])
-    for name, x, y in (("X", 2, 2), ("L", 7, 2), ("S", 11, 3), ("S", 13, 2), ("L", 2, 7), ("X", 10, 5), ("S", 6, 5),
-                       ("X", 3, 10), ("L", 10, 10), ("S", 8, 10), ("S", 8, 12), ("S", 13, 12), ("S", 2, 13), ("S", 12, 13),
-                       ("S", 14, 9), ("S", 5, 8)):
-        stamp(img, FROTH, BUBBLES[name], x, y)
-    return img
-
-
-def paint_flotation_top() -> Image.Image:
-    img = paint_froth()
-    dots(img, (168, 152, 96, 255), (6, 3), (11, 11), (4, 11))
-    wood_rim(img)
-    rect(img, 2, 2, 13, 2, BOARD["e"])
-    rect(img, 2, 2, 2, 13, BOARD["e"])
-    stamp(img, IRON, (".66.", "6016", "6136", ".66."), 6, 6)
-    return img
-
-
-def paint_flotation_side(front: bool) -> Image.Image:
-    img = wood_box("flotation")
-    if not front:
-        rect(img, 0, 0, 15, 1, FROTH["5"])
-        for name, x, y in (("S", 4, 3), ("L", 0, 0), ("X", 3, 0), ("L", 8, 0), ("S", 9, 4), ("X", 11, 0), ("S", 12, 5),
-                           ("S", 1, 4)):
-            stamp(img, FROTH, BUBBLES[name], x, y)
-        return img
-    # Skimming lip: a slot under the rim, froth rolling over a sloping sill.
-    rect(img, 2, 1, 13, 1, BOARD["e"])
-    rect(img, 2, 2, 13, 4, FROTH["5"])
-    for name, x, y in (("L", 2, 1), ("X", 5, 1), ("L", 10, 1), ("S", 12, 3)):
-        stamp(img, FROTH, BUBBLES[name], x, y)
-    rect(img, 1, 5, 14, 5, (214, 182, 136, 255))
-    rect(img, 1, 6, 14, 6, BOARD["b"])
-    rect(img, 1, 7, 14, 7, (44, 32, 23, 255))
-    stamp(img, FROTH, BUBBLES["L"], 3, 4)
-    stamp(img, FROTH, BUBBLES["S"], 4, 8)
-    stamp(img, FROTH, BUBBLES["L"], 9, 5)
-    return img
-
-
-def paint_separator_top() -> Image.Image:
-    img = iron_plate("sep_top", corners=False)
-    rivet(img, (1, 1), (13, 1), (1, 13), (13, 13))
-    # Funnel: four sloping faces around the throat.
-    px = img.load()
-    for y in range(3, 13):
-        for x in range(3, 13):
-            ring = min(x - 3, y - 3, 12 - x, 12 - y)
-            if ring == 0:
-                px[x, y] = IRON["0"] if y == 3 or x == 3 else IRON["2"]
-            elif ring >= 3:
-                px[x, y] = IRON["7"]
-            else:
-                side = min((y - 3, "6"), (x - 3, "5"), (12 - x, "3"), (12 - y, "2"))
-                px[x, y] = IRON[side[1]]
-    return img
-
-
-def paint_separator_side() -> Image.Image:
-    img = iron_plate("sep_side", corners=False)
-    rect(img, 1, 1, 14, 10, IRON["6"])
-    rect(img, 2, 2, 13, 9, (28, 26, 31, 255))
-    # Drum seen from the side: copper winding between iron cheeks, on a shaft.
-    rect(img, 1, 5, 14, 5, IRON["1"])
-    rect(img, 1, 6, 14, 6, IRON["4"])
-    for y, tones in zip(range(2, 10), ("hl", "hl", "lm", "lm", "lm", "md", "md", "dd")):
-        for x in range(4, 12):
-            dots(img, COPPER[tones[x % 2]], (x, y))
-    for x in (3, 12):
-        rect(img, x, 2, x, 9, IRON["2"])
-        dots(img, IRON["0"], (x, 2), (x, 3))
-        dots(img, IRON["4"], (x, 8), (x, 9))
-    # Two chutes: magnetics left, tailings right.
-    for x, grains in ((2, ("4554", "5445")), (10, ("abab", "babb"))):
-        rect(img, x - 1, 11, x + 4, 11, IRON["1"])
-        rect(img, x, 12, x + 3, 13, IRON["7"])
-        rect(img, x - 1, 12, x - 1, 14, IRON["5"])
-        rect(img, x + 4, 12, x + 4, 14, IRON["5"])
-        stamp(img, {**IRON, **pal(a=(206, 194, 164), b=(166, 152, 122))}, grains, x, 13)
-    return img
-
-
-def paint_separator_bottom() -> Image.Image:
-    img = iron_plate("sep_bottom")
-    rect(img, 1, 7, 14, 7, IRON["5"])
-    rect(img, 1, 8, 14, 8, IRON["2"])
-    rivet(img, (7, 2), (7, 12), (2, 9), (7, 9), (12, 9), (2, 5), (7, 5), (12, 5))
-    return img
 
 
 # ---------------------------------------------------------------------------
@@ -1829,7 +1275,6 @@ def lime_blocks() -> dict[str, Image.Image]:
 
 def dressing_items() -> dict[str, Image.Image]:
     return {
-        "tailings": paint(TAILINGS, TAILINGS_MAP),
         "flotation_reagent": paint(REAGENT, FLOTATION_REAGENT),
         "gold_pan": paint(GOLD_PAN, GOLD_PAN_MAP),
         "hand_lodestone": paint(LODESTONE, HAND_LODESTONE),
@@ -1839,40 +1284,12 @@ def dressing_items() -> dict[str, Image.Image]:
 def dressing_blocks() -> dict[str, Image.Image]:
     return {
         "ore_sorting_table_top": paint_sorting_top(),
-        "ore_sorting_table_leg": paint(BOARD, LEG),
         "ore_mortar_side": paint_mortar_side(),
-        "ore_mortar_top": paint_mortar_top(),
         "ore_sluice": paint_sluice(),
-        "ore_sluice_riffle": paint_riffle(),
         "roast_heap_side": paint_heap_side(False),
         "roast_heap_top": paint_heap_top(False),
-        "roast_heap_bottom": paint(HEAP_WOOD, HEAP_BOTTOM),
         "roast_heap_side_lit": paint_heap_side(True),
         "roast_heap_top_lit": paint_heap_top(True),
-        "edge_runner_mill_top": paint_mill_top(),
-        "edge_runner_mill_side": paint_mill_side(False),
-        "edge_runner_mill_front": paint_mill_side(True),
-        "jaw_crusher_top": paint_jaw_top(),
-        "jaw_crusher_side": paint_jaw_side(),
-        "jaw_crusher_front": paint_jaw_front(),
-        "ball_mill_top": paint_drum(True),
-        "ball_mill_side": paint_drum(False),
-        "ball_mill_front": paint_drum_front(),
-        "buddle_top": paint_buddle_top(),
-        "buddle_side": paint_buddle_side(False),
-        "buddle_front": paint_buddle_side(True),
-        "ore_jig_top": paint_jig_top(),
-        "ore_jig_side": paint_jig_side(False),
-        "ore_jig_front": paint_jig_side(True),
-        "shaking_table_top": paint_table_top(),
-        "shaking_table_side": paint_table_side(False),
-        "shaking_table_front": paint_table_side(True),
-        "flotation_cell_top": paint_flotation_top(),
-        "flotation_cell_side": paint_flotation_side(False),
-        "flotation_cell_front": paint_flotation_side(True),
-        "magnetic_separator_top": paint_separator_top(),
-        "magnetic_separator_side": paint_separator_side(),
-        "magnetic_separator_bottom": paint_separator_bottom(),
     }
 
 

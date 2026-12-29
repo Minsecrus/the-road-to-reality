@@ -72,6 +72,7 @@ public final class RockBreakEvents {
         if (!RockBreak.isNaturalRock(state)) return;
         Player player = event.getEntity();
         ItemStack stack = event.getItemStack();
+        Direction face = event.getFace() == null ? player.getDirection().getOpposite() : event.getFace();
         boolean hammer = stack.getItem() instanceof HammerItem && !otherHandIsHammerWork(player, event.getHand());
         boolean wedge = stack.is(RockBreakModule.WOODEN_WEDGE.get()) && RockBreak.isLayered(state);
         boolean bottle = isWaterBottle(stack);
@@ -107,12 +108,12 @@ public final class RockBreakEvents {
         } else {
             if (player.getCooldowns().isOnCooldown(stack.getItem())) return;
             if (stack.is(RockBreakModule.CREATIVE_ROCK_DRILL.get())) {
-                RockBreak.makeDrillHole(server, pos);
+                RockBreak.makeDrillHole(server, pos, face);
             } else if (player.isSecondaryUseActive()) {
                 // 潜行：钢钎直接破岩，4/击
                 RockBreak.damage(server, pos, RockDamage.DRILL_STRIKE, RockBreak.Cause.DRILL);
             } else {
-                RockBreak.drillStrike(server, pos);
+                RockBreak.drillStrike(server, pos, face);
             }
             chips(server, pos, state);
             if (stack.isDamageableItem()) stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));

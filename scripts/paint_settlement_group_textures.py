@@ -8,13 +8,8 @@ and labelled preview sheets at scripts/_texture_inspect/atlas_settlement_group*.
 
 The block models carry no explicit UVs, so a box shows the pixels under its own
 coordinates (vanilla BlockElement.uvsByFace). Layouts that follow from that:
-  * the safety lamp shows columns 5-10, rows 7-15 on its sides and rows 5-10 on
-    its lid; its carrying ring shows columns 7-8, rows 5-6;
-  * the bird cage shows columns 4-11, rows 5-15 (rows 4-11 on its lid);
-  * the outer sides of the windlass posts show columns 6-9, rows 0-11, which
-    are also the middle of the drum;
-  * the wheelbarrow wheel shows columns 0-3 and 12-15, rows 11-15 on its sides
-    and columns 6-9 on its tread.
+  * the shaped models (flags, ponds, lamp, cage, fan, furnace, windlass, barrow) are painted by the
+    paint_upgrade_* scripts; what remains here is the flat item and cube art.
 The settler skin is the vanilla 64x64 wide-armed player layout (PlayerModel).
 """
 
@@ -23,19 +18,18 @@ from __future__ import annotations
 import math
 import random
 import re
-from collections.abc import Callable
 
 from PIL import Image, ImageDraw, ImageFont
 
 from paint_life_textures import (
-    CANDLE, CLOTH, DOME, EARTH, LOW, PEELED, WITHE, clip, heap, item, outline, pile, ramp, speckle, straw_hat,
+    CANDLE, CLOTH, DOME, EARTH, LOW, PEELED, clip, heap, item, outline, pile, ramp, speckle, straw_hat,
 )
 from paint_m2_textures import (
-    BRICK_TONES, COPPER, FIRE, FIRED_CLAY, MORTAR, MORTAR_DARK, RAW_CLAY, ROPE, SLAB, SPLIT_WOOD,
-    Palette, art, atlas, over, paint_bricks, pal, stamp,
+    BRICK_TONES, COPPER, FIRED_CLAY, MORTAR, MORTAR_DARK, RAW_CLAY, ROPE, SLAB, SPLIT_WOOD,
+    Palette, art, atlas, paint_bricks, pal, stamp,
 )
 from paint_power_group_textures import (
-    BRASS, DARK_OAK, IRON, LYE_WOOD, OAK, PALE_OAK, WET_OAK, dots, mix, per_pixel, planks, polar, riveted,
+    DARK_OAK, IRON, LYE_WOOD, OAK, PALE_OAK, WET_OAK, dots, mix, per_pixel, planks, riveted,
 )
 from paint_textures import BLOCK, CLEAR, ITEM, PREVIEW, ROOT, STONE, TEX, WOOD, paint, save
 
@@ -45,15 +39,8 @@ REQUESTS = [ROOT / "scripts" / "texture_requests" / f"{name}.md" for name in ("s
 
 # Block textures whose models are cutout and whose backgrounds are meant to be see-through.
 CUTOUT = {
-    "caged_bird", "caged_bird_dead", "safety_lamp", "safety_lamp_lit", "safety_lamp_gas", "safety_lamp_cap",
-    "safety_lamp_blue", "spent_torch", "sump_gauge", "wooden_rail", "wooden_rail_corner",
+    "spent_torch", "sump_gauge", "wooden_rail", "wooden_rail_corner",
 }
-
-
-def blend(img: Image.Image, target: RGBA, amount: Callable[[int, int], float]) -> Image.Image:
-    """Mix every pixel towards target by amount(x, y) in 0..1."""
-    px = img.load()
-    return per_pixel(lambda x, y: mix(px[x, y], target, amount(x, y)))
 
 
 # ---------------------------------------------------------------------------
@@ -469,126 +456,6 @@ def iron_red_pigment() -> Image.Image:
 # Mineworks: ventilation furnace and fan
 # ---------------------------------------------------------------------------
 
-BRICKWORK = {
-    "h": BRICK_TONES["warm"][0], "f": BRICK_TONES["warm"][1], "l": BRICK_TONES["warm"][2],
-    "b": BRICK_TONES["dark"][1], "B": BRICK_TONES["dark"][2], "z": MORTAR_DARK, "Z": (52, 38, 33, 255),
-    **pal(K=(18, 14, 14), J=(30, 25, 24), i=(116, 110, 106), I=(80, 75, 72), g=(56, 51, 50)),
-}
-VENT_ARCH = art(
-    "................",
-    "....zzzzzzzz....",
-    "...zhfzhhzhfz...",
-    "..zhfzfllfzfhz..",
-    "..zfzKKKKKKzfz..",
-    "..zzKKKKKKKKzz..",
-    "..zhKKKKKKKKhz..",
-    "..zfKKKKKKKKfz..",
-    "..zlKKKKKKKKlz..",
-    "..zzKKKKKKKKzz..",
-    "..zhKKKKKKKKhz..",
-    "..zfKJgKKgJKfz..",
-    "..zlgiIgIiIglz..",
-    "..zzIiiIiIiIzz..",
-    "..zhfflzhfflhz..",
-    "..zzzzzzzzzzzz..",
-)
-VENT_FIRE = art(
-    "................",
-    "................",
-    "................",
-    "................",
-    ".....cccrcc.....",
-    "....ccrcrRrc....",
-    "....crRrRoRr....",
-    "....rRoRoORr....",
-    "....RoOooOoR....",
-    "....oOyOyOoR....",
-    "....oOyyyOOo....",
-    "....oyYYYyOo....",
-    "....RocOyRcR....",
-    "....cRrcRorc....",
-    "................",
-    "................",
-)
-def ventilation_furnace(alight: bool) -> Image.Image:
-    img = over(paint_bricks(), BRICKWORK, VENT_ARCH)
-    if alight:
-        img = over(img, FIRE, VENT_FIRE)
-        img = dots(img, FIRE, {"G": ((3, 7), (12, 7), (3, 11), (12, 11)), "g": ((3, 8), (12, 8), (3, 10), (12, 10), (3, 12), (12, 12))})
-    return img
-
-
-def ventilation_furnace_top() -> Image.Image:
-    """Brick top; soot fades outwards from a square flue."""
-    soot = (26, 22, 22, 255)
-    bricks = blend(paint_bricks(), soot, lambda x, y: {5: 0.78, 4: 0.6, 3: 0.34, 2: 0.14}.get(min(x, y, 15 - x, 15 - y), 0.0))
-    return over(bricks, BRICKWORK, art(
-        "", "", "", "",
-        "....zzzzzzzz....",
-        "....zKKKKKKz....",
-        "....zKKKKKKz....",
-        "....zKKKKKKz....",
-        "....zKKKKKKz....",
-        "....zKKKKKJz....",
-        "....zKKKJJgz....",
-        "....zzzzzzzz....",
-        "", "", "", "",
-    ))
-
-
-# Upper right quarter of the fan, columns 8-13, rows 2-7; the other blades are quarter turns of it.
-FAN_BLADE = (
-    "..aab.",
-    ".abbbc",
-    ".abbce",
-    ".bbce.",
-    "abce..",
-    ".e....",
-)
-
-
-def mine_fan_front() -> Image.Image:
-    iron = pal(K=(24, 19, 17), J=(38, 30, 26), h=(150, 152, 158), m=(78, 68, 62), d=(46, 38, 36))
-
-    def tone(x: int, y: int) -> RGBA:
-        ring = min(x, y, 15 - x, 15 - y)
-        if ring == 0:
-            return OAK["a" if y == 0 or x == 0 else "d"]
-        if ring == 1:
-            return OAK["b" if x == 1 or y == 1 else "c"]
-        dx, dy, r, _ = polar(x, y)
-        if r > 6.6:
-            return OAK["d" if dx + dy < 0 else "e"]
-        return iron["J" if r > 5.8 else "K"]
-
-    img = per_pixel(tone)
-    px = img.load()
-    for j, row in enumerate(FAN_BLADE):
-        for i, ch in enumerate(row):
-            dx, dy = i + 0.5, j - 5.5
-            for _ in range(4):
-                if ch != ".":
-                    px[int(7.5 + dx), int(7.5 + dy)] = PALE_OAK[ch]
-                dx, dy = -dy, dx
-    stamp(img, iron, (".mm.", "mhmd", "mmdd", ".dd."), 6, 6)
-    return img
-
-
-def mine_fan_side() -> Image.Image:
-    boards = planks(OAK, 4, "mine_fan_side", vertical=True, shift=1)
-    batten = art(
-        "", "", "", "", "",
-        "eeeeeeeeeeeeeeee",
-        "aaaaaabaaaaaaaba",
-        "bbcbbbbbbccbbbbb",
-        "bbbbccbbbbbbbccb",
-        "dcddddddcddddddd",
-        "ffffffffffffffff",
-        "", "", "", "", "",
-    )
-    img = over(boards, OAK, batten)
-    return riveted(img, IRON, ((1, 1), (14, 1), (1, 13), (14, 13), (3, 7), (12, 7)))
-
 
 TAR = pal(a=(74, 66, 62), b=(52, 45, 43), c=(38, 32, 31), d=(24, 20, 20))
 
@@ -612,71 +479,6 @@ def brattice() -> Image.Image:
 # ---------------------------------------------------------------------------
 # Mineworks: bird, lamps, torch, gauge
 # ---------------------------------------------------------------------------
-
-BIRD = {
-    "1": WITHE["1"], "2": WITHE["2"], "3": WITHE["3"], "4": WITHE["4"],
-    **pal(Y=(255, 232, 92), y=(246, 200, 48), o=(206, 148, 28), e=(26, 20, 18), b=(238, 128, 40), p=(150, 106, 62), P=(104, 72, 42)),
-}
-CAGE = art(
-    "", "", "", "",
-    "....12121213....",
-    "....21111113....",
-    "....1.2..2.3....",
-    "....1.2..2.3....",
-    "....1.2..2.3....",
-    "....1.2..2.3....",
-    "....1.2..2.3....",
-    "....1.2..2.3....",
-    "....1.2..2.3....",
-    "....1.2..2.3....",
-    "....1.2..2.3....",
-    "....23333334....",
-)
-
-
-def caged_bird(alive: bool) -> Image.Image:
-    img = paint(BIRD, CAGE)
-    clip(img, BIRD, ("pppPPP",), 5, 11)
-    if alive:
-        clip(img, BIRD, ("..YY..", "..YYeb", ".yYYY.", "yyyYo.", "oyyo.."), 5, 6)
-    else:
-        clip(img, BIRD, (".b.b..", "yYYYYe", "oyyyyb"), 5, 12)
-    return img
-
-
-LAMP = {**BRASS, **pal(w=(206, 120, 70), v=(150, 80, 48), u=(104, 56, 36), n=(24, 18, 17), N=(38, 27, 24),
-                       O=(255, 150, 40), y=(255, 214, 96), Y=(255, 246, 190), r=(206, 78, 24),
-                       c=(188, 222, 255), C=(122, 176, 244), b=(64, 118, 236), B=(36, 70, 190))}
-LAMP_BODY = art(
-    "", "", "", "", "",
-    ".....BGqqGg.....",
-    ".....GgGggq.....",
-    ".....BBGGGg.....",
-    ".....Gggggq.....",
-    ".....wnunun.....",
-    ".....vununu.....",
-    ".....wnunun.....",
-    ".....vununu.....",
-    ".....wnunun.....",
-    ".....BGGGgq.....",
-    ".....ggqqqq.....",
-)
-# Light inside the gauze, columns 6-9, rows 9-13; '.' keeps the dark gauze.
-LAMP_LIGHT = {
-    "safety_lamp": ("....", "....", "....", "....", "...."),
-    "safety_lamp_lit": ("....", "....", "....", ".Or.", ".yO."),
-    "safety_lamp_gas": ("....", "....", ".cC.", "CyOC", "CYOC"),
-    "safety_lamp_cap": ("CcCb", "ccCC", "cCCC", "CcOC", "CyOb"),
-    "safety_lamp_blue": (".Cb.", ".Cb.", ".cb.", ".cC.", ".cC."),
-}
-
-
-def safety_lamp(state: str) -> Image.Image:
-    img = paint({**LAMP, "B": BRASS["B"]}, LAMP_BODY)
-    clip(img, LAMP, LAMP_LIGHT[state], 6, 9)
-    if state == "safety_lamp_cap":  # threads stay visible in front of the glow
-        img = dots(img, {"m": mix(LAMP["C"], LAMP["v"], 0.4)}, {"m": ((7, 9), (9, 10), (6, 11), (8, 11))})
-    return img
 
 
 def spent_torch() -> Image.Image:
@@ -760,33 +562,6 @@ def wooden_rail_corner() -> Image.Image:
 # Mineworks: windlass, chute, barrow, waste rock
 # ---------------------------------------------------------------------------
 
-def windlass() -> Image.Image:
-    """Posts on the outer columns, drum between them with a coil of rope either side of the axle iron."""
-    rng = random.Random("windlass")
-    drum = "abbccdbaabb"
-    post = {0: "a", 1: "c", 14: "a", 15: "c", 6: "a", 7: "b", 8: "b", 9: "c"}
-
-    def tone(x: int, y: int) -> RGBA:
-        if y < 11 and (2 <= x <= 5 or 10 <= x <= 13):
-            # Turns of rope two pixels wide, laid tight, twisting down the drum.
-            left = x % 2 == 0
-            key = ("a" if (y + x // 2) % 2 else "b") if left else ("b" if (y + x // 2) % 2 else "c")
-            return ROPE["d" if y in (4, 5) and not left else chr(ord(key) + (y in (4, 5)))]
-        key = post[x] if x in post and y < 12 else drum[y] if y < 11 else "dbcbd"[y - 11]
-        if rng.random() < 0.18:
-            key = chr(ord(key) + 1)
-        return OAK[key]
-
-    crank = art(
-        "",
-        "......HLM.......",
-        "......LJD.......",
-        "......MDLL......",
-        "........MD......",
-        "", "", "", "", "", "", "", "", "", "", "",
-    )
-    return over(per_pixel(tone), IRON, crank)
-
 
 CHUTE = {key: mix(OLD_OAK[key], WET_OAK[key], 0.35) for key in "abcdef"}
 CHUTE_WEAR = {"p": (222, 202, 166, 255), "P": (196, 170, 128, 255), "i": (150, 150, 154, 255)}
@@ -807,26 +582,6 @@ def ore_chute() -> Image.Image:
     return riveted(img, IRON, ((0, 3), (0, 11), (15, 3), (15, 11)))
 
 
-BARROW = {**OAK, **{k: IRON[k] for k in "HLMDJ"}, "K": (24, 17, 13, 255),
-          "w": DARK_OAK["a"], "W": DARK_OAK["c"], "v": DARK_OAK["d"], "V": DARK_OAK["e"]}
-WHEELBARROW = art(
-    "dddcddWwwVddcddd",
-    "cccccdWwwVdccccc",
-    "fffffeVVVVefffff",
-    "bHHLLLWwwVLLLMMb",
-    "bLffffeeeeffffDb",
-    "bLaaabaaaabaaaDb",
-    "bHHLLLLLLLLLLMDb",
-    "bLaabaaaaabaaaDb",
-    "bLbbcccbbbbbccDb",
-    "bLffefffffeeffDb",
-    "bLaaaaabaaaaaaDb",
-    "VwwWwwwwwwwwVwwW",
-    "wbKWWWwwwWWWwbKW",
-    "wKHWVVVVVVVVwKHW",
-    "wKbWLLWwwWLMwKbW",
-    "VWWVffWwwVffVWWV",
-)
 # Each letter is one stone, dots are the fines packed between them; the map wraps.
 WASTE_ROCK = art(
     "AAAA.BBBBB..CCCA",
@@ -1114,22 +869,12 @@ def build_environment_blocks() -> dict[str, Image.Image]:
 
 def build_mineworks_blocks() -> dict[str, Image.Image]:
     return {
-        "ventilation_furnace": ventilation_furnace(False),
-        "ventilation_furnace_lit": ventilation_furnace(True),
-        "ventilation_furnace_top": ventilation_furnace_top(),
-        "mine_fan_front": mine_fan_front(),
-        "mine_fan_side": mine_fan_side(),
         "brattice": brattice(),
-        "caged_bird": caged_bird(True),
-        "caged_bird_dead": caged_bird(False),
-        **{state: safety_lamp(state) for state in LAMP_LIGHT},
         "spent_torch": spent_torch(),
         "sump_gauge": sump_gauge(),
         "wooden_rail": paint(RAIL, WOODEN_RAIL),
         "wooden_rail_corner": wooden_rail_corner(),
-        "windlass": windlass(),
         "ore_chute": ore_chute(),
-        "wheelbarrow": paint(BARROW, WHEELBARROW),
         "waste_rock": waste_rock(),
     }
 

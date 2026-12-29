@@ -1,8 +1,7 @@
 {
   "variants": {
     "facing=north": {
-      "model": "trtr:block/mine_fan",
-      "y": 0
+      "model": "trtr:block/mine_fan"
     },
     "facing=east": {
       "model": "trtr:block/mine_fan",

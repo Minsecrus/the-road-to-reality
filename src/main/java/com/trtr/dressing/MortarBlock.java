@@ -15,12 +15,16 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** 石臼（docs/019 破碎：细，小量）：拿碎矿、精矿或尾矿右键，一次舂细一份。整块矿要先敲碎。 */
 public class MortarBlock extends Block {
-    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 10, 14);
+    /** 石臼是空心的：臼口往里看得见臼窝。 */
+    private static final VoxelShape SHAPE = Shapes.join(Block.box(2, 0, 2, 14, 10, 14), Block.box(4, 3.6, 4, 12, 10, 12),
+            BooleanOp.ONLY_FIRST);
     private static final int COOLDOWN = 20;
 
     public MortarBlock(Properties properties) {

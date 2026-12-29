@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
-"""Paint the 16x16 textures of the power and fluids modules.
+"""Paint the 16x16 textures of the fluids module and the items of the power module.
 
 Run:  python scripts/paint_power_group_textures.py
-Writes every texture listed in scripts/texture_requests/power.md and fluids.md
-under src/main/resources/assets/trtr/textures/ and labelled preview sheets at
-scripts/_texture_inspect/atlas_power_group.png (machines) and
-atlas_power_group_2.png (vessels, pipes, gas, items).
+Writes every texture listed in scripts/texture_requests/fluids.md and the items of
+power.md under src/main/resources/assets/trtr/textures/ and a labelled preview sheet
+at scripts/_texture_inspect/atlas_power_group_2.png. The power machines are painted
+by paint_upgrade_mech_textures.py, which shares the palettes and helpers below.
 
 The block models carry no explicit UVs, so a box shows the pixels under its own
-coordinates. Three layouts follow from that:
-  * rods and pipe arms show columns 6-9 when vertical and rows 6-9 when
-    horizontal, so shafts and pipes are painted as a cross of two cylinders;
-  * wheel rims show columns 4-11 on the sides and rows 4-11 on top, so their
-    paddles are painted symmetrically about the diagonal;
+coordinates. Two layouts follow from that:
+  * pipe arms show columns 6-9 when vertical and rows 6-9 when horizontal, so
+    pipes are painted as a cross of two cylinders;
   * a jar or tank shows its rim at the same pixels as the top of its wall.
 """
 
@@ -161,10 +159,6 @@ def dots(img: Image.Image, palette: Palette, spots: dict[str, tuple[tuple[int, i
     return out
 
 
-def edge_distance(x: int, y: int) -> int:
-    return min(x, y, 15 - x, 15 - y)
-
-
 RIVET = ("H.", "MJ")
 
 
@@ -179,67 +173,10 @@ def riveted(img: Image.Image, palette: Palette, spots: tuple[tuple[int, int], ..
 # Power: shafts, cams, wheels
 # ---------------------------------------------------------------------------
 
-def paint_wooden_shaft() -> Image.Image:
-    """Upright pole on columns 6-9; the same grain laid flat on the rows either side of it."""
-    rng = random.Random("wooden_shaft")
-    flat = "bcacabaabdcabcbd"
-
-    def tone(x: int, y: int) -> RGBA:
-        upright = 6 <= x <= 9
-        key = "abbd"[x - 6] if upright else flat[y]
-        if key == "b" and rng.random() < 0.3:
-            key = "c"
-        end = y in (0, 15) if upright else x in (0, 15)
-        return OAK[chr(ord(key) + 1)] if end else OAK[key]
-
-    return per_pixel(tone)
-
-
-def paint_iron_shaft() -> Image.Image:
-    rng = random.Random("iron_shaft")
-    columns = "DMLMDMLHMDMLHMDJ"
-
-    def tone(x: int, y: int) -> RGBA:
-        key = columns[x]
-        if rng.random() < 0.14:
-            key = {"H": "L", "L": "M", "M": "D", "D": "D", "J": "D"}[key]
-        return IRON[key]
-
-    return per_pixel(tone)
-
-
-CAM = {**DARK_OAK, **pal(p=(214, 176, 122), P=(172, 130, 82))}
-# Lobes are cut from rows 2-4, 7-9 and 11-13; columns 6-9 are the worn noses.
-CAMSHAFT_CAM = art(
-    "bbcbbbbbcbbbbcbb",
-    "eeeeeeeeeeeeeeee",
-    "babaPapppPabPaba",
-    "bbcbPbPppPbbPbcb",
-    "cdccdcPPPdcddccd",
-    "eefeeeeeeeeefeee",
-    "bbabbabbbbabbbab",
-    "ababPapppPaaPbab",
-    "bcbbPbPppPcbPbbb",
-    "dccddcPPPdccdcdc",
-    "eeeefeeeeeefeeee",
-    "aabaPapppPabPaab",
-    "bbbcPbPppPbbPcbb",
-    "cddcdcPPPdcddccd",
-    "eeeeeefeeeeeeeee",
-    "bcbbbbbbcbbbbbcb",
-)
-
 
 def polar(x: int, y: int) -> tuple[float, float, float, float]:
     dx, dy = x - 7.5, y - 7.5
     return dx, dy, math.hypot(dx, dy), math.atan2(dy, dx)
-
-
-def spoke_offset(dx: float, dy: float, count: int, turn: float = 0.0) -> float:
-    """Perpendicular distance from the nearest of `count` spokes radiating from the centre."""
-    pitch = 2 * math.pi / count
-    angle = (math.atan2(dy, dx) - turn + pitch / 2) % pitch - pitch / 2
-    return math.hypot(dx, dy) * math.sin(angle)
 
 
 def lit(dx: float, dy: float, keys: str) -> str:
@@ -248,625 +185,25 @@ def lit(dx: float, dy: float, keys: str) -> str:
     return keys[0] if lean < -0.6 else keys[2] if lean > 0.6 else keys[1]
 
 
-# Solid wheel in a 14 px box: rows 5-10 double as the edge of the rim.
-FLYWHEEL = art(
-    "ffffffffffffffff",
-    "ffffHHLLLLLLffff",
-    "ffHHLMMMMMMLLfff",
-    "ffHLabbbbbbcMMff",
-    "fHLabceaaecbcMMf",
-    "fHMbceeabeecbMMf",
-    "fHMbeeeabeeecDMf",
-    "fLMaaaaHLbbbbDMf",
-    "fLMccccLDccccDMf",
-    "fLMbeeeabeeecDMf",
-    "fLMbceeabeecbDDf",
-    "fLMcbceabecbcDDf",
-    "ffMMcbbbbbbcDDff",
-    "ffLMMDDDDDDDDDff",
-    "ffffMMMMMDDDffff",
-    "ffffffffffffffff",
-)
-
-# Closed, the plates meet between rows 7 and 8; open, the jaws show at rows 5 and 10.
-CLUTCH = art(
-    "bbbcbbbbbbcbbbbb",
-    "eeeeeeeeeeeeeeee",
-    "aaaaaaaaaaaaaaba",
-    "bcbbbbcbbbcbbbbb",
-    "aaaaaaabaaaaaaaa",
-    "bbffbbffbbffbbff",
-    "ccbbbbbbbccbbbbc",
-    "bbffbbffbbffbbff",
-    "ffaaffaaffaaffaa",
-    "cbbbccbbbbbbbccb",
-    "ffbbffbbffbbffbb",
-    "dddddcddddddcddd",
-    "abbbbbbabbbbbabb",
-    "cccdccccccdccccc",
-    "eeeeeeeeeeeeeeee",
-    "bbbbcbbbbbbbbcbb",
-)
-
-PULLEY_PAL = {**OAK, "p": (232, 200, 146, 255), "P": (206, 166, 108, 255)}
-# Rows 7-8 are the belt groove on the rim and one pair of spokes on the face.
-PULLEY = art(
-    "ffffffffffffffff",
-    "fffeeeeeeeeeefff",
-    "ffeaaaaaaaaabeff",
-    "feaabbbbbbbbcbef",
-    "feabcddPpddcbbef",
-    "feabbbbPpbbbbcef",
-    "fedddddddddddddf",
-    "fePppppppppppPPe",
-    "fePPPpPPPPpPPPPe",
-    "feaaaaaaaaaaaaef",
-    "febbbbcPpcbbbcef",
-    "febbcddPpddcbcef",
-    "febcbbbbbbbbccef",
-    "ffecccccccccceff",
-    "fffeeeeeeeeeefff",
-    "ffffffffffffffff",
-)
-
-
-def paint_undershot_face() -> Image.Image:
-    p = WET_OAK
-
-    def tone(x: int, y: int) -> RGBA:
-        dx, dy, r, _ = polar(x, y)
-        if r < 2.3:
-            return p[lit(dx, dy, "abc")]
-        if 4.7 <= r < 5.9:
-            return p[lit(dx, dy, "abc")]
-        if r >= 5.9:
-            # Flat paddle boards standing out from the rim.
-            off = spoke_offset(dx, dy, 12)
-            return p["a"] if -0.95 < off <= 0.0 else p["c"] if 0 < off < 0.95 else p["f"]
-        off = spoke_offset(dx, dy, 8)
-        return p["b"] if abs(off) < 0.55 else p["f"]
-
-    return per_pixel(tone)
-
-
-def paint_undershot_rim() -> Image.Image:
-    """Paddle, gap, paddle, gap counted inwards from the tile edge, so it reads the same both ways."""
-    p = WET_OAK
-    rng = random.Random("undershot_rim")
-
-    def tone(x: int, y: int) -> RGBA:
-        k = edge_distance(x, y)
-        near = k in (y, x)
-        key = {0: "a", 1: "c", 2: "f", 3: "e", 4: "a", 5: "c", 6: "b", 7: "b"}[k]
-        if k < 6 and not near:
-            key = {"a": "b", "c": "d"}.get(key, key)
-        if key == "b" and rng.random() < 0.3:
-            key = "c"
-        return p[key]
-
-    return dots(per_pixel(tone), {**p, "g": (92, 104, 58, 255)}, {"g": ((5, 1), (11, 14), (10, 4), (1, 9), (14, 6), (4, 10))})
-
-
-def paint_overshot_face() -> Image.Image:
-    p = {**WET_OAK, "u": MACHINE["u"], "v": MACHINE["v"]}
-
-    def tone(x: int, y: int) -> RGBA:
-        dx, dy, r, _ = polar(x, y)
-        if r < 2.3:
-            return p[lit(dx, dy, "abc")]
-        if r >= 8.3:
-            return p["f"]
-        if r >= 7.2:
-            return p[lit(dx, dy, "abc")]
-        if r >= 4.9:
-            # Bucket boards lean back from the radius.
-            pitch = 2 * math.pi / 12
-            lean = (math.atan2(dy, dx) - 0.28 * (r - 4.9)) % pitch
-            return p["a"] if lean < pitch * 0.45 else p["e"]
-        if r >= 4.1:
-            return p[lit(dx, dy, "bcd")]
-        return p["b"] if abs(spoke_offset(dx, dy, 8)) < 0.55 else p["f"]
-
-    img = per_pixel(tone)
-    return dots(img, p, {"u": ((9, 2), (12, 4)), "v": ((10, 2), (13, 6))})
-
-
-# Buckets on a 4 px grid, split by the middle shroud, so sides and top agree.
-BUCKET = ("aaaa", "affe", "afvc", "dccc")
-BUCKET_WET = ("aaab", "affe", "auvc", "dccc")
-
-
-def paint_overshot_rim() -> Image.Image:
-    img = Image.new("RGBA", (16, 16), WET_OAK["b"])
-    palette = {**WET_OAK, "u": MACHINE["u"], "v": MACHINE["v"]}
-    for row in range(4):
-        for col in range(4):
-            stamp(img, palette, BUCKET_WET if (row * 3 + col) % 4 == 1 else BUCKET, col * 4, row * 4)
-    return img
-
-
-def paint_windmill_sail() -> Image.Image:
-    """Four sails set crosswise: a spar on each diagonal, canvas on its clockwise side, battens every 3 px."""
-    p = {**OAK, **CLOTH}
-
-    def tone(x: int, y: int) -> RGBA:
-        dx, dy, r, _ = polar(x, y)
-        if r < 2.0:
-            return p[lit(dx, dy, "abd")]
-        pitch = math.pi / 2
-        angle = (math.atan2(dy, dx) - math.pi / 4 + 0.22) % pitch - 0.22
-        across, along = r * math.sin(angle), r * math.cos(angle)
-        if angle < math.pi / 2 - 0.22 and abs(across) < 0.6:
-            return p["b"]
-        if 0.6 <= across < 5.2 and along > 2.4:
-            if int(along + 0.4) % 3 == 0:
-                return p["c"]
-            return p["1" if across < 2 else "2" if across < 4 else "3"]
-        return p["f"]
-
-    return per_pixel(tone)
-
-
-WINDMILL_FRAME = art(
-    "ffabffffacffffab",
-    "ffbcfeffacffefbd",
-    "aaabaaaaabaaaaba",
-    "bdddcbbdddcbbdcd",
-    "fecdfeffadffefbd",
-    "ffacffffacffffac",
-    "ffbdffffacffffbd",
-    "aaabaaaaabaaaaba",
-    "bcddcccdddccccdd",
-    "ffacffffacffffac",
-    "feacffefadffefbd",
-    "ffbdffffacffffac",
-    "aaabaaaaabaaaaba",
-    "cdddbccdddcbccdd",
-    "ffacfeffacffefac",
-    "ffbdffffacffffbd",
-)
-
 # ---------------------------------------------------------------------------
 # Power: hand crank, whim, gearbox
 # ---------------------------------------------------------------------------
-
-GEARBOX_FRAME = art(
-    "aaaaaaaaaaaaaaab",
-    "abbbbbcbbbbbbbcd",
-    "abffffffffffffcd",
-    "abffffffffffffcd",
-    "acffffffffffffbd",
-    "abffffffffffffcd",
-    "abffffffffffffcd",
-    "abffffffffffffcd",
-    "abffffffffffffcd",
-    "acffffffffffffbd",
-    "abffffffffffffcd",
-    "abffffffffffffcd",
-    "abffffffffffffcd",
-    "abffffffffffffcd",
-    "accbbccbbbbccbcd",
-    "bddddddddddddddd",
-)
-GEAR_FACE = (
-    ".....ab.....",
-    ".ab..bc..ab.",
-    ".bbbabbbabc.",
-    "..bbccccbb..",
-    "..bceeeecb..",
-    "abbceadecbbc",
-    "bcbcebdecbcd",
-    "..bceeeecc..",
-    "..bbccccbc..",
-    ".abbbbbbbcc.",
-    ".bc..bc..cd.",
-    ".....cd.....",
-)
-
-GEARBOX_END_OVER = art(
-    "M..............M",
-    "................",
-    "................",
-    "................",
-    ".....HLLLLM.....",
-    "....HLDDDDMM....",
-    "....LDKKKKLM....",
-    "....LDKKKKLM....",
-    "....LDKKKKLM....",
-    "....LDKKKKLD....",
-    "....MMLLLLMD....",
-    ".....MMMDDD.....",
-    "................",
-    "................",
-    "................",
-    "M..............M",
-)
-
-# The stump shows rows 6-15 on its sides and columns/rows 2-13 on top.
-HAND_CRANK_OVER = art(
-    "................",
-    "................",
-    "..aaaaaaaaaaaa..",
-    "..a..........d..",
-    "..a..........d..",
-    "..a..HLLLLM..d..",
-    "..a..LDDDDM..d..",
-    "..a..LDKKLM..d..",
-    "..a..LDKKLM..d..",
-    "..a..MLLLMD..d..",
-    "..a..MDDDDD..d..",
-    "..a..........d..",
-    "..a..........d..",
-    "..dddddddddddd..",
-    "................",
-    "................",
-)
-
-WHIM_ROPE = art(
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "yYyyYyyYyyYyyYyy",
-    "wWYwWYwWYwWYwWYw",
-    "yyYyyYyyYyyYyyYy",
-    "WwYWwYWwYWwYWwYW",
-    "................",
-)
-
-
-def paint_post(seed: str, columns: str) -> Image.Image:
-    """Round timber: per-column tone with vertical cracks."""
-    rng = random.Random(seed)
-    grid = [[key] * 16 for key in columns]
-    for x in range(16):
-        y0, length = rng.randrange(16), rng.randint(3, 7)
-        for y in range(y0, y0 + length):
-            grid[x][y % 16] = chr(min(ord(grid[x][y % 16]) + 1, ord("e")))
-    return per_pixel(lambda x, y: OAK[grid[x][y]])
 
 
 # ---------------------------------------------------------------------------
 # Power: trip hammer, stamp mill, millstone, saw
 # ---------------------------------------------------------------------------
 
-# Rows 0-4 are the sides of the block, rows 5-10 / columns 5-10 its polished sole.
-TRIP_HAMMER_HEAD = art(
-    "LLLLLHLLLLMLLLLL",
-    "MMDMMLMMDMDMMMDM",
-    "MMMMMLMMMMDMDMMM",
-    "DMMDMLMDMMDMMMMD",
-    "DDDDDMDDDDJDDDDD",
-    "MLLMMPHHHPLMLLMM",
-    "MMMDMHpPPHLMMMDM",
-    "MDMMMHPPHPLMMMMM",
-    "MMMMMHPHPPLMDMMM",
-    "MMDMMPHPPpLMMMMM",
-    "DDDDDLLLLLMDDDDD",
-    "LLMLLLLMLLLLLLML",
-    "MMMMDMMMMDMMMMMM",
-    "MDMMMMMMMMMMMDMM",
-    "MMMMMDMMMDMMMMMD",
-    "JJJDJJJJJJJDJJJJ",
-)
-HAMMER_IRON = {**IRON, "P": (188, 191, 198, 255), "p": (222, 225, 230, 255)}
-
-STAMP_MILL_TOP = art(
-    "aaaaaaaaaaaaaaab",
-    "abbbbcbbbbbcbbcd",
-    "abffffffffffffcd",
-    "abaaaaaaaaaaaacd",
-    "abccbcccbbcccbcd",
-    "abddddddddddddcd",
-    "abHLLDHLLDHLLDcd",
-    "abLacDLacDLacDcd",
-    "abLcdDLcdDLcdDcd",
-    "abMDDJMDDJMDDJcd",
-    "abffffffffffffcd",
-    "abaaaaaaaaaaaacd",
-    "abddddddddddddcd",
-    "abffffffffffffcd",
-    "accbbbccccbbcccd",
-    "bddddddddddddddd",
-)
-STAMP_MILL_FRONT = art(
-    "aaaaaaaaaaaaaaab",
-    "bbcbbbbbccbbbbbd",
-    "acddddddddddddbd",
-    "acfacffacffacfbd",
-    "acaaaaaaaaaaaabd",
-    "acddddddddddddbd",
-    "acfacffacffacfbd",
-    "acfacfHLMDfacfbd",
-    "acfacfLMMDfacfbd",
-    "acHLMDLMDDHLMDbd",
-    "acLMMDJJJJLMMDbd",
-    "acLMDDffffLMDDbd",
-    "ssJJJJssstJJJJst",
-    "stttsttottsttttn",
-    "ottottttoottoton",
-    "nnonnnnonnnnonnn",
-)
-STAMP_MILL_SIDE = art(
-    "aaaaaaaaaaaaaaab",
-    "bbcbbbbbccbbbbbd",
-    "acffffeacdffffbd",
-    "acffffeacdffffbd",
-    "acaaaaaacaaaaabd",
-    "acddddbacddddcbd",
-    "acffffeacdffffbd",
-    "acffffeacdffffbd",
-    "acaaaaaacaaaaabd",
-    "acddddbacddddcbd",
-    "acffffHLMDffffbd",
-    "acffffLMDDffffbd",
-    "ssttssJJJJstssst",
-    "sttottsttttotttn",
-    "ottttoottottooon",
-    "nnnonnnnnonnnnnn",
-)
-
-# Rows 1-7 are the runner stone, row 8 the gap, rows 9-15 the bed stone.
-MILLSTONE_SIDE = art(
-    "tstttsttttstttst",
-    "ssstssssstssstss",
-    "ttnttottnttottnt",
-    "tonttttottttottt",
-    "ttttnttttnttttnt",
-    "ottotttotttottto",
-    "oottoontoottoono",
-    "nonnnonnnnonnnon",
-    "zzzzzzzzzzzzzzzz",
-    "sstssssstsssstss",
-    "tttnttttnttttntt",
-    "ttottttottnttttt",
-    "tnttttnttttottnt",
-    "ttttottttotttttt",
-    "oototoottooototo",
-    "nnonnnnnonnnnonn",
-)
-MILLSTONE_TOP = art(
-    "oooooooooooooooo",
-    "oottsssssssssttn",
-    "ottssstnsssntttn",
-    "otsnttttnttnttsn",
-    "ossttnttnttntttn",
-    "ossttntttntntnon",
-    "osnnttnnnnttnttn",
-    "ostttnnKKnnttton",
-    "ostttnKKKnntttnn",
-    "osttnnnKKnnnntton"[:16],
-    "osnntntnnnttttnn",
-    "osttntntttntttnn",
-    "ottntttnttttntnn",
-    "otttnttnttttonnn",
-    "ottttttntttonnnn",
-    "nnnnnnnnnnnnnnnn",
-)
-
-SAW_TABLE_OVER = art(
-    "................",
-    "......afff......",
-    "......aKKe......",
-    ".M....aKKe....M.",
-    ".J....aKKe....J.",
-    "......aKKe......",
-    ".....yaKKe......",
-    "......aKKey.....",
-    "....y.aKKe......",
-    "......aKKe.y....",
-    "......aKKey.....",
-    ".M...yaKKe....M.",
-    ".J....aKKe....J.",
-    "......aKKe......",
-    "......addd......",
-    "................",
-)
-# The model only shows rows 0-3; the rest is the same blade seen whole.
-SAW_BLADE = art(
-    "KKHKKKHKKKHKKKHK",
-    "KHLMKHLMKHLMKHLM",
-    "HLLLHLLLHLLLHLLL",
-    "MLMMMMLMMMMLMMMM",
-    "LLLHLLLLLLHLLLLL",
-    "MMLLMMMMLLLMMMML",
-    "MMMMMLLLMMMMLLMM",
-    "LMMMMMMMMMLMMMMM",
-    "MMLLLMMMMMMMLLLM",
-    "MMMMMMMLLLMMMMMM",
-    "LLMMMMMMMMMMMMLL",
-    "MMMDDMMMMMMDDMMM",
-    "MMMDKLMMMMMDKLMM",
-    "MMMMLLMMMMMMLLMM",
-    "DDDDDDDDDDDDDDDD",
-    "JJJJJJJJJJJJJJJJ",
-)
 
 # ---------------------------------------------------------------------------
 # Power: chain pump, winch
 # ---------------------------------------------------------------------------
 
-STRAPS = art(
-    "................",
-    "LLLLLLLLLLLLLLLM",
-    "DHDDDDHDDHDDDDHD",
-    "ffffffffffffffff",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "LLLLLLLLLLLLLLLM",
-    "DHDDDDHDDHDDDDHD",
-    "ffffffffffffffff",
-    "................",
-)
-CHAIN_PUMP_SPOUT = art(
-    "................",
-    "................",
-    "................",
-    "................",
-    "...eeeeeeeeee...",
-    "...eaaaaaaaae...",
-    "...eaKKKKKKde...",
-    "...ebKKKKKKde...",
-    "...ebKKvvKKde...",
-    "...ecvuuuuvde...",
-    "..eabbbbubbbbe..",
-    "..edddddvddddf..",
-    "....fxxXuXxff...",
-    ".....xxXvxX.....",
-    ".....xXXuxX.....",
-    "....xxxXXxxX....",
-)
-CHAIN_WHEEL = (
-    "...LM..LM...",
-    ".LMDJLMDJLM.",
-    ".MJabbbbcMJ.",
-    ".DabbccbbcL.",
-    "LMbbeeeeccJM",
-    "MJbceHLebcLD",
-    "LMbceMDeccJM",
-    "MJbbeeeeccLD",
-    ".LbbbccbbcJ.",
-    ".MJcbbccdLM.",
-    ".DJLMDJLMDJ.",
-    "...MD..MD...",
-)
-
-WINCH_SIDE_OVER = (
-    "...abbbbc...",
-    ".abbbbbbbbc.",
-    ".bdddddddcc.",
-    "abbbbccbbbbc",
-    "bbbHLLLMbbcc",
-    "ddcLJJJDcddd",
-    "bbbLJHJDbbbc",
-    "bbcLJJJDbbcd",
-    "dddMDDDDcddd",
-    ".bbbbbcbbcd.",
-    ".cdccccccdd.",
-    "...ccddde...",
-)
-
-
-def paint_winch_top() -> Image.Image:
-    img = paint(MACHINE, GEARBOX_FRAME)
-    px = img.load()
-    across = "eWwYyyYYYwwWe"  # light over the round of the drum, row 2 to 13
-    darker = {"y": "Y", "Y": "w", "w": "W", "W": "e", "e": "e"}
-    for y in range(2, 14):
-        tone = across[y - 2]
-        for x in range(3, 13):
-            turn = (x + (y > 7)) % 3
-            px[x, y] = MACHINE[tone if turn else darker[tone]]
-        for x, key in ((2, "a"), (13, "c")):
-            px[x, y] = MACHINE["f" if y in (2, 13) else "d" if y > 10 else key]
-    return img
-
-
-WINCH_FRONT_OVER = (
-    "wYyYyYYyYYyw",
-    "WwYwYwYYwYwW",
-    "eeeeeewweeee",
-    "ffffffyWffff",
-    "ffffffYWffff",
-    "fffffHHLMfff",
-    "ffffffLMffff",
-    "ffLfffLMDfff",
-    "fHLDfffLMDff",
-    "fLMDffHLMDff",
-    "ffLLHLLMDfff",
-    "fffMMMDDffff",
-)
 
 # ---------------------------------------------------------------------------
 # Power: woodworking bench, barrel
 # ---------------------------------------------------------------------------
 
-BENCH_TOP_OVER = art(
-    "................",
-    "..........e.....",
-    "..yy......e.....",
-    ".y..y.....e.....",
-    ".y.YY.....e.....",
-    "..Y.......e.....",
-    ".....eeeeeeee...",
-    "............yy..",
-    "...........y..Y.",
-    ".......yY....Y..",
-    "......y..Y.LLLLL",
-    ".......YY..LffDD",
-    "...........LfHMf",
-    ".yy........LfMDf",
-    "y..Y.....ddLbbcM",
-    "..Y......ddDDDDD",
-)
-BENCH_SIDE = art(
-    "aaaaabaaaaaaabaa",
-    "bbbcbbbbbbbccbbb",
-    "ccbbbbbccbbbbbbc",
-    "eeeeeeeeeeeeeeee",
-    "abdfffffffffabdf"[:3] + "fbbbfffbcf" + "abd",
-    "abd" + "fbfbfffbcf" + "abd",
-    "acd" + "fbbbfffbcf" + "abd",
-    "abd" + "fHLMfffMDf" + "acd",
-    "abd" + "fHLMfffHLf" + "abd",
-    "abd" + "fLHLfffHLf" + "abd",
-    "bcd" + "fHLffffHLf" + "abd",
-    "abd" + "ffHffffLHf" + "abd",
-    "aaa" + "aaabaaaaba" + "aac",
-    "bcb" + "ddcdddddcd" + "bcd",
-    "abd" + "ffffffffff" + "abd",
-    "bcd" + "ffffffffff" + "bcd",
-)
-
-BARREL_HOOPS = art(
-    "eeeeeeeeeeeeeeee",
-    "................",
-    "MMLLHHLLLLMMMMDD",
-    "DDMMLMMMMHJMDDDJ",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "MMLLHHLLLLMMMMDD",
-    "DDMMLHJMMMMMDDDJ",
-    "................",
-    "eeeeeeeeeeeeeeee",
-)
-BARREL_END = art(
-    "ffffMMLLLLMMffff",
-    "ffMLaaabaaaaMMff",
-    "fMabfeeeeeefbcMf",
-    "fLafbbebbbebfcDf",
-    "Mbfabbebbbebbfcd"[:15] + "D",
-    "LaebbcebcbebbeCD".replace("C", "b"),
-    "LaebbbeffbebceCD".replace("C", "b"),
-    "Laecbbfaafebbecd"[:15] + "D",
-    "LbebbbfbdfebbecD",
-    "LaebcbeffbebbebD",
-    "MbebbbebbbebcecD",
-    "MbfbbbebcbebbfcD",
-    "fMcfbbebbbebfcDf",
-    "fMbcfeeeeeefccDf",
-    "ffMMcbccbcccDDff",
-    "ffffDDDDDDDDffff",
-)
 
 # ---------------------------------------------------------------------------
 # Power: items
@@ -1100,55 +437,6 @@ UNFIRED_GLAZED_JAR = art(
 # Output
 # ---------------------------------------------------------------------------
 
-def build_power() -> dict[str, Image.Image]:
-    frame = paint(MACHINE, GEARBOX_FRAME)
-
-    def framed(inner: tuple[str, ...]) -> Image.Image:
-        img = frame.copy()
-        stamp(img, MACHINE, inner, 2, 2)
-        return img
-
-    pump_boards = over(planks(OAK, 4, "chain_pump", vertical=True), MACHINE, STRAPS)
-    staves = step(planks(OAK, 4, "barrel", vertical=True), OAK, "abcdef", lambda x, y: (x in (0, 1, 14, 15)) + (y in (1, 14)))
-    stump = planks(OAK, 8, "hand_crank", vertical=True, shift=3)
-    return {
-        "wooden_shaft": paint_wooden_shaft(),
-        "iron_shaft": paint_iron_shaft(),
-        "camshaft_cam": paint(CAM, CAMSHAFT_CAM),
-        "flywheel": paint(MACHINE, FLYWHEEL),
-        "clutch": paint(MACHINE, CLUTCH),
-        "pulley": paint(PULLEY_PAL, PULLEY),
-        "gearbox_side": framed(GEAR_FACE),
-        "gearbox_end": over(planks(OAK, 4, "gearbox_end"), MACHINE, GEARBOX_END_OVER),
-        "hand_crank": over(stump, MACHINE, HAND_CRANK_OVER),
-        "animal_whim": over(paint_post("animal_whim", "dcbbaabbbbccbbcd"), MACHINE, WHIM_ROPE),
-        "undershot_wheel_face": paint_undershot_face(),
-        "undershot_wheel_rim": paint_undershot_rim(),
-        "overshot_wheel_face": paint_overshot_face(),
-        "overshot_wheel_rim": paint_overshot_rim(),
-        "windmill_sail": paint_windmill_sail(),
-        "windmill_frame": paint(OAK, WINDMILL_FRAME),
-        "trip_hammer_head": paint(HAMMER_IRON, TRIP_HAMMER_HEAD),
-        "stamp_mill_top": paint(MACHINE, STAMP_MILL_TOP),
-        "stamp_mill_side": paint(MACHINE, STAMP_MILL_SIDE),
-        "stamp_mill_front": paint(MACHINE, STAMP_MILL_FRONT),
-        "millstone_side": paint(MACHINE, MILLSTONE_SIDE),
-        "millstone_top": paint(MACHINE, MILLSTONE_TOP),
-        "saw_table": over(planks(OAK, 8, "saw_table", vertical=True), MACHINE, SAW_TABLE_OVER),
-        "saw_blade": paint(MACHINE, SAW_BLADE),
-        "chain_pump_top": framed(CHAIN_WHEEL),
-        "chain_pump_side": pump_boards,
-        "chain_pump_front": over(pump_boards, MACHINE, CHAIN_PUMP_SPOUT),
-        "winch_top": paint_winch_top(),
-        "winch_side": framed(WINCH_SIDE_OVER),
-        "winch_front": framed(WINCH_FRONT_OVER),
-        "woodworking_bench_top": over(planks(OAK, 8, "bench_top"), MACHINE, BENCH_TOP_OVER),
-        "woodworking_bench_side": paint(MACHINE, BENCH_SIDE),
-        "barrel_side": over(staves, MACHINE, BARREL_HOOPS),
-        "barrel_end": paint(MACHINE, BARREL_END),
-    }
-
-
 def build_fluids() -> dict[str, Image.Image]:
     """The other fluids blocks are painted by paint_upgrade_world_textures.py."""
     return {
@@ -1176,17 +464,17 @@ def build_items() -> dict[str, Image.Image]:
 
 
 def main() -> None:
-    power, fluids, items = build_power(), build_fluids(), build_items()
-    for name, img in (power | fluids).items():
+    fluids, items = build_fluids(), build_items()
+    for name, img in fluids.items():
         if img.getextrema()[3] != (255, 255):
             raise ValueError(f"block texture {name} is not fully opaque")
-    for folder, group in ((BLOCK, power | fluids), (ITEM, items)):
+    for folder, group in ((BLOCK, fluids), (ITEM, items)):
         for name, img in group.items():
             save(img, folder / f"{name}.png")
-    for file, group in (("atlas_power_group.png", power), ("atlas_power_group_2.png", fluids | items)):
-        save(atlas(list(group.items())), PREVIEW / file)
-        print(f"atlas {(PREVIEW / file).relative_to(ROOT).as_posix()}")
-    print(f"{len(power) + len(fluids)} blocks, {len(items)} items")
+    sheet = PREVIEW / "atlas_power_group_2.png"
+    save(atlas(list((fluids | items).items())), sheet)
+    print(f"atlas {sheet.relative_to(ROOT).as_posix()}")
+    print(f"{len(fluids)} blocks, {len(items)} items")
 
 
 if __name__ == "__main__":

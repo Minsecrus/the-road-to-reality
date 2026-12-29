@@ -1,6 +1,6 @@
 """Mine workings (docs/019 section 2: ventilation, drainage, haulage, lighting): recipes, models, loot, tags, translations."""
-from trtr_gen import (FACING_ROTATION, block_item_model, block_loot, box, drops_self, item_model, lang, pool, shaped,
-                      shapeless, state_is, tag, unlock, write)
+from mech_shapes import At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant
+from trtr_gen import (block_loot, drops_self, item_model, lang, pool, shaped, shapeless, state_is, tag, unlock, write)
 
 # ---- recipes (2x2)
 shaped('ventilation_furnace', ['BB', 'BC'], {'B': 'minecraft:brick', 'C': 'minecraft:charcoal'})
@@ -31,58 +31,136 @@ item_model('spent_torch', 'trtr:block/spent_torch')
 
 
 # ---- block models and states
-def cube(name, texture=None):
-    write(f'assets/trtr/models/block/{name}.json', {
-        'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{texture or name}'}})
+OAK, DARK, WET, IRON, CAST, PALE, BRASS, WITHY = ('mech_oak', 'mech_dark', 'mech_wet', 'mech_iron', 'mech_cast', 'mech_pale',
+                                                 'mech_brass', 'mech_withy')
+CENTRE = (8, 8)
+ONLY_UP = ('down', 'north', 'south', 'east', 'west')
 
+# Brick grate with an arched mouth and a stack: ash when out, flames and a glowing bed when lit.
+for lit in (False, True):
+    suffix = '_lit' if lit else ''
+    m = Shape('ventilation_furnace' + suffix, 'mech_bricks', cutout=True)
+    m.box((0, 0, 0), (16, 2, 16), 'mech_bricks')
+    m.box((0, 2, 12), (16, 13, 16), 'mech_bricks', faces={'north': 'mech_bricks_soot'})
+    m.box((0, 2, 0), (3, 13, 12), 'mech_bricks', faces={'east': 'mech_bricks_soot'})
+    m.box((13, 2, 0), (16, 13, 12), 'mech_bricks', faces={'west': 'mech_bricks_soot'})
+    m.box((3, 10, 0), (13, 13, 12), 'mech_bricks', faces={'down': 'mech_bricks_soot', 'north': Shift('mech_bricks', 2)})
+    for x0, x1 in ((3, 4.5), (11.5, 13)):
+        m.box((x0, 8, 0.1), (x1, 10, 11.9), 'mech_bricks', faces={'down': 'mech_bricks_soot'})
+    m.box((2.5, 12.5, -0.4), (13.5, 13.5, 0.8), 'mech_bricks')
+    for z in (3, 11):
+        m.box((3, 13, z), (13, 16, z + 2), 'mech_bricks', faces={'up': 'mech_bricks_soot', 'north': 'mech_bricks' if z == 3 else 'mech_bricks_soot',
+                                                                 'south': 'mech_bricks_soot' if z == 3 else 'mech_bricks'})
+    for x in (3, 11):
+        m.box((x, 13, 5), (x + 2, 16, 11), 'mech_bricks', faces={'up': 'mech_bricks_soot', 'east': 'mech_bricks_soot' if x == 3 else 'mech_bricks',
+                                                                 'west': 'mech_bricks' if x == 3 else 'mech_bricks_soot'})
+    m.box((5, 13, 5), (11, 13.4, 11), 'mech_hot_flue' if lit else 'mech_flue', skip=ONLY_UP, glow=8 if lit else 0)
+    for x in range(4, 13, 2):
+        m.box((x - 0.4, 3, 0.6), (x + 0.4, 3.8, 11), Beam(IRON, 'z'))
+    if lit:
+        for a, b in (((3.4, 3.8, 2), (7.6, 5.2, 11)), ((8.2, 3.8, 1.5), (12.4, 5.6, 10)), ((6, 5.2, 4), (10, 6.4, 9))):
+            m.box(a, b, Beam('mech_ember', 'z'), glow=13)
+        for z, u in ((2.4, 0), (5, 6), (8, 2)):
+            m.box((3.2, 4, z), (12.8, 10, z), At('mech_fire', u, 0), glow=15, shade=False)
+        m.box((8, 4, 2), (8, 10, 11), At('mech_fire', 4, 0), glow=15, shade=False)
+    else:
+        m.box((3.4, 2, 1), (12.6, 2.8, 11.5), 'mech_ash', skip=('down',))
+        for a, b in (((4, 3.8, 3), (7, 5, 9)), ((8.4, 3.8, 2.5), (11.6, 5.2, 8))):
+            m.box(a, b, 'mech_ash')
+    m.save()
+facing_states('ventilation_furnace', {(('lit', False),): 'ventilation_furnace', (('lit', True),): 'ventilation_furnace_lit'})
+item_from_block('ventilation_furnace')
 
-def boxes(name, texture, elements):
-    write(f'assets/trtr/models/block/{name}.json', {
-        'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout',
-        'textures': {'particle': f'trtr:block/{texture}', 'all': f'trtr:block/{texture}'},
-        'elements': [box(start, end, '#all') for start, end in elements]})
+# Drum casing open at both ends; the rotor turns just inside the outlet, a spider carries the shaft behind it.
+m = Shape('mine_fan', 'mech_oak_boards')
+m.tube('z', CENTRE, 16, 14, 2, 14, 'mech_oak_round', Boards('mech_oak_boards', 'z'), Boards('mech_dark_boards', 'z'))
+for lo in (3, 11.5):
+    m.hoop('z', 16, lo, lo + 1.5, grow=0.05, hollow=True)
+for x in (0.5, 12.5):
+    m.box((x, 0, 1), (x + 3, 2.2, 15), Beam(DARK, 'z'))
+m.log('z', 1, 16, size=4, wood=IRON)
+m.disc('z', CENTRE, 6, 2.2, 6, 'mech_iron_round', Beam(DARK, 'z'))
+m.rays('z', CENTRE, -0.4, 3, 2.4, 6.8, 4, 4.6, OAK, count=8, texture='mech_fan_blade')
+m.rays('z', CENTRE, 2.5, 3.1, 2.5, 6.7, 2.8, 4.5, PALE, count=8)
+m.box((1.5, 7.2, 12), (14.5, 8.8, 13.2), Beam(IRON, 'x'))
+m.box((7.2, 1.5, 12.1), (8.8, 14.5, 13.1), Beam(IRON, 'y'))
+m.save()
+facing_states('mine_fan')
+item_from_block('mine_fan')
 
+# Boards with tarred canvas over the joints; the ends of the boards show on top.
+write('assets/trtr/models/block/brattice.json', {'parent': 'minecraft:block/cube_column', 'textures': {
+    'end': 'trtr:block/mech_brattice_top', 'side': 'trtr:block/brattice'}})
+states('brattice', {'': variant('brattice')})
+item_from_block('brattice')
 
-def single(name, model=None):
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{model or name}'}}})
+write('assets/trtr/models/block/waste_rock.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'trtr:block/waste_rock'}})
+states('waste_rock', {'': variant('waste_rock')})
+item_from_block('waste_rock')
 
+# Withy cage one can see through, with a bird on the perch or on the floor.
+for alive in (True, False):
+    m = Shape('caged_bird' if alive else 'caged_bird_dead', 'mech_withy_beam', cutout=True)
+    m.box((3.5, 0, 3.5), (12.5, 1, 12.5), Boards('mech_dark_boards', 'x'))
+    for x in (4, 11):
+        for z in (4, 11):
+            m.box((x, 1, z), (x + 1, 9, z + 1), Beam(WITHY, 'y'))
+    for x in (4, 11):
+        m.box((x + 0.1, 8.5, 5), (x + 0.9, 9.3, 11), Beam(WITHY, 'z'))
+    for z in (4, 11):
+        m.box((5, 8.5, z + 0.1), (11, 9.3, z + 0.9), Beam(WITHY, 'x'))
+    for z in (4.5, 11.5):
+        m.box((5, 1, z), (11, 9, z), 'mech_cage_bars')
+    for x in (4.5, 11.5):
+        m.box((x, 1, 5), (x, 9, 11), 'mech_cage_bars')
+    m.box((4.5, 9.4, 4.5), (11.5, 9.4, 11.5), 'mech_cage_bars')
+    m.box((5.5, 9.4, 5.5), (10.5, 10.6, 10.5), Beam(WITHY, 'x'), faces={'up': 'mech_cage_bars', 'down': None})
+    m.box((7.2, 10.6, 7.2), (8.8, 11.6, 8.8), Beam(WITHY, 'y'))
+    m.box((7.6, 11.6, 6.8), (8.4, 13.2, 9.2), Beam(IRON, 'z'))
+    m.box((5, 3.8, 7.6), (11, 4.5, 8.4), Beam(DARK, 'x'))
+    feathers, wing = 'mech_bird', Shift('mech_bird', 0, 8)
+    if alive:
+        m.box((6.6, 4.5, 6.6), (9.4, 6.9, 10), feathers)
+        m.box((7, 6.5, 5.6), (9, 8.5, 7.8), At('mech_bird', 0, 0), faces={
+            'west': At('mech_bird', 13, 0), 'east': At('mech_bird', 13, 0)})
+        m.box((7.6, 7, 4.8), (8.4, 7.6, 5.6), At('mech_bird', 13, 4))
+        for x in (6.2, 9.2):
+            m.box((x, 4.9, 7), (x + 0.6, 6.5, 10.6), wing)
+        m.box((7.3, 4.6, 10), (8.7, 5.2, 12), wing)
+    else:
+        m.box((5.6, 1, 7), (9.4, 2.8, 10), feathers)
+        m.box((9.4, 1, 7.5), (11, 2.7, 9.4), At('mech_bird', 0, 0), faces={'up': At('mech_bird', 13, 0), 'north': At('mech_bird', 13, 0)})
+        m.box((11, 1.4, 8.1), (11.7, 2, 8.8), At('mech_bird', 13, 4))
+        m.box((5.4, 1, 5.4), (8.4, 1.5, 7), wing)
+        for x in (6.4, 7.6):
+            m.box((x, 2.8, 8.2), (x + 0.4, 4, 8.6), At('mech_bird', 13, 4))
+    m.save()
+states('caged_bird', {'alive=true': variant('caged_bird'), 'alive=false': variant('caged_bird_dead')})
+item_from_block('caged_bird', gui=((30, 225, 0), (0, 1, 0), 0.9))
 
-for name in ['brattice', 'waste_rock']:
-    cube(name)
-    single(name)
-    block_item_model(name)
-
-for lit in ['', '_lit']:
-    write(f'assets/trtr/models/block/ventilation_furnace{lit}.json', {
-        'parent': 'minecraft:block/cube_column',
-        'textures': {'end': 'trtr:block/ventilation_furnace_top', 'side': f'trtr:block/ventilation_furnace{lit}'}})
-write('assets/trtr/blockstates/ventilation_furnace.json', {'variants': {
-    'lit=false': {'model': 'trtr:block/ventilation_furnace'}, 'lit=true': {'model': 'trtr:block/ventilation_furnace_lit'}}})
-block_item_model('ventilation_furnace')
-
-write('assets/trtr/models/block/mine_fan.json', {
-    'parent': 'minecraft:block/orientable',
-    'textures': {'front': 'trtr:block/mine_fan_front', 'side': 'trtr:block/mine_fan_side', 'top': 'trtr:block/mine_fan_side'}})
-write('assets/trtr/blockstates/mine_fan.json', {'variants': {
-    f'facing={facing}': {'model': 'trtr:block/mine_fan', 'y': rotation} for facing, rotation in FACING_ROTATION.items()}})
-block_item_model('mine_fan')
-
-CAGE = [([4, 0, 4], [12, 11, 12])]
-boxes('caged_bird', 'caged_bird', CAGE)
-boxes('caged_bird_dead', 'caged_bird_dead', CAGE)
-write('assets/trtr/blockstates/caged_bird.json', {'variants': {
-    'alive=true': {'model': 'trtr:block/caged_bird'}, 'alive=false': {'model': 'trtr:block/caged_bird_dead'}}})
-block_item_model('caged_bird')
-
-LAMP = [([5, 0, 5], [11, 9, 11]), ([7, 9, 7], [9, 11, 9])]
+# Davy lamp: brass oil font and hood, gauze one can see the flame through. The flame tells the firedamp.
 FLAMES = ['safety_lamp_lit', 'safety_lamp_gas', 'safety_lamp_cap', 'safety_lamp_blue']
-boxes('safety_lamp', 'safety_lamp', LAMP)
-for texture in FLAMES:
-    boxes(texture, texture, LAMP)
-write('assets/trtr/blockstates/safety_lamp.json', {'variants': {
-    **{f'flame={flame},lit=false': {'model': 'trtr:block/safety_lamp'} for flame in range(4)},
-    **{f'flame={flame},lit=true': {'model': f'trtr:block/{FLAMES[flame]}'} for flame in range(4)}}})
-block_item_model('safety_lamp')
+for index, name in enumerate(['safety_lamp', *FLAMES]):
+    m = Shape(name, 'mech_brass_boards', cutout=True)
+    m.log('y', 0, 2, size=6, wood=BRASS, grow=0.5)
+    m.log('y', 2, 2.8, size=6, wood=BRASS)
+    if index:
+        for angle in (45, -45):
+            m.box((5.6, 2.8, 8), (10.4, 8.8, 8), At('mech_lamp_flame', 4 * (index - 1), 1, 4, 6), rot=('y', angle), glow=15, shade=False)
+    m.box((7.6, 2.8, 7.6), (8.4, 3.5, 8.4), Beam(BRASS, 'y'))
+    m.disc('y', CENTRE, 6, 2.8, 8.8, 'mech_gauze', 'mech_gauze', caps=(False, False))
+    for x, z in ((4.9, 4.9), (10.4, 4.9), (4.9, 10.4), (10.4, 10.4)):
+        m.box((x, 1.5, z), (x + 0.7, 9.4, z + 0.7), Beam(BRASS, 'y'))
+    m.log('y', 8.8, 10, size=6, wood=BRASS, grow=0.5)
+    m.log('y', 10, 11, size=4, wood=BRASS)
+    for x in (6.4, 8.9):
+        m.box((x, 11, 7.7), (x + 0.7, 13, 8.3), Beam(BRASS, 'y'))
+    m.box((6.4, 13, 7.7), (9.6, 13.7, 8.3), Beam(BRASS, 'x'))
+    m.save()
+states('safety_lamp', {
+    **{f'flame={flame},lit=false': variant('safety_lamp') for flame in range(4)},
+    **{f'flame={flame},lit=true': variant(FLAMES[flame]) for flame in range(4)}})
+item_from_block('safety_lamp', gui=((30, 225, 0), (0, 1, 0), 1.0))
 
 write('assets/trtr/models/block/spent_torch.json', {
     'parent': 'minecraft:block/template_torch', 'render_type': 'minecraft:cutout',
@@ -90,16 +168,22 @@ write('assets/trtr/models/block/spent_torch.json', {
 write('assets/trtr/models/block/spent_wall_torch.json', {
     'parent': 'minecraft:block/template_torch_wall', 'render_type': 'minecraft:cutout',
     'textures': {'torch': 'trtr:block/spent_torch'}})
-single('spent_torch')
-write('assets/trtr/blockstates/spent_wall_torch.json', {'variants': {
-    'facing=east': {'model': 'trtr:block/spent_wall_torch'},
-    'facing=south': {'model': 'trtr:block/spent_wall_torch', 'y': 90},
-    'facing=west': {'model': 'trtr:block/spent_wall_torch', 'y': 180},
-    'facing=north': {'model': 'trtr:block/spent_wall_torch', 'y': 270}}})
+states('spent_torch', {'': variant('spent_torch')})
+states('spent_wall_torch', {f'facing={facing}': variant('spent_wall_torch', y=turn)
+                            for facing, turn in {'east': 0, 'south': 90, 'west': 180, 'north': 270}.items()})
 
-boxes('sump_gauge', 'sump_gauge', [([6, 0, 6], [10, 16, 10])])
-single('sump_gauge')
-block_item_model('sump_gauge')
+# Graduated staff in a stone foot, with the float that rides up it.
+m = Shape('sump_gauge', 'sump_gauge')
+m.disc('y', CENTRE, 8, 0, 1.6, 'mech_stone', 'mech_stone')
+m.box((6, 1.6, 6), (10, 15, 10), 'sump_gauge')
+m.box((5.6, 15, 5.6), (10.4, 16, 10.4), Beam(DARK, 'y'))
+m.disc('y', CENTRE, 8, 3.6, 5.4, 'mech_dark_round', Band(DARK, 'y'))
+m.hoop('y', 8, 4.2, 4.8, grow=0.15)
+m.box((9.8, 5.4, 9.8), (10.8, 13, 10.8), Beam(IRON, 'y'))
+m.box((9.6, 12.4, 5.8), (10.6, 13.4, 9.8), Beam(IRON, 'z'))
+m.save()
+states('sump_gauge', {'': variant('sump_gauge')})
+item_from_block('sump_gauge')
 
 for model, parent in {'wooden_rail': 'rail_flat', 'wooden_rail_corner': 'rail_curved',
                       'wooden_rail_raised_ne': 'template_rail_raised_ne',
@@ -108,31 +192,79 @@ for model, parent in {'wooden_rail': 'rail_flat', 'wooden_rail_corner': 'rail_cu
     write(f'assets/trtr/models/block/{model}.json', {
         'parent': f'minecraft:block/{parent}', 'render_type': 'minecraft:cutout',
         'textures': {'rail': f'trtr:block/{texture}'}})
-write('assets/trtr/blockstates/wooden_rail.json', {'variants': {
-    'shape=north_south': {'model': 'trtr:block/wooden_rail'},
-    'shape=east_west': {'model': 'trtr:block/wooden_rail', 'y': 90},
-    'shape=ascending_east': {'model': 'trtr:block/wooden_rail_raised_ne', 'y': 90},
-    'shape=ascending_west': {'model': 'trtr:block/wooden_rail_raised_sw', 'y': 90},
-    'shape=ascending_north': {'model': 'trtr:block/wooden_rail_raised_ne'},
-    'shape=ascending_south': {'model': 'trtr:block/wooden_rail_raised_sw'},
-    'shape=south_east': {'model': 'trtr:block/wooden_rail_corner'},
-    'shape=south_west': {'model': 'trtr:block/wooden_rail_corner', 'y': 90},
-    'shape=north_west': {'model': 'trtr:block/wooden_rail_corner', 'y': 180},
-    'shape=north_east': {'model': 'trtr:block/wooden_rail_corner', 'y': 270}}})
+states('wooden_rail', {f'shape={shape}': variant(model, y=y) for shape, (model, y) in {
+    'north_south': ('wooden_rail', 0), 'east_west': ('wooden_rail', 90),
+    'ascending_east': ('wooden_rail_raised_ne', 90), 'ascending_west': ('wooden_rail_raised_sw', 90),
+    'ascending_north': ('wooden_rail_raised_ne', 0), 'ascending_south': ('wooden_rail_raised_sw', 0),
+    'south_east': ('wooden_rail_corner', 0), 'south_west': ('wooden_rail_corner', 90),
+    'north_west': ('wooden_rail_corner', 180), 'north_east': ('wooden_rail_corner', 270)}.items()})
 
-boxes('windlass', 'windlass', [([0, 4, 6], [2, 16, 10]), ([14, 4, 6], [16, 16, 10]), ([2, 10, 5], [14, 16, 11])])
-single('windlass')
-block_item_model('windlass')
+# Jack roll over the shaft: forked posts, a log drum with a few turns of rope, a crank, the bucket below.
+m = Shape('windlass', 'mech_oak_boards')
+for x in (1, 13):
+    m.box((x - 0.5, 0, 0.5), (x + 2.5, 1.8, 15.5), Beam(DARK, 'z'))
+    m.box((x, 1.8, 7), (x + 2, 9.4, 9), Beam(OAK, 'y'))
+    for z, angle in ((3.2, 22.5), (11.2, -22.5)):
+        m.box((x + 0.2, 1, z), (x + 1.8, 9.6, z + 1.6), Beam(OAK, 'y'), rot=('x', angle, (8, 1.8, z + 0.8)))
+    for z in (4.1, 10.7):
+        m.box((x + 0.1, 8.8, z), (x + 1.9, 14, z + 1.2), Beam(OAK, 'y'))
+    m.box((x - 0.1, 7.8, 4), (x + 2.1, 9.2, 12), Beam(OAK, 'z'))
+m.log('x', 0.4, 15.6, size=6, wood=PALE, centre=(8, 11.5))
+m.disc('x', (8, 11.5), 8, 5, 11, 'mech_oak_round', Coil('mech_rope_coil', 'x'))
+m.box((-0.6, 10.8, 7.3), (0.4, 12.2, 8.7), Beam(IRON, 'x'))
+m.box((-1.6, 7, 7.2), (-0.6, 12.4, 8.8), Beam(IRON, 'y'))
+m.box((-4, 7, 7.4), (-1.6, 8.2, 8.6), Beam(OAK, 'x'))
+m.box((7.5, 5.4, 3.9), (8.5, 11, 4.9), Coil('mech_rope_coil', 'z'))
+m.box((6.2, 4.6, 4), (9.8, 5.4, 5), Beam(IRON, 'x'))
+for x in (6.2, 9.2):
+    m.box((x, 3.6, 4.1), (x + 0.6, 4.6, 4.9), Beam(IRON, 'y'))
+m.box((5.8, 0.1, 2.3), (10.2, 0.6, 6.7), Boards('mech_dark_boards', 'x'))
+for x in (5.6, 9.8):
+    m.box((x, 0, 2.1), (x + 0.6, 3.8, 6.9), Boards('mech_oak_boards', 'y'))
+for z in (2.1, 6.3):
+    m.box((6.2, 0, z), (9.8, 3.8, z + 0.6), Boards('mech_oak_boards', 'y'))
+m.save()
+facing_states('windlass')
+item_from_block('windlass', gui=((30, 225, 0), (0, 0, 0), 0.6))
 
-# The chute runs north (items leave by the north end) in the base model.
-boxes('ore_chute', 'ore_chute', [([0, 0, 0], [16, 2, 16]), ([0, 2, 0], [2, 8, 16]), ([14, 2, 0], [16, 8, 16])])
-write('assets/trtr/blockstates/ore_chute.json', {'variants': {
-    f'facing={facing}': {'model': 'trtr:block/ore_chute', 'y': rotation} for facing, rotation in FACING_ROTATION.items()}})
-block_item_model('ore_chute')
+# The chute falls one block per block towards the north, so that lengths laid as a stair make one slide.
+m = Shape('ore_chute', 'ore_chute')
+tilt = ('x', -45, (8, 6, 8))
+reach = 8 * 2 ** 0.5
+for z0, z1 in ((8 - reach, 8), (8, 8 + reach)):
+    m.box((1.5, 5, z0), (14.5, 6.4, z1), 'ore_chute', faces={'north': None if z0 == 8 else Beam(OAK, 'x'),
+                                                             'south': None if z1 == 8 else Beam(OAK, 'x')}, rot=tilt)
+    for x in (0.2, 14.3):
+        m.box((x, 5.05, z0), (x + 1.5, 11, z1), Boards('mech_oak_boards', 'z'),
+              skip=('south',) if z1 == 8 else ('north',), rot=tilt)
+for z in (1, 13):
+    m.box((0.4, 4.4, z), (15.6, 5.05, z + 2), Beam(DARK, 'x'), rot=tilt)
+for x in (1, 13):
+    m.box((x + 0.2, 0, 12.4), (x + 1.8, 9, 14), Beam(DARK, 'y'))
+m.save()
+facing_states('ore_chute')
+item_from_block('ore_chute', gui=((30, 45, 0), (0, 0, 0), 0.55))
 
-boxes('wheelbarrow', 'wheelbarrow', [([1, 3, 3], [15, 10, 15]), ([6, 0, 0], [10, 5, 4])])
-single('wheelbarrow')
-block_item_model('wheelbarrow')
+# Wheel ahead, handles towards the player, an open tray with a raked front board.
+m = Shape('wheelbarrow', 'mech_oak_boards')
+for x in (4, 10.5):
+    m.box((x, 4.6, 0), (x + 1.5, 6, 16), Beam(OAK, 'z'))
+    m.box((x + 0.1, 4.7, 16), (x + 1.4, 5.9, 19.5), Beam(DARK, 'z'))
+    m.box((x + 0.1, 0, 11), (x + 1.4, 4.6, 12.5), Beam(OAK, 'y'))
+m.box((5.4, 1.4, 11.2), (10.6, 2.6, 12.2), Beam(OAK, 'x'))
+m.ring('x', (2, 4), 2.6, 4, 7.2, 8.8, DARK, count=8)
+m.rays('x', (2, 4), -0.5, 0.5, 0, 2.8, 7.4, 8.6, OAK, count=4)
+m.ring('x', (2, 4), 3.95, 4.3, 7.3, 8.7, IRON, count=8)
+m.box((4.2, 3.4, 1.4), (11.8, 4.6, 2.6), Beam(IRON, 'x'))
+m.box((2.5, 6.05, 5), (13.5, 7, 14.5), Boards('mech_oak_boards', 'x'))
+for x in (1.6, 13.2):
+    m.box((x, 6, 4.6), (x + 1.2, 11.4, 15), Boards('mech_oak_boards', 'z'))
+    m.box((x - 0.2, 6.4, 9), (x + 1.4, 11.8, 10.2), Beam(IRON, 'y'))
+m.box((2.8, 7, 13.6), (13.2, 11, 14.8), Boards('mech_oak_boards', 'x'))
+m.box((2.8, 6, 4.8), (13.2, 12.4, 5.9), Boards('mech_oak_boards', 'x', 2), rot=('x', -22.5, (8, 6.4, 5.4)))
+m.save()
+facing_states('wheelbarrow')
+item_from_block('wheelbarrow', gui=((30, 135, 0), (0, 1, 0), 0.62))
 
 # ---- loot
 for name in ['ventilation_furnace', 'mine_fan', 'brattice', 'safety_lamp', 'sump_gauge', 'wooden_rail', 'windlass',
@@ -169,6 +301,7 @@ lang({
     'block.trtr.caged_bird': ('笼中鸟', 'Caged Bird'),
     'block.trtr.safety_lamp': ('安全灯', 'Safety Lamp'),
     'block.trtr.spent_torch': ('燃尽的火把', 'Spent Torch'),
+    'block.trtr.spent_wall_torch': ('燃尽的火把', 'Spent Torch'),
     'block.trtr.sump_gauge': ('水位标尺', 'Sump Gauge'),
     'block.trtr.wooden_rail': ('木轨', 'Wooden Rail'),
     'block.trtr.windlass': ('辘轳', 'Windlass'),

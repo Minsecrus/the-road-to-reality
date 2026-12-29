@@ -1019,27 +1019,6 @@ ROCK_MAP = art(
 )
 
 
-def drilled(plug: Palette, lines: tuple[str, ...]) -> Image.Image:
-    img = paint(ROCK, ROCK_MAP)
-    rim = pal(r=(172, 172, 172), R=(160, 160, 160), s=(104, 104, 104), S=(90, 90, 90))
-    stamp(img, rim, (".rrr.", "r...s", "r...s", "R...S", ".sSS."), 5, 5)
-    stamp(img, plug, lines, 6, 6)
-    return img
-
-
-HOLE = pal(K=(14, 13, 14), J=(34, 32, 32), I=(52, 49, 48))
-TAMP = pal(a=(168, 146, 116), b=(142, 120, 92), c=(116, 96, 72), f=(240, 234, 214))
-EMBER = pal(Y=(255, 246, 170), y=(255, 196, 64), o=(244, 116, 28), r=(168, 48, 20), R=(120, 40, 24))
-EMBER_HALO = (
-    ".......",
-    "..RrR..",
-    ".RrorR.",
-    ".royor.",
-    ".RrorR.",
-    "..RrR..",
-    ".......",
-)
-
 ORE_GREY = pal(_1=(208, 212, 220), _2=(160, 165, 174), _3=(108, 111, 121), _4=(66, 68, 78), _5=(48, 49, 58))
 ORE_BLEBS = (
     (1, 1, (".33..", "31234", "32344", ".445.")),
@@ -1318,52 +1297,6 @@ def paint_rubble() -> Image.Image:
     return img
 
 
-TIMBER = pal(a=(222, 188, 134), b=(200, 162, 108), c=(176, 138, 88), d=(142, 106, 64), e=(98, 68, 40), f=(66, 44, 27))
-# The prop shows columns 5-10; the beam shows rows 0-5 and 4-11.
-TIMBER_SIDE = art(
-    "bacbbabbcbabbdcb",
-    "bacbbabbcbabbdcb",
-    "bacdbabccbabbdca",
-    "bbcdbacddcabbdca",
-    "bbcdbcdefdcbbcca",
-    "bbcdbcdeedcabcba",
-    "bacdbacddcaabcbb",
-    "bacbbabccbaabcbb",
-    "bacbbabbbbabbcbb",
-    "bacbdabbcbebbcbb",
-    "cacbdbabcbebbcdb",
-    "cdcbdbabcbebadeb",
-    "cdcbbbabcbdbadeb",
-    "bdcbbabbcbdbacdb",
-    "bacbbabbcbabbccb",
-    "bacbbabbcbabbdcb",
-)
-
-
-def paint_timber_end() -> Image.Image:
-    img = Image.new("RGBA", (16, 16), CLEAR)
-    px = img.load()
-    for y in range(16):
-        for x in range(16):
-            dx, dy = x - 7.5, (y - 7.5) * 1.05
-            r = hypot(dx, dy)
-            if min(x, y) == 0 or max(x, y) == 15:
-                key = "f" if (x + y) % 5 else "e"
-            elif r < 1:
-                key = "e"
-            elif r > 9:
-                key = "d"
-            elif int(r + 0.2) % 2:
-                key = "a" if dx + dy < 0 else "b"
-            else:
-                key = "c" if r < 6 else "d"
-            px[x, y] = TIMBER[key]
-    # Drying checks run out from the pith.
-    for x, y in ((8, 6), (9, 5), (9, 4), (10, 3), (6, 8), (5, 9), (4, 9)):
-        px[x, y] = TIMBER["e"]
-    return img
-
-
 MASONRY = pal(a=(218, 214, 204), b=(190, 187, 178), c=(164, 161, 153), d=(130, 127, 120), m=(76, 74, 72), n=(60, 58, 57))
 # Course joints as x at the course's mid height; they lean away from the crown of the arch.
 ARCH_JOINTS = ((3, 11), (0, 7), (4, 13))
@@ -1488,9 +1421,6 @@ def build_blocks() -> dict[str, Image.Image]:
     anvil_top = paint_granite(11, "a", "bbbbbbbbbbbbbbcccccchhhhhhhhhwwwwwwwwnnnnn")
     stamp(anvil_top, GRANITE, ANVIL_TOP, 0, 0)
     stamp(anvil_top, WORN, WORN_PATCH, 3, 3)
-    drill_lit = drilled(TAMP, ("aab", "bbb", "bbc"))
-    stamp(drill_lit, EMBER, EMBER_HALO, 4, 4)
-    stamp(drill_lit, EMBER, ("Y",), 7, 7)
     return {
         "forge_hearth_side": hearth_side,
         "forge_hearth_front": over(hearth_side, FURNACE, TUYERE),
@@ -1504,11 +1434,6 @@ def build_blocks() -> dict[str, Image.Image]:
         "quench_oil_side": paint(POT, QUENCH_SIDE),
         "tennantite_ore": paint_tennantite_ore(),
         "rubble": paint_rubble(),
-        "drill_hole": drilled(HOLE, ("KKK", "KKJ", "KJI")),
-        "drill_hole_tamped": drilled(TAMP, ("aab", "bfb", "bbc")),
-        "drill_hole_lit": drill_lit,
-        "timber_prop_side": paint(TIMBER, TIMBER_SIDE),
-        "timber_prop_end": paint_timber_end(),
         "masonry_arch": paint_masonry_arch(),
     }
 

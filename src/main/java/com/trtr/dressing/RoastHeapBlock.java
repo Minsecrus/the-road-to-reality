@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -31,7 +32,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  */
 public class RoastHeapBlock extends Block implements EntityBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 12, 16);
+    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 5.2, 16), Block.box(1, 5.2, 1, 15, 8.4, 15),
+            Block.box(2.5, 8.4, 3, 13.5, 10.8, 13.5), Block.box(5, 10.8, 4.5, 12, 12.6, 11));
 
     public RoastHeapBlock(Properties properties) {
         super(properties);

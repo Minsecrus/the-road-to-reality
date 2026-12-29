@@ -1,7 +1,13 @@
 {
   "variants": {
-    "": {
+    "waste=0": {
       "model": "trtr:block/ore_sorting_table"
+    },
+    "waste=1": {
+      "model": "trtr:block/ore_sorting_table_waste_1"
+    },
+    "waste=2": {
+      "model": "trtr:block/ore_sorting_table_waste_2"
     }
   }
 }

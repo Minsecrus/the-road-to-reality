@@ -12,6 +12,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -21,6 +22,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class ShaftBlock extends MechBlock {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.AXIS;
 
+    private static final int SHAFT_RADIUS = 3;
+
     private final double loss;
     private final boolean camshaft;
     private final VoxelShape[] shapes;
@@ -28,14 +31,30 @@ public class ShaftBlock extends MechBlock {
     /** @param radius 半径（1/16 格），决定外形 */
     public ShaftBlock(Properties properties, double loss, boolean camshaft, int radius,
             BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory) {
+        this(properties, loss, camshaft, radius, 0, 16, factory);
+    }
+
+    /** 轴上套着轮子：轮子半径 radius，从 low 到 high（沿轴线，1/16 格），其余部分是 {@link #SHAFT_RADIUS} 粗的轴。 */
+    public ShaftBlock(Properties properties, double loss, boolean camshaft, int radius, int low, int high,
+            BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory) {
         super(properties, factory);
         this.loss = loss;
         this.camshaft = camshaft;
-        int low = 8 - radius;
-        int high = 8 + radius;
-        this.shapes = new VoxelShape[] {Block.box(0, low, low, 16, high, high), Block.box(low, 0, low, high, 16, high),
-                Block.box(low, low, 0, high, high, 16)};
+        this.shapes = new VoxelShape[3];
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            shapes[axis.ordinal()] = Shapes.or(rod(axis, Math.min(radius, SHAFT_RADIUS), 0, 16), rod(axis, radius, low, high));
+        }
         registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.Y));
+    }
+
+    private static VoxelShape rod(Direction.Axis axis, int radius, int low, int high) {
+        int near = 8 - radius;
+        int far = 8 + radius;
+        return switch (axis) {
+            case X -> Block.box(low, near, near, high, far, far);
+            case Y -> Block.box(near, low, near, far, high, far);
+            case Z -> Block.box(near, near, low, far, far, high);
+        };
     }
 
     @Override

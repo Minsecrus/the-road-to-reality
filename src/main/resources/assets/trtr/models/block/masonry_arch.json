@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "trtr:block/masonry_arch"
+    "top": "trtr:block/mech_arch_top",
+    "side": "trtr:block/masonry_arch",
+    "bottom": "trtr:block/mech_arch_soffit"
   }
 }

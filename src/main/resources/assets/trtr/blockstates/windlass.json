@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "trtr:block/windlass"
+    },
+    "facing=east": {
+      "model": "trtr:block/windlass",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/windlass",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/windlass",
+      "y": 270
     }
   }
 }

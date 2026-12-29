@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "trtr:block/brattice"
+    "end": "trtr:block/mech_brattice_top",
+    "side": "trtr:block/brattice"
   }
 }

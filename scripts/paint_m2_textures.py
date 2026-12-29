@@ -1118,24 +1118,6 @@ BELLOWS_BOARD = art(
 
 LEATHER = pal(a=(190, 126, 78), b=(158, 98, 58), c=(126, 74, 42), d=(90, 50, 29), e=(52, 28, 18))
 # Folds start at rows 2, 5, 8, 11, 14 so the 6px bag side shows two whole folds.
-BELLOWS_BAG = art(
-    "cbbbccbbbbcbbbbc",
-    "eeedeeeeedeeeeee",
-    "aaabaaaaaabaaaab",
-    "cbbcbbbcbbbbcbbb",
-    "eeeeedeeeeeedeee",
-    "abaaaaabaaaaaaba",
-    "bbbcbbbbbcbbbcbb",
-    "edeeeeeedeeeeeed",
-    "aaaabaaaaaabaaaa",
-    "bcbbbbcbbbbbbcbb",
-    "eeeedeeeeedeeeee",
-    "aabaaaaabaaaaaab",
-    "bbbbcbbbbbcbbbbc",
-    "deeeeeedeeeeedee",
-    "aaaaabaaaabaaaaa",
-    "bbcbbbbbbbbbcbbb",
-)
 
 NOZZLE = pal(a=(150, 100, 78), b=(118, 74, 57), c=(92, 56, 44), d=(66, 40, 32), e=(42, 26, 22), K=(12, 9, 9))
 # The model shows columns 6-9, rows 11-14 as the open end of the tube.
@@ -1304,7 +1286,6 @@ def build_blocks() -> dict[str, Image.Image]:
         "crucible_furnace_top_open": furnace_open,
         "crucible_furnace_top_open_hot": over(furnace_open, FIRE, MELT),
         "bellows_board": paint(BOARD, BELLOWS_BOARD),
-        "bellows_bag": paint(LEATHER, BELLOWS_BAG),
         "bellows_nozzle": paint(NOZZLE, BELLOWS_NOZZLE),
         "malachite_ore_poor": paint_ore(("small", 3, 3), ("small", 10, 9), ("speck", 12, 2), ("speck", 5, 13)),
         "malachite_ore_medium": paint_ore(

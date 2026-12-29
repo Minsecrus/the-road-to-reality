@@ -1,6 +1,6 @@
 """M2c rock breaking (docs/019 sections 1 and 2-roof): recipes, models, loot, tags, translations."""
-from trtr_gen import FACES, block_item_model, block_loot, box, drops_self, item_model, lang, pool, shaped, shapeless, \
-    state_is, tag, unlock, write
+from mech_shapes import At, Beam, Boards, Coil, Shape, Shift, item_from_block, key, states, variant
+from trtr_gen import block_loot, drops_self, item_model, lang, pool, shaped, shapeless, state_is, tag, unlock, write
 
 # ---- recipes
 shapeless('wooden_wedge', ['firewood'], count=2)
@@ -29,52 +29,83 @@ for name in ['wooden_wedge', 'black_powder', 'fuse', 'stone_blank', 'squared_sto
 item_model('creative_rock_drill', parent='minecraft:item/handheld')
 
 # ---- block models and states
+OAK, DARK, IRON, PALE = 'mech_oak', 'mech_dark', 'mech_iron', 'mech_pale'
+CENTRE = (8, 8)
+
+# Rubble: a level bed with loose blocks standing out of it. The first layer is only scattered stones.
+STONES = [((1, 2), (5, 6)), ((6, 0), (10, 4)), ((11, 2), (15, 5)), ((0, 7), (4, 11)), ((5, 5), (9, 9)), ((10, 6), (15, 10)),
+          ((2, 12), (6, 16)), ((7, 10), (11, 14)), ((12, 11), (16, 15))]
+HEIGHTS = (1.6, 0.9, 1.9, 1.2, 2.0, 1.4, 1.8, 1.1, 1.6)
 for layers in range(1, 9):
-    write(f'assets/trtr/models/block/rubble_{layers}.json', {
-        'parent': 'minecraft:block/block', 'textures': {'particle': 'trtr:block/rubble', 'all': 'trtr:block/rubble'},
-        'elements': [box([0, 0, 0], [16, layers * 2, 16], '#all', cull=['down'])]})
-write('assets/trtr/blockstates/rubble.json', {'variants': {
-    f'layers={layers}': {'model': f'trtr:block/rubble_{layers}'} for layers in range(1, 9)}})
-block_item_model('rubble', 'rubble_2')
+    m = Shape(f'rubble_{layers}', 'rubble')
+    bed = 2 * layers - 1.3 if layers > 1 else 0.3
+    m.box((0, 0, 0), (16, bed, 16), 'rubble', cull=('down',))
+    for i, ((x0, z0), (x1, z1)) in enumerate(STONES):
+        height = HEIGHTS[(i + 2 * layers) % 9]
+        top = min(bed + height, 2 * layers)
+        m.box((x0, bed, z0), (x1, top, z1), Shift('rubble', 3 * i, 5 * i), skip=('down',))
+    m.save()
+states('rubble', {f'layers={layers}': variant(f'rubble_{layers}') for layers in range(1, 9)})
+item_from_block('rubble', 'rubble_3')
 
-for model in ['drill_hole', 'drill_hole_tamped', 'drill_hole_lit']:
-    write(f'assets/trtr/models/block/{model}.json', {
-        'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{model}'}})
-write('assets/trtr/blockstates/drill_hole.json', {'variants': {
-    'lit=false,tamped=false': {'model': 'trtr:block/drill_hole'},
-    'lit=false,tamped=true': {'model': 'trtr:block/drill_hole_tamped'},
-    'lit=true,tamped=false': {'model': 'trtr:block/drill_hole_lit'},
-    'lit=true,tamped=true': {'model': 'trtr:block/drill_hole_lit'}}})
+# A real bore in one face (FACING): empty, plugged with clay and a fuse, or burning. The six sides stay whole
+# (the bore is a hole in the front sheet), because the block still hides its neighbours' faces.
+SPIN = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
+for name in ('drill_hole', 'drill_hole_tamped', 'drill_hole_lit'):
+    m = Shape(name, 'mech_drill_rock', cutout=True)
+    m.box((0, 0, 0), (16, 16, 16), 'mech_drill_rock', faces={'north': 'mech_drill_face'},
+          cull=('north', 'south', 'east', 'west', 'up', 'down'))
+    for a, b, inner in (((6, 5, 0), (10, 6, 7), 'up'), ((6, 10, 0), (10, 11, 7), 'down'),
+                        ((5, 6, 0), (6, 10, 7), 'east'), ((10, 6, 0), (11, 10, 7), 'west'), ((6, 6, 7), (10, 10, 8), 'north')):
+        m.box(a, b, None, faces={inner: 'mech_drill_bore'})
+    if name != 'drill_hole':
+        m.box((6, 6, 0.8), (10, 10, 3), 'mech_drill_plug', skip=('south', 'up', 'down', 'east', 'west'))
+        m.box((7.5, 7.5, -1.5), (8.5, 8.5, 0.8), Coil('mech_rope_coil', 'x'))
+        m.box((7.5, 5.8, -2.3), (8.5, 8.5, -1.5), Coil('mech_rope_coil', 'x'))
+        if name == 'drill_hole_lit':
+            m.box((7.1, 4.8, -2.7), (8.9, 6.4, -1.1), At('mech_ember_end', 1, 9), glow=15)
+    m.save()
+states('drill_hole', {key({'facing': facing, 'lit': lit, 'tamped': tamped}): variant(
+    'drill_hole_lit' if lit else 'drill_hole_tamped' if tamped else 'drill_hole', **spin)
+    for facing, spin in SPIN.items() for lit in (False, True) for tamped in (False, True)})
 
+# Peeled round prop between a foot board and a lid wedged against the roof.
+m = Shape('timber_prop', 'mech_pale_beam')
+m.log('y', 1, 14, size=6, wood=PALE)
+m.box((3, 0, 5), (13, 1, 11), Beam(DARK, 'x'))
+m.box((3, 14, 5), (13, 15, 11), Beam(DARK, 'x'))
+m.box((2, 15, 4.5), (14, 16, 11.5), Beam(OAK, 'x'))
+m.box((9.5, 13.2, 7), (13, 14, 9), Beam(OAK, 'x'))
+m.save()
+states('timber_prop', {'': variant('timber_prop')})
+item_from_block('timber_prop')
 
-def timber(start, end, side, cap):
-    """A squared log: `cap` faces show the end grain, the rest the side."""
-    return {'from': start, 'to': end, 'faces': {
-        face: {'texture': '#end' if face in cap else '#side'} for face in FACES}}
+# The cap piece runs east-west in the base model; short lagging boards above it carry the roof. Over a prop
+# (state `propped`) a crib of blocks fills the gap down to the prop's lid.
+for propped in (False, True):
+    m = Shape('timber_set_propped' if propped else 'timber_set', 'mech_pale_beam')
+    m.log('x', 0, 16, size=6, wood=PALE, centre=(8, 12))
+    for x in (0.5, 5.8, 11.2):
+        m.box((x, 15, 0), (x + 4.2, 16, 16), Boards('mech_oak_boards', 'z', int(x)))
+    for x in (3, 12):
+        m.box((x, 9.4, 5.5), (x + 1, 15, 6.2), Beam(IRON, 'y'))
+        m.box((x, 9.4, 9.8), (x + 1, 15, 10.5), Beam(IRON, 'y'))
+    if propped:
+        for z in (4.5, 9):
+            m.box((4, 0, z), (12, 3, z + 2.5), Beam(OAK, 'x'))
+        for x in (4.5, 9):
+            m.box((x, 3, 4), (x + 2.5, 6, 12), Beam(DARK, 'z'))
+        m.box((4, 6, 5), (12, 9.1, 11), Beam(OAK, 'x'))
+    m.save()
+states('timber_set', {key({'axis': axis, 'propped': propped}): variant('timber_set_propped' if propped else 'timber_set', y=y)
+                      for axis, y in (('x', 0), ('z', 90)) for propped in (False, True)})
+item_from_block('timber_set')
 
-
-write('assets/trtr/models/block/timber_prop.json', {
-    'parent': 'minecraft:block/block',
-    'textures': {'particle': 'trtr:block/timber_prop_side', 'side': 'trtr:block/timber_prop_side',
-                 'end': 'trtr:block/timber_prop_end'},
-    'elements': [timber([5, 0, 5], [11, 16, 11], '#side', ['up', 'down'])]})
-write('assets/trtr/blockstates/timber_prop.json', {'variants': {'': {'model': 'trtr:block/timber_prop'}}})
-block_item_model('timber_prop')
-
-# The beam runs east-west in the base model.
-write('assets/trtr/models/block/timber_set.json', {
-    'parent': 'minecraft:block/block',
-    'textures': {'particle': 'trtr:block/timber_prop_side', 'side': 'trtr:block/timber_prop_side',
-                 'end': 'trtr:block/timber_prop_end'},
-    'elements': [timber([0, 10, 4], [16, 16, 12], '#side', ['east', 'west'])]})
-write('assets/trtr/blockstates/timber_set.json', {'variants': {
-    'axis=x': {'model': 'trtr:block/timber_set'}, 'axis=z': {'model': 'trtr:block/timber_set', 'y': 90}}})
-block_item_model('timber_set')
-
-write('assets/trtr/models/block/masonry_arch.json', {
-    'parent': 'minecraft:block/cube_all', 'textures': {'all': 'trtr:block/masonry_arch'}})
-write('assets/trtr/blockstates/masonry_arch.json', {'variants': {'': {'model': 'trtr:block/masonry_arch'}}})
-block_item_model('masonry_arch')
+# Load-bearing masonry fills its block: paving on top, voussoirs on the faces, the soffit underneath.
+write('assets/trtr/models/block/masonry_arch.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+    'top': 'trtr:block/mech_arch_top', 'side': 'trtr:block/masonry_arch', 'bottom': 'trtr:block/mech_arch_soffit'}})
+states('masonry_arch', {'': variant('masonry_arch')})
+item_from_block('masonry_arch')
 
 # ---- loot (a drilled rock drops what the original rock would, from code)
 block_loot('rubble', [pool('loose_stone', [state_is('rubble', layers=layers)], count=layers) for layers in range(1, 9)])

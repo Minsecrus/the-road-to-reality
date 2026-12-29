@@ -2306,5 +2306,6 @@
   "tooltip.trtr.contact_converter": "Fire it to 700-900 K and fit a catalyst",
   "tooltip.trtr.carbonating_tower": "Fill with ammoniacal brine and pipe in CO2; above 310 K nothing settles",
   "tooltip.trtr.bleach_chamber": "Spread slaked lime and pipe in the chlorine; keep it cool",
-  "tooltip.trtr.lead_evaporating_pan": "Boil chamber acid to 78%; past that it eats the lead"
+  "tooltip.trtr.lead_evaporating_pan": "Boil chamber acid to 78%; past that it eats the lead",
+  "block.trtr.spent_wall_torch": "Spent Torch"
 }

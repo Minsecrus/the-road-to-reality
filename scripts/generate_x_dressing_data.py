@@ -1,12 +1,12 @@
 """Ore dressing (docs/019 三、选矿): recipes, models, loot, tags, translations.
 
-Separation rules live in code (com.trtr.process.Dressing / Roasting). Textures are not painted here:
-see scripts/texture_requests/dressing.md.
+Separation rules live in code (com.trtr.process.Dressing / Roasting). Block models are built with
+scripts/mech_shapes.py; their textures come from scripts/paint_upgrade_mech_textures.py.
 """
 import json
 
-from trtr_gen import (FACES, FACING_ROTATION, ROOT, block_item_model, box, drops_self, item_model, shaped,
-                      shapeless, tag, unlock, write)
+from mech_shapes import (Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant)
+from trtr_gen import ROOT, drops_self, item_model, layered_item_model, shaped, shapeless, tag, unlock, write
 
 
 def lang(translations, keep_existing=()):
@@ -23,75 +23,268 @@ def lang(translations, keep_existing=()):
         write(path, content)
 
 
-def model(name, textures, elements):
-    particle = next(iter(textures.values()))
-    write(f'assets/trtr/models/block/{name}.json', {
-        'parent': 'minecraft:block/block', 'textures': {'particle': particle, **textures}, 'elements': elements})
-
-
-def simple(name, parent, textures):
-    write(f'assets/trtr/models/block/{name}.json', {'parent': parent, 'textures': textures})
-
-
-def variant(model_name, **rotation):
-    return {'model': f'trtr:block/{model_name}', **rotation}
-
-
-def facing_block(name):
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {
-        f'facing={facing}': variant(name, **({'y': rotation} if rotation else {}))
-        for facing, rotation in FACING_ROTATION.items()}})
-    block_item_model(name)
-
-
-def plain_block(name):
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': variant(name)}})
-    block_item_model(name)
-
-
 # ---- items
-for name in ['tailings', 'flotation_reagent', 'gold_pan', 'hand_lodestone']:
+# Tailings are told apart by composition: DressingClient tints the grey heap with ProductForm.tintOfLoose.
+layered_item_model('tailings', 'tailings', 'tailings_outline')
+for name in ['flotation_reagent', 'gold_pan', 'hand_lodestone']:
     item_model(name)
 
+OAK, DARK, WET, IRON, CAST = 'mech_oak', 'mech_dark', 'mech_wet', 'mech_iron', 'mech_cast'
+CENTRE = (8, 8)
+ONLY_UP = ('down', 'north', 'south', 'east', 'west')
+
 # ---- hand devices
-model('ore_sorting_table', {'top': 'trtr:block/ore_sorting_table_top', 'leg': 'trtr:block/ore_sorting_table_leg'}, [
-    box([0, 10, 0], [16, 12, 16], '#top'),
-    box([1, 0, 1], [3, 10, 3], '#leg', cull=['down']), box([13, 0, 1], [15, 10, 3], '#leg', cull=['down']),
-    box([1, 0, 13], [3, 10, 15], '#leg', cull=['down']), box([13, 0, 13], [15, 10, 15], '#leg', cull=['down'])])
-plain_block('ore_sorting_table')
+# Stone-topped table with a low rim; the picked-out waste piles up in a corner (state `waste`).
+for waste in range(3):
+    m = Shape('ore_sorting_table' + (f'_waste_{waste}' if waste else ''), 'ore_sorting_table_top')
+    for x in (1, 13):
+        for z in (1, 13):
+            m.box((x, 0, z), (x + 2, 10, z + 2), Beam(OAK, 'y'))
+    m.box((3, 3, 1.5), (13, 4.5, 2.5), Beam(OAK, 'x'))
+    m.box((3, 3, 13.5), (13, 4.5, 14.5), Beam(OAK, 'x'))
+    m.box((1.5, 5, 3), (2.5, 6.5, 13), Beam(OAK, 'z'))
+    m.box((13.5, 5, 3), (14.5, 6.5, 13), Beam(OAK, 'z'))
+    m.box((1, 10, 1), (15, 11.5, 15), 'ore_sorting_table_top', faces={'down': Boards('mech_oak_boards', 'x')})
+    for z in (0, 15):
+        m.box((0, 9.5, z), (16, 12.5, z + 1), Beam(OAK, 'x'))
+    for x in (0, 15):
+        m.box((x, 9.5, 1), (x + 1, 12.5, 15), Beam(OAK, 'z'))
+    lumps = [((10.5, 11.5, 2), (13, 13.5, 4.5)), ((8.5, 11.5, 1.5), (10.5, 12.7, 3.5)), ((12, 11.5, 4.8), (14, 13, 6.8)),
+             ((9, 11.5, 4), (11.5, 12.9, 6)), ((11, 13.2, 3), (12.8, 14.6, 5)), ((6.5, 11.5, 3), (8.2, 12.5, 4.8)),
+             ((12.4, 11.5, 7.2), (14.2, 12.6, 9))]
+    for a, b in lumps[:(0, 3, 7)[waste]]:
+        m.box(a, b, 'mech_stone')
+    m.save()
+states('ore_sorting_table', {f'waste={waste}': variant('ore_sorting_table' + (f'_waste_{waste}' if waste else '')) for waste in range(3)})
+item_from_block('ore_sorting_table')
 
-model('ore_mortar', {'stone': 'trtr:block/ore_mortar_side', 'top': 'trtr:block/ore_mortar_top'}, [
-    {'from': [2, 0, 2], 'to': [14, 10, 14], 'faces': {
-        side: {'texture': '#top' if side == 'up' else '#stone'} for side in FACES}}])
-plain_block('ore_mortar')
+# Hollowed boulder with a pestle standing in the meal.
+m = Shape('ore_mortar', 'ore_mortar_side')
+m.disc('y', CENTRE, 10, 0, 2, 'ore_mortar_side', 'ore_mortar_side')
+m.tube('y', CENTRE, 12, 8, 2, 10, 'mech_mortar_rim', 'ore_mortar_side', 'mech_mortar_bowl')
+m.box((4, 2, 4), (12, 3.6, 12), 'mech_mortar_meal', skip=ONLY_UP)
+m.box((7, 3, 6.5), (9.4, 13.5, 8.9), Beam(CAST, 'y'), rot=('z', -22.5, (8, 3, 8)))
+m.box((6.6, 3, 6.1), (9.8, 5.5, 9.3), Beam(CAST, 'y'), rot=('z', -22.5, (8, 3, 8)))
+m.save()
+states('ore_mortar', {'': variant('ore_mortar')})
+item_from_block('ore_mortar')
 
-# The trough runs north (FACING is the way the water goes): floor, two side boards, three riffles.
-model('ore_sluice', {'wood': 'trtr:block/ore_sluice', 'riffle': 'trtr:block/ore_sluice_riffle'}, [
-    box([0, 0, 0], [16, 2, 16], '#wood', cull=['down']),
-    box([0, 2, 0], [2, 8, 16], '#wood'), box([14, 2, 0], [16, 8, 16], '#wood'),
-    box([2, 2, 2], [14, 4, 3], '#riffle'), box([2, 2, 7], [14, 4, 8], '#riffle'), box([2, 2, 12], [14, 4, 13], '#riffle')])
-facing_block('ore_sluice')
+# The trough runs north (FACING is the way the water goes): boards, braces, five riffles with black sand behind them.
+m = Shape('ore_sluice', 'mech_wet_boards')
+m.box((1.5, 1, 0), (14.5, 2, 16), 'ore_sluice')
+for x, outside in ((0, 'west'), (14.5, 'east')):
+    m.box((x, 1, 0), (x + 1.5, 8, 16), Boards('mech_wet_boards', 'z'))
+for z in (2, 12):
+    m.box((0.5, 0, z), (15.5, 1, z + 2), Beam(DARK, 'x'))
+    for x in (-0.4, 15.2):
+        m.box((x, 0.1, z + 0.3), (x + 1.2, 7, z + 1.7), Beam(DARK, 'y'))
+for i in range(5):
+    z = 0.6 + 3.2 * i
+    m.box((1.5, 2, z), (14.5, 3.2, z + 1), Beam(OAK, 'x'))
+    m.box((1.5, 2, z + 1), (14.5, 2.5, z + 1.8), 'mech_black_sand')
+m.save()
+facing_states('ore_sluice')
+item_from_block('ore_sluice')
 
-for lit in [False, True]:
+# Two crossed courses of billets under a stepped heap of ore.
+for lit in (False, True):
     suffix = '_lit' if lit else ''
-    model('roast_heap' + suffix, {'side': 'trtr:block/roast_heap_side' + suffix, 'top': 'trtr:block/roast_heap_top' + suffix,
-                                 'bottom': 'trtr:block/roast_heap_bottom'}, [
-        {'from': [0, 0, 0], 'to': [16, 12, 16], 'faces': {
-            side: {'texture': '#top' if side == 'up' else '#bottom' if side == 'down' else '#side'} for side in FACES}}])
-write('assets/trtr/blockstates/roast_heap.json', {'variants': {
-    'lit=false': variant('roast_heap'), 'lit=true': variant('roast_heap_lit')}})
-block_item_model('roast_heap')
+    fuel, glow = ('mech_ember', 11) if lit else (OAK, 0)
+    m = Shape('roast_heap' + suffix, 'roast_heap_top' + suffix)
+    for i, z in enumerate((0.5, 3.6, 6.7, 9.8, 12.9)):
+        m.box((0.2 if i % 2 else 0, 0, z), (16 - (0 if i % 2 else 0.3), 2.6, z + 2.6), Beam(fuel, 'x', 3 * i), glow=glow)
+    for i, x in enumerate((1, 4.3, 7.6, 10.9)):
+        m.box((x, 2.6, 0.3), (x + 3, 5.2, 15.7), Beam(fuel, 'z', 4 * i), glow=glow)
+    side, top = 'roast_heap_side' + suffix, 'roast_heap_top' + suffix
+    m.box((1, 5.2, 1), (15, 8.4, 15), Shift(side, 0, -3), faces={'up': top, 'down': top})
+    m.box((2.5, 8.4, 3), (13.5, 10.8, 13.5), Shift(side, 3, -4), faces={'up': top})
+    m.box((5, 10.8, 4.5), (12, 12.6, 11), Shift(side, 5, -3), faces={'up': top})
+    for a, b in (((0.3, 5.2, 4), (1, 7, 7)), ((8, 5.2, 0.2), (11, 6.8, 1)), ((3, 5.2, 15), (6, 7.4, 15.8)), ((15, 5.2, 8), (15.7, 7.2, 12))):
+        m.box(a, b, Shift(side, 1, -3), faces={'up': top})
+    m.save()
+states('roast_heap', {'lit=false': variant('roast_heap'), 'lit=true': variant('roast_heap_lit')})
+item_from_block('roast_heap')
 
-# ---- powered machines: an oriented box each
-MACHINES = ['edge_runner_mill', 'jaw_crusher', 'ball_mill', 'buddle', 'ore_jig', 'shaking_table', 'flotation_cell']
-for machine in MACHINES:
-    simple(machine, 'minecraft:block/orientable', {'top': f'trtr:block/{machine}_top', 'side': f'trtr:block/{machine}_side',
-                                                   'front': f'trtr:block/{machine}_front'})
-    facing_block(machine)
-simple('magnetic_separator', 'minecraft:block/cube_bottom_top', {
-    'top': 'trtr:block/magnetic_separator_top', 'side': 'trtr:block/magnetic_separator_side',
-    'bottom': 'trtr:block/magnetic_separator_bottom'})
-plain_block('magnetic_separator')
+# ---- powered machines: the north side of each model looks at the player
+# Two stone runners on one axle roll round a stone pan.
+m = Shape('edge_runner_mill', 'mech_stone')
+m.disc('y', CENTRE, 16, 0, 2.6, 'mech_pan_floor', 'mech_stone')
+m.tube('y', CENTRE, 16, 14, 2.6, 5, 'mech_stone', 'mech_stone', 'mech_stone')
+m.log('y', 2.6, 16, size=4, wood=DARK)
+m.hoop('y', 4, 12.5, 14)
+for x in (2, 11):
+    m.disc('x', CENTRE, 10, x, x + 3, 'mech_runner_face', 'mech_stone')
+m.box((0, 7, 7), (16, 9, 9), Beam(IRON, 'x'))
+m.box((5.8, 6.3, 5.8), (10.2, 9.7, 10.2), Beam(DARK, 'y'))
+m.box((5, 2.6, 2.5), (6, 6, 4.5), Beam(OAK, 'y'))
+m.box((10, 2.6, 11.5), (11, 6, 13.5), Beam(OAK, 'y'))
+m.box((5, 6, 3), (6, 7, 8), Beam(OAK, 'z'))
+m.box((10, 6, 8), (11, 7, 13), Beam(OAK, 'z'))
+m.save()
+facing_states('edge_runner_mill', toward_player=True)
+item_from_block('edge_runner_mill')
+
+# Two flywheels either side of a V of toothed plates; broken rock lies in the mouth.
+m = Shape('jaw_crusher', 'mech_cast_boards')
+for z in (2, 11):
+    m.box((1.6, 0, z), (14.4, 2, z + 3), Beam(CAST, 'x'))
+for x in (2.5, 12):
+    m.box((x, 2, 2), (x + 1.5, 14, 14), 'mech_iron_boards')
+m.box((4, 6, 2), (12, 14, 3.5), 'mech_iron_boards', faces={'south': 'mech_jaw_plate'})
+m.box((3.9, 14, 1.6), (12.1, 15, 3.2), Beam(CAST, 'x'))
+m.box((4, 2, 12.5), (12, 11, 14), 'mech_iron_boards')
+m.box((4.1, 3, 6.2), (11.9, 14.5, 7.6), 'mech_iron_boards', faces={'north': 'mech_jaw_plate', 'up': Beam(IRON, 'x')},
+      rot=('x', 22.5, (8, 3, 7)))
+m.box((4, 2, 3.6), (12, 3, 12.5), 'mech_ore', skip=('down',))
+m.box((5, 3, 2.4), (8, 4.6, 5), 'mech_ore')
+m.box((8.5, 3, 3), (11, 4.2, 5.5), Shift('mech_ore', 5, 3))
+m.box((6.5, 2, 0.8), (10, 3.2, 2), Shift('mech_ore', 2, 6))
+for lo, hi in ((0, 2), (14, 16)):
+    m.ring('x', CENTRE, 5.4, 7.6, lo + 0.2, hi - 0.2, CAST)
+    m.rays('x', CENTRE, -0.8, 0.8, 1.5, 5.6, lo + 0.5, hi - 0.5, CAST, count=4)
+    m.disc('x', CENTRE, 4, lo, hi, 'mech_iron_round', Beam(IRON, 'x'))
+m.save()
+facing_states('jaw_crusher', toward_player=True)
+item_from_block('jaw_crusher')
+
+# Riveted drum on trunnions with a girth gear and a bolted hatch.
+m = Shape('ball_mill', 'mech_iron_boards')
+for x in (0, 13.5):
+    m.box((x, 0, 3), (x + 2.5, 3, 13), 'mech_stone')
+    m.box((x + 0.3, 3, 5), (x + 2.2, 8.5, 11), Beam(CAST, 'y'), faces={'east': 'mech_cast_boards', 'west': 'mech_cast_boards'})
+m.box((2.5, 0, 4), (13.5, 1, 12), Boards('mech_dark_boards', 'x'))
+m.log('x', 0, 16, size=4, wood=IRON)
+m.disc('x', CENTRE, 12, 3, 13, 'mech_drum_end', 'mech_iron_boards')
+m.disc('x', CENTRE, 14, 3.6, 5.4, 'mech_drum_end', Band(CAST, 'x'))
+m.rays('x', CENTRE, -0.8, 0.8, 6.5, 7.8, 3.8, 5.2, CAST, count=16, along='w')
+m.hoop('x', 12, 11.6, 12.8, metal=CAST, grow=0.4)
+m.box((6.4, 5.6, 1.6), (10.2, 9.8, 2.2), 'mech_cast_boards')
+m.box((8, 7.5, 1.1), (9, 8.5, 1.6), Beam(IRON, 'z'))
+m.save()
+facing_states('ball_mill', toward_player=True)
+item_from_block('ball_mill')
+
+# Shallow round tub: the sand settles in rings round the cone, brushes sweep it, the tail runs out at the notch.
+m = Shape('buddle', 'mech_wet_boards')
+m.disc('y', CENTRE, 14, 0, 2.6, 'mech_buddle_bed', 'mech_buddle_staves')
+m.tube('y', CENTRE, 16, 14, 0, 5, 'mech_oak_round', 'mech_buddle_staves', 'mech_buddle_staves')
+m.hoop('y', 16, 1.4, 2.6, grow=0.1, hollow=True)
+m.disc('y', CENTRE, 8, 2.6, 3.6, 'mech_buddle_bed', 'mech_black_sand')
+m.disc('y', CENTRE, 4, 3.6, 4.6, 'mech_black_sand', 'mech_black_sand')
+m.log('y', 4.6, 16, size=4, wood=OAK)
+m.hoop('y', 4, 10.6, 12)
+m.box((1.5, 7.5, 7.2), (14.5, 9, 8.8), Beam(DARK, 'x'))
+m.box((7.2, 9, 1.5), (8.8, 10.5, 14.5), Beam(DARK, 'z'))
+for x in (2, 12.5):
+    m.box((x, 3.2, 7.5), (x + 1.5, 7.5, 8.5), 'mech_canvas')
+for z in (2, 12.5):
+    m.box((7.5, 3.2, z), (8.5, 9, z + 1.5), 'mech_canvas')
+m.box((6, 2, -0.6), (10, 3, 0.4), Boards('mech_wet_boards', 'z'))
+m.box((6.5, 3, -0.8), (9.5, 3.4, 1.05), 'mech_pale_sand')
+m.save()
+facing_states('buddle', toward_player=True)
+item_from_block('buddle')
+
+# Hutch in two halves: ore on a copper sieve in front, the plunger that heaves the water behind.
+m = Shape('ore_jig', 'mech_oak_boards')
+for z in (1, 13.5):
+    m.box((1, 0.5, z), (15, 11, z + 1.5), Boards('mech_wet_boards', 'x'))
+for x in (1, 13.5):
+    m.box((x, 0, 2.5), (x + 1.5, 11, 13.5), Boards('mech_wet_boards', 'z'))
+m.box((2.5, 1, 9), (13.5, 11, 10), Boards('mech_wet_boards', 'x'))
+for x in (0.5, 13.5):
+    for z in (0.5, 13.5):
+        m.box((x, 0, z), (x + 2, 12, z + 2), Beam(OAK, 'y'))
+m.box((2.5, 7, 2.5), (13.5, 10, 9), 'mech_jig_bed', skip=ONLY_UP)
+m.box((2.5, 7, 10), (13.5, 9, 13.5), 'mech_water', skip=ONLY_UP)
+m.box((3.5, 7.5, 10.4), (12.5, 9.5, 13.1), Boards('mech_dark_boards', 'x'))
+m.box((7, 9.5, 11), (9, 16, 12.5), Beam(IRON, 'y'))
+for x in (0.7, 13.8):
+    m.box((x, 12, 6), (x + 1.5, 16, 8), Beam(OAK, 'y'))
+    m.box((x, 10.95, 2.5), (x + 1.5, 12, 13.5), Beam(OAK, 'z'))
+m.box((2.2, 14, 6.2), (13.8, 15.5, 7.8), Beam(IRON, 'x'))
+m.box((7.2, 13.7, 3), (8.8, 15.2, 13), Beam(OAK, 'z'))
+m.box((5.5, 4, 0.2), (10.5, 5, 1), Beam(DARK, 'x'))
+m.box((6, 5, 0.4), (10, 8.5, 1), Boards('mech_dark_boards', 'y'))
+m.save()
+facing_states('ore_jig', toward_player=True)
+item_from_block('ore_jig')
+
+# Riffled deck on rocking legs: ore fans out from the feed box into bands, the head motion sits at the left end.
+m = Shape('shaking_table', 'mech_oak_boards')
+for x in (4, 13):
+    for z in (2, 12):
+        m.box((x, 0, z), (x + 2, 7, z + 2), Beam(OAK, 'y'))
+    m.box((x + 0.3, 4, 4), (x + 1.7, 5.5, 12), Beam(OAK, 'z'))
+m.box((3, 7, 1.5), (16, 8.4, 14.5), Boards('mech_oak_boards', 'x'))
+m.box((3, 8.4, 1.5), (16, 9.4, 14.5), 'mech_table_deck', faces={
+    'north': Beam(OAK, 'x'), 'south': Beam(OAK, 'x'), 'east': Beam(OAK, 'z'), 'west': Beam(OAK, 'z')})
+m.box((3, 9.4, 13.5), (16, 11, 14.5), Beam(OAK, 'x'))
+for i, z in enumerate((3, 5, 7, 9, 11)):
+    m.box((3.5, 9.4, z), (7.5 + 1.7 * i, 9.9, z + 0.6), Beam(DARK, 'x'))
+m.box((3.5, 9.4, 11.8), (6.5, 12.4, 13.4), Beam(OAK, 'x'))
+m.box((3.8, 12.4, 12.1), (6.2, 12.6, 13.1), 'mech_ore')
+m.box((3, 4.6, 0), (16, 5.4, 1.6), Boards('mech_wet_boards', 'x'))
+m.box((3, 5.4, 0), (16, 6.8, 0.5), Beam(WET, 'x'))
+m.box((0, 0, 4), (3, 5, 12), 'mech_cast_boards')
+m.disc('x', CENTRE, 8, 0.4, 2, 'mech_flange', Band(CAST, 'x'))
+m.log('x', 0, 0.4, size=4, wood=IRON)
+m.box((2, 7.2, 9), (4, 8.2, 10), Beam(IRON, 'x'))
+m.save()
+facing_states('shaking_table', toward_player=True)
+item_from_block('shaking_table')
+
+# Cell brimming with mineral froth, impeller hung from a bridge, froth lip and launder in front.
+m = Shape('flotation_cell', 'mech_oak_boards')
+m.box((1, 0.4, 3), (15, 1.5, 15), Boards('mech_dark_boards', 'x'))
+m.box((1, 1.5, 3), (15, 11, 4.5), Boards('mech_oak_boards', 'x'))
+m.box((1, 1.5, 13.5), (15, 12.5, 15), Boards('mech_oak_boards', 'x'))
+for x in (1, 13.5):
+    m.box((x, 1.5, 4.5), (x + 1.5, 12.5, 13.5), Boards('mech_oak_boards', 'z'))
+for x in (0.5, 13.7):
+    for z in (2.7, 13.5):
+        m.box((x, 0, z), (x + 1.8, 13, z + 1.8), Beam(DARK, 'y'))
+m.box((2.5, 9, 4.5), (13.5, 11.6, 13.5), 'mech_froth')
+for a, b in (((3, 11.6, 5), (6, 12.6, 8)), ((9, 11.6, 9.5), (12.5, 13, 13)), ((8.5, 11.6, 4.5), (11.5, 12.3, 6.5)), ((3.5, 11.6, 10), (6, 12.3, 12.5))):
+    m.box(a, b, Shift('mech_froth', 3, 2))
+m.box((3, 9.5, 2.4), (13, 11.8, 4.5), Shift('mech_froth', 1, 5))
+m.box((4, 6.4, 2.3), (6, 9.5, 3), Shift('mech_froth', 7, 3))
+m.box((9.5, 7.4, 2.3), (11.5, 9.5, 3), Shift('mech_froth', 2, 9))
+m.box((1, 3, 0.4), (15, 4, 3), Boards('mech_wet_boards', 'x'))
+m.box((1, 4, 0.4), (15, 6.4, 1.2), Beam(WET, 'x'))
+for x in (1, 14.2):
+    m.box((x, 4, 1.2), (x + 0.8, 6.4, 3), Beam(WET, 'z'))
+m.box((1.8, 4, 1.2), (14.2, 5.4, 3), Shift('mech_froth', 0, 8), skip=ONLY_UP)
+for x in (1, 13.5):
+    m.box((x, 12.5, 7), (x + 1.5, 14, 11), Beam(OAK, 'z'))
+m.box((0.5, 14, 7.5), (15.5, 15.6, 10.5), Beam(OAK, 'x'))
+m.log('y', 10, 16, size=4, wood=IRON, centre=(8, 8))
+m.save()
+facing_states('flotation_cell', toward_player=True)
+item_from_block('flotation_cell')
+
+# Copper-wound drum under a feed hopper; magnetic grains leave on one chute, the rest on the other.
+m = Shape('magnetic_separator', 'mech_iron_boards')
+for x in (0, 14):
+    m.box((x, 0, 2), (x + 2, 11, 14), 'mech_iron_boards')
+m.box((2, 0, 2), (14, 1.5, 14), 'mech_iron_boards')
+m.disc('x', CENTRE, 10, 2, 14, 'mech_iron_round', Coil('mech_copper_coil', 'x'))
+for x in (2, 7.4, 12.8):
+    m.hoop('x', 10, x, x + 1.2, metal=CAST, grow=0.35)
+m.log('x', -0.2, 16.2, size=4, wood=IRON)
+for z, angle in ((3.5, 22.5), (11.5, -22.5)):
+    m.box((2, 11, z), (14, 16.4, z + 1), 'mech_iron_boards', rot=('x', angle * -1, (8, 11.5, z + 0.5)))
+for x in (1.4, 13.6):
+    m.box((x, 11, 2.6), (x + 1, 15.6, 13.4), 'mech_iron_boards')
+m.box((2.4, 12.6, 4), (13.6, 13.6, 12), 'mech_ore', skip=ONLY_UP)
+for x, load in ((2, 'mech_black_sand'), (8.6, 'mech_pale_sand')):
+    m.box((x, 1.5, -0.4), (x + 5.4, 2.5, 5), 'mech_iron_boards')
+    for side in (0, 4.7):
+        m.box((x + side, 2.5, -0.4), (x + side + 0.7, 4, 4), Beam(CAST, 'z'))
+    m.box((x + 0.7, 2.5, 0.2), (x + 4.7, 3.4, 5), load)
+m.save()
+facing_states('magnetic_separator')
+item_from_block('magnetic_separator')
 
 # ---- recipes
 shaped('ore_sorting_table', ['PPP', 'S S'], {'P': '#minecraft:planks', 'S': 'minecraft:stick'})
