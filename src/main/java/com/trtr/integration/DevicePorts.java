@@ -24,6 +24,7 @@ public final class DevicePorts {
         port(event, ChemWorksModule.SULFUR_BURNER_ENTITY.get());
         port(event, ChemWorksModule.LEAD_CHAMBER_ENTITY.get());
         port(event, ChemWorksModule.CARBONATING_TOWER_ENTITY.get());
+        port(event, ChemWorksModule.BLEACH_CHAMBER_ENTITY.get());
         port(event, com.trtr.fluid.FluidModule.VESSEL.get());
     }
 

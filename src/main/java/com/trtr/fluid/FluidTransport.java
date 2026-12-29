@@ -32,16 +32,18 @@ public final class FluidTransport {
 
     /**
      * 从这个端点（容器，或别的模块实现了 {@link LiquidPort} 的设备）往外送一秒的量。返回实际送出的 mB。
-     * 够得着的去处按从低到高排；最低的那个不认这种液体（{@link LiquidPort#fill} 返回 0）就换下一个。
+     * 够得着的去处按从低到高排，先灌最低的；它不认这种液体（{@link LiquidPort#fill} 返回 0）或者装不完这一秒的量，
+     * 剩下的接着送给下一个——一秒里送出的总量不超过各条路上最细那一段的流量。
      */
     public static double push(LiquidPort source) {
         Level level = source.getLevel();
         if (level == null || source.outflowMb() < 1e-6) {
             return 0;
         }
+        double sent = 0;
         for (Route route : find(level, source)) {
             LiquidPort destination = route.destination();
-            double amount = Math.min(route.last().rate(), Math.min(source.outflowMb(), destination.freeMb()));
+            double amount = Math.min(route.last().rate() - sent, Math.min(source.outflowMb(), destination.freeMb()));
             if (amount <= 1e-6) {
                 continue;
             }
@@ -51,7 +53,7 @@ public final class FluidTransport {
                         && MaterialCompatibility.rating(pipe.material(), portion) == MaterialCompatibility.Rating.FAIL) {
                     level.destroyBlock(node.pos(), false);
                     source.drain(amount);
-                    return amount;
+                    return sent + amount;
                 }
             }
             double accepted = destination.fill(portion);
@@ -59,12 +61,12 @@ public final class FluidTransport {
                 continue;
             }
             source.drain(accepted);
+            sent += accepted;
             if (route.last().pump() != null) {
                 route.last().pump().noteHead(destination.getBlockPos().getY() - source.getBlockPos().getY());
             }
-            return accepted;
         }
-        return 0;
+        return sent;
     }
 
     private static List<Route> find(Level level, LiquidPort source) {

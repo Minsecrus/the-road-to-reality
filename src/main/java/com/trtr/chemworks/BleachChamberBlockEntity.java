@@ -26,12 +26,14 @@ import net.minecraft.world.level.block.state.BlockState;
  * 石灰用光或室温太高时氯气收不住，往低处漏——氯是第一种会主动杀人的产品。
  */
 public class BleachChamberBlockEntity extends BlockEntity
-        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver {
+        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver, com.trtr.fluid.ItemPort.Device {
     public static final double CHLORINE_CAP_MOL = 40;
     /** 每秒转化的"反应次数"上限。 */
     public static final double RATE_PER_SECOND = 1;
     /** 收不住的氯每秒漏出的比例。 */
     public static final double LEAK_FRACTION = 0.25;
+    /** 漏斗往里添熟石灰，摊到这么多 mol 为止。 */
+    public static final double LIME_HOPPER_MOL = 40;
 
     private double temperature = Heat.AMBIENT_K;
     private double lime;
@@ -67,6 +69,34 @@ public class BleachChamberBlockEntity extends BlockEntity
         chlorine += taken;
         setChanged();
         return gas.plus(FluidSubstances.CHLORINE, -taken);
+    }
+
+    /** 漏斗口：只收熟石灰。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        double added = one.is(LimeModule.SLAKED_LIME.get()) ? Compositions.of(one).amountOf(TRTRSubstances.CALCIUM_HYDROXIDE) : 0;
+        if (added <= 0 || lime + added > LIME_HOPPER_MOL + 1e-9) {
+            return false;
+        }
+        if (!simulate) {
+            lime += added;
+            setChanged();
+        }
+        return true;
+    }
+
+    /** 漏斗口：攒够整件的漂白粉。 */
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        int items = Math.min(max, (int) Math.floor(powder / SodaRules.BLEACH_MOL + 1e-9));
+        if (items <= 0) {
+            return ItemStack.EMPTY;
+        }
+        if (!simulate) {
+            powder -= items * SodaRules.BLEACH_MOL;
+            setChanged();
+        }
+        return new ItemStack(ChemWorksModule.BLEACHING_POWDER.get(), items);
     }
 
     @Override

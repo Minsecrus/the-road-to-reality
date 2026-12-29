@@ -57,7 +57,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 少了多出的电压耗在电阻上，多了一个也不通电。没料可电解的槽被短接，不算在槽组里。
  * 额定电流潜行空手右键调节，整组一起改。
  */
-public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode.CellGroup {
+public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode.CellGroup, com.trtr.fluid.LiquidPort.Gate {
     public enum Kind {
         /** 一块是 20 只小槽串联（6 V），18 块吃满母线。 */
         COPPER_REFINING(Process.COPPER_REFINING, 20),
@@ -165,6 +165,24 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     /** 阳极气体（氧、氯、二氧化碳）的出口：右手边。 */
     public BlockPos anodeOutlet() {
         return worldPosition.relative(facing().getCounterClockWise());
+    }
+
+    /**
+     * 管道化（docs/027 LiquidPort.Gate）：还有料可电解时，下面的容器不往管道里放液；
+     * 电解完了（隔膜槽转化到一半、电积锌的锌出尽……）废液才放走，新液随之进来。
+     */
+    @Override
+    public boolean holdsLiquor(VesselBlockEntity vessel) {
+        return !kind().molten() && ready();
+    }
+
+    /** 汞阴极槽的解汞器：槽背面那一格是流体容器时，纯烧碱直接落进去（有水就溶成碱液，可以接管道）。 */
+    private void dischargeCaustic() {
+        if (caustic > 1e-9 && level != null
+                && level.getBlockEntity(worldPosition.relative(facing().getOpposite())) instanceof VesselBlockEntity soda) {
+            soda.addSolids(Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_HYDROXIDE, caustic));
+            caustic = 0;
+        }
     }
 
     // ---- can this cell pass current right now?
@@ -319,6 +337,7 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
                 if (!step.ran()) return false;
                 vessel.setSolution(step.brine());
                 caustic += step.causticMol();
+                dischargeCaustic();
                 mercury = Math.max(0, mercury - step.mercuryLost());
                 vent(cathodeOutlet(), step.cathodeGas());
                 vent(anodeOutlet(), step.anodeGas());

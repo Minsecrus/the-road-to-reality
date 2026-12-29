@@ -460,6 +460,181 @@ public class PipingGameTests {
         return total;
     }
 
+    // —— 氯碱 ——
+
+    private static com.trtr.electric.CellBlockEntity cell(GameTestHelper helper, BlockPos pos, Block block) {
+        com.trtr.electric.CellBlockEntity cell = put(helper, pos, block);
+        cell.setRating(com.trtr.electric.CellBlockEntity.RATINGS.length - 1);
+        return cell;
+    }
+
+    /**
+     * 三只隔膜槽排成一列，各架在一只釉陶罐上：盐水从高位木桶沿陶管自流进罐，转化到一半槽子才松手，
+     * 碱液流进低处的陶缸，新盐水随之补上。氢沿东侧的气管进储气柜；氯沿西侧的气管进漂白粉室，
+     * 室上的漏斗添熟石灰，室下的漏斗接漂白粉，室收不下的氯进另一只储气柜。每槽 1000 A，跑 10 分钟。
+     */
+    @GameTest(template = PLANT, timeoutTicks = 400)
+    public static void chlorAlkaliLineTakesBrineAndGivesLiquorHydrogenAndBleach(GameTestHelper helper) {
+        BlockPos brinePos = new BlockPos(6, 5, 4);
+        List<BlockPos> liquorVats = List.of(new BlockPos(3, 1, 7), new BlockPos(2, 1, 6), new BlockPos(4, 1, 6));
+        BlockPos chamberPos = new BlockPos(3, 3, 2);
+        List<BlockPos> cells = List.of(new BlockPos(4, 3, 3), new BlockPos(4, 3, 4), new BlockPos(4, 3, 5));
+        List<BlockPos> jars = cells.stream().map(BlockPos::below).toList();
+
+        VesselBlockEntity brine = vessel(helper, brinePos, VesselKind.LARGE_BARREL);
+        brine.setSolution(Solution.of(8000, FluidSubstances.SODIUM_CHLORIDE, 40));
+        line(helper, FluidModule.CERAMIC_PIPE.get(), new BlockPos(6, 4, 4), new BlockPos(6, 3, 4), new BlockPos(6, 2, 4),
+                new BlockPos(5, 2, 4), new BlockPos(5, 2, 3), new BlockPos(5, 2, 5));
+        for (BlockPos pos : cells) {
+            vessel(helper, pos.below(), VesselKind.GLAZED_JAR);
+            cell(helper, pos, com.trtr.electric.ElectricModule.DIAPHRAGM_CELL.get());
+            helper.setBlock(pos.east(), FluidModule.GAS_PIPE.get());
+            helper.setBlock(pos.west(), FluidModule.GAS_PIPE.get());
+        }
+        line(helper, FluidModule.CERAMIC_PIPE.get(), new BlockPos(3, 2, 3), new BlockPos(3, 2, 4), new BlockPos(3, 2, 5),
+                new BlockPos(3, 2, 6), new BlockPos(3, 1, 6));
+        for (BlockPos pos : liquorVats) {
+            vessel(helper, pos, VesselKind.STONEWARE_VAT);
+        }
+        GasHolderBlockEntity hydrogen = put(helper, new BlockPos(5, 3, 2), FluidModule.GAS_HOLDER.get());
+        com.trtr.chemworks.BleachChamberBlockEntity chamber = put(helper, chamberPos, ChemWorksModule.BLEACH_CHAMBER.get());
+        GasHolderBlockEntity chlorine = put(helper, new BlockPos(2, 3, 3), FluidModule.GAS_HOLDER.get());
+        HopperBlockEntity lime = hopper(helper, chamberPos.above(), Direction.DOWN, new ItemStack(com.trtr.lime.LimeModule.SLAKED_LIME.get(), 4));
+        HopperBlockEntity bleach = hopper(helper, chamberPos.below(), Direction.DOWN);
+
+        List<BlockPos> wet = new java.util.ArrayList<>(jars);
+        wet.add(brinePos);
+        wet.addAll(liquorVats);
+        Mixture ventedBefore = vented;
+        java.util.function.ToDoubleFunction<Element> total = element -> atoms(helper, wet, element)
+                + atoms(hydrogen.gas(), element) + atoms(chlorine.gas(), element) + atoms(lime, element) + atoms(bleach, element)
+                + (element == Element.CL ? 2 * chamber.chlorine() + 4 * chamber.powder() : 0)
+                + (element == Element.CA ? chamber.lime() + 2 * chamber.powder() : 0)
+                + atoms(minus(vented, ventedBefore), element);
+        Element[] tracked = {Element.NA, Element.CL, Element.CA};
+        double[] before = new double[tracked.length];
+        for (int i = 0; i < tracked.length; i++) {
+            before[i] = total.applyAsDouble(tracked[i]);
+        }
+
+        double atHalf = 0;
+        int seconds = 600;
+        for (int second = 1; second <= seconds; second++) {
+            step(helper, chamberPos.above());
+            step(helper, brinePos);
+            for (BlockPos pos : cells) {
+                com.trtr.electric.CellBlockEntity cell = helper.getBlockEntity(pos);
+                cell.electrolyse(cell.ratedAmperes(), 1);
+                step(helper, pos.below());
+            }
+            step(helper, chamberPos);
+            step(helper, chamberPos.below());
+            if (second == seconds / 2) {
+                atHalf = amount(helper, liquorVats, FluidSubstances.SODIUM_HYDROXIDE);
+            }
+        }
+        double caustic = amount(helper, liquorVats, FluidSubstances.SODIUM_HYDROXIDE);
+        double salt = amount(helper, liquorVats, FluidSubstances.SODIUM_CHLORIDE);
+        helper.assertTrue(atHalf > 1, "Caustic liquor reaches the vat in the first five minutes: " + atHalf);
+        helper.assertTrue(caustic - atHalf > 1.5, "and keeps running in the next five: " + (caustic - atHalf));
+        near(helper, caustic, salt, 0.02 * caustic, "A diaphragm cell lets its liquor go at half conversion");
+        helper.assertTrue(brine.volumeMb() < 8000 - 1500 && brine.volumeMb() > 0, "Fresh brine follows by gravity: " + brine.volumeMb());
+        double causticEverywhere = amount(helper, wet, FluidSubstances.SODIUM_HYDROXIDE);
+        double flatOut = 3 * seconds * com.trtr.process.Electrolysis.electronMol(1000, 1);
+        helper.assertTrue(causticEverywhere > 0.95 * flatOut && causticEverywhere <= flatOut + 1e-6,
+                "Three cells at 1000 A hardly ever wait for brine: " + causticEverywhere + " of " + flatOut);
+        near(helper, causticEverywhere / 2, hydrogen.gas().amountOf(TRTRSubstances.HYDROGEN), 1e-6, "Hydrogen is all in its holder");
+        helper.assertTrue(hydrogen.gas().components().size() == 1, "and nothing else is: " + hydrogen.gas().asMap());
+        helper.assertTrue(count(bleach, ChemWorksModule.BLEACHING_POWDER.get()) >= 2, "Bleaching powder drops into the hopper");
+        helper.assertTrue(count(lime, com.trtr.lime.LimeModule.SLAKED_LIME.get()) < 4, "The hopper spreads the lime");
+        near(helper, 0, atoms(minus(vented, ventedBefore), Element.CL), 1e-9, "No chlorine gets loose");
+        for (int i = 0; i < tracked.length; i++) {
+            near(helper, before[i], total.applyAsDouble(tracked[i]), 1e-6 * before[i], tracked[i] + " balance");
+        }
+        helper.succeed();
+    }
+
+    /**
+     * 汞阴极槽：盐水自流进槽下的罐，出尽了盐的淡盐水才放走；纯烧碱落进槽背面的解汞缸（缸里的水是管道送来的），成碱液。
+     * 电解水的槽：碱液留在罐里不放，耗掉的水由管道补上，氢、氧各走各的气管。
+     */
+    @GameTest(template = PLANT, timeoutTicks = 400)
+    public static void mercuryCellAndWaterElectrolyserKeepOrReleaseTheirLiquor(GameTestHelper helper) {
+        BlockPos cellPos = new BlockPos(4, 3, 4);
+        BlockPos brinePos = new BlockPos(6, 5, 4);
+        BlockPos sodaPos = cellPos.south();
+        BlockPos waterPos = new BlockPos(4, 5, 6);
+        BlockPos spentPos = new BlockPos(2, 1, 4);
+        VesselBlockEntity jar = vessel(helper, cellPos.below(), VesselKind.GLAZED_JAR);
+        com.trtr.electric.CellBlockEntity mercury = cell(helper, cellPos, com.trtr.electric.ElectricModule.MERCURY_CELL.get());
+        mercury.addMercury(2);
+        VesselBlockEntity brine = vessel(helper, brinePos, VesselKind.LARGE_BARREL);
+        brine.setSolution(Solution.of(4000, FluidSubstances.SODIUM_CHLORIDE, 20));
+        line(helper, FluidModule.CERAMIC_PIPE.get(), brinePos.below(), brinePos.below(2), brinePos.below(3), new BlockPos(5, 2, 4));
+        line(helper, FluidModule.CERAMIC_PIPE.get(), new BlockPos(3, 2, 4), new BlockPos(3, 1, 4));
+        VesselBlockEntity spent = vessel(helper, spentPos, VesselKind.STONEWARE_VAT);
+        VesselBlockEntity soda = vessel(helper, sodaPos, VesselKind.STONEWARE_VAT);
+        VesselBlockEntity water = vessel(helper, waterPos, VesselKind.WOODEN_BUCKET);
+        water.setSolution(Solution.water(1000));
+        line(helper, FluidModule.WOODEN_TROUGH.get(), waterPos.north(), waterPos.north().below());
+        GasHolderBlockEntity hydrogen = put(helper, cellPos.east(), FluidModule.GAS_HOLDER.get());
+        GasHolderBlockEntity chlorine = put(helper, cellPos.west(), FluidModule.GAS_HOLDER.get());
+
+        for (int second = 0; second < 30; second++) {
+            step(helper, waterPos);
+            step(helper, brinePos);
+        }
+        near(helper, 1000, soda.volumeMb(), 1e-6, "The trough fills the soda box with water");
+        near(helper, 250, jar.volumeMb(), 1e-6, "and the pipe fills the cell jar with brine");
+        int seconds = 420;
+        for (int second = 0; second < seconds; second++) {
+            step(helper, brinePos);
+            mercury.electrolyse(mercury.ratedAmperes(), 1);
+            step(helper, cellPos.below());
+            step(helper, sodaPos);
+            helper.assertTrue(mercury.causticMol() == 0, "Caustic never piles up in the cell");
+        }
+        double made = atoms(soda, Element.NA);
+        near(helper, seconds * com.trtr.process.Electrolysis.electronMol(1000, 1), made, 0.02 * made, "Caustic falls into the soda box all the while");
+        near(helper, made, soda.solution().solutes().amountOf(FluidSubstances.SODIUM_HYDROXIDE), 1e-6, "and dissolves to lye");
+        near(helper, 0, atoms(soda, Element.CL), 1e-9, "with no salt in it");
+        near(helper, made / 2, hydrogen.gas().amountOf(TRTRSubstances.HYDROGEN), 1e-6, "Hydrogen to the left");
+        near(helper, made / 2, chlorine.gas().amountOf(FluidSubstances.CHLORINE), 1e-6, "chlorine to the right");
+        helper.assertTrue(spent.volumeMb() > 200, "Brine with its salt taken out runs to the low vat: " + spent.volumeMb());
+        near(helper, 0, atoms(spent, Element.NA), 0.02, "and it really is spent");
+        near(helper, 20, atoms(brine, Element.NA) + atoms(jar, Element.NA) + atoms(spent, Element.NA) + made, 1e-6, "Sodium balance");
+        near(helper, 2 - made * com.trtr.process.Electrolysis.MERCURY_LOSS_PER_MOL, mercury.mercuryMol(), 1e-9, "Mercury goes with the caustic");
+
+        // 电解水：碱液不走，水自己补
+        BlockPos waterCellPos = new BlockPos(10, 3, 4);
+        VesselBlockEntity lyeJar = vessel(helper, waterCellPos.below(), VesselKind.GLAZED_JAR);
+        lyeJar.setSolution(Solution.of(240, FluidSubstances.POTASSIUM_HYDROXIDE, 0.5));
+        com.trtr.electric.CellBlockEntity splitter = cell(helper, waterCellPos, com.trtr.electric.ElectricModule.WATER_ELECTROLYSER.get());
+        VesselBlockEntity feed = vessel(helper, new BlockPos(12, 4, 4), VesselKind.WOODEN_BUCKET);
+        feed.setSolution(Solution.water(1000));
+        line(helper, FluidModule.CERAMIC_PIPE.get(), new BlockPos(12, 3, 4), new BlockPos(12, 2, 4), new BlockPos(11, 2, 4));
+        line(helper, FluidModule.CERAMIC_PIPE.get(), new BlockPos(9, 2, 4), new BlockPos(9, 1, 4));
+        VesselBlockEntity low = vessel(helper, new BlockPos(8, 1, 4), VesselKind.STONEWARE_VAT);
+        line(helper, FluidModule.GAS_PIPE.get(), waterCellPos.east(), waterCellPos.east().north(), waterCellPos.west(), waterCellPos.west().north());
+        GasHolderBlockEntity light = put(helper, waterCellPos.east().north().north(), FluidModule.GAS_HOLDER.get());
+        GasHolderBlockEntity heavy = put(helper, waterCellPos.west().north().north(), FluidModule.GAS_HOLDER.get());
+        double waterBefore = atoms(feed, Element.H) + atoms(lyeJar, Element.H);
+        for (int second = 0; second < 300; second++) {
+            step(helper, new BlockPos(12, 4, 4));
+            splitter.electrolyse(splitter.ratedAmperes(), 1);
+            step(helper, waterCellPos.below());
+        }
+        helper.assertTrue(low.solution().isEmpty(), "A working water cell keeps its lye");
+        near(helper, 0.5, lyeJar.solution().solutes().amountOf(FluidSubstances.POTASSIUM_HYDROXIDE), 1e-9, "all of it");
+        double split = 300 * com.trtr.process.Electrolysis.electronMol(1000, 1) / 2;
+        near(helper, split, light.gas().amountOf(TRTRSubstances.HYDROGEN), 1e-6, "Hydrogen down one pipe");
+        near(helper, split / 2, heavy.gas().amountOf(TRTRSubstances.OXYGEN), 1e-6, "oxygen down the other");
+        helper.assertTrue(feed.volumeMb() < 1000 - 10, "The pipe tops the jar up with water: " + feed.volumeMb());
+        near(helper, waterBefore, atoms(feed, Element.H) + atoms(lyeJar, Element.H) + 2 * light.gas().amountOf(TRTRSubstances.HYDROGEN),
+                1e-6, "Hydrogen balance");
+        helper.succeed();
+    }
+
     // —— 容器的漏斗口、甑的出液 ——
 
     /** 漏斗往浸出槽里添盐（沉底的不超过上限），结晶池下面的漏斗接走晶体；浸出槽里没溶完的料不让接走。 */
