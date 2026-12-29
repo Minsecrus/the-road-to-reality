@@ -10,7 +10,7 @@ A device sprite is an elevation: the machine seen straight on from the front, fr
 at one pixel per model unit. Row r shows height 16 - r, so what the model puts at y 12..13 is painted in row 3.
 Front columns count from the viewer's left. Side columns run front to back only for the kiln and the sulfur
 burner; the other sides are symmetrical. The boxes are listed in scripts/generate_m4b_chemworks_data.py;
-look at the result with scripts/preview_chem_models.py.
+look at the result with scripts/render_models.py.
 Only the sulfur burner has a block state for its fire, so no other machine may look lit, full or running. The two
 recovery towers keep no contents at all and always show their acid.
 """

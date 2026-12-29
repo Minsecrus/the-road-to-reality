@@ -2,9 +2,9 @@
 
 Woodworking-bench recipes live in code (com.trtr.power.WoodworkingRecipes); only the handful of
 hand-crafting recipes are data. Block models are built with
-scripts/mech_shapes.py; their textures come from scripts/paint_upgrade_mech_textures.py.
+scripts/model_kit/mech.py; their textures come from scripts/paint_upgrade_mech_textures.py.
 """
-from mech_shapes import (At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, key, states, variant)
+from model_kit.mech import (At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, key, states, variant)
 from trtr_gen import drops_self, item_model, lang, shaped, shapeless, tag, unlock
 
 OAK, DARK, WET, IRON, CAST = 'mech_oak', 'mech_dark', 'mech_wet', 'mech_iron', 'mech_cast'

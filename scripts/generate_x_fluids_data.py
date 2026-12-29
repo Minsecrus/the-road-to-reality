@@ -2,11 +2,11 @@
 handling, sensors.
 
 Recipes, models, loot, tags and translations of the `fluids` module (com.trtr.fluid). Geometry comes from
-world_model_kit.py, textures from paint_upgrade_world_textures.py (which lists the regions used in the UVs below).
+model_kit/world.py, textures from paint_upgrade_world_textures.py (which lists the regions used in the UVs below).
 """
 from trtr_gen import block_loot, drops_self, item_model, lang, liquid_levels, overlay_states, product_item_model, shaped, \
     shapeless, split_states, surface_model, tag, unlock, write
-from world_model_kit import CUTOUT, FACING_ANY, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, \
+from model_kit.world import CUTOUT, FACING_ANY, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, \
     multipart, one_state, plane, ring, round_ring, round_solid, variants
 
 SURVIVES = [{'condition': 'minecraft:survives_explosion'}]

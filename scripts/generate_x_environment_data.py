@@ -1,7 +1,7 @@
 """Environment module (docs/018 pollution and environment, docs/015 consequences): treatment ponds, waste blocks,
 waste-utilisation recipes, pollution tags, translations."""
 from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, tag, unlock, write
-from world_model_kit import block_item, block_model, cuboid, one_state, ring, variants
+from model_kit.world import block_item, block_model, cuboid, one_state, ring, variants
 
 
 def cube(name, textures=None):

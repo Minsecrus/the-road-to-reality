@@ -2,7 +2,7 @@
 
 Recipes, models, loot, tags and translations of the `leadsilver` module (com.trtr.leadsilver).
 """
-from model_kit import Model, Solid, facing_states, masonry, plain_states
+from model_kit.fire import Model, Solid, facing_states, masonry, plain_states
 from trtr_gen import block_item_model, drops_self, item_model, lang, overlay_states, shaped, surface_model, tag, unlock, write
 
 ITEMS = ['lead_ingot', 'crude_lead', 'lead_sheet', 'solder', 'liquation_cake', 'silver_button', 'silver_ingot',

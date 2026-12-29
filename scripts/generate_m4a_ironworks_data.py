@@ -6,7 +6,7 @@ content in com.trtr.ironworks. Textures are not painted here: this script writes
 from pathlib import Path
 
 import ironworks_models
-from model_kit import item_looks
+from model_kit.fire import item_looks
 from trtr_gen import (block_item_model, block_loot, drops_self, item_model, lang, pool, shaped, shapeless,
                       state_is, tag, unlock, write)
 
@@ -69,7 +69,7 @@ BLOCKS = {
 ironworks_models.build()
 
 # ---- looks (docs/033): parts laid over the models above by extra block-state properties.
-from model_kit import Model  # noqa: E402
+from model_kit.fire import Model  # noqa: E402
 from trtr_gen import overlay_states, surface_model  # noqa: E402
 
 # Boilers: the water standing in the gauge glass on the front (`fill`).

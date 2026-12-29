@@ -1,5 +1,5 @@
 """M2c rock breaking (docs/019 sections 1 and 2-roof): recipes, models, loot, tags, translations."""
-from mech_shapes import At, Beam, Boards, Coil, Shape, Shift, item_from_block, key, states, variant
+from model_kit.mech import At, Beam, Boards, Coil, Shape, Shift, item_from_block, key, states, variant
 from trtr_gen import block_loot, drops_self, item_model, lang, pool, shaped, shapeless, state_is, tag, unlock, write
 
 # ---- recipes

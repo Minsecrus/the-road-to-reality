@@ -4,7 +4,7 @@
 下列贴图尚未绘制，均为 16×16，路径相对 `src/main/resources/assets/trtr/textures/`。
 
 机器与传动件的方块贴图由 `scripts/paint_upgrade_mech_textures.py` 绘制（`block/mech_*`：木、铁等材料各一套梁、端面、板面，加各机器独有的面），
-模型由 `scripts/mech_shapes.py` 拼出并写明 UV。下面只列仍由 `scripts/paint_power_group_textures.py` 绘制的贴图。
+模型由 `scripts/model_kit/mech.py` 拼出并写明 UV。下面只列仍由 `scripts/paint_power_group_textures.py` 绘制的贴图。
 
 ## 物品
 

@@ -3,7 +3,7 @@
 Textures are not painted here; every texture path these models reference is listed in
 scripts/texture_requests/forge.md.
 """
-from model_kit import Model, Solid, facing_states, item_looks, masonry, plain_states
+from model_kit.fire import Model, Solid, facing_states, item_looks, masonry, plain_states
 from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
 
 KINDS = ['pickaxe', 'axe', 'shovel', 'hoe', 'knife', 'saw', 'file', 'chisel', 'hammer']

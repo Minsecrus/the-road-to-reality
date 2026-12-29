@@ -5,7 +5,7 @@ Every device of this module points its outlet away from the player: north is the
 meets it), south the operator side with doors, gauges and windows.
 """
 from trtr_gen import overlay_states
-from trtr_models import Model, block_states, held_model
+from model_kit.boxes import Model, block_states, held_model
 
 
 def outlet(m, depth=1, material='iron', texture='part/nozzle'):

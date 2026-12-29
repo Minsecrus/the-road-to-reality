@@ -5,7 +5,7 @@ Run:  python scripts/paint_electric_machine_textures.py
 Writes textures/block/part/*.png (material swatches, shared with the synthesis module), textures/block/<block>_<face>.png,
 and the previews scripts/_texture_inspect/atlas_electric_machines*.png.
 
-Faces are projected straight on (trtr_models.projected): on a side face row r shows the height 16 - r, on a top face
+Faces are projected straight on (model_kit.boxes.projected): on a side face row r shows the height 16 - r, on a top face
 column = x and row = z. The comments give the rows and columns each box of the model uses.
 """
 from __future__ import annotations

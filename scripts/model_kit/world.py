@@ -7,9 +7,9 @@ shows the pixels under its own position (what vanilla would derive), so a textur
 """
 from trtr_gen import FACES, write
 
+from .states import FACING_ANY, FACING_FLAT, apply, write_multipart, write_variants  # noqa: F401 (re-exported)
+
 NORMALS = {'up': (0, 1, 0), 'down': (0, -1, 0), 'north': (0, 0, -1), 'south': (0, 0, 1), 'east': (1, 0, 0), 'west': (-1, 0, 0)}
-FACING_ANY = {'north': {}, 'south': {'y': 180}, 'west': {'y': 270}, 'east': {'y': 90}, 'up': {'x': 270}, 'down': {'x': 90}}
-FACING_FLAT = {name: FACING_ANY[name] for name in ['north', 'east', 'south', 'west']}
 CUTOUT = 'minecraft:cutout'
 
 
@@ -164,8 +164,7 @@ def block_model(name, elements, textures, particle=None, render_type=None, extra
 
 def variants(name, table):
     """table: 'prop=value,...' -> (model name, rotation dict)."""
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {
-        key: {'model': f'trtr:block/{model}', **turn} for key, (model, turn) in table.items()}})
+    write_variants(name, {key: apply(model, **turn) for key, (model, turn) in table.items()})
 
 
 def one_state(name, model=None):
@@ -178,8 +177,7 @@ def facing_state(name, model=None, facings=None):
 
 def multipart(name, parts):
     """parts: (model name, rotation dict, when or None)."""
-    write(f'assets/trtr/blockstates/{name}.json', {'multipart': [
-        {**({'when': when} if when else {}), 'apply': {'model': f'trtr:block/{model}', **turn}} for model, turn, when in parts]})
+    write_multipart(name, [(apply(model, **turn), when) for model, turn, when in parts])
 
 
 # Item display for things much smaller or lower than a block: larger in the slot and in the hand.

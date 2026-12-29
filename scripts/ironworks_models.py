@@ -4,7 +4,7 @@ Furnace parts are wall blocks, flush with the masonry around them, with their mo
 built from its working parts. The front (north) is the side the operator stands on, or for the blower its outlet.
 `build()` writes every model and blockstate; the outlines in com.trtr.ironworks follow these shapes.
 """
-from model_kit import Model, Solid, facing_states, masonry, plain_states
+from model_kit.fire import Model, Solid, facing_states, masonry, plain_states
 from trtr_gen import write
 
 CAST, WROUGHT, PLATE, STEEL, BRIGHT = ('fire/cast_iron', 'fire/wrought_iron', 'fire/boiler_plate', 'fire/steel', 'fire/steel_bright')

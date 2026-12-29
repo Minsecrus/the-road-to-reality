@@ -1,5 +1,5 @@
 """M2 fire and copper (docs/012): recipes, models, loot, tags, worldgen, translations."""
-from model_kit import Model, Solid, facing_states, item_looks, masonry, plain_states
+from model_kit.fire import Model, Solid, facing_states, item_looks, masonry, plain_states
 from trtr_gen import (block_item_model, block_loot, box, drops_self, item_model, lang, pool, shaped, shapeless, state_is,
                       tag, unlock, write)
 

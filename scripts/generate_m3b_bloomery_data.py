@@ -1,5 +1,5 @@
 """M3b bloomery (docs/013 块炼铁): recipes, models, loot, tags, translations. Iron ores come from the geology module."""
-from model_kit import Model, Solid, facing_states, masonry
+from model_kit.fire import Model, Solid, facing_states, masonry
 from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
 
 # ---- recipes (all fit the 2x2 inventory grid)

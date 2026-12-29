@@ -1,11 +1,11 @@
 """Ore dressing (docs/019 三、选矿): recipes, models, loot, tags, translations.
 
 Separation rules live in code (com.trtr.process.Dressing / Roasting). Block models are built with
-scripts/mech_shapes.py; their textures come from scripts/paint_upgrade_mech_textures.py.
+scripts/model_kit/mech.py; their textures come from scripts/paint_upgrade_mech_textures.py.
 """
 import json
 
-from mech_shapes import (Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant)
+from model_kit.mech import (Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant)
 from trtr_gen import ROOT, drops_self, item_model, layered_item_model, shaped, shapeless, tag, unlock, write
 
 

@@ -6,7 +6,7 @@ from pathlib import Path
 
 from trtr_gen import block_loot, drops_self, item_model, lang, overlay_states, pool, shaped, shapeless, state_is, surface_model, \
     tag, unlock, write
-from world_model_kit import CUTOUT, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, flame, one_state, plane, ring, \
+from model_kit.world import CUTOUT, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, flame, one_state, plane, ring, \
     round_ring, round_solid, variants
 
 # ---------------------------------------------------------------------------------------------------------
@@ -117,7 +117,7 @@ BLOCKS = {
     'oil_lamp': ('油灯', 'Oil Lamp'), 'tallow_candle': ('脂烛', 'Tallow Candle'),
 }
 
-# Geometry from world_model_kit.py; every block texture below except the ones requested with tex() is painted by
+# Geometry from model_kit/world.py; every block texture below except the ones requested with tex() is painted by
 # paint_upgrade_world_textures.py, which lists the regions the UVs name. Machines face north.
 POLE = tex('meat_rack', 'Peeled pole wood, pale brown with knots; every pole, beam and handle of this module.').removeprefix('trtr:block/')
 

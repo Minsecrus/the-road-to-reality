@@ -6,7 +6,7 @@ cement items, formwork boards and concrete by `scripts/paint_metals_group_textur
 
 Device sprites are elevations: the machine seen straight on at one pixel per model unit, so row r shows height 16 - r.
 The model takes each face from the part of the elevation in front of it. Check changes with
-`python scripts/preview_chem_models.py`, which draws every model from two corners and verifies all references.
+`python scripts/render_models.py chemworks`, which draws every model from two corners and verifies all references.
 
 | Path | Description |
 |---|---|

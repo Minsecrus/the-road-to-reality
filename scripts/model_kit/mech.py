@@ -17,6 +17,8 @@ exactly, or as a ring of rotated segments (ring) when one must see through betwe
 """
 from trtr_gen import FACES, FACING_ROTATION, block_item_model, write
 
+from .states import apply, write_variants
+
 AXES = 'xyz'
 FACE_AXIS = {'down': 1, 'up': 1, 'north': 2, 'south': 2, 'west': 0, 'east': 0}
 # First texel row and height of the strip used for a beam of a given width.
@@ -372,17 +374,8 @@ class Shape:
 
 # ---- blockstates
 
-def variant(model, x=0, y=0):
-    result = {'model': f'trtr:block/{model}'}
-    if x:
-        result['x'] = x
-    if y:
-        result['y'] = y
-    return result
-
-
-def states(name, variants):
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': variants})
+variant = apply  # (model, x=0, y=0)
+states = write_variants  # (name, {key: variant})
 
 
 def key(properties):

@@ -6,7 +6,7 @@ the cathode (the operator's left hand) and west the anode. MachineBlock (dynamo,
 player: there the operator side is south.
 """
 from trtr_gen import write
-from trtr_models import Model, block_states, held_model
+from model_kit.boxes import Model, block_states, held_model
 
 
 def switchgear():

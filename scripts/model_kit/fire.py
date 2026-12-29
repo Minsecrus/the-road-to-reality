@@ -15,7 +15,9 @@ from __future__ import annotations
 
 import json
 
-from trtr_gen import FACING_ROTATION, ROOT, write
+from trtr_gen import ROOT, write
+
+from .states import apply, facing_variants, write_variants
 
 SIDES = {'n': 'north', 's': 'south', 'e': 'east', 'w': 'west', 'u': 'up', 'd': 'down'}
 AXES = {'x': 0, 'y': 1, 'z': 2}
@@ -417,18 +419,11 @@ def masonry(front: str, side: str, top: str, inner: str, back: str | None = None
 
 def facing_states(name: str, models: dict[str, str]) -> None:
     """models: the rest of the state key ('' or 'lit=true') -> model name. The models face north."""
-    states = {}
-    for rest, model in models.items():
-        for facing, rotation in FACING_ROTATION.items():
-            variant: dict = {'model': f'trtr:block/{model}'}
-            if rotation:
-                variant['y'] = rotation
-            states[f'facing={facing}' + (f',{rest}' if rest else '')] = variant
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': states})
+    facing_variants(name, models)
 
 
 def plain_states(name: str, models: dict[str, str]) -> None:
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {key: {'model': f'trtr:block/{model}'} for key, model in models.items()}})
+    write_variants(name, {key: apply(model) for key, model in models.items()})
 
 
 # ---- item models that change with the stack

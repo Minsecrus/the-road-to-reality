@@ -1,7 +1,7 @@
 """Settlers module (docs/021 sections 3-5; ADR-015): flags, work tag, charge sheet, coins, market stall,
 value seeds, trader goods, tags, recipes, translations."""
 from trtr_gen import drops_self, item_model, lang, shapeless, tag, unlock, write
-from world_model_kit import CUTOUT, block_item, block_model, cuboid, facing_state, plane, round_solid
+from model_kit.world import CUTOUT, block_item, block_model, cuboid, facing_state, plane, round_solid
 
 MC = 'minecraft:'
 

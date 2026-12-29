@@ -3,7 +3,7 @@
 Kiln, millstone and curing behaviour live in code (com.trtr.chemworks, com.trtr.process.CementRules).
 Textures are painted by scripts/paint_upgrade_chem_textures.py (devices, salts and products) and
 scripts/paint_metals_group_textures.py (cement items and concrete); the list with descriptions is
-scripts/texture_requests/chemworks.md. scripts/preview_chem_models.py draws the models without a client.
+scripts/texture_requests/chemworks.md. scripts/render_models.py draws the models without a client.
 The collision shapes in com.trtr.chemworks.DeviceShapes follow the geometry below.
 """
 from trtr_gen import (FACING_ROTATION, block_item_model, block_loot, drops_self, item_model, lang, liquid_levels, overlay_states, pool, running_states,

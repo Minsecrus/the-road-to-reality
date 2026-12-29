@@ -1,5 +1,5 @@
 """M3a lime and glass (docs/013): recipes, models, loot, tags, interim worldgen, translations."""
-from model_kit import Model, Solid, facing_states, item_looks, masonry, plain_states
+from model_kit.fire import Model, Solid, facing_states, item_looks, masonry, plain_states
 from trtr_gen import (block_item_model, block_loot, drops_self, ident, item, item_model, lang, pool,
                       shaped, shapeless, tag, unlock, write)
 

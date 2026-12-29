@@ -15,7 +15,9 @@ neoforge:composite whose children carry their own render_type, so glass is trans
 """
 import json
 
-from trtr_gen import FACING_ROTATION, ROOT, write
+from trtr_gen import ROOT, write
+
+from .states import apply, facing_variants, write_variants
 
 NAMES = {'n': 'north', 's': 'south', 'e': 'east', 'w': 'west', 'u': 'up', 'd': 'down'}
 LAYERS = ['solid', 'cutout', 'translucent']
@@ -172,12 +174,10 @@ class Model:
 
 def block_states(name, models, facing=True):
     """models: 'property=value' -> model name ('' when facing is the only property)."""
-    variants = {}
-    for state, model in models.items():
-        for side, turn in FACING_ROTATION.items() if facing else [(None, 0)]:
-            key = ','.join(part for part in (f'facing={side}' if side else '', state) if part)
-            variants[key] = {'model': f'trtr:block/{model}', **({'y': turn} if turn else {})}
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': variants})
+    if facing:
+        facing_variants(name, models)
+    else:
+        write_variants(name, {state: apply(model) for state, model in models.items()})
 
 
 def held_model(name, model=None, front='north'):

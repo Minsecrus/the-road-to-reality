@@ -1,5 +1,5 @@
 """Mine workings (docs/019 section 2: ventilation, drainage, haulage, lighting): recipes, models, loot, tags, translations."""
-from mech_shapes import At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant
+from model_kit.mech import At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant
 from trtr_gen import (block_loot, drops_self, item_model, lang, pool, shaped, shapeless, state_is, tag, unlock, write)
 
 # ---- recipes (2x2)
