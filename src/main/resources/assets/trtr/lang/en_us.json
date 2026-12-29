@@ -2308,5 +2308,15 @@
   "block.trtr.spent_wall_torch": "Spent Torch",
   "message.trtr.converter.cold": "Hot metal %s ingots · cold %s ingots · coke %s · bath %s K (freezes at %s K) · lining %s%%",
   "message.trtr.converter.frozen": "Too much cold metal: the heat has frozen (%s ingots); dig it out by hand",
-  "message.trtr.converter.dug_out": "Dug out %s pigs of frozen metal; the lining took the damage"
+  "message.trtr.converter.dug_out": "Dug out %s pigs of frozen metal; the lining took the damage",
+  "item.trtr.centrifugal_governor": "Centrifugal Governor",
+  "item.trtr.boiler_feed_pump": "Boiler Feed Pump",
+  "message.trtr.steam_engine.tripped": "Tripped on overspeed; reset it by hand",
+  "message.trtr.steam_engine.self_acting": "self-acting",
+  "message.trtr.steam_engine.governed": "governor · speed %s%%",
+  "message.trtr.steam_engine.hand_throttle": "hand throttle %s%% (sneak-click to change) · speed %s%%",
+  "message.trtr.boiler.feed_on": "feed pump running",
+  "message.trtr.boiler.feed_off": "feed pump idle",
+  "tooltip.trtr.centrifugal_governor": "Fit it to a steam engine: the throttle follows the load, no racing and no wasted steam",
+  "tooltip.trtr.boiler_feed_pump": "Fit it to a boiler beside water or a vessel of water: it feeds when the level falls below half (needs steam pressure)"
 }

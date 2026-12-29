@@ -2308,5 +2308,15 @@
   "block.trtr.spent_wall_torch": "燃尽的火把",
   "message.trtr.converter.cold": "铁水 %s 锭 · 冷料 %s 锭 · 焦炭 %s 块 · 炉温 %s K（%s K 凝固）· 炉衬 %s%%",
   "message.trtr.converter.frozen": "冷料太多，整炉凝死了（%s 锭）；空手凿出来",
-  "message.trtr.converter.dug_out": "凿出凝铁 %s 锭，炉衬伤了一截"
+  "message.trtr.converter.dug_out": "凿出凝铁 %s 锭，炉衬伤了一截",
+  "item.trtr.centrifugal_governor": "离心调速器",
+  "item.trtr.boiler_feed_pump": "给水泵",
+  "message.trtr.steam_engine.tripped": "超速脱扣；空手复位",
+  "message.trtr.steam_engine.self_acting": "自己走冲程",
+  "message.trtr.steam_engine.governed": "调速器 · 转速 %s%%",
+  "message.trtr.steam_engine.hand_throttle": "手定汽门 %s%%（潜行右键换档）· 转速 %s%%",
+  "message.trtr.boiler.feed_on": "给水泵开着",
+  "message.trtr.boiler.feed_off": "给水泵停着",
+  "tooltip.trtr.centrifugal_governor": "装在蒸汽机上：汽门跟着负荷走，不超速、不白耗汽",
+  "tooltip.trtr.boiler_feed_pump": "装在锅炉上，挨着水或装水的容器：水位低于一半自己补水（要有汽压）"
 }

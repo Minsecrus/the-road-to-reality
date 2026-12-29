@@ -218,6 +218,9 @@ public final class IronworksModule {
     public static final DeferredItem<Item> SAFETY_VALVE = item("safety_valve");
     public static final DeferredItem<Item> PRESSURE_GAUGE = item("pressure_gauge");
     public static final DeferredItem<Item> WATER_GAUGE = item("water_gauge");
+    /** 离心调速器（装在蒸汽机上）和给水泵（装在锅炉上）：docs/014 蒸汽，规则在 process.EngineGoverning。 */
+    public static final DeferredItem<Item> CENTRIFUGAL_GOVERNOR = item("centrifugal_governor");
+    public static final DeferredItem<Item> BOILER_FEED_PUMP = item("boiler_feed_pump");
     public static final DeferredBlock<DeviceBlock> COPPER_BOILER = boiler("copper_boiler", Outlines.COPPER_BOILER);
     public static final DeferredBlock<DeviceBlock> IRON_BOILER = boiler("iron_boiler", Outlines.IRON_BOILER);
     public static final DeferredBlock<DeviceBlock> STEEL_BOILER = boiler("steel_boiler", Outlines.STEEL_BOILER);
@@ -496,6 +499,8 @@ public final class IronworksModule {
             "high_pressure_engine", "compound_engine", "steam_turbine", "treadle_lathe", "boring_mill", "screw_lathe",
             "planer", "grinder", "silica_bricks", "dolomite_bricks", "spiegeleisen", "rabble", "sampling_spoon");
 
+    private static final Set<String> MORE_HINTS = Set.of("centrifugal_governor", "boiler_feed_pump");
+
     private static void tooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
@@ -512,7 +517,7 @@ public final class IronworksModule {
                     String.format(java.util.Locale.ROOT, "%.1f", IronProperties.carbonPercent(mixture)),
                     String.format(java.util.Locale.ROOT, "%.1f", CastIron.siliconPercent(mixture))).withStyle(ChatFormatting.GRAY));
         }
-        if (HINTS.contains(id.getPath())) {
+        if (HINTS.contains(id.getPath()) || MORE_HINTS.contains(id.getPath())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr." + id.getPath()).withStyle(ChatFormatting.GRAY));
         }
     }
@@ -529,6 +534,20 @@ public final class IronworksModule {
         KilnRecipes.register(firing(RAW_SILICA_BRICK, SILICA_BRICK));
         KilnRecipes.register(firing(RAW_DOLOMITE_BRICK, DOLOMITE_BRICK));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, IronworksModule::tooltip);
+        registerEconomy();
+    }
+
+    /** 价值路线与行商货物（docs/021；settler 模块的扩展点）。投料按能定价的原料折算：铜轴套算一块铜锭，铁管算铁条。 */
+    private static void registerEconomy() {
+        java.util.Map<String, Double> none = java.util.Map.of();
+        com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/centrifugal_governor",
+                "trtr:centrifugal_governor", 1, java.util.Map.of("trtr:wrought_iron_bar", 2.0, "minecraft:copper_ingot", 1.0,
+                        "trtr:rope", 1.0), 3, none, 6));
+        com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/boiler_feed_pump",
+                "trtr:boiler_feed_pump", 1, java.util.Map.of("trtr:wrought_iron_bar", 2.0, "minecraft:copper_ingot", 1.0,
+                        "trtr:hide", 1.0), 3, none, 6));
+        com.trtr.settler.TraderGoods.register("trtr:centrifugal_governor", 6, 1, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
+        com.trtr.settler.TraderGoods.register("trtr:boiler_feed_pump", 6, 1, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
     }
 
     /**

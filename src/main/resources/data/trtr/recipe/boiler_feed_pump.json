@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TP",
+    "LP"
+  ],
+  "key": {
+    "T": {
+      "item": "trtr:turned_bushing"
+    },
+    "P": {
+      "item": "trtr:iron_pipe"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "trtr:boiler_feed_pump",
+    "count": 1
+  }
+}

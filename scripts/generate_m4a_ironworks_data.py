@@ -145,6 +145,15 @@ tag('item', 'materials/pig_iron', ['trtr:pig_iron', 'trtr:spiegeleisen'])
 tag('item', 'materials/coke', ['trtr:coke'])
 tag('item', 'materials/pitch', ['trtr:coal_tar_pitch'])
 
+# ---- second pass: fittings and coal products. Their sprites are requested in scripts/texture_requests/second_pass.md
+# (written by hand, shared with other modules), not in ironworks.md.
+MORE_ITEMS = {
+    'centrifugal_governor': ('离心调速器', 'Centrifugal Governor'),
+    'boiler_feed_pump': ('给水泵', 'Boiler Feed Pump'),
+}
+for name in MORE_ITEMS:
+    item_model(name)
+
 # ---- recipes
 BRICK, FIREBRICK, PLATE, PIPE, BAR = 'minecraft:brick', 'refractory_brick', 'iron_plate', 'iron_pipe', 'wrought_iron_bar'
 COPPER, PLANKS = 'minecraft:copper_ingot', '#minecraft:planks'
@@ -208,6 +217,8 @@ recipe('planer', ['LGL', ' F '], {'L': 'lead_screw', 'G': 'gear_blank', 'F': 'ma
 recipe('grinder', ['SWS', ' F '], {'S': 'steel_shaft', 'W': 'minecraft:sandstone', 'F': 'machined_frame'}, 'steel_shaft')
 recipe('rail_from_steel_rail', ['R R', 'RSR', 'R R'], {'R': 'steel_rail', 'S': 'minecraft:stick'}, 'steel_rail',
        output='minecraft:rail', count=16)
+recipe('centrifugal_governor', ['I I', ' T ', ' R '], {'I': BAR, 'T': 'turned_bushing', 'R': 'rope'}, 'turned_bushing')
+recipe('boiler_feed_pump', ['TP', 'LP'], {'T': 'turned_bushing', 'P': PIPE, 'L': 'minecraft:leather'}, 'turned_bushing')
 for name, ingredient in RECIPES.items():
     unlock(name, ingredient)
 
@@ -216,6 +227,8 @@ T = {}
 for name, (zh, en, *_rest) in BLOCKS.items():
     T[f'block.trtr.{name}'] = (zh, en)
 for name, (zh, en, _look) in ITEMS.items():
+    T[f'item.trtr.{name}'] = (zh, en)
+for name, (zh, en) in MORE_ITEMS.items():
     T[f'item.trtr.{name}'] = (zh, en)
 T.update({
     'casting.trtr.pig': ('生铁锭', 'Pig'), 'casting.trtr.grate': ('炉篦', 'Fire grate'), 'casting.trtr.pot': ('锅', 'Pot'),
@@ -325,6 +338,14 @@ T.update({
     'message.trtr.steam_engine.no_steam': ('汽不够', 'Not enough steam'),
     'message.trtr.steam_engine.no_flywheel': ('传动里要有飞轮', 'Needs a flywheel on the shafting'),
     'message.trtr.steam_engine.no_generator': ('汽轮机只带发电机', 'A turbine drives generators only'),
+    'message.trtr.steam_engine.tripped': ('超速脱扣；空手复位', 'Tripped on overspeed; reset it by hand'),
+    'message.trtr.steam_engine.self_acting': ('自己走冲程', 'self-acting'),
+    'message.trtr.steam_engine.governed': ('调速器 · 转速 %s%%', 'governor · speed %s%%'),
+    'message.trtr.steam_engine.hand_throttle': ('手定汽门 %s%%（潜行右键换档）· 转速 %s%%', 'hand throttle %s%% (sneak-click to change) · speed %s%%'),
+    'message.trtr.boiler.feed_on': ('给水泵开着', 'feed pump running'),
+    'message.trtr.boiler.feed_off': ('给水泵停着', 'feed pump idle'),
+    'tooltip.trtr.centrifugal_governor': ('装在蒸汽机上：汽门跟着负荷走，不超速、不白耗汽', 'Fit it to a steam engine: the throttle follows the load, no racing and no wasted steam'),
+    'tooltip.trtr.boiler_feed_pump': ('装在锅炉上，挨着水或装水的容器：水位低于一半自己补水（要有汽压）', 'Fit it to a boiler beside water or a vessel of water: it feeds when the level falls below half (needs steam pressure)'),
     'message.trtr.machine_tool.status': ('精度 %s · 料 %s · 成品 %s · 进度 %s%%', 'Precision %s · stock %s · done %s · progress %s%%'),
 })
 lang(T)
