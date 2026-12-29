@@ -145,6 +145,8 @@
 | copper_sulfate | CuSO4 | 833 分解 | 3.6 | 胆矾 |
 | ferrous_sulfate | FeSO4 | 950 分解 | 3.65 | 绿矾 |
 | zinc_sulfate | ZnSO4 | 953 分解 | 3.54 | |
+| nickel_sulfate | NiSO4 | 1113 分解 | 3.68 | 镀镍液；精炼铜电解液里的镍 |
+| silver_nitrate | AgNO3 | 485；713 分解 | 4.35 | 镀银液 |
 | lead_sulfate | PbSO4 | 1360 | 6.29 | |
 | gypsum | CaSO4(H2O)2 | 400 脱水 | 2.32 | |
 | plaster | (CaSO4)2H2O | — | 2.7 | 熟石膏 |
@@ -347,6 +349,10 @@
 | `daniell_cell` | `Zn + CuSO4 -> ZnSO4 + Cu` | 2 | 放电 1.1 V | 丹尼尔电池 |
 | `lead_acid_discharge` | `Pb + PbO2 + 2H2SO4 -> 2PbSO4 + 2H2O` | 2 | 放电 2.05 V | 蓄电池 |
 | `lead_acid_charge` | `2PbSO4 + 2H2O -> Pb + PbO2 + 2H2SO4` | 2 | 充电 2.4 V | 蓄电池 |
+| `copper_plating` | `2CuSO4 + 2H2O -> 2Cu + O2 + 2H2SO4` | 4 | 2.0 V | 电镀槽（惰性阳极） |
+| `nickel_plating` | `2NiSO4 + 2H2O -> 2Ni + O2 + 2H2SO4` | 4 | 2.0 V | 电镀槽 |
+| `silver_plating` | `4AgNO3 + 2H2O -> 4Ag + O2 + 4HNO3` | 4 | 2.0 V | 电镀槽 |
+| `gold_plating` | `2HAuCl4 -> 2Au + 3Cl2 + 2HCl` | 6 | 2.0 V | 电镀槽 |
 
 电解精炼铜没有净反应：粗铜阳极溶解、纯铜在阴极析出，耗电按 n = 2、E = 0.3 V 计。比铜活泼的杂质（Fe、Zn、Ni）留在溶液，比铜惰性的（Ag、Au、Pt）落入阳极泥。
 
