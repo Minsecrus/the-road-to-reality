@@ -1,7 +1,6 @@
 {
-  "parent": "minecraft:item/generated",
+  "parent": "minecraft:item/handheld",
   "textures": {
-    "layer0": "minecraft:item/stick",
-    "layer1": "minecraft:item/string"
+    "layer0": "trtr:item/fire_drill"
   }
 }

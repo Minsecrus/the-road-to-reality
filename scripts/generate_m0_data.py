@@ -46,15 +46,9 @@ write('data/trtr/loot_modifiers/raw_hides.json', {'type': 'trtr:raw_hides', 'con
         {'condition': 'neoforge:loot_table_id', 'loot_table_id': 'minecraft:entities/' + animal}
         for animal in ['cow', 'donkey', 'hoglin', 'horse', 'llama', 'mooshroom', 'mule', 'trader_llama']]}]})
 
-# Reuse vanilla textures; no additional texture atlas or external asset dependency.
-textures = {'flint_blade': 'trtr:item/flint_shard', 'rope': 'minecraft:item/lead',
-            'hide': 'minecraft:item/leather', 'scraped_hide': 'minecraft:item/rabbit_hide',
-            'grass_bundle': 'minecraft:item/wheat', 'fire_drill': 'minecraft:item/stick'}
-for name, texture in textures.items():
-    model = {'parent': 'minecraft:item/generated', 'textures': {'layer0': texture}}
-    if name == 'fire_drill':
-        model['textures']['layer1'] = 'minecraft:item/string'
-    write(f'assets/trtr/models/item/{name}.json', model)
+for name in ['flint_blade', 'rope', 'hide', 'scraped_hide', 'grass_bundle', 'fire_drill']:
+    parent = 'minecraft:item/handheld' if name == 'fire_drill' else 'minecraft:item/generated'
+    write(f'assets/trtr/models/item/{name}.json', {'parent': parent, 'textures': {'layer0': f'trtr:item/{name}'}})
 write('assets/trtr/models/block/soft_rock.json',
       {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'minecraft:block/tuff'}})
 write('assets/trtr/blockstates/soft_rock.json', {'variants': {'': {'model': 'trtr:block/soft_rock'}}})

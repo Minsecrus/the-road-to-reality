@@ -17,3 +17,9 @@ runs/
 
 # generated texture previews
 scripts/_texture_inspect/
+
+# python
+__pycache__/
+
+# agent worktrees
+.claude/
