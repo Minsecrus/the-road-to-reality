@@ -45,11 +45,17 @@ public class PipeBlock extends ConnectedBlock {
         return gravityOnly;
     }
 
-    /** 液路上能接的邻居：管、槽、阀、容器；泵只在它的进出口两面。 */
+    /** 别的模块里实现了 {@link LiquidPort} 的设备：管、槽、阀朝它们伸出一段（只管外观，流动看方块实体）。 */
+    public static final net.minecraft.tags.TagKey<Block> PORTS = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.BLOCK,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "liquid_ports"));
+
+    /** 液路上能接的邻居：管、槽、阀、容器、带液口的设备；泵只在它的进出口两面。 */
     static boolean carriesLiquid(BlockState neighbour, Direction side) {
         Block block = neighbour.getBlock();
         return block instanceof PumpBlock ? neighbour.getValue(PumpBlock.FACING).getAxis() == side.getAxis()
-                : block instanceof PipeBlock || block instanceof ValveBlock || block instanceof VesselBlock;
+                : block instanceof PipeBlock || block instanceof ValveBlock || block instanceof VesselBlock
+                        || neighbour.is(PORTS);
     }
 
     @Override

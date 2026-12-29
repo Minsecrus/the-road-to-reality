@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 母液（氯化铵）舀去蒸氨塔。液温高了什么也不析出——塔要晾凉。
  */
 public class CarbonatingTowerBlockEntity extends BlockEntity
-        implements FurnaceStation, DeviceBlock.Steppable, Atmosphere.GasAcceptor {
+        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver {
     public static final double CAPACITY_MB = 2000;
     public static final double CO2_CAP_MOL = 80;
 
@@ -55,7 +55,7 @@ public class CarbonatingTowerBlockEntity extends BlockEntity
     }
 
     @Override
-    public Mixture acceptGas(Mixture gas) {
+    public Mixture receiveGas(Mixture gas) {
         double taken = Math.min(gas.amountOf(TRTRSubstances.CARBON_DIOXIDE), Math.max(0, CO2_CAP_MOL - co2));
         if (taken <= 0) {
             return gas;

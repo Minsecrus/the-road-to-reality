@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 砷最后积在转化器里，取下的铂网带着它的中毒史（成分组件）。
  */
 public class ContactConverterBlockEntity extends BlockEntity
-        implements FurnaceStation, DeviceBlock.Steppable, Atmosphere.GasAcceptor {
+        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver {
     public static final double SO2_CAP_MOL = 80;
 
     private double temperature = Heat.AMBIENT_K;
@@ -69,7 +69,7 @@ public class ContactConverterBlockEntity extends BlockEntity
     }
 
     @Override
-    public Mixture acceptGas(Mixture gas) {
+    public Mixture receiveGas(Mixture gas) {
         Mixture rest = gas;
         double arsenic = rest.amountOf(BronzeSubstances.ARSENIC_TRIOXIDE);
         if (arsenic > 0) {

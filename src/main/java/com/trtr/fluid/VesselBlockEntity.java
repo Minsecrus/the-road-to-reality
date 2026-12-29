@@ -42,7 +42,7 @@ import net.minecraft.world.phys.AABB;
  * 每秒一步：溶解与反应 → 受热或冷却（蒸发、蒸馏）→ 降温析晶 → 按用途的额外动作 → 腐蚀 → 沿管道自流。
  * 全部规则在 com.trtr.process 里，这里只保存状态并把结果落到世界上。
  */
-public class VesselBlockEntity extends BlockEntity {
+public class VesselBlockEntity extends BlockEntity implements LiquidPort {
     public static final int STEP_TICKS = 20;
     /** 日晒蒸发 mB/秒。 */
     public static final double SOLAR_MB = 2;
@@ -149,6 +149,13 @@ public class VesselBlockEntity extends BlockEntity {
 
     public double freeMb() {
         return integrity <= 0 ? 0 : Math.max(0, capacityMb() - solution.volumeMb());
+    }
+
+    /** 这一秒能沿管道放出的量：正上方架着的设备（电解槽）说要留住电解液时为 0。 */
+    @Override
+    public double outflowMb() {
+        return level != null && level.getBlockEntity(worldPosition.above()) instanceof LiquidPort.Gate gate
+                && gate.holdsLiquor(this) ? 0 : solution.volumeMb();
     }
 
     public MaterialCompatibility.Rating rating() {

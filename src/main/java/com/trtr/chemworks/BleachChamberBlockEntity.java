@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 石灰用光或室温太高时氯气收不住，往低处漏——氯是第一种会主动杀人的产品。
  */
 public class BleachChamberBlockEntity extends BlockEntity
-        implements FurnaceStation, DeviceBlock.Steppable, Atmosphere.GasAcceptor {
+        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver {
     public static final double CHLORINE_CAP_MOL = 40;
     /** 每秒转化的"反应次数"上限。 */
     public static final double RATE_PER_SECOND = 1;
@@ -59,7 +59,7 @@ public class BleachChamberBlockEntity extends BlockEntity
     }
 
     @Override
-    public Mixture acceptGas(Mixture gas) {
+    public Mixture receiveGas(Mixture gas) {
         double taken = Math.min(gas.amountOf(FluidSubstances.CHLORINE), Math.max(0, CHLORINE_CAP_MOL - chlorine));
         if (taken <= 0) {
             return gas;

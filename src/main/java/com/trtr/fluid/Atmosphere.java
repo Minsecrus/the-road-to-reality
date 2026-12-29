@@ -126,13 +126,27 @@ public final class Atmosphere {
 
     /** 同上，一次放出一份混合气体。 */
     public static void release(ServerLevel level, BlockPos pos, Mixture gas) {
+        conduct(level, pos, gas, false);
+    }
+
+    /**
+     * 存着气的设备（储气柜）往气路里送气：管路的末端贴着收气的设备（{@link GasReceiver}、储气柜）时，
+     * 这是一条封闭的管线——对方收不下的退回来（返回值），不放空。末端敞着，或者根本没有气路，
+     * 就和 {@link #release} 一样全部放出去，返回空混合物。
+     */
+    public static Mixture offer(ServerLevel level, BlockPos pos, Mixture gas) {
+        return conduct(level, pos, gas, true);
+    }
+
+    private static Mixture conduct(ServerLevel level, BlockPos pos, Mixture gas, boolean keepIfPlumbed) {
+        Mixture none = Mixture.empty(Heat.AMBIENT_K);
         if (gas.isEmpty()) {
-            return;
+            return none;
         }
         BlockPos start = conduitNear(level, pos);
         if (start == null) {
             emit(level, exitOf(level, pos), gas, 0);
-            return;
+            return none;
         }
         Set<BlockPos> visited = new HashSet<>();
         visited.add(pos.immutable());
@@ -140,7 +154,9 @@ public final class Atmosphere {
         BlockPos current = start;
         Mixture rest = gas;
         int chimney = 0;
+        boolean plumbed = false;
         for (int i = 0; i < MAX_CONDUIT; i++) {
+            plumbed = false;
             BlockState state = level.getBlockState(current);
             boolean inChimney = state.is(CHIMNEY);
             if (inChimney) {
@@ -157,27 +173,22 @@ public final class Atmosphere {
                     BlockEntity entity = level.getBlockEntity(side);
                     if (entity instanceof VesselBlockEntity vessel && vessel.kind().role() == VesselKind.Role.TOWER) {
                         vessel.acceptGas(rest);
-                        return;
+                        return none;
                     }
                     if (entity instanceof GasHolderBlockEntity holder && !holder.isDischarging()) {
                         visited.add(side);
+                        plumbed = true;
                         rest = holder.accept(rest);
                         if (rest.isEmpty()) {
-                            return;
+                            return none;
                         }
                     }
                     if (entity instanceof GasReceiver receiver) {
                         visited.add(side);
+                        plumbed = true;
                         rest = receiver.receiveGas(rest);
                         if (rest.isEmpty()) {
-                            return;
-                        }
-                    }
-                    if (entity instanceof GasAcceptor acceptor) {
-                        visited.add(side);
-                        rest = acceptor.acceptGas(rest);
-                        if (rest.isEmpty()) {
-                            return;
+                            return none;
                         }
                     }
                 }
@@ -201,7 +212,11 @@ public final class Atmosphere {
             visited.add(next);
             current = next;
         }
+        if (keepIfPlumbed && plumbed) {
+            return rest;
+        }
         emit(level, level.getBlockState(current).is(CHIMNEY) ? current.above() : exitOf(level, current), rest, chimney);
+        return none;
     }
 
     private static boolean isDuct(BlockState state) {
@@ -434,14 +449,6 @@ public final class Atmosphere {
             }
         }
         return worst;
-    }
-
-    /**
-     * 扩展点（chemworks 模块）：贴着气路、愿意收气的设备（铅室、转化器、碳化塔、漂白粉室）。
-     * 方块实体实现它；{@link #release} 沿气路走到旁边时把气体交过去，返回没收下的部分继续走。
-     */
-    public interface GasAcceptor {
-        Mixture acceptGas(Mixture gas);
     }
 
     // —— 扩展点（井巷模块）：有开口的井下空间由别的模块记账，这里只转交 ——

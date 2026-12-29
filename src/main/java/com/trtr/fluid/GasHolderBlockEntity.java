@@ -65,7 +65,11 @@ public class GasHolderBlockEntity extends BlockEntity {
         Mixture out = contents.take(DISCHARGE_MOL);
         gas = contents.minus(out).gases();
         setChanged();
-        Atmosphere.release(server, worldPosition, out);
+        // 管路末端接着收气设备时是封闭管线：对方收不下的留在柜里，不放空。
+        Mixture back = Atmosphere.offer(server, worldPosition, out);
+        if (!back.isEmpty()) {
+            gas = gas.plusAll(back);
+        }
     }
 
     public Component status() {

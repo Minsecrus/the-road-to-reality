@@ -31,9 +31,14 @@ import net.minecraft.world.level.block.state.BlockState;
  * 第一桶室酸把文明等级抬到 {@link Milestone#SULFURIC_ACID}。
  */
 public class LeadChamberBlockEntity extends BlockEntity
-        implements FurnaceStation, DeviceBlock.Steppable, Atmosphere.GasAcceptor {
+        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver,
+        com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device {
     public static final double CAPACITY_MB = 4000;
     public static final double SO2_CAP_MOL = 80;
+    /** 室酸到这个浓度（质量分数）才沿管道放出去；进水把它冲稀了就先留着接着做。 */
+    public static final double DISCHARGE_FRACTION = 0.6;
+    /** 漏斗往里添硝石，存到这么多 mol 为止。 */
+    public static final double NITRE_HOPPER_MOL = 4;
 
     private Solution acid = Solution.EMPTY;
     private double so2;
@@ -56,7 +61,7 @@ public class LeadChamberBlockEntity extends BlockEntity
     }
 
     @Override
-    public Mixture acceptGas(Mixture gas) {
+    public Mixture receiveGas(Mixture gas) {
         double taken = Math.min(gas.amountOf(TRTRSubstances.SULFUR_DIOXIDE), Math.max(0, SO2_CAP_MOL - so2));
         if (taken <= 0) {
             return gas;
@@ -86,8 +91,61 @@ public class LeadChamberBlockEntity extends BlockEntity
         return towerBeside(ChemWorksModule.GAY_LUSSAC_TOWER.get());
     }
 
+    // —— 液口（docs/027 LiquidPort）：进水（或稀酸），放出够浓的室酸 ——
+
+    @Override
+    public double freeMb() {
+        return Math.max(0, CAPACITY_MB - acid.volumeMb());
+    }
+
+    @Override
+    public double fill(Solution incoming) {
+        double free = freeMb();
+        if (incoming.isEmpty() || free <= 1e-6) {
+            return 0;
+        }
+        double volume = incoming.volumeMb();
+        acid = acid.plus(volume <= free ? incoming : incoming.portion(free));
+        setChanged();
+        return Math.min(volume, free);
+    }
+
+    @Override
+    public double outflowMb() {
+        return acid.massFraction(FluidSubstances.SULFURIC_ACID) >= DISCHARGE_FRACTION - 1e-9 ? acid.volumeMb() : 0;
+    }
+
+    @Override
+    public Solution peek(double milliBuckets) {
+        return acid.portion(milliBuckets);
+    }
+
+    @Override
+    public Solution drain(double milliBuckets) {
+        Solution taken = acid.portion(milliBuckets);
+        double volume = acid.volumeMb();
+        acid = volume <= 1e-6 || taken.volumeMb() >= volume - 1e-6
+                ? Solution.EMPTY.atTemperature(acid.temperatureK()) : acid.scaled(1 - taken.volumeMb() / volume);
+        setChanged();
+        return taken;
+    }
+
+    /** 漏斗口：只收硝石。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        if (!one.is(ChemWorksModule.SALTPETER.get()) || nitre + NitreRules.SALTPETER_MOL > NITRE_HOPPER_MOL + 1e-9) {
+            return false;
+        }
+        if (!simulate) {
+            nitre += NitreRules.SALTPETER_MOL;
+            setChanged();
+        }
+        return true;
+    }
+
     @Override
     public void stepSecond() {
+        com.trtr.fluid.FluidTransport.push(this);
         if (so2 <= 1e-9) {
             return;
         }

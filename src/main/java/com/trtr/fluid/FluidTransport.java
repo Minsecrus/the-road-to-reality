@@ -28,41 +28,46 @@ public final class FluidTransport {
 
     private record Node(BlockPos pos, Node parent, double rate, PumpBlockEntity pump, Direction only) {}
 
-    private record Route(VesselBlockEntity destination, Node last) {}
+    private record Route(LiquidPort destination, Node last) {}
 
-    /** 从这个容器往外送一秒的量。返回实际送出的 mB。 */
-    public static double push(VesselBlockEntity source) {
+    /**
+     * 从这个端点（容器，或别的模块实现了 {@link LiquidPort} 的设备）往外送一秒的量。返回实际送出的 mB。
+     * 够得着的去处按从低到高排；最低的那个不认这种液体（{@link LiquidPort#fill} 返回 0）就换下一个。
+     */
+    public static double push(LiquidPort source) {
         Level level = source.getLevel();
-        if (level == null || source.volumeMb() < 1e-6) {
+        if (level == null || source.outflowMb() < 1e-6) {
             return 0;
         }
-        Route route = find(level, source);
-        if (route == null) {
-            return 0;
-        }
-        VesselBlockEntity destination = route.destination();
-        double amount = Math.min(route.last().rate(), Math.min(source.volumeMb(), destination.freeMb()));
-        if (amount <= 1e-6) {
-            return 0;
-        }
-        Solution portion = source.peek(amount);
-        for (Node node = route.last(); node != null; node = node.parent()) {
-            if (level.getBlockState(node.pos()).getBlock() instanceof PipeBlock pipe
-                    && MaterialCompatibility.rating(pipe.material(), portion) == MaterialCompatibility.Rating.FAIL) {
-                level.destroyBlock(node.pos(), false);
-                source.drain(amount);
-                return amount;
+        for (Route route : find(level, source)) {
+            LiquidPort destination = route.destination();
+            double amount = Math.min(route.last().rate(), Math.min(source.outflowMb(), destination.freeMb()));
+            if (amount <= 1e-6) {
+                continue;
             }
+            Solution portion = source.peek(amount);
+            for (Node node = route.last(); node != null; node = node.parent()) {
+                if (level.getBlockState(node.pos()).getBlock() instanceof PipeBlock pipe
+                        && MaterialCompatibility.rating(pipe.material(), portion) == MaterialCompatibility.Rating.FAIL) {
+                    level.destroyBlock(node.pos(), false);
+                    source.drain(amount);
+                    return amount;
+                }
+            }
+            double accepted = destination.fill(portion);
+            if (accepted <= 1e-9) {
+                continue;
+            }
+            source.drain(accepted);
+            if (route.last().pump() != null) {
+                route.last().pump().noteHead(destination.getBlockPos().getY() - source.getBlockPos().getY());
+            }
+            return accepted;
         }
-        double accepted = destination.fill(portion);
-        source.drain(accepted);
-        if (route.last().pump() != null) {
-            route.last().pump().noteHead(destination.getBlockPos().getY() - source.getBlockPos().getY());
-        }
-        return accepted;
+        return 0;
     }
 
-    private static Route find(Level level, VesselBlockEntity source) {
+    private static List<Route> find(Level level, LiquidPort source) {
         BlockPos origin = source.getBlockPos();
         Deque<Node> queue = new ArrayDeque<>();
         Map<BlockPos, Node> seen = new HashMap<>();
@@ -78,20 +83,16 @@ public final class FluidTransport {
                 }
             }
         }
-        Route best = null;
-        for (Route route : routes) {
-            if (best == null || route.destination().getBlockPos().getY() < best.destination().getBlockPos().getY()) {
-                best = route;
-            }
-        }
-        return best;
+        // 稳定排序：同样高的去处保持寻路时先到的在前（与只取最低一个时的结果一致）。
+        routes.sort(java.util.Comparator.comparingInt(route -> route.destination().getBlockPos().getY()));
+        return routes;
     }
 
     private static boolean isTrough(BlockState state) {
         return state.getBlock() instanceof PipeBlock pipe && pipe.gravityOnly();
     }
 
-    private static void enter(Level level, VesselBlockEntity source, BlockPos from, Direction direction, Node node,
+    private static void enter(Level level, LiquidPort source, BlockPos from, Direction direction, Node node,
             Deque<Node> queue, Map<BlockPos, Node> seen, List<Route> routes) {
         BlockPos pos = from.relative(direction);
         if (seen.containsKey(pos) || pos.equals(source.getBlockPos())) {
@@ -115,7 +116,7 @@ public final class FluidTransport {
                     && entity.activeRatio() > 0) {
                 next = new Node(pos, node, Math.min(rate, PUMP_MB * entity.activeRatio()), entity, direction);
             }
-        } else if (node != null && level.getBlockEntity(pos) instanceof VesselBlockEntity destination) {
+        } else if (node != null && level.getBlockEntity(pos) instanceof LiquidPort destination) {
             boolean downhill = pos.getY() < source.getBlockPos().getY();
             if ((downhill || pump != null) && destination.freeMb() > 1e-6) {
                 routes.add(new Route(destination, node));
