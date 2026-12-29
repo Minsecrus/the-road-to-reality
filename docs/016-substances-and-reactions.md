@@ -86,6 +86,7 @@
 | phosphorus_pentoxide | P2O5 | 613 | 633 | 2.39 | |
 | boron_trioxide | B2O3 | 723 | 2133 | 2.46 | |
 | barium_peroxide | BaO2 | 723 | 1073 | 4.96 | |
+| vanadium_pentoxide | V2O5 | 963 | 2023 | 3.36 | 接触法的耐砷催化剂 |
 
 ### 硫化物
 
