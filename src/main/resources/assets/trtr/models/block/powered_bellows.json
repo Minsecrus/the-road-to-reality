@@ -5,11 +5,11 @@
     "mech_bellows_leather": "trtr:block/mech_bellows_leather",
     "mech_cast_beam": "trtr:block/mech_cast_beam",
     "mech_cast_end": "trtr:block/mech_cast_end",
+    "mech_cast_round": "trtr:block/mech_cast_round",
     "mech_dark_beam": "trtr:block/mech_dark_beam",
     "mech_dark_end": "trtr:block/mech_dark_end",
     "mech_iron_beam": "trtr:block/mech_iron_beam",
     "mech_iron_end": "trtr:block/mech_iron_end",
-    "mech_nozzle_mouth": "trtr:block/mech_nozzle_mouth",
     "mech_oak_beam": "trtr:block/mech_oak_beam",
     "mech_oak_boards": "trtr:block/mech_oak_boards",
     "mech_oak_end": "trtr:block/mech_oak_end"
@@ -825,7 +825,7 @@
             10,
             9
           ],
-          "texture": "#mech_nozzle_mouth"
+          "texture": "#mech_cast_round"
         },
         "south": {
           "uv": [
@@ -834,7 +834,7 @@
             10,
             9
           ],
-          "texture": "#mech_nozzle_mouth"
+          "texture": "#mech_cast_round"
         },
         "east": {
           "uv": [
@@ -895,7 +895,7 @@
             9,
             10
           ],
-          "texture": "#mech_nozzle_mouth"
+          "texture": "#mech_cast_round"
         },
         "south": {
           "uv": [
@@ -904,7 +904,7 @@
             9,
             10
           ],
-          "texture": "#mech_nozzle_mouth"
+          "texture": "#mech_cast_round"
         },
         "east": {
           "uv": [
@@ -955,7 +955,7 @@
             9,
             7
           ],
-          "texture": "#mech_nozzle_mouth"
+          "texture": "#mech_cast_round"
         },
         "south": {
           "uv": [
@@ -964,7 +964,7 @@
             9,
             7
           ],
-          "texture": "#mech_nozzle_mouth"
+          "texture": "#mech_cast_round"
         },
         "east": {
           "uv": [

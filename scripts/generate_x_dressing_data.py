@@ -5,7 +5,7 @@ scripts/mech_shapes.py; their textures come from scripts/paint_upgrade_mech_text
 """
 import json
 
-from mech_shapes import (At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant)
+from mech_shapes import (Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant)
 from trtr_gen import ROOT, drops_self, item_model, shaped, shapeless, tag, unlock, write
 
 

@@ -240,7 +240,7 @@ for i in range(6):
     m.box((3 + inset, 3, z), (13 - inset, 3.3 + 0.414 * (z - 2.2), z + 1.8), Boards('mech_bellows_leather', 'y'))
 m.box((2.5, 3, 3), (13.5, 4.4, 16), Boards('mech_oak_boards', 'z'), rot=('x', -22.5, (8, 3, 3)))
 m.box((6, 1.4, 2), (10, 4.6, 4), Beam(CAST, 'z'))
-m.disc('z', (8, 3), 4, -0.5, 2, Shift('mech_nozzle_mouth', 0, -5), Beam(CAST, 'z'))
+m.disc('z', (8, 3), 4, -0.5, 2, Shift('mech_cast_round', 0, -5), Beam(CAST, 'z'))
 for x in (0, 14):
     m.box((x, 0, 8), (x + 2, 14, 10), Beam(OAK, 'y'))
 m.box((0, 14, 7.5), (16, 16, 10.5), Beam(OAK, 'x'))

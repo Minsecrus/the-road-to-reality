@@ -1,10 +1,17 @@
 {
   "variants": {
-    "axis=x": {
+    "axis=x,propped=false": {
       "model": "trtr:block/timber_set"
     },
-    "axis=z": {
+    "axis=x,propped=true": {
+      "model": "trtr:block/timber_set_propped"
+    },
+    "axis=z,propped=false": {
       "model": "trtr:block/timber_set",
+      "y": 90
+    },
+    "axis=z,propped=true": {
+      "model": "trtr:block/timber_set_propped",
       "y": 90
     }
   }

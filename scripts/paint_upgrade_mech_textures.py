@@ -21,11 +21,12 @@ import random
 
 from PIL import Image
 
+from paint_forge_group_textures import ROCK, ROCK_MAP
 from paint_m2_textures import COPPER, FIRE, LEATHER, MALACHITE, ROPE, Palette, art, atlas, over, paint_bricks, pal, stamp
 from paint_power_group_textures import (
     BRASS, CAST_IRON, CLOTH, DARK_OAK, IRON, OAK, PALE_OAK, WET_OAK, dots, mix, per_pixel, planks, polar,
 )
-from paint_textures import BLOCK, CLEAR, ITEM, K, PREVIEW, ROOT, STONE, WOOD, paint, save
+from paint_textures import BLOCK, CLEAR, PREVIEW, ROOT, STONE, paint, save
 
 RGBA = tuple[int, int, int, int]
 
@@ -303,10 +304,6 @@ def bellows_leather() -> Image.Image:
     rng = random.Random("mech_bellows")
     rows = "abcdabbdabcdabbd"
     return per_pixel(lambda x, y: LEATHER[chr(min(ord(rows[y]) + (rng.random() < 0.14), ord("e")))])
-
-
-def nozzle_mouth(r: float, dx: float, dy: float) -> str:
-    return "J" if r < 1 else turned(r, dx, dy)
 
 
 def hammer_face() -> Image.Image:
@@ -624,7 +621,6 @@ def build_power() -> dict[str, Image.Image]:
         "mech_gear_face": round_sheet(spoked(3.2, 2.2, 4, 0.9, "abde"), OAK),
         "mech_gearbox_inside": gearbox_inside(),
         "mech_bellows_leather": bellows_leather(),
-        "mech_nozzle_mouth": round_sheet(nozzle_mouth, CAST_IRON),
         "mech_hammer_face": hammer_face(),
         "mech_millstone_top": millstone_cap(False),
         "mech_millstone_bed": millstone_cap(True),
@@ -774,32 +770,24 @@ def build_mineworks() -> dict[str, Image.Image]:
 # Rock breaking
 # ---------------------------------------------------------------------------
 
-ROCK = pal(a=(154, 154, 154), b=(134, 134, 134), c=(118, 118, 118), d=(102, 102, 102), e=(80, 80, 80))
 CLAY = pal(a=(178, 156, 124), b=(150, 128, 98), c=(122, 102, 78), d=(92, 76, 58))
 
 
-def drill_rock() -> Image.Image:
-    """Plain country rock: flat patches two or three texels wide."""
-    rng = random.Random("drill_rock")
-    grid = [["b"] * 16 for _ in range(16)]
-    for _ in range(26):
-        x0, y, length, key = rng.randrange(16), rng.randrange(16), rng.randint(2, 5), rng.choice("aaccd")
-        for i in range(length):
-            grid[y][(x0 + i) % 16] = key
-            if key == "d" and i and i < length - 1:
-                grid[(y + 1) % 16][(x0 + i) % 16] = "c"
-    return from_grid(ROCK, grid)
+DUST = (196, 192, 184, 255)
 
 
 def drill_face() -> Image.Image:
     """The drilled side: a pale collar of rock dust round the bore, streaks of dust below it."""
-    img = drill_rock()
+    img = paint(ROCK, ROCK_MAP)
     px = img.load()
-    for x, y, key in ((5, 5, "a"), (6, 5, "a"), (7, 5, "a"), (8, 5, "a"), (9, 5, "a"), (10, 5, "b"), (5, 6, "a"), (5, 7, "a"), (5, 8, "a"),
-                      (5, 9, "b"), (10, 6, "c"), (10, 7, "d"), (10, 8, "d"), (10, 9, "d"), (5, 10, "c"), (6, 10, "a"), (7, 10, "a"),
-                      (8, 10, "a"), (9, 10, "a"), (10, 10, "d"), (7, 11, "a"), (8, 11, "a"), (8, 12, "a"), (7, 13, "a"), (6, 4, "d"),
-                      (11, 8, "c"), (4, 7, "c")):
-        px[x, y] = mix(ROCK[key], (214, 208, 196, 255), 0.45 if key == "a" else 0)
+    lit = [(x, 5) for x in range(5, 10)] + [(5, y) for y in range(6, 10)] + [(x, 10) for x in range(6, 10)]
+    streak = [(7, 11), (8, 11), (8, 12), (7, 13), (6, 11), (4, 7), (7, 4)]
+    for x, y in lit:
+        px[x, y] = DUST
+    for x, y in streak:
+        px[x, y] = mix(px[x, y], DUST, 0.55)
+    for x, y in [(10, y) for y in range(6, 11)]:
+        px[x, y] = mix(px[x, y], (60, 60, 60, 255), 0.45)
     return img
 
 
@@ -839,7 +827,7 @@ def arch_blocks(rows_: int, seed: str, bond: int) -> Image.Image:
 
 def build_rockbreak() -> dict[str, Image.Image]:
     return {
-        "mech_drill_rock": drill_rock(),
+        "mech_drill_rock": paint(ROCK, ROCK_MAP),
         "mech_drill_face": drill_face(),
         "mech_drill_bore": drill_bore(),
         "mech_drill_plug": drill_plug(),

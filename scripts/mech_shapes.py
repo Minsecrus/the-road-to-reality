@@ -82,10 +82,6 @@ def spans(face, a, b):
         'west': (z0, z1, 16 - y1, 16 - y0), 'east': (16 - z1, 16 - z0, 16 - y1, 16 - y0)}[face]
 
 
-def horizontal_axis(face):
-    return 0 if face in ('up', 'down', 'north', 'south') else 2
-
-
 def vertical_axis(face):
     return 2 if face in ('up', 'down') else 1
 

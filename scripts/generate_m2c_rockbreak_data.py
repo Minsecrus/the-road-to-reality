@@ -80,16 +80,25 @@ m.save()
 states('timber_prop', {'': variant('timber_prop')})
 item_from_block('timber_prop')
 
-# The cap piece runs east-west in the base model; short lagging boards above it carry the roof.
-m = Shape('timber_set', 'mech_pale_beam')
-m.log('x', 0, 16, size=6, wood=PALE, centre=(8, 12))
-for x in (0.5, 5.8, 11.2):
-    m.box((x, 15, 0), (x + 4.2, 16, 16), Boards('mech_oak_boards', 'z', int(x)))
-for x in (3, 12):
-    m.box((x, 9.4, 5.5), (x + 1, 15, 6.2), Beam(IRON, 'y'))
-    m.box((x, 9.4, 9.8), (x + 1, 15, 10.5), Beam(IRON, 'y'))
-m.save()
-states('timber_set', {'axis=x': variant('timber_set'), 'axis=z': variant('timber_set', y=90)})
+# The cap piece runs east-west in the base model; short lagging boards above it carry the roof. Over a prop
+# (state `propped`) a crib of blocks fills the gap down to the prop's lid.
+for propped in (False, True):
+    m = Shape('timber_set_propped' if propped else 'timber_set', 'mech_pale_beam')
+    m.log('x', 0, 16, size=6, wood=PALE, centre=(8, 12))
+    for x in (0.5, 5.8, 11.2):
+        m.box((x, 15, 0), (x + 4.2, 16, 16), Boards('mech_oak_boards', 'z', int(x)))
+    for x in (3, 12):
+        m.box((x, 9.4, 5.5), (x + 1, 15, 6.2), Beam(IRON, 'y'))
+        m.box((x, 9.4, 9.8), (x + 1, 15, 10.5), Beam(IRON, 'y'))
+    if propped:
+        for z in (4.5, 9):
+            m.box((4, 0, z), (12, 3, z + 2.5), Beam(OAK, 'x'))
+        for x in (4.5, 9):
+            m.box((x, 3, 4), (x + 2.5, 6, 12), Beam(DARK, 'z'))
+        m.box((4, 6, 5), (12, 9.1, 11), Beam(OAK, 'x'))
+    m.save()
+states('timber_set', {key({'axis': axis, 'propped': propped}): variant('timber_set_propped' if propped else 'timber_set', y=y)
+                      for axis, y in (('x', 0), ('z', 90)) for propped in (False, True)})
 item_from_block('timber_set')
 
 # Load-bearing masonry fills its block: paving on top, voussoirs on the faces, the soffit underneath.

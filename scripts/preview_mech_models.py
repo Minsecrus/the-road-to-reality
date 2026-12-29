@@ -282,6 +282,26 @@ def icons(items: list[str], path: Path, size: int = 128, columns: int = 10) -> N
     print(path)
 
 
+def scenes(path: Path) -> None:
+    """How neighbouring blocks fit together."""
+    stack = {0: "axis=z,down=false,up=true", 1: "axis=z,down=true,up=true", 2: "axis=z,down=true,up=false"}
+    drive = [("wooden_shaft", "axis=z", (0, 0, -1)), ("overshot_wheel", stack[0], (0, 0, 0)), ("overshot_wheel", stack[1], (0, 1, 0)),
+             ("overshot_wheel", stack[2], (0, 2, 0)), ("iron_shaft", "axis=z", (0, 1, -1)), ("gearbox", "", (0, 1, -2)),
+             ("iron_shaft", "axis=x", (-1, 1, -2))]
+    hammer = [("camshaft", "axis=x", (0, 0, 1)), ("trip_hammer", "facing=north", (0, 0, 0)), ("wooden_shaft", "axis=x", (1, 0, 1)),
+              ("clutch", "axis=x,powered=false", (-1, 0, 1)), ("flywheel", "axis=x", (-2, 0, 1))]
+    slide = [("ore_chute", "facing=north", (0, y, y)) for y in range(3)] + [("wheelbarrow", "facing=east", (0, -1, -1))]
+    sluice = [("ore_sluice", "facing=north", (0, 0, z)) for z in range(3)]
+    mine = [("timber_prop", "", (x, y, 0)) for x in (-1, 1) for y in (0, 1)] + [
+        ("timber_set", f"axis=x,propped={str(x != 0).lower()}", (x, 2, 0)) for x in (-1, 0, 1)] + [
+        ("safety_lamp", "flame=1,lit=true", (0, 0, 0)), ("rubble", "layers=2", (1, 0, -1)), ("rubble", "layers=4", (1, 0, 1)),
+        ("wooden_rail", "shape=north_south", (0, 0, -1))]
+    mill = [("windmill", "axis=z", (0, 0, 0)), ("wooden_shaft", "axis=z", (0, 0, 1)), ("wooden_shaft", "axis=z", (0, 0, -1))]
+    sheet([(name, [face for block, state, offset in parts for face in state_quads(block, state, offset)]) for name, parts in {
+        "stacked overshot wheel": drive, "hammer on a camshaft": hammer, "chute stair": slide, "sluice line": sluice,
+        "timbered gallery": mine, "windmill": mill}.items()], path, size=300, columns=3)
+
+
 GROUP = {
     "power": ["wooden_shaft", "iron_shaft", "gearbox", "camshaft", "clutch", "pulley", "flywheel", "hand_crank", "animal_whim",
               "undershot_wheel", "overshot_wheel", "windmill", "powered_bellows", "trip_hammer", "stamp_mill", "millstone",
@@ -398,6 +418,7 @@ def main() -> None:
                 for line in overlaps(value["model"]):
                     print("overlap " + line)
         sheet(entries, OUT / f"preview_mech_{module}.png", size=220, columns=4)
+    scenes(OUT / "preview_mech_scenes.png")
     items = [block for blocks in GROUP.values() for block in blocks if (ASSETS / f"trtr/models/item/{block}.json").exists()]
     icons(items, OUT / "preview_mech_icons.png")
     sys.exit(1 if check() else 0)

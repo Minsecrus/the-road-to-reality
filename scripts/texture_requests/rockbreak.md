@@ -3,16 +3,14 @@
 模型由 `scripts/generate_m2c_rockbreak_data.py` 生成，以下贴图尚未绘制（均为 16×16）。
 岩石裂纹不需要贴图：用的是原版的方块破坏进度覆盖层。
 
+炮眼、支柱、棚梁和拱的顶面、底面由 `scripts/paint_upgrade_mech_textures.py` 绘制（`block/mech_*`），模型由 `scripts/mech_shapes.py` 拼出。
+下面只列仍由 `scripts/paint_forge_group_textures.py` 绘制的贴图。
+
 ## 方块 `assets/trtr/textures/block/`
 
 | 路径 | 画面 |
 |---|---|
 | `trtr:block/rubble` | 碎石堆：大小不一的灰色棱角碎石挤在一起，缝隙深色，四方连续（顶面和侧面共用） |
-| `trtr:block/drill_hole` | 带炮眼的岩石：普通石头纹理，正中一个 3×3 像素的深色圆孔，孔沿略亮 |
-| `trtr:block/drill_hole_tamped` | 同上，圆孔被灰褐色黏土（炮泥）塞平，中间露出一小截浅色引线头 |
-| `trtr:block/drill_hole_lit` | 同 tamped，引线头是橙黄色火星，周围一圈暗红微光 |
-| `trtr:block/timber_prop_side` | 木支柱/木棚梁侧面：去皮原木的纵向木纹，浅褐色，有几道裂纹和节疤 |
-| `trtr:block/timber_prop_end` | 木支柱/木棚梁端面：原木横截面，年轮，边缘一圈深色（只用到中间 6×6 与 8×6 的区域） |
 | `trtr:block/masonry_arch` | 石砌拱：楔形方石错缝砌成的弧形砌体，灰白石料、深灰砂浆缝，四方连续 |
 
 ## 物品 `assets/trtr/textures/item/`
