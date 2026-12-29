@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "trtr:copper_axe"
+    "trtr:copper_axe",
+    "trtr:iron_axe"
   ]
 }

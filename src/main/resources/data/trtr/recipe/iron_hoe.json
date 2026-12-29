@@ -1,0 +1,23 @@
+{
+  "type": "trtr:iron_tool_assembly",
+  "category": "misc",
+  "pattern": [
+    "H ",
+    "RK"
+  ],
+  "key": {
+    "H": {
+      "item": "trtr:iron_hoe_head"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:iron_hoe",
+    "count": 1
+  }
+}

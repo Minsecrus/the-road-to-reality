@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "trtr:copper_knife"
+    "trtr:copper_knife",
+    "trtr:iron_knife"
   ]
 }

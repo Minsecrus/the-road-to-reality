@@ -7,6 +7,10 @@
     "trtr:crucible_furnace",
     "trtr:tennantite_ore",
     "trtr:drill_hole",
-    "trtr:masonry_arch"
+    "trtr:masonry_arch",
+    "trtr:forge_hearth",
+    "trtr:stone_anvil",
+    "trtr:iron_anvil",
+    "trtr:quench_oil"
   ]
 }
