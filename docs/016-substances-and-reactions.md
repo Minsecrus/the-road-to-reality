@@ -29,6 +29,7 @@
 | tin | Sn | 505 | 2875 | 7.29 | |
 | lead | Pb | 600 | 2022 | 11.34 | |
 | zinc | Zn | 693 | 1180 | 7.14 | 沸点低 |
+| beta_brass | CuZn | 1153 | — | 8.4 | β 黄铜：溶在铜里的锌，不随锌的沸点挥发 |
 | silver | Ag | 1235 | 2435 | 10.49 | |
 | gold | Au | 1337 | 3243 | 19.3 | |
 | mercury | Hg | 234 | 630 | 13.53 | 常温液态 |
@@ -246,6 +247,7 @@
 | `smithsonite_decomposition` | `ZnCO3 -> ZnO + CO2` | ≥570 | 焙烧 |
 | `sphalerite_roasting` | `2ZnS + 3O2 -> 2ZnO + 2SO2` | ≥1100 | 焙烧 |
 | `zinc_reduction` | `ZnO + C -> Zn + CO` | ≥1220 | 蒸馏罐、渗锌坩埚 |
+| `brass_alloying` | `Cu + Zn -> CuZn` | ≥700 | 坩埚、渗锌坩埚（锌溶进铜；渗锌法上限 28% Zn） |
 | `cinnabar_roasting` | `HgS + O2 -> Hg + SO2` | ≥850 | 汞炉 |
 | `arsenopyrite_roasting` | `2FeAsS + 5O2 -> Fe2O3 + As2O3 + 2SO2` | ≥800 | 焙烧（毒烟） |
 | `tennantite_roasting` | `4Cu12As4S13 + 89O2 -> 45CuO + Cu3(AsO4)2 + 7As2O3 + 52SO2` | ≥900 | 焙烧（毒烟）；八分之一的砷留在焙砂里 |
@@ -282,6 +284,8 @@
 | id | 方程式 | 条件 | 发生地 |
 |---|---|---|---|
 | `pyrite_weathering` | `2FeS2 + 7O2 + 2H2O -> 2FeSO4 + 2H2SO4` | 常温，露天，慢 | 矿堆；酸性矿水 |
+| `chalcopyrite_weathering` | `CuFeS2 + 4O2 -> CuSO4 + FeSO4` | 常温，露天，慢 | 矿堆；蓝色矿坑水（胆水） |
+| `pyrite_decomposition` | `FeS2 -> FeS + S` | ≥820，隔绝空气 | 蒸馏罐（硫升华） |
 | `vitriol_distillation` | `2FeSO4 -> Fe2O3 + SO2 + SO3` | ≥950 | 绿矾干馏 |
 | `chamber_oxidation` | `SO2 + NO2 + H2O -> H2SO4 + NO` | <400 | 铅室 |
 | `nitric_oxide_oxidation` | `2NO + O2 -> 2NO2` | <420 | 铅室、硝酸塔 |

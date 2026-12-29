@@ -201,6 +201,9 @@ public final class BronzeModule {
 | 肥料与土壤改良剂、肥力溢出的回调 | `Soils.registerFertilizer(物品, SoilRules.Fertilizer)`、`Soils.registerOverflowListener`（生活模块） |
 | 新作物的养分需求 | `CropNeeds.register(方块 id, SoilRules.needs(...))` |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
+| 陶窑里一格物品转变那一刻的通知（排烟） | `KilnRecipes.registerFiredListener(FiredListener)` |
+| 给玩家累加铅、汞、砷的慢性负荷 | `Toxicity.add(player, ChronicLoad.Kind, amount)`（铅银模块；受 `trtrChronicPoison` 控制） |
+| 自己的设备冒铅烟、汞蒸气 | 方块实体实现 `Fumes.Source`；正上方有烟囱、烟道或气管就不伤人（铅银模块） |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

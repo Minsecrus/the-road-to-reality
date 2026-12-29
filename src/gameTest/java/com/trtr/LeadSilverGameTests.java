@@ -272,6 +272,44 @@ public class LeadSilverGameTests {
         helper.succeed();
     }
 
+    @GameTest(template = "empty")
+    public static void panAlloysSolderAndSweatsSilverBearingLeadOutOfCopper(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        campfire(helper, POS);
+        BlockPos panPos = POS.above();
+        helper.setBlock(panPos, LeadSilverModule.LEAD_PAN.get());
+        LeadPanBlockEntity pan = helper.getBlockEntity(panPos);
+
+        use(helper, player, panPos, new ItemStack(LeadSilverModule.LEAD_INGOT.get()), Direction.UP);
+        use(helper, player, panPos, new ItemStack(com.trtr.bronze.BronzeModule.TIN_INGOT.get()), Direction.UP);
+        for (int i = 0; i < 60; i++) pan.stepSecond();
+        use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
+        ItemStack solder = find(player, LeadSilverModule.SOLDER.get());
+        helper.assertTrue(!solder.isEmpty(), "Lead and tin ladle out as solder");
+        near(helper, LeadAlloys.solderLiquidus(50), LeadAlloys.liquidus(Compositions.of(solder)), 0.01, "Half-and-half melts at 484 K");
+        use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
+        helper.assertTrue(player.getInventory().countItem(LeadSilverModule.SOLDER.get()) == 2 && pan.contents().isEmpty(),
+                "Twenty moles are two ingots");
+
+        // Liquation: the cake goes in solid, the lead runs out with the silver, the copper stays.
+        Mixture cakeMetal = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 10).plus(LEAD, 10).plus(SILVER, 0.1);
+        helper.assertTrue(LeadAlloys.classify(cakeMetal) == LeadAlloys.Cast.LIQUATION_CAKE, "Copper melted with lead casts as a cake");
+        ItemStack cake = Compositions.with(LeadSilverModule.LIQUATION_CAKE.get(), cakeMetal);
+        use(helper, player, panPos, cake, Direction.UP);
+        helper.assertTrue(cake.isEmpty() && pan.molten(), "The lead in the cake melts at once in the hot pan");
+        use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
+        ItemStack crude = find(player, LeadSilverModule.CRUDE_LEAD.get());
+        near(helper, 10, Compositions.of(crude).amountOf(LEAD), 0.2, "The lead sweats out");
+        near(helper, 0.1, Compositions.of(crude).amountOf(SILVER), 0.002, "... and takes the silver with it");
+        player.setShiftKeyDown(true);
+        use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
+        player.setShiftKeyDown(false);
+        ItemStack copper = find(player, TRTRItems.CRUDE_COPPER.get());
+        near(helper, 10, Compositions.of(copper).amountOf(TRTRSubstances.COPPER), EPS, "The copper is left in the pan");
+        near(helper, 0, Compositions.of(copper).amountOf(SILVER), EPS, "... without its silver");
+        helper.succeed();
+    }
+
     // ---- cupellation
 
     @GameTest(template = "empty")

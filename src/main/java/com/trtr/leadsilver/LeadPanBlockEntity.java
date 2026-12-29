@@ -34,6 +34,9 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
     /** 篝火和明火上的锅温：暗红，与堆烧同温，刚好落在方铅矿焙烧的窗口里。 */
     public static final double CAMPFIRE_K = 950;
 
+    /** 刮出来的残料里铜占到这个份额（摩尔），就算熔析剩下的粗铜。 */
+    public static final double LIQUATED_COPPER_PURITY = 0.9;
+
     private Mixture contents = Mixture.empty(Heat.AMBIENT_K);
     private double temperature = Heat.AMBIENT_K;
     private boolean fuming;
@@ -129,7 +132,7 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
         return ingot;
     }
 
-    /** 把锅刮干净：不够一锭的金属成一小块，其余成渣。成分原样带走。 */
+    /** 把锅刮干净：不够一锭的金属成一小块，其余成渣（熔析剩下的铜成粗铜）。成分原样带走。 */
     public List<ItemStack> scrape() {
         List<ItemStack> out = new ArrayList<>();
         Mixture metal = LeadSmelting.panMetal(contents).atTemperature(Heat.AMBIENT_K);
@@ -139,7 +142,9 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
             out.add(lump != null ? lump : Compositions.with(LeadSilverModule.CRUDE_LEAD.get(), metal));
         }
         if (residue.totalMoles() > 1e-9) {
-            out.add(Compositions.with(TRTRItems.SLAG.get(), residue));
+            // What liquation leaves behind is copper, not dross.
+            boolean copper = residue.purityOf(TRTRSubstances.COPPER) >= LIQUATED_COPPER_PURITY;
+            out.add(Compositions.with(copper ? TRTRItems.CRUDE_COPPER.get() : TRTRItems.SLAG.get(), residue));
         }
         contents = Mixture.empty(Heat.AMBIENT_K);
         setChanged();
