@@ -1,0 +1,39 @@
+{
+  "frequency": 4,
+  "biomes": "#c:is_swamp",
+  "shape": {
+    "type": "layer",
+    "radius": [
+      8,
+      14
+    ],
+    "thickness": 1,
+    "follow_surface": true
+  },
+  "top": [
+    0,
+    1
+  ],
+  "replace": [
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel"
+  ],
+  "zones": [
+    {
+      "name": "crust",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:bog_iron"
+        }
+      ]
+    }
+  ]
+}

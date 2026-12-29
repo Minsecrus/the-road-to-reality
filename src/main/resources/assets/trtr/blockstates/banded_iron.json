@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "grade=poor": {
+      "model": "trtr:block/banded_iron_poor"
+    },
+    "grade=medium": {
+      "model": "trtr:block/banded_iron_medium"
+    },
+    "grade=rich": {
+      "model": "trtr:block/banded_iron_rich"
+    }
+  }
+}

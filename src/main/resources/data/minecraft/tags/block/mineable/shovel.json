@@ -1,6 +1,12 @@
 {
   "replace": false,
   "values": [
-    "trtr:charcoal_heap"
+    "trtr:charcoal_heap",
+    "trtr:laterite",
+    "trtr:kaolin",
+    "trtr:bog_iron",
+    "trtr:bauxite",
+    "trtr:peat",
+    "trtr:fireclay"
   ]
 }

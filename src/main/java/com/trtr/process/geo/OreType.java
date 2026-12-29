@@ -1,0 +1,131 @@
+package com.trtr.process.geo;
+
+import java.util.List;
+import java.util.Locale;
+
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.process.Ores;
+
+/**
+ * 矿石方块按矿物组合登记（docs/015 矿石的数据表示）。每种组合给出中品位的成分（mol/块），
+ * 贫、富两档按同一规则缩放：矿石矿物 ×0.6 / ×1.4，脉石 ×4/3 / ×2/3，伴生杂质不变。
+ */
+public enum OreType {
+    MALACHITE("trtr:malachite_ore", true, ore("malachite", 5), minor("hematite", 0.4), gangue("silica", 12)),
+    CHALCOCITE("minecraft:copper_ore", true, ore("chalcocite", 4), minor("troilite", 1.5), gangue("silica", 10)),
+    CHALCOPYRITE("trtr:chalcopyrite_ore", true, ore("chalcopyrite", 6), minor("pyrite", 3), gangue("silica", 10)),
+    CASSITERITE_QUARTZ("trtr:cassiterite_quartz_ore", true, ore("cassiterite", 2), minor("wolframite", 0.3), gangue("silica", 20)),
+    /** 表里的 P 0.05 按 P4 记 0.0125。 */
+    HEMATITE("minecraft:iron_ore", true, ore("hematite", 9), minor("phosphorus", 0.0125), gangue("silica", 6)),
+    BOG_IRON("trtr:bog_iron", false, ore("goethite", 10), minor("phosphorus", 0.0375), gangue("silica", 5)),
+    GOSSAN("trtr:gossan", false, ore("goethite", 7), ore("malachite", 0.3), minor("arsenic", 0.05), gangue("silica", 8)),
+    MAGNETITE("trtr:magnetite_ore", true, ore("magnetite", 6), minor("chalcopyrite", 0.3), gangue("silica", 5)),
+    BANDED_IRON("trtr:banded_iron", true, ore("hematite", 4.5), ore("magnetite", 1), gangue("silica", 14)),
+    SIDERITE("trtr:siderite_ore", true, ore("siderite", 8), minor("pyrolusite", 0.3), gangue("silica", 5)),
+    GALENA("trtr:galena_ore", true, ore("galena", 8), minor("sphalerite", 3), minor("silver", 0.02), gangue("calcium_carbonate", 6)),
+    SPHALERITE("trtr:sphalerite_ore", true, ore("sphalerite", 7), minor("galena", 1), gangue("calcium_carbonate", 6)),
+    SMITHSONITE("trtr:smithsonite_ore", true, ore("smithsonite", 6), minor("goethite", 1), gangue("calcium_carbonate", 6)),
+    SILVER("trtr:silver_ore", true, ore("acanthite", 0.8), ore("silver", 0.4), minor("galena", 1), gangue("silica", 14)),
+    GOLD_QUARTZ("minecraft:gold_ore", true, ore("gold", 0.05), minor("pyrite", 0.5), gangue("silica", 22)),
+    PYROLUSITE("trtr:pyrolusite_ore", true, ore("pyrolusite", 7), minor("goethite", 2), gangue("silica", 8)),
+    CHROMITE("trtr:chromite_ore", true, ore("chromite", 5), gangue("silica", 10)),
+    CINNABAR("trtr:cinnabar_ore", true, ore("cinnabar", 4), gangue("silica", 12)),
+    PYRITE("trtr:pyrite_ore", false, ore("pyrite", 8), gangue("silica", 8)),
+    SULFUR("trtr:sulfur_ore", false, ore("sulfur", 10), minor("gypsum", 3), gangue("silica", 3)),
+    FLUORITE("trtr:fluorite_ore", false, ore("fluorite", 8), gangue("calcium_carbonate", 6)),
+    BARITE("trtr:barite_ore", false, ore("barite", 8), gangue("calcium_carbonate", 5)),
+    SYLVITE("trtr:sylvite_ore", false, ore("sylvite", 12), minor("sodium_chloride", 12)),
+    BAUXITE("trtr:bauxite", false, ore("gibbsite", 12), minor("hematite", 2), minor("kaolinite", 1), gangue("silica", 2)),
+    PHOSPHORITE("trtr:phosphorite", false, ore("tricalcium_phosphate", 5), gangue("calcium_carbonate", 5), gangue("silica", 4)),
+    GRAPHITE("trtr:graphite_ore", false, ore("graphite", 12), gangue("silica", 10));
+
+    public enum Role { ORE, MINOR, GANGUE }
+
+    public record Component(String substance, double mol, Role role) {}
+
+    private static final double[] ORE_FACTOR = {0.6, 1.0, 1.4};
+    private static final double[] GANGUE_FACTOR = {4.0 / 3.0, 1.0, 2.0 / 3.0};
+
+    private final String block;
+    private final boolean graded;
+    private final List<Component> components;
+
+    OreType(String block, boolean graded, Component... components) {
+        this.block = block;
+        this.graded = graded;
+        this.components = List.of(components);
+    }
+
+    public String key() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** 承载这种组合的方块 id（三种复用原版矿石方块）。 */
+    public String block() {
+        return block;
+    }
+
+    /** 方块是否带贫、中、富三档品位状态。 */
+    public boolean graded() {
+        return graded;
+    }
+
+    public List<Component> components() {
+        return components;
+    }
+
+    /** 敲样时报出的矿物：成分表里的第一种矿石矿物。 */
+    public String mineral() {
+        return components.getFirst().substance();
+    }
+
+    public double mediumMol(String substance) {
+        return components.stream().filter(c -> c.substance().equals(substance)).mapToDouble(Component::mol).sum();
+    }
+
+    /** 一块矿石掉落的矿块成分。不分品位的组合忽略 grade。 */
+    public Mixture composition(Ores.Grade grade) {
+        if (this == MALACHITE) {
+            return Ores.malachite(grade); // 与 M2 的既有数值保持同一来源
+        }
+        int index = graded ? grade.ordinal() : Ores.Grade.MEDIUM.ordinal();
+        Mixture mixture = Mixture.empty(Heat.AMBIENT_K);
+        for (Component component : components) {
+            double factor = switch (component.role()) {
+                case ORE -> ORE_FACTOR[index];
+                case GANGUE -> GANGUE_FACTOR[index];
+                case MINOR -> 1.0;
+            };
+            mixture = mixture.plus(GeoSubstances.get(component.substance()), component.mol() * factor);
+        }
+        return mixture;
+    }
+
+    public static OreType ofBlock(String blockId) {
+        String id = blockId.replace("minecraft:deepslate_", "minecraft:");
+        for (OreType type : values()) {
+            if (type.block.equals(id)) return type;
+        }
+        return null;
+    }
+
+    public static OreType byKey(String key) {
+        for (OreType type : values()) {
+            if (type.key().equals(key)) return type;
+        }
+        return null;
+    }
+
+    private static Component ore(String substance, double mol) {
+        return new Component(substance, mol, Role.ORE);
+    }
+
+    private static Component minor(String substance, double mol) {
+        return new Component(substance, mol, Role.MINOR);
+    }
+
+    private static Component gangue(String substance, double mol) {
+        return new Component(substance, mol, Role.GANGUE);
+    }
+}

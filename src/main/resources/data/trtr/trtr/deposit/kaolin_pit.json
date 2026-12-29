@@ -1,0 +1,44 @@
+{
+  "frequency": 0.6,
+  "host": [
+    "granite"
+  ],
+  "shape": {
+    "type": "layer",
+    "radius": [
+      10,
+      18
+    ],
+    "thickness": [
+      3,
+      5
+    ],
+    "follow_surface": true
+  },
+  "top": [
+    2,
+    3
+  ],
+  "replace": [
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel"
+  ],
+  "zones": [
+    {
+      "name": "crust",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:kaolin"
+        }
+      ]
+    }
+  ]
+}

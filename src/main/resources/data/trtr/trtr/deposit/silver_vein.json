@@ -1,0 +1,39 @@
+{
+  "frequency": 0.1,
+  "host": [
+    "slate",
+    "andesite"
+  ],
+  "shape": {
+    "type": "vein",
+    "length": [
+      15,
+      30
+    ],
+    "thickness": [
+      1,
+      2
+    ],
+    "depth": 40,
+    "dip": [
+      65,
+      90
+    ]
+  },
+  "top": [
+    30,
+    50
+  ],
+  "grade_bias": 0.3,
+  "zones": [
+    {
+      "name": "bonanza",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:silver_ore"
+        }
+      ]
+    }
+  ]
+}

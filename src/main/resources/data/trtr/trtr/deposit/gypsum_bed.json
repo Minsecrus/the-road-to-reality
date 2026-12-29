@@ -1,0 +1,34 @@
+{
+  "frequency": 0.6,
+  "host": [
+    "limestone",
+    "dolomite",
+    "shale"
+  ],
+  "shape": {
+    "type": "layer",
+    "radius": [
+      25,
+      40
+    ],
+    "thickness": [
+      2,
+      5
+    ]
+  },
+  "top": [
+    8,
+    35
+  ],
+  "zones": [
+    {
+      "name": "bed",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:gypsum_rock"
+        }
+      ]
+    }
+  ]
+}
