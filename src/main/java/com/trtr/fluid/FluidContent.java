@@ -33,6 +33,8 @@ public record FluidContent(double waterMb, Composition solutes, Composition susp
     }
 
     public static FluidContent of(Solution solution) {
+        // Rounded so that the item never holds more volume than was scooped (process.ContainerRounding).
+        solution = com.trtr.process.ContainerRounding.stored(solution);
         return new FluidContent(solution.waterMb(), Composition.of(solution.solutes()),
                 Composition.of(solution.suspended()), solution.temperatureK());
     }

@@ -288,8 +288,11 @@ public class ElectricGameTests {
         helper.assertTrue(near(result.demand(), 110 * 100, 1e-6), "The group draws its rated current at 110 V");
         helper.assertTrue(result.ratio() > 0.1 && result.ratio() < 0.13, "One wheel serves about an eighth of it: " + result.ratio());
         helper.assertTrue(near(cell.cellAmperes(), 100 * result.ratio(), 1e-6), "The cell current falls in proportion");
-        helper.assertTrue(cell.groupSize() == 1 && near(cell.groupCells().usefulFraction(), 6.0 / 110, 1e-9),
-                "One block is twenty tanks in series, 6 V of the 110");
+        // Cell voltage follows the current density (process.CellVoltage): 6 V a block is the 1000 A design point; at 100 A less.
+        double blockVolts = 20 * com.trtr.process.CellVoltage.volts(Electrolysis.Process.COPPER_REFINING, cell.anode(), tank.solution(), 100);
+        helper.assertTrue(cell.groupSize() == 1 && near(cell.groupCells().usefulFraction(), blockVolts / 110, 1e-4)
+                && blockVolts > 1.0 && blockVolts < 6.0,
+                "One block is twenty tanks in series, " + blockVolts + " V of the 110 at 100 A");
         helper.assertTrue(cell.deposit().amountOf(TRTRSubstances.COPPER) > 0.005, "Copper is plating: " + cell.deposit());
         helper.assertTrue(Civilization.level(server) == Milestone.ELECTROLYSIS.level(),
                 "A dynamo-fed cell making product reaches the electrolysis milestone");
@@ -657,7 +660,10 @@ public class ElectricGameTests {
 
         ElectricSettlement.Result result = settle(helper, cellPos);
         helper.assertTrue(near(result.demand(), 1100, 1e-9) && result.ratio() == 1.0, "One cell at 10 A draws 1100 W from the bus");
-        helper.assertTrue(near(cell.groupCells().usefulFraction(), 2.0 / 110, 1e-9), "Of which 2 V in 110 does the work: 55 cells would fill the bus");
+        // 1.6 V to decompose water plus the IR drop of 10 A in one-molar lye (process.CellVoltage); 2.0 V is the 1000 A design point.
+        double waterVolts = com.trtr.process.CellVoltage.volts(Electrolysis.Process.WATER_SPLITTING, Mixture.empty(K), vat.solution(), 10);
+        helper.assertTrue(near(waterVolts, 1.62, 2e-3) && near(cell.groupCells().usefulFraction(), waterVolts / 110, 1e-6),
+                "Of which 1.62 V in 110 does the work: 67 cells would fill the bus");
         double made = hydrogen.gas().amountOf(TRTRSubstances.HYDROGEN);
         helper.assertTrue(near(made, Electrolysis.electronMol(10, 1) / 2, 1e-9), "10 A for a second, by Faraday: " + made);
         helper.assertTrue(near(oxygen.gas().amountOf(TRTRSubstances.OXYGEN), made / 2, 1e-9), "Half as much oxygen on the other side");
@@ -819,7 +825,8 @@ public class ElectricGameTests {
         rewire(helper);
         ElectricSettlement.Result group = settle(helper, new BlockPos(3, 2, 1));
         CellBlockEntity middle = (CellBlockEntity) helper.getBlockEntity(new BlockPos(4, 2, 1));
-        helper.assertTrue(middle.groupSize() == 3 && near(middle.groupCells().stackVolts(), 10.5, 1e-9), "Three cells at 3.5 V in series");
+        // 2.6 V to win zinc plus 9 mV of IR drop at 10 A each (process.CellVoltage); 3.5 V is the 1000 A design point.
+        helper.assertTrue(middle.groupSize() == 3 && near(middle.groupCells().stackVolts(), 3 * 2.609, 1e-9), "Three cells at 2.609 V in series");
         helper.assertTrue(near(group.demand(), 1100, 1e-9), "The group, not each cell, draws the rated current: " + group.demand());
         for (int x = 3; x <= 5; x++) {
             CellBlockEntity each = (CellBlockEntity) helper.getBlockEntity(new BlockPos(x, 2, 1));

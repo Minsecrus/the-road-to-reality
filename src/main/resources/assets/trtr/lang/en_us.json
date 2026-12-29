@@ -2327,5 +2327,16 @@
   "message.trtr.boiler.feed_on": "feed pump running",
   "message.trtr.boiler.feed_off": "feed pump idle",
   "tooltip.trtr.centrifugal_governor": "Fit it to a steam engine: the throttle follows the load, no racing and no wasted steam",
-  "tooltip.trtr.boiler_feed_pump": "Fit it to a boiler beside water or a vessel of water: it feeds when the level falls below half (needs steam pressure)"
+  "tooltip.trtr.boiler_feed_pump": "Fit it to a boiler beside water or a vessel of water: it feeds when the level falls below half (needs steam pressure)",
+  "substance.trtr.chloroplatinic_acid": "Chloroplatinic Acid",
+  "substance.trtr.ammonium_chloroplatinate": "Ammonium Chloroplatinate",
+  "block.trtr.deacon_reactor": "Deacon Reactor",
+  "tooltip.trtr.deacon_reactor": "Set it over a campfire (650-750 K) and charge cupric chloride; hydrogen chloride comes in by gas pipe and chlorine leaves - about a third of the acid gas passes unreacted, wash it out in a water tower",
+  "message.trtr.deacon_reactor.status": "%s K · cupric chloride %s mol · HCl %s mol · %s",
+  "message.trtr.deacon_reactor.in_window": "in the window",
+  "message.trtr.deacon_reactor.too_cold": "below 650 K the catalyst does nothing",
+  "message.trtr.deacon_reactor.too_hot": "above 750 K the cupric chloride is boiling off",
+  "message.trtr.hydrogen_explosion": "The hydrogen in the room has exploded",
+  "message.trtr.gas_nitrogen_dioxide": "Brown fumes; a moment of choking",
+  "message.trtr.lung_oedema": "Tight chest, short of breath - the brown fumes of hours ago"
 }

@@ -518,5 +518,22 @@ public final class Atmosphere {
         return air != null && !(air.pockets.isEmpty() && air.plumes.isEmpty());
     }
 
+    /** 扩展点（危险物）：看一遍这个世界里存着气体的密闭空间。cells 是空间的全部空格（只读），gas 是里面的气体。 */
+    @FunctionalInterface
+    public interface PocketVisitor {
+        void visit(BlockPos seed, it.unimi.dsi.fastutil.longs.LongSet cells, Mixture gas);
+    }
+
+    /** 对每个存着气体的密闭空间调用一次 visitor；visitor 里可以用 {@link #take} 取走气体。 */
+    public static void forEachPocket(ServerLevel level, PocketVisitor visitor) {
+        Air air = AIR.get(level);
+        if (air == null) {
+            return;
+        }
+        for (Pocket pocket : List.copyOf(air.pockets)) {
+            visitor.visit(pocket.seed, it.unimi.dsi.fastutil.longs.LongSets.unmodifiable(pocket.cells), pocket.gas);
+        }
+    }
+
     private Atmosphere() {}
 }

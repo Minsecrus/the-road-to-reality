@@ -530,7 +530,8 @@ public class ChemWorksGameTests {
         helper.assertTrue(com.trtr.process.AcidRules.inWindow(converter.temperature()),
                 "A campfire holds the window, at " + converter.temperature() + " K");
         double made = tower.solution().solutes().amountOf(com.trtr.chem.FluidSubstances.SULFURIC_ACID);
-        helper.assertTrue(made > 3, "In the window the tower collects vitriol, got " + made);
+        // The tower is sprayed with water here: about half of the trioxide goes through as acid mist (LateHazards.mistFraction).
+        helper.assertTrue(made > 2, "In the window the tower collects vitriol, got " + made);
         com.trtr.civ.Civilization.set(level.getServer(), com.trtr.process.CivLedger.SERVER, civBefore);
 
         // 太热：平衡掉头

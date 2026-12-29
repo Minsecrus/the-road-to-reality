@@ -1,13 +1,4 @@
 {
-  "type": "minecraft:crafting_shapeless",
-  "category": "misc",
-  "ingredients": [
-    {
-      "item": "trtr:wrought_iron_bar"
-    }
-  ],
-  "result": {
-    "id": "minecraft:iron_ingot",
-    "count": 1
-  }
+  "type": "trtr:ingot_trim",
+  "category": "misc"
 }
