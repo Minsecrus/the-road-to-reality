@@ -74,8 +74,17 @@ for name, textures in {'peat': {'top': 'peat_top', 'side': 'peat', 'bottom': 'pe
 BOULDER = ('y', 22.5, [8, 0, 8])
 stones = [([4.5, 0, 5.5], [10.5, 3, 11], BOULDER), ([5.5, 3, 6.5], [9.5, 4.5, 10], BOULDER), ([10.5, 0, 6.5], [13, 2, 10], BOULDER),
           ([10, 0, 2.5], [13, 1.5, 5.5], None), ([2, 0, 11], [5, 1, 13.5], ('y', -22.5, [3.5, 0, 12])), ([2.5, 0, 4], [4.5, 1.5, 6], None)]
+
+
+def lump(a, b, turn):
+    """Every face shows part of the whole stone painted at 4,5 - 11,11 of the tile, never the ground round it."""
+    w, h, d = (b[i] - a[i] for i in range(3))
+    return cuboid(a, b, 'stone', rotation=turn, uv={'up': [5, 5, 5 + w, 5 + d], 'down': [5, 5, 5 + w, 5 + d], 'north': [5, 6, 5 + w, 6 + h],
+                                                    'south': [5, 7, 5 + w, 7 + h], 'east': [5, 6, 5 + d, 6 + h], 'west': [5, 7, 5 + d, 7 + h]})
+
+
 for name in FLOATS:
-    block_model(name, [cuboid(start, end, 'stone', rotation=turn) for start, end, turn in stones], {'stone': name})
+    block_model(name, [lump(*stone) for stone in stones], {'stone': name})
     write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': [
         {'model': f'trtr:block/{name}', **({'y': angle} if angle else {})} for angle in (0, 90, 180, 270)]}})
     item_model(name)
