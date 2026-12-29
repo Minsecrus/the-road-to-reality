@@ -1,0 +1,31 @@
+{
+  "display": {
+    "icon": {
+      "id": "trtr:wrought_iron_bar"
+    },
+    "title": {
+      "translate": "advancement.trtr.iron.root"
+    },
+    "description": {
+      "translate": "advancement.trtr.iron.root.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/block/iron_block.png"
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "iron/root"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

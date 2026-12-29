@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/bronze/too_much",
+  "display": {
+    "icon": {
+      "id": "trtr:jar"
+    },
+    "title": {
+      "translate": "advancement.trtr.bronze.fire_and_water"
+    },
+    "description": {
+      "translate": "advancement.trtr.bronze.fire_and_water.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "bronze/fire_and_water"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

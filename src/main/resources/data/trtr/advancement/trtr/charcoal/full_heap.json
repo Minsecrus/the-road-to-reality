@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/charcoal/root",
+  "display": {
+    "icon": {
+      "id": "trtr:charcoal_heap"
+    },
+    "title": {
+      "translate": "advancement.trtr.charcoal.full_heap"
+    },
+    "description": {
+      "translate": "advancement.trtr.charcoal.full_heap.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "charcoal/full_heap"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

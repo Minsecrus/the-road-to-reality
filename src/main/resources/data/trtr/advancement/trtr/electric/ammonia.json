@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/arc_furnace",
+  "display": {
+    "icon": {
+      "id": "minecraft:wheat"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.ammonia"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.ammonia.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/ammonia"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

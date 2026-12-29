@@ -15,7 +15,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * 成分的呈现（docs/022 信息层次）：平时只给一行成色描述，按住 Shift 列出成分。
- * 仪器系统落地后，数值一层改由仪器解锁。
+ * 成分显示到哪一层（定性、百分数、完整数值）由 com.trtr.knowledge.Descriptor 按仪器决定。
  */
 public final class MaterialTooltips {
     private static final Map<String, String> HINTS = Map.ofEntries(
@@ -58,13 +58,8 @@ public final class MaterialTooltips {
             lines.add(Component.translatable("tooltip.trtr.hold_shift").withStyle(ChatFormatting.DARK_GRAY));
             return;
         }
-        double total = composition.amounts().values().stream().mapToDouble(Double::doubleValue).sum();
-        composition.amounts().entrySet().stream()
-                .sorted((a, b) -> Double.compare(b.getValue(), a.getValue()))
-                .forEach(entry -> lines.add(Component.translatable("tooltip.trtr.component",
-                        Component.translatable("substance.trtr." + entry.getKey()),
-                        String.format(java.util.Locale.ROOT, "%.1f", 100.0 * entry.getValue() / total))
-                        .withStyle(ChatFormatting.DARK_AQUA)));
+        // 数值一层由仪器解锁（docs/022）：描述器按正在看提示的玩家手边的仪器决定显示到哪一层。
+        com.trtr.knowledge.Descriptor.appendComposition(stack, lines);
     }
 
     private MaterialTooltips() {}

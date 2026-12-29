@@ -1,0 +1,35 @@
+{
+  "parent": "trtr:trtr/copper/root",
+  "display": {
+    "icon": {
+      "id": "trtr:malachite_chunk"
+    },
+    "title": {
+      "translate": "advancement.trtr.copper.green_stone"
+    },
+    "description": {
+      "translate": "advancement.trtr.copper.green_stone.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "trtr:malachite_chunk"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

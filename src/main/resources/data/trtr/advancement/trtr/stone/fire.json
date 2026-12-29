@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/stone/hafted_tool",
+  "display": {
+    "icon": {
+      "id": "trtr:fire_drill"
+    },
+    "title": {
+      "translate": "advancement.trtr.stone.fire"
+    },
+    "description": {
+      "translate": "advancement.trtr.stone.fire.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "stone/fire"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

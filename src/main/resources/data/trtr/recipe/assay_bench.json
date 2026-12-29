@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BC",
+    "PP"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:balance"
+    },
+    "C": {
+      "item": "trtr:crucible"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:assay_bench",
+    "count": 1
+  }
+}

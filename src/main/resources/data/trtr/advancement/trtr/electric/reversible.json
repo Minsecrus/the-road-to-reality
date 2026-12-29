@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/steady_current",
+  "display": {
+    "icon": {
+      "id": "minecraft:repeater"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.reversible"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.reversible.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/reversible"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

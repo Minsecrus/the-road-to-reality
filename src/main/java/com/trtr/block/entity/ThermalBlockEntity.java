@@ -114,7 +114,8 @@ public abstract class ThermalBlockEntity extends BlockEntity {
     }
 
     public Component fireColorText() {
-        return Component.translatable("fire.trtr." + Heat.FireColor.of(temperature).key());
+        return com.trtr.knowledge.StatusDecorators.fireText(this, temperature,
+                Component.translatable("fire.trtr." + Heat.FireColor.of(temperature).key()));
     }
 
     public void dropFuel() {

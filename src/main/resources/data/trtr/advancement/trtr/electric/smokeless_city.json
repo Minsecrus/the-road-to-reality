@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:bell"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.smokeless_city"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.smokeless_city.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/smokeless_city"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

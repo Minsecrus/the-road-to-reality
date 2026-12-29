@@ -1,0 +1,278 @@
+package com.trtr.knowledge;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
+
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Reaction;
+import com.trtr.chem.Substance;
+import com.trtr.process.NotebookData;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.StringTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.neoforge.attachment.IAttachmentHolder;
+import net.neoforged.neoforge.attachment.IAttachmentSerializer;
+import net.neoforged.neoforge.network.PacketDistributor;
+
+/**
+ * 笔记本（docs/022 四）：记在玩家身上的附加数据，死亡重生时复制。玩家只读不写，下面这些方法是唯一的写入口，
+ * 各模块在"玩家确实观察到了"的地方调用：
+ *
+ * <pre>
+ * Notebook.sawSubstance(player, "malachite");
+ * Notebook.causedReaction(player, TRTRReactions.CUPRIC_REDUCTION);
+ * Notebook.logCharge(player, new NotebookData.Charge("crucible_furnace", charge, "orange_yellow", 240, "bright", 99.1));
+ * Notebook.markSite(player, "malachite_float", pos);
+ * </pre>
+ */
+public final class Notebook {
+    private static final List<Supplier<? extends Collection<Reaction>>> REACTIONS = new CopyOnWriteArrayList<>();
+
+    public static final IAttachmentSerializer<CompoundTag, NotebookData> SERIALIZER = new IAttachmentSerializer<>() {
+        @Override
+        public NotebookData read(IAttachmentHolder holder, CompoundTag tag, HolderLookup.Provider provider) {
+            return Notebook.read(tag);
+        }
+
+        @Override
+        public CompoundTag write(NotebookData attachment, HolderLookup.Provider provider) {
+            return attachment.isEmpty() ? null : Notebook.write(attachment);
+        }
+    };
+
+    public static NotebookData of(Player player) {
+        return player.getData(KnowledgeModule.NOTEBOOK_DATA.get());
+    }
+
+    // ---- 记录
+
+    public static boolean sawSubstance(ServerPlayer player, String substanceId) {
+        return of(player).sawSubstance(substanceId);
+    }
+
+    public static boolean sawSubstance(ServerPlayer player, Substance substance) {
+        return sawSubstance(player, substance.id());
+    }
+
+    /** 混合物里的每种物质都算见过。 */
+    public static void sawSubstances(ServerPlayer player, Mixture mixture) {
+        NotebookData data = of(player);
+        for (Substance substance : mixture.components()) {
+            data.sawSubstance(substance.id());
+        }
+    }
+
+    /** 做过相关化验：这种物质的化学式从此可见。 */
+    public static boolean learnFormula(ServerPlayer player, String substanceId) {
+        return of(player).learnFormula(substanceId);
+    }
+
+    /** 性质栏添一条，propertyKey 是语言键。 */
+    public static boolean noteProperty(ServerPlayer player, String substanceId, String propertyKey) {
+        return of(player).noteProperty(substanceId, propertyKey);
+    }
+
+    public static boolean causedReaction(ServerPlayer player, String reactionId) {
+        NotebookData data = of(player);
+        boolean added = data.causedReaction(reactionId);
+        if (added) {
+            Reaction reaction = reaction(reactionId);
+            if (reaction != null) {
+                reaction.reactants().keySet().forEach(substance -> data.sawSubstance(substance.id()));
+                reaction.products().keySet().forEach(substance -> data.sawSubstance(substance.id()));
+            }
+            if (!catalog().isEmpty() && data.reactions().containsAll(catalog().keySet())) {
+                Milestones.award(player, Milestones.FULL_TABLE);
+            }
+        }
+        return added;
+    }
+
+    public static boolean causedReaction(ServerPlayer player, Reaction reaction) {
+        return causedReaction(player, reaction.id());
+    }
+
+    public static void logCharge(ServerPlayer player, NotebookData.Charge charge) {
+        of(player).logCharge(charge);
+    }
+
+    public static boolean markSite(ServerPlayer player, String type, BlockPos pos) {
+        return of(player).markSite(new NotebookData.Site(type, player.level().dimension().location().toString(),
+                pos.getX(), pos.getY(), pos.getZ()));
+    }
+
+    /** 记一条仪器读数。args 里以 # 开头的是语言键，用 | 分开的是并列的几项。 */
+    public static void reading(ServerPlayer player, String instrument, String key, String... args) {
+        of(player).addReading(new NotebookData.Reading(instrument, key, List.of(args)));
+    }
+
+    // ---- 反应目录（显示方程式、"全表"进度用）
+
+    public static void registerReactions(Collection<Reaction> reactions) {
+        List<Reaction> copy = List.copyOf(reactions);
+        REACTIONS.add(() -> copy);
+    }
+
+    /** 目录在查询时才取，供登记得晚的模块（坩埚的反应表会被替换）使用。 */
+    public static void registerReactions(Supplier<? extends Collection<Reaction>> reactions) {
+        REACTIONS.add(reactions);
+    }
+
+    public static Map<String, Reaction> catalog() {
+        Map<String, Reaction> all = new LinkedHashMap<>();
+        for (Supplier<? extends Collection<Reaction>> source : REACTIONS) {
+            for (Reaction reaction : source.get()) {
+                all.putIfAbsent(reaction.id(), reaction);
+            }
+        }
+        return all;
+    }
+
+    public static Reaction reaction(String id) {
+        return catalog().get(id);
+    }
+
+    // ---- 文字
+
+    private static Object renderArg(String arg) {
+        if (arg.contains("|")) {
+            MutableComponent joined = Component.empty();
+            String[] parts = arg.split("\\|");
+            for (int index = 0; index < parts.length; index++) {
+                if (index > 0) joined.append(Component.translatable("describe.trtr.separator"));
+                Object part = renderArg(parts[index]);
+                joined.append(part instanceof Component component ? component : Component.literal(String.valueOf(part)));
+            }
+            return joined;
+        }
+        return arg.startsWith("#") ? Component.translatable(arg.substring(1)) : arg;
+    }
+
+    /** 把"键 + 参数"变成文字：# 开头的参数是语言键，| 分开的是并列的几项。 */
+    public static MutableComponent render(String key, List<String> args) {
+        return Component.translatable(key, args.stream().map(Notebook::renderArg).toArray());
+    }
+
+    // ---- 打开
+
+    /** 把笔记本内容发给客户端并打开界面。 */
+    public static void open(ServerPlayer player) {
+        PacketDistributor.sendToPlayer(player, new NotebookPayloads.Contents(write(of(player))));
+    }
+
+    // ---- 存取档
+
+    private static ListTag strings(Collection<String> values) {
+        ListTag list = new ListTag();
+        values.forEach(value -> list.add(StringTag.valueOf(value)));
+        return list;
+    }
+
+    private static List<String> strings(CompoundTag tag, String key) {
+        List<String> values = new ArrayList<>();
+        ListTag list = tag.getList(key, Tag.TAG_STRING);
+        for (int index = 0; index < list.size(); index++) {
+            values.add(list.getString(index));
+        }
+        return values;
+    }
+
+    public static CompoundTag write(NotebookData data) {
+        CompoundTag tag = new CompoundTag();
+        ListTag substances = new ListTag();
+        for (String id : data.substances()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("id", id);
+            if (data.knowsFormula(id)) entry.putBoolean("formula", true);
+            if (!data.propertiesOf(id).isEmpty()) entry.put("properties", strings(data.propertiesOf(id)));
+            substances.add(entry);
+        }
+        tag.put("substances", substances);
+        tag.put("reactions", strings(data.reactions()));
+        ListTag charges = new ListTag();
+        for (NotebookData.Charge charge : data.charges()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("device", charge.device());
+            CompoundTag amounts = new CompoundTag();
+            charge.charge().forEach(amounts::putDouble);
+            entry.put("charge", amounts);
+            entry.putString("peak", charge.peakColour());
+            entry.putInt("seconds", charge.seconds());
+            entry.putString("product", charge.product());
+            entry.putDouble("purity", charge.purityPercent());
+            charges.add(entry);
+        }
+        tag.put("charges", charges);
+        ListTag sites = new ListTag();
+        for (NotebookData.Site site : data.sites()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("type", site.type());
+            entry.putString("dimension", site.dimension());
+            entry.putIntArray("pos", new int[] {site.x(), site.y(), site.z()});
+            sites.add(entry);
+        }
+        tag.put("sites", sites);
+        ListTag readings = new ListTag();
+        for (NotebookData.Reading reading : data.readings()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("instrument", reading.instrument());
+            entry.putString("key", reading.key());
+            entry.put("args", strings(reading.args()));
+            readings.add(entry);
+        }
+        tag.put("readings", readings);
+        return tag;
+    }
+
+    public static NotebookData read(CompoundTag tag) {
+        NotebookData data = new NotebookData();
+        ListTag substances = tag.getList("substances", Tag.TAG_COMPOUND);
+        for (int index = 0; index < substances.size(); index++) {
+            CompoundTag entry = substances.getCompound(index);
+            String id = entry.getString("id");
+            data.sawSubstance(id);
+            if (entry.getBoolean("formula")) data.learnFormula(id);
+            strings(entry, "properties").forEach(property -> data.noteProperty(id, property));
+        }
+        strings(tag, "reactions").forEach(data::causedReaction);
+        ListTag charges = tag.getList("charges", Tag.TAG_COMPOUND);
+        for (int index = 0; index < charges.size(); index++) {
+            CompoundTag entry = charges.getCompound(index);
+            Map<String, Double> amounts = new LinkedHashMap<>();
+            CompoundTag stored = entry.getCompound("charge");
+            stored.getAllKeys().forEach(key -> amounts.put(key, stored.getDouble(key)));
+            data.restoreCharge(new NotebookData.Charge(entry.getString("device"), amounts, entry.getString("peak"),
+                    entry.getInt("seconds"), entry.getString("product"), entry.getDouble("purity")));
+        }
+        ListTag sites = tag.getList("sites", Tag.TAG_COMPOUND);
+        for (int index = 0; index < sites.size(); index++) {
+            CompoundTag entry = sites.getCompound(index);
+            int[] pos = entry.getIntArray("pos");
+            if (pos.length == 3) {
+                data.restoreSite(new NotebookData.Site(entry.getString("type"), entry.getString("dimension"),
+                        pos[0], pos[1], pos[2]));
+            }
+        }
+        ListTag readings = tag.getList("readings", Tag.TAG_COMPOUND);
+        for (int index = 0; index < readings.size(); index++) {
+            CompoundTag entry = readings.getCompound(index);
+            data.restoreReading(new NotebookData.Reading(entry.getString("instrument"), entry.getString("key"),
+                    strings(entry, "args")));
+        }
+        return data;
+    }
+
+    private Notebook() {}
+}

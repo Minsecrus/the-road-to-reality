@@ -1,0 +1,46 @@
+{
+  "parent": "trtr:trtr/stone/root",
+  "display": {
+    "icon": {
+      "id": "trtr:flint_shard"
+    },
+    "title": {
+      "translate": "advancement.trtr.stone.first_stone"
+    },
+    "description": {
+      "translate": "advancement.trtr.stone.first_stone.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "stone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "trtr:loose_stone"
+          }
+        ]
+      }
+    },
+    "flint": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "trtr:flint_shard"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "stone",
+      "flint"
+    ]
+  ]
+}

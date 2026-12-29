@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/steam/continuous_iron",
+  "display": {
+    "icon": {
+      "id": "minecraft:magma_block"
+    },
+    "title": {
+      "translate": "advancement.trtr.steam.hot_blast"
+    },
+    "description": {
+      "translate": "advancement.trtr.steam.hot_blast.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "steam/hot_blast"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

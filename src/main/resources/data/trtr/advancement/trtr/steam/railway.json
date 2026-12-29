@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/steam/deep_water",
+  "display": {
+    "icon": {
+      "id": "minecraft:rail"
+    },
+    "title": {
+      "translate": "advancement.trtr.steam.railway"
+    },
+    "description": {
+      "translate": "advancement.trtr.steam.railway.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "steam/railway"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

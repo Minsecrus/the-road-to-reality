@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/copper/pure_copper",
+  "display": {
+    "icon": {
+      "id": "trtr:slag"
+    },
+    "title": {
+      "translate": "advancement.trtr.copper.blowing"
+    },
+    "description": {
+      "translate": "advancement.trtr.copper.blowing.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "copper/blowing"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:brick"
+    },
+    {
+      "item": "minecraft:brick"
+    },
+    {
+      "item": "minecraft:clay_ball"
+    },
+    {
+      "item": "trtr:flint_shard"
+    }
+  ],
+  "result": {
+    "id": "trtr:fire_colour_card",
+    "count": 1
+  }
+}

@@ -200,6 +200,7 @@ public final class RockBreak {
     private static void shatter(ServerLevel level, BlockPos pos, BlockState rock, Cause cause) {
         clear(level, pos);
         level.levelEvent(2001, pos, Block.getId(rock));
+        if (cause == Cause.THERMAL) com.trtr.knowledge.Milestones.awardNear(level, pos, 16, com.trtr.knowledge.Milestones.FIRE_AND_WATER);
         if (isOre(rock)) {
             Block.dropResources(rock, level, pos);
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);

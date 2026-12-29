@@ -24,6 +24,7 @@
     "trtr:chain_pump",
     "trtr:winch",
     "trtr:woodworking_bench",
-    "trtr:barrel"
+    "trtr:barrel",
+    "trtr:assay_bench"
   ]
 }
