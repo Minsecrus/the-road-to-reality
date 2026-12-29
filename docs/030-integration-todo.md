@@ -6,7 +6,7 @@
 
 - [x] 风箱：`BellowsBlock` 只认坩埚炉；锻炉（`forge.BlastTarget`）、石灰/玻璃窑（`FurnaceBlockEntity`）各自用事件拦截。统一成一个接口后删掉两处拦截。——`BellowsBlock` 只认 `forge.BlastTarget`（方法改为 `boolean blast()`），坩埚炉与 `FurnaceBlockEntity` 都实现它，`ForgeEvents`、`LimeEvents` 的两处拦截已删（`oneBellowsBlowsEveryBlastTarget`）。
 - [x] 流体泵 `PumpBlockEntity`（`fluid.PowerConsumer`）接入机械网络（`power` 的 `PowerNode`）。——泵是 `MechanicalBlockEntity`，进出液两面以外接轴，按扬程要功率；没接轴时红石信号照旧（`theFluidPumpRunsOffTheMechanicalNetwork`）。
-- [ ] 选矿的湿法设备检查供水（流体系统）；磁选机接入电网（`ElectricNode`）。
+- [x] 选矿的湿法设备检查供水（流体系统）；磁选机接入电网（`ElectricNode`）。——淘洗台、跳汰机、摇床、浮选槽要挨着水方块，或旁边有装水的流体容器（每份料 50 mB）；没水不转（`wetDressingMachinesNeedWater`）。磁选机电气模块已接（`ElectricGameTests.magneticSeparatorRunsOffTheGrid`）。
 - [ ] 笔记本 `Notebook.markSite` → `compat.api.Sites.mark`（地图标记）。
 - [ ] 防护：生活模块的护具加入 `trtr:protective/*` 标签；`life.Protection` 改查 `compat.api.ProtectiveSlots`（饰品栏）。
 - [ ] 文明等级：块炼铁 → `WROUGHT_IRON`；钢 + 水轮 → `STEEL_AND_WATER`；其余里程碑由各自模块调用，核对是否都接了。
@@ -42,8 +42,8 @@
 ### 接线
 - [x] 退役替身：`coke_standin`（synthesis）改用 `trtr:coke`；`ground_bearing`（electric）改用 ironworks 的 `bearing`、`valve_gear`；`pitch_standin` 由副产焦炉的煤焦油给出真正的沥青。——三个替身已删；焦油在冷凝器下的容器里沉底，空手刮出 `coal_tar_pitch`（每块 1 mol 焦油，`VesselBlockEntity.registerSolidForm`）（`cokeOvenTarBecomesThePitchThatBindsTheAnode`、`theDynamoTakesTheGroundBearing`）。
 - [ ] 铂的来源：电解模块的阳极泥出铂，填进 `trtr:materials/platinum`，使 `platinum_gauze` 可在生存模式制作。
-- [ ] 合金钢锭（synthesis）接入锻造模块的工具头与组装；高速钢的 ×3 切削速度接入 ironworks 的机床。
-- [ ] 电镀组件 `trtr:plating` 接入流体容器的腐蚀判定。
+- [x] 合金钢锭（synthesis）接入锻造模块的工具头与组装；高速钢的 ×3 切削速度接入 ironworks 的机床。——合金钢锭放进锻炉成条料（`Workpieces.registerStockSource`），`Workpieces.hardness/toughness` 加合金项；机床可装凿头当刀，高速钢 ×3（`alloySteelIngotsForgeIntoToolsAndCutters`）。
+- [x] 电镀组件 `trtr:plating` 接入流体容器的腐蚀判定。——铁槽、铅槽带着镀层放下和拆起；镀层挡得住的内容物不腐蚀，挡不住的先吃掉镀层（`platedTanksResistWhatTheCoatResists`）。
 - [ ] 流体管道接入 synthesis、electric、ironworks 的设备（现在多靠手持容器）。
 - [ ] 转炉接受冷生铁重熔；蒸汽机的调速器与自动给水。
 - [ ] 移民：补矿工、锻工、石匠等职业；污染进入满意度（`Pollution.at`）；一氧化碳与铅烟对居民生效（`Toxicity`、`MineAtmosphere`）。

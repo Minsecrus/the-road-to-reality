@@ -205,6 +205,165 @@ public class IntegrationGameTests {
         helper.succeed();
     }
 
+    /** 湿法选矿设备要水：没水不转也不占功率；旁边的容器每份料用掉 50 mB；挨着水方块不计量。（磁选机接电网见 ElectricGameTests.magneticSeparatorRunsOffTheGrid。） */
+    @GameTest(template = "empty")
+    public static void wetDressingMachinesNeedWater(GameTestHelper helper) {
+        BlockPos buddlePos = new BlockPos(2, 1, 2);
+        helper.setBlock(buddlePos, com.trtr.dressing.DressingModule.BUDDLE.get());
+        com.trtr.dressing.DressingMachineBlockEntity buddle = helper.getBlockEntity(buddlePos);
+        ItemStack ore = com.trtr.dressing.Grains.product(TRTRItems.CRUSHED_ORE.get(), mix(com.trtr.chem.BronzeSubstances.CASSITERITE, 2, TRTRSubstances.SILICA, 12),
+                com.trtr.process.GrainSize.MEDIUM);
+        ore.setCount(2);
+        helper.assertTrue(buddle.wet() && buddle.insert(ore.copy()) == 2, "The buddle takes crushed ore");
+        helper.assertTrue(!buddle.hasWater() && buddle.demandWatts() == 0, "Dry: it does not turn and takes no power");
+        PowerSettlementFeed.run(buddle, 8);
+        helper.assertTrue(buddle.output().isEmpty() && buddle.input().getCount() == 2, "Nothing is washed without water");
+
+        BlockPos tubPos = buddlePos.east();
+        helper.setBlock(tubPos, FluidModule.block(VesselKind.LARGE_BARREL));
+        VesselBlockEntity tub = helper.getBlockEntity(tubPos);
+        tub.fill(com.trtr.chem.Solution.water(120));
+        helper.assertTrue(buddle.hasWater() && buddle.demandWatts() == 200, "A tub of water beside it: 200 W");
+        PowerSettlementFeed.run(buddle, 4);
+        helper.assertTrue(buddle.input().getCount() == 1 && !buddle.output().isEmpty(), "One portion washed");
+        helper.assertTrue(near(tub.volumeMb(), 120 - com.trtr.dressing.DressingMachineBlockEntity.WET_WATER_MB, 1e-6), "It took 50 mB from the tub");
+        PowerSettlementFeed.run(buddle, 4);
+        helper.assertTrue(buddle.input().isEmpty() && near(tub.volumeMb(), 20, 1e-6), "The second portion takes the next 50 mB");
+        helper.assertTrue(!buddle.hasWater(), "20 mB is not enough for another");
+
+        // Standing beside open water it never runs short. Crushers are dry and never ask.
+        helper.setBlock(tubPos, Blocks.AIR);
+        helper.setBlock(buddlePos.west(), Blocks.WATER);
+        helper.assertTrue(buddle.hasWater(), "Open water beside the machine");
+        BlockPos crusherPos = new BlockPos(6, 1, 6);
+        helper.setBlock(crusherPos, com.trtr.dressing.DressingModule.EDGE_RUNNER_MILL.get());
+        com.trtr.dressing.DressingMachineBlockEntity runner = helper.getBlockEntity(crusherPos);
+        helper.assertTrue(!runner.wet() && runner.hasWater(), "Crushing is dry work");
+        helper.setBlock(buddlePos.west(), Blocks.AIR);
+
+        helper.succeed();
+    }
+
+    /** Feeds a mechanical load full power for a number of seconds, as its network would. */
+    static final class PowerSettlementFeed {
+        static void run(com.trtr.power.MechanicalBlockEntity machine, int seconds) {
+            for (int i = 0; i < seconds; i++) machine.settled(new com.trtr.network.PowerSettlement.Result(10_000, 3_000, 3_000, 0, 1));
+        }
+    }
+
+    /**
+     * 合金钢锭 → 锻炉里成条料（成分带着）→ 工具头 → 组装：硬度有合金项，铬钢油淬就淬透。
+     * 高速钢的凿头装进机床当刀，切削快三倍。
+     */
+    @GameTest(template = "empty")
+    public static void alloySteelIngotsForgeIntoToolsAndCutters(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        BlockPos hearthPos = new BlockPos(2, 1, 2);
+        helper.setBlock(hearthPos, com.trtr.forge.ForgeModule.FORGE_HEARTH.get());
+        com.trtr.forge.ForgeHearthBlockEntity hearth = helper.getBlockEntity(hearthPos);
+        Mixture chrome = com.trtr.chem.IronProperties.withCarbonPercent(mix(TRTRSubstances.IRON, 9.8, ElectricSubstances.CHROMIUM, 0.2), 0.8);
+        Mixture plain = com.trtr.chem.IronProperties.withCarbonPercent(mix(TRTRSubstances.IRON, 10), 0.8);
+        helper.assertTrue(com.trtr.chem.AlloySteel.isAlloySteel(chrome) && !com.trtr.chem.AlloySteel.isAlloySteel(plain), "2% chromium is an alloy steel");
+        use(helper, player, Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), chrome), hearthPos);
+        helper.assertTrue(player.getMainHandItem().isEmpty() && !hearth.isEmpty(), "The forge hearth takes the alloy steel ingot");
+        ItemStack bar = hearth.take(hearth.hottestSlot());
+        helper.assertTrue(com.trtr.forge.Workpieces.isBar(bar), "In the hearth it is a bar like any other");
+        helper.assertTrue(near(com.trtr.chem.AlloySteel.chromium(Compositions.of(bar)), com.trtr.chem.AlloySteel.chromium(chrome), 0.05),
+                "The chromium is still in it: " + Compositions.of(bar).asMap());
+        helper.assertTrue(near(com.trtr.forge.Workpieces.carbon(bar).surface(), 0.8, 0.02), "And the carbon: " + com.trtr.forge.Workpieces.carbon(bar).surface());
+
+        // Forged to a pickaxe head and oil-quenched: chromium steel hardens through in oil, plain steel does not.
+        ItemStack head = com.trtr.forge.Workpieces.convert(bar, com.trtr.forge.ToolKind.PICKAXE.head(), 1);
+        ItemStack plainHead = com.trtr.forge.Workpieces.convert(com.trtr.forge.Workpieces.barOf(plain), com.trtr.forge.ToolKind.PICKAXE.head(), 1);
+        var oil = new com.trtr.chem.IronProperties.Treatment(com.trtr.chem.IronProperties.Quench.OIL, 500);
+        var water = new com.trtr.chem.IronProperties.Treatment(com.trtr.chem.IronProperties.Quench.WATER, 500);
+        com.trtr.forge.Workpieces.setTreatment(head, oil);
+        com.trtr.forge.Workpieces.setTreatment(plainHead, oil);
+        double alloyHard = com.trtr.forge.Workpieces.hardness(head);
+        double plainHard = com.trtr.forge.Workpieces.hardness(plainHead);
+        com.trtr.forge.Workpieces.setTreatment(plainHead, water);
+        double plainWater = com.trtr.forge.Workpieces.hardness(plainHead);
+        helper.assertTrue(near(alloyHard, plainWater + com.trtr.chem.AlloySteel.CR_HARDNESS, 0.05) && alloyHard > plainHard + 0.3,
+                "Oil-quenched chromium steel is as hard as water-quenched plain steel, plus 0.3: " + alloyHard + " / " + plainWater + " / " + plainHard);
+        helper.assertTrue(near(alloyHard, com.trtr.chem.AlloySteel.hardness(Compositions.of(head), oil, 0), 0.05), "The forge agrees with chem.AlloySteel");
+        // Assembled: the tool carries the alloy, and its hardness is what the mining rules read.
+        ItemStack pick = com.trtr.forge.IronToolAssemblyRecipe.finish(new ItemStack(com.trtr.forge.ToolKind.PICKAXE.tool()), head);
+        helper.assertTrue(near(com.trtr.forge.Workpieces.hardness(pick), alloyHard, 1e-9) && pick.getMaxDamage() > 0,
+                "The assembled pickaxe keeps the alloy's hardness");
+        helper.assertTrue(near(com.trtr.mining.RockHardness.ofTool(pick), alloyHard, 1e-9), "Mining reads the same hardness");
+
+        // A high-speed steel chisel head is the lathe's cutter: three times the cutting speed.
+        Mixture highSpeed = com.trtr.chem.IronProperties.withCarbonPercent(mix(TRTRSubstances.IRON, 8.0, com.trtr.chem.SynthesisSubstances.TUNGSTEN, 2.0), 0.7);
+        helper.assertTrue(com.trtr.chem.AlloySteel.isHighSpeed(highSpeed), "18% tungsten");
+        use(helper, player, Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), highSpeed), hearthPos);
+        ItemStack bit = com.trtr.forge.Workpieces.convert(hearth.take(hearth.hottestSlot()), com.trtr.forge.ToolKind.CHISEL.head(), 1);
+        BlockPos fast = new BlockPos(5, 1, 2);
+        BlockPos slow = new BlockPos(5, 1, 5);
+        helper.setBlock(fast, IronworksModule.BORING_MILL.get());
+        helper.setBlock(slow, IronworksModule.BORING_MILL.get());
+        com.trtr.ironworks.MachineToolBlockEntity fastMill = helper.getBlockEntity(fast);
+        com.trtr.ironworks.MachineToolBlockEntity slowMill = helper.getBlockEntity(slow);
+        ItemStack plainBit = com.trtr.forge.Workpieces.convert(com.trtr.forge.Workpieces.barOf(plain), com.trtr.forge.ToolKind.CHISEL.head(), 1);
+        use(helper, player, bit, fast);
+        use(helper, player, plainBit, slow);
+        helper.assertTrue(near(fastMill.cuttingSpeed(), 3, 1e-9) && near(slowMill.cuttingSpeed(), 1, 1e-9), "×3 with the high-speed cutter, ×1 with a plain one");
+        ItemStack casting = Compositions.with(IronworksModule.ROUGH_CYLINDER.get(), com.trtr.process.Steelmaking.pig(20, 3.5, 2.5, 0, 0.1).atTemperature(K));
+        helper.assertTrue(fastMill.insert(casting.copyWithCount(3)) == 3 && slowMill.insert(casting.copyWithCount(3)) == 3, "Three castings each: " + fastMill.result());
+        PowerSettlementFeed.run(fastMill, 8);
+        PowerSettlementFeed.run(slowMill, 8);
+        helper.assertTrue(fastMill.output().getCount() == 3 && slowMill.output().getCount() == 1,
+                "In eight seconds: three cylinders bored against one, got " + fastMill.output().getCount() + " and " + slowMill.output().getCount());
+        helper.assertTrue(fastMill.output().is(IronworksModule.BORED_CYLINDER.get()), "Bored cylinders");
+        helper.succeed();
+    }
+
+    /** 电镀过的铁槽：镀层挡得住的内容物不腐蚀槽壁；挡不住的先吃掉镀层。镀层跟着槽子拆装。 */
+    @GameTest(template = "empty")
+    public static void platedTanksResistWhatTheCoatResists(GameTestHelper helper) {
+        BlockPos bathPos = new BlockPos(6, 1, 6);
+        helper.setBlock(bathPos, ElectricModule.PLATING_BATH.get());
+        com.trtr.electric.CellBlockEntity bath = helper.getBlockEntity(bathPos);
+        ItemStack tankItem = new ItemStack(FluidModule.item(VesselKind.IRON_TANK));
+        helper.assertTrue(bath.wants(tankItem), "The plating bath takes an iron tank as its workpiece");
+        ItemStack galvanised = tankItem.copy();
+        galvanised.set(ElectricModule.PLATING.get(), Plating.Metal.ZINC.id()); // what the bath writes when the coat is full
+
+        BlockPos platedPos = new BlockPos(2, 1, 2);
+        BlockPos barePos = new BlockPos(4, 1, 2);
+        helper.setBlock(platedPos, FluidModule.block(VesselKind.IRON_TANK));
+        helper.setBlock(barePos, FluidModule.block(VesselKind.IRON_TANK));
+        VesselBlockEntity plated = helper.getBlockEntity(platedPos);
+        VesselBlockEntity bare = helper.getBlockEntity(barePos);
+        plated.applyComponentsFromItemStack(galvanised);
+        helper.assertTrue(plated.plating() == Plating.Metal.ZINC && bare.plating() == null, "The coat goes down with the tank");
+
+        com.trtr.chem.Solution brine = com.trtr.chem.Solution.of(4000, mix(com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE, 8), K);
+        plated.setSolution(brine);
+        bare.setSolution(brine);
+        helper.assertTrue(bare.rating() != com.trtr.process.MaterialCompatibility.Rating.OK
+                && plated.rating() == com.trtr.process.MaterialCompatibility.Rating.OK, "Brine rusts bare iron; zinc keeps it off");
+        for (int minute = 0; minute < 10; minute++) {
+            plated.corrodeMinute();
+            bare.corrodeMinute();
+        }
+        helper.assertTrue(plated.integrity() == com.trtr.process.Corrosion.FULL_INTEGRITY && bare.integrity() < com.trtr.process.Corrosion.FULL_INTEGRITY,
+                "Ten minutes of brine: galvanised " + plated.integrity() + ", bare " + bare.integrity());
+        helper.assertTrue(plated.solution().suspended().isEmpty() && plated.solution().solutes().amountOf(TRTRSubstances.IRON) == 0,
+                "No rust in the galvanised tank's brine");
+
+        // Taken up and put down again the coat is still there.
+        var drops = net.minecraft.world.level.block.Block.getDrops(helper.getBlockState(platedPos), helper.getLevel(), helper.absolutePos(platedPos), plated);
+        helper.assertTrue(drops.size() == 1 && ElectricModule.plating(drops.getFirst()) == Plating.Metal.ZINC, "The tank drops with its coat: " + drops);
+
+        // Acid goes through zinc: the coat is lost first, then the iron goes.
+        com.trtr.chem.Solution acid = com.trtr.chem.Solution.of(4000, mix(com.trtr.chem.FluidSubstances.SULFURIC_ACID, 4), K);
+        plated.setSolution(acid);
+        helper.assertTrue(!plated.coatHolds(), "Zinc does not stand up to sulfuric acid");
+        plated.corrodeMinute();
+        helper.assertTrue(plated.plating() == null && plated.integrity() < com.trtr.process.Corrosion.FULL_INTEGRITY, "The coat is eaten and the wall attacked");
+        helper.succeed();
+    }
+
     // ---- stand-ins retired
 
     /** 副产焦炉的焦油 → 煤沥青 → 生阳极 → 碳阳极；焦炭是炼铁模块的焦炭。替身物品不再登记。 */

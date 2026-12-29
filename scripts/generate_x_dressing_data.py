@@ -177,6 +177,7 @@ t = {
  'message.trtr.mortar_fine_already': ('已经是细粒了', 'It is fine already'),
  'message.trtr.pan_nothing': ('盘底什么也没留下', 'Nothing stayed in the pan'),
  'message.trtr.shaking_table_cut': ('密度分界 %s', 'Density cut %s'),
+ 'message.trtr.dressing_needs_water': ('没有水：挨着水，或在旁边放一只装水的桶、槽', 'No water: stand it beside water, or put a vessel of water next to it'),
  'message.trtr.flotation_reagent': ('药剂够 %s 份矿', 'Reagent for %s portions'),
  'message.trtr.flotation_no_reagent': ('没有药剂', 'No reagent'),
  'message.trtr.sluice_cleaned': ('从横档里清出 %s 份精矿', 'Cleaned %s portions of concentrate out of the riffles'),

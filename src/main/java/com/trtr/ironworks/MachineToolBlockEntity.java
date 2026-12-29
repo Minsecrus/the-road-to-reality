@@ -28,6 +28,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     private ItemStack input = ItemStack.EMPTY;
     private ItemStack output = ItemStack.EMPTY;
     private ItemStack screw = ItemStack.EMPTY;
+    /** 装着的刀具：锻造模块的凿头。高速钢（W ≥ 18%）的刀切削快三倍（chem.AlloySteel）；不装刀按原速。 */
+    private ItemStack cutter = ItemStack.EMPTY;
     private double progress;
     private long treadledUntil = Long.MIN_VALUE;
 
@@ -49,6 +51,29 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
 
     public int screwPrecision() {
         return IronworksModule.screwPrecision(screw);
+    }
+
+    public ItemStack cutter() {
+        return cutter;
+    }
+
+    /** 能当刀具的东西：锻打出来的凿头。 */
+    public static boolean isCutter(ItemStack stack) {
+        return com.trtr.forge.ToolKind.ofHead(stack) == com.trtr.forge.ToolKind.CHISEL;
+    }
+
+    /** 切削速度的倍数：由刀具的钢决定，高速钢 ×3。 */
+    public double cuttingSpeed() {
+        return cutter.isEmpty() ? 1.0 : com.trtr.chem.AlloySteel.cuttingSpeedFactor(com.trtr.component.Compositions.of(cutter));
+    }
+
+    /** 装刀（换下来的那把返回）；不是刀具返回 null。 */
+    public ItemStack installCutter(ItemStack stack) {
+        if (!isCutter(stack)) return null;
+        ItemStack old = cutter;
+        cutter = stack.split(1);
+        setChanged();
+        return old;
     }
 
     public ItemStack result() {
@@ -75,7 +100,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     protected void work(double ratio) {
         double speed = tool().humanPowered() ? (level.getGameTime() <= treadledUntil ? 1 : 0) : ratio;
         if (speed <= 0 || !canWork()) return;
-        double[] step = MechanicalPower.advance(progress, speed, MachineTools.SECONDS);
+        double[] step = MechanicalPower.advance(progress, speed * cuttingSpeed(), MachineTools.SECONDS);
         progress = step[0];
         for (int i = 0; i < (int) step[1] && canWork(); i++) {
             ItemStack result = result();
@@ -126,13 +151,14 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public boolean wants(ItemStack held) {
-        return tool() == Tool.SCREW_LATHE && IronworksModule.screwPrecision(held) > 0
+        return isCutter(held) || tool() == Tool.SCREW_LATHE && IronworksModule.screwPrecision(held) > 0
                 || !IronworksModule.machined(tool(), held, Math.max(1, screwPrecision())).isEmpty();
     }
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
-        ItemStack old = installScrew(held);
+        ItemStack old = installCutter(held);
+        if (old == null) old = installScrew(held);
         if (old != null) {
             if (!old.isEmpty()) KnappingMenu.give(player, old);
         } else {
@@ -166,6 +192,8 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         drop(input);
         drop(output);
         drop(screw);
+        drop(cutter);
+        cutter = ItemStack.EMPTY;
         input = ItemStack.EMPTY;
         output = ItemStack.EMPTY;
         screw = ItemStack.EMPTY;
@@ -177,6 +205,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         if (!input.isEmpty()) tag.put("input", input.save(registries));
         if (!output.isEmpty()) tag.put("output", output.save(registries));
         if (!screw.isEmpty()) tag.put("screw", screw.save(registries));
+        if (!cutter.isEmpty()) tag.put("cutter", cutter.save(registries));
         tag.putDouble("progress", progress);
     }
 
@@ -186,6 +215,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         input = tag.contains("input") ? ItemStack.parseOptional(registries, tag.getCompound("input")) : ItemStack.EMPTY;
         output = tag.contains("output") ? ItemStack.parseOptional(registries, tag.getCompound("output")) : ItemStack.EMPTY;
         screw = tag.contains("screw") ? ItemStack.parseOptional(registries, tag.getCompound("screw")) : ItemStack.EMPTY;
+        cutter = tag.contains("cutter") ? ItemStack.parseOptional(registries, tag.getCompound("cutter")) : ItemStack.EMPTY;
         progress = tag.getDouble("progress");
     }
 }

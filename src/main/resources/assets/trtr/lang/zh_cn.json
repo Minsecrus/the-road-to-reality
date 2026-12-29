@@ -625,7 +625,7 @@
   "message.trtr.sorting_needs_chunk": "碎了就看不清了：只有整块矿能手选",
   "message.trtr.mortar_needs_crushed": "整块矿要先敲碎",
   "message.trtr.mortar_fine_already": "已经是细粒了",
-  "message.trtr.pan_nothing": "淘不出重砂",
+  "message.trtr.pan_nothing": "盘底什么也没留下",
   "message.trtr.shaking_table_cut": "密度分界 %s",
   "message.trtr.flotation_reagent": "药剂够 %s 份矿",
   "message.trtr.flotation_no_reagent": "没有药剂",
@@ -2211,5 +2211,6 @@
   "message.trtr.machine_tool.status": "精度 %s · 料 %s · 成品 %s · 进度 %s%%",
   "item.trtr.coal_tar_pitch": "煤沥青",
   "tooltip.trtr.coal_tar_pitch": "副产焦炉的焦油在桶底沉下来，空手刮出；压阳极、电极的黏结剂",
-  "tooltip.trtr.ground_bearing": "精度 4 的零件（暂用替身）"
+  "tooltip.trtr.ground_bearing": "精度 4 的零件（暂用替身）",
+  "message.trtr.dressing_needs_water": "没有水：挨着水，或在旁边放一只装水的桶、槽"
 }

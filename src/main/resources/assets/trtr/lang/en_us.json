@@ -625,7 +625,7 @@
   "message.trtr.sorting_needs_chunk": "Too small to tell apart: only whole chunks can be picked by hand",
   "message.trtr.mortar_needs_crushed": "Crush the chunk first",
   "message.trtr.mortar_fine_already": "It is fine already",
-  "message.trtr.pan_nothing": "No heavy sand in the pan",
+  "message.trtr.pan_nothing": "Nothing stayed in the pan",
   "message.trtr.shaking_table_cut": "Density cut %s",
   "message.trtr.flotation_reagent": "Reagent for %s portions",
   "message.trtr.flotation_no_reagent": "No reagent",
@@ -2211,5 +2211,6 @@
   "message.trtr.machine_tool.status": "Precision %s · stock %s · done %s · progress %s%%",
   "item.trtr.coal_tar_pitch": "Coal-Tar Pitch",
   "tooltip.trtr.coal_tar_pitch": "Tar from the by-product oven settles in the barrel; scrape it out. Binder for anodes and electrodes",
-  "tooltip.trtr.ground_bearing": "A precision-4 part (placeholder)"
+  "tooltip.trtr.ground_bearing": "A precision-4 part (placeholder)",
+  "message.trtr.dressing_needs_water": "No water: stand it beside water, or put a vessel of water next to it"
 }

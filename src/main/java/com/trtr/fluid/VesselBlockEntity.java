@@ -75,6 +75,8 @@ public class VesselBlockEntity extends BlockEntity {
     private int corrosionClock;
     private int cloth;
     private boolean cropTaken;
+    /** 容器壁上的镀层（电气模块 trtr:plating 组件的值，process.Plating.Metal 的 id）；没镀过是 null。 */
+    private String plating;
 
     /** 蚀穿的容器把液体漏到地上时的回调（docs/018 污染）。 */
     @FunctionalInterface
@@ -150,7 +152,23 @@ public class VesselBlockEntity extends BlockEntity {
     }
 
     public MaterialCompatibility.Rating rating() {
-        return MaterialCompatibility.rating(kind().material(), solution);
+        return coatHolds() ? MaterialCompatibility.Rating.OK : MaterialCompatibility.rating(kind().material(), solution);
+    }
+
+    /** 壁上的镀层；没有返回 null。 */
+    public com.trtr.process.Plating.Metal plating() {
+        return plating == null ? null : com.trtr.process.Plating.Metal.byId(plating);
+    }
+
+    public void setPlating(com.trtr.process.Plating.Metal metal) {
+        plating = metal == null ? null : metal.id();
+        setChanged();
+    }
+
+    /** 镀层挡得住现在装的东西（docs/017 镀层）：内容物碰不到壁材，不腐蚀。 */
+    public boolean coatHolds() {
+        com.trtr.process.Plating.Metal coat = plating();
+        return coat != null && MaterialCompatibility.classify(solution).stream().allMatch(coat::resists);
     }
 
     /** 直接设定内容（放置带液体的容器、测试）。 */
@@ -482,6 +500,13 @@ public class VesselBlockEntity extends BlockEntity {
         if (solution.isEmpty()) {
             return;
         }
+        if (plating != null) {
+            if (coatHolds()) {
+                return;
+            }
+            // 镀层挡不住的东西先把镀层吃掉，然后才轮到壁材。
+            plating = null;
+        }
         Corrosion.Result result = Corrosion.minute(kind().material(), solution);
         solution = result.solution();
         vent(result.gas());
@@ -576,6 +601,7 @@ public class VesselBlockEntity extends BlockEntity {
         tag.putInt("corrosion_clock", corrosionClock);
         tag.putInt("cloth", cloth);
         tag.putBoolean("crop_taken", cropTaken);
+        if (plating != null) tag.putString("plating", plating);
     }
 
     @Override
@@ -588,6 +614,7 @@ public class VesselBlockEntity extends BlockEntity {
         corrosionClock = tag.getInt("corrosion_clock");
         cloth = tag.getInt("cloth");
         cropTaken = tag.getBoolean("crop_taken");
+        plating = tag.contains("plating") ? tag.getString("plating") : null;
     }
 
     @Override
@@ -597,6 +624,7 @@ public class VesselBlockEntity extends BlockEntity {
         if (content != null) {
             solution = content.toSolution();
         }
+        plating = input.get(com.trtr.electric.ElectricModule.PLATING.get());
     }
 
     @Override
@@ -606,11 +634,15 @@ public class VesselBlockEntity extends BlockEntity {
             builder.set(FluidModule.FLUID.get(), FluidContent.of(solution));
             builder.set(DataComponents.MAX_STACK_SIZE, 1);
         }
+        if (plating != null) {
+            builder.set(com.trtr.electric.ElectricModule.PLATING.get(), plating);
+        }
     }
 
     @Override
     public void removeComponentsFromTag(CompoundTag tag) {
         tag.remove("solution");
+        tag.remove("plating");
     }
 
     /** 沉淀换算成一件晶体物品；没有沉淀返回空。 */

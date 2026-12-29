@@ -101,6 +101,11 @@ for name, (tool, elements) in BLOCKS.items():
         block_loot(name, [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
             'type': 'minecraft:item', 'name': f'trtr:{name}', 'functions': [{
                 'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:fluid']}]}]}])
+    elif name in ('iron_tank', 'lead_tank'):
+        # Metal tanks can be electroplated (electric module): the coat stays with the tank when it is taken up.
+        block_loot(name, [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
+            'type': 'minecraft:item', 'name': f'trtr:{name}', 'functions': [{
+                'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:plating']}]}]}])
     else:
         drops_self(name)
 

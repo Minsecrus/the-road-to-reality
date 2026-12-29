@@ -148,6 +148,10 @@ public final class SynthesisModule {
         KilnRecipes.register(new Firing(RAW_IRON_CATALYST, IRON_CATALYST, CATALYST_FIRING_K));
         KilnRecipes.register(new Firing(GREEN_ANODE, CARBON_ANODE, ANODE_BAKING_K));
         Soils.registerFertilizer(() -> AMMONIUM_NITRATE.get(), SoilRules.Fertilizer.SYNTHETIC_NITROGEN);
+        // 合金钢锭进锻炉成条料：成分原样带过去，锻造模块按合金算硬度、韧性。
+        com.trtr.forge.Workpieces.registerStockSource(stack -> stack.is(ALLOY_STEEL_INGOT.get())
+                && com.trtr.chem.IronProperties.ironMol(Compositions.of(stack)) > 0
+                ? com.trtr.forge.Workpieces.barOf(Compositions.of(stack)) : null);
     }
 
     private static Mixture defaultComposition(ItemStack stack) {
