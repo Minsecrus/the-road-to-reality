@@ -186,7 +186,9 @@ public final class ChunkGeology {
         @Override
         public boolean canReplace(int x, int y, int z, DepositType type) {
             if (y < chunk.getMinBuildHeight() || y >= chunk.getMaxBuildHeight()) return false;
-            return world.canReplace(chunk.getBlockState(cursor.set(x, y, z)), type);
+            BlockState state = chunk.getBlockState(cursor.set(x, y, z));
+            if (world.canReplace(state, type)) return true;
+            return state.is(GeologyWorld.DEPOSIT_REPLACEABLE_BURIED) && world.canReplace(state, type, surfaceY(x, z) - 1 - y);
         }
 
         @Override

@@ -206,7 +206,9 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
                     + solution.concentration(FluidSubstances.SODIUM_HYDROXIDE) >= Electrolysis.MIN_LYE;
             case DIAPHRAGM -> solutes.amountOf(FluidSubstances.SODIUM_CHLORIDE) * Electrolysis.DIAPHRAGM_CONVERSION
                     - solutes.amountOf(FluidSubstances.SODIUM_HYDROXIDE) * (1 - Electrolysis.DIAPHRAGM_CONVERSION) > 1e-6;
-            case MERCURY -> mercury > 1e-6 && solutes.amountOf(FluidSubstances.SODIUM_CHLORIDE) > 1e-6;
+            // A mercury cell is fed strong brine and sends it back depleted, not exhausted: below half the
+            // reference strength the IR drop would boil the cell (process.CellVoltage), so it stops and lets the brine go.
+            case MERCURY -> mercury > 1e-6 && solution.concentration(FluidSubstances.SODIUM_CHLORIDE) >= Electrolysis.MERCURY_SPENT_BRINE;
             case PLATING -> !workpiece.isEmpty() && plated < Plating.COAT_MOL - 1e-9 && Plating.bathMetal(solution) != null;
             default -> false;
         };

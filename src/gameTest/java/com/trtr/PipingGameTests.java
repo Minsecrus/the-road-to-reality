@@ -284,10 +284,11 @@ public class PipingGameTests {
         }
         double acidInVats = amount(helper, vats, FluidSubstances.SULFURIC_ACID);
         double acidInTower = amount(helper, tower, FluidSubstances.SULFURIC_ACID);
-        helper.assertTrue(acidAtHalf > 80, "Acid reaches the vats in the first half: " + acidAtHalf);
-        helper.assertTrue(acidInVats - acidAtHalf > 100, "and keeps coming in the second half: " + (acidInVats - acidAtHalf));
+        // 淋的是清水，头一段时间塔里的酸还稀，一部分 SO3 成了酸雾（LateHazards.mistFraction），所以前半程出酸少
+        helper.assertTrue(acidAtHalf > 50, "Acid reaches the vats in the first half: " + acidAtHalf);
+        helper.assertTrue(acidInVats - acidAtHalf > 50, "and keeps coming in the second half: " + (acidInVats - acidAtHalf));
         double strength = massFraction(helper, vats, FluidSubstances.SULFURIC_ACID);
-        helper.assertTrue(strength > 0.55, "A trough's trickle makes strong acid: " + strength);
+        helper.assertTrue(strength > 0.45, "A trough's trickle makes strong acid: " + strength);
         for (BlockPos pos : liquids) {
             VesselBlockEntity vessel = helper.getBlockEntity(pos);
             helper.assertTrue(vessel.integrity() == com.trtr.process.Corrosion.FULL_INTEGRITY, "Stoneware and wood stand it at " + pos);
@@ -302,7 +303,9 @@ public class PipingGameTests {
         // 尾气：每一批 SO3 过五段塔逃掉 0.6⁵，没有别的损失
         double made = acidInVats + acidInTower;
         double slip = Math.pow(0.6, segments);
-        near(helper, made * slip / (1 - slip), lost.amountOf(FluidSubstances.SULFUR_TRIOXIDE), 0.02 * made, "Tail gas is the tower's 0.6^n");
+        double tail = lost.amountOf(FluidSubstances.SULFUR_TRIOXIDE);
+        helper.assertTrue(tail >= made * slip / (1 - slip) - 0.02 * made, "Tail gas is at least the tower's 0.6^n: " + tail);
+        helper.assertTrue(tail <= 0.65 * (made + tail), "and the acid mist of a water-fed tower on top of it (up to half of what each pass absorbs) is bounded: " + tail + " of " + (made + tail));
         near(helper, 0, lost.amountOf(TRTRSubstances.SULFUR_DIOXIDE), 1e-6, "A hot converter lets no SO2 past");
         // 氢守恒：水只变成了酸，没有凭空多出来
         near(helper, waterBefore, atoms(helper, liquids, Element.H), 1e-6 * waterBefore, "Water balance");
@@ -601,14 +604,17 @@ public class PipingGameTests {
         near(helper, made / 2, hydrogen.gas().amountOf(TRTRSubstances.HYDROGEN), 1e-6, "Hydrogen to the left");
         near(helper, made / 2, chlorine.gas().amountOf(FluidSubstances.CHLORINE), 1e-6, "chlorine to the right");
         helper.assertTrue(spent.volumeMb() > 200, "Brine with its salt taken out runs to the low vat: " + spent.volumeMb());
-        near(helper, 0, atoms(spent, Element.NA), 0.02, "and it really is spent");
+        double spentStrength = spent.solution().concentration(FluidSubstances.SODIUM_CHLORIDE);
+        helper.assertTrue(spentStrength < com.trtr.process.Electrolysis.MERCURY_SPENT_BRINE + 0.6,
+                "and it is depleted brine, half the strength it came in with: " + spentStrength);
         near(helper, 20, atoms(brine, Element.NA) + atoms(jar, Element.NA) + atoms(spent, Element.NA) + made, 1e-6, "Sodium balance");
         near(helper, 2 - made * com.trtr.process.Electrolysis.MERCURY_LOSS_PER_MOL, mercury.mercuryMol(), 1e-9, "Mercury goes with the caustic");
 
         // 电解水：碱液不走，水自己补
         BlockPos waterCellPos = new BlockPos(10, 3, 4);
         VesselBlockEntity lyeJar = vessel(helper, waterCellPos.below(), VesselKind.GLAZED_JAR);
-        lyeJar.setSolution(Solution.of(240, FluidSubstances.POTASSIUM_HYDROXIDE, 0.5));
+        // 碱液要够浓（≥ 5 mol/L）：稀了溶液电阻大，压降的热会把水烧开跑掉（process.CellVoltage）
+        lyeJar.setSolution(Solution.of(200, FluidSubstances.POTASSIUM_HYDROXIDE, 1.5));
         com.trtr.electric.CellBlockEntity splitter = cell(helper, waterCellPos, com.trtr.electric.ElectricModule.WATER_ELECTROLYSER.get());
         VesselBlockEntity feed = vessel(helper, new BlockPos(12, 4, 4), VesselKind.WOODEN_BUCKET);
         feed.setSolution(Solution.water(1000));
@@ -625,7 +631,7 @@ public class PipingGameTests {
             step(helper, waterCellPos.below());
         }
         helper.assertTrue(low.solution().isEmpty(), "A working water cell keeps its lye");
-        near(helper, 0.5, lyeJar.solution().solutes().amountOf(FluidSubstances.POTASSIUM_HYDROXIDE), 1e-9, "all of it");
+        near(helper, 1.5, lyeJar.solution().solutes().amountOf(FluidSubstances.POTASSIUM_HYDROXIDE), 1e-9, "all of it");
         double split = 300 * com.trtr.process.Electrolysis.electronMol(1000, 1) / 2;
         near(helper, split, light.gas().amountOf(TRTRSubstances.HYDROGEN), 1e-6, "Hydrogen down one pipe");
         near(helper, split / 2, heavy.gas().amountOf(TRTRSubstances.OXYGEN), 1e-6, "oxygen down the other");

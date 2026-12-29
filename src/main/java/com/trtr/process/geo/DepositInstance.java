@@ -122,6 +122,20 @@ public final class DepositInstance {
     public int minZ() { return minZ; }
     public int maxZ() { return maxZ; }
 
+    /** 矿体的水平包围半径（从中心量）。 */
+    public int footprint() { return maxX - x; }
+
+    /**
+     * 两处矿床的矿体是否可能占同一格：水平包围圆相交，并且各自按锚点地表算的垂向范围相交。
+     * 偏保守（包围圆比矿体大），用来在放置时让后来者让开（{@link DepositField}）。
+     */
+    public boolean mayOverlap(DepositInstance other) {
+        double reach = footprint() + other.footprint();
+        double dx = x - other.x, dz = z - other.z;
+        if (dx * dx + dz * dz >= reach * reach) return false;
+        return minY(surfaceY) <= other.maxY(other.surfaceY) && other.minY(other.surfaceY) <= maxY(surfaceY);
+    }
+
     /** 这一柱里矿体可能出现的最低、最高 y（含）。localSurface 是该柱地面以上第一格空气。 */
     public int minY(int localSurface) {
         return minY != Integer.MIN_VALUE ? minY
@@ -308,14 +322,15 @@ public final class DepositInstance {
         return null;
     }
 
-    /** 带内各种矿石按权重成团出现：每 3 格一个小团。 */
+    /** 带内各种矿石按权重成团出现：默认每 3 格一个小团，带的 patch 可以把团放大成一段一段的（含砷的地段）。 */
     private DepositType.OreEntry pick(DepositType.Zone zone, int zoneIndex, int px, int py, int pz) {
         List<DepositType.OreEntry> ores = zone.ores();
         if (ores.size() == 1) return ores.getFirst();
         double total = 0;
         for (DepositType.OreEntry entry : ores) total += entry.weight();
+        double patch = zone.patch();
         double roll = total * GeoNoise.unit(seed + 101 + zoneIndex,
-                GeoNoise.floor(px / 3.0), GeoNoise.floor(py / 3.0) * 4099L + GeoNoise.floor(pz / 3.0));
+                GeoNoise.floor(px / patch), GeoNoise.floor(py / patch) * 4099L + GeoNoise.floor(pz / patch));
         for (DepositType.OreEntry entry : ores) {
             roll -= entry.weight();
             if (roll < 0) return entry;

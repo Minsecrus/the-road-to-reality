@@ -121,6 +121,10 @@ for rock, block in ROCK_BLOCKS.items():
 # block is not registered stays stone) and the deepslate basement.
 tag('block', 'deposit_replaceable', [f'#trtr:rocks/{rock}' for rock in ROCK_BLOCKS]
     + ['minecraft:stone', 'minecraft:deepslate', 'trtr:soft_rock'])
+# Vanilla scatters blobs of dirt, gravel and clay through the rock. Six blocks or more below the ground they are not
+# soil, just holes in an ore body: every deposit replaces them there (GeologyWorld.BURIED_DEPTH). Soil at the surface
+# is only replaced by the deposit types that list it under "replace".
+tag('block', 'deposit_replaceable_buried', ['minecraft:dirt', 'minecraft:coarse_dirt', 'minecraft:gravel', 'minecraft:clay'])
 
 # ---- worldgen wiring
 write('data/trtr/worldgen/configured_feature/geology.json', {'type': 'trtr:geology', 'config': {}})
@@ -152,10 +156,12 @@ def ore(block, weight=1, grade_bias=0.0):
     return entry
 
 
-def zone(name, start, end, *ores):
+def zone(name, start, end, *ores, patch=None):
     value = {'name': name, 'from': start, 'ores': list(ores)}
     if end is not None:
         value['to'] = end
+    if patch is not None:
+        value['patch'] = patch  # size in blocks of the clumps the ores of this zone come in (default 3)
     return value
 
 
@@ -172,7 +178,8 @@ DEPOSITS = {
         # the gossan cap is the outcrop: it shows through the soil instead of stopping under it
         'replace': SOIL, 'zones_from': 'surface', 'zones': [
             zone('gossan', 0, 6, ore('gossan')),
-            zone('oxide', 6, 20, ore('malachite_ore')),
+            # arsenical stretches of the oxide zone carry tennantite (docs/015, the ore of arsenical bronze, docs/012)
+            zone('oxide', 6, 20, ore('malachite_ore', 5), ore('tennantite_ore'), patch=7),
             zone('supergene', 20, 35, ore('minecraft:copper_ore', grade_bias=0.25)),
             zone('primary', 35, None, ore('chalcopyrite_ore', 3), ore('pyrite_ore'))],
         'indicators': COPPER_SIGNS},
@@ -193,9 +200,13 @@ DEPOSITS = {
         'shape': {'type': 'vein', 'length': [22, 30], 'thickness': [3, 4], 'depth': 26, 'dip': [75, 90]},
         'replace': SOIL, 'zones_from': 'surface', 'zones': [zone('oxide', 0, None, ore('malachite_ore'))],
         'indicators': {'float': float_stones('malachite_float', 24, 0.08), 'plant': float_stones('copper_flower', 3, 0.06)}},
+    'spawn_limestone_outcrop': {  # placed only by the spawn correction step: bare limestone when no province is near
+        'frequency': 0,
+        'shape': {'type': 'layer', 'radius': [20, 28], 'thickness': [8, 12], 'follow_surface': True}, 'top': [0, 0],
+        'replace': SOIL, 'zones': [zone('pavement', 0, None, ore('limestone'))]},
     # -- tin
     'greisen_tin': {
-        'frequency': 0.5, 'host': ['granite'], 'min_origin_distance': 700,
+        'frequency': 0.5, 'host': ['granite'], 'min_origin_distance': 800,
         'shape': {'type': 'vein', 'length': [20, 40], 'thickness': [1, 2], 'depth': 30, 'dip': [65, 90]},
         'bodies': {'count': [3, 5], 'spread': 10}, 'top': [0, 4],
         'zones': [zone('greisen', 0, None, ore('cassiterite_quartz_ore'))],
@@ -207,12 +218,12 @@ DEPOSITS = {
         'shape': {'type': 'layer', 'radius': [8, 14], 'thickness': 1, 'follow_surface': True}, 'top': [0, 1],
         'replace': SOIL, 'zones': [zone('crust', 0, None, ore('bog_iron'))]},
     'sedimentary_hematite': {
-        'frequency': 0.8, 'host': ['sandstone', 'shale'],
+        'frequency': 0.8, 'host': ['sandstone', 'shale'], 'min_origin_distance': 500,
         'shape': {'type': 'layer', 'radius': [35, 45], 'thickness': [2, 3]}, 'top': [10, 36],
         'zones': [zone('bed', 0, None, ore('minecraft:iron_ore'))],
         'indicators': {'float': float_stones('hematite_float', 16, 0.01), 'plant': float_stones('ironwort', 0, 0.01)}},
     'banded_iron_formation': {
-        'frequency': 0.2, 'host': ['slate', 'schist', 'quartzite', 'marble'],
+        'frequency': 0.2, 'host': ['slate', 'schist', 'quartzite', 'marble'], 'min_origin_distance': 500,
         'shape': {'type': 'layer', 'radius': [100, 130], 'thickness': [8, 15]}, 'top': [15, 50], 'grade_bias': -0.2,
         'zones': [zone('formation', 0, None, ore('banded_iron'))],
         'indicators': {'plant': float_stones('ironwort', 0, 0.004)}},
@@ -228,13 +239,13 @@ DEPOSITS = {
         'zones': [zone('bed', 0, None, ore('siderite_ore'))]},
     # -- lead, zinc, silver
     'mvt_lead_zinc': {
-        'frequency': 0.8, 'host': ['limestone', 'dolomite'],
+        'frequency': 0.8, 'host': ['limestone', 'dolomite'], 'min_origin_distance': 500,
         'shape': {'type': 'lens', 'radius': [4, 8], 'thickness': [5, 9]}, 'bodies': {'count': [4, 7], 'spread': 22},
         'top': [8, 40], 'zones': [zone('fill', 0, None, ore('galena_ore', 4), ore('sphalerite_ore', 3),
                                        ore('fluorite_ore', 1.5), ore('barite_ore', 1.5))],
         'indicators': {'float': float_stones('galena_float', 16, 0.01), 'plant': float_stones('calamine_violet', 2, 0.02)}},
     'hydrothermal_lead_vein': {
-        'frequency': 0.5, 'host': ['slate', 'andesite'],
+        'frequency': 0.5, 'host': ['slate', 'andesite'], 'min_origin_distance': 500,
         'shape': {'type': 'vein', 'length': [30, 60], 'thickness': [1, 3], 'depth': 50, 'dip': [65, 90]},
         'replace': SOIL, 'zones_from': 'surface', 'zones': [
             zone('gossan', 0, 5, ore('gossan')),
@@ -262,7 +273,7 @@ DEPOSITS = {
         'zones': [zone('seam', 0, None, ore('lignite_seam'))],
         'accessories': [{'block': 'trtr:fireclay', 'side': 'below', 'thickness': 1}]},
     'bituminous_coalfield': {
-        'frequency': 0.35, 'host': ['shale', 'sandstone'], 'min_origin_distance': 700,
+        'frequency': 0.35, 'host': ['shale', 'sandstone'], 'min_origin_distance': 800,
         'shape': {'type': 'layer', 'radius': [90, 140], 'thickness': [1, 3]}, 'bodies': {'count': [2, 4], 'spread': 9},
         'top': [12, 40], 'zones': [zone('seam', 0, None, ore('bituminous_coal_seam'))],
         'accessories': [{'block': 'trtr:fireclay', 'side': 'below', 'thickness': 2},

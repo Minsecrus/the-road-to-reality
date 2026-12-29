@@ -23,6 +23,11 @@ public final class GeologyData extends SavedData {
     boolean corrected;
     BlockPos outcrop;
     BlockPos clay;
+    BlockPos nearClay;
+    BlockPos bogIron;
+    BlockPos limestone;
+    BlockPos tin;
+    BlockPos coal;
 
     public static GeologyData get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(FACTORY, "trtr_geology");
@@ -43,6 +48,31 @@ public final class GeologyData extends SavedData {
         return clay;
     }
 
+    /** 出生点 150 格内的水下黏土（可能与 {@link #clay} 是同一处）。 */
+    public BlockPos nearClay() {
+        return nearClay;
+    }
+
+    /** 出生点 150 格内的沼铁矿（天然的或补放的）。 */
+    public BlockPos bogIron() {
+        return bogIron;
+    }
+
+    /** 出生点 500 格内靠近地表的石灰岩（岩性省里的或补放的露头）。 */
+    public BlockPos limestone() {
+        return limestone;
+    }
+
+    /** 出生点 1500 格内的锡矿脉（砂锡的源头）。 */
+    public BlockPos tin() {
+        return tin;
+    }
+
+    /** 出生点 1500 格内的烟煤田（煤层下是耐火黏土）。 */
+    public BlockPos coal() {
+        return coal;
+    }
+
     public void addForced(Forced entry) {
         forced.add(entry);
         setDirty();
@@ -57,6 +87,11 @@ public final class GeologyData extends SavedData {
         data.corrected = tag.getBoolean("corrected");
         data.outcrop = NbtUtils.readBlockPos(tag, "outcrop").orElse(null);
         data.clay = NbtUtils.readBlockPos(tag, "clay").orElse(null);
+        data.nearClay = NbtUtils.readBlockPos(tag, "near_clay").orElse(null);
+        data.bogIron = NbtUtils.readBlockPos(tag, "bog_iron").orElse(null);
+        data.limestone = NbtUtils.readBlockPos(tag, "limestone").orElse(null);
+        data.tin = NbtUtils.readBlockPos(tag, "tin").orElse(null);
+        data.coal = NbtUtils.readBlockPos(tag, "coal").orElse(null);
         for (Tag element : tag.getList("forced", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) element;
             data.forced.add(new Forced(entry.getString("type"), entry.getLong("seed"), entry.getInt("x"),
@@ -70,6 +105,11 @@ public final class GeologyData extends SavedData {
         tag.putBoolean("corrected", corrected);
         if (outcrop != null) tag.put("outcrop", NbtUtils.writeBlockPos(outcrop));
         if (clay != null) tag.put("clay", NbtUtils.writeBlockPos(clay));
+        if (nearClay != null) tag.put("near_clay", NbtUtils.writeBlockPos(nearClay));
+        if (bogIron != null) tag.put("bog_iron", NbtUtils.writeBlockPos(bogIron));
+        if (limestone != null) tag.put("limestone", NbtUtils.writeBlockPos(limestone));
+        if (tin != null) tag.put("tin", NbtUtils.writeBlockPos(tin));
+        if (coal != null) tag.put("coal", NbtUtils.writeBlockPos(coal));
         ListTag list = new ListTag();
         for (Forced entry : forced) {
             CompoundTag element = new CompoundTag();

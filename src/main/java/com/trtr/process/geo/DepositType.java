@@ -62,7 +62,14 @@ public record DepositType(
     public record OreEntry(String block, double weight, double gradeBias) {}
 
     /** 一个带：深度区间 [from, to)，to 为无穷大表示向下不封口。 */
-    public record Zone(String name, double from, double to, List<OreEntry> ores) {}
+    public record Zone(String name, double from, double to, List<OreEntry> ores, double patch) {
+        /** 带内各种矿石成团出现，默认每 3 格一个小团。 */
+        public static final double DEFAULT_PATCH = 3;
+
+        public Zone(String name, double from, double to, List<OreEntry> ores) {
+            this(name, from, to, ores, DEFAULT_PATCH);
+        }
+    }
 
     /** 层状矿体的顶板、底板伴生层（煤层下的耐火黏土、上面的菱铁矿结核）。 */
     public record Accessory(String block, boolean below, int thickness, double chance) {}
@@ -74,7 +81,8 @@ public record DepositType(
     public int reach() {
         double body = switch (shape.kind()) {
             case VEIN -> shape.length().max() / 2 + shape.depth().max() / Math.tan(Math.toRadians(Math.max(20, shape.dip().min()))) + 6;
-            case LAYER, LENS -> shape.radius().max() * 1.7 + 4;
+            // 长短轴比至多 1.6，边缘再有两成起伏：与 DepositInstance 的包围半径（half × ratio × 1.25 + 3）取齐
+            case LAYER, LENS -> shape.radius().max() * 2.0 + 4;
             case PIPE -> shape.radius().max() * 1.35 + shape.depth().max() * 0.2 + 4;
         };
         int indicator = Math.max(floatStones == null ? 0 : floatStones.radius(), plant == null ? 0 : plant.radius());
@@ -83,14 +91,28 @@ public record DepositType(
 
     /** 网格边长：让每格期望个数约 0.5。 */
     public int cellSize() {
-        if (frequency <= 0) return 1024;
-        return (int) Math.max(96, Math.min(4096, Math.round(Math.sqrt(0.5e6 / frequency))));
+        return cellSize(frequency);
     }
 
     /** 一个网格里出现矿床的概率，与 cellSize 合起来还原 frequency。 */
     public double cellChance() {
-        double cell = cellSize();
-        return Math.min(1.0, frequency * cell * cell / 1e6);
+        return cellChance(frequency);
+    }
+
+    /** 按给定的候选点密度（每 1000×1000 格）算网格边长；{@link DepositField} 用补偿过围岩、群系淘汰率的密度来调。 */
+    public static int cellSize(double perSquareKilometre) {
+        if (perSquareKilometre <= 0) return 1024;
+        return (int) Math.max(96, Math.min(4096, Math.round(Math.sqrt(0.5e6 / perSquareKilometre))));
+    }
+
+    public static double cellChance(double perSquareKilometre) {
+        double cell = cellSize(perSquareKilometre);
+        return Math.min(1.0, perSquareKilometre * cell * cell / 1e6);
+    }
+
+    /** 这类矿床的位置是否受围岩、接触带或群系限制。 */
+    public boolean restricted() {
+        return !hosts.isEmpty() || !nearRocks.isEmpty() || biomes != null;
     }
 
     public static Builder builder(String id, Kind kind) {

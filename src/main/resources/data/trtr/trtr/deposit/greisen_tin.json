@@ -3,7 +3,7 @@
   "host": [
     "granite"
   ],
-  "min_origin_distance": 700,
+  "min_origin_distance": 800,
   "shape": {
     "type": "vein",
     "length": [

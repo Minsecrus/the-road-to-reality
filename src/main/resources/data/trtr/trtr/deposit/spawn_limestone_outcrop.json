@@ -1,0 +1,41 @@
+{
+  "frequency": 0,
+  "shape": {
+    "type": "layer",
+    "radius": [
+      20,
+      28
+    ],
+    "thickness": [
+      8,
+      12
+    ],
+    "follow_surface": true
+  },
+  "top": [
+    0,
+    0
+  ],
+  "replace": [
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel"
+  ],
+  "zones": [
+    {
+      "name": "pavement",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:limestone"
+        }
+      ]
+    }
+  ]
+}

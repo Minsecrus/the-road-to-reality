@@ -108,7 +108,8 @@ public final class DepositLoader extends SimpleJsonResourceReloadListener {
                         GsonHelper.getAsDouble(ore, "weight", 1), GsonHelper.getAsDouble(ore, "grade_bias", 0)));
             }
             builder.zone(new DepositType.Zone(GsonHelper.getAsString(zone, "name", ""), GsonHelper.getAsDouble(zone, "from", 0),
-                    zone.has("to") ? GsonHelper.getAsDouble(zone, "to") : Double.POSITIVE_INFINITY, List.copyOf(ores)));
+                    zone.has("to") ? GsonHelper.getAsDouble(zone, "to") : Double.POSITIVE_INFINITY, List.copyOf(ores),
+                    GsonHelper.getAsDouble(zone, "patch", DepositType.Zone.DEFAULT_PATCH)));
         }
         if (json.has("accessories")) {
             for (JsonElement element : GsonHelper.getAsJsonArray(json, "accessories")) {

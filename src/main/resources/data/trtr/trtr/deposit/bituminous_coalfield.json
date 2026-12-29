@@ -4,7 +4,7 @@
     "shale",
     "sandstone"
   ],
-  "min_origin_distance": 700,
+  "min_origin_distance": 800,
   "shape": {
     "type": "layer",
     "radius": [

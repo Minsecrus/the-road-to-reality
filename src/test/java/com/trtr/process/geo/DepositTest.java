@@ -329,10 +329,72 @@ class DepositTest {
         assertEquals(800, counts.get("t:any"), 80, "2 per 1000x1000 over 400 squares");
         assertTrue(counts.get("t:far") < counts.get("t:any") && counts.get("t:far") > 600);
         assertTrue(counts.get("t:swamp") > 1400 && counts.get("t:swamp") <= 1700, "swamp deposits " + counts.get("t:swamp"));
-        // 围岩只占世界的一成多；多次尝试把实际频率拉回到名义值的一半以上
-        assertTrue(counts.get("trtr:copper_vein") > 330 && counts.get("trtr:copper_vein") <= 640, "copper veins " + counts.get("trtr:copper_vein"));
+        // 围岩只占世界的一成多；网格按通过率加密，实得频率回到名义值（1.5 × 400 = 600）上下
+        double share = field.acceptance(vein);
+        assertTrue(share > 0.03 && share < 0.3, "andesite and diorite are a small part of the world: " + share);
+        assertEquals(1.5 / share, field.candidateDensity(vein), 1e-9);
+        assertEquals(1.0, field.acceptance(any), 1e-9, "an unrestricted type on land passes everywhere");
+        assertEquals(0.5, field.acceptance(swamp), 0.03);
+        assertEquals(600, counts.get("trtr:copper_vein"), 150, "copper veins " + counts.get("trtr:copper_vein"));
         assertEquals(577, vein.cellSize());
         assertEquals(0.5, vein.cellChance(), 0.01);
+    }
+
+    @Test
+    void laterTypesStepAsideAndTheOrderOfPlacementIsFixed() {
+        // 两类不挑围岩的大透镜，深度相同、密度高：不让开的话会大量重叠
+        DepositType rare = DepositType.builder("t:rare", Kind.LENS).frequency(6).radius(30, 30).thickness(10, 10).top(10, 10)
+                .zone("z", 0, Double.POSITIVE_INFINITY, new OreEntry("t:rare_ore", 1, 0)).build();
+        DepositType common = DepositType.builder("t:common", Kind.LENS).frequency(12).radius(30, 30).thickness(10, 10).top(10, 10)
+                .zone("z", 0, Double.POSITIVE_INFINITY, new OreEntry("t:common_ore", 1, 0)).build();
+        // 深度不相干的一类：它不必让
+        DepositType deep = DepositType.builder("t:deep", Kind.LENS).frequency(12).radius(30, 30).thickness(10, 10).top(60, 60)
+                .zone("z", 0, Double.POSITIVE_INFINITY, new OreEntry("t:deep_ore", 1, 0)).build();
+        DepositField field = new DepositField(SEED, List.of(common, deep, rare), new Lithology(SEED), FLAT);
+        assertEquals(List.of("t:rare", "t:common", "t:deep"), field.placementOrder().stream().map(DepositType::id).toList(),
+                "rarer types are placed first, ties by id");
+        List<DepositInstance> all = field.intersecting(-3000, -3000, 3000, 3000);
+        List<String> typeOrder = all.stream().map(deposit -> deposit.type().id()).distinct().toList();
+        assertEquals(List.of("t:rare", "t:common", "t:deep"), typeOrder, "the list comes in the order it is written into the world");
+        int rareCount = 0, commonCount = 0, deepOverRare = 0;
+        for (DepositInstance a : all) {
+            if (a.type() == rare) rareCount++;
+            if (a.type() != common) continue;
+            commonCount++;
+            for (DepositInstance b : all) {
+                if (b.type() == rare) assertFalse(a.mayOverlap(b), "a common body at " + a.x() + "," + a.z() + " overlaps a rare one at " + b.x() + "," + b.z());
+            }
+        }
+        for (DepositInstance a : all) {
+            if (a.type() != deep) continue;
+            for (DepositInstance b : all) {
+                if (b.type() == rare && Math.hypot(a.x() - b.x(), a.z() - b.z()) < 40) deepOverRare++;
+            }
+        }
+        assertTrue(rareCount > 150 && commonCount > 300, rareCount + " rare and " + commonCount + " common bodies in 36 km2");
+        assertTrue(deepOverRare > 0, "bodies at another depth need not step aside");
+        // 同一批矿床，换个查询窗口顺序不变
+        List<DepositInstance> again = new DepositField(SEED, List.of(common, deep, rare), new Lithology(SEED), FLAT).intersecting(-3000, -3000, 3000, 3000);
+        assertEquals(all.stream().map(d -> d.type().id() + d.x() + ":" + d.z()).toList(), again.stream().map(d -> d.type().id() + d.x() + ":" + d.z()).toList());
+    }
+
+    @Test
+    void zonesCanCarryTheirOresInLargerPatches() {
+        DepositType type = DepositType.builder("t:patchy", Kind.LENS).frequency(1).radius(20, 20).thickness(20, 20).top(4, 4)
+                .zone(new DepositType.Zone("oxide", 0, Double.POSITIVE_INFINITY,
+                        List.of(new OreEntry("t:malachite", 5, 0), new OreEntry("t:tennantite", 1, 0)), 7)).build();
+        DepositInstance deposit = DepositInstance.create(type, 5, 0, SURFACE, 0);
+        MapSink sink = generateWhole(deposit, MapSink.flat(SURFACE));
+        long arsenical = sink.blocks.values().stream().filter(placed -> placed.block().equals("t:tennantite")).count();
+        double part = arsenical / (double) sink.blocks.size();
+        assertTrue(part > 0.08 && part < 0.28, "about a sixth of the zone is arsenical: " + part);
+        // 成段：含砷的格子，同一个 7 格见方的团里都是它
+        for (var entry : sink.blocks.entrySet()) {
+            if (!entry.getValue().block().equals("t:tennantite")) continue;
+            MapSink.Cell cell = entry.getKey();
+            var neighbour = sink.blocks.get(new MapSink.Cell(Math.floorDiv(cell.x(), 7) * 7 + (Math.floorMod(cell.x(), 7) == 0 ? 1 : 0), cell.y(), cell.z()));
+            if (neighbour != null) assertEquals("t:tennantite", neighbour.block(), "arsenical ore comes in stretches, not specks");
+        }
     }
 
     @Test
