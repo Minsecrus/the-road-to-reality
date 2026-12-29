@@ -98,6 +98,11 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity implements Blas
     }
 
     @Override
+    protected boolean showsRunning() {
+        return carbon > 0 && temperature >= SynGas.IGNITION_K;
+    }
+
+    @Override
     public void stepSecond() {
         double water = waterMb / Solution.WATER_MOLAR_MASS;
         SynGas.Producer step;

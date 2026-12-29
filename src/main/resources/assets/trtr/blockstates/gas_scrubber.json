@@ -1,8 +1,7 @@
 {
   "variants": {
     "facing=north": {
-      "model": "trtr:block/gas_scrubber",
-      "y": 0
+      "model": "trtr:block/gas_scrubber"
     },
     "facing=east": {
       "model": "trtr:block/gas_scrubber",

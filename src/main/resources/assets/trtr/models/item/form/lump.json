@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trtr:item/form/lump",
+    "layer1": "trtr:item/form/lump_outline"
+  }
+}

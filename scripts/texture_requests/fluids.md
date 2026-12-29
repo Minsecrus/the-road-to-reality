@@ -9,7 +9,7 @@ valves, pump, gas holder and sensors have several textures or packed regions eac
 | `assets/trtr/textures/block/chimney.png` | block and item `chimney` | Sooty red brick, darker towards the inside edges. |
 | `assets/trtr/textures/block/flue.png` | block and item `flue` | Brickwork with a square iron cleaning door, white dust around its edges. |
 | `assets/trtr/textures/item/filter_cloth.png` | item `filter_cloth` | A folded square of coarse off-white woven cloth. |
-| `assets/trtr/textures/item/crystals.png` | item `crystals` (salt, potash, saltpetre, filter cake, flue dust: one item, composition varies) | A small heap of colourless to white angular crystals; neutral enough to stand for any salt. |
+| `assets/trtr/textures/item/form/<form>.png` | item `crystals` (salt, potash, saltpetre, filter cake, flue dust: one item, composition varies) | Grey shapes picked and tinted by composition; see electric.md. |
 | `assets/trtr/textures/item/hearth_ash.png` | item `hearth_ash` | A heap of pale grey wood ash with a few black charcoal flecks. |
 | `assets/trtr/textures/item/unfired_glazed_jar.png` | item `unfired_glazed_jar` | The `raw_jar` shape dusted with a grey ash slurry. |
 

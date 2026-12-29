@@ -221,6 +221,9 @@ public final class BronzeModule {
 | 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
 | 往容器默认反应表追加一条水溶液反应 | `FluidReactions.append(Reaction)`（化工模块追加） |
 | 贴着气路收气的设备（铅室、转化器、碳化塔、漂白粉室） | 方块实体实现 `Atmosphere.GasAcceptor`（化工模块追加） |
+| 设备运转时换模型、发光，但不算火源 | 方块状态 `block.RunningState.RUNNING`，方块实体里调 `RunningState.show(this, 是否运转)` |
+| 只靠成分区分的物品：成分 → 形态（锭、珠、块、粉、晶体、罐、瓶）与颜色 | `process.ProductForm`；模型用 `trtr_gen.product_item_model`，在 `client.ProductClient` 登记 |
+| 带几何和逐面 UV 的方块模型；不开客户端看模型、查引用 | `scripts/trtr_models.py`；`scripts/render_models.py`（`--check` 严格检查全部引用） |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

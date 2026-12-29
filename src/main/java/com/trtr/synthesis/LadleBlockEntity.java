@@ -98,6 +98,11 @@ public class LadleBlockEntity extends SynthesisBlockEntity {
     }
 
     @Override
+    protected boolean showsRunning() {
+        return !melt.isEmpty() && molten();
+    }
+
+    @Override
     public void stepSecond() {
         temperature = melt.isEmpty() ? Heat.AMBIENT_K : Math.max(Heat.AMBIENT_K, temperature - Thermite.LADLE_COOLING_K);
     }

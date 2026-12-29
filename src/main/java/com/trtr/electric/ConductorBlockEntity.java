@@ -1,6 +1,7 @@
 package com.trtr.electric;
 
 import com.trtr.TRTRComponents;
+import com.trtr.chem.Mixture;
 import com.trtr.component.Composition;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.process.Conductors;
@@ -9,7 +10,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -18,6 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -40,6 +46,11 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
 
     public Kind kind() {
         return getBlockState().getBlock() instanceof ElectricBlock block ? block.kind() : Kind.WIRE;
+    }
+
+    /** 造这段导线的金属；客户端按它染色。 */
+    public Mixture metal() {
+        return composition.toMixture();
     }
 
     /** 造这段导线的金属的相对电阻（纯铜 = 1）。 */
@@ -113,8 +124,22 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         open = value;
         setChanged();
         rejoinNetwork();
+        showOpen();
         // Tell the neighbours: their links to this block changed.
         if (level != null) level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+    }
+
+    /** 方块状态跟上通断。每次结算也对一遍：加这个状态之前存下的开关，存档里没有它。 */
+    private void showOpen() {
+        BlockState state = getBlockState();
+        if (level != null && state.hasProperty(SwitchBlock.OPEN) && state.getValue(SwitchBlock.OPEN) != open) {
+            level.setBlock(worldPosition, state.setValue(SwitchBlock.OPEN, open), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
+        showOpen();
     }
 
     // ---- shock
@@ -196,6 +221,24 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         composition = new Composition(amounts);
         relative = Conductors.relativeResistance(composition.toMixture());
         open = tag.getBoolean("open");
+    }
+
+    // The client needs the metal to colour the wire.
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void onDataPacket(Connection connection, ClientboundBlockEntityDataPacket packet, HolderLookup.Provider registries) {
+        super.onDataPacket(connection, packet, registries);
+        if (level != null) level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_IMMEDIATE);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.trtr.synthesis;
 
+import com.trtr.block.RunningState;
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.SynthesisSubstances;
@@ -93,6 +94,7 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity {
             charge = Mixture.empty(Heat.AMBIENT_K);
         }
         product = product.plusAll(result.product());
+        RunningState.show(this, burning);
         setChanged();
     }
 

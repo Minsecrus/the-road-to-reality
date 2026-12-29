@@ -1,19 +1,33 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "trtr:block/gas_producer",
-      "y": 0
+    "facing=north,running=false": {
+      "model": "trtr:block/gas_producer"
     },
-    "facing=east": {
+    "facing=east,running=false": {
       "model": "trtr:block/gas_producer",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,running=false": {
       "model": "trtr:block/gas_producer",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,running=false": {
       "model": "trtr:block/gas_producer",
+      "y": 270
+    },
+    "facing=north,running=true": {
+      "model": "trtr:block/gas_producer_running"
+    },
+    "facing=east,running=true": {
+      "model": "trtr:block/gas_producer_running",
+      "y": 90
+    },
+    "facing=south,running=true": {
+      "model": "trtr:block/gas_producer_running",
+      "y": 180
+    },
+    "facing=west,running=true": {
+      "model": "trtr:block/gas_producer_running",
       "y": 270
     }
   }

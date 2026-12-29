@@ -4,7 +4,7 @@ handling, sensors.
 Recipes, models, loot, tags and translations of the `fluids` module (com.trtr.fluid). Geometry comes from
 world_model_kit.py, textures from paint_upgrade_world_textures.py (which lists the regions used in the UVs below).
 """
-from trtr_gen import block_loot, drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
+from trtr_gen import block_loot, drops_self, item_model, lang, product_item_model, shaped, shapeless, tag, unlock, write
 from world_model_kit import CUTOUT, FACING_ANY, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, \
     multipart, one_state, plane, ring, round_ring, round_solid, variants
 
@@ -364,8 +364,9 @@ block_loot('earthen_jar', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
     'type': 'minecraft:item', 'name': 'trtr:jar', 'functions': [{
         'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:fluid']}]}]}])
 
-for name in ['crystals', 'hearth_ash', 'unfired_glazed_jar']:
+for name in ['hearth_ash', 'unfired_glazed_jar']:
     item_model(name)
+product_item_model('crystals', 'crystals')  # shape and colour follow the composition
 
 tag('block', 'chimney', ['trtr:chimney'])
 # Devices that give off gas but do not take it in: a gas pipe beside them reaches out to them.
