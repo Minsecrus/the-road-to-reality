@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/slaking_pit_side",
+    "slaking_pit_side": "trtr:block/slaking_pit_side",
+    "limed_brick": "trtr:block/fire/limed_brick",
+    "slaking_pit_bottom": "trtr:block/slaking_pit_bottom",
+    "slaking_pit_top": "trtr:block/slaking_pit_top"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 16, 16], "faces": {"west": {"texture": "#slaking_pit_side", "cullface": "west"}}},
+    {"from": [13, 11, 3], "to": [13, 16, 13], "faces": {"west": {"texture": "#limed_brick"}}},
+    {"from": [3, 11, 3], "to": [3, 16, 13], "faces": {"east": {"texture": "#limed_brick"}}},
+    {"from": [16, 0, 0], "to": [16, 16, 16], "faces": {"east": {"texture": "#slaking_pit_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#slaking_pit_bottom", "cullface": "down"}}},
+    {"from": [3, 11, 3], "to": [13, 11, 13], "faces": {"up": {"texture": "#limed_brick"}}},
+    {"from": [0, 16, 0], "to": [16, 16, 3], "faces": {"up": {"texture": "#slaking_pit_top", "cullface": "up"}}},
+    {"from": [0, 16, 3], "to": [3, 16, 16], "faces": {"up": {"texture": "#slaking_pit_top", "cullface": "up"}}},
+    {"from": [13, 16, 3], "to": [16, 16, 16], "faces": {"up": {"texture": "#slaking_pit_top", "cullface": "up"}}},
+    {"from": [3, 16, 13], "to": [13, 16, 16], "faces": {"up": {"texture": "#slaking_pit_top", "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 16, 0], "faces": {"north": {"texture": "#slaking_pit_side", "cullface": "north"}}},
+    {"from": [3, 11, 13], "to": [13, 16, 13], "faces": {"north": {"texture": "#limed_brick"}}},
+    {"from": [3, 11, 3], "to": [13, 16, 3], "faces": {"south": {"texture": "#limed_brick"}}},
+    {"from": [0, 0, 16], "to": [16, 16, 16], "faces": {"south": {"texture": "#slaking_pit_side", "cullface": "south"}}}
+  ]
+}

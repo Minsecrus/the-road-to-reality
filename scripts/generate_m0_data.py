@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from model_kit import Model, facing_states
+from model_kit.fire import Model, facing_states
 
 ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources'
 

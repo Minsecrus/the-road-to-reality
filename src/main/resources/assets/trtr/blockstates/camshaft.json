@@ -1,15 +1,27 @@
 {
   "variants": {
-    "axis=y": {
+    "axis=y,running=false": {
       "model": "trtr:block/camshaft"
     },
-    "axis=x": {
+    "axis=y,running=true": {
+      "model": "trtr:block/camshaft_running"
+    },
+    "axis=x,running=false": {
       "model": "trtr:block/camshaft",
       "x": 90,
       "y": 90
     },
-    "axis=z": {
+    "axis=x,running=true": {
+      "model": "trtr:block/camshaft_running",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,running=false": {
       "model": "trtr:block/camshaft",
+      "x": 90
+    },
+    "axis=z,running=true": {
+      "model": "trtr:block/camshaft_running",
       "x": 90
     }
   }

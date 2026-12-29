@@ -936,4 +936,46 @@ public class IronworksGameTests {
         clearAbove(helper);
         helper.succeed();
     }
+
+    /** docs/033：风口、出铁口、出渣口有点燃的模型，炉缸点着它们就跟着亮，停炉就灭。 */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void blastFurnaceWallPartsGlowWithTheHearth(GameTestHelper helper) {
+        clearAbove(helper);
+        BlastFurnaceBlockEntity furnace = blastFurnace(helper);
+        FakePlayer player = player(helper);
+        for (BlockPos part : List.of(TUYERE, TAP, NOTCH)) {
+            helper.assertTrue(!helper.getBlockState(part).getValue(FurnacePartBlock.LIT), "Cold when built");
+        }
+        for (int round = 0; round < 3; round++) chargeRound(helper, player);
+        use(helper, player, new ItemStack(Items.TORCH), CORE);
+        furnace.stepSecond();
+        helper.assertTrue(furnace.isLit(), "The furnace is lit");
+        for (BlockPos part : List.of(TUYERE, TAP, NOTCH)) {
+            helper.assertTrue(helper.getBlockState(part).getValue(FurnacePartBlock.LIT), "Glowing with the hearth: " + helper.getBlockState(part));
+        }
+        helper.assertTrue(helper.getBlockState(TUYERE).getValue(FurnacePartBlock.FACING) == Direction.EAST, "Facing is untouched");
+        furnace.blowOut();
+        for (BlockPos part : List.of(TUYERE, TAP, NOTCH)) {
+            helper.assertTrue(!helper.getBlockState(part).getValue(FurnacePartBlock.LIT), "Dark again when blown out");
+        }
+        helper.succeed();
+    }
+
+    /** docs/033：焦炉里装的是什么看得出来——空、煤、焦。 */
+    @GameTest(template = "empty")
+    public static void cokeOvenShowsItsCharge(GameTestHelper helper) {
+        clearAbove(helper);
+        helper.setBlock(CORE, IronworksModule.BEEHIVE_OVEN.get());
+        chamber(helper, CORE, Blocks.BRICKS.defaultBlockState(), 0);
+        CokeOvenBlockEntity oven = helper.getBlockEntity(CORE);
+        var charge = com.trtr.ironworks.LookBlocks.CokeOven.CHARGE;
+        helper.assertTrue(helper.getBlockState(CORE).getValue(charge) == 0, "Empty oven");
+        helper.assertTrue(oven.chargeCoal(), "Coal goes in");
+        helper.assertTrue(helper.getBlockState(CORE).getValue(charge) == 1, "Coal in the oven: " + helper.getBlockState(CORE));
+        for (int i = 0; i < 9; i++) oven.chargeCoal();
+        helper.assertTrue(oven.ignite(), "Lit");
+        for (int second = 0; second < Coking.COKING_SECONDS + 5; second++) oven.stepSecond();
+        helper.assertTrue(oven.coke() > 0 && helper.getBlockState(CORE).getValue(charge) == 2, "Coke in the oven: " + helper.getBlockState(CORE));
+        helper.succeed();
+    }
 }

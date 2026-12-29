@@ -1,0 +1,58 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "strand": "trtr:block/overhead_wire_strand",
+    "insulator": "trtr:block/overhead_wire_insulator",
+    "insulator_top": "trtr:block/overhead_wire_insulator_top",
+    "particle": "trtr:block/overhead_wire_insulator"
+  },
+  "elements": [
+    {
+      "from": [7, 7, 7],
+      "to": [9, 9, 9],
+      "faces": {
+        "north": {"uv": [7, 7, 9, 9], "texture": "#strand", "tintindex": 0},
+        "south": {"uv": [7, 7, 9, 9], "texture": "#strand", "tintindex": 0},
+        "east": {"uv": [7, 7, 9, 9], "texture": "#strand", "tintindex": 0},
+        "west": {"uv": [7, 7, 9, 9], "texture": "#strand", "tintindex": 0},
+        "up": {"uv": [7, 7, 9, 9], "texture": "#strand", "tintindex": 0},
+        "down": {"uv": [7, 7, 9, 9], "texture": "#strand", "tintindex": 0}
+      }
+    },
+    {
+      "from": [6, 0, 6],
+      "to": [10, 2, 10],
+      "faces": {
+        "north": {"uv": [6, 14, 10, 16], "texture": "#insulator"},
+        "south": {"uv": [6, 14, 10, 16], "texture": "#insulator"},
+        "east": {"uv": [6, 14, 10, 16], "texture": "#insulator"},
+        "west": {"uv": [6, 14, 10, 16], "texture": "#insulator"},
+        "up": {"uv": [6, 6, 10, 10], "texture": "#insulator_top"},
+        "down": {"uv": [6, 6, 10, 10], "texture": "#insulator_top", "cullface": "down"}
+      }
+    },
+    {
+      "from": [5, 2, 5],
+      "to": [11, 4, 11],
+      "faces": {
+        "north": {"uv": [5, 12, 11, 14], "texture": "#insulator"},
+        "south": {"uv": [5, 12, 11, 14], "texture": "#insulator"},
+        "east": {"uv": [5, 12, 11, 14], "texture": "#insulator"},
+        "west": {"uv": [5, 12, 11, 14], "texture": "#insulator"},
+        "up": {"uv": [5, 5, 11, 11], "texture": "#insulator_top"},
+        "down": {"uv": [5, 5, 11, 11], "texture": "#insulator_top"}
+      }
+    },
+    {
+      "from": [6, 4, 6],
+      "to": [10, 7, 10],
+      "faces": {
+        "north": {"uv": [6, 9, 10, 12], "texture": "#insulator"},
+        "south": {"uv": [6, 9, 10, 12], "texture": "#insulator"},
+        "east": {"uv": [6, 9, 10, 12], "texture": "#insulator"},
+        "west": {"uv": [6, 9, 10, 12], "texture": "#insulator"},
+        "up": {"uv": [6, 6, 10, 10], "texture": "#insulator_top"}
+      }
+    }
+  ]
+}

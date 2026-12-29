@@ -16,7 +16,7 @@ from random import Random
 
 from PIL import Image
 
-from model_kit import FITTINGS, SWATCHES
+from model_kit.fire import FITTINGS, SWATCHES
 from paint_forge_group_textures import BRONZE, GLASS, IRON, build_items as forge_sprites, outline
 from paint_ironworks_textures import CAST, FLASK_ITEM as FLASK, HOT, STEEL, build_items as ironworks_sprites
 from paint_lime_group_textures import (

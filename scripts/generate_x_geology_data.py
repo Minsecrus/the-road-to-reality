@@ -3,7 +3,7 @@ import gzip
 import struct
 
 from trtr_gen import ROOT, block_item_model, block_loot, drops_self, item_model, lang, pool, tag, write
-from world_model_kit import block_model, cuboid
+from model_kit.world import block_model, cuboid
 
 GRADES = ['poor', 'medium', 'rich']
 

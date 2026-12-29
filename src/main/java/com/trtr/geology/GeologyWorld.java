@@ -160,9 +160,15 @@ public final class GeologyWorld {
     /** 原版矿石方块没有品位状态：按它在矿床里的位置重算；不在任何矿床里（玩家摆放的）按中品位。 */
     public Ores.Grade gradeAt(BlockPos pos, String block) {
         String id = block.replace("minecraft:deepslate_", "minecraft:");
-        for (DepositInstance deposit : field.intersecting(pos.getX(), pos.getZ(), pos.getX(), pos.getZ())) {
-            Ores.Grade grade = deposit.gradeFor(pos.getX(), pos.getY(), pos.getZ(), id);
-            if (grade != null) return grade;
+        // 指定位置生成的矿床（命令、测试）先问：它和一处天然矿床重叠时，这一格的矿石是它摆下的。
+        // 不这样的话，结果取决于附近恰好有没有同种矿石的天然矿床（docs/033 里偶发失败的那个测试）。
+        List<DepositInstance> near = field.intersecting(pos.getX(), pos.getZ(), pos.getX(), pos.getZ());
+        for (boolean forced : new boolean[] {true, false}) {
+            for (DepositInstance deposit : near) {
+                if (field.forced().contains(deposit) != forced) continue;
+                Ores.Grade grade = deposit.gradeFor(pos.getX(), pos.getY(), pos.getZ(), id);
+                if (grade != null) return grade;
+            }
         }
         return Ores.Grade.MEDIUM;
     }

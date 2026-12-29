@@ -300,7 +300,15 @@ public class DeviceLooksGameTests {
         blocks.add(SynthesisModule.AMMONIA_CONDENSER.get());
         for (Block block : blocks) {
             String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
-            JsonObject variants = json(helper, "blockstates/" + name).getAsJsonObject("variants");
+            JsonObject states = json(helper, "blockstates/" + name);
+            if (states.has("multipart")) { // put together from parts (wires by connection, overlays): every part's model exists
+                for (JsonElement part : states.getAsJsonArray("multipart")) {
+                    String model = part.getAsJsonObject().getAsJsonObject("apply").get("model").getAsString();
+                    json(helper, "models/" + model.substring(model.indexOf(':') + 1));
+                }
+                continue;
+            }
+            JsonObject variants = states.getAsJsonObject("variants");
             for (Map.Entry<String, JsonElement> variant : variants.entrySet()) {
                 String model = variant.getValue().getAsJsonObject().get("model").getAsString();
                 json(helper, "models/" + model.substring(model.indexOf(':') + 1));

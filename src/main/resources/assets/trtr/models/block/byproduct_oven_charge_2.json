@@ -1,0 +1,57 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "surface": "trtr:block/coked_heap",
+    "particle": "trtr:block/byproduct_oven_side"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        12,
+        5
+      ],
+      "to": [
+        9,
+        12,
+        11
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "uv": [
+            7,
+            5,
+            9,
+            11
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        12,
+        6
+      ],
+      "to": [
+        10,
+        12,
+        10
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "uv": [
+            6,
+            6,
+            10,
+            10
+          ],
+          "texture": "#surface"
+        }
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 """Environment module (docs/018 pollution and environment, docs/015 consequences): treatment ponds, waste blocks,
 waste-utilisation recipes, pollution tags, translations."""
 from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, tag, unlock, write
-from world_model_kit import block_item, block_model, cuboid, one_state, ring
+from model_kit.world import block_item, block_model, cuboid, one_state, ring, variants
 
 
 def cube(name, textures=None):
@@ -20,14 +20,20 @@ def cube(name, textures=None):
 # Ponds are brick basins: the liquor stands 3 px below the rim (the *_top textures carry both).
 BASIN = ring(0, 0, 16, 16, 0, 16, 2)
 SURFACE = cuboid([2, 0, 2], [14, 13, 14], {'up': 'top', 'down': 'bottom'})
-block_model('neutralization_pond', BASIN + [SURFACE, *[cuboid(a, b, 'lime') for a, b in [  # lime tipped into a corner
-    ([8, 12, 8], [14, 14, 14]), ([10, 14, 9.5], [14, 15, 14]), ([11.5, 15, 11], [14, 15.7, 14])]]],
-            {'side': 'pond_side', 'bottom': 'pond_bottom', 'inner': 'pond_inner', 'top': 'neutralization_pond_top', 'lime': 'neutralization_pond_lime'})
-block_model('tailings_pond', BASIN + [cuboid([2, 0, 2], [14, 12.5, 14], {'up': 'water', 'down': 'bottom'}), *[  # a beach of settled mud
-    cuboid(a, b, 'top') for a, b in [([2, 12, 2], [9, 14, 14]), ([9, 12, 2], [12, 13.2, 9]), ([2, 14, 2], [6, 14.8, 8])]]],
-            {'side': 'pond_side', 'bottom': 'pond_bottom', 'inner': 'pond_inner', 'top': 'tailings_pond_top', 'water': 'tailings_pond_water'})
+# How much lime, how much mud, follows `fill` (docs/033): none, some, full. The unsuffixed model is the full one.
+LIME = [([8, 12, 8], [14, 14, 14]), ([10, 14, 9.5], [14, 15, 14]), ([11.5, 15, 11], [14, 15.7, 14])]  # lime tipped into a corner
+BEACH = [([2, 12, 2], [9, 14, 14]), ([9, 12, 2], [12, 13.2, 9]), ([2, 14, 2], [6, 14.8, 8])]  # a beach of settled mud
+SHOWN = {0: 0, 1: 1, 2: 3}
+for fill, count in SHOWN.items():
+    suffix = '' if fill == 2 else f'_{fill}'
+    block_model('neutralization_pond' + suffix, BASIN + [SURFACE, *[cuboid(a, b, 'lime') for a, b in LIME[:count]]],
+                {'side': 'pond_side', 'bottom': 'pond_bottom', 'inner': 'pond_inner', 'top': 'neutralization_pond_top',
+                 'lime': 'neutralization_pond_lime'})
+    block_model('tailings_pond' + suffix, BASIN + [cuboid([2, 0, 2], [14, 12.5, 14], {'up': 'water', 'down': 'bottom'}),
+                                                   *[cuboid(a, b, 'top') for a, b in BEACH[:count]]],
+                {'side': 'pond_side', 'bottom': 'pond_bottom', 'inner': 'pond_inner', 'top': 'tailings_pond_top', 'water': 'tailings_pond_water'})
 for name in ['neutralization_pond', 'tailings_pond']:
-    one_state(name)
+    variants(name, {'fill=0': (name + '_0', {}), 'fill=1': (name + '_1', {}), 'fill=2': (name, {})})
     block_item(name)
     drops_self(name)
 cube('sulfide_waste', {'side': 'sulfide_waste', 'bottom': 'sulfide_waste', 'top': 'sulfide_waste_top'})

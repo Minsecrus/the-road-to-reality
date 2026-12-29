@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "running=false": {
       "model": "trtr:block/gearbox"
+    },
+    "running=true": {
+      "model": "trtr:block/gearbox_running"
     }
   }
 }

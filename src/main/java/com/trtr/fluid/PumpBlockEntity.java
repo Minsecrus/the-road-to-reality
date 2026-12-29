@@ -52,6 +52,7 @@ public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implem
         if (component != null && component.size() > 1) {
             supplied(ratio);
         }
+        com.trtr.block.RunningState.show(this, activeRatio() > 0);
     }
 
     @Override

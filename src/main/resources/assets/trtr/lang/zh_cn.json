@@ -290,7 +290,7 @@
   "message.trtr.glass_pot_empty": "坩埚是空的",
   "message.trtr.glass_pot_melting": "%s，尚未澄清",
   "message.trtr.glass_pot_ready": "玻璃液 %s 份：%s，%s",
-  "message.trtr.pit_water": "清水。可脱灰；加石灰、树皮或明矾配成鞣液",
+  "message.trtr.pit_water": "坑里有 %s 桶水",
   "message.trtr.pit_ageing": "石灰膏 %s 份，还要陈伏 %s 秒（潜行空手可提前取出）",
   "message.trtr.pit_aged": "石灰膏 %s 份，已陈伏",
   "message.trtr.pit_full": "坑满了",
@@ -1278,10 +1278,6 @@
   "message.trtr.pen_nothing_yet": "还没攒下粪肥",
   "message.trtr.pit_needs_bark": "一池树皮液要 %s 块树皮",
   "message.trtr.pit_needs_salt": "明矾要配盐：另一只手拿盐",
-  "message.trtr.pit_none": "空池。先灌水",
-  "message.trtr.pit_lime": "石灰浆：泡刮净的生皮 3 天",
-  "message.trtr.pit_bark": "树皮液：泡脱灰皮 10 天",
-  "message.trtr.pit_alum": "矾液：泡脱灰皮 1 天",
   "message.trtr.pit_soaking": "还要泡 %s 天（蹲下取回）",
   "message.trtr.ate_spoiled": "这东西已经坏了",
   "message.trtr.soil": "氮 %s  磷 %s  钾 %s  pH %s",
@@ -2305,5 +2301,10 @@
   "item.trtr.form.crystals": "%s晶体",
   "item.trtr.form.jar": "罐装%s",
   "item.trtr.form.flask": "瓶装%s",
-  "block.trtr.spent_wall_torch": "燃尽的火把"
+  "block.trtr.spent_wall_torch": "燃尽的火把",
+  "message.trtr.tanning_pit_none": "空池。先灌水",
+  "message.trtr.tanning_pit_water": "清水。可脱灰；加石灰、树皮或明矾配成鞣液",
+  "message.trtr.tanning_pit_lime": "石灰浆：泡刮净的生皮 3 天",
+  "message.trtr.tanning_pit_bark": "树皮液：泡脱灰皮 10 天",
+  "message.trtr.tanning_pit_alum": "矾液：泡脱灰皮 1 天"
 }

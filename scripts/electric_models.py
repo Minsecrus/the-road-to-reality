@@ -5,7 +5,8 @@ Coordinates are pixels, x east, y up, z south. ElectricBlock faces the player, s
 the cathode (the operator's left hand) and west the anode. MachineBlock (dynamo, motor, turbine) points away from the
 player: there the operator side is south.
 """
-from trtr_models import Model, block_states, held_model
+from trtr_gen import write
+from model_kit.boxes import Model, block_states, held_model
 
 
 def switchgear():
@@ -24,6 +25,27 @@ def switchgear():
     for a, b in (((5, 0, 5), (11, 2, 11)), ((6, 2, 6), (10, 4, 10)), ((5, 4, 5), (11, 7, 11))):
         bar.box(a, b, {'*': 'insulator', 'u': 'insulator_top', 'd': 'insulator_top'})
     bar.write()
+
+    # In the world both are put together from a core and one arm per connected side (docs/033): a wire reaches only
+    # for what it is linked to. The whole models above stay as the item models.
+    core = Model('overhead_wire_core', base='overhead_wire', particle='insulator')
+    core.box((7, 7, 7), (9, 9, 9), 'strand', tint=0)
+    core.box((6, 0, 6), (10, 2, 10), {'*': 'insulator', 'u': 'insulator_top', 'd': 'insulator_top'})
+    core.box((5, 2, 5), (11, 4, 11), {'*': 'insulator', 'u': 'insulator_top', 'd': 'insulator_top'})
+    core.box((6, 4, 6), (10, 7, 10), {'*': 'insulator', 'u': 'insulator_top'}, skip='d')
+    core.write()
+    arm = Model('overhead_wire_arm', base='overhead_wire', particle='insulator')
+    arm.box((7, 7, 0), (9, 9, 7), 'strand', tint=0, skip='s')
+    arm.write()
+    core = Model('busbar_core', base='busbar', particle='insulator')
+    core.box((5, 7, 5), (11, 9, 11), {'*': 'bar', 'u': 'bar_top', 'd': 'bar_top'}, tint=0)
+    core.box((7, 9, 5), (9, 10, 11), '~steel')
+    for a, b in (((5, 0, 5), (11, 2, 11)), ((6, 2, 6), (10, 4, 10)), ((5, 4, 5), (11, 7, 11))):
+        core.box(a, b, {'*': 'insulator', 'u': 'insulator_top', 'd': 'insulator_top'})
+    core.write()
+    arm = Model('busbar_arm', base='busbar', particle='insulator')
+    arm.box((5, 7, 0), (11, 9, 5), {'*': 'bar', 'u': 'bar_top', 'd': 'bar_top'}, tint=0, skip='s')
+    arm.write()
 
     for name, opened in (('knife_switch', False), ('knife_switch_open', True)):
         m = Model(name, base='knife_switch', particle='top')
@@ -433,7 +455,9 @@ def furnaces():
         block_states(name, {'running=false': name, 'running=true': name + '_running'})
 
 
-STATEFUL = {'knife_switch', 'fuse_box', 'incandescent_lamp', 'arc_lamp', 'downs_cell', 'magnesium_cell', 'hall_heroult_cell',
+CONNECTED = {'overhead_wire', 'busbar'}
+ARM_TURNS = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
+STATEFUL = {'overhead_wire', 'busbar', 'knife_switch', 'fuse_box', 'incandescent_lamp', 'arc_lamp', 'downs_cell', 'magnesium_cell', 'hall_heroult_cell',
             'resistance_furnace', 'arc_furnace'}
 SOUTH_FRONT = {'dynamo', 'electric_motor', 'water_turbine'}
 
@@ -445,3 +469,6 @@ def emit(blocks):
         if name not in STATEFUL:
             block_states(name, {'': name})
         held_model(name, front='south' if name in SOUTH_FRONT else 'north')
+    for name in CONNECTED:
+        write(f'assets/trtr/blockstates/{name}.json', {'multipart': [{'apply': {'model': f'trtr:block/{name}_core'}}] + [
+            {'when': {side: 'true'}, 'apply': {'model': f'trtr:block/{name}_arm', **turn}} for side, turn in ARM_TURNS.items()]})

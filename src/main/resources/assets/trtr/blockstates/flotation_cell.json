@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,running=false": {
       "model": "trtr:block/flotation_cell",
       "y": 180
     },
-    "facing=east": {
+    "facing=north,running=true": {
+      "model": "trtr:block/flotation_cell_running",
+      "y": 180
+    },
+    "facing=east,running=false": {
       "model": "trtr:block/flotation_cell",
       "y": 270
     },
-    "facing=south": {
+    "facing=east,running=true": {
+      "model": "trtr:block/flotation_cell_running",
+      "y": 270
+    },
+    "facing=south,running=false": {
       "model": "trtr:block/flotation_cell"
     },
-    "facing=west": {
+    "facing=south,running=true": {
+      "model": "trtr:block/flotation_cell_running"
+    },
+    "facing=west,running=false": {
       "model": "trtr:block/flotation_cell",
+      "y": 90
+    },
+    "facing=west,running=true": {
+      "model": "trtr:block/flotation_cell_running",
       "y": 90
     }
   }

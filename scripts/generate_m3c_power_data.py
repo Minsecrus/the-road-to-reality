@@ -2,9 +2,9 @@
 
 Woodworking-bench recipes live in code (com.trtr.power.WoodworkingRecipes); only the handful of
 hand-crafting recipes are data. Block models are built with
-scripts/mech_shapes.py; their textures come from scripts/paint_upgrade_mech_textures.py.
+scripts/model_kit/mech.py; their textures come from scripts/paint_upgrade_mech_textures.py.
 """
-from mech_shapes import (At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, key, states, variant)
+from model_kit.mech import (At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, key, states, variant)
 from trtr_gen import drops_self, item_model, lang, shaped, shapeless, tag, unlock
 
 OAK, DARK, WET, IRON, CAST = 'mech_oak', 'mech_dark', 'mech_wet', 'mech_iron', 'mech_cast'
@@ -494,4 +494,15 @@ t = {
  'tooltip.trtr.barrel': ('桶板加铁箍，容量 8000 mB', 'Staves and hoops; holds 8000 mB'),
 }
 lang(t)
+# ---- running (docs/033): every part of the mechanical network has a `running` state. What turns as a whole (shafts,
+# wheels, sails) is drawn blurred all over; machines blur only the sheets of their moving parts. Machines whose work
+# is a stroke rather than a turn (hammer, stamps, bellows, crank, whim) have nothing to show yet and keep one model.
+from trtr_gen import running_states  # noqa: E402
+
+for name in ['wooden_shaft', 'iron_shaft', 'camshaft', 'clutch', 'pulley', 'flywheel', 'undershot_wheel', 'overshot_wheel', 'windmill']:
+    running_states(name)
+for name, moving in {'gearbox': ['mech_gear_face', 'mech_iron_round'], 'saw': ['mech_saw_blade'], 'winch': ['mech_rope_coil'],
+                     'millstone': ['mech_millstone_top', 'mech_millstone_rim', 'mech_millstone_gap'], 'chain_pump': ['mech_water']}.items():
+    running_states(name, moving)
+
 print('M3c power data generated.')

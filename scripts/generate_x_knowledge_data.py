@@ -8,7 +8,7 @@ Advancement nodes: a node whose criteria is None uses the custom trigger trtr:mi
 "<page>/<node>"; code awards it with Milestones.award(player, "<page>/<node>").
 """
 from trtr_gen import drops_self, ident, item_model, lang, shaped, shapeless, tag, unlock, write
-from world_model_kit import block_item, block_model, cuboid, facing_state
+from model_kit.world import block_item, block_model, cuboid, facing_state
 
 # ---- recipes. Instruments whose materials do not exist yet (glass, brass, mercury, nitric acid) have none:
 # touchstone, balance, hydrometer, litmus_paper, mercury_thermometer, pyrometer, assay_reagent.

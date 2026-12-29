@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -453,21 +454,35 @@ public final class ClientCheck {
             Block block = entry.getValue();
             String id = entry.getKey().getPath();
             String module = RegistryDump.moduleOf(block, owners);
-            Map<BakedModel, BlockState> distinct = new IdentityHashMap<>();
+            // 按烘焙出来的四边形和染色结果分，不按模型对象：多部件模型每个状态一个对象，空罐子的四种液体颜色其实是一个样子。
+            Map<Object, BlockState> distinct = new HashMap<>();
             List<BlockState> chosen = new ArrayList<>();
             // 同一个模型有含水和不含水两种状态时，摆不含水的那个。
             List<BlockState> states = new ArrayList<>(block.getStateDefinition().getPossibleStates());
             states.sort(Comparator.comparing((BlockState state) -> state.hasProperty(BlockStateProperties.WATERLOGGED)
                     && state.getValue(BlockStateProperties.WATERLOGGED)));
             Set<String> gaps = new LinkedHashSet<>();
+            Set<String> halos = new LinkedHashSet<>();
             for (BlockState state : states) {
                 BakedModel model = shaper.getBlockModel(state);
-                boolean first = distinct.putIfAbsent(model, state) == null;
+                boolean first = distinct.putIfAbsent(appearance(model, state), state) == null;
                 if (first) chosen.add(state);
                 if (model == missingModel) problem("missing_block_model", "trtr:" + id, describe(state, null));
-                if (first && state.isSolidRender(minecraft.level, BlockPos.ZERO) && !coversAllFaces(model, state)) {
-                    gaps.add(describe(state, null));
+                if (first && !coversAllFaces(model, state)) {
+                    if (state.isSolidRender(minecraft.level, BlockPos.ZERO)) {
+                        gaps.add(describe(state, null));
+                    }
+                    // docs/033：模型有敞开的面，方块却还按整块遮挡、按整块算环境光遮蔽——截图里非整块模型周围那一圈方形暗影。
+                    List<String> why = new ArrayList<>();
+                    if (state.canOcclude()) why.add("canOcclude");
+                    if (state.getShadeBrightness(minecraft.level, BlockPos.ZERO) < 1.0F) why.add("full-cube ambient occlusion");
+                    if (state.getLightBlock(minecraft.level, BlockPos.ZERO) > 1) why.add("blocks light " + state.getLightBlock(minecraft.level, BlockPos.ZERO));
+                    if (!why.isEmpty()) halos.add(String.join(" + ", why));
                 }
+            }
+            if (!halos.isEmpty()) {
+                problem("open_model_lit_as_full_cube", "trtr:" + id, "the model leaves sides of the cube open, but the block state "
+                        + "still behaves as a full cube for lighting or culling: " + String.join("; ", halos));
             }
             if (!gaps.isEmpty()) {
                 problem("occluding_block_with_open_faces", "trtr:" + id, "the block hides the faces of its neighbours and blocks light, "
@@ -652,6 +667,24 @@ public final class ClientCheck {
             }
         }
         return quads > 0;
+    }
+
+    /** 一个状态看上去的样子：全部四边形（顶点、贴图、染色后的颜色）。两个状态的这个值相同，画出来就一样。 */
+    private static Object appearance(BakedModel model, BlockState state) {
+        Minecraft minecraft = Minecraft.getInstance();
+        RandomSource random = RandomSource.create(42);
+        List<Direction> sides = new ArrayList<>(List.of(Direction.values()));
+        sides.add(null);
+        List<Object> key = new ArrayList<>();
+        for (Direction side : sides) {
+            for (BakedQuad quad : model.getQuads(state, side, random, ModelData.EMPTY, null)) {
+                key.add(java.util.Arrays.hashCode(quad.getVertices()));
+                key.add(quad.getSprite().contents().name());
+                key.add(quad.isTinted() ? minecraft.getBlockColors().getColor(state, minecraft.level, BlockPos.ZERO, quad.getTintIndex()) : -1);
+            }
+            key.add(side);
+        }
+        return key.size() == sides.size() ? model : key; // nothing baked (missing or invisible): fall back to the object
     }
 
     /** 模型在立方体的六个面上是否都铺满了（按贴在面上的四边形面积算）。 */

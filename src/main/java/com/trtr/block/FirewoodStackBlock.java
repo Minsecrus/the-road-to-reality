@@ -146,4 +146,11 @@ public class FirewoodStackBlock extends Block implements EntityBlock {
                     SoundSource.BLOCKS, 0.4F, 0.8F, false);
         }
     }
+
+    /** 模型不是实心立方体：不按整块给邻面压环境光暗影（docs/033，见 {@link com.trtr.block.OpenModel}）。 */
+    @Override
+    protected float getShadeBrightness(net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {
+        return com.trtr.block.OpenModel.SHADE;
+    }
 }

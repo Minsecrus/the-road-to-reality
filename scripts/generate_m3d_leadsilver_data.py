@@ -2,8 +2,8 @@
 
 Recipes, models, loot, tags and translations of the `leadsilver` module (com.trtr.leadsilver).
 """
-from model_kit import Model, Solid, facing_states, masonry, plain_states
-from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, tag, unlock, write
+from model_kit.fire import Model, Solid, facing_states, masonry, plain_states
+from trtr_gen import block_item_model, drops_self, item_model, lang, overlay_states, shaped, surface_model, tag, unlock, write
 
 ITEMS = ['lead_ingot', 'crude_lead', 'lead_sheet', 'solder', 'liquation_cake', 'silver_button', 'silver_ingot',
          'zinc_ingot', 'brass_ingot', 'bone_ash', 'cupel', 'spent_cupel', 'mercury_flask', 'sulfur', 'green_vitriol',
@@ -31,8 +31,9 @@ for name in ITEMS:
     item_model(name)
 
 # ---- block models
-def cupellation_hearth(lit, flash):
-    """Brick furnace with a stoke arch; in the bed on top sits the cupel, and in it the lead or, at the flash, the silver."""
+def cupellation_hearth(lit, flash, cupel=True):
+    """Brick furnace with a stoke arch; in the bed on top sits the cupel, and in it the lead or, at the flash, the silver.
+    cupel=False: the bed is empty (docs/033, `fitted`)."""
     name = 'cupellation_hearth'
     picture = f'{name}_top' + ('_flash' if flash else '')
     brick = masonry(f'{name}_front' + ('_lit' if lit else ''), f'{name}_side', f'{name}_top', 'fire/hot_brick' if lit else 'fire/soot_brick',
@@ -41,7 +42,10 @@ def cupellation_hearth(lit, flash):
     body = Solid(**brick).fill(0, 0, 0, 16, 16, 16, 'wall')
     body.mouth({(10, 10): (5, 10), (11, 14): (4, 11)}, 4, 'fire' if lit else 'back', 'lining')
     body.well({(4, 11): (4, 11)}, 3, 'bed', 'lining')
-    model = Model(f'{name}_side').add(body).cyl('y', 8, 8, 2.9, 12.9, 13.5, 'trim:enamel', ends='')
+    model = Model(f'{name}_side').add(body)
+    if not cupel:
+        return model
+    model.cyl('y', 8, 8, 2.9, 12.9, 13.5, 'trim:enamel', ends='')
     model.tube('y', 8, 8, 3.7, 1, 13.25, 15, 'trim:enamel')
     return model.box(5.2, 13.5, 5.2, 10.8, 14.25, 10.8, picture, only='u', glow=flash)
 
@@ -51,7 +55,10 @@ for lit in [False, True]:
     for flash in [False, True]:
         name = 'cupellation_hearth' + ('_lit' if lit else '') + ('_flash' if flash else '')
         cupellation_hearth(lit, flash).write(name)
-        names[f'lit={str(lit).lower()},flash={str(flash).lower()}'] = name
+        names[f'lit={str(lit).lower()},flash={str(flash).lower()},fitted=true'] = name
+    bare = 'cupellation_hearth' + ('_lit' if lit else '') + '_bare'
+    cupellation_hearth(lit, False, cupel=False).write(bare)
+    names[f'lit={str(lit).lower()},fitted=false'] = bare
 facing_states('cupellation_hearth', names)
 
 
@@ -77,26 +84,39 @@ facing_states('zinc_retort', {'lit=false': 'zinc_retort', 'lit=true': 'zinc_reto
 pan = Model('lead_pan')
 pan.box(4, 0, 4, 12, 1, 12, 'lead_pan').cyl('y', 8, 8, 5.25, 1, 2.5, 'lead_pan', ends='a')
 pan.tube('y', 8, 8, 6.25, 1, 2, 5.5, 'lead_pan', ends='a').tube('y', 8, 8, 7, 1.75, 5, 6, 'lead_pan')
-pan.box(2.75, 4, 2.75, 13.25, 4, 13.25, 'lead_pan_melt', only='u')
 for x in (0, 14.5):  # drop handles on two sides
     pan.box(x, 3, 6, x + 1.5, 4, 10, 'trim:wrought').box(x, 4, 6, x + 1.5, 5, 7, 'trim:wrought').box(x, 4, 9, x + 1.5, 5, 10, 'trim:wrought')
 pan.write('lead_pan')
 plain_states('lead_pan', {'': 'lead_pan'})
+# What lies in the pan (docs/033): `fill` sets the height, `molten` whether it is a cold charge or bright liquid lead.
+# A cross of two sheets keeps inside the octagon of the wall.
+for fill, y in ((1, 2.75), (2, 4)):
+    for molten, texture in ((False, 'look/lead_charge'), (True, 'lead_pan_melt')):
+        surface_model(f'lead_pan_{"melt" if molten else "charge"}_{fill}',
+                      [[2.75, y, 5], [5, y, 2.75]], [[13.25, y, 11], [11, y, 13.25]], texture, glow=molten, particle='lead_pan')
+overlay_states('lead_pan', [({'fill': str(fill), 'molten': str(molten).lower()}, f'lead_pan_{"melt" if molten else "charge"}_{fill}')
+                            for fill in (1, 2) for molten in (False, True)])
 
 # A boarded frame on the ground, corner posts outside, the weathering ore heaped above the boards.
-bed = Model('weathering_bed_frame')
-heap = Solid(ore={'*': 'weathering_bed_heap', 'in': 'weathering_bed_heap'}).fill(1, 1, 1, 15, 5, 15, 'ore')
-for level, (x0, z0, x1, z1) in enumerate([(1, 1, 15, 15), (2, 1, 14, 14), (3, 3, 13, 12), (5, 4, 11, 10)]):
-    heap.fill(x0, 5 + level, z0, x1, 6 + level, z1, 'ore')
-heap.fill(2, 6, 11, 5, 7, 14, 'ore').fill(11, 7, 9, 14, 8, 13, 'ore').fill(3, 7, 2, 6, 8, 4, 'ore')
-bed.add(heap).box(2, 0, 2, 14, 1, 14, 'weathering_bed_frame', only='d')
-bed.box(2, 0, 0.25, 14, 6.25, 1.25, 'weathering_bed_frame', hide='ew').box(2, 0, 14.75, 14, 6.25, 15.75, 'weathering_bed_frame', hide='ew')
-bed.box(0.25, 0, 2, 1.25, 6.25, 14, 'weathering_bed_frame', hide='ns').box(14.75, 0, 2, 15.75, 6.25, 14, 'weathering_bed_frame', hide='ns')
-for x in (0, 14):
-    for z in (0, 14):
-        bed.box(x, 0, z, x + 2, 7, z + 2, 'fire/pole', u='trim:oak')
-bed.write('weathering_bed')
-plain_states('weathering_bed', {'': 'weathering_bed'})
+# How much ore lies on it follows `fill` (docs/033): bare boards, a low layer, the full heap.
+for fill in (0, 1, 2):
+    bed = Model('weathering_bed_frame')
+    heap = Solid(ore={'*': 'weathering_bed_heap', 'in': 'weathering_bed_heap'})
+    if fill == 2:
+        heap.fill(1, 1, 1, 15, 5, 15, 'ore')
+        for level, (x0, z0, x1, z1) in enumerate([(1, 1, 15, 15), (2, 1, 14, 14), (3, 3, 13, 12), (5, 4, 11, 10)]):
+            heap.fill(x0, 5 + level, z0, x1, 6 + level, z1, 'ore')
+        heap.fill(2, 6, 11, 5, 7, 14, 'ore').fill(11, 7, 9, 14, 8, 13, 'ore').fill(3, 7, 2, 6, 8, 4, 'ore')
+    elif fill == 1:
+        heap.fill(2, 1, 2, 14, 2, 14, 'ore').fill(3, 2, 3, 12, 3, 13, 'ore').fill(5, 3, 5, 10, 4, 11, 'ore')
+    bed.add(heap).box(2, 0, 2, 14, 1, 14, 'weathering_bed_frame', only='d' if fill == 2 else 'ud')
+    bed.box(2, 0, 0.25, 14, 6.25, 1.25, 'weathering_bed_frame', hide='ew').box(2, 0, 14.75, 14, 6.25, 15.75, 'weathering_bed_frame', hide='ew')
+    bed.box(0.25, 0, 2, 1.25, 6.25, 14, 'weathering_bed_frame', hide='ns').box(14.75, 0, 2, 15.75, 6.25, 14, 'weathering_bed_frame', hide='ns')
+    for x in (0, 14):
+        for z in (0, 14):
+            bed.box(x, 0, z, x + 2, 7, z + 2, 'fire/pole', u='trim:oak')
+    bed.write('weathering_bed' + ('' if fill == 2 else f'_{fill}'))
+plain_states('weathering_bed', {'fill=0': 'weathering_bed_0', 'fill=1': 'weathering_bed_1', 'fill=2': 'weathering_bed'})
 for name in BLOCKS:
     block_item_model(name)
 
@@ -201,4 +221,10 @@ for name, values in SUBSTANCES.items():
     if 'substance.trtr.' + name not in known:
         t['substance.trtr.' + name] = values
 lang(t)
+# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+from trtr_gen import tinted_item_model  # noqa: E402
+
+for name in ['liquation_cake']:
+    tinted_item_model(name)
+
 print('M3d leadsilver data generated.')

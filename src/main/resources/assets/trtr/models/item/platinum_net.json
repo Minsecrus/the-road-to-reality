@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/platinum_net"
+    "layer0": "trtr:item/tint/platinum_net",
+    "layer1": "trtr:item/tint/platinum_net_outline"
   }
 }

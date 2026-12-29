@@ -191,17 +191,64 @@ pwsh scripts/run_client_check.ps1            # 约 80 秒，默认超时 600 秒
 
 ### 截图
 
-全部 91 张在 `run/client-check/screenshots/`（不入库，重跑即得），每张的内容清单在同目录上一级的 `report.md`。
-挑了 20 张放进 `docs/screenshots/`，连同那次运行的报告 `client-check-report.md`：
+见文末“第二轮”的截图表（第一轮挑的 20 张已被模型升级和第二轮的截图替换）。
+
+## 四、第二轮（docs/033 之后）
+
+模型升级和第二轮集成之后重跑，仍然只用 `pwsh scripts/run_client_check.ps1`。
+
+### 自检本身的改动
+
+- **新增 `open_model_lit_as_full_cube`**：模型没有把立方体六面铺满，而方块状态 `canOcclude()`、`getShadeBrightness` 小于 1
+  （按整块算环境光遮蔽）或 `getLightBlock` 大于 1。原有的 `occluding_block_with_open_faces` 只查 `isSolidRender`，查不出下面这种情形。
+- **按样子分状态**：原来按烘焙模型对象区分“不同外观”，多部件模型每个状态一个对象，空容器的四种液体类别会各占一格。
+  现在按烘焙出的四边形（顶点、贴图）和染色后的颜色比较，画出来一样的状态只摆一个。
+
+### 结果
+
+- 284 个方块、1563 种外观、591 个物品，144 张截图；退出码 0，看门狗约 490 次检查无违规，指针限制矩形前后相同，无残留进程。
+- 第一次带新检查运行：`open_model_lit_as_full_cube` 报出 44 个方块，全部是“碰撞箱整块 → 按整块算环境光遮蔽”
+  （各种槽罐、滤布架、储气柜、泵、电解槽、电机、合成设备、齿轮箱、木桶、熔炉门、砖烤炉、柴垛、碎石堆……）。
+  这就是“没修”清单里“非整块模型在地面上投下一圈整块方块那样的环境光遮蔽阴影”的原因。
+  改法：这些方块的类覆写 `getShadeBrightness` 返回 1（`com.trtr.block.OpenModel`）。重跑：0 个。
+  截图对比：`fluid_5.png` 里滤布架脚下不再有方形暗影。
+- 模型错误 0，方块状态错误 0，异常 0；缺贴图只剩 `item/coal_tar_pitch` 一张（已在贴图需求单里）。
+- 提示项 `state_changed_on_placement`：`manure_pen` 的 `fill=1/2` 放下后变回 0——粪槽的量是按时间算的，放下那一刻就是空的，属正常。
+
+### 看过的东西
+
+- 敞口容器的液面：清水蓝、卤水青灰、酸黄绿、碱褐，两档高度；空容器没有液面（`fluid_3.png`、`fluid_5.png`）。
+- 鞣池的四种液和泡着的皮（`life_7.png`）；陶釜的水、料、蒸屉；粪槽、池、坑、床、锅的三档。
+- 导线和母线只朝连着的面伸臂（`electric_7.png`）；管道按连接拼（`fluid_7.png`）。
+- 转动件 `running=true` 的糊模型与静止模型并排（`power_1.png`、`power_3.png`）。
+- 物品表里碎矿、精矿、炉渣、粗铜等按“平常的颜色”显示（创造栏里的样品没有成分）；有成分的在游戏里按成分染色（`core_items_1.png`）。
+
+### “没修”清单的现状
+
+- 贴图：205 张待画的已由模型升级画完，只剩 `coal_tar_pitch`。
+- `brick_oven`：已有朝向和分面的模型（模型升级）。
+- 四种转石的物品图标：已各不相同（模型升级）。
+- 管道：已按连接拼模型；旧存档里的管道在区块载入时补算连接（第二轮）。
+- 非整块模型的整块暗影：已修（第二轮，见上）。
+- 仍未动：小模型的方块物品图标偏小；居民的脸随衣色染色；化学式数字没有下标。
+
+### 截图
+
+全部 144 张在 `run/client-check/screenshots/`（不入库，重跑即得），内容清单在 `run/client-check/report.md`。
+放进 `docs/screenshots/` 的一组，连同这次运行的报告 `client-check-report.md`：
 
 | 文件 | 内容 |
 |---|---|
-| `core_1.png`、`core_items_1.png` | M0～M2 的方块（风箱、炭堆、坩埚炉各状态）与全部物品 |
-| `lime_1.png` | 退火炉、玻璃炉、石灰窑的朝向与点火状态 |
-| `life_1.png`、`life_items_1.png` | 作物各阶段、砖烤炉、煮坑；生活模块 84 个物品 |
-| `geology_1.png`、`geology_items_1.png` | 矿石品位、转石、指示植物；地质物品（四个转石同图标） |
-| `power_2.png`、`mineworks_2.png`、`fluid_1.png` | 传动件三个轴向；木轨十种形状；流体容器与管道 |
-| `electric_1.png`、`ironworks_items_1.png` | 没画贴图的模块长什么样 |
-| `settler_1.png`、`settler_entity_1.png`、`settler_entity_2.png` | 五种旗和货摊；居民正面、背面 |
-| `screen_knapping_2.png`、`screen_notebook_3.png`、`screen_tooltips_3.png` | 打制界面、笔记本“反应”章、提示框 |
-| `screen_advancements_3.png`、`screen_creative_tab.png` | 进度树一页、创造栏的模组页 |
+| `core_1.png`、`core_items_1.png` | 风箱、炭堆、坩埚炉；核心物品（碎矿、精矿、炉渣、粗铜已接染色） |
+| `bloomery_1.png`、`forge_1.png`、`lime_1.png` | 块炼炉的门、出渣口、风口；锻炉与砧；退火炉、玻璃炉、石灰窑 |
+| `leadsilver_1.png`、`leadsilver_2.png` | 灰吹炉有无灰皿、点火、闪光；铅锅的冷料与熔铅；风化床三档 |
+| `life_1.png`、`life_7.png` | 作物、砖烤炉、煮坑；鞣池的液与皮 |
+| `environment_1.png` | 中和池、尾矿池三档 |
+| `fluid_3.png`、`fluid_5.png`、`fluid_7.png` | 结晶池、陶罐、蒸发锅的液位与颜色；滤布架有无滤布（脚下没有方形暗影）；气管按连接拼 |
+| `power_1.png`、`power_2.png`、`power_3.png` | 凸轮轴、链泵、离合器、飞轮、齿轮箱的静止与运转 |
+| `dressing_1.png`、`mineworks_1.png`、`rockbreak_1.png` | 球磨机、圆池、碾磨机；风门、鸟笼、风扇；炮眼、拱、碎石堆 |
+| `ironworks_6.png`、`ironworks_9.png` | 锅炉水位表；出铁口点燃 |
+| `electric_2.png`、`electric_5.png`、`electric_7.png`、`electric_items_1.png` | 弧光灯、母线；熔断器与电解槽；导线按连接；电气物品 |
+| `synthesis_2.png`、`synthesis_items_1.png` | 合成设备；合成物品（铂网已接活性染色） |
+| `geology_1.png`、`settler_entity_1.png` | 矿石品位；居民 |
+| `screen_knapping_2.png`、`screen_notebook_3.png`、`screen_advancements_3.png` | 打制界面、笔记本、进度树 |
