@@ -1,0 +1,159 @@
+package com.trtr.multiblock;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.trtr.multiblock.MasonryScan.Pos;
+import com.trtr.process.FurnaceParams;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 自由砌筑设备的核心部件（docs/018、023、025）：扫描器 + 通用炉窑模型。
+ * 子类给出扫描选项和由扫描结果导出的参数；本类负责缓存、失效监听、结构无效时停炉、炉衬耗尽时崩一块壁。
+ *
+ * 扫描结果缓存到结构包围盒内有方块更新为止（{@link StructureWatch}）；另外每 {@link #RESCAN_STEPS}
+ * 步无条件重扫一次，兜住不发邻居更新的改动。
+ */
+public abstract class MultiblockCoreBlockEntity extends FurnaceBlockEntity {
+    public static final int RESCAN_STEPS = 60;
+
+    private MasonryScan scan;
+    private FurnaceParams cachedParams;
+    private boolean dirty = true;
+    private int stepsSinceScan;
+
+    protected MultiblockCoreBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    /** 尺寸上限、是否允许敞口、最低壁材等级、是否必须砂浆。 */
+    protected abstract MasonryScanner.Options scanOptions();
+
+    /** 在几何参数的基础上补上设备自己的部分（鼓风、气氛、反应表、容量）。只在重扫后调用一次。 */
+    protected abstract FurnaceParams paramsFor(MasonryScan scan, FurnaceParams.Builder fromGeometry);
+
+    /** 结构无效时用的参数：炉子只会冷却。 */
+    protected FurnaceParams idleParams() {
+        return FurnaceParams.builder().build();
+    }
+
+    /** 内膛的候选起点，默认是核心六面相邻的格子，上方优先。 */
+    protected List<BlockPos> seeds() {
+        List<BlockPos> seeds = new ArrayList<>();
+        seeds.add(worldPosition.above());
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            seeds.add(worldPosition.relative(side));
+        }
+        seeds.add(worldPosition.below());
+        return seeds;
+    }
+
+    /** 重扫之后的回调（内膛变小时吐出装不下的物品等）。 */
+    protected void onRescan(MasonryScan scan) {}
+
+    /** 当前扫描结果；脏了就重扫。客户端或未放入世界时返回 null。 */
+    public MasonryScan scan() {
+        if (level == null || level.isClientSide()) {
+            return scan;
+        }
+        if (scan == null || dirty) {
+            List<Pos> seeds = seeds().stream().map(pos -> new Pos(pos.getX(), pos.getY(), pos.getZ())).toList();
+            scan = MasonryScanner.scan(new LevelCellLookup(level, worldPosition), seeds, scanOptions());
+            cachedParams = scan.valid() ? paramsFor(scan, FurnaceParams.masonry(scan)) : idleParams();
+            dirty = false;
+            stepsSinceScan = 0;
+            StructureWatch.track(this);
+            onRescan(scan);
+        }
+        return scan;
+    }
+
+    public boolean structureValid() {
+        MasonryScan current = scan();
+        return current != null && current.valid();
+    }
+
+    public void markStructureDirty() {
+        dirty = true;
+    }
+
+    boolean watches(BlockPos pos) {
+        return scan == null || scan.watches(pos.getX(), pos.getY(), pos.getZ());
+    }
+
+    @Override
+    public FurnaceParams params() {
+        scan();
+        return cachedParams == null ? idleParams() : cachedParams;
+    }
+
+    @Override
+    protected boolean canRun() {
+        return structureValid();
+    }
+
+    @Override
+    public void stepSecond() {
+        if (++stepsSinceScan >= RESCAN_STEPS) {
+            dirty = true;
+        }
+        super.stepSecond();
+        if (structureValid() && furnace.liningFailed(params())) {
+            breach();
+        }
+    }
+
+    /** 炉衬耗尽：最不耐热的一块壁碎裂，炉料洒出（docs/013 炉体耐温）。 */
+    protected void breach() {
+        if (level == null || scan == null) {
+            return;
+        }
+        BlockPos weakest = null;
+        double rating = Double.POSITIVE_INFINITY;
+        for (Pos wall : scan.walls()) {
+            BlockPos pos = new BlockPos(wall.x(), wall.y(), wall.z());
+            if (pos.equals(worldPosition)) continue;
+            RefractoryTier tier = MasonryTags.tierOf(level.getBlockState(pos));
+            double value = tier == null ? 0 : tier.ratingK();
+            if (value < rating) {
+                rating = value;
+                weakest = pos;
+            }
+        }
+        furnace.reline();
+        if (weakest != null) {
+            level.destroyBlock(weakest, false);
+        }
+        spill();
+        markStructureDirty();
+        setChanged();
+    }
+
+    /** 炉料洒出：子类把内容物变成掉落物。 */
+    protected abstract void spill();
+
+    /** 结构状况的一行文字：失败原因，或内膛尺寸与壁材。 */
+    public Component structureStatus() {
+        MasonryScan current = scan();
+        if (current == null) {
+            return Component.empty();
+        }
+        if (!current.valid()) {
+            return Component.translatable("message.trtr.masonry." + current.failure().key());
+        }
+        return Component.translatable("message.trtr.masonry.ok", current.volume(), current.height(),
+                (int) current.minRatingK(),
+                Component.translatable(current.mortared() ? "message.trtr.masonry.mortared" : "message.trtr.masonry.dry"),
+                (int) Math.round(furnace.liningLeft(params()) * 100));
+    }
+
+    @Override
+    public void setRemoved() {
+        StructureWatch.untrack(this);
+        super.setRemoved();
+    }
+}

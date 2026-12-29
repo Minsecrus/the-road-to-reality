@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:sand"
+    },
+    {
+      "item": "trtr:potash"
+    }
+  ],
+  "result": {
+    "id": "trtr:glass_batch",
+    "count": 1,
+    "components": {
+      "trtr:composition": {
+        "silica": 5.4,
+        "hematite": 0.04,
+        "potassium_carbonate": 0.9
+      }
+    }
+  }
+}

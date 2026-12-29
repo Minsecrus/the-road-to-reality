@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "SS"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "S": {
+      "item": "trtr:loose_stone"
+    }
+  },
+  "result": {
+    "id": "trtr:slaking_pit",
+    "count": 1
+  }
+}

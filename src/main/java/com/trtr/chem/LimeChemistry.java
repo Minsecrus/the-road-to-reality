@@ -1,0 +1,75 @@
+package com.trtr.chem;
+
+import java.util.List;
+
+/**
+ * M3a 石灰与玻璃的物质和反应（docs/013、016）。方程式与 016 的反应表一致。
+ * 物质用 defineIfAbsent 登记：碳酸钾、纯碱等别的模块也会用到。
+ */
+public final class LimeChemistry {
+    public static final Substance POTASSIUM_CARBONATE =
+            TRTRSubstances.defineIfAbsent("potassium_carbonate", "K2CO3", 1164, Double.NaN, 0xe9e6dc, 2.43);
+    public static final Substance SODIUM_CARBONATE =
+            TRTRSubstances.defineIfAbsent("sodium_carbonate", "Na2CO3", 1124, Double.NaN, 0xf0f0ee, 2.54);
+    public static final Substance POTASSIUM_SILICATE =
+            TRTRSubstances.defineIfAbsent("potassium_silicate", "K2SiO3", 1249, Double.NaN, 0xcfe3d6, 2.3);
+    public static final Substance SODIUM_SILICATE =
+            TRTRSubstances.defineIfAbsent("sodium_silicate", "Na2SiO3", 1361, Double.NaN, 0xd6e6e3, 2.4);
+
+    private static Reaction.Condition above(double minTempK) {
+        return new Reaction.Condition(minTempK, Double.MAX_VALUE, null);
+    }
+
+    private static Reaction.Condition below(double maxTempK) {
+        return new Reaction.Condition(0, maxTempK, null);
+    }
+
+    /** CaO + H2O → Ca(OH)2（消化，放热；700 K 以上熟石灰反而分解，所以有上限）。 */
+    public static final Reaction LIME_SLAKING = Reaction.of("lime_slaking")
+            .reactant(TRTRSubstances.CALCIUM_OXIDE, 1)
+            .reactant(TRTRSubstances.WATER, 1)
+            .product(TRTRSubstances.CALCIUM_HYDROXIDE, 1)
+            .condition(below(700)).build();
+
+    /** Ca(OH)2 + CO2 → CaCO3 + H2O（砂浆吸收空气里的 CO2 硬化）。 */
+    public static final Reaction LIME_CARBONATION = Reaction.of("lime_carbonation")
+            .reactant(TRTRSubstances.CALCIUM_HYDROXIDE, 1)
+            .reactant(TRTRSubstances.CARBON_DIOXIDE, 1)
+            .product(TRTRSubstances.CALCIUM_CARBONATE, 1)
+            .product(TRTRSubstances.WATER, 1)
+            .condition(below(600)).build();
+
+    /** Na2CO3 + SiO2 → Na2SiO3 + CO2。 */
+    public static final Reaction SODA_GLASS = Reaction.of("soda_glass")
+            .reactant(SODIUM_CARBONATE, 1)
+            .reactant(TRTRSubstances.SILICA, 1)
+            .product(SODIUM_SILICATE, 1)
+            .product(TRTRSubstances.CARBON_DIOXIDE, 1)
+            .condition(above(1100)).build();
+
+    /** K2CO3 + SiO2 → K2SiO3 + CO2。 */
+    public static final Reaction POTASH_GLASS = Reaction.of("potash_glass")
+            .reactant(POTASSIUM_CARBONATE, 1)
+            .reactant(TRTRSubstances.SILICA, 1)
+            .product(POTASSIUM_SILICATE, 1)
+            .product(TRTRSubstances.CARBON_DIOXIDE, 1)
+            .condition(above(1100)).build();
+
+    /** 石灰窑：黏土杂质照常烧成，方解石分解。 */
+    public static ReactionRegistry limeKilnRegistry() {
+        return new ReactionRegistry().register(TRTRReactions.KAOLINITE_FIRING).register(TRTRReactions.MULLITE_FORMATION)
+                .register(TRTRReactions.LIME_CALCINATION);
+    }
+
+    /** 玻璃窑：碱先与石英化合，石灰石分解，氧化钙再进入硅酸盐。 */
+    public static ReactionRegistry glassRegistry() {
+        return new ReactionRegistry().register(POTASH_GLASS).register(SODA_GLASS)
+                .register(TRTRReactions.LIME_CALCINATION).register(TRTRReactions.SLAG_FORMATION);
+    }
+
+    public static List<Reaction> all() {
+        return List.of(LIME_SLAKING, LIME_CARBONATION, SODA_GLASS, POTASH_GLASS);
+    }
+
+    private LimeChemistry() {}
+}

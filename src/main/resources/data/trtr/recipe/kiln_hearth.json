@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BT",
+    "BB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "T": {
+      "item": "trtr:tempered_clay"
+    }
+  },
+  "result": {
+    "id": "trtr:kiln_hearth",
+    "count": 1
+  }
+}

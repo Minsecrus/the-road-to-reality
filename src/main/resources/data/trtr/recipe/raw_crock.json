@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TT",
+    "T "
+  ],
+  "key": {
+    "T": {
+      "item": "trtr:tempered_clay"
+    }
+  },
+  "result": {
+    "id": "trtr:raw_crock",
+    "count": 1
+  }
+}

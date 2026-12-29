@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "trtr:block/slaking_pit_top",
+    "bottom": "trtr:block/slaking_pit_bottom",
+    "side": "trtr:block/slaking_pit_side"
+  }
+}

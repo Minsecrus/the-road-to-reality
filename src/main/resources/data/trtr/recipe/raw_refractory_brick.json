@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FG",
+    "GF"
+  ],
+  "key": {
+    "F": {
+      "item": "trtr:fireclay_ball"
+    },
+    "G": {
+      "item": "trtr:grog"
+    }
+  },
+  "result": {
+    "id": "trtr:raw_refractory_brick",
+    "count": 4
+  }
+}
