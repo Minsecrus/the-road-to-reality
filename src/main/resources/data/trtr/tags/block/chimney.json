@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "minecraft:bricks",
-    "minecraft:brick_wall"
+    "minecraft:brick_wall",
+    "trtr:chimney"
   ]
 }

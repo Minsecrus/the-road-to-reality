@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FFF",
+    "FFF"
+  ],
+  "key": {
+    "F": {
+      "item": "trtr:plant_fiber"
+    }
+  },
+  "result": {
+    "id": "trtr:filter_cloth",
+    "count": 1
+  }
+}

@@ -1,0 +1,165 @@
+package com.trtr.fluid;
+
+import com.trtr.bronze.BronzeModule;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Solution;
+import com.trtr.component.Compositions;
+import com.trtr.crafting.KnappingMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * 容器方块（docs/018）。没有界面，全部是世界内交互：
+ * 拿水桶、陶罐、木桶右键是倒入或舀出；拿带成分的固体右键浸出槽是投料；拿滤布右键滤布架是铺布；
+ * 空手右键取走沉淀并显示状态。
+ */
+public class VesselBlock extends Block implements EntityBlock {
+    private final VesselKind kind;
+
+    public VesselBlock(VesselKind kind, Properties properties) {
+        super(properties);
+        this.kind = kind;
+    }
+
+    public VesselKind kind() {
+        return kind;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new VesselBlockEntity(pos, state);
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide() || type != FluidModule.VESSEL.get() ? null
+                : (BlockEntityTicker<T>) (BlockEntityTicker<VesselBlockEntity>) VesselBlockEntity::serverTick;
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof VesselBlockEntity vessel)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.mayInteract(player, pos)) {
+            return ItemInteractionResult.FAIL;
+        }
+        boolean bucket = stack.is(Items.WATER_BUCKET);
+        boolean container = FluidItems.capacity(stack) > 0;
+        boolean cloth = stack.is(FluidModule.FILTER_CLOTH.get()) && kind.role() == VesselKind.Role.FILTER;
+        Mixture solids = kind.role() == VesselKind.Role.DISSOLVER && !container && !stack.isDamageableItem()
+                ? Compositions.of(stack) : Mixture.empty(293);
+        if (!bucket && !container && !cloth && solids.isEmpty()) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.isClientSide()) {
+            return ItemInteractionResult.SUCCESS;
+        }
+        if (bucket) {
+            if (vessel.freeMb() < 1000) {
+                player.displayClientMessage(Component.translatable("message.trtr.vessel_full"), true);
+                return ItemInteractionResult.CONSUME;
+            }
+            vessel.fill(Solution.water(1000));
+            if (!player.hasInfiniteMaterials()) {
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
+            }
+            level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.8F, 1.0F);
+        } else if (container) {
+            pourOrScoop(stack, level, pos, player, hand, vessel);
+        } else if (cloth) {
+            if (vessel.installCloth()) {
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+            }
+        } else {
+            vessel.addSolids(solids);
+            stack.consume(1, player);
+            level.playSound(null, pos, SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
+        }
+        player.displayClientMessage(vessel.status(), true);
+        return ItemInteractionResult.CONSUME;
+    }
+
+    private static void pourOrScoop(ItemStack stack, Level level, BlockPos pos, Player player, InteractionHand hand,
+            VesselBlockEntity vessel) {
+        Solution held = FluidItems.content(stack);
+        if (!held.isEmpty()) {
+            double accepted = vessel.fill(held);
+            double volume = held.volumeMb();
+            if (accepted <= 0) {
+                return;
+            }
+            Solution rest = accepted >= volume - 1e-6 ? Solution.EMPTY : held.scaled(1 - accepted / volume);
+            if (!player.hasInfiniteMaterials()) {
+                FluidItems.setContent(stack, rest);
+            }
+            level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.2F);
+            return;
+        }
+        Solution taken = vessel.drain(FluidItems.capacity(stack));
+        if (taken.isEmpty()) {
+            return;
+        }
+        ItemStack filled = stack.copyWithCount(1);
+        FluidItems.setContent(filled, taken);
+        player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, filled));
+        level.playSound(null, pos, SoundEvents.BUCKET_FILL, SoundSource.BLOCKS, 0.6F, 1.2F);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (level.getBlockEntity(pos) instanceof VesselBlockEntity vessel) {
+            ItemStack crystals = vessel.scrape();
+            if (!crystals.isEmpty()) {
+                KnappingMenu.give(player, crystals);
+                level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
+            }
+            player.displayClientMessage(vessel.status(), true);
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VesselBlockEntity vessel) {
+            ItemStack crystals = vessel.scrape();
+            if (!crystals.isEmpty()) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), crystals);
+            }
+            if (vessel.cloth() > 0) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(FluidModule.FILTER_CLOTH.get()));
+            }
+        }
+        super.onRemove(state, level, pos, newState, moved);
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return kind == VesselKind.EARTHEN_JAR ? new ItemStack(BronzeModule.JAR.get()) : super.getCloneItemStack(level, pos, state);
+    }
+}
