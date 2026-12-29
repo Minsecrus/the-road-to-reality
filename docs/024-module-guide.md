@@ -201,6 +201,10 @@ public final class BronzeModule {
 | 肥料与土壤改良剂、肥力溢出的回调 | `Soils.registerFertilizer(物品, SoilRules.Fertilizer)`、`Soils.registerOverflowListener`（生活模块） |
 | 新作物的养分需求 | `CropNeeds.register(方块 id, SoilRules.needs(...))` |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
+| 接住本来要散到露天的气体、往浓度读数里加自己记的气体 | `Atmosphere.registerInterceptor`、`Atmosphere.registerSource`；`Atmosphere.take / amountIn / hasGas` 读写密闭空间（井巷模块追加） |
+| 岩石被损伤打碎时的回调 | `RockBreak.registerShatterListener`（井巷模块追加） |
+| 井下空气：查含氧、瓦斯比例，取所在的井下空间 | `MineAtmosphere.oxygenAt / methaneAt / spaceAt`；明火加进方块标签 `trtr:open_flames`（大火另加 `open_flames/large`），放瓦斯的方块加进 `trtr:firedamp_source` |
+| 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

@@ -566,7 +566,8 @@ public final class MineAtmosphere {
         }
         if (state.lastScan.size() > 256) state.lastScan.clear();
         for (Space space : new ArrayList<>(state.spaces)) {
-            if (now - space.usedAt > IDLE_TICKS) {
+            if (now - space.usedAt > IDLE_TICKS || !level.isLoaded(space.seed)
+                    || !passable(level, space.seed, level.getBlockState(space.seed)) && !rescan(level, space)) {
                 state.spaces.remove(space);
                 continue;
             }
@@ -596,6 +597,7 @@ public final class MineAtmosphere {
         boolean burning = oxygen > MineAir.OUT_OXYGEN;
         int litLamps = 0;
         for (BlockPos lamp : space.lamps) {
+            if (!level.isLoaded(lamp)) continue;
             BlockState state = level.getBlockState(lamp);
             if (state.is(MineWorksModule.SAFETY_LAMP.get()) && state.getValue(BlockStateProperties.LIT)) litLamps++;
         }
@@ -665,6 +667,7 @@ public final class MineAtmosphere {
         // 安全灯的焰高
         int height = MineAir.flameHeight(methane);
         for (BlockPos lamp : space.lamps) {
+            if (!level.isLoaded(lamp)) continue;
             BlockState state = level.getBlockState(lamp);
             if (state.is(MineWorksModule.SAFETY_LAMP.get()) && state.getValue(MineBlocks.SafetyLampBlock.FLAME) != height) {
                 level.setBlock(lamp, state.setValue(MineBlocks.SafetyLampBlock.FLAME, height), 3);
@@ -672,6 +675,7 @@ public final class MineAtmosphere {
         }
         // 笼中鸟先倒下
         for (BlockPos bird : space.birds) {
+            if (!level.isLoaded(bird)) continue;
             BlockState state = level.getBlockState(bird);
             if (state.is(MineWorksModule.CAGED_BIRD.get()) && state.getValue(MineBlocks.CagedBirdBlock.ALIVE)
                     && MineAir.birdFalls(oxygen, Atmosphere.concentration(level, bird, TRTRSubstances.CARBON_MONOXIDE), methane)) {

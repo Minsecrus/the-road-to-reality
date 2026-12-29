@@ -113,7 +113,9 @@ public final class MineDrainage {
         if (!open(level, pos, level.getBlockState(pos))) return -1;
         int faces = 0;
         for (Direction direction : Direction.values()) {
-            BlockState side = level.getBlockState(pos.relative(direction));
+            BlockPos beside = pos.relative(direction);
+            if (!level.isLoaded(beside)) continue;
+            BlockState side = level.getBlockState(beside);
             if (RockBreak.isNaturalRock(side) || side.is(MineWorksModule.FIREDAMP_SOURCE)) faces++;
         }
         return faces;

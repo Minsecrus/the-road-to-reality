@@ -195,8 +195,13 @@ public class MineWorksGameTests {
                 && helper.getBlockState(torches.get(0)).is(Blocks.TORCH), "Now the torch lights again");
 
         // a ventilation furnace draws harder still
-        helper.setBlock(new BlockPos(4, 0, 3), MineWorksModule.VENTILATION_FURNACE.get().defaultBlockState()
-                .setValue(BlockStateProperties.LIT, true));
+        BlockPos furnacePos = new BlockPos(4, 0, 3);
+        FakePlayer player = player(helper);
+        helper.setBlock(furnacePos, MineWorksModule.VENTILATION_FURNACE.get());
+        ItemStack charcoal = new ItemStack(Items.CHARCOAL, 2);
+        use(helper, player, furnacePos, charcoal);
+        helper.assertTrue(helper.getBlockState(furnacePos).getValue(BlockStateProperties.LIT) && charcoal.getCount() == 1,
+                "A piece of charcoal lights the furnace");
         helper.assertTrue(space.rescan() && space.exchangePerMinute() > draught + 0.2, "A lit furnace pulls 60%: " + space.exchangePerMinute());
         helper.setBlock(new BlockPos(4, 0, 3), MineWorksModule.VENTILATION_FURNACE.get());
         helper.assertTrue(space.rescan() && near(space.exchangePerMinute(), draught, 1e-9), "An unlit one does nothing");
@@ -259,7 +264,12 @@ public class MineWorksGameTests {
         box(helper, new BlockPos(1, 0, 1), new BlockPos(5, 3, 3), coal);
         BlockPos lampPos = new BlockPos(2, 1, 2);
         BlockPos birdPos = new BlockPos(4, 1, 2);
-        helper.setBlock(lampPos, MineWorksModule.SAFETY_LAMP.get().defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        helper.setBlock(lampPos, MineWorksModule.SAFETY_LAMP.get());
+        FakePlayer player = player(helper);
+        ItemStack tallow = new ItemStack(LifeModule.TALLOW.get(), 2);
+        use(helper, player, lampPos, tallow);
+        helper.assertTrue(helper.getBlockState(lampPos).getValue(BlockStateProperties.LIT) && tallow.getCount() == 1
+                && helper.getBlockState(lampPos).getLightEmission(level, helper.absolutePos(lampPos)) == 8, "Tallow lights the lamp: light 8");
         helper.setBlock(birdPos, MineWorksModule.CAGED_BIRD.get());
         BlockPos inside = new BlockPos(3, 2, 2);
         MineAtmosphere.Space space = MineAtmosphere.spaceAt(level, helper.absolutePos(inside));
@@ -528,6 +538,20 @@ public class MineWorksGameTests {
         MineEvents.onRightClickBlock(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, absolute, hit));
         MineEvents.onRightClickBlock(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, absolute, hit));
         helper.assertTrue(helper.getBlockState(rubblePos).isAir() && count(barrow, TRTRItems.LOOSE_STONE.get()) == 3, "The whole pile is loaded");
+
+        // a wicker basket beside the pile does as well
+        helper.setBlock(rubblePos, RockBreakModule.RUBBLE.get().withLayers(1));
+        helper.setBlock(new BlockPos(3, 1, 4), LifeModule.WICKER_BASKET.get());
+        var basket = (net.minecraft.world.Container) helper.getBlockEntity(new BlockPos(3, 1, 4));
+        barrow.container().clearContent();
+        for (int slot = 0; slot < barrow.container().getContainerSize(); slot++) {
+            barrow.container().setItem(slot, new ItemStack(Items.DIRT, 64));
+        }
+        MineEvents.onRightClickBlock(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, absolute, hit));
+        helper.assertTrue(helper.getBlockState(rubblePos).isAir() && basket.countItem(TRTRItems.LOOSE_STONE.get()) == 1,
+                "A full barrow is passed over; the basket takes the stone");
+        barrow.container().clearContent();
+        barrow.container().setItem(0, new ItemStack(TRTRItems.LOOSE_STONE.get(), 3));
 
         // a loaded wheelbarrow is carried off with its load
         ItemStack carried = new ItemStack(MineWorksModule.WHEELBARROW_ITEM.get());

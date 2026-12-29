@@ -90,17 +90,17 @@ public final class MineEvents {
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
     }
 
-    /** 碎石堆旁边能装料的东西：相邻的容器方块，或一格半以内带货舱的车。 */
-    public static IItemHandler loadingTarget(Level level, BlockPos rubble) {
+    /** 碎石堆旁边装得下这件东西的容器：相邻的容器方块，或一格半以内带货舱的车。 */
+    public static IItemHandler loadingTarget(Level level, BlockPos rubble, ItemStack load) {
         for (Direction direction : Direction.values()) {
             BlockPos beside = rubble.relative(direction);
             if (!level.isLoaded(beside)) continue;
             IItemHandler handler = level.getCapability(Capabilities.ItemHandler.BLOCK, beside, direction.getOpposite());
-            if (handler != null) return handler;
+            if (handler != null && ItemHandlerHelper.insertItemStacked(handler, load, true).isEmpty()) return handler;
         }
         for (Entity entity : level.getEntities((Entity) null, new AABB(rubble).inflate(1.5), entity -> !(entity instanceof LivingEntity))) {
             IItemHandler handler = entity.getCapability(Capabilities.ItemHandler.ENTITY);
-            if (handler != null) return handler;
+            if (handler != null && ItemHandlerHelper.insertItemStacked(handler, load, true).isEmpty()) return handler;
         }
         return null;
     }
@@ -108,9 +108,9 @@ public final class MineEvents {
     /** 铲一层碎石装进旁边的车或筐；旁边没有、或装不下返回 false（照常进手里）。 */
     public static boolean shovelInto(Level level, BlockPos pos, BlockState state, Player player, ItemStack shovel,
             net.minecraft.world.entity.EquipmentSlot slot, boolean simulate) {
-        IItemHandler target = loadingTarget(level, pos);
         ItemStack stone = new ItemStack(TRTRItems.LOOSE_STONE.get());
-        if (target == null || !ItemHandlerHelper.insertItemStacked(target, stone, true).isEmpty()) return false;
+        IItemHandler target = loadingTarget(level, pos, stone);
+        if (target == null) return false;
         if (simulate) return true;
         RubbleBlock.removeLayer(level, pos, state);
         ItemHandlerHelper.insertItemStacked(target, stone, false);

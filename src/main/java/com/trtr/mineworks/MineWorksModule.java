@@ -138,6 +138,9 @@ public final class MineWorksModule {
         modBus.addListener(RegisterCapabilitiesEvent.class, event -> {
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ORE_CHUTE_ENTITY.get(), (entity, side) -> entity.buffer());
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, WHEELBARROW_ENTITY.get(), (entity, side) -> entity.handler());
+            // 筐和树皮盒（生活模块）没有登记物品接口：在这里补上，提升机、辘轳、溜槽和铲子才认得它们
+            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, com.trtr.life.LifeModule.STORAGE.get(),
+                    (entity, side) -> new net.neoforged.neoforge.items.wrapper.InvWrapper(entity));
         });
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());

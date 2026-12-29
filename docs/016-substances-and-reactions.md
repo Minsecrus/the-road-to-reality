@@ -55,6 +55,7 @@
 | water | H2O | 273 | 373 | 1.0 | |
 | carbon_monoxide | CO | 68 | 81 | — | 气，毒 |
 | carbon_dioxide | CO2 | — | 195 | — | 气 |
+| methane | CH4 | 91 | 112 | — | 气；瓦斯。只为井下浓度和爆后气记账，不展开有机化学（mineworks） |
 | sulfur_dioxide | SO2 | 201 | 263 | — | 气，毒 |
 | sulfur_trioxide | SO3 | 290 | 318 | — | |
 | nitric_oxide | NO | 109 | 121 | — | 气 |
@@ -189,6 +190,8 @@
 | `co_formation` | `2C + O2 -> 2CO` | ≥1200 | 风口 |
 | `boudouard` | `C + CO2 -> 2CO` | ≥1000 | 料柱 |
 | `co_combustion` | `2CO + O2 -> 2CO2` | ≥900 | 炉顶、热风炉 |
+| `firedamp_combustion` | `CH4 + 2O2 -> CO2 + 2H2O` | 遇明火，瓦斯 5～15% | 井下瓦斯爆炸 |
+| `firedamp_afterdamp` | `2CH4 + 3O2 -> 2CO + 4H2O` | 同上，缺氧的那三成 | 爆后气 |
 | `water_gas` | `C + H2O -> CO + H2` | ≥1100 | 水煤气炉 |
 | `water_gas_shift` | `CO + H2O -> CO2 + H2` | 600～750，cat Fe3O4 | 变换炉 |
 | `hydrogen_combustion` | `2H2 + O2 -> 2H2O` | ≥800 | |
