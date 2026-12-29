@@ -19,7 +19,9 @@ from PIL import Image
 from model_kit import SWATCHES
 from paint_forge_group_textures import BRONZE, GLASS, IRON, build_items as forge_sprites, outline
 from paint_ironworks_textures import CAST, HOT, STEEL
-from paint_lime_group_textures import FIREBRICK, IRON as PLATE, brickwork, disc, dots, mix, rect, runs, transpose
+from paint_lime_group_textures import (
+    FIREBRICK, GLASS as GREENISH, IRON as PLATE, brickwork, disc, dots, lime_items as lime_sprites, mix, rect, runs, transpose,
+)
 from paint_m2_textures import (
     CHARCOAL, COPPER, build_items as copper_sprites, FIRE, FIREWOOD_STACK_SIDE, KILN, LEATHER, ROPE, SCRAPED, SPLIT_WOOD, STACK, STACK_LIT, art, atlas,
     paint_bricks, pal, stamp,
@@ -292,6 +294,75 @@ def alloy_items() -> dict[str, Image.Image]:
     return made
 
 
+# ---------------------------------------------------------------------------
+# Lime, glass and the bloomery
+# ---------------------------------------------------------------------------
+
+CLEAR_GLASS = {'k': (44, 62, 78, 255), 'w': (252, 255, 255, 255), 'e': (222, 238, 246, 235), 'g': (206, 228, 240, 95),
+               'G': (174, 204, 220, 140), 'd': (122, 154, 176, 200)}
+GREEN_GLASS = {'k': (18, 48, 26, 255), 'w': (214, 250, 196, 255), 'e': (138, 206, 120, 240), 'g': (92, 168, 80, 150),
+               'G': (66, 138, 60, 180), 'd': (38, 96, 42, 220)}
+# Glazes on a crock, light to dark; the last tone is the run at the lower edge.
+GLAZES = {
+    'ash': pal(_0=(200, 210, 172), _1=(160, 172, 128), _2=(124, 138, 96), _3=(88, 100, 68)),
+    'lead': pal(_0=(250, 206, 110), _1=(222, 156, 54), _2=(180, 112, 36), _3=(126, 74, 28)),
+    'salt': pal(_0=(222, 224, 226), _1=(176, 178, 184), _2=(136, 138, 148), _3=(94, 96, 108)),
+}
+
+
+def tinted(img: Image.Image, swap: dict) -> Image.Image:
+    out = img.copy()
+    for y in range(16):
+        for x in range(16):
+            out.putpixel((x, y), swap.get(img.getpixel((x, y)), img.getpixel((x, y))))
+    return out
+
+
+def glazed(img: Image.Image, tones: dict, raw: bool) -> Image.Image:
+    """Glaze over shoulder and belly, running down in a few drips. Unfired slip is chalky, fired glaze shines."""
+    out = img.copy()
+    reach = (0, 0, 0, 0, 11, 9, 12, 10, 9, 12, 10, 9, 11, 0, 0, 0)
+    for x in range(16):
+        for y in range(3, reach[x] + 1):
+            r, g, b, a = img.getpixel((x, y))
+            light = (r * 3 + g * 6 + b) / 10
+            if a and light > 45:
+                tone = tones['0' if light > 160 else '1' if light > 125 else '2' if light > 95 else '3']
+                out.putpixel((x, y), mix(tone, (214, 208, 196, 255), 0.45) if raw else tone)
+    if not raw:
+        for x, y in ((5, 5), (5, 6), (6, 5)):
+            out.putpixel((x, y), (255, 255, 250, 255))
+    return out
+
+
+def lime_items() -> dict[str, Image.Image]:
+    old = lime_sprites()
+    made = {}
+    for name in ('glass_flask', 'glass_retort', 'glass_tube', 'glass_lens', 'lamp_chimney', 'glass_cylinder'):
+        for color, tones in (('clear', CLEAR_GLASS), ('green', GREEN_GLASS)):
+            made[f'{name}_{color}'] = tinted(old[name], {GREENISH[key]: tones[key] for key in tones})
+    for name in ('raw_crock', 'crock'):
+        for glaze, tones in GLAZES.items():
+            made[f'{name}_{glaze}_glaze'] = glazed(old[name], tones, raw=name == 'raw_crock')
+    pipe = old['blowpipe'].copy()
+    for y, line in enumerate(('.OyyO.', 'OyWWyo', 'yWWWyo', 'yWWyoR', 'OyyooR', '.OooR.')):
+        for x, ch in enumerate(line):
+            if ch != '.':
+                pipe.putpixel((10 + x, y), HOT[ch])
+    return {**made, 'blowpipe_gather': pipe}
+
+
+def lime_blocks() -> dict[str, Image.Image]:
+    limed = smoked(paint_bricks(), 0.25)
+    for x, reach in enumerate((13, 14, 12, 15, 11, 10, 13, 12, 9, 12, 14, 13, 10, 12, 15, 11)):
+        for y in range(16 - reach, 16):
+            if (x * 5 + y * 3) % 7:
+                limed.putpixel((x, y), mix(limed.getpixel((x, y)), (244, 244, 238, 255), 0.75 if (x + y) % 3 else 0.55))
+    return {'limed_brick': limed, 'clay_pipe': ground(CLAY_PIPE, '2', '1233', 'clay pipe', 0.4, 4)}
+
+
+CLAY_PIPE = pal(_1=(226, 214, 192), _2=(204, 190, 164), _3=(174, 158, 132))
+
 KINDS = ('pickaxe', 'axe', 'shovel', 'hoe', 'knife', 'saw', 'file', 'chisel', 'hammer')
 
 SHEETS = {
@@ -300,6 +371,8 @@ SHEETS = {
     'forge': (forge_blocks, 'block/fire'),
     'steel': (steel_items, 'item'),
     'alloys': (alloy_items, 'item'),
+    'lime': (lime_blocks, 'block/fire'),
+    'ware': (lime_items, 'item'),
     'base_blocks': (lambda: {'soft_rock': paint(ROCK, SOFT_ROCK)}, 'block'),
 }
 

@@ -1,8 +1,26 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "trtr:block/bloomery_top",
-    "side": "trtr:block/bloomery_side",
-    "front": "trtr:block/bloomery_door_front_open"
-  }
+    "particle": "trtr:block/bloomery_side",
+    "bloomery_side": "trtr:block/bloomery_side",
+    "soot_brick": "trtr:block/fire/soot_brick",
+    "bloomery_top": "trtr:block/bloomery_top",
+    "bloomery_door_front_open": "trtr:block/bloomery_door_front_open"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 16, 16], "faces": {"west": {"texture": "#bloomery_side", "cullface": "west"}}},
+    {"from": [13, 4, 0], "to": [13, 13, 7], "faces": {"west": {"texture": "#soot_brick"}}},
+    {"from": [3, 4, 0], "to": [3, 13, 7], "faces": {"east": {"texture": "#soot_brick"}}},
+    {"from": [16, 0, 0], "to": [16, 16, 16], "faces": {"east": {"texture": "#bloomery_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#bloomery_side", "cullface": "down"}}},
+    {"from": [3, 13, 0], "to": [13, 13, 7], "faces": {"down": {"texture": "#soot_brick"}}},
+    {"from": [3, 4, 0], "to": [13, 4, 7], "faces": {"up": {"texture": "#soot_brick"}}},
+    {"from": [0, 16, 0], "to": [16, 16, 16], "faces": {"up": {"texture": "#bloomery_top", "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 4, 0], "faces": {"north": {"texture": "#bloomery_door_front_open", "cullface": "north"}}},
+    {"from": [0, 4, 0], "to": [3, 16, 0], "faces": {"north": {"texture": "#bloomery_door_front_open", "cullface": "north"}}},
+    {"from": [13, 4, 0], "to": [16, 16, 0], "faces": {"north": {"texture": "#bloomery_door_front_open", "cullface": "north"}}},
+    {"from": [3, 13, 0], "to": [13, 16, 0], "faces": {"north": {"texture": "#bloomery_door_front_open", "cullface": "north"}}},
+    {"from": [3, 4, 7], "to": [13, 13, 7], "faces": {"north": {"texture": "#bloomery_door_front_open"}}},
+    {"from": [0, 0, 16], "to": [16, 16, 16], "faces": {"south": {"texture": "#bloomery_side", "cullface": "south"}}}
+  ]
 }

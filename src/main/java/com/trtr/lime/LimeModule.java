@@ -46,7 +46,7 @@ public final class LimeModule {
     }
 
     private static BlockBehaviour.Properties furnace(MapColor color) {
-        return stone(color, 2.0F).lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0);
+        return stone(color, 2.0F).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0);
     }
 
     /** 石灰岩（临时的矿石式生成，待 015 的岩性生成器替换；id 保持不变）。 */
@@ -68,13 +68,16 @@ public final class LimeModule {
             TRTRBlocks.BLOCKS.register("mortared_refractory_bricks",
                     () -> new MortaredBlock(stone(MapColor.TERRACOTTA_YELLOW, 3.0F)));
     public static final DeferredBlock<FurnaceCoreBlock> KILN_HEARTH = TRTRBlocks.BLOCKS.register("kiln_hearth",
-            () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), () -> LimeModule.KILN_HEARTH_ENTITY.get()));
+            () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), FurnaceCoreBlock.mouth(5, 2, 11, 10, 4),
+                    () -> LimeModule.KILN_HEARTH_ENTITY.get()));
     public static final DeferredBlock<FurnaceCoreBlock> GLASS_FURNACE = TRTRBlocks.BLOCKS.register("glass_furnace",
-            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW), () -> LimeModule.GLASS_FURNACE_ENTITY.get()));
+            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW), FurnaceCoreBlock.mouth(4, 5, 12, 12, 4),
+                    () -> LimeModule.GLASS_FURNACE_ENTITY.get()));
     public static final DeferredBlock<FurnaceCoreBlock> ANNEALING_OVEN = TRTRBlocks.BLOCKS.register("annealing_oven",
-            () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), () -> LimeModule.ANNEALING_OVEN_ENTITY.get()));
+            () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), FurnaceCoreBlock.mouth(3, 4, 13, 8, 6),
+                    () -> LimeModule.ANNEALING_OVEN_ENTITY.get()));
     public static final DeferredBlock<SlakingPitBlock> SLAKING_PIT = TRTRBlocks.BLOCKS.register("slaking_pit",
-            () -> new SlakingPitBlock(stone(MapColor.STONE, 1.5F)));
+            () -> new SlakingPitBlock(stone(MapColor.STONE, 1.5F).noOcclusion()));
 
     // ---- block entities
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<KilnHearthBlockEntity>> KILN_HEARTH_ENTITY =

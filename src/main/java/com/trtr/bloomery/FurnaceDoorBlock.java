@@ -1,6 +1,8 @@
 package com.trtr.bloomery;
 
+import com.trtr.block.FacingShapes;
 import com.trtr.forge.TongsItem;
+import com.trtr.lime.FurnaceCoreBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -11,6 +13,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -19,6 +22,9 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 炉门（docs/013 竖炉）：砌在炉缸壁上的一块活砖。空手右键拆开或堵上；拆开时鼓风无效。
@@ -27,6 +33,8 @@ import net.minecraft.world.phys.BlockHitResult;
 public class FurnaceDoorBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+
+    private static final FacingShapes OPEN_SHAPE = FacingShapes.of(FurnaceCoreBlock.mouth(3, 4, 13, 13, 7));
 
     public FurnaceDoorBlock(Properties properties) {
         super(properties);
@@ -41,6 +49,11 @@ public class FurnaceDoorBlock extends Block {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(OPEN) ? OPEN_SHAPE.get(state.getValue(FACING)) : Shapes.block();
     }
 
     @Override

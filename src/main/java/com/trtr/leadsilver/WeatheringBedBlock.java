@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -26,7 +27,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 右键堆矿；空手收矾；蹲下空手把矿渣清走。只在看得见天的地方风化，下雨快三倍。
  */
 public class WeatheringBedBlock extends Block implements EntityBlock {
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 8, 16);
+    private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 7, 16), Block.box(3, 7, 3, 13, 9, 13));
 
     public WeatheringBedBlock(Properties properties) {
         super(properties);

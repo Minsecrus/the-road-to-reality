@@ -1,5 +1,6 @@
 """M3a lime and glass (docs/013): recipes, models, loot, tags, interim worldgen, translations."""
-from trtr_gen import (FACING_ROTATION, block_item_model, block_loot, drops_self, ident, item, item_model, lang, pool,
+from model_kit import Model, Solid, facing_states, item_looks, masonry, plain_states
+from trtr_gen import (block_item_model, block_loot, drops_self, ident, item, item_model, lang, pool,
                       shaped, shapeless, tag, unlock, write)
 
 # Glass batch compositions, mol per batch: SiO2 6 : alkali 1 : CaCO3 1 scaled to one piece of potash (0.9 mol).
@@ -55,11 +56,15 @@ for recipe, ingredient in {
 # ---- item models
 ITEMS = ['quicklime', 'hydraulic_lime', 'slaked_lime', 'fresh_lime_putty', 'lime_putty', 'lime_mortar',
          'hydraulic_mortar', 'limewash', 'fireclay_ball', 'chamotte', 'grog', 'raw_refractory_brick', 'refractory_brick',
-         'wood_ash', 'potash', 'glass_batch', 'glass_flask', 'glass_retort', 'glass_tube', 'glass_lens', 'lamp_chimney',
-         'glass_cylinder', 'ash_glaze', 'lead_glaze', 'raw_crock', 'crock']
+         'wood_ash', 'potash', 'glass_batch', 'ash_glaze', 'lead_glaze']
 for name in ITEMS:
     item_model(name)
-item_model('blowpipe', parent='minecraft:item/handheld')
+# Sprites that follow the stack; the values come from com.trtr.lime.WareLooks.
+for name in ['glass_flask', 'glass_retort', 'glass_tube', 'glass_lens', 'lamp_chimney', 'glass_cylinder']:
+    item_looks(name, 'glass_color', {0.5: f'{name}_clear', 1: f'{name}_green'})
+for name in ['raw_crock', 'crock']:
+    item_looks(name, 'glaze', {0.25: f'{name}_ash_glaze', 0.5: f'{name}_lead_glaze', 0.75: f'{name}_salt_glaze'})
+item_looks('blowpipe', 'gather', {1: 'blowpipe_gather'}, parent='minecraft:item/handheld')
 
 # ---- block models and states
 CUBES = ['limestone', 'marly_limestone', 'tabby', 'refractory_bricks']
@@ -77,23 +82,43 @@ for name in MORTARED:
         'cured=true': {'model': f'trtr:block/{name}'}, 'cured=false': {'model': f'trtr:block/{name}_wet'}}})
     block_item_model(name)
 FURNACES = ['kiln_hearth', 'glass_furnace', 'annealing_oven']
+
+
+def furnace(name, lit, mouth, depth, inner, hot):
+    """A wall block with its painted mouth cut into the brick."""
+    brick = masonry(f'{name}_front' + ('_lit' if lit else ''), f'{name}_side', f'{name}_top', hot if lit else inner,
+                    floor='fire/embers' if lit else None)
+    brick['ember'] = {'in': 'fire/embers', 'glow': True}
+    return Solid(**brick).fill(0, 0, 0, 16, 16, 16, 'wall').mouth(mouth, depth, 'fire' if lit else 'back', 'lining')
+
+
+for lit in [False, True]:
+    on = '_lit' if lit else ''
+    # stoke hole in front, flue up into the shaft
+    hearth = furnace('kiln_hearth', lit, {(6, 6): (6, 9), (7, 13): (5, 10)}, 4, 'fire/soot_brick', 'fire/hot_brick')
+    hearth.well({(6, 9): (6, 9)}, 6, 'ember' if lit else 'hole', 'lining').well({(5, 10): (5, 10)}, 1, 'lining', 'lining')
+    hearth.carve(6, 10, 6, 10, 15, 10)
+    Model('kiln_hearth_side').add(hearth).write(f'kiln_hearth{on}')
+    # the round gathering hole with a clay ring standing proud of the wall
+    glory = furnace('glass_furnace', lit, {(4, 4): (6, 9), (5, 5): (5, 10), (6, 8): (4, 11), (9, 9): (5, 10), (10, 10): (6, 9)}, 4,
+                    'fire/crucible_inside', 'fire/crucible_inside')
+    Model('glass_furnace_side').add(glory).tube('z', 8, 8.5, 5.75, 1.5, -0.75, 0.5, 'fire/crucible_inside', ends='a').write(f'glass_furnace{on}')
+    # a long low mouth over a sill, and the cover slab let into the top
+    oven = furnace('annealing_oven', lit, {(8, 11): (3, 12)}, 6, 'fire/soot_brick', 'fire/soot_brick')
+    for x0, z0, x1, z1 in [(2, 2, 14, 3), (2, 12, 14, 13), (2, 3, 3, 12), (13, 3, 14, 12)]:
+        oven.carve(x0, 15, z0, x1, 16, z1)
+    Model('annealing_oven_side').add(oven).box(1, 3, -0.5, 15, 4, 0, 'annealing_oven_front', hide='s').write(f'annealing_oven{on}')
 for name in FURNACES:
-    states = {}
-    for lit in [False, True]:
-        model = name + ('_lit' if lit else '')
-        write(f'assets/trtr/models/block/{model}.json', {'parent': 'minecraft:block/orientable', 'textures': {
-            'top': f'trtr:block/{name}_top', 'side': f'trtr:block/{name}_side',
-            'front': f'trtr:block/{name}_front' + ('_lit' if lit else '')}})
-        for facing, rotation in FACING_ROTATION.items():
-            variant = {'model': f'trtr:block/{model}'}
-            if rotation:
-                variant['y'] = rotation
-            states[f'facing={facing},lit={str(lit).lower()}'] = variant
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': states})
+    facing_states(name, {'lit=false': name, 'lit=true': f'{name}_lit'})
     block_item_model(name)
-write('assets/trtr/models/block/slaking_pit.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
-    'top': 'trtr:block/slaking_pit_top', 'bottom': 'trtr:block/slaking_pit_bottom', 'side': 'trtr:block/slaking_pit_side'}})
-write('assets/trtr/blockstates/slaking_pit.json', {'variants': {'': {'model': 'trtr:block/slaking_pit'}}})
+
+# An open pit: a brick rim round a hole, lime at the bottom.
+pit = Solid(wall={'u': 'slaking_pit_top', 'd': 'slaking_pit_bottom', '*': 'slaking_pit_side', 'in': 'slaking_pit_side'},
+            limed={'u': 'slaking_pit_top', 'd': 'slaking_pit_bottom', '*': 'slaking_pit_side', 'in': 'fire/limed_brick'},
+            lime={'in': 'slaking_pit_top'})
+pit.fill(0, 0, 0, 16, 16, 16, 'wall').well({(3, 12): (3, 12)}, 5, 'lime', 'limed')
+Model('slaking_pit_side').add(pit).write('slaking_pit')
+plain_states('slaking_pit', {'': 'slaking_pit'})
 block_item_model('slaking_pit')
 
 # ---- loot
