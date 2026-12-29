@@ -1784,7 +1784,7 @@
   "tooltip.trtr.work_tag.bound": "已写上一位居民，右键工位指派",
   "tooltip.trtr.storage_flag": "周围 4 格内的容器成为公共仓库",
   "tooltip.trtr.heap_flag": "柴堆码在旗面朝的方向第二格",
-  "tooltip.trtr.charge_sheet.blank": "空白。手持它右键熄火的空坩埚炉开始记录，做完一炉再右键一次",
+  "tooltip.trtr.charge_sheet.blank": "空白。手持它右键一台设备（坩埚炉要熄火、空着）开始记录，做完一批再右键一次",
   "tooltip.trtr.charge_sheet.charge": "装料：%s × %s",
   "tooltip.trtr.charge_sheet.fuel": "燃料：%s × %s",
   "tooltip.trtr.charge_sheet.blast": "鼓风 %s 秒，吹炼 %s 秒",
@@ -2355,5 +2355,9 @@
   "message.trtr.route_too_long": "路线最长 %s 格",
   "message.trtr.route_not_yours": "两头都不在你管得了的聚落里",
   "message.trtr.well_dry": "井口下面 %s 格内没有见到水",
-  "message.trtr.well_water": "井深 %s 格，有水"
+  "message.trtr.well_water": "井深 %s 格，有水",
+  "profession.trtr.chemist": "化工",
+  "profession.trtr.electrician": "电工",
+  "tooltip.trtr.charge_sheet.device": "设备：%s",
+  "tooltip.trtr.charge_sheet.steps": "%s 步操作"
 }

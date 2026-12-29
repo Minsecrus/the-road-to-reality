@@ -198,7 +198,8 @@ PROFESSIONS = {'gatherer': ('采集者', 'Gatherer'), 'farmer': ('农夫', 'Farm
                'ore_dresser': ('选矿工', 'Ore Dresser'), 'lime_burner': ('石灰工', 'Lime Burner'),
                'glassmaker': ('玻璃匠', 'Glassmaker'), 'assayer': ('化验员', 'Assayer'), 'stoker': ('司炉', 'Stoker'),
                'machinist': ('机工', 'Machinist'), 'miner': ('矿工', 'Miner'), 'mason': ('石匠', 'Mason'),
-               'smith': ('锻工', 'Smith'), 'carter': ('车夫', 'Carter'), 'boatman': ('船工', 'Boatman')}
+               'smith': ('锻工', 'Smith'), 'carter': ('车夫', 'Carter'), 'boatman': ('船工', 'Boatman'),
+               'chemist': ('化工', 'Chemist'), 'electrician': ('电工', 'Electrician')}
 translations = {f'profession.trtr.{key}': names for key, names in PROFESSIONS.items()}
 translations.update({
     'entity.trtr.settler': ('居民', 'Settler'),
@@ -255,8 +256,10 @@ translations.update({
     'tooltip.trtr.work_tag.bound': ('已写上一位居民，右键工位指派', 'Holds a settler: use on a workstation'),
     'tooltip.trtr.storage_flag': ('周围 4 格内的容器成为公共仓库', 'Containers within 4 blocks become the communal store'),
     'tooltip.trtr.heap_flag': ('柴堆码在旗面朝的方向第二格', 'The heap is built two blocks in front of the flag'),
-    'tooltip.trtr.charge_sheet.blank': ('空白。手持它右键熄火的空坩埚炉开始记录，做完一炉再右键一次',
-                                        'Blank. Use on a cold, empty crucible furnace to start recording'),
+    'tooltip.trtr.charge_sheet.blank': ('空白。手持它右键一台设备（坩埚炉要熄火、空着）开始记录，做完一批再右键一次',
+                                        'Blank. Use on a device (a crucible furnace must be cold and empty) to start recording'),
+    'tooltip.trtr.charge_sheet.device': ('设备：%s', 'Device: %s'),
+    'tooltip.trtr.charge_sheet.steps': ('%s 步操作', '%s operations'),
     'tooltip.trtr.charge_sheet.charge': ('装料：%s × %s', 'Charge: %s x %s'),
     'tooltip.trtr.charge_sheet.fuel': ('燃料：%s × %s', 'Fuel: %s x %s'),
     'tooltip.trtr.charge_sheet.blast': ('鼓风 %s 秒，吹炼 %s 秒', 'Blast %s s, blow %s s'),

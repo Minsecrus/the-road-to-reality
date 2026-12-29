@@ -22,13 +22,28 @@ public final class ChargeSheetRules {
         PUMP,
         /** 浇铸；item 是范的形状（ingot、axe……或 coin）。 */
         CAST,
-        SKIM
+        SKIM,
+        /**
+         * 对设备的一次右键，原样重放（坩埚炉以外的一切设备）：item 是手里的物品 id（空手为空串），
+         * face 是点的那一面，sneak 是否潜行，used 是这一下用掉几件（0 = 工具，用完还在手里）。
+         */
+        CLICK
     }
 
-    public record Op(int second, Kind kind, String item) {
+    public record Op(int second, Kind kind, String item, String face, boolean sneak, int used) {
         public Op {
-            if (second < 0) throw new IllegalArgumentException("Negative second");
+            if (second < 0 || used < 0) throw new IllegalArgumentException("Negative second or count");
             item = item == null ? "" : item;
+            face = face == null || face.isEmpty() ? "up" : face;
+        }
+
+        public Op(int second, Kind kind, String item) {
+            this(second, kind, item, "up", false, 0);
+        }
+
+        /** 一次原样重放的右键。 */
+        public static Op click(int second, String item, String face, boolean sneak, int used) {
+            return new Op(second, Kind.CLICK, item, face, sneak, used);
         }
     }
 
@@ -56,6 +71,9 @@ public final class ChargeSheetRules {
                 Op op = ops.get(next++);
                 switch (op.kind()) {
                     case CHARGE -> charge.merge(op.item(), 1, Integer::sum);
+                    case CLICK -> {
+                        if (op.used() > 0) charge.merge(op.item(), op.used(), Integer::sum);
+                    }
                     case FUEL -> fuel.merge(op.item(), 1, Integer::sum);
                     case CAST -> molds.add(op.item());
                     case LID -> open = !open;
@@ -78,8 +96,12 @@ public final class ChargeSheetRules {
         for (Op op : ops) {
             if (op.kind() == Kind.CHARGE || op.kind() == Kind.FUEL) {
                 needed.merge(op.item(), 1, Integer::sum);
+            } else if (op.kind() == Kind.CLICK && !op.item().isEmpty()) {
+                needed.merge(op.item(), op.used(), Integer::sum);
             }
         }
+        // A tool that is never used up (a torch, a rake) still has to be in hand: one of it.
+        needed.replaceAll((item, count) -> Math.max(1, count));
         return needed;
     }
 
@@ -92,16 +114,18 @@ public final class ChargeSheetRules {
         return molds;
     }
 
-    /** 一张能用的配料单至少浇出过一件东西，且各步按时间排好。 */
+    /**
+     * 一张能用的配料单各步按时间排好，而且做成了事：坩埚炉的至少浇出过一件，别的设备的至少有一次生效的操作。
+     */
     public static boolean valid(List<Op> ops) {
-        boolean cast = false;
+        boolean done = false;
         int last = 0;
         for (Op op : ops) {
             if (op.second() < last) return false;
             last = op.second();
-            cast |= op.kind() == Kind.CAST;
+            done |= op.kind() == Kind.CAST || op.kind() == Kind.CLICK;
         }
-        return cast;
+        return done;
     }
 
     private ChargeSheetRules() {}

@@ -1784,7 +1784,7 @@
   "tooltip.trtr.work_tag.bound": "Holds a settler: use on a workstation",
   "tooltip.trtr.storage_flag": "Containers within 4 blocks become the communal store",
   "tooltip.trtr.heap_flag": "The heap is built two blocks in front of the flag",
-  "tooltip.trtr.charge_sheet.blank": "Blank. Use on a cold, empty crucible furnace to start recording",
+  "tooltip.trtr.charge_sheet.blank": "Blank. Use on a device (a crucible furnace must be cold and empty) to start recording",
   "tooltip.trtr.charge_sheet.charge": "Charge: %s x %s",
   "tooltip.trtr.charge_sheet.fuel": "Fuel: %s x %s",
   "tooltip.trtr.charge_sheet.blast": "Blast %s s, blow %s s",
@@ -2355,5 +2355,9 @@
   "message.trtr.route_too_long": "A route may be at most %s blocks long",
   "message.trtr.route_not_yours": "Neither end lies in a settlement you manage",
   "message.trtr.well_dry": "No water within %s blocks below the well head",
-  "message.trtr.well_water": "Water at %s blocks"
+  "message.trtr.well_water": "Water at %s blocks",
+  "profession.trtr.chemist": "Chemist",
+  "profession.trtr.electrician": "Electrician",
+  "tooltip.trtr.charge_sheet.device": "Device: %s",
+  "tooltip.trtr.charge_sheet.steps": "%s operations"
 }

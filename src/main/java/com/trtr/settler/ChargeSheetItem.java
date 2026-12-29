@@ -30,6 +30,17 @@ public class ChargeSheetItem extends Item {
             return;
         }
         ChargeSheetRules.Summary summary = sheet.summary();
+        if (sheet.generic()) {
+            // Recorded on some other device: what it uses up, how many operations, how long.
+            ResourceLocation device = ResourceLocation.tryParse(sheet.device());
+            lines.add(Component.translatable("tooltip.trtr.charge_sheet.device", device == null ? Component.literal(sheet.device())
+                    : BuiltInRegistries.BLOCK.get(device).getName()).withStyle(ChatFormatting.GRAY));
+            summary.charge().forEach((item, count) -> lines.add(
+                    Component.translatable("tooltip.trtr.charge_sheet.charge", itemName(item), count).withStyle(ChatFormatting.GRAY)));
+            lines.add(Component.translatable("tooltip.trtr.charge_sheet.steps", sheet.ops().size()).withStyle(ChatFormatting.GRAY));
+            lines.add(Component.translatable("tooltip.trtr.charge_sheet.time", summary.totalSeconds()).withStyle(ChatFormatting.DARK_GRAY));
+            return;
+        }
         summary.charge().forEach((item, count) -> lines.add(
                 Component.translatable("tooltip.trtr.charge_sheet.charge", itemName(item), count).withStyle(ChatFormatting.GRAY)));
         summary.fuel().forEach((item, count) -> lines.add(

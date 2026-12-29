@@ -34,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * 扒渣不要铲子，装料回炉的旧工具不退木柄。"带徒弟"的门槛是文明等级 2（浇出过铜工具）加一张录好的配料单。
  */
-public final class SmelterJob extends Profession {
+public final class SmelterJob extends Profession implements ChargeSheets.Replayer {
     private static final String RUNNING = "running";
     private static final String SECOND = "second";
     private static final String NEXT = "next";
@@ -62,6 +62,16 @@ public final class SmelterJob extends Profession {
         return worker.jobData().getBoolean(RUNNING);
     }
 
+    @Override
+    public boolean replaying(SettlerEntity worker) {
+        return running(worker);
+    }
+
+    @Override
+    public void deviceSecond(SettlerEntity worker, ServerLevel level, BlockPos pos) {
+        furnaceSecond(worker, level, pos);
+    }
+
     private static Predicate<ItemStack> item(String id) {
         return stack -> Store.id(stack).equals(id);
     }
@@ -81,7 +91,7 @@ public final class SmelterJob extends Profession {
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         ChargeSheet sheet = sheetOf(worker);
-        if (sheet == null || !(level.getBlockEntity(station) instanceof CrucibleFurnaceBlockEntity furnace)) return null;
+        if (sheet == null || sheet.generic() || !(level.getBlockEntity(station) instanceof CrucibleFurnaceBlockEntity furnace)) return null;
         if (running(worker)) {
             ChargeSheets.registerReplay(level, station, worker);
             return null; // the furnace clock drives the batch
@@ -172,6 +182,7 @@ public final class SmelterJob extends Profession {
                     if (!slag.isEmpty()) worker.carry(slag);
                 }
             }
+            case CLICK -> { } // sheets recorded on other devices are the chemist's
         }
     }
 
