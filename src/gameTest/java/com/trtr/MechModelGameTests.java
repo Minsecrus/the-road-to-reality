@@ -137,8 +137,8 @@ public class MechModelGameTests {
             helper.assertTrue(!solid(hammer.setValue(MachineBlock.FACING, facing), 8, 2, 8), "Room for the work under the hammer");
             helper.assertTrue(solid(hammer.setValue(MachineBlock.FACING, facing), 8, 12, 8), "The head hangs over the middle");
         }
-        helper.assertTrue(solid(hammer.setValue(MachineBlock.FACING, Direction.NORTH), 2, 5, 12.5)
-                && !solid(hammer.setValue(MachineBlock.FACING, Direction.SOUTH), 2, 5, 12.5), "The posts stand behind the head");
+        helper.assertTrue(solid(hammer.setValue(MachineBlock.FACING, Direction.NORTH), 2, 5, 3.5)
+                && !solid(hammer.setValue(MachineBlock.FACING, Direction.SOUTH), 2, 5, 3.5), "The posts stand behind the head");
         // The feed box and head motion of the shaking table: its north side looks back at the player.
         BlockState table = DressingModule.SHAKING_TABLE.get().defaultBlockState();
         helper.assertTrue(solid(table.setValue(MachineBlock.FACING, Direction.NORTH), 15, 10, 8), "Head motion on the east, facing north");

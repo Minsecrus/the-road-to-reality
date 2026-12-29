@@ -155,7 +155,7 @@ m.disc('y', CENTRE, 10, 15, 16, 'mech_dark_round', Band(DARK, 'y'))
 m.rays('y', CENTRE, -0.5, 0.5, 3.4, 4.4, 13.5, 15, IRON, count=8, along='w')
 m.save()
 facing_states('animal_whim')
-item_from_block('animal_whim', gui=((30, 225, 0), (0, 0, 0), 0.5), scale=0.7)
+item_from_block('animal_whim', gui=((30, 225, 0), (0, 0, 0), 0.45), scale=0.7)
 
 # Paddles dip into the race below: the wheel is larger than its block.
 m = Shape('undershot_wheel', 'mech_wet_boards')
@@ -264,7 +264,7 @@ m.box((5, 8.5, 5), (11, 15, 11), Beam(IRON, 'y'))
 m.box((4.8, 13.2, 4.8), (11.2, 14.2, 11.2), Band(CAST, 'y'), faces={'ends': 'mech_cast_boards'})
 m.box((5.5, 7, 5.5), (10.5, 8.5, 10.5), Beam(IRON, 'y'), faces={'down': 'mech_hammer_face'})
 m.save()
-facing_states('trip_hammer')
+facing_states('trip_hammer', toward_player=True)
 item_from_block('trip_hammer', gui=((20, 215, 0), (0, 0, 0), 0.7))
 
 # Three iron-shod stamps between guide rails, over a stone mortar box full of ore.

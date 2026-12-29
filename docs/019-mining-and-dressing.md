@@ -428,3 +428,14 @@ D 越高，普通采掘越快：采掘速度再乘 `1 + D ÷ 50`。所以一切�
 - `MineDrainage.registerWorking / inflowPerMinute / reading / drainOf`。
 - `MineLighting.extinguish / relight / track`。
 - 本模块在公共类里追加的：`Atmosphere.registerInterceptor / registerSource / take / amountIn / hasGas`，`RockBreak.registerShatterListener`。
+
+### 选矿、井巷与破岩设备的外观
+
+三个模块的 30 种方块由 `scripts/mech_shapes.py` 拼出模型（溜槽、矿臼、池槽是敞口的，鸟笼和安全灯看得见里面），贴图由 `scripts/paint_upgrade_mech_textures.py` 绘制；木轨、燃尽的火把仍用原版的版式，风墙、废石充填、石砌拱仍是整格方块。离线预览用 `scripts/preview_mech_models.py`，未经客户端运行。`MechModelGameTests` 覆盖下面这些行为：
+
+- 通风炉、辘轳、电磁选机、手推车有了朝向 `facing`；炮眼开在下钎的那一面（六个方向）。没有这些属性的旧存档按朝北读入。
+- 木棚梁的正下方是木支柱时（状态 `propped`）垫上木垛，补上梁和柱帽之间的空隙；承载判定没有变。
+- 溜矿槽画成斜槽，一格降一格，摆成台阶就连成一条。
+- 每个方块状态恰好对应一个模型，每个模型的贴图都存在。
+
+分拣台的废石（`waste`）、焙烧垛和通风炉的点燃、安全灯的四档火焰、炮眼的装药和点火都随方块状态换模型。各选矿机里有没有料、手推车里有没有货记在方块实体里，没有同步到方块状态，模型看不出来。

@@ -1,19 +1,19 @@
 {
   "variants": {
     "facing=north": {
-      "model": "trtr:block/trip_hammer"
-    },
-    "facing=east": {
-      "model": "trtr:block/trip_hammer",
-      "y": 90
-    },
-    "facing=south": {
       "model": "trtr:block/trip_hammer",
       "y": 180
     },
-    "facing=west": {
+    "facing=east": {
       "model": "trtr:block/trip_hammer",
       "y": 270
+    },
+    "facing=south": {
+      "model": "trtr:block/trip_hammer"
+    },
+    "facing=west": {
+      "model": "trtr:block/trip_hammer",
+      "y": 90
     }
   }
 }

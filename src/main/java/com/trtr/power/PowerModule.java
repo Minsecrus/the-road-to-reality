@@ -83,9 +83,9 @@ public final class PowerModule {
 
     public static final DeferredBlock<MachineBlock> POWERED_BELLOWS = block("powered_bellows",
             () -> new MachineBlock(wood(), BELLOWS_SHAPE, PoweredBellowsBlockEntity::new));
-    /** 锤头悬在上半格，下半格空着摆工件；立柱在后面。 */
+    /** 锤头悬在上半格，下半格空着摆工件；锤头朝着放下它的玩家，立柱在后面。 */
     public static final DeferredBlock<MachineBlock> TRIP_HAMMER = block("trip_hammer",
-            () -> new MachineBlock(wood(), HAMMER_SHAPE, TripHammerBlockEntity::new));
+            () -> new MachineBlock(wood(), FacingShapes.turnedAround(HAMMER_SHAPE), TripHammerBlockEntity::new));
     public static final DeferredBlock<ProcessorBlock> STAMP_MILL = block("stamp_mill",
             () -> new ProcessorBlock(wood(), ProcessorBlockEntity.Kind.STAMP_MILL));
     public static final DeferredBlock<ProcessorBlock> MILLSTONE = block("millstone",
