@@ -18,6 +18,7 @@ public final class GeoSubstances {
             Map.entry("phosphorus", new Def("P4", 317, 553, 0xe8e2c0, 1.82)),
             Map.entry("silver", new Def("Ag", 1235, 2435, 0xe4e6ea, 10.49)),
             Map.entry("gold", new Def("Au", 1337, 3243, 0xf2c744, 19.3)),
+            Map.entry("platinum", new Def("Pt", 2041, 4098, 0xd2cdbc, 21.45)),
             Map.entry("arsenic", new Def("As", NA, 887, 0x7a7d80, 5.73)),
             Map.entry("graphite", new Def("C", 3800, 4300, 0x33363a, 2.26)),
             Map.entry("cassiterite", new Def("SnO2", 1903, NA, 0x3b2f2a, 6.95)),

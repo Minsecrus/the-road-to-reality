@@ -4,10 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.SynthesisSubstances;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.process.geo.OreType;
 import org.junit.jupiter.api.Test;
 
 /** 后期化学补缺模块（latechem）的规则。 */
@@ -52,5 +55,40 @@ class LateChemRulesTest {
         assertFalse(ContainerRounding.empty(Solution.of(0.2, FluidSubstances.SODIUM_HYDROXIDE, 0.01)),
                 "a few drops of strong lye are still lye");
         assertTrue(ContainerRounding.empty(Solution.EMPTY));
+    }
+
+    // ---- noble-metal trace of sulfide copper ore
+
+    @Test
+    void theNobleTraceFollowsTheCopperThroughDressingRoastingAndRefining() {
+        for (OreType type : new OreType[] {OreType.CHALCOPYRITE, OreType.CHALCOCITE}) {
+            Mixture ore = type.composition(Ores.Grade.MEDIUM);
+            double platinum = ore.amountOf(ElectricSubstances.PLATINUM);
+            assertEquals(0.002, platinum, 1e-12);
+            assertEquals(NobleMetals.trace(ore), ore.amountOf(ElectricSubstances.SILVER) + ore.amountOf(ElectricSubstances.GOLD) + platinum, 1e-12);
+            // Gravity keeps what is heavy: platinum and gold are the heaviest things in the ore.
+            Mixture washed = OreDressing.wash(ore);
+            assertEquals(platinum * OreDressing.HEAVY_KEPT, washed.amountOf(ElectricSubstances.PLATINUM), 1e-12);
+            assertEquals(0.002, Math.round(washed.amountOf(ElectricSubstances.PLATINUM) * 1000) / 1000.0, 1e-12,
+                    "and on the item's composition it is still the same step");
+            // Roasting burns sulfur, not platinum.
+            Mixture calcine = Roasting.fire(washed, 1100).solids();
+            assertEquals(washed.amountOf(ElectricSubstances.PLATINUM), calcine.amountOf(ElectricSubstances.PLATINUM), 1e-12);
+            assertEquals(washed.amountOf(ElectricSubstances.SILVER), calcine.amountOf(ElectricSubstances.SILVER), 1e-12);
+        }
+        // In the refining cell the noble metals take no current and fall as slime, mole for mole.
+        Mixture anode = Mixture.of(293, TRTRSubstances.COPPER, 50).plus(TRTRSubstances.IRON, 0.2)
+                .plus(ElectricSubstances.SILVER, 0.19).plus(ElectricSubstances.GOLD, 0.019).plus(ElectricSubstances.PLATINUM, 0.015);
+        assertTrue(NobleMetals.worthKeeping(anode.scaled(0.2)), "a ten-mole ingot of it carries a recordable trace");
+        assertFalse(NobleMetals.worthKeeping(Mixture.of(293, TRTRSubstances.COPPER, 10)), "plain copper does not");
+        Solution bath = Solution.of(800, Mixture.of(293, FluidSubstances.COPPER_SULFATE, 1.5).plus(FluidSubstances.SULFURIC_ACID, 0.5), 293);
+        Electrolysis.Refining all = Electrolysis.refineCopper(anode, bath, 1000);
+        assertTrue(all.anode().isEmpty());
+        assertEquals(0.015, all.slime().amountOf(ElectricSubstances.PLATINUM), 1e-12);
+        assertEquals(0.019, all.slime().amountOf(ElectricSubstances.GOLD), 1e-12);
+        assertEquals(0.19, all.slime().amountOf(ElectricSubstances.SILVER), 1e-12);
+        assertEquals(0, all.cathode().amountOf(ElectricSubstances.PLATINUM), 1e-12);
+        Plating.Parted parted = Plating.partSlime(all.slime());
+        assertEquals(0.015 * Plating.PLATINUM_RECOVERY, parted.platinum(), 1e-12);
     }
 }

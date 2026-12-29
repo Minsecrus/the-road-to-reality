@@ -1,6 +1,13 @@
 package com.trtr.latechem;
 
+import com.trtr.TRTRItems;
 import com.trtr.TRTRRecipes;
+import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
+import com.trtr.chem.MaterialProperties;
+import com.trtr.process.Crucible;
+import com.trtr.process.NobleMetals;
+import com.trtr.process.Ores;
+import com.trtr.process.geo.OreType;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
@@ -25,6 +32,12 @@ public final class LateChemModule {
 
     public static void init(IEventBus modBus) {
         Compositions.registerDefault(LateChemModule::defaultComposition);
+        // 贵金属痕量跟着铜走：金、铂在坩埚里算金属相（银已由铅银模块登记）；够锭级的铜若带着贵金属，浇出的铜锭记着成分。
+        Crucible.registerMetalPhase(ElectricSubstances.GOLD);
+        Crucible.registerMetalPhase(ElectricSubstances.PLATINUM);
+        CrucibleFurnaceBlockEntity.registerCastResult((shape, poured) -> shape == TRTRItems.CastShape.INGOT
+                && MaterialProperties.isIngotGrade(poured) && NobleMetals.worthKeeping(poured)
+                ? Compositions.with(Items.COPPER_INGOT, poured) : null);
     }
 
     /**
@@ -34,6 +47,8 @@ public final class LateChemModule {
     private static Mixture defaultComposition(ItemStack stack) {
         if (stack.is(Items.IRON_INGOT)) return Workpieces.wroughtIron(Compositions.INGOT_MOL);
         if (stack.is(Items.GOLD_INGOT)) return Mixture.of(Heat.AMBIENT_K, ElectricSubstances.GOLD, Compositions.INGOT_MOL);
+        // 原版粗铜是中品位的辉铜矿：按地质的成分表算（M2 的数加上贵金属痕量），不然中品位矿掉的粗铜没有痕量。
+        if (stack.is(Items.RAW_COPPER)) return OreType.CHALCOCITE.composition(Ores.Grade.MEDIUM);
         return null;
     }
 

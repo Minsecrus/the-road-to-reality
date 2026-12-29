@@ -15,6 +15,17 @@ import com.trtr.fluid.VesselKind;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import com.trtr.block.CrucibleFurnaceBlock;
+import com.trtr.chem.MaterialProperties;
+import com.trtr.crafting.KilnRecipes;
+import com.trtr.electric.CellBlockEntity;
+import com.trtr.electric.ElectricFurnaceBlockEntity;
+import com.trtr.geology.GeoOres;
+import com.trtr.process.OreDressing;
+import com.trtr.process.Ores;
+import com.trtr.process.Plating;
+import com.trtr.process.geo.OreType;
+import com.trtr.synthesis.PlatinumGauzeRecipe;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronChemistry;
 import com.trtr.chem.IronProperties;
@@ -169,6 +180,143 @@ public class LateChemGameTests {
             helper.assertTrue(rack.solution().volumeMb() < 1e-6, "The rack drains: " + rack.solution().volumeMb());
         }
         helper.assertTrue(vat.solution().volumeMb() < 1100, "Three clicks, three buckets");
+        helper.succeed();
+    }
+
+    /**
+     * 铜矿里的贵金属痕量一路跟到阳极泥（docs/030「铂的来源」）：地质掉的黄铜矿块和原版粗铜，敲碎、淘洗、入窑焙烧、
+     * 坩埚熔炼吹净、浇锭、挂进精炼槽，阳极泥进电阻炉，得到一粒铂。每一步用上一步真正给出的物品。
+     */
+    @GameTest(template = "empty")
+    public static void copperOreTraceReachesTheAnodeSlime(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        // Four chunks of chalcopyrite as geology drops them and four of vanilla raw copper (medium chalcocite, no component).
+        List<ItemStack> mined = new java.util.ArrayList<>();
+        for (int i = 0; i < 4; i++) {
+            mined.add(GeoOres.drop(OreType.CHALCOPYRITE, Ores.Grade.MEDIUM));
+            mined.add(GeoOres.drop(OreType.CHALCOCITE, Ores.Grade.MEDIUM));
+        }
+        helper.assertTrue(mined.get(1).is(Items.RAW_COPPER) && !mined.get(1).has(TRTRComponents.COMPOSITION.get()), "Plain raw copper");
+        double minedPlatinum = 0;
+        BlockPos furnacePos = new BlockPos(1, 2, 1);
+        helper.setBlock(furnacePos, TRTRBlocks.CRUCIBLE_FURNACE.get());
+        CrucibleFurnaceBlockEntity furnace = helper.getBlockEntity(furnacePos);
+        for (ItemStack chunk : mined) {
+            Mixture ore = Compositions.of(chunk);
+            helper.assertTrue(near(ore.amountOf(ElectricSubstances.PLATINUM), 0.002, 1e-9) && ore.amountOf(ElectricSubstances.GOLD) >= 0.002
+                    && ore.amountOf(ElectricSubstances.SILVER) >= 0.02, "The ore carries its trace: " + ore.asMap());
+            minedPlatinum += ore.amountOf(ElectricSubstances.PLATINUM);
+            // Hammer (HammerItem), sieve (SieveItem), kiln (KilnRecipes): the three steps of M2's dressing by hand.
+            ItemStack crushed = Compositions.with(TRTRItems.CRUSHED_ORE.get(), ore);
+            ItemStack concentrate = Compositions.with(TRTRItems.ORE_CONCENTRATE.get(), OreDressing.wash(Compositions.of(crushed)));
+            helper.assertTrue(KilnRecipes.accepts(concentrate), "Concentrate goes into the kiln");
+            ItemStack calcine = KilnRecipes.result(concentrate, 1100);
+            helper.assertTrue(calcine != null && !Compositions.of(calcine).contains(TRTRSubstances.CHALCOCITE)
+                    && Compositions.of(calcine).amountOf(TRTRSubstances.COPPER_OXIDE) > 5, "Roasted dead: " + Compositions.of(calcine).asMap());
+            helper.assertTrue(near(Compositions.of(calcine).amountOf(ElectricSubstances.PLATINUM), 0.002, 1e-9),
+                    "Washing and roasting leave the platinum with the copper: " + Compositions.of(calcine).asMap());
+            helper.assertTrue(CrucibleFurnaceBlockEntity.chargeable(calcine) && furnace.charge(calcine), "Calcine is charged");
+        }
+        double chargedCopper = furnace.crucible().contents().amountOf(TRTRSubstances.COPPER_OXIDE);
+        for (int i = 0; i < 3; i++) helper.assertTrue(furnace.charge(new ItemStack(Items.CHARCOAL)), "Charcoal as the reductant");
+        for (int i = 0; i < 8; i++) furnace.addFuel(Heat.Fuel.CHARCOAL);
+        furnace.ignite();
+        for (int second = 0; second < 400 && !(furnace.crucible().molten(furnace.temperature())
+                && furnace.crucible().contents().amountOf(TRTRSubstances.COPPER_OXIDE) < 1e-6); second++) {
+            if (second % 4 == 0) furnace.pump();
+            if (furnace.fuelCount() < 4) furnace.addFuel(Heat.Fuel.CHARCOAL);
+            furnace.stepSecond();
+        }
+        Mixture melt = furnace.crucible().metal();
+        helper.assertTrue(furnace.crucible().molten(furnace.temperature()) && melt.amountOf(TRTRSubstances.COPPER) > 0.9 * chargedCopper,
+                "The copper is reduced and molten: " + furnace.crucible().contents().asMap());
+        helper.assertTrue(near(melt.amountOf(ElectricSubstances.PLATINUM), minedPlatinum, 1e-9)
+                && melt.amountOf(ElectricSubstances.GOLD) > 0.018 && melt.amountOf(ElectricSubstances.SILVER) > 0.18,
+                "Silver, gold and platinum are in the metal, not the slag: " + melt.asMap());
+        // Blow the iron out with the lid open until the melt is ingot grade; the noble metals do not burn.
+        helper.getLevel().setBlock(helper.absolutePos(furnacePos), helper.getBlockState(furnacePos).setValue(CrucibleFurnaceBlock.OPEN, true), 3);
+        for (int second = 0; second < 600 && !MaterialProperties.isIngotGrade(furnace.crucible().metal()); second++) {
+            if (second % 4 == 0) furnace.pump();
+            if (furnace.fuelCount() < 4) furnace.addFuel(Heat.Fuel.CHARCOAL);
+            furnace.stepSecond();
+        }
+        melt = furnace.crucible().metal();
+        helper.assertTrue(MaterialProperties.isIngotGrade(melt) && near(melt.amountOf(ElectricSubstances.PLATINUM), minedPlatinum, 1e-9),
+                "Blown clean, platinum still there: " + melt.asMap());
+        List<ItemStack> ingots = new java.util.ArrayList<>();
+        for (int i = 0; i < 20; i++) {
+            if (!furnace.crucible().molten(furnace.temperature())) {
+                for (int second = 0; second < 20; second++) {
+                    if (second % 4 == 0) furnace.pump();
+                    furnace.stepSecond();
+                }
+            }
+            if (!furnace.canCast(TRTRItems.CastShape.INGOT)) break;
+            ingots.add(furnace.cast(TRTRItems.CastShape.INGOT));
+        }
+        double castPlatinum = 0;
+        for (ItemStack ingot : ingots) {
+            helper.assertTrue(ingot.is(Items.COPPER_INGOT) && ingot.has(TRTRComponents.COMPOSITION.get()),
+                    "Ingot-grade copper with a noble trace keeps its composition: " + ingot);
+            helper.assertTrue(CrucibleFurnaceBlockEntity.chargeable(ingot) && ConductorRecipe.isConductorStock(ingot), "and is a copper ingot still");
+            castPlatinum += Compositions.of(ingot).amountOf(ElectricSubstances.PLATINUM);
+        }
+        helper.assertTrue(ingots.size() >= 4 && castPlatinum >= 0.75 * minedPlatinum,
+                ingots.size() + " ingots carry " + castPlatinum + " of " + minedPlatinum + " mol platinum");
+        // Copper without a trace still casts the plain, stackable ingot.
+        furnace.crucible().dump();
+        for (int i = 0; i < 3; i++) furnace.charge(new ItemStack(Items.COPPER_INGOT));
+        for (int second = 0; second < 60 && !furnace.canCast(TRTRItems.CastShape.INGOT); second++) {
+            if (second % 4 == 0) furnace.pump();
+            furnace.stepSecond();
+        }
+        helper.assertTrue(ItemStack.isSameItemSameComponents(furnace.cast(TRTRItems.CastShape.INGOT), new ItemStack(Items.COPPER_INGOT)),
+                "Plain copper casts a plain ingot");
+
+        // The refining cell: every ingot hangs as the anode; what is nobler than copper falls as slime.
+        BlockPos tankPos = new BlockPos(4, 2, 1);
+        BlockPos cellPos = tankPos.above();
+        helper.setBlock(tankPos, FluidModule.block(VesselKind.LEAD_TANK));
+        VesselBlockEntity tank = helper.getBlockEntity(tankPos);
+        // A strong bath: the iron left in crucible copper uses up the bath's copper as it dissolves.
+        tank.setSolution(Solution.of(800, IntegrationGameTests.mix(FluidSubstances.COPPER_SULFATE, 1.5, FluidSubstances.SULFURIC_ACID, 0.5), K));
+        helper.setBlock(cellPos, ElectricModule.COPPER_REFINING_CELL.get());
+        CellBlockEntity cell = helper.getBlockEntity(cellPos);
+        double anodeMol = 0;
+        for (ItemStack ingot : ingots) {
+            anodeMol += Compositions.of(ingot).totalMoles();
+            helper.assertTrue(cell.wants(ingot) && use(helper, player, ingot, cellPos).isEmpty(), "An ingot hangs as the anode");
+        }
+        helper.assertTrue(near(cell.anode().totalMoles(), anodeMol, 1e-6) && cell.ready(), "Anode and electrolyte: ready");
+        for (int i = 0; i < 3000 && cell.anode().totalMoles() > 1e-6; i++) cell.electrolyse(1000, 1);
+        helper.assertTrue(cell.anode().totalMoles() <= 1e-6, "The anode is eaten: " + cell.anode().asMap());
+        helper.assertTrue(near(cell.slime().amountOf(ElectricSubstances.PLATINUM), castPlatinum, 1e-6)
+                && cell.slime().amountOf(TRTRSubstances.COPPER) < 1e-9, "All the platinum is in the slime: " + cell.slime().asMap());
+        use(helper, player, ItemStack.EMPTY, cellPos);
+        ItemStack slime = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (player.getInventory().getItem(slot).is(ElectricModule.ANODE_SLIME.get())) slime = player.getInventory().removeItemNoUpdate(slot);
+        }
+        helper.assertTrue(!slime.isEmpty() && near(Compositions.of(slime).amountOf(ElectricSubstances.PLATINUM), castPlatinum, 6e-4),
+                "Anode slime with the platinum in it: " + slime.getComponentsPatch());
+
+        // The resistance furnace parts it: a button of silver, one of gold, one of platinum.
+        BlockPos partingPos = new BlockPos(6, 2, 1);
+        helper.setBlock(partingPos, ElectricModule.RESISTANCE_FURNACE.get());
+        ElectricFurnaceBlockEntity parting = helper.getBlockEntity(partingPos);
+        helper.assertTrue(parting.insert(slime), "Slime into the furnace");
+        parting.setOn(true);
+        for (int i = 0; i < 400 && !parting.inputs().isEmpty(); i++) {
+            parting.supply(1.0);
+            parting.stepSecond();
+        }
+        List<ItemStack> buttons = parting.tap();
+        double platinum = buttons.stream().filter(PlatinumGauzeRecipe::isPlatinum)
+                .mapToDouble(button -> Compositions.of(button).amountOf(ElectricSubstances.PLATINUM)).sum();
+        helper.assertTrue(near(platinum, castPlatinum * Plating.PLATINUM_RECOVERY, 1.5e-3) && platinum >= 0.009,
+                "A platinum button from ore that was only ever copper ore: " + platinum + " mol of " + minedPlatinum + " mined");
+        helper.assertTrue(buttons.stream().anyMatch(button -> Compositions.of(button).amountOf(ElectricSubstances.GOLD) > 0.01)
+                && buttons.stream().anyMatch(button -> Compositions.of(button).amountOf(ElectricSubstances.SILVER) > 0.1), "and gold and silver beside it");
         helper.succeed();
     }
 }

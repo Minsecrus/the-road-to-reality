@@ -53,7 +53,32 @@ class OreTypeTest {
             assertEquals(expected.amountOf(TRTRSubstances.SILICA), mol(OreType.MALACHITE, grade, "silica"), 1e-9);
         }
         Mixture raw = Ores.chalcocite();
-        assertEquals(raw.totalMoles(), OreType.CHALCOCITE.composition(Ores.Grade.MEDIUM).totalMoles(), 1e-9);
+        // The geology table adds the noble-metal trace of sulfide copper ore (silver, gold, platinum) to the M2 numbers.
+        Mixture ore = OreType.CHALCOCITE.composition(Ores.Grade.MEDIUM);
+        for (var entry : raw.asMap().entrySet()) {
+            assertEquals(entry.getValue(), ore.amountOf(entry.getKey()), 1e-9, entry.getKey().id());
+        }
+        double trace = mol(OreType.CHALCOCITE, Ores.Grade.MEDIUM, "silver") + mol(OreType.CHALCOCITE, Ores.Grade.MEDIUM, "gold")
+                + mol(OreType.CHALCOCITE, Ores.Grade.MEDIUM, "platinum");
+        assertEquals(raw.totalMoles() + trace, ore.totalMoles(), 1e-9);
+    }
+
+    @Test
+    void sulfideCopperOresCarryANobleMetalTraceAtEveryGrade() {
+        for (OreType type : new OreType[] {OreType.CHALCOCITE, OreType.CHALCOPYRITE}) {
+            for (Ores.Grade grade : Ores.Grade.values()) {
+                double silver = mol(type, grade, "silver");
+                double gold = mol(type, grade, "gold");
+                double platinum = mol(type, grade, "platinum");
+                assertTrue(platinum >= 0.002 && gold >= platinum && silver >= 5 * gold,
+                        type + " " + grade + ": mostly silver, a little gold, less platinum");
+                assertTrue(silver + gold + platinum < 0.05, "a trace, not an ore of them");
+                assertEquals(mol(type, Ores.Grade.MEDIUM, "platinum"), platinum, 1e-12, "the trace does not follow the grade");
+            }
+        }
+        // The oxidised cap carries none: malachite is what the M2 tables say it is.
+        assertEquals(0, mol(OreType.MALACHITE, Ores.Grade.MEDIUM, "platinum"), 1e-12);
+        assertEquals(0, mol(OreType.GOSSAN, Ores.Grade.MEDIUM, "platinum"), 1e-12);
     }
 
     @Test
