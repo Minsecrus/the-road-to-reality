@@ -32,7 +32,7 @@
 
 ## 验证缺口
 
-- [ ] 真实世界生成没有跑过（测试世界是超平坦）。需要一次真实存档的生成检查。
+- [x] 真实世界生成没有跑过（测试世界是超平坦）。需要一次真实存档的生成检查。——已做：`./gradlew.bat runWorldgenCheck`，结果与遗留偏差见 `docs/031-worldgen-verification.md`。
 - [ ] 客户端没有启动过：界面、渲染、按键、贴图效果均未经运行验证。
 - [ ] `RockBreakGameTests` 的两个顶板测试偶发失败过一次（装了联动模组的那次运行），原因未明。
 - [ ] `runGameTestServer` 在服务端启动失败时仍报告构建成功；判断是否通过只看日志里的 “All N required tests passed”。

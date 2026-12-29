@@ -75,6 +75,7 @@ public final class WorldgenCheck {
     private static final int CENSUS_RADIUS = Integer.getInteger("trtr.worldgenCheck.census", 4000);
     private static final int TIMEOUT_MINUTES = Integer.getInteger("trtr.worldgenCheck.timeoutMinutes", 45);
     private static final int PROBE_HALF = 40;
+    private static final int COPPER_VEINS = 5;
     private static final int ROWS_PER_BATCH = 4;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("trtr_worldgen_check", Comparator.comparingLong(ChunkPos::toLong));
     private static final String[] VANILLA_KEPT = {"redstone_ore", "lapis_ore", "diamond_ore", "emerald_ore"};
@@ -712,6 +713,29 @@ public final class WorldgenCheck {
                 probeGenNanos += generate(batch, probeTally);
                 probeChunks += batch.size();
                 LOGGER.info("TRTR worldgen check: probed {} at {},{} ({} chunks)", type.id(), nearest.x(), nearest.z(), batch.size());
+            }
+            // 铜脉的分带是重点：不管主区域里有几条，再探查最近的几条，凑够 COPPER_VEINS 条
+            DepositType veinType = world.field().type("trtr:copper_vein");
+            if (veinType != null) {
+                List<DepositInstance> veins = new ArrayList<>(world.field().within(veinType, spawn.getX(), spawn.getZ(), 4000));
+                veins.sort(Comparator.comparingDouble(vein -> Math.hypot(vein.x() - spawn.getX(), vein.z() - spawn.getZ())));
+                int scanned = 0;
+                for (DepositInstance vein : veins) {
+                    Dep known = deps.get(veinType.id() + "@" + vein.x() + "," + vein.z());
+                    if (known == null || !known.centreScanned) {
+                        if (scanned >= COPPER_VEINS) break;
+                        List<ChunkPos> batch = new ArrayList<>();
+                        for (int cx = (vein.x() - PROBE_HALF) >> 4; cx <= (vein.x() + PROBE_HALF) >> 4; cx++) {
+                            for (int cz = (vein.z() - PROBE_HALF) >> 4; cz <= (vein.z() + PROBE_HALF) >> 4; cz++) {
+                                if (cx >= minChunkX && cx <= maxChunkX && cz >= minChunkZ && cz <= maxChunkZ) continue;
+                                batch.add(new ChunkPos(cx, cz));
+                            }
+                        }
+                        probeGenNanos += generate(batch, probeTally);
+                        probeChunks += batch.size();
+                    }
+                    scanned++;
+                }
             }
             if (main.limestoneProvinceCells < 10_000) {
                 BlockPos found = null;
