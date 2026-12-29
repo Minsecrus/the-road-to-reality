@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "K"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:punch",
+    "count": 1
+  }
+}

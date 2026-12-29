@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "BT"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "T": {
+      "item": "trtr:tempered_clay"
+    }
+  },
+  "result": {
+    "id": "trtr:carburising_box",
+    "count": 1
+  }
+}

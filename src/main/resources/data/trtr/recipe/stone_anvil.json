@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:granite"
+    }
+  },
+  "result": {
+    "id": "trtr:stone_anvil",
+    "count": 1
+  }
+}

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "trtr:copper_pickaxe"
+    "trtr:copper_pickaxe",
+    "trtr:iron_pickaxe"
   ]
 }

@@ -1,0 +1,76 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/stone_anvil_side",
+    "side": "trtr:block/stone_anvil_side",
+    "top": "trtr:block/stone_anvil_top",
+    "piece": "trtr:block/workpiece"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0,
+        1
+      ],
+      "to": [
+        15,
+        12,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#side"
+        },
+        "south": {
+          "texture": "#side"
+        },
+        "east": {
+          "texture": "#side"
+        },
+        "west": {
+          "texture": "#side"
+        },
+        "up": {
+          "texture": "#top"
+        },
+        "down": {
+          "texture": "#top",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        12,
+        7
+      ],
+      "to": [
+        12,
+        13,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#piece"
+        },
+        "south": {
+          "texture": "#piece"
+        },
+        "east": {
+          "texture": "#piece"
+        },
+        "west": {
+          "texture": "#piece"
+        },
+        "up": {
+          "texture": "#piece"
+        },
+        "down": {
+          "texture": "#piece"
+        }
+      }
+    }
+  ]
+}

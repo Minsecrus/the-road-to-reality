@@ -4,6 +4,10 @@
     "trtr:soft_rock",
     "trtr:malachite_ore",
     "trtr:kiln",
-    "trtr:crucible_furnace"
+    "trtr:crucible_furnace",
+    "trtr:forge_hearth",
+    "trtr:stone_anvil",
+    "trtr:iron_anvil",
+    "trtr:quench_oil"
   ]
 }
