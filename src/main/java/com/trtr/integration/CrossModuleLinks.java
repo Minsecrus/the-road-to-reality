@@ -24,6 +24,10 @@ public final class CrossModuleLinks {
 
     /** 淘砂时一份重砂的量，mol：砂锡沿用青铜模块的一份（5 mol 锡石），别的重矿物 0.5 mol 连同等量的石英。 */
     public static final double PLACER_LOT_MOL = 0.5;
+    /** 一粒砂铂的量，mol（约 2 g）；五粒够织一张铂网。 */
+    public static final double PLACER_PLATINUM_MOL = 0.01;
+    /** 这一筛每 mol 铬铁矿重砂带出一粒砂铂的概率。 */
+    public static final double PLACER_PLATINUM_PER_CHROMITE_MOL = 0.05;
 
     /**
      * 筛子淘河砂的产出（docs/015 找矿）：地质模块按上游矿床给出这一筛的重砂成分（Prospecting.panSample），
@@ -33,6 +37,12 @@ public final class CrossModuleLinks {
     public static net.minecraft.world.item.ItemStack panPlacer(net.minecraft.server.level.ServerLevel level,
             net.minecraft.core.BlockPos water, net.minecraft.util.RandomSource random) {
         com.trtr.chem.Mixture sample = com.trtr.geology.Prospecting.panSample(level, water, random);
+        // 砂铂（docs/015 金、铂）：与铬铁矿同区，更罕见。铬铁矿重砂里偶尔有一粒自然铂，是阳极泥之外铂的另一个来源。
+        double chromite = sample.amountOf(com.trtr.process.geo.GeoSubstances.get("chromite"));
+        if (chromite > 0 && random.nextDouble() < chromite * PLACER_PLATINUM_PER_CHROMITE_MOL) {
+            return com.trtr.electric.ElectricModule.metal(com.trtr.chem.Mixture.of(com.trtr.chem.Heat.AMBIENT_K,
+                    com.trtr.chem.ElectricSubstances.PLATINUM, PLACER_PLATINUM_MOL));
+        }
         for (var entry : sample.asMap().entrySet()) {
             com.trtr.chem.Substance mineral = entry.getKey();
             if (mineral == com.trtr.chem.TRTRSubstances.SILICA) continue;

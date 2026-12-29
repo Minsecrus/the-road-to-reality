@@ -655,6 +655,26 @@ public class IntegrationGameTests {
         helper.assertTrue(heavy.is(TRTRItems.ORE_CONCENTRATE.get()) && near(Compositions.of(heavy).amountOf(mineral),
                 com.trtr.integration.CrossModuleLinks.PLACER_LOT_MOL, 1e-9), other.placerMineral() + " comes out as a concentrate: " + heavy);
         helper.assertTrue(com.trtr.dressing.Grains.isMaterial(heavy), "which the dressing chain takes on");
+
+        // Placer platinum: rare grains in the chromite sand below chromite pods; five of them weave a gauze.
+        BlockPos chromiteLode = new BlockPos(57_000, 0, 49_000);
+        field.addForced(com.trtr.process.geo.DepositInstance.create(com.trtr.geology.DepositLoader.type("trtr:chromite_pods"), 3,
+                chromiteLode.getX(), 80, chromiteLode.getZ()));
+        List<ItemStack> grains = new ArrayList<>();
+        int pans = 0;
+        for (; pans < 60_000 && grains.size() < 5; pans++) {
+            ItemStack found = sampler.pan(level, new BlockPos(chromiteLode.getX() + 20, 70, chromiteLode.getZ()), random);
+            if (PlatinumGauzeRecipe.isPlatinum(found)) grains.add(found);
+        }
+        helper.assertTrue(grains.size() == 5 && pans > 200, "Five grains of platinum, and not quickly: " + grains.size() + " in " + pans + " pans");
+        List<ItemStack> table = new ArrayList<>(grains);
+        table.add(ItemStack.EMPTY);
+        ItemStack gauze = crafted(helper, CraftingInput.of(3, 2, table), "placer platinum");
+        helper.assertTrue(gauze.is(SynthesisModule.PLATINUM_GAUZE.get()), "Five grains weave a gauze");
+        for (int pan = 0; pan < 3000; pan++) {
+            helper.assertTrue(!PlatinumGauzeRecipe.isPlatinum(sampler.pan(level, new BlockPos(tinLode.getX() + 30, 70, tinLode.getZ()), random)),
+                    "No platinum in tin sand");
+        }
         helper.succeed();
     }
 
@@ -1014,5 +1034,11 @@ public class IntegrationGameTests {
                 wire.copy(), iron.copy(), new ItemStack(Items.COPPER_INGOT), iron.copy())), "dynamo");
         helper.assertTrue(dynamo.is(ElectricModule.DYNAMO.asItem()), "Frame, windings and the bearing make a dynamo");
         helper.succeed();
+    }
+
+    /** 主线从燧石走到铝：每一处交接，上一个模块的产物下一个模块真的收。步骤见 ProgressionSmoke。 */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void theMainLineRunsFromFlintToAluminium(GameTestHelper helper) {
+        ProgressionSmoke.run(helper);
     }
 }

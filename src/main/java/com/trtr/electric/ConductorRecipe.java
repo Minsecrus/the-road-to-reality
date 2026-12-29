@@ -55,14 +55,42 @@ public class ConductorRecipe extends CustomRecipe {
         return stack;
     }
 
+    /**
+     * 每段导体分到的金属：按比例分，再照成分表的精度（0.001 mol）取整。主金属之外的杂质向下取整，零头归主金属——
+     * 四舍五入会把电解铜锭里万分之几的铁在每段线上进成 0.001 mol，拉出的线反而不如锭纯，电解就白做了。
+     */
+    static Mixture share(Mixture stock, double factor) {
+        Mixture scaled = stock.scaled(factor);
+        com.trtr.chem.Substance main = null;
+        double most = 0;
+        for (var entry : scaled.asMap().entrySet()) {
+            if (entry.getValue() > most) {
+                most = entry.getValue();
+                main = entry.getKey();
+            }
+        }
+        if (main == null) return scaled;
+        Mixture each = Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+        double minor = 0;
+        for (var entry : scaled.asMap().entrySet()) {
+            if (entry.getKey() == main) continue;
+            double kept = Math.floor(entry.getValue() * 1000.0 + 1e-6) / 1000.0;
+            if (kept > 0) {
+                each = each.plus(entry.getKey(), kept);
+                minor += kept;
+            }
+        }
+        return each.plus(main, scaled.totalMoles() - minor);
+    }
+
     /** 一块金属拉出的导线。 */
     public static ItemStack wires(ItemStack stock) {
-        return make(ElectricModule.OVERHEAD_WIRE, WIRES, Compositions.of(stock).scaled(1.0 / WIRES));
+        return make(ElectricModule.OVERHEAD_WIRE, WIRES, share(Compositions.of(stock), 1.0 / WIRES));
     }
 
     /** 三块金属打出的母线。 */
     public static ItemStack busbars(ItemStack stock) {
-        return make(ElectricModule.BUSBAR, BUSBARS, Compositions.of(stock).scaled((double) BUSBAR_METAL / BUSBARS));
+        return make(ElectricModule.BUSBAR, BUSBARS, share(Compositions.of(stock), (double) BUSBAR_METAL / BUSBARS));
     }
 
     private static ItemStack result(CraftingInput input) {

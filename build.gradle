@@ -73,7 +73,20 @@ tasks.withType(JavaCompile).configureEach {
 // Game tests must not depend on a world left over from an earlier run: day-based rules (rations,
 // drying, curing) would otherwise see whatever time the saved world had reached.
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
-    doFirst { delete file('run/m0-gametest/world') }
+    doFirst {
+        delete file('run/m0-gametest/world')
+        // The verdict below is read from this log: an old one must not vouch for a server that never started.
+        delete file('run/m0-gametest/logs/latest.log')
+    }
+    // A server that fails to start can still end this task "successfully" without running a single test. The only
+    // proof of a pass is the server's own line "All N required tests passed": no such line, no successful build.
+    doLast {
+        def log = file('run/m0-gametest/logs/latest.log')
+        def passed = log.exists() && log.readLines('UTF-8').any { it =~ /All [1-9]\d* required tests passed/ }
+        if (!passed) {
+            throw new GradleException("Game tests did not report 'All N required tests passed' (see ${log}); the server may not have started.")
+        }
+    }
 }
 
 // Optional integrations: one self-contained script per mod under gradle/compat.

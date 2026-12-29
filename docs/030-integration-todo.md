@@ -28,24 +28,24 @@
 ## 需要决定
 
 - [x] 红石、青金石、钻石、绿宝石保持原版生成（已从移除列表中拿掉）。
-- [ ] 012 青铜表与 017 公式不一致处已按 017 实现并改了 012；013 回火硬度同理按 017。
+- [ ] 012 青铜表与 017 公式不一致处已按 017 实现并改了 012；013 回火硬度同理按 017。——没有待办：实现和文档都已按 017；留着只为记录这个决定，等用户确认后划掉。
 
 ## 验证缺口
 
-- [ ] 真实世界生成没有跑过（测试世界是超平坦）。需要一次真实存档的生成检查。
-- [ ] 客户端没有启动过：界面、渲染、按键、贴图效果均未经运行验证。
-- [ ] `RockBreakGameTests` 的两个顶板测试偶发失败过一次（装了联动模组的那次运行），原因未明。
-- [ ] `runGameTestServer` 在服务端启动失败时仍报告构建成功；判断是否通过只看日志里的 “All N required tests passed”。
+- [ ] 真实世界生成没有跑过（测试世界是超平坦）。需要一次真实存档的生成检查。——部分有了：`GeologyGameTests.geologyFeatureReplacesStoneAndRealTerrainChunksGetRockAndOre` 用真实的主世界噪声生成器生成几个区块，核对岩石、矿石、原版矿石特征已移除和每区块耗时。还缺的是一次完整存档的生成检查（出生点修正、矿床密度、地表迹象要人去看），无头环境做不了。
+- [ ] 客户端没有启动过：界面、渲染、按键、贴图效果均未经运行验证。——仍然没有（规则禁止在这台机器上启动客户端）。集成新增的客户端可见内容同样未经运行：`coal_tar_pitch` 没有贴图，新的提示文字、机床装刀、镀层容器的外观都没看过。
+- [ ] `RockBreakGameTests` 的两个顶板测试偶发失败过一次（装了联动模组的那次运行），原因未明。——集成期间跑了四十多轮完整测试，没有再出现；原因仍未明。
+- [x] `runGameTestServer` 在服务端启动失败时仍报告构建成功；判断是否通过只看日志里的 “All N required tests passed”。——`build.gradle` 给这个任务加了收尾检查：运行前删掉旧的 `latest.log`，运行后日志里没有 "All N required tests passed"（N ≥ 1）就让构建失败。正常通过的路径验证过；"服务端起不来"那条路径没有专门去触发。
 
 ## 合并 M3b～M4 之后新增
 
 ### 接线
 - [x] 退役替身：`coke_standin`（synthesis）改用 `trtr:coke`；`ground_bearing`（electric）改用 ironworks 的 `bearing`、`valve_gear`；`pitch_standin` 由副产焦炉的煤焦油给出真正的沥青。——三个替身已删；焦油在冷凝器下的容器里沉底，空手刮出 `coal_tar_pitch`（每块 1 mol 焦油，`VesselBlockEntity.registerSolidForm`）（`cokeOvenTarBecomesThePitchThatBindsTheAnode`、`theDynamoTakesTheGroundBearing`）。
-- [ ] 铂的来源：电解模块的阳极泥出铂，填进 `trtr:materials/platinum`，使 `platinum_gauze` 可在生存模式制作。
+- [ ] 铂的来源：电解模块的阳极泥出铂，填进 `trtr:materials/platinum`，使 `platinum_gauze` 可在生存模式制作。——铂网改为按成分织：`PlatinumGauzeRecipe` 收以铂为主的 `metal_button`，合计够 0.05 mol 出一张网，不够的并成一粒，多的留在格子里；`materials/platinum` 标签取消（`anodeSlimePlatinumIsWovenIntoTheBurnerGauze`）。来源有两个：电阻炉从阳极泥里分出的铂粒；铬铁矿下游的河砂偶尔淘出一粒砂铂（0.01 mol，015"砂铂"，`panningFollowsTheDepositsUpstream`）。还缺的一环：没有哪种铜矿的成分里带铂，所以生存模式里阳极泥实际不含铂——要在地质的矿石成分表里给硫化铜矿加贵金属痕量，并确认它一路留在粗铜里，这会动到多处按成分断言的测试，没有做。
 - [x] 合金钢锭（synthesis）接入锻造模块的工具头与组装；高速钢的 ×3 切削速度接入 ironworks 的机床。——合金钢锭放进锻炉成条料（`Workpieces.registerStockSource`），`Workpieces.hardness/toughness` 加合金项；机床可装凿头当刀，高速钢 ×3（`alloySteelIngotsForgeIntoToolsAndCutters`）。
 - [x] 电镀组件 `trtr:plating` 接入流体容器的腐蚀判定。——铁槽、铅槽带着镀层放下和拆起；镀层挡得住的内容物不腐蚀，挡不住的先吃掉镀层（`platedTanksResistWhatTheCoatResists`）。
-- [ ] 流体管道接入 synthesis、electric、ironworks 的设备（现在多靠手持容器）。
-- [ ] 转炉接受冷生铁重熔；蒸汽机的调速器与自动给水。
+- [ ] 流体管道接入 synthesis、electric、ironworks 的设备（现在多靠手持容器）。——未做：三个模块十几种设备各有自己的进出液方式，逐台接管道是一个模块的工作量，不是接线；这次只把泵接上了机械网络、湿法选矿接上了供水。
+- [ ] 转炉接受冷生铁重熔；蒸汽机的调速器与自动给水。——未做：都是新玩法（冷料重熔的热平衡、调速器、给水泵），不是模块之间的接线。
 - [ ] 移民：补矿工、锻工、石匠等职业；污染进入满意度（`Pollution.at`）；一氧化碳与铅烟对居民生效（`Toxicity`、`MineAtmosphere`）。——后两条已做：聚落中心区块污染超标当天 −20；居民每秒走 `Atmosphere.afflict`（CO、SO₂、Cl₂）、井下缺氧、`Fumes.exposure` 的铅负荷，出症状当天也按污染扣（`settlersSufferPollutionGasAndLeadFumes`）。新职业没做：每个职业是一整套找料、干活、交货的行为，不是接线，留给移民模块。
 - [x] 地质的 `trtr:ore_chunk` 接入选矿标签 `trtr:ore_chunks`：直接加标签会让“看断口”被敲碎动作抢走，需要先区分潜行。——`DressingEvents.hammer` 潜行时让开；`ore_chunk`、粗铁、粗金进了标签，颚式破碎机和石碾都收（`geologyOreChunksEnterTheDressingChainAndSneakStillAssays`）。
 - [x] `lime_slaking` 在石灰模块与流体模块各定义了一次，条件不同，合并成一条。——只留 `LimeChemistry.LIME_SLAKING`（<700 K），水溶液注册表登记的是同一个对象（`limeSlakingIsOneReaction`）。
@@ -59,5 +59,14 @@
 - [x] `docs/014` 电解表：钠每 10 mol 耗电应为 6.75 MJ（原表 13.5 MJ 对应的是 20 mol），改正。——表和实现状态里的说明都改了；`docs/023` 实施顺序表的状态一列也按各文档的实现状态重填了。
 
 ### 验证缺口
-- [ ] `tailingsThrownInWater…` 偶发失败（约三次一次，数值恒为 7.19 对 9.2）。测试已改为只执行一次并报告首个失败，改后连续六轮通过，但根因未确认。
-- [ ] JEI、EMI、Jade 插件只经编译验证；装上三个模组的无头运行里，Jade 的一个数据包使知识模块的 7 个测试失败，说明同装时有真实冲突待查。
+- [x] `tailingsThrownInWater…` 偶发失败（约三次一次，数值恒为 7.19 对 9.2）。测试已改为只执行一次并报告首个失败，改后连续六轮通过，但根因未确认。——根因找到了（集成时又出现一次，"expected 9.2, got 9.0"）：尾矿在物品实体 `tickCount` 到 20 的那一刻被冲走；同一个服务器刻里方块实体排在实体之后，测试场地里那座尾矿池每逢 `gameTime % 20 == 0` 自己走一步、从本区块取走 0.2。测试恰好在这样的刻把尾矿扔下水，断言时就少 0.2（旧版断言每刻重试、每次又调一次 `pond.stepSecond()`，所以差到 7.19）。扔下水的刻由前面测试的耗时决定，所以时有时无。测试现在把这段时间里池子自己处理掉的量（`pond.treated()` 的增量）算进去；规则没有改。
+- [ ] JEI、EMI、Jade 插件只经编译验证；装上三个模组的无头运行里，Jade 的一个数据包使知识模块的 7 个测试失败，说明同装时有真实冲突待查。——只读代码查了那 7 条失败：`helper.makeMockServerPlayerInLevel()` 的模拟玩家会走登录事件，但它的连接没有经过配置阶段，没有协商过任何自定义通道；Jade 在登录事件里向它发 `jade:server_ping_v1`，NeoForge 的 `NetworkRegistry.checkPacket` 对未协商的通道直接抛 "Payload … may not be sent to the client!"，测试因此失败。真实玩家登录时通道已协商，不会抛。本模组自己的包（`ViewerKnowledgeSync`）发送前查了 `connection.hasChannel`，`TrtrJadePlugin` 本身不发包，所以不是本模组的冲突。`IntegrationGameTests` 里有四条测试也用模拟玩家，装着 Jade 跑同样会失败。客户端显示仍未验证。
+
+## 集成时主线冒烟测试发现的交接问题
+
+`IntegrationGameTests.theMainLineRunsFromFlintToAluminium`（步骤在 `ProgressionSmoke`）从燧石一路走到铝：打制 → 钻木取火 → 柴堆烧炭 → 陶窑 → 坩埚炼铜 → 青铜 → 石灰与砂浆 → 竖炉块炼 → 锻打、渗碳、淬火成钢 → 副产焦炉 → 高炉生铁 → 转炉钢 → 机床磨轴承 → 发电机 → 电解铜 → 拜耳法氧化铝、碳阳极 → 铝。每一步用上一步真正产出的那件物品。走下来发现的问题：
+
+- [x] `minecraft:iron_ingot` 没有来源：约三十条机器配方（动力、选矿、流体、电气）要铁锭，而块炼、锻造、转炉的产物都是 `trtr:wrought_iron_bar`，原版熔炼又关了。——加了一条配方：一根铁条在合成格里修成一块铁锭（各 10 mol）；没有从铁锭回到铁条的路，洗不掉夹渣和含碳。**这是一个玩法决定，请确认**；另一种做法是把那些配方改成收铁条或一个标签。
+- [x] 电解铜拉成导线后反而不纯：阴极铜锭里万分之几的铁，分到 8 段线上每段四舍五入成 0.001 mol，相对电阻从 1.0 变成 1.42。——`ConductorRecipe` 分料时杂质向下取整、零头归主金属。
+- [ ] 木桶把液体全倒进空的滤布架后桶里留 0.01 mB 的残液，下一次右键是把残液倒回去而不是舀。——没有修（疑似 `FluidContent` 取整，未确认）；测试里多点一次。
+- [ ] 铁锭没有默认成分（`Compositions.of(铁锭)` 是空的），所以铁锭拉不成铁线、进不了按成分收料的设备。——没有改：给原版铁锭登记默认成分会影响所有按成分判断的地方，需要单独评估。
