@@ -3,11 +3,14 @@
   "category": "misc",
   "pattern": [
     "LL",
-    "LL"
+    "LD"
   ],
   "key": {
     "L": {
       "item": "trtr:loose_stone"
+    },
+    "D": {
+      "item": "minecraft:dirt"
     }
   },
   "result": {

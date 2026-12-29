@@ -15,7 +15,7 @@ shaped('wooden_rail', ['SP', 'SP'], {'S': 'minecraft:stick', 'P': '#minecraft:pl
 shaped('windlass', ['LL', 'SR'], {'L': '#minecraft:logs', 'S': 'minecraft:stick', 'R': 'rope'})
 shaped('ore_chute', ['PP', 'S '], {'P': '#minecraft:planks', 'S': 'minecraft:stick'}, count=4)
 shaped('wheelbarrow', ['PP', 'KS'], {'P': '#minecraft:planks', 'K': 'wheel_spoke', 'S': 'minecraft:stick'})
-shaped('waste_rock', ['LL', 'LL'], {'L': 'loose_stone'})
+shaped('waste_rock', ['LL', 'LD'], {'L': 'loose_stone', 'D': 'minecraft:dirt'})
 for recipe, ingredient in {
         'ventilation_furnace': 'minecraft:brick', 'mine_fan': 'wooden_gear', 'brattice': 'minecraft:stick',
         'caged_bird': 'wicker_basket', 'copper_gauze': 'minecraft:copper_ingot', 'safety_lamp': 'copper_gauze',

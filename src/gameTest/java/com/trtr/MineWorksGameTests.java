@@ -205,7 +205,10 @@ public class MineWorksGameTests {
         for (int y = 1; y <= 2; y++) {
             for (int z = 2; z <= 4; z++) helper.setBlock(new BlockPos(4, y, z), MineWorksModule.BRATTICE.get());
         }
-        helper.assertTrue(space.rescan() && space.openings() == 1 && space.volume() == 12, "Each side of the brattice is its own space");
+        boolean split = space.rescan();
+        // twelve blocks of heading on either side, plus the hole through the wall
+        helper.assertTrue(split && space.openings() == 1 && space.volume() == 13,
+                "Each side of the brattice is its own space: " + split + " / " + space.openings() + " / " + space.volume());
         helper.succeed();
     }
 
@@ -302,9 +305,11 @@ public class MineWorksGameTests {
         helper.setBlock(new BlockPos(1, 1, 2), Blocks.AIR);
         helper.setBlock(new BlockPos(5, 2, 2), Blocks.AIR);
         helper.assertTrue(space.rescan() && space.openings() == 2 && space.heightDifference() == 1, "Opened at both ends");
-        helper.assertTrue(near(space.methaneFraction(), sealed, 0.002), "The gas stays with the space when it is opened");
+        // the two holes through the walls are part of the space now: the same gas in 8 blocks instead of 6
+        helper.assertTrue(space.volume() == 8 && near(space.methaneFraction(), sealed * 6 / 8, 0.001),
+                "The gas stays with the space when it is opened: " + sealed + " -> " + space.methaneFraction());
         for (int i = 0; i < 600; i++) space.step();
-        helper.assertTrue(space.methaneFraction() < sealed * 0.6, "The draught keeps it down: " + sealed + " -> " + space.methaneFraction());
+        helper.assertTrue(space.methaneFraction() < sealed * 0.5, "The draught keeps it down: " + sealed + " -> " + space.methaneFraction());
         helper.succeed();
     }
 
@@ -375,10 +380,13 @@ public class MineWorksGameTests {
         helper.assertTrue(MineDrainage.inflowPerMinute(level, center) == 0, "Solid rock makes no water");
         for (BlockPos cell : heading) {
             helper.setBlock(cell, Blocks.AIR);
-            helper.assertTrue(MineDrainage.registerWorking(level, helper.absolutePos(cell)), "Within 12 blocks of water: below the water table");
+            helper.assertTrue(MineDrainage.registerWorking(level, helper.absolutePos(cell)), "Below sea level or beside water: below the water table");
         }
-        // two end cells with five rock faces, two middle ones with four: 18 faces at 10 mB a minute
-        helper.assertTrue(near(MineDrainage.inflowPerMinute(level, center), 180, 1e-6), "Inflow: " + MineDrainage.inflowPerMinute(level, center));
+        // two end cells with five rock faces, two middle ones with four: 18 faces at 10 mB a minute, more with depth
+        int depth = Math.max(0, level.getSeaLevel() - center.getY());
+        double expected = com.trtr.process.MineWater.limited(com.trtr.process.MineWater.seepPerMinute(18, depth));
+        helper.assertTrue(near(MineDrainage.inflowPerMinute(level, center), expected, 1e-6),
+                "Inflow: " + MineDrainage.inflowPerMinute(level, center) + ", expected " + expected);
         MineDrainage.Reading reading = MineDrainage.reading(level, center);
         helper.assertTrue(!reading.drained() && reading.head() == 2 && reading.pumpWatts() > 0,
                 "The gauge reads the lift and the pumping power: " + reading);
@@ -482,6 +490,7 @@ public class MineWorksGameTests {
             helper.assertTrue(((MineBlockEntities.ChuteBlockEntity) helper.getBlockEntity(pos)).buffer().getStackInSlot(0).isEmpty(), "Chute empty");
         }
         // with nothing at the foot the ore is tipped out
+        chest.clearContent();
         helper.setBlock(new BlockPos(5, 1, 4), Blocks.AIR);
         helper.setBlock(new BlockPos(5, 0, 4), Blocks.STONE);
         MineBlockEntities.ChuteBlockEntity foot = (MineBlockEntities.ChuteBlockEntity) helper.getBlockEntity(run.get(3));
@@ -656,7 +665,7 @@ public class MineWorksGameTests {
         ItemStack chute = crafted(helper, plank, plank, stick, null);
         helper.assertTrue(chute.is(MineWorksModule.ORE_CHUTE.get().asItem()) && chute.getCount() == 4, "Ore chute");
         helper.assertTrue(crafted(helper, plank, plank, PowerModule.WHEEL_SPOKE.get(), stick).is(MineWorksModule.WHEELBARROW_ITEM.get()), "Wheelbarrow");
-        helper.assertTrue(crafted(helper, stone, stone, stone, stone).is(MineWorksModule.WASTE_ROCK.get().asItem()), "Waste rock");
+        helper.assertTrue(crafted(helper, stone, stone, stone, Items.DIRT).is(MineWorksModule.WASTE_ROCK.get().asItem()), "Waste rock");
 
         BlockState rails = MineWorksModule.WOODEN_RAIL.get().defaultBlockState();
         helper.assertTrue(rails.is(BlockTags.RAILS), "Minecarts run on wooden rails");
