@@ -60,3 +60,26 @@ Real inorganic chemistry and a historically grounded industrial progression, fro
     versionRange = "[2101,)"
     ordering = "AFTER"
     side = "BOTH"
+
+# ---- compat-viewers: optional integrations (docs/028)
+
+[[dependencies.trtr]]
+    modId = "jei"
+    type = "optional"
+    versionRange = "[19.19,)"
+    ordering = "NONE"
+    side = "CLIENT"
+
+[[dependencies.trtr]]
+    modId = "emi"
+    type = "optional"
+    versionRange = "[1.1,)"
+    ordering = "NONE"
+    side = "CLIENT"
+
+[[dependencies.trtr]]
+    modId = "jade"
+    type = "optional"
+    versionRange = "[15,)"
+    ordering = "NONE"
+    side = "BOTH"

@@ -1,0 +1,18 @@
+// EMI (optional, modId "emi"): recipe viewer plugin in com.trtr.compat.emi, found by EMI through @EmiEntrypoint.
+// Compiles against the published "api" classifier jar only. -Ptrtr.viewerRuntime=true puts EMI itself on the
+// run classpath (used for the headless game-test server only; the client is never started from here).
+def emiVersion = '1.1.24+1.21.1'
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'TerraformersMC'; url = 'https://maven.terraformersmc.com/releases/' } }
+        filter { includeGroup 'dev.emi' }
+    }
+}
+
+dependencies {
+    compileOnly("dev.emi:emi-neoforge:${emiVersion}:api") { transitive = false }
+    if (project.findProperty('trtr.viewerRuntime') == 'true') {
+        runtimeOnly("dev.emi:emi-neoforge:${emiVersion}") { transitive = false }
+    }
+}
