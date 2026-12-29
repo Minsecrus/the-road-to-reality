@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "trtr:block/ventilation_furnace_top",
+    "side": "trtr:block/ventilation_furnace"
+  }
+}

@@ -83,6 +83,8 @@
     "trtr:graphite_ore",
     "trtr:lignite_seam",
     "trtr:bituminous_coal_seam",
-    "trtr:anthracite_seam"
+    "trtr:anthracite_seam",
+    "trtr:ventilation_furnace",
+    "trtr:safety_lamp"
   ]
 }

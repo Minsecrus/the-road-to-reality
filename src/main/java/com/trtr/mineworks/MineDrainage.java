@@ -1,0 +1,282 @@
+package com.trtr.mineworks;
+
+import java.util.ArrayDeque;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+import com.trtr.process.MineWater;
+import com.trtr.rockbreak.RockBreak;
+import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongArrayList;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/**
+ * 井下渗水（docs/019「排水」）。玩家挖掉（或震碎）地下水位以下的岩石时，那一格登记为采空区；
+ * 玩家附近的采空区按暴露的岩面渗水，攒够一桶就在连通空间的最低处放一格真的水。
+ * 连通空间有不高于那一格的露天出口（排水平硐）时水自己流走，不放。回填了的格子不再渗。
+ * 开销：只算玩家 24 格内的采空区；找最低处的洪泛上限 2048 格、48 格以内，结果缓存 5 秒；每 2 秒最多放一格水。
+ */
+public final class MineDrainage {
+    public static final int PLAYER_RANGE = 24;
+    public static final int MAX_WORKINGS = 4096;
+    private static final int FLOOD_LIMIT = 2048;
+    private static final int FLOOD_RANGE = 48;
+    private static final int CACHE_TICKS = 100;
+    private static final int PLACE_INTERVAL = 40;
+    private static final int NO_OUTLET = Integer.MAX_VALUE;
+
+    /** 一处连通空间的排水情况。 */
+    public record Drain(LongOpenHashSet cells, int outletY, int sumpY, long computedAt) {
+        /** 有没有通到露天的出口。 */
+        public boolean hasOutlet() {
+            return outletY != NO_OUTLET;
+        }
+    }
+
+    /** 水位标尺的读数。 */
+    public record Reading(double inflowMbPerMinute, int head, double pumpWatts, boolean drained) {}
+
+    private static final class State {
+        double pendingMb;
+        long placedAt = Long.MIN_VALUE / 2;
+        final Long2ObjectOpenHashMap<Drain> drains = new Long2ObjectOpenHashMap<>();
+    }
+
+    private static final Map<ServerLevel, State> STATES = new WeakHashMap<>();
+
+    private static State state(ServerLevel level) {
+        return STATES.computeIfAbsent(level, key -> new State());
+    }
+
+    public static boolean enabled(ServerLevel level) {
+        return level.getGameRules().getBoolean(MineWorksModule.RULE_MINE_SEEPAGE);
+    }
+
+    // ---- 地下水位
+
+    /** pos 是否在地下水位以下：低于海平面，或 12 格内有水。 */
+    public static boolean wet(ServerLevel level, BlockPos pos) {
+        if (level.dimensionType().ultraWarm()) return false;
+        return MineWater.belowWaterTable(pos.getY(), level.getSeaLevel(), pos.getY() >= level.getSeaLevel() && waterNear(level, pos));
+    }
+
+    private static boolean waterNear(ServerLevel level, BlockPos pos) {
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        int range = MineWater.NEAR_WATER;
+        for (int dx = -range; dx <= range; dx += 3) {
+            for (int dy = -range; dy <= range; dy += 3) {
+                for (int dz = -range; dz <= range; dz += 3) {
+                    cursor.set(pos.getX() + dx, pos.getY() + dy, pos.getZ() + dz);
+                    if (level.isLoaded(cursor) && level.getFluidState(cursor).is(FluidTags.WATER)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static int depth(ServerLevel level, BlockPos pos) {
+        return Math.max(0, level.getSeaLevel() - pos.getY());
+    }
+
+    // ---- 采空区
+
+    /** 登记一格采空区；不在地下水位以下、规则关着时不登记。 */
+    public static boolean registerWorking(ServerLevel level, BlockPos pos) {
+        if (!enabled(level) || !wet(level, pos)) return false;
+        MineData data = MineData.get(level);
+        if (data.workings().add(pos.asLong())) {
+            while (data.workings().size() > MAX_WORKINGS) data.workings().removeFirstLong();
+            data.setDirty();
+        }
+        return true;
+    }
+
+    public static boolean isWorking(ServerLevel level, BlockPos pos) {
+        return MineData.get(level).workings().contains(pos.asLong());
+    }
+
+    private static boolean open(ServerLevel level, BlockPos pos, BlockState state) {
+        return state.isAir() || state.getCollisionShape(level, pos).isEmpty();
+    }
+
+    /** 这一格暴露的含水岩面数；格子被填实了返回 -1。 */
+    private static int rockFaces(ServerLevel level, BlockPos pos) {
+        if (!open(level, pos, level.getBlockState(pos))) return -1;
+        int faces = 0;
+        for (Direction direction : Direction.values()) {
+            BlockState side = level.getBlockState(pos.relative(direction));
+            if (RockBreak.isNaturalRock(side) || side.is(MineWorksModule.FIREDAMP_SOURCE)) faces++;
+        }
+        return faces;
+    }
+
+    /** center 周围 {@link #PLAYER_RANGE} 格内的采空区每分钟的渗水量，mB（已限速）；顺手清掉填实了的。 */
+    public static double inflowPerMinute(ServerLevel level, BlockPos center) {
+        MineData data = MineData.get(level);
+        if (data.workings().isEmpty()) return 0;
+        double total = 0;
+        LongArrayList filled = null;
+        for (LongIterator iterator = data.workings().iterator(); iterator.hasNext();) {
+            long key = iterator.nextLong();
+            BlockPos pos = BlockPos.of(key);
+            if (!pos.closerThan(center, PLAYER_RANGE) || !level.isLoaded(pos)) continue;
+            int faces = rockFaces(level, pos);
+            if (faces < 0) {
+                if (filled == null) filled = new LongArrayList();
+                filled.add(key);
+            } else {
+                total += MineWater.seepPerMinute(faces, depth(level, pos));
+            }
+        }
+        if (filled != null) {
+            for (long key : filled) data.workings().remove(key);
+            data.setDirty();
+        }
+        return MineWater.limited(total);
+    }
+
+    private static BlockPos nearestWorking(ServerLevel level, BlockPos center) {
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        for (LongIterator iterator = MineData.get(level).workings().iterator(); iterator.hasNext();) {
+            BlockPos pos = BlockPos.of(iterator.nextLong());
+            double distance = pos.distSqr(center);
+            if (distance < bestDistance && distance <= PLAYER_RANGE * PLAYER_RANGE && level.isLoaded(pos)) {
+                best = pos;
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    // ---- 汇水
+
+    /** 从 anchor 洪泛出连通的空间（空气、不挡路的东西、水），记下最低处和最低的露天出口。缓存 5 秒。 */
+    public static Drain drainOf(ServerLevel level, BlockPos anchor) {
+        State state = state(level);
+        Drain cached = state.drains.get(anchor.asLong());
+        if (cached != null && level.getGameTime() - cached.computedAt() < CACHE_TICKS) return cached;
+        if (state.drains.size() > 64) state.drains.clear();
+        Drain drain = flood(level, anchor);
+        state.drains.put(anchor.asLong(), drain);
+        return drain;
+    }
+
+    private static Drain flood(ServerLevel level, BlockPos anchor) {
+        LongOpenHashSet cells = new LongOpenHashSet();
+        int outlet = NO_OUTLET;
+        int sump = anchor.getY();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        if (level.isLoaded(anchor) && open(level, anchor, level.getBlockState(anchor))) {
+            cells.add(anchor.asLong());
+            queue.add(anchor.immutable());
+        }
+        while (!queue.isEmpty()) {
+            BlockPos cell = queue.poll();
+            sump = Math.min(sump, cell.getY());
+            for (Direction direction : Direction.values()) {
+                BlockPos next = cell.relative(direction);
+                if (cells.contains(next.asLong()) || level.isOutsideBuildHeight(next) || !level.isLoaded(next)) continue;
+                if (Math.abs(next.getX() - anchor.getX()) > FLOOD_RANGE || Math.abs(next.getZ() - anchor.getZ()) > FLOOD_RANGE
+                        || Math.abs(next.getY() - anchor.getY()) > FLOOD_RANGE) continue;
+                if (!open(level, next, level.getBlockState(next))) continue;
+                if (next.getY() >= level.getHeight(Heightmap.Types.MOTION_BLOCKING, next.getX(), next.getZ())) {
+                    outlet = Math.min(outlet, next.getY());
+                    continue;
+                }
+                if (cells.size() >= FLOOD_LIMIT) continue;
+                cells.add(next.asLong());
+                queue.add(next);
+            }
+        }
+        return new Drain(cells, outlet, sump, level.getGameTime());
+    }
+
+    /** 水该落在哪：出口以下、最低、还能放水的一格；都流走了或已经淹满返回 null。 */
+    public static BlockPos sump(ServerLevel level, BlockPos anchor) {
+        Drain drain = drainOf(level, anchor);
+        BlockPos best = null;
+        double bestDistance = Double.MAX_VALUE;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (LongIterator iterator = drain.cells().iterator(); iterator.hasNext();) {
+            cursor.set(iterator.nextLong());
+            if (drain.hasOutlet() && MineWater.drains(cursor.getY(), drain.outletY())) continue;
+            if (best != null && cursor.getY() > best.getY()) continue;
+            BlockState state = level.getBlockState(cursor);
+            if (state.getFluidState().isSource() || !(state.isAir() || state.canBeReplaced())) continue;
+            double distance = cursor.distSqr(anchor);
+            if (best == null || cursor.getY() < best.getY() || distance < bestDistance) {
+                best = cursor.immutable();
+                bestDistance = distance;
+            }
+        }
+        return best;
+    }
+
+    /** 在 anchor 所在空间的最低处放一格水；流走了或放不下返回 null。 */
+    public static BlockPos placeWater(ServerLevel level, BlockPos anchor) {
+        BlockPos target = sump(level, anchor);
+        if (target == null) return null;
+        level.setBlock(target, Blocks.WATER.defaultBlockState(), 3);
+        state(level).drains.remove(anchor.asLong());
+        return target;
+    }
+
+    /** center 附近渗了 seconds 秒的水；攒够一桶就落到最低处。返回这一步放下的水的位置（没有为 null）。 */
+    public static BlockPos seep(ServerLevel level, BlockPos center, double seconds) {
+        State state = state(level);
+        double inflow = inflowPerMinute(level, center);
+        if (inflow <= 0) return null;
+        state.pendingMb = Math.min(MineWater.MAX_INFLOW_MB_PER_MINUTE, state.pendingMb + inflow / 60 * seconds);
+        if (state.pendingMb < MineWater.BUCKET_MB) return null;
+        BlockPos anchor = nearestWorking(level, center);
+        BlockPos placed = anchor == null ? null : placeWater(level, anchor);
+        // drained by an adit or already brim-full: the water is gone either way
+        state.pendingMb = placed == null ? 0 : state.pendingMb - MineWater.BUCKET_MB;
+        state.placedAt = level.getGameTime();
+        return placed;
+    }
+
+    /** 每秒一步。 */
+    public static void step(ServerLevel level) {
+        if (!enabled(level) || MineData.get(level).workings().isEmpty()) return;
+        State state = state(level);
+        if (level.getGameTime() - state.placedAt < PLACE_INTERVAL) return;
+        for (ServerPlayer player : level.players()) {
+            if (!player.isSpectator()) seep(level, player.blockPosition(), 1);
+        }
+    }
+
+    /** 水位标尺：附近的渗水量、要提的高度、所需的排水功率。 */
+    public static Reading reading(ServerLevel level, BlockPos pos) {
+        double inflow = inflowPerMinute(level, pos);
+        BlockPos anchor = nearestWorking(level, pos);
+        Drain drain = flood(level, anchor == null ? pos : anchor);
+        int top = drain.hasOutlet() ? drain.outletY() : level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ());
+        int head = Math.max(0, top - drain.sumpY());
+        boolean drained = drain.hasOutlet() && MineWater.drains(drain.sumpY(), drain.outletY());
+        return new Reading(inflow, head, drained ? 0 : MineWater.pumpWatts(inflow, head), drained);
+    }
+
+    /** 丢掉缓存的汇水洪泛结果（刚挖通平硐、不想等 5 秒时）。 */
+    public static void clearCache(ServerLevel level) {
+        state(level).drains.clear();
+    }
+
+    /** 清掉这个世界里的采空区记录（测试收尾用）。 */
+    public static void forget(ServerLevel level, BlockPos pos) {
+        if (MineData.get(level).workings().remove(pos.asLong())) MineData.get(level).setDirty();
+        state(level).pendingMb = 0;
+    }
+
+    private MineDrainage() {}
+}

@@ -47,6 +47,14 @@
     "trtr:manure_pen",
     "trtr:tanning_pit",
     "trtr:hand_loom",
-    "trtr:oil_press"
+    "trtr:oil_press",
+    "trtr:mine_fan",
+    "trtr:brattice",
+    "trtr:caged_bird",
+    "trtr:sump_gauge",
+    "trtr:wooden_rail",
+    "trtr:windlass",
+    "trtr:ore_chute",
+    "trtr:wheelbarrow"
   ]
 }
