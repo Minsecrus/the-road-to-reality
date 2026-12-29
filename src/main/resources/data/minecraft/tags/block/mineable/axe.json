@@ -3,6 +3,8 @@
   "values": [
     "trtr:drying_rack",
     "trtr:firewood_stack",
-    "trtr:bellows"
+    "trtr:bellows",
+    "trtr:timber_prop",
+    "trtr:timber_set"
   ]
 }

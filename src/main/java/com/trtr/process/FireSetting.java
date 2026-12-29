@@ -1,0 +1,72 @@
+package com.trtr.process;
+
+/**
+ * 火烧法（docs/019 一、docs/012 六）。岩石温度每秒一步：靠火升温，离火冷却；
+ * 泼水得到一次热震，自然冷却只有三分之一。
+ */
+public final class FireSetting {
+    public static final double AMBIENT_K = 300.0;
+    /** 柴火能把岩面烧到的温度。 */
+    public static final double FIRE_K = 900.0;
+    public static final double HEAT_RATE = 0.04;
+    public static final double COOL_RATE = 0.01;
+    /** 冷到这个温度以下就当作回到常温，不再记录。 */
+    public static final double SETTLED_K = 310.0;
+    /**
+     * 热震的门槛。温差太小岩石只是变凉，不裂；否则一直泡在水里的岩面每秒都能"淬"一次，
+     * 比老老实实烧一分钟还快。
+     */
+    public static final double MIN_SHOCK_K = 500.0;
+    /** 蒸汽烫人的温度与范围。 */
+    public static final double STEAM_K = 373.0;
+    public static final double STEAM_RADIUS = 2.0;
+    /**
+     * 一次热震最多加的损伤。热应力只裂到烧透的那一层，所以软岩也不会一次烧碎：
+     * 石头两次、花岗岩三次（019 的参考值）。
+     */
+    public static final double MAX_PULSE_DAMAGE = 50.0;
+
+    /** 贴着火的一秒：向 900 K 靠拢 4%。 */
+    public static double heatStep(double temperature) {
+        return temperature + (FIRE_K - temperature) * HEAT_RATE;
+    }
+
+    /** 离火的一秒：向常温冷却 1%。 */
+    public static double coolStep(double temperature) {
+        return temperature - (temperature - AMBIENT_K) * COOL_RATE;
+    }
+
+    public static double heatFor(double temperature, int seconds) {
+        for (int i = 0; i < seconds; i++) temperature = heatStep(temperature);
+        return temperature;
+    }
+
+    public static double coolFor(double temperature, int seconds) {
+        for (int i = 0; i < seconds; i++) temperature = coolStep(temperature);
+        return temperature;
+    }
+
+    /** 泼水的作用强度：(T − 300) ÷ 25；不到门槛温度为零。 */
+    public static double quenchStrength(double temperature) {
+        return temperature < MIN_SHOCK_K ? 0 : (temperature - AMBIENT_K) / 25.0;
+    }
+
+    /** 不泼水、自然冷却：按烧到过的最高温度算，只有三分之一。 */
+    public static double airCooledStrength(double peakTemperature) {
+        return quenchStrength(peakTemperature) / 3.0;
+    }
+
+    /** 一次热震加的损伤（已封顶）。 */
+    public static double pulseDamage(double strength, double hardness) {
+        return Math.min(MAX_PULSE_DAMAGE, RockDamage.increment(strength, hardness));
+    }
+
+    /** 每轮都烧到同一温度再泼水，几轮碎裂。 */
+    public static int quenchesToBreak(double temperature, double hardness) {
+        double step = pulseDamage(quenchStrength(temperature), hardness);
+        if (step <= 0) return Integer.MAX_VALUE;
+        return (int) Math.ceil(RockDamage.BROKEN / step - 1e-9);
+    }
+
+    private FireSetting() {}
+}

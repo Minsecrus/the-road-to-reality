@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "lit=false,tamped=false": {
+      "model": "trtr:block/drill_hole"
+    },
+    "lit=false,tamped=true": {
+      "model": "trtr:block/drill_hole_tamped"
+    },
+    "lit=true,tamped=false": {
+      "model": "trtr:block/drill_hole_lit"
+    },
+    "lit=true,tamped=true": {
+      "model": "trtr:block/drill_hole_lit"
+    }
+  }
+}

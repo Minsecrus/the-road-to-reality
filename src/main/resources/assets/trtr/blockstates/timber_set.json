@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "trtr:block/timber_set"
+    },
+    "axis=z": {
+      "model": "trtr:block/timber_set",
+      "y": 90
+    }
+  }
+}
