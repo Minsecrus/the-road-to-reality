@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "P P",
+    "PIP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "I": {
+      "item": "trtr:iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:bayer_digester",
+    "count": 1
+  }
+}

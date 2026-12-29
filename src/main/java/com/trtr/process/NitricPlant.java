@@ -15,7 +15,7 @@ import com.trtr.chem.SynthesisSubstances;
  */
 public final class NitricPlant {
     /** 每秒最多烧的氨 mol。 */
-    public static final double BURN_MOL = 2;
+    public static final double BURN_MOL = 1;
     /** 空气过量系数（按氨氧化 + NO 氧化所需的氧，再留给吸收塔一倍）。 */
     public static final double AIR_EXCESS = 2.0;
     public static final double GAUZE_K = 1100;

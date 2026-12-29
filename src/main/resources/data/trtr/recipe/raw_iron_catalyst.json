@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MMM",
+    "AMH",
+    "MMM"
+  ],
+  "key": {
+    "M": {
+      "item": "trtr:magnetite_ore"
+    },
+    "A": {
+      "item": "trtr:bauxite"
+    },
+    "H": {
+      "item": "trtr:hearth_ash"
+    }
+  },
+  "result": {
+    "id": "trtr:raw_iron_catalyst",
+    "count": 1
+  }
+}

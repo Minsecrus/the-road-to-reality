@@ -102,7 +102,8 @@ class SynthesisRulesTest {
         assertEquals(0, SynGas.shift(gas, 10, 751, 1.0).converted(), 1e-9);
         assertEquals(0, SynGas.shift(gas, 10, 700, 0).converted(), 1e-9);
         assertEquals(0, SynGas.shift(gas, 0, 700, 1.0).converted(), 1e-9);
-        assertEquals(1.5, SynGas.shift(gas, 10, 700, 0.5).converted(), 1e-9);
+        assertEquals(1.0, SynGas.shift(gas, 10, 700, 0.2).converted(), 1e-9);
+        assertTrue(Math.abs(ok.heatKJ()) < 10, "vaporising the water cancels the heat of the shift");
         // sulfur poisons slowly: 1% per mol
         assertEquals(0.98, SynGas.shift(gas.plus(SULFUR_DIOXIDE, 2), 10, 700, 1.0).activity(), 1e-9);
         // a campfire under the reactor holds it inside the window; a furnace is too hot
@@ -176,27 +177,30 @@ class SynthesisRulesTest {
 
     @Test
     void ammoniaBurnsToNitricAcid() {
-        NitricPlant.Burn burn = NitricPlant.burn(mix(AMMONIA, 2), 1.0);
-        assertEquals(2, burn.burned(), 1e-9);
-        assertEquals(2, burn.out().amountOf(NITROGEN_DIOXIDE), 1e-9);
-        assertEquals(3.5, burn.out().amountOf(OXYGEN), 1e-9);
+        NitricPlant.Burn burn = NitricPlant.burn(mix(AMMONIA, 1), 1.0);
+        assertEquals(1, burn.burned(), 1e-9);
+        assertEquals(1, burn.out().amountOf(NITROGEN_DIOXIDE), 1e-9);
+        assertEquals(1.75, burn.out().amountOf(OXYGEN), 1e-9);
         assertEquals(0, burn.out().amountOf(AMMONIA), 1e-9);
+        // a worn gauze lets ammonia slip; more than 1 mol a second is not drawn
+        assertEquals(0.5, NitricPlant.burn(mix(AMMONIA, 1), 0.5).out().amountOf(AMMONIA), 1e-9);
+        assertEquals(1, NitricPlant.burn(mix(AMMONIA, 3), 1.0).burned(), 1e-9);
         // 0.1% of the gauze per hour
         double gauze = 1.0;
         for (int i = 0; i < 3600; i++) {
-            gauze = NitricPlant.burn(mix(AMMONIA, 2), gauze).gauze();
+            gauze = NitricPlant.burn(mix(AMMONIA, 1), gauze).gauze();
         }
         assertEquals(0.999, gauze, 1e-6);
-        assertEquals(0, NitricPlant.burn(mix(AMMONIA, 2), 0).burned(), 1e-9);
+        assertEquals(0, NitricPlant.burn(mix(AMMONIA, 1), 0).burned(), 1e-9);
         // absorption: with spare oxygen nearly all the NO2 ends up as acid
         Scrubbing.Pass absorbed = Scrubbing.pass(burn.out(), Solution.water(1000), Scrubbing.registry());
-        assertTrue(absorbed.liquid().solutes().amountOf(NITRIC_ACID) > 1.7, "acid " + absorbed.liquid().solutes().amountOf(NITRIC_ACID));
+        assertTrue(absorbed.liquid().solutes().amountOf(NITRIC_ACID) > 0.85, "acid " + absorbed.liquid().solutes().amountOf(NITRIC_ACID));
         double nitrogenOut = absorbed.liquid().solutes().amountOf(NITRIC_ACID) + absorbed.exhaust().amountOf(NITROGEN_DIOXIDE)
                 + absorbed.exhaust().amountOf(NITRIC_OXIDE);
-        assertEquals(2, nitrogenOut, 1e-6);
+        assertEquals(1, nitrogenOut, 1e-6);
         // ammonia into nitric acid gives ammonium nitrate; into sulfuric acid, ammonium sulfate
-        Scrubbing.Pass nitrate = Scrubbing.pass(mix(AMMONIA, 1), absorbed.liquid(), Scrubbing.registry());
-        assertEquals(0.9, nitrate.liquid().solutes().amountOf(AMMONIUM_NITRATE), 1e-6);
+        Scrubbing.Pass nitrate = Scrubbing.pass(mix(AMMONIA, 0.5), absorbed.liquid(), Scrubbing.registry());
+        assertEquals(0.45, nitrate.liquid().solutes().amountOf(AMMONIUM_NITRATE), 1e-6);
         Scrubbing.Pass sulfate = Scrubbing.pass(mix(AMMONIA, 2), Solution.of(1000, SULFURIC_ACID, 2), Scrubbing.registry());
         assertEquals(0.9, sulfate.liquid().solutes().amountOf(AMMONIUM_SULFATE), 1e-6);
     }

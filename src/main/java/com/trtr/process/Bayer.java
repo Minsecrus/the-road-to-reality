@@ -20,7 +20,7 @@ public final class Bayer {
     public static final double KILN_FUEL_KW = 30;
     /** 一块木炭或焦炭 3.9 MJ（014 计量）。 */
     public static final double FUEL_PIECE_KJ = 3900;
-    public static final double KILN_KJ_PER_K = 40;
+    public static final double KILN_KJ_PER_K = 4;
     public static final double KILN_LOSS = 0.02;
     public static final double KILN_MOL_PER_SECOND = 1;
 

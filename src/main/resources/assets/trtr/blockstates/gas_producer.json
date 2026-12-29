@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/gas_producer",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "trtr:block/gas_producer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/gas_producer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/gas_producer",
+      "y": 270
+    }
+  }
+}

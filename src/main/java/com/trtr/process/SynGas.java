@@ -31,8 +31,10 @@ public final class SynGas {
     public static final double H_SO2 = 297;
     public static final double H_WATER_GAS = 131;
     public static final double H_SHIFT = 41;
+    /** 变换用的水是液态加进去的，先要汽化：每 mol 吸 44 kJ，与变换的放热大致相抵。 */
+    public static final double H_VAPORISATION = 44;
     /** 变换炉每秒最多变换的 CO mol（活性 100% 时）。 */
-    public static final double SHIFT_MOL = 3;
+    public static final double SHIFT_MOL = 5;
     /** Fe3O4 催化剂：每通过 1 mol 硫活性 −1%（017：S 中毒慢）。 */
     public static final double SHIFT_SULFUR_POISON = 0.01;
     /** 反应器（变换炉、合成塔）的热容、底火传热、散热。篝火 900 K 垫底时空载平衡在约 700 K。 */
@@ -92,7 +94,7 @@ public final class SynGas {
     }
 
     /**
-     * 一批气体过变换炉：窗口内每秒至多 3 mol × 活性的 CO 与炉里的水变成 CO2 + H2。
+     * 一批气体过变换炉：窗口内每秒至多 5 mol × 活性的 CO 与炉里的水变成 CO2 + H2。
      * 气体里的硫（SO2）使催化剂每 mol −1%。
      */
     public static Shift shift(Mixture gas, double waterMol, double temperatureK, double activity) {
@@ -103,7 +105,7 @@ public final class SynGas {
         }
         double converted = Math.max(0, Math.min(gas.amountOf(CARBON_MONOXIDE), Math.min(waterMol, SHIFT_MOL * activity)));
         Mixture out = gas.plus(CARBON_MONOXIDE, -converted).plus(CARBON_DIOXIDE, converted).plus(HYDROGEN, converted);
-        return new Shift(out, waterMol - converted, converted, after, converted * H_SHIFT);
+        return new Shift(out, waterMol - converted, converted, after, converted * (H_SHIFT - H_VAPORISATION));
     }
 
     /**
