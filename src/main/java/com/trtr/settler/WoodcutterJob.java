@@ -23,6 +23,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 樵夫（docs/021 职业表）：林旗周围（默认 12 格）砍树、补种、劈柴。
  * 只砍长在土上、挨着树叶的原木（不拆木屋）；从离树根最远的一段砍起，不留悬空的木头；
+ * 开了头的树记在工作记忆里，砍到只剩够不着树叶的树桩也会砍完；
  * 砍到树根时在原地补一株同种树苗（算作这棵树自己落下的）。
  * 原木就地劈开：一段 4 份木柴外加剥下的 2 根木棍，和玩家用刀剥皮再用斧劈一样。
  */
@@ -30,6 +31,7 @@ public final class WoodcutterJob extends Profession {
     private static final int TREE_LIMIT = 128;
     private static final int HEIGHT = 3;
     public static final int STICKS_PER_LOG = 2;
+    private static final String FELLING = "felling";
 
     WoodcutterJob() {
         super("woodcutter", 1);
@@ -53,18 +55,29 @@ public final class WoodcutterJob extends Profession {
         if (worker.carriedCount() >= CARRY_LIMIT) {
             return deposit(worker, level, stack -> false);
         }
+        // A tree he has started on is finished even after its stump has lost touch with the leaves.
+        BlockPos felling = felling(worker);
+        if (felling != null && level.isLoaded(felling) && level.getBlockState(felling).is(BlockTags.LOGS)) {
+            return new Task(felling, 30, () -> chop(worker, level, felling));
+        }
+        worker.jobData().remove(FELLING);
         BlockPos base = Work.nearest(level, station, worker.workRadius(), HEIGHT, worker.blockPosition(),
                 (pos, state) -> state.is(BlockTags.LOGS) && level.getBlockState(pos.below()).is(BlockTags.DIRT)
-                        && tree(level, pos) != null);
+                        && tree(level, pos, true) != null);
         if (base == null) {
             return deposit(worker, level, stack -> false);
         }
         return new Task(base, 30, () -> chop(worker, level, base));
     }
 
-    /** 从树根出发连在一起的原木，按离树根由近到远；周围没有树叶（不是树）返回 null。 */
     @Nullable
-    private static List<BlockPos> tree(ServerLevel level, BlockPos base) {
+    private static BlockPos felling(SettlerEntity worker) {
+        return worker.jobData().contains(FELLING) ? BlockPos.of(worker.jobData().getLong(FELLING)) : null;
+    }
+
+    /** 从树根出发连在一起的原木，按离树根由近到远；needLeaves 时周围没有树叶（不是树）返回 null。 */
+    @Nullable
+    private static List<BlockPos> tree(ServerLevel level, BlockPos base, boolean needLeaves) {
         List<BlockPos> logs = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
@@ -85,13 +98,19 @@ public final class WoodcutterJob extends Profession {
                 }
             }
         }
-        return leaves ? logs : null;
+        return leaves || !needLeaves ? logs : null;
     }
 
     private static void chop(SettlerEntity worker, ServerLevel level, BlockPos base) {
-        List<BlockPos> logs = tree(level, base);
-        if (logs == null) return;
+        boolean started = base.equals(felling(worker));
+        List<BlockPos> logs = tree(level, base, !started);
+        if (logs == null || !level.getBlockState(base).is(BlockTags.LOGS)) return;
         BlockPos target = logs.get(logs.size() - 1);
+        if (target.equals(base)) {
+            worker.jobData().remove(FELLING);
+        } else {
+            worker.jobData().putLong(FELLING, base.asLong());
+        }
         Block sapling = saplingOf(level.getBlockState(target));
         Work.harvest(worker, level, target);
         if (target.equals(base) && sapling != null && level.getBlockState(base.below()).is(BlockTags.DIRT)) {

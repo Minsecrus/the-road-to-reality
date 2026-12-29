@@ -207,7 +207,7 @@ public class SettlerGameTests {
 
     // ---- settlement core
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", skyAccess = true) // no barrier ceiling: it would roof every bed
     public static void plazaNeedsALitCampfireAndThreeRoofedBeds(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos center = helper.absolutePos(CENTER);
@@ -246,7 +246,7 @@ public class SettlerGameTests {
         finish(helper, settlement);
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", skyAccess = true) // no barrier ceiling: it would roof every bed
     public static void arrivalsAreGatedByRuleLevelPlazaAndBeds(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         floor(helper, Blocks.DIRT);
@@ -301,9 +301,11 @@ public class SettlerGameTests {
         helper.assertTrue(settler.satisfaction() == 70 && settler.hungryDays() == 0, "Fed, housed, three kinds of food: "
                 + settler.satisfaction());
         Settlements.dailyUpdate(level, settlement);
-        helper.assertTrue(stored(helper, Items.BREAD) == 0 && settler.satisfaction() == 60, "Two kinds left: no variety bonus");
+        helper.assertTrue(stored(helper, Items.BREAD) == 0 && settler.satisfaction() == 70,
+                "Variety is what the store held that morning: " + settler.satisfaction());
         // Apple (4) + beef (8) = 12 points: two more rations with 2 points over.
         Settlements.dailyUpdate(level, settlement);
+        helper.assertTrue(settler.satisfaction() == 60, "Two kinds left: no variety bonus: " + settler.satisfaction());
         Settlements.dailyUpdate(level, settlement);
         helper.assertTrue(stored(helper, stack -> Store.nutrition(stack) > 0) == 0 && settler.hungryDays() == 0,
                 "Rations are counted in nutrition, not in items");
@@ -601,6 +603,8 @@ public class SettlerGameTests {
 
     private static final BlockPos FURNACE = CENTER;
     private static final BlockPos BELLOWS = CENTER.south();
+    /** With two pieces of charcoal in the charge: enough copper for a knife head and an ingot (10 mol each) after the slag's share. */
+    private static final int CONCENTRATES = 8;
 
     /** A player's right click the way the game does it: the event first, then the block. */
     private static void click(GameTestHelper helper, FakePlayer player, BlockPos target, ItemStack held, Direction face) {
@@ -663,8 +667,8 @@ public class SettlerGameTests {
         for (int i = 0; i < 4; i++) click(helper, owner, FURNACE, new ItemStack(Items.CHARCOAL), Direction.EAST);
         click(helper, owner, FURNACE, concentrate(), Direction.UP); // lid closed: fails, must leave no trace
         click(helper, owner, FURNACE, ItemStack.EMPTY, Direction.UP);
-        for (int i = 0; i < 4; i++) click(helper, owner, FURNACE, concentrate(), Direction.UP);
-        click(helper, owner, FURNACE, new ItemStack(Items.CHARCOAL), Direction.UP);
+        for (int i = 0; i < CONCENTRATES; i++) click(helper, owner, FURNACE, concentrate(), Direction.UP);
+        for (int i = 0; i < 2; i++) click(helper, owner, FURNACE, new ItemStack(Items.CHARCOAL), Direction.UP);
         click(helper, owner, FURNACE, ItemStack.EMPTY, Direction.UP);
         click(helper, owner, FURNACE, new ItemStack(Items.TORCH), Direction.EAST);
         helper.assertBlockProperty(FURNACE, CrucibleFurnaceBlock.LIT, true);
@@ -687,20 +691,20 @@ public class SettlerGameTests {
         ItemStack ingot = first(owner, Items.COPPER_INGOT).isEmpty() ? first(owner, TRTRItems.CRUDE_COPPER.get()).copy()
                 : first(owner, Items.COPPER_INGOT).copy();
         ItemStack slag = first(owner, TRTRItems.SLAG.get()).copy();
-        helper.assertTrue(!head.isEmpty() && !ingot.isEmpty() && !slag.isEmpty(), "The player cast a knife head and an ingot and skimmed");
+        helper.assertTrue(!head.isEmpty() && !ingot.isEmpty() && !slag.isEmpty(), "The player cast a knife head and an ingot and skimmed: " + owner.getInventory().items.stream().filter(st -> !st.isEmpty()).toList() + " " + furnace.status().getString());
         Mixture left = furnace.crucible().contents();
         click(helper, owner, FURNACE, sheet, Direction.NORTH);
         helper.assertTrue(!ChargeSheets.recording(level, pos), "The sheet ends recording");
         ChargeSheet written = sheet.get(SettlerModule.SHEET.get());
         helper.assertTrue(written != null, "The batch was written onto the sheet");
         ChargeSheetRules.Summary summary = written.summary();
-        helper.assertTrue(summary.charge().equals(java.util.Map.of("trtr:ore_concentrate", 4, "minecraft:charcoal", 1)),
+        helper.assertTrue(summary.charge().equals(java.util.Map.of("trtr:ore_concentrate", CONCENTRATES, "minecraft:charcoal", 2)),
                 "Charge: " + summary.charge());
         helper.assertTrue(summary.fuel().equals(java.util.Map.of("minecraft:charcoal", 4)), "Fuel: " + summary.fuel());
         helper.assertTrue(summary.molds().equals(List.of("knife", "ingot")), "Molds: " + summary.molds());
         helper.assertTrue(summary.totalSeconds() == 168 && summary.blastSeconds() == 60 && summary.blowSeconds() == 8,
                 "168 s, blast 60 s, blow 8 s: " + summary);
-        helper.assertTrue(written.ops().size() == 4 + 1 + 5 + 1 + 1 + 15 + 1 + 2 + 3, "Failed clicks leave no trace: " + written.ops().size());
+        helper.assertTrue(written.ops().size() == 4 + 1 + CONCENTRATES + 2 + 1 + 1 + 15 + 1 + 2 + 3, "Failed clicks leave no trace: " + written.ops().size());
 
         // ---- a blank batch is refused
         furnace = furnace(helper);
@@ -727,13 +731,14 @@ public class SettlerGameTests {
         settler.interact(owner, InteractionHand.MAIN_HAND);
         helper.assertTrue(owner.getMainHandItem().isEmpty() && settler.sheet().has(SettlerModule.SHEET.get()), "He takes the sheet");
         helper.assertTrue(!settler.workStep(), "Without materials in the store he waits");
-        stock(helper, concentrate(), concentrate(), concentrate(), concentrate(), new ItemStack(Items.CHARCOAL, 5),
+        for (int i = 0; i < CONCENTRATES; i++) stock(helper, concentrate());
+        stock(helper, new ItemStack(Items.CHARCOAL, 6),
                 new ItemStack(TRTRItems.CastShape.KNIFE.mold()), new ItemStack(TRTRItems.CastShape.INGOT.mold()));
         work(helper, settler);
         helper.assertTrue(SmelterJob.running(settler), "Batch started");
         helper.assertTrue(stored(helper, stack -> !stack.isEmpty()) == 0, "He took exactly the sheet's materials from the store");
         helper.assertBlockProperty(FURNACE, CrucibleFurnaceBlock.LIT, true);
-        helper.assertTrue(furnace.fuelCount() == 4 && Math.abs(furnace.crucible().carbon() - 10) < 1e-9, "Second 0 replayed in order");
+        helper.assertTrue(furnace.fuelCount() == 4 && Math.abs(furnace.crucible().carbon() - 20) < 1e-9, "Second 0 replayed in order");
         for (int i = 0; i < written.seconds(); i++) second(helper, furnace);
         helper.assertTrue(!SmelterJob.running(settler), "Batch finished after the sheet's 168 s");
         ItemStack hisHead = settler.findCarried(stack -> stack.is(TRTRItems.CastShape.KNIFE.head()));
@@ -833,14 +838,15 @@ public class SettlerGameTests {
         helper.assertTrue(KilnRecipes.result(new ItemStack(SettlerModule.RAW_COIN_MOLD.get()), 1300).is(SettlerModule.COIN_MOLD.get()),
                 "The raw coin mold fires like any mold");
         for (int i = 0; i < 4; i++) furnace.addFuel(Heat.Fuel.CHARCOAL);
-        click(helper, owner, FURNACE, ItemStack.EMPTY, Direction.UP);
         for (int i = 0; i < 3; i++) furnace.charge(new ItemStack(Items.COPPER_INGOT));
         furnace.ignite();
-        for (int i = 0; i < 160; i++) {
+        for (int i = 0; i < 160; i++) { // lid closed: an open crucible would burn the copper to oxide
             if (i % 4 == 0) furnace.pump();
             furnace.stepSecond();
         }
-        helper.assertTrue(furnace.crucible().molten(furnace.temperature()), "Copper melted, at " + furnace.temperature());
+        click(helper, owner, FURNACE, ItemStack.EMPTY, Direction.UP);
+        helper.assertBlockProperty(FURNACE, CrucibleFurnaceBlock.OPEN, true);
+        helper.assertTrue(furnace.crucible().molten(furnace.temperature()), "Copper melted, at " + furnace.temperature() + " " + furnace.status().getString() + " " + furnace.crucible().contents().totalMoles());
         double before = furnace.crucible().metal().totalMoles();
         ItemStack mold = new ItemStack(SettlerModule.COIN_MOLD.get());
 
