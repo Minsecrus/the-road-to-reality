@@ -36,3 +36,23 @@
 - [ ] 客户端没有启动过：界面、渲染、按键、贴图效果均未经运行验证。
 - [ ] `RockBreakGameTests` 的两个顶板测试偶发失败过一次（装了联动模组的那次运行），原因未明。
 - [ ] `runGameTestServer` 在服务端启动失败时仍报告构建成功；判断是否通过只看日志里的 “All N required tests passed”。
+
+## 合并 M3b～M4 之后新增
+
+### 接线
+- [ ] 退役替身：`coke_standin`（synthesis）改用 `trtr:coke`；`ground_bearing`（electric）改用 ironworks 的 `bearing`、`valve_gear`；`pitch_standin` 由副产焦炉的煤焦油给出真正的沥青。
+- [ ] 铂的来源：电解模块的阳极泥出铂，填进 `trtr:materials/platinum`，使 `platinum_gauze` 可在生存模式制作。
+- [ ] 合金钢锭（synthesis）接入锻造模块的工具头与组装；高速钢的 ×3 切削速度接入 ironworks 的机床。
+- [ ] 电镀组件 `trtr:plating` 接入流体容器的腐蚀判定。
+- [ ] 流体管道接入 synthesis、electric、ironworks 的设备（现在多靠手持容器）。
+- [ ] 转炉接受冷生铁重熔；蒸汽机的调速器与自动给水。
+- [ ] 移民：补矿工、锻工、石匠等职业；污染进入满意度（`Pollution.at`）；一氧化碳与铅烟对居民生效（`Toxicity`、`MineAtmosphere`）。
+- [ ] 地质的 `trtr:ore_chunk` 接入选矿标签 `trtr:ore_chunks`：直接加标签会让“看断口”被敲碎动作抢走，需要先区分潜行。
+- [ ] `lime_slaking` 在石灰模块与流体模块各定义了一次，条件不同，合并成一条。
+- [ ] 进度树：页五以后各节点逐页核对是否有模块调用 `Milestones.award`（synthesis、electric 报告未加）。
+- [ ] `docs/024` 的扩展点表在多次合并后有重复的段落，去重。
+- [ ] `docs/014` 电解表：钠每 10 mol 耗电应为 6.75 MJ（原表 13.5 MJ 对应的是 20 mol），改正。
+
+### 验证缺口
+- [ ] `tailingsThrownInWater…` 偶发失败（约三次一次，数值恒为 7.19 对 9.2）。测试已改为只执行一次并报告首个失败，改后连续六轮通过，但根因未确认。
+- [ ] JEI、EMI、Jade 插件只经编译验证；装上三个模组的无头运行里，Jade 的一个数据包使知识模块的 7 个测试失败，说明同装时有真实冲突待查。
