@@ -112,7 +112,6 @@ ITEMS = {
     'silica_brick': ('硅砖', 'Silica Brick', 'A fired straw-yellow brick with a fine sugary grain.'),
     'raw_dolomite_brick': ('白云石砖坯', 'Raw Dolomite Brick', 'An unfired grey brick, slightly crumbly.'),
     'dolomite_brick': ('白云石砖', 'Dolomite Brick', 'A fired chalky grey-white brick.'),
-    'pig_iron_ingot': ('生铁锭', 'Pig Iron', 'A rough grey sand-cast pig: a stubby bar with a flat top and rounded bottom.'),
     'spiegeleisen': ('镜铁', 'Spiegeleisen', 'A pig like pig iron but with bright, mirror-like crystal facets on the break.'),
     'blast_furnace_slag': ('高炉渣', 'Blast Furnace Slag', 'A glassy grey-green lump with bubbles, like dull obsidian.'),
     'molding_sand': ('型砂', 'Moulding Sand', 'A small heap of dark, damp, coal-blackened sand.'),
@@ -165,7 +164,7 @@ PRECISION = {1: ['turned_bushing', 'crude_lead_screw'], 2: ['bored_cylinder', 'l
 for level in PRECISION:
     # precision/n holds every part of precision n or better
     tag('item', f'precision/{level}', [f'trtr:{name}' for grade in PRECISION if grade >= level for name in PRECISION[grade]])
-tag('item', 'materials/pig_iron', ['trtr:pig_iron_ingot', 'trtr:spiegeleisen'])
+tag('item', 'materials/pig_iron', ['trtr:pig_iron', 'trtr:spiegeleisen'])
 tag('item', 'materials/coke', ['trtr:coke'])
 
 # ---- recipes
@@ -191,17 +190,17 @@ recipe('blast_tuyere', ['RCR'], {'R': FIREBRICK, 'C': COPPER}, 'coke')
 recipe('iron_tap_hole', ['R R', 'RCR'], {'R': FIREBRICK, 'C': 'minecraft:clay_ball'}, 'coke')
 recipe('slag_notch', ['RCR', 'R R'], {'R': FIREBRICK, 'C': 'minecraft:clay_ball'}, 'coke')
 recipe('charging_bell', [' P ', 'PPP'], {'P': PLATE}, 'coke')
-recipe('hot_blast_stove', ['RRR', 'R R', 'RPR'], {'R': FIREBRICK, 'P': PIPE}, 'pig_iron_ingot')
+recipe('hot_blast_stove', ['RRR', 'R R', 'RPR'], {'R': FIREBRICK, 'P': PIPE}, 'pig_iron')
 recipe('piston_blower', ['PLP', 'PIP', 'PLP'], {'P': PLATE, 'L': 'minecraft:leather', 'I': PIPE}, 'coke')
 shapeless('molding_sand', ['minecraft:sand', 'minecraft:sand', 'minecraft:clay_ball', 'minecraft:coal'], count=4)
 RECIPES['molding_sand'] = 'minecraft:coal'
 recipe('sand_bed', ['MM', 'MM'], {'M': 'molding_sand'}, 'molding_sand', count=4)
 recipe('molding_flask', ['PSP', 'P P', 'PSP'], {'P': PLANKS, 'S': 'minecraft:stick'}, 'molding_sand')
-recipe('wooden_pattern', ['PS', 'SP'], {'P': PLANKS, 'S': 'minecraft:stick'}, 'molding_sand')
+recipe('wooden_pattern', ['PP', 'PS'], {'P': PLANKS, 'S': 'minecraft:stick'}, 'molding_sand')
 write('data/trtr/recipe/sand_mold.json', {'type': 'trtr:sand_mold', 'category': 'misc'})
-recipe('rabble', ['I', 'I', 'S'], {'I': BAR, 'S': 'minecraft:stick'}, 'pig_iron_ingot')
-recipe('sampling_spoon', ['I ', ' S'], {'I': BAR, 'S': 'minecraft:stick'}, 'pig_iron_ingot')
-recipe('puddling_furnace', ['RPR', 'R R', 'RRR'], {'R': FIREBRICK, 'P': PLATE}, 'pig_iron_ingot')
+recipe('rabble', ['I', 'I', 'S'], {'I': BAR, 'S': 'minecraft:stick'}, 'pig_iron')
+recipe('sampling_spoon', ['I ', ' S'], {'I': BAR, 'S': 'minecraft:stick'}, 'pig_iron')
+recipe('puddling_furnace', ['RPR', 'R R', 'RRR'], {'R': FIREBRICK, 'P': PLATE}, 'pig_iron')
 recipe('crucible_steel_furnace', ['RRR', 'RCR', 'RRR'], {'R': FIREBRICK, 'C': 'crucible'}, 'coke')
 recipe('acid_converter', ['P P', 'PSP', 'PPP'], {'P': PLATE, 'S': 'silica_bricks'}, 'silica_brick')
 recipe('basic_converter', ['P P', 'PSP', 'PPP'], {'P': PLATE, 'S': 'dolomite_bricks'}, 'dolomite_brick')
@@ -353,7 +352,7 @@ lines = ['# Texture requests: ironworks module (M4a)', '',
          'All are 16x16, under `assets/trtr/textures/`.', '', '| Path | Used by | Description |', '|---|---|---|']
 for path, used_by, description in REQUESTS:
     lines.append(f'| `{path}.png` | {used_by} | {description} |')
-lines += ['', 'Not requested: steel bars, plates and pipes are the forge module\'s `wrought_iron_bar`, `iron_plate` and',
+lines += ['', 'Not requested: pig iron is the `pig_iron` of the bloomery module; steel bars, plates and pipes are the forge module\'s `wrought_iron_bar`, `iron_plate` and',
           '`iron_pipe` carrying a steel composition; cast iron pipe and the cast anvil are the fluids and forge modules\' items.',
           'A sand mould shows what it will cast in its tooltip, not in its texture.', '']
 (Path(__file__).resolve().parent / 'texture_requests' / 'ironworks.md').write_text('\n'.join(lines), encoding='utf-8')

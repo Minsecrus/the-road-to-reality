@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "L L",
+    " LG"
+  ],
+  "key": {
+    "L": {
+      "tag": "c:ingots/lead"
+    },
+    "G": {
+      "item": "trtr:gas_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:lead_retort",
+    "count": 1
+  }
+}

@@ -3,7 +3,7 @@ package com.trtr.ironworks;
 import com.trtr.civ.Civilization;
 import com.trtr.civ.Milestone;
 import com.trtr.knowledge.Milestones;
-import com.trtr.network.ElectricNode;
+import com.trtr.electric.DynamoBlockEntity;
 import com.trtr.network.PowerSettlement;
 import com.trtr.power.FlywheelBlockEntity;
 import com.trtr.power.MechanicalBlockEntity;
@@ -81,7 +81,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
             stopped = boiler.boiler().waterMb() <= 1e-6 ? "no_water" : "no_steam";
         } else if (engine.needsFlywheel() && !networkHas(FlywheelBlockEntity.class, "trtr:flywheel")) {
             stopped = "no_flywheel";
-        } else if (engine.generatorOnly() && !networkHas(ElectricNode.Generator.class, "trtr:generator")) {
+        } else if (engine.generatorOnly() && !networkHas(DynamoBlockEntity.class, "trtr:generator")) {
             stopped = "no_generator";
         } else {
             stopped = "running";

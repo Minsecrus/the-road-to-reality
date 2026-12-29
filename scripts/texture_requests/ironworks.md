@@ -119,7 +119,6 @@ All are 16x16, under `assets/trtr/textures/`.
 | `item/silica_brick.png` | item `silica_brick` | A fired straw-yellow brick with a fine sugary grain. |
 | `item/raw_dolomite_brick.png` | item `raw_dolomite_brick` | An unfired grey brick, slightly crumbly. |
 | `item/dolomite_brick.png` | item `dolomite_brick` | A fired chalky grey-white brick. |
-| `item/pig_iron_ingot.png` | item `pig_iron_ingot` | A rough grey sand-cast pig: a stubby bar with a flat top and rounded bottom. |
 | `item/spiegeleisen.png` | item `spiegeleisen` | A pig like pig iron but with bright, mirror-like crystal facets on the break. |
 | `item/blast_furnace_slag.png` | item `blast_furnace_slag` | A glassy grey-green lump with bubbles, like dull obsidian. |
 | `item/molding_sand.png` | item `molding_sand` | A small heap of dark, damp, coal-blackened sand. |
@@ -151,6 +150,6 @@ All are 16x16, under `assets/trtr/textures/`.
 | `item/bearing.png` | item `bearing` | A bright steel ring inside a split housing. |
 | `item/valve_gear.png` | item `valve_gear` | A small steel slide valve with ground faces and a rod. |
 
-Not requested: steel bars, plates and pipes are the forge module's `wrought_iron_bar`, `iron_plate` and
+Not requested: pig iron is the `pig_iron` of the bloomery module; steel bars, plates and pipes are the forge module's `wrought_iron_bar`, `iron_plate` and
 `iron_pipe` carrying a steel composition; cast iron pipe and the cast anvil are the fluids and forge modules' items.
 A sand mould shows what it will cast in its tooltip, not in its texture.

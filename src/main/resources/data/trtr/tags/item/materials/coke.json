@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "trtr:coke_standin",
     "trtr:coke"
   ]
 }

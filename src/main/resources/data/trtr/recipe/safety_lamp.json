@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:oil_lamp"
+    },
+    {
+      "tag": "trtr:materials/copper_gauze"
+    }
+  ],
+  "result": {
+    "id": "trtr:safety_lamp",
+    "count": 1
+  }
+}

@@ -149,7 +149,7 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
             stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
             return true;
         }
-        if (charge(com.trtr.component.Compositions.of(stack))) {
+        if (charge(IronworksModule.freeCarbon(com.trtr.component.Compositions.of(stack)))) {
             stack.consume(1, player);
             return true;
         }

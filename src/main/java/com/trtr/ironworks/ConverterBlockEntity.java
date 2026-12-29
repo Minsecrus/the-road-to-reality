@@ -86,7 +86,7 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
             return 0;
         }
         double taken = Math.min(room, available);
-        Mixture portion = CastIron.portion(hotMetal, taken).atTemperature(Steelmaking.CHARGE_K);
+        Mixture portion = IronworksModule.freeCarbon(CastIron.portion(hotMetal, taken)).atTemperature(Steelmaking.CHARGE_K);
         bath = bath.plusAll(portion);
         charged = charged.plusAll(portion);
         setChanged();
@@ -166,7 +166,7 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
     public void use(Player player, InteractionHand hand, ItemStack held) {
         if (held.is(IronworksModule.SPIEGELEISEN.get())) {
             if (hasCharge()) {
-                bath = Steelmaking.recarburise(bath, Compositions.of(held));
+                bath = Steelmaking.recarburise(bath, IronworksModule.freeCarbon(Compositions.of(held)));
                 held.consume(1, player);
             }
         } else {

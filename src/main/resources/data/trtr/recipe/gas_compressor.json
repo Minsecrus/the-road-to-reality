@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "IXI",
+    "PGP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "S": {
+      "item": "trtr:iron_shaft"
+    },
+    "I": {
+      "item": "trtr:iron_pipe"
+    },
+    "X": {
+      "item": "trtr:gearbox"
+    },
+    "G": {
+      "item": "trtr:gas_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:gas_compressor",
+    "count": 1
+  }
+}

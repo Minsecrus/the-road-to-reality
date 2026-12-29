@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:straw_hat"
+    },
+    {
+      "item": "trtr:tallow_candle"
+    }
+  ],
+  "result": {
+    "id": "trtr:candle_cap",
+    "count": 1
+  }
+}

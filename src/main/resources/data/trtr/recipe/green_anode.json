@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "CPC",
+    "CCC"
+  ],
+  "key": {
+    "C": {
+      "tag": "trtr:materials/coke"
+    },
+    "P": {
+      "tag": "trtr:materials/pitch"
+    }
+  },
+  "result": {
+    "id": "trtr:green_anode",
+    "count": 1
+  }
+}

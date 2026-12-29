@@ -134,7 +134,8 @@ public final class IronworksModule {
             block("dolomite_bricks", () -> new Block(stone(MapColor.TERRACOTTA_WHITE, 3.0F)));
 
     // ---- blast furnace
-    public static final DeferredItem<Item> PIG_IRON_INGOT = item("pig_iron_ingot");
+    /** 生铁就是块炼炉模块的生铁块（每块 10 mol 铁）；鼓风炉出的带成分组件。 */
+    public static final DeferredItem<Item> PIG_IRON_ITEM = com.trtr.bloomery.BloomeryModule.PIG_IRON;
     public static final DeferredItem<Item> SPIEGELEISEN = item("spiegeleisen");
     public static final DeferredItem<Item> BLAST_FURNACE_SLAG = item("blast_furnace_slag");
     public static final DeferredBlock<FurnaceCoreBlock> BLAST_FURNACE_HEARTH = block("blast_furnace_hearth",
@@ -276,7 +277,7 @@ public final class IronworksModule {
             entity("machine_tool", MachineToolBlockEntity::new, TREADLE_LATHE, BORING_MILL, SCREW_LATHE, PLANER, GRINDER);
 
     // ---- tags
-    /** 生铁：本模块的生铁锭和镜铁；块炼炉模块的生铁并入后加进这个标签即可通用。 */
+    /** 生铁：块炼炉模块的生铁块和本模块的镜铁。 */
     public static final TagKey<Item> PIG_IRON = itemTag("materials/pig_iron");
     public static final TagKey<Item> COKE_TAG = itemTag("materials/coke");
 
@@ -292,14 +293,14 @@ public final class IronworksModule {
     // ---- items and compositions
 
     public static boolean isPig(ItemStack stack) {
-        return stack.is(PIG_IRON_INGOT.get()) || stack.is(SPIEGELEISEN.get()) || stack.is(PIG_IRON);
+        return stack.is(PIG_IRON_ITEM.get()) || stack.is(SPIEGELEISEN.get()) || stack.is(PIG_IRON);
     }
 
     public static boolean isCoke(ItemStack stack) {
         return stack.is(COKE.get()) || stack.is(COKE_TAG);
     }
 
-    /** 标准生铁锭（没有成分组件时）：C 4%、Si 1%、P 0.1%。 */
+    /** 标准铸铁：C 4%、Si 1%、P 0.1%。没有成分组件的铸件按它算（生铁块的默认成分由块炼炉模块给）。 */
     public static Mixture defaultPig() {
         return Steelmaking.pig(Steelmaking.INGOT_FE_MOL, 4.0, 1.0, 0, 0.1).atTemperature(Heat.AMBIENT_K);
     }
@@ -307,7 +308,6 @@ public final class IronworksModule {
     private static Mixture defaultComposition(ItemStack stack) {
         if (stack.is(COKE.get())) return Coking.coke();
         if (stack.is(SPIEGELEISEN.get())) return Steelmaking.spiegel();
-        if (stack.is(PIG_IRON_INGOT.get()) || stack.is(PIG_IRON)) return defaultPig();
         if (stack.is(Items.COAL)) return Coking.coal();
         Casting casting = castingOf(stack);
         if (casting != null) return defaultPig().scaled(casting.ingots() / (double) casting.count());
@@ -316,14 +316,14 @@ public final class IronworksModule {
 
     /** 一锭生铁；含锰 8% 以上的是镜铁。 */
     public static ItemStack pigIngot(Mixture mixture) {
-        Item item = CastIron.massPercent(mixture, Element.MN) >= 8 ? SPIEGELEISEN.get() : PIG_IRON_INGOT.get();
+        Item item = CastIron.massPercent(mixture, Element.MN) >= 8 ? SPIEGELEISEN.get() : PIG_IRON_ITEM.get();
         return Compositions.with(item, mixture.atTemperature(Heat.AMBIENT_K).withoutGases());
     }
 
     /** 铸件对应的物品（生铁锭除外：它按成分分生铁和镜铁）。 */
     public static Item castingItem(Casting casting) {
         return switch (casting) {
-            case PIG -> PIG_IRON_INGOT.get();
+            case PIG -> PIG_IRON_ITEM.get();
             case GRATE -> FIRE_GRATE.get();
             case POT -> CAST_IRON_POT.get();
             case PIPE -> com.trtr.fluid.FluidModule.CAST_IRON_PIPE.get().asItem();
@@ -398,10 +398,18 @@ public final class IronworksModule {
     /** 能装进炼钢炉的铁料：生铁、镜铁、锻造模块的铁件。返回一件的成分，不是铁料返回 null。 */
     public static Mixture ironCharge(ItemStack stack) {
         if (isPig(stack) || Workpieces.isPiece(stack)) {
-            Mixture mixture = Compositions.of(stack);
+            Mixture mixture = freeCarbon(Compositions.of(stack));
             return IronProperties.ironMol(mixture) > 0 ? mixture : null;
         }
         return null;
+    }
+
+    /** 炼钢的规则把碳记作单质；别的模块记成渗碳体（Fe3C）的，拆成 3Fe + C 再进炉。 */
+    public static Mixture freeCarbon(Mixture mixture) {
+        com.trtr.chem.Substance cementite = TRTRSubstances.byId("cementite");
+        double amount = cementite == null ? 0 : mixture.amountOf(cementite);
+        return amount <= 0 ? mixture
+                : mixture.plus(cementite, -amount).plus(TRTRSubstances.IRON, 3 * amount).plus(TRTRSubstances.CARBON, amount);
     }
 
     // ---- machine tool recipes

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EPI",
+    "EPI",
+    "NIN"
+  ],
+  "key": {
+    "E": {
+      "item": "trtr:graphite_electrode"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "trtr:porcelain_insulator"
+    }
+  },
+  "result": {
+    "id": "trtr:mercury_cell",
+    "count": 1
+  }
+}

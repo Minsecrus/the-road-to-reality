@@ -437,7 +437,7 @@ public class IronworksGameTests {
         helper.assertTrue(inConverter > 0 && furnace.hearthIronMol() < 1e-6, "The rest runs into the converter: " + inConverter);
         helper.assertTrue(Math.abs(inConverter + 50 - made) < 1e-6, "Tapped iron is all accounted for");
         use(helper, player, ItemStack.EMPTY, first);
-        helper.assertTrue(count(player, IronworksModule.PIG_IRON_INGOT.get()) == 0, "Too hot to lift yet");
+        helper.assertTrue(count(player, com.trtr.bloomery.BloomeryModule.PIG_IRON.get()) == 0, "Too hot to lift yet");
 
         // top gas: flared at the throat unless a gas main leads it away
         helper.assertTrue(helper.getBlockState(BELL).getValue(FurnacePartBlock.LIT), "Uncollected top gas burns at the throat");
@@ -474,10 +474,10 @@ public class IronworksGameTests {
 
         helper.runAfterDelay(CastIron.SOLIDIFY_SECONDS * 20L + 5, () -> {
             use(helper, player, ItemStack.EMPTY, first);
-            ItemStack pig = find(player, IronworksModule.PIG_IRON_INGOT.get());
+            ItemStack pig = find(player, com.trtr.bloomery.BloomeryModule.PIG_IRON.get());
             helper.assertTrue(!pig.isEmpty() && Math.abs(IronProperties.ironMol(Compositions.of(pig)) - 10) < 1e-6, "A pig of ten mol");
             use(helper, player, ItemStack.EMPTY, first);
-            helper.assertTrue(count(player, IronworksModule.PIG_IRON_INGOT.get()) == 1, "One pig per bed");
+            helper.assertTrue(count(player, com.trtr.bloomery.BloomeryModule.PIG_IRON.get()) == 1, "One pig per bed");
             use(helper, player, ItemStack.EMPTY, first.west(2));
             helper.assertTrue(count(player, IronworksModule.FIRE_GRATE.get()) == 1 && count(player, IronworksModule.MOLDING_FLASK.get()) == 1,
                     "The grate comes out and the flask comes back");
@@ -528,7 +528,7 @@ public class IronworksGameTests {
         helper.assertTrue(furnace.structureValid(), "Closed firebrick chamber: " + furnace.scan().failure());
         helper.assertTrue(furnace.params().stackCells() == 10, "Ten blocks of chimney draw the fire, got " + furnace.params().stackCells());
         FakePlayer player = player(helper);
-        use(helper, player, new ItemStack(IronworksModule.PIG_IRON_INGOT.get(), 5), CORE);
+        use(helper, player, new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get(), 5), CORE);
         for (int i = 0; i < 4; i++) use(helper, player, player.getMainHandItem(), CORE);
         helper.assertTrue(Math.abs(furnace.ingots() - 5) < 1e-6, "Five pigs charged, got " + furnace.ingots());
         ItemStack rabble = new ItemStack(IronworksModule.RABBLE.get());
@@ -577,7 +577,7 @@ public class IronworksGameTests {
         FakePlayer player = player(helper);
         use(helper, player, new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), 2), CORE);
         use(helper, player, player.getMainHandItem(), CORE);
-        use(helper, player, new ItemStack(IronworksModule.PIG_IRON_INGOT.get(), 2), CORE);
+        use(helper, player, new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get(), 2), CORE);
         use(helper, player, player.getMainHandItem(), CORE);
         helper.assertTrue(player.getMainHandItem().getCount() == 1, "A pot holds three ingots, the fourth stays out");
         for (int i = 0; i < 16; i++) use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
@@ -608,7 +608,7 @@ public class IronworksGameTests {
         OpenHearthBlockEntity furnace = helper.getBlockEntity(CORE);
         helper.assertTrue(furnace.structureValid() && furnace.lining() == Cell.Lining.ACIDIC, "Silica brick, acid: " + furnace.scan().failure());
         FakePlayer player = player(helper);
-        use(helper, player, new ItemStack(IronworksModule.PIG_IRON_INGOT.get(), 10), CORE);
+        use(helper, player, new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get(), 10), CORE);
         use(helper, player, new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), 10), CORE);
         helper.assertTrue(player.getMainHandItem().isEmpty() && Math.abs(Steelmaking.ironMol(furnace.bath()) - 200) < 1e-6, "Pig and scrap, half and half");
         double start = furnace.carbonPercent();
@@ -932,7 +932,7 @@ public class IronworksGameTests {
         ItemStack fineScrew = new ItemStack(IronworksModule.PRECISION_LEAD_SCREW.get());
         helper.assertTrue(crudeScrew.is(IronworksModule.precisionTag(1)) && !crudeScrew.is(IronworksModule.precisionTag(2)), "Crude screw: precision 1");
         helper.assertTrue(fineScrew.is(IronworksModule.precisionTag(3)) && !fineScrew.is(IronworksModule.precisionTag(4)), "Fine screw: precision 3");
-        helper.assertTrue(new ItemStack(IronworksModule.PIG_IRON_INGOT.get()).is(IronworksModule.PIG_IRON), "Pig iron is tagged as such");
+        helper.assertTrue(new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get()).is(IronworksModule.PIG_IRON), "Pig iron is tagged as such");
         clearAbove(helper);
         helper.succeed();
     }

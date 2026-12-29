@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "PS",
-    "SP"
+    "PP",
+    "PS"
   ],
   "key": {
     "P": {

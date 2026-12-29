@@ -1,0 +1,37 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:ground_clinker"
+    },
+    {
+      "item": "trtr:ground_clinker"
+    },
+    {
+      "item": "trtr:ground_clinker"
+    },
+    {
+      "item": "trtr:ground_clinker"
+    },
+    {
+      "item": "trtr:ground_clinker"
+    },
+    {
+      "item": "trtr:ground_clinker"
+    },
+    {
+      "item": "trtr:ground_clinker"
+    },
+    {
+      "item": "trtr:ground_clinker"
+    },
+    {
+      "item": "trtr:gypsum_powder"
+    }
+  ],
+  "result": {
+    "id": "trtr:cement",
+    "count": 8
+  }
+}

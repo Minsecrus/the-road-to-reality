@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:ore_chunk",
+    "minecraft:raw_iron",
+    "minecraft:raw_copper",
+    "minecraft:raw_gold",
+    "trtr:malachite_chunk",
+    "trtr:tennantite_chunk",
+    "trtr:roasted_iron_ore"
+  ]
+}
