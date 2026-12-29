@@ -369,6 +369,7 @@ D 越高，普通采掘越快：采掘速度再乘 `1 + D ÷ 50`。所以一切�
 - `Emissions.setSink`：污染模块接管排放。
 - `PowerRecipes.registerCrushFinisher`：水力锻锤和捣矿机碎出的料出机前再过一遍（本模块新增的扩展点）。
 - `DressingMachineBlockEntity.setGrindingMedia`：球磨机的磨球。
+- `DressingMachineBlockEntity.registerSpecialFeed`：别的模块接进来的、不走矿物粒度那一套的给料，先于本模块自己的规则判断。炼铁模块用它接了**洗煤**：烟煤进跳汰机、淘洗台或摇床，轻的一份是洗煤、沉下去的是矸石（要的是轻产物，和选矿相反），照样要供水；规则在 `process.CoalWashing`，数值和测试见 014 实现状态"煤的档次与洗煤"（`HeavyIndustryGameTests.washedCoalMakesLowSulfurCoke`）。
 - `MagneticSeparatorBlockEntity` 实现 `ElectricNode`：电网模块把它接进自己的 `NetworkType` 即可。
 
 ### 井巷（mineworks 模块）

@@ -41,6 +41,9 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
     private int coke;
     private int seconds;
     private boolean coking;
+    /** 这一炉装的是洗煤（docs/019 洗煤）：一炉只装一种煤；洗煤出的焦硫和灰都低，带成分。 */
+    private boolean washedCharge;
+    private int cleanCoke;
 
     public CokeOvenBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.COKE_OVEN_ENTITY.get(), pos, state);
@@ -70,7 +73,34 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
     }
 
     public int coke() {
-        return coke;
+        return coke + cleanCoke;
+    }
+
+    /** 其中洗煤炼的低硫焦。 */
+    public int cleanCoke() {
+        return cleanCoke;
+    }
+
+    public boolean washedCharge() {
+        return washedCharge;
+    }
+
+    /** 洗煤炼的焦：成分随洗煤，硫和灰比标准焦低。 */
+    public static ItemStack cleanCokeItem(int count) {
+        return com.trtr.component.Compositions.with(IronworksModule.COKE.get(),
+                Coking.coke(com.trtr.process.CoalWashing.washedCoal(), Coking.Method.BEEHIVE)).copyWithCount(count);
+    }
+
+    /** 装一块洗煤或原煤；一炉里不混装。 */
+    public boolean chargeCoal(boolean washed) {
+        if (coal > 0 && washed != washedCharge) {
+            return false;
+        }
+        if (!chargeCoal()) {
+            return false;
+        }
+        washedCharge = washed;
+        return true;
     }
 
     public boolean coking() {
@@ -90,7 +120,10 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
     /** 右键的煤是炉料，不是燃料：煤自己的挥发分就是热源。 */
     @Override
     public boolean addFuel(FurnaceFuel fuel) {
-        return fuel == IronworksFuels.COAL && chargeCoal();
+        // only caking coal makes coke: lignite crumbles, anthracite does not soften (process.CoalGrades)
+        com.trtr.process.CoalGrades.Grade grade = com.trtr.process.CoalGrades.gradeOf(fuel);
+        return grade != null && com.trtr.process.CoalGrades.cakes(grade)
+                && chargeCoal(grade == com.trtr.process.CoalGrades.Grade.WASHED);
     }
 
     @Override
@@ -147,8 +180,10 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
     }
 
     private void finish() {
-        Coking.Batch batch = Coking.batch(coal, method());
-        coke += batch.coke();
+        Coking.Batch batch = washedCharge ? Coking.batch(coal, method(), com.trtr.process.CoalWashing.washedCoal())
+                : Coking.batch(coal, method());
+        if (washedCharge) cleanCoke += batch.coke(); else coke += batch.coke();
+        washedCharge = false;
         coal = 0;
         coking = false;
         seconds = 0;
@@ -194,6 +229,11 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
             coke -= taken;
             KnappingMenu.give(player, new ItemStack(IronworksModule.COKE.get(), taken));
             setChanged();
+        } else if (cleanCoke > 0 && !coking) {
+            int taken = Math.min(64, cleanCoke);
+            cleanCoke -= taken;
+            KnappingMenu.give(player, cleanCokeItem(taken));
+            setChanged();
         }
     }
 
@@ -202,16 +242,21 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         if (!structureValid()) {
             return structureStatus();
         }
-        return Component.translatable("message.trtr.coke_oven.status", coal, capacity(), coke,
+        return Component.translatable("message.trtr.coke_oven.status", coal, capacity(), coke + cleanCoke,
                 coking ? Coking.COKING_SECONDS - seconds : 0);
     }
 
     @Override
     protected void spill() {
         for (int left = coke; left > 0; left -= 64) drop(new ItemStack(IronworksModule.COKE.get(), Math.min(64, left)));
+        for (int left = cleanCoke; left > 0; left -= 64) drop(cleanCokeItem(Math.min(64, left)));
         if (!coking) {
-            for (int left = coal; left > 0; left -= 64) drop(new ItemStack(Items.COAL, Math.min(64, left)));
+            for (int left = coal; left > 0; left -= 64) {
+                drop(new ItemStack(washedCharge ? IronworksModule.WASHED_COAL.get() : Items.COAL, Math.min(64, left)));
+            }
         }
+        cleanCoke = 0;
+        washedCharge = false;
         coke = 0;
         coal = 0;
         coking = false;
@@ -229,6 +274,8 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         tag.putInt("coke", coke);
         tag.putInt("seconds", seconds);
         tag.putBoolean("coking", coking);
+        tag.putBoolean("washed", washedCharge);
+        tag.putInt("clean_coke", cleanCoke);
     }
 
     @Override
@@ -238,5 +285,7 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         coke = tag.getInt("coke");
         seconds = tag.getInt("seconds");
         coking = tag.getBoolean("coking");
+        washedCharge = tag.getBoolean("washed");
+        cleanCoke = tag.getInt("clean_coke");
     }
 }

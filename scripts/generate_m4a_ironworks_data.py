@@ -150,9 +150,13 @@ tag('item', 'materials/pitch', ['trtr:coal_tar_pitch'])
 MORE_ITEMS = {
     'centrifugal_governor': ('离心调速器', 'Centrifugal Governor'),
     'boiler_feed_pump': ('给水泵', 'Boiler Feed Pump'),
+    'washed_coal': ('洗煤', 'Washed Coal'),
+    'coal_refuse': ('矸石', 'Colliery Refuse'),
 }
 for name in MORE_ITEMS:
     item_model(name)
+# what the jig throws out is pyrite and shale: thrown in water it fouls it, like tailings (environment module's tag)
+tag('item', 'waste/fouls_water', ['trtr:coal_refuse'])
 
 # ---- recipes
 BRICK, FIREBRICK, PLATE, PIPE, BAR = 'minecraft:brick', 'refractory_brick', 'iron_plate', 'iron_pipe', 'wrought_iron_bar'
@@ -343,6 +347,11 @@ T.update({
     'message.trtr.steam_engine.self_acting': ('自己走冲程', 'self-acting'),
     'message.trtr.steam_engine.governed': ('调速器 · 转速 %s%%', 'governor · speed %s%%'),
     'message.trtr.steam_engine.hand_throttle': ('手定汽门 %s%%（潜行右键换档）· 转速 %s%%', 'hand throttle %s%% (sneak-click to change) · speed %s%%'),
+    'message.trtr.boiler.needs_fire': ('无烟煤火把点不着：先用木柴或煤把火烧起来再加', 'Anthracite will not take from a torch: get a fire going on wood or coal first'),
+    'tooltip.trtr.washed_coal': ('跳汰机洗过的烟煤：硫少六成、灰少一半；炼出的焦炭硫低', 'Coal washed in the jig: six tenths of the sulfur and half the ash gone; it makes low-sulfur coke'),
+    'tooltip.trtr.coal_refuse': ('洗煤沉下来的黄铁矿和矸石；扔进水里会把水弄脏', 'The pyrite and shale the jig sank; fouls water it is thrown into'),
+    'tooltip.trtr.lignite': ('褐煤：水分大，热值不到烟煤的三分之二，火软；炼不成焦', 'Lignite: wet, under two thirds of the heat of coal, a soft fire; it will not coke'),
+    'tooltip.trtr.anthracite': ('无烟煤：热值高、火硬、烧得久；火把点不着，要加在烧热的火上；炼不成焦', 'Anthracite: high heat, a hard long fire; a torch will not light it, add it to a hot fire; it will not coke'),
     'message.trtr.boiler.feed_on': ('给水泵开着', 'feed pump running'),
     'message.trtr.boiler.feed_off': ('给水泵停着', 'feed pump idle'),
     'tooltip.trtr.centrifugal_governor': ('装在蒸汽机上：汽门跟着负荷走，不超速、不白耗汽', 'Fit it to a steam engine: the throttle follows the load, no racing and no wasted steam'),

@@ -136,10 +136,26 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         return reagent;
     }
 
+    /** 别的模块接进来的给料（洗煤）：这台机器收这件物品就返回产物，不收返回 null。 */
+    public interface SpecialFeed {
+        Products process(Kind kind, ItemStack stack);
+    }
+
+    private static final java.util.List<SpecialFeed> SPECIAL_FEEDS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：登记一种不走矿物粒度那一套的给料。先于本模块自己的规则判断。 */
+    public static void registerSpecialFeed(SpecialFeed feed) {
+        SPECIAL_FEEDS.add(feed);
+    }
+
     /** 这件物品进这台机器会出什么；不收返回 null。 */
     public Products process(ItemStack stack) {
         if (stack.isEmpty()) return null;
         Kind kind = kind();
+        for (SpecialFeed feed : SPECIAL_FEEDS) {
+            Products special = feed.process(kind, stack);
+            if (special != null) return special;
+        }
         switch (kind) {
             case EDGE_RUNNER, BALL_MILL -> {
                 ItemStack crushed = Grains.crushed(stack, kind == Kind.BALL_MILL ? GrainSize.FINE : GrainSize.MEDIUM);

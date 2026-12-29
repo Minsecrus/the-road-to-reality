@@ -177,6 +177,10 @@ public class BoilerBlockEntity extends BlockEntity implements Device {
                 waterGauge = true;
                 held.consume(1, player);
             }
+        } else if (fuel != null && !boiler.lit() && FurnaceFuel.kindlingK(fuel) > 0) {
+            // anthracite will not take from a torch: it goes on a fire that is already burning
+            player.displayClientMessage(Component.translatable("message.trtr.boiler.needs_fire"), true);
+            return;
         } else if (fuel != null) {
             boiler.addFuel(IronworksFuels.joules(fuel));
             held.consume(1, player);

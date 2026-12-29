@@ -47,6 +47,8 @@ public final class BronzeModule {
 | 多个模块都会用到的物质 | `TRTRSubstances.defineIfAbsent(...)`：已登记则返回已有的，不抛重复 id |
 | 新的炉窑（单方块或自由砌筑） | 继承 `FurnaceBlockEntity` 或 `MultiblockCoreBlockEntity`，见 025 |
 | 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |
+| 难着火的燃料（无烟煤）；燃料在锅炉里的热值 | `FurnaceFuel.registerKindling(燃料, 炉膛温度)`、`IronworksFuels.registerJoules(燃料, 焦耳)`；煤的档次查 `process.CoalGrades` |
+| 选矿设备收一种不按矿物粒度分选的料（洗煤） | `DressingMachineBlockEntity.registerSpecialFeed`（先于选矿自己的规则） |
 | 炉料的酸碱性 | `SlagChemistry.register(物质 id, 每 mol 碱度)` |
 | 新的炉壁材料、炉门、内膛里允许的方块 | 生成脚本里往方块标签 `trtr:refractory/tier_1..5`、`trtr:lining/acidic\|basic`、`trtr:mortar_bonded`、`trtr:furnace_opening`、`trtr:furnace_interior` 追加 |
 | 打制界面的新形状、撤销用的工具 | `KnappingMenu.registerShape(Shape)`、`KnappingMenu.setUndoTool`（序号 0 永远是刃） |

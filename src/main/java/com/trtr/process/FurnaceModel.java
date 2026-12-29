@@ -73,6 +73,9 @@ public final class FurnaceModel {
         if (lit || (fuelCount() == 0 && burning == null)) {
             return false;
         }
+        if (burning == null && fuelBed.keySet().stream().noneMatch(fuel -> FurnaceFuel.kindlingK(fuel) <= temperature)) {
+            return false; // nothing in the bed that a torch can light (anthracite on a cold hearth)
+        }
         lit = true;
         return true;
     }
@@ -205,7 +208,8 @@ public final class FurnaceModel {
         // 1-2 air and combustion
         if (lit) {
             if (burning == null) {
-                burning = fuelBed.keySet().stream().max(Comparator.comparingDouble(FurnaceFuel::flameK)).orElse(null);
+                burning = fuelBed.keySet().stream().filter(fuel -> FurnaceFuel.kindlingK(fuel) <= temperature)
+                        .max(Comparator.comparingDouble(FurnaceFuel::flameK)).orElse(null);
                 if (burning != null) {
                     setFuel(burning, fuelCount(burning) - 1);
                     burnLeft = burning.burnSeconds();

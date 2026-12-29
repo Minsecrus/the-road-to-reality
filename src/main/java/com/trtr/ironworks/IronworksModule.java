@@ -221,6 +221,9 @@ public final class IronworksModule {
     /** 离心调速器（装在蒸汽机上）和给水泵（装在锅炉上）：docs/014 蒸汽，规则在 process.EngineGoverning。 */
     public static final DeferredItem<Item> CENTRIFUGAL_GOVERNOR = item("centrifugal_governor");
     public static final DeferredItem<Item> BOILER_FEED_PUMP = item("boiler_feed_pump");
+    /** 洗煤和矸石（docs/019 洗煤）：烟煤过跳汰机，规则在 process.CoalWashing。 */
+    public static final DeferredItem<Item> WASHED_COAL = item("washed_coal");
+    public static final DeferredItem<Item> COAL_REFUSE = item("coal_refuse");
     public static final DeferredBlock<DeviceBlock> COPPER_BOILER = boiler("copper_boiler", Outlines.COPPER_BOILER);
     public static final DeferredBlock<DeviceBlock> IRON_BOILER = boiler("iron_boiler", Outlines.IRON_BOILER);
     public static final DeferredBlock<DeviceBlock> STEEL_BOILER = boiler("steel_boiler", Outlines.STEEL_BOILER);
@@ -323,6 +326,8 @@ public final class IronworksModule {
         if (stack.is(COAL_TAR_PITCH.get())) return Mixture.of(Heat.AMBIENT_K, IronworksChemistry.COAL_TAR, PITCH_TAR_MOL);
         if (stack.is(SPIEGELEISEN.get())) return Steelmaking.spiegel();
         if (stack.is(Items.COAL)) return Coking.coal();
+        if (stack.is(WASHED_COAL.get())) return com.trtr.process.CoalWashing.washedCoal();
+        if (stack.is(COAL_REFUSE.get())) return com.trtr.process.CoalWashing.refuse();
         Casting casting = castingOf(stack);
         if (casting != null) return defaultPig().scaled(casting.ingots() / (double) casting.count());
         return null;
@@ -499,7 +504,8 @@ public final class IronworksModule {
             "high_pressure_engine", "compound_engine", "steam_turbine", "treadle_lathe", "boring_mill", "screw_lathe",
             "planer", "grinder", "silica_bricks", "dolomite_bricks", "spiegeleisen", "rabble", "sampling_spoon");
 
-    private static final Set<String> MORE_HINTS = Set.of("centrifugal_governor", "boiler_feed_pump");
+    private static final Set<String> MORE_HINTS = Set.of("centrifugal_governor", "boiler_feed_pump", "washed_coal", "coal_refuse",
+            "lignite", "anthracite");
 
     private static void tooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
@@ -528,6 +534,11 @@ public final class IronworksModule {
         IronworksFuels.bootstrap();
         FurnaceBlockEntity.registerFuel(IronworksFuels.COKE, COKE);
         FurnaceBlockEntity.registerFuel(IronworksFuels.COAL, () -> Items.COAL);
+        com.trtr.process.CoalGrades.bootstrap();
+        FurnaceBlockEntity.registerFuel(com.trtr.process.CoalGrades.LIGNITE, com.trtr.geology.GeologyModule.LIGNITE);
+        FurnaceBlockEntity.registerFuel(com.trtr.process.CoalGrades.ANTHRACITE, com.trtr.geology.GeologyModule.ANTHRACITE);
+        FurnaceBlockEntity.registerFuel(com.trtr.process.CoalGrades.WASHED_COAL, WASHED_COAL);
+        com.trtr.dressing.DressingMachineBlockEntity.registerSpecialFeed(IronworksModule::washCoal);
         Compositions.registerDefault(IronworksModule::defaultComposition);
         com.trtr.fluid.VesselBlockEntity.registerSolidForm(IronworksChemistry.COAL_TAR, COAL_TAR_PITCH, PITCH_TAR_MOL);
         SlagChemistry.register(IronworksChemistry.TRICALCIUM_PHOSPHATE.id(), 0);
@@ -535,6 +546,25 @@ public final class IronworksModule {
         KilnRecipes.register(firing(RAW_DOLOMITE_BRICK, DOLOMITE_BRICK));
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, IronworksModule::tooltip);
         registerEconomy();
+    }
+
+    /** 洗煤（docs/019）：烟煤进跳汰机、淘洗台或摇床，轻的一份是洗煤，沉下去的是矸石。别的东西不归这里管。 */
+    private static com.trtr.dressing.DressingMachineBlockEntity.Products washCoal(
+            com.trtr.dressing.DressingMachineBlockEntity.Kind kind, ItemStack stack) {
+        if (!stack.is(Items.COAL)) return null;
+        com.trtr.process.Dressing.Gravity gravity = switch (kind) {
+            case JIG -> com.trtr.process.Dressing.Gravity.JIG;
+            case BUDDLE -> com.trtr.process.Dressing.Gravity.BUDDLE;
+            case SHAKING_TABLE -> com.trtr.process.Dressing.Gravity.SHAKING_TABLE;
+            default -> null;
+        };
+        if (gravity == null) return null;
+        com.trtr.process.CoalWashing.Washed washed = com.trtr.process.CoalWashing.wash(Compositions.of(stack), gravity);
+        // the jig's products are the plain items (their default composition is the jig's); the other machines' carry theirs
+        boolean standard = gravity == com.trtr.process.Dressing.Gravity.JIG;
+        return new com.trtr.dressing.DressingMachineBlockEntity.Products(
+                standard ? new ItemStack(WASHED_COAL.get()) : Compositions.with(WASHED_COAL.get(), washed.clean()),
+                standard ? new ItemStack(COAL_REFUSE.get()) : Compositions.with(COAL_REFUSE.get(), washed.refuse()));
     }
 
     /** 价值路线与行商货物（docs/021；settler 模块的扩展点）。投料按能定价的原料折算：铜轴套算一块铜锭，铁管算铁条。 */
@@ -550,6 +580,22 @@ public final class IronworksModule {
         com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/thomas_phosphate",
                 "trtr:thomas_phosphate", 17, none, 4, none, 6));
         com.trtr.settler.TraderGoods.register("trtr:thomas_phosphate", 6, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
+        // coal: what it costs to win a lump at the face, then the washing and the coking (10 coal a cavity block, 7 coke)
+        com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/coal_mining",
+                "minecraft:coal", 1, none, 0.3, none, 4));
+        com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/lignite_mining",
+                "trtr:lignite", 1, none, 0.2, none, 4));
+        com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/anthracite_mining",
+                "trtr:anthracite", 1, none, 0.45, none, 4));
+        com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/washed_coal",
+                "trtr:washed_coal", 1, java.util.Map.of("minecraft:coal", 1.0), 0.05, none, 6));
+        com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/coal_refuse",
+                "trtr:coal_refuse", 1, none, 0.01, none, 6));
+        com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of("ironworks/coke",
+                "trtr:coke", 7, java.util.Map.of("minecraft:coal", 10.0), 1, none, 6));
+        com.trtr.settler.TraderGoods.register("trtr:lignite", 4, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
+        com.trtr.settler.TraderGoods.register("trtr:anthracite", 6, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
+        com.trtr.settler.TraderGoods.register("trtr:washed_coal", 6, 16, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
         com.trtr.settler.TraderGoods.register("trtr:centrifugal_governor", 6, 1, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
         com.trtr.settler.TraderGoods.register("trtr:boiler_feed_pump", 6, 1, com.trtr.process.TradeRules.DEFAULT_FREIGHT);
     }

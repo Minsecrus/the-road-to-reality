@@ -6,6 +6,17 @@ import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
 import com.trtr.chem.IronProperties;
+import com.trtr.dressing.DressingMachineBlockEntity;
+import com.trtr.dressing.DressingModule;
+import com.trtr.geology.GeologyModule;
+import com.trtr.ironworks.CokeOvenBlockEntity;
+import com.trtr.ironworks.CrucibleSteelBlockEntity;
+import com.trtr.multiblock.FurnaceBlockEntity;
+import com.trtr.network.PowerSettlement;
+import com.trtr.process.CoalGrades;
+import com.trtr.process.CoalWashing;
+import com.trtr.process.Coking;
+import com.trtr.process.FurnaceFuel;
 import com.trtr.chem.IronworksChemistry;
 import com.trtr.life.LifeModule;
 import com.trtr.life.SoilEvents;
@@ -803,6 +814,186 @@ public class HeavyIndustryGameTests {
         helper.setBlock(fieldPos.above(), Blocks.AIR);
         helper.setBlock(fieldPos, Blocks.AIR);
         helper.setBlock(converterPos, Blocks.AIR);
+        clearDrops(helper);
+        helper.succeed();
+    }
+
+    // ---- 5. coal grades and coal washing
+
+    private static final PowerSettlement.Result FULL = new PowerSettlement.Result(10_000, 300, 300, 0, 1);
+
+    @GameTest(template = "empty")
+    public static void ligniteAndAnthraciteBurnAsTheirGradeAndOnlyCakingCoalCokes(GameTestHelper helper) {
+        clearAbove(helper);
+        clearDrops(helper);
+        assertPricedAndTraded(helper, "trtr:lignite", 4);
+        assertPricedAndTraded(helper, "trtr:anthracite", 6);
+        FakePlayer player = player(helper);
+        ItemStack lignite = new ItemStack(GeologyModule.LIGNITE.get());
+        ItemStack anthracite = new ItemStack(GeologyModule.ANTHRACITE.get());
+        helper.assertTrue(FurnaceBlockEntity.fuelOf(lignite) == CoalGrades.LIGNITE && FurnaceBlockEntity.fuelOf(anthracite) == CoalGrades.ANTHRACITE
+                && FurnaceBlockEntity.fuelOf(new ItemStack(Items.COAL)) == IronworksFuels.COAL, "The seam drops are fuels of their own grade");
+        helper.assertTrue(CoalGrades.moisture(Compositions.of(lignite)) > 0.25 && CoalGrades.moisture(Compositions.of(anthracite)) == 0,
+                "Lignite is a third water");
+
+        // the boiler: heat by the grade; anthracite only onto a fire that is already burning
+        BlockPos boilerPos = new BlockPos(1, 1, 1);
+        BoilerBlockEntity boiler = place(helper, boilerPos, IronworksModule.COPPER_BOILER.get().defaultBlockState());
+        use(helper, player, anthracite.copyWithCount(3), boilerPos);
+        helper.assertTrue(player.getMainHandItem().getCount() == 3 && boiler.boiler().fuelJoules() == 0, "Anthracite does not go on a cold grate");
+        use(helper, player, lignite.copyWithCount(2), boilerPos);
+        helper.assertTrue(player.getMainHandItem().getCount() == 1 && Math.abs(boiler.boiler().fuelJoules() - 2.08e6) < 0.03e6,
+                "A lump of lignite is 2.1 MJ, less than a piece of firewood: " + boiler.boiler().fuelJoules());
+        boiler.boiler().addWater(2000, true);
+        boiler.boiler().setSafetyValve(true);
+        use(helper, player, new ItemStack(Items.TORCH), boilerPos);
+        helper.assertTrue(boiler.boiler().lit(), "Lignite lights from a torch");
+        double before = boiler.boiler().fuelJoules();
+        use(helper, player, anthracite.copyWithCount(3), boilerPos);
+        helper.assertTrue(player.getMainHandItem().getCount() == 2 && Math.abs(boiler.boiler().fuelJoules() - before - 3.81e6) < 0.03e6,
+                "On the burning fire anthracite goes in at 3.8 MJ a lump");
+        boiler.boiler().extinguish();
+        helper.setBlock(boilerPos, Blocks.AIR);
+
+        // a furnace: a bed of anthracite will not light from a torch; kindling on top heats the hearth and it takes over
+        BlockPos furnacePos = new BlockPos(4, 1, 4);
+        helper.setBlock(furnacePos, IronworksModule.CRUCIBLE_STEEL_FURNACE.get());
+        for (int i = 1; i <= 6; i++) helper.setBlock(furnacePos.above(i), LimeModule.REFRACTORY_BRICKS.get());
+        CrucibleSteelBlockEntity furnace = helper.getBlockEntity(furnacePos);
+        for (int i = 0; i < 4; i++) use(helper, player, anthracite.copy(), furnacePos);
+        helper.assertTrue(furnace.fuelCount() == 4, "Anthracite is fuel in any furnace");
+        use(helper, player, new ItemStack(Items.TORCH), furnacePos);
+        helper.assertTrue(!furnace.isLit(), "A torch will not light a bed of anthracite");
+        for (int i = 0; i < 2; i++) use(helper, player, new ItemStack(TRTRItems.FIREWOOD.get()), furnacePos);
+        use(helper, player, new ItemStack(Items.TORCH), furnacePos);
+        helper.assertTrue(furnace.isLit(), "With firewood on top it lights");
+        furnace.stepSecond();
+        helper.assertTrue(furnace.furnace().burning() == FurnaceFuel.FIREWOOD, "The wood burns first");
+        int seconds = 0;
+        while (furnace.furnace().burning() != CoalGrades.ANTHRACITE && seconds++ < 600) furnace.stepSecond();
+        helper.assertTrue(furnace.furnace().burning() == CoalGrades.ANTHRACITE && furnace.temperature() >= CoalGrades.ANTHRACITE_KINDLING_K,
+                "Once the hearth is past 700 K the anthracite catches: " + furnace.temperature());
+        for (int second = 0; second < 200; second++) furnace.stepSecond();
+        double hard = furnace.temperature();
+        helper.assertTrue(furnace.isLit() && hard > 1300, "A hard, hot fire: " + hard);
+        furnace.furnace().extinguish();
+        helper.setBlock(furnacePos, Blocks.AIR);
+        clearAbove(helper);
+
+        // the coke oven takes caking coal only
+        BlockPos ovenPos = new BlockPos(6, 1, 6);
+        helper.setBlock(ovenPos, IronworksModule.BEEHIVE_OVEN.get());
+        brickChamber(helper, ovenPos);
+        CokeOvenBlockEntity oven = helper.getBlockEntity(ovenPos);
+        helper.assertTrue(oven.structureValid() && oven.capacity() == 10, "A one-block beehive oven: " + oven.scan().failure());
+        use(helper, player, lignite.copyWithCount(4), ovenPos);
+        helper.assertTrue(player.getMainHandItem().getCount() == 4 && oven.coal() == 0, "Lignite does not cake: the oven will not take it");
+        use(helper, player, anthracite.copyWithCount(4), ovenPos);
+        helper.assertTrue(player.getMainHandItem().getCount() == 4 && oven.coal() == 0, "Nor anthracite");
+        use(helper, player, new ItemStack(Items.COAL, 4), ovenPos);
+        helper.assertTrue(player.getMainHandItem().getCount() == 3 && oven.coal() == 1, "Bituminous coal it takes");
+        helper.setBlock(ovenPos, Blocks.AIR);
+        for (BlockPos pos : BlockPos.betweenClosed(ovenPos.offset(-1, 1, -1), ovenPos.offset(1, 2, 1))) helper.setBlock(pos, Blocks.AIR);
+        clearDrops(helper);
+        helper.succeed();
+    }
+
+    /** A closed one-block brick chamber above the core. */
+    private static void brickChamber(GameTestHelper helper, BlockPos core) {
+        BlockPos cavity = core.above();
+        for (Direction side : Direction.Plane.HORIZONTAL) helper.setBlock(cavity.relative(side), Blocks.BRICKS);
+        helper.setBlock(cavity.above(), Blocks.BRICKS);
+    }
+
+    @GameTest(template = "empty")
+    public static void washedCoalMakesLowSulfurCoke(GameTestHelper helper) {
+        clearAbove(helper);
+        clearDrops(helper);
+        assertPricedAndTraded(helper, "trtr:washed_coal", 6);
+        helper.assertTrue(Double.isFinite(Economy.global().baseValue("trtr:coal_refuse", 6))
+                && Double.isFinite(Economy.global().baseValue("trtr:coke", 6)), "Refuse and coke have a price too");
+        helper.assertTrue(Economy.global().baseValue("trtr:washed_coal", 6) > Economy.global().baseValue("minecraft:coal", 6), "Washing adds to the price");
+        FakePlayer player = player(helper);
+
+        // the jig: coal floats, pyrite and shale sink
+        BlockPos jigPos = new BlockPos(2, 1, 2);
+        DressingMachineBlockEntity jig = place(helper, jigPos, facing(DressingModule.JIG.get(), Direction.NORTH));
+        helper.assertTrue(jig.wants(new ItemStack(Items.COAL)) && !jig.wants(new ItemStack(GeologyModule.LIGNITE.get())), "The jig takes bituminous coal");
+        use(helper, player, new ItemStack(Items.COAL, 12), jigPos);
+        helper.assertTrue(player.getMainHandItem().isEmpty() && jig.input().getCount() == 12, "Twelve coal in the jig");
+        helper.assertTrue(!jig.hasWater() && jig.demandWatts() == 0, "No water, no washing");
+        helper.setBlock(jigPos.above(), FluidModule.block(VesselKind.LARGE_BARREL));
+        VesselBlockEntity tub = helper.getBlockEntity(jigPos.above());
+        tub.setSolution(Solution.water(4000));
+        helper.assertTrue(jig.hasWater() && jig.demandWatts() == 300, "With water it asks for its 300 W");
+        for (int second = 0; second < 24; second++) jig.settled(FULL);
+        helper.assertTrue(jig.input().isEmpty() && jig.output().is(IronworksModule.WASHED_COAL.get()) && jig.output().getCount() == 12
+                && jig.tailings().is(IronworksModule.COAL_REFUSE.get()) && jig.tailings().getCount() == 12,
+                "Twelve washed coal and twelve lots of refuse: " + jig.output() + ", " + jig.tailings());
+        helper.assertTrue(Math.abs(4000 - tub.solution().waterMb() - 12 * DressingMachineBlockEntity.WET_WATER_MB) < 1, "Fifty mB of water a lump");
+        Mixture raw = Compositions.of(new ItemStack(Items.COAL));
+        Mixture clean = Compositions.of(jig.output());
+        Mixture refuse = Compositions.of(jig.tailings());
+        helper.assertTrue(Math.abs(Coking.sulfurMol(clean) - 0.4 * Coking.sulfurMol(raw)) < 1e-9, "Six tenths of the sulfur are out: " + Coking.sulfurMol(clean));
+        helper.assertTrue(clean.amountOf(TRTRSubstances.SILICA) < 0.51 * raw.amountOf(TRTRSubstances.SILICA), "And half the ash");
+        helper.assertTrue(Math.abs(clean.amountOf(TRTRSubstances.CARBON) + refuse.amountOf(TRTRSubstances.CARBON) - raw.amountOf(TRTRSubstances.CARBON)) < 1e-9
+                && Math.abs(Coking.sulfurMol(clean) + Coking.sulfurMol(refuse) - Coking.sulfurMol(raw)) < 1e-9, "Nothing made, nothing lost");
+        helper.assertTrue(jig.tailings().is(net.minecraft.tags.ItemTags.create(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "waste/fouls_water"))),
+                "The refuse is waste that fouls water");
+        helper.assertTrue(FurnaceBlockEntity.fuelOf(jig.output()) == CoalGrades.WASHED_COAL, "Washed coal still burns");
+        use(helper, player, ItemStack.EMPTY, jigPos);
+        ItemStack washed = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (player.getInventory().getItem(slot).is(IronworksModule.WASHED_COAL.get())) washed = player.getInventory().getItem(slot);
+        }
+        helper.assertTrue(washed.getCount() == 12, "Taken out by hand");
+
+        // the oven: a charge is one kind of coal; washed coal comes out as coke with its own, cleaner composition
+        BlockPos ovenPos = new BlockPos(6, 1, 6);
+        helper.setBlock(ovenPos, IronworksModule.BEEHIVE_OVEN.get());
+        brickChamber(helper, ovenPos);
+        CokeOvenBlockEntity oven = helper.getBlockEntity(ovenPos);
+        for (int i = 0; i < 10; i++) use(helper, player, washed, ovenPos);
+        helper.assertTrue(oven.coal() == 10 && oven.washedCharge() && washed.getCount() == 2, "Ten washed coal fill the oven");
+        helper.assertTrue(!oven.chargeCoal(false), "Full");
+        use(helper, player, new ItemStack(Items.TORCH), ovenPos);
+        for (int second = 0; second < Coking.COKING_SECONDS; second++) oven.stepSecond();
+        helper.assertTrue(!oven.coking() && oven.coke() == 7 && oven.cleanCoke() == 7, "Seven coke from ten washed coal: " + oven.coke());
+        // a second, raw charge on top of the clean coke still in the oven: the two cokes stay apart
+        helper.assertTrue(oven.chargeCoal(false) && !oven.chargeCoal(true) && oven.chargeCoal(false), "Raw and washed coal do not mix in one charge");
+        use(helper, player, ItemStack.EMPTY, ovenPos);
+        ItemStack coke = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (player.getInventory().getItem(slot).is(IronworksModule.COKE.get())) coke = player.getInventory().getItem(slot);
+        }
+        helper.assertTrue(coke.getCount() == 7 && oven.coke() == 0 && IronworksModule.isCoke(coke), "Seven lumps of coke drawn");
+        Mixture plainCoke = Compositions.of(new ItemStack(IronworksModule.COKE.get()));
+        Mixture cleanCoke = Compositions.of(coke);
+        helper.assertTrue(Math.abs(cleanCoke.amountOf(TRTRSubstances.CARBON) - 10) < 1e-9, "The same ten mol of carbon a lump");
+        helper.assertTrue(Math.abs(cleanCoke.amountOf(TRTRSubstances.TROILITE) / plainCoke.amountOf(TRTRSubstances.TROILITE) - 0.4) < 0.02,
+                "Four tenths of the sulfur of ordinary coke: " + cleanCoke.amountOf(TRTRSubstances.TROILITE));
+        helper.assertTrue(cleanCoke.amountOf(TRTRSubstances.SILICA) < 0.51 * plainCoke.amountOf(TRTRSubstances.SILICA), "Half the ash");
+
+        // and in the blast furnace less sulfur reaches the iron
+        Mixture ore = Compositions.of(GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM));
+        Mixture flux = Compositions.of(new ItemStack(LimeModule.LIMESTONE_ITEM.get()));
+        var dirty = BlastFurnaceRules.solve(new BlastFurnaceRules.Burden(ore, plainCoke.scaled(12), flux), 293, 7, 1);
+        // less ash in the coke wants less limestone: with the old flux the slag would be too limy and the hearth would freeze
+        var limy = BlastFurnaceRules.solve(new BlastFurnaceRules.Burden(ore, cleanCoke.scaled(12), flux), 293, 7, 1);
+        helper.assertTrue(limy.basicity() > dirty.basicity(), "Cleaner coke, more basic slag on the same flux: " + limy.basicity());
+        var cleaner = BlastFurnaceRules.solve(new BlastFurnaceRules.Burden(ore, cleanCoke.scaled(12), flux.scaled(0.8)), 293, 7, 1);
+        helper.assertTrue(IronProperties.ironMol(cleaner.hotMetal()) > 0 && IronProperties.ironMol(dirty.hotMetal()) > 0,
+                "Both burdens make iron: " + dirty.state() + ", " + cleaner.state() + " at basicity " + cleaner.basicity());
+        double dirtySulfur = dirty.hotMetal().amountOf(TRTRSubstances.TROILITE) / IronProperties.ironMol(dirty.hotMetal());
+        double cleanSulfur = cleaner.hotMetal().amountOf(TRTRSubstances.TROILITE) / IronProperties.ironMol(cleaner.hotMetal());
+        helper.assertTrue(dirtySulfur > 0 && cleanSulfur < 0.6 * dirtySulfur, "Pig iron from washed-coal coke carries less sulfur: " + cleanSulfur + " against " + dirtySulfur);
+
+        // breaking the oven gives the raw charge back
+        helper.setBlock(ovenPos, Blocks.AIR);
+        helper.assertTrue(total(dropped(helper, Items.COAL)) == 2, "The two raw coal of the second charge drop");
+        for (BlockPos pos : BlockPos.betweenClosed(ovenPos.offset(-1, 1, -1), ovenPos.offset(1, 2, 1))) helper.setBlock(pos, Blocks.AIR);
+        helper.setBlock(jigPos, Blocks.AIR);
+        helper.setBlock(jigPos.above(), Blocks.AIR);
         clearDrops(helper);
         helper.succeed();
     }

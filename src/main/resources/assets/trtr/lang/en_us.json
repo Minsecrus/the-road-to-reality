@@ -2319,5 +2319,12 @@
   "message.trtr.boiler.feed_off": "feed pump idle",
   "tooltip.trtr.centrifugal_governor": "Fit it to a steam engine: the throttle follows the load, no racing and no wasted steam",
   "tooltip.trtr.boiler_feed_pump": "Fit it to a boiler beside water or a vessel of water: it feeds when the level falls below half (needs steam pressure)",
-  "message.trtr.converter.lime": "lime %s of %s mol needed · good for %s pieces of phosphate"
+  "message.trtr.converter.lime": "lime %s of %s mol needed · good for %s pieces of phosphate",
+  "item.trtr.washed_coal": "Washed Coal",
+  "item.trtr.coal_refuse": "Colliery Refuse",
+  "message.trtr.boiler.needs_fire": "Anthracite will not take from a torch: get a fire going on wood or coal first",
+  "tooltip.trtr.washed_coal": "Coal washed in the jig: six tenths of the sulfur and half the ash gone; it makes low-sulfur coke",
+  "tooltip.trtr.coal_refuse": "The pyrite and shale the jig sank; fouls water it is thrown into",
+  "tooltip.trtr.lignite": "Lignite: wet, under two thirds of the heat of coal, a soft fire; it will not coke",
+  "tooltip.trtr.anthracite": "Anthracite: high heat, a hard long fire; a torch will not light it, add it to a hot fire; it will not coke"
 }

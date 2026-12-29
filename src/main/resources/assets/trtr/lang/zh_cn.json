@@ -2319,5 +2319,12 @@
   "message.trtr.boiler.feed_off": "给水泵停着",
   "tooltip.trtr.centrifugal_governor": "装在蒸汽机上：汽门跟着负荷走，不超速、不白耗汽",
   "tooltip.trtr.boiler_feed_pump": "装在锅炉上，挨着水或装水的容器：水位低于一半自己补水（要有汽压）",
-  "message.trtr.converter.lime": "石灰 %s / 要 %s mol · 能出磷肥 %s 份"
+  "message.trtr.converter.lime": "石灰 %s / 要 %s mol · 能出磷肥 %s 份",
+  "item.trtr.washed_coal": "洗煤",
+  "item.trtr.coal_refuse": "矸石",
+  "message.trtr.boiler.needs_fire": "无烟煤火把点不着：先用木柴或煤把火烧起来再加",
+  "tooltip.trtr.washed_coal": "跳汰机洗过的烟煤：硫少六成、灰少一半；炼出的焦炭硫低",
+  "tooltip.trtr.coal_refuse": "洗煤沉下来的黄铁矿和矸石；扔进水里会把水弄脏",
+  "tooltip.trtr.lignite": "褐煤：水分大，热值不到烟煤的三分之二，火软；炼不成焦",
+  "tooltip.trtr.anthracite": "无烟煤：热值高、火硬、烧得久；火把点不着，要加在烧热的火上；炼不成焦"
 }
