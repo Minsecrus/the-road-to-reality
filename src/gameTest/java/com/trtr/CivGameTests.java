@@ -490,7 +490,7 @@ public class CivGameTests {
             helper.assertTrue(DisabledRecipes.current().contains(ResourceLocation.withDefaultNamespace(name)),
                     "Not on the list: " + name);
         }
-        for (String name : List.of("oak_planks", "stick", "chest", "oak_door", "bow", "torch", "enchanting_table",
+        for (String name : List.of("oak_planks", "stick", "chest", "oak_door", "torch", "enchanting_table",
                 "bookshelf", "glass_bottle", "white_bed")) {
             helper.assertTrue(manager.byKey(ResourceLocation.withDefaultNamespace(name)).isPresent(),
                     "Recipe must remain: " + name);

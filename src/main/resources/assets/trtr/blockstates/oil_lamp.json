@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "trtr:block/oil_lamp"
+    },
+    "lit=true": {
+      "model": "trtr:block/oil_lamp_lit"
+    }
+  }
+}

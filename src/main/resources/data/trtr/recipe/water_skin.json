@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "trtr:sinew"
+    },
+    {
+      "item": "trtr:bone_needle"
+    }
+  ],
+  "result": {
+    "id": "trtr:water_skin",
+    "count": 1
+  }
+}

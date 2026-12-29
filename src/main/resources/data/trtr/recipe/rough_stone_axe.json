@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CR",
+    " S"
+  ],
+  "key": {
+    "C": {
+      "item": "trtr:loose_stone"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:rough_stone_axe",
+    "count": 1
+  }
+}

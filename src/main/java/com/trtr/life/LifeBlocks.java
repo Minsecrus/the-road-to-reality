@@ -1,0 +1,950 @@
+package com.trtr.life;
+
+import java.util.function.Supplier;
+
+import com.trtr.TRTRItems;
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.life.LifeBlockEntities.StorageBlockEntity;
+import com.trtr.life.LifeBlockEntities.VatBlockEntity;
+import com.trtr.process.Freshness;
+import com.trtr.process.StoneAge;
+import com.trtr.process.TanningRules;
+import com.trtr.process.TanningRules.Hide;
+import com.trtr.process.TanningRules.Liquor;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/** 生活模块的方块（docs/020）。全部是世界内交互，没有自定义界面。 */
+public final class LifeBlocks {
+    static boolean allowed(Player player, Level level, BlockPos pos) {
+        return player.getAbilities().mayBuild && level.mayInteract(player, pos);
+    }
+
+    static void say(Player player, String key, Object... args) {
+        player.displayClientMessage(Component.translatable("message.trtr." + key, args), true);
+    }
+
+    static InteractionResult done(Level level) {
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    static ItemInteractionResult itemDone(Level level) {
+        return ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    /** 下面一格（或隔一格）有燃着的篝火：闷烟。 */
+    public static boolean smokeBelow(Level level, BlockPos pos) {
+        return LifeItems.isLitCampfire(level.getBlockState(pos.below()))
+                || LifeItems.isLitCampfire(level.getBlockState(pos.below(2)));
+    }
+
+    /** 正下方有火：篝火、明火、岩浆、岩浆块。 */
+    public static boolean heatedFromBelow(Level level, BlockPos pos) {
+        BlockState below = level.getBlockState(pos.below());
+        return LifeItems.isLitCampfire(below) || below.is(BlockTags.FIRE) || below.is(Blocks.LAVA) || below.is(Blocks.MAGMA_BLOCK);
+    }
+
+    /** 固定形状的小方块（蜡烛）。 */
+    public static class SmallBlock extends Block {
+        private final VoxelShape shape;
+
+        public SmallBlock(Properties properties, VoxelShape shape) {
+            super(properties);
+            this.shape = shape;
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return shape;
+        }
+    }
+
+    /** 割了口的云杉：过一段时间渗出树脂，右键收取，然后接着渗。 */
+    public static final class TappedLogBlock extends Block {
+        public static final BooleanProperty READY = BooleanProperty.create("ready");
+
+        public TappedLogBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(stateDefinition.any().setValue(READY, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(READY);
+        }
+
+        @Override
+        protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+            if (!state.getValue(READY)) level.scheduleTick(pos, this, StoneAge.RESIN_TICKS);
+        }
+
+        @Override
+        protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            if (!state.getValue(READY)) level.setBlock(pos, state.setValue(READY, true), 3);
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (!state.getValue(READY)) {
+                return InteractionResult.PASS;
+            }
+            if (!level.isClientSide()) {
+                level.setBlock(pos, state.setValue(READY, false), 3);
+                level.scheduleTick(pos, this, StoneAge.RESIN_TICKS);
+                KnappingMenu.give(player, new ItemStack(LifeModule.RESIN.get()));
+                level.playSound(null, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 0.8F, 0.9F);
+            }
+            return done(level);
+        }
+
+        @Override
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                Player player, InteractionHand hand, BlockHitResult hit) {
+            return state.getValue(READY) ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+                    : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
+        }
+    }
+
+    /** 石磨盘：拿着能碾的东西右键，一次碾一份。 */
+    public static final class QuernBlock extends SmallBlock {
+        public static final int COOLDOWN = 8;
+
+        public QuernBlock(Properties properties) {
+            super(properties, Shapes.or(Block.box(1, 0, 1, 15, 5, 15), Block.box(5, 5, 5, 11, 8, 11)));
+        }
+
+        @Override
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                Player player, InteractionHand hand, BlockHitResult hit) {
+            ItemStack result = Quern.result(stack);
+            if (result.isEmpty()) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (!allowed(player, level, pos)) {
+                return ItemInteractionResult.FAIL;
+            }
+            Item input = stack.getItem();
+            if (!level.isClientSide() && !player.getCooldowns().isOnCooldown(input)) {
+                stack.consume(1, player);
+                KnappingMenu.give(player, result);
+                player.getCooldowns().addCooldown(input, COOLDOWN);
+                level.playSound(null, pos, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.5F, 0.7F);
+            }
+            return itemDone(level);
+        }
+    }
+
+    /** 树皮盒、藤筐。 */
+    public static final class StorageBlock extends Block implements EntityBlock {
+        private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 10, 14);
+        private final int slots;
+
+        public StorageBlock(Properties properties, int slots) {
+            super(properties);
+            this.slots = slots;
+        }
+
+        public int slots() {
+            return slots;
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new StorageBlockEntity(pos, state);
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (!level.isClientSide() && level.getBlockEntity(pos) instanceof StorageBlockEntity storage) {
+                player.openMenu(storage);
+            }
+            return done(level);
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+            if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof StorageBlockEntity storage) {
+                Containers.dropContents(level, pos, storage);
+            }
+            super.onRemove(state, level, pos, newState, moved);
+        }
+    }
+
+    /**
+     * 石煮法：地坑铺皮，灌水，把烧红的石头丢进去。一只手拿热石右键，另一只手里的生食煮熟一件；
+     * 每块热石煮一次，一坑水够煮四次。
+     */
+    public static final class BoilingPitBlock extends SmallBlock {
+        public static final int FULL = 4;
+        public static final IntegerProperty WATER = IntegerProperty.create("water", 0, FULL);
+
+        public BoilingPitBlock(Properties properties) {
+            super(properties, Block.box(0, 0, 0, 16, 6, 16));
+            registerDefaultState(stateDefinition.any().setValue(WATER, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(WATER);
+        }
+
+        public static boolean isHot(ItemStack stone, Level level) {
+            return stone.is(LifeModule.HOT_STONE.get())
+                    && stone.getOrDefault(LifeModule.HOT_UNTIL.get(), 0L) > level.getGameTime();
+        }
+
+        @Override
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                Player player, InteractionHand hand, BlockHitResult hit) {
+            if (!allowed(player, level, pos)) {
+                return ItemInteractionResult.FAIL;
+            }
+            int water = state.getValue(WATER);
+            if (WaterVessels.holdsWater(stack) && water < FULL) {
+                if (!level.isClientSide() && WaterVessels.drain(player, hand)) {
+                    level.setBlock(pos, state.setValue(WATER, FULL), 3);
+                    level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.2F);
+                }
+                return itemDone(level);
+            }
+            if (!stack.is(LifeModule.HOT_STONE.get())) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (level.isClientSide()) {
+                return ItemInteractionResult.SUCCESS;
+            }
+            ItemStack food = player.getItemInHand(LifeItems.other(hand));
+            var recipe = level.getRecipeManager().getRecipeFor(RecipeType.CAMPFIRE_COOKING, new SingleRecipeInput(food), level);
+            if (water == 0) {
+                say(player, "pit_needs_water");
+            } else if (!isHot(stack, level)) {
+                say(player, "stone_cold");
+                player.setItemInHand(hand, new ItemStack(TRTRItems.LOOSE_STONE.get()));
+            } else if (recipe.isEmpty()) {
+                say(player, "pit_needs_food");
+            } else {
+                ItemStack cooked = recipe.get().value().assemble(new SingleRecipeInput(food), level.registryAccess());
+                Perishables.stamp(cooked, level);
+                food.consume(1, player);
+                player.setItemInHand(hand, new ItemStack(TRTRItems.LOOSE_STONE.get()));
+                KnappingMenu.give(player, cooked);
+                level.setBlock(pos, state.setValue(WATER, water - 1), 3);
+                level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.6F, 1.0F);
+            }
+            return ItemInteractionResult.CONSUME;
+        }
+    }
+
+    /** 窝棚：木杆搭的斜顶。有碰撞的顶，所以下方算"遮蔽"：晾架不淋雨，草铺能睡。 */
+    public static final class LeanToBlock extends SmallBlock {
+        public LeanToBlock(Properties properties) {
+            super(properties, Shapes.or(Block.box(0, 12, 0, 16, 16, 16), Block.box(0, 0, 0, 2, 12, 2),
+                    Block.box(14, 0, 0, 16, 12, 2), Block.box(0, 0, 14, 2, 12, 16), Block.box(14, 0, 14, 16, 12, 16)));
+        }
+    }
+
+    /** 草铺：能睡，不设重生点（重生点的拦截在 LifeEvents）。 */
+    public static final class GrassBedBlock extends Block {
+        public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+        public static final BooleanProperty OCCUPIED = BedBlock.OCCUPIED;
+        private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 4, 16);
+
+        public GrassBedBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(OCCUPIED, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, OCCUPIED);
+        }
+
+        @Override
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public boolean isBed(BlockState state, BlockGetter level, BlockPos pos, LivingEntity sleeper) {
+            return true;
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (level.isClientSide()) {
+                return InteractionResult.CONSUME;
+            }
+            if (state.getValue(OCCUPIED)) {
+                player.displayClientMessage(Component.translatable("block.minecraft.bed.occupied"), true);
+                return InteractionResult.SUCCESS;
+            }
+            player.startSleepInBed(pos).ifLeft(problem -> {
+                if (problem.getMessage() != null) player.displayClientMessage(problem.getMessage(), true);
+            });
+            return InteractionResult.SUCCESS;
+        }
+    }
+
+    /**
+     * 晾架：挂生肉、鱼，两步晾成肉干；下雨淋着不前进；整个过程下方有闷烧的篝火则成熏肉。
+     * 挂着的那块肉存在方块实体里，拆架子时原样掉出来。
+     */
+    public static final class MeatRackBlock extends Block implements EntityBlock {
+        public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 3);
+        public static final BooleanProperty SMOKED = BooleanProperty.create("smoked");
+        public static final int STEP_TICKS = 600;
+        private static final VoxelShape SHAPE = Shapes.or(
+                Block.box(1, 0, 6, 3, 16, 10), Block.box(13, 0, 6, 15, 16, 10), Block.box(1, 13, 6, 15, 16, 10));
+
+        public MeatRackBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(stateDefinition.any().setValue(STAGE, 0).setValue(SMOKED, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(STAGE, SMOKED);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new VatBlockEntity(pos, state);
+        }
+
+        public static ItemStack product(BlockState state) {
+            return new ItemStack(Freshness.rackResult(state.getValue(SMOKED)) == Freshness.Kind.SMOKED
+                    ? LifeModule.SMOKED_MEAT.get() : LifeModule.DRIED_MEAT.get());
+        }
+
+        @Override
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                Player player, InteractionHand hand, BlockHitResult hit) {
+            if (!allowed(player, level, pos)) {
+                return ItemInteractionResult.FAIL;
+            }
+            int stage = state.getValue(STAGE);
+            if (stage == 3) {
+                if (!level.isClientSide() && level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
+                    ItemStack product = product(state);
+                    Perishables.stamp(product, level);
+                    vat.clear();
+                    level.setBlock(pos, state.setValue(STAGE, 0).setValue(SMOKED, false), 3);
+                    KnappingMenu.give(player, product);
+                }
+                return itemDone(level);
+            }
+            if (stage == 0 && stack.is(LifeModule.RAW_MEAT)) {
+                if (!level.isClientSide() && level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
+                    vat.clear();
+                    vat.add(stack.copyWithCount(1));
+                    stack.consume(1, player);
+                    level.setBlock(pos, state.setValue(STAGE, 1).setValue(SMOKED, smokeBelow(level, pos)), 3);
+                    level.scheduleTick(pos, this, STEP_TICKS);
+                }
+                return itemDone(level);
+            }
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (state.getValue(STAGE) == 3) {
+                return useItemOn(ItemStack.EMPTY, state, level, pos, player, InteractionHand.MAIN_HAND, hit).result();
+            }
+            return InteractionResult.PASS;
+        }
+
+        @Override
+        protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            int stage = state.getValue(STAGE);
+            if (stage <= 0 || stage >= 3) {
+                return;
+            }
+            int next = Freshness.rackStep(stage, level.isRainingAt(pos.above()), !level.getFluidState(pos).isEmpty());
+            if (next != stage) {
+                level.setBlock(pos, state.setValue(STAGE, next)
+                        .setValue(SMOKED, state.getValue(SMOKED) && smokeBelow(level, pos)), 3);
+            }
+            if (next < 3) {
+                level.scheduleTick(pos, this, STEP_TICKS);
+            }
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+            if (!state.is(newState.getBlock())) {
+                int stage = state.getValue(STAGE);
+                if (stage == 3) {
+                    ItemStack product = product(state);
+                    Perishables.stamp(product, level);
+                    Block.popResource(level, pos, product);
+                } else if (stage > 0 && level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
+                    Containers.dropContents(level, pos, vat.items());
+                }
+            }
+            super.onRemove(state, level, pos, newState, moved);
+        }
+    }
+
+    /**
+     * 陶釜（docs/020 烹饪）：放在火上。加水、放料（最多四份），煮够时间后用碗盛，一份料一碗。
+     * 不加水只放生脂是熬油；加水再放上陶甑、料全是面粉则是蒸。
+     * 方块实体字段：a 有水，b 有甑，c 还剩几碗，mode 盛出来的是什么。
+     */
+    public static final class PotBlock extends Block implements EntityBlock {
+        public static final int COOK_TICKS = 600;
+        private static final VoxelShape SHAPE = Shapes.or(Block.box(3, 0, 3, 13, 10, 13), Block.box(4, 10, 4, 12, 12, 12));
+
+        public PotBlock(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new VatBlockEntity(pos, state);
+        }
+
+        public static boolean accepts(ItemStack stack) {
+            return stack.is(LifeModule.RAW_FAT.get()) || stack.is(LifeModule.FLOUR.get()) || stack.is(LifeModule.BARLEY.get())
+                    || stack.is(Items.WHEAT) || (stack.has(DataComponents.FOOD) && !stack.is(LifeModule.STEW.get())
+                            && !stack.is(LifeModule.PORRIDGE.get()) && !stack.is(LifeModule.STEAMED_BUN.get()));
+        }
+
+        private static boolean all(VatBlockEntity vat, Supplier<? extends Item> item) {
+            for (ItemStack stack : vat.items()) {
+                if (!stack.isEmpty() && !stack.is(item.get())) return false;
+            }
+            return vat.count() > 0;
+        }
+
+        @Override
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                Player player, InteractionHand hand, BlockHitResult hit) {
+            if (!allowed(player, level, pos)) {
+                return ItemInteractionResult.FAIL;
+            }
+            if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof VatBlockEntity vat)) {
+                return ItemInteractionResult.SUCCESS;
+            }
+            if (vat.c() > 0) {
+                serve(vat, player, hand, level);
+            } else if (WaterVessels.holdsWater(stack) && vat.a() == 0) {
+                if (WaterVessels.drain(player, hand)) {
+                    vat.setA(1);
+                    level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.2F);
+                }
+            } else if (stack.is(LifeModule.STEAMER.get()) && vat.b() == 0) {
+                stack.consume(1, player);
+                vat.setB(1);
+            } else if (accepts(stack) && vat.add(stack.copyWithCount(1))) {
+                stack.consume(1, player);
+                vat.setStart(level.getGameTime());
+            } else {
+                collect(vat, player, hand, level, pos);
+            }
+            return ItemInteractionResult.CONSUME;
+        }
+
+        private static void serve(VatBlockEntity vat, Player player, InteractionHand hand, Level level) {
+            ItemStack bowl = player.getItemInHand(hand);
+            if (!bowl.is(Items.BOWL)) {
+                say(player, "pot_needs_bowl");
+                return;
+            }
+            ItemStack serving = new ItemStack(vat.mode().equals("stew") ? LifeModule.STEW.get() : LifeModule.PORRIDGE.get());
+            Perishables.stamp(serving, level);
+            bowl.consume(1, player);
+            KnappingMenu.give(player, serving);
+            vat.setC(vat.c() - 1);
+            if (vat.c() == 0) {
+                vat.setA(0);
+                vat.setMode("");
+            }
+        }
+
+        private static void collect(VatBlockEntity vat, Player player, InteractionHand hand, Level level, BlockPos pos) {
+            int count = vat.count();
+            if (count == 0) {
+                say(player, vat.a() == 1 ? "pot_water_only" : "pot_empty");
+            } else if (!heatedFromBelow(level, pos)) {
+                say(player, "pot_needs_fire");
+            } else if (vat.elapsed() < COOK_TICKS) {
+                say(player, "pot_cooking");
+            } else if (vat.a() == 0) {
+                if (all(vat, LifeModule.RAW_FAT)) {
+                    vat.clear();
+                    KnappingMenu.give(player, new ItemStack(LifeModule.TALLOW.get(), count));
+                } else {
+                    say(player, "pot_needs_water");
+                }
+            } else if (vat.b() == 1 && all(vat, LifeModule.FLOUR)) {
+                vat.clear();
+                vat.setA(0);
+                KnappingMenu.give(player, new ItemStack(LifeModule.STEAMED_BUN.get(), count));
+            } else {
+                boolean meat = false;
+                for (ItemStack stack : vat.items()) meat |= Perishables.kind(stack) != null;
+                vat.clear();
+                vat.setMode(meat ? "stew" : "porridge");
+                vat.setC(count);
+                serve(vat, player, hand, level);
+            }
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            return InteractionResult.PASS;
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+            if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
+                Containers.dropContents(level, pos, vat.items());
+                if (vat.b() == 1) Block.popResource(level, pos, new ItemStack(LifeModule.STEAMER.get()));
+            }
+            super.onRemove(state, level, pos, newState, moved);
+        }
+    }
+
+    /** 砖烤炉：放面粉（最多 8 份），添一份柴点着，烤好后空手取面包，一份面粉一个，外加一份草木灰。 */
+    public static final class BrickOvenBlock extends Block {
+        public static final int CAPACITY = 8;
+        public static final int BAKE_TICKS = 600;
+        public static final IntegerProperty LOAVES = IntegerProperty.create("loaves", 0, CAPACITY);
+        public static final BooleanProperty LIT = BlockStateProperties.LIT;
+        public static final BooleanProperty BAKED = BooleanProperty.create("baked");
+
+        public BrickOvenBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(stateDefinition.any().setValue(LOAVES, 0).setValue(LIT, false).setValue(BAKED, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(LOAVES, LIT, BAKED);
+        }
+
+        public static boolean isFuel(ItemStack stack) {
+            return stack.is(TRTRItems.FIREWOOD.get()) || stack.is(Items.CHARCOAL);
+        }
+
+        @Override
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                Player player, InteractionHand hand, BlockHitResult hit) {
+            if (!allowed(player, level, pos)) {
+                return ItemInteractionResult.FAIL;
+            }
+            int loaves = state.getValue(LOAVES);
+            boolean idle = !state.getValue(LIT) && !state.getValue(BAKED);
+            if (idle && stack.is(LifeModule.FLOUR.get()) && loaves < CAPACITY) {
+                if (!level.isClientSide()) {
+                    stack.consume(1, player);
+                    level.setBlock(pos, state.setValue(LOAVES, loaves + 1), 3);
+                }
+                return itemDone(level);
+            }
+            if (idle && isFuel(stack) && loaves > 0) {
+                if (!level.isClientSide()) {
+                    stack.consume(1, player);
+                    level.setBlock(pos, state.setValue(LIT, true), 3);
+                    level.scheduleTick(pos, this, BAKE_TICKS);
+                    level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.6F, 1.0F);
+                }
+                return itemDone(level);
+            }
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (!state.getValue(BAKED)) {
+                return InteractionResult.PASS;
+            }
+            if (!level.isClientSide()) {
+                KnappingMenu.give(player, new ItemStack(Items.BREAD, state.getValue(LOAVES)));
+                KnappingMenu.give(player, new ItemStack(LifeModule.WOOD_ASH.get()));
+                level.setBlock(pos, defaultBlockState(), 3);
+            }
+            return done(level);
+        }
+
+        @Override
+        protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            if (state.getValue(LIT)) {
+                level.setBlock(pos, state.setValue(LIT, false).setValue(BAKED, true), 3);
+            }
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+            if (!state.is(newState.getBlock()) && state.getValue(LOAVES) > 0) {
+                Block.popResource(level, pos, new ItemStack(state.getValue(BAKED) ? Items.BREAD : LifeModule.FLOUR.get(),
+                        state.getValue(LOAVES)));
+            }
+            super.onRemove(state, level, pos, newState, moved);
+        }
+    }
+
+    /** 本模块的作物：需求数据在 process.CropNeeds，掉落在战利品表。 */
+    public static final class LifeCropBlock extends CropBlock {
+        private final Supplier<Item> seed;
+
+        public LifeCropBlock(Properties properties, Supplier<Item> seed) {
+            super(properties);
+            this.seed = seed;
+        }
+
+        @Override
+        protected ItemLike getBaseSeedId() {
+            return seed.get();
+        }
+    }
+
+    /** 牲畜圈的粪槽：按附近牲畜数和过去的天数累积粪肥，右键收取。只存上次收取的时刻。 */
+    public static final class PenBlock extends Block implements EntityBlock {
+        public static final int RANGE = 5;
+        public static final int CAP = 16;
+        public static final int TICKS_PER_DAY = 24000;
+        private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 6, 15);
+
+        public PenBlock(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new VatBlockEntity(pos, state);
+        }
+
+        @Override
+        protected void onPlace(BlockState state, Level level, BlockPos pos, BlockState old, boolean moved) {
+            if (!state.is(old.getBlock()) && level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
+                vat.setStart(level.getGameTime());
+            }
+        }
+
+        /** 每头牲畜每个游戏日一份，封顶 16。 */
+        public static int manure(int animals, long elapsedTicks) {
+            return (int) Math.min(CAP, animals * Math.max(0, elapsedTicks / TICKS_PER_DAY));
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof VatBlockEntity vat)) {
+                return InteractionResult.SUCCESS;
+            }
+            int animals = level.getEntitiesOfClass(Animal.class, new AABB(pos).inflate(RANGE)).size();
+            int amount = manure(animals, vat.elapsed());
+            if (amount == 0) {
+                say(player, animals == 0 ? "pen_no_animals" : "pen_nothing_yet");
+            } else {
+                KnappingMenu.give(player, new ItemStack(LifeModule.MANURE.get(), amount));
+                vat.setStart(level.getGameTime());
+            }
+            return InteractionResult.SUCCESS;
+        }
+    }
+
+    /**
+     * 鞣池（docs/020 制革的补全）：灌水，加石灰成灰浆、加树皮成树皮液、加明矾和盐成矾液；
+     * 泡皮，够天数后空手取。清水池用来脱灰。方块实体：mode 液体，items[0] 泡着的皮，start 下池的时刻。
+     */
+    public static final class TanningPitBlock extends Block implements EntityBlock {
+        public static final int BARK_PER_BATH = 4;
+        public static final int CAPACITY = 8;
+        private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 10, 16);
+
+        public TanningPitBlock(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+            return new VatBlockEntity(pos, state);
+        }
+
+        public static Liquor liquor(VatBlockEntity vat) {
+            try {
+                return vat.mode().isEmpty() ? Liquor.NONE : Liquor.valueOf(vat.mode());
+            } catch (IllegalArgumentException unknown) {
+                return Liquor.NONE;
+            }
+        }
+
+        public static Hide hideOf(ItemStack stack) {
+            if (stack.is(TRTRItems.SCRAPED_HIDE.get())) return Hide.SCRAPED;
+            if (stack.is(LifeModule.LIMED_HIDE.get())) return Hide.LIMED;
+            if (stack.is(LifeModule.DELIMED_HIDE.get())) return Hide.DELIMED;
+            if (stack.is(LifeModule.TANNED_LEATHER.get())) return Hide.TANNED;
+            if (stack.is(LifeModule.TAWED_LEATHER.get())) return Hide.TAWED;
+            return null;
+        }
+
+        public static Item itemOf(Hide hide) {
+            return switch (hide) {
+                case SCRAPED -> TRTRItems.SCRAPED_HIDE.get();
+                case LIMED -> LifeModule.LIMED_HIDE.get();
+                case DELIMED -> LifeModule.DELIMED_HIDE.get();
+                case TANNED -> LifeModule.TANNED_LEATHER.get();
+                case TAWED -> LifeModule.TAWED_LEATHER.get();
+            };
+        }
+
+        @Override
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                Player player, InteractionHand hand, BlockHitResult hit) {
+            if (stack.isEmpty()) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (!allowed(player, level, pos)) {
+                return ItemInteractionResult.FAIL;
+            }
+            if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof VatBlockEntity vat)) {
+                return ItemInteractionResult.SUCCESS;
+            }
+            Liquor liquor = liquor(vat);
+            ItemStack soaking = vat.items().get(0);
+            Hide hide = hideOf(stack);
+            if (liquor == Liquor.NONE && WaterVessels.holdsWater(stack)) {
+                if (WaterVessels.drain(player, hand)) {
+                    vat.setMode(Liquor.WATER.name());
+                    level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.0F);
+                }
+            } else if (liquor == Liquor.WATER && soaking.isEmpty() && stack.is(LifeModule.AGRICULTURAL_LIME.get())) {
+                stack.consume(1, player);
+                vat.setMode(Liquor.LIME.name());
+            } else if (liquor == Liquor.WATER && soaking.isEmpty() && stack.is(LifeModule.BARK.get())) {
+                if (stack.getCount() < BARK_PER_BATH) {
+                    say(player, "pit_needs_bark", BARK_PER_BATH);
+                } else {
+                    stack.consume(BARK_PER_BATH, player);
+                    vat.setMode(Liquor.BARK.name());
+                }
+            } else if (liquor == Liquor.WATER && soaking.isEmpty() && stack.is(LifeModule.ALUM.get())) {
+                ItemStack salt = player.getItemInHand(LifeItems.other(hand));
+                if (!salt.is(LifeModule.SALT.get())) {
+                    say(player, "pit_needs_salt");
+                } else {
+                    stack.consume(1, player);
+                    salt.consume(1, player);
+                    vat.setMode(Liquor.ALUM.name());
+                }
+            } else if (hide != null && TanningRules.accepts(liquor, hide)
+                    && (soaking.isEmpty() || (soaking.is(stack.getItem()) && soaking.getCount() < CAPACITY))) {
+                if (soaking.isEmpty()) {
+                    vat.items().set(0, stack.copyWithCount(1));
+                } else {
+                    soaking.grow(1);
+                }
+                stack.consume(1, player);
+                vat.setStart(level.getGameTime());
+            } else {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            return ItemInteractionResult.CONSUME;
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (level.isClientSide() || !(level.getBlockEntity(pos) instanceof VatBlockEntity vat)) {
+                return InteractionResult.SUCCESS;
+            }
+            Liquor liquor = liquor(vat);
+            ItemStack soaking = vat.items().get(0);
+            Hide hide = hideOf(soaking);
+            if (soaking.isEmpty() || hide == null) {
+                say(player, "pit_" + liquor.name().toLowerCase(java.util.Locale.ROOT));
+                return InteractionResult.SUCCESS;
+            }
+            Hide result = TanningRules.result(liquor, hide, vat.elapsed());
+            if (result == hide && !player.isShiftKeyDown()) {
+                long left = Math.max(0, liquor.ticks() - vat.elapsed());
+                say(player, "pit_soaking", (left + TanningRules.TICKS_PER_DAY - 1) / TanningRules.TICKS_PER_DAY);
+                return InteractionResult.SUCCESS;
+            }
+            KnappingMenu.give(player, new ItemStack(itemOf(result), soaking.getCount()));
+            vat.clear();
+            if (result != hide && liquor != Liquor.WATER) {
+                vat.setMode(""); // 灰浆、鞣液用一批就乏了
+            }
+            return InteractionResult.SUCCESS;
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+            if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
+                Containers.dropContents(level, pos, vat.items());
+            }
+            super.onRemove(state, level, pos, newState, moved);
+        }
+    }
+
+    /** 凑够四份原料出一件成品的手工设备：织机（线 → 布）、榨机（亚麻籽 → 油）。 */
+    public static final class BatchBlock extends Block {
+        public static final int BATCH = 4;
+        public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, BATCH);
+        private final Supplier<? extends Item> input;
+        private final Supplier<ItemStack> output;
+
+        public BatchBlock(Properties properties, Supplier<? extends Item> input, Supplier<ItemStack> output) {
+            super(properties);
+            this.input = input;
+            this.output = output;
+            registerDefaultState(stateDefinition.any().setValue(FILL, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FILL);
+        }
+
+        @Override
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                Player player, InteractionHand hand, BlockHitResult hit) {
+            int fill = state.getValue(FILL);
+            if (fill >= BATCH || !stack.is(input.get())) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (!allowed(player, level, pos)) {
+                return ItemInteractionResult.FAIL;
+            }
+            if (!level.isClientSide()) {
+                stack.consume(1, player);
+                level.setBlock(pos, state.setValue(FILL, fill + 1), 3);
+                level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.5F, 1.2F);
+            }
+            return itemDone(level);
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (state.getValue(FILL) < BATCH) {
+                return InteractionResult.PASS;
+            }
+            if (!level.isClientSide()) {
+                level.setBlock(pos, state.setValue(FILL, 0), 3);
+                KnappingMenu.give(player, output.get());
+            }
+            return done(level);
+        }
+
+        @Override
+        protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+            if (!state.is(newState.getBlock()) && state.getValue(FILL) > 0) {
+                Block.popResource(level, pos, new ItemStack(input.get(), state.getValue(FILL)));
+            }
+            super.onRemove(state, level, pos, newState, moved);
+        }
+    }
+
+    /** 油灯：添一份动物脂或植物油，亮一个游戏日。 */
+    public static final class OilLampBlock extends SmallBlock {
+        public static final BooleanProperty LIT = BlockStateProperties.LIT;
+        public static final int BURN_TICKS = 24000;
+
+        public OilLampBlock(Properties properties) {
+            super(properties, Block.box(5, 0, 5, 11, 4, 11));
+            registerDefaultState(stateDefinition.any().setValue(LIT, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(LIT);
+        }
+
+        public static boolean isOil(ItemStack stack) {
+            return stack.is(LifeModule.TALLOW.get()) || stack.is(LifeModule.PLANT_OIL.get());
+        }
+
+        @Override
+        protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                Player player, InteractionHand hand, BlockHitResult hit) {
+            if (state.getValue(LIT) || !isOil(stack)) {
+                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (!level.isClientSide()) {
+                stack.consume(1, player);
+                level.setBlock(pos, state.setValue(LIT, true), 3);
+                level.scheduleTick(pos, this, BURN_TICKS);
+            }
+            return itemDone(level);
+        }
+
+        @Override
+        protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+            if (state.getValue(LIT)) level.setBlock(pos, state.setValue(LIT, false), 3);
+        }
+    }
+
+    private LifeBlocks() {}
+}

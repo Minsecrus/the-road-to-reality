@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "stage=0,smoked=true": {
+      "model": "trtr:block/meat_rack"
+    },
+    "stage=0,smoked=false": {
+      "model": "trtr:block/meat_rack"
+    },
+    "stage=1,smoked=true": {
+      "model": "trtr:block/meat_rack_raw"
+    },
+    "stage=1,smoked=false": {
+      "model": "trtr:block/meat_rack_raw"
+    },
+    "stage=2,smoked=true": {
+      "model": "trtr:block/meat_rack_raw"
+    },
+    "stage=2,smoked=false": {
+      "model": "trtr:block/meat_rack_raw"
+    },
+    "stage=3,smoked=true": {
+      "model": "trtr:block/meat_rack_smoked"
+    },
+    "stage=3,smoked=false": {
+      "model": "trtr:block/meat_rack_dried"
+    }
+  }
+}

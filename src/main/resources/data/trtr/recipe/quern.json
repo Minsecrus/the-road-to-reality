@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CC",
+    "CC"
+  ],
+  "key": {
+    "C": {
+      "item": "trtr:loose_stone"
+    }
+  },
+  "result": {
+    "id": "trtr:quern",
+    "count": 1
+  }
+}

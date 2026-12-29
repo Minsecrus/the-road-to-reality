@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:resin"
+    },
+    {
+      "item": "trtr:charcoal_powder"
+    }
+  ],
+  "result": {
+    "id": "trtr:pitch_glue",
+    "count": 1
+  }
+}

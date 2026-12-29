@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "item": "trtr:sinew"
+    },
+    {
+      "item": "trtr:bone_needle"
+    }
+  ],
+  "result": {
+    "id": "trtr:thick_boots",
+    "count": 1
+  }
+}

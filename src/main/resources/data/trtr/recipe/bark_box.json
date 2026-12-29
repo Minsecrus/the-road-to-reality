@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "BR"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:bark"
+    },
+    "R": {
+      "item": "trtr:rope"
+    }
+  },
+  "result": {
+    "id": "trtr:bark_box",
+    "count": 1
+  }
+}

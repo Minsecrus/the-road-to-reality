@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:scraped_hide"
+    },
+    {
+      "item": "trtr:loose_stone"
+    },
+    {
+      "item": "trtr:loose_stone"
+    }
+  ],
+  "result": {
+    "id": "trtr:boiling_pit",
+    "count": 1
+  }
+}
