@@ -635,6 +635,223 @@ public class PipingGameTests {
         helper.succeed();
     }
 
+    // —— 合成氨 ——
+
+    private static final com.trtr.network.PowerSettlement.Result FULL_POWER =
+            new com.trtr.network.PowerSettlement.Result(20_000, 15_000, 15_000, 0, 1.0);
+
+    /**
+     * 六只装着 3:1 氢氮气的储气柜贴着一条气管，红石开着：压缩机收多少柜里放多少（封闭管线，不放空），
+     * 打进篝火开车的合成塔；回路里没反应的气体一直循环，氨经氨冷器一阵一阵地分出，进铅衬洗涤塔，
+     * 洗剩的尾气沿气管再过第二座。水由泵从备用桶打进高位桶，沿木槽淋进第二座，逆着气流溢进第一座，
+     * 氨水再溢进低处的陶缸。跑 300 秒。
+     */
+    @GameTest(template = PLANT, timeoutTicks = 400)
+    public static void ammoniaLoopRunsOnPipedMakeUpGasAndWashesItsAmmoniaOut(GameTestHelper helper) {
+        BlockPos compressorPos = new BlockPos(7, 3, 4);
+        BlockPos converterPos = new BlockPos(8, 3, 4);
+        BlockPos firstPos = new BlockPos(10, 3, 4);
+        BlockPos secondPos = new BlockPos(11, 4, 4);
+        BlockPos headerPos = new BlockPos(11, 9, 4);
+        BlockPos reservePos = new BlockPos(13, 9, 4);
+        List<BlockPos> holderCells = List.of(new BlockPos(3, 3, 3), new BlockPos(4, 3, 3), new BlockPos(5, 3, 3),
+                new BlockPos(3, 3, 5), new BlockPos(4, 3, 5), new BlockPos(5, 3, 5));
+        List<BlockPos> vats = List.of(new BlockPos(9, 2, 4), new BlockPos(11, 2, 4), new BlockPos(10, 2, 3), new BlockPos(10, 2, 5));
+
+        line(helper, FluidModule.GAS_PIPE.get(), new BlockPos(3, 3, 4), new BlockPos(4, 3, 4), new BlockPos(5, 3, 4), new BlockPos(6, 3, 4));
+        List<GasHolderBlockEntity> holders = new java.util.ArrayList<>();
+        for (BlockPos pos : holderCells) {
+            GasHolderBlockEntity holder = put(helper, pos, FluidModule.GAS_HOLDER.get());
+            holder.accept(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.HYDROGEN, 30).plus(FluidSubstances.NITROGEN, 10));
+            holders.add(holder);
+        }
+        helper.setBlock(compressorPos, com.trtr.synthesis.SynthesisModule.GAS_COMPRESSOR.get().defaultBlockState()
+                .setValue(com.trtr.power.MachineBlock.FACING, Direction.EAST));
+        com.trtr.synthesis.CompressorBlockEntity compressor = helper.getBlockEntity(compressorPos);
+        helper.setBlock(converterPos.below(), Blocks.CAMPFIRE);
+        var east = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        helper.setBlock(converterPos, com.trtr.synthesis.SynthesisModule.AMMONIA_CONVERTER.get().defaultBlockState().setValue(east, Direction.EAST));
+        com.trtr.synthesis.AmmoniaConverterBlockEntity converter = helper.getBlockEntity(converterPos);
+        helper.setBlock(converterPos.east(), com.trtr.synthesis.SynthesisModule.AMMONIA_CONDENSER.get());
+        helper.setBlock(firstPos, com.trtr.synthesis.SynthesisModule.LEAD_SCRUBBER.get().defaultBlockState().setValue(east, Direction.EAST));
+        helper.setBlock(firstPos.east(), FluidModule.GAS_PIPE.get());
+        helper.setBlock(secondPos, com.trtr.synthesis.SynthesisModule.LEAD_SCRUBBER.get().defaultBlockState().setValue(east, Direction.EAST));
+        com.trtr.synthesis.ScrubberBlockEntity first = helper.getBlockEntity(firstPos);
+        com.trtr.synthesis.ScrubberBlockEntity second = helper.getBlockEntity(secondPos);
+        VesselBlockEntity header = vessel(helper, headerPos, VesselKind.LARGE_BARREL);
+        VesselBlockEntity reserve = vessel(helper, reservePos, VesselKind.LARGE_BARREL);
+        header.setSolution(Solution.water(8000));
+        reserve.setSolution(Solution.water(8000));
+        helper.setBlock(headerPos.east(), FluidModule.PUMP.get().defaultBlockState().setValue(com.trtr.fluid.PumpBlock.FACING, Direction.WEST));
+        helper.setBlock(headerPos.east().below(), Blocks.REDSTONE_BLOCK);
+        line(helper, FluidModule.WOODEN_TROUGH.get(), headerPos.below(), headerPos.below(2), headerPos.below(3), headerPos.below(4));
+        line(helper, FluidModule.LEAD_PIPE.get(), firstPos.above(), firstPos.below());
+        for (BlockPos pos : vats) {
+            vessel(helper, pos, VesselKind.STONEWARE_VAT);
+        }
+
+        // 开车：装触媒和内衬，篝火把塔烧到 700 K 上下；两座洗涤塔先淋满半塔水
+        helper.assertTrue(converter.installCatalyst(new ItemStack(com.trtr.synthesis.SynthesisModule.IRON_CATALYST.get()))
+                && converter.installLiner(new ItemStack(com.trtr.synthesis.SynthesisModule.SOFT_IRON_LINER.get())), "Catalyst and liner fitted");
+        for (int i = 0; i < 300; i++) {
+            converter.stepSecond();
+        }
+        helper.assertTrue(converter.temperatureK() > 650, "Campfire start-up: " + converter.temperatureK());
+        List<BlockPos> wet = List.of(reservePos, headerPos, secondPos, firstPos);
+        for (int i = 0; i < 60; i++) {
+            second(helper, wet);
+        }
+        helper.assertTrue(first.solution().volumeMb() >= 999 && second.solution().volumeMb() >= 999,
+                "Water runs through the tail scrubber into the first and stands half a tower deep in both");
+
+        List<BlockPos> liquids = new java.util.ArrayList<>(vats);
+        liquids.add(headerPos);
+        liquids.add(reservePos);
+        Mixture ventedBefore = vented;
+        java.util.function.ToDoubleFunction<Element> total = element -> {
+            double sum = atoms(helper, liquids, element) + atoms(compressor.intake(), element) + atoms(converter.loop(), element)
+                    + atoms(first.solution(), element) + atoms(first.inlet(), element)
+                    + atoms(second.solution(), element) + atoms(second.inlet(), element)
+                    + atoms(minus(vented, ventedBefore), element);
+            for (GasHolderBlockEntity holder : holders) {
+                sum += atoms(holder.gas(), element);
+            }
+            return sum;
+        };
+        double nitrogenBefore = total.applyAsDouble(Element.N);
+        double hydrogenBefore = total.applyAsDouble(Element.H);
+        for (BlockPos pos : holderCells) {
+            helper.setBlock(pos.below(), Blocks.REDSTONE_BLOCK);
+        }
+        java.util.function.DoubleSupplier washed = () -> amount(helper, vats, FluidSubstances.AMMONIA)
+                + first.solution().solutes().amountOf(FluidSubstances.AMMONIA) + second.solution().solutes().amountOf(FluidSubstances.AMMONIA);
+        double atHalf = 0;
+        double inVatsAtHalf = 0;
+        int seconds = 300;
+        for (int tick = 1; tick <= seconds; tick++) {
+            second(helper, holderCells);
+            compressor.settled(FULL_POWER);
+            converter.stepSecond();
+            second(helper, wet);
+            second(helper, vats);
+            helper.assertTrue(converter.pressureAtm() <= com.trtr.process.AmmoniaLoop.MAX_ATM + 1e-6, "Never above 200 atm");
+            if (tick == 200) {
+                atHalf = washed.getAsDouble();
+                inVatsAtHalf = amount(helper, vats, FluidSubstances.AMMONIA);
+            }
+        }
+        double inVats = amount(helper, vats, FluidSubstances.AMMONIA);
+        helper.assertTrue(atHalf > 10, "The loop is up to pressure and ammonia is being washed out by 200 s: " + atHalf);
+        helper.assertTrue(washed.getAsDouble() - atHalf > 20, "and it keeps coming: " + (washed.getAsDouble() - atHalf));
+        helper.assertTrue(inVats - inVatsAtHalf > 10, "Ammonia water overflows to the vats: " + inVatsAtHalf + " then " + inVats);
+        helper.assertTrue(converter.attackedSeconds() == 0, "A lined shell does not suffer");
+        double left = 0;
+        for (GasHolderBlockEntity holder : holders) {
+            left += holder.gas().totalMoles();
+        }
+        near(helper, 240 - left, compressor.delivered() + compressor.intake().totalMoles(), 1e-6,
+                "The holders gave only what the compressor took: a closed line vents nothing");
+        helper.assertTrue(compressor.delivered() > 0.95 * seconds * com.trtr.process.AmmoniaLoop.compressorMol(1),
+                "The compressor never waited for gas: " + compressor.delivered());
+        Mixture lost = minus(vented, ventedBefore);
+        near(helper, 0, lost.amountOf(TRTRSubstances.HYDROGEN) + lost.amountOf(FluidSubstances.NITROGEN), 1e-9, "No make-up gas is vented");
+        helper.assertTrue(lost.amountOf(FluidSubstances.AMMONIA) < 0.05 * converter.ammoniaMade(),
+                "Two scrubbers in series let little past: " + lost.amountOf(FluidSubstances.AMMONIA) + " of " + converter.ammoniaMade());
+        near(helper, converter.ammoniaMade(), washed.getAsDouble() + atoms(first.inlet(), Element.N) + atoms(second.inlet(), Element.N)
+                + lost.amountOf(FluidSubstances.AMMONIA), 1e-6, "Every mole the condenser gave is washed, waiting or gone up the vent");
+        near(helper, nitrogenBefore, total.applyAsDouble(Element.N), 1e-6 * nitrogenBefore, "Nitrogen balance");
+        near(helper, hydrogenBefore, total.applyAsDouble(Element.H), 1e-6 * hydrogenBefore, "Hydrogen balance");
+        helper.succeed();
+    }
+
+    // —— 其余接了液口的设备 ——
+
+    /** 一只高位水桶沿陶管给锅炉、变换炉、煤气发生炉上水：先灌满最低的，再轮到高处的；盐水它们不收。 */
+    @GameTest(template = PLANT, timeoutTicks = 400)
+    public static void boilerShiftConverterAndGasProducerTakeFeedWaterFromAPipe(GameTestHelper helper) {
+        BlockPos barrelPos = new BlockPos(4, 6, 4);
+        BlockPos boilerPos = new BlockPos(3, 2, 4);
+        BlockPos shiftPos = new BlockPos(5, 3, 4);
+        BlockPos producerPos = new BlockPos(4, 4, 6);
+        VesselBlockEntity barrel = vessel(helper, barrelPos, VesselKind.LARGE_BARREL);
+        line(helper, FluidModule.CERAMIC_PIPE.get(), new BlockPos(4, 5, 4), new BlockPos(4, 4, 4), new BlockPos(4, 3, 4),
+                new BlockPos(4, 2, 4), new BlockPos(4, 4, 5));
+        com.trtr.ironworks.BoilerBlockEntity boiler = put(helper, boilerPos, com.trtr.ironworks.IronworksModule.IRON_BOILER.get());
+        com.trtr.synthesis.ShiftConverterBlockEntity shift = put(helper, shiftPos, com.trtr.synthesis.SynthesisModule.SHIFT_CONVERTER.get());
+        com.trtr.synthesis.GasProducerBlockEntity producer = put(helper, producerPos, com.trtr.synthesis.SynthesisModule.GAS_PRODUCER.get());
+        HopperBlockEntity coke = hopper(helper, producerPos.above(), Direction.DOWN, new ItemStack(Items.CHARCOAL, 12));
+
+        barrel.setSolution(Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 3));
+        barrel.stepSecond();
+        helper.assertTrue(shift.waterMb() == 0 && producer.waterMb() == 0 && boiler.boiler().waterMb() == 0,
+                "Brine is not feed water for any of them");
+        near(helper, 3, barrel.solution().solutes().amountOf(FluidSubstances.SODIUM_CHLORIDE), 1e-9, "It stays in the barrel");
+        barrel.setSolution(Solution.water(8000));
+        for (int second = 0; second < 30; second++) {
+            barrel.stepSecond();
+        }
+        helper.assertTrue(boiler.boiler().waterMb() > 2500 && shift.waterMb() < 100,
+                "The lowest takes the pipe's hundred a second first: boiler " + boiler.boiler().waterMb() + ", converter " + shift.waterMb());
+        for (int second = 0; second < 100; second++) {
+            barrel.stepSecond();
+        }
+        near(helper, com.trtr.process.SteamRules.WATER_CAPACITY_MB, boiler.boiler().waterMb(), 1e-6, "The boiler is full");
+        near(helper, com.trtr.synthesis.ShiftConverterBlockEntity.MAX_WATER_MB, shift.waterMb(), 1e-6, "then the shift converter");
+        near(helper, 8000 - com.trtr.process.SteamRules.WATER_CAPACITY_MB - com.trtr.synthesis.ShiftConverterBlockEntity.MAX_WATER_MB
+                - barrel.volumeMb(), producer.waterMb(), 1e-6, "and the rest went to the gas producer: nothing made, nothing lost");
+        step(helper, producerPos.above());
+        step(helper, producerPos.above());
+        near(helper, (12 - count(coke, Items.CHARCOAL)) * 10.0, producer.carbonMol(), 1e-6, "The hopper charges the producer with charcoal");
+        helper.assertTrue(producer.carbonMol() >= 40, "several pieces a couple of seconds: " + producer.carbonMol());
+        helper.succeed();
+    }
+
+    /** 拜耳溶出器和铅甑接管：碱液、硫酸自流进去，漏斗添矿；溶出器通了红石才沿管道放料。 */
+    @GameTest(template = PLANT, timeoutTicks = 400)
+    public static void digesterAndLeadRetortAreChargedByPipeAndHopper(GameTestHelper helper) {
+        BlockPos lyePos = new BlockPos(3, 5, 3);
+        BlockPos digesterPos = new BlockPos(3, 3, 3);
+        BlockPos slurryPos = new BlockPos(5, 1, 3);
+        VesselBlockEntity lye = vessel(helper, lyePos, VesselKind.IRON_TANK);
+        lye.setSolution(Solution.of(3000, FluidSubstances.SODIUM_HYDROXIDE, 30));
+        helper.setBlock(lyePos.below(), FluidModule.CAST_IRON_PIPE.get());
+        com.trtr.synthesis.DigesterBlockEntity digester = put(helper, digesterPos, com.trtr.synthesis.SynthesisModule.BAYER_DIGESTER.get());
+        line(helper, FluidModule.CAST_IRON_PIPE.get(), digesterPos.east(), digesterPos.east().below(), digesterPos.east().below(2));
+        VesselBlockEntity slurry = vessel(helper, slurryPos, VesselKind.IRON_TANK);
+        double sodium = atoms(lye, Element.NA);
+        for (int second = 0; second < 15; second++) {
+            lye.stepSecond();
+            digester.stepSecond();
+        }
+        near(helper, sodium, atoms(digester.solution(), Element.NA), 1e-6, "The lye runs down into the digester");
+        helper.assertTrue(slurry.solution().isEmpty(), "and stays there: no signal, no discharge");
+        helper.setBlock(digesterPos.above(), Blocks.REDSTONE_BLOCK);
+        for (int second = 0; second < 15; second++) {
+            digester.stepSecond();
+        }
+        near(helper, sodium, atoms(slurry, Element.NA), 1e-6, "With a redstone signal the charge runs off down the pipe, all of it");
+        helper.assertTrue(digester.solution().isEmpty(), "The digester is empty");
+
+        BlockPos acidPos = new BlockPos(9, 5, 3);
+        BlockPos retortPos = new BlockPos(9, 3, 3);
+        VesselBlockEntity acid = vessel(helper, acidPos, VesselKind.LEAD_TANK);
+        acid.setSolution(AcidRules.acidOfFraction(4, 0.65));
+        helper.setBlock(acidPos.below(), FluidModule.LEAD_PIPE.get());
+        com.trtr.synthesis.LeadRetortBlockEntity retort = put(helper, retortPos, com.trtr.synthesis.SynthesisModule.LEAD_RETORT.get());
+        ItemStack fluorite = com.trtr.component.Compositions.with(FluidModule.CRYSTALS.get(),
+                Mixture.of(Heat.AMBIENT_K, com.trtr.chem.SynthesisSubstances.FLUORITE, 2));
+        fluorite.setCount(3);
+        HopperBlockEntity feed = hopper(helper, retortPos.east(), Direction.WEST, fluorite);
+        for (int second = 0; second < 10; second++) {
+            acid.stepSecond();
+            step(helper, retortPos.east());
+        }
+        near(helper, 4, retort.solution().solutes().amountOf(FluidSubstances.SULFURIC_ACID), 1e-6, "Chamber acid runs into the lead retort");
+        near(helper, 6, retort.solids().amountOf(com.trtr.chem.SynthesisSubstances.FLUORITE), 1e-6, "and the hopper drops in the fluorspar");
+        helper.assertTrue(feed.isEmpty() && acid.solution().isEmpty(), "Nothing is left behind");
+        helper.succeed();
+    }
+
     // —— 容器的漏斗口、甑的出液 ——
 
     /** 漏斗往浸出槽里添盐（沉底的不超过上限），结晶池下面的漏斗接走晶体；浸出槽里没溶完的料不让接走。 */

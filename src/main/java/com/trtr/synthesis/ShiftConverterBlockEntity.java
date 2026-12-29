@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 变换炉（docs/014）：CO + H2O → CO2 + H2，Fe3O4 催化，600～750 K。下面垫篝火正好落在窗口里，
  * 垫炉子则太热。炉里要有水：水汽化吸的热与变换放的热大致相抵。
  */
-public class ShiftConverterBlockEntity extends SynthesisBlockEntity implements GasReceiver {
+public class ShiftConverterBlockEntity extends SynthesisBlockEntity implements GasReceiver, com.trtr.fluid.LiquidPort {
     public static final double MAX_WATER_MB = 4000;
     /** 每秒过炉的气体 mol。 */
     public static final double THROUGHPUT_MOL = 20;
@@ -68,6 +68,21 @@ public class ShiftConverterBlockEntity extends SynthesisBlockEntity implements G
         waterMb += accepted;
         setChanged();
         return accepted;
+    }
+
+    // —— 液口（docs/027 LiquidPort）：只进清水 ——
+
+    @Override
+    public double freeMb() {
+        return Math.max(0, MAX_WATER_MB - waterMb);
+    }
+
+    @Override
+    public double fill(Solution incoming) {
+        if (!incoming.solutes().isEmpty() || !incoming.suspended().isEmpty()) {
+            return 0;
+        }
+        return addWater(incoming.waterMb());
     }
 
     @Override

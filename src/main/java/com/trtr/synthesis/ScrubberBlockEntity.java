@@ -28,10 +28,12 @@ import net.minecraft.world.phys.AABB;
  * 塔底存洗液；气体从别的面进来，穿过洗液，尾气从出口那一面走。塔底也是反应槽：可以投固体，
  * 生成的沉淀慢慢沉底，空手取走。壳体按耐蚀表腐蚀，蚀穿就漏。
  */
-public class ScrubberBlockEntity extends SynthesisBlockEntity implements GasReceiver {
+public class ScrubberBlockEntity extends SynthesisBlockEntity implements GasReceiver, com.trtr.fluid.LiquidPort {
     public static final double THROUGHPUT_MOL = 20;
     public static final double SETTLE_FRACTION = 0.1;
     public static final double LEAK_MB = 100;
+    /** 接了管道时塔底留住的洗液（占容量的比例）：多出来的才沿管道流走，气体总有东西可洗。 */
+    public static final double HEEL_FRACTION = 0.5;
 
     private Solution solution = Solution.EMPTY;
     private Mixture sediment = Mixture.empty(Heat.AMBIENT_K);
@@ -85,6 +87,23 @@ public class ScrubberBlockEntity extends SynthesisBlockEntity implements GasRece
         return Math.min(volume, free);
     }
 
+    /** 进气口缓冲里还没洗的气体。 */
+    public Mixture inlet() {
+        return buffer;
+    }
+
+    /** 液口（docs/027 LiquidPort）：洗液随来随收，超过半塔的那部分沿管道流走。 */
+    @Override
+    public double outflowMb() {
+        return Math.max(0, solution.volumeMb() - HEEL_FRACTION * capacityMb());
+    }
+
+    @Override
+    public Solution peek(double milliBuckets) {
+        return solution.portion(milliBuckets);
+    }
+
+    @Override
     public Solution drain(double milliBuckets) {
         Solution taken = solution.portion(milliBuckets);
         double volume = solution.volumeMb();
@@ -161,6 +180,7 @@ public class ScrubberBlockEntity extends SynthesisBlockEntity implements GasRece
             corrosionClock = 0;
             corrodeMinute();
         }
+        com.trtr.fluid.FluidTransport.push(this);
     }
 
     /** 一分钟的腐蚀；测试可以直接调用。 */

@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
  * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
  */
-public class BoilerBlockEntity extends BlockEntity implements Device {
+public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort {
     private Boiler boiler;
     private boolean pressureGauge;
     private boolean waterGauge;
@@ -74,6 +74,36 @@ public class BoilerBlockEntity extends BlockEntity implements Device {
         double taken = boiler.addWater(water.waterMb(), soft);
         setChanged();
         return taken;
+    }
+
+    // —— 液口（docs/027 LiquidPort）：给水管。清水，或只溶着软化用的碱、洗垢用的盐酸的水；别的溶液（盐水、酸）不收 ——
+
+    private static boolean feedWater(Solution water) {
+        if (!water.suspended().isEmpty()) {
+            return false;
+        }
+        for (var substance : water.solutes().components()) {
+            String id = substance.id();
+            if (!id.equals("sodium_carbonate") && !id.equals("potassium_carbonate") && !id.equals("hydrochloric_acid")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public double freeMb() {
+        return Math.max(0, SteamRules.WATER_CAPACITY_MB - boiler.waterMb());
+    }
+
+    @Override
+    public double fill(Solution incoming) {
+        double free = freeMb();
+        if (incoming.waterMb() <= 1e-6 || free <= 1e-6 || !feedWater(incoming)) {
+            return 0;
+        }
+        Solution part = incoming.waterMb() <= free ? incoming : incoming.scaled(free / incoming.waterMb());
+        return part.volumeMb() * addWater(part) / part.waterMb();
     }
 
     @Override

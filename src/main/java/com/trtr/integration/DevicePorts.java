@@ -26,6 +26,9 @@ public final class DevicePorts {
         port(event, ChemWorksModule.CARBONATING_TOWER_ENTITY.get());
         port(event, ChemWorksModule.BLEACH_CHAMBER_ENTITY.get());
         port(event, com.trtr.fluid.FluidModule.VESSEL.get());
+        port(event, com.trtr.synthesis.SynthesisModule.PRODUCER_ENTITY.get());
+        port(event, com.trtr.synthesis.SynthesisModule.RETORT_ENTITY.get());
+        port(event, com.trtr.synthesis.SynthesisModule.DIGESTER_ENTITY.get());
     }
 
     private static <T extends BlockEntity & ItemPort.Device> void port(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {

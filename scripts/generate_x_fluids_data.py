@@ -382,7 +382,8 @@ tag('block', 'gas_outlets', [{'id': f'trtr:{name}', 'required': False} for name 
     'zinc_retort', 'lead_retort', 'sulfur_burner', 'bell_jar']])
 # Devices of other modules that take or give liquid through pipes (fluid.LiquidPort): pipes, troughs and valves reach out to them.
 tag('block', 'liquid_ports', [{'id': f'trtr:{name}', 'required': False} for name in [
-    'lead_chamber', 'carbonating_tower']])
+    'lead_chamber', 'carbonating_tower', 'gas_scrubber', 'stoneware_scrubber', 'lead_scrubber', 'bayer_digester', 'lead_retort',
+    'shift_converter', 'gas_producer', 'copper_boiler', 'iron_boiler', 'steel_boiler']])
 
 # ---- recipes (crafting table)
 LEAD = '#c:ingots/lead'
