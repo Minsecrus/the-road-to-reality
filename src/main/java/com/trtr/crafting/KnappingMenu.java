@@ -18,9 +18,37 @@ import net.minecraft.world.item.Items;
 /** The server owns the shape and escrows one flint; replayed or forged button packets cannot create items. */
 public final class KnappingMenu extends AbstractContainerMenu {
     public static final int NEW_FLINT = 25;
+    /** 撤销上一次剥片：需要压制剥片器（角），每块燧石一次（docs/020）。 */
+    public static final int UNDO = 26;
+    /** 选择形状：SELECT_SHAPE + 形状序号。只在燧石还没动过时有效。 */
+    public static final int SELECT_SHAPE = 32;
+
+    /** 一种可打制的形状。byproduct 是边角料出的小件，可为空。 */
+    public record Shape(String id, int mask, java.util.function.Supplier<ItemStack> result,
+            java.util.function.Supplier<ItemStack> byproduct) {}
+
+    private static final java.util.List<Shape> SHAPES = new java.util.concurrent.CopyOnWriteArrayList<>(java.util.List.of(
+            new Shape("blade", KnappingPattern.BLADE, () -> new ItemStack(TRTRItems.FLINT_BLADE.get()), () -> ItemStack.EMPTY)));
+    private static volatile java.util.function.Predicate<ItemStack> undoTool = stack -> false;
+
+    /** 扩展点：模块登记新的打制形状。序号 0 永远是刃。 */
+    public static void registerShape(Shape shape) {
+        SHAPES.add(shape);
+    }
+
+    /** 扩展点：背包里有这种物品（压制剥片器）时允许撤销一次。 */
+    public static void setUndoTool(java.util.function.Predicate<ItemStack> tool) {
+        undoTool = tool;
+    }
+
+    public static java.util.List<Shape> shapes() {
+        return java.util.List.copyOf(SHAPES);
+    }
+
     private final Player owner;
-    private final SimpleContainerData data = new SimpleContainerData(2);
+    private final SimpleContainerData data = new SimpleContainerData(4);
     private ItemStack material = ItemStack.EMPTY;
+    private int previousMask = -1;
 
     public KnappingMenu(int id, Inventory inventory) {
         super(TRTRMenus.KNAPPING.get(), id);
@@ -52,6 +80,18 @@ public final class KnappingMenu extends AbstractContainerMenu {
 
     public int mask() { return data.get(0); }
     public boolean hasMaterial() { return data.get(1) == 1; }
+    public int shapeIndex() { return Math.max(0, Math.min(SHAPES.size() - 1, data.get(2))); }
+    public Shape shape() { return SHAPES.get(shapeIndex()); }
+    public int target() { return shape().mask(); }
+    /** 这块燧石的撤销机会用掉了没有。 */
+    public boolean undoSpent() { return data.get(3) == 1; }
+
+    private boolean hasUndoTool(Player player) {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (undoTool.test(player.getInventory().getItem(i))) return true;
+        }
+        return false;
+    }
 
     @Override
     public boolean clickMenuButton(Player player, int button) {
@@ -64,6 +104,8 @@ public final class KnappingMenu extends AbstractContainerMenu {
                     material = player.hasInfiniteMaterials() ? source.copyWithCount(1) : source.split(1);
                     data.set(0, KnappingPattern.FULL);
                     data.set(1, 1);
+                    data.set(3, 0);
+                    previousMask = -1;
                     broadcastChanges();
                     return true;
                 }
@@ -71,14 +113,34 @@ public final class KnappingMenu extends AbstractContainerMenu {
             player.displayClientMessage(Component.translatable("message.trtr.knapping_no_flint"), true);
             return false;
         }
-        if (!hasMaterial() || KnappingPattern.ruined(mask()) || !KnappingPattern.canChip(mask(), button)) return false;
+        if (button >= SELECT_SHAPE && button < SELECT_SHAPE + SHAPES.size()) {
+            if (hasMaterial() && mask() != KnappingPattern.FULL) return false;
+            data.set(2, button - SELECT_SHAPE);
+            broadcastChanges();
+            return true;
+        }
+        if (button == UNDO) {
+            if (!hasMaterial() || previousMask < 0 || undoSpent() || !hasUndoTool(player)) return false;
+            data.set(0, previousMask);
+            data.set(3, 1);
+            previousMask = -1;
+            broadcastChanges();
+            return true;
+        }
+        int target = target();
+        if (!hasMaterial() || KnappingPattern.ruined(mask(), target) || !KnappingPattern.canChip(mask(), button)) return false;
+        previousMask = mask();
         int next = mask() & ~(1 << button);
         data.set(0, next);
         player.level().playSound(null, player.blockPosition(), SoundEvents.STONE_HIT, SoundSource.PLAYERS, 0.5F, 1.4F);
-        if (next == KnappingPattern.BLADE) {
+        if (KnappingPattern.complete(next, target)) {
+            Shape done = shape();
             material = ItemStack.EMPTY;
             data.set(1, 0);
-            give(player, new ItemStack(TRTRItems.FLINT_BLADE.get()));
+            previousMask = -1;
+            give(player, done.result().get());
+            ItemStack extra = done.byproduct().get();
+            if (!extra.isEmpty()) give(player, extra);
         }
         broadcastChanges();
         return true;

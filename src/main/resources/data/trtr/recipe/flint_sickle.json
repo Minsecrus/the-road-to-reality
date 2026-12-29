@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BR",
+    "BS"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:flint_blade"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:flint_sickle",
+    "count": 1
+  }
+}

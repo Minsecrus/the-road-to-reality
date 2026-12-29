@@ -3,6 +3,15 @@
   "values": [
     "trtr:drying_rack",
     "trtr:firewood_stack",
-    "trtr:bellows"
+    "trtr:bellows",
+    "trtr:tapped_spruce_log",
+    "trtr:bark_box",
+    "trtr:wicker_basket",
+    "trtr:lean_to",
+    "trtr:meat_rack",
+    "trtr:manure_pen",
+    "trtr:tanning_pit",
+    "trtr:hand_loom",
+    "trtr:oil_press"
   ]
 }

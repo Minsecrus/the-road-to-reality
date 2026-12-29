@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "trtr:copper_hoe"
+    "trtr:copper_hoe",
+    "trtr:flint_sickle"
   ]
 }

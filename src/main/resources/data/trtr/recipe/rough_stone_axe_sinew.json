@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CN",
+    " S"
+  ],
+  "key": {
+    "C": {
+      "item": "trtr:loose_stone"
+    },
+    "N": {
+      "item": "trtr:sinew"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:rough_stone_axe",
+    "count": 1,
+    "components": {
+      "minecraft:max_damage": 96
+    }
+  }
+}

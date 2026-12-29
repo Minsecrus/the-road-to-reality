@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,occupied=true": {
+      "model": "trtr:block/grass_bed",
+      "y": 0
+    },
+    "facing=north,occupied=false": {
+      "model": "trtr:block/grass_bed",
+      "y": 0
+    },
+    "facing=east,occupied=true": {
+      "model": "trtr:block/grass_bed",
+      "y": 90
+    },
+    "facing=east,occupied=false": {
+      "model": "trtr:block/grass_bed",
+      "y": 90
+    },
+    "facing=south,occupied=true": {
+      "model": "trtr:block/grass_bed",
+      "y": 180
+    },
+    "facing=south,occupied=false": {
+      "model": "trtr:block/grass_bed",
+      "y": 180
+    },
+    "facing=west,occupied=true": {
+      "model": "trtr:block/grass_bed",
+      "y": 270
+    },
+    "facing=west,occupied=false": {
+      "model": "trtr:block/grass_bed",
+      "y": 270
+    }
+  }
+}

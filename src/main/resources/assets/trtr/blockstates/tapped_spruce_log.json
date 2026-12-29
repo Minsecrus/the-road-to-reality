@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "ready=false": {
+      "model": "trtr:block/tapped_spruce_log"
+    },
+    "ready=true": {
+      "model": "trtr:block/tapped_spruce_log_ready"
+    }
+  }
+}

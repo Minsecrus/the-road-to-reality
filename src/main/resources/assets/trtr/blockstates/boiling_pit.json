@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "water=0": {
+      "model": "trtr:block/boiling_pit"
+    },
+    "water=1": {
+      "model": "trtr:block/boiling_pit_full"
+    },
+    "water=2": {
+      "model": "trtr:block/boiling_pit_full"
+    },
+    "water=3": {
+      "model": "trtr:block/boiling_pit_full"
+    },
+    "water=4": {
+      "model": "trtr:block/boiling_pit_full"
+    }
+  }
+}

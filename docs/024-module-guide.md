@@ -43,6 +43,12 @@ public final class BronzeModule {
 | 组装成品工具时改写组件（按合金重算耐久等） | `ToolAssemblyRecipe.registerFinisher` |
 | 往方块上泼水、泼水后的回调 | `JarItem.pourWater`、`JarItem.registerPourListener`（青铜模块） |
 | 物品提示 | 模块自己订阅 `ItemTooltipEvent` |
+| 打制界面的新形状、撤销用的工具 | `KnappingMenu.registerShape(Shape)`、`KnappingMenu.setUndoTool`（序号 0 永远是刃） |
+| 石磨盘能碾的东西 | `Quern.register(输入, 产物)`（生活模块） |
+| 会腐坏的食物及其保质期类别 | `Perishables.register(物品, Freshness.Kind)`（生活模块） |
+| 肥料与土壤改良剂、肥力溢出的回调 | `Soils.registerFertilizer(物品, SoilRules.Fertilizer)`、`Soils.registerOverflowListener`（生活模块） |
+| 新作物的养分需求 | `CropNeeds.register(方块 id, SoilRules.needs(...))` |
+| 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "fill=0": {
+      "model": "trtr:block/hand_loom"
+    },
+    "fill=1": {
+      "model": "trtr:block/hand_loom"
+    },
+    "fill=2": {
+      "model": "trtr:block/hand_loom"
+    },
+    "fill=3": {
+      "model": "trtr:block/hand_loom"
+    },
+    "fill=4": {
+      "model": "trtr:block/hand_loom"
+    }
+  }
+}

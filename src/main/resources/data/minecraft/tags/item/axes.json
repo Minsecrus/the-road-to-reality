@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "trtr:copper_axe"
+    "trtr:copper_axe",
+    "trtr:hand_axe",
+    "trtr:rough_stone_axe",
+    "trtr:ground_stone_axe"
   ]
 }
