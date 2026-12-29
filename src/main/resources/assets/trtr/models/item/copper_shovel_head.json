@@ -2,5 +2,25 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/copper_shovel_head"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:alloy": 0.25
+      },
+      "model": "trtr:item/arsenical_shovel_head"
+    },
+    {
+      "predicate": {
+        "trtr:alloy": 0.5
+      },
+      "model": "trtr:item/bronze_shovel_head"
+    },
+    {
+      "predicate": {
+        "trtr:alloy": 0.75
+      },
+      "model": "trtr:item/white_bronze_shovel_head"
+    }
+  ]
 }

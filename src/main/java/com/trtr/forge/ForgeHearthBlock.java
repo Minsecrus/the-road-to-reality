@@ -1,5 +1,6 @@
 package com.trtr.forge;
 
+import com.trtr.block.FacingShapes;
 import com.trtr.block.FirewoodStackBlock;
 import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.chem.Heat;
@@ -31,6 +32,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -40,7 +42,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class ForgeHearthBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 12, 16);
+    private static final FacingShapes SHAPE =
+            FacingShapes.of(Shapes.or(Block.box(0, 0, 0, 16, 12, 16), Block.box(0, 12, 13, 16, 16, 16)));
 
     public ForgeHearthBlock(Properties properties) {
         super(properties);
@@ -59,7 +62,7 @@ public class ForgeHearthBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return SHAPE.get(state.getValue(FACING));
     }
 
     @Override

@@ -1,6 +1,7 @@
 """M2 fire and copper (docs/012): recipes, models, loot, tags, worldgen, translations."""
-from trtr_gen import (FACING_ROTATION, block_item_model, block_loot, box, drops_self, item_model, lang, pool,
-                      shaped, shapeless, state_is, tag, unlock, write)
+from model_kit import Model, Solid, facing_states, item_looks, masonry, plain_states
+from trtr_gen import (block_item_model, block_loot, box, drops_self, item_model, lang, pool, shaped, shapeless, state_is,
+                      tag, unlock, write)
 
 SHAPES = ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']
 TOOLS = SHAPES[1:]
@@ -33,66 +34,128 @@ item_model('stone_hammer', parent='minecraft:item/handheld')
 for shape in SHAPES:
     item_model(f'raw_{shape}_mold')
     item_model(f'{shape}_mold')
+# Copper tools cast from another alloy show it; com.trtr.bronze.BronzeClient reports trtr:alloy.
+ALLOYS = {0.25: 'arsenical', 0.5: 'bronze', 0.75: 'white_bronze'}
 for tool in TOOLS:
-    item_model(f'copper_{tool}_head')
-    item_model(f'copper_{tool}', parent='minecraft:item/handheld')
+    item_looks(f'copper_{tool}_head', 'alloy', {value: f'{alloy}_{tool}_head' for value, alloy in ALLOYS.items()})
+    item_looks(f'copper_{tool}', 'alloy', {value: f'{alloy}_{tool}' for value, alloy in ALLOYS.items()},
+               parent='minecraft:item/handheld')
 
 # ---- block models and states
-write('assets/trtr/models/block/firewood_stack.json', {'parent': 'minecraft:block/cube_column', 'textures': {
-    'end': 'trtr:block/firewood_stack_end', 'side': 'trtr:block/firewood_stack_side'}})
-write('assets/trtr/models/block/firewood_stack_lit.json', {'parent': 'minecraft:block/cube_column', 'textures': {
-    'end': 'trtr:block/firewood_stack_end_lit', 'side': 'trtr:block/firewood_stack_side_lit'}})
+
+def firewood_stack(lit):
+    """Split billets lying north to south; the gaps of the painted ends and sides go into the block."""
+    end = '_lit' if lit else ''
+    look = {'n': f'firewood_stack_end{end}', 's': f'firewood_stack_end{end}', '*': f'firewood_stack_side{end}',
+            'u': f'fire/firewood_top{end}', 'd': f'fire/firewood_top{end}', 'in': 'fire/embers' if lit else 'trim:black',
+            'in_n': f'firewood_stack_end{end}', 'in_s': f'firewood_stack_end{end}', 'in_e': f'firewood_stack_side{end}',
+            'in_w': f'firewood_stack_side{end}', 'in_u': f'fire/firewood_top{end}'}
+    pile = Solid(wood=look).fill(0, 0, 0, 16, 16, 16, 'wood')
+    for c0, r0, c1, r1 in [(9, 0, 10, 11), (0, 5, 10, 6), (6, 5, 7, 11), (0, 11, 7, 12), (11, 6, 12, 11), (9, 10, 16, 11)]:
+        pile.carve(16 - c1, 16 - r1, 0, 16 - c0, 16 - r0, 1)  # ends, front
+        pile.carve(c0, 16 - r1, 15, c1, 16 - r0, 16)  # ends, back
+    for r0, r1 in [(4, 5), (9, 11), (15, 16)]:
+        pile.carve(0, 16 - r1, 1, 1, 16 - r0, 15).carve(15, 16 - r1, 1, 16, 16 - r0, 15)  # between the layers
+    for x0, x1 in [(4, 5), (9, 11), (15, 16)]:
+        pile.carve(x0, 15, 1, x1, 16, 15)  # between the billets on top
+    return Model(f'firewood_stack_side{end}').add(pile)
+
+
+for lit in [False, True]:
+    firewood_stack(lit).write('firewood_stack' + ('_lit' if lit else ''))
 write('assets/trtr/blockstates/firewood_stack.json', {'variants': {
-    'lit=false': {'model': 'trtr:block/firewood_stack'}, 'lit=true': {'model': 'trtr:block/firewood_stack_lit'}}})
+    f'axis={axis},lit={str(lit).lower()}': {'model': 'trtr:block/firewood_stack' + ('_lit' if lit else ''), **({'y': 90} if axis == 'x' else {})}
+    for axis in ['x', 'z'] for lit in [False, True]}})
 block_item_model('firewood_stack')
 
+
+def charcoal_heap(height):
+    """A slumped heap: the top steps in towards the middle, with a few loose lumps on the slopes."""
+    heap = Solid(coal={'*': 'charcoal_heap'})
+    for level, inset in enumerate([0] * (height - 3) + [1, 2, 4]):
+        heap.fill(inset, level, inset, 16 - inset, level + 1, 16 - inset, 'coal')
+    for x, z, w, d in [(1, 2, 3, 3), (11, 1, 4, 3), (12, 10, 3, 4), (2, 11, 4, 4), (6, 0, 3, 2)]:
+        heap.fill(x, height - 3, z, x + w, height - 1, z + d, 'coal')
+    return Model('charcoal_heap').add(heap)
+
+
 for count, height in {1: 6, 2: 11, 3: 16}.items():
-    write(f'assets/trtr/models/block/charcoal_heap_{count}.json', {
-        'parent': 'minecraft:block/block', 'textures': {'particle': 'trtr:block/charcoal_heap', 'all': 'trtr:block/charcoal_heap'},
-        'elements': [box([0, 0, 0], [16, height, 16], '#all', cull=['down'])]})
-write('assets/trtr/blockstates/charcoal_heap.json', {'variants': {
-    f'count={count}': {'model': f'trtr:block/charcoal_heap_{count}'} for count in [1, 2, 3]}})
+    charcoal_heap(height).write(f'charcoal_heap_{count}')
+plain_states('charcoal_heap', {f'count={count}': f'charcoal_heap_{count}' for count in [1, 2, 3]})
 block_item_model('charcoal_heap', 'charcoal_heap_3')
 
 
-def oriented(name, variants):
-    """variants: state suffix -> (model name, textures). All share minecraft:block/orientable."""
-    states = {}
-    for suffix, (model, textures) in variants.items():
-        write(f'assets/trtr/models/block/{model}.json', {'parent': 'minecraft:block/orientable', 'textures': textures})
-        for facing, rotation in FACING_ROTATION.items():
-            variant = {'model': f'trtr:block/{model}'}
-            if rotation:
-                variant['y'] = rotation
-            states[f'facing={facing},{suffix}'] = variant
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': states})
-    block_item_model(name)
+def kiln(lit):
+    """Dry stone and clay, drawn in towards the top, with an arched stoke hole and an open flue."""
+    looks = masonry('kiln_front' + ('_lit' if lit else ''), 'kiln_side', 'kiln_top', 'fire/kiln_inside' + ('_hot' if lit else ''),
+                    floor='fire/embers' if lit else None)
+    looks['ember'] = {'in': 'fire/embers', 'glow': True}
+    body = Solid(**looks).fill(0, 0, 0, 16, 16, 16, 'wall')
+    for level, inset in [(12, 1), (13, 1), (14, 2), (15, 2)]:
+        body.carve(0, level, 0, 16, level + 1, inset).carve(0, level, 16 - inset, 16, level + 1, 16)
+        body.carve(0, level, 0, inset, level + 1, 16).carve(16 - inset, level, 0, 16, level + 1, 16)
+    for x in (0, 15):
+        for z in (0, 15):
+            body.carve(x, 3, z, x + 1, 16, z + 1)
+    body.mouth({(7, 7): (6, 9), (8, 14): (5, 10)}, 4, 'fire' if lit else 'back', 'lining')
+    body.well({(5, 5): (6, 9), (6, 9): (5, 10), (10, 10): (6, 9)}, 5, 'ember' if lit else 'hole', 'lining')
+    return Model('kiln_side').add(body)
 
 
-oriented('kiln', {
-    'lit=false': ('kiln', {'top': 'trtr:block/kiln_top', 'side': 'trtr:block/kiln_side', 'front': 'trtr:block/kiln_front'}),
-    'lit=true': ('kiln_lit', {'top': 'trtr:block/kiln_top', 'side': 'trtr:block/kiln_side', 'front': 'trtr:block/kiln_front_lit'})})
-furnace = {}
+for lit in [False, True]:
+    kiln(lit).write('kiln' + ('_lit' if lit else ''))
+facing_states('kiln', {'lit=false': 'kiln', 'lit=true': 'kiln_lit'})
+block_item_model('kiln')
+
+
+def crucible_furnace(lit, is_open):
+    """Brick body two pixels short of the full height. On it either the clay lid with its knob, or the open rim of
+    the crucible let into the brickwork, with the melt (or its dark bottom) well below the edge."""
+    top = 'crucible_furnace_top' + ('_open' if is_open else '') + ('_hot' if lit and is_open else '')
+    looks = masonry('crucible_furnace_front' + ('_lit' if lit else ''), 'crucible_furnace_side', top,
+                    'fire/hot_brick' if lit else 'fire/soot_brick', floor='fire/embers' if lit else None)
+    looks['pot'] = {**looks['wall'], 'in': 'fire/crucible_inside', 'in_u': top}
+    looks['melt'] = {'in': top, 'glow': lit}
+    body = Solid(**looks).fill(0, 0, 0, 16, 14, 16, 'wall')
+    body.front(4, 10, 12, 15, 3, 'fire' if lit else 'back', 'lining')
+    if is_open:
+        body.well({(4, 4): (5, 10), (5, 10): (4, 11), (11, 11): (5, 10)}, 2, 'melt', 'pot', height=14)
+    model = Model('crucible_furnace_side').add(body)
+    if is_open:
+        model.tube('y', 8, 8, 5.4, 1.5, 13, 15, 'fire/crucible_inside')
+    else:
+        model.cyl('y', 8, 7.9, 6, 13, 15, 'crucible_furnace_top', ends='b')
+        model.box(6.5, 15, 6.4, 9.5, 16, 9.4, 'crucible_furnace_top', hide='d')
+    return model
+
+
+names = {}
 for lit in [False, True]:
     for is_open in [False, True]:
-        model = 'crucible_furnace' + ('_lit' if lit else '') + ('_open' if is_open else '')
-        top = 'trtr:block/crucible_furnace_top' + ('_open' if is_open else '') + ('_hot' if lit and is_open else '')
-        furnace[f'lit={str(lit).lower()},open={str(is_open).lower()}'] = (model, {
-            'top': top, 'side': 'trtr:block/crucible_furnace_side',
-            'front': 'trtr:block/crucible_furnace_front' + ('_lit' if lit else '')})
-oriented('crucible_furnace', furnace)
+        name = 'crucible_furnace' + ('_lit' if lit else '') + ('_open' if is_open else '')
+        crucible_furnace(lit, is_open).write(name)
+        names[f'lit={str(lit).lower()},open={str(is_open).lower()}'] = name
+facing_states('crucible_furnace', names)
+block_item_model('crucible_furnace')
 
-# Bellows: a leather bag between two boards, nozzle pointing north in the base model.
-write('assets/trtr/models/block/bellows.json', {
-    'parent': 'minecraft:block/block',
-    'textures': {'particle': 'trtr:block/bellows_board', 'board': 'trtr:block/bellows_board',
-                 'bag': 'trtr:block/bellows_bag', 'nozzle': 'trtr:block/bellows_nozzle'},
-    'elements': [box([1, 0, 3], [15, 2, 15], '#board', cull=['down']), box([2, 2, 4], [14, 8, 14], '#bag'),
-                 box([1, 8, 3], [15, 10, 15], '#board'), box([6, 1, 0], [10, 5, 3], '#nozzle'),
-                 box([7, 10, 12], [9, 12, 16], '#board')]})
-write('assets/trtr/blockstates/bellows.json', {'variants': {
-    f'facing={facing}': ({'model': 'trtr:block/bellows', 'y': rotation} if rotation else {'model': 'trtr:block/bellows'})
-    for facing, rotation in FACING_ROTATION.items()}})
+# Bellows: hinged at the nozzle end, half blown up. The leather rises in steps under the tilted upper board.
+bellows = Model('bellows_board')
+BOARD = 'bellows_board'
+bellows.box(2, 1, 3, 14, 2, 16, BOARD).box(4, 1, 2, 12, 2, 3, BOARD)
+for x in (3, 11):
+    for z in (4, 13):
+        bellows.box(x, 0, z, x + 2, 1, z + 2, 'trim:oak')
+for i, top in enumerate([4, 4.8, 5.6, 6.5, 7.3, 8.1]):
+    inset = 4 - i * 0.25
+    bellows.box(inset, 2, 3 + i * 2, 16 - inset, top, 5 + i * 2, 'fire/bellows_folds', hide='dn' if i else 'd')
+hinge = ('x', -22.5, (8, 4, 3))
+bellows.box(2, 4, 3, 14, 5, 16.5, BOARD, rot=hinge).box(4, 4, 2, 12, 5, 3, BOARD, rot=hinge)
+bellows.box(7, 5, 14, 9, 6, 17, 'trim:oak', rot=hinge)
+bellows.box(5, 1.5, 1.5, 11, 4.5, 3.5, 'trim:oak')
+bellows.box(6.5, 2, 0.5, 9.5, 4, 1.5, 'bellows_nozzle', n=('bellows_nozzle', [3, 9, 9, 15]))
+bellows.box(7, 2.25, 0, 9, 3.75, 0.5, 'trim:black')
+bellows.write('bellows')
+facing_states('bellows', {'': 'bellows'})
 block_item_model('bellows')
 
 for grade in ['poor', 'medium', 'rich']:

@@ -2,5 +2,19 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "trtr:item/iron_tongs"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:holding": 0.5
+      },
+      "model": "trtr:item/iron_tongs_cold"
+    },
+    {
+      "predicate": {
+        "trtr:holding": 1
+      },
+      "model": "trtr:item/iron_tongs_hot"
+    }
+  ]
 }
