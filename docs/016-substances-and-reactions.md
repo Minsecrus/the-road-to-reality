@@ -56,6 +56,7 @@
 | carbon_monoxide | CO | 68 | 81 | — | 气，毒 |
 | carbon_dioxide | CO2 | — | 195 | — | 气 |
 | sulfur_dioxide | SO2 | 201 | 263 | — | 气，毒 |
+| hydrogen_sulfide | H2S | 187 | 213 | — | 气，毒；硫化物废渣遇潮放出 |
 | sulfur_trioxide | SO3 | 290 | 318 | — | |
 | nitric_oxide | NO | 109 | 121 | — | 气 |
 | nitrogen_dioxide | NO2 | 262 | 294 | — | 气，棕色 |
@@ -287,6 +288,7 @@
 | id | 方程式 | 条件 | 发生地 |
 |---|---|---|---|
 | `pyrite_weathering` | `2FeS2 + 7O2 + 2H2O -> 2FeSO4 + 2H2SO4` | 常温，露天，慢 | 矿堆；酸性矿水 |
+| `sulfide_waste_weathering` | `CaS + CO2 + H2O -> CaCO3 + H2S` | 常温，露天，慢 | 废渣堆；放 H₂S |
 | `vitriol_distillation` | `2FeSO4 -> Fe2O3 + SO2 + SO3` | ≥950 | 绿矾干馏 |
 | `chamber_oxidation` | `SO2 + NO2 + H2O -> H2SO4 + NO` | <400 | 铅室 |
 | `nitric_oxide_oxidation` | `2NO + O2 -> 2NO2` | <420 | 铅室、硝酸塔 |

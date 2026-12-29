@@ -51,7 +51,8 @@ public final class SoilEvents {
 
     /** 这株作物现在收获能有几成。 */
     public static double yieldFactor(Level level, BlockPos cropPos) {
-        return SoilRules.yieldFactor(Soils.get(level, cropPos.below()), needsOf(level.getBlockState(cropPos)));
+        return SoilRules.yieldFactor(Soils.get(level, cropPos.below()), needsOf(level.getBlockState(cropPos)))
+                * Soils.yieldMultiplier(level, cropPos.below());
     }
 
     @SubscribeEvent
@@ -65,7 +66,7 @@ public final class SoilEvents {
         }
         Needs needs = needsOf(state);
         Soil soil = Soils.get(level, pos.below());
-        double factor = SoilRules.yieldFactor(soil, needs);
+        double factor = SoilRules.yieldFactor(soil, needs) * Soils.yieldMultiplier(level, pos.below());
         Item seed = crop.getCloneItemStack(level, pos, state).getItem();
         boolean seedIsProduce = event.getDrops().stream().allMatch(drop -> drop.getItem().is(seed));
         boolean keptOne = false;

@@ -201,6 +201,11 @@ public final class BronzeModule {
 | 肥料与土壤改良剂、肥力溢出的回调 | `Soils.registerFertilizer(物品, SoilRules.Fertilizer)`、`Soils.registerOverflowListener`（生活模块） |
 | 新作物的养分需求 | `CropNeeds.register(方块 id, SoilRules.needs(...))` |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
+| 气体散到露天时的回调（污染记账） | `Atmosphere.registerOpenAirListener`（流体模块） |
+| 蚀穿的容器漏液时的回调 | `VesselBlockEntity.registerLeakListener`（流体模块） |
+| 作物产量的外加乘数 | `Soils.registerYieldModifier`（生活模块） |
+| 某处的污染量与各项后果；铅、砷负荷的出口 | `Pollution.at(level, pos)`、`Pollution.rustFactor / fishFactor / waterPh`、`Pollution.registerMetalLoadListener`（环境模块） |
+| 算作固体废物、放 H₂S、流酸性矿水的方块；弄脏水的物品 | 方块标签 `trtr:waste/solid`、`trtr:waste/sulfide`、`trtr:waste/acid_generating`，物品标签 `trtr:waste/fouls_water` |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

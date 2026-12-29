@@ -76,6 +76,19 @@ public class VesselBlockEntity extends BlockEntity {
     private int cloth;
     private boolean cropTaken;
 
+    /** 蚀穿的容器把液体漏到地上时的回调（docs/018 污染）。 */
+    @FunctionalInterface
+    public interface LeakListener {
+        void onLeak(ServerLevel level, BlockPos pos, Solution leaked);
+    }
+
+    private static final java.util.List<LeakListener> LEAK_LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：污染模块登记漏液的去处。 */
+    public static void registerLeakListener(LeakListener listener) {
+        LEAK_LISTENERS.add(listener);
+    }
+
     public VesselBlockEntity(BlockPos pos, BlockState state) {
         super(FluidModule.VESSEL.get(), pos, state);
     }
@@ -239,7 +252,12 @@ public class VesselBlockEntity extends BlockEntity {
         }
         VesselKind.Role role = kind().role();
         if (integrity <= 0 && !solution.isEmpty()) {
-            drain(LEAK_MB);
+            Solution leaked = drain(LEAK_MB);
+            if (level instanceof ServerLevel server) {
+                for (LeakListener listener : LEAK_LISTENERS) {
+                    listener.onLeak(server, worldPosition, leaked);
+                }
+            }
             if (level instanceof ServerLevel server) {
                 server.sendParticles(ParticleTypes.DRIPPING_WATER, worldPosition.getX() + 0.5, worldPosition.getY() + 0.1,
                         worldPosition.getZ() + 0.5, 6, 0.3, 0.05, 0.3, 0);

@@ -1,0 +1,176 @@
+package com.trtr.environment;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.trtr.chem.Solution;
+import com.trtr.process.PollutionRules;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 石灰中和池与尾矿（沉淀）池（docs/018 污染治理）。
+ * 中和池：投石灰，每秒从所在区块的水里中和掉 1 个废水当量；废液直接倒进来时先在池里中和，石灰不够的部分才溢出去。
+ * 尾矿池：尾矿放进来不进水体，沉实两分钟后原样取回（成分不变，可以再选）；不加药，每秒也能沉下 0.2 个当量。
+ */
+public class PondBlockEntity extends BlockEntity {
+    /** 中和池最多存 8 份石灰。 */
+    public static final double MAX_LIME = 8 * PollutionRules.LIME_UNITS;
+
+    private double lime;
+    private double treated;
+    private final List<ItemStack> tailings = new ArrayList<>();
+    private int settleLeft;
+
+    public PondBlockEntity(BlockPos pos, BlockState state) {
+        super(EnvironmentModule.POND_ENTITY.get(), pos, state);
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, PondBlockEntity entity) {
+        if (level.getGameTime() % 20 == 0) {
+            entity.stepSecond();
+        }
+    }
+
+    public boolean neutralizing() {
+        return getBlockState().is(EnvironmentModule.NEUTRALIZATION_POND.get());
+    }
+
+    /** 池里还剩的石灰（废水当量）。 */
+    public double lime() {
+        return lime;
+    }
+
+    /** 这个池子累计处理掉的废水当量。 */
+    public double treated() {
+        return treated;
+    }
+
+    public int tailingsCount() {
+        return tailings.stream().mapToInt(ItemStack::getCount).sum();
+    }
+
+    public boolean settled() {
+        return !tailings.isEmpty() && settleLeft <= 0;
+    }
+
+    public int settleSecondsLeft() {
+        return settleLeft;
+    }
+
+    /** 投一份石灰。池满返回 false。 */
+    public boolean addLime() {
+        if (!neutralizing() || lime + PollutionRules.LIME_UNITS > MAX_LIME + 1e-9) {
+            return false;
+        }
+        lime += PollutionRules.LIME_UNITS;
+        setChanged();
+        return true;
+    }
+
+    /** 把一份废液倒进中和池。返回溢出去的废水当量（已经记到区块上）。 */
+    public double pour(Solution solution) {
+        double units = Pollution.wasteUnits(solution);
+        double[] result = PollutionRules.pourIntoPond(neutralizing() ? lime : 0, units);
+        lime -= result[0];
+        treated += result[0];
+        setChanged();
+        if (result[1] > 0 && level instanceof ServerLevel server) {
+            Pollution.addWastewater(server, worldPosition, result[1]);
+        }
+        return result[1];
+    }
+
+    /** 放尾矿。返回收下的件数；每次放入都重新开始沉。 */
+    public int addTailings(ItemStack stack) {
+        if (neutralizing() || stack.isEmpty()) {
+            return 0;
+        }
+        int accepted = Math.min(stack.getCount(), PollutionRules.TAILINGS_POND_CAPACITY - tailingsCount());
+        if (accepted > 0) {
+            tailings.add(stack.copyWithCount(accepted));
+            settleLeft = PollutionRules.TAILINGS_SETTLE_SECONDS;
+            setChanged();
+        }
+        return accepted;
+    }
+
+    /** 取出沉实的尾矿；还没沉实返回空表。拆池子时 force 取出全部。 */
+    public List<ItemStack> takeTailings(boolean force) {
+        if (!force && !settled()) {
+            return List.of();
+        }
+        List<ItemStack> taken = new ArrayList<>(tailings);
+        tailings.clear();
+        settleLeft = 0;
+        setChanged();
+        return taken;
+    }
+
+    /** 一步 = 一秒。测试直接调用它。 */
+    public void stepSecond() {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        if (settleLeft > 0) {
+            settleLeft--;
+            setChanged();
+        }
+        if (!Pollution.enabled(server)) {
+            return;
+        }
+        double present = Pollution.stored(server, new net.minecraft.world.level.ChunkPos(worldPosition)).wastewater();
+        double want = neutralizing() ? PollutionRules.neutralized(lime, present) : PollutionRules.settled(present);
+        if (want > 1e-9) {
+            double removed = Pollution.removeWastewater(server, worldPosition, want);
+            if (neutralizing()) {
+                lime -= removed;
+            }
+            treated += removed;
+            setChanged();
+        }
+    }
+
+    public Component status() {
+        if (neutralizing()) {
+            return Component.translatable("message.trtr.neutralization_pond", (int) Math.round(lime / PollutionRules.LIME_UNITS * 100) / 100.0,
+                    String.format(java.util.Locale.ROOT, "%.1f", level == null ? 7.0 : Pollution.waterPh(level, worldPosition)));
+        }
+        return tailings.isEmpty() ? Component.translatable("message.trtr.tailings_pond_empty")
+                : Component.translatable("message.trtr.tailings_pond", tailingsCount(), settleLeft);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putDouble("lime", lime);
+        tag.putDouble("treated", treated);
+        tag.putInt("settle", settleLeft);
+        ListTag list = new ListTag();
+        for (ItemStack stack : tailings) {
+            list.add(stack.save(registries));
+        }
+        tag.put("tailings", list);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        lime = tag.getDouble("lime");
+        treated = tag.getDouble("treated");
+        settleLeft = tag.getInt("settle");
+        tailings.clear();
+        for (Tag entry : tag.getList("tailings", Tag.TAG_COMPOUND)) {
+            ItemStack.parse(registries, entry).ifPresent(tailings::add);
+        }
+    }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B B",
+    "BLB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "L": {
+      "tag": "trtr:neutralizing_lime"
+    }
+  },
+  "result": {
+    "id": "trtr:neutralization_pond",
+    "count": 1
+  }
+}
