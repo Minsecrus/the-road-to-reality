@@ -2305,5 +2305,7 @@
   "item.trtr.form.crystals": "%s Crystals",
   "item.trtr.form.jar": "Jar of %s",
   "item.trtr.form.flask": "Flask of %s",
-  "block.trtr.spent_wall_torch": "Spent Torch"
+  "block.trtr.spent_wall_torch": "Spent Torch",
+  "substance.trtr.chloroplatinic_acid": "Chloroplatinic Acid",
+  "substance.trtr.ammonium_chloroplatinate": "Ammonium Chloroplatinate"
 }

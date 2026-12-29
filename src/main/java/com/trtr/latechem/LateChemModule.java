@@ -9,7 +9,19 @@ import com.trtr.process.NobleMetals;
 import com.trtr.process.Ores;
 import com.trtr.process.geo.OreType;
 import com.trtr.chem.ElectricSubstances;
+import com.trtr.chem.FluidReactions;
 import com.trtr.chem.Heat;
+import com.trtr.chem.LateChemReactions;
+import com.trtr.chem.LateChemSubstances;
+import com.trtr.crafting.KilnRecipes;
+import com.trtr.electric.ElectricModule;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.fluid.FluidModule;
+import com.trtr.process.PlatinumRecovery;
+import com.trtr.synthesis.SynthesisModule;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.Level;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.forge.Workpieces;
@@ -30,7 +42,15 @@ public final class LateChemModule {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<IngotTrimRecipe>> INGOT_TRIM =
             TRTRRecipes.SERIALIZERS.register("ingot_trim", () -> new SimpleCraftingRecipeSerializer<>(IngotTrimRecipe::new));
 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PlatinumNetRecipe>> NET_DRAWING =
+            TRTRRecipes.SERIALIZERS.register("platinum_net_drawing", () -> new SimpleCraftingRecipeSerializer<>(PlatinumNetRecipe::new));
+
     public static void init(IEventBus modBus) {
+        LateChemSubstances.all();
+        // 王水：金、铂溶进去，氯化铵把铂沉出来（容器的默认水溶液反应表）；沉淀入窑灼烧成铂粒。
+        LateChemReactions.aqueous().forEach(FluidReactions.AQUEOUS::register);
+        KilnRecipes.register(new ChloroplatinateIgnition());
+        KilnRecipes.registerFiredListener(LateChemModule::kilnFired);
         Compositions.registerDefault(LateChemModule::defaultComposition);
         // 贵金属痕量跟着铜走：金、铂在坩埚里算金属相（银已由铅银模块登记）；够锭级的铜若带着贵金属，浇出的铜锭记着成分。
         Crucible.registerMetalPhase(ElectricSubstances.GOLD);
@@ -48,8 +68,37 @@ public final class LateChemModule {
         if (stack.is(Items.IRON_INGOT)) return Workpieces.wroughtIron(Compositions.INGOT_MOL);
         if (stack.is(Items.GOLD_INGOT)) return Mixture.of(Heat.AMBIENT_K, ElectricSubstances.GOLD, Compositions.INGOT_MOL);
         // 原版粗铜是中品位的辉铜矿：按地质的成分表算（M2 的数加上贵金属痕量），不然中品位矿掉的粗铜没有痕量。
+        // 氨氧化的铂网：磨掉的铂随气流走了，剩下的都在网上，旧网可以投进王水回收。
+        if (stack.is(SynthesisModule.PLATINUM_GAUZE.get())) return PlatinumRecovery.gauzeMetal(SynthesisModule.activity(stack));
         if (stack.is(Items.RAW_COPPER)) return OreType.CHALCOCITE.composition(Ores.Grade.MEDIUM);
         return null;
+    }
+
+    /** 陶窑：氯铂酸铵沉淀 ≥ 700 K 灼烧成海绵铂，取出是一粒金属（铂够纯就是铂粒，能织网）。 */
+    private static final class ChloroplatinateIgnition implements KilnRecipes.Rule {
+        @Override
+        public boolean accepts(ItemStack stack) {
+            return stack.is(FluidModule.CRYSTALS.get()) && PlatinumRecovery.ignitable(Compositions.of(stack));
+        }
+
+        @Override
+        public ItemStack result(ItemStack stack, double temperatureK) {
+            PlatinumRecovery.Ignited ignited = PlatinumRecovery.ignite(Compositions.of(stack), temperatureK);
+            if (ignited.gases().isEmpty()) return null;
+            ItemStack sponge = ElectricModule.metal(ignited.solids().atTemperature(Heat.AMBIENT_K));
+            sponge.setCount(stack.getCount());
+            return sponge;
+        }
+    }
+
+    /** 灼烧那一刻放出的氯化氢、氮气和升华的氯化铵：沿气路走，没有烟囱就是一股呛人的白烟。 */
+    private static void kilnFired(Level level, BlockPos pos, ItemStack before, ItemStack after) {
+        if (!(level instanceof ServerLevel server) || !before.is(FluidModule.CRYSTALS.get())
+                || !PlatinumRecovery.ignitable(Compositions.of(before))) {
+            return;
+        }
+        Mixture gases = PlatinumRecovery.ignite(Compositions.of(before), PlatinumRecovery.IGNITION_K).gases().scaled(before.getCount());
+        if (!gases.isEmpty()) Atmosphere.release(server, pos, gases);
     }
 
     private LateChemModule() {}

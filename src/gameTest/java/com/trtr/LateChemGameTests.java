@@ -26,6 +26,13 @@ import com.trtr.process.Ores;
 import com.trtr.process.Plating;
 import com.trtr.process.geo.OreType;
 import com.trtr.synthesis.PlatinumGauzeRecipe;
+import com.trtr.chem.BronzeSubstances;
+import com.trtr.chem.LateChemSubstances;
+import com.trtr.chemworks.ChemWorksModule;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.process.PlatinumRecovery;
+import com.trtr.synthesis.SynthesisModule;
+import net.minecraft.world.level.block.Blocks;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronChemistry;
 import com.trtr.chem.IronProperties;
@@ -317,6 +324,151 @@ public class LateChemGameTests {
                 "A platinum button from ore that was only ever copper ore: " + platinum + " mol of " + minedPlatinum + " mined");
         helper.assertTrue(buttons.stream().anyMatch(button -> Compositions.of(button).amountOf(ElectricSubstances.GOLD) > 0.01)
                 && buttons.stream().anyMatch(button -> Compositions.of(button).amountOf(ElectricSubstances.SILVER) > 0.1), "and gold and silver beside it");
+        helper.succeed();
+    }
+
+    private static ItemStack take(FakePlayer player, net.minecraft.world.item.Item item) {
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            if (player.getInventory().getItem(slot).is(item)) return player.getInventory().removeItemNoUpdate(slot);
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /**
+     * 王水回收铂：被砷毒死的接触法铂网投进王水，冷的不动，烧热了铂进溶液、砷霜留在槽底；加氯化铵沉出氯铂酸铵，
+     * 过滤、入窑灼烧得一粒铂，过拉丝板又是一张新铂网。磨损的氨氧化铂网同样按剩下的铂回收。
+     */
+    @GameTest(template = "empty")
+    public static void spentPlatinumCatalystIsRecoveredThroughAquaRegia(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        BlockPos vatPos = new BlockPos(1, 3, 1);
+        helper.setBlock(vatPos, FluidModule.block(VesselKind.STONEWARE_VAT));
+        VesselBlockEntity vat = helper.getBlockEntity(vatPos);
+        // Three parts muriatic acid to one of aqua fortis.
+        vat.fill(Solution.of(1000, IntegrationGameTests.mix(FluidSubstances.HYDROCHLORIC_ACID, 3.0, FluidSubstances.NITRIC_ACID, 1.0), K));
+        helper.assertTrue(vat.rating() == com.trtr.process.MaterialCompatibility.Rating.OK, "Glazed stoneware holds aqua regia");
+
+        // A platinum net the contact converter has killed with arsenic, as the converter hands it back.
+        ItemStack dead = Compositions.with(ChemWorksModule.PLATINUM_NET.get(),
+                Compositions.of(new ItemStack(ChemWorksModule.PLATINUM_NET.get())).plus(BronzeSubstances.ARSENIC_TRIOXIDE, 0.4));
+        double platinum = Compositions.of(dead).amountOf(LateChemSubstances.PLATINUM);
+        helper.assertTrue(near(platinum, PlatinumRecovery.NET_PLATINUM_MOL, 1e-9), "A net is a tenth of a mole of platinum");
+        helper.assertTrue(use(helper, player, dead, vatPos).isEmpty(), "The dead net goes into the vat");
+        for (int i = 0; i < 20; i++) vat.stepSecond();
+        helper.assertTrue(near(vat.sediment().amountOf(LateChemSubstances.PLATINUM), platinum, 1e-9)
+                && vat.solution().solutes().amountOf(LateChemSubstances.CHLOROPLATINIC_ACID) < 1e-9,
+                "Cold aqua regia leaves platinum alone: " + vat.sediment().asMap());
+        // A worn ammonia-burner gauze joins it: sixty per cent left of its twentieth of a mole.
+        ItemStack worn = new ItemStack(SynthesisModule.PLATINUM_GAUZE.get());
+        SynthesisModule.setActivity(worn, 0.6);
+        helper.assertTrue(near(Compositions.of(worn).amountOf(LateChemSubstances.PLATINUM), 0.03, 1e-9)
+                && near(Compositions.of(new ItemStack(SynthesisModule.PLATINUM_GAUZE.get())).amountOf(LateChemSubstances.PLATINUM),
+                        PlatinumGauzeRecipe.GAUZE_PLATINUM_MOL, 1e-9), "A worn gauze holds what is left of its platinum");
+        helper.assertTrue(use(helper, player, worn, vatPos).isEmpty(), "The worn gauze goes in too");
+        platinum += 0.03;
+
+        // A fire under the vat: at 330 K the platinum goes into solution and brown fumes come off.
+        helper.setBlock(vatPos.below(), Blocks.CAMPFIRE);
+        for (int i = 0; i < 600 && vat.sediment().amountOf(LateChemSubstances.PLATINUM) > 1e-9; i++) vat.stepSecond();
+        helper.assertTrue(vat.solution().temperatureK() >= PlatinumRecovery.DISSOLVE_MIN_K, "The liquor is hot: " + vat.solution().temperatureK());
+        helper.assertTrue(near(vat.solution().solutes().amountOf(LateChemSubstances.CHLOROPLATINIC_ACID), platinum, 1e-6)
+                && vat.sediment().amountOf(LateChemSubstances.PLATINUM) < 1e-9,
+                "Hot aqua regia takes all the platinum: " + vat.solution().solutes().asMap() + " over " + vat.sediment().asMap());
+        helper.assertTrue(near(vat.sediment().amountOf(BronzeSubstances.ARSENIC_TRIOXIDE), 0.4, 1e-6), "The white arsenic stays on the bottom");
+        helper.setBlock(vatPos.below(), Blocks.AIR);
+        use(helper, player, ItemStack.EMPTY, vatPos);
+        ItemStack arsenic = take(player, FluidModule.CRYSTALS.get());
+        helper.assertTrue(near(Compositions.of(arsenic).amountOf(BronzeSubstances.ARSENIC_TRIOXIDE), 0.4, 1e-3)
+                && !Compositions.of(arsenic).contains(LateChemSubstances.PLATINUM), "Scraped out, it is arsenic and no platinum: " + Compositions.of(arsenic).asMap());
+
+        // Sal ammoniac brings the platinum down as the yellow chloroplatinate.
+        for (int i = 0; i < 300 && vat.solution().temperatureK() > 372; i++) vat.stepSecond();
+        helper.assertTrue(use(helper, player, FluidItems.crystals(IntegrationGameTests.mix(LateChemSubstances.AMMONIUM_CHLORIDE, 0.4)), vatPos).isEmpty(),
+                "Sal ammoniac into the liquor");
+        for (int i = 0; i < 30; i++) vat.stepSecond();
+        double yellow = vat.solution().suspended().amountOf(LateChemSubstances.AMMONIUM_CHLOROPLATINATE)
+                + vat.sediment().amountOf(LateChemSubstances.AMMONIUM_CHLOROPLATINATE);
+        helper.assertTrue(near(yellow, platinum, 1e-6) && vat.solution().solutes().amountOf(LateChemSubstances.CHLOROPLATINIC_ACID) < 1e-9,
+                "The platinum is precipitated: " + yellow + " mol, " + vat.solution().solutes().asMap());
+
+        // Bucket by bucket through the filter cloth; the precipitate is scraped off the cloth (and off the vat's bottom).
+        BlockPos rackPos = new BlockPos(4, 3, 1);
+        helper.setBlock(rackPos.below(), FluidModule.block(VesselKind.STONEWARE_VAT));
+        helper.setBlock(rackPos, FluidModule.block(VesselKind.FILTER_RACK));
+        VesselBlockEntity rack = helper.getBlockEntity(rackPos);
+        use(helper, player, new ItemStack(FluidModule.FILTER_CLOTH.get()), rackPos);
+        ItemStack bucket = new ItemStack(FluidModule.item(VesselKind.GLAZED_JAR));
+        for (int trip = 0; trip < 12 && vat.solution().volumeMb() >= 1; trip++) {
+            bucket = use(helper, player, bucket, vatPos);
+            bucket = use(helper, player, bucket, rackPos);
+            for (int i = 0; i < 60 && rack.solution().volumeMb() >= 1e-6; i++) rack.stepSecond();
+        }
+        helper.assertTrue(vat.solution().volumeMb() < 1, "The vat is emptied: " + vat.solution().volumeMb());
+        Mixture cake = Mixture.empty(K);
+        for (BlockPos pos : List.of(rackPos, vatPos)) {
+            use(helper, player, ItemStack.EMPTY, pos);
+            for (ItemStack crystals = take(player, FluidModule.CRYSTALS.get()); !crystals.isEmpty(); crystals = take(player, FluidModule.CRYSTALS.get())) {
+                cake = cake.plusAll(Compositions.of(crystals).scaled(crystals.getCount()));
+            }
+        }
+        // Four jarfuls, each recorded to the nearest 0.001 mol: the sum may be a step or two off.
+        helper.assertTrue(near(cake.amountOf(LateChemSubstances.AMMONIUM_CHLOROPLATINATE), platinum, 4e-3),
+                "The yellow cake comes off the cloth: " + cake.asMap());
+
+        // The kiln: below 700 K nothing, above it platinum sponge and a white fume of sal ammoniac and muriatic gas.
+        ItemStack crystals = FluidItems.crystals(cake);
+        helper.assertTrue(KilnRecipes.accepts(crystals) && KilnRecipes.result(crystals, 600) == null, "Too cool a kiln does nothing");
+        ItemStack sponge = KilnRecipes.result(crystals, 1000);
+        helper.assertTrue(sponge != null && PlatinumGauzeRecipe.isPlatinum(sponge)
+                && near(Compositions.of(sponge).amountOf(LateChemSubstances.PLATINUM), platinum, 4e-3),
+                "Ignited, it is a platinum button: " + (sponge == null ? null : Compositions.of(sponge).asMap()));
+        BlockPos kilnPos = new BlockPos(6, 2, 4);
+        helper.setBlock(kilnPos, Blocks.BRICKS);
+        KilnRecipes.notifyFired(helper.getLevel(), helper.absolutePos(kilnPos.above()), crystals, sponge);
+        helper.assertTrue(Atmosphere.concentration(helper.getLevel(), helper.absolutePos(kilnPos.above()), FluidSubstances.HYDROCHLORIC_ACID) > 0,
+                "and the kiln gave off muriatic gas");
+
+        // 0.13 mol: a contact net (0.1 mol) through the draw plate, and a button of what is over.
+        CraftingInput grid = CraftingInput.of(2, 1, List.of(sponge.copy(), new ItemStack(ElectricModule.DRAW_PLATE.get())));
+        var drawing = IntegrationGameTests.craft(helper, grid, "platinum net");
+        ItemStack net = drawing.value().assemble(grid, helper.getLevel().registryAccess());
+        helper.assertTrue(ItemStack.isSameItemSameComponents(net, new ItemStack(ChemWorksModule.PLATINUM_NET.get())), "A fresh platinum net: " + net);
+        var left = drawing.value().getRemainingItems(grid);
+        helper.assertTrue(left.stream().anyMatch(stack -> stack.is(ElectricModule.DRAW_PLATE.get()))
+                && near(left.stream().mapToDouble(stack -> Compositions.of(stack).amountOf(LateChemSubstances.PLATINUM)).sum(),
+                        platinum - PlatinumRecovery.NET_PLATINUM_MOL, 4e-3), "The plate stays and so does the platinum over: " + left);
+        // Without the plate the same button weaves the burner's gauze, as before.
+        ItemStack gauze = IntegrationGameTests.crafted(helper, CraftingInput.of(1, 1, List.of(sponge.copy())), "gauze");
+        helper.assertTrue(gauze.is(SynthesisModule.PLATINUM_GAUZE.get()), "Platinum alone still weaves a gauze");
+        // And the new net works in the converter at full activity.
+        helper.assertTrue(com.trtr.process.AcidRules.platinumActivity(Compositions.of(net).amountOf(BronzeSubstances.ARSENIC_TRIOXIDE)) == 1.0,
+                "The recovered net has no arsenic history");
+        helper.succeed();
+    }
+
+    /** 金锭投进王水就溶：进度树的"王水"节点认的氯金酸有了来路。 */
+    @GameTest(template = "empty")
+    public static void goldDissolvesInAquaRegia(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        BlockPos vatPos = new BlockPos(1, 2, 1);
+        helper.setBlock(vatPos, FluidModule.block(VesselKind.STONEWARE_VAT));
+        VesselBlockEntity vat = helper.getBlockEntity(vatPos);
+        vat.fill(Solution.of(2000, IntegrationGameTests.mix(FluidSubstances.HYDROCHLORIC_ACID, 12.0, FluidSubstances.NITRIC_ACID, 3.0), K));
+        ItemStack button = ElectricModule.metal(IntegrationGameTests.mix(ElectricSubstances.GOLD, 2.0));
+        helper.assertTrue(use(helper, player, button, vatPos).isEmpty(), "Gold into the acid");
+        for (int i = 0; i < 10; i++) vat.stepSecond();
+        helper.assertTrue(near(vat.solution().solutes().amountOf(ElectricSubstances.CHLOROAURIC_ACID), 2.0, 1e-6)
+                && vat.sediment().amountOf(ElectricSubstances.GOLD) < 1e-9, "Two moles of gold, two of chloroauric acid: " + vat.solution().solutes().asMap());
+        helper.assertTrue(near(vat.solution().solutes().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 4.0, 1e-6)
+                && near(vat.solution().solutes().amountOf(FluidSubstances.NITRIC_ACID), 1.0, 1e-6), "Four of muriatic and one of nitric acid for each");
+        // Either acid alone does nothing.
+        vat.setSolution(Solution.of(2000, IntegrationGameTests.mix(FluidSubstances.HYDROCHLORIC_ACID, 12.0), K));
+        use(helper, player, new ItemStack(Items.GOLD_INGOT), vatPos);
+        for (int i = 0; i < 10; i++) vat.stepSecond();
+        helper.assertTrue(near(vat.sediment().amountOf(ElectricSubstances.GOLD), 10, 1e-9), "Muriatic acid alone leaves the ingot whole");
+        vat.setSolution(Solution.of(2000, IntegrationGameTests.mix(FluidSubstances.NITRIC_ACID, 3.0), K));
+        for (int i = 0; i < 10; i++) vat.stepSecond();
+        helper.assertTrue(near(vat.sediment().amountOf(ElectricSubstances.GOLD), 10, 1e-9), "So does aqua fortis: it parts silver from gold");
         helper.succeed();
     }
 }

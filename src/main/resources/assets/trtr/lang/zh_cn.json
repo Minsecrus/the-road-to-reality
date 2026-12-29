@@ -2305,5 +2305,7 @@
   "item.trtr.form.crystals": "%s晶体",
   "item.trtr.form.jar": "罐装%s",
   "item.trtr.form.flask": "瓶装%s",
-  "block.trtr.spent_wall_torch": "燃尽的火把"
+  "block.trtr.spent_wall_torch": "燃尽的火把",
+  "substance.trtr.chloroplatinic_acid": "氯铂酸",
+  "substance.trtr.ammonium_chloroplatinate": "氯铂酸铵"
 }

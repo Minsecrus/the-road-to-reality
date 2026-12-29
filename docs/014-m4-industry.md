@@ -572,7 +572,7 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 规格里没写、由实现定下的数：窑的功率 600 W、每份 5 秒、逆流预热 +450 K、悬挑 3 格、一次浇筑 64 格；硝田配比与硝土成分、
 钟罩一炉 2 mol、硫磺炉与铅室和转化器的每秒速率、黄铁矿的含砷量 0.02、漂白粉室 1 次/秒、各成品物品的 mol 数。
 `salt_cake_first` 的下限改为 380 K（016 已同步）。拱形的素混凝土没有做，一律按不能悬空处理。
-没做的：迪肯法（`deacon_chlorine` 只在表里）、托马斯磷肥的配方（要等碱性转炉）、王水回收铂；
+没做的：迪肯法（`deacon_chlorine` 只在表里）、托马斯磷肥的配方（要等碱性转炉）；王水回收铂见下面 M4e；
 粗氨水是副产焦炉（M4a）的替身物品。贴图未画，客户端未运行。
 
 ### M4e（latechem 模块：后期化学补缺）
@@ -592,3 +592,16 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 测试：`vanillaIngotsHaveCompositions`、`trimmingABarLaundersNothing`。
 
 **倒空的桶是空桶。** 030 记的"木桶把液体全倒进空的滤布架后桶里留 0.01 mB"的根因：物品组件 `trtr:fluid` 把水量和每种物质的量各自四舍五入，悬浮物、溶质进上去的那一点让记下的体积比舀起来的多（1000 mB 的浆液记成 1000.003～1000.02 mB），倒进同样 1000 mB 的空容器就剩一丝；剩的这一丝取整前有极少量溶质，被当成"有内容"。现在取整规则在 `process.ContainerRounding`：记下的体积不超过原来的（多的从水里扣），空不空按取整后的内容判断。测试：`LateChemRulesTest.aStoredBucketNeverHoldsMoreThanWasScooped`、`aFullBucketPoursOutCompletelyIntoAnEqualEmptyVessel`，游戏测试 `aPouredOutBucketIsEmpty`（去掉修复后这条测试在第一趟就失败：舀起 1000.0033 mB）。
+
+**铜矿里的贵金属痕量。** 地质成分表（`OreType`）给两种硫化铜矿加了伴生贵金属，不随品位变：辉铜矿每块 Ag 0.03、Au 0.002、Pt 0.002 mol，黄铜矿 Ag 0.02、Au 0.003、Pt 0.002 mol（真实矿石少得多，这里取成分表记得住的最小量级 0.001 mol）。孔雀石、铁帽不带。不带成分组件的原版粗铜按同一张表算。痕量跟着铜走：重选留下 95%（铂、金是矿里最重的），焙烧不动；金、铂登记为坩埚的金属相（银原有），熔炼进铜液、吹炼烧不掉；够锭级的铜若带得动 0.001 mol 以上的贵金属，浇出的 `minecraft:copper_ingot` 记着成分（没有痕量的铜照旧是不带组件的铜锭）；挂进精炼槽后全部落进阳极泥，电阻炉分出银、金、铂粒。按这些数，约 17～20 锭粗铜的阳极泥够一张氨氧化铂网（0.05 mol）。浮选会把贵金属丢进尾矿（它们不是硫化物，按 6% 留下）——没有改浮选规则。测试：`OreTypeTest.sulfideCopperOresCarryANobleMetalTraceAtEveryGrade`、`LateChemRulesTest.theNobleTraceFollowsTheCopperThroughDressingRoastingAndRefining`，游戏测试 `copperOreTraceReachesTheAnodeSlime`（从地质掉落的矿块走到铂粒）。
+
+**王水与铂的回收**（`process.PlatinumRecovery`、`chem.LateChemReactions`）。三条反应加进容器的默认水溶液反应表，一条在陶窑里：
+
+| 步骤 | 反应 | 条件 |
+|---|---|---|
+| 金溶于王水 | `gold_in_aqua_regia` | 盐酸、硝酸都在；单独哪一种都不动。进度树"王水"节点认的氯金酸由此而来 |
+| 铂溶于热王水 | `platinum_in_aqua_regia` | 液温 ≥ 330 K（槽下生火）；冷的不动 |
+| 加氯化铵沉铂 | `chloroplatinate_precipitation` | 黄色的氯铂酸铵悬在液里，过滤布架刮下来 |
+| 灼烧 | `chloroplatinate_ignition` | 陶窑 ≥ 700 K，得一粒铂（`metal_button`）；氯化氢、氮气和升华的氯化铵沿气路走，没有烟囱就散在窑边 |
+
+用旧的催化剂直接投进溶解槽：接触法的 `platinum_net`（0.1 mol 铂，中毒的带着砷霜——砷霜不溶，留在槽底）；氨氧化的 `platinum_gauze` 现在有默认成分，0.05 mol × 剩余比例（磨掉的随气流走了）。回收的铂粒不带拉丝板合成是氨氧化铂网（原有），加一块拉丝板、合计够 0.1 mol 是一张新的 `platinum_net`（`PlatinumNetRecipe`，拉丝板留下，多出的铂并成一粒）——此前 `platinum_net` 只能向行商买。测试：`LateChemRulesTest.platinumNeedsHotAquaRegiaAndGoldOnlyAquaRegia`、`aWornGauzeHoldsWhatIsLeftOfItsPlatinum`，游戏测试 `spentPlatinumCatalystIsRecoveredThroughAquaRegia`、`goldDissolvesInAquaRegia`。

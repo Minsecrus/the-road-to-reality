@@ -4,9 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.trtr.chem.BronzeSubstances;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.FluidSubstances;
+import com.trtr.chem.LateChemReactions;
+import com.trtr.chem.LateChemSubstances;
 import com.trtr.chem.Mixture;
+import com.trtr.chem.ReactionRegistry;
 import com.trtr.chem.Solution;
 import com.trtr.chem.SynthesisSubstances;
 import com.trtr.chem.TRTRSubstances;
@@ -90,5 +94,69 @@ class LateChemRulesTest {
         assertEquals(0, all.cathode().amountOf(ElectricSubstances.PLATINUM), 1e-12);
         Plating.Parted parted = Plating.partSlime(all.slime());
         assertEquals(0.015 * Plating.PLATINUM_RECOVERY, parted.platinum(), 1e-12);
+    }
+
+    // ---- aqua regia and platinum recovery
+
+    private static ReactionRegistry aquaRegia() {
+        ReactionRegistry registry = new ReactionRegistry();
+        LateChemReactions.aqueous().forEach(registry::register);
+        return registry;
+    }
+
+    @Test
+    void platinumNeedsHotAquaRegiaAndGoldOnlyAquaRegia() {
+        Mixture acids = Mixture.of(293, FluidSubstances.HYDROCHLORIC_ACID, 3).plus(FluidSubstances.NITRIC_ACID, 1);
+        Mixture metals = Mixture.of(293, LateChemSubstances.PLATINUM, 0.13).plus(LateChemSubstances.GOLD, 0.05)
+                .plus(BronzeSubstances.ARSENIC_TRIOXIDE, 0.4);
+        Solutions.Reacted cold = Solutions.react(Solution.of(1000, acids, 293), metals, aquaRegia());
+        assertEquals(0.13, cold.sediment().amountOf(LateChemSubstances.PLATINUM), 1e-12, "cold: the platinum is untouched");
+        assertEquals(0.05, cold.solution().solutes().amountOf(ElectricSubstances.CHLOROAURIC_ACID), 1e-9, "but the gold is gone");
+        assertEquals(0.05, cold.gas().amountOf(LateChemSubstances.NITRIC_OXIDE), 1e-9, "one NO for each gold");
+
+        Solutions.Reacted hot = Solutions.react(Solution.of(1000, acids, 340), metals, aquaRegia());
+        assertEquals(0, hot.sediment().amountOf(LateChemSubstances.PLATINUM), 1e-12);
+        assertEquals(0.13, hot.solution().solutes().amountOf(LateChemSubstances.CHLOROPLATINIC_ACID), 1e-9);
+        assertEquals(0.4, hot.sediment().amountOf(BronzeSubstances.ARSENIC_TRIOXIDE), 1e-12, "the poison stays on the bottom");
+        assertEquals(3 - 6 * 0.13 - 4 * 0.05, hot.solution().solutes().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 1e-9,
+                "six HCl for a platinum, four for a gold");
+        assertEquals(0.05 + 0.13 * 4 / 3, hot.gas().amountOf(LateChemSubstances.NITRIC_OXIDE), 1e-9);
+        // Neither acid alone.
+        for (Mixture one : new Mixture[] {Mixture.of(340, FluidSubstances.HYDROCHLORIC_ACID, 3), Mixture.of(340, FluidSubstances.NITRIC_ACID, 1)}) {
+            Solutions.Reacted alone = Solutions.react(Solution.of(1000, one, 340), metals, aquaRegia());
+            assertEquals(0.13, alone.sediment().amountOf(LateChemSubstances.PLATINUM), 1e-12);
+            assertEquals(0.05, alone.sediment().amountOf(LateChemSubstances.GOLD), 1e-12);
+        }
+
+        // Sal ammoniac: the chloroplatinate comes down, the acid is given back.
+        Solutions.Reacted salted = Solutions.react(hot.solution().atTemperature(300),
+                Mixture.of(300, LateChemSubstances.AMMONIUM_CHLORIDE, 0.4), aquaRegia());
+        Mixture yellow = salted.solution().suspended();
+        assertEquals(0.13, yellow.amountOf(LateChemSubstances.AMMONIUM_CHLOROPLATINATE), 1e-9);
+        assertEquals(0, salted.solution().solutes().amountOf(LateChemSubstances.CHLOROPLATINIC_ACID), 1e-9);
+        assertEquals(0.05, salted.solution().solutes().amountOf(ElectricSubstances.CHLOROAURIC_ACID), 1e-9, "the gold stays in the liquor");
+
+        // The kiln.
+        assertTrue(PlatinumRecovery.ignitable(yellow));
+        assertFalse(PlatinumRecovery.ignitable(metals));
+        PlatinumRecovery.Ignited cool = PlatinumRecovery.ignite(yellow, 650);
+        assertTrue(cool.gases().isEmpty());
+        assertEquals(0.13, cool.solids().amountOf(LateChemSubstances.AMMONIUM_CHLOROPLATINATE), 1e-9);
+        PlatinumRecovery.Ignited ignited = PlatinumRecovery.ignite(yellow, 800);
+        assertEquals(0.13, ignited.solids().amountOf(LateChemSubstances.PLATINUM), 1e-9, "every atom of platinum is back");
+        assertEquals(0.13, ignited.solids().totalMoles(), 1e-9, "and nothing else stays in the kiln");
+        assertEquals(0.13 * 16 / 3, ignited.gases().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 1e-9);
+        assertEquals(0.13 * 2 / 3, ignited.gases().amountOf(LateChemSubstances.AMMONIUM_CHLORIDE), 1e-9, "sal ammoniac sublimes");
+        assertEquals(0.13 * 2 / 3, ignited.gases().amountOf(FluidSubstances.NITROGEN), 1e-9);
+    }
+
+    @Test
+    void aWornGauzeHoldsWhatIsLeftOfItsPlatinum() {
+        assertEquals(0.05, PlatinumRecovery.gauzeMetal(1).amountOf(LateChemSubstances.PLATINUM), 1e-12);
+        assertEquals(0.03, PlatinumRecovery.gauzeMetal(0.6).amountOf(LateChemSubstances.PLATINUM), 1e-12);
+        assertTrue(PlatinumRecovery.gauzeMetal(0).isEmpty());
+        assertEquals(0.1, PlatinumRecovery.NET_PLATINUM_MOL, 1e-12);
+        assertEquals(330, PlatinumRecovery.DISSOLVE_MIN_K, 1e-12);
+        assertEquals(700, PlatinumRecovery.IGNITION_K, 1e-12);
     }
 }
