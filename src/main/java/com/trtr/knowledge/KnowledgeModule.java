@@ -1,0 +1,130 @@
+package com.trtr.knowledge;
+
+import java.util.OptionalDouble;
+import java.util.function.Supplier;
+
+import com.mojang.serialization.Codec;
+import com.trtr.TRTR;
+import com.trtr.TRTRBlocks;
+import com.trtr.TRTRComponents;
+import com.trtr.TRTRItems;
+import com.trtr.block.entity.ThermalBlockEntity;
+import com.trtr.chem.TRTRReactions;
+import com.trtr.crafting.KilnRecipes;
+import com.trtr.module.Module;
+import com.trtr.process.Crucible;
+import com.trtr.process.Instrument;
+import com.trtr.process.NotebookData;
+import net.minecraft.advancements.CriterionTrigger;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/**
+ * 信息、仪器与引导（docs/022）：描述器、仪器、化验台、笔记本、进度触发、感官提示。
+ * 规则在 com.trtr.process（Describing、SensoryCues、NotebookData）。
+ */
+@Module
+public final class KnowledgeModule {
+    // —— 仪器 ——
+    public static final DeferredItem<Item> SAMPLE_BARS = instrument(Instrument.SAMPLE_BARS);
+    public static final DeferredItem<Item> TOUCHSTONE = instrument(Instrument.TOUCHSTONE);
+    public static final DeferredItem<Item> BLOWPIPE_KIT = instrument(Instrument.BLOWPIPE_KIT);
+    public static final DeferredItem<Item> FLAME_TEST_WIRE = instrument(Instrument.FLAME_TEST_WIRE);
+    public static final DeferredItem<Item> FIRE_COLOUR_CARD = instrument(Instrument.FIRE_COLOUR_CARD);
+    public static final DeferredItem<Item> BALANCE = instrument(Instrument.BALANCE);
+    public static final DeferredItem<Item> HYDROMETER = instrument(Instrument.HYDROMETER);
+    public static final DeferredItem<Item> LITMUS_PAPER = TRTRItems.ITEMS.register(Instrument.LITMUS_PAPER.id(),
+            () -> new InstrumentItem(Instrument.LITMUS_PAPER, new Item.Properties().stacksTo(16)));
+    public static final DeferredItem<Item> MERCURY_THERMOMETER = instrument(Instrument.MERCURY_THERMOMETER);
+    public static final DeferredItem<Item> PYROMETER = instrument(Instrument.PYROMETER);
+
+    /** 测温锥：进窑，记下到过的最高窑温（±20 K）。 */
+    public static final DeferredItem<Item> PYROMETRIC_CONE = TRTRItems.ITEMS.register("pyrometric_cone",
+            () -> new PyrometricConeItem(new Item.Properties().stacksTo(16)));
+    /** 化验试剂：化验台每次消耗一份。配方由化学模块给出。 */
+    public static final DeferredItem<Item> ASSAY_REAGENT = TRTRItems.ITEMS.registerItem("assay_reagent", Item::new);
+    public static final DeferredItem<Item> ASSAY_SLIP = TRTRItems.ITEMS.register("assay_slip",
+            () -> new AssaySlipItem(new Item.Properties().stacksTo(1)));
+    public static final DeferredItem<Item> NOTEBOOK = TRTRItems.ITEMS.register("notebook",
+            () -> new NotebookItem(new Item.Properties().stacksTo(1)));
+
+    public static final DeferredBlock<AssayBenchBlock> ASSAY_BENCH = TRTRBlocks.BLOCKS.register("assay_bench",
+            () -> new AssayBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD)
+                    .strength(2.0F).sound(SoundType.WOOD).noOcclusion()));
+    public static final DeferredItem<BlockItem> ASSAY_BENCH_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(ASSAY_BENCH);
+
+    // —— 数据组件 ——
+    /** 已化验：此后这一叠物品的提示直接显示完整成分。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> ASSAY =
+            TRTRComponents.COMPONENTS.registerComponentType("assay",
+                    builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+    /** 测温锥记下的最高窑温，K。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> PEAK_TEMPERATURE =
+            TRTRComponents.COMPONENTS.registerComponentType("peak_temperature",
+                    builder -> builder.persistent(Codec.intRange(0, 10_000)).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** 化验单上写的内容。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<AssayReport>> ASSAY_REPORT =
+            TRTRComponents.COMPONENTS.registerComponentType("assay_report",
+                    builder -> builder.persistent(AssayReport.CODEC).networkSynchronized(AssayReport.STREAM_CODEC));
+
+    // —— 进度触发、玩家附加数据 ——
+    public static final DeferredRegister<CriterionTrigger<?>> TRIGGERS =
+            DeferredRegister.create(Registries.TRIGGER_TYPE, TRTR.MODID);
+    public static final DeferredHolder<CriterionTrigger<?>, MilestoneTrigger> MILESTONE =
+            TRIGGERS.register("milestone", MilestoneTrigger::new);
+
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
+            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, TRTR.MODID);
+    public static final Supplier<AttachmentType<NotebookData>> NOTEBOOK_DATA = ATTACHMENTS.register("notebook",
+            () -> AttachmentType.builder(NotebookData::new).serialize(Notebook.SERIALIZER).copyOnDeath().build());
+
+    private static DeferredItem<Item> instrument(Instrument instrument) {
+        return TRTRItems.ITEMS.register(instrument.id(),
+                () -> new InstrumentItem(instrument, new Item.Properties().stacksTo(1)));
+    }
+
+    public static void init(IEventBus modBus) {
+        TRIGGERS.register(modBus);
+        ATTACHMENTS.register(modBus);
+        modBus.addListener(RegisterPayloadHandlersEvent.class, NotebookPayloads::register);
+
+        for (Instrument instrument : Instrument.values()) {
+            InstrumentReach.registerItem(instrument, stack -> stack.getItem() instanceof InstrumentItem item
+                    && item.instrument() == instrument);
+        }
+        // 化验台上有一架天平：站在它四格之内就能读出百分数。
+        InstrumentReach.registerBlock(state -> state.is(ASSAY_BENCH.get()), Instrument.BALANCE);
+
+        KilnRecipes.register(PyrometricConeItem.KILN_RULE);
+        StatusDecorators.registerFire(Descriptor::decorateFire);
+
+        Probes.registerTemperature((level, pos) -> level.getBlockEntity(pos) instanceof ThermalBlockEntity thermal
+                ? OptionalDouble.of(thermal.temperature()) : OptionalDouble.empty());
+        Probes.registerDensity((level, pos) -> level.getFluidState(pos).is(Fluids.WATER)
+                || level.getFluidState(pos).is(Fluids.FLOWING_WATER) ? OptionalDouble.of(1.0) : OptionalDouble.empty());
+        Probes.registerAcidity((level, pos) -> level.getFluidState(pos).is(Fluids.WATER)
+                || level.getFluidState(pos).is(Fluids.FLOWING_WATER) ? OptionalDouble.of(7.0) : OptionalDouble.empty());
+
+        Notebook.registerReactions(TRTRReactions.all());
+        Notebook.registerReactions(com.trtr.chem.BronzeReactions.all());
+        Notebook.registerReactions(() -> Crucible.reactions().all());
+        Watchers.bootstrap();
+    }
+
+    private KnowledgeModule() {}
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/anode_mud",
+  "display": {
+    "icon": {
+      "id": "minecraft:water_bucket"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.water_two_gases"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.water_two_gases.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/water_two_gases"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

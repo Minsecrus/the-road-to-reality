@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/acid/caustic_soda",
+  "display": {
+    "icon": {
+      "id": "minecraft:lime_dye"
+    },
+    "title": {
+      "translate": "advancement.trtr.acid.chlorine"
+    },
+    "description": {
+      "translate": "advancement.trtr.acid.chlorine.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "acid/chlorine"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

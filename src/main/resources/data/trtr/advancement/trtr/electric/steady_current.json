@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/frog_leg",
+  "display": {
+    "icon": {
+      "id": "minecraft:redstone"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.steady_current"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.steady_current.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/steady_current"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/copper/wind",
+  "display": {
+    "icon": {
+      "id": "trtr:crucible_furnace"
+    },
+    "title": {
+      "translate": "advancement.trtr.copper.red_metal"
+    },
+    "description": {
+      "translate": "advancement.trtr.copper.red_metal.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "copper/red_metal"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

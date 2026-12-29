@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/steam/ninety_seconds",
+  "display": {
+    "icon": {
+      "id": "minecraft:bone_meal"
+    },
+    "title": {
+      "translate": "advancement.trtr.steam.phosphorus"
+    },
+    "description": {
+      "translate": "advancement.trtr.steam.phosphorus.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "steam/phosphorus"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

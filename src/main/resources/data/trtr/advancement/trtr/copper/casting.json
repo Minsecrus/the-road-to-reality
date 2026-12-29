@@ -1,0 +1,45 @@
+{
+  "parent": "trtr:trtr/copper/red_metal",
+  "display": {
+    "icon": {
+      "id": "trtr:ingot_mold"
+    },
+    "title": {
+      "translate": "advancement.trtr.copper.casting"
+    },
+    "description": {
+      "translate": "advancement.trtr.copper.casting.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "minecraft:copper_ingot",
+              "trtr:crude_copper",
+              "trtr:tin_ingot",
+              "trtr:bronze_ingot",
+              "trtr:copper_pickaxe_head",
+              "trtr:copper_axe_head",
+              "trtr:copper_shovel_head",
+              "trtr:copper_hoe_head",
+              "trtr:copper_knife_head"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

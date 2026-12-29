@@ -1,0 +1,231 @@
+package com.trtr.process;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+
+/**
+ * 笔记本的数据模型（docs/022 四）：只记玩家已经观察到的事实。纯 Java；存取档与同步在 com.trtr.knowledge.Notebook。
+ * 没发现的条目不存在，也不占位。
+ */
+public final class NotebookData {
+    public static final int MAX_CHARGES = 20;
+    public static final int MAX_READINGS = 20;
+    public static final int MAX_SITES = 256;
+    /** 同一种矿点在这个距离内只记一次。 */
+    public static final int SITE_MERGE_DISTANCE = 16;
+
+    public enum Chapter { SUBSTANCES, REACTIONS, CHARGES, SITES, READINGS }
+
+    /** 一炉：设备、装料（物质 id → mol）、最高火色、时长（秒）、产物成色、产物主金属的原子百分数。 */
+    public record Charge(String device, Map<String, Double> charge, String peakColour, int seconds, String product,
+            double purityPercent) {
+        public Charge {
+            charge = Collections.unmodifiableMap(new TreeMap<>(charge));
+        }
+    }
+
+    public record Site(String type, String dimension, int x, int y, int z) {
+        boolean near(Site other) {
+            return type.equals(other.type) && dimension.equals(other.dimension)
+                    && Math.abs(x - other.x) <= SITE_MERGE_DISTANCE && Math.abs(y - other.y) <= SITE_MERGE_DISTANCE
+                    && Math.abs(z - other.z) <= SITE_MERGE_DISTANCE;
+        }
+    }
+
+    /** 一次仪器读数：仪器 id、语言键、参数。 */
+    public record Reading(String instrument, String key, List<String> args) {
+        public Reading {
+            args = List.copyOf(args);
+        }
+    }
+
+    private final Map<String, Boolean> substances = new LinkedHashMap<>();
+    private final Map<String, Set<String>> properties = new LinkedHashMap<>();
+    private final Set<String> reactions = new LinkedHashSet<>();
+    private final Deque<Charge> charges = new ArrayDeque<>();
+    private final List<Site> sites = new ArrayList<>();
+    private final Deque<Reading> readings = new ArrayDeque<>();
+
+    /** 见到一种物质。返回是否是新条目。 */
+    public boolean sawSubstance(String id) {
+        return substances.putIfAbsent(id, false) == null;
+    }
+
+    /** 做过相关化验：化学式从此可见。返回是否有变化。 */
+    public boolean learnFormula(String id) {
+        return !Boolean.TRUE.equals(substances.put(id, true));
+    }
+
+    public boolean knowsSubstance(String id) {
+        return substances.containsKey(id);
+    }
+
+    public boolean knowsFormula(String id) {
+        return Boolean.TRUE.equals(substances.get(id));
+    }
+
+    /** 性质栏随观察逐条填上（"遇水发热"）。 */
+    public boolean noteProperty(String substanceId, String propertyKey) {
+        sawSubstance(substanceId);
+        return properties.computeIfAbsent(substanceId, id -> new LinkedHashSet<>()).add(propertyKey);
+    }
+
+    public Set<String> propertiesOf(String substanceId) {
+        return Collections.unmodifiableSet(properties.getOrDefault(substanceId, Set.of()));
+    }
+
+    /** 亲手引发了一个反应。返回是否是新条目。 */
+    public boolean causedReaction(String id) {
+        return reactions.add(id);
+    }
+
+    public boolean knowsReaction(String id) {
+        return reactions.contains(id);
+    }
+
+    /** 方程式要到两边物质的化学式都已知才显示。 */
+    public boolean equationVisible(Collection<String> substanceIds) {
+        for (String id : substanceIds) {
+            if (!knowsFormula(id)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 记一炉；只留最近 20 炉，新的在前。 */
+    public void logCharge(Charge charge) {
+        charges.addFirst(charge);
+        while (charges.size() > MAX_CHARGES) {
+            charges.removeLast();
+        }
+    }
+
+    /** 记一个矿点；附近已有同类矿点时不重复记。 */
+    public boolean markSite(Site site) {
+        for (Site known : sites) {
+            if (known.near(site)) {
+                return false;
+            }
+        }
+        sites.add(site);
+        if (sites.size() > MAX_SITES) {
+            sites.remove(0);
+        }
+        return true;
+    }
+
+    public void addReading(Reading reading) {
+        readings.addFirst(reading);
+        while (readings.size() > MAX_READINGS) {
+            readings.removeLast();
+        }
+    }
+
+    public List<String> substances() {
+        return List.copyOf(substances.keySet());
+    }
+
+    public List<String> reactions() {
+        return List.copyOf(reactions);
+    }
+
+    public List<Charge> charges() {
+        return List.copyOf(charges);
+    }
+
+    public List<Site> sites() {
+        return List.copyOf(sites);
+    }
+
+    public List<Reading> readings() {
+        return List.copyOf(readings);
+    }
+
+    public int size(Chapter chapter) {
+        return switch (chapter) {
+            case SUBSTANCES -> substances.size();
+            case REACTIONS -> reactions.size();
+            case CHARGES -> charges.size();
+            case SITES -> sites.size();
+            case READINGS -> readings.size();
+        };
+    }
+
+    /** 有内容的章节；空章节不出现。 */
+    public List<Chapter> chapters() {
+        List<Chapter> present = new ArrayList<>();
+        for (Chapter chapter : Chapter.values()) {
+            if (size(chapter) > 0) {
+                present.add(chapter);
+            }
+        }
+        return present;
+    }
+
+    /** 该章按每页 perPage 条分成几页（至少 1）。 */
+    public int pages(Chapter chapter, int perPage) {
+        return Math.max(1, (size(chapter) + perPage - 1) / perPage);
+    }
+
+    public boolean isEmpty() {
+        return chapters().isEmpty();
+    }
+
+    /** 用 other 的内容整体替换（死亡重生时复制）。 */
+    public void copyFrom(NotebookData other) {
+        substances.clear();
+        substances.putAll(other.substances);
+        properties.clear();
+        other.properties.forEach((id, set) -> properties.put(id, new LinkedHashSet<>(set)));
+        reactions.clear();
+        reactions.addAll(other.reactions);
+        charges.clear();
+        charges.addAll(other.charges);
+        sites.clear();
+        sites.addAll(other.sites);
+        readings.clear();
+        readings.addAll(other.readings);
+    }
+
+    public NotebookData copy() {
+        NotebookData copy = new NotebookData();
+        copy.copyFrom(this);
+        return copy;
+    }
+
+    /** 存档用：按插入顺序恢复时保持旧的在前。 */
+    public void restoreCharge(Charge charge) {
+        charges.addLast(charge);
+    }
+
+    public void restoreReading(Reading reading) {
+        readings.addLast(reading);
+    }
+
+    public void restoreSite(Site site) {
+        sites.add(site);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        return other instanceof NotebookData data && substances.equals(data.substances)
+                && new ArrayList<>(substances.keySet()).equals(new ArrayList<>(data.substances.keySet()))
+                && properties.equals(data.properties) && reactions.equals(data.reactions)
+                && charges().equals(data.charges()) && sites.equals(data.sites) && readings().equals(data.readings());
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(substances, reactions, sites);
+    }
+}

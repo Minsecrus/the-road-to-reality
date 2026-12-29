@@ -1,0 +1,49 @@
+{
+  "parent": "trtr:trtr/charcoal/firewood",
+  "display": {
+    "icon": {
+      "id": "trtr:firewood_stack"
+    },
+    "title": {
+      "translate": "advancement.trtr.charcoal.smoulder"
+    },
+    "description": {
+      "translate": "advancement.trtr.charcoal.smoulder.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:item_used_on_block",
+      "conditions": {
+        "location": [
+          {
+            "condition": "minecraft:location_check",
+            "predicate": {
+              "block": {
+                "blocks": "trtr:firewood_stack"
+              }
+            }
+          },
+          {
+            "condition": "minecraft:match_tool",
+            "predicate": {
+              "items": [
+                "minecraft:torch",
+                "minecraft:soul_torch"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

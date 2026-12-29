@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:iron_pipe"
+    },
+    {
+      "item": "minecraft:charcoal"
+    },
+    {
+      "item": "trtr:quench_oil"
+    }
+  ],
+  "result": {
+    "id": "trtr:blowpipe_kit",
+    "count": 1
+  }
+}

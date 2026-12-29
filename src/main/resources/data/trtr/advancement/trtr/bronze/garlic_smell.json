@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/bronze/invisible_gas",
+  "display": {
+    "icon": {
+      "id": "trtr:tennantite_chunk"
+    },
+    "title": {
+      "translate": "advancement.trtr.bronze.garlic_smell"
+    },
+    "description": {
+      "translate": "advancement.trtr.bronze.garlic_smell.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "bronze/garlic_smell"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

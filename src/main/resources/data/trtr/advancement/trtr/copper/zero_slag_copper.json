@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/copper/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:copper_block"
+    },
+    "title": {
+      "translate": "advancement.trtr.copper.zero_slag_copper"
+    },
+    "description": {
+      "translate": "advancement.trtr.copper.zero_slag_copper.desc"
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true,
+    "hidden": true
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "copper/zero_slag_copper"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}
