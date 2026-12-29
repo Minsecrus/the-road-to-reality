@@ -55,7 +55,10 @@ public final class BronzeModule {
 | 肥料与土壤改良剂、肥力溢出的回调 | `Soils.registerFertilizer(物品, SoilRules.Fertilizer)`、`Soils.registerOverflowListener`（生活模块） |
 | 新作物的养分需求 | `CropNeeds.register(方块 id, SoilRules.needs(...))` |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
-| 从气管收气的设备 | 方块实体实现 `fluid.GasReceiver`；`Atmosphere.release` 沿气路经过时交给它（合成模块追加） |
+| 从气管收气的设备 | 方块实体实现 `fluid.GasReceiver`（`Mixture receiveGas(Mixture)`，返回没收下的）；`Atmosphere.release` 沿气路经过时交给它。全模组只有这一个收气接口：chemworks 原来的 `Atmosphere.GasAcceptor` 已并入并删除，铅室、转化器、碳化塔、漂白粉室都改实现它 |
+| 接液体管道的设备 | 方块实体实现 `fluid.LiquidPort`（`freeMb / fill` 进液，`outflowMb / peek / drain` 出液），要往外送的在自己的步进里调 `FluidTransport.push(this)`；方块 id 加进生成脚本里的方块标签 `trtr:liquid_ports`（管子朝它伸出一段）。架在容器上的设备要留住下面容器的液体：实现 `LiquidPort.Gate` |
+| 接漏斗的设备（投固体料、取固体成品） | 方块实体实现 `fluid.ItemPort.Device`，在 `integration.DevicePorts` 里登记一行 |
+| 存着气的设备往气路里送气、收不下的要留着 | `Atmosphere.offer(level, pos, gas)`：管路末端贴着收气设备时返回没收下的，不放空（储气柜用它） |
 | 往别的设备送气 | `synthesis.GasRouting.send(方块实体, 出口方向, 气体)`（合成模块） |
 | 容器里的新水溶液反应 | `FluidReactions.AQUEOUS.register(反应)`，在模块 `init` 里调用（合成模块的做法见 `SynthesisReactions.installAqueous`） |
 | 把钢水交给钢包合金化、浇锭 | `synthesis.LadleBlockEntity.pour(金属, K)`；合金钢的性能查 `chem.AlloySteel` |

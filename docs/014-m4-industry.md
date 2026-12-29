@@ -574,3 +574,28 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 `salt_cake_first` 的下限改为 380 K（016 已同步）。拱形的素混凝土没有做，一律按不能悬空处理。
 没做的：迪肯法（`deacon_chlorine` 只在表里）、托马斯磷肥的配方（要等碱性转炉）、王水回收铂；
 粗氨水是副产焦炉（M4a）的替身物品。贴图未画，客户端未运行。
+
+### 管道化（docs/030「流体管道接入设备」）
+
+接口在 `com.trtr.fluid`（`LiquidPort`、`ItemPort`、统一后的 `GasReceiver`，说明见 027「设备上的液口」），漏斗口登记在 `integration.DevicePorts`，
+测试全在 `PipingGameTests`：每座厂用方块搭在测试世界里，原料只经管道、泵、漏斗进厂，按秒步进，按元素核对守恒（散到露天的气体记在账里）。
+
+| 厂 | 搭法 | 跑出来的数 | 游戏测试 |
+|---|---|---|---|
+| 硫酸（接触法） | 漏斗 → 硫磺炉 → 气管 → 转化器（篝火）→ 气管 → 五段吸收塔；高位木桶 → 木槽 → 塔顶；塔底 → 陶管 → 一排陶缸 | 300 秒，硫 1 mol/秒；缸里的酸 > 55%；尾气 SO₃ 正好是塔的 0.6⁵，硫、水两本账分毫不差 | `sulfuricAcidPlantRunsOnHopperPipesAndGravity` |
+| 硫酸（铅室法） | 漏斗 → 硫磺炉 → 气管 → 铅室（两座回收塔）；木槽进水，漏斗添硝石，室酸到 60% 才沿陶管放进陶缸 | 150 秒；硝耗 0.01 mol/mol；硫、硝石守恒 | `leadChamberTakesWaterAndNitreAndRunsItsAcidOff` |
+| 索尔维 | 泵 → 高位盐水桶 → 木槽 → 六段吸收塔（氨化）→ 碳化塔（储气柜供 CO₂，下面漏斗接碳酸氢钠进箱子）→ 蒸氨甑（篝火，上面漏斗添消石灰）→ 氨沿气管回吸收塔，氯化钙废液进陶缸 | 300 秒，20 mol 氨做出 36 mol 碳酸氢钠（约 0.13 mol/秒）；吸收塔尾气带走 3.4 mol 氨；Na、Cl、N、Ca、C 守恒（晶体物品取整 0.001 mol） | `solvayLoopCarriesItsAmmoniaRoundOnGravity` |
+| 氯碱（隔膜槽） | 高位盐水桶 → 陶管 → 三只槽下的釉陶罐；槽转化到一半才松手，碱液 → 陶缸；氢 → 气管 → 储气柜；氯 → 气管 → 漂白粉室（漏斗添熟石灰、漏斗接漂白粉）→ 储气柜 | 600 秒，每槽 1000 A：烧碱 18.2 mol（满负荷的 97%），碱液里 NaOH : NaCl = 1 : 1；没有氯跑掉；Na、Cl、Ca 守恒 | `chlorAlkaliLineTakesBrineAndGivesLiquorHydrogenAndBleach` |
+| 氯碱（汞槽）、电解水 | 汞槽：盐出尽了淡盐水才放走，纯烧碱落进槽背面的解汞缸成碱液。电解水：碱液不放，耗掉的水由管道补 | 420 秒、300 秒；钠、氢守恒 | `mercuryCellAndWaterElectrolyserKeepOrReleaseTheirLiquor` |
+| 合成氨 | 六只 3:1 氢氮气储气柜 → 气管 → 压缩机 → 合成塔（篝火）→ 氨冷器 → 铅衬洗涤塔 → 气管 → 第二座洗涤塔；泵 → 高位水桶 → 木槽 → 第二座 → 溢进第一座 → 溢进陶缸 | 300 秒；储气柜只放出压缩机收下的量（封闭管线不放空）；氨每 30～40 秒分出约 16 mol 一阵，两座塔串联逃逸 < 5%；N、H 守恒 | `ammoniaLoopRunsOnPipedMakeUpGasAndWashesItsAmmoniaOut` |
+
+单台设备的液口、漏斗口：`boilerShiftConverterAndGasProducerTakeFeedWaterFromAPipe`（锅炉、变换炉、发生炉上水，盐水不收，发生炉漏斗加炭）、
+`digesterAndLeadRetortAreChargedByPipeAndHopper`（溶出器进碱液、通红石沿管道放料；铅甑进酸、漏斗添萤石）、
+`hoppersFeedDissolversAndTakeCropsFromPonds`（容器的漏斗口）、`aLitStillHoldsItsChargeUntilItBoils`（甑的出液）。
+
+实现里定下的数：铅室放酸 60%；碳化塔收液的氨盐比 0.8、判定用尽 0.01 mol、取晶体 1 mol；洗涤塔留液 0.5 塔；漏斗添料的上限——铅室硝石 4 mol、
+漂白粉室熟石灰 40 mol、容器和铅甑沉底固体 40 mol、溶出器 60 mol。
+
+没有新的物质和反应。已知的损失都在账里：吸收塔每过一遍逃 0.6ⁿ，洗涤塔每过一遍逃一成，蒸氨甑不接冷凝器时水汽散失（水不在守恒的账里）。
+没做的：电池、钟罩、铅银模块的蒸馏甑、硝田、氨氧化炉、管式炉仍靠手持容器或手投；副产焦炉的氨水焦油本来就落进冷凝器下的容器，可以接管。
+比重计、浮子只认容器，读不了设备里的液位和浓度。锅炉的给水管不看炉内压力。供电都是测试里直接给的额定电流和满功率，没有连同发电一起搭。客户端未运行。
