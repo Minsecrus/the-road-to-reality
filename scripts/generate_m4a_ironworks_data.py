@@ -108,6 +108,7 @@ block_loot('coked_heap', [pool('coke', count=3)])
 # ---- items: name -> (zh, en, look)
 ITEMS = {
     'coke': ('焦炭', 'Coke', 'A silvery-grey, porous, angular lump; lighter and more metallic than coal.'),
+    'coal_tar_pitch': ('煤沥青', 'Coal-Tar Pitch', 'A glossy black lump with a conchoidal break, like dull obsidian.'),
     'raw_silica_brick': ('硅砖坯', 'Raw Silica Brick', 'An unfired pale grey-white brick of crushed quartz bonded with lime.'),
     'silica_brick': ('硅砖', 'Silica Brick', 'A fired straw-yellow brick with a fine sugary grain.'),
     'raw_dolomite_brick': ('白云石砖坯', 'Raw Dolomite Brick', 'An unfired grey brick, slightly crumbly.'),
@@ -166,6 +167,7 @@ for level in PRECISION:
     tag('item', f'precision/{level}', [f'trtr:{name}' for grade in PRECISION if grade >= level for name in PRECISION[grade]])
 tag('item', 'materials/pig_iron', ['trtr:pig_iron', 'trtr:spiegeleisen'])
 tag('item', 'materials/coke', ['trtr:coke'])
+tag('item', 'materials/pitch', ['trtr:coal_tar_pitch'])
 
 # ---- recipes
 BRICK, FIREBRICK, PLATE, PIPE, BAR = 'minecraft:brick', 'refractory_brick', 'iron_plate', 'iron_pipe', 'wrought_iron_bar'
@@ -248,6 +250,7 @@ T.update({
     'rolling.trtr.beam': ('工字梁', 'I-beam'), 'rolling.trtr.rail': ('钢轨', 'rail'),
     'tooltip.trtr.cast_iron.grey': ('灰口铁：C %s%%，Si %s%%，可切削', 'Grey iron: C %s%%, Si %s%%, machinable'),
     'tooltip.trtr.cast_iron.white': ('白口铁：C %s%%，Si %s%%，硬脆，上不了机床', 'White iron: C %s%%, Si %s%%, hard and brittle, cannot be machined'),
+    'tooltip.trtr.coal_tar_pitch': ('副产焦炉的焦油在桶底沉下来，空手刮出；压阳极、电极的黏结剂', 'Tar from the by-product oven settles in the barrel; scrape it out. Binder for anodes and electrodes'),
     'tooltip.trtr.coke': ('烟煤隔绝空气烧成；撑得住高料柱', 'Coal baked without air; strong enough to carry a tall burden'),
     'tooltip.trtr.coal_heap': ('火把点着后在上面和四周盖土，闷三分钟', 'Light it, then cover the top and sides with earth for three minutes'),
     'tooltip.trtr.beehive_oven': ('砖砌封闭炉室的核心；每格内膛 10 块煤，出 7 块焦', 'Core of a closed brick chamber; 10 coal per cavity block give 7 coke'),

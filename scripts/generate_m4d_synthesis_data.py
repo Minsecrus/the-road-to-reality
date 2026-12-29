@@ -15,7 +15,7 @@ BLOCKS = {
     'rotary_kiln': True, 'lead_retort': True, 'thermite_pot': True, 'steel_ladle': True, 'tube_furnace': True,
 }
 ITEMS = ['shift_catalyst', 'raw_iron_catalyst', 'iron_catalyst', 'platinum_gauze', 'soft_iron_liner', 'green_anode',
-         'carbon_anode', 'alloy_steel_ingot', 'thermite_regulus', 'ammonium_nitrate', 'coke_standin', 'pitch_standin']
+         'carbon_anode', 'alloy_steel_ingot', 'thermite_regulus', 'ammonium_nitrate']
 
 for name, facing in BLOCKS.items():
     write(f'assets/trtr/models/block/{name}.json', {
@@ -32,10 +32,8 @@ for name, facing in BLOCKS.items():
 for name in ITEMS:
     item_model(name)
 
-# Raw materials other modules will supply: accepted by tag, with one clearly named stand-in each.
-tag('item', 'materials/coke', ['trtr:coke_standin'])
-tag('item', 'materials/pitch', ['trtr:pitch_standin'])
-tag('item', 'materials/platinum', [])
+# Raw materials other modules supply, accepted by tag: coke (ironworks `coke`) and pitch (ironworks `coal_tar_pitch`).
+# Those generators fill trtr:materials/coke and trtr:materials/pitch.
 
 # ---- recipes (crafting table; all 3 wide, none shares a shape and ingredients with another)
 PLATE, PIPE, GAS, LEAD = 'iron_plate', 'iron_pipe', 'gas_pipe', '#c:ingots/lead'
@@ -57,14 +55,16 @@ RECIPES = {
     'tube_furnace': (['BBB', 'GIG', 'BBB'], {'B': 'minecraft:bricks', 'G': GAS, 'I': PIPE}, PIPE),
     'soft_iron_liner': (['P P', 'P P', 'P P'], {'P': PLATE}, PLATE),
     'shift_catalyst': (['MMM', 'MCM', 'MMM'], {'M': 'magnetite_ore', 'C': 'minecraft:clay_ball'}, 'magnetite_ore'),
-    'raw_iron_catalyst': (['MMM', 'AMH', 'MMM'], {'M': 'magnetite_ore', 'A': 'bauxite', 'H': 'hearth_ash'}, 'magnetite_ore'),
-    'platinum_gauze': (['WWW', 'WWW'], {'W': '#trtr:materials/platinum'}, None),
-    'green_anode': (['CCC', 'CPC', 'CCC'], {'C': '#trtr:materials/coke', 'P': '#trtr:materials/pitch'}, 'coke_standin'),
+    'raw_iron_catalyst': (['MMM', 'AMH', 'MMM'], {'M': 'magnetite_ore', 'A': 'bauxite', 'H': 'wood_ash'}, 'magnetite_ore'),
+    'green_anode': (['CCC', 'CPC', 'CCC'], {'C': '#trtr:materials/coke', 'P': '#trtr:materials/pitch'}, 'coke'),
 }
 for name, (pattern, key, trigger) in RECIPES.items():
     shaped(name, pattern, key)
     if trigger:
         unlock(name, trigger)
+
+# Platinum gauze is woven by amount from the platinum buttons the resistance furnace parts out of anode slime.
+write('data/trtr/recipe/platinum_gauze.json', {'type': 'trtr:platinum_gauze_weaving', 'category': 'misc'})
 
 # ---- texture requests
 TEXTURES = {
@@ -93,8 +93,6 @@ TEXTURES = {
     'item/alloy_steel_ingot': 'A bright steel ingot, cooler and bluer than plain iron.',
     'item/thermite_regulus': 'A rounded button of bright metal with a crust of white slag on one side.',
     'item/ammonium_nitrate': 'A small sack of white prills.',
-    'item/coke_standin': 'A grey porous lump of coke (placeholder until the ironworks module supplies coke).',
-    'item/pitch_standin': 'A glossy black lump of coal-tar pitch (placeholder until the ironworks module supplies it).',
 }
 lines = ['# Texture requests: synthesis module', '',
          'Every texture path the models of `scripts/generate_m4d_synthesis_data.py` reference. None of them exist yet.',
@@ -130,8 +128,6 @@ NAMES = {
     'item.trtr.alloy_steel_ingot': ('合金钢锭', 'Alloy Steel Ingot'),
     'item.trtr.thermite_regulus': ('铝热金属块', 'Thermite Regulus'),
     'item.trtr.ammonium_nitrate': ('硝酸铵', 'Ammonium Nitrate'),
-    'item.trtr.coke_standin': ('焦炭（替身）', 'Coke (stand-in)'),
-    'item.trtr.pitch_standin': ('煤沥青（替身）', 'Coal-Tar Pitch (stand-in)'),
     'tooltip.trtr.gas_producer': ('装木炭或焦炭，打火点着；风箱鼓风升温并出发生炉煤气，停风后通蒸汽出水煤气，床温 1100 K 以下要再鼓风',
                                   'Charge charcoal or coke and light it. Blow with bellows to heat (producer gas); when the blast stops, steam makes water gas until the bed falls below 1100 K'),
     'tooltip.trtr.shift_converter': ('CO + 水 → CO₂ + 氢；600～750 K，要变换催化剂和水。垫篝火正好，垫炉子太热',
@@ -167,8 +163,6 @@ NAMES = {
     'tooltip.trtr.green_anode': ('入窑 1250 K 焙烧成碳阳极块', 'Bake in a kiln at 1250 K to a carbon anode'),
     'tooltip.trtr.carbon_anode': ('铝电解槽的阳极，含碳 75 mol', 'Anode for the aluminium cell, 75 mol of carbon'),
     'tooltip.trtr.raw_iron_catalyst': ('入窑 1250 K 烧成铁触媒', 'Fire in a kiln at 1250 K to iron catalyst'),
-    'tooltip.trtr.coke_standin': ('占位物品：等炼铁模块的焦炭', 'Placeholder until the ironworks module supplies coke'),
-    'tooltip.trtr.pitch_standin': ('占位物品：等副产焦炉的煤沥青', 'Placeholder until the by-product coke oven supplies pitch'),
     'tooltip.trtr.thermite_regulus': ('铝热法得到的无碳金属，可加进钢包', 'Carbon-free metal from the thermite process; goes into a ladle'),
     'tooltip.trtr.catalyst_activity': ('活性 %s%%', 'Activity %s%%'),
     'tooltip.trtr.gauze_left': ('铂剩余 %s%%', 'Platinum left %s%%'),

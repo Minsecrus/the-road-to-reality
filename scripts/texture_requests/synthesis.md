@@ -30,5 +30,3 @@ All are 16x16. Block models are plain cubes with the one texture on every face.
 | `assets/trtr/textures/item/alloy_steel_ingot.png` | A bright steel ingot, cooler and bluer than plain iron. |
 | `assets/trtr/textures/item/thermite_regulus.png` | A rounded button of bright metal with a crust of white slag on one side. |
 | `assets/trtr/textures/item/ammonium_nitrate.png` | A small sack of white prills. |
-| `assets/trtr/textures/item/coke_standin.png` | A grey porous lump of coke (placeholder until the ironworks module supplies coke). |
-| `assets/trtr/textures/item/pitch_standin.png` | A glossy black lump of coal-tar pitch (placeholder until the ironworks module supplies it). |

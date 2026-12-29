@@ -20,10 +20,10 @@
 
 ## 统一重复物
 
-- [ ] 草木灰：`lime.wood_ash` 与 `fluids.hearth_ash` 合并为一种。
-- [ ] 砷黝铜矿：`bronze.tennantite_ore` 的临时世界生成并入地质的矿床类型。
-- [ ] 各模块用 `trtr:materials/<名>` 标签或替身物品占位的原料，逐个指向真正的产物（M4 各模块报告里列出）。
-- [ ] 生铁、焦炭、煤等通用 id 在块炼、高炉模块之间只留一份。
+- [x] 草木灰：`lime.wood_ash` 与 `fluids.hearth_ash` 合并为一种。——只留 `wood_ash`；营火配方改出它，`FluidModule.HEARTH_ASH` 是同一物品的别名（`thereIsOneWoodAsh`）。
+- [ ] 砷黝铜矿：`bronze.tennantite_ore` 的临时世界生成并入地质的矿床类型。——未做：要改矿床类型表和世界生成，只能在真实地形里验证，超平坦的测试世界证明不了。
+- [x] 各模块用 `trtr:materials/<名>` 标签或替身物品占位的原料，逐个指向真正的产物（M4 各模块报告里列出）。——`materials/coke` = 焦炭，`materials/pitch` = 煤沥青，`materials/carbon_filler` 加了焦炭，`precision/4` = 轴承、阀件，`materials/platinum` 取消（铂网按成分织）。
+- [x] 生铁、焦炭、煤等通用 id 在块炼、高炉模块之间只留一份。——核对过：`pig_iron` 只在块炼模块登记、高炉引用它；`coke` 只在炼铁模块；煤用原版 `minecraft:coal`。
 
 ## 需要决定
 
@@ -40,7 +40,7 @@
 ## 合并 M3b～M4 之后新增
 
 ### 接线
-- [ ] 退役替身：`coke_standin`（synthesis）改用 `trtr:coke`；`ground_bearing`（electric）改用 ironworks 的 `bearing`、`valve_gear`；`pitch_standin` 由副产焦炉的煤焦油给出真正的沥青。
+- [x] 退役替身：`coke_standin`（synthesis）改用 `trtr:coke`；`ground_bearing`（electric）改用 ironworks 的 `bearing`、`valve_gear`；`pitch_standin` 由副产焦炉的煤焦油给出真正的沥青。——三个替身已删；焦油在冷凝器下的容器里沉底，空手刮出 `coal_tar_pitch`（每块 1 mol 焦油，`VesselBlockEntity.registerSolidForm`）（`cokeOvenTarBecomesThePitchThatBindsTheAnode`、`theDynamoTakesTheGroundBearing`）。
 - [ ] 铂的来源：电解模块的阳极泥出铂，填进 `trtr:materials/platinum`，使 `platinum_gauze` 可在生存模式制作。
 - [ ] 合金钢锭（synthesis）接入锻造模块的工具头与组装；高速钢的 ×3 切削速度接入 ironworks 的机床。
 - [ ] 电镀组件 `trtr:plating` 接入流体容器的腐蚀判定。
@@ -48,7 +48,7 @@
 - [ ] 转炉接受冷生铁重熔；蒸汽机的调速器与自动给水。
 - [ ] 移民：补矿工、锻工、石匠等职业；污染进入满意度（`Pollution.at`）；一氧化碳与铅烟对居民生效（`Toxicity`、`MineAtmosphere`）。
 - [ ] 地质的 `trtr:ore_chunk` 接入选矿标签 `trtr:ore_chunks`：直接加标签会让“看断口”被敲碎动作抢走，需要先区分潜行。
-- [ ] `lime_slaking` 在石灰模块与流体模块各定义了一次，条件不同，合并成一条。
+- [x] `lime_slaking` 在石灰模块与流体模块各定义了一次，条件不同，合并成一条。——只留 `LimeChemistry.LIME_SLAKING`（<700 K），水溶液注册表登记的是同一个对象（`limeSlakingIsOneReaction`）。
 - [ ] 进度树：页五以后各节点逐页核对是否有模块调用 `Milestones.award`（synthesis、electric 报告未加）。
 - [ ] `docs/024` 的扩展点表在多次合并后有重复的段落，去重。
 - [ ] `docs/014` 电解表：钠每 10 mol 耗电应为 6.75 MJ（原表 13.5 MJ 对应的是 20 mol），改正。

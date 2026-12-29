@@ -115,6 +115,7 @@ All are 16x16, under `assets/trtr/textures/`.
 | `block/grinder_side.png` | block `grinder`, side and back faces | An iron frame with a grey abrasive wheel and a work table. |
 | `block/grinder_front.png` | block `grinder`, front face | An iron frame with a grey abrasive wheel and a work table. |
 | `item/coke.png` | item `coke` | A silvery-grey, porous, angular lump; lighter and more metallic than coal. |
+| `item/coal_tar_pitch.png` | item `coal_tar_pitch` | A glossy black lump with a conchoidal break, like dull obsidian. |
 | `item/raw_silica_brick.png` | item `raw_silica_brick` | An unfired pale grey-white brick of crushed quartz bonded with lime. |
 | `item/silica_brick.png` | item `silica_brick` | A fired straw-yellow brick with a fine sugary grain. |
 | `item/raw_dolomite_brick.png` | item `raw_dolomite_brick` | An unfired grey brick, slightly crumbly. |

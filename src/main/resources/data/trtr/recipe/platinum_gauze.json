@@ -1,17 +1,4 @@
 {
-  "type": "minecraft:crafting_shaped",
-  "category": "misc",
-  "pattern": [
-    "WWW",
-    "WWW"
-  ],
-  "key": {
-    "W": {
-      "tag": "trtr:materials/platinum"
-    }
-  },
-  "result": {
-    "id": "trtr:platinum_gauze",
-    "count": 1
-  }
+  "type": "trtr:platinum_gauze_weaving",
+  "category": "misc"
 }

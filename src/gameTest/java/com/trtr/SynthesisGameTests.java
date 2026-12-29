@@ -656,7 +656,7 @@ public class SynthesisGameTests {
         String[] names = {"gas_producer", "shift_converter", "gas_scrubber", "stoneware_scrubber", "lead_scrubber", "gas_compressor",
                 "ammonia_converter", "ammonia_condenser", "ammonia_burner", "bayer_digester", "rotary_kiln", "lead_retort",
                 "thermite_pot", "steel_ladle", "tube_furnace", "soft_iron_liner", "shift_catalyst", "raw_iron_catalyst",
-                "platinum_gauze", "green_anode"};
+                "green_anode"};
         var manager = helper.getLevel().getRecipeManager();
         int checked = 0;
         for (String name : names) {
@@ -689,8 +689,9 @@ public class SynthesisGameTests {
         ItemStack anode = com.trtr.crafting.KilnRecipes.result(new ItemStack(SynthesisModule.GREEN_ANODE.get()), 1300);
         helper.assertTrue(anode != null && anode.is(SynthesisModule.CARBON_ANODE.get())
                 && Compositions.of(anode).amountOf(CARBON) == SynthesisModule.ANODE_CARBON_MOL, "Baked anode: 75 mol of carbon");
-        helper.assertTrue(new ItemStack(SynthesisModule.COKE_STANDIN.get()).is(SynthesisModule.COKE)
-                && new ItemStack(SynthesisModule.PITCH_STANDIN.get()).is(SynthesisModule.PITCH), "Stand-ins are in the material tags");
+        helper.assertTrue(new ItemStack(com.trtr.ironworks.IronworksModule.COKE.get()).is(SynthesisModule.COKE)
+                && new ItemStack(com.trtr.ironworks.IronworksModule.COAL_TAR_PITCH.get()).is(SynthesisModule.PITCH),
+                "The ironworks coke and pitch fill the material tags");
         helper.succeed();
     }
 }

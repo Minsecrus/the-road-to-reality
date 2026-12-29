@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/hearth_ash"
+    "layer0": "trtr:item/coal_tar_pitch"
   }
 }

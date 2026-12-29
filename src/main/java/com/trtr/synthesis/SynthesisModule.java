@@ -51,9 +51,15 @@ public final class SynthesisModule {
             TRTRComponents.COMPONENTS.registerComponentType("catalyst_activity",
                     builder -> builder.persistent(Codec.doubleRange(0, 1)).networkSynchronized(ByteBufCodecs.DOUBLE));
 
-    /** 别的模块还没提供的原料：按标签接收，本模块各放一个替身。 */
+    /** 别的模块提供的原料，按标签接收：焦炭（炼铁模块的 coke）、沥青（副产焦炉的 coal_tar_pitch）。 */
     public static final TagKey<Item> COKE = materials("coke");
     public static final TagKey<Item> PITCH = materials("pitch");
+
+    /** 铂粒按量织成铂网（PlatinumGauzeRecipe）。 */
+    public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>,
+            net.minecraft.world.item.crafting.RecipeSerializer<PlatinumGauzeRecipe>> GAUZE_WEAVING =
+            com.trtr.TRTRRecipes.SERIALIZERS.register("platinum_gauze_weaving",
+                    () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(PlatinumGauzeRecipe::new));
 
     // —— 物品 ——
     public static final DeferredItem<Item> SHIFT_CATALYST = single("shift_catalyst");
@@ -66,8 +72,6 @@ public final class SynthesisModule {
     public static final DeferredItem<Item> ALLOY_STEEL_INGOT = item("alloy_steel_ingot");
     public static final DeferredItem<Item> THERMITE_REGULUS = item("thermite_regulus");
     public static final DeferredItem<Item> AMMONIUM_NITRATE = item("ammonium_nitrate");
-    public static final DeferredItem<Item> COKE_STANDIN = item("coke_standin");
-    public static final DeferredItem<Item> PITCH_STANDIN = item("pitch_standin");
 
     // —— 方块 ——
     public static final DeferredBlock<SynthesisBlock> GAS_PRODUCER = device("gas_producer", brick(), GasProducerBlockEntity::new);
@@ -121,7 +125,7 @@ public final class SynthesisModule {
     static final Set<String> HINTS = Set.of("gas_producer", "shift_converter", "gas_scrubber", "stoneware_scrubber", "lead_scrubber", "gas_compressor",
             "ammonia_converter", "ammonia_condenser", "ammonia_burner", "bayer_digester", "rotary_kiln", "lead_retort",
             "thermite_pot", "steel_ladle", "tube_furnace", "soft_iron_liner", "green_anode", "carbon_anode", "raw_iron_catalyst",
-            "coke_standin", "pitch_standin", "thermite_regulus");
+            "thermite_regulus");
 
     /** 催化剂焙烧、阳极焙烧的窑温。 */
     public static final double CATALYST_FIRING_K = 1250;
@@ -148,7 +152,6 @@ public final class SynthesisModule {
 
     private static Mixture defaultComposition(ItemStack stack) {
         double t = Heat.AMBIENT_K;
-        if (stack.is(COKE_STANDIN.get())) return Mixture.of(t, TRTRSubstances.CARBON, 10);
         if (stack.is(CARBON_ANODE.get())) return Mixture.of(t, TRTRSubstances.CARBON, ANODE_CARBON_MOL);
         if (stack.is(AMMONIUM_NITRATE.get())) return Mixture.of(t, SynthesisSubstances.AMMONIUM_NITRATE, 1);
         if (stack.is(com.trtr.life.LifeModule.AMMONIUM_SULFATE.get())) return Mixture.of(t, SynthesisSubstances.AMMONIUM_SULFATE, 1);

@@ -89,6 +89,18 @@ public class VesselBlockEntity extends BlockEntity {
         LEAK_LISTENERS.add(listener);
     }
 
+    /** 沉淀里某种物质够整份时，刮出来的是一件有名字的物品（煤焦油 → 煤沥青），而不是"某某晶体"。 */
+    private record SolidForm(com.trtr.chem.Substance substance, java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> item,
+            double molPerItem) {}
+
+    private static final java.util.List<SolidForm> SOLID_FORMS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：沉淀里每 molPerItem 的 substance 刮出一件 item；不足一份的仍按晶体取出。 */
+    public static void registerSolidForm(com.trtr.chem.Substance substance,
+            java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> item, double molPerItem) {
+        SOLID_FORMS.add(new SolidForm(substance, item, molPerItem));
+    }
+
     public VesselBlockEntity(BlockPos pos, BlockState state) {
         super(FluidModule.VESSEL.get(), pos, state);
     }
@@ -603,6 +615,14 @@ public class VesselBlockEntity extends BlockEntity {
 
     /** 沉淀换算成一件晶体物品；没有沉淀返回空。 */
     public ItemStack scrape() {
+        for (SolidForm form : SOLID_FORMS) {
+            int pieces = (int) Math.min(64, Math.floor(sediment.amountOf(form.substance()) / form.molPerItem() + 1e-9));
+            if (pieces > 0) {
+                sediment = sediment.plus(form.substance(), -pieces * form.molPerItem());
+                setChanged();
+                return new ItemStack(form.item().get(), pieces);
+            }
+        }
         Mixture taken = takeSediment();
         return taken.isEmpty() ? ItemStack.EMPTY : FluidItems.crystals(taken);
     }

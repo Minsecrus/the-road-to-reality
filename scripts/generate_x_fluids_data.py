@@ -109,7 +109,7 @@ block_loot('earthen_jar', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
     'type': 'minecraft:item', 'name': 'trtr:jar', 'functions': [{
         'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:fluid']}]}]}])
 
-for name in ['crystals', 'hearth_ash', 'unfired_glazed_jar']:
+for name in ['crystals', 'unfired_glazed_jar']:
     item_model(name)
 
 tag('block', 'chimney', ['trtr:chimney'])
@@ -145,13 +145,14 @@ shaped('float_switch', ['S', 'P', 'R'], {'S': 'minecraft:stick', 'P': '#minecraf
 shaped('hydrometer_switch', ['G', 'S', 'R'], {'G': 'minecraft:glass', 'S': 'minecraft:stick', 'R': 'minecraft:redstone'})
 shaped('pressure_switch', ['C', 'I', 'R'],
        {'C': 'minecraft:copper_ingot', 'I': 'minecraft:iron_ingot', 'R': 'minecraft:redstone'})
-shapeless('unfired_glazed_jar', ['jar', 'hearth_ash'])
-write('data/trtr/recipe/hearth_ash.json', {
+shapeless('unfired_glazed_jar', ['jar', 'wood_ash'])
+# Wood ash from a log left on the campfire: the same item the lime module's kilns collect.
+write('data/trtr/recipe/wood_ash_from_campfire.json', {
     'type': 'minecraft:campfire_cooking', 'category': 'misc', 'ingredient': {'tag': 'minecraft:logs_that_burn'},
-    'result': {'id': 'trtr:hearth_ash'}, 'cookingtime': 600, 'experience': 0.0})
+    'result': {'id': 'trtr:wood_ash'}, 'cookingtime': 600, 'experience': 0.0})
 for recipe, ingredient in [('wooden_bucket', 'minecraft:oak_planks'), ('leaching_tank', 'minecraft:oak_planks'),
                            ('evaporating_pan', 'minecraft:brick'), ('crystallising_pond', 'minecraft:brick'),
-                           ('unfired_glazed_jar', 'hearth_ash')]:
+                           ('unfired_glazed_jar', 'wood_ash')]:
     unlock(recipe, ingredient)
 
 # ---- translations
@@ -174,7 +175,7 @@ t = {
  'block.trtr.hydrometer_switch': ('比重计开关', 'Hydrometer Switch'),
  'block.trtr.pressure_switch': ('压力开关', 'Pressure Switch'),
  'item.trtr.crystals': ('晶体', 'Crystals'),
- 'item.trtr.crystals.of': ('%s晶体', '%s Crystals'), 'item.trtr.hearth_ash': ('炉灰', 'Hearth Ash'),
+ 'item.trtr.crystals.of': ('%s晶体', '%s Crystals'),
  'item.trtr.unfired_glazed_jar': ('上釉的陶罐坯', 'Unfired Glazed Jar'),
  'gamerule.trtrGasHazards': ('TRTR：有毒气体伤害玩家', 'TRTR: toxic gases harm players'),
  'message.trtr.vessel': ('%s/%s mB，%s K', '%s/%s mB, %s K'),
