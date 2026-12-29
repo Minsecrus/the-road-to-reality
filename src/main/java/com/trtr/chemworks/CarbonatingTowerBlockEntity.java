@@ -25,9 +25,16 @@ import net.minecraft.world.level.block.state.BlockState;
  * 母液（氯化铵）舀去蒸氨塔。液温高了什么也不析出——塔要晾凉。
  */
 public class CarbonatingTowerBlockEntity extends BlockEntity
-        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver {
+        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver,
+        com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device {
     public static final double CAPACITY_MB = 2000;
     public static final double CO2_CAP_MOL = 80;
+    /** 管道送来的盐水，氨与盐的摩尔比至少这么多才收：没氨化的盐水进了塔只会原样流走。 */
+    public static final double AMMONIATION_RATIO = 0.8;
+    /** 盐或氨剩到这么少 mol，塔里的液体算碳化完了，母液沿管道放出去。 */
+    public static final double SPENT_MOL = 0.01;
+    /** 析出的碳酸氢钠攒够这么多 mol，下面的漏斗取走一份。 */
+    public static final double CROP_MOL = 1;
 
     private Solution liquor = Solution.EMPTY;
     private Mixture sediment = Mixture.empty(Heat.AMBIENT_K);
@@ -65,8 +72,74 @@ public class CarbonatingTowerBlockEntity extends BlockEntity
         return gas.plus(TRTRSubstances.CARBON_DIOXIDE, -taken);
     }
 
+    // —— 液口（docs/027 LiquidPort）：进氨盐水，放出碳化完的母液 ——
+
+    @Override
+    public double freeMb() {
+        return Math.max(0, CAPACITY_MB - liquor.volumeMb());
+    }
+
+    @Override
+    public double fill(Solution incoming) {
+        double free = freeMb();
+        if (incoming.isEmpty() || free <= 1e-6 || incoming.solutes().amountOf(com.trtr.chem.FluidSubstances.AMMONIA)
+                < AMMONIATION_RATIO * incoming.solutes().amountOf(com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE) - 1e-9) {
+            return 0;
+        }
+        double volume = incoming.volumeMb();
+        Solution part = volume <= free ? incoming : incoming.portion(free);
+        // 管道带来的悬浮物在塔里沉底（塔的存档只记清液）。
+        sediment = sediment.plusAll(part.suspended());
+        liquor = liquor.plus(part.withSuspended(Mixture.empty(part.temperatureK())));
+        setChanged();
+        return Math.min(volume, free);
+    }
+
+    @Override
+    public double outflowMb() {
+        boolean spent = liquor.solutes().amountOf(com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE) <= SPENT_MOL
+                || liquor.solutes().amountOf(com.trtr.chem.FluidSubstances.AMMONIA) <= SPENT_MOL;
+        return spent ? liquor.volumeMb() : 0;
+    }
+
+    @Override
+    public Solution peek(double milliBuckets) {
+        return liquor.portion(milliBuckets);
+    }
+
+    @Override
+    public Solution drain(double milliBuckets) {
+        Solution taken = liquor.portion(milliBuckets);
+        double volume = liquor.volumeMb();
+        liquor = volume <= 1e-6 || taken.volumeMb() >= volume - 1e-6
+                ? Solution.EMPTY.atTemperature(liquor.temperatureK()) : liquor.scaled(1 - taken.volumeMb() / volume);
+        setChanged();
+        return taken;
+    }
+
+    /** 漏斗口：不收料。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        return false;
+    }
+
+    /** 漏斗口：析出的碳酸氢钠够一份就整份取走。 */
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        if (sediment.totalMoles() < CROP_MOL) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack crop = FluidItems.crystals(sediment);
+        if (!simulate) {
+            sediment = Mixture.empty(Heat.AMBIENT_K);
+            setChanged();
+        }
+        return crop;
+    }
+
     @Override
     public void stepSecond() {
+        com.trtr.fluid.FluidTransport.push(this);
         if (!liquor.isEmpty()) {
             liquor = liquor.atTemperature(Heat.step(liquor.temperatureK(), Heat.AMBIENT_K));
         }

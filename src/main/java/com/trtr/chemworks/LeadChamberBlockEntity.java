@@ -219,6 +219,7 @@ public class LeadChamberBlockEntity extends BlockEntity
         tag.putDouble("water", acid.waterMb());
         tag.putDouble("temperature", acid.temperatureK());
         tag.put("solutes", MixtureNbt.write(acid.solutes()));
+        tag.put("suspended", MixtureNbt.write(acid.suspended()));
         tag.putDouble("so2", so2);
         tag.putDouble("nitre", nitre);
     }
@@ -227,6 +228,7 @@ public class LeadChamberBlockEntity extends BlockEntity
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         acid = Solution.of(tag.getDouble("water"), MixtureNbt.read(tag.getCompound("solutes")),
+                MixtureNbt.read(tag.getCompound("suspended")),
                 tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K);
         so2 = tag.getDouble("so2");
         nitre = tag.getDouble("nitre");

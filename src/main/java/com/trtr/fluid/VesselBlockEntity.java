@@ -42,7 +42,7 @@ import net.minecraft.world.phys.AABB;
  * 每秒一步：溶解与反应 → 受热或冷却（蒸发、蒸馏）→ 降温析晶 → 按用途的额外动作 → 腐蚀 → 沿管道自流。
  * 全部规则在 com.trtr.process 里，这里只保存状态并把结果落到世界上。
  */
-public class VesselBlockEntity extends BlockEntity implements LiquidPort {
+public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPort.Device {
     public static final int STEP_TICKS = 20;
     /** 日晒蒸发 mB/秒。 */
     public static final double SOLAR_MB = 2;
@@ -66,6 +66,10 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort {
     public static final double CAMPFIRE_K = 900;
     public static final double FURNACE_K = 1100;
     public static final double CONDENSER_K = 310;
+    /** 漏斗往溶解槽、甑里添固体料，沉底的存到这么多 mol 为止。 */
+    public static final double SOLIDS_PORT_MOL = 40;
+    /** 沉底的晶体攒够这么多 mol，下面的漏斗才取走一份。 */
+    public static final double CROP_PORT_MOL = 1;
     private static final double EPS = 1e-6;
 
     private Solution solution = Solution.EMPTY;
@@ -151,11 +155,58 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort {
         return integrity <= 0 ? 0 : Math.max(0, capacityMb() - solution.volumeMb());
     }
 
-    /** 这一秒能沿管道放出的量：正上方架着的设备（电解槽）说要留住电解液时为 0。 */
+    /**
+     * 这一秒能沿管道放出的量。两种情况下留住不放：正上方架着的设备（电解槽）说要留住电解液；
+     * 下面生着火的甑还没烧到水的沸点——比水先出来的成分（溶着的气体）没赶完，釜液不放。
+     */
     @Override
     public double outflowMb() {
-        return level != null && level.getBlockEntity(worldPosition.above()) instanceof LiquidPort.Gate gate
-                && gate.holdsLiquor(this) ? 0 : solution.volumeMb();
+        if (level == null) {
+            return 0;
+        }
+        if (level.getBlockEntity(worldPosition.above()) instanceof LiquidPort.Gate gate && gate.holdsLiquor(this)) {
+            return 0;
+        }
+        if (kind().role() == VesselKind.Role.STILL && !Double.isNaN(heatSourceK())
+                && solution.temperatureK() < Solutions.BOILING_K - 1e-6) {
+            return 0;
+        }
+        return solution.volumeMb();
+    }
+
+    /** 漏斗口：带成分的固体料进溶解槽和甑（沉底，存到 {@link #SOLIDS_PORT_MOL} 为止）；容器、工具不收。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        VesselKind.Role role = kind().role();
+        if ((role != VesselKind.Role.DISSOLVER && role != VesselKind.Role.STILL) || integrity <= 0
+                || FluidItems.capacity(one) > 0 || one.isDamageableItem()) {
+            return false;
+        }
+        Mixture solids = com.trtr.component.Compositions.of(one);
+        if (solids.isEmpty() || sediment.totalMoles() + solids.totalMoles() > SOLIDS_PORT_MOL + 1e-9) {
+            return false;
+        }
+        if (!simulate) {
+            addSolids(solids);
+        }
+        return true;
+    }
+
+    /** 漏斗口：结晶池、沉降池、蒸发锅、储存容器里沉底的晶体够一份就取走；溶解槽和甑的料不让取。 */
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        VesselKind.Role role = kind().role();
+        if (role == VesselKind.Role.DISSOLVER || role == VesselKind.Role.STILL || role == VesselKind.Role.TOWER
+                || sediment.totalMoles() < CROP_PORT_MOL) {
+            return ItemStack.EMPTY;
+        }
+        if (simulate) {
+            Mixture kept = sediment;
+            ItemStack crop = scrape();
+            sediment = kept;
+            return crop;
+        }
+        return scrape();
     }
 
     public MaterialCompatibility.Rating rating() {

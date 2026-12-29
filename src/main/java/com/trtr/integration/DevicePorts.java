@@ -23,6 +23,8 @@ public final class DevicePorts {
     private static void register(RegisterCapabilitiesEvent event) {
         port(event, ChemWorksModule.SULFUR_BURNER_ENTITY.get());
         port(event, ChemWorksModule.LEAD_CHAMBER_ENTITY.get());
+        port(event, ChemWorksModule.CARBONATING_TOWER_ENTITY.get());
+        port(event, com.trtr.fluid.FluidModule.VESSEL.get());
     }
 
     private static <T extends BlockEntity & ItemPort.Device> void port(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {

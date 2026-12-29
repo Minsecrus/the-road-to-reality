@@ -4,6 +4,10 @@
     {
       "id": "trtr:lead_chamber",
       "required": false
+    },
+    {
+      "id": "trtr:carbonating_tower",
+      "required": false
     }
   ]
 }

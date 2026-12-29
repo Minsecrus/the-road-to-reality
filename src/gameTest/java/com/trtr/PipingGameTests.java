@@ -186,6 +186,20 @@ public class PipingGameTests {
         return mass <= 0 ? 0 : solute / mass;
     }
 
+    /** 漏斗、箱子里的物品按成分折算。 */
+    private static double atoms(net.minecraft.world.Container container, Element element) {
+        double total = 0;
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            if (!stack.isEmpty()) {
+                total += stack.getCount() * atoms(com.trtr.component.Compositions.of(stack), element);
+            }
+        }
+        return total;
+    }
+
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger("piping");
+
     private static void near(GameTestHelper helper, double expected, double actual, double tolerance, String what) {
         helper.assertTrue(Math.abs(expected - actual) <= tolerance, what + ": expected " + expected + ", got " + actual);
     }
@@ -294,6 +308,220 @@ public class PipingGameTests {
         near(helper, waterBefore, atoms(helper, liquids, Element.H), 1e-6 * waterBefore, "Water balance");
         helper.assertTrue(upper.volumeMb() + lower.volumeMb() < 2000, "The header ran down through the trough");
         com.trtr.civ.Civilization.set(helper.getLevel().getServer(), com.trtr.process.CivLedger.SERVER, civBefore);
+        helper.succeed();
+    }
+
+    // —— 索尔维循环 ——
+
+    /**
+     * 索尔维厂：泵把备用桶的盐水打进高位木桶，往下全靠自流——盐水淋进六段吸收塔（氨化），塔底流进碳化塔；CO2 从储气柜沿气管来；
+     * 碳酸氢钠由塔下的漏斗接进箱子；母液流进下面生着火的蒸氨甑，漏斗往甑里添消石灰，
+     * 氨沿气管回吸收塔，氯化钙废液放进陶缸。补氨的储气柜等塔淋湿了才开。
+     */
+    @GameTest(template = PLANT, timeoutTicks = 400)
+    public static void solvayLoopCarriesItsAmmoniaRoundOnGravity(GameTestHelper helper) {
+        BlockPos brinePos = new BlockPos(4, 9, 6);
+        BlockPos absorberPos = new BlockPos(6, 4, 6);
+        int segments = 6;
+        BlockPos reservePos = new BlockPos(2, 9, 6);
+        BlockPos towerPos = new BlockPos(6, 3, 7);
+        BlockPos cropHopper = new BlockPos(6, 2, 7);
+        BlockPos chestPos = new BlockPos(6, 2, 8);
+        BlockPos stillPos = new BlockPos(4, 2, 7);
+        BlockPos limeHopper = new BlockPos(4, 3, 7);
+        BlockPos ammoniaHolderPos = new BlockPos(5, 4, 5);
+        BlockPos carbonHolderPos = new BlockPos(8, 3, 7);
+        BlockPos secondCarbonHolderPos = new BlockPos(7, 3, 8);
+        List<BlockPos> wasteVats = List.of(new BlockPos(2, 1, 7), new BlockPos(3, 1, 8), new BlockPos(3, 1, 6));
+
+        VesselBlockEntity brine = vessel(helper, brinePos, VesselKind.LARGE_BARREL);
+        brine.setSolution(Solution.of(8000, FluidSubstances.SODIUM_CHLORIDE, 40));
+        VesselBlockEntity reserve = vessel(helper, reservePos, VesselKind.LARGE_BARREL);
+        reserve.setSolution(Solution.of(8000, FluidSubstances.SODIUM_CHLORIDE, 40));
+        helper.setBlock(reservePos.east(), FluidModule.PUMP.get().defaultBlockState()
+                .setValue(com.trtr.fluid.PumpBlock.FACING, Direction.EAST));
+        helper.setBlock(reservePos.east().below(), Blocks.REDSTONE_BLOCK);
+        line(helper, FluidModule.WOODEN_TROUGH.get(), new BlockPos(5, 9, 6), new BlockPos(5, 8, 6));
+        List<BlockPos> absorber = new java.util.ArrayList<>();
+        for (int i = segments - 1; i >= 0; i--) {
+            vessel(helper, absorberPos.above(i), VesselKind.ABSORPTION_TOWER);
+            absorber.add(absorberPos.above(i));
+        }
+        helper.setBlock(absorberPos.below(), FluidModule.CERAMIC_PIPE.get());
+        com.trtr.chemworks.CarbonatingTowerBlockEntity tower = put(helper, towerPos, ChemWorksModule.CARBONATING_TOWER.get());
+        HopperBlockEntity crop = hopper(helper, cropHopper, Direction.SOUTH);
+        net.minecraft.world.level.block.entity.ChestBlockEntity chest = put(helper, chestPos, Blocks.CHEST);
+        // CO2：两只储气柜贴着碳化塔旁的一节气管，红石开着
+        helper.setBlock(towerPos.east(), FluidModule.GAS_PIPE.get());
+        GasHolderBlockEntity carbon = put(helper, carbonHolderPos, FluidModule.GAS_HOLDER.get());
+        GasHolderBlockEntity secondCarbon = put(helper, secondCarbonHolderPos, FluidModule.GAS_HOLDER.get());
+        carbon.accept(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON_DIOXIDE, 40));
+        secondCarbon.accept(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON_DIOXIDE, 40));
+        helper.setBlock(carbonHolderPos.east(), Blocks.REDSTONE_BLOCK);
+        helper.setBlock(secondCarbonHolderPos.south(), Blocks.REDSTONE_BLOCK);
+        // 母液：碳化塔 → 陶管 → 蒸氨甑
+        line(helper, FluidModule.CERAMIC_PIPE.get(), towerPos.west(), towerPos.west().below());
+        helper.setBlock(stillPos.below(), Blocks.CAMPFIRE);
+        VesselBlockEntity still = vessel(helper, stillPos, VesselKind.RETORT);
+        HopperBlockEntity lime = hopper(helper, limeHopper, Direction.DOWN, new ItemStack(com.trtr.lime.LimeModule.SLAKED_LIME.get(), 6));
+        // 氨：甑北面的气管上去，贴着吸收塔底段；补氨的储气柜也贴在这节气管上
+        line(helper, FluidModule.GAS_PIPE.get(), stillPos.north(), stillPos.north().above(), stillPos.north().above(2),
+                new BlockPos(5, 4, 6));
+        GasHolderBlockEntity ammonia = put(helper, ammoniaHolderPos, FluidModule.GAS_HOLDER.get());
+        ammonia.accept(Mixture.of(Heat.AMBIENT_K, FluidSubstances.AMMONIA, 20));
+        // 废液：甑西面的陶管下去，两只陶缸
+        line(helper, FluidModule.CERAMIC_PIPE.get(), stillPos.west(), stillPos.west().below());
+        for (BlockPos vat : wasteVats) {
+            vessel(helper, vat, VesselKind.STONEWARE_VAT);
+        }
+
+        List<BlockPos> plant = new java.util.ArrayList<>(
+                List.of(limeHopper, carbonHolderPos, secondCarbonHolderPos, ammoniaHolderPos, reservePos, brinePos));
+        plant.addAll(absorber);
+        plant.addAll(List.of(towerPos, cropHopper, stillPos));
+        plant.addAll(wasteVats);
+        List<BlockPos> vessels = new java.util.ArrayList<>(absorber);
+        vessels.addAll(List.of(reservePos, brinePos, stillPos));
+        vessels.addAll(wasteVats);
+        List<GasHolderBlockEntity> holders = List.of(carbon, secondCarbon, ammonia);
+        Mixture ventedBefore = vented;
+        java.util.function.ToDoubleFunction<Element> total = element -> {
+            double sum = atoms(helper, vessels, element) + atoms(tower.liquor(), element) + atoms(tower.sediment(), element)
+                    + atoms(crop, element) + atoms(chest, element) + atoms(lime, element) + atoms(minus(vented, ventedBefore), element);
+            for (GasHolderBlockEntity holder : holders) {
+                sum += atoms(holder.gas(), element);
+            }
+            return sum;
+        };
+        Element[] tracked = {Element.NA, Element.CL, Element.N, Element.CA};
+        double[] before = new double[tracked.length];
+        for (int i = 0; i < tracked.length; i++) {
+            before[i] = total.applyAsDouble(tracked[i]);
+        }
+        double carbonBefore = atoms(carbon.gas(), Element.C) + atoms(secondCarbon.gas(), Element.C);
+
+        java.util.function.DoubleSupplier bicarbonate = () -> tower.sediment().amountOf(FluidSubstances.SODIUM_BICARBONATE)
+                + cropOf(crop, FluidSubstances.SODIUM_BICARBONATE) + cropOf(chest, FluidSubstances.SODIUM_BICARBONATE);
+        double atHalf = 0;
+        int seconds = 300;
+        for (int second = 1; second <= seconds; second++) {
+            if (second == 60) {
+                // 吸收塔淋湿了，开补氨的柜
+                helper.setBlock(ammoniaHolderPos.north(), Blocks.REDSTONE_BLOCK);
+            }
+            second(helper, plant);
+            if (second == seconds / 2) {
+                atHalf = bicarbonate.getAsDouble();
+            }
+            if (second % 30 == 0) {
+                VesselBlockEntity bottom = helper.getBlockEntity(absorberPos);
+                LOG.debug("solvay t={} wasteMb={} bicarb={} brine={} A0={}mB nh3={} nacl={} | C={}mB nh3={} nacl={} nh4cl={} co2={} | S={}mB {}K nh4cl={} sed={} | waste={} | ventN={}",
+                        second, wasteVats.stream().mapToDouble(pos -> ((VesselBlockEntity) helper.getBlockEntity(pos)).volumeMb()).sum(),
+                        bicarbonate.getAsDouble(), brine.volumeMb() + reserve.volumeMb(), bottom.volumeMb(),
+                        bottom.solution().solutes().amountOf(FluidSubstances.AMMONIA), bottom.solution().solutes().amountOf(FluidSubstances.SODIUM_CHLORIDE),
+                        tower.liquor().volumeMb(), tower.liquor().solutes().amountOf(FluidSubstances.AMMONIA),
+                        tower.liquor().solutes().amountOf(FluidSubstances.SODIUM_CHLORIDE),
+                        tower.liquor().solutes().amountOf(com.trtr.chem.ChemWorksSubstances.AMMONIUM_CHLORIDE), tower.co2(),
+                        still.volumeMb(), still.solution().temperatureK(),
+                        still.solution().solutes().amountOf(com.trtr.chem.ChemWorksSubstances.AMMONIUM_CHLORIDE), still.sediment().asMap(),
+                        atoms(helper, wasteVats, Element.CL), atoms(minus(vented, ventedBefore), Element.N));
+            }
+        }
+        double made = bicarbonate.getAsDouble();
+        helper.assertTrue(atHalf > 3, "Bicarbonate drops in the first half: " + atHalf);
+        helper.assertTrue(made - atHalf > 3, "and keeps dropping in the second: " + (made - atHalf));
+        helper.assertTrue(cropOf(chest, FluidSubstances.SODIUM_BICARBONATE) + cropOf(crop, FluidSubstances.SODIUM_BICARBONATE) > 0.8 * made - 1,
+                "The hopper carries the crop to the chest");
+        helper.assertTrue(made > 1.5 * 20, "Twenty moles of ammonia make half as much again of bicarbonate: it goes round. Made " + made);
+        helper.assertTrue(brine.volumeMb() > 0, "The header never ran dry");
+        double ammoniaLost = atoms(minus(vented, ventedBefore), Element.N);
+        helper.assertTrue(ammoniaLost < 0.4 * 20, "Tail gas of a six-segment absorber costs some ammonia, not most of it: " + ammoniaLost);
+        helper.assertTrue(atoms(helper, wasteVats, Element.CL) > 5, "Calcium chloride liquor runs to waste: " + atoms(helper, wasteVats, Element.CL));
+        helper.assertTrue(count(lime, com.trtr.lime.LimeModule.SLAKED_LIME.get()) < 6, "The hopper limes the still");
+        // 晶体物品的成分取整到 0.001 mol（docs/027「物品上的溶液」），钠和碳的账按件数放宽；其余元素不经过物品，分毫不差。
+        for (int i = 0; i < tracked.length; i++) {
+            near(helper, before[i], total.applyAsDouble(tracked[i]), tracked[i] == Element.NA ? 0.05 : 1e-6 * before[i],
+                    tracked[i] + " balance");
+        }
+        // 碳：柜里少掉的 CO2 都成了碳酸氢根（晶体、溶在各处液体里的）或还在塔里等着
+        double carbonNow = atoms(carbon.gas(), Element.C) + atoms(secondCarbon.gas(), Element.C) + tower.co2()
+                + atoms(helper, vessels, Element.C) + atoms(tower.liquor(), Element.C) + atoms(tower.sediment(), Element.C)
+                + atoms(crop, Element.C) + atoms(chest, Element.C) + atoms(minus(vented, ventedBefore), Element.C);
+        near(helper, carbonBefore, carbonNow, 0.05, "Carbon balance");
+        helper.succeed();
+    }
+
+    private static double cropOf(net.minecraft.world.Container container, Substance substance) {
+        double total = 0;
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            ItemStack stack = container.getItem(i);
+            total += stack.getCount() * com.trtr.component.Compositions.of(stack).amountOf(substance);
+        }
+        return total;
+    }
+
+    // —— 容器的漏斗口、甑的出液 ——
+
+    /** 漏斗往浸出槽里添盐（沉底的不超过上限），结晶池下面的漏斗接走晶体；浸出槽里没溶完的料不让接走。 */
+    @GameTest(template = "empty")
+    public static void hoppersFeedDissolversAndTakeCropsFromPonds(GameTestHelper helper) {
+        BlockPos tankPos = new BlockPos(2, 3, 2);
+        VesselBlockEntity tank = vessel(helper, tankPos, VesselKind.LEACHING_TANK);
+        HopperBlockEntity feed = hopper(helper, tankPos.above(), Direction.DOWN, new ItemStack(com.trtr.life.LifeModule.SALT.get(), 64));
+        HopperBlockEntity under = hopper(helper, tankPos.below(), Direction.DOWN);
+        for (int second = 0; second < 30; second++) {
+            step(helper, tankPos.above());
+            step(helper, tankPos.below());
+            helper.assertTrue(tank.sediment().totalMoles() <= VesselBlockEntity.SOLIDS_PORT_MOL + 1e-9, "The hopper stops at the limit");
+        }
+        near(helper, VesselBlockEntity.SOLIDS_PORT_MOL, tank.sediment().amountOf(FluidSubstances.SODIUM_CHLORIDE), 1e-9,
+                "A dry tank takes forty moles of salt and no more");
+        helper.assertTrue(under.isEmpty(), "Charge in a leaching tank is not a crop");
+        tank.fill(Solution.water(4000));
+        for (int second = 0; second < 30; second++) {
+            step(helper, tankPos.above());
+            step(helper, tankPos);
+        }
+        double fed = 64 - count(feed, com.trtr.life.LifeModule.SALT.get());
+        helper.assertTrue(fed > 50, "As the salt dissolves the hopper feeds more: " + fed);
+        near(helper, fed, atoms(tank, Element.NA), 1e-6, "Every piece is in the tank");
+
+        BlockPos pondPos = new BlockPos(5, 3, 2);
+        VesselBlockEntity pond = vessel(helper, pondPos, VesselKind.CRYSTALLISING_POND);
+        HopperBlockEntity taker = hopper(helper, pondPos.below(), Direction.DOWN);
+        pond.addSolids(Mixture.of(Heat.AMBIENT_K, FluidSubstances.POTASSIUM_NITRATE, 0.5));
+        step(helper, pondPos.below());
+        helper.assertTrue(taker.isEmpty(), "Less than a mole of crystals stays put");
+        pond.addSolids(Mixture.of(Heat.AMBIENT_K, FluidSubstances.POTASSIUM_NITRATE, 4.5));
+        step(helper, pondPos.below());
+        helper.assertTrue(pond.sediment().isEmpty(), "The hopper under the pond takes the crop");
+        near(helper, 5, cropOf(taker, FluidSubstances.POTASSIUM_NITRATE), 1e-9, "all of it, once");
+        helper.succeed();
+    }
+
+    /** 生着火的甑没烧到水的沸点不放釜液；火灭了照旧自流。 */
+    @GameTest(template = "empty")
+    public static void aLitStillHoldsItsChargeUntilItBoils(GameTestHelper helper) {
+        BlockPos stillPos = new BlockPos(3, 3, 3);
+        helper.setBlock(stillPos.below(), Blocks.CAMPFIRE);
+        VesselBlockEntity still = vessel(helper, stillPos, VesselKind.RETORT);
+        line(helper, FluidModule.CERAMIC_PIPE.get(), stillPos.east(), stillPos.east().below());
+        VesselBlockEntity vat = vessel(helper, stillPos.east().below(2), VesselKind.STONEWARE_VAT);
+        still.fill(Solution.of(900, FluidSubstances.AMMONIA, 12));
+        still.stepSecond();
+        still.stepSecond();
+        helper.assertTrue(vat.solution().isEmpty(), "Ammonia is still coming over: the pot keeps its liquor");
+        int guard = 0;
+        while (vat.solution().isEmpty() && guard++ < 30) {
+            still.stepSecond();
+        }
+        helper.assertTrue(!vat.solution().isEmpty() && guard > 2, "Once it boils the residue runs off");
+        near(helper, 0, vat.solution().solutes().amountOf(FluidSubstances.AMMONIA), 1e-9, "with no ammonia left in it");
+        helper.setBlock(stillPos.below(), Blocks.AIR);
+        still.fill(Solution.of(500, FluidSubstances.AMMONIA, 3));
+        still.stepSecond();
+        helper.assertTrue(vat.solution().solutes().amountOf(FluidSubstances.AMMONIA) > 0.1,
+                "A cold still drains at once like any vessel, ammonia and all");
         helper.succeed();
     }
 
