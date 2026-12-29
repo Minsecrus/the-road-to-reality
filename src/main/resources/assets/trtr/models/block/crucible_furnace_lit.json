@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/crucible_furnace_top",
+    "side": "trtr:block/crucible_furnace_side",
+    "front": "trtr:block/crucible_furnace_front_lit"
+  }
+}

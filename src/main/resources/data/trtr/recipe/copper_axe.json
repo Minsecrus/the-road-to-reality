@@ -1,0 +1,23 @@
+{
+  "type": "trtr:tool_assembly",
+  "category": "misc",
+  "pattern": [
+    "H ",
+    "RK"
+  ],
+  "key": {
+    "H": {
+      "item": "trtr:copper_axe_head"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:copper_axe",
+    "count": 1
+  }
+}

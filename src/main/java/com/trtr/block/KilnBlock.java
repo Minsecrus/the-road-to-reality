@@ -1,0 +1,149 @@
+package com.trtr.block;
+
+import com.trtr.TRTRBlockEntities;
+import com.trtr.block.entity.KilnBlockEntity;
+import com.trtr.block.entity.ThermalBlockEntity;
+import com.trtr.chem.Heat;
+import com.trtr.crafting.KilnRecipes;
+import com.trtr.crafting.KnappingMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+/** 陶窑（docs/012）：没有界面，全部是世界内交互。 */
+public class KilnBlock extends Block implements EntityBlock {
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+
+    public KilnBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, LIT);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new KilnBlockEntity(pos, state);
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide() || type != TRTRBlockEntities.KILN.get() ? null
+                : (BlockEntityTicker<T>) (BlockEntityTicker<KilnBlockEntity>) ThermalBlockEntity::serverTick;
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.isEmpty()) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!player.getAbilities().mayBuild || !level.mayInteract(player, pos)) {
+            return ItemInteractionResult.FAIL;
+        }
+        if (!(level.getBlockEntity(pos) instanceof KilnBlockEntity kiln)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        Heat.Fuel fuel = ThermalBlockEntity.fuelOf(stack);
+        boolean torch = FirewoodStackBlock.isTorch(stack);
+        if (fuel == null && !torch && !KilnRecipes.accepts(stack)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.isClientSide()) {
+            return ItemInteractionResult.SUCCESS;
+        }
+        if (fuel != null) {
+            if (kiln.addFuel(fuel)) {
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
+            } else {
+                player.displayClientMessage(Component.translatable("message.trtr.fuel_full"), true);
+                return ItemInteractionResult.CONSUME;
+            }
+        } else if (torch) {
+            if (kiln.ignite()) {
+                level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
+            } else if (!kiln.isLit()) {
+                player.displayClientMessage(Component.translatable("message.trtr.needs_fuel"), true);
+                return ItemInteractionResult.CONSUME;
+            }
+        } else if (kiln.insert(stack) == 0) {
+            player.displayClientMessage(Component.translatable("message.trtr.kiln_full"), true);
+            return ItemInteractionResult.CONSUME;
+        }
+        player.displayClientMessage(kiln.status(), true);
+        return ItemInteractionResult.CONSUME;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (level.getBlockEntity(pos) instanceof KilnBlockEntity kiln) {
+            ItemStack taken = kiln.takeOut();
+            if (!taken.isEmpty()) {
+                KnappingMenu.give(player, taken);
+                level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
+            }
+            player.displayClientMessage(kiln.status(), true);
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof KilnBlockEntity kiln) {
+            kiln.dropContents();
+        }
+        super.onRemove(state, level, pos, newState, moved);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(LIT)) {
+            return;
+        }
+        Direction facing = state.getValue(FACING);
+        double x = pos.getX() + 0.5 + facing.getStepX() * 0.52 + (random.nextDouble() - 0.5) * 0.4 * Math.abs(facing.getStepZ());
+        double z = pos.getZ() + 0.5 + facing.getStepZ() * 0.52 + (random.nextDouble() - 0.5) * 0.4 * Math.abs(facing.getStepX());
+        level.addParticle(ParticleTypes.FLAME, x, pos.getY() + 0.25 + random.nextDouble() * 0.2, z, 0, 0, 0);
+        level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 0, 0.03, 0);
+        if (random.nextInt(8) == 0) {
+            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.FURNACE_FIRE_CRACKLE,
+                    SoundSource.BLOCKS, 0.8F, 1.0F, false);
+        }
+    }
+}

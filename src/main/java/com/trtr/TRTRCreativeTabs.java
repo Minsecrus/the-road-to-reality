@@ -14,7 +14,15 @@ public final class TRTRCreativeTabs {
             TABS.register("main", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.trtr.main"))
                     .icon(() -> TRTRItems.FLINT.get().getDefaultInstance())
-                    .displayItems((params, output) -> {
+                    .displayItems((params, raw) -> {
+                        // M0 items keep their curated order; everything registered later follows automatically.
+                        java.util.Set<net.minecraft.world.item.Item> shown = new java.util.HashSet<>();
+                        CreativeModeTab.Output output = new CreativeModeTab.Output() {
+                            @Override public void accept(net.minecraft.world.item.ItemStack stack, CreativeModeTab.TabVisibility visibility) {
+                                shown.add(stack.getItem());
+                                raw.accept(stack, visibility);
+                            }
+                        };
                         output.accept(TRTRItems.FLINT.get());
                         output.accept(TRTRItems.PLANT_FIBER.get());
                         output.accept(TRTRItems.FLINT_BLADE.get());
@@ -31,6 +39,10 @@ public final class TRTRCreativeTabs {
                         output.accept(TRTRItems.FLINT_HOE.get());
                         output.accept(TRTRItems.CRUDE_STONE_PICKAXE.get());
                         output.accept(TRTRItems.LOOSE_STONE.get());
+                        for (var item : TRTRItems.ITEMS.getEntries()) {
+                            if (!shown.add(item.get())) continue;
+                            output.accept(item.get());
+                        }
                     })
                     .build());
 

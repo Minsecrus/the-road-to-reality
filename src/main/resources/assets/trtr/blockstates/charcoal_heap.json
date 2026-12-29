@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "count=1": {
+      "model": "trtr:block/charcoal_heap_1"
+    },
+    "count=2": {
+      "model": "trtr:block/charcoal_heap_2"
+    },
+    "count=3": {
+      "model": "trtr:block/charcoal_heap_3"
+    }
+  }
+}

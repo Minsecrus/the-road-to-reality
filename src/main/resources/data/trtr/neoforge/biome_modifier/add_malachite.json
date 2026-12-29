@@ -1,0 +1,10 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "step": "underground_ores",
+  "features": [
+    "trtr:malachite_poor",
+    "trtr:malachite_medium",
+    "trtr:malachite_rich"
+  ]
+}

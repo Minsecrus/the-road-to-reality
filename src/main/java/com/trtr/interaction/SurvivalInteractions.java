@@ -15,6 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ShearsItem;
@@ -39,6 +40,12 @@ public final class SurvivalInteractions {
     private static final Set<Block> FIBER_PLANTS = Set.of(
             Blocks.SHORT_GRASS, Blocks.TALL_GRASS, Blocks.FERN, Blocks.LARGE_FERN);
     private static final int SCRAPE_COOLDOWN = 10;
+    public static final int FIREWOOD_PER_LOG = 4;
+
+    public static boolean isStrippedLog(BlockState state) {
+        return state.is(BlockTags.LOGS)
+                && net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath().startsWith("stripped_");
+    }
 
     @SubscribeEvent
     public static void onPlantDrops(BlockDropsEvent event) {
@@ -84,7 +91,7 @@ public final class SurvivalInteractions {
             KnappingMenu.open(player, event.getHand());
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
-        } else if (tool.is(TRTRItems.FLINT_KNIFE.get())) {
+        } else if (TRTRItems.isKnife(tool)) {
             ItemStack hide = player.getItemInHand(event.getHand() == InteractionHand.MAIN_HAND
                     ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
             if (!hide.is(TRTRItems.HIDE.get())) return;
@@ -94,7 +101,7 @@ public final class SurvivalInteractions {
                 hide.consume(1, player);
                 KnappingMenu.give(player, new ItemStack(TRTRItems.SCRAPED_HIDE.get()));
                 tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-                player.getCooldowns().addCooldown(TRTRItems.FLINT_KNIFE.get(), SCRAPE_COOLDOWN);
+                player.getCooldowns().addCooldown(tool.getItem(), SCRAPE_COOLDOWN);
             }
         }
     }
@@ -105,7 +112,16 @@ public final class SurvivalInteractions {
         ItemStack tool = event.getItemStack();
         BlockState state = event.getLevel().getBlockState(event.getPos());
         if (!player.getAbilities().mayBuild || !event.getLevel().mayInteract(player, event.getPos())) return;
-        if (tool.is(TRTRItems.FLINT_KNIFE.get()) && state.is(BlockTags.LOGS)) {
+        if (tool.getItem() instanceof AxeItem && isStrippedLog(state)) {
+            // Splitting: a debarked log becomes four pieces of firewood (docs/012).
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
+            if (!(event.getLevel() instanceof ServerLevel level) || player.getCooldowns().isOnCooldown(tool.getItem())) return;
+            level.destroyBlock(event.getPos(), false, player);
+            Block.popResource(level, event.getPos(), new ItemStack(TRTRItems.FIREWOOD.get(), FIREWOOD_PER_LOG));
+            tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
+            player.getCooldowns().addCooldown(tool.getItem(), SCRAPE_COOLDOWN);
+        } else if (TRTRItems.isKnife(tool) && state.is(BlockTags.LOGS)) {
             var stripped = state.getToolModifiedState(new UseOnContext(player, event.getHand(), event.getHitVec()),
                     ItemAbilities.AXE_STRIP, false);
             if (stripped == null) return; // An already stripped log cannot produce another set of sticks.
@@ -115,7 +131,7 @@ public final class SurvivalInteractions {
             level.setBlock(event.getPos(), stripped, 3);
             if (!player.hasInfiniteMaterials()) KnappingMenu.give(player, new ItemStack(Items.STICK, 2));
             tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-            player.getCooldowns().addCooldown(TRTRItems.FLINT_KNIFE.get(), SCRAPE_COOLDOWN);
+            player.getCooldowns().addCooldown(tool.getItem(), SCRAPE_COOLDOWN);
             level.playSound(null, event.getPos(), SoundEvents.AXE_STRIP, SoundSource.BLOCKS, 1.0F, 1.0F);
             level.gameEvent(player, GameEvent.BLOCK_CHANGE, event.getPos());
         } else if (tool.is(Items.STICK) && state.is(Blocks.CAMPFIRE) && state.getValue(CampfireBlock.LIT)) {
@@ -134,11 +150,12 @@ public final class SurvivalInteractions {
         String key = null;
         if (KnappingMenu.isFlint(stack)) key = "flint";
         else if (stack.is(TRTRItems.PLANT_FIBER.get())) key = "fiber";
-        else if (stack.is(TRTRItems.FLINT_KNIFE.get())) key = "knife";
+        else if (TRTRItems.isKnife(stack)) key = "knife";
         else if (stack.is(TRTRItems.FIRE_DRILL.get())) key = "fire_drill";
         else if (stack.is(TRTRItems.HIDE.get())) key = "hide";
         else if (stack.is(TRTRItems.SCRAPED_HIDE.get()) || stack.is(TRTRItems.DRYING_RACK.get())) key = "drying";
         if (key != null) event.getToolTip().add(Component.translatable("tooltip.trtr." + key));
+        MaterialTooltips.append(stack, event.getToolTip(), event.getFlags().hasShiftDown());
     }
 
     private SurvivalInteractions() {}

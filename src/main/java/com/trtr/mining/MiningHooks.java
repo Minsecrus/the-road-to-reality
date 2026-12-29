@@ -1,6 +1,9 @@
 package com.trtr.mining;
 
 import com.trtr.TRTR;
+import com.trtr.TRTRItems;
+import com.trtr.chem.MaterialProperties;
+import com.trtr.component.Compositions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
@@ -28,7 +31,12 @@ public final class MiningHooks {
         event.getPosition().ifPresent(pos -> {
             double diff = RockHardness.diff(event.getEntity().getMainHandItem(), event.getState(),
                     event.getEntity().level(), pos);
-            event.setNewSpeed(event.getNewSpeed() * HardnessModel.efficiency(diff));
+            float material = RockHardness.speedFactor(event.getEntity().getMainHandItem());
+            ItemStack tool = event.getEntity().getMainHandItem();
+            if (TRTRItems.isCopperTool(tool)) {
+                material *= MaterialProperties.copperSpeedFactor(Compositions.of(tool), Compositions.workHardening(tool));
+            }
+            event.setNewSpeed(event.getNewSpeed() * HardnessModel.efficiency(diff) * material);
         });
     }
 

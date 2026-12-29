@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "CB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "C": {
+      "item": "trtr:crucible"
+    }
+  },
+  "result": {
+    "id": "trtr:crucible_furnace",
+    "count": 1
+  }
+}

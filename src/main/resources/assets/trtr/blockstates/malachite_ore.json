@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "grade=poor": {
+      "model": "trtr:block/malachite_ore_poor"
+    },
+    "grade=medium": {
+      "model": "trtr:block/malachite_ore_medium"
+    },
+    "grade=rich": {
+      "model": "trtr:block/malachite_ore_rich"
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S ",
+    "RK"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:loose_stone"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:stone_hammer",
+    "count": 1
+  }
+}

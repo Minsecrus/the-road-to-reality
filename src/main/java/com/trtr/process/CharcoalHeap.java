@@ -1,0 +1,56 @@
+package com.trtr.process;
+
+import com.trtr.chem.Mixture;
+import com.trtr.chem.ReactionRegistry;
+import com.trtr.chem.TRTRReactions;
+import com.trtr.chem.TRTRSubstances;
+
+/**
+ * 柴堆烧炭（docs/012）：四份木柴合 8 mol 纤维素当量（48 mol C）。
+ * 每步漏进来的氧气烧掉等量的碳，烧满八步后余下的木材热解成炭。
+ */
+public final class CharcoalHeap {
+    public static final int STEPS = 8;
+    public static final int STEP_TICKS = 300;
+    public static final double CELLULOSE_MOL = 8;
+    public static final double HEAP_TEMPERATURE_K = 800;
+    public static final double SEALED_LEAK_MOL = 2.25;
+    public static final double OPEN_FACE_MOL = 1.5;
+    public static final double CHARCOAL_PIECE_MOL = 10;
+
+    private static final ReactionRegistry BURNING = TRTRReactions.heapRegistry();
+
+    public static Mixture fresh() {
+        return Mixture.of(HEAP_TEMPERATURE_K, TRTRSubstances.CELLULOSE, CELLULOSE_MOL);
+    }
+
+    public static double oxygenPerStep(int openFaces) {
+        return SEALED_LEAK_MOL + OPEN_FACE_MOL * openFaces;
+    }
+
+    /** 一步闷烧：加入漏进来的氧气，求解，排走气体。 */
+    public static Mixture burnStep(Mixture heap, int openFaces) {
+        Mixture withAir = heap.atTemperature(HEAP_TEMPERATURE_K).plus(TRTRSubstances.OXYGEN, oxygenPerStep(openFaces));
+        return BURNING.settle(withAir).withoutGases();
+    }
+
+    /** 收尾：余下的木材全部热解。 */
+    public static Mixture finish(Mixture heap) {
+        return TRTRReactions.WOOD_PYROLYSIS.solve(heap.atTemperature(HEAP_TEMPERATURE_K)).output().withoutGases();
+    }
+
+    public static int charcoalPieces(Mixture finished) {
+        return (int) Math.floor(finished.amountOf(TRTRSubstances.CARBON) / CHARCOAL_PIECE_MOL + 1e-9);
+    }
+
+    /** 全程敞开面数不变时的结果，供测试和文档参考值使用。 */
+    public static int simulate(int openFaces) {
+        Mixture heap = fresh();
+        for (int step = 0; step < STEPS; step++) {
+            heap = burnStep(heap, openFaces);
+        }
+        return charcoalPieces(finish(heap));
+    }
+
+    private CharcoalHeap() {}
+}

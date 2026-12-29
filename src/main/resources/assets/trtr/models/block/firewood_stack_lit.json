@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "trtr:block/firewood_stack_end_lit",
+    "side": "trtr:block/firewood_stack_side_lit"
+  }
+}

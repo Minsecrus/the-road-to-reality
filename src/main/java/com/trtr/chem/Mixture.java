@@ -43,6 +43,48 @@ public final class Mixture {
         return new Mixture(copy, temperatureK);
     }
 
+    /** 合并另一份混合物（温度取本混合物）。 */
+    public Mixture plusAll(Mixture other) {
+        Mixture out = this;
+        for (Map.Entry<Substance, Double> e : other.moles.entrySet()) {
+            out = out.plus(e.getKey(), e.getValue());
+        }
+        return out;
+    }
+
+    /** 按比例缩放全部成分。 */
+    public Mixture scaled(double factor) {
+        Map<Substance, Double> copy = new LinkedHashMap<>();
+        if (factor > 0) {
+            moles.forEach((substance, amount) -> {
+                if (amount * factor > 1e-12) {
+                    copy.put(substance, amount * factor);
+                }
+            });
+        }
+        return new Mixture(copy, temperatureK);
+    }
+
+    /** 只保留满足条件的成分。 */
+    public Mixture filter(java.util.function.Predicate<Substance> keep) {
+        Map<Substance, Double> copy = new LinkedHashMap<>();
+        moles.forEach((substance, amount) -> {
+            if (keep.test(substance)) {
+                copy.put(substance, amount);
+            }
+        });
+        return new Mixture(copy, temperatureK);
+    }
+
+    /** 去掉当前温度下为气态的成分（敞开设备每步排气，016 求解规则 7）。 */
+    public Mixture withoutGases() {
+        return filter(substance -> substance.phaseAt(temperatureK) != Substance.Phase.GAS);
+    }
+
+    public boolean isEmpty() {
+        return moles.isEmpty();
+    }
+
     public Mixture atTemperature(double temperatureK) {
         return new Mixture(new LinkedHashMap<>(moles), temperatureK);
     }

@@ -1,0 +1,375 @@
+# 物质与反应总表
+
+化学引擎的全部种子数据。反应表里的方程式用 ASCII 化学式书写，`scripts/check_reactions.py` 会逐条解析并检查配平；改动本表后运行该脚本。
+
+## 求解规则
+
+1. **确定性**（ADR-002）：条件满足，就按限制反应物完全转化。
+2. **优先级**：同一体系里可发生多个反应时，按表中顺序，先到先得。顺序依据热力学次序（Ellingham 图上氧化物越不稳定越先被还原，越稳定越先生成）。
+3. **求解到稳态**：每个热力步内反复求解，直到没有反应可发生或达到 32 次上限。
+4. **条件轴**：温度窗口、催化剂（存在即可，不消耗）、相（要求某物质为液或气）、电位（电解反应，只在电解槽里生效）、压力（M4d）。
+5. **可逆反应**不做平衡计算，写成两条温度窗口不重叠的单向反应。
+6. **速率**由设备决定：每步供给的反应物（空气、鼓风、电量）就是速率上限。
+7. **气体**在敞开设备里每步结束时排入环境；密闭设备里留存并计压力。
+
+## 物质
+
+列：化学式 / 熔点 K / 沸点或分解 K / 密度 g·cm⁻³ / 备注。`—` 表示不适用或不用。密度用于重力选矿，熔点用于判断炉内是固是液。
+
+### 单质
+
+| id | 式 | 熔 | 沸 | 密度 | 备注 |
+|---|---|---|---|---|---|
+| carbon | C | 3800 | 4300 | 1.6 | 木炭、焦炭；石墨另记 |
+| sulfur | S | 388 | 718 | 2.07 | |
+| phosphorus | P4 | 317 | 553 | 1.82 | 白磷，自燃 |
+| iron | Fe | 1811 | 3134 | 7.87 | |
+| copper | Cu | 1358 | 2835 | 8.96 | |
+| tin | Sn | 505 | 2875 | 7.29 | |
+| lead | Pb | 600 | 2022 | 11.34 | |
+| zinc | Zn | 693 | 1180 | 7.14 | 沸点低 |
+| silver | Ag | 1235 | 2435 | 10.49 | |
+| gold | Au | 1337 | 3243 | 19.3 | |
+| mercury | Hg | 234 | 630 | 13.53 | 常温液态 |
+| arsenic | As | — | 887 | 5.73 | 升华 |
+| antimony | Sb | 904 | 1860 | 6.70 | |
+| nickel | Ni | 1728 | 3003 | 8.90 | |
+| chromium | Cr | 2180 | 2944 | 7.19 | |
+| manganese | Mn | 1519 | 2334 | 7.21 | |
+| tungsten | W | 3695 | 6203 | 19.25 | |
+| aluminum | Al | 933 | 2743 | 2.70 | |
+| magnesium | Mg | 923 | 1363 | 1.74 | |
+| sodium | Na | 371 | 1156 | 0.97 | |
+| silicon | Si | 1687 | 3538 | 2.33 | |
+| platinum | Pt | 2041 | 4098 | 21.45 | |
+| oxygen | O2 | 54 | 90 | — | 气 |
+| hydrogen | H2 | 14 | 20 | — | 气 |
+| nitrogen | N2 | 63 | 77 | — | 气 |
+| chlorine | Cl2 | 172 | 239 | — | 气，重于空气 |
+
+### 氧化物
+
+| id | 式 | 熔 | 沸/分解 | 密度 | 备注 |
+|---|---|---|---|---|---|
+| water | H2O | 273 | 373 | 1.0 | |
+| carbon_monoxide | CO | 68 | 81 | — | 气，毒 |
+| carbon_dioxide | CO2 | — | 195 | — | 气 |
+| sulfur_dioxide | SO2 | 201 | 263 | — | 气，毒 |
+| sulfur_trioxide | SO3 | 290 | 318 | — | |
+| nitric_oxide | NO | 109 | 121 | — | 气 |
+| nitrogen_dioxide | NO2 | 262 | 294 | — | 气，棕色 |
+| silica | SiO2 | 1986 | 2503 | 2.65 | 石英 |
+| alumina | Al2O3 | 2345 | 3250 | 3.95 | |
+| calcium_oxide | CaO | 2854 | 3125 | 3.34 | 生石灰 |
+| magnesium_oxide | MgO | 3125 | 3870 | 3.58 | |
+| copper_oxide | CuO | 1599 | — | 6.31 | 黑 |
+| cuprous_oxide | Cu2O | 1505 | — | 6.0 | 红 |
+| wustite | FeO | 1650 | — | 5.74 | |
+| hematite | Fe2O3 | 1838 | — | 5.26 | |
+| magnetite | Fe3O4 | 1870 | — | 5.17 | 磁性 |
+| cassiterite | SnO2 | 1903 | — | 6.95 | |
+| litharge | PbO | 1161 | 1750 | 9.53 | |
+| minium | Pb3O4 | — | 770 | 8.3 | 红丹，颜料 |
+| lead_dioxide | PbO2 | — | 563 | 9.38 | 蓄电池 |
+| zinc_oxide | ZnO | 2248 | — | 5.61 | |
+| arsenic_trioxide | As2O3 | 585 | 738 | 3.74 | 砒霜，剧毒 |
+| pyrolusite | MnO2 | — | 808 | 5.03 | |
+| manganous_oxide | MnO | 2218 | — | 5.43 | |
+| chromia | Cr2O3 | 2708 | — | 5.22 | |
+| tungsten_trioxide | WO3 | 1746 | — | 7.16 | |
+| nickel_oxide | NiO | 2228 | — | 6.67 | |
+| phosphorus_pentoxide | P2O5 | 613 | 633 | 2.39 | |
+| boron_trioxide | B2O3 | 723 | 2133 | 2.46 | |
+| barium_peroxide | BaO2 | 723 | 1073 | 4.96 | |
+
+### 硫化物
+
+| id | 式 | 熔 | 密度 | 备注 |
+|---|---|---|---|---|
+| chalcocite | Cu2S | 1403 | 5.6 | 辉铜矿 |
+| chalcopyrite | CuFeS2 | 1223 | 4.2 | 黄铜矿 |
+| troilite | FeS | 1467 | 4.84 | |
+| pyrite | FeS2 | — | 5.0 | 黄铁矿；820 K 分解 |
+| galena | PbS | 1391 | 7.6 | |
+| sphalerite | ZnS | 1973 | 4.1 | |
+| cinnabar | HgS | — | 8.1 | 853 K 升华 |
+| arsenopyrite | FeAsS | — | 6.1 | 毒砂 |
+| sodium_sulfide | Na2S | 1449 | 1.86 | |
+| calcium_sulfide | CaS | 2798 | 2.59 | 路布兰废渣 |
+| potassium_sulfide | K2S | 1113 | 1.74 | |
+
+### 碳酸盐、硅酸盐、氢氧化物
+
+| id | 式 | 熔/分解 | 密度 | 备注 |
+|---|---|---|---|---|
+| malachite | Cu2CO3(OH)2 | 620 分解 | 4.0 | 孔雀石 |
+| azurite | Cu3(CO3)2(OH)2 | 620 分解 | 3.8 | 蓝铜矿 |
+| calcium_carbonate | CaCO3 | 1170 分解 | 2.71 | 石灰岩 |
+| dolomite | CaMg(CO3)2 | 1100 分解 | 2.85 | |
+| siderite | FeCO3 | 800 分解 | 3.9 | |
+| smithsonite | ZnCO3 | 570 分解 | 4.4 | 炉甘石 |
+| sodium_carbonate | Na2CO3 | 1124 | 2.54 | 纯碱 |
+| sodium_bicarbonate | NaHCO3 | 420 分解 | 2.2 | |
+| potassium_carbonate | K2CO3 | 1164 | 2.43 | 草木灰碱 |
+| calcium_hydroxide | Ca(OH)2 | 853 分解 | 2.21 | 熟石灰 |
+| sodium_hydroxide | NaOH | 591 | 2.13 | 烧碱 |
+| potassium_hydroxide | KOH | 633 | 2.04 | |
+| goethite | FeO(OH) | 600 分解 | 4.3 | 褐铁矿、沼铁 |
+| gibbsite | Al(OH)3 | 500 分解 | 2.42 | 铝土矿主成分 |
+| kaolinite | Al2Si2O5(OH)4 | 820 分解 | 2.6 | 黏土 |
+| metakaolin | Al2Si2O7 | — | 2.5 | 低温陶 |
+| mullite | Al6Si2O13 | 2110 | 3.1 | 耐火相 |
+| calcium_silicate | CaSiO3 | 1817 | 2.9 | 炉渣 |
+| fayalite | Fe2SiO4 | 1478 | 4.39 | 块炼渣 |
+| alite | Ca3SiO5 | 2340 | 3.15 | 水泥熟料 |
+| sodium_silicate | Na2SiO3 | 1361 | 2.4 | 水玻璃 |
+| potassium_silicate | K2SiO3 | 1249 | 2.3 | |
+| sodium_aluminate | NaAlO2 | 1923 | 1.5 | 溶液 |
+
+### 盐与酸
+
+| id | 式 | 熔/沸/分解 | 密度 | 备注 |
+|---|---|---|---|---|
+| sodium_chloride | NaCl | 1074 | 2.16 | |
+| potassium_nitrate | KNO3 | 607；670 分解 | 2.11 | 硝石 |
+| calcium_nitrate | Ca(NO3)2 | 834 | 2.5 | 硝土主成分 |
+| sodium_sulfate | Na2SO4 | 1157 | 2.66 | 芒硝、盐饼 |
+| sodium_bisulfate | NaHSO4 | 588 | 2.74 | |
+| potassium_bisulfate | KHSO4 | 470 | 2.24 | |
+| copper_sulfate | CuSO4 | 833 分解 | 3.6 | 胆矾 |
+| ferrous_sulfate | FeSO4 | 950 分解 | 3.65 | 绿矾 |
+| zinc_sulfate | ZnSO4 | 953 分解 | 3.54 | |
+| lead_sulfate | PbSO4 | 1360 | 6.29 | |
+| gypsum | CaSO4(H2O)2 | 400 脱水 | 2.32 | |
+| plaster | (CaSO4)2H2O | — | 2.7 | 熟石膏 |
+| anhydrite | CaSO4 | 1733 | 2.96 | |
+| barite | BaSO4 | 1853 | 4.5 | 重晶石 |
+| calcium_chloride | CaCl2 | 1045 | 2.15 | |
+| ammonium_chloride | NH4Cl | 611 升华 | 1.52 | |
+| ammonium_sulfate | (NH4)2SO4 | 508 分解 | 1.77 | 氮肥 |
+| manganese_chloride | MnCl2 | 927 | 2.98 | |
+| magnesium_chloride | MgCl2 | 987 | 2.32 | |
+| calcium_hypochlorite | Ca(ClO)2 | 373 分解 | 2.35 | 漂白粉有效成分 |
+| fluorite | CaF2 | 1691 | 3.18 | |
+| cryolite | Na3AlF6 | 1285 | 2.95 | |
+| tricalcium_phosphate | Ca3(PO4)2 | 1943 | 3.14 | 骨灰、磷灰石 |
+| monocalcium_phosphate | Ca(H2PO4)2 | 382 分解 | 2.22 | 过磷酸钙有效成分 |
+| chromite | FeCr2O4 | 2450 | 4.8 | |
+| wolframite | FeWO4 | — | 7.4 | |
+| cementite | Fe3C | — | 7.69 | 钢里的碳以此计 |
+| sulfuric_acid | H2SO4 | 283；610 | 1.83 | |
+| hydrochloric_acid | HCl | 159；188 | — | 气体；水溶液为盐酸 |
+| nitric_acid | HNO3 | 231；356 | 1.51 | |
+| hydrofluoric_acid | HF | 190；293 | — | |
+| phosphoric_acid | H3PO4 | 315 | 1.88 | |
+| hydrogen_peroxide | H2O2 | 273；423 | 1.45 | 漂白 |
+| cupric_chloride | CuCl2 | 771 | 3.39 | 迪肯法催化剂 |
+| ammonia | NH3 | 195；240 | — | 气 |
+| chloroauric_acid | HAuCl4 | — | — | 金溶于王水 |
+| cellulose | C6H10O5 | 550 分解 | 0.6 | 木材的计量替身 |
+
+## 反应
+
+列：id / 方程式 / 条件 / 发生地。温度单位 K；`cat` 为催化剂；`E` 为实际槽电压；`<`、`≥` 为温度窗口。
+
+### 燃烧与燃料气
+
+| id | 方程式 | 条件 | 发生地 |
+|---|---|---|---|
+| `wood_pyrolysis` | `C6H10O5 -> 6C + 5H2O` | ≥550，缺氧 | 柴堆 |
+| `wood_combustion` | `C6H10O5 + 6O2 -> 6CO2 + 5H2O` | ≥550 | 一切烧柴处 |
+| `carbon_combustion` | `C + O2 -> CO2` | 700～1200 | 篝火、窑 |
+| `co_formation` | `2C + O2 -> 2CO` | ≥1200 | 风口 |
+| `boudouard` | `C + CO2 -> 2CO` | ≥1000 | 料柱 |
+| `co_combustion` | `2CO + O2 -> 2CO2` | ≥900 | 炉顶、热风炉 |
+| `water_gas` | `C + H2O -> CO + H2` | ≥1100 | 水煤气炉 |
+| `water_gas_shift` | `CO + H2O -> CO2 + H2` | 600～750，cat Fe3O4 | 变换炉 |
+| `hydrogen_combustion` | `2H2 + O2 -> 2H2O` | ≥800 | |
+| `sulfur_combustion` | `S + O2 -> SO2` | ≥520 | 硫磺炉 |
+
+### 陶瓷、石灰、玻璃、水泥
+
+| id | 方程式 | 条件 | 发生地 |
+|---|---|---|---|
+| `kaolinite_firing` | `Al2Si2O5(OH)4 -> Al2Si2O7 + 2H2O` | ≥1050（含烧结） | 陶窑 |
+| `mullite_formation` | `3Al2Si2O7 -> Al6Si2O13 + 4SiO2` | ≥1250 | 陶窑 |
+| `lime_calcination` | `CaCO3 -> CaO + CO2` | ≥1170 | 石灰窑、高炉 |
+| `dolomite_calcination` | `CaMg(CO3)2 -> CaO + MgO + 2CO2` | ≥1100 | |
+| `lime_slaking` | `CaO + H2O -> Ca(OH)2` | <700 | 消化坑 |
+| `lime_carbonation` | `Ca(OH)2 + CO2 -> CaCO3 + H2O` | <600 | 砂浆硬化 |
+| `slag_formation` | `CaO + SiO2 -> CaSiO3` | ≥1400 | 高炉 |
+| `gypsum_calcination` | `2CaSO4(H2O)2 -> (CaSO4)2H2O + 3H2O` | 400～450 | 石膏锅 |
+| `soda_glass` | `Na2CO3 + SiO2 -> Na2SiO3 + CO2` | ≥1100 | 玻璃窑 |
+| `potash_glass` | `K2CO3 + SiO2 -> K2SiO3 + CO2` | ≥1100 | 玻璃窑 |
+| `clinker` | `3CaO + SiO2 -> Ca3SiO5` | ≥1700 | 水泥窑 |
+
+### 铜
+
+| id | 方程式 | 条件 | 发生地 |
+|---|---|---|---|
+| `malachite_decomposition` | `Cu2CO3(OH)2 -> 2CuO + CO2 + H2O` | ≥620 | 窑、坩埚 |
+| `azurite_decomposition` | `Cu3(CO3)2(OH)2 -> 3CuO + 2CO2 + H2O` | ≥620 | 同上 |
+| `chalcocite_roasting` | `Cu2S + 2O2 -> 2CuO + SO2` | 900～1400 | 焙烧 |
+| `chalcopyrite_roasting` | `4CuFeS2 + 13O2 -> 4CuO + 2Fe2O3 + 8SO2` | 900～1400 | 焙烧 |
+| `troilite_roasting` | `4FeS + 7O2 -> 2Fe2O3 + 4SO2` | ≥900 | 焙烧 |
+| `pyrite_roasting` | `4FeS2 + 11O2 -> 2Fe2O3 + 8SO2` | ≥700 | 焙烧、硫酸厂 |
+| `cupric_reduction` | `2CuO + C -> 2Cu + CO2` | ≥1000 | 坩埚 |
+| `cuprous_reduction` | `2Cu2O + C -> 4Cu + CO2` | ≥1000 | 坩埚 |
+| `cupric_reduction_co` | `CuO + CO -> Cu + CO2` | ≥600 | 竖炉 |
+| `hematite_carbothermal` | `2Fe2O3 + 3C -> 4Fe + 3CO2` | ≥1200 | 坩埚（配炭过量时） |
+| `matte_converting` | `Cu2S + O2 -> 2Cu + SO2` | ≥1500 | 吹炼冰铜 |
+| `roast_reaction_copper` | `Cu2S + 2Cu2O -> 6Cu + SO2` | ≥1400 | 同上 |
+| `refining_carbon` | `C + O2 -> CO2` | ≥700，开盖 | 坩埚吹炼第一步 |
+| `refining_iron` | `4Fe + 3O2 -> 2Fe2O3` | ≥1300，液态铜中 | 坩埚吹炼 |
+| `refining_copper` | `4Cu + O2 -> 2Cu2O` | ≥1300 | 吹过头 |
+| `copper_cementation` | `Fe + CuSO4 -> FeSO4 + Cu` | 常温，溶液 | 胆水炼铜 |
+| `copper_sulfate_from_oxide` | `CuO + H2SO4 -> CuSO4 + H2O` | 常温 | 浸出 |
+
+### 锡、铅、锌、汞、砷、贵金属
+
+| id | 方程式 | 条件 | 发生地 |
+|---|---|---|---|
+| `tin_reduction` | `SnO2 + 2C -> Sn + 2CO` | ≥1200 | 坩埚 |
+| `galena_roasting` | `2PbS + 3O2 -> 2PbO + 2SO2` | 900～1100 | 焙烧 |
+| `litharge_reduction` | `2PbO + C -> 2Pb + CO2` | ≥900 | 炉 |
+| `roast_reaction_lead` | `PbS + 2PbO -> 3Pb + SO2` | ≥1100 | 炉 |
+| `cupellation` | `2Pb + O2 -> 2PbO` | ≥1170，鼓风 | 灰吹炉 |
+| `minium_formation` | `6PbO + O2 -> 2Pb3O4` | 700～770 | 颜料窑 |
+| `smithsonite_decomposition` | `ZnCO3 -> ZnO + CO2` | ≥570 | 焙烧 |
+| `sphalerite_roasting` | `2ZnS + 3O2 -> 2ZnO + 2SO2` | ≥1100 | 焙烧 |
+| `zinc_reduction` | `ZnO + C -> Zn + CO` | ≥1220 | 蒸馏罐、渗锌坩埚 |
+| `cinnabar_roasting` | `HgS + O2 -> Hg + SO2` | ≥850 | 汞炉 |
+| `arsenopyrite_roasting` | `2FeAsS + 5O2 -> Fe2O3 + As2O3 + 2SO2` | ≥800 | 焙烧（毒烟） |
+| `gold_in_aqua_regia` | `Au + HNO3 + 4HCl -> HAuCl4 + NO + 2H2O` | 常温 | 分金 |
+
+### 铁与钢
+
+| id | 方程式 | 条件 | 发生地 |
+|---|---|---|---|
+| `goethite_dehydration` | `2FeO(OH) -> Fe2O3 + H2O` | ≥600 | 焙烧 |
+| `siderite_decomposition` | `FeCO3 -> FeO + CO2` | ≥800 | 焙烧 |
+| `hematite_to_magnetite` | `3Fe2O3 + CO -> 2Fe3O4 + CO2` | ≥700 | 炉身上部 |
+| `magnetite_to_wustite` | `Fe3O4 + CO -> 3FeO + CO2` | ≥850 | 炉身中部 |
+| `wustite_reduction` | `FeO + CO -> Fe + CO2` | ≥1000 | 炉身下部 |
+| `direct_reduction` | `FeO + C -> Fe + CO` | ≥1500 | 高炉炉腹；搅炼脱碳 |
+| `fayalite_formation` | `2FeO + SiO2 -> Fe2SiO4` | ≥1450 | 块炼渣 |
+| `fayalite_fluxing` | `Fe2SiO4 + CaO -> CaSiO3 + 2FeO` | ≥1500 | 加石灰回收铁 |
+| `carburization` | `3Fe + C -> Fe3C` | ≥1200，缺氧 | 渗碳盒、高炉 |
+| `silicon_blow` | `Si + O2 -> SiO2` | ≥1500 | 转炉硅期 |
+| `manganese_blow` | `2Mn + O2 -> 2MnO` | ≥1500 | 转炉 |
+| `phosphorus_blow` | `P4 + 5O2 -> 2P2O5` | ≥1500 | 碱性转炉后吹 |
+| `phosphate_slag` | `P2O5 + 3CaO -> Ca3(PO4)2` | ≥1500 | 碱性转炉 |
+| `manganese_reduction` | `MnO2 + 2C -> Mn + 2CO` | ≥1500 | 锰铁 |
+| `chromite_reduction` | `FeCr2O4 + 4C -> Fe + 2Cr + 4CO` | ≥1900 | 电弧炉 |
+| `nickel_reduction` | `NiO + C -> Ni + CO` | ≥1300 | |
+| `tungsten_reduction` | `WO3 + 3H2 -> W + 3H2O` | ≥1100 | 管式炉 |
+| `thermite_iron` | `Fe2O3 + 2Al -> 2Fe + Al2O3` | 引燃 | 铝热焊 |
+| `thermite_chromium` | `Cr2O3 + 2Al -> 2Cr + Al2O3` | 引燃 | 无碳铬 |
+
+### 酸
+
+| id | 方程式 | 条件 | 发生地 |
+|---|---|---|---|
+| `pyrite_weathering` | `2FeS2 + 7O2 + 2H2O -> 2FeSO4 + 2H2SO4` | 常温，露天，慢 | 矿堆；酸性矿水 |
+| `vitriol_distillation` | `2FeSO4 -> Fe2O3 + SO2 + SO3` | ≥950 | 绿矾干馏 |
+| `chamber_oxidation` | `SO2 + NO2 + H2O -> H2SO4 + NO` | <400 | 铅室 |
+| `nitric_oxide_oxidation` | `2NO + O2 -> 2NO2` | <420 | 铅室、硝酸塔 |
+| `contact_oxidation` | `2SO2 + O2 -> 2SO3` | 700～900，cat Pt 或 V2O5 | 转化器 |
+| `sulfur_trioxide_hydration` | `SO3 + H2O -> H2SO4` | <500 | 吸收塔 |
+| `salt_cake_first` | `NaCl + H2SO4 -> NaHSO4 + HCl` | 350～800 | 盐饼锅 |
+| `salt_cake_second` | `NaCl + NaHSO4 -> Na2SO4 + HCl` | ≥800 | 盐饼炉 |
+| `nitric_from_nitre` | `KNO3 + H2SO4 -> KHSO4 + HNO3` | ≥400 | 硝酸甑 |
+| `ammonia_oxidation` | `4NH3 + 5O2 -> 4NO + 6H2O` | 1000～1200，cat Pt | 氧化炉 |
+| `nitric_absorption` | `3NO2 + H2O -> 2HNO3 + NO` | <330 | 吸收塔 |
+| `hydrogen_chloride_synthesis` | `H2 + Cl2 -> 2HCl` | ≥500 | 合成炉 |
+| `hydrofluoric_from_fluorite` | `CaF2 + H2SO4 -> CaSO4 + 2HF` | ≥450 | 铅甑 |
+| `copper_in_hot_acid` | `Cu + 2H2SO4 -> CuSO4 + SO2 + 2H2O` | ≥450，浓酸 | |
+| `zinc_in_acid` | `Zn + H2SO4 -> ZnSO4 + H2` | 常温 | 制氢、电池 |
+| `iron_in_acid` | `Fe + H2SO4 -> FeSO4 + H2` | 常温，稀酸 | 酸洗 |
+| `zinc_oxide_leaching` | `ZnO + H2SO4 -> ZnSO4 + H2O` | 常温 | 电积锌前 |
+
+### 碱、氯、氮、磷
+
+| id | 方程式 | 条件 | 发生地 |
+|---|---|---|---|
+| `nitre_conversion` | `Ca(NO3)2 + K2CO3 -> CaCO3 + 2KNO3` | 溶液 | 硝田淋液 |
+| `black_powder` | `2KNO3 + 3C + S -> K2S + N2 + 3CO2` | 引燃 | 爆破 |
+| `leblanc_reduction` | `Na2SO4 + 2C -> Na2S + 2CO2` | ≥1150 | 黑灰炉 |
+| `leblanc_exchange` | `Na2S + CaCO3 -> Na2CO3 + CaS` | ≥1150 | 黑灰炉 |
+| `solvay_carbonation` | `NaCl + NH3 + CO2 + H2O -> NaHCO3 + NH4Cl` | <310，溶液 | 碳化塔 |
+| `bicarbonate_calcination` | `2NaHCO3 -> Na2CO3 + H2O + CO2` | ≥420 | 煅烧炉 |
+| `ammonia_recovery` | `2NH4Cl + Ca(OH)2 -> CaCl2 + 2NH3 + 2H2O` | ≥350 | 蒸氨塔 |
+| `causticizing_soda` | `Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3` | 溶液 | 苛化锅 |
+| `causticizing_potash` | `K2CO3 + Ca(OH)2 -> 2KOH + CaCO3` | 溶液 | 苛化锅 |
+| `weldon_chlorine` | `MnO2 + 4HCl -> MnCl2 + Cl2 + 2H2O` | ≥330 | 氯气发生器 |
+| `deacon_chlorine` | `4HCl + O2 -> 2Cl2 + 2H2O` | 650～750，cat CuCl2 | 迪肯炉 |
+| `bleaching_powder` | `2Ca(OH)2 + 2Cl2 -> Ca(ClO)2 + CaCl2 + 2H2O` | <320 | 漂白粉室 |
+| `ammonium_chloride_formation` | `NH3 + HCl -> NH4Cl` | <500 | 白烟（检漏） |
+| `ammonium_sulfate_formation` | `2NH3 + H2SO4 -> (NH4)2SO4` | 溶液 | 饱和器 |
+| `haber` | `N2 + 3H2 -> 2NH3` | 650～800，≥150 atm，cat Fe | 合成塔 |
+| `superphosphate` | `Ca3(PO4)2 + 2H2SO4 -> Ca(H2PO4)2 + 2CaSO4` | 常温 | 混合槽 |
+| `phosphoric_acid_wet` | `Ca3(PO4)2 + 3H2SO4 -> 3CaSO4 + 2H3PO4` | 350 | 反应槽 |
+| `phosphorus_furnace` | `2Ca3(PO4)2 + 6SiO2 + 10C -> 6CaSiO3 + P4 + 10CO` | ≥1700 | 电弧炉 |
+| `barium_peroxide_acid` | `BaO2 + H2SO4 -> BaSO4 + H2O2` | <290 | 过氧化氢 |
+
+### 铝
+
+| id | 方程式 | 条件 | 发生地 |
+|---|---|---|---|
+| `bayer_digestion` | `Al(OH)3 + NaOH -> NaAlO2 + 2H2O` | ≥420，加压，溶液 | 溶出器 |
+| `bayer_precipitation` | `NaAlO2 + 2H2O -> Al(OH)3 + NaOH` | <340，加晶种 | 分解槽 |
+| `alumina_calcination` | `2Al(OH)3 -> Al2O3 + 3H2O` | ≥1300 | 回转窑 |
+| `cryolite_synthesis` | `Al(OH)3 + 6HF + 3NaOH -> Na3AlF6 + 6H2O` | 溶液 | 铅槽 |
+
+### 电化学
+
+`n` 为每个方程式转移的电子 mol 数，耗电 = n × 96.5 kJ × E。
+
+| id | 方程式 | n | E（实际） | 发生地 |
+|---|---|---|---|---|
+| `water_electrolysis` | `2H2O -> 2H2 + O2` | 4 | 2.0 V | 碱液槽 |
+| `chlor_alkali` | `2NaCl + 2H2O -> 2NaOH + Cl2 + H2` | 2 | 3.5 V | 隔膜槽 |
+| `hall_heroult` | `2Al2O3 + 3C -> 4Al + 3CO2` | 12 | 4.2 V | 铝电解槽，1230 K |
+| `downs_sodium` | `2NaCl -> 2Na + Cl2` | 2 | 7.0 V | 熔盐槽，870 K |
+| `magnesium_electrolysis` | `MgCl2 -> Mg + Cl2` | 2 | 6.0 V | 熔盐槽，1000 K |
+| `zinc_electrowinning` | `2ZnSO4 + 2H2O -> 2Zn + O2 + 2H2SO4` | 4 | 3.5 V | 电积槽 |
+| `daniell_cell` | `Zn + CuSO4 -> ZnSO4 + Cu` | 2 | 放电 1.1 V | 丹尼尔电池 |
+| `lead_acid_discharge` | `Pb + PbO2 + 2H2SO4 -> 2PbSO4 + 2H2O` | 2 | 放电 2.05 V | 蓄电池 |
+| `lead_acid_charge` | `2PbSO4 + 2H2O -> Pb + PbO2 + 2H2SO4` | 2 | 充电 2.4 V | 蓄电池 |
+
+电解精炼铜没有净反应：粗铜阳极溶解、纯铜在阴极析出，耗电按 n = 2、E = 0.3 V 计。比铜活泼的杂质（Fe、Zn、Ni）留在溶液，比铜惰性的（Ag、Au、Pt）落入阳极泥。
+
+## 混合物与非计量物料
+
+这些不是纯物质，以成分表记：
+
+| 物料 | 成分（每单位） | 说明 |
+|---|---|---|
+| 空气 | O₂ 0.21、N₂ 0.79 | 鼓风按 mol 空气计，早期设备忽略 N₂ |
+| 烟煤（每块） | C 8、挥发分折 H₂ 3、S 0.05～0.4、灰分 SiO₂ 0.5 | 硫随煤田 |
+| 草木灰（每份） | K₂CO₃ 0.3、CaCO₃ 1.2、SiO₂ 0.5 | 每烧 8 份木柴得 1 份 |
+| 骨灰（每份） | Ca₃(PO₄)₂ 1、CaCO₃ 0.3 | 骨头入窑 900 K |
+| 硝土（每块） | Ca(NO₃)₂ 0.5、其余为土 | 硝田产物 |
+| 海水（每桶） | NaCl 0.6、MgCl₂ 0.05、CaSO₄ 0.01 | 先析石膏，后析盐，苦卤含镁 |
+| 发生炉煤气 | CO 0.3、N₂ 0.6、CO₂ 0.1 | |
+| 焦炉煤气 | H₂ 0.5、CH₄ 记作燃料气 0.3、CO 0.1 | 甲烷不展开，只记热值 |
+| 普通玻璃 | Na₂SiO₃ 1、CaSiO₃ 1、SiO₂ 4 | |
+
+## 危险物
+
+| 物质 | 危害 | 游戏表现 | 防护 |
+|---|---|---|---|
+| CO | 无色无味，与血红蛋白结合 | 封闭空间内浓度累积：先视野发暗，再持续伤害；没有气味提示 | 通风、金丝雀（鸟笼方块，鸟先倒下） |
+| SO₂ | 刺激 | 咳嗽音效、轻微伤害；植物枯黄 | 烟囱、吸收塔 |
+| HCl、Cl₂ | 腐蚀、窒息 | 伤害；Cl₂ 往低处流；铁器加速生锈 | 吸收塔、密闭 |
+| NO₂ | 迟发性肺损伤 | 棕烟，延迟伤害 | 回收塔 |
+| As₂O₃ | 剧毒 | 焙烧含砷矿时 4 格内累积砷负荷 | 长烟道沉降室（顺带回收白砒） |
+| 铅、汞蒸气 | 慢性中毒 | 累积负荷，降速、手抖 | 烟囱、冷凝器 |
+| HF | 深部灼伤 | 延迟伤害，不可用玻璃盛装 | 铅器、蜡 |
+| 生石灰 | 遇水放热 | 淋雨烫伤 | 密封储存 |
+| 浓硫酸 | 脱水、放热 | 向酸里加水会喷溅；溅到伤害并损衣物耐久 | 应把酸倒入水 |
+| 钠 | 遇水爆炸 | 落水即炸 | 蜡封 |
+| 氢 + 空气 | 爆鸣 | 4%～75% 浓度遇火爆炸 | 分开收集、排空 |
+| 瓦斯 | 爆炸 | 煤矿内明火引爆 | 通风、安全灯（铜网灯罩） |
+| 白磷 | 自燃 | 暴露空气即燃 | 水下保存 |
+| 黑火药 | 爆炸 | 明火、火星引爆；湿法研磨才安全 | 木质工具、远离锻炉 |

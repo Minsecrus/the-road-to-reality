@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "trtr:block/firewood_stack"
+    },
+    "lit=true": {
+      "model": "trtr:block/firewood_stack_lit"
+    }
+  }
+}

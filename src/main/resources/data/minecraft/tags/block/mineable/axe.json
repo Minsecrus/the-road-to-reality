@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "trtr:drying_rack"
+    "trtr:drying_rack",
+    "trtr:firewood_stack",
+    "trtr:bellows"
   ]
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WW",
+    "WW"
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:firewood"
+    }
+  },
+  "result": {
+    "id": "trtr:firewood_stack",
+    "count": 1
+  }
+}

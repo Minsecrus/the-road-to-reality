@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "TT"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:loose_stone"
+    },
+    "T": {
+      "item": "trtr:tempered_clay"
+    }
+  },
+  "result": {
+    "id": "trtr:kiln",
+    "count": 1
+  }
+}

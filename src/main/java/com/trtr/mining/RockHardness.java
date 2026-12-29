@@ -4,6 +4,8 @@ import java.util.Map;
 
 import com.trtr.TRTRItems;
 import com.trtr.TRTRBlocks;
+import com.trtr.chem.MaterialProperties;
+import com.trtr.component.Compositions;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -31,6 +33,8 @@ public final class RockHardness {
     public static final double H_HAND = 1.5;
     public static final double H_FLINT = 6.5;
     public static final double H_CRUDE_STONE = 5.0;
+    /** 孔雀石是软的碳酸盐矿物，粗石镐和冷锻铜镐都切得动。 */
+    public static final double H_MALACHITE = 3.0;
 
     /** 原版 tier → trtr 硬度（ADR-005 数据映射；铁 4.5 与 003 一致）。 */
     private static final Map<Tier, Double> VANILLA_TIERS = Map.of(
@@ -57,9 +61,44 @@ public final class RockHardness {
             Map.entry(loc("emerald_ore"), 5.5),
             Map.entry(loc("deepslate_emerald_ore"), 5.5));
 
+    private static final java.util.List<java.util.function.Function<ItemStack, java.util.OptionalDouble>> TOOL_RULES =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final java.util.List<java.util.function.Function<BlockState, java.util.OptionalDouble>> ROCK_RULES =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final java.util.List<java.util.function.ToDoubleFunction<ItemStack>> SPEED_RULES =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：模块为自己的工具给出硬度（返回 empty 表示不管）。先登记的优先。 */
+    public static void registerTool(java.util.function.Function<ItemStack, java.util.OptionalDouble> rule) {
+        TOOL_RULES.add(rule);
+    }
+
+    /** 扩展点：模块为自己的方块给出岩石硬度。 */
+    public static void registerRock(java.util.function.Function<BlockState, java.util.OptionalDouble> rule) {
+        ROCK_RULES.add(rule);
+    }
+
+    /** 扩展点：材料对挖掘速度的系数（默认 1）。各规则相乘。 */
+    public static void registerSpeedFactor(java.util.function.ToDoubleFunction<ItemStack> rule) {
+        SPEED_RULES.add(rule);
+    }
+
+    public static float speedFactor(ItemStack tool) {
+        double factor = 1.0;
+        for (var rule : SPEED_RULES) factor *= rule.applyAsDouble(tool);
+        return (float) factor;
+    }
+
     public static double of(BlockState state, BlockGetter level, BlockPos pos) {
+        for (var rule : ROCK_RULES) {
+            java.util.OptionalDouble hardness = rule.apply(state);
+            if (hardness.isPresent()) return hardness.getAsDouble();
+        }
         if (state.is(TRTRBlocks.SOFT_ROCK.get())) {
             return 2.0;
+        }
+        if (state.is(TRTRBlocks.MALACHITE_ORE.get())) {
+            return H_MALACHITE;
         }
         Double override = OVERRIDES.get(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
         if (override != null) {
@@ -78,12 +117,20 @@ public final class RockHardness {
         if (tool.isEmpty()) {
             return H_HAND;
         }
+        for (var rule : TOOL_RULES) {
+            java.util.OptionalDouble hardness = rule.apply(tool);
+            if (hardness.isPresent()) return hardness.getAsDouble();
+        }
         if (tool.is(TRTRItems.FLINT_AXE.get()) || tool.is(TRTRItems.FLINT_KNIFE.get())
                 || tool.is(TRTRItems.FLINT_SHOVEL.get()) || tool.is(TRTRItems.FLINT_HOE.get())) {
             return H_FLINT;
         }
         if (tool.is(TRTRItems.CRUDE_STONE_PICKAXE.get())) {
             return H_CRUDE_STONE;
+        }
+        if (TRTRItems.isCopperTool(tool)) {
+            // ADR-007: computed from what the tool is actually made of and how it was worked.
+            return MaterialProperties.copperHardness(Compositions.of(tool), Compositions.workHardening(tool));
         }
         if (tool.getItem() instanceof TieredItem tiered) {
             return VANILLA_TIERS.getOrDefault(tiered.getTier(), 2.0);

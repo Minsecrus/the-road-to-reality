@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FF",
+    "KK"
+  ],
+  "key": {
+    "F": {
+      "item": "trtr:plant_fiber"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:sieve",
+    "count": 1
+  }
+}

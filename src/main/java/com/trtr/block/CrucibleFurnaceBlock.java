@@ -1,0 +1,211 @@
+package com.trtr.block;
+
+import com.trtr.TRTRBlockEntities;
+import com.trtr.TRTRItems;
+import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
+import com.trtr.block.entity.ThermalBlockEntity;
+import com.trtr.chem.Heat;
+import com.trtr.crafting.KnappingMenu;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * 坩埚炉（docs/012）。侧面是炉膛：加燃料、点火、看炉况。顶面是炉口：开合盖、装料、扒渣、浇铸。
+ * 同一块木炭，从侧面进去是燃料，从顶面进去是还原剂。
+ */
+public class CrucibleFurnaceBlock extends Block implements EntityBlock {
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+
+    public CrucibleFurnaceBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(OPEN, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, LIT, OPEN);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return new CrucibleFurnaceBlockEntity(pos, state);
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
+        return level.isClientSide() || type != TRTRBlockEntities.CRUCIBLE_FURNACE.get() ? null
+                : (BlockEntityTicker<T>) (BlockEntityTicker<CrucibleFurnaceBlockEntity>) ThermalBlockEntity::serverTick;
+    }
+
+    private static void say(Player player, String key) {
+        player.displayClientMessage(Component.translatable("message.trtr." + key), true);
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hit) {
+        if (stack.isEmpty()) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!player.getAbilities().mayBuild || !level.mayInteract(player, pos)) {
+            return ItemInteractionResult.FAIL;
+        }
+        if (!(level.getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        boolean top = hit.getDirection() == Direction.UP;
+        boolean open = state.getValue(OPEN);
+        Heat.Fuel fuel = ThermalBlockEntity.fuelOf(stack);
+        TRTRItems.CastShape mold = TRTRItems.CastShape.ofMold(stack);
+        boolean torch = FirewoodStackBlock.isTorch(stack);
+        boolean shovel = stack.getItem() instanceof ShovelItem;
+        boolean chargeable = CrucibleFurnaceBlockEntity.chargeable(stack);
+        if (fuel == null && mold == null && !torch && !shovel && !chargeable) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (level.isClientSide()) {
+            return ItemInteractionResult.SUCCESS;
+        }
+        if (torch) {
+            if (furnace.ignite()) {
+                level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
+            } else if (!furnace.isLit()) {
+                say(player, "needs_fuel");
+                return ItemInteractionResult.CONSUME;
+            }
+        } else if (mold != null) {
+            if (!open) {
+                say(player, "lid_closed");
+                return ItemInteractionResult.CONSUME;
+            }
+            if (!furnace.crucible().molten(furnace.temperature())) {
+                say(player, "not_molten");
+                return ItemInteractionResult.CONSUME;
+            }
+            if (!furnace.canCast(mold)) {
+                say(player, "not_enough_metal");
+                return ItemInteractionResult.CONSUME;
+            }
+            ItemStack cast = furnace.cast(mold);
+            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            KnappingMenu.give(player, cast);
+            level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 0.7F, 1.2F);
+        } else if (shovel) {
+            if (!open) {
+                say(player, "lid_closed");
+                return ItemInteractionResult.CONSUME;
+            }
+            ItemStack slag = furnace.skim();
+            if (slag.isEmpty()) {
+                say(player, "nothing_to_skim");
+                return ItemInteractionResult.CONSUME;
+            }
+            stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+            KnappingMenu.give(player, slag);
+            level.playSound(null, pos, SoundEvents.GRAVEL_BREAK, SoundSource.BLOCKS, 0.7F, 0.8F);
+        } else if (fuel != null && !top) {
+            if (!furnace.addFuel(fuel)) {
+                say(player, "fuel_full");
+                return ItemInteractionResult.CONSUME;
+            }
+            stack.consume(1, player);
+            level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
+        } else if (chargeable && top) {
+            if (!open) {
+                say(player, "lid_closed");
+                return ItemInteractionResult.CONSUME;
+            }
+            ItemStack one = stack.copyWithCount(1);
+            if (!furnace.charge(one)) {
+                say(player, "crucible_full");
+                return ItemInteractionResult.CONSUME;
+            }
+            stack.consume(1, player);
+            if (TRTRItems.CastShape.ofTool(one) != null && !player.hasInfiniteMaterials()) {
+                KnappingMenu.give(player, new ItemStack(Items.STICK));
+            }
+            level.playSound(null, pos, SoundEvents.GRAVEL_PLACE, SoundSource.BLOCKS, 0.6F, 1.1F);
+        } else {
+            // Firewood on the mouth, or ore against the firebox: tell the player which side takes it.
+            say(player, top ? "fuel_goes_in_side" : "charge_goes_on_top");
+            return ItemInteractionResult.CONSUME;
+        }
+        player.displayClientMessage(furnace.status(), true);
+        return ItemInteractionResult.CONSUME;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (level.getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace) {
+            if (hit.getDirection() == Direction.UP) {
+                level.setBlock(pos, state.cycle(OPEN), 3);
+                level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.7F, state.getValue(OPEN) ? 0.8F : 1.1F);
+            }
+            player.displayClientMessage(furnace.status(), true);
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace) {
+            furnace.dropContents();
+        }
+        super.onRemove(state, level, pos, newState, moved);
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(LIT)) {
+            return;
+        }
+        Direction facing = state.getValue(FACING);
+        double x = pos.getX() + 0.5 + facing.getStepX() * 0.52 + (random.nextDouble() - 0.5) * 0.4 * Math.abs(facing.getStepZ());
+        double z = pos.getZ() + 0.5 + facing.getStepZ() * 0.52 + (random.nextDouble() - 0.5) * 0.4 * Math.abs(facing.getStepX());
+        level.addParticle(ParticleTypes.FLAME, x, pos.getY() + 0.2 + random.nextDouble() * 0.2, z, 0, 0, 0);
+        if (state.getValue(OPEN)) {
+            level.addParticle(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 0, 0.04, 0);
+        }
+        if (random.nextInt(8) == 0) {
+            level.playLocalSound(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, SoundEvents.FURNACE_FIRE_CRACKLE,
+                    SoundSource.BLOCKS, 0.8F, 1.0F, false);
+        }
+    }
+}
