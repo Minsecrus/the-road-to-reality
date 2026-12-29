@@ -3,7 +3,7 @@
 
   python scripts/preview_world_models.py                 every sheet of the world group
   python scripts/preview_world_models.py fluids life     only these sheets
-  python scripts/preview_world_models.py -o out.png pump[facing=up] item/pump valve[open=true,north=true]
+  python scripts/preview_world_models.py -o out.png pump[facing=up] gui/pump item/crystals valve[open=true,north=true]
   python scripts/preview_world_models.py --check         every model texture and block state model resolves
 
 Reads the block states, models and textures under src/main/resources and draws each block twice: from the
@@ -138,8 +138,8 @@ def view(back: bool) -> np.ndarray:
     return rotation('x', 28) @ rotation('y', yaw)
 
 
-def draw(parts, back: bool) -> Image.Image:
-    camera = view(back)
+def draw(parts, back: bool, camera=None, scale=SCALE, lift=(0, 0)) -> Image.Image:
+    camera = view(back) if camera is None else camera
     colour, depth = np.zeros((SIZE, SIZE, 4), np.float32), np.full((SIZE, SIZE), -1e9)
     late = []
     for value, x, y in parts:
@@ -152,7 +152,7 @@ def draw(parts, back: bool) -> Image.Image:
             late.append((blend, (camera @ points.T).T, uv, texture(name), light))
     late.sort(key=lambda entry: (entry[0], entry[1][:, 2].mean() if entry[0] else 0))
     for blend, points, uv, pixels, light in late:
-        screen = points[:, :2] * [SCALE, -SCALE] + SIZE / 2
+        screen = (points[:, :2] + lift) * [scale, -scale] + SIZE / 2
         p0, across, down = screen[0], screen[3] - screen[0], screen[1] - screen[0]
         det = across[0] * down[1] - across[1] * down[0]
         if abs(det) < 1e-6:
@@ -226,8 +226,22 @@ def parse(spec: str) -> tuple[str, dict]:
     return match[1], dict(pair.split('=') for pair in (match[2] or '').split(',') if pair)
 
 
+def slot(name: str) -> Image.Image:
+    """A block item the way the inventory draws it: the slot is 16 units wide."""
+    value = model('trtr:item/' + name)
+    shown = value.get('display', {}).get('gui', {'rotation': [30, 225, 0], 'scale': [0.625] * 3})
+    rx, ry, _ = shown.get('rotation', [0, 0, 0])
+    camera = rotation('x', rx) @ rotation('y', ry) * shown.get('scale', [1, 1, 1])[0]
+    img = Image.new('RGBA', (SIZE * 2, SIZE))
+    img.paste(draw([(value, 0, 0)], False, camera, SIZE / 16, tuple(shown.get('translation', [0, 0, 0])[:2])), (SIZE // 2, 0))
+    ImageDraw.Draw(img).rectangle((SIZE // 2, 0, SIZE // 2 + SIZE - 1, SIZE - 1), outline=(60, 66, 74, 255))
+    return img
+
+
 def tile(spec: str) -> Image.Image:
     name, state = parse(spec)
+    if name.startswith('gui/'):
+        return slot(name[4:])
     parts = parts_of(name, state)
     if name.startswith('item/') and 'elements' not in parts[0][0]:
         img = Image.new('RGBA', (SIZE * 2, SIZE))
@@ -330,6 +344,11 @@ SHEETS: dict[str, list[str]] = {
              'tanning_pit', 'hand_loom[facing=north,fill=0]', 'hand_loom[facing=north,fill=2]', 'hand_loom[facing=north,fill=4]',
              'oil_press[facing=north,fill=0]', 'oil_press[facing=north,fill=2]', 'oil_press[facing=north,fill=4]',
              'oil_lamp[lit=false]', 'oil_lamp[lit=true]', 'tallow_candle', 'barley[age=7]', 'flax[age=7]'],
+    'settlers_knowledge': ['storage_flag[facing=north]', 'gather_flag[facing=north]', 'field_flag[facing=north]', 'forest_flag[facing=north]',
+                           'heap_flag[facing=north]', 'market_stall[facing=north]', 'market_stall[facing=south]', 'assay_bench[facing=north]'],
+    'environment_geology': ['neutralization_pond', 'tailings_pond', 'sulfide_waste', 'slag_paving', 'slag_bricks', 'cassiterite_float',
+                            'galena_float', 'hematite_float', 'magnetite_float', 'item/cassiterite_float', 'item/galena_float',
+                            'item/hematite_float', 'item/magnetite_float', 'peat', 'bog_iron', 'copper_flower'],
 }
 
 

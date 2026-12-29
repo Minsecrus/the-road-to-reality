@@ -183,10 +183,10 @@ def multipart(name, parts):
 
 
 # Item display for things much smaller or lower than a block: larger in the slot and in the hand.
-def display(scale, lift=0.0, spin=225):
+def display(scale, lift=0.0, spin=225, shift=0.0):
     s = [round(scale * 0.625, 3)] * 3
     return {'display': {
-        'gui': {'rotation': [30, spin, 0], 'translation': [0, lift, 0], 'scale': s},
+        'gui': {'rotation': [30, spin, 0], 'translation': [shift, lift, 0], 'scale': s},
         'ground': {'translation': [0, 3, 0], 'scale': [round(0.25 * scale, 3)] * 3},
         'fixed': {'translation': [0, lift, 0], 'scale': [round(0.5 * scale, 3)] * 3},
         'thirdperson_righthand': {'rotation': [75, 45, 0], 'translation': [0, 2.5, 0], 'scale': [round(0.375 * scale, 3)] * 3},

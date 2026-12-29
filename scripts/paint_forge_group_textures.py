@@ -19,7 +19,7 @@ from random import Random
 from PIL import Image
 
 from paint_m2_textures import (
-    BOARD, CHARCOAL, COPPER, COPPER_AXE, COPPER_AXE_HEAD, COPPER_HOE, COPPER_HOE_HEAD, COPPER_KNIFE, COPPER_KNIFE_HEAD,
+    CHARCOAL, COPPER, COPPER_AXE, COPPER_AXE_HEAD, COPPER_HOE, COPPER_HOE_HEAD, COPPER_KNIFE, COPPER_KNIFE_HEAD,
     COPPER_PICKAXE, COPPER_PICKAXE_HEAD, COPPER_SHOVEL, COPPER_SHOVEL_HEAD, FIRE, FIRED_CLAY, FURNACE, ORE_CONCENTRATE,
     RAW_CLAY, ROPE, SPLIT_WOOD, STONEWARE, Palette, art, atlas, over, paint_bricks, paint_charcoal, pal, stamp,
 )
@@ -1440,71 +1440,6 @@ def paint_masonry_arch() -> Image.Image:
 
 
 # ---------------------------------------------------------------------------
-# Blocks: assay bench (14px tall: sides show rows 2-15)
-# ---------------------------------------------------------------------------
-
-BENCH = {**BOARD, **pal(k=(44, 30, 22), h=(255, 232, 136), l=(224, 180, 68), m=(166, 120, 38),
-                        w=(246, 232, 200), v=(192, 170, 130), X=(50, 38, 32), x=(30, 22, 20),
-                        G=(226, 244, 246), g=(160, 200, 208), y=(240, 212, 96), Y=(196, 158, 56),
-                        r=(216, 96, 80), R=(160, 56, 50), u=(110, 152, 226), U=(66, 98, 170),
-                        z=(38, 26, 20), Z=(56, 39, 28), i=(178, 184, 194), I=(118, 124, 136))}
-BENCH_TOP = art(
-    "aabaaaaabaaaaaab",
-    "bGgkGgkGgkGgkbbb",
-    "bgykgrkgukgYkbcb",
-    "bkkkkkkkkkkkkbbb",
-    "eedeeeeeedeeeeee",
-    "aahhhaaabaahhhaa",
-    "bhmmmlbhlbhmmmlb",
-    "bhmmmlhhllhmmmlb",
-    "blmmmmklmklmmmmk",
-    "bblllkkkkkblllkk",
-    "eeekkkeeeeeekkke",
-    "aabaaaabaakkkkaa",
-    "bbbcbbbbbkwwwvkb",
-    "bcbbbbcbbkwxXvkb",
-    "bbbbbbbbbkvXXvkc",
-    "eeeedeeeeekkkkee",
-)
-BENCH_SIDE = art(
-    "aabaaaaabaaaaaab",
-    "aabaaaaabaaaaaab",
-    "aaaabaaaaaabaaaa",
-    "bbcbbbbbbcbbbbcb",
-    "eeeeeeeeeeeeeeee",
-    "eabczzzzzzzzabce",
-    "eabcGzzzzzzzabce",
-    "eabcgzzGzzzzabce",
-    "eabcrRzgziiIabce",
-    "ebbcrRzuUziZabce",
-    "eabcrRzuUzIzabce",
-    "eabcyYzuUzIzabce",
-    "eabbaaaaaaaaabce",
-    "eabceeeeeeeeabce",
-    "eabcZZZZZZZZabce",
-    "eccdZZZZZZZZccde",
-)
-BENCH_BOTTOM = art(
-    "cddcccdccccdcddc",
-    "daabccccccccaabd",
-    "daabkcdccccdaabk",
-    "dbbckccccccdbbck",
-    "ekkkkeeeeeeeekkk",
-    "ccccccdccccccccc",
-    "cdccccccccddcccc",
-    "ccccdcccccccccdc",
-    "cccccccddccccccc",
-    "eeeeeeeeeeeeeeee",
-    "cccdcccccccdcccc",
-    "ccccccccdccccccc",
-    "daabcdccccccaabd",
-    "daabkcccdcccaabk",
-    "dbbckcccccccbbck",
-    "ekkkkeeeeeeeekkk",
-)
-
-
-# ---------------------------------------------------------------------------
 # Output
 # ---------------------------------------------------------------------------
 
@@ -1613,9 +1548,6 @@ def build_blocks() -> dict[str, Image.Image]:
         "timber_prop_side": paint(TIMBER, TIMBER_SIDE),
         "timber_prop_end": paint_timber_end(),
         "masonry_arch": paint_masonry_arch(),
-        "assay_bench_top": paint(BENCH, BENCH_TOP),
-        "assay_bench_side": paint(BENCH, BENCH_SIDE),
-        "assay_bench_bottom": paint(BENCH, BENCH_BOTTOM),
     }
 
 

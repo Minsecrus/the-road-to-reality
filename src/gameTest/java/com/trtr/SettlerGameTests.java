@@ -906,4 +906,27 @@ public class SettlerGameTests {
         civ(helper, 0);
         helper.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void theStallAndTheBenchFaceWhoeverPutsThemDown(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(4, 2, 4);
+        BlockPos absolute = helper.absolutePos(pos);
+        FakePlayer player = player(helper, "facing");
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
+        for (var block : List.of(SettlerModule.MARKET_STALL.get(), com.trtr.knowledge.KnowledgeModule.ASSAY_BENCH.get())) {
+            for (Direction looking : Direction.Plane.HORIZONTAL) {
+                player.setYRot(looking.toYRot());
+                ItemStack stack = new ItemStack(block);
+                player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+                BlockState placed = block.getStateForPlacement(new net.minecraft.world.item.context.BlockPlaceContext(
+                        helper.getLevel(), player, InteractionHand.MAIN_HAND, stack, hit));
+                helper.assertTrue(placed.getValue(com.trtr.life.FacingBlock.FACING) == looking.getOpposite(), block + " looking " + looking);
+            }
+        }
+        // the counter and the table are lower than a full block, so one can see over them
+        helper.assertFalse(SettlerModule.MARKET_STALL.get().defaultBlockState().isCollisionShapeFullBlock(helper.getLevel(), absolute), "stall");
+        helper.assertFalse(com.trtr.knowledge.KnowledgeModule.ASSAY_BENCH.get().defaultBlockState()
+                .isCollisionShapeFullBlock(helper.getLevel(), absolute), "bench");
+        helper.succeed();
+    }
 }

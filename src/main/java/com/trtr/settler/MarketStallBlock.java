@@ -1,5 +1,6 @@
 package com.trtr.settler;
 
+import com.trtr.life.FacingBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -9,18 +10,19 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * 集市摊位（docs/021 五）：显示本地价格。拿着东西右键看它的基准价值和本地价（不消耗）；
  * 空手右键看聚落概况。居民之间和玩家之间的挂单交易没有做。
  */
-public class MarketStallBlock extends Block {
+public class MarketStallBlock extends FacingBlock {
     public MarketStallBlock(Properties properties) {
-        super(properties);
+        super(properties, Shapes.or(box(0, 0, 0, 16, 10, 16), box(0, 10, 0, 1, 13, 1), box(15, 10, 0, 16, 13, 1),
+                box(0, 10, 15, 1, 15, 16), box(15, 10, 15, 16, 15, 16), box(0, 13, 0, 16, 16, 16)));
     }
 
     /** 这件东西在这里的报价；附近没有聚落返回 null。 */

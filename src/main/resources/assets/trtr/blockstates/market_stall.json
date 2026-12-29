@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "trtr:block/market_stall"
+    },
+    "facing=east": {
+      "model": "trtr:block/market_stall",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/market_stall",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/market_stall",
+      "y": 270
     }
   }
 }

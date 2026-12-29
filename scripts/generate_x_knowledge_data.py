@@ -1,13 +1,14 @@
 """Knowledge module (docs/022 信息、仪器与引导): instruments, assay bench, notebook, advancement tree.
 
 Recipes, models, loot, tags, translations and the eight advancement pages under
-data/trtr/advancement/trtr/<page>/<node>.json. Textures are not painted here; every texture path these
-models reference is listed in scripts/texture_requests/knowledge.md.
+data/trtr/advancement/trtr/<page>/<node>.json. Textures: paint_forge_group_textures.py (items),
+paint_upgrade_world_textures.py (assay bench).
 
 Advancement nodes: a node whose criteria is None uses the custom trigger trtr:milestone with the id
 "<page>/<node>"; code awards it with Milestones.award(player, "<page>/<node>").
 """
-from trtr_gen import FACES, block_item_model, drops_self, ident, item_model, lang, shaped, shapeless, tag, unlock, write
+from trtr_gen import drops_self, ident, item_model, lang, shaped, shapeless, tag, unlock, write
+from world_model_kit import block_item, block_model, cuboid, facing_state
 
 # ---- recipes. Instruments whose materials do not exist yet (glass, brass, mercury, nitric acid) have none:
 # touchstone, balance, hydrometer, litmus_paper, mercury_thermometer, pyrometer, assay_reagent.
@@ -28,15 +29,33 @@ INSTRUMENTS = ['sample_bars', 'touchstone', 'blowpipe_kit', 'flame_test_wire', '
                'hydrometer', 'litmus_paper', 'mercury_thermometer', 'pyrometer']
 for name in INSTRUMENTS + ['pyrometric_cone', 'assay_reagent', 'assay_slip', 'notebook']:
     item_model(name)
-write('assets/trtr/models/block/assay_bench.json', {
-    'parent': 'minecraft:block/block',
-    'textures': {'particle': 'trtr:block/assay_bench_side', 'side': 'trtr:block/assay_bench_side',
-                 'top': 'trtr:block/assay_bench_top', 'bottom': 'trtr:block/assay_bench_bottom'},
-    'elements': [{'from': [0, 0, 0], 'to': [16, 14, 16], 'faces': {
-        face: {'texture': '#top' if face == 'up' else '#bottom' if face == 'down' else '#side',
-               **({'cullface': 'down'} if face == 'down' else {})} for face in FACES}}]})
-write('assets/trtr/blockstates/assay_bench.json', {'variants': {'': {'model': 'trtr:block/assay_bench'}}})
-block_item_model('assay_bench')
+# Assay bench: a table with a drawer cabinet (front north), a pan balance, a cupel on its tile and three reagent bottles.
+BRASS = {'all': [0, 0, 8, 1]}
+
+
+def pan(x):
+    return [cuboid([x, 12, 8.5], [x + 3, 12.5, 11.5], 'part', uv={'side': [0, 2, 3, 3], 'end': [0, 4, 4, 8]}),
+            *[cuboid([x + dx, 12.5, 9.9], [x + dx + 0.3, 15, 10.2], 'part', uv={'all': [0, 1, 1, 2]}) for dx in (0.4, 2.3)]]
+
+
+def bottle(x, z, u, v):
+    glass = {'side': [u, v, u + 4, v + 8], 'end': [u + 1, v + 2, u + 3, v + 4]}
+    return [cuboid([x, 11, z], [x + 2, 13.5, z + 2], 'part', uv=glass), cuboid([x + 0.5, 13.5, z + 0.5], [x + 1.5, 14.5, z + 1.5], 'part', uv=glass),
+            cuboid([x + 0.4, 14.5, z + 0.4], [x + 1.6, 15.2, z + 1.6], 'part', uv={'all': [12, 8, 14, 10]})]
+
+
+BENCH = [cuboid([0, 10, 0], [16, 11, 16], {'end': 'top', 'side': 'top'}), cuboid([1, 1, 1], [6, 10, 15], {'north': 'front', 'side': 'side', 'down': 'side'}),
+         *[cuboid([x, 0, z], [x + 1, 1, z + 1], 'side') for x in (1, 5) for z in (1, 14)], *[cuboid([13, 0, z], [15, 10, z + 2], 'side') for z in (1, 13)],
+         cuboid([6, 3, 2], [14, 4, 14], 'top'), *[cuboid([13.5, 8, 3], [14.5, 10, 13], 'side')],
+         cuboid([2.5, 11, 8], [8.5, 11.5, 12], 'part', uv=BRASS), cuboid([5, 11.5, 9.5], [6, 15.5, 10.5], 'part', uv={'side': [0, 0, 1, 4]}),
+         cuboid([1, 15, 9.75], [10, 15.6, 10.35], 'part', uv=BRASS), *pan(0.5), *pan(7.5),
+         *[box for (x, z), (u, v) in zip([(11, 12), (13.5, 11.5), (13.2, 8.5)], [(8, 0), (12, 0), (8, 8)]) for box in bottle(x, z, u, v)],
+         cuboid([10.5, 11, 2], [14.5, 11.4, 6], 'part', uv={'all': [12, 12, 16, 16]}), cuboid([11.5, 11.4, 3], [13.5, 12.4, 5], 'part', uv={'side': [4, 6, 8, 8], 'end': [4, 4, 8, 8]}),
+         cuboid([2, 11, 1.5], [7, 11.1, 6.5], 'part', uv={'up': [0, 8, 8, 16], 'side': [0, 15, 8, 16]}),
+         cuboid([8, 4, 5], [11, 7, 8], 'part', uv={'side': [4, 6, 8, 8], 'end': [4, 4, 8, 8]}), cuboid([8, 4, 9.5], [10, 6, 11.5], 'part', uv={'side': [4, 6, 8, 8], 'end': [4, 4, 8, 8]})]
+block_model('assay_bench', BENCH, {'side': 'assay_bench_side', 'front': 'assay_bench_front', 'top': 'assay_bench_top', 'part': 'assay_bench_parts'})
+facing_state('assay_bench')
+block_item('assay_bench')
 drops_self('assay_bench')
 tag('block', 'mineable/axe', ['trtr:assay_bench'], 'minecraft')
 

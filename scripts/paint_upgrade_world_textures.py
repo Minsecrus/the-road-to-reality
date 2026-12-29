@@ -23,7 +23,7 @@ from collections.abc import Callable
 from PIL import Image
 
 from paint_life_textures import (
-    BARK, CANDLE, CLOTH as LINEN, EARTH, LAMP, OVEN, OVEN_GLOW, TIMBER, TROUGH, VAT, WITHE, mottle,
+    BARK, CANDLE, CLOTH as LINEN, EARTH, LAMP, OVEN, OVEN_GLOW, TIMBER, TROUGH, VAT, WITHE, mottle, outline,
 )
 from paint_m2_textures import (
     COPPER, FIRED_CLAY, GRASS, HIDE, RAW_CLAY, ROPE, SPLIT_WOOD,
@@ -33,6 +33,7 @@ from paint_power_group_textures import (
     ASH_GLAZE, BRASS, BROWN_GLAZE, CAST_IRON, CLOTH, DARK_OAK, GREY_WARE, IRON, LEAD, LYE_WOOD, OAK, PALE_OAK,
     REDSTONE, RED_WARE, SALT_GLAZE, WET_OAK, dots, mix, per_pixel, planks, riveted, soot_over, step, ware,
 )
+from paint_settlement_group_textures import CAKE, FLAGS, MARK, MARKS_7, OLD_OAK, pond_side
 from paint_textures import BLOCK, CLEAR, ITEM, K, PREVIEW, STONE, paint, save
 
 RGBA = tuple[int, int, int, int]
@@ -1002,11 +1003,167 @@ def build_life() -> dict[str, Image.Image]:
 
 
 # ---------------------------------------------------------------------------
+# Settlers: banners, market stall
+# ---------------------------------------------------------------------------
+
+def paint_banner(kind: str) -> Image.Image:
+    """Cloth on columns 2-13, rows 1-13, cut to a swallowtail; the mark is a charcoal-lined 9 x 9 in the middle."""
+    cloth, rng = FLAGS[kind], random.Random(f"{kind}_banner")
+    tail = (13, 13, 12, 12, 11, 10, 10, 11, 12, 12, 13, 13)
+    folds = {2: -1, 3: 0, 6: 1, 7: 0, 11: 1, 12: 0, 13: 1}
+
+    def tone(x: int, y: int) -> RGBA:
+        if not 2 <= x <= 13 or not 1 <= y <= tail[x - 2]:
+            return CLEAR
+        if y == tail[x - 2]:
+            return cloth["4"]
+        key = 2 + folds.get(x, 0) * (y % 3 != 0) + (y == 1) - ((x + y) % 2 and rng.random() < 0.25)
+        return cloth[str(max(1, min(4, int(key))))]
+    img = per_pixel(tone)
+    stamp(img, MARK, MARKS_7[kind], 4, 3)
+    return img
+
+
+# market_stall_goods: 0,0 8x8 apples; 8,0 8x8 sack; 0,8 8x8 crate; 8,8 8x8 rolled cloth end and side
+GOODS = {**PALE_OAK, **pal(r=(206, 60, 44), R=(168, 38, 34), o=(238, 120, 88), l=(110, 150, 60), _1=(214, 190, 140), _2=(190, 162, 110), _3=(156, 128, 82), _4=(116, 92, 58),
+                           u=(108, 142, 176), U=(78, 108, 144), w=(196, 214, 226), x=(52, 74, 104))}
+GOODS_SHEET = art(
+    "orRorRor11212123", "rRRrrRrR12222233", "RlrRoRRl12122323", "orRrrRor21222334", "rRRRlrRR12232233", "RorRorRr21223234", "lrRRrRRo22323334", "RRlRRRRR33343444",
+    "aaaaaaaauuwuuuuU", "bbcbbbcbuwwwuuUU", "ddddddddwwxwwuUu", "aabaaaaauwwwuuuU", "bcbbbcbbuuwuuUuU", "eeeeeeeeUuuuUuUU", "aaabaaaaUUuUuUUx", "bbbcbbcbxUUxUxxx")
+STALL_FRONT = art(
+    "", "", "", "", "", "", "", "",
+    "...kkkkkkkkkk...", "...kwKKwKwwKk...", "...kKKKKKKKKk...", "...kwwKKwKKKk...", "...kKKwKKwwKk...", "...kkkkkkkkkk...", "", "")
+
+
+def paint_stall() -> dict[str, Image.Image]:
+    front = planks(OLD_OAK, 8, "market_stall_counter", shift=3)
+    front = over(front, {"k": OAK["e"], "K": (54, 56, 58, 255), "w": (212, 212, 204, 255)}, STALL_FRONT)
+    awning = per_pixel(lambda x, y: (200, 72, 58, 255) if x % 8 < 4 and y < 2 else (176, 52, 44, 255) if x % 8 < 4 else CLOTH["1" if y < 2 else "2"])
+    px = awning.load()
+    for x in range(16):
+        for y in range(16):
+            if y > 3 or y == 3 and x % 4 in (0, 3):
+                px[x, y] = CLEAR
+            elif y == 3 or y == 2 and x % 4 in (0, 3):
+                px[x, y] = (120, 30, 30, 255) if x % 8 < 4 else CLOTH["4"]
+    return {"market_stall_front": front, "market_stall_valance": awning, "market_stall_goods": paint(GOODS, GOODS_SHEET)}
+
+
+def build_settlers() -> dict[str, Image.Image]:
+    return {**{f"{kind}_flag": paint_banner(kind) for kind in FLAGS}, **paint_stall()}
+
+
+# ---------------------------------------------------------------------------
+# Environment: ponds, waste
+# ---------------------------------------------------------------------------
+
+def paint_environment() -> dict[str, Image.Image]:
+    inner = soot_over(pond_side(), lambda x, y: 0.34 + 0.05 * (y > 2))
+    rng = random.Random("lime_heap")
+    lime = pal(_1=(252, 251, 246), _2=(234, 232, 224), _3=(208, 205, 195), _4=(178, 174, 164))
+    heap = per_pixel(lambda x, y: lime[rng.choice("1112223" if (x + y) % 5 else "3344")])
+    slurry = pal(a=(150, 166, 168), b=(120, 138, 142), c=(98, 114, 120), d=(80, 94, 100))
+    rng = random.Random("tailings_water")
+    water = per_pixel(lambda x, y: slurry["a" if (x + 3 * y) % 13 == 0 else rng.choice("bbbccd")])
+    # sulfide cake crusted over: a pale skin with yellow bloom, cracked where it dried
+    rng = random.Random("sulfide_top")
+    skin = per_pixel(lambda x, y: CAKE[rng.choice("111222")])
+    cracks = art("....3......4....", "...34.....34....", "33334....3343...", "....4333334.4333", ".....4...4...4..", "....34...4....4.", "...34.....4....4", "3334......34....",
+                 "...43......43333", "...4.4....4.....", "..34..433334....", "334....4...43...", "...4...34....433", "...43...4....4..", "....4...34..34..", "....34...4334...")
+    skin = over(skin, CAKE, cracks)
+    skin = dots(skin, CAKE, {"y": ((2, 1), (7, 5), (13, 2), (11, 9), (1, 9), (6, 13), (14, 13)), "Y": ((3, 1), (7, 6), (12, 9), (6, 14))})
+    # paving: trodden slag over a bed of gravel and earth
+    rng = random.Random("slag_bed")
+    bed = pal(a=(146, 136, 122), b=(120, 110, 98), c=(98, 86, 74), d=(74, 62, 52), s=(104, 106, 114), t=(60, 60, 67), u=(42, 42, 48))
+    lip = [rng.choice((4, 5, 5, 6)) for _ in range(16)]
+    side = per_pixel(lambda x, y: bed[rng.choice("sttttu")] if y < lip[x] else bed["d"] if y == lip[x] else bed[rng.choice("abbbccd")])
+    return {"pond_inner": inner, "neutralization_pond_lime": heap, "tailings_pond_water": water, "sulfide_waste_top": skin, "slag_paving_side": side}
+
+
+# ---------------------------------------------------------------------------
+# Knowledge: assay bench. Parts: 0,0 8x4 brass; 0,4 4x4 pan; 4,4 4x4 cupel; 8,0 4x8 red bottle; 12,0 4x8 blue bottle;
+# 8,8 4x8 yellow bottle; 0,8 8x8 paper; 12,8 4x4 cork; 12,12 4x4 fireclay tile
+# ---------------------------------------------------------------------------
+
+BENCH = {**OAK, **{"B": BRASS["B"], "G": BRASS["G"], "g": BRASS["g"], "q": BRASS["q"]}, "K": (40, 28, 20, 255), "h": (238, 224, 186, 255), "H": (208, 188, 146, 255),
+         **pal(_1=(250, 246, 234), _2=(226, 218, 200), _3=(188, 176, 156), _4=(140, 126, 110), x=(74, 66, 60),
+               r=(222, 96, 80), R=(168, 54, 48), s=(248, 190, 176), u=(120, 164, 230), U=(70, 104, 176), v=(200, 222, 248),
+               y=(240, 208, 96), Y=(190, 146, 48), z=(252, 240, 184), p=(180, 132, 84), P=(136, 92, 56))}
+BENCH_PARTS = art(
+    "BBGBBGBGsrrRvuuU", "GgGggGggsrrRvuuU", "gqggqggqsrrRvuuU", "qqqqqqqqrrRRuuUU", "BGGg1223rsrRuvuU", "GqqG2x43rrRRuuUU", "GqqG24x3rRRRuUUU", "gGGq3334RRRRUUUU",
+    "11112111zyyYpppP", "1xx1x212zyyYppPP", "11111112zyyYpPPP", "1x1xx112yyYYPPPP", "11111122yzyY2232", "1xxx1x12yyYY2323", "11111222yYYY3233", "22222222YYYY3334")
+DRAWERS = art(
+    "", "",
+    ".KKKKK..........", ".KabbK..........", ".KbGcK..........", ".KcddK..........", ".KKKKK..........", ".KabbK..........", ".KbGcK..........", ".KcddK..........",
+    ".KKKKK..........", ".KabbK..........", ".KbGcK..........", ".KcddK..........", ".KKKKK..........", "")
+
+
+def paint_bench() -> dict[str, Image.Image]:
+    top = planks(OAK, 8, "assay_bench")
+    stain = {"s": OAK["d"], "S": OAK["e"], "w": mix(OAK["a"], (250, 246, 234, 255), 0.4)}
+    top = over(top, stain, art("", "", "..........ss....", ".........s..s...", ".........s..s...", "..........ss....", "", "....w...........", "...www..........", "....w.......S...", "...........SSS..", "............S...", "", "", "", ""))
+    side = step(planks(OAK, 8, "assay_side", vertical=True), OAK, WOOD_KEYS, lambda x, y: (y == 15) + (y == 6))
+    front = over(side.transpose(Image.Transpose.FLIP_LEFT_RIGHT), BENCH, DRAWERS).transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+    return {"assay_bench_top": top, "assay_bench_side": side, "assay_bench_front": front, "assay_bench_parts": paint(BENCH, BENCH_PARTS)}
+
+
+# ---------------------------------------------------------------------------
+# Geology: float stones as items, turf and bog-iron faces
+# ---------------------------------------------------------------------------
+
+FLOAT_ITEMS = {
+    # quartz cobble with stubby brown-black tin crystals
+    "cassiterite_float": (pal(a=(250, 249, 247), b=(228, 226, 222), c=(204, 201, 198), d=(168, 165, 164), e=(126, 122, 122),
+                              t=(142, 98, 60), T=(82, 52, 34), u=(44, 28, 22)), art(
+        "", "", "......aab.......", "....aabbbbc.....", "...aabtTbbccd...", "..aabtTTubbccd..", "..abbTTuubbccd..", ".aabbbuubbtTcdd.", ".abbbbbbbtTTudd.",
+        ".bbtTbbbbTuuude.", ".bbTuubbbbuucde.", ".ccuubbbccccdde.", "..cccccccdddee..", "...ddddddeeee...", "", "")),
+    # galena: stepped cubes, bright cleavage faces
+    "galena_float": (pal(w=(236, 241, 250), a=(190, 198, 214), b=(146, 154, 174), c=(106, 113, 134), d=(72, 77, 96), e=(46, 49, 64)), art(
+        "", "", ".....wwwww......", ".....waaab......", "..wwwwaaabbb....", "..waabaaabccc...", "..waabbbbbcddd..", "..waabcccccwwwd.", ".wwbbbccddwaace",
+        ".wabccddddwabce", ".wabcdwwwdwbbce", ".abbcdwaacbccde", "..bccdwabbcddee.", "...ddddbccdeee..", "......dddeee....", "")),
+    # hematite: kidney lumps, dark red with a scratched blood-red streak
+    "hematite_float": (pal(a=(200, 122, 110), b=(158, 72, 64), c=(120, 44, 42), d=(84, 29, 31), e=(54, 20, 24), r=(226, 58, 46), R=(182, 36, 34)), art(
+        "", "", "", "....aabb........", "...aabbbc.aab...", "..aabbbccaabbc..", "..abbccccabbbcd.", ".abbbccdcbbccdd.", ".abbrccddbccdde.", ".bbrRccdddcddee",
+        ".bbRccdaabbddee", ".bccccaabbccdee.", "..ccddabbccddee.", "...dddbbcddeee..", ".....eeeeeee....", "")),
+    # magnetite: black, sharp-edged, with metallic glints and a rust stain
+    "magnetite_float": (pal(w=(176, 186, 204, ), a=(124, 132, 148), b=(82, 88, 102), c=(56, 60, 72), d=(36, 38, 48), e=(20, 21, 28), r=(140, 84, 46), R=(96, 56, 34)), art(
+        "", "", "........aa......", "......aabbc.....", "....waabbbcc....", "...wabbbbccdd...", "...abbbbcccddd..", "..aabbrccccdddd.", "..abbrRcawcddd.",
+        ".aabbbRcabccdde", ".abbbcccbccddde", ".bbccccccccddee.", "..bccccddddddee.", "...cddddddeeee..", ".....eeeeee.....", "")),
+}
+
+
+def paint_float_item(palette: Palette, lines: tuple[str, ...]) -> Image.Image:
+    return outline(paint(palette, lines))
+
+
+def build_geology_items() -> dict[str, Image.Image]:
+    return {name: paint_float_item(palette, lines) for name, (palette, lines) in FLOAT_ITEMS.items()}
+
+
+def build_geology() -> dict[str, Image.Image]:
+    """Turf: living sphagnum over the peat. Bog iron: the crust is a hand thick, wet peaty mud below it."""
+    moss = pal(a=(150, 150, 76), b=(120, 124, 58), c=(92, 96, 46), d=(66, 66, 36), r=(142, 74, 52), R=(104, 52, 40), k=(46, 32, 22), f=(148, 116, 68))
+    turf = mottle(moss, "c", "sphagnum", (("b", 22, 2, 1), ("d", 16, 2, 1), ("a", 12, 1, 1), ("k", 9, 2, 1), ("r", 7, 1, 1), ("R", 6, 2, 1), ("f", 6, 1, 2), ("k", 4, 3, 2)))
+    rng = random.Random("bog_iron_side")
+    rust = pal(a=(198, 140, 66), b=(166, 108, 48), c=(131, 80, 38), d=(94, 58, 32), m=(77, 62, 48), n=(62, 49, 38), o=(48, 37, 29), s=(110, 72, 42))
+    foot = [8, 9, 9, 10, 9, 8, 7, 7, 8, 9, 10, 11, 10, 9, 8, 8]
+    knob = [0, 1, 2, 3, 1, 0, 2, 3]
+
+    def crust(x: int, y: int) -> RGBA:
+        if y >= foot[x]:
+            return rust["o" if y == foot[x] else "s" if rng.random() < 0.07 else rng.choice("mnnno")]
+        shade = knob[(x + (y // 4) * 3) % 8] + (y % 4 == 3) * 2 - (y % 4 == 0)
+        return rust["abcd"[max(0, min(3, shade))]]
+    return {"peat_top": turf, "bog_iron_side": per_pixel(crust)}
+
+
+# ---------------------------------------------------------------------------
 # Output
 # ---------------------------------------------------------------------------
 
-BLOCKS = {"fluids": build_fluids, "life": build_life}
-ITEMS: dict[str, Callable[[], dict[str, Image.Image]]] = {}
+BLOCKS = {"fluids": build_fluids, "life": build_life, "settlers": build_settlers, "environment": paint_environment,
+          "knowledge": paint_bench, "geology": build_geology}
+ITEMS = {"geology": build_geology_items}
 
 
 def main() -> None:
