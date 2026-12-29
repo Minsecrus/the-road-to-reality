@@ -1,5 +1,6 @@
 package com.trtr.ironworks;
 
+import com.trtr.block.FacingShapes;
 import java.util.function.BiFunction;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,6 +10,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -21,6 +23,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 本模块里不走机械网络、也不是炉窑核心的设备共用的方块：朝向 + LIT，操作交给 {@link Device}。
@@ -32,9 +36,13 @@ public class DeviceBlock extends Block implements EntityBlock {
 
     private final BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory;
     private final boolean ticking;
+    private final FacingShapes shape;
 
-    public DeviceBlock(Properties properties, BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory, boolean ticking) {
+    /** north：朝北时的轮廓。 */
+    public DeviceBlock(Properties properties, VoxelShape north, BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory,
+            boolean ticking) {
         super(properties);
+        this.shape = FacingShapes.of(north);
         this.factory = factory;
         this.ticking = ticking;
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
@@ -48,6 +56,11 @@ public class DeviceBlock extends Block implements EntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shape.get(state.getValue(FACING));
     }
 
     @Override

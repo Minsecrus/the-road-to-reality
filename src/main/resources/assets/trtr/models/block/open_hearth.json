@@ -1,8 +1,46 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "trtr:block/open_hearth_top",
-    "side": "trtr:block/open_hearth_side",
-    "front": "trtr:block/open_hearth_front"
-  }
+    "particle": "trtr:block/open_hearth_side",
+    "open_hearth_side": "trtr:block/open_hearth_side",
+    "silica_soot": "trtr:block/fire/silica_soot",
+    "open_hearth_top": "trtr:block/open_hearth_top",
+    "open_hearth_front": "trtr:block/open_hearth_front",
+    "wrought_iron": "trtr:block/fire/wrought_iron",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 16, 16], "faces": {"west": {"texture": "#open_hearth_side", "cullface": "west"}}},
+    {"from": [5, 5, 0], "to": [5, 10, 2], "faces": {"west": {"texture": "#silica_soot"}}},
+    {"from": [10, 5, 0], "to": [10, 10, 2], "faces": {"west": {"texture": "#silica_soot"}}},
+    {"from": [15, 5, 0], "to": [15, 10, 2], "faces": {"west": {"texture": "#silica_soot"}}},
+    {"from": [1, 5, 0], "to": [1, 10, 2], "faces": {"east": {"texture": "#silica_soot"}}},
+    {"from": [6, 5, 0], "to": [6, 10, 2], "faces": {"east": {"texture": "#silica_soot"}}},
+    {"from": [11, 5, 0], "to": [11, 10, 2], "faces": {"east": {"texture": "#silica_soot"}}},
+    {"from": [16, 0, 0], "to": [16, 16, 16], "faces": {"east": {"texture": "#open_hearth_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#open_hearth_side", "cullface": "down"}}},
+    {"from": [1, 10, 0], "to": [5, 10, 2], "faces": {"down": {"texture": "#silica_soot"}}},
+    {"from": [6, 10, 0], "to": [10, 10, 2], "faces": {"down": {"texture": "#silica_soot"}}},
+    {"from": [11, 10, 0], "to": [15, 10, 2], "faces": {"down": {"texture": "#silica_soot"}}},
+    {"from": [1, 5, 0], "to": [5, 5, 2], "faces": {"up": {"texture": "#silica_soot"}}},
+    {"from": [6, 5, 0], "to": [10, 5, 2], "faces": {"up": {"texture": "#silica_soot"}}},
+    {"from": [11, 5, 0], "to": [15, 5, 2], "faces": {"up": {"texture": "#silica_soot"}}},
+    {"from": [0, 16, 0], "to": [16, 16, 16], "faces": {"up": {"texture": "#open_hearth_top", "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 5, 0], "faces": {"north": {"texture": "#open_hearth_front", "cullface": "north"}}},
+    {"from": [0, 5, 0], "to": [1, 16, 0], "faces": {"north": {"texture": "#open_hearth_front", "cullface": "north"}}},
+    {"from": [5, 5, 0], "to": [6, 16, 0], "faces": {"north": {"texture": "#open_hearth_front", "cullface": "north"}}},
+    {"from": [10, 5, 0], "to": [11, 16, 0], "faces": {"north": {"texture": "#open_hearth_front", "cullface": "north"}}},
+    {"from": [15, 5, 0], "to": [16, 16, 0], "faces": {"north": {"texture": "#open_hearth_front", "cullface": "north"}}},
+    {"from": [1, 10, 0], "to": [5, 16, 0], "faces": {"north": {"texture": "#open_hearth_front", "cullface": "north"}}},
+    {"from": [6, 10, 0], "to": [10, 16, 0], "faces": {"north": {"texture": "#open_hearth_front", "cullface": "north"}}},
+    {"from": [11, 10, 0], "to": [15, 16, 0], "faces": {"north": {"texture": "#open_hearth_front", "cullface": "north"}}},
+    {"from": [1, 5, 2], "to": [5, 10, 2], "faces": {"north": {"texture": "#open_hearth_front"}}},
+    {"from": [6, 5, 2], "to": [10, 10, 2], "faces": {"north": {"texture": "#open_hearth_front"}}},
+    {"from": [11, 5, 2], "to": [15, 10, 2], "faces": {"north": {"texture": "#open_hearth_front"}}},
+    {"from": [0, 0, 16], "to": [16, 16, 16], "faces": {"south": {"texture": "#open_hearth_side", "cullface": "south"}}},
+    {"from": [0, 3.5, -1], "to": [16, 4.5, 0], "faces": {"north": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron", "uv": [0, 11.5, 1, 12.5], "cullface": "east"}, "west": {"texture": "#wrought_iron", "uv": [15, 11.5, 16, 12.5], "cullface": "west"}, "up": {"texture": "#wrought_iron", "uv": [0, 15, 16, 16]}, "down": {"texture": "#wrought_iron", "uv": [0, 0, 16, 1]}}},
+    {"from": [0, 11, -0.5], "to": [16, 12, 0], "faces": {"north": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron", "uv": [0, 4, 0.5, 5], "cullface": "east"}, "west": {"texture": "#wrought_iron", "uv": [15.5, 4, 16, 5], "cullface": "west"}, "up": {"texture": "#wrought_iron", "uv": [0, 15.5, 16, 16]}, "down": {"texture": "#wrought_iron", "uv": [0, 0, 16, 0.5]}}},
+    {"from": [5, 4.5, -0.5], "to": [6, 11, 0], "faces": {"north": {"texture": "#trim", "uv": [8, 0, 9, 4]}, "east": {"texture": "#trim", "uv": [8, 0, 8.5, 4]}, "west": {"texture": "#trim", "uv": [8, 0, 8.5, 4]}}},
+    {"from": [10, 4.5, -0.5], "to": [11, 11, 0], "faces": {"north": {"texture": "#trim", "uv": [8, 0, 9, 4]}, "east": {"texture": "#trim", "uv": [8, 0, 8.5, 4]}, "west": {"texture": "#trim", "uv": [8, 0, 8.5, 4]}}}
+  ]
 }

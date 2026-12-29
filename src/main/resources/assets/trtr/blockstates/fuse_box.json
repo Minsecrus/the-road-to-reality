@@ -1,7 +1,34 @@
 {
   "variants": {
-    "": {
+    "facing=north,open=false": {
       "model": "trtr:block/fuse_box"
+    },
+    "facing=east,open=false": {
+      "model": "trtr:block/fuse_box",
+      "y": 90
+    },
+    "facing=south,open=false": {
+      "model": "trtr:block/fuse_box",
+      "y": 180
+    },
+    "facing=west,open=false": {
+      "model": "trtr:block/fuse_box",
+      "y": 270
+    },
+    "facing=north,open=true": {
+      "model": "trtr:block/fuse_box_blown"
+    },
+    "facing=east,open=true": {
+      "model": "trtr:block/fuse_box_blown",
+      "y": 90
+    },
+    "facing=south,open=true": {
+      "model": "trtr:block/fuse_box_blown",
+      "y": 180
+    },
+    "facing=west,open=true": {
+      "model": "trtr:block/fuse_box_blown",
+      "y": 270
     }
   }
 }

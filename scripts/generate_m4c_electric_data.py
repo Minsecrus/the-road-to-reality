@@ -2,58 +2,27 @@
 electric furnaces, telegraph and lamps.
 
 Recipes, models, loot, tags and translations of the `electric` module (com.trtr.electric).
-Every model references one texture, trtr:block/<id> or trtr:item/<id>; see texture_requests/electric.md.
+The block models (geometry, faces, states) are in electric_models.py, their textures in paint_electric_machine_textures.py.
 """
 import json
 
-from trtr_gen import ROOT, block_item_model, block_loot, drops_self, item_model, shaped, shapeless, tag, write
+import electric_models
+from trtr_gen import (
+    PRODUCT_FORMS, ROOT, block_loot, drops_self, item_model, layered_item_model, product_item_model, shaped, shapeless, tag, write,
+)
 
 SURVIVES = [{'condition': 'minecraft:survives_explosion'}]
 
-
-def element(start, end):
-    return {'from': start, 'to': end,
-            'faces': {face: {'texture': '#all'} for face in ['north', 'south', 'east', 'west', 'up', 'down']}}
-
-
-def block_model(name, elements):
-    if elements is None:
-        write(f'assets/trtr/models/block/{name}.json', {
-            'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}})
-    else:
-        write(f'assets/trtr/models/block/{name}.json', {
-            'parent': 'minecraft:block/block',
-            'textures': {'all': f'trtr:block/{name}', 'particle': f'trtr:block/{name}'}, 'elements': elements})
-
-
-WIRE = [element([7, 7, 0], [9, 9, 16]), element([0, 7, 7], [16, 9, 9]), element([7, 0, 7], [9, 16, 9]),
-        element([6, 0, 6], [10, 4, 10])]
-BAR = [element([5, 6, 0], [11, 10, 16]), element([0, 6, 5], [16, 10, 11]), element([6, 0, 6], [10, 6, 10])]
-LOW = [element([1, 0, 1], [15, 12, 15])]
-LAMP = [element([6, 0, 6], [10, 4, 10]), element([4, 4, 4], [12, 13, 12])]
-# name -> model elements (None for a full cube)
-BLOCKS = {
-    'overhead_wire': WIRE, 'busbar': BAR,
-    'knife_switch': LOW + [element([7, 12, 3], [9, 15, 13])], 'fuse_box': LOW + [element([6, 12, 6], [10, 14, 10])],
-    'ammeter': LOW, 'voltmeter': LOW,
-    'voltaic_pile': [element([4, 0, 4], [12, 12, 12]), element([3, 0, 3], [13, 2, 13])],
-    'daniell_cell': [element([3, 0, 3], [13, 12, 13]), element([7, 12, 7], [9, 14, 9])],
-    'lead_acid_battery': None, 'dynamo': None, 'electric_motor': None, 'water_turbine': None,
-    'copper_refining_cell': None, 'zinc_electrowinning_cell': None, 'water_electrolyser': None, 'diaphragm_cell': None,
-    'mercury_cell': None, 'downs_cell': None, 'magnesium_cell': None, 'hall_heroult_cell': None, 'plating_bath': None,
-    'resistance_furnace': None, 'arc_furnace': None,
-    'telegraph': LOW + [element([6, 12, 4], [10, 13, 12])],
-    'incandescent_lamp': LAMP, 'arc_lamp': LAMP,
-}
+BLOCKS = ['overhead_wire', 'busbar', 'knife_switch', 'fuse_box', 'ammeter', 'voltmeter', 'voltaic_pile', 'daniell_cell',
+          'lead_acid_battery', 'dynamo', 'electric_motor', 'water_turbine', 'copper_refining_cell', 'zinc_electrowinning_cell',
+          'water_electrolyser', 'diaphragm_cell', 'mercury_cell', 'downs_cell', 'magnesium_cell', 'hall_heroult_cell', 'plating_bath',
+          'resistance_furnace', 'arc_furnace', 'telegraph', 'incandescent_lamp', 'arc_lamp']
 CARRIES_METAL = ['overhead_wire', 'busbar']
-ITEMS = ['metal_button', 'anode_slime', 'porcelain_insulator', 'draw_plate', 'fuse_link', 'green_electrode',
+ITEMS = ['anode_slime', 'porcelain_insulator', 'draw_plate', 'fuse_link', 'green_electrode',
          'graphite_electrode', 'ground_bearing']
 
-for name, elements in BLOCKS.items():
-    block_model(name, elements)
-    # One model for every facing: the models are symmetric boxes.
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
-    block_item_model(name)
+electric_models.emit(BLOCKS)
+for name in BLOCKS:
     tag('block', 'mineable/pickaxe', [f'trtr:{name}'], 'minecraft')
     if name in CARRIES_METAL:
         block_loot(name, [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
@@ -64,6 +33,10 @@ for name, elements in BLOCKS.items():
         drops_self(name)
 for name in ITEMS:
     item_model(name)
+# Goods told apart by composition: one grey shape per form, tinted with the main substance (ProductForm, ProductClient).
+for form in PRODUCT_FORMS:
+    layered_item_model(f'form/{form}', f'form/{form}', f'form/{form}_outline')
+product_item_model('metal_button', 'button')
 
 # ---- tags: stand-ins for what other modules will supply (docs/briefs/README rule 10)
 # The green electrode's binder is #trtr:materials/pitch, which the synthesis module fills (its pitch stand-in).
@@ -126,6 +99,10 @@ t = {
  'block.trtr.telegraph': ('电报机', 'Telegraph'), 'block.trtr.incandescent_lamp': ('白炽灯', 'Incandescent Lamp'),
  'block.trtr.arc_lamp': ('弧光灯', 'Arc Lamp'),
  'item.trtr.metal_button': ('金属块', 'Metal Button'), 'item.trtr.metal_button.of': ('%s块', '%s Button'),
+ 'item.trtr.form.button': ('%s珠', '%s Button'), 'item.trtr.form.ingot': ('%s锭', '%s Ingot'),
+ 'item.trtr.form.lump': ('%s块', '%s Lump'), 'item.trtr.form.powder': ('%s粉', '%s Powder'),
+ 'item.trtr.form.crystals': ('%s晶体', '%s Crystals'), 'item.trtr.form.jar': ('罐装%s', 'Jar of %s'),
+ 'item.trtr.form.flask': ('瓶装%s', 'Flask of %s'),
  'item.trtr.anode_slime': ('阳极泥', 'Anode Slime'), 'item.trtr.porcelain_insulator': ('瓷瓶', 'Porcelain Insulator'),
  'item.trtr.draw_plate': ('拉丝板', 'Draw Plate'), 'item.trtr.fuse_link': ('熔丝', 'Fuse Link'),
  'item.trtr.green_electrode': ('生电极', 'Green Electrode'), 'item.trtr.graphite_electrode': ('石墨电极', 'Graphite Electrode'),

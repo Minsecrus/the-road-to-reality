@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=north": {
       "model": "trtr:block/daniell_cell"
+    },
+    "facing=east": {
+      "model": "trtr:block/daniell_cell",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/daniell_cell",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/daniell_cell",
+      "y": 270
     }
   }
 }

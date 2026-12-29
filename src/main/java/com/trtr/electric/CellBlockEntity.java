@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import com.trtr.block.RunningState;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Heat;
@@ -90,6 +91,8 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     public static final double ANODE_CAPACITY_MOL = 200;
     public static final double BATH_CAPACITY_MOL = 400;
     public static final double MERCURY_CAPACITY_MOL = 20;
+    /** 熔盐到这个温度看得见红光。 */
+    public static final double RED_HEAT_K = 800;
     private static final int MAX_GROUP = 512;
     private static final int MAX_DUCT = 64;
 
@@ -343,6 +346,7 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         double before = temperature;
         temperature = Electrolysis.potTemperature(kind.process(), temperature, load);
         if (Math.abs(before - temperature) > 0.01) setChanged();
+        RunningState.show(this, temperature >= RED_HEAT_K && !bath.isEmpty());
         boolean starved = kind == Kind.HALL_HEROULT && Electrolysis.anodeEffect(bath);
         if (starved && electrons > 0 && !anodeEffect) {
             // The pot lights up and growls: break the crust and feed it.

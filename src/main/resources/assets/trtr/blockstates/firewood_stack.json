@@ -1,9 +1,17 @@
 {
   "variants": {
-    "lit=false": {
+    "axis=x,lit=false": {
+      "model": "trtr:block/firewood_stack",
+      "y": 90
+    },
+    "axis=x,lit=true": {
+      "model": "trtr:block/firewood_stack_lit",
+      "y": 90
+    },
+    "axis=z,lit=false": {
       "model": "trtr:block/firewood_stack"
     },
-    "lit=true": {
+    "axis=z,lit=true": {
       "model": "trtr:block/firewood_stack_lit"
     }
   }

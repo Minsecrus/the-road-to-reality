@@ -2,5 +2,25 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "trtr:item/copper_hoe"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:alloy": 0.25
+      },
+      "model": "trtr:item/arsenical_hoe"
+    },
+    {
+      "predicate": {
+        "trtr:alloy": 0.5
+      },
+      "model": "trtr:item/bronze_hoe"
+    },
+    {
+      "predicate": {
+        "trtr:alloy": 0.75
+      },
+      "model": "trtr:item/white_bronze_hoe"
+    }
+  ]
 }

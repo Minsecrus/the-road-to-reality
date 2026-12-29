@@ -1,19 +1,33 @@
 {
   "variants": {
-    "facing=north": {
-      "model": "trtr:block/ammonia_burner",
-      "y": 0
+    "facing=north,running=false": {
+      "model": "trtr:block/ammonia_burner"
     },
-    "facing=east": {
+    "facing=east,running=false": {
       "model": "trtr:block/ammonia_burner",
       "y": 90
     },
-    "facing=south": {
+    "facing=south,running=false": {
       "model": "trtr:block/ammonia_burner",
       "y": 180
     },
-    "facing=west": {
+    "facing=west,running=false": {
       "model": "trtr:block/ammonia_burner",
+      "y": 270
+    },
+    "facing=north,running=true": {
+      "model": "trtr:block/ammonia_burner_running"
+    },
+    "facing=east,running=true": {
+      "model": "trtr:block/ammonia_burner_running",
+      "y": 90
+    },
+    "facing=south,running=true": {
+      "model": "trtr:block/ammonia_burner_running",
+      "y": 180
+    },
+    "facing=west,running=true": {
+      "model": "trtr:block/ammonia_burner_running",
       "y": 270
     }
   }

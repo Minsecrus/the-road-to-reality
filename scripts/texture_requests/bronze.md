@@ -14,5 +14,5 @@ All are 16x16.
 | `assets/trtr/textures/block/tennantite_ore.png` | block `tennantite_ore` (all six faces), and its block item | Stone base like vanilla ore blocks, with steel-grey metallic blebs and veinlets; noticeably greyer and duller than vanilla copper ore, no green. |
 
 Not requested: bronze tools and tool heads are the existing `copper_*` items carrying a tin-bearing
-composition, so they reuse the `copper_*` textures. Giving them a bronze tint would need a client-side
-item colour handler or model override, which this module does not add.
+composition. Their arsenical, bronze and white-bronze sprites are painted by
+`scripts/paint_upgrade_fire_textures.py` and picked by the client item property `trtr:alloy` (`BronzeClient`).

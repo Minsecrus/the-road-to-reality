@@ -11,7 +11,7 @@ public final class LeadSilverSubstances {
 
     public static final Substance LEAD = shared("lead", "Pb", 600, 2022, 0x6c7078, 11.34);
     /** 锌：沸点 1180 K，低于 ZnO 被碳还原的温度，所以还原出来就是蒸气。 */
-    public static final Substance ZINC = shared("zinc", "Zn", 693, 1180, 0xb8c4cc, 7.14);
+    public static final Substance ZINC = shared("zinc", "Zn", 693, 1180, 0x9cb4c8, 7.14);
     public static final Substance SILVER = shared("silver", "Ag", 1235, 2435, 0xe4e6ea, 10.49);
     public static final Substance MERCURY = shared("mercury", "Hg", 234, 630, 0xc8ccd2, 13.53);
     public static final Substance SULFUR = shared("sulfur", "S", 388, 718, 0xe6d24a, 2.07);

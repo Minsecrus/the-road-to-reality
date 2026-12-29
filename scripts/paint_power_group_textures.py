@@ -810,7 +810,7 @@ FILTER_CLOTH = art(
     "..kkkkkkkkkkkkk.",
 )
 
-CRYSTAL_PAL = {"k": K, **pal(w=(255, 255, 255), a=(232, 238, 243), b=(202, 212, 222), c=(162, 175, 190), d=(120, 134, 152))}
+# Shape of the crystals item; painted grey, with the other product forms, by paint_electric_group_textures.py.
 CRYSTALS = art(
     "................",
     "................",
@@ -912,7 +912,6 @@ def build_items() -> dict[str, Image.Image]:
         "barrel_hoop": paint({**IRON, "k": K}, BARREL_HOOP),
         "drive_belt": paint(BELT, DRIVE_BELT),
         "filter_cloth": paint(CLOTH_K, FILTER_CLOTH),
-        "crystals": paint(CRYSTAL_PAL, CRYSTALS),
         "hearth_ash": ash,
         "unfired_glazed_jar": paint(JAR, UNFIRED_GLAZED_JAR),
     }

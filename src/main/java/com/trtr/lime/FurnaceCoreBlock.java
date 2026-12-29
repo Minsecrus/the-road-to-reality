@@ -1,5 +1,6 @@
 package com.trtr.lime;
 
+import com.trtr.block.FacingShapes;
 import java.util.function.Supplier;
 
 import com.trtr.block.FirewoodStackBlock;
@@ -17,6 +18,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -29,6 +31,10 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 以 {@link FurnaceBlockEntity} 为内核的炉窑方块：窑膛（自由砌筑窑的核心）、玻璃窑口、退火窑共用。
@@ -39,10 +45,18 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     private final Supplier<? extends BlockEntityType<? extends FurnaceBlockEntity>> type;
+    private final FacingShapes shape;
 
     public FurnaceCoreBlock(Properties properties, Supplier<? extends BlockEntityType<? extends FurnaceBlockEntity>> type) {
+        this(properties, Shapes.block(), type);
+    }
+
+    /** north：朝北时的轮廓；不是整格的要在 properties 里加 noOcclusion。 */
+    public FurnaceCoreBlock(Properties properties, VoxelShape north,
+            Supplier<? extends BlockEntityType<? extends FurnaceBlockEntity>> type) {
         super(properties);
         this.type = type;
+        this.shape = FacingShapes.of(north);
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
     }
 
@@ -54,6 +68,16 @@ public class FurnaceCoreBlock extends Block implements EntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    /** 整格砖墙上挖出一个炉口：正面从左数 x0 到 x1、从下数 y0 到 y1、深 depth 像素（正面对称的炉口左右不分）。 */
+    public static VoxelShape mouth(double x0, double y0, double x1, double y1, double depth) {
+        return Shapes.join(Shapes.block(), Block.box(x0, y0, 0, x1, y1, depth), BooleanOp.ONLY_FIRST);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shape.get(state.getValue(FACING));
     }
 
     @Override

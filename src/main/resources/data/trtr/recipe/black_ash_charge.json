@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:salt_cake"
+    },
+    {
+      "item": "trtr:limestone"
+    },
+    {
+      "item": "minecraft:charcoal"
+    }
+  ],
+  "result": {
+    "id": "trtr:black_ash_charge",
+    "count": 1
+  }
+}

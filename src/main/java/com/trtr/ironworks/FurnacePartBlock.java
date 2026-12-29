@@ -1,5 +1,6 @@
 package com.trtr.ironworks;
 
+import com.trtr.block.FacingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -9,6 +10,7 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -17,6 +19,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 鼓风炉壁上的部件（docs/014）：风口、出铁口、出渣口砌在炉缸那一层的炉壁里，料钟盖在炉口正中。
@@ -29,10 +33,17 @@ public class FurnacePartBlock extends Block {
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
     private final Part part;
+    private final FacingShapes shape;
 
     public FurnacePartBlock(Properties properties, Part part) {
         super(properties);
         this.part = part;
+        this.shape = FacingShapes.of(switch (part) {
+            case TUYERE -> Outlines.TUYERE;
+            case TAP_HOLE -> Outlines.TAP_HOLE;
+            case SLAG_NOTCH -> Outlines.SLAG_NOTCH;
+            case BELL -> Outlines.CHARGING_BELL;
+        });
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
     }
 
@@ -48,6 +59,11 @@ public class FurnacePartBlock extends Block {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shape.get(state.getValue(FACING));
     }
 
     @Override

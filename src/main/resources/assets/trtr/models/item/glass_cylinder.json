@@ -2,5 +2,19 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/glass_cylinder"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:glass_color": 0.5
+      },
+      "model": "trtr:item/glass_cylinder_clear"
+    },
+    {
+      "predicate": {
+        "trtr:glass_color": 1
+      },
+      "model": "trtr:item/glass_cylinder_green"
+    }
+  ]
 }

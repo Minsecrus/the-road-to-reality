@@ -3,6 +3,7 @@ package com.trtr.electric;
 import java.util.ArrayList;
 import java.util.List;
 import com.trtr.TRTRItems;
+import com.trtr.block.RunningState;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
@@ -152,6 +153,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         }
         super.stepSecond();
         furnace.takeBurnt(fuel(), Integer.MAX_VALUE);
+        RunningState.show(this, furnace.isLit());
     }
 
     @Override

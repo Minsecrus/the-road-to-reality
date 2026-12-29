@@ -18,7 +18,9 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -26,7 +28,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 右键投料（方铅矿、焙砂、木炭、粗铅、锡锭、吃饱的灰皿、熔析饼）；空手舀出一锭；蹲下空手把锅刮干净。
  */
 public class LeadPanBlock extends Block implements EntityBlock {
-    private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 6, 15);
+    private static final VoxelShape SHAPE =
+            Shapes.join(Block.box(1, 0, 1, 15, 6, 15), Block.box(3, 4, 3, 13, 6, 13), BooleanOp.ONLY_FIRST);
 
     public LeadPanBlock(Properties properties) {
         super(properties);

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LBL",
+    "L L",
+    "LBL"
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:lead_sheet"
+    },
+    "B": {
+      "item": "minecraft:brick"
+    }
+  },
+  "result": {
+    "id": "trtr:glover_tower",
+    "count": 1
+  }
+}

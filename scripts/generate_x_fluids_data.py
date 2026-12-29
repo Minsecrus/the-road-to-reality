@@ -4,7 +4,7 @@ handling, sensors.
 Recipes, models, loot, tags and translations of the `fluids` module (com.trtr.fluid).
 Every model references one texture, trtr:block/<id> or trtr:item/<id>; see texture_requests/fluids.md.
 """
-from trtr_gen import block_item_model, block_loot, drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
+from trtr_gen import block_item_model, block_loot, drops_self, item_model, lang, product_item_model, shaped, shapeless, tag, unlock, write
 
 SURVIVES = [{'condition': 'minecraft:survives_explosion'}]
 
@@ -109,8 +109,9 @@ block_loot('earthen_jar', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
     'type': 'minecraft:item', 'name': 'trtr:jar', 'functions': [{
         'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:fluid']}]}]}])
 
-for name in ['crystals', 'hearth_ash', 'unfired_glazed_jar']:
+for name in ['hearth_ash', 'unfired_glazed_jar']:
     item_model(name)
+product_item_model('crystals', 'crystals')  # shape and colour follow the composition
 
 tag('block', 'chimney', ['trtr:chimney'])
 

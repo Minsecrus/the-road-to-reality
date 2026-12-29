@@ -2,5 +2,19 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/lamp_chimney"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:glass_color": 0.5
+      },
+      "model": "trtr:item/lamp_chimney_clear"
+    },
+    {
+      "predicate": {
+        "trtr:glass_color": 1
+      },
+      "model": "trtr:item/lamp_chimney_green"
+    }
+  ]
 }

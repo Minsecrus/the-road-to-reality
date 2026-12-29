@@ -2,6 +2,8 @@
 import json
 from pathlib import Path
 
+from model_kit import Model, facing_states
+
 ROOT = Path(__file__).resolve().parents[1] / 'src/main/resources'
 
 
@@ -50,31 +52,32 @@ for name in ['flint_blade', 'rope', 'hide', 'scraped_hide', 'grass_bundle', 'fir
     parent = 'minecraft:item/handheld' if name == 'fire_drill' else 'minecraft:item/generated'
     write(f'assets/trtr/models/item/{name}.json', {'parent': parent, 'textures': {'layer0': f'trtr:item/{name}'}})
 write('assets/trtr/models/block/soft_rock.json',
-      {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'minecraft:block/tuff'}})
+      {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'trtr:block/soft_rock'}})
 write('assets/trtr/blockstates/soft_rock.json', {'variants': {'': {'model': 'trtr:block/soft_rock'}}})
 for block in ['soft_rock', 'drying_rack']:
     write(f'assets/trtr/models/item/{block}.json', {'parent': f'trtr:block/{block}'})
 
 
-def box(start, end, texture):
-    return {'from': start, 'to': end, 'faces': {
-        face: {'texture': texture} for face in ['north', 'south', 'east', 'west', 'up', 'down']}}
+def drying_rack(hide=None):
+    """Two poles stuck in the ground, two cross poles lashed to them, and the hide laced into the frame."""
+    rack = Model('fire/pole', render='cutout')
+    for x in (1, 13):
+        rack.box(x, 0, 7, x + 2, 16, 9, 'fire/pole', u='trim:oak', d='trim:oak')
+    for y in (1, 13):
+        rack.box(0, y, 6.5, 16, y + 1.5, 8, 'trim:dark_oak', n=('fire/pole', [0, 0, 1.5, 16], 90), s=('fire/pole', [5, 0, 6.5, 16], 90),
+                 u=('fire/pole', [0, 0, 1.5, 16], 90), d=('fire/pole', [3, 0, 4.5, 16], 90))
+        for x in (1, 13):
+            rack.box(x - 0.25, y - 0.5, 6.25, x + 2.25, y + 2, 9.25, 'trim:rope')
+    if hide:
+        rack.box(2.5, 2, 7.5, 13.5, 13.5, 7.5, f'fire/hide_{hide}', only='ns', n=(f'fire/hide_{hide}', [0, 0, 16, 16]),
+                 s=(f'fire/hide_{hide}', [16, 0, 0, 16]))
+    return rack
 
 
-rack = {'parent': 'minecraft:block/block', 'textures': {'particle': 'minecraft:block/oak_planks',
-        'wood': 'minecraft:block/oak_log', 'hide': 'minecraft:block/brown_wool'},
-        'elements': [box([1, 0, 6], [3, 16, 10], '#wood'), box([13, 0, 6], [15, 16, 10], '#wood'),
-                     box([1, 13, 6], [15, 16, 10], '#wood')]}
-write('assets/trtr/models/block/drying_rack.json', rack)
-rack['elements'].append(box([3, 4, 7], [13, 13, 9], '#hide'))
-write('assets/trtr/models/block/drying_rack_wet.json', rack)
-rack['textures']['hide'] = 'minecraft:block/orange_terracotta'
-write('assets/trtr/models/block/drying_rack_dry.json', rack)
-write('assets/trtr/blockstates/drying_rack.json', {'variants': {
-    'stage=0': {'model': 'trtr:block/drying_rack'},
-    'stage=1': {'model': 'trtr:block/drying_rack_wet'},
-    'stage=2': {'model': 'trtr:block/drying_rack_wet'},
-    'stage=3': {'model': 'trtr:block/drying_rack_dry'}}})
+for suffix, hide in {'': None, '_wet': 'wet', '_half': 'half', '_dry': 'dry'}.items():
+    drying_rack(hide).write('drying_rack' + suffix)
+facing_states('drying_rack', {'stage=0': 'drying_rack', 'stage=1': 'drying_rack_wet', 'stage=2': 'drying_rack_half',
+                              'stage=3': 'drying_rack_dry'})
 
 
 def pool(name, conditions=None, count=1):

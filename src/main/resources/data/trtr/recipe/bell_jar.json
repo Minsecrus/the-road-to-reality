@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:glass_cylinder"
+    },
+    {
+      "item": "trtr:glass_flask"
+    }
+  ],
+  "result": {
+    "id": "trtr:bell_jar",
+    "count": 1
+  }
+}

@@ -2,35 +2,29 @@
 and cryolite, thermite, alloy steel.
 
 Recipes, models, loot, tags and translations of the `synthesis` module (com.trtr.synthesis).
-Every model references one texture, trtr:block/<id> or trtr:item/<id>; see texture_requests/synthesis.md.
+The block models (geometry, faces, states) are in synthesis_models.py, their textures in paint_synthesis_machine_textures.py.
 """
 import json
 
-from trtr_gen import ROOT, FACING_ROTATION, block_item_model, drops_self, item_model, lang, shaped, tag, unlock, write
+import synthesis_models
+from trtr_gen import ROOT, drops_self, item_model, lang, layered_item_model, shaped, tag, unlock
 
-# block -> has a horizontal facing
-BLOCKS = {
-    'gas_producer': True, 'shift_converter': True, 'gas_scrubber': True, 'stoneware_scrubber': True, 'lead_scrubber': True, 'gas_compressor': True,
-    'ammonia_converter': True, 'ammonia_condenser': False, 'ammonia_burner': True, 'bayer_digester': True,
-    'rotary_kiln': True, 'lead_retort': True, 'thermite_pot': True, 'steel_ladle': True, 'tube_furnace': True,
-}
+BLOCKS = ['gas_producer', 'shift_converter', 'gas_scrubber', 'stoneware_scrubber', 'lead_scrubber', 'gas_compressor',
+          'ammonia_converter', 'ammonia_condenser', 'ammonia_burner', 'bayer_digester', 'rotary_kiln', 'lead_retort', 'thermite_pot',
+          'steel_ladle', 'tube_furnace']
 ITEMS = ['shift_catalyst', 'raw_iron_catalyst', 'iron_catalyst', 'platinum_gauze', 'soft_iron_liner', 'green_anode',
-         'carbon_anode', 'alloy_steel_ingot', 'thermite_regulus', 'ammonium_nitrate', 'coke_standin', 'pitch_standin']
+         'carbon_anode', 'ammonium_nitrate', 'coke_standin', 'pitch_standin']
 
-for name, facing in BLOCKS.items():
-    write(f'assets/trtr/models/block/{name}.json', {
-        'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}})
-    if facing:
-        write(f'assets/trtr/blockstates/{name}.json', {'variants': {
-            f'facing={side}': {'model': f'trtr:block/{name}', 'y': rotation} for side, rotation in FACING_ROTATION.items()}})
-    else:
-        write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
-    block_item_model(name)
+synthesis_models.emit(BLOCKS)
+for name in BLOCKS:
     drops_self(name)
     tag('block', 'mineable/pickaxe', [f'trtr:{name}'], 'minecraft')
 
 for name in ITEMS:
     item_model(name)
+# The metal is tinted by what it is made of; outline and slag crust are not (ProductClient).
+layered_item_model('alloy_steel_ingot', 'alloy_steel_ingot', 'alloy_steel_ingot_outline')
+layered_item_model('thermite_regulus', 'thermite_regulus', 'thermite_regulus_crust')
 
 # Raw materials other modules will supply: accepted by tag, with one clearly named stand-in each.
 tag('item', 'materials/coke', ['trtr:coke_standin'])
@@ -68,21 +62,6 @@ for name, (pattern, key, trigger) in RECIPES.items():
 
 # ---- texture requests
 TEXTURES = {
-    'block/gas_producer': 'Firebrick shaft with an iron band and a small charging door; soot around the door.',
-    'block/shift_converter': 'Riveted dark iron drum with a bolted flange and a small sight port.',
-    'block/gas_scrubber': 'Tall riveted iron tower plate, a row of rivets and a faint tide line of white soda crust.',
-    'block/stoneware_scrubber': 'Grey-brown salt-glazed stoneware tower section with a yellow-brown acid stain.',
-    'block/lead_scrubber': 'Dull blue-grey lead sheet over iron hoops, a soldered seam down the middle.',
-    'block/gas_compressor': 'Cast-iron cylinder block with cooling fins and a brass pressure gauge.',
-    'block/ammonia_converter': 'Thick forged steel wall, heavy bolt heads around the edge, heat-blued in the middle.',
-    'block/ammonia_condenser': 'Copper coil seen through an iron frame, frosted white where the ammonia runs.',
-    'block/ammonia_burner': 'Iron casing with a round window glowing orange (the platinum gauze).',
-    'block/bayer_digester': 'Riveted steel pressure vessel plate with a caustic-stained red-brown streak (red mud).',
-    'block/rotary_kiln': 'Rusty steel kiln shell with a girth gear band; brick lining visible at the rim.',
-    'block/lead_retort': 'Grey lead pot with a domed lid and a swan-neck outlet, slightly sagging.',
-    'block/thermite_pot': 'Pale fireclay crucible with a scorched rim and a plugged tap hole.',
-    'block/steel_ladle': 'Dark iron ladle shell with brick lining at the rim and a pouring lip.',
-    'block/tube_furnace': 'Firebrick block with a white porcelain tube running through it end to end.',
     'item/shift_catalyst': 'A handful of black magnetite pellets.',
     'item/raw_iron_catalyst': 'Grey-black lumps of mixed magnetite, with pale specks of alumina and potash.',
     'item/iron_catalyst': 'Fused, glassy black granules with a metallic glint.',
@@ -90,15 +69,16 @@ TEXTURES = {
     'item/soft_iron_liner': 'A thin-walled grey iron sleeve seen at an angle.',
     'item/green_anode': 'A matte black pressed block, slightly tarry and crumbly at the edges.',
     'item/carbon_anode': 'A hard grey-black block with a stub hole on top.',
-    'item/alloy_steel_ingot': 'A bright steel ingot, cooler and bluer than plain iron.',
-    'item/thermite_regulus': 'A rounded button of bright metal with a crust of white slag on one side.',
+    'item/alloy_steel_ingot': 'A square steel billet, grey: tinted by its alloying metals (outline on a second layer).',
+    'item/thermite_regulus': 'A rounded button of metal, grey: tinted by its main metal; the slag crust is a second layer.',
     'item/ammonium_nitrate': 'A small sack of white prills.',
     'item/coke_standin': 'A grey porous lump of coke (placeholder until the ironworks module supplies coke).',
     'item/pitch_standin': 'A glossy black lump of coal-tar pitch (placeholder until the ironworks module supplies it).',
 }
 lines = ['# Texture requests: synthesis module', '',
-         'Every texture path the models of `scripts/generate_m4d_synthesis_data.py` reference. None of them exist yet.',
-         'All are 16x16. Block models are plain cubes with the one texture on every face.', '',
+         'Item textures of the models of `scripts/generate_m4d_synthesis_data.py`, all 16x16, painted by',
+         '`scripts/paint_electric_group_textures.py`. The blocks are box models with a texture per face and part:',
+         'geometry in `scripts/synthesis_models.py`, textures in `scripts/paint_synthesis_machine_textures.py`.', '',
          '| Path | Description |', '|---|---|']
 lines += [f'| `assets/trtr/textures/{path}.png` | {text} |' for path, text in TEXTURES.items()]
 (ROOT.parents[2] / 'scripts/texture_requests/synthesis.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')
@@ -223,6 +203,5 @@ SUBSTANCES = {
 }
 # Substance names are shared: only add the ones nobody has translated yet.
 existing = json.loads((ROOT / 'assets/trtr/lang/en_us.json').read_text(encoding='utf-8'))
-NAMES.update({f'substance.trtr.{key}': value for key, value in SUBSTANCES.items()
-              if f'substance.trtr.{key}' not in existing or existing[f'substance.trtr.{key}'] == value[1]})
+NAMES.update({f'substance.trtr.{key}': value for key, value in SUBSTANCES.items() if f'substance.trtr.{key}' not in existing})
 lang(NAMES)

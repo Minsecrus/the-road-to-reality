@@ -1,0 +1,5 @@
+{
+  "lang": {
+    "describe.trtr.join": "not a translation key: Describing.JOIN is a marker that Descriptor and Notebook replace by joining the arguments with describe.trtr.separator"
+  }
+}

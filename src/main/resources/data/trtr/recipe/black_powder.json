@@ -1,0 +1,34 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:saltpeter"
+    },
+    {
+      "item": "trtr:saltpeter"
+    },
+    {
+      "item": "trtr:saltpeter"
+    },
+    {
+      "item": "trtr:saltpeter"
+    },
+    {
+      "item": "trtr:saltpeter"
+    },
+    {
+      "item": "trtr:saltpeter"
+    },
+    {
+      "item": "trtr:sulfur"
+    },
+    {
+      "item": "trtr:charcoal_powder"
+    }
+  ],
+  "result": {
+    "id": "trtr:black_powder",
+    "count": 8
+  }
+}
