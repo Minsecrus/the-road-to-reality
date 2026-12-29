@@ -2212,5 +2212,6 @@
   "item.trtr.coal_tar_pitch": "煤沥青",
   "tooltip.trtr.coal_tar_pitch": "副产焦炉的焦油在桶底沉下来，空手刮出；压阳极、电极的黏结剂",
   "tooltip.trtr.ground_bearing": "精度 4 的零件（暂用替身）",
-  "message.trtr.dressing_needs_water": "没有水：挨着水，或在旁边放一只装水的桶、槽"
+  "message.trtr.dressing_needs_water": "没有水：挨着水，或在旁边放一只装水的桶、槽",
+  "message.trtr.crucible_molten_other": "%s液约 %s 锭"
 }

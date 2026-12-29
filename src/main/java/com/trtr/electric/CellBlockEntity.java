@@ -278,6 +278,16 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         double electrons = Electrolysis.electronMol(amperes, 1) * kind.tanks();
         boolean made = kind.molten() ? molten(kind, electrons, load) : electrons > 0 && aqueous(kind, electrons);
         if (made) {
+            String node = switch (kind) {
+                case WATER -> "electric/water_two_gases";
+                case DIAPHRAGM, MERCURY -> "electric/brine_three";
+                default -> null;
+            };
+            if (node != null) com.trtr.integration.ProgressLinks.near(level, worldPosition, node);
+            if (kind == Kind.DIAPHRAGM || kind == Kind.MERCURY) com.trtr.integration.ProgressLinks.near(level, worldPosition, "acid/chlorine");
+            if (kind == Kind.HALL_HEROULT && ElectricNetwork.dynamoFed()) {
+                com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/waterfall_factory");
+            }
             if (!reached && ElectricNetwork.dynamoFed() && level instanceof ServerLevel server) {
                 reached = true;
                 Civilization.reach(server, Milestone.ELECTROLYSIS);

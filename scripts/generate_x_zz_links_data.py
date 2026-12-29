@@ -1,5 +1,10 @@
-"""Cross-module data: tags that tie one module's items into another module's rules."""
-from trtr_gen import tag
+"""Cross-module data: tags and texts that tie one module's items into another module's rules."""
+from trtr_gen import lang, tag
+
+lang({
+    # The crucible furnace melts more than copper (lead, tin, silver, zinc): say which metal it is.
+    'message.trtr.crucible_molten_other': ('%s液约 %s 锭', 'about %2$s ingots of molten %1$s'),
+})
 
 # Mined ore lumps: what the bloomery's "break up a lump" recipe applies to.
 tag('item', 'ore_lumps', ['trtr:ore_chunk', 'minecraft:raw_iron', 'minecraft:raw_copper', 'minecraft:raw_gold',

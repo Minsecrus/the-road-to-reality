@@ -36,6 +36,7 @@ public class MortaredBlock extends Block {
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         if (!state.getValue(CURED) && random.nextInt(LimeRules.MORTAR_CURE_ODDS) == 0) {
             level.setBlock(pos, state.setValue(CURED, true), 3);
+            com.trtr.integration.ProgressLinks.near(level, pos, "iron/mortar");
         }
     }
 }

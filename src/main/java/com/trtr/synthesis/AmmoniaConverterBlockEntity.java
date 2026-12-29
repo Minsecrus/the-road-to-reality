@@ -138,6 +138,7 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity {
         if (condenser != null && ammonia > 1e-9) {
             loop = loop.plus(FluidSubstances.AMMONIA, -ammonia);
             ammoniaMade += ammonia;
+            com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/ammonia");
             GasRouting.send(level, condenser, facing(), Mixture.of(Heat.AMBIENT_K, FluidSubstances.AMMONIA, ammonia), this);
         }
     }
@@ -146,6 +147,7 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity {
     private void burst() {
         Level world = level;
         BlockPos pos = worldPosition;
+        com.trtr.integration.ProgressLinks.near(world, pos, "electric/hydrogen_temper");
         Mixture released = loop;
         loop = Mixture.empty(Heat.AMBIENT_K);
         ItemStack lost = catalyst;

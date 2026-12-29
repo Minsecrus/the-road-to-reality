@@ -364,6 +364,201 @@ public class IntegrationGameTests {
         helper.succeed();
     }
 
+    /** 铁刀（钢刀是同一件物品）也是刮刀：刮皮、给原木去皮。 */
+    @GameTest(template = "empty")
+    public static void ironAndSteelKnivesAreKnives(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        ItemStack head = com.trtr.forge.Workpieces.convert(com.trtr.forge.Workpieces.barOf(
+                com.trtr.chem.IronProperties.withCarbonPercent(mix(TRTRSubstances.IRON, 10), 0.8)), com.trtr.forge.ToolKind.KNIFE.head(), 1);
+        com.trtr.forge.Workpieces.setTreatment(head, new com.trtr.chem.IronProperties.Treatment(com.trtr.chem.IronProperties.Quench.WATER, 500));
+        ItemStack steelKnife = com.trtr.forge.IronToolAssemblyRecipe.finish(new ItemStack(com.trtr.forge.ToolKind.KNIFE.tool()), head);
+        ItemStack ironKnife = new ItemStack(com.trtr.forge.ToolKind.KNIFE.tool());
+        helper.assertTrue(TRTRItems.isKnife(ironKnife) && TRTRItems.isKnife(steelKnife), "Iron and steel knives count as knives");
+        helper.assertTrue(!TRTRItems.isKnife(new ItemStack(com.trtr.forge.ToolKind.CHISEL.tool())), "A chisel does not");
+
+        // Scraping a hide: knife in one hand, hide in the other.
+        player.setItemInHand(InteractionHand.MAIN_HAND, steelKnife);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(TRTRItems.HIDE.get()));
+        var scrape = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(scrape);
+        helper.assertTrue(scrape.isCanceled() && count(player, TRTRItems.SCRAPED_HIDE.get()) == 1 && player.getOffhandItem().isEmpty(),
+                "The steel knife scrapes a hide");
+        player.getCooldowns().removeCooldown(steelKnife.getItem());
+
+        // Peeling a log: two sticks and a stripped log.
+        BlockPos logPos = new BlockPos(3, 1, 3);
+        helper.setBlock(logPos, Blocks.OAK_LOG);
+        BlockPos absolute = helper.absolutePos(logPos);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.NORTH, absolute, false);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ironKnife);
+        var peel = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, absolute, hit);
+        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(peel);
+        helper.assertTrue(peel.isCanceled() && count(player, Items.STICK) == 2, "The iron knife peels a log into sticks");
+        helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, logPos);
+        helper.succeed();
+    }
+
+    /** 坩埚炉的炉况：青铜按含锡量说颜色，铅、锡说是哪种金属的熔液，不再一律是"铜液……亮红"。 */
+    @GameTest(template = "empty")
+    public static void furnaceStatusNamesTheMeltThatIsInIt(GameTestHelper helper) {
+        var copper = com.trtr.block.entity.CrucibleFurnaceBlockEntity.moltenText(mix(TRTRSubstances.COPPER, 20), 2);
+        var bronze = com.trtr.block.entity.CrucibleFurnaceBlockEntity.moltenText(mix(TRTRSubstances.COPPER, 18, TRTRSubstances.TIN, 2), 2);
+        var lead = com.trtr.block.entity.CrucibleFurnaceBlockEntity.moltenText(mix(com.trtr.chem.FluidSubstances.LEAD, 20), 2);
+        var tin = com.trtr.block.entity.CrucibleFurnaceBlockEntity.moltenText(mix(TRTRSubstances.TIN, 20), 2);
+        helper.assertTrue(describes(copper, "message.trtr.crucible_molten", "tooltip.trtr.copper.bright"), "Copper: bright red");
+        helper.assertTrue(describes(bronze, "message.trtr.crucible_molten", "tooltip.trtr.copper.bronze_golden"), "10% tin bronze: golden, got " + bronze);
+        helper.assertTrue(describes(lead, "message.trtr.crucible_molten_other", "substance.trtr.lead"), "Lead is called lead: " + lead);
+        helper.assertTrue(describes(tin, "message.trtr.crucible_molten_other", "substance.trtr.tin"), "Tin is called tin: " + tin);
+
+        // In the furnace itself: a crucible of lead reports lead.
+        BlockPos pos = new BlockPos(3, 1, 3);
+        helper.setBlock(pos, TRTRBlocks.CRUCIBLE_FURNACE.get());
+        com.trtr.block.entity.CrucibleFurnaceBlockEntity furnace = helper.getBlockEntity(pos);
+        for (int i = 0; i < 8; i++) furnace.addFuel(Heat.Fuel.CHARCOAL);
+        furnace.charge(Compositions.with(com.trtr.leadsilver.LeadSilverModule.LEAD_INGOT.get(), mix(com.trtr.chem.FluidSubstances.LEAD, 10)));
+        helper.assertTrue(furnace.ignite(), "Lit");
+        for (int second = 0; second < 120 && !furnace.crucible().molten(furnace.temperature()); second++) {
+            if (second % 4 == 0) furnace.pump();
+            furnace.stepSecond();
+        }
+        helper.assertTrue(furnace.crucible().molten(furnace.temperature()), "Lead melts at " + furnace.temperature());
+        String text = furnace.status().toString();
+        helper.assertTrue(text.contains("crucible_molten_other") && text.contains("substance.trtr.lead") && !text.contains("tooltip.trtr.copper"),
+                "The furnace says molten lead: " + text);
+        helper.succeed();
+    }
+
+    private static boolean describes(net.minecraft.network.chat.Component text, String key, String argumentKey) {
+        if (!(text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents contents) || !contents.getKey().equals(key)) return false;
+        for (Object argument : contents.getArgs()) {
+            if (argument instanceof net.minecraft.network.chat.Component component
+                    && component.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents inner
+                    && inner.getKey().equals(argumentKey)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * 文明等级里跨模块的两级：淬硬的钢工具加上转着的水轮 = 5；吸收塔把三氧化硫吸成硫酸 = 7。
+     * 其余各级由本模块触发（陶、铜、青铜 → civ；熟铁 → 块炼；蒸汽 → 蒸汽机；电解 → 电解槽），这里逐个核对有人调用。
+     */
+    @GameTest(template = "empty")
+    public static void everyCivilisationLevelHasItsMilestoneWired(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        int saved = com.trtr.civ.Civilization.level(helper.getLevel());
+        net.minecraft.server.level.ServerPlayer smith = helper.makeMockServerPlayerInLevel();
+        try {
+            smith.setGameMode(GameType.SURVIVAL);
+            com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, 4);
+            BlockPos wheelPos = new BlockPos(4, 2, 4);
+            Vec3 at = Vec3.atCenterOf(helper.absolutePos(wheelPos.offset(2, 0, 0)));
+            smith.setPos(at.x, at.y, at.z);
+            // A turning wheel alone is not level 5, nor is a soft iron tool.
+            smith.getInventory().add(new ItemStack(com.trtr.forge.ToolKind.PICKAXE.tool()));
+            helper.assertTrue(!com.trtr.integration.ProgressLinks.carriesHardenedSteel(smith), "Wrought iron is not hardened steel");
+            com.trtr.integration.ProgressLinks.checkSteelAndWater(helper.getLevel(), helper.absolutePos(wheelPos));
+            helper.assertTrue(com.trtr.civ.Civilization.level(smith) == 4, "A wheel and a wrought-iron pick: still level 4");
+            ItemStack head = com.trtr.forge.Workpieces.convert(com.trtr.forge.Workpieces.barOf(
+                    com.trtr.chem.IronProperties.withCarbonPercent(mix(TRTRSubstances.IRON, 10), 0.8)), com.trtr.forge.ToolKind.AXE.head(), 1);
+            helper.assertTrue(!com.trtr.integration.ProgressLinks.isHardenedSteelTool(head), "Steel that was never quenched does not count");
+            com.trtr.forge.Workpieces.setTreatment(head, new com.trtr.chem.IronProperties.Treatment(com.trtr.chem.IronProperties.Quench.WATER, 500));
+            smith.getInventory().add(com.trtr.forge.IronToolAssemblyRecipe.finish(new ItemStack(com.trtr.forge.ToolKind.AXE.tool()), head));
+            helper.assertTrue(com.trtr.integration.ProgressLinks.carriesHardenedSteel(smith), "A quenched steel axe");
+            helper.assertTrue(com.trtr.civ.Civilization.level(smith) == 4, "Steel without water power is still level 4");
+            // A real overshot wheel under falling water: its per-second work makes the check (on the five-second beat).
+            helper.setBlock(wheelPos, com.trtr.power.PowerModule.OVERSHOT_WHEEL.get());
+            com.trtr.power.SourceBlockEntity wheel = helper.getBlockEntity(wheelPos);
+            helper.assertTrue(wheel.kind() == com.trtr.power.SourceBlockEntity.Kind.OVERSHOT, "An overshot wheel");
+            com.trtr.integration.ProgressLinks.checkSteelAndWater(helper.getLevel(), helper.absolutePos(wheelPos));
+            helper.assertTrue(com.trtr.civ.Civilization.level(smith) == 5, "Quenched steel beside a turning wheel: level 5");
+
+            // Level 7: an absorption tower takes sulfur trioxide into its spray.
+            com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, 6);
+            BlockPos towerPos = new BlockPos(2, 1, 2);
+            helper.setBlock(towerPos, FluidModule.block(VesselKind.ABSORPTION_TOWER));
+            VesselBlockEntity tower = helper.getBlockEntity(towerPos);
+            tower.fill(com.trtr.chem.Solution.water(800));
+            tower.acceptGas(mix(com.trtr.chem.FluidSubstances.NITROGEN, 2));
+            tower.stepSecond();
+            helper.assertTrue(com.trtr.civ.Civilization.level(helper.getLevel()) == 6, "Nitrogen through the tower proves nothing");
+            tower.acceptGas(mix(com.trtr.chem.FluidSubstances.SULFUR_TRIOXIDE, 1));
+            tower.stepSecond();
+            helper.assertTrue(tower.solution().solutes().amountOf(com.trtr.chem.FluidSubstances.SULFURIC_ACID) > 0.3, "SO3 + H2O → H2SO4 in the spray");
+            helper.assertTrue(com.trtr.civ.Civilization.level(helper.getLevel()) == 7, "Sulfuric acid from the tower: level 7");
+            helper.assertTrue(com.trtr.knowledge.Milestones.has(smith, "acid/contact") || smith.position().distanceTo(Vec3.atCenterOf(helper.absolutePos(towerPos))) > 16,
+                    "The contact node goes to whoever stands by");
+        } finally {
+            com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, saved);
+            server.getPlayerList().remove(smith);
+        }
+        helper.succeed();
+    }
+
+    /** 进度树页五～八：手里有东西就点亮的节点（背包判据），和设备在场点亮的节点。 */
+    @GameTest(template = "empty")
+    public static void advancementPagesFiveToEightAreAwarded(GameTestHelper helper) {
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
+            player.setPos(at.x, at.y, at.z);
+            String[] byItem = {"iron/slaking", "iron/refractory", "iron/glass", "iron/cupellation", "iron/zinc", "acid/fertiliser",
+                    "electric/anode_mud", "electric/electro_copper", "electric/aluminium", "electric/stainless",
+                    "acid/vitriol_oil", "acid/hydrochloric", "acid/nitric", "acid/caustic_soda"};
+            for (String id : byItem) helper.assertTrue(!com.trtr.knowledge.Milestones.has(player, id), "Not yet: " + id);
+            var inventory = player.getInventory();
+            inventory.add(new ItemStack(LimeModule.SLAKED_LIME.get()));
+            inventory.add(new ItemStack(LimeModule.REFRACTORY_BRICK.get()));
+            inventory.add(new ItemStack(LimeModule.GLASS_FLASK.get()));
+            inventory.add(new ItemStack(com.trtr.leadsilver.LeadSilverModule.SILVER_BUTTON.get()));
+            inventory.add(new ItemStack(com.trtr.leadsilver.LeadSilverModule.ZINC_INGOT.get()));
+            inventory.add(new ItemStack(com.trtr.life.LifeModule.SUPERPHOSPHATE.get()));
+            inventory.add(Compositions.with(ElectricModule.ANODE_SLIME.get(), mix(ElectricSubstances.SILVER, 1)));
+            inventory.add(ElectricModule.metal(mix(TRTRSubstances.COPPER, 9.9999, TRTRSubstances.IRON, 0.0001)));
+            inventory.add(ElectricModule.metal(mix(ElectricSubstances.ALUMINUM, 5)));
+            inventory.add(Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), mix(TRTRSubstances.IRON, 8.5, ElectricSubstances.CHROMIUM, 1.5)));
+            com.trtr.integration.ProgressLinks.scan(player);
+            for (int i = 0; i < 10; i++) helper.assertTrue(com.trtr.knowledge.Milestones.has(player, byItem[i]), "Held in hand: " + byItem[i]);
+            helper.assertTrue(com.trtr.knowledge.Milestones.has(player, "iron/root") && com.trtr.knowledge.Milestones.has(player, "electric/root"),
+                    "The pages light up");
+            helper.assertTrue(!com.trtr.knowledge.Milestones.has(player, "acid/vitriol_oil"), "No acid in hand yet");
+            // A bucket of mixed acid and a jar of lye.
+            ItemStack bucket = new ItemStack(FluidModule.item(VesselKind.GLAZED_JAR));
+            com.trtr.fluid.FluidItems.setContent(bucket, com.trtr.chem.Solution.of(200, mix(com.trtr.chem.FluidSubstances.SULFURIC_ACID, 0.2,
+                    com.trtr.chem.FluidSubstances.HYDROCHLORIC_ACID, 0.2, com.trtr.chem.FluidSubstances.NITRIC_ACID, 0.2), K));
+            ItemStack lye = new ItemStack(FluidModule.item(VesselKind.GLAZED_JAR));
+            com.trtr.fluid.FluidItems.setContent(lye, com.trtr.chem.Solution.of(200, mix(com.trtr.chem.FluidSubstances.SODIUM_HYDROXIDE, 0.2), K));
+            inventory.add(bucket);
+            inventory.add(lye);
+            com.trtr.integration.ProgressLinks.scan(player);
+            for (int i = 10; i < byItem.length; i++) helper.assertTrue(com.trtr.knowledge.Milestones.has(player, byItem[i]), "In the jar: " + byItem[i]);
+
+            // Devices: whoever stands by when it happens.
+            helper.assertTrue(!com.trtr.knowledge.Milestones.has(player, "electric/water_two_gases"), "Not before the cell runs");
+            BlockPos cellPos = new BlockPos(4, 2, 2);
+            helper.setBlock(cellPos.below(), FluidModule.block(VesselKind.STONEWARE_VAT));
+            ((VesselBlockEntity) helper.getBlockEntity(cellPos.below())).setSolution(
+                    com.trtr.chem.Solution.of(3000, mix(com.trtr.chem.FluidSubstances.POTASSIUM_HYDROXIDE, 3), K));
+            helper.setBlock(cellPos, ElectricModule.WATER_ELECTROLYSER.get());
+            com.trtr.electric.CellBlockEntity cell = helper.getBlockEntity(cellPos);
+            cell.electrolyse(100, 1);
+            helper.assertTrue(com.trtr.knowledge.Milestones.has(player, "electric/water_two_gases"), "Water split beside the player");
+
+            BlockPos wall = new BlockPos(6, 1, 6);
+            helper.setBlock(wall, LimeModule.MORTARED_BRICKS.get().defaultBlockState().setValue(MasonryTags.CURED, false));
+            for (int i = 0; i < 4000 && !helper.getBlockState(wall).getValue(MasonryTags.CURED); i++) {
+                helper.getBlockState(wall).randomTick(helper.getLevel(), helper.absolutePos(wall), helper.getLevel().getRandom());
+            }
+            helper.assertTrue(helper.getBlockState(wall).getValue(MasonryTags.CURED) && com.trtr.knowledge.Milestones.has(player, "iron/mortar"),
+                    "Mortar that cured beside the player");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
     // ---- stand-ins retired
 
     /** 副产焦炉的焦油 → 煤沥青 → 生阳极 → 碳阳极；焦炭是炼铁模块的焦炭。替身物品不再登记。 */

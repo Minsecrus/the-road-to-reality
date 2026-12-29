@@ -2212,5 +2212,6 @@
   "item.trtr.coal_tar_pitch": "Coal-Tar Pitch",
   "tooltip.trtr.coal_tar_pitch": "Tar from the by-product oven settles in the barrel; scrape it out. Binder for anodes and electrodes",
   "tooltip.trtr.ground_bearing": "A precision-4 part (placeholder)",
-  "message.trtr.dressing_needs_water": "No water: stand it beside water, or put a vessel of water next to it"
+  "message.trtr.dressing_needs_water": "No water: stand it beside water, or put a vessel of water next to it",
+  "message.trtr.crucible_molten_other": "about %2$s ingots of molten %1$s"
 }

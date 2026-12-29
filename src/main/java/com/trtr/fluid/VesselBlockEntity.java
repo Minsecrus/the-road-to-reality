@@ -488,7 +488,13 @@ public class VesselBlockEntity extends BlockEntity {
             gas = gas.plus(entry.getKey(), -entry.getValue());
         }
         Absorption.Pass pass = Absorption.pass(batch, solution, height, FluidReactions.AQUEOUS);
+        boolean madeAcid = batch.amountOf(com.trtr.chem.FluidSubstances.SULFUR_TRIOXIDE) > 1e-6
+                && pass.liquid().solutes().amountOf(com.trtr.chem.FluidSubstances.SULFURIC_ACID)
+                > solution.solutes().amountOf(com.trtr.chem.FluidSubstances.SULFURIC_ACID) + 1e-6;
         solution = pass.liquid();
+        if (madeAcid) {
+            com.trtr.integration.ProgressLinks.sulfuricAcidAbsorbed(level, worldPosition);
+        }
         Mixture exhaust = pass.exhaust().plusAll(pass.escaped());
         if (!exhaust.isEmpty() && level instanceof ServerLevel server) {
             Atmosphere.release(server, worldPosition.above(height - 1), exhaust);

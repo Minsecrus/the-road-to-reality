@@ -273,7 +273,10 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             Mixture all = furnace.dump().atTemperature(Heat.AMBIENT_K);
             Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
             Mixture rest = all.filter(substance -> !isMetal(substance));
-            if (metal.totalMoles() >= 0.01) out.add(ElectricModule.metal(metal));
+            if (metal.totalMoles() >= 0.01) {
+                out.add(ElectricModule.metal(metal));
+                com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/arc_furnace");
+            }
             if (rest.totalMoles() >= 0.01) out.add(Compositions.with(TRTRItems.SLAG.get(), rest));
         }
         setChanged();

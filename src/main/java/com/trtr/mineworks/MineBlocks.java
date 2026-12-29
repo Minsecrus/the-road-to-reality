@@ -193,6 +193,11 @@ public final class MineBlocks {
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             if (level instanceof ServerLevel server) {
                 MineDrainage.Reading reading = MineDrainage.reading(server, pos);
+                if (!reading.drained() && reading.pumpWatts() > com.trtr.process.MechanicalPower.CRANK_WATTS
+                        && player instanceof net.minecraft.server.level.ServerPlayer reader) {
+                    // 要的排水功率超过一个人摇曲柄的出力：深处的水（docs/019 排水）。
+                    com.trtr.knowledge.Milestones.award(reader, "steam/deep_water");
+                }
                 String inflow = String.format(Locale.ROOT, "%.0f", reading.inflowMbPerMinute());
                 player.displayClientMessage(reading.inflowMbPerMinute() <= 0 ? Component.translatable("message.trtr.sump_gauge_dry")
                         : reading.drained() ? Component.translatable("message.trtr.sump_gauge_drained", inflow)
