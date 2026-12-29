@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BEB",
+    "B B",
+    "III"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "E": {
+      "item": "trtr:graphite_electrode"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "trtr:arc_furnace",
+    "count": 1
+  }
+}

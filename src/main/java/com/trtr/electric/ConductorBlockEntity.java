@@ -1,0 +1,218 @@
+package com.trtr.electric;
+
+import com.trtr.TRTRComponents;
+import com.trtr.component.Composition;
+import com.trtr.network.ElectricSettlement;
+import com.trtr.process.Conductors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.BaseFireBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 导线、母线、开关、熔断器、电流表、电压表（docs/018 电）。
+ * 导线和母线的电阻取自造它的金属（docs/017 电阻率）；它们是裸线，带电时碰到会被电击；
+ * 电流超过载流上限就烧毁，旁边有木头会着火——除非线路上有熔断器先断开。
+ */
+public class ConductorBlockEntity extends ElectricBlockEntity implements ElectricNetwork.Protective {
+    public enum Kind { WIRE, BUSBAR, SWITCH, FUSE, AMMETER, VOLTMETER }
+
+    private Composition composition = Composition.EMPTY;
+    private double relative = Conductors.UNKNOWN;
+    /** 开关拉开，或熔断器烧断。 */
+    private boolean open;
+
+    public ConductorBlockEntity(BlockPos pos, BlockState state) {
+        super(ElectricModule.CONDUCTOR_ENTITY.get(), pos, state);
+    }
+
+    public Kind kind() {
+        return getBlockState().getBlock() instanceof ElectricBlock block ? block.kind() : Kind.WIRE;
+    }
+
+    /** 造这段导线的金属的相对电阻（纯铜 = 1）。 */
+    public double relativeResistance() {
+        return relative;
+    }
+
+    public boolean isOpen() {
+        return open;
+    }
+
+    public void setComposition(Composition composition) {
+        this.composition = composition == null ? Composition.EMPTY : composition;
+        this.relative = Conductors.relativeResistance(this.composition.toMixture());
+        setChanged();
+    }
+
+    @Override
+    public boolean conducts() {
+        return !open;
+    }
+
+    @Override
+    public double resistanceOhm() {
+        return switch (kind()) {
+            case WIRE -> Conductors.wireOhm(relative);
+            case BUSBAR -> Conductors.busbarOhm(relative);
+            default -> 0;
+        };
+    }
+
+    // ---- overload
+
+    @Override
+    public boolean isFuse() {
+        return kind() == Kind.FUSE;
+    }
+
+    @Override
+    public boolean overCurrent() {
+        return switch (kind()) {
+            case WIRE -> amperes() > Conductors.WIRE_AMPACITY;
+            case BUSBAR -> amperes() > Conductors.BUSBAR_AMPACITY;
+            case FUSE -> amperes() > Conductors.FUSE_AMPERES;
+            default -> false;
+        };
+    }
+
+    @Override
+    public void trip() {
+        if (level == null) return;
+        if (kind() == Kind.FUSE) {
+            setOpen(true);
+            level.playSound(null, worldPosition, SoundEvents.REDSTONE_TORCH_BURNOUT, SoundSource.BLOCKS, 1.0F, 1.2F);
+            return;
+        }
+        // The wire melts; anything that burns next to it catches fire.
+        BlockPos pos = worldPosition;
+        boolean kindling = false;
+        for (Direction side : Direction.values()) {
+            BlockPos next = pos.relative(side);
+            if (level.isLoaded(next) && level.getBlockState(next).isFlammable(level, next, side.getOpposite())) kindling = true;
+        }
+        level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 0.6F);
+        level.removeBlock(pos, false);
+        if (kindling) level.setBlockAndUpdate(pos, BaseFireBlock.getState(level, pos));
+    }
+
+    private void setOpen(boolean value) {
+        if (open == value) return;
+        open = value;
+        setChanged();
+        rejoinNetwork();
+        // Tell the neighbours: their links to this block changed.
+        if (level != null) level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+    }
+
+    // ---- shock
+
+    /** 裸线带电：碰到就被电一下，电流越大越重。 */
+    public void shock(Entity entity) {
+        Kind kind = kind();
+        if ((kind != Kind.WIRE && kind != Kind.BUSBAR) || !energised() || !(entity instanceof LivingEntity living)) return;
+        living.hurt(level.damageSources().lightningBolt(), (float) (2 + Math.min(8, amperes() / 10)));
+    }
+
+    // ---- interaction
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return kind() == Kind.FUSE && open && held.is(ElectricModule.FUSE_LINK.get());
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        held.consume(1, player);
+        setOpen(false);
+        level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.8F, 1.2F);
+        player.displayClientMessage(Component.translatable("message.trtr.fuse_replaced"), true);
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        switch (kind()) {
+            case SWITCH -> {
+                if (player.isShiftKeyDown()) {
+                    player.displayClientMessage(status(), true);
+                    return;
+                }
+                setOpen(!open);
+                level.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, open ? 0.5F : 0.7F);
+                player.displayClientMessage(Component.translatable(open ? "message.trtr.switch_open" : "message.trtr.switch_closed"), true);
+            }
+            case FUSE -> player.displayClientMessage(open ? Component.translatable("message.trtr.fuse_blown")
+                    : Component.translatable("message.trtr.fuse_ok", number(amperes()), number(Conductors.FUSE_AMPERES)), true);
+            case AMMETER -> player.displayClientMessage(Component.translatable("message.trtr.ammeter", number(amperes())), true);
+            case VOLTMETER -> player.displayClientMessage(Component.translatable("message.trtr.voltmeter", number(volts())), true);
+            default -> player.displayClientMessage(Component.translatable("message.trtr.wire_status", number(relative),
+                    number(amperes()), number(ElectricSettlement.lineLoss(amperes(), resistanceOhm()))).append(" · ").append(status()), true);
+        }
+    }
+
+    /** 母线电压：供电不足时按比例下垂。 */
+    public double volts() {
+        return energised() ? ElectricSettlement.BUS_VOLTS * (lastResult().demand() > 0 ? ratio() : 1) : 0;
+    }
+
+    @Override
+    public int analogSignal() {
+        return switch (kind()) {
+            case AMMETER -> (int) Math.min(15, Math.ceil(amperes() * 15 / Conductors.WIRE_AMPACITY));
+            case VOLTMETER -> (int) Math.round(15 * volts() / ElectricSettlement.BUS_VOLTS);
+            default -> 0;
+        };
+    }
+
+    // ---- persistence; the metal travels with the item
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        CompoundTag metal = new CompoundTag();
+        composition.amounts().forEach(metal::putDouble);
+        tag.put("metal", metal);
+        tag.putBoolean("open", open);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        CompoundTag metal = tag.getCompound("metal");
+        java.util.Map<String, Double> amounts = new java.util.HashMap<>();
+        for (String key : metal.getAllKeys()) amounts.put(key, metal.getDouble(key));
+        composition = new Composition(amounts);
+        relative = Conductors.relativeResistance(composition.toMixture());
+        open = tag.getBoolean("open");
+    }
+
+    @Override
+    protected void applyImplicitComponents(BlockEntity.DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        Composition metal = input.get(TRTRComponents.COMPOSITION.get());
+        if (metal != null) setComposition(metal);
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        if (!composition.isEmpty()) builder.set(TRTRComponents.COMPOSITION.get(), composition);
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        tag.remove("metal");
+    }
+}

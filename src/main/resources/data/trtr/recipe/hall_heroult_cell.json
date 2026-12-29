@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    "IEI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "E": {
+      "item": "trtr:graphite_electrode"
+    }
+  },
+  "result": {
+    "id": "trtr:hall_heroult_cell",
+    "count": 1
+  }
+}

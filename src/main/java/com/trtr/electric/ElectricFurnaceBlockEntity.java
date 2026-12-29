@@ -1,0 +1,400 @@
+package com.trtr.electric;
+
+import java.util.ArrayList;
+import java.util.List;
+import com.trtr.TRTRItems;
+import com.trtr.chem.ElectricSubstances;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Substance;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.component.Compositions;
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.fluid.VesselBlockEntity;
+import com.trtr.multiblock.FurnaceBlockEntity;
+import com.trtr.network.ElectricNode;
+import com.trtr.network.ElectricSettlement;
+import com.trtr.process.ElectricHeat;
+import com.trtr.process.FurnaceFuel;
+import com.trtr.process.FurnaceParams;
+import com.trtr.process.Plating;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 电炉（docs/014 M4c 电热与电弧），跑在通用炉窑模型上：电是一种每秒烧一份的"燃料"，设定温度就是炉温上限。
+ *
+ * <pre>
+ * 电阻炉  设定 400～1500 K，设多少保持多少。处理阳极泥（≥1300 K：银、金、少量铂）；
+ *         装的全是生电极时改作石墨化炉，20 kW、2800 K，保持 60 秒成石墨电极
+ * 电弧炉  要石墨电极（一根烧 10 分钟）；设定 1500～3300 K；炉料按成分装入，
+ *         铬铁矿、软锰矿、磷灰石在里面被碳还原；CO 排到空气里，磷蒸气进相邻有水的容器冷凝
+ * </pre>
+ *
+ * 空手右键：有成品先取成品，否则开关电源。潜行空手右键：把设定温度调高一档（到头回到最低）。
+ */
+public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements ElectricEndpoint, ElectricBlock.Handler {
+    public enum Kind { RESISTANCE, ARC }
+
+    public static final int SLOTS = 4;
+    public static final int MAX_ELECTRODES = 3;
+
+    private final class Node implements ElectricNode {
+        @Override
+        public double demandWatts() {
+            return wantedWatts();
+        }
+
+        @Override
+        public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
+            electric = result;
+            powerRatio = ratio;
+        }
+    }
+
+    private final Node node = new Node();
+    private final ElectricPort port = new ElectricPort(this, node);
+    private ElectricSettlement.Result electric = new ElectricSettlement.Result(0, 0, 0, 0, 0);
+    private final List<ItemStack> inputs = new ArrayList<>();
+    private final List<ItemStack> outputs = new ArrayList<>();
+    private boolean on;
+    private double setpoint;
+    private double powerRatio;
+    private int electrodeSeconds;
+    private int soak;
+
+    public ElectricFurnaceBlockEntity(BlockPos pos, BlockState state) {
+        super(ElectricModule.FURNACE_ENTITY.get(), pos, state);
+    }
+
+    public Kind kind() {
+        return getBlockState().getBlock() instanceof ElectricBlock block ? block.kind() : Kind.RESISTANCE;
+    }
+
+    public boolean isOn() { return on; }
+    public double setpoint() { return setpoint > 0 ? setpoint : kind() == Kind.ARC ? ElectricHeat.ARC_DEFAULT_K : ElectricHeat.SLIME_HOLD_K; }
+    public int electrodeSeconds() { return electrodeSeconds; }
+    public List<ItemStack> inputs() { return inputs; }
+    public List<ItemStack> outputs() { return outputs; }
+
+    public void setOn(boolean value) {
+        on = value;
+        setChanged();
+    }
+
+    public void setSetpoint(double kelvin) {
+        setpoint = kind() == Kind.ARC ? ElectricHeat.clampArc(kelvin) : ElectricHeat.clampSetpoint(kelvin);
+        setChanged();
+    }
+
+    /** 电阻炉里装的全是生电极：石墨化。 */
+    public boolean graphitising() {
+        return kind() == Kind.RESISTANCE && !inputs.isEmpty()
+                && inputs.stream().allMatch(stack -> stack.is(ElectricModule.GREEN_ELECTRODE.get()));
+    }
+
+    private double fullK() {
+        return graphitising() ? ElectricHeat.GRAPHITISING_K : setpoint();
+    }
+
+    private double wantedWatts() {
+        if (!on) return 0;
+        if (kind() == Kind.ARC) return electrodeSeconds > 0 ? ElectricHeat.arcWatts(setpoint()) : 0;
+        return graphitising() ? ElectricHeat.GRAPHITISING_WATTS : ElectricHeat.resistanceWatts(setpoint());
+    }
+
+    private boolean powered() {
+        return wantedWatts() > 0 && powerRatio > 0;
+    }
+
+    private FurnaceFuel fuel() {
+        return kind() == Kind.ARC ? ElectricHeat.ARC : ElectricHeat.RESISTANCE;
+    }
+
+    @Override
+    public FurnaceParams params() {
+        double target = ElectricHeat.reachableK(fullK(), powered() ? powerRatio : 0);
+        return kind() == Kind.ARC ? ElectricHeat.arcParams(target) : ElectricHeat.resistanceParams(target);
+    }
+
+    @Override
+    protected boolean isOpen() {
+        return false;
+    }
+
+    /** 让电网给的比例立即生效（测试用：不接电网直接给电）。 */
+    public void supply(double ratio) {
+        powerRatio = ratio;
+    }
+
+    @Override
+    public void stepSecond() {
+        boolean powered = powered();
+        furnace.setFuel(fuel(), powered ? 1 : 0);
+        if (powered) {
+            furnace.ignite();
+            if (kind() == Kind.ARC) electrodeSeconds--;
+        } else if (furnace.isLit()) {
+            furnace.extinguish();
+        }
+        super.stepSecond();
+        furnace.takeBurnt(fuel(), Integer.MAX_VALUE);
+    }
+
+    @Override
+    protected void process() {
+        if (kind() == Kind.ARC) {
+            Mixture gas = furnace.offGas();
+            if (!gas.isEmpty() && level instanceof ServerLevel server) {
+                double phosphorus = gas.amountOf(ElectricSubstances.PHOSPHORUS);
+                VesselBlockEntity condenser = phosphorus > 0 ? waterNearby() : null;
+                if (condenser != null) {
+                    condenser.addSolids(Mixture.of(Heat.AMBIENT_K, ElectricSubstances.PHOSPHORUS, phosphorus));
+                    gas = gas.plus(ElectricSubstances.PHOSPHORUS, -phosphorus);
+                }
+                Atmosphere.release(server, worldPosition, gas.atTemperature(Heat.AMBIENT_K));
+            }
+            return;
+        }
+        if (graphitising()) {
+            soak = temperature() >= ElectricHeat.GRAPHITISING_K - 50 ? soak + 1 : 0;
+            if (soak >= ElectricHeat.GRAPHITISING_SECONDS) {
+                for (ItemStack stack : inputs) outputs.add(new ItemStack(ElectricModule.GRAPHITE_ELECTRODE.get(), stack.getCount()));
+                inputs.clear();
+                soak = 0;
+            }
+            return;
+        }
+        soak = 0;
+        if (temperature() < Plating.SLIME_ROAST_K) return;
+        // One lot of slime a second: silver, gold, a little platinum, and the rest as slag.
+        for (int i = 0; i < inputs.size(); i++) {
+            ItemStack stack = inputs.get(i);
+            if (!stack.is(ElectricModule.ANODE_SLIME.get())) continue;
+            Plating.Parted parted = Plating.partSlime(Compositions.of(stack));
+            addMetal(ElectricSubstances.SILVER, parted.silver());
+            addMetal(ElectricSubstances.GOLD, parted.gold());
+            addMetal(ElectricSubstances.PLATINUM, parted.platinum());
+            if (!parted.residue().isEmpty()) outputs.add(Compositions.with(TRTRItems.SLAG.get(), parted.residue()));
+            stack.shrink(1);
+            if (stack.isEmpty()) inputs.remove(i);
+            break;
+        }
+    }
+
+    private void addMetal(Substance metal, double mol) {
+        if (mol >= 0.001) outputs.add(ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, metal, mol)));
+    }
+
+    /** 相邻的、装着水的流体容器：磷蒸气通进水里冷凝。 */
+    private VesselBlockEntity waterNearby() {
+        for (Direction side : Direction.values()) {
+            if (level.getBlockEntity(worldPosition.relative(side)) instanceof VesselBlockEntity vessel
+                    && vessel.solution().waterMb() >= 100) {
+                return vessel;
+            }
+        }
+        return null;
+    }
+
+    // ---- interaction
+
+    private boolean accepts(ItemStack held) {
+        if (kind() == Kind.RESISTANCE) {
+            return held.is(ElectricModule.ANODE_SLIME.get()) || held.is(ElectricModule.GREEN_ELECTRODE.get());
+        }
+        return held.is(ElectricModule.GRAPHITE_ELECTRODE.get()) || !Compositions.of(held).isEmpty();
+    }
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return accepts(held);
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (insert(held.copyWithCount(1))) {
+            held.consume(1, player);
+            level.playSound(null, worldPosition, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.7F, 0.8F);
+        } else {
+            player.displayClientMessage(Component.translatable("message.trtr.cell_full"), true);
+        }
+    }
+
+    /** 装一件料；装不下或不收返回 false。 */
+    public boolean insert(ItemStack stack) {
+        if (stack.isEmpty() || !accepts(stack)) return false;
+        if (kind() == Kind.ARC) {
+            if (stack.is(ElectricModule.GRAPHITE_ELECTRODE.get())) {
+                if (electrodeSeconds > (MAX_ELECTRODES - 1) * ElectricHeat.ELECTRODE_SECONDS) return false;
+                electrodeSeconds += ElectricHeat.ELECTRODE_SECONDS;
+            } else if (!furnace.charge(Compositions.of(stack), params())) {
+                return false;
+            }
+            setChanged();
+            return true;
+        }
+        for (ItemStack slot : inputs) {
+            if (ItemStack.isSameItemSameComponents(slot, stack) && slot.getCount() < slot.getMaxStackSize()) {
+                slot.grow(1);
+                setChanged();
+                return true;
+            }
+        }
+        if (inputs.size() >= SLOTS) return false;
+        inputs.add(stack.copyWithCount(1));
+        setChanged();
+        return true;
+    }
+
+    private static boolean isMetal(Substance substance) {
+        return substance.formula().atoms().size() == 1 && substance != TRTRSubstances.CARBON
+                && substance != ElectricSubstances.GRAPHITE && substance != ElectricSubstances.PHOSPHORUS;
+    }
+
+    /** 出炉：金属相成一块合金，其余成渣。 */
+    public List<ItemStack> tap() {
+        List<ItemStack> out = new ArrayList<>(outputs);
+        outputs.clear();
+        if (kind() == Kind.ARC && !furnace.contents().isEmpty()) {
+            Mixture all = furnace.dump().atTemperature(Heat.AMBIENT_K);
+            Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
+            Mixture rest = all.filter(substance -> !isMetal(substance));
+            if (metal.totalMoles() >= 0.01) out.add(ElectricModule.metal(metal));
+            if (rest.totalMoles() >= 0.01) out.add(Compositions.with(TRTRItems.SLAG.get(), rest));
+        }
+        setChanged();
+        return out;
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        port.refresh();
+        if (player.isShiftKeyDown()) {
+            double step = kind() == Kind.ARC ? ElectricHeat.ARC_STEP_K : ElectricHeat.SETPOINT_STEP_K;
+            double top = kind() == Kind.ARC ? ElectricHeat.ARC_K : ElectricHeat.RESISTANCE_MAX_K;
+            double low = kind() == Kind.ARC ? ElectricHeat.ARC_MIN_K : ElectricHeat.SETPOINT_MIN_K;
+            setSetpoint(setpoint() + step > top + 1e-6 ? low : setpoint() + step);
+            player.displayClientMessage(status(), true);
+            return;
+        }
+        boolean hasProduct = !outputs.isEmpty() || (kind() == Kind.ARC && !on && !furnace.contents().isEmpty());
+        if (hasProduct) {
+            tap().forEach(stack -> KnappingMenu.give(player, stack));
+            return;
+        }
+        setOn(!on);
+        level.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, on ? 0.7F : 0.5F);
+        player.displayClientMessage(status(), true);
+    }
+
+    public Component status() {
+        return Component.translatable(on ? "message.trtr.electric_furnace_on" : "message.trtr.electric_furnace_off",
+                String.format(java.util.Locale.ROOT, "%.0f", temperature()), String.format(java.util.Locale.ROOT, "%.0f", fullK()),
+                String.format(java.util.Locale.ROOT, "%.0f", wantedWatts() * powerRatio), electrodeSeconds);
+    }
+
+    @Override
+    public int analogSignal() {
+        return (int) Math.min(15, Math.round(15 * (temperature() - Heat.AMBIENT_K) / (ElectricHeat.ARC_K - Heat.AMBIENT_K)));
+    }
+
+    @Override
+    public void neighbourChanged() {
+        port.refresh();
+    }
+
+    @Override
+    public void dropContents() {
+        inputs.forEach(this::drop);
+        inputs.clear();
+        tap().forEach(this::drop);
+        int electrodes = electrodeSeconds / ElectricHeat.ELECTRODE_SECONDS;
+        if (electrodes > 0) drop(new ItemStack(ElectricModule.GRAPHITE_ELECTRODE.get(), electrodes));
+        electrodeSeconds = 0;
+    }
+
+    // ---- electric side
+
+    @Override
+    public ElectricNode electricNode() {
+        return node;
+    }
+
+    @Override
+    public boolean ensureElectricJoined() {
+        return port.join();
+    }
+
+    @Override
+    public void refreshElectricLinks() {
+        port.refresh();
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        port.join();
+    }
+
+    @Override
+    public void setRemoved() {
+        port.leave();
+        super.setRemoved();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        port.leave();
+        super.onChunkUnloaded();
+    }
+
+    private static ListTag save(List<ItemStack> stacks, HolderLookup.Provider registries) {
+        ListTag list = new ListTag();
+        for (ItemStack stack : stacks) if (!stack.isEmpty()) list.add(stack.save(registries));
+        return list;
+    }
+
+    private static void load(List<ItemStack> into, ListTag list, HolderLookup.Provider registries) {
+        into.clear();
+        for (int i = 0; i < list.size(); i++) {
+            ItemStack stack = ItemStack.parseOptional(registries, list.getCompound(i));
+            if (!stack.isEmpty()) into.add(stack);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("inputs", save(inputs, registries));
+        tag.put("outputs", save(outputs, registries));
+        tag.putBoolean("on", on);
+        tag.putDouble("setpoint", setpoint);
+        tag.putInt("electrode", electrodeSeconds);
+        tag.putInt("soak", soak);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        load(inputs, tag.getList("inputs", Tag.TAG_COMPOUND), registries);
+        load(outputs, tag.getList("outputs", Tag.TAG_COMPOUND), registries);
+        on = tag.getBoolean("on");
+        setpoint = tag.getDouble("setpoint");
+        electrodeSeconds = tag.getInt("electrode");
+        soak = tag.getInt("soak");
+    }
+}

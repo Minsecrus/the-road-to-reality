@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NFN",
+    "PPP"
+  ],
+  "key": {
+    "N": {
+      "item": "trtr:porcelain_insulator"
+    },
+    "F": {
+      "item": "trtr:fuse_link"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:fuse_box",
+    "count": 1
+  }
+}

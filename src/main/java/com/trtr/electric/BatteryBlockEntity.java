@@ -1,0 +1,278 @@
+package com.trtr.electric;
+
+import com.trtr.chem.ElectricSubstances;
+import com.trtr.chem.FluidSubstances;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Solution;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.component.Compositions;
+import com.trtr.component.MixtureNbt;
+import com.trtr.fluid.FluidItems;
+import com.trtr.network.ElectricSettlement;
+import com.trtr.network.EnergyBuffer;
+import com.trtr.process.ElectricSources;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 化学电源（docs/014 M4c 电源）。
+ *
+ * <pre>
+ * 伏打电堆    每对 0.8 V，10 W；带负载约 10 秒输出减半（极化），歇着慢慢恢复；消耗锌
+ * 丹尼尔电池  1.1 V，30 W，稳定；消耗锌和硫酸铜溶液，铜沉在铜极上
+ * 铅酸蓄电池  2.05 V，每格 200 kJ；灌了硫酸才能用；充放效率 75%（在结算里）
+ * </pre>
+ */
+public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuffer {
+    public enum Kind { PILE, DANIELL, LEAD_ACID }
+
+    private double zinc;
+    private double factor = 1;
+    private Solution solution = Solution.EMPTY;
+    private double copper;
+    private double stored;
+    private boolean filled;
+    private double offered;
+
+    public BatteryBlockEntity(BlockPos pos, BlockState state) {
+        super(ElectricModule.BATTERY_ENTITY.get(), pos, state);
+    }
+
+    public Kind kind() {
+        return getBlockState().getBlock() instanceof ElectricBlock block ? block.kind() : Kind.PILE;
+    }
+
+    public double zincMol() {
+        return zinc;
+    }
+
+    /** 电堆此刻的输出比例：1 是新的，极化后趋近 0。 */
+    public double pileFactor() {
+        return factor;
+    }
+
+    public Solution solution() {
+        return solution;
+    }
+
+    /** 丹尼尔电池铜极上沉积的铜，mol。 */
+    public double copperMol() {
+        return copper;
+    }
+
+    public boolean isFilled() {
+        return filled;
+    }
+
+    // ---- ElectricNode
+
+    @Override
+    public double generationWatts() {
+        offered = switch (kind()) {
+            case PILE -> zinc > 0 ? ElectricSources.PILE_WATTS * factor : 0;
+            case DANIELL -> zinc > 1e-6 && solution.solutes().amountOf(FluidSubstances.COPPER_SULFATE) > 1e-6
+                    ? ElectricSources.DANIELL_WATTS : 0;
+            case LEAD_ACID -> 0;
+        };
+        return offered;
+    }
+
+    @Override
+    public EnergyBuffer battery() {
+        return kind() == Kind.LEAD_ACID && filled ? this : null;
+    }
+
+    @Override
+    protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
+        double joules = delivered(result, offered);
+        switch (kind()) {
+            case PILE -> {
+                boolean loaded = joules > 0.01;
+                if (loaded) zinc = Math.max(0, zinc - ElectricSources.zincFor(joules, ElectricSources.PILE_PAIR_VOLTS));
+                factor = ElectricSources.pileFactor(factor, loaded);
+            }
+            case DANIELL -> {
+                double sulfate = solution.solutes().amountOf(FluidSubstances.COPPER_SULFATE);
+                double used = Math.min(Math.min(zinc, sulfate), ElectricSources.zincFor(joules, ElectricSources.DANIELL_VOLTS));
+                if (used > 0) {
+                    zinc -= used;
+                    copper += used;
+                    solution = solution.withSolutes(solution.solutes()
+                            .plus(FluidSubstances.COPPER_SULFATE, -used).plus(ElectricSubstances.ZINC_SULFATE, used));
+                }
+            }
+            default -> { }
+        }
+        setChanged();
+    }
+
+    // ---- EnergyBuffer (lead-acid)
+
+    @Override
+    public double storedJoules() {
+        return stored;
+    }
+
+    @Override
+    public double capacityJoules() {
+        return ElectricSources.LEAD_ACID_JOULES;
+    }
+
+    @Override
+    public void setStoredJoules(double joules) {
+        stored = Math.max(0, Math.min(capacityJoules(), joules));
+        setChanged();
+    }
+
+    // ---- interaction
+
+    private static double zincIn(ItemStack stack) {
+        Mixture metal = Compositions.of(stack);
+        double zinc = metal.amountOf(ElectricSubstances.ZINC);
+        return zinc > 0 && metal.purityOf(ElectricSubstances.ZINC) >= 0.9 ? zinc : 0;
+    }
+
+    private double zincCapacity() {
+        return kind() == Kind.PILE ? ElectricSources.PILE_ZINC_MOL : ElectricSources.DANIELL_ZINC_MOL;
+    }
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return switch (kind()) {
+            case PILE -> zincIn(held) > 0;
+            case DANIELL -> zincIn(held) > 0 || FluidItems.capacity(held) > 0;
+            case LEAD_ACID -> !filled && FluidItems.capacity(held) > 0;
+        };
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        double metal = zincIn(held);
+        if (metal > 0 && kind() != Kind.LEAD_ACID) {
+            if (zinc + metal > zincCapacity() + 1e-6) {
+                player.displayClientMessage(Component.translatable("message.trtr.cell_full"), true);
+                return;
+            }
+            zinc += metal;
+            held.consume(1, player);
+            level.playSound(null, worldPosition, SoundEvents.COPPER_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
+        } else if (kind() == Kind.DANIELL) {
+            Solution carried = FluidItems.content(held);
+            double room = ElectricSources.DANIELL_CAPACITY_MB - solution.volumeMb();
+            if (carried.isEmpty() || room < 1) {
+                player.displayClientMessage(status(), true);
+                return;
+            }
+            Solution poured = carried.volumeMb() <= room ? carried : carried.portion(room);
+            solution = solution.plus(poured);
+            FluidItems.setContent(held, carried.volumeMb() <= room ? Solution.EMPTY
+                    : carried.scaled(1 - poured.volumeMb() / carried.volumeMb()));
+            level.playSound(null, worldPosition, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.6F, 1.0F);
+        } else if (kind() == Kind.LEAD_ACID) {
+            Solution carried = FluidItems.content(held);
+            if (carried.massFraction(FluidSubstances.SULFURIC_ACID) < ElectricSources.LEAD_ACID_MIN_ACID
+                    || carried.volumeMb() < ElectricSources.LEAD_ACID_FILL_MB - 1e-6) {
+                player.displayClientMessage(Component.translatable("message.trtr.battery_needs_acid"), true);
+                return;
+            }
+            FluidItems.setContent(held, carried.volumeMb() - ElectricSources.LEAD_ACID_FILL_MB < 1 ? Solution.EMPTY
+                    : carried.scaled(1 - ElectricSources.LEAD_ACID_FILL_MB / carried.volumeMb()));
+            fill();
+            level.playSound(null, worldPosition, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.6F, 0.8F);
+        }
+        setChanged();
+        player.displayClientMessage(status(), true);
+    }
+
+    /** 灌酸。 */
+    public void fill() {
+        filled = true;
+        setChanged();
+    }
+
+    /** 往电池里加锌（测试和自动化用）；返回收下的量。 */
+    public double addZinc(double mol) {
+        double taken = Math.max(0, Math.min(mol, zincCapacity() - zinc));
+        zinc += taken;
+        setChanged();
+        return taken;
+    }
+
+    /** 往丹尼尔电池里倒溶液；返回收下的体积。 */
+    public double pour(Solution incoming) {
+        double room = ElectricSources.DANIELL_CAPACITY_MB - solution.volumeMb();
+        if (kind() != Kind.DANIELL || incoming.isEmpty() || room < 1e-6) return 0;
+        Solution part = incoming.volumeMb() <= room ? incoming : incoming.portion(room);
+        solution = solution.plus(part);
+        setChanged();
+        return part.volumeMb();
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        if (kind() == Kind.DANIELL && copper >= 0.01 && !player.isShiftKeyDown()) {
+            ItemStack plate = ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, copper));
+            copper = 0;
+            setChanged();
+            com.trtr.crafting.KnappingMenu.give(player, plate);
+            return;
+        }
+        player.displayClientMessage(status(), true);
+    }
+
+    @Override
+    public Component status() {
+        return switch (kind()) {
+            case PILE -> Component.translatable("message.trtr.pile", number(zinc), number(factor * 100));
+            case DANIELL -> Component.translatable("message.trtr.daniell", number(zinc),
+                    number(solution.solutes().amountOf(FluidSubstances.COPPER_SULFATE)), number(copper));
+            case LEAD_ACID -> filled ? Component.translatable("message.trtr.battery", number(stored / 1000),
+                    number(capacityJoules() / 1000)) : Component.translatable("message.trtr.battery_needs_acid");
+        };
+    }
+
+    @Override
+    public int analogSignal() {
+        return kind() == Kind.LEAD_ACID ? (int) Math.round(15 * stored / capacityJoules()) : 0;
+    }
+
+    @Override
+    public void dropContents() {
+        if (zinc >= 0.01) drop(ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, ElectricSubstances.ZINC, zinc)));
+        if (copper >= 0.01) drop(ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, copper)));
+        zinc = 0;
+        copper = 0;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putDouble("zinc", zinc);
+        tag.putDouble("factor", factor);
+        tag.putDouble("copper", copper);
+        tag.putDouble("stored", stored);
+        tag.putBoolean("filled", filled);
+        tag.putDouble("water", solution.waterMb());
+        tag.put("solutes", MixtureNbt.write(solution.solutes()));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        zinc = tag.getDouble("zinc");
+        factor = tag.contains("factor") ? tag.getDouble("factor") : 1;
+        copper = tag.getDouble("copper");
+        stored = tag.getDouble("stored");
+        filled = tag.getBoolean("filled");
+        solution = Solution.of(tag.getDouble("water"), MixtureNbt.read(tag.getCompound("solutes")), Heat.AMBIENT_K);
+    }
+}
