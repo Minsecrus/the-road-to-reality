@@ -104,5 +104,14 @@ public final class FluidReactions {
         return List.copyOf(ALL);
     }
 
+    /**
+     * 扩展点（docs/027「反应」）：别的模块往容器默认反应表追加一条水溶液反应。
+     * 追加的排在既有各条之后（优先级最低），条件窗口自带，不限于 273～373。
+     */
+    public static void append(Reaction reaction) {
+        ALL.add(reaction);
+        AQUEOUS.register(reaction);
+    }
+
     private FluidReactions() {}
 }

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L L",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:lead_sheet"
+    }
+  },
+  "result": {
+    "id": "trtr:lead_evaporating_pan",
+    "count": 1
+  }
+}
