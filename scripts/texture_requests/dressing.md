@@ -4,6 +4,7 @@
 下列贴图尚未绘制，均为 16×16，路径相对 `src/main/resources/assets/trtr/textures/`。
 
 选矿设备的方块贴图大多由 `scripts/paint_upgrade_mech_textures.py` 绘制（`block/mech_*`），模型由 `scripts/mech_shapes.py` 拼出并写明 UV。
+尾矿的图标也在那里：灰度沙堆 `item/tailings` 按成分染色，描边和杂粒在 `item/tailings_outline`。
 下面只列仍由 `scripts/paint_lime_group_textures.py` 绘制的贴图。
 
 ## 方块
@@ -22,7 +23,6 @@
 
 | 路径 | 画面 |
 |---|---|
-| `item/tailings.png` | 尾矿：一小堆潮湿的浅灰色细砂，带几点深色颗粒 |
 | `item/flotation_reagent.png` | 浮选药剂：小陶罐，罐口露出琥珀色的稠膏 |
 | `item/gold_pan.png` | 淘金盘：浅口木盘，盘底有一道深色重砂 |
 | `item/hand_lodestone.png` | 天然磁石：一块黑灰色的磁铁矿，一端吸着一撮铁砂 |

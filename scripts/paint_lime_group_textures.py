@@ -53,9 +53,6 @@ POTASH = {"k": K, **pal(w=(255, 255, 255), _1=(238, 232, 214), _2=(214, 204, 180
                         _4=(142, 129, 104))}
 BATCH = {"k": K, **pal(w=(252, 251, 246), W=(222, 219, 208), _1=(238, 220, 164), _2=(220, 198, 138),
                        _3=(192, 168, 110), _4=(154, 131, 82))}
-TAILINGS = {"k": K, **pal(_1=(204, 203, 192), _2=(176, 175, 165), _3=(144, 143, 135), _4=(108, 108, 104),
-                          w=(234, 238, 238), x=(58, 56, 58))}
-
 # Glass: g/G thin and thick wall (translucent), e edge, d shade, w rim highlight.
 GLASS: Palette = {
     "k": (34, 66, 52, 255),
@@ -568,25 +565,6 @@ CROCK_RAW = {**RAW_CLAY, "x": RAW_CLAY["c"]}
 # ---------------------------------------------------------------------------
 # Dressing items
 # ---------------------------------------------------------------------------
-
-TAILINGS_MAP = art(
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    "......kkkkk.....",
-    "....kk11122kk...",
-    "...k1w1122x23k..",
-    "..k1w1x2222233k.",
-    ".k111222232x233k",
-    ".k12x22233223x3k",
-    "k22233x33334444k",
-    "k44444444444444k",
-    ".kkkkkkkkkkkkkk.",
-)
 
 REAGENT = {**FIRED_CLAY, **pal(o=(222, 144, 42), O=(255, 208, 104), q=(166, 92, 26), r=(222, 146, 104),
                                R=(150, 76, 48))}
@@ -1297,7 +1275,6 @@ def lime_blocks() -> dict[str, Image.Image]:
 
 def dressing_items() -> dict[str, Image.Image]:
     return {
-        "tailings": paint(TAILINGS, TAILINGS_MAP),
         "flotation_reagent": paint(REAGENT, FLOTATION_REAGENT),
         "gold_pan": paint(GOLD_PAN, GOLD_PAN_MAP),
         "hand_lodestone": paint(LODESTONE, HAND_LODESTONE),

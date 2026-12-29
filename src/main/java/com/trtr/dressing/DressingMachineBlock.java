@@ -1,7 +1,8 @@
 package com.trtr.dressing;
 
-import com.trtr.power.FacingShapes;
+import com.trtr.block.FacingShapes;
 import com.trtr.power.MachineBlock;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -28,7 +29,7 @@ public class DressingMachineBlock extends MachineBlock {
     private final DressingMachineBlockEntity.Kind kind;
 
     public DressingMachineBlock(Properties properties, DressingMachineBlockEntity.Kind kind) {
-        super(properties, FacingShapes.turnedAround(shape(kind)), DressingMachineBlockEntity::new);
+        super(properties, FacingShapes.of(shape(kind)).get(Direction.SOUTH), DressingMachineBlockEntity::new);
         this.kind = kind;
     }
 

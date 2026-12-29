@@ -5,8 +5,9 @@ Run:  python scripts/preview_mech_models.py [block ...]
 Bakes blockstate variants the way the game does (parents, element rotation, face UV rotation, variant
 rotation, cutout, back-face culling, directional shade) and draws each from the front left and the back
 right into scripts/_texture_inspect/. Vanilla parents and textures are read from the NeoForge build
-artifact, never copied. Without arguments it draws every block of the mech group and checks that every
-model, texture and blockstate reference in assets/trtr resolves.
+artifact, never copied. Without arguments it draws every block of the mech group (power, dressing,
+mineworks, rockbreak), a few scenes and the inventory icons, reports faces that would flicker, and checks
+that every model and texture reference of the group resolves.
 """
 from __future__ import annotations
 
@@ -315,19 +316,19 @@ GROUP = {
 
 
 def check() -> int:
-    """Every blockstate -> model -> parent and texture reference of the whole mod must resolve."""
-    problems = []
-    used = set()
-    for path in sorted((ASSETS / "trtr/blockstates").glob("*.json")):
-        for name, value in variants(path.stem).items():
-            if read_bytes("models", value["model"], ".json") is None:
-                problems.append(f"blockstate {path.stem}[{name}]: no model {value['model']}")
-    for path in sorted((ASSETS / "trtr/models").rglob("*.json")):
-        name = "trtr:" + path.relative_to(ASSETS / "trtr/models").with_suffix("").as_posix()
+    """Every blockstate -> model -> texture reference of the group must resolve, and every mech_* sheet be used.
+    scripts/check_resources.py does the same for the whole mod against the registry dump."""
+    problems, used = set(), set()
+    names = {"trtr:item/tailings"}
+    for block in (block for blocks in GROUP.values() for block in blocks):
+        names |= {value["model"] for value in variants(block).values()}
+        if (ASSETS / f"trtr/models/item/{block}.json").exists():
+            names.add(f"trtr:item/{block}")
+    for name in sorted(names):
         try:
             data = model(name)
         except FileNotFoundError as error:
-            problems.append(f"{name}: {error}")
+            problems.add(f"{name}: {error}")
             continue
         references = list(data["textures"].values())
         for element in data["elements"] or []:
@@ -336,17 +337,14 @@ def check() -> int:
             try:
                 target = resolve(data["textures"], reference)
             except KeyError as error:
-                if data["elements"] and json.loads(path.read_text(encoding="utf-8")).get("textures") is None:
-                    continue
-                problems.append(f"{name}: {error}")
+                problems.add(f"{name}: {error}")
                 continue
             used.add(target)
             if read_bytes("textures", target, ".png") is None:
-                problems.append(f"{name}: no texture {target}")
-    print(f"{len(problems)} unresolved references")
-    for line in problems:
+                problems.add(f"{name}: no texture {target}")
+    print(f"{len(names)} models, {len(problems)} unresolved references")
+    for line in sorted(problems):
         print("  " + line)
-    # Sheets of this group that nothing refers to any more.
     orphans = [path.stem for path in (ASSETS / "trtr/textures/block").glob("mech_*.png") if f"trtr:block/{path.stem}" not in used]
     print("orphans: " + (", ".join(orphans) or "none"))
     return len(problems) + len(orphans)

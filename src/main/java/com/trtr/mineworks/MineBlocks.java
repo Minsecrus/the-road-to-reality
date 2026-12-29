@@ -4,9 +4,9 @@ import java.util.Locale;
 
 import com.mojang.serialization.MapCodec;
 import com.trtr.TRTRItems;
+import com.trtr.block.FacingShapes;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.life.LifeBlocks;
-import com.trtr.power.FacingShapes;
 import com.trtr.process.MineAir;
 import com.trtr.rockbreak.DrillHoleBlock;
 import net.minecraft.core.BlockPos;
@@ -293,7 +293,7 @@ public final class MineBlocks {
         public static final int ITEMS_PER_TURN = 4;
         /** 吊桶的一面，放下时朝着玩家；摇把在玩家右手边。 */
         public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-        private static final FacingShapes SHAPES = new FacingShapes(Shapes.or(Block.box(0.5, 0, 0.5, 3.5, 9, 15.5),
+        private static final FacingShapes SHAPES = FacingShapes.of(Shapes.or(Block.box(0.5, 0, 0.5, 3.5, 9, 15.5),
                 Block.box(12.5, 0, 0.5, 15.5, 9, 15.5), Block.box(0.4, 7.5, 4, 15.6, 15.5, 12), Block.box(5.6, 0, 2.1, 10.4, 4, 6.9)));
 
         public WindlassBlock(Properties properties) {
@@ -394,7 +394,7 @@ public final class MineBlocks {
     public static final class ChuteBlock extends Block implements EntityBlock {
         public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
         /** 槽往 FACING 一侧斜下去，一格降一格；碰撞按四级台阶算。 */
-        private static final FacingShapes SHAPES = new FacingShapes(Shapes.or(Block.box(0, 0, 0, 16, 4, 4), Block.box(0, 0, 4, 16, 8, 8),
+        private static final FacingShapes SHAPES = FacingShapes.of(Shapes.or(Block.box(0, 0, 0, 16, 4, 4), Block.box(0, 0, 4, 16, 8, 8),
                 Block.box(0, 3, 8, 16, 12, 12), Block.box(0, 7, 12, 16, 16, 16)));
 
         public ChuteBlock(Properties properties) {
@@ -458,7 +458,7 @@ public final class MineBlocks {
     public static final class WheelbarrowBlock extends Block implements EntityBlock {
         /** 车轮的一头；放下时轮子在前、车把朝着玩家。 */
         public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-        private static final FacingShapes SHAPES = new FacingShapes(Shapes.or(Block.box(1.4, 6, 4.6, 14.6, 11.5, 15),
+        private static final FacingShapes SHAPES = FacingShapes.of(Shapes.or(Block.box(1.4, 6, 4.6, 14.6, 11.5, 15),
                 Block.box(4, 4.6, 0, 12, 6, 16), Block.box(4, 0, 11, 12, 4.6, 12.5), Block.box(7, 0, 0, 9, 8, 6)));
 
         public WheelbarrowBlock(Properties properties) {

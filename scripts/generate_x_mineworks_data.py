@@ -301,6 +301,7 @@ lang({
     'block.trtr.caged_bird': ('笼中鸟', 'Caged Bird'),
     'block.trtr.safety_lamp': ('安全灯', 'Safety Lamp'),
     'block.trtr.spent_torch': ('燃尽的火把', 'Spent Torch'),
+    'block.trtr.spent_wall_torch': ('燃尽的火把', 'Spent Torch'),
     'block.trtr.sump_gauge': ('水位标尺', 'Sump Gauge'),
     'block.trtr.wooden_rail': ('木轨', 'Wooden Rail'),
     'block.trtr.windlass': ('辘轳', 'Windlass'),

@@ -6,9 +6,11 @@ import com.trtr.TRTR;
 import com.trtr.TRTRBlockEntities;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
+import com.trtr.block.FacingShapes;
 import com.trtr.module.Module;
 import com.trtr.network.PowerSettlement;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -85,7 +87,7 @@ public final class PowerModule {
             () -> new MachineBlock(wood(), BELLOWS_SHAPE, PoweredBellowsBlockEntity::new));
     /** 锤头悬在上半格，下半格空着摆工件；锤头朝着放下它的玩家，立柱在后面。 */
     public static final DeferredBlock<MachineBlock> TRIP_HAMMER = block("trip_hammer",
-            () -> new MachineBlock(wood(), FacingShapes.turnedAround(HAMMER_SHAPE), TripHammerBlockEntity::new));
+            () -> new MachineBlock(wood(), FacingShapes.of(HAMMER_SHAPE).get(Direction.SOUTH), TripHammerBlockEntity::new));
     public static final DeferredBlock<ProcessorBlock> STAMP_MILL = block("stamp_mill",
             () -> new ProcessorBlock(wood(), ProcessorBlockEntity.Kind.STAMP_MILL));
     public static final DeferredBlock<ProcessorBlock> MILLSTONE = block("millstone",

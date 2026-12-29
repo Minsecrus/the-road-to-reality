@@ -48,16 +48,16 @@ for layers in range(1, 9):
 states('rubble', {f'layers={layers}': variant(f'rubble_{layers}') for layers in range(1, 9)})
 item_from_block('rubble', 'rubble_3')
 
-# A real bore in one face (FACING): empty, plugged with clay and a fuse, or burning.
+# A real bore in one face (FACING): empty, plugged with clay and a fuse, or burning. The six sides stay whole
+# (the bore is a hole in the front sheet), because the block still hides its neighbours' faces.
 SPIN = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
 for name in ('drill_hole', 'drill_hole_tamped', 'drill_hole_lit'):
-    m = Shape(name, 'mech_drill_rock')
-    front = 'mech_drill_face'
-    m.box((0, 0, 7), (16, 16, 16), 'mech_drill_rock', faces={'north': 'mech_drill_bore'}, cull=('south', 'east', 'west', 'up', 'down'))
-    for a, b, inner in (((0, 0, 0), (16, 6, 7), 'up'), ((0, 10, 0), (16, 16, 7), 'down'),
-                        ((0, 6, 0), (6, 10, 7), 'east'), ((10, 6, 0), (16, 10, 7), 'west')):
-        m.box(a, b, 'mech_drill_rock', faces={'north': front, 'south': None, inner: 'mech_drill_bore'},
-              skip=() if inner in ('up', 'down') else ('up', 'down'), cull=tuple({'north', 'east', 'west', 'up', 'down'} - {inner}))
+    m = Shape(name, 'mech_drill_rock', cutout=True)
+    m.box((0, 0, 0), (16, 16, 16), 'mech_drill_rock', faces={'north': 'mech_drill_face'},
+          cull=('north', 'south', 'east', 'west', 'up', 'down'))
+    for a, b, inner in (((6, 5, 0), (10, 6, 7), 'up'), ((6, 10, 0), (10, 11, 7), 'down'),
+                        ((5, 6, 0), (6, 10, 7), 'east'), ((10, 6, 0), (11, 10, 7), 'west'), ((6, 6, 7), (10, 10, 8), 'north')):
+        m.box(a, b, None, faces={inner: 'mech_drill_bore'})
     if name != 'drill_hole':
         m.box((6, 6, 0.8), (10, 10, 3), 'mech_drill_plug', skip=('south', 'up', 'down', 'east', 'west'))
         m.box((7.5, 7.5, -1.5), (8.5, 8.5, 0.8), Coil('mech_rope_coil', 'x'))

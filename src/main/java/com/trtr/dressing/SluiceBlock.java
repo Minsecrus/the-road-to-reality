@@ -1,6 +1,6 @@
 package com.trtr.dressing;
 
-import com.trtr.power.FacingShapes;
+import com.trtr.block.FacingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -32,7 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class SluiceBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     /** 敞口木槽：槽底和两块侧板。 */
-    private static final FacingShapes SHAPES = new FacingShapes(Shapes.or(Block.box(0, 0, 0, 16, 2, 16),
+    private static final FacingShapes SHAPES = FacingShapes.of(Shapes.or(Block.box(0, 0, 0, 16, 2, 16),
             Block.box(0, 2, 0, 1.5, 8, 16), Block.box(14.5, 2, 0, 16, 8, 16)));
 
     public SluiceBlock(Properties properties) {

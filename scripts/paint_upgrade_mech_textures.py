@@ -2,7 +2,7 @@
 """Paint the 16x16 textures of the upgraded power, dressing, mineworks and rockbreak models.
 
 Run:  python scripts/paint_upgrade_mech_textures.py
-Writes textures/block/mech_*.png plus the replaced sheets of the group, and labelled atlases at
+Writes textures/block/mech_*.png and the two layers of item/tailings, and labelled atlases at
 scripts/_texture_inspect/atlas_upgrade_mech*.png. The models that use them are built with
 scripts/mech_shapes.py.
 
@@ -26,7 +26,7 @@ from paint_m2_textures import COPPER, FIRE, LEATHER, MALACHITE, ROPE, Palette, a
 from paint_power_group_textures import (
     BRASS, CAST_IRON, CLOTH, DARK_OAK, IRON, OAK, PALE_OAK, WET_OAK, dots, mix, per_pixel, planks, polar,
 )
-from paint_textures import BLOCK, CLEAR, PREVIEW, ROOT, STONE, paint, save
+from paint_textures import BLOCK, CLEAR, ITEM, PREVIEW, ROOT, STONE, paint, save
 
 RGBA = tuple[int, int, int, int]
 
@@ -788,6 +788,9 @@ def drill_face() -> Image.Image:
         px[x, y] = mix(px[x, y], DUST, 0.55)
     for x, y in [(10, y) for y in range(6, 11)]:
         px[x, y] = mix(px[x, y], (60, 60, 60, 255), 0.45)
+    for x in range(6, 10):
+        for y in range(6, 10):
+            px[x, y] = CLEAR
     return img
 
 
@@ -836,7 +839,43 @@ def build_rockbreak() -> dict[str, Image.Image]:
     }
 
 
-CUTOUT = {"mech_saw_blade", "mech_fire", "mech_cage_bars", "mech_gauze", "mech_lamp_flame"}
+# ---------------------------------------------------------------------------
+# Items
+# ---------------------------------------------------------------------------
+
+HEAP = pal(k=(0, 0, 0), _1=(244, 244, 244), _2=(216, 216, 216), _3=(182, 182, 182), _4=(142, 142, 142), x=(52, 48, 48), X=(86, 82, 80),
+           w=(236, 244, 248))
+# A slumped heap of wet sand. Layer 0 is grey and tinted with the composition; layer 1 keeps its own colours.
+TAILINGS_HEAP = art(
+    "", "", "", "", "", "", "", "",
+    "......11122.....",
+    "....1111122222..",
+    "...11111222222..",
+    "..111112222223..",
+    "..1111222223333.",
+    ".11122222333334.",
+    ".22222333333444.",
+    "",
+)
+TAILINGS_OUTLINE = art(
+    "", "", "", "", "", "", "",
+    "......kkkkk.....",
+    "....kk.....kk...",
+    "...k.w....x..k..",
+    "..k.w..x.....k..",
+    ".k.........X.k..",
+    ".k...x...x....k.",
+    "k...........X..k",
+    "k..X..X..x.....k",
+    ".kkkkkkkkkkkkkk.",
+)
+
+
+def build_items() -> dict[str, Image.Image]:
+    return {"tailings": paint(HEAP, TAILINGS_HEAP), "tailings_outline": paint(HEAP, TAILINGS_OUTLINE)}
+
+
+CUTOUT = {"mech_saw_blade", "mech_drill_face", "mech_fire", "mech_cage_bars", "mech_gauze", "mech_lamp_flame"}
 
 
 def main() -> None:
@@ -850,6 +889,8 @@ def main() -> None:
         path = PREVIEW / f"atlas_upgrade_mech{suffix}.png"
         save(atlas(list(blocks.items())), path)
         print(f"{len(blocks)} blocks, atlas {path.relative_to(ROOT).as_posix()}")
+    for name, img in build_items().items():
+        save(img, ITEM / f"{name}.png")
 
 
 if __name__ == "__main__":

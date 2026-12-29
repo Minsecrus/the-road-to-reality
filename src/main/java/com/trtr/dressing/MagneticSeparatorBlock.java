@@ -1,6 +1,6 @@
 package com.trtr.dressing;
 
-import com.trtr.power.FacingShapes;
+import com.trtr.block.FacingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class MagneticSeparatorBlock extends Block implements EntityBlock {
     /** 两个出料口的一面，放下时朝着玩家。 */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final FacingShapes SHAPES = new FacingShapes(Shapes.or(Block.box(0, 0, 2, 16, 11, 14),
+    private static final FacingShapes SHAPES = FacingShapes.of(Shapes.or(Block.box(0, 0, 2, 16, 11, 14),
             Block.box(1.4, 11, 2.6, 14.6, 16, 13.4), Block.box(2, 1.5, 0, 14, 4, 2)));
 
     public MagneticSeparatorBlock(Properties properties) {

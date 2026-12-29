@@ -2306,5 +2306,6 @@
   "tooltip.trtr.contact_converter": "下面架火到 700～900 K，装铂网或钒触媒",
   "tooltip.trtr.carbonating_tower": "倒入氨盐水、接 CO₂；液温过 310 K 不析出",
   "tooltip.trtr.bleach_chamber": "摊上熟石灰，接氯气；别加热",
-  "tooltip.trtr.lead_evaporating_pan": "室酸蒸到 78% 为止，再浓蚀穿铅锅"
+  "tooltip.trtr.lead_evaporating_pan": "室酸蒸到 78% 为止，再浓蚀穿铅锅",
+  "block.trtr.spent_wall_torch": "燃尽的火把"
 }

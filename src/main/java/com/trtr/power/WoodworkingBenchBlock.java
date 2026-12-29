@@ -1,5 +1,6 @@
 package com.trtr.power;
 
+import com.trtr.block.FacingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
@@ -29,7 +30,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class WoodworkingBenchBlock extends Block implements EntityBlock {
     /** 装台钳的一面，放下时朝着玩家。 */
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final FacingShapes SHAPES = new FacingShapes(Shapes.or(Block.box(0, 13, 0, 16, 16, 16),
+    private static final FacingShapes SHAPES = FacingShapes.of(Shapes.or(Block.box(0, 13, 0, 16, 16, 16),
             Block.box(1, 0, 1, 4, 13, 4), Block.box(12, 0, 1, 15, 13, 4), Block.box(1, 0, 12, 4, 13, 15),
             Block.box(12, 0, 12, 15, 13, 15), Block.box(1.5, 2.5, 4, 14.5, 6.5, 12)));
 

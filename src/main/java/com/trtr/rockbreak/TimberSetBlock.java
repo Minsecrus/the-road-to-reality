@@ -1,6 +1,6 @@
 package com.trtr.rockbreak;
 
-import com.trtr.power.FacingShapes;
+import com.trtr.block.FacingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -26,7 +26,7 @@ public class TimberSetBlock extends Block {
     public static final BooleanProperty PROPPED = BooleanProperty.create("propped");
     /** 圆木梁，上面铺着背板贴住顶板。 */
     private static final VoxelShape SHAPE_X = Shapes.or(Block.box(0, 9, 5, 16, 15, 11), Block.box(0, 15, 0, 16, 16, 16));
-    private static final VoxelShape SHAPE_Z = FacingShapes.clockwise(SHAPE_X);
+    private static final VoxelShape SHAPE_Z = FacingShapes.of(SHAPE_X).get(Direction.EAST);
     private static final VoxelShape CRIB = Block.box(4, 0, 4, 12, 9, 12);
     private static final VoxelShape PROPPED_X = Shapes.or(SHAPE_X, CRIB);
     private static final VoxelShape PROPPED_Z = Shapes.or(SHAPE_Z, CRIB);

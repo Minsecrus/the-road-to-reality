@@ -1,5 +1,7 @@
 package com.trtr.power;
 
+import com.trtr.block.FacingShapes;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -15,7 +17,7 @@ public class ProcessorBlock extends MachineBlock {
     private final ProcessorBlockEntity.Kind kind;
 
     public ProcessorBlock(Properties properties, ProcessorBlockEntity.Kind kind) {
-        super(properties, FacingShapes.turnedAround(shape(kind)), ProcessorBlockEntity::new);
+        super(properties, FacingShapes.of(shape(kind)).get(Direction.SOUTH), ProcessorBlockEntity::new);
         this.kind = kind;
     }
 

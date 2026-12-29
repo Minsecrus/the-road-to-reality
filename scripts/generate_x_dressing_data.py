@@ -6,7 +6,7 @@ scripts/mech_shapes.py; their textures come from scripts/paint_upgrade_mech_text
 import json
 
 from mech_shapes import (Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant)
-from trtr_gen import ROOT, drops_self, item_model, shaped, shapeless, tag, unlock, write
+from trtr_gen import ROOT, drops_self, item_model, layered_item_model, shaped, shapeless, tag, unlock, write
 
 
 def lang(translations, keep_existing=()):
@@ -24,7 +24,9 @@ def lang(translations, keep_existing=()):
 
 
 # ---- items
-for name in ['tailings', 'flotation_reagent', 'gold_pan', 'hand_lodestone']:
+# Tailings are told apart by composition: DressingClient tints the grey heap with ProductForm.tintOfLoose.
+layered_item_model('tailings', 'tailings', 'tailings_outline')
+for name in ['flotation_reagent', 'gold_pan', 'hand_lodestone']:
     item_model(name)
 
 OAK, DARK, WET, IRON, CAST = 'mech_oak', 'mech_dark', 'mech_wet', 'mech_iron', 'mech_cast'

@@ -1,5 +1,6 @@
 package com.trtr.power;
 
+import com.trtr.block.FacingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -32,7 +33,7 @@ public class WheelBlock extends MechBlock {
         super(properties, SourceBlockEntity::new);
         this.kind = kind;
         this.alongZ = kind == SourceBlockEntity.Kind.WINDMILL ? SAILS : WHEEL;
-        this.alongX = FacingShapes.clockwise(alongZ);
+        this.alongX = FacingShapes.of(alongZ).get(Direction.EAST);
         registerDefaultState(defaultBlockState().setValue(AXIS, Direction.Axis.X));
     }
 

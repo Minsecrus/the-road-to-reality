@@ -1,6 +1,7 @@
 package com.trtr.power;
 
 import java.util.function.BiFunction;
+import com.trtr.block.FacingShapes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -26,7 +27,7 @@ public class MachineBlock extends MechBlock {
     /** @param shape 朝北时的外形，随 FACING 转动 */
     public MachineBlock(Properties properties, VoxelShape shape, BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory) {
         super(properties, factory);
-        this.shapes = new FacingShapes(shape);
+        this.shapes = FacingShapes.of(shape);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
