@@ -1,0 +1,19 @@
+// Curios API (optional, modId "curios"): extra equipment slots behind com.trtr.compat.curios.
+// Compiles against the published API jar only; -Ptrtr.compatRuntime=true adds the full mod to the runs.
+// 9.5.1 is the newest Curios that runs on this project's NeoForge (21.1.248); 9.6.x needs NeoForge 21.1.265+.
+// The API calls used here are the same in both.
+def curiosVersion = '9.5.1+1.21.1'
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Illusive Soulworks'; url = 'https://maven.theillusivec4.top/' } }
+        filter { includeGroup 'top.theillusivec4.curios' }
+    }
+}
+
+dependencies {
+    compileOnly("top.theillusivec4.curios:curios-neoforge:${curiosVersion}:api") { transitive = false }
+    if (project.findProperty('trtr.compatRuntime') == 'true') {
+        runtimeOnly("top.theillusivec4.curios:curios-neoforge:${curiosVersion}") { transitive = false }
+    }
+}

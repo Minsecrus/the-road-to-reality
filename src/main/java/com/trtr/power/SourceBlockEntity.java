@@ -139,7 +139,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
     // —— 水轮 ——
 
     private boolean frozen() {
-        return level.getBiome(worldPosition).value().coldEnoughToSnow(worldPosition);
+        return freezeTest.test(level, worldPosition);
     }
 
     private boolean isWater(BlockPos pos) {
@@ -228,7 +228,8 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
                 : level.isRaining() ? MechanicalPower.Weather.RAIN : MechanicalPower.Weather.CLEAR;
         double phase = Math.floorMod(level.getGameTime() + worldPosition.hashCode(), GUST_PERIOD_TICKS) / (double) GUST_PERIOD_TICKS;
         double gust = 0.5 + 0.5 * Math.sin(phase * 2 * Math.PI);
-        return MechanicalPower.windmill(worldPosition.getY(), weather, (double) open / sampled, gust);
+        return MechanicalPower.windmill(worldPosition.getY(), weather, (double) open / sampled, gust)
+                * windFactor.applyAsDouble(level, worldPosition);
     }
 
     // —— 交互 ——
@@ -270,5 +271,22 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         fodder = tag.getInt("fodder");
+    }
+
+    // —— 气候接缝（compat-world）：默认只看群系，季节模组接入时由 com.trtr.compat 换掉 ——
+
+    private static volatile java.util.function.BiPredicate<net.minecraft.world.level.Level, BlockPos> freezeTest =
+            (level, pos) -> level.getBiome(pos).value().coldEnoughToSnow(pos);
+    private static volatile java.util.function.ToDoubleBiFunction<net.minecraft.world.level.Level, BlockPos> windFactor =
+            (level, pos) -> 1.0;
+
+    /** 扩展点：水轮封冻的判据（默认：群系冷到会下雪）。 */
+    public static void setFreezeTest(java.util.function.BiPredicate<net.minecraft.world.level.Level, BlockPos> test) {
+        freezeTest = java.util.Objects.requireNonNull(test);
+    }
+
+    /** 扩展点：风车功率的气候系数（默认 1）。 */
+    public static void setWindFactor(java.util.function.ToDoubleBiFunction<net.minecraft.world.level.Level, BlockPos> factor) {
+        windFactor = java.util.Objects.requireNonNull(factor);
     }
 }

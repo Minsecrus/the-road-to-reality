@@ -1,0 +1,30 @@
+// KubeJS (optional, modId "kubejs"): script plugin in com.trtr.compat.kubejs, listed in kubejs.plugins.txt.
+// -Ptrtr.compatRuntime=true adds KubeJS and Rhino to the runs and copies docs/examples/kubejs into the
+// game-test server's kubejs folder so the example scripts are executed for real.
+def kubejsVersion = '2101.7.2-build.382'
+def rhinoVersion = '2101.2.7-build.81'
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'Latvian'; url = 'https://maven.latvian.dev/releases' } }
+        filter { includeGroup 'dev.latvian.mods'; includeGroup 'dev.latvian.apps' }
+    }
+}
+
+dependencies {
+    compileOnly("dev.latvian.mods:kubejs-neoforge:${kubejsVersion}") { transitive = false }
+    compileOnly("dev.latvian.mods:rhino:${rhinoVersion}") { transitive = false }
+    if (project.findProperty('trtr.compatRuntime') == 'true') {
+        runtimeOnly("dev.latvian.mods:kubejs-neoforge:${kubejsVersion}") { transitive = false }
+        runtimeOnly("dev.latvian.mods:rhino:${rhinoVersion}") { transitive = false }
+    }
+}
+
+if (project.findProperty('trtr.compatRuntime') == 'true') {
+    def copyKubeExamples = tasks.register('copyKubeJsExamples', Copy) {
+        from 'docs/examples/kubejs'
+        into 'run/m0-gametest/kubejs'
+        include '**/*.js'
+    }
+    tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn copyKubeExamples }
+}
