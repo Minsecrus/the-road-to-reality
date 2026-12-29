@@ -8,6 +8,7 @@ import java.util.Set;
 
 import com.trtr.chem.BronzeReactions;
 import com.trtr.chem.CopperAlloy;
+import com.trtr.chem.FluidReactions;
 import com.trtr.chem.Heat;
 import com.trtr.chem.LimeChemistry;
 import com.trtr.chem.MaterialProperties;
@@ -22,6 +23,7 @@ import com.trtr.process.KilnRules;
 import com.trtr.process.LimeRules;
 import com.trtr.process.OreDressing;
 import com.trtr.process.Ores;
+import com.trtr.process.Roasting;
 import com.trtr.process.RockDamage;
 import org.junit.jupiter.api.Test;
 
@@ -186,12 +188,21 @@ class ProcessDescriptionTest {
         expected.addAll(TRTRReactions.all());
         expected.addAll(BronzeReactions.all());
         expected.addAll(LimeChemistry.all());
+        expected.addAll(Roasting.all());
+        expected.addAll(FluidReactions.all());
         expected.addAll(Crucible.reactions().all());
-        for (Reaction reaction : expected) {
+        // 两个模块可能各自定义了同一个 id 的反应（lime_slaking）：笔记本按 id 记，条目也按 id 只列先登记的那条。
+        java.util.Map<String, Reaction> first = new java.util.LinkedHashMap<>();
+        PureProcesses.allReactions().forEach(reaction -> first.putIfAbsent(reaction.id(), reaction));
+        for (Reaction candidate : expected) {
+            Reaction reaction = first.get(candidate.id());
+            assertNotNull(reaction, candidate.id());
             ProcessEntry entry = byId(ProcessCategory.REACTION, reaction.id());
             assertEquals(reaction.id(), entry.reactionId());
             assertTrue(entry.inputs().isEmpty() && entry.outputs().isEmpty());
-            String equation = ((Arg.Lit) entry.conditions().get(1).args().get(0)).text();
+            Arg.Equation gated = (Arg.Equation) entry.conditions().get(1).args().get(0);
+            assertEquals(reaction.id(), gated.reactionId());
+            String equation = gated.text();
             reaction.reactants().keySet().forEach(substance ->
                     assertTrue(equation.contains(substance.formula().toString()), equation));
             reaction.products().keySet().forEach(substance ->
@@ -204,12 +215,24 @@ class ProcessDescriptionTest {
         assertEquals("2CuO + C \u2192 2Cu + CO2", PureProcesses.equation(TRTRReactions.CUPRIC_REDUCTION));
     }
 
+    /** 运行时才知道的反应（笔记本目录、脚本定义的）也各得一条；已有的 id 不重复。 */
+    @Test
+    void extraReactionsAreAppendedOnce() {
+        Reaction extra = Reaction.of("compat_test_extra").reactant(TRTRSubstances.COPPER_OXIDE, 2).reactant(TRTRSubstances.CARBON, 1)
+                .product(TRTRSubstances.COPPER, 2).product(TRTRSubstances.CARBON_DIOXIDE, 1).build();
+        List<ProcessEntry> entries = PureProcesses.reactions(List.of(extra, TRTRReactions.CUPRIC_REDUCTION));
+        assertEquals(PureProcesses.reactions().size() + 1, entries.size());
+        ProcessEntry entry = entries.stream().filter(e -> e.id().equals("compat_test_extra")).findFirst().orElseThrow();
+        assertEquals(new Arg.Named("reaction.trtr.compat_test_extra", "compat_test_extra"), entry.conditions().get(0).args().get(0));
+    }
+
     @Test
     void reactionSitesAreTheRegistriesTheDevicesUse() {
         var sites = PureProcesses.reactionSites();
         assertTrue(sites.get("kiln").containsAll(TRTRReactions.kilnRegistry().all()));
         assertTrue(sites.get("crucible").containsAll(Crucible.reactions().all()));
         assertTrue(sites.get("glass_furnace").contains(LimeChemistry.SODA_GLASS));
+        assertTrue(sites.get("roast_heap").containsAll(Roasting.all()) && sites.get("kiln").containsAll(Roasting.all()));
         ProcessEntry lime = byId(ProcessCategory.REACTION, TRTRReactions.LIME_CALCINATION.id());
         Arg.Join where = (Arg.Join) lime.conditions().get(lime.conditions().size() - 1).args().get(0);
         assertTrue(where.parts().contains(Arg.tr("compat.trtr.site.lime_kiln")), where.toString());

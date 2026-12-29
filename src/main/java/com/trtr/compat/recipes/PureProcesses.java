@@ -1,6 +1,7 @@
 package com.trtr.compat.recipes;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -9,6 +10,7 @@ import java.util.Set;
 
 import com.trtr.chem.BronzeReactions;
 import com.trtr.chem.CopperAlloy;
+import com.trtr.chem.FluidReactions;
 import com.trtr.chem.Heat;
 import com.trtr.chem.LimeChemistry;
 import com.trtr.chem.MaterialProperties;
@@ -25,6 +27,7 @@ import com.trtr.process.Crucible;
 import com.trtr.process.FireSetting;
 import com.trtr.process.OreDressing;
 import com.trtr.process.Ores;
+import com.trtr.process.Roasting;
 import com.trtr.process.RockDamage;
 
 /**
@@ -45,13 +48,18 @@ public final class PureProcesses {
     private static final String CHARCOAL = "minecraft:charcoal";
 
     public static List<ProcessEntry> all() {
+        return all(List.of());
+    }
+
+    /** extraReactions：见 {@link #reactions(Collection)}。 */
+    public static List<ProcessEntry> all(Collection<Reaction> extraReactions) {
         List<ProcessEntry> entries = new ArrayList<>();
         entries.addAll(charcoalHeap());
         entries.addAll(washing());
         entries.addAll(crucible());
         entries.addAll(bronze());
         entries.addAll(rockBreaking());
-        entries.addAll(reactions());
+        entries.addAll(reactions(extraReactions));
         return entries;
     }
 
@@ -356,6 +364,10 @@ public final class PureProcesses {
         sites.get("charcoal_heap").add(TRTRReactions.WOOD_PYROLYSIS);
         sites.put("slaking_pit", List.of(LimeChemistry.LIME_SLAKING));
         sites.put("mortar", List.of(LimeChemistry.LIME_CARBONATION));
+        // 选矿模块的硫化矿焙烧：陶窑里的规则和露天堆烧用的是同一组反应（process.Roasting）。
+        sites.get("kiln").addAll(Roasting.all());
+        sites.put("roast_heap", Roasting.all());
+        sites.put("vessel", FluidReactions.all());
         return sites;
     }
 
@@ -366,6 +378,8 @@ public final class PureProcesses {
         seen.addAll(TRTRReactions.all());
         seen.addAll(BronzeReactions.all());
         seen.addAll(LimeChemistry.all());
+        seen.addAll(Roasting.all());
+        seen.addAll(FluidReactions.all());
         return List.copyOf(seen);
     }
 
@@ -384,15 +398,25 @@ public final class PureProcesses {
     }
 
     public static List<ProcessEntry> reactions() {
+        return reactions(List.of());
+    }
+
+    /**
+     * extra：运行时才知道的反应（笔记本的反应目录，含脚本定义的）。id 已经列过的不重复。
+     * 反应 id 就是笔记本里记的那个 id，查看器按它筛选。
+     */
+    public static List<ProcessEntry> reactions(Collection<Reaction> extra) {
         Map<String, List<Reaction>> sites = reactionSites();
         List<ProcessEntry> entries = new ArrayList<>();
         Set<String> ids = new LinkedHashSet<>();
-        for (Reaction reaction : allReactions()) {
+        List<Reaction> all = new ArrayList<>(allReactions());
+        all.addAll(extra);
+        for (Reaction reaction : all) {
             if (!ids.add(reaction.id())) continue;
             ProcessEntry.Builder entry = ProcessEntry.of(ProcessCategory.REACTION, reaction.id())
                     .reaction(reaction.id())
-                    .cond("reaction_id", Arg.lit(reaction.id()))
-                    .cond("reaction_equation", Arg.lit(equation(reaction)));
+                    .cond("reaction_id", new Arg.Named("reaction.trtr." + reaction.id(), reaction.id()))
+                    .cond("reaction_equation", new Arg.Equation(reaction.id(), equation(reaction)));
             Reaction.Condition condition = reaction.condition();
             boolean hasMin = condition.minTempK() > 0;
             boolean hasMax = condition.maxTempK() < 1.0e9;
@@ -413,7 +437,8 @@ public final class PureProcesses {
             }
             List<Arg> where = new ArrayList<>();
             sites.forEach((site, list) -> {
-                if (list.contains(reaction)) where.add(Arg.tr("compat.trtr.site." + site));
+                // 按 id 比：两个模块各自定义的同名反应（lime_slaking）算同一条。
+                if (registered(list, reaction.id())) where.add(Arg.tr("compat.trtr.site." + site));
             });
             if (where.isEmpty()) {
                 where.add(Arg.tr("compat.trtr.site.none"));
@@ -426,7 +451,11 @@ public final class PureProcesses {
 
     /** 反应表里有没有这条反应（按 id）。 */
     public static boolean registered(ReactionRegistry registry, String reactionId) {
-        return registry.all().stream().anyMatch(reaction -> reaction.id().equals(reactionId));
+        return registered(registry.all(), reactionId);
+    }
+
+    public static boolean registered(Collection<Reaction> reactions, String reactionId) {
+        return reactions.stream().anyMatch(reaction -> reaction.id().equals(reactionId));
     }
 
     private PureProcesses() {}

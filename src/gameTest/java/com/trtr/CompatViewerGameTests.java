@@ -10,11 +10,18 @@ import java.util.Set;
 import java.util.UUID;
 
 import com.google.gson.JsonObject;
+import io.netty.buffer.ByteBuf;
+import io.netty.buffer.Unpooled;
 import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import com.trtr.block.DryingRackBlock;
 import com.trtr.block.entity.KilnBlockEntity;
-import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Reaction;
+import com.trtr.chem.TRTRReactions;
+import com.trtr.compat.KnowledgeGate;
+import com.trtr.compat.ViewerKnowledgePayload;
+import com.trtr.compat.ViewerKnowledgeSync;
 import com.trtr.compat.jade.DeviceStatus;
 import com.trtr.compat.recipes.Arg;
 import com.trtr.compat.recipes.Cond;
@@ -27,19 +34,34 @@ import com.trtr.compat.recipes.PureProcesses;
 import com.trtr.compat.recipes.Slot;
 import com.trtr.compat.recipes.StackRef;
 import com.trtr.compat.recipes.Stacks;
+import com.trtr.compat.recipes.ViewerKnowledge;
+import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.crafting.KnappingPattern;
+import com.trtr.dressing.Grains;
+import com.trtr.knowledge.InstrumentReach;
+import com.trtr.knowledge.KnowledgeModule;
+import com.trtr.knowledge.Notebook;
 import com.trtr.lime.KilnHearthBlockEntity;
 import com.trtr.lime.LimeModule;
 import com.trtr.mining.RockHardness;
 import com.trtr.network.PowerSettlement;
 import com.trtr.process.CharcoalHeap;
+import com.trtr.process.Describing;
+import com.trtr.process.Dressing;
+import com.trtr.process.GrainSize;
+import com.trtr.process.Instrument;
+import com.trtr.process.KilnRules;
+import com.trtr.process.Roasting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -64,24 +86,10 @@ public class CompatViewerGameTests {
         return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "compat-test"));
     }
 
-    /** 一个什么都不放行的闸门：读不到温度，一条反应也不认识（除了给定的那条）。 */
-    private static InfoGate closedExcept(String knownReaction) {
-        return new InfoGate() {
-            @Override
-            public boolean reactionKnown(Player player, String reactionId) {
-                return reactionId.equals(knownReaction);
-            }
-
-            @Override
-            public boolean showsTemperature(Player player) {
-                return false;
-            }
-        };
-    }
-
     private static void keys(Component component, Set<String> into) {
         if (component.getContents() instanceof TranslatableContents contents) {
-            into.add(contents.getKey());
+            // 带后备文字的键（反应名）允许没有译文，与笔记本的显示相同。
+            if (contents.getFallback() == null) into.add(contents.getKey());
             for (Object arg : contents.getArgs()) {
                 if (arg instanceof Component nested) keys(nested, into);
             }
@@ -197,7 +205,14 @@ public class CompatViewerGameTests {
                 collect(cond.args(), used);
             }
             used.addAll(keys(EntryText.lines(entry, null)));
+            try {
+                InfoGate.set(null);
+                used.addAll(keys(EntryText.lines(entry, null)));
+            } finally {
+                InfoGate.set(KnowledgeGate.INSTANCE);
+            }
         }
+        used.add(EntryText.EQUATION_UNKNOWN);
         for (String phase : List.of("unlit", "drying", "tarring", "charring", "sealed", "leaking")) {
             used.add("jade.trtr.heap." + phase);
         }
@@ -234,37 +249,83 @@ public class CompatViewerGameTests {
                 into.add(join.separatorKey());
                 collect(join.parts(), into);
             } else if (arg instanceof Arg.Temp temp) {
-                into.add(temp.fallbackKey() != null ? temp.fallbackKey() : "fire.trtr." + Heat.FireColor.of(temp.kelvin()).key());
+                into.add(temp.fallbackKey() != null ? temp.fallbackKey() : EntryText.fireKey(temp.kelvin()));
             }
         }
     }
 
-    @GameTest(template = "empty")
-    public static void infoGateHidesReactionsAndTemperatures(GameTestHelper helper) {
-        List<ProcessEntry> entries = catalog(helper);
-        FakePlayer player = player(helper);
-        ProcessEntry brick = ProcessCatalog.byCategory(entries).get(ProcessCategory.KILN).get(0);
-        try {
-            helper.assertTrue(ProcessCatalog.visible(entries, player).size() == entries.size(), "The default gate shows everything");
-            helper.assertTrue(keys(EntryText.lines(brick, player)).contains("compat.trtr.temp.kelvin"), "Default gate shows kelvin");
+    private static void give(FakePlayer player, Item item) {
+        player.getInventory().add(new ItemStack(item));
+        InstrumentReach.invalidate(player);
+    }
 
-            InfoGate.set(closedExcept("cupric_reduction"));
-            List<ProcessEntry> shown = ProcessCatalog.visible(entries, player);
-            List<ProcessEntry> reactions = ProcessCatalog.byCategory(shown).get(ProcessCategory.REACTION);
-            helper.assertTrue(reactions.size() == 1 && reactions.get(0).reactionId().equals("cupric_reduction"),
-                    "Only the recorded reaction is listed, got " + reactions.stream().map(ProcessEntry::id).toList());
-            helper.assertTrue(shown.size() == entries.size() - ProcessCatalog.byCategory(entries).get(ProcessCategory.REACTION).size() + 1,
-                    "Only reactions are filtered");
-            for (ProcessEntry entry : shown) {
-                Set<String> keys = keys(EntryText.lines(entry, player));
-                helper.assertFalse(keys.contains("compat.trtr.temp.kelvin"), entry.id() + " leaks a temperature in kelvin");
-            }
-            Set<String> words = keys(EntryText.lines(brick, player));
-            helper.assertTrue(words.stream().anyMatch(key -> key.startsWith("fire.trtr.")), "A fire colour stands in for the number: " + words);
-        } finally {
-            InfoGate.set(null);
+    private static List<ProcessEntry> reactions(List<ProcessEntry> entries, Player player) {
+        return ProcessCatalog.byCategory(ProcessCatalog.visible(entries, player)).get(ProcessCategory.REACTION);
+    }
+
+    /** 信息门槛接在知识模块上："反应"类别只列笔记本里记了的；方程式要等化学式认全；没有仪器只有火色词。 */
+    @GameTest(template = "empty")
+    public static void knowledgeGatesReactionsAndTemperatures(GameTestHelper helper) {
+        helper.assertTrue(InfoGate.get() == KnowledgeGate.INSTANCE, "The module installs the knowledge gate");
+        List<ProcessEntry> entries = catalog(helper);
+        int allReactions = ProcessCatalog.byCategory(entries).get(ProcessCategory.REACTION).size();
+        helper.assertTrue(allReactions >= Notebook.catalog().size(), "Every reaction of the notebook catalogue has an entry");
+        FakePlayer player = player(helper);
+
+        helper.assertTrue(reactions(entries, player).isEmpty(), "An empty notebook lists no reaction");
+        helper.assertTrue(reactions(entries, null).isEmpty(), "No player, no reactions");
+        helper.assertTrue(ProcessCatalog.visible(entries, player).size() == entries.size() - allReactions, "Only reactions are filtered");
+
+        Reaction reduction = TRTRReactions.CUPRIC_REDUCTION;
+        Notebook.causedReaction(player, reduction);
+        List<ProcessEntry> shown = reactions(entries, player);
+        helper.assertTrue(shown.size() == 1 && shown.get(0).reactionId().equals(reduction.id()),
+                "Only the recorded reaction is listed, got " + shown.stream().map(ProcessEntry::id).toList());
+        helper.assertTrue(keys(EntryText.lines(shown.get(0), player)).contains(EntryText.EQUATION_UNKNOWN),
+                "The equation stays hidden until every formula is known");
+        helper.assertTrue(ViewerKnowledgeSync.snapshot(player).equals(Map.of(reduction.id(), false)), "Snapshot: known, no equation");
+        reduction.reactants().keySet().forEach(substance -> Notebook.learnFormula(player, substance.id()));
+        reduction.products().keySet().forEach(substance -> Notebook.learnFormula(player, substance.id()));
+        String text = EntryText.lines(shown.get(0), player).get(1).getString();
+        helper.assertTrue(text.equals(PureProcesses.equation(reduction)), "With the formulas learnt the equation shows: " + text);
+        helper.assertTrue(ViewerKnowledgeSync.snapshot(player).equals(Map.of(reduction.id(), true)), "Snapshot: equation visible");
+
+        // 温度：陶窑第一条（烧砖）的窑温在发光范围内。
+        ProcessEntry brick = ProcessCatalog.byCategory(entries).get(ProcessCategory.KILN).get(0);
+        helper.assertTrue(brick.temperatureK() >= Describing.GLOW_FROM_K, "The first kiln entry glows");
+        for (ProcessEntry entry : ProcessCatalog.visible(entries, player)) {
+            Set<String> keys = keys(EntryText.lines(entry, player));
+            helper.assertFalse(keys.contains("fire.trtr.range") || keys.contains("fire.trtr.exact"),
+                    entry.id() + " leaks a temperature to a player without instruments");
         }
-        helper.assertTrue(InfoGate.get() == InfoGate.PERMISSIVE, "Gate restored");
+        Set<String> words = keys(EntryText.lines(brick, player));
+        helper.assertTrue(words.contains(EntryText.fireKey(brick.temperatureK())), "A fire colour stands in for the number: " + words);
+        give(player, KnowledgeModule.FIRE_COLOUR_CARD.get());
+        helper.assertTrue(keys(EntryText.lines(brick, player)).contains("fire.trtr.range"), "The colour card gives a range");
+        give(player, KnowledgeModule.PYROMETER.get());
+        helper.assertTrue(keys(EntryText.lines(brick, player)).contains("fire.trtr.exact"), "The pyrometer gives a figure");
+        helper.succeed();
+    }
+
+    /** 客户端一侧的摘要：包能编码解码，收到后本机的查询按它回答。 */
+    @GameTest(template = "empty")
+    public static void viewerKnowledgeTravelsAsAPayload(GameTestHelper helper) {
+        Map<String, Boolean> known = Map.of("cupric_reduction", true, "lime_slaking", false);
+        ByteBuf buffer = Unpooled.buffer();
+        ViewerKnowledgePayload.STREAM_CODEC.encode(buffer, new ViewerKnowledgePayload(known));
+        ViewerKnowledgePayload decoded = ViewerKnowledgePayload.STREAM_CODEC.decode(buffer);
+        helper.assertTrue(decoded.reactions().equals(known), "Round trip: " + decoded.reactions());
+        int[] refreshed = {0};
+        InfoGate.addListener(() -> refreshed[0]++);
+        try {
+            ViewerKnowledge.receive(decoded.reactions());
+            helper.assertTrue(refreshed[0] == 1, "Viewers are told to refresh");
+            helper.assertTrue(ViewerKnowledge.knows("cupric_reduction") && ViewerKnowledge.equationVisible("cupric_reduction"), "Known");
+            helper.assertTrue(ViewerKnowledge.knows("lime_slaking") && !ViewerKnowledge.equationVisible("lime_slaking"), "No equation");
+            helper.assertFalse(ViewerKnowledge.knows("tin_reduction"), "Unknown reaction");
+        } finally {
+            ViewerKnowledge.receive(Map.of());
+        }
         helper.succeed();
     }
 
@@ -274,19 +335,21 @@ public class CompatViewerGameTests {
         helper.setBlock(POS, TRTRBlocks.KILN.get());
         KilnBlockEntity kiln = helper.getBlockEntity(POS);
         FakePlayer player = player(helper);
-        try {
-            Set<String> open = keys(DeviceStatus.lines(kiln, player));
-            helper.assertTrue(open.contains("message.trtr.kiln_status"), "The action-bar status line is shown: " + open);
-            helper.assertTrue(open.contains("jade.trtr.temperature") && open.contains("compat.trtr.temp.kelvin"),
-                    "With an instrument the temperature is shown: " + open);
-            InfoGate.set(closedExcept(""));
-            Set<String> closed = keys(DeviceStatus.lines(kiln, player));
-            helper.assertTrue(closed.contains("message.trtr.kiln_status"), "Status line stays");
-            helper.assertFalse(closed.contains("jade.trtr.temperature") || closed.contains("compat.trtr.temp.kelvin"),
-                    "Without an instrument no number is sent: " + closed);
-        } finally {
-            InfoGate.set(null);
-        }
+        Set<String> plain = keys(DeviceStatus.lines(kiln, player));
+        helper.assertTrue(plain.contains("message.trtr.kiln_status"), "The action-bar status line is shown: " + plain);
+        helper.assertFalse(plain.contains("jade.trtr.temperature") || plain.contains("fire.trtr.exact") || plain.contains("fire.trtr.range"),
+                "Without an instrument no number is sent: " + plain);
+        helper.assertFalse(keys(DeviceStatus.lines(kiln, null)).contains("jade.trtr.temperature"), "Nor without a player");
+        give(player, KnowledgeModule.FIRE_COLOUR_CARD.get());
+        helper.assertFalse(keys(DeviceStatus.lines(kiln, player)).contains("jade.trtr.temperature"),
+                "A colour card reads nothing off a cold kiln");
+        give(player, KnowledgeModule.PYROMETER.get());
+        Set<String> measured = keys(DeviceStatus.lines(kiln, player));
+        helper.assertTrue(measured.contains("jade.trtr.temperature") && measured.contains("fire.trtr.exact"),
+                "With a pyrometer the temperature is shown: " + measured);
+        helper.assertTrue(DeviceStatus.readsNumbers(Set.of(Instrument.PYROMETER)) && !DeviceStatus.readsNumbers(Set.of(Instrument.BALANCE)),
+                "Only temperature instruments unlock the figures");
+
         helper.assertTrue(DeviceStatus.heapPhase(false, 0).equals("unlit"), "Unlit stack");
         helper.assertTrue(DeviceStatus.heapPhase(true, 0).equals("drying"), "Fresh fire");
         helper.assertTrue(DeviceStatus.heapPhase(true, CharcoalHeap.STEPS / 2).equals("tarring"), "Half way");
@@ -295,6 +358,64 @@ public class CompatViewerGameTests {
         helper.assertTrue(DeviceStatus.networkState(new PowerSettlement.Result(100, 400, 400, 0, 0)).equals("stalled"), "Stalled");
         helper.assertTrue(DeviceStatus.networkState(new PowerSettlement.Result(400, 100, 100, 0, 1)).equals("running"), "Running");
         helper.assertTrue(DeviceStatus.stateLine(Blocks.STONE.defaultBlockState()) == null, "Unknown blocks get no line");
+        helper.succeed();
+    }
+
+    /** 选矿条目的产物必须是规则算出来的那份；浮选只列含硫化矿物的矿。 */
+    @GameTest(template = "empty")
+    public static void oreDressingEntriesAgreeWithTheRules(GameTestHelper helper) {
+        List<ProcessEntry> dressing = ProcessCatalog.byCategory(catalog(helper)).get(ProcessCategory.ORE_DRESSING);
+        Set<String> ids = new HashSet<>();
+        dressing.forEach(entry -> ids.add(entry.id()));
+        for (String device : List.of("hand_pick", "mortar", "pan", "sluice", "jaw_crusher", "edge_runner_mill", "ball_mill",
+                "buddle", "ore_jig", "shaking_table")) {
+            helper.assertTrue(ids.contains(device + "_malachite_chunk"), "No " + device + " entry for malachite; have " + ids);
+        }
+        helper.assertTrue(ids.contains("flotation_cell_raw_copper"), "Chalcocite floats: " + ids);
+        helper.assertFalse(ids.contains("flotation_cell_malachite_chunk"), "Malachite is no sulfide and is not floated");
+        for (ProcessEntry entry : dressing) {
+            if (!entry.id().startsWith("roast_heap_")) continue;
+            Mixture before = Compositions.of(Stacks.resolve(entry.inputs().get(0).options().get(0)));
+            Mixture after = Compositions.of(Stacks.resolve(entry.outputs().get(0).options().get(0)));
+            // 成分组件存盘时取整，所以期望值也过一遍组件。
+            helper.assertTrue(KilnRules.sameComposition(after, Composition.of(Roasting.heap(before).solids()).toMixture()),
+                    entry.id() + ": heap product");
+            helper.assertFalse(KilnRules.sameComposition(after, before), entry.id() + ": a heap that changes nothing is not listed");
+        }
+
+        ItemStack chunk = new ItemStack(TRTRItems.MALACHITE_CHUNK.get());
+        Mixture ore = Compositions.of(chunk);
+        GrainSize liberation = Dressing.liberationOf(ore);
+        ProcessEntry buddle = dressing.stream().filter(entry -> entry.id().equals("buddle_malachite_chunk")).findFirst().orElseThrow();
+        ItemStack feed = Stacks.resolve(buddle.inputs().get(0).options().get(0));
+        helper.assertTrue(feed.is(TRTRItems.CRUSHED_ORE.get()) && Grains.of(feed) == liberation, "Fed at liberation grain");
+        Dressing.Split split = Dressing.gravity(Dressing.Feed.of(ore, liberation), Dressing.Gravity.BUDDLE);
+        ItemStack concentrate = Stacks.resolve(buddle.outputs().get(0).options().get(0));
+        helper.assertTrue(concentrate.is(TRTRItems.ORE_CONCENTRATE.get())
+                && ItemStack.matches(concentrate, Grains.concentrate(split.concentrate(), liberation)), "Buddle concentrate follows the rule");
+        helper.assertTrue(ItemStack.matches(Stacks.resolve(buddle.outputs().get(1).options().get(0)),
+                Grains.tailings(split.tailings(), liberation)), "and so do the tailings");
+
+        ProcessEntry jaw = dressing.stream().filter(entry -> entry.id().equals("jaw_crusher_malachite_chunk")).findFirst().orElseThrow();
+        ItemStack crushed = Stacks.resolve(jaw.outputs().get(0).options().get(0));
+        helper.assertTrue(crushed.is(TRTRItems.CRUSHED_ORE.get()) && Grains.of(crushed) == GrainSize.COARSE
+                && KilnRules.sameComposition(Compositions.of(crushed), ore), "The jaw crusher keeps the composition at coarse grain");
+        helper.succeed();
+    }
+
+    /** 每种登记过的打制形状一条，成品就是打制界面给的那件。 */
+    @GameTest(template = "empty")
+    public static void knappingListsEveryRegisteredShape(GameTestHelper helper) {
+        List<ProcessEntry> knapping = ProcessCatalog.byCategory(catalog(helper)).get(ProcessCategory.KNAPPING);
+        for (KnappingMenu.Shape shape : KnappingMenu.shapes()) {
+            ProcessEntry entry = knapping.stream().filter(candidate -> candidate.id().equals(shape.id())).findFirst()
+                    .orElseThrow(() -> new AssertionError("No knapping entry for " + shape.id()));
+            helper.assertTrue(ItemStack.matches(Stacks.resolve(entry.outputs().get(0).options().get(0)), shape.result().get()),
+                    shape.id() + ": output is the shape's result");
+            double chips = ((Arg.Num) entry.conditions().get(0).args().get(0)).value();
+            helper.assertTrue(chips == KnappingPattern.offcuts(shape.mask()), shape.id() + ": chips to remove");
+        }
+        helper.assertTrue(knapping.size() == KnappingMenu.shapes().size() && knapping.size() > 1, "One entry per shape");
         helper.succeed();
     }
 }

@@ -10,6 +10,7 @@ for key, zh, en in [
     ('kiln', '陶窑：烧成、焙烧、退火', 'Kiln: Firing, Roasting, Annealing'),
     ('charcoal_heap', '柴堆烧炭', 'Charcoal Heap'),
     ('dressing', '碎矿与淘洗', 'Crushing and Washing'),
+    ('ore_dressing', '选矿：手选、破碎、重选、磁选、浮选、堆烧', 'Ore Dressing: Picking, Crushing, Gravity, Magnetic, Flotation, Heap Roasting'),
     ('crucible', '坩埚熔炼', 'Crucible Smelting'),
     ('casting', '压范与浇铸', 'Moulds and Casting'),
     ('cold_working', '冷锻', 'Cold Working'),
@@ -31,7 +32,7 @@ for key, zh, en in [
 
 # ---- shared words
 T.update({
-    'compat.trtr.temp.kelvin': ('%s K', '%s K'),
+    'compat.trtr.word.equation_unknown': ('（方程式未知：两边物质的化学式还没认全）', '(equation unknown: not every formula on both sides is known yet)'),
     'compat.trtr.separator': ('、', ', '),
     'compat.trtr.word.below_red': ('还没烧红', 'below red heat'),
     'compat.trtr.word.scalding': ('烫手', 'scalding hot'),
@@ -42,9 +43,10 @@ COND = {
     'time_seconds': ('历时约 %s 秒', 'Takes about %s s'),
     'melt_above': ('金属在 %s 以上熔化', 'The metal melts above %s'),
     # knapping
-    'knap_chips': ('敲去 %s 格，留下 %s 格的刃形', 'Chip away %s cells, leaving the %s-cell blade'),
+    'knap_chips': ('敲去 %s 格，留下 %s 格的形状', 'Chip away %s cells, leaving the %s-cell shape'),
+    'knap_byproduct': ('敲下来的边角料还能出一件小东西', 'The offcuts yield a small extra piece'),
     'knap_edge': ('只能从边缘或已敲开处下手', 'Chips must start from an edge or an opened cell'),
-    'knap_ruin': ('敲掉刃形里的一格，这块燧石就废了', 'Removing a blade cell ruins the flint'),
+    'knap_ruin': ('敲掉形状里的一格，这块燧石就废了', 'Removing a cell of the shape ruins the flint'),
     # kiln
     'kiln_fire': ('烧成：窑温 %s 以上，保温 %s 秒', 'Firing: kiln at %s or hotter, soak %s s'),
     'kiln_roast': ('焙烧：窑温 %s 以上，保温 %s 秒', 'Roasting: kiln at %s or hotter, soak %s s'),
@@ -63,6 +65,25 @@ COND = {
     'crush_keeps_composition': ('成分原样带到碎矿上', 'The crushed ore keeps the chunk\'s composition'),
     'wash_at_water': ('一手筛子，一手碎矿，对着水右键', 'Sieve in one hand, crushed ore in the other; use on water'),
     'wash_by_density': ('重的矿物留下，轻的脉石冲走；一样重的杂质洗不掉', 'Heavy minerals stay, light gangue washes away; equally heavy impurities remain'),
+    # ore dressing
+    'dress_hand_pick': ('在分拣台上手选：挑掉约 %s%% 的脉石，矿物只损失约 %s%%', 'Hand pick on the sorting table: about %s%% of the gangue goes, only about %s%% of the mineral is lost'),
+    'dress_hand_pick_once': ('一块矿只能选一遍', 'A chunk can only be picked once'),
+    'dress_mortar': ('在研钵里捣到%s', 'Pound in the mortar to %s'),
+    'dress_crush_to': ('碎到%s', 'Crushes to %s'),
+    'dress_liberation': ('这种矿要碎到%s才解离；没解离的分不干净', 'This ore is liberated at %s; coarser feed separates poorly'),
+    'dress_pan': ('一手淘金盘，一手矿料，对着水右键；只留密度 %s 以上的', 'Pan in one hand, ore in the other; use on water. Only minerals denser than %s stay'),
+    'dress_kept': ('重矿物留下约 %s%%，轻的也混进约 %s%%', 'Keeps about %s%% of the heavy minerals and lets about %s%% of the light ones through'),
+    'dress_sluice': ('流水的溜槽，至少 %s 节才有十足效果，每份料 %s 秒；精矿留在槽里，尾矿从末端流出', 'A sluice in running water, at least %s segments for full effect, %s s per portion; concentrate stays in the riffles, tailings leave at the end'),
+    'dress_cut': ('密度分界 %s', 'Density cut %s'),
+    'dress_cut_adjustable': ('潜行空手右键调分界，可以把两种重矿物分开', 'Sneak-use with an empty hand to move the cut and part two heavy minerals'),
+    'dress_flotation': ('只收细粒：硫化矿物留下约 %s%%，其余只留约 %s%%', 'Fine grain only: keeps about %s%% of the sulfides and about %s%% of the rest'),
+    'dress_reagent': ('一份药剂够浮选 %s 份矿', 'One reagent dose floats %s portions'),
+    'dress_magnetic': ('磁性矿物吸走约 %s%%，其余只带走约 %s%%', 'Pulls out about %s%% of the magnetic minerals and about %s%% of the rest'),
+    'dress_magnetic_power': ('耗电 %s W；没有电网时红石信号顶替', 'Draws %s W; a redstone signal stands in until there is a grid'),
+    'dress_roast_heap': ('矿和木柴堆在露天点燃，一堆最多 %s 件，烧约 %s 秒', 'Pile ore and firewood in the open and light it: up to %s pieces a heap, about %s s'),
+    'dress_roast_incomplete': ('堆烧只脱掉约 %s%% 的硫，剩下的进窑再焙', 'A heap drives off only about %s%% of the sulfur; finish the rest in a kiln'),
+    'dress_roast_open_air': ('必须露天', 'It must be open to the sky'),
+    'dress_roast_fumes': ('冒刺鼻的黄烟，别站在下风', 'It gives off choking yellow fumes; stay out of them'),
     # crucible
     'crucible_lid_closed': ('盖着盖，鼓风', 'Lid closed, bellows working'),
     'crucible_under_carbon': ('炭不够：一部分铜留在渣里', 'Too little charcoal: some copper stays in the slag'),
@@ -173,9 +194,16 @@ for key, zh, en in [
     ('charcoal_heap', '柴堆', 'charcoal heap'), ('kiln', '陶窑', 'kiln'), ('crucible', '坩埚', 'crucible'),
     ('lime_kiln', '石灰窑', 'lime kiln'), ('glass_furnace', '玻璃窑', 'glass furnace'),
     ('slaking_pit', '消化坑', 'slaking pit'), ('mortar', '砂浆', 'mortar'),
+    ('roast_heap', '焙烧堆', 'roast heap'), ('vessel', '容器里的溶液', 'solution in a vessel'),
     ('none', '尚无设备', 'no device yet'),
 ]:
     T[f'compat.trtr.site.{key}'] = (zh, en)
+
+for key, zh, en in [
+    ('coarse', '粗粒（碎矿）', 'coarse grain (crushed ore)'), ('medium', '中粒（矿砂）', 'medium grain (ore sand)'),
+    ('fine', '细粒（矿粉）', 'fine grain (ore flour)'),
+]:
+    T[f'compat.trtr.grain.{key}'] = (zh, en)
 
 for key, zh, en in [
     ('draw', '拔长 ×%s', 'draw ×%s'), ('upset', '镦粗 ×%s', 'upset ×%s'),

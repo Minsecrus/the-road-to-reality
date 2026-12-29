@@ -13,8 +13,6 @@ import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiStack;
-import dev.emi.emi.api.widget.Widget;
-import dev.emi.emi.api.widget.WidgetHolder;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -39,8 +37,6 @@ public class TrtrEmiPlugin implements EmiPlugin {
         List<ProcessEntry> entries = ProcessCatalog.visible(
                 ProcessCatalog.build(registry.getRecipeManager(), minecraft.level.registryAccess()), minecraft.player);
         var grouped = ProcessCatalog.byCategory(entries);
-        boolean selfTest = System.getenv("TRTR_COMPAT_SELFTEST") != null;
-        int widgets = 0;
         for (ProcessCategory category : ProcessCategory.values()) {
             EmiRecipeCategory emiCategory = new EmiRecipeCategory(
                     ResourceLocation.fromNamespaceAndPath(TRTR.MODID, category.key()), EmiStack.of(Stacks.icon(category))) {
@@ -54,41 +50,9 @@ public class TrtrEmiPlugin implements EmiPlugin {
                 registry.addWorkstation(emiCategory, EmiStack.of(station));
             }
             for (ProcessEntry entry : grouped.get(category)) {
-                ProcessEmiRecipe recipe = new ProcessEmiRecipe(emiCategory, entry);
-                registry.addRecipe(recipe);
-                if (selfTest) {
-                    widgets += selfTest(recipe);
-                }
+                registry.addRecipe(new ProcessEmiRecipe(emiCategory, entry));
             }
         }
         LOGGER.info("EMI: {} process entries registered in {} categories", entries.size(), ProcessCategory.values().length);
-        if (selfTest) {
-            LOGGER.info("EMI self-test: {} widgets built for {} entries", widgets, entries.size());
-        }
-    }
-
-    /** 开发用自检（环境变量 TRTR_COMPAT_SELFTEST）：让每条配方把自己的控件摆一遍，返回控件数。 */
-    private static int selfTest(ProcessEmiRecipe recipe) {
-        int[] count = {0};
-        int width = recipe.getDisplayWidth();
-        int height = recipe.getDisplayHeight();
-        recipe.addWidgets(new WidgetHolder() {
-            @Override
-            public int getWidth() {
-                return width;
-            }
-
-            @Override
-            public int getHeight() {
-                return height;
-            }
-
-            @Override
-            public <T extends Widget> T add(T widget) {
-                count[0]++;
-                return widget;
-            }
-        });
-        return count[0];
     }
 }

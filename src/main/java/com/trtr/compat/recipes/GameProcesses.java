@@ -18,10 +18,22 @@ import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
+import com.trtr.component.Composition;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.crafting.KnappingPattern;
 import com.trtr.crafting.ToolAssemblyRecipe;
+import com.trtr.dressing.DressingMachineBlock;
+import com.trtr.dressing.DressingMachineBlockEntity;
+import com.trtr.dressing.DressingModule;
+import com.trtr.dressing.Grains;
+import com.trtr.dressing.LodestoneItem;
+import com.trtr.dressing.MagneticSeparatorBlockEntity;
+import com.trtr.dressing.MortarBlock;
+import com.trtr.dressing.PanItem;
+import com.trtr.dressing.RoastHeapBlockEntity;
+import com.trtr.dressing.SluiceBlockEntity;
+import com.trtr.dressing.SortingTableBlock;
 import com.trtr.forge.Blooms;
 import com.trtr.forge.CarburisingBoxItem;
 import com.trtr.forge.ForgeComponents;
@@ -39,12 +51,15 @@ import com.trtr.power.ProcessorBlockEntity;
 import com.trtr.power.WoodworkingRecipes;
 import com.trtr.process.BronzeSmelting;
 import com.trtr.process.Carburising;
+import com.trtr.process.Dressing;
 import com.trtr.process.ForgeHeat;
 import com.trtr.process.Forging;
 import com.trtr.process.GlassRules;
+import com.trtr.process.GrainSize;
 import com.trtr.process.KilnRules;
 import com.trtr.process.LimeRules;
 import com.trtr.process.OreDressing;
+import com.trtr.process.Roasting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -58,6 +73,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -82,6 +98,7 @@ public final class GameProcesses {
         add(entries, "knapping", GameProcesses::knapping);
         add(entries, "kiln", () -> kiln(recipes, registries));
         add(entries, "crushing", GameProcesses::crushing);
+        add(entries, "ore_dressing", GameProcesses::oreDressing);
         add(entries, "casting", GameProcesses::casting);
         add(entries, "cold_working", GameProcesses::coldWorking);
         add(entries, "tool_assembly", () -> toolAssembly(recipes, registries));
@@ -124,15 +141,25 @@ public final class GameProcesses {
 
     // ---- 打制
 
+    /** 每种登记过的打制形状一条（{@link KnappingMenu#shapes}，生活模块往里加了手斧、矛头等）。 */
     public static List<ProcessEntry> knapping() {
-        int chips = Integer.bitCount(KnappingPattern.FULL) - Integer.bitCount(KnappingPattern.BLADE);
-        return List.of(ProcessEntry.of(ProcessCategory.KNAPPING, "flint_blade")
-                .in(Stacks.slot(itemsMatching(KnappingMenu::isFlint)))
-                .out(Stacks.slot(new ItemStack(TRTRItems.FLINT_BLADE.get())))
-                .cond("knap_chips", Arg.num(chips), Arg.num(Integer.bitCount(KnappingPattern.BLADE)))
-                .cond("knap_edge")
-                .cond("knap_ruin")
-                .build());
+        List<ProcessEntry> entries = new ArrayList<>();
+        for (KnappingMenu.Shape shape : KnappingMenu.shapes()) {
+            ItemStack result = shape.result().get();
+            if (result.isEmpty()) continue;
+            ProcessEntry.Builder entry = ProcessEntry.of(ProcessCategory.KNAPPING, shape.id())
+                    .in(Stacks.slot(itemsMatching(KnappingMenu::isFlint)))
+                    .out(Stacks.slot(result))
+                    .cond("knap_chips", Arg.num(KnappingPattern.offcuts(shape.mask())), Arg.num(Integer.bitCount(shape.mask())))
+                    .cond("knap_edge")
+                    .cond("knap_ruin");
+            ItemStack byproduct = shape.byproduct().get();
+            if (!byproduct.isEmpty()) {
+                entry.out(Stacks.slot(byproduct)).cond("knap_byproduct");
+            }
+            entries.add(entry.build());
+        }
+        return entries;
     }
 
     // ---- 陶窑
@@ -257,6 +284,156 @@ public final class GameProcesses {
                     .cond("crush_hammer")
                     .cond("crush_keeps_composition")
                     .build());
+        }
+        return entries;
+    }
+
+    // ---- 选矿各设备
+
+    /** 选矿认的整块矿：石锤认的，加上物品标签 trtr:ore_chunks 里的。 */
+    public static List<ItemStack> dressingChunks() {
+        return itemsMatching(Grains::isChunk);
+    }
+
+    private static DressingMachineBlockEntity machine(DeferredBlock<DressingMachineBlock> block) {
+        return new DressingMachineBlockEntity(BlockPos.ZERO, block.get().defaultBlockState());
+    }
+
+    private static Arg grainName(GrainSize grain) {
+        return Arg.tr("compat.trtr.grain." + grain.key());
+    }
+
+    private static Arg percent(double fraction) {
+        return Arg.num(Math.round(fraction * 100));
+    }
+
+    private static void outputs(ProcessEntry.Builder entry, ItemStack... stacks) {
+        for (ItemStack stack : stacks) {
+            if (stack != null && !stack.isEmpty()) entry.out(Stacks.slot(stack));
+        }
+    }
+
+    private static ProcessEntry.Builder dressing(String device, ItemStack chunk, ItemStack feed) {
+        return ProcessEntry.of(ProcessCategory.ORE_DRESSING, device + "_" + path(chunk)).in(Stacks.slot(feed));
+    }
+
+    private static boolean hasSulfide(Mixture ore) {
+        return ore.components().stream().anyMatch(Dressing::isSulfide);
+    }
+
+    /**
+     * 每种矿块过一遍每台设备，产物都是设备自己的代码算的：分拣台的 pick、研钵的 grind、淘金盘的 pan、
+     * 机器方块实体的 process、手持磁石的 separate；溜槽和堆烧的结算写在各自的 tick 里，这里调它们用的同一条规则。
+     * 重选、磁选、浮选的给料取"碎到该矿解离粒度"的碎矿（docs/019：没解离的连生体分不干净）。
+     */
+    public static List<ProcessEntry> oreDressing() {
+        List<ProcessEntry> entries = new ArrayList<>();
+        Map<DressingMachineBlockEntity.Kind, DeferredBlock<DressingMachineBlock>> machines = new EnumMap<>(DressingMachineBlockEntity.Kind.class);
+        machines.put(DressingMachineBlockEntity.Kind.JAW_CRUSHER, DressingModule.JAW_CRUSHER);
+        machines.put(DressingMachineBlockEntity.Kind.EDGE_RUNNER, DressingModule.EDGE_RUNNER_MILL);
+        machines.put(DressingMachineBlockEntity.Kind.BALL_MILL, DressingModule.BALL_MILL);
+        machines.put(DressingMachineBlockEntity.Kind.BUDDLE, DressingModule.BUDDLE);
+        machines.put(DressingMachineBlockEntity.Kind.JIG, DressingModule.JIG);
+        machines.put(DressingMachineBlockEntity.Kind.SHAKING_TABLE, DressingModule.SHAKING_TABLE);
+        machines.put(DressingMachineBlockEntity.Kind.FLOTATION_CELL, DressingModule.FLOTATION_CELL);
+        for (ItemStack chunk : dressingChunks()) {
+            Mixture ore = Compositions.of(chunk);
+            if (ore.isEmpty()) continue;
+            GrainSize liberation = Dressing.liberationOf(ore);
+            ItemStack coarse = Grains.crushed(chunk, GrainSize.COARSE);
+            ItemStack liberated = Grains.crushed(chunk, liberation);
+            ItemStack fine = Grains.crushed(chunk, GrainSize.FINE);
+
+            ItemStack picked = SortingTableBlock.pick(chunk);
+            if (!picked.isEmpty()) {
+                entries.add(dressing("hand_pick", chunk, chunk).out(Stacks.slot(picked))
+                        .cond("dress_hand_pick", percent(Dressing.PICK_GANGUE_REMOVED), percent(Dressing.PICK_MINERAL_LOST))
+                        .cond("dress_hand_pick_once").build());
+            }
+            ItemStack ground = MortarBlock.grind(coarse);
+            if (!ground.isEmpty()) {
+                entries.add(dressing("mortar", chunk, coarse).out(Stacks.slot(ground))
+                        .cond("dress_mortar", grainName(Grains.of(ground))).cond("dress_liberation", grainName(liberation)).build());
+            }
+            ItemStack panned = PanItem.pan(liberated);
+            if (!panned.isEmpty()) {
+                entries.add(dressing("pan", chunk, liberated).in(Stacks.slot(new ItemStack(DressingModule.GOLD_PAN.get())))
+                        .out(Stacks.slot(panned))
+                        .cond("dress_pan", Arg.num(Dressing.PAN_CUT, 1))
+                        .cond("dress_kept", percent(Dressing.Gravity.PAN.heavyKept()), percent(Dressing.Gravity.PAN.lightKept()))
+                        .cond("dress_liberation", grainName(liberation)).build());
+            }
+            // 溜槽：SluiceBlockEntity 每份料的结算就是这一行（满长的槽）。
+            Dressing.Feed feed = Grains.feed(liberated);
+            Dressing.Split sluiced = Dressing.gravity(feed, Dressing.Gravity.SLUICE, Dressing.DEFAULT_CUT,
+                    Dressing.sluiceEfficiency(Dressing.SLUICE_FULL_LENGTH));
+            ProcessEntry.Builder sluice = dressing("sluice", chunk, liberated)
+                    .cond("dress_sluice", Arg.num(Dressing.SLUICE_FULL_LENGTH), Arg.num(SluiceBlockEntity.SECONDS_PER_PORTION))
+                    .cond("dress_kept", percent(Dressing.Gravity.SLUICE.heavyKept()), percent(Dressing.Gravity.SLUICE.lightKept()))
+                    .cond("dress_liberation", grainName(liberation));
+            outputs(sluice, Grains.concentrate(sluiced.concentrate(), feed.grain()), Grains.tailings(sluiced.tailings(), feed.grain()));
+            entries.add(sluice.build());
+
+            machines.forEach((kind, block) -> {
+                DressingMachineBlockEntity entity = machine(block);
+                String name = BuiltInRegistries.BLOCK.getKey(block.get()).getPath();
+                ItemStack given = kind == DressingMachineBlockEntity.Kind.JAW_CRUSHER ? chunk
+                        : kind.crusher() ? coarse
+                        : kind == DressingMachineBlockEntity.Kind.FLOTATION_CELL ? fine : liberated;
+                if (kind == DressingMachineBlockEntity.Kind.FLOTATION_CELL && !hasSulfide(ore)) return;
+                DressingMachineBlockEntity.Products products = entity.process(given);
+                if (products == null) return;
+                ProcessEntry.Builder entry = dressing(name, chunk, given)
+                        .cond("machine_kind", Arg.tr(block.get().getDescriptionId()))
+                        .cond("machine_power", Arg.num(kind.watts()), Arg.num(kind.seconds()));
+                if (kind.crusher()) {
+                    entry.cond("dress_crush_to", grainName(Grains.of(products.primary())));
+                } else if (kind == DressingMachineBlockEntity.Kind.FLOTATION_CELL) {
+                    entry.in(Stacks.slot(new ItemStack(DressingModule.FLOTATION_REAGENT.get())))
+                            .cond("dress_flotation", percent(Dressing.FLOAT_SULFIDE_KEPT), percent(Dressing.FLOAT_OTHER_KEPT))
+                            .cond("dress_reagent", Arg.num(DressingMachineBlockEntity.REAGENT_DOSES));
+                } else {
+                    entry.cond("dress_cut", Arg.num(entity.cut(), 1));
+                    if (kind == DressingMachineBlockEntity.Kind.SHAKING_TABLE) entry.cond("dress_cut_adjustable");
+                    entry.cond("dress_liberation", grainName(liberation));
+                }
+                outputs(entry, products.primary(), products.secondary());
+                entries.add(entry.build());
+            });
+
+            ItemStack[] magnetic = LodestoneItem.separate(liberated);
+            if (magnetic != null) {
+                ProcessEntry.Builder entry = dressing("lodestone", chunk, liberated)
+                        .in(Stacks.slot(new ItemStack(DressingModule.HAND_LODESTONE.get())))
+                        .cond("dress_magnetic", percent(Dressing.Magnet.LODESTONE.magneticKept()), percent(Dressing.Magnet.LODESTONE.otherKept()));
+                outputs(entry, magnetic);
+                entries.add(entry.build());
+                // 电磁选机的结算（MagneticSeparatorBlockEntity.products）是同一条规则换一种磁体。
+                Dressing.Split split = Dressing.magnetic(feed, Dressing.Magnet.ELECTROMAGNET);
+                ProcessEntry.Builder electric = dressing("magnetic_separator", chunk, liberated)
+                        .cond("machine_kind", Arg.tr(DressingModule.MAGNETIC_SEPARATOR.get().getDescriptionId()))
+                        .cond("dress_magnetic", percent(Dressing.Magnet.ELECTROMAGNET.magneticKept()), percent(Dressing.Magnet.ELECTROMAGNET.otherKept()))
+                        .cond("dress_magnetic_power", Arg.num(MagneticSeparatorBlockEntity.WATTS));
+                outputs(electric, Grains.concentrate(split.concentrate(), feed.grain()),
+                        Grains.product(liberated.getItem(), split.tailings(), feed.grain()));
+                entries.add(electric.build());
+            }
+
+            // 堆烧：RoastHeapBlockEntity 烧完时给每件矿换上的就是 Roasting.heap 的固体产物。烧了没变化的矿不列。
+            Roasting.Roast roast = Roasting.heap(ore);
+            if (RoastHeapBlockEntity.roastable(chunk) && !KilnRules.sameComposition(ore, roast.solids())) {
+                ItemStack roasted = chunk.copyWithCount(1);
+                roasted.set(TRTRComponents.COMPOSITION.get(), Composition.of(roast.solids()));
+                ProcessEntry.Builder entry = dressing("roast_heap", chunk, chunk.copyWithCount(Roasting.HEAP_ORE_PER_FIREWOOD))
+                        .in(Stacks.slot(new ItemStack(TRTRItems.FIREWOOD.get(), Roasting.heapFirewoodNeeded(Roasting.HEAP_ORE_PER_FIREWOOD))))
+                        .out(Stacks.slot(roasted.copyWithCount(Roasting.HEAP_ORE_PER_FIREWOOD)))
+                        .temperature(Roasting.HEAP_K)
+                        .cond("dress_roast_heap", Arg.num(Roasting.HEAP_CAPACITY), Arg.num(Roasting.heapSeconds(GrainSize.COARSE)))
+                        .cond("dress_roast_incomplete", percent(Roasting.HEAP_COMPLETENESS))
+                        .cond("dress_roast_open_air");
+                if (roast.sulfurDioxide() > 0) entry.cond("dress_roast_fumes");
+                entries.add(entry.build());
+            }
         }
         return entries;
     }

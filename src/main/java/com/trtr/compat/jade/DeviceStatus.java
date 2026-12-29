@@ -2,6 +2,7 @@ package com.trtr.compat.jade;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import com.trtr.block.CharcoalHeapBlock;
 import com.trtr.block.DryingRackBlock;
@@ -22,6 +23,8 @@ import com.trtr.multiblock.MultiblockCoreBlockEntity;
 import com.trtr.network.PowerSettlement;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.CharcoalHeap;
+import com.trtr.process.Describing;
+import com.trtr.process.Instrument;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -30,7 +33,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 看向设备时的悬浮信息（docs/022 六）。在服务端按提问的玩家生成：默认只有玩家空手右键也能看到的
- * 那一行状态和定性描述；温度、砌体参数这些数值只在 {@link InfoGate#showsTemperature} 放行时才加上，
+ * 那一行状态和定性描述；温度、砌体参数这些数值只在提问的玩家手边有读数仪器（{@link InfoGate#instruments}）时才加上，
  * 所以读不到数值的玩家的客户端根本收不到它们。
  *
  * 本类不引用 Jade，游戏测试可以在没有 Jade 的服务器上直接调用。
@@ -38,30 +41,30 @@ import org.jetbrains.annotations.Nullable;
 public final class DeviceStatus {
     /** 带方块实体的设备：服务端调用。不认识的方块实体返回空表。 */
     public static List<Component> lines(BlockEntity entity, @Nullable Player player) {
-        boolean numbers = InfoGate.get().showsTemperature(player);
+        Set<Instrument> reach = InfoGate.get().instruments(player);
         List<Component> lines = new ArrayList<>();
         if (entity instanceof KilnBlockEntity kiln) {
             lines.add(kiln.status());
-            temperature(lines, kiln, numbers);
+            temperature(lines, kiln.temperature(), reach);
         } else if (entity instanceof CrucibleFurnaceBlockEntity furnace) {
             lines.add(furnace.status());
             if (furnace.blastSeconds() > 0) {
                 lines.add(Component.translatable("jade.trtr.blast"));
             }
-            temperature(lines, furnace, numbers);
+            temperature(lines, furnace.temperature(), reach);
         } else if (entity instanceof ForgeHearthBlockEntity hearth) {
             lines.add(hearth.status());
             if (hearth.blastSeconds() > 0) {
                 lines.add(Component.translatable(hearth.blowingHard() ? "jade.trtr.blast_hard" : "jade.trtr.blast"));
             }
-            temperature(lines, hearth, numbers);
+            temperature(lines, hearth.temperature(), reach);
         } else if (entity instanceof FirewoodStackBlockEntity stack) {
             firewoodStack(lines, stack);
         } else if (entity instanceof MultiblockCoreBlockEntity core) {
-            masonry(lines, core, numbers);
+            masonry(lines, core, reach);
         } else if (entity instanceof AnnealingOvenBlockEntity oven) {
             lines.add(oven.status());
-            temperature(lines, oven, numbers);
+            temperature(lines, oven.temperature(), reach);
         } else if (entity instanceof SlakingPitBlockEntity pit && pit.getLevel() != null) {
             lines.add(pit.status(pit.getLevel().getGameTime()));
         } else if (entity instanceof MechanicalBlockEntity machine) {
@@ -70,15 +73,16 @@ public final class DeviceStatus {
         return lines;
     }
 
-    private static void temperature(List<Component> lines, ThermalBlockEntity entity, boolean numbers) {
-        if (numbers) {
-            lines.add(Component.translatable("jade.trtr.temperature", EntryText.temperature(entity.temperature(), null, true)));
-        }
+    /** 手边有读数仪器（火色卡、温度计、高温计）的玩家才收得到带数字的行。 */
+    public static boolean readsNumbers(Set<Instrument> reach) {
+        return reach.contains(Instrument.FIRE_COLOUR_CARD) || reach.contains(Instrument.MERCURY_THERMOMETER)
+                || reach.contains(Instrument.PYROMETER);
     }
 
-    private static void temperature(List<Component> lines, FurnaceBlockEntity entity, boolean numbers) {
-        if (numbers) {
-            lines.add(Component.translatable("jade.trtr.temperature", EntryText.temperature(entity.temperature(), null, true)));
+    /** 温度行：只有仪器在这个温度下读得出区间或数值时才加，读法与炉况文字相同（Descriptor.fire）。 */
+    private static void temperature(List<Component> lines, double temperatureK, Set<Instrument> reach) {
+        if (Describing.fire(temperatureK, reach).kind() != Describing.FireKind.COLOUR) {
+            lines.add(Component.translatable("jade.trtr.temperature", EntryText.temperature(temperatureK, null, reach)));
         }
     }
 
@@ -99,7 +103,7 @@ public final class DeviceStatus {
         }
     }
 
-    private static void masonry(List<Component> lines, MultiblockCoreBlockEntity core, boolean numbers) {
+    private static void masonry(List<Component> lines, MultiblockCoreBlockEntity core, Set<Instrument> reach) {
         MasonryScan scan = core.scan();
         if (scan == null) {
             return;
@@ -114,10 +118,10 @@ public final class DeviceStatus {
             lines.add(Component.translatable(glass.glass().isEmpty() ? "jade.trtr.pot_empty"
                     : glass.ready() ? "jade.trtr.pot_ready" : "jade.trtr.pot_melting"));
         }
-        if (numbers) {
+        if (readsNumbers(reach)) {
             lines.add(core.structureStatus());
-            temperature(lines, core, true);
         }
+        temperature(lines, core.temperature(), reach);
     }
 
     /** 机械网络成员：转还是不转，加上空手右键本来就显示的网络读数。 */

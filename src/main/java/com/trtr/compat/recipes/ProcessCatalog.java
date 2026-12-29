@@ -5,6 +5,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+import com.trtr.knowledge.Notebook;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.RecipeManager;
@@ -18,7 +19,8 @@ import org.jetbrains.annotations.Nullable;
 public final class ProcessCatalog {
     public static List<ProcessEntry> build(RecipeManager recipes, HolderLookup.Provider registries) {
         List<ProcessEntry> entries = new ArrayList<>(GameProcesses.all(recipes, registries));
-        entries.addAll(PureProcesses.all());
+        // 笔记本的反应目录：知识模块登记的全部反应，含坩埚运行时的表和脚本定义的反应。
+        entries.addAll(PureProcesses.all(Notebook.catalog().values()));
         entries.sort(java.util.Comparator.comparing(ProcessEntry::category));
         return entries;
     }

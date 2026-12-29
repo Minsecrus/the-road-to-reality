@@ -24,7 +24,6 @@ import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import org.slf4j.Logger;
@@ -111,43 +110,8 @@ public class TrtrJeiPlugin implements IModPlugin {
         runtime = jeiRuntime;
         active = this;
         LOGGER.info("JEI: {} process entries registered in {} categories", shown.size(), TYPES.size());
-        if (System.getenv("TRTR_COMPAT_SELFTEST") != null) {
-            // JEI only finishes wiring its runtime after this callback returns; run on the next client tick.
-            Minecraft.getInstance().tell(() -> selfTest(jeiRuntime));
-        }
-    }
-
-    /**
-     * 开发用自检（环境变量 TRTR_COMPAT_SELFTEST）：向 JEI 要回每个类别的条目，并让 JEI 为每条排一次版，
-     * 这样不用手动翻页也能确认 setRecipe 对每条都走得通。结果写进日志。
-     */
-    private void selfTest(IJeiRuntime jeiRuntime) {
-        var manager = jeiRuntime.getRecipeManager();
-        var focuses = jeiRuntime.getJeiHelpers().getFocusFactory().getEmptyFocusGroup();
-        int held = 0;
-        int laidOut = 0;
-        int drawn = 0;
-        for (ProcessCategory category : ProcessCategory.values()) {
-            RecipeType<ProcessEntry> type = TYPES.get(category);
-            var jeiCategory = manager.getRecipeCategory(type);
-            List<ProcessEntry> recipes = manager.createRecipeLookup(type).get().toList();
-            long stations = manager.createRecipeCatalystLookup(type).get().count();
-            held += recipes.size();
-            for (ProcessEntry entry : recipes) {
-                var layout = manager.createRecipeLayoutDrawable(jeiCategory, entry, focuses);
-                if (layout.isEmpty()) continue;
-                laidOut++;
-                // Draw once into a throwaway GuiGraphics so the slot, arrow and text drawing code really runs.
-                Minecraft minecraft = Minecraft.getInstance();
-                GuiGraphics graphics = new GuiGraphics(minecraft, minecraft.renderBuffers().bufferSource());
-                layout.get().drawRecipe(graphics, 0, 0);
-                graphics.flush();
-                drawn++;
-            }
-            LOGGER.info("JEI self-test: {} holds {} entries, {} workstations, {}x{}", category.key(), recipes.size(), stations,
-                    jeiCategory.getWidth(), jeiCategory.getHeight());
-        }
-        LOGGER.info("JEI self-test: {} entries held by JEI, {} laid out, {} drawn, {} registered", held, laidOut, drawn, shown.size());
+        // 笔记本摘要可能在 registerRecipes 之后、这里之前到达：补一次。
+        refresh();
     }
 
     @Override
