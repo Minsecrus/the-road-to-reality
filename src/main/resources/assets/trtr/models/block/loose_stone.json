@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "ambientocclusion": false,
-  "textures": { "stone": "trtr:block/loose_stone" },
+  "textures": { "stone": "trtr:block/loose_stone", "particle": "trtr:block/loose_stone" },
   "elements": [
     {
       "from": [5, 0, 5],

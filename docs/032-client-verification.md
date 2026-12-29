@@ -33,11 +33,11 @@
 - 方块状态、模型、父链、贴图变量、物品模型、贴图尺寸、战利品、配方、进度、标签、自有数据：全部通过。
 - 译文：通过；一条登记为例外——`describe.trtr.join` 是 `Describing.JOIN` 的内部标记，不是译文键。
 - 待画贴图 205 张，全部在贴图需求单里。游戏里这些面显示紫黑格。
-- 提示项：`trtr:block/loose_stone` 没有 `particle` 贴图（破坏粒子显示紫黑格）；`textures/item/wood_stick.png` 没有模型引用；
-  需求单里的 `block/liquid_still`、`block/stone` 没有模型使用；`message.trtr.gas_holder`、`tooltip.trtr.metal_amount`
-  的中文值只有单位符号（`mol`、`atm`），属正常。
+- 提示项：`trtr:block/loose_stone` 没有 `particle` 贴图（破坏粒子显示紫黑格）——**已修**，模型里补了 `particle`；
+  `textures/item/wood_stick.png` 没有模型引用；需求单里的 `block/liquid_still`、`block/stone` 没有模型使用；
+  `message.trtr.gas_holder`、`tooltip.trtr.metal_amount` 的中文值只有单位符号（`mol`、`atm`），属正常。
 
-这一步没有需要修的数据。
+除 `loose_stone` 的粒子贴图外，这一步没有需要修的数据。
 
 ## 二、隐藏桌面启动器 `scripts/run_client_hidden.ps1`
 
@@ -71,3 +71,137 @@
 
 本机的自检结果（第一次真实启动之前执行）：通过。隐藏桌面上列出了 `[#32770] "字符映射表"` 等 13 个窗口，交互桌面 0 个，
 启动器所在桌面与结束时的输入桌面都是 `Default`，限制矩形前后都是 `0,0 1536x960`，残留进程 0。
+
+## 三、客户端自检（自动摆场、截图）
+
+### 组成
+
+| 文件 | 作用 |
+|---|---|
+| `src/gameTest/java/com/trtr/clientcheck/ClientCheck.java` | 自检脚本本身：只在 `-Dtrtr.clientCheck=true` 时启用，订阅客户端刻和帧事件，按步骤推进 |
+| `…/clientcheck/CheckScreens.java` | 三个界面：占位界面（把标注投影到截图上）、物品表、提示框表 |
+| `…/clientcheck/DesktopGuard.java` | 启动时用 user32 查进程所在的桌面；不是启动器建的那个隐藏桌面就立刻 `halt` |
+| `…/check/RegistryDump.java` | 登记表与模块归属，静态检查和客户端自检共用 |
+| `build.gradle` 的 `clientCheck` 运行配置 | 客户端类型，游戏目录 `run/client-check`；`writeClientCheckOptions` 写 `options.txt` 和 `config/fml.toml` |
+| `scripts/run_client_check.ps1` | 一条命令：Gradle 生成启动文件 → 启动器自检 → 隐藏桌面上直接用 java 启动 → 查残留进程 → 出报告 |
+| `scripts/client_check_report.py` | 把 `logs/latest.log` 和客户端写的清单整理成 `run/client-check/report.md` |
+
+这些类都在 `gameTest` 源集里，`jar` 任务只打 `main`，发布的 jar 里没有它们（`unzip -l build/libs/trtr-0.1.0.jar` 里搜不到
+`clientcheck`、`check/RegistryDump`）。
+
+运行：
+
+```
+pwsh scripts/run_client_check.ps1            # 约 80 秒，默认超时 600 秒
+```
+
+`./gradlew.bat runClientCheck` 被 `build.gradle` 直接拦下（抛异常）：从 Gradle 或 IDE 启动会把窗口开在用户桌面上。
+任务书通用规则 6（不启动客户端）对其他执行者照旧有效；这套脚本是唯一允许的方式。
+
+### 不让鼠标被抓的四层
+
+1. 进程在隐藏桌面上（第二节），`DesktopGuard` 在模组构造时核对桌面名，对不上就结束进程。
+2. 每帧、每刻调用 `Minecraft.setWindowActive(false)`：`MouseHandler.grabMouse` 第一句就是“窗口不在前台则返回”。
+3. 在世界里始终开着一个空界面（`HoldScreen`）：有界面时游戏不抓鼠标。
+4. 每帧检查 GLFW 的光标模式，不是 `NORMAL` 就改回去并记一条错误（五次运行里这个计数始终是 0）。
+
+外面还有启动器的看门狗和超时。`options.txt` 里关了失焦暂停、声音、旁白、领域通知，窗口固定 1280×720（FML 的早期窗口
+从 `config/fml.toml` 取大小，`options.txt` 的 `overrideWidth` 在这里不起作用）。
+
+### 流程（进游戏后没有任何输入）
+
+1. 等标题界面出现，删掉上次的存档，用 `WorldOpenFlows.createFreshLevel` 新建创造模式、和平难度的超平坦世界
+   （不生成结构，昼夜、天气、刷怪关闭）。没有用快速进入（`--quickPlaySingleplayer`）：它要求存档已经存在。
+2. 在原点铺一块浅灰混凝土地面，玩家改为旁观模式，`/tick freeze` 的等价调用冻结世界刻——否则没有燃料的炉子会在下一刻
+   把 `lit` 改回去，没有支撑的方块会掉。
+3. **方块**：按模块分组；每个方块取所有“烘焙模型不同”的状态（同一模型的含水/不含水只取不含水），每页 6×3 个，
+   用不触发邻居更新的标志放置，等区块重建完、再画 4 帧后用原版 `Screenshot.grab` 存盘。每个方块下面标 id 和
+   有差别的属性。没有一张贴图画好的方块只摆一个状态。
+4. **居民**：解冻，生成三个不同衣色的居民（无 AI），正面、背面各一张。
+5. **物品**：每个模块一张或几张表，物品放大两倍，下面是 id。
+6. **提示框**：每个模块取提示最长的两件物品，四件一页。
+7. **界面**：打制界面（初始、敲掉三格之后）；笔记本（空的、记了八条反应一炉一处矿点一条读数之后的五章）；
+   创造模式物品栏里模组自己的那页；把模组的进度全部授予后，进度界面的八个标签页。
+8. 写 `client-check-manifest.json`，`Minecraft.stop()` 正常退出。
+
+客户端在摆场时顺便做了几项截图看不全的检查，结果进清单和报告：
+方块状态、物品是否落到“缺失模型”上；烘焙出的四边形是否用了缺失贴图；物品名和**全部 573 个物品的提示框**里
+有没有没翻译的键或没填的格式符；会遮挡邻面的方块（`isSolidRender`）其模型是否把立方体六个面都铺满
+（漏了 `noOcclusion` 的方块会让旁边的方块面被剔除，看穿地面）；放下去的状态有没有被方块自己改掉。
+
+### 实际运行的结果
+
+在隐藏桌面上完整跑了五次（每次约 75 秒），每次都是：退出码 0，看门狗约 290 次检查无违规，指针限制矩形前后都是
+`0,0 1536x960`（等于整个虚拟屏幕），无残留进程，客户端内光标模式重置 0 次。最后一次：
+
+- 274 个方块、568 种外观、573 个物品，共 **91 张截图**（43 张方块、21 张物品表、8 张提示框、17 张界面、
+  2 张居民）。全部看过（没画贴图的几页和几张小的物品表是拼成一张图看的）。
+- 日志：模型错误 0，方块状态错误 0，异常 0。贴图类警告 401 条，全部是 `Missing textures in model`，对应那 205 张
+  待画贴图。着色器警告 1 条（`rendertype_entity_translucent_emissive … Sampler2`）是原版自带的。其余是原版的
+  命令歧义、音效缺失提示。
+- 客户端自查：没有方块或物品落到缺失模型上；没有未翻译的物品名或提示；573 个物品的提示框没有抛异常；
+  没有会遮挡邻面却没铺满的方块；没有放置出错。
+
+### 渲染出来确认没问题的
+
+- 有贴图的 200 个方块：模型形状、朝向旋转（四个或六个朝向都对着该对的方向）、`lit` / `open` / `occupied` /
+  `flash` / `cured` / `ready` / `alive` 等状态的贴图切换、矿石三个品位、作物各生长阶段、碎石堆 1～8 层、
+  木轨十种形状、三个轴向的传动件。
+- 444 个有贴图的物品图标；铜、铁工具和各种范的图标；方块物品在物品栏里的立体图标。
+- 中文字体下的打制界面、笔记本五章（含化学式和方程式）、提示框（成分、粒度、电阻、冷锻次数等动态行）、
+  创造栏页名“现实之路”、八页进度树的标题、图标和背景。
+- 居民：玩家模型、灰度皮肤按衣色整体染色，正面背面都正常；五种旗和货摊。
+
+### 修掉的
+
+| 问题 | 怎么发现的 | 修法 |
+|---|---|---|
+| `loose_stone` 的物品图标只有两三个像素（创造栏第一页、物品表、进度树第一页的页签图标都几乎看不见） | 截图 | 物品模型加 `display.gui`（放大并上移）；方块模型不变 |
+| `loose_stone` 破坏粒子是紫黑格 | 静态检查的提示项 | 方块模型的 `textures` 里补 `particle` |
+
+`loose_stone` 的两个模型是手写的，不属于任何生成脚本，所以直接改了文件。
+
+自检工具自己的毛病（不是模组的缺陷，记在这里免得以后误判）：物品表里把物品非等比放大会压扁法线，方块物品发暗；
+并排画的宽提示框会互相盖住；进度界面换页不通知服务端会被回包改回去；居民截图和 `settler` 模块的方块页重名。都已改掉。
+
+### 没修、留给作者决定的
+
+属于观感或设计取舍，不是明确的缺陷：
+
+- **205 张贴图没画**：`electric`（26 个方块全部）、`ironworks`（33 个方块全部）、`synthesis`（15 个方块全部）
+  以及这三个模块的大部分物品，共 74 个方块、129 个物品显示紫黑格。清单见 `python scripts/check_resources.py --pending`
+  和报告里的 `block_with_missing_texture`、`item_with_missing_texture`。这些方块的模型形状已经渲染确认。
+- `brick_oven`：没有朝向属性，用 `cube_all`，炉口贴图出现在六个面上，包括顶面。
+- 四种转石的方块物品（`cassiterite_float`、`galena_float`、`hematite_float`、`magnetite_float`）共用同一张灰色
+  `ore_chunk` 图标，在物品栏里分不出来；方块本身颜色各不相同。
+- 小模型的方块物品图标偏小但看得清：`oil_lamp`、`tallow_candle`、`float_switch`、`hydrometer_switch`、
+  `pressure_switch`、`glazed_jar`、`spent_torch`。
+- 各种管道（`ceramic_pipe`、`lead_pipe`、`cast_iron_pipe`、`gas_pipe`）只有一个六向都伸出的固定模型，不随连接变化。
+- `hand_loom`、`oil_press` 等非整块模型在地面上投下一圈整块方块那样的环境光遮蔽阴影。
+- 居民的皮肤连脸一起被衣色染色。
+- 化学式里的数字没有下标（`CaCO3`）。
+
+### 这套自检没有覆盖的
+
+- 语言只跑了 `zh_cn`；`en_us` 由静态检查保证键齐全，没有实际渲染。
+- 真实地形的世界生成（030 的另一条验证缺口）。
+- 需要操作的东西：按键绑定、方块的右键交互与其提示消息、粒子、声音、手持与第三人称的物品姿态、投掷的矛。
+- 装了 JEI、EMI、Jade 时它们各自的界面。
+- 多人。
+
+### 截图
+
+全部 91 张在 `run/client-check/screenshots/`（不入库，重跑即得），每张的内容清单在同目录上一级的 `report.md`。
+挑了 20 张放进 `docs/screenshots/`，连同那次运行的报告 `client-check-report.md`：
+
+| 文件 | 内容 |
+|---|---|
+| `core_1.png`、`core_items_1.png` | M0～M2 的方块（风箱、炭堆、坩埚炉各状态）与全部物品 |
+| `lime_1.png` | 退火炉、玻璃炉、石灰窑的朝向与点火状态 |
+| `life_1.png`、`life_items_1.png` | 作物各阶段、砖烤炉、煮坑；生活模块 84 个物品 |
+| `geology_1.png`、`geology_items_1.png` | 矿石品位、转石、指示植物；地质物品（四个转石同图标） |
+| `power_2.png`、`mineworks_2.png`、`fluid_1.png` | 传动件三个轴向；木轨十种形状；流体容器与管道 |
+| `electric_1.png`、`ironworks_items_1.png` | 没画贴图的模块长什么样 |
+| `settler_1.png`、`settler_entity_1.png`、`settler_entity_2.png` | 五种旗和货摊；居民正面、背面 |
+| `screen_knapping_2.png`、`screen_notebook_3.png`、`screen_tooltips_3.png` | 打制界面、笔记本“反应”章、提示框 |
+| `screen_advancements_3.png`、`screen_creative_tab.png` | 进度树一页、创造栏的模组页 |

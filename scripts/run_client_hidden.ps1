@@ -250,6 +250,8 @@ namespace Trtr {
                     startup.hStdOutput = output; startup.hStdError = output; startup.hStdInput = input;
                     inherit = true;
                 }
+                // The client check refuses to start unless it finds itself on exactly this desktop (DesktopGuard.java).
+                Environment.SetEnvironmentVariable("TRTR_HIDDEN_DESKTOP", name);
                 // Suspended until it is inside the job: no child can be created outside it.
                 if (!CreateProcess(null, new StringBuilder(commandLine), IntPtr.Zero, IntPtr.Zero, inherit,
                         CREATE_SUSPENDED | CREATE_NEW_PROCESS_GROUP | CREATE_UNICODE_ENVIRONMENT, IntPtr.Zero, directory, ref startup, out process))
