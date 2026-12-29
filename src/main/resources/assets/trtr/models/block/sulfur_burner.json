@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/sulfur_burner_top",
+    "side": "trtr:block/sulfur_burner_side",
+    "front": "trtr:block/sulfur_burner_front"
+  }
+}

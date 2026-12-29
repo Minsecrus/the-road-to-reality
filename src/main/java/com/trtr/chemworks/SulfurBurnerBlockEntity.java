@@ -1,0 +1,128 @@
+package com.trtr.chemworks;
+
+import com.trtr.chem.Heat;
+import com.trtr.chem.LeadSilverSubstances;
+import com.trtr.chem.Mixture;
+import com.trtr.component.Compositions;
+import com.trtr.component.MixtureNbt;
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.fluid.FluidItems;
+import com.trtr.leadsilver.LeadSilverModule;
+import com.trtr.lime.FurnaceStation;
+import com.trtr.process.AcidRules;
+import com.trtr.process.FurnaceParams;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 硫磺炉、焙烧炉（docs/014 M4b「原料气」）：烧硫磺或焙烧黄铁矿，SO2 沿气路送往铅室或转化器。
+ * 黄铁矿的炉气带砷尘（接触法的中毒源），铁红留在炉底。
+ */
+public class SulfurBurnerBlockEntity extends com.trtr.multiblock.FurnaceBlockEntity implements FurnaceStation {
+    public static final FurnaceParams PARAMS = FurnaceParams.builder().stack(0, 0).build();
+    public static final double CAPACITY_MOL = 40;
+
+    private Mixture charge = Mixture.empty(Heat.AMBIENT_K);
+
+    public SulfurBurnerBlockEntity(BlockPos pos, BlockState state) {
+        super(ChemWorksModule.SULFUR_BURNER_ENTITY.get(), pos, state);
+    }
+
+    @Override
+    public FurnaceParams params() {
+        return PARAMS;
+    }
+
+    public Mixture charge() {
+        return charge;
+    }
+
+    /** 还烧得出炉气的料。 */
+    public static boolean burnable(Mixture mixture) {
+        return mixture.contains(LeadSilverSubstances.SULFUR) || mixture.contains(LeadSilverSubstances.PYRITE);
+    }
+
+    @Override
+    public boolean accepts(ItemStack stack) {
+        return burnable(Compositions.of(stack));
+    }
+
+    @Override
+    public boolean useItem(ItemStack stack, Player player, InteractionHand hand) {
+        Mixture added = Compositions.of(stack);
+        if (!burnable(added) || charge.totalMoles() + added.totalMoles() > CAPACITY_MOL + 1e-9) {
+            return false;
+        }
+        charge = charge.plusAll(added);
+        stack.consume(1, player);
+        setChanged();
+        return true;
+    }
+
+    @Override
+    protected void process() {
+        if (!isLit() || charge.isEmpty()) {
+            return;
+        }
+        AcidRules.Burn burn = AcidRules.burnStep(charge, temperature());
+        charge = burn.residue();
+        if (!burn.gas().isEmpty() && level instanceof ServerLevel server) {
+            Atmosphere.release(server, worldPosition, burn.gas());
+        }
+    }
+
+    /** 空手取出烧完的残渣（铁红）；没烧完时什么也不给。 */
+    @Override
+    public void useEmpty(Player player) {
+        if (charge.isEmpty() || burnable(charge)) {
+            return;
+        }
+        KnappingMenu.give(player, FluidItems.crystals(charge));
+        charge = Mixture.empty(Heat.AMBIENT_K);
+        setChanged();
+    }
+
+    @Override
+    public Component status() {
+        return Component.translatable("message.trtr.sulfur_burner.status", fireColorText(), fuelCount(),
+                String.format(java.util.Locale.ROOT, "%.1f", charge.amountOf(LeadSilverSubstances.SULFUR)),
+                String.format(java.util.Locale.ROOT, "%.1f", charge.amountOf(LeadSilverSubstances.PYRITE)),
+                String.format(java.util.Locale.ROOT, "%.1f", charge.amountOf(com.trtr.chem.TRTRSubstances.HEMATITE)));
+    }
+
+    @Override
+    public void dropContents() {
+        if (!charge.isEmpty()) {
+            int sulfur = (int) Math.floor(charge.amountOf(LeadSilverSubstances.SULFUR) / LeadSilverModule.SULFUR_MOL + 1e-9);
+            if (sulfur > 0) {
+                drop(new ItemStack(LeadSilverModule.SULFUR.get(), sulfur));
+                charge = charge.plus(LeadSilverSubstances.SULFUR, -sulfur * LeadSilverModule.SULFUR_MOL);
+            }
+            if (!charge.isEmpty()) {
+                drop(FluidItems.crystals(charge));
+            }
+            charge = Mixture.empty(Heat.AMBIENT_K);
+        }
+        dropFuel();
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("charge", MixtureNbt.write(charge));
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        charge = MixtureNbt.read(tag.getCompound("charge"));
+    }
+}

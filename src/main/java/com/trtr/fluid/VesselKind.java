@@ -20,7 +20,9 @@ public enum VesselKind {
     FILTER_RACK(1000, Material.WOOD, Role.FILTER, false),
     SETTLING_TANK(4000, Material.WOOD, Role.SETTLER, false),
     RETORT(1000, Material.GLAZED, Role.STILL, false),
-    ABSORPTION_TOWER(1000, Material.GLAZED, Role.TOWER, false);
+    ABSORPTION_TOWER(1000, Material.GLAZED, Role.TOWER, false),
+    /** 铅锅（chemworks，docs/014 M4b）：室酸蒸到 78%；再浓腐蚀矩阵就把它蚀穿。 */
+    LEAD_EVAPORATING_PAN(1000, Material.LEAD, Role.PAN, false);
 
     public enum Role {
         /** 只储存。 */

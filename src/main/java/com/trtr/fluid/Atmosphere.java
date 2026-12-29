@@ -166,6 +166,13 @@ public final class Atmosphere {
                             return;
                         }
                     }
+                    if (entity instanceof GasAcceptor acceptor) {
+                        visited.add(side);
+                        rest = acceptor.acceptGas(rest);
+                        if (rest.isEmpty()) {
+                            return;
+                        }
+                    }
                 }
             }
             BlockPos next = null;
@@ -411,6 +418,14 @@ public final class Atmosphere {
             }
         }
         return worst;
+    }
+
+    /**
+     * 扩展点（chemworks 模块）：贴着气路、愿意收气的设备（铅室、转化器、碳化塔、漂白粉室）。
+     * 方块实体实现它；{@link #release} 沿气路走到旁边时把气体交过去，返回没收下的部分继续走。
+     */
+    public interface GasAcceptor {
+        Mixture acceptGas(Mixture gas);
     }
 
     // —— 扩展点（井巷模块）：有开口的井下空间由别的模块记账，这里只转交 ——

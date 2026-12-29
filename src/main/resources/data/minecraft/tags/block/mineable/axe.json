@@ -63,6 +63,7 @@
     "trtr:field_flag",
     "trtr:forest_flag",
     "trtr:heap_flag",
-    "trtr:market_stall"
+    "trtr:market_stall",
+    "trtr:nitre_bed"
   ]
 }

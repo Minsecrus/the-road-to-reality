@@ -97,6 +97,15 @@
     "trtr:bituminous_coal_seam",
     "trtr:anthracite_seam",
     "trtr:ventilation_furnace",
-    "trtr:safety_lamp"
+    "trtr:safety_lamp",
+    "trtr:bell_jar",
+    "trtr:lead_chamber",
+    "trtr:glover_tower",
+    "trtr:gay_lussac_tower",
+    "trtr:contact_converter",
+    "trtr:carbonating_tower",
+    "trtr:bleach_chamber",
+    "trtr:lead_evaporating_pan",
+    "trtr:sulfur_burner"
   ]
 }

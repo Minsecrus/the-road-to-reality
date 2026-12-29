@@ -213,6 +213,8 @@ public final class BronzeModule {
 | 岩石被损伤打碎时的回调 | `RockBreak.registerShatterListener`（井巷模块追加） |
 | 井下空气：查含氧、瓦斯比例，取所在的井下空间 | `MineAtmosphere.oxygenAt / methaneAt / spaceAt`；明火加进方块标签 `trtr:open_flames`（大火另加 `open_flames/large`），放瓦斯的方块加进 `trtr:firedamp_source` |
 | 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
+| 往容器默认反应表追加一条水溶液反应 | `FluidReactions.append(Reaction)`（化工模块追加） |
+| 贴着气路收气的设备（铅室、转化器、碳化塔、漂白粉室） | 方块实体实现 `Atmosphere.GasAcceptor`（化工模块追加） |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 
