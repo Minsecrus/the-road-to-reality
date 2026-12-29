@@ -77,8 +77,16 @@ public final class Pollution {
         METAL_LISTENERS.add(listener);
     }
 
-    static List<MetalLoadListener> metalListeners() {
-        return METAL_LISTENERS;
+    /** 把 player 所在区块的铅、砷负荷报给登记过的监听者；没有负荷（或规则关闭）时不报。返回是否报了。 */
+    public static boolean notifyMetalLoad(ServerPlayer player) {
+        Load load = at(player.level(), player.blockPosition());
+        if (load.lead() + load.arsenic() <= 0) {
+            return false;
+        }
+        for (MetalLoadListener listener : METAL_LISTENERS) {
+            listener.onExposure(player, load.lead(), load.arsenic());
+        }
+        return true;
     }
 
     /** 规则 trtrPollution；规则还没登记（模组初始化之前）时按开启算。 */

@@ -79,10 +79,8 @@ public final class EnvironmentEvents {
                     centre.z + slot / SURVEY_SPAN - SURVEY_SPAN / 2));
             Load load = Pollution.at(level, player.blockPosition());
             cues(level, player, load);
-            if (second % EXPOSURE_SECONDS == 0 && load.lead() + load.arsenic() > 0) {
-                for (Pollution.MetalLoadListener listener : Pollution.metalListeners()) {
-                    listener.onExposure(player, load.lead(), load.arsenic());
-                }
+            if (second % EXPOSURE_SECONDS == 0) {
+                Pollution.notifyMetalLoad(player);
             }
             if (second % SMOKELESS_SECONDS == 0) {
                 checkSmokelessCity(player);

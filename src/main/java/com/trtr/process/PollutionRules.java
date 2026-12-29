@@ -200,7 +200,8 @@ public final class PollutionRules {
 
     /** 土壤 pH 的漂移（负数）：酸沉降，加上脏水灌溉。污染散了就漂回去。 */
     public static double soilPhShift(Load load, boolean irrigated) {
-        return -ACID_SOIL_PH_DROP * acidSeverity(load) - (irrigated ? IRRIGATION_SOIL_PH_DROP * waterSeverity(load) : 0);
+        double drop = ACID_SOIL_PH_DROP * acidSeverity(load) + (irrigated ? IRRIGATION_SOIL_PH_DROP * waterSeverity(load) : 0);
+        return drop == 0 ? 0 : -drop;
     }
 
     /** 裸铁生锈速度的倍数（1 = 平常）。 */
