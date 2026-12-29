@@ -24,6 +24,12 @@
     "trtr:chain_pump",
     "trtr:winch",
     "trtr:woodworking_bench",
-    "trtr:barrel"
+    "trtr:barrel",
+    "trtr:storage_flag",
+    "trtr:gather_flag",
+    "trtr:field_flag",
+    "trtr:forest_flag",
+    "trtr:heap_flag",
+    "trtr:market_stall"
   ]
 }

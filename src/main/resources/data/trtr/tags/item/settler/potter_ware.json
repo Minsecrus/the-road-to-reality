@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:clay_ball",
+    "trtr:raw_crucible",
+    "trtr:raw_jar",
+    "trtr:raw_crock",
+    "trtr:raw_coin_mold",
+    "trtr:raw_ingot_mold",
+    "trtr:raw_pickaxe_mold",
+    "trtr:raw_axe_mold",
+    "trtr:raw_shovel_mold",
+    "trtr:raw_hoe_mold",
+    "trtr:raw_knife_mold"
+  ]
+}

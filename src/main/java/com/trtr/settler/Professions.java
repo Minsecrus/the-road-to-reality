@@ -1,0 +1,54 @@
+package com.trtr.settler;
+
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
+
+/** 职业登记表。先登记的先匹配工位。 */
+public final class Professions {
+    private static final Map<String, Profession> ALL = new LinkedHashMap<>();
+
+    public static final Profession GATHERER = register(new GathererJob());
+    public static final Profession FARMER = register(new FarmerJob());
+    public static final Profession WOODCUTTER = register(new WoodcutterJob());
+    public static final Profession CHARCOAL_BURNER = register(new CharcoalBurnerJob());
+    public static final Profession POTTER = register(new PotterJob());
+    public static final Profession SMELTER = register(new SmelterJob());
+
+    /** 扩展点：登记一个职业。id 重复时抛异常。 */
+    public static synchronized <T extends Profession> T register(T profession) {
+        if (ALL.putIfAbsent(profession.id(), profession) != null) {
+            throw new IllegalStateException("Duplicate profession " + profession.id());
+        }
+        return profession;
+    }
+
+    @Nullable
+    public static synchronized Profession get(String id) {
+        return ALL.get(id);
+    }
+
+    public static synchronized Collection<Profession> all() {
+        return java.util.List.copyOf(ALL.values());
+    }
+
+    /** 这个方块是哪个职业的工位。 */
+    @Nullable
+    public static Profession forWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
+        for (Profession profession : all()) {
+            if (profession.isWorkstation(level, pos, state)) return profession;
+        }
+        return null;
+    }
+
+    static void bootstrap() {
+        // Loading the class registers the built-in professions.
+    }
+
+    private Professions() {}
+}
