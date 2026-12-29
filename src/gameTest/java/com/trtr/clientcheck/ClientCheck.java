@@ -1,0 +1,885 @@
+package com.trtr.clientcheck;
+
+import java.io.IOException;
+import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.BooleanSupplier;
+import java.util.function.Consumer;
+import java.util.regex.Pattern;
+
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import com.mojang.logging.LogUtils;
+import com.trtr.TRTR;
+import com.trtr.TRTRCreativeTabs;
+import com.trtr.TRTRItems;
+import com.trtr.check.RegistryDump;
+import com.trtr.client.KnappingScreen;
+import com.trtr.clientcheck.CheckScreens.Cell;
+import com.trtr.clientcheck.CheckScreens.HoldScreen;
+import com.trtr.clientcheck.CheckScreens.ItemSheetScreen;
+import com.trtr.clientcheck.CheckScreens.Label;
+import com.trtr.clientcheck.CheckScreens.TooltipSheetScreen;
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.knowledge.Notebook;
+import com.trtr.knowledge.client.NotebookScreen;
+import com.trtr.process.NotebookData;
+import com.trtr.settler.SettlerEntity;
+import com.trtr.settler.SettlerModule;
+import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.AdvancementNode;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.renderer.texture.MissingTextureAtlasSprite;
+import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RenderFrameEvent;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+import net.neoforged.neoforge.client.model.data.ModelData;
+import org.lwjgl.glfw.GLFW;
+import org.slf4j.Logger;
+
+/**
+ * 客户端自检（docs/032）：只在 {@code -Dtrtr.clientCheck=true} 时启用。进入游戏后不需要任何输入：
+ * 新建一个创造模式的超平坦世界，按模块把每个方块的每种外观摆在灰色地面上截图，再截物品表、提示框、
+ * 模组的界面和居民，最后写出清单并退出。在 gameTest 源集里，不进发布的 jar。
+ *
+ * 鼠标：自检期间始终把窗口标成“未激活”（{@code MouseHandler.grabMouse} 因此什么都不做），世界里始终开着一个
+ * 空界面，每帧还把 GLFW 的光标模式改回普通。启动时 {@link DesktopGuard} 确认进程在隐藏桌面上。
+ */
+@EventBusSubscriber(modid = TRTR.MODID, value = Dist.CLIENT)
+public final class ClientCheck {
+    public static final boolean ACTIVE = Boolean.getBoolean("trtr.clientCheck");
+    public static final double FOV = 60.0;
+    static final String MARK = "[trtr-client-check] ";
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final String WORLD = "trtr_client_check";
+    private static final int COLUMNS = 6;
+    private static final int ROWS = 3;
+    private static final int SPACING = 3;
+    private static final int MAX_STATES_PER_BLOCK = 16;
+    private static final int PLACE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+    private static final Pattern RAW_KEY = Pattern.compile("(^|[\\s(\\[])[a-zA-Z_]+\\.trtr\\.[a-z0-9_.]+");
+    private static final Pattern FORMAT_ERROR = Pattern.compile("%[sd]|%\\d\\$s|Format error");
+
+    static {
+        if (ACTIVE) {
+            String desktop = DesktopGuard.requireHiddenDesktop();
+            LOGGER.info(MARK + "active on hidden desktop '{}'", desktop);
+        }
+    }
+
+    // ---- 脚本：一串步骤，每个客户端刻推进一次
+
+    private interface Step {
+        String name();
+
+        default void begin() throws Exception {}
+
+        default boolean done() throws Exception {
+            return true;
+        }
+
+        default int timeoutTicks() {
+            return 20 * 90;
+        }
+    }
+
+    private interface Action {
+        void run() throws Exception;
+    }
+
+    private static final List<Step> steps = new ArrayList<>();
+    private static int cursor;
+    private static boolean begun;
+    private static int stepStartedAt;
+    private static int ticks;
+    private static int frames;
+    private static boolean finished;
+    private static int cursorResets;
+    private static final HoldScreen HOLD = new HoldScreen();
+    private static final AtomicInteger savedShots = new AtomicInteger();
+    private static final JsonObject manifest = new JsonObject();
+    private static final JsonArray shots = new JsonArray();
+    private static final JsonArray problems = new JsonArray();
+    private static final JsonArray notes = new JsonArray();
+    private static int floorY;
+
+    private static Step act(String name, Action action) {
+        return new Step() {
+            @Override public String name() { return name; }
+            @Override public void begin() throws Exception { action.run(); }
+        };
+    }
+
+    private static Step await(String name, BooleanSupplier condition, int timeoutTicks) {
+        return new Step() {
+            @Override public String name() { return name; }
+            @Override public boolean done() { return condition.getAsBoolean(); }
+            @Override public int timeoutTicks() { return timeoutTicks; }
+        };
+    }
+
+    private static Step waitTicks(int count) {
+        return new Step() {
+            private int until;
+            @Override public String name() { return "wait " + count + " ticks"; }
+            @Override public void begin() { until = ticks + count; }
+            @Override public boolean done() { return ticks >= until; }
+        };
+    }
+
+    private static Step waitFrames(int count) {
+        return new Step() {
+            private int until;
+            @Override public String name() { return "wait " + count + " frames"; }
+            @Override public void begin() { until = frames + count; }
+            @Override public boolean done() { return frames >= until; }
+        };
+    }
+
+    private static Step onServer(String name, Consumer<MinecraftServer> work) {
+        return new Step() {
+            private CompletableFuture<Void> future;
+            @Override public String name() { return name; }
+            @Override public void begin() {
+                MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
+                if (server == null) throw new IllegalStateException("no integrated server");
+                future = server.submit(() -> work.accept(server));
+            }
+            @Override public boolean done() {
+                if (!future.isDone()) return false;
+                future.join();
+                return true;
+            }
+        };
+    }
+
+    /** 等区块重建完、画过几帧，再用原版的截图代码存盘。 */
+    private static List<Step> shot(String file, String kind, String module, JsonArray entries) {
+        Minecraft minecraft = Minecraft.getInstance();
+        Step grab = new Step() {
+            private int expected;
+            @Override public String name() { return "screenshot " + file; }
+            @Override public void begin() throws IOException {
+                Path target = minecraft.gameDirectory.toPath().resolve("screenshots").resolve(file);
+                Files.deleteIfExists(target);
+                expected = savedShots.get() + 1;
+                Screenshot.grab(minecraft.gameDirectory, file, minecraft.getMainRenderTarget(), message -> savedShots.incrementAndGet());
+                JsonObject json = new JsonObject();
+                json.addProperty("file", file);
+                json.addProperty("kind", kind);
+                json.addProperty("module", module);
+                json.add("entries", entries);
+                shots.add(json);
+            }
+            @Override public boolean done() { return savedShots.get() >= expected; }
+        };
+        return List.of(
+                await("chunks rendered for " + file, () -> minecraft.level == null || minecraft.levelRenderer.hasRenderedAllSections(), 20 * 30),
+                waitFrames(4), grab);
+    }
+
+    private static void plan(Collection<Step> more) {
+        steps.addAll(cursor + 1, more);
+    }
+
+    // ---- 事件
+
+    @SubscribeEvent
+    public static void onFramePre(RenderFrameEvent.Pre event) {
+        if (ACTIVE) keepPassive();
+    }
+
+    @SubscribeEvent
+    public static void onFramePost(RenderFrameEvent.Post event) {
+        if (!ACTIVE) return;
+        frames++;
+        keepPassive();
+    }
+
+    @SubscribeEvent
+    public static void onFov(ViewportEvent.ComputeFov event) {
+        if (ACTIVE && event.usedConfiguredFov()) event.setFOV(FOV);
+    }
+
+    @SubscribeEvent
+    public static void onTickPre(ClientTickEvent.Pre event) {
+        if (ACTIVE) keepPassive();
+    }
+
+    @SubscribeEvent
+    public static void onTickPost(ClientTickEvent.Post event) {
+        if (!ACTIVE || finished) return;
+        keepPassive();
+        ticks++;
+        Minecraft minecraft = Minecraft.getInstance();
+        if (minecraft.level != null && minecraft.screen == null && minecraft.getOverlay() == null) {
+            minecraft.setScreen(HOLD);
+        }
+        if (steps.isEmpty()) script();
+        try {
+            // 一刻里可以连着做完几个立即完成的步骤，但等待类步骤每刻只查一次。
+            for (int guard = 0; guard < 64 && cursor < steps.size(); guard++) {
+                Step step = steps.get(cursor);
+                if (!begun) {
+                    begun = true;
+                    stepStartedAt = ticks;
+                    step.begin();
+                }
+                if (!step.done()) {
+                    if (ticks - stepStartedAt > step.timeoutTicks()) {
+                        throw new IllegalStateException("timed out after " + step.timeoutTicks() + " ticks");
+                    }
+                    return;
+                }
+                cursor++;
+                begun = false;
+            }
+            if (cursor >= steps.size()) finish("ok");
+        } catch (Throwable error) {
+            String where = cursor < steps.size() ? steps.get(cursor).name() : "end";
+            LOGGER.error(MARK + "FAILED in step '{}'", where, error);
+            finish("failed in step '" + where + "': " + error);
+        }
+    }
+
+    /** 不让游戏认为窗口在前台（不抓鼠标），并保证光标模式是普通。 */
+    private static void keepPassive() {
+        Minecraft minecraft = Minecraft.getInstance();
+        minecraft.setWindowActive(false);
+        if (minecraft.getWindow() == null) return;
+        long window = minecraft.getWindow().getWindow();
+        if (GLFW.glfwGetInputMode(window, GLFW.GLFW_CURSOR) != GLFW.GLFW_CURSOR_NORMAL) {
+            GLFW.glfwSetInputMode(window, GLFW.GLFW_CURSOR, GLFW.GLFW_CURSOR_NORMAL);
+            cursorResets++;
+            LOGGER.error(MARK + "the cursor mode was not NORMAL and has been reset ({} time(s))", cursorResets);
+        }
+    }
+
+    private static void finish(String status) {
+        finished = true;
+        Minecraft minecraft = Minecraft.getInstance();
+        manifest.addProperty("status", status);
+        manifest.addProperty("cursor_resets", cursorResets);
+        manifest.addProperty("ticks", ticks);
+        manifest.addProperty("frames", frames);
+        manifest.addProperty("language", minecraft.getLanguageManager().getSelected());
+        manifest.addProperty("window", minecraft.getWindow().getWidth() + "x" + minecraft.getWindow().getHeight());
+        manifest.add("screenshots", shots);
+        manifest.add("problems", problems);
+        manifest.add("notes", notes);
+        try {
+            Files.writeString(minecraft.gameDirectory.toPath().resolve("client-check-manifest.json"),
+                    new GsonBuilder().setPrettyPrinting().create().toJson(manifest), StandardCharsets.UTF_8);
+        } catch (IOException error) {
+            LOGGER.error(MARK + "could not write the manifest", error);
+        }
+        LOGGER.info(MARK + "finished: {}; {} screenshot(s); stopping the client", status, shots.size());
+        minecraft.stop();
+    }
+
+    private static void problem(String kind, String subject, String detail) {
+        JsonObject json = new JsonObject();
+        json.addProperty("kind", kind);
+        json.addProperty("subject", subject);
+        json.addProperty("detail", detail);
+        problems.add(json);
+        LOGGER.warn(MARK + "{}: {} - {}", kind, subject, detail);
+    }
+
+    private static void note(String kind, String subject, String detail) {
+        JsonObject json = new JsonObject();
+        json.addProperty("kind", kind);
+        json.addProperty("subject", subject);
+        json.addProperty("detail", detail);
+        notes.add(json);
+    }
+
+    // ---- 脚本内容
+
+    private static void script() {
+        Minecraft minecraft = Minecraft.getInstance();
+        steps.add(await("title screen", () -> minecraft.screen instanceof TitleScreen && minecraft.getOverlay() == null, 20 * 240));
+        steps.add(waitTicks(10));
+        steps.add(act("create the world", ClientCheck::createWorld));
+        steps.add(await("joined the world", () -> minecraft.level != null && minecraft.player != null
+                && minecraft.getSingleplayerServer() != null && minecraft.screen == HOLD, 20 * 180));
+        steps.add(waitTicks(40));
+        steps.add(onServer("prepare the stage", ClientCheck::prepareStage));
+        steps.add(waitTicks(20));
+        steps.add(act("plan the showcase", ClientCheck::planShowcase));
+    }
+
+    private static void createWorld() throws IOException {
+        Minecraft minecraft = Minecraft.getInstance();
+        Path save = minecraft.gameDirectory.toPath().resolve("saves").resolve(WORLD);
+        if (Files.exists(save)) {
+            try (var walk = Files.walk(save)) {
+                for (Path path : walk.sorted(Comparator.reverseOrder()).toList()) Files.delete(path);
+            }
+        }
+        GameRules rules = new GameRules();
+        rules.getRule(GameRules.RULE_DAYLIGHT).set(false, null);
+        rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, null);
+        rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, null);
+        LevelSettings settings = new LevelSettings(WORLD, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, rules,
+                WorldDataConfiguration.DEFAULT);
+        minecraft.options.hideGui = true;
+        minecraft.createWorldOpenFlows().createFreshLevel(WORLD, settings, new WorldOptions(20261229L, false, false),
+                registries -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value()
+                        .createWorldDimensions(),
+                minecraft.screen);
+    }
+
+    private static final int STAGE_MIN_X = -14;
+    private static final int STAGE_MAX_X = 30;
+    private static final int STAGE_MIN_Z = -16;
+    private static final int STAGE_MAX_Z = 26;
+    private static final int STAGE_HEIGHT = 8;
+
+    private static void prepareStage(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        level.setDayTime(6000);
+        level.setWeatherParameters(1_000_000, 0, false, false);
+        floorY = level.getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0) - 1;
+        for (int x = STAGE_MIN_X; x <= STAGE_MAX_X; x++) {
+            for (int z = STAGE_MIN_Z; z <= STAGE_MAX_Z; z++) {
+                level.setBlock(new BlockPos(x, floorY, z), Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState(), PLACE_FLAGS);
+            }
+        }
+        clearStage(level);
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        player.setGameMode(GameType.SPECTATOR);
+        player.teleportTo(level, 8, floorY + 6, 12, 180, 40);
+        server.tickRateManager().setFrozen(true);
+    }
+
+    private static void clearStage(ServerLevel level) {
+        List<Entity> doomed = new ArrayList<>();
+        for (Entity entity : level.getAllEntities()) {
+            if (!(entity instanceof Player)) doomed.add(entity);
+        }
+        doomed.forEach(Entity::discard);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = STAGE_MIN_X; x <= STAGE_MAX_X; x++) {
+            for (int z = STAGE_MIN_Z; z <= STAGE_MAX_Z; z++) {
+                for (int y = floorY + 1; y <= floorY + STAGE_HEIGHT; y++) {
+                    pos.set(x, y, z);
+                    if (!level.getBlockState(pos).isAir()) {
+                        level.removeBlockEntity(pos);
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(), PLACE_FLAGS | Block.UPDATE_SUPPRESS_DROPS);
+                    }
+                }
+            }
+        }
+        doomed.clear();
+        for (Entity entity : level.getAllEntities()) {
+            if (!(entity instanceof Player)) doomed.add(entity);
+        }
+        doomed.forEach(Entity::discard);
+    }
+
+    private record Shown(Block block, BlockState state, String label) {}
+
+    private static void planShowcase() {
+        Minecraft minecraft = Minecraft.getInstance();
+        Map<Object, String> owners = RegistryDump.owners();
+        ResourceLocation missingSprite = MissingTextureAtlasSprite.getLocation();
+        BakedModel missingModel = minecraft.getModelManager().getMissingModel();
+        BlockModelShaper shaper = minecraft.getBlockRenderer().getBlockModelShaper();
+
+        // 方块：每个模块一组，每个方块取所有“模型不同”的状态。
+        Map<String, List<Shown>> blocksByModule = new TreeMap<>();
+        int blockCount = 0;
+        int stateCount = 0;
+        for (var entry : new TreeMap<>(idMap(BuiltInRegistries.BLOCK.entrySet())).entrySet()) {
+            Block block = entry.getValue();
+            String id = entry.getKey().getPath();
+            String module = RegistryDump.moduleOf(block, owners);
+            Map<BakedModel, BlockState> distinct = new IdentityHashMap<>();
+            List<BlockState> chosen = new ArrayList<>();
+            // 同一个模型有含水和不含水两种状态时，摆不含水的那个。
+            List<BlockState> states = new ArrayList<>(block.getStateDefinition().getPossibleStates());
+            states.sort(Comparator.comparing((BlockState state) -> state.hasProperty(BlockStateProperties.WATERLOGGED)
+                    && state.getValue(BlockStateProperties.WATERLOGGED)));
+            Set<String> gaps = new LinkedHashSet<>();
+            for (BlockState state : states) {
+                BakedModel model = shaper.getBlockModel(state);
+                boolean first = distinct.putIfAbsent(model, state) == null;
+                if (first) chosen.add(state);
+                if (model == missingModel) problem("missing_block_model", "trtr:" + id, describe(state, null));
+                if (first && state.isSolidRender(minecraft.level, BlockPos.ZERO) && !coversAllFaces(model, state)) {
+                    gaps.add(describe(state, null));
+                }
+            }
+            if (!gaps.isEmpty()) {
+                problem("occluding_block_with_open_faces", "trtr:" + id, "the block hides the faces of its neighbours and blocks light, "
+                        + "but its model does not fill every side of the cube (missing noOcclusion?): " + String.join("; ", gaps));
+            }
+            if (chosen.size() > 1 && chosen.stream().allMatch(state -> spritesAllMissing(shaper.getBlockModel(state), state, missingSprite))) {
+                note("unpainted_block_shown_once", "trtr:" + id, chosen.size() + " appearances, none of them has a painted texture");
+                chosen = new ArrayList<>(chosen.subList(0, 1));
+            }
+            if (chosen.size() > MAX_STATES_PER_BLOCK) {
+                note("states_truncated", "trtr:" + id, chosen.size() + " distinct appearances, showing " + MAX_STATES_PER_BLOCK);
+                chosen = chosen.subList(0, MAX_STATES_PER_BLOCK);
+            }
+            Set<Property<?>> varying = new LinkedHashSet<>();
+            for (Property<?> property : block.getStateDefinition().getProperties()) {
+                Set<Object> values = new LinkedHashSet<>();
+                for (BlockState state : chosen) values.add(state.getValue(property));
+                if (values.size() > 1) varying.add(property);
+            }
+            Set<String> missing = new LinkedHashSet<>();
+            for (BlockState state : chosen) {
+                if (spritesMissing(shaper.getBlockModel(state), state, missingSprite)) missing.add(describe(state, varying));
+                blocksByModule.computeIfAbsent(module, key -> new ArrayList<>()).add(new Shown(block, state, describe(state, varying)));
+                stateCount++;
+            }
+            if (!missing.isEmpty()) {
+                note("block_with_missing_texture", "trtr:" + id, String.join("; ", missing));
+            }
+            blockCount++;
+        }
+        manifest.addProperty("blocks", blockCount);
+        manifest.addProperty("block_appearances", stateCount);
+
+        // 物品：按创造模式物品栏的顺序，分到各模块。
+        Map<String, List<Cell>> itemsByModule = new TreeMap<>();
+        List<ItemStack> withTooltips = new ArrayList<>();
+        Map<ItemStack, Integer> tooltipLength = new IdentityHashMap<>();
+        int itemCount = 0;
+        for (var holder : TRTRItems.ITEMS.getEntries()) {
+            Item item = holder.get();
+            String id = holder.getId().getPath();
+            ItemStack stack = item.getDefaultInstance();
+            String module = RegistryDump.moduleOf(item, owners);
+            itemsByModule.computeIfAbsent(module, key -> new ArrayList<>()).add(new Cell(stack, id));
+            itemCount++;
+            try {
+                BakedModel model = minecraft.getItemRenderer().getModel(stack, minecraft.level, minecraft.player, 0);
+                if (model == missingModel) {
+                    problem("missing_item_model", "trtr:" + id, "the item renders as the missing model");
+                } else if (!model.isCustomRenderer() && spritesMissing(model, null, missingSprite)) {
+                    note("item_with_missing_texture", "trtr:" + id, "");
+                }
+            } catch (Throwable error) {
+                problem("item_model_error", "trtr:" + id, error.toString());
+            }
+            String name = stack.getHoverName().getString();
+            if (RAW_KEY.matcher(name).find() || name.equals(item.getDescriptionId())) {
+                problem("untranslated_name", "trtr:" + id, name);
+            }
+            try {
+                List<Component> lines = stack.getTooltipLines(Item.TooltipContext.of(minecraft.level), minecraft.player, TooltipFlag.Default.NORMAL);
+                for (Component line : lines) {
+                    String text = line.getString();
+                    if (RAW_KEY.matcher(text).find()) problem("untranslated_tooltip", "trtr:" + id, text);
+                    else if (FORMAT_ERROR.matcher(text).find()) problem("tooltip_format", "trtr:" + id, text);
+                }
+                tooltipLength.put(stack, lines.size());
+                if (lines.size() > 1) withTooltips.add(stack);
+            } catch (Throwable error) {
+                problem("tooltip_error", "trtr:" + id, error.toString());
+            }
+        }
+        manifest.addProperty("items", itemCount);
+        manifest.addProperty("items_with_tooltip_lines", withTooltips.size());
+
+        List<Step> plan = new ArrayList<>();
+        for (var entry : blocksByModule.entrySet()) {
+            List<Shown> all = entry.getValue();
+            int perPage = COLUMNS * ROWS;
+            for (int start = 0, page = 1; start < all.size(); start += perPage, page++) {
+                List<Shown> part = List.copyOf(all.subList(start, Math.min(all.size(), start + perPage)));
+                String file = entry.getKey() + "_" + page + ".png";
+                String caption = entry.getKey() + " blocks " + page + "/" + ((all.size() + perPage - 1) / perPage);
+                JsonArray entries = new JsonArray();
+                for (Shown shown : part) {
+                    entries.add(BuiltInRegistries.BLOCK.getKey(shown.block()) + (shown.label().isEmpty() ? "" : "[" + shown.label() + "]"));
+                }
+                plan.add(onServer("build " + file, server -> buildPage(server, part)));
+                plan.add(act("label " + file, () -> HOLD.show(caption, labels(part))));
+                plan.add(waitTicks(8));
+                plan.addAll(shot(file, "blocks", entry.getKey(), entries));
+            }
+        }
+        plan.add(onServer("clear the stage", server -> clearStage(server.overworld())));
+        plan.add(act("no labels", () -> HOLD.show("", List.of())));
+
+        // 居民：解冻（否则客户端不插值朝向），三个不同衣色，前后各一张。
+        plan.add(onServer("spawn settlers", ClientCheck::spawnSettlers));
+        plan.add(waitTicks(30));
+        plan.add(onServer("camera in front of the settlers", server -> camera(server, 8.5, floorY + 2.5, 8.5 + 4.0, 180, 8)));
+        plan.add(waitTicks(15));
+        plan.addAll(shot("settler_entity_1.png", "entity", "settler", array("trtr:settler x3, seen from the front")));
+        plan.add(onServer("camera behind the settlers", server -> camera(server, 8.5, floorY + 2.5, 8.5 - 4.0, 0, 8)));
+        plan.add(waitTicks(15));
+        plan.addAll(shot("settler_entity_2.png", "entity", "settler", array("trtr:settler x3, seen from the back")));
+        plan.add(onServer("remove the settlers", server -> {
+            clearStage(server.overworld());
+            camera(server, 8, floorY + 6, 12, 180, 40);
+        }));
+
+        // 物品表
+        for (var entry : itemsByModule.entrySet()) {
+            List<Cell> all = entry.getValue();
+            int perPage = ItemSheetScreen.columns(minecraft.getWindow().getGuiScaledWidth())
+                    * ItemSheetScreen.rows(minecraft.getWindow().getGuiScaledHeight());
+            for (int start = 0, page = 1; start < all.size(); start += perPage, page++) {
+                List<Cell> part = List.copyOf(all.subList(start, Math.min(all.size(), start + perPage)));
+                String file = entry.getKey() + "_items_" + page + ".png";
+                String caption = entry.getKey() + " items " + page + "/" + ((all.size() + perPage - 1) / perPage);
+                JsonArray entries = new JsonArray();
+                part.forEach(cell -> entries.add("trtr:" + cell.caption()));
+                plan.add(act("open " + file, () -> minecraft.setScreen(new ItemSheetScreen(caption, part))));
+                plan.addAll(shot(file, "items", entry.getKey(), entries));
+            }
+        }
+
+        // 提示框：提示最长的几件
+        // 每个模块取提示最长的两件，免得满页都是同一类工具。
+        withTooltips.sort(Comparator.comparingInt((ItemStack stack) -> -tooltipLength.get(stack)));
+        Map<String, Integer> taken = new TreeMap<>();
+        withTooltips.removeIf(stack -> taken.merge(RegistryDump.moduleOf(stack.getItem(), owners), 1, Integer::sum) > 2);
+        for (int page = 0; page < 8 && page * 4 < withTooltips.size(); page++) {
+            List<ItemStack> part = List.copyOf(withTooltips.subList(page * 4, Math.min(withTooltips.size(), page * 4 + 4)));
+            String file = "screen_tooltips_" + (page + 1) + ".png";
+            JsonArray entries = new JsonArray();
+            part.forEach(stack -> entries.add(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString()));
+            plan.add(act("open " + file, () -> minecraft.setScreen(new TooltipSheetScreen("tooltips " + file, part))));
+            plan.addAll(shot(file, "screen", "tooltips", entries));
+        }
+        plan.add(act("back to the world", () -> minecraft.setScreen(HOLD)));
+
+        planScreens(plan);
+        plan(plan);
+        LOGGER.info(MARK + "planned {} block appearances of {} blocks and {} items", stateCount, blockCount, itemCount);
+    }
+
+    private static <T> Map<ResourceLocation, T> idMap(Set<? extends Map.Entry<? extends net.minecraft.resources.ResourceKey<T>, T>> entries) {
+        Map<ResourceLocation, T> map = new LinkedHashMap<>();
+        for (var entry : entries) {
+            if (entry.getKey().location().getNamespace().equals(TRTR.MODID)) map.put(entry.getKey().location(), entry.getValue());
+        }
+        return map;
+    }
+
+    private static JsonArray array(String... values) {
+        JsonArray array = new JsonArray();
+        for (String value : values) array.add(value);
+        return array;
+    }
+
+    private static boolean spritesMissing(BakedModel model, BlockState state, ResourceLocation missingSprite) {
+        RandomSource random = RandomSource.create(42);
+        List<Direction> sides = new ArrayList<>(List.of(Direction.values()));
+        sides.add(null);
+        for (Direction side : sides) {
+            for (BakedQuad quad : model.getQuads(state, side, random, ModelData.EMPTY, null)) {
+                if (quad.getSprite().contents().name().equals(missingSprite)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean spritesAllMissing(BakedModel model, BlockState state, ResourceLocation missingSprite) {
+        RandomSource random = RandomSource.create(42);
+        List<Direction> sides = new ArrayList<>(List.of(Direction.values()));
+        sides.add(null);
+        int quads = 0;
+        for (Direction side : sides) {
+            for (BakedQuad quad : model.getQuads(state, side, random, ModelData.EMPTY, null)) {
+                quads++;
+                if (!quad.getSprite().contents().name().equals(missingSprite)) return false;
+            }
+        }
+        return quads > 0;
+    }
+
+    /** 模型在立方体的六个面上是否都铺满了（按贴在面上的四边形面积算）。 */
+    private static boolean coversAllFaces(BakedModel model, BlockState state) {
+        RandomSource random = RandomSource.create(42);
+        List<Direction> sides = new ArrayList<>(List.of(Direction.values()));
+        sides.add(null);
+        double[] area = new double[6];
+        for (Direction side : sides) {
+            for (BakedQuad quad : model.getQuads(state, side, random, ModelData.EMPTY, null)) {
+                int[] data = quad.getVertices();
+                int stride = data.length / 4;
+                float[][] corner = new float[4][3];
+                for (int vertex = 0; vertex < 4; vertex++) {
+                    for (int axis = 0; axis < 3; axis++) corner[vertex][axis] = Float.intBitsToFloat(data[vertex * stride + axis]);
+                }
+                for (Direction face : Direction.values()) {
+                    int axis = face.getAxis().ordinal();
+                    float plane = face.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1.0F : 0.0F;
+                    boolean onFace = true;
+                    for (float[] point : corner) onFace &= Math.abs(point[axis] - plane) < 1.0E-3F;
+                    if (!onFace) continue;
+                    double ax = corner[2][0] - corner[0][0], ay = corner[2][1] - corner[0][1], az = corner[2][2] - corner[0][2];
+                    double bx = corner[3][0] - corner[1][0], by = corner[3][1] - corner[1][1], bz = corner[3][2] - corner[1][2];
+                    double cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
+                    area[face.ordinal()] += 0.5 * Math.sqrt(cx * cx + cy * cy + cz * cz);
+                }
+            }
+        }
+        for (double value : area) {
+            if (value < 0.99) return false;
+        }
+        return true;
+    }
+
+    private static String describe(BlockState state, Set<Property<?>> only) {
+        List<String> parts = new ArrayList<>();
+        for (Property<?> property : state.getProperties()) {
+            if (only == null || only.contains(property)) parts.add(property.getName() + "=" + value(state, property));
+        }
+        return String.join(",", parts);
+    }
+
+    private static <T extends Comparable<T>> String value(BlockState state, Property<T> property) {
+        return property.getName(state.getValue(property));
+    }
+
+    private static BlockPos cell(int index) {
+        return new BlockPos(index % COLUMNS * SPACING, floorY + 1, index / COLUMNS * SPACING);
+    }
+
+    private static void buildPage(MinecraftServer server, List<Shown> part) {
+        ServerLevel level = server.overworld();
+        clearStage(level);
+        for (int index = 0; index < part.size(); index++) {
+            Shown shown = part.get(index);
+            BlockPos pos = cell(index);
+            String id = BuiltInRegistries.BLOCK.getKey(shown.block()).toString();
+            try {
+                level.setBlock(pos, shown.state(), PLACE_FLAGS);
+                BlockState actual = level.getBlockState(pos);
+                if (actual != shown.state()) {
+                    note("state_changed_on_placement", id, shown.label() + " became " + actual);
+                }
+            } catch (Throwable error) {
+                problem("placement_error", id, shown.label() + ": " + error);
+            }
+        }
+        int rows = (part.size() + COLUMNS - 1) / COLUMNS;
+        double front = (rows - 1) * SPACING + 0.5;
+        camera(server, (COLUMNS - 1) * SPACING / 2.0 + 0.5, floorY + 1 + 7.5, front + 6.0, 180, 46);
+    }
+
+    /** 把（旁观模式的）玩家放到让眼睛位于给定位置的地方。 */
+    private static void camera(MinecraftServer server, double x, double eyeY, double z, float yaw, float pitch) {
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        player.teleportTo(server.overworld(), x, eyeY - player.getEyeHeight(), z, yaw, pitch);
+    }
+
+    private static List<Label> labels(List<Shown> part) {
+        List<Label> labels = new ArrayList<>();
+        for (int index = 0; index < part.size(); index++) {
+            Shown shown = part.get(index);
+            BlockPos pos = cell(index);
+            List<String> lines = new ArrayList<>();
+            lines.add(BuiltInRegistries.BLOCK.getKey(shown.block()).getPath());
+            if (!shown.label().isEmpty()) {
+                for (String piece : shown.label().split(",")) lines.add(piece);
+            }
+            labels.add(new Label(new Vec3(pos.getX() + 0.5, pos.getY() - 0.02, pos.getZ() + 1.45), lines));
+        }
+        return labels;
+    }
+
+    private static void spawnSettlers(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        server.tickRateManager().setFrozen(false);
+        int[] tints = {0xB5533C, 0x4F7CAC, 0xD9C98A};
+        for (int index = 0; index < tints.length; index++) {
+            SettlerEntity settler = SettlerModule.SETTLER.get().create(level);
+            if (settler == null) throw new IllegalStateException("settler entity could not be created");
+            settler.setTint(tints[index]);
+            settler.setNoAi(true);
+            settler.setPersistenceRequired();
+            settler.moveTo(7.0 + index * 1.5, floorY + 1, 8.5, 0, 0);
+            settler.setYHeadRot(0);
+            settler.setYBodyRot(0);
+            level.addFreshEntity(settler);
+        }
+    }
+
+    // ---- 模组的界面
+
+    private static void planScreens(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+
+        // 打制界面：先截初始状态，再敲掉三格。
+        plan.add(onServer("open the knapping menu", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.setGameMode(GameType.CREATIVE);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TRTRItems.FLINT.get(), 8));
+            KnappingMenu.open(player, InteractionHand.MAIN_HAND);
+        }));
+        plan.add(await("knapping screen", () -> minecraft.screen instanceof KnappingScreen, 20 * 20));
+        plan.addAll(shot("screen_knapping_1.png", "screen", "core", array("KnappingScreen, untouched flint")));
+        plan.add(act("chip three cells", () -> {
+            if (minecraft.screen instanceof KnappingScreen screen && minecraft.gameMode != null) {
+                for (int cellIndex : new int[] {0, 4, 20}) {
+                    minecraft.gameMode.handleInventoryButtonClick(screen.getMenu().containerId, cellIndex);
+                }
+            }
+        }));
+        plan.add(waitTicks(10));
+        plan.addAll(shot("screen_knapping_2.png", "screen", "core", array("KnappingScreen after chipping cells 0, 4 and 20")));
+        plan.add(act("close the knapping screen", () -> {
+            if (minecraft.player != null) minecraft.player.closeContainer();
+        }));
+        plan.add(waitTicks(5));
+
+        // 笔记本：先空的，再记上几样东西，每章一张。
+        plan.add(onServer("open the empty notebook", server -> Notebook.open(server.getPlayerList().getPlayers().getFirst())));
+        plan.add(await("notebook screen", () -> minecraft.screen instanceof NotebookScreen, 20 * 20));
+        plan.addAll(shot("screen_notebook_1.png", "screen", "knowledge", array("NotebookScreen, nothing recorded")));
+        plan.add(act("close the notebook", () -> minecraft.setScreen(HOLD)));
+        plan.add(onServer("fill and open the notebook", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            int count = 0;
+            List<String> seen = new ArrayList<>();
+            for (var reaction : Notebook.catalog().values()) {
+                if (count++ >= 8) break;
+                Notebook.causedReaction(player, reaction);
+                reaction.products().keySet().forEach(substance -> seen.add(substance.id()));
+                reaction.reactants().keySet().forEach(substance -> seen.add(substance.id()));
+            }
+            seen.forEach(id -> Notebook.learnFormula(player, id));
+            Map<String, Double> charge = new LinkedHashMap<>();
+            for (int index = 0; index < Math.min(3, seen.size()); index++) charge.put(seen.get(index), 3.0 - index);
+            Notebook.logCharge(player, new NotebookData.Charge("crucible_furnace", charge, "orange_yellow", 240, "bright", 99.1));
+            Notebook.markSite(player, "malachite_float", new BlockPos(120, 64, -48));
+            Notebook.reading(player, "assay_bench", "message.trtr.knowledge.assayed", "#" + TRTRItems.FLINT.get().getDescriptionId());
+            Notebook.open(player);
+        }));
+        plan.add(await("notebook screen", () -> minecraft.screen instanceof NotebookScreen, 20 * 20));
+        for (int chapter = 0; chapter < NotebookData.Chapter.values().length; chapter++) {
+            int which = chapter;
+            String name = NotebookData.Chapter.values()[chapter].name().toLowerCase(java.util.Locale.ROOT);
+            plan.add(act("notebook chapter " + name, () -> {
+                if (!(minecraft.screen instanceof NotebookScreen screen)) throw new IllegalStateException("the notebook closed itself");
+                List<Button> buttons = new ArrayList<>();
+                for (GuiEventListener child : screen.children()) {
+                    if (child instanceof Button button) buttons.add(button);
+                }
+                // 末尾两个是翻页；前面按章的顺序。
+                if (which < buttons.size() - 2) {
+                    if (buttons.get(which).active) buttons.get(which).onPress();
+                } else {
+                    note("notebook_chapter_absent", name, "no button for this chapter");
+                }
+            }));
+            plan.addAll(shot("screen_notebook_" + (chapter + 2) + ".png", "screen", "knowledge", array("NotebookScreen, chapter " + name)));
+        }
+        plan.add(act("close the notebook", () -> minecraft.setScreen(HOLD)));
+
+        // 创造模式物品栏里模组自己的那一页（原版界面，看图标、页名和排布）。
+        plan.add(act("open the creative tab", () -> {
+            CreativeModeInventoryScreen screen = new CreativeModeInventoryScreen(minecraft.player,
+                    minecraft.player.connection.enabledFeatures(), false);
+            minecraft.setScreen(screen);
+            try {
+                Method select = CreativeModeInventoryScreen.class.getDeclaredMethod("selectTab", CreativeModeTab.class);
+                select.setAccessible(true);
+                select.invoke(screen, TRTRCreativeTabs.MAIN.get());
+            } catch (ReflectiveOperationException error) {
+                note("creative_tab_not_selected", "trtr:main", error.toString());
+            }
+        }));
+        plan.add(waitTicks(5));
+        plan.addAll(shot("screen_creative_tab.png", "screen", "core", array("CreativeModeInventoryScreen, tab trtr:main")));
+        plan.add(act("close the creative screen", () -> minecraft.setScreen(HOLD)));
+
+        // 进度树：把模组的进度全部授予，每个标签页一张。
+        plan.add(onServer("grant the advancements", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            for (AdvancementHolder holder : server.getAdvancements().getAllAdvancements()) {
+                if (!holder.id().getNamespace().equals(TRTR.MODID) || holder.value().display().isEmpty()) continue;
+                for (String criterion : holder.value().criteria().keySet()) player.getAdvancements().award(holder, criterion);
+            }
+        }));
+        plan.add(waitTicks(20));
+        plan.add(act("plan the advancement tabs", () -> {
+            var advancements = minecraft.player.connection.getAdvancements();
+            List<Step> tabs = new ArrayList<>();
+            // 界面只开一次；换页时告诉服务端（否则服务端对上一次选择的回包会把页签改回去）。
+            tabs.add(act("open the advancements", () -> minecraft.setScreen(new AdvancementsScreen(advancements))));
+            tabs.add(waitTicks(10));
+            int index = 1;
+            for (AdvancementNode root : advancements.getTree().roots()) {
+                if (!root.holder().id().getNamespace().equals(TRTR.MODID)) continue;
+                AdvancementHolder holder = root.holder();
+                String file = "screen_advancements_" + index++ + ".png";
+                tabs.add(act("select " + holder.id(), () -> advancements.setSelectedTab(holder, true)));
+                tabs.add(waitTicks(10));
+                tabs.addAll(shot(file, "screen", "civ", array("AdvancementsScreen, tab " + holder.id())));
+            }
+            tabs.add(act("close the advancements", () -> minecraft.setScreen(HOLD)));
+            plan(tabs);
+        }));
+    }
+
+    private ClientCheck() {}
+}

@@ -46,6 +46,14 @@ neoForge {
             gameDirectory = file('run/m0-gametest')
             systemProperty 'neoforge.enabledGameTestNamespaces', 'trtr'
         }
+        // Automated client check (docs/032). NEVER start this from Gradle or an IDE: the window would open on
+        // the desktop of whoever is using the machine. scripts/run_client_check.ps1 runs it on a hidden desktop.
+        clientCheck {
+            client()
+            gameDirectory = file('run/client-check')
+            systemProperty 'trtr.clientCheck', 'true'
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
     }
 
     mods {
@@ -74,6 +82,48 @@ tasks.withType(JavaCompile).configureEach {
 // drying, curing) would otherwise see whatever time the saved world had reached.
 tasks.matching { it.name == 'runGameTestServer' }.configureEach {
     doFirst { delete file('run/m0-gametest/world') }
+}
+
+// The client check must only run on a hidden desktop: block the Gradle run task, and write the options that
+// keep the client quiet (no pause when unfocused, fixed small window, no sound, no narrator, no network chatter).
+tasks.matching { it.name == 'runClientCheck' }.configureEach {
+    doFirst {
+        throw new GradleException('Do not run the client check from Gradle: its window would open on the visible '
+                + 'desktop. Use scripts/run_client_check.ps1 (see docs/032-client-verification.md).')
+    }
+}
+
+tasks.register('writeClientCheckOptions') {
+    def target = file('run/client-check/options.txt')
+    def lines = [
+            'pauseOnLostFocus:false', 'overrideWidth:1280', 'overrideHeight:720', 'fullscreen:false', 'guiScale:2',
+            'lang:zh_cn', 'maxFps:60', 'enableVsync:false', 'renderDistance:6', 'simulationDistance:5',
+            'fov:0.0', 'fovEffectScale:0.0', 'bobView:false', 'renderClouds:"false"', 'graphicsMode:1', 'ao:true',
+            'soundCategory_master:0.0', 'soundCategory_music:0.0', 'narrator:0', 'onboardAccessibility:false',
+            'tutorialStep:none', 'skipMultiplayerWarning:true', 'joinedFirstServer:true', 'realmsNotifications:false',
+            'rawMouseInput:false', 'autoJump:false', 'hideServerAddress:true', 'telemetryOptInExtra:false',
+    ]
+    // The window is created by FML's early display, which takes its size from config/fml.toml.
+    def fml = file('run/client-check/config/fml.toml')
+    def fmlLines = [
+            'disableConfigWatcher = true', 'earlyWindowControl = true', 'maxThreads = -1', 'versionCheck = false',
+            'defaultConfigPath = "defaultconfigs"', 'disableOptimizedDFU = true', 'earlyWindowProvider = "fmlearlywindow"',
+            'earlyWindowWidth = 1280', 'earlyWindowHeight = 720', 'earlyWindowFBScale = 1', 'earlyWindowMaximized = false',
+            'earlyWindowSkipGLVersions = []', 'earlyWindowSquir = false',
+    ]
+    inputs.property('lines', lines)
+    inputs.property('fmlLines', fmlLines)
+    outputs.upToDateWhen { false }
+    doLast {
+        target.parentFile.mkdirs()
+        target.text = lines.join('\n') + '\n'
+        fml.parentFile.mkdirs()
+        fml.text = fmlLines.join('\n') + '\n'
+    }
+}
+
+tasks.matching { it.name == 'createClientCheckLaunchScript' }.configureEach {
+    dependsOn 'writeClientCheckOptions', 'classes', 'gameTestClasses'
 }
 
 // Optional integrations: one self-contained script per mod under gradle/compat.
