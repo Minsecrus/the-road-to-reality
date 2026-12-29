@@ -197,7 +197,9 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     /** 这一块此刻两端的电压。 */
     public double blockVolts() {
         Kind kind = kind();
-        double cell = kind == Kind.PLATING ? PLATING_VOLTS : Electrolysis.cellVolts(kind.process(), bath);
+        // Decomposition voltage plus the IR drop at the rated current in this electrolyte (process.CellVoltage).
+        double cell = kind == Kind.PLATING ? PLATING_VOLTS
+                : com.trtr.process.CellVoltage.volts(kind.process(), bath, electrolyte(), ratedAmperes());
         return cell * kind.tanks();
     }
 
@@ -280,6 +282,8 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         Kind kind = kind();
         double electrons = Electrolysis.electronMol(amperes, 1) * kind.tanks();
         boolean made = kind.molten() ? molten(kind, electrons, load) : electrons > 0 && aqueous(kind, electrons);
+        // Capped at the rating: tests skip time by passing a whole faraday in one call, which is not a real current.
+        if (made && kind.process() != null && !kind.molten()) warmElectrolyte(kind, Math.min(amperes, ratedAmperes()));
         if (made) {
             String node = switch (kind) {
                 case WATER -> "electric/water_two_gases";
@@ -297,6 +301,13 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
             }
             setChanged();
         }
+    }
+
+    /** The IR drop ends up as heat in the electrolyte; past the boiling point it boils water off. */
+    private void warmElectrolyte(Kind kind, double amperes) {
+        VesselBlockEntity vessel = vessel();
+        if (vessel == null || vessel.solution().isEmpty()) return;
+        vessel.setSolution(com.trtr.process.CellVoltage.warm(kind.process(), vessel.solution(), amperes));
     }
 
     private boolean aqueous(Kind kind, double electrons) {

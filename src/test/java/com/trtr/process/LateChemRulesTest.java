@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.trtr.chem.BronzeSubstances;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.FluidSubstances;
+import com.trtr.chem.Heat;
 import com.trtr.chem.LateChemReactions;
 import com.trtr.chem.LateChemSubstances;
 import com.trtr.chem.Mixture;
@@ -234,5 +235,100 @@ class LateChemRulesTest {
         double cold = 700;
         for (int i = 0; i < 2000; i++) cold = Deacon.bedTemperature(cold, Double.NaN, 0);
         assertEquals(293, cold, 0.5, "no fire, no heat");
+    }
+
+    // ---- cell voltage: decomposition voltage plus IR drop
+
+    @Test
+    void cellVoltageIsTheTableValueAtTheDesignPoint() {
+        for (Electrolysis.Process process : Electrolysis.Process.values()) {
+            double reference = CellVoltage.cell(process).referenceMolPerL();
+            assertEquals(process.cellVolts(), CellVoltage.volts(process, CellVoltage.DESIGN_AMPERES, reference), 1e-9, process.name());
+            assertTrue(CellVoltage.cell(process).decompositionVolts() < process.cellVolts(), process.name());
+            assertEquals(CellVoltage.cell(process).decompositionVolts(), CellVoltage.volts(process, 0, reference), 1e-12,
+                    "no current, no drop");
+            // R = gap / (conductivity × area).
+            CellVoltage.Cell cell = CellVoltage.cell(process);
+            assertEquals(cell.gapM() / (CellVoltage.referenceConductivity(process) * cell.areaM2()), CellVoltage.ohm(process, reference), 1e-12);
+            assertEquals(process.kilojoulesPerMol(), CellVoltage.kilojoulesPerMol(process, 1000, reference), 1e-9);
+        }
+        // The conductivities the geometry implies (S/m): sensible figures for these electrolytes.
+        assertEquals(60, CellVoltage.referenceConductivity(Electrolysis.Process.COPPER_REFINING), 1e-9);
+        assertEquals(40, CellVoltage.referenceConductivity(Electrolysis.Process.ZINC_WINNING), 1e-9);
+        assertEquals(60, CellVoltage.referenceConductivity(Electrolysis.Process.WATER_SPLITTING), 1e-9);
+        assertEquals(25, CellVoltage.referenceConductivity(Electrolysis.Process.DIAPHRAGM), 1e-9);
+        assertEquals(25, CellVoltage.referenceConductivity(Electrolysis.Process.MERCURY_CELL), 1e-9);
+        assertEquals(250, CellVoltage.referenceConductivity(Electrolysis.Process.DOWNS), 1e-9);
+        assertEquals(200, CellVoltage.referenceConductivity(Electrolysis.Process.MAGNESIUM_CELL), 1e-9);
+        assertEquals(220, CellVoltage.referenceConductivity(Electrolysis.Process.HALL_HEROULT), 1e-9);
+        assertEquals(1000, CellVoltage.currentDensity(Electrolysis.Process.WATER_SPLITTING, 1000), 1e-9, "A/m2");
+        assertEquals(10_000, CellVoltage.currentDensity(Electrolysis.Process.HALL_HEROULT, 1000), 1e-9, "1 A/cm2 in the pot");
+    }
+
+    @Test
+    void lowerCurrentDensityAndStrongerElectrolyteMeanLowerVoltage() {
+        Electrolysis.Process water = Electrolysis.Process.WATER_SPLITTING;
+        assertEquals(2.0, CellVoltage.volts(water, 1000, 5), 1e-9);
+        assertEquals(1.8, CellVoltage.volts(water, 500, 5), 1e-9, "half the current density, half the drop");
+        assertEquals(1.64, CellVoltage.volts(water, 100, 5), 1e-9);
+        assertEquals(1.604, CellVoltage.volts(water, 10, 5), 1e-9);
+        assertEquals(2.4, CellVoltage.volts(water, 1000, 2.5), 1e-9, "half-strength lye, twice the drop");
+        assertEquals(5.6, CellVoltage.volts(water, 1000, 0.5), 1e-9);
+        assertEquals(2.0, CellVoltage.volts(water, 1000, 8), 1e-9, "stronger than the reference is no better");
+        assertEquals(1.6 + 0.4 * 50, CellVoltage.volts(water, 1000, 0.01), 1e-9, "the floor: 2% of the reference conductivity");
+        // Energy per mole follows the voltage; so does the number of cells one 110 V bus can drive in series.
+        assertEquals(2 * 96.5 * 2.0, CellVoltage.kilojoulesPerMol(water, 1000, 5), 1e-9);
+        assertEquals(2 * 96.5 * 1.64, CellVoltage.kilojoulesPerMol(water, 100, 5), 1e-9, "18% less energy a mole at a tenth of the rate");
+        assertEquals(55, CellVoltage.cellsOnBus(water, 1000, 5));
+        assertEquals(67, CellVoltage.cellsOnBus(water, 100, 5));
+        assertEquals(19, CellVoltage.cellsOnBus(water, 1000, 0.5));
+        assertEquals(26, CellVoltage.cellsOnBus(Electrolysis.Process.HALL_HEROULT, 1000, 0));
+        assertEquals(37, CellVoltage.cellsOnBus(Electrolysis.Process.HALL_HEROULT, 500, 0), "1.7 + 1.25 = 2.95 V a pot");
+        // Molten salts have no concentration to speak of.
+        assertEquals(CellVoltage.volts(Electrolysis.Process.DOWNS, 300, 0), CellVoltage.volts(Electrolysis.Process.DOWNS, 300, 99), 1e-12);
+        // What carries the current in each bath.
+        Solution acid = Solution.of(1000, Mixture.of(293, FluidSubstances.SULFURIC_ACID, 1.0).plus(FluidSubstances.COPPER_SULFATE, 0.5), 293);
+        assertEquals(acid.concentration(FluidSubstances.SULFURIC_ACID) + acid.concentration(FluidSubstances.COPPER_SULFATE),
+                CellVoltage.carrier(Electrolysis.Process.COPPER_REFINING, acid), 1e-12);
+        assertEquals(0, CellVoltage.carrier(water, acid), 1e-12, "acid is not lye");
+        assertEquals(0, CellVoltage.carrier(Electrolysis.Process.HALL_HEROULT, acid), 1e-12);
+        // The anode effect overrides everything.
+        Mixture starved = Mixture.of(1230, ElectricSubstances.CRYOLITE, 10);
+        assertEquals(Electrolysis.ANODE_EFFECT_VOLTS, CellVoltage.volts(Electrolysis.Process.HALL_HEROULT, starved, Solution.EMPTY, 10), 1e-12);
+        Mixture fed = starved.plus(ElectricSubstances.ALUMINA, 3);
+        assertEquals(1.7 + 2.5 * 0.3, CellVoltage.volts(Electrolysis.Process.HALL_HEROULT, fed, Solution.EMPTY, 300), 1e-9);
+    }
+
+    @Test
+    void theIrDropHeatsTheElectrolyte() {
+        Electrolysis.Process water = Electrolysis.Process.WATER_SPLITTING;
+        assertEquals(400, CellVoltage.heatWatts(water, 1000, 5), 1e-9, "I2R: 0.4 V at 1000 A");
+        assertEquals(4, CellVoltage.heatWatts(water, 100, 5), 1e-9);
+        assertEquals(40, CellVoltage.steadyRiseK(water, 1000, 5), 1e-9);
+        assertEquals(0.4, CellVoltage.steadyRiseK(water, 100, 5), 1e-9);
+        assertEquals(80, CellVoltage.steadyRiseK(water, 1000, 2.5), 1e-9);
+        // With the vessel's own cooling (Heat.step towards ambient) the bath settles forty kelvin up.
+        Solution lye = Solution.of(1000, FluidSubstances.POTASSIUM_HYDROXIDE, 6.5);
+        assertTrue(CellVoltage.carrier(water, lye) >= 5);
+        for (int i = 0; i < 600; i++) {
+            lye = CellVoltage.warm(water, lye, 1000);
+            lye = lye.atTemperature(Heat.step(lye.temperatureK(), Heat.AMBIENT_K));
+        }
+        assertEquals(Heat.AMBIENT_K + 40, lye.temperatureK(), 0.01);
+        assertEquals(1000, lye.waterMb(), 1e-9, "nothing boils");
+        // Weak lye at full current: it boils, the water goes and the lye gets stronger.
+        Solution weak = Solution.of(1000, FluidSubstances.POTASSIUM_HYDROXIDE, 0.5);
+        double before = CellVoltage.carrier(water, weak);
+        for (int i = 0; i < 600; i++) {
+            weak = CellVoltage.warm(water, weak, 1000);
+            weak = weak.atTemperature(Heat.step(weak.temperatureK(), Heat.AMBIENT_K));
+        }
+        assertTrue(weak.waterMb() < 900, "water boiled off: " + weak.waterMb());
+        assertEquals(0.5, weak.solutes().amountOf(FluidSubstances.POTASSIUM_HYDROXIDE), 1e-12, "the potash stays");
+        assertTrue(CellVoltage.carrier(water, weak) > before);
+        assertEquals(Solutions.BOILING_K, CellVoltage.warm(water, weak.atTemperature(372.9), 1000).temperatureK(), 1e-9);
+        // No current, no heat; molten pots keep their own heat rule.
+        assertEquals(293, CellVoltage.warm(water, Solution.of(1000, FluidSubstances.POTASSIUM_HYDROXIDE, 1), 0).temperatureK(), 1e-12);
+        assertEquals(2.26, CellVoltage.boilOffMb(1000, 1.2217) , 0.01, "4.18 kJ a kelvin against 2260 J a gram");
     }
 }

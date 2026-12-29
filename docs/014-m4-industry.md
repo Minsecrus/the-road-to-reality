@@ -470,7 +470,6 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 没做的：
 
-- 电流密度对槽压和发热的影响；槽电压里的溶液电阻压降。
 - 发电机、电动机绕组用什么铜（017 说坩埚铜绕的电机三分之二的电变成热）：现在配方不追踪绕组成分。
 - 钠遇水爆炸、汞流失污染水体、氢与空气的爆鸣（只做了氢与氧或氯进同一只储气柜）。
 - 碳丝灯要的真空泵；绝缘材料；陶管埋线。
@@ -620,3 +619,23 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 - 出口：氯、没反应的氯化氢、余氧和氮沿气路走（水汽留在炉口）。总有三成上下的氯化氢穿过去，要用水洗塔收回。
 
 合成：耐火砖 7 + 气管 + 铁锭。测试：`LateChemRulesTest.deaconConversionIsLimitedByEquilibrium`、`deaconReactorNeedsItsCatalystAndItsWindow`，游戏测试 `deaconReactorMakesChlorineUpToEquilibrium`。贴图未画（`scripts/texture_requests/second_pass.md`），客户端未运行。
+
+**槽压随电流密度和电解液浓度变**（`process.CellVoltage`，接在 `CellBlockEntity.blockVolts` 和 `electrolyse` 上）。槽压 = 分解电压（含过电位）+ I × R，R = 极距 ÷（电导率 × 极板面积）；电导率 = 参考值 × min(1, 载流离子浓度 ÷ 参考浓度)，最低按 2%。014 电解表里的"实际槽压"现在是设计点的值：每槽 1000 A（最大档）、电解液够浓。
+
+| 槽 | 分解电压 V | 设计槽压 V | 极距 m | 极板 m² | 参考电导率 S/m | 载流离子（参考浓度 mol/L） |
+|---|---|---|---|---|---|---|
+| 铜精炼（每只小槽） | 0.05 | 0.3 | 0.030 | 2.0 | 60 | H₂SO₄ + CuSO₄（2） |
+| 电积锌 | 2.6 | 3.5 | 0.036 | 1.0 | 40 | ZnSO₄ + H₂SO₄（2） |
+| 电解水 | 1.6 | 2.0 | 0.024 | 1.0 | 60 | KOH + NaOH（5） |
+| 隔膜槽 | 2.3 | 3.5 | 0.030 | 1.0 | 25 | NaCl + NaOH（5） |
+| 汞阴极槽 | 3.2 | 4.2 | 0.025 | 1.0 | 25 | NaCl（5） |
+| 钠 | 3.4 | 7.0 | 0.090 | 0.1 | 250 | 熔盐，不看浓度 |
+| 镁 | 2.7 | 6.0 | 0.066 | 0.1 | 200 | 同上 |
+| 铝 | 1.7 | 4.2 | 0.055 | 0.1 | 220 | 同上；阳极效应仍是 30 V |
+
+后果：
+- **耗电**。槽组仍然从 110 V 母线取"110 V × 额定电流"，多余的电压耗在限流电阻上；槽压低了，同一条母线能多串几只槽，每 mol 产品的耗电 = n × 96.5 kJ × 槽压 就低。电解水：1000 A 时 2.0 V、一条母线 55 只；100 A 时 1.64 V、67 只，每 mol 省 18%，但慢十倍。铝槽 500 A 时 2.95 V，能串 37 只。槽组的电压按各槽的额定电流算。
+- **电解液要浓**。碱液只有参考浓度的一半，压降加倍；0.1 mol/L 的碱液在 1000 A 下每槽要 20 V 以上，六只就超过母线、整组不走电，降到 100 A 又能走。
+- **发热**。I²R 全部进电解液：设计点稳定在比环境高 40 K（容器自己每秒向环境回 3%）；电阻大几倍就烧到沸点，多出来的热把水蒸走（溶质留下，越烧越浓）。电流按额定档封顶计热（测试用一法拉第的电流跳时间，不算真实电流）。熔盐槽的保温规则（`potTemperature`）没有动。电镀槽仍是固定 2 V。
+
+`ElectricGameTests` 里三处写死旧槽压的断言（一块铜槽 6 V、电解水 2 V、三只锌槽 10.5 V，都是在 10～100 A 下测的）改成了新公式的值。测试：`LateChemRulesTest.cellVoltageIsTheTableValueAtTheDesignPoint`、`lowerCurrentDensityAndStrongerElectrolyteMeanLowerVoltage`、`theIrDropHeatsTheElectrolyte`，游戏测试 `cellVoltageFollowsCurrentDensityAndElectrolyteStrength`。
