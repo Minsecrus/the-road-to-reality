@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "K",
+    "F",
+    "K"
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:clay_ball"
+    },
+    "F": {
+      "item": "minecraft:flint"
+    }
+  },
+  "result": {
+    "id": "trtr:porcelain_insulator",
+    "count": 4
+  }
+}

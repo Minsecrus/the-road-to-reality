@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "T",
+    "S"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "T": {
+      "item": "trtr:tin_ingot"
+    }
+  },
+  "result": {
+    "id": "trtr:fuse_link",
+    "count": 4
+  }
+}

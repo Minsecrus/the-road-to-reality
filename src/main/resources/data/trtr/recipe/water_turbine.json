@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "I I",
+    "ISI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "trtr:iron_shaft"
+    }
+  },
+  "result": {
+    "id": "trtr:water_turbine",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "trtr:materials/carbon_filler"
+    },
+    {
+      "tag": "trtr:materials/carbon_filler"
+    },
+    {
+      "tag": "trtr:materials/pitch"
+    }
+  ],
+  "result": {
+    "id": "trtr:green_electrode",
+    "count": 1
+  }
+}

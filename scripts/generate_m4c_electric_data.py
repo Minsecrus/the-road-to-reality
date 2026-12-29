@@ -1,0 +1,225 @@
+"""Electric module (docs/014 M4c; docs/018 electricity): grid blocks, sources, electrolytic cells, plating,
+electric furnaces, telegraph and lamps.
+
+Recipes, models, loot, tags and translations of the `electric` module (com.trtr.electric).
+Every model references one texture, trtr:block/<id> or trtr:item/<id>; see texture_requests/electric.md.
+"""
+import json
+
+from trtr_gen import ROOT, block_item_model, block_loot, drops_self, item_model, shaped, shapeless, tag, write
+
+SURVIVES = [{'condition': 'minecraft:survives_explosion'}]
+
+
+def element(start, end):
+    return {'from': start, 'to': end,
+            'faces': {face: {'texture': '#all'} for face in ['north', 'south', 'east', 'west', 'up', 'down']}}
+
+
+def block_model(name, elements):
+    if elements is None:
+        write(f'assets/trtr/models/block/{name}.json', {
+            'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}})
+    else:
+        write(f'assets/trtr/models/block/{name}.json', {
+            'parent': 'minecraft:block/block',
+            'textures': {'all': f'trtr:block/{name}', 'particle': f'trtr:block/{name}'}, 'elements': elements})
+
+
+WIRE = [element([7, 7, 0], [9, 9, 16]), element([0, 7, 7], [16, 9, 9]), element([7, 0, 7], [9, 16, 9]),
+        element([6, 0, 6], [10, 4, 10])]
+BAR = [element([5, 6, 0], [11, 10, 16]), element([0, 6, 5], [16, 10, 11]), element([6, 0, 6], [10, 6, 10])]
+LOW = [element([1, 0, 1], [15, 12, 15])]
+LAMP = [element([6, 0, 6], [10, 4, 10]), element([4, 4, 4], [12, 13, 12])]
+# name -> model elements (None for a full cube)
+BLOCKS = {
+    'overhead_wire': WIRE, 'busbar': BAR,
+    'knife_switch': LOW + [element([7, 12, 3], [9, 15, 13])], 'fuse_box': LOW + [element([6, 12, 6], [10, 14, 10])],
+    'ammeter': LOW, 'voltmeter': LOW,
+    'voltaic_pile': [element([4, 0, 4], [12, 12, 12]), element([3, 0, 3], [13, 2, 13])],
+    'daniell_cell': [element([3, 0, 3], [13, 12, 13]), element([7, 12, 7], [9, 14, 9])],
+    'lead_acid_battery': None, 'dynamo': None, 'electric_motor': None, 'water_turbine': None,
+    'copper_refining_cell': None, 'zinc_electrowinning_cell': None, 'water_electrolyser': None, 'diaphragm_cell': None,
+    'mercury_cell': None, 'downs_cell': None, 'magnesium_cell': None, 'hall_heroult_cell': None, 'plating_bath': None,
+    'resistance_furnace': None, 'arc_furnace': None,
+    'telegraph': LOW + [element([6, 12, 4], [10, 13, 12])],
+    'incandescent_lamp': LAMP, 'arc_lamp': LAMP,
+}
+CARRIES_METAL = ['overhead_wire', 'busbar']
+ITEMS = ['metal_button', 'anode_slime', 'porcelain_insulator', 'draw_plate', 'fuse_link', 'green_electrode',
+         'graphite_electrode', 'electrode_pitch', 'ground_bearing']
+
+for name, elements in BLOCKS.items():
+    block_model(name, elements)
+    # One model for every facing: the models are symmetric boxes.
+    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
+    block_item_model(name)
+    tag('block', 'mineable/pickaxe', [f'trtr:{name}'], 'minecraft')
+    if name in CARRIES_METAL:
+        block_loot(name, [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
+            'type': 'minecraft:item', 'name': f'trtr:{name}', 'functions': [{
+                'function': 'minecraft:copy_components', 'source': 'block_entity',
+                'include': ['trtr:composition']}]}]}])
+    else:
+        drops_self(name)
+for name in ITEMS:
+    item_model(name)
+
+# ---- tags: stand-ins for what other modules will supply (docs/briefs/README rule 10)
+tag('item', 'precision/4', ['trtr:ground_bearing'])
+tag('item', 'materials/pitch', ['trtr:electrode_pitch'])
+tag('item', 'materials/carbon_filler', ['minecraft:charcoal', 'minecraft:coal'])
+
+# ---- recipes: all three wide or three tall, so none can be made in (or collide with) the 2x2 grid
+C, I, P, N, G, B = 'minecraft:copper_ingot', 'minecraft:iron_ingot', '#minecraft:planks', 'porcelain_insulator', 'minecraft:glass', 'minecraft:brick'
+L, E, W, CLOTH = '#c:ingots/lead', 'graphite_electrode', 'overhead_wire', '#minecraft:wool'
+SHAPED = {
+    'porcelain_insulator': (['K', 'F', 'K'], {'K': 'minecraft:clay_ball', 'F': 'minecraft:flint'}, 4),
+    'draw_plate': ([' I ', 'IFI', ' I '], {'I': I, 'F': 'minecraft:flint'}, 1),
+    'fuse_link': (['S', 'T', 'S'], {'S': 'minecraft:stick', 'T': 'tin_ingot'}, 4),
+    'knife_switch': ([' C ', 'NCN', 'PPP'], {'C': C, 'N': N, 'P': P}, 1),
+    'fuse_box': (['NFN', 'PPP'], {'N': N, 'F': 'fuse_link', 'P': P}, 1),
+    'ammeter': (['GGG', 'CIC', 'PNP'], {'G': G, 'C': C, 'I': I, 'P': P, 'N': N}, 1),
+    'voltmeter': (['GGG', 'CNC', 'PIP'], {'G': G, 'C': C, 'I': I, 'P': P, 'N': N}, 1),
+    'voltaic_pile': (['CWC', 'CWC', 'PPP'], {'C': C, 'W': CLOTH, 'P': P}, 1),
+    'daniell_cell': (['CJC', 'CJC', 'BBB'], {'C': C, 'J': 'jar', 'B': B}, 1),
+    'lead_acid_battery': (['LNL', 'LGL', 'PPP'], {'L': L, 'N': N, 'G': G, 'P': P}, 1),
+    'dynamo': (['IWI', 'WXW', 'ICI'], {'I': I, 'W': W, 'X': '#trtr:precision/4', 'C': C}, 1),
+    'electric_motor': (['IWI', 'WIW', 'ICI'], {'I': I, 'W': W, 'C': C}, 1),
+    'water_turbine': (['III', 'I I', 'ISI'], {'I': I, 'S': 'iron_shaft'}, 1),
+    'copper_refining_cell': (['CPC', 'CPC', 'N N'], {'C': C, 'P': P, 'N': N}, 1),
+    'zinc_electrowinning_cell': (['LPI', 'LPI', 'N N'], {'L': L, 'P': P, 'I': I, 'N': N}, 1),
+    'water_electrolyser': (['IPI', 'IPI', 'N N'], {'I': I, 'P': P, 'N': N}, 1),
+    'diaphragm_cell': (['EWI', 'EWI', 'N N'], {'E': E, 'W': CLOTH, 'I': I, 'N': N}, 1),
+    'mercury_cell': (['EPI', 'EPI', 'NIN'], {'E': E, 'P': P, 'I': I, 'N': N}, 1),
+    'downs_cell': (['IEI', 'IEI', 'BBB'], {'I': I, 'E': E, 'B': B}, 1),
+    'magnesium_cell': (['IEI', 'BEB', 'BBB'], {'I': I, 'E': E, 'B': B}, 1),
+    'hall_heroult_cell': (['I I', 'IEI', 'III'], {'I': I, 'E': E}, 1),
+    'plating_bath': (['C C', 'NPN'], {'C': C, 'N': N, 'P': P}, 1),
+    'resistance_furnace': (['BBB', 'BWB', 'BIB'], {'B': B, 'W': W, 'I': I}, 1),
+    'arc_furnace': (['BEB', 'B B', 'III'], {'B': B, 'E': E, 'I': I}, 1),
+    'telegraph': ([' I ', 'WCW', 'PPP'], {'I': I, 'W': W, 'C': C, 'P': P}, 1),
+    'incandescent_lamp': ([' G ', 'GKG', ' N '], {'G': G, 'K': 'minecraft:charcoal', 'N': N}, 1),
+    'arc_lamp': ([' G ', 'E E', ' N '], {'G': G, 'E': E, 'N': N}, 1),
+}
+for name, (pattern, key, count) in SHAPED.items():
+    shaped(name, pattern, key, count=count)
+shapeless('green_electrode', ['#trtr:materials/carbon_filler', '#trtr:materials/carbon_filler', '#trtr:materials/pitch'])
+# Wire and busbar: the metal's composition goes into the conductor (ConductorRecipe).
+write('data/trtr/recipe/conductor_drawing.json', {'type': 'trtr:conductor_drawing', 'category': 'misc'})
+
+# ---- translations
+t = {
+ 'block.trtr.overhead_wire': ('瓷瓶导线', 'Wire on Insulators'), 'block.trtr.busbar': ('母线', 'Busbar'),
+ 'block.trtr.knife_switch': ('闸刀开关', 'Knife Switch'), 'block.trtr.fuse_box': ('熔断器', 'Fuse Box'),
+ 'block.trtr.ammeter': ('电流表', 'Ammeter'), 'block.trtr.voltmeter': ('电压表', 'Voltmeter'),
+ 'block.trtr.voltaic_pile': ('伏打电堆', 'Voltaic Pile'), 'block.trtr.daniell_cell': ('丹尼尔电池', 'Daniell Cell'),
+ 'block.trtr.lead_acid_battery': ('铅酸蓄电池', 'Lead-Acid Battery'), 'block.trtr.dynamo': ('直流发电机', 'Dynamo'),
+ 'block.trtr.electric_motor': ('电动机', 'Electric Motor'), 'block.trtr.water_turbine': ('水轮机', 'Water Turbine'),
+ 'block.trtr.copper_refining_cell': ('铜精炼槽', 'Copper Refining Cell'),
+ 'block.trtr.zinc_electrowinning_cell': ('电积锌槽', 'Zinc Electrowinning Cell'),
+ 'block.trtr.water_electrolyser': ('电解水槽', 'Water Electrolyser'),
+ 'block.trtr.diaphragm_cell': ('隔膜槽', 'Diaphragm Cell'), 'block.trtr.mercury_cell': ('汞阴极槽', 'Mercury Cell'),
+ 'block.trtr.downs_cell': ('钠电解槽', 'Sodium Cell'), 'block.trtr.magnesium_cell': ('镁电解槽', 'Magnesium Cell'),
+ 'block.trtr.hall_heroult_cell': ('铝电解槽', 'Aluminium Pot'), 'block.trtr.plating_bath': ('电镀槽', 'Plating Bath'),
+ 'block.trtr.resistance_furnace': ('电阻炉', 'Resistance Furnace'), 'block.trtr.arc_furnace': ('电弧炉', 'Arc Furnace'),
+ 'block.trtr.telegraph': ('电报机', 'Telegraph'), 'block.trtr.incandescent_lamp': ('白炽灯', 'Incandescent Lamp'),
+ 'block.trtr.arc_lamp': ('弧光灯', 'Arc Lamp'),
+ 'item.trtr.metal_button': ('金属块', 'Metal Button'), 'item.trtr.metal_button.of': ('%s块', '%s Button'),
+ 'item.trtr.anode_slime': ('阳极泥', 'Anode Slime'), 'item.trtr.porcelain_insulator': ('瓷瓶', 'Porcelain Insulator'),
+ 'item.trtr.draw_plate': ('拉丝板', 'Draw Plate'), 'item.trtr.fuse_link': ('熔丝', 'Fuse Link'),
+ 'item.trtr.green_electrode': ('生电极', 'Green Electrode'), 'item.trtr.graphite_electrode': ('石墨电极', 'Graphite Electrode'),
+ 'item.trtr.electrode_pitch': ('电极沥青', 'Electrode Pitch'), 'item.trtr.ground_bearing': ('磨制轴承', 'Ground Bearing'),
+ 'message.trtr.grid_status': ('发电 %s W · 用电 %s W · 供电 %s%% · 线损 %s W', 'supply %s W · demand %s W · %s%% served · line loss %s W'),
+ 'message.trtr.wire_status': ('相对电阻 %s · %s A · 这一段发热 %s W', 'relative resistance %s · %s A · %s W lost in this span'),
+ 'message.trtr.switch_open': ('开关拉开', 'Switch open'), 'message.trtr.switch_closed': ('开关合上', 'Switch closed'),
+ 'message.trtr.fuse_blown': ('熔丝烧断了，换一根', 'The fuse has blown; fit a new link'),
+ 'message.trtr.fuse_ok': ('%s A / %s A', '%s A of %s A'), 'message.trtr.fuse_replaced': ('换上了新熔丝', 'New fuse link fitted'),
+ 'message.trtr.ammeter': ('%s A', '%s A'), 'message.trtr.voltmeter': ('%s V', '%s V'),
+ 'message.trtr.cell_full': ('装不下了', 'No room for more'),
+ 'message.trtr.pile': ('锌 %s mol · 输出 %s%%', 'zinc %s mol · output %s%%'),
+ 'message.trtr.daniell': ('锌 %s mol · 硫酸铜 %s mol · 沉积铜 %s mol', 'zinc %s mol · copper sulfate %s mol · copper plated %s mol'),
+ 'message.trtr.battery': ('%s / %s kJ', '%s / %s kJ'),
+ 'message.trtr.battery_needs_acid': ('要灌 250 mB 30% 以上的硫酸', 'Needs 250 mB of sulfuric acid, 30% or stronger'),
+ 'message.trtr.dynamo': ('轴功率 %s W · 发电 %s W', 'shaft %s W · generating %s W'),
+ 'message.trtr.motor': ('用电 %s W · 轴功率 %s W', 'drawing %s W · shaft %s W'),
+ 'message.trtr.turbine': ('水头 %s 格 · 流量 %s · %s W', 'head %s · flow %s · %s W'),
+ 'message.trtr.cell_rating': ('额定电流 %s A', 'Rated current %s A'),
+ 'message.trtr.cell_status': ('槽组 %s 槽（吃满母线要 %s）· %s V · %s A / %s A',
+                              'group of %s (%s fill the bus) · %s V · %s A of %s A'),
+ 'message.trtr.cell_too_many': ('槽太多，电压不够，不通电', 'too many cells in series: no current'),
+ 'message.trtr.cell_not_ready': ('这一槽没有料', 'this cell has nothing to electrolyse'),
+ 'message.trtr.cell_no_vessel': ('下面要放一只装电解液的容器', 'Needs a vessel of electrolyte underneath'),
+ 'message.trtr.cell_pot': ('%s K · 熔体 %s mol', '%s K · bath %s mol'),
+ 'message.trtr.cell_deposit': ('产物 %s mol', 'product %s mol'),
+ 'message.trtr.anode_effect': ('阳极效应！槽压突升，快加氧化铝', 'Anode effect! The voltage has shot up: feed alumina'),
+ 'message.trtr.electric_furnace_on': ('通电 · %s K → %s K · %s W · 电极 %s 秒', 'on · %s K → %s K · %s W · electrode %s s'),
+ 'message.trtr.electric_furnace_off': ('断电 · %s K（设定 %s K）· %s W · 电极 %s 秒', 'off · %s K (set %s K) · %s W · electrode %s s'),
+ 'message.trtr.telegraph_dead': ('线路上没有电', 'The line is dead'),
+ 'message.trtr.telegraph_down': ('电键按下', 'Key down'), 'message.trtr.telegraph_up': ('电键松开', 'Key up'),
+ 'tooltip.trtr.conductor_resistance': ('相对电阻 %s（纯铜 = 1）', 'Relative resistance %s (pure copper = 1)'),
+ 'tooltip.trtr.metal_amount': ('%s mol', '%s mol'), 'tooltip.trtr.plating': ('镀%s', 'Plated with %s'),
+ 'tooltip.trtr.overhead_wire': ('裸线，带电时别碰；每段最多 100 A', 'Bare wire: do not touch when live; 100 A at most'),
+ 'tooltip.trtr.busbar': ('电阻是同材料导线的 1/20，最多 2000 A', 'A twentieth of the wire\'s resistance; 2000 A at most'),
+ 'tooltip.trtr.knife_switch': ('空手右键开合', 'Right-click to open or close'),
+ 'tooltip.trtr.fuse_box': ('超过 60 A 就断，保住导线', 'Blows above 60 A and saves the wire'),
+ 'tooltip.trtr.ammeter': ('串在线路上读电流', 'Reads the current through it'),
+ 'tooltip.trtr.voltmeter': ('读母线电压', 'Reads the bus voltage'),
+ 'tooltip.trtr.voltaic_pile': ('加锌片；10 W，很快极化', 'Feed it zinc; 10 W, polarises quickly'),
+ 'tooltip.trtr.daniell_cell': ('加锌和硫酸铜溶液；30 W，稳定', 'Feed it zinc and copper sulfate solution; a steady 30 W'),
+ 'tooltip.trtr.lead_acid_battery': ('灌硫酸后可充放，200 kJ，往返 75%', 'Fill with sulfuric acid; 200 kJ, 75% round trip'),
+ 'tooltip.trtr.dynamo': ('接在轴上；电功率 = 轴功率 × 85%', 'On a shaft: electric power is 85% of the shaft power'),
+ 'tooltip.trtr.electric_motor': ('轴功率 = 电功率 × 85%，最多 10 kW', 'Shaft power is 85% of the electric power, 10 kW at most'),
+ 'tooltip.trtr.water_turbine': ('正上方接水柱；20～100 kW，按水头和流量', 'Under a column of water: 20-100 kW by head and flow'),
+ 'tooltip.trtr.copper_refining_cell': ('架在硫酸铜加硫酸的容器上；挂粗铜阳极；18 块吃满母线',
+                                       'Over a vessel of copper sulfate and sulfuric acid; hang crude copper; 18 fill the bus'),
+ 'tooltip.trtr.zinc_electrowinning_cell': ('架在硫酸锌溶液上；溶液要除净铜铁；31 槽吃满母线',
+                                           'Over zinc sulfate solution, free of copper and iron; 31 fill the bus'),
+ 'tooltip.trtr.water_electrolyser': ('架在碱液上；左出氢、右出氧，别混；55 槽吃满母线',
+                                     'Over lye: hydrogen to the left, oxygen to the right, never together; 55 fill the bus'),
+ 'tooltip.trtr.diaphragm_cell': ('架在盐水上；烧碱、氯气、氢气；碱液含盐；31 槽吃满母线',
+                                 'Over brine: caustic, chlorine and hydrogen; the liquor keeps its salt; 31 fill the bus'),
+ 'tooltip.trtr.mercury_cell': ('架在盐水上，加汞；出纯烧碱，汞慢慢流失；26 槽吃满母线',
+                               'Over brine, charged with mercury: pure caustic, and the mercury slowly goes; 26 fill the bus'),
+ 'tooltip.trtr.downs_cell': ('投食盐和氯化钙；870 K；15 槽吃满母线', 'Charge salt and calcium chloride; 870 K; 15 fill the bus'),
+ 'tooltip.trtr.magnesium_cell': ('投氯化镁；1000 K；18 槽吃满母线', 'Charge magnesium chloride; 1000 K; 18 fill the bus'),
+ 'tooltip.trtr.hall_heroult_cell': ('投冰晶石、氧化铝，挂碳阳极；1230 K；26 槽吃满母线',
+                                    'Charge cryolite and alumina, hang a carbon anode; 1230 K; 26 fill the bus'),
+ 'tooltip.trtr.plating_bath': ('架在镀液上，挂工件；铜、镍、银、金、锌', 'Over a plating solution, with a workpiece: copper, nickel, silver, gold, zinc'),
+ 'tooltip.trtr.resistance_furnace': ('设多少度就是多少度，最高 1500 K；潜行右键调温', 'Holds the temperature it is set to, up to 1500 K; sneak-click to set'),
+ 'tooltip.trtr.arc_furnace': ('要石墨电极；1500～3300 K；烧过头金属会沸腾', 'Needs graphite electrodes; 1500-3300 K; too hot and the metal boils off'),
+ 'tooltip.trtr.telegraph': ('同一线路上的电报机互相收到电键信号，不论多远', 'Telegraphs on one line hear each other\'s key, however far'),
+ 'tooltip.trtr.incandescent_lamp': ('60 W；电不够就变暗', '60 W; dims when the grid is short'),
+ 'tooltip.trtr.arc_lamp': ('500 W；电压不到一半起不了弧', '500 W; will not strike below half voltage'),
+ 'tooltip.trtr.draw_plate': ('金属 + 拉丝板 + 瓷瓶 → 8 段导线；三块金属 + 瓷瓶 → 2 段母线',
+                             'Metal, draw plate and insulator make 8 wires; three metal and an insulator make 2 busbars'),
+ 'tooltip.trtr.fuse_link': ('换熔断器里烧断的熔丝', 'Replaces a blown fuse'),
+ 'tooltip.trtr.green_electrode': ('在电阻炉里 2800 K 保持一分钟成石墨电极', 'A minute at 2800 K in the resistance furnace makes graphite'),
+ 'tooltip.trtr.graphite_electrode': ('电弧炉和电解槽用', 'For the arc furnace and the cells'),
+ 'tooltip.trtr.anode_slime': ('电阻炉 1300 K 以上处理：银、金，偶尔有铂', 'Treat above 1300 K in the resistance furnace: silver, gold, now and then platinum'),
+ 'tooltip.trtr.electrode_pitch': ('煤焦油沥青（暂用替身）', 'Coal-tar pitch (placeholder)'),
+ 'tooltip.trtr.ground_bearing': ('精度 4 的零件（暂用替身）', 'A precision-4 part (placeholder)'),
+}
+SUBSTANCES = {
+ 'zinc': ('锌', 'Zinc'), 'silver': ('银', 'Silver'), 'gold': ('金', 'Gold'), 'platinum': ('铂', 'Platinum'),
+ 'nickel': ('镍', 'Nickel'), 'mercury': ('汞', 'Mercury'), 'aluminum': ('铝', 'Aluminium'),
+ 'magnesium': ('镁', 'Magnesium'), 'sodium': ('钠', 'Sodium'), 'chromium': ('铬', 'Chromium'),
+ 'manganese': ('锰', 'Manganese'), 'phosphorus': ('磷', 'Phosphorus'), 'graphite': ('石墨', 'Graphite'),
+ 'alumina': ('氧化铝', 'Alumina'), 'cryolite': ('冰晶石', 'Cryolite'), 'lead_dioxide': ('二氧化铅', 'Lead dioxide'),
+ 'pyrolusite': ('软锰矿', 'Pyrolusite'), 'chromite': ('铬铁矿', 'Chromite'),
+ 'tricalcium_phosphate': ('磷灰石', 'Apatite'), 'zinc_sulfate': ('硫酸锌', 'Zinc sulfate'),
+ 'nickel_sulfate': ('硫酸镍', 'Nickel sulfate'), 'silver_nitrate': ('硝酸银', 'Silver nitrate'),
+ 'chloroauric_acid': ('氯金酸', 'Chloroauric acid'),
+}
+# Shared files: keep their line endings and every key another module already wrote.
+for index, locale in enumerate(['zh_cn', 'en_us']):
+    target = ROOT / f'assets/trtr/lang/{locale}.json'
+    raw = target.read_bytes() if target.exists() else b'{}'
+    content = json.loads(raw.decode('utf-8'))
+    content.update({key: values[index] for key, values in t.items()})
+    for name, values in SUBSTANCES.items():
+        content.setdefault('substance.trtr.' + name, values[index])
+    text = json.dumps(content, ensure_ascii=False, indent=2) + '\n'
+    newline = b'\r\n' if b'\r\n' in raw else b'\n'
+    target.write_bytes(text.encode('utf-8').replace(b'\n', newline))
+print('Electric data generated.')

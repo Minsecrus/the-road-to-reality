@@ -352,7 +352,7 @@ public final class Electrolysis {
 
     /** 氧化铝加少了：阳极效应。 */
     public static boolean anodeEffect(Mixture bath) {
-        return bath.contains(CRYOLITE) && aluminaFraction(bath) < ANODE_EFFECT_ALUMINA;
+        return bath.contains(CRYOLITE) && aluminaFraction(bath) <= ANODE_EFFECT_ALUMINA + 1e-9;
     }
 
     /** 这一槽此刻的槽压：正常是表里的值，阳极效应时 30 V。 */

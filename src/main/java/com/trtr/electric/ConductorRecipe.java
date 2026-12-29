@@ -1,0 +1,120 @@
+package com.trtr.electric;
+
+import com.trtr.TRTRComponents;
+import com.trtr.chem.Element;
+import com.trtr.chem.Mixture;
+import com.trtr.component.Composition;
+import com.trtr.component.Compositions;
+import com.trtr.process.Conductors;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.NonNullList;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.CraftingInput;
+import net.minecraft.world.item.crafting.CustomRecipe;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.level.Level;
+
+/**
+ * 拉线与打母线（docs/018 电：导线电阻按材料）。金属带着成分进来，导线带着同样的成分出去：
+ *
+ * <pre>
+ * 1 块金属 + 拉丝板 + 瓷瓶  → 8 段瓷瓶导线（拉丝板留下）
+ * 3 块同样的金属 + 瓷瓶     → 2 段母线
+ * </pre>
+ *
+ * 金属是任何成分以铜、铝或铁为主的物品（铜锭、粗铜、电解铜、铝、铁）。
+ */
+public class ConductorRecipe extends CustomRecipe {
+    public static final int WIRES = 8;
+    public static final int BUSBARS = 2;
+    public static final int BUSBAR_METAL = 3;
+    /** 够做导体的金属至少这么多 mol（一锭 10 mol）。 */
+    public static final double MIN_METAL_MOL = 5;
+
+    public ConductorRecipe(CraftingBookCategory category) {
+        super(category);
+    }
+
+    /** 这件物品能不能拉成线。 */
+    public static boolean isConductorStock(ItemStack stack) {
+        if (stack.isEmpty() || stack.is(ElectricModule.OVERHEAD_WIRE.asItem()) || stack.is(ElectricModule.BUSBAR.asItem())) {
+            return false;
+        }
+        Mixture metal = Compositions.of(stack);
+        if (metal.totalMoles() < MIN_METAL_MOL) return false;
+        double conductor = Conductors.massPercent(metal, Element.CU) + Conductors.massPercent(metal, Element.AL)
+                + Conductors.massPercent(metal, Element.FE);
+        // Ores hold these elements too, but bound to sulfur, oxygen and carbon: a conductor is mostly metal.
+        return conductor >= 90;
+    }
+
+    private static ItemStack make(net.minecraft.world.level.ItemLike item, int count, Mixture each) {
+        ItemStack stack = new ItemStack(item, count);
+        stack.set(TRTRComponents.COMPOSITION.get(), Composition.of(each));
+        return stack;
+    }
+
+    /** 一块金属拉出的导线。 */
+    public static ItemStack wires(ItemStack stock) {
+        return make(ElectricModule.OVERHEAD_WIRE, WIRES, Compositions.of(stock).scaled(1.0 / WIRES));
+    }
+
+    /** 三块金属打出的母线。 */
+    public static ItemStack busbars(ItemStack stock) {
+        return make(ElectricModule.BUSBAR, BUSBARS, Compositions.of(stock).scaled((double) BUSBAR_METAL / BUSBARS));
+    }
+
+    private static ItemStack result(CraftingInput input) {
+        ItemStack stock = ItemStack.EMPTY;
+        int metal = 0;
+        int plates = 0;
+        int insulators = 0;
+        for (ItemStack stack : input.items()) {
+            if (stack.isEmpty()) continue;
+            if (stack.is(ElectricModule.DRAW_PLATE.get())) {
+                plates++;
+            } else if (stack.is(ElectricModule.PORCELAIN_INSULATOR.get())) {
+                insulators++;
+            } else if (isConductorStock(stack) && (stock.isEmpty() || ItemStack.isSameItemSameComponents(stock, stack))) {
+                stock = stack;
+                metal++;
+            } else {
+                return ItemStack.EMPTY;
+            }
+        }
+        if (insulators != 1) return ItemStack.EMPTY;
+        if (metal == 1 && plates == 1) return wires(stock);
+        if (metal == BUSBAR_METAL && plates == 0) return busbars(stock);
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public boolean matches(CraftingInput input, Level level) {
+        return !result(input).isEmpty();
+    }
+
+    @Override
+    public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+        return result(input);
+    }
+
+    @Override
+    public NonNullList<ItemStack> getRemainingItems(CraftingInput input) {
+        NonNullList<ItemStack> remaining = NonNullList.withSize(input.size(), ItemStack.EMPTY);
+        for (int i = 0; i < remaining.size(); i++) {
+            if (input.getItem(i).is(ElectricModule.DRAW_PLATE.get())) remaining.set(i, input.getItem(i).copyWithCount(1));
+        }
+        return remaining;
+    }
+
+    @Override
+    public boolean canCraftInDimensions(int width, int height) {
+        return width * height >= 3;
+    }
+
+    @Override
+    public RecipeSerializer<?> getSerializer() {
+        return ElectricModule.CONDUCTOR_DRAWING.get();
+    }
+}

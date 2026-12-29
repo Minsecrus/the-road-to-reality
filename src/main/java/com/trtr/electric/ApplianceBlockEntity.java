@@ -1,0 +1,138 @@
+package com.trtr.electric;
+
+import com.trtr.network.ElectricSettlement;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 用电的小件（docs/014 M4c 通信与照明）。
+ *
+ * <pre>
+ * 电报机    5 W。电键 = 空手右键，或正下方来的红石信号；按下时同一电网上其余的电报机向四周和上方输出红石信号 15，
+ *           不论多远。没有电就不通
+ * 白炽灯    60 W，亮度随供电比例（电网吃紧就变暗）
+ * 弧光灯    500 W，亮度 15；电压不到一半起不了弧
+ * </pre>
+ */
+public class ApplianceBlockEntity extends ElectricBlockEntity implements ElectricNetwork.Telegraph {
+    public enum Kind {
+        TELEGRAPH(5), INCANDESCENT_LAMP(60), ARC_LAMP(500);
+
+        private final double watts;
+
+        Kind(double watts) {
+            this.watts = watts;
+        }
+
+        public double watts() { return watts; }
+    }
+
+    public static final double ARC_STRIKE_RATIO = 0.5;
+
+    private boolean keyDown;
+    private boolean receiving;
+    private boolean powered;
+
+    public ApplianceBlockEntity(BlockPos pos, BlockState state) {
+        super(ElectricModule.APPLIANCE_ENTITY.get(), pos, state);
+    }
+
+    public Kind kind() {
+        return getBlockState().getBlock() instanceof ElectricBlock block ? block.kind() : Kind.INCANDESCENT_LAMP;
+    }
+
+    @Override
+    public double demandWatts() {
+        return kind().watts();
+    }
+
+    @Override
+    protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
+        powered = ratio > 0;
+        Kind kind = kind();
+        if (kind == Kind.TELEGRAPH) return;
+        int light = kind == Kind.ARC_LAMP ? (ratio >= ARC_STRIKE_RATIO ? 15 : 0) : (int) Math.ceil(15 * Math.min(1, ratio));
+        BlockState state = getBlockState();
+        if (state.hasProperty(LampBlock.LEVEL) && state.getValue(LampBlock.LEVEL) != light) {
+            level.setBlock(worldPosition, state.setValue(LampBlock.LEVEL, light), 3);
+        }
+    }
+
+    /** 灯此刻的亮度 0～15。 */
+    public int light() {
+        return getBlockState().hasProperty(LampBlock.LEVEL) ? getBlockState().getValue(LampBlock.LEVEL) : 0;
+    }
+
+    // ---- telegraph
+
+    public boolean isReceiving() {
+        return receiving;
+    }
+
+    /** 按下或松开电键（测试和交互用）。 */
+    public void setKey(boolean down) {
+        keyDown = down;
+        setChanged();
+        if (level != null && !level.isClientSide() && ensureJoined()) ElectricNetwork.relayTelegraphs(level, worldPosition);
+    }
+
+    @Override
+    public boolean keyed() {
+        if (kind() != Kind.TELEGRAPH || !powered || level == null) return false;
+        return keyDown || level.getSignal(worldPosition.below(), Direction.DOWN) > 0;
+    }
+
+    @Override
+    public void receive(boolean signal) {
+        signal = signal && powered && kind() == Kind.TELEGRAPH;
+        if (receiving == signal) return;
+        receiving = signal;
+        setChanged();
+        if (level != null) {
+            level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+            if (signal) level.playSound(null, worldPosition, SoundEvents.NOTE_BLOCK_HAT.value(), SoundSource.BLOCKS, 0.6F, 2.0F);
+        }
+    }
+
+    @Override
+    public int signal() {
+        return receiving ? 15 : 0;
+    }
+
+    @Override
+    public void neighbourChanged() {
+        super.neighbourChanged();
+        if (kind() == Kind.TELEGRAPH && level != null && ensureJoined()) ElectricNetwork.relayTelegraphs(level, worldPosition);
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        if (kind() != Kind.TELEGRAPH || player.isShiftKeyDown()) {
+            player.displayClientMessage(status(), true);
+            return;
+        }
+        setKey(!keyDown);
+        level.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.4F, keyDown ? 1.6F : 1.3F);
+        player.displayClientMessage(Component.translatable(!powered ? "message.trtr.telegraph_dead"
+                : keyDown ? "message.trtr.telegraph_down" : "message.trtr.telegraph_up"), true);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putBoolean("key", keyDown);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        keyDown = tag.getBoolean("key");
+    }
+}

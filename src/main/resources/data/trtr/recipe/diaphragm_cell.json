@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EWI",
+    "EWI",
+    "N N"
+  ],
+  "key": {
+    "E": {
+      "item": "trtr:graphite_electrode"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "trtr:porcelain_insulator"
+    }
+  },
+  "result": {
+    "id": "trtr:diaphragm_cell",
+    "count": 1
+  }
+}

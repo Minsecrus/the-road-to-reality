@@ -18,6 +18,8 @@ public final class ElectricHeat {
     /** 设定温度的步长，K。 */
     public static final double SETPOINT_STEP_K = 50;
     public static final double SETPOINT_MIN_K = 400;
+    /** 电阻炉开机时的默认设定：正好够处理阳极泥。 */
+    public static final double SLIME_HOLD_K = 1350;
     /** 石墨化：生电极在电阻炉里自己当电阻，烧到 2800 K。 */
     public static final double GRAPHITISING_K = 2800;
     public static final double GRAPHITISING_WATTS = 20_000;
