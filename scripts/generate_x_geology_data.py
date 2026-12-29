@@ -113,8 +113,9 @@ write('data/trtr/neoforge/biome_modifier/add_geology.json', {
     'type': 'neoforge:add_features', 'biomes': '#minecraft:is_overworld', 'features': 'trtr:geology',
     'step': 'top_layer_modification'})
 VANILLA_ORES = ['coal_upper', 'coal_lower', 'iron_upper', 'iron_middle', 'iron_small', 'gold', 'gold_lower', 'gold_extra',
-                'redstone', 'redstone_lower', 'diamond', 'diamond_medium', 'diamond_large', 'diamond_buried', 'lapis',
-                'lapis_buried', 'copper', 'copper_large', 'emerald',
+                'copper', 'copper_large',
+                # redstone, lapis, diamond and emerald keep vanilla generation: redstone is the signal layer and
+                # the others carry vanilla mechanics (enchanting, trading currency, jukebox) that this mod leaves alone
                 # stone-variant blobs: lithology provinces decide the rock now
                 'granite_upper', 'granite_lower', 'diorite_upper', 'diorite_lower', 'andesite_upper', 'andesite_lower']
 write('data/trtr/neoforge/biome_modifier/remove_vanilla_ores.json', {

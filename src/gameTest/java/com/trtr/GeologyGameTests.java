@@ -435,9 +435,12 @@ public class GeologyGameTests {
         helper.assertTrue(ids.contains("trtr:geology"), "The geology feature is in overworld biomes");
         helper.assertTrue(generation.get(generation.size() - 1).stream().anyMatch(holder -> holder.is(ResourceLocation.parse("trtr:geology"))),
                 "and runs in the last decoration step");
-        for (String vanilla : List.of("minecraft:ore_iron_upper", "minecraft:ore_copper", "minecraft:ore_coal_lower", "minecraft:ore_diamond",
+        for (String vanilla : List.of("minecraft:ore_iron_upper", "minecraft:ore_copper", "minecraft:ore_coal_lower", "minecraft:ore_gold",
                 "minecraft:ore_granite_upper")) {
             helper.assertTrue(!ids.contains(vanilla), vanilla + " must be removed from overworld biomes");
+        }
+        for (String kept : List.of("minecraft:ore_redstone", "minecraft:ore_lapis", "minecraft:ore_diamond")) {
+            helper.assertTrue(ids.contains(kept), kept + " must keep generating: vanilla mechanics depend on it");
         }
         helper.assertTrue(ids.contains("minecraft:ore_dirt") && ids.contains("minecraft:ore_gravel"), "Dirt and gravel pockets stay");
         helper.succeed();
@@ -615,7 +618,7 @@ public class GeologyGameTests {
         for (var stepData : steps) {
             for (PlacedFeature entry : stepData.features()) {
                 String id = String.valueOf(placed.getKey(entry));
-                helper.assertTrue(!id.matches("minecraft:ore_(coal|iron|copper|gold|redstone|lapis|diamond|emerald|granite|diorite|andesite).*"),
+                helper.assertTrue(!id.matches("minecraft:ore_(coal|iron|copper|gold|granite|diorite|andesite).*"),
                         "Vanilla ore feature still generates: " + id);
             }
         }
