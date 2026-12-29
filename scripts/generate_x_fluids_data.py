@@ -343,7 +343,8 @@ TOOLS = {AXE: ['wooden_bucket', 'large_barrel', 'leaching_tank', 'filter_rack', 
                    'redstone_valve', 'chimney', 'flue', 'gas_pipe', 'gas_holder', 'hydrometer_switch', 'pressure_switch']}
 PORTABLE = ['glazed_jar', 'wooden_bucket']
 SHOWN = {'glazed_jar': display(1.5, 2.5), 'wooden_bucket': display(1.25, 1), 'evaporating_pan': display(1.05, 3),
-         'crystallising_pond': display(1.05, 2), **{name: display(1.4, 0, 45) for name in ('float_switch', 'hydrometer_switch', 'pressure_switch')}}
+         'crystallising_pond': display(1.05, 2), 'float_switch': display(1.2, 0.5, 45, 4), 'hydrometer_switch': display(1.3, 0, 45, 2.5),
+         'pressure_switch': display(1.4, 0, 45, 3)}
 for tool, names in TOOLS.items():
     for name in names:
         tag('block', f'mineable/{tool}', [f'trtr:{name}'], 'minecraft')

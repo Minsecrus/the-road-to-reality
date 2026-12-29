@@ -1,72 +1,305 @@
 {
   "parent": "minecraft:block/block",
-  "ambientocclusion": false,
   "textures": {
-    "particle": "trtr:block/hematite_float",
-    "stone": "trtr:block/hematite_float"
+    "stone": "trtr:block/hematite_float",
+    "particle": "trtr:block/hematite_float"
   },
   "elements": [
     {
       "from": [
-        5,
+        4.5,
         0,
-        5
+        5.5
       ],
       "to": [
-        11,
-        2,
+        10.5,
+        3,
         11
       ],
       "faces": {
         "north": {
+          "uv": [
+            5.5,
+            13,
+            11.5,
+            16
+          ],
           "texture": "#stone"
         },
         "south": {
+          "uv": [
+            4.5,
+            13,
+            10.5,
+            16
+          ],
           "texture": "#stone"
         },
         "east": {
+          "uv": [
+            5,
+            13,
+            10.5,
+            16
+          ],
           "texture": "#stone"
         },
         "west": {
+          "uv": [
+            5.5,
+            13,
+            11,
+            16
+          ],
           "texture": "#stone"
         },
         "up": {
+          "uv": [
+            4.5,
+            5.5,
+            10.5,
+            11
+          ],
           "texture": "#stone"
         },
         "down": {
-          "texture": "#stone",
-          "cullface": "down"
+          "uv": [
+            4.5,
+            5,
+            10.5,
+            10.5
+          ],
+          "texture": "#stone"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        5.5,
+        3,
+        6.5
+      ],
+      "to": [
+        9.5,
+        4.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            11.5,
+            10.5,
+            13
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            5.5,
+            11.5,
+            9.5,
+            13
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            6,
+            11.5,
+            9.5,
+            13
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            11.5,
+            10,
+            13
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            5.5,
+            6.5,
+            9.5,
+            10
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            5.5,
+            6,
+            9.5,
+            9.5
+          ],
+          "texture": "#stone"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        10.5,
+        0,
+        6.5
+      ],
+      "to": [
+        13,
+        2,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            14,
+            5.5,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            14,
+            13,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            6,
+            14,
+            9.5,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            14,
+            10,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            10.5,
+            6.5,
+            13,
+            10
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            10.5,
+            6,
+            13,
+            9.5
+          ],
+          "texture": "#stone"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 22.5
       }
     },
     {
       "from": [
         10,
         0,
-        3
+        2.5
       ],
       "to": [
         13,
-        1,
-        7
+        1.5,
+        5.5
       ],
       "faces": {
         "north": {
+          "uv": [
+            3,
+            14.5,
+            6,
+            16
+          ],
           "texture": "#stone"
         },
         "south": {
+          "uv": [
+            10,
+            14.5,
+            13,
+            16
+          ],
           "texture": "#stone"
         },
         "east": {
+          "uv": [
+            10.5,
+            14.5,
+            13.5,
+            16
+          ],
           "texture": "#stone"
         },
         "west": {
+          "uv": [
+            2.5,
+            14.5,
+            5.5,
+            16
+          ],
           "texture": "#stone"
         },
         "up": {
+          "uv": [
+            10,
+            2.5,
+            13,
+            5.5
+          ],
           "texture": "#stone"
         },
         "down": {
+          "uv": [
+            10,
+            10.5,
+            13,
+            13.5
+          ],
           "texture": "#stone",
           "cullface": "down"
         }
@@ -76,30 +309,143 @@
       "from": [
         2,
         0,
-        9
+        11
       ],
       "to": [
-        6,
+        5,
         1,
-        13
+        13.5
       ],
       "faces": {
         "north": {
+          "uv": [
+            11,
+            15,
+            14,
+            16
+          ],
           "texture": "#stone"
         },
         "south": {
+          "uv": [
+            2,
+            15,
+            5,
+            16
+          ],
           "texture": "#stone"
         },
         "east": {
+          "uv": [
+            2.5,
+            15,
+            5,
+            16
+          ],
           "texture": "#stone"
         },
         "west": {
+          "uv": [
+            11,
+            15,
+            13.5,
+            16
+          ],
           "texture": "#stone"
         },
         "up": {
+          "uv": [
+            2,
+            11,
+            5,
+            13.5
+          ],
           "texture": "#stone"
         },
         "down": {
+          "uv": [
+            2,
+            2.5,
+            5,
+            5
+          ],
+          "texture": "#stone"
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.5,
+          0,
+          12
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        2.5,
+        0,
+        4
+      ],
+      "to": [
+        4.5,
+        1.5,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            14.5,
+            13.5,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            14.5,
+            4.5,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "east": {
+          "uv": [
+            10,
+            14.5,
+            12,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "west": {
+          "uv": [
+            4,
+            14.5,
+            6,
+            16
+          ],
+          "texture": "#stone"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            4,
+            4.5,
+            6
+          ],
+          "texture": "#stone"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            10,
+            4.5,
+            12
+          ],
           "texture": "#stone",
           "cullface": "down"
         }

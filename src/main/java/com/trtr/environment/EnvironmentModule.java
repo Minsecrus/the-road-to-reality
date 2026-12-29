@@ -54,9 +54,9 @@ import net.neoforged.neoforge.registries.NeoForgeRegistries;
 public final class EnvironmentModule {
     // ---- 治理设备
     public static final DeferredBlock<PondBlock> NEUTRALIZATION_POND = withItem("neutralization_pond",
-            () -> new PondBlock(stone(MapColor.QUARTZ)));
+            () -> new PondBlock(stone(MapColor.QUARTZ).noOcclusion()));
     public static final DeferredBlock<PondBlock> TAILINGS_POND = withItem("tailings_pond",
-            () -> new PondBlock(stone(MapColor.CLAY)));
+            () -> new PondBlock(stone(MapColor.CLAY).noOcclusion()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PondBlockEntity>> POND_ENTITY =
             TRTRBlockEntities.TYPES.register("environment_pond", () -> BlockEntityType.Builder.of(PondBlockEntity::new,
                     NEUTRALIZATION_POND.get(), TAILINGS_POND.get()).build(null));

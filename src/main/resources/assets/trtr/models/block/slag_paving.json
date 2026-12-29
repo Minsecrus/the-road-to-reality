@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "trtr:block/slag_paving"
+    "side": "trtr:block/slag_paving_side",
+    "bottom": "trtr:block/slag_paving_side",
+    "top": "trtr:block/slag_paving"
   }
 }
