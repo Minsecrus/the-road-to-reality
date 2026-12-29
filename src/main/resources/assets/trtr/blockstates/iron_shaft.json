@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=y": {
+      "model": "trtr:block/iron_shaft"
+    },
+    "axis=x": {
+      "model": "trtr:block/iron_shaft",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z": {
+      "model": "trtr:block/iron_shaft",
+      "x": 90
+    }
+  }
+}

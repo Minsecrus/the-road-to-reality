@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "trtr:charcoal_heap"
+    "trtr:charcoal_heap",
+    "trtr:fireclay",
+    "trtr:rubble"
   ]
 }

@@ -1,6 +1,9 @@
 {
   "replace": false,
   "entries": [
-    "trtr:raw_hides"
+    "trtr:raw_hides",
+    "trtr:relics",
+    "trtr:banned_loot",
+    "trtr:zombie_crops"
   ]
 }

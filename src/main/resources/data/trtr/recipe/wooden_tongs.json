@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "K ",
+    "RK"
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:stick"
+    },
+    "R": {
+      "item": "trtr:rope"
+    }
+  },
+  "result": {
+    "id": "trtr:wooden_tongs",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RR",
+    "RR"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:refractory_brick"
+    }
+  },
+  "result": {
+    "id": "trtr:refractory_bricks",
+    "count": 1
+  }
+}

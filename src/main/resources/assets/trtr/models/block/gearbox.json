@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "trtr:block/gearbox_end",
+    "side": "trtr:block/gearbox_side"
+  }
+}

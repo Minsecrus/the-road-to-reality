@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "BS"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "S": {
+      "item": "trtr:loose_stone"
+    }
+  },
+  "result": {
+    "id": "trtr:annealing_oven",
+    "count": 1
+  }
+}

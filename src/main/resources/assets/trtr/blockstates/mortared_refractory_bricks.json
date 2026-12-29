@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "cured=true": {
+      "model": "trtr:block/mortared_refractory_bricks"
+    },
+    "cured=false": {
+      "model": "trtr:block/mortared_refractory_bricks_wet"
+    }
+  }
+}

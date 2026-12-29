@@ -1,0 +1,87 @@
+package com.trtr.power;
+
+import java.util.function.BiFunction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * 机械部件方块的基类。方块决定几何（哪几面能接）和损耗，方块实体决定行为。
+ * 机械件不逐刻运行：由所在网络每秒结算时驱动。
+ */
+public abstract class MechBlock extends Block implements EntityBlock {
+    private final BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory;
+
+    protected MechBlock(Properties properties, BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory) {
+        super(properties);
+        this.factory = factory;
+    }
+
+    /** 这一面有没有传动接口。 */
+    public abstract boolean connects(BlockState state, Direction side);
+
+    /** 功率经过这个部件损失的比例。 */
+    public double loss() {
+        return 0;
+    }
+
+    @Override
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+        return factory.apply(pos, state);
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity
+                && !entity.ensureJoined() && entity.networkRefused() && placer instanceof Player player) {
+            player.displayClientMessage(entity.status(), true);
+        }
+    }
+
+    @Override
+    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
+            InteractionHand hand, BlockHitResult hit) {
+        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity) || !entity.wants(stack)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!level.isClientSide()) {
+            entity.use(player, hand, stack);
+        }
+        return ItemInteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!player.getMainHandItem().isEmpty()) {
+            return InteractionResult.PASS; // holding something else: let it be placed against the machine
+        }
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity) {
+            entity.ensureJoined();
+            entity.useEmpty(player);
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity) {
+            entity.dropContents();
+        }
+        super.onRemove(state, level, pos, newState, moved);
+    }
+}

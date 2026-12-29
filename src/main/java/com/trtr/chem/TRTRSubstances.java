@@ -73,6 +73,15 @@ public final class TRTRSubstances {
         return def(id, formula, meltK, boilK, color, density);
     }
 
+    /**
+     * 同 define，但该 id 已被别的模块登记时直接返回已有的那个。
+     * 供多个模块都会用到的物质（碳酸钾、纯碱等）使用，避免谁先登记的顺序问题。
+     */
+    public static Substance defineIfAbsent(String id, String formula, double meltK, double boilK, int color, double density) {
+        Substance existing = BY_ID.get(id);
+        return existing != null ? existing : def(id, formula, meltK, boilK, color, density);
+    }
+
     private static Substance def(String id, String formula, double meltK, double boilK, int color, double density) {
         Substance substance = new Substance(id, Formula.parse(formula), meltK, boilK, color, density);
         if (BY_ID.put(id, substance) != null) {

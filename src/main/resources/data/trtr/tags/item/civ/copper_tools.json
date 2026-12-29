@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:copper_pickaxe_head",
+    "trtr:copper_axe_head",
+    "trtr:copper_shovel_head",
+    "trtr:copper_hoe_head",
+    "trtr:copper_knife_head",
+    "trtr:copper_pickaxe",
+    "trtr:copper_axe",
+    "trtr:copper_shovel",
+    "trtr:copper_hoe",
+    "trtr:copper_knife"
+  ]
+}

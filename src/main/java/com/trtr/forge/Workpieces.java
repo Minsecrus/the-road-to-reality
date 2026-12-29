@@ -1,0 +1,345 @@
+package com.trtr.forge;
+
+import com.trtr.TRTRComponents;
+import com.trtr.chem.Element;
+import com.trtr.chem.Heat;
+import com.trtr.chem.IronProperties;
+import com.trtr.chem.IronProperties.Family;
+import com.trtr.chem.IronProperties.Quench;
+import com.trtr.chem.IronProperties.Treatment;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.component.Composition;
+import com.trtr.component.Compositions;
+import com.trtr.forge.ForgeComponents.Stock;
+import com.trtr.forge.ForgeComponents.Temperature;
+import com.trtr.process.Carburising;
+import com.trtr.process.Carburising.Profile;
+import com.trtr.process.ForgeHeat;
+import com.trtr.process.Forging;
+import com.trtr.process.Forging.Product;
+import com.trtr.process.Forging.State;
+import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+/**
+ * 铁件的读写：把物品上的组件翻译成规则（process、chem）用的数值，再把规则的结果写回去。
+ * 成分组件是物料的账本；渣量、含碳分布两个组件改动时同步改成分。
+ */
+public final class Workpieces {
+    /** 没有成分组件的熟铁（如创造模式取出的）按 0.05% 碳算。 */
+    public static final double WROUGHT_CARBON_PERCENT = 0.05;
+
+    // —— 分类 ——
+
+    public static boolean isPiece(ItemStack stack) {
+        return stack.getItem() instanceof HotItem;
+    }
+
+    public static boolean isBloom(ItemStack stack) {
+        return stack.is(ForgeModule.IRON_BLOOM.get());
+    }
+
+    public static boolean isBar(ItemStack stack) {
+        return stack.is(ForgeModule.WROUGHT_IRON_BAR.get());
+    }
+
+    public static boolean isPlate(ItemStack stack) {
+        return stack.is(ForgeModule.IRON_PLATE.get());
+    }
+
+    /** 铁条或铁板：可以锻打成形的坯料。 */
+    public static boolean isStock(ItemStack stack) {
+        return isBar(stack) || isPlate(stack);
+    }
+
+    public static boolean isIronTool(ItemStack stack) {
+        return ToolKind.ofTool(stack) != null;
+    }
+
+    /** 锻打成品对应的物品。 */
+    public static Item itemOf(Product product) {
+        ToolKind kind = ToolKind.ofProduct(product);
+        if (kind != null) return kind.head();
+        return switch (product) {
+            case NAILS -> ForgeModule.IRON_NAILS.get();
+            case PLATE -> ForgeModule.IRON_PLATE.get();
+            case PIPE -> ForgeModule.IRON_PIPE.get();
+            case CHAIN -> ForgeModule.IRON_CHAIN.get();
+            case ANVIL -> ForgeModule.IRON_ANVIL_ITEM.get();
+            default -> throw new IllegalStateException("No item for " + product);
+        };
+    }
+
+    /** 这件物品是哪种锻打成品；不是则返回 null。 */
+    public static Product productOf(ItemStack stack) {
+        ToolKind kind = ToolKind.ofHead(stack);
+        if (kind == null) kind = ToolKind.ofTool(stack);
+        if (kind != null) return kind.product();
+        if (stack.is(ForgeModule.IRON_NAILS.get())) return Product.NAILS;
+        if (stack.is(ForgeModule.IRON_PLATE.get())) return Product.PLATE;
+        if (stack.is(ForgeModule.IRON_PIPE.get())) return Product.PIPE;
+        if (stack.is(ForgeModule.IRON_CHAIN.get())) return Product.CHAIN;
+        if (stack.is(ForgeModule.IRON_ANVIL_ITEM.get())) return Product.ANVIL;
+        return null;
+    }
+
+    /** 不带成分组件时的默认成分：按用料算的熟铁。别的物品返回 null。 */
+    public static Mixture defaultComposition(ItemStack stack) {
+        double bars;
+        Product product = productOf(stack);
+        if (isBar(stack)) {
+            bars = stock(stack).bars();
+        } else if (product != null) {
+            bars = (product.stock() == Forging.Stock.PLATE ? Product.PLATE.bars() : product.bars()) / (double) product.count();
+        } else if (isBloom(stack)) {
+            return Blooms.typical(2.5 * Forging.BAR_MOL);
+        } else if (stack.is(ForgeModule.IRON_SCRAP.get())) {
+            bars = 0.5;
+        } else {
+            return null;
+        }
+        return wroughtIron(bars * Forging.BAR_MOL);
+    }
+
+    public static Mixture wroughtIron(double ironMol) {
+        return IronProperties.withCarbonPercent(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.IRON, ironMol), WROUGHT_CARBON_PERCENT);
+    }
+
+    // —— 温度 ——
+
+    public static double temperature(ItemStack stack, long gameTime) {
+        Temperature temperature = stack.get(ForgeComponents.TEMPERATURE.get());
+        return temperature == null ? Heat.AMBIENT_K : temperature.at(gameTime);
+    }
+
+    public static void setTemperature(ItemStack stack, double temperatureK, long gameTime) {
+        if (temperatureK > Heat.AMBIENT_K + 1) {
+            stack.set(ForgeComponents.TEMPERATURE.get(), new Temperature((float) temperatureK, gameTime));
+        } else {
+            stack.remove(ForgeComponents.TEMPERATURE.get());
+        }
+    }
+
+    public static boolean tooHotToTouch(double temperatureK) {
+        return temperatureK >= ForgeHeat.SAFE_TO_TOUCH_K;
+    }
+
+    public static ForgeHeat.Zone zone(ItemStack stack, long gameTime) {
+        return ForgeHeat.zone(carbon(stack).mean(), temperature(stack, gameTime));
+    }
+
+    // —— 状态 ——
+
+    public static State state(ItemStack stack) {
+        return stack.getOrDefault(ForgeComponents.FORGE_STATE.get(), State.ZERO);
+    }
+
+    public static void setState(ItemStack stack, State state) {
+        if (state.isZero()) {
+            stack.remove(ForgeComponents.FORGE_STATE.get());
+        } else {
+            stack.set(ForgeComponents.FORGE_STATE.get(), state);
+        }
+    }
+
+    public static Stock stock(ItemStack stack) {
+        return stack.getOrDefault(ForgeComponents.STOCK.get(), Stock.SINGLE);
+    }
+
+    public static void setStock(ItemStack stack, Stock stock) {
+        if (stock.equals(Stock.SINGLE)) {
+            stack.remove(ForgeComponents.STOCK.get());
+        } else {
+            stack.set(ForgeComponents.STOCK.get(), stock);
+        }
+    }
+
+    public static void setWorkHardening(ItemStack stack, int count) {
+        if (count <= 0) {
+            stack.remove(TRTRComponents.WORK_HARDENING.get());
+        } else {
+            stack.set(TRTRComponents.WORK_HARDENING.get(), count);
+        }
+    }
+
+    // —— 渣 ——
+
+    public static double slag(ItemStack stack) {
+        Float slag = stack.get(ForgeComponents.SLAG.get());
+        return slag != null ? slag : IronProperties.slagPercent(Compositions.of(stack));
+    }
+
+    /** 把渣量调到给定质量百分数：成分里的渣相按比例减少，金属不动。 */
+    public static void setSlag(ItemStack stack, double percent) {
+        float rounded = Math.round(Math.max(0, percent) * 100.0) / 100.0F;
+        setComposition(stack, IronProperties.withSlagPercent(Compositions.of(stack), percent));
+        if (rounded <= 0) {
+            stack.remove(ForgeComponents.SLAG.get());
+        } else {
+            stack.set(ForgeComponents.SLAG.get(), rounded);
+        }
+    }
+
+    public static void setComposition(ItemStack stack, Mixture mixture) {
+        stack.set(TRTRComponents.COMPOSITION.get(), Composition.of(mixture.withoutGases()));
+    }
+
+    // —— 碳与热处理 ——
+
+    public static Profile carbon(ItemStack stack) {
+        Profile profile = stack.get(ForgeComponents.CARBON.get());
+        return profile != null ? profile : Profile.uniform(IronProperties.carbonPercent(Compositions.of(stack)));
+    }
+
+    /** 写入含碳分布，并把成分里的碳调到平均含碳量。 */
+    public static void setCarbon(ItemStack stack, Profile profile) {
+        setComposition(stack, IronProperties.withCarbonPercent(Compositions.of(stack), profile.mean()));
+        stack.set(ForgeComponents.CARBON.get(), profile);
+    }
+
+    public static Treatment treatment(ItemStack stack) {
+        return stack.getOrDefault(ForgeComponents.TREATMENT.get(), Treatment.NONE);
+    }
+
+    public static void setTreatment(ItemStack stack, Treatment treatment) {
+        if (treatment.hardened()) {
+            stack.set(ForgeComponents.TREATMENT.get(), treatment);
+        } else {
+            stack.remove(ForgeComponents.TREATMENT.get());
+        }
+    }
+
+    // —— 属性（docs/017）——
+
+    public static double hardness(ItemStack stack) {
+        return IronProperties.hardness(carbon(stack).surface(), treatment(stack), Compositions.workHardening(stack));
+    }
+
+    /** 韧性按芯部含碳算；泡钢未均匀化时按表面算并打折。cold：是否在寒冷处（冷脆）。 */
+    public static double toughness(ItemStack stack, boolean cold) {
+        Mixture mixture = Compositions.of(stack);
+        Profile profile = carbon(stack);
+        double toughness = IronProperties.toughness(treatment(stack), slag(stack),
+                IronProperties.metalAtomPercent(mixture, Element.P), IronProperties.metalAtomPercent(mixture, Element.S),
+                IronProperties.metalAtomPercent(mixture, Element.MN), profile.blister() ? profile.surface() : profile.core(),
+                cold, false);
+        return profile.blister() ? Math.max(IronProperties.MIN_TOUGHNESS, toughness * Carburising.BLISTER_TOUGHNESS) : toughness;
+    }
+
+    public static Family family(ItemStack stack) {
+        return Family.of(carbon(stack).surface());
+    }
+
+    public static int durability(ItemStack stack, double toolFactor) {
+        return IronProperties.durability(family(stack), toughness(stack, false), toolFactor);
+    }
+
+    /** 每一锤的热脆开裂概率。 */
+    public static double hotShortness(ItemStack stack) {
+        Mixture mixture = Compositions.of(stack);
+        return IronProperties.hotShortness(IronProperties.metalAtomPercent(mixture, Element.S),
+                IronProperties.metalAtomPercent(mixture, Element.MN));
+    }
+
+    public static String appearance(ItemStack stack) {
+        return IronProperties.appearance(carbon(stack).surface(), treatment(stack), slag(stack),
+                IronProperties.metalAtomPercent(Compositions.of(stack), Element.P));
+    }
+
+    /** 名字随材质变：泡钢、钢。 */
+    public static Component name(ItemStack stack, String descriptionId) {
+        Profile profile = carbon(stack);
+        if (isBloom(stack) || stack.is(ForgeModule.IRON_SCRAP.get())) {
+            return Component.translatable(descriptionId);
+        }
+        if (profile.blister()) {
+            return Component.translatable(isBar(stack) ? descriptionId + ".blister" : descriptionId + ".steel");
+        }
+        return Component.translatable(profile.surface() >= IronProperties.STEEL_CARBON ? descriptionId + ".steel" : descriptionId);
+    }
+
+    // —— 工序 ——
+
+    /** 报废：裂了、烧坏了。金属还在，成了碎铁。 */
+    public static ItemStack scrap(ItemStack piece) {
+        ItemStack scrap = new ItemStack(ForgeModule.IRON_SCRAP.get(), piece.getCount());
+        setComposition(scrap, Compositions.of(piece));
+        Temperature temperature = piece.get(ForgeComponents.TEMPERATURE.get());
+        if (temperature != null) {
+            scrap.set(ForgeComponents.TEMPERATURE.get(), temperature);
+        }
+        return scrap;
+    }
+
+    /**
+     * 工件在火里过一秒：升温；到再结晶温度冷加工硬化清零；淬过的件记下回火温度，
+     * 重新烧到奥氏体化温度则淬火作废；过烧则钢报废、熟铁烧损 5%。返回留在炉里的物品。
+     */
+    public static ItemStack heatStep(ItemStack piece, double fireK, long gameTime) {
+        double temperature = ForgeHeat.inFire(temperature(piece, gameTime), fireK);
+        setTemperature(piece, temperature, gameTime);
+        if (temperature >= ForgeHeat.ANNEAL_K) {
+            setWorkHardening(piece, 0);
+        }
+        Treatment treatment = treatment(piece);
+        if (treatment.hardened()) {
+            setTreatment(piece, temperature >= ForgeHeat.AUSTENITE_K ? Treatment.NONE : treatment.heatedTo(temperature));
+        }
+        ForgeHeat.Windows windows = ForgeHeat.windows(carbon(piece).mean());
+        if (temperature > windows.burnFromK() && !piece.is(ForgeModule.IRON_SCRAP.get())) {
+            if (windows.ruinedByBurning()) {
+                return scrap(piece);
+            }
+            Mixture left = Compositions.of(piece).scaled(1 - ForgeHeat.BURN_LOSS_PER_SECOND);
+            if (IronProperties.ironMol(left) * piece.getCount() < 1) {
+                return ItemStack.EMPTY;
+            }
+            setComposition(piece, left);
+        }
+        return piece;
+    }
+
+    public enum QuenchResult { TOO_COLD, HARDENED, CRACKED }
+
+    public record Quenched(ItemStack stack, QuenchResult result) {}
+
+    /** 淬入介质：到了奥氏体化温度才淬得硬；高碳钢入水可能淬裂。无论如何都凉了。 */
+    public static Quenched quench(ItemStack piece, Quench medium, long gameTime, RandomSource random) {
+        double temperature = temperature(piece, gameTime);
+        ItemStack cooled = piece.copy();
+        cooled.remove(ForgeComponents.TEMPERATURE.get());
+        if (temperature < ForgeHeat.AUSTENITE_K || !medium.hardens()) {
+            return new Quenched(cooled, QuenchResult.TOO_COLD);
+        }
+        if (random.nextDouble() < medium.crackChance(carbon(piece).surface())) {
+            return new Quenched(scrap(cooled), QuenchResult.CRACKED);
+        }
+        setTreatment(cooled, new Treatment(medium, 0));
+        setWorkHardening(cooled, 0);
+        return new Quenched(cooled, QuenchResult.HARDENED);
+    }
+
+    /** 把工件（坯料或工具头）变成另一种物品，带上成分、含碳分布、渣量和温度；每件分到 1/count 的物料。 */
+    public static ItemStack convert(ItemStack piece, Item item, int count) {
+        ItemStack result = new ItemStack(item, count);
+        Mixture each = Compositions.of(piece).scaled(1.0 / count);
+        setComposition(result, each);
+        copy(piece, result, ForgeComponents.CARBON.get());
+        copy(piece, result, ForgeComponents.SLAG.get());
+        copy(piece, result, ForgeComponents.TREATMENT.get());
+        copy(piece, result, ForgeComponents.TEMPERATURE.get());
+        return result;
+    }
+
+    static <T> void copy(ItemStack from, ItemStack to, net.minecraft.core.component.DataComponentType<T> type) {
+        T value = from.get(type);
+        if (value != null) {
+            to.set(type, value);
+        }
+    }
+
+    private Workpieces() {}
+}

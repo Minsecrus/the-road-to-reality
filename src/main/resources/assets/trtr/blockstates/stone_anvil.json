@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,occupied=false": {
+      "model": "trtr:block/stone_anvil"
+    },
+    "facing=east,occupied=false": {
+      "model": "trtr:block/stone_anvil",
+      "y": 90
+    },
+    "facing=south,occupied=false": {
+      "model": "trtr:block/stone_anvil",
+      "y": 180
+    },
+    "facing=west,occupied=false": {
+      "model": "trtr:block/stone_anvil",
+      "y": 270
+    },
+    "facing=north,occupied=true": {
+      "model": "trtr:block/stone_anvil_occupied"
+    },
+    "facing=east,occupied=true": {
+      "model": "trtr:block/stone_anvil_occupied",
+      "y": 90
+    },
+    "facing=south,occupied=true": {
+      "model": "trtr:block/stone_anvil_occupied",
+      "y": 180
+    },
+    "facing=west,occupied=true": {
+      "model": "trtr:block/stone_anvil_occupied",
+      "y": 270
+    }
+  }
+}
