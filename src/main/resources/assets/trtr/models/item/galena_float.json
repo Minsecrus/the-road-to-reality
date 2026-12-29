@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/ore_chunk"
+    "layer0": "trtr:item/galena_float"
   }
 }

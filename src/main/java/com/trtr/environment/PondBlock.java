@@ -14,6 +14,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -22,14 +23,26 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.BooleanOp;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 中和池、尾矿池的方块（docs/018 污染治理）。中和池：拿石灰右键投料，拿装着废液的容器右键倒进去；
  * 尾矿池：拿尾矿右键放入，空手右键取回沉实的。空手右键都报状态。
  */
 public class PondBlock extends Block implements EntityBlock {
+    /** 砖砌的池子，液面比池沿低 3 像素。 */
+    private static final VoxelShape SHAPE = Shapes.join(Shapes.block(), box(2, 13, 2, 14, 16, 14), BooleanOp.ONLY_FIRST);
+
     public PondBlock(Properties properties) {
         super(properties);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
     }
 
     @Override

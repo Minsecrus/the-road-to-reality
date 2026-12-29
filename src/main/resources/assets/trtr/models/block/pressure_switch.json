@@ -1,39 +1,303 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "all": "trtr:block/pressure_switch",
-    "particle": "trtr:block/pressure_switch"
+    "dial": "trtr:block/pressure_switch_0",
+    "particle": "trtr:block/pressure_switch_0"
   },
   "elements": [
     {
       "from": [
-        5,
-        5,
-        5
+        6,
+        6,
+        0
       ],
       "to": [
-        11,
-        11,
-        11
+        10,
+        10,
+        2
       ],
       "faces": {
         "north": {
-          "texture": "#all"
-        },
-        "south": {
-          "texture": "#all"
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial",
+          "cullface": "north"
         },
         "east": {
-          "texture": "#all"
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial"
         },
         "west": {
-          "texture": "#all"
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial"
         },
         "up": {
-          "texture": "#all"
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial"
         },
         "down": {
-          "texture": "#all"
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        3,
+        2
+      ],
+      "to": [
+        11,
+        13,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial"
+        },
+        "south": {
+          "uv": [
+            2,
+            0,
+            8,
+            10
+          ],
+          "texture": "#dial"
+        },
+        "east": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        },
+        "west": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        },
+        "up": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        },
+        "down": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        5,
+        2
+      ],
+      "to": [
+        5,
+        11,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial"
+        },
+        "south": {
+          "uv": [
+            0,
+            2,
+            2,
+            8
+          ],
+          "texture": "#dial"
+        },
+        "west": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        },
+        "up": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        },
+        "down": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        5,
+        2
+      ],
+      "to": [
+        13,
+        11,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial"
+        },
+        "south": {
+          "uv": [
+            8,
+            2,
+            10,
+            8
+          ],
+          "texture": "#dial"
+        },
+        "east": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        },
+        "up": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        },
+        "down": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        2
+      ],
+      "to": [
+        5,
+        5,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial"
+        },
+        "south": {
+          "uv": [
+            1,
+            8,
+            2,
+            9
+          ],
+          "texture": "#dial"
+        },
+        "west": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        },
+        "down": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
         }
       }
     },
@@ -41,31 +305,149 @@
       "from": [
         4,
         11,
-        4
+        2
       ],
       "to": [
+        5,
         12,
-        13,
-        12
+        4
       ],
       "faces": {
         "north": {
-          "texture": "#all"
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial"
         },
         "south": {
-          "texture": "#all"
-        },
-        "east": {
-          "texture": "#all"
+          "uv": [
+            1,
+            1,
+            2,
+            2
+          ],
+          "texture": "#dial"
         },
         "west": {
-          "texture": "#all"
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
         },
         "up": {
-          "texture": "#all"
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        4,
+        2
+      ],
+      "to": [
+        12,
+        5,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            9,
+            9
+          ],
+          "texture": "#dial"
+        },
+        "east": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
         },
         "down": {
-          "texture": "#all"
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        }
+      }
+    },
+    {
+      "from": [
+        11,
+        11,
+        2
+      ],
+      "to": [
+        12,
+        12,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10,
+            0,
+            16,
+            6
+          ],
+          "texture": "#dial"
+        },
+        "south": {
+          "uv": [
+            8,
+            1,
+            9,
+            2
+          ],
+          "texture": "#dial"
+        },
+        "east": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
+        },
+        "up": {
+          "uv": [
+            0,
+            10,
+            8,
+            12
+          ],
+          "texture": "#dial"
         }
       }
     }

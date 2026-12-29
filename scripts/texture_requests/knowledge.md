@@ -26,12 +26,11 @@ All 16×16.
 
 | Path | Description |
 |---|---|
-| `trtr:block/assay_bench_top` | Wooden bench top seen from above: a small brass balance in the middle, a crucible and a row of reagent bottles along one edge |
-| `trtr:block/assay_bench_side` | Side of a plain plank bench, 14 px tall: two legs, a shelf with a few bottles and a funnel |
-| `trtr:block/assay_bench_bottom` | Underside of the bench: plain planks with the four leg ends |
 
 ## Not requested
 
 The advancement tree uses existing item icons and vanilla block textures as page backgrounds
 (`minecraft:textures/block/stone.png` and the like); it adds no textures of its own.
 The notebook screen is drawn with flat fills and has no texture.
+
+The assay bench is painted by `scripts/paint_upgrade_world_textures.py`.

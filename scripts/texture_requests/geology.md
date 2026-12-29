@@ -82,3 +82,5 @@
 | `item/lignite.png` | 褐煤：暗褐色带木纹的块 |
 | `item/ore_chunk.png` | 通用矿块的底层：一块灰色碎石，中间留出矿物区域 |
 | `item/ore_chunk_mineral.png` | 通用矿块的矿物层：灰度的斑点和脉纹，游戏里按主矿物着色（客户端着色层 1），其余透明 |
+
+The float stones as items, the top of the peat and the side of the bog iron are painted by `scripts/paint_upgrade_world_textures.py`.

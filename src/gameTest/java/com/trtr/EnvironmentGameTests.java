@@ -608,4 +608,18 @@ public class EnvironmentGameTests {
                 "The reducing pack recipe is untouched");
         helper.succeed();
     }
+
+    @GameTest(template = "empty")
+    public static void pondsAreOpenBasins(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(4, 2, 4);
+        BlockPos absolute = helper.absolutePos(pos);
+        for (var pond : List.of(EnvironmentModule.NEUTRALIZATION_POND.get(), EnvironmentModule.TAILINGS_POND.get())) {
+            helper.setBlock(pos, pond);
+            var shape = helper.getBlockState(pos).getShape(helper.getLevel(), absolute);
+            helper.assertTrue(shape.max(Direction.Axis.Y, 0.5, 0.5) == 13 / 16.0 && shape.max(Direction.Axis.Y, 0.05, 0.5) == 1,
+                    "the liquor stands below the rim of " + pond);
+            helper.assertFalse(helper.getBlockState(pos).canOcclude(), "an open basin must not hide its neighbours");
+        }
+        helper.succeed();
+    }
 }

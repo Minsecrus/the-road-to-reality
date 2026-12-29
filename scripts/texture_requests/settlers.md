@@ -22,11 +22,6 @@
 | 路径 | 画面 |
 |---|---|
 | `trtr:block/flag_pole` | 旗杆与摊位立柱：去皮的浅色原木杆，竖向木纹，可平铺 |
-| `trtr:block/storage_flag` | 仓库旗旗面：土黄色粗布，中间深色箱子记号（旗面只占模型 7×6 像素，按整张 16×16 画，记号居中） |
-| `trtr:block/gather_flag` | 采集旗旗面：草绿色粗布，篮子记号 |
-| `trtr:block/field_flag` | 田旗旗面：麦黄色粗布，麦穗记号 |
-| `trtr:block/forest_flag` | 林旗旗面：深绿色粗布，树记号 |
-| `trtr:block/heap_flag` | 柴堆场旗旗面：炭灰色粗布，橙色火苗记号 |
 | `trtr:block/market_stall_counter` | 集市摊位柜台：横向拼接的旧木板，有木纹和两条深色接缝 |
 | `trtr:block/market_stall_awning` | 集市摊位棚顶：红白相间的宽条纹粗布 |
 
@@ -35,3 +30,5 @@
 | 路径 | 画面 |
 |---|---|
 | `trtr:textures/entity/settler.png` | 居民：64×64，原版玩家皮肤布局（宽臂）。**衣服部分画成浅灰到白的灰度**（渲染时整张乘上居民的衣色，行商是暗红色），所以皮肤和头发也会被染色：脸和手用中性的浅灰，五官用深灰线条；短上衣、长裤、系带的简单轮廓，袖口和下摆有一道较深的边 |
+
+旗面、摊位的正面、檐边和货物由 `scripts/paint_upgrade_world_textures.py` 绘制，分区写在脚本里。

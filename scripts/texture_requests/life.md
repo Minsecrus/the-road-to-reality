@@ -1,6 +1,7 @@
 # Texture requests: life module (docs/020)
 
-Every texture path the models of `scripts/generate_x_life_data.py` reference. None of them exist yet.
+The textures painted by `scripts/paint_life_textures.py` for `scripts/generate_x_life_data.py`. The block models use
+more, painted by `scripts/paint_upgrade_world_textures.py` together with their UV regions.
 All are 16x16. This file is written by the generator; edit the descriptions there.
 
 | Path | Used by | Description |
@@ -76,29 +77,9 @@ All are 16x16. This file is written by the generator; edit the descriptions ther
 | `assets/trtr/textures/item/tallow.png` | item `tallow` (Tallow) | A smooth cream-yellow cake of rendered fat. |
 | `assets/trtr/textures/item/plant_oil.png` | item `plant_oil` (Plant Oil) | A small clay cup of golden-yellow oil. |
 | `assets/trtr/textures/item/raw_oil_lamp.png` | item `raw_oil_lamp` (Unfired Oil Lamp) | A shallow clay saucer with a pinched spout, damp grey-brown. |
+| `assets/trtr/textures/block/meat_rack.png` | block model(s) using `trtr:block/meat_rack` | Peeled pole wood, pale brown with knots; every pole, beam and handle of this module. |
 | `assets/trtr/textures/block/tapped_spruce_log.png` | block model(s) using `trtr:block/tapped_spruce_log` | Spruce log side (match vanilla spruce_log) with a pale V-shaped cut in the bark. |
 | `assets/trtr/textures/block/tapped_spruce_log_ready.png` | block model(s) using `trtr:block/tapped_spruce_log_ready` | The same cut with a bead and a run of amber resin below it. |
-| `assets/trtr/textures/block/quern.png` | block model(s) using `trtr:block/quern` | Rough grey sandstone-like grinding stone surface with a worn, smoother centre. |
-| `assets/trtr/textures/block/bark_box.png` | block model(s) using `trtr:block/bark_box` | Folded brown bark panel with a row of cord stitches along the top edge. |
-| `assets/trtr/textures/block/wicker_basket.png` | block model(s) using `trtr:block/wicker_basket` | Tight over-under basket weave of green-brown withes. |
-| `assets/trtr/textures/block/boiling_pit.png` | block model(s) using `trtr:block/boiling_pit` | Packed earth rim lined with dark stretched hide. |
-| `assets/trtr/textures/block/boiling_pit_water.png` | block model(s) using `trtr:block/boiling_pit_water` | Top view: hide-lined pit filled with still blue-grey water and a few pebbles. |
-| `assets/trtr/textures/block/lean_to.png` | block model(s) using `trtr:block/lean_to` | Thatch of dry grass bundles laid over poles: straw-yellow with darker pole lines. |
-| `assets/trtr/textures/block/grass_bed.png` | block model(s) using `trtr:block/grass_bed` | A flattened mat of dry grass bundles, straw-yellow with green-brown strands. |
-| `assets/trtr/textures/block/meat_rack.png` | block model(s) using `trtr:block/meat_rack` | Peeled pole wood, pale brown with knots; used for the uprights and the crossbar. |
-| `assets/trtr/textures/block/meat_rack_raw.png` | block model(s) using `trtr:block/meat_rack_raw` | Strips of raw red meat hanging side by side. |
-| `assets/trtr/textures/block/meat_rack_dried.png` | block model(s) using `trtr:block/meat_rack_dried` | The same strips dried: dark red-brown and shrunken. |
-| `assets/trtr/textures/block/meat_rack_smoked.png` | block model(s) using `trtr:block/meat_rack_smoked` | The same strips smoked: black-brown with a golden sheen. |
-| `assets/trtr/textures/block/clay_pot.png` | block model(s) using `trtr:block/clay_pot` | Fired orange-red earthenware wall with a sooty lower third. |
-| `assets/trtr/textures/block/brick_oven.png` | block model(s) using `trtr:block/brick_oven` | Red brick masonry with a dark arched oven mouth in the middle. |
-| `assets/trtr/textures/block/brick_oven_lit.png` | block model(s) using `trtr:block/brick_oven_lit` | The same masonry with the oven mouth glowing orange. |
-| `assets/trtr/textures/block/manure_pen.png` | block model(s) using `trtr:block/manure_pen` | Rough wooden trough planks stained dark, with straw and dung showing at the top. |
-| `assets/trtr/textures/block/tanning_pit.png` | block model(s) using `trtr:block/tanning_pit` | Wooden vat staves with two withy hoops; the top shows murky brown liquor. |
-| `assets/trtr/textures/block/hand_loom.png` | block model(s) using `trtr:block/hand_loom` | Pole wood frame; between the poles a field of vertical off-white warp threads. |
-| `assets/trtr/textures/block/oil_press.png` | block model(s) using `trtr:block/oil_press` | Heavy dark timber with wooden wedges driven in and an oily stain running down. |
-| `assets/trtr/textures/block/oil_lamp.png` | block model(s) using `trtr:block/oil_lamp` | Fired clay saucer lamp, orange-red, with a dark unlit wick. |
-| `assets/trtr/textures/block/oil_lamp_lit.png` | block model(s) using `trtr:block/oil_lamp_lit` | The same lamp with a small yellow flame at the spout. |
-| `assets/trtr/textures/block/tallow_candle.png` | block model(s) using `trtr:block/tallow_candle` | A stubby cream-yellow candle with drips and a small flame on top. |
 | `assets/trtr/textures/block/barley_stage0.png` | block model(s) using `trtr:block/barley_stage0` | Crop texture (transparent background), stage 1 of 4 of barley: like wheat but shorter, with long bristly awns; ripe stage straw-yellow. |
 | `assets/trtr/textures/block/barley_stage1.png` | block model(s) using `trtr:block/barley_stage1` | Crop texture (transparent background), stage 2 of 4 of barley: like wheat but shorter, with long bristly awns; ripe stage straw-yellow. |
 | `assets/trtr/textures/block/barley_stage2.png` | block model(s) using `trtr:block/barley_stage2` | Crop texture (transparent background), stage 3 of 4 of barley: like wheat but shorter, with long bristly awns; ripe stage straw-yellow. |

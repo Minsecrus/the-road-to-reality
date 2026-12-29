@@ -1,6 +1,7 @@
 """Settlers module (docs/021 sections 3-5; ADR-015): flags, work tag, charge sheet, coins, market stall,
 value seeds, trader goods, tags, recipes, translations."""
-from trtr_gen import block_item_model, box, drops_self, item_model, lang, shapeless, tag, unlock, write
+from trtr_gen import drops_self, item_model, lang, shapeless, tag, unlock, write
+from world_model_kit import CUTOUT, block_item, block_model, cuboid, facing_state, plane, round_solid
 
 MC = 'minecraft:'
 
@@ -8,29 +9,40 @@ MC = 'minecraft:'
 for name in ['work_tag', 'charge_sheet', 'coin', 'raw_coin_mold', 'coin_mold']:
     item_model(name)
 
-# ---- flags: a pole with a cloth whose texture tells the kinds apart
+# ---- flags: a banner on a crossbar; the cloth's texture tells the kinds apart. FACING is the way the player looked
+# when putting it down, so the cloth hangs on the south side of the pole.
 FLAGS = ['storage_flag', 'gather_flag', 'field_flag', 'forest_flag', 'heap_flag']
-ROTATION = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
+BANNER = [cuboid([7, 0, 7], [9, 15.5, 9], 'pole'), cuboid([6.5, 0, 6.5], [9.5, 1, 9.5], 'pole'), cuboid([6.5, 15, 6.5], [9.5, 16, 9.5], 'pole'),
+          cuboid([1.5, 13, 9], [14.5, 14, 10], 'pole', uv={'side': [0, 0, 1, 13], 'end': [0, 0, 1, 13], 'east': [0, 0, 1, 1], 'west': [0, 0, 1, 1]},
+                 turn={'north': 90, 'south': 90, 'end': 90})]
 for name in FLAGS:
-    write(f'assets/trtr/models/block/{name}.json', {
-        'parent': 'minecraft:block/block',
-        'textures': {'particle': 'trtr:block/flag_pole', 'pole': 'trtr:block/flag_pole', 'cloth': f'trtr:block/{name}'},
-        'elements': [box([7, 0, 7], [9, 16, 9], '#pole'), box([9, 9, 7.5], [16, 15, 8.5], '#cloth')]})
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {
-        f'facing={facing}': {'model': f'trtr:block/{name}', 'y': angle} for facing, angle in ROTATION.items()}})
+    block_model(name, BANNER + [
+        *[cuboid([x, 12.5, 8.9], [x + 1, 14.2, 10.1], 'rope', uv={'all': [0, 0, 1, 2]}) for x in (3, 12)],
+        cuboid([2, 1, 9.3], [14, 14, 9.7], {'north': 'cloth', 'south': 'cloth', 'east': 'cloth', 'west': 'cloth'}, clear=True, uv={
+            'north': [2, 1, 14, 14], 'south': [2, 1, 14, 14], 'east': [13, 2, 14, 13], 'west': [2, 2, 3, 13]})],
+        {'pole': 'flag_pole', 'cloth': name, 'rope': 'wooden_bucket_rope'}, particle='flag_pole', render_type=CUTOUT)
+    facing_state(name)
     item_model(name, texture=f'trtr:item/{name}')
     drops_self(name)
 
-# ---- market stall: a counter under an awning
-write('assets/trtr/models/block/market_stall.json', {
-    'parent': 'minecraft:block/block',
-    'textures': {'particle': 'trtr:block/market_stall_counter', 'counter': 'trtr:block/market_stall_counter',
-                 'awning': 'trtr:block/market_stall_awning', 'post': 'trtr:block/flag_pole'},
-    'elements': [box([0, 0, 0], [16, 9, 16], '#counter'), box([0, 9, 0], [2, 14, 2], '#post'),
-                 box([14, 9, 0], [16, 14, 2], '#post'), box([0, 9, 14], [2, 14, 16], '#post'),
-                 box([14, 9, 14], [16, 14, 16], '#post'), box([0, 14, 0], [16, 16, 16], '#awning')]})
-write('assets/trtr/blockstates/market_stall.json', {'variants': {'': {'model': 'trtr:block/market_stall'}}})
-block_item_model('market_stall')
+# ---- market stall: a counter with goods and a price board in front (north), under a stepped, scalloped awning
+# The stripes run front to back, so the north faces are mirrored to carry on those of the top.
+STRIPE_UV = {'north': [16, 0, 0, 1], 'south': [0, 0, 16, 1]}
+VALANCE = {'north': [16, 0, 0, 4], 'south': [0, 0, 16, 4]}
+block_model('market_stall', [
+    cuboid([0, 0, 1], [16, 9, 15], {'north': 'front', 'side': 'counter', 'down': 'counter'}), cuboid([0, 9, 0], [16, 10, 16], 'counter'),
+    *[cuboid([x, 10, 0], [x + 1, 13, 1], 'post') for x in (0, 15)], *[cuboid([x, 10, 15], [x + 1, 15, 16], 'post') for x in (0, 15)],
+    *[cuboid([0, 13 + i, 5 * i], [16, 14 + i, 5 * i + 6], 'awning', uv=STRIPE_UV) for i in range(3)],
+    plane([0, 10.2, 0.01], [16, 14, 0.01], 'valance', uv=VALANCE), plane([0, 12.2, 15.99], [16, 16, 15.99], 'valance', uv=VALANCE),
+    cuboid([1.5, 10, 3], [6.5, 11.5, 8], {'side': 'goods', 'up': 'goods'}, uv={'side': [0, 8, 8, 11], 'up': [0, 0, 8, 8]}),
+    cuboid([2.5, 11.5, 4], [4, 12.2, 5.5], 'goods', uv={'all': [0, 0, 2, 2]}), cuboid([4.2, 11.5, 5.5], [5.7, 12.2, 7], 'goods', uv={'all': [4, 4, 6, 6]}),
+    *round_solid(7.5, 10.5, 10, 12, 'goods', cut=1, z0=4, uv={'all': [8, 0, 15, 6]}), cuboid([8.2, 12, 4.7], [9.8, 12.7, 6.3], 'goods', uv={'all': [9, 1, 11, 3]}),
+    cuboid([11.5, 10, 2.5], [13.2, 11.7, 9], 'goods', uv={'side': [8, 8, 16, 11], 'end': [8, 13, 16, 16], 'north': [8, 8, 13, 13], 'south': [8, 8, 13, 13]}),
+    cuboid([13.4, 10, 3], [15.1, 11.7, 9.5], 'goods', uv={'side': [8, 12, 16, 15], 'end': [8, 13, 16, 16], 'north': [8, 8, 13, 13], 'south': [8, 8, 13, 13]})],
+    {'counter': 'market_stall_counter', 'front': 'market_stall_front', 'awning': 'market_stall_awning', 'valance': 'market_stall_valance',
+     'post': 'flag_pole', 'goods': 'market_stall_goods'}, particle='market_stall_counter', render_type=CUTOUT)
+facing_state('market_stall')
+block_item('market_stall')
 drops_self('market_stall')
 
 # ---- recipes: every one contains a work tag (or a mold blank), so none can collide with another module's

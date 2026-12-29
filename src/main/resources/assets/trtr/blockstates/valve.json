@@ -1,7 +1,234 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/valve"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/valve_body"
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "north": "true"
+          },
+          {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "up": "false",
+            "down": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "trtr:block/cast_iron_pipe_arm"
+      }
+    },
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "trtr:block/cast_iron_pipe_arm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "OR": [
+          {
+            "south": "true"
+          },
+          {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "up": "false",
+            "down": "false"
+          }
+        ]
+      },
+      "apply": {
+        "model": "trtr:block/cast_iron_pipe_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "trtr:block/cast_iron_pipe_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "trtr:block/cast_iron_pipe_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "trtr:block/cast_iron_pipe_arm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/valve_closed",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/valve_closed"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "true",
+        "east": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/valve_closed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/valve_closed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/valve_closed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "true",
+        "down": "false",
+        "open": "false"
+      },
+      "apply": {
+        "model": "trtr:block/valve_closed",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "up": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/valve_open",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/valve_open"
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "true",
+        "east": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/valve_open",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "true",
+        "east": "true",
+        "south": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/valve_open",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/valve_open",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "north": "true",
+        "east": "true",
+        "south": "true",
+        "west": "true",
+        "down": "false",
+        "open": "true"
+      },
+      "apply": {
+        "model": "trtr:block/valve_open",
+        "x": 90
+      }
     }
-  }
+  ]
 }

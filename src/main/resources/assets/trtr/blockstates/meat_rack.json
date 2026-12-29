@@ -1,28 +1,124 @@
 {
   "variants": {
-    "stage=0,smoked=true": {
+    "facing=north,stage=0,smoked=true": {
       "model": "trtr:block/meat_rack"
     },
-    "stage=0,smoked=false": {
+    "facing=north,stage=0,smoked=false": {
       "model": "trtr:block/meat_rack"
     },
-    "stage=1,smoked=true": {
+    "facing=north,stage=1,smoked=true": {
       "model": "trtr:block/meat_rack_raw"
     },
-    "stage=1,smoked=false": {
+    "facing=north,stage=1,smoked=false": {
       "model": "trtr:block/meat_rack_raw"
     },
-    "stage=2,smoked=true": {
-      "model": "trtr:block/meat_rack_raw"
+    "facing=north,stage=2,smoked=true": {
+      "model": "trtr:block/meat_rack_half"
     },
-    "stage=2,smoked=false": {
-      "model": "trtr:block/meat_rack_raw"
+    "facing=north,stage=2,smoked=false": {
+      "model": "trtr:block/meat_rack_half"
     },
-    "stage=3,smoked=true": {
+    "facing=north,stage=3,smoked=true": {
       "model": "trtr:block/meat_rack_smoked"
     },
-    "stage=3,smoked=false": {
+    "facing=north,stage=3,smoked=false": {
       "model": "trtr:block/meat_rack_dried"
+    },
+    "facing=east,stage=0,smoked=true": {
+      "model": "trtr:block/meat_rack",
+      "y": 90
+    },
+    "facing=east,stage=0,smoked=false": {
+      "model": "trtr:block/meat_rack",
+      "y": 90
+    },
+    "facing=east,stage=1,smoked=true": {
+      "model": "trtr:block/meat_rack_raw",
+      "y": 90
+    },
+    "facing=east,stage=1,smoked=false": {
+      "model": "trtr:block/meat_rack_raw",
+      "y": 90
+    },
+    "facing=east,stage=2,smoked=true": {
+      "model": "trtr:block/meat_rack_half",
+      "y": 90
+    },
+    "facing=east,stage=2,smoked=false": {
+      "model": "trtr:block/meat_rack_half",
+      "y": 90
+    },
+    "facing=east,stage=3,smoked=true": {
+      "model": "trtr:block/meat_rack_smoked",
+      "y": 90
+    },
+    "facing=east,stage=3,smoked=false": {
+      "model": "trtr:block/meat_rack_dried",
+      "y": 90
+    },
+    "facing=south,stage=0,smoked=true": {
+      "model": "trtr:block/meat_rack",
+      "y": 180
+    },
+    "facing=south,stage=0,smoked=false": {
+      "model": "trtr:block/meat_rack",
+      "y": 180
+    },
+    "facing=south,stage=1,smoked=true": {
+      "model": "trtr:block/meat_rack_raw",
+      "y": 180
+    },
+    "facing=south,stage=1,smoked=false": {
+      "model": "trtr:block/meat_rack_raw",
+      "y": 180
+    },
+    "facing=south,stage=2,smoked=true": {
+      "model": "trtr:block/meat_rack_half",
+      "y": 180
+    },
+    "facing=south,stage=2,smoked=false": {
+      "model": "trtr:block/meat_rack_half",
+      "y": 180
+    },
+    "facing=south,stage=3,smoked=true": {
+      "model": "trtr:block/meat_rack_smoked",
+      "y": 180
+    },
+    "facing=south,stage=3,smoked=false": {
+      "model": "trtr:block/meat_rack_dried",
+      "y": 180
+    },
+    "facing=west,stage=0,smoked=true": {
+      "model": "trtr:block/meat_rack",
+      "y": 270
+    },
+    "facing=west,stage=0,smoked=false": {
+      "model": "trtr:block/meat_rack",
+      "y": 270
+    },
+    "facing=west,stage=1,smoked=true": {
+      "model": "trtr:block/meat_rack_raw",
+      "y": 270
+    },
+    "facing=west,stage=1,smoked=false": {
+      "model": "trtr:block/meat_rack_raw",
+      "y": 270
+    },
+    "facing=west,stage=2,smoked=true": {
+      "model": "trtr:block/meat_rack_half",
+      "y": 270
+    },
+    "facing=west,stage=2,smoked=false": {
+      "model": "trtr:block/meat_rack_half",
+      "y": 270
+    },
+    "facing=west,stage=3,smoked=true": {
+      "model": "trtr:block/meat_rack_smoked",
+      "y": 270
+    },
+    "facing=west,stage=3,smoked=false": {
+      "model": "trtr:block/meat_rack_dried",
+      "y": 270
     }
   }
 }

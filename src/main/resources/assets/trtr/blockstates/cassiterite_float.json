@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "trtr:block/cassiterite_float"
-    }
+    "": [
+      {
+        "model": "trtr:block/cassiterite_float"
+      },
+      {
+        "model": "trtr:block/cassiterite_float",
+        "y": 90
+      },
+      {
+        "model": "trtr:block/cassiterite_float",
+        "y": 180
+      },
+      {
+        "model": "trtr:block/cassiterite_float",
+        "y": 270
+      }
+    ]
   }
 }

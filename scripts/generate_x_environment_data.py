@@ -1,6 +1,7 @@
 """Environment module (docs/018 pollution and environment, docs/015 consequences): treatment ponds, waste blocks,
 waste-utilisation recipes, pollution tags, translations."""
 from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, tag, unlock, write
+from world_model_kit import block_item, block_model, cuboid, one_state, ring
 
 
 def cube(name, textures=None):
@@ -16,12 +17,22 @@ def cube(name, textures=None):
 
 
 # ---- blocks
-POND_SIDES = {'side': 'pond_side', 'bottom': 'pond_bottom'}
-cube('neutralization_pond', {**POND_SIDES, 'top': 'neutralization_pond_top'})
-cube('tailings_pond', {**POND_SIDES, 'top': 'tailings_pond_top'})
-cube('sulfide_waste')
+# Ponds are brick basins: the liquor stands 3 px below the rim (the *_top textures carry both).
+BASIN = ring(0, 0, 16, 16, 0, 16, 2)
+SURFACE = cuboid([2, 0, 2], [14, 13, 14], {'up': 'top', 'down': 'bottom'})
+block_model('neutralization_pond', BASIN + [SURFACE, *[cuboid(a, b, 'lime') for a, b in [  # lime tipped into a corner
+    ([8, 12, 8], [14, 14, 14]), ([10, 14, 9.5], [14, 15, 14]), ([11.5, 15, 11], [14, 15.7, 14])]]],
+            {'side': 'pond_side', 'bottom': 'pond_bottom', 'inner': 'pond_inner', 'top': 'neutralization_pond_top', 'lime': 'neutralization_pond_lime'})
+block_model('tailings_pond', BASIN + [cuboid([2, 0, 2], [14, 12.5, 14], {'up': 'water', 'down': 'bottom'}), *[  # a beach of settled mud
+    cuboid(a, b, 'top') for a, b in [([2, 12, 2], [9, 14, 14]), ([9, 12, 2], [12, 13.2, 9]), ([2, 14, 2], [6, 14.8, 8])]]],
+            {'side': 'pond_side', 'bottom': 'pond_bottom', 'inner': 'pond_inner', 'top': 'tailings_pond_top', 'water': 'tailings_pond_water'})
+for name in ['neutralization_pond', 'tailings_pond']:
+    one_state(name)
+    block_item(name)
+    drops_self(name)
+cube('sulfide_waste', {'side': 'sulfide_waste', 'bottom': 'sulfide_waste', 'top': 'sulfide_waste_top'})
 cube('slag_bricks')
-cube('slag_paving')
+cube('slag_paving', {'side': 'slag_paving_side', 'bottom': 'slag_paving_side', 'top': 'slag_paving'})
 tag('block', 'mineable/pickaxe', ['trtr:neutralization_pond', 'trtr:tailings_pond', 'trtr:slag_bricks'], 'minecraft')
 tag('block', 'mineable/shovel', ['trtr:sulfide_waste', 'trtr:slag_paving'], 'minecraft')
 

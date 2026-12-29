@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "plank": "trtr:block/wooden_trough",
+    "wet": "trtr:block/wooden_trough_inner",
+    "particle": "trtr:block/wooden_trough"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        3
+      ],
+      "to": [
+        12,
+        10,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            6,
+            12,
+            12
+          ],
+          "texture": "#plank"
+        },
+        "south": {
+          "uv": [
+            4,
+            6,
+            12,
+            12
+          ],
+          "texture": "#wet"
+        },
+        "east": {
+          "uv": [
+            12,
+            6,
+            13,
+            12
+          ],
+          "texture": "#plank"
+        },
+        "west": {
+          "uv": [
+            3,
+            6,
+            4,
+            12
+          ],
+          "texture": "#plank"
+        },
+        "up": {
+          "uv": [
+            4,
+            3,
+            12,
+            4
+          ],
+          "texture": "#plank"
+        },
+        "down": {
+          "uv": [
+            4,
+            12,
+            12,
+            13
+          ],
+          "texture": "#plank"
+        }
+      }
+    }
+  ]
+}

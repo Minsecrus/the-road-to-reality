@@ -235,6 +235,16 @@ int Atmosphere.afflict(level, player)          // 对一个玩家结算一次毒
 
 执行器是 `redstone_valve` 和泵的红石驱动。
 
+## 外观用的方块状态
+
+都只影响模型和轮廓，流动规则不看它们。
+
+- 管、木槽、阀门、气管：六个布尔属性 `north/south/east/west/up/down`（`ConnectedBlock`），放下时和邻居变化时重算。
+  液路接管、槽、阀、容器和泵的两端；气路接气管、烟道、竖直方向的烟囱、容器、储气柜、`GasReceiver`、`Atmosphere.GasAcceptor`，以及标签
+  `trtr:gas_outlets` 里的设备。用 `setBlock` 直接放管子时自己的属性不会重算，要再调 `Block.updateFromNeighbourShapes`。
+- 甑 `facing`：鹤嘴的朝向，旁边有冷凝器就对着它。烟道 `facing`：清灰门的朝向。
+- 传感器的指针、浮球、比重计按 `power` 分三档显示：0、1～7、8～15。
+
 ## 没做的
 
 - 自由砌筑的铅槽、储罐（018 表里"砌筑，每格 1000"）：现在是固定 1 格的方块。
@@ -243,5 +253,5 @@ int Atmosphere.afflict(level, player)          // 对一个玩家结算一次毒
 - 气体设备的耐蚀（表里的湿氯、干氯两列有数据，没有设备去查它）。
 - 露天气体的风向偏移；空气状态存档。
 - NO₂ 的迟发伤害、HF、氢气爆鸣等其余危险物。
-- 容器的液位、颜色渲染（没有客户端渲染器）；贴图见 `scripts/texture_requests/fluids.md`。
+- 容器的液位、颜色渲染（没有客户端渲染器，液量也不同步到客户端）；贴图见 `scripts/texture_requests/fluids.md`。
 - 物品形态的溶液不随时间冷却。

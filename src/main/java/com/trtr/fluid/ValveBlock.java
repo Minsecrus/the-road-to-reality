@@ -1,6 +1,7 @@
 package com.trtr.fluid;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
@@ -8,6 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -15,28 +17,33 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** 阀门（docs/018）：手动的右键开关；红石的有信号才开。关着时管路在这里断开。 */
-public class ValveBlock extends Block {
+public class ValveBlock extends ConnectedBlock {
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
+
+    /** 手轮（红石阀是执行器）装在第一个没接管的面上，从顶面数起；方块状态文件里的顺序与此相同。 */
+    private static final Direction[] CONTROL = {Direction.UP, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.DOWN};
 
     private final boolean redstone;
 
     public ValveBlock(Properties properties, boolean redstone) {
-        super(properties);
+        super(properties, box(4, 4, 4, 12, 12, 12), side -> arm(side, 4));
         this.redstone = redstone;
-        registerDefaultState(stateDefinition.any().setValue(OPEN, false));
+        registerDefaultState(defaultBlockState().setValue(OPEN, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(OPEN);
     }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(OPEN, redstone && context.getLevel().hasNeighborSignal(context.getClickedPos()));
+        return super.getStateForPlacement(context).setValue(OPEN, redstone && context.getLevel().hasNeighborSignal(context.getClickedPos()));
     }
 
     @Override
@@ -63,6 +70,17 @@ public class ValveBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return PipeBlock.SHAPE;
+        VoxelShape shape = super.getShape(state, level, pos, context);
+        for (Direction side : CONTROL) {
+            if (!state.getValue(SIDES.get(side))) {
+                return Shapes.or(shape, arm(side, 4));
+            }
+        }
+        return shape;
+    }
+
+    @Override
+    protected boolean connects(LevelAccessor level, BlockPos neighbourPos, BlockState neighbour, Direction side) {
+        return PipeBlock.carriesLiquid(neighbour, side);
     }
 }

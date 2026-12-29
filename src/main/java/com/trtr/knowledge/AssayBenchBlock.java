@@ -4,6 +4,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.life.FacingBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -15,30 +16,20 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 
 /**
  * 化验台（docs/022 化验）：手持带成分的物品右键，消耗背包里的一份试剂，给出化验单，
  * 并把手里这一叠标为已化验，此后提示直接显示完整成分。化验过的物质，笔记本里显示化学式。
  */
-public class AssayBenchBlock extends Block {
+public class AssayBenchBlock extends FacingBlock {
     public enum Result { ASSAYED, NO_SAMPLE, ALREADY_ASSAYED, NO_REAGENT }
 
-    private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 14, 16);
-
     public AssayBenchBlock(Properties properties) {
-        super(properties);
-    }
-
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        super(properties, Shapes.or(box(0, 0, 0, 16, 11, 16), box(0.5, 11, 8, 15.5, 15, 14))); // the table; balance and bottles
     }
 
     private static int reagentSlot(Inventory inventory) {

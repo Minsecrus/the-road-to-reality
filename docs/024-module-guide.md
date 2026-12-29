@@ -202,6 +202,8 @@ public final class BronzeModule {
 | 新作物的养分需求 | `CropNeeds.register(方块 id, SoilRules.needs(...))` |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
 | 从气管收气的设备 | 方块实体实现 `fluid.GasReceiver`；`Atmosphere.release` 沿气路经过时交给它（合成模块追加） |
+| 往气管放气的设备：让旁边的气管画出接头 | 方块标签 `trtr:gas_outlets`（流体模块）；收气的设备不用加。只影响外观 |
+| 有正面的方块：朝向玩家、轮廓跟着转 | 继承 `life.FacingBlock(属性, 朝北时的轮廓)` |
 | 往别的设备送气 | `synthesis.GasRouting.send(方块实体, 出口方向, 气体)`（合成模块） |
 | 容器里的新水溶液反应 | `FluidReactions.AQUEOUS.register(反应)`，在模块 `init` 里调用（合成模块的做法见 `SynthesisReactions.installAqueous`） |
 | 把钢水交给钢包合金化、浇锭 | `synthesis.LadleBlockEntity.pour(金属, K)`；合金钢的性能查 `chem.AlloySteel` |

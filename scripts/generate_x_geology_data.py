@@ -2,7 +2,8 @@
 import gzip
 import struct
 
-from trtr_gen import ROOT, block_item_model, block_loot, box, drops_self, item_model, lang, pool, tag, write
+from trtr_gen import ROOT, block_item_model, block_loot, drops_self, item_model, lang, pool, tag, write
+from world_model_kit import block_model, cuboid
 
 GRADES = ['poor', 'medium', 'rich']
 
@@ -64,14 +65,29 @@ for name in GRADED_ORES:
     write(f'assets/trtr/blockstates/{name}.json', {'variants': {
         f'grade={grade}': {'model': f'trtr:block/{name}_{grade}'} for grade in GRADES}})
     block_item_model(name, f'{name}_medium')
-stones = [([5, 0, 5], [11, 2, 11]), ([10, 0, 3], [13, 1, 7]), ([2, 0, 9], [6, 1, 13])]
+# The two soft crusts at the surface look different from above: moss on the peat, mud under the bog iron.
+for name, textures in {'peat': {'top': 'peat_top', 'side': 'peat', 'bottom': 'peat'},
+                       'bog_iron': {'top': 'bog_iron', 'side': 'bog_iron_side', 'bottom': 'bog_iron_side'}}.items():
+    write(f'assets/trtr/models/block/{name}.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+        key: f'trtr:block/{value}' for key, value in textures.items()}})
+# Float stones: one lump in two tiers with a few chips round it, turned four ways at random.
+BOULDER = ('y', 22.5, [8, 0, 8])
+stones = [([4.5, 0, 5.5], [10.5, 3, 11], BOULDER), ([5.5, 3, 6.5], [9.5, 4.5, 10], BOULDER), ([10.5, 0, 6.5], [13, 2, 10], BOULDER),
+          ([10, 0, 2.5], [13, 1.5, 5.5], None), ([2, 0, 11], [5, 1, 13.5], ('y', -22.5, [3.5, 0, 12])), ([2.5, 0, 4], [4.5, 1.5, 6], None)]
+
+
+def lump(a, b, turn):
+    """Every face shows part of the whole stone painted at 4,5 - 11,11 of the tile, never the ground round it."""
+    w, h, d = (b[i] - a[i] for i in range(3))
+    return cuboid(a, b, 'stone', rotation=turn, uv={'up': [5, 5, 5 + w, 5 + d], 'down': [5, 5, 5 + w, 5 + d], 'north': [5, 6, 5 + w, 6 + h],
+                                                    'south': [5, 7, 5 + w, 7 + h], 'east': [5, 6, 5 + d, 6 + h], 'west': [5, 7, 5 + d, 7 + h]})
+
+
 for name in FLOATS:
-    write(f'assets/trtr/models/block/{name}.json', {
-        'parent': 'minecraft:block/block', 'ambientocclusion': False,
-        'textures': {'particle': f'trtr:block/{name}', 'stone': f'trtr:block/{name}'},
-        'elements': [box(start, end, '#stone', cull=['down']) for start, end in stones]})
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
-    item_model(name, 'trtr:item/ore_chunk')
+    block_model(name, [lump(*stone) for stone in stones], {'stone': name})
+    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': [
+        {'model': f'trtr:block/{name}', **({'y': angle} if angle else {})} for angle in (0, 90, 180, 270)]}})
+    item_model(name)
 for name in PLANTS:
     write(f'assets/trtr/models/block/{name}.json', {'parent': 'minecraft:block/cross', 'render_type': 'minecraft:cutout',
                                                     'textures': {'cross': f'trtr:block/{name}'}})

@@ -1522,56 +1522,6 @@ SPRUCE_RUN = art(
 # Blocks: stone, bark and basketry
 # ---------------------------------------------------------------------------
 
-def quern() -> Image.Image:
-    shades = {**STONE, **pal(S=(206, 201, 190), T=(178, 172, 161), x=(44, 40, 35))}
-    img = mottle(shades, "t", "quern", (("o", 16, 2, 1), ("s", 10, 2, 1), ("n", 14, 1, 1), ("o", 12, 1, 2), ("n", 5, 2, 1)))
-    px = img.load()
-    for y in range(16):
-        for x in range(16):
-            r = math.hypot(x - 7.5, y - 7.5)
-            if r < 1:
-                px[x, y] = shades["x"]
-            elif r < 1.7:
-                px[x, y] = shades["n"]
-            elif r < 4.6:
-                px[x, y] = shades["S" if (x + y) < 13 else "T"]
-            elif r < 5.6:
-                px[x, y] = shades["o" if (x + y) < 15 else "s"]
-    return img
-
-
-BARK_BOX = art(
-    "2232222322223222",
-    "3223332232222332",
-    "2222223222332222",
-    "2332222223222223",
-    "2222332222222322",
-    "4444444444444444",
-    "1111111111111111",
-    "2cC22cC22cC22cC2",
-    "2cC22cC22cC22cC2",
-    "3333333333333333",
-    "2232122221223212",
-    "1222223222222223",
-    "2233222221332222",
-    "2212222322222212",
-    "3222212223322222",
-    "4334443344433444",
-)
-
-
-def wicker_basket() -> Image.Image:
-    img = Image.new("RGBA", (16, 16), WITHE["5"])
-    upper, lower = "12112234", "23323345"
-    px = img.load()
-    for band in range(8):
-        shift = 4 if band % 2 else 0
-        for x in range(16):
-            i = (x + shift) % 8
-            px[x, band * 2] = WITHE[upper[i]]
-            px[x, band * 2 + 1] = WITHE[lower[i]]
-    return img
-
 
 EARTH = pal(_1=(158, 122, 86), _2=(130, 97, 66), _3=(104, 75, 50), _4=(76, 53, 36),
             p=(166, 160, 150), P=(120, 114, 106),
@@ -1580,108 +1530,9 @@ EARTH = pal(_1=(158, 122, 86), _2=(130, 97, 66), _3=(104, 75, 50), _4=(76, 53, 3
             g=(134, 138, 138), G=(98, 102, 106))
 
 
-def pit(filled: bool) -> Image.Image:
-    img = mottle(EARTH, "2", "pit", (("3", 16, 2, 1), ("1", 13, 2, 1), ("4", 8, 1, 1), ("3", 8, 1, 2)))
-    stamp(img, EARTH, art(
-        "................",
-        "...pP...........",
-        "..hhhhhhhhhhhh..",
-        "..hDDDDDDDDDDh..",
-        "..hDEEEEEEEEFh..",
-        "..hDEEEEEEEFFh..",
-        "..hDEEFEEEEFfh..",
-        "..hDEEEEEFEFfh..",
-        "..hDEEEEEEEFfh..",
-        "..hDEFFFFFFffh..",
-        "..hDFFffffffff..",
-        "..hfhhhhhhhhfh..",
-        "...F4F44F44F4...",
-        "............pP..",
-        "..pP............",
-        "................",
-    ), 0, 0)
-    if filled:
-        stamp(img, EARTH, art(
-            "................",
-            "................",
-            "................",
-            "...zzzzzzzzzz...",
-            "...zvvvvvvvvW...",
-            "...zvllvvWWWW...",
-            "...zvvWWWgGWW...",
-            "...zvWWWgGGWW...",
-            "...zWgGWWWWllW..".replace("W..", "..."),
-            "...zWGGWWllWW...",
-            "...WWWWWWWgGw...",
-            "................",
-            "................",
-            "................",
-            "................",
-            "................",
-        ), 0, 0)
-    return img
-
-
 # ---------------------------------------------------------------------------
 # Blocks: grass and poles
 # ---------------------------------------------------------------------------
-
-def lean_to() -> Image.Image:
-    """Three ragged thatch courses; columns 14..1 are the pole, which is all the posts show."""
-    rng = random.Random("thatch")
-    img = Image.new("RGBA", (16, 16), GRASS["g"])
-    px = img.load()
-    for top, height in ((0, 5), (5, 5), (10, 6)):
-        for x in range(16):
-            tone = rng.choice("aagggee")
-            drop = rng.choice((0, 0, 1))
-            for i in range(height):
-                y = top + i
-                if i < 1:
-                    key = "d"
-                elif i == 1:
-                    key = "e" if tone != "a" else "g"
-                elif i == height - 1 and drop:
-                    key = "d"
-                else:
-                    key = tone
-                px[x, y] = GRASS[key]
-    pole = pal(a=(150, 110, 68), b=(120, 84, 50), c=(88, 60, 36), d=(60, 41, 26), r=(206, 182, 124), R=(142, 112, 66))
-    for y in range(16):
-        knot = y in (6, 13)
-        for x, key in ((14, "b"), (15, "a"), (0, "b"), (1, "c")):
-            px[x, y] = pole["d" if knot and x in (15, 0) else key]
-    for y in (1, 2):
-        for x, key in ((14, "r"), (15, "r"), (0, "R"), (1, "R")):
-            px[x, y] = pole[key]
-    for x in range(2, 14):
-        px[x, 7] = pole["b" if x % 5 else "a"]
-        px[x, 8] = pole["d"]
-    return img
-
-
-def grass_bed() -> Image.Image:
-    """Four flattened bundles lying side by side, tied with twisted grass."""
-    rng = random.Random("bed")
-    straw = {**GRASS, **pal(v=(150, 146, 66), V=(112, 108, 50), s=(94, 68, 30))}
-    img = Image.new("RGBA", (16, 16), straw["g"])
-    px = img.load()
-    for bundle in range(4):
-        y0 = bundle * 4
-        for i, tones in enumerate(("aaag", "ggav", "gegV", "eded")):
-            x = rng.randrange(4)
-            end = x + 16
-            while x < end:
-                length = rng.randint(2, 5)
-                key = rng.choice(tones)
-                for dx in range(length):
-                    px[(x + dx) % 16, y0 + i] = straw[key]
-                x += length
-        tie = 3 if bundle % 2 else 11
-        for i, key in enumerate("rrRs"):
-            px[tie, y0 + i] = straw[key]
-            px[tie + 1, y0 + i] = straw["R" if i < 3 else "s"]
-    return img
 
 
 PEELED = pal(a=(214, 178, 130), b=(188, 150, 104), c=(158, 121, 80), d=(120, 88, 56), e=(84, 59, 38))
@@ -1703,278 +1554,41 @@ MEAT_RACK = art(
     "cabcadecbabbcade",
     "abbcabdbcacbcabd",
 )
-# Strips fill columns 3-12 (all the model shows), rows 3-11; dark gaps between.
-MEAT_STRIPS = art(
-    "g1233g1223g1233g",
-    "g1233g1223g1233g",
-    "g1233g1223g1233g",
-    "g1123g1223g1223g",
-    "g1223g1123g1f23g",
-    "g1f23g1223g1233g",
-    "g1f33g1233g1123g",
-    "g1223g1f23g1223g",
-    "g1123g1f33g12f3g",
-    "g1233g1223g12f3g",
-    "g2233g1123g1233g",
-    "g.23.g2233g2233g",
-    "g....g.23.g.23.g",
-    "ggggggggggggg ggg".replace(" ", ""),
-    "gggggggggggggggg",
-    "gggggggggggggggg",
-)
-DRIED_STRIPS = art(
-    "g.123gg123gg123g",
-    "g.123gg123gg123g",
-    "gg223gg123g.123g",
-    "gg123g.123g.13gg",
-    "gg13ggg223g.123g",
-    "gg123gg13gg.123g",
-    "g.123gg123gg223g",
-    "g.12ggg123gg13gg",
-    "gg123g.12ggg123g",
-    "gg123g.123gg123g",
-    "gg23ggg123g.123g",
-    "ggg3ggg23ggg23gg",
-    "gggggggg3gggg3gg",
-    "gggggggggggggggg",
-    "gggggggggggggggg",
-    "gggggggggggggggg",
-)
-
-
-def strips(lines: tuple[str, ...], palette: Palette) -> Image.Image:
-    img = Image.new("RGBA", (16, 16), palette["g"])
-    stamp(img, palette, lines, 0, 0)
-    return img
 
 
 # ---------------------------------------------------------------------------
 # Blocks: pots, ovens, vats
 # ---------------------------------------------------------------------------
 
-def clay_pot() -> Image.Image:
-    shades = {**FIRED_CLAY, **pal(s=(112, 58, 40), S=(74, 42, 33), t=(46, 31, 28), T=(30, 22, 22))}
-    img = mottle(shades, "b", "claypot", (("a", 9, 3, 1), ("c", 9, 3, 1), ("y", 8, 2, 1)))
-    px = img.load()
-    for x in range(16):
-        px[x, 4] = shades["a"]
-        px[x, 5] = shades["a" if x % 7 else "b"]
-        px[x, 6] = shades["d"]
-        px[x, 7] = shades["c"]
-    stamp(img, shades, (
-        "...s......s.....",
-        "s.sSs..s.sSs..s.",
-        "SsSSSssSsSSSssSs",
-        "SStSSSSStSSStSSS",
-        "tStttSttttStttSt",
-        "tTtttTttTttttTtt",
-    ), 0, 10)
-    return img
-
 
 OVEN = pal(a=(222, 128, 84), b=(194, 98, 62), c=(152, 70, 46), m=(72, 55, 46),
            K=(18, 13, 12), J=(32, 22, 19), I=(56, 36, 28))
-OVEN_ARCH = art(
-    "................",
-    "................",
-    "....mmmmmmmm....",
-    "...mabmabmabm...",
-    "..mabcmbcmbccm..",
-    "..mbcmmmmmmbcm..",
-    "..mmmKKKKKKmmm..",
-    ".mabmKKKKKKmabm.",
-    ".mbcmKKKKKKmbcm.",
-    ".mmmmKKKKKKmmmm.",
-    ".mabmKKKKKKmabm.",
-    ".mbcmJKKKKJmbcm.",
-    ".mmmmIJJIJImmmm.",
-    ".maaaaabbbbbbcm.",
-    ".mbcccccccccccm.",
-    ".mmmmmmmmmmmmmm.",
-)
 OVEN_GLOW = pal(r=(150, 40, 16), R=(206, 72, 20), o=(244, 122, 30), O=(255, 168, 54), y=(255, 214, 100),
                 Y=(255, 244, 176), g=(232, 146, 86), G=(248, 178, 108))
-OVEN_FIRE = art(
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    ".....rrrrrr.....",
-    "....rRRooRRr....",
-    "....rRooOORr....",
-    "....RooOyOoR....",
-    "....RoOyyOoR....",
-    "....oOyYYyOo....",
-    "....oOyYYYyo....",
-    "....oyOyYOyo....",
-    "...GGGGGGGgg....",
-    "................",
-    "................",
-)
 
 TROUGH = {**pal(a=(132, 100, 68), b=(106, 78, 52), c=(82, 59, 39), d=(58, 41, 28), e=(38, 27, 20),
                 _1=(120, 86, 52), _2=(92, 64, 38), _3=(68, 46, 28), _4=(48, 32, 21)),
           "s": GRASS["a"], "S": GRASS["e"]}
-MANURE_PEN = art(
-    "eeeeeeeeeeeeeeee",
-    "aabaaaabaaabaaaa",
-    "bd4443444344443b",
-    "bd3s2322332sS23b",
-    "bd2Ss12232s2323b",
-    "bd23Ss2sS3S2s23b",
-    "bd3223123322Ss3b",
-    "bdsS2322s3123s3b",
-    "bd3Ss23Ss2sS233b",
-    "bd232s23Ss23sS3b",
-    "aabaaaasaaabsaaa",
-    "bbbcbSbbbcbSbbcb",
-    "bcbbbbcccbbbbbbb",
-    "eeedeeeeeedeeeee",
-    "abbbacbbbbabbbba",
-    "bcccbbbccbbbccbb",
-)
 
 VAT = {**pal(a=(178, 134, 86), b=(150, 108, 66), c=(118, 82, 48), d=(76, 51, 31),
              l=(126, 84, 46), m=(94, 58, 30), n=(68, 40, 22), o=(46, 27, 17), h=(168, 124, 76)),
        "x": WITHE["1"], "X": WITHE["2"], "y": WITHE["3"], "Y": WITHE["4"]}
 
 
-def tanning_pit() -> Image.Image:
-    """Rows 0-5: liquor inside the rim. Rows 6-15: the stave wall the sides show."""
-    img = Image.new("RGBA", (16, 16), VAT["b"])
-    px = img.load()
-    for y in range(6, 16):
-        for x in range(16):
-            px[x, y] = VAT["abcd"[x % 4]]
-    for x, y in ((1, 7), (5, 11), (9, 8), (13, 12), (6, 15), (10, 11), (2, 12), (14, 7)):
-        px[x, y] = VAT["c"]
-    for y in (8, 13):
-        for x in range(16):
-            px[x, y] = VAT["xXyx"[x % 4]]
-            px[x, y + 1] = VAT["yYXy"[x % 4]]
-    stamp(img, VAT, (
-        "aabaaabaaabaaaba",
-        "annnnnnnnnnnnnnd",
-        "anmmmlhlmmmmmmnd",
-        "anmlmmmmmmhllmnd",
-        "aommmmlmmmmmmmnd",
-        "bdddddddddddddd" + "d",
-    ), 0, 0)
-    return img
-
-
-def hand_loom() -> Image.Image:
-    """Columns 0-1, 14-15 and rows 0-1 are the frame; the rest is the warp with cloth begun at the foot."""
-    shades = {**PEELED, **{k: CLOTH[k] for k in "12345"}, "x": (74, 62, 50, 255)}
-    return paint(shades, art(
-        "aabaaaabaaabaaab",
-        "ccdccccccdcccccc",
-        "abeeeeeeeeeeeebc",
-        "ac1x2x1x2x1x2xbc",
-        "ab1x2x1x2x1x2xbd",
-        "ab1x1x2x1x1x2xbc",
-        "db1x2x1x2x1x2xac",
-        "ec1x2x1x1x2x2xbc",
-        "ab1x2x1x2x1x2xbc",
-        "abbbbcbbbbbcbbbc",
-        "acdddddddddddddc",
-        "ab1x2x1x2x1x2xbe",
-        "ab12121212121 bd".replace(" ", "2"),
-        "ac21212121212 bc".replace(" ", "3"),
-        "ab12121212121 bc".replace(" ", "2"),
-        "ab33333333333 bc".replace(" ", "4"),
-    ))
-
-
 TIMBER = pal(a=(118, 86, 56), b=(94, 66, 41), c=(72, 49, 30), d=(50, 34, 22), e=(30, 21, 15),
              w=(222, 184, 124), v=(190, 148, 90), u=(142, 104, 60),
              o=(196, 142, 40), O=(142, 92, 26), q=(92, 58, 22), h=(246, 212, 104))
-OIL_PRESS = art(
-    "aabaaaabaaaaabaa",
-    "bbbcbbbbbccbbbbb",
-    "cbbbbccbbbbbbccb",
-    "dcddcdddcdddcddd",
-    "aaabaaaaaabaaaab",
-    "bcbbbbbccbbbbbbc",
-    "bbbbccbbbbbccbbb",
-    "ccdccccccdcccccd",
-    "ewwweewwweewwwee",
-    "ewvueewvueewvuee",
-    "eevueeevueeevuee",
-    "aaabaohOaaaabaaa",
-    "bbcbboOqbbccbbbb",
-    "bbbbcohOqbbbbbcb",
-    "cccbbcoOqccbbbcc",
-    "dddcddOqdddddcdd",
-)
 
 
 # ---------------------------------------------------------------------------
 # Blocks: lights
 # ---------------------------------------------------------------------------
 
-# The lamp model shows a 6x6 top at (5, 5) and a 6x4 wall at (5, 12); the candle a 4x4 top
-# at (6, 6) and a 4x9 side at (6, 7). The rest of each tile only feeds particles.
 LAMP = {**FIRED_CLAY, **pal(o=(150, 96, 32), O=(112, 66, 24), w=(38, 28, 24), W=(88, 72, 56),
                             r=(226, 92, 24), y=(255, 204, 72), Y=(255, 246, 180), g=(214, 146, 50), G=(246, 184, 88))}
-LAMP_MAP = art(
-    "bbbbbbbbbbbbbbbb",
-    "bbbccccccccccbbb",
-    "bbcccccccccccdbb",
-    "bcccdddddddddcdb",
-    "bccddddddddddddb",
-    "bcddaaaaaaddddcb",
-    "bcddaaOOOabdddcb",
-    "bcddaOooOObbddcb",
-    "bcddaOooOwWbddcb",
-    "bcddaaOOOwbcddcb",
-    "bcdddabbbbccddcb",
-    "bccddddddddddccb",
-    "bbccaaaaaaabccbb",
-    "bbbcbbbbbbbccbbb",
-    "bbbcccbbbbcccbbb",
-    "bbbbcddccdddbbbb",
-)
-LAMP_FLAME = art(
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    ".........r......",
-    "......gg.yr.....",
-    ".....ggggyyr....",
-    ".....ggGrYYr....",
-    "......ggryYr....",
-    ".......GGGG.....",
-    "................",
-    "......GGGGG.....",
-    "................",
-    "................",
-    "................",
-)
 CANDLE = pal(_1=(255, 250, 216), _2=(250, 234, 178), _3=(230, 204, 134), _4=(190, 158, 92), _5=(148, 118, 66),
              b=(122, 96, 58), B=(100, 78, 47), w=(52, 38, 28),
              r=(232, 110, 28), o=(255, 168, 48), y=(255, 222, 104), Y=(255, 250, 206))
-CANDLE_MAP = art(
-    "bbbbbbbBbbbbbbbb",
-    "bbbbbbbrbbbbbbbb",
-    "bbBbbbbrrbbbbBbb",
-    "bbbbbbroorbbbbbb",
-    "bbbbbbroyrbbbbbb",
-    "bBbbbboyYobbbbBb",
-    "bbbbb2oYYo4bbbbb",
-    "bbbbb12ww34bbbbb",
-    "bbBbb112334bbbbb",
-    "bbbbb112234bbBbb",
-    "bbbbb213234bbbbb",
-    "bbbbb122244bbbbb",
-    "bBbbb212334bbbBb",
-    "bbbbb122334bbbbb",
-    "bbbb21223344bbbb",
-    "bbbB33344455Bbbb",
-)
 
 
 # ---------------------------------------------------------------------------
@@ -2172,36 +1786,13 @@ def build_items() -> dict[str, Image.Image]:
 
 
 def build_blocks() -> dict[str, Image.Image]:
+    """The other blocks of the module have several textures each: paint_upgrade_world_textures.py, which uses the
+    palettes above."""
     tapped = over(paint(SPRUCE, SPRUCE_BARK), SPRUCE, SPRUCE_CUT)
-    oven = over(paint_bricks(), OVEN, OVEN_ARCH)
-    lamp = paint(LAMP, LAMP_MAP)
-    raw = pal(_1=(232, 104, 92), _2=(200, 62, 58), _3=(152, 38, 42), f=(250, 206, 190), g=(58, 20, 22))
-    dried = pal(_1=(170, 78, 56), _2=(128, 50, 38), _3=(88, 32, 27), g=(40, 24, 20))
-    smoked = pal(_1=(220, 150, 56), _2=(88, 52, 36), _3=(56, 34, 27), g=(26, 18, 16))
     return {
         "tapped_spruce_log": tapped,
         "tapped_spruce_log_ready": over(tapped, SPRUCE, SPRUCE_RUN),
-        "quern": quern(),
-        "bark_box": paint(BARK, BARK_BOX),
-        "wicker_basket": wicker_basket(),
-        "boiling_pit": pit(False),
-        "boiling_pit_water": pit(True),
-        "lean_to": lean_to(),
-        "grass_bed": grass_bed(),
         "meat_rack": paint(PEELED, MEAT_RACK),
-        "meat_rack_raw": strips(MEAT_STRIPS, raw),
-        "meat_rack_dried": strips(DRIED_STRIPS, dried),
-        "meat_rack_smoked": strips(DRIED_STRIPS, smoked),
-        "clay_pot": clay_pot(),
-        "brick_oven": oven,
-        "brick_oven_lit": over(oven, OVEN_GLOW, OVEN_FIRE),
-        "manure_pen": paint(TROUGH, MANURE_PEN),
-        "tanning_pit": tanning_pit(),
-        "hand_loom": hand_loom(),
-        "oil_press": paint(TIMBER, OIL_PRESS),
-        "oil_lamp": lamp,
-        "oil_lamp_lit": over(lamp, LAMP, LAMP_FLAME),
-        "tallow_candle": paint(CANDLE, CANDLE_MAP),
     }
 
 

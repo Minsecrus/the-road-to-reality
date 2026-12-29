@@ -14,3 +14,5 @@ All are 16x16.
 | `assets/trtr/textures/block/slag_paving.png` | block `slag_paving` | Rolled road metal: crushed dark slag and lighter gravel packed flat, like a darker, tighter `minecraft:gravel`. |
 | `assets/trtr/textures/item/ground_slag.png` | item `ground_slag` | A small heap of fine grey powder, slightly glassy, in the style of the other powder items. |
 | `assets/trtr/textures/item/iron_red_pigment.png` | item `iron_red_pigment` | A small heap of deep brick-red powder (iron oxide red), darker and redder than `ochre`. |
+
+池子内壁、石灰堆、尾矿水面、硫化钙废渣的顶面和铺路料的侧面由 `scripts/paint_upgrade_world_textures.py` 绘制。

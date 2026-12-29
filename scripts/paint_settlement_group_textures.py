@@ -8,8 +8,6 @@ and labelled preview sheets at scripts/_texture_inspect/atlas_settlement_group*.
 
 The block models carry no explicit UVs, so a box shows the pixels under its own
 coordinates (vanilla BlockElement.uvsByFace). Layouts that follow from that:
-  * flag cloth shows columns 0-6 from the north and 9-15 from the south, rows
-    1-6, so the mark is painted once in each of those windows;
   * the safety lamp shows columns 5-10, rows 7-15 on its sides and rows 5-10 on
     its lid; its carrying ring shows columns 7-8, rows 5-6;
   * the bird cage shows columns 4-11, rows 5-15 (rows 4-11 on its lid);
@@ -179,15 +177,6 @@ MARKS_7 = {
     "forest": ("...l...", "..llm..", ".llmmm.", "..lmm..", ".llmmm.", "lllmmmm", "...t..."),
     "heap": ("...r...", "..rr...", "..roor.", ".rooyr.", ".royyor", ".royYor", "..ryyr."),
 }
-# Five pixels wide: one mark fills the 7x6 window a flag face samples.
-MARKS_5 = {
-    "storage": ("DDDDD", "DBBBD", "DDLDD", "DBBBD", "DDDDD"),
-    "gather": (".ddd.", "d...d", "ccccc", "dcdcd", ".ddd."),
-    "field": ("..a..", "a.A.a", ".aAa.", "a.A.a", ".aAa.", "..b.."),
-    "forest": ("..l..", ".llm.", ".lmm.", "llmmm", "..t.."),
-    "heap": ("..r..", ".ror.", "rooyr", "royYr", ".ryr."),
-}
-
 FLAG_ITEM = art(
     "................",
     "..HL............",
@@ -217,26 +206,6 @@ def flag_item(kind: str) -> Image.Image:
 # ---------------------------------------------------------------------------
 # Settlers: blocks
 # ---------------------------------------------------------------------------
-
-def flag_block(kind: str) -> Image.Image:
-    """Coarse tabby cloth; the mark sits in both windows the thin cloth box samples."""
-    cloth, rng = FLAGS[kind], random.Random(f"{kind}_flag")
-
-    def tone(x: int, y: int) -> RGBA:
-        key = "2" if (x + y) % 2 else "1" if rng.random() < 0.35 else "2"
-        if y % 2 and rng.random() < 0.3:
-            key = "3"
-        if x in (6, 7, 8, 9):  # against the pole
-            key = "3"
-        if y in (6, 7, 8):  # lower hem
-            key = "4" if y == 6 else "3"
-        return cloth[key]
-
-    img = per_pixel(tone)
-    for x0 in (1, 10):
-        stamp(img, MARK, MARKS_5[kind], x0, 1)
-    return img
-
 
 def flag_pole() -> Image.Image:
     """Peeled log. Every pair of columns a pole can show runs light to dark."""
@@ -1126,7 +1095,6 @@ def build_items() -> dict[str, Image.Image]:
 def build_settler_blocks() -> dict[str, Image.Image]:
     return {
         "flag_pole": flag_pole(),
-        **{f"{kind}_flag": flag_block(kind) for kind in FLAGS},
         "market_stall_counter": market_stall_counter(),
         "market_stall_awning": market_stall_awning(),
     }

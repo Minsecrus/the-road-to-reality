@@ -1,0 +1,97 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "trtr:condenser",
+      "required": false
+    },
+    {
+      "id": "trtr:charging_bell",
+      "required": false
+    },
+    {
+      "id": "trtr:beehive_oven",
+      "required": false
+    },
+    {
+      "id": "trtr:byproduct_oven",
+      "required": false
+    },
+    {
+      "id": "trtr:gas_producer",
+      "required": false
+    },
+    {
+      "id": "trtr:rotary_kiln",
+      "required": false
+    },
+    {
+      "id": "trtr:ammonia_condenser",
+      "required": false
+    },
+    {
+      "id": "trtr:ammonia_converter",
+      "required": false
+    },
+    {
+      "id": "trtr:water_electrolyser",
+      "required": false
+    },
+    {
+      "id": "trtr:diaphragm_cell",
+      "required": false
+    },
+    {
+      "id": "trtr:mercury_cell",
+      "required": false
+    },
+    {
+      "id": "trtr:downs_cell",
+      "required": false
+    },
+    {
+      "id": "trtr:magnesium_cell",
+      "required": false
+    },
+    {
+      "id": "trtr:hall_heroult_cell",
+      "required": false
+    },
+    {
+      "id": "trtr:zinc_electrowinning_cell",
+      "required": false
+    },
+    {
+      "id": "trtr:resistance_furnace",
+      "required": false
+    },
+    {
+      "id": "trtr:arc_furnace",
+      "required": false
+    },
+    {
+      "id": "trtr:cupellation_hearth",
+      "required": false
+    },
+    {
+      "id": "trtr:lead_pan",
+      "required": false
+    },
+    {
+      "id": "trtr:zinc_retort",
+      "required": false
+    },
+    {
+      "id": "trtr:lead_retort",
+      "required": false
+    },
+    {
+      "id": "trtr:sulfur_burner",
+      "required": false
+    },
+    {
+      "id": "trtr:bell_jar",
+      "required": false
+    }
+  ]
+}

@@ -146,7 +146,7 @@ public final class LifeModule {
                     .sound(SoundType.DECORATED_POT).noOcclusion()));
     public static final DeferredBlock<LifeBlocks.BrickOvenBlock> BRICK_OVEN = B.register("brick_oven",
             () -> new LifeBlocks.BrickOvenBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0F)
-                    .sound(SoundType.STONE).lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0)));
+                    .sound(SoundType.STONE).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0)));
 
     // ================= 三、农业 =================
     public static final DeferredBlock<LifeBlocks.LifeCropBlock> BARLEY_CROP = crop("barley", () -> LifeModule.BARLEY.get());
@@ -221,9 +221,9 @@ public final class LifeModule {
     public static final DeferredBlock<LifeBlocks.TanningPitBlock> TANNING_PIT = B.register("tanning_pit",
             () -> new LifeBlocks.TanningPitBlock(wood(1.5F).noOcclusion()));
     public static final DeferredBlock<LifeBlocks.BatchBlock> HAND_LOOM = B.register("hand_loom",
-            () -> new LifeBlocks.BatchBlock(wood(1.0F).noOcclusion(), () -> THREAD.get(), () -> new ItemStack(CLOTH.get())));
+            () -> new LifeBlocks.BatchBlock(wood(1.0F).noOcclusion(), Block.box(0, 0, 6, 16, 16, 10), () -> THREAD.get(), () -> new ItemStack(CLOTH.get())));
     public static final DeferredBlock<LifeBlocks.BatchBlock> OIL_PRESS = B.register("oil_press",
-            () -> new LifeBlocks.BatchBlock(wood(1.5F).noOcclusion(), () -> FLAX_SEEDS.get(), () -> new ItemStack(PLANT_OIL.get())));
+            () -> new LifeBlocks.BatchBlock(wood(1.5F).noOcclusion(), Block.box(0, 0, 3, 16, 14, 13), () -> FLAX_SEEDS.get(), () -> new ItemStack(PLANT_OIL.get())));
     public static final DeferredBlock<LifeBlocks.OilLampBlock> OIL_LAMP = B.register("oil_lamp",
             () -> new LifeBlocks.OilLampBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(0.3F)
                     .sound(SoundType.DECORATED_POT).noOcclusion().pushReaction(PushReaction.DESTROY)
@@ -231,7 +231,7 @@ public final class LifeModule {
     public static final DeferredBlock<LifeBlocks.SmallBlock> TALLOW_CANDLE = B.register("tallow_candle",
             () -> new LifeBlocks.SmallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.1F)
                     .sound(SoundType.CANDLE).noOcclusion().noCollission().pushReaction(PushReaction.DESTROY)
-                    .lightLevel(state -> 10), Block.box(6, 0, 6, 10, 9, 10)));
+                    .lightLevel(state -> 10), Block.box(5, 0, 5, 11, 9, 11)));
 
     // —— 方块物品 ——
     public static final DeferredItem<BlockItem> QUERN_ITEM = I.registerSimpleBlockItem(QUERN);
