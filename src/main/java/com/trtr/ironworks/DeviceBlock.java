@@ -45,12 +45,17 @@ public class DeviceBlock extends Block implements EntityBlock {
         this.shape = FacingShapes.of(north);
         this.factory = factory;
         this.ticking = ticking;
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(LIT, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         builder.add(FACING, LIT);
+        looks(builder);
+    }
+
+    /** 子类在这里加只管外观的属性（docs/033）。 */
+    protected void looks(StateDefinition.Builder<Block, BlockState> builder) {
     }
 
     @Override

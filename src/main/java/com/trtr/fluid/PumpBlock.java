@@ -20,12 +20,12 @@ public class PumpBlock extends Block implements EntityBlock {
 
     public PumpBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(com.trtr.block.RunningState.RUNNING, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, com.trtr.block.RunningState.RUNNING);
     }
 
     @Override
@@ -33,8 +33,24 @@ public class PumpBlock extends Block implements EntityBlock {
         return defaultBlockState().setValue(FACING, context.getNearestLookingDirection());
     }
 
+    /** 红石信号也能带泵：信号变了就把“运转”对上。 */
+    @Override
+    protected void neighborChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
+        super.neighborChanged(state, level, pos, block, from, moving);
+        if (level.getBlockEntity(pos) instanceof PumpBlockEntity pump) {
+            com.trtr.block.RunningState.show(pump, pump.activeRatio() > 0);
+        }
+    }
+
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new PumpBlockEntity(pos, state);
+    }
+
+    /** 模型不是实心立方体：不按整块给邻面压环境光暗影（docs/033，见 {@link com.trtr.block.OpenModel}）。 */
+    @Override
+    protected float getShadeBrightness(net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {
+        return com.trtr.block.OpenModel.SHADE;
     }
 }

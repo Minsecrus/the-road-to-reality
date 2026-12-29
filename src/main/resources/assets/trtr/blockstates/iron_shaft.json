@@ -1,15 +1,27 @@
 {
   "variants": {
-    "axis=y": {
+    "axis=y,running=false": {
       "model": "trtr:block/iron_shaft"
     },
-    "axis=x": {
+    "axis=y,running=true": {
+      "model": "trtr:block/iron_shaft_running"
+    },
+    "axis=x,running=false": {
       "model": "trtr:block/iron_shaft",
       "x": 90,
       "y": 90
     },
-    "axis=z": {
+    "axis=x,running=true": {
+      "model": "trtr:block/iron_shaft_running",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,running=false": {
       "model": "trtr:block/iron_shaft",
+      "x": 90
+    },
+    "axis=z,running=true": {
+      "model": "trtr:block/iron_shaft_running",
       "x": 90
     }
   }

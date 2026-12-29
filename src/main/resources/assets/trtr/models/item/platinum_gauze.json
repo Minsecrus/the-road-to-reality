@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/platinum_gauze"
+    "layer0": "trtr:item/tint/platinum_gauze",
+    "layer1": "trtr:item/tint/platinum_gauze_outline"
   }
 }

@@ -1,7 +1,25 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/tanning_pit"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/tanning_pit"
+      }
+    },
+    {
+      "when": {
+        "liquor": "water|lime|bark|alum"
+      },
+      "apply": {
+        "model": "trtr:block/tanning_pit_liquor"
+      }
+    },
+    {
+      "when": {
+        "hides": "true"
+      },
+      "apply": {
+        "model": "trtr:block/tanning_pit_hides"
+      }
     }
-  }
+  ]
 }

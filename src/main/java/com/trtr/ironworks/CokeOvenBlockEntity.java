@@ -239,4 +239,11 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         seconds = tag.getInt("seconds");
         coking = tag.getBoolean("coking");
     }
+
+    /** 状态变了就把外观属性对上（docs/033）；只在档位变化时写方块。 */
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.Looks.refresh(this);
+    }
 }

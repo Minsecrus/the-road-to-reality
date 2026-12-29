@@ -701,4 +701,48 @@ public class GeologyGameTests {
         helper.assertTrue(stoneLeft == 0 || limestoneHere, "Stone left only where the rock block is not registered: " + stoneLeft);
         helper.succeed();
     }
+
+    /**
+     * docs/033：copperVeinGeneratesZoned… 偶发失败的原因——测试落在一处天然铜矿床里时，原版铜矿石的品位被天然矿床抢先定了。
+     * 这里专找这样的地方：在一处天然矿床的矿体里再放一处指定矿床，品位必须听指定的那处。
+     */
+    @GameTest(template = "empty")
+    public static void forcedDepositDecidesTheGradeInsideANaturalOne(GameTestHelper helper) {
+        GeologyWorld world = GeologyWorld.of(helper.getLevel());
+        DepositType type = DepositLoader.type("trtr:copper_vein");
+        String ore = "minecraft:copper_ore";
+        int checked = 0;
+        for (int gx = -6000; gx <= 6000 && checked < 3; gx += 96) {
+            for (int gz = -6000; gz <= 6000 && checked < 3; gz += 96) {
+                for (DepositInstance natural : world.field().intersecting(gx, gz, gx, gz)) {
+                    if (natural.type() != type || world.field().forced().contains(natural)) continue;
+                    // a block of the natural vein's chalcocite zone, and a forced vein that grades the same block differently
+                    search:
+                    for (int y = natural.surfaceY() - 20; y >= natural.surfaceY() - 36; y--) {
+                        for (int dx = -3; dx <= 3; dx++) {
+                            for (int dz = -3; dz <= 3; dz++) {
+                                BlockPos pos = new BlockPos(natural.x() + dx, y, natural.z() + dz);
+                                Ores.Grade there = natural.gradeFor(pos.getX(), pos.getY(), pos.getZ(), ore);
+                                if (there == null) continue;
+                                for (long seed = 1; seed < 200; seed++) {
+                                    DepositInstance forced = DepositInstance.create(type, seed, natural.x(), natural.surfaceY(), natural.z());
+                                    Ores.Grade wanted = forced.gradeFor(pos.getX(), pos.getY(), pos.getZ(), ore);
+                                    if (wanted == null || wanted == there) continue;
+                                    helper.assertTrue(world.gradeAt(pos, ore) == there, "Before: the natural vein grades its own ore");
+                                    world.field().addForced(forced);
+                                    Ores.Grade got = world.gradeAt(pos, ore);
+                                    world.field().forced().remove(forced);
+                                    helper.assertTrue(got == wanted, "The forced vein decides: wanted " + wanted + ", natural says " + there + ", got " + got);
+                                    checked++;
+                                    break search;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        helper.assertTrue(checked > 0, "Found a natural copper vein to overlap");
+        helper.succeed();
+    }
 }

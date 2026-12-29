@@ -27,12 +27,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 铅锅（docs/013 M3d）：架在篝火或炉子上的铁锅。铅 600 K 就熔，篝火够用。
  * 右键投料（方铅矿、焙砂、木炭、粗铅、锡锭、吃饱的灰皿、熔析饼）；空手舀出一锭；蹲下空手把锅刮干净。
  */
-public class LeadPanBlock extends Block implements EntityBlock {
+public class LeadPanBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
     private static final VoxelShape SHAPE =
             Shapes.join(Block.box(1, 0, 1, 15, 6, 15), Block.box(3, 4, 3, 13, 6, 13), BooleanOp.ONLY_FIRST);
 
     public LeadPanBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(com.trtr.block.Looks.FILL, 0).setValue(com.trtr.block.Looks.MOLTEN, false));
     }
 
     @Override
@@ -101,5 +102,21 @@ public class LeadPanBlock extends Block implements EntityBlock {
             pan.scrape().forEach(stack -> Block.popResource(level, pos, stack));
         }
         super.onRemove(state, level, pos, newState, moved);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(com.trtr.block.Looks.FILL, com.trtr.block.Looks.MOLTEN);
+    }
+
+    /** 外观（docs/033）。 */
+    @Override
+    public net.minecraft.world.level.block.state.BlockState look(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.block.entity.BlockEntity entity) {
+        if (!(entity instanceof LeadPanBlockEntity pan)) {
+            return state;
+        }
+        int fill = com.trtr.block.Looks.fill(pan.contents().totalMoles(), com.trtr.process.LeadSmelting.PAN_CAPACITY_MOL);
+        return state.setValue(com.trtr.block.Looks.FILL, fill).setValue(com.trtr.block.Looks.MOLTEN, fill > 0 && pan.molten());
     }
 }

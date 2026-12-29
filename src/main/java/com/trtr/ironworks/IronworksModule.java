@@ -124,11 +124,9 @@ public final class IronworksModule {
     public static final DeferredItem<net.minecraft.world.item.BlockItem> COKED_HEAP_ITEM =
             TRTRItems.ITEMS.registerSimpleBlockItem(COKED_HEAP);
     public static final DeferredBlock<FurnaceCoreBlock> BEEHIVE_OVEN = block("beehive_oven",
-            () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), Outlines.BEEHIVE_OVEN,
-                    () -> IronworksModule.COKE_OVEN_ENTITY.get()));
+            () -> new LookBlocks.CokeOven(furnace(MapColor.COLOR_RED), Outlines.BEEHIVE_OVEN));
     public static final DeferredBlock<FurnaceCoreBlock> BYPRODUCT_OVEN = block("byproduct_oven",
-            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW), Outlines.BYPRODUCT_OVEN,
-                    () -> IronworksModule.COKE_OVEN_ENTITY.get()));
+            () -> new LookBlocks.CokeOven(furnace(MapColor.TERRACOTTA_YELLOW), Outlines.BYPRODUCT_OVEN));
 
     // ---- refractories
     public static final DeferredItem<Item> RAW_SILICA_BRICK = item("raw_silica_brick");
@@ -177,8 +175,8 @@ public final class IronworksModule {
     public static final DeferredItem<Item> ROUGH_CYLINDER = item("rough_cylinder");
     public static final DeferredItem<Item> MACHINE_FRAME = item("machine_frame");
     public static final DeferredBlock<DeviceBlock> SAND_BED = block("sand_bed",
-            () -> new DeviceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.SAND).noOcclusion()
-                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 9 : 0), Outlines.SAND_BED, SandBedBlockEntity::new, false));
+            () -> new LookBlocks.SandBed(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.SAND).noOcclusion()
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 9 : 0)));
     /** 砂型或木模上的铸件种类（CastIron.Casting 的 key）。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> MOLD_KIND =
             TRTRComponents.COMPONENTS.registerComponentType("sand_mold_kind",
@@ -228,8 +226,8 @@ public final class IronworksModule {
     public static final DeferredBlock<MachineBlock> STEAM_TURBINE = engine("steam_turbine", Outlines.STEAM_TURBINE);
 
     private static DeferredBlock<DeviceBlock> boiler(String name, VoxelShape north) {
-        return block(name, () -> new DeviceBlock(iron().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 10 : 0),
-                north, BoilerBlockEntity::new, true));
+        return block(name, () -> new LookBlocks.Boiler(iron().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 10 : 0),
+                north));
     }
 
     private static DeferredBlock<MachineBlock> engine(String name, VoxelShape north) {

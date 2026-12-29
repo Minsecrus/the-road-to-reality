@@ -1,0 +1,57 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "surface": "trtr:block/look/lead_charge",
+    "particle": "trtr:block/lead_pan"
+  },
+  "elements": [
+    {
+      "from": [
+        2.75,
+        4,
+        5
+      ],
+      "to": [
+        13.25,
+        4,
+        11
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "uv": [
+            2.75,
+            5,
+            13.25,
+            11
+          ],
+          "texture": "#surface"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        4,
+        2.75
+      ],
+      "to": [
+        11,
+        4,
+        13.25
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "uv": [
+            5,
+            2.75,
+            11,
+            13.25
+          ],
+          "texture": "#surface"
+        }
+      }
+    }
+  ]
+}

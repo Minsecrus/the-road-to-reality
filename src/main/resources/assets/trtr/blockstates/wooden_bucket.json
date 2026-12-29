@@ -1,7 +1,25 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/wooden_bucket"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/wooden_bucket"
+      }
+    },
+    {
+      "when": {
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/wooden_bucket_liquid_1"
+      }
+    },
+    {
+      "when": {
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/wooden_bucket_liquid_2"
+      }
     }
-  }
+  ]
 }

@@ -34,12 +34,12 @@ public class MagneticSeparatorBlock extends Block implements EntityBlock {
 
     public MagneticSeparatorBlock(Properties properties) {
         super(properties);
-        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(com.trtr.block.RunningState.RUNNING, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING);
+        builder.add(FACING, com.trtr.block.RunningState.RUNNING);
     }
 
     @Override

@@ -1,0 +1,33 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "surface": "trtr:block/look/stew",
+    "particle": "trtr:block/look/stew"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        10.5,
+        5
+      ],
+      "to": [
+        11,
+        10.5,
+        11
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#surface"
+        }
+      }
+    }
+  ]
+}

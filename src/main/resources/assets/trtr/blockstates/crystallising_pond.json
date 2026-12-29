@@ -1,7 +1,25 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/crystallising_pond"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/crystallising_pond"
+      }
+    },
+    {
+      "when": {
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/crystallising_pond_liquid_1"
+      }
+    },
+    {
+      "when": {
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/crystallising_pond_liquid_2"
+      }
     }
-  }
+  ]
 }

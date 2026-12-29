@@ -1,5 +1,5 @@
 """M3b bloomery (docs/013 块炼铁): recipes, models, loot, tags, translations. Iron ores come from the geology module."""
-from model_kit import Model, Solid, facing_states, masonry
+from model_kit.fire import Model, Solid, facing_states, masonry
 from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
 
 # ---- recipes (all fit the 2x2 inventory grid)
@@ -108,4 +108,10 @@ t = {
  'substance.trtr.phosphorus_pentoxide': ('五氧化二磷', 'Phosphorus pentoxide'),
 }
 lang(t)
+# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+from trtr_gen import tinted_item_model  # noqa: E402
+
+for name in ['roasted_iron_ore', 'pig_iron']:
+    tinted_item_model(name)
+
 print('M3b bloomery data generated.')

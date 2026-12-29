@@ -26,6 +26,12 @@ public class GasHolderBlockEntity extends BlockEntity {
         super(FluidModule.GAS_HOLDER_ENTITY.get(), pos, state);
     }
 
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.Looks.refresh(this);
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, GasHolderBlockEntity entity) {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), VesselBlockEntity.STEP_TICKS) == 0) {
             entity.stepSecond();

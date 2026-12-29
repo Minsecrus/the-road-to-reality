@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/anode_slime"
+    "layer0": "trtr:item/tint/anode_slime",
+    "layer1": "trtr:item/tint/anode_slime_outline"
   }
 }

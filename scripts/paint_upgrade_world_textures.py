@@ -7,7 +7,7 @@ Writes RGBA PNGs under src/main/resources/assets/trtr/textures/ and one labelled
 scripts/_texture_inspect/atlas_upgrade_world_<module>.png.
 
 Same conventions as the other paint scripts, whose palettes and surface helpers are reused. Unlike the first round
-of textures these belong to models with real geometry (world_model_kit.py), so a block has several:
+of textures these belong to models with real geometry (model_kit/world.py), so a block has several:
   * <id>_side, <id>_inner, <id>_top of an open vessel are laid out in block pixels: the side shows column x at row
     16 - y, the top shows its rim where the wall stands and the floor inside it;
   * pipes, valves and other small parts are packed as named regions, listed above each painter; the generators name
@@ -59,7 +59,7 @@ def square(low: float, high: float | None = None) -> Where:
 
 
 def octagon(low: int, high: int, cut: int = 3) -> Where:
-    """The outline of world_model_kit.round_solid (cut 3 or 2), or the hole of a round_ring (cut 1): a square less its
+    """The outline of model_kit.world.round_solid (cut 3 or 2), or the hole of a round_ring (cut 1): a square less its
     stepped corners."""
     def inside(x: int, y: int) -> bool:
         u, v = min(x - low, high - 1 - x), min(y - low, high - 1 - y)

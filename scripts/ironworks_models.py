@@ -4,7 +4,7 @@ Furnace parts are wall blocks, flush with the masonry around them, with their mo
 built from its working parts. The front (north) is the side the operator stands on, or for the blower its outlet.
 `build()` writes every model and blockstate; the outlines in com.trtr.ironworks follow these shapes.
 """
-from model_kit import Model, Solid, facing_states, masonry, plain_states
+from model_kit.fire import Model, Solid, facing_states, masonry, plain_states
 from trtr_gen import write
 
 CAST, WROUGHT, PLATE, STEEL, BRIGHT = ('fire/cast_iron', 'fire/wrought_iron', 'fire/boiler_plate', 'fire/steel', 'fire/steel_bright')
@@ -504,6 +504,7 @@ MACHINES = {
     'high_pressure_engine': high_pressure_engine, 'compound_engine': compound_engine, 'steam_turbine': steam_turbine,
     'treadle_lathe': treadle_lathe, 'boring_mill': boring_mill, 'screw_lathe': screw_lathe, 'planer': planer, 'grinder': grinder,
 }
+TURNING = ['watt_engine', 'high_pressure_engine', 'treadle_lathe']
 CUBES = ['silica_bricks', 'dolomite_bricks']
 
 
@@ -522,4 +523,10 @@ def build():
         facing_states(name, {'lit=false': name, 'lit=true': f'{name}_lit'})
     for name, make in MACHINES.items():
         make().write(name)
-        facing_states(name, {'': name})
+        if name in TURNING:  # a second model with the flywheel's arms blurred into a disc (docs/033)
+            Model.spinning = True
+            make().write(name + '_running')
+            Model.spinning = False
+            facing_states(name, {'running=false': name, 'running=true': name + '_running'})
+        else:
+            facing_states(name, {'': name})

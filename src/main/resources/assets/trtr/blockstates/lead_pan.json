@@ -1,7 +1,45 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/lead_pan"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/lead_pan"
+      }
+    },
+    {
+      "when": {
+        "fill": "1",
+        "molten": "false"
+      },
+      "apply": {
+        "model": "trtr:block/lead_pan_charge_1"
+      }
+    },
+    {
+      "when": {
+        "fill": "1",
+        "molten": "true"
+      },
+      "apply": {
+        "model": "trtr:block/lead_pan_melt_1"
+      }
+    },
+    {
+      "when": {
+        "fill": "2",
+        "molten": "false"
+      },
+      "apply": {
+        "model": "trtr:block/lead_pan_charge_2"
+      }
+    },
+    {
+      "when": {
+        "fill": "2",
+        "molten": "true"
+      },
+      "apply": {
+        "model": "trtr:block/lead_pan_melt_2"
+      }
     }
-  }
+  ]
 }

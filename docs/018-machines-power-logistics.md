@@ -415,7 +415,7 @@ M2 的陶窑和坩埚炉是这个模型的固定参数特例，012 的数值就�
 
 ### 动力设备的外观（power 模块）
 
-动力模块的 21 种方块都改成了成形的模型：由 `scripts/mech_shapes.py` 用盒子拼出并写明 UV，贴图由 `scripts/paint_upgrade_mech_textures.py` 绘制，仍由 `scripts/generate_m3c_power_data.py` 生成。用 `scripts/preview_mech_models.py` 离线画出每个模型的两个角度和物品栏图标，并检查重叠面和引用；未经客户端运行。`MechModelGameTests` 覆盖下面这些行为：
+动力模块的 21 种方块都改成了成形的模型：由 `scripts/model_kit/mech.py` 用盒子拼出并写明 UV，贴图由 `scripts/paint_upgrade_mech_textures.py` 绘制，仍由 `scripts/generate_m3c_power_data.py` 生成。用 `scripts/preview_mech_models.py` 离线画出每个模型的两个角度和物品栏图标，并检查重叠面和引用；未经客户端运行。`MechModelGameTests` 覆盖下面这些行为：
 
 - 外形（选取框和碰撞）跟着模型和朝向走（`FacingShapes`），锻锤下面仍然空着摆工件。
 - 上击水轮的方块状态多了 `up`、`down`：上下叠起来的几格画成一整圈水斗，与功率无关。

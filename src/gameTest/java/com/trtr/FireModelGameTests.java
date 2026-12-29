@@ -178,7 +178,12 @@ public class FireModelGameTests {
             Set<String> variants;
             try (Reader reader = new InputStreamReader(TRTR.class.getResourceAsStream("/assets/trtr/blockstates/" + id + ".json"),
                     StandardCharsets.UTF_8)) {
-                variants = JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("variants").keySet();
+                var states = JsonParser.parseReader(reader).getAsJsonObject();
+                if (states.has("multipart")) { // a base model per state plus overlays (docs/033): one unconditional-per-state base
+                    helper.assertTrue(states.getAsJsonArray("multipart").size() > 0, id + " has parts");
+                    continue;
+                }
+                variants = states.getAsJsonObject("variants").keySet();
             }
             for (BlockState state : block.getStateDefinition().getPossibleStates()) {
                 long matching = variants.stream().filter(key -> key.isEmpty() || Arrays.stream(key.split(",")).allMatch(part -> {

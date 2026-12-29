@@ -91,6 +91,7 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
     public void stepSecond() {
         if (level == null || level.isClientSide()) return;
         double power = power();
+        com.trtr.block.RunningState.show(this, power > 0); // the magnet is on (docs/033)
         if (power <= 0 || !canWork()) {
             return;
         }

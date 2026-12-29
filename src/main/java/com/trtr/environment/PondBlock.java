@@ -32,12 +32,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 中和池、尾矿池的方块（docs/018 污染治理）。中和池：拿石灰右键投料，拿装着废液的容器右键倒进去；
  * 尾矿池：拿尾矿右键放入，空手右键取回沉实的。空手右键都报状态。
  */
-public class PondBlock extends Block implements EntityBlock {
+public class PondBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
     /** 砖砌的池子，液面比池沿低 3 像素。 */
     private static final VoxelShape SHAPE = Shapes.join(Shapes.block(), box(2, 13, 2, 14, 16, 14), BooleanOp.ONLY_FIRST);
 
     public PondBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(com.trtr.block.Looks.FILL, 0));
     }
 
     @Override
@@ -126,5 +127,22 @@ public class PondBlock extends Block implements EntityBlock {
             }
         }
         super.onRemove(state, level, pos, newState, moved);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(com.trtr.block.Looks.FILL);
+    }
+
+    /** 外观（docs/033）。 */
+    @Override
+    public net.minecraft.world.level.block.state.BlockState look(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.block.entity.BlockEntity entity) {
+        if (!(entity instanceof PondBlockEntity pond)) {
+            return state;
+        }
+        return state.setValue(com.trtr.block.Looks.FILL, pond.neutralizing()
+                ? com.trtr.block.Looks.fill(pond.lime(), PondBlockEntity.MAX_LIME)
+                : com.trtr.block.Looks.fill(pond.tailingsCount(), com.trtr.process.PollutionRules.TAILINGS_POND_CAPACITY));
     }
 }

@@ -82,7 +82,13 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         last = result;
         if (level != null && !isRemoved()) {
             work(result.ratio());
+            com.trtr.block.RunningState.show(this, showsRunning(result.ratio()));
         }
+    }
+
+    /** 外观上算不算在转（docs/033 的 running 属性）：默认网络转着就算。 */
+    protected boolean showsRunning(double ratio) {
+        return ratio > 0;
     }
 
     /** 干一秒的活。ratio 是可用比例：0（停转）或 0.3～1。 */

@@ -443,12 +443,30 @@ public final class LifeBlocks {
      * 不加水只放生脂是熬油；加水再放上陶甑、料全是面粉则是蒸。
      * 方块实体字段：a 有水，b 有甑，c 还剩几碗，mode 盛出来的是什么。
      */
-    public static final class PotBlock extends Block implements EntityBlock {
+    public static final class PotBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
         public static final int COOK_TICKS = 600;
+        /** 外观（docs/033）：0 空，1 清水，2 有料（在煮或煮好了）。 */
+        public static final IntegerProperty CONTENTS = IntegerProperty.create("contents", 0, 2);
+        public static final BooleanProperty STEAMER = BooleanProperty.create("steamer");
         private static final VoxelShape SHAPE = Shapes.or(Block.box(3, 0, 3, 13, 8, 13), Block.box(4, 8, 4, 12, 11, 12));
 
         public PotBlock(Properties properties) {
             super(properties);
+            registerDefaultState(stateDefinition.any().setValue(CONTENTS, 0).setValue(STEAMER, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(CONTENTS, STEAMER);
+        }
+
+        @Override
+        public BlockState look(BlockState state, BlockEntity entity) {
+            if (!(entity instanceof VatBlockEntity vat)) {
+                return state;
+            }
+            int contents = vat.count() > 0 || vat.c() > 0 ? 2 : vat.a() == 1 ? 1 : 0;
+            return state.setValue(CONTENTS, contents).setValue(STEAMER, vat.b() == 1);
         }
 
         @Override
@@ -641,6 +659,13 @@ public final class LifeBlocks {
             }
             super.onRemove(state, level, pos, newState, moved);
         }
+
+        /** 模型不是实心立方体：不按整块给邻面压环境光暗影（docs/033，见 {@link com.trtr.block.OpenModel}）。 */
+        @Override
+        protected float getShadeBrightness(net.minecraft.world.level.block.state.BlockState state,
+                net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {
+            return com.trtr.block.OpenModel.SHADE;
+        }
     }
 
     /** 本模块的作物：需求数据在 process.CropNeeds，掉落在战利品表。 */
@@ -659,7 +684,7 @@ public final class LifeBlocks {
     }
 
     /** 牲畜圈的粪槽：按附近牲畜数和过去的天数累积粪肥，右键收取。只存上次收取的时刻。 */
-    public static final class PenBlock extends Block implements EntityBlock {
+    public static final class PenBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
         public static final int RANGE = 5;
         public static final int CAP = 16;
         public static final int TICKS_PER_DAY = 24000;
@@ -667,6 +692,34 @@ public final class LifeBlocks {
 
         public PenBlock(Properties properties) {
             super(properties);
+            registerDefaultState(stateDefinition.any().setValue(com.trtr.block.Looks.FILL, 0));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(com.trtr.block.Looks.FILL);
+        }
+
+        /** 槽里攒了多少粪（docs/033）。量是按时间和牲畜数算出来的，所以靠随机刻隔一阵对一次，收取时再对一次。 */
+        @Override
+        public BlockState look(BlockState state, BlockEntity entity) {
+            if (!(entity instanceof VatBlockEntity vat) || entity.getLevel() == null) {
+                return state;
+            }
+            int animals = entity.getLevel().getEntitiesOfClass(Animal.class, new AABB(entity.getBlockPos()).inflate(RANGE)).size();
+            return state.setValue(com.trtr.block.Looks.FILL, com.trtr.block.Looks.fill(manure(animals, vat.elapsed()), CAP));
+        }
+
+        @Override
+        protected boolean isRandomlyTicking(BlockState state) {
+            return true;
+        }
+
+        @Override
+        protected void randomTick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+            if (level.getBlockEntity(pos) instanceof VatBlockEntity vat) {
+                com.trtr.block.Looks.refresh(vat);
+            }
         }
 
         @Override
@@ -712,13 +765,40 @@ public final class LifeBlocks {
      * 鞣池（docs/020 制革的补全）：灌水，加石灰成灰浆、加树皮成树皮液、加明矾和盐成矾液；
      * 泡皮，够天数后空手取。清水池用来脱灰。方块实体：mode 液体，items[0] 泡着的皮，start 下池的时刻。
      */
-    public static final class TanningPitBlock extends Block implements EntityBlock {
+    public static final class TanningPitBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
+        /** 外观（docs/033）：池里是什么液，有没有泡着皮。 */
+        public enum Bath implements net.minecraft.util.StringRepresentable {
+            NONE, WATER, LIME, BARK, ALUM;
+
+            @Override
+            public String getSerializedName() {
+                return name().toLowerCase(java.util.Locale.ROOT);
+            }
+        }
+
+        public static final net.minecraft.world.level.block.state.properties.EnumProperty<Bath> LIQUOR =
+                net.minecraft.world.level.block.state.properties.EnumProperty.create("liquor", Bath.class);
+        public static final BooleanProperty HIDES = BooleanProperty.create("hides");
         public static final int BARK_PER_BATH = 4;
         public static final int CAPACITY = 8;
         private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 10, 16);
 
         public TanningPitBlock(Properties properties) {
             super(properties);
+            registerDefaultState(stateDefinition.any().setValue(LIQUOR, Bath.NONE).setValue(HIDES, false));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(LIQUOR, HIDES);
+        }
+
+        @Override
+        public BlockState look(BlockState state, BlockEntity entity) {
+            if (!(entity instanceof VatBlockEntity vat)) {
+                return state;
+            }
+            return state.setValue(LIQUOR, Bath.valueOf(liquor(vat).name())).setValue(HIDES, !vat.items().get(0).isEmpty());
         }
 
         @Override
@@ -821,7 +901,7 @@ public final class LifeBlocks {
             ItemStack soaking = vat.items().get(0);
             Hide hide = hideOf(soaking);
             if (soaking.isEmpty() || hide == null) {
-                say(player, "pit_" + liquor.name().toLowerCase(java.util.Locale.ROOT));
+                say(player, "tanning_pit_" + liquor.name().toLowerCase(java.util.Locale.ROOT));
                 return InteractionResult.SUCCESS;
             }
             Hide result = TanningRules.result(liquor, hide, vat.elapsed());
