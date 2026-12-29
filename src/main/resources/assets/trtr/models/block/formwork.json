@@ -1,6 +1,7 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_column",
   "textures": {
-    "all": "trtr:block/formwork"
+    "side": "trtr:block/formwork",
+    "end": "trtr:block/formwork_top"
   }
 }

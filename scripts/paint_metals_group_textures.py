@@ -2,7 +2,8 @@
 """Paint the 16x16 textures of the bloomery, leadsilver and chemworks modules.
 
 Run:  python scripts/paint_metals_group_textures.py
-Writes every texture listed in scripts/texture_requests/{bloomery,leadsilver,chemworks}.md
+Writes every texture listed in scripts/texture_requests/{bloomery,leadsilver}.md and the cement
+items and concrete blocks of chemworks.md (the rest of that list: paint_upgrade_chem_textures.py)
 as RGBA PNGs under src/main/resources/assets/trtr/textures/, plus labelled previews
 scripts/_texture_inspect/atlas_metals_group.png (items) and atlas_metals_group_blocks.png.
 
@@ -12,15 +13,13 @@ plates are reused. Item maps hold only the fill: `item` adds the 1px outline.
 
 from __future__ import annotations
 
-import math
-
 from PIL import Image
 
 from paint_forge_group_textures import GLASS, HEARTH_RIM, INGOT, IRON, RIM, diagonal, item, pieces
 from paint_geology_textures import blend, noise, ranked
 from paint_lime_group_textures import (
-    FIREBRICK, FIRECLAY, IRON as PLATE, LIME, LONG_BOND, WHITE_JOINT, WHITE_JOINT_LO,
-    boards, brickwork, disc, dots, iron_plate, mix, rect, rivet, rubble, sooty,
+    FIRECLAY, IRON as PLATE, LIME, LONG_BOND, WHITE_JOINT, WHITE_JOINT_LO,
+    boards, brickwork, disc, dots, mix, rect, rubble, sooty,
 )
 from paint_m2_textures import (
     BRICK_TONES, FIRE, FIRED_CLAY, FURNACE, MORTAR, MORTAR_DARK, RAW_CLAY, STONEWARE,
@@ -838,74 +837,6 @@ def paint_bed_heap() -> Image.Image:
 
 
 # ---------------------------------------------------------------------------
-# Blocks: rotary cement kiln, a lying drum whose axis runs front to back
-# ---------------------------------------------------------------------------
-
-DUST = pal(_1=(206, 204, 198), _2=(176, 174, 169))
-
-
-def lying_drum(profile: str) -> Image.Image:
-    """Side view with the axis horizontal: plates, end hoops and the girth gear at columns 5-10."""
-    tone = [int(ch) for ch in profile]
-    img = Image.new("RGBA", (16, 16))
-    px = img.load()
-    for y, t in enumerate(tone):
-        for x in range(16):
-            px[x, y] = PLATE[str(t)]
-        for x in (0, 1, 14, 15):
-            px[x, y] = PLATE[str(max(0, t - 1) if x in (0, 14) else min(6, t + 1))]
-        # Teeth: two light rows and a dark gap, between two rims.
-        for x in range(5, 11):
-            px[x, y] = PLATE[str(max(0, t - 1) if y % 3 else 6)]
-        px[5, y] = PLATE[str(max(0, t - 1))]
-        px[10, y] = PLATE[str(min(6, t + 1))]
-        px[4, y] = px[11, y] = PLATE[str(min(7, t + 2))]
-    for y in range(1, 16, 4):
-        for x in (2, 12):
-            dots(img, PLATE["0"], (x, y))
-            dots(img, PLATE["5"], (x, y + 1))
-    return img
-
-
-def paint_kiln_side() -> Image.Image:
-    img = lying_drum("3211222233344455")
-    dots(img, mix(PLATE["4"], RUST["R"], 0.55), (3, 11), (13, 8), (3, 12), (13, 9))
-    return img
-
-
-def paint_kiln_top() -> Image.Image:
-    img = lying_drum("5433222112223345").transpose(Image.Transpose.TRANSPOSE)
-    for x, y, lines in (
-        (6, 1, (".11.", "1121", ".2..")), (3, 3, ("12",)), (10, 2, ("1.", "21")), (4, 12, (".112", "1121", ".21.")),
-        (9, 13, ("112", ".21")), (12, 12, ("1",)), (7, 6, ("12",)), (9, 9, ("21",)), (4, 7, ("2",)), (11, 6, ("1",)),
-    ):
-        stamp(img, DUST, lines, x, y)
-    return img
-
-
-def paint_kiln_front() -> Image.Image:
-    img = iron_plate("kiln_front", corners=False)
-
-    def mouth(dx: float, dy: float, d: float) -> RGBA:
-        s = -dx - dy
-        if d > 6.8:
-            return PLATE["6"]
-        if d > 5.6:
-            return PLATE["0" if s > 3 else "1" if s > 0 else "2" if s > -4 else "4"]
-        if d > 3.2:
-            # Lining bricks end-on, every other one a shade darker.
-            odd = int((math.degrees(math.atan2(dy, dx)) + 360) // 30) % 2
-            return FIREBRICK[str((1 if s > 2 else 2 if s > -3 else 3) + odd)]
-        return FURNACE["K" if s > -2 else "J" if s > -3.4 else "I"]
-
-    disc(img, 8, 8, 7.8, mouth)
-    rivet(img, (0, 0), (14, 0), (0, 14), (14, 14))
-    dots(img, DUST["2"], (6, 10), (8, 10))
-    dots(img, DUST["1"], (7, 10))
-    return img
-
-
-# ---------------------------------------------------------------------------
 # Blocks: formwork and concrete. Shutter boards end at rows 5, 10 and 15, and
 # leave their marks at the same height on the cast block.
 # ---------------------------------------------------------------------------
@@ -1060,9 +991,6 @@ def build_blocks() -> dict[str, Image.Image]:
         "zinc_retort_top": paint_retort_top(),
         "weathering_bed_frame": paint_bed_frame(),
         "weathering_bed_heap": paint_bed_heap(),
-        "cement_kiln_front": paint_kiln_front(),
-        "cement_kiln_side": paint_kiln_side(),
-        "cement_kiln_top": paint_kiln_top(),
         "formwork": paint_formwork(),
         "fresh_concrete": paint_slurry(),
         "fresh_reinforced_concrete": paint_fresh_reinforced(),
