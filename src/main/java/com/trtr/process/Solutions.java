@@ -197,7 +197,15 @@ public final class Solutions {
                 continue;
             }
             if (Solubility.isSoluble(substance)) {
-                solutes = solutes.plus(substance, amount);
+                if (substance.phaseAt(temperature) == Substance.Phase.GAS) {
+                    // 反应放出的可溶气体（HCl、Cl2、NH3）只溶到饱和，多出来的冒出液面。
+                    double room = Solubility.maxMoles(substance, water, temperature) - solutes.amountOf(substance);
+                    double dissolved = Math.max(0, Math.min(amount, room));
+                    solutes = solutes.plus(substance, dissolved);
+                    gas = gas.plus(substance, amount - dissolved);
+                } else {
+                    solutes = solutes.plus(substance, amount);
+                }
             } else if (substance.phaseAt(temperature) == Substance.Phase.GAS) {
                 gas = gas.plus(substance, amount);
             } else {
