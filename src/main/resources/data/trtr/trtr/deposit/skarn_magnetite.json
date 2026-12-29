@@ -1,0 +1,62 @@
+{
+  "frequency": 0.4,
+  "host": [
+    "granite"
+  ],
+  "near": {
+    "rocks": [
+      "limestone",
+      "dolomite",
+      "marble"
+    ],
+    "radius": 70
+  },
+  "shape": {
+    "type": "lens",
+    "radius": [
+      10,
+      18
+    ],
+    "thickness": [
+      10,
+      16
+    ]
+  },
+  "bodies": {
+    "count": [
+      1,
+      2
+    ],
+    "spread": 14
+  },
+  "top": [
+    6,
+    30
+  ],
+  "zones": [
+    {
+      "name": "skarn",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:magnetite_ore",
+          "weight": 4
+        },
+        {
+          "block": "trtr:chalcopyrite_ore"
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "float": {
+      "block": "trtr:magnetite_float",
+      "radius": 14,
+      "density": 0.02
+    }
+  },
+  "placer": {
+    "mineral": "magnetite",
+    "range": 150
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "frequency": 0.4,
+  "host": [
+    "shale",
+    "sandstone",
+    "limestone"
+  ],
+  "shape": {
+    "type": "layer",
+    "radius": [
+      20,
+      30
+    ],
+    "thickness": [
+      1,
+      2
+    ]
+  },
+  "top": [
+    6,
+    30
+  ],
+  "zones": [
+    {
+      "name": "bed",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:pyrolusite_ore"
+        }
+      ]
+    }
+  ]
+}

@@ -62,7 +62,7 @@ for name in ITEMS:
 item_model('blowpipe', parent='minecraft:item/handheld')
 
 # ---- block models and states
-CUBES = ['limestone', 'marly_limestone', 'fireclay', 'tabby', 'refractory_bricks']
+CUBES = ['limestone', 'marly_limestone', 'tabby', 'refractory_bricks']
 for name in CUBES:
     write(f'assets/trtr/models/block/{name}.json', {
         'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}})
@@ -99,7 +99,6 @@ block_item_model('slaking_pit')
 # ---- loot
 for name in ['limestone', 'marly_limestone', 'tabby', 'refractory_bricks', 'slaking_pit'] + FURNACES:
     drops_self(name)
-block_loot('fireclay', [pool('fireclay_ball', count=4)])
 for name, base in MORTARED.items():  # the mortar is lost; the bricks come back
     block_loot(name, [pool(base, [{'condition': 'minecraft:survives_explosion'}])])
 
@@ -124,33 +123,28 @@ tag('block', 'chimney', ['trtr:mortared_bricks', 'trtr:refractory_bricks', 'trtr
 tag('block', 'mineable/pickaxe', ['trtr:limestone', 'trtr:marly_limestone', 'trtr:tabby', 'trtr:refractory_bricks',
                                   'trtr:mortared_bricks', 'trtr:mortared_refractory_bricks', 'trtr:kiln_hearth',
                                   'trtr:glass_furnace', 'trtr:annealing_oven', 'trtr:slaking_pit'], 'minecraft')
-tag('block', 'mineable/shovel', ['trtr:fireclay'], 'minecraft')
 tag('item', 'glass_lime', ['trtr:quicklime', 'trtr:slaked_lime', 'trtr:lime_putty', 'trtr:limestone'])
 tag('item', 'glaze/lead_flux', [])  # litharge, once the lead module exists
 tag('item', 'glaze/salt', [])       # salt, once it exists
 
-# ---- worldgen: interim blobs until the lithology generator (docs/015) lands; block id trtr:limestone is stable
-for name, size, placement in [
-        ('limestone', 56, [{'type': 'minecraft:count', 'count': 2}]),
-        ('marly_limestone', 24, [{'type': 'minecraft:rarity_filter', 'chance': 2}]),
-        ('fireclay', 12, [{'type': 'minecraft:rarity_filter', 'chance': 3}])]:
-    low, high = (16, 70) if name == 'fireclay' else (20, 128)
-    write(f'data/trtr/worldgen/configured_feature/{name}.json', {'type': 'minecraft:ore', 'config': {
-        'size': size, 'discard_chance_on_air_exposure': 0.0, 'targets': [{
-            'target': {'predicate_type': 'minecraft:tag_match', 'tag': 'minecraft:base_stone_overworld'},
-            'state': {'Name': f'trtr:{name}'}}]}})
-    write(f'data/trtr/worldgen/placed_feature/{name}.json', {'feature': f'trtr:{name}', 'placement': placement + [
-        {'type': 'minecraft:in_square'},
-        {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform',
-         'min_inclusive': {'absolute': low}, 'max_inclusive': {'absolute': high}}}, {'type': 'minecraft:biome'}]})
+# ---- worldgen: limestone and fireclay come from the lithology and deposit generator (docs/015).
+# Marly limestone has no deposit type there yet, so it keeps a small interim feature inside limestone.
+write('data/trtr/worldgen/configured_feature/marly_limestone.json', {'type': 'minecraft:ore', 'config': {
+    'size': 24, 'discard_chance_on_air_exposure': 0.0, 'targets': [{
+        'target': {'predicate_type': 'minecraft:block_match', 'block': 'trtr:limestone'},
+        'state': {'Name': 'trtr:marly_limestone'}}]}})
+write('data/trtr/worldgen/placed_feature/marly_limestone.json', {'feature': 'trtr:marly_limestone', 'placement': [
+    {'type': 'minecraft:count', 'count': 3}, {'type': 'minecraft:in_square'},
+    {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform',
+     'min_inclusive': {'absolute': 20}, 'max_inclusive': {'absolute': 128}}}, {'type': 'minecraft:biome'}]})
 write('data/trtr/neoforge/biome_modifier/add_lime_rocks.json', {'type': 'neoforge:add_features',
-      'biomes': '#minecraft:is_overworld', 'step': 'underground_ores',
-      'features': ['trtr:limestone', 'trtr:marly_limestone', 'trtr:fireclay']})
+      'biomes': '#minecraft:is_overworld', 'step': 'top_layer_modification', 'features': ['trtr:marly_limestone']})
+tag('block', 'rocks/limestone', ['trtr:limestone'])
 
 # ---- translations
 t = {
  'block.trtr.limestone': ('石灰岩', 'Limestone'), 'block.trtr.marly_limestone': ('泥灰岩', 'Marly Limestone'),
- 'block.trtr.fireclay': ('耐火黏土', 'Fireclay'), 'block.trtr.tabby': ('三合土', 'Tabby'),
+ 'block.trtr.tabby': ('三合土', 'Tabby'),
  'block.trtr.refractory_bricks': ('耐火砖块', 'Refractory Bricks'),
  'block.trtr.mortared_bricks': ('砂浆砌砖', 'Mortared Bricks'),
  'block.trtr.mortared_refractory_bricks': ('砂浆砌耐火砖', 'Mortared Refractory Bricks'),

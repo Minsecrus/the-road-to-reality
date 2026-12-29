@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "grade=poor": {
+      "model": "trtr:block/cassiterite_quartz_ore_poor"
+    },
+    "grade=medium": {
+      "model": "trtr:block/cassiterite_quartz_ore_medium"
+    },
+    "grade=rich": {
+      "model": "trtr:block/cassiterite_quartz_ore_rich"
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "frequency": 0.8,
+  "host": [
+    "sandstone",
+    "shale"
+  ],
+  "shape": {
+    "type": "layer",
+    "radius": [
+      35,
+      45
+    ],
+    "thickness": [
+      2,
+      3
+    ]
+  },
+  "top": [
+    10,
+    36
+  ],
+  "zones": [
+    {
+      "name": "bed",
+      "from": 0,
+      "ores": [
+        {
+          "block": "minecraft:iron_ore"
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "float": {
+      "block": "trtr:hematite_float",
+      "radius": 16,
+      "density": 0.01
+    },
+    "plant": {
+      "block": "trtr:ironwort",
+      "radius": 0,
+      "density": 0.01
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "frequency": 0.15,
+  "host": [
+    "diorite"
+  ],
+  "shape": {
+    "type": "pipe",
+    "radius": [
+      30,
+      50
+    ],
+    "depth": 90
+  },
+  "top": [
+    4,
+    10
+  ],
+  "fill": 0.3,
+  "grade_bias": -0.9,
+  "zones_from": "surface",
+  "zones": [
+    {
+      "name": "oxide",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:malachite_ore"
+        }
+      ],
+      "to": 14
+    },
+    {
+      "name": "primary",
+      "from": 14,
+      "ores": [
+        {
+          "block": "trtr:chalcopyrite_ore"
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "plant": {
+      "block": "trtr:copper_flower",
+      "radius": 0,
+      "density": 0.01
+    }
+  }
+}

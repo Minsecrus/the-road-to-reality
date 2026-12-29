@@ -1,0 +1,33 @@
+{
+  "frequency": 0.4,
+  "host": [
+    "shale",
+    "limestone"
+  ],
+  "shape": {
+    "type": "layer",
+    "radius": [
+      25,
+      45
+    ],
+    "thickness": [
+      1,
+      3
+    ]
+  },
+  "top": [
+    10,
+    40
+  ],
+  "zones": [
+    {
+      "name": "bed",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:phosphorite"
+        }
+      ]
+    }
+  ]
+}

@@ -128,33 +128,6 @@ tag('item', 'shovels', ['trtr:copper_shovel'], 'minecraft')
 tag('item', 'hoes', ['trtr:copper_hoe'], 'minecraft')
 tag('item', 'swords', ['trtr:copper_knife'], 'minecraft')
 
-# ---- worldgen: interim malachite veins and surface float until the deposit generator (docs/015) lands
-for grade, size, chance in [('poor', 14, 3), ('medium', 10, 5), ('rich', 6, 12)]:
-    write(f'data/trtr/worldgen/configured_feature/malachite_{grade}.json', {'type': 'minecraft:ore', 'config': {
-        'size': size, 'discard_chance_on_air_exposure': 0.0, 'targets': [{
-            'target': {'predicate_type': 'minecraft:tag_match', 'tag': 'minecraft:base_stone_overworld'},
-            'state': {'Name': 'trtr:malachite_ore', 'Properties': {'grade': grade}}}]}})
-    write(f'data/trtr/worldgen/placed_feature/malachite_{grade}.json', {'feature': f'trtr:malachite_{grade}', 'placement': [
-        {'type': 'minecraft:rarity_filter', 'chance': chance}, {'type': 'minecraft:in_square'},
-        {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform',
-         'min_inclusive': {'absolute': 44}, 'max_inclusive': {'absolute': 112}}}, {'type': 'minecraft:biome'}]})
-write('data/trtr/neoforge/biome_modifier/add_malachite.json', {'type': 'neoforge:add_features',
-      'biomes': '#minecraft:is_overworld', 'step': 'underground_ores',
-      'features': [f'trtr:malachite_{grade}' for grade in ['poor', 'medium', 'rich']]})
-write('data/trtr/worldgen/configured_feature/malachite_float_patch.json', {
-    'type': 'minecraft:random_patch', 'config': {'tries': 6, 'xz_spread': 6, 'y_spread': 0, 'feature': {
-        'feature': {'type': 'minecraft:simple_block', 'config': {'to_place': {
-            'type': 'minecraft:simple_state_provider', 'state': {'Name': 'trtr:malachite_float'}}}},
-        'placement': [{'type': 'minecraft:heightmap', 'heightmap': 'MOTION_BLOCKING_NO_LEAVES'}, {
-            'type': 'minecraft:block_predicate_filter', 'predicate': {'type': 'minecraft:all_of', 'predicates': [
-                {'type': 'minecraft:matching_blocks', 'blocks': ['minecraft:air']},
-                {'type': 'minecraft:would_survive', 'state': {'Name': 'trtr:malachite_float'}}]}}]}}})
-write('data/trtr/worldgen/placed_feature/malachite_float.json', {'feature': 'trtr:malachite_float_patch', 'placement': [
-    {'type': 'minecraft:rarity_filter', 'chance': 10}, {'type': 'minecraft:in_square'},
-    {'type': 'minecraft:heightmap', 'heightmap': 'MOTION_BLOCKING_NO_LEAVES'}, {'type': 'minecraft:biome'}]})
-write('data/trtr/neoforge/biome_modifier/add_malachite_float.json', {'type': 'neoforge:add_features',
-      'biomes': '#minecraft:is_overworld', 'features': 'trtr:malachite_float', 'step': 'vegetal_decoration'})
-
 # ---- translations
 SHAPE_NAMES = {'ingot': ('锭', 'Ingot'), 'pickaxe': ('镐', 'Pickaxe'), 'axe': ('斧', 'Axe'), 'shovel': ('铲', 'Shovel'),
                'hoe': ('锄', 'Hoe'), 'knife': ('刮刀', 'Knife')}

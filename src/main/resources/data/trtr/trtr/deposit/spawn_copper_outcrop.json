@@ -1,0 +1,54 @@
+{
+  "frequency": 0,
+  "shape": {
+    "type": "vein",
+    "length": [
+      22,
+      30
+    ],
+    "thickness": [
+      3,
+      4
+    ],
+    "depth": 26,
+    "dip": [
+      75,
+      90
+    ]
+  },
+  "replace": [
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel"
+  ],
+  "zones_from": "surface",
+  "zones": [
+    {
+      "name": "oxide",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:malachite_ore"
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "float": {
+      "block": "trtr:malachite_float",
+      "radius": 24,
+      "density": 0.08
+    },
+    "plant": {
+      "block": "trtr:copper_flower",
+      "radius": 3,
+      "density": 0.06
+    }
+  }
+}

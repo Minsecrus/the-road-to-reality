@@ -55,9 +55,8 @@ public final class LimeModule {
     /** 泥灰岩：含黏土 15% 的石灰岩，烧成水硬石灰。 */
     public static final DeferredBlock<Block> MARLY_LIMESTONE =
             TRTRBlocks.BLOCKS.registerSimpleBlock("marly_limestone", stone(MapColor.TERRACOTTA_WHITE, 1.2F));
-    /** 耐火黏土（临时生成）。 */
-    public static final DeferredBlock<Block> FIRECLAY = TRTRBlocks.BLOCKS.registerSimpleBlock("fireclay",
-            BlockBehaviour.Properties.of().mapColor(MapColor.CLAY).strength(0.6F).sound(SoundType.GRAVEL));
+    /** 耐火黏土：方块由地质模块登记（煤层底板），挖开得耐火黏土团。 */
+    public static final DeferredBlock<Block> FIRECLAY = com.trtr.geology.GeologyModule.FIRECLAY;
     /** 三合土。 */
     public static final DeferredBlock<Block> TABBY =
             TRTRBlocks.BLOCKS.registerSimpleBlock("tabby", stone(MapColor.QUARTZ, 1.8F));
@@ -155,7 +154,6 @@ public final class LimeModule {
 
     public static final DeferredItem<BlockItem> LIMESTONE_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(LIMESTONE);
     public static final DeferredItem<BlockItem> MARLY_LIMESTONE_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(MARLY_LIMESTONE);
-    public static final DeferredItem<BlockItem> FIRECLAY_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(FIRECLAY);
     public static final DeferredItem<BlockItem> TABBY_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(TABBY);
     public static final DeferredItem<BlockItem> REFRACTORY_BRICKS_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(REFRACTORY_BRICKS);
     public static final DeferredItem<BlockItem> MORTARED_BRICKS_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(MORTARED_BRICKS);

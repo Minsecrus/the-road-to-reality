@@ -1,0 +1,374 @@
+"""Geology and deposits (docs/015): rocks, ore blocks, deposit types, worldgen wiring, tags, translations."""
+import gzip
+import struct
+
+from trtr_gen import ROOT, block_item_model, block_loot, box, drops_self, item_model, lang, pool, tag, write
+
+GRADES = ['poor', 'medium', 'rich']
+
+# ---- content tables (ids must match com.trtr.process.geo.RockType / OreType and GeologyModule)
+ROCKS = {  # id: (zh, en, tool)
+    'shale': ('页岩', 'Shale', 'pickaxe'), 'conglomerate': ('砾岩', 'Conglomerate', 'pickaxe'),
+    'dolomite': ('白云岩', 'Dolomite', 'pickaxe'), 'rock_salt': ('岩盐', 'Rock Salt', 'pickaxe'),
+    'gypsum_rock': ('石膏岩', 'Gypsum Rock', 'pickaxe'), 'gabbro': ('辉长岩', 'Gabbro', 'pickaxe'),
+    'slate': ('板岩', 'Slate', 'pickaxe'), 'schist': ('片岩', 'Schist', 'pickaxe'),
+    'marble': ('大理岩', 'Marble', 'pickaxe'), 'quartzite': ('石英岩', 'Quartzite', 'pickaxe'),
+    'laterite': ('红土', 'Laterite', 'shovel'), 'kaolin': ('高岭土', 'Kaolin', 'shovel'),
+}
+# Rock types of the lithology model -> block (vanilla blocks are reused; limestone belongs to the lime module).
+ROCK_BLOCKS = {
+    'sandstone': 'minecraft:sandstone', 'red_sandstone': 'minecraft:red_sandstone', 'granite': 'minecraft:granite',
+    'diorite': 'minecraft:diorite', 'andesite': 'minecraft:andesite', 'basalt': 'minecraft:basalt', 'tuff': 'minecraft:tuff',
+    'limestone': {'id': 'trtr:limestone', 'required': False},
+    **{name: f'trtr:{name}' for name in ROCKS},
+}
+HARD_ROCKS = ['shale', 'conglomerate', 'dolomite', 'gabbro', 'slate', 'schist', 'marble', 'quartzite']
+GRADED_ORES = {
+    'chalcopyrite_ore': ('黄铜矿', 'Chalcopyrite Ore'), 'cassiterite_quartz_ore': ('锡石脉石英', 'Cassiterite Quartz Vein'),
+    'magnetite_ore': ('磁铁矿', 'Magnetite Ore'), 'banded_iron': ('条带状铁矿', 'Banded Iron Formation'),
+    'siderite_ore': ('菱铁矿', 'Siderite Ore'), 'galena_ore': ('方铅矿', 'Galena Ore'),
+    'sphalerite_ore': ('闪锌矿', 'Sphalerite Ore'), 'smithsonite_ore': ('炉甘石', 'Smithsonite Ore'),
+    'silver_ore': ('银矿', 'Silver Ore'), 'pyrolusite_ore': ('软锰矿', 'Pyrolusite Ore'),
+    'chromite_ore': ('铬铁矿', 'Chromite Ore'), 'cinnabar_ore': ('朱砂矿', 'Cinnabar Ore'),
+}
+PLAIN_ORES = {
+    'bog_iron': ('沼铁矿', 'Bog Iron'), 'gossan': ('铁帽', 'Gossan'), 'pyrite_ore': ('黄铁矿', 'Pyrite Ore'),
+    'sulfur_ore': ('自然硫', 'Native Sulfur'), 'fluorite_ore': ('萤石', 'Fluorite Ore'), 'barite_ore': ('重晶石', 'Barite Ore'),
+    'sylvite_ore': ('钾盐', 'Sylvite'), 'bauxite': ('铝土矿', 'Bauxite'), 'phosphorite': ('磷块岩', 'Phosphorite'),
+    'graphite_ore': ('石墨矿', 'Graphite Ore'),
+}
+SOFT_ORES = ['bog_iron', 'bauxite']
+FUEL_BLOCKS = {  # id: (zh, en, tool, drop item, count)
+    'peat': ('泥炭', 'Peat', 'shovel', 'trtr:peat', 1),
+    'lignite_seam': ('褐煤层', 'Lignite Seam', 'pickaxe', 'trtr:lignite', 2),
+    'bituminous_coal_seam': ('烟煤层', 'Bituminous Coal Seam', 'pickaxe', 'minecraft:coal', 2),
+    'anthracite_seam': ('无烟煤层', 'Anthracite Seam', 'pickaxe', 'trtr:anthracite', 2),
+    'fireclay': ('耐火黏土', 'Fireclay', 'shovel', 'trtr:fireclay_ball', 4),
+}
+FLOATS = {'cassiterite_float': ('锡石转石', 'Cassiterite Float'), 'galena_float': ('方铅矿转石', 'Galena Float'),
+          'hematite_float': ('赤铁矿转石', 'Hematite Float'), 'magnetite_float': ('磁铁矿转石', 'Magnetite Float')}
+PLANTS = {'copper_flower': ('铜草花', 'Copper Flower'), 'calamine_violet': ('黄堇菜', 'Calamine Violet'),
+          'leadwort': ('蓝雪花', 'Leadwort'), 'thrift': ('海石竹', 'Thrift'), 'ironwort': ('铁线草', 'Ironwort'),
+          'saltwort': ('盐角草', 'Saltwort')}
+ITEMS = {'lignite': ('褐煤', 'Lignite'), 'anthracite': ('无烟煤', 'Anthracite')}
+
+# ---- models, block states, loot
+for name in list(ROCKS) + list(PLAIN_ORES) + list(FUEL_BLOCKS):
+    write(f'assets/trtr/models/block/{name}.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}})
+    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
+    block_item_model(name)
+for name in GRADED_ORES:
+    for grade in GRADES:
+        write(f'assets/trtr/models/block/{name}_{grade}.json', {
+            'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}_{grade}'}})
+    write(f'assets/trtr/blockstates/{name}.json', {'variants': {
+        f'grade={grade}': {'model': f'trtr:block/{name}_{grade}'} for grade in GRADES}})
+    block_item_model(name, f'{name}_medium')
+stones = [([5, 0, 5], [11, 2, 11]), ([10, 0, 3], [13, 1, 7]), ([2, 0, 9], [6, 1, 13])]
+for name in FLOATS:
+    write(f'assets/trtr/models/block/{name}.json', {
+        'parent': 'minecraft:block/block', 'ambientocclusion': False,
+        'textures': {'particle': f'trtr:block/{name}', 'stone': f'trtr:block/{name}'},
+        'elements': [box(start, end, '#stone', cull=['down']) for start, end in stones]})
+    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
+    item_model(name, 'trtr:item/ore_chunk')
+for name in PLANTS:
+    write(f'assets/trtr/models/block/{name}.json', {'parent': 'minecraft:block/cross', 'render_type': 'minecraft:cutout',
+                                                    'textures': {'cross': f'trtr:block/{name}'}})
+    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
+    item_model(name, f'trtr:block/{name}')
+    drops_self(name)
+for name in ITEMS:
+    item_model(name)
+# The generic ore chunk: a rock base plus a mineral layer tinted by the dominant mineral (GeologyClient).
+write('assets/trtr/models/item/ore_chunk.json', {'parent': 'minecraft:item/generated', 'textures': {
+    'layer0': 'trtr:item/ore_chunk', 'layer1': 'trtr:item/ore_chunk_mineral'}})
+
+# Rocks drop themselves; ore blocks and floats drop from code (the chunk carries the grade's composition).
+for name in ROCKS:
+    drops_self(name)
+for name, (_, _, _, drop, count) in FUEL_BLOCKS.items():
+    block_loot(name, [pool(drop, [{'condition': 'minecraft:survives_explosion'}], count=count)])
+
+# ---- tags
+tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name, value in ROCKS.items() if value[2] == 'pickaxe']
+    + [f'trtr:{name}' for name in list(GRADED_ORES) + list(PLAIN_ORES) if name not in SOFT_ORES]
+    + [f'trtr:{name}' for name, value in FUEL_BLOCKS.items() if value[2] == 'pickaxe'], 'minecraft')
+tag('block', 'mineable/shovel', [f'trtr:{name}' for name, value in ROCKS.items() if value[2] == 'shovel']
+    + [f'trtr:{name}' for name in SOFT_ORES]
+    + [f'trtr:{name}' for name, value in FUEL_BLOCKS.items() if value[2] == 'shovel'], 'minecraft')
+tag('block', 'base_stone_overworld', [f'trtr:{name}' for name in HARD_ROCKS], 'minecraft')
+tag('block', 'small_flowers', [f'trtr:{name}' for name in PLANTS], 'minecraft')
+for rock, block in ROCK_BLOCKS.items():
+    tag('block', f'rocks/{rock}', [block])
+# What an ore body may replace: every rock of the lithology model, plus vanilla stone (a province whose rock
+# block is not registered stays stone) and the deepslate basement.
+tag('block', 'deposit_replaceable', [f'#trtr:rocks/{rock}' for rock in ROCK_BLOCKS]
+    + ['minecraft:stone', 'minecraft:deepslate', 'trtr:soft_rock'])
+
+# ---- worldgen wiring
+write('data/trtr/worldgen/configured_feature/geology.json', {'type': 'trtr:geology', 'config': {}})
+write('data/trtr/worldgen/placed_feature/geology.json', {'feature': 'trtr:geology', 'placement': []})
+write('data/trtr/neoforge/biome_modifier/add_geology.json', {
+    'type': 'neoforge:add_features', 'biomes': '#minecraft:is_overworld', 'features': 'trtr:geology',
+    'step': 'top_layer_modification'})
+VANILLA_ORES = ['coal_upper', 'coal_lower', 'iron_upper', 'iron_middle', 'iron_small', 'gold', 'gold_lower', 'gold_extra',
+                'redstone', 'redstone_lower', 'diamond', 'diamond_medium', 'diamond_large', 'diamond_buried', 'lapis',
+                'lapis_buried', 'copper', 'copper_large', 'emerald',
+                # stone-variant blobs: lithology provinces decide the rock now
+                'granite_upper', 'granite_lower', 'diorite_upper', 'diorite_lower', 'andesite_upper', 'andesite_lower']
+write('data/trtr/neoforge/biome_modifier/remove_vanilla_ores.json', {
+    'type': 'neoforge:remove_features', 'biomes': '#minecraft:is_overworld',
+    'features': [f'minecraft:ore_{name}' for name in VANILLA_ORES], 'steps': 'underground_ores'})
+
+# ---- deposit types (docs/015 tables). Lengths in blocks, frequency per 1000x1000 blocks.
+SOIL = ['minecraft:dirt', 'minecraft:grass_block', 'minecraft:coarse_dirt', 'minecraft:podzol', 'minecraft:mud',
+        'minecraft:clay', 'minecraft:sand', 'minecraft:red_sand', 'minecraft:gravel']
+
+
+def ore(block, weight=1, grade_bias=0.0):
+    entry = {'block': block if ':' in block else f'trtr:{block}'}
+    if weight != 1:
+        entry['weight'] = weight
+    if grade_bias:
+        entry['grade_bias'] = grade_bias
+    return entry
+
+
+def zone(name, start, end, *ores):
+    value = {'name': name, 'from': start, 'ores': list(ores)}
+    if end is not None:
+        value['to'] = end
+    return value
+
+
+def float_stones(block, radius, density):
+    return {'block': f'trtr:{block}', 'radius': radius, 'density': density}
+
+
+COPPER_SIGNS = {'float': float_stones('malachite_float', 30, 0.05), 'plant': float_stones('copper_flower', 3, 0.04)}
+DEPOSITS = {
+    # -- copper
+    'copper_vein': {
+        'frequency': 1.5, 'host': ['andesite', 'diorite'],
+        'shape': {'type': 'vein', 'length': [40, 80], 'thickness': [2, 4], 'depth': 60, 'dip': [70, 90]},
+        'zones_from': 'surface', 'zones': [
+            zone('gossan', 0, 6, ore('gossan')),
+            zone('oxide', 6, 20, ore('malachite_ore')),
+            zone('supergene', 20, 35, ore('minecraft:copper_ore', grade_bias=0.25)),
+            zone('primary', 35, None, ore('chalcopyrite_ore', 3), ore('pyrite_ore'))],
+        'indicators': COPPER_SIGNS},
+    'sandstone_copper': {
+        'frequency': 0.8, 'host': ['red_sandstone'],
+        'shape': {'type': 'layer', 'radius': [15, 25], 'thickness': [1, 2]}, 'top': [4, 14], 'grade_bias': -0.25,
+        'zones': [zone('ore', 0, None, ore('malachite_ore', 2), ore('minecraft:copper_ore'))],
+        'indicators': {'float': float_stones('malachite_float', 12, 0.02), 'plant': float_stones('copper_flower', 2, 0.02)}},
+    'porphyry_copper': {
+        'frequency': 0.15, 'host': ['diorite'],
+        'shape': {'type': 'pipe', 'radius': [30, 50], 'depth': 90}, 'top': [4, 10], 'fill': 0.3, 'grade_bias': -0.9,
+        'zones_from': 'surface', 'zones': [
+            zone('oxide', 0, 14, ore('malachite_ore')),
+            zone('primary', 14, None, ore('chalcopyrite_ore'))],
+        'indicators': {'plant': float_stones('copper_flower', 0, 0.01)}},
+    'spawn_copper_outcrop': {  # placed only by the spawn correction step
+        'frequency': 0,
+        'shape': {'type': 'vein', 'length': [22, 30], 'thickness': [3, 4], 'depth': 26, 'dip': [75, 90]},
+        'replace': SOIL, 'zones_from': 'surface', 'zones': [zone('oxide', 0, None, ore('malachite_ore'))],
+        'indicators': {'float': float_stones('malachite_float', 24, 0.08), 'plant': float_stones('copper_flower', 3, 0.06)}},
+    # -- tin
+    'greisen_tin': {
+        'frequency': 0.5, 'host': ['granite'], 'min_origin_distance': 700,
+        'shape': {'type': 'vein', 'length': [20, 40], 'thickness': [1, 2], 'depth': 30, 'dip': [65, 90]},
+        'bodies': {'count': [3, 5], 'spread': 10}, 'top': [0, 4],
+        'zones': [zone('greisen', 0, None, ore('cassiterite_quartz_ore'))],
+        'indicators': {'float': float_stones('cassiterite_float', 20, 0.03), 'plant': float_stones('thrift', 2, 0.03)},
+        'placer': {'mineral': 'cassiterite', 'range': 200}},
+    # -- iron
+    'bog_iron': {
+        'frequency': 4, 'biomes': '#c:is_swamp',
+        'shape': {'type': 'layer', 'radius': [8, 14], 'thickness': 1, 'follow_surface': True}, 'top': [0, 1],
+        'replace': SOIL, 'zones': [zone('crust', 0, None, ore('bog_iron'))]},
+    'sedimentary_hematite': {
+        'frequency': 0.8, 'host': ['sandstone', 'shale'],
+        'shape': {'type': 'layer', 'radius': [35, 45], 'thickness': [2, 3]}, 'top': [10, 36],
+        'zones': [zone('bed', 0, None, ore('minecraft:iron_ore'))],
+        'indicators': {'float': float_stones('hematite_float', 16, 0.01), 'plant': float_stones('ironwort', 0, 0.01)}},
+    'banded_iron_formation': {
+        'frequency': 0.2, 'host': ['slate', 'schist', 'quartzite', 'marble'],
+        'shape': {'type': 'layer', 'radius': [100, 130], 'thickness': [8, 15]}, 'top': [15, 50], 'grade_bias': -0.2,
+        'zones': [zone('formation', 0, None, ore('banded_iron'))],
+        'indicators': {'plant': float_stones('ironwort', 0, 0.004)}},
+    'skarn_magnetite': {
+        'frequency': 0.4, 'host': ['granite'], 'near': {'rocks': ['limestone', 'dolomite', 'marble'], 'radius': 70},
+        'shape': {'type': 'lens', 'radius': [10, 18], 'thickness': [10, 16]}, 'bodies': {'count': [1, 2], 'spread': 14},
+        'top': [6, 30], 'zones': [zone('skarn', 0, None, ore('magnetite_ore', 4), ore('chalcopyrite_ore'))],
+        'indicators': {'float': float_stones('magnetite_float', 14, 0.02)},
+        'placer': {'mineral': 'magnetite', 'range': 150}},
+    'siderite_bed': {
+        'frequency': 1.0, 'host': ['shale'],
+        'shape': {'type': 'layer', 'radius': [20, 35], 'thickness': [1, 2]}, 'top': [10, 40],
+        'zones': [zone('bed', 0, None, ore('siderite_ore'))]},
+    # -- lead, zinc, silver
+    'mvt_lead_zinc': {
+        'frequency': 0.8, 'host': ['limestone', 'dolomite'],
+        'shape': {'type': 'lens', 'radius': [4, 8], 'thickness': [5, 9]}, 'bodies': {'count': [4, 7], 'spread': 22},
+        'top': [8, 40], 'zones': [zone('fill', 0, None, ore('galena_ore', 4), ore('sphalerite_ore', 3),
+                                       ore('fluorite_ore', 1.5), ore('barite_ore', 1.5))],
+        'indicators': {'float': float_stones('galena_float', 16, 0.01), 'plant': float_stones('calamine_violet', 2, 0.02)}},
+    'hydrothermal_lead_vein': {
+        'frequency': 0.5, 'host': ['slate', 'andesite'],
+        'shape': {'type': 'vein', 'length': [30, 60], 'thickness': [1, 3], 'depth': 50, 'dip': [65, 90]},
+        'zones_from': 'surface', 'zones': [
+            zone('gossan', 0, 5, ore('gossan')),
+            zone('oxide', 5, 16, ore('smithsonite_ore'), ore('galena_ore')),
+            zone('primary', 16, None, ore('galena_ore', 4, 0.1), ore('sphalerite_ore', 2), ore('pyrite_ore'))],
+        'indicators': {'float': float_stones('galena_float', 24, 0.03), 'plant': float_stones('leadwort', 2, 0.04)}},
+    'silver_vein': {
+        'frequency': 0.1, 'host': ['slate', 'andesite'],
+        'shape': {'type': 'vein', 'length': [15, 30], 'thickness': [1, 2], 'depth': 40, 'dip': [65, 90]},
+        'top': [30, 50], 'grade_bias': 0.3, 'zones': [zone('bonanza', 0, None, ore('silver_ore'))]},
+    # -- gold
+    'quartz_gold_vein': {
+        'frequency': 0.3, 'host': ['schist', 'slate', 'quartzite', 'granite'], 'min_origin_distance': 600,
+        'shape': {'type': 'vein', 'length': [20, 40], 'thickness': [1, 2], 'depth': 40, 'dip': [60, 90]},
+        'top': [0, 8], 'zones': [zone('reef', 0, None, ore('minecraft:gold_ore'))],
+        'placer': {'mineral': 'gold', 'range': 200}},
+    # -- fuel
+    'peat_bog': {
+        'frequency': 3, 'biomes': '#c:is_swamp',
+        'shape': {'type': 'layer', 'radius': [10, 18], 'thickness': [1, 2], 'follow_surface': True},
+        'replace': SOIL, 'zones': [zone('peat', 0, None, ore('peat'))]},
+    'lignite_seam': {
+        'frequency': 0.8, 'host': ['sandstone', 'shale'],
+        'shape': {'type': 'layer', 'radius': [30, 50], 'thickness': [3, 6]}, 'top': [6, 20],
+        'zones': [zone('seam', 0, None, ore('lignite_seam'))],
+        'accessories': [{'block': 'trtr:fireclay', 'side': 'below', 'thickness': 1}]},
+    'bituminous_coalfield': {
+        'frequency': 0.35, 'host': ['shale', 'sandstone'], 'min_origin_distance': 700,
+        'shape': {'type': 'layer', 'radius': [90, 140], 'thickness': [1, 3]}, 'bodies': {'count': [2, 4], 'spread': 9},
+        'top': [12, 40], 'zones': [zone('seam', 0, None, ore('bituminous_coal_seam'))],
+        'accessories': [{'block': 'trtr:fireclay', 'side': 'below', 'thickness': 2},
+                        {'block': 'trtr:siderite_ore', 'side': 'above', 'thickness': 1, 'chance': 0.12}]},
+    'anthracite_seam': {
+        'frequency': 0.2, 'host': ['slate', 'schist', 'quartzite'], 'min_origin_distance': 900,
+        'shape': {'type': 'layer', 'radius': [60, 90], 'thickness': [1, 3]}, 'bodies': {'count': [1, 3], 'spread': 9},
+        'top': [15, 45], 'zones': [zone('seam', 0, None, ore('anthracite_seam'))]},
+    # -- chemical minerals
+    'rock_salt_bed': {
+        'frequency': 0.25, 'host': ['red_sandstone', 'sandstone', 'shale'], 'min_origin_distance': 1000,
+        'shape': {'type': 'layer', 'radius': [50, 80], 'thickness': [6, 12]}, 'top': [25, 50],
+        'zones': [zone('potash', 0, 2, ore('sylvite_ore'), ore('rock_salt', 2)), zone('salt', 2, None, ore('rock_salt'))],
+        'accessories': [{'block': 'trtr:gypsum_rock', 'side': 'above', 'thickness': 2, 'chance': 0.8}],
+        'indicators': {'plant': float_stones('saltwort', 0, 0.006)}},
+    'salt_dome': {
+        'frequency': 0.08, 'host': ['sandstone', 'shale', 'limestone', 'dolomite'], 'min_origin_distance': 1000,
+        'shape': {'type': 'pipe', 'radius': [14, 22], 'depth': 80}, 'top': [10, 24],
+        'zones': [zone('cap', 0, 4, ore('sulfur_ore'), ore('gypsum_rock', 2)), zone('salt', 4, None, ore('rock_salt'))],
+        'indicators': {'plant': float_stones('saltwort', 2, 0.02)}},
+    'salt_lake': {
+        'frequency': 1.0, 'biomes': ['#c:is_desert', '#c:is_badlands'], 'min_origin_distance': 600,
+        'shape': {'type': 'layer', 'radius': [8, 16], 'thickness': 1, 'follow_surface': True},
+        'replace': SOIL + ['minecraft:terracotta'], 'zones': [zone('crust', 0, None, ore('rock_salt', 5), ore('gypsum_rock'))],
+        'indicators': {'plant': float_stones('saltwort', 4, 0.03)}},
+    'gypsum_bed': {
+        'frequency': 0.6, 'host': ['limestone', 'dolomite', 'shale'],
+        'shape': {'type': 'layer', 'radius': [25, 40], 'thickness': [2, 5]}, 'top': [8, 35],
+        'zones': [zone('bed', 0, None, ore('gypsum_rock'))]},
+    'volcanic_sulfur': {
+        'frequency': 0.4, 'host': ['andesite', 'basalt', 'tuff'], 'min_origin_distance': 700,
+        'shape': {'type': 'lens', 'radius': [5, 9], 'thickness': [4, 8]}, 'bodies': {'count': [1, 3], 'spread': 12},
+        'top': [0, 6], 'zones': [zone('fumarole', 0, None, ore('sulfur_ore'))]},
+    'pyrite_nodules': {
+        'frequency': 1.0, 'host': ['shale'],
+        'shape': {'type': 'lens', 'radius': [2, 3], 'thickness': [3, 4]}, 'bodies': {'count': [3, 6], 'spread': 16},
+        'top': [6, 40], 'zones': [zone('nodule', 0, None, ore('pyrite_ore'))]},
+    'phosphorite_bed': {
+        'frequency': 0.4, 'host': ['shale', 'limestone'],
+        'shape': {'type': 'layer', 'radius': [25, 45], 'thickness': [1, 3]}, 'top': [10, 40],
+        'zones': [zone('bed', 0, None, ore('phosphorite'))]},
+    'bauxite_cap': {
+        'frequency': 2.0, 'biomes': ['#minecraft:is_jungle', '#minecraft:is_savanna'],
+        'shape': {'type': 'layer', 'radius': [14, 24], 'thickness': [2, 3], 'follow_surface': True}, 'top': [1, 2],
+        'replace': SOIL, 'zones': [zone('cap', 0, None, ore('bauxite'))],
+        'accessories': [{'block': 'trtr:laterite', 'side': 'below', 'thickness': 3}]},
+    'kaolin_pit': {
+        'frequency': 0.6, 'host': ['granite'],
+        'shape': {'type': 'layer', 'radius': [10, 18], 'thickness': [3, 5], 'follow_surface': True}, 'top': [2, 3],
+        'replace': SOIL, 'zones': [zone('crust', 0, None, ore('kaolin'))]},
+    'graphite_schist': {
+        'frequency': 0.3, 'host': ['schist', 'marble'],
+        'shape': {'type': 'lens', 'radius': [6, 10], 'thickness': [5, 8]}, 'top': [8, 40],
+        'zones': [zone('lens', 0, None, ore('graphite_ore'))]},
+    'manganese_bed': {
+        'frequency': 0.4, 'host': ['shale', 'sandstone', 'limestone'],
+        'shape': {'type': 'layer', 'radius': [20, 30], 'thickness': [1, 2]}, 'top': [6, 30],
+        'zones': [zone('bed', 0, None, ore('pyrolusite_ore'))]},
+    'chromite_pods': {
+        'frequency': 0.08, 'host': ['gabbro'], 'min_origin_distance': 2000,
+        'shape': {'type': 'lens', 'radius': [3, 5], 'thickness': [4, 6]}, 'bodies': {'count': [2, 4], 'spread': 14},
+        'top': [6, 40], 'zones': [zone('pod', 0, None, ore('chromite_ore'))],
+        'placer': {'mineral': 'chromite', 'range': 150}},
+    'cinnabar_veins': {
+        'frequency': 0.25, 'host': ['andesite', 'tuff', 'basalt'], 'min_origin_distance': 800,
+        'shape': {'type': 'vein', 'length': [12, 24], 'thickness': [1, 2], 'depth': 25, 'dip': [60, 90]},
+        'bodies': {'count': [2, 3], 'spread': 6}, 'top': [0, 10],
+        'zones': [zone('vein', 0, None, ore('cinnabar_ore'))],
+        'placer': {'mineral': 'cinnabar', 'range': 120}},
+}
+for name, value in DEPOSITS.items():
+    write(f'data/trtr/trtr/deposit/{name}.json', value)
+
+# ---- game test template: a 32x48x32 empty box for generating a whole ore body into
+def structure_nbt(size):
+    def name(text):
+        raw = text.encode()
+        return struct.pack('>H', len(raw)) + raw
+
+    def int_list(values):
+        return struct.pack('>bi', 3, len(values)) + b''.join(struct.pack('>i', v) for v in values)
+
+    body = b'\x03' + name('DataVersion') + struct.pack('>i', 3955)
+    body += b'\x09' + name('size') + int_list(size)
+    body += b'\x09' + name('palette') + struct.pack('>bi', 10, 1) + b'\x08' + name('Name') + name('minecraft:air') + b'\x00'
+    body += b'\x09' + name('blocks') + struct.pack('>bi', 10, 0)
+    body += b'\x09' + name('entities') + struct.pack('>bi', 10, 0)
+    return b'\x0a' + name('') + body + b'\x00'
+
+
+template = ROOT.parents[1] / 'gameTest/resources/data/trtr/structure/geology_box.nbt'
+template.parent.mkdir(parents=True, exist_ok=True)
+with gzip.GzipFile(template, 'wb', mtime=0) as handle:
+    handle.write(structure_nbt([32, 48, 32]))
+
+# ---- translations
+t = {
+    'item.trtr.ore_chunk': ('矿块', 'Ore Chunk'), 'item.trtr.ore_chunk.named': ('%s矿块', '%s Ore Chunk'),
+    'grade.trtr.poor': ('贫', 'poor'), 'grade.trtr.medium': ('中', 'medium'), 'grade.trtr.rich': ('富', 'rich'),
+    'message.trtr.assay': ('断口：%s，品位%s', 'Fracture: %s, %s grade'),
+    'message.trtr.assay_plain': ('断口：%s', 'Fracture: %s'),
+    'message.trtr.assay_unknown': ('看不出是什么矿', 'No recognisable ore mineral'),
+    'message.trtr.pan_nothing': ('淘不出重砂', 'No heavy sand in the pan'),
+    'message.trtr.pan_trace': ('盘底有一点%s重砂', 'A trace of %s heavy sand'),
+    'message.trtr.pan_some': ('盘底有一些%s重砂', 'Some %s heavy sand'),
+    'message.trtr.pan_much': ('盘底满是%s重砂', 'The pan is full of %s heavy sand'),
+    'sand.trtr.black': ('黑色', 'black'), 'sand.trtr.yellow': ('黄色', 'yellow'), 'sand.trtr.red': ('红色', 'red'),
+}
+for table, prefix in [(ROCKS, 'block'), (GRADED_ORES, 'block'), (PLAIN_ORES, 'block'), (FUEL_BLOCKS, 'block'),
+                      (FLOATS, 'block'), (PLANTS, 'block'), (ITEMS, 'item')]:
+    for name, value in table.items():
+        t[f'{prefix}.trtr.{name}'] = (value[0], value[1])
+SUBSTANCES = {
+    'sulfur': ('自然硫', 'Sulfur'), 'phosphorus': ('磷', 'Phosphorus'), 'silver': ('银', 'Silver'), 'gold': ('金', 'Gold'),
+    'arsenic': ('砷', 'Arsenic'), 'graphite': ('石墨', 'Graphite'), 'cassiterite': ('锡石', 'Cassiterite'),
+    'pyrolusite': ('软锰矿', 'Pyrolusite'), 'chalcopyrite': ('黄铜矿', 'Chalcopyrite'), 'pyrite': ('黄铁矿', 'Pyrite'),
+    'galena': ('方铅矿', 'Galena'), 'sphalerite': ('闪锌矿', 'Sphalerite'), 'cinnabar': ('朱砂', 'Cinnabar'),
+    'acanthite': ('辉银矿', 'Acanthite'), 'dolomite': ('白云石', 'Dolomite'), 'siderite': ('菱铁矿', 'Siderite'),
+    'smithsonite': ('炉甘石', 'Smithsonite'), 'goethite': ('褐铁矿', 'Limonite'), 'gibbsite': ('三水铝石', 'Gibbsite'),
+    'sodium_chloride': ('石盐', 'Halite'), 'sylvite': ('钾盐', 'Sylvite'), 'gypsum': ('石膏', 'Gypsum'),
+    'anhydrite': ('硬石膏', 'Anhydrite'), 'barite': ('重晶石', 'Barite'), 'fluorite': ('萤石', 'Fluorite'),
+    'tricalcium_phosphate': ('磷灰石', 'Apatite'), 'chromite': ('铬铁矿', 'Chromite'), 'wolframite': ('黑钨矿', 'Wolframite'),
+}
+for name, value in SUBSTANCES.items():
+    t['substance.trtr.' + name] = value
+lang(t)
+print('Geology data generated.')

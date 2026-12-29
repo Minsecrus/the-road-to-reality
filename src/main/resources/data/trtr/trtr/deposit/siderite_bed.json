@@ -1,0 +1,32 @@
+{
+  "frequency": 1.0,
+  "host": [
+    "shale"
+  ],
+  "shape": {
+    "type": "layer",
+    "radius": [
+      20,
+      35
+    ],
+    "thickness": [
+      1,
+      2
+    ]
+  },
+  "top": [
+    10,
+    40
+  ],
+  "zones": [
+    {
+      "name": "bed",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:siderite_ore"
+        }
+      ]
+    }
+  ]
+}

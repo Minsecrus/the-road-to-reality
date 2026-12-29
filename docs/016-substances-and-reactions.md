@@ -21,6 +21,7 @@
 | id | 式 | 熔 | 沸 | 密度 | 备注 |
 |---|---|---|---|---|---|
 | carbon | C | 3800 | 4300 | 1.6 | 木炭、焦炭；石墨另记 |
+| graphite | C | 3800 | 4300 | 2.26 | 石墨；与木炭分开记，不参与燃烧反应 |
 | sulfur | S | 388 | 718 | 2.07 | |
 | phosphorus | P4 | 317 | 553 | 1.82 | 白磷，自燃 |
 | iron | Fe | 1811 | 3134 | 7.87 | |
@@ -94,6 +95,7 @@
 | galena | PbS | 1391 | 7.6 | |
 | sphalerite | ZnS | 1973 | 4.1 | |
 | cinnabar | HgS | — | 8.1 | 853 K 升华 |
+| acanthite | Ag2S | 1098 | 7.2 | 辉银矿；银脉的主矿物 |
 | arsenopyrite | FeAsS | — | 6.1 | 毒砂 |
 | tennantite | Cu12As4S13 | — | 4.65 | 砷黝铜矿；900 K 起焙烧 |
 | copper_arsenide | Cu3As | 1100 | 7.5 | 砷化铜；溶在铜液里的砷，算金属相 |
@@ -134,6 +136,7 @@
 | id | 式 | 熔/沸/分解 | 密度 | 备注 |
 |---|---|---|---|---|
 | sodium_chloride | NaCl | 1074 | 2.16 | |
+| sylvite | KCl | 1043 | 1.98 | 钾盐；岩盐层顶部 |
 | potassium_nitrate | KNO3 | 607；670 分解 | 2.11 | 硝石 |
 | calcium_nitrate | Ca(NO3)2 | 834 | 2.5 | 硝土主成分 |
 | sodium_sulfate | Na2SO4 | 1157 | 2.66 | 芒硝、盐饼 |
