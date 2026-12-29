@@ -23,6 +23,9 @@
     "trtr:iron_anvil",
     "trtr:quench_oil",
     "trtr:iron_shaft",
-    "trtr:millstone"
+    "trtr:millstone",
+    "trtr:bloomery_tap_hole",
+    "trtr:bloomery_tuyere",
+    "trtr:bloomery_door"
   ]
 }

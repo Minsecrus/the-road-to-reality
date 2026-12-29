@@ -3,6 +3,8 @@
   "values": [
     "minecraft:iron_bars",
     "minecraft:iron_trapdoor",
-    "minecraft:iron_door"
+    "minecraft:iron_door",
+    "trtr:bloomery_tuyere",
+    "trtr:bloomery_door"
   ]
 }

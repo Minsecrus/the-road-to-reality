@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "rich=true": {
+      "model": "trtr:block/bog_iron_crust"
+    },
+    "rich=false": {
+      "model": "trtr:block/bog_iron_crust_depleted"
+    }
+  }
+}
