@@ -37,9 +37,9 @@ from paint_m2_textures import (
     Palette, art, atlas, over, paint_bricks, pal, stamp,
 )
 from paint_power_group_textures import (
-    BRASS, DARK_OAK, IRON, LYE_WOOD, OAK, PALE_OAK, WET_OAK, dots, lit, mix, per_pixel, planks, polar, riveted,
+    BRASS, DARK_OAK, IRON, LYE_WOOD, OAK, PALE_OAK, WET_OAK, dots, mix, per_pixel, planks, polar, riveted,
 )
-from paint_textures import BLOCK, CLEAR, ITEM, K, PREVIEW, ROOT, STONE, TEX, WOOD, paint, save
+from paint_textures import BLOCK, CLEAR, ITEM, PREVIEW, ROOT, STONE, TEX, WOOD, paint, save
 
 RGBA = tuple[int, int, int, int]
 ENTITY = TEX / "entity"
@@ -69,10 +69,10 @@ def work_tag() -> Image.Image:
     return item(
         TAG,
         "................",
-        "......yyY.......",
-        ".....y...Y......",
-        ".....Y...w......",
-        ".....aY.wpq.....",
+        "...y.....yY.....",
+        "...YY...yY......",
+        "....yY.yY.......",
+        ".....aYYwpq.....",
         "....aapYwpqr....",
         "....apkkkpqr....",
         "....appaapqr....",
@@ -168,14 +168,14 @@ FLAGS: dict[str, Palette] = {
 MARK = pal(
     D=(70, 42, 24), B=(134, 88, 48), L=(236, 206, 140),
     c=(250, 232, 178), d=(94, 60, 30),
-    a=(140, 82, 26), b=(104, 98, 34),
+    a=(134, 76, 24), A=(186, 116, 36), b=(98, 94, 34),
     l=(176, 220, 120), m=(126, 180, 84), t=(206, 158, 98),
     r=(214, 72, 22), o=(246, 134, 34), y=(255, 206, 84), Y=(255, 244, 176),
 )
 MARKS_7 = {
     "storage": (".......", "DDDDDDD", "DBBBBBD", "DDDLDDD", "DBBLBBD", "DBBBBBD", "DDDDDDD"),
     "gather": ("..ddd..", ".d...d.", ".d...d.", "ccccccc", "dcdcdcd", ".cdcdc.", ".ddddd."),
-    "field": ("...a...", ".a.a.a.", "..aaa..", ".a.a.a.", "..aaa..", "...b...", "...b..."),
+    "field": ("...a...", ".a.A.a.", "..aAa..", ".a.A.a.", "..aAa..", "...b...", "...b..."),
     "forest": ("...l...", "..llm..", ".llmmm.", "..lmm..", ".llmmm.", "lllmmmm", "...t..."),
     "heap": ("...r...", "..rr...", "..roor.", ".rooyr.", ".royyor", ".royYor", "..ryyr."),
 }
@@ -183,7 +183,7 @@ MARKS_7 = {
 MARKS_5 = {
     "storage": ("DDDDD", "DBBBD", "DDLDD", "DBBBD", "DDDDD"),
     "gather": (".ddd.", "d...d", "ccccc", "dcdcd", ".ddd."),
-    "field": ("a.a.a", ".aaa.", "a.a.a", ".aaa.", "..b.."),
+    "field": ("..a..", "a.A.a", ".aAa.", "a.A.a", ".aAa.", "..b.."),
     "forest": ("..l..", ".llm.", ".lmm.", "llmmm", "..t.."),
     "heap": ("..r..", ".ror.", "rooyr", "royYr", ".ryr."),
 }
@@ -300,17 +300,13 @@ def pond_side() -> Image.Image:
 
     def tone(x: int, y: int) -> RGBA:
         base, below = px[x, y], y - tide[x]
-        if below == 0:
-            return mix(base, SCALE, 0.78 if rng.random() < 0.8 else 0.5)
         if base in mortar:
-            if -2 <= below < 0:
-                return mix(base, SCALE, 0.3)
-            if 0 < below <= 6:
-                return mix(base, SCALE, 0.62 - 0.08 * below)
-            return base
-        if below == 1:
-            return mix(base, SCALE, 0.28)
-        return mix(base, DAMP, 0.22) if below > 1 else base
+            if below == 0:
+                return mix(base, SCALE, 0.85)
+            return mix(base, SCALE, 0.5 - 0.09 * below) if 0 < below <= 5 else base
+        if below == 0:
+            return mix(base, SCALE, 0.55 if rng.random() < 0.75 else 0.3)
+        return mix(base, DAMP, 0.2) if below > 0 else base
 
     return per_pixel(tone)
 
@@ -382,7 +378,7 @@ MILK_MAP = art(
     "3333333333333333",
 )
 MUD = pal(_1=(140, 129, 108), _2=(118, 108, 91), _3=(100, 91, 78), _4=(82, 75, 66),
-          a=(190, 178, 150), b=(170, 158, 131), c=(148, 137, 113))
+          a=(206, 194, 164), b=(186, 173, 144), c=(158, 146, 120))
 MUD_MAP = art(
     "3333333333333333",
     "3333333333333333",
@@ -431,7 +427,7 @@ CAKE = pal(_1=(192, 187, 146), _2=(170, 165, 124), _3=(148, 143, 107), _4=(124, 
 
 def sulfide_waste() -> Image.Image:
     grid, rng = lumps("sulfide_waste/3", 4, (0.0, 1.0)), random.Random("sulfide_waste")
-    damp = {rng.randrange(16) for _ in range(3)} | {5}
+    damp = {5, 14}
 
     def tone(x: int, y: int) -> RGBA:
         n, lean, seam = grid[y][x]
@@ -475,7 +471,7 @@ def slag_paving() -> Image.Image:
     grid, rng = lumps("slag_paving", 6, (0.0, 0.8), squash=1.25), random.Random("slag_paving")
     dark = ramp((104, 106, 114), (78, 79, 87), (60, 60, 67), (42, 42, 48))
     grey = ramp((164, 158, 148), (136, 130, 121), (112, 107, 99), (80, 76, 71))
-    rust = ramp((126, 108, 98), (100, 84, 76), (80, 66, 60), (54, 45, 42))
+    rust = ramp((118, 108, 102), (94, 84, 80), (74, 66, 63), (50, 45, 44))
     kinds = [rng.choice((dark, dark, dark, grey, rust)) for _ in range(36)]
 
     def tone(x: int, y: int) -> RGBA:
@@ -497,7 +493,7 @@ def ground_slag() -> Image.Image:
 
 
 def iron_red_pigment() -> Image.Image:
-    return outline(heap(IRON_RED, DOME, 0.22, "iron_red_pigment"))
+    return outline(heap(IRON_RED, DOME, 0.34, "iron_red_pigment"))
 
 
 # ---------------------------------------------------------------------------
@@ -511,47 +507,45 @@ BRICKWORK = {
 }
 VENT_ARCH = art(
     "................",
-    "................",
-    ".....zzzzzz.....",
-    "...zzhfzhfzzz...",
-    "..zhfzhfzhfzfz..",
-    "..zfzKKKKKKzlz..",
+    "....zzzzzzzz....",
+    "...zhfzhhzhfz...",
+    "..zhfzfllfzfhz..",
+    "..zfzKKKKKKzfz..",
     "..zzKKKKKKKKzz..",
-    "..zhKKKKKKKKlz..",
-    "..zfKKKKKKKKlz..",
+    "..zhKKKKKKKKhz..",
+    "..zfKKKKKKKKfz..",
+    "..zlKKKKKKKKlz..",
     "..zzKKKKKKKKzz..",
-    "..zhKKKKKKKJlz..",
-    "..zfJKKJKKJglz..",
-    "..zzgIJgiIgJzz..",
-    "..zhIiIIgIiglz..",
-    "..zfffzffflzlz..",
-    "...zzzzzzzzzz...",
+    "..zhKKKKKKKKhz..",
+    "..zfKJgKKgJKfz..",
+    "..zlgiIgIiIglz..",
+    "..zzIiiIiIiIzz..",
+    "..zhfflzhfflhz..",
+    "..zzzzzzzzzzzz..",
 )
 VENT_FIRE = art(
     "................",
     "................",
     "................",
     "................",
-    "................",
-    ".....crrrrc.....",
-    "....rRRrRRRr....",
-    "....RRoRRoRR....",
+    ".....cccrcc.....",
+    "....ccrcrRrc....",
+    "....crRrRoRr....",
+    "....rRoRoORr....",
     "....RoOooOoR....",
-    "....oOOyOOoo....",
+    "....oOyOyOoR....",
     "....oOyyyOOo....",
-    "....OyYYyyOo....",
-    "....crOyOrRc....",
-    "....RcrRcRrR....",
+    "....oyYYYyOo....",
+    "....RocOyRcR....",
+    "....cRrcRorc....",
     "................",
     "................",
 )
-
-
 def ventilation_furnace(alight: bool) -> Image.Image:
     img = over(paint_bricks(), BRICKWORK, VENT_ARCH)
     if alight:
         img = over(img, FIRE, VENT_FIRE)
-        img = dots(img, {"g": FIRE["G"], "h": FIRE["g"]}, {"g": ((3, 8), (3, 11), (12, 10)), "h": ((3, 7), (12, 7), (12, 8), (3, 10), (12, 11))})
+        img = dots(img, FIRE, {"G": ((3, 7), (12, 7), (3, 11), (12, 11)), "g": ((3, 8), (12, 8), (3, 10), (12, 10), (3, 12), (12, 12))})
     return img
 
 
@@ -573,28 +567,42 @@ def ventilation_furnace_top() -> Image.Image:
     ))
 
 
+# Upper right quarter of the fan, columns 8-13, rows 2-7; the other blades are quarter turns of it.
+FAN_BLADE = (
+    "..aab.",
+    ".abbbc",
+    ".abbce",
+    ".bbce.",
+    "abce..",
+    ".e....",
+)
+
+
 def mine_fan_front() -> Image.Image:
-    frame = pal(K=(24, 19, 17), J=(36, 28, 24), h=(150, 152, 158), m=(72, 60, 54), d=(44, 36, 34))
+    iron = pal(K=(24, 19, 17), J=(38, 30, 26), h=(150, 152, 158), m=(78, 68, 62), d=(46, 38, 36))
 
     def tone(x: int, y: int) -> RGBA:
         ring = min(x, y, 15 - x, 15 - y)
         if ring == 0:
             return OAK["a" if y == 0 or x == 0 else "d"]
-        dx, dy, r, angle = polar(x, y)
         if ring == 1:
             return OAK["b" if x == 1 or y == 1 else "c"]
+        dx, dy, r, _ = polar(x, y)
         if r > 6.6:
             return OAK["d" if dx + dy < 0 else "e"]
-        if r < 1.0:
-            return frame["h" if dx + dy < 0 else "m"]
-        if r < 2.2:
-            return frame["m" if dx + dy < 0 else "d"]
-        turn = math.degrees(angle) % 90
-        if r < 6.0 and turn < 50:
-            return PALE_OAK["b" if turn < 15 else "c" if turn < 34 else "e"]
-        return frame["J" if r > 5.6 else "K"]
+        return iron["J" if r > 5.8 else "K"]
 
-    return per_pixel(tone)
+    img = per_pixel(tone)
+    px = img.load()
+    for j, row in enumerate(FAN_BLADE):
+        for i, ch in enumerate(row):
+            dx, dy = i + 0.5, j - 5.5
+            for _ in range(4):
+                if ch != ".":
+                    px[int(7.5 + dx), int(7.5 + dy)] = PALE_OAK[ch]
+                dx, dy = -dy, dx
+    stamp(img, iron, (".mm.", "mhmd", "mmdd", ".dd."), 6, 6)
+    return img
 
 
 def mine_fan_side() -> Image.Image:
@@ -659,13 +667,11 @@ CAGE = art(
 
 def caged_bird(alive: bool) -> Image.Image:
     img = paint(BIRD, CAGE)
-    clip(img, BIRD, ("pppPPP",), 5, 12)
+    clip(img, BIRD, ("pppPPP",), 5, 11)
     if alive:
-        clip(img, BIRD, ("..YY..", "..YYeb", ".yYYY.", "yyyYo.", "oyyo.."), 5, 7)
+        clip(img, BIRD, ("..YY..", "..YYeb", ".yYYY.", "yyyYo.", "oyyo.."), 5, 6)
     else:
-        clip(img, BIRD, (".b.b..", "yYYYYe", "oyyyyb"), 5, 12 + 1 - 1 + 0)
-        clip(img, BIRD, ("pppPPP",), 5, 10)
-        clip(img, BIRD, ("2..2",), 6, 11)
+        clip(img, BIRD, (".b.b..", "yYYYYe", "oyyyyb"), 5, 12)
     return img
 
 
@@ -690,7 +696,7 @@ LAMP_BODY = art(
 LAMP_LIGHT = {
     "safety_lamp": ("....", "....", "....", "....", "...."),
     "safety_lamp_lit": ("....", "....", "....", ".Or.", ".yO."),
-    "safety_lamp_gas": ("....", ".CC.", "CyOC", ".yO.", ".YO."),
+    "safety_lamp_gas": ("....", "....", ".cC.", "CyOC", "CYOC"),
     "safety_lamp_cap": ("CcCb", "ccCC", "cCCC", "CcOC", "CyOb"),
     "safety_lamp_blue": (".Cb.", ".Cb.", ".cb.", ".cC.", ".cC."),
 }
@@ -756,24 +762,28 @@ WOODEN_RAIL = art(
 
 
 def wooden_rail_corner() -> Image.Image:
-    """South-to-east bend about the bottom right corner: straight timbers on radial sleepers."""
+    """South-to-east bend about the bottom right corner: short straight timbers on radial sleepers."""
     img = Image.new("RGBA", (16, 16), CLEAR)
     px = img.load()
+    outer = ((3.0, 16.0), (3.0, 11.6), (6.3, 6.3), (11.6, 3.0), (16.0, 3.0))
+    inner = ((13.0, 16.0), (13.0, 14.4), (14.4, 13.0), (16.0, 13.0))
     for y in range(16):
         for x in range(16):
-            dx, dy = 15.5 - x + 0.0, 15.5 - y + 0.0
-            dx, dy = dx + 0.0, dy + 0.0
-            r, angle = math.hypot(dx, dy), math.degrees(math.atan2(dy, dx))
-            for mid in (11.0, 34.0, 56.0, 79.0):
+            cx, cy = x + 0.5, y + 0.5
+            r, angle = math.hypot(16 - cx, 16 - cy), math.degrees(math.atan2(16 - cy, 16 - cx))
+            for mid in (10.0, 33.0, 57.0, 80.0):
                 off = r * math.sin(math.radians(angle - mid))
-                if abs(angle - mid) < 45 and abs(off) < 1.0 and 5.0 < r < 14.9:
+                if abs(off) < 1.0 and 4.6 < r < 15.4:
                     px[x, y] = RAIL["b" if off > 0 else "d"]
-    for timber in ((((2, 15), (2, 11)), ((3, 10), (4, 8)), ((5, 7), (7, 5)), ((8, 4), (10, 3)), ((11, 2), (15, 2)))):
-        (x0, y0), (x1, y1) = timber
-        steps = max(abs(x1 - x0), abs(y1 - y0))
-        for i in range(steps + 1):
-            x, y = round(x0 + (x1 - x0) * i / steps), round(y0 + (y1 - y0) * i / steps)
-            px[x, y] = RAIL["H"]
+            for line in (outer, inner):
+                for (x0, y0), (x1, y1) in zip(line, line[1:]):
+                    ux, uy, length = x1 - x0, y1 - y0, math.hypot(x1 - x0, y1 - y0)
+                    along = ((cx - x0) * ux + (cy - y0) * uy) / length
+                    side = ((cx - x0) * uy - (cy - y0) * ux) / length  # positive on the inside of the bend
+                    if -0.4 <= along <= length + 0.4 and abs(side) < 1.0:
+                        px[x, y] = RAIL["M" if side < 0 else "H"]
+    for x, y in ((3, 11), (6, 6), (11, 3)):  # joints between the timbers
+        px[x, y] = RAIL["D"]
     return img
 
 
@@ -783,42 +793,30 @@ def wooden_rail_corner() -> Image.Image:
 
 def windlass() -> Image.Image:
     """Posts on the outer columns, drum between them with a coil of rope either side of the axle iron."""
-    wood = PALE_OAK
     rng = random.Random("windlass")
     drum = "abbccdbaabb"
-    post = {0: "a", 1: "c", 14: "a", 15: "c", 6: "a", 7: "b", 8: "b", 9: "d"}
+    post = {0: "a", 1: "c", 14: "a", 15: "c", 6: "a", 7: "b", 8: "b", 9: "c"}
 
     def tone(x: int, y: int) -> RGBA:
-        if x in post and y < 12:
-            key = post[x]
-        elif y < 11:
-            key = drum[y]
-        else:
-            key = "dbcbd"[y - 11]
-        if rng.random() < 0.2:
-            key = chr(min(ord(key) + 1, ord("e")))
-        if 3 <= x <= 5 or 10 <= x <= 12:
-            if y < 11:
-                strand = (x - 3) % 7
-                twist = (y + strand) % 3
-                return ROPE["d" if y == 5 and strand == 2 else "abc"[(twist + (1 if y in (4, 5) else 0)) % 3]]
-        return wood[key]
+        if y < 11 and (2 <= x <= 5 or 10 <= x <= 13):
+            # Turns of rope two pixels wide, laid tight, twisting down the drum.
+            left = x % 2 == 0
+            key = ("a" if (y + x // 2) % 2 else "b") if left else ("b" if (y + x // 2) % 2 else "c")
+            return ROPE["d" if y in (4, 5) and not left else chr(ord(key) + (y in (4, 5)))]
+        key = post[x] if x in post and y < 12 else drum[y] if y < 11 else "dbcbd"[y - 11]
+        if rng.random() < 0.18:
+            key = chr(ord(key) + 1)
+        return OAK[key]
 
-    img = per_pixel(tone)
     crank = art(
         "",
-        "......HLLM......",
-        "......LJJD......",
-        "......LJHM......",
-        "......MDLM......",
-        ".......LM.......",
-        ".......LM.......",
-        ".......LD.......",
-        ".......LMHL.....",
-        ".......DDDD.....",
-        "", "", "", "", "", "",
+        "......HLM.......",
+        "......LJD.......",
+        "......MDLL......",
+        "........MD......",
+        "", "", "", "", "", "", "", "", "", "", "",
     )
-    return over(img, IRON, crank)
+    return over(per_pixel(tone), IRON, crank)
 
 
 CHUTE = {key: mix(OLD_OAK[key], WET_OAK[key], 0.35) for key in "abcdef"}
@@ -844,9 +842,9 @@ BARROW = {**OAK, **{k: IRON[k] for k in "HLMDJ"}, "K": (24, 17, 13, 255),
           "w": DARK_OAK["a"], "W": DARK_OAK["c"], "v": DARK_OAK["d"], "V": DARK_OAK["e"]}
 WHEELBARROW = art(
     "dddcddWwwVddcddd",
-    "cccccdvWWVdccccc",
-    "fffffeWwwVefffff",
-    "bHHLLLvWWVLLLMMb",
+    "cccccdWwwVdccccc",
+    "fffffeVVVVefffff",
+    "bHHLLLWwwVLLLMMb",
     "bLffffeeeeffffDb",
     "bLaaabaaaabaaaDb",
     "bHHLLLLLLLLLLMDb",
@@ -854,31 +852,50 @@ WHEELBARROW = art(
     "bLbbcccbbbbbccDb",
     "bLffefffffeeffDb",
     "bLaaaaabaaaaaaDb",
-    "KwwKbbWwwVbbKwwK",
-    "wWKvDDvWWVDDwWKv",
-    "wHMvbcWwwVcbwHMv",
-    "wKWvDDvWWVDDwKWv",
-    "KvvKffWwwVffKvvK",
+    "VwwWwwwwwwwwVwwW",
+    "wbKWWWwwwWWWwbKW",
+    "wKHWVVVVVVVVwKHW",
+    "wKbWLLWwwWLMwKbW",
+    "VWWVffWwwVffVWWV",
 )
-
-
-WASTE_FILL = pal(a=EARTH["2"][:3], b=EARTH["3"][:3], c=EARTH["4"][:3])
+# Each letter is one stone, dots are the fines packed between them; the map wraps.
+WASTE_ROCK = art(
+    "AAAA.BBBBB..CCCA",
+    "AAAAxBBBBBBxCCCC",
+    "AAAA.BBBBBB.CCCC",
+    ".AA.D.BBBB.E.CC.",
+    "F.xDDD.x..EEE.xF",
+    "FF.DDDD.GG.EEE.F",
+    "FF.DDDD.GGG.E.FF",
+    "F.H.DD.GGGGGx.FF",
+    ".HHHx.IGGGGG.J..",
+    "HHHHH.II.GG.JJJx",
+    "HHHHH.IIIx.JJJJJ",
+    ".HHH.K.II.LJJJJ.",
+    "M.x.KKK..LLL.J.M",
+    "MM.KKKKK.LLLL.xM",
+    "MM.KKKKKxLLLL.NN",
+    "Ax..KKK.B.LL..N.",
+)
 
 
 def waste_rock() -> Image.Image:
     """Tightly packed grey stones of mixed size with earthy fines in the joints."""
     warm = {str(i): STONE[key] for i, key in enumerate("ston", 1)}
     cool = ramp((172, 174, 176), (142, 144, 147), (112, 114, 118), (84, 85, 89))
-    dark = ramp((144, 138, 128), (116, 111, 102), (92, 87, 79), (68, 64, 57))
-    grid, rng = lumps("waste_rock/5", 4, (0.0, 1.7), squash=1.15), random.Random("waste_rock")
-    kinds = [rng.choice((warm, warm, cool, dark)) for _ in range(16)]
+    dark = ramp((146, 140, 130), (118, 113, 104), (94, 89, 81), (70, 66, 59))
+    kinds = {**dict.fromkeys("AGKN", warm), **dict.fromkeys("CDJM", cool), **dict.fromkeys("BEFHIL", dark)}
+    rng = random.Random("waste_rock")
 
     def tone(x: int, y: int) -> RGBA:
-        n, lean, seam = grid[y][x]
-        if seam < 0.75:
-            return WASTE_FILL[rng.choice("abbcc")]
-        v = 2.5 - 1.4 * lean + rng.uniform(-0.25, 0.25)
-        return kinds[n][str(max(1, min(4, round(v))))]
+        stone = WASTE_ROCK[y][x]
+        if stone in ".x":  # a grain of earth, or the dark hollow under a stone
+            return EARTH["2" if stone == "x" else "4" if WASTE_ROCK[y - 1][x] not in ".x" else "3"]
+        same = lambda dx, dy: WASTE_ROCK[(y + dy) % 16][(x + dx) % 16] == stone
+        step = 2 - (not same(0, -1)) - (not same(-1, 0) and same(0, 1)) + (not same(0, 1)) + (not same(1, 0))
+        if step == 2 and rng.random() < 0.25:
+            step = 3
+        return kinds[stone][str(max(1, min(4, step)))]
 
     return per_pixel(tone)
 
@@ -888,7 +905,7 @@ def waste_rock() -> Image.Image:
 # ---------------------------------------------------------------------------
 
 def copper_gauze() -> Image.Image:
-    """Square of woven wire; the top right corner curls over."""
+    """Square of woven wire; the top right corner curls over and shows its underside."""
     wire = {**COPPER, **pal(h=(255, 178, 122), l=(226, 128, 74), m=(178, 88, 48), o=(52, 26, 18))}
     img = Image.new("RGBA", (16, 16), CLEAR)
     for y in range(2, 14):
@@ -900,7 +917,7 @@ def copper_gauze() -> Image.Image:
             if x == 13 or y == 13:
                 key = "m" if key in "hl" else "d"
             img.putpixel((x, y), wire[key])
-    clip(img, wire, ("h.....", "hl....", "hhl...", "lhhl..", "mllhl.", "dmmmmm"), 8, 2)
+    clip(img, wire, ("oh.....", "olh....", "omlh...", "omllh..", "odmllh.", "oddmmlh", "ooooooo"), 7, 2)
     return outline(img)
 
 
@@ -922,7 +939,7 @@ SKIN = pal(
     s=(246, 241, 236), S=(230, 224, 218), t=(208, 202, 196), T=(184, 178, 173),  # skin
     h=(136, 131, 127), H=(116, 111, 108), j=(97, 93, 91), J=(80, 77, 75),  # hair
     w=(255, 255, 255), e=(46, 44, 46), n=(200, 192, 186), m=(140, 132, 128),  # eyes, nose, mouth
-    _1=(234, 234, 234), _2=(219, 219, 219), _3=(203, 203, 203), _4=(184, 184, 184),  # tunic
+    _1=(226, 226, 226), _2=(209, 209, 209), _3=(193, 193, 193), _4=(172, 172, 172),  # tunic
     q=(126, 125, 126), Q=(108, 107, 108),  # darker cuffs and hem
     b=(92, 89, 88), B=(72, 70, 69), l=(150, 146, 142),  # rope belt, lace
     _5=(172, 171, 172), _6=(158, 157, 158), _7=(142, 141, 142), _8=(124, 123, 124),  # trousers
@@ -957,11 +974,11 @@ HEAD = {
     "front": (
         "HhhhhhHj",
         "hhHhhhHH",
-        "HssssSSj",
-        "sjjssjjS",
+        "HsssssSj",
+        "smmssmmS",
         "SwesSewt",
         "ssSnnSSt",
-        "SSmmmmtt",
+        "SSsmmStt",
         "tSSSSttT",
     ),
     # Read left to right as seen from outside: the face is at the right edge of "right".
