@@ -84,8 +84,8 @@ public final class FluidModule {
     public static final DeferredItem<Item> FILTER_CLOTH = com.trtr.life.LifeModule.FILTER_CLOTH;
     /** 晶体、滤饼、烟道灰：成分随批次，带成分组件。 */
     public static final DeferredItem<Item> CRYSTALS = TRTRItems.ITEMS.registerItem("crystals", Item::new);
-    /** 炉灰（草木灰）：淋洗得钾碱。 */
-    public static final DeferredItem<Item> HEARTH_ASH = TRTRItems.ITEMS.registerItem("hearth_ash", Item::new);
+    /** 草木灰：淋洗得钾碱。与石灰模块窑里攒下的是同一种物品（原先的 hearth_ash 已并入）。 */
+    public static final DeferredItem<Item> HEARTH_ASH = com.trtr.lime.LimeModule.WOOD_ASH;
     public static final DeferredItem<Item> UNFIRED_GLAZED_JAR = TRTRItems.ITEMS.registerItem("unfired_glazed_jar", Item::new,
             new Item.Properties().stacksTo(16));
 
@@ -140,7 +140,6 @@ public final class FluidModule {
     public static void init(IEventBus modBus) {
         FluidSubstances.all();
         FluidReactions.all();
-        Compositions.registerDefault(stack -> stack.is(HEARTH_ASH.get()) ? Brines.woodAsh() : null);
         KilnRecipes.register(new GlazedJarFiring());
     }
 

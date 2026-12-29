@@ -97,7 +97,8 @@ public class ForgeHearthBlock extends Block implements EntityBlock {
         boolean torch = FirewoodStackBlock.isTorch(stack);
         boolean tongs = TongsItem.isTongs(stack);
         boolean piece = Workpieces.isPiece(stack);
-        if (fuel == null && !torch && !tongs && !piece) {
+        ItemStack foreign = fuel == null && !torch && !tongs && !piece ? Workpieces.stockFrom(stack) : ItemStack.EMPTY;
+        if (fuel == null && !torch && !tongs && !piece && foreign.isEmpty()) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide()) {
@@ -144,6 +145,14 @@ public class ForgeHearthBlock extends Block implements EntityBlock {
                 }
             }
             level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5F, 1.2F);
+        } else if (!foreign.isEmpty()) {
+            // 别的模块的钢锭（合金钢锭）：进炉就是一根条料，之后照常烧红、锻打。
+            if (!hearth.insert(foreign)) {
+                say(player, "hearth_full");
+                return ItemInteractionResult.CONSUME;
+            }
+            stack.consume(1, player);
+            level.playSound(null, pos, SoundEvents.CHAIN_PLACE, SoundSource.BLOCKS, 0.5F, 1.0F);
         } else {
             if (Workpieces.tooHotToTouch(Workpieces.temperature(stack, now))) {
                 say(player, "too_hot");

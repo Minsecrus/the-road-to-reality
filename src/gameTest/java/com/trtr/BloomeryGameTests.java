@@ -110,13 +110,14 @@ public class BloomeryGameTests {
         player.getCooldowns().removeCooldown(held.getItem());
     }
 
-    /** Press the leather bellows through the real right-click event. */
+    /** Press the leather bellows: the bellows block itself blows whatever BlastTarget stands at its nozzle (no event interception). */
     private static void pressBellows(GameTestHelper helper, FakePlayer player, BlockPos bellows) {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         var event = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, helper.absolutePos(bellows),
                 hit(helper, bellows));
         NeoForge.EVENT_BUS.post(event);
-        helper.assertTrue(event.isCanceled(), "The bellows blast is taken by the tuyere");
+        helper.assertTrue(!event.isCanceled(), "No module intercepts the bellows any more");
+        helper.getBlockState(bellows).useWithoutItem(helper.getLevel(), player, hit(helper, bellows));
     }
 
     private static ItemStack crafted(GameTestHelper helper, Item... items) {

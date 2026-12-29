@@ -94,6 +94,9 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
             fodder--;
             setChanged();
         }
+        if (kind() == Kind.UNDERSHOT || kind() == Kind.OVERSHOT) {
+            com.trtr.integration.ProgressLinks.waterWheelTurning(level, worldPosition);
+        }
         if (level instanceof ServerLevel server && (kind() == Kind.UNDERSHOT || kind() == Kind.OVERSHOT)
                 && server.getGameTime() % 3 == 0) {
             server.sendParticles(ParticleTypes.SPLASH, worldPosition.getX() + 0.5, worldPosition.getY() + 0.1,

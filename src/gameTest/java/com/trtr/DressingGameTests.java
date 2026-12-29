@@ -426,6 +426,12 @@ public class DressingGameTests {
         helper.succeed();
     }
 
+    /** Wet machines want water at hand: a full barrel beside (here: on top of) the machine. */
+    private static void waterTub(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos, com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.LARGE_BARREL));
+        ((com.trtr.fluid.VesselBlockEntity) helper.getBlockEntity(pos)).fill(com.trtr.chem.Solution.water(4000));
+    }
+
     @GameTest(template = "empty")
     public static void shakingTableSplitsGalenaFromSphalerite(GameTestHelper helper) {
         FakePlayer player = player(helper);
@@ -434,6 +440,7 @@ public class DressingGameTests {
         BlockPos tablePos = new BlockPos(2, 1, 2);
         DressingMachineBlockEntity table = place(helper, tablePos, facing(DressingModule.SHAKING_TABLE.get(), Direction.NORTH));
         DressingMachineBlockEntity offCam = place(helper, new BlockPos(2, 1, 1), facing(DressingModule.SHAKING_TABLE.get(), Direction.NORTH));
+        waterTub(helper, tablePos.above());
         helper.assertTrue(table.networkComponent().size() == 4 && offCam.networkComponent().size() == 1,
                 "A shaking table works off a camshaft, not off the wheel's side");
         helper.assertTrue(settle(helper, tablePos).ratedDemand() == 0, "An empty table takes no power");
@@ -486,6 +493,7 @@ public class DressingGameTests {
         place(helper, new BlockPos(1, 1, 2), shaft(PowerModule.CAMSHAFT.get(), Direction.Axis.Z));
         BlockPos jigPos = new BlockPos(2, 1, 2);
         DressingMachineBlockEntity jig = place(helper, jigPos, facing(DressingModule.JIG.get(), Direction.NORTH));
+        waterTub(helper, jigPos.above());
         ItemStack ore = crushed(mix(GALENA, 4, SILICA, 12), GrainSize.MEDIUM);
         ore.setCount(2);
         helper.assertTrue(jig.insert(ore.copy()) == 2 && jig.insert(chalcopyriteChunk()) == 0, "A jig takes crushed ore, not chunks");
@@ -634,6 +642,7 @@ public class DressingGameTests {
         // 浮选槽：要药剂，只收细粒。
         BlockPos cellPos = new BlockPos(6, 1, 1);
         DressingMachineBlockEntity cell = place(helper, cellPos, facing(DressingModule.FLOTATION_CELL.get(), Direction.NORTH));
+        waterTub(helper, cellPos.above());
         ItemStack porphyry = crushed(mix(CHALCOPYRITE, 1, SILICA, 97), GrainSize.FINE);
         helper.assertTrue(cell.insert(crushed(mix(CHALCOPYRITE, 1, SILICA, 97), GrainSize.MEDIUM)) == 0 && cell.insert(porphyry.copy()) == 1,
                 "Only fines float");

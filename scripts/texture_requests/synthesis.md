@@ -16,5 +16,3 @@ geometry in `scripts/synthesis_models.py`, textures in `scripts/paint_synthesis_
 | `assets/trtr/textures/item/alloy_steel_ingot.png` | A square steel billet, grey: tinted by its alloying metals (outline on a second layer). |
 | `assets/trtr/textures/item/thermite_regulus.png` | A rounded button of metal, grey: tinted by its main metal; the slag crust is a second layer. |
 | `assets/trtr/textures/item/ammonium_nitrate.png` | A small sack of white prills. |
-| `assets/trtr/textures/item/coke_standin.png` | A grey porous lump of coke (placeholder until the ironworks module supplies coke). |
-| `assets/trtr/textures/item/pitch_standin.png` | A glossy black lump of coal-tar pitch (placeholder until the ironworks module supplies it). |

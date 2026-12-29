@@ -113,6 +113,9 @@ Sites.mark(serverPlayer, pos, Sites.FURNACE, "石灰窑");      // 自己给名�
 | `TRTR.reaction(id, {反应物: 系数}, {产物: 系数}, 最低温, 最高温)` | 定义反应；最高温写 0 表示无上限 | `Reaction.of` |
 | `TRTR.catalysedReaction(…, 催化剂 id)` | 同上，带催化剂 | |
 | `TRTR.crucibleReaction(…)`、`TRTR.addToCrucible(反应)` | 定义并接到坩埚反应表末尾 | `Crucible.setReactions` |
+| `TRTR.kilnReaction(…)`、`TRTR.addToKiln(反应)` | 定义并接到陶窑反应表末尾（烧坯、焙烧矿石） | `KilnRules.registerReaction`、`BronzeSmelting.registerKilnReaction`（新增） |
+| `TRTR.limeKilnReaction(…)`、`TRTR.addToLimeKiln(反应)` | 定义并接到石灰窑反应表末尾 | `LimeRules.registerKilnReaction`（新增） |
+| `TRTR.heapReaction(…)`、`TRTR.addToHeap(反应)` | 定义并接到柴堆闷烧反应表末尾 | `CharcoalHeap.registerReaction`（新增） |
 | `TRTR.crucibleMetal(物质 id)` | 算进坩埚金属相 | `Crucible.registerMetalPhase` |
 | `TRTR.composition(物品, {物质: mol})` | 不带成分组件的物品的默认成分 | `Compositions.registerDefault` |
 | `TRTR.kiln(输入, 输出物品 id, 最低窑温)` | 陶窑转变，数量不变 | `KilnRecipes.register` |

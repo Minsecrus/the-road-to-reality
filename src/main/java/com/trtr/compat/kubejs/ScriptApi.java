@@ -112,6 +112,43 @@ public final class ScriptApi {
         }
     }
 
+    /** 定义反应并加进陶窑的反应表（烧坯、焙烧矿石都用它），排在已有反应之后。 */
+    public Reaction kilnReaction(String id, Map<String, ? extends Number> reactants, Map<String, ? extends Number> products,
+            double minTempK, double maxTempK) {
+        Reaction reaction = reaction(id, reactants, products, minTempK, maxTempK);
+        addToKiln(reaction);
+        return reaction;
+    }
+
+    public void addToKiln(Reaction reaction) {
+        com.trtr.process.KilnRules.registerReaction(reaction);
+        com.trtr.process.BronzeSmelting.registerKilnReaction(reaction);
+    }
+
+    /** 定义反应并加进石灰窑的反应表。 */
+    public Reaction limeKilnReaction(String id, Map<String, ? extends Number> reactants, Map<String, ? extends Number> products,
+            double minTempK, double maxTempK) {
+        Reaction reaction = reaction(id, reactants, products, minTempK, maxTempK);
+        addToLimeKiln(reaction);
+        return reaction;
+    }
+
+    public void addToLimeKiln(Reaction reaction) {
+        com.trtr.process.LimeRules.registerKilnReaction(reaction);
+    }
+
+    /** 定义反应并加进柴堆闷烧的反应表（每步有漏进来的氧气）。 */
+    public Reaction heapReaction(String id, Map<String, ? extends Number> reactants, Map<String, ? extends Number> products,
+            double minTempK, double maxTempK) {
+        Reaction reaction = reaction(id, reactants, products, minTempK, maxTempK);
+        addToHeap(reaction);
+        return reaction;
+    }
+
+    public void addToHeap(Reaction reaction) {
+        com.trtr.process.CharcoalHeap.registerReaction(reaction);
+    }
+
     /** 把一种物质算进坩埚的金属相（能倒出来）。 */
     public void crucibleMetal(String substance) {
         Crucible.registerMetalPhase(ScriptChemistry.require(substance));

@@ -348,8 +348,7 @@ public class LimeGameTests {
         BlockPos bellows = CORE.offset(0, 0, -1);
         helper.setBlock(bellows, TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.FACING, Direction.SOUTH));
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND,
-                helper.absolutePos(bellows), hit(helper, bellows, Direction.UP)));
+        helper.getBlockState(bellows).useWithoutItem(helper.getLevel(), player, hit(helper, bellows, Direction.UP));
         helper.assertTrue(kiln.furnace().blastSeconds() == 5, "One pump, five seconds of blast");
         run(kiln, 45, true);
         helper.assertTrue(kiln.temperature() > 1500, "Charcoal and bellows: " + kiln.temperature());

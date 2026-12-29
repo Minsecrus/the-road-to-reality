@@ -34,6 +34,9 @@ public class DynamoBlockEntity extends MechanicalBlockEntity implements Electric
         @Override
         public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
             electric = result;
+            if (shaftWatts > 0 && result.demand() > 0) {
+                com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/induction");
+            }
         }
     }
 

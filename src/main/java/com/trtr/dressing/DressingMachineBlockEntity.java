@@ -179,9 +179,48 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
                 && slot.getCount() + result.getCount() <= slot.getMaxStackSize());
     }
 
+    /** 湿法设备（淘洗台、跳汰机、摇床、浮选槽）每份料用的水，mB：从相邻的流体容器里取；挨着水方块则不计量。 */
+    public static final double WET_WATER_MB = 50;
+
+    /** 是不是湿法设备：破碎是干的，重选和浮选离不开水。 */
+    public boolean wet() {
+        return !kind().crusher();
+    }
+
+    private com.trtr.fluid.VesselBlockEntity waterVessel() {
+        for (Direction side : Direction.values()) {
+            if (level.getBlockEntity(worldPosition.relative(side)) instanceof com.trtr.fluid.VesselBlockEntity vessel
+                    && vessel.solution().waterMb() >= WET_WATER_MB) {
+                return vessel;
+            }
+        }
+        return null;
+    }
+
+    private boolean besideWater() {
+        for (Direction side : Direction.values()) {
+            if (level.getFluidState(worldPosition.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) return true;
+        }
+        return false;
+    }
+
+    /** 供水（docs/019 重选、浮选；流体系统 docs/018）：六面里有水方块，或有装着至少一份水的流体容器。干式设备总是 true。 */
+    public boolean hasWater() {
+        return !wet() || level == null || besideWater() || waterVessel() != null;
+    }
+
+    private void drawWater() {
+        if (!wet() || besideWater()) return;
+        com.trtr.fluid.VesselBlockEntity vessel = waterVessel();
+        if (vessel != null) vessel.drain(WET_WATER_MB);
+    }
+
     private boolean canWork() {
         Products products = process(input);
         if (products == null || !fits(primary, products.primary()) || !fits(secondary, products.secondary())) {
+            return false;
+        }
+        if (!hasWater()) {
             return false;
         }
         if (kind() == Kind.FLOTATION_CELL && reagent <= 0) {
@@ -213,6 +252,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
             Products products = process(input);
             if (kind() == Kind.BALL_MILL) grindingMedia.consume(this, false);
             if (kind() == Kind.FLOTATION_CELL) reagent--;
+            drawWater();
             input.shrink(1);
             primary = merge(primary, products.primary());
             secondary = merge(secondary, products.secondary());
@@ -287,7 +327,9 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
             input = ItemStack.EMPTY;
             progress = 0;
         } else {
-            if (kind() == Kind.FLOTATION_CELL && reagent <= 0) {
+            if (!hasWater()) {
+                player.displayClientMessage(Component.translatable("message.trtr.dressing_needs_water"), true);
+            } else if (kind() == Kind.FLOTATION_CELL && reagent <= 0) {
                 player.displayClientMessage(Component.translatable("message.trtr.flotation_no_reagent"), true);
             } else {
                 super.useEmpty(player);

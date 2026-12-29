@@ -17,7 +17,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 坩埚炉（docs/012）：保存坩埚内容物、炉温、鼓风余量。熔炼规则在 process.Crucible。 */
-public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity {
+public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements com.trtr.forge.BlastTarget {
     public static final int BLAST_PER_PUMP = 5;
     public static final int BLAST_LIMIT = 10;
     public static final double RECYCLE_WEAR_LOSS = 0.2;
@@ -51,6 +51,12 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity {
 
     public boolean lidOpen() {
         return getBlockState().getValue(com.trtr.block.CrucibleFurnaceBlock.OPEN);
+    }
+
+    @Override
+    public boolean blast() {
+        pump();
+        return true;
     }
 
     /** 风箱压一次：5 秒鼓风，最多积累 10 秒。 */
@@ -130,14 +136,35 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity {
         return removed.isEmpty() ? ItemStack.EMPTY : Compositions.with(TRTRItems.SLAG.get(), removed);
     }
 
+    /**
+     * 熔体的一句话：以铜为主的（铜、青铜、砷铜）报成色，青铜按含锡量说颜色；别的金属（铅、锡、银、锌……）
+     * 说是哪种金属的熔液，不再一律叫"铜液"。
+     */
+    public static Component moltenText(Mixture metal, double ingots) {
+        String amount = String.format(java.util.Locale.ROOT, "%.1f", ingots);
+        com.trtr.chem.Substance main = null;
+        double most = 0;
+        for (var entry : metal.asMap().entrySet()) {
+            if (entry.getValue() > most) {
+                most = entry.getValue();
+                main = entry.getKey();
+            }
+        }
+        if (main == null || main == com.trtr.chem.TRTRSubstances.COPPER
+                || MaterialProperties.atomPercent(metal, com.trtr.chem.Element.CU) >= 50) {
+            return Component.translatable("message.trtr.crucible_molten", amount,
+                    Component.translatable("tooltip.trtr.copper." + com.trtr.chem.CopperAlloy.appearance(metal)));
+        }
+        return Component.translatable("message.trtr.crucible_molten_other",
+                Component.translatable("substance.trtr." + main.id()), amount);
+    }
+
     public Component status() {
         Component contents;
         if (crucible.isEmpty()) {
             contents = Component.translatable("message.trtr.crucible_empty");
         } else if (crucible.molten(temperature)) {
-            contents = Component.translatable("message.trtr.crucible_molten",
-                    String.format(java.util.Locale.ROOT, "%.1f", crucible.pourable() / Compositions.INGOT_MOL),
-                    Component.translatable("tooltip.trtr.copper." + MaterialProperties.copperAppearance(crucible.metal())));
+            contents = moltenText(crucible.metal(), crucible.pourable() / Compositions.INGOT_MOL);
         } else {
             contents = Component.translatable("message.trtr.crucible_solid");
         }

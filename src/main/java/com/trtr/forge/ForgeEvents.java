@@ -40,41 +40,6 @@ import net.neoforged.neoforge.event.level.BlockEvent;
 /** 锻造模块的事件：风箱吹锻炉、蹲下定形、物品提示、冷脆。 */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class ForgeEvents {
-    private static final float BELLOWS_EXHAUSTION = 0.1F;
-
-    /**
-     * 风箱出风口前是 BlastTarget（坩埚炉以外的设备）时由这里代为鼓风。
-     * BellowsBlock 改为认 BlastTarget 之后可以删掉这一段。
-     */
-    @SubscribeEvent
-    public static void onBellows(PlayerInteractEvent.RightClickBlock event) {
-        Level level = event.getLevel();
-        BlockPos pos = event.getPos();
-        BlockState state = level.getBlockState(pos);
-        Player player = event.getEntity();
-        if (!(state.getBlock() instanceof BellowsBlock) || event.getHand() != InteractionHand.MAIN_HAND
-                || player.isSecondaryUseActive()) {
-            return;
-        }
-        Direction facing = state.getValue(BellowsBlock.FACING);
-        BlockPos target = pos.relative(facing);
-        if (!(level.getBlockEntity(target) instanceof BlastTarget blastTarget)) {
-            return;
-        }
-        event.setCanceled(true);
-        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
-        if (level.isClientSide()) {
-            return;
-        }
-        blastTarget.pump();
-        level.playSound(null, pos, SoundEvents.PHANTOM_FLAP, SoundSource.BLOCKS, 0.6F, 0.6F);
-        player.causeFoodExhaustion(BELLOWS_EXHAUSTION);
-        ((ServerLevel) level).sendParticles(blastTarget.isLit() ? ParticleTypes.FLAME : ParticleTypes.POOF,
-                target.getX() + 0.5 - facing.getStepX() * 0.55, target.getY() + 0.3,
-                target.getZ() + 0.5 - facing.getStepZ() * 0.55, 3, 0.05, 0.05, 0.05, 0.01);
-        player.displayClientMessage(blastTarget.status(), true);
-    }
-
     /** 蹲下拿锤右键砧：定形。原版在蹲下且手里有物品时不调用方块的交互，所以从事件接。 */
     @SubscribeEvent
     public static void onSneakStrike(PlayerInteractEvent.RightClickBlock event) {

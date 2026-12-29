@@ -92,6 +92,12 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity implements Blas
     }
 
     @Override
+    public boolean blast() {
+        pump();
+        return true;
+    }
+
+    @Override
     public void pump() {
         blast = Math.min(2 * BLAST_PER_PUMP, blast + BLAST_PER_PUMP);
         setChanged();

@@ -260,9 +260,10 @@ public final class TRTRItems {
     public static final DeferredItem<BlockItem> MALACHITE_ORE = ITEMS.registerSimpleBlockItem(TRTRBlocks.MALACHITE_ORE);
     public static final DeferredItem<BlockItem> MALACHITE_FLOAT = ITEMS.registerSimpleBlockItem(TRTRBlocks.MALACHITE_FLOAT);
 
-    /** 刮刀类：燧石或铜。刮皮、给原木去皮得木棍。 */
+    /** 刮刀类：燧石、铜，以及锻造模块的铁刀（淬成钢的也是同一件物品）。刮皮、给原木去皮得木棍。 */
     public static boolean isKnife(ItemStack stack) {
-        return stack.is(FLINT_KNIFE.get()) || stack.is(COPPER_KNIFE.get());
+        return stack.is(FLINT_KNIFE.get()) || stack.is(COPPER_KNIFE.get())
+                || com.trtr.forge.ToolKind.ofTool(stack) == com.trtr.forge.ToolKind.KNIFE;
     }
 
     public static boolean isCopperTool(ItemStack stack) {

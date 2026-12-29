@@ -397,7 +397,16 @@ public final class Atmosphere {
      * 每秒对每个非创造模式玩家调用一次；返回最重的一档（0 无事，1 有征兆，2 伤害）。
      */
     public static int afflict(ServerLevel level, ServerPlayer player) {
-        BlockPos head = BlockPos.containing(player.getEyePosition());
+        return afflict(level, (net.minecraft.world.entity.LivingEntity) player);
+    }
+
+    /**
+     * 同一条毒性结算，对任何活物（居民）：征兆和伤害一样，提示文字只发给玩家。
+     * 调用方负责游戏规则 trtrGasHazards 和调用的节奏（每秒一次）。
+     */
+    public static int afflict(ServerLevel level, net.minecraft.world.entity.LivingEntity victim) {
+        ServerPlayer player = victim instanceof ServerPlayer server ? server : null;
+        BlockPos head = BlockPos.containing(victim.getEyePosition());
         int worst = 0;
         for (GasRules.Hazard hazard : GasRules.Hazard.values()) {
             Substance substance = TRTRSubstances.byId(hazard.substanceId());
@@ -410,18 +419,18 @@ public final class Atmosphere {
             }
             worst = Math.max(worst, severity);
             switch (hazard) {
-                case CARBON_MONOXIDE -> player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, true, false));
+                case CARBON_MONOXIDE -> victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, true, false));
                 case SULFUR_DIOXIDE -> {
-                    level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
-                    player.displayClientMessage(Component.translatable("message.trtr.gas_sulfur_dioxide"), true);
+                    level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
+                    if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_sulfur_dioxide"), true);
                 }
                 case CHLORINE -> {
-                    player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, true, false));
-                    player.displayClientMessage(Component.translatable("message.trtr.gas_chlorine"), true);
+                    victim.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, true, false));
+                    if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_chlorine"), true);
                 }
             }
             if (severity >= 2) {
-                player.hurt(level.damageSources().magic(), hazard.damage());
+                victim.hurt(level.damageSources().magic(), hazard.damage());
             }
         }
         return worst;

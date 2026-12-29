@@ -108,9 +108,15 @@ public final class Notebook {
         of(player).logCharge(charge);
     }
 
+    /** 记下一个地点；新记下的同时交给地图标记接缝（compat.api.Sites），装了地图模组的玩家在地图上看得到。 */
     public static boolean markSite(ServerPlayer player, String type, BlockPos pos) {
-        return of(player).markSite(new NotebookData.Site(type, player.level().dimension().location().toString(),
+        boolean added = of(player).markSite(new NotebookData.Site(type, player.level().dimension().location().toString(),
                 pos.getX(), pos.getY(), pos.getZ()));
+        if (added) {
+            String kind = com.trtr.process.SiteKinds.ALL.contains(type) ? type : com.trtr.compat.api.Sites.ORE_SITE;
+            com.trtr.compat.api.Sites.mark(player, pos, kind);
+        }
+        return added;
     }
 
     /** 记一条仪器读数。args 里以 # 开头的是语言键，用 | 分开的是并列的几项。 */

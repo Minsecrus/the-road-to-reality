@@ -33,8 +33,13 @@ public class ForgeHearthBlockEntity extends ThermalBlockEntity implements BlastT
         super(ForgeModule.FORGE_HEARTH_ENTITY.get(), pos, state);
     }
 
-    /** 风箱压一次：5 秒鼓风，最多积累 10 秒。 */
     @Override
+    public boolean blast() {
+        pump();
+        return true;
+    }
+
+    /** 风箱压一次：5 秒鼓风，最多积累 10 秒。 */
     public void pump() {
         if (ForgeHeat.hardPump(sincePump)) {
             hardBlast = BLAST_PER_PUMP;

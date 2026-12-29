@@ -29,6 +29,11 @@ public final class BronzeSmelting {
 
     private static final ReactionRegistry KILN = TRTRReactions.kilnRegistry().register(BronzeReactions.TENNANTITE_ROASTING);
 
+    /** 扩展点（脚本）：矿石在陶窑里焙烧用的反应表（陶窑的表加砷黝铜矿焙烧）末尾加一条。 */
+    public static synchronized void registerKilnReaction(com.trtr.chem.Reaction reaction) {
+        KILN.register(reaction);
+    }
+
     /** roll 取 [0, 1) 的均匀随机数。 */
     public static boolean placerFind(double roll) {
         return roll < PLACER_TIN_CHANCE;

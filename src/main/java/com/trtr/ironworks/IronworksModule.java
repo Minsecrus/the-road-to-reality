@@ -111,6 +111,10 @@ public final class IronworksModule {
 
     // ---- coke
     public static final DeferredItem<Item> COKE = item("coke");
+    /** 煤沥青：副产焦炉的焦油在容器里沉底，空手刮出来。碳阳极、电极的黏结剂（标签 trtr:materials/pitch）。 */
+    public static final DeferredItem<Item> COAL_TAR_PITCH = item("coal_tar_pitch");
+    /** 一块煤沥青的焦油，mol（约 5.6 块煤的焦油）。 */
+    public static final double PITCH_TAR_MOL = 1.0;
     public static final DeferredBlock<CoalHeapBlock> COAL_HEAP = block("coal_heap",
             () -> new CoalHeapBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0F)
                     .sound(SoundType.GRAVEL).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 7 : 0)));
@@ -313,6 +317,7 @@ public final class IronworksModule {
 
     private static Mixture defaultComposition(ItemStack stack) {
         if (stack.is(COKE.get())) return Coking.coke();
+        if (stack.is(COAL_TAR_PITCH.get())) return Mixture.of(Heat.AMBIENT_K, IronworksChemistry.COAL_TAR, PITCH_TAR_MOL);
         if (stack.is(SPIEGELEISEN.get())) return Steelmaking.spiegel();
         if (stack.is(Items.COAL)) return Coking.coal();
         Casting casting = castingOf(stack);
@@ -484,7 +489,7 @@ public final class IronworksModule {
         };
     }
 
-    private static final Set<String> HINTS = Set.of("coke", "coal_heap", "beehive_oven", "byproduct_oven", "blast_furnace_hearth",
+    private static final Set<String> HINTS = Set.of("coke", "coal_tar_pitch", "coal_heap", "beehive_oven", "byproduct_oven", "blast_furnace_hearth",
             "blast_tuyere", "iron_tap_hole", "slag_notch", "charging_bell", "hot_blast_stove", "piston_blower", "sand_bed",
             "wooden_pattern", "puddling_furnace", "crucible_steel_furnace", "acid_converter", "basic_converter", "open_hearth",
             "rolling_mill", "copper_boiler", "iron_boiler", "steel_boiler", "atmospheric_engine", "watt_engine",
@@ -519,6 +524,7 @@ public final class IronworksModule {
         FurnaceBlockEntity.registerFuel(IronworksFuels.COKE, COKE);
         FurnaceBlockEntity.registerFuel(IronworksFuels.COAL, () -> Items.COAL);
         Compositions.registerDefault(IronworksModule::defaultComposition);
+        com.trtr.fluid.VesselBlockEntity.registerSolidForm(IronworksChemistry.COAL_TAR, COAL_TAR_PITCH, PITCH_TAR_MOL);
         SlagChemistry.register(IronworksChemistry.TRICALCIUM_PHOSPHATE.id(), 0);
         KilnRecipes.register(firing(RAW_SILICA_BRICK, SILICA_BRICK));
         KilnRecipes.register(firing(RAW_DOLOMITE_BRICK, DOLOMITE_BRICK));

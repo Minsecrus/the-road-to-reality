@@ -55,6 +55,34 @@ public final class Workpieces {
         return isBar(stack) || isPlate(stack);
     }
 
+    private static final java.util.List<java.util.function.Function<ItemStack, ItemStack>> STOCK_SOURCES =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /**
+     * 扩展点：别的模块的钢锭（合金钢锭）进锻炉时换成一根带同样成分的条料。规则对一件物品返回条料，不认返回 null。
+     */
+    public static void registerStockSource(java.util.function.Function<ItemStack, ItemStack> rule) {
+        STOCK_SOURCES.add(rule);
+    }
+
+    /** 一件外来的钢锭对应的条料；本来就是工件或不认得返回空。 */
+    public static ItemStack stockFrom(ItemStack stack) {
+        if (stack.isEmpty() || isPiece(stack)) return ItemStack.EMPTY;
+        for (var rule : STOCK_SOURCES) {
+            ItemStack bar = rule.apply(stack);
+            if (bar != null && !bar.isEmpty()) return bar;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** 一根条料，成分照给的钢（合金元素都留着），含碳均匀，不夹渣。 */
+    public static ItemStack barOf(Mixture steel) {
+        ItemStack bar = new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get());
+        setComposition(bar, steel.atTemperature(Heat.AMBIENT_K));
+        bar.set(ForgeComponents.CARBON.get(), Profile.uniform(IronProperties.carbonPercent(steel)));
+        return bar;
+    }
+
     public static boolean isIronTool(ItemStack stack) {
         return ToolKind.ofTool(stack) != null;
     }
@@ -215,7 +243,17 @@ public final class Workpieces {
     // —— 属性（docs/017）——
 
     public static double hardness(ItemStack stack) {
-        return IronProperties.hardness(carbon(stack).surface(), treatment(stack), Compositions.workHardening(stack));
+        Mixture mixture = Compositions.of(stack);
+        Treatment treatment = treatment(stack);
+        if (!com.trtr.chem.AlloySteel.isAlloySteel(mixture)) {
+            return IronProperties.hardness(carbon(stack).surface(), treatment, Compositions.workHardening(stack));
+        }
+        // 合金钢（017 合金钢）：铬钢油淬就淬透；再加合金元素的硬度项。
+        if (treatment != null && treatment.quench() == Quench.OIL && com.trtr.chem.AlloySteel.oilHardening(mixture)) {
+            treatment = new Treatment(Quench.WATER, treatment.temperK());
+        }
+        return IronProperties.hardness(carbon(stack).surface(), treatment, Compositions.workHardening(stack))
+                + com.trtr.chem.AlloySteel.hardnessBonus(mixture);
     }
 
     /** 韧性按芯部含碳算；泡钢未均匀化时按表面算并打折。cold：是否在寒冷处（冷脆）。 */
@@ -226,6 +264,9 @@ public final class Workpieces {
                 IronProperties.metalAtomPercent(mixture, Element.P), IronProperties.metalAtomPercent(mixture, Element.S),
                 IronProperties.metalAtomPercent(mixture, Element.MN), profile.blister() ? profile.surface() : profile.core(),
                 cold, false);
+        if (com.trtr.chem.AlloySteel.isAlloySteel(mixture)) {
+            toughness = Math.min(IronProperties.MAX_TOUGHNESS, toughness + com.trtr.chem.AlloySteel.toughnessBonus(mixture));
+        }
         return profile.blister() ? Math.max(IronProperties.MIN_TOUGHNESS, toughness * Carburising.BLISTER_TOUGHNESS) : toughness;
     }
 

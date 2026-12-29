@@ -64,9 +64,8 @@ public final class FluidReactions {
     /** SO3 + H2O → H2SO4（吸收塔）。 */
     public static final Reaction SULFUR_TRIOXIDE_HYDRATION = add(of("sulfur_trioxide_hydration")
             .reactant(SULFUR_TRIOXIDE, 1).reactant(WATER, 1).product(SULFURIC_ACID, 1).build());
-    /** CaO + H2O → Ca(OH)2（消化）。 */
-    public static final Reaction LIME_SLAKING = add(of("lime_slaking")
-            .reactant(CALCIUM_OXIDE, 1).reactant(WATER, 1).product(CALCIUM_HYDROXIDE, 1).build());
+    /** CaO + H2O → Ca(OH)2（消化）。与消化坑是同一条反应：只有石灰模块那一份定义（700 K 以下），这里把它排进水溶液的次序。 */
+    public static final Reaction LIME_SLAKING = add(LimeChemistry.LIME_SLAKING);
 
     // —— 酸与氧化物、金属 ——
     public static final Reaction COPPER_SULFATE_FROM_OXIDE = add(of("copper_sulfate_from_oxide")

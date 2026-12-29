@@ -12,6 +12,16 @@ public final class KilnRules {
     private static final double EXCESS_AIR_MOL = 1.0e6;
     private static final ReactionRegistry KILN = TRTRReactions.kilnRegistry();
 
+    /** 扩展点（脚本）：往陶窑的反应表末尾加一条反应。 */
+    public static synchronized void registerReaction(com.trtr.chem.Reaction reaction) {
+        KILN.register(reaction);
+    }
+
+    /** 陶窑此刻实际求解用的反应表。 */
+    public static java.util.List<com.trtr.chem.Reaction> reactions() {
+        return KILN.all();
+    }
+
     public enum CeramicStage { RAW, EARTHENWARE, STONEWARE }
 
     /** 物料在窑温下、氧化气氛中的稳态成分（气体已排走）。 */

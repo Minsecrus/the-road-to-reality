@@ -13,4 +13,3 @@ Item textures of the models of `scripts/generate_m4c_electric_data.py`, all 16x1
 | `assets/trtr/textures/item/fuse_link.png` | item `fuse_link` | A short length of soft grey wire between two small brass tags. |
 | `assets/trtr/textures/item/green_electrode.png` | item `green_electrode` | A dull matt black pressed carbon rod, slightly crumbly at the edges. |
 | `assets/trtr/textures/item/graphite_electrode.png` | item `graphite_electrode` | A smooth dark grey rod with a metallic sheen and a threaded end. |
-| `assets/trtr/textures/item/ground_bearing.png` | item `ground_bearing` | A bright steel ring with a ground, mirror-like inner race. (Placeholder item.) |

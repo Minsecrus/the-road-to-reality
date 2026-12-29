@@ -133,14 +133,17 @@ public final class Settlements {
         int foodKinds = Store.foodKinds(level, settlement);
         boolean clothing = Store.has(level, settlement, SettlerModule.CLOTHING);
         boolean pottery = Store.has(level, settlement, SettlerModule.POTTERY);
+        // 污染（docs/021 需求表，−20）：聚落中心所在区块的污染量过了任何一项的起点（环境模块 Pollution.at）。
+        boolean polluted = com.trtr.environment.Pollution.enabled(level)
+                && !com.trtr.environment.Pollution.at(level, settlement.center()).clean();
         int index = 0;
         for (SettlerEntity resident : residents(level, settlement)) {
             boolean fed = Store.eatRation(level, settlement);
             boolean housed = index++ < bedCount;
             boolean salt = civ < SettlerRules.SALT_MIN_LEVEL || takeSalt(level, settlement);
             boolean paid = civ < SettlerRules.WAGE_MIN_LEVEL || Coins.payWage(level, settlement, civ);
-            SettlerRules.Needs needs = new SettlerRules.Needs(fed, housed, salt, foodKinds, clothing, pottery, false,
-                    resident.attackedToday());
+            SettlerRules.Needs needs = new SettlerRules.Needs(fed, housed, salt, foodKinds, clothing, pottery,
+                    polluted || resident.poisonedToday(), resident.attackedToday());
             if (resident.endDay(civ, needs, settlement.moralePenalty(), paid)) {
                 leave(level, settlement, resident);
             }

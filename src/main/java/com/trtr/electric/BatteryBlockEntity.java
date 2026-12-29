@@ -94,6 +94,13 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
     @Override
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
         double joules = delivered(result, offered);
+        if (joules > 0.01) {
+            com.trtr.integration.ProgressLinks.near(level, worldPosition, switch (kind()) {
+                case PILE -> "electric/frog_leg";
+                case DANIELL -> "electric/steady_current";
+                case LEAD_ACID -> "electric/reversible";
+            });
+        }
         switch (kind()) {
             case PILE -> {
                 boolean loaded = joules > 0.01;

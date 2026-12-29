@@ -25,9 +25,15 @@ public final class Protection {
     }
 
     public static Set<Gear> worn(Player player) {
+        // 穿着的全部物品由防护接缝给出：四个盔甲栏，装了饰品栏模组时再加上饰品栏（docs/029）。
         Set<Gear> worn = EnumSet.noneOf(Gear.class);
-        for (ItemStack armor : player.getArmorSlots()) {
-            if (armor.getItem() instanceof LifeItems.GearItem gear) worn.add(gear.gear());
+        for (ItemStack stack : com.trtr.compat.api.ProtectiveSlots.worn(player)) {
+            if (stack.isEmpty()) continue;
+            if (stack.getItem() instanceof LifeItems.GearItem gear) worn.add(gear.gear());
+            // 别的模组或数据包的护具按标签认。
+            if (stack.is(com.trtr.compat.api.ProtectiveSlots.APRON)) worn.add(Gear.APRON);
+            if (stack.is(com.trtr.compat.api.ProtectiveSlots.GLOVES)) worn.add(Gear.GLOVES);
+            if (stack.is(com.trtr.compat.api.ProtectiveSlots.MASK)) worn.add(Gear.MASK);
         }
         return worn;
     }

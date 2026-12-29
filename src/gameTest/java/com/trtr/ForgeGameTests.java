@@ -149,7 +149,7 @@ public class ForgeGameTests {
         helper.assertBlockProperty(HEARTH, ForgeHearthBlock.LIT, true);
     }
 
-    /** Run the hearth; pumpEvery > 0 presses the bellows that often (seconds), through the real right-click event. */
+    /** Run the hearth; pumpEvery > 0 presses the bellows that often (seconds), through the bellows block itself. */
     private static void run(GameTestHelper helper, FakePlayer player, ThermalBlockEntity entity, int seconds, int pumpEvery) {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         for (int i = 0; i < seconds; i++) {
@@ -157,7 +157,8 @@ public class ForgeGameTests {
                 var event = new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND,
                         helper.absolutePos(BELLOWS), hit(helper, BELLOWS, Direction.UP, 0.5, 0.5));
                 NeoForge.EVENT_BUS.post(event);
-                helper.assertTrue(event.isCanceled(), "The bellows blast is taken by the hearth");
+                helper.assertTrue(!event.isCanceled(), "No module intercepts the bellows any more");
+                helper.getBlockState(BELLOWS).useWithoutItem(helper.getLevel(), player, hit(helper, BELLOWS, Direction.UP, 0.5, 0.5));
             }
             entity.stepSecond();
         }
