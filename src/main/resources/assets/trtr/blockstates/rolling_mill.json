@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/rolling_mill"
+    },
+    "facing=east": {
+      "model": "trtr:block/rolling_mill",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/rolling_mill",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/rolling_mill",
+      "y": 270
+    }
+  }
+}

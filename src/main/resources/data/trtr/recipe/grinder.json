@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SWS",
+    " F "
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:steel_shaft"
+    },
+    "W": {
+      "item": "minecraft:sandstone"
+    },
+    "F": {
+      "item": "trtr:machined_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:grinder",
+    "count": 1
+  }
+}

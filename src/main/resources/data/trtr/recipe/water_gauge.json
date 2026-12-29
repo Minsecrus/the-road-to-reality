@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:turned_bushing"
+    },
+    {
+      "item": "trtr:glass_tube"
+    }
+  ],
+  "result": {
+    "id": "trtr:water_gauge",
+    "count": 1
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "RCR",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:refractory_brick"
+    },
+    "C": {
+      "item": "trtr:crucible"
+    }
+  },
+  "result": {
+    "id": "trtr:crucible_steel_furnace",
+    "count": 1
+  }
+}

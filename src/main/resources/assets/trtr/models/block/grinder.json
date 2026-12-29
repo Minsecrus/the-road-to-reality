@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/grinder_top",
+    "side": "trtr:block/grinder_side",
+    "front": "trtr:block/grinder_front"
+  }
+}

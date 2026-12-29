@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    " F "
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "G": {
+      "item": "trtr:gear_blank"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:boring_mill",
+    "count": 1
+  }
+}

@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "trtr:mortared_bricks",
-    "trtr:mortared_refractory_bricks"
+    "trtr:mortared_refractory_bricks",
+    "trtr:silica_bricks",
+    "trtr:dolomite_bricks"
   ]
 }

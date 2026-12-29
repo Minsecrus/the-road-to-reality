@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G G",
+    " F "
+  ],
+  "key": {
+    "G": {
+      "item": "trtr:gear_blank"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:rolling_mill",
+    "count": 1
+  }
+}

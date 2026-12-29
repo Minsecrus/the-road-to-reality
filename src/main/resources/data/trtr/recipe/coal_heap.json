@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "CC "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:coal"
+    }
+  },
+  "result": {
+    "id": "trtr:coal_heap",
+    "count": 1
+  }
+}

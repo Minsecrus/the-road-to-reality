@@ -1,0 +1,207 @@
+package com.trtr.ironworks;
+
+import java.util.Locale;
+
+import com.trtr.chem.Heat;
+import com.trtr.chem.IronProperties;
+import com.trtr.chem.IronworksChemistry;
+import com.trtr.chem.Mixture;
+import com.trtr.component.MixtureNbt;
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.forge.Blooms;
+import com.trtr.knowledge.Milestones;
+import com.trtr.lime.FurnaceStation;
+import com.trtr.multiblock.MasonryScan;
+import com.trtr.multiblock.MasonryScanner;
+import com.trtr.multiblock.MultiblockCoreBlockEntity;
+import com.trtr.process.FurnaceParams;
+import com.trtr.process.Steelmaking;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 搅炼炉（docs/014 炒钢、搅炼）：砖砌的封闭反射炉，火焰不接触炉料，靠炉顶上的高烟囱抽风。
+ * 装生铁（至多 20 锭），烧到 1600 K 以上，拿搅棒不停地搅：每锭要搅 90 秒。搅好了空手取出铁团，回锻炉挤渣。
+ * 没搅完就取，得到的是含碳较高的料。
+ */
+public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation {
+    public static final int MAX_CHIMNEY = 12;
+
+    private Mixture bath = Mixture.empty(Heat.AMBIENT_K);
+    private double stirred;
+    private long stirUntil = Long.MIN_VALUE;
+
+    public PuddlingFurnaceBlockEntity(BlockPos pos, BlockState state) {
+        super(IronworksModule.PUDDLING_FURNACE_ENTITY.get(), pos, state);
+    }
+
+    @Override
+    protected MasonryScanner.Options scanOptions() {
+        return MasonryScanner.Options.closed().withMinRating(1850);
+    }
+
+    /** 炉顶上方的烟囱节数：内膛正上方任何一列，从炉顶那层往上数带烟囱标签的方块。 */
+    static int chimneyCells(Level level, MasonryScan scan) {
+        int top = Integer.MIN_VALUE;
+        for (MasonryScan.Pos cell : scan.interior()) top = Math.max(top, cell.y());
+        int best = 0;
+        for (MasonryScan.Pos cell : scan.interior()) {
+            if (cell.y() != top) continue;
+            int count = 0;
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(cell.x(), top + 2, cell.z());
+            while (count < MAX_CHIMNEY && level.getBlockState(cursor).is(Atmosphere.CHIMNEY)) {
+                count++;
+                cursor.move(0, 1, 0);
+            }
+            best = Math.max(best, count);
+        }
+        return best;
+    }
+
+    @Override
+    protected FurnaceParams paramsFor(MasonryScan scan, FurnaceParams.Builder fromGeometry) {
+        return fromGeometry.stack(chimneyCells(level, scan), MAX_CHIMNEY)
+                .air(FurnaceParams.EXCESS_AIR_MOL, FurnaceParams.EXCESS_AIR_MOL).build();
+    }
+
+    public Mixture bath() {
+        return bath;
+    }
+
+    public double ingots() {
+        return Steelmaking.ironMol(bath) / Steelmaking.INGOT_FE_MOL;
+    }
+
+    public double progress() {
+        double needed = Steelmaking.puddleSeconds(bath);
+        return needed <= 0 ? 0 : Math.min(1, stirred / needed);
+    }
+
+    /** 装一锭生铁；开始搅了或装满了返回 false。 */
+    public boolean charge(Mixture pig) {
+        if (!structureValid() || stirred > 0
+                || Steelmaking.ironMol(bath) + IronProperties.ironMol(pig) > Steelmaking.PUDDLE_INGOTS * Steelmaking.INGOT_FE_MOL + 1e-6) {
+            return false;
+        }
+        bath = bath.plusAll(pig);
+        setChanged();
+        return true;
+    }
+
+    /** 搅一下：之后 10 秒内算在搅。炉子不够热时搅不动。 */
+    public boolean stir() {
+        if (level == null || bath.isEmpty() || furnace.temperature() < Steelmaking.PUDDLE_MIN_K) {
+            return false;
+        }
+        stirUntil = level.getGameTime() + Steelmaking.STIR_HOLD_SECONDS * 20L;
+        return true;
+    }
+
+    @Override
+    protected void process() {
+        furnace.takeBurnt(com.trtr.process.IronworksFuels.COAL, Integer.MAX_VALUE);
+        furnace.takeBurnt(com.trtr.process.IronworksFuels.COKE, Integer.MAX_VALUE);
+        if (level != null && !bath.isEmpty() && furnace.temperature() >= Steelmaking.PUDDLE_MIN_K
+                && level.getGameTime() <= stirUntil && progress() < 1) {
+            stirred++;
+        }
+    }
+
+    /** 取出铁团：按搅炼进度得到的铁，配上一成渣，分成每团 25 mol 铁左右。 */
+    public java.util.List<ItemStack> takeBalls() {
+        java.util.List<ItemStack> balls = new java.util.ArrayList<>();
+        if (bath.isEmpty() || level == null) return balls;
+        Mixture iron = Steelmaking.puddled(bath, progress());
+        double total = IronProperties.ironMol(iron);
+        int count = Math.max(1, (int) Math.ceil(total / Steelmaking.PUDDLE_BALL_FE_MOL - 1e-9));
+        Mixture each = IronProperties.withSlagPercent(iron.scaled(1.0 / count).plus(IronworksChemistry.FAYALITE, 1),
+                Steelmaking.PUDDLE_BALL_SLAG_PERCENT);
+        for (int i = 0; i < count; i++) {
+            balls.add(Blooms.createHot(each, Math.max(1200, furnace.temperature() - 200), level.getGameTime()));
+        }
+        if (progress() >= 1 && level instanceof ServerLevel server) {
+            Milestones.awardNear(server, worldPosition, 16, "steam/puddling");
+        }
+        bath = Mixture.empty(Heat.AMBIENT_K);
+        stirred = 0;
+        setChanged();
+        return balls;
+    }
+
+    @Override
+    public boolean accepts(ItemStack stack) {
+        return IronworksModule.isPig(stack) || stack.is(IronworksModule.RABBLE.get());
+    }
+
+    @Override
+    public boolean useItem(ItemStack stack, Player player, InteractionHand hand) {
+        if (stack.is(IronworksModule.RABBLE.get())) {
+            if (!stir()) return false;
+            stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
+            return true;
+        }
+        if (charge(IronworksModule.freeCarbon(com.trtr.component.Compositions.of(stack)))) {
+            stack.consume(1, player);
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        if (stirred > 0) {
+            takeBalls().forEach(ball -> KnappingMenu.give(player, ball));
+        }
+    }
+
+    @Override
+    public Component status() {
+        if (!structureValid()) {
+            return structureStatus();
+        }
+        return Component.translatable("message.trtr.puddling.status", fireColorText(), (int) furnace.temperature(), fuelCount(),
+                String.format(Locale.ROOT, "%.0f", ingots()), (int) Math.round(progress() * 100),
+                String.format(Locale.ROOT, "%.2f", bath.isEmpty() ? 0 : IronProperties.carbonPercent(Steelmaking.puddled(bath, progress()))));
+    }
+
+    @Override
+    protected void spill() {
+        // a furnace that falls in loses its bath as cold pig
+        int ingots = (int) Math.floor(ingots() + 1e-9);
+        if (ingots > 0) {
+            Mixture each = com.trtr.process.CastIron.portion(bath, Steelmaking.INGOT_FE_MOL);
+            for (int i = 0; i < ingots; i++) drop(IronworksModule.pigIngot(each));
+        }
+        bath = Mixture.empty(Heat.AMBIENT_K);
+        stirred = 0;
+    }
+
+    @Override
+    public void dropContents() {
+        spill();
+        dropFuel();
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("bath", MixtureNbt.write(bath));
+        tag.putDouble("stirred", stirred);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        bath = MixtureNbt.read(tag.getCompound("bath"));
+        stirred = tag.getDouble("stirred");
+    }
+}

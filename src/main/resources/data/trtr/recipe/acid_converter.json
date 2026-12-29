@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P P",
+    "PSP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "S": {
+      "item": "trtr:silica_bricks"
+    }
+  },
+  "result": {
+    "id": "trtr:acid_converter",
+    "count": 1
+  }
+}

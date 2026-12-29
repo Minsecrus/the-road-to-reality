@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CCC",
+    "C C",
+    "CGC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "trtr:fire_grate"
+    }
+  },
+  "result": {
+    "id": "trtr:copper_boiler",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QL",
+    "QQ"
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:quartz"
+    },
+    "L": {
+      "item": "trtr:lime_putty"
+    }
+  },
+  "result": {
+    "id": "trtr:raw_silica_brick",
+    "count": 4
+  }
+}

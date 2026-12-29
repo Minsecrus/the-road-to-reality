@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DD",
+    "DC"
+  ],
+  "key": {
+    "D": {
+      "item": "trtr:dolomite"
+    },
+    "C": {
+      "item": "minecraft:clay_ball"
+    }
+  },
+  "result": {
+    "id": "trtr:raw_dolomite_brick",
+    "count": 4
+  }
+}

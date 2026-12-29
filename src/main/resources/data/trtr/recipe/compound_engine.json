@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BSB",
+    "GFG"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:steel_shaft"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    },
+    "B": {
+      "item": "trtr:bored_cylinder"
+    },
+    "F": {
+      "item": "trtr:machined_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:compound_engine",
+    "count": 1
+  }
+}

@@ -1,0 +1,358 @@
+"""M4a ironworks (docs/014 铁水与蒸汽): recipes, models, loot, tags, translations and the texture request list.
+
+Rules live in com.trtr.process (Coking, BlastFurnaceRules, CastIron, Steelmaking, Rolling, SteamRules, MachineTools),
+content in com.trtr.ironworks. Textures are not painted here: this script writes scripts/texture_requests/ironworks.md.
+"""
+from pathlib import Path
+
+from trtr_gen import (FACING_ROTATION, block_item_model, block_loot, drops_self, item_model, lang, pool, shaped, shapeless,
+                      state_is, tag, unlock, write)
+
+REQUESTS = []  # (path, used by, description)
+
+
+def want(path, used_by, description):
+    REQUESTS.append((path, used_by, description))
+
+
+# ---- blocks: name -> (zh, en, kind, tool, look)
+#   kind: lit = facing + lit (FurnaceCoreBlock, DeviceBlock, FurnacePartBlock); machine = facing only; cube; heap = lit only
+BLOCKS = {
+    'coal_heap': ('煤堆', 'Coal Heap', 'heap', 'shovel', 'a rough heap of dull black bituminous coal lumps'),
+    'coked_heap': ('焦堆', 'Coked Heap', 'cube', 'shovel', 'a heap of silvery-grey porous coke lumps with a little ash'),
+    'beehive_oven': ('蜂窝焦炉', 'Beehive Coke Oven', 'lit', 'pickaxe', 'red brick with an arched charging door'),
+    'byproduct_oven': ('副产焦炉', 'By-product Coke Oven', 'lit', 'pickaxe',
+                       'yellow firebrick with a narrow iron door and a gas offtake collar'),
+    'silica_bricks': ('硅砖', 'Silica Bricks', 'cube', 'pickaxe', 'pale straw-yellow, fine-grained bricks with thin joints'),
+    'dolomite_bricks': ('白云石砖', 'Dolomite Bricks', 'cube', 'pickaxe', 'chalky grey-white bricks, tarred dark in the joints'),
+    'blast_furnace_hearth': ('鼓风炉炉缸', 'Blast Furnace Hearth', 'lit', 'pickaxe',
+                             'heavy yellow firebrick bound with two iron hoops, a sight hole in front'),
+    'blast_tuyere': ('风口', 'Tuyere', 'lit', 'pickaxe', 'firebrick with a round copper nozzle in the middle'),
+    'iron_tap_hole': ('出铁口', 'Iron Tap Hole', 'lit', 'pickaxe', 'firebrick with a low clay-plugged arch at the bottom'),
+    'slag_notch': ('出渣口', 'Slag Notch', 'lit', 'pickaxe', 'firebrick with a small square opening half way up'),
+    'charging_bell': ('料钟', 'Charging Bell', 'lit', 'pickaxe', 'a riveted iron hopper with a conical bell hanging in it'),
+    'hot_blast_stove': ('蓄热室', 'Regenerator Stove', 'lit', 'pickaxe',
+                        'a brick box showing a honeycomb of chequer bricks through an iron grille'),
+    'piston_blower': ('活塞鼓风机', 'Piston Blower', 'machine', 'pickaxe',
+                      'a riveted iron cylinder on a frame with a round blast outlet in front'),
+    'sand_bed': ('铸床', 'Casting Bed', 'lit', 'shovel', 'dark moulding sand with a trough pressed into the top'),
+    'puddling_furnace': ('搅炼炉', 'Puddling Furnace', 'lit', 'pickaxe', 'red brick with an iron-framed working door'),
+    'crucible_steel_furnace': ('坩埚钢炉', 'Crucible Steel Furnace', 'lit', 'pickaxe',
+                               'yellow firebrick with a round lid in the top and an ash door in front'),
+    'acid_converter': ('酸性转炉', 'Acid Converter', 'lit', 'pickaxe',
+                       'a pear-shaped riveted iron vessel with an open mouth on top; pale silica lining visible'),
+    'basic_converter': ('碱性转炉', 'Basic Converter', 'lit', 'pickaxe',
+                        'a pear-shaped riveted iron vessel with an open mouth on top; grey-white dolomite lining visible'),
+    'open_hearth': ('平炉', 'Open Hearth', 'lit', 'pickaxe', 'pale silica brick with a row of three charging doors'),
+    'rolling_mill': ('轧机', 'Rolling Mill', 'machine', 'pickaxe', 'two iron housings holding a pair of horizontal rolls'),
+    'copper_boiler': ('铜锅炉', 'Copper Boiler', 'lit', 'pickaxe', 'a domed copper boiler on a brick firebox'),
+    'iron_boiler': ('铆接锅炉', 'Riveted Boiler', 'lit', 'pickaxe', 'a riveted wrought-iron shell with a fire door'),
+    'steel_boiler': ('水管锅炉', 'Water-tube Boiler', 'lit', 'pickaxe', 'a steel casing with rows of tube ends and a fire door'),
+    'atmospheric_engine': ('大气式蒸汽机', 'Atmospheric Engine', 'machine', 'pickaxe',
+                           'an open-topped cast-iron cylinder under a wooden rocking beam'),
+    'watt_engine': ('瓦特蒸汽机', 'Watt Engine', 'machine', 'pickaxe',
+                    'a closed cylinder with a separate condenser box and a parallel-motion linkage'),
+    'high_pressure_engine': ('高压蒸汽机', 'High-pressure Engine', 'machine', 'pickaxe',
+                             'a compact horizontal cylinder with crosshead and crank'),
+    'compound_engine': ('复胀蒸汽机', 'Compound Engine', 'machine', 'pickaxe', 'two cylinders, a small and a large, side by side'),
+    'steam_turbine': ('汽轮机', 'Steam Turbine', 'machine', 'pickaxe', 'a smooth steel casing with a shaft end and a steam chest'),
+    'treadle_lathe': ('脚踏车床', 'Treadle Lathe', 'machine', 'axe', 'a wooden lathe bed with a flywheel and treadle below'),
+    'boring_mill': ('镗床', 'Boring Mill', 'machine', 'pickaxe', 'an iron bed with a long boring bar through a clamped cylinder'),
+    'screw_lathe': ('丝杠车床', 'Screw-cutting Lathe', 'machine', 'pickaxe',
+                    'an iron lathe with a slide rest and a lead screw along the front'),
+    'planer': ('刨铣床', 'Planer and Mill', 'machine', 'pickaxe', 'an iron table under a bridge carrying a tool head'),
+    'grinder': ('磨床', 'Grinding Machine', 'machine', 'pickaxe', 'an iron frame with a grey abrasive wheel and a work table'),
+}
+
+FACES = {'top': 'top face', 'side': 'side and back faces', 'front': 'front face', 'front_lit': 'front face while running: glowing'}
+
+for name, (zh, en, kind, tool, look) in BLOCKS.items():
+    if kind == 'cube':
+        write(f'assets/trtr/models/block/{name}.json', {
+            'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}})
+        write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
+        want(f'block/{name}', f'block `{name}` (all faces)', look.capitalize() + '.')
+    elif kind == 'heap':
+        for lit in [False, True]:
+            model = name + ('_lit' if lit else '')
+            write(f'assets/trtr/models/block/{model}.json', {
+                'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{model}'}})
+        write(f'assets/trtr/blockstates/{name}.json', {'variants': {
+            'lit=false': {'model': f'trtr:block/{name}'}, 'lit=true': {'model': f'trtr:block/{name}_lit'}}})
+        want(f'block/{name}', f'block `{name}` (all faces)', look.capitalize() + '.')
+        want(f'block/{name}_lit', f'block `{name}` while smouldering', look.capitalize() + ', with dull red glowing cracks.')
+    else:
+        states = {}
+        for lit in ([False, True] if kind == 'lit' else [False]):
+            model = name + ('_lit' if lit else '')
+            write(f'assets/trtr/models/block/{model}.json', {'parent': 'minecraft:block/orientable', 'textures': {
+                'top': f'trtr:block/{name}_top', 'side': f'trtr:block/{name}_side',
+                'front': f'trtr:block/{name}_front' + ('_lit' if lit else '')}})
+            for facing, rotation in FACING_ROTATION.items():
+                variant = {'model': f'trtr:block/{model}'}
+                if rotation:
+                    variant['y'] = rotation
+                key = f'facing={facing}' + (f',lit={str(lit).lower()}' if kind == 'lit' else '')
+                states[key] = variant
+        write(f'assets/trtr/blockstates/{name}.json', {'variants': states})
+        for face in ['top', 'side', 'front'] + (['front_lit'] if kind == 'lit' else []):
+            want(f'block/{name}_{face}', f'block `{name}`, {FACES[face]}', look.capitalize() + '.')
+    block_item_model(name)
+    tag('block', f'mineable/{tool}', [f'trtr:{name}'], 'minecraft')
+    if name not in ('coal_heap', 'coked_heap'):
+        drops_self(name)
+
+block_loot('coal_heap', [pool('minecraft:coal', [state_is('coal_heap', lit=False)], count=5)])
+block_loot('coked_heap', [pool('coke', count=3)])
+
+# ---- items: name -> (zh, en, look)
+ITEMS = {
+    'coke': ('焦炭', 'Coke', 'A silvery-grey, porous, angular lump; lighter and more metallic than coal.'),
+    'raw_silica_brick': ('硅砖坯', 'Raw Silica Brick', 'An unfired pale grey-white brick of crushed quartz bonded with lime.'),
+    'silica_brick': ('硅砖', 'Silica Brick', 'A fired straw-yellow brick with a fine sugary grain.'),
+    'raw_dolomite_brick': ('白云石砖坯', 'Raw Dolomite Brick', 'An unfired grey brick, slightly crumbly.'),
+    'dolomite_brick': ('白云石砖', 'Dolomite Brick', 'A fired chalky grey-white brick.'),
+    'spiegeleisen': ('镜铁', 'Spiegeleisen', 'A pig like pig iron but with bright, mirror-like crystal facets on the break.'),
+    'blast_furnace_slag': ('高炉渣', 'Blast Furnace Slag', 'A glassy grey-green lump with bubbles, like dull obsidian.'),
+    'molding_sand': ('型砂', 'Moulding Sand', 'A small heap of dark, damp, coal-blackened sand.'),
+    'molding_flask': ('砂箱', 'Moulding Flask', 'An open wooden frame with two handles, seen from above at an angle.'),
+    'wooden_pattern': ('木模', 'Wooden Pattern', 'A smooth pale wooden shape (a small wheel) with a lifting peg.'),
+    'sand_mold': ('砂型', 'Sand Mould', 'A wooden flask filled with dark sand, a cavity and pouring hole in the top.'),
+    'cast_iron_pot': ('铸铁锅', 'Cast Iron Pot', 'A round-bellied black iron pot with three stubby legs.'),
+    'fire_grate': ('炉篦', 'Fire Grate', 'A square dark iron grid of parallel bars.'),
+    'gear_blank': ('齿轮坯', 'Gear Blank', 'A thick dark iron disc with a hub and no teeth yet.'),
+    'mill_roll': ('轧辊', 'Mill Roll', 'A thick grey iron cylinder with a narrower neck at each end.'),
+    'rough_cylinder': ('气缸毛坯', 'Rough Cylinder', 'A hollow dark iron cylinder with flanges and a rough sandy bore.'),
+    'machine_frame': ('机架', 'Machine Frame', 'A dark cast-iron bed casting with two legs and ribbed sides.'),
+    'rabble': ('搅棒', 'Rabble', 'A long iron bar with a hooked, flattened end.'),
+    'sampling_spoon': ('取样勺', 'Sampling Spoon', 'A small iron ladle on a long thin handle.'),
+    'angle_iron': ('角钢', 'Angle Iron', 'A length of L-section steel seen end-on at an angle.'),
+    'i_beam': ('工字梁', 'I-beam', 'A length of I-section steel seen end-on at an angle.'),
+    'steel_rail': ('钢轨', 'Steel Rail', 'A length of flat-bottomed rail section with a bright running surface.'),
+    'safety_valve': ('安全阀', 'Safety Valve', 'A small brass valve with a lever and a weight on its end.'),
+    'pressure_gauge': ('压力表', 'Pressure Gauge', 'A round brass-cased dial with a needle.'),
+    'water_gauge': ('水位计', 'Water Gauge', 'A vertical glass tube between two brass fittings, half full of water.'),
+    'turned_bushing': ('铜轴套', 'Turned Bushing', 'A short bright copper tube with clean turned ends.'),
+    'crude_lead_screw': ('粗丝杠', 'Crude Lead Screw', 'An iron rod with a coarse, slightly uneven hand-cut thread.'),
+    'lead_screw': ('丝杠', 'Lead Screw', 'An iron rod with an even machine-cut thread.'),
+    'precision_lead_screw': ('精密丝杠', 'Precision Lead Screw', 'A bright steel rod with a fine, perfectly even thread.'),
+    'steel_shaft': ('钢轴', 'Steel Shaft', 'A bright turned steel shaft with a keyway.'),
+    'bored_cylinder': ('镗制气缸', 'Bored Cylinder', 'The cylinder casting with a mirror-bright bore.'),
+    'cut_gear': ('齿轮', 'Cut Gear', 'A dark iron gear with crisp machined teeth.'),
+    'machined_frame': ('精加工机架', 'Machined Frame', 'The frame casting with bright planed ways along the top.'),
+    'bearing': ('轴承', 'Bearing', 'A bright steel ring inside a split housing.'),
+    'valve_gear': ('阀件', 'Valve Gear', 'A small steel slide valve with ground faces and a rod.'),
+}
+HANDHELD = ['rabble', 'sampling_spoon']
+for name, (zh, en, look) in ITEMS.items():
+    item_model(name, parent='minecraft:item/handheld' if name in HANDHELD else 'minecraft:item/generated')
+    want(f'item/{name}', f'item `{name}`', look)
+
+# ---- tags
+tag('block', 'refractory/tier_4', ['trtr:silica_bricks'])
+tag('block', 'refractory/tier_5', ['trtr:dolomite_bricks'])
+tag('block', 'lining/acidic', ['trtr:silica_bricks'])
+tag('block', 'lining/basic', ['trtr:dolomite_bricks'])
+tag('block', 'mortar_bonded', ['trtr:silica_bricks', 'trtr:dolomite_bricks'])
+tag('block', 'chimney', ['trtr:silica_bricks', 'trtr:dolomite_bricks'])
+# the bell sits on the throat and touches the top of the cavity, so it has to count as an opening part too
+tag('block', 'furnace_opening', ['trtr:blast_tuyere', 'trtr:iron_tap_hole', 'trtr:slag_notch', 'trtr:charging_bell'])
+# a gas offtake beside the bell lies over the throat; gas pipes and flues let into a furnace count as openings
+tag('block', 'furnace_opening', ['trtr:gas_pipe', 'trtr:flue'])
+PRECISION = {1: ['turned_bushing', 'crude_lead_screw'], 2: ['bored_cylinder', 'lead_screw'],
+             3: ['precision_lead_screw', 'steel_shaft', 'cut_gear', 'machined_frame'], 4: ['bearing', 'valve_gear']}
+for level in PRECISION:
+    # precision/n holds every part of precision n or better
+    tag('item', f'precision/{level}', [f'trtr:{name}' for grade in PRECISION if grade >= level for name in PRECISION[grade]])
+tag('item', 'materials/pig_iron', ['trtr:pig_iron', 'trtr:spiegeleisen'])
+tag('item', 'materials/coke', ['trtr:coke'])
+
+# ---- recipes
+BRICK, FIREBRICK, PLATE, PIPE, BAR = 'minecraft:brick', 'refractory_brick', 'iron_plate', 'iron_pipe', 'wrought_iron_bar'
+COPPER, PLANKS = 'minecraft:copper_ingot', '#minecraft:planks'
+RECIPES = {}
+
+
+def recipe(name, pattern, key, unlock_by, output=None, count=1):
+    shaped(name, pattern, key, output=output, count=count)
+    RECIPES[name] = unlock_by
+
+
+recipe('coal_heap', ['CCC', 'CC '], {'C': 'minecraft:coal'}, 'minecraft:coal')
+recipe('beehive_oven', ['BB', 'BC'], {'B': BRICK, 'C': 'minecraft:coal'}, 'minecraft:coal')
+recipe('byproduct_oven', ['RR', 'RP'], {'R': FIREBRICK, 'P': PIPE}, 'coke')
+recipe('raw_silica_brick', ['QL', 'QQ'], {'Q': 'minecraft:quartz', 'L': 'lime_putty'}, 'minecraft:quartz', count=4)
+recipe('silica_bricks', ['SS', 'SS'], {'S': 'silica_brick'}, 'silica_brick')
+recipe('raw_dolomite_brick', ['DD', 'DC'], {'D': 'dolomite', 'C': 'minecraft:clay_ball'}, 'dolomite', count=4)
+recipe('dolomite_bricks', ['DD', 'DD'], {'D': 'dolomite_brick'}, 'dolomite_brick')
+recipe('blast_furnace_hearth', ['RRR', 'RPR', 'RRR'], {'R': FIREBRICK, 'P': PLATE}, 'coke')
+recipe('blast_tuyere', ['RCR'], {'R': FIREBRICK, 'C': COPPER}, 'coke')
+recipe('iron_tap_hole', ['R R', 'RCR'], {'R': FIREBRICK, 'C': 'minecraft:clay_ball'}, 'coke')
+recipe('slag_notch', ['RCR', 'R R'], {'R': FIREBRICK, 'C': 'minecraft:clay_ball'}, 'coke')
+recipe('charging_bell', [' P ', 'PPP'], {'P': PLATE}, 'coke')
+recipe('hot_blast_stove', ['RRR', 'R R', 'RPR'], {'R': FIREBRICK, 'P': PIPE}, 'pig_iron')
+recipe('piston_blower', ['PLP', 'PIP', 'PLP'], {'P': PLATE, 'L': 'minecraft:leather', 'I': PIPE}, 'coke')
+shapeless('molding_sand', ['minecraft:sand', 'minecraft:sand', 'minecraft:clay_ball', 'minecraft:coal'], count=4)
+RECIPES['molding_sand'] = 'minecraft:coal'
+recipe('sand_bed', ['MM', 'MM'], {'M': 'molding_sand'}, 'molding_sand', count=4)
+recipe('molding_flask', ['PSP', 'P P', 'PSP'], {'P': PLANKS, 'S': 'minecraft:stick'}, 'molding_sand')
+recipe('wooden_pattern', ['PP', 'PS'], {'P': PLANKS, 'S': 'minecraft:stick'}, 'molding_sand')
+write('data/trtr/recipe/sand_mold.json', {'type': 'trtr:sand_mold', 'category': 'misc'})
+recipe('rabble', ['I', 'I', 'S'], {'I': BAR, 'S': 'minecraft:stick'}, 'pig_iron')
+recipe('sampling_spoon', ['I ', ' S'], {'I': BAR, 'S': 'minecraft:stick'}, 'pig_iron')
+recipe('puddling_furnace', ['RPR', 'R R', 'RRR'], {'R': FIREBRICK, 'P': PLATE}, 'pig_iron')
+recipe('crucible_steel_furnace', ['RRR', 'RCR', 'RRR'], {'R': FIREBRICK, 'C': 'crucible'}, 'coke')
+recipe('acid_converter', ['P P', 'PSP', 'PPP'], {'P': PLATE, 'S': 'silica_bricks'}, 'silica_brick')
+recipe('basic_converter', ['P P', 'PSP', 'PPP'], {'P': PLATE, 'S': 'dolomite_bricks'}, 'dolomite_brick')
+recipe('open_hearth', ['SSS', 'SPS', 'SSS'], {'S': 'silica_brick', 'P': PLATE}, 'silica_brick')
+recipe('rolling_mill', ['G G', ' F '], {'G': 'gear_blank', 'F': 'machine_frame'}, 'machine_frame')
+shapeless('safety_valve', ['turned_bushing', COPPER, 'minecraft:string'])
+shapeless('pressure_gauge', ['turned_bushing', COPPER, 'glass_lens'])
+shapeless('water_gauge', ['turned_bushing', 'glass_tube'])
+for name in ['safety_valve', 'pressure_gauge', 'water_gauge']:
+    RECIPES[name] = 'turned_bushing'
+recipe('copper_boiler', ['CCC', 'C C', 'CGC'], {'C': COPPER, 'G': 'fire_grate'}, 'fire_grate')
+recipe('iron_boiler', ['PPP', 'P P', 'PGP'], {'P': PLATE, 'G': 'fire_grate'}, 'fire_grate')
+recipe('steel_boiler', ['PIP', 'PIP', 'PGP'], {'P': PLATE, 'I': PIPE, 'G': 'fire_grate'}, 'fire_grate')
+recipe('atmospheric_engine', ['P', 'C', 'F'], {'P': PLANKS, 'C': 'rough_cylinder', 'F': 'machine_frame'}, 'rough_cylinder')
+recipe('watt_engine', ['PK', 'BF'], {'P': PLANKS, 'K': 'condenser', 'B': 'bored_cylinder', 'F': 'machine_frame'},
+       'bored_cylinder')
+recipe('high_pressure_engine', ['SG', 'BF'], {'S': 'steel_shaft', 'G': 'cut_gear', 'B': 'bored_cylinder',
+                                              'F': 'machined_frame'}, 'steel_shaft')
+recipe('compound_engine', ['BSB', 'GFG'], {'S': 'steel_shaft', 'G': 'cut_gear', 'B': 'bored_cylinder',
+                                           'F': 'machined_frame'}, 'steel_shaft')
+recipe('steam_turbine', ['BSB', 'VFV'], {'S': 'steel_shaft', 'V': 'valve_gear', 'B': 'bearing', 'F': 'machined_frame'},
+       'bearing')
+recipe('treadle_lathe', ['SIS', 'PRP'], {'S': 'minecraft:stick', 'I': BAR, 'P': PLANKS, 'R': 'rope'}, BAR)
+recipe('boring_mill', ['IGI', ' F '], {'I': BAR, 'G': 'gear_blank', 'F': 'machine_frame'}, 'machine_frame')
+recipe('screw_lathe', ['BGB', ' F '], {'B': 'turned_bushing', 'G': 'gear_blank', 'F': 'machine_frame'}, 'machine_frame')
+recipe('planer', ['LGL', ' F '], {'L': 'lead_screw', 'G': 'gear_blank', 'F': 'machine_frame'}, 'lead_screw')
+recipe('grinder', ['SWS', ' F '], {'S': 'steel_shaft', 'W': 'minecraft:sandstone', 'F': 'machined_frame'}, 'steel_shaft')
+recipe('rail_from_steel_rail', ['R R', 'RSR', 'R R'], {'R': 'steel_rail', 'S': 'minecraft:stick'}, 'steel_rail',
+       output='minecraft:rail', count=16)
+for name, ingredient in RECIPES.items():
+    unlock(name, ingredient)
+
+# ---- translations
+T = {}
+for name, (zh, en, *_rest) in BLOCKS.items():
+    T[f'block.trtr.{name}'] = (zh, en)
+for name, (zh, en, _look) in ITEMS.items():
+    T[f'item.trtr.{name}'] = (zh, en)
+T.update({
+    'casting.trtr.pig': ('生铁锭', 'Pig'), 'casting.trtr.grate': ('炉篦', 'Fire grate'), 'casting.trtr.pot': ('锅', 'Pot'),
+    'casting.trtr.pipe': ('铸铁管', 'Pipe'), 'casting.trtr.gear_blank': ('齿轮坯', 'Gear blank'),
+    'casting.trtr.roll': ('轧辊', 'Mill roll'), 'casting.trtr.cylinder': ('气缸', 'Cylinder'),
+    'casting.trtr.frame': ('机架', 'Machine frame'), 'casting.trtr.anvil': ('铁砧', 'Anvil'),
+    'rolling.trtr.plate': ('板', 'plate'), 'rolling.trtr.angle': ('角钢', 'angle'), 'rolling.trtr.pipe': ('管', 'pipe'),
+    'rolling.trtr.beam': ('工字梁', 'I-beam'), 'rolling.trtr.rail': ('钢轨', 'rail'),
+    'tooltip.trtr.cast_iron.grey': ('灰口铁：C %s%%，Si %s%%，可切削', 'Grey iron: C %s%%, Si %s%%, machinable'),
+    'tooltip.trtr.cast_iron.white': ('白口铁：C %s%%，Si %s%%，硬脆，上不了机床', 'White iron: C %s%%, Si %s%%, hard and brittle, cannot be machined'),
+    'tooltip.trtr.coke': ('烟煤隔绝空气烧成；撑得住高料柱', 'Coal baked without air; strong enough to carry a tall burden'),
+    'tooltip.trtr.coal_heap': ('火把点着后在上面和四周盖土，闷三分钟', 'Light it, then cover the top and sides with earth for three minutes'),
+    'tooltip.trtr.beehive_oven': ('砖砌封闭炉室的核心；每格内膛 10 块煤，出 7 块焦', 'Core of a closed brick chamber; 10 coal per cavity block give 7 coke'),
+    'tooltip.trtr.byproduct_oven': ('砂浆砌筑；旁边接冷凝器收焦油、氨水和煤气', 'Mortared walls; a condenser beside it recovers tar, ammonia liquor and gas'),
+    'tooltip.trtr.blast_furnace_hearth': ('放在炉底正中；内膛 3×3，高 7～11，耐火砖砂浆砌筑', 'Goes in the middle of the floor; cavity 3×3, 7 to 11 high, mortared firebrick'),
+    'tooltip.trtr.blast_tuyere': ('砌在炉缸那一层的炉壁里，外面对着活塞鼓风机', 'Built into the wall at hearth level, facing a piston blower'),
+    'tooltip.trtr.iron_tap_hole': ('砌在炉缸那一层；外面铺铸床，空手出铁', 'Built in at hearth level; lay casting beds outside and tap with an empty hand'),
+    'tooltip.trtr.slag_notch': ('砌在炉缸那一层；空手放渣', 'Built in at hearth level; run the slag off with an empty hand'),
+    'tooltip.trtr.charging_bell': ('盖在炉口正中，从这里加矿、焦、石灰石；旁边接气管就收炉顶煤气', 'Sits over the middle of the throat; charge ore, coke and limestone here; a gas pipe beside it collects the top gas'),
+    'tooltip.trtr.hot_blast_stove': ('两座挨着鼓风机：风温 700 K，焦比几乎减半', 'Two beside the blower: blast at 700 K, coke nearly halved'),
+    'tooltip.trtr.piston_blower': ('2 kW；出风口对着风口或转炉', '2 kW; point the outlet at a tuyere or a converter'),
+    'tooltip.trtr.sand_bed': ('从出铁口外一格接一格铺成砂沟；放上砂型就浇铸件', 'Laid block by block from the tap hole; put a sand mould on it to cast'),
+    'tooltip.trtr.wooden_pattern': ('对着空气右键换样子；与砂箱、型砂合成砂型，木模不消耗', 'Right-click the air to change shape; craft with a flask and sand, the pattern is kept'),
+    'tooltip.trtr.puddling_furnace': ('封闭砖炉 + 高烟囱；装生铁，1600 K 以上用搅棒搅', 'Closed brick chamber and a tall chimney; charge pig iron and stir above 1600 K'),
+    'tooltip.trtr.crucible_steel_furnace': ('焦炭、鼓风、五节烟囱到 1850 K；熟铁配生铁，每埚 3 锭', 'Coke, blast and five chimney blocks reach 1850 K; wrought iron with pig, 3 ingots a pot'),
+    'tooltip.trtr.acid_converter': ('硅砖衬：磷去不掉。铁水从砂沟流入，鼓风机吹约 80 秒', 'Silica lining: phosphorus stays. Iron runs in from the casting beds; blow for about 80 s'),
+    'tooltip.trtr.basic_converter': ('白云石衬：先加石灰，后吹把磷赶进渣里', 'Dolomite lining: add lime first, the afterblow drives phosphorus into the slag'),
+    'tooltip.trtr.open_hearth': ('硅砖或白云石砖砌，挨两座蓄热室；用取样勺看含碳', 'Silica or dolomite brick with two regenerators beside it; sample with the spoon'),
+    'tooltip.trtr.rolling_mill': ('3 kW；装两根轧辊，喂烧热的钢条', '3 kW; fit two rolls and feed hot bars'),
+    'tooltip.trtr.copper_boiler': ('0.5 atm：大气式和瓦特机', '0.5 atm: atmospheric and Watt engines'),
+    'tooltip.trtr.iron_boiler': ('5 atm：高压机', '5 atm: high-pressure engines'),
+    'tooltip.trtr.steel_boiler': ('15 atm：复胀机和汽轮机', '15 atm: compound engines and turbines'),
+    'tooltip.trtr.atmospheric_engine': ('4 kW，效率 1%：一块木炭十秒', '4 kW at 1%: a piece of charcoal lasts ten seconds'),
+    'tooltip.trtr.watt_engine': ('10 kW，效率 4%；要飞轮', '10 kW at 4%; needs a flywheel'),
+    'tooltip.trtr.high_pressure_engine': ('30 kW，效率 8%；要铆接锅炉和飞轮', '30 kW at 8%; needs a riveted boiler and a flywheel'),
+    'tooltip.trtr.compound_engine': ('60 kW，效率 12%；要水管锅炉和飞轮', '60 kW at 12%; needs a water-tube boiler and a flywheel'),
+    'tooltip.trtr.steam_turbine': ('150 kW，效率 18%；只带发电机', '150 kW at 18%; drives generators only'),
+    'tooltip.trtr.treadle_lathe': ('空手踩踏板；精度 1', 'Work the treadle with an empty hand; precision 1'),
+    'tooltip.trtr.boring_mill': ('600 W；镗灰口铁气缸，精度 2', '600 W; bores grey-iron cylinders, precision 2'),
+    'tooltip.trtr.screw_lathe': ('500 W；装一根丝杠，出品精度是它加一，至多 3', '500 W; fit a lead screw: the work is one grade better, up to 3'),
+    'tooltip.trtr.planer': ('800 W；刨机架、铣齿轮，精度 3', '800 W; planes frames and cuts gears, precision 3'),
+    'tooltip.trtr.grinder': ('500 W；磨轴承和阀面，精度 4', '500 W; grinds bearings and valve faces, precision 4'),
+    'tooltip.trtr.silica_bricks': ('耐温 2000 K，酸性炉衬', 'Rated 2000 K, acid lining'),
+    'tooltip.trtr.dolomite_bricks': ('耐温 2100 K，碱性炉衬', 'Rated 2100 K, basic lining'),
+    'tooltip.trtr.spiegeleisen': ('吹完的钢水里加它：回碳、脱氧', 'Added to blown steel: restores carbon, takes up oxygen'),
+    'tooltip.trtr.rabble': ('对着烧热的搅炼炉右键搅拌', 'Right-click a hot puddling furnace to stir'),
+    'tooltip.trtr.sampling_spoon': ('对着平炉右键取样', 'Right-click an open hearth to take a sample'),
+    'message.trtr.coke_oven.status': ('煤 %s/%s，焦炭 %s，还要 %s 秒', 'Coal %s/%s, coke %s, %s s to go'),
+    'message.trtr.blast_furnace.no_furnace': ('这块部件没有砌在鼓风炉上', 'This part is not built into a blast furnace'),
+    'message.trtr.blast_furnace.bad_shape': ('内膛要 3×3、高 7～11', 'The cavity must be 3×3 and 7 to 11 high'),
+    'message.trtr.blast_furnace.status': ('%s · 炉缸 %s K · 铁水 %s 锭 · 渣 %s mol · 料柱 %s%% · 碱度 %s',
+                                          '%s · hearth %s K · iron %s ingots · slag %s mol · burden %s%% · basicity %s'),
+    'message.trtr.blast_furnace.state.unbuilt': ('未砌成', 'Not built'),
+    'message.trtr.blast_furnace.state.frozen': ('炉缸冻结（空手掏炉）', 'Hearth frozen (dig it out with an empty hand)'),
+    'message.trtr.blast_furnace.state.out': ('未点火', 'Out'),
+    'message.trtr.blast_furnace.state.blowing_in': ('烘炉', 'Blowing in'),
+    'message.trtr.blast_furnace.state.no_blast': ('没有风', 'No blast'),
+    'message.trtr.blast_furnace.state.slag_bound': ('渣满了，先出渣', 'Full of slag: run it off'),
+    'message.trtr.blast_furnace.state.cold': ('炉缸偏冷，焦炭不够', 'Hearth running cold: not enough coke'),
+    'message.trtr.blast_furnace.state.running': ('出铁中', 'Running'),
+    'message.trtr.blast_furnace.state.no_burden': ('没有炉料', 'No burden'),
+    'message.trtr.blast_furnace.frozen': ('炉缸冻住了，放不出铁', 'The hearth is frozen: nothing will run'),
+    'message.trtr.blast_furnace.nothing_to_tap': ('炉缸里的铁水还不够一锭', 'Less than one ingot of iron in the hearth'),
+    'message.trtr.blast_furnace.no_channel': ('出铁口外面没有铸床', 'No casting bed outside the tap hole'),
+    'message.trtr.blast_furnace.tapped': ('出铁 %s 锭，炉缸里还剩 %s 锭', 'Tapped %s ingots, %s left in the hearth'),
+    'message.trtr.blast_furnace.no_slag': ('没有渣可放', 'No slag to run off'),
+    'message.trtr.blast_furnace.slag_tapped': ('放出 %s 块渣', 'Ran off %s pieces of slag'),
+    'message.trtr.hot_blast_stove': ('格子砖 %s K', 'Chequerwork at %s K'),
+    'message.trtr.piston_blower.no_target': ('出风口前没有风口或转炉', 'No tuyere or converter in front of the outlet'),
+    'message.trtr.piston_blower.status': ('风温 %s K · %s', 'Blast at %s K · %s'),
+    'message.trtr.sand_bed.empty': ('空的（%s）', 'Empty (%s)'),
+    'message.trtr.sand_bed.hot': ('%s 还没凝固', 'The %s has not set yet'),
+    'message.trtr.sand_bed.solid': ('%s 可以取了', 'The %s is ready'),
+    'message.trtr.converter.empty': ('空炉 · 炉衬 %s%%', 'Empty · lining %s%%'),
+    'message.trtr.converter.status': ('%s 锭 · %s · 已吹 %s 秒 · 炉衬 %s%%', '%s ingots · %s · blown %s s · lining %s%%'),
+    'message.trtr.converter.poured': ('出钢 %s 根', 'Poured %s bars of steel'),
+    'message.trtr.converter.flame.waiting': ('等待鼓风', 'waiting for blast'),
+    'message.trtr.converter.flame.silicon': ('火焰短、暗红、多火星', 'short dull-red flame, many sparks'),
+    'message.trtr.converter.flame.carbon': ('火焰长、亮白、轰鸣', 'long white roaring flame'),
+    'message.trtr.converter.flame.afterblow': ('火焰已落，浓烟', 'flame dropped, dense fume'),
+    'message.trtr.converter.flame.end': ('火焰骤落', 'the flame has dropped'),
+    'message.trtr.converter.flame.overblown': ('棕烟', 'brown smoke'),
+    'message.trtr.puddling.status': ('%s %s K · 燃料 %s · 生铁 %s 锭 · 搅炼 %s%% · C %s%%',
+                                     '%s %s K · fuel %s · pig %s ingots · puddled %s%% · C %s%%'),
+    'message.trtr.crucible_steel.status': ('%s %s K · 燃料 %s · 装料 %s 锭 · C %s%% · 还要 %s 秒',
+                                           '%s %s K · fuel %s · charge %s ingots · C %s%% · %s s to go'),
+    'message.trtr.open_hearth.status': ('%s %s K · 燃料 %s · 蓄热室 %s · 熔池 %s 锭 · C %s%% · %s 秒',
+                                        '%s %s K · fuel %s · regenerators %s · bath %s ingots · C %s%% · %s s'),
+    'message.trtr.rolling_mill.status': ('孔型：%s · 轧辊 %s · 坯 %s · 成品 %s · %s', 'Pass: %s · rolls %s · stock %s · product %s · %s'),
+    'message.trtr.rolling_mill.none': ('就绪', 'ready'), 'message.trtr.rolling_mill.too_cold': ('坯料不够热', 'stock too cold'),
+    'message.trtr.rolling_mill.too_few': ('坯料不够', 'not enough stock'),
+    'message.trtr.rolling_mill.slaggy': ('夹渣的熟铁轧不成型钢', 'slaggy wrought iron will not roll into sections'),
+    'message.trtr.rolling_mill.no_rolls': ('要装两根轧辊', 'needs two rolls'),
+    'message.trtr.boiler.status': ('%s · 燃料 %s MJ · 压力 %s atm · 水位 %s · %s · 水垢 %s%%',
+                                   '%s · fuel %s MJ · pressure %s atm · water %s · %s · scale %s%%'),
+    'message.trtr.boiler.fired': ('烧着', 'Fired'), 'message.trtr.boiler.cold': ('熄火', 'Cold'),
+    'message.trtr.boiler.valve': ('有安全阀', 'safety valve fitted'), 'message.trtr.boiler.no_valve': ('没有安全阀', 'no safety valve'),
+    'message.trtr.steam_engine.status': ('%s · 输出 %s W · %s', '%s · output %s W · %s'),
+    'message.trtr.steam_engine.running': ('运转', 'Running'), 'message.trtr.steam_engine.no_boiler': ('旁边没有锅炉', 'No boiler beside it'),
+    'message.trtr.steam_engine.weak_boiler': ('锅炉压力档次不够', 'The boiler cannot hold the pressure'),
+    'message.trtr.steam_engine.no_water': ('锅炉没水', 'Boiler out of water'),
+    'message.trtr.steam_engine.no_steam': ('汽不够', 'Not enough steam'),
+    'message.trtr.steam_engine.no_flywheel': ('传动里要有飞轮', 'Needs a flywheel on the shafting'),
+    'message.trtr.steam_engine.no_generator': ('汽轮机只带发电机', 'A turbine drives generators only'),
+    'message.trtr.machine_tool.status': ('精度 %s · 料 %s · 成品 %s · 进度 %s%%', 'Precision %s · stock %s · done %s · progress %s%%'),
+})
+lang(T)
+
+# ---- texture request list
+lines = ['# Texture requests: ironworks module (M4a)', '',
+         'Every texture path the models of `scripts/generate_m4a_ironworks_data.py` reference. None of them exist yet.',
+         'All are 16x16, under `assets/trtr/textures/`.', '', '| Path | Used by | Description |', '|---|---|---|']
+for path, used_by, description in REQUESTS:
+    lines.append(f'| `{path}.png` | {used_by} | {description} |')
+lines += ['', 'Not requested: pig iron is the `pig_iron` of the bloomery module; steel bars, plates and pipes are the forge module\'s `wrought_iron_bar`, `iron_plate` and',
+          '`iron_pipe` carrying a steel composition; cast iron pipe and the cast anvil are the fluids and forge modules\' items.',
+          'A sand mould shows what it will cast in its tooltip, not in its texture.', '']
+(Path(__file__).resolve().parent / 'texture_requests' / 'ironworks.md').write_text('\n'.join(lines), encoding='utf-8')

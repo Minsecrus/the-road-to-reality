@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/acid_converter_top",
+    "side": "trtr:block/acid_converter_side",
+    "front": "trtr:block/acid_converter_front"
+  }
+}

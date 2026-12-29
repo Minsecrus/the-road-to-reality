@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:turned_bushing"
+    },
+    {
+      "item": "minecraft:copper_ingot"
+    },
+    {
+      "item": "trtr:glass_lens"
+    }
+  ],
+  "result": {
+    "id": "trtr:pressure_gauge",
+    "count": 1
+  }
+}

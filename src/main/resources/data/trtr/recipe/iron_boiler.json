@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "P P",
+    "PGP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "G": {
+      "item": "trtr:fire_grate"
+    }
+  },
+  "result": {
+    "id": "trtr:iron_boiler",
+    "count": 1
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LGL",
+    " F "
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:lead_screw"
+    },
+    "G": {
+      "item": "trtr:gear_blank"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:planer",
+    "count": 1
+  }
+}

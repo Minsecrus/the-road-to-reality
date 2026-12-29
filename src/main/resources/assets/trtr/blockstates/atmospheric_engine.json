@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/atmospheric_engine"
+    },
+    "facing=east": {
+      "model": "trtr:block/atmospheric_engine",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/atmospheric_engine",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/atmospheric_engine",
+      "y": 270
+    }
+  }
+}

@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "trtr:ground_bearing"
+    "trtr:ground_bearing",
+    "trtr:bearing",
+    "trtr:valve_gear"
   ]
 }

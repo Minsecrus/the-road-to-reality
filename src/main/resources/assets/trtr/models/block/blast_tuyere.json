@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/blast_tuyere_top",
+    "side": "trtr:block/blast_tuyere_side",
+    "front": "trtr:block/blast_tuyere_front"
+  }
+}

@@ -387,8 +387,13 @@ public class EnvironmentGameTests {
         ItemEntity entity = new ItemEntity(level, water.getX() + 0.5, water.getY() + 0.5, water.getZ() + 0.5, thrown);
         entity.setDeltaMovement(Vec3.ZERO);
         level.addFreshEntity(entity);
+        // The checks below have side effects (the pond steps, the pool is removed), so they must run exactly once:
+        // if one fails, report that failure instead of retrying against a changed world.
+        RuntimeException[] first = new RuntimeException[1];
         helper.succeedWhen(() -> {
             helper.assertTrue(entity.isRemoved(), "Tailings lying in water are washed away");
+            if (first[0] != null) throw first[0];
+            try {
             near(helper, expected, total(level, home).wastewater(), 1e-6, "and count as waste water");
             helper.assertTrue(Pollution.stored(level, new ChunkPos(water)).wastewater() > PollutionRules.WATER_ONSET
                     && Probes.acidity(level, water).orElse(7) < 7, "Four portions are enough to foul this chunk");
@@ -400,6 +405,10 @@ public class EnvironmentGameTests {
                     "A settling pond takes 0.2 a second");
             helper.setBlock(pool, Blocks.AIR);
             reset(helper);
+            } catch (RuntimeException failure) {
+                first[0] = failure;
+                throw failure;
+            }
         });
     }
 

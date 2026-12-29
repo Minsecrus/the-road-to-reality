@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:silica_brick"
+    }
+  },
+  "result": {
+    "id": "trtr:silica_bricks",
+    "count": 1
+  }
+}

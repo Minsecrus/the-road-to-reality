@@ -5,6 +5,12 @@
     "minecraft:iron_trapdoor",
     "minecraft:iron_door",
     "trtr:bloomery_tuyere",
-    "trtr:bloomery_door"
+    "trtr:bloomery_door",
+    "trtr:blast_tuyere",
+    "trtr:iron_tap_hole",
+    "trtr:slag_notch",
+    "trtr:charging_bell",
+    "trtr:gas_pipe",
+    "trtr:flue"
   ]
 }

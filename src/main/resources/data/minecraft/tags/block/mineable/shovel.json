@@ -14,6 +14,9 @@
     "trtr:fresh_concrete",
     "trtr:fresh_reinforced_concrete",
     "trtr:sulfide_waste",
-    "trtr:slag_paving"
+    "trtr:slag_paving",
+    "trtr:coal_heap",
+    "trtr:coked_heap",
+    "trtr:sand_bed"
   ]
 }

@@ -1,0 +1,132 @@
+package com.trtr.ironworks;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.trtr.chem.Heat;
+import com.trtr.knowledge.Milestones;
+import com.trtr.multiblock.FurnaceBlockEntity;
+import com.trtr.power.BlastReceiver;
+import com.trtr.power.MachineBlock;
+import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.process.BlastFurnaceRules;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 活塞鼓风机（docs/018 负载）：2 kW，顶 13 只风箱。出风口对着鼓风炉的风口或转炉。
+ * 旁边挨着两座蓄热室时风从热的那座穿过去（3 kW，风温 700 K），另一座烧炉顶煤气，凉了就换。
+ * 对着别的炉子时等于一直在拉的风箱。
+ */
+public class PistonBlowerBlockEntity extends MechanicalBlockEntity {
+    private int onBlast;
+    private double lastBlastK = Heat.AMBIENT_K;
+
+    public PistonBlowerBlockEntity(BlockPos pos, BlockState state) {
+        super(IronworksModule.PISTON_BLOWER_ENTITY.get(), pos, state);
+    }
+
+    private BlockPos targetPos() {
+        return worldPosition.relative(getBlockState().getValue(MachineBlock.FACING));
+    }
+
+    private BlastFurnaceBlockEntity furnace() {
+        BlockPos pos = targetPos();
+        if (level == null || !level.isLoaded(pos)) return null;
+        return level.getBlockState(pos).getBlock() instanceof FurnacePartBlock part && part.part() == FurnacePartBlock.Part.TUYERE
+                ? BlastFurnaceBlockEntity.owning(level, pos) : null;
+    }
+
+    private BlockEntity other() {
+        BlockPos pos = targetPos();
+        if (level == null || !level.isLoaded(pos)) return null;
+        BlockEntity entity = level.getBlockEntity(pos);
+        return entity instanceof ConverterBlockEntity || entity instanceof BlastReceiver || entity instanceof FurnaceBlockEntity
+                ? entity : null;
+    }
+
+    /** 挨着鼓风机的蓄热室（出风口那一面不算）。 */
+    public List<HotBlastStoveBlockEntity> stoves() {
+        List<HotBlastStoveBlockEntity> stoves = new ArrayList<>();
+        Direction outlet = getBlockState().getValue(MachineBlock.FACING);
+        for (Direction side : Direction.values()) {
+            if (side == outlet) continue;
+            BlockPos next = worldPosition.relative(side);
+            if (level.isLoaded(next) && level.getBlockEntity(next) instanceof HotBlastStoveBlockEntity stove) {
+                stoves.add(stove);
+            }
+        }
+        return stoves;
+    }
+
+    public double lastBlastK() {
+        return lastBlastK;
+    }
+
+    @Override
+    public boolean connects(Direction side, MechanicalBlockEntity other) {
+        return side != getBlockState().getValue(MachineBlock.FACING) && super.connects(side, other);
+    }
+
+    @Override
+    public double demandWatts() {
+        BlastFurnaceBlockEntity furnace = furnace();
+        if (furnace != null) {
+            return furnace.isLit() ? BlastFurnaceRules.blowerWatts(stoves().size() >= 2) : 0;
+        }
+        BlockEntity other = other();
+        if (other instanceof ConverterBlockEntity converter) {
+            return converter.hasCharge() ? BlastFurnaceRules.COLD_BLAST_WATTS : 0;
+        }
+        return other instanceof FurnaceBlockEntity lit && lit.isLit() || other instanceof BlastReceiver
+                ? BlastFurnaceRules.COLD_BLAST_WATTS : 0;
+    }
+
+    @Override
+    protected void work(double ratio) {
+        if (ratio <= 0) return;
+        BlastFurnaceBlockEntity furnace = furnace();
+        if (furnace != null) {
+            if (!furnace.isLit()) return;
+            List<HotBlastStoveBlockEntity> stoves = stoves();
+            double blastK = Heat.AMBIENT_K;
+            if (stoves.size() >= 2) {
+                HotBlastStoveBlockEntity first = stoves.get(0);
+                HotBlastStoveBlockEntity second = stoves.get(1);
+                onBlast = BlastFurnaceRules.stoveOnBlast(first.temperature(), second.temperature(), onBlast);
+                HotBlastStoveBlockEntity blown = onBlast == 0 ? first : second;
+                HotBlastStoveBlockEntity heated = onBlast == 0 ? second : first;
+                blastK = BlastFurnaceRules.stoveBlastK(blown.temperature());
+                blown.setTemperature(BlastFurnaceRules.stoveBlown(blown.temperature(), ratio));
+                heated.setTemperature(BlastFurnaceRules.stoveHeated(heated.temperature(),
+                        furnace.takeStoveGas(BlastFurnaceRules.STOVE_CO_MOL)));
+                if (blastK >= BlastFurnaceRules.HOT_BLAST_K - 1 && level instanceof ServerLevel server) {
+                    Milestones.awardNear(server, worldPosition, 16, "steam/hot_blast");
+                }
+            }
+            lastBlastK = blastK;
+            furnace.blast(ratio, blastK);
+            return;
+        }
+        BlockEntity other = other();
+        if (other instanceof ConverterBlockEntity converter) {
+            converter.blow(ratio);
+        } else if (other instanceof FurnaceBlockEntity target) {
+            target.pump();
+        } else if (other instanceof BlastReceiver receiver) {
+            receiver.pump();
+        }
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        player.displayClientMessage(furnace() == null && other() == null
+                ? Component.translatable("message.trtr.piston_blower.no_target")
+                : Component.translatable("message.trtr.piston_blower.status", (int) lastBlastK, status()), true);
+    }
+}

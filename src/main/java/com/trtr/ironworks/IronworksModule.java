@@ -1,0 +1,538 @@
+package com.trtr.ironworks;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
+
+import com.mojang.serialization.Codec;
+import com.trtr.TRTR;
+import com.trtr.TRTRBlockEntities;
+import com.trtr.TRTRBlocks;
+import com.trtr.TRTRComponents;
+import com.trtr.TRTRItems;
+import com.trtr.TRTRRecipes;
+import com.trtr.chem.Element;
+import com.trtr.chem.Heat;
+import com.trtr.chem.IronProperties;
+import com.trtr.chem.IronworksChemistry;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.component.Compositions;
+import com.trtr.crafting.KilnRecipes;
+import com.trtr.forge.ForgeModule;
+import com.trtr.forge.Workpieces;
+import com.trtr.lime.FurnaceCoreBlock;
+import com.trtr.module.Module;
+import com.trtr.multiblock.FurnaceBlockEntity;
+import com.trtr.power.MachineBlock;
+import com.trtr.process.Carburising.Profile;
+import com.trtr.process.CastIron;
+import com.trtr.process.CastIron.Casting;
+import com.trtr.process.Coking;
+import com.trtr.process.IronworksFuels;
+import com.trtr.process.MachineTools;
+import com.trtr.process.SlagChemistry;
+import com.trtr.process.SteamRules;
+import com.trtr.process.Steelmaking;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+/**
+ * M4a 铁水与蒸汽（docs/014）：焦炭、鼓风炉、铸铁、炼钢、轧制、蒸汽、机床。
+ * 规则在 com.trtr.process（Coking、BlastFurnaceRules、CastIron、Steelmaking、Rolling、SteamRules、MachineTools），
+ * 物质和反应在 com.trtr.chem.IronworksChemistry。炼出的钢是锻造模块的铁条物品，带成分和含碳分布。
+ */
+@Module
+public final class IronworksModule {
+    // ---- properties
+    private static BlockBehaviour.Properties stone(MapColor color, float strength) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(strength, 6.0F).sound(SoundType.STONE);
+    }
+
+    private static BlockBehaviour.Properties furnace(MapColor color) {
+        return stone(color, 2.5F).lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0);
+    }
+
+    private static BlockBehaviour.Properties iron() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(3.5F, 6.0F).sound(SoundType.METAL)
+                .noOcclusion().forceSolidOn();
+    }
+
+    private static BlockBehaviour.Properties wood() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD)
+                .noOcclusion().forceSolidOn();
+    }
+
+    private static <B extends Block> DeferredBlock<B> block(String name, Supplier<B> supplier) {
+        DeferredBlock<B> block = TRTRBlocks.BLOCKS.register(name, supplier);
+        TRTRItems.ITEMS.registerSimpleBlockItem(block);
+        return block;
+    }
+
+    @SafeVarargs
+    private static <E extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<E>> entity(String name,
+            BlockEntityType.BlockEntitySupplier<E> factory, Supplier<? extends Block>... blocks) {
+        return TRTRBlockEntities.TYPES.register(name, () -> {
+            Block[] valid = new Block[blocks.length];
+            for (int i = 0; i < blocks.length; i++) valid[i] = blocks[i].get();
+            return BlockEntityType.Builder.of(factory, valid).build(null);
+        });
+    }
+
+    private static DeferredItem<Item> item(String name) {
+        return TRTRItems.ITEMS.registerItem(name, Item::new);
+    }
+
+    // ---- coke
+    public static final DeferredItem<Item> COKE = item("coke");
+    public static final DeferredBlock<CoalHeapBlock> COAL_HEAP = block("coal_heap",
+            () -> new CoalHeapBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0F)
+                    .sound(SoundType.GRAVEL).lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 7 : 0)));
+    public static final DeferredBlock<Block> COKED_HEAP = TRTRBlocks.BLOCKS.registerSimpleBlock("coked_heap",
+            BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(1.0F).sound(SoundType.GRAVEL));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> COKED_HEAP_ITEM =
+            TRTRItems.ITEMS.registerSimpleBlockItem(COKED_HEAP);
+    public static final DeferredBlock<FurnaceCoreBlock> BEEHIVE_OVEN = block("beehive_oven",
+            () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), () -> IronworksModule.COKE_OVEN_ENTITY.get()));
+    public static final DeferredBlock<FurnaceCoreBlock> BYPRODUCT_OVEN = block("byproduct_oven",
+            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW), () -> IronworksModule.COKE_OVEN_ENTITY.get()));
+
+    // ---- refractories
+    public static final DeferredItem<Item> RAW_SILICA_BRICK = item("raw_silica_brick");
+    public static final DeferredItem<Item> SILICA_BRICK = item("silica_brick");
+    public static final DeferredItem<Item> RAW_DOLOMITE_BRICK = item("raw_dolomite_brick");
+    public static final DeferredItem<Item> DOLOMITE_BRICK = item("dolomite_brick");
+    /** 硅砖：2000 K，强酸性。 */
+    public static final DeferredBlock<Block> SILICA_BRICKS = block("silica_bricks", () -> new Block(stone(MapColor.QUARTZ, 3.0F)));
+    /** 白云石砖：2100 K，碱性。 */
+    public static final DeferredBlock<Block> DOLOMITE_BRICKS =
+            block("dolomite_bricks", () -> new Block(stone(MapColor.TERRACOTTA_WHITE, 3.0F)));
+
+    // ---- blast furnace
+    /** 生铁就是块炼炉模块的生铁块（每块 10 mol 铁）；鼓风炉出的带成分组件。 */
+    public static final DeferredItem<Item> PIG_IRON_ITEM = com.trtr.bloomery.BloomeryModule.PIG_IRON;
+    public static final DeferredItem<Item> SPIEGELEISEN = item("spiegeleisen");
+    public static final DeferredItem<Item> BLAST_FURNACE_SLAG = item("blast_furnace_slag");
+    public static final DeferredBlock<FurnaceCoreBlock> BLAST_FURNACE_HEARTH = block("blast_furnace_hearth",
+            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW), () -> IronworksModule.BLAST_FURNACE_ENTITY.get()));
+    public static final DeferredBlock<FurnacePartBlock> BLAST_TUYERE = block("blast_tuyere",
+            () -> new FurnacePartBlock(stone(MapColor.METAL, 3.0F), FurnacePartBlock.Part.TUYERE));
+    public static final DeferredBlock<FurnacePartBlock> IRON_TAP_HOLE = block("iron_tap_hole",
+            () -> new FurnacePartBlock(stone(MapColor.TERRACOTTA_YELLOW, 3.0F), FurnacePartBlock.Part.TAP_HOLE));
+    public static final DeferredBlock<FurnacePartBlock> SLAG_NOTCH = block("slag_notch",
+            () -> new FurnacePartBlock(stone(MapColor.TERRACOTTA_YELLOW, 3.0F), FurnacePartBlock.Part.SLAG_NOTCH));
+    public static final DeferredBlock<FurnacePartBlock> CHARGING_BELL = block("charging_bell",
+            () -> new FurnacePartBlock(iron().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 14 : 0),
+                    FurnacePartBlock.Part.BELL));
+    public static final DeferredBlock<DeviceBlock> HOT_BLAST_STOVE = block("hot_blast_stove",
+            () -> new DeviceBlock(furnace(MapColor.COLOR_RED), HotBlastStoveBlockEntity::new, false));
+    public static final DeferredBlock<MachineBlock> PISTON_BLOWER = block("piston_blower",
+            () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), PistonBlowerBlockEntity::new));
+
+    // ---- founding
+    public static final DeferredItem<Item> MOLDING_SAND = item("molding_sand");
+    public static final DeferredItem<Item> MOLDING_FLASK = item("molding_flask");
+    public static final DeferredItem<PatternItem> WOODEN_PATTERN = TRTRItems.ITEMS.registerItem("wooden_pattern",
+            PatternItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> SAND_MOLD = TRTRItems.ITEMS.registerItem("sand_mold", Item::new,
+            new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Item> CAST_IRON_POT = item("cast_iron_pot");
+    public static final DeferredItem<Item> FIRE_GRATE = item("fire_grate");
+    public static final DeferredItem<Item> GEAR_BLANK = item("gear_blank");
+    public static final DeferredItem<Item> MILL_ROLL = item("mill_roll");
+    public static final DeferredItem<Item> ROUGH_CYLINDER = item("rough_cylinder");
+    public static final DeferredItem<Item> MACHINE_FRAME = item("machine_frame");
+    public static final DeferredBlock<DeviceBlock> SAND_BED = block("sand_bed",
+            () -> new DeviceBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.SAND)
+                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 9 : 0), SandBedBlockEntity::new, false));
+    /** 砂型或木模上的铸件种类（CastIron.Casting 的 key）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> MOLD_KIND =
+            TRTRComponents.COMPONENTS.registerComponentType("sand_mold_kind",
+                    builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<SandMoldRecipe>> SAND_MOLD_RECIPE =
+            TRTRRecipes.SERIALIZERS.register("sand_mold", () -> new SimpleCraftingRecipeSerializer<>(SandMoldRecipe::new));
+
+    // ---- steelmaking
+    public static final DeferredItem<Item> RABBLE = TRTRItems.ITEMS.registerItem("rabble", Item::new,
+            new Item.Properties().durability(600));
+    public static final DeferredItem<Item> SAMPLING_SPOON = TRTRItems.ITEMS.registerItem("sampling_spoon", Item::new,
+            new Item.Properties().stacksTo(1));
+    public static final DeferredBlock<FurnaceCoreBlock> PUDDLING_FURNACE = block("puddling_furnace",
+            () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), () -> IronworksModule.PUDDLING_FURNACE_ENTITY.get()));
+    public static final DeferredBlock<FurnaceCoreBlock> CRUCIBLE_STEEL_FURNACE = block("crucible_steel_furnace",
+            () -> new FurnaceCoreBlock(furnace(MapColor.TERRACOTTA_YELLOW),
+                    () -> IronworksModule.CRUCIBLE_STEEL_ENTITY.get()));
+    public static final DeferredBlock<DeviceBlock> ACID_CONVERTER = block("acid_converter",
+            () -> new DeviceBlock(iron().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 15 : 0),
+                    ConverterBlockEntity::new, false));
+    public static final DeferredBlock<DeviceBlock> BASIC_CONVERTER = block("basic_converter",
+            () -> new DeviceBlock(iron().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 15 : 0),
+                    ConverterBlockEntity::new, false));
+    public static final DeferredBlock<FurnaceCoreBlock> OPEN_HEARTH = block("open_hearth",
+            () -> new FurnaceCoreBlock(furnace(MapColor.QUARTZ), () -> IronworksModule.OPEN_HEARTH_ENTITY.get()));
+
+    // ---- rolling
+    public static final DeferredItem<Item> ANGLE_IRON = item("angle_iron");
+    public static final DeferredItem<Item> I_BEAM = item("i_beam");
+    public static final DeferredItem<Item> STEEL_RAIL = item("steel_rail");
+    public static final DeferredBlock<MachineBlock> ROLLING_MILL = block("rolling_mill",
+            () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), RollingMillBlockEntity::new));
+
+    // ---- steam
+    public static final DeferredItem<Item> SAFETY_VALVE = item("safety_valve");
+    public static final DeferredItem<Item> PRESSURE_GAUGE = item("pressure_gauge");
+    public static final DeferredItem<Item> WATER_GAUGE = item("water_gauge");
+    public static final DeferredBlock<DeviceBlock> COPPER_BOILER = boiler("copper_boiler");
+    public static final DeferredBlock<DeviceBlock> IRON_BOILER = boiler("iron_boiler");
+    public static final DeferredBlock<DeviceBlock> STEEL_BOILER = boiler("steel_boiler");
+    public static final DeferredBlock<MachineBlock> ATMOSPHERIC_ENGINE = engine("atmospheric_engine");
+    public static final DeferredBlock<MachineBlock> WATT_ENGINE = engine("watt_engine");
+    public static final DeferredBlock<MachineBlock> HIGH_PRESSURE_ENGINE = engine("high_pressure_engine");
+    public static final DeferredBlock<MachineBlock> COMPOUND_ENGINE = engine("compound_engine");
+    public static final DeferredBlock<MachineBlock> STEAM_TURBINE = engine("steam_turbine");
+
+    private static DeferredBlock<DeviceBlock> boiler(String name) {
+        return block(name, () -> new DeviceBlock(iron().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 10 : 0),
+                BoilerBlockEntity::new, true));
+    }
+
+    private static DeferredBlock<MachineBlock> engine(String name) {
+        return block(name, () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), SteamEngineBlockEntity::new));
+    }
+
+    // ---- machine tools
+    public static final DeferredItem<Item> TURNED_BUSHING = item("turned_bushing");
+    public static final DeferredItem<Item> CRUDE_LEAD_SCREW = item("crude_lead_screw");
+    public static final DeferredItem<Item> LEAD_SCREW = item("lead_screw");
+    public static final DeferredItem<Item> PRECISION_LEAD_SCREW = item("precision_lead_screw");
+    public static final DeferredItem<Item> STEEL_SHAFT = item("steel_shaft");
+    public static final DeferredItem<Item> BORED_CYLINDER = item("bored_cylinder");
+    public static final DeferredItem<Item> CUT_GEAR = item("cut_gear");
+    public static final DeferredItem<Item> MACHINED_FRAME = item("machined_frame");
+    public static final DeferredItem<Item> BEARING = item("bearing");
+    public static final DeferredItem<Item> VALVE_GEAR = item("valve_gear");
+    public static final DeferredBlock<MachineBlock> TREADLE_LATHE = tool("treadle_lathe", true);
+    public static final DeferredBlock<MachineBlock> BORING_MILL = tool("boring_mill", false);
+    public static final DeferredBlock<MachineBlock> SCREW_LATHE = tool("screw_lathe", false);
+    public static final DeferredBlock<MachineBlock> PLANER = tool("planer", false);
+    public static final DeferredBlock<MachineBlock> GRINDER = tool("grinder", false);
+
+    private static DeferredBlock<MachineBlock> tool(String name, boolean wooden) {
+        return block(name, () -> new MachineBlock(wooden ? wood() : iron(), Block.box(0, 0, 0, 16, 14, 16),
+                MachineToolBlockEntity::new));
+    }
+
+    // ---- block entities
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CokeOvenBlockEntity>> COKE_OVEN_ENTITY =
+            entity("ironworks_coke_oven", CokeOvenBlockEntity::new, BEEHIVE_OVEN, BYPRODUCT_OVEN);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlastFurnaceBlockEntity>> BLAST_FURNACE_ENTITY =
+            entity("ironworks_blast_furnace", BlastFurnaceBlockEntity::new, BLAST_FURNACE_HEARTH);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HotBlastStoveBlockEntity>> HOT_BLAST_STOVE_ENTITY =
+            entity("hot_blast_stove", HotBlastStoveBlockEntity::new, HOT_BLAST_STOVE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PistonBlowerBlockEntity>> PISTON_BLOWER_ENTITY =
+            entity("piston_blower", PistonBlowerBlockEntity::new, PISTON_BLOWER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SandBedBlockEntity>> SAND_BED_ENTITY =
+            entity("sand_bed", SandBedBlockEntity::new, SAND_BED);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PuddlingFurnaceBlockEntity>> PUDDLING_FURNACE_ENTITY =
+            entity("puddling_furnace", PuddlingFurnaceBlockEntity::new, PUDDLING_FURNACE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrucibleSteelBlockEntity>> CRUCIBLE_STEEL_ENTITY =
+            entity("crucible_steel_furnace", CrucibleSteelBlockEntity::new, CRUCIBLE_STEEL_FURNACE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConverterBlockEntity>> CONVERTER_ENTITY =
+            entity("ironworks_converter", ConverterBlockEntity::new, ACID_CONVERTER, BASIC_CONVERTER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<OpenHearthBlockEntity>> OPEN_HEARTH_ENTITY =
+            entity("open_hearth", OpenHearthBlockEntity::new, OPEN_HEARTH);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RollingMillBlockEntity>> ROLLING_MILL_ENTITY =
+            entity("rolling_mill", RollingMillBlockEntity::new, ROLLING_MILL);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BoilerBlockEntity>> BOILER_ENTITY =
+            entity("ironworks_boiler", BoilerBlockEntity::new, COPPER_BOILER, IRON_BOILER, STEEL_BOILER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamEngineBlockEntity>> STEAM_ENGINE_ENTITY =
+            entity("steam_engine", SteamEngineBlockEntity::new, ATMOSPHERIC_ENGINE, WATT_ENGINE, HIGH_PRESSURE_ENGINE,
+                    COMPOUND_ENGINE, STEAM_TURBINE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineToolBlockEntity>> MACHINE_TOOL_ENTITY =
+            entity("machine_tool", MachineToolBlockEntity::new, TREADLE_LATHE, BORING_MILL, SCREW_LATHE, PLANER, GRINDER);
+
+    // ---- tags
+    /** 生铁：块炼炉模块的生铁块和本模块的镜铁。 */
+    public static final TagKey<Item> PIG_IRON = itemTag("materials/pig_iron");
+    public static final TagKey<Item> COKE_TAG = itemTag("materials/coke");
+
+    public static TagKey<Item> itemTag(String path) {
+        return TagKey.create(Registries.ITEM, ResourceLocation.fromNamespaceAndPath(TRTR.MODID, path));
+    }
+
+    /** 精度 n 及以上的零件。 */
+    public static TagKey<Item> precisionTag(int precision) {
+        return itemTag("precision/" + precision);
+    }
+
+    // ---- items and compositions
+
+    public static boolean isPig(ItemStack stack) {
+        return stack.is(PIG_IRON_ITEM.get()) || stack.is(SPIEGELEISEN.get()) || stack.is(PIG_IRON);
+    }
+
+    public static boolean isCoke(ItemStack stack) {
+        return stack.is(COKE.get()) || stack.is(COKE_TAG);
+    }
+
+    /** 标准铸铁：C 4%、Si 1%、P 0.1%。没有成分组件的铸件按它算（生铁块的默认成分由块炼炉模块给）。 */
+    public static Mixture defaultPig() {
+        return Steelmaking.pig(Steelmaking.INGOT_FE_MOL, 4.0, 1.0, 0, 0.1).atTemperature(Heat.AMBIENT_K);
+    }
+
+    private static Mixture defaultComposition(ItemStack stack) {
+        if (stack.is(COKE.get())) return Coking.coke();
+        if (stack.is(SPIEGELEISEN.get())) return Steelmaking.spiegel();
+        if (stack.is(Items.COAL)) return Coking.coal();
+        Casting casting = castingOf(stack);
+        if (casting != null) return defaultPig().scaled(casting.ingots() / (double) casting.count());
+        return null;
+    }
+
+    /** 一锭生铁；含锰 8% 以上的是镜铁。 */
+    public static ItemStack pigIngot(Mixture mixture) {
+        Item item = CastIron.massPercent(mixture, Element.MN) >= 8 ? SPIEGELEISEN.get() : PIG_IRON_ITEM.get();
+        return Compositions.with(item, mixture.atTemperature(Heat.AMBIENT_K).withoutGases());
+    }
+
+    /** 铸件对应的物品（生铁锭除外：它按成分分生铁和镜铁）。 */
+    public static Item castingItem(Casting casting) {
+        return switch (casting) {
+            case PIG -> PIG_IRON_ITEM.get();
+            case GRATE -> FIRE_GRATE.get();
+            case POT -> CAST_IRON_POT.get();
+            case PIPE -> com.trtr.fluid.FluidModule.CAST_IRON_PIPE.get().asItem();
+            case GEAR_BLANK -> GEAR_BLANK.get();
+            case ROLL -> MILL_ROLL.get();
+            case CYLINDER -> ROUGH_CYLINDER.get();
+            case FRAME -> MACHINE_FRAME.get();
+            case ANVIL -> ForgeModule.IRON_ANVIL_ITEM.get();
+        };
+    }
+
+    /** 这件物品是哪种铸件（只认本模块登记的铸件物品）。 */
+    public static Casting castingOf(ItemStack stack) {
+        if (stack.is(FIRE_GRATE.get())) return Casting.GRATE;
+        if (stack.is(CAST_IRON_POT.get())) return Casting.POT;
+        if (stack.is(GEAR_BLANK.get())) return Casting.GEAR_BLANK;
+        if (stack.is(MILL_ROLL.get())) return Casting.ROLL;
+        if (stack.is(ROUGH_CYLINDER.get())) return Casting.CYLINDER;
+        if (stack.is(MACHINE_FRAME.get())) return Casting.FRAME;
+        return null;
+    }
+
+    /** 铸出来的物品：本模块的铸件带成分（灰口白口看它），管和砧是别的模块的物品，不带。 */
+    public static ItemStack castItem(Casting casting, Mixture metal) {
+        Mixture each = metal.scaled(1.0 / casting.count()).atTemperature(Heat.AMBIENT_K).withoutGases();
+        if (casting == Casting.PIG) {
+            return pigIngot(each);
+        }
+        ItemStack stack = new ItemStack(castingItem(casting), casting.count());
+        if (castingOf(stack) != null) {
+            stack.set(TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(each));
+        }
+        return stack;
+    }
+
+    public static ItemStack sandMold(Casting casting) {
+        ItemStack stack = new ItemStack(SAND_MOLD.get());
+        stack.set(MOLD_KIND.get(), casting.key());
+        return stack;
+    }
+
+    public static Casting moldKind(ItemStack stack) {
+        String key = stack.get(MOLD_KIND.get());
+        return key == null ? null : Casting.byKey(key);
+    }
+
+    /**
+     * 把一炉钢分成钢锭：锻造模块的铁条，每根 10 mol 铁，带成分、均匀的含碳分布和夹渣量；热的。
+     * 不足一根的余料丢弃。
+     */
+    public static List<ItemStack> steelBars(Mixture steel, double temperatureK, long gameTime) {
+        List<ItemStack> bars = new ArrayList<>();
+        double iron = IronProperties.ironMol(steel);
+        int count = (int) Math.floor(iron / Steelmaking.INGOT_FE_MOL + 1e-9);
+        if (count <= 0) {
+            return bars;
+        }
+        Mixture each = steel.scaled(Steelmaking.INGOT_FE_MOL / iron).atTemperature(Heat.AMBIENT_K).withoutGases();
+        double carbon = IronProperties.carbonPercent(each);
+        double slag = IronProperties.slagPercent(each);
+        for (int left = count; left > 0; left -= 64) {
+            ItemStack stack = new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), Math.min(64, left));
+            Workpieces.setComposition(stack, each);
+            Workpieces.setCarbon(stack, Profile.uniform(carbon));
+            Workpieces.setSlag(stack, slag);
+            Workpieces.setTemperature(stack, temperatureK, gameTime);
+            bars.add(stack);
+        }
+        return bars;
+    }
+
+    /** 能装进炼钢炉的铁料：生铁、镜铁、锻造模块的铁件。返回一件的成分，不是铁料返回 null。 */
+    public static Mixture ironCharge(ItemStack stack) {
+        if (isPig(stack) || Workpieces.isPiece(stack)) {
+            Mixture mixture = freeCarbon(Compositions.of(stack));
+            return IronProperties.ironMol(mixture) > 0 ? mixture : null;
+        }
+        return null;
+    }
+
+    /** 炼钢的规则把碳记作单质；别的模块记成渗碳体（Fe3C）的，拆成 3Fe + C 再进炉。 */
+    public static Mixture freeCarbon(Mixture mixture) {
+        com.trtr.chem.Substance cementite = TRTRSubstances.byId("cementite");
+        double amount = cementite == null ? 0 : mixture.amountOf(cementite);
+        return amount <= 0 ? mixture
+                : mixture.plus(cementite, -amount).plus(TRTRSubstances.IRON, 3 * amount).plus(TRTRSubstances.CARBON, amount);
+    }
+
+    // ---- machine tool recipes
+
+    /** 机床的加工表：返回成品；这台机床不加工这件东西时返回空。screw 是丝杠车床里装着的丝杠的精度。 */
+    public static ItemStack machined(MachineTools.Tool tool, ItemStack input, int screw) {
+        boolean grey = CastIron.machinable(Compositions.of(input));
+        return switch (tool) {
+            case TREADLE_LATHE -> input.is(Items.COPPER_INGOT) ? new ItemStack(TURNED_BUSHING.get())
+                    : Workpieces.isBar(input) ? new ItemStack(CRUDE_LEAD_SCREW.get()) : ItemStack.EMPTY;
+            case BORING_MILL -> input.is(ROUGH_CYLINDER.get()) && grey ? new ItemStack(BORED_CYLINDER.get()) : ItemStack.EMPTY;
+            case SCREW_LATHE -> !Workpieces.isBar(input) ? ItemStack.EMPTY : switch (MachineTools.screwLathePrecision(screw)) {
+                case 2 -> screw == 1 ? new ItemStack(LEAD_SCREW.get()) : ItemStack.EMPTY;
+                case 3 -> new ItemStack(screw == 2 ? PRECISION_LEAD_SCREW.get() : STEEL_SHAFT.get());
+                default -> ItemStack.EMPTY;
+            };
+            case PLANER -> input.is(GEAR_BLANK.get()) && grey ? new ItemStack(CUT_GEAR.get())
+                    : input.is(MACHINE_FRAME.get()) && grey ? new ItemStack(MACHINED_FRAME.get()) : ItemStack.EMPTY;
+            case GRINDER -> input.is(STEEL_SHAFT.get()) ? new ItemStack(BEARING.get())
+                    : input.is(BORED_CYLINDER.get()) ? new ItemStack(VALVE_GEAR.get()) : ItemStack.EMPTY;
+        };
+    }
+
+    /** 丝杠的精度；不是丝杠返回 0。 */
+    public static int screwPrecision(ItemStack stack) {
+        if (stack.is(CRUDE_LEAD_SCREW.get())) return 1;
+        if (stack.is(LEAD_SCREW.get())) return 2;
+        if (stack.is(PRECISION_LEAD_SCREW.get())) return 3;
+        return 0;
+    }
+
+    public static MachineTools.Tool toolOf(Block block) {
+        if (block == BORING_MILL.get()) return MachineTools.Tool.BORING_MILL;
+        if (block == SCREW_LATHE.get()) return MachineTools.Tool.SCREW_LATHE;
+        if (block == PLANER.get()) return MachineTools.Tool.PLANER;
+        if (block == GRINDER.get()) return MachineTools.Tool.GRINDER;
+        return MachineTools.Tool.TREADLE_LATHE;
+    }
+
+    public static SteamRules.Engine engineOf(Block block) {
+        if (block == WATT_ENGINE.get()) return SteamRules.Engine.WATT;
+        if (block == HIGH_PRESSURE_ENGINE.get()) return SteamRules.Engine.HIGH_PRESSURE;
+        if (block == COMPOUND_ENGINE.get()) return SteamRules.Engine.COMPOUND;
+        if (block == STEAM_TURBINE.get()) return SteamRules.Engine.TURBINE;
+        return SteamRules.Engine.ATMOSPHERIC;
+    }
+
+    public static SteamRules.BoilerTier boilerTierOf(Block block) {
+        if (block == IRON_BOILER.get()) return SteamRules.BoilerTier.WROUGHT_IRON;
+        if (block == STEEL_BOILER.get()) return SteamRules.BoilerTier.STEEL;
+        return SteamRules.BoilerTier.COPPER;
+    }
+
+    // ---- kiln rules: silica and dolomite bricks need a brick-built kiln at 1700 K
+    public static final double BRICK_FIRING_K = 1700;
+
+    private static KilnRecipes.Rule firing(Supplier<Item> raw, Supplier<Item> fired) {
+        return new KilnRecipes.Rule() {
+            @Override public boolean accepts(ItemStack stack) {
+                return stack.is(raw.get());
+            }
+
+            @Override public ItemStack result(ItemStack stack, double temperatureK) {
+                return temperatureK >= BRICK_FIRING_K ? new ItemStack(fired.get(), stack.getCount()) : null;
+            }
+        };
+    }
+
+    private static final Set<String> HINTS = Set.of("coke", "coal_heap", "beehive_oven", "byproduct_oven", "blast_furnace_hearth",
+            "blast_tuyere", "iron_tap_hole", "slag_notch", "charging_bell", "hot_blast_stove", "piston_blower", "sand_bed",
+            "wooden_pattern", "puddling_furnace", "crucible_steel_furnace", "acid_converter", "basic_converter", "open_hearth",
+            "rolling_mill", "copper_boiler", "iron_boiler", "steel_boiler", "atmospheric_engine", "watt_engine",
+            "high_pressure_engine", "compound_engine", "steam_turbine", "treadle_lathe", "boring_mill", "screw_lathe",
+            "planer", "grinder", "silica_bricks", "dolomite_bricks", "spiegeleisen", "rabble", "sampling_spoon");
+
+    private static void tooltip(ItemTooltipEvent event) {
+        ItemStack stack = event.getItemStack();
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        if (!id.getNamespace().equals(TRTR.MODID)) {
+            return;
+        }
+        Casting mold = moldKind(stack);
+        if (mold != null) {
+            event.getToolTip().add(Component.translatable("casting.trtr." + mold.key()).withStyle(ChatFormatting.GRAY));
+        }
+        if ((isPig(stack) || castingOf(stack) != null) && stack.has(TRTRComponents.COMPOSITION.get())) {
+            Mixture mixture = Compositions.of(stack);
+            event.getToolTip().add(Component.translatable("tooltip.trtr.cast_iron." + CastIron.grade(mixture).name().toLowerCase(),
+                    String.format(java.util.Locale.ROOT, "%.1f", IronProperties.carbonPercent(mixture)),
+                    String.format(java.util.Locale.ROOT, "%.1f", CastIron.siliconPercent(mixture))).withStyle(ChatFormatting.GRAY));
+        }
+        if (HINTS.contains(id.getPath())) {
+            event.getToolTip().add(Component.translatable("tooltip.trtr." + id.getPath()).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    public static void init(IEventBus modBus) {
+        // Substances are looked up by id when item components are decoded, so they must exist before any world loads.
+        IronworksChemistry.all();
+        IronworksFuels.bootstrap();
+        FurnaceBlockEntity.registerFuel(IronworksFuels.COKE, COKE);
+        FurnaceBlockEntity.registerFuel(IronworksFuels.COAL, () -> Items.COAL);
+        Compositions.registerDefault(IronworksModule::defaultComposition);
+        SlagChemistry.register(IronworksChemistry.TRICALCIUM_PHOSPHATE.id(), 0);
+        KilnRecipes.register(firing(RAW_SILICA_BRICK, SILICA_BRICK));
+        KilnRecipes.register(firing(RAW_DOLOMITE_BRICK, DOLOMITE_BRICK));
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, IronworksModule::tooltip);
+    }
+
+    /**
+     * 设备往气路放气的出口：挨着它的气管或烟道；没有就是设备自己那一格。
+     * 直接从设备那一格放气的话，设备正上方的砖墙会被当成烟囱把煤气引走。
+     */
+    public static net.minecraft.core.BlockPos gasOutlet(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos device) {
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+            net.minecraft.core.BlockPos next = device.relative(side);
+            var state = level.getBlockState(next);
+            if (state.is(com.trtr.fluid.FluidModule.GAS_PIPE.get()) || state.is(com.trtr.fluid.FluidModule.FLUE.get())) {
+                return next;
+            }
+        }
+        return device;
+    }
+
+    private IronworksModule() {}
+}
