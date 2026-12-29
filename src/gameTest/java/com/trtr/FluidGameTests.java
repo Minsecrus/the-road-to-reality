@@ -646,4 +646,98 @@ public class FluidGameTests {
         near(helper, 1, settler.sediment().amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-6, "In the end all of it lies on the bottom");
         helper.succeed();
     }
+
+    /** The state the block takes when a player standing south of pos and looking north puts it there. */
+    private static BlockState placed(GameTestHelper helper, Block block, BlockPos pos) {
+        FakePlayer player = player(helper);
+        player.setYRot(180);
+        BlockPos absolute = helper.absolutePos(pos);
+        ItemStack stack = new ItemStack(block);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
+        return block.getStateForPlacement(new net.minecraft.world.item.context.BlockPlaceContext(
+                helper.getLevel(), player, InteractionHand.MAIN_HAND, stack, hit));
+    }
+
+    private static boolean joined(GameTestHelper helper, BlockPos pos, Direction side) {
+        return helper.getBlockState(pos).getValue(net.minecraft.world.level.block.PipeBlock.PROPERTY_BY_DIRECTION.get(side));
+    }
+
+    @GameTest(template = "empty")
+    public static void pipesReachOutToWhatTheyConnect(GameTestHelper helper) {
+        BlockPos pipe = new BlockPos(4, 2, 4);
+        helper.setBlock(pipe, FluidModule.CERAMIC_PIPE.get());
+        double alone = helper.getBlockState(pipe).getShape(helper.getLevel(), helper.absolutePos(pipe)).max(Direction.Axis.X);
+        helper.setBlock(pipe.east(), FluidModule.block(VesselKind.LARGE_BARREL));
+        helper.setBlock(pipe.west(), FluidModule.VALVE.get());
+        helper.setBlock(pipe.above(), Blocks.STONE);
+        helper.assertTrue(joined(helper, pipe, Direction.EAST) && joined(helper, pipe, Direction.WEST), "vessel and valve not joined");
+        helper.assertFalse(joined(helper, pipe, Direction.UP), "joined to plain stone");
+        double reaching = helper.getBlockState(pipe).getShape(helper.getLevel(), helper.absolutePos(pipe)).max(Direction.Axis.X);
+        helper.assertTrue(alone < 1 && reaching == 1, "the outline does not follow the arms: " + alone + " " + reaching);
+
+        // a pump only takes pipes at its two ends
+        BlockState pump = FluidModule.PUMP.get().defaultBlockState();
+        helper.setBlock(pipe.north(), pump.setValue(PumpBlock.FACING, Direction.EAST));
+        helper.assertFalse(joined(helper, pipe, Direction.NORTH), "joined to the side of a pump");
+        helper.setBlock(pipe.north(), pump.setValue(PumpBlock.FACING, Direction.SOUTH));
+        helper.assertTrue(joined(helper, pipe, Direction.NORTH), "not joined to the pump's outlet");
+
+        helper.setBlock(pipe.east(), Blocks.AIR);
+        helper.assertFalse(joined(helper, pipe, Direction.EAST), "still reaching for a vessel that is gone");
+        helper.assertTrue(placed(helper, FluidModule.LEAD_PIPE.get(), pipe.south())
+                .getValue(net.minecraft.world.level.block.PipeBlock.NORTH), "a pipe put down does not join its neighbour");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void gasPipesReachOutToGasDevices(GameTestHelper helper) {
+        BlockPos pipe = new BlockPos(4, 2, 4);
+        helper.setBlock(pipe, FluidModule.GAS_PIPE.get());
+        helper.setBlock(pipe.north(), FluidModule.GAS_HOLDER.get());
+        helper.setBlock(pipe.east(), FluidModule.FLUE.get());
+        helper.setBlock(pipe.above(), FluidModule.CHIMNEY.get());
+        helper.setBlock(pipe.south(), FluidModule.CHIMNEY.get());
+        helper.setBlock(pipe.west(), FluidModule.CERAMIC_PIPE.get());
+        helper.assertTrue(joined(helper, pipe, Direction.NORTH), "gas holder");
+        helper.assertTrue(joined(helper, pipe, Direction.EAST), "flue");
+        helper.assertTrue(joined(helper, pipe, Direction.UP), "chimney above");
+        helper.assertFalse(joined(helper, pipe, Direction.SOUTH), "a chimney only takes gas from below");
+        helper.assertFalse(joined(helper, pipe, Direction.WEST), "a liquid pipe carries no gas");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theRetortTurnsItsBeakToTheCondenser(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(4, 2, 4);
+        BlockState still = placed(helper, FluidModule.block(VesselKind.RETORT), pos);
+        helper.assertTrue(still.getValue(com.trtr.fluid.RetortBlock.FACING) == Direction.SOUTH, "beak not towards the player");
+        helper.setBlock(pos, still);
+        helper.setBlock(pos.west(), FluidModule.CONDENSER.get());
+        helper.assertTrue(helper.getBlockState(pos).getValue(com.trtr.fluid.RetortBlock.FACING) == Direction.WEST, "beak not at the condenser");
+        helper.setBlock(pos.east(), FluidModule.CONDENSER.get());
+        helper.assertTrue(helper.getBlockState(pos).getValue(com.trtr.fluid.RetortBlock.FACING) == Direction.WEST, "left a condenser it already had");
+        helper.assertTrue(helper.getBlockEntity(pos) instanceof VesselBlockEntity, "turning lost the vessel");
+        helper.assertTrue(placed(helper, FluidModule.FLUE.get(), pos.above()).getValue(com.trtr.fluid.FlueBlock.FACING) == Direction.SOUTH,
+                "soot door not towards the player");
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void outlinesFollowTheModels(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(4, 2, 4);
+        for (var entry : java.util.Map.of(VesselKind.EVAPORATING_PAN, 5, VesselKind.CRYSTALLISING_POND, 8, VesselKind.GLAZED_JAR, 10,
+                VesselKind.WOODEN_BUCKET, 12, VesselKind.LARGE_BARREL, 16).entrySet()) {
+            helper.setBlock(pos, FluidModule.block(entry.getKey()));
+            near(helper, entry.getValue() / 16.0, helper.getBlockState(pos).getShape(helper.getLevel(), helper.absolutePos(pos))
+                    .max(Direction.Axis.Y), 1e-6, entry.getKey().id());
+        }
+        BlockState gauge = FluidModule.PRESSURE_SWITCH.get().defaultBlockState();
+        for (Direction side : Direction.values()) {
+            var bounds = gauge.setValue(SensorBlock.FACING, side).getShape(helper.getLevel(), helper.absolutePos(pos)).bounds();
+            Vec3 middle = bounds.getCenter().subtract(0.5, 0.5, 0.5);
+            helper.assertTrue(Direction.getNearest(middle.x, middle.y, middle.z) == side, "the switch does not sit on the " + side + " side");
+        }
+        helper.succeed();
+    }
 }

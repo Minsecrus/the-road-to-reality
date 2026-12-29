@@ -17,6 +17,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
@@ -26,6 +27,9 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 容器方块（docs/018）。没有界面，全部是世界内交互：
@@ -34,10 +38,27 @@ import net.minecraft.world.phys.BlockHitResult;
  */
 public class VesselBlock extends Block implements EntityBlock {
     private final VesselKind kind;
+    private final VoxelShape shape;
 
     public VesselBlock(VesselKind kind, Properties properties) {
         super(properties);
         this.kind = kind;
+        this.shape = switch (kind) {
+            case EARTHEN_JAR, GLAZED_JAR -> box(3, 0, 3, 13, 10, 13);
+            case WOODEN_BUCKET -> box(3, 0, 3, 13, 12, 13);
+            case STONEWARE_VAT, LEACHING_TANK -> box(0, 0, 0, 16, 14, 16);
+            case EVAPORATING_PAN -> box(0, 0, 0, 16, 5, 16);
+            case CRYSTALLISING_POND -> box(0, 0, 0, 16, 8, 16);
+            case SETTLING_TANK -> box(0, 0, 0, 16, 12, 16);
+            case RETORT -> box(2, 0, 2, 14, 15, 14);
+            case LARGE_BARREL, LEAD_TANK, IRON_TANK, FILTER_RACK, ABSORPTION_TOWER -> Shapes.block();
+        };
+    }
+
+    /** 外轮廓，里面不掏空：人不会掉进缸里。 */
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return shape;
     }
 
     public VesselKind kind() {

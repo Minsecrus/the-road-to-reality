@@ -1,0 +1,217 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "plank": "trtr:block/wooden_trough",
+    "wet": "trtr:block/wooden_trough_inner",
+    "particle": "trtr:block/wooden_trough"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        4,
+        0
+      ],
+      "to": [
+        12,
+        5,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4,
+            11,
+            12,
+            12
+          ],
+          "texture": "#plank",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            4,
+            11,
+            12,
+            12
+          ],
+          "texture": "#plank"
+        },
+        "east": {
+          "uv": [
+            12,
+            11,
+            16,
+            12
+          ],
+          "texture": "#plank"
+        },
+        "west": {
+          "uv": [
+            0,
+            11,
+            4,
+            12
+          ],
+          "texture": "#plank"
+        },
+        "up": {
+          "uv": [
+            4,
+            0,
+            12,
+            4
+          ],
+          "texture": "#wet"
+        },
+        "down": {
+          "uv": [
+            4,
+            12,
+            12,
+            16
+          ],
+          "texture": "#plank"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4,
+        0
+      ],
+      "to": [
+        4,
+        10,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12,
+            6,
+            13,
+            12
+          ],
+          "texture": "#plank",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            3,
+            6,
+            4,
+            12
+          ],
+          "texture": "#plank"
+        },
+        "east": {
+          "uv": [
+            13,
+            6,
+            16,
+            12
+          ],
+          "texture": "#wet"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            3,
+            12
+          ],
+          "texture": "#plank"
+        },
+        "up": {
+          "uv": [
+            3,
+            0,
+            4,
+            3
+          ],
+          "texture": "#plank"
+        },
+        "down": {
+          "uv": [
+            3,
+            13,
+            4,
+            16
+          ],
+          "texture": "#plank"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        4,
+        0
+      ],
+      "to": [
+        13,
+        10,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            6,
+            4,
+            12
+          ],
+          "texture": "#plank",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            12,
+            6,
+            13,
+            12
+          ],
+          "texture": "#plank"
+        },
+        "east": {
+          "uv": [
+            13,
+            6,
+            16,
+            12
+          ],
+          "texture": "#plank"
+        },
+        "west": {
+          "uv": [
+            0,
+            6,
+            3,
+            12
+          ],
+          "texture": "#wet"
+        },
+        "up": {
+          "uv": [
+            12,
+            0,
+            13,
+            3
+          ],
+          "texture": "#plank"
+        },
+        "down": {
+          "uv": [
+            12,
+            13,
+            13,
+            16
+          ],
+          "texture": "#plank"
+        }
+      }
+    }
+  ]
+}

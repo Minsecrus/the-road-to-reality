@@ -1,5 +1,8 @@
 package com.trtr.fluid;
 
+import java.util.EnumMap;
+import java.util.Map;
+
 import com.trtr.chem.GasMixture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,6 +31,11 @@ public class SensorBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
     private static final int INTERVAL = 20;
+    /** 贴在 FACING 那一面上的底板和表壳。 */
+    private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Map.of(
+            Direction.NORTH, box(3, 3, 0, 13, 13, 6), Direction.SOUTH, box(3, 3, 10, 13, 13, 16),
+            Direction.WEST, box(0, 3, 3, 6, 13, 13), Direction.EAST, box(10, 3, 3, 16, 13, 13),
+            Direction.DOWN, box(3, 0, 3, 13, 6, 13), Direction.UP, box(3, 10, 3, 13, 16, 13)));
 
     private final Kind kind;
 
@@ -109,6 +117,6 @@ public class SensorBlock extends Block {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return PipeBlock.SHAPE;
+        return SHAPES.get(state.getValue(FACING));
     }
 }

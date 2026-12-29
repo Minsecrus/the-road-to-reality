@@ -24,6 +24,7 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -49,7 +50,8 @@ public final class FluidModule {
 
     static {
         for (VesselKind kind : VesselKind.values()) {
-            DeferredBlock<VesselBlock> block = TRTRBlocks.BLOCKS.register(kind.id(), () -> new VesselBlock(kind, properties(kind.material())));
+            DeferredBlock<VesselBlock> block = TRTRBlocks.BLOCKS.register(kind.id(), () -> kind == VesselKind.RETORT
+                    ? new RetortBlock(properties(kind.material())) : new VesselBlock(kind, properties(kind.material())));
             VESSELS.put(kind, block);
             if (kind == VesselKind.EARTHEN_JAR) {
                 continue; // placed from, and broken back into, the bronze module's jar item
@@ -60,7 +62,7 @@ public final class FluidModule {
         }
     }
 
-    public static final DeferredBlock<Block> CONDENSER = simple("condenser", Material.COPPER);
+    public static final DeferredBlock<Block> CONDENSER = simple("condenser", Material.COPPER, Block.box(1, 0, 1, 15, 16, 15));
     public static final DeferredBlock<PipeBlock> WOODEN_TROUGH = pipe("wooden_trough", 50, Material.WOOD, true);
     public static final DeferredBlock<PipeBlock> CERAMIC_PIPE = pipe("ceramic_pipe", 100, Material.GLAZED, false);
     public static final DeferredBlock<PipeBlock> LEAD_PIPE = pipe("lead_pipe", 100, Material.LEAD, false);
@@ -68,9 +70,9 @@ public final class FluidModule {
     public static final DeferredBlock<ValveBlock> VALVE = withItem("valve", () -> new ValveBlock(properties(Material.IRON), false));
     public static final DeferredBlock<ValveBlock> REDSTONE_VALVE = withItem("redstone_valve", () -> new ValveBlock(properties(Material.IRON), true));
     public static final DeferredBlock<PumpBlock> PUMP = withItem("pump", () -> new PumpBlock(properties(Material.IRON)));
-    public static final DeferredBlock<Block> CHIMNEY = simple("chimney", Material.GLAZED);
+    public static final DeferredBlock<Block> CHIMNEY = simple("chimney", Material.GLAZED, Block.box(2, 0, 2, 14, 16, 14));
     public static final DeferredBlock<FlueBlock> FLUE = withItem("flue", () -> new FlueBlock(properties(Material.GLAZED)));
-    public static final DeferredBlock<Block> GAS_PIPE = simple("gas_pipe", Material.IRON);
+    public static final DeferredBlock<GasPipeBlock> GAS_PIPE = withItem("gas_pipe", () -> new GasPipeBlock(properties(Material.IRON)));
     public static final DeferredBlock<GasHolderBlock> GAS_HOLDER = withItem("gas_holder", () -> new GasHolderBlock(properties(Material.IRON)));
     public static final DeferredBlock<SensorBlock> FLOAT_SWITCH = withItem("float_switch",
             () -> new SensorBlock(properties(Material.WOOD), SensorBlock.Kind.FLOAT));
@@ -127,8 +129,8 @@ public final class FluidModule {
         return registered;
     }
 
-    private static DeferredBlock<Block> simple(String name, Material material) {
-        return withItem(name, () -> new Block(properties(material)));
+    private static DeferredBlock<Block> simple(String name, Material material, VoxelShape shape) {
+        return withItem(name, () -> new com.trtr.life.LifeBlocks.SmallBlock(properties(material), shape));
     }
 
     private static DeferredBlock<PipeBlock> pipe(String name, int flowMb, Material material, boolean gravityOnly) {
