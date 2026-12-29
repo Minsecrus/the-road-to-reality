@@ -77,6 +77,8 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class CompatViewerGameTests {
     private static final BlockPos POS = new BlockPos(3, 2, 3);
+    /** 单独一批：这些测试会临时换掉全局的信息门槛，也不该改变别的模块的测试在默认批里的分组。 */
+    private static final String BATCH = "compat_viewers";
 
     private static List<ProcessEntry> catalog(GameTestHelper helper) {
         return ProcessCatalog.build(helper.getLevel());
@@ -103,7 +105,7 @@ public class CompatViewerGameTests {
         return found;
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void everyCategoryBuildsOnTheServer(GameTestHelper helper) {
         List<ProcessEntry> entries = catalog(helper);
         Map<ProcessCategory, List<ProcessEntry>> grouped = ProcessCatalog.byCategory(entries);
@@ -138,7 +140,7 @@ public class CompatViewerGameTests {
     }
 
     /** 陶窑条目说"某温度以上变成某物"：拿同一件物品去问 KilnRecipes，那个温度必须给出同样的结果，低 2 K 则不行。 */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void kilnEntriesAgreeWithKilnRecipes(GameTestHelper helper) {
         List<ProcessEntry> kiln = ProcessCatalog.byCategory(catalog(helper)).get(ProcessCategory.KILN);
         Set<String> inputs = new HashSet<>();
@@ -168,7 +170,7 @@ public class CompatViewerGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void limeEntriesAgreeWithTheKilnHearth(GameTestHelper helper) {
         List<ProcessEntry> lime = ProcessCatalog.byCategory(catalog(helper)).get(ProcessCategory.LIME);
         ProcessEntry burn = lime.stream().filter(entry -> entry.id().equals("burn_limestone")).findFirst().orElseThrow();
@@ -184,7 +186,7 @@ public class CompatViewerGameTests {
     }
 
     /** 纯规则那一半里写死的两个参照值，必须与游戏里的常数相同。 */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void referenceValuesMatchTheGame(GameTestHelper helper) {
         helper.assertTrue(PureProcesses.INGOT_MOL == Compositions.INGOT_MOL, "Ingot size");
         helper.assertTrue(PureProcesses.INGOT_MOL == TRTRItems.CastShape.INGOT.metalMol(), "Ingot mould size");
@@ -196,7 +198,7 @@ public class CompatViewerGameTests {
     }
 
     /** 每个语言键都要有英文和中文译文（生成脚本写的）；专用服务器上直接读资源文件核对。 */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void everyLineHasATranslation(GameTestHelper helper) throws Exception {
         Set<String> used = new HashSet<>();
         for (ProcessCategory category : ProcessCategory.values()) {
@@ -267,7 +269,7 @@ public class CompatViewerGameTests {
     }
 
     /** 信息门槛接在知识模块上："反应"类别只列笔记本里记了的；方程式要等化学式认全；没有仪器只有火色词。 */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void knowledgeGatesReactionsAndTemperatures(GameTestHelper helper) {
         helper.assertTrue(InfoGate.get() == KnowledgeGate.INSTANCE, "The module installs the knowledge gate");
         List<ProcessEntry> entries = catalog(helper);
@@ -311,7 +313,7 @@ public class CompatViewerGameTests {
     }
 
     /** 客户端一侧的摘要：包能编码解码，收到后本机的查询按它回答。 */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void viewerKnowledgeTravelsAsAPayload(GameTestHelper helper) {
         Map<String, Boolean> known = Map.of("cupric_reduction", true, "lime_slaking", false);
         ByteBuf buffer = Unpooled.buffer();
@@ -333,7 +335,7 @@ public class CompatViewerGameTests {
     }
 
     /** Jade 的文字由 DeviceStatus 在服务端生成；这里不经过 Jade 直接调用它。 */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void deviceStatusGatesNumbers(GameTestHelper helper) {
         helper.setBlock(POS, TRTRBlocks.KILN.get());
         KilnBlockEntity kiln = helper.getBlockEntity(POS);
@@ -365,7 +367,7 @@ public class CompatViewerGameTests {
     }
 
     /** 选矿条目的产物必须是规则算出来的那份；浮选只列含硫化矿物的矿。 */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void oreDressingEntriesAgreeWithTheRules(GameTestHelper helper) {
         List<ProcessEntry> dressing = ProcessCatalog.byCategory(catalog(helper)).get(ProcessCategory.ORE_DRESSING);
         Set<String> ids = new HashSet<>();
@@ -407,7 +409,7 @@ public class CompatViewerGameTests {
     }
 
     /** 每种登记过的打制形状一条，成品就是打制界面给的那件。 */
-    @GameTest(template = "empty")
+    @GameTest(template = "empty", batch = BATCH)
     public static void knappingListsEveryRegisteredShape(GameTestHelper helper) {
         List<ProcessEntry> knapping = ProcessCatalog.byCategory(catalog(helper)).get(ProcessCategory.KNAPPING);
         for (KnappingMenu.Shape shape : KnappingMenu.shapes()) {
