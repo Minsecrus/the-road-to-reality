@@ -30,6 +30,14 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity {
         CHARGEABLE.add(rule);
     }
 
+    private static final java.util.List<java.util.function.BiFunction<TRTRItems.CastShape, Mixture, ItemStack>> CAST_RESULTS =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：模块决定某种金属液浇进某种范得到什么物品（返回 null 表示不管）。先登记的优先。 */
+    public static void registerCastResult(java.util.function.BiFunction<TRTRItems.CastShape, Mixture, ItemStack> rule) {
+        CAST_RESULTS.add(rule);
+    }
+
     private final Crucible crucible = new Crucible();
     private int blast;
 
@@ -104,6 +112,10 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity {
     public ItemStack cast(TRTRItems.CastShape shape) {
         Mixture poured = crucible.pour(shape.metalMol());
         setChanged();
+        for (var rule : CAST_RESULTS) {
+            ItemStack result = rule.apply(shape, poured);
+            if (result != null) return result;
+        }
         if (shape == TRTRItems.CastShape.INGOT) {
             return MaterialProperties.isIngotGrade(poured) ? new ItemStack(Items.COPPER_INGOT)
                     : Compositions.with(TRTRItems.CRUDE_COPPER.get(), poured);

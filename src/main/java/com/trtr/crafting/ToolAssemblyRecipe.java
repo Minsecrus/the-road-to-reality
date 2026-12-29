@@ -34,6 +34,14 @@ public class ToolAssemblyRecipe extends ShapedRecipe {
         this.output = output;
     }
 
+    private static final java.util.List<java.util.function.UnaryOperator<ItemStack>> FINISHERS =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：模块在成品的组件写好之后再调整（例如按合金重算耐久）。按登记顺序依次调用。 */
+    public static void registerFinisher(java.util.function.UnaryOperator<ItemStack> finisher) {
+        FINISHERS.add(finisher);
+    }
+
     /** 把一件工具头做成成品时应有的组件写到成品上。 */
     public static ItemStack finish(ItemStack tool, Mixture metal, int workHardening) {
         TRTRItems.CastShape shape = TRTRItems.CastShape.ofTool(tool);
@@ -42,6 +50,9 @@ public class ToolAssemblyRecipe extends ShapedRecipe {
             tool.set(TRTRComponents.WORK_HARDENING.get(), workHardening);
         }
         tool.set(DataComponents.MAX_DAMAGE, MaterialProperties.copperDurability(metal, shape == null ? 1.0 : shape.toolFactor()));
+        for (var finisher : FINISHERS) {
+            tool = finisher.apply(tool);
+        }
         return tool;
     }
 
