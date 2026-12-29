@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:pillager",
+    "minecraft:witch",
+    "minecraft:wandering_trader",
+    "minecraft:trader_llama",
+    "minecraft:iron_golem"
+  ]
+}

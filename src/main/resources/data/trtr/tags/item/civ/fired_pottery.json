@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:brick",
+    "trtr:crucible",
+    "trtr:jar",
+    "trtr:ingot_mold",
+    "trtr:pickaxe_mold",
+    "trtr:axe_mold",
+    "trtr:shovel_mold",
+    "trtr:hoe_mold",
+    "trtr:knife_mold"
+  ]
+}
