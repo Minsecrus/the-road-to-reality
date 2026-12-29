@@ -114,6 +114,9 @@ public class CompatViewerGameTests {
             helper.assertTrue(Stacks.workstations(category).size() == category.workstations().size(),
                     "Category " + category + " names a workstation that is not a registered item: " + category.workstations());
         }
+        StringBuilder counts = new StringBuilder();
+        grouped.forEach((category, list) -> counts.append(category.key()).append('=').append(list.size()).append(' '));
+        com.mojang.logging.LogUtils.getLogger().info("TRTR compat viewers: {} entries: {}", entries.size(), counts.toString().trim());
         for (ProcessEntry entry : entries) {
             String name = entry.category() + "/" + entry.id();
             helper.assertTrue(ids.add(name), "Duplicate entry " + name);
