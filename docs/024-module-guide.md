@@ -38,6 +38,10 @@ public final class BronzeModule {
 | 陶窑里的新转变 | `KilnRecipes.register(Rule)` |
 | 不带组件的物品的默认成分 | `Compositions.registerDefault` |
 | 坩埚里的新金属、新反应、可装入的新物品 | `Crucible.registerMetalPhase`、`Crucible.setReactions`、`CrucibleFurnaceBlockEntity.registerChargeable` |
+| 金属液的液相线公式 | `Crucible.setLiquidus` |
+| 某种金属液浇进某种范得到的物品 | `CrucibleFurnaceBlockEntity.registerCastResult` |
+| 组装成品工具时改写组件（按合金重算耐久等） | `ToolAssemblyRecipe.registerFinisher` |
+| 往方块上泼水、泼水后的回调 | `JarItem.pourWater`、`JarItem.registerPourListener`（青铜模块） |
 | 物品提示 | 模块自己订阅 `ItemTooltipEvent` |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。

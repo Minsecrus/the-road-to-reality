@@ -41,6 +41,13 @@ public final class Crucible {
         return REACTIONS;
     }
 
+    private static volatile java.util.function.ToDoubleFunction<Mixture> LIQUIDUS = MaterialProperties::copperLiquidus;
+
+    /** 扩展点：模块替换金属相的液相线公式（默认是铜的）。新公式对纯铜、含铁铜应给出相同结果。 */
+    public static void setLiquidus(java.util.function.ToDoubleFunction<Mixture> model) {
+        LIQUIDUS = model;
+    }
+
     private Mixture contents = Mixture.empty(Heat.AMBIENT_K);
 
     public Mixture contents() {
@@ -98,7 +105,7 @@ public final class Crucible {
     }
 
     public double liquidus() {
-        return MaterialProperties.copperLiquidus(metal());
+        return LIQUIDUS.applyAsDouble(metal());
     }
 
     public boolean molten(double temperatureK) {

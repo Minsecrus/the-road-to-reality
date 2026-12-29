@@ -73,6 +73,7 @@
 | lead_dioxide | PbO2 | — | 563 | 9.38 | 蓄电池 |
 | zinc_oxide | ZnO | 2248 | — | 5.61 | |
 | arsenic_trioxide | As2O3 | 585 | 738 | 3.74 | 砒霜，剧毒 |
+| copper_arsenate | Cu3(AsO4)2 | — | — | 5.2 | 砷酸铜；含砷矿焙砂里的残砷 |
 | pyrolusite | MnO2 | — | 808 | 5.03 | |
 | manganous_oxide | MnO | 2218 | — | 5.43 | |
 | chromia | Cr2O3 | 2708 | — | 5.22 | |
@@ -94,6 +95,8 @@
 | sphalerite | ZnS | 1973 | 4.1 | |
 | cinnabar | HgS | — | 8.1 | 853 K 升华 |
 | arsenopyrite | FeAsS | — | 6.1 | 毒砂 |
+| tennantite | Cu12As4S13 | — | 4.65 | 砷黝铜矿；900 K 起焙烧 |
+| copper_arsenide | Cu3As | 1100 | 7.5 | 砷化铜；溶在铜液里的砷，算金属相 |
 | sodium_sulfide | Na2S | 1449 | 1.86 | |
 | calcium_sulfide | CaS | 2798 | 2.59 | 路布兰废渣 |
 | potassium_sulfide | K2S | 1113 | 1.74 | |
@@ -230,6 +233,7 @@
 | id | 方程式 | 条件 | 发生地 |
 |---|---|---|---|
 | `tin_reduction` | `SnO2 + 2C -> Sn + 2CO` | ≥1200 | 坩埚 |
+| `tin_oxidation` | `Sn + O2 -> SnO2` | ≥1300，开盖 | 坩埚吹炼（锡先于铜烧损） |
 | `galena_roasting` | `2PbS + 3O2 -> 2PbO + 2SO2` | 900～1100 | 焙烧 |
 | `litharge_reduction` | `2PbO + C -> 2Pb + CO2` | ≥900 | 炉 |
 | `roast_reaction_lead` | `PbS + 2PbO -> 3Pb + SO2` | ≥1100 | 炉 |
@@ -240,6 +244,9 @@
 | `zinc_reduction` | `ZnO + C -> Zn + CO` | ≥1220 | 蒸馏罐、渗锌坩埚 |
 | `cinnabar_roasting` | `HgS + O2 -> Hg + SO2` | ≥850 | 汞炉 |
 | `arsenopyrite_roasting` | `2FeAsS + 5O2 -> Fe2O3 + As2O3 + 2SO2` | ≥800 | 焙烧（毒烟） |
+| `tennantite_roasting` | `4Cu12As4S13 + 89O2 -> 45CuO + Cu3(AsO4)2 + 7As2O3 + 52SO2` | ≥900 | 焙烧（毒烟）；八分之一的砷留在焙砂里 |
+| `arsenate_reduction` | `Cu3(AsO4)2 + 3Cu + 4C -> 2Cu3As + 4CO2` | ≥1000 | 坩埚（砷进入铜液） |
+| `arsenide_oxidation` | `4Cu3As + 3O2 -> 12Cu + 2As2O3` | ≥1300，开盖 | 坩埚吹炼除砷 |
 | `gold_in_aqua_regia` | `Au + HNO3 + 4HCl -> HAuCl4 + NO + 2H2O` | 常温 | 分金 |
 
 ### 铁与钢
