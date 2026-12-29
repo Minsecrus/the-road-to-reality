@@ -317,3 +317,65 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 - 等级 4～8 的触发：对应的工艺还不存在。
 - 遗物里的亚麻、豆、葫芦、水稻种子：这些作物还没有，现在只有原版种子。
 - 矿井去铁轨没有在真实生成的矿井里验证，只测了去铁轨函数本身和箱子矿车的拦截。
+
+### 移民与经济（settlers 模块）
+
+`com.trtr.settler`，规则在 `process.SettlerRules`、`Economy`、`EconomyRoutes`、`Coinage`、`TradeRules`、`ChargeSheetRules`，数据由 `scripts/generate_x_settlers_data.py` 生成。实现了三、四、五里下表列出的部分（上面"没有做的"第一条因此只剩本节末尾列出的内容）。游戏测试在 `SettlerGameTests`（15 条），规则测试在 `SettlerRulesTest`、`EconomyTest`、`ChargeSheetRulesTest`。客户端渲染（`settler.client.SettlerClient`）只做到编译通过，没有在客户端里运行过。
+
+#### 聚落与居民（三、五）
+
+| 内容 | 做法 | 测试 |
+|---|---|---|
+| 营火广场 | 燃着的篝火，8 格内 ≥ 3 张带顶的床（床头正上方有挡雨的方块）。玩家身边出现营火广场时自动成立聚落，建立者是他；两个聚落中心至少隔 64 格 | `plazaNeedsALitCampfireAndThreeRoofedBeds` |
+| 聚落存档 | `SettlementData`（主世界 SavedData）：中心、半径（默认 32）、建立者、授权名单、居民名册、仓库旗、账上余额、近期消耗、工序记录。`/trtr settlement trust\|untrust <玩家>` 管授权名单 | 同上（存取往返） |
+| 仓库旗 | 旗周围 4 格（上下 2 格）内的容器是公共仓库；工人取料交货、居民吃饭、发工资都走它 | 各职业测试 |
+| 到来 | 每 5 个游戏日判定：规则 `trtrSettlers` 开、文明等级 ≥ 1、营火广场完好、有空床、不超过 `等级 × 6 + 4`；吸引力 < 40 不来，40 起 1 人，70 起 2 人，100 起 3 人（阈值是本模块定的） | `arrivalsAreGatedByRuleLevelPlazaAndBeds`；公式 `SettlerRulesTest` |
+| 居民实体 `trtr:settler` | 原版玩家模型 + 一张按衣色染色的贴图；不会自然消失；模块自建 `DeferredRegister<EntityType>` | 同上；`gathererCollects…`（存档往返） |
+| 口粮 | 每人每日一份 = 5 点饱食度，从仓库一件件取，零头留给下一份；断粮 3 日离开 | `settlersEatFromTheStoreAndLeaveWhenStarved` |
+| 满意度 | 基准 60；断粮 −20（本模块加的当日不满）、无床 −30、等级 ≥ 2 缺盐 −10（每 10 人·日一份 `#trtr:settler/salt`）、当天早上仓库里食物 ≥ 3 种 +10、等级 ≥ 2 仓库里有 `#trtr:settler/clothing` / `#trtr:settler/pottery` 各 +5、当天被怪物打过 −15；低于 20 持续 5 日离开 | `miserableSettlersLeave…`、`saltAndWagesAreNeededFromTheirLevels` |
+| 死亡 | 居民死亡：全体满意度 −20，之后每日回升 4 | `miserableSettlersLeaveAfterFiveDaysAndDeathIsMourned` |
+| 工资 | 等级 ≥ 5：每人每日从仓库取币凑够价值 1，多出的记在工资池；不发则产出减半 | `saltAndWagesAreNeededFromTheirLevels` |
+| 效率 | 满意度 → 50%～120%；操作速度 60%～100%（满意度与熟练度各半，熟练度 20 个工作日到顶）。平时的工作循环按它拉长每一步的等待 | `SettlerRulesTest` |
+
+#### 职业（三）
+
+指派：工牌右键居民（写上他；改过名的工牌给他起名），再右键工位。要求：玩家是建立者或在授权名单里；文明等级够；"带徒弟"门槛已过。`Profession` 是登记表（`Professions.register`），每个职业是一个"下一步做什么"的小状态机；平时由 `WorkGoal` 真实寻路走到目标、等够时间再做，白天干活；测试用 `SettlerEntity.workStep()` 直接推进。
+
+**带徒弟用两种门槛**：采集者、农夫、樵夫、烧炭工靠本模块自己观察玩家的破坏方块事件（捡散石或割草或挖黏土、收成熟作物、砍原木、挖开烧成的炭堆），记在 `SettlementData` 里跟玩家走。出窑和浇铸是把物品直接放进背包，没有事件可看，所以陶工、冶工用文明等级作粗门槛（等级 1 = 烧出过陶器，等级 2 = 浇出过铜工具），冶工另外必须有一张玩家亲手录下的配料单。
+
+| 职业 | 工位 | 做什么 | 测试 |
+|---|---|---|---|
+| 采集者 | 采集旗（24 格） | 挖 `#trtr:settler/gatherable`（散石、黏土）收掉落物；割 `#trtr:settler/fibre_plants` 按 0.75 得植物纤维 | `gathererCollectsLooseStoneFibreAndClay`（含陌生人不能指派、没亲手做过不能指派、等级门槛） |
+| 农夫 | 田旗（4 格） | 翻地、从仓库取种子播种、收熟了的作物（小麦另得 2 份秸秆纤维）、收的种子先补种 | `farmerTillsSowsAndReaps` |
+| 樵夫 | 林旗（12 格） | 只砍长在土上、挨着树叶的原木；从离树根最远的一段砍起，开了头的树砍到树桩；原地补同种树苗；原木劈成 4 木柴 + 2 木棍 | `woodcutterFellsReplantsAndSplits` |
+| 烧炭工 | 柴堆场旗（柴堆在旗面朝方向第二格） | 用真实的 `FirewoodStackBlock`：取 4 木柴码堆、点火、用仓库里的泥土封住六面、烧成后揭土、挖出炭、交货，再开下一堆 | `charcoalBurnerStacksLightsCoversAndCollects` |
+| 陶工 | 陶窑 | 把仓库里的 `#trtr:settler/potter_ware`（黏土球、各种生坯范、坩埚、罐、缸生坯）装窑，加 4 块炭，点火，烧成后出窑交货 | `potterLoadsFuelsLightsAndUnloadsTheKiln` |
+| 冶工 | 坩埚炉 | 按配料单从仓库取齐料、燃料和范，逐秒原样重放（加燃料、开合盖、装料、点火、鼓风、浇铸、扒渣），成品和渣交仓库；料不齐就等 | `chargeSheetRecordsABatchAndTheSmelterReplaysTheSameMelt` |
+
+#### 配料单（三）
+
+手持空白配料单右键一座熄火、坩埚空着的坩埚炉开始记录，之后该玩家对这座炉子和对着它的风箱的每次操作按"炉子走过的秒数"记下，做完再右键一次写入；至少浇出一件才算数，最长 1800 秒。记录完全靠观察 `PlayerInteractEvent.RightClickBlock`（事件在方块处理之前，先拍炉况、事后比对这一下做成了什么），**没有改 `CrucibleFurnaceBlock`**，没做成的点击不留痕迹。测试断言工人重放后得到的刀头、锭、渣和坩埚余液与玩家那一炉逐物质相同。
+
+#### 经济（四）
+
+| 内容 | 做法 | 测试 |
+|---|---|---|
+| 基准价值 | `Economy`：原料的种子价值来自数据包 `data/<ns>/trtr/economy/*.json`（按起始文明等级分档），其余沿已知工艺路线递归取最便宜的一条：Σ 原料 + 工时 × 0.25 + 燃料。`Economy.registerRoute(Route)` 供别的模块登记路线。自带路线：木柴、木炭（三档工时）、绳、铜锭、锡锭、青铜锭、熟铁条等 | `EconomyTest`（参考表里口粮、木炭 ×8、铜锭、锡锭、熟铁条各等级的数值；循环路线；等级解锁） |
+| 稀缺系数 | 仓库存量够 5 天的近期日均消耗（按日衰减的平均）时为 1，越少越贵，夹在 0.5～3；近期没消耗取 1 | `EconomyTest`；`traderStockFollowsLevelAndBarterIsValueBalanced` |
+| 行商 | 人口 ≥ 12、每 3 日、规则开着时到访，待到次日；货物表来自 `data/<ns>/trtr/trader_goods/*.json` 或 `TraderGoods.register`，按文明等级解锁，数量有限，卖价 = 基准价值 × 运费系数 1.5；收购按本地价格记到聚落账上，买货从账上扣，不赊账；估不出价的东西不收。空手右键报价，潜行右键换下一种货 | 同上 |
+| 行商货物 | 等级 1：盐、小麦/甜菜/西瓜/南瓜种子；2：锡精矿、锡石石英矿；4：硫磺矿、石墨矿、软锰矿、朱砂矿；7：铬铁矿。矿石的种子价值不在参考表里，是按同量级估的 | 同上（等级 1 与 2） |
+| 铸币 | 等级 ≥ 4：币范生坯（范坯 + 燧石片）入窑烧成币范，对着开盖、化开的坩埚炉口一次倒 10 mol 出 10 枚币，成分就是那一勺金属液；币值 = 金属含量的价值，成色 < 90% 的再打八折。验成色走 `Coins.setTouchstone` 钩子（默认直接读成分） | `coinMoldCastsTenCoinsFromLevelFour`；`Coinage` 数值在 `EconomyTest` |
+| 集市摊位 | 手持物品右键报基准价值、本地价格和库存；空手报聚落人口、床位、余粮和账上余额 | `traderStockFollows…`（`MarketStallBlock.quote`） |
+| 配方 | 工牌、配料单、五种旗、集市摊位、币范生坯，都含工牌或范坯，不与别的 2×2 配方同形 | `settlerRecipesAreUniqueAndHandCraftable` |
+
+#### 没有做的
+
+- 污染：环境模块（`Pollution.at`）不存在，吸引力和满意度里污染按 0；"生病停工"没有。
+- 住所只检查顶和床，不检查门和灯；"安全"只看当天是否被怪物打过，不看照明和围墙；水井需求没有。
+- 危害：居民是普通生物，受火、爆炸、落石、怪物、窒息伤害；一氧化碳、铅烟没有接口，不受影响；受伤后不停工。
+- 职业只有上面六种。牧人、矿工、选矿工、皮匠、织工、石匠、锻工、木匠、石灰工、玻璃匠、车夫、船工、司炉、机工、化工、电工、化验员没做；冶工只会坩埚炉，不会竖炉、高炉。农夫不施肥。
+- 聚落成长表里只有 12 人的行商；自修住所、管事、30 人的居民间集市、50 人的邻近聚落没做。
+- 找零用的盐、布、铜环：没有专门逻辑，余额记在聚落账上。行商报价不随道路下降（道路、码头没做）；行商不卖牲畜、硝石、钨矿、镍矿（物品不存在）。
+- 参考表里的盐以外的钢条、银锭、硫酸、铝锭没有路线（对应工艺不存在）；盐是种子价值，不是算出来的。
+- 工棚、学堂、医馆、水井、围墙、道路、码头没做。集市摊位没有交易界面，只报价。
+- 聚落所在区块没加载时不结算，重新加载后不补算。

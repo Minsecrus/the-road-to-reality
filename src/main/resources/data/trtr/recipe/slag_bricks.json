@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:slag"
+    }
+  },
+  "result": {
+    "id": "trtr:slag_bricks",
+    "count": 1
+  }
+}

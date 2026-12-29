@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:torch",
+    "minecraft:wall_torch",
+    "minecraft:soul_torch",
+    "minecraft:soul_wall_torch",
+    "#minecraft:candles",
+    "#minecraft:candle_cakes",
+    "#minecraft:fire",
+    "minecraft:lantern",
+    "minecraft:soul_lantern",
+    "minecraft:furnace",
+    "minecraft:blast_furnace",
+    "minecraft:smoker",
+    "trtr:oil_lamp",
+    "trtr:tallow_candle",
+    "#trtr:open_flames/large"
+  ]
+}

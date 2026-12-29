@@ -1,0 +1,95 @@
+{
+  "values": {
+    "trtr:ration": {
+      "0": 1.0
+    },
+    "#minecraft:logs": {
+      "0": 0.4,
+      "5": 0.3,
+      "8": 0.2
+    },
+    "minecraft:stick": {
+      "0": 0.03
+    },
+    "minecraft:dirt": {
+      "0": 0.02
+    },
+    "minecraft:sand": {
+      "0": 0.05
+    },
+    "minecraft:clay_ball": {
+      "0": 0.1
+    },
+    "minecraft:wheat": {
+      "0": 0.3
+    },
+    "minecraft:wheat_seeds": {
+      "0": 0.1
+    },
+    "minecraft:beetroot_seeds": {
+      "0": 0.15
+    },
+    "minecraft:melon_seeds": {
+      "0": 0.5
+    },
+    "minecraft:pumpkin_seeds": {
+      "0": 0.5
+    },
+    "trtr:plant_fiber": {
+      "0": 0.05
+    },
+    "trtr:loose_stone": {
+      "0": 0.05
+    },
+    "trtr:flint_shard": {
+      "0": 0.1
+    },
+    "trtr:hide": {
+      "0": 1.0
+    },
+    "trtr:malachite_chunk": {
+      "0": 37.375,
+      "5": 13.71875,
+      "8": 3.3625
+    },
+    "trtr:tin_concentrate": {
+      "0": 99.6875,
+      "5": 39.75,
+      "8": 7.3125
+    },
+    "trtr:iron_bloom": {
+      "0": 14.0,
+      "5": 11.125,
+      "8": 1.25
+    },
+    "trtr:salt": {
+      "0": 3.0,
+      "5": 1.0,
+      "8": 0.2
+    },
+    "trtr:cassiterite_quartz_ore": {
+      "0": 30.0,
+      "5": 12.0,
+      "8": 2.0
+    },
+    "trtr:sulfur_ore": {
+      "0": 4.0,
+      "8": 1.0
+    },
+    "trtr:graphite_ore": {
+      "0": 6.0,
+      "8": 2.0
+    },
+    "trtr:pyrolusite_ore": {
+      "0": 5.0,
+      "8": 1.5
+    },
+    "trtr:cinnabar_ore": {
+      "0": 20.0,
+      "8": 6.0
+    },
+    "trtr:chromite_ore": {
+      "0": 8.0
+    }
+  }
+}

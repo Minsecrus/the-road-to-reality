@@ -205,6 +205,18 @@ public final class BronzeModule {
 | 往别的设备送气 | `synthesis.GasRouting.send(方块实体, 出口方向, 气体)`（合成模块） |
 | 容器里的新水溶液反应 | `FluidReactions.AQUEOUS.register(反应)`，在模块 `init` 里调用（合成模块的做法见 `SynthesisReactions.installAqueous`） |
 | 把钢水交给钢包合金化、浇锭 | `synthesis.LadleBlockEntity.pour(金属, K)`；合金钢的性能查 `chem.AlloySteel` |
+| 气体散到露天时的回调（污染记账） | `Atmosphere.registerOpenAirListener`（流体模块） |
+| 蚀穿的容器漏液时的回调 | `VesselBlockEntity.registerLeakListener`（流体模块） |
+| 作物产量的外加乘数 | `Soils.registerYieldModifier`（生活模块） |
+| 某处的污染量与各项后果；铅、砷负荷的出口 | `Pollution.at(level, pos)`、`Pollution.rustFactor / fishFactor / waterPh`、`Pollution.registerMetalLoadListener`（环境模块） |
+| 算作固体废物、放 H₂S、流酸性矿水的方块；弄脏水的物品 | 方块标签 `trtr:waste/solid`、`trtr:waste/sulfide`、`trtr:waste/acid_generating`，物品标签 `trtr:waste/fouls_water` |
+| 陶窑里一格物品转变那一刻的通知（排烟） | `KilnRecipes.registerFiredListener(FiredListener)` |
+| 给玩家累加铅、汞、砷的慢性负荷 | `Toxicity.add(player, ChronicLoad.Kind, amount)`（铅银模块；受 `trtrChronicPoison` 控制） |
+| 自己的设备冒铅烟、汞蒸气 | 方块实体实现 `Fumes.Source`；正上方有烟囱、烟道或气管就不伤人（铅银模块） |
+| 接住本来要散到露天的气体、往浓度读数里加自己记的气体 | `Atmosphere.registerInterceptor`、`Atmosphere.registerSource`；`Atmosphere.take / amountIn / hasGas` 读写密闭空间（井巷模块追加） |
+| 岩石被损伤打碎时的回调 | `RockBreak.registerShatterListener`（井巷模块追加） |
+| 井下空气：查含氧、瓦斯比例，取所在的井下空间 | `MineAtmosphere.oxygenAt / methaneAt / spaceAt`；明火加进方块标签 `trtr:open_flames`（大火另加 `open_flames/large`），放瓦斯的方块加进 `trtr:firedamp_source` |
+| 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

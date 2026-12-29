@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "alive=true": {
+      "model": "trtr:block/caged_bird"
+    },
+    "alive=false": {
+      "model": "trtr:block/caged_bird_dead"
+    }
+  }
+}

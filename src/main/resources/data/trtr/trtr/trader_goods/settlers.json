@@ -1,0 +1,76 @@
+{
+  "goods": [
+    {
+      "item": "trtr:salt",
+      "min_level": 1,
+      "count": 16,
+      "freight": 1.5
+    },
+    {
+      "item": "minecraft:wheat_seeds",
+      "min_level": 1,
+      "count": 16,
+      "freight": 1.5
+    },
+    {
+      "item": "minecraft:beetroot_seeds",
+      "min_level": 1,
+      "count": 8,
+      "freight": 1.5
+    },
+    {
+      "item": "minecraft:melon_seeds",
+      "min_level": 1,
+      "count": 4,
+      "freight": 1.5
+    },
+    {
+      "item": "minecraft:pumpkin_seeds",
+      "min_level": 1,
+      "count": 4,
+      "freight": 1.5
+    },
+    {
+      "item": "trtr:tin_concentrate",
+      "min_level": 2,
+      "count": 8,
+      "freight": 1.5
+    },
+    {
+      "item": "trtr:cassiterite_quartz_ore",
+      "min_level": 2,
+      "count": 8,
+      "freight": 1.5
+    },
+    {
+      "item": "trtr:sulfur_ore",
+      "min_level": 4,
+      "count": 8,
+      "freight": 1.5
+    },
+    {
+      "item": "trtr:graphite_ore",
+      "min_level": 4,
+      "count": 4,
+      "freight": 1.5
+    },
+    {
+      "item": "trtr:pyrolusite_ore",
+      "min_level": 4,
+      "count": 4,
+      "freight": 1.5
+    },
+    {
+      "item": "trtr:cinnabar_ore",
+      "min_level": 4,
+      "count": 4,
+      "freight": 1.5
+    },
+    {
+      "item": "trtr:chromite_ore",
+      "min_level": 7,
+      "count": 4,
+      "freight": 1.5
+    }
+  ]
+}

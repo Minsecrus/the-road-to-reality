@@ -1,0 +1,626 @@
+package com.trtr.settler;
+
+import java.util.ArrayList;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.function.Predicate;
+
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.process.SettlerRules;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * 居民（docs/021 三）：要吃要住的劳动力。不会自然消失；每天从公共仓库吃一份口粮；
+ * 断粮 3 日或满意度低于 20 持续 5 日离开（由 {@link Settlements#dailyUpdate} 判定）。
+ * 被指派到工位后按 {@link Profession} 干活：平时由 {@link WorkGoal} 走过去再做，
+ * 测试里直接调 {@link #workStep()}。行商是同一种实体，带货不带床位。
+ *
+ * <p>危害：居民是普通生物，火、爆炸、塌方落石、怪物、窒息、摔落对他们和对玩家一样。
+ * 一氧化碳、铅烟等还没有可调用的接口，暂时不受影响。
+ */
+public class SettlerEntity extends PathfinderMob {
+    private static final EntityDataAccessor<Integer> TINT = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> TRADER = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<String> PROFESSION = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.STRING);
+    private static final int[] TINTS = {0xc9a27a, 0x9a7b5c, 0x7f8f6a, 0x8a6f9a, 0x6f8fa8, 0xb07a5a, 0xa8a07a, 0x8c8c8c};
+    public static final int TRADER_TINT = 0xb8433a;
+    public static final int INVENTORY_SIZE = 9;
+
+    /** 行商的一种货：stack 的数量是还剩多少。 */
+    public static final class Offer {
+        private final ItemStack stack;
+        private final double freight;
+
+        public Offer(ItemStack stack, double freight) {
+            this.stack = stack;
+            this.freight = freight;
+        }
+
+        public ItemStack stack() {
+            return stack;
+        }
+
+        public double freight() {
+            return freight;
+        }
+    }
+
+    private final SimpleContainer inventory = new SimpleContainer(INVENTORY_SIZE);
+    private final List<Offer> offers = new ArrayList<>();
+    private int settlementId;
+    @Nullable
+    private BlockPos workstation;
+    private int workRadius;
+    private ItemStack sheet = ItemStack.EMPTY;
+    private CompoundTag jobData = new CompoundTag();
+    private int hungryDays;
+    private int unhappyDays;
+    private int satisfaction = 60;
+    private int workDays;
+    private boolean workedToday;
+    private boolean attackedToday;
+    private boolean paid = true;
+    private int civLevel = 1;
+    private int selectedOffer;
+    private long departDay = Long.MAX_VALUE;
+
+    public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
+        super(type, level);
+        setPersistenceRequired();
+        if (getNavigation() instanceof GroundPathNavigation ground) {
+            ground.setCanOpenDoors(true);
+        }
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.3)
+                .add(Attributes.FOLLOW_RANGE, 48.0);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(TINT, TINTS[0]);
+        builder.define(TRADER, false);
+        builder.define(PROFESSION, "");
+    }
+
+    @Override
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(2, new WorkGoal(this));
+        goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 1.0));
+        goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.8));
+        goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 6.0F));
+        goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    public boolean removeWhenFarAway(double distance) {
+        return false;
+    }
+
+    // ---- 身份
+
+    /** 衣服的颜色（RGB），渲染时给贴图染色。 */
+    public int tint() {
+        return entityData.get(TINT);
+    }
+
+    public void setTint(int rgb) {
+        entityData.set(TINT, rgb & 0xffffff);
+    }
+
+    public void randomiseTint() {
+        setTint(TINTS[random.nextInt(TINTS.length)]);
+    }
+
+    public boolean isTrader() {
+        return entityData.get(TRADER);
+    }
+
+    /** 加入一个聚落并把活动范围限制在它周围。 */
+    public void join(Settlement settlement) {
+        settlementId = settlement.id();
+        restrictTo(settlement.center(), Math.max(8, settlement.radius()));
+    }
+
+    /** 所属的聚落；聚落没了返回 null。 */
+    @Nullable
+    public Settlement settlement() {
+        return level() instanceof ServerLevel server ? SettlementData.get(server).byId(settlementId) : null;
+    }
+
+    // ---- 需求
+
+    public int satisfaction() {
+        return satisfaction;
+    }
+
+    public int hungryDays() {
+        return hungryDays;
+    }
+
+    public int unhappyDays() {
+        return unhappyDays;
+    }
+
+    /** 干过活的天数，决定熟练度。 */
+    public int workDays() {
+        return workDays;
+    }
+
+    public void setWorkDays(int days) {
+        workDays = Math.max(0, days);
+    }
+
+    /** 这个工人相对玩家的产出率（效率 × 操作速度 × 工资系数）。 */
+    public double output() {
+        return SettlerRules.output(satisfaction, workDays, civLevel, paid);
+    }
+
+    boolean attackedToday() {
+        return attackedToday;
+    }
+
+    /** 一天结束：记下吃没吃上、满意度，熟练度加一天。返回是否该离开了。 */
+    boolean endDay(int civLevel, SettlerRules.Needs needs, int moralePenalty, boolean paid) {
+        this.civLevel = civLevel;
+        this.paid = paid;
+        hungryDays = needs.fed() ? 0 : hungryDays + 1;
+        satisfaction = SettlerRules.satisfaction(civLevel, needs, moralePenalty);
+        unhappyDays = satisfaction < SettlerRules.UNHAPPY_LEVEL ? unhappyDays + 1 : 0;
+        if (workedToday) workDays++;
+        workedToday = false;
+        attackedToday = false;
+        return SettlerRules.leaves(hungryDays, unhappyDays);
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        boolean hurt = super.hurt(source, amount);
+        if (hurt && source.getEntity() instanceof Enemy) {
+            attackedToday = true;
+        }
+        return hurt;
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (level() instanceof ServerLevel server) {
+            Containers.dropContents(server, blockPosition(), inventory);
+            if (!sheet.isEmpty()) {
+                spawnAtLocation(sheet);
+                sheet = ItemStack.EMPTY;
+            }
+            if (!isTrader()) {
+                Settlements.onDeath(server, this);
+            }
+        }
+    }
+
+    // ---- 工作
+
+    @Nullable
+    public Profession profession() {
+        return Professions.get(entityData.get(PROFESSION));
+    }
+
+    @Nullable
+    public BlockPos workstation() {
+        return workstation;
+    }
+
+    /** 指派到一个工位。门槛（等级、带徒弟、归属）由调用方检查，见 {@link WorkTagItem}。 */
+    public void assign(Profession profession, BlockPos station) {
+        unassign();
+        entityData.set(PROFESSION, profession.id());
+        workstation = station.immutable();
+    }
+
+    public void unassign() {
+        Profession old = profession();
+        if (old != null) old.release(this);
+        entityData.set(PROFESSION, "");
+        workstation = null;
+        jobData = new CompoundTag();
+    }
+
+    /** 工作半径：0 表示用职业的默认值。 */
+    public void setWorkRadius(int radius) {
+        workRadius = Math.max(0, radius);
+    }
+
+    public int workRadius() {
+        Profession profession = profession();
+        return workRadius > 0 || profession == null ? workRadius : profession.defaultRadius();
+    }
+
+    /** 职业自己的小记忆（零头、重放进度），随存档保存，换工位时清空。 */
+    public CompoundTag jobData() {
+        return jobData;
+    }
+
+    /** 手里的配料单。 */
+    public ItemStack sheet() {
+        return sheet;
+    }
+
+    /** 交给他一张配料单，返回他原来那张。 */
+    public ItemStack giveSheet(ItemStack newSheet) {
+        ItemStack old = sheet;
+        sheet = newSheet;
+        return old;
+    }
+
+    @Nullable
+    Profession.Task planTask() {
+        Profession profession = profession();
+        if (isTrader() || profession == null || workstation == null || !(level() instanceof ServerLevel server)
+                || settlement() == null || !server.isLoaded(workstation)) {
+            return null;
+        }
+        if (!profession.isWorkstation(server, workstation, server.getBlockState(workstation))) {
+            unassign();
+            return null;
+        }
+        return profession.plan(this, server, workstation);
+    }
+
+    /**
+     * 立刻做下一步工作，不走路、不等待。返回是否做了事。
+     * 平时由 {@link WorkGoal} 先寻路走到目标再执行同一个动作；游戏测试用它推进工作循环。
+     */
+    public boolean workStep() {
+        Profession.Task task = planTask();
+        if (task == null) {
+            return false;
+        }
+        task.action().run();
+        workedToday = true;
+        return true;
+    }
+
+    void markWorked() {
+        workedToday = true;
+    }
+
+    // ---- 随身物品
+
+    public SimpleContainer inventory() {
+        return inventory;
+    }
+
+    /** 收下一件东西；装不下的掉在脚边。 */
+    public void carry(ItemStack stack) {
+        ItemStack rest = inventory.addItem(stack);
+        if (!rest.isEmpty()) spawnAtLocation(rest);
+    }
+
+    public int carried(Predicate<ItemStack> filter) {
+        int total = 0;
+        for (ItemStack stack : inventory.getItems()) {
+            if (!stack.isEmpty() && filter.test(stack)) total += stack.getCount();
+        }
+        return total;
+    }
+
+    public int carriedCount() {
+        return carried(stack -> true);
+    }
+
+    /** 从身上拿出一件符合条件的（数量 1，保留组件）；没有返回空。 */
+    public ItemStack takeCarried(Predicate<ItemStack> filter) {
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (!stack.isEmpty() && filter.test(stack)) {
+                return inventory.removeItem(slot, 1);
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** 身上第一件符合条件的物品本身（不取出），用来就地磨损范之类。 */
+    public ItemStack findCarried(Predicate<ItemStack> filter) {
+        for (ItemStack stack : inventory.getItems()) {
+            if (!stack.isEmpty() && filter.test(stack)) return stack;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** 把不属于 keep 的东西交进仓库；仓库满了的留在身上。 */
+    public void deposit(ServerLevel level, Settlement settlement, Predicate<ItemStack> keep) {
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.isEmpty() || keep.test(stack)) continue;
+            inventory.setItem(slot, Store.insert(level, settlement, stack));
+        }
+    }
+
+    /** 从仓库取最多 count 件到身上，返回取到多少。 */
+    public int fetch(ServerLevel level, Settlement settlement, Predicate<ItemStack> filter, int count) {
+        int got = 0;
+        for (ItemStack stack : Store.take(level, settlement, filter, count)) {
+            got += stack.getCount();
+            carry(stack);
+        }
+        return got;
+    }
+
+    // ---- 行商
+
+    /** 变成行商：带上货，到 departDay 那天之后离开。 */
+    public void becomeTrader(List<Offer> goods, long departDay) {
+        entityData.set(TRADER, true);
+        setTint(TRADER_TINT);
+        setCustomName(Component.translatable("entity.trtr.settler.trader"));
+        offers.clear();
+        offers.addAll(goods);
+        this.departDay = departDay;
+    }
+
+    public List<Offer> offers() {
+        return offers;
+    }
+
+    public int selectedOffer() {
+        return offers.isEmpty() ? -1 : Math.floorMod(selectedOffer, offers.size());
+    }
+
+    public void selectNextOffer() {
+        selectedOffer = offers.isEmpty() ? 0 : Math.floorMod(selectedOffer + 1, offers.size());
+    }
+
+    @Override
+    protected void customServerAiStep() {
+        super.customServerAiStep();
+        if (tickCount % 100 != 0 || !(level() instanceof ServerLevel server)) return;
+        if (isTrader() && Settlements.day(server) > departDay) {
+            discard();
+        } else if (!hasRestriction()) {
+            // The home range is not saved with the entity: put it back after a reload.
+            Settlement settlement = settlement();
+            if (settlement != null) join(settlement);
+        }
+    }
+
+    // ---- 交互
+
+    @Override
+    protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!(level() instanceof ServerLevel server)) {
+            return InteractionResult.SUCCESS;
+        }
+        if (hand != InteractionHand.MAIN_HAND) {
+            return InteractionResult.PASS;
+        }
+        ItemStack held = player.getItemInHand(hand);
+        Settlement settlement = settlement();
+        if (settlement == null || !settlement.canManage(player)) {
+            say(player, Component.translatable("message.trtr.not_your_settler"));
+            return InteractionResult.CONSUME;
+        }
+        if (isTrader()) {
+            Trading.interact(server, settlement, this, player, held);
+        } else if (held.is(SettlerModule.WORK_TAG.get())) {
+            held.set(SettlerModule.SETTLER_REF.get(), getUUID());
+            if (held.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+                setCustomName(held.getHoverName());
+            }
+            say(player, Component.translatable("message.trtr.tag_bound", getName()));
+        } else if (held.is(SettlerModule.CHARGE_SHEET.get())) {
+            if (!held.has(SettlerModule.SHEET.get())) {
+                say(player, Component.translatable("message.trtr.sheet_blank"));
+            } else {
+                ItemStack old = giveSheet(held.split(1));
+                if (!old.isEmpty()) KnappingMenu.give(player, old);
+                say(player, Component.translatable("message.trtr.sheet_given", getName()));
+            }
+        } else {
+            say(player, status());
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    public Component status() {
+        Profession profession = profession();
+        return Component.translatable("message.trtr.settler_status", getName(),
+                profession == null ? Component.translatable("message.trtr.settler_idle") : profession.name(),
+                satisfaction, hungryDays, workDays);
+    }
+
+    private static void say(Player player, Component message) {
+        player.displayClientMessage(message, true);
+    }
+
+    // ---- 存档
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("settlement", settlementId);
+        tag.putInt("tint", tint());
+        tag.putBoolean("trader", isTrader());
+        tag.putString("profession", entityData.get(PROFESSION));
+        if (workstation != null) tag.put("workstation", NbtUtils.writeBlockPos(workstation));
+        tag.putInt("work_radius", workRadius);
+        tag.put("carried", inventory.createTag(registryAccess()));
+        if (!sheet.isEmpty()) tag.put("sheet", sheet.save(registryAccess()));
+        tag.put("job", jobData);
+        tag.putInt("hungry_days", hungryDays);
+        tag.putInt("unhappy_days", unhappyDays);
+        tag.putInt("satisfaction", satisfaction);
+        tag.putInt("work_days", workDays);
+        tag.putBoolean("worked_today", workedToday);
+        tag.putBoolean("attacked_today", attackedToday);
+        tag.putBoolean("paid", paid);
+        tag.putInt("civ_level", civLevel);
+        if (isTrader()) {
+            ListTag goods = new ListTag();
+            for (Offer offer : offers) {
+                if (offer.stack().isEmpty()) continue;
+                CompoundTag entry = new CompoundTag();
+                entry.put("stack", offer.stack().save(registryAccess()));
+                entry.putDouble("freight", offer.freight());
+                goods.add(entry);
+            }
+            tag.put("offers", goods);
+            tag.putLong("depart_day", departDay);
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        settlementId = tag.getInt("settlement");
+        if (tag.contains("tint")) setTint(tag.getInt("tint"));
+        entityData.set(TRADER, tag.getBoolean("trader"));
+        entityData.set(PROFESSION, tag.getString("profession"));
+        workstation = NbtUtils.readBlockPos(tag, "workstation").orElse(null);
+        workRadius = tag.getInt("work_radius");
+        inventory.fromTag(tag.getList("carried", Tag.TAG_COMPOUND), registryAccess());
+        sheet = tag.contains("sheet") ? ItemStack.parseOptional(registryAccess(), tag.getCompound("sheet")) : ItemStack.EMPTY;
+        jobData = tag.getCompound("job").copy();
+        hungryDays = tag.getInt("hungry_days");
+        unhappyDays = tag.getInt("unhappy_days");
+        satisfaction = tag.contains("satisfaction") ? tag.getInt("satisfaction") : 60;
+        workDays = tag.getInt("work_days");
+        workedToday = tag.getBoolean("worked_today");
+        attackedToday = tag.getBoolean("attacked_today");
+        paid = !tag.contains("paid") || tag.getBoolean("paid");
+        civLevel = tag.contains("civ_level") ? tag.getInt("civ_level") : 1;
+        offers.clear();
+        ListTag goods = tag.getList("offers", Tag.TAG_COMPOUND);
+        for (int i = 0; i < goods.size(); i++) {
+            CompoundTag entry = goods.getCompound(i);
+            ItemStack stack = ItemStack.parseOptional(registryAccess(), entry.getCompound("stack"));
+            if (!stack.isEmpty()) offers.add(new Offer(stack, entry.getDouble("freight")));
+        }
+        departDay = tag.contains("depart_day") ? tag.getLong("depart_day") : Long.MAX_VALUE;
+    }
+
+    /**
+     * 平时的工作循环：问职业下一步做什么，寻路走到目标旁边，按工人的效率等够时间，再执行。
+     * 夜里不干活；走不到（两百刻没靠近）就放弃这一步，过一会儿重新计划。
+     */
+    static final class WorkGoal extends Goal {
+        private static final double REACH = 3.0;
+        private static final int GIVE_UP_TICKS = 200;
+        private final SettlerEntity settler;
+        @Nullable
+        private Profession.Task task;
+        private int cooldown;
+        private int wait;
+        private int walking;
+
+        WorkGoal(SettlerEntity settler) {
+            this.settler = settler;
+            setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (settler.isTrader() || settler.profession() == null || !settler.level().isDay() || --cooldown > 0) {
+                return false;
+            }
+            task = settler.planTask();
+            if (task == null) {
+                cooldown = 100;
+            }
+            return task != null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return task != null;
+        }
+
+        @Override
+        public void start() {
+            wait = SettlerRules.actionTicks(task.playerTicks(), settler.satisfaction, settler.workDays, settler.civLevel,
+                    settler.paid);
+            walking = 0;
+            walk();
+        }
+
+        private void walk() {
+            BlockPos target = task.target();
+            settler.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.0);
+        }
+
+        private boolean arrived() {
+            BlockPos target = task.target();
+            double dx = settler.getX() - (target.getX() + 0.5);
+            double dz = settler.getZ() - (target.getZ() + 0.5);
+            return dx * dx + dz * dz <= REACH * REACH && Math.abs(settler.getY() - target.getY()) <= 8;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            if (task == null) return;
+            BlockPos target = task.target();
+            settler.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
+            if (!arrived()) {
+                if (++walking > GIVE_UP_TICKS) {
+                    task = null;
+                    cooldown = 60;
+                } else if (settler.getNavigation().isDone()) {
+                    walk();
+                }
+                return;
+            }
+            settler.getNavigation().stop();
+            if (--wait <= 0) {
+                task.action().run();
+                settler.markWorked();
+                settler.swing(InteractionHand.MAIN_HAND);
+                task = null;
+            }
+        }
+
+        @Override
+        public void stop() {
+            task = null;
+            settler.getNavigation().stop();
+        }
+    }
+}

@@ -70,5 +70,11 @@ tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }
 
+// Game tests must not depend on a world left over from an earlier run: day-based rules (rations,
+// drying, curing) would otherwise see whatever time the saved world had reached.
+tasks.matching { it.name == 'runGameTestServer' }.configureEach {
+    doFirst { delete file('run/m0-gametest/world') }
+}
+
 // Optional integrations: one self-contained script per mod under gradle/compat.
 fileTree('gradle/compat').matching { include '*.gradle' }.files.sort().each { apply from: it }
