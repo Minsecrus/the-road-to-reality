@@ -22,15 +22,15 @@ from random import Random
 
 from PIL import Image
 
-from paint_forge_group_textures import BRASS, GLASS, IRON, IRON_TOOL, SCRAP, diagonal, item, outline, pieces
+from paint_forge_group_textures import IRON, diagonal, item, outline
 from paint_lime_group_textures import (
-    BRICK_ITEM, BUFF_TONES, FIREBRICK, FIRECLAY, IRON as PLATE, WHITE_JOINT, WHITE_JOINT_LO, Course,
+    BRICK_ITEM, BUFF_TONES, FIREBRICK, FIRECLAY, IRON as PLATE, WHITE_JOINT, WHITE_JOINT_LO,
     brickwork, disc, dots, mix, rect, runs, with_specks,
 )
 from paint_m2_textures import (
-    BRICK_TONES, COPPER, FIRE, SPLIT_WOOD, STONEWARE, Palette, art, atlas, over, pal, stamp,
+    BRICK_TONES, COPPER, FIRE, SPLIT_WOOD, Palette, art, atlas, over, pal, stamp,
 )
-from paint_metals_group_textures import PIG_IRON, PIG_IRON_MAP, POWDER_HEAP, SOOT
+from paint_metals_group_textures import PIG_IRON, POWDER_HEAP, SOOT
 from paint_power_group_textures import BRASS as GILT, CAST_IRON, OAK
 from paint_textures import BLOCK, CLEAR, ITEM, K, PREVIEW, ROOT, WOOD, paint, save
 
@@ -41,17 +41,19 @@ Tones = dict[str, tuple[RGBA, RGBA, RGBA]]
 # Palettes
 # ---------------------------------------------------------------------------
 
+# Frames and beds: the cast iron of the power module, lifted a step so it stands clear of the recesses.
+CAST = {key: mix(tone, (255, 255, 255, 255), 0.12) for key, tone in CAST_IRON.items()}
 STEEL = pal(S=(240, 246, 252), T=(198, 208, 222), U=(154, 165, 185), V=(110, 120, 141), W=(70, 78, 97), X=(38, 42, 54))
 
 # Machine maps: wrought iron 0-7, steel S-X, cast iron H L M D J, oak a-f, copper p-t with glint P,
 # brass Y G g x, red paint R n, abrasive A B C, dark recess k, hole K, outline z.
 MACH: Palette = {
-    **PLATE, **STEEL, **CAST_IRON, **OAK,
+    **PLATE, **STEEL, **CAST, **OAK,
     "P": (255, 208, 168, 255), "p": COPPER["h"], "q": COPPER["l"], "r": COPPER["m"], "s": COPPER["d"], "t": (62, 33, 22, 255),
     "Y": GILT["B"], "G": GILT["G"], "g": GILT["g"], "x": GILT["q"],
     "R": (196, 52, 32, 255), "n": (126, 28, 22, 255),
     "A": (184, 180, 170, 255), "B": (152, 148, 140, 255), "C": (120, 116, 110, 255),
-    "k": (37, 36, 42, 255), "K": (16, 15, 18, 255), "z": (46, 40, 40, 255),
+    "k": (27, 26, 31, 255), "K": (12, 11, 14, 255), "z": (46, 40, 40, 255),
 }
 HOT = {**FIRE, "W": (255, 252, 226, 255), "q": (96, 26, 16, 255)}
 
@@ -398,7 +400,7 @@ def paint_hearth_side() -> Image.Image:
 
 def paint_hearth_front(lit: bool) -> Image.Image:
     img = paint_hearth_side()
-    hole = (HOT["O"], HOT["Y"], HOT["W"]) if lit else (MACH["K"], MACH["K"], FIRE["c"])
+    hole = (HOT["Y"], HOT["W"], HOT["y"]) if lit else (MACH["K"], MACH["K"], FIRE["c"])
     ring(img, 8, 7.5, (4.0, 3.2, 1.9), ((BUFF_ARCH["z"],) * 3, trio(PLATE, "134"), hole))
     if lit:
         glow(img, 8, 7.5, 7.5, 0.8, lambda x, y: math.hypot(x - 7.5, y - 7) > 4 and 3 < y < 12)
@@ -563,13 +565,6 @@ def paint_bell_top() -> Image.Image:
     return img
 
 
-CHEQUER = (
-    "zzzzzzzzzz",
-    "z11111112z",
-    "z1KK3KK4KK5z",
-)
-
-
 def paint_stove_grille(img: Image.Image, lit: bool) -> None:
     """Three by three flues of chequer brick, seen between upright iron bars."""
     rect(img, 2, 2, 13, 13, BUFF_ARCH["z"])
@@ -644,7 +639,8 @@ def paint_sand_front(lit: bool) -> Image.Image:
     rect(img, 5, 4, 10, 4, s["1"])
     if lit:
         glow(img, 8, 2, 8.0, 0.55)
-        stamp(img, HOT, ("oOyyYYyyOo", ".OYWWWWYO.", ".oyYWWYyo.", "..oyYYyo..", "...oOyo...", "....yo....", "....OR....", "....oR....", "....R....."), 3, 0)
+        stamp(img, HOT, ("oOyyYYyyOo", ".OYWWWWYO.", ".oyYWWYyo.", "..oyYYyo..", "...oOyo...", "....yo....",
+                         "....OR....", "....oR....", "....R....."), 3, 0)
     return img
 
 
@@ -918,7 +914,7 @@ def bed_top() -> Image.Image:
 
 
 def paint_blower_side(front: bool) -> Image.Image:
-    img = machine(*["k"  * 16] * 13, *BED)
+    img = machine(*["k" * 16] * 13, *BED)
     for x in (0, 14):
         tube_v(img, MACH, x, 0, 12, "LD")
     rect(img, 0, 0, 15, 0, MACH["H"])
@@ -940,40 +936,35 @@ def paint_blower_side(front: bool) -> Image.Image:
 
 def paint_blower_top() -> Image.Image:
     img = bed_top()
-    ring(img, 8, 8, (6.6, 5.7, 4.8, 2.1, 1.1), (
-        trio(PLATE, "124"), trio(PLATE, "555"), trio(PLATE, "234"), trio(PLATE, "566"), trio(MACH, "STU")))
-    bolts(img, PLATE["0"], PLATE["6"], (5, 2), (10, 2), (2, 5), (13, 5), (2, 9), (13, 9), (5, 12), (10, 12))
-    # Cross member of the frame that guides the rod.
-    for x0, x1 in ((0, 5), (10, 15)):
-        rect(img, x0, 7, x1, 7, MACH["H"])
-        rect(img, x0, 8, x1, 8, MACH["D"])
+    ring(img, 8, 8, (6.6, 5.6, 4.9, 2.2, 1.2), (
+        trio(PLATE, "123"), trio(PLATE, "555"), trio(PLATE, "233"), trio(PLATE, "566"), trio(MACH, "STU")))
+    bolts(img, PLATE["0"], PLATE["5"], (5, 2), (10, 2), (2, 5), (13, 5), (2, 9), (13, 9), (5, 12), (10, 12))
+    # Spring-loaded inlet valves in the cover.
+    for x, y in ((4, 7), (10, 7)):
+        stamp(img, PLATE, ("66", "16"), x, y)
     return img
 
 
 def paint_mill_front() -> Image.Image:
     img = machine(
         "HLLLLLLLLLLLLLLM",
-        "LMMDMMMMMMMMLMMD",
-        "L14DDDDDDDDDL14D",
-        "L14DkkkkkkkkL14D",
-        "LMMDkkkkkkkkLMMD",
-        "LMMDkkkkkkkkLMMD",
-        "LDDDkkkkkkkkLDDD",
-        "LHLDKKKKKKKKLHLD",
-        "LMMDkkkkkkkkLMMD",
-        "LMMDkkkkkkkkLMMD",
-        "LMMDkkkkkkkkLMMD",
-        "LMMDkkkkkkkkLMMD",
-        "LMMDJJJJJJJJLMMD",
+        "LMDMMMMMMMMMMLMD",
+        "L1DDDDDDDDDDDL1D",
+        "L4DkkkkkkkkkkL4D",
+        *["LMDkkkkkkkkkkLMD"] * 3,
+        "LHDKKKKKKKKKKLHD",
+        *["LMDkkkkkkkkkkLMD"] * 4,
+        "LMDJJJJJJJJJJLMD",
         *BED,
     )
     for y in (3, 8):
-        tube_h(img, PLATE, 5, 10, y, "2013")
-        tube_h(img, PLATE, 4, 4, y + 1, "24")
-        tube_h(img, PLATE, 11, 11, y + 1, "24")
-        rect(img, 5, y + 3, 10, y + 3, PLATE["5"])
-        dots(img, PLATE["1"], (6, y), (9, y + 2))
-        dots(img, PLATE["2"], (8, y + 1), (7, y + 2))
+        tube_h(img, PLATE, 4, 11, y, "2013")
+        for x in (3, 12):
+            tube_h(img, PLATE, x, x, y + 1, "24")
+        rect(img, 4, y + 3, 11, y + 3, PLATE["5"])
+        dots(img, PLATE["1"], (5, y), (9, y))
+        dots(img, PLATE["2"], (7, y + 2), (10, y + 2))
+        dots(img, PLATE["4"], (6, y + 3), (9, y + 3))
     return img
 
 
@@ -982,14 +973,14 @@ ROLLING_MILL_SIDE = machine(
     "kkHLLLL14LLLLMkk",
     "kHLMMMM14MMMMMDk",
     "kLMMDDDDDDDDLMDk",
-    "kLMMDk1223kkLMDk",
-    "kLMMD102234kLMDk",
-    "kLMMD123345kLMDk",
-    "kLMMDk3455kkLMDk",
-    "kLMMDk1223kkLMDk",
-    "kLMMD102234kLMDk",
-    "kLMMD123345kLMDk",
-    "kLMMDk3455kkLMDk",
+    "kLMMDkk12kkkLMDk",
+    "kLMMDk1023kkLMDk",
+    "kLMMDk2235kkLMDk",
+    "kLMMDKK45KKKLMDk",
+    "kLMMDkk12kkkLMDk",
+    "kLMMDk1023kkLMDk",
+    "kLMMDk2235kkLMDk",
+    "kLMMDkk45kkkLMDk",
     "kLMMLLLLLLLLLMDk",
     *BED,
 )
@@ -1000,20 +991,20 @@ def paint_mill_top() -> Image.Image:
     # Feed tables in front of and behind the upper roll.
     for y in (2, 11):
         for i, key in enumerate("345"):
-            rect(img, 4, y + i, 11, y + i, PLATE[key])
-        dots(img, PLATE["1"], (5, y), (8, y), (10, y))
-    tube_h(img, PLATE, 5, 10, 5, "310124")
-    tube_h(img, PLATE, 4, 4, 7, "24")
-    tube_h(img, PLATE, 11, 11, 7, "24")
-    dots(img, PLATE["1"], (7, 7), (9, 8), (6, 8))
-    for x in (0, 12):
-        rect(img, x, 3, x + 3, 12, MACH["M"])
-        rect(img, x, 3, x + 3, 3, MACH["H"])
+            rect(img, 3, y + i, 12, y + i, PLATE[key])
+        dots(img, PLATE["1"], (4, y), (7, y), (10, y))
+    tube_h(img, PLATE, 4, 11, 5, "310124")
+    for x in (3, 12):
+        tube_h(img, PLATE, x, x, 7, "24")
+    dots(img, PLATE["1"], (6, 7), (9, 7), (7, 8))
+    for x in (0, 13):
+        rect(img, x, 3, x + 2, 12, MACH["M"])
         rect(img, x, 3, x, 12, MACH["L"])
-        rect(img, x + 3, 4, x + 3, 12, MACH["D"])
-        rect(img, x, 12, x + 3, 12, MACH["J"])
-        stamp(img, PLATE, ("01", "15"), x + 1, 7)
-        rect(img, x + 1, 9, x + 2, 9, MACH["J"])
+        rect(img, x + 2, 4, x + 2, 12, MACH["D"])
+        rect(img, x, 3, x + 2, 3, MACH["H"])
+        rect(img, x, 12, x + 2, 12, MACH["J"])
+        # Head of the housing screw.
+        stamp(img, PLATE, ("012", "145", "566"), x, 6)
     return img
 
 
@@ -1030,7 +1021,7 @@ def fire_door(img: Image.Image, y: int, lit: bool) -> None:
     stamp(img, MACH, FIRE_DOOR, 4, y)
     if lit:
         stamp(img, HOT, FIRE_DOOR_GLOW, 6, y + 2)
-        glow(img, 8, y + 3.5, 6.5, 0.5, lambda x, py: not (4 <= x <= 11 and y <= py <= y + 5))
+        glow(img, 8, y + 3.5, 6.5, 0.35, lambda x, py: not (4 <= x <= 11 and y <= py <= y + 5))
 
 
 COPPER_DOME = "qpPppqqqrrrss"
@@ -1086,10 +1077,8 @@ def paint_iron_boiler_front(lit: bool) -> Image.Image:
     for i in range(12):
         a = math.pi / 12 + i * math.pi / 6
         dots(img, PLATE["0" if 5 < i < 11 else "2"], (math.floor(8 + 7.4 * math.cos(a)), math.floor(8 + 7.4 * math.sin(a))))
-    # Two brass try cocks above the door.
-    for x in (5, 9):
-        stamp(img, MACH, ("YG", "gx"), x, 4)
-        dots(img, PLATE["6"], (x + 1, 6), (x, 6))
+    # Brass maker's plate above the door.
+    stamp(img, MACH, ("YYGGGG", "GxgxgG", "ggggxx"), 5, 3)
     fire_door(img, 8, lit)
     return img
 
@@ -1111,13 +1100,13 @@ def paint_iron_boiler_top() -> Image.Image:
 
 
 STEEL_TUBES = (
-    "STTTTTTTTTTTTTTU",
-    "TSUTSUTSUTSUTSUV",
-    "TUXUUXUUXUUXUUXV",
-    "TUUUUUUUUUUUUUUV",
-    "TSUTSUTSUTSUTSUV",
-    "TUXUUXUUXUUXUUXV",
-    "TUUUUUUUUUUUUUUV",
+    "TSUVTSUVTSUVTSUV",
+    "SKKWSKKWSKKWSKKW",
+    "UKXWUKXWUKXWUKXW",
+    "UUUUUUUUUUUUUUUV",
+    "TSUVTSUVTSUVTSUV",
+    "SKKWSKKWSKKWSKKW",
+    "UKXWUKXWUKXWUKXW",
     "WWWWWWWWWWWWWWWX",
 )
 
@@ -1149,10 +1138,8 @@ def paint_steel_boiler_side() -> Image.Image:
         "VWWWWWWWWWWWWWWX",
     )
     # Round mud-hole covers held by a cross bar.
-    for x in (3.5, 11.5):
-        ring(img, x + 0.5, 12, (2.6, 1.7), (trio(STEEL, "WWX"), trio(STEEL, "STU")))
-        rect(img, int(x) - 1, 12, int(x) + 2, 12, STEEL["V"])
-        dots(img, STEEL["S"], (int(x), 11))
+    for x in (1, 9):
+        stamp(img, STEEL, (".WWWW.", "WSTTUW", "WXXXXW", "WTTUVW", ".WWWW."), x, 9)
     return img
 
 
@@ -1163,8 +1150,7 @@ def paint_steel_boiler_top() -> Image.Image:
     for x in (1, 13):
         tube_h(img, STEEL, x, x, 4, "TSSSSTUV")
         tube_h(img, STEEL, x + 1, x + 1, 4, "WVUUVVWX")
-    ring(img, 8, 8, (3.6, 2.8, 1.5), (trio(STEEL, "WWX"), trio(STEEL, "STU"), trio(MACH, "KKK")))
-    dots(img, STEEL["W"], (6, 6), (9, 6), (6, 9), (9, 9))
+    ring(img, 8, 8, (3.6, 2.9, 1.5), (trio(STEEL, "WWX"), trio(STEEL, "STV"), trio(MACH, "KKK")))
     bolts(img, STEEL["S"], STEEL["W"], (2, 1), (8, 1), (13, 1))
     return img
 
@@ -1225,11 +1211,11 @@ WATT_FRONT = machine(
     "kkSTSTTVkkkkTVkk",
     "kkkTVkkkkkkkTVkk",
     "kk1223kkkkkkTVkk",
-    "01122345kk0Y223k",
-    "k212345kk011114k",
-    "k212345kk122235k",
-    "k21234511122235k",
-    "0112234555355556",
+    "01122345kkkYGgkk",
+    "k212345kkSTTTTUk",
+    "k212345kkTVUUVWk",
+    "k212345ppTUUUUWk",
+    "01122345rVWWWWXk",
     *BED,
 )
 WATT_SIDE = machine(
@@ -1252,17 +1238,17 @@ WATT_SIDE = machine(
 
 def paint_watt_top() -> Image.Image:
     img = bed_top()
-    ring(img, 12, 8, (4.0, 3.1), (trio(PLATE, "124"), trio(PLATE, "235")))
-    rect(img, 1, 4, 6, 11, PLATE["3"])
-    rect(img, 1, 4, 6, 4, PLATE["1"])
-    rect(img, 1, 4, 1, 11, PLATE["1"])
-    rect(img, 1, 11, 6, 11, PLATE["6"])
-    rect(img, 6, 5, 6, 11, PLATE["5"])
-    bolts(img, PLATE["0"], PLATE["5"], (2, 5), (5, 5), (2, 10), (5, 10), (12, 4), (14, 5), (9, 10), (12, 11))
+    ring(img, 11.5, 8, (4.1, 3.2), (trio(PLATE, "123"), trio(PLATE, "234")))
+    rect(img, 1, 4, 6, 11, STEEL["U"])
+    rect(img, 1, 4, 6, 4, STEEL["S"])
+    rect(img, 1, 5, 1, 11, STEEL["T"])
+    rect(img, 1, 11, 6, 11, STEEL["W"])
+    rect(img, 6, 5, 6, 11, STEEL["W"])
+    rect(img, 7, 5, 7, 5, MACH["p"])
+    rect(img, 7, 6, 7, 6, MACH["r"])
     rect(img, 0, 7, 15, 7, MACH["H"])
-    rect(img, 0, 8, 15, 8, MACH["M"])
-    rect(img, 0, 9, 15, 9, MACH["J"])
-    dots(img, MACH["1"], (3, 7), (9, 7), (13, 7))
+    rect(img, 0, 8, 15, 8, MACH["D"])
+    dots(img, MACH["1"], (3, 7), (11, 7))
     return img
 
 
@@ -1271,36 +1257,34 @@ def flywheel(img: Image.Image, cx: float, cy: float, r: float) -> None:
     def shade(dx: float, dy: float, d: float) -> RGBA | None:
         if d > r - 1.1:
             return PLATE["1" if dx + dy < -2 else "4" if dx + dy > 2 else "2"]
-        if d < 1.2:
-            return PLATE["1"]
-        return PLATE["4"] if abs(dx) < 0.6 or abs(dy) < 0.6 else None
+        if abs(dx) < 0.6 or abs(dy) < 0.6:
+            return PLATE["1" if d < 0.6 else "4"]
+        return None
 
     disc(img, cx, cy, r, shade)
 
 
 def paint_high_pressure_front() -> Image.Image:
     img = machine(*["k" * 16] * 13, *BED)
-    flywheel(img, 11, 7, 5.1)
-    # Steam pipe, valve chest and lying cylinder.
-    tube_v(img, MACH, 2, 0, 3, "pr")
-    rect(img, 1, 3, 4, 3, PLATE["1"])
-    tube_h(img, PLATE, 0, 5, 4, "3112456")
-    for x in (0, 5):
-        tube_h(img, PLATE, x, x, 3, "210112345")
-        dots(img, PLATE["6"], (x, 5), (x, 9))
-    for x in (1, 4):
+    flywheel(img, 11.5, 6.5, 4.6)
+    # Shaft bearing, cylinder feet.
+    rect(img, 10, 11, 12, 11, MACH["L"])
+    rect(img, 9, 12, 13, 12, MACH["M"])
+    for x in (0, 4):
         rect(img, x, 11, x + 1, 12, MACH["L"])
         rect(img, x + 1, 11, x + 1, 12, MACH["D"])
-    # Guide bars, rod, crosshead, connecting rod to the crank pin.
-    rect(img, 6, 5, 9, 5, MACH["L"])
-    rect(img, 6, 9, 9, 9, MACH["L"])
-    rect(img, 6, 7, 7, 7, MACH["T"])
-    stamp(img, MACH, ("ST", "TU", "VW"), 7, 6)
-    for x, y in ((9, 7), (10, 7), (11, 8), (12, 8), (13, 9)):
-        dots(img, MACH["S"], (x, y))
-        dots(img, MACH["V"], (x, y + 1))
-    dots(img, MACH["Y"], (13, 9))
-    rect(img, 11, 12, 12, 12, MACH["L"])
+    # Steam pipe and the lying cylinder.
+    tube_v(img, MACH, 2, 0, 2, "pr")
+    tube_h(img, PLATE, 0, 5, 3, "21122345")
+    for x in (0, 5):
+        tube_h(img, PLATE, x, x, 2, "2101123456")
+        rect(img, x, 11, x, 11, PLATE["6"])
+    rect(img, 1, 3, 1, 10, PLATE["5"])
+    # Piston rod, crosshead, connecting rod out to the brass crank pin.
+    rect(img, 6, 6, 13, 6, MACH["S"])
+    rect(img, 6, 7, 13, 7, MACH["V"])
+    stamp(img, MACH, ("ST", "TU", "UV", "WW"), 7, 5)
+    stamp(img, MACH, ("YG", "gx"), 13, 6)
     return img
 
 
@@ -1318,23 +1302,21 @@ def paint_high_pressure_side() -> Image.Image:
 
 
 def paint_high_pressure_top() -> Image.Image:
+    """Mirrored: the cylinder lies on the right; the flywheel is edge-on behind the crank."""
     img = bed_top()
-    # Mirrored: the cylinder lies on the right, the flywheel runs edge-on near the front.
-    tube_h(img, PLATE, 10, 14, 5, "431124")
-    for x in (10, 14):
-        tube_h(img, PLATE, x, x, 4, "32101235")
-    ring(img, 12.5, 8, (1.5,), (trio(MACH, "Ppr"),))
-    rect(img, 6, 6, 9, 6, MACH["L"])
-    rect(img, 6, 9, 9, 9, MACH["L"])
-    rect(img, 2, 7, 9, 7, MACH["S"])
-    rect(img, 2, 8, 9, 8, MACH["V"])
-    stamp(img, MACH, ("ST", "TU", "UV", "VW"), 7, 6)
-    tube_h(img, PLATE, 1, 9, 2, "124")
-    rect(img, 4, 5, 5, 12, PLATE["2"])
-    rect(img, 5, 5, 5, 12, PLATE["5"])
-    dots(img, MACH["Y"], (4, 7), (4, 8))
-    rect(img, 3, 11, 6, 12, MACH["L"])
-    rect(img, 3, 12, 6, 12, MACH["D"])
+    tube_h(img, PLATE, 9, 14, 4, "43112245")
+    for x in (9, 14):
+        tube_h(img, PLATE, x, x, 3, "3210112345")
+    ring(img, 12, 8, (1.5,), (trio(MACH, "Pqr"),))
+    tube_h(img, PLATE, 0, 8, 11, "125")
+    rect(img, 3, 5, 3, 13, PLATE["1"])
+    rect(img, 4, 5, 4, 13, PLATE["4"])
+    rect(img, 2, 7, 8, 7, MACH["S"])
+    rect(img, 2, 8, 8, 8, MACH["V"])
+    stamp(img, MACH, ("ST", "TU", "UV", "VW"), 6, 6)
+    stamp(img, MACH, ("YG", "gx"), 2, 7)
+    for y in (4, 13):
+        rect(img, 2, y, 5, y, MACH["H"])
     return img
 
 
@@ -1375,11 +1357,10 @@ COMPOUND_SIDE = machine(
 
 def paint_compound_top() -> Image.Image:
     img = bed_top()
-    ring(img, 5.5, 8, (4.7, 3.8), (trio(PLATE, "124"), trio(PLATE, "235")))
-    ring(img, 12.5, 8, (2.9, 2.1), (trio(PLATE, "124"), trio(PLATE, "235")))
-    bolts(img, PLATE["0"], PLATE["5"], (3, 5), (7, 5), (3, 10), (7, 10))
-    rect(img, 9, 4, 11, 4, MACH["p"])
-    rect(img, 9, 5, 11, 5, MACH["r"])
+    ring(img, 5.5, 8, (4.7, 3.8, 3.0), (trio(PLATE, "012"), trio(PLATE, "555"), trio(PLATE, "223")))
+    ring(img, 12.5, 8, (2.9, 2.0), (trio(PLATE, "012"), trio(PLATE, "445")))
+    rect(img, 9, 5, 11, 5, MACH["p"])
+    rect(img, 9, 6, 11, 6, MACH["r"])
     rect(img, 0, 7, 15, 7, MACH["H"])
     rect(img, 0, 8, 15, 8, MACH["D"])
     dots(img, MACH["S"], (5, 7), (12, 7))
@@ -1475,10 +1456,10 @@ def paint_treadle_lathe_front() -> Image.Image:
         "bdkkkkkkkaabbebd",
         "bdkkkkkkkeeekkbd",
     )
-    flywheel(img, 6, 12, 3.7)
+    flywheel(img, 5.5, 12.5, 3.6)
     # Pitman from the crank to the treadle board.
-    for x, y in ((7, 12), (8, 13), (9, 14)):
-        dots(img, MACH["1"], (x, y))
+    for x, y in ((6, 12), (7, 13), (8, 13), (9, 14)):
+        dots(img, MACH["0"], (x, y))
     return img
 
 
@@ -1534,13 +1515,13 @@ def paint_boring_front() -> Image.Image:
         rect(img, x, 4, x + 2, 4, MACH["H"])
     tube_h(img, MACH, 0, 15, 6, "STV")
     # Casting strapped down to the bed.
-    tube_h(img, PLATE, 4, 11, 2, "332234455")
-    for x in (4, 11):
-        tube_h(img, PLATE, x, x, 1, "2112233456")
+    tube_h(img, PLATE, 4, 11, 2, "211222345")
+    for x in (3, 12):
+        tube_h(img, PLATE, x, x, 1, "1001123456")
+        rect(img, x, 11, x, 11, PLATE["0"])
     for x in (6, 9):
-        rect(img, x, 1, x, 10, MACH["G"])
-        rect(img, x, 7, x, 10, MACH["g"])
-        dots(img, MACH["Y"], (x, 1), (x, 2))
+        rect(img, x, 1, x, 10, MACH["D"])
+        dots(img, MACH["H"], (x, 1), (x, 2), (x, 10))
     return img
 
 
@@ -1553,12 +1534,12 @@ def paint_boring_top() -> Image.Image:
         tube_v(img, MACH, x, 5, 10, "LMD")
         rect(img, x, 5, x + 2, 5, MACH["H"])
     tube_h(img, MACH, 0, 15, 7, "STV")
-    tube_h(img, PLATE, 4, 11, 4, "543223456")
-    for x in (4, 11):
-        tube_h(img, PLATE, x, x, 3, "54321123456")
+    tube_h(img, PLATE, 4, 11, 4, "432112234")
+    for x in (3, 12):
+        tube_h(img, PLATE, x, x, 3, "43210012345")
     for x in (6, 9):
-        rect(img, x, 3, x, 13, MACH["G"])
-        dots(img, MACH["Y"], (x, 7), (x, 8), (x, 3), (x, 13))
+        rect(img, x, 3, x, 13, MACH["D"])
+        dots(img, MACH["H"], (x, 3), (x, 13), (x, 7), (x, 8))
     return img
 
 
@@ -1572,11 +1553,12 @@ def paint_boring_side() -> Image.Image:
     ring(img, 8, 6, (5.6, 4.7, 3.1, 1.6), (trio(PLATE, "124"), trio(PLATE, "345"), trio(MACH, "KKK"), trio(MACH, "STU")))
     # Cutter in the bar, touching the bore.
     dots(img, MACH["Y"], (8, 3), (8, 4))
-    for x in (1, 14):
-        rect(img, x, 3, x, 10, MACH["G" if x == 1 else "g"])
-    rect(img, 1, 2, 14, 2, MACH["G"]) if False else None
-    for x in (2, 12):
-        rect(img, x, 10, x + 1, 10, MACH["L"])
+    # Bearing standard behind the casting, and the packing that holds it.
+    for x in (0, 13):
+        tube_v(img, MACH, x, 5, 10, "LMD")
+        rect(img, x, 5, x + 2, 5, MACH["H"])
+    rect(img, 4, 10, 5, 10, MACH["H"])
+    rect(img, 10, 10, 11, 10, MACH["L"])
     return img
 
 
@@ -1663,9 +1645,9 @@ PLANER_SIDE = machine(
     "kkkkHLLLLLLMkkkk",
     "kkkkLMMMMMMDkkkk",
     "kkkkLMDDDDMDkkkk",
-    "kkkkLMDkkLMDkkkk",
-    "kkkkLMDkkLMDkkkk",
-    "kkkkLMDkkLMDkkkk",
+    "kkk01111111112kk",
+    "kkk34444444445kk",
+    "kkk55555555556kk",
     "kkkkLMDkkLMDkkkk",
     "kkkkLMLLLLMDkkkk",
     "kkkkLMMMMMMDkkkk",
@@ -1711,16 +1693,13 @@ GRINDER_TABLE = ("SSSSSSSSSSSSSSST", "UVUVUVUVUVUVUVUV", "WWWWWWWWWWWWWWWX")
 
 def paint_grinder_front() -> Image.Image:
     img = machine(*["k" * 16] * 10, *GRINDER_TABLE, *BED)
-    # Cast hood over the back of the wheel, open towards the table.
-    ring(img, 8, 5.5, (6.1, 5.2), (trio(CAST_IRON, "HLM"), trio(MACH, "kkk")))
-    rect(img, 2, 8, 13, 9, MACH["k"])
-    ring(img, 8, 5.5, (4.7, 3.4, 1.9, 1.0), (trio(MACH, "ABC"), trio(MACH, "BBC"), trio(PLATE, "135"), trio(MACH, "SST")))
-    abrasive(img, (2, 0, 13, 10))
+    # Cast hood over the wheel, open towards the table.
+    disc(img, 8, 6.5, 6.6, lambda dx, dy, d: None if dy > 1 else MACH["J"] if d < 5.6 else MACH["H" if dx + dy < -4 else "L" if dx < 3 else "M"])
     for x in (1, 13):
         tube_v(img, MACH, x, 7, 9, "LD")
-    # Sparks where the wheel meets the work.
-    dots(img, FIRE["y"], (10, 9), (12, 9))
-    dots(img, FIRE["O"], (11, 8))
+    ring(img, 8, 6, (4.7, 3.4, 1.9, 1.0), (trio(MACH, "ABC"), trio(MACH, "BBC"), trio(PLATE, "135"), trio(MACH, "SST")))
+    abrasive(img, (2, 0, 13, 10))
+    img.paste(machine(*[GRINDER_TABLE[0]] * 16).crop((0, 0, 16, 1)), (0, 10))
     return img
 
 
@@ -1740,22 +1719,613 @@ def paint_grinder_side() -> Image.Image:
 
 
 def paint_grinder_top() -> Image.Image:
-    img = machine(*["TUUUUUUUUUUUUUUV"] * 16)
-    for y in (1, 4, 11, 14):
-        rect(img, 0, y, 15, y, MACH["V"])
-        rect(img, 0, y + 1, 15, y + 1, MACH["S"])
-    rect(img, 0, 0, 15, 0, MACH["S"])
-    rect(img, 0, 15, 15, 15, MACH["W"])
-    rect(img, 1, 5, 14, 10, MACH["k"])
-    tube_v(img, MACH, 7, 2, 13, "SV")
+    """Work table with two slots; the wheel and its hood stand across the middle."""
+    img = machine("SSSSSSSSSSSSSSST", *["TUUUUUUUUUUUUUUV"] * 14, "VWWWWWWWWWWWWWWX")
     for y in (2, 12):
-        rect(img, 6, y, 9, y + 1, MACH["L"])
-        rect(img, 6, y + 1, 9, y + 1, MACH["D"])
+        rect(img, 1, y, 14, y, STEEL["X"])
+        rect(img, 1, y + 1, 14, y + 1, STEEL["S"])
+    rect(img, 1, 5, 14, 10, MACH["J"])
+    rect(img, 1, 5, 14, 5, MACH["H"])
+    rect(img, 1, 5, 1, 10, MACH["L"])
+    rect(img, 14, 6, 14, 10, MACH["D"])
     tube_h(img, MACH, 3, 12, 6, "ABBC")
     abrasive(img, (3, 6, 12, 9))
-    rect(img, 2, 5, 13, 5, MACH["H"])
-    rect(img, 2, 10, 13, 10, MACH["D"])
+    # Spindle bearings before and behind.
+    for y in (3, 11):
+        rect(img, 6, y, 9, y, MACH["H"])
+        rect(img, 6, y + 1, 9, y + 1, MACH["M"])
+        dots(img, MACH["D"], (9, y), (9, y + 1))
+        dots(img, MACH["S"], (7, y))
     return img
+
+
+# ---------------------------------------------------------------------------
+# Items: palettes
+# ---------------------------------------------------------------------------
+
+# Black cast iron and bright machined steel, on the forge group's h/l/m/d keys.
+CAST_ITEM = {"k": K, **pal(w=(196, 200, 208), h=(146, 148, 157), l=(104, 106, 115), m=(74, 75, 84), d=(46, 46, 54), x=(20, 19, 23))}
+STEEL_ITEM = {"k": K, **pal(w=(255, 255, 255), h=(230, 238, 249), l=(180, 192, 211), m=(122, 134, 158), d=(72, 82, 106), x=(28, 31, 42))}
+# Cast iron with machined surfaces (S-W) or a sandy core skin (s e E).
+MACHINED = {**CAST_ITEM, **pal(S=(255, 255, 255), T=(226, 235, 247), U=(176, 189, 209), V=(118, 131, 156), W=(66, 76, 100),
+                               s=(184, 156, 114), e=(136, 110, 80), E=(62, 48, 40))}
+FITTING = {**IRON, **pal(Y=(255, 248, 204), y=(255, 232, 136), G=(224, 180, 68), g=(166, 120, 38), x=(106, 72, 24)),
+           **pal(W=(240, 252, 254), b=(186, 212, 220), J=(104, 134, 152), u=(132, 196, 236), v=(66, 138, 200), V=(36, 84, 142)),
+           **pal(f=(250, 246, 232), F=(214, 206, 184), t=(60, 52, 52), r=(214, 48, 36))}
+
+# ---------------------------------------------------------------------------
+# Items: raw materials and refractories
+# ---------------------------------------------------------------------------
+
+COKE = {"k": K, **pal(h=(224, 227, 233), l=(178, 182, 191), m=(132, 136, 147), d=(90, 93, 104), x=(46, 47, 56))}
+COKE_MAP = art(
+    "................",
+    "......hhll......",
+    "....hhlllxmm....",
+    "...hlxlllmmmm...",
+    "..hllllmmlmxmd..",
+    "..hlmmmmllmmmd..",
+    ".hlxmmlhlmmxmdd.",
+    ".hllmmhlxmmmmdd.",
+    ".hlmxmllmmmdmd..",
+    "..lmmmmmxmmmdd..",
+    "..hllxmmmmdmmdd.",
+    ".hlllmmdmxdmdd..",
+    ".lxmmmmddmmxd...",
+    "..mmmxdd.dddd...",
+    "...ddd....dd....",
+    "................",
+)
+
+RAW_SILICA = {"k": K, **pal(_1=(232, 230, 225), _2=(208, 205, 198), _3=(180, 177, 169), c=(158, 154, 146), d=(132, 128, 121), x=(255, 255, 255))}
+SILICA_BRICK = {"k": K, **pal(_1=(253, 243, 206), _2=(241, 225, 174), _3=(214, 194, 139), c=(196, 175, 120), d=(166, 145, 94), x=(255, 253, 238))}
+RAW_DOLOMITE = {"k": K, **pal(_1=(178, 175, 168), _2=(150, 147, 141), _3=(124, 121, 116), c=(108, 105, 101), d=(88, 85, 82), x=(100, 96, 92))}
+DOLOMITE_BRICK = {"k": K, **pal(_1=(242, 241, 237), _2=(216, 214, 209), _3=(186, 183, 178), c=(162, 159, 154), d=(134, 131, 127), x=(172, 168, 162))}
+
+
+def grained(palette: Palette, seed: str, count: int, *tones: RGBA) -> Image.Image:
+    """Brick item with single grains scattered over its faces."""
+    img = paint(palette, BRICK_ITEM)
+    px = img.load()
+    rng = Random(seed)
+    spots = [(x, y) for y in range(16) for x in range(16) if px[x, y][3] and px[x, y] != K]
+    for x, y in rng.sample(spots, count):
+        px[x, y] = tones[rng.randrange(len(tones))]
+    return img
+
+
+def paint_raw_dolomite_brick() -> Image.Image:
+    img = grained(RAW_DOLOMITE, "raw_dolomite", 14, RAW_DOLOMITE["3"], RAW_DOLOMITE["x"], RAW_DOLOMITE["1"])
+    # A crumbled corner and two crumbs beside the brick.
+    stamp(img, RAW_DOLOMITE, ("k1", ".k"), 0, 7)
+    img.putpixel((0, 7), CLEAR)
+    stamp(img, RAW_DOLOMITE, ("kkk", "k2k", "kkk"), 12, 12)
+    stamp(img, RAW_DOLOMITE, ("1",), 13, 13)
+    return img
+
+
+SPIEGEL = {**PIG_IRON, **pal(w=(255, 255, 255), y=(196, 216, 244), v=(134, 158, 200), x=(74, 92, 134))}
+SPIEGELEISEN = art(
+    "................",
+    "................",
+    ".....hhh........",
+    "...hhlllh..ww...",
+    "..hllmlllhwwyy..",
+    ".hllllllwwwyyx..",
+    ".hlmllhwwyyyvx..",
+    "..hllllwyyvxwyx.",
+    "..mlllwwvxwwyvx.",
+    ".hllmlwyxwwyyvd.",
+    ".hlllwwyxwyyvxd.",
+    ".mlmlwyvxwyvxwd.",
+    "..mmlyyxwwyvwd..",
+    "...dmvxdwyvxd...",
+    "....ddd..ddd....",
+    "................",
+)
+
+GLASSY_SLAG = {"k": K, **pal(_1=(160, 172, 156), _2=(116, 130, 115), _3=(84, 98, 87), _4=(59, 71, 65), _5=(39, 47, 45),
+                             w=(228, 240, 228), o=(42, 52, 48))}
+SLAG_LUMP = art(
+    "................",
+    ".....1122.......",
+    "...1111223......",
+    "..11w12223344...",
+    "..1w122o233344..",
+    ".11122221223344.",
+    ".12o22133223o45.",
+    ".12222w233333445",
+    ".122ow2233o3344.",
+    ".2231223333w445.",
+    "..23o233w334445.",
+    "..3233w33o4445..",
+    "...3333334o455..",
+    "....44o444555...",
+    "......4555......",
+    "................",
+)
+
+DAMP_SAND = {"k": K, **pal(_1=(122, 104, 88), _2=(90, 76, 66), _3=(66, 55, 50), _4=(44, 37, 36), c=(22, 20, 22), s=(166, 144, 118))}
+
+
+def paint_molding_sand() -> Image.Image:
+    heap = paint(DAMP_SAND, POWDER_HEAP)
+    stamp(heap, DAMP_SAND, ("s",), 5, 9)
+    for x, y in ((8, 8), (4, 11), (10, 10), (7, 12), (12, 12), (2, 13), (9, 13)):
+        dots(heap, DAMP_SAND["c"], (x, y))
+    dots(heap, DAMP_SAND["s"], (3, 12), (8, 10), (6, 13), (11, 13))
+    # Pressed lumps that hold together.
+    stamp(heap, DAMP_SAND, (".12", "123", "234"), 12, 12)
+    return outline(heap)
+
+
+# ---------------------------------------------------------------------------
+# Items: moulding
+# ---------------------------------------------------------------------------
+
+FLASK_ITEM = {**WOOD, **pal(_1=(128, 110, 94), _2=(104, 88, 76), _3=(60, 50, 45), x=(26, 21, 22), q=(136, 116, 98), X=(10, 9, 10))}
+MOLDING_FLASK = art(
+    "................",
+    "..HHHHHHHHHHHH..",
+    "..HLLLLLLLLLLM..",
+    "..HLDDDDDDDDLM..",
+    "..HLDDDDDDDDLM..",
+    ".HHL........LMH.",
+    ".HML........LMM.",
+    ".HML........LMM.",
+    ".MML........LMD.",
+    "..HL........LM..",
+    "..HHHHHHHHHHHM..",
+    "..HLLLLLLLLLLM..",
+    "..LLMMLLLLMLLM..",
+    "..LLLLLMMLLLMM..",
+    "..MMMMMMMMMMMD..",
+    "................",
+)
+SAND_MOLD = art(
+    "................",
+    "..HHHHHHHHHHHH..",
+    "..HLLLLLLLLLLM..",
+    "..HL21221222LM..",
+    "..HL1xxxx1XXLM..",
+    ".HHL2x333qXXLMH.",
+    ".HML2x333x3qLMM.",
+    ".HML1x333q12LMM.",
+    ".MML2qqqq122LMD.",
+    "..HL12212221LM..",
+    "..HHHHHHHHHHHM..",
+    "..HLLLLLLLLLLM..",
+    "..LLMMLLLLMLLM..",
+    "..LLLLLMMLLLMM..",
+    "..MMMMMMMMMMMD..",
+    "................",
+)
+WOODEN_PATTERN = art(
+    "................",
+    "......aap.......",
+    "......apr.......",
+    "......apr.......",
+    "....aaapraaa....",
+    "..aaqqrprrqqaa..",
+    ".aaqrrrprrrrqap.",
+    ".aqrrpaaapprrqp.",
+    ".aprrpppppprrqp.",
+    ".aapqrrrrrrqppq.",
+    ".paaapppppppqqr.",
+    ".rqpppppppqqqrr.",
+    "..rrqqqqqqqrrr..",
+    "....rrrrrrrr....",
+    "................",
+    "................",
+)
+
+# ---------------------------------------------------------------------------
+# Items: castings
+# ---------------------------------------------------------------------------
+
+CAST_IRON_POT = art(
+    "................",
+    "....hhhhhhhh....",
+    "..hhlxxxxxxmmm..",
+    "..mhhhhhhhhmmd..",
+    "....dmmmmmmd....",
+    "...hlllmmmmmd...",
+    "..hlllllmmmmmd..",
+    ".hlwlllmmmmmmdd.",
+    ".hlwllllmmmmmdd.",
+    ".hllllllmmmmmdd.",
+    ".lllllmmmmmmddd.",
+    "..mmmmmmmmmddd..",
+    "...mmmmmmdddd...",
+    "...lm..lm..md...",
+    "...md..md..dd...",
+    "................",
+)
+FIRE_GRATE = art(
+    "................",
+    ".hhhhhhhhhhhhhh.",
+    ".hllllllllllllm.",
+    ".hm.hm.hm.hm.hm.",
+    ".hm.hm.hm.hm.hm.",
+    ".hm.hm.hm.hm.hm.",
+    ".hm.hm.hm.hm.hm.",
+    ".hm.hm.hm.hm.hm.",
+    ".hm.hm.hm.hm.hm.",
+    ".hm.hm.hm.hm.hm.",
+    ".hm.hm.hm.hm.hm.",
+    ".hm.hm.hm.hm.hm.",
+    ".hllllllllllllm.",
+    ".mmmmmmmmmmmmmd.",
+    ".dddddddddddddd.",
+    "................",
+)
+
+
+def paint_gear_blank() -> Image.Image:
+    img = Image.new("RGBA", (16, 16), CLEAR)
+    c = CAST_ITEM
+    # The edge of the disc shows below its face.
+    disc(img, 8, 8.8, 6.3, lambda dx, dy, d: c["d"])
+    ring(img, 8, 7, (6.3, 5.3, 3.3, 2.4, 1.2), (trio(c, "hll"), trio(c, "mmm"), trio(c, "whl"), trio(c, "llm"), trio(c, "xxx")))
+    dots(img, c["l"], (4, 6), (10, 10), (11, 5))
+    dots(img, c["d"], (4, 9), (9, 3), (11, 8))
+    return outline(img)
+
+
+def paint_cut_gear() -> Image.Image:
+    img = Image.new("RGBA", (16, 16), CLEAR)
+    c = MACHINED
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            d = math.hypot(dx, dy)
+            turn = (math.atan2(dy, dx) / (2 * math.pi) * 8 + 0.5) % 1
+            if d <= 5.3 or (d <= 7.4 and 0.24 < turn < 0.76):
+                lean = (dx + dy) / (d or 1)
+                if d > 6.2:
+                    key = "T" if lean < 0.5 else "U"
+                elif d > 5.3:
+                    key = "U" if lean < 0.5 else "V"
+                elif d > 4.2:
+                    key = "h" if lean < -0.5 else "m" if lean > 0.6 else "l"
+                else:
+                    key = "m"
+                px[x, y] = c[key]
+    ring(img, 8, 8, (2.9, 2.1, 1.5), (trio(c, "TUV"), trio(c, "lmd"), trio(c, "xxx")))
+    return outline(img)
+
+
+def paint_mill_roll() -> Image.Image:
+    img = Image.new("RGBA", (16, 16), CLEAR)
+    tube_h(img, IRON, 1, 14, 6, "hlmd")
+    tube_h(img, IRON, 3, 12, 3, "hwhhllmmdd")
+    # Chilled working face between two shoulders.
+    for x in (3, 12):
+        tube_h(img, IRON, x, x, 3, "lhlllmmddd")
+    dots(img, IRON["d"], (2, 6), (2, 7), (2, 8), (13, 9))
+    dots(img, IRON["w"], (6, 5), (9, 4), (10, 4))
+    dots(img, IRON["h"], (5, 7), (8, 8), (10, 6))
+    return outline(img)
+
+
+ROUGH_CYLINDER = art(
+    "................",
+    "....hhhhhhhh....",
+    "..hhseeeeeeslh..",
+    ".hlseEEEEEEesll.",
+    ".hlseEEEEEEEelm.",
+    ".hllsseEEeeesmm.",
+    ".mmllllllllmmmd.",
+    "..dmmmmmmmmddd..",
+    "...hllllmmmmd...",
+    "...hlllmlmmmd...",
+    "...hllllmmmmd...",
+    "...hlmllmmdmd...",
+    ".hhllllllllmmmm.",
+    ".mmmmmmmmmmmddd.",
+    "..ddddddddddd...",
+    "................",
+)
+BORED_CYLINDER = art(
+    "................",
+    "....TTTTTTTT....",
+    "..TTWWWWWWWWUU..",
+    ".TUWVUTSSTUVWUU.",
+    ".TUWVUTSSSTUVUV.",
+    ".TUUVUTSSTUVUVV.",
+    ".mmUUUUUUUUVVmd.",
+    "..dmmmmmmmmddd..",
+    "...hllllmmmmd...",
+    "...hlllmlmmmd...",
+    "...hllllmmmmd...",
+    "...hlmllmmdmd...",
+    ".hhllllllllmmmm.",
+    ".mmmmmmmmmmmddd.",
+    "..ddddddddddd...",
+    "................",
+)
+
+FRAME_BODY = (
+    ".lmmmmmmmmmmmdd.",
+    ".ldhldhldhldmdd.",
+    ".ldhldhldhldmdd.",
+    ".ldmldmldmldmd..",
+    ".mmmmmmmmmmmdd..",
+    ".hlmd...hlmmdd..",
+    ".hlmd...hlmmd...",
+    ".hlmd...hlmmd...",
+    ".hllmd..hllmmd..",
+    ".mmddd..mmmddd..",
+    "................",
+)
+MACHINE_FRAME = art(
+    "................",
+    "................",
+    "....hhhhhhhhhhh.",
+    "...hlllmlllllmd.",
+    "..hhhhhhhhhhhmd.",
+    *FRAME_BODY,
+)
+# Two planed ways with the rough channel between them.
+MACHINED_FRAME = art(
+    "................",
+    "................",
+    "....SSSSSSSSSSS.",
+    "...dddddddddddV.",
+    "..SSSSSSSSSSSUV.",
+    ".UUUUUUUUUUUUVd.",
+    *FRAME_BODY[1:],
+)
+
+# ---------------------------------------------------------------------------
+# Items: furnace tools
+# ---------------------------------------------------------------------------
+
+RABBLE = art(
+    "................",
+    ".........hhl....",
+    ".........hlhll..",
+    ".........hlmhll.",
+    "........hlm.hlm.",
+    ".......hlm..hlm.",
+    "......hlm...hlm.",
+    ".....hlm....mmd.",
+    "....hlm.........",
+    "...hlm..........",
+    "..hlm...........",
+    ".hlm............",
+    ".lm.............",
+    "................",
+    "................",
+    "................",
+)
+SAMPLING_SPOON = art(
+    "................",
+    ".........hhhh...",
+    "........hdxxdl..",
+    "........hxxxxl..",
+    "........hdxxdl..",
+    "........lhhhlm..",
+    "........hllmm...",
+    ".......hlmdd....",
+    "......hl........",
+    ".....hl.........",
+    "....hl..........",
+    "...hl...........",
+    "..hl............",
+    ".hhl............",
+    ".hm.............",
+    "................",
+)
+
+# ---------------------------------------------------------------------------
+# Items: rolled sections, seen end-on with the length running away up and right
+# ---------------------------------------------------------------------------
+
+
+def extrude(palette: Palette, profile: tuple[str, ...], length: int, x0: int, y0: int, face: str = "h", top: str = "l",
+            side: str = "m", under: str = "d") -> Image.Image:
+    """Sweep a cross-section along (+1, -1); `#` is metal, any other letter overrides the colour of a top surface."""
+    img = Image.new("RGBA", (16, 16), CLEAR)
+    px = img.load()
+    solid = {(x, y) for y, line in enumerate(profile) for x, ch in enumerate(line) if ch != "."}
+    for t in range(length, -1, -1):
+        for x, y in sorted(solid):
+            ch = profile[y][x]
+            if t == 0:
+                key = face
+            elif (x, y - 1) not in solid:
+                key = top if ch == "#" else ch
+            elif (x + 1, y) not in solid:
+                key = side
+            else:
+                key = under
+            px[x0 + x + t, y0 + y - t] = palette[key]
+    return outline(img)
+
+
+def paint_angle_iron() -> Image.Image:
+    return extrude(STEEL_ITEM, ("##.....", "##.....", "##.....", "##.....", "##.....", "#######", "#######"), 7, 1, 8)
+
+
+def paint_i_beam() -> Image.Image:
+    return extrude(STEEL_ITEM, ("#######", "...#...", "...#...", "...#...", "...#...", "...#...", "#######"), 7, 1, 8)
+
+
+def paint_steel_rail() -> Image.Image:
+    return extrude(STEEL_ITEM, (".www.", ".###.", "..#..", "..#..", "..#..", "#####"), 9, 1, 9)
+
+
+# ---------------------------------------------------------------------------
+# Items: boiler fittings
+# ---------------------------------------------------------------------------
+
+SAFETY_VALVE = art(
+    "................",
+    "................",
+    ".hhhhhhhhhhhhhh.",
+    ".mmmmmmmmmmmmmd.",
+    ".yg..yGg...hl...",
+    ".yg..yGg..hllm..",
+    ".yg..yGg.hhlmmd.",
+    ".yg.yyGggxhlmmd.",
+    ".yyyYyGGggxmmdd.",
+    ".gGGYyGGggx.....",
+    "..ggYyGGggx.....",
+    "....yGGGgx......",
+    "...yyGGGggx.....",
+    "...GGGGgggx.....",
+    "....xxxxxx......",
+    "................",
+)
+WATER_GAUGE = art(
+    "................",
+    "......yGGg......",
+    ".....yYGGgx.....",
+    ".yGGGyYGGgx.....",
+    ".gggxyGGGgx.....",
+    "......WbbJ......",
+    "......WbbJ......",
+    "......WbbJ......",
+    "......WuuJ......",
+    "......WvvV......",
+    "......uvvV......",
+    ".....yYGGgx.....",
+    ".yGGGyYGGgx.....",
+    ".gggxyGGGgx.....",
+    "......gggx......",
+    "................",
+)
+
+
+def paint_pressure_gauge() -> Image.Image:
+    img = Image.new("RGBA", (16, 16), CLEAR)
+    f = FITTING
+    stamp(img, f, ("yGgx", "yGgx", "GGgx"), 6, 12)
+    ring(img, 8, 7, (6.4, 5.4, 4.5), (trio(f, "yGg"), trio(f, "xgG"), trio(f, "Fff")))
+    dots(img, f["t"], (4, 7), (5, 4), (8, 3), (10, 4), (11, 7), (5, 9), (10, 9))
+    # Needle and its hub.
+    dots(img, f["r"], (9, 6), (10, 5), (8, 6))
+    dots(img, f["t"], (7, 7), (8, 7))
+    dots(img, f["t"], (7, 10), (8, 10))
+    return outline(img)
+
+
+# ---------------------------------------------------------------------------
+# Items: precision parts
+# ---------------------------------------------------------------------------
+
+BUSHING = {**COPPER, **pal(w=(255, 214, 178), x=(112, 60, 36), X=(54, 27, 18))}
+TURNED_BUSHING = art(
+    "................",
+    "................",
+    "................",
+    "..wwwwwwwwwwww..",
+    ".whhwhhhhhhhhwh.",
+    ".hxxhhhhhhhhhhl.",
+    ".xXXxhhlllllllh.",
+    ".xXXxhllllllllh.",
+    ".xXXxhllllllllh.",
+    ".xXXxllllllllll.",
+    ".hxxlmmmmmmmmml.",
+    ".lhlmmmmmmmmmmm.",
+    "..dddddddddddd..",
+    "................",
+    "................",
+    "................",
+)
+CRUDE_SCREW = {**IRON, **pal(h=(188, 188, 190), l=(134, 136, 142), m=(94, 95, 103), d=(56, 58, 65), r=(150, 92, 60))}
+# Columns where the hand-filed thread stands up: the pitch wanders.
+CRUDE_CRESTS = {2, 3, 4, 7, 8, 10, 11, 12}
+
+
+def crude_lead_screw(u: int, v: int) -> str | None:
+    if abs(u) > 13:
+        return None
+    if abs(u) >= 11:
+        return "hlmmd"[v - 13] if 13 <= v <= 17 else None
+    x = (u + v) // 2
+    if x in CRUDE_CRESTS:
+        return "r" if x in (4, 10) and v == 15 else "hhlllmmd"[v - 11] if 11 <= v <= 18 else None
+    return "r" if x == 6 and v == 14 else "mmddd"[v - 13] if 13 <= v <= 17 else None
+
+
+def lead_screw(u: int, v: int) -> str | None:
+    if abs(u) > 13:
+        return None
+    if abs(u) >= 11:
+        return "hlmmd"[v - 13] if 13 <= v <= 17 else None
+    if (u + v) // 2 % 3 == 0 or (u + v + 2) // 2 % 3 == 0:
+        return "whhllmmd"[v - 11] if 11 <= v <= 18 else None
+    return "lmmdd"[v - 13] if 13 <= v <= 17 else None
+
+
+def precision_lead_screw(u: int, v: int) -> str | None:
+    if abs(u) > 13:
+        return None
+    if abs(u) >= 10:
+        return "whlmd"[v - 13] if 13 <= v <= 17 else None
+    if (u + v) // 2 % 2:
+        return "wwhhllmd"[v - 11] if 11 <= v <= 18 else None
+    return "lmmdd"[v - 13] if 13 <= v <= 17 else None
+
+
+def steel_shaft(u: int, v: int) -> str | None:
+    if 9 < abs(u) <= 13:
+        return "whlmd"[v - 13] if 13 <= v <= 17 else None
+    if abs(u) <= 9 and 11 <= v <= 19:
+        if -1 <= u <= 8 and 14 <= v <= 16:
+            return "xxd"[v - 14]
+        return "whhhllmmd"[v - 11]
+    return None
+
+
+HOUSING = art(
+    "................",
+    "....hhhhhhhh....",
+    "...hllllllmmm...",
+    "..hlllllllmmmm..",
+    "..hllllllllmmm..",
+    "..hllllllllmmm..",
+    ".whllllllllmmwm.",
+    ".dddddddddddddd.",
+    ".hhllllllllmmmm.",
+    "..hllllllllmmm..",
+    "..hlllllllmmmd..",
+    "..hlllllllmmmd..",
+    ".hhhlllllllmmmm.",
+    ".hwlllllllmmwmd.",
+    ".dddddddddddddd.",
+    "................",
+)
+
+
+def paint_bearing() -> Image.Image:
+    img = paint(CAST_ITEM, HOUSING)
+    s = STEEL_ITEM
+    ring(img, 8, 7.5, (4.9, 4.3, 3.0, 2.3), (trio(CAST_ITEM, "xxx"), trio(s, "whl"), trio(s, "dmh"), trio(s, "kkk")))
+    return outline(img)
+
+
+VALVE_GEAR = art(
+    "................",
+    "................",
+    "................",
+    "....wwwwwww.....",
+    "...whhhhhlm.....",
+    "..whhhhhlmm.....",
+    ".wwwwwwwmmm.hhh.",
+    ".whhhhhlmmmhl.m.",
+    ".whdxxdlmmmmm.m.",
+    ".whxxxxlmmm.mmd.",
+    ".whxxxllmm......",
+    ".whhhhhlm.......",
+    ".mmmmmmmm.......",
+    "................",
+    "................",
+    "................",
+)
 
 
 # ---------------------------------------------------------------------------
@@ -1879,13 +2449,57 @@ def machine_blocks() -> dict[str, Image.Image]:
     }
 
 
+def build_items() -> dict[str, Image.Image]:
+    return {
+        "coke": item(COKE, COKE_MAP),
+        "raw_silica_brick": grained(RAW_SILICA, "raw_silica", 16, RAW_SILICA["x"], RAW_SILICA["3"], (196, 200, 206, 255)),
+        "silica_brick": grained(SILICA_BRICK, "silica", 22, SILICA_BRICK["x"], (222, 200, 142, 255), SILICA_BRICK["1"]),
+        "raw_dolomite_brick": paint_raw_dolomite_brick(),
+        "dolomite_brick": grained(DOLOMITE_BRICK, "dolomite", 8, DOLOMITE_BRICK["x"], DOLOMITE_BRICK["1"]),
+        "spiegeleisen": item(SPIEGEL, SPIEGELEISEN),
+        "blast_furnace_slag": item(GLASSY_SLAG, SLAG_LUMP),
+        "molding_sand": paint_molding_sand(),
+        "molding_flask": item(FLASK_ITEM, MOLDING_FLASK),
+        "wooden_pattern": item(SPLIT_WOOD, WOODEN_PATTERN),
+        "sand_mold": item(FLASK_ITEM, SAND_MOLD),
+        "cast_iron_pot": item(CAST_ITEM, CAST_IRON_POT),
+        "fire_grate": item(CAST_ITEM, FIRE_GRATE),
+        "gear_blank": paint_gear_blank(),
+        "mill_roll": paint_mill_roll(),
+        "rough_cylinder": item(MACHINED, ROUGH_CYLINDER),
+        "machine_frame": item(CAST_ITEM, MACHINE_FRAME),
+        "rabble": item(IRON, RABBLE),
+        "sampling_spoon": item({**IRON, "x": (22, 22, 27, 255)}, SAMPLING_SPOON),
+        "angle_iron": paint_angle_iron(),
+        "i_beam": paint_i_beam(),
+        "steel_rail": paint_steel_rail(),
+        "safety_valve": item(FITTING, SAFETY_VALVE),
+        "pressure_gauge": paint_pressure_gauge(),
+        "water_gauge": item(FITTING, WATER_GAUGE),
+        "turned_bushing": item(BUSHING, TURNED_BUSHING),
+        "crude_lead_screw": diagonal(CRUDE_SCREW, crude_lead_screw),
+        "lead_screw": diagonal(IRON, lead_screw),
+        "precision_lead_screw": diagonal(STEEL_ITEM, precision_lead_screw),
+        "steel_shaft": diagonal(STEEL_ITEM, steel_shaft),
+        "bored_cylinder": item(MACHINED, BORED_CYLINDER),
+        "cut_gear": paint_cut_gear(),
+        "machined_frame": item(MACHINED, MACHINED_FRAME),
+        "bearing": paint_bearing(),
+        "valve_gear": item(STEEL_ITEM, VALVE_GEAR),
+    }
+
+
 def main() -> None:
-    furnaces, machines = furnace_blocks(), machine_blocks()
+    furnaces, machines, items = furnace_blocks(), machine_blocks(), build_items()
+    for name, img in items.items():
+        if img.size != (16, 16) or img.mode != "RGBA":
+            raise ValueError(f"{name}: not a 16x16 RGBA item texture")
+        save(img, ITEM / f"{name}.png")
     for name, img in {**furnaces, **machines}.items():
         if img.size != (16, 16) or img.mode != "RGBA" or img.getextrema()[3] != (255, 255):
             raise ValueError(f"{name}: not an opaque 16x16 RGBA block texture")
         save(img, BLOCK / f"{name}.png")
-    for suffix, group in (("", furnaces), ("_machines", machines)):
+    for suffix, group in (("", furnaces), ("_machines", machines), ("_items", items)):
         sheet = PREVIEW / f"atlas_ironworks{suffix}.png"
         save(atlas(list(group.items())), sheet)
         print(f"wrote {len(group)} textures; atlas {sheet.relative_to(ROOT).as_posix()}")
