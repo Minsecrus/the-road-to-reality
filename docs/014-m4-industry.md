@@ -590,3 +590,5 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 | 提示文字、笔记、化验 | 带成分的铁锭按住 Shift 看得到成分 |
 
 测试：`vanillaIngotsHaveCompositions`、`trimmingABarLaundersNothing`。
+
+**倒空的桶是空桶。** 030 记的"木桶把液体全倒进空的滤布架后桶里留 0.01 mB"的根因：物品组件 `trtr:fluid` 把水量和每种物质的量各自四舍五入，悬浮物、溶质进上去的那一点让记下的体积比舀起来的多（1000 mB 的浆液记成 1000.003～1000.02 mB），倒进同样 1000 mB 的空容器就剩一丝；剩的这一丝取整前有极少量溶质，被当成"有内容"。现在取整规则在 `process.ContainerRounding`：记下的体积不超过原来的（多的从水里扣），空不空按取整后的内容判断。测试：`LateChemRulesTest.aStoredBucketNeverHoldsMoreThanWasScooped`、`aFullBucketPoursOutCompletelyIntoAnEqualEmptyVessel`，游戏测试 `aPouredOutBucketIsEmpty`（去掉修复后这条测试在第一趟就失败：舀起 1000.0033 mB）。
