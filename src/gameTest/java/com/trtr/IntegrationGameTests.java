@@ -705,6 +705,149 @@ public class IntegrationGameTests {
         helper.succeed();
     }
 
+    /**
+     * 居民受污染和毒害：聚落所在区块污染超标，当天满意度 −20；一氧化碳对居民和对玩家一样先发暗再掉血；
+     * 站在没有烟囱的铅锅旁，铅负荷累积到阈值就迟缓，当天也按污染扣。
+     */
+    @GameTest(template = "empty")
+    public static void settlersSufferPollutionGasAndLeadFumes(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        int savedCiv = com.trtr.civ.Civilization.level(level);
+        BlockPos centre = helper.absolutePos(new BlockPos(4, 1, 4));
+        var chunk = new net.minecraft.world.level.ChunkPos(centre);
+        com.trtr.settler.Settlement settlement = com.trtr.settler.Settlements.found(level, centre, UUID.randomUUID());
+        settlement.setRadius(4);
+        com.trtr.settler.SettlerEntity settler = com.trtr.settler.Settlements.spawnSettler(level, settlement, centre);
+        try {
+            com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, 1);
+            com.trtr.environment.Pollution.clear(level, chunk);
+            // A roofed bed and bread in the store: fed and housed, so the numbers below are not clamped at zero.
+            var bed = Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.EAST);
+            helper.setBlock(new BlockPos(1, 1, 7), bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT));
+            helper.setBlock(new BlockPos(2, 1, 7), bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
+            helper.setBlock(new BlockPos(2, 3, 7), Blocks.OAK_PLANKS);
+            helper.setBlock(new BlockPos(0, 1, 0), Blocks.CHEST);
+            helper.setBlock(new BlockPos(1, 1, 0), com.trtr.settler.SettlerModule.STORAGE_FLAG.get());
+            ((net.minecraft.world.level.block.entity.ChestBlockEntity) helper.getBlockEntity(new BlockPos(0, 1, 0))).setItem(0, new ItemStack(Items.BREAD, 16));
+            // ---- pollution in the settlement's chunk
+            com.trtr.settler.Settlements.dailyUpdate(level, settlement);
+            int clean = settler.satisfaction();
+            helper.assertTrue(clean >= 40, "Fed and housed: " + clean);
+            com.trtr.environment.Pollution.addAirborne(level, centre, 4000, 400, 0, 0);
+            helper.assertTrue(!com.trtr.environment.Pollution.at(level, centre).clean(), "The chunk is polluted: " + com.trtr.environment.Pollution.at(level, centre));
+            com.trtr.settler.Settlements.dailyUpdate(level, settlement);
+            helper.assertTrue(settler.satisfaction() == clean - 20, "Pollution costs 20 points of satisfaction: " + clean + " → " + settler.satisfaction());
+            com.trtr.environment.Pollution.clear(level, chunk);
+            for (int dx = -6; dx <= 6; dx++) {
+                for (int dz = -6; dz <= 6; dz++) com.trtr.environment.Pollution.clear(level, new net.minecraft.world.level.ChunkPos(chunk.x + dx, chunk.z + dz));
+            }
+
+            // ---- carbon monoxide in a closed room
+            BlockPos room = new BlockPos(2, 1, 2);
+            for (BlockPos pos : BlockPos.betweenClosed(room.offset(-1, -1, -1), room.offset(1, 2, 1))) {
+                boolean inside = pos.getX() == room.getX() && pos.getZ() == room.getZ() && (pos.getY() == room.getY() || pos.getY() == room.getY() + 1);
+                helper.setBlock(pos, inside ? Blocks.AIR : Blocks.STONE);
+            }
+            Vec3 in = Vec3.atBottomCenterOf(helper.absolutePos(room));
+            settler.setPos(in.x, in.y, in.z);
+            float health = settler.getHealth();
+            settler.hazardSecond(level);
+            helper.assertTrue(settler.getHealth() == health && !settler.poisonedToday(), "Clean air does no harm");
+            com.trtr.fluid.Atmosphere.release(level, helper.absolutePos(room), TRTRSubstances.CARBON_MONOXIDE, 1.0);
+            double co = com.trtr.fluid.Atmosphere.concentration(level, BlockPos.containing(settler.getEyePosition()), TRTRSubstances.CARBON_MONOXIDE);
+            helper.assertTrue(co >= 0.08, "Carbon monoxide fills the room: " + co);
+            settler.invulnerableTime = 0;
+            settler.hazardSecond(level);
+            helper.assertTrue(settler.getHealth() < health && settler.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS) && settler.poisonedToday(),
+                    "The settler is poisoned like a player would be: " + settler.getHealth() + " of " + health);
+            com.trtr.fluid.Atmosphere.clear(level);
+            for (BlockPos pos : BlockPos.betweenClosed(room.offset(-1, 0, -1), room.offset(1, 2, 1))) helper.setBlock(pos, Blocks.AIR);
+
+            // ---- lead fumes from an unvented pan of molten lead
+            com.trtr.settler.Settlements.dailyUpdate(level, settlement);
+            helper.assertTrue(!settler.poisonedToday(), "A new day");
+            BlockPos fire = new BlockPos(6, 1, 6);
+            helper.setBlock(fire, Blocks.CAMPFIRE);
+            helper.setBlock(fire.above(), com.trtr.leadsilver.LeadSilverModule.LEAD_PAN.get());
+            com.trtr.leadsilver.LeadPanBlockEntity pan = helper.getBlockEntity(fire.above());
+            FakePlayer smelter = player(helper);
+            use(helper, smelter, new ItemStack(com.trtr.leadsilver.LeadSilverModule.LEAD_INGOT.get()), fire.above());
+            for (int i = 0; i < 60; i++) pan.stepSecond();
+            helper.assertTrue(pan.molten(), "Molten lead in the pan");
+            Vec3 beside = Vec3.atBottomCenterOf(helper.absolutePos(fire.offset(-1, 0, 0)));
+            settler.setPos(beside.x, beside.y, beside.z);
+            int seconds = 0;
+            while (!settler.poisonedToday() && seconds < 200) {
+                pan.stepSecond();
+                settler.hazardSecond(level);
+                seconds++;
+            }
+            helper.assertTrue(seconds > 30 && seconds < 200 && settler.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN),
+                    "Lead builds up to the threshold and slows the settler, after " + seconds + " s (load " + settler.leadLoad() + ")");
+            com.trtr.settler.Settlements.dailyUpdate(level, settlement);
+            helper.assertTrue(settler.satisfaction() == clean - 20, "A day in the fumes counts as pollution: " + settler.satisfaction());
+        } finally {
+            com.trtr.settler.Settlements.residents(level, settlement).forEach(com.trtr.settler.SettlerEntity::discard);
+            settler.discard();
+            com.trtr.settler.SettlementData.get(level).remove(settlement);
+            com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, savedCiv);
+            com.trtr.fluid.Atmosphere.clear(level);
+        }
+        helper.succeed();
+    }
+
+    /** 脚本的反应不只进坩埚：陶窑、石灰窑、柴堆的反应表各有登记口，设备的求解真的用上。 */
+    @GameTest(template = "empty")
+    public static void scriptReactionsReachKilnLimeKilnAndHeap(GameTestHelper helper) {
+        var api = com.trtr.compat.kubejs.ScriptApi.INSTANCE;
+        // Substances of this test only, so nothing else in the run is touched.
+        api.substance("trtr:integration_magnesite", "MgCO3");
+        api.substance("trtr:integration_magnesia", "MgO");
+        api.substance("trtr:integration_rhodochrosite", "MnCO3");
+        api.substance("trtr:integration_manganosite", "MnO");
+        api.substance("trtr:integration_tinder", "C2H4");
+        Substance magnesite = com.trtr.chem.ScriptChemistry.require("integration_magnesite");
+        Substance magnesia = com.trtr.chem.ScriptChemistry.require("integration_magnesia");
+        Substance rhodochrosite = com.trtr.chem.ScriptChemistry.require("integration_rhodochrosite");
+        Substance manganosite = com.trtr.chem.ScriptChemistry.require("integration_manganosite");
+        Substance tinder = com.trtr.chem.ScriptChemistry.require("integration_tinder");
+
+        // Kiln: the reaction joins the table, the kiln's solver uses it, and so does the ore-roasting path.
+        Mixture kilnCharge = mix(magnesite, 2, TRTRSubstances.SILICA, 1);
+        helper.assertTrue(com.trtr.process.KilnRules.fire(kilnCharge, 1100).amountOf(magnesite) == 2, "Before the script the kiln leaves it alone");
+        int kilnBefore = com.trtr.process.KilnRules.reactions().size();
+        var calcination = api.kilnReaction("integration_magnesite_calcination", java.util.Map.of("trtr:integration_magnesite", 1),
+                java.util.Map.of("trtr:integration_magnesia", 1, "trtr:carbon_dioxide", 1), 900, 0);
+        helper.assertTrue(com.trtr.process.KilnRules.reactions().size() == kilnBefore + 1
+                && com.trtr.process.KilnRules.reactions().getLast() == calcination, "Appended to the kiln's table");
+        helper.assertTrue(com.trtr.process.KilnRules.fire(kilnCharge, 800).amountOf(magnesite) == 2, "Too cool: nothing");
+        helper.assertTrue(near(com.trtr.process.KilnRules.fire(kilnCharge, 1100).amountOf(magnesia), 2, 1e-9), "At heat the kiln calcines it");
+        helper.assertTrue(near(com.trtr.process.BronzeSmelting.roast(kilnCharge, 1100).amountOf(magnesia), 2, 1e-9), "Ore roasting in the kiln uses it too");
+        helper.assertTrue(com.trtr.compat.recipes.PureProcesses.reactionSites().get("kiln").contains(calcination), "The viewer lists the kiln as its site");
+
+        // Lime kiln.
+        Mixture stone = mix(rhodochrosite, 3);
+        helper.assertTrue(com.trtr.process.LimeRules.calcine(stone, 1300).amountOf(rhodochrosite) == 3, "Not before the script");
+        var limeReaction = api.limeKilnReaction("integration_rhodochrosite_calcination", java.util.Map.of("trtr:integration_rhodochrosite", 1),
+                java.util.Map.of("trtr:integration_manganosite", 1, "trtr:carbon_dioxide", 1), 1000, 0);
+        helper.assertTrue(near(com.trtr.process.LimeRules.calcine(stone, 1300).amountOf(manganosite), 3, 1e-9), "The lime kiln burns it");
+        helper.assertTrue(near(com.trtr.process.LimeRules.calcine(com.trtr.process.LimeRules.limestone(), 1300).amountOf(TRTRSubstances.CALCIUM_OXIDE),
+                com.trtr.process.LimeRules.quicklime().amountOf(TRTRSubstances.CALCIUM_OXIDE), 1e-9), "Limestone burns as before");
+        helper.assertTrue(com.trtr.compat.recipes.PureProcesses.reactionSites().get("lime_kiln").contains(limeReaction), "Listed at the lime kiln");
+
+        // Charcoal heap: a scripted fuel burns in the air that leaks in, after wood and charcoal.
+        var burn = api.heapReaction("integration_tinder_burning", java.util.Map.of("trtr:integration_tinder", 1, "trtr:oxygen", 3),
+                java.util.Map.of("trtr:carbon_dioxide", 2, "trtr:water", 2), 500, 0);
+        helper.assertTrue(com.trtr.process.CharcoalHeap.reactions().getLast() == burn, "Appended to the heap's table");
+        Mixture smouldered = com.trtr.process.CharcoalHeap.burnStep(mix(tinder, 5), 0);
+        helper.assertTrue(near(smouldered.amountOf(tinder), 5 - com.trtr.process.CharcoalHeap.oxygenPerStep(0) / 3, 1e-9),
+                "The leak of air burns a third of its moles of tinder: " + smouldered.amountOf(tinder));
+        Mixture wood = com.trtr.process.CharcoalHeap.burnStep(com.trtr.process.CharcoalHeap.fresh(), 0);
+        helper.assertTrue(wood.amountOf(TRTRSubstances.CELLULOSE) < com.trtr.process.CharcoalHeap.CELLULOSE_MOL, "A wood heap smoulders as before");
+        helper.succeed();
+    }
+
     // ---- stand-ins retired
 
     /** 副产焦炉的焦油 → 煤沥青 → 生阳极 → 碳阳极；焦炭是炼铁模块的焦炭。替身物品不再登记。 */

@@ -91,6 +91,10 @@ public class SettlerEntity extends PathfinderMob {
     private int workDays;
     private boolean workedToday;
     private boolean attackedToday;
+    /** 今天吸过毒气或铅烟出了症状：当天的满意度按"污染"扣。 */
+    private boolean poisonedToday;
+    /** 铅的慢性负荷（process.ChronicLoad，与玩家同一套数）。 */
+    private double leadLoad;
     private boolean paid = true;
     private int civLevel = 1;
     private int selectedOffer;
@@ -196,6 +200,45 @@ public class SettlerEntity extends PathfinderMob {
         return attackedToday;
     }
 
+    public boolean poisonedToday() {
+        return poisonedToday;
+    }
+
+    public double leadLoad() {
+        return leadLoad;
+    }
+
+    /**
+     * 一秒的毒害（docs/021 污染；docs/016 危险物）：居民和玩家吸的是同一口气。
+     * 毒气走 fluid.Atmosphere 的毒性结算（CO 发暗、掉血，SO₂、Cl₂ 同理），井下缺氧按 mineworks.MineAtmosphere 的含氧量；
+     * 铅烟按 leadsilver.Fumes 的暴露量累积，过阈值就迟缓。各自受原来的游戏规则控制。测试直接调用。
+     */
+    public void hazardSecond(ServerLevel server) {
+        if (server.getGameRules().getBoolean(com.trtr.fluid.FluidModule.RULE_GAS_HAZARDS)) {
+            if (com.trtr.fluid.Atmosphere.hasGas(server) && com.trtr.fluid.Atmosphere.afflict(server, this) > 0) {
+                poisonedToday = true;
+            }
+            if (com.trtr.mineworks.MineAtmosphere.oxygenAt(server, BlockPos.containing(getEyePosition())) < com.trtr.process.MineAir.OUT_OXYGEN) {
+                hurt(server.damageSources().inWall(), 1.0F);
+                poisonedToday = true;
+            }
+        }
+        var rule = com.trtr.civ.CivModule.chronicPoisonRule();
+        if (rule != null && !server.getGameRules().getBoolean(rule)) {
+            leadLoad = 0;
+            return;
+        }
+        var lead = com.trtr.process.ChronicLoad.Kind.LEAD;
+        double exposure = com.trtr.leadsilver.Fumes.exposure(server, blockPosition(), lead);
+        if (exposure > 0) leadLoad = com.trtr.process.ChronicLoad.add(lead, leadLoad, exposure);
+        if (leadLoad <= 0) return;
+        if (com.trtr.process.ChronicLoad.symptomatic(lead, leadLoad)) {
+            addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
+            poisonedToday = true;
+        }
+        leadLoad = com.trtr.process.ChronicLoad.decay(lead, leadLoad);
+    }
+
     /** 一天结束：记下吃没吃上、满意度，熟练度加一天。返回是否该离开了。 */
     boolean endDay(int civLevel, SettlerRules.Needs needs, int moralePenalty, boolean paid) {
         this.civLevel = civLevel;
@@ -206,6 +249,7 @@ public class SettlerEntity extends PathfinderMob {
         if (workedToday) workDays++;
         workedToday = false;
         attackedToday = false;
+        poisonedToday = false;
         return SettlerRules.leaves(hungryDays, unhappyDays);
     }
 
@@ -408,6 +452,9 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     protected void customServerAiStep() {
         super.customServerAiStep();
+        if (tickCount % 20 == 0 && level() instanceof ServerLevel air && !isTrader()) {
+            hazardSecond(air);
+        }
         if (tickCount % 100 != 0 || !(level() instanceof ServerLevel server)) return;
         if (isTrader() && Settlements.day(server) > departDay) {
             discard();
@@ -487,6 +534,8 @@ public class SettlerEntity extends PathfinderMob {
         tag.putInt("work_days", workDays);
         tag.putBoolean("worked_today", workedToday);
         tag.putBoolean("attacked_today", attackedToday);
+        tag.putBoolean("poisoned_today", poisonedToday);
+        tag.putDouble("lead_load", leadLoad);
         tag.putBoolean("paid", paid);
         tag.putInt("civ_level", civLevel);
         if (isTrader()) {
@@ -521,6 +570,8 @@ public class SettlerEntity extends PathfinderMob {
         workDays = tag.getInt("work_days");
         workedToday = tag.getBoolean("worked_today");
         attackedToday = tag.getBoolean("attacked_today");
+        poisonedToday = tag.getBoolean("poisoned_today");
+        leadLoad = tag.getDouble("lead_load");
         paid = !tag.contains("paid") || tag.getBoolean("paid");
         civLevel = tag.contains("civ_level") ? tag.getInt("civ_level") : 1;
         offers.clear();

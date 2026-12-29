@@ -354,10 +354,11 @@ public final class PureProcesses {
     /** 发生地 → 该设备实际求解用的反应表。坩埚取运行时的表（模块可能已经往里插了反应）。 */
     public static Map<String, List<Reaction>> reactionSites() {
         Map<String, List<Reaction>> sites = new LinkedHashMap<>();
-        sites.put("charcoal_heap", new ArrayList<>(TRTRReactions.heapRegistry().all()));
-        sites.put("kiln", new ArrayList<>(TRTRReactions.kilnRegistry().all()));
+        // 柴堆、陶窑、石灰窑也取运行时的表：脚本可能往里加了反应。
+        sites.put("charcoal_heap", new ArrayList<>(com.trtr.process.CharcoalHeap.reactions()));
+        sites.put("kiln", new ArrayList<>(com.trtr.process.KilnRules.reactions()));
         sites.put("crucible", Crucible.reactions().all());
-        sites.put("lime_kiln", LimeChemistry.limeKilnRegistry().all());
+        sites.put("lime_kiln", com.trtr.process.LimeRules.kilnReactions());
         sites.put("glass_furnace", LimeChemistry.glassRegistry().all());
         // 下面三处的反应表是各自规则类的私有字段，这里按规则类的用法补上发生地。
         sites.get("kiln").add(BronzeReactions.TENNANTITE_ROASTING);

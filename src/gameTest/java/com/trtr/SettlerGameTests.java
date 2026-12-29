@@ -130,6 +130,8 @@ public class SettlerGameTests {
         ServerLevel level = helper.getLevel();
         Settlement settlement = Settlements.found(level, helper.absolutePos(CENTER), owner.getUUID());
         settlement.setRadius(4);
+        // Pollution counts against the settlers' mood: start from clean air, whatever a test next door has emitted.
+        com.trtr.environment.Pollution.clear(level, new net.minecraft.world.level.ChunkPos(helper.absolutePos(CENTER)));
         // Founding scans the default 32-block radius, which reaches the storage flags of tests running next door.
         BlockPos origin = helper.absolutePos(CENTER);
         for (BlockPos flag : java.util.List.copyOf(settlement.storageFlags())) {

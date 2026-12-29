@@ -16,7 +16,7 @@
 - [x] 地质的矿石方块接入选矿的 `trtr:ore_chunks` 标签与解离粒度；煤层方块加入 `trtr:firedamp_source`。——见下面"直接加标签会让看断口被抢走"那一项；煤层井巷模块已加进标签（同一条测试里核对）。
 - [x] `TRTRItems.isKnife` 认铁刀、钢刀。——认锻造模块的 `iron_knife`（钢刀是同一件物品）（`ironAndSteelKnivesAreKnives`）。
 - [x] 坩埚炉炉况文字对青铜、铅、锡用对应的成色描述。——铜基熔体用 `CopperAlloy.appearance`（青铜按含锡量），别的金属报"某某液约 N 锭"（`furnaceStatusNamesTheMeltThatIsInIt`）。
-- [ ] KubeJS 脚本的反应只进坩埚；陶窑、石灰窑、柴堆的反应表加登记口。
+- [x] KubeJS 脚本的反应只进坩埚；陶窑、石灰窑、柴堆的反应表加登记口。——`TRTR.kilnReaction / limeKilnReaction / heapReaction`（及 `addTo…`），接到 `KilnRules`、`BronzeSmelting`、`LimeRules`、`CharcoalHeap` 新增的登记口；查看器的发生地也取运行时的表（`scriptReactionsReachKilnLimeKilnAndHeap`）。
 
 ## 统一重复物
 
@@ -46,7 +46,7 @@
 - [x] 电镀组件 `trtr:plating` 接入流体容器的腐蚀判定。——铁槽、铅槽带着镀层放下和拆起；镀层挡得住的内容物不腐蚀，挡不住的先吃掉镀层（`platedTanksResistWhatTheCoatResists`）。
 - [ ] 流体管道接入 synthesis、electric、ironworks 的设备（现在多靠手持容器）。
 - [ ] 转炉接受冷生铁重熔；蒸汽机的调速器与自动给水。
-- [ ] 移民：补矿工、锻工、石匠等职业；污染进入满意度（`Pollution.at`）；一氧化碳与铅烟对居民生效（`Toxicity`、`MineAtmosphere`）。
+- [ ] 移民：补矿工、锻工、石匠等职业；污染进入满意度（`Pollution.at`）；一氧化碳与铅烟对居民生效（`Toxicity`、`MineAtmosphere`）。——后两条已做：聚落中心区块污染超标当天 −20；居民每秒走 `Atmosphere.afflict`（CO、SO₂、Cl₂）、井下缺氧、`Fumes.exposure` 的铅负荷，出症状当天也按污染扣（`settlersSufferPollutionGasAndLeadFumes`）。新职业没做：每个职业是一整套找料、干活、交货的行为，不是接线，留给移民模块。
 - [x] 地质的 `trtr:ore_chunk` 接入选矿标签 `trtr:ore_chunks`：直接加标签会让“看断口”被敲碎动作抢走，需要先区分潜行。——`DressingEvents.hammer` 潜行时让开；`ore_chunk`、粗铁、粗金进了标签，颚式破碎机和石碾都收（`geologyOreChunksEnterTheDressingChainAndSneakStillAssays`）。
 - [x] `lime_slaking` 在石灰模块与流体模块各定义了一次，条件不同，合并成一条。——只留 `LimeChemistry.LIME_SLAKING`（<700 K），水溶液注册表登记的是同一个对象（`limeSlakingIsOneReaction`）。
 - [x] 进度树：页五以后各节点逐页核对是否有模块调用 `Milestones.award`（synthesis、electric 报告未加）。——`integration.ProgressLinks` 补了 29 个（`advancementPagesFiveToEightAreAwarded`）：

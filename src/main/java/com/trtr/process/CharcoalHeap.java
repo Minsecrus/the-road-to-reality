@@ -20,6 +20,16 @@ public final class CharcoalHeap {
 
     private static final ReactionRegistry BURNING = TRTRReactions.heapRegistry();
 
+    /** 扩展点（脚本）：往柴堆闷烧的反应表末尾加一条反应。 */
+    public static synchronized void registerReaction(com.trtr.chem.Reaction reaction) {
+        BURNING.register(reaction);
+    }
+
+    /** 柴堆闷烧此刻实际求解用的反应表。 */
+    public static java.util.List<com.trtr.chem.Reaction> reactions() {
+        return BURNING.all();
+    }
+
     public static Mixture fresh() {
         return Mixture.of(HEAP_TEMPERATURE_K, TRTRSubstances.CELLULOSE, CELLULOSE_MOL);
     }

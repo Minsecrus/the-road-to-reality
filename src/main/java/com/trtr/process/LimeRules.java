@@ -62,6 +62,16 @@ public final class LimeRules {
         return calcine(limestone(), 1300).atTemperature(Heat.AMBIENT_K);
     }
 
+    /** 扩展点（脚本）：往石灰窑的反应表末尾加一条反应。 */
+    public static synchronized void registerKilnReaction(com.trtr.chem.Reaction reaction) {
+        KILN.register(reaction);
+    }
+
+    /** 石灰窑此刻实际求解用的反应表。 */
+    public static java.util.List<com.trtr.chem.Reaction> kilnReactions() {
+        return KILN.all();
+    }
+
     /** 窑温下的稳态成分，气体已排走。 */
     public static Mixture calcine(Mixture stone, double temperatureK) {
         return KILN.settle(stone.atTemperature(temperatureK)).withoutGases();
