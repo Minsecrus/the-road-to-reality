@@ -1,0 +1,112 @@
+package com.trtr.power;
+
+import com.trtr.process.MechanicalPower;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
+
+/**
+ * 链泵（docs/018 负载）：每 8 格扬程 200 W，满速每秒 100 mB。
+ * 从泵的正下方往下找水面（中间只能是空气、链条之类不挡路的东西），攒够一桶（1000 mB）
+ * 就把那一格水源搬到泵的出水口（FACING 一侧）。流体系统落地前，水以整格为单位搬运。
+ */
+public class ChainPumpBlockEntity extends MechanicalBlockEntity {
+    public static final int MAX_DEPTH = 64;
+    public static final int BUCKET_MB = 1000;
+
+    private double collected;
+
+    public ChainPumpBlockEntity(BlockPos pos, BlockState state) {
+        super(PowerModule.CHAIN_PUMP_ENTITY.get(), pos, state);
+    }
+
+    @Override
+    public boolean connects(net.minecraft.core.Direction side, MechanicalBlockEntity other) {
+        return super.connects(side, other) && !other.isReciprocating();
+    }
+
+    /** 已经提上来、还没凑满一格的水，mB。 */
+    public double collectedMb() {
+        return collected;
+    }
+
+    /** 下方最近的水源格；被挡住或太深返回 null。 */
+    public BlockPos intake() {
+        if (level == null) return null;
+        BlockPos.MutableBlockPos cursor = worldPosition.mutable();
+        for (int depth = 1; depth <= MAX_DEPTH; depth++) {
+            cursor.move(0, -1, 0);
+            if (!level.isLoaded(cursor)) return null;
+            FluidState fluid = level.getFluidState(cursor);
+            if (fluid.is(FluidTags.WATER)) {
+                return fluid.isSource() ? cursor.immutable() : null;
+            }
+            if (!level.getBlockState(cursor).getCollisionShape(level, cursor).isEmpty()) return null;
+        }
+        return null;
+    }
+
+    /** 扬程：泵到水面的格数。 */
+    public int head() {
+        BlockPos intake = intake();
+        return intake == null ? 0 : worldPosition.getY() - intake.getY();
+    }
+
+    private BlockPos outlet() {
+        return worldPosition.relative(getBlockState().getValue(MachineBlock.FACING));
+    }
+
+    private boolean outletFree() {
+        BlockPos outlet = outlet();
+        if (!level.isLoaded(outlet)) return false;
+        BlockState state = level.getBlockState(outlet);
+        return !level.getFluidState(outlet).isSource() && (state.isAir() || state.canBeReplaced());
+    }
+
+    @Override
+    public double demandWatts() {
+        return level != null && outletFree() ? MechanicalPower.pump(head()) : 0;
+    }
+
+    @Override
+    protected void work(double ratio) {
+        if (ratio <= 0) return;
+        BlockPos intake = intake();
+        if (intake == null || !outletFree()) return;
+        collected += MechanicalPower.PUMP_MB_PER_SECOND * ratio;
+        if (collected >= BUCKET_MB) {
+            collected -= BUCKET_MB;
+            level.setBlock(intake, Blocks.AIR.defaultBlockState(), 3);
+            level.setBlock(outlet(), Blocks.WATER.defaultBlockState(), 3);
+            level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.0F);
+        }
+        setChanged();
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        int head = head();
+        player.displayClientMessage(head == 0 ? Component.translatable("message.trtr.pump_no_water")
+                : Component.translatable("message.trtr.pump_status", head, watts(MechanicalPower.pump(head)), status()), true);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putDouble("collected", collected);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        collected = tag.getDouble("collected");
+    }
+}

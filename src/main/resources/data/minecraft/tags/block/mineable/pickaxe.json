@@ -11,6 +11,8 @@
     "trtr:forge_hearth",
     "trtr:stone_anvil",
     "trtr:iron_anvil",
-    "trtr:quench_oil"
+    "trtr:quench_oil",
+    "trtr:iron_shaft",
+    "trtr:millstone"
   ]
 }

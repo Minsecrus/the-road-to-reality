@@ -100,7 +100,7 @@ public final class RockBreakModule {
     public static final DeferredItem<Item> STONE_BLANK = TRTRItems.ITEMS.registerItem("stone_blank", Item::new);
     public static final DeferredItem<Item> SQUARED_STONE = TRTRItems.ITEMS.registerItem("squared_stone", Item::new);
     public static final DeferredItem<Item> CUT_STONE_SLAB = TRTRItems.ITEMS.registerItem("cut_stone_slab", Item::new);
-    public static final DeferredItem<Item> MILLSTONE = TRTRItems.ITEMS.registerItem("millstone", Item::new,
+    public static final DeferredItem<Item> MILLSTONE = TRTRItems.ITEMS.registerItem("millstone_wheel", Item::new,
             new Item.Properties().stacksTo(16));
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ChiselRecipe>> CHISELLING =

@@ -21,10 +21,10 @@ def chiselling(name, stone, count=1, yields=1):
 
 chiselling('squared_stone', 'stone_blank')
 chiselling('cut_stone_slab', 'squared_stone', yields=2)
-chiselling('millstone', 'stone_blank', count=2)
+chiselling('millstone_wheel', 'stone_blank', count=2)
 
 # ---- item models
-for name in ['wooden_wedge', 'black_powder', 'fuse', 'stone_blank', 'squared_stone', 'cut_stone_slab', 'millstone']:
+for name in ['wooden_wedge', 'black_powder', 'fuse', 'stone_blank', 'squared_stone', 'cut_stone_slab', 'millstone_wheel']:
     item_model(name)
 item_model('creative_rock_drill', parent='minecraft:item/handheld')
 
@@ -112,7 +112,7 @@ lang({
     'item.trtr.stone_blank': ('石坯', 'Stone Blank'),
     'item.trtr.squared_stone': ('方石', 'Squared Stone'),
     'item.trtr.cut_stone_slab': ('石板', 'Cut Stone Slab'),
-    'item.trtr.millstone': ('磨盘', 'Millstone'),
+    'item.trtr.millstone_wheel': ('磨石', 'Millstone Wheel'),
     'message.trtr.wedge_needs_crack': ('岩石还没有裂纹，木楔打不进去', 'No crack yet for the wedge to bite into'),
     'message.trtr.wedge_already': ('裂纹里已经有一根木楔，浇水让它膨胀', 'A wedge is already in the crack. Wet it'),
     'message.trtr.drill_hole_empty': ('炮眼里还没有药', 'The hole holds no powder yet'),

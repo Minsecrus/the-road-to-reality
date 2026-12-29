@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/chain_pump_top",
+    "side": "trtr:block/chain_pump_side",
+    "front": "trtr:block/chain_pump_front"
+  }
+}

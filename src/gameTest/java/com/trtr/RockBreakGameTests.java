@@ -245,7 +245,7 @@ public class RockBreakGameTests {
                 "Wedges do nothing on stone");
 
         var recipes = helper.getLevel().getRecipeManager();
-        for (String id : new String[] {"squared_stone", "cut_stone_slab", "millstone"}) {
+        for (String id : new String[] {"squared_stone", "cut_stone_slab", "millstone_wheel"}) {
             var recipe = recipes.byKey(ResourceLocation.fromNamespaceAndPath(TRTR.MODID, id));
             helper.assertTrue(recipe.isPresent() && recipe.get().value() instanceof ChiselRecipe, "Chisel recipe " + id + " is loaded");
         }

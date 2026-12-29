@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=z": {
+      "model": "trtr:block/undershot_wheel"
+    },
+    "axis=x": {
+      "model": "trtr:block/undershot_wheel",
+      "y": 90
+    }
+  }
+}

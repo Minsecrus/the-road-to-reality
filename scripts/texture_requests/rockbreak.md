@@ -26,4 +26,4 @@
 | `trtr:item/stone_blank` | 石坯：沿层理劈下的不规整厚石板，边缘毛糙，灰黄色 |
 | `trtr:item/squared_stone` | 方石：凿平六面的长方石块，棱角分明，表面有细密凿痕 |
 | `trtr:item/cut_stone_slab` | 石板：薄而平的方形石板，斜视可见厚度 |
-| `trtr:item/millstone` | 磨盘：圆形石盘，中心有方孔，盘面放射状凿槽 |
+| `trtr:item/millstone_wheel` | 磨盘：圆形石盘，中心有方孔，盘面放射状凿槽 |

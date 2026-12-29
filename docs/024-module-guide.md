@@ -46,6 +46,16 @@ public final class BronzeModule {
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 
+## 登记 id 之前
+
+各模块共用 `trtr` 命名空间，id 不能重复，重复会让整个模组加载失败。登记前先在集成分支上搜一遍：
+
+```
+git grep -n '"<id>"' feat/full-chain -- 'src/main/java'
+```
+
+通用名（`millstone`、`salt`、`barrel`、`flour`、`ochre` 这类）最容易撞。已有同名物品时直接引用对方的公共字段；对方还没合并时，起一个带本模块语义的名字。
+
 ## 不要做的事
 
 - 不改已有公共文件的既有逻辑、格式和顺序；不重排 import；不重命名已有 id。
