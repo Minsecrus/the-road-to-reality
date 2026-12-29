@@ -1,0 +1,391 @@
+package com.trtr.fluid;
+
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.WeakHashMap;
+
+import com.trtr.TRTR;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Substance;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.process.GasRules;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 空气里的气体（docs/018「气体」）。公共接口：
+ * <ul>
+ * <li>{@link #release} 在某处放出气体。放气点正上方有烟囱、旁边有气管或烟道时，气体先沿它们走：
+ * 烟道每格截下 25% 的粉尘升华物，遇到吸收塔就进塔，遇到储气柜就存进去，烟囱每格把到达地面的量减 15%。</li>
+ * <li>{@link #concentration} 某处某种气体的浓度 mol/格（纯气体常压为 40）。</li>
+ * </ul>
+ * 气体到了空气里：从出口洪泛，4096 格以内围得住就是密闭空间，气体留在里面按体积算浓度，
+ * 重气体（Cl2、CO2、SO2）每高一格减半；围不住就是露天，只在出口周围 4 格内有效，每秒散掉四分之一。
+ * 状态只在内存里，不存档；密闭空间每 5 秒重新洪泛一次，墙被打开后里面的气体散到露天。
+ */
+public final class Atmosphere {
+    /** 烟囱方块：与陶窑用的是同一个标签。 */
+    public static final TagKey<Block> CHIMNEY = TagKey.create(Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "chimney"));
+    public static final int RESCAN_TICKS = 100;
+    private static final int MAX_CONDUIT = 128;
+
+    private static final class Pocket {
+        LongOpenHashSet cells;
+        int minY;
+        int[] layers;
+        BlockPos seed;
+        long scannedAt;
+        Mixture gas = Mixture.empty(Heat.AMBIENT_K);
+
+        void adopt(LongOpenHashSet cells) {
+            this.cells = cells;
+            int low = Integer.MAX_VALUE;
+            int high = Integer.MIN_VALUE;
+            for (long cell : cells) {
+                int y = BlockPos.getY(cell);
+                low = Math.min(low, y);
+                high = Math.max(high, y);
+            }
+            minY = low;
+            layers = new int[high - low + 1];
+            for (long cell : cells) {
+                layers[BlockPos.getY(cell) - low]++;
+            }
+        }
+    }
+
+    private static final class Plume {
+        final BlockPos pos;
+        Mixture gas;
+
+        Plume(BlockPos pos, Mixture gas) {
+            this.pos = pos;
+            this.gas = gas;
+        }
+    }
+
+    private static final class Air {
+        final List<Pocket> pockets = new ArrayList<>();
+        final List<Plume> plumes = new ArrayList<>();
+    }
+
+    private static final Map<ServerLevel, Air> AIR = new WeakHashMap<>();
+
+    private static Air air(ServerLevel level) {
+        return AIR.computeIfAbsent(level, key -> new Air());
+    }
+
+    /** 在 pos 处放出 mol 的气体。pos 是放气的设备所在的格子（或它的出口）。 */
+    public static void release(ServerLevel level, BlockPos pos, Substance substance, double mol) {
+        if (mol > 0) {
+            release(level, pos, Mixture.of(Heat.AMBIENT_K, substance, mol));
+        }
+    }
+
+    /** 同上，一次放出一份混合气体。 */
+    public static void release(ServerLevel level, BlockPos pos, Mixture gas) {
+        if (gas.isEmpty()) {
+            return;
+        }
+        BlockPos start = conduitNear(level, pos);
+        if (start == null) {
+            emit(level, exitOf(level, pos), gas, 0);
+            return;
+        }
+        Set<BlockPos> visited = new HashSet<>();
+        visited.add(pos.immutable());
+        visited.add(start);
+        BlockPos current = start;
+        Mixture rest = gas;
+        int chimney = 0;
+        for (int i = 0; i < MAX_CONDUIT; i++) {
+            BlockState state = level.getBlockState(current);
+            boolean inChimney = state.is(CHIMNEY);
+            if (inChimney) {
+                chimney++;
+            } else if (level.getBlockEntity(current) instanceof FlueBlockEntity flue) {
+                rest = flue.pass(rest);
+            }
+            if (!inChimney) {
+                for (Direction direction : Direction.values()) {
+                    BlockPos side = current.relative(direction);
+                    if (visited.contains(side)) {
+                        continue;
+                    }
+                    BlockEntity entity = level.getBlockEntity(side);
+                    if (entity instanceof VesselBlockEntity vessel && vessel.kind().role() == VesselKind.Role.TOWER) {
+                        vessel.acceptGas(rest);
+                        return;
+                    }
+                    if (entity instanceof GasHolderBlockEntity holder && !holder.isDischarging()) {
+                        visited.add(side);
+                        rest = holder.accept(rest);
+                        if (rest.isEmpty()) {
+                            return;
+                        }
+                    }
+                }
+            }
+            BlockPos next = null;
+            BlockPos up = current.above();
+            if (!visited.contains(up) && (level.getBlockState(up).is(CHIMNEY) || isDuct(level.getBlockState(up)))) {
+                next = up;
+            } else if (!inChimney) {
+                for (Direction direction : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.DOWN}) {
+                    BlockPos side = current.relative(direction);
+                    if (!visited.contains(side) && isDuct(level.getBlockState(side))) {
+                        next = side;
+                        break;
+                    }
+                }
+            }
+            if (next == null) {
+                break;
+            }
+            visited.add(next);
+            current = next;
+        }
+        emit(level, level.getBlockState(current).is(CHIMNEY) ? current.above() : exitOf(level, current), rest, chimney);
+    }
+
+    private static boolean isDuct(BlockState state) {
+        return state.is(FluidModule.GAS_PIPE.get()) || state.is(FluidModule.FLUE.get());
+    }
+
+    /** 放气点接着的第一段气路：自己就是气路、正上方的烟囱或气路、四周和下方的气管烟道。 */
+    private static BlockPos conduitNear(ServerLevel level, BlockPos pos) {
+        if (isDuct(level.getBlockState(pos))) {
+            return pos.immutable();
+        }
+        BlockPos up = pos.above();
+        if (level.getBlockState(up).is(CHIMNEY) || isDuct(level.getBlockState(up))) {
+            return up;
+        }
+        for (Direction direction : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.DOWN}) {
+            BlockPos side = pos.relative(direction);
+            if (isDuct(level.getBlockState(side))) {
+                return side;
+            }
+        }
+        return null;
+    }
+
+    /** 气体能进的格子：空气和不挡路的东西（火把、草）；水、门、台阶、完整方块都算墙。 */
+    public static boolean passable(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        return state.isAir() || (state.getFluidState().isEmpty() && state.getCollisionShape(level, pos).isEmpty());
+    }
+
+    private static BlockPos exitOf(ServerLevel level, BlockPos pos) {
+        if (passable(level, pos)) {
+            return pos.immutable();
+        }
+        for (Direction direction : new Direction[] {Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.DOWN}) {
+            if (passable(level, pos.relative(direction))) {
+                return pos.relative(direction);
+            }
+        }
+        return pos.above();
+    }
+
+    /** 从 seed 洪泛；围得住返回空格集合，围不住（超过 4096 格、出了世界或已加载范围）返回 null。 */
+    private static LongOpenHashSet flood(ServerLevel level, BlockPos seed) {
+        if (!passable(level, seed)) {
+            return null;
+        }
+        LongOpenHashSet cells = new LongOpenHashSet();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        cells.add(seed.asLong());
+        queue.add(seed.immutable());
+        while (!queue.isEmpty()) {
+            BlockPos cell = queue.poll();
+            for (Direction direction : Direction.values()) {
+                BlockPos next = cell.relative(direction);
+                if (cells.contains(next.asLong())) {
+                    continue;
+                }
+                if (level.isOutsideBuildHeight(next) || !level.isLoaded(next)) {
+                    return null;
+                }
+                if (passable(level, next)) {
+                    if (cells.size() >= GasRules.ROOM_LIMIT) {
+                        return null;
+                    }
+                    cells.add(next.asLong());
+                    queue.add(next);
+                }
+            }
+        }
+        return cells;
+    }
+
+    private static Pocket pocketAt(Air air, BlockPos pos) {
+        long key = pos.asLong();
+        for (Pocket pocket : air.pockets) {
+            if (pocket.cells.contains(key)) {
+                return pocket;
+            }
+        }
+        return null;
+    }
+
+    private static void emit(ServerLevel level, BlockPos pos, Mixture gas, int chimneyHeight) {
+        Air air = air(level);
+        Pocket pocket = pocketAt(air, pos);
+        if (pocket == null) {
+            LongOpenHashSet cells = flood(level, pos);
+            if (cells != null) {
+                pocket = new Pocket();
+                pocket.adopt(cells);
+                pocket.seed = pos.immutable();
+                pocket.scannedAt = level.getGameTime();
+                air.pockets.add(pocket);
+            }
+        }
+        if (pocket != null) {
+            pocket.gas = pocket.gas.plusAll(gas);
+        } else {
+            air.plumes.add(new Plume(pos.immutable(), gas.scaled(GasRules.chimneyFactor(chimneyHeight))));
+        }
+    }
+
+    /** pos 处该气体的浓度 mol/格。 */
+    public static double concentration(ServerLevel level, BlockPos pos, Substance substance) {
+        Air air = AIR.get(level);
+        if (air == null) {
+            return 0;
+        }
+        double total = 0;
+        Pocket pocket = pocketAt(air, pos);
+        if (pocket != null) {
+            total += GasRules.roomConcentration(pocket.gas.amountOf(substance), pocket.layers, pos.getY() - pocket.minY,
+                    GasRules.isHeavy(substance));
+        }
+        for (Plume plume : air.plumes) {
+            total += GasRules.plumeConcentration(plume.gas.amountOf(substance), Math.sqrt(plume.pos.distSqr(pos)));
+        }
+        return total;
+    }
+
+    /** pos 是否在一个存着气体的密闭空间里。 */
+    public static boolean inSealedPocket(ServerLevel level, BlockPos pos) {
+        Air air = AIR.get(level);
+        return air != null && pocketAt(air, pos) != null;
+    }
+
+    /** pos 所在的空间是否围得住（现算，不缓存）。 */
+    public static boolean isEnclosed(ServerLevel level, BlockPos pos) {
+        return flood(level, pos) != null;
+    }
+
+    /** 每秒一步：露天的散掉，密闭空间到时重新洪泛，对玩家结算毒性。 */
+    public static void step(ServerLevel level) {
+        Air air = AIR.get(level);
+        if (air == null) {
+            return;
+        }
+        for (Iterator<Plume> iterator = air.plumes.iterator(); iterator.hasNext();) {
+            Plume plume = iterator.next();
+            plume.gas = plume.gas.scaled(GasRules.PLUME_KEEP);
+            if (plume.gas.totalMoles() < 1e-3) {
+                iterator.remove();
+            }
+        }
+        List<Plume> escaped = new ArrayList<>();
+        for (Iterator<Pocket> iterator = air.pockets.iterator(); iterator.hasNext();) {
+            Pocket pocket = iterator.next();
+            if (pocket.gas.totalMoles() < 1e-6) {
+                iterator.remove();
+            } else if (level.getGameTime() - pocket.scannedAt >= RESCAN_TICKS) {
+                LongOpenHashSet cells = flood(level, pocket.seed);
+                if (cells == null) {
+                    escaped.add(new Plume(pocket.seed, pocket.gas));
+                    iterator.remove();
+                } else {
+                    pocket.adopt(cells);
+                    pocket.scannedAt = level.getGameTime();
+                }
+            }
+        }
+        air.plumes.addAll(escaped);
+        if (level.getGameRules().getBoolean(FluidModule.RULE_GAS_HAZARDS) && !(air.pockets.isEmpty() && air.plumes.isEmpty())) {
+            for (ServerPlayer player : level.players()) {
+                if (!player.isCreative() && !player.isSpectator()) {
+                    afflict(level, player);
+                }
+            }
+        }
+    }
+
+    /** 立刻重新洪泛全部密闭空间（墙刚被打开或补上时）。 */
+    public static void rescan(ServerLevel level) {
+        Air air = AIR.get(level);
+        if (air != null) {
+            air.pockets.forEach(pocket -> pocket.scannedAt = Long.MIN_VALUE / 2);
+            step(level);
+        }
+    }
+
+    /** 清空这个世界里的全部气体。 */
+    public static void clear(ServerLevel level) {
+        AIR.remove(level);
+    }
+
+    /**
+     * docs/016 危险物：CO 先发暗再伤害，没有提示；SO2 咳嗽、轻伤；Cl2 伤害更重。
+     * 每秒对每个非创造模式玩家调用一次；返回最重的一档（0 无事，1 有征兆，2 伤害）。
+     */
+    public static int afflict(ServerLevel level, ServerPlayer player) {
+        BlockPos head = BlockPos.containing(player.getEyePosition());
+        int worst = 0;
+        for (GasRules.Hazard hazard : GasRules.Hazard.values()) {
+            Substance substance = TRTRSubstances.byId(hazard.substanceId());
+            if (substance == null) {
+                continue;
+            }
+            int severity = hazard.level(concentration(level, head, substance));
+            if (severity == 0) {
+                continue;
+            }
+            worst = Math.max(worst, severity);
+            switch (hazard) {
+                case CARBON_MONOXIDE -> player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, true, false));
+                case SULFUR_DIOXIDE -> {
+                    level.playSound(null, player.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
+                    player.displayClientMessage(Component.translatable("message.trtr.gas_sulfur_dioxide"), true);
+                }
+                case CHLORINE -> {
+                    player.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, true, false));
+                    player.displayClientMessage(Component.translatable("message.trtr.gas_chlorine"), true);
+                }
+            }
+            if (severity >= 2) {
+                player.hurt(level.damageSources().magic(), hazard.damage());
+            }
+        }
+        return worst;
+    }
+
+    private Atmosphere() {}
+}
