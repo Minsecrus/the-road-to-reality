@@ -158,6 +158,8 @@ tag('block', 'mortar_bonded', ['trtr:silica_bricks', 'trtr:dolomite_bricks'])
 tag('block', 'chimney', ['trtr:silica_bricks', 'trtr:dolomite_bricks'])
 # the bell sits on the throat and touches the top of the cavity, so it has to count as an opening part too
 tag('block', 'furnace_opening', ['trtr:blast_tuyere', 'trtr:iron_tap_hole', 'trtr:slag_notch', 'trtr:charging_bell'])
+# a gas offtake beside the bell lies over the throat; gas pipes and flues let into a furnace count as openings
+tag('block', 'furnace_opening', ['trtr:gas_pipe', 'trtr:flue'])
 PRECISION = {1: ['turned_bushing', 'crude_lead_screw'], 2: ['bored_cylinder', 'lead_screw'],
              3: ['precision_lead_screw', 'steel_shaft', 'cut_gear', 'machined_frame'], 4: ['bearing', 'valve_gear']}
 for level in PRECISION:

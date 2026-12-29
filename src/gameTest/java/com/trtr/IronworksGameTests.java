@@ -439,6 +439,12 @@ public class IronworksGameTests {
         use(helper, player, ItemStack.EMPTY, first);
         helper.assertTrue(count(player, IronworksModule.PIG_IRON_INGOT.get()) == 0, "Too hot to lift yet");
 
+        // top gas: flared at the throat unless a gas main leads it away
+        helper.assertTrue(helper.getBlockState(BELL).getValue(FurnacePartBlock.LIT), "Uncollected top gas burns at the throat");
+        helper.setBlock(BELL.north(), FluidModule.GAS_PIPE.get());
+        helper.setBlock(BELL.north(2), FluidModule.GAS_HOLDER.get());
+        GasHolderBlockEntity holder = helper.getBlockEntity(BELL.north(2));
+
         // hot blast: a blower with two stoves, fed by the furnace's own top gas
         BlockPos blowerPos = TUYERE.east();
         PistonBlowerBlockEntity blower = place(helper, blowerPos, facing(IronworksModule.PISTON_BLOWER.get(), Direction.WEST));
@@ -452,6 +458,9 @@ public class IronworksGameTests {
         }
         helper.assertTrue(blower.lastBlastK() > 690, "The stoves bring the blast to 700 K, got " + blower.lastBlastK());
         helper.assertTrue(north.temperature() > 600, "Chequerwork is hot");
+        double monoxide = holder.gas().amountOf(TRTRSubstances.CARBON_MONOXIDE);
+        helper.assertTrue(!helper.getBlockState(BELL).getValue(FurnacePartBlock.LIT) && holder.gas().totalMoles() > 39
+                && monoxide > 5 && monoxide < 15, "The gas main fills the holder with top gas, about a quarter CO: " + monoxide);
         helper.assertTrue(furnace.lastResult().siliconPercent() > result.siliconPercent() + 0.3
                 && furnace.lastResult().recovery() > result.recovery(), "Hot blast on a cold-blast burden: a hotter hearth, more silicon");
         helper.assertTrue(Math.abs(ironInSystem(furnace) + made - charged) < 1e-6, "Still no iron made or lost");

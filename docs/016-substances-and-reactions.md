@@ -173,6 +173,8 @@
 | ammonia | NH3 | 195；240 | — | 气 |
 | chloroauric_acid | HAuCl4 | — | — | 金溶于王水 |
 | cellulose | C6H10O5 | 550 分解 | 0.6 | 木材的计量替身 |
+| methane | CH4 | 91；112 | — | 气；焦炉煤气里的燃料气，只记热值，不展开有机化学 |
+| coal_tar | C10H8 | 353；491 | 1.15 | 煤焦油；以萘计的计量替身 |
 | alum | KAl(SO4)2(H2O)12 | 365 | 1.76 | 明矾；溶解度随温度变化极大（018） |
 
 ## 反应
@@ -263,6 +265,9 @@
 | `magnetite_to_wustite` | `Fe3O4 + CO -> 3FeO + CO2` | ≥850 | 炉身中部 |
 | `wustite_reduction` | `FeO + CO -> Fe + CO2` | ≥1000 | 炉身下部 |
 | `direct_reduction` | `FeO + C -> Fe + CO` | ≥1500 | 高炉炉腹；搅炼脱碳 |
+| `silica_reduction` | `SiO2 + 2C -> Si + 2CO` | ≥1750 | 高炉炉缸；炉温越高进铁的硅越多 |
+| `manganous_reduction` | `MnO + C -> Mn + CO` | ≥1500 | 高炉炉缸 |
+| `slag_desulfurization` | `FeS + CaO + C -> Fe + CaS + CO` | ≥1600 | 高炉；碱性渣脱硫 |
 | `fayalite_formation` | `2FeO + SiO2 -> Fe2SiO4` | ≥1450 | 块炼渣 |
 | `fayalite_fluxing` | `Fe2SiO4 + CaO -> CaSiO3 + 2FeO` | ≥1500 | 加石灰回收铁 |
 | `carburization` | `3Fe + C -> Fe3C` | ≥1200，缺氧 | 渗碳盒、高炉 |
@@ -270,6 +275,8 @@
 | `manganese_blow` | `2Mn + O2 -> 2MnO` | ≥1500 | 转炉 |
 | `phosphorus_blow` | `P4 + 5O2 -> 2P2O5` | ≥1500 | 碱性转炉后吹 |
 | `phosphate_slag` | `P2O5 + 3CaO -> Ca3(PO4)2` | ≥1500 | 碱性转炉 |
+| `iron_blow` | `2Fe + O2 -> 2FeO` | ≥1500 | 转炉硅锰期、过吹；搅炼 |
+| `manganese_deoxidation` | `FeO + Mn -> Fe + MnO` | ≥1500 | 镜铁回碳脱氧 |
 | `manganese_reduction` | `MnO2 + 2C -> Mn + 2CO` | ≥1500 | 锰铁 |
 | `chromite_reduction` | `FeCr2O4 + 4C -> Fe + 2Cr + 4CO` | ≥1900 | 电弧炉 |
 | `nickel_reduction` | `NiO + C -> Ni + CO` | ≥1300 | |
@@ -381,6 +388,10 @@
 | 海水（每桶） | NaCl 0.6、MgCl₂ 0.05、CaSO₄ 0.01 | 先析石膏，后析盐，苦卤含镁 |
 | 发生炉煤气 | CO 0.3、N₂ 0.6、CO₂ 0.1 | |
 | 焦炉煤气 | H₂ 0.5、CH₄ 记作燃料气 0.3、CO 0.1 | 甲烷不展开，只记热值 |
+| 焦炭（每块） | C 10、灰分 SiO₂ 0.71、FeS 0.17 | 0.7 块焦炭带着 1 块烟煤的灰分和六成的硫；3.9 MJ |
+| 副产焦炉的副产（每块烟煤） | 煤气 3（H₂ 1.5、CH₄ 0.9、CO 0.3、N₂ 0.3）、煤焦油 0.18（20 mB）、NH₃ 0.2 | 煤的挥发分是折算值，副产的碳氢不与煤逐原子对账 |
+| 镜铁（每件） | Fe 10、Mn 1.9（15%）、C 2.9（5%） | 含锰 8% 以上的生铁 |
+| 标准生铁（每锭） | Fe 10、C 4%、Si 1%、P 0.1% | 没有成分记录的生铁锭按它算 |
 | 普通玻璃 | Na₂SiO₃ 1、CaSiO₃ 1、SiO₂ 4 | |
 
 ## 危险物
