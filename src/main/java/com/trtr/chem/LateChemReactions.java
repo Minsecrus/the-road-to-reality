@@ -30,13 +30,25 @@ public final class LateChemReactions {
             .product(PLATINUM, 3).product(AMMONIUM_CHLORIDE, 2).product(FluidSubstances.HYDROCHLORIC_ACID, 16)
             .product(FluidSubstances.NITROGEN, 2).build();
 
-    /** 加进容器默认反应表的三条（灼烧在窑里）。 */
+    /** CuO + 2HCl → CuCl2 + H2O（焙烧过的铜矿投进盐酸；蒸干得氯化铜，迪肯法的催化剂）。 */
+    public static final Reaction CUPRIC_CHLORIDE_FROM_OXIDE = Reaction.of("cupric_chloride_from_oxide")
+            .condition(new Reaction.Condition(273, 373, null))
+            .reactant(TRTRSubstances.COPPER_OXIDE, 1).reactant(FluidSubstances.HYDROCHLORIC_ACID, 2)
+            .product(FluidSubstances.CUPRIC_CHLORIDE, 1).product(TRTRSubstances.WATER, 1).build();
+    /** 4HCl + O2 → 2Cl2 + 2H2O（迪肯法；平衡转化率在 process.Deacon 里算，这里只有计量式）。 */
+    public static final Reaction DEACON_CHLORINE = Reaction.of("deacon_chlorine")
+            .condition(new Reaction.Condition(650, 750, FluidSubstances.CUPRIC_CHLORIDE))
+            .reactant(FluidSubstances.HYDROCHLORIC_ACID, 4).reactant(TRTRSubstances.OXYGEN, 1)
+            .product(FluidSubstances.CHLORINE, 2).product(TRTRSubstances.WATER, 2).build();
+
+    /** 加进容器默认反应表的几条（灼烧在窑里，迪肯法在迪肯炉里）。 */
     public static List<Reaction> aqueous() {
-        return List.of(GOLD_IN_AQUA_REGIA, PLATINUM_IN_AQUA_REGIA, CHLOROPLATINATE_PRECIPITATION);
+        return List.of(GOLD_IN_AQUA_REGIA, PLATINUM_IN_AQUA_REGIA, CHLOROPLATINATE_PRECIPITATION, CUPRIC_CHLORIDE_FROM_OXIDE);
     }
 
     public static List<Reaction> all() {
-        return List.of(GOLD_IN_AQUA_REGIA, PLATINUM_IN_AQUA_REGIA, CHLOROPLATINATE_PRECIPITATION, CHLOROPLATINATE_IGNITION);
+        return List.of(GOLD_IN_AQUA_REGIA, PLATINUM_IN_AQUA_REGIA, CHLOROPLATINATE_PRECIPITATION, CHLOROPLATINATE_IGNITION,
+                CUPRIC_CHLORIDE_FROM_OXIDE, DEACON_CHLORINE);
     }
 
     private LateChemReactions() {}

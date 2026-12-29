@@ -1,6 +1,26 @@
 package com.trtr.latechem;
 
+import java.util.Set;
+import java.util.function.Supplier;
+
+import com.trtr.TRTR;
+import com.trtr.TRTRBlockEntities;
+import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
+import com.trtr.chemworks.DeviceBlock;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import com.trtr.TRTRRecipes;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.chem.MaterialProperties;
@@ -45,7 +65,32 @@ public final class LateChemModule {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PlatinumNetRecipe>> NET_DRAWING =
             TRTRRecipes.SERIALIZERS.register("platinum_net_drawing", () -> new SimpleCraftingRecipeSerializer<>(PlatinumNetRecipe::new));
 
+    /** 迪肯炉：氯化氢和空气过氯化铜成氯。 */
+    public static final DeferredBlock<DeviceBlock> DEACON_REACTOR = block("deacon_reactor", () -> new DeviceBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(2.5F).sound(SoundType.STONE),
+            () -> LateChemModule.DEACON_REACTOR_ENTITY.get(), Shapes.block()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DeaconReactorBlockEntity>> DEACON_REACTOR_ENTITY =
+            TRTRBlockEntities.TYPES.register("deacon_reactor", () -> BlockEntityType.Builder
+                    .of(DeaconReactorBlockEntity::new, DEACON_REACTOR.get()).build(null));
+
+    /** 有一行用法提示的物品（tooltip.trtr.&lt;id&gt;）。 */
+    private static final Set<String> HINTS = Set.of("deacon_reactor");
+
+    private static <B extends Block> DeferredBlock<B> block(String name, Supplier<B> supplier) {
+        DeferredBlock<B> block = TRTRBlocks.BLOCKS.register(name, supplier);
+        TRTRItems.ITEMS.registerSimpleBlockItem(block);
+        return block;
+    }
+
+    private static void tooltip(ItemTooltipEvent event) {
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
+        if (id.getNamespace().equals(TRTR.MODID) && HINTS.contains(id.getPath())) {
+            event.getToolTip().add(Component.translatable("tooltip.trtr." + id.getPath()).withStyle(ChatFormatting.GRAY));
+        }
+    }
+
     public static void init(IEventBus modBus) {
+        NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, LateChemModule::tooltip);
         LateChemSubstances.all();
         // 王水：金、铂溶进去，氯化铵把铂沉出来（容器的默认水溶液反应表）；沉淀入窑灼烧成铂粒。
         LateChemReactions.aqueous().forEach(FluidReactions.AQUEOUS::register);

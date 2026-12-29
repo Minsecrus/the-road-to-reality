@@ -159,4 +159,80 @@ class LateChemRulesTest {
         assertEquals(330, PlatinumRecovery.DISSOLVE_MIN_K, 1e-12);
         assertEquals(700, PlatinumRecovery.IGNITION_K, 1e-12);
     }
+
+    // ---- Deacon process
+
+    private static Mixture deaconFeed(double hcl, double oxygen, double nitrogen) {
+        return Mixture.of(700, FluidSubstances.HYDROCHLORIC_ACID, hcl).plus(TRTRSubstances.OXYGEN, oxygen).plus(FluidSubstances.NITROGEN, nitrogen);
+    }
+
+    @Test
+    void deaconConversionIsLimitedByEquilibrium() {
+        assertEquals(292, Deacon.equilibriumConstant(650), 1);
+        assertEquals(64.4, Deacon.equilibriumConstant(700), 0.1);
+        assertEquals(17.4, Deacon.equilibriumConstant(750), 0.1);
+        // The table in Deacon's javadoc: stoichiometric air, pure oxygen, double air.
+        double[][] table = {{650, 0.7725, 0.7953, 0.8203}, {700, 0.7114, 0.7383, 0.7598}, {750, 0.6504, 0.6804, 0.6974}};
+        for (double[] row : table) {
+            assertEquals(row[1], Deacon.equilibrium(deaconFeed(4, 1, Deacon.NITROGEN_PER_OXYGEN), row[0]).convertedHcl() / 4, 5e-4);
+            assertEquals(row[2], Deacon.equilibrium(deaconFeed(4, 1, 0), row[0]).convertedHcl() / 4, 5e-4);
+            assertEquals(row[3], Deacon.equilibrium(deaconFeed(4, 2, 2 * Deacon.NITROGEN_PER_OXYGEN), row[0]).convertedHcl() / 4, 5e-4);
+        }
+        // Atoms are conserved and the products come out in the 2 : 2 of the equation.
+        Mixture feed = deaconFeed(4, 1, Deacon.NITROGEN_PER_OXYGEN);
+        Deacon.Pass pass = Deacon.equilibrium(feed, 700);
+        double converted = pass.convertedHcl();
+        assertEquals(4 - converted, pass.out().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 1e-9);
+        assertEquals(1 - converted / 4, pass.out().amountOf(TRTRSubstances.OXYGEN), 1e-9);
+        assertEquals(converted / 2, pass.out().amountOf(FluidSubstances.CHLORINE), 1e-9);
+        assertEquals(converted / 2, pass.out().amountOf(TRTRSubstances.WATER), 1e-9);
+        assertEquals(Deacon.NITROGEN_PER_OXYGEN, pass.out().amountOf(FluidSubstances.NITROGEN), 1e-9);
+        assertEquals(converted / 2, pass.chlorine(), 1e-12);
+        // At equilibrium the reaction quotient is K: a second pass changes nothing.
+        assertEquals(0, Deacon.equilibrium(pass.out(), 700).convertedHcl(), 1e-6);
+        // Gas that is already over-converted for a hotter bed is not un-made by this one-way solver, but makes no more.
+        assertEquals(0, Deacon.equilibrium(pass.out(), 750).convertedHcl(), 1e-9);
+        // Nothing to react with: nothing happens.
+        assertEquals(0, Deacon.equilibrium(deaconFeed(4, 0, 3), 700).convertedHcl(), 1e-12);
+    }
+
+    @Test
+    void deaconReactorNeedsItsCatalystAndItsWindow() {
+        Mixture feed = deaconFeed(4, 0, 0).plusAll(Deacon.airFor(4, 0));
+        assertEquals(1, feed.amountOf(TRTRSubstances.OXYGEN), 1e-12, "air for the stoichiometric oxygen");
+        assertEquals(3.762, feed.amountOf(FluidSubstances.NITROGEN), 1e-3);
+        assertTrue(Deacon.airFor(4, 1).isEmpty(), "oxygen from the gas line needs no air");
+        assertEquals(0.5, Deacon.airFor(4, 0.5).amountOf(TRTRSubstances.OXYGEN), 1e-12);
+
+        assertEquals(0, Deacon.step(feed, 640, 1).convertedHcl(), 1e-12, "too cold: the gas passes unchanged");
+        assertEquals(0, Deacon.step(feed, 700, 0).convertedHcl(), 1e-12, "no catalyst: unchanged");
+        double full = Deacon.step(feed, 700, 1).convertedHcl();
+        assertEquals(4 * 0.7114, full, 2e-3);
+        assertEquals(full / 2, Deacon.step(feed, 700, 0.5).convertedHcl(), 1e-9, "half a bed reaches half the gas");
+        assertEquals(4 - full / 2, Deacon.step(feed, 700, 0.5).out().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 1e-9);
+        assertEquals(full, Deacon.step(feed, 700, 2).convertedHcl(), 1e-9, "more than a bed is no better");
+        assertTrue(Deacon.step(feed, 800, 1).convertedHcl() < Deacon.step(feed, 740, 1).convertedHcl(), "hotter converts less");
+
+        assertEquals(1, Deacon.catalystAfter(1, 750), 1e-12);
+        assertEquals(0.99, Deacon.catalystAfter(1, 760), 1e-12, "above the window the cupric chloride boils off");
+        assertTrue(Deacon.inWindow(650) && Deacon.inWindow(750) && !Deacon.inWindow(649) && !Deacon.inWindow(751));
+
+        // Over a campfire (900 K) the idle bed settles at 700 K; at full flow the reaction's own heat lifts it, still inside.
+        double idle = 293;
+        double busy = 293;
+        for (int i = 0; i < 2000; i++) {
+            idle = Deacon.bedTemperature(idle, 900, 0);
+            busy = Deacon.bedTemperature(busy, 900, busy >= Deacon.MIN_K
+                    ? Deacon.step(deaconFeed(4, 0, 0).plusAll(Deacon.airFor(4, 0)), busy, 1).convertedHcl() : 0);
+        }
+        assertEquals(700, idle, 0.5);
+        assertTrue(busy > 730 && busy < Deacon.MAX_K, "full flow over a campfire: " + busy);
+        // Over a furnace (1100 K) it runs at 900 K: outside the window.
+        double hot = 293;
+        for (int i = 0; i < 2000; i++) hot = Deacon.bedTemperature(hot, 1100, 0);
+        assertEquals(900, hot, 0.5);
+        double cold = 700;
+        for (int i = 0; i < 2000; i++) cold = Deacon.bedTemperature(cold, Double.NaN, 0);
+        assertEquals(293, cold, 0.5, "no fire, no heat");
+    }
 }

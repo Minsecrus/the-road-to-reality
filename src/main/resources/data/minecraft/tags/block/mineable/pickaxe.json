@@ -176,6 +176,7 @@
     "trtr:bituminous_coal_seam",
     "trtr:anthracite_seam",
     "trtr:ventilation_furnace",
-    "trtr:safety_lamp"
+    "trtr:safety_lamp",
+    "trtr:deacon_reactor"
   ]
 }

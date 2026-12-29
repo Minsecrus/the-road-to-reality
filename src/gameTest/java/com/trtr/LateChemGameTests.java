@@ -33,6 +33,12 @@ import com.trtr.fluid.Atmosphere;
 import com.trtr.process.PlatinumRecovery;
 import com.trtr.synthesis.SynthesisModule;
 import net.minecraft.world.level.block.Blocks;
+import com.trtr.latechem.DeaconReactorBlockEntity;
+import com.trtr.latechem.LateChemModule;
+import com.trtr.process.Deacon;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronChemistry;
 import com.trtr.chem.IronProperties;
@@ -469,6 +475,102 @@ public class LateChemGameTests {
         vat.setSolution(Solution.of(2000, IntegrationGameTests.mix(FluidSubstances.NITRIC_ACID, 3.0), K));
         for (int i = 0; i < 10; i++) vat.stepSecond();
         helper.assertTrue(near(vat.sediment().amountOf(ElectricSubstances.GOLD), 10, 1e-9), "So does aqua fortis: it parts silver from gold");
+        helper.succeed();
+    }
+
+    /**
+     * 迪肯炉：氧化铜投进盐酸得氯化铜，蒸干装进炉里；下面架篝火，氯化氢沿气管进来，出口的气里有氯也有没反应的氯化氢——
+     * 转化率就是那个床温下的平衡值。没有催化剂、床太冷时气体原样穿过；垫炉子太热，氯化铜挥发。
+     */
+    @GameTest(template = "empty")
+    public static void deaconReactorMakesChlorineUpToEquilibrium(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        ServerLevel level = helper.getLevel();
+        // The catalyst: roasted copper ore in muriatic acid, boiled dry.
+        BlockPos vatPos = new BlockPos(6, 2, 6);
+        helper.setBlock(vatPos, FluidModule.block(VesselKind.STONEWARE_VAT));
+        VesselBlockEntity vat = helper.getBlockEntity(vatPos);
+        vat.fill(Solution.of(1000, IntegrationGameTests.mix(FluidSubstances.HYDROCHLORIC_ACID, 3.0), K));
+        use(helper, player, FluidItems.crystals(IntegrationGameTests.mix(TRTRSubstances.COPPER_OXIDE, 1.2)), vatPos);
+        for (int i = 0; i < 10; i++) vat.stepSecond();
+        helper.assertTrue(near(vat.solution().solutes().amountOf(FluidSubstances.CUPRIC_CHLORIDE), 1.2, 1e-6)
+                && vat.sediment().amountOf(TRTRSubstances.COPPER_OXIDE) < 1e-9, "Copper oxide dissolves to the green chloride: " + vat.solution().solutes().asMap());
+        ItemStack salt = FluidItems.crystals(IntegrationGameTests.mix(FluidSubstances.CUPRIC_CHLORIDE, 1.2));
+
+        // Reactor over a campfire; hydrogen chloride comes in by the pipe at its side, the product leaves by the pipe on top into a gas holder.
+        BlockPos reactorPos = new BlockPos(2, 3, 2);
+        BlockPos inlet = reactorPos.west();
+        BlockPos source = inlet.west();
+        BlockPos holderPos = reactorPos.above(2);
+        helper.setBlock(reactorPos.below(), Blocks.CAMPFIRE);
+        helper.setBlock(reactorPos, LateChemModule.DEACON_REACTOR.get());
+        helper.setBlock(inlet, FluidModule.GAS_PIPE.get());
+        helper.setBlock(reactorPos.above(), FluidModule.GAS_PIPE.get());
+        helper.setBlock(holderPos, FluidModule.GAS_HOLDER.get());
+        DeaconReactorBlockEntity reactor = helper.getBlockEntity(reactorPos);
+        com.trtr.fluid.GasHolderBlockEntity holder = helper.getBlockEntity(holderPos);
+        helper.assertTrue(reactor instanceof com.trtr.fluid.GasReceiver, "The reactor takes gas from the gas line");
+
+        // Cold and empty: the acid gas goes straight through to the holder.
+        Atmosphere.release(level, helper.absolutePos(source), FluidSubstances.HYDROCHLORIC_ACID, 4);
+        helper.assertTrue(near(reactor.hclMol(), 4, 1e-9), "Hydrogen chloride arrives by the pipe: " + reactor.hclMol());
+        reactor.stepSecond();
+        helper.assertTrue(near(holder.gas().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 4, 1e-9)
+                && holder.gas().amountOf(FluidSubstances.CHLORINE) < 1e-12 && reactor.chlorineMade() == 0,
+                "No catalyst and no heat: it passes unchanged: " + holder.gas().asMap());
+
+        // Charge the catalyst and let the campfire bring the bed to 700 K.
+        helper.assertTrue(use(helper, player, salt, reactorPos).isEmpty() && near(reactor.catalystMol(), 1.2, 1e-9), "Cupric chloride is charged");
+        helper.assertFalse(reactor.accepts(new ItemStack(Items.COPPER_INGOT)) || reactor.accepts(FluidItems.crystals(IntegrationGameTests.mix(FluidSubstances.SODIUM_CHLORIDE, 1))),
+                "Copper or salt is no catalyst");
+        for (int i = 0; i < 400; i++) reactor.stepSecond();
+        helper.assertTrue(near(reactor.temperature(), 700, 1) && near(reactor.catalystMol(), 1.2, 1e-9),
+                "Over a campfire the bed sits at 700 K: " + reactor.temperature());
+        double chlorineBefore = holder.gas().amountOf(FluidSubstances.CHLORINE);
+        double acidBefore = holder.gas().amountOf(FluidSubstances.HYDROCHLORIC_ACID);
+        double bed = reactor.temperature();
+        Atmosphere.release(level, helper.absolutePos(source), FluidSubstances.HYDROCHLORIC_ACID, 4);
+        reactor.stepSecond();
+        double expected = Deacon.step(Mixture.of(bed, FluidSubstances.HYDROCHLORIC_ACID, 4).plusAll(Deacon.airFor(4, 0)), bed, 1).convertedHcl();
+        double chlorine = holder.gas().amountOf(FluidSubstances.CHLORINE) - chlorineBefore;
+        double slipped = holder.gas().amountOf(FluidSubstances.HYDROCHLORIC_ACID) - acidBefore;
+        helper.assertTrue(near(chlorine, expected / 2, 1e-6) && near(expected / 4, 0.711, 0.005),
+                "Seventy-one per cent at 700 K: " + chlorine + " mol of chlorine from 4 of HCl");
+        helper.assertTrue(near(slipped, 4 - expected, 1e-6) && slipped > 1, "and the rest of the acid gas comes through: " + slipped);
+        helper.assertTrue(near(chlorine * 2 + slipped, 4, 1e-6), "Every chlorine atom is accounted for");
+        helper.assertTrue(holder.gas().amountOf(FluidSubstances.NITROGEN) > 3.5 && !holder.gas().contains(TRTRSubstances.WATER),
+                "It drew air for the oxygen; the steam stays behind: " + holder.gas().asMap());
+        helper.assertTrue(reactor.temperature() > bed, "The reaction warms the bed");
+
+        // Oxygen from the gas line is used before air: less nitrogen, a little more chlorine.
+        reactor.setTemperature(700);
+        double nitrogenBefore = holder.gas().amountOf(FluidSubstances.NITROGEN);
+        chlorineBefore = holder.gas().amountOf(FluidSubstances.CHLORINE);
+        Atmosphere.release(level, helper.absolutePos(source), Mixture.of(K, FluidSubstances.HYDROCHLORIC_ACID, 4).plus(TRTRSubstances.OXYGEN, 1));
+        helper.assertTrue(near(reactor.oxygenMol(), 1, 1e-9), "Oxygen is taken from the pipe too");
+        reactor.stepSecond();
+        helper.assertTrue(near(holder.gas().amountOf(FluidSubstances.NITROGEN), nitrogenBefore, 1e-9)
+                && holder.gas().amountOf(FluidSubstances.CHLORINE) - chlorineBefore > chlorine + 0.03,
+                "Pure oxygen: no nitrogen drawn, better conversion: " + (holder.gas().amountOf(FluidSubstances.CHLORINE) - chlorineBefore));
+
+        // A furnace-hot bed is outside the window: the catalyst boils off and the conversion falls.
+        reactor.setTemperature(900);
+        chlorineBefore = holder.gas().amountOf(FluidSubstances.CHLORINE);
+        Atmosphere.release(level, helper.absolutePos(source), FluidSubstances.HYDROCHLORIC_ACID, 4);
+        reactor.stepSecond();
+        helper.assertTrue(reactor.catalystMol() < 1.2 - 0.01 && holder.gas().amountOf(FluidSubstances.CHLORINE) - chlorineBefore < 0.55 * 2,
+                "At 900 K: catalyst " + reactor.catalystMol() + ", chlorine " + (holder.gas().amountOf(FluidSubstances.CHLORINE) - chlorineBefore));
+        // The catalyst comes back out by hand.
+        use(helper, player, ItemStack.EMPTY, reactorPos);
+        ItemStack back = take(player, FluidModule.CRYSTALS.get());
+        helper.assertTrue(Compositions.of(back).amountOf(FluidSubstances.CUPRIC_CHLORIDE) > 1.1 && reactor.catalystMol() == 0, "The catalyst is taken out: " + back);
+
+        // The recipe is its own.
+        ItemStack brick = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "refractory_brick")));
+        ItemStack pipe = new ItemStack(FluidModule.GAS_PIPE.get());
+        ItemStack crafted = IntegrationGameTests.crafted(helper, CraftingInput.of(3, 3, List.of(brick.copy(), brick.copy(), brick.copy(),
+                brick.copy(), pipe, brick.copy(), brick.copy(), new ItemStack(Items.IRON_INGOT), brick.copy())), "deacon reactor");
+        helper.assertTrue(crafted.is(LateChemModule.DEACON_REACTOR.asItem()), "Bricks, a gas pipe and an iron ingot make the reactor");
         helper.succeed();
     }
 }

@@ -2307,5 +2307,11 @@
   "item.trtr.form.flask": "Flask of %s",
   "block.trtr.spent_wall_torch": "Spent Torch",
   "substance.trtr.chloroplatinic_acid": "Chloroplatinic Acid",
-  "substance.trtr.ammonium_chloroplatinate": "Ammonium Chloroplatinate"
+  "substance.trtr.ammonium_chloroplatinate": "Ammonium Chloroplatinate",
+  "block.trtr.deacon_reactor": "Deacon Reactor",
+  "tooltip.trtr.deacon_reactor": "Set it over a campfire (650-750 K) and charge cupric chloride; hydrogen chloride comes in by gas pipe and chlorine leaves - about a third of the acid gas passes unreacted, wash it out in a water tower",
+  "message.trtr.deacon_reactor.status": "%s K · cupric chloride %s mol · HCl %s mol · %s",
+  "message.trtr.deacon_reactor.in_window": "in the window",
+  "message.trtr.deacon_reactor.too_cold": "below 650 K the catalyst does nothing",
+  "message.trtr.deacon_reactor.too_hot": "above 750 K the cupric chloride is boiling off"
 }

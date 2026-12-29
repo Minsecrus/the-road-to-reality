@@ -572,7 +572,7 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 规格里没写、由实现定下的数：窑的功率 600 W、每份 5 秒、逆流预热 +450 K、悬挑 3 格、一次浇筑 64 格；硝田配比与硝土成分、
 钟罩一炉 2 mol、硫磺炉与铅室和转化器的每秒速率、黄铁矿的含砷量 0.02、漂白粉室 1 次/秒、各成品物品的 mol 数。
 `salt_cake_first` 的下限改为 380 K（016 已同步）。拱形的素混凝土没有做，一律按不能悬空处理。
-没做的：迪肯法（`deacon_chlorine` 只在表里）、托马斯磷肥的配方（要等碱性转炉）；王水回收铂见下面 M4e；
+没做的：托马斯磷肥的配方（要等碱性转炉）；迪肯法、王水回收铂见下面 M4e；
 粗氨水是副产焦炉（M4a）的替身物品。贴图未画，客户端未运行。
 
 ### M4e（latechem 模块：后期化学补缺）
@@ -605,3 +605,18 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 | 灼烧 | `chloroplatinate_ignition` | 陶窑 ≥ 700 K，得一粒铂（`metal_button`）；氯化氢、氮气和升华的氯化铵沿气路走，没有烟囱就散在窑边 |
 
 用旧的催化剂直接投进溶解槽：接触法的 `platinum_net`（0.1 mol 铂，中毒的带着砷霜——砷霜不溶，留在槽底）；氨氧化的 `platinum_gauze` 现在有默认成分，0.05 mol × 剩余比例（磨掉的随气流走了）。回收的铂粒不带拉丝板合成是氨氧化铂网（原有），加一块拉丝板、合计够 0.1 mol 是一张新的 `platinum_net`（`PlatinumNetRecipe`，拉丝板留下，多出的铂并成一粒）——此前 `platinum_net` 只能向行商买。测试：`LateChemRulesTest.platinumNeedsHotAquaRegiaAndGoldOnlyAquaRegia`、`aWornGauzeHoldsWhatIsLeftOfItsPlatinum`，游戏测试 `spentPlatinumCatalystIsRecoveredThroughAquaRegia`、`goldDissolvesInAquaRegia`。
+
+**迪肯炉** `deacon_reactor`（`process.Deacon`、`DeaconReactorBlockEntity`）。4HCl + O₂ ⇌ 2Cl₂ + 2H₂O，氯化铜催化。016 的求解规则不做平衡计算，这里是例外：ΔH = −114.4 kJ、ΔS = −128.8 J/K，K = exp(−ΔG/RT)，1 atm，反应进度用二分法解。
+
+| 床温 K | K | 4HCl + 空气 | 4HCl + 纯氧 | 空气加倍 |
+|---|---|---|---|---|
+| 650 | 292 | 77% | 80% | 82% |
+| 700 | 64 | 71% | 74% | 76% |
+| 750 | 17 | 65% | 68% | 70% |
+
+- 催化剂：氧化铜（焙烧过的铜矿）投进盐酸成氯化铜（新反应 `cupric_chloride_from_oxide`），蒸干的晶体右键装进炉里（成分九成以上是氯化铜的物品都收，满床 1 mol，最多 2 mol；不满一床只有相应比例的气体碰得到催化剂）。空手取回。
+- 进气：实现 `fluid.GasReceiver`，从气路收氯化氢和氧（各缓冲 40 mol）；氧不够计量比的部分自己吸空气补（带进 3.76 倍的氮）。每秒过 4 mol 氯化氢。
+- 床温：向"下面的火温 − 200 K"每秒靠近 5%，再加反应热（床热容 40 kJ/K）。垫篝火（900 K）空载 700 K，满负荷约 740 K；垫炉子是 900 K，超出窗口。低于 650 K 气体原样穿过；高于 750 K 氯化铜每秒挥发 1%，转化率也按那个温度的平衡值降下去。
+- 出口：氯、没反应的氯化氢、余氧和氮沿气路走（水汽留在炉口）。总有三成上下的氯化氢穿过去，要用水洗塔收回。
+
+合成：耐火砖 7 + 气管 + 铁锭。测试：`LateChemRulesTest.deaconConversionIsLimitedByEquilibrium`、`deaconReactorNeedsItsCatalystAndItsWindow`，游戏测试 `deaconReactorMakesChlorineUpToEquilibrium`。贴图未画（`scripts/texture_requests/second_pass.md`），客户端未运行。

@@ -8,7 +8,7 @@
 2. **优先级**：同一体系里可发生多个反应时，按表中顺序，先到先得。顺序依据热力学次序（Ellingham 图上氧化物越不稳定越先被还原，越稳定越先生成）。
 3. **求解到稳态**：每个热力步内反复求解，直到没有反应可发生或达到 32 次上限。
 4. **条件轴**：温度窗口、催化剂（存在即可，不消耗）、相（要求某物质为液或气）、电位（电解反应，只在电解槽里生效）、压力（M4d）。
-5. **可逆反应**不做平衡计算，写成两条温度窗口不重叠的单向反应。
+5. **可逆反应**不做平衡计算，写成两条温度窗口不重叠的单向反应；唯一的例外是迪肯法，`process.Deacon` 按平衡常数算转化率。
 6. **速率**由设备决定：每步供给的反应物（空气、鼓风、电量）就是速率上限。
 7. **气体**在敞开设备里每步结束时排入环境；密闭设备里留存并计压力。
 
@@ -245,6 +245,7 @@
 | `refining_copper` | `4Cu + O2 -> 2Cu2O` | ≥1300 | 吹过头 |
 | `copper_cementation` | `Fe + CuSO4 -> FeSO4 + Cu` | 常温，溶液 | 胆水炼铜 |
 | `copper_sulfate_from_oxide` | `CuO + H2SO4 -> CuSO4 + H2O` | 常温 | 浸出 |
+| `cupric_chloride_from_oxide` | `CuO + 2HCl -> CuCl2 + H2O` | 常温，溶液 | 盐酸浸氧化铜；蒸干得迪肯法的催化剂 |
 
 ### 锡、铅、锌、汞、砷、贵金属
 
@@ -347,7 +348,7 @@
 | `causticizing_soda` | `Na2CO3 + Ca(OH)2 -> 2NaOH + CaCO3` | 溶液 | 苛化锅 |
 | `causticizing_potash` | `K2CO3 + Ca(OH)2 -> 2KOH + CaCO3` | 溶液 | 苛化锅 |
 | `weldon_chlorine` | `MnO2 + 4HCl -> MnCl2 + Cl2 + 2H2O` | ≥330 | 氯气发生器 |
-| `deacon_chlorine` | `4HCl + O2 -> 2Cl2 + 2H2O` | 650～750，cat CuCl2 | 迪肯炉 |
+| `deacon_chlorine` | `4HCl + O2 -> 2Cl2 + 2H2O` | 650～750，cat CuCl2；可逆，按平衡转化（700 K 约 71%） | 迪肯炉 |
 | `bleaching_powder` | `2Ca(OH)2 + 2Cl2 -> Ca(ClO)2 + CaCl2 + 2H2O` | <320 | 漂白粉室 |
 | `ammonium_chloride_formation` | `NH3 + HCl -> NH4Cl` | <500 | 白烟（检漏） |
 | `ammonium_sulfate_formation` | `2NH3 + H2SO4 -> (NH4)2SO4` | 溶液 | 饱和器 |
