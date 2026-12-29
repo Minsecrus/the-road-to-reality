@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.trtr.chem.BronzeSubstances;
 import com.trtr.chem.ElectricSubstances;
+import com.trtr.chem.FluidReactions;
 import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Heat;
 import com.trtr.chem.LateChemReactions;
@@ -330,5 +331,121 @@ class LateChemRulesTest {
         // No current, no heat; molten pots keep their own heat rule.
         assertEquals(293, CellVoltage.warm(water, Solution.of(1000, FluidSubstances.POTASSIUM_HYDROXIDE, 1), 0).temperatureK(), 1e-12);
         assertEquals(2.26, CellVoltage.boilOffMb(1000, 1.2217) , 0.01, "4.18 kJ a kelvin against 2260 J a gram");
+    }
+
+    // ---- hazards
+
+    @Test
+    void hydrogenExplodesBetweenFourAndSeventyFivePercent() {
+        int room = 27;
+        assertEquals(0.04, LateHazards.hydrogenFraction(0.04 * 40 * room, room), 1e-12);
+        assertFalse(LateHazards.hydrogenExplosive(0.039));
+        assertTrue(LateHazards.hydrogenExplosive(0.04));
+        assertTrue(LateHazards.hydrogenExplosive(0.30));
+        assertTrue(LateHazards.hydrogenExplosive(0.75));
+        assertFalse(LateHazards.hydrogenExplosive(0.76), "too rich to burn");
+        assertEquals(0, LateHazards.hydrogenFraction(5, 0), 1e-12);
+        assertEquals(1, LateHazards.hydrogenFraction(1e6, room), 1e-12);
+        // Lean: all of it burns. Rich: only as much as the room's oxygen allows (2 H2 to an O2).
+        assertEquals(60, LateHazards.hydrogenBurnt(60, room), 1e-9);
+        double rich = 0.6 * 40 * room;
+        assertEquals(2 * 0.21 * 0.4 * 40 * room, LateHazards.hydrogenBurnt(rich, room), 1e-9);
+        assertTrue(LateHazards.hydrogenBurnt(rich, room) < rich);
+        // Power grows with what burnt, within 2..7; weaker than firedamp mole for mole.
+        assertEquals(2, LateHazards.hydrogenBlastPower(0), 1e-6);
+        assertEquals(2 + Math.sqrt(60) / 3, LateHazards.hydrogenBlastPower(60), 1e-6);
+        assertEquals(7, LateHazards.hydrogenBlastPower(1e6), 1e-6);
+        assertTrue(LateHazards.hydrogenBlastPower(60) < MineAir.explosionPower(60));
+        // The flash is worst near the stoichiometric mixture.
+        assertEquals(0, LateHazards.hydrogenBurnDamage(0.02), 1e-6);
+        assertEquals(6, LateHazards.hydrogenBurnDamage(0.04), 1e-6);
+        assertEquals(20, LateHazards.hydrogenBurnDamage(0.296), 1e-6);
+        assertEquals(6, LateHazards.hydrogenBurnDamage(0.75), 1e-6);
+        assertTrue(LateHazards.hydrogenBurnDamage(0.15) > 6 && LateHazards.hydrogenBurnDamage(0.15) < 20);
+    }
+
+    @Test
+    void sodiumOnWaterIsAnExplosionAndHydrogen() {
+        assertEquals(0, LateHazards.sodiumBlastPower(0.005), 1e-6, "a crumb only fizzes");
+        assertEquals(1.1, LateHazards.sodiumBlastPower(0.01), 1e-6);
+        assertEquals(3, LateHazards.sodiumBlastPower(4), 1e-6);
+        assertEquals(1 + Math.sqrt(10), LateHazards.sodiumBlastPower(10), 1e-6, "a jar of ten moles: about a block of TNT");
+        assertEquals(6, LateHazards.sodiumBlastPower(640), 1e-6);
+        assertEquals(5, LateHazards.sodiumHydrogen(10), 1e-12, "2Na + 2H2O -> 2NaOH + H2");
+    }
+
+    @Test
+    void nitrogenDioxideHurtsHoursLater() {
+        assertEquals(0, LateHazards.nitrousDose(0.0019, 0), 1e-12, "below 50 ppm nothing is counted");
+        assertEquals(1, LateHazards.nitrousDose(0.002, 0), 1e-12);
+        assertEquals(3, LateHazards.nitrousDose(0.006, 0), 1e-12);
+        assertEquals(5, LateHazards.nitrousDose(1, 0), 1e-12, "capped");
+        assertEquals(1.5, LateHazards.nitrousDose(0.006, 0.5), 1e-12, "a mask halves it");
+        // A minute in thin fumes from tick 1000.
+        LateHazards.Lungs lungs = LateHazards.Lungs.CLEAR;
+        for (int second = 0; second < 60; second++) {
+            lungs = LateHazards.inhale(lungs, 1, 1000 + second * 20L);
+            lungs = LateHazards.mature(lungs, 1000 + second * 20L);
+            assertEquals(0, LateHazards.nitrousHit(lungs), 1e-6, "nothing is felt while breathing it");
+        }
+        assertEquals(60, lungs.latent(), 1e-9);
+        assertEquals(1000 + LateHazards.NO2_LATENCY_TICKS, lungs.dueTick(), "the clock runs from the first breath");
+        assertEquals(3, lungs.pendingDamage(), 1e-9);
+        assertEquals(6000, LateHazards.NO2_LATENCY_TICKS, "six game hours");
+        // Nothing until the hour comes.
+        lungs = LateHazards.mature(lungs, 1000 + 5999);
+        assertEquals(0, lungs.active(), 1e-12);
+        lungs = LateHazards.mature(lungs, 1000 + 6000);
+        assertEquals(60, lungs.active(), 1e-9);
+        assertEquals(0, lungs.latent(), 1e-12);
+        double total = 0;
+        int hits = 0;
+        while (LateHazards.nitrousHit(lungs) > 0) {
+            total += LateHazards.nitrousHit(lungs);
+            lungs = LateHazards.afterHit(lungs);
+            hits++;
+        }
+        assertEquals(3, total, 1e-6, "sixty doses at 0.05: three half-hearts in all");
+        assertEquals(3, hits);
+        assertTrue(lungs.clear());
+        // A second exposure during the latent period does not put the clock back; one after the attack starts a new clock.
+        LateHazards.Lungs again = LateHazards.inhale(LateHazards.inhale(LateHazards.Lungs.CLEAR, 10, 0), 10, 3000);
+        assertEquals(6000, again.dueTick());
+        assertEquals(20, again.latent(), 1e-12);
+        LateHazards.Lungs later = LateHazards.inhale(LateHazards.mature(again, 6000), 5, 7000);
+        assertEquals(20, later.active(), 1e-12);
+        assertEquals(13000, later.dueTick());
+        // The load is capped at a lethal forty.
+        LateHazards.Lungs soaked = LateHazards.inhale(LateHazards.Lungs.CLEAR, 1e9, 0);
+        assertEquals(LateHazards.NO2_MAX_DAMAGE, soaked.pendingDamage(), 1e-9);
+    }
+
+    @Test
+    void sulfurTrioxideWantsStrongAcidOrItGoesUpTheStackAsMist() {
+        assertEquals(0.5, LateHazards.mistFraction(0), 1e-12, "water: half is mist");
+        assertEquals(0.5 * (1 - 0.65 / 0.98), LateHazards.mistFraction(0.65), 1e-12);
+        assertEquals(0.102, LateHazards.mistFraction(0.78), 1e-3);
+        assertEquals(0, LateHazards.mistFraction(0.98), 1e-12);
+        assertEquals(0, LateHazards.mistFraction(1.0), 1e-12);
+        // Through a three-segment tower: the same gas, three sprays.
+        Mixture gas = Mixture.of(293, FluidSubstances.SULFUR_TRIOXIDE, 1);
+        double reach = Absorption.fraction(3);
+        Absorption.Pass water = Absorption.pass(gas, Solution.water(800), 3, FluidReactions.AQUEOUS);
+        assertEquals(reach * 0.5, water.liquid().solutes().amountOf(FluidSubstances.SULFURIC_ACID), 1e-9);
+        assertEquals(1 - reach * 0.5, water.exhaust().amountOf(FluidSubstances.SULFUR_TRIOXIDE), 1e-9, "the mist leaves with the tail gas");
+        Solution strong = Solution.of(36, FluidSubstances.SULFURIC_ACID, 18);
+        assertEquals(0.98, strong.massFraction(FluidSubstances.SULFURIC_ACID), 1e-3);
+        Absorption.Pass acid = Absorption.pass(gas, strong, 3, FluidReactions.AQUEOUS);
+        assertEquals(18 + reach * (1 - LateHazards.mistFraction(strong.massFraction(FluidSubstances.SULFURIC_ACID))),
+                acid.liquid().solutes().amountOf(FluidSubstances.SULFURIC_ACID), 1e-9);
+        assertTrue(acid.liquid().solutes().amountOf(FluidSubstances.SULFURIC_ACID) - 18 > 0.99 * reach, "98% acid takes all the tower can reach");
+        Solution chamber = Solution.of(350, FluidSubstances.SULFURIC_ACID, 6.63);
+        assertEquals(0.65, chamber.massFraction(FluidSubstances.SULFURIC_ACID), 2e-3);
+        Absorption.Pass weak = Absorption.pass(gas, chamber, 3, FluidReactions.AQUEOUS);
+        double made = weak.liquid().solutes().amountOf(FluidSubstances.SULFURIC_ACID) - 6.63;
+        assertTrue(made > reach * 0.8 && made < reach * 0.85, "chamber acid loses a sixth: " + made / reach);
+        // Other gases are untouched by this.
+        Absorption.Pass hcl = Absorption.pass(Mixture.of(293, FluidSubstances.HYDROCHLORIC_ACID, 1), Solution.water(1000), 3, FluidReactions.AQUEOUS);
+        assertEquals(reach, hcl.liquid().solutes().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 1e-9);
     }
 }

@@ -485,7 +485,7 @@ public class IntegrationGameTests {
             helper.assertTrue(com.trtr.civ.Civilization.level(helper.getLevel()) == 6, "Nitrogen through the tower proves nothing");
             tower.acceptGas(mix(com.trtr.chem.FluidSubstances.SULFUR_TRIOXIDE, 1));
             tower.stepSecond();
-            helper.assertTrue(tower.solution().solutes().amountOf(com.trtr.chem.FluidSubstances.SULFURIC_ACID) > 0.3, "SO3 + H2O → H2SO4 in the spray");
+            helper.assertTrue(tower.solution().solutes().amountOf(com.trtr.chem.FluidSubstances.SULFURIC_ACID) > 0.15, "SO3 + H2O → H2SO4 in the spray (half of it mist, in plain water)");
             helper.assertTrue(com.trtr.civ.Civilization.level(helper.getLevel()) == 7, "Sulfuric acid from the tower: level 7");
             helper.assertTrue(com.trtr.knowledge.Milestones.has(smith, "acid/contact") || smith.position().distanceTo(Vec3.atCenterOf(helper.absolutePos(towerPos))) > 16,
                     "The contact node goes to whoever stands by");

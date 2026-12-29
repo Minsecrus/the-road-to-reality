@@ -405,7 +405,7 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 **外观**：每台设备出口朝 `facing`，操作面朝玩家。发生炉、氨氧化炉、回转窑烧着时，钢包盛着液态钢水时，方块状态 `running` 为真，换模型并发光；它不是原版的 `lit`，不会被上面的设备当成火源。合金钢锭按主要的合金元素染色，铝热金属块按主要金属染色，渣壳不染。模型在 `scripts/synthesis_models.py`，贴图由 `scripts/paint_synthesis_machine_textures.py` 画。
 
-没做的：铝热焊钢轨的世界内效果；黑钨矿经钨酸制 WO₃ 的湿法；镍矿焙烧还原、锰铁、铬铁、硅铁的冶炼（电弧炉与鼓风炉属别的模块）；铬钼钢里的钼（元素表里没有，按含铬钢计）；合金钢的工具组装；氨冷器与合成塔的制冷功耗；NO₂ 的迟发伤害；氢气泄漏爆鸣；赤泥堆存与溃坝；本模块设备与液体管道的连接（只能手持容器或溶出器的红石放料）；碳化硅、过氧化氢、液态空气；知识系统里的里程碑。客户端只有方块模型与提示文字，未经客户端运行；贴图见 `scripts/texture_requests/synthesis.md`。
+没做的：铝热焊钢轨的世界内效果；黑钨矿经钨酸制 WO₃ 的湿法；镍矿焙烧还原、锰铁、铬铁、硅铁的冶炼（电弧炉与鼓风炉属别的模块）；铬钼钢里的钼（元素表里没有，按含铬钢计）；合金钢的工具组装；氨冷器与合成塔的制冷功耗；赤泥堆存与溃坝；本模块设备与液体管道的连接（只能手持容器或溶出器的红石放料）；碳化硅、过氧化氢、液态空气；知识系统里的里程碑。客户端只有方块模型与提示文字，未经客户端运行；贴图见 `scripts/texture_requests/synthesis.md`。
 
 ## 实现状态
 
@@ -471,7 +471,7 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 没做的：
 
 - 发电机、电动机绕组用什么铜（017 说坩埚铜绕的电机三分之二的电变成热）：现在配方不追踪绕组成分。
-- 钠遇水爆炸、汞流失污染水体、氢与空气的爆鸣（只做了氢与氧或氯进同一只储气柜）。
+- 汞流失污染水体。（钠遇水、氢与空气的爆鸣见下面 M4e。）
 - 碳丝灯要的真空泵；绝缘材料；陶管埋线。
 - 镀层对容器耐蚀的实际作用：组件和 `Plating.Metal.resists` 查询已有，流体容器还没有去查它。
 - 阳极泥里的硒（元素表里没有 Se）。
@@ -639,3 +639,16 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 - **发热**。I²R 全部进电解液：设计点稳定在比环境高 40 K（容器自己每秒向环境回 3%）；电阻大几倍就烧到沸点，多出来的热把水蒸走（溶质留下，越烧越浓）。电流按额定档封顶计热（测试用一法拉第的电流跳时间，不算真实电流）。熔盐槽的保温规则（`potTemperature`）没有动。电镀槽仍是固定 2 V。
 
 `ElectricGameTests` 里三处写死旧槽压的断言（一块铜槽 6 V、电解水 2 V、三只锌槽 10.5 V，都是在 10～100 A 下测的）改成了新公式的值。测试：`LateChemRulesTest.cellVoltageIsTheTableValueAtTheDesignPoint`、`lowerCurrentDensityAndStrongerElectrolyteMeanLowerVoltage`、`theIrDropHeatsTheElectrolyte`，游戏测试 `cellVoltageFollowsCurrentDensityAndElectrolyteStrength`。
+
+**危险物的后果**（`process.LateHazards`，接线在 `latechem.HazardEvents`；都受游戏规则 `trtrGasHazards` 控制）。
+
+| 危险 | 规则 | 接线 |
+|---|---|---|
+| 氢 + 空气 | 密闭空间里氢的体积分数 = 氢 mol ÷（40 mol/格 × 格数）；4%～75% 之间遇明火爆炸。烧掉的氢受屋里的氧限制（2H₂ + O₂）；威力 2 + √mol ÷ 3（2～7）；屋里的活物另挨一下灼伤，下限处 6、化学计量比（29.6%）处 20 | 每秒看一遍 `Atmosphere` 记着的密闭空间（新扩展点 `Atmosphere.forEachPocket`）；明火用井巷模块的 `MineAtmosphere.flame`：标签 `trtr:open_flames` 里的方块（带 `lit` 的要点着），在空间里或贴着空间的都算。爆炸会毁方块 |
+| 钠遇水 | ≥ 0.01 mol 就炸，威力 1 + √mol（1～6，一罐 10 mol 约等于一块 TNT）；放出 mol ÷ 2 的氢 | 丢在地上的含钠物品（按成分）落进水里或淋到雨即炸；手持含钠物品右键盛着水的流体容器也炸，烧碱留在容器里。放出的氢进了密闭空间会接着引出上一条 |
+| 二氧化氮 | 头部浓度 ≥ 0.002 mol/格（约 50 ppm）每秒记"浓度 ÷ 0.002"份剂量（至多 5 份，口罩减半）；从这一轮的第一口起 6000 刻（六个游戏小时）后发作，每 2 秒结算 1 点、每份 0.05，直到结清；至多背 40 点 | 吸的时候只有一句"呛了一下"；发作时缓慢、挖掘疲劳。剂量记在玩家的持久数据里 |
+| 酸雾 | 吸收塔吸 SO₃ 时，淋液含硫酸的质量分数 w 决定成雾的比例 0.5 ×（1 − w ÷ 0.98）：清水 50%，65% 的室酸 17%，78% 的酸 10%，98% 的浓酸 0 | 写在 `process.Absorption.pass` 里：成雾的那部分留在尾气里从塔顶排走（散到露天就进污染账）。所以接触法要先灌浓酸再吸收、边吸边补水，直接用清水吸收只得一半 |
+
+受影响的原有断言：`SolutionsTest` 里清水吸收 SO₃ 的数（0.4 → 0.2）、`ChemWorksGameTests` 接触法的产酸下限（> 3 → > 2）、`IntegrationGameTests` 文明等级 7 那一步的下限（> 0.3 → > 0.15），都是淋清水的塔。测试：`LateChemRulesTest.hydrogenExplodesBetweenFourAndSeventyFivePercent`、`sodiumOnWaterIsAnExplosionAndHydrogen`、`nitrogenDioxideHurtsHoursLater`、`sulfurTrioxideWantsStrongAcidOrItGoesUpTheStackAsMist`，游戏测试 `hydrogenAndAirExplodeInAnEnclosedRoom`、`sodiumExplodesOnWater`、`nitrogenDioxideDamageComesHoursLater`、`sulfurTrioxideInWaterIsLostAsAcidMist`。
+
+M4e 没做的：碳化硅（阿奇逊炉）、过氧化氢（BaO₂ + H₂SO₄，缺过氧化钡的来路）、液态空气分馏；浮选回收贵金属；钠在背包里遇水（只管丢出去的和投进容器的）；玩家手持火把引爆氢气（只认方块明火）；居民吸入二氧化氮；酸雾对塔边的人的伤害；迪肯炉、槽压、危险物的进度树节点。新方块只有 `deacon_reactor`，贴图未画；全部内容未经客户端运行。

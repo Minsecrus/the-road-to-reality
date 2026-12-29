@@ -2313,5 +2313,8 @@
   "message.trtr.deacon_reactor.status": "%s K · 氯化铜 %s mol · HCl %s mol · %s",
   "message.trtr.deacon_reactor.in_window": "在温度窗口里",
   "message.trtr.deacon_reactor.too_cold": "不到 650 K，催化剂不起作用",
-  "message.trtr.deacon_reactor.too_hot": "超过 750 K，氯化铜在挥发"
+  "message.trtr.deacon_reactor.too_hot": "超过 750 K，氯化铜在挥发",
+  "message.trtr.hydrogen_explosion": "屋里的氢气炸了",
+  "message.trtr.gas_nitrogen_dioxide": "棕色的烟，呛了一下",
+  "message.trtr.lung_oedema": "胸口发紧，喘不上气——是几个小时前吸进去的棕烟"
 }

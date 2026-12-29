@@ -258,8 +258,10 @@ class SolutionsTest {
         assertEquals(1, dry.exhaust().amountOf(HYDROCHLORIC_ACID), 1e-9, "no spray, no absorption");
         // SO3 becomes sulfuric acid in the spray
         Absorption.Pass acid = Absorption.pass(Mixture.of(293, SULFUR_TRIOXIDE, 1), Solution.water(1000), 1, FluidReactions.AQUEOUS);
-        assertEquals(0.4, acid.liquid().solutes().amountOf(SULFURIC_ACID), 1e-9);
-        assertEquals(1000 - 0.4 * Solution.WATER_MOLAR_MASS, acid.liquid().waterMb(), 1e-6);
+        // ... but in plain water half of what the segment should take goes through as acid mist (LateHazards.mistFraction)
+        assertEquals(0.2, acid.liquid().solutes().amountOf(SULFURIC_ACID), 1e-9);
+        assertEquals(0.8, acid.exhaust().amountOf(SULFUR_TRIOXIDE), 1e-9);
+        assertEquals(1000 - 0.2 * Solution.WATER_MOLAR_MASS, acid.liquid().waterMb(), 1e-6);
         // a saturated spray takes no more
         double limit = Solubility.maxMoles(CHLORINE, 100, 293);
         Absorption.Pass chlorine = Absorption.pass(Mixture.of(293, CHLORINE, 5), Solution.water(100), 5, FluidReactions.AQUEOUS);

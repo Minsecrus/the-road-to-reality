@@ -37,6 +37,9 @@ import com.trtr.latechem.DeaconReactorBlockEntity;
 import com.trtr.latechem.LateChemModule;
 import com.trtr.process.CellVoltage;
 import com.trtr.process.Electrolysis;
+import com.trtr.latechem.HazardEvents;
+import com.trtr.process.LateHazards;
+import net.minecraft.world.phys.Vec3;
 import com.trtr.process.Deacon;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -670,6 +673,178 @@ public class LateChemGameTests {
             vat.stepSecond();
         }
         helper.assertTrue(vat.solution().temperatureK() < K + 0.1, "Ten amperes do not warm it: " + vat.solution().temperatureK());
+        helper.succeed();
+    }
+
+    /** An obsidian box with a hollow of size^3 whose lowest inner corner is at corner. */
+    private static void obsidianRoom(GameTestHelper helper, BlockPos corner, int size) {
+        for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-1, -1, -1), corner.offset(size, size, size))) {
+            boolean inside = pos.getX() >= corner.getX() && pos.getX() < corner.getX() + size && pos.getY() >= corner.getY()
+                    && pos.getY() < corner.getY() + size && pos.getZ() >= corner.getZ() && pos.getZ() < corner.getZ() + size;
+            helper.setBlock(pos, inside ? Blocks.AIR : Blocks.OBSIDIAN);
+        }
+    }
+
+    /** 密闭的屋里氢气积到 4% 以上遇明火就炸；不到下限、太浓（75% 以上）或没有火都不炸。 */
+    @GameTest(template = "empty")
+    public static void hydrogenAndAirExplodeInAnEnclosedRoom(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos corner = new BlockPos(2, 3, 2);
+        obsidianRoom(helper, corner, 3);
+        BlockPos middle = corner.offset(1, 1, 1);
+        BlockPos seed = helper.absolutePos(middle);
+        int cells = 27;
+        // Sixty moles in twenty-seven blocks of air: 5.6%, inside the limits, but nothing to light it.
+        Atmosphere.release(level, seed, TRTRSubstances.HYDROGEN, 60);
+        helper.assertTrue(Atmosphere.inSealedPocket(level, seed) && near(Atmosphere.amountIn(level, seed, TRTRSubstances.HYDROGEN), 60, 1e-9),
+                "The room holds the hydrogen");
+        helper.assertTrue(LateHazards.hydrogenExplosive(LateHazards.hydrogenFraction(60, cells)), "5.6% is explosive");
+        helper.assertTrue(HazardEvents.igniteHydrogen(level) == 0 && near(Atmosphere.amountIn(level, seed, TRTRSubstances.HYDROGEN), 60, 1e-9),
+                "No flame, no explosion");
+        // A torch, but too little gas (take all but ten moles out: under 1%).
+        Atmosphere.take(level, seed, TRTRSubstances.HYDROGEN, 50);
+        helper.setBlock(corner, Blocks.TORCH);
+        helper.assertTrue(HazardEvents.igniteHydrogen(level) == 0 && helper.getBlockState(corner).is(Blocks.TORCH),
+                "Below four per cent a torch does nothing");
+        // Too rich: 80% hydrogen has not the air to burn.
+        Atmosphere.release(level, seed, TRTRSubstances.HYDROGEN, 0.8 * 40 * 26 - 10);
+        Atmosphere.rescan(level);
+        int torchRoom = 26; // the torch stands in one of the cells, which stays a cell (torches do not stop gas)
+        helper.assertTrue(HazardEvents.igniteHydrogen(level) == 0, "Above seventy-five per cent it does not explode either");
+        // Back inside the limits with the torch burning: it goes.
+        double all = Atmosphere.amountIn(level, seed, TRTRSubstances.HYDROGEN);
+        Atmosphere.take(level, seed, TRTRSubstances.HYDROGEN, all - 100);
+        var pig = helper.spawn(net.minecraft.world.entity.EntityType.PIG, middle);
+        float health = pig.getHealth();
+        helper.assertTrue(HazardEvents.igniteHydrogen(level) == 1, "Nine per cent and a torch: explosion (cells " + torchRoom + ")");
+        helper.assertTrue(Atmosphere.amountIn(level, seed, TRTRSubstances.HYDROGEN) < 1e-6, "The hydrogen is burnt");
+        helper.assertTrue(!helper.getBlockState(corner).is(Blocks.TORCH), "The blast took the torch");
+        helper.assertTrue(pig.getHealth() < health || !pig.isAlive(), "and what was in the room was hurt: " + pig.getHealth());
+        helper.assertTrue(helper.getBlockState(corner.offset(-1, 0, 0)).is(Blocks.OBSIDIAN), "Obsidian walls hold");
+        helper.assertTrue(HazardEvents.igniteHydrogen(level) == 0, "Once");
+        pig.discard();
+        helper.succeed();
+    }
+
+    /** 钠掉进水里就炸，放出氢；干地上的钠没事。投进盛水的容器同样炸，烧碱留在容器里。 */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void sodiumExplodesOnWater(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer player = player(helper);
+        // A pool one block deep in an obsidian basin, and a dry obsidian slab beside it.
+        BlockPos pool = new BlockPos(2, 2, 2);
+        for (BlockPos pos : BlockPos.betweenClosed(pool.offset(-1, -1, -1), pool.offset(1, 0, 1))) helper.setBlock(pos, Blocks.OBSIDIAN);
+        helper.setBlock(pool, Blocks.WATER);
+        // The dry piece lies in an obsidian cell (walls and roof), out of sight of the blasts.
+        BlockPos dry = new BlockPos(6, 2, 6);
+        for (BlockPos pos : BlockPos.betweenClosed(dry.offset(-1, -1, -1), dry.offset(1, 1, 1))) helper.setBlock(pos, Blocks.OBSIDIAN);
+        helper.setBlock(dry, Blocks.AIR);
+        ItemStack sodium = ElectricModule.metal(IntegrationGameTests.mix(ElectricSubstances.SODIUM, 4.0));
+        helper.assertTrue(near(HazardEvents.sodiumIn(sodium), 4, 1e-9) && HazardEvents.sodiumIn(new ItemStack(Items.IRON_INGOT)) == 0, "Four moles of sodium");
+        var wet = new net.minecraft.world.entity.item.ItemEntity(level, helper.absoluteVec(Vec3.atCenterOf(pool)).x, helper.absoluteVec(Vec3.atCenterOf(pool)).y,
+                helper.absoluteVec(Vec3.atCenterOf(pool)).z, sodium.copy());
+        wet.setDeltaMovement(Vec3.ZERO);
+        level.addFreshEntity(wet);
+        var kept = new net.minecraft.world.entity.item.ItemEntity(level, helper.absoluteVec(Vec3.atCenterOf(dry)).x, helper.absoluteVec(Vec3.atCenterOf(dry)).y,
+                helper.absoluteVec(Vec3.atCenterOf(dry)).z, sodium.copy());
+        kept.setDeltaMovement(Vec3.ZERO);
+        level.addFreshEntity(kept);
+
+        // The vat: sodium by hand into two litres of water.
+        BlockPos vatPos = new BlockPos(6, 2, 2);
+        helper.setBlock(vatPos.below(), Blocks.OBSIDIAN);
+        helper.setBlock(vatPos, FluidModule.block(VesselKind.STONEWARE_VAT));
+        VesselBlockEntity vat = helper.getBlockEntity(vatPos);
+        vat.fill(Solution.water(2000));
+        ItemStack held = sodium.copy();
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        BlockPos vatAbs = helper.absolutePos(vatPos);
+        var click = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, vatAbs,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(vatAbs), net.minecraft.core.Direction.UP, vatAbs, false));
+        HazardEvents.onUseOnVessel(click);
+        helper.assertTrue(click.isCanceled() && player.getMainHandItem().isEmpty(), "The sodium went in and the vat's own handling was skipped");
+        if (helper.getLevel().getBlockEntity(vatAbs) instanceof VesselBlockEntity after) {
+            helper.assertTrue(near(after.solution().solutes().amountOf(FluidSubstances.SODIUM_HYDROXIDE), 4, 1e-6)
+                    && near(after.solution().waterMb(), 2000 - 4 * Solution.WATER_MOLAR_MASS, 1e-6), "Lye is left in what is left of the vat");
+        }
+        helper.assertTrue(Atmosphere.concentration(level, vatAbs.above(), TRTRSubstances.HYDROGEN) > 0, "Hydrogen came off the vat");
+        // A sealed wax jar of plain iron does nothing.
+        ItemStack iron = new ItemStack(Items.IRON_INGOT);
+        var harmless = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, vatAbs,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(vatAbs), net.minecraft.core.Direction.UP, vatAbs, false));
+        player.setItemInHand(InteractionHand.MAIN_HAND, iron);
+        HazardEvents.onUseOnVessel(harmless);
+        helper.assertTrue(!harmless.isCanceled(), "Other things are left to the vat");
+
+        helper.succeedWhen(() -> {
+            helper.assertTrue(!wet.isAlive(), "The sodium in the pool is gone");
+            helper.assertTrue(kept.isAlive() && near(HazardEvents.sodiumIn(kept.getItem()), 4, 1e-9), "The sodium on dry stone is still there");
+            helper.assertTrue(Atmosphere.concentration(level, helper.absolutePos(pool.above()), TRTRSubstances.HYDROGEN) > 0, "Hydrogen over the pool");
+        });
+    }
+
+    /** 二氧化氮：吸的时候不疼，六个游戏小时后才发作，按吸进去的剂量一点点结算。 */
+    @GameTest(template = "empty")
+    public static void nitrogenDioxideDamageComesHoursLater(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer player = player(helper);
+        BlockPos corner = new BlockPos(2, 3, 2);
+        obsidianRoom(helper, corner, 3);
+        BlockPos floor = helper.absolutePos(corner.offset(1, 0, 1));
+        // Brown fumes from a nitric still gone wrong: two moles in a small closed room.
+        Atmosphere.release(level, floor, LateChemSubstances.NITROGEN_DIOXIDE, 2);
+        player.setPos(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5);
+        double breathed = Atmosphere.concentration(level, BlockPos.containing(player.getEyePosition()), LateChemSubstances.NITROGEN_DIOXIDE);
+        helper.assertTrue(breathed >= LateHazards.NO2_NOTICE, "The air at head height is brown: " + breathed + " mol per block");
+        double rate = LateHazards.nitrousDose(breathed, 0);
+        long start = 100_000;
+        float felt = 0;
+        for (int second = 0; second < 30; second++) felt += HazardEvents.breathe(level, player, start + second * 20L);
+        helper.assertTrue(felt == 0, "Half a minute in the fumes and nothing is felt");
+        LateHazards.Lungs lungs = HazardEvents.lungs(player);
+        helper.assertTrue(near(lungs.latent(), 30 * rate, 1e-6) && lungs.dueTick() == start + LateHazards.NO2_LATENCY_TICKS && lungs.active() == 0,
+                "The dose is on record: " + lungs);
+        // Out into clean air: still nothing, for hours.
+        player.setPos(floor.getX() + 0.5, floor.getY() + 20, floor.getZ() + 0.5);
+        for (long tick = start + 600; tick < start + LateHazards.NO2_LATENCY_TICKS; tick += 600) felt += HazardEvents.breathe(level, player, tick);
+        helper.assertTrue(felt == 0 && near(HazardEvents.lungs(player).latent(), 30 * rate, 1e-6), "Nothing for six hours");
+        // Then the lungs fill.
+        float damage = 0;
+        int seconds = 0;
+        for (long tick = start + LateHazards.NO2_LATENCY_TICKS; !HazardEvents.lungs(player).clear() && seconds < 4000; tick += 20, seconds++) {
+            damage += HazardEvents.breathe(level, player, tick);
+        }
+        helper.assertTrue(near(damage, 30 * rate * LateHazards.NO2_DAMAGE_PER_DOSE, 1e-3) && damage >= 1.5,
+                "Then it comes, " + damage + " in all over " + seconds + " s");
+        helper.assertTrue(HazardEvents.lungs(player).clear() && HazardEvents.breathe(level, player, start + 20_000) == 0, "and it is over");
+        helper.succeed();
+    }
+
+    /** 吸收塔：同样的三氧化硫，淋 98% 的浓酸全收下，淋清水一半成酸雾从塔顶跑掉。 */
+    @GameTest(template = "empty")
+    public static void sulfurTrioxideInWaterIsLostAsAcidMist(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos waterPos = new BlockPos(2, 2, 2);
+        BlockPos acidPos = new BlockPos(6, 2, 6);
+        helper.setBlock(waterPos, FluidModule.block(VesselKind.ABSORPTION_TOWER));
+        helper.setBlock(acidPos, FluidModule.block(VesselKind.ABSORPTION_TOWER));
+        VesselBlockEntity water = helper.getBlockEntity(waterPos);
+        VesselBlockEntity acid = helper.getBlockEntity(acidPos);
+        water.fill(Solution.water(800));
+        acid.setSolution(Solution.of(36, FluidSubstances.SULFURIC_ACID, 18));
+        helper.assertTrue(near(acid.solution().massFraction(FluidSubstances.SULFURIC_ACID), 0.98, 1e-3), "Oil of vitriol, 98%");
+        double reach = com.trtr.process.Absorption.fraction(1);
+        water.acceptGas(IntegrationGameTests.mix(FluidSubstances.SULFUR_TRIOXIDE, 1.0));
+        acid.acceptGas(IntegrationGameTests.mix(FluidSubstances.SULFUR_TRIOXIDE, 1.0));
+        water.stepSecond();
+        acid.stepSecond();
+        double inWater = water.solution().solutes().amountOf(FluidSubstances.SULFURIC_ACID);
+        double inAcid = acid.solution().solutes().amountOf(FluidSubstances.SULFURIC_ACID) - 18;
+        helper.assertTrue(near(inWater, reach * (1 - LateHazards.MIST_IN_WATER), 1e-6), "Water keeps half of what one segment reaches: " + inWater);
+        helper.assertTrue(near(inAcid, reach, 0.002) && inAcid > 1.9 * inWater, "Strong acid keeps it all: " + inAcid);
+        double overWater = Atmosphere.concentration(level, helper.absolutePos(waterPos.above()), FluidSubstances.SULFUR_TRIOXIDE);
+        double overAcid = Atmosphere.concentration(level, helper.absolutePos(acidPos.above()), FluidSubstances.SULFUR_TRIOXIDE);
+        helper.assertTrue(overWater > overAcid * 1.25 && overAcid > 0, "More goes up from the water tower: " + overWater + " against " + overAcid);
         helper.succeed();
     }
 }
