@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "M",
+    "G",
+    "C"
+  ],
+  "key": {
+    "M": {
+      "item": "trtr:millstone_wheel"
+    },
+    "G": {
+      "item": "trtr:wooden_gear"
+    },
+    "C": {
+      "item": "trtr:cut_stone_slab"
+    }
+  },
+  "result": {
+    "id": "trtr:edge_runner_mill",
+    "count": 1
+  }
+}

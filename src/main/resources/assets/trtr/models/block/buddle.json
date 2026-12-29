@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/buddle_top",
+    "side": "trtr:block/buddle_side",
+    "front": "trtr:block/buddle_front"
+  }
+}

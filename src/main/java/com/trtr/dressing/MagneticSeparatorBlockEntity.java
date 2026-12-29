@@ -1,0 +1,234 @@
+package com.trtr.dressing;
+
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.network.ElectricNode;
+import com.trtr.network.ElectricSettlement;
+import com.trtr.process.Dressing;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.items.IItemHandler;
+
+/**
+ * 电磁选机（docs/019 磁选：磁性矿物留 95%，其余留 5%）。只收含磁性矿物的矿料，2 秒一份：
+ * 磁性产物成精矿，非磁性产物保持原来的物品（从锡精矿里除铁时，要的正是非磁性那一份）。
+ *
+ * 电磁铁要电。电气方块还没有实现，所以这里先实现 {@link ElectricNode}（500 W 的用电器），
+ * 等电网模块把它接进 NetworkType 后由 {@link #settled} 得到供电比例；在那之前，红石信号当作通电。
+ */
+public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHandler, ElectricNode {
+    public static final double WATTS = 500;
+    public static final double SECONDS_PER_PORTION = 2;
+
+    private ItemStack input = ItemStack.EMPTY;
+    private ItemStack magnetic = ItemStack.EMPTY;
+    private ItemStack rest = ItemStack.EMPTY;
+    private double progress;
+    private double electricRatio;
+
+    public MagneticSeparatorBlockEntity(BlockPos pos, BlockState state) {
+        super(DressingModule.MAGNETIC_SEPARATOR_ENTITY.get(), pos, state);
+    }
+
+    public static void serverTick(Level level, BlockPos pos, BlockState state, MagneticSeparatorBlockEntity entity) {
+        if (Math.floorMod(level.getGameTime() + pos.hashCode(), 20) == 0) {
+            entity.stepSecond();
+        }
+    }
+
+    public ItemStack input() {
+        return input;
+    }
+
+    /** 磁性产物。 */
+    public ItemStack output() {
+        return magnetic;
+    }
+
+    /** 非磁性产物。 */
+    public ItemStack rest() {
+        return rest;
+    }
+
+    public boolean accepts(ItemStack stack) {
+        return Grains.isMaterial(stack) && Dressing.hasMagnetic(com.trtr.component.Compositions.of(stack));
+    }
+
+    /** 可用的励磁比例：电网给的，或红石信号顶替的 1。 */
+    public double power() {
+        if (electricRatio > 0) return electricRatio;
+        return level != null && level.hasNeighborSignal(worldPosition) ? 1 : 0;
+    }
+
+    private ItemStack[] products() {
+        if (input.isEmpty()) return null;
+        Dressing.Feed feed = Grains.feed(input);
+        Dressing.Split split = Dressing.magnetic(feed, Dressing.Magnet.ELECTROMAGNET);
+        return new ItemStack[] {Grains.concentrate(split.concentrate(), feed.grain()),
+                Grains.product(input.getItem(), split.tailings(), feed.grain())};
+    }
+
+    private static boolean fits(ItemStack slot, ItemStack result) {
+        return result.isEmpty() || slot.isEmpty() || (ItemStack.isSameItemSameComponents(slot, result)
+                && slot.getCount() + result.getCount() <= slot.getMaxStackSize());
+    }
+
+    private boolean canWork() {
+        ItemStack[] products = products();
+        return products != null && fits(magnetic, products[0]) && fits(rest, products[1]);
+    }
+
+    /** 一步 = 一秒。测试直接调用它。 */
+    public void stepSecond() {
+        if (level == null || level.isClientSide()) return;
+        double power = power();
+        if (power <= 0 || !canWork()) {
+            return;
+        }
+        progress += power;
+        while (progress >= SECONDS_PER_PORTION - 1e-9 && canWork()) {
+            progress -= SECONDS_PER_PORTION;
+            ItemStack[] products = products();
+            input.shrink(1);
+            if (input.isEmpty()) input = ItemStack.EMPTY;
+            magnetic = merge(magnetic, products[0]);
+            rest = merge(rest, products[1]);
+        }
+        if (!canWork()) progress = 0;
+        level.playSound(null, worldPosition, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 0.2F, 1.4F);
+        setChanged();
+    }
+
+    private static ItemStack merge(ItemStack slot, ItemStack result) {
+        if (result.isEmpty()) return slot;
+        if (slot.isEmpty()) return result;
+        slot.grow(result.getCount());
+        return slot;
+    }
+
+    public void feed(Player player, ItemStack held) {
+        ItemStack left = insertItem(0, held, false);
+        if (left.getCount() == held.getCount()) {
+            player.displayClientMessage(Component.translatable("message.trtr.processor_full"), true);
+        } else {
+            held.setCount(left.getCount());
+        }
+    }
+
+    public void takeOut(Player player) {
+        if (!magnetic.isEmpty() || !rest.isEmpty()) {
+            if (!magnetic.isEmpty()) KnappingMenu.give(player, magnetic);
+            if (!rest.isEmpty()) KnappingMenu.give(player, rest);
+            magnetic = ItemStack.EMPTY;
+            rest = ItemStack.EMPTY;
+        } else if (!input.isEmpty()) {
+            KnappingMenu.give(player, input);
+            input = ItemStack.EMPTY;
+            progress = 0;
+        } else {
+            player.displayClientMessage(Component.translatable(
+                    power() > 0 ? "message.trtr.magnet_on" : "message.trtr.magnet_off"), true);
+            return;
+        }
+        setChanged();
+    }
+
+    public void dropContents() {
+        if (level == null) return;
+        for (ItemStack stack : new ItemStack[] {input, magnetic, rest}) {
+            Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), stack);
+        }
+        input = ItemStack.EMPTY;
+        magnetic = ItemStack.EMPTY;
+        rest = ItemStack.EMPTY;
+    }
+
+    // —— ElectricNode：等电网模块接入 ——
+
+    @Override
+    public double demandWatts() {
+        return canWork() ? WATTS : 0;
+    }
+
+    @Override
+    public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
+        electricRatio = Math.max(0, Math.min(1, ratio));
+    }
+
+    // —— IItemHandler：0 进料，1 磁性产物，2 非磁性产物 ——
+
+    @Override
+    public int getSlots() {
+        return 3;
+    }
+
+    @Override
+    public ItemStack getStackInSlot(int slot) {
+        return slot == 0 ? input : slot == 1 ? magnetic : rest;
+    }
+
+    @Override
+    public ItemStack insertItem(int slot, ItemStack stack, boolean simulate) {
+        if (slot != 0 || stack.isEmpty() || !accepts(stack)) return stack;
+        if (!input.isEmpty() && !ItemStack.isSameItemSameComponents(input, stack)) return stack;
+        int moved = Math.min(stack.getCount(), stack.getMaxStackSize() - input.getCount());
+        if (moved <= 0) return stack;
+        if (!simulate) {
+            if (input.isEmpty()) input = stack.copyWithCount(moved); else input.grow(moved);
+            setChanged();
+        }
+        return stack.copyWithCount(stack.getCount() - moved);
+    }
+
+    @Override
+    public ItemStack extractItem(int slot, int amount, boolean simulate) {
+        ItemStack from = slot == 1 ? magnetic : slot == 2 ? rest : ItemStack.EMPTY;
+        if (from.isEmpty() || amount <= 0) return ItemStack.EMPTY;
+        int moved = Math.min(amount, from.getCount());
+        ItemStack taken = from.copyWithCount(moved);
+        if (!simulate) {
+            from.shrink(moved);
+            if (slot == 1 && magnetic.isEmpty()) magnetic = ItemStack.EMPTY;
+            if (slot == 2 && rest.isEmpty()) rest = ItemStack.EMPTY;
+            setChanged();
+        }
+        return taken;
+    }
+
+    @Override
+    public int getSlotLimit(int slot) {
+        return 64;
+    }
+
+    @Override
+    public boolean isItemValid(int slot, ItemStack stack) {
+        return slot == 0 && accepts(stack);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!input.isEmpty()) tag.put("input", input.save(registries));
+        if (!magnetic.isEmpty()) tag.put("magnetic", magnetic.save(registries));
+        if (!rest.isEmpty()) tag.put("rest", rest.save(registries));
+        tag.putDouble("progress", progress);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        input = DressingMachineBlockEntity.read(tag, "input", registries);
+        magnetic = DressingMachineBlockEntity.read(tag, "magnetic", registries);
+        rest = DressingMachineBlockEntity.read(tag, "rest", registries);
+        progress = tag.getDouble("progress");
+    }
+}

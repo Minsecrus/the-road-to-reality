@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "G I",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "trtr:wooden_gear"
+    }
+  },
+  "result": {
+    "id": "trtr:ball_mill",
+    "count": 1
+  }
+}

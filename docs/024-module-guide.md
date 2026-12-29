@@ -43,6 +43,7 @@ public final class BronzeModule {
 | 组装成品工具时改写组件（按合金重算耐久等） | `ToolAssemblyRecipe.registerFinisher` |
 | 往方块上泼水、泼水后的回调 | `JarItem.pourWater`、`JarItem.registerPourListener`（青铜模块） |
 | 物品提示 | 模块自己订阅 `ItemTooltipEvent` |
+| 捣矿机、磨盘、锯的新配方；水力锻锤和捣矿机碎出的料出机前再加工（标粒度） | `PowerRecipes.registerStamping / registerMilling / registerSawing`、`PowerRecipes.registerCrushFinisher`（选矿模块） |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

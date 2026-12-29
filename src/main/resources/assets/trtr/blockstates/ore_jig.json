@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/ore_jig"
+    },
+    "facing=east": {
+      "model": "trtr:block/ore_jig",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/ore_jig",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/ore_jig",
+      "y": 270
+    }
+  }
+}
