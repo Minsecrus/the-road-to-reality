@@ -99,7 +99,7 @@ public final class ForgeEvents {
             return;
         }
         ItemStack tool = player.getMainHandItem();
-        if (!Workpieces.isIronTool(tool) || !level.getBiome(event.getPos()).value().coldEnoughToSnow(event.getPos())) {
+        if (!Workpieces.isIronTool(tool) || !coldTest.test(level, event.getPos())) {
             return;
         }
         double chance = IronProperties.coldBreakChance(Workpieces.toughness(tool, true));
@@ -204,4 +204,14 @@ public final class ForgeEvents {
     }
 
     private ForgeEvents() {}
+
+    // —— 气候接缝（compat-world）：默认只看群系，季节模组接入时由 com.trtr.compat 换掉 ——
+
+    private static volatile java.util.function.BiPredicate<Level, BlockPos> coldTest =
+            (level, pos) -> level.getBiome(pos).value().coldEnoughToSnow(pos);
+
+    /** 扩展点：冷脆生效的判据（默认：群系冷到会下雪）。 */
+    public static void setColdTest(java.util.function.BiPredicate<Level, BlockPos> test) {
+        coldTest = java.util.Objects.requireNonNull(test);
+    }
 }

@@ -578,5 +578,11 @@
   "tooltip.trtr.chain_pump": "每 8 格扬程 200 W：把正下方的水提到出水口",
   "tooltip.trtr.winch": "每 10 格 300 W：把井底容器里的东西提上来，2 秒一件",
   "tooltip.trtr.woodworking_bench": "空手右键翻样板，拿着材料右键制作",
-  "tooltip.trtr.barrel": "桶板加铁箍，容量 8000 mB"
+  "tooltip.trtr.barrel": "桶板加铁箍，容量 8000 mB",
+  "curios.identifier.face": "面部",
+  "curios.modifiers.face": "戴在面部时：",
+  "map.trtr.site.ore_site": "矿点",
+  "map.trtr.site.settlement": "聚落",
+  "map.trtr.site.furnace": "炉窑",
+  "map.trtr.site.site": "地点"
 }

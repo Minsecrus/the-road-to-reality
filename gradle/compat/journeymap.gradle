@@ -1,0 +1,15 @@
+// JourneyMap (optional, modId "journeymap"): waypoints through the published JourneyMap API v2,
+// behind com.trtr.compat.journeymap. The API artifact is compile-only. JourneyMap itself is a client mod
+// and is not added to the (dedicated) game-test server by -Ptrtr.compatRuntime.
+def journeymapApiVersion = '2.0.0-1.21.1-SNAPSHOT'
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'JourneyMap'; url = 'https://jm.gserv.me/repository/maven-public/' } }
+        filter { includeGroup 'info.journeymap' }
+    }
+}
+
+dependencies {
+    compileOnly("info.journeymap:journeymap-api-neoforge:${journeymapApiVersion}") { transitive = false }
+}

@@ -578,5 +578,11 @@
   "tooltip.trtr.chain_pump": "200 W per 8 blocks of head: lifts the water below to its spout",
   "tooltip.trtr.winch": "300 W per 10 blocks: hoists items out of a container at the shaft bottom, one every 2 seconds",
   "tooltip.trtr.woodworking_bench": "Empty hand flips the pattern; use with materials in hand to make it",
-  "tooltip.trtr.barrel": "Staves and hoops; holds 8000 mB"
+  "tooltip.trtr.barrel": "Staves and hoops; holds 8000 mB",
+  "curios.identifier.face": "Face",
+  "curios.modifiers.face": "When worn on face:",
+  "map.trtr.site.ore_site": "Ore site",
+  "map.trtr.site.settlement": "Settlement",
+  "map.trtr.site.furnace": "Furnace",
+  "map.trtr.site.site": "Site"
 }
