@@ -1,8 +1,32 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "trtr:block/slag_notch_top",
-    "side": "trtr:block/slag_notch_side",
-    "front": "trtr:block/slag_notch_front"
-  }
+    "particle": "trtr:block/slag_notch_side",
+    "slag_notch_side": "trtr:block/slag_notch_side",
+    "firebrick_soot": "trtr:block/fire/firebrick_soot",
+    "slag_notch_top": "trtr:block/slag_notch_top",
+    "slag_notch_front": "trtr:block/slag_notch_front",
+    "wrought_iron": "trtr:block/fire/wrought_iron"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 16, 16], "faces": {"west": {"texture": "#slag_notch_side", "cullface": "west"}}},
+    {"from": [10, 6, 0], "to": [10, 10, 4], "faces": {"west": {"texture": "#firebrick_soot"}}},
+    {"from": [6, 6, 0], "to": [6, 10, 4], "faces": {"east": {"texture": "#firebrick_soot"}}},
+    {"from": [16, 0, 0], "to": [16, 16, 16], "faces": {"east": {"texture": "#slag_notch_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#slag_notch_side", "cullface": "down"}}},
+    {"from": [6, 10, 0], "to": [10, 10, 4], "faces": {"down": {"texture": "#firebrick_soot"}}},
+    {"from": [6, 6, 0], "to": [10, 6, 4], "faces": {"up": {"texture": "#firebrick_soot"}}},
+    {"from": [0, 16, 0], "to": [16, 16, 16], "faces": {"up": {"texture": "#slag_notch_top", "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 6, 0], "faces": {"north": {"texture": "#slag_notch_front", "cullface": "north"}}},
+    {"from": [0, 6, 0], "to": [6, 16, 0], "faces": {"north": {"texture": "#slag_notch_front", "cullface": "north"}}},
+    {"from": [10, 6, 0], "to": [16, 16, 0], "faces": {"north": {"texture": "#slag_notch_front", "cullface": "north"}}},
+    {"from": [6, 10, 0], "to": [10, 16, 0], "faces": {"north": {"texture": "#slag_notch_front", "cullface": "north"}}},
+    {"from": [6, 6, 4], "to": [10, 10, 4], "faces": {"north": {"texture": "#slag_notch_front"}}},
+    {"from": [0, 0, 16], "to": [16, 16, 16], "faces": {"south": {"texture": "#slag_notch_side", "cullface": "south"}}},
+    {"from": [4, 10.5, -0.5], "to": [12, 12, 0], "faces": {"north": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron", "uv": [0, 4, 0.5, 5.5]}, "west": {"texture": "#wrought_iron", "uv": [15.5, 4, 16, 5.5]}, "up": {"texture": "#wrought_iron", "uv": [4, 15.5, 12, 16]}, "down": {"texture": "#wrought_iron", "uv": [4, 0, 12, 0.5]}}},
+    {"from": [4, 6, -0.5], "to": [5.5, 10.5, 0], "faces": {"north": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron", "uv": [0, 5.5, 0.5, 10]}, "west": {"texture": "#wrought_iron", "uv": [15.5, 5.5, 16, 10]}, "down": {"texture": "#wrought_iron", "uv": [4, 0, 5.5, 0.5]}}},
+    {"from": [10.5, 6, -0.5], "to": [12, 10.5, 0], "faces": {"north": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron", "uv": [0, 5.5, 0.5, 10]}, "west": {"texture": "#wrought_iron", "uv": [15.5, 5.5, 16, 10]}, "down": {"texture": "#wrought_iron", "uv": [10.5, 0, 12, 0.5]}}},
+    {"from": [6, 5, -0.5], "to": [10, 6.02, 1], "faces": {"north": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron", "uv": [14.5, 10, 16, 11]}, "west": {"texture": "#wrought_iron", "uv": [14.5, 10, 16, 11]}, "up": {"texture": "#wrought_iron", "uv": [6, 14.5, 10, 16]}, "down": {"texture": "#wrought_iron", "uv": [6, 14.5, 10, 16]}}},
+    {"from": [6.5, 0.5, -0.4], "to": [9.5, 5, 0.5], "faces": {"north": {"texture": "#slag_notch_front", "uv": [6, 11, 9, 15.5]}, "east": {"texture": "#slag_notch_front", "uv": [15.1, 11, 16, 15.5]}, "west": {"texture": "#slag_notch_front", "uv": [15.1, 11, 16, 15.5]}, "down": {"texture": "#slag_notch_front", "uv": [6.5, 15.1, 9.5, 16]}}}
+  ]
 }

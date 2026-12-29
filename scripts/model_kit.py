@@ -7,7 +7,8 @@ Two ways to build a model, which can be mixed in one:
 - `Solid`: a 16x16x16 block of voxels that is filled and carved, then emitted as flat merged quads. For
   masonry with recessed mouths, open vessels and heaps: no hidden faces and nothing to flicker.
 
-Texture names are paths under `trtr:block/`; 'trim:NAME' picks a 4x4 swatch of `fire/trim` for small fittings.
+Texture names are paths under `trtr:block/`; 'trim:NAME' picks a 4x4 swatch of `fire/trim` for small parts, 'fit:NAME' a
+4x4 picture of `fire/fittings` (a dial, a bolt head) that is always stretched over the whole face.
 Base models face north: the front is the face at z = 0. UVs default to the vanilla projection, wrapped into range.
 """
 from __future__ import annotations
@@ -22,6 +23,8 @@ FACE_OF = {(0, -1): 'w', (0, 1): 'e', (1, -1): 'd', (1, 1): 'u', (2, -1): 'n', (
 TAN = 0.41421356
 SWATCHES = ('steel', 'cast', 'wrought', 'brass', 'copper', 'paint', 'oak', 'dark_oak',
             'black', 'ember', 'flame', 'glass', 'leather', 'lead', 'enamel', 'rope')
+FITTINGS = ('gauge', 'tube_end', 'bolt', 'sight_glass', 'handwheel', 'pulley', 'slots', 'belt',
+            'red_band', 'gland', 'grate', 'hinge', 'oil_cup', 'gate', 'rust', 'water')
 GLOW = {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}
 
 
@@ -61,7 +64,7 @@ class Model:
 
     # ---- textures
     def var(self, name: str) -> str:
-        path = 'fire/trim' if name.startswith('trim:') else name
+        path = 'fire/trim' if name.startswith('trim:') else 'fire/fittings' if name.startswith('fit:') else name
         full = path if ':' in path else f'trtr:block/{path}'
         key = path.split(':')[-1].split('/')[-1]
         if self.textures.setdefault(key, full) != full:
@@ -72,7 +75,10 @@ class Model:
         """Face JSON for a texture name; swatches take a corner of their own no larger than the face."""
         spec: dict = {'texture': self.var(name)}
         plain = projected(a, b, side)
-        if uv is None and name.startswith('trim:'):
+        if uv is None and name.startswith('fit:'):  # a small picture: always all of it
+            x, y = FITTINGS.index(name[4:]) % 4 * 4, FITTINGS.index(name[4:]) // 4 * 4
+            uv = [x, y, x + 4, y + 4]
+        elif uv is None and name.startswith('trim:'):
             index = SWATCHES.index(name[5:])
             x, y = index % 4 * 4, index // 4 * 4
             uv = [x, y, x + min(4, max(0.5, plain[2] - plain[0])), y + min(4, max(0.5, plain[3] - plain[1]))]
@@ -215,11 +221,51 @@ class Model:
         self.cyl(axis, c1, c2, r - 0.8, a, b, tex)
         return self.spokes(axis, c1, c2, r + 0.4, tooth, a + 0.1, b - 0.1, tex, 8)
 
+    def flame(self, x: float, z: float, w: float, y0: float, y1: float, tex: str = 'fire/flame_sheet') -> 'Model':
+        """Two crossed upright sheets of cut-out flame, full bright. The model needs render='cutout'."""
+        for angle in (45, -45):
+            self.box(x - w / 2, y0, z, x + w / 2, y1, z, tex, only='ns', rot=('y', angle, (x, y0, z)), glow=True,
+                     n=(tex, [0, 0, 16, 16]), s=(tex, [0, 0, 16, 16]))
+        return self
+
+    def handwheel(self, axis: str, c1: float, c2: float, r: float, at: float, tex: str = 'trim:brass') -> 'Model':
+        """A small wheel of one pixel's thickness: rim and four arms."""
+        return self.wheel(axis, c1, c2, r, at, at + 0.75, tex, rim=0.75, hub=0.6, arm=0.6, n=4)
+
     def add(self, solid: 'Solid') -> 'Model':
         solid.emit(self)
         return self
 
     # ---- output
+    def settle(self) -> None:
+        """Where faces of two elements lie in one plane and would flicker, move the later one out by a hair
+        (in, when it lies on the block's boundary)."""
+        for _ in range(8):
+            moved = False
+            planes: dict[tuple, list] = {}
+            for element in self.elements:
+                rotation = element.get('rotation')
+                for name in element['faces']:
+                    side = name[0]
+                    axis, sign = next(key for key, value in FACE_OF.items() if value == side)
+                    if rotation and rotation['axis'] != 'xyz'[axis]:
+                        continue
+                    a, b = element['from'], element['to']
+                    level = (b if sign > 0 else a)[axis]
+                    rect = [(a[i], b[i]) for i in range(3) if i != axis]
+                    entries = planes.setdefault((side, round(level, 3)), [])
+                    clash = any(all(min(h1, h2) - max(l1, l2) > 0.05 for (l1, h1), (l2, h2) in zip(rect, other)) for other in entries)
+                    if clash and a[axis] != b[axis]:
+                        step = -0.02 * sign if level in (0, 16) else 0.02 * sign
+                        (b if sign > 0 else a)[axis] = tidy(level + step)
+                        if level in (0, 16):
+                            element['faces'][name].pop('cullface', None)
+                        moved = True
+                    else:
+                        entries.append(rect)
+            if not moved:
+                return
+
     def json(self) -> dict:
         data: dict = {'parent': self.parent}
         if self.render:
@@ -230,6 +276,7 @@ class Model:
 
     def write(self, name: str) -> None:
         """One element a line: these files are long, and nobody edits them by hand."""
+        self.settle()
         head = {key: value for key, value in self.json().items() if key != 'elements'}
         lines = ',\n'.join('    ' + json.dumps(element) for element in self.elements)
         text = json.dumps(head, indent=2)[:-2] + ',\n  "elements": [\n' + lines + '\n  ]\n}\n'

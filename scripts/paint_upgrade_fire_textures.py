@@ -16,9 +16,9 @@ from random import Random
 
 from PIL import Image
 
-from model_kit import SWATCHES
+from model_kit import FITTINGS, SWATCHES
 from paint_forge_group_textures import BRONZE, GLASS, IRON, build_items as forge_sprites, outline
-from paint_ironworks_textures import CAST, HOT, STEEL
+from paint_ironworks_textures import CAST, FLASK_ITEM as FLASK, HOT, STEEL, build_items as ironworks_sprites
 from paint_lime_group_textures import (
     FIREBRICK, GLASS as GREENISH, IRON as PLATE, brickwork, disc, dots, lime_items as lime_sprites, mix, rect, runs, transpose,
 )
@@ -30,6 +30,8 @@ from paint_power_group_textures import BRASS as GILT, DARK_OAK, LEAD, OAK, per_p
 from paint_textures import BLOCK, CLEAR, FIBER, ITEM, K, PREVIEW, ROOT, WOOD, paint, save
 
 SOOT = (24, 19, 18, 255)
+# Castings of the machine models: the cast iron of the older sheets a step lighter, since faces are shaded again in game.
+CASTING = {str(i): mix(CAST[key], (150, 156, 170, 255), 0.22) for i, key in enumerate('HLMDJ')}
 RED_PAINT = pal(a=(214, 70, 46), b=(184, 48, 32), c=(146, 34, 26), d=(104, 24, 22))
 
 
@@ -53,7 +55,7 @@ def studs(img: Image.Image, light, dark, *points: tuple[int, int]) -> Image.Imag
 def swatches() -> Image.Image:
     """Sixteen 4x4 patches, lit from the top left."""
     tones = {
-        'steel': [STEEL[k] for k in 'STUV'], 'cast': [CAST[k] for k in 'HLMD'], 'wrought': [PLATE[k] for k in '1346'],
+        'steel': [STEEL[k] for k in 'STUV'], 'cast': [CASTING[k] for k in '0123'], 'wrought': [PLATE[k] for k in '1346'],
         'brass': [GILT[k] for k in 'BGgq'], 'copper': [COPPER[k] for k in 'hlmd'], 'paint': [RED_PAINT[k] for k in 'abcd'],
         'oak': [OAK[k] for k in 'abcd'], 'dark_oak': [DARK_OAK[k] for k in 'abcd'],
         'black': [(34, 31, 33, 255), (27, 24, 26, 255), (20, 18, 20, 255), (14, 12, 14, 255)],
@@ -119,15 +121,14 @@ def flames() -> Image.Image:
 def materials() -> dict[str, Image.Image]:
     return {
         'trim': swatches(),
-        'cast_iron': ground(CAST, 'M', 'MLD', 'cast', 0.4, 4),
-        'cast_iron_ribbed': per_pixel(lambda x, y: CAST['HLMDJMMM'[x % 8]]),
+        'cast_iron': ground(CASTING, '2', '213', 'cast', 0.4, 4),
+        'cast_iron_ribbed': per_pixel(lambda x, y: CASTING['01234322'[x % 8]]),
         'wrought_iron': ground(PLATE, '3', '3324', 'wrought', 0.35, 4),
         'boiler_plate': boiler_plate(PLATE, '3', '324', '1', '6', '5', 'boiler'),
         'copper_plate': boiler_plate(COPPER, 'l', 'lhm', 'h', 'd', 'd', 'copper'),
         'steel': ground(STEEL, 'U', 'UTV', 'steel', 0.4, 6),
         'steel_plate': boiler_plate(STEEL, 'U', 'UTV', 'S', 'W', 'W', 'casing'),
         'steel_bright': ground(STEEL, 'T', 'TSU', 'bright', 0.45, 7),
-        'brass': ground(GILT, 'G', 'GBg', 'brass', 0.35, 5),
         'copper': ground(COPPER, 'l', 'lhm', 'plain copper', 0.35, 5),
         'oak': planks(OAK, 4, 'fire oak'),
         'oak_upright': planks(OAK, 4, 'fire oak', vertical=True),
@@ -363,6 +364,149 @@ def lime_blocks() -> dict[str, Image.Image]:
 
 CLAY_PIPE = pal(_1=(226, 214, 192), _2=(204, 190, 164), _3=(174, 158, 132))
 
+# ---------------------------------------------------------------------------
+# Ironworks
+# ---------------------------------------------------------------------------
+
+FIT = {
+    **pal(w=(250, 246, 234), e=(214, 208, 192), r=(206, 48, 32), R=(132, 26, 22), k=(24, 22, 26), K=(12, 11, 14),
+          b=(96, 160, 206), B=(52, 104, 156), n=(122, 74, 48), N=(84, 50, 34), o=(190, 106, 52), O=(142, 72, 38)),
+    'S': STEEL['S'], 'T': STEEL['T'], 'U': STEEL['U'], 'V': STEEL['V'], 'W': STEEL['W'],
+    'H': CAST['H'], 'L': CAST['L'], 'M': CAST['M'], 'D': CAST['D'], 'G': GILT['B'], 'g': GILT['G'], 'q': GILT['q'],
+}
+FITTING_ART = {
+    'gauge': ('GwwG', 'wwwr', 'wkrw', 'gewq'), 'tube_end': ('TSTV', 'SkKV', 'TKKW', 'VVWW'),
+    'bolt': ('LHLM', 'HSUD', 'LUVD', 'MDDD'), 'sight_glass': ('gGGq', 'gwbq', 'gbBq', 'gqqq'),
+    'handwheel': ('rrrR', 'rkkR', 'rkkR', 'rRRR'), 'pulley': ('HLLM', 'kkkk', 'LLMM', 'DDDD'),
+    'slots': ('STST', 'WWWW', 'TSTU', 'kkkk'), 'belt': ('nnnn', 'NnNn', 'nnnn', 'nNnN'),
+    'red_band': ('rrrr', 'rrRr', 'RrRR', 'RRRR'), 'gland': ('gGgq', 'GkKq', 'gKKq', 'qqqq'),
+    'grate': ('LkLk', 'LkLk', 'MkMk', 'MkMk'), 'hinge': ('kHLk', 'HLMD', 'LMDD', 'kDDk'),
+    'oil_cup': ('kGgk', 'GGgq', 'Gggq', 'kqqk'), 'gate': ('HHHM', 'HkkM', 'HkkM', 'MMMD'),
+    'rust': ('oOoo', 'OooO', 'ooOO', 'OOoO'), 'water': ('bbwb', 'bBbb', 'bbbB', 'Bbbb'),
+}
+
+
+def fittings() -> Image.Image:
+    img = Image.new('RGBA', (16, 16), CLEAR)
+    for i, name in enumerate(FITTINGS):
+        stamp(img, FIT, FITTING_ART[name], i % 4 * 4, i // 4 * 4)
+    return img
+
+
+FLAME_SHEET = (
+    '................', '.......r........', '...r...r...r....', '...r..RR...r....', '..rR..Ro..rR....', '..Ro.RooR.RoR.r.',
+    '.rRoRRooRRooR.r.', '.RooRoOooRoooRR.', '.RoOooOOooOOoRR.', '.RoOOoyOOoyOooR.', '..oOyOyyOOyyOoR.', '..RoyyyWyyWyOo..',
+    '..RoOyWWWWWyyo..', '...oOyWWWWWyO...', '...RoyyWWWyyo...', '....RoOyyyOoR...',
+)
+MOLTEN = art(
+    'yyWWWyyyOOyyyWWy', 'yWWWWWyyyOOyyWWW', 'yyWWWyyyyyOyyyWW', 'OyyyyyyWWyyyyyyy', 'OOyyyOOyWWWyyOOy', 'yOOyOoOOyWWyyyOO',
+    'yyyyyOOyyyyyyyyO', 'WWyyyyyyyOOyyWWy', 'WWWyyWWyyyOOyWWW', 'yWWyWWWWyyyyyyWy', 'yyyyyWWyyyOyyyyy', 'yOOyyyyyyOOOyyyO',
+    'OOoOyyyWyyOyyyOO', 'yOOyyyWWWyyyWyyO', 'yyyyyyyWyyyWWWyy', 'WyyOyyyyyyyyWWyy',
+)
+ABRASIVE = pal(a=(196, 190, 176), b=(170, 164, 150), c=(146, 140, 127), d=(118, 112, 102))
+
+
+def flat_disc(rings: tuple, seed: str, bolts: tuple[float, int, tuple, tuple] | None = None) -> Image.Image:
+    """The end of a cylinder, to be fitted over an octagon: concentric rings, colour carried out into the corners.
+    rings: (outer radius, tones light plain dark); bolts: (radius, count, light, dark)."""
+    rng = Random(seed)
+
+    def tone(x: int, y: int):
+        dx, dy = x - 7.5, y - 7.5
+        d = math.hypot(dx, dy)
+        look = next((tones for r, tones in rings if d <= r), rings[-1][1])
+        lean = (dx + dy) / (d or 1)
+        return look[0] if lean < -0.9 else look[2] if lean > 0.9 else look[0 if rng.random() < 0.06 else 1]
+    img = per_pixel(tone)
+    if bolts:
+        r, count, light, dark = bolts
+        for i in range(count):
+            turn = math.tau * (i + 0.5) / count
+            studs(img, light, dark, (round(7.2 + r * math.cos(turn)), round(7.2 + r * math.sin(turn))))
+    return img
+
+
+def ironworks_blocks() -> dict[str, Image.Image]:
+    plate, cast, steel = [PLATE[k] for k in '235'], [CASTING[k] for k in '123'], [STEEL[k] for k in 'TUV']
+    copper = [COPPER[k] for k in 'hlm']
+    return {
+        'fittings': fittings(),
+        'flame_sheet': paint(HOT, FLAME_SHEET),
+        'molten_iron': paint(HOT, MOLTEN),
+        'boiler_end': flat_disc(((1.5, cast), (6.2, plate), (7.2, [PLATE[k] for k in '456']), (99, [PLATE[k] for k in '124'])), 'end',
+                                (5.2, 10, PLATE['0'], PLATE['6'])),
+        'cylinder_head': flat_disc(((2, [CASTING[k] for k in '334']), (2.9, [CASTING[k] for k in '012']), (6.6, cast), (99, [CASTING[k] for k in '013'])), 'head',
+                                   (5.2, 8, CASTING['0'], CASTING['4'])),
+        'copper_dome': flat_disc(((3, [COPPER['h'], COPPER['h'], COPPER['l']]), (6.4, copper), (99, [COPPER[k] for k in 'lmd'])), 'dome',
+                                 (7.2, 12, COPPER['h'], COPPER['d'])),
+        'steel_disc': flat_disc(((1.6, [STEEL[k] for k in 'WWX']), (2.8, [STEEL[k] for k in 'STU']), (6.4, steel), (99, [STEEL[k] for k in 'STV'])), 'disc'),
+        'screw_thread': per_pixel(lambda x, y: STEEL['STUW'[(x + y // 2) % 4]]),
+        'abrasive': ground(ABRASIVE, 'b', 'acdac', 'abrasive', 0.7, 2),
+        'planed_table': per_pixel(lambda x, y: STEEL['STTUW'[0 if y % 5 == 0 else 4 if y % 5 == 4 else 1 + (x * 7 + y) % 11 // 6]]),
+        'silica_hot': scorched(silica_wall(), 0.4),
+        'firebrick_soot': smoked(buff_wall(), 0.6),
+        'firebrick_hot': scorched(buff_wall(), 0.45),
+        'red_soot': smoked(white_joint_wall(), 0.6),
+        'red_hot': scorched(smoked(white_joint_wall(), 0.2), 0.45),
+        'silica_soot': smoked(silica_wall(), 0.55),
+    }
+
+
+# What a pattern leaves in the sand, 8 x 6.
+CAVITIES = {
+    'grate': ('xxxxxxxx', 'x.x.x.xx', 'x.x.x.xx', 'x.x.x.xx', 'x.x.x.xx', 'xxxxxxxx'),
+    'pot': ('xxxxxxxx', '.xxxxxx.', 'xxxxxxxx', 'xxxxxxxx', '.xxxxxx.', '.x....x.'),
+    'pipe': ('........', 'xxxxxxxx', 'x..xxxxx', 'x..xxxxx', 'xxxxxxxx', '........'),
+    'gear_blank': ('..xxxx..', '.xxxxxx.', '.xx..xx.', '.xx..xx.', '.xxxxxx.', '..xxxx..'),
+    'roll': ('........', '.xxxxxx.', 'xxxxxxxx', 'xxxxxxxx', '.xxxxxx.', '........'),
+    'cylinder': ('xxxxxxxx', '.xx..xx.', '.xx..xx.', '.xx..xx.', '.xx..xx.', 'xxxxxxxx'),
+    'frame': ('xxxxxxxx', 'xxxxxxxx', 'xx....xx', 'xx.xx.xx', 'xx....xx', 'xx....xx'),
+    'anvil': ('xxxxxxxx', '.xxxxxx.', '...xxx..', '...xxx..', '..xxxxx.', '.xxxxxxx'),
+}
+
+
+def casting_items() -> dict[str, Image.Image]:
+    made = {}
+    flask = ironworks_sprites()['sand_mold']
+    for name, mask in CAVITIES.items():
+        mold = flask.copy()
+        for y in range(3, 10):
+            for x in range(4, 12):
+                mold.putpixel((x, y), FLASK[('1', 'q', '2')[(x * 5 + y * 3) % 7 % 3]])
+        for y, line in enumerate(mask):
+            for x, ch in enumerate(line):
+                if ch == 'x':
+                    below = y == 5 or mask[y + 1][x] != 'x'
+                    mold.putpixel((4 + x, 3 + y), FLASK['3' if below else 'x'])
+        made[f'sand_mold_{name}'] = mold
+        solid = [[mask[y // 2][x * 2 // 3] == 'x' for x in range(12)] for y in range(12)]
+        wood = Image.new('RGBA', (16, 16), CLEAR)
+        for y in range(12):
+            for x in range(12):
+                if solid[y][x]:
+                    lit = y == 0 or not solid[y - 1][x] or x == 0 or not solid[y][x - 1]
+                    dim = y == 11 or not solid[y + 1][x] or x == 11 or not solid[y][x + 1]
+                    wood.putpixel((x + 2, y + 2), SPLIT_WOOD['a' if lit else 'r' if dim else 'q' if (x + y * 3) % 7 == 0 else 'p'])
+        made[f'wooden_pattern_{name}'] = outline(wood)
+    return made
+
+
+def old_block(name: str) -> Image.Image:
+    return Image.open(BLOCK / f'{name}.png').convert('RGBA')
+
+
+def buff_wall() -> Image.Image:
+    return old_block('mortared_refractory_bricks')
+
+
+def white_joint_wall() -> Image.Image:
+    return old_block('mortared_bricks')
+
+
+def silica_wall() -> Image.Image:
+    return old_block('silica_bricks')
+
+
 KINDS = ('pickaxe', 'axe', 'shovel', 'hoe', 'knife', 'saw', 'file', 'chisel', 'hammer')
 
 SHEETS = {
@@ -373,6 +517,8 @@ SHEETS = {
     'alloys': (alloy_items, 'item'),
     'lime': (lime_blocks, 'block/fire'),
     'ware': (lime_items, 'item'),
+    'ironworks': (ironworks_blocks, 'block/fire'),
+    'castings': (casting_items, 'item'),
     'base_blocks': (lambda: {'soft_rock': paint(ROCK, SOFT_ROCK)}, 'block'),
 }
 

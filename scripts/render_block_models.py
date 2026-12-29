@@ -34,7 +34,7 @@ VANILLA = sorted((ROOT / 'build/moddev/artifacts').glob('*client-extra*.jar'))
 FACES = ('down', 'up', 'north', 'south', 'west', 'east')
 NORMAL = {'down': (0, -1, 0), 'up': (0, 1, 0), 'north': (0, 0, -1), 'south': (0, 0, 1), 'west': (-1, 0, 0), 'east': (1, 0, 0)}
 SHADE = {'down': 0.5, 'up': 1.0, 'north': 0.8, 'south': 0.8, 'west': 0.6, 'east': 0.6}
-BACKDROP = (58, 60, 66, 255)
+BACKDROP = (128, 150, 166, 255)
 
 
 @lru_cache(None)
