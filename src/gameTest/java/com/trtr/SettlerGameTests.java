@@ -207,13 +207,26 @@ public class SettlerGameTests {
         helper.setBlock(foot, bed.setValue(BedBlock.PART, BedPart.FOOT));
         helper.setBlock(foot.east(), bed.setValue(BedBlock.PART, BedPart.HEAD));
         helper.setBlock(foot.east().above(2), roofed ? Blocks.OAK_PLANKS : Blocks.AIR);
+        // A lodging has a door (docs/021 needs): one stands at the foot of every roofed bed.
+        BlockState door = Blocks.OAK_DOOR.defaultBlockState();
+        helper.setBlock(foot.west(), roofed ? door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER) : Blocks.AIR.defaultBlockState());
+        helper.setBlock(foot.west().above(), roofed ? door.setValue(net.minecraft.world.level.block.DoorBlock.HALF,
+                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) : Blocks.AIR.defaultBlockState());
+    }
+
+    /** A well head over water: the clean-water need from level 2. */
+    static void well(GameTestHelper helper, BlockPos pos) {
+        helper.setBlock(pos.below(2), Blocks.DIRT);
+        helper.setBlock(pos.below(), Blocks.WATER);
+        helper.setBlock(pos, SettlerModule.WELL.get());
     }
 
     static void campfire(GameTestHelper helper, boolean lit) {
         helper.setBlock(CENTER, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, lit));
     }
 
-    private static final BlockPos[] BEDS = {new BlockPos(1, 2, 2), new BlockPos(1, 2, 4), new BlockPos(1, 2, 6)};
+    static final BlockPos[] BEDS = {new BlockPos(1, 2, 2), new BlockPos(1, 2, 4), new BlockPos(1, 2, 6)};
 
     // ---- recipes
 
@@ -400,6 +413,7 @@ public class SettlerGameTests {
         civ(helper, 2);
         floor(helper, Blocks.DIRT);
         bed(helper, BEDS[0], true);
+        well(helper, new BlockPos(7, 2, 7));
         FakePlayer owner = player(helper, "settler-owner");
         Settlement settlement = settlement(helper, owner);
         SettlerEntity settler = settler(helper, settlement);

@@ -39,10 +39,17 @@ public final class Prices {
     /** 一件物品在某个文明等级下的基准价值；没人知道值多少返回 NaN。 */
     public static double base(ItemStack stack, int civLevel) {
         if (stack.isEmpty()) return Double.NaN;
+        ensureRecipeRoutes();
         Economy economy = Economy.global();
+        if (stack.is(SettlerModule.COIN.get())) return Coins.value(stack, civLevel);
+        // 靠成分区分的通用物品（矿块、金属粒、晶体、粉末……）没有自己的价：值多少看里面是什么。
+        if (stack.has(com.trtr.TRTRComponents.COMPOSITION.get())
+                && (!economy.hasSeed(Store.id(stack)) || DERIVED.contains(Store.id(stack)))) {
+            double content = contentValue(stack, civLevel);
+            if (Double.isFinite(content)) return content;
+        }
         double value = economy.baseValue(Store.id(stack), civLevel);
         if (Double.isFinite(value)) return value;
-        if (stack.is(SettlerModule.COIN.get())) return Coins.value(stack, civLevel);
         for (String tagId : economy.tagIds()) {
             ResourceLocation id = ResourceLocation.tryParse(tagId.substring(1));
             if (id != null && stack.is(TagKey.create(Registries.ITEM, id))) {
@@ -52,8 +59,108 @@ public final class Prices {
         }
         int nutrition = Store.nutrition(stack);
         // Food nobody has priced is worth the rations it replaces.
-        return nutrition > 0 ? SettlerRules.rationDays(nutrition) * economy.baseValue(Economy.RATION, civLevel) : Double.NaN;
+        if (nutrition > 0) return SettlerRules.rationDays(nutrition) * economy.baseValue(Economy.RATION, civLevel);
+        return contentValue(stack, civLevel);
     }
+
+    /**
+     * 按成分算的价值：每种物质每 mol 的价（{@link Economy#substanceValue}：自己的种子，或按化学式从元素的种子算）× 含量。
+     * 没有成分的物品返回 NaN。矿、渣、合金、盐类这些"同一个物品 id、成分各不相同"的东西靠它定价，
+     * 所以品位高的矿值钱，掺了铅的铜不值铜价。
+     */
+    public static double contentValue(ItemStack stack, int civLevel) {
+        com.trtr.chem.Mixture mixture = com.trtr.component.Compositions.of(stack);
+        if (mixture == null || mixture.isEmpty()) return Double.NaN;
+        Economy economy = Economy.global();
+        double total = 0;
+        for (com.trtr.chem.Substance substance : mixture.components()) {
+            Map<String, Integer> atoms = new java.util.HashMap<>();
+            substance.formula().atoms().forEach((element, count) -> atoms.put(element.symbol(), count));
+            total += economy.substanceValue(substance.id(), atoms, civLevel) * mixture.amountOf(substance);
+        }
+        return total > 0 ? total : Double.NaN;
+    }
+
+    /** 一个"多选一"的配方原料在价值表里用哪个键：有种子的物品，或者它所属的、有种子的标签；都没有返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    private static String pricedKey(Economy economy, ItemStack option) {
+        String id = Store.id(option);
+        if (economy.hasSeed(id)) return id;
+        for (String tagId : economy.tagIds()) {
+            ResourceLocation tag = ResourceLocation.tryParse(tagId.substring(1));
+            if (tag != null && economy.hasSeed(tagId) && option.is(TagKey.create(Registries.ITEM, tag))) return tagId;
+        }
+        return null;
+    }
+
+    private static Object routesFor;
+
+    /**
+     * 合成配方就是工艺路线：服务器上每条合成配方（有序、无序）登记成一条路线——产物、各格原料、一点工时。
+     * 这样新模块加的任何能在合成格里做出来的东西自动有价，不用再写种子。原料是"多选一"的，取其中已经有种子的那个，
+     * 都没有就取第一个。配方表换了（重载数据包）就重建。
+     */
+    public static void ensureRecipeRoutes() {
+        var server = net.neoforged.neoforge.server.ServerLifecycleHooks.getCurrentServer();
+        if (server == null) return;
+        var recipes = server.getRecipeManager();
+        java.util.Collection<net.minecraft.world.item.crafting.RecipeHolder<?>> all = recipes.getRecipes();
+        Object token = java.util.List.of(recipes, all.size(), seedGeneration);
+        if (token.equals(routesFor)) return;
+        routesFor = token;
+        Economy economy = Economy.global();
+        // 先把"按成分定价"的物品（锭、条、板、矿、砖……凡是有默认成分的）在各等级的价值写成种子，
+        // 这样拿它们当原料的配方才算得出来。
+        DERIVED.clear();
+        for (net.minecraft.world.item.Item item : net.minecraft.core.registries.BuiltInRegistries.ITEM) {
+            ItemStack sample = new ItemStack(item);
+            String id = Store.id(sample);
+            if (economy.hasSeed(id)) continue;
+            double last = Double.NaN;
+            for (int level = 0; level <= 8; level++) {
+                double value = contentValue(sample, level);
+                if (!Double.isFinite(value)) break;
+                if (level == 0 || Math.abs(value - last) > 1e-12) economy.setSeed(id, level, value);
+                last = value;
+                DERIVED.add(id);
+            }
+        }
+        int count = 0;
+        for (net.minecraft.world.item.crafting.RecipeHolder<?> holder : all) {
+            if (!(holder.value() instanceof net.minecraft.world.item.crafting.CraftingRecipe recipe)) continue;
+            ItemStack result = recipe.getResultItem(server.registryAccess());
+            if (result.isEmpty() || recipe.getIngredients().isEmpty()) continue;
+            Map<String, Double> inputs = new java.util.HashMap<>();
+            boolean usable = true;
+            for (net.minecraft.world.item.crafting.Ingredient ingredient : recipe.getIngredients()) {
+                if (ingredient.isEmpty()) continue;
+                ItemStack[] options = ingredient.getItems();
+                if (options.length == 0) {
+                    usable = false;
+                    break;
+                }
+                String chosen = null;
+                for (ItemStack option : options) {
+                    chosen = pricedKey(economy, option);
+                    if (chosen != null) break;
+                }
+                inputs.merge(chosen != null ? chosen : Store.id(options[0]), 1.0, Double::sum);
+            }
+            String output = Store.id(result);
+            // 自己做自己（修补、染色之类）不是来路；已有种子的原料也不靠配方定价。
+            if (!usable || inputs.isEmpty() || inputs.containsKey(output) || economy.hasSeed(output)) continue;
+            economy.addRoute(Economy.Route.of("recipe:" + holder.id(), output, result.getCount(), inputs, RECIPE_HOURS, Map.of(), 0));
+            count++;
+        }
+        LogUtils.getLogger().info("TRTR: {} crafting recipes priced as routes", count);
+    }
+
+    /** 种子是从默认成分算出来的物品：手里这一件带着自己的成分时，按它自己的成分算。 */
+    private static final java.util.Set<String> DERIVED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /** 合成一次算这么多工时。 */
+    public static final double RECIPE_HOURS = 0.05;
+    private static int seedGeneration;
 
     /** 稀缺系数：聚落仓库里这种物品的存量对近期日均消耗。 */
     public static double scarcity(ServerLevel level, Settlement settlement, ItemStack stack) {
@@ -75,7 +182,18 @@ public final class Prices {
                 int count = 0;
                 for (Map.Entry<ResourceLocation, JsonElement> file : files.entrySet()) {
                     try {
-                        JsonObject values = GsonHelper.getAsJsonObject(GsonHelper.convertToJsonObject(file.getValue(), "economy"), "values");
+                        JsonObject root = GsonHelper.convertToJsonObject(file.getValue(), "economy");
+                        // 工艺路线也可以写在数据里：{"id", "output", "count", "inputs": {物品: 数量}, "hours", "fuel": {…}, "min_level"}
+                        for (JsonElement element : GsonHelper.getAsJsonArray(root, "routes", new com.google.gson.JsonArray())) {
+                            JsonObject route = GsonHelper.convertToJsonObject(element, "route");
+                            economy.addRoute(Economy.Route.of("data:" + GsonHelper.getAsString(route, "id"),
+                                    GsonHelper.getAsString(route, "output"), GsonHelper.getAsDouble(route, "count", 1),
+                                    amounts(GsonHelper.getAsJsonObject(route, "inputs", new JsonObject())),
+                                    GsonHelper.getAsDouble(route, "hours", 0),
+                                    amounts(GsonHelper.getAsJsonObject(route, "fuel", new JsonObject())),
+                                    GsonHelper.getAsInt(route, "min_level", 0)));
+                        }
+                        JsonObject values = GsonHelper.getAsJsonObject(root, "values", new JsonObject());
                         for (Map.Entry<String, JsonElement> item : values.entrySet()) {
                             for (Map.Entry<String, JsonElement> level : GsonHelper.convertToJsonObject(item.getValue(), item.getKey()).entrySet()) {
                                 economy.setSeed(item.getKey(), Integer.parseInt(level.getKey()), level.getValue().getAsDouble());
@@ -86,6 +204,7 @@ public final class Prices {
                         LogUtils.getLogger().error("TRTR: bad economy file {}", file.getKey(), error);
                     }
                 }
+                seedGeneration++;
                 LogUtils.getLogger().info("TRTR: loaded {} value seeds", count);
             }
         });
@@ -100,7 +219,8 @@ public final class Prices {
                             JsonObject good = GsonHelper.convertToJsonObject(element, "good");
                             goods.add(new TradeRules.Good(GsonHelper.getAsString(good, "item"),
                                     GsonHelper.getAsInt(good, "min_level", 0), GsonHelper.getAsInt(good, "count", 1),
-                                    GsonHelper.getAsDouble(good, "freight", TradeRules.DEFAULT_FREIGHT)));
+                                    GsonHelper.getAsDouble(good, "freight", TradeRules.DEFAULT_FREIGHT),
+                                    amounts(GsonHelper.getAsJsonObject(good, "contents", new JsonObject()))));
                         }
                     } catch (RuntimeException error) {
                         LogUtils.getLogger().error("TRTR: bad trader goods file {}", file.getKey(), error);
@@ -109,6 +229,12 @@ public final class Prices {
                 TraderGoods.setData(goods);
             }
         });
+    }
+
+    private static Map<String, Double> amounts(JsonObject object) {
+        Map<String, Double> amounts = new java.util.HashMap<>();
+        object.entrySet().forEach(entry -> amounts.put(entry.getKey(), entry.getValue().getAsDouble()));
+        return amounts;
     }
 
     private Prices() {}

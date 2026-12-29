@@ -119,6 +119,17 @@ public final class Store {
         return taken;
     }
 
+    /** 仓库里第一件符合条件的物品的样子（不取出，数量 1）；没有返回空。 */
+    public static ItemStack peek(ServerLevel level, Settlement settlement, Predicate<ItemStack> filter) {
+        for (IItemHandler handler : handlers(level, settlement)) {
+            for (int slot = 0; slot < handler.getSlots(); slot++) {
+                ItemStack stack = handler.getStackInSlot(slot);
+                if (!stack.isEmpty() && filter.test(stack)) return stack.copyWithCount(1);
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
     /** 取出第一叠符合条件的物品（整叠，保留组件）；没有返回空。 */
     public static ItemStack takeStack(ServerLevel level, Settlement settlement, Predicate<ItemStack> filter) {
         for (IItemHandler handler : handlers(level, settlement)) {

@@ -34,7 +34,7 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
     private static final String RUNNING = "running";
     private static final String SECOND = "second";
     private static final String NEXT = "next";
-    private static final String[] MODULES = {"chemworks", "synthesis", "fluid"};
+    private static final java.util.Set<String> MODULES = java.util.Set.of("chemworks", "synthesis", "fluid");
 
     ChemistJob() {
         super("chemist", Milestone.SULFURIC_ACID.level());
@@ -43,12 +43,7 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
     @Override
     public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
         BlockEntity entity = level.getBlockEntity(pos);
-        if (entity == null || !ChargeSheets.isDevice(entity)) return false;
-        String name = entity.getClass().getName();
-        for (String module : MODULES) {
-            if (name.startsWith("com.trtr." + module + ".")) return true;
-        }
-        return false;
+        return entity != null && ChargeSheets.isDevice(entity) && MODULES.contains(ChargeSheets.module(entity));
     }
 
     @Override

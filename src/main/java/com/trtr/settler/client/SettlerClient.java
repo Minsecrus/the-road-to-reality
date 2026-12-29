@@ -26,6 +26,11 @@ public final class SettlerClient {
     private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "textures/entity/settler.png");
 
     @SubscribeEvent
+    public static void registerScreens(net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) {
+        event.register(SettlerModule.TRADE_MENU.get(), TradeScreen::new);
+    }
+
+    @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(SettlerModule.SETTLER.get(), Renderer::new);
     }

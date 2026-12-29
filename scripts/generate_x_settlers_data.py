@@ -134,6 +134,12 @@ tag('block', 'settler/walls', ['trtr:ashlar', 'trtr:mortared_bricks', MC + 'bric
                                '#minecraft:fence_gates'])
 # Small change before coinage (docs/021 money): salt, cloth, copper rings.
 tag('item', 'settler/small_change', ['trtr:salt', 'trtr:cloth', 'trtr:copper_ring'])
+# Carriers told apart only by what they hold: a bare one has no worth of its own, a filled one is worth its contents.
+tag('item', 'settler/priced_by_contents', [f'trtr:{name}' for name in [
+    'slag', 'crude_copper', 'tailings', 'metal_button', 'anode_slime', 'ore_chunk', 'crystals', 'blast_furnace_slag', 'ground_slag',
+    'liquation_cake', 'silver_button', 'alloy_steel_ingot', 'thermite_regulus', 'spent_cupel', 'sand_mold', 'coin']])
+# Not goods: process blocks that only exist while something burns, and the creative-mode drill.
+tag('item', 'settler/not_tradeable', ['trtr:charcoal_heap', 'trtr:coked_heap', 'trtr:creative_rock_drill', 'trtr:rubble'])
 # The iron chisel is the chisel of the stone-cutting recipes (the tag was left empty at integration).
 tag('item', 'chisels', ['trtr:iron_chisel'])
 
@@ -171,8 +177,134 @@ SEEDS = {
     'trtr:cinnabar_ore': {0: 20.0, 8: 6.0},
     'trtr:chromite_ore': {0: 8.0},
 }
+# ---- what things are made of. Anything with a composition is worth its contents: a substance is priced from its
+# formula, a free element at the value below (per mol), a combined one at six tenths of it (process.Economy). The metal
+# rows follow the reference table: an ingot or a bar is 10 mol, so copper 40 / 15 / 4 an ingot is 4 / 1.5 / 0.4 a mol,
+# wrought iron 12 / 1.5 a bar is 1.2 / 0.15, silver 800 / 300 an ingot is 80 / 30, aluminium 20 an ingot at level 8 is 2.
+ELEMENTS = {
+    'cu': {0: 4.0, 5: 1.5, 8: 0.4}, 'sn': {0: 20.0, 5: 8.0, 8: 1.5}, 'fe': {0: 1.4, 5: 1.2, 8: 0.15},
+    'pb': {0: 3.0, 5: 1.0, 8: 0.3}, 'zn': {0: 4.0, 5: 1.5, 8: 0.4}, 'ag': {0: 80.0, 8: 30.0}, 'au': {0: 400.0, 5: 300.0, 8: 200.0},
+    'hg': {0: 20.0, 5: 6.0, 8: 2.0}, 'al': {0: 40.0, 8: 2.0}, 'pt': {0: 600.0, 8: 400.0}, 'ni': {0: 4.0, 8: 1.5},
+    'cr': {0: 3.0, 8: 1.0}, 'w': {0: 8.0, 8: 3.0}, 'mn': {0: 1.0, 5: 0.5, 8: 0.2}, 'co': {0: 4.0}, 'v': {0: 4.0}, 'ti': {0: 2.0},
+    'mg': {0: 1.0, 8: 0.3}, 'sb': {0: 2.0}, 'bi': {0: 2.0}, 'as': {0: 1.0}, 'u': {0: 5.0}, 'li': {0: 2.0}, 'ba': {0: 0.2},
+    's': {0: 0.4, 5: 0.2, 8: 0.1}, 'p': {0: 0.3}, 'n': {0: 0.1}, 'k': {0: 0.15}, 'na': {0: 0.15}, 'f': {0: 0.2}, 'b': {0: 0.5},
+    'i': {0: 1.0}, 'br': {0: 0.3}, 'cl': {0: 0.03}, 'c': {0: 0.02}, 'ca': {0: 0.01}, 'si': {0: 0.002},
+}
+SEEDS.update({f'~~{symbol}': levels for symbol, levels in ELEMENTS.items()})
+# Substances whose worth is not in their elements: sulfuric acid follows the reference table (a bucket, 18 mol, is 3).
+SEEDS.update({'~sulfuric_acid': {0: 0.6, 7: 0.17}, '~nitric_acid': {0: 1.0, 8: 0.3}, '~hydrochloric_acid': {0: 0.3, 8: 0.1},
+              '~sodium_hydroxide': {0: 0.5, 8: 0.15}, '~sodium_carbonate': {0: 0.4, 7: 0.1}, '~ammonia': {0: 0.5, 8: 0.1},
+              '~potassium_nitrate': {0: 1.5, 7: 0.5}, '~alumina': {0: 1.0, 8: 0.4}, '~cryolite': {0: 3.0, 8: 1.0},
+              '~calcium_oxide': {0: 0.02}, '~water': {0: 0.0005}})
+
+# ---- raw things found, gathered, hunted or dug (level 0 unless they get cheaper). Estimates of the same order as the
+# reference table's rations and charcoal: an hour of unskilled work is a quarter of a ration.
+RAW = {
+    # vanilla
+    'cobblestone': 0.05, 'stone': 0.1, 'gravel': 0.05, 'flint': 0.1, 'string': 0.2, 'bone': 0.2, 'feather': 0.1, 'egg': 0.2,
+    'coal': 0.3, 'glass': 0.5, 'water_bucket': 0.1, 'milk_bucket': 0.5, 'honeycomb': 0.5, 'redstone': 2.0, 'quartz': 1.0,
+    'lapis_lazuli': 3.0, 'diamond': 200.0, 'emerald': 100.0, 'amethyst_shard': 5.0, 'slime_ball': 1.0, 'gunpowder': 1.0,
+    'sugar_cane': 0.1, 'bamboo': 0.05, 'cactus': 0.1, 'kelp': 0.05, 'vine': 0.05, 'moss_block': 0.05, 'snowball': 0.01,
+    'ice': 0.1, 'obsidian': 1.0, 'netherrack': 0.1, 'sandstone': 0.15, 'red_sand': 0.05, 'clay': 0.4, 'terracotta': 0.5,
+    'andesite': 0.1, 'diorite': 0.1, 'granite': 0.1, 'deepslate': 0.12, 'cobbled_deepslate': 0.06, 'tuff': 0.1, 'calcite': 0.2,
+    'basalt': 0.1, 'blackstone': 0.1, 'dripstone_block': 0.1, 'mud': 0.03, 'grass_block': 0.02, 'short_grass': 0.01,
+    'apple': 0.2, 'carrot': 0.2, 'potato': 0.2, 'beetroot': 0.2, 'melon_slice': 0.1, 'pumpkin': 0.4, 'cocoa_beans': 0.3,
+    'sweet_berries': 0.1, 'brown_mushroom': 0.1, 'red_mushroom': 0.1, 'ink_sac': 0.3, 'rabbit_hide': 0.3, 'leather': 1.5,
+    'beef': 0.6, 'porkchop': 0.6, 'mutton': 0.5, 'chicken': 0.4, 'rabbit': 0.3, 'cod': 0.3, 'salmon': 0.3,
+    'raw_copper': {0: 15.0, 5: 5.0, 8: 1.5}, 'raw_iron': {0: 3.0, 8: 0.5}, 'raw_gold': {0: 60.0, 8: 30.0},
+    'iron_ingot': {0: 14.0, 5: 12.0, 8: 1.5}, 'gold_ingot': {0: 4000.0, 5: 3000.0, 8: 2000.0}, 'paper': 0.2, 'book': 1.0,
+}
+TRTR_RAW = {
+    'sinew': 0.3, 'horn': 0.5, 'bark': 0.1, 'resin': 0.3, 'withe': 0.05, 'raw_fat': 0.3, 'river_mud': 0.02, 'manure': 0.05,
+    'wood_ash': 0.02, 'peat': 0.2, 'lignite': 0.25, 'anthracite': 0.4, 'fireclay': 0.15, 'kaolin': 0.2, 'laterite': 0.1,
+    'soft_rock': 0.08, 'shale': 0.1, 'conglomerate': 0.1, 'dolomite': 0.1, 'gypsum_rock': 0.15, 'gabbro': 0.1, 'slate': 0.12,
+    'schist': 0.1, 'marble': 0.3, 'quartzite': 0.12, 'limestone': 0.1, 'marly_limestone': 0.1, 'rock_salt': 6.0,
+    'barley': 0.3, 'flax_seeds': 0.15, 'hemp_seeds': 0.15, 'gourd_seeds': 0.15, 'flax_fiber': 0.1, 'hemp_fiber': 0.1,
+    'gourd': 0.3, 'copper_flower': 0.1, 'calamine_violet': 0.1, 'leadwort': 0.1, 'thrift': 0.1, 'ironwort': 0.1, 'saltwort': 0.1,
+    'stone_bead': 0.5, 'potsherd': 0.05, 'ochre': 0.3, 'alum': 1.0, 'firewood': 0.1,
+}
+# Parts and wares made on benches and by hand that no grid recipe describes (knapping, the woodworking bench, moulding
+# clay), and blocks that are simply found: priced by the work in them.
+TRTR_RAW.update({
+    'wooden_gear': 0.6, 'wheel_spoke': 0.3, 'wheel_paddle': 0.3, 'barrel_stave': 0.2, 'wooden_shaft': 0.5, 'hand_crank': 0.5,
+    'digging_stick': 0.05, 'bone_needle': 0.25, 'hot_stone': 0.06, 'ground_stone_axe': 0.6, 'touchstone': 1.0, 'grog': 0.2,
+    'fireclay_ball': 0.15, 'clay_pot': 0.25, 'raw_refractory_brick': 0.2,
+    **{f'raw_{kind}_mold': 0.15 for kind in ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']},
+    'malachite_float': 0.5, 'cassiterite_float': 0.5, 'galena_float': 0.5, 'hematite_float': 0.5, 'magnetite_float': 0.5,
+    'malachite_ore': 30.0, 'tennantite_ore': 20.0, 'lignite_seam': 0.5, 'bituminous_coal_seam': 0.6, 'anthracite_seam': 0.8,
+    'sulfide_waste': 0.01, 'iron_red_pigment': 0.5, 'gypsum_powder': 0.2, 'flotation_reagent': 0.5, 'hand_lodestone': 2.0,
+    'spent_torch': 0.01, 'litmus_paper': 0.3, 'assay_slip': 0.1, 'flame_test_wire': 0.5,
+    # mill work built at the woodworking bench, instruments, and a few wares with no grid recipe
+    'gearbox': 3.0, 'camshaft': 2.0, 'clutch': 2.0, 'pulley': 1.0, 'flywheel': 4.0, 'animal_whim': 5.0, 'undershot_wheel': 5.0,
+    'overshot_wheel': 6.0, 'windmill': 8.0, 'powered_bellows': 4.0, 'trip_hammer': 6.0, 'stamp_mill': 6.0, 'millstone': 5.0,
+    'saw': 5.0, 'chain_pump': 5.0, 'winch': 5.0, 'barrel': 1.5, 'brine_pot': 0.5, 'steamer': 0.6, 'oil_lamp': 0.5,
+    'balance': 3.0, 'hydrometer': 2.0, 'mercury_thermometer': 8.0, 'pyrometer': 6.0, 'cementation_crucible': 1.0,
+    'superphosphate': 0.5, 'thomas_phosphate': 0.3, 'cast_concrete': 0.6, 'reinforced_concrete': 1.5, 'platinum_gauze': 300.0,
+    'lead_glaze': 0.5,
+})
+SEEDS.update({MC + name: value if isinstance(value, dict) else {0: value} for name, value in RAW.items()})
+SEEDS.update({'trtr:' + name: {0: value} for name, value in TRTR_RAW.items()})
+SEEDS.update({'#minecraft:planks': {0: 0.11}, '#minecraft:wool': {0: 0.5}, '#minecraft:saplings': {0: 0.1}, '#minecraft:leaves': {0: 0.02},
+              '#minecraft:sand': {0: 0.05}, '#minecraft:coals': {0: 0.3}})
+
+# ---- how the things that are not crafted at a grid are made (the grid recipes are read from the server's recipe book
+# at run time, settler.Prices.ensureRecipeRoutes). One line a process: output, count, inputs, hours, fuel, first level.
+C = MC + 'charcoal'
+ROUTES = [
+    # knapping: one flint, one tool
+    *[(name, 1, {'trtr:flint_shard': 1}, 0.2, {}, 0) for name in ['flint_blade', 'spear_point', 'arrowhead', 'hand_axe', 'flint_scraper']],
+    # hides
+    ('scraped_hide', 1, {'trtr:hide': 1}, 0.1, {}, 0), (MC + 'leather', 1, {'trtr:scraped_hide': 1}, 0.2, {}, 0),
+    ('limed_hide', 1, {'trtr:scraped_hide': 1, 'trtr:agricultural_lime': 0.125}, 0.2, {}, 0),
+    ('delimed_hide', 1, {'trtr:limed_hide': 1}, 0.05, {}, 0),
+    ('tanned_leather', 1, {'trtr:delimed_hide': 1, 'trtr:bark': 0.5}, 0.5, {}, 0),
+    ('tawed_leather', 1, {'trtr:delimed_hide': 1, 'trtr:alum': 0.125, 'trtr:salt': 0.125}, 0.2, {}, 0),
+    # fibre, grain, fat
+    ('thread', 1, {'trtr:flax_fiber': 1}, 0.1, {}, 0), ('cloth', 1, {'trtr:thread': 4}, 0.3, {}, 0),
+    ('flour', 1, {MC + 'wheat': 1}, 0.1, {}, 0), ('plant_oil', 1, {'trtr:flax_seeds': 4}, 0.2, {}, 0),
+    ('tallow', 1, {'trtr:raw_fat': 1}, 0.1, {}, 0),
+    # the kiln: a full kiln of 64 on four pieces of charcoal
+    *[(fired, 1, {'trtr:' + raw: 1}, 0.02, {C: 0.0625}, 1) for fired, raw in [
+        ('crucible', 'raw_crucible'), ('jar', 'raw_jar'), ('crock', 'raw_crock'), ('glazed_jar', 'unfired_glazed_jar'),
+        ('coin_mold', 'raw_coin_mold'), ('refractory_brick', 'raw_refractory_brick'), ('silica_brick', 'raw_silica_brick'),
+        ('dolomite_brick', 'raw_dolomite_brick'), ('iron_catalyst', 'raw_iron_catalyst'), ('carbon_anode', 'green_anode'),
+        ('graphite_electrode', 'green_electrode'), ('chamotte', 'fireclay_ball'),
+        *[(f'{kind}_mold', f'raw_{kind}_mold') for kind in ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']]]],
+    # lime and glass
+    ('quicklime', 1, {'trtr:limestone': 1}, 0.05, {C: 0.25}, 1), ('hydraulic_lime', 1, {'trtr:marly_limestone': 1}, 0.05, {C: 0.25}, 1),
+    ('slaked_lime', 1, {'trtr:quicklime': 1}, 0.05, {}, 1), ('fresh_lime_putty', 1, {'trtr:quicklime': 1}, 0.05, {}, 1),
+    ('lime_putty', 1, {'trtr:fresh_lime_putty': 1}, 0.02, {}, 1), ('agricultural_lime', 1, {'trtr:quicklime': 1}, 0.02, {}, 1),
+    *[(ware, 1, {'trtr:glass_batch': 1}, 0.3, {C: 2}, 4) for ware in [MC + 'glass_bottle', 'glass_flask', 'glass_retort',
+                                                                      'glass_tube', 'glass_lens', 'lamp_chimney', 'glass_cylinder']],
+    (MC + 'glass_pane', 4, {'trtr:glass_cylinder': 1}, 0.1, {C: 0.25}, 4),
+    # coal, coke, pitch
+    ('coke', 1, {MC + 'coal': 1.3}, 0.05, {}, 5), ('charcoal_powder', 1, {C: 1}, 0.05, {}, 0),
+    # stone: a blank split off layered rock with a wedge, squared with the chisel
+    ('stone_blank', 1, {MC + 'sandstone': 1, 'trtr:wooden_wedge': 1}, 0.3, {}, 2),
+    ('squared_stone', 1, {'trtr:stone_blank': 1}, 0.5, {}, 2), ('cut_stone_slab', 2, {'trtr:squared_stone': 1}, 0.5, {}, 2),
+    ('millstone_wheel', 1, {'trtr:stone_blank': 2}, 2.0, {}, 2), ('rubble', 1, {'trtr:loose_stone': 8}, 0, {}, 0),
+    # machine tools (docs/014): a blank and an hour at the lathe
+    ('turned_bushing', 1, {MC + 'copper_ingot': 1}, 0.5, {}, 4), ('crude_lead_screw', 1, {'trtr:wrought_iron_bar': 1}, 1.0, {}, 4),
+    ('lead_screw', 1, {'trtr:wrought_iron_bar': 1}, 1.0, {}, 6), ('precision_lead_screw', 1, {'trtr:wrought_iron_bar': 1}, 1.5, {}, 6),
+    ('steel_shaft', 1, {'trtr:wrought_iron_bar': 1}, 1.0, {}, 6), ('bored_cylinder', 1, {'trtr:rough_cylinder': 1}, 1.0, {}, 6),
+    ('cut_gear', 1, {'trtr:gear_blank': 1}, 1.0, {}, 6), ('machined_frame', 1, {'trtr:machine_frame': 1}, 1.0, {}, 6),
+    ('bearing', 1, {'trtr:steel_shaft': 1}, 1.0, {}, 6), ('valve_gear', 1, {'trtr:bored_cylinder': 1}, 1.0, {}, 6),
+    # the rolling mill and the draw plate
+    ('angle_iron', 1, {'trtr:wrought_iron_bar': 1}, 0.2, {}, 5), ('i_beam', 1, {'trtr:wrought_iron_bar': 2}, 0.3, {}, 5),
+    ('steel_rail', 1, {'trtr:wrought_iron_bar': 2}, 0.3, {}, 5), ('overhead_wire', 4, {MC + 'copper_ingot': 1}, 0.5, {}, 8),
+    ('busbar', 1, {MC + 'copper_ingot': 2}, 0.3, {}, 8),
+    # masonry and cement
+    ('refractory_bricks', 1, {'trtr:refractory_brick': 4}, 0.1, {}, 1), ('mortared_bricks', 1, {MC + 'bricks': 1, 'trtr:lime_mortar': 0.25}, 0.05, {}, 4),
+    ('mortared_refractory_bricks', 1, {'trtr:refractory_bricks': 1, 'trtr:lime_mortar': 0.25}, 0.05, {}, 4),
+    ('cement_clinker', 1, {'trtr:cement_raw_meal': 1}, 0.05, {MC + 'coal': 0.25}, 5), ('ground_clinker', 1, {'trtr:cement_clinker': 1}, 0.05, {}, 5),
+    ('slag_bricks', 1, {'trtr:loose_stone': 2}, 0.1, {}, 5), ('slag_paving', 1, {'trtr:loose_stone': 2}, 0.1, {}, 5),
+    ('assay_reagent', 4, {'trtr:glass_flask': 1}, 0.2, {}, 5),
+]
 write('data/trtr/trtr/economy/settlers.json', {
-    'values': {name: {str(level): value for level, value in levels.items()} for name, levels in SEEDS.items()}})
+    'values': {name: {str(level): value for level, value in levels.items()} for name, levels in SEEDS.items()},
+    'routes': [{'id': f'{output.split(":")[-1]}_{index}', 'output': output if ':' in output else 'trtr:' + output, 'count': count,
+                'inputs': inputs, 'hours': hours, 'fuel': fuel, 'min_level': level}
+               for index, (output, count, inputs, hours, fuel, level) in enumerate(ROUTES)]})
 
 # ---- trader goods (docs/021 trader table): raw materials only. Missing from the table because the items do not
 # exist yet: saltpetre, livestock, tungsten and nickel ores (wolframite only occurs inside cassiterite ore).
@@ -189,6 +321,13 @@ write('data/trtr/trtr/trader_goods/settlers.json', {'goods': [
     {'item': 'trtr:pyrolusite_ore', 'min_level': 4, 'count': 4, 'freight': 1.5},
     {'item': 'trtr:cinnabar_ore', 'min_level': 4, 'count': 4, 'freight': 1.5},
     {'item': 'trtr:chromite_ore', 'min_level': 7, 'count': 4, 'freight': 1.5},
+    # Since the first table: saltpetre comes from the chemical works' own registration (level 4). Native platinum is
+    # a few grains washed from far-off placers, sold as metal buttons that hold it; bauxite and fluorspar for the
+    # aluminium pot; sylvite for potash. Tungsten and nickel ores still do not exist.
+    {'item': 'trtr:metal_button', 'contents': {'platinum': 0.5}, 'min_level': 7, 'count': 4, 'freight': 2.0},
+    {'item': 'trtr:bauxite', 'min_level': 8, 'count': 8, 'freight': 1.5},
+    {'item': 'trtr:fluorite_ore', 'min_level': 7, 'count': 4, 'freight': 1.5},
+    {'item': 'trtr:sylvite_ore', 'min_level': 7, 'count': 4, 'freight': 1.5},
 ]})
 
 # ---- translations
@@ -207,6 +346,19 @@ translations.update({
     'item.trtr.work_tag': ('工牌', 'Work Tag'),
     'item.trtr.charge_sheet': ('配料单', 'Charge Sheet'),
     'item.trtr.coin': ('铜币', 'Coin'),
+    'menu.trtr.trade.trader': ('行商', 'Itinerant Trader'),
+    'menu.trtr.trade.stall': ('集市', 'Market'),
+    'menu.trtr.trade.sell': ('卖出', 'Sell'),
+    'menu.trtr.trade.change': ('找零', 'Change'),
+    'menu.trtr.trade.balance': ('账上：%s', 'Account: %s'),
+    'menu.trtr.trade.offer': ('这些值 %s', 'Worth %s'),
+    'menu.trtr.trade.offer_hint': ('要卖的放进右边的格子', 'Put what you sell in the slot on the right'),
+    'menu.trtr.trade.refused': ('对方不收这个', 'They do not want this'),
+    'menu.trtr.trade.closed': ('集市还没开张（要 30 人）', 'The market is not open yet (30 people)'),
+    'menu.trtr.trade.price': ('每件 %s', '%s each'),
+    'message.trtr.neighbour_founded': ('%s, %s 一带出现了一个聚落，出产%s。在集市摊位旁插一面路线旗，派车夫去做买卖',
+                                       'A settlement has appeared near %s, %s; it produces %s. Plant a route flag by the market stall and send a carter'),
+    'profession.trtr.steward': ('管事', 'Steward'),
     'item.trtr.work_order': ('订单', 'Work Order'),
     'item.trtr.blueprint': ('图纸', 'Wall Plan'),
     'item.trtr.copper_ring': ('铜环', 'Copper Ring'),

@@ -81,6 +81,8 @@ public class SettlerEntity extends PathfinderMob {
 
     private final SimpleContainer inventory = new SimpleContainer(INVENTORY_SIZE);
     private final List<Offer> offers = new ArrayList<>();
+    /** 行商的钱袋：找零用的小钱（盐、布、铜环）。 */
+    private final SimpleContainer till = new SimpleContainer(3);
     private int settlementId;
     @Nullable
     private BlockPos workstation;
@@ -509,10 +511,19 @@ public class SettlerEntity extends PathfinderMob {
         offers.clear();
         offers.addAll(goods);
         this.departDay = departDay;
+        // Small change for the road (docs/021 money): salt, cloth and copper rings.
+        till.setItem(0, new ItemStack(com.trtr.life.LifeModule.SALT.get(), 8));
+        till.setItem(1, new ItemStack(com.trtr.life.LifeModule.CLOTH.get(), 8));
+        till.setItem(2, new ItemStack(SettlerModule.COPPER_RING.get(), 32));
     }
 
     public List<Offer> offers() {
         return offers;
+    }
+
+    /** 行商找零用的小钱。 */
+    public SimpleContainer till() {
+        return till;
     }
 
     public int selectedOffer() {
@@ -675,6 +686,7 @@ public class SettlerEntity extends PathfinderMob {
                 goods.add(entry);
             }
             tag.put("offers", goods);
+            tag.put("till", till.createTag(registryAccess()));
             tag.putLong("depart_day", departDay);
         }
     }
@@ -711,6 +723,7 @@ public class SettlerEntity extends PathfinderMob {
             ItemStack stack = ItemStack.parseOptional(registryAccess(), entry.getCompound("stack"));
             if (!stack.isEmpty()) offers.add(new Offer(stack, entry.getDouble("freight")));
         }
+        if (tag.contains("till")) till.fromTag(tag.getList("till", Tag.TAG_COMPOUND), registryAccess());
         departDay = tag.contains("depart_day") ? tag.getLong("depart_day") : Long.MAX_VALUE;
     }
 

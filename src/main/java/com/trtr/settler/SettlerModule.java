@@ -110,6 +110,11 @@ public final class SettlerModule {
     public static final DeferredItem<BlockItem> INFIRMARY_SIGN_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(INFIRMARY_SIGN);
     public static final DeferredItem<BlockItem> SCHOOL_SIGN_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(SCHOOL_SIGN);
 
+    /** 交易界面（行商、集市摊位）。 */
+    public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<TradeMenu>> TRADE_MENU =
+            com.trtr.TRTRMenus.MENUS.register("trade", () -> new net.minecraft.world.inventory.MenuType<>(TradeMenu::new,
+                    net.minecraft.world.flag.FeatureFlags.DEFAULT_FLAGS));
+
     // ---- 物品
     /** 工牌：右键居民，再右键工位。 */
     public static final DeferredItem<WorkTagItem> WORK_TAG = TRTRItems.ITEMS.registerItem("work_tag", WorkTagItem::new);
@@ -175,6 +180,10 @@ public final class SettlerModule {
     public static final TagKey<Block> WALLS = blockTag("settler/walls");
     /** 找零用的小钱（盐、布、铜环）：行商和集市按价值收付。 */
     public static final TagKey<Item> SMALL_CHANGE = itemTag("settler/small_change");
+    /** 不上市的物品（创造模式的工具、纯技术性的物品）：价值清点时跳过。 */
+    public static final TagKey<Item> NOT_TRADEABLE = itemTag("settler/not_tradeable");
+    /** 只靠成分区分的通用物品（矿块、金属粒、晶体、渣……）：空的不值钱，带成分的按成分算。 */
+    public static final TagKey<Item> PRICED_BY_CONTENTS = itemTag("settler/priced_by_contents");
 
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);

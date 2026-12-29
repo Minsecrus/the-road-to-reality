@@ -38,6 +38,7 @@ public final class Facilities {
     public static final int LIT_LEVEL = 7;
     public static final int WALL_PER_BED = 4;
     public static final int DOCK_REACH = 2;
+    public static final int CACHE_TICKS = 200;
     private static final int HEIGHT = 8;
 
     /**
@@ -48,8 +49,8 @@ public final class Facilities {
      * @param roadQuality 道路质量 0～1
      */
     public record Survey(int beds, int homes, int litBeds, int wallBlocks, boolean well, boolean infirmary, boolean school,
-            boolean dock, double roadQuality) {
-        public static final Survey NONE = new Survey(0, 0, 0, 0, false, false, false, false, 0);
+            boolean dock, boolean stall, double roadQuality) {
+        public static final Survey NONE = new Survey(0, 0, 0, 0, false, false, false, false, false, 0);
 
         /** 夜间居住区有照明、有围墙。 */
         public boolean safe() {
@@ -139,7 +140,7 @@ public final class Facilities {
         List<BlockPos> beds = new ArrayList<>();
         List<BlockPos> doors = new ArrayList<>();
         int walls = 0;
-        boolean well = false, infirmary = false, school = false, dock = false;
+        boolean well = false, infirmary = false, school = false, dock = false, stall = false;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -height, -radius), center.offset(radius, height, radius))) {
             if (!level.isLoaded(pos)) continue;
             BlockState state = level.getBlockState(pos);
@@ -158,6 +159,8 @@ public final class Facilities {
                 school |= roofed(level, pos);
             } else if (state.is(SettlerModule.MOORING_POST.get())) {
                 dock |= postAtWater(level, pos);
+            } else if (state.is(SettlerModule.MARKET_STALL.get())) {
+                stall = true;
             }
         }
         int homes = 0;
@@ -172,7 +175,15 @@ public final class Facilities {
             }
             if (level.getBrightness(LightLayer.BLOCK, bed.above()) >= LIT_LEVEL) lit++;
         }
-        return new Survey(beds.size(), homes, lit, walls, well, infirmary, school, dock, roadQuality(level, settlement));
+        Survey survey = new Survey(beds.size(), homes, lit, walls, well, infirmary, school, dock, stall, roadQuality(level, settlement));
+        settlement.cacheSurvey(survey, level.getGameTime());
+        return survey;
+    }
+
+    /** 最近一次清点；{@value #CACHE_TICKS} 刻之内清点过就用那一次的（报价、运费用，不必每次重扫）。 */
+    public static Survey recent(ServerLevel level, Settlement settlement) {
+        Survey cached = settlement.cachedSurvey(level.getGameTime(), CACHE_TICKS);
+        return cached != null ? cached : survey(level, settlement);
     }
 
     private Facilities() {}

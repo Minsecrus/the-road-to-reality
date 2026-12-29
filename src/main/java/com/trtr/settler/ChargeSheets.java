@@ -101,14 +101,19 @@ public final class ChargeSheets {
     public static boolean isDevice(@Nullable BlockEntity entity) {
         if (entity == null || entity instanceof CrucibleFurnaceBlockEntity) return false;
         if (entity instanceof com.trtr.multiblock.FurnaceBlockEntity || entity instanceof com.trtr.fluid.VesselBlockEntity) return true;
-        String name = entity.getClass().getName();
-        for (String module : new String[] {"chemworks", "synthesis", "electric", "leadsilver", "ironworks"}) {
-            if (name.startsWith("com.trtr." + module + ".")) return true;
-        }
+        if (PLANT.contains(module(entity))) return true;
         for (var device : DEVICES) {
             if (device.test(entity)) return true;
         }
         return false;
+    }
+
+    private static final java.util.Set<String> PLANT = java.util.Set.of("chemworks", "synthesis", "electric", "leadsilver", "ironworks");
+
+    /** 这个方块实体的类属于哪个模块（包名的第三段）；不是本模组的返回空串。 */
+    static String module(BlockEntity entity) {
+        String[] parts = entity.getClass().getPackageName().split("\\.");
+        return parts.length >= 3 && parts[0].equals("com") && parts[1].equals("trtr") ? parts[2] : "";
     }
 
     /** 设备的种类：方块 id。 */

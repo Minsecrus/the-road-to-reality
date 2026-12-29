@@ -77,6 +77,7 @@ public class WorkTagItem extends Item {
             return Component.translatable("message.trtr.profession_not_mastered", profession.name());
         }
         settler.assign(profession, pos);
+        settlement.rememberStation(pos);
         tag.remove(SettlerModule.SETTLER_REF.get());
         player.displayClientMessage(Component.translatable("message.trtr.assigned", settler.getName(), profession.name()), true);
         return null;

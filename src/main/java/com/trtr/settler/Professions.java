@@ -32,6 +32,7 @@ public final class Professions {
     public static final Profession SMITH = register(new SmithJob());
     public static final Profession BOATMAN = register(new CarterJob("boatman", true));
     public static final Profession CARTER = register(new CarterJob("carter", false));
+    public static final Profession STEWARD = register(new StewardJob());
     public static final Profession ELECTRICIAN = register(new ElectricianJob());
     /** 最后登记：别的职业认领的设备（石灰窑、玻璃窑、锅炉、电解槽……）轮不到他。 */
     public static final Profession CHEMIST = register(new ChemistJob());

@@ -36,7 +36,13 @@ public final class Trading {
 
     /** 行商这种货的单价（含运费）。 */
     public static double price(ServerLevel level, Settlement settlement, SettlerEntity.Offer offer) {
-        return TradeRules.sellPrice(Prices.base(offer.stack(), Settlements.civLevel(level, settlement)), offer.freight());
+        return TradeRules.sellPrice(Prices.base(offer.stack(), Settlements.civLevel(level, settlement)), freight(level, settlement, offer));
+    }
+
+    /** 这种货到这个聚落的运费系数：货物表里的系数是没有路时的，道路和码头把它降下来（docs/021"修路、建码头降低运费"）。 */
+    public static double freight(ServerLevel level, Settlement settlement, SettlerEntity.Offer offer) {
+        Facilities.Survey survey = Facilities.recent(level, settlement);
+        return com.trtr.process.RoadRules.freight(offer.freight(), survey.roadQuality(), survey.dock());
     }
 
     /** 买一件第 index 种货。余额不够、卖完了返回空。 */
@@ -51,6 +57,52 @@ public final class Trading {
         return offer.stack().split(1);
     }
 
+    /**
+     * 一趟商队在邻近聚落做的买卖（docs/021 邻近聚落）：工人身上的货按基准价值卖掉（没人知道值多少的原样带回），
+     * 没卖过的配料单按技术卖（{@link Neighbours#SHEET_VALUE}，并让对方产量上升、价格下降），
+     * 所得尽量换成对方的专长货带回，换不完的零头记在聚落账上。
+     *
+     * @return 带回了多少件专长货
+     */
+    public static int caravan(ServerLevel level, Settlement settlement, SettlerEntity worker) {
+        Settlement.Neighbour neighbour = settlement.neighbour();
+        if (neighbour == null) return 0;
+        int civ = Settlements.civLevel(level, settlement);
+        double proceeds = 0;
+        var inventory = worker.inventory();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.isEmpty()) continue;
+            ChargeSheet sheet = stack.get(SettlerModule.SHEET.get());
+            if (sheet != null) {
+                // Technology: a sheet they do not have yet. One they already know is not worth carrying over again.
+                if (neighbour.learn(Neighbours.sheetHash(sheet))) {
+                    proceeds += Neighbours.SHEET_VALUE;
+                    settlement.setDirty();
+                    inventory.setItem(slot, ItemStack.EMPTY);
+                }
+                continue;
+            }
+            double unit = stack.is(SettlerModule.COIN.get()) ? Coins.value(stack, civ) : Prices.base(stack, civ);
+            if (!Double.isFinite(unit) || unit <= 0) continue;
+            proceeds += unit * stack.getCount();
+            inventory.setItem(slot, ItemStack.EMPTY);
+        }
+        double price = Neighbours.price(level, settlement);
+        int bought = 0;
+        if (Double.isFinite(price) && price > 0) {
+            ItemStack good = Neighbours.goodOf(neighbour);
+            int wanted = (int) Math.min(Neighbours.stock(neighbour.technology()), Math.floor(proceeds / price + 1e-9));
+            for (; bought < wanted; bought++) {
+                if (!inventory.canAddItem(good)) break;
+                inventory.addItem(good.copy());
+            }
+            proceeds -= bought * price;
+        }
+        settlement.addCredit(proceeds);
+        return bought;
+    }
+
     static void interact(ServerLevel level, Settlement settlement, SettlerEntity trader, Player player, ItemStack held) {
         if (!held.isEmpty()) {
             Component name = held.getHoverName();
@@ -58,6 +110,11 @@ public final class Trading {
             double value = sell(level, settlement, held);
             say(player, Double.isNaN(value) ? Component.translatable("message.trtr.trader_refuses")
                     : Component.translatable("message.trtr.trader_bought", name, count, number(value), number(settlement.credit())));
+            return;
+        }
+        if (player instanceof net.minecraft.server.level.ServerPlayer server && !player.isShiftKeyDown()
+                && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)) {
+            TradeMenu.openTrader(server, settlement, trader); // empty hand: the trading screen
             return;
         }
         int index = trader.selectedOffer();

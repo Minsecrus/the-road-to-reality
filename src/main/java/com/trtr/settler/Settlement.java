@@ -42,7 +42,101 @@ public final class Settlement {
     private double saltDebt;
     private double wagePool;
     private int moralePenalty;
+    /** 外人（不在授权名单里的玩家）在这个聚落的集市、行商那里各自的账。 */
+    private final Map<UUID, Double> balances = new HashMap<>();
+    /** 指派过工人的工位（管事据此找缺人的工位）。 */
+    private final Set<BlockPos> stations = new LinkedHashSet<>();
+    /** 集市：欠着的日用品份数、上一次有没有买到。 */
+    private double marketDebt;
+    private boolean marketSupplied;
+    /** 邻近的 AI 聚落；还没有时为 null。 */
+    @org.jetbrains.annotations.Nullable
+    private Neighbour neighbour;
+    /** 上次清点设施的结果和时刻（不存档）。 */
+    private Facilities.Survey survey = Facilities.Survey.NONE;
+    private long surveyTime = Long.MIN_VALUE;
     private Runnable dirty = () -> { };
+
+    /**
+     * 邻近聚落（docs/021 邻近聚落）：位置、专长（它出产的那种物品的 id）、买过几张配料单、买过哪些（按内容的哈希）。
+     */
+    public static final class Neighbour {
+        private final BlockPos pos;
+        private final String good;
+        private final Set<Integer> sheets = new LinkedHashSet<>();
+
+        public Neighbour(BlockPos pos, String good) {
+            this.pos = pos.immutable();
+            this.good = good;
+        }
+
+        public BlockPos pos() {
+            return pos;
+        }
+
+        public String good() {
+            return good;
+        }
+
+        /** 卖给他们的配料单张数：每张让他们的产量上升、价格下降。 */
+        public int technology() {
+            return sheets.size();
+        }
+
+        public boolean knows(int sheetHash) {
+            return sheets.contains(sheetHash);
+        }
+
+        boolean learn(int sheetHash) {
+            return sheets.add(sheetHash);
+        }
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public Neighbour neighbour() {
+        return neighbour;
+    }
+
+    public void setNeighbour(@org.jetbrains.annotations.Nullable Neighbour neighbour) {
+        this.neighbour = neighbour;
+        setDirty();
+    }
+
+    public Set<BlockPos> stations() {
+        return java.util.Collections.unmodifiableSet(stations);
+    }
+
+    public void rememberStation(BlockPos pos) {
+        if (stations.add(pos.immutable())) setDirty();
+    }
+
+    public void forgetStation(BlockPos pos) {
+        if (stations.remove(pos)) setDirty();
+    }
+
+    double marketDebt() {
+        return marketDebt;
+    }
+
+    boolean marketSupplied() {
+        return marketSupplied;
+    }
+
+    void setMarket(double debt, boolean supplied) {
+        marketDebt = debt;
+        marketSupplied = supplied;
+        setDirty();
+    }
+
+    /** 设施清点的缓存：同一刻之内、或 {@code maxAge} 刻之内清点过就不重扫。 */
+    Facilities.Survey cachedSurvey(long now, long maxAge) {
+        return surveyTime != Long.MIN_VALUE && now - surveyTime <= maxAge && now >= surveyTime ? survey : null;
+    }
+
+    void cacheSurvey(Facilities.Survey survey, long now) {
+        this.survey = survey;
+        this.surveyTime = now;
+    }
 
     Settlement(int id, BlockPos center, UUID owner, long day) {
         this.id = id;
@@ -175,6 +269,24 @@ public final class Settlement {
         setDirty();
     }
 
+    /**
+     * 这个玩家在这里做买卖用的账（docs/021 六）：建立者和授权名单里的人用聚落的公账，别人各用各的私账——
+     * 外人卖东西的钱记在他自己名下，也只能花他自己名下的，动不了聚落的账。
+     */
+    public double balance(UUID player) {
+        return canManage(player) ? credit : balances.getOrDefault(player, 0.0);
+    }
+
+    public void addBalance(UUID player, double amount) {
+        if (canManage(player)) {
+            addCredit(amount);
+        } else {
+            double left = Math.max(0, balances.getOrDefault(player, 0.0) + amount);
+            if (left <= 1e-9) balances.remove(player); else balances.put(player, left);
+            setDirty();
+        }
+    }
+
     /** 某种物品近期的日均消耗。 */
     public double consumption(String item) {
         return consumption.getOrDefault(item, 0.0) * (1 - CONSUMPTION_DECAY);
@@ -280,6 +392,21 @@ public final class Settlement {
             lines.add(line);
         });
         tag.put("routes", lines);
+        ListTag posts = new ListTag();
+        stations.forEach(pos -> posts.add(NbtUtils.writeBlockPos(pos)));
+        tag.put("stations", posts);
+        CompoundTag accounts = new CompoundTag();
+        balances.forEach((player, amount) -> accounts.putDouble(player.toString(), amount));
+        tag.put("balances", accounts);
+        tag.putDouble("market_debt", marketDebt);
+        tag.putBoolean("market_supplied", marketSupplied);
+        if (neighbour != null) {
+            CompoundTag other = new CompoundTag();
+            other.put("pos", NbtUtils.writeBlockPos(neighbour.pos));
+            other.putString("good", neighbour.good);
+            other.putIntArray("sheets", neighbour.sheets.stream().mapToInt(Integer::intValue).toArray());
+            tag.put("neighbour", other);
+        }
         tag.putInt("radius", radius);
         tag.putLong("last_day", lastDay);
         tag.putLong("last_arrival", lastArrivalDay);
@@ -311,6 +438,27 @@ public final class Settlement {
             BlockPos from = NbtUtils.readBlockPos(lines.getCompound(i), "from").orElse(null);
             BlockPos to = NbtUtils.readBlockPos(lines.getCompound(i), "to").orElse(null);
             if (from != null && to != null) settlement.routes.put(from, to);
+        }
+        ListTag posts = tag.getList("stations", Tag.TAG_INT_ARRAY);
+        for (int i = 0; i < posts.size(); i++) {
+            int[] xyz = posts.getIntArray(i);
+            if (xyz.length == 3) settlement.stations.add(new BlockPos(xyz[0], xyz[1], xyz[2]));
+        }
+        CompoundTag accounts = tag.getCompound("balances");
+        for (String key : accounts.getAllKeys()) {
+            try {
+                settlement.balances.put(UUID.fromString(key), accounts.getDouble(key));
+            } catch (IllegalArgumentException ignored) {
+                // not a player id
+            }
+        }
+        settlement.marketDebt = tag.getDouble("market_debt");
+        settlement.marketSupplied = tag.getBoolean("market_supplied");
+        if (tag.contains("neighbour")) {
+            CompoundTag other = tag.getCompound("neighbour");
+            Neighbour neighbour = new Neighbour(NbtUtils.readBlockPos(other, "pos").orElse(BlockPos.ZERO), other.getString("good"));
+            for (int hash : other.getIntArray("sheets")) neighbour.sheets.add(hash);
+            settlement.neighbour = neighbour;
         }
         settlement.radius = tag.contains("radius") ? tag.getInt("radius") : DEFAULT_RADIUS;
         settlement.lastArrivalDay = tag.getLong("last_arrival");

@@ -81,10 +81,66 @@ public class CarterJob extends Profession {
         return end != null && level.isLoaded(end) && level.getBlockState(end).is(SettlerModule.ROUTE_FLAG.get()) ? end : null;
     }
 
+    // ---- 商队：没连线的路线旗立在集市摊位旁，就是通往邻近聚落的商路（docs/021 邻近聚落"派车夫、船工定期贸易"）
+
+    /** 一趟商队最多走这么久（游戏刻），再远也按这个算。 */
+    public static final int MAX_CARAVAN_TICKS = 12000;
+    private static final String RETURNING = "returning";
+
+    private static boolean byStall(ServerLevel level, BlockPos flag) {
+        return Work.nearest(level, flag, 3, 1, flag, (pos, state) -> state.is(SettlerModule.MARKET_STALL.get())) != null;
+    }
+
+    /** 到邻近聚落往返一趟的刻数：陆路按本聚落道路的质量折算速度，有码头走水路。 */
+    public static int caravanTicks(ServerLevel level, Settlement settlement) {
+        Settlement.Neighbour neighbour = settlement.neighbour();
+        if (neighbour == null) return 0;
+        double distance = Math.sqrt(settlement.center().distSqr(neighbour.pos()));
+        Facilities.Survey survey = Facilities.recent(level, settlement);
+        int oneWay = survey.dock() ? RoadRules.boatTicks(distance)
+                : RoadRules.tripTicks(distance, 1 + (RoadRules.Surface.PAVED.speed() - 1) * survey.roadQuality());
+        return Math.min(MAX_CARAVAN_TICKS, 2 * oneWay);
+    }
+
+    @Nullable
+    private Task caravan(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        Settlement settlement = worker.settlement();
+        if (settlement == null || settlement.neighbour() == null || !byStall(level, station)) return null;
+        Settlement.Neighbour neighbour = settlement.neighbour();
+        if (worker.jobData().getBoolean(RETURNING)) {
+            return new Task(station, 20, () -> {
+                for (int slot = 0; slot < worker.inventory().getContainerSize(); slot++) {
+                    worker.inventory().setItem(slot, Store.insert(level, settlement, worker.inventory().getItem(slot)));
+                }
+                net.minecraft.world.Containers.dropContents(level, station, worker.inventory());
+                worker.jobData().putBoolean(RETURNING, false);
+            });
+        }
+        if (worker.carriedCount() > 0) {
+            // Out and back in one go: he is away for the length of the round trip, then stands here with the return load.
+            return new Task(station, Math.max(20, caravanTicks(level, settlement)), () -> {
+                Trading.caravan(level, settlement, worker);
+                worker.jobData().putBoolean(RETURNING, true);
+            });
+        }
+        // Exports: whatever stands by the flag, except the neighbour's own goods (they have just come from there).
+        String theirs = neighbour.good();
+        java.util.function.Predicate<ItemStack> export = stack -> !Store.id(stack).equals(theirs);
+        for (IItemHandler handler : containers(level, station)) {
+            for (int slot = 0; slot < handler.getSlots(); slot++) {
+                ItemStack present = handler.getStackInSlot(slot);
+                if (!present.isEmpty() && export.test(present)) {
+                    return new Task(station, 20, () -> load(worker, level, station, export));
+                }
+            }
+        }
+        return null;
+    }
+
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         BlockPos end = otherEnd(worker, level, station);
-        if (end == null) return null;
+        if (end == null) return caravan(worker, level, station);
         int sail = RoadRules.boatTicks(Math.sqrt(station.distSqr(end)));
         if (worker.carriedCount() > 0) {
             // Loaded: to the far end. The boatman waits out the crossing where he stands, then he and the cargo are there.
@@ -97,7 +153,7 @@ public class CarterJob extends Profession {
             return new Task(worker.blockPosition(), sail, () -> arrive(worker, station)); // the empty boat comes back
         }
         if (!anything(containers(level, station))) return null;
-        return new Task(station, 20, () -> load(worker, level, station));
+        return new Task(station, 20, () -> load(worker, level, station, stack -> true));
     }
 
     private static void arrive(SettlerEntity worker, BlockPos flag) {
@@ -105,11 +161,11 @@ public class CarterJob extends Profession {
         worker.teleportTo(flag.getX() + 0.5, flag.getY(), flag.getZ() + 0.5);
     }
 
-    private static void load(SettlerEntity worker, ServerLevel level, BlockPos station) {
+    private static void load(SettlerEntity worker, ServerLevel level, BlockPos station, java.util.function.Predicate<ItemStack> what) {
         for (IItemHandler handler : containers(level, station)) {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
                 ItemStack present = handler.getStackInSlot(slot);
-                if (present.isEmpty() || !worker.inventory().canAddItem(present)) continue;
+                if (present.isEmpty() || !what.test(present) || !worker.inventory().canAddItem(present)) continue;
                 ItemStack taken = handler.extractItem(slot, present.getCount(), false);
                 ItemStack rest = worker.inventory().addItem(taken);
                 if (!rest.isEmpty()) handler.insertItem(slot, rest, false);
