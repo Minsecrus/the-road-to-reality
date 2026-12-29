@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "trtr:rubble",
+      "required": false
+    },
+    "#trtr:waste/sulfide"
+  ]
+}

@@ -92,6 +92,27 @@ public final class Atmosphere {
 
     private static final Map<ServerLevel, Air> AIR = new WeakHashMap<>();
 
+    /** 气体到了露天时的回调（docs/018 污染）：gas 是真正散到空气里的那一份，已经扣掉烟囱的稀释。 */
+    @FunctionalInterface
+    public interface OpenAirListener {
+        void onOpenAir(ServerLevel level, BlockPos pos, Mixture gas);
+    }
+
+    private static final List<OpenAirListener> OPEN_AIR = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：污染模块登记"有气体散到露天"之后要做的事。进了密闭空间、吸收塔、储气柜的不通知。 */
+    public static void registerOpenAirListener(OpenAirListener listener) {
+        OPEN_AIR.add(listener);
+    }
+
+    private static void notifyOpenAir(ServerLevel level, BlockPos pos, Mixture gas) {
+        if (!gas.isEmpty()) {
+            for (OpenAirListener listener : OPEN_AIR) {
+                listener.onOpenAir(level, pos, gas);
+            }
+        }
+    }
+
     private static Air air(ServerLevel level) {
         return AIR.computeIfAbsent(level, key -> new Air());
     }
@@ -266,7 +287,9 @@ public final class Atmosphere {
         if (pocket != null) {
             pocket.gas = pocket.gas.plusAll(gas);
         } else {
-            air.plumes.add(new Plume(pos.immutable(), gas.scaled(GasRules.chimneyFactor(chimneyHeight))));
+            Mixture diluted = gas.scaled(GasRules.chimneyFactor(chimneyHeight));
+            air.plumes.add(new Plume(pos.immutable(), diluted));
+            notifyOpenAir(level, pos, diluted);
         }
     }
 
@@ -329,6 +352,9 @@ public final class Atmosphere {
             }
         }
         air.plumes.addAll(escaped);
+        for (Plume plume : escaped) {
+            notifyOpenAir(level, plume.pos, plume.gas);
+        }
         if (level.getGameRules().getBoolean(FluidModule.RULE_GAS_HAZARDS) && !(air.pockets.isEmpty() && air.plumes.isEmpty())) {
             for (ServerPlayer player : level.players()) {
                 if (!player.isCreative() && !player.isSpectator()) {

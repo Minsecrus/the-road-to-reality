@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "trtr:pyrite_ore",
+      "required": false
+    },
+    {
+      "id": "trtr:chalcopyrite_ore",
+      "required": false
+    },
+    {
+      "id": "trtr:lignite_seam",
+      "required": false
+    },
+    {
+      "id": "trtr:bituminous_coal_seam",
+      "required": false
+    },
+    "minecraft:coal_ore",
+    "minecraft:deepslate_coal_ore"
+  ]
+}

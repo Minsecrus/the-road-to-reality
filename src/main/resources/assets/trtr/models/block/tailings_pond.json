@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "trtr:block/pond_side",
+    "bottom": "trtr:block/pond_bottom",
+    "top": "trtr:block/tailings_pond_top"
+  }
+}
