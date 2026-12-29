@@ -55,8 +55,8 @@
   - 页七 酸：`vitriol_oil`、`hydrochloric`、`nitric`、`caustic_soda`、`aqua_regia`（手里的容器装着）、`fertiliser`（过磷酸钙）、`chlorine`（隔膜槽、汞槽出氯）、`contact`（吸收塔吸 SO₃）。
   - 页八 电：`frog_leg`、`steady_current`、`reversible`（三种电池供电）、`induction`、`electro_copper`、`anode_mud`、`water_two_gases`、`brine_three`、`arc_furnace`、`aluminium`、`waterfall_factory`、`ammonia`、`hydrogen_temper`、`stainless`。
   - 仍没有模块能触发的 7 个，都属于酸厂（chemworks 还没有这些设备）：`acid/lead_chamber`、`nitrogen_cycle`、`closed_loop`、`poisoned`、`two_roads`、`ammonia_cycle`、`bleaching`。
-- [ ] `docs/024` 的扩展点表在多次合并后有重复的段落，去重。
-- [ ] `docs/014` 电解表：钠每 10 mol 耗电应为 6.75 MJ（原表 13.5 MJ 对应的是 20 mol），改正。
+- [x] `docs/024` 的扩展点表在多次合并后有重复的段落，去重。——三份拷贝并成一份，扩展点表取并集（47 行，含集成时新增的 8 行），"登记 id 之前"一节保留。
+- [x] `docs/014` 电解表：钠每 10 mol 耗电应为 6.75 MJ（原表 13.5 MJ 对应的是 20 mol），改正。——表和实现状态里的说明都改了；`docs/023` 实施顺序表的状态一列也按各文档的实现状态重填了。
 
 ### 验证缺口
 - [ ] `tailingsThrownInWater…` 偶发失败（约三次一次，数值恒为 7.19 对 9.2）。测试已改为只执行一次并报告首个失败，改后连续六轮通过，但根因未确认。
