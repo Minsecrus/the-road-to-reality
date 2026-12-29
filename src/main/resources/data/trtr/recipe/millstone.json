@@ -1,0 +1,11 @@
+{
+  "type": "trtr:chiselling",
+  "stone": {
+    "item": "trtr:stone_blank"
+  },
+  "count": 2,
+  "result": {
+    "id": "trtr:millstone",
+    "count": 1
+  }
+}
