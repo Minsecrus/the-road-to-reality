@@ -19,6 +19,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
@@ -44,16 +46,16 @@ public final class PowerModule {
 
     // —— 传动 ——
     public static final DeferredBlock<ShaftBlock> WOODEN_SHAFT = block("wooden_shaft",
-            () -> new ShaftBlock(wood(), PowerSettlement.WOODEN_SHAFT_LOSS, false, 2, TransmissionBlockEntity::new));
+            () -> new ShaftBlock(wood(), PowerSettlement.WOODEN_SHAFT_LOSS, false, 3, TransmissionBlockEntity::new));
     public static final DeferredBlock<ShaftBlock> IRON_SHAFT = block("iron_shaft",
-            () -> new ShaftBlock(iron(), PowerSettlement.IRON_SHAFT_LOSS, false, 2, TransmissionBlockEntity::new));
+            () -> new ShaftBlock(iron(), PowerSettlement.IRON_SHAFT_LOSS, false, 3, TransmissionBlockEntity::new));
     public static final DeferredBlock<GearboxBlock> GEARBOX = block("gearbox", () -> new GearboxBlock(wood()));
     public static final DeferredBlock<ShaftBlock> CAMSHAFT = block("camshaft",
-            () -> new ShaftBlock(wood(), PowerSettlement.WOODEN_SHAFT_LOSS, true, 4, TransmissionBlockEntity::new));
+            () -> new ShaftBlock(wood(), PowerSettlement.WOODEN_SHAFT_LOSS, true, 5, 1, 15, TransmissionBlockEntity::new));
     public static final DeferredBlock<ClutchBlock> CLUTCH = block("clutch", () -> new ClutchBlock(wood()));
     public static final DeferredBlock<PulleyBlock> PULLEY = block("pulley", () -> new PulleyBlock(wood()));
     public static final DeferredBlock<ShaftBlock> FLYWHEEL = block("flywheel",
-            () -> new ShaftBlock(wood(), 0, false, 7, FlywheelBlockEntity::new));
+            () -> new ShaftBlock(wood(), 0, false, 8, 5, 11, FlywheelBlockEntity::new));
 
     // —— 动力源 ——
     public static final DeferredBlock<SourceMachineBlock> HAND_CRANK = block("hand_crank",
@@ -63,16 +65,27 @@ public final class PowerModule {
     public static final DeferredBlock<WheelBlock> UNDERSHOT_WHEEL = block("undershot_wheel",
             () -> new WheelBlock(wood(), SourceBlockEntity.Kind.UNDERSHOT));
     public static final DeferredBlock<WheelBlock> OVERSHOT_WHEEL = block("overshot_wheel",
-            () -> new WheelBlock(wood(), SourceBlockEntity.Kind.OVERSHOT));
+            () -> new OvershotWheelBlock(wood()));
     public static final DeferredBlock<WheelBlock> WINDMILL = block("windmill",
             () -> new WheelBlock(wood(), SourceBlockEntity.Kind.WINDMILL));
 
-    // —— 负载 ——
+    // —— 负载（外形以朝北为准，与 scripts/generate_m3c_power_data.py 里的模型一致）——
+    private static final VoxelShape BELLOWS_SHAPE = Shapes.or(Block.box(2.5, 0, 0, 13.5, 4.5, 16), Block.box(2.5, 4.5, 6, 13.5, 9, 16),
+            Block.box(0, 0, 8, 2, 14, 10), Block.box(14, 0, 8, 16, 14, 10), Block.box(0, 14, 7.5, 16, 16, 10.5),
+            Block.box(7, 12, 3, 9, 14, 16));
+    private static final VoxelShape HAMMER_SHAPE = Shapes.or(Block.box(0.5, 0, 11, 3.5, 15, 14), Block.box(12.5, 0, 11, 15.5, 15, 14),
+            Block.box(0, 10, 11.5, 16, 16, 14), Block.box(6.5, 10, 1.5, 9.5, 13, 16), Block.box(5, 7, 5, 11, 15, 11));
+    private static final VoxelShape PUMP_SHAPE = Shapes.or(Block.box(2, 0, 2, 14, 6, 14), Block.box(4.5, 3, 0, 11.5, 6.4, 2),
+            Block.box(0, 0, 3, 2, 13, 13), Block.box(14, 0, 3, 16, 13, 13), Block.box(2, 6, 6, 14, 10, 10),
+            Block.box(6.5, 6, 3, 9.5, 15, 13));
+    private static final VoxelShape WINCH_SHAPE = Shapes.or(Block.box(0, 0, 1, 2, 16, 15), Block.box(14, 0, 1, 16, 16, 15),
+            Block.box(2, 3, 3, 14, 13, 13), Block.box(2, 14, 11.7, 14, 16, 13.3), Block.box(3, 0, 0, 13, 2, 6));
+
     public static final DeferredBlock<MachineBlock> POWERED_BELLOWS = block("powered_bellows",
-            () -> new MachineBlock(wood(), Block.box(1, 0, 1, 15, 12, 15), PoweredBellowsBlockEntity::new));
-    /** 锤头悬在上半格，下半格空着摆工件。 */
+            () -> new MachineBlock(wood(), BELLOWS_SHAPE, PoweredBellowsBlockEntity::new));
+    /** 锤头悬在上半格，下半格空着摆工件；立柱在后面。 */
     public static final DeferredBlock<MachineBlock> TRIP_HAMMER = block("trip_hammer",
-            () -> new MachineBlock(wood(), Block.box(0, 10, 0, 16, 16, 16), TripHammerBlockEntity::new));
+            () -> new MachineBlock(wood(), HAMMER_SHAPE, TripHammerBlockEntity::new));
     public static final DeferredBlock<ProcessorBlock> STAMP_MILL = block("stamp_mill",
             () -> new ProcessorBlock(wood(), ProcessorBlockEntity.Kind.STAMP_MILL));
     public static final DeferredBlock<ProcessorBlock> MILLSTONE = block("millstone",
@@ -80,15 +93,17 @@ public final class PowerModule {
     public static final DeferredBlock<ProcessorBlock> SAW = block("saw",
             () -> new ProcessorBlock(wood(), ProcessorBlockEntity.Kind.SAW));
     public static final DeferredBlock<MachineBlock> CHAIN_PUMP = block("chain_pump",
-            () -> new MachineBlock(wood(), Block.box(0, 0, 0, 16, 16, 16), ChainPumpBlockEntity::new));
+            () -> new MachineBlock(wood(), PUMP_SHAPE, ChainPumpBlockEntity::new));
     public static final DeferredBlock<MachineBlock> WINCH = block("winch",
-            () -> new MachineBlock(wood(), Block.box(0, 0, 0, 16, 16, 16), WinchBlockEntity::new));
+            () -> new MachineBlock(wood(), WINCH_SHAPE, WinchBlockEntity::new));
 
     // —— 木工 ——
     public static final DeferredBlock<WoodworkingBenchBlock> WOODWORKING_BENCH = block("woodworking_bench",
-            () -> new WoodworkingBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD)));
+            () -> new WoodworkingBenchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD)
+                    .noOcclusion()));
     public static final DeferredBlock<BarrelBlock> BARREL = block("barrel",
-            () -> new BarrelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD)));
+            () -> new BarrelBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD)
+                    .noOcclusion()));
 
     // —— 方块实体 ——
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransmissionBlockEntity>> TRANSMISSION_ENTITY =

@@ -13,7 +13,7 @@ public class PulleyBlock extends ShaftBlock {
     public static final BooleanProperty ENGAGED = BooleanProperty.create("engaged");
 
     public PulleyBlock(Properties properties) {
-        super(properties, 0, false, 6, PulleyBlockEntity::new);
+        super(properties, 0, false, 7, 4, 13, PulleyBlockEntity::new);
         registerDefaultState(defaultBlockState().setValue(ENGAGED, true));
     }
 

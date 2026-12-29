@@ -1,19 +1,19 @@
 {
   "variants": {
     "facing=north": {
-      "model": "trtr:block/millstone"
-    },
-    "facing=east": {
-      "model": "trtr:block/millstone",
-      "y": 90
-    },
-    "facing=south": {
       "model": "trtr:block/millstone",
       "y": 180
     },
-    "facing=west": {
+    "facing=east": {
       "model": "trtr:block/millstone",
       "y": 270
+    },
+    "facing=south": {
+      "model": "trtr:block/millstone"
+    },
+    "facing=west": {
+      "model": "trtr:block/millstone",
+      "y": 90
     }
   }
 }

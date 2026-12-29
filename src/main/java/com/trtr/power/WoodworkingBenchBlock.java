@@ -1,25 +1,56 @@
 package com.trtr.power;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 木工台（docs/013 木工与机械件；docs/008 工序台谱系的第一台）。
  * 空手右键翻样板（潜行往回翻），手里拿着任意材料右键按当前样板做一件，材料从背包里扣。
  */
 public class WoodworkingBenchBlock extends Block implements EntityBlock {
+    /** 装台钳的一面，放下时朝着玩家。 */
+    public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    private static final FacingShapes SHAPES = new FacingShapes(Shapes.or(Block.box(0, 13, 0, 16, 16, 16),
+            Block.box(1, 0, 1, 4, 13, 4), Block.box(12, 0, 1, 15, 13, 4), Block.box(1, 0, 12, 4, 13, 15),
+            Block.box(12, 0, 12, 15, 13, 15), Block.box(1.5, 2.5, 4, 14.5, 6.5, 12)));
+
     public WoodworkingBenchBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPES.get(state.getValue(FACING));
     }
 
     @Override

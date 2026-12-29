@@ -1,61 +1,34 @@
 """M3c power (docs/018 机械动力, docs/013 水力 / 木工与机械件): recipes, models, loot, tags, translations.
 
 Woodworking-bench recipes live in code (com.trtr.power.WoodworkingRecipes); only the handful of
-hand-crafting recipes are data. Textures are not painted here: see scripts/texture_requests/power.md.
+hand-crafting recipes are data. Block models are built with
+scripts/mech_shapes.py; their textures come from scripts/paint_upgrade_mech_textures.py.
 """
-from trtr_gen import (FACES, FACING_ROTATION, block_item_model, box, drops_self, item_model, lang, shaped,
-                      shapeless, tag, unlock, write)
+from mech_shapes import (At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, key, states, variant)
+from trtr_gen import drops_self, item_model, lang, shaped, shapeless, tag, unlock
 
-AXIS_ROTATION = {'y': {}, 'x': {'x': 90, 'y': 90}, 'z': {'x': 90}}
-SHAFT = '#shaft'
-
-
-def model(name, textures, elements):
-    particle = next(iter(textures.values()))
-    write(f'assets/trtr/models/block/{name}.json', {
-        'parent': 'minecraft:block/block', 'textures': {'particle': particle, **textures}, 'elements': elements})
+OAK, DARK, WET, IRON, CAST = 'mech_oak', 'mech_dark', 'mech_wet', 'mech_iron', 'mech_cast'
+CENTRE = (8, 8)
 
 
-def variant(model_name, **rotation):
-    return {'model': f'trtr:block/{model_name}', **rotation}
-
-
-def axis_block(name, models=None):
+def axis_states(name, models=None, item=None):
     """Blockstate for a block with a three-way axis; the base model runs along Y.
-    models: extra-property suffix -> model name (default: the block's own model for every state)."""
-    states = {}
-    for suffix, model_name in (models or {'': name}).items():
-        for axis, rotation in AXIS_ROTATION.items():
-            key = f'axis={axis}' + (',' + suffix if suffix else '')
-            states[key] = variant(model_name, **rotation)
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': states})
-    block_item_model(name, next(iter((models or {'': name}).values())))
+    models: extra properties (tuple of pairs) -> model name."""
+    models = models or {(): name}
+    states(name, {key({'axis': axis, **dict(extra)}): variant(model, **rotation)
+                  for extra, model in models.items()
+                  for axis, rotation in {'y': {}, 'x': {'x': 90, 'y': 90}, 'z': {'x': 90}}.items()})
+    item_from_block(name, next(iter(models.values())))
 
 
-def facing_block(name):
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {
-        f'facing={facing}': variant(name, **({'y': rotation} if rotation else {}))
-        for facing, rotation in FACING_ROTATION.items()}})
-    block_item_model(name)
+def log(shape, axis, lo=0, hi=16, size=6, wood=OAK, centre=CENTRE, **options):
+    """A round axle."""
+    return shape.disc(axis, centre, size, lo, hi, f'{wood}_round', Beam(wood, axis), **options)
 
 
-def wheel_block(name, elements_textures):
-    """Horizontal-axis wheel; the base model has its axle along Z."""
-    textures, elements = elements_textures
-    model(name, textures, elements)
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {
-        'axis=z': variant(name), 'axis=x': variant(name, y=90)}})
-    block_item_model(name)
-
-
-def disc(start, end, face, rim):
-    """A box whose north and south faces show the wheel face and whose other faces show the rim."""
-    faces = {side: {'texture': face if side in ('north', 'south') else rim} for side in FACES}
-    return {'from': start, 'to': end, 'faces': faces}
-
-
-def simple(name, parent, textures):
-    write(f'assets/trtr/models/block/{name}.json', {'parent': parent, 'textures': textures})
+def hoop(shape, axis, size, lo, hi, metal=IRON, grow=0.3, centre=CENTRE):
+    """An iron band driven over a round part."""
+    return shape.disc(axis, centre, size, lo, hi, f'{metal}_round', Band(metal, axis), grow=grow)
 
 
 # ---- hand-crafting recipes (the bench itself and the parts a bench cannot make)
@@ -71,84 +44,386 @@ for recipe, ingredient in {'woodworking_bench': 'minecraft:oak_planks', 'iron_sh
 for name in ['wooden_gear', 'wheel_spoke', 'wheel_paddle', 'barrel_stave', 'barrel_hoop', 'drive_belt']:
     item_model(name)
 
-# ---- transmission
-WOOD = {'shaft': 'trtr:block/wooden_shaft'}
-model('wooden_shaft', WOOD, [box([6, 0, 6], [10, 16, 10], SHAFT)])
-axis_block('wooden_shaft')
-model('iron_shaft', {'shaft': 'trtr:block/iron_shaft'}, [box([6, 0, 6], [10, 16, 10], SHAFT)])
-axis_block('iron_shaft')
-model('camshaft', {**WOOD, 'cam': 'trtr:block/camshaft_cam'}, [
-    box([6, 0, 6], [10, 16, 10], SHAFT), box([4, 2, 6], [12, 5, 10], '#cam'), box([6, 6, 4], [10, 9, 12], '#cam'),
-    box([4, 11, 6], [12, 14, 10], '#cam')])
-axis_block('camshaft')
-model('flywheel', {**WOOD, 'wheel': 'trtr:block/flywheel'}, [
-    box([6, 0, 6], [10, 16, 10], SHAFT), box([1, 5, 1], [15, 11, 15], '#wheel')])
-axis_block('flywheel')
-CLUTCH = {**WOOD, 'collar': 'trtr:block/clutch'}
-model('clutch', CLUTCH, [box([6, 0, 6], [10, 16, 10], SHAFT), box([4, 4, 4], [12, 8, 12], '#collar'),
-                         box([4, 8, 4], [12, 12, 12], '#collar')])
-model('clutch_open', CLUTCH, [box([6, 0, 6], [10, 6, 10], SHAFT), box([6, 10, 6], [10, 16, 10], SHAFT),
-                              box([4, 2, 4], [12, 6, 12], '#collar'), box([4, 10, 4], [12, 14, 12], '#collar')])
-axis_block('clutch', {'powered=false': 'clutch', 'powered=true': 'clutch_open'})
-PULLEY = {**WOOD, 'wheel': 'trtr:block/pulley'}
-model('pulley', PULLEY, [box([6, 0, 6], [10, 16, 10], SHAFT), box([2, 5, 2], [14, 11, 14], '#wheel')])
-model('pulley_released', PULLEY, [box([6, 0, 6], [10, 16, 10], SHAFT), box([2, 5, 2], [14, 11, 14], '#wheel'),
-                                  box([14, 7, 7], [16, 9, 9], SHAFT), box([14, 9, 7], [16, 16, 9], SHAFT)])
-axis_block('pulley', {'engaged=true': 'pulley', 'engaged=false': 'pulley_released'})
-simple('gearbox', 'minecraft:block/cube_column', {'end': 'trtr:block/gearbox_end', 'side': 'trtr:block/gearbox_side'})
-write('assets/trtr/blockstates/gearbox.json', {'variants': {'': variant('gearbox')}})
-block_item_model('gearbox')
+# ---- transmission: round axles along Y, carried past every block edge on the block's centre line
+m = Shape('wooden_shaft', 'mech_oak_boards')
+log(m, 'y')
+for lo in (1, 13.5):
+    hoop(m, 'y', 6, lo, lo + 1.5)
+m.save()
+axis_states('wooden_shaft')
+
+m = Shape('iron_shaft', 'mech_iron_boards')
+log(m, 'y', 1, 15, size=4, wood=IRON)
+for lo in (0, 14.5):
+    m.disc('y', CENTRE, 7, lo, lo + 1.5, 'mech_flange', Band(CAST, 'y'))
+m.save()
+axis_states('iron_shaft')
+
+m = Shape('camshaft', 'mech_dark_boards')
+log(m, 'y')
+for y, turn in ((1.5, 0), (6.5, 45), (11.5, -45)):
+    side = {0: 1, 45: 3, -45: 3}[turn]
+    m.disc('y', CENTRE, 8, y, y + 3, 'mech_dark_round', Band(DARK, 'y'))
+    m.lobe('y', CENTRE, -1.9, 1.9, 3, 6.5, y + 0.25, y + 2.75, side, turn, DARK)
+    m.lobe('y', CENTRE, -1.7, 1.7, 6.5, 7.5, y + 0.5, y + 2.5, side, turn, IRON, along='t')
+m.save()
+axis_states('camshaft')
+
+# The two jaws carry four teeth each; engaged they interlock, released the shaft is parted.
+for name, low, high in (('clutch', 3, 13), ('clutch_open', 0.5, 15.5)):
+    m = Shape(name, 'mech_oak_boards')
+    log(m, 'y', 0, low + 0.5)
+    log(m, 'y', high - 0.5, 16)
+    for y, turn, teeth in ((low, 0, (low + 3, low + 6.8)), (high - 3, 45, (high - 6.8, high - 3))):
+        m.disc('y', CENTRE, 10, y, y + 3, 'mech_dark_round', Band(DARK, 'y'))
+        hoop(m, 'y', 10, y + 1, y + 2, grow=0.2)
+        m.rays('y', CENTRE, -1.6, 1.6, 2, 5, *teeth, IRON, count=4, along='w', start=turn)
+    m.save()
+axis_states('clutch', {(('powered', False),): 'clutch', (('powered', True),): 'clutch_open'})
+
+# Flanged belt wheel; the lever carries an idler roller that presses on the belt or swings clear.
+for name, swing in (('pulley', 0), ('pulley_released', 22.5)):
+    m = Shape(name, 'mech_oak_boards')
+    log(m, 'y', 0, 4)
+    log(m, 'y', 12, 16)
+    for y in (4, 10.5):
+        m.disc('y', CENTRE, 14, y, y + 1.5, 'mech_pulley_face', Band(OAK, 'y'))
+    m.disc('y', CENTRE, 12, 5.5, 10.5, 'mech_oak_round', Coil('mech_belt_drum', 'y'), caps=(False, False))
+    pivot = (8, 13, 8)
+    m.box((3.5, 12, 6.5), (12.5, 13.5, 9.5), Beam(IRON, 'x'))
+    m.box((12, 12.2, 7), (16, 13.3, 9), Beam(OAK, 'x'), rot=('z', swing, pivot))
+    m.box((14.5, 5.8, 7.5), (15.5, 12.2, 8.5), Beam(IRON, 'y'), rot=('z', swing, pivot))
+    m.disc('y', (15, 8), 4, 6.2, 9.8, Shift('mech_dark_round', -7), Beam(DARK, 'y'), rot=('z', swing, pivot))
+    m.save()
+axis_states('pulley', {(('engaged', True),): 'pulley', (('engaged', False),): 'pulley_released'})
+
+m = Shape('flywheel', 'mech_dark_boards')
+log(m, 'y')
+m.disc('y', CENTRE, 8, 3.5, 12.5, 'mech_dark_round', Beam(DARK, 'y'))
+hoop(m, 'y', 8, 4, 5)
+hoop(m, 'y', 8, 11, 12)
+m.rays('y', CENTRE, -1, 1, 3, 5.6, 6.5, 9.5, OAK, count=8)
+m.ring('y', CENTRE, 5.2, 7.2, 5, 11, DARK)
+m.ring('y', CENTRE, 7.0, 7.95, 5.8, 10.2, IRON)
+m.save()
+axis_states('flywheel')
+
+# Open timber frame with a cog wheel on every face, all on stub axles meeting in the middle.
+m = Shape('gearbox', 'mech_dark_boards')
+for x in (0, 14):
+    for z in (0, 14):
+        m.box((x, 2, z), (x + 2, 14, z + 2), Beam(DARK, 'y'))
+for y in (0, 14):
+    for x in (0, 14):
+        m.box((x, y, 2), (x + 2, y + 2, 14), Beam(DARK, 'z'))
+    for z in (0, 14):
+        m.box((0, y, z), (16, y + 2, z + 2), Beam(DARK, 'x'))
+m.box((2.5, 2.5, 2.5), (13.5, 13.5, 13.5), 'mech_gearbox_inside')
+for axis in 'xyz':
+    for lo, hi, tip in ((1, 2.5, 0), (13.5, 15, 16)):
+        m.gear(axis, CENTRE, 8, lo, hi, 'mech_gear_face', Band(OAK, axis), OAK, teeth=1.6)
+        m.disc(axis, CENTRE, 4, min(tip, lo), max(tip, hi), 'mech_iron_round', Beam(IRON, axis),
+               caps=(tip == 0, tip == 16))
+m.save()
+states('gearbox', {'': variant('gearbox')})
+item_from_block('gearbox')
 
 # ---- sources
-model('hand_crank', {'base': 'trtr:block/hand_crank', **WOOD}, [
-    box([2, 0, 2], [14, 10, 14], '#base', cull=['down']), box([7, 10, 7], [9, 14, 9], SHAFT),
-    box([7, 12, 1], [9, 14, 7], SHAFT), box([7, 12, 0], [9, 16, 2], SHAFT)])
-facing_block('hand_crank')
-model('animal_whim', {'post': 'trtr:block/animal_whim', **WOOD}, [
-    box([4, 0, 4], [12, 14, 12], '#post', cull=['down']), box([0, 9, 7], [16, 11, 9], SHAFT),
-    box([7, 9, 0], [9, 11, 16], SHAFT)])
-facing_block('animal_whim')
-for wheel in ['undershot_wheel', 'overshot_wheel']:
-    face, rim = f'trtr:block/{wheel}_face', f'trtr:block/{wheel}_rim'
-    wheel_block(wheel, ({'face': face, 'rim': rim, **WOOD}, [
-        disc([0, 0, 4], [16, 16, 12], '#face', '#rim'), box([6, 6, 0], [10, 10, 16], SHAFT)]))
-wheel_block('windmill', ({'face': 'trtr:block/windmill_sail', 'rim': 'trtr:block/windmill_frame', **WOOD}, [
-    disc([0, 0, 7], [16, 16, 9], '#face', '#rim'), box([6, 6, 0], [10, 10, 16], SHAFT)]))
+# Trestle with a cranked axle: the handle is on the player's side, the axle runs out at the far side.
+m = Shape('hand_crank', 'mech_oak_boards')
+for x in (2, 12):
+    m.box((x, 0, 2), (x + 2, 2, 13), Beam(DARK, 'z'))
+for z in (3, 10):
+    for x in (2, 12):
+        m.box((x + 0.3, 2, z), (x + 1.7, 11, z + 2), Beam(OAK, 'y'))
+    m.box((2, 9.5, z + 0.3), (14, 12.5, z + 1.7), Beam(OAK, 'x'))
+    m.box((3.7, 3.5, z + 0.5), (12.3, 5, z + 1.5), Beam(OAK, 'x'))
+log(m, 'z', 0, 13, size=4)
+hoop(m, 'z', 4, 0.5, 2)
+m.box((7, 7, 13), (9, 15, 14.2), Beam(IRON, 'y'))
+m.box((7.3, 13, 14.2), (8.7, 14.4, 16), Beam(OAK, 'z'))
+m.save()
+facing_states('hand_crank')
+item_from_block('hand_crank', gui=((30, 45, 0), (0, 0, 0), 0.7))
+
+# Upright capstan with a long sweep for the animal and a lantern pinion on top.
+m = Shape('animal_whim', 'mech_oak_boards')
+m.box((0, 0, 6), (16, 2, 10), Beam(DARK, 'x'))
+m.box((6, 0.05, 0), (10, 1.95, 16), Beam(DARK, 'z'))
+log(m, 'y', 2, 15.5, size=6)
+m.disc('y', CENTRE, 8, 2, 7, 'mech_oak_round', Coil('mech_rope_coil', 'y'))
+hoop(m, 'y', 8, 7, 8, grow=0)
+m.beam((7, 9, -12), (9, 11, 24), 'z', OAK)
+m.box((6.5, 8.5, 6), (9.5, 11.5, 10), Beam(IRON, 'z'))
+for turn in (22.5,):
+    m.box((7.4, 2.6, 13), (8.6, 10.5, 14.2), Beam(OAK, 'y'), rot=('x', 45, (8, 10, 14)))
+m.box((5, 8.2, -11.5), (11, 9, -10.5), Beam(DARK, 'x'))
+for x in (5, 10.2):
+    m.box((x, 5, -11.4), (x + 0.8, 8.2, -10.6), Coil('mech_rope_coil', 'x'))
+m.disc('y', CENTRE, 10, 12.5, 13.5, 'mech_dark_round', Band(DARK, 'y'))
+m.disc('y', CENTRE, 10, 15, 16, 'mech_dark_round', Band(DARK, 'y'))
+m.rays('y', CENTRE, -0.5, 0.5, 3.4, 4.4, 13.5, 15, IRON, count=8, along='w')
+m.save()
+facing_states('animal_whim')
+item_from_block('animal_whim', gui=((30, 225, 0), (0, 0, 0), 0.5), scale=0.7)
+
+# Paddles dip into the race below: the wheel is larger than its block.
+m = Shape('undershot_wheel', 'mech_wet_boards')
+log(m, 'z')
+m.disc('z', CENTRE, 8, 3, 13, 'mech_wet_round', Beam(WET, 'z'))
+for lo, hi in ((3.4, 4.6), (11.4, 12.6)):
+    hoop(m, 'z', 8, lo, hi)
+for lo in (4.8, 9.4):
+    m.rays('z', CENTRE, -0.9, 0.9, 3, 8.2, lo, lo + 1.8, OAK, count=8, trim=0.05)
+    m.ring('z', CENTRE, 7.4, 9.4, lo - 0.3, lo + 2.1, OAK)
+m.rays('z', CENTRE, -0.5, 0.5, 7, 13, 2.5, 13.5, WET, count=16, along='w')
+m.save()
+states('undershot_wheel', {'axis=z': variant('undershot_wheel'), 'axis=x': variant('undershot_wheel', y=90)})
+item_from_block('undershot_wheel', gui=((30, 215, 0), (0, 0, 0), 0.42), scale=0.6)
+
+
+def bucket_wheel(name, up, down):
+    """Overshot wheel. Stacked blocks draw one long loop of buckets: `up` / `down` say where it goes on."""
+    m = Shape(name, 'mech_wet_boards')
+    log(m, 'z')
+    m.disc('z', CENTRE, 6, 2, 14, 'mech_wet_round', Beam(WET, 'z'), grow=0.4)
+
+    def keep(angle):
+        return not (up and 0 < angle < 180) and not (down and 180 < angle < 360)
+
+    def spoke(angle):
+        return keep(angle) or angle in (0, 180)
+
+    for lo, hi in ((2.5, 3.5), (12.5, 13.5)):
+        m.ring('z', CENTRE, 5, 8, lo, hi, WET, inset=0.04, keep=keep)
+        m.rays('z', CENTRE, -0.8, 0.8, 3, 5.4, lo + 0.1, hi - 0.1, WET, count=8, trim=0.02, keep=spoke)
+    m.ring('z', CENTRE, 5, 5.8, 3.5, 12.5, DARK, inset=0, keep=keep)
+    m.rays('z', CENTRE, -0.4, 0.4, 5.6, 7.8, 3.5, 12.5, WET, count=16, along='w', keep=keep)
+    for on, y0, y1 in ((down, 0, 6.4), (up, 9.6, 16)):
+        if not on:
+            continue
+        for x, sole in ((0, 2.2), (13, 13)):
+            for lo, hi in ((2.5, 3.5), (12.5, 13.5)):
+                m.box((x, y0, lo), (x + 3, y1, hi), Beam(WET, 'y'))
+            m.box((sole, y0, 3.5), (sole + 0.8, y1, 12.5), Boards('mech_dark_boards', 'z'))
+            for step in (1.4, 4.6):
+                y = y0 + step
+                m.box((0.2 if x == 0 else 13.8, y - 0.4, 3.5), (2.2 if x == 0 else 15.8, y + 0.4, 12.5), Beam(WET, 'z'))
+    m.save()
+
+
+for name, up, down in (('overshot_wheel', False, False), ('overshot_wheel_top', False, True),
+                       ('overshot_wheel_middle', True, True), ('overshot_wheel_bottom', True, False)):
+    bucket_wheel(name, up, down)
+states('overshot_wheel', {key({'axis': axis, 'down': down, 'up': up}): variant(name, y=y)
+                          for (up, down), name in {(False, False): 'overshot_wheel', (False, True): 'overshot_wheel_top',
+                                                   (True, True): 'overshot_wheel_middle', (True, False): 'overshot_wheel_bottom'}.items()
+                          for axis, y in (('z', 0), ('x', 90))})
+item_from_block('overshot_wheel', gui=((30, 215, 0), (0, 0, 0), 0.62))
+
+# Four canvas sails on a cross, three blocks from tip to tip.
+m = Shape('windmill', 'mech_oak_boards')
+log(m, 'z')
+m.disc('z', CENTRE, 8, 5, 11, 'mech_dark_round', Beam(DARK, 'z'))
+for lo in (5.2, 9.8):
+    hoop(m, 'z', 8, lo, lo + 1)
+for r0, r1 in ((2, 13), (13, 24)):
+    m.rays('z', CENTRE, -1, 1, r0, r1, 7, 9, OAK, count=4, start=45)
+m.rays('z', CENTRE, 0.9, 8, 7, 23, 7.7, 8.3, OAK, count=4, start=45, texture='mech_canvas')
+m.rays('z', CENTRE, 7.6, 8.4, 6.6, 15, 7.4, 8.6, OAK, count=4, start=45)
+m.rays('z', CENTRE, 7.6, 8.4, 15, 23.4, 7.4, 8.6, OAK, count=4, start=45)
+for r in (6.6, 10.7, 14.8, 18.9, 23):
+    m.rays('z', CENTRE, 0.9, 7.7, r, r + 0.8, 7.2, 8.8, OAK, count=4, start=45, along='t')
+m.save()
+states('windmill', {'axis=z': variant('windmill'), 'axis=x': variant('windmill', y=90)})
+item_from_block('windmill', gui=((20, 205, 0), (0, 0, 0), 0.33), scale=0.45)
 
 # ---- loads
-model('powered_bellows', {'board': 'trtr:block/bellows_board', 'bag': 'trtr:block/bellows_bag',
-                          'nozzle': 'trtr:block/bellows_nozzle', **WOOD}, [
-    box([1, 0, 3], [15, 2, 15], '#board', cull=['down']), box([2, 2, 4], [14, 8, 14], '#bag'),
-    box([1, 8, 3], [15, 10, 15], '#board'), box([6, 1, 0], [10, 5, 3], '#nozzle'),
-    box([7, 10, 4], [9, 12, 16], SHAFT)])
-facing_block('powered_bellows')
-model('trip_hammer', {'head': 'trtr:block/trip_hammer_head', **WOOD}, [
-    box([5, 10, 5], [11, 16, 11], '#head'), box([7, 12, 0], [9, 14, 16], SHAFT), box([0, 12, 7], [16, 14, 9], SHAFT)])
-facing_block('trip_hammer')
-simple('stamp_mill', 'minecraft:block/orientable', {'top': 'trtr:block/stamp_mill_top', 'side': 'trtr:block/stamp_mill_side',
-                                                    'front': 'trtr:block/stamp_mill_front'})
-facing_block('stamp_mill')
-model('millstone', {'stone': 'trtr:block/millstone_side', 'top': 'trtr:block/millstone_top'}, [
-    box([1, 0, 1], [15, 7, 15], '#stone', cull=['down']),
-    {'from': [2, 8, 2], 'to': [14, 15, 14], 'faces': {
-        side: {'texture': '#top' if side in ('up', 'down') else '#stone'} for side in FACES}}])
-facing_block('millstone')
-model('saw', {'table': 'trtr:block/saw_table', 'blade': 'trtr:block/saw_blade'}, [
-    box([0, 0, 0], [16, 12, 16], '#table', cull=['down']), box([7.5, 12, 2], [8.5, 16, 14], '#blade')])
-facing_block('saw')
-for machine in ['chain_pump', 'winch']:
-    simple(machine, 'minecraft:block/orientable', {'top': f'trtr:block/{machine}_top', 'side': f'trtr:block/{machine}_side',
-                                                   'front': f'trtr:block/{machine}_front'})
-    facing_block(machine)
+# Wedge bellows: hinge and nozzle to the north, a rocking beam lifts the open end.
+m = Shape('powered_bellows', 'mech_oak_boards')
+for x in (3, 11):
+    m.box((x, 0, 2), (x + 2, 1.5, 16), Beam(DARK, 'z'))
+m.box((2.5, 1.5, 3), (13.5, 3, 15), Boards('mech_oak_boards', 'z'))
+for i in range(6):
+    z = 4 + 1.8 * i
+    inset = 0.9 if i % 2 else 0.2
+    m.box((3 + inset, 3, z), (13 - inset, 3.3 + 0.414 * (z - 2.2), z + 1.8), Boards('mech_bellows_leather', 'y'))
+m.box((2.5, 3, 3), (13.5, 4.4, 16), Boards('mech_oak_boards', 'z'), rot=('x', -22.5, (8, 3, 3)))
+m.box((6, 1.4, 2), (10, 4.6, 4), Beam(CAST, 'z'))
+m.disc('z', (8, 3), 4, -0.5, 2, Shift('mech_nozzle_mouth', 0, -5), Beam(CAST, 'z'))
+for x in (0, 14):
+    m.box((x, 0, 8), (x + 2, 14, 10), Beam(OAK, 'y'))
+m.box((0, 14, 7.5), (16, 16, 10.5), Beam(OAK, 'x'))
+m.box((7, 12, 3), (9, 14, 16), Beam(OAK, 'z'))
+m.box((7.3, 8.5, 14), (8.7, 12, 15.4), Beam(IRON, 'y'))
+m.save()
+facing_states('powered_bellows')
+item_from_block('powered_bellows')
+
+# Helve hammer: the head hangs over the middle of the block below, the tail runs out over the cams.
+m = Shape('trip_hammer', 'mech_oak_boards')
+for x in (0.5, 12.5):
+    m.box((x, 0, 11), (x + 3, 15, 14), Beam(OAK, 'y'))
+    m.box((x, 0, 14), (x + 3, 2, 16), Beam(DARK, 'z'))
+m.box((3.5, 14, 12), (12.5, 16, 14), Beam(OAK, 'x'))
+m.box((0, 10.5, 11.5), (16, 12.5, 13.5), Beam(IRON, 'x'))
+m.box((6.5, 10, 1.5), (9.5, 13, 16), Beam(DARK, 'z'))
+m.box((6.2, 9.7, 14.4), (9.8, 13.3, 15.8), Beam(IRON, 'z'))
+m.box((6.2, 9.7, 11.3), (9.8, 13.3, 13.7), Beam(IRON, 'x'))
+m.box((5, 8.5, 5), (11, 15, 11), Beam(IRON, 'y'))
+m.box((4.8, 13.2, 4.8), (11.2, 14.2, 11.2), Band(CAST, 'y'), faces={'ends': 'mech_cast_boards'})
+m.box((5.5, 7, 5.5), (10.5, 8.5, 10.5), Beam(IRON, 'y'), faces={'down': 'mech_hammer_face'})
+m.save()
+facing_states('trip_hammer')
+item_from_block('trip_hammer', gui=((20, 215, 0), (0, 0, 0), 0.7))
+
+# Three iron-shod stamps between guide rails, over a stone mortar box full of ore.
+m = Shape('stamp_mill', 'mech_oak_boards')
+m.box((0, 0, 2), (16, 3, 14), 'mech_stone')
+for z in (2, 12):
+    m.box((2, 3, z), (14, 5.5, z + 2), 'mech_stone')
+m.box((2, 3, 4), (14, 3.8, 12), 'mech_ore', skip=('down', 'north', 'south', 'east', 'west'))
+for x in (0, 14):
+    m.box((x, 3, 3), (x + 2, 16, 6), Beam(OAK, 'y'))
+    m.box((x, 3, 10), (x + 2, 16, 13), Beam(OAK, 'y'))
+    m.box((x + 0.3, 7, 6), (x + 1.7, 9, 10), Beam(OAK, 'z'))
+for y, z in ((13.5, 4), (13.5, 10), (8, 10)):
+    m.box((2, y, z), (14, y + 2, z + 2), Beam(OAK, 'x'))
+for x, lift in ((4, 0.2), (8, 2.4), (12, 0.9)):
+    m.box((x - 1, 7 + lift, 7), (x + 1, 13.4 + lift, 9), Beam(OAK, 'y'))
+    m.box((x - 1.7, 3.8 + lift, 6.3), (x + 1.7, 7 + lift, 9.7), Beam(IRON, 'y'))
+    m.box((x - 0.6, 10 + lift, 5.9), (x + 0.6, 11.3 + lift, 7), Beam(DARK, 'z'))
+m.save()
+facing_states('stamp_mill', toward_player=True)
+item_from_block('stamp_mill')
+
+# Runner on bed stone inside a meal tray, driven by the spindle through the eye.
+m = Shape('millstone', 'mech_stone')
+m.disc('y', CENTRE, 16, 0, 2, 'mech_oak_round', Band(DARK, 'y'))
+m.disc('y', CENTRE, 14, 2, 6, 'mech_millstone_bed', 'mech_stone')
+m.disc('y', CENTRE, 14, 6.6, 11.6, 'mech_millstone_top', 'mech_millstone_rim')
+m.disc('y', CENTRE, 12, 6, 6.6, 'mech_millstone_bed', 'mech_millstone_gap', caps=(False, False))
+m.disc('y', CENTRE, 4, 11.6, 16, 'mech_iron_round', Beam(IRON, 'y'))
+m.box((4.5, 11.6, 7.2), (11.5, 12.8, 8.8), Beam(IRON, 'x'))
+m.box((6, 2, -0.5), (10, 2.8, 2), Boards('mech_oak_boards', 'z'))
+for x in (5.2, 10):
+    m.box((x, 2, -0.5), (x + 0.8, 4, 2), Beam(OAK, 'z'))
+m.save()
+facing_states('millstone', toward_player=True)
+item_from_block('millstone')
+
+# Muley saw: the blade stands across the view, guided by an arm from behind; the log is fed along the rails.
+m = Shape('saw', 'mech_oak_boards', cutout=True)
+for x in (0.5, 13.5):
+    for z in (1, 13):
+        m.box((x, 0, z), (x + 2, 6, z + 2), Beam(OAK, 'y'))
+for z0, z1 in ((0, 7), (9, 16)):
+    m.box((0, 6, z0), (16, 8, z1), Boards('mech_oak_boards', 'x', z0 // 8), faces={
+        'north': Beam(OAK, 'x'), 'south': Beam(OAK, 'x'), 'east': Beam(OAK, 'z'), 'west': Beam(OAK, 'z')})
+for x in (0, 12):
+    m.box((x, 6.1, 7), (x + 4, 7.9, 9), Boards('mech_oak_boards', 'x', 3))
+for z in (4, 11):
+    m.box((0.5, 8, z), (15.5, 9, z + 1), Beam(IRON, 'x'))
+m.box((6.5, 8, 13), (9.5, 14, 16), Beam(OAK, 'y'))
+m.box((6.2, 14, 6), (9.8, 16, 16), Beam(OAK, 'z'))
+m.box((5.5, 13, 6.8), (10.5, 14, 9.2), Beam(IRON, 'x'))
+m.box((4.5, 1, 7.7), (11.5, 13, 8.3), 'mech_saw_blade', faces={
+    'north': At('mech_saw_blade', 0, 0), 'south': At('mech_saw_blade', 7, 0, -7), 'up': None, 'down': None,
+    'west': At('mech_saw_blade', 5, 0), 'east': None})
+m.box((6.5, 0.5, 6), (9.5, 3, 10), Beam(DARK, 'z'))
+m.save()
+facing_states('saw', toward_player=True)
+item_from_block('saw')
+
+# Sprocket over a cistern; discs on the chain come up one side and spill towards the spout.
+m = Shape('chain_pump', 'mech_wet_boards')
+m.box((2, 0, 2), (14, 1, 14), Boards('mech_wet_boards', 'x'))
+for z in (2, 12.5):
+    m.box((2, 1, z), (14, 6, z + 1.5), Boards('mech_wet_boards', 'x'))
+for x in (2, 12.5):
+    m.box((x, 1, 3.5), (x + 1.5, 6, 12.5), Boards('mech_wet_boards', 'z'))
+m.box((3.5, 1, 3.5), (12.5, 4.8, 12.5), 'mech_water', skip=('down', 'north', 'south', 'east', 'west'))
+m.box((5.5, 3, -0.5), (10.5, 4, 2), Boards('mech_wet_boards', 'z'))
+for x in (4.5, 10.5):
+    m.box((x, 3, -0.5), (x + 1, 6.4, 2), Beam(WET, 'z'))
+m.box((5.5, 4, -0.5), (10.5, 5, 2.02), 'mech_water', skip=('down', 'east', 'west', 'south'))
+for x in (0, 14):
+    for z in (3.5, 10.5):
+        m.box((x, 0, z), (x + 2, 11, z + 2), Beam(OAK, 'y'))
+    m.box((x, 11, 3), (x + 2, 13, 13), Beam(OAK, 'z'))
+    m.box((x + 0.2, 4.5, 5.5), (x + 1.8, 6, 10.5), Beam(OAK, 'z'))
+log(m, 'x', 2, 14, size=4, wood=IRON)
+for lo in (-0.1, 14):
+    log(m, 'x', lo, lo + 2.1, size=4, wood=IRON)
+m.gear('x', CENTRE, 8, 7, 9, 'mech_iron_round', Band(CAST, 'x'), IRON, teeth=1)
+m.ring('x', CENTRE, 5, 5.8, 7.6, 8.4, CAST, keep=lambda angle: angle <= 180)
+m.rays('x', CENTRE, -0.5, 0.5, 4.2, 7, 6.6, 9.4, DARK, count=8, along='w', keep=lambda angle: 0 < angle < 180)
+for z in (2.2, 13):
+    m.box((7.6, 4.8, z), (8.4, 6.8, z + 0.8), Beam(CAST, 'y'))
+    m.box((6.6, 6.8, z - 1), (9.4, 7.8, z + 1.8), Beam(DARK, 'x'))
+m.save()
+facing_states('chain_pump')
+item_from_block('chain_pump')
+
+# Rope drum in a braced frame; the hook hangs down the shaft, the tray tips out at the front.
+m = Shape('winch', 'mech_oak_boards')
+for x in (0, 14):
+    m.box((x, 0, 1), (x + 2, 2, 15), Beam(DARK, 'z'))
+    for z in (2.5, 10.5):
+        m.box((x + 0.2, 2, z), (x + 1.8, 14, z + 3), Beam(OAK, 'y'))
+    m.box((x, 14, 2), (x + 2, 16, 14), Beam(OAK, 'z'))
+    m.box((x + 0.3, 5.5, 5.5), (x + 1.7, 10.5, 10.5), Beam(DARK, 'z'))
+m.box((2, 14.2, 11.7), (14, 15.8, 13.3), Beam(OAK, 'x'))
+log(m, 'x', 0, 16, size=4, wood=IRON)
+m.disc('x', CENTRE, 8, 4, 12, 'mech_oak_round', Coil('mech_rope_coil', 'x'))
+for x in (3, 12):
+    m.disc('x', CENTRE, 10, x, x + 1, 'mech_dark_round', Band(DARK, 'x'))
+m.box((7.5, 1.6, 11.5), (8.5, 8, 12.5), Coil('mech_rope_coil', 'z'))
+m.box((7, 0.4, 11), (9, 1.6, 13), Beam(IRON, 'y'))
+m.box((7.5, -1.8, 11.5), (8.5, 0.4, 12.5), Beam(IRON, 'y'))
+m.box((7.5, -2.8, 9.5), (8.5, -1.8, 12.5), Beam(IRON, 'z'))
+m.box((7.5, -1.8, 9.5), (8.5, -0.6, 10.3), Beam(IRON, 'y'))
+m.box((3, 1, -0.5), (13, 2, 6), Boards('mech_oak_boards', 'z'), rot=('x', 22.5, (8, 2, 6)))
+m.save()
+facing_states('winch')
+item_from_block('winch')
 
 # ---- woodworking
-simple('woodworking_bench', 'minecraft:block/cube_bottom_top', {
-    'top': 'trtr:block/woodworking_bench_top', 'side': 'trtr:block/woodworking_bench_side',
-    'bottom': 'minecraft:block/oak_planks'})
-simple('barrel', 'minecraft:block/cube_column', {'end': 'trtr:block/barrel_end', 'side': 'trtr:block/barrel_side'})
-for name in ['woodworking_bench', 'barrel']:
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': variant(name)}})
-    block_item_model(name)
+# Joiner's bench: thick top with a saw, a plane and shavings on it, a vise on the working side, planks on the shelf.
+m = Shape('woodworking_bench', 'mech_oak_boards')
+for x in (1, 12):
+    for z in (1, 12):
+        m.box((x, 0, z), (x + 3, 13, z + 3), Beam(OAK, 'y'))
+m.box((0, 13, 0), (16, 16, 16), 'mech_bench_top', faces={
+    'north': Beam(OAK, 'x'), 'south': Beam(OAK, 'x'), 'east': Beam(OAK, 'z'), 'west': Beam(OAK, 'z'),
+    'down': Boards('mech_oak_boards', 'x')})
+m.box((4, 10.5, 1.7), (12, 13, 3.2), Beam(OAK, 'x'))
+m.box((1.5, 2.5, 4), (14.5, 3.5, 12), Boards('mech_dark_boards', 'x'))
+m.box((3, 3.5, 5), (13, 5, 8), Beam(OAK, 'x'))
+m.box((2.5, 3.5, 8.6), (12, 5, 11.6), Beam(OAK, 'x', 5))
+m.box((3.5, 5, 6), (12.5, 6.5, 9), Beam(OAK, 'x', 9))
+m.box((10, 10, -1.2), (15, 15, 0), Beam(DARK, 'x'), faces={'north': 'mech_bench_vise'})
+m.box((12, 11.8, -2.4), (13, 12.8, -1.2), Beam(IRON, 'z'))
+m.box((10.5, 12, -3), (14.5, 12.6, -2.4), Beam(IRON, 'x'))
+m.box((2, 16, 9.5), (7, 17.2, 11.5), Beam(DARK, 'x'))
+m.box((2.4, 17.2, 10), (3.6, 18.2, 11), Beam(OAK, 'x'))
+m.box((5, 16.4, 10.2), (5.6, 18, 10.8), Beam(IRON, 'y'))
+m.save()
+facing_states('woodworking_bench')
+item_from_block('woodworking_bench')
+
+# Bulging staves under four hoops, a sunk head with its bung.
+m = Shape('barrel', 'mech_barrel_staves')
+m.disc('y', CENTRE, 14, 0, 3, 'mech_barrel_head', 'mech_barrel_staves', caps=(True, False))
+m.disc('y', CENTRE, 16, 3, 13, 'mech_barrel_shoulder', 'mech_barrel_staves')
+m.disc('y', CENTRE, 14, 13, 16, 'mech_barrel_head', 'mech_barrel_staves', caps=(False, True))
+for lo in (1, 13.8):
+    hoop(m, 'y', 14, lo, lo + 1.2, grow=0.25)
+for lo in (4, 10.8):
+    hoop(m, 'y', 16, lo, lo + 1.2, grow=0.1)
+m.save()
+states('barrel', {'': variant('barrel')})
+item_from_block('barrel')
 
 # ---- loot and tags
 WOODEN = ['wooden_shaft', 'gearbox', 'camshaft', 'clutch', 'pulley', 'flywheel', 'hand_crank', 'animal_whim',

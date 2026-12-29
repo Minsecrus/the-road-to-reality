@@ -21,11 +21,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class MachineBlock extends MechBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
-    private final VoxelShape shape;
+    private final FacingShapes shapes;
 
+    /** @param shape 朝北时的外形，随 FACING 转动 */
     public MachineBlock(Properties properties, VoxelShape shape, BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory) {
         super(properties, factory);
-        this.shape = shape;
+        this.shapes = new FacingShapes(shape);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
@@ -46,6 +47,6 @@ public class MachineBlock extends MechBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return shape;
+        return shapes.get(state.getValue(FACING));
     }
 }

@@ -1,19 +1,19 @@
 {
   "variants": {
     "facing=north": {
-      "model": "trtr:block/stamp_mill"
-    },
-    "facing=east": {
-      "model": "trtr:block/stamp_mill",
-      "y": 90
-    },
-    "facing=south": {
       "model": "trtr:block/stamp_mill",
       "y": 180
     },
-    "facing=west": {
+    "facing=east": {
       "model": "trtr:block/stamp_mill",
       "y": 270
+    },
+    "facing=south": {
+      "model": "trtr:block/stamp_mill"
+    },
+    "facing=west": {
+      "model": "trtr:block/stamp_mill",
+      "y": 90
     }
   }
 }
