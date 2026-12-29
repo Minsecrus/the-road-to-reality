@@ -1,0 +1,19 @@
+// JEI (optional, modId "jei"): recipe viewer plugin in com.trtr.compat.jei, found by JEI through @JeiPlugin.
+// Compiles against the two published API jars only. -Ptrtr.viewerRuntime=true puts JEI itself on the run
+// classpath (used for the headless game-test server only; the client is never started from here).
+def jeiVersion = '19.76.1.484'
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { name = 'BlameJared'; url = 'https://maven.blamejared.com/' } }
+        filter { includeGroup 'mezz.jei' }
+    }
+}
+
+dependencies {
+    compileOnly("mezz.jei:jei-1.21.1-common-api:${jeiVersion}") { transitive = false }
+    compileOnly("mezz.jei:jei-1.21.1-neoforge-api:${jeiVersion}") { transitive = false }
+    if (project.findProperty('trtr.viewerRuntime') == 'true') {
+        runtimeOnly("mezz.jei:jei-1.21.1-neoforge:${jeiVersion}") { transitive = false }
+    }
+}
