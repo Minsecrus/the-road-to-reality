@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MM",
+    "MM"
+  ],
+  "key": {
+    "M": {
+      "item": "trtr:molding_sand"
+    }
+  },
+  "result": {
+    "id": "trtr:sand_bed",
+    "count": 4
+  }
+}

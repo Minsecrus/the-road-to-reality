@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/high_pressure_engine_top",
+    "side": "trtr:block/high_pressure_engine_side",
+    "front": "trtr:block/high_pressure_engine_front"
+  }
+}

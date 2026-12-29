@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/hot_blast_stove_top",
+    "side": "trtr:block/hot_blast_stove_side",
+    "front": "trtr:block/hot_blast_stove_front_lit"
+  }
+}

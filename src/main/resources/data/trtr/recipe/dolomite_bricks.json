@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DD",
+    "DD"
+  ],
+  "key": {
+    "D": {
+      "item": "trtr:dolomite_brick"
+    }
+  },
+  "result": {
+    "id": "trtr:dolomite_bricks",
+    "count": 1
+  }
+}

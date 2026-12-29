@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RR",
+    "RP"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:refractory_brick"
+    },
+    "P": {
+      "item": "trtr:iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:byproduct_oven",
+    "count": 1
+  }
+}

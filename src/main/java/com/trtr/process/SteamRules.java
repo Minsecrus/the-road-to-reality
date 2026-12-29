@@ -285,9 +285,9 @@ public final class SteamRules {
             return Failure.NONE;
         }
 
-        /** 这台机器现在能不能从这口锅炉取汽。 */
+        /** 这台机器现在能不能从这口锅炉取汽：档次够、锅里有水、汽包里有汽。烧干的锅炉带不动机器。 */
         public boolean canDrive(Engine engine) {
-            return boilerServes(tier, engine) && steamJoules >= drumJoules() * MIN_STEAM_FRACTION
+            return boilerServes(tier, engine) && waterMb > 1e-6 && steamJoules >= drumJoules() * MIN_STEAM_FRACTION
                     && steamJoules >= engine.steamWatts();
         }
 

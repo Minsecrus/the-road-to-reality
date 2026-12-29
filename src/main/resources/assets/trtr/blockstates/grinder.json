@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/grinder"
+    },
+    "facing=east": {
+      "model": "trtr:block/grinder",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/grinder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/grinder",
+      "y": 270
+    }
+  }
+}

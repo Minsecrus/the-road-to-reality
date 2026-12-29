@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RPR",
+    "R R",
+    "RRR"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:refractory_brick"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:puddling_furnace",
+    "count": 1
+  }
+}

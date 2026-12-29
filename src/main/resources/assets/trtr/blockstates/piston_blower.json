@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/piston_blower"
+    },
+    "facing=east": {
+      "model": "trtr:block/piston_blower",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/piston_blower",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/piston_blower",
+      "y": 270
+    }
+  }
+}

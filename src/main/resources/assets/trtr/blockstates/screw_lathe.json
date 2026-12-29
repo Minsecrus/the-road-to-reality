@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/screw_lathe"
+    },
+    "facing=east": {
+      "model": "trtr:block/screw_lathe",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/screw_lathe",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/screw_lathe",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,204 @@
+package com.trtr.ironworks;
+
+import com.trtr.component.Compositions;
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.forge.ForgeModule;
+import com.trtr.forge.Workpieces;
+import com.trtr.knowledge.Milestones;
+import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.process.MechanicalPower;
+import com.trtr.process.Rolling;
+import com.trtr.process.Rolling.Product;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 轧机（docs/014 轧制）：3 kW，3 秒 1 件。装两根铸铁轧辊，喂进烧热的钢条，轧成板、角钢、管、工字梁、钢轨。
+ * 空手：有成品先取成品，再退坯料；都没有时换孔型。
+ */
+public class RollingMillBlockEntity extends MechanicalBlockEntity {
+    private ItemStack input = ItemStack.EMPTY;
+    private ItemStack output = ItemStack.EMPTY;
+    private Product product = Product.PLATE;
+    private int rolls;
+    private double progress;
+
+    public RollingMillBlockEntity(BlockPos pos, BlockState state) {
+        super(IronworksModule.ROLLING_MILL_ENTITY.get(), pos, state);
+    }
+
+    public static Item itemOf(Product product) {
+        return switch (product) {
+            case PLATE -> ForgeModule.IRON_PLATE.get();
+            case PIPE -> ForgeModule.IRON_PIPE.get();
+            case ANGLE -> IronworksModule.ANGLE_IRON.get();
+            case BEAM -> IronworksModule.I_BEAM.get();
+            case RAIL -> IronworksModule.STEEL_RAIL.get();
+        };
+    }
+
+    public Product product() {
+        return product;
+    }
+
+    public void setProduct(Product product) {
+        this.product = product;
+        progress = 0;
+        setChanged();
+    }
+
+    public int rolls() {
+        return rolls;
+    }
+
+    public ItemStack input() {
+        return input;
+    }
+
+    public ItemStack output() {
+        return output;
+    }
+
+    public Rolling.Refusal refusal() {
+        if (input.isEmpty()) return Rolling.Refusal.TOO_FEW;
+        return Rolling.check(product, input.getCount(), Workpieces.temperature(input, level.getGameTime()),
+                Workpieces.slag(input), rolls);
+    }
+
+    private boolean canWork() {
+        return level != null && refusal() == Rolling.Refusal.NONE
+                && (output.isEmpty() || output.is(itemOf(product)) && output.getCount() + product.count() <= output.getMaxStackSize());
+    }
+
+    @Override
+    public double demandWatts() {
+        return canWork() ? Rolling.WATTS : 0;
+    }
+
+    @Override
+    protected void work(double ratio) {
+        if (ratio <= 0 || !canWork()) return;
+        double[] step = MechanicalPower.advance(progress, ratio, Rolling.SECONDS);
+        progress = step[0];
+        for (int i = 0; i < (int) step[1] && canWork(); i++) {
+            ItemStack bars = input.split(product.bars());
+            // the product carries the metal of all the bars that went into it
+            ItemStack piece = bars.copyWithCount(1);
+            Workpieces.setComposition(piece, Compositions.of(bars).scaled(product.bars()));
+            ItemStack rolled = Workpieces.convert(piece, itemOf(product), product.count());
+            if (output.isEmpty()) output = rolled; else output.grow(rolled.getCount());
+            if (level instanceof ServerLevel server) {
+                Milestones.awardNear(server, worldPosition, 16, "steam/rolling");
+                if (product == Product.RAIL) Milestones.awardNear(server, worldPosition, 16, "steam/railway");
+            }
+        }
+        if (!canWork()) progress = 0;
+        level.playSound(null, worldPosition, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.2F, 0.6F + (float) ratio * 0.3F);
+        setChanged();
+    }
+
+    /** 喂料；返回收下的根数。 */
+    public int insert(ItemStack stack) {
+        if (!Workpieces.isBar(stack) || !output.isEmpty() && !output.is(itemOf(product))) return 0;
+        if (!input.isEmpty() && !ItemStack.isSameItemSameComponents(input, stack)) return 0;
+        int moved = Math.min(stack.getCount(), 64 - input.getCount());
+        if (moved <= 0) return 0;
+        if (input.isEmpty()) input = stack.copyWithCount(moved); else input.grow(moved);
+        stack.shrink(moved);
+        setChanged();
+        return moved;
+    }
+
+    public boolean addRoll() {
+        if (rolls >= Rolling.ROLLS) return false;
+        rolls++;
+        setChanged();
+        return true;
+    }
+
+    public ItemStack takeOutput() {
+        ItemStack taken = output;
+        output = ItemStack.EMPTY;
+        setChanged();
+        return taken;
+    }
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return held.is(IronworksModule.MILL_ROLL.get()) || Workpieces.isBar(held);
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (held.is(IronworksModule.MILL_ROLL.get())) {
+            if (addRoll()) held.consume(1, player);
+        } else {
+            insert(held);
+        }
+        player.displayClientMessage(millStatus(), true);
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        if (!output.isEmpty()) {
+            KnappingMenu.give(player, takeOutput());
+        } else if (!input.isEmpty()) {
+            KnappingMenu.give(player, input);
+            input = ItemStack.EMPTY;
+            setChanged();
+        } else {
+            setProduct(product.next());
+        }
+        player.displayClientMessage(millStatus(), true);
+    }
+
+    public Component millStatus() {
+        Rolling.Refusal refusal = input.isEmpty() ? Rolling.Refusal.NONE : refusal();
+        return Component.translatable("message.trtr.rolling_mill.status",
+                Component.translatable("rolling.trtr." + product.key()), rolls, input.getCount(), output.getCount(),
+                Component.translatable("message.trtr.rolling_mill." + refusal.name().toLowerCase(java.util.Locale.ROOT)));
+    }
+
+    @Override
+    public void dropContents() {
+        drop(input);
+        drop(output);
+        drop(new ItemStack(IronworksModule.MILL_ROLL.get(), rolls));
+        input = ItemStack.EMPTY;
+        output = ItemStack.EMPTY;
+        rolls = 0;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!input.isEmpty()) tag.put("input", input.save(registries));
+        if (!output.isEmpty()) tag.put("output", output.save(registries));
+        tag.putString("product", product.key());
+        tag.putInt("rolls", rolls);
+        tag.putDouble("progress", progress);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        input = tag.contains("input") ? ItemStack.parseOptional(registries, tag.getCompound("input")) : ItemStack.EMPTY;
+        output = tag.contains("output") ? ItemStack.parseOptional(registries, tag.getCompound("output")) : ItemStack.EMPTY;
+        product = Product.PLATE;
+        for (Product candidate : Product.values()) {
+            if (candidate.key().equals(tag.getString("product"))) product = candidate;
+        }
+        rolls = tag.getInt("rolls");
+        progress = tag.getDouble("progress");
+    }
+}

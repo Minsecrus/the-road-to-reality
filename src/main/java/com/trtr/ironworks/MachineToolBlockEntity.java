@@ -1,0 +1,191 @@
+package com.trtr.ironworks;
+
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.knowledge.Milestones;
+import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.process.MachineTools;
+import com.trtr.process.MachineTools.Tool;
+import com.trtr.process.MechanicalPower;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 机床（docs/014 机床）：脚踏车床、镗床、丝杠车床、刨铣床、磨床共用。一个进料格、一个出料格，8 秒一件。
+ * 脚踏车床不接传动：空手右键踩踏板，踩一下转两秒。丝杠车床要装一根丝杠，出品精度是丝杠精度加一。
+ * 加工表在 IronworksModule.machined；成品物品按精度归入标签 trtr:precision/1..4。
+ */
+public class MachineToolBlockEntity extends MechanicalBlockEntity {
+    private ItemStack input = ItemStack.EMPTY;
+    private ItemStack output = ItemStack.EMPTY;
+    private ItemStack screw = ItemStack.EMPTY;
+    private double progress;
+    private long treadledUntil = Long.MIN_VALUE;
+
+    public MachineToolBlockEntity(BlockPos pos, BlockState state) {
+        super(IronworksModule.MACHINE_TOOL_ENTITY.get(), pos, state);
+    }
+
+    public Tool tool() {
+        return IronworksModule.toolOf(getBlockState().getBlock());
+    }
+
+    public ItemStack input() {
+        return input;
+    }
+
+    public ItemStack output() {
+        return output;
+    }
+
+    public int screwPrecision() {
+        return IronworksModule.screwPrecision(screw);
+    }
+
+    public ItemStack result() {
+        return input.isEmpty() ? ItemStack.EMPTY : IronworksModule.machined(tool(), input, screwPrecision());
+    }
+
+    private boolean canWork() {
+        ItemStack result = result();
+        return !result.isEmpty() && (output.isEmpty() || ItemStack.isSameItemSameComponents(output, result)
+                && output.getCount() + result.getCount() <= output.getMaxStackSize());
+    }
+
+    @Override
+    public boolean connects(Direction side, MechanicalBlockEntity other) {
+        return !tool().humanPowered() && super.connects(side, other) && !other.isReciprocating();
+    }
+
+    @Override
+    public double demandWatts() {
+        return canWork() ? tool().watts() : 0;
+    }
+
+    @Override
+    protected void work(double ratio) {
+        double speed = tool().humanPowered() ? (level.getGameTime() <= treadledUntil ? 1 : 0) : ratio;
+        if (speed <= 0 || !canWork()) return;
+        double[] step = MechanicalPower.advance(progress, speed, MachineTools.SECONDS);
+        progress = step[0];
+        for (int i = 0; i < (int) step[1] && canWork(); i++) {
+            ItemStack result = result();
+            input.shrink(1);
+            if (output.isEmpty()) output = result; else output.grow(result.getCount());
+            if (result.is(IronworksModule.BORED_CYLINDER.get()) && level instanceof ServerLevel server) {
+                Milestones.awardNear(server, worldPosition, 16, "steam/precision");
+            }
+        }
+        if (!canWork()) progress = 0;
+        level.playSound(null, worldPosition, SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 0.2F, 1.2F);
+        setChanged();
+    }
+
+    /** 踩一下踏板。 */
+    public void treadle() {
+        treadledUntil = level.getGameTime() + MachineTools.TREADLE_HOLD_SECONDS * 20L;
+    }
+
+    /** 放料；返回收下的件数。这台机床加工不了的东西不收。 */
+    public int insert(ItemStack stack) {
+        if (IronworksModule.machined(tool(), stack, screwPrecision()).isEmpty()) return 0;
+        if (!input.isEmpty() && !ItemStack.isSameItemSameComponents(input, stack)) return 0;
+        int moved = Math.min(stack.getCount(), stack.getMaxStackSize() - input.getCount());
+        if (moved <= 0) return 0;
+        if (input.isEmpty()) input = stack.copyWithCount(moved); else input.grow(moved);
+        stack.shrink(moved);
+        setChanged();
+        return moved;
+    }
+
+    /** 装丝杠（换下来的那根返回）；不是丝杠车床或不是丝杠时返回 null。 */
+    public ItemStack installScrew(ItemStack stack) {
+        if (tool() != Tool.SCREW_LATHE || IronworksModule.screwPrecision(stack) <= 0) return null;
+        ItemStack old = screw;
+        screw = stack.split(1);
+        progress = 0;
+        setChanged();
+        return old;
+    }
+
+    public ItemStack takeOutput() {
+        ItemStack taken = output;
+        output = ItemStack.EMPTY;
+        setChanged();
+        return taken;
+    }
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return tool() == Tool.SCREW_LATHE && IronworksModule.screwPrecision(held) > 0
+                || !IronworksModule.machined(tool(), held, Math.max(1, screwPrecision())).isEmpty();
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        ItemStack old = installScrew(held);
+        if (old != null) {
+            if (!old.isEmpty()) KnappingMenu.give(player, old);
+        } else {
+            insert(held);
+        }
+        player.displayClientMessage(toolStatus(), true);
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        if (!output.isEmpty()) {
+            KnappingMenu.give(player, takeOutput());
+        } else if (tool().humanPowered() && canWork()) {
+            treadle();
+        } else if (!input.isEmpty()) {
+            KnappingMenu.give(player, input);
+            input = ItemStack.EMPTY;
+            setChanged();
+        }
+        player.displayClientMessage(toolStatus(), true);
+    }
+
+    public Component toolStatus() {
+        int precision = tool() == Tool.SCREW_LATHE ? MachineTools.screwLathePrecision(screwPrecision()) : tool().precision();
+        return Component.translatable("message.trtr.machine_tool.status", precision, input.getCount(), output.getCount(),
+                (int) Math.round(100 * progress / MachineTools.SECONDS));
+    }
+
+    @Override
+    public void dropContents() {
+        drop(input);
+        drop(output);
+        drop(screw);
+        input = ItemStack.EMPTY;
+        output = ItemStack.EMPTY;
+        screw = ItemStack.EMPTY;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (!input.isEmpty()) tag.put("input", input.save(registries));
+        if (!output.isEmpty()) tag.put("output", output.save(registries));
+        if (!screw.isEmpty()) tag.put("screw", screw.save(registries));
+        tag.putDouble("progress", progress);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        input = tag.contains("input") ? ItemStack.parseOptional(registries, tag.getCompound("input")) : ItemStack.EMPTY;
+        output = tag.contains("output") ? ItemStack.parseOptional(registries, tag.getCompound("output")) : ItemStack.EMPTY;
+        screw = tag.contains("screw") ? ItemStack.parseOptional(registries, tag.getCompound("screw")) : ItemStack.EMPTY;
+        progress = tag.getDouble("progress");
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/byproduct_oven_top",
+    "side": "trtr:block/byproduct_oven_side",
+    "front": "trtr:block/byproduct_oven_front"
+  }
+}

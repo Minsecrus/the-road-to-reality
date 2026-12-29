@@ -6,6 +6,8 @@
     "trtr:mortared_bricks",
     "trtr:refractory_bricks",
     "trtr:mortared_refractory_bricks",
-    "trtr:chimney"
+    "trtr:chimney",
+    "trtr:silica_bricks",
+    "trtr:dolomite_bricks"
   ]
 }

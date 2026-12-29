@@ -1,0 +1,207 @@
+package com.trtr.ironworks;
+
+import java.util.Locale;
+
+import com.trtr.block.FirewoodStackBlock;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Solution;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.component.Compositions;
+import com.trtr.fluid.FluidItems;
+import com.trtr.multiblock.FurnaceBlockEntity;
+import com.trtr.process.FurnaceFuel;
+import com.trtr.process.IronworksFuels;
+import com.trtr.process.SteamRules;
+import com.trtr.process.SteamRules.Boiler;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 锅炉（docs/014 蒸汽）：铜锅炉 0.5 atm、熟铁铆接锅炉 5 atm、钢水管锅炉 15 atm。规则在 process.SteamRules.Boiler。
+ * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
+ * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
+ */
+public class BoilerBlockEntity extends BlockEntity implements Device {
+    private Boiler boiler;
+    private boolean pressureGauge;
+    private boolean waterGauge;
+
+    public BoilerBlockEntity(BlockPos pos, BlockState state) {
+        super(IronworksModule.BOILER_ENTITY.get(), pos, state);
+        boiler = new Boiler(IronworksModule.boilerTierOf(state.getBlock()));
+    }
+
+    public Boiler boiler() {
+        return boiler;
+    }
+
+    public boolean hasPressureGauge() {
+        return pressureGauge;
+    }
+
+    public boolean hasWaterGauge() {
+        return waterGauge;
+    }
+
+    private static boolean isSoda(Mixture mixture) {
+        var soda = TRTRSubstances.byId("sodium_carbonate");
+        var potash = TRTRSubstances.byId("potassium_carbonate");
+        return soda != null && mixture.amountOf(soda) > 0 || potash != null && mixture.amountOf(potash) > 0;
+    }
+
+    /** 加一份溶液当给水：返回收下的 mB。 */
+    public double addWater(Solution water) {
+        var acid = TRTRSubstances.byId("hydrochloric_acid");
+        if (acid != null && water.solutes().amountOf(acid) > 0) {
+            boiler.descale();
+        }
+        var soda = TRTRSubstances.byId("sodium_carbonate");
+        boolean soft = soda != null
+                && water.solutes().amountOf(soda) >= SteamRules.SODA_MOL_PER_BUCKET * water.waterMb() / 1000 - 1e-9
+                && water.solutes().amountOf(soda) > 0;
+        double taken = boiler.addWater(water.waterMb(), soft);
+        setChanged();
+        return taken;
+    }
+
+    @Override
+    public void stepSecond() {
+        if (level == null) return;
+        SteamRules.Failure failure = boiler.step();
+        DeviceBlock.setLit(level, worldPosition, boiler.lit());
+        setChanged();
+        if (failure != SteamRules.Failure.NONE) {
+            explode();
+        }
+    }
+
+    /** 爆炸：威力随压力和水量。 */
+    public void explode() {
+        float power = boiler.explosionPower();
+        Level world = level;
+        BlockPos pos = worldPosition;
+        world.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+        world.explode(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, power, Level.ExplosionInteraction.BLOCK);
+    }
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return FurnaceBlockEntity.fuelOf(held) != null || FirewoodStackBlock.isTorch(held) || held.is(Items.WATER_BUCKET)
+                || FluidItems.capacity(held) > 0 || held.is(IronworksModule.SAFETY_VALVE.get())
+                || held.is(IronworksModule.PRESSURE_GAUGE.get()) || held.is(IronworksModule.WATER_GAUGE.get())
+                || isSoda(Compositions.of(held));
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(held);
+        if (held.is(IronworksModule.SAFETY_VALVE.get())) {
+            if (!boiler.safetyValve()) {
+                boiler.setSafetyValve(true);
+                held.consume(1, player);
+            }
+        } else if (held.is(IronworksModule.PRESSURE_GAUGE.get())) {
+            if (!pressureGauge) {
+                pressureGauge = true;
+                held.consume(1, player);
+            }
+        } else if (held.is(IronworksModule.WATER_GAUGE.get())) {
+            if (!waterGauge) {
+                waterGauge = true;
+                held.consume(1, player);
+            }
+        } else if (fuel != null) {
+            boiler.addFuel(IronworksFuels.joules(fuel));
+            held.consume(1, player);
+            level.playSound(null, worldPosition, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
+        } else if (FirewoodStackBlock.isTorch(held)) {
+            if (boiler.ignite()) {
+                level.playSound(null, worldPosition, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
+            }
+        } else if (held.is(Items.WATER_BUCKET)) {
+            if (addWater(Solution.water(1000)) > 0 && !player.hasInfiniteMaterials()) {
+                player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+            }
+        } else if (FluidItems.capacity(held) > 0) {
+            Solution content = FluidItems.content(held);
+            if (!content.isEmpty()) {
+                double taken = addWater(content);
+                if (taken > 0) {
+                    FluidItems.setContent(held, content.waterMb() <= taken + 1e-6 ? Solution.EMPTY
+                            : content.scaled(1 - taken / content.waterMb()));
+                }
+            }
+        } else if (isSoda(Compositions.of(held))) {
+            boiler.soften();
+            held.consume(1, player);
+        }
+        setChanged();
+        player.displayClientMessage(status(), true);
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        player.displayClientMessage(status(), true);
+    }
+
+    public Component status() {
+        return Component.translatable("message.trtr.boiler.status",
+                Component.translatable(boiler.lit() ? "message.trtr.boiler.fired" : "message.trtr.boiler.cold"),
+                String.format(Locale.ROOT, "%.0f", boiler.fuelJoules() / 1e6),
+                pressureGauge ? String.format(Locale.ROOT, "%.2f", boiler.gaugeAtm()) : "?",
+                waterGauge ? String.format(Locale.ROOT, "%.0f%%", boiler.waterFraction() * 100) : "?",
+                Component.translatable(boiler.safetyValve() ? "message.trtr.boiler.valve" : "message.trtr.boiler.no_valve"),
+                String.format(Locale.ROOT, "%.0f", boiler.scale() * 100));
+    }
+
+    @Override
+    public void dropContents() {
+        if (level == null) return;
+        if (boiler.safetyValve()) drop(new ItemStack(IronworksModule.SAFETY_VALVE.get()));
+        if (pressureGauge) drop(new ItemStack(IronworksModule.PRESSURE_GAUGE.get()));
+        if (waterGauge) drop(new ItemStack(IronworksModule.WATER_GAUGE.get()));
+    }
+
+    private void drop(ItemStack stack) {
+        net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), stack);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putDouble("water", boiler.waterMb());
+        tag.putDouble("steam", boiler.steamJoules());
+        tag.putDouble("fuel", boiler.fuelJoules());
+        tag.putDouble("fire", boiler.fireWatts());
+        tag.putDouble("scale", boiler.scale());
+        tag.putBoolean("hard", boiler.hardWater());
+        tag.putBoolean("valve", boiler.safetyValve());
+        tag.putBoolean("fired", boiler.lit());
+        tag.putInt("dry", boiler.drySeconds());
+        tag.putBoolean("pressure_gauge", pressureGauge);
+        tag.putBoolean("water_gauge", waterGauge);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        boiler = new Boiler(IronworksModule.boilerTierOf(getBlockState().getBlock()));
+        boiler.restore(tag.getDouble("water"), tag.getDouble("steam"), tag.getDouble("fuel"), tag.getDouble("fire"),
+                tag.getDouble("scale"), !tag.contains("hard") || tag.getBoolean("hard"), tag.getBoolean("valve"),
+                tag.getBoolean("fired"), tag.getInt("dry"));
+        pressureGauge = tag.getBoolean("pressure_gauge");
+        waterGauge = tag.getBoolean("water_gauge");
+    }
+}

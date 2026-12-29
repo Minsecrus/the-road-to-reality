@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/charging_bell_top",
+    "side": "trtr:block/charging_bell_side",
+    "front": "trtr:block/charging_bell_front_lit"
+  }
+}

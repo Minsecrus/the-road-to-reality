@@ -9,6 +9,9 @@
     "trtr:peat",
     "trtr:fireclay",
     "trtr:rubble",
-    "trtr:roast_heap"
+    "trtr:roast_heap",
+    "trtr:coal_heap",
+    "trtr:coked_heap",
+    "trtr:sand_bed"
   ]
 }

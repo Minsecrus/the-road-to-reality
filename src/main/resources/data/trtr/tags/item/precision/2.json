@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:bored_cylinder",
+    "trtr:lead_screw",
+    "trtr:precision_lead_screw",
+    "trtr:steel_shaft",
+    "trtr:cut_gear",
+    "trtr:machined_frame",
+    "trtr:bearing",
+    "trtr:valve_gear"
+  ]
+}

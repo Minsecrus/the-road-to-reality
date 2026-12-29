@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BGB",
+    " F "
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:turned_bushing"
+    },
+    "G": {
+      "item": "trtr:gear_blank"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:screw_lathe",
+    "count": 1
+  }
+}
