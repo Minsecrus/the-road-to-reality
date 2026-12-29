@@ -826,9 +826,10 @@ def straw(seed: str, vertical: bool = True) -> Image.Image:
 def paint_thatch() -> dict[str, Image.Image]:
     """Roof in ragged courses running down the slope (rows), its fringe, and the poles underneath."""
     rng = random.Random("courses")
-    drop = [rng.choice((0, 0, 1, 1, 2)) for _ in range(16)]
-    keys = "agedk"
-    top = step(straw("thatch"), GRASS, "aged", lambda x, y: {0: 2, 1: 1, 4: -1}.get((y - drop[x]) % 5, 0))
+    drop = [rng.choice((0, 0, 1)) for _ in range(16)]
+    tone = [rng.choice("aagge") for _ in range(16)]
+    thatch = per_pixel(lambda x, y: GRASS[tone[(x + y // 5 * 5) % 16]])
+    top = step(thatch, GRASS, "aged", lambda x, y: {0: 3, 1: 1, 4: -1}.get((y - drop[x]) % 5, 0) if (y - drop[x]) % 5 else 2)
     under = step(straw("under"), GRASS, "aged", lambda x, y: 1 + (y % 5 == 0))
     pole = {"a": (150, 110, 68, 255), "b": (120, 84, 50, 255), "d": (60, 41, 26, 255)}
     for y in (2, 7, 12):
