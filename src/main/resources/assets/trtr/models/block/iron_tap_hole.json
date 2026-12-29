@@ -1,8 +1,36 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "trtr:block/iron_tap_hole_top",
-    "side": "trtr:block/iron_tap_hole_side",
-    "front": "trtr:block/iron_tap_hole_front"
-  }
+    "particle": "trtr:block/iron_tap_hole_side",
+    "iron_tap_hole_side": "trtr:block/iron_tap_hole_side",
+    "firebrick_soot": "trtr:block/fire/firebrick_soot",
+    "iron_tap_hole_top": "trtr:block/iron_tap_hole_top",
+    "iron_tap_hole_front": "trtr:block/iron_tap_hole_front",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 16, 16], "faces": {"west": {"texture": "#iron_tap_hole_side", "cullface": "west"}}},
+    {"from": [11, 5, 0], "to": [11, 6, 2], "faces": {"west": {"texture": "#firebrick_soot"}}},
+    {"from": [12, 1, 0], "to": [12, 5, 2], "faces": {"west": {"texture": "#firebrick_soot"}}},
+    {"from": [4, 1, 0], "to": [4, 5, 2], "faces": {"east": {"texture": "#firebrick_soot"}}},
+    {"from": [5, 5, 0], "to": [5, 6, 2], "faces": {"east": {"texture": "#firebrick_soot"}}},
+    {"from": [16, 0, 0], "to": [16, 16, 16], "faces": {"east": {"texture": "#iron_tap_hole_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#iron_tap_hole_side", "cullface": "down"}}},
+    {"from": [4, 5, 0], "to": [5, 5, 2], "faces": {"down": {"texture": "#firebrick_soot"}}},
+    {"from": [11, 5, 0], "to": [12, 5, 2], "faces": {"down": {"texture": "#firebrick_soot"}}},
+    {"from": [5, 6, 0], "to": [11, 6, 2], "faces": {"down": {"texture": "#firebrick_soot"}}},
+    {"from": [4, 1, 0], "to": [12, 1, 2], "faces": {"up": {"texture": "#firebrick_soot"}}},
+    {"from": [0, 16, 0], "to": [16, 16, 16], "faces": {"up": {"texture": "#iron_tap_hole_top", "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 1, 0], "faces": {"north": {"texture": "#iron_tap_hole_front", "cullface": "north"}}},
+    {"from": [0, 1, 0], "to": [4, 16, 0], "faces": {"north": {"texture": "#iron_tap_hole_front", "cullface": "north"}}},
+    {"from": [12, 1, 0], "to": [16, 16, 0], "faces": {"north": {"texture": "#iron_tap_hole_front", "cullface": "north"}}},
+    {"from": [4, 5, 0], "to": [5, 16, 0], "faces": {"north": {"texture": "#iron_tap_hole_front", "cullface": "north"}}},
+    {"from": [11, 5, 0], "to": [12, 16, 0], "faces": {"north": {"texture": "#iron_tap_hole_front", "cullface": "north"}}},
+    {"from": [5, 6, 0], "to": [11, 16, 0], "faces": {"north": {"texture": "#iron_tap_hole_front", "cullface": "north"}}},
+    {"from": [4, 1, 2], "to": [12, 5, 2], "faces": {"north": {"texture": "#iron_tap_hole_front"}}},
+    {"from": [5, 5, 2], "to": [11, 6, 2], "faces": {"north": {"texture": "#iron_tap_hole_front"}}},
+    {"from": [0, 0, 16], "to": [16, 16, 16], "faces": {"south": {"texture": "#iron_tap_hole_side", "cullface": "south"}}},
+    {"from": [4.5, 1, 0], "to": [6, 2, 3], "faces": {"north": {"texture": "#trim", "uv": [4, 0, 5.5, 1], "cullface": "north"}, "south": {"texture": "#trim", "uv": [4, 0, 5.5, 1]}, "east": {"texture": "#trim", "uv": [4, 0, 7, 1]}, "west": {"texture": "#trim", "uv": [4, 0, 7, 1]}, "up": {"texture": "#trim", "uv": [4, 0, 5.5, 3]}}},
+    {"from": [10, 1, 0], "to": [11.5, 2, 3], "faces": {"north": {"texture": "#trim", "uv": [4, 0, 5.5, 1], "cullface": "north"}, "south": {"texture": "#trim", "uv": [4, 0, 5.5, 1]}, "east": {"texture": "#trim", "uv": [4, 0, 7, 1]}, "west": {"texture": "#trim", "uv": [4, 0, 7, 1]}, "up": {"texture": "#trim", "uv": [4, 0, 5.5, 3]}}}
+  ]
 }

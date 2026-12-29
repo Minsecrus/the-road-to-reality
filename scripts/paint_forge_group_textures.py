@@ -1289,42 +1289,6 @@ QUENCH_SIDE = art(
     "ccbbbbbbcbbcccdd",
     "dddddddddddddeee",
 )
-QUENCH_TOP = art(
-    "bbbbbbbbbbbbbbbb",
-    "bbbbbbbbbbbbbbbb",
-    "bbaaaaaaaaaaabbb",
-    "bbabbbbbbbbbbcbb",
-    "bbabeeeeeeeebcbb",
-    "bbabeooooooObcbb",
-    "bbabeoOOOOOOacbb",
-    "bbabeoOyyQOOacbb",
-    "bbabeoOyQqOOacbb",
-    "bbabeoOQqOOOacbb",
-    "bbabeoOOOOOqacbb",
-    "bbabeOOOOOqqacbb",
-    "bbabbaaaaaaaacbb",
-    "bbbccccccccccdbb",
-    "bbbbbbbbbbbbbbbb",
-    "bbbbbbbbbbbbbbbb",
-)
-QUENCH_BOTTOM = art(
-    "ccccccccccccccc" "c",
-    "cbbbbbbbbbbbbbbc",
-    "cbbbbbcbbbbbbbbc",
-    "cbbdddddddddcbbc",
-    "cbdcccccccccacbc",
-    "cbdcbbbbbbbcabbc",
-    "cbdcbbbcbbbcabbc",
-    "cbdcbbbbbbbcabbc",
-    "cbdcbcbbbbbcabbc",
-    "cbdcbbbbbcbcabbc",
-    "cbdcbbbbbbbcabbc",
-    "cbdcccccccccabbc",
-    "cbcaaaaaaaaaabbc",
-    "cbbbbbbbbcbbbbbc",
-    "cbbcbbbbbbbbbbbc",
-    "cccccccccccccccc",
-)
 
 # ---------------------------------------------------------------------------
 # Blocks: rubble, timber, masonry
@@ -1603,8 +1567,6 @@ def build_blocks() -> dict[str, Image.Image]:
         "iron_anvil_top": paint(FACE, IRON_ANVIL_TOP),
         "workpiece": paint_workpiece(),
         "quench_oil_side": paint(POT, QUENCH_SIDE),
-        "quench_oil_top": paint(POT, QUENCH_TOP),
-        "quench_oil_bottom": paint(POT, QUENCH_BOTTOM),
         "tennantite_ore": paint_tennantite_ore(),
         "rubble": paint_rubble(),
         "drill_hole": drilled(HOLE, ("KKK", "KKJ", "KJI")),

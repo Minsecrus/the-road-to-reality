@@ -2,5 +2,19 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/wrought_iron_bar"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:steel": 0.5
+      },
+      "model": "trtr:item/blister_steel_bar"
+    },
+    {
+      "predicate": {
+        "trtr:steel": 1
+      },
+      "model": "trtr:item/steel_bar"
+    }
+  ]
 }

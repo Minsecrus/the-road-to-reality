@@ -1,8 +1,45 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "trtr:block/annealing_oven_top",
-    "side": "trtr:block/annealing_oven_side",
-    "front": "trtr:block/annealing_oven_front_lit"
-  }
+    "particle": "trtr:block/annealing_oven_side",
+    "annealing_oven_side": "trtr:block/annealing_oven_side",
+    "soot_brick": "trtr:block/fire/soot_brick",
+    "embers": "trtr:block/fire/embers",
+    "annealing_oven_top": "trtr:block/annealing_oven_top",
+    "annealing_oven_front_lit": "trtr:block/annealing_oven_front_lit",
+    "annealing_oven_front": "trtr:block/annealing_oven_front"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 16, 16], "faces": {"west": {"texture": "#annealing_oven_side", "cullface": "west"}}},
+    {"from": [3, 15, 3], "to": [3, 16, 12], "faces": {"west": {"texture": "#annealing_oven_side"}}},
+    {"from": [13, 4, 0], "to": [13, 8, 6], "faces": {"west": {"texture": "#soot_brick"}}},
+    {"from": [14, 15, 2], "to": [14, 16, 13], "faces": {"west": {"texture": "#annealing_oven_side"}}},
+    {"from": [2, 15, 2], "to": [2, 16, 13], "faces": {"east": {"texture": "#annealing_oven_side"}}},
+    {"from": [3, 4, 0], "to": [3, 8, 6], "faces": {"east": {"texture": "#soot_brick"}}},
+    {"from": [13, 15, 3], "to": [13, 16, 12], "faces": {"east": {"texture": "#annealing_oven_side"}}},
+    {"from": [16, 0, 0], "to": [16, 16, 16], "faces": {"east": {"texture": "#annealing_oven_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#annealing_oven_side", "cullface": "down"}}},
+    {"from": [3, 8, 0], "to": [13, 8, 6], "faces": {"down": {"texture": "#soot_brick"}}},
+    {"from": [3, 4, 0], "to": [13, 4, 6], "faces": {"up": {"texture": "#embers"}}},
+    {"from": [2, 15, 2], "to": [14, 15, 3], "faces": {"up": {"texture": "#annealing_oven_top"}}},
+    {"from": [2, 15, 3], "to": [3, 15, 13], "faces": {"up": {"texture": "#annealing_oven_top"}}},
+    {"from": [13, 15, 3], "to": [14, 15, 13], "faces": {"up": {"texture": "#annealing_oven_top"}}},
+    {"from": [3, 15, 12], "to": [13, 15, 13], "faces": {"up": {"texture": "#annealing_oven_top"}}},
+    {"from": [0, 16, 0], "to": [16, 16, 2], "faces": {"up": {"texture": "#annealing_oven_top", "cullface": "up"}}},
+    {"from": [0, 16, 2], "to": [2, 16, 16], "faces": {"up": {"texture": "#annealing_oven_top", "cullface": "up"}}},
+    {"from": [14, 16, 2], "to": [16, 16, 16], "faces": {"up": {"texture": "#annealing_oven_top", "cullface": "up"}}},
+    {"from": [3, 16, 3], "to": [13, 16, 12], "faces": {"up": {"texture": "#annealing_oven_top", "cullface": "up"}}},
+    {"from": [2, 16, 13], "to": [14, 16, 16], "faces": {"up": {"texture": "#annealing_oven_top", "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 4, 0], "faces": {"north": {"texture": "#annealing_oven_front_lit", "cullface": "north"}}},
+    {"from": [0, 4, 0], "to": [3, 16, 0], "faces": {"north": {"texture": "#annealing_oven_front_lit", "cullface": "north"}}},
+    {"from": [13, 4, 0], "to": [16, 16, 0], "faces": {"north": {"texture": "#annealing_oven_front_lit", "cullface": "north"}}},
+    {"from": [3, 8, 0], "to": [13, 16, 0], "faces": {"north": {"texture": "#annealing_oven_front_lit", "cullface": "north"}}},
+    {"from": [3, 15, 3], "to": [13, 16, 3], "faces": {"north": {"texture": "#annealing_oven_front_lit"}}},
+    {"from": [3, 4, 6], "to": [13, 8, 6], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#annealing_oven_front_lit"}}},
+    {"from": [2, 15, 13], "to": [14, 16, 13], "faces": {"north": {"texture": "#annealing_oven_front_lit"}}},
+    {"from": [2, 15, 2], "to": [14, 16, 2], "faces": {"south": {"texture": "#annealing_oven_side"}}},
+    {"from": [3, 15, 12], "to": [13, 16, 12], "faces": {"south": {"texture": "#annealing_oven_side"}}},
+    {"from": [0, 0, 16], "to": [16, 16, 16], "faces": {"south": {"texture": "#annealing_oven_side", "cullface": "south"}}},
+    {"from": [1, 3, -0.5], "to": [15, 4, 0], "faces": {"north": {"texture": "#annealing_oven_front"}, "east": {"texture": "#annealing_oven_front", "uv": [0, 12, 0.5, 13]}, "west": {"texture": "#annealing_oven_front", "uv": [15.5, 12, 16, 13]}, "up": {"texture": "#annealing_oven_front", "uv": [1, 15.5, 15, 16]}, "down": {"texture": "#annealing_oven_front", "uv": [1, 0, 15, 0.5]}}}
+  ]
 }

@@ -2,8 +2,8 @@
 
 Recipes, models, loot, tags and translations of the `leadsilver` module (com.trtr.leadsilver).
 """
-from trtr_gen import (FACING_ROTATION, block_item_model, box, drops_self, item_model, lang, shaped, tag, unlock,
-                      write)
+from model_kit import Model, Solid, facing_states, masonry, plain_states
+from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, tag, unlock, write
 
 ITEMS = ['lead_ingot', 'crude_lead', 'lead_sheet', 'solder', 'liquation_cake', 'silver_button', 'silver_ingot',
          'zinc_ingot', 'brass_ingot', 'bone_ash', 'cupel', 'spent_cupel', 'mercury_flask', 'sulfur', 'green_vitriol',
@@ -31,46 +31,74 @@ for name in ITEMS:
     item_model(name)
 
 # ---- block models
-for name in FURNACES:
-    states = {}
-    flashes = [False, True] if name == 'cupellation_hearth' else [None]
-    for lit in [False, True]:
-        for flash in flashes:
-            model = name + ('_lit' if lit else '') + ('_flash' if flash else '')
-            write(f'assets/trtr/models/block/{model}.json', {'parent': 'minecraft:block/orientable', 'textures': {
-                'top': f'trtr:block/{name}_top' + ('_flash' if flash else ''), 'side': f'trtr:block/{name}_side',
-                'front': f'trtr:block/{name}_front' + ('_lit' if lit else '')}})
-            for facing, rotation in FACING_ROTATION.items():
-                variant = {'model': f'trtr:block/{model}'}
-                if rotation:
-                    variant['y'] = rotation
-                key = f'facing={facing},lit={str(lit).lower()}'
-                if flash is not None:
-                    key += f',flash={str(flash).lower()}'
-                states[key] = variant
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': states})
+def cupellation_hearth(lit, flash):
+    """Brick furnace with a stoke arch; in the bed on top sits the cupel, and in it the lead or, at the flash, the silver."""
+    name = 'cupellation_hearth'
+    picture = f'{name}_top' + ('_flash' if flash else '')
+    brick = masonry(f'{name}_front' + ('_lit' if lit else ''), f'{name}_side', f'{name}_top', 'fire/hot_brick' if lit else 'fire/soot_brick',
+                    floor='fire/embers' if lit else None)
+    brick['bed'] = {'in': 'fire/hot_brick' if lit else 'fire/soot_brick', 'in_u': 'fire/embers' if lit else 'fire/coals', 'glow': lit}
+    body = Solid(**brick).fill(0, 0, 0, 16, 16, 16, 'wall')
+    body.mouth({(10, 10): (5, 10), (11, 14): (4, 11)}, 4, 'fire' if lit else 'back', 'lining')
+    body.well({(4, 11): (4, 11)}, 3, 'bed', 'lining')
+    model = Model(f'{name}_side').add(body).cyl('y', 8, 8, 2.9, 12.9, 13.5, 'trim:enamel', ends='')
+    model.tube('y', 8, 8, 3.7, 1, 13.25, 15, 'trim:enamel')
+    return model.box(5.2, 13.5, 5.2, 10.8, 14.25, 10.8, picture, only='u', glow=flash)
+
+
+names = {}
+for lit in [False, True]:
+    for flash in [False, True]:
+        name = 'cupellation_hearth' + ('_lit' if lit else '') + ('_flash' if flash else '')
+        cupellation_hearth(lit, flash).write(name)
+        names[f'lit={str(lit).lower()},flash={str(flash).lower()}'] = name
+facing_states('cupellation_hearth', names)
+
+
+def zinc_retort(lit):
+    """The clay retort hangs mouth down in a brick shaft: its lid on top, the fire slot in front, and below, in a
+    niche of their own, the receiver."""
+    brick = masonry('zinc_retort_front' + ('_lit' if lit else ''), 'zinc_retort_side', 'zinc_retort_top',
+                    'fire/hot_brick' if lit else 'fire/soot_brick', floor='fire/embers' if lit else None)
+    brick['niche'] = {**brick['wall'], 'in': 'fire/soot_brick', 'in_u': 'fire/soot_brick', 'in_n': 'fire/soot_brick'}
+    body = Solid(**brick).fill(0, 0, 0, 16, 14, 16, 'wall')
+    body.front(4, 5, 12, 7, 4, 'fire' if lit else 'back', 'lining').front(4, 10, 12, 15, 5, 'niche', 'niche')
+    model = Model('zinc_retort_side').add(body)
+    model.cyl('y', 8, 2.7, 2.1, 1, 4, 'trim:copper').tube('y', 8, 2.7, 2.5, 0.75, 3.5, 4.75, 'trim:copper')
+    model.box(7.25, 4.75, 2, 8.75, 6, 3.5, 'trim:copper', hide='u')
+    model.cyl('y', 8, 8.5, 6, 13, 15, 'zinc_retort_top', ends='b')
+    return model.tube('y', 8, 9, 2.9, 0.9, 14.5, 16, 'trim:enamel')
+
+
+for lit in [False, True]:
+    zinc_retort(lit).write('zinc_retort' + ('_lit' if lit else ''))
+facing_states('zinc_retort', {'lit=false': 'zinc_retort', 'lit=true': 'zinc_retort_lit'})
+
+pan = Model('lead_pan')
+pan.box(4, 0, 4, 12, 1, 12, 'lead_pan').cyl('y', 8, 8, 5.25, 1, 2.5, 'lead_pan', ends='a')
+pan.tube('y', 8, 8, 6.25, 1, 2, 5.5, 'lead_pan', ends='a').tube('y', 8, 8, 7, 1.75, 5, 6, 'lead_pan')
+pan.box(2.75, 4, 2.75, 13.25, 4, 13.25, 'lead_pan_melt', only='u')
+for x in (0, 14.5):  # drop handles on two sides
+    pan.box(x, 3, 6, x + 1.5, 4, 10, 'trim:wrought').box(x, 4, 6, x + 1.5, 5, 7, 'trim:wrought').box(x, 4, 9, x + 1.5, 5, 10, 'trim:wrought')
+pan.write('lead_pan')
+plain_states('lead_pan', {'': 'lead_pan'})
+
+# A boarded frame on the ground, corner posts outside, the weathering ore heaped above the boards.
+bed = Model('weathering_bed_frame')
+heap = Solid(ore={'*': 'weathering_bed_heap', 'in': 'weathering_bed_heap'}).fill(1, 1, 1, 15, 5, 15, 'ore')
+for level, (x0, z0, x1, z1) in enumerate([(1, 1, 15, 15), (2, 1, 14, 14), (3, 3, 13, 12), (5, 4, 11, 10)]):
+    heap.fill(x0, 5 + level, z0, x1, 6 + level, z1, 'ore')
+heap.fill(2, 6, 11, 5, 7, 14, 'ore').fill(11, 7, 9, 14, 8, 13, 'ore').fill(3, 7, 2, 6, 8, 4, 'ore')
+bed.add(heap).box(2, 0, 2, 14, 1, 14, 'weathering_bed_frame', only='d')
+bed.box(2, 0, 0.25, 14, 6.25, 1.25, 'weathering_bed_frame', hide='ew').box(2, 0, 14.75, 14, 6.25, 15.75, 'weathering_bed_frame', hide='ew')
+bed.box(0.25, 0, 2, 1.25, 6.25, 14, 'weathering_bed_frame', hide='ns').box(14.75, 0, 2, 15.75, 6.25, 14, 'weathering_bed_frame', hide='ns')
+for x in (0, 14):
+    for z in (0, 14):
+        bed.box(x, 0, z, x + 2, 7, z + 2, 'fire/pole', u='trim:oak')
+bed.write('weathering_bed')
+plain_states('weathering_bed', {'': 'weathering_bed'})
+for name in BLOCKS:
     block_item_model(name)
-
-PAN = '#pan'
-write('assets/trtr/models/block/lead_pan.json', {
-    'parent': 'minecraft:block/block', 'render_type': 'minecraft:cutout',
-    'textures': {'pan': 'trtr:block/lead_pan', 'melt': 'trtr:block/lead_pan_melt', 'particle': 'trtr:block/lead_pan'},
-    'elements': [box([1, 0, 1], [15, 1, 15], PAN), box([1, 1, 1], [15, 6, 2], PAN), box([1, 1, 14], [15, 6, 15], PAN),
-                 box([1, 1, 2], [2, 6, 14], PAN), box([14, 1, 2], [15, 6, 14], PAN),
-                 {'from': [2, 3, 2], 'to': [14, 3, 14], 'faces': {'up': {'texture': '#melt'}}}]})
-write('assets/trtr/blockstates/lead_pan.json', {'variants': {'': {'model': 'trtr:block/lead_pan'}}})
-block_item_model('lead_pan')
-
-BED = '#frame'
-write('assets/trtr/models/block/weathering_bed.json', {
-    'parent': 'minecraft:block/block',
-    'textures': {'frame': 'trtr:block/weathering_bed_frame', 'heap': 'trtr:block/weathering_bed_heap',
-                 'particle': 'trtr:block/weathering_bed_frame'},
-    'elements': [box([0, 0, 0], [16, 2, 16], BED), box([0, 2, 0], [16, 8, 1], BED), box([0, 2, 15], [16, 8, 16], BED),
-                 box([0, 2, 1], [1, 8, 15], BED), box([15, 2, 1], [16, 8, 15], BED),
-                 {'from': [1, 6, 1], 'to': [15, 6, 15], 'faces': {'up': {'texture': '#heap'}}}]})
-write('assets/trtr/blockstates/weathering_bed.json', {'variants': {'': {'model': 'trtr:block/weathering_bed'}}})
-block_item_model('weathering_bed')
 
 # ---- loot
 for name in BLOCKS:

@@ -2,5 +2,13 @@
   "parent": "minecraft:item/handheld",
   "textures": {
     "layer0": "trtr:item/blowpipe"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:gather": 1
+      },
+      "model": "trtr:item/blowpipe_gather"
+    }
+  ]
 }

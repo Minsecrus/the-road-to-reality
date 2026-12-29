@@ -38,13 +38,14 @@ import net.neoforged.neoforge.registries.DeferredItem;
 @Module
 public final class BloomeryModule {
     private static BlockBehaviour.Properties masonry() {
-        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(2.5F, 6.0F).sound(SoundType.STONE);
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(2.5F, 6.0F).sound(SoundType.STONE).noOcclusion();
     }
 
     // ---- blocks
     /** 出渣口：竖炉的核心，砌在炉缸一侧。炉料、铁坯、渣都记在它的方块实体上。 */
     public static final DeferredBlock<FurnaceCoreBlock> TAP_HOLE = TRTRBlocks.BLOCKS.register("bloomery_tap_hole",
             () -> new FurnaceCoreBlock(masonry().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0),
+                    FurnaceCoreBlock.mouth(4, 2, 12, 9, 2),
                     () -> BloomeryModule.BLOOMERY_ENTITY.get()));
     /** 风口：砌在炉缸另一侧，风箱对着它。可以砌不止一个。 */
     public static final DeferredBlock<TuyereBlock> TUYERE = TRTRBlocks.BLOCKS.register("bloomery_tuyere",

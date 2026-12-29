@@ -2,5 +2,25 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/crock"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:glaze": 0.25
+      },
+      "model": "trtr:item/crock_ash_glaze"
+    },
+    {
+      "predicate": {
+        "trtr:glaze": 0.5
+      },
+      "model": "trtr:item/crock_lead_glaze"
+    },
+    {
+      "predicate": {
+        "trtr:glaze": 0.75
+      },
+      "model": "trtr:item/crock_salt_glaze"
+    }
+  ]
 }

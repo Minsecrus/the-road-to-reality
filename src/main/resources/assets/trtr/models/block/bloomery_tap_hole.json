@@ -1,8 +1,33 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "trtr:block/bloomery_top",
-    "side": "trtr:block/bloomery_side",
-    "front": "trtr:block/bloomery_tap_hole_front"
-  }
+    "particle": "trtr:block/bloomery_side",
+    "bloomery_side": "trtr:block/bloomery_side",
+    "soot_brick": "trtr:block/fire/soot_brick",
+    "bloomery_top": "trtr:block/bloomery_top",
+    "bloomery_tap_hole_front": "trtr:block/bloomery_tap_hole_front"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 16, 16], "faces": {"west": {"texture": "#bloomery_side", "cullface": "west"}}},
+    {"from": [11, 8, 0], "to": [11, 9, 2], "faces": {"west": {"texture": "#soot_brick"}}},
+    {"from": [12, 2, 0], "to": [12, 8, 2], "faces": {"west": {"texture": "#soot_brick"}}},
+    {"from": [4, 2, 0], "to": [4, 8, 2], "faces": {"east": {"texture": "#soot_brick"}}},
+    {"from": [5, 8, 0], "to": [5, 9, 2], "faces": {"east": {"texture": "#soot_brick"}}},
+    {"from": [16, 0, 0], "to": [16, 16, 16], "faces": {"east": {"texture": "#bloomery_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#bloomery_side", "cullface": "down"}}},
+    {"from": [4, 8, 0], "to": [5, 8, 2], "faces": {"down": {"texture": "#soot_brick"}}},
+    {"from": [11, 8, 0], "to": [12, 8, 2], "faces": {"down": {"texture": "#soot_brick"}}},
+    {"from": [5, 9, 0], "to": [11, 9, 2], "faces": {"down": {"texture": "#soot_brick"}}},
+    {"from": [4, 2, 0], "to": [12, 2, 2], "faces": {"up": {"texture": "#soot_brick"}}},
+    {"from": [0, 16, 0], "to": [16, 16, 16], "faces": {"up": {"texture": "#bloomery_top", "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 2, 0], "faces": {"north": {"texture": "#bloomery_tap_hole_front", "cullface": "north"}}},
+    {"from": [0, 2, 0], "to": [4, 16, 0], "faces": {"north": {"texture": "#bloomery_tap_hole_front", "cullface": "north"}}},
+    {"from": [12, 2, 0], "to": [16, 16, 0], "faces": {"north": {"texture": "#bloomery_tap_hole_front", "cullface": "north"}}},
+    {"from": [4, 8, 0], "to": [5, 16, 0], "faces": {"north": {"texture": "#bloomery_tap_hole_front", "cullface": "north"}}},
+    {"from": [11, 8, 0], "to": [12, 16, 0], "faces": {"north": {"texture": "#bloomery_tap_hole_front", "cullface": "north"}}},
+    {"from": [5, 9, 0], "to": [11, 16, 0], "faces": {"north": {"texture": "#bloomery_tap_hole_front", "cullface": "north"}}},
+    {"from": [4, 2, 2], "to": [12, 8, 2], "faces": {"north": {"texture": "#bloomery_tap_hole_front"}}},
+    {"from": [5, 8, 2], "to": [11, 9, 2], "faces": {"north": {"texture": "#bloomery_tap_hole_front"}}},
+    {"from": [0, 0, 16], "to": [16, 16, 16], "faces": {"south": {"texture": "#bloomery_side", "cullface": "south"}}}
+  ]
 }

@@ -5,7 +5,9 @@ content in com.trtr.ironworks. Textures are not painted here: this script writes
 """
 from pathlib import Path
 
-from trtr_gen import (FACING_ROTATION, block_item_model, block_loot, drops_self, item_model, lang, pool, shaped, shapeless,
+import ironworks_models
+from model_kit import item_looks
+from trtr_gen import (block_item_model, block_loot, drops_self, item_model, lang, pool, shaped, shapeless,
                       state_is, tag, unlock, write)
 
 REQUESTS = []  # (path, used by, description)
@@ -64,39 +66,8 @@ BLOCKS = {
     'grinder': ('磨床', 'Grinding Machine', 'machine', 'pickaxe', 'an iron frame with a grey abrasive wheel and a work table'),
 }
 
-FACES = {'top': 'top face', 'side': 'side and back faces', 'front': 'front face', 'front_lit': 'front face while running: glowing'}
-
+ironworks_models.build()
 for name, (zh, en, kind, tool, look) in BLOCKS.items():
-    if kind == 'cube':
-        write(f'assets/trtr/models/block/{name}.json', {
-            'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}})
-        write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
-        want(f'block/{name}', f'block `{name}` (all faces)', look.capitalize() + '.')
-    elif kind == 'heap':
-        for lit in [False, True]:
-            model = name + ('_lit' if lit else '')
-            write(f'assets/trtr/models/block/{model}.json', {
-                'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{model}'}})
-        write(f'assets/trtr/blockstates/{name}.json', {'variants': {
-            'lit=false': {'model': f'trtr:block/{name}'}, 'lit=true': {'model': f'trtr:block/{name}_lit'}}})
-        want(f'block/{name}', f'block `{name}` (all faces)', look.capitalize() + '.')
-        want(f'block/{name}_lit', f'block `{name}` while smouldering', look.capitalize() + ', with dull red glowing cracks.')
-    else:
-        states = {}
-        for lit in ([False, True] if kind == 'lit' else [False]):
-            model = name + ('_lit' if lit else '')
-            write(f'assets/trtr/models/block/{model}.json', {'parent': 'minecraft:block/orientable', 'textures': {
-                'top': f'trtr:block/{name}_top', 'side': f'trtr:block/{name}_side',
-                'front': f'trtr:block/{name}_front' + ('_lit' if lit else '')}})
-            for facing, rotation in FACING_ROTATION.items():
-                variant = {'model': f'trtr:block/{model}'}
-                if rotation:
-                    variant['y'] = rotation
-                key = f'facing={facing}' + (f',lit={str(lit).lower()}' if kind == 'lit' else '')
-                states[key] = variant
-        write(f'assets/trtr/blockstates/{name}.json', {'variants': states})
-        for face in ['top', 'side', 'front'] + (['front_lit'] if kind == 'lit' else []):
-            want(f'block/{name}_{face}', f'block `{name}`, {FACES[face]}', look.capitalize() + '.')
     block_item_model(name)
     tag('block', f'mineable/{tool}', [f'trtr:{name}'], 'minecraft')
     if name not in ('coal_heap', 'coked_heap'):
@@ -144,8 +115,13 @@ ITEMS = {
     'valve_gear': ('阀件', 'Valve Gear', 'A small steel slide valve with ground faces and a rod.'),
 }
 HANDHELD = ['rabble', 'sampling_spoon']
+# com.trtr.ironworks.CastLooks reports trtr:casting as the place of the casting in CastIron.Casting, divided by ten.
+CASTINGS = ['grate', 'pot', 'pipe', 'gear_blank', 'roll', 'cylinder', 'frame', 'anvil']
+for name in ['wooden_pattern', 'sand_mold']:
+    item_looks(name, 'casting', {place / 10: f'{name}_{casting}' for place, casting in enumerate(CASTINGS, 1)})
 for name, (zh, en, look) in ITEMS.items():
-    item_model(name, parent='minecraft:item/handheld' if name in HANDHELD else 'minecraft:item/generated')
+    if name not in ('wooden_pattern', 'sand_mold'):
+        item_model(name, parent='minecraft:item/handheld' if name in HANDHELD else 'minecraft:item/generated')
     want(f'item/{name}', f'item `{name}`', look)
 
 # ---- tags
@@ -348,11 +324,12 @@ lang(T)
 
 # ---- texture request list
 lines = ['# Texture requests: ironworks module (M4a)', '',
-         'Every texture path the models of `scripts/generate_m4a_ironworks_data.py` reference. None of them exist yet.',
+         'The item sprites of `scripts/generate_m4a_ironworks_data.py`. Block models and the textures they use come from',
+         '`scripts/ironworks_models.py`, `scripts/paint_ironworks_textures.py` and `scripts/paint_upgrade_fire_textures.py`.',
          'All are 16x16, under `assets/trtr/textures/`.', '', '| Path | Used by | Description |', '|---|---|---|']
 for path, used_by, description in REQUESTS:
     lines.append(f'| `{path}.png` | {used_by} | {description} |')
 lines += ['', 'Not requested: pig iron is the `pig_iron` of the bloomery module; steel bars, plates and pipes are the forge module\'s `wrought_iron_bar`, `iron_plate` and',
           '`iron_pipe` carrying a steel composition; cast iron pipe and the cast anvil are the fluids and forge modules\' items.',
-          'A sand mould shows what it will cast in its tooltip, not in its texture.', '']
+          'Patterns and sand moulds have one sprite per casting, painted by `scripts/paint_upgrade_fire_textures.py`.', '']
 (Path(__file__).resolve().parent / 'texture_requests' / 'ironworks.md').write_text('\n'.join(lines), encoding='utf-8')

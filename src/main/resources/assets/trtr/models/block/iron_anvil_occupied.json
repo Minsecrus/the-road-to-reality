@@ -2,139 +2,21 @@
   "parent": "minecraft:block/block",
   "textures": {
     "particle": "trtr:block/iron_anvil",
-    "iron": "trtr:block/iron_anvil",
-    "face": "trtr:block/iron_anvil_top",
-    "piece": "trtr:block/workpiece"
+    "iron_anvil": "trtr:block/iron_anvil",
+    "iron_anvil_top": "trtr:block/iron_anvil_top",
+    "workpiece": "trtr:block/workpiece"
   },
   "elements": [
-    {
-      "from": [
-        2,
-        0,
-        2
-      ],
-      "to": [
-        14,
-        4,
-        14
-      ],
-      "faces": {
-        "north": {
-          "texture": "#iron"
-        },
-        "south": {
-          "texture": "#iron"
-        },
-        "east": {
-          "texture": "#iron"
-        },
-        "west": {
-          "texture": "#iron"
-        },
-        "up": {
-          "texture": "#iron"
-        },
-        "down": {
-          "texture": "#iron",
-          "cullface": "down"
-        }
-      }
-    },
-    {
-      "from": [
-        4,
-        4,
-        5
-      ],
-      "to": [
-        12,
-        10,
-        11
-      ],
-      "faces": {
-        "north": {
-          "texture": "#iron"
-        },
-        "south": {
-          "texture": "#iron"
-        },
-        "east": {
-          "texture": "#iron"
-        },
-        "west": {
-          "texture": "#iron"
-        },
-        "up": {
-          "texture": "#iron"
-        },
-        "down": {
-          "texture": "#iron"
-        }
-      }
-    },
-    {
-      "from": [
-        0,
-        10,
-        3
-      ],
-      "to": [
-        16,
-        16,
-        13
-      ],
-      "faces": {
-        "north": {
-          "texture": "#iron"
-        },
-        "south": {
-          "texture": "#iron"
-        },
-        "east": {
-          "texture": "#iron"
-        },
-        "west": {
-          "texture": "#iron"
-        },
-        "up": {
-          "texture": "#face"
-        },
-        "down": {
-          "texture": "#iron"
-        }
-      }
-    },
-    {
-      "from": [
-        4,
-        16,
-        7
-      ],
-      "to": [
-        12,
-        17,
-        9
-      ],
-      "faces": {
-        "north": {
-          "texture": "#piece"
-        },
-        "south": {
-          "texture": "#piece"
-        },
-        "east": {
-          "texture": "#piece"
-        },
-        "west": {
-          "texture": "#piece"
-        },
-        "up": {
-          "texture": "#piece"
-        },
-        "down": {
-          "texture": "#piece"
-        }
-      }
-    }
+    {"from": [2, 0, 2], "to": [14, 2, 14], "faces": {"north": {"texture": "#iron_anvil"}, "south": {"texture": "#iron_anvil"}, "east": {"texture": "#iron_anvil"}, "west": {"texture": "#iron_anvil"}, "up": {"texture": "#iron_anvil"}, "down": {"texture": "#iron_anvil", "cullface": "down"}}},
+    {"from": [3, 2, 3], "to": [13, 4, 13], "faces": {"north": {"texture": "#iron_anvil"}, "south": {"texture": "#iron_anvil"}, "east": {"texture": "#iron_anvil"}, "west": {"texture": "#iron_anvil"}, "up": {"texture": "#iron_anvil"}}},
+    {"from": [5, 4, 5], "to": [12, 9, 11], "faces": {"north": {"texture": "#iron_anvil"}, "south": {"texture": "#iron_anvil"}, "east": {"texture": "#iron_anvil"}, "west": {"texture": "#iron_anvil"}}},
+    {"from": [4, 4, 4.5], "to": [13, 5, 11.5], "faces": {"north": {"texture": "#iron_anvil"}, "south": {"texture": "#iron_anvil"}, "east": {"texture": "#iron_anvil"}, "west": {"texture": "#iron_anvil"}, "up": {"texture": "#iron_anvil"}}},
+    {"from": [4, 9, 4.5], "to": [14, 11, 11.5], "faces": {"north": {"texture": "#iron_anvil"}, "south": {"texture": "#iron_anvil"}, "east": {"texture": "#iron_anvil"}, "west": {"texture": "#iron_anvil"}, "down": {"texture": "#iron_anvil"}}},
+    {"from": [5, 11, 3], "to": [16, 16, 13], "faces": {"north": {"texture": "#iron_anvil"}, "south": {"texture": "#iron_anvil"}, "east": {"texture": "#iron_anvil", "cullface": "east"}, "west": {"texture": "#iron_anvil"}, "up": {"texture": "#iron_anvil_top", "uv": [2, 1, 16, 13], "cullface": "up"}, "down": {"texture": "#iron_anvil"}}},
+    {"from": [4, 11, 4], "to": [5, 15, 12], "faces": {"north": {"texture": "#iron_anvil"}, "south": {"texture": "#iron_anvil"}, "east": {"texture": "#iron_anvil"}, "west": {"texture": "#iron_anvil"}, "up": {"texture": "#iron_anvil"}, "down": {"texture": "#iron_anvil"}}},
+    {"from": [2.5, 11.5, 4.75], "to": [4, 15, 11.25], "faces": {"north": {"texture": "#iron_anvil"}, "south": {"texture": "#iron_anvil"}, "east": {"texture": "#iron_anvil"}, "west": {"texture": "#iron_anvil"}, "up": {"texture": "#iron_anvil_top"}, "down": {"texture": "#iron_anvil"}}},
+    {"from": [1, 12.25, 5.75], "to": [2.5, 15, 10.25], "faces": {"north": {"texture": "#iron_anvil"}, "south": {"texture": "#iron_anvil"}, "east": {"texture": "#iron_anvil"}, "west": {"texture": "#iron_anvil"}, "up": {"texture": "#iron_anvil_top"}, "down": {"texture": "#iron_anvil"}}},
+    {"from": [0, 13, 6.75], "to": [1, 15, 9.25], "faces": {"north": {"texture": "#iron_anvil"}, "south": {"texture": "#iron_anvil"}, "east": {"texture": "#iron_anvil"}, "west": {"texture": "#iron_anvil", "cullface": "west"}, "up": {"texture": "#iron_anvil_top"}, "down": {"texture": "#iron_anvil"}}},
+    {"from": [4.5, 16, 7], "to": [12.5, 17.25, 9], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#workpiece", "uv": [0, 4, 16, 5]}, "south": {"texture": "#workpiece", "uv": [0, 4, 16, 5]}, "east": {"texture": "#workpiece", "uv": [0, 0, 2, 1]}, "west": {"texture": "#workpiece", "uv": [0, 0, 2, 1]}, "up": {"texture": "#workpiece", "uv": [0, 0, 16, 2]}}}
   ]
 }

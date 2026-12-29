@@ -1,5 +1,6 @@
 """M3b bloomery (docs/013 块炼铁): recipes, models, loot, tags, translations. Iron ores come from the geology module."""
-from trtr_gen import FACING_ROTATION, block_item_model, drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
+from model_kit import Model, Solid, facing_states, masonry
+from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
 
 # ---- recipes (all fit the 2x2 inventory grid)
 shaped('bloomery_tap_hole', ['BB', 'BS'], {'B': 'minecraft:brick', 'S': 'minecraft:stick'})
@@ -16,30 +17,45 @@ for recipe, ingredient in {'bloomery_tap_hole': 'lime_mortar', 'bloomery_tuyere'
 for name in ['roasted_iron_ore', 'pig_iron', 'lime_flux']:
     item_model(name)
 
-# ---- block models and states
-SIDE = {'top': 'trtr:block/bloomery_top', 'side': 'trtr:block/bloomery_side'}
+# ---- block models and states. All three are wall blocks: flush with the brickwork around them, with real holes.
+SIDE, TOP = 'bloomery_side', 'bloomery_top'
+ARCH = {(7, 7): (5, 10), (8, 13): (4, 11)}
 
 
-def oriented(name, variants):
-    """variants: state suffix -> (model name, front texture)."""
-    states = {}
-    for suffix, (model, front) in variants.items():
-        write(f'assets/trtr/models/block/{model}.json', {'parent': 'minecraft:block/orientable',
-                                                           'textures': {**SIDE, 'front': f'trtr:block/{front}'}})
-        for facing, rotation in FACING_ROTATION.items():
-            variant = {'model': f'trtr:block/{model}'}
-            if rotation:
-                variant['y'] = rotation
-            states[f'facing={facing}{suffix}'] = variant
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': states})
+def tap_hole(lit):
+    """An arch at the foot of the wall; cold it is stopped with slag and clay, lit it glows from inside."""
+    brick = masonry('bloomery_tap_hole_front' + ('_lit' if lit else ''), SIDE, TOP, 'fire/hot_brick' if lit else 'fire/soot_brick',
+                    floor='fire/embers' if lit else None)
+    wall = Solid(**brick).fill(0, 0, 0, 16, 16, 16, 'wall').mouth(ARCH, 4 if lit else 2, 'fire' if lit else 'back', 'lining')
+    return Model(SIDE).add(wall)
+
+
+def tuyere():
+    """A fired clay pipe let through the wall, its collar standing a little proud of the brick."""
+    wall = Solid(**masonry('bloomery_tuyere_front', SIDE, TOP, 'fire/soot_brick')).fill(0, 0, 0, 16, 16, 16, 'wall')
+    wall.mouth({(7, 10): (6, 9)}, 7, 'back', 'lining')
+    return Model(SIDE).add(wall).tube('z', 8, 7.5, 4.5, 1.75, -1, 1, 'fire/clay_pipe', ends='a')
+
+
+def door(is_open):
+    """A loose slab in its frame; open, the slab is gone and the hearth gapes."""
+    brick = masonry('bloomery_door_front' + ('_open' if is_open else ''), SIDE, TOP, 'fire/soot_brick')
+    wall = Solid(**brick).fill(0, 0, 0, 16, 16, 16, 'wall')
+    if is_open:
+        return Model(SIDE).add(wall.mouth({(3, 11): (3, 12)}, 7, 'back', 'lining'))
+    wall.mouth({(3, 12): (4, 13)}, 2, 'back', 'lining').fill(3, 5, 1, 11, 12, 2, 'wall')  # a groove all round the slab
+    return Model(SIDE).add(wall).box(6, 7, 0, 8, 9, 1, 'trim:wrought', hide='s')
+
+
+for lit in [False, True]:
+    tap_hole(lit).write('bloomery_tap_hole' + ('_lit' if lit else ''))
+    door(lit).write('bloomery_door' + ('_open' if lit else ''))
+tuyere().write('bloomery_tuyere')
+facing_states('bloomery_tap_hole', {'lit=false': 'bloomery_tap_hole', 'lit=true': 'bloomery_tap_hole_lit'})
+facing_states('bloomery_tuyere', {'': 'bloomery_tuyere'})
+facing_states('bloomery_door', {'open=false': 'bloomery_door', 'open=true': 'bloomery_door_open'})
+for name in ['bloomery_tap_hole', 'bloomery_tuyere', 'bloomery_door']:
     block_item_model(name)
-
-
-oriented('bloomery_tap_hole', {',lit=false': ('bloomery_tap_hole', 'bloomery_tap_hole_front'),
-                               ',lit=true': ('bloomery_tap_hole_lit', 'bloomery_tap_hole_front_lit')})
-oriented('bloomery_tuyere', {'': ('bloomery_tuyere', 'bloomery_tuyere_front')})
-oriented('bloomery_door', {',open=false': ('bloomery_door', 'bloomery_door_front'),
-                           ',open=true': ('bloomery_door_open', 'bloomery_door_front_open')})
 
 # ---- loot
 for name in ['bloomery_tap_hole', 'bloomery_tuyere', 'bloomery_door']:

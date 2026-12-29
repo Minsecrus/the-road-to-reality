@@ -1,8 +1,35 @@
 {
-  "parent": "minecraft:block/orientable",
+  "parent": "minecraft:block/block",
   "textures": {
-    "top": "trtr:block/puddling_furnace_top",
-    "side": "trtr:block/puddling_furnace_side",
-    "front": "trtr:block/puddling_furnace_front_lit"
-  }
+    "particle": "trtr:block/puddling_furnace_side",
+    "puddling_furnace_side": "trtr:block/puddling_furnace_side",
+    "red_hot": "trtr:block/fire/red_hot",
+    "embers": "trtr:block/fire/embers",
+    "puddling_furnace_top": "trtr:block/puddling_furnace_top",
+    "puddling_furnace_front_lit": "trtr:block/puddling_furnace_front_lit",
+    "wrought_iron": "trtr:block/fire/wrought_iron",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [0, 16, 16], "faces": {"west": {"texture": "#puddling_furnace_side", "cullface": "west"}}},
+    {"from": [12, 5, 0], "to": [12, 11, 3], "faces": {"west": {"texture": "#red_hot"}}},
+    {"from": [4, 5, 0], "to": [4, 11, 3], "faces": {"east": {"texture": "#red_hot"}}},
+    {"from": [16, 0, 0], "to": [16, 16, 16], "faces": {"east": {"texture": "#puddling_furnace_side", "cullface": "east"}}},
+    {"from": [0, 0, 0], "to": [16, 0, 16], "faces": {"down": {"texture": "#puddling_furnace_side", "cullface": "down"}}},
+    {"from": [4, 11, 0], "to": [12, 11, 3], "faces": {"down": {"texture": "#red_hot"}}},
+    {"from": [4, 5, 0], "to": [12, 5, 3], "faces": {"up": {"texture": "#embers"}}},
+    {"from": [0, 16, 0], "to": [16, 16, 16], "faces": {"up": {"texture": "#puddling_furnace_top", "cullface": "up"}}},
+    {"from": [0, 0, 0], "to": [16, 5, 0], "faces": {"north": {"texture": "#puddling_furnace_front_lit", "cullface": "north"}}},
+    {"from": [0, 5, 0], "to": [4, 16, 0], "faces": {"north": {"texture": "#puddling_furnace_front_lit", "cullface": "north"}}},
+    {"from": [12, 5, 0], "to": [16, 16, 0], "faces": {"north": {"texture": "#puddling_furnace_front_lit", "cullface": "north"}}},
+    {"from": [4, 11, 0], "to": [12, 16, 0], "faces": {"north": {"texture": "#puddling_furnace_front_lit", "cullface": "north"}}},
+    {"from": [4, 5, 3], "to": [12, 11, 3], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#puddling_furnace_front_lit"}}},
+    {"from": [0, 0, 16], "to": [16, 16, 16], "faces": {"south": {"texture": "#puddling_furnace_side", "cullface": "south"}}},
+    {"from": [1, 1, -1], "to": [15, 2.5, 0], "faces": {"north": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron", "uv": [0, 13.5, 1, 15]}, "west": {"texture": "#wrought_iron", "uv": [15, 13.5, 16, 15]}, "up": {"texture": "#wrought_iron", "uv": [1, 15, 15, 16]}, "down": {"texture": "#wrought_iron", "uv": [1, 0, 15, 1]}}},
+    {"from": [2, 11.5, -0.5], "to": [14, 13, 0], "faces": {"north": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron", "uv": [0, 3, 0.5, 4.5]}, "west": {"texture": "#wrought_iron", "uv": [15.5, 3, 16, 4.5]}, "up": {"texture": "#wrought_iron", "uv": [2, 15.5, 14, 16]}, "down": {"texture": "#wrought_iron", "uv": [2, 0, 14, 0.5]}}},
+    {"from": [2, 2.5, -0.5], "to": [3.5, 11.5, 0], "faces": {"north": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron", "uv": [0, 4.5, 0.5, 13.5]}, "west": {"texture": "#wrought_iron", "uv": [15.5, 4.5, 16, 13.5]}}},
+    {"from": [12.5, 2.5, -0.5], "to": [14, 11.5, 0], "faces": {"north": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron", "uv": [0, 4.5, 0.5, 13.5]}, "west": {"texture": "#wrought_iron", "uv": [15.5, 4.5, 16, 13.5]}}},
+    {"from": [0, 16, 3], "to": [16, 16.75, 4.25], "faces": {"north": {"texture": "#trim", "uv": [8, 0, 12, 0.75]}, "south": {"texture": "#trim", "uv": [8, 0, 12, 0.75]}, "east": {"texture": "#trim", "uv": [8, 0, 9.25, 0.75], "cullface": "east"}, "west": {"texture": "#trim", "uv": [8, 0, 9.25, 0.75], "cullface": "west"}, "up": {"texture": "#trim", "uv": [8, 0, 12, 1.25]}}},
+    {"from": [0, 16, 11], "to": [16, 16.75, 12.25], "faces": {"north": {"texture": "#trim", "uv": [8, 0, 12, 0.75]}, "south": {"texture": "#trim", "uv": [8, 0, 12, 0.75]}, "east": {"texture": "#trim", "uv": [8, 0, 9.25, 0.75], "cullface": "east"}, "west": {"texture": "#trim", "uv": [8, 0, 9.25, 0.75], "cullface": "west"}, "up": {"texture": "#trim", "uv": [8, 0, 12, 1.25]}}}
+  ]
 }

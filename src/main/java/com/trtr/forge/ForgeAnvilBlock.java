@@ -1,6 +1,7 @@
 package com.trtr.forge;
 
 import com.trtr.TRTRItems;
+import com.trtr.block.FacingShapes;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.process.Forging.Strike;
 import net.minecraft.core.BlockPos;
@@ -45,10 +46,9 @@ public class ForgeAnvilBlock extends Block implements EntityBlock {
     public static final int STRIKE_COOLDOWN = 30;
 
     private static final VoxelShape STONE_SHAPE = Block.box(1, 0, 1, 15, 12, 15);
-    private static final VoxelShape IRON_X = Shapes.or(Block.box(2, 0, 2, 14, 4, 14), Block.box(4, 4, 5, 12, 10, 11),
-            Block.box(0, 10, 3, 16, 16, 13));
-    private static final VoxelShape IRON_Z = Shapes.or(Block.box(2, 0, 2, 14, 4, 14), Block.box(5, 4, 4, 11, 10, 12),
-            Block.box(3, 10, 0, 13, 16, 16));
+    /** 朝北时砧角在西、砧跟在东。 */
+    private static final FacingShapes IRON_SHAPE = FacingShapes.of(Shapes.or(Block.box(2, 0, 2, 14, 4, 14),
+            Block.box(4, 4, 4, 13, 11, 12), Block.box(4, 11, 3, 16, 16, 13), Block.box(0, 12, 5, 4, 15, 11)));
 
     private final boolean stone;
 
@@ -77,7 +77,7 @@ public class ForgeAnvilBlock extends Block implements EntityBlock {
         if (stone) {
             return STONE_SHAPE;
         }
-        return state.getValue(FACING).getAxis() == Direction.Axis.Z ? IRON_X : IRON_Z;
+        return IRON_SHAPE.get(state.getValue(FACING));
     }
 
     @Override
