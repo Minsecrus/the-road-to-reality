@@ -23,9 +23,14 @@ public class IronOreBreakingRecipe extends CustomRecipe {
         super(category);
     }
 
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> LUMPS = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM,
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("trtr", "ore_lumps"));
+
     /** 能敲开的整块矿。 */
     public static boolean breakable(ItemStack stack) {
-        return !stack.isEmpty() && BloomeryRules.tooBig(Compositions.of(stack));
+        // Only mined ore lumps break up. Other iron-bearing things (pyrite cinder, slag, pigment) are not lumps of ore.
+        return !stack.isEmpty() && stack.is(LUMPS) && BloomeryRules.tooBig(Compositions.of(stack));
     }
 
     /** 一块敲成的小块：数量是份数（至多一组），每块的成分是原来的若干分之一。 */

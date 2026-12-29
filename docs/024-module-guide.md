@@ -206,6 +206,9 @@ public final class BronzeModule {
 | 作物产量的外加乘数 | `Soils.registerYieldModifier`（生活模块） |
 | 某处的污染量与各项后果；铅、砷负荷的出口 | `Pollution.at(level, pos)`、`Pollution.rustFactor / fishFactor / waterPh`、`Pollution.registerMetalLoadListener`（环境模块） |
 | 算作固体废物、放 H₂S、流酸性矿水的方块；弄脏水的物品 | 方块标签 `trtr:waste/solid`、`trtr:waste/sulfide`、`trtr:waste/acid_generating`，物品标签 `trtr:waste/fouls_water` |
+| 陶窑里一格物品转变那一刻的通知（排烟） | `KilnRecipes.registerFiredListener(FiredListener)` |
+| 给玩家累加铅、汞、砷的慢性负荷 | `Toxicity.add(player, ChronicLoad.Kind, amount)`（铅银模块；受 `trtrChronicPoison` 控制） |
+| 自己的设备冒铅烟、汞蒸气 | 方块实体实现 `Fumes.Source`；正上方有烟囱、烟道或气管就不伤人（铅银模块） |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

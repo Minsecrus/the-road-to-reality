@@ -30,6 +30,25 @@ public final class KilnRecipes {
         RULES.add(rule);
     }
 
+    /** 扩展点：窑里一格物品转变的那一刻通知（排烟、毒烟由模块自己处理）。before、after 都是整格，数量相同。 */
+    public interface FiredListener {
+        void fired(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, ItemStack before, ItemStack after);
+    }
+
+    private static final java.util.List<FiredListener> FIRED_LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void registerFiredListener(FiredListener listener) {
+        FIRED_LISTENERS.add(listener);
+    }
+
+    /** 由窑的方块实体在替换物品之前调用。 */
+    public static void notifyFired(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos,
+            ItemStack before, ItemStack after) {
+        for (FiredListener listener : FIRED_LISTENERS) {
+            listener.fired(level, pos, before, after);
+        }
+    }
+
     /** 该物品能否放进窑。 */
     public static boolean accepts(ItemStack stack) {
         for (Rule rule : RULES) {

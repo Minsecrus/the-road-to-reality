@@ -340,11 +340,15 @@ public class EnvironmentGameTests {
         near(helper, 0, Pollution.stored(level, home).wastewater(), 1e-6, "Nothing overflows");
         helper.setBlock(rock.above(), Blocks.AIR);
         reset(helper);
+        // A charged pond keeps neutralising after the test: remove it so it cannot clean up a later test nearby.
+        helper.setBlock(pondPos, Blocks.AIR);
         helper.succeed();
     }
 
     @GameTest(template = "empty", skyAccess = true, batch = "environment_tailings", timeoutTicks = 200)
     public static void tailingsThrownInWaterFoulItButAPondKeepsThemForRedressing(GameTestHelper helper) {
+        // Rain washes waste water downstream; the world is fresh each run, so pin the weather.
+        helper.getLevel().setWeatherParameters(24000, 0, false, false);
         ServerLevel level = helper.getLevel();
         BlockPos pool = p(helper, 1, 2, 1);
         BlockPos pondPos = p(helper, 3, 1, 3);
