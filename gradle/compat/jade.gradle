@@ -1,0 +1,14 @@
+// Jade (optional, modId "jade"): in-world tooltip plugin in com.trtr.compat.jade, found by Jade through
+// @WailaPlugin. Jade publishes no separate API artifact for NeoForge: the API (snownee.jade.api) lives in
+// the mod jar, taken from the Modrinth Maven and pinned by Modrinth version id
+// (j3kLnyzH = Jade-1.21.1-NeoForge-15.11.0). The Modrinth repository (group maven.modrinth) is declared once,
+// in xaero.gradle; this file relies on it. -Ptrtr.viewerRuntime=true puts Jade on the run
+// classpath (used for the headless game-test server only; the client is never started from here).
+def jadeVersion = 'j3kLnyzH'
+
+dependencies {
+    compileOnly("maven.modrinth:jade:${jadeVersion}") { transitive = false }
+    if (project.findProperty('trtr.viewerRuntime') == 'true') {
+        runtimeOnly("maven.modrinth:jade:${jadeVersion}") { transitive = false }
+    }
+}

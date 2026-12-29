@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:work_tag"
+    },
+    {
+      "item": "minecraft:stick"
+    },
+    {
+      "item": "trtr:firewood"
+    }
+  ],
+  "result": {
+    "id": "trtr:heap_flag",
+    "count": 1
+  }
+}

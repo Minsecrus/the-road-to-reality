@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/bloomery_top",
+    "side": "trtr:block/bloomery_side",
+    "front": "trtr:block/bloomery_door_front"
+  }
+}

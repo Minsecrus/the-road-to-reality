@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "BA"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "A": {
+      "item": "trtr:bone_ash"
+    }
+  },
+  "result": {
+    "id": "trtr:cupellation_hearth",
+    "count": 1
+  }
+}

@@ -47,7 +47,7 @@ BLOCKS = {
 }
 CARRIES_METAL = ['overhead_wire', 'busbar']
 ITEMS = ['metal_button', 'anode_slime', 'porcelain_insulator', 'draw_plate', 'fuse_link', 'green_electrode',
-         'graphite_electrode', 'electrode_pitch', 'ground_bearing']
+         'graphite_electrode', 'ground_bearing']
 
 for name, elements in BLOCKS.items():
     block_model(name, elements)
@@ -66,8 +66,8 @@ for name in ITEMS:
     item_model(name)
 
 # ---- tags: stand-ins for what other modules will supply (docs/briefs/README rule 10)
+# The green electrode's binder is #trtr:materials/pitch, which the synthesis module fills (its pitch stand-in).
 tag('item', 'precision/4', ['trtr:ground_bearing'])
-tag('item', 'materials/pitch', ['trtr:electrode_pitch'])
 tag('item', 'materials/carbon_filler', ['minecraft:charcoal', 'minecraft:coal'])
 
 # ---- recipes: all three wide or three tall, so none can be made in (or collide with) the 2x2 grid
@@ -129,7 +129,7 @@ t = {
  'item.trtr.anode_slime': ('阳极泥', 'Anode Slime'), 'item.trtr.porcelain_insulator': ('瓷瓶', 'Porcelain Insulator'),
  'item.trtr.draw_plate': ('拉丝板', 'Draw Plate'), 'item.trtr.fuse_link': ('熔丝', 'Fuse Link'),
  'item.trtr.green_electrode': ('生电极', 'Green Electrode'), 'item.trtr.graphite_electrode': ('石墨电极', 'Graphite Electrode'),
- 'item.trtr.electrode_pitch': ('电极沥青', 'Electrode Pitch'), 'item.trtr.ground_bearing': ('磨制轴承', 'Ground Bearing'),
+ 'item.trtr.ground_bearing': ('磨制轴承', 'Ground Bearing'),
  'message.trtr.grid_status': ('发电 %s W · 用电 %s W · 供电 %s%% · 线损 %s W', 'supply %s W · demand %s W · %s%% served · line loss %s W'),
  'message.trtr.wire_status': ('相对电阻 %s · %s A · 这一段发热 %s W', 'relative resistance %s · %s A · %s W lost in this span'),
  'message.trtr.switch_open': ('开关拉开', 'Switch open'), 'message.trtr.switch_closed': ('开关合上', 'Switch closed'),
@@ -197,7 +197,6 @@ t = {
  'tooltip.trtr.green_electrode': ('在电阻炉里 2800 K 保持一分钟成石墨电极', 'A minute at 2800 K in the resistance furnace makes graphite'),
  'tooltip.trtr.graphite_electrode': ('电弧炉和电解槽用', 'For the arc furnace and the cells'),
  'tooltip.trtr.anode_slime': ('电阻炉 1300 K 以上处理：银、金，偶尔有铂', 'Treat above 1300 K in the resistance furnace: silver, gold, now and then platinum'),
- 'tooltip.trtr.electrode_pitch': ('煤焦油沥青（暂用替身）', 'Coal-tar pitch (placeholder)'),
  'tooltip.trtr.ground_bearing': ('精度 4 的零件（暂用替身）', 'A precision-4 part (placeholder)'),
 }
 SUBSTANCES = {

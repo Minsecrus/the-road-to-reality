@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AA",
+    "AA"
+  ],
+  "key": {
+    "A": {
+      "item": "trtr:bone_ash"
+    }
+  },
+  "result": {
+    "id": "trtr:cupel",
+    "count": 1
+  }
+}

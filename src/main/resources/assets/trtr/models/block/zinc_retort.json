@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "trtr:block/zinc_retort_top",
+    "side": "trtr:block/zinc_retort_side",
+    "front": "trtr:block/zinc_retort_front"
+  }
+}

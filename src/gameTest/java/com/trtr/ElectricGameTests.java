@@ -1075,8 +1075,10 @@ public class ElectricGameTests {
         var motor = manager.getRecipesFor(RecipeType.CRAFTING, bare, helper.getLevel());
         helper.assertTrue(motor.size() == 1 && motor.getFirst().id().getPath().equals("electric_motor"),
                 "Without the precision part the same frame is only a motor");
+        ItemStack pitch = Ingredient.of(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "materials/pitch"))).getItems()[0].copy();
         ItemStack green = manager.getRecipesFor(RecipeType.CRAFTING, CraftingInput.of(3, 1, List.of(new ItemStack(Items.CHARCOAL),
-                new ItemStack(Items.COAL), new ItemStack(ElectricModule.ELECTRODE_PITCH.get()))), helper.getLevel()).getFirst().value()
+                new ItemStack(Items.COAL), pitch)), helper.getLevel()).getFirst().value()
                 .assemble(CraftingInput.EMPTY, helper.getLevel().registryAccess());
         helper.assertTrue(green.is(ElectricModule.GREEN_ELECTRODE.get()), "Carbon filler and pitch make a green electrode");
         helper.succeed();

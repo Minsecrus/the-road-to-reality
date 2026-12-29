@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:mold_blank"
+    },
+    {
+      "item": "trtr:flint_shard"
+    }
+  ],
+  "result": {
+    "id": "trtr:raw_coin_mold",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LL",
+    "LD"
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:loose_stone"
+    },
+    "D": {
+      "item": "minecraft:dirt"
+    }
+  },
+  "result": {
+    "id": "trtr:waste_rock",
+    "count": 1
+  }
+}

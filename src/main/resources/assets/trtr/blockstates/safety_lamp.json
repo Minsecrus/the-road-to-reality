@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "flame=0,lit=false": {
+      "model": "trtr:block/safety_lamp"
+    },
+    "flame=1,lit=false": {
+      "model": "trtr:block/safety_lamp"
+    },
+    "flame=2,lit=false": {
+      "model": "trtr:block/safety_lamp"
+    },
+    "flame=3,lit=false": {
+      "model": "trtr:block/safety_lamp"
+    },
+    "flame=0,lit=true": {
+      "model": "trtr:block/safety_lamp_lit"
+    },
+    "flame=1,lit=true": {
+      "model": "trtr:block/safety_lamp_gas"
+    },
+    "flame=2,lit=true": {
+      "model": "trtr:block/safety_lamp_cap"
+    },
+    "flame=3,lit=true": {
+      "model": "trtr:block/safety_lamp_blue"
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "G": {
+      "item": "trtr:gas_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:shift_converter",
+    "count": 1
+  }
+}

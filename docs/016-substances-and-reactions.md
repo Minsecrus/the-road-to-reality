@@ -29,6 +29,7 @@
 | tin | Sn | 505 | 2875 | 7.29 | |
 | lead | Pb | 600 | 2022 | 11.34 | |
 | zinc | Zn | 693 | 1180 | 7.14 | 沸点低 |
+| beta_brass | CuZn | 1153 | — | 8.4 | β 黄铜：溶在铜里的锌，不随锌的沸点挥发 |
 | silver | Ag | 1235 | 2435 | 10.49 | |
 | gold | Au | 1337 | 3243 | 19.3 | |
 | mercury | Hg | 234 | 630 | 13.53 | 常温液态 |
@@ -38,6 +39,7 @@
 | chromium | Cr | 2180 | 2944 | 7.19 | |
 | manganese | Mn | 1519 | 2334 | 7.21 | |
 | tungsten | W | 3695 | 6203 | 19.25 | |
+| vanadium | V | 2183 | 3680 | 6.11 | 合金元素（017） |
 | aluminum | Al | 933 | 2743 | 2.70 | |
 | magnesium | Mg | 923 | 1363 | 1.74 | |
 | sodium | Na | 371 | 1156 | 0.97 | |
@@ -55,7 +57,9 @@
 | water | H2O | 273 | 373 | 1.0 | |
 | carbon_monoxide | CO | 68 | 81 | — | 气，毒 |
 | carbon_dioxide | CO2 | — | 195 | — | 气 |
+| methane | CH4 | 91 | 112 | — | 气；瓦斯。只为井下浓度和爆后气记账，不展开有机化学（mineworks） |
 | sulfur_dioxide | SO2 | 201 | 263 | — | 气，毒 |
+| hydrogen_sulfide | H2S | 187 | 213 | — | 气，毒；硫化物废渣遇潮放出 |
 | sulfur_trioxide | SO3 | 290 | 318 | — | |
 | nitric_oxide | NO | 109 | 121 | — | 气 |
 | nitrogen_dioxide | NO2 | 262 | 294 | — | 气，棕色 |
@@ -155,6 +159,7 @@
 | calcium_chloride | CaCl2 | 1045 | 2.15 | |
 | ammonium_chloride | NH4Cl | 611 升华 | 1.52 | |
 | ammonium_sulfate | (NH4)2SO4 | 508 分解 | 1.77 | 氮肥 |
+| ammonium_nitrate | NH4NO3 | 443；483 分解 | 1.72 | 硝铵，氮肥 |
 | manganese_chloride | MnCl2 | 927 | 2.98 | |
 | magnesium_chloride | MgCl2 | 987 | 2.32 | |
 | calcium_hypochlorite | Ca(ClO)2 | 373 分解 | 2.35 | 漂白粉有效成分 |
@@ -191,6 +196,8 @@
 | `co_formation` | `2C + O2 -> 2CO` | ≥1200 | 风口 |
 | `boudouard` | `C + CO2 -> 2CO` | ≥1000 | 料柱 |
 | `co_combustion` | `2CO + O2 -> 2CO2` | ≥900 | 炉顶、热风炉 |
+| `firedamp_combustion` | `CH4 + 2O2 -> CO2 + 2H2O` | 遇明火，瓦斯 5～15% | 井下瓦斯爆炸 |
+| `firedamp_afterdamp` | `2CH4 + 3O2 -> 2CO + 4H2O` | 同上，缺氧的那三成 | 爆后气 |
 | `water_gas` | `C + H2O -> CO + H2` | ≥1100 | 水煤气炉 |
 | `water_gas_shift` | `CO + H2O -> CO2 + H2` | 600～750，cat Fe3O4 | 变换炉 |
 | `hydrogen_combustion` | `2H2 + O2 -> 2H2O` | ≥800 | |
@@ -248,6 +255,7 @@
 | `smithsonite_decomposition` | `ZnCO3 -> ZnO + CO2` | ≥570 | 焙烧 |
 | `sphalerite_roasting` | `2ZnS + 3O2 -> 2ZnO + 2SO2` | ≥1100 | 焙烧 |
 | `zinc_reduction` | `ZnO + C -> Zn + CO` | ≥1220 | 蒸馏罐、渗锌坩埚 |
+| `brass_alloying` | `Cu + Zn -> CuZn` | ≥700 | 坩埚、渗锌坩埚（锌溶进铜；渗锌法上限 28% Zn） |
 | `cinnabar_roasting` | `HgS + O2 -> Hg + SO2` | ≥850 | 汞炉 |
 | `arsenopyrite_roasting` | `2FeAsS + 5O2 -> Fe2O3 + As2O3 + 2SO2` | ≥800 | 焙烧（毒烟） |
 | `tennantite_roasting` | `4Cu12As4S13 + 89O2 -> 45CuO + Cu3(AsO4)2 + 7As2O3 + 52SO2` | ≥900 | 焙烧（毒烟）；八分之一的砷留在焙砂里 |
@@ -261,12 +269,17 @@
 |---|---|---|---|
 | `goethite_dehydration` | `2FeO(OH) -> Fe2O3 + H2O` | ≥600 | 焙烧 |
 | `siderite_decomposition` | `FeCO3 -> FeO + CO2` | ≥800 | 焙烧 |
+| `wustite_roasting` | `4FeO + O2 -> 2Fe2O3` | ≥800 | 焙烧（菱铁矿焙砂接着氧化） |
+| `magnetite_roasting` | `4Fe3O4 + O2 -> 6Fe2O3` | ≥850 | 焙烧（整块磁铁矿） |
+| `phosphorus_roasting` | `P4 + 5O2 -> 2P2O5` | ≥600 | 焙烧（矿里的磷留在焙砂里） |
 | `hematite_to_magnetite` | `3Fe2O3 + CO -> 2Fe3O4 + CO2` | ≥700 | 炉身上部 |
 | `magnetite_to_wustite` | `Fe3O4 + CO -> 3FeO + CO2` | ≥850 | 炉身中部 |
 | `wustite_reduction` | `FeO + CO -> Fe + CO2` | ≥1000 | 炉身下部 |
 | `direct_reduction` | `FeO + C -> Fe + CO` | ≥1500 | 高炉炉腹；搅炼脱碳 |
 | `fayalite_formation` | `2FeO + SiO2 -> Fe2SiO4` | ≥1450 | 块炼渣 |
 | `fayalite_fluxing` | `Fe2SiO4 + CaO -> CaSiO3 + 2FeO` | ≥1500 | 加石灰回收铁 |
+| `slag_decarburization` | `Fe3C + FeO -> 4Fe + CO` | ≥1400 | 块炼炉炉缸：含 FeO 的渣烧掉铁里的碳 |
+| `phosphorus_reduction` | `2P2O5 + 10C -> P4 + 10CO` | ≥1400 | 块炼炉、高炉炉缸：磷进铁 |
 | `carburization` | `3Fe + C -> Fe3C` | ≥1200，缺氧 | 渗碳盒、高炉 |
 | `silicon_blow` | `Si + O2 -> SiO2` | ≥1500 | 转炉硅期 |
 | `manganese_blow` | `2Mn + O2 -> 2MnO` | ≥1500 | 转炉 |
@@ -278,12 +291,18 @@
 | `tungsten_reduction` | `WO3 + 3H2 -> W + 3H2O` | ≥1100 | 管式炉 |
 | `thermite_iron` | `Fe2O3 + 2Al -> 2Fe + Al2O3` | 引燃 | 铝热焊 |
 | `thermite_chromium` | `Cr2O3 + 2Al -> 2Cr + Al2O3` | 引燃 | 无碳铬 |
+| `thermite_manganese` | `3MnO2 + 4Al -> 3Mn + 2Al2O3` | 引燃 | 无碳锰 |
+| `thermite_chromite` | `3FeCr2O4 + 8Al -> 3Fe + 6Cr + 4Al2O3` | 引燃 | 铬铁矿直接出无碳铬铁 |
+| `wolframite_reduction` | `FeWO4 + 4H2 -> Fe + W + 4H2O` | ≥1100 | 管式炉；黑钨矿直接出钨铁粉 |
 
 ### 酸
 
 | id | 方程式 | 条件 | 发生地 |
 |---|---|---|---|
 | `pyrite_weathering` | `2FeS2 + 7O2 + 2H2O -> 2FeSO4 + 2H2SO4` | 常温，露天，慢 | 矿堆；酸性矿水 |
+| `sulfide_waste_weathering` | `CaS + CO2 + H2O -> CaCO3 + H2S` | 常温，露天，慢 | 废渣堆；放 H₂S |
+| `chalcopyrite_weathering` | `CuFeS2 + 4O2 -> CuSO4 + FeSO4` | 常温，露天，慢 | 矿堆；蓝色矿坑水（胆水） |
+| `pyrite_decomposition` | `FeS2 -> FeS + S` | ≥820，隔绝空气 | 蒸馏罐（硫升华） |
 | `vitriol_distillation` | `2FeSO4 -> Fe2O3 + SO2 + SO3` | ≥950 | 绿矾干馏 |
 | `chamber_oxidation` | `SO2 + NO2 + H2O -> H2SO4 + NO` | <400 | 铅室 |
 | `nitric_oxide_oxidation` | `2NO + O2 -> 2NO2` | <420 | 铅室、硝酸塔 |
@@ -319,6 +338,7 @@
 | `bleaching_powder` | `2Ca(OH)2 + 2Cl2 -> Ca(ClO)2 + CaCl2 + 2H2O` | <320 | 漂白粉室 |
 | `ammonium_chloride_formation` | `NH3 + HCl -> NH4Cl` | <500 | 白烟（检漏） |
 | `ammonium_sulfate_formation` | `2NH3 + H2SO4 -> (NH4)2SO4` | 溶液 | 饱和器 |
+| `ammonium_nitrate_formation` | `NH3 + HNO3 -> NH4NO3` | 溶液 | 饱和器、洗涤塔 |
 | `haber` | `N2 + 3H2 -> 2NH3` | 650～800，≥150 atm，cat Fe | 合成塔 |
 | `superphosphate` | `Ca3(PO4)2 + 2H2SO4 -> Ca(H2PO4)2 + 2CaSO4` | 常温 | 混合槽 |
 | `phosphoric_acid_wet` | `Ca3(PO4)2 + 3H2SO4 -> 3CaSO4 + 2H3PO4` | 350 | 反应槽 |
@@ -372,6 +392,7 @@
 | `soda_ash_hydrochloric` | `Na2CO3 + 2HCl -> 2NaCl + H2O + CO2` | 溶液 | |
 | `limestone_sulfuric` | `CaCO3 + H2SO4 -> CaSO4 + H2O + CO2` | 溶液 | 酸水过石灰石 |
 | `limestone_hydrochloric` | `CaCO3 + 2HCl -> CaCl2 + H2O + CO2` | 溶液 | |
+| `caustic_carbonation` | `2NaOH + CO2 -> Na2CO3 + H2O` | 溶液 | 碱液洗涤塔脱 CO₂；废液加石灰苛化再生 |
 
 ## 混合物与非计量物料
 

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/steel_ladle",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "trtr:block/steel_ladle",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/steel_ladle",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/steel_ladle",
+      "y": 270
+    }
+  }
+}

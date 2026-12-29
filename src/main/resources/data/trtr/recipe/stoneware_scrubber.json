@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BGB",
+    "BKB",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "G": {
+      "item": "trtr:gas_pipe"
+    },
+    "K": {
+      "item": "minecraft:charcoal"
+    }
+  },
+  "result": {
+    "id": "trtr:stoneware_scrubber",
+    "count": 1
+  }
+}

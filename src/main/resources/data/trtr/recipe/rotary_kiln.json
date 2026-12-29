@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BBB",
+    "PSP",
+    "BBB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "S": {
+      "item": "trtr:iron_shaft"
+    }
+  },
+  "result": {
+    "id": "trtr:rotary_kiln",
+    "count": 1
+  }
+}

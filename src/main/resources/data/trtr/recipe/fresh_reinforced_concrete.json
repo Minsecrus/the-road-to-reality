@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:fresh_concrete"
+    },
+    {
+      "item": "trtr:fresh_concrete"
+    },
+    {
+      "item": "trtr:fresh_concrete"
+    },
+    {
+      "item": "trtr:fresh_concrete"
+    },
+    {
+      "item": "trtr:reinforcing_bar"
+    }
+  ],
+  "result": {
+    "id": "trtr:fresh_reinforced_concrete",
+    "count": 4
+  }
+}

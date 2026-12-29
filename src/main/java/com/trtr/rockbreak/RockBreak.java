@@ -199,6 +199,7 @@ public final class RockBreak {
     /** D 到 100：矿石按自己的掉落表出矿块，层理岩被木楔裂下石坯，其余变成碎石堆。 */
     private static void shatter(ServerLevel level, BlockPos pos, BlockState rock, Cause cause) {
         clear(level, pos);
+        for (ShatterListener listener : SHATTER_LISTENERS) listener.shattered(level, pos, rock, cause);
         level.levelEvent(2001, pos, Block.getId(rock));
         if (cause == Cause.THERMAL) com.trtr.knowledge.Milestones.awardNear(level, pos, 16, com.trtr.knowledge.Milestones.FIRE_AND_WATER);
         if (isOre(rock)) {
@@ -210,6 +211,17 @@ public final class RockBreak {
         } else {
             level.setBlock(pos, RockBreakModule.RUBBLE.get().withLayers(RubbleBlock.MAX_LAYERS), 3);
         }
+    }
+
+    /** 扩展点：岩石方块被损伤打碎（D 到 100）时通知，在方块换掉之前调用。井巷模块用它登记采空区。 */
+    public interface ShatterListener {
+        void shattered(ServerLevel level, BlockPos pos, BlockState rock, Cause cause);
+    }
+
+    private static final java.util.List<ShatterListener> SHATTER_LISTENERS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void registerShatterListener(ShatterListener listener) {
+        SHATTER_LISTENERS.add(listener);
     }
 
     /** 把岩石方块变成带炮眼的岩石，原岩记在方块实体里，已有的损伤保留。 */

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/bayer_digester",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "trtr:block/bayer_digester",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/bayer_digester",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/bayer_digester",
+      "y": 270
+    }
+  }
+}

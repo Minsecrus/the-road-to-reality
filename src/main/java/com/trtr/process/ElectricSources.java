@@ -16,8 +16,8 @@ public final class ElectricSources {
     public static final double PILE_RECOVER = 0.05;
     /** 低于这个比例算"已经极化"。 */
     public static final double PILE_SPENT = 0.05;
-    /** 一座电堆里的锌，mol。 */
-    public static final double PILE_ZINC_MOL = 5;
+    /** 一座电堆里装得下的锌，mol：一锭。 */
+    public static final double PILE_ZINC_MOL = 10;
 
     /** 电堆的输出比例走一秒。 */
     public static double pileFactor(double factor, boolean loaded) {
@@ -30,7 +30,7 @@ public final class ElectricSources {
     public static final double DANIELL_WATTS = 30;
     /** 素烧陶隔筒里能装的硫酸铜溶液，mB。 */
     public static final double DANIELL_CAPACITY_MB = 1000;
-    public static final double DANIELL_ZINC_MOL = 10;
+    public static final double DANIELL_ZINC_MOL = 20;
 
     /** 原电池放出 joules 的电要消耗的锌，mol（Zn → Zn²⁺ + 2e）。丹尼尔电池同时消耗等量的 CuSO4。 */
     public static double zincFor(double joules, double cellVolts) {

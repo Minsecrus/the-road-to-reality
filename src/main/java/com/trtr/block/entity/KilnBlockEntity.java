@@ -56,6 +56,7 @@ public class KilnBlockEntity extends ThermalBlockEntity {
             if (result == null) {
                 soak[slot] = 0;
             } else if (++soak[slot] >= KilnRules.SOAK_SECONDS) {
+                KilnRecipes.notifyFired(level, worldPosition, items.get(slot), result);
                 items.set(slot, result);
                 soak[slot] = 0;
             }

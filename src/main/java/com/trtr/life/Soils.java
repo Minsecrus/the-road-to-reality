@@ -93,6 +93,28 @@ public final class Soils {
         FERTILIZERS.add(new FertilizerItem(item, fertilizer));
     }
 
+    /** 产量的外加乘数（污染模块的熏害、脏水灌溉）。farmland 是耕地方块的位置。 */
+    @FunctionalInterface
+    public interface YieldModifier {
+        double factor(Level level, BlockPos farmland);
+    }
+
+    private static final List<YieldModifier> YIELD_MODIFIERS = new CopyOnWriteArrayList<>();
+
+    /** 扩展点：登记一个产量乘数；收获和查看产量时各乘一遍。 */
+    public static void registerYieldModifier(YieldModifier modifier) {
+        YIELD_MODIFIERS.add(modifier);
+    }
+
+    /** 全部外加乘数的乘积；没有登记时是 1。 */
+    public static double yieldMultiplier(Level level, BlockPos farmland) {
+        double factor = 1;
+        for (YieldModifier modifier : YIELD_MODIFIERS) {
+            factor *= modifier.factor(level, farmland);
+        }
+        return factor;
+    }
+
     public static Fertilizer fertilizerOf(ItemStack stack) {
         for (FertilizerItem entry : FERTILIZERS) {
             if (stack.is(entry.item().get())) return entry.fertilizer();

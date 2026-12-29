@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "trtr:quicklime",
+      "required": false
+    },
+    {
+      "id": "trtr:slaked_lime",
+      "required": false
+    },
+    {
+      "id": "trtr:lime_putty",
+      "required": false
+    },
+    {
+      "id": "trtr:fresh_lime_putty",
+      "required": false
+    },
+    {
+      "id": "trtr:hydraulic_lime",
+      "required": false
+    },
+    {
+      "id": "trtr:agricultural_lime",
+      "required": false
+    }
+  ]
+}

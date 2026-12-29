@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/electrode_pitch"
+    "layer0": "trtr:item/alloy_steel_ingot"
   }
 }

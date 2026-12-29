@@ -39,5 +39,4 @@ should read as a plain material surface rather than a drawn picture of the objec
 | `assets/trtr/textures/item/fuse_link.png` | item `fuse_link` | A short length of soft grey wire between two small brass tags. |
 | `assets/trtr/textures/item/green_electrode.png` | item `green_electrode` | A dull matt black pressed carbon rod, slightly crumbly at the edges. |
 | `assets/trtr/textures/item/graphite_electrode.png` | item `graphite_electrode` | A smooth dark grey rod with a metallic sheen and a threaded end. |
-| `assets/trtr/textures/item/electrode_pitch.png` | item `electrode_pitch` | A glossy black lump of pitch with conchoidal breaks. (Placeholder item.) |
 | `assets/trtr/textures/item/ground_bearing.png` | item `ground_bearing` | A bright steel ring with a ground, mirror-like inner race. (Placeholder item.) |

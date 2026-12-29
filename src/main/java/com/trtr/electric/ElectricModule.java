@@ -77,8 +77,6 @@ public final class ElectricModule {
     public static final DeferredItem<Item> FUSE_LINK = TRTRItems.ITEMS.registerItem("fuse_link", Item::new);
     public static final DeferredItem<Item> GREEN_ELECTRODE = TRTRItems.ITEMS.registerItem("green_electrode", Item::new);
     public static final DeferredItem<Item> GRAPHITE_ELECTRODE = TRTRItems.ITEMS.registerItem("graphite_electrode", Item::new);
-    /** 替身：煤焦油沥青（ironworks 的副产焦炉出），标签 trtr:materials/pitch。 */
-    public static final DeferredItem<Item> ELECTRODE_PITCH = TRTRItems.ITEMS.registerItem("electrode_pitch", Item::new);
     /** 替身：磨床磨出的精度 4 零件（ironworks 的机床出），标签 trtr:precision/4。 */
     public static final DeferredItem<Item> GROUND_BEARING = TRTRItems.ITEMS.registerItem("ground_bearing", Item::new);
 
@@ -150,7 +148,7 @@ public final class ElectricModule {
             "copper_refining_cell", "zinc_electrowinning_cell", "water_electrolyser", "diaphragm_cell", "mercury_cell",
             "downs_cell", "magnesium_cell", "hall_heroult_cell", "plating_bath", "resistance_furnace", "arc_furnace",
             "telegraph", "incandescent_lamp", "arc_lamp", "draw_plate", "fuse_link", "green_electrode", "graphite_electrode",
-            "anode_slime", "electrode_pitch", "ground_bearing");
+            "anode_slime", "ground_bearing");
 
     public static void init(IEventBus modBus) {
         ElectricSubstances.all();

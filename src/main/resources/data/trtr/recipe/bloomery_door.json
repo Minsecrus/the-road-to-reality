@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "BM"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:brick"
+    },
+    "M": {
+      "item": "trtr:lime_mortar"
+    }
+  },
+  "result": {
+    "id": "trtr:bloomery_door",
+    "count": 1
+  }
+}

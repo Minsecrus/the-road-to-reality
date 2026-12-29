@@ -92,6 +92,27 @@ public final class Atmosphere {
 
     private static final Map<ServerLevel, Air> AIR = new WeakHashMap<>();
 
+    /** 气体到了露天时的回调（docs/018 污染）：gas 是真正散到空气里的那一份，已经扣掉烟囱的稀释。 */
+    @FunctionalInterface
+    public interface OpenAirListener {
+        void onOpenAir(ServerLevel level, BlockPos pos, Mixture gas);
+    }
+
+    private static final List<OpenAirListener> OPEN_AIR = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：污染模块登记"有气体散到露天"之后要做的事。进了密闭空间、吸收塔、储气柜的不通知。 */
+    public static void registerOpenAirListener(OpenAirListener listener) {
+        OPEN_AIR.add(listener);
+    }
+
+    private static void notifyOpenAir(ServerLevel level, BlockPos pos, Mixture gas) {
+        if (!gas.isEmpty()) {
+            for (OpenAirListener listener : OPEN_AIR) {
+                listener.onOpenAir(level, pos, gas);
+            }
+        }
+    }
+
     private static Air air(ServerLevel level) {
         return AIR.computeIfAbsent(level, key -> new Air());
     }
@@ -141,6 +162,13 @@ public final class Atmosphere {
                     if (entity instanceof GasHolderBlockEntity holder && !holder.isDischarging()) {
                         visited.add(side);
                         rest = holder.accept(rest);
+                        if (rest.isEmpty()) {
+                            return;
+                        }
+                    }
+                    if (entity instanceof GasReceiver receiver) {
+                        visited.add(side);
+                        rest = receiver.receiveGas(rest);
                         if (rest.isEmpty()) {
                             return;
                         }
@@ -265,18 +293,20 @@ public final class Atmosphere {
         }
         if (pocket != null) {
             pocket.gas = pocket.gas.plusAll(gas);
-        } else {
-            air.plumes.add(new Plume(pos.immutable(), gas.scaled(GasRules.chimneyFactor(chimneyHeight))));
+        } else if (!intercepted(level, pos, gas)) {
+            Mixture diluted = gas.scaled(GasRules.chimneyFactor(chimneyHeight));
+            air.plumes.add(new Plume(pos.immutable(), diluted));
+            notifyOpenAir(level, pos, diluted);
         }
     }
 
     /** pos 处该气体的浓度 mol/格。 */
     public static double concentration(ServerLevel level, BlockPos pos, Substance substance) {
         Air air = AIR.get(level);
+        double total = external(level, pos, substance);
         if (air == null) {
-            return 0;
+            return total;
         }
-        double total = 0;
         Pocket pocket = pocketAt(air, pos);
         if (pocket != null) {
             total += GasRules.roomConcentration(pocket.gas.amountOf(substance), pocket.layers, pos.getY() - pocket.minY,
@@ -329,6 +359,9 @@ public final class Atmosphere {
             }
         }
         air.plumes.addAll(escaped);
+        for (Plume plume : escaped) {
+            notifyOpenAir(level, plume.pos, plume.gas);
+        }
         if (level.getGameRules().getBoolean(FluidModule.RULE_GAS_HAZARDS) && !(air.pockets.isEmpty() && air.plumes.isEmpty())) {
             for (ServerPlayer player : level.players()) {
                 if (!player.isCreative() && !player.isSpectator()) {
@@ -385,6 +418,73 @@ public final class Atmosphere {
             }
         }
         return worst;
+    }
+
+    // —— 扩展点（井巷模块）：有开口的井下空间由别的模块记账，这里只转交 ——
+
+    /** 气体本来要散到露天（没有密闭空间接住）时先问一遍：返回 true 表示对方收下了，不再成羽流。 */
+    public interface Interceptor {
+        boolean take(ServerLevel level, BlockPos pos, Mixture gas);
+    }
+
+    /** 别的模块记着的气体：{@link #concentration} 把它加进读数，毒性结算因此也认。 */
+    public interface Source {
+        double concentration(ServerLevel level, BlockPos pos, Substance substance);
+    }
+
+    private static final List<Interceptor> INTERCEPTORS = new java.util.concurrent.CopyOnWriteArrayList<>();
+    private static final List<Source> SOURCES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void registerInterceptor(Interceptor interceptor) {
+        INTERCEPTORS.add(interceptor);
+    }
+
+    public static void registerSource(Source source) {
+        SOURCES.add(source);
+    }
+
+    private static boolean intercepted(ServerLevel level, BlockPos pos, Mixture gas) {
+        for (Interceptor interceptor : INTERCEPTORS) {
+            if (interceptor.take(level, pos, gas)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static double external(ServerLevel level, BlockPos pos, Substance substance) {
+        double total = 0;
+        for (Source source : SOURCES) {
+            total += source.concentration(level, pos, substance);
+        }
+        return total;
+    }
+
+    /** 从 pos 所在的密闭空间里取走至多 mol 的某种气体（烧掉、吸收）；返回实际取走的量。 */
+    public static double take(ServerLevel level, BlockPos pos, Substance substance, double mol) {
+        Air air = AIR.get(level);
+        Pocket pocket = air == null ? null : pocketAt(air, pos);
+        if (pocket == null || mol <= 0) {
+            return 0;
+        }
+        double taken = Math.min(mol, pocket.gas.amountOf(substance));
+        if (taken > 0) {
+            pocket.gas = pocket.gas.plus(substance, -taken);
+        }
+        return taken;
+    }
+
+    /** pos 所在的密闭空间里某种气体的总量 mol；不在密闭空间里返回 0。 */
+    public static double amountIn(ServerLevel level, BlockPos pos, Substance substance) {
+        Air air = AIR.get(level);
+        Pocket pocket = air == null ? null : pocketAt(air, pos);
+        return pocket == null ? 0 : pocket.gas.amountOf(substance);
+    }
+
+    /** 这个世界的空气里（密闭空间或羽流）此刻有没有记着气体：有的话 {@link #step} 自己会结算毒性。 */
+    public static boolean hasGas(ServerLevel level) {
+        Air air = AIR.get(level);
+        return air != null && !(air.pockets.isEmpty() && air.plumes.isEmpty());
     }
 
     private Atmosphere() {}
