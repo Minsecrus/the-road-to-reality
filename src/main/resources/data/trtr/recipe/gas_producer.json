@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BPB",
+    "BRB",
+    "BGB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:bricks"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "R": {
+      "item": "minecraft:iron_bars"
+    },
+    "G": {
+      "item": "trtr:gas_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:gas_producer",
+    "count": 1
+  }
+}

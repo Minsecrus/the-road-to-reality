@@ -39,6 +39,7 @@
 | chromium | Cr | 2180 | 2944 | 7.19 | |
 | manganese | Mn | 1519 | 2334 | 7.21 | |
 | tungsten | W | 3695 | 6203 | 19.25 | |
+| vanadium | V | 2183 | 3680 | 6.11 | 合金元素（017） |
 | aluminum | Al | 933 | 2743 | 2.70 | |
 | magnesium | Mg | 923 | 1363 | 1.74 | |
 | sodium | Na | 371 | 1156 | 0.97 | |
@@ -156,6 +157,7 @@
 | calcium_chloride | CaCl2 | 1045 | 2.15 | |
 | ammonium_chloride | NH4Cl | 611 升华 | 1.52 | |
 | ammonium_sulfate | (NH4)2SO4 | 508 分解 | 1.77 | 氮肥 |
+| ammonium_nitrate | NH4NO3 | 443；483 分解 | 1.72 | 硝铵，氮肥 |
 | manganese_chloride | MnCl2 | 927 | 2.98 | |
 | magnesium_chloride | MgCl2 | 987 | 2.32 | |
 | calcium_hypochlorite | Ca(ClO)2 | 373 分解 | 2.35 | 漂白粉有效成分 |
@@ -287,6 +289,9 @@
 | `tungsten_reduction` | `WO3 + 3H2 -> W + 3H2O` | ≥1100 | 管式炉 |
 | `thermite_iron` | `Fe2O3 + 2Al -> 2Fe + Al2O3` | 引燃 | 铝热焊 |
 | `thermite_chromium` | `Cr2O3 + 2Al -> 2Cr + Al2O3` | 引燃 | 无碳铬 |
+| `thermite_manganese` | `3MnO2 + 4Al -> 3Mn + 2Al2O3` | 引燃 | 无碳锰 |
+| `thermite_chromite` | `3FeCr2O4 + 8Al -> 3Fe + 6Cr + 4Al2O3` | 引燃 | 铬铁矿直接出无碳铬铁 |
+| `wolframite_reduction` | `FeWO4 + 4H2 -> Fe + W + 4H2O` | ≥1100 | 管式炉；黑钨矿直接出钨铁粉 |
 
 ### 酸
 
@@ -331,6 +336,7 @@
 | `bleaching_powder` | `2Ca(OH)2 + 2Cl2 -> Ca(ClO)2 + CaCl2 + 2H2O` | <320 | 漂白粉室 |
 | `ammonium_chloride_formation` | `NH3 + HCl -> NH4Cl` | <500 | 白烟（检漏） |
 | `ammonium_sulfate_formation` | `2NH3 + H2SO4 -> (NH4)2SO4` | 溶液 | 饱和器 |
+| `ammonium_nitrate_formation` | `NH3 + HNO3 -> NH4NO3` | 溶液 | 饱和器、洗涤塔 |
 | `haber` | `N2 + 3H2 -> 2NH3` | 650～800，≥150 atm，cat Fe | 合成塔 |
 | `superphosphate` | `Ca3(PO4)2 + 2H2SO4 -> Ca(H2PO4)2 + 2CaSO4` | 常温 | 混合槽 |
 | `phosphoric_acid_wet` | `Ca3(PO4)2 + 3H2SO4 -> 3CaSO4 + 2H3PO4` | 350 | 反应槽 |
@@ -380,6 +386,7 @@
 | `soda_ash_hydrochloric` | `Na2CO3 + 2HCl -> 2NaCl + H2O + CO2` | 溶液 | |
 | `limestone_sulfuric` | `CaCO3 + H2SO4 -> CaSO4 + H2O + CO2` | 溶液 | 酸水过石灰石 |
 | `limestone_hydrochloric` | `CaCO3 + 2HCl -> CaCl2 + H2O + CO2` | 溶液 | |
+| `caustic_carbonation` | `2NaOH + CO2 -> Na2CO3 + H2O` | 溶液 | 碱液洗涤塔脱 CO₂；废液加石灰苛化再生 |
 
 ## 混合物与非计量物料
 

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "PKP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "G": {
+      "item": "trtr:gas_pipe"
+    },
+    "K": {
+      "item": "minecraft:charcoal"
+    }
+  },
+  "result": {
+    "id": "trtr:gas_scrubber",
+    "count": 1
+  }
+}

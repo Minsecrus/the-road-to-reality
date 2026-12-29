@@ -1,0 +1,158 @@
+package com.trtr.synthesis;
+
+import com.trtr.chem.AlloySteel;
+import com.trtr.chem.Heat;
+import com.trtr.chem.IronProperties;
+import com.trtr.chem.Mixture;
+import com.trtr.component.Compositions;
+import com.trtr.component.MixtureNbt;
+import com.trtr.fluid.FluidItems;
+import com.trtr.process.Thermite;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 钢包（docs/014 合金钢）。盛钢水：别的设备用 {@link #pour} 把钢水倒进来（铝热罐放在它正上方即可）。
+ * 钢水还是液态时把铁合金、金属料右键加进去，熔进钢里，每加一次钢水降一点温；每秒自然降 2 K，
+ * 降到液相线以下就凝住，不能再加。空手右键浇成合金钢锭（每锭 10 mol 金属，成分就是这包钢的成分）。
+ */
+public class LadleBlockEntity extends SynthesisBlockEntity {
+    public static final double INGOT_MOL = Compositions.INGOT_MOL;
+
+    private Mixture melt = Mixture.empty(Heat.AMBIENT_K);
+    private double temperature = Heat.AMBIENT_K;
+
+    public LadleBlockEntity(BlockPos pos, BlockState state) {
+        super(SynthesisModule.LADLE_ENTITY.get(), pos, state);
+    }
+
+    public Mixture melt() {
+        return melt;
+    }
+
+    public double temperatureK() {
+        return temperature;
+    }
+
+    public boolean molten() {
+        return Thermite.molten(melt, temperature);
+    }
+
+    /** 倒进一股钢水（公共接口：转炉、平炉、坩埚钢炉出钢用）。返回收下的 mol。 */
+    public double pour(Mixture metal, double temperatureK) {
+        double total = metal.totalMoles();
+        double room = Math.max(0, Thermite.LADLE_CAPACITY_MOL - melt.totalMoles());
+        if (total <= 0 || room <= 0) {
+            return 0;
+        }
+        Mixture taken = total <= room ? metal : metal.scaled(room / total);
+        temperature = Thermite.merged(melt, temperature, taken, temperatureK);
+        melt = melt.plusAll(taken);
+        setChanged();
+        return taken.totalMoles();
+    }
+
+    /** 往液态的钢水里加料：只有金属部分熔进去，氧化物浮成渣返回。凝住了或装不下返回 null。 */
+    public Mixture alloy(Mixture added) {
+        Mixture metal = IronProperties.metalPart(added);
+        if (!molten() || metal.isEmpty() || melt.totalMoles() + metal.totalMoles() > Thermite.LADLE_CAPACITY_MOL + 1e-9) {
+            return null;
+        }
+        temperature = Thermite.chilled(melt, temperature, metal);
+        melt = melt.plusAll(metal);
+        setChanged();
+        return added.filter(IronProperties::isSlag);
+    }
+
+    /** 浇锭：整锭 10 mol，零头并成一块小锭；钢包清空。 */
+    public java.util.List<ItemStack> cast() {
+        java.util.List<ItemStack> ingots = new java.util.ArrayList<>();
+        double total = melt.totalMoles();
+        if (total < 1e-6) {
+            return ingots;
+        }
+        int whole = (int) Math.floor(total / INGOT_MOL + 1e-9);
+        if (whole > 0) {
+            ItemStack stack = Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), melt.scaled(INGOT_MOL / total).atTemperature(Heat.AMBIENT_K));
+            while (whole > 0) {
+                int count = Math.min(whole, stack.getMaxStackSize());
+                ingots.add(stack.copyWithCount(count));
+                whole -= count;
+            }
+        }
+        double rest = total - Math.floor(total / INGOT_MOL + 1e-9) * INGOT_MOL;
+        if (rest >= 0.5) {
+            ingots.add(Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), melt.scaled(rest / total).atTemperature(Heat.AMBIENT_K)));
+        }
+        melt = Mixture.empty(Heat.AMBIENT_K);
+        temperature = Heat.AMBIENT_K;
+        setChanged();
+        return ingots;
+    }
+
+    @Override
+    public void stepSecond() {
+        temperature = melt.isEmpty() ? Heat.AMBIENT_K : Math.max(Heat.AMBIENT_K, temperature - Thermite.LADLE_COOLING_K);
+    }
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return !IronProperties.metalPart(solidsOf(held)).isEmpty();
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        Mixture slag = alloy(solidsOf(held));
+        if (slag != null) {
+            held.consume(1, player);
+            if (!slag.isEmpty()) {
+                give(player, FluidItems.crystals(slag));
+            }
+            sound(SoundEvents.LAVA_EXTINGUISH, 0.6F);
+        }
+        player.displayClientMessage(status(), true);
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        if (melt.isEmpty()) {
+            super.useEmpty(player);
+            return;
+        }
+        cast().forEach(stack -> give(player, stack));
+        sound(SoundEvents.LAVA_POP, 0.8F);
+    }
+
+    @Override
+    public void dropContents() {
+        cast().forEach(this::drop);
+    }
+
+    @Override
+    public Component status() {
+        return top(Component.translatable("message.trtr.ladle", number(melt.totalMoles()), Math.round(temperature),
+                melt.isEmpty() ? 0 : Math.round(AlloySteel.liquidusK(melt)),
+                Component.translatable(molten() ? "message.trtr.ladle_molten" : "message.trtr.ladle_frozen")), melt);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("melt", MixtureNbt.write(melt));
+        tag.putDouble("temperature", temperature);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        melt = MixtureNbt.read(tag.getCompound("melt"));
+        temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
+    }
+}

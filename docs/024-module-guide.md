@@ -201,6 +201,10 @@ public final class BronzeModule {
 | 肥料与土壤改良剂、肥力溢出的回调 | `Soils.registerFertilizer(物品, SoilRules.Fertilizer)`、`Soils.registerOverflowListener`（生活模块） |
 | 新作物的养分需求 | `CropNeeds.register(方块 id, SoilRules.needs(...))` |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
+| 从气管收气的设备 | 方块实体实现 `fluid.GasReceiver`；`Atmosphere.release` 沿气路经过时交给它（合成模块追加） |
+| 往别的设备送气 | `synthesis.GasRouting.send(方块实体, 出口方向, 气体)`（合成模块） |
+| 容器里的新水溶液反应 | `FluidReactions.AQUEOUS.register(反应)`，在模块 `init` 里调用（合成模块的做法见 `SynthesisReactions.installAqueous`） |
+| 把钢水交给钢包合金化、浇锭 | `synthesis.LadleBlockEntity.pour(金属, K)`；合金钢的性能查 `chem.AlloySteel` |
 | 气体散到露天时的回调（污染记账） | `Atmosphere.registerOpenAirListener`（流体模块） |
 | 蚀穿的容器漏液时的回调 | `VesselBlockEntity.registerLeakListener`（流体模块） |
 | 作物产量的外加乘数 | `Soils.registerYieldModifier`（生活模块） |

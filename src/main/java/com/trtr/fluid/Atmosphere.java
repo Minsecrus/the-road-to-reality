@@ -166,6 +166,13 @@ public final class Atmosphere {
                             return;
                         }
                     }
+                    if (entity instanceof GasReceiver receiver) {
+                        visited.add(side);
+                        rest = receiver.receiveGas(rest);
+                        if (rest.isEmpty()) {
+                            return;
+                        }
+                    }
                 }
             }
             BlockPos next = null;
