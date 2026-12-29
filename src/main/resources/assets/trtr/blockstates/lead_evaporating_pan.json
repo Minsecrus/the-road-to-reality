@@ -1,7 +1,25 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/lead_evaporating_pan"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/lead_evaporating_pan"
+      }
+    },
+    {
+      "when": {
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/lead_evaporating_pan_liquid_1"
+      }
+    },
+    {
+      "when": {
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/lead_evaporating_pan_liquid_2"
+      }
     }
-  }
+  ]
 }

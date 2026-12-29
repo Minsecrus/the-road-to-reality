@@ -167,6 +167,8 @@ def overlay_states(name, overlays, base=True):
         if base:
             parts.append({**({'when': when} if when else {}), 'apply': apply})
         for extra, model in overlays:
+            if any(key in when and when[key] not in value.split('|') for key, value in extra.items()):
+                continue  # this variant never shows that overlay
             parts.append({'when': {**when, **extra}, 'apply': {'model': f'trtr:block/{model}', **turn}})
     write(f'assets/trtr/blockstates/{name}.json', {'multipart': parts})
 
@@ -179,12 +181,16 @@ def surface_model(name, a, b, texture, tint=None, glow=False, particle=None, fac
         face['tintindex'] = tint
     if glow:
         face['neoforge_data'] = {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}
-    flat = {'up': [a[0], a[2], b[0], b[2]], 'down': [a[0], 16 - b[2], b[0], 16 - a[2]]}
-    element = {'from': list(a), 'to': list(b), 'shade': not glow,
-               'faces': {f: {'uv': uv or flat.get(f, [0, 0, 16, 16]), **face} for f in faces}}
+    boxes = list(zip(a, b)) if isinstance(a[0], (list, tuple)) else [(a, b)]  # several sheets: lists of corners
+    elements = []
+    for lo, hi in boxes:
+        flat = {'up': [lo[0], lo[2], hi[0], hi[2]], 'down': [lo[0], 16 - hi[2], hi[0], 16 - lo[2]]}
+        elements.append({'from': list(lo), 'to': list(hi), 'shade': not glow,
+                         'faces': {f: {'uv': uv or flat.get(f, [0, 0, 16, 16]), **face} for f in faces}})
     full = texture if ':' in texture else f'trtr:block/{texture}'
+    part = particle if particle is None or ':' in particle else f'trtr:block/{particle}'
     write(f'assets/trtr/models/block/{name}.json', {
-        'ambientocclusion': False, 'textures': {'surface': full, 'particle': particle or full}, 'elements': [element]})
+        'ambientocclusion': False, 'textures': {'surface': full, 'particle': part or full}, 'elements': elements})
 
 
 def liquid_levels(name, half, full, texture='look/liquid', tint=0):
@@ -197,3 +203,26 @@ def liquid_levels(name, half, full, texture='look/liquid', tint=0):
             surface_model(f'{name}_liquid_{level}', [x0, y, z0], [x1, y, z1], texture, tint=tint)
             overlays.append(({'fill': str(level)}, f'{name}_liquid_{level}'))
     return overlays
+
+
+def _swap_textures(node, wanted):
+    """Point the listed textures (None: all of the mod's block textures) of a model at their blurred twins."""
+    for key, value in list(node.get('textures', {}).items()):
+        base = value.split('trtr:block/', 1)[-1]
+        if key != 'particle' and value.startswith('trtr:block/') and not base.startswith('look/') and (wanted is None or base in wanted):
+            node['textures'][key] = f'trtr:block/look/spin/{base}'
+    for child in node.get('children', {}).values():
+        _swap_textures(child, wanted)
+
+
+def running_states(name, textures=None, models=None):
+    """Give a block a second look for running=true: every model its variants use is written again as
+    <model>_running with the named textures (None: all) swapped for blurred ones, block/look/spin/<texture>, which
+    paint_looks_textures.py derives from the still ones. models: the already existing running models, by still model,
+    for blocks whose generator builds them itself."""
+    used = sorted({apply['model'].split('trtr:block/', 1)[1] for apply in read_states(name)['variants'].values()})
+    for model in used if models is None else []:
+        value = json.loads((ROOT / f'assets/trtr/models/block/{model}.json').read_text(encoding='utf-8'))
+        _swap_textures(value, None if textures is None else set(textures))
+        write(f'assets/trtr/models/block/{model}_running.json', value)
+    split_states(name, 'running', {'false': '', 'true': (lambda model: 'trtr:block/' + models[model.split('/', 1)[1]]) if models else '_running'})

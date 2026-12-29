@@ -67,6 +67,41 @@ BLOCKS = {
 }
 
 ironworks_models.build()
+
+# ---- looks (docs/033): parts laid over the models above by extra block-state properties.
+from model_kit import Model  # noqa: E402
+from trtr_gen import overlay_states, surface_model  # noqa: E402
+
+# Boilers: the water standing in the gauge glass on the front (`fill`).
+GLASS = {'copper_boiler': (12.1, 8.3, 12.9, 10.7, 0.2), 'iron_boiler': (11.35, 8.8, 12.15, 11.7, 0.2),
+         'steel_boiler': (12.6, 6.6, 13.4, 10.4, 0.95)}
+for name, (x0, y0, x1, y1, z) in GLASS.items():
+    if name == 'steel_boiler':  # this one had no glass: a brass-bound one on the front header
+        Model('fire/steel_plate').box(x0 - 0.35, y0 - 0.4, z - 0.25, x1 + 0.35, y1 + 0.4, z + 0.05, 'trim:brass', n='fit:sight_glass',
+                                      hide='s').write('steel_boiler_glass')
+        z -= 0.3
+    for fill, share in ((1, 0.45), (2, 0.9)):
+        surface_model(f'{name}_water_{fill}', [x0, y0, z - 0.05], [x1, y0 + (y1 - y0) * share, z - 0.05], 'look/water',
+                      faces=('north',), uv=[0, 0, 2, 6], particle='fire/boiler_plate')
+    overlay_states(name, ([({}, 'steel_boiler_glass')] if name == 'steel_boiler' else [])
+                   + [({'fill': str(fill)}, f'{name}_water_{fill}') for fill in (1, 2)])
+
+# Sand bed: a moulding flask rammed up over the pig mould while a mould is in (`fitted`).
+flask = Model('sand_bed_side')
+for a, b in (((2, 16, 3), (14, 18, 4)), ((2, 16, 12), (14, 18, 13)), ((2, 16, 4), (3, 18, 12)), ((13, 16, 4), (14, 18, 12))):
+    flask.box(*a, *b, 'fire/oak')
+flask.box(3, 16, 4, 13, 17.5, 12, 'sand_bed_side', hide='d', u='look/mould')
+flask.write('sand_bed_flask')
+overlay_states('sand_bed', [({'fitted': 'true'}, 'sand_bed_flask')])
+
+# Coke ovens: what lies in the chamber, seen down the charging hole (`charge`: coal, then coke). A burning charge
+# shows the oven's own embers instead.
+HOLES = {'beehive_oven': ([[6, 12, 4], [5, 12, 5]], [[10, 12, 12], [11, 12, 11]]),
+         'byproduct_oven': ([[7, 12, 5], [6, 12, 6]], [[9, 12, 11], [10, 12, 10]])}
+for name, (lo, hi) in HOLES.items():
+    for charge, texture in ((1, 'coal_heap'), (2, 'coked_heap')):
+        surface_model(f'{name}_charge_{charge}', lo, hi, texture, particle=f'{name}_side')
+    overlay_states(name, [({'charge': '1', 'lit': 'false'}, f'{name}_charge_1'), ({'charge': '2', 'lit': 'false'}, f'{name}_charge_2')])
 for name, (zh, en, kind, tool, look) in BLOCKS.items():
     block_item_model(name)
     tag('block', f'mineable/{tool}', [f'trtr:{name}'], 'minecraft')

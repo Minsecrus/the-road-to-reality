@@ -1,10 +1,17 @@
 {
   "variants": {
-    "axis=z": {
+    "axis=z,running=false": {
       "model": "trtr:block/windmill"
     },
-    "axis=x": {
+    "axis=z,running=true": {
+      "model": "trtr:block/windmill_running"
+    },
+    "axis=x,running=false": {
       "model": "trtr:block/windmill",
+      "y": 90
+    },
+    "axis=x,running=true": {
+      "model": "trtr:block/windmill_running",
       "y": 90
     }
   }

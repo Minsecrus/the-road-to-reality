@@ -1,0 +1,33 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "surface": "trtr:block/look/water",
+    "particle": "trtr:block/fire/boiler_plate"
+  },
+  "elements": [
+    {
+      "from": [
+        12.6,
+        6.6,
+        0.5999999999999999
+      ],
+      "to": [
+        13.4,
+        10.02,
+        0.5999999999999999
+      ],
+      "shade": true,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            2,
+            6
+          ],
+          "texture": "#surface"
+        }
+      }
+    }
+  ]
+}

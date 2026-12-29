@@ -196,4 +196,13 @@ for index, locale in enumerate(['zh_cn', 'en_us']):
     text = json.dumps(content, ensure_ascii=False, indent=2) + '\n'
     newline = b'\r\n' if b'\r\n' in raw else b'\n'
     target.write_bytes(text.encode('utf-8').replace(b'\n', newline))
+# ---- running (docs/033): armature, commutator and runner blur while the machine turns.
+from trtr_gen import running_states  # noqa: E402
+
+for name, moving in {'dynamo': ['dynamo_armature', 'dynamo_armature_end', 'dynamo_armature_top', 'dynamo_commutator', 'dynamo_commutator_end',
+                                'dynamo_commutator_top'],
+                     'electric_motor': ['electric_motor_hub', 'electric_motor_rim', 'electric_motor_end'],
+                     'water_turbine': ['water_turbine_hub']}.items():
+    running_states(name, moving)
+
 print('Electric data generated.')

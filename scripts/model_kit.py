@@ -55,6 +55,8 @@ def wrapped(uv: list[float]) -> list[float]:
 
 
 class Model:
+    spinning = False  # set while the running variant of a machine is built: see wheel()
+
     def __init__(self, particle: str, render: str | None = None, parent: str = 'minecraft:block/block'):
         self.textures: dict[str, str] = {}
         self.render = render
@@ -211,7 +213,10 @@ class Model:
         """Rim, arms and hub; the arms sit in the middle of the width."""
         mid, half = (a + b) / 2, min(0.5, (b - a) / 3)
         self.tube(axis, c1, c2, r, rim, a, b, tex)
-        self.spokes(axis, c1, c2, r - rim + 0.2, arm, mid - half, mid + half, tex, n)
+        if Model.spinning and n > 4:  # a turning wheel: the arms run together into a disc (docs/033, `running`)
+            self.cyl(axis, c1, c2, r - rim + 0.2, mid - half / 2, mid + half / 2, 'look/spin_arms', fit=True)
+        else:
+            self.spokes(axis, c1, c2, r - rim + 0.2, arm, mid - half, mid + half, tex, n)
         if hub:
             self.cyl(axis, c1, c2, hub, a - 0.25, b + 0.25, hub_tex or tex)
         return self

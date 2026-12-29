@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/sand_bed_side",
+    "oak": "trtr:block/fire/oak",
+    "sand_bed_side": "trtr:block/sand_bed_side",
+    "mould": "trtr:block/look/mould"
+  },
+  "elements": [
+    {"from": [2, 16, 3], "to": [14, 18, 4], "faces": {"north": {"texture": "#oak", "uv": [2, 14, 14, 16]}, "south": {"texture": "#oak", "uv": [2, 14, 14, 16]}, "east": {"texture": "#oak", "uv": [12, 14, 13, 16]}, "west": {"texture": "#oak", "uv": [3, 14, 4, 16]}, "up": {"texture": "#oak"}, "down": {"texture": "#oak"}}},
+    {"from": [2, 16, 12], "to": [14, 18, 13], "faces": {"north": {"texture": "#oak", "uv": [2, 14, 14, 16]}, "south": {"texture": "#oak", "uv": [2, 14, 14, 16]}, "east": {"texture": "#oak", "uv": [3, 14, 4, 16]}, "west": {"texture": "#oak", "uv": [12, 14, 13, 16]}, "up": {"texture": "#oak"}, "down": {"texture": "#oak"}}},
+    {"from": [2, 16, 4], "to": [3, 18, 12], "faces": {"north": {"texture": "#oak", "uv": [13, 14, 14, 16]}, "south": {"texture": "#oak", "uv": [2, 14, 3, 16]}, "east": {"texture": "#oak", "uv": [4, 14, 12, 16]}, "west": {"texture": "#oak", "uv": [4, 14, 12, 16]}, "up": {"texture": "#oak"}, "down": {"texture": "#oak"}}},
+    {"from": [13, 16, 4], "to": [14, 18, 12], "faces": {"north": {"texture": "#oak", "uv": [2, 14, 3, 16]}, "south": {"texture": "#oak", "uv": [13, 14, 14, 16]}, "east": {"texture": "#oak", "uv": [4, 14, 12, 16]}, "west": {"texture": "#oak", "uv": [4, 14, 12, 16]}, "up": {"texture": "#oak"}, "down": {"texture": "#oak"}}},
+    {"from": [3, 16, 4], "to": [13, 17.5, 12], "faces": {"north": {"texture": "#sand_bed_side", "uv": [3, 14.5, 13, 16]}, "south": {"texture": "#sand_bed_side", "uv": [3, 14.5, 13, 16]}, "east": {"texture": "#sand_bed_side", "uv": [4, 14.5, 12, 16]}, "west": {"texture": "#sand_bed_side", "uv": [4, 14.5, 12, 16]}, "up": {"texture": "#mould"}}}
+  ]
+}

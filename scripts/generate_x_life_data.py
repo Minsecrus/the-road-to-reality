@@ -4,7 +4,8 @@ Recipes, models, loot, tags, translations and the texture request list of the `l
 """
 from pathlib import Path
 
-from trtr_gen import block_loot, drops_self, item_model, lang, pool, shaped, shapeless, state_is, tag, unlock, write
+from trtr_gen import block_loot, drops_self, item_model, lang, overlay_states, pool, shaped, shapeless, state_is, surface_model, \
+    tag, unlock, write
 from world_model_kit import CUTOUT, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, flame, one_state, plane, ring, \
     round_ring, round_solid, variants
 
@@ -255,10 +256,15 @@ variants('brick_oven', {f'facing={facing},loaves={load},lit={str(lit).lower()},b
                         for facing, turn in FACING_FLAT.items() for load in range(9) for lit in (False, True) for baked in (False, True)})
 
 # manure trough, tanning vat
-block_model('manure_pen', [*ring(1, 1, 15, 15, 0, 6, 1, inner='side', top='side', bottom='side'), cuboid([2, 0, 2], [14, 3, 14], {'up': 'fill', 'down': 'side'}),
-                           cuboid([3, 3, 4], [10, 4, 12], {'side': 'fill', 'up': 'fill'}), cuboid([4, 4, 6], [8, 5, 10], {'side': 'fill', 'up': 'fill'}),
-                           *[cuboid([x, 0, z], [x + 2, 7, z + 2], 'side') for x in (0, 14) for z in (0, 14)]],
-            {'side': 'manure_pen_side', 'fill': 'manure_pen_fill'})
+# The trough shows how much has gathered (docs/033, `fill`): bare boards, a layer, a heap.
+PEN = [*ring(1, 1, 15, 15, 0, 6, 1, inner='side', top='side', bottom='side'),
+       *[cuboid([x, 0, z], [x + 2, 7, z + 2], 'side') for x in (0, 14) for z in (0, 14)]]
+PEN_FILL = {0: [cuboid([2, 0, 2], [14, 1, 14], {'up': 'side', 'down': 'side'})],
+            1: [cuboid([2, 0, 2], [14, 3, 14], {'up': 'fill', 'down': 'side'})],
+            2: [cuboid([2, 0, 2], [14, 3, 14], {'up': 'fill', 'down': 'side'}), cuboid([3, 3, 4], [10, 4, 12], {'side': 'fill', 'up': 'fill'}),
+                cuboid([4, 4, 6], [8, 5, 10], {'side': 'fill', 'up': 'fill'})]}
+for fill, heap in PEN_FILL.items():
+    block_model('manure_pen' + ('' if fill == 2 else f'_{fill}'), PEN + heap, {'side': 'manure_pen_side', 'fill': 'manure_pen_fill'})
 block_model('tanning_pit', [*round_ring(0, 16, 0, 10, bottom='side'), *round_solid(2, 14, 1, 2, {'up': 'top', 'down': 'side'}),
                             pole([3, 1.5, 7.5], [4.5, 16, 9], 'y', rotation=('z', -22.5, [4, 2, 8]))],
             {'side': 'tanning_pit_side', 'inner': 'tanning_pit_inner', 'top': 'tanning_pit_top', 'pole': POLE})
@@ -317,8 +323,20 @@ block_model('tallow_candle', [
     cuboid([6, 1, 7], [6.5, 5, 8], 'wax', uv={'all': [2, 3, 3, 7]}), cuboid([7.75, 7, 7.75], [8.25, 8, 8.25], 'wax', uv={'all': [4, 4, 5, 6]}),
     *flame(8, 8, 7.4, 12.4, 'flame', width=4, u=(5, 11), v=(5, 15))], {'wax': 'tallow_candle', 'flame': 'lamp_flame'}, render_type=CUTOUT)
 
-for name in ['quern', 'bark_box', 'wicker_basket', 'clay_pot', 'manure_pen', 'tanning_pit', 'tallow_candle']:
+for name in ['quern', 'bark_box', 'wicker_basket', 'clay_pot', 'tanning_pit', 'tallow_candle']:
     one_state(name)
+variants('manure_pen', {'fill=0': ('manure_pen_0', {}), 'fill=1': ('manure_pen_1', {}), 'fill=2': ('manure_pen', {})})
+
+# What the pot and the pit hold (docs/033). The pit's liquor is tinted by the block colour handler from `liquor`.
+surface_model('clay_pot_water', [5, 10.2, 5], [11, 10.2, 11], 'look/water')
+surface_model('clay_pot_food', [5, 10.5, 5], [11, 10.5, 11], 'look/stew')
+block_model('clay_pot_steamer', [*round_ring(4, 12, 11, 15, 1, 2, bottom='side'), cuboid([5, 14, 5], [11, 14.5, 11], {'up': 'lid', 'down': 'lid'})],
+            {'side': 'clay_pot_side', 'inner': 'clay_pot_inner', 'top': 'clay_pot_top', 'lid': 'look/steamer_top'}, particle='clay_pot_side')
+overlay_states('clay_pot', [({'contents': '1'}, 'clay_pot_water'), ({'contents': '2'}, 'clay_pot_food'),
+                            ({'steamer': 'true'}, 'clay_pot_steamer')])
+surface_model('tanning_pit_liquor', [2, 8, 2], [14, 8, 14], 'look/liquid', tint=0)
+surface_model('tanning_pit_hides', [3, 8.2, 3], [13, 8.2, 13], 'look/hides')
+overlay_states('tanning_pit', [({'liquor': 'water|lime|bark|alum'}, 'tanning_pit_liquor'), ({'hides': 'true'}, 'tanning_pit_hides')])
 
 BLOCK_ITEMS = ['quern', 'bark_box', 'wicker_basket', 'boiling_pit', 'lean_to', 'grass_bed', 'meat_rack', 'clay_pot',
                'brick_oven', 'manure_pen', 'tanning_pit', 'hand_loom', 'oil_press', 'oil_lamp', 'tallow_candle']

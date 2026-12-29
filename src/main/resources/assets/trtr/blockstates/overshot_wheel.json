@@ -1,31 +1,59 @@
 {
   "variants": {
-    "axis=z,down=false,up=false": {
+    "axis=z,down=false,running=false,up=false": {
       "model": "trtr:block/overshot_wheel"
     },
-    "axis=x,down=false,up=false": {
+    "axis=z,down=false,running=true,up=false": {
+      "model": "trtr:block/overshot_wheel_running"
+    },
+    "axis=x,down=false,running=false,up=false": {
       "model": "trtr:block/overshot_wheel",
       "y": 90
     },
-    "axis=z,down=true,up=false": {
+    "axis=x,down=false,running=true,up=false": {
+      "model": "trtr:block/overshot_wheel_running",
+      "y": 90
+    },
+    "axis=z,down=true,running=false,up=false": {
       "model": "trtr:block/overshot_wheel_top"
     },
-    "axis=x,down=true,up=false": {
+    "axis=z,down=true,running=true,up=false": {
+      "model": "trtr:block/overshot_wheel_top_running"
+    },
+    "axis=x,down=true,running=false,up=false": {
       "model": "trtr:block/overshot_wheel_top",
       "y": 90
     },
-    "axis=z,down=true,up=true": {
+    "axis=x,down=true,running=true,up=false": {
+      "model": "trtr:block/overshot_wheel_top_running",
+      "y": 90
+    },
+    "axis=z,down=true,running=false,up=true": {
       "model": "trtr:block/overshot_wheel_middle"
     },
-    "axis=x,down=true,up=true": {
+    "axis=z,down=true,running=true,up=true": {
+      "model": "trtr:block/overshot_wheel_middle_running"
+    },
+    "axis=x,down=true,running=false,up=true": {
       "model": "trtr:block/overshot_wheel_middle",
       "y": 90
     },
-    "axis=z,down=false,up=true": {
+    "axis=x,down=true,running=true,up=true": {
+      "model": "trtr:block/overshot_wheel_middle_running",
+      "y": 90
+    },
+    "axis=z,down=false,running=false,up=true": {
       "model": "trtr:block/overshot_wheel_bottom"
     },
-    "axis=x,down=false,up=true": {
+    "axis=z,down=false,running=true,up=true": {
+      "model": "trtr:block/overshot_wheel_bottom_running"
+    },
+    "axis=x,down=false,running=false,up=true": {
       "model": "trtr:block/overshot_wheel_bottom",
+      "y": 90
+    },
+    "axis=x,down=false,running=true,up=true": {
+      "model": "trtr:block/overshot_wheel_bottom_running",
       "y": 90
     }
   }

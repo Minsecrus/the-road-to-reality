@@ -1,0 +1,92 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "front": "trtr:block/contact_converter_front",
+    "dark": "trtr:block/look/hatch_dark",
+    "particle": "trtr:block/contact_converter_front"
+  },
+  "elements": [
+    {
+      "from": [
+        5.5,
+        9.4,
+        0.9
+      ],
+      "to": [
+        10.5,
+        11.6,
+        0.95
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            2.2
+          ],
+          "texture": "#dark"
+        }
+      }
+    },
+    {
+      "from": [
+        4.4,
+        9,
+        -4.9
+      ],
+      "to": [
+        5,
+        12,
+        1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5,
+            4,
+            6,
+            7
+          ],
+          "texture": "#front"
+        },
+        "west": {
+          "uv": [
+            5,
+            4,
+            11,
+            7
+          ],
+          "texture": "#front"
+        },
+        "east": {
+          "uv": [
+            5,
+            4,
+            11,
+            7
+          ],
+          "texture": "#front"
+        },
+        "up": {
+          "uv": [
+            5,
+            4,
+            6,
+            7
+          ],
+          "texture": "#front"
+        },
+        "down": {
+          "uv": [
+            5,
+            4,
+            6,
+            7
+          ],
+          "texture": "#front"
+        }
+      }
+    }
+  ]
+}

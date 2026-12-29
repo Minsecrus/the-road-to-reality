@@ -1,19 +1,62 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "trtr:block/busbar"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/busbar_core"
+      }
     },
-    "facing=east": {
-      "model": "trtr:block/busbar",
-      "y": 90
+    {
+      "when": {
+        "north": "true"
+      },
+      "apply": {
+        "model": "trtr:block/busbar_arm"
+      }
     },
-    "facing=south": {
-      "model": "trtr:block/busbar",
-      "y": 180
+    {
+      "when": {
+        "east": "true"
+      },
+      "apply": {
+        "model": "trtr:block/busbar_arm",
+        "y": 90
+      }
     },
-    "facing=west": {
-      "model": "trtr:block/busbar",
-      "y": 270
+    {
+      "when": {
+        "south": "true"
+      },
+      "apply": {
+        "model": "trtr:block/busbar_arm",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true"
+      },
+      "apply": {
+        "model": "trtr:block/busbar_arm",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "trtr:block/busbar_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "trtr:block/busbar_arm",
+        "x": 90
+      }
     }
-  }
+  ]
 }

@@ -504,6 +504,7 @@ MACHINES = {
     'high_pressure_engine': high_pressure_engine, 'compound_engine': compound_engine, 'steam_turbine': steam_turbine,
     'treadle_lathe': treadle_lathe, 'boring_mill': boring_mill, 'screw_lathe': screw_lathe, 'planer': planer, 'grinder': grinder,
 }
+TURNING = ['watt_engine', 'high_pressure_engine', 'treadle_lathe']
 CUBES = ['silica_bricks', 'dolomite_bricks']
 
 
@@ -522,4 +523,10 @@ def build():
         facing_states(name, {'lit=false': name, 'lit=true': f'{name}_lit'})
     for name, make in MACHINES.items():
         make().write(name)
-        facing_states(name, {'': name})
+        if name in TURNING:  # a second model with the flywheel's arms blurred into a disc (docs/033)
+            Model.spinning = True
+            make().write(name + '_running')
+            Model.spinning = False
+            facing_states(name, {'running=false': name, 'running=true': name + '_running'})
+        else:
+            facing_states(name, {'': name})

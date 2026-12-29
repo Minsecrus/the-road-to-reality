@@ -345,3 +345,8 @@ lang({
     'tooltip.trtr.wheelbarrow': ('18 格，连货搬走；挨着碎石堆时一铲直接装进去', '18 slots, carried loaded; shovel rubble straight into it'),
     'tooltip.trtr.waste_rock': ('回填采空区：撑住顶板，也不再渗水', 'Backfill: holds the roof and stops the seepage'),
 })
+
+# ---- running (docs/033): the fan's blades blur while its shaft turns.
+from trtr_gen import running_states  # noqa: E402
+
+running_states('mine_fan', ['mech_fan_blade', 'mech_oak_round'])

@@ -6,8 +6,8 @@ scripts/paint_metals_group_textures.py (cement items and concrete); the list wit
 scripts/texture_requests/chemworks.md. scripts/preview_chem_models.py draws the models without a client.
 The collision shapes in com.trtr.chemworks.DeviceShapes follow the geometry below.
 """
-from trtr_gen import (FACING_ROTATION, block_item_model, block_loot, drops_self, item_model, lang, pool, shaped,
-                      shapeless, tag, unlock, write)
+from trtr_gen import (FACING_ROTATION, block_item_model, block_loot, drops_self, item_model, lang, liquid_levels, overlay_states, pool, running_states,
+                      shaped, shapeless, surface_model, tag, unlock, write)
 
 SURVIVES = [{'condition': 'minecraft:survives_explosion'}]
 
@@ -144,6 +144,7 @@ block_model('cement_kiln', elevations('cement_kiln', 'front', 'side', 'top', 'ba
     part([5, 2, 0], [11, 5, 2], west=None, east=None, **KILN), part([5, 11, 0], [11, 14, 2], west=None, east=None, **KILN),
     part([5, 12, 12], [11, 16, 16], down=None, **KILN)])
 facing_state('cement_kiln')
+running_states('cement_kiln', ['cement_kiln_side', 'cement_kiln_top'])  # the shell blurs while the kiln turns (docs/033)
 block_item_model('cement_kiln')
 tag('block', 'mineable/pickaxe', ['trtr:cement_kiln'], 'minecraft')
 
@@ -229,6 +230,16 @@ device('nitre_bed', 'axe', elevations('nitre_bed', 'side', 'top'), [
     part([1, 0, 2], [2, 10, 14], north=None, south=None), part([14, 0, 2], [15, 10, 14], north=None, south=None),
     part([2, 0, 2], [14, 8, 14], north=None, south=None, west=None, east=None),
     part([4, 8, 4], [12, 9, 12], down=None, **SOIL)], facing=False)
+# How much is heaped on the bed follows `fill` (docs/033): bare boards, a low layer, the full heap (the model above).
+for fill, top in ((0, 1), (1, 5)):
+    block_model(f'nitre_bed_{fill}', elevations('nitre_bed', 'side', 'top'), [
+        *corners(2, 0, 11, **BED),
+        part([2, 0, 1], [14, 10, 2], west=None, east=None, **BED), part([2, 0, 14], [14, 10, 15], west=None, east=None, **BED),
+        part([1, 0, 2], [2, 10, 14], north=None, south=None), part([14, 0, 2], [15, 10, 14], north=None, south=None),
+        part([2, 0, 2], [14, top, 14], north=None, south=None, west=None, east=None,
+             **({'up': ('#side', [2, 2, 14, 14])} if fill == 0 else {}))])
+write('assets/trtr/blockstates/nitre_bed.json', {'variants': {
+    'fill=0': {'model': 'trtr:block/nitre_bed_0'}, 'fill=1': {'model': 'trtr:block/nitre_bed_1'}, 'fill=2': {'model': 'trtr:block/nitre_bed'}}})
 
 # 钟罩：薄壁玻璃罩住一只陶座浅碟，罩裙和座脚伸到下面的容器里（水封）。不透明的部分排在前面，玻璃最后画
 GLASS = {face: '#glass' for face in ELEVATION}
@@ -279,6 +290,12 @@ device('contact_converter', 'pickaxe', elevations('contact_converter', 'front', 
     part([4, 13, 4], [12, 14, 12], down=None), part([5, 14, 5], [11, 15, 11], down=None),
     part([6, 15, 6], [10, 16, 10], down=None), *pipe_ends(2),
     plate([5, 4, 1], [11, 8, 2]), plate([5, 9, 1], [11, 12, 2])])
+# Without a catalyst the upper door stands open on an empty shell (docs/033, `fitted`).
+block_model('contact_converter_open', {'front': 'contact_converter_front', 'dark': 'look/hatch_dark'}, [
+    only([5.5, 9.4, 0.9], [10.5, 11.6, 0.95], north=('#dark', [0, 0, 5, 2.2])),
+    part([4.4, 9, -4.9], [5, 12, 1], east=('#front', [5, 4, 11, 7]), west=('#front', [5, 4, 11, 7]), north=('#front', [5, 4, 6, 7]),
+         south=None, up=('#front', [5, 4, 6, 7]), down=('#front', [5, 4, 6, 7]))])
+overlay_states('contact_converter', [({'fitted': 'false'}, 'contact_converter_open')])
 
 # 碳化塔：一节节陶筒叠起来，敞口；正面下部是刮碱的小门和接碱槽
 device('carbonating_tower', 'pickaxe', elevations('carbonating_tower', 'front', 'side', 'top'), [
@@ -300,6 +317,8 @@ device('lead_evaporating_pan', 'pickaxe', elevations('lead_evaporating_pan', 'si
     *[part([0, 0, z], [16, 1, z + 2], **PAN, up=('#side', [0, 3, 16, 5]), down=('#side', [0, 3, 16, 5])) for z in (3, 11)],
     part([1, 1, 1], [15, 2, 15], **PAN), *ring([1, 2, 1], [15, 4, 15], up=None, down=None, **PAN),
     *ring([0, 4, 0], [16, 5, 16], 2, **PAN)], facing=False)
+# The acid standing in the pan (docs/033): two levels, tinted by the block colour handler from the `liquid` class.
+overlay_states('lead_evaporating_pan', liquid_levels('lead_evaporating_pan', (2, 2, 14, 14, 3), (2, 2, 14, 14, 4.5)))
 
 # 硫磺炉带 facing 与 lit：砖砌炉膛，炉口里一只铁盘盛硫磺，顶上是铁烟嘴；点燃时盘上跳着蓝火
 BRICK = {'mirror': True}

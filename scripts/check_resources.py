@@ -237,6 +237,33 @@ class Models:
 
 # ---------------------------------------------------------------- checks
 
+def when_pairs(when):
+    """All (property, value) pairs named anywhere in a multipart condition."""
+    if not when:
+        return
+    for key, value in when.items():
+        if key in ('OR', 'AND'):
+            for inner in value:
+                yield from when_pairs(inner)
+        else:
+            yield key, value
+
+
+def when_holds(when, state):
+    if not when:
+        return True
+    if 'OR' in when:
+        return any(when_holds(inner, state) for inner in when['OR'])
+    if 'AND' in when:
+        return all(when_holds(inner, state) for inner in when['AND'])
+    for key, value in when.items():
+        value = str(value)
+        negate, options = value.startswith('!'), value.lstrip('!').split('|')
+        if (state.get(key) in options) == negate:
+            return False
+    return True
+
+
 def check_blockstates(registry, models):
     folder = ASSETS / MOD / 'blockstates'
     known = set(registry['blocks'])
@@ -279,10 +306,27 @@ def check_blockstates(registry, models):
                 if missing:
                     problem('blockstate', block, f'{missing} state(s) have no variant, e.g. {example}')
         elif 'multipart' in state:
+            conditions = []
             for part in state['multipart']:
                 apply = part.get('apply', {})
                 for entry in apply if isinstance(apply, list) else [apply]:
                     models.check(entry.get('model', ''), f'blockstates/{name}.json')
+                when = part.get('when')
+                conditions.append(when)
+                if properties is not None:
+                    for prop, val in when_pairs(when):
+                        if prop not in properties:
+                            problem('blockstate', block, f'multipart condition names unknown property {prop}')
+                        else:
+                            for one in str(val).lstrip('!').split('|'):
+                                if one not in properties[prop]:
+                                    problem('blockstate', block, f'multipart condition: {prop} has no value {one}')
+            if properties is not None:  # every state must show at least one part
+                names = sorted(properties)
+                bare = sum(1 for combo in itertools.product(*(properties[prop] for prop in names))
+                           if not any(when_holds(when, dict(zip(names, combo))) for when in conditions))
+                if bare:
+                    problem('blockstate', block, f'{bare} state(s) show no multipart part')
                 if properties is not None:
                     check_when(block, part.get('when', {}), properties)
         else:

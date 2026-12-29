@@ -1,34 +1,254 @@
 {
-  "variants": {
-    "facing=north,lit=false": {
-      "model": "trtr:block/copper_boiler"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler"
+      }
     },
-    "facing=east,lit=false": {
-      "model": "trtr:block/copper_boiler",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_1"
+      }
     },
-    "facing=south,lit=false": {
-      "model": "trtr:block/copper_boiler",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "lit": "false",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_2"
+      }
     },
-    "facing=west,lit=false": {
-      "model": "trtr:block/copper_boiler",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler",
+        "y": 90
+      }
     },
-    "facing=north,lit=true": {
-      "model": "trtr:block/copper_boiler_lit"
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_1",
+        "y": 90
+      }
     },
-    "facing=east,lit=true": {
-      "model": "trtr:block/copper_boiler_lit",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "lit": "false",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_2",
+        "y": 90
+      }
     },
-    "facing=south,lit=true": {
-      "model": "trtr:block/copper_boiler_lit",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler",
+        "y": 180
+      }
     },
-    "facing=west,lit=true": {
-      "model": "trtr:block/copper_boiler_lit",
-      "y": 270
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "false",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "false",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_lit"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "lit": "true",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "lit": "true",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "lit": "true",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true",
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "lit": "true",
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/copper_boiler_water_2",
+        "y": 270
+      }
     }
-  }
+  ]
 }
