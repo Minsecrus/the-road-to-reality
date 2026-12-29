@@ -489,6 +489,14 @@ public class SettlerEntity extends PathfinderMob {
                 setCustomName(held.getHoverName());
             }
             say(player, Component.translatable("message.trtr.tag_bound", getName()));
+        } else if (held.is(SettlerModule.WORK_ORDER.get())) {
+            if (WorkOrderItem.product(held).isEmpty()) {
+                say(player, Component.translatable("message.trtr.order_blank"));
+            } else {
+                ItemStack old = giveSheet(held.split(1));
+                if (!old.isEmpty()) KnappingMenu.give(player, old);
+                say(player, Component.translatable("message.trtr.order_given", getName()));
+            }
         } else if (held.is(SettlerModule.CHARGE_SHEET.get())) {
             if (!held.has(SettlerModule.SHEET.get())) {
                 say(player, Component.translatable("message.trtr.sheet_blank"));

@@ -2305,5 +2305,19 @@
   "item.trtr.form.crystals": "%s晶体",
   "item.trtr.form.jar": "罐装%s",
   "item.trtr.form.flask": "瓶装%s",
-  "block.trtr.spent_wall_torch": "燃尽的火把"
+  "block.trtr.spent_wall_torch": "燃尽的火把",
+  "profession.trtr.tanner": "皮匠",
+  "profession.trtr.weaver": "织工",
+  "profession.trtr.ore_dresser": "选矿工",
+  "profession.trtr.lime_burner": "石灰工",
+  "profession.trtr.glassmaker": "玻璃匠",
+  "profession.trtr.assayer": "化验员",
+  "profession.trtr.stoker": "司炉",
+  "profession.trtr.machinist": "机工",
+  "item.trtr.work_order": "订单",
+  "tooltip.trtr.work_order": "产品：%s。对空右键换一种；右键居民交给他",
+  "tooltip.trtr.work_order.blank": "空白。对空右键选一种产品",
+  "message.trtr.order_set": "订单：%s",
+  "message.trtr.order_blank": "这张订单还没写产品",
+  "message.trtr.order_given": "%s 收下了订单"
 }

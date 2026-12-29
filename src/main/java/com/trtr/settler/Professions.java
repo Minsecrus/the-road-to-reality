@@ -19,6 +19,14 @@ public final class Professions {
     public static final Profession CHARCOAL_BURNER = register(new CharcoalBurnerJob());
     public static final Profession POTTER = register(new PotterJob());
     public static final Profession SMELTER = register(new SmelterJob());
+    public static final Profession TANNER = register(new TannerJob());
+    public static final Profession WEAVER = register(new WeaverJob());
+    public static final Profession ORE_DRESSER = register(new OreDresserJob());
+    public static final Profession LIME_BURNER = register(new LimeBurnerJob());
+    public static final Profession GLASSMAKER = register(new GlassmakerJob());
+    public static final Profession ASSAYER = register(new AssayerJob());
+    public static final Profession STOKER = register(new StokerJob());
+    public static final Profession MACHINIST = register(new MachinistJob());
 
     /** 扩展点：登记一个职业。id 重复时抛异常。 */
     public static synchronized <T extends Profession> T register(T profession) {

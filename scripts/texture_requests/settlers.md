@@ -16,6 +16,7 @@
 | `trtr:item/field_flag` | 田旗：麦黄色旗面，中间一株麦穗记号 |
 | `trtr:item/forest_flag` | 林旗：深绿色旗面，中间一棵树记号 |
 | `trtr:item/heap_flag` | 柴堆场旗：炭灰色旗面，中间一团橙色火苗记号 |
+| `trtr:item/work_order` | 订单：一张浅色薄木板，上端钉着一截麻绳，板面炭笔画着一个小锤子和两道短横线（未绘制） |
 
 ## 方块 `assets/trtr/textures/block/`
 

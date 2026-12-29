@@ -90,14 +90,14 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class SettlerGameTests {
-    private static final BlockPos CENTER = new BlockPos(4, 2, 4);
-    private static final BlockPos CHEST = new BlockPos(0, 2, 0);
-    private static final BlockPos STORE_FLAG = new BlockPos(1, 2, 0);
+    static final BlockPos CENTER = new BlockPos(4, 2, 4);
+    static final BlockPos CHEST = new BlockPos(0, 2, 0);
+    static final BlockPos STORE_FLAG = new BlockPos(1, 2, 0);
     private static final int MAX_STEPS = 200;
 
     // ---- scene helpers
 
-    private static FakePlayer player(GameTestHelper helper, String name) {
+    static FakePlayer player(GameTestHelper helper, String name) {
         FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), name));
         player.setGameMode(GameType.SURVIVAL);
         player.getInventory().selected = 8;
@@ -106,18 +106,18 @@ public class SettlerGameTests {
         return player;
     }
 
-    private static void civ(GameTestHelper helper, int level) {
+    static void civ(GameTestHelper helper, int level) {
         MinecraftServer server = helper.getLevel().getServer();
         server.getGameRules().getRule(CivModule.civTeamScopeRule()).set(false, server);
         Civilization.set(server, CivLedger.SERVER, level);
     }
 
-    private static void settlersRule(GameTestHelper helper, boolean value) {
+    static void settlersRule(GameTestHelper helper, boolean value) {
         MinecraftServer server = helper.getLevel().getServer();
         server.getGameRules().getRule(CivModule.settlersRule()).set(value, server);
     }
 
-    private static void floor(GameTestHelper helper, Block block) {
+    static void floor(GameTestHelper helper, Block block) {
         for (int x = 0; x < 9; x++) {
             for (int z = 0; z < 9; z++) {
                 helper.setBlock(new BlockPos(x, 1, z), block);
@@ -126,7 +126,7 @@ public class SettlerGameTests {
     }
 
     /** A settlement centred on the structure, exactly as wide as it, with a chest under a storage flag. */
-    private static Settlement settlement(GameTestHelper helper, FakePlayer owner) {
+    static Settlement settlement(GameTestHelper helper, FakePlayer owner) {
         ServerLevel level = helper.getLevel();
         Settlement settlement = Settlements.found(level, helper.absolutePos(CENTER), owner.getUUID());
         settlement.setRadius(4);
@@ -143,7 +143,7 @@ public class SettlerGameTests {
         return settlement;
     }
 
-    private static void finish(GameTestHelper helper, Settlement settlement) {
+    static void finish(GameTestHelper helper, Settlement settlement) {
         ServerLevel level = helper.getLevel();
         Settlements.residents(level, settlement).forEach(SettlerEntity::discard);
         SettlementData.get(level).remove(settlement);
@@ -152,11 +152,11 @@ public class SettlerGameTests {
         helper.succeed();
     }
 
-    private static ChestBlockEntity chest(GameTestHelper helper) {
+    static ChestBlockEntity chest(GameTestHelper helper) {
         return (ChestBlockEntity) helper.getBlockEntity(CHEST);
     }
 
-    private static void stock(GameTestHelper helper, ItemStack... stacks) {
+    static void stock(GameTestHelper helper, ItemStack... stacks) {
         ChestBlockEntity chest = chest(helper);
         int slot = 0;
         while (slot < chest.getContainerSize() && !chest.getItem(slot).isEmpty()) slot++;
@@ -165,7 +165,7 @@ public class SettlerGameTests {
         }
     }
 
-    private static int stored(GameTestHelper helper, Predicate<ItemStack> filter) {
+    static int stored(GameTestHelper helper, Predicate<ItemStack> filter) {
         ChestBlockEntity chest = chest(helper);
         int total = 0;
         for (int slot = 0; slot < chest.getContainerSize(); slot++) {
@@ -174,16 +174,16 @@ public class SettlerGameTests {
         return total;
     }
 
-    private static int stored(GameTestHelper helper, Item item) {
+    static int stored(GameTestHelper helper, Item item) {
         return stored(helper, stack -> stack.is(item));
     }
 
-    private static SettlerEntity settler(GameTestHelper helper, Settlement settlement) {
+    static SettlerEntity settler(GameTestHelper helper, Settlement settlement) {
         return Settlements.spawnSettler(helper.getLevel(), settlement, helper.absolutePos(CENTER.offset(1, 0, 1)));
     }
 
     /** Assign through the real flow: tag on the settler, then tag on the workstation. Returns the refusal, or null. */
-    private static Component assign(GameTestHelper helper, FakePlayer player, SettlerEntity settler, BlockPos station) {
+    static Component assign(GameTestHelper helper, FakePlayer player, SettlerEntity settler, BlockPos station) {
         ItemStack tag = new ItemStack(SettlerModule.WORK_TAG.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, tag);
         settler.interact(player, InteractionHand.MAIN_HAND);
@@ -194,7 +194,7 @@ public class SettlerGameTests {
     }
 
     /** Run the work loop until the settler has nothing more to do. Returns the number of steps taken. */
-    private static int work(GameTestHelper helper, SettlerEntity settler) {
+    static int work(GameTestHelper helper, SettlerEntity settler) {
         int steps = 0;
         while (settler.workStep()) {
             helper.assertTrue(++steps < MAX_STEPS, "Work loop does not settle");
@@ -202,14 +202,14 @@ public class SettlerGameTests {
         return steps;
     }
 
-    private static void bed(GameTestHelper helper, BlockPos foot, boolean roofed) {
+    static void bed(GameTestHelper helper, BlockPos foot, boolean roofed) {
         BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.EAST);
         helper.setBlock(foot, bed.setValue(BedBlock.PART, BedPart.FOOT));
         helper.setBlock(foot.east(), bed.setValue(BedBlock.PART, BedPart.HEAD));
         helper.setBlock(foot.east().above(2), roofed ? Blocks.OAK_PLANKS : Blocks.AIR);
     }
 
-    private static void campfire(GameTestHelper helper, boolean lit) {
+    static void campfire(GameTestHelper helper, boolean lit) {
         helper.setBlock(CENTER, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, lit));
     }
 
@@ -650,7 +650,7 @@ public class SettlerGameTests {
     private static final int CONCENTRATES = 8;
 
     /** A player's right click the way the game does it: the event first, then the block. */
-    private static void click(GameTestHelper helper, FakePlayer player, BlockPos target, ItemStack held, Direction face) {
+    static void click(GameTestHelper helper, FakePlayer player, BlockPos target, ItemStack held, Direction face) {
         ServerLevel level = helper.getLevel();
         BlockPos pos = helper.absolutePos(target);
         BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false);

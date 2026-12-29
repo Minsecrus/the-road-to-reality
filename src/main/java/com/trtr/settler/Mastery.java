@@ -32,6 +32,49 @@ public final class Mastery {
         return SettlementData.get(level.getServer().overworld()).master(player, process);
     }
 
+    /** 记给 pos 周围 radius 格内的每个真实玩家（设备自己完成的工序，如出窑）。 */
+    public static void grantNear(ServerLevel level, net.minecraft.core.BlockPos pos, double radius, String process) {
+        for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+            if (!(player instanceof net.neoforged.neoforge.common.util.FakePlayer)
+                    && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= radius * radius) {
+                grant(level, player.getUUID(), process);
+            }
+        }
+    }
+
+    /**
+     * 看一遍这个玩家的背包：哪个职业的凭据物（{@link Profession#proof}）在里面，就记他做成过那道工序。
+     * 平时每两秒对每个在线玩家调一次；测试直接调用。
+     */
+    public static void scan(ServerLevel level, net.minecraft.world.entity.player.Player player) {
+        for (Profession profession : Professions.all()) {
+            if (has(level, player.getUUID(), profession.id())) continue;
+            var inventory = player.getInventory();
+            for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                net.minecraft.world.item.ItemStack stack = inventory.getItem(slot);
+                if (!stack.isEmpty() && profession.proof(stack)) {
+                    grant(level, player.getUUID(), profession.id());
+                    break;
+                }
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+                && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)
+                && player.tickCount % 40 == 0) {
+            scan(player.serverLevel(), player);
+        }
+    }
+
+    /** 陶窑里一格物品烧成的那一刻（KilnRecipes 的监听）：旁边的玩家算烧过陶。 */
+    static void onFired(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.item.ItemStack before, net.minecraft.world.item.ItemStack after) {
+        if (level instanceof ServerLevel server) grantNear(server, pos, 16, Professions.POTTER.id());
+    }
+
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBreak(BlockEvent.BreakEvent event) {
         if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel level)) return;

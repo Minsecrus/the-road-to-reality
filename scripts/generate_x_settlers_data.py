@@ -6,7 +6,7 @@ from world_model_kit import CUTOUT, block_item, block_model, cuboid, facing_stat
 MC = 'minecraft:'
 
 # ---- items
-for name in ['work_tag', 'charge_sheet', 'coin', 'raw_coin_mold', 'coin_mold']:
+for name in ['work_tag', 'charge_sheet', 'coin', 'raw_coin_mold', 'coin_mold', 'work_order']:
     item_model(name)
 
 # ---- flags: a banner on a crossbar; the cloth's texture tells the kinds apart. FACING is the way the player looked
@@ -56,7 +56,8 @@ shapeless('forest_flag', ['work_tag', MC + 'stick', '#minecraft:saplings'])
 shapeless('heap_flag', ['work_tag', MC + 'stick', 'firewood'])
 shapeless('market_stall', ['work_tag', '#minecraft:planks', '#minecraft:planks', MC + 'stick'])
 shapeless('raw_coin_mold', ['mold_blank', 'flint_shard'])
-for name in ['charge_sheet', 'storage_flag', 'gather_flag', 'field_flag', 'forest_flag', 'heap_flag', 'market_stall']:
+shapeless('work_order', ['work_tag', 'flint_shard'])
+for name in ['work_order', 'charge_sheet', 'storage_flag', 'gather_flag', 'field_flag', 'forest_flag', 'heap_flag', 'market_stall']:
     unlock(name, 'work_tag')
 unlock('raw_coin_mold', 'mold_blank')
 
@@ -130,7 +131,10 @@ write('data/trtr/trtr/trader_goods/settlers.json', {'goods': [
 # ---- translations
 PROFESSIONS = {'gatherer': ('采集者', 'Gatherer'), 'farmer': ('农夫', 'Farmer'), 'woodcutter': ('樵夫', 'Woodcutter'),
                'charcoal_burner': ('烧炭工', 'Charcoal Burner'), 'potter': ('陶工', 'Potter'),
-               'smelter': ('冶工', 'Smelter')}
+               'smelter': ('冶工', 'Smelter'), 'tanner': ('皮匠', 'Tanner'), 'weaver': ('织工', 'Weaver'),
+               'ore_dresser': ('选矿工', 'Ore Dresser'), 'lime_burner': ('石灰工', 'Lime Burner'),
+               'glassmaker': ('玻璃匠', 'Glassmaker'), 'assayer': ('化验员', 'Assayer'), 'stoker': ('司炉', 'Stoker'),
+               'machinist': ('机工', 'Machinist')}
 translations = {f'profession.trtr.{key}': names for key, names in PROFESSIONS.items()}
 translations.update({
     'entity.trtr.settler': ('居民', 'Settler'),
@@ -138,6 +142,12 @@ translations.update({
     'item.trtr.work_tag': ('工牌', 'Work Tag'),
     'item.trtr.charge_sheet': ('配料单', 'Charge Sheet'),
     'item.trtr.coin': ('铜币', 'Coin'),
+    'item.trtr.work_order': ('订单', 'Work Order'),
+    'tooltip.trtr.work_order': ('产品：%s。对空右键换一种；右键居民交给他', 'Product: %s. Use in the air to change it; use on a settler to hand it over'),
+    'tooltip.trtr.work_order.blank': ('空白。对空右键选一种产品', 'Blank. Use in the air to choose a product'),
+    'message.trtr.order_set': ('订单：%s', 'Order: %s'),
+    'message.trtr.order_blank': ('这张订单还没写产品', 'This order names no product yet'),
+    'message.trtr.order_given': ('%s 收下了订单', '%s took the order'),
     'item.trtr.raw_coin_mold': ('币范生坯', 'Unfired Coin Mold'),
     'item.trtr.coin_mold': ('币范', 'Coin Mold'),
     'block.trtr.storage_flag': ('仓库旗', 'Storage Flag'),

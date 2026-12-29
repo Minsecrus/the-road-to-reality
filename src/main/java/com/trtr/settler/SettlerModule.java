@@ -75,6 +75,9 @@ public final class SettlerModule {
     /** 配料单：记录一炉的操作序列，交给冶工重放。 */
     public static final DeferredItem<ChargeSheetItem> CHARGE_SHEET = TRTRItems.ITEMS.registerItem("charge_sheet",
             ChargeSheetItem::new, new Item.Properties().stacksTo(1));
+    /** 订单：写着做什么产品，交给锻工、玻璃匠、机工。 */
+    public static final DeferredItem<WorkOrderItem> WORK_ORDER = TRTRItems.ITEMS.registerItem("work_order",
+            WorkOrderItem::new, new Item.Properties().stacksTo(1));
     /** 币：带成分，一枚 1 mol。 */
     public static final DeferredItem<CoinItem> COIN = TRTRItems.ITEMS.registerItem("coin", CoinItem::new);
     public static final DeferredItem<Item> RAW_COIN_MOLD = TRTRItems.ITEMS.registerItem("raw_coin_mold", Item::new,
@@ -91,6 +94,12 @@ public final class SettlerModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<ChargeSheet>> SHEET =
             TRTRComponents.COMPONENTS.registerComponentType("charge_sheet",
                     builder -> builder.persistent(ChargeSheet.CODEC).networkSynchronized(ChargeSheet.STREAM_CODEC));
+
+    /** 订单上的产品 id。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> ORDER =
+            TRTRComponents.COMPONENTS.registerComponentType("work_order", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.STRING)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
 
     // ---- 标签：需求和职业读它们，别的模块往里加自己的物品
     public static final TagKey<Item> SALT = itemTag("settler/salt");
@@ -111,6 +120,7 @@ public final class SettlerModule {
         Professions.bootstrap();
         Compositions.registerDefault(SettlerModule::defaultComposition);
         KilnRecipes.register(new CoinMoldFiring());
+        KilnRecipes.registerFiredListener(Mastery::onFired);
     }
 
     /** 没有成分组件的币按纯铜算。 */

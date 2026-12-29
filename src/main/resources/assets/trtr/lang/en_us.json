@@ -2305,5 +2305,19 @@
   "item.trtr.form.crystals": "%s Crystals",
   "item.trtr.form.jar": "Jar of %s",
   "item.trtr.form.flask": "Flask of %s",
-  "block.trtr.spent_wall_torch": "Spent Torch"
+  "block.trtr.spent_wall_torch": "Spent Torch",
+  "profession.trtr.tanner": "Tanner",
+  "profession.trtr.weaver": "Weaver",
+  "profession.trtr.ore_dresser": "Ore Dresser",
+  "profession.trtr.lime_burner": "Lime Burner",
+  "profession.trtr.glassmaker": "Glassmaker",
+  "profession.trtr.assayer": "Assayer",
+  "profession.trtr.stoker": "Stoker",
+  "profession.trtr.machinist": "Machinist",
+  "item.trtr.work_order": "Work Order",
+  "tooltip.trtr.work_order": "Product: %s. Use in the air to change it; use on a settler to hand it over",
+  "tooltip.trtr.work_order.blank": "Blank. Use in the air to choose a product",
+  "message.trtr.order_set": "Order: %s",
+  "message.trtr.order_blank": "This order names no product yet",
+  "message.trtr.order_given": "%s took the order"
 }
