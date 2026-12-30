@@ -445,7 +445,7 @@ leadsilver 状态小节仍然准确。
 | 最近 10 次进食 ≥ 4 种的加成，单吃无罚 | 已做 | `LRT.dietBonusNeedsFourKindsInTheLastTen` |
 | 饮用污染水中毒，煮沸或明矾澄清 | 已做 | 玻璃瓶从废水或富营养超过起点的区块灌水得脏水瓶，喝了中毒、饥饿；篝火煮开或加明矾变回干净的水。喝干净的水解除饥饿、反胃（`J/life/Provisions.java`） |
 | 土壤四个量，最小因子律 | 已做 | `LRT.yieldIsTheMinimumFactorTimesPh` |
-| 每收获一次减带走量 | 部分 | 玩家收获时结算；居民收获不折产也不耗肥（`J/settler/Work.java:35-42`，移民模块） |
+| 每收获一次减带走量 | 已做 | 玩家、居民收的走同一条结算：折产、耗肥（`L/SoilEvents.settleHarvest`、`J/settler/Work.java`） |
 | 群系初始肥力 | 已做 | `LRT.biomeClassesDiffer` |
 | 连种 4～5 季掉到三成 | 已做 | `LRT.unfertilisedFieldFallsToAThirdAfterFourToFiveHarvests` |
 | 休耕、轮作豆类 | 已做 | `LRT.legumeRotationAndFallowRestoreNitrogen` |
@@ -467,10 +467,10 @@ leadsilver 状态小节仍然准确。
 | 亚麻 → 绳，比草纤维强 3 倍 | 未做 | 亚麻只纺成线 |
 | 棉（暖区） | 未做 | 只有需求数据 |
 | 甜菜 | 已做 | 原版甜菜根按这一行的需求算 |
-| 甘蔗 | 未做 | 不是 `CropBlock`，不结算 |
+| 甘蔗 | 已做 | 每收一节按根下那块土折产、耗肥（氮 5、磷 2、钾 4）；拿肥料点甘蔗就施在根下（`L/SoilEvents.java`、`P/CropNeeds.java`） |
 | 油菜 | 未做 | 只有需求数据 |
 | 芝麻 | 未做 | |
-| 原版其余作物按默认 | 部分 | 西瓜、南瓜（茎）不结算 |
+| 原版其余作物按默认 | 已做 | 西瓜、南瓜在收瓜时按藤脚下的耕地结算（`L/SoilEvents.java`） |
 | 牲畜圈累积粪肥 | 已做 | `LGT.fallowSlashAndBurnPloughAndSickle` |
 | 牛马拉犁（×4）、拉车 | 未做 | |
 | 牛马转绞盘 | 已做 | `PowerGameTests.whimNeedsALeashedAnimalAndFodderAndWindmillNeedsOpenSky` |

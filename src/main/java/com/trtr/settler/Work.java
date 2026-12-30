@@ -35,7 +35,9 @@ public final class Work {
     public static void harvest(SettlerEntity worker, ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);
         if (state.isAir()) return;
-        for (ItemStack drop : Block.getDrops(state, level, pos, level.getBlockEntity(pos), worker, ItemStack.EMPTY)) {
+        // 熟作物和玩家收的一样结算：按肥力折产、耗地力。
+        for (ItemStack drop : com.trtr.life.SoilEvents.settleHarvest(level, pos, state,
+                Block.getDrops(state, level, pos, level.getBlockEntity(pos), worker, ItemStack.EMPTY))) {
             worker.carry(drop);
         }
         level.destroyBlock(pos, false, worker);
