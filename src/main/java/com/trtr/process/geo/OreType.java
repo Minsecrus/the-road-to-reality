@@ -61,7 +61,12 @@ public enum OreType {
     /** 盐湖结壳，按湖而异：天然碱、硼砂、芒硝。 */
     NATRON("trtr:natron_crust", false, ore("sodium_carbonate", 10), minor("sodium_chloride", 3), gangue("silica", 2)),
     BORAX("trtr:borax_crust", false, ore("borax", 4), minor("sodium_chloride", 3), gangue("silica", 3)),
-    MIRABILITE("trtr:mirabilite_crust", false, ore("sodium_sulfate", 10), minor("sodium_chloride", 2), gangue("silica", 2));
+    MIRABILITE("trtr:mirabilite_crust", false, ore("sodium_sulfate", 10), minor("sodium_chloride", 2), gangue("silica", 2)),
+    /**
+     * 蓝铜矿（docs/015 铜脉氧化带）：和孔雀石同是碱式碳酸铜，含铜更高（每 mol 三个铜）、一块里带点孔雀石。
+     * 窑里同样烧黑成氧化铜，坩埚里同样被炭还原。
+     */
+    AZURITE("trtr:azurite_ore", true, ore("azurite", 3.5), minor("malachite", 0.5), minor("hematite", 0.3), gangue("silica", 12));
 
     public enum Role { ORE, MINOR, GANGUE }
 

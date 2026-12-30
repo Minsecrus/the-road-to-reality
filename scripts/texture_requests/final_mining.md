@@ -7,3 +7,6 @@ Sprites referenced by the models added in the final round of the mining line. A 
 |---|---|---|
 | `block/serpentinite.png` | block `serpentinite` (geology) | Dark bottle-green rock, mottled, with a slick greasy look; a few thin pale slip surfaces and black specks of chromite. Tiles seamlessly. |
 | `block/asbestos_vein.png` | block `asbestos_vein` (geology) | The serpentinite above cut by two or three bands of silky pale green-white fibre that stand across each band like the pile of velvet. |
+| `block/azurite_ore_poor.png` | block `azurite_ore`, grade poor (geology) | Weathered grey, limonite-stained rock (the host of smithsonite) with a few small deep-blue azurite nodules. |
+| `block/azurite_ore_medium.png` | block `azurite_ore`, grade medium (geology) | The same rock with more and larger deep-blue nodules and crusts, one or two flecks of malachite green. |
+| `block/azurite_ore_rich.png` | block `azurite_ore`, grade rich (geology) | Mostly deep-blue azurite masses with lighter blue highlights, little host showing. |

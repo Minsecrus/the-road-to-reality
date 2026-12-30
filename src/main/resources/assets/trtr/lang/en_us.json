@@ -2970,5 +2970,6 @@
   "tooltip.trtr.asbestos_vein": "Fibre veins in serpentinite; mining them gives asbestos. Wear a mask while you dig",
   "block.trtr.serpentinite": "Serpentinite",
   "substance.trtr.serpentine": "Serpentine",
-  "substance.trtr.azurite": "Azurite"
+  "substance.trtr.azurite": "Azurite",
+  "block.trtr.azurite_ore": "Azurite Ore"
 }

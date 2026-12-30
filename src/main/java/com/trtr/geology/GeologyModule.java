@@ -65,7 +65,8 @@ public final class GeologyModule {
             Map.entry("nitre_earth", 1.0), Map.entry("alunite_ore", 3.75), Map.entry("cryolite_ore", 2.75),
             Map.entry("scheelite_ore", 4.75), Map.entry("garnierite_ore", 2.5), Map.entry("pentlandite_ore", 3.75),
             Map.entry("natron_crust", 1.0), Map.entry("borax_crust", 2.0), Map.entry("mirabilite_crust", 1.75),
-            Map.entry("quartz_sand", 1.0), Map.entry("diatomite", 1.0), Map.entry("asbestos_vein", 3.0));
+            Map.entry("quartz_sand", 1.0), Map.entry("diatomite", 1.0), Map.entry("asbestos_vein", 3.0),
+            Map.entry("azurite_ore", 3.75));
 
     public static final DeferredItem<OreChunkItem> ORE_CHUNK = TRTRItems.ITEMS.registerItem("ore_chunk", OreChunkItem::new);
     public static final DeferredItem<Item> LIGNITE = TRTRItems.ITEMS.registerItem("lignite", Item::new);
@@ -146,9 +147,14 @@ public final class GeologyModule {
         com.trtr.chem.FluidReactions.append(com.trtr.process.geo.GeoReactions.ALUM_HYDRATION);
         com.trtr.chem.FluidReactions.append(com.trtr.process.geo.GeoReactions.SCHEELITE_DIGESTION);
         com.trtr.chem.ReactionRegistry crucible = new com.trtr.chem.ReactionRegistry();
-        com.trtr.process.Crucible.reactions().all().forEach(crucible::register);
+        for (com.trtr.chem.Reaction reaction : com.trtr.process.Crucible.reactions().all()) {
+            crucible.register(reaction);
+            // 蓝铜矿紧跟孔雀石：先烧黑成氧化铜，再由后面的还原接手
+            if (reaction == com.trtr.chem.TRTRReactions.MALACHITE_DECOMPOSITION) crucible.register(com.trtr.process.geo.GeoReactions.AZURITE_DECOMPOSITION);
+        }
         crucible.register(com.trtr.process.geo.GeoReactions.NICKEL_REDUCTION);
         com.trtr.process.Crucible.setReactions(crucible);
+        com.trtr.process.KilnRules.registerReaction(com.trtr.process.geo.GeoReactions.AZURITE_DECOMPOSITION);
         com.trtr.process.Crucible.registerMetalPhase(com.trtr.process.geo.GeoSubstances.get("nickel"));
         com.trtr.chem.Solubility.register(com.trtr.process.geo.GeoSubstances.get("borax"), 5, 52);
     }

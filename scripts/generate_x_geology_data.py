@@ -33,6 +33,7 @@ GRADED_ORES = {
     'sphalerite_ore': ('闪锌矿', 'Sphalerite Ore'), 'smithsonite_ore': ('炉甘石', 'Smithsonite Ore'),
     'silver_ore': ('银矿', 'Silver Ore'), 'pyrolusite_ore': ('软锰矿', 'Pyrolusite Ore'),
     'chromite_ore': ('铬铁矿', 'Chromite Ore'), 'cinnabar_ore': ('朱砂矿', 'Cinnabar Ore'),
+    'azurite_ore': ('蓝铜矿', 'Azurite Ore'),  # final round: the blue half of the copper oxide zone
 }
 PLAIN_ORES = {
     'bog_iron': ('沼铁矿', 'Bog Iron'), 'gossan': ('铁帽', 'Gossan'), 'pyrite_ore': ('黄铁矿', 'Pyrite Ore'),
@@ -149,7 +150,7 @@ tag('block', 'mineable/pickaxe', ['trtr:asbestos_vein'], 'minecraft')
 tag('block', 'sand', ['trtr:quartz_sand'], 'minecraft')
 tag('item', 'sand', ['trtr:quartz_sand'], 'minecraft')
 # Ore that stains the water round it blue-green (docs/015 copper: water in the pit turns blue-green).
-tag('block', 'stains_water/copper', ['trtr:malachite_ore', 'minecraft:copper_ore', 'minecraft:deepslate_copper_ore',
+tag('block', 'stains_water/copper', ['trtr:malachite_ore', 'trtr:azurite_ore', 'minecraft:copper_ore', 'minecraft:deepslate_copper_ore',
                                      {'id': 'trtr:tennantite_ore', 'required': False}, 'trtr:chalcopyrite_ore', 'trtr:gossan'])
 tag('block', 'small_flowers', [f'trtr:{name}' for name in PLANTS], 'minecraft')
 for rock, block in ROCK_BLOCKS.items():
@@ -216,7 +217,8 @@ DEPOSITS = {
         'replace': SOIL, 'zones_from': 'surface', 'zones': [
             zone('gossan', 0, 6, ore('gossan')),
             # arsenical stretches of the oxide zone carry tennantite (docs/015, the ore of arsenical bronze, docs/012)
-            zone('oxide', 6, 20, ore('malachite_ore', 5), ore('tennantite_ore'), patch=7),
+            # azurite with the malachite: the blue carbonate, richer in copper, in pockets of its own
+            zone('oxide', 6, 20, ore('malachite_ore', 5), ore('azurite_ore', 1.5), ore('tennantite_ore'), patch=7),
             zone('supergene', 20, 35, ore('minecraft:copper_ore', grade_bias=0.25)),
             zone('primary', 35, None, ore('chalcopyrite_ore', 3), ore('pyrite_ore'))],
         'indicators': COPPER_SIGNS},
@@ -229,7 +231,7 @@ DEPOSITS = {
         'frequency': 0.15, 'host': ['diorite'],
         'shape': {'type': 'pipe', 'radius': [30, 50], 'depth': 90}, 'top': [4, 10], 'fill': 0.3, 'grade_bias': -0.9,
         'zones_from': 'surface', 'zones': [
-            zone('oxide', 0, 14, ore('malachite_ore')),
+            zone('oxide', 0, 14, ore('malachite_ore', 3), ore('azurite_ore')),
             zone('primary', 14, None, ore('chalcopyrite_ore'))],
         'indicators': {'plant': float_stones('copper_flower', 0, 0.01)}},
     'spawn_copper_outcrop': {  # placed only by the spawn correction step

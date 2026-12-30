@@ -252,7 +252,7 @@
 | id | 方程式 | 条件 | 发生地 |
 |---|---|---|---|
 | `malachite_decomposition` | `Cu2CO3(OH)2 -> 2CuO + CO2 + H2O` | ≥620 | 窑、坩埚 |
-| `azurite_decomposition` | `Cu3(CO3)2(OH)2 -> 3CuO + 2CO2 + H2O` | ≥620 | 同上 |
+| `azurite_decomposition` | `Cu3(CO3)2(OH)2 -> 3CuO + 2CO2 + H2O` | ≥620 | 同上；铜脉、斑岩铜矿氧化带的蓝铜矿（收尾轮实现） |
 | `chalcocite_roasting` | `Cu2S + 2O2 -> 2CuO + SO2` | 900～1400 | 焙烧 |
 | `chalcopyrite_roasting` | `4CuFeS2 + 13O2 -> 4CuO + 2Fe2O3 + 8SO2` | 900～1400 | 焙烧 |
 | `troilite_roasting` | `4FeS + 7O2 -> 2Fe2O3 + 4SO2` | ≥900 | 焙烧 |

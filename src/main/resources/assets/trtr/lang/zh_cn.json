@@ -2970,5 +2970,6 @@
   "tooltip.trtr.asbestos_vein": "蛇纹岩里的纤维细脉，挖开出石棉；挖的时候戴口罩",
   "block.trtr.serpentinite": "蛇纹岩",
   "substance.trtr.serpentine": "蛇纹石",
-  "substance.trtr.azurite": "蓝铜矿"
+  "substance.trtr.azurite": "蓝铜矿",
+  "block.trtr.azurite_ore": "蓝铜矿"
 }

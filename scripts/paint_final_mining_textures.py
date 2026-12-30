@@ -12,7 +12,7 @@ import re
 
 from PIL import Image
 
-from paint_geology_textures import blend, dots, noise, ranked, scatter, tiling_sheet
+from paint_geology_textures import blend, dots, host_oxidized, noise, ranked, scatter, tiling_sheet
 from paint_m2_textures import atlas, pal
 from paint_textures import BLOCK, ITEM, PREVIEW, ROOT, save
 
@@ -49,7 +49,27 @@ def asbestos_vein() -> Image.Image:
 
 
 def rocks() -> dict[str, Image.Image]:
-    return {'serpentinite': serpentinite(), 'asbestos_vein': asbestos_vein()}
+    return {'serpentinite': serpentinite(), 'asbestos_vein': asbestos_vein(), **azurite_ore()}
+
+
+# Azurite: deep blue nodules and crusts with a fleck of malachite green, on the same weathered host as smithsonite.
+AZURE = pal(_1=(150, 196, 255), _2=(64, 118, 222), _3=(38, 76, 176), _4=(26, 46, 120), _5=(18, 26, 70), g=(54, 168, 110))
+AZURITE_SHAPES = {
+    's': ('12', '34'),
+    'm': ('.12.', '1223', '2g34', '.45.'),
+    'l': ('..12..', '.11234', '112g34', '223344', '.3445.', '..55..'),
+    'x': ('...122..', '.1122334', '11223g34', '2g233445', '3233445.', '.344555.', '..455...'),
+}
+AZURITE_GRADES = {'poor': 'mmss', 'medium': 'llmss', 'rich': 'xxlmm'}
+
+
+def azurite_ore() -> dict[str, Image.Image]:
+    out = {}
+    for grade, sizes in AZURITE_GRADES.items():
+        img = host_oxidized()
+        scatter(img, AZURE, [AZURITE_SHAPES[size] for size in sizes], 911, overlap=0.12 if grade == 'rich' else 0.0)
+        out[f'azurite_ore_{grade}'] = img
+    return out
 
 
 def items() -> dict[str, Image.Image]:
