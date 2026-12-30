@@ -1,0 +1,91 @@
+package com.trtr;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+import com.trtr.showcase.Hall;
+import com.trtr.showcase.Showcase;
+import com.trtr.showcase.ShowcaseData;
+import com.trtr.showcase.Stage;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.decoration.ItemFrame;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * The exhibition world (docs/035): built whole in the test server, far from the other tests. Every block and item of
+ * the mod must be on show, no rig may fail to assemble, and after a few hundred ticks every rig must still be made of
+ * the blocks it was built of.
+ */
+@GameTestHolder(TRTR.MODID)
+@PrefixGameTestTemplate(false)
+public class ShowcaseGameTests {
+    private static final int RUN_TICKS = 300;
+
+    @GameTest(template = "empty", timeoutTicks = 4000)
+    public static void exhibitionShowsEveryBlockAndItemAndItsRigsHold(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = new BlockPos(3000, level.getHeight(Heightmap.Types.WORLD_SURFACE, 3000, 3000), 3000);
+        Showcase.Report[] done = new Showcase.Report[1];
+        helper.assertTrue(Showcase.start(level, origin, Showcase.Mode.BUILD, null, true, report -> done[0] = report), "The builder is free");
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(done[0] != null, "The exhibition is still being built"))
+                .thenExecute(() -> {
+                    helper.assertTrue(done[0].problems.isEmpty(), "Problems while building: " + done[0].problems);
+                    coverage(helper, level, origin);
+                })
+                .thenIdle(RUN_TICKS)
+                .thenExecute(() -> {
+                    List<String> changed = Showcase.audit(level);
+                    // A second run must find nothing to do: the build is idempotent.
+                    Showcase.release();
+                    helper.assertTrue(changed.isEmpty(), "Rigs that changed in " + RUN_TICKS + " ticks: " + changed);
+                })
+                .thenSucceed();
+    }
+
+    private static void coverage(GameTestHelper helper, ServerLevel level, BlockPos origin) {
+        ShowcaseData data = ShowcaseData.get(level);
+        Set<Block> placed = new HashSet<>();
+        Set<Item> framed = new HashSet<>();
+        for (Hall hall : Hall.values()) {
+            Stage stage = Showcase.stage(level, origin, hall);
+            for (int u = 0; u < stage.width; u++) {
+                for (int v = 0; v < data.galleryDepth(hall); v++) {
+                    for (int y = 0; y < 3; y++) placed.add(level.getBlockState(stage.at(u, y, v)).getBlock());
+                }
+            }
+            for (ItemFrame frame : level.getEntitiesOfClass(ItemFrame.class, stage.bounds())) framed.add(frame.getItem().getItem());
+        }
+        List<String> missing = new ArrayList<>();
+        int blocks = 0, items = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!id.getNamespace().equals(TRTR.MODID)) continue;
+            blocks++;
+            if (!placed.contains(block) || !data.exhibited().contains("block/" + id)) missing.add("block " + id);
+        }
+        for (Item item : BuiltInRegistries.ITEM) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            if (!id.getNamespace().equals(TRTR.MODID)) continue;
+            items++;
+            boolean shown = item instanceof BlockItem blockItem ? placed.contains(blockItem.getBlock()) : framed.contains(item);
+            if (!shown || !data.exhibited().contains("item/" + id)) missing.add("item " + id);
+        }
+        helper.assertTrue(missing.isEmpty(), "Registered but not exhibited: " + missing);
+        helper.assertTrue(blocks > 250 && items > 500, "The registries were walked: " + blocks + " blocks, " + items + " items");
+        org.slf4j.LoggerFactory.getLogger("Showcase").info("Showcase coverage: {} of {} blocks placed, {} of {} items shown ({} in frames)",
+                blocks, blocks, items, items, framed.size());
+    }
+}

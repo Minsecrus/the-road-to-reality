@@ -160,6 +160,7 @@ public final class ClientCheck {
     private static final JsonArray shots = new JsonArray();
     private static final JsonArray problems = new JsonArray();
     private static final JsonArray notes = new JsonArray();
+    private static final JsonObject appearances = new JsonObject();
     private static int floorY;
 
     private static Step act(String name, Action action) {
@@ -515,6 +516,9 @@ public final class ClientCheck {
                 for (BlockState state : chosen) values.add(state.getValue(property));
                 if (values.size() > 1) varying.add(property);
             }
+            JsonArray looks = new JsonArray();
+            for (BlockState state : chosen) looks.add(net.minecraft.commands.arguments.blocks.BlockStateParser.serialize(state));
+            appearances.add("trtr:" + id, looks);
             Set<String> missing = new LinkedHashSet<>();
             for (BlockState state : chosen) {
                 if (spritesMissing(shaper.getBlockModel(state), state, missingSprite)) missing.add(describe(state, varying));
@@ -526,6 +530,8 @@ public final class ClientCheck {
             }
             blockCount++;
         }
+        // Read by scripts/generate_x_showcase_data.py: the exhibition shows one cell per distinct appearance (docs/035).
+        manifest.add("appearances", appearances);
         manifest.addProperty("blocks", blockCount);
         manifest.addProperty("block_appearances", stateCount);
 

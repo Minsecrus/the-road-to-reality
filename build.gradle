@@ -68,6 +68,17 @@ neoForge {
             systemProperty 'trtr.worldgenCheck.probes', (project.findProperty('worldgenProbes') ?: 'true').toString()
             systemProperty 'trtr.worldgenCheck.timeoutMinutes', (project.findProperty('worldgenTimeoutMinutes') ?: '45').toString()
         }
+        // Headless build / update of the exhibition save (docs/035): ./gradlew buildShowcaseWorld
+        //   -PshowcaseFresh=true (start a new world; the old one is moved aside, never deleted)
+        //   -PshowcaseSoakMinutes=N (afterwards keep every plot loaded for N game minutes and report rigs that changed)
+        showcaseWorld {
+            server()
+            gameDirectory = file('run/showcase')
+            programArgument '--nogui'
+            jvmArgument '-Xmx3G'
+            systemProperty 'trtr.showcase.headless', 'true'
+            systemProperty 'trtr.showcase.soakMinutes', (project.findProperty('showcaseSoakMinutes') ?: '0').toString()
+        }
     }
 
     mods {
@@ -178,6 +189,82 @@ tasks.matching { it.name == 'runWorldgenCheck' }.configureEach {
                 new File(pack, "data/trtr/neoforge/biome_modifier/${it}.json").text = '{"type": "neoforge:none"}'
             }
         }
+    }
+}
+
+// The exhibition world (docs/035) is a long-term save: nothing here ever deletes it. run/showcase/world is where the
+// headless server works; run/saves/trtr-showcase is the copy the client (run directory: run/) lists in single player.
+// Whichever of the two was saved last is taken as the current one, updated in place by the server (only the hall plots
+// are rebuilt, and only the halls whose registered content changed), and then copied over the other.
+// eula.txt is written here because the owner of the project accepted the Minecraft EULA for headless runs.
+def showcaseWorldDir = file('run/showcase/world')
+def showcaseSaveDir = file('run/saves/trtr-showcase')
+def showcaseLocked = { File world ->
+    def lock = new File(world, 'session.lock')
+    if (!lock.exists()) return false
+    def access = new RandomAccessFile(lock, 'rw')
+    try {
+        def held = access.channel.tryLock()
+        if (held == null) return true
+        held.release()
+        return false
+    } catch (IOException | java.nio.channels.OverlappingFileLockException ignored) {
+        return true
+    } finally {
+        access.close()
+    }
+}
+tasks.matching { it.name == 'runShowcaseWorld' }.configureEach {
+    doFirst {
+        def dir = file('run/showcase')
+        dir.mkdirs()
+        if (showcaseSaveDir.exists() && showcaseLocked(showcaseSaveDir)) {
+            throw new GradleException("${showcaseSaveDir} is open in a running game: close the world first.")
+        }
+        if (project.findProperty('showcaseFresh') == 'true') {
+            def stamp = new Date().format('yyyyMMdd-HHmmss')
+            if (showcaseWorldDir.exists() && !showcaseWorldDir.renameTo(new File(dir, "world-backup-${stamp}"))) {
+                throw new GradleException("Could not move ${showcaseWorldDir} aside")
+            }
+            if (showcaseSaveDir.exists() && !showcaseSaveDir.renameTo(new File(showcaseSaveDir.parentFile, "trtr-showcase-backup-${stamp}"))) {
+                throw new GradleException("Could not move ${showcaseSaveDir} aside")
+            }
+        } else if (new File(showcaseSaveDir, 'level.dat').exists()
+                && new File(showcaseSaveDir, 'level.dat').lastModified() > new File(showcaseWorldDir, 'level.dat').lastModified()) {
+            // The owner played in the copy since the last run: that is the current world.
+            project.copy { from showcaseSaveDir; into showcaseWorldDir; exclude 'session.lock' }
+        }
+        delete new File(dir, 'logs/latest.log')
+        delete new File(dir, 'showcase-report.txt')
+        new File(dir, 'eula.txt').text = 'eula=true\n'
+        new File(dir, 'server.properties').text = [
+                'level-seed=20241229', 'level-name=world', 'level-type=minecraft\\:flat', 'generate-structures=false',
+                'gamemode=creative', 'difficulty=peaceful', 'enable-command-block=false', 'spawn-protection=0',
+                'online-mode=false', 'server-port=0', 'server-ip=127.0.0.1', 'enable-rcon=false', 'enable-query=false',
+                'max-tick-time=-1', 'sync-chunk-writes=false', 'view-distance=6', 'simulation-distance=6',
+                'spawn-monsters=false', 'spawn-animals=false', 'spawn-npcs=false', 'motd=TRTR showcase', ''].join('\n')
+    }
+    doLast {
+        def log = file('run/showcase/logs/latest.log')
+        if (!log.exists() || !log.readLines('UTF-8').any { it.contains('TRTR showcase world ready') }) {
+            throw new GradleException("The showcase server did not finish (see ${log}).")
+        }
+    }
+}
+
+tasks.register('buildShowcaseWorld') {
+    group = 'trtr'
+    description = 'Builds or updates the exhibition world headlessly and copies it to run/saves/trtr-showcase.'
+    dependsOn 'runShowcaseWorld'
+    doLast {
+        if (showcaseSaveDir.exists() && showcaseLocked(showcaseSaveDir)) {
+            throw new GradleException("${showcaseSaveDir} is open in a running game: close the world and run again.")
+        }
+        showcaseSaveDir.mkdirs()
+        project.copy { from showcaseWorldDir; into showcaseSaveDir; exclude 'session.lock' }
+        def report = file('run/showcase/showcase-report.txt')
+        if (report.exists()) println report.getText('UTF-8')
+        println "Exhibition world: ${showcaseSaveDir} (single player: 'TRTR Showcase')"
     }
 }
 

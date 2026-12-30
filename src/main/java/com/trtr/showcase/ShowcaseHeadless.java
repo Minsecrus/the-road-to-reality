@@ -1,0 +1,129 @@
+package com.trtr.showcase;
+
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.mojang.logging.LogUtils;
+import com.trtr.TRTR;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.storage.PrimaryLevelData;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import org.slf4j.Logger;
+
+/**
+ * Headless generation and upkeep of the exhibition save (Gradle task {@code buildShowcaseWorld}, docs/035). Only active
+ * with {@code -Dtrtr.showcase.headless=true} on a dedicated server: builds the exhibition in a new world, or updates
+ * the one the world already has at its remembered origin, optionally keeps the world running for a number of game
+ * minutes with every plot loaded (the soak run) and reports rigs that changed, then saves and stops the server.
+ */
+@EventBusSubscriber(modid = TRTR.MODID)
+public final class ShowcaseHeadless {
+    private static final boolean ACTIVE = Boolean.getBoolean("trtr.showcase.headless");
+    private static final int SOAK_MINUTES = Integer.getInteger("trtr.showcase.soakMinutes", 0);
+    private static final String LEVEL_NAME = "TRTR Showcase";
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static volatile int exitCode = -1;
+    private static long soakUntil = -1;
+    private static Showcase.Report built;
+    private static final List<String> lines = new ArrayList<>();
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onStarted(ServerStartedEvent event) {
+        if (!ACTIVE) return;
+        MinecraftServer server = event.getServer();
+        ServerLevel level = server.overworld();
+        ShowcaseData data = ShowcaseData.get(level);
+        boolean fresh = data.origin() == null;
+        BlockPos origin = fresh ? new BlockPos(0, level.getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0), 0) : data.origin();
+        if (fresh) {
+            // Only when the world is new: later runs keep whatever the owner has set since.
+            level.setDefaultSpawnPos(origin.offset(-5, 0, 0), -90.0F);
+            GameRules rules = server.getGameRules();
+            rules.getRule(GameRules.RULE_DAYLIGHT).set(false, server);
+            rules.getRule(GameRules.RULE_WEATHER_CYCLE).set(false, server);
+            rules.getRule(GameRules.RULE_DOMOBSPAWNING).set(false, server);
+            rules.getRule(GameRules.RULE_DO_TRADER_SPAWNING).set(false, server);
+            rules.getRule(GameRules.RULE_DO_PATROL_SPAWNING).set(false, server);
+            server.setDifficulty(Difficulty.PEACEFUL, true);
+            level.setDayTime(6000);
+            level.setWeatherParameters(1_000_000, 0, false, false);
+            allowCommands(server);
+        }
+        LOGGER.info("TRTR showcase: {} the exhibition at {}", fresh ? "building" : "updating", origin.toShortString());
+        Showcase.start(level, origin, fresh ? Showcase.Mode.BUILD : Showcase.Mode.UPDATE, null, SOAK_MINUTES > 0, report -> {
+            built = report;
+            soakUntil = level.getGameTime() + SOAK_MINUTES * 1200L;
+            if (SOAK_MINUTES > 0) server.tickRateManager().requestGameToSprint(SOAK_MINUTES * 1200);
+        });
+    }
+
+    @SubscribeEvent
+    public static void onTick(ServerTickEvent.Post event) {
+        if (!ACTIVE || built == null || exitCode >= 0) return;
+        MinecraftServer server = event.getServer();
+        ServerLevel level = server.overworld();
+        if (level.getGameTime() < soakUntil) return;
+        List<String> audit = Showcase.audit(level);
+        lines.add("halls rebuilt: " + built.rebuilt);
+        lines.add("blocks " + built.blocks + ", state samples " + built.samples + ", items " + built.items + ", rigs " + built.rigs);
+        lines.add("exhibited ids: " + ShowcaseData.get(level).exhibited().size());
+        lines.add("soak minutes: " + SOAK_MINUTES);
+        built.problems.forEach(problem -> lines.add("BUILD PROBLEM " + problem));
+        audit.forEach(problem -> lines.add("RIG CHANGED " + problem));
+        lines.forEach(line -> LOGGER.info("TRTR showcase report: {}", line));
+        try {
+            Files.write(Path.of("showcase-report.txt"), lines, StandardCharsets.UTF_8);
+        } catch (Exception error) {
+            LOGGER.warn("TRTR showcase: could not write the report", error);
+        }
+        Showcase.release();
+        exitCode = 0;
+        LOGGER.info("TRTR showcase world ready");
+        server.halt(false);
+    }
+
+    /** The save is meant to be opened in single player with the showcase commands available. */
+    private static void allowCommands(MinecraftServer server) {
+        try {
+            if (server.getWorldData() instanceof PrimaryLevelData data) {
+                Field field = PrimaryLevelData.class.getDeclaredField("settings");
+                field.setAccessible(true);
+                LevelSettings old = (LevelSettings) field.get(data);
+                field.set(data, new LevelSettings(LEVEL_NAME, GameType.CREATIVE, false, Difficulty.PEACEFUL, true, old.gameRules(),
+                        old.getDataConfiguration()));
+            }
+        } catch (ReflectiveOperationException | RuntimeException error) {
+            LOGGER.warn("TRTR showcase: could not switch commands on in level.dat", error);
+        }
+    }
+
+    /** After the save is written: end the process directly (System.exit and the server's shutdown hook wait on each other). */
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onStopped(ServerStoppedEvent event) {
+        if (!ACTIVE) return;
+        int code = exitCode < 0 ? 2 : exitCode;
+        System.out.println("TRTR showcase: exit " + code);
+        System.out.flush();
+        System.err.flush();
+        org.apache.logging.log4j.LogManager.shutdown();
+        Runtime.getRuntime().halt(code);
+    }
+
+    private ShowcaseHeadless() {}
+}

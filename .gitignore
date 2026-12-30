@@ -23,3 +23,5 @@ __pycache__/
 
 # agent worktrees
 .claude/
+build_*.log
+client_check_run*.log
