@@ -29,6 +29,7 @@ public final class DevicePorts {
         port(event, com.trtr.synthesis.SynthesisModule.PRODUCER_ENTITY.get());
         port(event, com.trtr.synthesis.SynthesisModule.RETORT_ENTITY.get());
         port(event, com.trtr.synthesis.SynthesisModule.DIGESTER_ENTITY.get());
+        port(event, com.trtr.lime.LimeModule.KILN_HEARTH_ENTITY.get());
     }
 
     private static <T extends BlockEntity & ItemPort.Device> void port(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {

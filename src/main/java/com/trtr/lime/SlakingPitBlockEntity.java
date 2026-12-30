@@ -60,6 +60,17 @@ public class SlakingPitBlockEntity extends BlockEntity {
         return true;
     }
 
+    /** 放回一份没陈伏够的石灰膏；坑满返回 false。 */
+    public boolean addFresh(long now) {
+        if (putty >= CAPACITY) {
+            return false;
+        }
+        putty++;
+        slakedAt = now;
+        setChanged();
+        return true;
+    }
+
     public boolean aged(long now) {
         return putty > 0 && LimeRules.aged(slakedAt, now);
     }

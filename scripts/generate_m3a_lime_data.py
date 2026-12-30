@@ -9,6 +9,9 @@ SAND = {'silica': 5.4, 'hematite': 0.04}
 QUARTZ = {'silica': 5.4, 'hematite': 0.003}
 POTASH_LIME = {'potassium_carbonate': 0.9, 'calcium_carbonate': 0.9}
 POTASH_ONLY = {'potassium_carbonate': 0.9}
+SODA_LIME = {'sodium_carbonate': 0.9, 'calcium_carbonate': 0.9}
+LEAD_POTASH = {'potassium_carbonate': 0.9, 'litharge': 1.35}   # SiO2 6 : K2CO3 1 : PbO 1.5
+BORAX = {'borax': 0.43875}                                     # SiO2 8 : B2O3 1.3; the borax brings its own soda
 
 
 def shapeless_with(name, ingredients, output, components, count=1):
@@ -40,6 +43,39 @@ shapeless_with('glass_batch_potash_quartz', ['minecraft:quartz', 'potash', '#trt
                {'trtr:composition': {**QUARTZ, **POTASH_LIME}})
 shapeless_with('glass_batch_limeless', ['minecraft:sand', 'potash'], 'glass_batch',
                {'trtr:composition': {**SAND, **POTASH_ONLY}})
+# Soda-lime, lead and borosilicate batches (docs/013 glass table). Soda ash: chemworks, or three barilla leached.
+shapeless_with('glass_batch_soda', ['minecraft:sand', 'soda_ash', '#trtr:glass_lime'], 'glass_batch',
+               {'trtr:composition': {**SAND, **SODA_LIME}})
+shapeless_with('glass_batch_soda_quartz', ['minecraft:quartz', 'soda_ash', '#trtr:glass_lime'], 'glass_batch',
+               {'trtr:composition': {**QUARTZ, **SODA_LIME}})
+shapeless_with('glass_batch_lead', ['minecraft:quartz', 'potash', '#trtr:glaze/lead_flux'], 'glass_batch',
+               {'trtr:composition': {**QUARTZ, **LEAD_POTASH}})
+shapeless_with('glass_batch_borosilicate', ['minecraft:quartz', '#trtr:materials/borax'], 'glass_batch',
+               {'trtr:composition': {**QUARTZ, **BORAX}})
+shapeless('soda_ash_from_barilla', ['barilla'] * 3 + ['minecraft:water_bucket'], output='soda_ash')
+# Mortar from putty that was not aged: it can be laid, and pops a few minutes later.
+shapeless('raw_lime_mortar', ['fresh_lime_putty'] + ['#minecraft:sand'] * 3, count=4)
+# The blowpipe is an iron pipe (the copper one stays for the first glass before iron).
+shapeless('blowpipe_from_iron_pipe', ['iron_pipe', 'tempered_clay'], output='blowpipe')
+# Glassware that had no use: lenses make the spyglass (the vanilla recipe is removed by LimeRecipes) and the magnifier,
+# the glass retort heads the fluid module's retort, the lamp chimney is the bulb of the incandescent lamp.
+shaped('spyglass', ['L ', 'CL'], {'L': 'glass_lens', 'C': 'minecraft:copper_ingot'}, output='minecraft:spyglass')
+write('data/trtr/recipe/magnifier.json', {'type': 'trtr:magnifier', 'category': 'misc'})
+write('data/trtr/recipe/glassmakers_soap.json', {'type': 'trtr:glassmakers_soap', 'category': 'misc'})
+shaped('retort_from_glass', ['G ', 'BB'], {'G': 'glass_retort', 'B': 'minecraft:brick'}, output='retort')
+shapeless('incandescent_lamp_from_chimney', ['lamp_chimney', 'minecraft:charcoal', 'porcelain_insulator'],
+          output='incandescent_lamp')
+# Window glass into blocks: four panes fused. Only clear glass gives the plain block the instrument recipes want.
+for pane, block in {'glass_pane': 'glass', 'green_stained_glass_pane': 'green_stained_glass',
+                    'lime_stained_glass_pane': 'lime_stained_glass', 'purple_stained_glass_pane': 'purple_stained_glass'}.items():
+    shaped(f'{block}_from_panes', ['PP', 'PP'], {'P': f'minecraft:{pane}'}, output=f'minecraft:{block}')
+    unlock(f'{block}_from_panes', f'minecraft:{pane}')
+for recipe, ingredient in {'glass_batch_soda': 'soda_ash', 'glass_batch_soda_quartz': 'soda_ash', 'glass_batch_lead': 'potash',
+                           'glass_batch_borosilicate': 'borax', 'soda_ash_from_barilla': 'barilla',
+                           'raw_lime_mortar': 'fresh_lime_putty', 'blowpipe_from_iron_pipe': 'iron_pipe',
+                           'spyglass': 'glass_lens', 'magnifier': 'glass_lens', 'glassmakers_soap': 'ore_chunk',
+                           'retort_from_glass': 'glass_retort', 'incandescent_lamp_from_chimney': 'lamp_chimney'}.items():
+    unlock(recipe, ingredient)
 shapeless_with('raw_crock_ash_glazed', ['raw_crock', 'ash_glaze'], 'raw_crock', {'trtr:glaze': 'ash'})
 shapeless_with('raw_crock_lead_glazed', ['raw_crock', 'lead_glaze'], 'raw_crock', {'trtr:glaze': 'lead'})
 shapeless_with('raw_crock_salt_glazed', ['raw_crock', '#trtr:glaze/salt'], 'raw_crock', {'trtr:glaze': 'salt'})
@@ -56,7 +92,8 @@ for recipe, ingredient in {
 # ---- item models
 ITEMS = ['quicklime', 'hydraulic_lime', 'slaked_lime', 'fresh_lime_putty', 'lime_putty', 'lime_mortar',
          'hydraulic_mortar', 'limewash', 'fireclay_ball', 'chamotte', 'grog', 'raw_refractory_brick', 'refractory_brick',
-         'wood_ash', 'potash', 'glass_batch', 'ash_glaze', 'lead_glaze']
+         'wood_ash', 'potash', 'glass_batch', 'ash_glaze', 'lead_glaze', 'raw_lime_mortar', 'barilla', 'borax',
+         'glassmakers_soap']
 for name in ITEMS:
     item_model(name)
 # Sprites that follow the stack; the values come from com.trtr.lime.WareLooks.
@@ -66,8 +103,11 @@ for name in ['raw_crock', 'crock']:
     item_looks(name, 'glaze', {0.25: f'{name}_ash_glaze', 0.5: f'{name}_lead_glaze', 0.75: f'{name}_salt_glaze'})
 item_looks('blowpipe', 'gather', {1: 'blowpipe_gather'}, parent='minecraft:item/handheld')
 
+item_model('magnifier', parent='minecraft:item/handheld')
+
 # ---- block models and states
-CUBES = ['limestone', 'marly_limestone', 'tabby', 'refractory_bricks']
+CUBES = ['limestone', 'marly_limestone', 'tabby', 'refractory_bricks', 'whitewashed_bricks', 'whitewashed_stone',
+         'whitewashed_planks']
 for name in CUBES:
     write(f'assets/trtr/models/block/{name}.json', {
         'parent': 'minecraft:block/cube_all', 'textures': {'all': f'trtr:block/{name}'}})
@@ -124,7 +164,8 @@ plain_states('slaking_pit', {'fill=0': 'slaking_pit_0', 'fill=1': 'slaking_pit',
 block_item_model('slaking_pit')
 
 # ---- loot
-for name in ['limestone', 'marly_limestone', 'tabby', 'refractory_bricks', 'slaking_pit'] + FURNACES:
+for name in ['limestone', 'marly_limestone', 'tabby', 'refractory_bricks', 'slaking_pit', 'whitewashed_bricks',
+             'whitewashed_stone', 'whitewashed_planks'] + FURNACES:
     drops_self(name)
 for name, base in MORTARED.items():  # the mortar is lost; the bricks come back
     block_loot(name, [pool(base, [{'condition': 'minecraft:survives_explosion'}])])
@@ -151,8 +192,21 @@ tag('block', 'mineable/pickaxe', ['trtr:limestone', 'trtr:marly_limestone', 'trt
                                   'trtr:mortared_bricks', 'trtr:mortared_refractory_bricks', 'trtr:kiln_hearth',
                                   'trtr:glass_furnace', 'trtr:annealing_oven', 'trtr:slaking_pit'], 'minecraft')
 tag('item', 'glass_lime', ['trtr:quicklime', 'trtr:slaked_lime', 'trtr:lime_putty', 'trtr:limestone'])
-tag('item', 'glaze/lead_flux', [])  # litharge, once the lead module exists
-tag('item', 'glaze/salt', [])       # salt, once it exists
+tag('block', 'mineable/pickaxe', ['trtr:whitewashed_bricks', 'trtr:whitewashed_stone'], 'minecraft')
+tag('block', 'mineable/axe', ['trtr:whitewashed_planks'], 'minecraft')
+tag('item', 'glaze/lead_flux', [])  # filled by the lead module's generator (trtr:litharge)
+tag('item', 'glaze/salt', ['trtr:salt'])
+tag('item', 'materials/borax', ['trtr:borax'])
+# Lime for the tanning pit (docs/013: limewash for liming hides); the life generator adds its agricultural lime.
+tag('item', 'tanning_lime', ['trtr:limewash', 'trtr:lime_putty', 'trtr:slaked_lime'])
+
+# ---- prices and the trader (docs/021): what has no crafting route
+write('data/trtr/trtr/economy/gaps_lime.json', {'values': {
+    'trtr:borax': {'0': 6.0, '8': 2.0}, 'trtr:barilla': {'0': 0.2}, 'trtr:glassmakers_soap': {'0': 0.5},
+    'trtr:magnifier': {'0': 8.0, '8': 3.0}, 'trtr:whitewashed_bricks': {'0': 1.2}, 'trtr:whitewashed_stone': {'0': 0.3},
+    'trtr:whitewashed_planks': {'0': 0.3}}})
+write('data/trtr/trtr/trader_goods/gaps_lime.json', {'goods': [
+    {'item': 'trtr:borax', 'min_level': 5, 'count': 8, 'freight': 2.0}]})
 
 # ---- worldgen: limestone and fireclay come from the lithology and deposit generator (docs/015).
 # Marly limestone has no deposit type there yet, so it keeps a small interim feature inside limestone.
@@ -175,6 +229,26 @@ t = {
  'block.trtr.refractory_bricks': ('耐火砖块', 'Refractory Bricks'),
  'block.trtr.mortared_bricks': ('砂浆砌砖', 'Mortared Bricks'),
  'block.trtr.mortared_refractory_bricks': ('砂浆砌耐火砖', 'Mortared Refractory Bricks'),
+ 'block.trtr.whitewashed_bricks': ('刷白的砖墙', 'Whitewashed Bricks'),
+ 'block.trtr.whitewashed_stone': ('刷白的石墙', 'Whitewashed Stone'),
+ 'block.trtr.whitewashed_planks': ('刷白的木板', 'Whitewashed Planks'),
+ 'item.trtr.raw_lime_mortar': ('生灰砂浆', 'Hot Lime Mortar'), 'item.trtr.barilla': ('碱灰', 'Barilla'),
+ 'item.trtr.borax': ('硼砂', 'Borax'), 'item.trtr.glassmakers_soap': ('玻璃匠的肥皂', "Glassmaker's Soap"),
+ 'item.trtr.magnifier': ('放大镜', 'Magnifier'),
+ 'glass.trtr.type.borosilicate': ('硼硅玻璃', 'borosilicate glass'), 'glass.trtr.color.purple': ('紫色', 'purple'),
+ 'message.trtr.magnifier': ('凑近了看 %s：', 'Looking closely at %s:'),
+ 'tooltip.trtr.crock_lime': ('封着生石灰 %s/%s 份，不怕雨', 'Sealed in: %s/%s quicklime, safe from the wet'),
+ 'tooltip.trtr.flint_lens': ('铅玻璃镜片：看得出多少', 'Lead-glass lens: shows how much of each'),
+ 'tooltip.trtr.raw_lime_mortar': ('没陈伏的石灰膏拌的：勾上去过几分钟就爆裂', 'Mixed from putty that was not aged: it pops a few minutes after it is laid'),
+ 'tooltip.trtr.barilla': ('盐角草烧的灰。三份加一桶水淋洗出纯碱', 'Ash of burnt saltwort. Leach three with a bucket of water for soda ash'),
+ 'tooltip.trtr.borax': ('行商带来的。和石英配成硼硅玻璃料，要极热的窑', 'Brought by traders. With quartz it makes borosilicate batch, for the hottest furnace'),
+ 'tooltip.trtr.glassmakers_soap': ('软锰矿块单独放进合成格拣出来。一份投进玻璃窑抵掉一份沙的绿色，多了发紫',
+                                   'Picked from a lump of pyrolusite ore in the crafting grid. One in the pot clears the green of one batch of sand; too much turns it purple'),
+ 'tooltip.trtr.magnifier': ('另一只手拿矿物，右键细看它的组成', 'Hold a mineral in the other hand and use to see what it is made of'),
+ 'tooltip.trtr.whitewashed_bricks': ('刷过石灰浆的墙', 'A wall brushed with limewash'),
+ 'tooltip.trtr.whitewashed_stone': ('刷过石灰浆的墙', 'A wall brushed with limewash'),
+ 'tooltip.trtr.whitewashed_planks': ('刷过石灰浆的木板', 'Planks brushed with limewash'),
+ 'substance.trtr.borax': ('硼砂', 'Borax'), 'substance.trtr.boron_trioxide': ('氧化硼', 'Boron trioxide'),
  'block.trtr.kiln_hearth': ('窑膛', 'Kiln Hearth'), 'block.trtr.glass_furnace': ('玻璃窑口', 'Glass Furnace Mouth'),
  'block.trtr.annealing_oven': ('退火窑', 'Annealing Oven'), 'block.trtr.slaking_pit': ('消化坑', 'Slaking Pit'),
  'item.trtr.quicklime': ('生石灰', 'Quicklime'), 'item.trtr.hydraulic_lime': ('水硬石灰', 'Hydraulic Lime'),
@@ -230,7 +304,8 @@ t = {
  'tooltip.trtr.refractory_bricks': ('耐温 1850 K 的炉衬', 'Furnace lining rated 1850 K'),
  'tooltip.trtr.mortared_bricks': ('砂浆硬化后不漏风，抽风不再减半', 'Once the mortar sets the wall is airtight and draught is no longer halved'),
  'tooltip.trtr.mortared_refractory_bricks': ('砂浆砌筑的耐火砖，耐温 1850 K', 'Refractory bricks laid in mortar, rated 1850 K'),
- 'tooltip.trtr.kiln_hearth': ('放在砖砌竖井的底部：井越高火越旺。右键装料加燃料，火把点火，空手取出', 'Set at the foot of a brick shaft: the taller the shaft, the hotter. Use to load ware and fuel, torch to light, empty hand to unload'),
+ 'tooltip.trtr.kiln_hearth': ('放在砖砌竖井的底部：井越高火越旺。右键装料加燃料，火把点火，空手取出。从井口一层石灰岩一层木炭扔进去，窑底不停火出灰；烧到黄白时投盐上盐釉',
+                              'Set at the foot of a brick shaft: the taller the shaft, the hotter. Use to load ware and fuel, torch to light, empty hand to unload. Throw limestone and charcoal in at the top in layers and lime is drawn at the foot without letting the fire out; throw salt into a yellow-white kiln to salt-glaze'),
  'tooltip.trtr.glass_furnace': ('砌进耐火砖窑室的壁上。右键装配合料，吹管挑料', 'Build into the wall of a refractory chamber. Use to charge batch; gather with a blowpipe'),
  'tooltip.trtr.annealing_oven': ('刚吹成的玻璃放进来缓冷一分钟', 'Let freshly blown glass cool slowly here for a minute'),
  'tooltip.trtr.slaking_pit': ('先加水，再投生石灰；静置五分钟后空手取石灰膏', 'Water first, then quicklime; take the putty with an empty hand after five minutes'),
@@ -241,7 +316,7 @@ t = {
  'tooltip.trtr.lime_putty': ('掺三份沙成砂浆', 'Mix with three parts sand for mortar'),
  'tooltip.trtr.lime_mortar': ('对着砖块右键勾缝；约十分钟硬化', 'Use on bricks to point them; sets in about ten minutes'),
  'tooltip.trtr.hydraulic_mortar': ('对着砖块右键勾缝；当场凝结', 'Use on bricks to point them; sets at once'),
- 'tooltip.trtr.limewash': ('刷墙、鞣皮脱毛、改良酸土', 'For whitewashing, liming hides and sweetening soil'),
+ 'tooltip.trtr.limewash': ('对着砖、石、木板的墙右键刷白；撒在耕地上改良酸土；鞣池里浸灰脱毛', 'Use on brick, stone or plank walls to whitewash them; on farmland to sweeten sour soil; in a tanning pit to lime hides'),
  'tooltip.trtr.fireclay_ball': ('入窑烧成熟料块', 'Fire in a kiln for chamotte'),
  'tooltip.trtr.chamotte': ('一手石锤一手熟料块，碾成熟料', 'Crush with a stone hammer for grog'),
  'tooltip.trtr.grog': ('与耐火黏土各半做耐火砖坯', 'Mix half and half with fireclay for refractory bricks'),
@@ -256,7 +331,7 @@ t = {
  'tooltip.trtr.ash_glaze': ('与缸坯合成上釉；要炻器的窑温', 'Craft with an unfired crock; needs a stoneware fire'),
  'tooltip.trtr.lead_glaze': ('与缸坯合成上釉；低温即熔', 'Craft with an unfired crock; matures in a low fire'),
  'tooltip.trtr.raw_crock': ('可先上釉再入窑', 'Glaze it before firing if you like'),
- 'tooltip.trtr.crock': ('大容量的陶缸', 'A large storage crock'),
+ 'tooltip.trtr.crock': ('密封的陶缸。蹲下右键把背包里的生石灰封进去，再右键倒出', 'A crock with a sealed lid. Sneak-use to seal the quicklime you carry into it; use again to tip it out'),
  'tooltip.trtr.glaze.ash': ('灰釉：不渗水，耐弱酸', 'Ash glaze: watertight, resists weak acids'),
  'tooltip.trtr.glaze.lead': ('铅釉：不渗水；别盛酸的食物', 'Lead glaze: watertight; keep sour food out of it'),
  'tooltip.trtr.glaze.salt': ('盐釉：不渗水，耐酸', 'Salt glaze: watertight and acid-proof'),
@@ -266,6 +341,7 @@ t = {
  'substance.trtr.potassium_carbonate': ('钾碱', 'Potash'), 'substance.trtr.sodium_carbonate': ('纯碱', 'Soda ash'),
  'substance.trtr.potassium_silicate': ('硅酸钾', 'Potassium silicate'),
  'substance.trtr.sodium_silicate': ('硅酸钠', 'Sodium silicate'),
+ 'substance.trtr.manganous_oxide': ('氧化亚锰', 'Manganous oxide'),
 }
 lang(t)
 # ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.

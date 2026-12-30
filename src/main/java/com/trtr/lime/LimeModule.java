@@ -67,6 +67,13 @@ public final class LimeModule {
     public static final DeferredBlock<MortaredBlock> MORTARED_REFRACTORY_BRICKS =
             TRTRBlocks.BLOCKS.register("mortared_refractory_bricks",
                     () -> new MortaredBlock(stone(MapColor.TERRACOTTA_YELLOW, 3.0F)));
+    /** 刷了石灰浆的墙（docs/013 石灰浆：刷墙）。 */
+    public static final DeferredBlock<Block> WHITEWASHED_BRICKS =
+            TRTRBlocks.BLOCKS.registerSimpleBlock("whitewashed_bricks", stone(MapColor.SNOW, 2.0F));
+    public static final DeferredBlock<Block> WHITEWASHED_STONE =
+            TRTRBlocks.BLOCKS.registerSimpleBlock("whitewashed_stone", stone(MapColor.SNOW, 1.5F));
+    public static final DeferredBlock<Block> WHITEWASHED_PLANKS = TRTRBlocks.BLOCKS.registerSimpleBlock("whitewashed_planks",
+            BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(2.0F, 3.0F).sound(SoundType.WOOD).ignitedByLava());
     public static final DeferredBlock<FurnaceCoreBlock> KILN_HEARTH = TRTRBlocks.BLOCKS.register("kiln_hearth",
             () -> new FurnaceCoreBlock(furnace(MapColor.COLOR_RED), FurnaceCoreBlock.mouth(5, 2, 11, 10, 4),
                     () -> LimeModule.KILN_HEARTH_ENTITY.get()));
@@ -115,6 +122,24 @@ public final class LimeModule {
             TRTRComponents.COMPONENTS.registerComponentType("glaze",
                     builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+    /** 陶缸里封着的生石灰份数。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CROCK_LIME =
+            TRTRComponents.COMPONENTS.registerComponentType("crock_lime",
+                    builder -> builder.persistent(Codec.intRange(0, CrockItem.CAPACITY)).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** 放大镜的镜片是铅玻璃。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Boolean>> FLINT_LENS =
+            TRTRComponents.COMPONENTS.registerComponentType("flint_lens",
+                    builder -> builder.persistent(Codec.BOOL).networkSynchronized(ByteBufCodecs.BOOL));
+
+    public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>,
+            net.minecraft.world.item.crafting.RecipeSerializer<LimeCraftRecipes.Magnifier>> MAGNIFIER_RECIPE =
+            com.trtr.TRTRRecipes.SERIALIZERS.register("magnifier", () ->
+                    new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(LimeCraftRecipes.Magnifier::new));
+    public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>,
+            net.minecraft.world.item.crafting.RecipeSerializer<LimeCraftRecipes.Soap>> SOAP_RECIPE =
+            com.trtr.TRTRRecipes.SERIALIZERS.register("glassmakers_soap", () ->
+                    new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(LimeCraftRecipes.Soap::new));
+
     // ---- items
     private static DeferredItem<Item> item(String name) {
         return TRTRItems.ITEMS.registerItem(name, Item::new);
@@ -133,7 +158,18 @@ public final class LimeModule {
             TRTRItems.ITEMS.registerItem("lime_mortar", properties -> new MortarItem(properties, false));
     public static final DeferredItem<MortarItem> HYDRAULIC_MORTAR =
             TRTRItems.ITEMS.registerItem("hydraulic_mortar", properties -> new MortarItem(properties, true));
-    public static final DeferredItem<Item> LIMEWASH = item("limewash");
+    public static final DeferredItem<LimewashItem> LIMEWASH = TRTRItems.ITEMS.registerItem("limewash", LimewashItem::new);
+    /** 生灰砂浆：没陈伏的石灰膏拌的，勾上去过几分钟爆裂。 */
+    public static final DeferredItem<MortarItem> RAW_LIME_MORTAR =
+            TRTRItems.ITEMS.registerItem("raw_lime_mortar", properties -> new MortarItem(properties, false, true));
+    /** 碱灰：烧盐角草得的灰，三份淋洗出一份纯碱（天然碱的早期来源）。 */
+    public static final DeferredItem<Item> BARILLA = item("barilla");
+    /** 硼砂：行商带来的（没有矿点，见 docs/034）。 */
+    public static final DeferredItem<Item> BORAX = item("borax");
+    /** 玻璃匠的肥皂：拣净的软锰矿，一份 0.5 mol MnO2。 */
+    public static final DeferredItem<Item> GLASSMAKERS_SOAP = item("glassmakers_soap");
+    public static final DeferredItem<MagnifierItem> MAGNIFIER = TRTRItems.ITEMS.registerItem("magnifier", MagnifierItem::new,
+            new Item.Properties().durability(128));
     public static final DeferredItem<Item> FIRECLAY_BALL = item("fireclay_ball");
     public static final DeferredItem<Item> CHAMOTTE = item("chamotte");
     public static final DeferredItem<Item> GROG = item("grog");
@@ -153,7 +189,11 @@ public final class LimeModule {
     public static final DeferredItem<Item> ASH_GLAZE = item("ash_glaze");
     public static final DeferredItem<Item> LEAD_GLAZE = item("lead_glaze");
     public static final DeferredItem<Item> RAW_CROCK = ware("raw_crock");
-    public static final DeferredItem<Item> CROCK = ware("crock");
+    public static final DeferredItem<CrockItem> CROCK = TRTRItems.ITEMS.registerItem("crock", CrockItem::new,
+            new Item.Properties().stacksTo(16));
+    public static final DeferredItem<BlockItem> WHITEWASHED_BRICKS_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(WHITEWASHED_BRICKS);
+    public static final DeferredItem<BlockItem> WHITEWASHED_STONE_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(WHITEWASHED_STONE);
+    public static final DeferredItem<BlockItem> WHITEWASHED_PLANKS_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(WHITEWASHED_PLANKS);
 
     public static final DeferredItem<BlockItem> LIMESTONE_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(LIMESTONE);
     public static final DeferredItem<BlockItem> MARLY_LIMESTONE_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(MARLY_LIMESTONE);
@@ -186,6 +226,10 @@ public final class LimeModule {
         if (stack.is(WOOD_ASH.get())) return LimeRules.woodAsh();
         if (stack.is(POTASH.get())) return LimeRules.potash();
         if (stack.is(GLASS_BATCH.get())) return GlassRules.potashBatch(false);
+        if (stack.is(BARILLA.get())) return Mixture.of(Heat.AMBIENT_K, com.trtr.chem.LimeChemistry.SODIUM_CARBONATE, 1.0 / 3)
+                .plus(TRTRSubstances.CALCIUM_CARBONATE, 1.2).plus(TRTRSubstances.SILICA, 0.5);
+        if (stack.is(BORAX.get())) return Mixture.of(Heat.AMBIENT_K, com.trtr.chem.LimeChemistry.BORAX, GlassRules.BATCH_BORAX_MOL);
+        if (stack.is(GLASSMAKERS_SOAP.get())) return Mixture.of(Heat.AMBIENT_K, com.trtr.chem.LimeChemistry.PYROLUSITE, GlassRules.SOAP_MOL);
         if (stack.is(Items.SAND) || stack.is(Items.RED_SAND)) {
             return Mixture.of(Heat.AMBIENT_K, TRTRSubstances.SILICA, GlassRules.BATCH_SILICA_MOL)
                     .plus(TRTRSubstances.HEMATITE, GlassRules.SAND_IRON_MOL * (stack.is(Items.RED_SAND) ? 3 : 1));
@@ -246,12 +290,53 @@ public final class LimeModule {
         }
     };
 
+    /** 陶窑规则：盐角草烧成碱灰（任何够红的火）。 */
+    private static final KilnRecipes.Rule BARILLA_RULE = new KilnRecipes.Rule() {
+        @Override public boolean accepts(ItemStack stack) {
+            return stack.is(com.trtr.geology.GeologyModule.PLANTS.get("saltwort").get().asItem());
+        }
+
+        @Override public ItemStack result(ItemStack stack, double temperatureK) {
+            return temperatureK >= 800 ? sameCount(BARILLA.get(), stack) : null;
+        }
+    };
+
+    /** 盐釉放出的氯化氢熏死窑周围这么多格里的草木（窑口正上方接了烟囱、烟道就不熏）。 */
+    public static final int SALT_FUME_RADIUS = 4;
+
+    /** 投了 salt 份盐：每份放出 1 mol 氯化氢（2NaCl + H2O + SiO2 → Na2SiO3 + 2HCl）；没有排烟则周围的草木枯死。 */
+    public static void saltFumes(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, int salt) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server) || salt <= 0) {
+            return;
+        }
+        com.trtr.fluid.Atmosphere.release(server, pos, TRTRSubstances.byId("hydrochloric_acid"), salt);
+        if (server.getBlockState(pos.above()).is(com.trtr.fluid.Atmosphere.CHIMNEY)) {
+            return;
+        }
+        int r = SALT_FUME_RADIUS;
+        for (net.minecraft.core.BlockPos at : net.minecraft.core.BlockPos.betweenClosed(pos.offset(-r, -1, -r), pos.offset(r, r, r))) {
+            net.minecraft.world.level.block.state.BlockState state = server.getBlockState(at);
+            if (state.is(net.minecraft.tags.BlockTags.FLOWERS) || state.is(net.minecraft.tags.BlockTags.SAPLINGS)
+                    || state.is(net.minecraft.tags.BlockTags.CROPS) || state.is(net.minecraft.tags.BlockTags.LEAVES)
+                    || state.is(net.minecraft.world.level.block.Blocks.SHORT_GRASS) || state.is(net.minecraft.world.level.block.Blocks.FERN)
+                    || state.is(net.minecraft.world.level.block.Blocks.TALL_GRASS)) {
+                net.minecraft.world.level.block.state.BlockState dead = net.minecraft.world.level.block.Blocks.DEAD_BUSH.defaultBlockState();
+                server.setBlock(at, !state.is(net.minecraft.tags.BlockTags.LEAVES) && dead.canSurvive(server, at) ? dead
+                        : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
+    }
+
     public static void init(IEventBus modBus) {
         // Substances are looked up by id when item components are decoded, so they must exist before any world loads.
         com.trtr.chem.LimeChemistry.all();
         KilnRecipes.register(CHAMOTTE_RULE);
         KilnRecipes.register(REFRACTORY_RULE);
         KilnRecipes.register(CROCK_RULE);
+        KilnRecipes.register(BARILLA_RULE);
+        // 石灰的去处（docs/013 石灰浆：改土）：熟石灰、石灰浆撒在耕地上 pH +1.0。
+        com.trtr.life.Soils.registerFertilizer(() -> SLAKED_LIME.get(), com.trtr.process.SoilRules.Fertilizer.LIME);
+        com.trtr.life.Soils.registerFertilizer(() -> LIMEWASH.get(), com.trtr.process.SoilRules.Fertilizer.LIME);
         Compositions.registerDefault(LimeModule::defaultComposition);
         RockHardness.registerRock(state -> state.is(LIMESTONE.get()) ? OptionalDouble.of(3.0)
                 : state.is(MARLY_LIMESTONE.get()) ? OptionalDouble.of(2.5) : OptionalDouble.empty());

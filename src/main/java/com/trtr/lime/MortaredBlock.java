@@ -32,9 +32,26 @@ public class MortaredBlock extends Block {
         return !state.getValue(CURED);
     }
 
+    /** 泡在水里：石灰砂浆要吸空气里的 CO2，水下不硬化（水硬砂浆勾缝时就凝结了）。 */
+    public static boolean wet(net.minecraft.world.level.LevelReader level, BlockPos pos) {
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+            if (level.getFluidState(pos.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) return true;
+        }
+        return false;
+    }
+
+    /** 只有生灰砂浆（没陈伏的石灰膏拌的）勾缝时才排这一刻：没消化透的生石灰粒吸潮膨胀，把灰缝崩掉，砖退回干砌。 */
+    @Override
+    protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        level.setBlock(pos, (state.is(LimeModule.MORTARED_REFRACTORY_BRICKS.get()) ? LimeModule.REFRACTORY_BRICKS.get()
+                : net.minecraft.world.level.block.Blocks.BRICKS).defaultBlockState(), 3);
+        level.playSound(null, pos, net.minecraft.sounds.SoundEvents.STONE_BREAK, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.3F);
+        Scald.at(level, pos);
+    }
+
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        if (!state.getValue(CURED) && random.nextInt(LimeRules.MORTAR_CURE_ODDS) == 0) {
+        if (!state.getValue(CURED) && !wet(level, pos) && random.nextInt(LimeRules.MORTAR_CURE_ODDS) == 0) {
             level.setBlock(pos, state.setValue(CURED, true), 3);
             com.trtr.integration.ProgressLinks.near(level, pos, "iron/mortar");
         }

@@ -31,6 +31,24 @@ public final class LimeRules {
     /** 默认随机刻速度 3 时，一个方块平均每 4096 ÷ 3 刻被抽中一次。 */
     public static final double RANDOM_TICK_INTERVAL_SECONDS = 4096.0 / 3.0 / 20.0;
 
+    // ---- 竖窑分层装料（docs/013："一层石灰岩一层木炭装料，底部出灰"）
+    /** 料柱每这么多秒下行一格，最底下那份出窑（石头）或烧掉（木炭）。 */
+    public static final int DRAW_SECONDS = 20;
+    /** 一份木炭烧得透紧跟在它后面的这么多块石头；再多的夹生，原样出来。 */
+    public static final int STONES_PER_CHARCOAL = 4;
+    /** 每格内膛高装 4 份料。 */
+    public static final int COLUMN_ENTRIES_PER_CELL = 4;
+
+    /** 料柱里这块石头烧不烧得透：离上一份木炭不超过 4 块。 */
+    public static boolean layeredWell(int stonesSinceCharcoal) {
+        return stonesSinceCharcoal < STONES_PER_CHARCOAL;
+    }
+
+    // ---- 生灰砂浆（未陈伏的石灰膏砌墙会爆裂）
+    /** 勾缝后这么多刻之内爆裂：2～5 分钟。 */
+    public static final int POP_MIN_TICKS = 2400;
+    public static final int POP_MAX_TICKS = 6000;
+
     // ---- 耐火材料
     /** 耐火砖烧成温度：正好是红砖的耐温上限。 */
     public static final double REFRACTORY_FIRING_K = 1500;

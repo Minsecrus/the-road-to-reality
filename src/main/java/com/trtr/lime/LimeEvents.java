@@ -39,7 +39,9 @@ public final class LimeEvents {
             "mortared_bricks", "mortared_refractory_bricks", "kiln_hearth", "glass_furnace", "annealing_oven", "slaking_pit",
             "quicklime", "hydraulic_lime", "slaked_lime", "fresh_lime_putty", "lime_putty", "lime_mortar", "hydraulic_mortar",
             "limewash", "fireclay_ball", "chamotte", "grog", "raw_refractory_brick", "refractory_brick", "wood_ash", "potash",
-            "glass_batch", "blowpipe", "glass_cylinder", "ash_glaze", "lead_glaze", "raw_crock", "crock");
+            "glass_batch", "blowpipe", "glass_cylinder", "ash_glaze", "lead_glaze", "raw_crock", "crock",
+            "raw_lime_mortar", "barilla", "borax", "glassmakers_soap", "magnifier", "whitewashed_bricks", "whitewashed_stone",
+            "whitewashed_planks");
 
     /** 一手石锤、一手熟料块：碾成熟料（docs/013 耐火材料）。 */
     @SubscribeEvent
@@ -108,6 +110,12 @@ public final class LimeEvents {
         LimeRules.Glaze glaze = LimeModule.glazeOf(stack);
         if (glaze != null) {
             lines.add(Component.translatable("tooltip.trtr.glaze." + glaze.key()).withStyle(ChatFormatting.AQUA));
+        }
+        if (CrockItem.lime(stack) > 0) {
+            lines.add(Component.translatable("tooltip.trtr.crock_lime", CrockItem.lime(stack), CrockItem.CAPACITY).withStyle(ChatFormatting.YELLOW));
+        }
+        if (stack.is(LimeModule.MAGNIFIER.get()) && stack.getOrDefault(LimeModule.FLINT_LENS.get(), false)) {
+            lines.add(Component.translatable("tooltip.trtr.flint_lens").withStyle(ChatFormatting.AQUA));
         }
         if (stack.is(LimeModule.BLOWPIPE.get())) {
             lines.add(Component.translatable("message.trtr.blowpipe_shape",

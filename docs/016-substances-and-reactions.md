@@ -186,6 +186,7 @@
 | methane | CH4 | 91；112 | — | 气；焦炉煤气里的燃料气，只记热值，不展开有机化学 |
 | coal_tar | C10H8 | 353；491 | 1.15 | 煤焦油；以萘计的计量替身 |
 | alum | KAl(SO4)2(H2O)12 | 365 | 1.76 | 明矾；溶解度随温度变化极大（018） |
+| borax | Na2B4O7 | 1016 | 2.37 | 硼砂（无水）；硼硅玻璃的硼源 |
 
 ## 反应
 
@@ -223,6 +224,10 @@
 | `soda_glass` | `Na2CO3 + SiO2 -> Na2SiO3 + CO2` | ≥1100 | 玻璃窑 |
 | `potash_glass` | `K2CO3 + SiO2 -> K2SiO3 + CO2` | ≥1100 | 玻璃窑 |
 | `clinker` | `3CaO + SiO2 -> Ca3SiO5` | ≥1700 | 水泥窑 |
+| `lime_dehydration` | `Ca(OH)2 -> CaO + H2O` | ≥853 | 玻璃窑：熟石灰入窑先脱水 |
+| `borax_glass` | `Na2B4O7 + SiO2 -> Na2SiO3 + 2B2O3` | ≥1100 | 玻璃窑：硼硅玻璃 |
+| `pyrolusite_decomposition` | `2MnO2 -> 2MnO + O2` | ≥808 | 玻璃窑：软锰矿脱色 |
+| `salt_glazing` | `2NaCl + H2O + SiO2 -> Na2SiO3 + 2HCl` | ≥1500 | 窑膛：盐釉，放出氯化氢 |
 
 ### 铜
 
