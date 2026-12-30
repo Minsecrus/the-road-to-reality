@@ -33,6 +33,7 @@
 | silver | Ag | 1235 | 2435 | 10.49 | |
 | gold | Au | 1337 | 3243 | 19.3 | |
 | mercury | Hg | 234 | 630 | 13.53 | 常温液态 |
+| selenium | Se | 494 | 958 | 4.81 | 红硒 |
 | arsenic | As | — | 887 | 5.73 | 升华 |
 | antimony | Sb | 904 | 1860 | 6.70 | |
 | nickel | Ni | 1728 | 3003 | 8.90 | |
@@ -84,6 +85,7 @@
 | manganous_oxide | MnO | 2218 | — | 5.43 | |
 | chromia | Cr2O3 | 2708 | — | 5.22 | |
 | tungsten_trioxide | WO3 | 1746 | — | 7.16 | |
+| selenium_dioxide | SeO2 | — | 588 | 3.95 | 升华；易溶于水 |
 | molybdenum_trioxide | MoO3 | 1068 | 1428 | 4.69 | 高温升华 |
 | nickel_oxide | NiO | 2228 | — | 6.67 | |
 | phosphorus_pentoxide | P2O5 | 613 | 633 | 2.39 | |
@@ -103,6 +105,7 @@
 | troilite | FeS | 1467 | 4.84 | |
 | pyrite | FeS2 | — | 5.0 | 黄铁矿；820 K 分解 |
 | galena | PbS | 1391 | 7.6 | |
+| copper_selenide | Cu2Se | 1386 | 6.84 | 硫化铜矿里的硒；跟着粗铜进阳极泥 |
 | molybdenite | MoS2 | — | 4.8 | 辉钼矿；斑岩铜矿深部 |
 | sphalerite | ZnS | 1973 | 4.1 | |
 | cinnabar | HgS | — | 8.1 | 853 K 升华 |
@@ -349,6 +352,8 @@
 | `molybdenite_roasting` | `2MoS2 + 7O2 -> 2MoO3 + 4SO2` | 800～1400 | 陶窑、多膛炉 |
 | `molybdenum_reduction` | `MoO3 + 3H2 -> Mo + 3H2O` | ≥1100 | 管式炉 |
 | `ammonium_molybdate_formation` | `MoO3 + 2NH3 + H2O -> (NH4)2MoO4` | 溶液 | 三氧化钼溶进氨水 |
+| `selenide_roasting` | `Cu2Se + 2O2 -> 2CuO + SeO2` | ≥700 | 电阻炉处理阳极泥；SeO2 收进相邻的水 |
+| `selenium_precipitation` | `SeO2 + 2SO2 + 2H2O -> Se + 2H2SO4` | 溶液 | 二氧化硫水沉出红硒 |
 | `thermite_iron` | `Fe2O3 + 2Al -> 2Fe + Al2O3` | 引燃 | 铝热焊 |
 | `thermite_chromium` | `Cr2O3 + 2Al -> 2Cr + Al2O3` | 引燃 | 无碳铬 |
 | `thermite_manganese` | `3MnO2 + 4Al -> 3Mn + 2Al2O3` | 引燃 | 无碳锰 |

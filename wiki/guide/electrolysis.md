@@ -24,7 +24,7 @@ icon: trtr:hall_heroult_cell
 3. 通电。阴极上攒够 10 mol 就能空手取出一锭电解铜，纯度 99.95%，拉成导线和纯铜一样好。
 4. 粗铜里的银、金、铂落成 <Item id="trtr:anode_slime" />，一起取出来。铁留在溶液里。
 
-阳极泥放进 <Item id="trtr:resistance_furnace" />，空手右键开机（默认 1350 K），烧一阵就分出银、金和一点铂。
+阳极泥放进 <Item id="trtr:resistance_furnace" />，空手右键开机（默认 1350 K），烧一阵就分出银、金和一点铂；旁边放一缸水，还能收住硒。
 
 <Recipe id="trtr:resistance_furnace" />
 

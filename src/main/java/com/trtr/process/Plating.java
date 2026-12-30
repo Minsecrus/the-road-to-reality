@@ -116,6 +116,18 @@ public final class Plating {
     /** 阳极泥处理的产物。 */
     public record Parted(double silver, double gold, double platinum, Mixture residue) {}
 
+    /** 同一次焙烧里硒烧成二氧化硒升华：residue 是烧过的渣，gas 是跑出来的硒。 */
+    public record Roasted(Mixture residue, Mixture gas) {}
+
+    public static Roasted burnSelenium(Mixture residue, double temperatureK) {
+        double selenide = residue.amountOf(com.trtr.chem.RareMetals.COPPER_SELENIDE);
+        if (selenide <= 1e-9) return new Roasted(residue, Mixture.empty(Heat.AMBIENT_K));
+        Mixture burnt = com.trtr.chem.RareMetals.SELENIDE_ROASTING
+                .solve(residue.plus(com.trtr.chem.TRTRSubstances.OXYGEN, 2 * selenide).atTemperature(temperatureK)).output();
+        return new Roasted(burnt.filter(s -> !s.equals(com.trtr.chem.RareMetals.SELENIUM_DIOXIDE)).atTemperature(Heat.AMBIENT_K),
+                burnt.filter(com.trtr.chem.RareMetals.SELENIUM_DIOXIDE::equals).atTemperature(Heat.AMBIENT_K));
+    }
+
     /** 焙烧、熔炼、分金：从阳极泥里收回银和金，铂是稀有的副产。贱金属和夹杂成渣。 */
     public static Parted partSlime(Mixture slime) {
         double silver = slime.amountOf(SILVER) * SILVER_RECOVERY;

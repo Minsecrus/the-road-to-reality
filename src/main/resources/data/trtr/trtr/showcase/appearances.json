@@ -1880,6 +1880,9 @@
   "trtr:mirabilite_crust": [
     "trtr:mirabilite_crust"
   ],
+  "trtr:molybdenite_ore": [
+    "trtr:molybdenite_ore"
+  ],
   "trtr:mooring_post": [
     "trtr:mooring_post"
   ],
@@ -2495,6 +2498,14 @@
     "trtr:screw_pump[facing=west,running=false]",
     "trtr:screw_pump[facing=east,running=true]",
     "trtr:screw_pump[facing=east,running=false]"
+  ],
+  "trtr:selenium_cell": [
+    "trtr:selenium_cell[facing=north,power=0]",
+    "trtr:selenium_cell[facing=east,power=0]",
+    "trtr:selenium_cell[facing=south,power=0]",
+    "trtr:selenium_cell[facing=west,power=0]",
+    "trtr:selenium_cell[facing=up,power=0]",
+    "trtr:selenium_cell[facing=down,power=0]"
   ],
   "trtr:serpentinite": [
     "trtr:serpentinite"

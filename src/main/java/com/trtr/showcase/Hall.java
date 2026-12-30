@@ -10,7 +10,7 @@ public enum Hall {
     STONE, FIRE("core"), BRONZE("bronze"), ROCKBREAK("rockbreak"), LIME("lime"), FORGE("forge"), BLOOMERY("bloomery"),
     LEADSILVER("leadsilver"), POWER("power"), DRESSING("dressing"), MINEWORKS("mineworks"), FLUID("fluid"), LIFE("life"),
     GEOLOGY("geology"), IRONWORKS("ironworks"), CHEMWORKS("chemworks", "latechem"), ELECTRIC("electric"),
-    SYNTHESIS("synthesis"), ENVIRONMENT("environment"), SETTLER("settler", "civ"), KNOWLEDGE("knowledge"),
+    SYNTHESIS("synthesis", "raremetals"), ENVIRONMENT("environment"), SETTLER("settler", "civ"), KNOWLEDGE("knowledge"),
     /** Whatever belongs to a module no hall claims: content added after this layout was written. */
     ANNEX;
 

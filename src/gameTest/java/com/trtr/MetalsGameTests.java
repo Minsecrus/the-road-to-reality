@@ -193,6 +193,21 @@ public class MetalsGameTests {
                 .plusAll(reduce(helper, player, new BlockPos(6, 2, 5), roasted.copy()).filter(RareMetals.MOLYBDENUM::equals));
         helper.assertTrue(AlloySteel.resistsHydrogen(steel) && !AlloySteel.resistsHydrogen(steel.plus(RareMetals.MOLYBDENUM, -molybdenum)),
                 "Chromium-molybdenum steel stands hot hydrogen; without the molybdenum it does not: " + steel);
+
+        // Selenium: from the slime under a copper cell, through a vat of water, to a cell that sees a lamp.
+        BlockPos roasterPos = new BlockPos(1, 1, 6);
+        ElectricFurnaceBlockEntity roaster = place(helper, roasterPos, ElectricModule.RESISTANCE_FURNACE.get());
+        VesselBlockEntity trap = vat(helper, new BlockPos(2, 1, 6), Solution.water(500));
+        use(helper, player, roasterPos, Compositions.with(ElectricModule.ANODE_SLIME.get(),
+                Mixture.of(Heat.AMBIENT_K, ElectricSubstances.SILVER, 0.2).plus(RareMetals.COPPER_SELENIDE, 0.3)));
+        roaster.setOn(true);
+        roaster.supply(1);
+        for (int i = 0; i < 150; i++) roaster.stepSecond();
+        trap.stepSecond();
+        helper.assertTrue(near(trap.solution().solutes().amountOf(RareMetals.SELENIUM_DIOXIDE), 0.3), "The water holds the selenium: " + trap.solution());
+        trap.fill(Solution.of(500, TRTRSubstances.SULFUR_DIOXIDE, 0.7));
+        for (int i = 0; i < 5; i++) trap.stepSecond();
+        helper.assertTrue(near(solids(trap).amountOf(RareMetals.SELENIUM), 0.3), "Red selenium: " + trap.solution());
         helper.succeed();
     }
 

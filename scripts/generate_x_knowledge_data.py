@@ -360,7 +360,7 @@ ELEMENTS = {
     'cl': ('氯', 'chlorine'), 'k': ('钾', 'potassium'), 'ca': ('钙', 'calcium'), 'ti': ('钛', 'titanium'),
     'v': ('钒', 'vanadium'), 'cr': ('铬', 'chromium'), 'mn': ('锰', 'manganese'), 'fe': ('铁', 'iron'),
     'co': ('钴', 'cobalt'), 'ni': ('镍', 'nickel'), 'cu': ('铜', 'copper'), 'zn': ('锌', 'zinc'), 'as': ('砷', 'arsenic'),
-    'br': ('溴', 'bromine'), 'mo': ('钼', 'molybdenum'), 'ag': ('银', 'silver'), 'sn': ('锡', 'tin'), 'sb': ('锑', 'antimony'), 'i': ('碘', 'iodine'),
+    'br': ('溴', 'bromine'), 'mo': ('钼', 'molybdenum'), 'se': ('硒', 'selenium'), 'ag': ('银', 'silver'), 'sn': ('锡', 'tin'), 'sb': ('锑', 'antimony'), 'i': ('碘', 'iodine'),
     'ba': ('钡', 'barium'), 'w': ('钨', 'tungsten'), 'pt': ('铂', 'platinum'), 'au': ('金', 'gold'),
     'hg': ('汞', 'mercury'), 'pb': ('铅', 'lead'), 'bi': ('铋', 'bismuth'), 'u': ('铀', 'uranium')}
 for symbol, names in ELEMENTS.items():

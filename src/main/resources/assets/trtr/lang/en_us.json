@@ -3313,5 +3313,16 @@
   "item.trtr.ferroalloy.mo": "Ferromolybdenum",
   "reaction.trtr.molybdenite_roasting": "Molybdenite roasted to a pale oxide",
   "reaction.trtr.molybdenum_reduction": "Hydrogen turned the oxide to grey powder",
-  "reaction.trtr.ammonium_molybdate_formation": "The oxide dissolved in ammonia water"
+  "reaction.trtr.ammonium_molybdate_formation": "The oxide dissolved in ammonia water",
+  "glass.trtr.color.red": "ruby red",
+  "element.trtr.se": "selenium",
+  "substance.trtr.copper_selenide": "Copper selenide",
+  "substance.trtr.selenium_dioxide": "Selenium dioxide",
+  "substance.trtr.selenium": "Selenium",
+  "item.trtr.selenium": "Selenium",
+  "block.trtr.selenium_cell": "Selenium Cell",
+  "tooltip.trtr.selenium": "Makes a photocell; dropped in the glass pot it turns the glass ruby red",
+  "tooltip.trtr.selenium_cell": "Reads the light in front of it, lamps included: the brighter, the stronger the redstone",
+  "reaction.trtr.selenide_roasting": "Roasting the slime gave a white smoke that stank of horseradish",
+  "reaction.trtr.selenium_precipitation": "Sulfur dioxide brought red selenium out of the water"
 }

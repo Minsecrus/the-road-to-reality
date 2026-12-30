@@ -46,6 +46,7 @@ public final class GeoSubstances {
             Map.entry("wolframite", new Def("FeWO4", NA, NA, 0x3a3030, 7.4)),
             // docs/034：后补的矿物。与别的模块同名的（冰晶石、盐类）数值相同，谁先用到谁登记。
             Map.entry("alunite", new Def("KAl3(SO4)2(OH)6", NA, NA, 0xe8dcd0, 2.75)),
+            Map.entry("copper_selenide", new Def("Cu2Se", 1386, NA, 0x3c3a4a, 6.84)),
             Map.entry("molybdenite", new Def("MoS2", NA, NA, 0x8a94a8, 4.8)),
             Map.entry("scheelite", new Def("CaWO4", 1893, NA, 0xe8e0b8, 6.1)),
             Map.entry("garnierite", new Def("Ni3Si2O5(OH)4", NA, NA, 0x6fae5a, 3.2)),

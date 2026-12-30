@@ -38,16 +38,6 @@
       "from": 14,
       "ores": [
         {
-          "block": "trtr:chalcopyrite_ore"
-        }
-      ],
-      "to": 40
-    },
-    {
-      "name": "core",
-      "from": 40,
-      "ores": [
-        {
           "block": "trtr:chalcopyrite_ore",
           "weight": 5
         },

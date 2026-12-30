@@ -40,7 +40,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 电炉（docs/014 M4c 电热与电弧），跑在通用炉窑模型上：电是一种每秒烧一份的"燃料"，设定温度就是炉温上限。
  *
  * <pre>
- * 电阻炉  设定 400～1500 K，设多少保持多少。处理阳极泥（≥1300 K：银、金、少量铂）；
+ * 电阻炉  设定 400～1500 K，设多少保持多少。处理阳极泥（≥1300 K：银、金、少量铂，硒进相邻有水的容器）；
  *         装的全是生电极时改作石墨化炉，20 kW、2800 K，保持 60 秒成石墨电极
  * 电弧炉  要石墨电极（一根烧 10 分钟）；设定 1500～3300 K；炉料按成分装入，
  *         铬、锰、镍、铁的矿和磷灰石在里面被碳还原，炭给够了硅石也还原（硅铁）；CO 排到空气里，
@@ -225,7 +225,15 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             addMetal(ElectricSubstances.SILVER, parted.silver());
             addMetal(ElectricSubstances.GOLD, parted.gold());
             addMetal(ElectricSubstances.PLATINUM, parted.platinum());
-            if (!parted.residue().isEmpty()) outputs.add(Compositions.with(TRTRItems.SLAG.get(), parted.residue()));
+            Plating.Roasted roasted = Plating.burnSelenium(parted.residue(), temperature());
+            if (!roasted.residue().isEmpty()) outputs.add(Compositions.with(TRTRItems.SLAG.get(), roasted.residue()));
+            // The selenium leaves as its oxide: a vessel of water beside the furnace takes it up.
+            VesselBlockEntity trap = roasted.gas().isEmpty() ? null : waterNearby();
+            if (trap != null) {
+                trap.addSolids(roasted.gas());
+            } else if (!roasted.gas().isEmpty() && level instanceof ServerLevel server) {
+                Atmosphere.release(server, worldPosition, roasted.gas());
+            }
             stack.shrink(1);
             if (stack.isEmpty()) inputs.remove(i);
             break;
@@ -236,7 +244,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         if (mol >= 0.001) outputs.add(ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, metal, mol)));
     }
 
-    /** 相邻的、装着水的流体容器：磷蒸气通进水里冷凝。 */
+    /** 相邻的、装着水的流体容器：磷蒸气、二氧化硒通进水里收住。 */
     private VesselBlockEntity waterNearby() {
         for (Direction side : Direction.values()) {
             if (level.getBlockEntity(worldPosition.relative(side)) instanceof VesselBlockEntity vessel

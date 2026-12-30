@@ -232,8 +232,7 @@ DEPOSITS = {
         'shape': {'type': 'pipe', 'radius': [30, 50], 'depth': 90}, 'top': [4, 10], 'fill': 0.3, 'grade_bias': -0.9,
         'zones_from': 'surface', 'zones': [
             zone('oxide', 0, 14, ore('malachite_ore', 3), ore('azurite_ore')),
-            zone('primary', 14, 40, ore('chalcopyrite_ore')),
-            zone('core', 40, None, ore('chalcopyrite_ore', 5), ore('molybdenite_ore'))],
+            zone('primary', 14, None, ore('chalcopyrite_ore', 5), ore('molybdenite_ore'))],
         'indicators': {'plant': float_stones('copper_flower', 0, 0.01)}},
     'spawn_copper_outcrop': {  # placed only by the spawn correction step
         'frequency': 0,

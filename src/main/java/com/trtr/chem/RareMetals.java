@@ -12,6 +12,7 @@ import java.util.List;
  * <pre>
  * 黑钨矿湿法  热碱液溶出钨酸钠，加盐酸沉出黄色的钨酸，入窑烧成 WO3，管式炉通氢还原
  * 钼          辉钼矿焙烧成 MoO3，管式炉通氢还原成钼粉；MoO3 溶进氨水得钼酸铵，是验磷的试剂
+ * 硒          铜矿里的硒跟着粗铜走，电解时落进阳极泥；焙烧成二氧化硒，收进水里，通二氧化硫沉出红硒
  * </pre>
  */
 public final class RareMetals {
@@ -61,8 +62,22 @@ public final class RareMetals {
     public static final Reaction MOLYBDATE_FORMATION = Reaction.of("ammonium_molybdate_formation").condition(window(273, 373))
             .reactant(MOLYBDENUM_TRIOXIDE, 1).reactant(AMMONIA, 2).reactant(WATER, 1).product(AMMONIUM_MOLYBDATE, 1).build();
 
+    // —— 硒 ——
+    /** 硫化铜矿里替了硫的硒；熔在粗铜里，不溶于电解液，成阳极泥。 */
+    public static final Substance COPPER_SELENIDE = s("copper_selenide", "Cu2Se", 1386, NA, 0x3c3a4a, 6.84);
+    public static final Substance SELENIUM_DIOXIDE = s("selenium_dioxide", "SeO2", NA, 588, 0xf4f4f0, 3.95);
+    public static final Substance SELENIUM = s("selenium", "Se", 494, 958, 0x9a3f38, 4.81);
+
+    /** Cu2Se + 2O2 → 2CuO + SeO2（气）。 */
+    public static final Reaction SELENIDE_ROASTING = Reaction.of("selenide_roasting").condition(window(700, MAX))
+            .reactant(COPPER_SELENIDE, 1).reactant(OXYGEN, 2).product(COPPER_OXIDE, 2).product(SELENIUM_DIOXIDE, 1).build();
+    /** SeO2 + 2SO2 + 2H2O → Se + 2H2SO4。 */
+    public static final Reaction SELENIUM_PRECIPITATION = Reaction.of("selenium_precipitation").condition(window(273, 373))
+            .reactant(SELENIUM_DIOXIDE, 1).reactant(SULFUR_DIOXIDE, 2).reactant(WATER, 2)
+            .product(SELENIUM, 1).product(SULFURIC_ACID, 2).build();
+
     public static List<Reaction> all() {
-        return List.of(MOLYBDENITE_ROASTING, MOLYBDENUM_REDUCTION, MOLYBDATE_FORMATION, WOLFRAMITE_DIGESTION, TUNGSTIC_PRECIPITATION, TUNGSTIC_CALCINATION);
+        return List.of(SELENIDE_ROASTING, SELENIUM_PRECIPITATION, MOLYBDENITE_ROASTING, MOLYBDENUM_REDUCTION, MOLYBDATE_FORMATION, WOLFRAMITE_DIGESTION, TUNGSTIC_PRECIPITATION, TUNGSTIC_CALCINATION);
     }
 
     private RareMetals() {}

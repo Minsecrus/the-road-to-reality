@@ -3313,5 +3313,16 @@
   "item.trtr.ferroalloy.mo": "钼铁",
   "reaction.trtr.molybdenite_roasting": "辉钼矿焙成了黄白的氧化钼",
   "reaction.trtr.molybdenum_reduction": "氢气把氧化钼变成了灰粉",
-  "reaction.trtr.ammonium_molybdate_formation": "三氧化钼溶进了氨水"
+  "reaction.trtr.ammonium_molybdate_formation": "三氧化钼溶进了氨水",
+  "glass.trtr.color.red": "红色",
+  "element.trtr.se": "硒",
+  "substance.trtr.copper_selenide": "硒化亚铜",
+  "substance.trtr.selenium_dioxide": "二氧化硒",
+  "substance.trtr.selenium": "硒",
+  "item.trtr.selenium": "硒",
+  "block.trtr.selenium_cell": "硒光电池",
+  "tooltip.trtr.selenium": "做光电池；丢进熔玻璃的窑，出红玻璃",
+  "tooltip.trtr.selenium_cell": "读正面的光，灯光也算；有多亮，红石就有多强",
+  "reaction.trtr.selenide_roasting": "烧阳极泥时冒出一股烂萝卜味的白烟",
+  "reaction.trtr.selenium_precipitation": "二氧化硫让水里沉出了红色的硒"
 }

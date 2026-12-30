@@ -67,7 +67,8 @@ shapeless('incandescent_lamp_from_chimney', ['lamp_chimney', 'minecraft:charcoal
           output='incandescent_lamp')
 # Window glass into blocks: four panes fused. Only clear glass gives the plain block the instrument recipes want.
 for pane, block in {'glass_pane': 'glass', 'green_stained_glass_pane': 'green_stained_glass',
-                    'lime_stained_glass_pane': 'lime_stained_glass', 'purple_stained_glass_pane': 'purple_stained_glass'}.items():
+                    'lime_stained_glass_pane': 'lime_stained_glass', 'purple_stained_glass_pane': 'purple_stained_glass',
+                    'red_stained_glass_pane': 'red_stained_glass'}.items():
     shaped(f'{block}_from_panes', ['PP', 'PP'], {'P': f'minecraft:{pane}'}, output=f'minecraft:{block}')
     unlock(f'{block}_from_panes', f'minecraft:{pane}')
 for recipe, ingredient in {'glass_batch_soda': 'soda_ash', 'glass_batch_soda_quartz': 'soda_ash', 'glass_batch_lead': 'potash',
@@ -235,7 +236,7 @@ t = {
  'item.trtr.raw_lime_mortar': ('生灰砂浆', 'Hot Lime Mortar'), 'item.trtr.barilla': ('碱灰', 'Barilla'),
  'item.trtr.borax': ('硼砂', 'Borax'), 'item.trtr.glassmakers_soap': ('玻璃匠的肥皂', "Glassmaker's Soap"),
  'item.trtr.magnifier': ('放大镜', 'Magnifier'),
- 'glass.trtr.type.borosilicate': ('硼硅玻璃', 'borosilicate glass'), 'glass.trtr.color.purple': ('紫色', 'purple'),
+ 'glass.trtr.type.borosilicate': ('硼硅玻璃', 'borosilicate glass'), 'glass.trtr.color.purple': ('紫色', 'purple'), 'glass.trtr.color.red': ('红色', 'ruby red'),
  'message.trtr.magnifier': ('凑近了看 %s：', 'Looking closely at %s:'),
  'tooltip.trtr.crock_lime': ('封着生石灰 %s/%s 份，不怕雨', 'Sealed in: %s/%s quicklime, safe from the wet'),
  'tooltip.trtr.flint_lens': ('铅玻璃镜片：看得出多少', 'Lead-glass lens: shows how much of each'),
