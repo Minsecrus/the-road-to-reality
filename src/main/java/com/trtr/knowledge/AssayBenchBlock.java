@@ -63,6 +63,17 @@ public class AssayBenchBlock extends FacingBlock {
         return Result.ASSAYED;
     }
 
+    /** 分项化验：另一只手拿着那一项的试剂，用掉一份，只报那一种元素。不标记样品，也不出化验单。 */
+    private static boolean itemised(ServerPlayer player, ItemStack sample, ItemStack reagent) {
+        LabReadings.Test test = LabReadings.Test.of(reagent);
+        if (test == null || Compositions.of(sample).isEmpty()) return false;
+        InstrumentItem.Reading reading = LabReadings.itemised(test, sample);
+        reagent.consume(1, player);
+        player.displayClientMessage(reading.text(), true);
+        Notebook.reading(player, "assay_bench", reading.key(), reading.args().toArray(String[]::new));
+        return true;
+    }
+
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
@@ -70,6 +81,10 @@ public class AssayBenchBlock extends FacingBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (player instanceof ServerPlayer server) {
+            if (hand == InteractionHand.MAIN_HAND && itemised(server, stack, player.getOffhandItem())) {
+                level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.4F, 1.5F);
+                return ItemInteractionResult.CONSUME;
+            }
             Result result = assay(server, stack);
             if (result == Result.ASSAYED) {
                 level.playSound(null, pos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 0.6F, 1.2F);

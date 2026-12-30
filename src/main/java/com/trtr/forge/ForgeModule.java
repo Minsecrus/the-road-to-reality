@@ -21,7 +21,6 @@ import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.SimpleTier;
@@ -63,7 +62,7 @@ public final class ForgeModule {
     public static final DeferredBlock<ForgeHearthBlock> FORGE_HEARTH = TRTRBlocks.BLOCKS.register("forge_hearth",
             () -> new ForgeHearthBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .strength(2.0F).sound(SoundType.STONE).noOcclusion()
-                    .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0)));
+                    .lightLevel(com.trtr.block.FireGlow::light)));
     public static final DeferredBlock<ForgeAnvilBlock> STONE_ANVIL = TRTRBlocks.BLOCKS.register("stone_anvil",
             () -> new ForgeAnvilBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                     .strength(1.5F).sound(SoundType.STONE).noOcclusion(), true));

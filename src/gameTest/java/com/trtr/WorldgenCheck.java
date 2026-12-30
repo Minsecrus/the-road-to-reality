@@ -326,7 +326,7 @@ public final class WorldgenCheck {
             oreLike.add("minecraft:raw_gold_block");
             for (RockType rock : new RockType[] {RockType.SANDSTONE, RockType.RED_SANDSTONE, RockType.SHALE, RockType.CONGLOMERATE,
                     RockType.LIMESTONE, RockType.DOLOMITE, RockType.GRANITE, RockType.DIORITE, RockType.GABBRO, RockType.ANDESITE,
-                    RockType.BASALT, RockType.TUFF, RockType.SLATE, RockType.SCHIST, RockType.QUARTZITE, RockType.MARBLE}) {
+                    RockType.BASALT, RockType.TUFF, RockType.SLATE, RockType.SCHIST, RockType.QUARTZITE, RockType.MARBLE, RockType.SERPENTINITE}) {
                 BlockState state = world.rockState(rock);
                 if (state != null) provinceRocks.add(state.getBlock());
             }

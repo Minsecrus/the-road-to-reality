@@ -103,7 +103,7 @@ public final class ChemWorksModule {
     public static final DeferredBlock<com.trtr.lime.FurnaceCoreBlock> SULFUR_BURNER = block("sulfur_burner",
             () -> new SulfurBurnerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED)
                     .strength(2.0F).sound(SoundType.STONE).noOcclusion()
-                    .lightLevel(state -> state.getValue(com.trtr.lime.FurnaceCoreBlock.LIT) ? 13 : 0),
+                    .lightLevel(com.trtr.block.FireGlow::light),
                     () -> ChemWorksModule.SULFUR_BURNER_ENTITY.get()));
     public static final DeferredBlock<DeviceBlock> LEAD_CHAMBER = block("lead_chamber", () -> new FacingDeviceBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion(),

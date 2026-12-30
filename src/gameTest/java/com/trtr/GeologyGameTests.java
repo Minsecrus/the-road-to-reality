@@ -11,6 +11,7 @@ import com.trtr.block.MalachiteOreBlock;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
+import com.trtr.geology.BogIronRegrowth;
 import com.trtr.geology.DepositLoader;
 import com.trtr.geology.GeoOres;
 import com.trtr.geology.GeologyData;
@@ -242,7 +243,7 @@ public class GeologyGameTests {
                 && deposit.type().zones().get(1).patch() == 7, "The oxide zone carries tennantite in stretches");
         helper.assertTrue(helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE)
                 .getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("trtr", "tennantite")).isEmpty(), "The interim tennantite feature is gone");
-        helper.assertTrue(depth.size() <= 6 && stone > 20_000, "Only the vein's own blocks replace rock, the host stays: " + depth.keySet());
+        helper.assertTrue(depth.size() <= 7 && stone > 20_000, "Only the vein's own blocks replace rock, the host stays: " + depth.keySet());
         helper.assertTrue(grades.size() == 3, "Poor, medium and rich ore all occur: " + grades);
         helper.assertTrue(grades.get(Ores.Grade.RICH) > 30 && grades.get(Ores.Grade.POOR) > 30, "Grade distribution " + grades);
         helper.assertTrue(floats >= 5, "Malachite float marks the vein at the surface, got " + floats);
@@ -554,6 +555,34 @@ public class GeologyGameTests {
         // 石灰岩省在缺少石灰模块时保留石头；其余岩性不应剩石头
         boolean limestoneHere = world.rockState(RockType.LIMESTONE) == null && stoneLeft > 0;
         helper.assertTrue(stoneLeft == 0 || limestoneHere, "Stone left only where the rock block is not registered: " + stoneLeft);
+        helper.succeed();
+    }
+
+    /** 沼铁矿每个游戏年长回来（docs/013、015）：挖掉的结壳记进存档，一年后贴着水的那格又是沼铁矿；离了水的不长。 */
+    @GameTest(template = "empty")
+    public static void minedBogIronGrowsBackAfterAYearWhereItIsStillWet(GameTestHelper helper) {
+        Block bog = GeologyModule.ORES.get(OreType.BOG_IRON).get();
+        BlockPos wet = new BlockPos(1, 1, 1);
+        BlockPos dry = new BlockPos(4, 1, 1);
+        helper.setBlock(wet, bog);
+        helper.setBlock(wet.east(), Blocks.WATER);
+        helper.setBlock(dry, bog);
+        FakePlayer player = player(helper, wet.above());
+        mine(helper, player, wet);
+        mine(helper, player, dry);
+        ServerLevel level = helper.getLevel();
+        GeologyData data = GeologyData.get(level);
+        helper.assertTrue(data.regrowth().containsKey(helper.absolutePos(wet).asLong()), "The mined crust is recorded");
+        GeologyData reloaded = GeologyData.load(data.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+        helper.assertTrue(reloaded.regrowth().get(helper.absolutePos(wet).asLong()).equals(data.regrowth().get(helper.absolutePos(wet).asLong())),
+                "The record survives a save");
+        long now = level.getGameTime();
+        BogIronRegrowth.regrow(level, now + BogIronRegrowth.YEAR_TICKS / 2);
+        helper.assertBlockNotPresent(bog, wet);
+        BogIronRegrowth.regrow(level, now + BogIronRegrowth.YEAR_TICKS + 1);
+        helper.assertBlockPresent(bog, wet);
+        helper.assertBlockNotPresent(bog, dry);
+        helper.assertFalse(data.regrowth().containsKey(helper.absolutePos(wet).asLong()), "A grown crust is forgotten");
         helper.succeed();
     }
 

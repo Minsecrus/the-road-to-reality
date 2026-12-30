@@ -23,7 +23,6 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -44,7 +43,7 @@ public final class BloomeryModule {
     // ---- blocks
     /** 出渣口：竖炉的核心，砌在炉缸一侧。炉料、铁坯、渣都记在它的方块实体上。 */
     public static final DeferredBlock<FurnaceCoreBlock> TAP_HOLE = TRTRBlocks.BLOCKS.register("bloomery_tap_hole",
-            () -> new FurnaceCoreBlock(masonry().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0),
+            () -> new FurnaceCoreBlock(masonry().lightLevel(com.trtr.block.FireGlow::light),
                     FurnaceCoreBlock.mouth(4, 2, 12, 9, 2),
                     () -> BloomeryModule.BLOOMERY_ENTITY.get()));
     /** 风口：砌在炉缸另一侧，风箱对着它。可以砌不止一个。 */

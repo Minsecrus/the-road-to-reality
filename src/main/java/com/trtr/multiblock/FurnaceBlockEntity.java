@@ -67,6 +67,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
     public static <T extends FurnaceBlockEntity> void serverTick(Level level, BlockPos pos, BlockState state, T entity) {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
             com.trtr.integration.ReactionWatch.step(entity, entity::stepSecond);
+            com.trtr.block.FireGlow.refresh(level, entity, entity.temperature());
         }
     }
 

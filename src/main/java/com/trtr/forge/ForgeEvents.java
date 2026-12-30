@@ -166,6 +166,14 @@ public final class ForgeEvents {
                     .withStyle(ChatFormatting.GRAY));
         }
         if (shift) {
+            // docs/022：含碳、夹渣的数值要显微镜在手边或化验过；否则凭火花和锉刀估个大概。
+            if (!com.trtr.knowledge.Descriptor.assayed(stack) && !com.trtr.knowledge.Descriptor
+                    .instruments(com.trtr.knowledge.Descriptor.viewer()).contains(com.trtr.process.Instrument.MICROSCOPE)) {
+                lines.add(Component.translatable("tooltip.trtr.forge.estimate",
+                        String.format(java.util.Locale.ROOT, "%.1f", Math.round(profile.surface() * 5) / 5.0),
+                        String.valueOf(Math.round(Workpieces.hardness(stack)))).withStyle(ChatFormatting.DARK_AQUA));
+                return;
+            }
             lines.add(Component.translatable("tooltip.trtr.forge.numbers", number(profile.surface()), number(profile.core()),
                     String.format(java.util.Locale.ROOT, "%.1f", Workpieces.slag(stack)),
                     String.format(java.util.Locale.ROOT, "%.1f", Workpieces.hardness(stack)))

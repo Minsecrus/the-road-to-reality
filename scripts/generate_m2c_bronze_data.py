@@ -76,9 +76,10 @@ t = {
  'tooltip.trtr.raw_jar': ('放进陶窑烧成陶罐', 'Fire in a kiln'),
  'tooltip.trtr.jar': ('对着水右键灌满，对着方块右键泼出去', 'Use on water to fill it; use on a block to pour it out'),
  'tooltip.trtr.jar_water': ('水 %s/%s mB', 'Water %s/%s mB'),
- 'tooltip.trtr.sieve_placer': ('另一只手不拿碎矿，对着沙砾河床上的水右键，偶尔淘出砂锡',
+ 'message.trtr.placer_trap': ('这里水流慢，重砂沉得多', 'The water runs slow here: heavy sand settles'),
+ 'tooltip.trtr.sieve_placer': ('另一只手不拿碎矿，对着沙砾河床上的水右键，偶尔淘出重砂。河湾内侧的岸边、河底的深坑里多三倍',
                                'Without crushed ore in the other hand, use on water over a gravel bed: now and '
-                               'then it leaves placer tin'),
+                               'then it leaves heavy sand. Three times as much on the inside of a bend or in a deep hole of the bed'),
  'tooltip.trtr.copper.bronze_low': ('色泽淡金', 'Pale gold'),
  'tooltip.trtr.copper.bronze_golden': ('金黄，声清', 'Golden, rings clear'),
  'tooltip.trtr.copper.bronze_pale': ('黄中泛白，质硬', 'Whitish yellow and hard'),

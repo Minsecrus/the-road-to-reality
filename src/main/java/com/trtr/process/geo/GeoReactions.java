@@ -46,8 +46,15 @@ public final class GeoReactions {
             .product(GeoSubstances.get("nickel"), 1).product(TRTRSubstances.CARBON_MONOXIDE, 1)
             .condition(above(1300)).build();
 
+    /** Cu3(CO3)2(OH)2 → 3CuO + 2CO2 + H2O，窑和坩埚 620 K 以上（016 azurite_decomposition，与孔雀石同）。 */
+    public static final Reaction AZURITE_DECOMPOSITION = Reaction.of("azurite_decomposition")
+            .reactant(GeoSubstances.get("azurite"), 1)
+            .product(TRTRSubstances.COPPER_OXIDE, 3).product(TRTRSubstances.CARBON_DIOXIDE, 2).product(TRTRSubstances.WATER, 1)
+            .condition(above(620)).build();
+
     public static List<Reaction> all() {
-        return List.of(ALUNITE_ROASTING, ALUM_HYDRATION, SCHEELITE_DIGESTION, GARNIERITE_ROASTING, PENTLANDITE_ROASTING, NICKEL_REDUCTION);
+        return List.of(ALUNITE_ROASTING, ALUM_HYDRATION, SCHEELITE_DIGESTION, GARNIERITE_ROASTING, PENTLANDITE_ROASTING, NICKEL_REDUCTION,
+                AZURITE_DECOMPOSITION);
     }
 
     private GeoReactions() {}

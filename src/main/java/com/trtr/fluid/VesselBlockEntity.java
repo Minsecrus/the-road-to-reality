@@ -664,12 +664,17 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
 
     /** 右键时给玩家看的一行：液量、温度、主要溶质、沉淀。 */
     public Component status() {
+        return status(java.util.Set.of(com.trtr.process.Instrument.BURETTE));
+    }
+
+    /** 同上；浓度读得多细看手边的仪器（docs/022：比重计一位小数、滴定管两位小数，都没有只有约数）。 */
+    public Component status(java.util.Set<com.trtr.process.Instrument> instruments) {
         MutableComponent text = Component.translatable("message.trtr.vessel", Math.round(solution.volumeMb()),
                 Math.round(capacityMb()), Math.round(solution.temperatureK()));
         solution.solutes().asMap().entrySet().stream()
                 .sorted((a, b) -> Double.compare(b.getValue(), a.getValue())).limit(3)
                 .forEach(entry -> text.append(" · ").append(name(entry.getKey()))
-                        .append(String.format(java.util.Locale.ROOT, " %.2f mol/L", solution.concentration(entry.getKey()))));
+                        .append(" " + com.trtr.knowledge.LabReadings.concentration(solution.concentration(entry.getKey()), instruments) + " mol/L"));
         if (!solution.suspended().isEmpty()) {
             text.append(" · ").append(Component.translatable("message.trtr.vessel_turbid"));
         }

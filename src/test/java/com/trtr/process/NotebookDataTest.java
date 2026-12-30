@@ -117,6 +117,7 @@ class NotebookDataTest {
         data.causedReaction("malachite_decomposition");
         data.logCharge(charge(1));
         data.logCharge(charge(2));
+        data.logSheet(new NotebookData.Sheet("block.trtr.kiln", 90, List.of(new Reading("", "key", List.of("1")))));
         data.markSite(new Site("malachite_float", "minecraft:overworld", 1, 2, 3));
         data.addReading(new Reading("balance", "key", List.of("a", "#b")));
         NotebookData copy = data.copy();
