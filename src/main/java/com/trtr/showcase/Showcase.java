@@ -58,7 +58,10 @@ public final class Showcase {
     public static final int RESERVED_SLOTS = 3;
     /** The rigs start this far from the street, or behind the gallery if that is deeper. */
     public static final int RIG_ZONE = 34;
-    private static final int MAX_SAMPLES = 16;
+    /** A block with more other appearances than this is shown as a field of samples, this many to a row. */
+    private static final int FIELD_FROM = 16;
+    private static final int FIELD_COLUMNS = 20;
+    private static final java.util.Set<String> CONNECTIONS = java.util.Set.of("north", "south", "east", "west", "up", "down");
     private static final long LOAD_TIMEOUT_NANOS = 120_000_000_000L;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final TicketType<ChunkPos> TICKET = TicketType.create("trtr_showcase", Comparator.comparingLong(ChunkPos::toLong));
@@ -325,9 +328,10 @@ public final class Showcase {
         }
     }
 
-    private static String difference(BlockState state, BlockState base) {
+    private static String difference(BlockState state, BlockState base, boolean field) {
         StringBuilder text = new StringBuilder();
         for (Property<?> property : state.getProperties()) {
+            if (field && CONNECTIONS.contains(property.getName())) continue;
             if (!state.getValue(property).equals(base.getValue(property))) {
                 if (!text.isEmpty()) text.append('\n');
                 text.append(property.getName()).append('=').append(name(state, property));
@@ -439,8 +443,10 @@ public final class Showcase {
 
         int[] counts = new int[4];
         Direction toStreet = stage.side > 0 ? Direction.NORTH : Direction.SOUTH;
-        // Blocks: the block itself, then one small sample for each other appearance, flowing along the street.
-        int u = 2, v = 3, shown = 0;
+        // Blocks: the block itself, then one small sample for each other appearance, flowing along the street. A block
+        // with more looks than fit in a row (pipes, valves, wires: one per combination of connections) gets a field:
+        // its samples close together in a grid, labelled only where something other than a connection differs.
+        int u = 2, v = 3, shown = 0, bandDeep = 3;
         for (Block block : contents.blocks()) {
             ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
             List<BlockState> states = appearances.get(id.toString());
@@ -448,31 +454,38 @@ public final class Showcase {
             BlockState base = block.defaultBlockState();
             List<BlockState> samples = new ArrayList<>();
             for (BlockState state : states) {
-                if (state != base && samples.size() < MAX_SAMPLES) samples.add(state);
+                if (state != base) samples.add(state);
             }
-            int need = 2 + samples.size();
+            boolean field = samples.size() > FIELD_FROM;
+            int columns = field ? Math.min(samples.size(), FIELD_COLUMNS) : samples.size();
+            int rows = field ? (samples.size() + FIELD_COLUMNS - 1) / FIELD_COLUMNS : 1;
+            int need = 2 + columns;
             if (u + need > stage.width - 1) {
                 u = 2;
-                v += 3;
+                v += bandDeep;
+                bandDeep = 3;
             }
+            bandDeep = Math.max(bandDeep, rows + 2);
             BlockPos pos = stage.at(u, 0, v);
             try {
                 level.setBlock(pos, base, Stage.QUIET);
             } catch (RuntimeException error) {
                 report.problems.add("block " + id + " could not be placed: " + error);
             }
-            stage.label(pos.getX() + 0.5, pos.getY() + (shown++ % 2 == 0 ? 1.25 : 1.95), pos.getZ() + 0.5, 0.4F, 0x90101418,
-                    exhibitText(block.getDescriptionId(), id));
+            MutableComponent name = exhibitText(block.getDescriptionId(), id);
+            if (field) name.append("\n").append(Component.translatable("showcase.trtr.appearances", samples.size() + 1).withColor(0x9AD0FF));
+            stage.label(pos.getX() + 0.5, pos.getY() + (shown++ % 2 == 0 ? 1.25 : 1.95), pos.getZ() + 0.5, 0.4F, 0x90101418, name);
             for (int index = 0; index < samples.size(); index++) {
-                BlockPos at = stage.at(u + 1 + index, 0, v);
-                stage.sample(at, samples.get(index), 0.7F);
-                String text = difference(samples.get(index), base);
+                BlockPos at = stage.at(u + 1 + index % Math.max(1, columns), 0, v + (field ? index / FIELD_COLUMNS : 0));
+                stage.sample(at, samples.get(index), field ? 0.6F : 0.7F);
+                String text = difference(samples.get(index), base, field);
                 if (!text.isEmpty()) stage.label(at.getX() + 0.5, at.getY() + 0.78, at.getZ() + 0.5, 0.22F, 0x60101418, Component.literal(text));
             }
             counts[0]++;
             counts[1] += samples.size();
             u += need;
         }
+        v += bandDeep - 3;
         // Items: frames on low walls that face the street.
         v += 4;
         u = 2;
@@ -524,7 +537,12 @@ public final class Showcase {
                 for (int x = 0; x < wide; x++) {
                     for (int z = 0; z < deep; z++) {
                         if (x == 0 || z == 0 || x == wide - 1 || z == deep - 1) {
-                            level.setBlock(corner.offset(x, 0, z), Blocks.OAK_FENCE.defaultBlockState(), Block.UPDATE_ALL);
+                            if (spec.blast()) {
+                                level.setBlock(corner.offset(x, 0, z), Blocks.OBSIDIAN.defaultBlockState(), Block.UPDATE_ALL);
+                                level.setBlock(corner.offset(x, 1, z), Blocks.OBSIDIAN.defaultBlockState(), Block.UPDATE_ALL);
+                            } else {
+                                level.setBlock(corner.offset(x, 0, z), Blocks.OAK_FENCE.defaultBlockState(), Block.UPDATE_ALL);
+                            }
                         }
                     }
                 }
@@ -543,6 +561,7 @@ public final class Showcase {
             // The footprint itself, as two corner entries without a block: rigs made only of things that are meant to
             // change (plants, hazards) would otherwise have no place on record for the cameras.
             String recorded = spec.fenced() ? "hazard:" + spec.name() : spec.name();
+            data.rigBlocks(stage.hall).add(new ShowcaseData.RigBlock(rig.origin.asLong(), "", recorded));
             data.rigBlocks(stage.hall).add(new ShowcaseData.RigBlock(corner.asLong(), "", recorded));
             data.rigBlocks(stage.hall).add(new ShowcaseData.RigBlock(corner.offset(wide - 1, 2, deep - 1).asLong(), "", recorded));
             data.rigBlocks(stage.hall).addAll(rig.blocks.stream()
@@ -623,7 +642,7 @@ public final class Showcase {
                 var entity = level.getBlockEntity(pos);
                 if (entity == null || block.block().isEmpty()) continue;
                 StringBuilder text = new StringBuilder();
-                for (String name : new String[] {"structureValid", "structureStatus", "status"}) {
+                for (String name : new String[] {"structureValid", "structureStatus", "status", "describe"}) {
                     try {
                         Object value = entity.getClass().getMethod(name).invoke(entity);
                         if (value instanceof Component component) text.append(' ').append(component.getString());
@@ -641,6 +660,14 @@ public final class Showcase {
             }
         }
         return lines;
+    }
+
+    /** Where a rig's own coordinates start (the first thing recorded for it); null when the hall has no such rig. */
+    public static BlockPos rigOrigin(ServerLevel level, Hall hall, String name) {
+        for (ShowcaseData.RigBlock block : ShowcaseData.get(level).rigBlocks(hall)) {
+            if (block.block().isEmpty() && (block.rig().equals(name) || block.rig().equals("hazard:" + name))) return BlockPos.of(block.pos());
+        }
+        return null;
     }
 
     /** The box round the blocks of every rig of a hall ("rig" -> {minX, minY, minZ, maxX, maxY, maxZ}), for cameras. */

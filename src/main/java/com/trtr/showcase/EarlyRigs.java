@@ -195,7 +195,7 @@ final class EarlyRigs {
             rig.supply("timber_set", 8);
             rig.supply("masonry_arch", 8);
         });
-        hazard(Hall.ROCKBREAK, "shot_hole", 5, 3, rig -> {
+        Rigs.blast(Hall.ROCKBREAK, "shot_hole", 5, 3, rig -> {
             for (int x = 0; x < 5; x++) {
                 rig.loose(x, 0, 1, "minecraft:stone");
                 rig.loose(x, 1, 1, "minecraft:stone");
@@ -382,6 +382,13 @@ final class EarlyRigs {
             rig.use(1, 0, 1, chunk(OreType.PYRITE), UP);
             rig.chain(3, 1, chunk(OreType.PYRITE), rig.stack("green_vitriol"), rig.stack("sulfur"));
             rig.supply(chunk(OreType.PYRITE).copyWithCount(16));
+        });
+
+        hazard(Hall.LEADSILVER, "lead_fume", 3, 3, rig -> {
+            // Molten lead in an open pan with no chimney over it: stand within three blocks and the lead load builds up.
+            rig.campfire(1, 0, 1);
+            rig.set(1, 1, 1, "lead_pan");
+            rig.use(4, 1, 1, 1, "lead_ingot", UP);
         });
 
         // ---- mechanical power

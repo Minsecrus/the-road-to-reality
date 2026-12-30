@@ -71,6 +71,7 @@ neoForge {
         // Headless build / update of the exhibition save (docs/035): ./gradlew buildShowcaseWorld
         //   -PshowcaseFresh=true (start a new world; the old one is moved aside, never deleted)
         //   -PshowcaseRebuild=true (rebuild every hall plot in place, e.g. after the rigs changed; the rest of the world stays)
+        //   -PshowcaseClock=running|fixed (day cycle and weather of the world on or off; same as /trtr showcase clock)
         //   -PshowcaseSoakMinutes=N (afterwards keep every plot loaded for N game minutes and report rigs that changed)
         showcaseWorld {
             server()
@@ -79,7 +80,19 @@ neoForge {
             jvmArgument '-Xmx3G'
             systemProperty 'trtr.showcase.headless', 'true'
             systemProperty 'trtr.showcase.rebuild', (project.findProperty('showcaseRebuild') ?: 'false').toString()
+            systemProperty 'trtr.showcase.clock', (project.findProperty('showcaseClock') ?: '').toString()
             systemProperty 'trtr.showcase.soakMinutes', (project.findProperty('showcaseSoakMinutes') ?: '0').toString()
+        }
+        // Throwaway world in which every hazard exhibit is set off and its outcome reported (docs/035):
+        // ./gradlew proveShowcaseHazards   (run/showcase-hazards is wiped every time; the saved exhibition is not touched)
+        showcaseHazards {
+            server()
+            gameDirectory = file('run/showcase-hazards')
+            programArgument '--nogui'
+            jvmArgument '-Xmx3G'
+            systemProperty 'trtr.showcase.headless', 'true'
+            systemProperty 'trtr.showcase.hazards', 'true'
+            systemProperty 'trtr.showcase.soakMinutes', (project.findProperty('showcaseSoakMinutes') ?: '20').toString()
         }
     }
 
@@ -253,6 +266,34 @@ tasks.matching { it.name == 'runShowcaseWorld' }.configureEach {
         if (!log.exists() || !log.readLines('UTF-8').any { it.contains('TRTR showcase world ready') }) {
             throw new GradleException("The showcase server did not finish (see ${log}).")
         }
+    }
+}
+
+tasks.matching { it.name == 'runShowcaseHazards' }.configureEach {
+    doFirst {
+        def dir = file('run/showcase-hazards')
+        delete new File(dir, 'world')
+        delete new File(dir, 'logs/latest.log')
+        delete new File(dir, 'showcase-report.txt')
+        dir.mkdirs()
+        new File(dir, 'eula.txt').text = 'eula=true\n'
+        new File(dir, 'server.properties').text = [
+                'level-seed=20241229', 'level-name=world', 'level-type=minecraft\\:flat', 'generate-structures=false',
+                'gamemode=creative', 'difficulty=peaceful', 'enable-command-block=false', 'spawn-protection=0',
+                'online-mode=false', 'server-port=0', 'server-ip=127.0.0.1', 'enable-rcon=false', 'enable-query=false',
+                'max-tick-time=-1', 'sync-chunk-writes=false', 'view-distance=6', 'simulation-distance=6',
+                'spawn-monsters=false', 'spawn-animals=true', 'spawn-npcs=true', 'motd=TRTR showcase hazards', ''].join('\n')
+    }
+}
+
+tasks.register('proveShowcaseHazards') {
+    group = 'trtr'
+    description = 'Sets off every hazard exhibit in a throwaway world and prints what happened.'
+    dependsOn 'runShowcaseHazards'
+    doLast {
+        def report = file('run/showcase-hazards/showcase-report.txt')
+        if (!report.exists()) throw new GradleException('The hazard run left no report (see run/showcase-hazards/logs/latest.log).')
+        report.readLines('UTF-8').findAll { it.startsWith('HAZARD') || it.startsWith('RIG CHANGED') || it.startsWith('BUILD PROBLEM') }.each { println it }
     }
 }
 

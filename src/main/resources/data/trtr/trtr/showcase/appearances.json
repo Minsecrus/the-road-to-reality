@@ -12,6 +12,32 @@
     "trtr:acid_converter[facing=east,lit=true]",
     "trtr:acid_converter[facing=east,lit=false]"
   ],
+  "trtr:air_compressor": [
+    "trtr:air_compressor[facing=north,running=true]",
+    "trtr:air_compressor[facing=north,running=false]",
+    "trtr:air_compressor[facing=south,running=true]",
+    "trtr:air_compressor[facing=south,running=false]",
+    "trtr:air_compressor[facing=west,running=true]",
+    "trtr:air_compressor[facing=west,running=false]",
+    "trtr:air_compressor[facing=east,running=true]",
+    "trtr:air_compressor[facing=east,running=false]"
+  ],
+  "trtr:air_liquefier": [
+    "trtr:air_liquefier[facing=north,running=true]",
+    "trtr:air_liquefier[facing=north,running=false]",
+    "trtr:air_liquefier[facing=south,running=true]",
+    "trtr:air_liquefier[facing=south,running=false]",
+    "trtr:air_liquefier[facing=west,running=true]",
+    "trtr:air_liquefier[facing=west,running=false]",
+    "trtr:air_liquefier[facing=east,running=true]",
+    "trtr:air_liquefier[facing=east,running=false]"
+  ],
+  "trtr:air_receiver": [
+    "trtr:air_receiver"
+  ],
+  "trtr:alunite_ore": [
+    "trtr:alunite_ore"
+  ],
   "trtr:ammeter": [
     "trtr:ammeter[down=true,east=true,facing=north,north=true,south=true,up=true,west=true]",
     "trtr:ammeter[down=true,east=true,facing=south,north=true,south=true,up=true,west=true]",
@@ -158,6 +184,12 @@
     "trtr:bean[age=4]",
     "trtr:bean[age=7]"
   ],
+  "trtr:bedroll": [
+    "trtr:bedroll[facing=north,occupied=true]",
+    "trtr:bedroll[facing=south,occupied=true]",
+    "trtr:bedroll[facing=west,occupied=true]",
+    "trtr:bedroll[facing=east,occupied=true]"
+  ],
   "trtr:beehive_oven": [
     "trtr:beehive_oven[charge=0,facing=north,lit=true]",
     "trtr:beehive_oven[charge=0,facing=north,lit=false]",
@@ -250,6 +282,9 @@
     "trtr:boiling_pit[water=3]",
     "trtr:boiling_pit[water=4]"
   ],
+  "trtr:borax_crust": [
+    "trtr:borax_crust"
+  ],
   "trtr:boring_mill": [
     "trtr:boring_mill[facing=north,running=true]",
     "trtr:boring_mill[facing=north,running=false]",
@@ -279,7 +314,29 @@
     "trtr:brick_oven[baked=true,facing=west,lit=true,loaves=5]",
     "trtr:brick_oven[baked=true,facing=west,lit=false,loaves=1]",
     "trtr:brick_oven[baked=true,facing=west,lit=false,loaves=5]",
-    "trtr:brick_oven[baked=true,facing=east,lit=true,loaves=0]"
+    "trtr:brick_oven[baked=true,facing=east,lit=true,loaves=0]",
+    "trtr:brick_oven[baked=true,facing=east,lit=true,loaves=1]",
+    "trtr:brick_oven[baked=true,facing=east,lit=true,loaves=5]",
+    "trtr:brick_oven[baked=true,facing=east,lit=false,loaves=1]",
+    "trtr:brick_oven[baked=true,facing=east,lit=false,loaves=5]",
+    "trtr:brick_oven[baked=false,facing=north,lit=false,loaves=1]",
+    "trtr:brick_oven[baked=false,facing=north,lit=false,loaves=5]",
+    "trtr:brick_oven[baked=false,facing=south,lit=false,loaves=1]",
+    "trtr:brick_oven[baked=false,facing=south,lit=false,loaves=5]",
+    "trtr:brick_oven[baked=false,facing=west,lit=false,loaves=1]",
+    "trtr:brick_oven[baked=false,facing=west,lit=false,loaves=5]",
+    "trtr:brick_oven[baked=false,facing=east,lit=false,loaves=1]",
+    "trtr:brick_oven[baked=false,facing=east,lit=false,loaves=5]"
+  ],
+  "trtr:brine_well": [
+    "trtr:brine_well[facing=north,running=true]",
+    "trtr:brine_well[facing=north,running=false]",
+    "trtr:brine_well[facing=south,running=true]",
+    "trtr:brine_well[facing=south,running=false]",
+    "trtr:brine_well[facing=west,running=true]",
+    "trtr:brine_well[facing=west,running=false]",
+    "trtr:brine_well[facing=east,running=true]",
+    "trtr:brine_well[facing=east,running=false]"
   ],
   "trtr:buddle": [
     "trtr:buddle[facing=north,running=true]",
@@ -307,7 +364,55 @@
     "trtr:busbar[down=true,east=true,facing=north,north=false,south=false,up=true,west=true]",
     "trtr:busbar[down=true,east=true,facing=north,north=false,south=false,up=true,west=false]",
     "trtr:busbar[down=true,east=true,facing=north,north=false,south=false,up=false,west=true]",
-    "trtr:busbar[down=true,east=true,facing=north,north=false,south=false,up=false,west=false]"
+    "trtr:busbar[down=true,east=true,facing=north,north=false,south=false,up=false,west=false]",
+    "trtr:busbar[down=true,east=false,facing=north,north=true,south=true,up=true,west=true]",
+    "trtr:busbar[down=true,east=false,facing=north,north=true,south=true,up=true,west=false]",
+    "trtr:busbar[down=true,east=false,facing=north,north=true,south=true,up=false,west=true]",
+    "trtr:busbar[down=true,east=false,facing=north,north=true,south=true,up=false,west=false]",
+    "trtr:busbar[down=true,east=false,facing=north,north=true,south=false,up=true,west=true]",
+    "trtr:busbar[down=true,east=false,facing=north,north=true,south=false,up=true,west=false]",
+    "trtr:busbar[down=true,east=false,facing=north,north=true,south=false,up=false,west=true]",
+    "trtr:busbar[down=true,east=false,facing=north,north=true,south=false,up=false,west=false]",
+    "trtr:busbar[down=true,east=false,facing=north,north=false,south=true,up=true,west=true]",
+    "trtr:busbar[down=true,east=false,facing=north,north=false,south=true,up=true,west=false]",
+    "trtr:busbar[down=true,east=false,facing=north,north=false,south=true,up=false,west=true]",
+    "trtr:busbar[down=true,east=false,facing=north,north=false,south=true,up=false,west=false]",
+    "trtr:busbar[down=true,east=false,facing=north,north=false,south=false,up=true,west=true]",
+    "trtr:busbar[down=true,east=false,facing=north,north=false,south=false,up=true,west=false]",
+    "trtr:busbar[down=true,east=false,facing=north,north=false,south=false,up=false,west=true]",
+    "trtr:busbar[down=true,east=false,facing=north,north=false,south=false,up=false,west=false]",
+    "trtr:busbar[down=false,east=true,facing=north,north=true,south=true,up=true,west=true]",
+    "trtr:busbar[down=false,east=true,facing=north,north=true,south=true,up=true,west=false]",
+    "trtr:busbar[down=false,east=true,facing=north,north=true,south=true,up=false,west=true]",
+    "trtr:busbar[down=false,east=true,facing=north,north=true,south=true,up=false,west=false]",
+    "trtr:busbar[down=false,east=true,facing=north,north=true,south=false,up=true,west=true]",
+    "trtr:busbar[down=false,east=true,facing=north,north=true,south=false,up=true,west=false]",
+    "trtr:busbar[down=false,east=true,facing=north,north=true,south=false,up=false,west=true]",
+    "trtr:busbar[down=false,east=true,facing=north,north=true,south=false,up=false,west=false]",
+    "trtr:busbar[down=false,east=true,facing=north,north=false,south=true,up=true,west=true]",
+    "trtr:busbar[down=false,east=true,facing=north,north=false,south=true,up=true,west=false]",
+    "trtr:busbar[down=false,east=true,facing=north,north=false,south=true,up=false,west=true]",
+    "trtr:busbar[down=false,east=true,facing=north,north=false,south=true,up=false,west=false]",
+    "trtr:busbar[down=false,east=true,facing=north,north=false,south=false,up=true,west=true]",
+    "trtr:busbar[down=false,east=true,facing=north,north=false,south=false,up=true,west=false]",
+    "trtr:busbar[down=false,east=true,facing=north,north=false,south=false,up=false,west=true]",
+    "trtr:busbar[down=false,east=true,facing=north,north=false,south=false,up=false,west=false]",
+    "trtr:busbar[down=false,east=false,facing=north,north=true,south=true,up=true,west=true]",
+    "trtr:busbar[down=false,east=false,facing=north,north=true,south=true,up=true,west=false]",
+    "trtr:busbar[down=false,east=false,facing=north,north=true,south=true,up=false,west=true]",
+    "trtr:busbar[down=false,east=false,facing=north,north=true,south=true,up=false,west=false]",
+    "trtr:busbar[down=false,east=false,facing=north,north=true,south=false,up=true,west=true]",
+    "trtr:busbar[down=false,east=false,facing=north,north=true,south=false,up=true,west=false]",
+    "trtr:busbar[down=false,east=false,facing=north,north=true,south=false,up=false,west=true]",
+    "trtr:busbar[down=false,east=false,facing=north,north=true,south=false,up=false,west=false]",
+    "trtr:busbar[down=false,east=false,facing=north,north=false,south=true,up=true,west=true]",
+    "trtr:busbar[down=false,east=false,facing=north,north=false,south=true,up=true,west=false]",
+    "trtr:busbar[down=false,east=false,facing=north,north=false,south=true,up=false,west=true]",
+    "trtr:busbar[down=false,east=false,facing=north,north=false,south=true,up=false,west=false]",
+    "trtr:busbar[down=false,east=false,facing=north,north=false,south=false,up=true,west=true]",
+    "trtr:busbar[down=false,east=false,facing=north,north=false,south=false,up=true,west=false]",
+    "trtr:busbar[down=false,east=false,facing=north,north=false,south=false,up=false,west=true]",
+    "trtr:busbar[down=false,east=false,facing=north,north=false,south=false,up=false,west=false]"
   ],
   "trtr:byproduct_oven": [
     "trtr:byproduct_oven[charge=0,facing=north,lit=true]",
@@ -342,6 +447,10 @@
     "trtr:camshaft[axis=z,running=true]",
     "trtr:camshaft[axis=z,running=false]"
   ],
+  "trtr:carbide_lamp": [
+    "trtr:carbide_lamp[lit=true]",
+    "trtr:carbide_lamp[lit=false]"
+  ],
   "trtr:carbonating_tower": [
     "trtr:carbonating_tower[facing=north]",
     "trtr:carbonating_tower[facing=south]",
@@ -375,7 +484,54 @@
     "trtr:cast_iron_pipe[down=true,east=true,north=false,south=false,up=true,west=true]",
     "trtr:cast_iron_pipe[down=true,east=true,north=false,south=false,up=true,west=false]",
     "trtr:cast_iron_pipe[down=true,east=true,north=false,south=false,up=false,west=true]",
-    "trtr:cast_iron_pipe[down=true,east=true,north=false,south=false,up=false,west=false]"
+    "trtr:cast_iron_pipe[down=true,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=false,south=false,up=false,west=true]",
+    "trtr:cast_iron_pipe[down=true,east=false,north=false,south=false,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=true,south=true,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=true,south=true,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=true,south=true,up=false,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=true,south=true,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=true,south=false,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=true,south=false,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=true,south=false,up=false,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=true,south=false,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=false,south=true,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=false,south=true,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=false,south=true,up=false,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=false,south=true,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=false,south=false,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:cast_iron_pipe[down=false,east=false,north=false,south=false,up=false,west=true]"
   ],
   "trtr:cement_kiln": [
     "trtr:cement_kiln[facing=north,running=true]",
@@ -403,7 +559,54 @@
     "trtr:ceramic_pipe[down=true,east=true,north=false,south=false,up=true,west=true]",
     "trtr:ceramic_pipe[down=true,east=true,north=false,south=false,up=true,west=false]",
     "trtr:ceramic_pipe[down=true,east=true,north=false,south=false,up=false,west=true]",
-    "trtr:ceramic_pipe[down=true,east=true,north=false,south=false,up=false,west=false]"
+    "trtr:ceramic_pipe[down=true,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:ceramic_pipe[down=true,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:ceramic_pipe[down=true,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:ceramic_pipe[down=true,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:ceramic_pipe[down=true,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:ceramic_pipe[down=true,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:ceramic_pipe[down=true,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:ceramic_pipe[down=true,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:ceramic_pipe[down=true,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:ceramic_pipe[down=true,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:ceramic_pipe[down=true,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:ceramic_pipe[down=true,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:ceramic_pipe[down=true,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:ceramic_pipe[down=true,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:ceramic_pipe[down=true,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:ceramic_pipe[down=true,east=false,north=false,south=false,up=false,west=true]",
+    "trtr:ceramic_pipe[down=true,east=false,north=false,south=false,up=false,west=false]",
+    "trtr:ceramic_pipe[down=false,east=true,north=true,south=true,up=true,west=true]",
+    "trtr:ceramic_pipe[down=false,east=true,north=true,south=true,up=true,west=false]",
+    "trtr:ceramic_pipe[down=false,east=true,north=true,south=true,up=false,west=true]",
+    "trtr:ceramic_pipe[down=false,east=true,north=true,south=true,up=false,west=false]",
+    "trtr:ceramic_pipe[down=false,east=true,north=true,south=false,up=true,west=true]",
+    "trtr:ceramic_pipe[down=false,east=true,north=true,south=false,up=true,west=false]",
+    "trtr:ceramic_pipe[down=false,east=true,north=true,south=false,up=false,west=true]",
+    "trtr:ceramic_pipe[down=false,east=true,north=true,south=false,up=false,west=false]",
+    "trtr:ceramic_pipe[down=false,east=true,north=false,south=true,up=true,west=true]",
+    "trtr:ceramic_pipe[down=false,east=true,north=false,south=true,up=true,west=false]",
+    "trtr:ceramic_pipe[down=false,east=true,north=false,south=true,up=false,west=true]",
+    "trtr:ceramic_pipe[down=false,east=true,north=false,south=true,up=false,west=false]",
+    "trtr:ceramic_pipe[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "trtr:ceramic_pipe[down=false,east=true,north=false,south=false,up=true,west=false]",
+    "trtr:ceramic_pipe[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "trtr:ceramic_pipe[down=false,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:ceramic_pipe[down=false,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:ceramic_pipe[down=false,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:ceramic_pipe[down=false,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:ceramic_pipe[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:ceramic_pipe[down=false,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:ceramic_pipe[down=false,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:ceramic_pipe[down=false,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:ceramic_pipe[down=false,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:ceramic_pipe[down=false,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:ceramic_pipe[down=false,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:ceramic_pipe[down=false,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:ceramic_pipe[down=false,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:ceramic_pipe[down=false,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:ceramic_pipe[down=false,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:ceramic_pipe[down=false,east=false,north=false,south=false,up=false,west=true]"
   ],
   "trtr:chain_pump": [
     "trtr:chain_pump[facing=north,running=true]",
@@ -503,6 +706,26 @@
     "trtr:contact_converter[facing=east,fitted=true]",
     "trtr:contact_converter[facing=east,fitted=false]"
   ],
+  "trtr:contactor": [
+    "trtr:contactor[facing=north,open=true]",
+    "trtr:contactor[facing=north,open=false]",
+    "trtr:contactor[facing=south,open=true]",
+    "trtr:contactor[facing=south,open=false]",
+    "trtr:contactor[facing=west,open=true]",
+    "trtr:contactor[facing=west,open=false]",
+    "trtr:contactor[facing=east,open=true]",
+    "trtr:contactor[facing=east,open=false]"
+  ],
+  "trtr:conveyor_belt": [
+    "trtr:conveyor_belt[facing=north,running=true]",
+    "trtr:conveyor_belt[facing=north,running=false]",
+    "trtr:conveyor_belt[facing=south,running=true]",
+    "trtr:conveyor_belt[facing=south,running=false]",
+    "trtr:conveyor_belt[facing=west,running=true]",
+    "trtr:conveyor_belt[facing=west,running=false]",
+    "trtr:conveyor_belt[facing=east,running=true]",
+    "trtr:conveyor_belt[facing=east,running=false]"
+  ],
   "trtr:copper_boiler": [
     "trtr:copper_boiler[facing=north,fill=0,lit=true]",
     "trtr:copper_boiler[facing=north,fill=0,lit=false]",
@@ -519,7 +742,15 @@
     "trtr:copper_boiler[facing=west,fill=0,lit=true]",
     "trtr:copper_boiler[facing=west,fill=0,lit=false]",
     "trtr:copper_boiler[facing=west,fill=1,lit=true]",
-    "trtr:copper_boiler[facing=west,fill=1,lit=false]"
+    "trtr:copper_boiler[facing=west,fill=1,lit=false]",
+    "trtr:copper_boiler[facing=west,fill=2,lit=true]",
+    "trtr:copper_boiler[facing=west,fill=2,lit=false]",
+    "trtr:copper_boiler[facing=east,fill=0,lit=true]",
+    "trtr:copper_boiler[facing=east,fill=0,lit=false]",
+    "trtr:copper_boiler[facing=east,fill=1,lit=true]",
+    "trtr:copper_boiler[facing=east,fill=1,lit=false]",
+    "trtr:copper_boiler[facing=east,fill=2,lit=true]",
+    "trtr:copper_boiler[facing=east,fill=2,lit=false]"
   ],
   "trtr:copper_flower": [
     "trtr:copper_flower"
@@ -529,6 +760,12 @@
     "trtr:copper_refining_cell[facing=south]",
     "trtr:copper_refining_cell[facing=west]",
     "trtr:copper_refining_cell[facing=east]"
+  ],
+  "trtr:cotton": [
+    "trtr:cotton[age=0]",
+    "trtr:cotton[age=2]",
+    "trtr:cotton[age=4]",
+    "trtr:cotton[age=7]"
   ],
   "trtr:crucible_furnace": [
     "trtr:crucible_furnace[facing=north,lit=true,open=true]",
@@ -558,6 +795,9 @@
     "trtr:crucible_steel_furnace[facing=east,lit=true]",
     "trtr:crucible_steel_furnace[facing=east,lit=false]"
   ],
+  "trtr:cryolite_ore": [
+    "trtr:cryolite_ore"
+  ],
   "trtr:crystallising_pond": [
     "trtr:crystallising_pond[fill=0,liquid=water]",
     "trtr:crystallising_pond[fill=1,liquid=water]",
@@ -585,7 +825,21 @@
     "trtr:cupellation_hearth[facing=west,fitted=true,flash=true,lit=true]",
     "trtr:cupellation_hearth[facing=west,fitted=true,flash=true,lit=false]",
     "trtr:cupellation_hearth[facing=west,fitted=true,flash=false,lit=true]",
-    "trtr:cupellation_hearth[facing=west,fitted=true,flash=false,lit=false]"
+    "trtr:cupellation_hearth[facing=west,fitted=true,flash=false,lit=false]",
+    "trtr:cupellation_hearth[facing=west,fitted=false,flash=true,lit=true]",
+    "trtr:cupellation_hearth[facing=west,fitted=false,flash=true,lit=false]",
+    "trtr:cupellation_hearth[facing=east,fitted=true,flash=true,lit=true]",
+    "trtr:cupellation_hearth[facing=east,fitted=true,flash=true,lit=false]",
+    "trtr:cupellation_hearth[facing=east,fitted=true,flash=false,lit=true]",
+    "trtr:cupellation_hearth[facing=east,fitted=true,flash=false,lit=false]",
+    "trtr:cupellation_hearth[facing=east,fitted=false,flash=true,lit=true]",
+    "trtr:cupellation_hearth[facing=east,fitted=false,flash=true,lit=false]"
+  ],
+  "trtr:current_relay": [
+    "trtr:current_relay[down=true,east=true,facing=north,north=true,south=true,up=true,west=true]",
+    "trtr:current_relay[down=true,east=true,facing=south,north=true,south=true,up=true,west=true]",
+    "trtr:current_relay[down=true,east=true,facing=west,north=true,south=true,up=true,west=true]",
+    "trtr:current_relay[down=true,east=true,facing=east,north=true,south=true,up=true,west=true]"
   ],
   "trtr:daniell_cell": [
     "trtr:daniell_cell[facing=north]",
@@ -594,13 +848,37 @@
     "trtr:daniell_cell[facing=east]"
   ],
   "trtr:deacon_reactor": [
-    "trtr:deacon_reactor"
+    "trtr:deacon_reactor[facing=north,fitted=true,hot=true]",
+    "trtr:deacon_reactor[facing=north,fitted=true,hot=false]",
+    "trtr:deacon_reactor[facing=north,fitted=false,hot=true]",
+    "trtr:deacon_reactor[facing=north,fitted=false,hot=false]",
+    "trtr:deacon_reactor[facing=south,fitted=true,hot=true]",
+    "trtr:deacon_reactor[facing=south,fitted=true,hot=false]",
+    "trtr:deacon_reactor[facing=south,fitted=false,hot=true]",
+    "trtr:deacon_reactor[facing=south,fitted=false,hot=false]",
+    "trtr:deacon_reactor[facing=west,fitted=true,hot=true]",
+    "trtr:deacon_reactor[facing=west,fitted=true,hot=false]",
+    "trtr:deacon_reactor[facing=west,fitted=false,hot=true]",
+    "trtr:deacon_reactor[facing=west,fitted=false,hot=false]",
+    "trtr:deacon_reactor[facing=east,fitted=true,hot=true]",
+    "trtr:deacon_reactor[facing=east,fitted=true,hot=false]",
+    "trtr:deacon_reactor[facing=east,fitted=false,hot=true]",
+    "trtr:deacon_reactor[facing=east,fitted=false,hot=false]"
   ],
   "trtr:diaphragm_cell": [
     "trtr:diaphragm_cell[facing=north]",
     "trtr:diaphragm_cell[facing=south]",
     "trtr:diaphragm_cell[facing=west]",
     "trtr:diaphragm_cell[facing=east]"
+  ],
+  "trtr:dim_torch": [
+    "trtr:dim_torch"
+  ],
+  "trtr:dim_wall_torch": [
+    "trtr:dim_wall_torch[facing=north]",
+    "trtr:dim_wall_torch[facing=south]",
+    "trtr:dim_wall_torch[facing=west]",
+    "trtr:dim_wall_torch[facing=east]"
   ],
   "trtr:dolomite": [
     "trtr:dolomite"
@@ -634,7 +912,9 @@
     "trtr:drill_hole[facing=up,lit=true,tamped=true]",
     "trtr:drill_hole[facing=up,lit=false,tamped=true]",
     "trtr:drill_hole[facing=up,lit=false,tamped=false]",
-    "trtr:drill_hole[facing=down,lit=true,tamped=true]"
+    "trtr:drill_hole[facing=down,lit=true,tamped=true]",
+    "trtr:drill_hole[facing=down,lit=false,tamped=true]",
+    "trtr:drill_hole[facing=down,lit=false,tamped=false]"
   ],
   "trtr:drying_rack": [
     "trtr:drying_rack[facing=north,stage=0]",
@@ -706,6 +986,16 @@
     "trtr:evaporating_pan[fill=2,liquid=acid]",
     "trtr:evaporating_pan[fill=2,liquid=lye]"
   ],
+  "trtr:feeder": [
+    "trtr:feeder[facing=north,triggered=true]",
+    "trtr:feeder[facing=north,triggered=false]",
+    "trtr:feeder[facing=south,triggered=true]",
+    "trtr:feeder[facing=south,triggered=false]",
+    "trtr:feeder[facing=west,triggered=true]",
+    "trtr:feeder[facing=west,triggered=false]",
+    "trtr:feeder[facing=east,triggered=true]",
+    "trtr:feeder[facing=east,triggered=false]"
+  ],
   "trtr:field_flag": [
     "trtr:field_flag[facing=north]",
     "trtr:field_flag[facing=south]",
@@ -728,7 +1018,9 @@
     "trtr:filter_rack[fill=2,fitted=true,liquid=acid]",
     "trtr:filter_rack[fill=2,fitted=true,liquid=lye]",
     "trtr:filter_rack[fill=2,fitted=false,liquid=water]",
-    "trtr:filter_rack[fill=2,fitted=false,liquid=brine]"
+    "trtr:filter_rack[fill=2,fitted=false,liquid=brine]",
+    "trtr:filter_rack[fill=2,fitted=false,liquid=acid]",
+    "trtr:filter_rack[fill=2,fitted=false,liquid=lye]"
   ],
   "trtr:fireclay": [
     "trtr:fireclay"
@@ -738,6 +1030,13 @@
     "trtr:firewood_stack[axis=x,lit=false]",
     "trtr:firewood_stack[axis=z,lit=true]",
     "trtr:firewood_stack[axis=z,lit=false]"
+  ],
+  "trtr:fish_weir": [
+    "trtr:fish_weir[fish=0]",
+    "trtr:fish_weir[fish=1]",
+    "trtr:fish_weir[fish=2]",
+    "trtr:fish_weir[fish=3]",
+    "trtr:fish_weir[fish=4]"
   ],
   "trtr:flax": [
     "trtr:flax[age=0]",
@@ -761,7 +1060,9 @@
     "trtr:float_switch[facing=up,power=0]",
     "trtr:float_switch[facing=up,power=1]",
     "trtr:float_switch[facing=up,power=8]",
-    "trtr:float_switch[facing=down,power=0]"
+    "trtr:float_switch[facing=down,power=0]",
+    "trtr:float_switch[facing=down,power=1]",
+    "trtr:float_switch[facing=down,power=8]"
   ],
   "trtr:flotation_cell": [
     "trtr:flotation_cell[facing=north,running=true]",
@@ -809,6 +1110,16 @@
   "trtr:formwork": [
     "trtr:formwork"
   ],
+  "trtr:frasch_well": [
+    "trtr:frasch_well[facing=north,running=true]",
+    "trtr:frasch_well[facing=north,running=false]",
+    "trtr:frasch_well[facing=south,running=true]",
+    "trtr:frasch_well[facing=south,running=false]",
+    "trtr:frasch_well[facing=west,running=true]",
+    "trtr:frasch_well[facing=west,running=false]",
+    "trtr:frasch_well[facing=east,running=true]",
+    "trtr:frasch_well[facing=east,running=false]"
+  ],
   "trtr:fresh_concrete": [
     "trtr:fresh_concrete"
   ],
@@ -835,6 +1146,9 @@
     "trtr:galena_ore[grade=poor]",
     "trtr:galena_ore[grade=medium]",
     "trtr:galena_ore[grade=rich]"
+  ],
+  "trtr:garnierite_ore": [
+    "trtr:garnierite_ore"
   ],
   "trtr:gas_compressor": [
     "trtr:gas_compressor[facing=north,running=true]",
@@ -867,7 +1181,54 @@
     "trtr:gas_pipe[down=true,east=true,north=false,south=false,up=true,west=true]",
     "trtr:gas_pipe[down=true,east=true,north=false,south=false,up=true,west=false]",
     "trtr:gas_pipe[down=true,east=true,north=false,south=false,up=false,west=true]",
-    "trtr:gas_pipe[down=true,east=true,north=false,south=false,up=false,west=false]"
+    "trtr:gas_pipe[down=true,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:gas_pipe[down=true,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:gas_pipe[down=true,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:gas_pipe[down=true,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:gas_pipe[down=true,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:gas_pipe[down=true,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:gas_pipe[down=true,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:gas_pipe[down=true,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:gas_pipe[down=true,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:gas_pipe[down=true,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:gas_pipe[down=true,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:gas_pipe[down=true,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:gas_pipe[down=true,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:gas_pipe[down=true,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:gas_pipe[down=true,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:gas_pipe[down=true,east=false,north=false,south=false,up=false,west=true]",
+    "trtr:gas_pipe[down=true,east=false,north=false,south=false,up=false,west=false]",
+    "trtr:gas_pipe[down=false,east=true,north=true,south=true,up=true,west=true]",
+    "trtr:gas_pipe[down=false,east=true,north=true,south=true,up=true,west=false]",
+    "trtr:gas_pipe[down=false,east=true,north=true,south=true,up=false,west=true]",
+    "trtr:gas_pipe[down=false,east=true,north=true,south=true,up=false,west=false]",
+    "trtr:gas_pipe[down=false,east=true,north=true,south=false,up=true,west=true]",
+    "trtr:gas_pipe[down=false,east=true,north=true,south=false,up=true,west=false]",
+    "trtr:gas_pipe[down=false,east=true,north=true,south=false,up=false,west=true]",
+    "trtr:gas_pipe[down=false,east=true,north=true,south=false,up=false,west=false]",
+    "trtr:gas_pipe[down=false,east=true,north=false,south=true,up=true,west=true]",
+    "trtr:gas_pipe[down=false,east=true,north=false,south=true,up=true,west=false]",
+    "trtr:gas_pipe[down=false,east=true,north=false,south=true,up=false,west=true]",
+    "trtr:gas_pipe[down=false,east=true,north=false,south=true,up=false,west=false]",
+    "trtr:gas_pipe[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "trtr:gas_pipe[down=false,east=true,north=false,south=false,up=true,west=false]",
+    "trtr:gas_pipe[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "trtr:gas_pipe[down=false,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:gas_pipe[down=false,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:gas_pipe[down=false,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:gas_pipe[down=false,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:gas_pipe[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:gas_pipe[down=false,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:gas_pipe[down=false,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:gas_pipe[down=false,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:gas_pipe[down=false,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:gas_pipe[down=false,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:gas_pipe[down=false,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:gas_pipe[down=false,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:gas_pipe[down=false,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:gas_pipe[down=false,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:gas_pipe[down=false,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:gas_pipe[down=false,east=false,north=false,south=false,up=false,west=true]"
   ],
   "trtr:gas_producer": [
     "trtr:gas_producer[facing=north,running=true]",
@@ -998,7 +1359,11 @@
     "trtr:hand_loom[facing=west,fill=2]",
     "trtr:hand_loom[facing=west,fill=3]",
     "trtr:hand_loom[facing=west,fill=4]",
-    "trtr:hand_loom[facing=east,fill=0]"
+    "trtr:hand_loom[facing=east,fill=0]",
+    "trtr:hand_loom[facing=east,fill=1]",
+    "trtr:hand_loom[facing=east,fill=2]",
+    "trtr:hand_loom[facing=east,fill=3]",
+    "trtr:hand_loom[facing=east,fill=4]"
   ],
   "trtr:heap_flag": [
     "trtr:heap_flag[facing=north]",
@@ -1051,7 +1416,12 @@
     "trtr:hydrometer_switch[facing=up,power=0]",
     "trtr:hydrometer_switch[facing=up,power=1]",
     "trtr:hydrometer_switch[facing=up,power=8]",
-    "trtr:hydrometer_switch[facing=down,power=0]"
+    "trtr:hydrometer_switch[facing=down,power=0]",
+    "trtr:hydrometer_switch[facing=down,power=1]",
+    "trtr:hydrometer_switch[facing=down,power=8]"
+  ],
+  "trtr:ice_box": [
+    "trtr:ice_box"
   ],
   "trtr:incandescent_lamp": [
     "trtr:incandescent_lamp[facing=north,level=0]",
@@ -1066,6 +1436,16 @@
     "trtr:incandescent_lamp[facing=east,level=0]",
     "trtr:incandescent_lamp[facing=east,level=1]",
     "trtr:incandescent_lamp[facing=east,level=8]"
+  ],
+  "trtr:incline_winder": [
+    "trtr:incline_winder[facing=north,running=true]",
+    "trtr:incline_winder[facing=north,running=false]",
+    "trtr:incline_winder[facing=south,running=true]",
+    "trtr:incline_winder[facing=south,running=false]",
+    "trtr:incline_winder[facing=west,running=true]",
+    "trtr:incline_winder[facing=west,running=false]",
+    "trtr:incline_winder[facing=east,running=true]",
+    "trtr:incline_winder[facing=east,running=false]"
   ],
   "trtr:infirmary_sign": [
     "trtr:infirmary_sign"
@@ -1096,7 +1476,15 @@
     "trtr:iron_boiler[facing=west,fill=0,lit=true]",
     "trtr:iron_boiler[facing=west,fill=0,lit=false]",
     "trtr:iron_boiler[facing=west,fill=1,lit=true]",
-    "trtr:iron_boiler[facing=west,fill=1,lit=false]"
+    "trtr:iron_boiler[facing=west,fill=1,lit=false]",
+    "trtr:iron_boiler[facing=west,fill=2,lit=true]",
+    "trtr:iron_boiler[facing=west,fill=2,lit=false]",
+    "trtr:iron_boiler[facing=east,fill=0,lit=true]",
+    "trtr:iron_boiler[facing=east,fill=0,lit=false]",
+    "trtr:iron_boiler[facing=east,fill=1,lit=true]",
+    "trtr:iron_boiler[facing=east,fill=1,lit=false]",
+    "trtr:iron_boiler[facing=east,fill=2,lit=true]",
+    "trtr:iron_boiler[facing=east,fill=2,lit=false]"
   ],
   "trtr:iron_shaft": [
     "trtr:iron_shaft[axis=x,running=true]",
@@ -1125,6 +1513,10 @@
   ],
   "trtr:ironwort": [
     "trtr:ironwort"
+  ],
+  "trtr:irrigation_channel": [
+    "trtr:irrigation_channel[reach=0]",
+    "trtr:irrigation_channel[reach=1]"
   ],
   "trtr:jaw_crusher": [
     "trtr:jaw_crusher[facing=north,running=true]",
@@ -1240,7 +1632,54 @@
     "trtr:lead_pipe[down=true,east=true,north=false,south=false,up=true,west=true]",
     "trtr:lead_pipe[down=true,east=true,north=false,south=false,up=true,west=false]",
     "trtr:lead_pipe[down=true,east=true,north=false,south=false,up=false,west=true]",
-    "trtr:lead_pipe[down=true,east=true,north=false,south=false,up=false,west=false]"
+    "trtr:lead_pipe[down=true,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:lead_pipe[down=true,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:lead_pipe[down=true,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:lead_pipe[down=true,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:lead_pipe[down=true,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:lead_pipe[down=true,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:lead_pipe[down=true,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:lead_pipe[down=true,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:lead_pipe[down=true,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:lead_pipe[down=true,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:lead_pipe[down=true,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:lead_pipe[down=true,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:lead_pipe[down=true,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:lead_pipe[down=true,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:lead_pipe[down=true,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:lead_pipe[down=true,east=false,north=false,south=false,up=false,west=true]",
+    "trtr:lead_pipe[down=true,east=false,north=false,south=false,up=false,west=false]",
+    "trtr:lead_pipe[down=false,east=true,north=true,south=true,up=true,west=true]",
+    "trtr:lead_pipe[down=false,east=true,north=true,south=true,up=true,west=false]",
+    "trtr:lead_pipe[down=false,east=true,north=true,south=true,up=false,west=true]",
+    "trtr:lead_pipe[down=false,east=true,north=true,south=true,up=false,west=false]",
+    "trtr:lead_pipe[down=false,east=true,north=true,south=false,up=true,west=true]",
+    "trtr:lead_pipe[down=false,east=true,north=true,south=false,up=true,west=false]",
+    "trtr:lead_pipe[down=false,east=true,north=true,south=false,up=false,west=true]",
+    "trtr:lead_pipe[down=false,east=true,north=true,south=false,up=false,west=false]",
+    "trtr:lead_pipe[down=false,east=true,north=false,south=true,up=true,west=true]",
+    "trtr:lead_pipe[down=false,east=true,north=false,south=true,up=true,west=false]",
+    "trtr:lead_pipe[down=false,east=true,north=false,south=true,up=false,west=true]",
+    "trtr:lead_pipe[down=false,east=true,north=false,south=true,up=false,west=false]",
+    "trtr:lead_pipe[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "trtr:lead_pipe[down=false,east=true,north=false,south=false,up=true,west=false]",
+    "trtr:lead_pipe[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "trtr:lead_pipe[down=false,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:lead_pipe[down=false,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:lead_pipe[down=false,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:lead_pipe[down=false,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:lead_pipe[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:lead_pipe[down=false,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:lead_pipe[down=false,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:lead_pipe[down=false,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:lead_pipe[down=false,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:lead_pipe[down=false,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:lead_pipe[down=false,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:lead_pipe[down=false,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:lead_pipe[down=false,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:lead_pipe[down=false,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:lead_pipe[down=false,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:lead_pipe[down=false,east=false,north=false,south=false,up=false,west=true]"
   ],
   "trtr:lead_retort": [
     "trtr:lead_retort[facing=north]",
@@ -1279,6 +1718,10 @@
   ],
   "trtr:limestone": [
     "trtr:limestone"
+  ],
+  "trtr:lined_irrigation_channel": [
+    "trtr:lined_irrigation_channel[reach=0]",
+    "trtr:lined_irrigation_channel[reach=1]"
   ],
   "trtr:loose_stone": [
     "trtr:loose_stone"
@@ -1355,13 +1798,23 @@
     "trtr:meat_rack[facing=west,smoked=true,stage=2]",
     "trtr:meat_rack[facing=west,smoked=true,stage=3]",
     "trtr:meat_rack[facing=west,smoked=false,stage=3]",
-    "trtr:meat_rack[facing=east,smoked=true,stage=0]"
+    "trtr:meat_rack[facing=east,smoked=true,stage=0]",
+    "trtr:meat_rack[facing=east,smoked=true,stage=1]",
+    "trtr:meat_rack[facing=east,smoked=true,stage=2]",
+    "trtr:meat_rack[facing=east,smoked=true,stage=3]",
+    "trtr:meat_rack[facing=east,smoked=false,stage=3]"
   ],
   "trtr:mercury_cell": [
     "trtr:mercury_cell[facing=north]",
     "trtr:mercury_cell[facing=south]",
     "trtr:mercury_cell[facing=west]",
     "trtr:mercury_cell[facing=east]"
+  ],
+  "trtr:millet": [
+    "trtr:millet[age=0]",
+    "trtr:millet[age=2]",
+    "trtr:millet[age=4]",
+    "trtr:millet[age=7]"
   ],
   "trtr:millstone": [
     "trtr:millstone[facing=north,running=true]",
@@ -1389,6 +1842,9 @@
     "trtr:mine_flag[facing=west]",
     "trtr:mine_flag[facing=east]"
   ],
+  "trtr:mirabilite_crust": [
+    "trtr:mirabilite_crust"
+  ],
   "trtr:mooring_post": [
     "trtr:mooring_post"
   ],
@@ -1400,6 +1856,19 @@
     "trtr:mortared_refractory_bricks[cured=true]",
     "trtr:mortared_refractory_bricks[cured=false]"
   ],
+  "trtr:multiple_hearth_roaster": [
+    "trtr:multiple_hearth_roaster[facing=north,running=true]",
+    "trtr:multiple_hearth_roaster[facing=north,running=false]",
+    "trtr:multiple_hearth_roaster[facing=south,running=true]",
+    "trtr:multiple_hearth_roaster[facing=south,running=false]",
+    "trtr:multiple_hearth_roaster[facing=west,running=true]",
+    "trtr:multiple_hearth_roaster[facing=west,running=false]",
+    "trtr:multiple_hearth_roaster[facing=east,running=true]",
+    "trtr:multiple_hearth_roaster[facing=east,running=false]"
+  ],
+  "trtr:natron_crust": [
+    "trtr:natron_crust"
+  ],
   "trtr:neutralization_pond": [
     "trtr:neutralization_pond[fill=0]",
     "trtr:neutralization_pond[fill=1]",
@@ -1409,6 +1878,9 @@
     "trtr:nitre_bed[fill=0]",
     "trtr:nitre_bed[fill=1]",
     "trtr:nitre_bed[fill=2]"
+  ],
+  "trtr:nitre_earth": [
+    "trtr:nitre_earth"
   ],
   "trtr:oil_lamp": [
     "trtr:oil_lamp[lit=true]",
@@ -1430,7 +1902,11 @@
     "trtr:oil_press[facing=west,fill=2]",
     "trtr:oil_press[facing=west,fill=3]",
     "trtr:oil_press[facing=west,fill=4]",
-    "trtr:oil_press[facing=east,fill=0]"
+    "trtr:oil_press[facing=east,fill=0]",
+    "trtr:oil_press[facing=east,fill=1]",
+    "trtr:oil_press[facing=east,fill=2]",
+    "trtr:oil_press[facing=east,fill=3]",
+    "trtr:oil_press[facing=east,fill=4]"
   ],
   "trtr:open_hearth": [
     "trtr:open_hearth[facing=north,lit=true]",
@@ -1488,7 +1964,55 @@
     "trtr:overhead_wire[down=true,east=true,facing=north,north=false,south=false,up=true,west=true]",
     "trtr:overhead_wire[down=true,east=true,facing=north,north=false,south=false,up=true,west=false]",
     "trtr:overhead_wire[down=true,east=true,facing=north,north=false,south=false,up=false,west=true]",
-    "trtr:overhead_wire[down=true,east=true,facing=north,north=false,south=false,up=false,west=false]"
+    "trtr:overhead_wire[down=true,east=true,facing=north,north=false,south=false,up=false,west=false]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=true,south=true,up=true,west=true]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=true,south=true,up=true,west=false]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=true,south=true,up=false,west=true]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=true,south=true,up=false,west=false]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=true,south=false,up=true,west=true]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=true,south=false,up=true,west=false]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=true,south=false,up=false,west=true]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=true,south=false,up=false,west=false]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=false,south=true,up=true,west=true]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=false,south=true,up=true,west=false]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=false,south=true,up=false,west=true]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=false,south=true,up=false,west=false]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=false,south=false,up=true,west=true]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=false,south=false,up=true,west=false]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=false,south=false,up=false,west=true]",
+    "trtr:overhead_wire[down=true,east=false,facing=north,north=false,south=false,up=false,west=false]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=true,south=true,up=true,west=true]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=true,south=true,up=true,west=false]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=true,south=true,up=false,west=true]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=true,south=true,up=false,west=false]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=true,south=false,up=true,west=true]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=true,south=false,up=true,west=false]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=true,south=false,up=false,west=true]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=true,south=false,up=false,west=false]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=false,south=true,up=true,west=true]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=false,south=true,up=true,west=false]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=false,south=true,up=false,west=true]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=false,south=true,up=false,west=false]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=false,south=false,up=true,west=true]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=false,south=false,up=true,west=false]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=false,south=false,up=false,west=true]",
+    "trtr:overhead_wire[down=false,east=true,facing=north,north=false,south=false,up=false,west=false]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=true,south=true,up=true,west=true]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=true,south=true,up=true,west=false]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=true,south=true,up=false,west=true]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=true,south=true,up=false,west=false]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=true,south=false,up=true,west=true]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=true,south=false,up=true,west=false]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=true,south=false,up=false,west=true]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=true,south=false,up=false,west=false]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=false,south=true,up=true,west=true]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=false,south=true,up=true,west=false]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=false,south=true,up=false,west=true]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=false,south=true,up=false,west=false]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=false,south=false,up=true,west=true]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=false,south=false,up=true,west=false]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=false,south=false,up=false,west=true]",
+    "trtr:overhead_wire[down=false,east=false,facing=north,north=false,south=false,up=false,west=false]"
   ],
   "trtr:overshot_wheel": [
     "trtr:overshot_wheel[axis=x,down=true,running=true,up=true]",
@@ -1514,6 +2038,19 @@
   "trtr:peat": [
     "trtr:peat"
   ],
+  "trtr:pentlandite_ore": [
+    "trtr:pentlandite_ore"
+  ],
+  "trtr:percussion_drill": [
+    "trtr:percussion_drill[facing=north,running=true]",
+    "trtr:percussion_drill[facing=north,running=false]",
+    "trtr:percussion_drill[facing=south,running=true]",
+    "trtr:percussion_drill[facing=south,running=false]",
+    "trtr:percussion_drill[facing=west,running=true]",
+    "trtr:percussion_drill[facing=west,running=false]",
+    "trtr:percussion_drill[facing=east,running=true]",
+    "trtr:percussion_drill[facing=east,running=false]"
+  ],
   "trtr:phosphorite": [
     "trtr:phosphorite"
   ],
@@ -1526,6 +2063,16 @@
     "trtr:piston_blower[facing=west,running=false]",
     "trtr:piston_blower[facing=east,running=true]",
     "trtr:piston_blower[facing=east,running=false]"
+  ],
+  "trtr:piston_pump": [
+    "trtr:piston_pump[facing=north,running=true]",
+    "trtr:piston_pump[facing=north,running=false]",
+    "trtr:piston_pump[facing=south,running=true]",
+    "trtr:piston_pump[facing=south,running=false]",
+    "trtr:piston_pump[facing=west,running=true]",
+    "trtr:piston_pump[facing=west,running=false]",
+    "trtr:piston_pump[facing=east,running=true]",
+    "trtr:piston_pump[facing=east,running=false]"
   ],
   "trtr:planer": [
     "trtr:planer[facing=north,running=true]",
@@ -1569,7 +2116,9 @@
     "trtr:pressure_switch[facing=up,power=0]",
     "trtr:pressure_switch[facing=up,power=1]",
     "trtr:pressure_switch[facing=up,power=8]",
-    "trtr:pressure_switch[facing=down,power=0]"
+    "trtr:pressure_switch[facing=down,power=0]",
+    "trtr:pressure_switch[facing=down,power=1]",
+    "trtr:pressure_switch[facing=down,power=8]"
   ],
   "trtr:puddling_furnace": [
     "trtr:puddling_furnace[facing=north,lit=true]",
@@ -1623,6 +2172,9 @@
     "trtr:quarry_flag[facing=west]",
     "trtr:quarry_flag[facing=east]"
   ],
+  "trtr:quartz_sand": [
+    "trtr:quartz_sand"
+  ],
   "trtr:quartzite": [
     "trtr:quartzite"
   ],
@@ -1631,6 +2183,12 @@
   ],
   "trtr:quern": [
     "trtr:quern"
+  ],
+  "trtr:rapeseed": [
+    "trtr:rapeseed[age=0]",
+    "trtr:rapeseed[age=2]",
+    "trtr:rapeseed[age=4]",
+    "trtr:rapeseed[age=7]"
   ],
   "trtr:redstone_valve": [
     "trtr:redstone_valve[down=true,east=true,north=true,open=true,south=true,up=true,west=true]",
@@ -1648,7 +2206,116 @@
     "trtr:redstone_valve[down=true,east=true,north=true,open=false,south=false,up=true,west=false]",
     "trtr:redstone_valve[down=true,east=true,north=true,open=false,south=false,up=false,west=true]",
     "trtr:redstone_valve[down=true,east=true,north=true,open=false,south=false,up=false,west=false]",
-    "trtr:redstone_valve[down=true,east=true,north=false,open=true,south=true,up=true,west=true]"
+    "trtr:redstone_valve[down=true,east=true,north=false,open=true,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=true,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=true,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=true,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=true,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=true,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=true,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=true,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=false,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=false,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=false,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=false,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=false,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=false,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=false,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=true,north=false,open=false,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=true,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=true,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=true,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=true,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=true,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=true,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=true,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=true,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=false,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=false,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=false,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=false,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=false,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=false,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=false,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=true,open=false,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=true,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=true,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=true,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=true,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=true,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=true,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=true,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=true,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=false,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=false,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=false,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=false,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=false,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=false,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=false,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=true,east=false,north=false,open=false,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=true,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=true,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=true,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=true,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=true,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=true,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=true,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=true,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=false,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=false,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=false,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=false,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=false,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=false,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=false,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=true,open=false,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=true,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=true,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=true,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=true,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=true,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=true,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=true,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=true,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=false,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=false,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=false,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=false,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=false,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=false,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=false,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=true,north=false,open=false,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=true,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=true,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=true,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=true,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=true,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=true,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=true,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=true,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=false,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=false,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=false,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=false,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=false,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=false,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=false,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=true,open=false,south=false,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=true,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=true,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=true,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=true,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=true,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=true,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=true,south=false,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=false,south=true,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=false,south=true,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=false,south=true,up=false,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=false,south=true,up=false,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=false,south=false,up=true,west=true]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=false,south=false,up=true,west=false]",
+    "trtr:redstone_valve[down=false,east=false,north=false,open=false,south=false,up=false,west=true]"
   ],
   "trtr:refractory_bricks": [
     "trtr:refractory_bricks"
@@ -1671,6 +2338,12 @@
     "trtr:retort[facing=south,fill=0,liquid=water]",
     "trtr:retort[facing=west,fill=0,liquid=water]",
     "trtr:retort[facing=east,fill=0,liquid=water]"
+  ],
+  "trtr:rice": [
+    "trtr:rice[age=0]",
+    "trtr:rice[age=2]",
+    "trtr:rice[age=4]",
+    "trtr:rice[age=7]"
   ],
   "trtr:roast_heap": [
     "trtr:roast_heap[lit=true]",
@@ -1722,6 +2395,12 @@
     "trtr:safety_lamp[flame=2,lit=true]",
     "trtr:safety_lamp[flame=3,lit=true]"
   ],
+  "trtr:salt_lick": [
+    "trtr:salt_lick"
+  ],
+  "trtr:salt_spring": [
+    "trtr:salt_spring"
+  ],
   "trtr:saltwort": [
     "trtr:saltwort"
   ],
@@ -1753,6 +2432,9 @@
     "trtr:saw[facing=east,running=true]",
     "trtr:saw[facing=east,running=false]"
   ],
+  "trtr:scheelite_ore": [
+    "trtr:scheelite_ore"
+  ],
   "trtr:schist": [
     "trtr:schist"
   ],
@@ -1768,6 +2450,22 @@
     "trtr:screw_lathe[facing=west,running=false]",
     "trtr:screw_lathe[facing=east,running=true]",
     "trtr:screw_lathe[facing=east,running=false]"
+  ],
+  "trtr:screw_pump": [
+    "trtr:screw_pump[facing=north,running=true]",
+    "trtr:screw_pump[facing=north,running=false]",
+    "trtr:screw_pump[facing=south,running=true]",
+    "trtr:screw_pump[facing=south,running=false]",
+    "trtr:screw_pump[facing=west,running=true]",
+    "trtr:screw_pump[facing=west,running=false]",
+    "trtr:screw_pump[facing=east,running=true]",
+    "trtr:screw_pump[facing=east,running=false]"
+  ],
+  "trtr:sesame": [
+    "trtr:sesame[age=0]",
+    "trtr:sesame[age=2]",
+    "trtr:sesame[age=4]",
+    "trtr:sesame[age=7]"
   ],
   "trtr:settling_tank": [
     "trtr:settling_tank[fill=0,liquid=water]",
@@ -1862,6 +2560,12 @@
     "trtr:sphalerite_ore[grade=medium]",
     "trtr:sphalerite_ore[grade=rich]"
   ],
+  "trtr:spinning_wheel": [
+    "trtr:spinning_wheel[facing=north]",
+    "trtr:spinning_wheel[facing=south]",
+    "trtr:spinning_wheel[facing=west]",
+    "trtr:spinning_wheel[facing=east]"
+  ],
   "trtr:stamp_mill": [
     "trtr:stamp_mill[facing=north,running=true]",
     "trtr:stamp_mill[facing=north,running=false]",
@@ -1898,7 +2602,15 @@
     "trtr:steel_boiler[facing=west,fill=0,lit=true]",
     "trtr:steel_boiler[facing=west,fill=0,lit=false]",
     "trtr:steel_boiler[facing=west,fill=1,lit=true]",
-    "trtr:steel_boiler[facing=west,fill=1,lit=false]"
+    "trtr:steel_boiler[facing=west,fill=1,lit=false]",
+    "trtr:steel_boiler[facing=west,fill=2,lit=true]",
+    "trtr:steel_boiler[facing=west,fill=2,lit=false]",
+    "trtr:steel_boiler[facing=east,fill=0,lit=true]",
+    "trtr:steel_boiler[facing=east,fill=0,lit=false]",
+    "trtr:steel_boiler[facing=east,fill=1,lit=true]",
+    "trtr:steel_boiler[facing=east,fill=1,lit=false]",
+    "trtr:steel_boiler[facing=east,fill=2,lit=true]",
+    "trtr:steel_boiler[facing=east,fill=2,lit=false]"
   ],
   "trtr:steel_ladle": [
     "trtr:steel_ladle[facing=north,running=true]",
@@ -1909,6 +2621,30 @@
     "trtr:steel_ladle[facing=west,running=false]",
     "trtr:steel_ladle[facing=east,running=true]",
     "trtr:steel_ladle[facing=east,running=false]"
+  ],
+  "trtr:steel_support": [
+    "trtr:steel_support[axis=x]",
+    "trtr:steel_support[axis=z]"
+  ],
+  "trtr:stock_rod": [
+    "trtr:stock_rod[facing=north,power=0]",
+    "trtr:stock_rod[facing=north,power=1]",
+    "trtr:stock_rod[facing=north,power=8]",
+    "trtr:stock_rod[facing=east,power=0]",
+    "trtr:stock_rod[facing=east,power=1]",
+    "trtr:stock_rod[facing=east,power=8]",
+    "trtr:stock_rod[facing=south,power=0]",
+    "trtr:stock_rod[facing=south,power=1]",
+    "trtr:stock_rod[facing=south,power=8]",
+    "trtr:stock_rod[facing=west,power=0]",
+    "trtr:stock_rod[facing=west,power=1]",
+    "trtr:stock_rod[facing=west,power=8]",
+    "trtr:stock_rod[facing=up,power=0]",
+    "trtr:stock_rod[facing=up,power=1]",
+    "trtr:stock_rod[facing=up,power=8]",
+    "trtr:stock_rod[facing=down,power=0]",
+    "trtr:stock_rod[facing=down,power=1]",
+    "trtr:stock_rod[facing=down,power=8]"
   ],
   "trtr:stone_anvil": [
     "trtr:stone_anvil[facing=north,occupied=true]",
@@ -1945,6 +2681,12 @@
     "trtr:storage_flag[facing=south]",
     "trtr:storage_flag[facing=west]",
     "trtr:storage_flag[facing=east]"
+  ],
+  "trtr:sugar_beet": [
+    "trtr:sugar_beet[age=0]",
+    "trtr:sugar_beet[age=2]",
+    "trtr:sugar_beet[age=4]",
+    "trtr:sugar_beet[age=7]"
   ],
   "trtr:sulfide_waste": [
     "trtr:sulfide_waste"
@@ -2016,17 +2758,34 @@
     "trtr:thermite_pot[facing=west]",
     "trtr:thermite_pot[facing=east]"
   ],
+  "trtr:thermo_plug": [
+    "trtr:thermo_plug[facing=north,power=0,step=0]",
+    "trtr:thermo_plug[facing=north,power=1,step=0]",
+    "trtr:thermo_plug[facing=east,power=0,step=0]",
+    "trtr:thermo_plug[facing=east,power=1,step=0]",
+    "trtr:thermo_plug[facing=south,power=0,step=0]",
+    "trtr:thermo_plug[facing=south,power=1,step=0]",
+    "trtr:thermo_plug[facing=west,power=0,step=0]",
+    "trtr:thermo_plug[facing=west,power=1,step=0]",
+    "trtr:thermo_plug[facing=up,power=0,step=0]",
+    "trtr:thermo_plug[facing=up,power=1,step=0]",
+    "trtr:thermo_plug[facing=down,power=0,step=0]",
+    "trtr:thermo_plug[facing=down,power=1,step=0]"
+  ],
+  "trtr:threshing_floor": [
+    "trtr:threshing_floor"
+  ],
   "trtr:thrift": [
     "trtr:thrift"
   ],
   "trtr:timber_prop": [
-    "trtr:timber_prop"
+    "trtr:timber_prop[tarred=true]"
   ],
   "trtr:timber_set": [
-    "trtr:timber_set[axis=x,propped=true]",
-    "trtr:timber_set[axis=x,propped=false]",
-    "trtr:timber_set[axis=z,propped=true]",
-    "trtr:timber_set[axis=z,propped=false]"
+    "trtr:timber_set[axis=x,propped=true,tarred=true]",
+    "trtr:timber_set[axis=x,propped=false,tarred=true]",
+    "trtr:timber_set[axis=z,propped=true,tarred=true]",
+    "trtr:timber_set[axis=z,propped=false,tarred=true]"
   ],
   "trtr:treadle_lathe": [
     "trtr:treadle_lathe[facing=north,running=true]",
@@ -2076,7 +2835,116 @@
     "trtr:valve[down=true,east=true,north=true,open=false,south=false,up=true,west=false]",
     "trtr:valve[down=true,east=true,north=true,open=false,south=false,up=false,west=true]",
     "trtr:valve[down=true,east=true,north=true,open=false,south=false,up=false,west=false]",
-    "trtr:valve[down=true,east=true,north=false,open=true,south=true,up=true,west=true]"
+    "trtr:valve[down=true,east=true,north=false,open=true,south=true,up=true,west=true]",
+    "trtr:valve[down=true,east=true,north=false,open=true,south=true,up=true,west=false]",
+    "trtr:valve[down=true,east=true,north=false,open=true,south=true,up=false,west=true]",
+    "trtr:valve[down=true,east=true,north=false,open=true,south=true,up=false,west=false]",
+    "trtr:valve[down=true,east=true,north=false,open=true,south=false,up=true,west=true]",
+    "trtr:valve[down=true,east=true,north=false,open=true,south=false,up=true,west=false]",
+    "trtr:valve[down=true,east=true,north=false,open=true,south=false,up=false,west=true]",
+    "trtr:valve[down=true,east=true,north=false,open=true,south=false,up=false,west=false]",
+    "trtr:valve[down=true,east=true,north=false,open=false,south=true,up=true,west=true]",
+    "trtr:valve[down=true,east=true,north=false,open=false,south=true,up=true,west=false]",
+    "trtr:valve[down=true,east=true,north=false,open=false,south=true,up=false,west=true]",
+    "trtr:valve[down=true,east=true,north=false,open=false,south=true,up=false,west=false]",
+    "trtr:valve[down=true,east=true,north=false,open=false,south=false,up=true,west=true]",
+    "trtr:valve[down=true,east=true,north=false,open=false,south=false,up=true,west=false]",
+    "trtr:valve[down=true,east=true,north=false,open=false,south=false,up=false,west=true]",
+    "trtr:valve[down=true,east=true,north=false,open=false,south=false,up=false,west=false]",
+    "trtr:valve[down=true,east=false,north=true,open=true,south=true,up=true,west=true]",
+    "trtr:valve[down=true,east=false,north=true,open=true,south=true,up=true,west=false]",
+    "trtr:valve[down=true,east=false,north=true,open=true,south=true,up=false,west=true]",
+    "trtr:valve[down=true,east=false,north=true,open=true,south=true,up=false,west=false]",
+    "trtr:valve[down=true,east=false,north=true,open=true,south=false,up=true,west=true]",
+    "trtr:valve[down=true,east=false,north=true,open=true,south=false,up=true,west=false]",
+    "trtr:valve[down=true,east=false,north=true,open=true,south=false,up=false,west=true]",
+    "trtr:valve[down=true,east=false,north=true,open=true,south=false,up=false,west=false]",
+    "trtr:valve[down=true,east=false,north=true,open=false,south=true,up=true,west=true]",
+    "trtr:valve[down=true,east=false,north=true,open=false,south=true,up=true,west=false]",
+    "trtr:valve[down=true,east=false,north=true,open=false,south=true,up=false,west=true]",
+    "trtr:valve[down=true,east=false,north=true,open=false,south=true,up=false,west=false]",
+    "trtr:valve[down=true,east=false,north=true,open=false,south=false,up=true,west=true]",
+    "trtr:valve[down=true,east=false,north=true,open=false,south=false,up=true,west=false]",
+    "trtr:valve[down=true,east=false,north=true,open=false,south=false,up=false,west=true]",
+    "trtr:valve[down=true,east=false,north=true,open=false,south=false,up=false,west=false]",
+    "trtr:valve[down=true,east=false,north=false,open=true,south=true,up=true,west=true]",
+    "trtr:valve[down=true,east=false,north=false,open=true,south=true,up=true,west=false]",
+    "trtr:valve[down=true,east=false,north=false,open=true,south=true,up=false,west=true]",
+    "trtr:valve[down=true,east=false,north=false,open=true,south=true,up=false,west=false]",
+    "trtr:valve[down=true,east=false,north=false,open=true,south=false,up=true,west=true]",
+    "trtr:valve[down=true,east=false,north=false,open=true,south=false,up=true,west=false]",
+    "trtr:valve[down=true,east=false,north=false,open=true,south=false,up=false,west=true]",
+    "trtr:valve[down=true,east=false,north=false,open=true,south=false,up=false,west=false]",
+    "trtr:valve[down=true,east=false,north=false,open=false,south=true,up=true,west=true]",
+    "trtr:valve[down=true,east=false,north=false,open=false,south=true,up=true,west=false]",
+    "trtr:valve[down=true,east=false,north=false,open=false,south=true,up=false,west=true]",
+    "trtr:valve[down=true,east=false,north=false,open=false,south=true,up=false,west=false]",
+    "trtr:valve[down=true,east=false,north=false,open=false,south=false,up=true,west=true]",
+    "trtr:valve[down=true,east=false,north=false,open=false,south=false,up=true,west=false]",
+    "trtr:valve[down=true,east=false,north=false,open=false,south=false,up=false,west=true]",
+    "trtr:valve[down=true,east=false,north=false,open=false,south=false,up=false,west=false]",
+    "trtr:valve[down=false,east=true,north=true,open=true,south=true,up=true,west=true]",
+    "trtr:valve[down=false,east=true,north=true,open=true,south=true,up=true,west=false]",
+    "trtr:valve[down=false,east=true,north=true,open=true,south=true,up=false,west=true]",
+    "trtr:valve[down=false,east=true,north=true,open=true,south=true,up=false,west=false]",
+    "trtr:valve[down=false,east=true,north=true,open=true,south=false,up=true,west=true]",
+    "trtr:valve[down=false,east=true,north=true,open=true,south=false,up=true,west=false]",
+    "trtr:valve[down=false,east=true,north=true,open=true,south=false,up=false,west=true]",
+    "trtr:valve[down=false,east=true,north=true,open=true,south=false,up=false,west=false]",
+    "trtr:valve[down=false,east=true,north=true,open=false,south=true,up=true,west=true]",
+    "trtr:valve[down=false,east=true,north=true,open=false,south=true,up=true,west=false]",
+    "trtr:valve[down=false,east=true,north=true,open=false,south=true,up=false,west=true]",
+    "trtr:valve[down=false,east=true,north=true,open=false,south=true,up=false,west=false]",
+    "trtr:valve[down=false,east=true,north=true,open=false,south=false,up=true,west=true]",
+    "trtr:valve[down=false,east=true,north=true,open=false,south=false,up=true,west=false]",
+    "trtr:valve[down=false,east=true,north=true,open=false,south=false,up=false,west=true]",
+    "trtr:valve[down=false,east=true,north=true,open=false,south=false,up=false,west=false]",
+    "trtr:valve[down=false,east=true,north=false,open=true,south=true,up=true,west=true]",
+    "trtr:valve[down=false,east=true,north=false,open=true,south=true,up=true,west=false]",
+    "trtr:valve[down=false,east=true,north=false,open=true,south=true,up=false,west=true]",
+    "trtr:valve[down=false,east=true,north=false,open=true,south=true,up=false,west=false]",
+    "trtr:valve[down=false,east=true,north=false,open=true,south=false,up=true,west=true]",
+    "trtr:valve[down=false,east=true,north=false,open=true,south=false,up=true,west=false]",
+    "trtr:valve[down=false,east=true,north=false,open=true,south=false,up=false,west=true]",
+    "trtr:valve[down=false,east=true,north=false,open=true,south=false,up=false,west=false]",
+    "trtr:valve[down=false,east=true,north=false,open=false,south=true,up=true,west=true]",
+    "trtr:valve[down=false,east=true,north=false,open=false,south=true,up=true,west=false]",
+    "trtr:valve[down=false,east=true,north=false,open=false,south=true,up=false,west=true]",
+    "trtr:valve[down=false,east=true,north=false,open=false,south=true,up=false,west=false]",
+    "trtr:valve[down=false,east=true,north=false,open=false,south=false,up=true,west=true]",
+    "trtr:valve[down=false,east=true,north=false,open=false,south=false,up=true,west=false]",
+    "trtr:valve[down=false,east=true,north=false,open=false,south=false,up=false,west=true]",
+    "trtr:valve[down=false,east=true,north=false,open=false,south=false,up=false,west=false]",
+    "trtr:valve[down=false,east=false,north=true,open=true,south=true,up=true,west=true]",
+    "trtr:valve[down=false,east=false,north=true,open=true,south=true,up=true,west=false]",
+    "trtr:valve[down=false,east=false,north=true,open=true,south=true,up=false,west=true]",
+    "trtr:valve[down=false,east=false,north=true,open=true,south=true,up=false,west=false]",
+    "trtr:valve[down=false,east=false,north=true,open=true,south=false,up=true,west=true]",
+    "trtr:valve[down=false,east=false,north=true,open=true,south=false,up=true,west=false]",
+    "trtr:valve[down=false,east=false,north=true,open=true,south=false,up=false,west=true]",
+    "trtr:valve[down=false,east=false,north=true,open=true,south=false,up=false,west=false]",
+    "trtr:valve[down=false,east=false,north=true,open=false,south=true,up=true,west=true]",
+    "trtr:valve[down=false,east=false,north=true,open=false,south=true,up=true,west=false]",
+    "trtr:valve[down=false,east=false,north=true,open=false,south=true,up=false,west=true]",
+    "trtr:valve[down=false,east=false,north=true,open=false,south=true,up=false,west=false]",
+    "trtr:valve[down=false,east=false,north=true,open=false,south=false,up=true,west=true]",
+    "trtr:valve[down=false,east=false,north=true,open=false,south=false,up=true,west=false]",
+    "trtr:valve[down=false,east=false,north=true,open=false,south=false,up=false,west=true]",
+    "trtr:valve[down=false,east=false,north=true,open=false,south=false,up=false,west=false]",
+    "trtr:valve[down=false,east=false,north=false,open=true,south=true,up=true,west=true]",
+    "trtr:valve[down=false,east=false,north=false,open=true,south=true,up=true,west=false]",
+    "trtr:valve[down=false,east=false,north=false,open=true,south=true,up=false,west=true]",
+    "trtr:valve[down=false,east=false,north=false,open=true,south=true,up=false,west=false]",
+    "trtr:valve[down=false,east=false,north=false,open=true,south=false,up=true,west=true]",
+    "trtr:valve[down=false,east=false,north=false,open=true,south=false,up=true,west=false]",
+    "trtr:valve[down=false,east=false,north=false,open=true,south=false,up=false,west=true]",
+    "trtr:valve[down=false,east=false,north=false,open=false,south=true,up=true,west=true]",
+    "trtr:valve[down=false,east=false,north=false,open=false,south=true,up=true,west=false]",
+    "trtr:valve[down=false,east=false,north=false,open=false,south=true,up=false,west=true]",
+    "trtr:valve[down=false,east=false,north=false,open=false,south=true,up=false,west=false]",
+    "trtr:valve[down=false,east=false,north=false,open=false,south=false,up=true,west=true]",
+    "trtr:valve[down=false,east=false,north=false,open=false,south=false,up=true,west=false]",
+    "trtr:valve[down=false,east=false,north=false,open=false,south=false,up=false,west=true]"
   ],
   "trtr:ventilation_furnace": [
     "trtr:ventilation_furnace[facing=north,lit=true]",
@@ -2102,6 +2970,16 @@
   ],
   "trtr:waste_rock": [
     "trtr:waste_rock"
+  ],
+  "trtr:waste_rock_dump": [
+    "trtr:waste_rock_dump[layers=1]",
+    "trtr:waste_rock_dump[layers=2]",
+    "trtr:waste_rock_dump[layers=3]",
+    "trtr:waste_rock_dump[layers=4]",
+    "trtr:waste_rock_dump[layers=5]",
+    "trtr:waste_rock_dump[layers=6]",
+    "trtr:waste_rock_dump[layers=7]",
+    "trtr:waste_rock_dump[layers=8]"
   ],
   "trtr:water_electrolyser": [
     "trtr:water_electrolyser[facing=north]",
@@ -2142,6 +3020,15 @@
     "trtr:wheelbarrow[facing=south]",
     "trtr:wheelbarrow[facing=west]",
     "trtr:wheelbarrow[facing=east]"
+  ],
+  "trtr:whitewashed_bricks": [
+    "trtr:whitewashed_bricks"
+  ],
+  "trtr:whitewashed_planks": [
+    "trtr:whitewashed_planks"
+  ],
+  "trtr:whitewashed_stone": [
+    "trtr:whitewashed_stone"
   ],
   "trtr:wicker_basket": [
     "trtr:wicker_basket"
@@ -2215,7 +3102,23 @@
     "trtr:wooden_trough[down=true,east=false,north=false,south=true,up=true,west=true]",
     "trtr:wooden_trough[down=true,east=false,north=false,south=true,up=true,west=false]",
     "trtr:wooden_trough[down=true,east=false,north=false,south=false,up=true,west=true]",
-    "trtr:wooden_trough[down=true,east=false,north=false,south=false,up=true,west=false]"
+    "trtr:wooden_trough[down=true,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:wooden_trough[down=false,east=true,north=true,south=true,up=true,west=true]",
+    "trtr:wooden_trough[down=false,east=true,north=true,south=true,up=true,west=false]",
+    "trtr:wooden_trough[down=false,east=true,north=true,south=false,up=true,west=true]",
+    "trtr:wooden_trough[down=false,east=true,north=true,south=false,up=true,west=false]",
+    "trtr:wooden_trough[down=false,east=true,north=false,south=true,up=true,west=true]",
+    "trtr:wooden_trough[down=false,east=true,north=false,south=true,up=true,west=false]",
+    "trtr:wooden_trough[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "trtr:wooden_trough[down=false,east=true,north=false,south=false,up=true,west=false]",
+    "trtr:wooden_trough[down=false,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:wooden_trough[down=false,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:wooden_trough[down=false,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:wooden_trough[down=false,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:wooden_trough[down=false,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:wooden_trough[down=false,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:wooden_trough[down=false,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:wooden_trough[down=false,east=false,north=false,south=false,up=true,west=false]"
   ],
   "trtr:woodworking_bench": [
     "trtr:woodworking_bench[facing=north]",

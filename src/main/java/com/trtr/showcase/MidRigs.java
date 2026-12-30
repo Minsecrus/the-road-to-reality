@@ -113,6 +113,19 @@ final class MidRigs {
             rig.loose(4, 1, 2, "caged_bird");
         });
 
+        hazard(Hall.MINEWORKS, "foul_heading", 7, 5, rig -> {
+            // A sealed stone heading with a fire burning in it: the fire eats the air and leaves carbon monoxide.
+            // The caged bird falls first. Look through the glass; do not break in.
+            for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 6, 3, 4)) {
+                boolean wall = pos.getX() == 0 || pos.getX() == 6 || pos.getZ() == 0 || pos.getZ() == 4 || pos.getY() == 0 || pos.getY() == 3;
+                if (wall) rig.loose(pos.getX(), pos.getY(), pos.getZ(), pos.getZ() == 0 && pos.getY() > 0 && pos.getY() < 3 ? "minecraft:glass" : "minecraft:stone");
+            }
+            rig.campfire(2, 1, 2);
+            rig.loose(4, 1, 2, "caged_bird");
+            rig.loose(5, 1, 2, "safety_lamp");
+            rig.use(5, 1, 2, rig.stack("tallow", 2), UP);
+        });
+
         // ---- fluids and vessels
         add(Hall.FLUID, "pipe_network", 12, 6, rig -> {
             // Header barrel on posts; down a pipe, through a valve, into a vat; a pump lifts it back up.
@@ -395,9 +408,10 @@ final class MidRigs {
             rig.set(c + 3, 1, c + 1, "hot_blast_stove");
             rig.set(c + 4, 0, c, "minecraft:stone_bricks");
             rig.set(c + 4, 1, c, "wooden_shaft[axis=x]");
-            rig.set(c + 5, 0, c, "minecraft:stone_bricks");
+            // A water turbine (25 kW): the blower takes 3 kW through its two stoves, more than a wheel gives.
+            rig.turbine(c + 5, c + 1, 4);
+            rig.set(c + 5, 0, c, "gearbox");
             rig.set(c + 5, 1, c, "gearbox");
-            rig.wheel(c + 5, c + 1, 4);
             // Casting floor under the tap hole.
             rig.set(c, 0, c - 3, "sand_bed");
             rig.set(c - 1, 0, c - 3, "sand_bed");
@@ -412,7 +426,7 @@ final class MidRigs {
         });
         add(Hall.IRONWORKS, "steam_plant", 12, 5, rig -> {
             // Boiler with all its fittings and a feed pump drawing from the cistern; Watt engine, flywheel, rolling mill.
-            rig.water(0, -1, 1);
+            rig.water(1, -1, 1);
             rig.set(1, 0, 1, "copper_boiler");
             rig.set(2, 0, 1, "watt_engine[facing=north]");
             rig.set(3, 0, 1, "flywheel[axis=x]");
@@ -423,8 +437,12 @@ final class MidRigs {
             rig.use(1, 0, 1, rig.stack("water_gauge"), UP);
             rig.use(1, 0, 1, rig.stack("boiler_feed_pump"), UP);
             for (int i = 0; i < 10; i++) rig.use(1, 0, 1, new ItemStack(Items.COAL), UP);
+            rig.use(1, 0, 1, new ItemStack(Items.TORCH), UP);
             rig.use(4, 0, 1, rig.stack("mill_roll", 2), UP);
             rig.use(4, 0, 1, rig.stack("mill_roll", 1), UP);
+            // Something for the engine to turn without a hand at it: a millstone geared to the same line.
+            rig.set(4, 0, 2, "millstone[facing=north]");
+            rig.use(4, 0, 2, new ItemStack(Items.BONE, 64), UP);
             // The other engines and boilers, standing cold.
             rig.set(6, 0, 1, "iron_boiler");
             rig.set(7, 0, 1, "high_pressure_engine[facing=north]");
@@ -501,7 +519,7 @@ final class MidRigs {
             rig.supply("iron_chisel_head", 4);
             rig.supply("minecraft:copper_ingot", 8);
         });
-        hazard(Hall.IRONWORKS, "dry_boiler", 3, 3, rig -> {
+        Rigs.blast(Hall.IRONWORKS, "dry_boiler", 3, 3, rig -> {
             // A fired boiler with no water, no gauge and no safety valve. Light it and step back.
             rig.loose(1, 0, 1, "copper_boiler");
             for (int i = 0; i < 10; i++) rig.use(1, 0, 1, new ItemStack(Items.COAL), UP);

@@ -1,9 +1,9 @@
 """Exhibition world (docs/035): translations of the halls, rigs and commands, and the list of distinct block
 appearances the gallery shows.
 
-The appearance list comes from the client check (docs/032): run `pwsh scripts/run_client_check.ps1`, then this
-script copies `appearances` out of run/client-check/client-check-manifest.json. Without a manifest the list already
-in the resources is kept; blocks missing from it are shown with every property varied on its own.
+The appearance list is worked out from the block state files and the registry dump of the last game test run
+(run/m0-gametest/trtr-registry-dump.json): run the game tests first when blocks were added. Without a dump the list
+already in the resources is kept; blocks missing from it are shown with every property varied on its own.
 """
 import json
 from pathlib import Path
@@ -44,6 +44,7 @@ MESSAGES = {
                                 'Walk east: the halls follow the eras. Click a line of the book on the lectern to go to a hall.'),
     'showcase.trtr.hall.counts': ('方块 %s · 物品 %s · 装置 %s', '%s blocks · %s items · %s rigs'),
     'showcase.trtr.reserved': ('预留地块', 'Reserved plot'),
+    'showcase.trtr.appearances': ('共 %s 种样子', '%s appearances'),
     'showcase.trtr.failed': ('（这套装置没能从代码里搭起来，见 docs/035）', '(this rig could not be assembled from code, see docs/035)'),
     'showcase.trtr.supplies': ('补给箱', 'Supplies'),
     'commands.trtr.showcase.started': ('开始在 %s 布展……', 'Building the exhibition at %s...'),
@@ -52,6 +53,9 @@ MESSAGES = {
     'commands.trtr.showcase.busy': ('上一次布展还没有结束', 'The previous build is still running'),
     'commands.trtr.showcase.none': ('这个世界里还没有展览，先用 /trtr showcase build', 'This world has no exhibition yet: use /trtr showcase build first'),
     'commands.trtr.showcase.no_hall': ('没有这个展厅', 'No such hall'),
+    'commands.trtr.showcase.clock.running': ('昼夜和天气开始走了：按天结算的事（吃饭、工钱、来人、行商、腐坏）和下雨都会发生',
+                                             'Day cycle and weather are running: everything counted by the day, and rain, now happens'),
+    'commands.trtr.showcase.clock.fixed': ('时间固定在正午，天气固定晴', 'Time fixed at noon, weather fixed fair'),
     'commands.trtr.showcase.claimed': ('已把你加入 %s 个展览聚落的授权名单，可以指派工人了',
                                        'You are now trusted in %s exhibition settlement(s) and can assign workers'),
 }
@@ -77,12 +81,80 @@ def main():
         raw = path.read_bytes().replace(b'\r\n', b'\n')
         path.write_bytes(raw.replace(b'\n', b'\r\n') if keep else raw)
 
-    manifest = ROOT.parents[2] / 'run/client-check/client-check-manifest.json'
-    if manifest.exists():
-        appearances = json.loads(manifest.read_text(encoding='utf-8')).get('appearances')
-        if appearances:
-            write('data/trtr/trtr/showcase/appearances.json', dict(sorted(appearances.items())))
-            print(f'showcase: {len(appearances)} blocks, {sum(len(v) for v in appearances.values())} appearances')
+    appearances = block_appearances()
+    if appearances:
+        write('data/trtr/trtr/showcase/appearances.json', appearances)
+        print(f'showcase: {len(appearances)} blocks, {sum(len(v) for v in appearances.values())} appearances')
+
+
+# ---- distinct appearances of every block, worked out from the block state files.
+# Two states look the same when they resolve to the same models with the same rotation; a model with a tinted face
+# also looks different per liquid. Needs the registry dump of a game test run (the properties of every block); without
+# one the list already in the resources is kept. The client check found the same lists (docs/032) but stops at 16 a block.
+
+def block_appearances():
+    import itertools
+    dump = ROOT.parents[2] / 'run/m0-gametest/trtr-registry-dump.json'
+    if not dump.exists():
+        return None
+    blocks = json.loads(dump.read_text(encoding='utf-8'))['blocks']
+    models = {}
+
+    def model(name):
+        if not name.startswith('trtr:'):
+            return {}
+        if name not in models:
+            path = ROOT / f'assets/trtr/models/{name[5:]}.json'
+            models[name] = json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
+        return models[name]
+
+    def tinted(name, seen=()):
+        data = model(name)
+        if not data or name in seen:
+            return False
+        if 'tintindex' in json.dumps(data):
+            return True
+        return tinted(data['parent'], seen + (name,)) if data.get('parent') else False
+
+    def applied(value):
+        return tuple((one['model'], one.get('x', 0), one.get('y', 0)) for one in (value if isinstance(value, list) else [value]))
+
+    def matches(when, state):
+        if when is None:
+            return True
+        if 'OR' in when:
+            return any(matches(one, state) for one in when['OR'])
+        if 'AND' in when:
+            return all(matches(one, state) for one in when['AND'])
+        return all(state.get(key) in str(value).split('|') for key, value in when.items())
+
+    result = {}
+    for block_id, block in sorted(blocks.items()):
+        path = ROOT / f'assets/trtr/blockstates/{block_id[5:]}.json'
+        if not path.exists():
+            continue
+        definition = json.loads(path.read_text(encoding='utf-8'))
+        properties = block['properties']
+        names = sorted(properties)
+        states = [dict(zip(names, values)) for values in itertools.product(*[properties[name] for name in names])]
+        states.sort(key=lambda state: state.get('waterlogged') == 'true')
+        seen = {}
+        for state in states:
+            if 'variants' in definition:
+                look = None
+                for key, value in definition['variants'].items():
+                    wanted = dict(part.split('=') for part in key.split(',') if part)
+                    if all(state.get(name) == text for name, text in wanted.items()):
+                        look = (applied(value),)
+                        break
+            else:
+                look = tuple(applied(part['apply']) for part in definition['multipart'] if matches(part.get('when'), state))
+            used = [one[0] for part in (look or ()) for one in part]
+            tint = tuple(state[name] for name in ('liquid', 'liquor') if name in state) if any(tinted(name) for name in used) else ()
+            seen.setdefault((look, tint), state)
+        result[block_id] = [block_id + ('[' + ','.join(f'{name}={state[name]}' for name in sorted(state)) + ']' if state else '')
+                            for state in seen.values()]
+    return result
 
 
 if __name__ == '__main__':

@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * {@code /trtr showcase build | update | reset <hall> | goto <hall> | claim | list} (permission level 2).
+ * {@code /trtr showcase build | update | reset <hall> | goto <hall> | claim | clock running|fixed | list} (permission level 2).
  * build: lays the exhibition out from where the caller stands (or again at the place the world remembers);
  * update: rebuilds only the halls whose registered content changed; reset: rebuilds and re-charges one hall.
  */
@@ -36,6 +36,9 @@ public final class ShowcaseCommands {
                         SharedSuggestionProvider.suggest(java.util.Arrays.stream(Hall.values()).map(Hall::key), builder))
                         .executes(ShowcaseCommands::goTo)))
                 .then(Commands.literal("claim").executes(ShowcaseCommands::claim))
+                .then(Commands.literal("clock")
+                        .then(Commands.literal("running").executes(context -> clock(context, true)))
+                        .then(Commands.literal("fixed").executes(context -> clock(context, false))))
                 .then(Commands.literal("list").executes(ShowcaseCommands::list))));
     }
 
@@ -87,6 +90,29 @@ public final class ShowcaseCommands {
         }
         BlockPos door = Showcase.entrance(origin, hall);
         player.teleportTo(player.serverLevel(), door.getX() + 0.5, door.getY(), door.getZ() + 0.5, Showcase.side(hall) > 0 ? 0 : 180, 0);
+        return 1;
+    }
+
+    /**
+     * The exhibition is built at fixed noon and fair weather so that it can be looked at. Everything counted by the day
+     * (meals, wages, arrivals, the trader, spoilage, fallow) and everything that needs rain only happens with the clock
+     * running: this switches the day cycle and the weather of the whole world on or off. Time cannot differ per area.
+     */
+    static void clock(net.minecraft.server.MinecraftServer server, boolean running) {
+        var rules = server.getGameRules();
+        rules.getRule(net.minecraft.world.level.GameRules.RULE_DAYLIGHT).set(running, server);
+        rules.getRule(net.minecraft.world.level.GameRules.RULE_WEATHER_CYCLE).set(running, server);
+        if (!running) {
+            ServerLevel level = server.overworld();
+            level.setDayTime(level.getDayTime() - level.getDayTime() % 24000L + 6000L);
+            level.setWeatherParameters(1_000_000, 0, false, false);
+        }
+    }
+
+    private static int clock(CommandContext<CommandSourceStack> context, boolean running) {
+        clock(context.getSource().getServer(), running);
+        context.getSource().sendSuccess(() -> Component.translatable(running ? "commands.trtr.showcase.clock.running"
+                : "commands.trtr.showcase.clock.fixed"), true);
         return 1;
     }
 
