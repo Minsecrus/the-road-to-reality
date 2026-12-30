@@ -2894,5 +2894,6 @@
   "message.trtr.haulage_unhitched": "解开了",
   "message.trtr.haulage_no_animal": "先用拴绳牵一头牛或马过来",
   "substance.trtr.calcium_carbide": "电石",
-  "substance.trtr.acetylene": "乙炔"
+  "substance.trtr.acetylene": "乙炔",
+  "showcase.trtr.appearances": "共 %s 种样子"
 }

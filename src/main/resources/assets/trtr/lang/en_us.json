@@ -2894,5 +2894,6 @@
   "message.trtr.haulage_unhitched": "Unhitched",
   "message.trtr.haulage_no_animal": "Lead an ox or a horse here first",
   "substance.trtr.calcium_carbide": "Calcium carbide",
-  "substance.trtr.acetylene": "Acetylene"
+  "substance.trtr.acetylene": "Acetylene",
+  "showcase.trtr.appearances": "%s appearances"
 }
