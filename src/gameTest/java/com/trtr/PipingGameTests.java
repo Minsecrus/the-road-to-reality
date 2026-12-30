@@ -338,9 +338,9 @@ public class PipingGameTests {
         List<BlockPos> wasteVats = List.of(new BlockPos(2, 1, 7), new BlockPos(3, 1, 8), new BlockPos(3, 1, 6));
 
         VesselBlockEntity brine = vessel(helper, brinePos, VesselKind.LARGE_BARREL);
-        brine.setSolution(Solution.of(8000, FluidSubstances.SODIUM_CHLORIDE, 40));
+        brine.setSolution(Solution.of(7500, FluidSubstances.SODIUM_CHLORIDE, 40));
         VesselBlockEntity reserve = vessel(helper, reservePos, VesselKind.LARGE_BARREL);
-        reserve.setSolution(Solution.of(8000, FluidSubstances.SODIUM_CHLORIDE, 40));
+        reserve.setSolution(Solution.of(7500, FluidSubstances.SODIUM_CHLORIDE, 40));
         helper.setBlock(reservePos.east(), FluidModule.PUMP.get().defaultBlockState()
                 .setValue(com.trtr.fluid.PumpBlock.FACING, Direction.EAST));
         helper.setBlock(reservePos.east().below(), Blocks.REDSTONE_BLOCK);
@@ -485,7 +485,7 @@ public class PipingGameTests {
         List<BlockPos> jars = cells.stream().map(BlockPos::below).toList();
 
         VesselBlockEntity brine = vessel(helper, brinePos, VesselKind.LARGE_BARREL);
-        brine.setSolution(Solution.of(8000, FluidSubstances.SODIUM_CHLORIDE, 40));
+        brine.setSolution(Solution.of(7500, FluidSubstances.SODIUM_CHLORIDE, 40));
         line(helper, FluidModule.CERAMIC_PIPE.get(), new BlockPos(6, 4, 4), new BlockPos(6, 3, 4), new BlockPos(6, 2, 4),
                 new BlockPos(5, 2, 4), new BlockPos(5, 2, 3), new BlockPos(5, 2, 5));
         for (BlockPos pos : cells) {
@@ -875,7 +875,7 @@ public class PipingGameTests {
         near(helper, VesselBlockEntity.SOLIDS_PORT_MOL, tank.sediment().amountOf(FluidSubstances.SODIUM_CHLORIDE), 1e-9,
                 "A dry tank takes forty moles of salt and no more");
         helper.assertTrue(under.isEmpty(), "Charge in a leaching tank is not a crop");
-        tank.fill(Solution.water(4000));
+        tank.fill(Solution.water(3000)); // headroom: dissolved salt adds volume, and a brim-full tank now runs over
         for (int second = 0; second < 30; second++) {
             step(helper, tankPos.above());
             step(helper, tankPos);

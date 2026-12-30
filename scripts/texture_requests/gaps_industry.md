@@ -17,3 +17,6 @@ All 16x16 under `assets/trtr/textures/`.
 | `assets/trtr/textures/block/stock_rod.png` | A pale board with a notched, numbered scale down the middle (columns 5-10, rows 3-12 show). |
 | `assets/trtr/textures/block/thermo_plug.png` | A round dial in a brass rim: enamel face, a red mark, a dark pointer short of it. |
 | `assets/trtr/textures/block/thermo_plug_hot.png` | The same dial, the pointer past the red mark. |
+| `assets/trtr/textures/block/cast_iron_pot_side.png` | Dull black cast iron with a faint ring seam and three stub legs at the bottom edge. |
+| `assets/trtr/textures/block/cast_iron_pot_inner.png` | The inside of the pot: darker black iron with a greyish worn centre. |
+| `assets/trtr/textures/block/cast_iron_pot_top.png` | The rim seen from above: a black iron ring round a dark mouth. |

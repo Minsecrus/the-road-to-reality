@@ -245,10 +245,15 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
 
     /**
      * 容器真的会装过量（docs/035 第 4 节：吸收塔吸进的气、腐蚀进来的壁材、setSolution 都不看容量）。
-     * 超出容量的那部分每秒从沿上溢出来：掉在地上（走漏液的同一条账，污染照记）。
+     * 超出容量一成以上的那部分每秒从沿上溢出来：掉在地上（走漏液的同一条账，污染照记）。
+     * 一成的富余是让溶质的体积有地方待（装满水再溶进东西不该立刻漫出来）；塔节不溢——
+     * 填料塔的持液本来就超过节的名义容量，塔自己把超过半塔的液放走。
      */
     private void overflow() {
-        double over = solution.volumeMb() - capacityMb();
+        if (kind().role() == VesselKind.Role.TOWER) {
+            return;
+        }
+        double over = solution.volumeMb() - capacityMb() * (1 + OVERFLOW_SLACK);
         if (over <= EPS) {
             return;
         }
@@ -261,6 +266,9 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
                     worldPosition.getZ() + 0.5, 4, 0.3, 0.05, 0.3, 0);
         }
     }
+
+    /** 容量之上还容得下的富余（溶质的体积）。 */
+    public static final double OVERFLOW_SLACK = 0.10;
 
     /**
      * 倒入一份溶液：装得下多少收多少，与原有内容汇流并反应（放热、放气、喷溅）。
