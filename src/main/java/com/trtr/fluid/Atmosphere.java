@@ -40,7 +40,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <li>{@link #concentration} 某处某种气体的浓度 mol/格（纯气体常压为 40）。</li>
  * </ul>
  * 气体到了空气里：从出口洪泛，4096 格以内围得住就是密闭空间，气体留在里面按体积算浓度，
- * 重气体（Cl2、CO2、SO2）每高一格减半；围不住就是露天，只在出口周围 4 格内有效，每秒散掉四分之一。
+ * 重气体（Cl2、CO2、SO2）每高一格减半；围不住就是露天，只在一团 4 格的范围内有效，每秒散掉四分之一，顺风飘一格。
  * 状态只在内存里，不存档；密闭空间每 5 秒重新洪泛一次，墙被打开后里面的气体散到露天。
  */
 public final class Atmosphere {
@@ -76,7 +76,7 @@ public final class Atmosphere {
     }
 
     private static final class Plume {
-        final BlockPos pos;
+        BlockPos pos;
         Mixture gas;
 
         Plume(BlockPos pos, Mixture gas) {
@@ -371,6 +371,7 @@ public final class Atmosphere {
         for (Iterator<Plume> iterator = air.plumes.iterator(); iterator.hasNext();) {
             Plume plume = iterator.next();
             plume.gas = plume.gas.scaled(GasRules.PLUME_KEEP);
+            plume.pos = downwind(level, plume.pos);
             if (plume.gas.totalMoles() < 1e-3) {
                 iterator.remove();
             }
@@ -402,6 +403,13 @@ public final class Atmosphere {
                 }
             }
         }
+    }
+
+    /** 露天的气体每秒顺盛行风飘一格（与污染账同一个风向）；头顶不见天、或前面有东西挡着就不动。 */
+    private static BlockPos downwind(ServerLevel level, BlockPos pos) {
+        var wind = com.trtr.environment.Pollution.wind(level);
+        BlockPos next = pos.offset(wind.dx, 0, wind.dz);
+        return level.isLoaded(next) && level.canSeeSky(pos) && passable(level, next) ? next : pos;
     }
 
     /** 立刻重新洪泛全部密闭空间（墙刚被打开或补上时）。 */
