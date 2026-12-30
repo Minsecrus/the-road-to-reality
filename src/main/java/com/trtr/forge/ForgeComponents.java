@@ -41,12 +41,20 @@ public final class ForgeComponents {
     }
 
     /** 渗碳盒的保温进度：已在 1200 K 以上保温的秒数，是否加了骨粉。 */
-    public record BoxState(int seconds, boolean catalyst) {
+    public record BoxState(int seconds, boolean catalyst, int leaked) {
         public static final Codec<BoxState> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.intRange(0, 1_000_000).fieldOf("seconds").forGetter(BoxState::seconds),
-                Codec.BOOL.optionalFieldOf("catalyst", false).forGetter(BoxState::catalyst)).apply(instance, BoxState::new));
+                Codec.BOOL.optionalFieldOf("catalyst", false).forGetter(BoxState::catalyst),
+                Codec.intRange(0, 1_000_000).optionalFieldOf("leaked", 0).forGetter(BoxState::leaked))
+                .apply(instance, BoxState::new));
         public static final StreamCodec<ByteBuf, BoxState> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, BoxState::seconds, ByteBufCodecs.BOOL, BoxState::catalyst, BoxState::new);
+                ByteBufCodecs.VAR_INT, BoxState::seconds, ByteBufCodecs.BOOL, BoxState::catalyst,
+                ByteBufCodecs.VAR_INT, BoxState::leaked, BoxState::new);
+
+        /** 泥封完好的盒子。leaked：泥封裂开后又在窑里待了多少秒（0 = 没漏）。 */
+        public BoxState(int seconds, boolean catalyst) {
+            this(seconds, catalyst, 0);
+        }
     }
 
     private static final Codec<State> STATE_CODEC = RecordCodecBuilder.create(instance -> instance.group(

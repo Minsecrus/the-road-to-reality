@@ -126,6 +126,14 @@ public class TongsItem extends Item {
             }
             return InteractionResultHolder.consume(tongs);
         }
+        ItemStack other = player.getItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
+        if (other.is(com.trtr.dressing.DressingModule.HAND_LODESTONE.get())) {
+            // 拿磁石试火候：还吸就没到淬火的温度。
+            boolean pulls = com.trtr.process.ForgeHeat.magnetic(Workpieces.temperature(piece, level.getGameTime()));
+            player.displayClientMessage(Component.translatable(pulls ? "message.trtr.forge.magnet_pulls"
+                    : "message.trtr.forge.magnet_dead"), true);
+            return InteractionResultHolder.consume(tongs);
+        }
         Quench medium = aimedMedium(level, player);
         if (medium == null) {
             return InteractionResultHolder.pass(tongs);

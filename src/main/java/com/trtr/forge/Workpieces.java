@@ -245,10 +245,7 @@ public final class Workpieces {
     public static double hardness(ItemStack stack) {
         Mixture mixture = Compositions.of(stack);
         Treatment treatment = treatment(stack);
-        if (!com.trtr.chem.AlloySteel.isAlloySteel(mixture)) {
-            return IronProperties.hardness(carbon(stack).surface(), treatment, Compositions.workHardening(stack));
-        }
-        // 合金钢（017 合金钢）：铬钢油淬就淬透；再加合金元素的硬度项。
+        // 合金元素的硬度项按含量比例加（017）：块炼铁里那点锰也算；铬钢油淬就淬透。
         if (treatment != null && treatment.quench() == Quench.OIL && com.trtr.chem.AlloySteel.oilHardening(mixture)) {
             treatment = new Treatment(Quench.WATER, treatment.temperK());
         }
@@ -274,8 +271,22 @@ public final class Workpieces {
         return Family.of(carbon(stack).surface());
     }
 
+    /** 合金钢族（017 工具数值表）：是钢（表面含碳 ≥ 0.3%），合金元素合计 ≥ 1%。 */
+    public static boolean isAlloySteel(ItemStack stack) {
+        return family(stack) == Family.STEEL && com.trtr.chem.AlloySteel.isAlloySteel(Compositions.of(stack));
+    }
+
     public static int durability(ItemStack stack, double toolFactor) {
+        if (isAlloySteel(stack)) {
+            return com.trtr.chem.AlloySteel.durability(toughness(stack, false), toolFactor);
+        }
         return IronProperties.durability(family(stack), toughness(stack, false), toolFactor);
+    }
+
+    /** 挖掘速度：族基础速度 × (1 + 0.1 × (H − 族基准))；合金钢取 8.0 / 7.5。 */
+    public static double miningSpeed(ItemStack stack) {
+        return isAlloySteel(stack) ? com.trtr.chem.AlloySteel.miningSpeed(hardness(stack))
+                : IronProperties.miningSpeed(family(stack), hardness(stack));
     }
 
     /** 每一锤的热脆开裂概率。 */
@@ -326,7 +337,8 @@ public final class Workpieces {
             setWorkHardening(piece, 0);
         }
         Treatment treatment = treatment(piece);
-        if (treatment.hardened()) {
+        boolean redHard = temperature < ForgeHeat.RED_HARD_K && com.trtr.chem.AlloySteel.isHighSpeed(Compositions.of(piece));
+        if (treatment.hardened() && !redHard) {
             setTreatment(piece, temperature >= ForgeHeat.AUSTENITE_K ? Treatment.NONE : treatment.heatedTo(temperature));
         }
         ForgeHeat.Windows windows = ForgeHeat.windows(carbon(piece).mean());

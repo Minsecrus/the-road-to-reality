@@ -24,7 +24,7 @@ public class CarburisingPackRecipe extends CustomRecipe {
             if (stack.isEmpty()) continue;
             if (stack.is(ForgeModule.CARBURISING_BOX.get()) && !CarburisingBoxItem.isPacked(stack)) {
                 boxes++;
-            } else if (stack.is(Items.CHARCOAL)) {
+            } else if (stack.is(Items.CHARCOAL) || stack.is(com.trtr.life.LifeModule.CHARCOAL_POWDER.get())) {
                 charcoal++;
             } else if (stack.is(Items.BONE_MEAL)) {
                 boneMeal++;

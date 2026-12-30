@@ -199,6 +199,11 @@ public final class IronProperties {
         return Math.max(0, Math.min(1, 4 * Math.max(0, sulfurPercent - 0.05 - 0.05 * manganesePercent)));
     }
 
+    /** 韧性里磷的那一项：1 − 2 × max(0, P% − 0.1)，不低于 0。寒冷处的断裂只看它。 */
+    public static double coldShortFactor(double phosphorusPercent) {
+        return Math.max(0, Math.min(1, 1 - 2 * Math.max(0, phosphorusPercent - 0.1)));
+    }
+
     /** 冷脆：寒冷处每次使用的断裂概率 = (1 − τ) ÷ 10。 */
     public static double coldBreakChance(double coldToughness) {
         return Math.max(0, 1 - coldToughness) / 10.0;

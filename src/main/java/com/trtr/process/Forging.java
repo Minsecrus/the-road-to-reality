@@ -208,11 +208,23 @@ public final class Forging {
         }
     }
 
+    /** 手锤的力度记作 1；水力锻锤是 2（{@link MechanicalPower#TRIP_HAMMER_FORCE}）。 */
+    public static final double POWER_STRIKE_FORCE = 2;
+
+    /** 一锤挤出当前渣量的多少：手锤 30%，力度到手锤两倍的水力锻锤 45%。 */
+    public static double expelFraction(double force) {
+        return force >= POWER_STRIKE_FORCE - 1e-9 ? EXPEL_PER_POWER_STRIKE : EXPEL_PER_STRIKE;
+    }
+
     /** 从给定渣量打到熟铁条级别（< 2%）要在焊合温度下锤几次。 */
     public static int strikesToBarGrade(double slagPercent) {
+        return strikesToBarGrade(slagPercent, EXPEL_PER_STRIKE);
+    }
+
+    public static int strikesToBarGrade(double slagPercent, double expelFraction) {
         int strikes = 0;
         while (slagPercent >= BAR_SLAG_PERCENT) {
-            slagPercent *= 1 - EXPEL_PER_STRIKE;
+            slagPercent *= 1 - expelFraction;
             strikes++;
         }
         return strikes;

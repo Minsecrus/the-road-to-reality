@@ -2411,5 +2411,11 @@
   "menu.trtr.trade.sell_hint": "Sell what is in the slot at the price offered; the money goes on the account",
   "menu.trtr.trade.change_hint": "Take the balance away in small change: salt, cloth, copper rings",
   "menu.trtr.trade.buy_hint": "Click to buy one",
-  "menu.trtr.trade.too_dear": "Not enough on the account"
+  "menu.trtr.trade.too_dear": "Not enough on the account",
+  "tooltip.trtr.forge.iron_saw": "In the crafting grid with a log: five planks, and the saw only wears",
+  "tooltip.trtr.forge.iron_file": "In the crafting grid with a worn iron tool: files it sharp, a quarter of its life back",
+  "tooltip.trtr.forge.soak.leaked": "The luting has cracked: the charcoal is gone and the piece is scaling",
+  "message.trtr.forge.magnet_pulls": "The lodestone still pulls: not hot enough to quench",
+  "message.trtr.forge.magnet_dead": "The lodestone no longer pulls: it is at quenching heat",
+  "message.trtr.bloomery.state.preheating": "not hot through yet (%s/%s s): blast now and the first layers freeze"
 }

@@ -22,6 +22,13 @@ shaped('iron_tongs', ['B ', 'NB'], {'B': 'wrought_iron_bar', 'N': 'iron_nails'})
 shaped('punch', ['B', 'K'], {'B': 'wrought_iron_bar', 'K': 'minecraft:stick'})
 shaped('carburising_box', ['BB', 'BT'], {'B': 'minecraft:brick', 'T': 'tempered_clay'})
 shapeless('quench_oil', ['crucible'] + ['minecraft:porkchop'] * 3)
+shapeless('quench_oil_from_tallow', ['crucible'] + ['tallow'] * 2, output='quench_oil')  # docs/020: tallow is the quenching oil
+unlock('quench_oil_from_tallow', 'tallow')
+write('data/trtr/recipe/sawing.json', {'type': 'trtr:sawing', 'category': 'misc'})
+write('data/trtr/recipe/filing.json', {'type': 'trtr:filing', 'category': 'misc'})
+# Forged chain links are chain: three sets of links make three lengths (the chain pump and the winch take it).
+shapeless('chain_from_links', ['iron_chain'] * 3, output='minecraft:chain', count=3)
+unlock('chain_from_links', 'iron_chain')
 write('data/trtr/recipe/carburising_pack.json', {'type': 'trtr:carburising_pack', 'category': 'misc'})
 for kind in KINDS:
     shaped(tool_id(kind), ['H ', 'RK'], {'H': f'iron_{kind}_head', 'R': 'rope', 'K': 'minecraft:stick'},
@@ -216,6 +223,11 @@ t = {
  'tooltip.trtr.forge.punch': ('拿在另一只手，锤击即冲孔', 'Hold in the other hand: the hammer blow punches a hole'),
  'tooltip.trtr.forge.carburising_box': ('合成格里装入一件熟铁和木炭（加骨粉更快），进陶窑烧到橙黄保温；手持右键敲开',
                                         'Pack one iron piece with charcoal (bone meal speeds it) in the crafting grid, soak in an orange-yellow kiln; use to break it open'),
+ 'tooltip.trtr.forge.iron_saw': ('合成格里和一根原木放在一起：锯出 5 块板，锯只磨损', 'In the crafting grid with a log: five planks, and the saw only wears'),
+ 'tooltip.trtr.forge.iron_file': ('合成格里和一件磨钝的铁工具放在一起：锉利，补回四分之一耐久', 'In the crafting grid with a worn iron tool: files it sharp, a quarter of its life back'),
+ 'tooltip.trtr.forge.soak.leaked': ('泥封裂了：炭烧光，工件在起氧化皮', 'The luting has cracked: the charcoal is gone and the piece is scaling'),
+ 'message.trtr.forge.magnet_pulls': ('磁石还吸得住：没到淬火的火候', 'The lodestone still pulls: not hot enough to quench'),
+ 'message.trtr.forge.magnet_dead': ('磁石不吸了：到火候了', 'The lodestone no longer pulls: it is at quenching heat'),
  'tooltip.trtr.forge.holding': ('夹着：%s', 'Holding: %s'),
  'tooltip.trtr.forge.soak.none': ('还没渗进去', 'Not carburised yet'),
  'tooltip.trtr.forge.soak.shallow': ('渗层浅：表面硬、芯部韧', 'Shallow case: hard skin, tough core'),

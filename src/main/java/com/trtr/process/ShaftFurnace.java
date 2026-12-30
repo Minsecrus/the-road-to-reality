@@ -87,6 +87,20 @@ public final class ShaftFurnace {
     private int descents;
     private boolean blocked;
     private Descent last;
+    private int preheated;
+
+    /** 炉膛已经在预热温度以上烧了多少秒（封顶 60）。熄火凉透后清零。 */
+    public int preheatedSeconds() {
+        return preheated;
+    }
+
+    public boolean isPreheated() {
+        return preheated >= BloomeryRules.PREHEAT_SECONDS;
+    }
+
+    public void setPreheatedSeconds(int seconds) {
+        preheated = Math.max(0, Math.min(BloomeryRules.PREHEAT_SECONDS, seconds));
+    }
 
     // ---- burden
 
@@ -233,12 +247,17 @@ public final class ShaftFurnace {
     /** 模型步进之后：下行或闷烧，风箱余量减一秒，把渣交给模型算炉衬侵蚀。 */
     public Descent afterStep(FurnaceModel model) {
         model.takeBurnt(FurnaceFuel.CHARCOAL, Integer.MAX_VALUE);
+        if (model.isLit()) {
+            preheated = Math.min(BloomeryRules.PREHEAT_SECONDS, preheated + 1);
+        } else if (model.temperature() < BloomeryRules.PREHEAT_COLD_K) {
+            preheated = 0;
+        }
         Descent result = null;
         if (model.isLit() && !layers.isEmpty()) {
             if (activeBellows() > 0) {
                 if (++progress >= descentSeconds()) {
                     progress = 0;
-                    result = descend(model.temperature());
+                    result = descend(model.temperature() - BloomeryRules.coldStartPenaltyK(preheated));
                 }
             } else {
                 smoulder(CharcoalHeap.CHARCOAL_PIECE_MOL / FurnaceFuel.CHARCOAL.burnSeconds());
@@ -402,6 +421,11 @@ public final class ShaftFurnace {
 
     private Mixture hearthGas = Mixture.empty(Heat.AMBIENT_K);
 
+    private static boolean isMetal(Substance substance) {
+        return substance.equals(TRTRSubstances.IRON) || substance.equals(IronChemistry.CEMENTITE)
+                || substance.equals(IronChemistry.PHOSPHORUS) || substance.equals(com.trtr.chem.IronworksChemistry.MANGANESE);
+    }
+
     private Descent hearth(Layer layer, double hearthK) {
         Mixture work = DECOMPOSITION.settle(layer.solids.atTemperature(hearthK));
         // The blast burns the layer's charcoal: CO above the co_formation threshold, CO2 in a fire too cold for it.
@@ -435,8 +459,21 @@ public final class ShaftFurnace {
             work = work.plus(IronChemistry.PHOSPHORUS_PENTOXIDE, -2 * extent).plus(IronChemistry.PHOSPHORUS, extent);
             budget -= 10 * extent;
         }
-        Mixture metal = work.filter(substance -> substance.equals(TRTRSubstances.IRON)
-                || substance.equals(IronChemistry.CEMENTITE) || substance.equals(IronChemistry.PHOSPHORUS));
+        // Manganese ore in the charge (docs/013 "含锰者天然出钢"): a share of the MnO2 is reduced on the charcoal bed
+        // (016 manganese_reduction, MnO2 + 2C -> Mn + 2CO), and the manganese carries carbon into the sponge.
+        double pyrolusite = work.amountOf(com.trtr.chem.IronworksChemistry.PYROLUSITE);
+        if (pyrolusite > 1e-9 && hearthK >= 1500) {
+            double extent = Math.min(BloomeryRules.MANGANESE_TO_METAL_SHARE * pyrolusite, budget / 2);
+            work = work.plus(com.trtr.chem.IronworksChemistry.PYROLUSITE, -extent)
+                    .plus(com.trtr.chem.IronworksChemistry.MANGANESE, extent);
+            budget -= 2 * extent;
+            double carbonIn = Math.max(0, Math.min(Math.min(BloomeryRules.CARBON_PER_MANGANESE * extent, budget),
+                    work.amountOf(TRTRSubstances.IRON) / 3));
+            work = work.plus(TRTRSubstances.IRON, -3 * carbonIn).plus(IronChemistry.CEMENTITE, carbonIn)
+                    .plus(TRTRSubstances.CARBON_MONOXIDE, -carbonIn);
+            budget -= carbonIn;
+        }
+        Mixture metal = work.filter(ShaftFurnace::isMetal);
         double iron = BloomeryRules.metallicIronMol(metal);
         boolean molten = iron > 1e-9 && hearthK >= BloomeryRules.liquidusK(IronProperties.carbonPercent(metal));
         if (molten) {
@@ -450,8 +487,7 @@ public final class ShaftFurnace {
         } else {
             bloom = bloom.plusAll(metal);
         }
-        Mixture rest = work.filter(substance -> !isGas(substance) && !substance.equals(TRTRSubstances.IRON)
-                && !substance.equals(IronChemistry.CEMENTITE) && !substance.equals(IronChemistry.PHOSPHORUS));
+        Mixture rest = work.filter(substance -> !isGas(substance) && !isMetal(substance));
         boolean flows = hot(IronChemistry.FAYALITE_FORMATION, hearthK);
         if (flows) {
             double kept = molten ? 0 : BloomeryRules.SLAG_ENTRAINED;

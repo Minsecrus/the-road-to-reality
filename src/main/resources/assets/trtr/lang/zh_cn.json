@@ -2411,5 +2411,11 @@
   "menu.trtr.trade.sell_hint": "把格子里的东西按报价卖掉，钱记在账上",
   "menu.trtr.trade.change_hint": "把账上的余额换成小钱拿走：盐、布、铜环",
   "menu.trtr.trade.buy_hint": "点一下买一件",
-  "menu.trtr.trade.too_dear": "账上的钱不够"
+  "menu.trtr.trade.too_dear": "账上的钱不够",
+  "tooltip.trtr.forge.iron_saw": "合成格里和一根原木放在一起：锯出 5 块板，锯只磨损",
+  "tooltip.trtr.forge.iron_file": "合成格里和一件磨钝的铁工具放在一起：锉利，补回四分之一耐久",
+  "tooltip.trtr.forge.soak.leaked": "泥封裂了：炭烧光，工件在起氧化皮",
+  "message.trtr.forge.magnet_pulls": "磁石还吸得住：没到淬火的火候",
+  "message.trtr.forge.magnet_dead": "磁石不吸了：到火候了",
+  "message.trtr.bloomery.state.preheating": "炉子还没热透（%s/%s 秒）：这时鼓风，头几层料会结瘤"
 }

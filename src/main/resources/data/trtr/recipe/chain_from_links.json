@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:iron_chain"
+    },
+    {
+      "item": "trtr:iron_chain"
+    },
+    {
+      "item": "trtr:iron_chain"
+    }
+  ],
+  "result": {
+    "id": "minecraft:chain",
+    "count": 3
+  }
+}

@@ -67,7 +67,9 @@ public final class ForgeEvents {
         if (!Workpieces.isIronTool(tool) || !coldTest.test(level, event.getPos())) {
             return;
         }
-        double chance = IronProperties.coldBreakChance(Workpieces.toughness(tool, true));
+        // 只有磷那一项算冷脆（docs/017）：不含磷的钢回火得再脆，也不会因为天冷断掉。
+        double chance = IronProperties.coldBreakChance(IronProperties.coldShortFactor(
+                IronProperties.metalAtomPercent(Compositions.of(tool), com.trtr.chem.Element.P)));
         if (chance > 0 && level.getRandom().nextDouble() < chance) {
             tool.hurtAndBreak(tool.getMaxDamage(), player, EquipmentSlot.MAINHAND);
             player.displayClientMessage(Component.translatable("message.trtr.forge.cold_short"), true);
@@ -105,6 +107,9 @@ public final class ForgeEvents {
                     .withStyle(ChatFormatting.YELLOW));
             lines.add(Component.translatable("tooltip.trtr.forge.soak." + Carburising.depth(
                     Carburising.effectiveSeconds(box.seconds(), box.catalyst())).key()).withStyle(ChatFormatting.GOLD));
+            if (box.leaked() > 0) {
+                lines.add(Component.translatable("tooltip.trtr.forge.soak.leaked").withStyle(ChatFormatting.RED));
+            }
             return;
         }
         if (Workpieces.isPiece(stack) || Workpieces.isIronTool(stack)) {
@@ -117,7 +122,7 @@ public final class ForgeEvents {
         if (TongsItem.isTongs(stack)) return "tongs";
         return switch (path) {
             case "iron_bloom", "wrought_iron_bar", "iron_plate", "iron_scrap", "forge_hearth", "stone_anvil", "iron_anvil",
-                    "quench_oil", "forging_hammer", "punch", "carburising_box" -> path;
+                    "quench_oil", "forging_hammer", "punch", "carburising_box", "iron_saw", "iron_file" -> path;
             default -> null;
         };
     }

@@ -93,6 +93,13 @@ public final class ForgeModule {
             TRTRRecipes.SERIALIZERS.register("carburising_pack",
                     () -> new SimpleCraftingRecipeSerializer<>(CarburisingPackRecipe::new));
 
+    /** 锯：合成格里一根原木锯成 5 块板，锯留下、磨损 1。 */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ToolUseRecipe.Sawing>> SAWING =
+            TRTRRecipes.SERIALIZERS.register("sawing", () -> new SimpleCraftingRecipeSerializer<>(ToolUseRecipe.Sawing::new));
+    /** 锉：合成格里把一件磨钝的铁工具锉利，补回四分之一耐久，锉留下、磨损 2。 */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ToolUseRecipe.Filing>> FILING =
+            TRTRRecipes.SERIALIZERS.register("filing", () -> new SimpleCraftingRecipeSerializer<>(ToolUseRecipe.Filing::new));
+
     private static DeferredItem<Item> hot(String name, int stackSize) {
         return TRTRItems.ITEMS.register(name, () -> new HotItem(new Item.Properties().stacksTo(stackSize)));
     }
@@ -105,7 +112,7 @@ public final class ForgeModule {
         RockHardness.registerTool(stack -> Workpieces.isIronTool(stack)
                 ? OptionalDouble.of(Workpieces.hardness(stack)) : OptionalDouble.empty());
         RockHardness.registerSpeedFactor(stack -> Workpieces.isIronTool(stack)
-                ? IronProperties.miningSpeed(Workpieces.family(stack), Workpieces.hardness(stack)) / IRON_TIER.getSpeed()
+                ? Workpieces.miningSpeed(stack) / IRON_TIER.getSpeed()
                 : 1.0);
         KilnRecipes.register(CarburisingBoxItem.KILN_RULE);
     }
