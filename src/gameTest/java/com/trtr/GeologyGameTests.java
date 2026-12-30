@@ -252,6 +252,26 @@ public class GeologyGameTests {
 
     /** 在盒子中心放一处矿床；挑一个让矿体各带都落在盒子里的种子（确定性的）。 */
     private static DepositInstance centred(GameTestHelper helper, String typeId, String mustContain) {
+        return centred(helper, typeId, mustContain, 0);
+    }
+
+    /** 盒子里按撒布规则该长指示植物的格数；只数矿体旁边的（正上方是露头的铁帽，长不了花）。 */
+    private static int plantsDue(DepositInstance deposit, BlockPos centre) {
+        var plant = deposit.type().plant();
+        int due = 0;
+        for (int dx = -BOX / 2 + 1; dx < BOX / 2 - 1; dx++) {
+            for (int dz = -BOX / 2 + 1; dz < BOX / 2 - 1; dz++) {
+                int x = centre.getX() + dx, z = centre.getZ() + dz;
+                double distance = deposit.horizontalDistance(x, z);
+                if (distance >= 1 && com.trtr.process.geo.GeoNoise.unit(deposit.seed() + 1002, x, z)
+                        < DepositGenerator.indicatorChance(plant, distance, true)) due++;
+            }
+        }
+        return due;
+    }
+
+    /** 同上，并且要求规则在盒子里至少给出 minPlants 株指示植物：测试坐标是随机的，不挑种子会偶尔一株都没有。 */
+    private static DepositInstance centred(GameTestHelper helper, String typeId, String mustContain, int minPlants) {
         DepositType type = DepositLoader.type(typeId);
         helper.assertTrue(type != null, typeId + " must be loaded from data");
         BlockPos centre = helper.absolutePos(new BlockPos(BOX / 2, GROUND_TOP + 1, BOX / 2));
@@ -266,7 +286,7 @@ public class GeologyGameTests {
                     }
                 }
             }
-            if (found > 60) return deposit;
+            if (found > 60 && (minPlants == 0 || plantsDue(deposit, centre) >= minPlants)) return deposit;
         }
         throw new IllegalStateException("no seed puts " + mustContain + " inside the test box");
     }
@@ -275,7 +295,7 @@ public class GeologyGameTests {
     public static void copperVeinGeneratesZonedWithGradesFloatAndGradedDrops(GameTestHelper helper) {
         fillGround(helper, Blocks.DIRT);
         ServerLevel level = helper.getLevel();
-        DepositInstance deposit = centred(helper, "trtr:copper_vein", "trtr:chalcopyrite_ore");
+        DepositInstance deposit = centred(helper, "trtr:copper_vein", "trtr:chalcopyrite_ore", 2);
         GeologyWorld.of(level).field().addForced(deposit); // 让"原版矿石按位置定品位"能查到这处矿床
         DepositGenerator.Stats stats = placeInBox(helper, deposit);
         helper.assertTrue(stats.ore() > 400, "A vein must put real ore into the world, got " + stats.ore());

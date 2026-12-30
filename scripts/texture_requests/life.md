@@ -1,7 +1,8 @@
 # Texture requests: life module (docs/020)
 
-The textures painted by `scripts/paint_life_textures.py` for `scripts/generate_x_life_data.py`. The block models use
-more, painted by `scripts/paint_upgrade_world_textures.py` together with their UV regions.
+The textures painted for `scripts/generate_x_life_data.py`: by `scripts/paint_life_textures.py`, the docs/020 gaps (from
+`rice` and `threshing_floor` on) by `scripts/paint_gaps_early_textures.py`, `ochre` by the forge group and `filter_cloth`
+by the power group. The block models use more, painted by `scripts/paint_upgrade_world_textures.py` with their UV regions.
 All are 16x16. This file is written by the generator; edit the descriptions there.
 
 | Path | Used by | Description |
@@ -106,15 +107,25 @@ All are 16x16. This file is written by the generator; edit the descriptions ther
 | `assets/trtr/textures/block/meat_rack.png` | block model(s) using `trtr:block/meat_rack` | Peeled pole wood, pale brown with knots; every pole, beam and handle of this module. |
 | `assets/trtr/textures/block/tapped_spruce_log.png` | block model(s) using `trtr:block/tapped_spruce_log` | Spruce log side (match vanilla spruce_log) with a pale V-shaped cut in the bark. |
 | `assets/trtr/textures/block/tapped_spruce_log_ready.png` | block model(s) using `trtr:block/tapped_spruce_log_ready` | The same cut with a bead and a run of amber resin below it. |
-| `assets/trtr/textures/block/threshing_floor.png` | block model(s) using `trtr:block/threshing_floor` | Beaten earth floor, pale and smooth, with a few scattered straws. |
-| `assets/trtr/textures/block/fish_weir.png` | block model(s) using `trtr:block/fish_weir` | Peeled stakes driven side by side, wet and dark at the foot, woven through with withes. |
-| `assets/trtr/textures/block/irrigation_channel.png` | block model(s) using `trtr:block/irrigation_channel` | Dug earth, damp and dark brown, with roots and pebbles. |
-| `assets/trtr/textures/block/lined_irrigation_channel.png` | block model(s) using `trtr:block/lined_irrigation_channel` | Smooth off-white tabby lining with a darker waterline. |
-| `assets/trtr/textures/block/spinning_wheel.png` | block model(s) using `trtr:block/spinning_wheel` | Turned pale wood: a spoked wheel rim, a bench and a spindle; every part of the spinning wheel. |
-| `assets/trtr/textures/block/ice_box_side.png` | block model(s) using `trtr:block/ice_box_side` | Thick planks banded with felt, frost in the seams. |
-| `assets/trtr/textures/block/ice_box_top.png` | block model(s) using `trtr:block/ice_box_top` | A plank lid with a rope handle, rimmed with frost. |
-| `assets/trtr/textures/block/bedroll.png` | block model(s) using `trtr:block/bedroll` | A brown fur-side-up hide spread flat, one end rolled into a pillow. |
-| `assets/trtr/textures/block/salt_lick.png` | block model(s) using `trtr:block/salt_lick` | A pressed block of coarse grey-white salt, worn smooth in hollows where animals lick. |
+| `assets/trtr/textures/block/threshing_floor.png` | block model(s) using `trtr:block/threshing_floor` | Beaten earth floor, pale and smooth, with fine cracks and a few trodden husks. |
+| `assets/trtr/textures/block/threshing_floor_side.png` | block model(s) using `trtr:block/threshing_floor_side` | The edge of the floor: pale beaten crust in the top two rows, darker packed earth under it. |
+| `assets/trtr/textures/block/threshing_floor_straw.png` | block model(s) using `trtr:block/threshing_floor_straw` | Loose straws and a few kernels on a transparent background. |
+| `assets/trtr/textures/block/fish_weir.png` | block model(s) using `trtr:block/fish_weir` | Four peeled stakes side by side, four pixels each, wet and dark at the foot. |
+| `assets/trtr/textures/block/fish_weir_wattle.png` | block model(s) using `trtr:block/fish_weir_wattle` | Withes woven in and out between thin uprights, with gaps (transparent background). |
+| `assets/trtr/textures/block/fish_weir_fish.png` | block model(s) using `trtr:block/fish_weir_fish` | A small river fish: its side at (0,0)-(6,2), its back at (0,2)-(6,4), the tail at (6,0)-(8,3). |
+| `assets/trtr/textures/block/irrigation_channel.png` | block model(s) using `trtr:block/irrigation_channel` | Dug earth, damp and dark brown, with roots and pebbles; crumbled at the top. |
+| `assets/trtr/textures/block/irrigation_channel_inner.png` | block model(s) using `trtr:block/irrigation_channel_inner` | The bed of the channel: smooth wet mud with a few pebbles. |
+| `assets/trtr/textures/block/lined_irrigation_channel.png` | block model(s) using `trtr:block/lined_irrigation_channel` | Smooth off-white tabby with shell specks and a pressed edge along the top. |
+| `assets/trtr/textures/block/lined_irrigation_channel_inner.png` | block model(s) using `trtr:block/lined_irrigation_channel_inner` | The lining inside: the same tabby, with a darker waterline and a green tinge below it. |
+| `assets/trtr/textures/block/spinning_wheel.png` | block model(s) using `trtr:block/spinning_wheel` | Turned pale wood, fine straight grain with darker lines: bench, legs, rim and spokes of the spinning wheel. |
+| `assets/trtr/textures/block/ice_box_side.png` | block model(s) using `trtr:block/ice_box_side` | Thick upright planks with a grey felt seal in rows 7-8 and two battens; frost in the seams. |
+| `assets/trtr/textures/block/ice_box_top.png` | block model(s) using `trtr:block/ice_box_top` | A plank lid with two battens, rimmed with frost. |
+| `assets/trtr/textures/block/ice_box_frost.png` | block model(s) using `trtr:block/ice_box_frost` | Rime and short icicles hanging from the top edge, three rows deep (transparent background). |
+| `assets/trtr/textures/block/bedroll.png` | block model(s) using `trtr:block/bedroll` | Brown fur, short tufts lying towards the foot end. |
+| `assets/trtr/textures/block/bedroll_skin.png` | block model(s) using `trtr:block/bedroll_skin` | The flesh side of the hide: pale tan leather with a stitched seam down the middle. |
+| `assets/trtr/textures/block/bedroll_ends.png` | block model(s) using `trtr:block/bedroll_ends` | The end of the rolled hide, eight by eight pixels: a spiral of fur and pale skin. |
+| `assets/trtr/textures/block/salt_lick.png` | block model(s) using `trtr:block/salt_lick` | Coarse grey-white rock salt, pressed: big pale grains, a few rusty mineral specks. |
+| `assets/trtr/textures/block/salt_lick_worn.png` | block model(s) using `trtr:block/salt_lick_worn` | The same salt licked smooth: soft pale streaks, slightly glassy. |
 | `assets/trtr/textures/block/barley_stage0.png` | block model(s) using `trtr:block/barley_stage0` | Crop texture (transparent background), stage 1 of 4 of barley: like wheat but shorter, with long bristly awns; ripe stage straw-yellow. |
 | `assets/trtr/textures/block/barley_stage1.png` | block model(s) using `trtr:block/barley_stage1` | Crop texture (transparent background), stage 2 of 4 of barley: like wheat but shorter, with long bristly awns; ripe stage straw-yellow. |
 | `assets/trtr/textures/block/barley_stage2.png` | block model(s) using `trtr:block/barley_stage2` | Crop texture (transparent background), stage 3 of 4 of barley: like wheat but shorter, with long bristly awns; ripe stage straw-yellow. |

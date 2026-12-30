@@ -4,16 +4,16 @@
       "model": "trtr:block/fish_weir"
     },
     "fish=1": {
-      "model": "trtr:block/fish_weir"
+      "model": "trtr:block/fish_weir_1"
     },
     "fish=2": {
-      "model": "trtr:block/fish_weir"
+      "model": "trtr:block/fish_weir_2"
     },
     "fish=3": {
-      "model": "trtr:block/fish_weir"
+      "model": "trtr:block/fish_weir_3"
     },
     "fish=4": {
-      "model": "trtr:block/fish_weir"
+      "model": "trtr:block/fish_weir_4"
     }
   }
 }

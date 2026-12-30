@@ -2,6 +2,9 @@
   "parent": "minecraft:block/block",
   "textures": {
     "floor": "trtr:block/threshing_floor",
+    "side": "trtr:block/threshing_floor_side",
+    "straw": "trtr:block/threshing_floor_straw",
+    "stalk": "trtr:block/grass_bed",
     "particle": "trtr:block/threshing_floor"
   },
   "elements": [
@@ -20,41 +23,41 @@
         "north": {
           "uv": [
             0,
-            14,
+            0,
             16,
-            16
+            2
           ],
-          "texture": "#floor",
+          "texture": "#side",
           "cullface": "north"
         },
         "south": {
           "uv": [
             0,
-            14,
+            0,
             16,
-            16
+            2
           ],
-          "texture": "#floor",
+          "texture": "#side",
           "cullface": "south"
         },
         "east": {
           "uv": [
             0,
-            14,
+            0,
             16,
-            16
+            2
           ],
-          "texture": "#floor",
+          "texture": "#side",
           "cullface": "east"
         },
         "west": {
           "uv": [
             0,
-            14,
+            0,
             16,
-            16
+            2
           ],
-          "texture": "#floor",
+          "texture": "#side",
           "cullface": "west"
         },
         "up": {
@@ -73,10 +76,342 @@
             16,
             16
           ],
-          "texture": "#floor",
+          "texture": "#side",
           "cullface": "down"
         }
       }
+    },
+    {
+      "from": [
+        0,
+        2.05,
+        0
+      ],
+      "to": [
+        16,
+        2.05,
+        16
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#straw"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        4
+      ],
+      "to": [
+        8,
+        2.5,
+        4.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            1,
+            12,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "south": {
+          "uv": [
+            6,
+            1,
+            12,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "east": {
+          "uv": [
+            6,
+            1,
+            12,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "west": {
+          "uv": [
+            6,
+            1,
+            12,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "up": {
+          "uv": [
+            6,
+            1,
+            12,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "down": {
+          "uv": [
+            6,
+            1,
+            12,
+            2
+          ],
+          "texture": "#stalk"
+        }
+      },
+      "rotation": {
+        "origin": [
+          2,
+          2,
+          4
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        9,
+        2,
+        6
+      ],
+      "to": [
+        14,
+        2.5,
+        6.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            1,
+            11,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "south": {
+          "uv": [
+            6,
+            1,
+            11,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "east": {
+          "uv": [
+            6,
+            1,
+            11,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "west": {
+          "uv": [
+            6,
+            1,
+            11,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "up": {
+          "uv": [
+            6,
+            1,
+            11,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "down": {
+          "uv": [
+            6,
+            1,
+            11,
+            2
+          ],
+          "texture": "#stalk"
+        }
+      },
+      "rotation": {
+        "origin": [
+          9,
+          2,
+          6
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        12
+      ],
+      "to": [
+        11,
+        2.5,
+        12.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            1,
+            13,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "south": {
+          "uv": [
+            6,
+            1,
+            13,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "east": {
+          "uv": [
+            6,
+            1,
+            13,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "west": {
+          "uv": [
+            6,
+            1,
+            13,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "up": {
+          "uv": [
+            6,
+            1,
+            13,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "down": {
+          "uv": [
+            6,
+            1,
+            13,
+            2
+          ],
+          "texture": "#stalk"
+        }
+      },
+      "rotation": {
+        "origin": [
+          4,
+          2,
+          12
+        ],
+        "axis": "y",
+        "angle": 0
+      }
+    },
+    {
+      "from": [
+        10,
+        2,
+        13
+      ],
+      "to": [
+        14,
+        2.5,
+        13.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            1,
+            10,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "south": {
+          "uv": [
+            6,
+            1,
+            10,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "east": {
+          "uv": [
+            6,
+            1,
+            10,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "west": {
+          "uv": [
+            6,
+            1,
+            10,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "up": {
+          "uv": [
+            6,
+            1,
+            10,
+            2
+          ],
+          "texture": "#stalk"
+        },
+        "down": {
+          "uv": [
+            6,
+            1,
+            10,
+            2
+          ],
+          "texture": "#stalk"
+        }
+      },
+      "rotation": {
+        "origin": [
+          10,
+          2,
+          13
+        ],
+        "axis": "y",
+        "angle": 45
+      }
     }
-  ]
+  ],
+  "render_type": "minecraft:cutout"
 }

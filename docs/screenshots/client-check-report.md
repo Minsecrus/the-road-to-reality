@@ -3,18 +3,20 @@
 - result: **PASSED**
 - client script status: ok
 - launcher exit code: 0
-- hidden desktop: `trtr_hidden_33312_102463684`; launcher desktop `Default`; watchdog checks: 416; violation: none; timed out: False; seconds: 108.8
+- hidden desktop: `trtr_hidden_30808_111684090`; launcher desktop `Default`; watchdog checks: 418; violation: none; timed out: False; seconds: 109.1
 - cursor clip rectangle before `0,0 1536x960`, after `0,0 1536x960`, virtual screen `0,0 1536x960`; processes left: 0
-- window 1280x720, language zh_cn, 1803 ticks, 5304 frames; cursor-mode resets inside the client: 0
-- content: 296 blocks in 1663 distinct appearances, 610 items
-- screenshots on disk: 153
+- window 1280x720, language zh_cn, 1853 ticks, 5452 frames; cursor-mode resets inside the client: 0
+- content: 313 blocks in 1710 distinct appearances, 660 items
+- screenshots on disk: 157
 
 ## Found by the running client
 
 No missing block or item model, no raw translation key in an item name or tooltip, no tooltip or placement error.
 
-### note: state_changed_on_placement (2)
+### note: state_changed_on_placement (4)
 
+- `trtr:irrigation_channel`: reach=1 became Block{trtr:irrigation_channel}[reach=0]
+- `trtr:lined_irrigation_channel`: reach=1 became Block{trtr:lined_irrigation_channel}[reach=0]
 - `trtr:manure_pen`: fill=1 became Block{trtr:manure_pen}[fill=0]
 - `trtr:manure_pen`: fill=2 became Block{trtr:manure_pen}[fill=0]
 
@@ -75,8 +77,8 @@ none
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
-- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/D:/Projects/trtr/.claude/worktrees/agent-a411e45ec1dac4b41/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/assets/.mcassetsroot' uses unexpected schema
-- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/D:/Projects/trtr/.claude/worktrees/agent-a411e45ec1dac4b41/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/data/.mcassetsroot' uses unexpected schema
+- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/<worktree>/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/assets/.mcassetsroot' uses unexpected schema
+- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/<worktree>/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/data/.mcassetsroot' uses unexpected schema
 - WARN `net.minecraft.client.sounds.SoundEngine/` x2: Missing sound for event: <id>
   - `minecraft:entity.goat.screaming.horn_break`, `minecraft:item.goat_horn.play`
 
@@ -100,7 +102,7 @@ Left to right, back row first: `trtr:tennantite_ore`
 
 ### bronze_items_1.png
 
-Row by row: `trtr:tin_concentrate`, `trtr:tin_ingot`, `trtr:bronze_ingot`, `trtr:tennantite_chunk`, `trtr:raw_jar`, `trtr:jar`, `trtr:tennantite_ore`
+Row by row: `trtr:tin_concentrate`, `trtr:tin_ingot`, `trtr:bronze_ingot`, `trtr:tennantite_chunk`, `trtr:raw_jar`, `trtr:jar`, `trtr:wood_tar`, `trtr:bell_wax_model`, `trtr:dull_bell`, `trtr:tennantite_ore`
 
 ### chemworks_1.png
 
@@ -140,7 +142,7 @@ Left to right, back row first: `trtr:malachite_ore[grade=medium]`, `trtr:malachi
 
 ### core_items_1.png
 
-Row by row: `trtr:flint_shard`, `trtr:plant_fiber`, `trtr:flint_blade`, `trtr:rope`, `trtr:hide`, `trtr:scraped_hide`, `trtr:grass_bundle`, `trtr:fire_drill`, `trtr:flint_axe`, `trtr:flint_knife`, `trtr:flint_shovel`, `trtr:flint_hoe`, `trtr:crude_stone_pickaxe`, `trtr:firewood`, `trtr:tempered_clay`, `trtr:raw_crucible`, `trtr:crucible`, `trtr:mold_blank`, `trtr:malachite_chunk`, `trtr:crushed_ore`, `trtr:ore_concentrate`, `trtr:slag`, `trtr:crude_copper`, `trtr:stone_hammer`, `trtr:sieve`, `trtr:copper_pickaxe`, `trtr:copper_axe`, `trtr:copper_shovel`, `trtr:copper_hoe`, `trtr:copper_knife`, `trtr:loose_stone`, `trtr:soft_rock`, `trtr:drying_rack`, `trtr:firewood_stack`, `trtr:charcoal_heap`, `trtr:kiln`, `trtr:crucible_furnace`, `trtr:bellows`, `trtr:malachite_ore`, `trtr:malachite_float`, `trtr:raw_ingot_mold`, `trtr:ingot_mold`, `trtr:raw_pickaxe_mold`, `trtr:pickaxe_mold`, `trtr:copper_pickaxe_head`, `trtr:raw_axe_mold`, `trtr:axe_mold`, `trtr:copper_axe_head`, `trtr:raw_shovel_mold`, `trtr:shovel_mold`, `trtr:copper_shovel_head`, `trtr:raw_hoe_mold`, `trtr:hoe_mold`, `trtr:copper_hoe_head`, `trtr:raw_knife_mold`, `trtr:knife_mold`, `trtr:copper_knife_head`
+Row by row: `trtr:flint_shard`, `trtr:plant_fiber`, `trtr:flint_blade`, `trtr:rope`, `trtr:hide`, `trtr:scraped_hide`, `trtr:grass_bundle`, `trtr:fire_drill`, `trtr:flint_axe`, `trtr:flint_knife`, `trtr:flint_shovel`, `trtr:flint_hoe`, `trtr:crude_stone_pickaxe`, `trtr:firewood`, `trtr:tempered_clay`, `trtr:raw_crucible`, `trtr:crucible`, `trtr:mold_blank`, `trtr:malachite_chunk`, `trtr:crushed_ore`, `trtr:ore_concentrate`, `trtr:slag`, `trtr:crude_copper`, `trtr:stone_hammer`, `trtr:sieve`, `trtr:copper_pickaxe`, `trtr:copper_axe`, `trtr:copper_shovel`, `trtr:copper_hoe`, `trtr:copper_knife`, `trtr:loose_stone`, `trtr:soft_rock`, `trtr:drying_rack`, `trtr:firewood_stack`, `trtr:charcoal_heap`, `trtr:kiln`, `trtr:crucible_furnace`, `trtr:bellows`, `trtr:malachite_ore`, `trtr:malachite_float`, `trtr:raw_ingot_mold`, `trtr:ingot_mold`, `trtr:raw_pickaxe_mold`, `trtr:pickaxe_mold`, `trtr:copper_pickaxe_head`, `trtr:raw_axe_mold`, `trtr:axe_mold`, `trtr:copper_axe_head`, `trtr:raw_shovel_mold`, `trtr:shovel_mold`, `trtr:copper_shovel_head`, `trtr:raw_hoe_mold`, `trtr:hoe_mold`, `trtr:copper_hoe_head`, `trtr:raw_knife_mold`, `trtr:knife_mold`, `trtr:copper_knife_head`, `trtr:raw_bell_mold`, `trtr:bell_mold`
 
 ### dressing_1.png
 
@@ -420,43 +422,55 @@ Left to right, back row first: `trtr:lead_pan[fill=1,molten=false]`, `trtr:lead_
 
 ### leadsilver_items_1.png
 
-Row by row: `trtr:lead_ingot`, `trtr:crude_lead`, `trtr:lead_sheet`, `trtr:solder`, `trtr:liquation_cake`, `trtr:silver_button`, `trtr:silver_ingot`, `trtr:zinc_ingot`, `trtr:brass_ingot`, `trtr:bone_ash`, `trtr:cupel`, `trtr:spent_cupel`, `trtr:mercury_flask`, `trtr:sulfur`, `trtr:green_vitriol`, `trtr:cementation_crucible`, `trtr:lead_pan`, `trtr:cupellation_hearth`, `trtr:zinc_retort`, `trtr:weathering_bed`
+Row by row: `trtr:lead_ingot`, `trtr:crude_lead`, `trtr:lead_sheet`, `trtr:solder`, `trtr:liquation_cake`, `trtr:silver_button`, `trtr:silver_ingot`, `trtr:zinc_ingot`, `trtr:brass_ingot`, `trtr:bone_ash`, `trtr:litharge`, `trtr:amalgam`, `trtr:brass_fitting`, `trtr:cupel`, `trtr:spent_cupel`, `trtr:mercury_flask`, `trtr:sulfur`, `trtr:green_vitriol`, `trtr:cementation_crucible`, `trtr:lead_pan`, `trtr:cupellation_hearth`, `trtr:zinc_retort`, `trtr:weathering_bed`
 
 ### life_1.png
 
-Left to right, back row first: `trtr:bark_box`, `trtr:barley[age=0]`, `trtr:barley[age=2]`, `trtr:barley[age=4]`, `trtr:barley[age=7]`, `trtr:bean[age=0]`, `trtr:bean[age=2]`, `trtr:bean[age=4]`, `trtr:bean[age=7]`, `trtr:boiling_pit[water=0]`, `trtr:boiling_pit[water=1]`, `trtr:boiling_pit[water=2]`, `trtr:boiling_pit[water=3]`, `trtr:boiling_pit[water=4]`, `trtr:brick_oven[facing=north,lit=true,loaves=0]`, `trtr:brick_oven[facing=north,lit=true,loaves=1]`, `trtr:brick_oven[facing=north,lit=true,loaves=5]`, `trtr:brick_oven[facing=north,lit=false,loaves=1]`
+Left to right, back row first: `trtr:bark_box`, `trtr:barley[age=0]`, `trtr:barley[age=2]`, `trtr:barley[age=4]`, `trtr:barley[age=7]`, `trtr:bean[age=0]`, `trtr:bean[age=2]`, `trtr:bean[age=4]`, `trtr:bean[age=7]`, `trtr:bedroll[facing=north]`, `trtr:bedroll[facing=south]`, `trtr:bedroll[facing=west]`, `trtr:bedroll[facing=east]`, `trtr:boiling_pit[water=0]`, `trtr:boiling_pit[water=1]`, `trtr:boiling_pit[water=2]`, `trtr:boiling_pit[water=3]`, `trtr:boiling_pit[water=4]`
+
+### life_10.png
+
+Left to right, back row first: `trtr:tanning_pit[hides=false,liquor=bark]`, `trtr:tanning_pit[hides=false,liquor=alum]`, `trtr:tapped_spruce_log[facing=north,ready=true]`, `trtr:tapped_spruce_log[facing=north,ready=false]`, `trtr:tapped_spruce_log[facing=south,ready=true]`, `trtr:tapped_spruce_log[facing=south,ready=false]`, `trtr:tapped_spruce_log[facing=west,ready=true]`, `trtr:tapped_spruce_log[facing=west,ready=false]`, `trtr:tapped_spruce_log[facing=east,ready=true]`, `trtr:tapped_spruce_log[facing=east,ready=false]`, `trtr:threshing_floor`, `trtr:wicker_basket`
 
 ### life_2.png
 
-Left to right, back row first: `trtr:brick_oven[facing=north,lit=false,loaves=5]`, `trtr:brick_oven[facing=south,lit=true,loaves=0]`, `trtr:brick_oven[facing=south,lit=true,loaves=1]`, `trtr:brick_oven[facing=south,lit=true,loaves=5]`, `trtr:brick_oven[facing=south,lit=false,loaves=1]`, `trtr:brick_oven[facing=south,lit=false,loaves=5]`, `trtr:brick_oven[facing=west,lit=true,loaves=0]`, `trtr:brick_oven[facing=west,lit=true,loaves=1]`, `trtr:brick_oven[facing=west,lit=true,loaves=5]`, `trtr:brick_oven[facing=west,lit=false,loaves=1]`, `trtr:brick_oven[facing=west,lit=false,loaves=5]`, `trtr:brick_oven[facing=east,lit=true,loaves=0]`, `trtr:clay_pot[contents=0,steamer=true]`, `trtr:clay_pot[contents=0,steamer=false]`, `trtr:clay_pot[contents=1,steamer=true]`, `trtr:clay_pot[contents=1,steamer=false]`, `trtr:clay_pot[contents=2,steamer=true]`, `trtr:clay_pot[contents=2,steamer=false]`
+Left to right, back row first: `trtr:brick_oven[facing=north,lit=true,loaves=0]`, `trtr:brick_oven[facing=north,lit=true,loaves=1]`, `trtr:brick_oven[facing=north,lit=true,loaves=5]`, `trtr:brick_oven[facing=north,lit=false,loaves=1]`, `trtr:brick_oven[facing=north,lit=false,loaves=5]`, `trtr:brick_oven[facing=south,lit=true,loaves=0]`, `trtr:brick_oven[facing=south,lit=true,loaves=1]`, `trtr:brick_oven[facing=south,lit=true,loaves=5]`, `trtr:brick_oven[facing=south,lit=false,loaves=1]`, `trtr:brick_oven[facing=south,lit=false,loaves=5]`, `trtr:brick_oven[facing=west,lit=true,loaves=0]`, `trtr:brick_oven[facing=west,lit=true,loaves=1]`, `trtr:brick_oven[facing=west,lit=true,loaves=5]`, `trtr:brick_oven[facing=west,lit=false,loaves=1]`, `trtr:brick_oven[facing=west,lit=false,loaves=5]`, `trtr:brick_oven[facing=east,lit=true,loaves=0]`, `trtr:clay_pot[contents=0,steamer=true]`, `trtr:clay_pot[contents=0,steamer=false]`
 
 ### life_3.png
 
-Left to right, back row first: `trtr:flax[age=0]`, `trtr:flax[age=2]`, `trtr:flax[age=4]`, `trtr:flax[age=7]`, `trtr:gourd_vine[age=0]`, `trtr:gourd_vine[age=2]`, `trtr:gourd_vine[age=4]`, `trtr:gourd_vine[age=7]`, `trtr:grass_bed[facing=north]`, `trtr:grass_bed[facing=south]`, `trtr:grass_bed[facing=west]`, `trtr:grass_bed[facing=east]`, `trtr:hand_loom[facing=north,fill=0]`, `trtr:hand_loom[facing=north,fill=1]`, `trtr:hand_loom[facing=north,fill=2]`, `trtr:hand_loom[facing=north,fill=3]`, `trtr:hand_loom[facing=north,fill=4]`, `trtr:hand_loom[facing=south,fill=0]`
+Left to right, back row first: `trtr:clay_pot[contents=1,steamer=true]`, `trtr:clay_pot[contents=1,steamer=false]`, `trtr:clay_pot[contents=2,steamer=true]`, `trtr:clay_pot[contents=2,steamer=false]`, `trtr:cotton[age=0]`, `trtr:cotton[age=2]`, `trtr:cotton[age=4]`, `trtr:cotton[age=7]`, `trtr:fish_weir[fish=0]`, `trtr:fish_weir[fish=1]`, `trtr:fish_weir[fish=2]`, `trtr:fish_weir[fish=3]`, `trtr:fish_weir[fish=4]`, `trtr:flax[age=0]`, `trtr:flax[age=2]`, `trtr:flax[age=4]`, `trtr:flax[age=7]`, `trtr:gourd_vine[age=0]`
 
 ### life_4.png
 
-Left to right, back row first: `trtr:hand_loom[facing=south,fill=1]`, `trtr:hand_loom[facing=south,fill=2]`, `trtr:hand_loom[facing=south,fill=3]`, `trtr:hand_loom[facing=south,fill=4]`, `trtr:hand_loom[facing=west,fill=0]`, `trtr:hand_loom[facing=west,fill=1]`, `trtr:hand_loom[facing=west,fill=2]`, `trtr:hand_loom[facing=west,fill=3]`, `trtr:hand_loom[facing=west,fill=4]`, `trtr:hand_loom[facing=east,fill=0]`, `trtr:hemp[age=0]`, `trtr:hemp[age=2]`, `trtr:hemp[age=4]`, `trtr:hemp[age=7]`, `trtr:lean_to[facing=north]`, `trtr:lean_to[facing=south]`, `trtr:lean_to[facing=west]`, `trtr:lean_to[facing=east]`
+Left to right, back row first: `trtr:gourd_vine[age=2]`, `trtr:gourd_vine[age=4]`, `trtr:gourd_vine[age=7]`, `trtr:grass_bed[facing=north]`, `trtr:grass_bed[facing=south]`, `trtr:grass_bed[facing=west]`, `trtr:grass_bed[facing=east]`, `trtr:hand_loom[facing=north,fill=0]`, `trtr:hand_loom[facing=north,fill=1]`, `trtr:hand_loom[facing=north,fill=2]`, `trtr:hand_loom[facing=north,fill=3]`, `trtr:hand_loom[facing=north,fill=4]`, `trtr:hand_loom[facing=south,fill=0]`, `trtr:hand_loom[facing=south,fill=1]`, `trtr:hand_loom[facing=south,fill=2]`, `trtr:hand_loom[facing=south,fill=3]`, `trtr:hand_loom[facing=south,fill=4]`, `trtr:hand_loom[facing=west,fill=0]`
 
 ### life_5.png
 
-Left to right, back row first: `trtr:manure_pen[fill=0]`, `trtr:manure_pen[fill=1]`, `trtr:manure_pen[fill=2]`, `trtr:meat_rack[facing=north,smoked=true,stage=0]`, `trtr:meat_rack[facing=north,smoked=true,stage=1]`, `trtr:meat_rack[facing=north,smoked=true,stage=2]`, `trtr:meat_rack[facing=north,smoked=true,stage=3]`, `trtr:meat_rack[facing=north,smoked=false,stage=3]`, `trtr:meat_rack[facing=south,smoked=true,stage=0]`, `trtr:meat_rack[facing=south,smoked=true,stage=1]`, `trtr:meat_rack[facing=south,smoked=true,stage=2]`, `trtr:meat_rack[facing=south,smoked=true,stage=3]`, `trtr:meat_rack[facing=south,smoked=false,stage=3]`, `trtr:meat_rack[facing=west,smoked=true,stage=0]`, `trtr:meat_rack[facing=west,smoked=true,stage=1]`, `trtr:meat_rack[facing=west,smoked=true,stage=2]`, `trtr:meat_rack[facing=west,smoked=true,stage=3]`, `trtr:meat_rack[facing=west,smoked=false,stage=3]`
+Left to right, back row first: `trtr:hand_loom[facing=west,fill=1]`, `trtr:hand_loom[facing=west,fill=2]`, `trtr:hand_loom[facing=west,fill=3]`, `trtr:hand_loom[facing=west,fill=4]`, `trtr:hand_loom[facing=east,fill=0]`, `trtr:hemp[age=0]`, `trtr:hemp[age=2]`, `trtr:hemp[age=4]`, `trtr:hemp[age=7]`, `trtr:ice_box`, `trtr:irrigation_channel[reach=0]`, `trtr:irrigation_channel[reach=1]`, `trtr:lean_to[facing=north]`, `trtr:lean_to[facing=south]`, `trtr:lean_to[facing=west]`, `trtr:lean_to[facing=east]`, `trtr:lined_irrigation_channel[reach=0]`, `trtr:lined_irrigation_channel[reach=1]`
 
 ### life_6.png
 
-Left to right, back row first: `trtr:meat_rack[facing=east,smoked=true,stage=0]`, `trtr:oil_lamp[lit=true]`, `trtr:oil_lamp[lit=false]`, `trtr:oil_press[facing=north,fill=0]`, `trtr:oil_press[facing=north,fill=1]`, `trtr:oil_press[facing=north,fill=2]`, `trtr:oil_press[facing=north,fill=3]`, `trtr:oil_press[facing=north,fill=4]`, `trtr:oil_press[facing=south,fill=0]`, `trtr:oil_press[facing=south,fill=1]`, `trtr:oil_press[facing=south,fill=2]`, `trtr:oil_press[facing=south,fill=3]`, `trtr:oil_press[facing=south,fill=4]`, `trtr:oil_press[facing=west,fill=0]`, `trtr:oil_press[facing=west,fill=1]`, `trtr:oil_press[facing=west,fill=2]`, `trtr:oil_press[facing=west,fill=3]`, `trtr:oil_press[facing=west,fill=4]`
+Left to right, back row first: `trtr:manure_pen[fill=0]`, `trtr:manure_pen[fill=1]`, `trtr:manure_pen[fill=2]`, `trtr:meat_rack[facing=north,smoked=true,stage=0]`, `trtr:meat_rack[facing=north,smoked=true,stage=1]`, `trtr:meat_rack[facing=north,smoked=true,stage=2]`, `trtr:meat_rack[facing=north,smoked=true,stage=3]`, `trtr:meat_rack[facing=north,smoked=false,stage=3]`, `trtr:meat_rack[facing=south,smoked=true,stage=0]`, `trtr:meat_rack[facing=south,smoked=true,stage=1]`, `trtr:meat_rack[facing=south,smoked=true,stage=2]`, `trtr:meat_rack[facing=south,smoked=true,stage=3]`, `trtr:meat_rack[facing=south,smoked=false,stage=3]`, `trtr:meat_rack[facing=west,smoked=true,stage=0]`, `trtr:meat_rack[facing=west,smoked=true,stage=1]`, `trtr:meat_rack[facing=west,smoked=true,stage=2]`, `trtr:meat_rack[facing=west,smoked=true,stage=3]`, `trtr:meat_rack[facing=west,smoked=false,stage=3]`
 
 ### life_7.png
 
-Left to right, back row first: `trtr:oil_press[facing=east,fill=0]`, `trtr:quern`, `trtr:tallow_candle`, `trtr:tanning_pit[hides=true,liquor=none]`, `trtr:tanning_pit[hides=true,liquor=water]`, `trtr:tanning_pit[hides=true,liquor=lime]`, `trtr:tanning_pit[hides=true,liquor=bark]`, `trtr:tanning_pit[hides=true,liquor=alum]`, `trtr:tanning_pit[hides=false,liquor=none]`, `trtr:tanning_pit[hides=false,liquor=water]`, `trtr:tanning_pit[hides=false,liquor=lime]`, `trtr:tanning_pit[hides=false,liquor=bark]`, `trtr:tanning_pit[hides=false,liquor=alum]`, `trtr:tapped_spruce_log[facing=north,ready=true]`, `trtr:tapped_spruce_log[facing=north,ready=false]`, `trtr:tapped_spruce_log[facing=south,ready=true]`, `trtr:tapped_spruce_log[facing=south,ready=false]`, `trtr:tapped_spruce_log[facing=west,ready=true]`
+Left to right, back row first: `trtr:meat_rack[facing=east,smoked=true,stage=0]`, `trtr:millet[age=0]`, `trtr:millet[age=2]`, `trtr:millet[age=4]`, `trtr:millet[age=7]`, `trtr:oil_lamp[lit=true]`, `trtr:oil_lamp[lit=false]`, `trtr:oil_press[facing=north,fill=0]`, `trtr:oil_press[facing=north,fill=1]`, `trtr:oil_press[facing=north,fill=2]`, `trtr:oil_press[facing=north,fill=3]`, `trtr:oil_press[facing=north,fill=4]`, `trtr:oil_press[facing=south,fill=0]`, `trtr:oil_press[facing=south,fill=1]`, `trtr:oil_press[facing=south,fill=2]`, `trtr:oil_press[facing=south,fill=3]`, `trtr:oil_press[facing=south,fill=4]`, `trtr:oil_press[facing=west,fill=0]`
 
 ### life_8.png
 
-Left to right, back row first: `trtr:tapped_spruce_log[facing=west,ready=false]`, `trtr:tapped_spruce_log[facing=east,ready=true]`, `trtr:tapped_spruce_log[facing=east,ready=false]`, `trtr:wicker_basket`
+Left to right, back row first: `trtr:oil_press[facing=west,fill=1]`, `trtr:oil_press[facing=west,fill=2]`, `trtr:oil_press[facing=west,fill=3]`, `trtr:oil_press[facing=west,fill=4]`, `trtr:oil_press[facing=east,fill=0]`, `trtr:quern`, `trtr:rapeseed[age=0]`, `trtr:rapeseed[age=2]`, `trtr:rapeseed[age=4]`, `trtr:rapeseed[age=7]`, `trtr:rice[age=0]`, `trtr:rice[age=2]`, `trtr:rice[age=4]`, `trtr:rice[age=7]`, `trtr:salt_lick`, `trtr:sesame[age=0]`, `trtr:sesame[age=2]`, `trtr:sesame[age=4]`
+
+### life_9.png
+
+Left to right, back row first: `trtr:sesame[age=7]`, `trtr:spinning_wheel[facing=north]`, `trtr:spinning_wheel[facing=south]`, `trtr:spinning_wheel[facing=west]`, `trtr:spinning_wheel[facing=east]`, `trtr:sugar_beet[age=0]`, `trtr:sugar_beet[age=2]`, `trtr:sugar_beet[age=4]`, `trtr:sugar_beet[age=7]`, `trtr:tallow_candle`, `trtr:tanning_pit[hides=true,liquor=none]`, `trtr:tanning_pit[hides=true,liquor=water]`, `trtr:tanning_pit[hides=true,liquor=lime]`, `trtr:tanning_pit[hides=true,liquor=bark]`, `trtr:tanning_pit[hides=true,liquor=alum]`, `trtr:tanning_pit[hides=false,liquor=none]`, `trtr:tanning_pit[hides=false,liquor=water]`, `trtr:tanning_pit[hides=false,liquor=lime]`
 
 ### life_items_1.png
 
-Row by row: `trtr:sinew`, `trtr:horn`, `trtr:bark`, `trtr:resin`, `trtr:withe`, `trtr:charcoal_powder`, `trtr:pitch_glue`, `trtr:spear_point`, `trtr:arrowhead`, `trtr:spear_thrower`, `trtr:hot_stone`, `trtr:hand_axe`, `trtr:flint_scraper`, `trtr:flint_spear`, `trtr:rough_stone_axe`, `trtr:ground_stone_axe`, `trtr:bone_needle`, `trtr:digging_stick`, `trtr:water_skin`, `trtr:gourd`, `trtr:ember_jar`, `trtr:salt`, `trtr:dried_meat`, `trtr:smoked_meat`, `trtr:salted_meat`, `trtr:flour`, `trtr:stew`, `trtr:porridge`, `trtr:steamed_bun`, `trtr:raw_clay_pot`, `trtr:brine_pot`, `trtr:raw_steamer`, `trtr:steamer`, `trtr:barley`, `trtr:bean`, `trtr:flax_seeds`, `trtr:hemp_seeds`, `trtr:gourd_seeds`, `trtr:flax_fiber`, `trtr:hemp_fiber`, `trtr:manure`, `trtr:river_mud`, `trtr:agricultural_lime`, `trtr:gypsum_powder`, `trtr:superphosphate`, `trtr:ammonium_sulfate`, `trtr:potash_fertilizer`, `trtr:nitre_fertilizer`, `trtr:thomas_phosphate`, `trtr:wooden_plough`, `trtr:flint_sickle`, `trtr:leather_apron`, `trtr:leather_gloves`, `trtr:thick_boots`, `trtr:straw_hat`, `trtr:cloth_mask`, `trtr:limed_hide`, `trtr:delimed_hide`, `trtr:tanned_leather`, `trtr:tawed_leather`, `trtr:alum`, `trtr:spindle`, `trtr:thread`, `trtr:cloth`, `trtr:raw_fat`, `trtr:tallow`, `trtr:plant_oil`, `trtr:raw_oil_lamp`, `trtr:quern`, `trtr:bark_box`, `trtr:wicker_basket`, `trtr:boiling_pit`, `trtr:lean_to`, `trtr:grass_bed`, `trtr:meat_rack`, `trtr:clay_pot`, `trtr:brick_oven`, `trtr:manure_pen`, `trtr:tanning_pit`, `trtr:hand_loom`, `trtr:oil_press`, `trtr:oil_lamp`, `trtr:tallow_candle`
+Row by row: `trtr:sinew`, `trtr:horn`, `trtr:bark`, `trtr:resin`, `trtr:withe`, `trtr:charcoal_powder`, `trtr:pitch_glue`, `trtr:spear_point`, `trtr:arrowhead`, `trtr:spear_thrower`, `trtr:hot_stone`, `trtr:hand_axe`, `trtr:flint_scraper`, `trtr:flint_spear`, `trtr:rough_stone_axe`, `trtr:ground_stone_axe`, `trtr:bone_needle`, `trtr:digging_stick`, `trtr:water_skin`, `trtr:gourd`, `trtr:ember_jar`, `trtr:salt`, `trtr:dried_meat`, `trtr:smoked_meat`, `trtr:salted_meat`, `trtr:flour`, `trtr:stew`, `trtr:porridge`, `trtr:steamed_bun`, `trtr:raw_clay_pot`, `trtr:brine_pot`, `trtr:raw_steamer`, `trtr:steamer`, `trtr:barley`, `trtr:bean`, `trtr:flax_seeds`, `trtr:hemp_seeds`, `trtr:gourd_seeds`, `trtr:flax_fiber`, `trtr:hemp_fiber`, `trtr:manure`, `trtr:river_mud`, `trtr:agricultural_lime`, `trtr:gypsum_powder`, `trtr:superphosphate`, `trtr:ammonium_sulfate`, `trtr:potash_fertilizer`, `trtr:nitre_fertilizer`, `trtr:thomas_phosphate`, `trtr:wooden_plough`, `trtr:flint_sickle`, `trtr:leather_apron`, `trtr:leather_gloves`, `trtr:thick_boots`, `trtr:straw_hat`, `trtr:cloth_mask`, `trtr:limed_hide`, `trtr:delimed_hide`, `trtr:tanned_leather`, `trtr:tawed_leather`, `trtr:alum`, `trtr:spindle`, `trtr:thread`, `trtr:cloth`, `trtr:raw_fat`, `trtr:tallow`, `trtr:plant_oil`, `trtr:raw_oil_lamp`, `trtr:quern`, `trtr:bark_box`, `trtr:wicker_basket`, `trtr:boiling_pit`, `trtr:lean_to`, `trtr:grass_bed`, `trtr:meat_rack`, `trtr:clay_pot`, `trtr:brick_oven`, `trtr:manure_pen`, `trtr:tanning_pit`, `trtr:hand_loom`, `trtr:oil_press`, `trtr:oil_lamp`, `trtr:tallow_candle`, `trtr:rice`
+
+### life_items_2.png
+
+Row by row: `trtr:cotton_seeds`, `trtr:cotton_fiber`, `trtr:millet`, `trtr:rapeseed`, `trtr:sesame`, `trtr:sugar_beet`, `trtr:threshed_grain`, `trtr:flail`, `trtr:bone_fish_hook`, `trtr:felt`, `trtr:canvas`, `trtr:asbestos_fibre`, `trtr:asbestos_cloth`, `trtr:butter`, `trtr:cheese`, `trtr:flatbread`, `trtr:fried_meat`, `trtr:potted_meat`, `trtr:obsidian_flake`, `trtr:copper_plough`, `trtr:iron_plough`, `trtr:iron_sickle`, `trtr:filter_mask`, `trtr:waxed_apron`, `trtr:goggles`, `trtr:threshing_floor`, `trtr:fish_weir`, `trtr:irrigation_channel`, `trtr:lined_irrigation_channel`, `trtr:spinning_wheel`, `trtr:ice_box`, `trtr:bedroll`, `trtr:salt_lick`
 
 ### lime_1.png
 
@@ -464,11 +478,15 @@ Left to right, back row first: `trtr:annealing_oven[facing=north,lit=true]`, `tr
 
 ### lime_2.png
 
-Left to right, back row first: `trtr:kiln_hearth[facing=south,lit=true]`, `trtr:kiln_hearth[facing=south,lit=false]`, `trtr:kiln_hearth[facing=west,lit=true]`, `trtr:kiln_hearth[facing=west,lit=false]`, `trtr:kiln_hearth[facing=east,lit=true]`, `trtr:kiln_hearth[facing=east,lit=false]`, `trtr:limestone`, `trtr:marly_limestone`, `trtr:mortared_bricks[cured=true]`, `trtr:mortared_bricks[cured=false]`, `trtr:mortared_refractory_bricks[cured=true]`, `trtr:mortared_refractory_bricks[cured=false]`, `trtr:refractory_bricks`, `trtr:slaking_pit[fill=0]`, `trtr:slaking_pit[fill=1]`, `trtr:slaking_pit[fill=2]`, `trtr:tabby`
+Left to right, back row first: `trtr:kiln_hearth[facing=south,lit=true]`, `trtr:kiln_hearth[facing=south,lit=false]`, `trtr:kiln_hearth[facing=west,lit=true]`, `trtr:kiln_hearth[facing=west,lit=false]`, `trtr:kiln_hearth[facing=east,lit=true]`, `trtr:kiln_hearth[facing=east,lit=false]`, `trtr:limestone`, `trtr:marly_limestone`, `trtr:mortared_bricks[cured=true]`, `trtr:mortared_bricks[cured=false]`, `trtr:mortared_refractory_bricks[cured=true]`, `trtr:mortared_refractory_bricks[cured=false]`, `trtr:refractory_bricks`, `trtr:slaking_pit[fill=0]`, `trtr:slaking_pit[fill=1]`, `trtr:slaking_pit[fill=2]`, `trtr:tabby`, `trtr:whitewashed_bricks`
+
+### lime_3.png
+
+Left to right, back row first: `trtr:whitewashed_planks`, `trtr:whitewashed_stone`
 
 ### lime_items_1.png
 
-Row by row: `trtr:quicklime`, `trtr:hydraulic_lime`, `trtr:slaked_lime`, `trtr:fresh_lime_putty`, `trtr:lime_putty`, `trtr:lime_mortar`, `trtr:hydraulic_mortar`, `trtr:limewash`, `trtr:fireclay_ball`, `trtr:chamotte`, `trtr:grog`, `trtr:raw_refractory_brick`, `trtr:refractory_brick`, `trtr:potash`, `trtr:glass_batch`, `trtr:blowpipe`, `trtr:glass_flask`, `trtr:glass_retort`, `trtr:glass_tube`, `trtr:glass_lens`, `trtr:lamp_chimney`, `trtr:glass_cylinder`, `trtr:ash_glaze`, `trtr:lead_glaze`, `trtr:raw_crock`, `trtr:crock`, `trtr:limestone`, `trtr:marly_limestone`, `trtr:tabby`, `trtr:refractory_bricks`, `trtr:mortared_bricks`, `trtr:mortared_refractory_bricks`, `trtr:kiln_hearth`, `trtr:glass_furnace`, `trtr:annealing_oven`, `trtr:slaking_pit`
+Row by row: `trtr:quicklime`, `trtr:hydraulic_lime`, `trtr:slaked_lime`, `trtr:fresh_lime_putty`, `trtr:lime_putty`, `trtr:lime_mortar`, `trtr:hydraulic_mortar`, `trtr:limewash`, `trtr:raw_lime_mortar`, `trtr:barilla`, `trtr:borax`, `trtr:glassmakers_soap`, `trtr:magnifier`, `trtr:fireclay_ball`, `trtr:chamotte`, `trtr:grog`, `trtr:raw_refractory_brick`, `trtr:refractory_brick`, `trtr:potash`, `trtr:glass_batch`, `trtr:blowpipe`, `trtr:glass_flask`, `trtr:glass_retort`, `trtr:glass_tube`, `trtr:glass_lens`, `trtr:lamp_chimney`, `trtr:glass_cylinder`, `trtr:ash_glaze`, `trtr:lead_glaze`, `trtr:raw_crock`, `trtr:crock`, `trtr:whitewashed_bricks`, `trtr:whitewashed_stone`, `trtr:whitewashed_planks`, `trtr:limestone`, `trtr:marly_limestone`, `trtr:tabby`, `trtr:refractory_bricks`, `trtr:mortared_bricks`, `trtr:mortared_refractory_bricks`, `trtr:kiln_hearth`, `trtr:glass_furnace`, `trtr:annealing_oven`, `trtr:slaking_pit`
 
 ### mineworks_1.png
 
@@ -620,19 +638,19 @@ trtr:jar; trtr:tailings; trtr:anode_slime; trtr:overhead_wire
 
 ### screen_tooltips_4.png
 
-trtr:bog_iron; trtr:gossan; trtr:wood_ash; trtr:blowpipe
+trtr:bog_iron; trtr:gossan; trtr:slaked_lime; trtr:limewash
 
 ### screen_tooltips_5.png
 
-trtr:pyrometric_cone; trtr:crude_lead; trtr:solder; trtr:bloomery_tap_hole
+trtr:wood_ash; trtr:pyrometric_cone; trtr:crude_lead; trtr:solder
 
 ### screen_tooltips_6.png
 
-trtr:cement_raw_mix; trtr:cement_raw_meal; trtr:ochre; trtr:flotation_reagent
+trtr:bloomery_tap_hole; trtr:cement_raw_mix; trtr:cement_raw_meal; trtr:ochre
 
 ### screen_tooltips_7.png
 
-trtr:neutralization_pond; trtr:tailings_pond; trtr:quicklime; trtr:filter_cloth
+trtr:flotation_reagent; trtr:neutralization_pond; trtr:tailings_pond; trtr:filter_cloth
 
 ### screen_tooltips_8.png
 

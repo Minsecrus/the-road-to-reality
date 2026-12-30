@@ -1,6 +1,7 @@
 # Texture requests: gaps of the early modules (docs/034)
 
-Textures referenced by the models added while closing the gaps of docs/012, 013, 017 and 020. None are painted. 16x16.
+Textures referenced by the models added while closing the gaps of docs/012, 013, 017 and 020. Painted by
+`scripts/paint_gaps_early_textures.py`. 16x16.
 
 ## lime and glass (`scripts/generate_m3a_lime_data.py`)
 
