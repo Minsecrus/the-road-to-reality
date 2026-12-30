@@ -3,6 +3,7 @@
 # taken from the incoming side on conflict and then rebuilt by running every generator.
 branch="$1"
 git merge --no-ff --no-commit "$branch" >/dev/null 2>&1
+python scripts/merge_eol.py   # files that differ only by line endings are no conflict
 conflicts=$(git diff --name-only --diff-filter=U)
 for f in $conflicts; do
   case "$f" in

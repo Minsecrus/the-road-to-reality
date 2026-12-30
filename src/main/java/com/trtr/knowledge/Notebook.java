@@ -93,8 +93,12 @@ public final class Notebook {
                 reaction.reactants().keySet().forEach(substance -> data.sawSubstance(substance.id()));
                 reaction.products().keySet().forEach(substance -> data.sawSubstance(substance.id()));
             }
-            if (!catalog().isEmpty() && data.reactions().containsAll(catalog().keySet())) {
-                Milestones.award(player, Milestones.FULL_TABLE);
+            if (!catalog().isEmpty()) {
+                java.util.Set<String> wanted = new java.util.HashSet<>(catalog().keySet());
+                wanted.removeAll(UNPERFORMABLE);
+                if (data.reactions().containsAll(wanted)) {
+                    Milestones.award(player, Milestones.FULL_TABLE);
+                }
             }
         }
         return added;
@@ -125,6 +129,13 @@ public final class Notebook {
     }
 
     // ---- 反应目录（显示方程式、"全表"进度用）
+
+    /**
+     * 不计入"全表"（electric/full_table）的反应：目录里有方程式可查，但玩家无法单独引发（docs/035 第 4 节补）。
+     * 核对后只剩一条：爆后气是瓦斯爆炸缺氧那三成的副反应——它随主反应一起记（两条一起报），单列只是以防
+     * 将来有人把两条拆开。设备补上后从这里拿掉。
+     */
+    public static final java.util.Set<String> UNPERFORMABLE = java.util.Set.of("firedamp_afterdamp");
 
     public static void registerReactions(Collection<Reaction> reactions) {
         List<Reaction> copy = List.copyOf(reactions);

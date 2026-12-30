@@ -511,7 +511,7 @@ public final class IronworksModule {
             "planer", "grinder", "silica_bricks", "dolomite_bricks", "spiegeleisen", "rabble", "sampling_spoon");
 
     private static final Set<String> MORE_HINTS = Set.of("centrifugal_governor", "boiler_feed_pump", "washed_coal", "coal_refuse",
-            "lignite", "anthracite");
+            "lignite", "anthracite", "cast_iron_pot");
 
     private static void tooltip(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();

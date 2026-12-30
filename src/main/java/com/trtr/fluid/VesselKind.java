@@ -22,7 +22,9 @@ public enum VesselKind {
     RETORT(1000, Material.GLAZED, Role.STILL, false),
     ABSORPTION_TOWER(1000, Material.GLAZED, Role.TOWER, false),
     /** 铅锅（chemworks，docs/014 M4b）：室酸蒸到 78%；再浓腐蚀矩阵就把它蚀穿。 */
-    LEAD_EVAPORATING_PAN(1000, Material.LEAD, Role.PAN, false);
+    LEAD_EVAPORATING_PAN(1000, Material.LEAD, Role.PAN, false),
+    /** 铸铁锅（ironworks 的铸件，docs/014 盐饼："NaCl + H2SO4（铸铁锅，≥350 K）"）：架在火上熬盐饼的锅。 */
+    CAST_IRON_POT(1000, Material.CAST_IRON, Role.PAN, true);
 
     public enum Role {
         /** 只储存。 */

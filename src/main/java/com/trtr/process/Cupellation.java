@@ -32,6 +32,7 @@ public final class Cupellation {
             return new Step(metal, 0, 0);
         }
         double oxidised = Math.min(Math.min(lead, RATE_MOL), cupelRoomMol / ABSORBED_SHARE);
+        if (oxidised > 1e-9) com.trtr.chem.ReactionLog.record(LeadSilverReactions.CUPELLATION);
         return new Step(metal.plus(LEAD, -oxidised), oxidised * ABSORBED_SHARE, oxidised * (1 - ABSORBED_SHARE));
     }
 

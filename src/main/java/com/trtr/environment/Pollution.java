@@ -338,6 +338,7 @@ public final class Pollution {
             addWastewater(level, pos.getMiddleBlockPosition(level.getSeaLevel()), PollutionRules.drainage(wet, seconds));
         }
         if (sulfideAt != null) {
+            com.trtr.integration.ReactionWatch.near(level, sulfideAt, EnvironmentSubstances.SULFIDE_WASTE_WEATHERING);
             Atmosphere.release(level, sulfideAt.above(), EnvironmentSubstances.HYDROGEN_SULFIDE,
                     PollutionRules.sulfideGas(counts[1], seconds));
         }

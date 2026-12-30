@@ -81,6 +81,7 @@ public final class SynGas {
         }
         double made = Math.min(STEAM_MOL, Math.min(carbonMol, waterMol));
         Mixture gas = Mixture.of(Heat.AMBIENT_K, CARBON_MONOXIDE, made).plus(HYDROGEN, made);
+        if (made > 1e-9) com.trtr.chem.ReactionLog.record(SynthesisReactions.WATER_GAS);
         double next = temperatureK - (made * H_WATER_GAS + BED_LOSS * (temperatureK - Heat.AMBIENT_K)) / BED_KJ_PER_K;
         return new Producer(carbonMol - made, sulfurMol, waterMol - made, clampBed(next), gas);
     }
@@ -105,6 +106,7 @@ public final class SynGas {
         }
         double converted = Math.max(0, Math.min(gas.amountOf(CARBON_MONOXIDE), Math.min(waterMol, SHIFT_MOL * activity)));
         Mixture out = gas.plus(CARBON_MONOXIDE, -converted).plus(CARBON_DIOXIDE, converted).plus(HYDROGEN, converted);
+        if (converted > 1e-9) com.trtr.chem.ReactionLog.record(SynthesisReactions.WATER_GAS_SHIFT);
         return new Shift(out, waterMol - converted, converted, after, converted * (H_SHIFT - H_VAPORISATION));
     }
 

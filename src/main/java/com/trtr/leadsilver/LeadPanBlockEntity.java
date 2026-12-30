@@ -47,7 +47,7 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
 
     public static void serverTick(Level level, BlockPos pos, LeadPanBlockEntity entity) {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
-            entity.stepSecond();
+            com.trtr.integration.ReactionWatch.step(entity, entity::stepSecond);
         }
     }
 

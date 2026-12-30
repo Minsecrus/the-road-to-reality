@@ -132,9 +132,27 @@ public class RetortBlockEntity extends FurnaceBlockEntity implements FurnaceStat
         return true;
     }
 
-    /** 漏斗口（docs/014）：投可蒸馏的料，从下面接锌锭和硫磺。 */
+    /** 漏斗口（docs/014）：投可蒸馏的料和燃料，从下面接锌锭和硫磺。
+     * 木炭两用：罐里的氧化锌还缺还原剂时装进罐（和顶面右键一样），不缺就当燃料。 */
     @Override
     public boolean insertItem(ItemStack one, boolean simulate) {
+        boolean charcoal = one.is(Items.CHARCOAL);
+        if (charcoal && wantsCarbon()) {
+            Mixture added = Compositions.of(one);
+            if (charge.totalMoles() + added.totalMoles() <= RetortRules.CAPACITY_MOL + 1e-9) {
+                if (!simulate) {
+                    charge = charge.plusAll(added);
+                    setChanged();
+                }
+                return true;
+            }
+        }
+        com.trtr.process.FurnaceFuel fuel = fuelOf(one);
+        if (fuel != null) {
+            if (fuelCount() >= params().fuelCapacity()) return false;
+            if (!simulate) addFuel(fuel);
+            return true;
+        }
         Mixture added = Compositions.of(one);
         if (added.isEmpty() || !RetortRules.distillable(added)
                 || charge.totalMoles() + added.totalMoles() > RetortRules.CAPACITY_MOL + 1e-9) {
@@ -145,6 +163,13 @@ public class RetortBlockEntity extends FurnaceBlockEntity implements FurnaceStat
             setChanged();
         }
         return true;
+    }
+
+    /** 罐里的锌料（炉甘石、氧化锌）还缺多少还原碳。 */
+    private boolean wantsCarbon() {
+        double zinc = charge.amountOf(com.trtr.chem.LeadSilverSubstances.SMITHSONITE)
+                + charge.amountOf(com.trtr.chem.LeadSilverSubstances.ZINC_OXIDE);
+        return zinc > charge.amountOf(com.trtr.chem.TRTRSubstances.CARBON) + 1e-9;
     }
 
     @Override

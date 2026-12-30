@@ -134,7 +134,6 @@
 
 | id | 问题 | 依据 |
 |---|---|---|
-| `angle_iron` | 轧得出，没有任何配方或工序用 | `data/trtr/recipe` 和标签里搜不到；Java 里只在轧机的产物表 |
 | `stone_bead` `potsherd` | 只在遗物战利品里（可能是有意的） | `loot_table/chests/relics.json` |
 | `goggles` | 能戴，没有它防的危害 | 034 早期“仍然没做” |
 | `borax` `asbestos_fibre` | 只有行商带（石棉没有矿点） | 034 早期“替身” |
@@ -145,9 +144,6 @@
 
 | 内容 | 问题 |
 |---|---|
-| 13 张方块贴图 | 没画：地质新增的 11 种方块、`dim_torch`、`salt_spring_rim`（`texture_requests/gaps_mining.md`） |
-| 7 张物品贴图 | 没画：`barometer` `blue_glass` `drill_steel` `grinding_balls` `hand_plane` `plug_and_feathers` `pneumatic_drill` |
-| `substance.trtr.methane` `coal_tar` `magnesium_oxide` | 没有译文；甲烷的键名会直接显示在储气柜的状态行里 |
 | 703 个方块和物品里的 314 个 | 没有 `tooltip.trtr.<id>`，标签上没有“怎么用”那一行 |
 
 第一轮记的四张物品贴图和迪肯反应器的贴图已经画了。
@@ -166,7 +162,6 @@
 | 合成塔要 150 atm | 四只储气柜（160 mol）只压到 121 atm，不出氨；六只（240 mol）才出。补充气的管不能挨着造气段的洗涤塔和储气柜，否则气倒灌回去 |
 | 竖窑口上扣一只漏斗，窑就无效 | “A wall block is not rated for fire”：漏斗被算成了炉壁 |
 | 超平坦世界只有四格深 | 水仓、钻井最多做三格，泵的扬程、钻井的深度演示不了 |
-| 吸收塔底节显示 1190/1000 mB | 第一轮记过的“显示量超过容量”仍在；没有查是显示还是真的装过量 |
 
 第一轮记的、这一轮没有复查的：专用服务端 `spawn-animals=false` 会丢弃绞盘的牛；风车在 y 63 以下只有约 117 W；铅蒸发锅在篝火上或露天晒到 78% 以上被蚀穿；结晶池不晒水；副产焦炉等炉子的核心上方要一个封闭炉膛而提示里没说。第一轮的“水力锤只会碎矿”“球磨机不耗磨球”已经不成立（砧实现了 `HammerTarget`，球磨机要钢球）。
 

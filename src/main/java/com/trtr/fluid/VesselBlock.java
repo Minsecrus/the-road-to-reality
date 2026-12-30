@@ -50,6 +50,7 @@ public class VesselBlock extends Block implements EntityBlock, com.trtr.block.Lo
             case WOODEN_BUCKET -> box(3, 0, 3, 13, 12, 13);
             case STONEWARE_VAT, LEACHING_TANK -> box(0, 0, 0, 16, 14, 16);
             case EVAPORATING_PAN, LEAD_EVAPORATING_PAN -> box(0, 0, 0, 16, 5, 16);
+            case CAST_IRON_POT -> box(2, 0, 2, 14, 10, 14);
             case CRYSTALLISING_POND -> box(0, 0, 0, 16, 8, 16);
             case SETTLING_TANK -> box(0, 0, 0, 16, 12, 16);
             case RETORT -> box(2, 0, 2, 14, 15, 14);
@@ -199,7 +200,9 @@ public class VesselBlock extends Block implements EntityBlock, com.trtr.block.Lo
 
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
-        return kind == VesselKind.EARTHEN_JAR ? new ItemStack(BronzeModule.JAR.get()) : super.getCloneItemStack(level, pos, state);
+        if (kind == VesselKind.EARTHEN_JAR) return new ItemStack(BronzeModule.JAR.get());
+        if (kind == VesselKind.CAST_IRON_POT) return new ItemStack(com.trtr.ironworks.IronworksModule.CAST_IRON_POT.get());
+        return super.getCloneItemStack(level, pos, state);
     }
 
     /** 模型不是实心立方体：不按整块给邻面压环境光暗影（docs/033，见 {@link com.trtr.block.OpenModel}）。 */

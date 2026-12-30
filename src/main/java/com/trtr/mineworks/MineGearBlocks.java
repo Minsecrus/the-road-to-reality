@@ -67,6 +67,8 @@ public final class MineGearBlocks {
                 level.setBlock(pos, state.setValue(LIT, true), 3);
                 level.scheduleTick(pos, this, (int) Math.min(MAX_BURN_TICKS, carbide * MineGearChemistry.BURN_TICKS_PER_MOL));
                 level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.4F, 1.6F);
+                com.trtr.integration.ReactionWatch.near(server, pos,
+                        MineGearChemistry.ACETYLENE_GENERATION, MineGearChemistry.ACETYLENE_COMBUSTION);
             }
             return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }

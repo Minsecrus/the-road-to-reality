@@ -28,6 +28,10 @@ public final class FluidItems {
         if (stack.is(BronzeModule.JAR.get())) {
             return JarItem.CAPACITY_MB;
         }
+        // 铸铁锅是 ironworks 的铸件（普通物品）：潜行放下成一口锅，手持也能舀和倒（docs/035 第 4 节：铸铁锅没有用途）。
+        if (stack.is(com.trtr.ironworks.IronworksModule.CAST_IRON_POT.get())) {
+            return VesselKind.CAST_IRON_POT.capacityMb();
+        }
         if (stack.getItem() instanceof BlockItem item && item.getBlock() instanceof VesselBlock vessel && vessel.kind().portable()) {
             return vessel.kind().capacityMb();
         }

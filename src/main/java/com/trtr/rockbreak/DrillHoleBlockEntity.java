@@ -108,6 +108,9 @@ public class DrillHoleBlockEntity extends BlockEntity {
         int blast = charge;
         boolean confined = tamped;
         BlockPos center = worldPosition;
+        if (blast > 0) {
+            com.trtr.integration.ReactionWatch.near(level, center, com.trtr.chem.ChemWorksReactions.BLACK_POWDER);
+        }
         charge = 0;
         fuse = 0;
         tamped = false;

@@ -98,6 +98,15 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         return furnace.temperature() >= Steelmaking.OPEN_HEARTH_MIN_K;
     }
 
+    /** 漏斗口用：这一类物品装不装（不真装）。 */
+    public boolean wouldCharge(ItemStack stack) {
+        if (!structureValid() || IronworksModule.isCoke(stack)) return false;
+        if (IronworksModule.ironCharge(stack) != null) return true;
+        Mixture mixture = Compositions.of(stack);
+        return mixture.amountOf(TRTRSubstances.HEMATITE) > 0
+                || mixture.amountOf(TRTRSubstances.CALCIUM_OXIDE) > 0 && BlastFurnaceRules.ironMol(mixture) <= 0;
+    }
+
     /** 装一件料：铁料、赤铁矿之类的氧化铁矿石，或石灰。 */
     public boolean charge(ItemStack stack) {
         if (!structureValid()) return false;

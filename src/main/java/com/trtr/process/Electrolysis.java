@@ -132,6 +132,7 @@ public final class Electrolysis {
             extent = Math.min(extent, pool.amountOf(entry.getKey()) / entry.getValue());
         }
         if (extent <= 1e-12) return Run.NONE;
+        com.trtr.chem.ReactionLog.record(reaction); // 电解绕过 Reaction.solve：自报（docs/035 笔记本记录）
         Mixture consumed = Mixture.empty(Heat.AMBIENT_K);
         Mixture produced = Mixture.empty(Heat.AMBIENT_K);
         for (Map.Entry<Substance, Integer> entry : reaction.reactants().entrySet()) {

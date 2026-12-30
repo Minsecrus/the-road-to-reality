@@ -138,6 +138,30 @@ public final class KnowledgeModule {
         Notebook.registerReactions(TRTRReactions.all());
         Notebook.registerReactions(com.trtr.chem.BronzeReactions.all());
         Notebook.registerReactions(() -> Crucible.reactions().all());
+        // docs/035 第 4 节补：其余模块的反应原来不进目录，方程式永远不显示。同名 id（lime_slaking、
+        // nitric_oxide_oxidation）目录只留先登记的那条，顺序由这里决定。
+        Notebook.registerReactions(com.trtr.chem.IronChemistry.all());
+        Notebook.registerReactions(com.trtr.chem.IronworksChemistry.all());
+        Notebook.registerReactions(com.trtr.chem.LimeChemistry.all());
+        Notebook.registerReactions(com.trtr.chem.LeadSilverReactions.all());
+        Notebook.registerReactions(com.trtr.chem.FluidReactions.all());
+        Notebook.registerReactions(com.trtr.chem.SynthesisReactions.all());
+        Notebook.registerReactions(com.trtr.chem.ElectricReactions.all());
+        Notebook.registerReactions(com.trtr.chem.LateChemReactions.all());
+        Notebook.registerReactions(com.trtr.process.geo.GeoReactions.all());
+        Notebook.registerReactions(com.trtr.chem.MineSubstances.all());
+        Notebook.registerReactions(com.trtr.mineworks.MineGearChemistry.all());
+        Notebook.registerReactions(java.util.List.of(com.trtr.chem.EnvironmentSubstances.SULFIDE_WASTE_WEATHERING));
+        // 水溶液表是各模块追加的活表：取运行时的内容。
+        Notebook.registerReactions(() -> com.trtr.chem.FluidReactions.AQUEOUS.all());
+        // 设备步进时真的发生的反应记给 16 格内的玩家（ReactionWatch 已按设备和反应每 10 秒去重）。
+        com.trtr.integration.ReactionWatch.setRecorder((server, batch) -> {
+            for (net.minecraft.server.level.ServerPlayer player : server.players()) {
+                if (player.blockPosition().distSqr(batch.pos()) <= 16 * 16 && !player.isSpectator()) {
+                    batch.reactions().forEach(reaction -> Notebook.causedReaction(player, reaction));
+                }
+            }
+        });
         Watchers.bootstrap();
     }
 
