@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "minecraft:torch",
-    "minecraft:wall_torch"
+    "minecraft:wall_torch",
+    "trtr:dim_torch",
+    "trtr:dim_wall_torch"
   ]
 }

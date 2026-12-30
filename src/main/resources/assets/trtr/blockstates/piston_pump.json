@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,running=false": {
       "model": "trtr:block/piston_pump"
     },
-    "facing=east": {
+    "facing=north,running=true": {
+      "model": "trtr:block/piston_pump_running"
+    },
+    "facing=east,running=false": {
       "model": "trtr:block/piston_pump",
       "y": 90
     },
-    "facing=south": {
+    "facing=east,running=true": {
+      "model": "trtr:block/piston_pump_running",
+      "y": 90
+    },
+    "facing=south,running=false": {
       "model": "trtr:block/piston_pump",
       "y": 180
     },
-    "facing=west": {
+    "facing=south,running=true": {
+      "model": "trtr:block/piston_pump_running",
+      "y": 180
+    },
+    "facing=west,running=false": {
       "model": "trtr:block/piston_pump",
+      "y": 270
+    },
+    "facing=west,running=true": {
+      "model": "trtr:block/piston_pump_running",
       "y": 270
     }
   }

@@ -474,6 +474,15 @@ for name, metal in (('brine_well', IRON), ('frasch_well', CAST)):
     facing_states(name)
     item_from_block(name)
 
+# Running looks (docs/033): the moving parts blur, like the mine fan's.
+running_states('air_compressor', ['mech_iron_round', 'mech_iron_beam', 'mech_iron_end'])
+running_states('screw_pump', ['mech_dark_round', 'mech_dark_beam', 'mech_dark_end', 'mech_wet_beam', 'mech_wet_end'])
+running_states('piston_pump', ['mech_iron_round', 'mech_iron_beam', 'mech_iron_end'])
+running_states('incline_winder', ['mech_drum_end', 'mech_rope_coil'])
+running_states('percussion_drill', ['mech_rope_coil', 'mech_iron_beam', 'mech_iron_end'])
+running_states('brine_well', ['mech_iron_round', 'mech_iron_beam', 'mech_iron_end', 'mech_flange'])
+running_states('frasch_well', ['mech_cast_round', 'mech_cast_beam', 'mech_cast_end', 'mech_flange'])
+
 GEAR = ['carbide_lamp', 'air_compressor', 'air_receiver', 'screw_pump', 'piston_pump', 'incline_winder',
         'percussion_drill', 'brine_well', 'frasch_well']
 for name in GEAR:
@@ -482,6 +491,7 @@ tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name in ['carbide_lamp', 'a
                                                               'brine_well', 'frasch_well']], 'minecraft')
 tag('block', 'mineable/axe', [f'trtr:{name}' for name in ['screw_pump', 'incline_winder', 'percussion_drill']], 'minecraft')
 tag('block', 'open_flames', ['trtr:carbide_lamp', 'trtr:dim_torch', 'trtr:dim_wall_torch'])
+tag('block', 'torches', ['trtr:dim_torch', 'trtr:dim_wall_torch'])
 tag('block', 'wall_post_override', ['trtr:dim_torch'], 'minecraft')
 tag('block', 'liquid_ports', ['trtr:brine_well'])
 tag('item', 'pneumatic_drills', ['trtr:pneumatic_drill'])

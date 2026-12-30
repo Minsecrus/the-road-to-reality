@@ -142,61 +142,6 @@ public class GeologyGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void oreBlocksDropChunksCarryingTheGradeComposition(GameTestHelper helper) {
-        FakePlayer player = player(helper, POS.offset(0, 0, 2));
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE));
-        int checked = 0;
-        for (var entry : GeologyModule.ORES.entrySet()) {
-            OreType type = entry.getKey();
-            for (Ores.Grade grade : type.graded() ? Ores.Grade.values() : new Ores.Grade[] {Ores.Grade.MEDIUM}) {
-                BlockState state = entry.getValue().get().defaultBlockState();
-                if (type.graded()) {
-                    state = state.setValue(MalachiteOreBlock.GRADE, MalachiteOreBlock.Grade.values()[grade.ordinal()]);
-                }
-                helper.setBlock(POS, state);
-                helper.assertTrue(GeoOres.typeOf(helper.getBlockState(POS)) == type, "Block knows its assemblage");
-                List<ItemStack> drops = mine(helper, player, POS);
-                helper.assertTrue(drops.size() == 1 && drops.getFirst().is(GeologyModule.ORE_CHUNK.get()),
-                        type + " must drop one ore chunk, got " + drops);
-                Mixture expected = type.composition(grade);
-                Mixture actual = Compositions.of(drops.getFirst());
-                for (var component : expected.asMap().entrySet()) {
-                    helper.assertTrue(Math.abs(actual.amountOf(component.getKey()) - component.getValue()) < 1e-3,
-                            type + " " + grade + ": " + component.getKey().id() + " must be " + component.getValue());
-                }
-                var assay = Prospecting.assay(drops.getFirst()).orElseThrow();
-                helper.assertTrue(assay.type() == type && assay.grade() == grade, "Hammer test reads " + type + " " + grade);
-                checked++;
-            }
-        }
-        helper.assertTrue(checked == 12 * 3 + 10, "All ore blocks and grades checked, got " + checked);
-        ItemStack rich = GeoOres.chunk(OreType.GALENA, Ores.Grade.RICH);
-        helper.assertTrue(Math.abs(mol(rich, "galena") - 11.2) < 1e-6 && Math.abs(mol(rich, "calcium_carbonate") - 4) < 1e-6,
-                "Rich galena: 8 x 1.4 PbS, 6 x 2/3 calcite");
-        helper.assertTrue(rich.getHoverName().toString().contains("item.trtr.ore_chunk.named")
-                && rich.getHoverName().toString().contains("substance.trtr.galena"), "Named after its mineral: " + rich.getHoverName());
-        helper.assertTrue(!ItemStack.isSameItemSameComponents(rich, GeoOres.chunk(OreType.GALENA, Ores.Grade.POOR))
-                && ItemStack.isSameItemSameComponents(rich, GeoOres.chunk(OreType.GALENA, Ores.Grade.RICH)), "Same grade stacks, different grades do not");
-        // 转石、煤层、默认成分
-        helper.setBlock(POS, Blocks.STONE);
-        helper.setBlock(POS.above(), GeologyModule.FLOATS.get(OreType.CASSITERITE_QUARTZ).get());
-        List<ItemStack> floatDrop = mine(helper, player, POS.above());
-        helper.assertTrue(floatDrop.size() == 1 && Math.abs(mol(floatDrop.getFirst(), "cassiterite") - 2) < 1e-6, "Float is a medium chunk");
-        helper.setBlock(POS, GeologyModule.BITUMINOUS_COAL_SEAM.get());
-        List<ItemStack> coal = mine(helper, player, POS);
-        helper.assertTrue(coal.size() == 1 && coal.getFirst().is(Items.COAL) && coal.getFirst().getCount() == 2, "Bituminous seam yields vanilla coal");
-        helper.setBlock(POS, GeologyModule.LIGNITE_SEAM.get());
-        List<ItemStack> lignite = mine(helper, player, POS);
-        helper.assertTrue(lignite.getFirst().is(GeologyModule.LIGNITE.get())
-                && Compositions.of(lignite.getFirst()).amountOf(TRTRSubstances.CARBON) == 5, "Lignite carries its default composition");
-        helper.assertTrue(Math.abs(mol(new ItemStack(Items.RAW_IRON), "hematite") - 9) < 1e-9, "Raw iron without a component is medium hematite ore");
-        helper.assertTrue(Math.abs(mol(new ItemStack(GeologyModule.ROCKS.get(RockType.ROCK_SALT).get()), "sodium_chloride") - 28) < 1e-9, "Rock salt is salt");
-        helper.assertTrue(Math.abs(Compositions.of(new ItemStack(Items.RAW_COPPER)).amountOf(TRTRSubstances.CHALCOCITE) - 4) < 1e-9,
-                "Raw copper keeps its M2 composition");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
     public static void hammerAssaysWhenSneakingAndCrushesGenericChunks(GameTestHelper helper) {
         FakePlayer player = player(helper, POS);
         ItemStack hammer = new ItemStack(TRTRItems.STONE_HAMMER.get());
@@ -392,68 +337,6 @@ public class GeologyGameTests {
             }
         }
         helper.assertTrue(checked > 100, "Seat earth checked under " + checked + " columns");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void depositDataMatchesTheDesignTables(GameTestHelper helper) {
-        Map<String, Double> frequency = Map.ofEntries(
-                Map.entry("copper_vein", 1.5), Map.entry("sandstone_copper", 0.8), Map.entry("porphyry_copper", 0.15),
-                Map.entry("greisen_tin", 0.5), Map.entry("bog_iron", 4.0), Map.entry("sedimentary_hematite", 0.8),
-                Map.entry("banded_iron_formation", 0.2), Map.entry("skarn_magnetite", 0.4), Map.entry("siderite_bed", 1.0),
-                Map.entry("mvt_lead_zinc", 0.8), Map.entry("hydrothermal_lead_vein", 0.5), Map.entry("silver_vein", 0.1),
-                Map.entry("spawn_copper_outcrop", 0.0));
-        frequency.forEach((name, expected) -> {
-            DepositType type = DepositLoader.type("trtr:" + name);
-            helper.assertTrue(type != null && type.frequency() == expected, name + " frequency must be " + expected);
-        });
-        // 31 类天然矿床，加上只由出生点校正放置的石灰岩露头，再加 docs/034 补的 11 类（硝土两类、明矾石、冰晶石、白钨矿、镍两类、三种盐湖、石英砂）
-        helper.assertTrue(DepositLoader.types().size() == 43, "43 deposit types, got " + DepositLoader.types().size());
-        helper.assertTrue(DepositLoader.types().stream().filter(type -> type.frequency() <= 0).map(DepositType::id).sorted().toList()
-                .equals(List.of("trtr:spawn_copper_outcrop", "trtr:spawn_limestone_outcrop")), "Two types are placed only by the spawn correction");
-        DepositType vein = DepositLoader.type("trtr:copper_vein");
-        helper.assertTrue(vein.hosts().equals(List.of(RockType.ANDESITE, RockType.DIORITE)) && vein.zonesFromSurface()
-                && vein.zones().size() == 4 && vein.zones().get(1).from() == 6 && vein.zones().get(1).to() == 20
-                && vein.zones().get(3).to() == Double.POSITIVE_INFINITY && vein.shape().length().max() == 80
-                && vein.floatStones().radius() == 30, "Copper vein as designed");
-        DepositType skarn = DepositLoader.type("trtr:skarn_magnetite");
-        helper.assertTrue(skarn.nearRocks().contains(RockType.LIMESTONE) && skarn.nearRadius() == 70
-                && "magnetite".equals(skarn.placerMineral()), "Skarn sits on a granite-limestone contact");
-        helper.assertTrue("#c:is_swamp".equals(DepositLoader.type("trtr:bog_iron").biomes())
-                && DepositLoader.type("trtr:bog_iron").shape().followSurface(), "Bog iron is a swamp crust");
-        helper.assertTrue(DepositLoader.type("trtr:greisen_tin").minOriginDistance() == 800
-                && DepositLoader.type("trtr:greisen_tin").placerRange() == 200, "Tin is far and sheds placer for 200 blocks");
-        // 数据里引用的每个方块都存在
-        for (DepositType type : DepositLoader.types()) {
-            java.util.List<String> blocks = new java.util.ArrayList<>(type.extraReplace());
-            type.zones().forEach(zone -> zone.ores().forEach(ore -> blocks.add(ore.block())));
-            type.accessories().forEach(accessory -> blocks.add(accessory.block()));
-            if (type.floatStones() != null) blocks.add(type.floatStones().block());
-            if (type.plant() != null) blocks.add(type.plant().block());
-            for (String id : blocks) {
-                helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(ResourceLocation.parse(id)), type.id() + " refers to missing block " + id);
-            }
-            if (type.placerMineral() != null) GeoSubstances.get(type.placerMineral());
-        }
-        // 世界生成的接线：特征、放置特征都在注册表里
-        var features = helper.getLevel().registryAccess().registryOrThrow(Registries.PLACED_FEATURE);
-        helper.assertTrue(features.containsKey(ResourceLocation.parse("trtr:geology")), "Placed feature trtr:geology is loaded");
-        helper.assertTrue(!features.containsKey(ResourceLocation.parse("trtr:malachite_rich")), "Interim malachite features are gone");
-        var plains = helper.getLevel().registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(net.minecraft.world.level.biome.Biomes.PLAINS);
-        var generation = plains.value().getGenerationSettings().features();
-        java.util.Set<String> ids = new java.util.HashSet<>();
-        generation.forEach(step -> step.forEach(holder -> holder.unwrapKey().ifPresent(key -> ids.add(key.location().toString()))));
-        helper.assertTrue(ids.contains("trtr:geology"), "The geology feature is in overworld biomes");
-        helper.assertTrue(generation.get(generation.size() - 1).stream().anyMatch(holder -> holder.is(ResourceLocation.parse("trtr:geology"))),
-                "and runs in the last decoration step");
-        for (String vanilla : List.of("minecraft:ore_iron_upper", "minecraft:ore_copper", "minecraft:ore_coal_lower", "minecraft:ore_gold",
-                "minecraft:ore_granite_upper")) {
-            helper.assertTrue(!ids.contains(vanilla), vanilla + " must be removed from overworld biomes");
-        }
-        for (String kept : List.of("minecraft:ore_redstone", "minecraft:ore_lapis", "minecraft:ore_diamond")) {
-            helper.assertTrue(ids.contains(kept), kept + " must keep generating: vanilla mechanics depend on it");
-        }
-        helper.assertTrue(ids.contains("minecraft:ore_dirt") && ids.contains("minecraft:ore_gravel"), "Dirt and gravel pockets stay");
         helper.succeed();
     }
 

@@ -372,7 +372,12 @@ public class RockBreakGameTests {
         });
         helper.runAfterDelay(40, () -> {
             for (int x = 3; x <= 5; x++) {
-                for (int z = 3; z <= 5; z++) assertRubble(helper, new BlockPos(x, 2, z), 8, "Rubble on the floor");
+                for (int z = 3; z <= 5; z++) {
+                    // the heap slumps at its edges to the angle of repose (docs/007): 6 to 8 layers are left where the roof fell
+                    BlockState fallen = helper.getBlockState(new BlockPos(x, 2, z));
+                    helper.assertTrue(fallen.is(RockBreakModule.RUBBLE.get()) && fallen.getValue(RubbleBlock.LAYERS) >= 6,
+                            "Rubble on the floor, got " + fallen);
+                }
             }
             helper.succeed();
         });
@@ -497,7 +502,8 @@ public class RockBreakGameTests {
         // Rubble has gravity of its own.
         helper.setBlock(POS.west(2).above(2), rubble.withLayers(5));
         helper.runAfterDelay(40, () -> {
-            assertRubble(helper, pile, 7, "Four layers and three falling on them make seven");
+            // seven layers stand more than six above the bare floor beside them: one slides off (docs/007 angle of repose)
+            assertRubble(helper, pile, 6, "Four layers and three falling on them make seven, of which one slumps off");
             assertRubble(helper, POS.west(2), 5, "An unsupported pile falls to the floor");
             helper.assertBlockPresent(Blocks.AIR, POS.west(2).above(2));
             helper.succeed();

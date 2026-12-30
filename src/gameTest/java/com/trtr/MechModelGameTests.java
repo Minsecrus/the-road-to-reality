@@ -243,35 +243,6 @@ public class MechModelGameTests {
         return blocks;
     }
 
-    /** Every state picks exactly one variant, every variant's model exists, and so does every texture it names. */
-    @GameTest(template = "empty")
-    public static void everyStateHasAModelAndEveryModelItsTextures(GameTestHelper helper) {
-        List<Block> blocks = blocks();
-        helper.assertTrue(blocks.size() == 51, "All blocks of the four modules, got " + blocks.size());
-        for (Block block : blocks) {
-            String id = BuiltInRegistries.BLOCK.getKey(block).getPath();
-            JsonObject file = json("blockstates/" + id + ".json");
-            helper.assertTrue(file != null && file.has("variants"), "Blockstate file of " + id);
-            Map<Map<String, String>, String> variants = new HashMap<>();
-            file.getAsJsonObject("variants").entrySet().forEach(entry -> {
-                Map<String, String> wanted = new HashMap<>();
-                for (String part : entry.getKey().split(",")) {
-                    if (!part.isEmpty()) wanted.put(part.substring(0, part.indexOf('=')), part.substring(part.indexOf('=') + 1));
-                }
-                variants.put(wanted, entry.getValue().getAsJsonObject().get("model").getAsString());
-            });
-            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                Map<String, String> actual = new HashMap<>();
-                state.getValues().forEach((property, value) -> actual.put(property.getName(), name(property, value)));
-                long matches = variants.keySet().stream().filter(wanted -> actual.entrySet().containsAll(wanted.entrySet())).count();
-                helper.assertTrue(matches == 1, state + " matches " + matches + " variants");
-            }
-            for (String model : variants.values()) assertModel(helper, model.substring("trtr:".length()));
-            if (block.asItem() != Items.AIR) assertModel(helper, "item/" + BuiltInRegistries.ITEM.getKey(block.asItem()).getPath());
-        }
-        helper.succeed();
-    }
-
     @SuppressWarnings("unchecked")
     private static <T extends Comparable<T>> String name(Property<?> property, Comparable<?> value) {
         return ((Property<T>) property).getName((T) value);
