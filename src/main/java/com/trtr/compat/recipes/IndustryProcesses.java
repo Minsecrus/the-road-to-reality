@@ -190,6 +190,12 @@ public final class IndustryProcesses {
         entries.add(ProcessEntry.of(ProcessCategory.ELECTRIC_HEAT, "ferrochrome")
                 .in("trtr:graphite_electrode", 1).out("trtr:metal_button", 1)
                 .cond("arc_reduce").temperature(2000).reaction("chromite_reduction").build());
+        for (String[] alloy : new String[][] {{"ferromanganese", "trtr:pyrolusite_ore", "manganous_reduction"},
+                {"ferronickel", "trtr:garnierite_ore", "nickel_reduction"}, {"ferrosilicon", "minecraft:sand", "silica_reduction"}}) {
+            entries.add(ProcessEntry.of(ProcessCategory.ELECTRIC_HEAT, alloy[0])
+                    .in(alloy[1], 1).out("trtr:metal_button", 1)
+                    .cond("arc_reduce").temperature(2000).reaction(alloy[2]).build());
+        }
     }
 
     private static void synthesis(List<ProcessEntry> entries) {
@@ -203,6 +209,9 @@ public final class IndustryProcesses {
         entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "tungsten")
                 .in("trtr:crystals", 1).out("trtr:metal_button", 1)
                 .cond("tube_furnace").temperature(1100).reaction("tungsten_reduction").build());
+        entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "molybdenum")
+                .in("trtr:crushed_ore", 1).out("trtr:metal_button", 1)
+                .cond("tube_furnace").temperature(1100).reaction("molybdenum_reduction").build());
         entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "thermite")
                 .in("trtr:crystals", 1).out("trtr:thermite_regulus", 1)
                 .cond("thermite").reaction("thermite_iron").build());
