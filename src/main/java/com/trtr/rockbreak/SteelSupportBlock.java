@@ -21,8 +21,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class SteelSupportBlock extends Block {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     /** 工字钢：上下两片翼缘，中间一道腹板。 */
-    private static final VoxelShape SHAPE_X = Shapes.or(Block.box(0, 14, 4, 16, 16, 12), Block.box(0, 9, 7, 16, 14, 9),
-            Block.box(0, 7, 4, 16, 9, 12));
+    private static final VoxelShape SHAPE_X = Shapes.or(Block.box(0, 14.5, 4, 16, 16, 12), Block.box(0, 8.5, 6.5, 16, 14.5, 9.5),
+            Block.box(0, 7, 4, 16, 8.5, 12));
     private static final VoxelShape SHAPE_Z = FacingShapes.of(SHAPE_X).get(Direction.EAST);
 
     public SteelSupportBlock(Properties properties) {

@@ -12,8 +12,8 @@
   },
   "elements": [
     {
-      "from": [2, 0, 2],
-      "to": [14, 16, 14],
+      "from": [2, 0.02, 2],
+      "to": [14, 15.98, 14],
       "faces": {
         "north": {"uv": [2, 0, 14, 16], "texture": "#side"},
         "south": {"uv": [2, 0, 14, 16], "texture": "#front"},

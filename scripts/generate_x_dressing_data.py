@@ -5,6 +5,7 @@ scripts/model_kit/mech.py; their textures come from scripts/paint_upgrade_mech_t
 """
 import json
 
+from model_kit.fire import Model
 from model_kit.mech import (Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, key, states, variant)
 from trtr_gen import ROOT, drops_self, item_model, layered_item_model, shaped, shapeless, tag, unlock, write
 
@@ -422,13 +423,31 @@ block_loot('waste_rock_dump', [pool('loose_stone', [state_is('waste_rock_dump', 
 tag('block', 'mineable/shovel', ['trtr:waste_rock_dump'], 'minecraft')
 tag('block', 'waste/solid', ['trtr:waste_rock_dump', {'id': 'trtr:waste_rock', 'required': False}])
 
-# Multiple-hearth roaster: a brick drum of stacked hearths round a central rabble shaft, gas off-take on top.
+# Multiple-hearth roaster: a hooped brick drum of three hearths, each with its rabble doors; the shaft with the rabble arms is
+# turned from below, ore goes in by the hopper, the gas leaves through the neck on top.
+def hearth_roaster(running):
+    m = Model('mech_bricks')
+    m.box(0, 0, 0, 16, 1.25, 16, 'fire/cast_iron').cyl('y', 8, 8, 7.25, 1.25, 13.5, 'mech_bricks', ends='')
+    for y in (1.25, 5, 9, 12.75):
+        m.cyl('y', 8, 8, 7.5, y, y + 0.75, 'fire/wrought_iron', ends='' if y < 12 else 'b')
+    m.cyl('y', 8, 8, 6.6, 13.5, 14, 'fire/cast_iron').tube('y', 8, 8, 2.75, 0.75, 14, 16, 'fire/cast_iron', inner='trim:black', rim='fire/steel', ends='b')
+    m.cyl('y', 8, 8, 2, 14, 14.4, 'fire/embers' if running else 'trim:black', ends='b', glow=running)
+    fire = 'fire/flames' if running else 'trim:black'
+    for level, y in enumerate((2.5, 6.25, 10.25)):
+        for side in 'news' if level != 1 else 'ns':
+            lo, hi = (0.35, 0.9) if side in 'nw' else (15.1, 15.65)
+            if side in 'ns':
+                m.box(5.5, y, lo, 10.5, y + 2.25, hi, 'fire/cast_iron').box(6.25, y + 0.75, lo - 0.05, 9.75, y + 1.5, hi + 0.05, fire, only=side, glow=running)
+                m.box(5, y + 0.25, lo - 0.1, 5.75, y + 2, hi + 0.1, 'trim:wrought')
+            else:
+                m.box(lo, y, 5.5, hi, y + 2.25, 10.5, 'fire/cast_iron').box(lo - 0.05, y + 0.75, 6.25, hi + 0.05, y + 1.5, 9.75, fire, only=side, glow=running)
+    m.box(1.75, 14, 5.75, 4.75, 14.75, 10.25, 'fire/wrought_iron').box(1.25, 14.75, 5.25, 5, 16, 10.75, 'fire/wrought_iron', u='trim:black')
+    m.box(5.5, 0.5, 14.5, 10.5, 4, 16, 'fire/cast_iron')  # the bevel gear case of the drive
+    return m.cyl('z', 8, 2.5, 1.1, 15.5, 16, 'fire/steel_bright', cap='look/spin/fire/steel_disc' if running else 'fire/steel_disc', fit=True)
+
+
 for running in (False, True):
-    m = Shape('multiple_hearth_roaster' + ('_running' if running else ''), 'mech_bricks')
-    m.box((0, 0, 0), (16, 16, 16), 'mech_bricks', faces={'up': 'mech_hot_flue' if running else 'mech_flue', 'down': 'mech_bricks_soot'})
-    for y in (4, 9):
-        m.box((-0.2, y, -0.2), (16.2, y + 1, 16.2), Beam('mech_iron', 'x'))
-    m.save()
+    hearth_roaster(running).write('multiple_hearth_roaster' + ('_running' if running else ''))
 states('multiple_hearth_roaster', {key({'facing': facing, 'running': running}): variant(
     'multiple_hearth_roaster' + ('_running' if running else ''), y=turn)
     for facing, turn in {'north': 0, 'east': 90, 'south': 180, 'west': 270}.items() for running in (False, True)})

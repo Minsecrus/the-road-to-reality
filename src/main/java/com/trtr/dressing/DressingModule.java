@@ -96,10 +96,14 @@ public final class DressingModule {
     public static final DeferredBlock<com.trtr.rockbreak.RubbleBlock> WASTE_DUMP = block("waste_rock_dump",
             () -> new com.trtr.rockbreak.RubbleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.6F)
                     .sound(SoundType.GRAVEL).noOcclusion()));
+    /** 多膛炉的外形：底板、八角的砖筒、加料斗、炉顶的烟气口。 */
+    private static final net.minecraft.world.phys.shapes.VoxelShape HEARTH_ROASTER_SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
+            Block.box(0, 0, 0, 16, 1.25, 16), Block.box(0.35, 1.25, 4, 15.65, 14, 12), Block.box(4, 1.25, 0.35, 12, 14, 16),
+            Block.box(2, 1.25, 2, 14, 14, 14), Block.box(1.25, 14, 5.25, 5, 16, 10.75), Block.box(5.25, 14, 5.25, 10.75, 16, 10.75));
     /** 多膛炉（M4）：耙臂把矿一层层耙下去烧透，烟气从炉顶进气管、烟道，去制酸。 */
     public static final DeferredBlock<com.trtr.power.MachineBlock> HEARTH_ROASTER = block("multiple_hearth_roaster",
             () -> new com.trtr.power.MachineBlock(iron().lightLevel(state -> state.getValue(com.trtr.block.RunningState.RUNNING) ? 9 : 0),
-                    net.minecraft.world.phys.shapes.Shapes.block(), HearthRoasterBlockEntity::new));
+                    HEARTH_ROASTER_SHAPE, HearthRoasterBlockEntity::new));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HearthRoasterBlockEntity>> HEARTH_ROASTER_ENTITY =
             entity("multiple_hearth_roaster", HearthRoasterBlockEntity::new, HEARTH_ROASTER);
 

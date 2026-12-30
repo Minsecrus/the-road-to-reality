@@ -39,7 +39,7 @@ public final class MineGearBlocks {
         public static final int MAX_BURN_TICKS = 72000;
 
         public CarbideLampBlock(Properties properties) {
-            super(properties, Shapes.or(Block.box(5, 0, 5, 11, 7, 11), Block.box(6, 7, 6, 10, 12, 10)));
+            super(properties, Shapes.or(Block.box(5, 0, 5, 11, 5.5, 11), Block.box(5.5, 5.5, 5.5, 10.5, 12, 11), Block.box(4.4, 3.9, 3, 11.6, 11.1, 5.5)));
             registerDefaultState(stateDefinition.any().setValue(LIT, false));
         }
 
@@ -117,7 +117,7 @@ public final class MineGearBlocks {
      */
     public static final class InclineWinderBlock extends MachineBlock {
         public InclineWinderBlock(Properties properties) {
-            super(properties, Shapes.or(Block.box(0, 0, 1, 2, 14, 15), Block.box(14, 0, 1, 16, 14, 15), Block.box(2, 3, 3, 14, 13, 13)),
+            super(properties, Shapes.or(Block.box(0, 0, 1, 2, 14, 15), Block.box(14, 0, 1, 16, 14, 15), Block.box(2, 2, 2, 14, 14, 14)),
                     MineGearEntities.InclineWinderBlockEntity::new);
         }
     }

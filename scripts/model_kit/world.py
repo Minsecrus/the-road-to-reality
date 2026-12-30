@@ -7,7 +7,7 @@ shows the pixels under its own position (what vanilla would derive), so a textur
 """
 from trtr_gen import FACES, write
 
-from .states import FACING_ANY, FACING_FLAT, apply, write_multipart, write_variants  # noqa: F401 (re-exported)
+from .states import FACING_ANY, FACING_FLAT, apply, settle, write_multipart, write_variants  # noqa: F401 (re-exported)
 
 NORMALS = {'up': (0, 1, 0), 'down': (0, -1, 0), 'north': (0, 0, -1), 'south': (0, 0, 1), 'east': (1, 0, 0), 'west': (-1, 0, 0)}
 CUTOUT = 'minecraft:cutout'
@@ -151,7 +151,7 @@ def block_model(name, elements, textures, particle=None, render_type=None, extra
     named = {key: value if ':' in value else f'trtr:block/{value}' for key, value in textures.items()}
     named['particle'] = particle and (particle if ':' in particle else f'trtr:block/{particle}') or named.get('side') \
         or next(iter(named.values()))
-    value = {'parent': 'minecraft:block/block', 'textures': named, 'elements': tidy(elements)}
+    value = {'parent': 'minecraft:block/block', 'textures': named, 'elements': settle(tidy(elements))}
     unknown = {info['texture'][1:] for e in value['elements'] for info in e['faces'].values()} - set(named)
     if unknown:
         raise KeyError(f'{name}: no texture for {sorted(unknown)}')
