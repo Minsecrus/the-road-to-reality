@@ -145,17 +145,50 @@ public final class Rig {
      * sources running east from its top: 400 W per block of head.
      */
     public void wheel(int x, int z, int head) {
+        wheel(x, 0, z, head);
+    }
+
+    /** The same wheel with its foot at height y, standing on posts. */
+    public void wheel(int x, int y, int z, int head) {
         BlockState plank = net.minecraft.world.level.block.Blocks.SPRUCE_PLANKS.defaultBlockState();
+        BlockState post = net.minecraft.world.level.block.Blocks.SPRUCE_FENCE.defaultBlockState();
+        int top = y + head;
         for (int dx = -1; dx <= 8; dx++) {
-            set(x + dx, head, z - 1, plank);
-            set(x + dx, head, z + 1, plank);
-            if (dx >= 1 && dx <= 7) set(x + dx, head - 1, z, plank);
+            set(x + dx, top, z - 1, plank);
+            set(x + dx, top, z + 1, plank);
+            if (dx >= 1 && dx <= 7) set(x + dx, top - 1, z, plank);
         }
-        set(x - 1, head, z, plank);
-        set(x + 8, head, z, plank);
-        for (int y = 0; y < head - 1; y++) set(x + 7, y, z, net.minecraft.world.level.block.Blocks.SPRUCE_FENCE.defaultBlockState());
-        for (int y = 0; y < head; y++) set(x, y, z, s("overshot_wheel[axis=z]"));
-        for (int dx = 0; dx <= 7; dx++) water(x + dx, head, z);
+        set(x - 1, top, z, plank);
+        set(x + 8, top, z, plank);
+        for (int py = 0; py < top - 1; py++) set(x + 7, py, z, post);
+        for (int py = 0; py < y; py++) set(x, py, z, post);
+        for (int wy = y; wy < top; wy++) set(x, wy, z, s("overshot_wheel[axis=z]"));
+        for (int dx = 0; dx <= 7; dx++) water(x + dx, top, z);
+    }
+
+    /** Posts under something that stands above the floor. */
+    public void posts(int x, int z, int below) {
+        for (int y = 0; y < below; y++) set(x, y, z, net.minecraft.world.level.block.Blocks.SPRUCE_FENCE.defaultBlockState());
+    }
+
+    /** A vessel of the given kind with liquid in it. */
+    public void vessel(int x, int y, int z, String kind, com.trtr.chem.Solution solution) {
+        set(x, y, z, kind);
+        if (solution != null) liquid(x, y, z, solution);
+    }
+
+    /** A conductor (wire, busbar, switch, fuse box, meter) drawn of pure copper. */
+    public void wire(int x, int y, int z, String state) {
+        set(x, y, z, state);
+        if (stage.level.getBlockEntity(p(x, y, z)) instanceof com.trtr.electric.ConductorBlockEntity conductor) {
+            conductor.setComposition(com.trtr.component.Composition.of(
+                    com.trtr.chem.Mixture.of(com.trtr.chem.Heat.AMBIENT_K, com.trtr.chem.TRTRSubstances.COPPER, 1.25)));
+        }
+    }
+
+    /** A quiet placement that is not audited and causes no updates (plants, specimens). */
+    public void show(int x, int y, int z, String state) {
+        stage.set(p(x, y, z), s(state));
     }
 
     /** A tub of water standing on a wet dressing machine. */
@@ -163,6 +196,35 @@ public final class Rig {
         set(x, y, z, s("large_barrel"));
         if (stage.level.getBlockEntity(p(x, y, z)) instanceof com.trtr.fluid.VesselBlockEntity vessel) {
             vessel.fill(com.trtr.chem.Solution.water(4000));
+        }
+    }
+
+    /** Liquid put into a vessel directly (what a player does with buckets, jars or a pipe). */
+    public void liquid(int x, int y, int z, com.trtr.chem.Solution solution) {
+        if (stage.level.getBlockEntity(p(x, y, z)) instanceof com.trtr.fluid.VesselBlockEntity vessel) vessel.setSolution(solution);
+        else throw new IllegalStateException("no vessel at " + x + "," + y + "," + z + " of rig " + spec.name());
+    }
+
+    /** A loose solid of the given make-up, as the crystals item the vessels and furnaces take. */
+    public ItemStack solid(Object... pairs) {
+        com.trtr.chem.Mixture mixture = com.trtr.chem.Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+        for (int index = 0; index < pairs.length; index += 2) {
+            mixture = mixture.plus((com.trtr.chem.Substance) pairs[index], ((Number) pairs[index + 1]).doubleValue());
+        }
+        return com.trtr.fluid.FluidItems.crystals(mixture);
+    }
+
+    /** Every shaft, machine, wire and cell of the rig joins its network now instead of a tick later. */
+    void join() {
+        for (ShowcaseData.RigBlock block : blocks) {
+            BlockEntity entity = stage.level.getBlockEntity(BlockPos.of(block.pos()));
+            if (entity instanceof com.trtr.power.MechanicalBlockEntity mechanical) mechanical.ensureJoined();
+            if (entity instanceof com.trtr.electric.ElectricEndpoint endpoint) endpoint.ensureElectricJoined();
+        }
+        for (ShowcaseData.RigBlock block : blocks) {
+            if (stage.level.getBlockEntity(BlockPos.of(block.pos())) instanceof com.trtr.electric.ElectricEndpoint endpoint) {
+                endpoint.refreshElectricLinks();
+            }
         }
     }
 

@@ -518,6 +518,7 @@ public final class Showcase {
                     .append(Component.translatable("showcase.trtr.rig." + spec.name() + ".hint").withColor(0xFFE08A));
             try {
                 spec.recipe().build(rig);
+                rig.join();
             } catch (Throwable error) {
                 report.problems.add("rig " + stage.hall.key() + "/" + spec.name() + ": " + error);
                 LOGGER.warn("TRTR showcase: rig {}/{} failed", stage.hall.key(), spec.name(), error);
