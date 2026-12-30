@@ -106,6 +106,16 @@ public enum ProductForm {
         return 100 * elementMass(metal, Element.FE) / mass >= FERROALLOY_PERCENT && 100 * alloying / mass >= FERROALLOY_PERCENT;
     }
 
+    /** 铁合金叫什么：按最多的那种合金元素，cr、mn、si……；不是铁合金返回 null。 */
+    public static String ferroalloy(Mixture metal) {
+        if (!isFerroalloy(metal)) return null;
+        Element most = null;
+        for (Element element : FERROALLOYING) {
+            if (most == null || elementMass(metal, element) > elementMass(metal, most)) most = element;
+        }
+        return most == null ? null : most.name().toLowerCase(java.util.Locale.ROOT);
+    }
+
     private static double elementMass(Mixture mixture, Element element) {
         return mixture.asMap().entrySet().stream()
                 .mapToDouble(entry -> entry.getKey().formula().atoms().getOrDefault(element, 0) * element.atomicMass() * entry.getValue()).sum();

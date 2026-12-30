@@ -72,6 +72,11 @@ public final class ElectricModule {
             TRTRComponents.COMPONENTS.registerComponentType("plating",
                     builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
 
+    /** 发电机、电动机的绕组和铁芯用的什么料。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<MachineBuild>> BUILD =
+            TRTRComponents.COMPONENTS.registerComponentType("machine_build",
+                    builder -> builder.persistent(MachineBuild.CODEC).networkSynchronized(MachineBuild.STREAM_CODEC));
+
     // —— 物品 ——
     /** 电解、熔炼出来的一块金属：是什么、有多少都在成分组件里。 */
     public static final DeferredItem<Item> METAL_BUTTON = TRTRItems.ITEMS.registerItem("metal_button", Item::new);
@@ -149,6 +154,9 @@ public final class ElectricModule {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ConductorRecipe>> CONDUCTOR_DRAWING =
             TRTRRecipes.SERIALIZERS.register("conductor_drawing", () -> new SimpleCraftingRecipeSerializer<>(ConductorRecipe::new));
 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<WoundMachineRecipe>> WOUND_MACHINE =
+            TRTRRecipes.SERIALIZERS.register("wound_machine", WoundMachineRecipe.Serializer::new);
+
     /** 有一行用法提示的物品（tooltip.trtr.&lt;id&gt;）。 */
     private static final Set<String> HINTS = Set.of("overhead_wire", "busbar", "knife_switch", "fuse_box", "ammeter", "voltmeter",
             "voltaic_pile", "daniell_cell", "lead_acid_battery", "dynamo", "electric_motor", "water_turbine",
@@ -187,6 +195,17 @@ public final class ElectricModule {
             event.getToolTip().add(Component.translatable("tooltip.trtr.metal_amount", String.format(java.util.Locale.ROOT,
                     "%.3f", Compositions.of(stack).totalMoles())).withStyle(ChatFormatting.DARK_AQUA));
         }
+        if (stack.is(DYNAMO.asItem()) || stack.is(ELECTRIC_MOTOR.asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.trtr.machine_efficiency", String.format(java.util.Locale.ROOT, "%.0f",
+                    100 * stack.getOrDefault(BUILD.get(), MachineBuild.STANDARD).efficiency())).withStyle(ChatFormatting.DARK_AQUA));
+        }
+        if (stack.is(com.trtr.forge.ForgeModule.IRON_PLATE.get())) {
+            double core = com.trtr.chem.AlloySteel.coreLossFactor(Compositions.of(stack));
+            if (core < 0.95) {
+                event.getToolTip().add(Component.translatable("tooltip.trtr.silicon_steel", String.format(java.util.Locale.ROOT, "%.0f",
+                        100 * core)).withStyle(ChatFormatting.DARK_AQUA));
+            }
+        }
         Plating.Metal plating = plating(stack);
         if (plating != null) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.plating",
@@ -204,7 +223,10 @@ public final class ElectricModule {
     public static ItemStack metal(Mixture metal) {
         ItemStack stack = Compositions.with(METAL_BUTTON.get(), metal);
         Substance main = ProductForm.mainByMass(metal);
-        if (main != null) {
+        String alloy = ProductForm.ferroalloy(metal);
+        if (alloy != null) {
+            stack.set(DataComponents.ITEM_NAME, Component.translatable("item.trtr.ferroalloy." + alloy));
+        } else if (main != null) {
             stack.set(DataComponents.ITEM_NAME, Component.translatable("item.trtr.form." + ProductForm.ofMetal(metal).id(),
                     Component.translatable("substance.trtr." + main.id())));
         }

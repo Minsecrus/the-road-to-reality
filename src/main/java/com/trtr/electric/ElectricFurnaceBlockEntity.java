@@ -20,6 +20,7 @@ import com.trtr.process.ElectricHeat;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
 import com.trtr.process.Plating;
+import com.trtr.synthesis.LadleBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -42,7 +43,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 电阻炉  设定 400～1500 K，设多少保持多少。处理阳极泥（≥1300 K：银、金、少量铂）；
  *         装的全是生电极时改作石墨化炉，20 kW、2800 K，保持 60 秒成石墨电极
  * 电弧炉  要石墨电极（一根烧 10 分钟）；设定 1500～3300 K；炉料按成分装入，
- *         铬铁矿、磷灰石在里面被碳还原；CO 排到空气里，磷蒸气进相邻有水的容器冷凝
+ *         铬、锰、镍、铁的矿和磷灰石在里面被碳还原，炭给够了硅石也还原（硅铁）；CO 排到空气里，
+ *         磷蒸气进相邻有水的容器冷凝。正下方放着钢包时，出炉的金属直接流进钢包
  * </pre>
  *
  * 空手右键：有成品先取成品，否则开关电源。潜行空手右键：把设定温度调高一档（到头回到最低）。
@@ -335,6 +337,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     public ItemStack extractItem(int max, boolean simulate) {
         if (outputs.isEmpty() && kind() == Kind.ARC && !on && !furnace.contents().isEmpty()) {
             List<ItemStack> heat = poured(furnace.contents());
+            if (simulate && ladleBelow() != null) heat = poured(furnace.contents().filter(substance -> !isMetal(substance)));
             if (simulate) return heat.isEmpty() ? ItemStack.EMPTY : heat.get(0);
             outputs.addAll(tap());
         }
@@ -357,14 +360,26 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         List<ItemStack> out = new ArrayList<>(outputs);
         outputs.clear();
         if (kind() == Kind.ARC && !furnace.contents().isEmpty()) {
+            double hearthK = temperature();
             Mixture all = furnace.dump();
-            out.addAll(poured(all));
+            LadleBlockEntity ladle = ladleBelow();
+            Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
+            if (ladle != null && metal.totalMoles() >= 0.01) {
+                double left = metal.totalMoles() - ladle.pour(metal, hearthK);
+                out.addAll(poured(all.filter(substance -> !isMetal(substance)).plusAll(metal.scaled(Math.max(0, left / metal.totalMoles())))));
+            } else {
+                out.addAll(poured(all));
+            }
             if (all.filter(ElectricFurnaceBlockEntity::isMetal).totalMoles() >= 0.01) {
                 com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/arc_furnace");
             }
         }
         setChanged();
         return out;
+    }
+
+    private LadleBlockEntity ladleBelow() {
+        return level != null && level.getBlockEntity(worldPosition.below()) instanceof LadleBlockEntity ladle ? ladle : null;
     }
 
     /** 炉里这些东西倒出来是哪几件：一块合金、一份渣。 */

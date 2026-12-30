@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "trtr:wound_machine",
   "category": "misc",
   "pattern": [
     "IWI",
@@ -8,7 +8,7 @@
   ],
   "key": {
     "I": {
-      "item": "minecraft:iron_ingot"
+      "tag": "trtr:machine_core"
     },
     "W": {
       "item": "trtr:overhead_wire"

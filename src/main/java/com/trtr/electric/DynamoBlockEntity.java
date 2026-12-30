@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 直流发电机（docs/014 M4c 电源）：机械网络上的负载，电网上的电源，电功率 = 轴功率 × 85%。
+ * 直流发电机（docs/014 M4c 电源）：机械网络上的负载，电网上的电源，电功率 = 轴功率 × 效率（{@link MachineBuild}，标准是 85%）。
  *
  * 它只取电网用得上的那么多轴功率（需求 + 线损 + 蓄电池充电），并且不超过轴上此刻给得出的，
  * 所以一只水轮带不动满负荷的电解车间时不会把整条轴拖停，只是电网按比例降电流。
@@ -27,8 +27,13 @@ public class DynamoBlockEntity extends MechanicalBlockEntity implements Electric
         }
 
         @Override
+        public double generationWatts() {
+            return shaftWatts * build.efficiency();
+        }
+
+        @Override
         public void gridWants(double watts) {
-            wantedShaft = watts / ElectricSettlement.GENERATOR_EFFICIENCY;
+            wantedShaft = watts / build.efficiency();
         }
 
         @Override
@@ -43,6 +48,7 @@ public class DynamoBlockEntity extends MechanicalBlockEntity implements Electric
     private final Node node = new Node();
     private final ElectricPort port = new ElectricPort(this, node);
     private ElectricSettlement.Result electric = new ElectricSettlement.Result(0, 0, 0, 0, 0);
+    private MachineBuild build = MachineBuild.STANDARD;
     private double shaftWatts;
     private double wantedShaft;
     private double availableShaft = Double.POSITIVE_INFINITY;
@@ -59,6 +65,36 @@ public class DynamoBlockEntity extends MechanicalBlockEntity implements Electric
 
     public ElectricSettlement.Result electricResult() {
         return electric;
+    }
+
+    // ---- what it is wound with
+
+    public MachineBuild build() {
+        return build;
+    }
+
+    @Override
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        build.save(tag);
+    }
+
+    @Override
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        build = MachineBuild.load(tag);
+    }
+
+    @Override
+    protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        build = input.getOrDefault(ElectricModule.BUILD.get(), MachineBuild.STANDARD);
+    }
+
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        if (!build.equals(MachineBuild.STANDARD)) builder.set(ElectricModule.BUILD.get(), build);
     }
 
     // ---- mechanical side

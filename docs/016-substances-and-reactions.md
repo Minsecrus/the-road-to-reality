@@ -247,7 +247,7 @@
 | `clinker` | `3CaO + SiO2 -> Ca3SiO5` | ≥1700 | 水泥窑 |
 | `lime_dehydration` | `Ca(OH)2 -> CaO + H2O` | ≥853 | 玻璃窑：熟石灰入窑先脱水 |
 | `borax_glass` | `Na2B4O7(H2O)10 + SiO2 -> Na2SiO3 + 2B2O3 + 10H2O` | ≥1100 | 玻璃窑：硼硅玻璃 |
-| `pyrolusite_decomposition` | `2MnO2 -> 2MnO + O2` | ≥808 | 玻璃窑：软锰矿脱色 |
+| `pyrolusite_decomposition` | `2MnO2 -> 2MnO + O2` | ≥808 | 玻璃窑：软锰矿脱色；电弧炉：先放氧成 MnO |
 | `salt_glazing` | `2NaCl + H2O + SiO2 -> Na2SiO3 + 2HCl` | ≥1500 | 窑膛：盐釉，放出氯化氢 |
 
 ### 铜
@@ -263,7 +263,7 @@
 | `cupric_reduction` | `2CuO + C -> 2Cu + CO2` | ≥1000 | 坩埚 |
 | `cuprous_reduction` | `2Cu2O + C -> 4Cu + CO2` | ≥1000 | 坩埚 |
 | `cupric_reduction_co` | `CuO + CO -> Cu + CO2` | ≥600 | 竖炉 |
-| `hematite_carbothermal` | `2Fe2O3 + 3C -> 4Fe + 3CO2` | ≥1200 | 坩埚（配炭过量时） |
+| `hematite_carbothermal` | `2Fe2O3 + 3C -> 4Fe + 3CO2` | ≥1200 | 坩埚（配炭过量时）；电弧炉：矿里带的铁进铁合金 |
 | `matte_converting` | `Cu2S + O2 -> 2Cu + SO2` | ≥1500 | 吹炼冰铜 |
 | `roast_reaction_copper` | `Cu2S + 2Cu2O -> 6Cu + SO2` | ≥1400 | 同上 |
 | `refining_carbon` | `C + O2 -> CO2` | ≥700，开盖 | 坩埚吹炼第一步 |
@@ -313,8 +313,8 @@
 | `magnetite_to_wustite` | `Fe3O4 + CO -> 3FeO + CO2` | ≥850 | 炉身中部 |
 | `wustite_reduction` | `FeO + CO -> Fe + CO2` | ≥1000 | 炉身下部 |
 | `direct_reduction` | `FeO + C -> Fe + CO` | ≥1500 | 高炉炉腹；搅炼脱碳 |
-| `silica_reduction` | `SiO2 + 2C -> Si + 2CO` | ≥1750 | 高炉炉缸；炉温越高进铁的硅越多 |
-| `manganous_reduction` | `MnO + C -> Mn + CO` | ≥1500 | 高炉炉缸 |
+| `silica_reduction` | `SiO2 + 2C -> Si + 2CO` | ≥1750 | 高炉炉缸；炉温越高进铁的硅越多；电弧炉：炭多时得硅铁 |
+| `manganous_reduction` | `MnO + C -> Mn + CO` | ≥1500 | 高炉炉缸；电弧炉（锰铁） |
 | `slag_desulfurization` | `FeS + CaO + C -> Fe + CaS + CO` | ≥1600 | 高炉；碱性渣脱硫 |
 | `fayalite_formation` | `2FeO + SiO2 -> Fe2SiO4` | ≥1450 | 块炼渣 |
 | `fayalite_fluxing` | `Fe2SiO4 + CaO -> CaSiO3 + 2FeO` | ≥1500 | 加石灰回收铁 |
@@ -331,7 +331,8 @@
 | `manganese_deoxidation` | `FeO + Mn -> Fe + MnO` | ≥1500 | 镜铁回碳脱氧 |
 | `manganese_reduction` | `MnO2 + 2C -> Mn + 2CO` | ≥1500 | 块炼炉的木炭床：料里配软锰矿，铁带锰、多渗碳 |
 | `chromite_reduction` | `FeCr2O4 + 4C -> Fe + 2Cr + 4CO` | ≥1900 | 电弧炉 |
-| `nickel_reduction` | `NiO + C -> Ni + CO` | ≥1300 | |
+| `magnetite_carbon_reduction` | `Fe3O4 + 4C -> 3Fe + 4CO` | ≥1500 | 电弧炉 |
+| `nickel_reduction` | `NiO + C -> Ni + CO` | ≥1300 | 坩埚炉；电弧炉（镍铁） |
 | `garnierite_roasting` | `Ni3Si2O5(OH)4 -> 3NiO + 2SiO2 + 2H2O` | ≥900 | 陶窑；红土镍矿脱水 |
 | `pentlandite_roasting` | `4Fe9Ni9S16 + 109O2 -> 36NiO + 18Fe2O3 + 64SO2` | ≥900 | 陶窑、多膛炉 |
 | `scheelite_digestion` | `CaWO4 + 2HCl -> WO3 + CaCl2 + H2O` | 溶液 | 盐酸分解白钨矿（钨酸按 WO3 计） |

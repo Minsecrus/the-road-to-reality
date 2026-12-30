@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 电动机（docs/018 电）：电网上的用电器，机械网络上的动力源，轴功率 = 电功率 × 85%，最多 10 kW。
+ * 电动机（docs/018 电）：电网上的用电器，机械网络上的动力源，轴功率 = 电功率 × 效率（{@link MachineBuild}，标准是 85%），最多 10 kW。
  * 轴上的负载要多少它就向电网要多少；电网吃紧时按比例降速。
  */
 public class MotorBlockEntity extends MechanicalBlockEntity implements ElectricEndpoint {
@@ -31,6 +31,7 @@ public class MotorBlockEntity extends MechanicalBlockEntity implements ElectricE
     private final Node node = new Node();
     private final ElectricPort port = new ElectricPort(this, node);
     private ElectricSettlement.Result electric = new ElectricSettlement.Result(0, 0, 0, 0, 0);
+    private MachineBuild build = MachineBuild.STANDARD;
     private double wantedElectric;
     private double electricWatts;
     private double output;
@@ -46,7 +47,7 @@ public class MotorBlockEntity extends MechanicalBlockEntity implements ElectricE
 
     @Override
     public double supplyWatts() {
-        output = ElectricNode.Motor.shaftWatts(electricWatts);
+        output = electricWatts * build.efficiency();
         return output;
     }
 
@@ -55,7 +56,37 @@ public class MotorBlockEntity extends MechanicalBlockEntity implements ElectricE
         // What the shaft still lacks without this motor is what to ask the grid for next second.
         PowerSettlement.Result result = lastResult();
         double lacking = Math.max(0, result.grossDemand() - (result.supply() - output));
-        wantedElectric = Math.min(ElectricSources.MOTOR_SHAFT_WATTS, lacking) / ElectricSettlement.MOTOR_EFFICIENCY;
+        wantedElectric = Math.min(ElectricSources.MOTOR_SHAFT_WATTS, lacking) / build.efficiency();
+    }
+
+    // ---- what it is wound with
+
+    public MachineBuild build() {
+        return build;
+    }
+
+    @Override
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        build.save(tag);
+    }
+
+    @Override
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        build = MachineBuild.load(tag);
+    }
+
+    @Override
+    protected void applyImplicitComponents(net.minecraft.world.level.block.entity.BlockEntity.DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        build = input.getOrDefault(ElectricModule.BUILD.get(), MachineBuild.STANDARD);
+    }
+
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        if (!build.equals(MachineBuild.STANDARD)) builder.set(ElectricModule.BUILD.get(), build);
     }
 
     @Override

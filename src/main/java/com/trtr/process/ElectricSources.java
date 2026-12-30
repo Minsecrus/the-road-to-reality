@@ -79,5 +79,18 @@ public final class ElectricSources {
     /** 电动机最多出的轴功率，W。 */
     public static final double MOTOR_SHAFT_WATTS = 10_000;
 
+    /** 电解铜绕组的铜损、普通熟铁铁芯的铁损，各占功率的比例：合起来是 15%，效率 85%。 */
+    public static final double COPPER_LOSS = 0.08;
+    public static final double CORE_LOSS = 0.07;
+    public static final double MIN_EFFICIENCY = 0.1;
+
+    /**
+     * 发电机、电动机的效率 = 1 − 铜损 × 绕组相对电阻 − 铁损 × 铁芯损耗系数（docs/017）。
+     * 坩埚铜（相对电阻 7）绕的只有 37%，三分之二的电变成热；硅钢片铁芯把铁损减半，到 88.5%。
+     */
+    public static double machineEfficiency(double winding, double core) {
+        return Math.max(MIN_EFFICIENCY, 1 - COPPER_LOSS * winding - CORE_LOSS * core);
+    }
+
     private ElectricSources() {}
 }

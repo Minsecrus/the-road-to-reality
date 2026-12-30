@@ -49,7 +49,8 @@
 | 水煤气、变换、洗涤、压缩、合成塔（氢脆）、氨氧化、拜耳、回转窑、铅甑、铝热、钢包、管式炉 | ✅ | `SynGas`…`Thermite` 规则 + 各 BlockEntity，`SynthesisGameTests`、`PipingGameTests` |
 | 氢氟酸、冰晶石、氮肥、碳阳极、合金钢（AlloySteel） | ✅ | `SynthesisRulesTest`、`alloySteelIngotsForgeIntoToolsAndCutters` |
 | 管式炉、氨氧化炉的固体料口 | ●✅ | 两者实现 `ItemPort.Device`（投料舟料、换铂网），`DevicePorts` 登记 |
-| 铝热焊轨世界内效果、湿法钨酸、镍/锰/铬/硅铁冶炼、钼、赤泥溃坝、氨冷器制冷功耗 | ❌ | 014 状态列明未做（铁合金冶炼电弧炉已通：`ElectricGameTests` 铬铁；其余保持未做） |
+| 铝热焊轨世界内效果、湿法钨酸、钼、赤泥溃坝、氨冷器制冷功耗 | ❌ | 014 状态列明未做 |
+| 镍/锰/铬/硅铁冶炼；硅钢片铁芯 | ✅ | `ElectricReactions.arcFurnace`、`MachineBuild`，`MetalsGameTests` |
 
 ## docs/014 M4e 后期化学补缺（latechem）
 
