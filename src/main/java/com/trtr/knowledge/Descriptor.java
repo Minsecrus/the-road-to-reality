@@ -46,6 +46,18 @@ public final class Descriptor {
         return Describing.level(instruments(player), assayed(stack));
     }
 
+    /** 这个玩家背包里那架天平的质量（docs/022 三：精度随制造质量）；没有带着（靠化验台的那架）按标准。 */
+    public static Describing.Quality balanceQuality(Player player) {
+        if (player == null) return Describing.Quality.STANDARD;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack.getItem() instanceof InstrumentItem item && item.instrument() == Instrument.BALANCE) {
+                return InstrumentItem.quality(stack);
+            }
+        }
+        return Describing.Quality.STANDARD;
+    }
+
     public static boolean assayed(ItemStack stack) {
         return Boolean.TRUE.equals(stack.get(KnowledgeModule.ASSAY.get()));
     }
@@ -66,7 +78,7 @@ public final class Descriptor {
     /** 成分在该层次下的文字行。 */
     public static List<Component> composition(Composition composition, InfoLevel level) {
         List<Component> lines = new ArrayList<>();
-        for (Phrase phrase : Describing.composition(composition.amounts(), level)) {
+        for (Phrase phrase : Describing.composition(composition.amounts(), level, balanceQuality(viewer()))) {
             lines.add(render(phrase).withStyle(ChatFormatting.DARK_AQUA));
         }
         return lines;

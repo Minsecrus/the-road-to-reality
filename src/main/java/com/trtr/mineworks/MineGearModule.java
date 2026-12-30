@@ -99,12 +99,43 @@ public final class MineGearModule {
     public static void init(IEventBus modBus) {
         MineGearChemistry.init();
         RockBreak.setAirSupply(MineGearEntities.AirReceiverBlockEntity::drawNear);
+        // 警告（docs/022 六）：4 格内有点着的安全灯、笼中鸟，坏空气才报到动作栏
+        com.trtr.knowledge.InstrumentReach.registerBlock(state -> state.is(MineWorksModule.SAFETY_LAMP.get())
+                && state.getValue(BlockStateProperties.LIT), com.trtr.process.Instrument.SAFETY_LAMP);
+        com.trtr.knowledge.InstrumentReach.registerBlock(state -> state.is(MineWorksModule.CAGED_BIRD.get()),
+                com.trtr.process.Instrument.CAGED_BIRD);
+        com.trtr.knowledge.Warnings.register(MineGearModule::airWarning);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
             if (id.getNamespace().equals(TRTR.MODID) && HINTS.contains(id.getPath())) {
                 event.getToolTip().add(Component.translatable("tooltip.trtr." + id.getPath()).withStyle(ChatFormatting.GRAY));
             }
         });
+    }
+
+    /** 井下空气的警告：安全灯看瓦斯和缺氧，笼中鸟看一氧化碳。 */
+    public static java.util.Optional<Component> airWarning(net.minecraft.server.level.ServerLevel level,
+            net.minecraft.server.level.ServerPlayer player, java.util.Set<com.trtr.process.Instrument> reach) {
+        boolean lamp = reach.contains(com.trtr.process.Instrument.SAFETY_LAMP);
+        boolean bird = reach.contains(com.trtr.process.Instrument.CAGED_BIRD);
+        if (!lamp && !bird) return java.util.Optional.empty();
+        net.minecraft.core.BlockPos head = net.minecraft.core.BlockPos.containing(player.getEyePosition());
+        if (lamp) {
+            double methane = MineAtmosphere.methaneAt(level, head);
+            if (methane >= 0.01) {
+                return java.util.Optional.of(Component.translatable(com.trtr.process.MineAir.explosive(methane)
+                        ? "warning.trtr.firedamp_explosive" : "warning.trtr.firedamp", String.format(java.util.Locale.ROOT, "%.1f", methane * 100)));
+            }
+            double oxygen = MineAtmosphere.oxygenAt(level, head);
+            if (oxygen < com.trtr.process.MineAir.DIM_OXYGEN) {
+                return java.util.Optional.of(Component.translatable("warning.trtr.low_oxygen", String.format(java.util.Locale.ROOT, "%.0f", oxygen * 100)));
+            }
+        }
+        if (bird && com.trtr.fluid.Atmosphere.concentration(level, head, com.trtr.chem.TRTRSubstances.CARBON_MONOXIDE)
+                >= com.trtr.process.GasRules.Hazard.CARBON_MONOXIDE.notice() * com.trtr.process.MineAir.BIRD_CO_FACTOR) {
+            return java.util.Optional.of(Component.translatable("warning.trtr.carbon_monoxide"));
+        }
+        return java.util.Optional.empty();
     }
 
     private static BlockBehaviour.Properties wood() {

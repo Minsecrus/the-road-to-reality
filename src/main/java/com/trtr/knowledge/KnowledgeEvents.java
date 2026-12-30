@@ -51,6 +51,9 @@ public final class KnowledgeEvents {
         ItemStack stack = event.getItemStack();
         String hint = stack.is(KnowledgeModule.ASSAY_BENCH_ITEM.get()) ? "assay_bench"
                 : stack.is(KnowledgeModule.ASSAY_REAGENT.get()) ? "assay_reagent" : null;
+        if (stack.is(KnowledgeModule.BLUE_GLASS.get())) {
+            event.getToolTip().add(Component.translatable("tooltip.trtr.blue_glass").withStyle(ChatFormatting.GRAY));
+        }
         if (hint != null) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.knowledge." + hint).withStyle(ChatFormatting.GRAY));
         }

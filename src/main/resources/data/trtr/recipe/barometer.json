@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:glass_tube"
+    },
+    {
+      "item": "trtr:mercury_flask"
+    },
+    {
+      "tag": "minecraft:planks"
+    }
+  ],
+  "result": {
+    "id": "trtr:barometer",
+    "count": 1
+  }
+}

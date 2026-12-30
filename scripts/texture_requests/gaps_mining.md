@@ -21,3 +21,5 @@ Sprites referenced by the models added while closing the gaps of docs/015, 019, 
 | `block/quartz_sand.png` | block `quartz_sand` (geology) | Very pale, almost white sand with a faint sparkle, visibly cleaner than vanilla sand. |
 | `block/salt_spring.png` | block `salt_spring` (geology) | A shallow pool of grey-green brine seen from above, slightly cloudy. |
 | `block/salt_spring_rim.png` | block `salt_spring` (geology) | Damp earth crusted with white salt, the rim round the brine pool. |
+| `item/blue_glass.png` | item `blue_glass` (knowledge) | A small square pane of deep cobalt-blue glass with a ground edge and one bright corner highlight. |
+| `item/barometer.png` | item `barometer` (knowledge) | A tall glass tube on a wooden board with a brass scale, a silvery mercury column and a small cistern at the foot. |
