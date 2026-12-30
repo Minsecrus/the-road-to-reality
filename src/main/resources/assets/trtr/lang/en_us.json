@@ -2574,7 +2574,7 @@
   "showcase.trtr.rig.telegraph": "Telegraph",
   "showcase.trtr.rig.telegraph.hint": "Key it with the lever; a Daniell cell feeds the line; the far end sounds",
   "showcase.trtr.rig.ammonia_loop": "Ammonia loop",
-  "showcase.trtr.rig.ammonia_loop.hint": "Producer, shift converter, scrubber, holder, compressor (hand crank), converter with catalyst and liner, condenser, absorber; ammonia burner and acid scrubber",
+  "showcase.trtr.rig.ammonia_loop.hint": "Make-up gas (3:1 hydrogen and nitrogen) from six charged holders, opened by redstone, through the compressor (on a water turbine) into the converter with catalyst and liner, condenser, lead absorber; ammonia burner and acid scrubber. The gas train is the rig beside it",
   "showcase.trtr.rig.aluminium_line": "Aluminium line",
   "showcase.trtr.rig.aluminium_line.hint": "Bayer digester charged with bauxite, filter, rotary kiln, tube furnace, lead retort for cryolite; the pot is in the electricity hall",
   "showcase.trtr.rig.thermite_and_ladle": "Thermite and ladle",
@@ -2967,5 +2967,7 @@
   "block.trtr.diatomite": "Diatomite",
   "compat.trtr.cond.vanadium_leach": "Fired in a kiln; steeped, the clinker gives its vanadium to the water and leaves iron red",
   "showcase.trtr.rig.ore_to_metal": "Ore in, zinc out",
-  "showcase.trtr.rig.ore_to_metal.hint": "Calamine from the chest above goes through the stamps into the lit retort; charcoal from the side chest is reductant first, then fuel; zinc ingots and spent slag drop into the chest below. Runs unattended"
+  "showcase.trtr.rig.ore_to_metal.hint": "Calamine from the chest above goes through the stamps into the lit retort; charcoal from the side chest is reductant first, then fuel; zinc ingots and spent slag drop into the chest below. Runs unattended",
+  "showcase.trtr.rig.water_gas": "Water gas train",
+  "showcase.trtr.rig.water_gas.hint": "One wheel turns the powered bellows, the feed pump and a fan; short of power, the bellows blows only every ten seconds or so: blowing heats the bed and the blow gas fills the holder on top (the nitrogen), between blows steam makes water gas, through the shift converter (on a fire) and the lye scrubber into the four holders on the main. Charcoal by hopper from the chest. Runs unattended"
 }

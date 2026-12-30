@@ -317,12 +317,7 @@ final class LateRigs {
             for (int x = 1; x <= 12; x++) base(rig, x, 1);
             // A water turbine (25 kW) for the compressor's 15 kW.
             rig.turbine(6, 3, 4);
-            rig.set(1, 1, 1, "gas_producer[facing=east]");
-            rig.set(1, 2, 1, "gas_holder");
-            rig.campfire(2, 0, 1);
-            rig.set(2, 1, 1, "shift_converter[facing=east]");
-            rig.use(2, 1, 1, rig.stack("shift_catalyst"), UP);
-            rig.set(3, 1, 1, "gas_scrubber[facing=east]");
+            // (The gas train that makes the hydrogen is its own rig beside this one, "water_gas".)
             // Make-up gas (three parts hydrogen, one nitrogen) waits in four holders round a short main in front of the
             // compressor, each beside a redstone block and so letting its gas out: 240 mol in all
             // (the converter wants 150). The main does not touch the scrubber of the gas train: gas would run back into it.
@@ -351,10 +346,7 @@ final class LateRigs {
             rig.set(11, 1, 1, "ammonia_burner[facing=east]");
             rig.use(11, 1, 1, rig.stack("platinum_gauze"), UP);
             rig.set(12, 1, 1, "stoneware_scrubber");
-            for (int i = 0; i < 16; i++) rig.use(1, 1, 1, new ItemStack(Items.CHARCOAL), UP);
             rig.chain(8, 5, "raw_iron_catalyst", "iron_catalyst", "shift_catalyst", "soft_iron_liner", "platinum_gauze", "ammonium_nitrate");
-            rig.supply("minecraft:charcoal", 64);
-            rig.supply("coke", 32);
             rig.supply("iron_catalyst", 2);
             rig.supply("soft_iron_liner", 2);
             rig.supply("platinum_gauze", 1);

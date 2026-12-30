@@ -57,6 +57,58 @@ final class FinalRigs {
             rig.supply("minecraft:charcoal", 64);
             rig.supply("minecraft:torch", 4);
         });
+
+        // ---- the gas train of the ammonia works: producer, shift converter, scrubber, hydrogen into holders
+        add(Hall.SYNTHESIS, "water_gas", 12, 9, rig -> {
+            // One overshot wheel of one block (400 W) turns a line of 850 W: the powered bellows (150 W), the feed pump
+            // (200 W) and the gas-house fan (500 W). Short of power, the line runs at under half speed, so the bellows
+            // gives a stroke every eleven seconds or so: five seconds of blast heat the bed, then it stands, and with no
+            // blast the producer runs steam through it and makes water gas. At full speed it would never stop blowing.
+            rig.wheel(1, 7, 1);
+            rig.set(1, 0, 6, "wooden_shaft[axis=z]");
+            rig.set(1, 0, 5, "gearbox");
+            rig.set(2, 0, 5, "mine_fan[facing=east]");
+            rig.set(1, 0, 4, "wooden_shaft[axis=z]");
+            rig.set(1, 0, 3, "camshaft[axis=z]");
+            rig.set(2, 0, 3, "powered_bellows[facing=east]");
+            // Feed water: the pump lifts from a basin of three sources (the middle one refills) up a pipe to the
+            // producer and the shift converter.
+            for (int z = 4; z <= 6; z++) rig.water(0, -1, z);
+            rig.set(0, 0, 5, "pump[facing=up]");
+            for (int[] d : new int[][] {{0, 1, 5}, {0, 1, 4}, {1, 1, 4}, {2, 1, 4}, {3, 1, 4}, {3, 0, 4}, {4, 0, 4}}) {
+                rig.set(d[0], d[1], d[2], "ceramic_pipe");
+            }
+            // Producer, blow gas into the holder on top; charcoal from a chest through a hopper on the north.
+            rig.set(3, 0, 3, "gas_producer[facing=east]");
+            rig.set(3, 1, 3, "gas_holder");
+            rig.set(3, 1, 2, "minecraft:chest");
+            stock(rig, 3, 1, 2, new ItemStack(Items.CHARCOAL, 64));
+            rig.set(3, 0, 2, "minecraft:hopper[facing=south]");
+            // Shift converter over a fire in the floor, the scrubber with water, and the washed gas along a main past
+            // four holders; what they cannot take goes out of the open end.
+            rig.campfire(4, -1, 3);
+            rig.set(4, 0, 3, "shift_converter[facing=east]");
+            rig.use(4, 0, 3, rig.stack("shift_catalyst"), net.minecraft.core.Direction.UP);
+            // Lye in a glazed scrubber (an iron one rusts in plain water): it takes out the carbon dioxide of the shift.
+            rig.set(5, 0, 3, "stoneware_scrubber[facing=east]");
+            if (rig.stage.level.getBlockEntity(rig.p(5, 0, 3)) instanceof com.trtr.synthesis.ScrubberBlockEntity scrubber) {
+                scrubber.fill(com.trtr.chem.Solution.of(1800, com.trtr.chem.FluidSubstances.SODIUM_HYDROXIDE, 30));
+            }
+            for (int x = 6; x <= 10; x++) rig.set(x, 0, 3, "gas_pipe");
+            for (int x = 7; x <= 10; x += 3) {
+                rig.set(x, 0, 2, "gas_holder");
+                rig.set(x, 0, 4, "gas_holder");
+            }
+            rig.liquid0(3, 0, 3);
+            rig.liquid0(4, 0, 3);
+            for (int i = 0; i < 16; i++) rig.use(3, 0, 3, new ItemStack(Items.CHARCOAL), net.minecraft.core.Direction.UP);
+            rig.use(3, 0, 3, new ItemStack(Items.FLINT_AND_STEEL), net.minecraft.core.Direction.UP);
+            rig.check(rig.<com.trtr.synthesis.GasProducerBlockEntity>be(3, 0, 3).isLit(), "the gas producer did not light");
+            rig.supply("minecraft:charcoal", 64);
+            rig.supply("shift_catalyst", 1);
+            rig.supply("caustic_soda", 16);
+            rig.supply("minecraft:flint_and_steel", 1);
+        });
     }
 
     private FinalRigs() {}

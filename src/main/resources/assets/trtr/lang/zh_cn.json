@@ -2574,7 +2574,7 @@
   "showcase.trtr.rig.telegraph": "电报",
   "showcase.trtr.rig.telegraph.hint": "拉杆按键，丹聂尔电池供电，另一端发声",
   "showcase.trtr.rig.ammonia_loop": "合成氨",
-  "showcase.trtr.rig.ammonia_loop.hint": "煤气发生炉、变换炉、洗涤塔、储气柜、压缩机（手摇曲柄）、装了催化剂和内衬的合成塔、冷凝器、吸收塔；氨氧化炉和酸吸收塔",
+  "showcase.trtr.rig.ammonia_loop.hint": "六只储气柜里预装的 3:1 氢氮补充气（红石块开着）经压缩机（水轮机带动）进装了催化剂和内衬的合成塔、冷凝器、铅衬吸收塔；氨氧化炉和酸吸收塔。造气段是旁边的“合成氨的造气段”",
   "showcase.trtr.rig.aluminium_line": "铝",
   "showcase.trtr.rig.aluminium_line.hint": "拜耳溶出器（已装铝土矿）、滤布架、回转窑、管式炉、制冰晶石的铅甑；电解槽在电气厅",
   "showcase.trtr.rig.thermite_and_ladle": "铝热与钢包",
@@ -2967,5 +2967,7 @@
   "block.trtr.diatomite": "硅藻土",
   "compat.trtr.cond.vanadium_leach": "在窑里烧；熟料水浸，钒进水，铁红沉底",
   "showcase.trtr.rig.ore_to_metal": "矿进去、锌出来",
-  "showcase.trtr.rig.ore_to_metal.hint": "上面箱子里的炉甘石经漏斗进捣矿机，碎矿经漏斗进点着的蒸锌罐；侧面箱子的木炭先补还原剂、再当燃料；锌锭和蒸完的渣经下面的漏斗进箱子。无人照看"
+  "showcase.trtr.rig.ore_to_metal.hint": "上面箱子里的炉甘石经漏斗进捣矿机，碎矿经漏斗进点着的蒸锌罐；侧面箱子的木炭先补还原剂、再当燃料；锌锭和蒸完的渣经下面的漏斗进箱子。无人照看",
+  "showcase.trtr.rig.water_gas": "合成氨的造气段",
+  "showcase.trtr.rig.water_gas.hint": "一只水轮带水力风箱、给水泵和风机，功率不够所以风箱隔十来秒才鼓一下：鼓风时床升温、鼓风气进炉顶的储气柜（氮源），停风时通汽出水煤气，过变换炉（篝火保温）和碱液洗涤塔，氢进管上的四只储气柜。木炭从箱子经漏斗进炉。无人照看"
 }

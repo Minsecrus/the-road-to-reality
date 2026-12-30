@@ -673,17 +673,33 @@ public final class Showcase {
             for (ShowcaseData.RigBlock block : data.rigBlocks(hall)) {
                 BlockPos pos = BlockPos.of(block.pos());
                 if (!level.isLoaded(pos) || block.block().isEmpty()) continue;
+                String where = hall.key() + "/" + block.rig() + " " + block.block().replace("minecraft:", "").replace("trtr:", "") + " "
+                        + pos.toShortString() + ": ";
+                if (level.getBlockEntity(pos) instanceof com.trtr.fluid.GasHolderBlockEntity holder) {
+                    lines.add(where + "gas " + amounts(holder.gas()));
+                    continue;
+                }
                 if (!(level.getBlockEntity(pos) instanceof net.minecraft.world.Container container)) continue;
                 Map<String, Integer> held = new TreeMap<>();
                 for (int slot = 0; slot < container.getContainerSize(); slot++) {
                     ItemStack stack = container.getItem(slot);
                     if (!stack.isEmpty()) held.merge(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(), stack.getCount(), Integer::sum);
                 }
-                lines.add(hall.key() + "/" + block.rig() + " " + block.block().replace("minecraft:", "").replace("trtr:", "") + " "
-                        + pos.toShortString() + ": " + (held.isEmpty() ? "empty" : held.toString()));
+                lines.add(where + (held.isEmpty() ? "empty" : held.toString()));
             }
         }
         return lines;
+    }
+
+    /** "hydrogen 30.2, nitrogen 10.0" for a mixture, largest first, in mol. */
+    public static String amounts(com.trtr.chem.Mixture mixture) {
+        if (mixture.isEmpty()) return "none";
+        StringBuilder text = new StringBuilder();
+        mixture.asMap().entrySet().stream().sorted((a, b) -> Double.compare(b.getValue(), a.getValue())).forEach(entry -> {
+            if (!text.isEmpty()) text.append(", ");
+            text.append(entry.getKey().id()).append(' ').append(String.format(java.util.Locale.ROOT, "%.2f", entry.getValue()));
+        });
+        return text.toString();
     }
 
     /** Where a rig's own coordinates start (the first thing recorded for it); null when the hall has no such rig. */
