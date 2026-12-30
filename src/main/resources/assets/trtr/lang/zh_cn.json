@@ -2940,5 +2940,7 @@
   "showcase.trtr.rig.lead_fume": "铅烟（危险）",
   "showcase.trtr.rig.lead_fume.hint": "敞口的铅锅里是熔铅，上面没有烟囱：三格内站久了铅负荷上升",
   "showcase.trtr.rig.foul_heading": "闷火巷（危险）",
-  "showcase.trtr.rig.foul_heading.hint": "密闭的巷道里烧着火：氧被耗掉，留下一氧化碳，笼鸟先倒。隔着玻璃看，不要破墙进去"
+  "showcase.trtr.rig.foul_heading.hint": "密闭的巷道里烧着火：氧被耗掉，留下一氧化碳，笼鸟先倒。隔着玻璃看，不要破墙进去",
+  "item.trtr.wooden_milk_bucket": "一木桶奶",
+  "tooltip.trtr.wooden_milk_bucket": "木桶对着成年的牛或山羊右键。能喝，做黄油和奶酪；放三天就酸"
 }

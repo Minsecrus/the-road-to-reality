@@ -53,6 +53,64 @@ public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implem
             supplied(ratio);
         }
         com.trtr.block.RunningState.show(this, activeRatio() > 0);
+        drawFromWorld();
+    }
+
+    /** 以给定的比例转一秒，不经机械网络（测试用）。 */
+    public void turn(double ratio) {
+        supplied(ratio);
+        drawFromWorld();
+    }
+
+    /** 从天然水里抽进泵、还没送出去的水，mB。 */
+    private double primed;
+
+    /**
+     * 进水口（背面）贴着原版水源：每次整格抽走一个水源方块，得 1000 mB，再按流量送进出水口那边的管道。
+     * 那格水补不补得回来由原版决定——旁边有两格水源就马上续上，孤零零一格抽了就没了。岩浆和流动的水抽不了。
+     */
+    private void drawFromWorld() {
+        if (level == null || activeRatio() <= 0) return;
+        BlockPos intake = worldPosition.relative(getBlockState().getValue(PumpBlock.FACING).getOpposite());
+        if (primed < WaterPails.BUCKET_MB * 0.1 && level.isLoaded(intake)) {
+            net.minecraft.world.level.material.FluidState fluid = level.getFluidState(intake);
+            BlockState there = level.getBlockState(intake);
+            if (fluid.is(net.minecraft.tags.FluidTags.WATER) && fluid.isSource()
+                    && there.getBlock() instanceof net.minecraft.world.level.block.LiquidBlock && FluidTransport.accepts(this, natural(1))) {
+                level.setBlock(intake, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                salt = VesselBlockItem.salty(level, intake);
+                primed += WaterPails.BUCKET_MB;
+                setChanged();
+            }
+        }
+        if (primed > 1e-6) {
+            double sent = FluidTransport.pushFrom(this, natural(primed));
+            if (sent > 0) {
+                primed = Math.max(0, primed - sent);
+                setChanged();
+            }
+        }
+    }
+
+    /** 抽上来的是不是海水。 */
+    private boolean salt;
+
+    private com.trtr.chem.Solution natural(double milliBuckets) {
+        return salt ? com.trtr.process.Brines.seaWater(milliBuckets) : com.trtr.chem.Solution.water(milliBuckets);
+    }
+
+    @Override
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putDouble("primed", primed);
+        tag.putBoolean("salt", salt);
+    }
+
+    @Override
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        primed = tag.getDouble("primed");
+        salt = tag.getBoolean("salt");
     }
 
     @Override

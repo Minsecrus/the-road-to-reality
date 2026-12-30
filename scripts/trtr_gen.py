@@ -21,7 +21,15 @@ def ident(name):
 
 
 def item(name):
+    if isinstance(name, dict):  # a custom ingredient, see WATER_PAIL
+        return name
     return {'tag': name[1:]} if name.startswith('#') else {'item': ident(name)}
+
+
+# One bucket of fresh water: a vanilla water bucket or a full wooden one (fluid.WaterPails). The pail stays in the grid.
+WATER_PAIL = {'type': 'trtr:water_pail'}
+# A bucket of milk, vanilla or wooden (life.MilkPails).
+MILK_PAIL = {'type': 'trtr:milk_pail'}
 
 
 def shaped(name, pattern, key, output=None, count=1, kind='minecraft:crafting_shaped'):

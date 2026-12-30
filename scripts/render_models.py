@@ -71,6 +71,8 @@ def model(name: str) -> dict:
     if value.get('loader') == 'neoforge:composite':  # one child per render layer: fold them into one list of elements
         elements = []
         for child in value['children'].values():
+            if 'parent' in child:  # a child may be a model of its own (the pail of milk)
+                child = {**model(child['parent']), **child}
             blend = child.get('render_type', '').endswith('translucent')
             for element in child.get('elements', []):
                 faces = {face: {**info, 'texture': resolve(child.get('textures', {}), info['texture'])} for face, info in element['faces'].items()}

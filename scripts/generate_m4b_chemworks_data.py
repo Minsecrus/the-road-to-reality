@@ -6,7 +6,7 @@ scripts/paint_metals_group_textures.py (cement items and concrete); the list wit
 scripts/texture_requests/chemworks.md. scripts/render_models.py draws the models without a client.
 The collision shapes in com.trtr.chemworks.DeviceShapes follow the geometry below.
 """
-from trtr_gen import (FACING_ROTATION, block_item_model, block_loot, drops_self, item_model, lang, liquid_levels, overlay_states, pool, running_states,
+from trtr_gen import (WATER_PAIL, FACING_ROTATION, block_item_model, block_loot, drops_self, item_model, lang, liquid_levels, overlay_states, pool, running_states,
                       shaped, shapeless, surface_model, tag, unlock, write)
 
 SURVIVES = [{'condition': 'minecraft:survives_explosion'}]
@@ -158,7 +158,7 @@ for name in ['fresh_concrete', 'fresh_reinforced_concrete']:
 shapeless('cement_raw_mix', ['limestone', 'limestone', 'minecraft:clay_ball', 'minecraft:sand'], count=4)
 shapeless('cement', ['ground_clinker'] * 8 + ['gypsum_powder'], count=8)
 shaped('formwork', ['PSP', 'S S', 'PSP'], {'P': '#minecraft:planks', 'S': 'minecraft:stick'}, count=4)
-shapeless('fresh_concrete', ['cement'] + ['minecraft:sand'] * 2 + ['minecraft:gravel'] * 4 + ['minecraft:water_bucket'],
+shapeless('fresh_concrete', ['cement'] + ['minecraft:sand'] * 2 + ['minecraft:gravel'] * 4 + [WATER_PAIL],
           count=4)
 shaped('reinforcing_bar', ['I', 'I', 'I'], {'I': 'minecraft:iron_ingot'}, count=4)
 shapeless('fresh_reinforced_concrete', ['fresh_concrete'] * 4 + ['reinforcing_bar'], count=4)

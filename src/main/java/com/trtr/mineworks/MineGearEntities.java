@@ -551,14 +551,14 @@ public final class MineGearEntities {
 
         @Override
         public boolean wants(ItemStack held) {
-            return kind() == Kind.BRINE && held.is(Items.WATER_BUCKET);
+            return kind() == Kind.BRINE && com.trtr.fluid.WaterPails.full(held);
         }
 
         @Override
         public void use(Player player, InteractionHand hand, ItemStack held) {
             if (freeMb() >= 1000) {
                 waterMb += 1000;
-                if (!player.hasInfiniteMaterials()) player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+                if (!player.hasInfiniteMaterials()) player.setItemInHand(hand, com.trtr.fluid.WaterPails.emptied(held));
                 level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.0F);
                 setChanged();
             }

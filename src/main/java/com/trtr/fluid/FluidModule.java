@@ -148,6 +148,7 @@ public final class FluidModule {
     }
 
     public static void init(IEventBus modBus) {
+        WaterPails.TYPES.register(modBus);
         FluidSubstances.all();
         FluidReactions.all();
         KilnRecipes.register(new GlazedJarFiring());

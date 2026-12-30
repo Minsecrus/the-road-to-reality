@@ -12,7 +12,7 @@
       "item": "trtr:wood_ash"
     },
     {
-      "item": "minecraft:water_bucket"
+      "type": "trtr:water_pail"
     }
   ],
   "result": {

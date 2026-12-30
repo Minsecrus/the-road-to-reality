@@ -2,9 +2,10 @@
 
 Recipes, models, loot, tags, translations and the texture request list of the `life` module (com.trtr.life).
 """
+import json
 from pathlib import Path
 
-from trtr_gen import block_loot, drops_self, item_model, lang, overlay_states, pool, shaped, shapeless, state_is, surface_model, \
+from trtr_gen import MILK_PAIL, ROOT, block_loot, drops_self, item_model, lang, overlay_states, pool, shaped, shapeless, state_is, surface_model, \
     tag, unlock, write
 from model_kit.fire import Model as Machine, Solid
 from model_kit.world import CUTOUT, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, flame, one_state, plane, ring, \
@@ -681,8 +682,19 @@ shaped('felt', ['WW', 'WW'], {'W': '#minecraft:wool'}, count=2)
 shaped('canvas', ['CC', 'HH'], {'C': 'cloth', 'H': 'hemp_fiber'}, count=2)
 shaped('asbestos_cloth', ['AA', 'AA'], {'A': '#trtr:materials/asbestos'})
 shaped('spinning_wheel', ['SK', 'PP'], {'S': 'spindle', 'K': STICK, 'P': PLANKS})
-shapeless('butter', ['minecraft:milk_bucket'], count=2)
-shapeless('cheese', ['minecraft:milk_bucket', 'salt'], count=2)
+shapeless('butter', [MILK_PAIL], count=2)
+shapeless('cheese', [MILK_PAIL, 'salt'], count=2)
+# Vanilla cake asks for three milk buckets, which need iron pails; the wooden ones do as well.
+write('data/trtr/recipe/cake_wooden_pails.json', {'type': 'minecraft:crafting_shaped', 'category': 'misc', 'pattern': ['MMM', 'SES', 'WWW'],
+    'key': {'M': MILK_PAIL, 'S': {'item': 'minecraft:sugar'}, 'E': {'item': 'minecraft:egg'}, 'W': {'item': 'minecraft:wheat'}},
+    'result': {'id': 'minecraft:cake', 'count': 1}})
+
+# The pail of milk is the wooden bucket with a white surface in it.
+bucket = json.loads((ROOT / 'assets/trtr/models/item/wooden_bucket.json').read_text(encoding='utf-8'))
+write('assets/trtr/models/item/wooden_milk_bucket.json', {'parent': 'minecraft:block/block', 'loader': 'neoforge:composite', 'gui_light': 'side',
+    'textures': {'particle': 'trtr:block/wooden_bucket_side'}, 'children': {
+        'pail': {'parent': 'trtr:block/wooden_bucket'}, 'milk': {'parent': 'trtr:block/wooden_bucket_liquid_2'}},
+    'display': bucket['display']})
 cooked('flatbread', 'flour', 'flatbread')
 cooked('sugar_from_beet', 'sugar_beet', 'minecraft:sugar')
 write('data/trtr/recipe/potting.json', {'type': 'trtr:potting', 'category': 'misc'})
@@ -715,8 +727,8 @@ GAP_UNLOCKS = {
     'flail': 'rope', 'threshing_floor': 'grass_bundle', 'bone_fish_hook': 'bone_needle', 'fish_weir': 'withe',
     'irrigation_channel': 'wooden_plough', 'lined_irrigation_channel': 'irrigation_channel',
     'lined_irrigation_channel_piped': 'irrigation_channel', 'felt': 'spindle', 'canvas': 'hemp_fiber',
-    'asbestos_cloth': 'asbestos_fibre', 'spinning_wheel': 'spindle', 'butter': 'minecraft:milk_bucket',
-    'cheese': 'minecraft:milk_bucket', 'potting': 'crock', 'frying': 'cast_iron_pot', 'ice_box': 'felt',
+    'asbestos_cloth': 'asbestos_fibre', 'spinning_wheel': 'spindle', 'butter': 'wooden_milk_bucket',
+    'cheese': 'wooden_milk_bucket', 'cake_wooden_pails': 'wooden_milk_bucket', 'potting': 'crock', 'frying': 'cast_iron_pot', 'ice_box': 'felt',
     'bedroll': 'minecraft:leather', 'salt_lick': 'salt', 'obsidian_flake': 'minecraft:obsidian',
     'copper_plough': 'wooden_plough', 'iron_plough': 'iron_plate', 'iron_sickle': 'wrought_iron_bar',
     'filter_mask': 'cloth_mask', 'waxed_apron': 'canvas', 'goggles': 'glass_lens', 'rope_from_flax': 'flax_fiber',
@@ -766,7 +778,7 @@ tag('item', 'protective/goggles', ['trtr:goggles'])
 tag('block', 'mineable/axe', ['trtr:fish_weir', 'trtr:spinning_wheel', 'trtr:ice_box'], 'minecraft')
 tag('block', 'mineable/shovel', ['trtr:threshing_floor', 'trtr:irrigation_channel'], 'minecraft')
 tag('block', 'mineable/pickaxe', ['trtr:lined_irrigation_channel', 'trtr:salt_lick'], 'minecraft')
-GAP_VALUES = {'rice': 0.3, 'cotton_seeds': 0.15, 'cotton_fiber': 0.3, 'millet': 0.2, 'rapeseed': 0.2, 'sesame': 0.25,
+GAP_VALUES = {'wooden_milk_bucket': 0.5, 'rice': 0.3, 'cotton_seeds': 0.15, 'cotton_fiber': 0.3, 'millet': 0.2, 'rapeseed': 0.2, 'sesame': 0.25,
               'sugar_beet': 0.3, 'threshed_grain': 0.35, 'asbestos_fibre': 3.0, 'flatbread': 0.5, 'fried_meat': 1.5,
               'potted_meat': 2.5, 'obsidian_flake': 0.3, 'butter': 0.8, 'cheese': 1.0, 'felt': 1.0, 'goggles': 6.0,
               'copper_plough': 45.0, 'iron_plough': 15.0, 'iron_sickle': 26.0, 'filter_mask': 1.5, 'waxed_apron': 3.0}
@@ -780,6 +792,7 @@ write('data/trtr/trtr/trader_goods/gaps_life.json', {'goods': [
 t = {}
 for name, (zh, en, _) in ITEMS.items():
     t['item.trtr.' + name] = (zh, en)
+t['item.trtr.wooden_milk_bucket'] = ('一木桶奶', 'Wooden Bucket of Milk')
 for name, (zh, en) in BLOCKS.items():
     t['block.trtr.' + name] = (zh, en)
 t.update({
@@ -908,6 +921,7 @@ GAP_TOOLTIPS = {
     'asbestos_fibre': ('行商带来的。四份织成石棉布，织的时候戴口罩', 'Brought by traders. Four weave into asbestos cloth; wear a mask when you do'),
     'asbestos_cloth': ('耐火；隔膜电解槽的隔膜', 'Fireproof; the diaphragm of a diaphragm cell'),
     'spinning_wheel': ('拿纤维右键：比纺锤多纺出一份', 'Use fibre on it: one more length than the spindle gives'),
+    'wooden_milk_bucket': ('木桶对着成年的牛或山羊右键。能喝，做黄油和奶酪；放三天就酸', 'Use a wooden bucket on a grown cow or goat. Drink it or make butter and cheese; sour after three days'),
     'butter': ('一桶奶搅出两块，能放三十天', 'Two from a bucket of milk; keeps thirty days'),
     'cheese': ('一桶奶加一份盐出两块，能放一百二十天', 'Two from a bucket of milk and a measure of salt; keeps a hundred and twenty days'),
     'potted_meat': ('陶缸里一块熟肉封一层油脂，能放两百天；吃完还缸。别用铅釉的缸', 'Cooked meat under a cap of fat in a crock: keeps two hundred days, and the crock comes back. Not in a lead-glazed one'),
@@ -929,7 +943,7 @@ t['message.trtr.asbestos_dust'] = ('石棉的粉尘呛进了肺里：下回戴�
 assert set(GAP_TOOLTIPS) == {
     'rice', 'cotton_seeds', 'millet', 'rapeseed', 'sesame', 'sugar_beet', 'threshed_grain', 'flail', 'threshing_floor',
     'bone_fish_hook', 'fish_weir', 'irrigation_channel', 'lined_irrigation_channel', 'felt', 'canvas', 'asbestos_fibre',
-    'asbestos_cloth', 'spinning_wheel', 'butter', 'cheese', 'potted_meat', 'fried_meat', 'ice_box', 'bedroll', 'salt_lick',
+    'asbestos_cloth', 'spinning_wheel', 'wooden_milk_bucket', 'butter', 'cheese', 'potted_meat', 'fried_meat', 'ice_box', 'bedroll', 'salt_lick',
     'obsidian_flake', 'copper_plough', 'iron_plough', 'iron_sickle', 'filter_mask', 'waxed_apron', 'goggles'}, \
     'keep GAP_TOOLTIPS in step with com.trtr.life.LifeGaps.DESCRIBED'
 for name, values in TOOLTIPS.items():

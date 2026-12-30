@@ -12,7 +12,6 @@ import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -51,7 +50,7 @@ public class SlakingPitBlock extends Block implements EntityBlock, com.trtr.bloc
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
-        boolean bucket = stack.is(Items.WATER_BUCKET);
+        boolean bucket = com.trtr.fluid.WaterPails.full(stack);
         boolean quicklime = stack.is(LimeModule.QUICKLIME.get());
         boolean slaked = stack.is(LimeModule.SLAKED_LIME.get());
         boolean fresh = stack.is(LimeModule.FRESH_LIME_PUTTY.get());
@@ -66,7 +65,7 @@ public class SlakingPitBlock extends Block implements EntityBlock, com.trtr.bloc
         }
         if (bucket) {
             if (pit.addBucket()) {
-                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
+                player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, com.trtr.fluid.WaterPails.emptied(stack)));
                 level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.8F, 1.0F);
             }
         } else if (fresh) {

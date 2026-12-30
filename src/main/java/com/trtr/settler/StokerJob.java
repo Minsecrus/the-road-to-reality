@@ -34,7 +34,7 @@ public final class StokerJob extends Profession {
     public static final int WATER_RANGE = 4;
     private static final int FUEL_BATCH = 8;
     private static final Predicate<ItemStack> FUEL = stack -> FurnaceBlockEntity.fuelOf(stack) != null;
-    private static final Predicate<ItemStack> WATER = stack -> stack.is(Items.WATER_BUCKET);
+    private static final Predicate<ItemStack> WATER = com.trtr.fluid.WaterPails::full;
 
     StokerJob() {
         super("stoker", Milestone.STEAM.level());
@@ -95,6 +95,6 @@ public final class StokerJob extends Profession {
                 if (boiler.ignite()) entity.setChanged();
             });
         }
-        return settlement != null && worker.carried(stack -> stack.is(Items.BUCKET)) > 0 ? deposit(worker, level, FUEL) : null;
+        return settlement != null && worker.carried(com.trtr.fluid.WaterPails::empty) > 0 ? deposit(worker, level, FUEL) : null;
     }
 }

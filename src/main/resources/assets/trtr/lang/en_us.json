@@ -2940,5 +2940,7 @@
   "showcase.trtr.rig.lead_fume": "Lead fume (hazard)",
   "showcase.trtr.rig.lead_fume.hint": "Molten lead in an open pan with no chimney: stay within three blocks and the lead load builds up",
   "showcase.trtr.rig.foul_heading": "Foul heading (hazard)",
-  "showcase.trtr.rig.foul_heading.hint": "A fire burning in a sealed heading eats the air and leaves carbon monoxide; the bird falls first. Look through the glass"
+  "showcase.trtr.rig.foul_heading.hint": "A fire burning in a sealed heading eats the air and leaves carbon monoxide; the bird falls first. Look through the glass",
+  "item.trtr.wooden_milk_bucket": "Wooden Bucket of Milk",
+  "tooltip.trtr.wooden_milk_bucket": "Use a wooden bucket on a grown cow or goat. Drink it or make butter and cheese; sour after three days"
 }

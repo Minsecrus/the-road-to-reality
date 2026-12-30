@@ -6,7 +6,7 @@
       "item": "trtr:lime_putty"
     },
     {
-      "item": "minecraft:water_bucket"
+      "type": "trtr:water_pail"
     }
   ],
   "result": {

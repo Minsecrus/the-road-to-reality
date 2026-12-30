@@ -175,6 +175,57 @@ public class FluidGameTests {
         helper.succeed();
     }
 
+    /** The wooden bucket does what an iron one would, and a pump lives off vanilla water. */
+    @GameTest(template = "empty", timeoutTicks = 800)
+    public static void woodenPailsCarryWaterAndMilkAndPumpsDrawSourceBlocks(GameTestHelper helper) {
+        // Two sources side by side refill each other; a lone one is gone after a bucket.
+        for (boolean pond : new boolean[] {true, false}) {
+            int z = pond ? 2 : 6;
+            for (int x = 1; x <= 3; x++) {
+                for (int dz = -2; dz <= 2; dz++) helper.setBlock(new BlockPos(x, 1, z + dz), Blocks.STONE);
+            }
+            BlockPos intake = new BlockPos(3, 2, z);
+            // The pond: sources north and south of the intake, two neighbours as vanilla asks. The other intake stands alone.
+            BlockState beside = pond ? Blocks.WATER.defaultBlockState() : Blocks.STONE.defaultBlockState();
+            helper.setBlock(intake.west(), Blocks.STONE);
+            for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+                BlockPos next = intake.relative(side);
+                helper.setBlock(next, beside);
+                for (Direction rim : new Direction[] {Direction.EAST, Direction.WEST, side}) helper.setBlock(next.relative(rim), Blocks.STONE);
+            }
+            helper.setBlock(intake, Blocks.WATER);
+            helper.setBlock(intake.east(), FluidModule.PUMP.get().defaultBlockState().setValue(PumpBlock.FACING, Direction.EAST));
+            vessel(helper, intake.east(2), VesselKind.LARGE_BARREL);
+        }
+        helper.onEachTick(() -> {
+            if (helper.getTick() % 20 != 0) return;
+            for (int z : new int[] {2, 6}) {
+                PumpBlockEntity pump = helper.getBlockEntity(new BlockPos(4, 2, z));
+                pump.turn(1);
+            }
+        });
+        // Milk by the wooden pail; lava stays where it is.
+        FakePlayer player = player(helper);
+        ItemStack pail = com.trtr.fluid.WaterPails.emptyWooden();
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(7, 2, 4));
+        player.setItemInHand(InteractionHand.MAIN_HAND, pail);
+        player.interactOn(cow, InteractionHand.MAIN_HAND);
+        ItemStack milk = player.getMainHandItem();
+        helper.assertTrue(com.trtr.life.MilkPails.isMilk(milk) && !milk.is(Items.MILK_BUCKET), "A wooden pail of milk: " + milk);
+        helper.assertTrue(milk.getItem().finishUsingItem(milk, helper.getLevel(), player).is(com.trtr.fluid.WaterPails.emptyWooden().getItem()), "Drunk up, the wooden pail is left");
+        helper.assertTrue(!com.trtr.fluid.WaterPails.full(new ItemStack(Items.LAVA_BUCKET)) && FluidItems.capacity(new ItemStack(Items.LAVA_BUCKET)) == 0,
+                "Lava is no water");
+        helper.runAtTickTime(700, () -> {
+            VesselBlockEntity fed = helper.getBlockEntity(new BlockPos(5, 2, 2));
+            VesselBlockEntity once = helper.getBlockEntity(new BlockPos(5, 2, 6));
+            helper.assertTrue(fed.volumeMb() > 2000 && helper.getLevel().getFluidState(helper.absolutePos(new BlockPos(3, 2, 1))).isSource(),
+                    "A pond keeps feeding the pump: " + fed.volumeMb());
+            near(helper, 1000, once.volumeMb(), 1, "A lone source gives one bucket");
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 2, 6));
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty", skyAccess = true)
     public static void seaWaterDriesInTheSunToGypsumThenSaltLeavingBittern(GameTestHelper helper) {
         BlockPos pos = new BlockPos(4, 2, 4);

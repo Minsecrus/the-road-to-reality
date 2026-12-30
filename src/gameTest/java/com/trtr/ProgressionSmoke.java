@@ -568,7 +568,7 @@ final class ProgressionSmoke {
 
         helper.setBlock(PIT, LimeModule.SLAKING_PIT.get());
         SlakingPitBlockEntity pit = helper.getBlockEntity(PIT);
-        for (int i = 0; i < 4; i++) check(use(PIT, new ItemStack(Items.WATER_BUCKET)).is(Items.BUCKET), "Water into the pit");
+        for (int i = 0; i < 4; i++) check(com.trtr.fluid.WaterPails.empty(use(PIT, pail())), "Water into the pit");
         for (int i = 0; i < 10; i++) use(PIT, quicklime);
         check(quicklime.getCount() == 2 && pit.putty() == 10, "Ten pieces of the kiln's quicklime slake in the pit: " + pit.putty());
         // Fallback (block entity method): the putty ages five minutes of game time, which a synchronous test cannot wait for,
@@ -1190,5 +1190,10 @@ final class ProgressionSmoke {
             if (second % 4 == 0) helper.getBlockState(bellows).useWithoutItem(level, player, hit(bellows, Direction.UP));
             furnace.stepSecond();
         }
+    }
+
+    /** A wooden bucket of fresh water: the only bucket survival gives. */
+    private static ItemStack pail() {
+        return com.trtr.fluid.WaterPails.fullWooden();
     }
 }

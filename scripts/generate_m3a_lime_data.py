@@ -1,6 +1,6 @@
 """M3a lime and glass (docs/013): recipes, models, loot, tags, interim worldgen, translations."""
 from model_kit.fire import Model, Solid, facing_states, item_looks, masonry, plain_states
-from trtr_gen import (block_item_model, block_loot, drops_self, ident, item, item_model, lang, pool,
+from trtr_gen import (WATER_PAIL, block_item_model, block_loot, drops_self, ident, item, item_model, lang, pool,
                       shaped, shapeless, tag, unlock, write)
 
 # Glass batch compositions, mol per batch: SiO2 6 : alkali 1 : CaCO3 1 scaled to one piece of potash (0.9 mol).
@@ -33,8 +33,8 @@ shaped('blowpipe', ['C', 'C'], {'C': 'minecraft:copper_ingot'})
 shapeless('lime_mortar', ['lime_putty'] + ['#minecraft:sand'] * 3, count=4)
 shapeless('hydraulic_mortar', ['hydraulic_lime'] + ['#minecraft:sand'] * 3, count=4)
 shapeless('tabby', ['lime_putty', 'minecraft:clay_ball'] + ['#minecraft:sand'] * 2, count=4)
-shapeless('limewash', ['lime_putty', 'minecraft:water_bucket'], count=4)
-shapeless('potash', ['wood_ash'] * 3 + ['minecraft:water_bucket'])
+shapeless('limewash', ['lime_putty', WATER_PAIL], count=4)
+shapeless('potash', ['wood_ash'] * 3 + [WATER_PAIL])
 shapeless('ash_glaze', ['wood_ash', 'minecraft:clay_ball'], count=2)
 shapeless('lead_glaze', ['#trtr:glaze/lead_flux', '#minecraft:sand'], count=2)
 shapeless_with('glass_batch_potash', ['minecraft:sand', 'potash', '#trtr:glass_lime'], 'glass_batch',
@@ -52,7 +52,7 @@ shapeless_with('glass_batch_lead', ['minecraft:quartz', 'potash', '#trtr:glaze/l
                {'trtr:composition': {**QUARTZ, **LEAD_POTASH}})
 shapeless_with('glass_batch_borosilicate', ['minecraft:quartz', '#trtr:materials/borax'], 'glass_batch',
                {'trtr:composition': {**QUARTZ, **BORAX}})
-shapeless('soda_ash_from_barilla', ['barilla'] * 3 + ['minecraft:water_bucket'], output='soda_ash')
+shapeless('soda_ash_from_barilla', ['barilla'] * 3 + [WATER_PAIL], output='soda_ash')
 # Mortar from putty that was not aged: it can be laid, and pops a few minutes later.
 shapeless('raw_lime_mortar', ['fresh_lime_putty'] + ['#minecraft:sand'] * 3, count=4)
 # The blowpipe is an iron pipe (the copper one stays for the first glass before iron).
