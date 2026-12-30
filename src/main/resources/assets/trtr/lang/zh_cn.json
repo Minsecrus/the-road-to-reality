@@ -3293,5 +3293,8 @@
   "message.trtr.sodium_flares": "身上的钠着了",
   "message.trtr.hydrogen_halo": "火苗外罩着一层淡蓝：屋里有氢气",
   "message.trtr.hydrogen_halo_lamp": "安全灯里满是淡蓝的火：氢气已到爆炸浓度，别点明火",
-  "message.trtr.hydrogen_held_flame": "火苗窜起蓝焰，屋里是爆鸣气：收起火，快出去"
+  "message.trtr.hydrogen_held_flame": "火苗窜起蓝焰，屋里是爆鸣气：收起火，快出去",
+  "message.trtr.settler_avoiding": "%s；躲着工位的棕烟，散了再上工",
+  "message.trtr.settler_fumes": "%s 丢下活躲开了：工位有棕烟，那东西吸进去几小时后才发作。把烟接进气管",
+  "message.trtr.settler_lungs": "%s 喘不上气，是几个小时前吸进去的棕烟；要停工养病"
 }

@@ -111,6 +111,10 @@ public class SettlerEntity extends PathfinderMob {
     private int civLevel = 1;
     private int selectedOffer;
     private long departDay = Long.MAX_VALUE;
+    /** 坏空气散了以后还要等这么久才回工位（一分钟）。 */
+    private static final int FUMES_WAIT_TICKS = 1200;
+    /** 到这一刻之前躲着坏空气；不存档，重新进世界后一秒内会重新看。 */
+    private long fumesUntil = -1;
 
     public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
         super(type, level);
@@ -137,6 +141,7 @@ public class SettlerEntity extends PathfinderMob {
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
         goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(1, new LeaveFumesGoal(this));
         goalSelector.addGoal(2, new WorkGoal(this));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 1.0));
         goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.8));
@@ -230,6 +235,7 @@ public class SettlerEntity extends PathfinderMob {
             if (com.trtr.fluid.Atmosphere.hasGas(server) && com.trtr.fluid.Atmosphere.afflict(server, this) > 0) {
                 poisonedToday = true;
             }
+            breatheFumes(server, server.getGameTime());
             double oxygen = com.trtr.mineworks.MineAtmosphere.oxygenAt(server, BlockPos.containing(getEyePosition()));
             if (oxygen < com.trtr.process.MineAir.OUT_OXYGEN) {
                 hurt(server.damageSources().inWall(), 1.0F);
@@ -271,6 +277,47 @@ public class SettlerEntity extends PathfinderMob {
         }
     }
 
+    /**
+     * 棕烟（二氧化氮）：和玩家同一笔迟发的账（latechem.HazardEvents.breathe）。发作时算今天中了毒，当晚起停工养病；
+     * 躲开工位和发作各告诉主人一次。now 是游戏刻。
+     */
+    public void breatheFumes(ServerLevel server, long now) {
+        var lungs = com.trtr.latechem.HazardEvents.lungs(this);
+        boolean ill = lungs.active() > 0;
+        com.trtr.latechem.HazardEvents.breathe(server, this, now);
+        lungs = com.trtr.latechem.HazardEvents.lungs(this);
+        if (lungs.active() > 0) {
+            poisonedToday = true;
+            if (!ill) tellOwner(server, "message.trtr.settler_lungs");
+        }
+        // The smoke comes and goes: he goes back once the air has been clean for a while, and tells his owner once per spell.
+        boolean foul = com.trtr.latechem.HazardEvents.foulAir(server, BlockPos.containing(getEyePosition()))
+                || workstation != null && server.isLoaded(workstation) && stationFoul(server, workstation);
+        if (foul) {
+            if (fumesUntil < now) tellOwner(server, "message.trtr.settler_fumes");
+            fumesUntil = now + FUMES_WAIT_TICKS;
+        }
+    }
+
+    /** 工位四周（工人站的地方）有没有坏空气。 */
+    private static boolean stationFoul(ServerLevel server, BlockPos station) {
+        if (com.trtr.latechem.HazardEvents.foulAir(server, station.above())) return true;
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (com.trtr.latechem.HazardEvents.foulAir(server, station.relative(side))) return true;
+        }
+        return false;
+    }
+
+    /** 正躲着工位的坏空气，不上工。 */
+    public boolean avoidingFumes() {
+        return level().getGameTime() <= fumesUntil;
+    }
+
+    private void tellOwner(ServerLevel server, String key) {
+        Settlement settlement = settlement();
+        if (settlement != null) Settlements.notify(server, settlement, Component.translatable(key, getName()));
+    }
+
     /** 某种慢性毒物的负荷（铅、汞、砷）。 */
     public double chronicLoad(com.trtr.process.ChronicLoad.Kind kind) {
         return kind == com.trtr.process.ChronicLoad.Kind.LEAD ? leadLoad : otherLoads.getDouble(kind.name());
@@ -285,6 +332,7 @@ public class SettlerEntity extends PathfinderMob {
         for (ItemStack stack : getArmorSlots()) {
             com.trtr.process.ProtectionRules.Gear gear = Protective.gearOf(stack);
             if (gear != null) worn.add(gear);
+            if (gear == com.trtr.process.ProtectionRules.Gear.FILTER_MASK) worn.add(com.trtr.process.ProtectionRules.Gear.MASK);
         }
         return worn;
     }
@@ -340,6 +388,7 @@ public class SettlerEntity extends PathfinderMob {
     boolean endDay(int civLevel, SettlerRules.Needs needs, int moralePenalty, boolean paid, boolean infirmary) {
         offWorkDays = SettlerRules.offWorkAfterNight(offWorkDays, infirmary, injuredToday, poisonedToday || needs.polluted());
         injuredToday = false;
+        heal(infirmary ? 10 : 4); // a night's rest: the lungs and the burns mend slowly, faster under the infirmary sign
         this.civLevel = civLevel;
         this.paid = paid;
         hungryDays = needs.fed() ? 0 : hungryDays + 1;
@@ -444,7 +493,7 @@ public class SettlerEntity extends PathfinderMob {
     Profession.Task planTask() {
         Profession profession = profession();
         if (isTrader() || profession == null || workstation == null || !(level() instanceof ServerLevel server)
-                || offWorkDays > 0 || settlement() == null || !server.isLoaded(workstation)) {
+                || offWorkDays > 0 || avoidingFumes() || settlement() == null || !server.isLoaded(workstation)) {
             return null;
         }
         if (!profession.isWorkstation(server, workstation, server.getBlockState(workstation))) {
@@ -679,6 +728,7 @@ public class SettlerEntity extends PathfinderMob {
         Component status = Component.translatable("message.trtr.settler_status", getName(),
                 profession == null ? Component.translatable("message.trtr.settler_idle") : profession.name(),
                 satisfaction, hungryDays, workDays);
+        if (offWorkDays <= 0 && avoidingFumes()) return Component.translatable("message.trtr.settler_avoiding", status);
         return offWorkDays <= 0 ? status
                 : Component.translatable("message.trtr.settler_off_work", status, offWorkDays);
     }
@@ -767,6 +817,51 @@ public class SettlerEntity extends PathfinderMob {
         departDay = tag.contains("depart_day") ? tag.getLong("depart_day") : Long.MAX_VALUE;
     }
 
+    /** 头在棕烟里就跑：先往营火跑，营火也在烟里就随便找一处干净的地方。 */
+    static final class LeaveFumesGoal extends Goal {
+        private final SettlerEntity settler;
+
+        LeaveFumesGoal(SettlerEntity settler) {
+            this.settler = settler;
+            setFlags(EnumSet.of(Goal.Flag.MOVE));
+        }
+
+        private static boolean foul(SettlerEntity settler, BlockPos pos) {
+            return settler.level() instanceof ServerLevel server && com.trtr.latechem.HazardEvents.foulAir(server, pos);
+        }
+
+        @Override
+        public boolean canUse() {
+            return settler.tickCount % 10 == 0 && foul(settler, BlockPos.containing(settler.getEyePosition()));
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return !settler.getNavigation().isDone();
+        }
+
+        @Override
+        public void start() {
+            Settlement settlement = settler.settlement();
+            if (settlement != null && !foul(settler, settlement.center().above())
+                    && settler.getNavigation().moveTo(settlement.center().getX() + 0.5, settlement.center().getY(), settlement.center().getZ() + 0.5, 1.3)) {
+                return;
+            }
+            for (int tries = 0; tries < 10; tries++) {
+                var spot = net.minecraft.world.entity.ai.util.DefaultRandomPos.getPos(settler, 16, 6);
+                if (spot != null && !foul(settler, BlockPos.containing(spot).above())
+                        && settler.getNavigation().moveTo(spot.x, spot.y, spot.z, 1.3)) {
+                    return;
+                }
+            }
+        }
+
+        @Override
+        public void stop() {
+            settler.getNavigation().stop();
+        }
+    }
+
     /**
      * 平时的工作循环：问职业下一步做什么，寻路走到目标旁边，按工人的效率等够时间，再执行。
      * 夜里不干活；走不到（两百刻没靠近）就放弃这一步，过一会儿重新计划。
@@ -800,7 +895,7 @@ public class SettlerEntity extends PathfinderMob {
 
         @Override
         public boolean canContinueToUse() {
-            return task != null;
+            return task != null && !settler.avoidingFumes();
         }
 
         @Override

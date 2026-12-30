@@ -3293,5 +3293,8 @@
   "message.trtr.sodium_flares": "The sodium you carry has caught fire",
   "message.trtr.hydrogen_halo": "A pale blue halo on the flame: there is hydrogen in here",
   "message.trtr.hydrogen_halo_lamp": "The safety lamp fills with pale blue fire: explosive hydrogen, no open flame here",
-  "message.trtr.hydrogen_held_flame": "The flame shoots up blue, the air is explosive: put it away and get out"
+  "message.trtr.hydrogen_held_flame": "The flame shoots up blue, the air is explosive: put it away and get out",
+  "message.trtr.settler_avoiding": "%s; keeping away from the brown fumes at the workplace",
+  "message.trtr.settler_fumes": "%s has left the work: there are brown fumes there, and they strike hours later. Pipe them away",
+  "message.trtr.settler_lungs": "%s is short of breath from brown fumes breathed hours ago, and will be off sick"
 }

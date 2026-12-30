@@ -297,13 +297,13 @@ public final class HazardEvents {
 
     // ---- nitrogen dioxide
 
-    public static Lungs lungs(Player player) {
-        CompoundTag data = player.getPersistentData();
+    public static Lungs lungs(LivingEntity victim) {
+        CompoundTag data = victim.getPersistentData();
         return new Lungs(data.getDouble(NO2_LATENT), data.getLong(NO2_DUE), data.getDouble(NO2_ACTIVE));
     }
 
-    private static void store(Player player, Lungs lungs) {
-        CompoundTag data = player.getPersistentData();
+    private static void store(LivingEntity victim, Lungs lungs) {
+        CompoundTag data = victim.getPersistentData();
         if (lungs.clear()) {
             data.remove(NO2_LATENT);
             data.remove(NO2_DUE);
@@ -318,14 +318,14 @@ public final class HazardEvents {
     /**
      * 每秒一次：头部的二氧化氮够浓就记剂量（当时只是呛一下）；潜伏期满了开始发作，每两秒结算一次伤害。
      * now 是当前游戏刻（测试用它跳过等待）。返回这一次结算的伤害。
+     * 居民走同一笔账，只是伤害留他一口气：他会病倒停工，不会夜里悄悄死掉（{@code SettlerEntity.hazardSecond}）。
      */
-    public static float breathe(ServerLevel level, Player player, long now) {
-        Lungs lungs = lungs(player);
-        double concentration = Atmosphere.hasGas(level)
-                ? Atmosphere.concentration(level, BlockPos.containing(player.getEyePosition()), LateChemSubstances.NITROGEN_DIOXIDE) : 0;
-        double dose = LateHazards.nitrousDose(concentration, Protection.reduces(player, ProtectionRules.Hazard.DUST));
+    public static float breathe(ServerLevel level, LivingEntity victim, long now) {
+        Player player = victim instanceof Player person ? person : null;
+        Lungs lungs = lungs(victim);
+        double dose = LateHazards.nitrousDose(brownFumes(level, BlockPos.containing(victim.getEyePosition())), dustStopped(victim));
         if (dose > 0) {
-            if (lungs.clear()) player.displayClientMessage(Component.translatable("message.trtr.gas_nitrogen_dioxide"), true);
+            if (player != null && lungs.clear()) player.displayClientMessage(Component.translatable("message.trtr.gas_nitrogen_dioxide"), true);
             lungs = LateHazards.inhale(lungs, dose, now);
         } else if (lungs.clear()) {
             return 0;
@@ -335,13 +335,30 @@ public final class HazardEvents {
         if (lungs.active() > 0 && now / 20 % 2 == 0) {
             hit = LateHazards.nitrousHit(lungs);
             lungs = LateHazards.afterHit(lungs);
-            player.hurt(level.damageSources().magic(), hit);
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1, true, false));
-            player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 100, 1, true, false));
-            player.displayClientMessage(Component.translatable("message.trtr.lung_oedema"), true);
+            float felt = player != null ? hit : Math.min(hit, victim.getHealth() - LateHazards.SETTLER_LAST_HEALTH);
+            if (felt > 0) victim.hurt(level.damageSources().magic(), felt);
+            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1, true, false));
+            victim.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 100, 1, true, false));
+            if (player != null) player.displayClientMessage(Component.translatable("message.trtr.lung_oedema"), true);
         }
-        store(player, lungs);
+        store(victim, lungs);
         return hit;
+    }
+
+    /** pos 处二氧化氮的浓度，mol/格。 */
+    private static double brownFumes(ServerLevel level, BlockPos pos) {
+        return Atmosphere.hasGas(level) ? Atmosphere.concentration(level, pos, LateChemSubstances.NITROGEN_DIOXIDE) : 0;
+    }
+
+    /** 口罩挡下的份额；玩家和居民各按自己的穿戴算。 */
+    private static double dustStopped(LivingEntity victim) {
+        return victim instanceof Player player ? Protection.reduces(player, ProtectionRules.Hazard.DUST)
+                : victim instanceof com.trtr.settler.SettlerEntity settler ? ProtectionRules.reduction(ProtectionRules.Hazard.DUST, settler.gear()) : 0;
+    }
+
+    /** 居民看得见的坏空气：pos 处有够浓的棕烟。他会躲开，工位在里面就停工。 */
+    public static boolean foulAir(ServerLevel level, BlockPos pos) {
+        return enabled(level) && brownFumes(level, pos) >= LateHazards.NO2_NOTICE;
     }
 
     private HazardEvents() {}

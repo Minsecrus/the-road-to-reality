@@ -90,6 +90,8 @@ public final class LateHazards {
     public static final double NO2_DAMAGE_PER_DOSE = 0.05;
     /** 一个人至多背这么多伤害的剂量：足以致命。 */
     public static final double NO2_MAX_DAMAGE = 40;
+    /** 居民发作时至少留这么多生命：他病倒停工，不会死在肺水肿上。 */
+    public static final float SETTLER_LAST_HEALTH = 2;
     /** 发作后每次结算的伤害（每 2 秒一次）。 */
     public static final float NO2_HIT = 1;
 
