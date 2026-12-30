@@ -131,6 +131,7 @@ ITEMS = {
     'mill_roll': ('轧辊', 'Mill Roll', 'A thick grey iron cylinder with a narrower neck at each end.'),
     'rough_cylinder': ('气缸毛坯', 'Rough Cylinder', 'A hollow dark iron cylinder with flanges and a rough sandy bore.'),
     'machine_frame': ('机架', 'Machine Frame', 'A dark cast-iron bed casting with two legs and ribbed sides.'),
+    'jaw_plate': ('颚板', 'Jaw Plate', 'A slab of steel with a row of sharp vertical teeth on its face.'),
     'rabble': ('搅棒', 'Rabble', 'A long iron bar with a hooked, flattened end.'),
     'sampling_spoon': ('取样勺', 'Sampling Spoon', 'A small iron ladle on a long thin handle.'),
     'angle_iron': ('角钢', 'Angle Iron', 'A length of L-section steel seen end-on at an angle.'),
@@ -152,7 +153,7 @@ ITEMS = {
 }
 HANDHELD = ['rabble', 'sampling_spoon']
 # com.trtr.ironworks.CastLooks reports trtr:casting as the place of the casting in CastIron.Casting, divided by ten.
-CASTINGS = ['grate', 'pot', 'pipe', 'gear_blank', 'roll', 'cylinder', 'frame', 'anvil']
+CASTINGS = ['grate', 'pot', 'pipe', 'gear_blank', 'roll', 'cylinder', 'frame', 'anvil', 'jaw_plate']
 for name in ['wooden_pattern', 'sand_mold']:
     item_looks(name, 'casting', {place / 10: f'{name}_{casting}' for place, casting in enumerate(CASTINGS, 1)})
 for name, (zh, en, look) in ITEMS.items():
@@ -274,8 +275,10 @@ T.update({
     'casting.trtr.pipe': ('铸铁管', 'Pipe'), 'casting.trtr.gear_blank': ('齿轮坯', 'Gear blank'),
     'casting.trtr.roll': ('轧辊', 'Mill roll'), 'casting.trtr.cylinder': ('气缸', 'Cylinder'),
     'casting.trtr.frame': ('机架', 'Machine frame'), 'casting.trtr.anvil': ('铁砧', 'Anvil'),
+    'casting.trtr.jaw_plate': ('颚板', 'Jaw plate'),
     'rolling.trtr.plate': ('板', 'plate'), 'rolling.trtr.angle': ('角钢', 'angle'), 'rolling.trtr.pipe': ('管', 'pipe'),
     'rolling.trtr.beam': ('工字梁', 'I-beam'), 'rolling.trtr.rail': ('钢轨', 'rail'),
+    'rolling.trtr.girder': ('大梁', 'girder'),
     'tooltip.trtr.cast_iron.grey': ('灰口铁：C %s%%，Si %s%%，可切削', 'Grey iron: C %s%%, Si %s%%, machinable'),
     'tooltip.trtr.cast_iron.white': ('白口铁：C %s%%，Si %s%%，硬脆，上不了机床', 'White iron: C %s%%, Si %s%%, hard and brittle, cannot be machined'),
     'tooltip.trtr.coal_tar_pitch': ('副产焦炉的焦油在桶底沉下来，空手刮出；压阳极、电极的黏结剂', 'Tar from the by-product oven settles in the barrel; scrape it out. Binder for anodes and electrodes'),
@@ -406,6 +409,11 @@ T.update({
     'tooltip.trtr.molding_flask': ('和型砂、木模合成砂型；浇完从砂沟上收回', 'Craft with moulding sand and a pattern for a sand mould; you get it back from the sand bed after the pour'),
     'tooltip.trtr.sand_mold': ('放在出铁口前的砂沟上，出铁时浇成铸件', 'Set it on the sand bed before the tap hole; tapping casts it'),
     'tooltip.trtr.gear_blank': ('灰口铁的才能上刨铣床铣成齿轮', 'Only grey iron goes on the planer to be cut into a gear'),
+    'tooltip.trtr.jaw_plate': ('装在颚式破碎机上，碎得快一倍。用钢包浇，钢里掺锰到 13% 就越砸越硬，最耐磨；铸床上浇的生铁板容易崩',
+                               'Fit it to a jaw crusher to crush twice as fast. Cast it from a steel ladle: with 13% manganese it hardens under the blows and lasts longest; pig iron from the casting bed chips'),
+    'tooltip.trtr.jaw_plate_life': ('还能碎 %s / %s 块', 'Good for %s of %s chunks'),
+    'message.trtr.jaw_plate.none': ('自带的光板', 'Plain jaws'),
+    'message.trtr.jaw_plate.left': ('颚板还能碎 %s 块', 'Jaw plate good for %s chunks'),
     'tooltip.trtr.mill_roll': ('对着轧机右键装上，装两根才轧', 'Use on the rolling mill to fit it; it takes two'),
     'tooltip.trtr.rough_cylinder': ('灰口铁的才能上镗床镗成气缸', 'Only grey iron goes on the boring mill'),
     'tooltip.trtr.machine_frame': ('灰口铁的才能上刨铣床刨成精加工机架', 'Only grey iron goes on the planer'),
@@ -418,6 +426,7 @@ T.update({
     'tooltip.trtr.lead_screw': ('装进丝杠车床（精度 2），车铁条出精密丝杠；刨铣床也要它', 'Fit it in the screw lathe (precision 2) to turn a bar into a precision screw; the planer needs one too'),
     'tooltip.trtr.precision_lead_screw': ('装进丝杠车床（精度 3），车铁条出钢轴', 'Fit it in the screw lathe (precision 3) to turn bars into steel shafts'),
 })
+write('data/trtr/trtr/economy/gaps_ironworks.json', {'values': {'trtr:jaw_plate': {'0': 10.0, '8': 4.0}}})
 lang(T)
 
 # ---- texture request list

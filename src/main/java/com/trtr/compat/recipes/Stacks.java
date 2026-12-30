@@ -37,6 +37,12 @@ public final class Stacks {
         if (ref.live() instanceof ItemStack live) {
             return live.copy();
         }
+        if (ref.solution() != null) {
+            // An acid or lye is shown in a glazed jar: that is what a player carries it in.
+            ItemStack jar = new ItemStack(com.trtr.fluid.FluidModule.item(com.trtr.fluid.VesselKind.GLAZED_JAR));
+            com.trtr.fluid.FluidItems.setContent(jar, ref.solution());
+            return jar;
+        }
         ResourceLocation id = ResourceLocation.tryParse(ref.itemId());
         Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.getOptional(id).orElse(Items.AIR);
         if (item == Items.AIR) {

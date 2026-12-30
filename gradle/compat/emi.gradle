@@ -12,7 +12,7 @@ repositories {
 
 dependencies {
     compileOnly("dev.emi:emi-neoforge:${emiVersion}:api") { transitive = false }
-    if (project.findProperty('trtr.viewerRuntime') == 'true') {
+    if (project.findProperty('trtr.viewerRuntime') in ['true', 'emi']) {
         runtimeOnly("dev.emi:emi-neoforge:${emiVersion}") { transitive = false }
     }
 }

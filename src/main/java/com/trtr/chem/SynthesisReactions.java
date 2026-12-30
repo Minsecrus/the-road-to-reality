@@ -91,6 +91,8 @@ public final class SynthesisReactions {
             .reactant(PYROLUSITE, 3).reactant(ALUMINUM, 4).product(MANGANESE, 3).product(ALUMINA, 2).build());
     public static final Reaction THERMITE_CHROMITE = add(Reaction.of("thermite_chromite")
             .reactant(CHROMITE, 3).reactant(ALUMINUM, 8).product(IRON, 3).product(CHROMIUM, 6).product(ALUMINA, 4).build());
+    public static final Reaction THERMITE_VANADIUM = add(Reaction.of("thermite_vanadium")
+            .reactant(VANADIUM_PENTOXIDE, 3).reactant(ALUMINUM, 10).product(VANADIUM, 6).product(ALUMINA, 5).build());
     public static final Reaction TUNGSTEN_REDUCTION = add(Reaction.of("tungsten_reduction").condition(window(TUNGSTEN_REDUCTION_K, MAX))
             .reactant(TUNGSTEN_TRIOXIDE, 1).reactant(HYDROGEN, 3).product(TUNGSTEN, 1).product(WATER, 3).build());
     /** 黑钨矿直接氢还原成钨铁粉。 */
@@ -106,7 +108,8 @@ public final class SynthesisReactions {
     }
 
     /** 铝热剂点着后：铬铁矿、氧化铬、软锰矿、赤铁矿依次被铝还原。 */
-    public static final ReactionRegistry THERMITE = registry(THERMITE_CHROMITE, THERMITE_CHROMIUM, THERMITE_MANGANESE, THERMITE_IRON);
+    public static final ReactionRegistry THERMITE = registry(THERMITE_CHROMITE, THERMITE_CHROMIUM, THERMITE_MANGANESE, THERMITE_IRON,
+            THERMITE_VANADIUM);
     /** 管式炉里的氢还原。 */
     public static final ReactionRegistry HYDROGEN_REDUCTION = registry(TUNGSTEN_REDUCTION, WOLFRAMITE_REDUCTION);
     /** 溶出器：只有加压碱溶。 */

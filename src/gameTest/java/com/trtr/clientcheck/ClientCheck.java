@@ -384,9 +384,49 @@ public final class ClientCheck {
             steps.add(act("plan the exhibition tour", ClientCheck::planExhibitionTour));
             return;
         }
+        if (VIEWER != null) {
+            planViewer();
+            return;
+        }
         steps.add(onServer("prepare the stage", ClientCheck::prepareStage));
         steps.add(waitTicks(20));
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
+    }
+
+    // ---- viewer mode: run_client_check.ps1 -Viewer jei|emi. The recipe viewer is on the classpath; every category of the
+    // mod is opened in its own screen and photographed, with every reaction known so that nothing is held back.
+
+    private static final String VIEWER = switch (String.valueOf(System.getenv("TRTR_CLIENT_CHECK_MODE"))) {
+        case "jei" -> "com.trtr.compat.jei.TrtrJeiPlugin";
+        case "emi" -> "com.trtr.compat.emi.TrtrEmiPlugin";
+        default -> null;
+    };
+
+    private static boolean openInViewer(String category) {
+        try {
+            return (boolean) Class.forName(VIEWER).getMethod("open", String.class).invoke(null, category);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("the viewer plugin cannot be opened", e);
+        }
+    }
+
+    private static void planViewer() {
+        Minecraft minecraft = Minecraft.getInstance();
+        steps.add(onServer("know every reaction", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            Notebook.catalog().values().forEach(reaction -> Notebook.causedReaction(player, reaction));
+        }));
+        steps.add(waitTicks(100));
+        steps.add(await("viewer ready", () -> openInViewer("LIME"), 20 * 120));
+        for (com.trtr.compat.recipes.ProcessCategory category : com.trtr.compat.recipes.ProcessCategory.values()) {
+            steps.add(act("open " + category, () -> {
+                minecraft.setScreen(HOLD);
+                if (!openInViewer(category.name())) problem("viewer_category_empty", category.key(), "nothing to show");
+            }));
+            steps.add(waitTicks(6));
+            steps.addAll(shot("viewer_" + String.format("%02d_", category.ordinal() + 1) + category.key() + ".png", "screen", "compat", array(VIEWER + ", " + category.key())));
+        }
+        steps.add(act("close the viewer", () -> minecraft.setScreen(HOLD)));
     }
 
     // ---- exhibition mode (docs/035): run_client_check.ps1 -Showcase. Builds the exhibition with the real builder in a

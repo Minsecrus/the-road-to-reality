@@ -114,6 +114,13 @@ public class TrtrJeiPlugin implements IModPlugin {
         refresh();
     }
 
+    /** 打开一个工序类别的页面（隐藏客户端检查用，按类名反射调用）。JEI 还没就绪返回 false。 */
+    public static boolean open(String category) {
+        if (active == null || active.runtime == null) return false;
+        active.runtime.getRecipesGui().showTypes(List.of(TYPES.get(ProcessCategory.valueOf(category))));
+        return true;
+    }
+
     @Override
     public void onRuntimeUnavailable() {
         runtime = null;

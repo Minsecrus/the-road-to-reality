@@ -83,6 +83,7 @@ icon: trtr:timber_set
 - <Item id="trtr:timber_set" />：横梁架在两根木支柱或两边岩壁上，最长 3 格，撑住梁上方和巷道前后各一格。
 - <Item id="trtr:masonry_arch" />：方石砌的拱，最长 5 格，两头要搭在实心方块上。
 - <Item id="trtr:steel_support" />：工字梁做的钢支架，最长 5 格。
+- <Item id="trtr:iron_girder" />、<Item id="trtr:steel_girder" />：轧机轧的大梁，熟铁的最长 8 格，钢的最长 10 格。
 
 木支护在潮湿的地方（见不到天，又低于海平面或者三格内有水）会朽，每 20 个游戏日约有 5% 的机会烂掉，它撑着的顶板随即重新判定。拿煤沥青右键支护涂一遍，就不再朽。挖空的地方也能用 <Item id="trtr:waste_rock" /> 回填，回填的地方撑住顶板，也不再渗水。
 
@@ -108,6 +109,8 @@ icon: trtr:timber_set
 - <Item id="trtr:caged_bird" />：一氧化碳和缺氧时比人先倒下。空手右键听它叫不叫。
 
 <Recipe id="trtr:safety_lamp" />
+
+**没有火的光**：<Item id="trtr:silvered_mirror" /> 把日光引进巷子，瓦斯和缺氧都不怕。银丢进装硝酸的陶缸化成硝酸银，再兑进氨水，舀一罐，和玻璃板、糖、木棍一起合成。看向哪边放，光就射向哪边：第一面放在露天、朝着井口，16 格内正对着的地方放下一面，转个方向再往里送，最多连五面。夜里和下雨没有光。
 
 规则 `trtrMineAtmosphere` 能关掉井下空气。
 

@@ -34,6 +34,10 @@ public final class ElectricSubstances {
     public static final Substance SILVER_NITRATE = shared("silver_nitrate", "AgNO3", 485, 713, 0xf0f0f0, 4.35);
     public static final Substance CHLOROAURIC_ACID = shared("chloroauric_acid", "HAuCl4", NA, NA, 0xe0b040, 3.9);
 
+    /** 镀银镜用的还原剂（糖水解得来）和它被氧化后的东西。 */
+    public static final Substance GLUCOSE = shared("glucose", "C6H12O6", 419, NA, 0xf8f4e8, 1.54);
+    public static final Substance GLUCONIC_ACID = shared("gluconic_acid", "C6H12O7", 404, NA, 0xf0ecdc, 1.23);
+
     private static Substance shared(String id, String formula, double meltK, double boilK, int color, double density) {
         return TRTRSubstances.defineIfAbsent(id, formula, meltK, boilK, color, density);
     }
@@ -41,7 +45,7 @@ public final class ElectricSubstances {
     public static List<Substance> all() {
         return List.of(ZINC, SILVER, GOLD, PLATINUM, NICKEL, MERCURY, ALUMINUM, MAGNESIUM, SODIUM, CHROMIUM, MANGANESE,
                 PHOSPHORUS, GRAPHITE, ALUMINA, CRYOLITE, LEAD_DIOXIDE, PYROLUSITE, CHROMITE, TRICALCIUM_PHOSPHATE,
-                ZINC_SULFATE, NICKEL_SULFATE, SILVER_NITRATE, CHLOROAURIC_ACID);
+                ZINC_SULFATE, NICKEL_SULFATE, SILVER_NITRATE, CHLOROAURIC_ACID, GLUCOSE, GLUCONIC_ACID);
     }
 
     private ElectricSubstances() {}

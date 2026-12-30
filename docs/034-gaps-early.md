@@ -245,7 +245,7 @@
 | 手拉风箱 5 秒；不放渣堵风口；拆炉门取坯 | 已做 | `BloomeryGameTests.untappedSlagChokesTheTuyereAndFreezes` |
 | 水力风箱接风口 | 已做 | `J/bloomery/TuyereBlockEntity.java:14`；没有用真的水力风箱方块测 |
 | 沼铁矿：含磷、铲子可采、冷脆 | 已做 | `BloomeryRulesTest.bogIronMakesPhosphoricIronUnlessLimed` |
-| 沼铁矿每个游戏年长回来 | 未做 | B 线（采矿）做 |
+| 沼铁矿每个游戏年长回来 | 已做 | `J/geology/BogIronRegrowth.java`：挖掉的结壳，原地还潮湿就长回来 |
 | 赤铁矿、磁铁矿（要焙烧）、菱铁矿、铁帽 | 已做 | `P/geo/OreType.java:26-31` |
 | 磁铁矿：罗盘指向它 | 已做 | `J/geology/GeologyClient.java:32-47` |
 | 含锰菱铁矿天然出钢 | 已做 | 见第二部分 |
@@ -312,7 +312,7 @@
 | PbO 被吸走，闪光，银扣，灰皿回炉 | 已做 | `LeadSilverGameTests.cupellationLeavesASilverButtonAndTheCupelGivesTheLeadBack` |
 | 金银不氧化 | 已做 | 见第二部分 |
 | 铜里的银：熔析 | 已做 | `LeadSilverGameTests.panAlloysSolderAndSweatsSilverBearingLeadOutOfCopper` |
-| 银的用途：货币、镜子、焊料、硝酸银、电触点 | 部分 | 焊料、硝酸银（电气模块镀银）、精级天平的砝码（`J/knowledge/InstrumentRecipe.java:59`）。银币、镜子没做：铸币只认铜，是移民模块的定价基准 |
+| 银的用途：货币、镜子、焊料、硝酸银、电触点 | 部分 | 焊料、硝酸银（银溶于硝酸，镀银和银镜都用它）、银镜（`J/mineworks/SunMirrorBlock.java`，把日光引进巷道）、精级天平的砝码（`J/knowledge/InstrumentRecipe.java:59`）。银币没做：铸币只认铜，是移民模块的定价基准 |
 | 渗锌法 1200 K，上限 28% | 不同 | 1220 K（016）；`LeadSilverGameTests.cementationBrassTopsOutAt28PercentZinc` |
 | 下行蒸馏回收 60% | 已做 | `LeadSilverGameTests.retortDistilsZincAtSixtyPercent` |
 | 黄铜做仪器、阀门、轴瓦、管件 | 已做 | 见第二部分 |
@@ -344,12 +344,12 @@ leadsilver 状态小节仍然准确。
 | 铜基硬度公式与表 | 已做 | `CopperAlloyTest.copperBaseHardnessTable`、`arsenicAndZincContributionsAreCapped` |
 | 铁基硬度公式与表 | 已做 | `IronPropertiesTest.hardnessTableOfDoc017`（表面渗碳一行按公式是 6.1，表里写 6.0） |
 | 生铁 5.5 不能做刃 | 部分 | 锻炉不收生铁，自然做不出刃；常数没有用到 |
-| Mn 1% +0.2，抵消硫 | 已做 | `C/AlloySteel.java:74-78`；合金总量不到 1% 时硬度项不加 |
-| Mn 13% 冲击硬化 | 部分 | `AlloySteel.impactHardness` 只有测试调用：破碎机的颚板没有材料一说，要先给它加可换的颚板 |
+| Mn 1% +0.2，抵消硫 | 已做 | `C/AlloySteel.java` 的 `hardnessBonus`；不到 1% 按比例加 |
+| Mn 13% 冲击硬化 | 已做 | 颚式破碎机可换的颚板：寿命按 `AlloySteel.impactHardness` 算，高锰钢约是低碳钢的八倍（`P/JawPlates.java`、`LastGapsGameTests`） |
 | Cr 1% 油淬不裂；Ni 3% 韧性 | 已做 | `IntegrationGameTests.alloySteelIngotsForgeIntoToolsAndCutters` |
-| Cr ≥ 13% 不锈 | 部分 | 只有提示和进度节点；流体模块的耐蚀表里有不锈钢一行，没有不锈钢容器：硝酸用釉陶和玻璃装已够，不另加一套容器 |
+| Cr ≥ 13% 不锈 | 已做 | 不锈钢罐 `stainless_tank`，16000 mB，八份 Cr ≥ 13% 的钢合成，按耐蚀表不锈钢一行（`LastGapsGameTests`） |
 | W 18% 红硬性、刀具 ×3 | 已做 | 见第二部分 |
-| V 1% | 部分 | 硬度项有；没有金属钒的来路，提钒线只出触媒。加钒要另起一条钒铁线，回报只有 1% 的硬度项 |
+| V 1% | 已做 | 五氧化二钒加铝粉进铝热罐出钒，流进钢包（`thermite_vanadium`，`LastGapsGameTests`） |
 | 手、木、粗石、燧石 | 已做 | `J/mining/RockHardness.java:33-42` |
 | 碳化硅磨料 9.5 | 已做 | 电阻炉出碳化硅（电气模块 `carborundum`） |
 | 韧性范围、铜基公式（含铅项） | 已做 | `CopperAlloyTest.toughnessPenalties` |
@@ -359,7 +359,7 @@ leadsilver 状态小节仍然准确。
 | 工具数值公式 | 已做 | `C/CopperAlloy.java:117-124`；`C/IronProperties.java:207-214` |
 | 材料族：铜、青铜、熟铁、钢 | 已做 | `CopperAlloyTest.bronzeFamilyNumbers` |
 | 材料族：燧石 50 | 不同 | 斧、铲 55，刀、锄 45（M0） |
-| 材料族：合金钢 1200 / 8.0 / 7.5 | 不同 | 常数在 `AlloySteel`，工具不用：合金钢工具按碳钢算 |
+| 材料族：合金钢 1200 / 8.0 / 7.5 | 已做 | `J/forge/Workpieces.java` 的 `durability`、`miningSpeed` |
 | 工具系数 | 已做 | `J/forge/ToolKind.java:26-60` |
 | 铜液相线 | 已做 | `CopperAlloyTest.alloyingLowersTheLiquidus` |
 | 铁液相线：C | 已做 | `AlloySteel.java:158-160` |
@@ -367,13 +367,13 @@ leadsilver 状态小节仍然准确。
 | 铅锡共晶 | 已做 | `LeadSilverRulesTest.solderFollowsTheEutectic` |
 | 铝 933 K，Cu 4% −15 K | 部分 | 熔点对；含铜的降低没有接。铝合金没有浇铸的件，降不降看不出来 |
 | 电阻率公式与表 | 不同 | 系数对，百分数按质量算（电气模块）；坩埚铜的锭不带成分，所以实际按电解铜导电 |
-| 耐蚀表 156 格、最高温 | 已做 | `MaterialCompatibilityTest.theWholeMatrixMatchesTheDocument`；玻璃、硼硅玻璃、铜、不锈钢、铂、石墨没有对应的容器（流体模块） |
+| 耐蚀表 156 格、最高温 | 已做 | `MaterialCompatibilityTest.theWholeMatrixMatchesTheDocument`；玻璃、硼硅玻璃、铜、铂、石墨没有对应的容器（流体模块） |
 | 铅"✓毒" | 部分 | 熔炼铅烟、铅釉缸的食物累积铅负荷；铅管饮水没有口子 |
 | △ 每分钟 1 点，✗ 蚀穿 | 已做 | `FluidGameTests.acidEatsAnIronTankButNotAGlazedVat` |
 | 耐火表：温度、酸碱 | 已做 | 见 013 炉体耐温；镁砖、碳砖、铬砖没有（钢铁模块） |
 | 强度：多方块高度上限 | 未做 | 上限按设备定，不按材料；按材料算会让现有炉窑和塔的尺寸全部重定 |
-| 结构材料与梁跨 | 部分 | 木支护 3 格、拱 5 格、钢筋混凝土 12 格；铁梁钢梁没有：钢筋混凝土已是更好的一档 |
-| 催化剂六种 | 部分 | 铂、铁触媒、Fe₃O₄、V₂O₅（怕不怕砷）已做；烧结、氯酸钾制氧、纯度上限没有（化工、合成模块的数值） |
+| 结构材料与梁跨 | 已做 | 木支护 3 格、拱和钢支架 5 格、轧机轧的熟铁大梁 8 格、钢大梁 10 格、钢筋混凝土 12 格（`P/RoofStability.java`、`LastGapsGameTests`）；钢 10 格不是原先写的 16 格，好让钢筋混凝土仍是最长的一档 |
+| 催化剂六种 | 部分 | 铂、铁触媒、Fe₃O₄、V₂O₅（怕不怕砷）已做；床温过界烧结、活性不可恢复（`P/Sintering.java`，`LastGapsGameTests`）；氯酸钾制氧、纯度上限没有 |
 | 土器 1050 K 渗水 | 已做 | `OreAndKilnTest.ceramicStagesFollowKilnTemperature` |
 | 硬陶 1250 K：坩埚、炊具 | 不同 | 坩埚 1250 K；陶釜、陶甑 1050 K，让木柴窑就烧得出炊具 |
 | 炻器 1500 K | 部分 | 陶缸 1500 K；流体模块的炻器缸、陶管不经烧成。补一道坯和烧成是整套容器的进度改动，不做 |
@@ -598,6 +598,19 @@ leadsilver 状态小节仍然准确。
 | 020 鸟粪石 | 蝙蝠粪 | `life/Provisions` |
 | 020 玩家的火星伤害、护目镜 | 浇铸、焊合锤打溅出金属，皮围裙挡；看白热炉火、电弧、碎石、碱液，护目镜挡 | `life/Protection.hotWork`、`life/EyeHazards` |
 
+### 最后补上的六项
+
+早先判为“只是多一道等待”或“已有更好的一档”，项目方要求补上。一条游戏测试走一遍（`LastGapsGameTests`），没有在客户端里跑过。
+
+| 规格 | 做法 | 代码 |
+|---|---|---|
+| 017 高锰钢颚板 | 颚板的砂型，钢包浇钢、铸床浇生铁；装上碎得快一倍，磨完为止；不装就是原来的光板，不磨损 | `process/JawPlates`、`dressing/DressingMachineBlockEntity` |
+| 017 不锈钢容器 | 不锈钢罐；合成原料 `trtr:stainless_steel` 只认 Cr ≥ 13% 的整锭、条、板 | `fluid/StainlessSteel`、`fluid/VesselKind` |
+| 017 金属钒 | 五氧化二钒的铝热还原 | `chem/SynthesisReactions` |
+| 017 铁梁钢梁 | 轧机加大梁孔型，三根条出一格；熟铁跨 8，无渣的钢跨 10 | `rockbreak/SteelSupportBlock`、`process/Rolling` |
+| 013 银镜 | 银溶于硝酸得硝酸银，兑氨水，糖还原到玻璃上；镜子把日光一面传一面引进巷道，不是明火 | `mineworks/SunMirrorBlock`、`mineworks/SilveringRecipe` |
+| 017 触媒烧结 | 钒 900 K、铂 1000 K、铁 850 K、变换触媒 800 K 以上每分钟掉 1%，每高 50 K 快一倍 | `process/Sintering` |
+
 ### 仍然没做
 
 逐行的原因写在第一部分对应的行里，这里只归类。
@@ -609,12 +622,11 @@ leadsilver 状态小节仍然准确。
 | 013 箱子和窗上的玻璃炸裂、溶解；背着的素陶渗水 | 要持续扫描容器或给每块方块记成分，代价大，玩家得到的只是损失 |
 | 013 风口须对着出渣口；3 格炉不焙烧只降 4.7 点；无烟煤底板的耐火黏土 | 改了要重调参考表或重过矿床检查，玩法不变 |
 | 013 提水轮；桶合并；熟铁采铁矿的速度 | 链泵、大桶已有；速度是采掘模块的硬度公式 |
-| 013 铅管饮水；银币、镜子 | 喝水只走玻璃瓶；铸币只认铜是移民模块的定价基准 |
-| 017 高锰钢颚板、金属钒、不锈钢容器、梁跨与高度上限、催化剂烧结、瓷器烧成、炻器管烧成 | 别的模块的进度和数值，补上多半只是多一道等待 |
+| 013 铅管饮水；银币 | 喝水只走玻璃瓶；铸币只认铜是移民模块的定价基准 |
+| 017 高度上限、催化剂纯度上限、瓷器烧成、炻器管烧成 | 别的模块的进度和数值，补上多半只是多一道等待 |
 | 020 蓝玻璃镜；弱酸脱灰；石膏补硫；粉尘慢性负荷 | 没有对应的判断可做，见各行 |
 | 020 失蜡法的阀门、雕像、齿轮；压滤机、布袋除尘 | 已有别的做法，或没有这种设备 |
 | 020 背篓、拉车；陶窑和坩埚炉迁到通用炉窑模型 | 项目方说不做 |
-| 013 沼铁矿再生 | B 线做 |
 
 ### 正文没给、这一轮定下的数
 
@@ -630,7 +642,7 @@ leadsilver 状态小节仍然准确。
 ### 替身
 
 - `trtr:borax`（标签 `trtr:materials/borax`）：行商 5 级起带。合并后硼砂盐湖（geology）也出硼砂，两边统一为十水合物 Na2B4O7(H2O)10；溶解重结晶得到的晶体按成分直接进玻璃窑。
-- `trtr:asbestos_fibre`（标签 `trtr:materials/asbestos`）：石棉没有矿点，行商 6 级起带。
+- `trtr:asbestos_fibre`（标签 `trtr:materials/asbestos`）：现在有矿点：蛇纹岩里的石棉脉（`serpentinite_asbestos`）；行商 6 级起也带。
 
 ### 动过的公共文件（都是追加）
 

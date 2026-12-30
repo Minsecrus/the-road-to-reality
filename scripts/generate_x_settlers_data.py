@@ -292,6 +292,7 @@ ROUTES = [
     ('bearing', 1, {'trtr:steel_shaft': 1}, 1.0, {}, 6), ('valve_gear', 1, {'trtr:bored_cylinder': 1}, 1.0, {}, 6),
     # the rolling mill and the draw plate
     ('angle_iron', 1, {'trtr:wrought_iron_bar': 1}, 0.2, {}, 5), ('i_beam', 1, {'trtr:wrought_iron_bar': 2}, 0.3, {}, 5),
+    ('iron_girder', 1, {'trtr:wrought_iron_bar': 3}, 0.3, {}, 5), ('steel_girder', 1, {'trtr:wrought_iron_bar': 3}, 0.5, {}, 6),
     ('steel_rail', 1, {'trtr:wrought_iron_bar': 2}, 0.3, {}, 5), ('overhead_wire', 4, {MC + 'copper_ingot': 1}, 0.5, {}, 8),
     ('busbar', 1, {MC + 'copper_ingot': 2}, 0.3, {}, 8),
     # masonry and cement

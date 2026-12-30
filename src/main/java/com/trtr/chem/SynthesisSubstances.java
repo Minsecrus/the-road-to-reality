@@ -35,6 +35,7 @@ public final class SynthesisSubstances {
     public static final Substance SULFUR = s("sulfur", "S", 388, 718, 0xe6d24a, 2.07);
     public static final Substance CHROMIA = s("chromia", "Cr2O3", 2708, NA, 0x4f8f50, 5.22);
     public static final Substance PYROLUSITE = s("pyrolusite", "MnO2", NA, 808, 0x2b2b30, 5.03);
+    public static final Substance VANADIUM_PENTOXIDE = s("vanadium_pentoxide", "V2O5", 963, 2023, 0xc8842a, 3.36);
     public static final Substance TUNGSTEN_TRIOXIDE = s("tungsten_trioxide", "WO3", 1746, NA, 0xd8d040, 7.16);
     public static final Substance CHROMITE = s("chromite", "FeCr2O4", 2450, NA, 0x2a2a2e, 4.8);
     public static final Substance WOLFRAMITE = s("wolframite", "FeWO4", NA, NA, 0x3a3030, 7.4);
@@ -62,7 +63,7 @@ public final class SynthesisSubstances {
         }
         return List.of(NITRIC_OXIDE, NITROGEN_DIOXIDE, HYDROFLUORIC_ACID, GIBBSITE, ALUMINA, SODIUM_ALUMINATE, FLUORITE,
                 CRYOLITE, ALUMINUM, MAGNESIUM, CHROMIUM, MANGANESE, NICKEL, TUNGSTEN, VANADIUM, SILICON, PLATINUM, SULFUR,
-                CHROMIA, PYROLUSITE, TUNGSTEN_TRIOXIDE, CHROMITE, WOLFRAMITE, AMMONIUM_SULFATE, AMMONIUM_NITRATE);
+                CHROMIA, PYROLUSITE, VANADIUM_PENTOXIDE, TUNGSTEN_TRIOXIDE, CHROMITE, WOLFRAMITE, AMMONIUM_SULFATE, AMMONIUM_NITRATE);
     }
 
     private SynthesisSubstances() {}

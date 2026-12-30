@@ -166,6 +166,9 @@ public final class ElectricModule {
         soluble(ElectricSubstances.NICKEL_SULFATE, 40, 77);
         soluble(ElectricSubstances.SILVER_NITRATE, 216, 733);
         soluble(ElectricSubstances.CHLOROAURIC_ACID, 350, 350);
+        soluble(ElectricSubstances.GLUCOSE, 91, 560);
+        soluble(ElectricSubstances.GLUCONIC_ACID, 100, 300);
+        com.trtr.chem.FluidReactions.append(ElectricReactions.SILVER_IN_NITRIC);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, ElectricModule::tooltip);
     }
 

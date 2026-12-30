@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "trtr:block/steel_girder"
+    },
+    "axis=z": {
+      "model": "trtr:block/steel_girder",
+      "y": 90
+    }
+  }
+}

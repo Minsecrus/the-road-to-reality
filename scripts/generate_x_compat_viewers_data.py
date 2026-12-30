@@ -114,7 +114,7 @@ COND = {
     # cold working
     'cold_work_blows': ('最多冷锻 %s 次，每次更硬一点', 'Up to %s blows, each a little harder'),
     'cold_work_crack': ('再锤就裂成粗铜，只能回炉', 'One more blow cracks it into crude copper for remelting'),
-    'cold_work_anneal': ('进窑退火（%s 以上）后可以重新锻', 'Anneal in a kiln (%s or hotter) to work it again'),
+    'cold_work_anneal': ('进窑退火后可以重新锻，不用烧红', 'Anneal in a kiln to work it again; it need not glow'),
     # tool assembly
     'assembly_keeps_material': ('工具头的材质带到成品上', 'The head\'s material carries over to the tool'),
     'assembly_durability': ('耐久按材质算', 'Durability follows the material'),
@@ -125,8 +125,7 @@ COND = {
     'bronze_brittle': ('锡太多：发脆，不能冷锻', 'Too much tin: brittle, cannot be cold worked'),
     # forging
     'forge_consolidate': ('在焊合温度下锤约 %s 次，把渣挤出去', 'About %s blows at welding heat squeeze the slag out'),
-    'forge_weld_heat': ('焊合温度：%s 到 %s', 'Welding heat: %s to %s'),
-    'forge_burning': ('超过 %s 就过烧', 'Hotter than %s burns the iron'),
+    'forge_weld_heat': ('焊合温度：%s，再高就过烧', 'Welding heat: %s; any hotter and it burns'),
     'forge_pile': ('先把 %s 条在焊合温度（%s 以上）锻合成一块', 'First weld %s bars into one piece at welding heat (%s or hotter)'),
     'forge_strikes': ('锤法：%s', 'Blows: %s'),
     'forge_heat': ('锻造温度：%s 到 %s；凉了只会硬化', 'Forging heat: %s to %s; a cold piece only hardens'),
@@ -243,10 +242,23 @@ COND = {
     'concrete_cures': ('模板里浇筑，%s 秒硬化', 'Pour into formwork; hardens in %s s'),
     'cell_energy': ('槽压 %s V，每 mol 产品 %s mol 电子', 'Cell at %s V, %s mol of electrons per mol of product'),
     'electric_hold': ('电阻炉保持 %s K', 'The resistance furnace holds %s K'),
-    'arc_reduce': ('电弧炉里配炭还原；电极一根烧 10 分钟', 'Carbon reduction under the arc; an electrode lasts 10 minutes'),
+    'arc_reduce': ('电弧炉定在 %s K 以上，配炭还原；断电后出炉', 'Set the arc furnace to %s K or more, with carbon; switch it off to tap'),
+    'arc_phosphorus': ('炉旁挨一口装水的陶缸，磷蒸气在水里凝住', 'Stand a vat of water beside it: the phosphorus vapour settles there'),
+    'cell_molten': ('熔融的料，保持 %s 以上', 'A molten bath, kept at %s or hotter'),
+    'cell_copper': ('粗铜挂阳极，硫酸铜加酸的槽液；贵金属沉成阳极泥', 'Crude copper as the anode in acid copper sulfate; the precious metals drop as slime'),
+    'cell_zinc': ('槽液里不能有铜和铁', 'The liquor must be free of copper and iron'),
+    'cell_water': ('碱液只是导电，耗掉的是水：阴极出氢，阳极出氧', 'The lye only carries the current; water is used up, hydrogen at one side, oxygen at the other'),
+    'cell_diaphragm': ('出烧碱液带着盐；阴极出氢，阳极出氯', 'Gives lye with salt in it, hydrogen and chlorine'),
+    'cell_mercury': ('要浓盐水；出的烧碱不带盐，每次流失一点汞', 'Needs strong brine; the soda is free of salt, and a little mercury is lost'),
+    'cell_downs': ('盐掺氯化钙降低熔点；出氯气', 'Calcium chloride lowers the melting point; chlorine comes off'),
+    'cell_magnesium': ('出氯气', 'Chlorine comes off'),
+    'cell_aluminium': ('氧化铝溶在冰晶石里，碳阳极边用边烧；氧化铝见底会冒火花', 'Alumina dissolved in cryolite; the carbon anode burns away, and the pot flares when the alumina runs out'),
+    'haber_gas': ('氢三份、氮一份，要洗干净；冷凝后用水吸收成氨水', 'Three parts hydrogen to one of nitrogen, washed clean; condense it and take it up in water'),
+    'alumina_kiln': ('回转窑里烧掉水', 'The rotary kiln drives the water off'),
     'haber': ('≥%s atm、铁触媒；压缩机 %s kW', 'At %s atm or more over the iron catalyst; the compressor takes %s kW'),
     'bayer': ('浓碱液 420 K 加压溶出，降温加晶种析出', 'Digest in strong caustic at 420 K under pressure; cool and seed to drop the hydrate'),
     'tube_furnace': ('料舟通氢，1100 K 还原', 'Hydrogen over the boat at 1100 K'),
+    'silvering': ('罐里装硝酸银的氨水，每面用银 0.1 mol；罐子留下', 'The jar holds silver nitrate in ammonia water, 0.1 mol of silver a mirror; you keep the jar'),
     'thermite': ('镁条引燃，一次反应到底', 'Lit with magnesium; it runs to the end in one go'),
 }
 for key, values in COND.items():
@@ -257,7 +269,7 @@ for key, zh, en in [
     ('lime_kiln', '石灰窑', 'lime kiln'), ('glass_furnace', '玻璃窑', 'glass furnace'),
     ('slaking_pit', '消化坑', 'slaking pit'), ('mortar', '砂浆', 'mortar'),
     ('roast_heap', '焙烧堆', 'roast heap'), ('vessel', '容器里的溶液', 'solution in a vessel'),
-    ('mine', '有瓦斯的巷道', 'a gassy heading'), ('waste_heap', '露天的废渣堆', 'an open waste heap'),
+    ('mine', '有瓦斯的巷道', 'a gassy heading'), ('silvering', '合成格里给玻璃镀银', 'silvering glass in the crafting grid'), ('waste_heap', '露天的废渣堆', 'an open waste heap'),
 ]:
     T[f'compat.trtr.site.{key}'] = (zh, en)
 

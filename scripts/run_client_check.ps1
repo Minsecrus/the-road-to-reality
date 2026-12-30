@@ -17,7 +17,9 @@ param(
     [switch]$SkipBuild,
     # Instead of the block / item / screen sheets: build the exhibition world (docs/035) and fly down its street,
     # one overview and one gallery shot per hall and a close-up of every rig.
-    [switch]$Showcase
+    [switch]$Showcase,
+    # Instead: put that recipe viewer on the classpath and photograph every category of the mod in it.
+    [ValidateSet('', 'jei', 'emi')][string]$Viewer = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -34,7 +36,7 @@ function Get-ClientProcesses {
 if (-not $SkipBuild) {
     Push-Location $repo
     try {
-        & (Join-Path $repo 'gradlew.bat') createClientCheckLaunchScript --console=plain -q
+        & (Join-Path $repo 'gradlew.bat') createClientCheckLaunchScript "-Ptrtr.viewerRuntime=$Viewer" --console=plain -q
         if ($LASTEXITCODE -ne 0) { throw "gradle failed with exit code $LASTEXITCODE" }
     } finally { Pop-Location }
 }
@@ -59,7 +61,7 @@ foreach ($stale in 'screenshots', 'client-check-manifest.json', 'console.log', '
 }
 
 # The client reads its mode from the environment, which the launcher and the client inherit.
-$env:TRTR_CLIENT_CHECK_MODE = if ($Showcase) { 'showcase' } else { '' }
+$env:TRTR_CLIENT_CHECK_MODE = if ($Showcase) { 'showcase' } else { $Viewer }
 Write-Host "== client on a hidden desktop (timeout $TimeoutSeconds s)"
 $summary = & $shell -NoProfile -File $launcher -CommandLine $commandLine -WorkingDirectory $gameDir `
     -TimeoutSeconds $TimeoutSeconds -OutputFile (Join-Path $gameDir 'console.log')

@@ -51,6 +51,12 @@
         "trtr:casting": 0.8
       },
       "model": "trtr:item/wooden_pattern_anvil"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.9
+      },
+      "model": "trtr:item/wooden_pattern_jaw_plate"
     }
   ]
 }

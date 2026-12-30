@@ -14,6 +14,8 @@ public enum VesselKind {
     STONEWARE_VAT(4000, Material.GLAZED, Role.DISSOLVER, false),
     LEAD_TANK(1000, Material.LEAD, Role.STORAGE, false),
     IRON_TANK(16000, Material.IRON, Role.STORAGE, false),
+    /** 不锈钢罐：Cr ≥ 13% 的钢焊成，硝酸、碱、清水都不蚀它；盐酸、氢氟酸、湿氯照样蚀穿。 */
+    STAINLESS_TANK(16000, Material.STAINLESS, Role.STORAGE, false),
     LEACHING_TANK(4000, Material.WOOD, Role.DISSOLVER, false),
     EVAPORATING_PAN(1000, Material.GLAZED, Role.PAN, false),
     CRYSTALLISING_POND(2000, Material.GLAZED, Role.CRYSTALLISER, false),

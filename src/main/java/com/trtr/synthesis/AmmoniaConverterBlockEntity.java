@@ -8,6 +8,7 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.process.AmmoniaLoop;
+import com.trtr.process.Sintering;
 import com.trtr.process.SynGas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -133,6 +134,7 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements
         AmmoniaLoop.Pass pass = AmmoniaLoop.pass(loop, temperature, activity());
         loop = pass.gas();
         temperature = SynGas.reactorStep(temperature, fireBelowK(), pass.heatKJ());
+        SynthesisModule.sinter(catalyst, temperature, Sintering.IRON_K);
         BlockPos condenser = condenser();
         double ammonia = AmmoniaLoop.condensable(loop);
         if (condenser != null && ammonia > 1e-9) {
@@ -208,9 +210,9 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements
 
     @Override
     public Component status() {
-        return top(Component.translatable("message.trtr.ammonia_converter", Math.round(temperature), number(pressureAtm()),
+        return SynthesisModule.sinterWarning(top(Component.translatable("message.trtr.ammonia_converter", Math.round(temperature), number(pressureAtm()),
                 Math.round(activity() * 100), Component.translatable("message.trtr.shell." + shell().name().toLowerCase(java.util.Locale.ROOT)),
-                number(ammoniaMade)), loop);
+                number(ammoniaMade)), loop), catalyst, temperature, Sintering.IRON_K);
     }
 
     @Override

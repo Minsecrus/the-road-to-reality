@@ -4,7 +4,7 @@ handling, sensors.
 Recipes, models, loot, tags and translations of the `fluids` module (com.trtr.fluid). Geometry comes from
 model_kit/world.py, textures from paint_upgrade_world_textures.py (which lists the regions used in the UVs below).
 """
-from trtr_gen import block_loot, drops_self, item_model, lang, liquid_levels, overlay_states, product_item_model, shaped, \
+from trtr_gen import STAINLESS_STEEL, block_loot, drops_self, item_model, lang, liquid_levels, overlay_states, product_item_model, shaped, \
     shapeless, split_states, surface_model, tag, unlock, write
 from model_kit.world import CUTOUT, FACING_ANY, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, \
     multipart, one_state, plane, ring, round_ring, round_solid, variants
@@ -60,8 +60,10 @@ vessel('leaching_tank', [*[cuboid([x, 0, z], [x + 2, 14, z + 2], {'side': 'side'
 vessel('settling_tank', [*ring(0, 0, 16, 16, 0, 12, 2, bottom='side'), *floor(2, 14, 3), cuboid([2, 3, 9], [14, 4, 14], WHOLE),
                          cuboid([2, 4, 12], [14, 5, 14], WHOLE), cuboid([7.5, 5, 2], [8.5, 12, 14], {'side': 'inner', 'up': 'side'})])
 # The iron tank is closed: two riveted courses, a top plate with an open hatch.
-vessel('iron_tank', [*round_solid(1, 15, 0, 1, 'side'), *round_solid(0, 16, 1, 14, {'side': 'side', 'end': 'top'}),
-                     *ring(5, 5, 11, 11, 14, 16, 1, inner='side', bottom=None)], inner='iron_tank_side')
+# The stainless one is the same drum, welded and polished instead of riveted.
+for tank in ('iron_tank', 'stainless_tank'):
+    vessel(tank, [*round_solid(1, 15, 0, 1, 'side'), *round_solid(0, 16, 1, 14, {'side': 'side', 'end': 'top'}),
+                  *ring(5, 5, 11, 11, 14, 16, 1, inner='side', bottom=None)], inner=f'{tank}_side')
 
 # ---- shallow pans and ponds
 FEET = [cuboid([x, 0, z], [x + 3, 1, z + 3], 'side') for x in (1, 12) for z in (1, 12)]
@@ -317,7 +319,7 @@ LEVELS = {
     'wooden_bucket': ((5, 5, 11, 11, 5), (4, 4, 12, 12, 11)), 'large_barrel': ((2, 2, 14, 14, 8), (3, 3, 13, 13, 14.5)),
     'stoneware_vat': ((3, 3, 13, 13, 7), (3, 3, 13, 13, 12.5)), 'lead_tank': ((2, 2, 14, 14, 8), (2, 2, 14, 14, 14)),
     'leaching_tank': ((2, 2, 14, 14, 7), (2, 2, 14, 14, 12)), 'settling_tank': ((2, 2, 14, 14, 7), (2, 2, 14, 14, 11)),
-    'iron_tank': (None, (6, 6, 10, 10, 15)), 'evaporating_pan': ((1, 1, 15, 15, 3), (1, 1, 15, 15, 4.5)),
+    'iron_tank': (None, (6, 6, 10, 10, 15)), 'stainless_tank': (None, (6, 6, 10, 10, 15)), 'evaporating_pan': ((1, 1, 15, 15, 3), (1, 1, 15, 15, 4.5)),
     'crystallising_pond': ((2, 2, 14, 14, 4.5), (2, 2, 14, 14, 7)), 'filter_rack': ((4.5, 4.5, 11.5, 11.5, 10.5), (3.5, 3.5, 12.5, 12.5, 12.5)),
     'retort': (None, None), 'absorption_tower': (None, None),
     'cast_iron_pot': ((4, 4, 12, 12, 6), (4, 4, 12, 12, 9)),
@@ -382,7 +384,7 @@ for name in ['float_switch', 'hydrometer_switch', 'pressure_switch']:
 
 # ---- tools, items, loot
 TOOLS = {AXE: ['wooden_bucket', 'large_barrel', 'leaching_tank', 'filter_rack', 'settling_tank', 'wooden_trough', 'float_switch'],
-         PICKAXE: ['earthen_jar', 'glazed_jar', 'stoneware_vat', 'lead_tank', 'iron_tank', 'evaporating_pan', 'crystallising_pond',
+         PICKAXE: ['earthen_jar', 'glazed_jar', 'stoneware_vat', 'lead_tank', 'iron_tank', 'stainless_tank', 'evaporating_pan', 'crystallising_pond',
                    'retort', 'condenser', 'absorption_tower', 'ceramic_pipe', 'lead_pipe', 'cast_iron_pipe', 'pump', 'valve',
                    'redstone_valve', 'chimney', 'flue', 'gas_pipe', 'gas_holder', 'hydrometer_switch', 'pressure_switch']}
 PORTABLE = ['glazed_jar', 'wooden_bucket']
@@ -441,6 +443,7 @@ shaped('large_barrel', ['PIP', 'P P', 'PIP'], {'P': '#minecraft:planks', 'I': 'm
 shaped('stoneware_vat', ['B B', 'B B', 'BBB'], {'B': 'minecraft:brick'})
 shaped('lead_tank', ['LPL', 'L L', 'LPL'], {'L': LEAD, 'P': '#minecraft:planks'})
 shaped('iron_tank', ['III', 'I I', 'III'], {'I': 'minecraft:iron_ingot'})
+shaped('stainless_tank', ['SSS', 'S S', 'SSS'], {'S': STAINLESS_STEEL})
 shaped('leaching_tank', ['P P', 'PSP', 'PPP'], {'P': '#minecraft:planks', 'S': 'minecraft:stick'})
 shaped('evaporating_pan', ['B B', 'BBB'], {'B': 'minecraft:brick'})
 shaped('crystallising_pond', ['BSB', 'BBB'], {'B': 'minecraft:brick', 'S': 'minecraft:stick'})
@@ -472,7 +475,7 @@ write('data/trtr/recipe/wood_ash_from_campfire.json', {
     'result': {'id': 'trtr:wood_ash'}, 'cookingtime': 600, 'experience': 0.0})
 for recipe, ingredient in [('wooden_bucket', 'minecraft:oak_planks'), ('leaching_tank', 'minecraft:oak_planks'),
                            ('evaporating_pan', 'minecraft:brick'), ('crystallising_pond', 'minecraft:brick'),
-                           ('unfired_glazed_jar', 'wood_ash')]:
+                           ('unfired_glazed_jar', 'wood_ash'), ('stainless_tank', 'alloy_steel_ingot')]:
     unlock(recipe, ingredient)
 
 # ---- translations
@@ -483,7 +486,7 @@ t = {
                                 'Sneak-use to set it down as a pan (1000 mB): boil salt and strong acid over a fire (the first salt-cake step)'),
  'block.trtr.wooden_bucket': ('木桶', 'Wooden Bucket'), 'block.trtr.large_barrel': ('大木桶', 'Large Barrel'),
  'block.trtr.stoneware_vat': ('陶缸', 'Stoneware Vat'), 'block.trtr.lead_tank': ('铅槽', 'Lead-lined Tank'),
- 'block.trtr.iron_tank': ('铁罐', 'Iron Tank'), 'block.trtr.leaching_tank': ('浸出槽', 'Leaching Tank'),
+ 'block.trtr.iron_tank': ('铁罐', 'Iron Tank'), 'block.trtr.stainless_tank': ('不锈钢罐', 'Stainless Steel Tank'), 'block.trtr.leaching_tank': ('浸出槽', 'Leaching Tank'),
  'block.trtr.evaporating_pan': ('蒸发锅', 'Evaporating Pan'),
  'block.trtr.crystallising_pond': ('结晶池', 'Crystallising Pond'),
  'block.trtr.filter_rack': ('滤布架', 'Filter Rack'), 'block.trtr.settling_tank': ('沉降池', 'Settling Tank'),
@@ -535,6 +538,9 @@ t.update({
  'tooltip.trtr.iron_tank': ('16000 mB，装浓硫酸、碱水、氨水；稀硫酸、盐酸、湿氯会把铁蚀穿，清水也慢慢锈它',
                             '16000 mB for strong sulfuric acid, lye and ammonia; dilute sulfuric, hydrochloric acid and wet chlorine '
                             'eat the iron, even water rusts it slowly'),
+ 'tooltip.trtr.stainless_tank': ('16000 mB，硝酸、碱水、氨水、清水都装得住；盐酸、氢氟酸、湿氯照样蚀穿，硫酸慢慢蚀它',
+                                 '16000 mB for nitric acid, lye, ammonia and water; hydrochloric and hydrofluoric acid and wet chlorine '
+                                 'still eat through, sulfuric acid wears it slowly'),
  'tooltip.trtr.leaching_tank': ('4000 mB 木槽：投入固体料，用水浸出可溶的部分；不能装酸',
                                 '4000 mB wooden tank: drop solids in and leach out what dissolves; keep acid out'),
  'tooltip.trtr.evaporating_pan': ('下面生火就煮（篝火 900 K），露天的晴天白天慢慢晒；析出的晶体空手右键刮下',
@@ -600,5 +606,6 @@ SUBSTANCES = {
 }
 for name, values in SUBSTANCES.items():
     t['substance.trtr.' + name] = values
+write('data/trtr/trtr/economy/gaps_fluids.json', {'values': {'trtr:stainless_tank': {'0': 160.0, '8': 60.0}}})
 lang(t)
 print('Fluids data generated.')
