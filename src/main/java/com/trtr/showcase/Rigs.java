@@ -13,14 +13,20 @@ public final class Rigs {
         EarlyRigs.register();
         MidRigs.register();
         LateRigs.register();
+        NewRigs.register();
     }
 
     static void add(Hall hall, String name, int width, int deep, Rig.Recipe recipe) {
-        RIGS.computeIfAbsent(hall, key -> new ArrayList<>()).add(new Rig.Spec(name, width, deep, false, recipe));
+        RIGS.computeIfAbsent(hall, key -> new ArrayList<>()).add(new Rig.Spec(name, width, deep, false, false, recipe));
     }
 
     static void hazard(Hall hall, String name, int width, int deep, Rig.Recipe recipe) {
-        RIGS.computeIfAbsent(hall, key -> new ArrayList<>()).add(new Rig.Spec(name, width, deep, true, recipe));
+        RIGS.computeIfAbsent(hall, key -> new ArrayList<>()).add(new Rig.Spec(name, width, deep, true, false, recipe));
+    }
+
+    /** A hazard that explodes: walled in obsidian. */
+    static void blast(Hall hall, String name, int width, int deep, Rig.Recipe recipe) {
+        RIGS.computeIfAbsent(hall, key -> new ArrayList<>()).add(new Rig.Spec(name, width, deep, true, true, recipe));
     }
 
     public static List<Rig.Spec> of(Hall hall) {

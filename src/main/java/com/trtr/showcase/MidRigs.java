@@ -501,7 +501,7 @@ final class MidRigs {
             rig.supply("iron_chisel_head", 4);
             rig.supply("minecraft:copper_ingot", 8);
         });
-        hazard(Hall.IRONWORKS, "dry_boiler", 3, 3, rig -> {
+        Rigs.blast(Hall.IRONWORKS, "dry_boiler", 3, 3, rig -> {
             // A fired boiler with no water, no gauge and no safety valve. Light it and step back.
             rig.loose(1, 0, 1, "copper_boiler");
             for (int i = 0; i < 10; i++) rig.use(1, 0, 1, new ItemStack(Items.COAL), UP);

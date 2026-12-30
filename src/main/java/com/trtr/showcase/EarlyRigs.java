@@ -195,7 +195,7 @@ final class EarlyRigs {
             rig.supply("timber_set", 8);
             rig.supply("masonry_arch", 8);
         });
-        hazard(Hall.ROCKBREAK, "shot_hole", 5, 3, rig -> {
+        Rigs.blast(Hall.ROCKBREAK, "shot_hole", 5, 3, rig -> {
             for (int x = 0; x < 5; x++) {
                 rig.loose(x, 0, 1, "minecraft:stone");
                 rig.loose(x, 1, 1, "minecraft:stone");

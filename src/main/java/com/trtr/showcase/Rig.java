@@ -28,8 +28,11 @@ public final class Rig {
         void build(Rig rig) throws Exception;
     }
 
-    /** name: translation key suffix; width (x) and deep (z) of the footprint; fenced: a hazard behind a fence. */
-    public record Spec(String name, int width, int deep, boolean fenced, Recipe recipe) {}
+    /**
+     * name: translation key suffix; width (x) and deep (z) of the footprint; fenced: a hazard behind a fence;
+     * blast: a hazard that explodes, behind a two-high obsidian wall instead (an explosion's rays run five blocks).
+     */
+    public record Spec(String name, int width, int deep, boolean fenced, boolean blast, Recipe recipe) {}
 
     public final Stage stage;
     public final Spec spec;
@@ -174,6 +177,28 @@ public final class Rig {
         for (Direction side : Direction.Plane.HORIZONTAL) set(x + side.getStepX(), y + 1, z + side.getStepZ(), wall);
         set(x, y + 2, z, wall);
         for (int up = 1; up <= stack; up++) set(x, y + 2 + up, z, "refractory_bricks");
+    }
+
+    /**
+     * A water turbine at (x, 0, z) under a glass penstock of the given head with a pond of eight sources on top:
+     * 781 W for every block of head and source, nothing below 20 kW (head 4 gives 25 kW).
+     */
+    public void turbine(int x, int z, int head) {
+        BlockState glass = net.minecraft.world.level.block.Blocks.GLASS.defaultBlockState();
+        set(x, 0, z, s("water_turbine"));
+        for (int y = 1; y < head; y++) {
+            for (Direction side : Direction.Plane.HORIZONTAL) set(x + side.getStepX(), y, z + side.getStepZ(), glass);
+        }
+        for (int dx = -1; dx <= 8; dx++) {
+            set(x + dx, head, z - 1, glass);
+            set(x + dx, head, z + 1, glass);
+            if (dx >= 1 && dx <= 7) set(x + dx, head - 1, z, glass);
+        }
+        set(x - 1, head, z, glass);
+        set(x + 8, head, z, glass);
+        for (int y = 0; y < head - 1; y++) set(x + 7, y, z, net.minecraft.world.level.block.Blocks.SPRUCE_FENCE.defaultBlockState());
+        for (int y = 1; y < head; y++) water(x, y, z);
+        for (int dx = 0; dx <= 7; dx++) water(x + dx, head, z);
     }
 
     /** Posts under something that stands above the floor. */

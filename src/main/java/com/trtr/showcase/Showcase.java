@@ -537,7 +537,12 @@ public final class Showcase {
                 for (int x = 0; x < wide; x++) {
                     for (int z = 0; z < deep; z++) {
                         if (x == 0 || z == 0 || x == wide - 1 || z == deep - 1) {
-                            level.setBlock(corner.offset(x, 0, z), Blocks.OAK_FENCE.defaultBlockState(), Block.UPDATE_ALL);
+                            if (spec.blast()) {
+                                level.setBlock(corner.offset(x, 0, z), Blocks.OBSIDIAN.defaultBlockState(), Block.UPDATE_ALL);
+                                level.setBlock(corner.offset(x, 1, z), Blocks.OBSIDIAN.defaultBlockState(), Block.UPDATE_ALL);
+                            } else {
+                                level.setBlock(corner.offset(x, 0, z), Blocks.OAK_FENCE.defaultBlockState(), Block.UPDATE_ALL);
+                            }
                         }
                     }
                 }
@@ -556,6 +561,7 @@ public final class Showcase {
             // The footprint itself, as two corner entries without a block: rigs made only of things that are meant to
             // change (plants, hazards) would otherwise have no place on record for the cameras.
             String recorded = spec.fenced() ? "hazard:" + spec.name() : spec.name();
+            data.rigBlocks(stage.hall).add(new ShowcaseData.RigBlock(rig.origin.asLong(), "", recorded));
             data.rigBlocks(stage.hall).add(new ShowcaseData.RigBlock(corner.asLong(), "", recorded));
             data.rigBlocks(stage.hall).add(new ShowcaseData.RigBlock(corner.offset(wide - 1, 2, deep - 1).asLong(), "", recorded));
             data.rigBlocks(stage.hall).addAll(rig.blocks.stream()
@@ -636,7 +642,7 @@ public final class Showcase {
                 var entity = level.getBlockEntity(pos);
                 if (entity == null || block.block().isEmpty()) continue;
                 StringBuilder text = new StringBuilder();
-                for (String name : new String[] {"structureValid", "structureStatus", "status"}) {
+                for (String name : new String[] {"structureValid", "structureStatus", "status", "describe"}) {
                     try {
                         Object value = entity.getClass().getMethod(name).invoke(entity);
                         if (value instanceof Component component) text.append(' ').append(component.getString());
@@ -654,6 +660,14 @@ public final class Showcase {
             }
         }
         return lines;
+    }
+
+    /** Where a rig's own coordinates start (the first thing recorded for it); null when the hall has no such rig. */
+    public static BlockPos rigOrigin(ServerLevel level, Hall hall, String name) {
+        for (ShowcaseData.RigBlock block : ShowcaseData.get(level).rigBlocks(hall)) {
+            if (block.block().isEmpty() && (block.rig().equals(name) || block.rig().equals("hazard:" + name))) return BlockPos.of(block.pos());
+        }
+        return null;
     }
 
     /** The box round the blocks of every rig of a hall ("rig" -> {minX, minY, minZ, maxX, maxY, maxZ}), for cameras. */
