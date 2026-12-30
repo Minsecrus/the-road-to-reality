@@ -3293,5 +3293,7 @@
   "compat.trtr.cond.preserve_grid": "在 2×2 合成格里做，锅留下",
   "compat.trtr.cond.preserve_verdigris": "没挂锡的铜锅溶出铜绿，吃了反胃中毒",
   "compat.trtr.cond.peroxide_bleach": "拿着它对装过氧化氢的容器点一下；一件用掉 %s mol",
-  "compat.trtr.cond.grinder_wheel": "拿一份碳化硅（≥%s mol）对磨床点一下，换上砂轮，磨得快 %s 倍"
+  "compat.trtr.cond.grinder_wheel": "拿一份碳化硅（≥%s mol）对磨床点一下，换上砂轮，磨得快 %s 倍",
+  "message.trtr.kiln_bricks_lit": "%s · 砖要等窑凉了再掏，热着掏会裂",
+  "message.trtr.bricks_still_hot": "窑还烫，砖见冷风会裂。等凉了再掏；非要现在掏就潜行"
 }

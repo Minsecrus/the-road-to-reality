@@ -3293,5 +3293,7 @@
   "compat.trtr.cond.preserve_grid": "Made in the 2×2 grid; the pot stays",
   "compat.trtr.cond.preserve_verdigris": "Bare copper gives off verdigris: eating it sickens and poisons",
   "compat.trtr.cond.peroxide_bleach": "Use it on a vessel of hydrogen peroxide; each piece takes %s mol",
-  "compat.trtr.cond.grinder_wheel": "Use silicon carbide (at least %s mol) on the grinder to fit the wheel; it grinds %s times as fast"
+  "compat.trtr.cond.grinder_wheel": "Use silicon carbide (at least %s mol) on the grinder to fit the wheel; it grinds %s times as fast",
+  "message.trtr.kiln_bricks_lit": "%s · let the kiln cool before taking bricks out: hot ones crack",
+  "message.trtr.bricks_still_hot": "The kiln is still hot and cold air cracks bricks. Let it cool, or sneak to take them anyway"
 }
