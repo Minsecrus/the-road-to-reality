@@ -99,6 +99,17 @@ public class DeaconReactorBlockEntity extends BlockEntity implements FurnaceStat
         setChanged();
     }
 
+    /** 外观（docs/033）：床在窗口里且装着催化剂，就当它烧着——炉门透光、模型换成运转的那张。 */
+    public boolean shownRunning() {
+        return catalyst > 0 && Deacon.inWindow(temperature);
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.RunningState.show(this, shownRunning());
+    }
+
     private static double cupricChloride(ItemStack stack) {
         if (FluidItems.capacity(stack) > 0 || stack.isDamageableItem()) return 0;
         Mixture mixture = Compositions.of(stack);

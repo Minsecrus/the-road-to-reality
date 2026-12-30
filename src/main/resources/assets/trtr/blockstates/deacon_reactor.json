@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "running=false": {
       "model": "trtr:block/deacon_reactor"
+    },
+    "running=true": {
+      "model": "trtr:block/deacon_reactor_running"
     }
   }
 }

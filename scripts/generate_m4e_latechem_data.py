@@ -1,13 +1,14 @@
 """Late-chemistry gap fillers (com.trtr.latechem): docs/014 M4e, docs/016."""
 from pathlib import Path
 
-from trtr_gen import block_item_model, drops_self, lang, shaped, tag, unlock, write
+from trtr_gen import block_item_model, drops_self, lang, shaped, shapeless, split_states, tag, unlock, write
 
 TEXTURES = {}
 
 
-def machine(name, look_side, look_top, tool='pickaxe'):
-    """A plain full-cube device: one texture round the sides, one on top and bottom."""
+def machine(name, look_side, look_top, tool='pickaxe', running=None):
+    """A plain full-cube device: one texture round the sides, one on top and bottom.
+    running: the look of the lit side texture; the block then gets a running=true variant whose sides glow."""
     write(f'assets/trtr/models/block/{name}.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
         'side': f'trtr:block/{name}_side', 'top': f'trtr:block/{name}_top', 'bottom': f'trtr:block/{name}_top'}})
     write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
@@ -16,12 +17,18 @@ def machine(name, look_side, look_top, tool='pickaxe'):
     drops_self(name)
     TEXTURES[f'block/{name}_side'] = look_side
     TEXTURES[f'block/{name}_top'] = look_top
+    if running:
+        write(f'assets/trtr/models/block/{name}_running.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+            'side': f'trtr:block/{name}_side_running', 'top': f'trtr:block/{name}_top', 'bottom': f'trtr:block/{name}_top'}})
+        split_states(name, 'running', {'false': '', 'true': '_running'})
+        TEXTURES[f'block/{name}_side_running'] = running
 
 
 # ---- Deacon reactor: a brick-set iron retort; hydrogen chloride and air over cupric chloride
 machine('deacon_reactor',
         'Firebrick setting round a dark iron retort; a small charging door in the middle, green copper-salt stains under it.',
-        'Firebrick top with a round iron flange in the centre (the gas outlet).')
+        'Firebrick top with a round iron flange in the centre (the gas outlet).',
+        running='The same brick setting with the charging door aglow orange and a thin green flame licking its seam.')
 shaped('deacon_reactor', ['RRR', 'RGR', 'RIR'], {'R': 'refractory_brick', 'G': 'gas_pipe', 'I': 'minecraft:iron_ingot'})
 unlock('deacon_reactor', 'gas_pipe')
 
