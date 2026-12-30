@@ -333,7 +333,9 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     /** 漏斗口：电阻炉的成品随出随取；电弧炉和手一样，断了电才出炉。 */
     @Override
     public ItemStack extractItem(int max, boolean simulate) {
-        if (outputs.isEmpty() && kind() == Kind.ARC && !on && !furnace.contents().isEmpty() && !simulate) {
+        if (outputs.isEmpty() && kind() == Kind.ARC && !on && !furnace.contents().isEmpty()) {
+            List<ItemStack> heat = poured(furnace.contents());
+            if (simulate) return heat.isEmpty() ? ItemStack.EMPTY : heat.get(0);
             outputs.addAll(tap());
         }
         if (outputs.isEmpty()) return ItemStack.EMPTY;
@@ -355,16 +357,24 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         List<ItemStack> out = new ArrayList<>(outputs);
         outputs.clear();
         if (kind() == Kind.ARC && !furnace.contents().isEmpty()) {
-            Mixture all = furnace.dump().atTemperature(Heat.AMBIENT_K);
-            Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
-            Mixture rest = all.filter(substance -> !isMetal(substance));
-            if (metal.totalMoles() >= 0.01) {
-                out.add(ElectricModule.metal(metal));
+            Mixture all = furnace.dump();
+            out.addAll(poured(all));
+            if (all.filter(ElectricFurnaceBlockEntity::isMetal).totalMoles() >= 0.01) {
                 com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/arc_furnace");
             }
-            if (rest.totalMoles() >= 0.01) out.add(Compositions.with(TRTRItems.SLAG.get(), rest));
         }
         setChanged();
+        return out;
+    }
+
+    /** 炉里这些东西倒出来是哪几件：一块合金、一份渣。 */
+    private static List<ItemStack> poured(Mixture contents) {
+        List<ItemStack> out = new ArrayList<>();
+        Mixture all = contents.atTemperature(Heat.AMBIENT_K);
+        Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
+        Mixture rest = all.filter(substance -> !isMetal(substance));
+        if (metal.totalMoles() >= 0.01) out.add(ElectricModule.metal(metal));
+        if (rest.totalMoles() >= 0.01) out.add(Compositions.with(TRTRItems.SLAG.get(), rest));
         return out;
     }
 
