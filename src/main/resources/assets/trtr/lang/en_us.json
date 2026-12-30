@@ -2833,7 +2833,7 @@
   "tooltip.trtr.lined_irrigation_channel": "Lined with tabby or ceramic pipe it does not leak: it carries fifteen blocks",
   "tooltip.trtr.felt": "Rolled from four pieces of wool. Insulation and gaskets",
   "tooltip.trtr.canvas": "Heavy hemp cloth. Bellows without leather; waxed, an apron",
-  "tooltip.trtr.asbestos_fibre": "Brought by traders. Four weave into asbestos cloth; wear a mask when you do",
+  "tooltip.trtr.asbestos_fibre": "Dug from asbestos veins in serpentinite; traders bring it too. Four weave into asbestos cloth; wear a mask when you do",
   "tooltip.trtr.asbestos_cloth": "Fireproof; the diaphragm of a diaphragm cell",
   "tooltip.trtr.spinning_wheel": "Use fibre on it: one more length than the spindle gives",
   "tooltip.trtr.butter": "Two from a bucket of milk; keeps thirty days",
@@ -2965,5 +2965,10 @@
   "compat.trtr.cond.vanadium_precipitate": "Ladle the clear liquor of the clinker into a stoneware vat and add ammonium salt; filter the cloudy liquor or let it stand in a settling tank, then scrape out the precipitate",
   "compat.trtr.cond.vanadium_catalyst": "Fire the precipitate past %s K to vanadium pentoxide; every %s mol makes one",
   "block.trtr.diatomite": "Diatomite",
-  "compat.trtr.cond.vanadium_leach": "Fired in a kiln; steeped, the clinker gives its vanadium to the water and leaves iron red"
+  "compat.trtr.cond.vanadium_leach": "Fired in a kiln; steeped, the clinker gives its vanadium to the water and leaves iron red",
+  "block.trtr.asbestos_vein": "Asbestos Vein",
+  "tooltip.trtr.asbestos_vein": "Fibre veins in serpentinite; mining them gives asbestos. Wear a mask while you dig",
+  "block.trtr.serpentinite": "Serpentinite",
+  "substance.trtr.serpentine": "Serpentine",
+  "substance.trtr.azurite": "Azurite"
 }

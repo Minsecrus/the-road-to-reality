@@ -112,7 +112,10 @@ public final class Lithology {
             primary = subRoll < 0.65 ? RockType.LIMESTONE : RockType.DOLOMITE;
         } else if (classRoll < 0.62) {
             rockClass = RockClass.PLUTONIC;
-            primary = subRoll < 0.5 ? RockType.GRANITE : subRoll < 0.8 ? RockType.DIORITE : RockType.GABBRO;
+            // 辉长岩那一段分出一半给蛇纹岩（蚀变的超基性岩体）：花岗岩、闪长岩省不变，
+            // 铬铁矿和硫化镍矿两种岩石都认，总面积也不变
+            primary = subRoll < 0.5 ? RockType.GRANITE : subRoll < 0.8 ? RockType.DIORITE
+                    : subRoll < 0.9 ? RockType.GABBRO : RockType.SERPENTINITE;
         } else if (classRoll < 0.80) {
             rockClass = RockClass.VOLCANIC;
             primary = subRoll < 0.45 ? RockType.ANDESITE : subRoll < 0.8 ? RockType.BASALT : RockType.TUFF;

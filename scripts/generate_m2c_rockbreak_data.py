@@ -156,6 +156,7 @@ opt = lambda *names: [{'id': f'trtr:{name}', 'required': False} for name in name
 tag('block', 'roof/hard', opt('quartzite', 'gabbro'))
 tag('block', 'roof/layered', opt('slate', 'schist'))
 tag('block', 'roof/weak', opt('shale', 'lignite_seam', 'bituminous_coal_seam', 'anthracite_seam', 'rock_salt', 'gypsum_rock'))
+tag('block', 'roof/weak', opt('serpentinite'))   # sheared and slick on every joint
 tag('block', 'layered_rock', opt('slate', 'shale', 'limestone', 'schist'))
 tag('item', 'iron_wedges', ['trtr:plug_and_feathers'])
 tag('item', 'timber_preservatives', opt('coal_tar_pitch'))

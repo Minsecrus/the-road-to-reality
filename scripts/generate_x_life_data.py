@@ -773,7 +773,7 @@ tag('item', 'oil_seeds', ['trtr:flax_seeds', 'trtr:rapeseed', 'trtr:sesame'])
 tag('item', 'grain', ['minecraft:wheat', 'trtr:barley', 'trtr:millet', 'trtr:rice'])
 tag('item', 'cooked_meat', ['minecraft:cooked_beef', 'minecraft:cooked_porkchop', 'minecraft:cooked_mutton', 'minecraft:cooked_chicken',
                             'minecraft:cooked_rabbit', 'minecraft:cooked_cod', 'minecraft:cooked_salmon', 'trtr:fried_meat'])
-tag('item', 'materials/asbestos', ['trtr:asbestos_fibre'])   # stand-in: no asbestos deposit exists, traders bring it
+tag('item', 'materials/asbestos', ['trtr:asbestos_fibre'])   # dug from geology's asbestos_vein; traders bring it as well
 tag('item', 'protective/goggles', ['trtr:goggles'])
 tag('block', 'mineable/axe', ['trtr:fish_weir', 'trtr:spinning_wheel', 'trtr:ice_box'], 'minecraft')
 tag('block', 'mineable/shovel', ['trtr:threshing_floor', 'trtr:irrigation_channel'], 'minecraft')
@@ -918,7 +918,7 @@ GAP_TOOLTIPS = {
     'lined_irrigation_channel': ('三合土或陶管衬过，不渗：引得出十五格', 'Lined with tabby or ceramic pipe it does not leak: it carries fifteen blocks'),
     'felt': ('四团羊毛擀成。保温、密封垫', 'Rolled from four pieces of wool. Insulation and gaskets'),
     'canvas': ('麻布加厚。代皮做风箱，涂蜡做围裙', 'Heavy hemp cloth. Bellows without leather; waxed, an apron'),
-    'asbestos_fibre': ('行商带来的。四份织成石棉布，织的时候戴口罩', 'Brought by traders. Four weave into asbestos cloth; wear a mask when you do'),
+    'asbestos_fibre': ('挖蛇纹岩里的石棉脉得到，行商也带。四份织成石棉布，织的时候戴口罩', 'Dug from asbestos veins in serpentinite; traders bring it too. Four weave into asbestos cloth; wear a mask when you do'),
     'asbestos_cloth': ('耐火；隔膜电解槽的隔膜', 'Fireproof; the diaphragm of a diaphragm cell'),
     'spinning_wheel': ('拿纤维右键：比纺锤多纺出一份', 'Use fibre on it: one more length than the spindle gives'),
     'wooden_milk_bucket': ('木桶对着成年的牛或山羊右键。能喝，做黄油和奶酪；放三天就酸', 'Use a wooden bucket on a grown cow or goat. Drink it or make butter and cheese; sour after three days'),

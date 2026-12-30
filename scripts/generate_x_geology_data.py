@@ -15,6 +15,8 @@ ROCKS = {  # id: (zh, en, tool)
     'slate': ('板岩', 'Slate', 'pickaxe'), 'schist': ('片岩', 'Schist', 'pickaxe'),
     'marble': ('大理岩', 'Marble', 'pickaxe'), 'quartzite': ('石英岩', 'Quartzite', 'pickaxe'),
     'laterite': ('红土', 'Laterite', 'shovel'), 'kaolin': ('高岭土', 'Kaolin', 'shovel'),
+    # final round (docs/034): the host of chromite and placer platinum, and of the asbestos veins
+    'serpentinite': ('蛇纹岩', 'Serpentinite', 'pickaxe'),
 }
 # Rock types of the lithology model -> block (vanilla blocks are reused; limestone belongs to the lime module).
 ROCK_BLOCKS = {
@@ -23,7 +25,7 @@ ROCK_BLOCKS = {
     'limestone': {'id': 'trtr:limestone', 'required': False},
     **{name: f'trtr:{name}' for name in ROCKS},
 }
-HARD_ROCKS = ['shale', 'conglomerate', 'dolomite', 'gabbro', 'slate', 'schist', 'marble', 'quartzite']
+HARD_ROCKS = ['shale', 'conglomerate', 'dolomite', 'gabbro', 'slate', 'schist', 'marble', 'quartzite', 'serpentinite']
 GRADED_ORES = {
     'chalcopyrite_ore': ('黄铜矿', 'Chalcopyrite Ore'), 'cassiterite_quartz_ore': ('锡石脉石英', 'Cassiterite Quartz Vein'),
     'magnetite_ore': ('磁铁矿', 'Magnetite Ore'), 'banded_iron': ('条带状铁矿', 'Banded Iron Formation'),
@@ -113,6 +115,11 @@ write('assets/trtr/models/block/diatomite.json', {'parent': 'minecraft:block/cub
 write('assets/trtr/blockstates/diatomite.json', {'variants': {'': {'model': 'trtr:block/diatomite'}}})
 block_item_model('diatomite')
 drops_self('diatomite')
+# Asbestos veins (final round, docs/034): serpentinite cut by silky pale green fibre veins; drops the fibre itself.
+write('assets/trtr/models/block/asbestos_vein.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'trtr:block/asbestos_vein'}})
+write('assets/trtr/blockstates/asbestos_vein.json', {'variants': {'': {'model': 'trtr:block/asbestos_vein'}}})
+block_item_model('asbestos_vein')
+block_loot('asbestos_vein', [pool('asbestos_fibre', [{'condition': 'minecraft:survives_explosion'}], count=2)])
 block_model('salt_spring', [cuboid([1, 0, 1], [15, 1, 15], 'rim'), cuboid([3, 1, 3], [13, 1.5, 13], 'pool'),
                             cuboid([1, 1, 1], [3, 2, 15], 'rim'), cuboid([13, 1, 1], [15, 2, 15], 'rim'),
                             cuboid([3, 1, 1], [13, 2, 3], 'rim'), cuboid([3, 1, 13], [13, 2, 15], 'rim')],
@@ -138,6 +145,7 @@ tag('block', 'mineable/shovel', [f'trtr:{name}' for name, value in ROCKS.items()
     + [f'trtr:{name}' for name, value in FUEL_BLOCKS.items() if value[2] == 'shovel'], 'minecraft')
 tag('block', 'base_stone_overworld', [f'trtr:{name}' for name in HARD_ROCKS], 'minecraft')
 tag('block', 'mineable/shovel', ['trtr:quartz_sand', 'trtr:diatomite', 'trtr:salt_spring'], 'minecraft')
+tag('block', 'mineable/pickaxe', ['trtr:asbestos_vein'], 'minecraft')
 tag('block', 'sand', ['trtr:quartz_sand'], 'minecraft')
 tag('item', 'sand', ['trtr:quartz_sand'], 'minecraft')
 # Ore that stains the water round it blue-green (docs/015 copper: water in the pit turns blue-green).
@@ -364,7 +372,7 @@ DEPOSITS = {
         'shape': {'type': 'layer', 'radius': [20, 30], 'thickness': [1, 2]}, 'top': [6, 30],
         'zones': [zone('bed', 0, None, ore('pyrolusite_ore'))]},
     'chromite_pods': {
-        'frequency': 0.08, 'host': ['gabbro'], 'min_origin_distance': 2000,
+        'frequency': 0.08, 'host': ['gabbro', 'serpentinite'], 'min_origin_distance': 2000,
         'shape': {'type': 'lens', 'radius': [3, 5], 'thickness': [4, 6]}, 'bodies': {'count': [2, 4], 'spread': 14},
         'top': [6, 40], 'zones': [zone('pod', 0, None, ore('chromite_ore'))],
         'placer': {'mineral': 'chromite', 'range': 150}},
@@ -397,7 +405,7 @@ DEPOSITS = {
         'replace': SOIL, 'zones': [zone('saprolite', 0, None, ore('garnierite_ore', 2), ore('laterite'))],
         'accessories': [{'block': 'trtr:laterite', 'side': 'above', 'thickness': 2}]},
     'nickel_sulfide': {
-        'frequency': 0.08, 'host': ['gabbro'], 'min_origin_distance': 2000,
+        'frequency': 0.08, 'host': ['gabbro', 'serpentinite'], 'min_origin_distance': 2000,
         'shape': {'type': 'lens', 'radius': [5, 9], 'thickness': [4, 7]}, 'bodies': {'count': [1, 3], 'spread': 12},
         'top': [10, 44], 'zones': [zone('massive', 0, None, ore('pentlandite_ore', 3), ore('pyrite_ore'), ore('chalcopyrite_ore', grade_bias=-0.3))]},
     # salt lakes differ from lake to lake: natron, borax and Glauber's salt each have their own
@@ -432,6 +440,11 @@ DEPOSITS = {
         'bodies': {'count': [2, 3], 'spread': 6}, 'top': [0, 10],
         'zones': [zone('vein', 0, None, ore('cinnabar_ore'))],
         'placer': {'mineral': 'cinnabar', 'range': 120}},
+    # final round (docs/034): chrysotile asbestos in serpentinite, a stockwork of thin veins near the surface
+    'serpentinite_asbestos': {
+        'frequency': 0.6, 'host': ['serpentinite'],
+        'shape': {'type': 'lens', 'radius': [6, 10], 'thickness': [4, 7]}, 'top': [1, 10], 'fill': 0.45,
+        'zones': [zone('stockwork', 0, None, ore('asbestos_vein'))]},
 }
 for name, value in DEPOSITS.items():
     write(f'data/trtr/trtr/deposit/{name}.json', value)
@@ -443,7 +456,8 @@ write('data/trtr/recipe/glass_batch_quartz_sand.json', {
         'silica': 5.4, 'hematite': 0.003, 'potassium_carbonate': 0.9, 'calcium_carbonate': 0.9}}}})
 # Seed values of what is neither crafted nor priced by its contents.
 write('data/trtr/trtr/economy/geology.json', {'values': {'trtr:salt_spring': {'0': 0.5}, 'trtr:waste_rock_dump': {'0': 0.02},
-                                                         '~borax': {'0': 2.0}}})
+                                                         '~borax': {'0': 2.0}, 'trtr:serpentinite': {'0': 0.1},
+                                                         'trtr:asbestos_vein': {'0': 0.5}}})
 
 # ---- game test template: a 32x48x32 empty box for generating a whole ore body into
 def structure_nbt(size):
@@ -471,6 +485,8 @@ with gzip.GzipFile(template, 'wb', mtime=0) as handle:
 t = {
     'block.trtr.quartz_sand': ('石英砂', 'Quartz Sand'), 'block.trtr.salt_spring': ('盐泉', 'Salt Spring'),
     'block.trtr.diatomite': ('硅藻土', 'Diatomite'),
+    'block.trtr.asbestos_vein': ('石棉脉', 'Asbestos Vein'),
+    'tooltip.trtr.asbestos_vein': ('蛇纹岩里的纤维细脉，挖开出石棉；挖的时候戴口罩', 'Fibre veins in serpentinite; mining them gives asbestos. Wear a mask while you dig'),
     'message.trtr.salt_spring': ('一洼发苦的卤水，边上结着白霜：下面有盐', 'A pool of bitter brine with a white crust round it: salt lies below'),
     'item.trtr.ore_chunk': ('矿块', 'Ore Chunk'), 'item.trtr.ore_chunk.named': ('%s矿块', '%s Ore Chunk'),
     'grade.trtr.poor': ('贫', 'poor'), 'grade.trtr.medium': ('中', 'medium'), 'grade.trtr.rich': ('富', 'rich'),
@@ -500,6 +516,7 @@ SUBSTANCES = {
     'alunite': ('明矾石', 'Alunite'), 'scheelite': ('白钨矿', 'Scheelite'), 'garnierite': ('硅镁镍矿', 'Garnierite'),
     'pentlandite': ('镍黄铁矿', 'Pentlandite'), 'borax': ('硼砂', 'Borax'), 'burnt_alum': ('烧明矾', 'Burnt alum'),
     'nickel_oxide': ('氧化镍', 'Nickel oxide'), 'platinum': ('铂', 'Platinum'),
+    'serpentine': ('蛇纹石', 'Serpentine'), 'azurite': ('蓝铜矿', 'Azurite'),
 }
 for name, value in SUBSTANCES.items():
     t['substance.trtr.' + name] = value

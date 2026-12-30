@@ -8,6 +8,12 @@
     },
     "~borax": {
       "0": 2.0
+    },
+    "trtr:serpentinite": {
+      "0": 0.1
+    },
+    "trtr:asbestos_vein": {
+      "0": 0.5
     }
   }
 }

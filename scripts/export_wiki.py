@@ -268,7 +268,7 @@ BY_HAND = {
 NOT_FOR_PLAYERS = {'creative_rock_drill'}  # given only by the creative menu
 FLOATS = {'malachite_float', 'cassiterite_float', 'galena_float', 'hematite_float', 'magnetite_float'}
 ROCKS = {'shale': '沉积岩地带', 'conglomerate': '沉积岩地带', 'dolomite': '石灰岩地带', 'gabbro': '深成岩地带', 'slate': '变质岩地带', 'schist': '变质岩地带',
-         'marble': '变质岩地带', 'quartzite': '变质岩地带', 'limestone': '石灰岩地带'}
+         'marble': '变质岩地带', 'quartzite': '变质岩地带', 'limestone': '石灰岩地带', 'serpentinite': '深成岩地带'}
 
 # ---------------------------------------------------------------------------------------------------- deposits
 
@@ -281,7 +281,8 @@ DEPOSITS = {  # names and what to look for: docs/015; numbers come from the data
     'rock_salt_bed': '岩盐层', 'salt_dome': '盐丘', 'salt_lake': '盐湖', 'natron_lake': '天然碱湖', 'borax_lake': '硼砂湖', 'mirabilite_lake': '芒硝湖',
     'bituminous_coalfield': '烟煤田', 'anthracite_seam': '无烟煤层', 'lignite_seam': '褐煤层', 'peat_bog': '泥炭沼', 'alunite_zone': '明矾石',
     'cryolite_pegmatite': '冰晶石', 'nitre_cave_earth': '溶洞硝土', 'nitre_cliff_earth': '崖下硝土', 'nickel_laterite': '红土镍矿',
-    'nickel_sulfide': '硫化镍矿', 'skarn_scheelite': '白钨矿', 'quartz_sand_beach': '石英砂', 'diatomite_bed': '硅藻土'}
+    'nickel_sulfide': '硫化镍矿', 'skarn_scheelite': '白钨矿', 'quartz_sand_beach': '石英砂', 'diatomite_bed': '硅藻土',
+    'serpentinite_asbestos': '石棉脉'}
 BIOMES = {'#c:is_desert': '沙漠', '#c:is_badlands': '恶地', '#minecraft:is_jungle': '丛林', '#minecraft:is_savanna': '热带草原', '#c:is_swamp': '沼泽',
           '#minecraft:is_beach': '海滩', '#minecraft:is_river': '河流'}
 SHAPES = {'vein': '陡脉', 'layer': '平铺的一层', 'lens': '一团', 'pipe': '竖直的筒'}

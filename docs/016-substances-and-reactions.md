@@ -133,6 +133,7 @@
 | goethite | FeO(OH) | 600 分解 | 4.3 | 褐铁矿、沼铁 |
 | gibbsite | Al(OH)3 | 500 分解 | 2.42 | 铝土矿主成分 |
 | kaolinite | Al2Si2O5(OH)4 | 820 分解 | 2.6 | 黏土 |
+| serpentine | Mg3Si2O5(OH)4 | 870 分解 | 2.55 | 蛇纹石；蛇纹岩的主成分，纤维状的是温石棉 |
 | metakaolin | Al2Si2O7 | — | 2.5 | 低温陶 |
 | mullite | Al6Si2O13 | 2110 | 3.1 | 耐火相 |
 | calcium_silicate | CaSiO3 | 1817 | 2.9 | 炉渣 |

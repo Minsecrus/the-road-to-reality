@@ -2833,7 +2833,7 @@
   "tooltip.trtr.lined_irrigation_channel": "三合土或陶管衬过，不渗：引得出十五格",
   "tooltip.trtr.felt": "四团羊毛擀成。保温、密封垫",
   "tooltip.trtr.canvas": "麻布加厚。代皮做风箱，涂蜡做围裙",
-  "tooltip.trtr.asbestos_fibre": "行商带来的。四份织成石棉布，织的时候戴口罩",
+  "tooltip.trtr.asbestos_fibre": "挖蛇纹岩里的石棉脉得到，行商也带。四份织成石棉布，织的时候戴口罩",
   "tooltip.trtr.asbestos_cloth": "耐火；隔膜电解槽的隔膜",
   "tooltip.trtr.spinning_wheel": "拿纤维右键：比纺锤多纺出一份",
   "tooltip.trtr.butter": "一桶奶搅出两块，能放三十天",
@@ -2965,5 +2965,10 @@
   "compat.trtr.cond.vanadium_precipitate": "熟料的清液舀进陶缸加铵盐，浑液过滤布架或倒进沉降槽，刮出沉淀",
   "compat.trtr.cond.vanadium_catalyst": "沉淀入窑 ≥%s K 烧成五氧化二钒，每 %s mol 出一份",
   "block.trtr.diatomite": "硅藻土",
-  "compat.trtr.cond.vanadium_leach": "在窑里烧；熟料水浸，钒进水，铁红沉底"
+  "compat.trtr.cond.vanadium_leach": "在窑里烧；熟料水浸，钒进水，铁红沉底",
+  "block.trtr.asbestos_vein": "石棉脉",
+  "tooltip.trtr.asbestos_vein": "蛇纹岩里的纤维细脉，挖开出石棉；挖的时候戴口罩",
+  "block.trtr.serpentinite": "蛇纹岩",
+  "substance.trtr.serpentine": "蛇纹石",
+  "substance.trtr.azurite": "蓝铜矿"
 }
