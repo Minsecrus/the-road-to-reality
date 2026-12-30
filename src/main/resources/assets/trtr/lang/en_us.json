@@ -2426,5 +2426,21 @@
   "reaction.trtr.carborundum": "Sand and coke fused to carborundum",
   "block.trtr.air_liquefier": "Air Liquefier",
   "tooltip.trtr.air_liquefier": "Drive it by shaft (15 kW): oxygen leaves the front, nitrogen the back, down gas pipes",
-  "message.trtr.air_liquefier": "Oxygen made %s mol · nitrogen %s mol"
+  "message.trtr.air_liquefier": "Oxygen made %s mol · nitrogen %s mol",
+  "block.trtr.conveyor_belt": "Conveyor Belt",
+  "tooltip.trtr.conveyor_belt": "Drive it by shaft: 100 W per 16 blocks, one item a second; belts facing the same way join into one line that carries from the container behind to the one past the far end",
+  "message.trtr.conveyor_status": "Line %s blocks, needs %s W · carried %s items",
+  "block.trtr.thermo_plug": "Thermo Plug",
+  "tooltip.trtr.thermo_plug": "Set it against a furnace: full redstone when the fire passes the set step; sneak-use to change the step",
+  "message.trtr.thermo_plug": "Set %s K · reading %s K",
+  "block.trtr.stock_rod": "Stock Rod",
+  "tooltip.trtr.stock_rod": "Set it against a bin or chest: redstone 0-15 by how full it is",
+  "block.trtr.current_relay": "Current Relay",
+  "tooltip.trtr.current_relay": "Wire it into the circuit: full redstone when the current through it passes the set step; sneak-use to change the step (10/30/60/100/300/600 A)",
+  "message.trtr.current_relay": "Set %s A · carrying %s A",
+  "block.trtr.contactor": "Contactor",
+  "tooltip.trtr.contactor": "Wire it into the circuit: it closes on a redstone signal and opens without",
+  "block.trtr.feeder": "Feeder",
+  "tooltip.trtr.feeder": "On a redstone pulse it charges the device in front with one item from inside",
+  "message.trtr.feeder": "Holding %s"
 }

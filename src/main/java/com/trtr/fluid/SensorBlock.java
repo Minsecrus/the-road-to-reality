@@ -26,7 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 液位浮子：液位占容量的比例。比重计开关：密度从 1.0 到 2.0 g/mL。压力开关：储气柜压力从 0 到 1 atm。
  */
 public class SensorBlock extends Block {
-    public enum Kind { FLOAT, HYDROMETER, PRESSURE }
+    public enum Kind { FLOAT, HYDROMETER, PRESSURE, THERMO, STOCK }
 
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
     public static final IntegerProperty POWER = BlockStateProperties.POWER;
@@ -75,12 +75,26 @@ public class SensorBlock extends Block {
     }
 
     public int read(Level level, BlockPos pos, BlockState state) {
-        BlockEntity target = level.getBlockEntity(pos.relative(state.getValue(FACING)));
+        BlockPos at = pos.relative(state.getValue(FACING));
+        BlockEntity target = level.getBlockEntity(at);
+        if (kind == Kind.STOCK) {
+            var handler = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK,
+                    at, state.getValue(FACING).getOpposite());
+            if (handler == null) return 0;
+            int slots = handler.getSlots();
+            if (slots == 0) return 0;
+            double filled = 0;
+            for (int slot = 0; slot < slots; slot++) {
+                var stack = handler.getStackInSlot(slot);
+                if (!stack.isEmpty()) filled += (double) stack.getCount() / Math.min(stack.getMaxStackSize(), handler.getSlotLimit(slot));
+            }
+            return filled <= 0 ? 0 : Math.max(1, Math.min(15, (int) Math.round(15 * filled / slots)));
+        }
         if (target instanceof VesselBlockEntity vessel) {
             return switch (kind) {
                 case FLOAT -> levelSignal(vessel.volumeMb(), vessel.capacityMb());
                 case HYDROMETER -> vessel.solution().isEmpty() ? 0 : densitySignal(vessel.solution().density());
-                case PRESSURE -> 0;
+                default -> 0;
             };
         }
         if (target instanceof GasHolderBlockEntity holder && kind == Kind.PRESSURE) {

@@ -33,12 +33,19 @@ import net.minecraft.world.level.block.state.BlockState;
  * 电流超过载流上限就烧毁，旁边有木头会着火——除非线路上有熔断器先断开。
  */
 public class ConductorBlockEntity extends ElectricBlockEntity implements ElectricNetwork.Protective {
-    public enum Kind { WIRE, BUSBAR, SWITCH, FUSE, AMMETER, VOLTMETER }
+    public enum Kind { WIRE, BUSBAR, SWITCH, FUSE, AMMETER, VOLTMETER, RELAY, CONTACTOR }
+
+    /** 电流继电器的设定档，A（docs/018 自动化：电网过载、阳极效应）。 */
+    public static final double[] RELAY_STEPS = {10, 30, 60, 100, 300, 600};
 
     private Composition composition = Composition.EMPTY;
     private double relative = Conductors.UNKNOWN;
     /** 开关拉开，或熔断器烧断。 */
     private boolean open;
+    /** 继电器的设定档下标。 */
+    private int relayStep;
+    /** 继电器此刻输出的红石。 */
+    private boolean tripped;
 
     public ConductorBlockEntity(BlockPos pos, BlockState state) {
         super(ElectricModule.CONDUCTOR_ENTITY.get(), pos, state);
@@ -140,6 +147,18 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
     @Override
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
         showOpen();
+        if (kind() == Kind.RELAY) {
+            boolean over = amperes > RELAY_STEPS[relayStep];
+            if (over != tripped) {
+                tripped = over;
+                setChanged();
+                if (level != null) level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+            }
+        }
+        if (kind() == Kind.CONTACTOR && level != null) {
+            boolean powered = level.hasNeighborSignal(worldPosition);
+            if (powered == open) setOpen(!powered);
+        }
     }
 
     // ---- shock
@@ -178,6 +197,16 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
                 level.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, open ? 0.5F : 0.7F);
                 player.displayClientMessage(Component.translatable(open ? "message.trtr.switch_open" : "message.trtr.switch_closed"), true);
             }
+            case RELAY -> {
+                if (player.isShiftKeyDown()) {
+                    relayStep = (relayStep + 1) % RELAY_STEPS.length;
+                    setChanged();
+                }
+                player.displayClientMessage(Component.translatable("message.trtr.current_relay",
+                        number(RELAY_STEPS[relayStep]), number(amperes())), true);
+            }
+            case CONTACTOR -> player.displayClientMessage(Component.translatable(
+                    open ? "message.trtr.switch_open" : "message.trtr.switch_closed"), true);
             case FUSE -> player.displayClientMessage(open ? Component.translatable("message.trtr.fuse_blown")
                     : Component.translatable("message.trtr.fuse_ok", number(amperes()), number(Conductors.FUSE_AMPERES)), true);
             case AMMETER -> player.displayClientMessage(Component.translatable("message.trtr.ammeter", number(amperes())), true);
@@ -201,6 +230,22 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         };
     }
 
+    /** 继电器：过了设定档就输出满格红石。 */
+    @Override
+    public int signal() {
+        return kind() == Kind.RELAY && tripped ? 15 : 0;
+    }
+
+    /** 接触器要立刻跟上红石：邻居变了就看一眼信号。 */
+    @Override
+    public void neighbourChanged() {
+        super.neighbourChanged();
+        if (kind() == Kind.CONTACTOR && level != null && !level.isClientSide()) {
+            boolean powered = level.hasNeighborSignal(worldPosition);
+            if (powered == open) setOpen(!powered);
+        }
+    }
+
     // ---- persistence; the metal travels with the item
 
     @Override
@@ -210,6 +255,8 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         composition.amounts().forEach(metal::putDouble);
         tag.put("metal", metal);
         tag.putBoolean("open", open);
+        tag.putInt("relay_step", relayStep);
+        tag.putBoolean("tripped", tripped);
     }
 
     @Override
@@ -221,6 +268,8 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         composition = new Composition(amounts);
         relative = Conductors.relativeResistance(composition.toMixture());
         open = tag.getBoolean("open");
+        relayStep = Math.min(RELAY_STEPS.length - 1, Math.max(0, tag.getInt("relay_step")));
+        tripped = tag.getBoolean("tripped");
     }
 
     // The client needs the metal to colour the wire.

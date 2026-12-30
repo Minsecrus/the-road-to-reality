@@ -38,6 +38,15 @@ public final class MechanicalPower {
     public static final double HOIST_WATTS_PER_STAGE = 300;
     public static final int HOIST_STAGE_BLOCKS = 10;
     public static final double HOIST_SECONDS = 2;
+    /** 带式输送机（docs/018）：每 16 格一段 100 W，每秒 1 件。 */
+    public static final double CONVEYOR_WATTS_PER_STAGE = 100;
+    public static final int CONVEYOR_STAGE_BLOCKS = 16;
+    public static final double CONVEYOR_SECONDS = 1;
+
+    /** 输送机走 lengthBlocks 格要的功率。 */
+    public static double conveyor(int lengthBlocks) {
+        return CONVEYOR_WATTS_PER_STAGE * Math.max(1, (lengthBlocks + CONVEYOR_STAGE_BLOCKS - 1) / CONVEYOR_STAGE_BLOCKS);
+    }
 
     // —— 人与牲畜 ——
     /** 摇一秒曲柄消耗的饥饿（疲劳值）。手拉风箱一次 0.1，约 5 秒一次；曲柄是持续出力。 */

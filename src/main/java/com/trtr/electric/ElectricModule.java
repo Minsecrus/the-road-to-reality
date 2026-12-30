@@ -90,6 +90,9 @@ public final class ElectricModule {
     public static final DeferredBlock<ElectricBlock> FUSE_BOX = interrupter("fuse_box", ConductorBlockEntity.Kind.FUSE, SWITCH_SHAPE);
     public static final DeferredBlock<ElectricBlock> AMMETER = conductor("ammeter", ConductorBlockEntity.Kind.AMMETER, METER_SHAPE, false);
     public static final DeferredBlock<ElectricBlock> VOLTMETER = conductor("voltmeter", ConductorBlockEntity.Kind.VOLTMETER, METER_SHAPE, false);
+    /** 电流继电器与接触器（docs/018 自动化）。 */
+    public static final DeferredBlock<ElectricBlock> CURRENT_RELAY = conductor("current_relay", ConductorBlockEntity.Kind.RELAY, METER_SHAPE, false);
+    public static final DeferredBlock<ElectricBlock> CONTACTOR = interrupter("contactor", ConductorBlockEntity.Kind.CONTACTOR, SWITCH_SHAPE);
 
     // —— 电源 ——
     public static final DeferredBlock<ElectricBlock> VOLTAIC_PILE = electric("voltaic_pile", BatteryBlockEntity.Kind.PILE, PILE_SHAPE, BatteryBlockEntity::new);
@@ -125,7 +128,8 @@ public final class ElectricModule {
 
     // —— 方块实体 ——
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConductorBlockEntity>> CONDUCTOR_ENTITY =
-            entity("electric_conductor", ConductorBlockEntity::new, OVERHEAD_WIRE, BUSBAR, KNIFE_SWITCH, FUSE_BOX, AMMETER, VOLTMETER);
+            entity("electric_conductor", ConductorBlockEntity::new, OVERHEAD_WIRE, BUSBAR, KNIFE_SWITCH, FUSE_BOX, AMMETER, VOLTMETER,
+                    CURRENT_RELAY, CONTACTOR);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBlockEntity>> BATTERY_ENTITY =
             entity("electric_battery", BatteryBlockEntity::new, VOLTAIC_PILE, DANIELL_CELL, LEAD_ACID_BATTERY);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DynamoBlockEntity>> DYNAMO_ENTITY =

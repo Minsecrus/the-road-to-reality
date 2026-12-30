@@ -81,6 +81,13 @@ public final class FluidModule {
             () -> new SensorBlock(properties(Material.GLASS), SensorBlock.Kind.HYDROMETER));
     public static final DeferredBlock<SensorBlock> PRESSURE_SWITCH = withItem("pressure_switch",
             () -> new SensorBlock(properties(Material.IRON), SensorBlock.Kind.PRESSURE));
+    /** 测温塞与料位探杆（docs/018 自动化）。 */
+    public static final DeferredBlock<SensorBlock> THERMO_PLUG = withItem("thermo_plug",
+            () -> new ThermoPlugBlock(properties(Material.GLAZED)));
+    public static final DeferredBlock<SensorBlock> STOCK_ROD = withItem("stock_rod",
+            () -> new SensorBlock(properties(Material.IRON), SensorBlock.Kind.STOCK));
+    /** 给料机（docs/018 自动化执行器）。 */
+    public static final DeferredBlock<FeederBlock> FEEDER = withItem("feeder", () -> new FeederBlock(properties(Material.IRON)));
 
     public static final DeferredItem<Item> FILTER_CLOTH = com.trtr.life.LifeModule.FILTER_CLOTH;
     /** 晶体、滤饼、烟道灰：成分随批次，带成分组件。 */
@@ -99,6 +106,8 @@ public final class FluidModule {
             TRTRBlockEntities.TYPES.register("flue", () -> BlockEntityType.Builder.of(FlueBlockEntity::new, FLUE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GasHolderBlockEntity>> GAS_HOLDER_ENTITY =
             TRTRBlockEntities.TYPES.register("gas_holder", () -> BlockEntityType.Builder.of(GasHolderBlockEntity::new, GAS_HOLDER.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FeederBlock.Entity>> FEEDER_ENTITY =
+            TRTRBlockEntities.TYPES.register("feeder", () -> BlockEntityType.Builder.of(FeederBlock.Entity::new, FEEDER.get()).build(null));
 
     /** 釉陶罐要烧到这个温度釉才熔（灰釉）。 */
     public static final double GLAZE_K = 1250;

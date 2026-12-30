@@ -181,6 +181,12 @@
     "trtr:ashlar",
     "trtr:stone_slab_road",
     "trtr:well",
-    "trtr:air_liquefier"
+    "trtr:air_liquefier",
+    "trtr:conveyor_belt",
+    "trtr:thermo_plug",
+    "trtr:stock_rod",
+    "trtr:current_relay",
+    "trtr:contactor",
+    "trtr:feeder"
   ]
 }

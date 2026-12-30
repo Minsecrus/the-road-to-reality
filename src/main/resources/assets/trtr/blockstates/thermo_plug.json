@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/thermo_plug"
+    },
+    "facing=east": {
+      "model": "trtr:block/thermo_plug",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/thermo_plug",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/thermo_plug",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "trtr:block/thermo_plug"
+    },
+    "facing=down": {
+      "model": "trtr:block/thermo_plug"
+    }
+  }
+}

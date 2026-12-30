@@ -211,6 +211,10 @@ public final class IronworksModule {
     public static final DeferredItem<Item> STEEL_RAIL = item("steel_rail");
     public static final DeferredBlock<MachineBlock> ROLLING_MILL = block("rolling_mill",
             () -> new FacingMachineBlock(iron(), Outlines.ROLLING_MILL, true, RollingMillBlockEntity::new));
+    /** 带式输送机（docs/018 负载表）：每 16 格 100 W、每秒 1 件。 */
+    public static final DeferredBlock<MachineBlock> CONVEYOR_BELT = block("conveyor_belt",
+            () -> new MachineBlock(iron(), net.minecraft.world.level.block.Block.box(0, 0, 0, 16, 8, 16),
+                    ConveyorBlockEntity::new));
 
     // ---- steam
     public static final DeferredItem<Item> SAFETY_VALVE = item("safety_valve");
@@ -282,6 +286,8 @@ public final class IronworksModule {
             entity("open_hearth", OpenHearthBlockEntity::new, OPEN_HEARTH);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RollingMillBlockEntity>> ROLLING_MILL_ENTITY =
             entity("rolling_mill", RollingMillBlockEntity::new, ROLLING_MILL);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConveyorBlockEntity>> CONVEYOR_ENTITY =
+            entity("conveyor_belt", ConveyorBlockEntity::new, CONVEYOR_BELT);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BoilerBlockEntity>> BOILER_ENTITY =
             entity("ironworks_boiler", BoilerBlockEntity::new, COPPER_BOILER, IRON_BOILER, STEEL_BOILER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SteamEngineBlockEntity>> STEAM_ENGINE_ENTITY =

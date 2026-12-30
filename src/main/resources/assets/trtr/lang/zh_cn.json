@@ -2426,5 +2426,21 @@
   "reaction.trtr.carborundum": "砂和焦炭烧成了碳化硅",
   "block.trtr.air_liquefier": "液态空气分馏机",
   "tooltip.trtr.air_liquefier": "接轴（15 kW）：氧从正面、氮从背面沿气管走",
-  "message.trtr.air_liquefier": "已分出氧 %s mol · 氮 %s mol"
+  "message.trtr.air_liquefier": "已分出氧 %s mol · 氮 %s mol",
+  "block.trtr.conveyor_belt": "带式输送机",
+  "tooltip.trtr.conveyor_belt": "接轴：每 16 格 100 W，每秒 1 件；同向相连成一条线，从背后的容器取料送到线头前的容器",
+  "message.trtr.conveyor_status": "线长 %s 格，需 %s W · 已送 %s 件",
+  "block.trtr.thermo_plug": "测温塞",
+  "tooltip.trtr.thermo_plug": "贴在炉窑上：炉温过了设定档输出红石 15；潜行空手右键换档",
+  "message.trtr.thermo_plug": "设定 %s K · 读到 %s K",
+  "block.trtr.stock_rod": "料位探杆",
+  "tooltip.trtr.stock_rod": "贴在料仓或箱子上：按装满的程度输出红石 0～15",
+  "block.trtr.current_relay": "电流继电器",
+  "tooltip.trtr.current_relay": "接进电路：本段电流超过设定档输出红石 15；潜行空手右键换档（10/30/60/100/300/600 A）",
+  "message.trtr.current_relay": "设定 %s A · 流过 %s A",
+  "block.trtr.contactor": "接触器",
+  "tooltip.trtr.contactor": "接进电路：有红石信号合闸，没有就断开",
+  "block.trtr.feeder": "给料机",
+  "tooltip.trtr.feeder": "红石上升沿往面前的设备投一件装在里面的料",
+  "message.trtr.feeder": "装着 %s"
 }
