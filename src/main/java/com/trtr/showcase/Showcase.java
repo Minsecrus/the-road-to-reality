@@ -679,11 +679,27 @@ public final class Showcase {
                     lines.add(where + "gas " + amounts(holder.gas()));
                     continue;
                 }
+                if (level.getBlockEntity(pos) instanceof com.trtr.electric.ElectricFurnaceBlockEntity furnace) {
+                    lines.add(where + "in the furnace " + amounts(furnace.furnace().contents()) + "; charge " + furnace.inputs() + "; done " + furnace.outputs());
+                    continue;
+                }
+                if (level.getBlockEntity(pos) instanceof com.trtr.fluid.VesselBlockEntity vessel) {
+                    lines.add(where + "dissolved " + amounts(vessel.solution().solutes()) + "; suspended " + amounts(vessel.solution().suspended())
+                            + "; on the bottom " + amounts(vessel.sediment()));
+                    continue;
+                }
                 if (!(level.getBlockEntity(pos) instanceof net.minecraft.world.Container container)) continue;
                 Map<String, Integer> held = new TreeMap<>();
                 for (int slot = 0; slot < container.getContainerSize(); slot++) {
                     ItemStack stack = container.getItem(slot);
-                    if (!stack.isEmpty()) held.merge(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(), stack.getCount(), Integer::sum);
+                    if (stack.isEmpty()) continue;
+                    String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+                    // Crystals and metal buttons are one item each whatever they are made of: name the main substance.
+                    if (name.equals("crystals") || name.equals("metal_button")) {
+                        name += " of " + com.trtr.component.Compositions.of(stack).asMap().entrySet().stream().max(Map.Entry.comparingByValue())
+                                .map(entry -> entry.getKey().id()).orElse("nothing");
+                    }
+                    held.merge(name, stack.getCount(), Integer::sum);
                 }
                 lines.add(where + (held.isEmpty() ? "empty" : held.toString()));
             }

@@ -103,41 +103,6 @@ final class LateRigs {
             rig.supply("minecraft:charcoal", 16);
             rig.supply("minecraft:torch", 4);
         });
-        add(Hall.CHEMWORKS, "leblanc_and_solvay", 12, 5, rig -> {
-            // Leblanc: salt and acid to salt cake in a retort, black ash from the kiln, leached and boiled down.
-            rig.campfire(0, 0, 1);
-            rig.vessel(0, 1, 1, "retort", Solution.of(400, FluidSubstances.SULFURIC_ACID, 2));
-            rig.set(1, 1, 1, "gas_pipe");
-            rig.set(2, 0, 1, "absorption_tower");
-            rig.set(2, 1, 1, "absorption_tower");
-            rig.liquid(2, 1, 1, Solution.water(400));
-            rig.set(3, 0, 1, "kiln");
-            rig.vessel(4, 0, 1, "leaching_tank", Solution.water(1000));
-            rig.campfire(5, 0, 1);
-            rig.vessel(5, 1, 1, "evaporating_pan", null);
-            // Solvay: kiln gas into the carbonating tower charged with ammoniacal brine; the still brings the ammonia back.
-            rig.set(7, 0, 1, "kiln_hearth");
-            rig.ring(7, 0, 1, 3, rig.s("minecraft:bricks"));
-            rig.set(8, 4, 1, "gas_pipe");
-            rig.set(9, 4, 1, "gas_pipe");
-            rig.fill(9, 0, 1, 9, 2, 1, "minecraft:stone_bricks");
-            rig.set(9, 3, 1, "carbonating_tower");
-            rig.campfire(11, 0, 1);
-            rig.vessel(11, 1, 1, "retort", null);
-            rig.set(11, 2, 1, "gas_holder");
-            rig.chain(0, 3, "salt", "salt_cake", "black_ash_charge", "black_ash", "soda_ash", "caustic_soda", "bleaching_powder");
-            rig.supply("salt", 32);
-            rig.supply("limestone", 32);
-            rig.supply("minecraft:charcoal", 32);
-            rig.supply("black_ash_charge", 8);
-            for (int i = 0; i < 2; i++) {
-                ItemStack ammonia = rig.stack("wooden_bucket");
-                com.trtr.fluid.FluidItems.setContent(ammonia, Solution.of(1000, FluidSubstances.AMMONIA, 5));
-                rig.supply(ammonia);
-            }
-            rig.supply("wooden_bucket", 2);
-            rig.supply("minecraft:torch", 4);
-        });
         add(Hall.CHEMWORKS, "cement_works", 12, 7, rig -> {
             rig.wheel(1, 1, 2);
             rig.set(1, 0, 2, "wooden_shaft[axis=z]");
@@ -163,16 +128,12 @@ final class LateRigs {
             rig.supply("minecraft:charcoal", 16);
             rig.supply("minecraft:torch", 4);
         });
-        add(Hall.CHEMWORKS, "nitre_and_chlorine", 9, 3, rig -> {
+        add(Hall.CHEMWORKS, "nitre_bed", 9, 3, rig -> {
             rig.set(1, 0, 1, "nitre_bed");
             rig.use(1, 0, 1, rig.stack("manure", 2), UP);
             rig.use(1, 0, 1, rig.stack("manure", 2), UP);
             rig.use(1, 0, 1, rig.stack("slaked_lime"), UP);
             rig.use(1, 0, 1, rig.stack("wood_ash"), UP);
-            rig.set(3, 0, 1, "deacon_reactor");
-            rig.set(4, 0, 1, "gas_pipe");
-            rig.set(5, 0, 1, "bleach_chamber");
-            rig.use(5, 0, 1, rig.stack("slaked_lime", 4), UP);
             rig.chain(2, 2, "nitre_dirt", "saltpeter", "sulfur", "minecraft:charcoal", "black_powder", "assay_reagent");
             rig.supply("manure", 16);
             rig.supply("slaked_lime", 16);
@@ -352,30 +313,6 @@ final class LateRigs {
             rig.supply("platinum_gauze", 1);
             rig.supply("minecraft:water_bucket", 1);
             rig.supply("minecraft:torch", 4);
-        });
-        add(Hall.SYNTHESIS, "aluminium_line", 12, 4, rig -> {
-            base(rig, 1, 1);
-            rig.campfire(1, 1, 1);
-            rig.set(1, 2, 1, "bayer_digester[facing=east]");
-            rig.vessel(2, 1, 1, "stoneware_vat", null);
-            base(rig, 2, 1);
-            rig.set(2, 2, 1, "filter_rack");
-            rig.use(2, 2, 1, rig.stack("filter_cloth"), UP);
-            rig.use(1, 2, 1, chunk(OreType.BAUXITE), UP);
-            rig.set(4, 0, 1, "rotary_kiln[facing=east]");
-            rig.set(6, 0, 1, "tube_furnace[facing=east]");
-            rig.campfire(8, 0, 1);
-            rig.set(8, 1, 1, "lead_retort[facing=east]");
-            rig.set(9, 1, 1, "lead_scrubber[facing=east]");
-            base(rig, 9, 1);
-            rig.chain(1, 3, chunk(OreType.BAUXITE), rig.solid(ElectricSubstances.ALUMINA, 3), chunk(OreType.FLUORITE),
-                    rig.solid(ElectricSubstances.CRYOLITE, 3), rig.stack("green_anode"), rig.stack("carbon_anode"),
-                    rig.solid(ElectricSubstances.ALUMINUM, 10));
-            rig.supply(chunk(OreType.BAUXITE).copyWithCount(16));
-            rig.supply(chunk(OreType.FLUORITE).copyWithCount(8));
-            rig.supply("caustic_soda", 16);
-            rig.supply("filter_cloth", 4);
-            rig.supply("minecraft:water_bucket", 1);
         });
         add(Hall.SYNTHESIS, "thermite_and_ladle", 8, 3, rig -> {
             rig.set(1, 0, 1, "steel_ladle[facing=east]");

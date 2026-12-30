@@ -15,6 +15,7 @@ public final class Rigs {
         LateRigs.register();
         NewRigs.register();
         FinalRigs.register();
+        WorksRigs.register();
     }
 
     static void add(Hall hall, String name, int width, int deep, Rig.Recipe recipe) {

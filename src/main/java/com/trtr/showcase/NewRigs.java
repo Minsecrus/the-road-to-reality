@@ -5,10 +5,7 @@ import static net.minecraft.core.Direction.NORTH;
 import static net.minecraft.core.Direction.UP;
 
 import com.trtr.TRTRItems;
-import com.trtr.chem.FluidSubstances;
-import com.trtr.chem.LateChemSubstances;
 import com.trtr.chem.Solution;
-import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.dressing.Grains;
 import com.trtr.geology.GeoOres;
@@ -338,8 +335,8 @@ final class NewRigs {
             rig.supply("crock", 2);
         });
 
-        // ---- chemical works: liquid air, carborundum, the barium chain
-        add(Hall.CHEMWORKS, "liquid_air", 13, 7, rig -> {
+        // ---- chemical works: liquid air
+        add(Hall.CHEMWORKS, "liquid_air", 11, 4, rig -> {
             // A water turbine under a four-block penstock (25 kW) drives the liquefier (15 kW): a water wheel's 1.6 kW is
             // below the 30 % at which a machine stalls. Oxygen goes into the holder in front, the nitrogen is let go.
             rig.turbine(2, 1, 4);
@@ -347,15 +344,6 @@ final class NewRigs {
             rig.set(2, 0, 3, "gearbox");
             rig.set(3, 0, 3, "air_liquefier[facing=east]");
             rig.set(4, 0, 3, "gas_holder");
-            rig.chain(6, 3, rig.solid(TRTRSubstances.SILICA, 5), rig.stack("coke"), rig.solid(LateChemSubstances.SILICON_CARBIDE, 5));
-            rig.chain(6, 5, chunk(OreType.BARITE), rig.solid(LateChemSubstances.BARIUM_SULFIDE, 2), rig.solid(LateChemSubstances.BARIUM_CARBONATE, 2),
-                    rig.solid(LateChemSubstances.BARIUM_OXIDE, 2), rig.solid(LateChemSubstances.BARIUM_PEROXIDE, 2));
-            rig.vessel(11, 0, 5, "glazed_jar", Solution.of(200, FluidSubstances.SULFURIC_ACID, 0.3));
-            rig.supply(chunk(OreType.BARITE).copyWithCount(16));
-            rig.supply(rig.solid(LateChemSubstances.BARIUM_PEROXIDE, 2).copyWithCount(4));
-            rig.supply("soda_ash", 8);
-            rig.supply("minecraft:sand", 32);
-            rig.supply("coke", 32);
         });
     }
 
