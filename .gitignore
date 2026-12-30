@@ -32,3 +32,4 @@ wiki/.vitepress/cache/
 wiki/.vitepress/dist/
 wiki/.vitepress/data/
 wiki/public/i/
+logs/
