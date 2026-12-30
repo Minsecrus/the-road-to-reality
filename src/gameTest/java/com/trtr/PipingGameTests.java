@@ -771,6 +771,102 @@ public class PipingGameTests {
         helper.succeed();
     }
 
+    /**
+     * 从木炭、水、空气到氨，没有预装的气：发生炉 → 变换炉 → 两座加了熟石灰的碱液塔 → 地下的管子 → 三只氢柜；空气分馏机 → 一只氮柜；
+     * 四只都满了一起放空，贴着它们的管子在另一头通到压缩机。三轮：气里没有一氧化碳，塔里还是三比一，第一轮以后每轮出六七十 mol 以上的氨。
+     */
+    @GameTest(template = PLANT, timeoutTicks = 400)
+    public static void ammoniaWorksRunsOnCharcoalWaterAndAir(GameTestHelper helper) {
+        var facing = net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING;
+        BlockPos producerPos = new BlockPos(1, 3, 3);
+        BlockPos shiftPos = new BlockPos(2, 3, 3);
+        List<BlockPos> towers = List.of(new BlockPos(3, 3, 3), new BlockPos(4, 3, 3));
+        List<BlockPos> hydrogen = List.of(new BlockPos(6, 3, 3), new BlockPos(7, 3, 3), new BlockPos(8, 3, 3));
+        BlockPos nitrogenPos = new BlockPos(9, 3, 3);
+        BlockPos converterPos = new BlockPos(6, 3, 6);
+        line(helper, FluidModule.CHIMNEY.get(), producerPos.above(), producerPos.above(2), producerPos.above(3));
+        line(helper, Blocks.CAMPFIRE, shiftPos.below(), converterPos.below());
+        line(helper, FluidModule.GAS_PIPE.get(), new BlockPos(5, 3, 3), new BlockPos(5, 2, 3), new BlockPos(6, 2, 3), new BlockPos(7, 2, 3),
+                new BlockPos(8, 2, 3), new BlockPos(6, 3, 4), new BlockPos(7, 3, 4), new BlockPos(8, 3, 4), new BlockPos(9, 3, 4));
+        helper.setBlock(producerPos, com.trtr.synthesis.SynthesisModule.GAS_PRODUCER.get().defaultBlockState().setValue(facing, Direction.EAST));
+        helper.setBlock(shiftPos, com.trtr.synthesis.SynthesisModule.SHIFT_CONVERTER.get().defaultBlockState().setValue(facing, Direction.EAST));
+        com.trtr.synthesis.GasProducerBlockEntity producer = helper.getBlockEntity(producerPos);
+        com.trtr.synthesis.ShiftConverterBlockEntity shift = helper.getBlockEntity(shiftPos);
+        shift.install(new ItemStack(com.trtr.synthesis.SynthesisModule.SHIFT_CATALYST.get()));
+        for (BlockPos pos : towers) {
+            helper.setBlock(pos, com.trtr.synthesis.SynthesisModule.GAS_SCRUBBER.get().defaultBlockState().setValue(facing, Direction.EAST));
+            com.trtr.synthesis.ScrubberBlockEntity tower = helper.getBlockEntity(pos);
+            tower.fill(Solution.of(3000, FluidSubstances.SODIUM_HYDROXIDE, 20));
+            tower.addSolids(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CALCIUM_HYDROXIDE, 300));
+        }
+        List<BlockPos> holderCells = new java.util.ArrayList<>(hydrogen);
+        holderCells.add(nitrogenPos);
+        List<GasHolderBlockEntity> holders = new java.util.ArrayList<>();
+        for (BlockPos pos : holderCells) {
+            holders.add(put(helper, pos, FluidModule.GAS_HOLDER.get()));
+        }
+        helper.setBlock(nitrogenPos.east(), com.trtr.latechem.LateChemModule.AIR_LIQUEFIER.get().defaultBlockState()
+                .setValue(com.trtr.power.MachineBlock.FACING, Direction.EAST));
+        com.trtr.latechem.AirLiquefierBlockEntity liquefier = helper.getBlockEntity(nitrogenPos.east());
+        helper.setBlock(converterPos.north(), com.trtr.synthesis.SynthesisModule.GAS_COMPRESSOR.get().defaultBlockState()
+                .setValue(com.trtr.power.MachineBlock.FACING, Direction.SOUTH));
+        com.trtr.synthesis.CompressorBlockEntity compressor = helper.getBlockEntity(converterPos.north());
+        helper.setBlock(converterPos, com.trtr.synthesis.SynthesisModule.AMMONIA_CONVERTER.get().defaultBlockState().setValue(facing, Direction.SOUTH));
+        com.trtr.synthesis.AmmoniaConverterBlockEntity converter = helper.getBlockEntity(converterPos);
+        helper.setBlock(converterPos.south(), com.trtr.synthesis.SynthesisModule.AMMONIA_CONDENSER.get());
+        helper.assertTrue(converter.installCatalyst(new ItemStack(com.trtr.synthesis.SynthesisModule.IRON_CATALYST.get()))
+                && converter.installLiner(new ItemStack(com.trtr.synthesis.SynthesisModule.SOFT_IRON_LINER.get())), "Catalyst and liner fitted");
+
+        // 先把两座炉子烧热，再点发生炉
+        for (int i = 0; i < 180; i++) {
+            shift.stepSecond();
+            converter.stepSecond();
+        }
+        producer.charge(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON, 600));
+        helper.assertTrue(producer.ignite(), "The producer lights");
+        List<BlockPos> plant = new java.util.ArrayList<>(List.of(producerPos, shiftPos));
+        plant.addAll(towers);
+        plant.addAll(holderCells);
+        plant.add(converterPos);
+        Runnable second = () -> {
+            producer.addWater(4000);
+            shift.addWater(4000);
+            second(helper, plant);
+            liquefier.settled(FULL_POWER);
+            compressor.settled(FULL_POWER);
+        };
+        double afterFirst = 0;
+        for (int round = 1; round <= 3; round++) {
+            for (int i = 0; i < 600 && holders.stream().anyMatch(holder -> holder.gas().totalMoles() < 40 - 1e-6); i++) {
+                if (producer.temperatureK() < com.trtr.chem.SynthesisReactions.WATER_GAS_K && !producer.blowing()) {
+                    producer.pump();
+                }
+                second.run();
+            }
+            for (GasHolderBlockEntity holder : holders) {
+                near(helper, 40, holder.gas().totalMoles(), 1e-3, "Every holder fills, round " + round);
+                near(helper, 0, holder.gas().amountOf(TRTRSubstances.CARBON_MONOXIDE), 1e-9, "No carbon monoxide gets through");
+            }
+            holderCells.forEach(pos -> helper.setBlock(pos.above(), Blocks.REDSTONE_BLOCK));
+            for (int i = 0; i < 400 && holders.stream().anyMatch(holder -> holder.gas().totalMoles() > 1e-6); i++) {
+                second.run();
+            }
+            holderCells.forEach(pos -> helper.setBlock(pos.above(), Blocks.AIR));
+            if (round == 1) {
+                afterFirst = converter.ammoniaMade();
+            }
+        }
+        for (int i = 0; i < 120; i++) {
+            second.run();
+        }
+        near(helper, 480, compressor.delivered() + compressor.intake().totalMoles(), 1e-2, "All the make-up gas goes to the compressor");
+        double ratio = com.trtr.process.SynGas.hydrogenToNitrogen(converter.loop());
+        helper.assertTrue(ratio > 2.5 && ratio < 3.5, "The loop keeps three hydrogen to one nitrogen: " + ratio);
+        helper.assertTrue(converter.ammoniaMade() - afterFirst > 130, "Two more rounds of gas become ammonia: "
+                + afterFirst + " then " + converter.ammoniaMade());
+        helper.succeed();
+    }
+
     // —— 其余接了液口的设备 ——
 
     /** 一只高位水桶沿陶管给锅炉、变换炉、煤气发生炉上水：先灌满最低的，再轮到高处的；盐水它们不收。 */

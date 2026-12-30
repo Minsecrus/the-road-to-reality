@@ -126,7 +126,8 @@ public class SensorBlock extends Block {
 
     @Override
     protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
-        return state.getValue(POWER);
+        // 不给被测的方块自己信号：否则压力开关一贴上，储气柜有气就一直放气，永远装不满。
+        return direction == state.getValue(FACING).getOpposite() ? 0 : state.getValue(POWER);
     }
 
     @Override

@@ -2,6 +2,7 @@ package com.trtr.fluid;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -155,6 +156,10 @@ public final class Atmosphere {
         Mixture rest = gas;
         int chimney = 0;
         boolean plumbed = false;
+        // 走到头还有剩的，就退回最近的岔口走另一边；都走完了，剩下的从第一个到头的地方出去。
+        Deque<BlockPos> trail = new ArrayDeque<>();
+        BlockPos end = null;
+        boolean closed = false;
         for (int i = 0; i < MAX_CONDUIT; i++) {
             plumbed = false;
             BlockState state = level.getBlockState(current);
@@ -175,6 +180,9 @@ public final class Atmosphere {
                         vessel.acceptGas(rest);
                         return none;
                     }
+                    if (entity instanceof GasHolderBlockEntity discharging && discharging.isDischarging()) {
+                        plumbed = true; // 同一根管上一起放气的储气柜：不收气，但管口是封着的
+                    }
                     if (entity instanceof GasHolderBlockEntity holder && !holder.isDischarging()) {
                         visited.add(side);
                         plumbed = true;
@@ -193,30 +201,55 @@ public final class Atmosphere {
                     }
                 }
             }
-            BlockPos next = null;
-            BlockPos up = current.above();
-            if (!visited.contains(up) && (level.getBlockState(up).is(CHIMNEY) || isDuct(level.getBlockState(up)))) {
-                next = up;
-            } else if (!inChimney) {
-                for (Direction direction : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.DOWN}) {
-                    BlockPos side = current.relative(direction);
-                    if (!visited.contains(side) && isDuct(level.getBlockState(side))) {
-                        next = side;
-                        break;
-                    }
+            BlockPos next = nextDuct(level, current, inChimney, visited);
+            if (next == null) {
+                if (inChimney || end == null) {
+                    end = current;
+                    closed = plumbed && !inChimney;
+                }
+                if (inChimney) {
+                    break;
+                }
+                while (next == null && !trail.isEmpty()) {
+                    current = trail.pop();
+                    next = nextDuct(level, current, false, visited);
+                }
+                if (next == null) {
+                    break;
                 }
             }
-            if (next == null) {
-                break;
+            if (!level.getBlockState(current).is(CHIMNEY)) {
+                trail.push(current);
             }
             visited.add(next);
             current = next;
         }
-        if (keepIfPlumbed && plumbed) {
+        if (end == null) {
+            end = current;
+            closed = plumbed;
+        }
+        if (keepIfPlumbed && closed) {
             return rest;
         }
-        emit(level, level.getBlockState(current).is(CHIMNEY) ? current.above() : exitOf(level, current), rest, chimney);
+        emit(level, level.getBlockState(end).is(CHIMNEY) ? end.above() : exitOf(level, end), rest, chimney);
         return none;
+    }
+
+    /** 气路的下一段：先往上（烟囱、气路），再往四周，最后往下；都走过了返回 null。烟囱里只往上。 */
+    private static BlockPos nextDuct(ServerLevel level, BlockPos current, boolean inChimney, Set<BlockPos> visited) {
+        BlockPos up = current.above();
+        if (!visited.contains(up) && (level.getBlockState(up).is(CHIMNEY) || isDuct(level.getBlockState(up)))) {
+            return up;
+        }
+        if (!inChimney) {
+            for (Direction direction : new Direction[] {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST, Direction.DOWN}) {
+                BlockPos side = current.relative(direction);
+                if (!visited.contains(side) && isDuct(level.getBlockState(side))) {
+                    return side;
+                }
+            }
+        }
+        return null;
     }
 
     private static boolean isDuct(BlockState state) {

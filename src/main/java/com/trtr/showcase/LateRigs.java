@@ -274,46 +274,6 @@ final class LateRigs {
         });
 
         // ---- synthesis, aluminium, alloy steel
-        add(Hall.SYNTHESIS, "ammonia_loop", 16, 6, rig -> {
-            for (int x = 1; x <= 12; x++) base(rig, x, 1);
-            // A water turbine (25 kW) for the compressor's 15 kW.
-            rig.turbine(6, 3, 4);
-            // (The gas train that makes the hydrogen is its own rig beside this one, "water_gas".)
-            // Make-up gas (three parts hydrogen, one nitrogen) waits in four holders round a short main in front of the
-            // compressor, each beside a redstone block and so letting its gas out: 240 mol in all
-            // (the converter wants 150). The main does not touch the scrubber of the gas train: gas would run back into it.
-            rig.set(5, 1, 1, "gas_pipe");
-            rig.set(5, 2, 1, "gas_pipe");
-            int[][] holders = {{5, 1, 0}, {5, 1, 2}, {4, 2, 1}, {5, 3, 1}, {5, 2, 0}, {5, 2, 2}};
-            int[][] signals = {{5, 0, 0}, {5, 0, 2}, {4, 3, 1}, {5, 4, 1}, {5, 3, 0}, {5, 3, 2}};
-            for (int index = 0; index < holders.length; index++) {
-                int[] d = holders[index];
-                rig.set(signals[index][0], signals[index][1], signals[index][2], "minecraft:redstone_block");
-                rig.set(d[0], d[1], d[2], "gas_holder");
-                if (rig.stage.level.getBlockEntity(rig.p(d[0], d[1], d[2])) instanceof com.trtr.fluid.GasHolderBlockEntity holder) {
-                    holder.accept(com.trtr.chem.Mixture.of(293, TRTRSubstances.HYDROGEN, 30).plus(FluidSubstances.NITROGEN, 10));
-                }
-            }
-            rig.set(6, 1, 1, "gas_compressor[facing=east]");
-            rig.set(6, 0, 2, "gearbox");
-            rig.set(6, 1, 2, "gearbox");
-            rig.campfire(7, 0, 1);
-            rig.set(7, 1, 1, "ammonia_converter[facing=east]");
-            rig.use(7, 1, 1, rig.stack("iron_catalyst"), UP);
-            rig.use(7, 1, 1, rig.stack("soft_iron_liner"), UP);
-            rig.set(8, 1, 1, "ammonia_condenser");
-            rig.set(9, 1, 1, "lead_scrubber[facing=east]");
-            rig.liquid0(9, 1, 1);
-            rig.set(11, 1, 1, "ammonia_burner[facing=east]");
-            rig.use(11, 1, 1, rig.stack("platinum_gauze"), UP);
-            rig.set(12, 1, 1, "stoneware_scrubber");
-            rig.chain(8, 5, "raw_iron_catalyst", "iron_catalyst", "shift_catalyst", "soft_iron_liner", "platinum_gauze", "ammonium_nitrate");
-            rig.supply("iron_catalyst", 2);
-            rig.supply("soft_iron_liner", 2);
-            rig.supply("platinum_gauze", 1);
-            rig.supply("minecraft:water_bucket", 1);
-            rig.supply("minecraft:torch", 4);
-        });
         add(Hall.SYNTHESIS, "thermite_and_ladle", 8, 3, rig -> {
             rig.set(1, 0, 1, "steel_ladle[facing=east]");
             rig.set(1, 1, 1, "thermite_pot[facing=east]");
