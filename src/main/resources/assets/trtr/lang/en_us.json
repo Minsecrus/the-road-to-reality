@@ -3287,5 +3287,9 @@
   "showcase.trtr.rig.vanadium_line.hint": "The millstone grinds converter slag; the powder mixed with soda by hand is roasted, the clinker drops into the leaching tank, the liquor meets ammonium sulfate in the vat, the precipitate settles in the next tank and the pump returns the liquor; a second kiln fires it to vanadium pentoxide into the chest. Pentoxide, potash and diatomite make the catalyst",
   "item.trtr.back_basket": "Back Basket",
   "key.trtr.back_basket": "Open Worn Back Basket",
-  "tooltip.trtr.back_basket": "Use to open, sneak-use to put it on. When your pockets are full, pickups go into it; you walk a tenth slower"
+  "tooltip.trtr.back_basket": "Use to open, sneak-use to put it on. When your pockets are full, pickups go into it; you walk a tenth slower",
+  "item.trtr.ox_cart": "Ox Cart",
+  "entity.trtr.ox_cart": "Ox Cart",
+  "tooltip.trtr.ox_cart": "Lead a cow or a horse up and use the cart to hitch it; ride it and it goes where you look, much faster on a road. Sneak-use for the load, use a lead to unhitch",
+  "message.trtr.cart_no_animal": "Nothing hitched: lead a cow or a horse here and use the cart"
 }

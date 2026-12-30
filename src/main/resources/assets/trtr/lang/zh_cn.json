@@ -3287,5 +3287,9 @@
   "showcase.trtr.rig.vanadium_line.hint": "石磨把转炉倒出的钒渣磨成粉；粉配纯碱（手工）入窑焙烧，熟料掉进浸出槽，液体进加了硫酸铵的陶缸，沉淀在下一只池子沉底，泵把液体送回；沉淀入窑烧成五氧化二钒进箱子。五氧化二钒加钾碱和硅藻土合成钒触媒",
   "item.trtr.back_basket": "背篓",
   "key.trtr.back_basket": "打开背着的背篓",
-  "tooltip.trtr.back_basket": "右键打开，潜行右键背上。背包满了，捡的东西落进背篓；背着走慢一成"
+  "tooltip.trtr.back_basket": "右键打开，潜行右键背上。背包满了，捡的东西落进背篓；背着走慢一成",
+  "item.trtr.ox_cart": "牛车",
+  "entity.trtr.ox_cart": "牛车",
+  "tooltip.trtr.ox_cart": "牵着牛或马右键车套上；坐上去朝哪看就往哪走，在路上快得多。潜行右键装卸，手拿拴绳右键解套",
+  "message.trtr.cart_no_animal": "没有套牲口：牵一头牛或马来，右键车"
 }

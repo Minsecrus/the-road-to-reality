@@ -1,6 +1,7 @@
 package com.trtr.haulage.client;
 
 import com.trtr.TRTR;
+import com.trtr.haulage.HaulageModule;
 import com.trtr.haulage.HaulagePayloads;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -11,6 +12,7 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
@@ -31,6 +33,16 @@ public final class HaulageClient {
         while (OPEN_BASKET.consumeClick()) {
             if (minecraft.player != null && minecraft.screen == null) PacketDistributor.sendToServer(new HaulagePayloads.OpenBasket());
         }
+    }
+
+    @SubscribeEvent
+    public static void registerModels(ModelEvent.RegisterAdditional event) {
+        for (var part : BlockModels.ALL) event.register(part);
+    }
+
+    @SubscribeEvent
+    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerEntityRenderer(HaulageModule.OX_CART.get(), OxCartRenderer::new);
     }
 
     @SubscribeEvent

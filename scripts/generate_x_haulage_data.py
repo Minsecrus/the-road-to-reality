@@ -45,9 +45,63 @@ unlock('back_basket', 'wicker_basket')
 write('data/trtr/curios/entities/haulage.json', {'entities': ['minecraft:player'], 'slots': ['back']})
 tag('item', 'back', ['trtr:back_basket'], namespace='curios')
 
+# ---------------------------------------------------------------------------------------------------------
+# Ox cart: the axle is at z = 18, 12 texels up; the shafts run forward (north) along both sides of the animal.
+# Bed and wheel are two models (the wheels turn); the item shows both.
+# ---------------------------------------------------------------------------------------------------------
+def spoked_wheel(m, x, centre, radius):
+    """An iron-tyred wooden wheel in the plane x .. x + 2, centre = (z, y)."""
+    m.ring('x', centre, radius - 2.6, radius - 0.5, x, x + 2, OAK, count=16)
+    m.ring('x', centre, radius - 0.5, radius, x + 0.1, x + 1.9, IRON, count=16)
+    m.rays('x', centre, -0.6, 0.6, 1.6, radius - 2.4, x + 0.5, x + 1.5, PALE, count=8)
+    m.disc('x', centre, 4, x - 0.5, x + 2.5, f'{DARK}_round', Beam(DARK, 'x'))
+
+
+def cart_bed(m):
+    side = Boards('mech_oak_boards', 'z')
+    for z0, z1 in ((5, 18), (18, 31)):
+        m.box((-1, 13, z0), (7, 14, z1), side)
+        m.box((7, 13, z0), (17, 14, z1), side)
+        for x in (-1, 16):
+            m.box((x, 14, z0), (x + 1, 17.4, z1), Beam(OAK, 'z'))
+            m.box((x, 19, z0), (x + 1, 22, z1), Beam(OAK, 'z'))
+    for z in (5, 17.2, 29.6):
+        for x in (-1.6, 16.6):
+            m.box((x, 12, z), (x + 1, 23, z + 1.4), Beam(DARK, 'y'))
+    for z in (5, 30):
+        m.box((0, 14, z), (16, 19, z + 1), Boards('mech_oak_boards', 'x'))
+    m.box((0, 19, 5), (16, 20, 10), Boards('mech_oak_boards', 'x'))  # the driver's bench
+    for x in (0.5, 14):
+        m.beam((x, 11.4, -16), (x + 1.5, 12.9, 30), 'z', DARK)
+    m.beam((-4, 11, 17), (20, 13, 19), 'x', DARK)
+    m.box((2, 11.2, -4), (14, 12.6, -2.6), Beam(DARK, 'x'))
+    for x in (0.4, 13.9):
+        m.box((x, 11.2, -15), (x + 1.7, 13.1, -13.4), Band(IRON, 'z'))
+
+
+m = Shape('haulage_ox_cart', 'mech_oak_boards', cutout=True)
+cart_bed(m)
+m.save()
+m = Shape('haulage_cart_wheel', 'mech_oak_boards', cutout=True)
+spoked_wheel(m, 7, (8, 8), 12)
+m.save()
+m = Shape('haulage_ox_cart_item', 'mech_oak_boards', cutout=True)
+cart_bed(m)
+for x in (-4, 18):
+    spoked_wheel(m, x, (18, 12), 12)
+m.save()
+item_view('ox_cart', 'haulage_ox_cart_item', gui_scale=0.29, gui_shift=(-0.7, -1, 0), hand=0.25, ground=0.25)
+shaped('ox_cart', ['RPP', 'PPP', 'WSW'], {'R': 'rope', 'P': '#minecraft:planks', 'W': 'wheel_spoke', 'S': 'wooden_shaft'})
+unlock('ox_cart', 'wheel_spoke')
+
 lang({
     'item.trtr.back_basket': ('背篓', 'Back Basket'),
     'key.trtr.back_basket': ('打开背着的背篓', 'Open Worn Back Basket'),
     'tooltip.trtr.back_basket': ('右键打开，潜行右键背上。背包满了，捡的东西落进背篓；背着走慢一成',
                                  'Use to open, sneak-use to put it on. When your pockets are full, pickups go into it; you walk a tenth slower'),
+    'item.trtr.ox_cart': ('牛车', 'Ox Cart'),
+    'entity.trtr.ox_cart': ('牛车', 'Ox Cart'),
+    'tooltip.trtr.ox_cart': ('牵着牛或马右键车套上；坐上去朝哪看就往哪走，在路上快得多。潜行右键装卸，手拿拴绳右键解套',
+                             'Lead a cow or a horse up and use the cart to hitch it; ride it and it goes where you look, much faster on a road. Sneak-use for the load, use a lead to unhitch'),
+    'message.trtr.cart_no_animal': ('没有套牲口：牵一头牛或马来，右键车', 'Nothing hitched: lead a cow or a horse here and use the cart'),
 })
