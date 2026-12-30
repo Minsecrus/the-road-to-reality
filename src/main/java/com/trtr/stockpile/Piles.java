@@ -165,6 +165,8 @@ public final class Piles {
             BlockPos rest = other != null ? next : open(level, next) ? land(level, next) : null;
             if (rest == null) continue;
             int drop = pile.count() + (pos.getY() - rest.getY() - 1) * StockpileRules.CAPACITY + room(level, rest);
+            // 立在实地上的一格，旁边再深也留得住半格高的一堆；压在别的料上面的一直淌到坡缓为止
+            if (lower == null) drop = Math.min(drop, pile.count());
             if (drop > most) {
                 most = drop;
                 lowest = rest;

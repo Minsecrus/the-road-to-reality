@@ -244,7 +244,8 @@ public class PileBlock extends BaseEntityBlock {
         boolean turning = onPile && isShovel(held);
         InteractionHand other = event.getHand() == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
         boolean pouring = Piles.isBulk(held) && (onPile || event.getFace() == Direction.UP
-                && level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP) && level.getBlockState(pos.above()).canBeReplaced()
+                && level.getBlockState(pos).isFaceSturdy(level, pos, Direction.UP) && level.getBlockEntity(pos) == null
+                && level.getBlockState(pos.above()).canBeReplaced()
                 && (!(held.getItem() instanceof net.minecraft.world.item.BlockItem) || isShovel(player.getItemInHand(other))));
         if (!turning && !pouring) return;
         event.setCanceled(true);

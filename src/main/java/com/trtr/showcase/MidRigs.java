@@ -102,6 +102,34 @@ final class MidRigs {
             rig.supply("wheelbarrow", 1);
             rig.supply("minecraft:torch", 8);
         });
+        add(Hall.MINEWORKS, "stockyard", 12, 7, rig -> {
+            // Bulk goods on the ground in stone bays under a roof: coal kept shallow, quicklime, salt, malachite. At the end a
+            // chest runs through a hopper onto a heap of ore, and a hopper beneath draws it off again into another chest.
+            String[] goods = {"minecraft:coal", "quicklime", "salt", "malachite_chunk"};
+            for (int bay = 0; bay < goods.length; bay++) {
+                int x = 1 + 2 * bay;
+                rig.fill(x - 1, 0, 2, x - 1, 1, 4, "minecraft:stone_bricks");
+                rig.fill(x, 0, 4, x, 1, 4, "minecraft:stone_bricks");
+                for (int i = 0; i < 3; i++) com.trtr.stockpile.Piles.pour(rig.stage.level, rig.p(x, 0, 3), rig.stack(goods[bay], 64));
+            }
+            rig.fill(8, 0, 2, 8, 1, 4, "minecraft:stone_bricks");
+            for (int x = 0; x <= 8; x += 4) {
+                rig.fill(x, 2, 2, x, 2, 2, "timber_prop");
+                rig.fill(x, 2, 4, x, 2, 4, "timber_prop");
+            }
+            rig.fill(0, 3, 1, 8, 3, 5, "minecraft:spruce_slab[type=bottom]");
+            rig.set(10, 0, 3, "minecraft:chest");
+            rig.set(10, 1, 3, "minecraft:hopper[facing=down]");
+            com.trtr.stockpile.Piles.pour(rig.stage.level, rig.p(10, 2, 3), rig.stack("malachite_chunk", 64));
+            rig.set(10, 3, 3, "minecraft:hopper[facing=down]");
+            rig.set(10, 4, 3, "minecraft:chest");
+            if (rig.stage.level.getBlockEntity(rig.p(10, 4, 3)) instanceof net.minecraft.world.Container chest) {
+                for (int slot = 0; slot < 9; slot++) chest.setItem(slot, rig.stack("malachite_chunk", 64));
+            }
+            for (String name : goods) rig.supply(name, 64);
+            rig.supply("minecraft:iron_shovel", 1);
+        });
+
         hazard(Hall.MINEWORKS, "bad_air", 7, 5, rig -> {
             // A sealed pocket in a coal seam: firedamp seeps in; the bird and the lamp show it. Do not bring a torch.
             for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 6, 3, 4)) {

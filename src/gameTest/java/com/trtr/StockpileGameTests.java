@@ -29,7 +29,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class StockpileGameTests {
     private static int inPiles(GameTestHelper helper, Predicate<ItemStack> goods) {
         int total = 0;
-        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 7, 7, 7)) {
+        for (BlockPos pos : BlockPos.betweenClosed(-1, -1, -1, 9, 6, 9)) {
             if (helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof PileBlockEntity pile) total += pile.count(goods);
         }
         return total;
@@ -47,7 +47,7 @@ public class StockpileGameTests {
     public static void pileSlumpsAndConservesTheOrePouredThroughIt(GameTestHelper helper) {
         ItemStack ore = GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM);
         Predicate<ItemStack> same = stack -> ItemStack.isSameItemSameComponents(stack, ore);
-        BlockPos middle = new BlockPos(3, 4, 3);
+        BlockPos middle = new BlockPos(3, 2, 3);
         helper.setBlock(middle.below(2), Blocks.CHEST);
         helper.setBlock(middle.below(), Blocks.HOPPER);
         int poured = Piles.pour(helper.getLevel(), helper.absolutePos(middle), ore.copyWithCount(64));
@@ -59,10 +59,11 @@ public class StockpileGameTests {
             int stored = inBox(helper, middle.below(2)) + inBox(helper, middle.below()) + inBox(helper, middle.above());
             int lying = inPiles(helper, same);
             helper.assertTrue(stored + lying == 320, "Lost or made ore: " + stored + " boxed, " + lying + " lying");
-            helper.assertTrue(inBox(helper, middle.below(2)) > 20, "Drawn off underneath");
+            helper.assertTrue(inBox(helper, middle.below(2)) > 20, "Drawn off underneath: " + inBox(helper, middle.below(2))
+                    + " + " + inBox(helper, middle.below()) + ", above " + inBox(helper, middle.above()));
             int heaps = 0;
             BlockEntity any = null;
-            for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 7, 7, 7)) {
+            for (BlockPos pos : BlockPos.betweenClosed(-1, -1, -1, 9, 6, 9)) {
                 if (helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof PileBlockEntity pile) {
                     heaps++;
                     any = pile;
@@ -81,11 +82,11 @@ public class StockpileGameTests {
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void wetGoodsSpoilAndDeepCoalCatchesFire(GameTestHelper helper) {
         var level = helper.getLevel();
-        BlockPos[] wet = {new BlockPos(1, 2, 1), new BlockPos(1, 2, 3)};
-        BlockPos dry = new BlockPos(1, 2, 6);
-        BlockPos deep = new BlockPos(5, 2, 1);
-        BlockPos turned = new BlockPos(5, 2, 4);
-        BlockPos shallow = new BlockPos(5, 2, 6);
+        BlockPos[] wet = {new BlockPos(1, 0, 1), new BlockPos(1, 0, 3)};
+        BlockPos dry = new BlockPos(1, 0, 6);
+        BlockPos deep = new BlockPos(5, 0, 1);
+        BlockPos turned = new BlockPos(5, 0, 4);
+        BlockPos shallow = new BlockPos(5, 0, 6);
         for (BlockPos at : new BlockPos[] {wet[0], wet[1], dry, deep, turned, shallow}) {
             for (BlockPos wall : new BlockPos[] {at.north(), at.south(), at.east(), at.west()}) {
                 for (int up = 0; up < 3; up++) helper.setBlock(wall.above(up), Blocks.STONE);
@@ -108,11 +109,14 @@ public class StockpileGameTests {
         PileBlockEntity low = helper.getBlockEntity(shallow);
         boolean warned = false;
         int seconds = 0;
+        var fire = level.getGameRules().getRule(net.minecraft.world.level.GameRules.RULE_DOFIRETICK);
+        fire.set(true, level.getServer()); // the test server switches it off
         while (!heart.burning() && seconds++ < 3000) {
             for (PileBlockEntity pile : new PileBlockEntity[] {lime, salt, kept, heart, tended, low}) pile.stepSecond();
             warned |= heart.warmth() >= StockpileRules.SMOKING && !heart.burning();
             if (seconds % 400 == 0) PileBlock.turn(level, helper.absolutePos(turned));
         }
+        fire.set(false, level.getServer());
         helper.assertTrue(lime.count(stack -> stack.is(LimeModule.SLAKED_LIME.get())) == 64, "Wet lime slakes, all of it");
         helper.assertTrue(salt.count() < 64, "Salt washes away");
         helper.assertTrue(kept.count(stack -> stack.is(LimeModule.QUICKLIME.get())) == 64, "Dry lime keeps");
