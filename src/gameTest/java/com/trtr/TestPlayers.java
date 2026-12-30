@@ -1,0 +1,44 @@
+package com.trtr;
+
+import java.util.UUID;
+
+import com.mojang.authlib.GameProfile;
+import io.netty.channel.embedded.EmbeddedChannel;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.network.CommonListenerCookie;
+import net.neoforged.neoforge.network.registration.NetworkRegistry;
+
+/**
+ * 测试用的模拟玩家（docs/030 验证缺口：装着 Jade 跑时，原版 makeMockServerPlayerInLevel 的连接没有协商过
+ * 任何自定义通道，Jade 在登录事件里发 jade:server_ping_v1 就抛"Payload ... may not be sent"）。
+ * 这里在放进玩家列表之前用 NeoForge 的 {@link NetworkRegistry#configureMockConnection} 把连接配置成
+ * "两端完全兼容"：登录事件里发什么包都收得下。
+ */
+public final class TestPlayers {
+    public static ServerPlayer mock(GameTestHelper helper) {
+        CommonListenerCookie cookie = CommonListenerCookie.createInitial(
+                new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
+        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
+                cookie.gameProfile(), cookie.clientInformation()) {
+            @Override
+            public boolean isSpectator() {
+                return false;
+            }
+
+            @Override
+            public boolean isCreative() {
+                return true;
+            }
+        };
+        Connection connection = new Connection(PacketFlow.SERVERBOUND);
+        new EmbeddedChannel(connection);
+        NetworkRegistry.configureMockConnection(connection);
+        helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        return player;
+    }
+
+    private TestPlayers() {}
+}

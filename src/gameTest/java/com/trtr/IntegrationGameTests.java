@@ -448,7 +448,7 @@ public class IntegrationGameTests {
     public static void everyCivilisationLevelHasItsMilestoneWired(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         int saved = com.trtr.civ.Civilization.level(helper.getLevel());
-        net.minecraft.server.level.ServerPlayer smith = helper.makeMockServerPlayerInLevel();
+        net.minecraft.server.level.ServerPlayer smith = TestPlayers.mock(helper);
         try {
             smith.setGameMode(GameType.SURVIVAL);
             com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, 4);
@@ -499,7 +499,7 @@ public class IntegrationGameTests {
     /** 进度树页五～八：手里有东西就点亮的节点（背包判据），和设备在场点亮的节点。 */
     @GameTest(template = "empty")
     public static void advancementPagesFiveToEightAreAwarded(GameTestHelper helper) {
-        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        net.minecraft.server.level.ServerPlayer player = TestPlayers.mock(helper);
         try {
             player.setGameMode(GameType.SURVIVAL);
             Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
@@ -562,7 +562,7 @@ public class IntegrationGameTests {
     /** 笔记本记下的矿点同时成为地图标记（compat.api.Sites）：新记的才标，重复的不标。 */
     @GameTest(template = "empty")
     public static void notebookSitesBecomeMapMarkers(GameTestHelper helper) {
-        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        net.minecraft.server.level.ServerPlayer player = TestPlayers.mock(helper);
         var before = com.trtr.compat.api.MapMarkers.get();
         List<String> marked = new ArrayList<>();
         try {
