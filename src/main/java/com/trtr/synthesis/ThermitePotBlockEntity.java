@@ -51,7 +51,9 @@ public class ThermitePotBlockEntity extends SynthesisBlockEntity {
         if (level == null || !Thermite.ignitable(charge)) {
             return false;
         }
-        Thermite.Fired fired = Thermite.fire(charge);
+        Thermite.Fired[] out = new Thermite.Fired[1];
+        com.trtr.integration.ReactionWatch.step(this, () -> out[0] = Thermite.fire(charge));
+        Thermite.Fired fired = out[0];
         charge = Mixture.empty(Heat.AMBIENT_K);
         if (level.getBlockEntity(worldPosition.below()) instanceof LadleBlockEntity ladle) {
             ladle.pour(fired.metal(), SynthesisReactions.THERMITE_K);

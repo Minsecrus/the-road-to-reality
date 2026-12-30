@@ -35,6 +35,7 @@ public final class AcidRules {
         if (temperatureK >= SULFUR_IGNITION_K) {
             double sulfur = Math.min(charge.amountOf(LeadSilverSubstances.SULFUR), SULFUR_MOL_PER_SECOND);
             if (sulfur > 0) {
+                com.trtr.chem.ReactionLog.record(com.trtr.chem.ChemWorksReactions.SULFUR_COMBUSTION);
                 residue = residue.plus(LeadSilverSubstances.SULFUR, -sulfur);
                 gas = gas.plus(TRTRSubstances.SULFUR_DIOXIDE, sulfur);
             }
@@ -99,6 +100,8 @@ public final class AcidRules {
         if (made <= 1e-9) {
             return new Chamber(acid, 0, 0, 0);
         }
+        com.trtr.chem.ReactionLog.record(com.trtr.chem.ChemWorksReactions.CHAMBER_OXIDATION);
+        com.trtr.chem.ReactionLog.record(com.trtr.chem.ChemWorksReactions.NITRIC_OXIDE_OXIDATION);
         Solution out = acid.withWater(acid.waterMb() - made * Solution.WATER_MOLAR_MASS)
                 .plusSolute(FluidSubstances.SULFURIC_ACID, made);
         return new Chamber(out, made, made * perAcid, made * perAcid);
@@ -129,7 +132,9 @@ public final class AcidRules {
         if (!inWindow(temperatureK) || activity <= 0) {
             return 0;
         }
-        return Math.min(so2Mol, CONTACT_MOL_PER_SECOND * activity);
+        double converted = Math.min(so2Mol, CONTACT_MOL_PER_SECOND * activity);
+        if (converted > 1e-9) com.trtr.chem.ReactionLog.record(com.trtr.chem.ChemWorksReactions.CONTACT_OXIDATION);
+        return converted;
     }
 
     /** 浓缩的参考分界（由腐蚀矩阵强制）：铅锅到 78% 为止，再浓换玻璃甑。 */
