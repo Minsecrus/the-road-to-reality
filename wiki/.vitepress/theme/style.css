@@ -6,6 +6,8 @@
 }
 
 :root {
+  /* Latin and digits in Quicksand, Chinese in Source Han Sans (published on npm as Noto Sans SC) */
+  --type: 'Quicksand Variable', 'Noto Sans SC Variable', 'Source Han Sans SC', sans-serif;
   --paper: #fff;
   --ink: #0a0a0a;
   --soft: #71717a;
@@ -36,7 +38,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.7 system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  font: 16px/1.7 var(--type);
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
@@ -117,7 +119,7 @@ a.slot:hover { background: var(--face-over); }
 .flow + ul { margin-top: 14px; }
 
 /* ---- reactions and deposits */
-.eq { font-family: 'trtr-arrows', 'Cambria Math', Cambria, 'Times New Roman', serif; font-size: 20px; line-height: 1.5; }
+.eq { font-family: 'trtr-arrows', var(--type); font-size: 20px; line-height: 1.5; }
 .reactions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; padding-top: 8px; }
 .reactions li, .deposit { background: var(--face); border-radius: 24px; padding: 24px; }
 .reactions .what { margin-top: 8px; font-weight: 600; }
