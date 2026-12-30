@@ -423,6 +423,12 @@ DEPOSITS = {
 }
 for name, value in DEPOSITS.items():
     write(f'data/trtr/trtr/deposit/{name}.json', value)
+# White quartz sand makes clear glass (docs/015): the same batch as crushed quartz, 0.003 mol of iron instead of the 0.04 of yellow sand.
+write('data/trtr/recipe/glass_batch_quartz_sand.json', {
+    'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+    'ingredients': [{'item': 'trtr:quartz_sand'}, {'item': 'trtr:potash'}, {'tag': 'trtr:glass_lime'}],
+    'result': {'id': 'trtr:glass_batch', 'count': 1, 'components': {'trtr:composition': {
+        'silica': 5.4, 'hematite': 0.003, 'potassium_carbonate': 0.9, 'calcium_carbonate': 0.9}}}})
 # Seed values of what is neither crafted nor priced by its contents.
 write('data/trtr/trtr/economy/geology.json', {'values': {'trtr:salt_spring': {'0': 0.5}, 'trtr:waste_rock_dump': {'0': 0.02},
                                                          '~borax': {'0': 2.0}}})

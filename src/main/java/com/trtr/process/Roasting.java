@@ -62,6 +62,7 @@ public final class Roasting {
     private static final ReactionRegistry HEARTH = TRTRReactions.kilnRegistry()
             .register(CHALCOPYRITE_ROASTING).register(PYRITE_ROASTING)
             .register(GALENA_ROASTING).register(SPHALERITE_ROASTING).register(ARSENOPYRITE_ROASTING)
+            .register(com.trtr.chem.BronzeReactions.TENNANTITE_ROASTING)
             .register(com.trtr.process.geo.GeoReactions.PENTLANDITE_ROASTING);
 
     /** 多膛炉的结果：焙砂，和从炉顶出去的烟气（SO2 与升华的 As2O3）。 */
@@ -69,7 +70,7 @@ public final class Roasting {
 
     /** 含硫化物（含硫不含氧的矿物）才烧得起来。 */
     public static boolean selfBurning(Mixture ore) {
-        return hasNewSulfide(ore) || ore.contains(ARSENOPYRITE) || ore.contains(com.trtr.process.geo.GeoSubstances.get("pentlandite")) || ore.contains(TRTRSubstances.byId("chalcocite"))
+        return hasNewSulfide(ore) || ore.contains(ARSENOPYRITE) || ore.contains(com.trtr.chem.BronzeSubstances.TENNANTITE) || ore.contains(com.trtr.process.geo.GeoSubstances.get("pentlandite")) || ore.contains(TRTRSubstances.byId("chalcocite"))
                 || ore.contains(TRTRSubstances.byId("troilite"));
     }
 

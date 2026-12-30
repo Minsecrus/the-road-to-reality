@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:quartz_sand"
+    },
+    {
+      "item": "trtr:potash"
+    },
+    {
+      "tag": "trtr:glass_lime"
+    }
+  ],
+  "result": {
+    "id": "trtr:glass_batch",
+    "count": 1,
+    "components": {
+      "trtr:composition": {
+        "silica": 5.4,
+        "hematite": 0.003,
+        "potassium_carbonate": 0.9,
+        "calcium_carbonate": 0.9
+      }
+    }
+  }
+}
