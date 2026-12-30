@@ -5,7 +5,7 @@ const repository = 'https://github.com/Minsecrus/the-road-to-reality'
 <template>
   <div class="home">
     <section>
-      <h1>现实之路</h1>
+      <h1>The Road to Reality</h1>
       <p>Minecraft 1.21.1 的 NeoForge 模组</p>
       <a class="get" :href="`${repository}/releases`">下载</a>
     </section>
