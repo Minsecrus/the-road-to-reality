@@ -244,6 +244,25 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
     }
 
     /**
+     * 容器真的会装过量（docs/035 第 4 节：吸收塔吸进的气、腐蚀进来的壁材、setSolution 都不看容量）。
+     * 超出容量的那部分每秒从沿上溢出来：掉在地上（走漏液的同一条账，污染照记）。
+     */
+    private void overflow() {
+        double over = solution.volumeMb() - capacityMb();
+        if (over <= EPS) {
+            return;
+        }
+        Solution spilt = drain(Math.min(over, LEAK_MB));
+        if (level instanceof ServerLevel server) {
+            for (LeakListener listener : LEAK_LISTENERS) {
+                listener.onLeak(server, worldPosition, spilt);
+            }
+            server.sendParticles(ParticleTypes.SPLASH, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
+                    worldPosition.getZ() + 0.5, 4, 0.3, 0.05, 0.3, 0);
+        }
+    }
+
+    /**
      * 倒入一份溶液：装得下多少收多少，与原有内容汇流并反应（放热、放气、喷溅）。
      * 返回实际收下的体积 mB；调用者从来源里扣掉同样的体积。
      */
@@ -375,6 +394,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         if (!solution.isEmpty() && solution.temperatureK() > kind().material().maxTemperatureK()) {
             damage(5);
         }
+        overflow();
         if (role != VesselKind.Role.FILTER) {
             FluidTransport.push(this);
         }
@@ -584,6 +604,12 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         vent(result.gas());
         if (result.integrityLoss() > 0) {
             damage(result.integrityLoss());
+            // 被吃着的容器看得见、听得着（docs/035：铅锅蚀穿前要有预警）：沿上冒刺鼻的烟，嘶嘶响。
+            if (integrity > 0 && level instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, worldPosition.getX() + 0.5,
+                        worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5, 3, 0.25, 0.05, 0.25, 0.01);
+                server.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 1.6F);
+            }
         }
         setChanged();
     }
@@ -645,6 +671,14 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         }
         if (integrity <= 0) {
             text.append(" · ").append(Component.translatable("message.trtr.vessel_pierced"));
+        } else {
+            // docs/035 第 4 节：铅锅被吃穿前要有预警。被腐蚀着的容器把这件事说出来，快穿了换一句更响的。
+            MaterialCompatibility.Rating rating = rating();
+            if (rating == MaterialCompatibility.Rating.SLOW || rating == MaterialCompatibility.Rating.FAIL) {
+                text.append(" · ").append(Component.translatable(
+                        integrity <= Corrosion.FULL_INTEGRITY / 4 ? "message.trtr.vessel_nearly_eaten"
+                                : "message.trtr.vessel_corroding", integrity));
+            }
         }
         return text;
     }

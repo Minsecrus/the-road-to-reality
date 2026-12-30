@@ -281,8 +281,8 @@ T.update({
     'tooltip.trtr.coal_tar_pitch': ('副产焦炉的焦油在桶底沉下来，空手刮出；压阳极、电极的黏结剂', 'Tar from the by-product oven settles in the barrel; scrape it out. Binder for anodes and electrodes'),
     'tooltip.trtr.coke': ('烟煤隔绝空气烧成；撑得住高料柱', 'Coal baked without air; strong enough to carry a tall burden'),
     'tooltip.trtr.coal_heap': ('火把点着后在上面和四周盖土，闷三分钟', 'Light it, then cover the top and sides with earth for three minutes'),
-    'tooltip.trtr.beehive_oven': ('砖砌封闭炉室的核心；每格内膛 10 块煤，出 7 块焦', 'Core of a closed brick chamber; 10 coal per cavity block give 7 coke'),
-    'tooltip.trtr.byproduct_oven': ('砂浆砌筑；旁边接冷凝器收焦油、氨水和煤气', 'Mortared walls; a condenser beside it recovers tar, ammonia liquor and gas'),
+    'tooltip.trtr.beehive_oven': ('核心上方要砌一间封闭的砖炉膛（四壁加顶）；每格内膛 10 块煤，出 7 块焦', 'Build a closed brick chamber over the core (four walls and a roof); 10 coal per cavity block give 7 coke'),
+    'tooltip.trtr.byproduct_oven': ('核心上方要砌一间砂浆封闭的炉膛（四壁加顶）；旁边接冷凝器收焦油、氨水和煤气', 'Build a closed, mortared chamber over the core (four walls and a roof); a condenser beside it recovers tar, ammonia liquor and gas'),
     'tooltip.trtr.blast_furnace_hearth': ('放在炉底正中；内膛 3×3，高 7～11，耐火砖砂浆砌筑', 'Goes in the middle of the floor; cavity 3×3, 7 to 11 high, mortared firebrick'),
     'tooltip.trtr.blast_tuyere': ('砌在炉缸那一层的炉壁里，外面对着活塞鼓风机', 'Built into the wall at hearth level, facing a piston blower'),
     'tooltip.trtr.iron_tap_hole': ('砌在炉缸那一层；外面铺铸床，空手出铁', 'Built in at hearth level; lay casting beds outside and tap with an empty hand'),
@@ -292,11 +292,11 @@ T.update({
     'tooltip.trtr.piston_blower': ('2 kW；出风口对着风口或转炉', '2 kW; point the outlet at a tuyere or a converter'),
     'tooltip.trtr.sand_bed': ('从出铁口外一格接一格铺成砂沟；放上砂型就浇铸件', 'Laid block by block from the tap hole; put a sand mould on it to cast'),
     'tooltip.trtr.wooden_pattern': ('对着空气右键换样子；与砂箱、型砂合成砂型，木模不消耗', 'Right-click the air to change shape; craft with a flask and sand, the pattern is kept'),
-    'tooltip.trtr.puddling_furnace': ('封闭砖炉 + 高烟囱；装生铁，1600 K 以上用搅棒搅', 'Closed brick chamber and a tall chimney; charge pig iron and stir above 1600 K'),
+    'tooltip.trtr.puddling_furnace': ('核心上方要砌一间封闭的耐火砖炉膛，炉顶接高烟囱（烟煤要 10 节）；装生铁，1600 K 以上用搅棒搅', 'Build a closed firebrick chamber over the core with a tall chimney on top (10 flue blocks for coal); charge pig iron and stir above 1600 K'),
     'tooltip.trtr.crucible_steel_furnace': ('焦炭、鼓风、五节烟囱到 1850 K；熟铁配生铁，每埚 3 锭', 'Coke, blast and five chimney blocks reach 1850 K; wrought iron with pig, 3 ingots a pot'),
     'tooltip.trtr.acid_converter': ('硅砖衬：磷去不掉。铁水从砂沟流入，鼓风机吹约 80 秒；冷生铁要配焦炭先化开，或少量泡进铁水', 'Silica lining: phosphorus stays. Iron runs in from the casting beds; blow for about 80 s. Cold pig needs coke to melt it, or a little goes into the hot metal'),
     'tooltip.trtr.basic_converter': ('白云石衬：先加石灰，后吹把磷赶进渣里；出钢时渣里的磷酸钙就是托马斯磷肥', 'Dolomite lining: add lime first, the afterblow drives phosphorus into the slag; the phosphate in the slag pours out as Thomas phosphate'),
-    'tooltip.trtr.open_hearth': ('硅砖或白云石砖砌，挨两座蓄热室；用取样勺看含碳', 'Silica or dolomite brick with two regenerators beside it; sample with the spoon'),
+    'tooltip.trtr.open_hearth': ('核心上方要用硅砖或白云石砖砌一间封闭炉室（≥2000 K 的砖），旁边挨两座蓄热室；用取样勺看含碳', 'Build a closed chamber of silica or dolomite brick (rated 2000 K or more) over the core, two regenerators beside it; sample with the spoon'),
     'tooltip.trtr.rolling_mill': ('3 kW；装两根轧辊，喂烧热的钢条', '3 kW; fit two rolls and feed hot bars'),
     'tooltip.trtr.copper_boiler': ('0.5 atm：大气式和瓦特机', '0.5 atm: atmospheric and Watt engines'),
     'tooltip.trtr.iron_boiler': ('5 atm：高压机', '5 atm: high-pressure engines'),
@@ -393,6 +393,10 @@ T.update({
     'tooltip.trtr.boiler_feed_pump': ('装在锅炉上，挨着水或装水的容器：水位低于一半自己补水（要有汽压）', 'Fit it to a boiler beside water or a vessel of water: it feeds when the level falls below half (needs steam pressure)'),
     'message.trtr.machine_tool.status': ('精度 %s · 料 %s · 成品 %s · 进度 %s%%', 'Precision %s · stock %s · done %s · progress %s%%'),
 })
+# substances this module defines that show in gas-holder and vessel status lines (docs/035 section 4.2)
+T['substance.trtr.methane'] = ('甲烷', 'Methane')
+T['substance.trtr.coal_tar'] = ('煤焦油', 'Coal Tar')
+T['substance.trtr.magnesium_oxide'] = ('氧化镁', 'Magnesium Oxide')
 lang(T)
 
 # ---- texture request list

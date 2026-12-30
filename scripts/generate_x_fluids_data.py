@@ -492,6 +492,8 @@ t = {
  'message.trtr.vessel_turbid': ('浑浊', 'turbid'),
  'message.trtr.vessel_sediment': ('沉淀 %s mol', 'sediment %s mol'),
  'message.trtr.vessel_pierced': ('已蚀穿', 'eaten through'),
+ 'message.trtr.vessel_corroding': ('内容物在腐蚀壁材（完好度 %s/100）', 'the contents are eating the wall (soundness %s/100)'),
+ 'message.trtr.vessel_nearly_eaten': ('快被蚀穿了！（完好度 %s/100）', 'nearly eaten through! (soundness %s/100)'),
  'message.trtr.acid_spatter': ('酸液喷溅！应把酸倒进水里', 'The acid spatters! Pour acid into water, never water into acid'),
  'message.trtr.flue_clean': ('烟道里是干净的', 'The flue is clean'),
  'message.trtr.gas_holder': ('%s mol，%s atm', '%s mol, %s atm'),
