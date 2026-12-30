@@ -29,12 +29,13 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 消化坑（docs/013 石灰）：水桶右键加水，生石灰右键投入（放热，周围 2 格烫伤），
  * 静置 5 分钟陈伏，空手取出石灰膏。
  */
-public class SlakingPitBlock extends Block implements EntityBlock {
+public class SlakingPitBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
     /** 敞口的坑，深 5 像素。 */
     private static final VoxelShape SHAPE = Shapes.join(Shapes.block(), Block.box(3, 11, 3, 13, 16, 13), BooleanOp.ONLY_FIRST);
 
     public SlakingPitBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(com.trtr.block.Looks.FILL, 0));
     }
 
     @Override
@@ -104,5 +105,22 @@ public class SlakingPitBlock extends Block implements EntityBlock {
             }
         }
         super.onRemove(state, level, pos, newState, moved);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(com.trtr.block.Looks.FILL);
+    }
+
+    /** 外观（docs/033）。 */
+    @Override
+    public net.minecraft.world.level.block.state.BlockState look(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.block.entity.BlockEntity entity) {
+        if (!(entity instanceof SlakingPitBlockEntity pit)) {
+            return state;
+        }
+        return state.setValue(com.trtr.block.Looks.FILL, Math.max(
+                com.trtr.block.Looks.fill(pit.water(), SlakingPitBlockEntity.WATER_CAPACITY_MOL),
+                com.trtr.block.Looks.fill(pit.putty(), SlakingPitBlockEntity.CAPACITY)));
     }
 }

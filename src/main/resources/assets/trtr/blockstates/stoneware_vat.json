@@ -1,7 +1,25 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/stoneware_vat"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/stoneware_vat"
+      }
+    },
+    {
+      "when": {
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/stoneware_vat_liquid_1"
+      }
+    },
+    {
+      "when": {
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/stoneware_vat_liquid_2"
+      }
     }
-  }
+  ]
 }

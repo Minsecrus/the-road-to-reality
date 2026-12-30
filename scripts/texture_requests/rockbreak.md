@@ -3,7 +3,7 @@
 模型由 `scripts/generate_m2c_rockbreak_data.py` 生成，以下贴图尚未绘制（均为 16×16）。
 岩石裂纹不需要贴图：用的是原版的方块破坏进度覆盖层。
 
-炮眼、支柱、棚梁和拱的顶面、底面由 `scripts/paint_upgrade_mech_textures.py` 绘制（`block/mech_*`），模型由 `scripts/mech_shapes.py` 拼出。
+炮眼、支柱、棚梁和拱的顶面、底面由 `scripts/paint_upgrade_mech_textures.py` 绘制（`block/mech_*`），模型由 `scripts/model_kit/mech.py` 拼出。
 下面只列仍由 `scripts/paint_forge_group_textures.py` 绘制的贴图。
 
 ## 方块 `assets/trtr/textures/block/`

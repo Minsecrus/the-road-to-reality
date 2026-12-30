@@ -107,6 +107,13 @@ public class VesselBlockEntity extends BlockEntity {
         super(FluidModule.VESSEL.get(), pos, state);
     }
 
+    /** 内容变了就把液位、颜色类别、滤布对到方块状态上（docs/033）；只在档位变化时写方块。 */
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.Looks.refresh(this);
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, VesselBlockEntity entity) {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
             entity.stepSecond();

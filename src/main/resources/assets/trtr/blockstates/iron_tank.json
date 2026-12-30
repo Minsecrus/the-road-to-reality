@@ -1,7 +1,17 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/iron_tank"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/iron_tank"
+      }
+    },
+    {
+      "when": {
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/iron_tank_liquid_2"
+      }
     }
-  }
+  ]
 }

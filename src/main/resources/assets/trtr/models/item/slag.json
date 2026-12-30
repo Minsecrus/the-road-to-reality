@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/slag"
+    "layer0": "trtr:item/tint/slag",
+    "layer1": "trtr:item/tint/slag_outline"
   }
 }

@@ -1,19 +1,78 @@
 {
-  "variants": {
-    "facing=north": {
-      "model": "trtr:block/shift_converter"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "trtr:block/shift_converter"
+      }
     },
-    "facing=east": {
-      "model": "trtr:block/shift_converter",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "fitted": "true"
+      },
+      "apply": {
+        "model": "trtr:block/shift_converter_catalyst"
+      }
     },
-    "facing=south": {
-      "model": "trtr:block/shift_converter",
-      "y": 180
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "trtr:block/shift_converter",
+        "y": 90
+      }
     },
-    "facing=west": {
-      "model": "trtr:block/shift_converter",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "fitted": "true"
+      },
+      "apply": {
+        "model": "trtr:block/shift_converter_catalyst",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "trtr:block/shift_converter",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "fitted": "true"
+      },
+      "apply": {
+        "model": "trtr:block/shift_converter_catalyst",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "trtr:block/shift_converter",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "fitted": "true"
+      },
+      "apply": {
+        "model": "trtr:block/shift_converter_catalyst",
+        "y": 270
+      }
     }
-  }
+  ]
 }

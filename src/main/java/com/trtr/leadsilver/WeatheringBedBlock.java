@@ -26,11 +26,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 风化床（docs/013 M3 支线：绿矾油、胆水炼铜）：露天的木框，堆上黄铁矿或黄铜矿，日晒雨淋慢慢长出矾来。
  * 右键堆矿；空手收矾；蹲下空手把矿渣清走。只在看得见天的地方风化，下雨快三倍。
  */
-public class WeatheringBedBlock extends Block implements EntityBlock {
+public class WeatheringBedBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
     private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 7, 16), Block.box(3, 7, 3, 13, 9, 13));
 
     public WeatheringBedBlock(Properties properties) {
         super(properties);
+        registerDefaultState(defaultBlockState().setValue(com.trtr.block.Looks.FILL, 0));
     }
 
     @Override
@@ -97,5 +98,18 @@ public class WeatheringBedBlock extends Block implements EntityBlock {
             bed.clear().forEach(stack -> Block.popResource(level, pos, stack));
         }
         super.onRemove(state, level, pos, newState, moved);
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(com.trtr.block.Looks.FILL);
+    }
+
+    /** 外观（docs/033）。 */
+    @Override
+    public net.minecraft.world.level.block.state.BlockState look(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.block.entity.BlockEntity entity) {
+        return entity instanceof WeatheringBedBlockEntity bed ? state.setValue(com.trtr.block.Looks.FILL,
+                com.trtr.block.Looks.fill(bed.pieces(), com.trtr.process.Weathering.CAPACITY_ITEMS)) : state;
     }
 }

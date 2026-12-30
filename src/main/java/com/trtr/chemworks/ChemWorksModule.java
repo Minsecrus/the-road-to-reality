@@ -90,7 +90,7 @@ public final class ChemWorksModule {
             () -> new CastConcreteBlock(cast(5.0F, 20.0F), true));
 
     // ---- M4b 酸与碱的设备
-    public static final DeferredBlock<DeviceBlock> NITRE_BED = block("nitre_bed", () -> new DeviceBlock(
+    public static final DeferredBlock<DeviceBlock> NITRE_BED = block("nitre_bed", () -> new LookBlocks.NitreBed(
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.ROOTED_DIRT).noOcclusion(),
             () -> ChemWorksModule.NITRE_BED_ENTITY.get(), DeviceShapes.NITRE_BED));
     public static final DeferredBlock<DeviceBlock> BELL_JAR = block("bell_jar", () -> new DeviceBlock(
@@ -112,7 +112,7 @@ public final class ChemWorksModule {
     public static final DeferredBlock<Block> GAY_LUSSAC_TOWER = block("gay_lussac_tower", () -> new RecoveryTowerBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion(),
             DeviceShapes.GAY_LUSSAC_TOWER));
-    public static final DeferredBlock<DeviceBlock> CONTACT_CONVERTER = block("contact_converter", () -> new FacingDeviceBlock(
+    public static final DeferredBlock<DeviceBlock> CONTACT_CONVERTER = block("contact_converter", () -> new LookBlocks.Converter(
             BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion(),
             () -> ChemWorksModule.CONTACT_CONVERTER_ENTITY.get(), DeviceShapes.CONTACT_CONVERTER));
     public static final DeferredBlock<DeviceBlock> CARBONATING_TOWER = block("carbonating_tower", () -> new FacingDeviceBlock(

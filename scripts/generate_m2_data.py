@@ -1,5 +1,5 @@
 """M2 fire and copper (docs/012): recipes, models, loot, tags, worldgen, translations."""
-from model_kit import Model, Solid, facing_states, item_looks, masonry, plain_states
+from model_kit.fire import Model, Solid, facing_states, item_looks, masonry, plain_states
 from trtr_gen import (block_item_model, block_loot, box, drops_self, item_model, lang, pool, shaped, shapeless, state_is,
                       tag, unlock, write)
 
@@ -273,4 +273,10 @@ SUBSTANCES = {
 for name, values in SUBSTANCES.items():
     t['substance.trtr.' + name] = values
 lang(t)
+# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+from trtr_gen import tinted_item_model  # noqa: E402
+
+for name in ['crushed_ore', 'ore_concentrate', 'slag', 'crude_copper']:
+    tinted_item_model(name)
+
 print('M2 data generated.')

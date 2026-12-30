@@ -1,7 +1,33 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/filter_rack"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/filter_rack"
+      }
+    },
+    {
+      "when": {
+        "fill": "1"
+      },
+      "apply": {
+        "model": "trtr:block/filter_rack_liquid_1"
+      }
+    },
+    {
+      "when": {
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/filter_rack_liquid_2"
+      }
+    },
+    {
+      "when": {
+        "fitted": "true"
+      },
+      "apply": {
+        "model": "trtr:block/filter_rack_cloth"
+      }
     }
-  }
+  ]
 }

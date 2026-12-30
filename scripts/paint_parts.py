@@ -2,7 +2,7 @@
 
 A swatch holds bands 1-4 px thick, one tone per row in the top half and per column in the bottom left, so any small
 rod or bar of a model is lit from the top left along its own edges; the bottom right is a 6x6 bevelled cap.
-The layout is the one trtr_models.swatch() cuts from.
+The layout is the one model_kit.boxes.swatch() cuts from.
 """
 from __future__ import annotations
 

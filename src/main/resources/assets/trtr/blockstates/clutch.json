@@ -1,27 +1,51 @@
 {
   "variants": {
-    "axis=y,powered=false": {
+    "axis=y,powered=false,running=false": {
       "model": "trtr:block/clutch"
     },
-    "axis=x,powered=false": {
+    "axis=y,powered=false,running=true": {
+      "model": "trtr:block/clutch_running"
+    },
+    "axis=x,powered=false,running=false": {
       "model": "trtr:block/clutch",
       "x": 90,
       "y": 90
     },
-    "axis=z,powered=false": {
+    "axis=x,powered=false,running=true": {
+      "model": "trtr:block/clutch_running",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,powered=false,running=false": {
       "model": "trtr:block/clutch",
       "x": 90
     },
-    "axis=y,powered=true": {
+    "axis=z,powered=false,running=true": {
+      "model": "trtr:block/clutch_running",
+      "x": 90
+    },
+    "axis=y,powered=true,running=false": {
       "model": "trtr:block/clutch_open"
     },
-    "axis=x,powered=true": {
+    "axis=y,powered=true,running=true": {
+      "model": "trtr:block/clutch_open_running"
+    },
+    "axis=x,powered=true,running=false": {
       "model": "trtr:block/clutch_open",
       "x": 90,
       "y": 90
     },
-    "axis=z,powered=true": {
+    "axis=x,powered=true,running=true": {
+      "model": "trtr:block/clutch_open_running",
+      "x": 90,
+      "y": 90
+    },
+    "axis=z,powered=true,running=false": {
       "model": "trtr:block/clutch_open",
+      "x": 90
+    },
+    "axis=z,powered=true,running=true": {
+      "model": "trtr:block/clutch_open_running",
       "x": 90
     }
   }

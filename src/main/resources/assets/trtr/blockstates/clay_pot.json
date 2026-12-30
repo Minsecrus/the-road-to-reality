@@ -1,7 +1,33 @@
 {
-  "variants": {
-    "": {
-      "model": "trtr:block/clay_pot"
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/clay_pot"
+      }
+    },
+    {
+      "when": {
+        "contents": "1"
+      },
+      "apply": {
+        "model": "trtr:block/clay_pot_water"
+      }
+    },
+    {
+      "when": {
+        "contents": "2"
+      },
+      "apply": {
+        "model": "trtr:block/clay_pot_food"
+      }
+    },
+    {
+      "when": {
+        "steamer": "true"
+      },
+      "apply": {
+        "model": "trtr:block/clay_pot_steamer"
+      }
     }
-  }
+  ]
 }

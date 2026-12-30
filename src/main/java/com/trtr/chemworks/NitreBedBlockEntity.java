@@ -146,4 +146,16 @@ public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.
         ash = tag.getInt("ash");
         chargedAt = tag.contains("charged_at") ? tag.getLong("charged_at") : Long.MIN_VALUE;
     }
+
+    /** 外观（docs/033）：0 空，1 在装料，2 料齐了。 */
+    public int shownFill() {
+        return charged() ? 2 : manure + lime + ash > 0 ? 1 : 0;
+    }
+
+    /** 状态变了就把外观属性对上（docs/033）；只在档位变化时写方块。 */
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.Looks.refresh(this);
+    }
 }

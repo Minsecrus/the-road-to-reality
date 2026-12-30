@@ -3,7 +3,7 @@
 模型由 `scripts/generate_x_dressing_data.py` 生成，全部是静态方块模型（运转时靠粒子和声音提示）。
 下列贴图尚未绘制，均为 16×16，路径相对 `src/main/resources/assets/trtr/textures/`。
 
-选矿设备的方块贴图大多由 `scripts/paint_upgrade_mech_textures.py` 绘制（`block/mech_*`），模型由 `scripts/mech_shapes.py` 拼出并写明 UV。
+选矿设备的方块贴图大多由 `scripts/paint_upgrade_mech_textures.py` 绘制（`block/mech_*`），模型由 `scripts/model_kit/mech.py` 拼出并写明 UV。
 尾矿的图标也在那里：灰度沙堆 `item/tailings` 按成分染色，描边和杂粒在 `item/tailings_outline`。
 下面只列仍由 `scripts/paint_lime_group_textures.py` 绘制的贴图。
 

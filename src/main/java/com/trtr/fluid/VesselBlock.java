@@ -36,13 +36,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 拿水桶、陶罐、木桶右键是倒入或舀出；拿带成分的固体右键浸出槽是投料；拿滤布右键滤布架是铺布；
  * 空手右键取走沉淀并显示状态。
  */
-public class VesselBlock extends Block implements EntityBlock {
+public class VesselBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
     private final VesselKind kind;
     private final VoxelShape shape;
 
     public VesselBlock(VesselKind kind, Properties properties) {
         super(properties);
         this.kind = kind;
+        registerDefaultState(defaultBlockState().setValue(com.trtr.block.Looks.FILL, 0)
+                .setValue(com.trtr.block.Looks.LIQUID, com.trtr.block.Looks.Liquid.WATER));
         this.shape = switch (kind) {
             case EARTHEN_JAR, GLAZED_JAR -> box(3, 0, 3, 13, 10, 13);
             case WOODEN_BUCKET -> box(3, 0, 3, 13, 12, 13);
@@ -53,6 +55,22 @@ public class VesselBlock extends Block implements EntityBlock {
             case RETORT -> box(2, 0, 2, 14, 15, 14);
             case LARGE_BARREL, LEAD_TANK, IRON_TANK, FILTER_RACK, ABSORPTION_TOWER -> Shapes.block();
         };
+    }
+
+    @Override
+    protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(com.trtr.block.Looks.FILL, com.trtr.block.Looks.LIQUID);
+    }
+
+    /** 外观（docs/033）：液位三档、液体的颜色类别；空的时候颜色类别归回清水，免得留下看不出差别的状态。 */
+    @Override
+    public BlockState look(BlockState state, BlockEntity entity) {
+        if (!(entity instanceof VesselBlockEntity vessel)) {
+            return state;
+        }
+        int fill = com.trtr.block.Looks.fill(vessel.volumeMb(), vessel.capacityMb());
+        return state.setValue(com.trtr.block.Looks.FILL, fill).setValue(com.trtr.block.Looks.LIQUID,
+                fill == 0 ? com.trtr.block.Looks.Liquid.WATER : com.trtr.block.Looks.Liquid.of(vessel.solution()));
     }
 
     /** 外轮廓，里面不掏空：人不会掉进缸里。 */
@@ -182,5 +200,12 @@ public class VesselBlock extends Block implements EntityBlock {
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         return kind == VesselKind.EARTHEN_JAR ? new ItemStack(BronzeModule.JAR.get()) : super.getCloneItemStack(level, pos, state);
+    }
+
+    /** 模型不是实心立方体：不按整块给邻面压环境光暗影（docs/033，见 {@link com.trtr.block.OpenModel}）。 */
+    @Override
+    protected float getShadeBrightness(net.minecraft.world.level.block.state.BlockState state,
+            net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {
+        return com.trtr.block.OpenModel.SHADE;
     }
 }

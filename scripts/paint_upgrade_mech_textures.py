@@ -4,7 +4,7 @@
 Run:  python scripts/paint_upgrade_mech_textures.py
 Writes textures/block/mech_*.png and the two layers of item/tailings, and labelled atlases at
 scripts/_texture_inspect/atlas_upgrade_mech*.png. The models that use them are built with
-scripts/mech_shapes.py.
+scripts/model_kit/mech.py.
 
 Materials come as three sheets each:
   mech_<name>_beam    strips along the grain for beams 6, 4, 3, 2 and 1 texels wide (rows 0, 6, 10, 13, 15),

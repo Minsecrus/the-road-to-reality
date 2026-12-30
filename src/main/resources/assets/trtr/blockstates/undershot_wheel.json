@@ -1,10 +1,17 @@
 {
   "variants": {
-    "axis=z": {
+    "axis=z,running=false": {
       "model": "trtr:block/undershot_wheel"
     },
-    "axis=x": {
+    "axis=z,running=true": {
+      "model": "trtr:block/undershot_wheel_running"
+    },
+    "axis=x,running=false": {
       "model": "trtr:block/undershot_wheel",
+      "y": 90
+    },
+    "axis=x,running=true": {
+      "model": "trtr:block/undershot_wheel_running",
       "y": 90
     }
   }

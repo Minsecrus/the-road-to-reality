@@ -1,0 +1,67 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "surface": "trtr:block/lead_pan_melt",
+    "particle": "trtr:block/lead_pan"
+  },
+  "elements": [
+    {
+      "from": [
+        2.75,
+        2.75,
+        5
+      ],
+      "to": [
+        13.25,
+        2.75,
+        11
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            2.75,
+            5,
+            13.25,
+            11
+          ],
+          "texture": "#surface",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2.75,
+        2.75
+      ],
+      "to": [
+        11,
+        2.75,
+        13.25
+      ],
+      "shade": false,
+      "faces": {
+        "up": {
+          "uv": [
+            5,
+            2.75,
+            11,
+            13.25
+          ],
+          "texture": "#surface",
+          "neoforge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      }
+    }
+  ]
+}

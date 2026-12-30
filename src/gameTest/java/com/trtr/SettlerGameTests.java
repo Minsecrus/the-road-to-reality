@@ -132,10 +132,12 @@ public class SettlerGameTests {
         settlement.setRadius(4);
         // Pollution counts against the settlers' mood: start from clean air, whatever a test next door has emitted.
         com.trtr.environment.Pollution.clear(level, new net.minecraft.world.level.ChunkPos(helper.absolutePos(CENTER)));
-        // Founding scans the default 32-block radius, which reaches the storage flags of tests running next door.
-        BlockPos origin = helper.absolutePos(CENTER);
+        // Founding scans the default 32-block radius, which reaches the storage flags of tests next door (their scenes
+        // stay standing after they finish): keep only flags inside this test's own 9 x 9 structure, or goods delivered
+        // "to the store" can end up in a neighbour's chest.
         for (BlockPos flag : java.util.List.copyOf(settlement.storageFlags())) {
-            if (flag.distManhattan(origin) > 16) settlement.removeStorage(flag);
+            BlockPos local = helper.relativePos(flag);
+            if (local.getX() < 0 || local.getX() > 8 || local.getZ() < 0 || local.getZ() > 8) settlement.removeStorage(flag);
         }
         helper.setBlock(CHEST, Blocks.CHEST);
         helper.setBlock(STORE_FLAG, SettlerModule.STORAGE_FLAG.get());

@@ -75,7 +75,7 @@ public final class SynthesisModule {
 
     // —— 方块 ——
     public static final DeferredBlock<SynthesisBlock> GAS_PRODUCER = running("gas_producer", brick(), GasProducerBlockEntity::new, 9);
-    public static final DeferredBlock<SynthesisBlock> SHIFT_CONVERTER = device("shift_converter", iron(), ShiftConverterBlockEntity::new);
+    public static final DeferredBlock<SynthesisBlock> SHIFT_CONVERTER = block("shift_converter", () -> new CatalystBlock(iron(), ShiftConverterBlockEntity::new));
     public static final DeferredBlock<ScrubberBlock> GAS_SCRUBBER = block("gas_scrubber",
             () -> new ScrubberBlock(iron(), Material.IRON, 4000));
     public static final DeferredBlock<ScrubberBlock> STONEWARE_SCRUBBER = block("stoneware_scrubber",
@@ -84,8 +84,8 @@ public final class SynthesisModule {
             () -> new ScrubberBlock(iron(), Material.LEAD, 2000));
     public static final DeferredBlock<MachineBlock> GAS_COMPRESSOR = block("gas_compressor",
             () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), CompressorBlockEntity::new));
-    public static final DeferredBlock<SynthesisBlock> AMMONIA_CONVERTER = device("ammonia_converter", iron(), AmmoniaConverterBlockEntity::new);
-    public static final DeferredBlock<Block> AMMONIA_CONDENSER = block("ammonia_condenser", () -> new Block(iron()));
+    public static final DeferredBlock<SynthesisBlock> AMMONIA_CONVERTER = block("ammonia_converter", () -> new CatalystBlock(iron(), AmmoniaConverterBlockEntity::new));
+    public static final DeferredBlock<Block> AMMONIA_CONDENSER = block("ammonia_condenser", () -> com.trtr.block.OpenModel.plain(iron()));
     public static final DeferredBlock<SynthesisBlock> AMMONIA_BURNER = running("ammonia_burner", iron(), AmmoniaBurnerBlockEntity::new, 9);
     public static final DeferredBlock<SynthesisBlock> BAYER_DIGESTER = device("bayer_digester", iron(), DigesterBlockEntity::new);
     public static final DeferredBlock<MachineBlock> ROTARY_KILN = block("rotary_kiln",

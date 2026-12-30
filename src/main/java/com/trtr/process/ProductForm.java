@@ -40,6 +40,8 @@ public enum ProductForm {
     private static final int DARKEST = 0x58;
     private static final int STEEL = 0xb8c6d8;
     private static final int NEUTRAL = 0xffffff;
+    private static final int FRESH_PLATINUM = 0xe8e8ee;
+    private static final int POISONED = 0x6a5a48;
 
     private static final Set<Element> NONMETALS = EnumSet.of(Element.H, Element.B, Element.C, Element.N, Element.O, Element.F, Element.SI,
             Element.P, Element.S, Element.CL, Element.AS, Element.BR, Element.I);
@@ -167,6 +169,11 @@ public enum ProductForm {
         if (IronProperties.metalPart(steel).isEmpty() || most < 1) return STEEL;
         int toward = most == tungsten ? 0x4c5268 : most == chromium ? 0xe6f6ff : most == nickel ? 0xe0cf9c : 0xb88f88;
         return blend(STEEL, toward, Math.min(0.8, most / 15));
+    }
+
+    /** 铂网、触媒：活性 1 是铂的亮白，中毒到 0 变成灰褐（docs/033）。 */
+    public static int tintOfCatalyst(double activity) {
+        return blend(POISONED, FRESH_PLATINUM, Math.max(0, Math.min(1, activity)));
     }
 
     static int blend(int from, int to, double weight) {

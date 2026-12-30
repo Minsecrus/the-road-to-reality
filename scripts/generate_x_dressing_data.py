@@ -1,11 +1,11 @@
 """Ore dressing (docs/019 三、选矿): recipes, models, loot, tags, translations.
 
 Separation rules live in code (com.trtr.process.Dressing / Roasting). Block models are built with
-scripts/mech_shapes.py; their textures come from scripts/paint_upgrade_mech_textures.py.
+scripts/model_kit/mech.py; their textures come from scripts/paint_upgrade_mech_textures.py.
 """
 import json
 
-from mech_shapes import (Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant)
+from model_kit.mech import (Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant)
 from trtr_gen import ROOT, drops_self, item_model, layered_item_model, shaped, shapeless, tag, unlock, write
 
 
@@ -387,4 +387,12 @@ t = {
  'message.trtr.roast_heap_status': ('垛里有 %s 份木柴，还没有矿', 'The heap holds %s firewood and no ore yet'),
 }
 lang({**t, **SUBSTANCES}, keep_existing=SUBSTANCES)
+# ---- running (docs/033): the moving parts of each machine are drawn blurred while its network turns (the magnet: on).
+from trtr_gen import running_states  # noqa: E402
+
+for name, moving in {'ball_mill': ['mech_drum_end', 'mech_cast_round'], 'edge_runner_mill': ['mech_runner_face', 'mech_dark_round'],
+                     'shaking_table': ['mech_table_deck'], 'buddle': ['mech_buddle_bed'], 'ore_jig': ['mech_jig_bed', 'mech_water'],
+                     'flotation_cell': ['mech_froth'], 'magnetic_separator': ['mech_cast_round', 'mech_black_sand', 'mech_pale_sand']}.items():
+    running_states(name, moving)
+
 print('Dressing data generated.')

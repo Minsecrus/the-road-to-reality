@@ -1,0 +1,5 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"catalyst": "trtr:block/look/catalyst", "particle": "trtr:block/shift_converter_side"},
+  "elements": [{"from": [6, 9, 15.02], "to": [10, 12, 15.03], "faces": {"south": {"uv": [0, 0, 4, 3], "texture": "#catalyst"}}}]
+}

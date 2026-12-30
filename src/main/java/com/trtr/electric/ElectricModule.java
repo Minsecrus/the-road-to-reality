@@ -224,7 +224,7 @@ public final class ElectricModule {
 
     /** 导线和母线是裸线：没有碰撞箱，走进去就碰到。 */
     private static DeferredBlock<ElectricBlock> conductor(String name, ConductorBlockEntity.Kind kind, VoxelShape shape, boolean bare) {
-        return withItem(name, () -> new ElectricBlock(bare ? metal().noCollission() : metal(), kind, shape, ConductorBlockEntity::new));
+        return withItem(name, () -> new ConductorBlock(bare ? metal().noCollission() : metal(), kind, shape, ConductorBlockEntity::new));
     }
 
     /** 开关和熔断器：断开时换一个模型。 */

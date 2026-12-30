@@ -1,5 +1,5 @@
 """M3a lime and glass (docs/013): recipes, models, loot, tags, interim worldgen, translations."""
-from model_kit import Model, Solid, facing_states, item_looks, masonry, plain_states
+from model_kit.fire import Model, Solid, facing_states, item_looks, masonry, plain_states
 from trtr_gen import (block_item_model, block_loot, drops_self, ident, item, item_model, lang, pool,
                       shaped, shapeless, tag, unlock, write)
 
@@ -113,12 +113,14 @@ for name in FURNACES:
     block_item_model(name)
 
 # An open pit: a brick rim round a hole, lime at the bottom.
-pit = Solid(wall={'u': 'slaking_pit_top', 'd': 'slaking_pit_bottom', '*': 'slaking_pit_side', 'in': 'slaking_pit_side'},
-            limed={'u': 'slaking_pit_top', 'd': 'slaking_pit_bottom', '*': 'slaking_pit_side', 'in': 'fire/limed_brick'},
-            lime={'in': 'slaking_pit_top'})
-pit.fill(0, 0, 0, 16, 16, 16, 'wall').well({(3, 12): (3, 12)}, 5, 'lime', 'limed')
-Model('slaking_pit_side').add(pit).write('slaking_pit')
-plain_states('slaking_pit', {'': 'slaking_pit'})
+# The pit shows what is in it (docs/033, `fill`): bare limed brick, lime at the bottom, lime nearly to the rim.
+for fill, (depth, floor) in {0: (5, 'dry'), 1: (5, 'lime'), 2: (2, 'lime')}.items():
+    pit = Solid(wall={'u': 'slaking_pit_top', 'd': 'slaking_pit_bottom', '*': 'slaking_pit_side', 'in': 'slaking_pit_side'},
+                limed={'u': 'slaking_pit_top', 'd': 'slaking_pit_bottom', '*': 'slaking_pit_side', 'in': 'fire/limed_brick'},
+                lime={'in': 'slaking_pit_top'}, dry={'in': 'fire/limed_brick'})
+    pit.fill(0, 0, 0, 16, 16, 16, 'wall').well({(3, 12): (3, 12)}, depth, floor, 'limed')
+    Model('slaking_pit_side').add(pit).write('slaking_pit' + {0: '_0', 1: '', 2: '_2'}[fill])
+plain_states('slaking_pit', {'fill=0': 'slaking_pit_0', 'fill=1': 'slaking_pit', 'fill=2': 'slaking_pit_2'})
 block_item_model('slaking_pit')
 
 # ---- loot
@@ -266,4 +268,10 @@ t = {
  'substance.trtr.sodium_silicate': ('硅酸钠', 'Sodium silicate'),
 }
 lang(t)
+# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+from trtr_gen import tinted_item_model  # noqa: E402
+
+for name in ['glass_batch']:
+    tinted_item_model(name)
+
 print('M3a lime data generated.')

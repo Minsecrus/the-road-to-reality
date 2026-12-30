@@ -4,7 +4,8 @@ painted by paint_synthesis_machine_textures.py.
 Every device of this module points its outlet away from the player: north is the outlet (a flange where the gas pipe
 meets it), south the operator side with doors, gauges and windows.
 """
-from trtr_models import Model, block_states, held_model
+from trtr_gen import overlay_states
+from model_kit.boxes import Model, block_states, held_model
 
 
 def outlet(m, depth=1, material='iron', texture='part/nozzle'):
@@ -143,18 +144,28 @@ def vessels():
     m.bar((14, 9, 7), (16, 11, 9), 'copper')  # feed water
     outlet(m, 2)
     m.write()
-
-    m = Model('ammonia_converter', particle='side')
-    m.round('y', (1, 0, 1), (15, 2, 15), 4, {'*': 'flange', 'u': 'flange_top', 'd': 'flange_top'})
-    m.round('y', (2, 1, 2), (14, 13, 14), 3, 'side')
-    m.round('y', (1, 11, 1), (15, 14, 15), 4, {'*': 'flange', 'u': 'flange_top', 'd': 'flange_top'})
-    m.round('y', (4, 14, 4), (12, 15, 12), 2, {'*': 'flange', 'u': 'head'}, skip='d')
-    m.bar((6.5, 15, 6.5), (9.5, 16, 9.5), 'steel')
-    for x, z in ((6, 1.5), (9, 1.5), (6, 13.5), (9, 13.5), (1.5, 6), (1.5, 9), (13.5, 6), (13.5, 9), (3.5, 3.5), (11.5, 3.5), (3.5, 11.5), (11.5, 11.5)):
-        m.bar((x, 14, z), (x + 1, 15, z + 1), 'steel')
-    dial(m, 5, 4, 14, 1)
-    outlet(m, 2)
+    # The catalyst seen through the sight port (docs/033, `fitted`): laid over the port, behind its glass.
+    m = Model('shift_converter_catalyst', base='shift_converter', particle='side')
+    m.box((6, 9, 15.02), (10, 12, 15.03), ('look/catalyst', (0, 0, 4, 3)), only='s')
     m.write()
+
+    for fitted in (True, False):  # without a catalyst the plug in the head is out and the charging hole stands open
+        m = Model('ammonia_converter' + ('' if fitted else '_open'), base='ammonia_converter', particle='side')
+        m.round('y', (1, 0, 1), (15, 2, 15), 4, {'*': 'flange', 'u': 'flange_top', 'd': 'flange_top'})
+        m.round('y', (2, 1, 2), (14, 13, 14), 3, 'side')
+        m.round('y', (1, 11, 1), (15, 14, 15), 4, {'*': 'flange', 'u': 'flange_top', 'd': 'flange_top'})
+        m.round('y', (4, 14, 4), (12, 15, 12), 2, {'*': 'flange', 'u': 'head'}, skip='d')
+        if fitted:
+            m.bar((6.5, 15, 6.5), (9.5, 16, 9.5), 'steel')
+        else:
+            m.box((6.5, 15, 6.5), (9.5, 15.02, 9.5), ('look/hatch_dark', (0, 0, 3, 3)), only='u')
+            m.bar((10, 15, 3.5), (13, 16, 6.5), 'steel')  # the plug, set down on the head
+        for x, z in ((6, 1.5), (9, 1.5), (6, 13.5), (9, 13.5), (1.5, 6), (1.5, 9), (13.5, 6), (13.5, 9), (3.5, 3.5), (11.5, 3.5), (3.5, 11.5), (11.5, 11.5)):
+            if fitted or (x, z) != (11.5, 3.5):
+                m.bar((x, 14, z), (x + 1, 15, z + 1), 'steel')
+        dial(m, 5, 4, 14, 1)
+        outlet(m, 2)
+        m.write()
 
     m = Model('bayer_digester', particle='side')
     for x in (3, 11):
@@ -265,7 +276,7 @@ def pots():
     m.write()
 
 
-STATEFUL = {'gas_producer', 'ammonia_burner', 'rotary_kiln', 'steel_ladle', 'ammonia_condenser'}
+STATEFUL = {'gas_producer', 'ammonia_burner', 'rotary_kiln', 'steel_ladle', 'ammonia_condenser', 'ammonia_converter'}
 
 
 def emit(blocks):
@@ -275,3 +286,5 @@ def emit(blocks):
         if name not in STATEFUL:
             block_states(name, {'': name})
         held_model(name, front='south')
+    block_states('ammonia_converter', {'fitted=true': 'ammonia_converter', 'fitted=false': 'ammonia_converter_open'})
+    overlay_states('shift_converter', [({'fitted': 'true'}, 'shift_converter_catalyst')])

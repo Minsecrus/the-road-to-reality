@@ -431,7 +431,7 @@ D 越高，普通采掘越快：采掘速度再乘 `1 + D ÷ 50`。所以一切�
 
 ### 选矿、井巷与破岩设备的外观
 
-三个模块的 30 种方块由 `scripts/mech_shapes.py` 拼出模型（溜槽、矿臼、池槽是敞口的，鸟笼和安全灯看得见里面），贴图由 `scripts/paint_upgrade_mech_textures.py` 绘制；木轨、燃尽的火把仍用原版的版式，风墙、废石充填、石砌拱仍是整格方块。离线预览用 `scripts/preview_mech_models.py`，未经客户端运行。`MechModelGameTests` 覆盖下面这些行为：
+三个模块的 30 种方块由 `scripts/model_kit/mech.py` 拼出模型（溜槽、矿臼、池槽是敞口的，鸟笼和安全灯看得见里面），贴图由 `scripts/paint_upgrade_mech_textures.py` 绘制；木轨、燃尽的火把仍用原版的版式，风墙、废石充填、石砌拱仍是整格方块。离线预览用 `scripts/preview_mech_models.py`，未经客户端运行。`MechModelGameTests` 覆盖下面这些行为：
 
 - 通风炉、辘轳、电磁选机、手推车有了朝向 `facing`；炮眼开在下钎的那一面（六个方向）。没有这些属性的旧存档按朝北读入。
 - 木棚梁的正下方是木支柱时（状态 `propped`）垫上木垛，补上梁和柱帽之间的空隙；承载判定没有变。

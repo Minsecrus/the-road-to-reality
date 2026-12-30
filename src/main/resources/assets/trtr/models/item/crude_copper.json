@@ -1,6 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/crude_copper"
+    "layer0": "trtr:item/tint/crude_copper",
+    "layer1": "trtr:item/tint/crude_copper_outline"
   }
 }

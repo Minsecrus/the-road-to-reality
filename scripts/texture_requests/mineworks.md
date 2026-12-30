@@ -3,7 +3,7 @@
 模型由 `scripts/generate_x_mineworks_data.py` 生成，以下贴图尚未绘制（均为 16×16）。模型未经客户端运行。
 
 成形的模型（通风炉、风机、鸟笼、安全灯、辘轳、手推车）的贴图由 `scripts/paint_upgrade_mech_textures.py` 绘制（`block/mech_*`），
-模型由 `scripts/mech_shapes.py` 拼出并写明 UV。下面只列仍由 `scripts/paint_settlement_group_textures.py` 绘制的贴图。
+模型由 `scripts/model_kit/mech.py` 拼出并写明 UV。下面只列仍由 `scripts/paint_settlement_group_textures.py` 绘制的贴图。
 
 ## 方块 `assets/trtr/textures/block/`
 
