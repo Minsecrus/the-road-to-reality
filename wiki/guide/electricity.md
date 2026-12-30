@@ -80,6 +80,20 @@ icon: trtr:dynamo
 
 电不够时所有用电器按同一比例少拿电：灯变暗，电解槽电流变小，电炉升温变慢。电网不会像传动轴那样整个停下。线损高就是线太长、太细或者铜不纯，换母线或电解铜。
 
+## 碳丝灯
+
+<Recipe id="trtr:filament_pack" />
+
+<Recipe id="trtr:air_filled_lamp" />
+
+<Recipe id="trtr:mercury_vacuum_pump" />
+
+碳丝在空气里一通电就烧断，所以灯泡要先抽真空：
+
+1. 把线和木炭用黏土封成 <Item id="trtr:filament_pack" />，入窑烧到 1000 K，得 <Item id="trtr:carbon_filament" />。
+2. 碳丝、玻璃（或 <Item id="trtr:lamp_chimney" />）和瓷瓶合成 <Item id="trtr:air_filled_lamp" />。这时候别接电，接上闪一下就碎，只剩一个瓷瓶。
+3. <Item id="trtr:mercury_vacuum_pump" />接在轴上（60 W，曲柄就带得动），把灯放进去，半分钟抽好一只，空手取出 <Item id="trtr:incandescent_lamp" />，再接上电网。泵里的汞不消耗；漏斗能送灯进去、从下面接走。
+
 ## 自动控制和电报
 
 <Recipe id="trtr:current_relay" />

@@ -266,6 +266,7 @@ BY_HAND = {
     'lead_ingot': '{lead_pan}或{crucible_furnace}炼方铅矿，浇锭', 'crude_lead': '{lead_pan}炼含银的方铅矿', 'solder': '铅和锡同炉熔化，浇锭',
     'liquation_cake': '含银粗铜和铅同炉熔化，浇锭', 'silver_button': '{crude_lead}放在{cupellation_hearth}的灰皿上吹，铅吹尽后留下', 'silver_ingot': '银扣进{crucible_furnace}浇锭',
     'zinc_ingot': '{zinc_retort}里用木炭还原炉甘石', 'brass_ingot': '铜和锌同炉熔化，或敲开烧好的{cementation_crucible}', 'bone_ash': '骨头入窑烧',
+    'carbon_filament': '{filament_pack}入窑烧',
     'litharge': '灰吹时拿锹从灰皿边上耙', 'amalgam': '{mercury_flask}和含金银的{crushed_ore}合成', 'spent_cupel': '灰吹完一炉，换下来的灰皿',
     'mercury_flask': '{zinc_retort}里蒸朱砂', 'sulfur': '{zinc_retort}里蒸自然硫或黄铁矿', 'green_vitriol': '黄铁矿铺在{weathering_bed}上风化',
     'cementation_crucible': '铜锭、炉甘石、木炭和{crucible}合成，再入窑烧', 'wooden_milk_bucket': '拿空{wooden_bucket}对着成年的牛或山羊右键',

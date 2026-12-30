@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LTL",
+    " K "
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:string"
+    },
+    "K": {
+      "item": "minecraft:charcoal"
+    },
+    "L": {
+      "item": "minecraft:clay_ball"
+    }
+  },
+  "result": {
+    "id": "trtr:filament_pack",
+    "count": 2
+  }
+}

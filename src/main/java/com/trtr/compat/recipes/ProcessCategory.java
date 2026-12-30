@@ -25,7 +25,7 @@ public enum ProcessCategory {
     QUENCH_TEMPER("trtr:iron_tongs", "trtr:wooden_tongs", "trtr:quench_oil", "trtr:forge_hearth"),
     LIME("trtr:quicklime", "trtr:kiln_hearth", "trtr:slaking_pit"),
     GLASS("trtr:blowpipe", "trtr:glass_furnace", "trtr:annealing_oven"),
-    MACHINING("trtr:stamp_mill", "trtr:millstone", "trtr:saw"),
+    MACHINING("trtr:stamp_mill", "trtr:millstone", "trtr:saw", "trtr:mercury_vacuum_pump"),
     WOODWORKING("trtr:woodworking_bench"),
     ROCK_BREAKING("trtr:rubble", "trtr:stone_hammer", "trtr:wooden_wedge", "trtr:black_powder"),
     // —— M4（docs/034：028 写成时还没有这些设备）——

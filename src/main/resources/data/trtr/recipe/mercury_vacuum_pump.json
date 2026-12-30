@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TGT",
+    "PMP",
+    "PSP"
+  ],
+  "key": {
+    "T": {
+      "item": "trtr:glass_tube"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "M": {
+      "item": "trtr:mercury_flask"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "S": {
+      "item": "trtr:iron_shaft"
+    }
+  },
+  "result": {
+    "id": "trtr:mercury_vacuum_pump",
+    "count": 1
+  }
+}

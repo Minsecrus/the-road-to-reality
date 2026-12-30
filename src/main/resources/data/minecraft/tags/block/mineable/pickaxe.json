@@ -208,6 +208,8 @@
     "trtr:frasch_well",
     "trtr:ashlar",
     "trtr:stone_slab_road",
-    "trtr:well"
+    "trtr:well",
+    "trtr:air_filled_lamp",
+    "trtr:mercury_vacuum_pump"
   ]
 }

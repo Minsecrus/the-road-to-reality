@@ -6,14 +6,14 @@
       "item": "trtr:lamp_chimney"
     },
     {
-      "item": "minecraft:charcoal"
+      "item": "trtr:carbon_filament"
     },
     {
       "item": "trtr:porcelain_insulator"
     }
   ],
   "result": {
-    "id": "trtr:incandescent_lamp",
+    "id": "trtr:air_filled_lamp",
     "count": 1
   }
 }

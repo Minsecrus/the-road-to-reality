@@ -18,12 +18,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * 电报机    5 W。电键 = 空手右键，或正下方来的红石信号；按下时同一电网上其余的电报机向四周和上方输出红石信号 15，
  *           不论多远。没有电就不通
  * 白炽灯    60 W，亮度随供电比例（电网吃紧就变暗）
+ * 没抽气的碳丝灯  一通电碳丝就在空气里烧断，见 {@link LampBlock}
  * 弧光灯    500 W，亮度 15；电压不到一半起不了弧
  * </pre>
  */
 public class ApplianceBlockEntity extends ElectricBlockEntity implements ElectricNetwork.Telegraph {
     public enum Kind {
-        TELEGRAPH(5), INCANDESCENT_LAMP(60), ARC_LAMP(500);
+        TELEGRAPH(5), INCANDESCENT_LAMP(60), ARC_LAMP(500), AIR_FILLED_LAMP(60);
 
         private final double watts;
 
@@ -60,6 +61,10 @@ public class ApplianceBlockEntity extends ElectricBlockEntity implements Electri
         if (kind == Kind.TELEGRAPH) return;
         int light = kind == Kind.ARC_LAMP ? (ratio >= ARC_STRIKE_RATIO ? 15 : 0) : (int) Math.ceil(15 * Math.min(1, ratio));
         BlockState state = getBlockState();
+        if (kind == Kind.AIR_FILLED_LAMP && light > 0) {
+            light = 15; // a last flash; the block breaks when the tick comes
+            level.scheduleTick(worldPosition, state.getBlock(), LampBlock.BURN_OUT_TICKS);
+        }
         if (state.hasProperty(LampBlock.LEVEL) && state.getValue(LampBlock.LEVEL) != light) {
             level.setBlock(worldPosition, state.setValue(LampBlock.LEVEL, light), 3);
         }

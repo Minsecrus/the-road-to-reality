@@ -34,6 +34,8 @@ import com.trtr.dressing.PanItem;
 import com.trtr.dressing.RoastHeapBlockEntity;
 import com.trtr.dressing.SluiceBlockEntity;
 import com.trtr.dressing.SortingTableBlock;
+import com.trtr.electric.ElectricModule;
+import com.trtr.electric.VacuumPumpBlockEntity;
 import com.trtr.forge.Blooms;
 import com.trtr.forge.CarburisingBoxItem;
 import com.trtr.forge.ForgeComponents;
@@ -816,6 +818,13 @@ public final class GameProcesses {
                         .build());
             }
         }
+        entries.add(ProcessEntry.of(ProcessCategory.MACHINING, "vacuum_pump")
+                .in(Stacks.slot(new ItemStack(ElectricModule.AIR_FILLED_LAMP.asItem())))
+                .out(Stacks.slot(new ItemStack(ElectricModule.INCANDESCENT_LAMP.asItem())))
+                .cond("machine_kind", Arg.tr("block.trtr.mercury_vacuum_pump"))
+                .cond("machine_power", Arg.num(VacuumPumpBlockEntity.WATTS), Arg.num(VacuumPumpBlockEntity.SECONDS_PER_LAMP))
+                .cond("machine_slow")
+                .build());
         return entries;
     }
 
