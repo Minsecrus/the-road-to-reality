@@ -406,7 +406,7 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 **外观**：每台设备出口朝 `facing`，操作面朝玩家。发生炉、氨氧化炉、回转窑烧着时，钢包盛着液态钢水时，方块状态 `running` 为真，换模型并发光；它不是原版的 `lit`，不会被上面的设备当成火源。合金钢锭按主要的合金元素染色，铝热金属块按主要金属染色，渣壳不染。模型在 `scripts/synthesis_models.py`，贴图由 `scripts/paint_synthesis_machine_textures.py` 画。
 
-没做的：铝热焊钢轨的世界内效果；黑钨矿经钨酸制 WO₃ 的湿法；镍矿焙烧还原、锰铁、铬铁、硅铁的冶炼（电弧炉与鼓风炉属别的模块）；铬钼钢里的钼（元素表里没有，按含铬钢计）；合金钢的工具组装；氨冷器与合成塔的制冷功耗；赤泥堆存与溃坝；本模块设备与液体管道的连接（只能手持容器或溶出器的红石放料）；碳化硅、过氧化氢、液态空气；知识系统里的里程碑。客户端只有方块模型与提示文字，未经客户端运行；贴图见 `scripts/texture_requests/synthesis.md`。
+没做的：铝热焊钢轨的世界内效果；黑钨矿经钨酸制 WO₃ 的湿法；锰铁、硅铁的冶炼；铬钼钢里的钼（元素表里没有，按含铬钢计）；氨冷器与合成塔的制冷功耗；赤泥堆存与溃坝。铬铁在电弧炉里炼（M4c）；软锰矿在电弧炉里炼不出锰：二氧化锰 808 K 就当气体排走，到不了还原要的 1500 K。合金钢锭进锻炉打成工具，设备接上了液体管道（见末尾“管道化”），碳化硅、过氧化氢、液态空气见 M4e，进度树节点也接上了。
 
 ## 实现状态
 
@@ -474,9 +474,8 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 - 发电机、电动机绕组用什么铜（017 说坩埚铜绕的电机三分之二的电变成热）：现在配方不追踪绕组成分。
 - 汞流失污染水体。（钠遇水、氢与空气的爆鸣见下面 M4e。）
 - 碳丝灯要的真空泵；绝缘材料；陶管埋线。
-- 镀层对容器耐蚀的实际作用：组件和 `Plating.Metal.resists` 查询已有，流体容器还没有去查它。
 - 阳极泥里的硒（元素表里没有 Se）。
-- 客户端渲染：全部是静态模型，没有旋转、电弧或液位显示；贴图见 `scripts/texture_requests/electric.md`。客户端代码未经客户端运行。
+- 客户端渲染：没有电弧。发电机、电动机、水轮机转着时换成运动模糊的贴图（docs/033）。镀过的容器按镀层算耐蚀，镀层被蚀掉以后才轮到壁材（`VesselBlockEntity.coatHolds`）。
 
 ### M4a（ironworks 模块）
 
@@ -657,7 +656,7 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 漂白粉室熟石灰 40 mol、容器和铅甑沉底固体 40 mol、溶出器 60 mol。
 
 没有新的物质和反应。已知的损失都在账里：吸收塔每过一遍逃 0.6ⁿ，洗涤塔每过一遍逃一成，蒸氨甑不接冷凝器时水汽散失（水不在守恒的账里）。
-没做的：电池、钟罩、铅银模块的蒸馏甑、硝田、氨氧化炉、管式炉仍靠手持容器或手投；副产焦炉的氨水焦油本来就落进冷凝器下的容器，可以接管。
+电池、钟罩、铅银模块的蒸馏甑、硝田、氨氧化炉、管式炉后来也接上了漏斗口或液口（`integration.DevicePorts`）；副产焦炉的氨水焦油本来就落进冷凝器下的容器，可以接管。
 比重计、浮子只认容器，读不了设备里的液位和浓度。锅炉的给水管不看炉内压力。供电都是测试里直接给的额定电流和满功率，没有连同发电一起搭。客户端未运行。
 ### M4e（latechem 模块：后期化学补缺）
 
@@ -736,6 +735,6 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 受影响的原有断言：`SolutionsTest` 里清水吸收 SO₃ 的数（0.4 → 0.2）、`ChemWorksGameTests` 接触法的产酸下限（> 3 → > 2）、`IntegrationGameTests` 文明等级 7 那一步的下限（> 0.3 → > 0.15），都是淋清水的塔。测试：`LateChemRulesTest.hydrogenExplodesBetweenFourAndSeventyFivePercent`、`sodiumOnWaterIsAnExplosionAndHydrogen`、`nitrogenDioxideHurtsHoursLater`、`sulfurTrioxideWantsStrongAcidOrItGoesUpTheStackAsMist`，游戏测试 `hydrogenAndAirExplodeInAnEnclosedRoom`、`sodiumExplodesOnWater`、`nitrogenDioxideDamageComesHoursLater`、`sulfurTrioxideInWaterIsLostAsAcidMist`。
 
-M4e 没做的：钠在背包里遇水（只管丢出去的和投进容器的）；玩家手持火把引爆氢气（只认方块明火）；居民吸入二氧化氮；酸雾对塔边的人的伤害。新方块是 `deacon_reactor`（现在有 `running` 状态，烧着时炉门透光）和 `air_liquefier`，贴图未画；全部内容未经客户端运行。进度树节点后来接上了（见 docs/030"进度树"条）：迪肯炉出氯点 `acid/chlorine`，铅室、铂网中毒、Solvay、氨循环、漂白各有自己的节点；槽压和危险物本身没有对应节点，不接。
+M4e 没做的：钠在背包里遇水（只管丢出去的和投进容器的）；玩家手持火把引爆氢气（只认方块明火）；居民吸入二氧化氮；酸雾对塔边的人的伤害。新方块是 `deacon_reactor`（现在有 `running` 状态，烧着时炉门透光）和 `air_liquefier`。进度树节点后来接上了（见 docs/030"进度树"条）：迪肯炉出氯点 `acid/chlorine`，铅室、铂网中毒、Solvay、氨循环、漂白各有自己的节点；槽压和危险物本身没有对应节点，不接。
 
 gaps-industry（docs/034）补上的 M4e 旧缺口：碳化硅（电阻炉装砂和焦炭当阿奇逊炉，2500 K 保温 60 秒，`carborundum`）；过氧化氢的钡链（重晶石在电弧炉配炭还原成 BaS → 容器里加纯碱沉 BaCO₃ → 窑 ≥1450 K 成 BaO → 管式炉通氧 Brin 法成 BaO₂ → 投进凉的稀硫酸得 H₂O₂，016 各有反应）；液态空气分馏（`air_liquefier`：机械负载 15 kW，每秒分 2 mol 空气，氧从正面、氮从背面沿气路走；氩不做，元素表没有 Ar）；浮选把游离态银金铂按硫化物保留率带进精矿（`Dressing.flotation`）。另：电池（漏斗投锌、管道进液）、钟罩、硝田、铅银蒸馏罐、氨氧化炉（换网）、管式炉（投料）都接上了漏斗口或液口（`integration.DevicePorts`）。

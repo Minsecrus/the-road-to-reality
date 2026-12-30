@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:tinplate"
+    },
+    {
+      "item": "trtr:tinplate"
+    },
+    {
+      "item": "trtr:solder"
+    }
+  ],
+  "result": {
+    "id": "trtr:tin_can",
+    "count": 6
+  }
+}

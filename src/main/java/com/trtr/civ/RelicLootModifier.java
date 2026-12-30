@@ -13,9 +13,7 @@ import net.neoforged.neoforge.common.loot.IGlobalLootModifier;
 import net.neoforged.neoforge.common.loot.LootModifier;
 
 /**
- * 把一张原版箱子表的产出整个换成"前人遗物"表（docs/021 二：地牢、神殿、雪屋）。
- * 用全局修改器而不是覆盖原版表文件，这样规则 trtrVanillaStructures 能在运行时把原版产出放回来，
- * 别的模组往这些表里加的东西也一并被换掉。
+ * 往几种原版箱子里添"前人遗物"（docs/021 二：地牢、神殿、雪屋、矿井）；原版的产出一件不少。
  */
 public final class RelicLootModifier extends LootModifier {
     public static final MapCodec<RelicLootModifier> CODEC = RecordCodecBuilder.mapCodec(instance -> codecStart(instance)
@@ -39,8 +37,7 @@ public final class RelicLootModifier extends LootModifier {
         if (relics.isEmpty()) {
             return loot;
         }
-        loot.clear();
-        // 子表不再过一遍全局修改器：排在后面的修改器会处理这张目标表的最终产出。
+        // 子表不再过一遍全局修改器。
         relics.get().value().getRandomItemsRaw(context, LootTable.createStackSplitter(context.getLevel(), loot::add));
         return loot;
     }

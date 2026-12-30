@@ -1,7 +1,8 @@
 {
   "frequency": 0.08,
   "host": [
-    "gabbro"
+    "gabbro",
+    "serpentinite"
   ],
   "min_origin_distance": 2000,
   "shape": {

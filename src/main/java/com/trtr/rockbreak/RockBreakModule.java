@@ -120,7 +120,15 @@ public final class RockBreakModule {
     public static final DeferredItem<Item> CREATIVE_ROCK_DRILL = TRTRItems.ITEMS.registerItem("creative_rock_drill",
             Item::new, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC));
 
-    public static final DeferredItem<Item> STONE_BLANK = TRTRItems.ITEMS.registerItem("stone_blank", Item::new);
+    public static final DeferredItem<Item> STONE_BLANK = TRTRItems.ITEMS.registerItem("stone_blank", StoneGrade.BlankItem::new);
+    /** 石坯的软硬（soft / hard；中等的不写），见 {@link StoneGrade}。 */
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<String>> STONE_GRADE =
+            com.trtr.TRTRComponents.COMPONENTS.registerComponentType("stone_grade", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.STRING)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8));
+    /** 铜凿：砂岩、石灰岩、大理岩这样的软石用它就够。 */
+    public static final DeferredItem<Item> COPPER_CHISEL = TRTRItems.ITEMS.registerItem("copper_chisel", StoneGrade.CopperChiselItem::new,
+            new Item.Properties().durability(96));
     public static final DeferredItem<Item> SQUARED_STONE = TRTRItems.ITEMS.registerItem("squared_stone", Item::new);
     public static final DeferredItem<Item> CUT_STONE_SLAB = TRTRItems.ITEMS.registerItem("cut_stone_slab", Item::new);
     public static final DeferredItem<Item> MILLSTONE = TRTRItems.ITEMS.registerItem("millstone_wheel", Item::new,

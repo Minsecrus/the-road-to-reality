@@ -15,6 +15,10 @@ public enum Instrument {
     LITMUS_PAPER(null),
     MERCURY_THERMOMETER(null),
     PYROMETER(null),
+    /** 滴定管：溶液浓度读到两位小数；分光镜、显微镜：读数见 knowledge.LabReadings。 */
+    BURETTE(null),
+    SPECTROSCOPE(null),
+    MICROSCOPE(null),
     /** 点着的安全灯、笼中鸟：4 格内有它们，井下的坏空气才会报到动作栏（docs/022 六·警告）。 */
     SAFETY_LAMP(null),
     CAGED_BIRD(null);

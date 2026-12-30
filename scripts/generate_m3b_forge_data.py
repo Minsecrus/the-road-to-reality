@@ -258,4 +258,11 @@ for kind, (zh, en) in KIND_NAMES.items():
         t[f'item.trtr.iron_{kind}'] = (f'铁{zh}', f'Iron {en}')
         t[f'item.trtr.iron_{kind}.steel'] = (f'钢{zh}', f'Steel {en}')
 lang(t)
+# One usage line each (shown by integration.UsageTooltips): forge.Workpieces.hardness (wrought iron 4.5, more with cold
+# work; carburised and quenched steel up to 7.5), the chisels tag (woodworking bench, stone dressing, machine-tool cutter).
+lang({
+ 'tooltip.trtr.iron_pickaxe': ('熟铁只有硬度 4.5，挖花岗岩、石英岩又慢又崩刃；渗碳淬火成钢最高到 7.5',
+                               'Wrought iron is only hardness 4.5, slow and chipping on granite or quartzite; carburised and quenched steel reaches 7.5'),
+ 'tooltip.trtr.iron_chisel': ('木工台的凿子，合成格里修石料；凿头装进机床当刀具', 'The chisel for the woodworking bench and for dressing stone in the crafting grid; its head is the cutter for machine tools'),
+})
 print('M3b forge data generated.')

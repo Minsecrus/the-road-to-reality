@@ -108,12 +108,21 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
             return null; // the furnace clock drives the batch
         }
         Predicate<ItemStack> needed = needed(sheet);
-        if (worker.carried(needed.negate()) > 0) {
+        if (worker.carried(needed.negate()) > 0 && !(furnace.cracked() && worker.carried(stack -> stack.is(TRTRItems.CRUCIBLE.get())) > 0)) {
             Task deposit = deposit(worker, level, needed);
             if (deposit != null) return deposit;
         }
         if (furnace.isLit()) {
             return null; // wait for the fire to die
+        }
+        if (furnace.cracked()) { // 坩埚裂了：从仓库拿一只换上
+            Predicate<ItemStack> crucible = stack -> stack.is(TRTRItems.CRUCIBLE.get());
+            if (worker.carried(crucible) == 0) return fetch(worker, level, crucible, 1);
+            return new Task(station, 20, () -> {
+                worker.findCarried(crucible).shrink(1);
+                ItemStack rest = furnace.replaceCrucible();
+                if (!rest.isEmpty()) worker.carry(rest);
+            });
         }
         if (!furnace.crucible().isEmpty()) {
             return new Task(station, 20, () -> worker.carry(furnace.skim()));

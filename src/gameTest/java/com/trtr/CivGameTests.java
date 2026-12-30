@@ -264,67 +264,31 @@ public class CivGameTests {
         helper.succeed();
     }
 
+    /** 宝箱照原版出，几种箱子另添遗物；方块掉落不过滤。 */
     @GameTest(template = "empty")
-    public static void lootFilterStripsBannedItemsAndFollowsTheLevel(GameTestHelper helper) {
+    public static void chestsKeepTheirVanillaLoot(GameTestHelper helper) {
         reset(helper);
-        try {
-            ServerLevel level = helper.getLevel();
-            // 要塞走廊：铁锭、金锭、铁器、红石、面包、苹果、末影珍珠、附魔书
-            List<ItemStack> wild = chest(helper, "minecraft:chests/stronghold_corridor");
-            helper.assertFalse(any(wild, stack -> BannedLoot.isBanned(stack, 0)), "Banned items in a level 0 chest");
-            for (Item metal : List.of(Items.IRON_INGOT, Items.GOLD_INGOT, Items.IRON_PICKAXE, Items.IRON_SWORD,
-                    Items.IRON_HELMET)) {
-                helper.assertFalse(has(wild, metal), "Metal in a level 0 chest: " + metal);
-            }
-            for (Item allowed : List.of(Items.BREAD, Items.APPLE, Items.ENDER_PEARL, Items.REDSTONE, Items.ENCHANTED_BOOK)) {
-                helper.assertTrue(has(wild, allowed), "The filter must leave " + allowed);
-            }
-
-            Civilization.set(level.getServer(), CivLedger.SERVER, 4);
-            List<ItemStack> ironAge = chest(helper, "minecraft:chests/stronghold_corridor");
-            helper.assertTrue(has(ironAge, Items.IRON_INGOT) && has(ironAge, Items.IRON_PICKAXE),
-                    "Iron returns to the world once the players have made iron");
-            helper.assertFalse(has(ironAge, Items.GOLD_INGOT), "Gold stays out");
-            Civilization.set(level.getServer(), CivLedger.SERVER, 0);
-
-            // 玩家拆自己的方块不受影响
-            helper.assertTrue(BannedLoot.isBanned(new ItemStack(Items.IRON_BLOCK), 0), "Iron blocks are banned loot");
-            LootParams block = new LootParams.Builder(level)
-                    .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(helper.absolutePos(POS)))
-                    .withParameter(LootContextParams.TOOL, new ItemStack(Items.NETHERITE_PICKAXE))
-                    .withParameter(LootContextParams.BLOCK_STATE, Blocks.IRON_BLOCK.defaultBlockState())
-                    .create(LootContextParamSets.BLOCK);
-            helper.assertTrue(has(table(helper, "minecraft:blocks/iron_block").getRandomItems(block, 1), Items.IRON_BLOCK),
-                    "Block drops are not filtered");
-        } finally {
-            reset(helper);
+        ServerLevel level = helper.getLevel();
+        List<ItemStack> corridor = chest(helper, "minecraft:chests/stronghold_corridor");
+        for (Item item : List.of(Items.IRON_INGOT, Items.GOLD_INGOT, Items.IRON_PICKAXE, Items.ENDER_PEARL)) {
+            helper.assertTrue(has(corridor, item), "Missing from a level 0 stronghold: " + item);
         }
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void dungeonsAndTemplesHoldOnlyRelics(GameTestHelper helper) {
-        reset(helper);
-        try {
-            Set<Item> relics = Set.of(TRTRItems.FLINT.get(), Items.FLINT, TRTRItems.FLINT_BLADE.get(), Items.BONE,
-                    CivModule.POTSHERD.get(), CivModule.OCHRE.get(), TRTRItems.HIDE.get(), TRTRItems.ROPE.get(),
-                    TRTRItems.PLANT_FIBER.get(), Items.CLAY_BALL, CivModule.STONE_BEAD.get(), Items.WHEAT_SEEDS,
-                    Items.BEETROOT_SEEDS, Items.MELON_SEEDS, Items.PUMPKIN_SEEDS);
-            for (String name : List.of("simple_dungeon", "desert_pyramid", "jungle_temple", "igloo_chest",
-                    "abandoned_mineshaft")) {
-                List<ItemStack> loot = chest(helper, "minecraft:chests/" + name);
-                helper.assertFalse(loot.isEmpty(), "Empty relic chest: " + name);
-                for (ItemStack stack : loot) {
-                    helper.assertTrue(relics.contains(stack.getItem()), name + " holds a non-relic: " + stack);
-                }
-                for (Item expected : List.of(CivModule.POTSHERD.get(), CivModule.OCHRE.get(), CivModule.STONE_BEAD.get(),
-                        Items.WHEAT_SEEDS, TRTRItems.FLINT.get())) {
-                    helper.assertTrue(has(loot, expected), name + " never yields " + expected);
-                }
-            }
-        } finally {
-            reset(helper);
+        List<ItemStack> dungeon = chest(helper, "minecraft:chests/simple_dungeon");
+        helper.assertTrue(has(dungeon, Items.IRON_INGOT) && has(dungeon, Items.SADDLE) && has(dungeon, CivModule.POTSHERD.get()),
+                "A dungeon chest holds its vanilla loot and relics");
+        for (String name : List.of("abandoned_mineshaft", "desert_pyramid", "jungle_temple", "igloo_chest", "stronghold_corridor",
+                "stronghold_library", "nether_bridge", "ancient_city", "trial_chambers/supply", "end_city_treasure")) {
+            List<ItemStack> loot = chest(helper, "minecraft:chests/" + name);
+            helper.assertTrue(any(loot, stack -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem())
+                    .getNamespace().equals("trtr")), "Nothing of the mod in " + name);
         }
+        LootParams block = new LootParams.Builder(level)
+                .withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(helper.absolutePos(POS)))
+                .withParameter(LootContextParams.TOOL, new ItemStack(Items.NETHERITE_PICKAXE))
+                .withParameter(LootContextParams.BLOCK_STATE, Blocks.IRON_BLOCK.defaultBlockState())
+                .create(LootContextParamSets.BLOCK);
+        helper.assertTrue(has(table(helper, "minecraft:blocks/iron_block").getRandomItems(block, 1), Items.IRON_BLOCK),
+                "Block drops are not filtered");
         helper.succeed();
     }
 
@@ -426,14 +390,15 @@ public class CivGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void mineshaftsLoseRailsAndChestCarts(GameTestHelper helper) {
+    public static void mineshaftsLoseRailsButKeepChestCarts(GameTestHelper helper) {
         reset(helper);
         try {
             ServerLevel level = helper.getLevel();
             Vec3 at = Vec3.atCenterOf(helper.absolutePos(POS));
             MinecartChest relic = new MinecartChest(level, at.x, at.y, at.z);
             relic.setLootTable(BuiltInLootTables.ABANDONED_MINESHAFT, 1L);
-            helper.assertFalse(level.addFreshEntity(relic), "A mineshaft chest cart must not enter the world");
+            helper.assertTrue(level.addFreshEntity(relic), "A mineshaft chest cart enters the world");
+            relic.discard();
             MinecartChest own = new MinecartChest(level, at.x, at.y, at.z);
             helper.assertTrue(level.addFreshEntity(own), "A player's own chest cart is untouched");
             own.discard();
@@ -480,17 +445,17 @@ public class CivGameTests {
 
     private static void assertMetalRecipesDisabled(GameTestHelper helper) {
         var manager = helper.getLevel().getRecipeManager();
-        helper.assertTrue(DisabledRecipes.current().size() >= 46, "The disabled-recipe list was not read");
+        helper.assertTrue(DisabledRecipes.current().size() >= 26, "The disabled-recipe list was not read");
         for (ResourceLocation id : DisabledRecipes.current()) {
             helper.assertTrue(manager.byKey(id).isEmpty(), "Disabled recipe returned: " + id);
         }
-        for (String name : List.of("iron_pickaxe", "iron_sword", "golden_helmet", "diamond_axe", "diamond_boots",
-                "netherite_pickaxe_smithing", "bucket", "shears", "flint_and_steel", "anvil", "smithing_table",
+        for (String name : List.of("iron_pickaxe", "iron_sword", "golden_helmet", "bucket", "shears", "anvil",
                 "shield", "fire_charge")) {
             helper.assertTrue(DisabledRecipes.current().contains(ResourceLocation.withDefaultNamespace(name)),
                     "Not on the list: " + name);
         }
-        for (String name : List.of("oak_planks", "stick", "chest", "oak_door", "torch", "enchanting_table",
+        for (String name : List.of("oak_planks", "stick", "chest", "oak_door", "torch", "enchanting_table", "diamond_pickaxe",
+                "diamond_chestplate", "netherite_pickaxe_smithing", "smithing_table", "flint_and_steel",
                 "bookshelf", "glass_bottle", "white_bed")) {
             helper.assertTrue(manager.byKey(ResourceLocation.withDefaultNamespace(name)).isPresent(),
                     "Recipe must remain: " + name);

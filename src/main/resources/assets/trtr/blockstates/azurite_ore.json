@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "grade=poor": {
+      "model": "trtr:block/azurite_ore_poor"
+    },
+    "grade=medium": {
+      "model": "trtr:block/azurite_ore_medium"
+    },
+    "grade=rich": {
+      "model": "trtr:block/azurite_ore_rich"
+    }
+  }
+}

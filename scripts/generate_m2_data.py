@@ -212,6 +212,9 @@ t = {
  'message.trtr.furnace_status': ('火色：%s · 燃料 %s · %s', 'Fire: %s · Fuel %s · %s'),
  'message.trtr.crucible_empty': ('坩埚是空的', 'crucible empty'),
  'message.trtr.crucible_solid': ('炉料尚未熔化', 'charge not yet molten'),
+ 'message.trtr.crucible_cracked': ('坩埚裂了，拿一只新坩埚对着炉口换上', 'The crucible has cracked: use a new crucible on the furnace'),
+ 'message.trtr.crucible_worn': ('（坩埚起了细纹，还能冷热 %s 次）', ' (hairline cracks: the crucible will stand %s more heats)'),
+ 'message.trtr.bricks_cracked': ('细泥砖急冷，裂了 %s 块。等窑凉了再掏。', '%s bricks of fine clay cracked in the cold air. Let the kiln cool before unloading.'),
  'message.trtr.crucible_molten': ('铜液约 %s 锭，%s', 'about %s ingots of melt, %s'),
  'message.trtr.fuel_full': ('燃料已经装满', 'The firebox is full'),
  'message.trtr.needs_fuel': ('先加木柴或木炭', 'Add firewood or charcoal first'),
@@ -280,4 +283,12 @@ from trtr_gen import tinted_item_model  # noqa: E402
 for name in ['crushed_ore', 'ore_concentrate', 'slag', 'crude_copper']:
     tinted_item_model(name)
 
+# One usage line each (shown by integration.UsageTooltips): block.CharcoalHeapBlock and its loot table, KilnRecipes,
+# leadsilver.BrassPackRecipe, RockHardness.H_MALACHITE.
+lang({
+ 'tooltip.trtr.crucible': ('坩埚炉、渗锌坩埚、化验台和淬火油罐都要用它', 'Needed for the crucible furnace, cementation crucible, assay bench and quench oil'),
+ 'tooltip.trtr.charcoal_heap': ('挖开得木炭：封得越严块越多，一堆至多三块', 'Dig it for charcoal: the better it was sealed the more, up to three'),
+ 'tooltip.trtr.malachite_ore': ('软（3），粗石镐就挖得动：铜的第一种矿', 'Soft (3): a crude stone pickaxe cuts it. The first copper ore'),
+ 'tooltip.trtr.malachite_float': ('孔雀石矿的转石：下面就有铜矿', 'Float from malachite: copper ore lies beneath'),
+})
 print('M2 data generated.')

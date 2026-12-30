@@ -215,6 +215,10 @@ def created_in_code() -> dict:
 
 # Where the items come from that no data file names, checked in the code. Words a player can act on; {id} is an item.
 BY_HAND = {
+    'guano': '洞里倒挂的蝙蝠不时掉在地上', 'chrome_charge': '含铬铁矿的{crushed_ore}或精矿和{soda_ash}合成', 'chrome_clinker': '{chrome_charge}入窑烧到 1300 K 以上',
+    'chrome_salt': '{chrome_clinker}水浸，黄液里加硫酸和二氧化硫水转绿，蒸干后刮出',
+    'tinplate': '{iron_plate}对着开盖、化着纯锡液的{crucible_furnace}右键，蘸一下成一张', 'tinned_copper_pot': '{copper_pot}对着开盖、化着纯锡液的{crucible_furnace}右键挂锡',
+    'berry_preserve': '锅、两份甜浆果和一份糖（或蜂蜜）放进合成格，出两份，锅留下', 'foul_water_bottle': '玻璃瓶从受污染的水里灌',
     'soft_rock': '地表的灰白软岩', 'charcoal_heap': '封严的柴堆烧透后留下', 'wood_tar': '点火前把空{jar}放在柴堆脚下，封严烧完流满一罐',
     'cast_concrete': '{fresh_concrete}浇下十分钟后硬化', 'reinforced_concrete': '{fresh_reinforced_concrete}浇下十分钟后硬化',
     'saltpeter': '硝土或{nitre_bed}的硝液结晶，单独放进合成格整理', 'salt_cake': '{crystals}里芒硝占六成以上，单独放进合成格整理',
@@ -228,6 +232,7 @@ BY_HAND = {
     'hand_lodestone': '敲{magnetite_float}，四块里约出一块', 'waste_rock_dump': '{ore_sorting_table}旁边自己堆起来',
     'anode_slime': '{copper_refining_cell}精炼粗铜，沉在槽底', 'overhead_wire': '金属、{draw_plate}和{porcelain_insulator}放进合成格，一块出八段',
     'busbar': '三块金属和{porcelain_insulator}放进合成格，出两段', 'iron_red_pigment': '两份黄铁矿烧渣放进合成格研细',
+    'plant_fiber': '打草丛和蕨，四次约有三次；收成熟的小麦得两份，剪刀剪的没有',
     'sinew': '牛、马、疣猪兽、北极熊掉落', 'horn': '牛掉落，两头里约有一头', 'raw_fat': '牛、猪、羊、疣猪兽、北极熊掉落',
     'bark': '刮刀给原木去皮', 'resin': '蹲下用刮刀在云杉原木上割口，过一阵来收', 'withe': '打藤蔓和枯灌木，一半机会',
     'charcoal_powder': '木炭放进{quern}磨，一块出两份', 'agricultural_lime': '方解石放进{quern}磨，一块出两份',
@@ -254,6 +259,8 @@ BY_HAND = {
     'crude_lead_screw': '{treadle_lathe}车铁条', 'lead_screw': '{screw_lathe}装上{crude_lead_screw}车铁条', 'precision_lead_screw': '{screw_lathe}装上{lead_screw}车铁条',
     'steel_shaft': '{screw_lathe}装上{precision_lead_screw}车铁条', 'cut_gear': '{planer}刨{gear_blank}', 'machined_frame': '{planer}刨{machine_frame}',
     'valve_gear': '{grinder}磨{bored_cylinder}', 'balance': '合成格里用零件拼装，零件越精，读数越准', 'hydrometer': '合成格里用零件拼装，零件越精，读数越准',
+    'burette': '{glass_tube}、{glass_flask}和{soda_ash}在合成格里拼装', 'spectroscope': '望远镜、{glass_lens}和{brass_ingot}在合成格里拼装',
+    'microscope': '{magnifier}、{glass_lens}和{brass_ingot}在合成格里拼装',
     'mercury_thermometer': '合成格里用零件拼装，零件越精，读数越准', 'pyrometer': '合成格里用零件拼装，零件越精，读数越准',
     'assay_reagent': '硝酸和{glazed_jar}合成', 'assay_slip': '{assay_bench}上化验一份矿',
     'lead_ingot': '{lead_pan}或{crucible_furnace}炼方铅矿，浇锭', 'crude_lead': '{lead_pan}炼含银的方铅矿', 'solder': '铅和锡同炉熔化，浇锭',
@@ -264,11 +271,15 @@ BY_HAND = {
     'cementation_crucible': '铜锭、炉甘石、木炭和{crucible}合成，再入窑烧', 'wooden_milk_bucket': '拿空{wooden_bucket}对着成年的牛或山羊右键',
     'fried_meat': '{cast_iron_pot}、生肉和油脂合成', 'potted_meat': '{crock}、熟肉和油脂合成', 'spent_torch': '火把烧完留下',
     'coin': '铜水浇进{coin_mold}', 'alloy_steel_ingot': '{steel_ladle}里往钢水加合金，浇锭',
+    # final round, line A (docs/034)
+    'magnesium_hydroxide': '海水晒剩的苦卤里加{slaked_lime}，从槽底刮出', 'magnesia': '{magnesium_hydroxide}入窑烧',
+    'magnesia_brick': '{raw_magnesia_brick}入窑烧到 1700 K', 'wild_root': '蹲下拿{digging_stick}或{bone_shovel}挖草地、泥土',
+    'compost': '原版堆肥桶满了，空手掏',
 }
 NOT_FOR_PLAYERS = {'creative_rock_drill'}  # given only by the creative menu
 FLOATS = {'malachite_float', 'cassiterite_float', 'galena_float', 'hematite_float', 'magnetite_float'}
 ROCKS = {'shale': '沉积岩地带', 'conglomerate': '沉积岩地带', 'dolomite': '石灰岩地带', 'gabbro': '深成岩地带', 'slate': '变质岩地带', 'schist': '变质岩地带',
-         'marble': '变质岩地带', 'quartzite': '变质岩地带', 'limestone': '石灰岩地带'}
+         'marble': '变质岩地带', 'quartzite': '变质岩地带', 'limestone': '石灰岩地带', 'serpentinite': '深成岩地带'}
 
 # ---------------------------------------------------------------------------------------------------- deposits
 
@@ -281,7 +292,8 @@ DEPOSITS = {  # names and what to look for: docs/015; numbers come from the data
     'rock_salt_bed': '岩盐层', 'salt_dome': '盐丘', 'salt_lake': '盐湖', 'natron_lake': '天然碱湖', 'borax_lake': '硼砂湖', 'mirabilite_lake': '芒硝湖',
     'bituminous_coalfield': '烟煤田', 'anthracite_seam': '无烟煤层', 'lignite_seam': '褐煤层', 'peat_bog': '泥炭沼', 'alunite_zone': '明矾石',
     'cryolite_pegmatite': '冰晶石', 'nitre_cave_earth': '溶洞硝土', 'nitre_cliff_earth': '崖下硝土', 'nickel_laterite': '红土镍矿',
-    'nickel_sulfide': '硫化镍矿', 'skarn_scheelite': '白钨矿', 'quartz_sand_beach': '石英砂', 'diatomite_bed': '硅藻土'}
+    'nickel_sulfide': '硫化镍矿', 'skarn_scheelite': '白钨矿', 'quartz_sand_beach': '石英砂', 'diatomite_bed': '硅藻土',
+    'serpentinite_asbestos': '石棉脉'}
 BIOMES = {'#c:is_desert': '沙漠', '#c:is_badlands': '恶地', '#minecraft:is_jungle': '丛林', '#minecraft:is_savanna': '热带草原', '#c:is_swamp': '沼泽',
           '#minecraft:is_beach': '海滩', '#minecraft:is_river': '河流'}
 SHAPES = {'vein': '陡脉', 'layer': '平铺的一层', 'lens': '一团', 'pipe': '竖直的筒'}
@@ -366,7 +378,7 @@ FOOD = re.compile(r'(meat|stew|porridge|bun|bread|cheese|butter|flour|seeds|rice
                   r'superphosphate|ammonium|agricultural|thomas|river_mud|milk|cotton|saltwort|clay_pot|steamer|meat_rack|salt_lick|farm)')
 TOOL = re.compile(r'(_axe$|_pickaxe$|_shovel$|_hoe$|_knife$|_saw$|_file$|_sickle$|_hammer$|_spear|_tongs$|_chisel|_plough$|hammer$|chisel|needle|spindle$|sieve|pan$|drill$|'
                   r'punch|flail|thrower|scraper|digging_stick|hook|tongs|wedge|plug_and|plane$|bow|blowpipe|fire_drill|spyglass|magnifier|lodestone|cone|bar_kit|balance|'
-                  r'hydrometer$|thermometer|pyrometer|barometer|litmus|touchstone|flame|color_card|colour|notebook|slip|blue_glass|mask|apron|goggles|gloves|flag|blueprint|charge_sheet|deed|lamp$|candle|torch)')
+                  r'hydrometer$|burette|spectroscope|microscope|thermometer|pyrometer|barometer|litmus|touchstone|flame|color_card|colour|notebook|slip|blue_glass|mask|apron|goggles|gloves|flag|blueprint|charge_sheet|deed|lamp$|candle|torch)')
 MACHINE = re.compile(r'(furnace|kiln|hearth|oven|mill|engine|boiler|turbine|dynamo|motor|wheel|windmill|whim|crank|shaft|gearbox|belt|clutch|flywheel|camshaft|bellows|blower|'
                      r'crusher|jig$|table$|buddle|sluice|separator|flotation|cell$|bath$|pile$|battery|relay|contactor|switch|fuse|meter$|telegraph|wire$|busbar|converter|tower|'
                      r'chamber$|compressor|scrubber|digester|producer|ladle|burner|press$|loom|lathe|planer|grinder|winch|windlass|winder|fan$|conveyor|feeder|liquefier|roaster|'
@@ -417,10 +429,13 @@ def item_picture(item: str) -> Image.Image | None:
         turn = gui.get('rotation', [30, 225, 0])
         camera = rm.rotation('x', turn[0]) @ rm.rotation('y', turn[1])
         rm.TINT = [1.0, 1.0, 1.0] if 'milk' in path else None
-        picture = rm.draw([(model, 0, 0)], False, camera=camera, scale=rm.SIZE / 16 * gui.get('scale', [0.625])[0])
+        picture = rm.draw([(model, 0, 0)], False, camera=camera, scale=rm.SIZE / 16 * gui.get('scale', [0.625])[0],
+                          size=rm.SIZE * 4)  # room for models that reach out of the slot: the lamps, the bird cage, the big machines
         box = picture.getbbox()
         if not box:
             return None
+        if min(box[:2]) == 0 or max(box[2:]) == picture.width:
+            raise SystemExit(f'{item}: the model reaches out of the canvas, its picture would be cut')
         side = max(box[2] - box[0], box[3] - box[1])
         square = Image.new('RGBA', (side, side))
         square.paste(picture.crop(box), ((side - box[2] + box[0]) // 2, (side - box[3] + box[1]) // 2))
@@ -441,7 +456,22 @@ def item_picture(item: str) -> Image.Image | None:
             r, g, b, a = layer.split()
             layer = Image.merge('RGBA', [band.point(lambda v, k=k: v * k // 255) for band, k in zip((r, g, b), tint)] + [a])
         base = layer if base is None else Image.alpha_composite(base, layer.resize(base.size, Image.NEAREST))
-    return base
+    return soft_outline(base)
+
+
+OUTLINE, DARK = 40, 72
+
+
+def soft_outline(picture: Image.Image) -> Image.Image:
+    """Sprites are outlined in pure black, darker than the tiles of the dark theme, where it looks like a hole. The darkest
+    tones are lifted, black to a dark grey and the rest in step, so that nothing changes places; on white it still reads as black."""
+    def lift(pixel):
+        r, g, b, a = pixel
+        add = max(0, round(OUTLINE * (1 - max(r, g, b) / DARK)))
+        return r + add, g + add, b + add + (add > 20) * 4, a
+    picture = picture.convert('RGBA')
+    picture.putdata([lift(pixel) if pixel[3] else pixel for pixel in picture.get_flattened_data()])
+    return picture
 
 
 TINTS = {  # grey sprites that the game colours by their contents: the usual contents

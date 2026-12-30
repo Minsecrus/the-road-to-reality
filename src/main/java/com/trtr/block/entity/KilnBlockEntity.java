@@ -22,6 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public class KilnBlockEntity extends ThermalBlockEntity {
     public static final int SLOTS = 4;
     public static final int SLOT_LIMIT = 16;
+    /** 高过这个窑温用手掏砖，细泥砖急冷开裂（docs/017）。 */
+    public static final double FINE_CLAY_SHOCK_K = 800;
     public static final TagKey<Block> CHIMNEY = TagKey.create(Registries.BLOCK,
             ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "chimney"));
 

@@ -121,6 +121,16 @@ public final class RockBreak {
         if (sync) state(level).syncQueue.add(ChunkPos.asLong(pos));
     }
 
+    /** 岩石温度变过之后：发红的档和上次同步出去的不同，就把这个区块排进同步（客户端画红裂纹）。 */
+    private static void glowChanged(ServerLevel level, BlockPos pos, RockData.Cell cell) {
+        if (RockData.glowOf(cell.temperature) != cell.glow) state(level).syncQueue.add(ChunkPos.asLong(pos));
+    }
+
+    /** 记录被清掉的那一格原来亮着：客户端那份也得熄。 */
+    private static void glowCleared(ServerLevel level, BlockPos pos, @Nullable RockData.Cell cell) {
+        if (cell != null && cell.glow > 0) state(level).syncQueue.add(ChunkPos.asLong(pos));
+    }
+
     /** 损伤值 D（0～100）。客户端读到的是同步过来的值。 */
     public static float damageAt(Level level, BlockPos pos) {
         RockData.Cell cell = cell(level, pos);
@@ -162,7 +172,7 @@ public final class RockBreak {
             data.remove(key);
             if (RockDamage.stage(cell.damage) > 0) level.destroyBlockProgress(crackId(pos), pos, -1);
         }
-        dirty(level, pos, cell != null && cell.damage > 0);
+        dirty(level, pos, cell != null && (cell.damage > 0 || cell.glow > 0));
     }
 
     // ---- 损伤
@@ -198,6 +208,7 @@ public final class RockBreak {
 
     /** D 到 100：矿石按自己的掉落表出矿块，层理岩被木楔裂下石坯，其余变成碎石堆。 */
     private static void shatter(ServerLevel level, BlockPos pos, BlockState rock, Cause cause) {
+        double hardness = RockHardness.of(rock, level, pos);
         clear(level, pos);
         for (ShatterListener listener : SHATTER_LISTENERS) listener.shattered(level, pos, rock, cause);
         level.levelEvent(2001, pos, Block.getId(rock));
@@ -207,7 +218,7 @@ public final class RockBreak {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         } else if ((cause == Cause.WEDGE && isLayered(rock)) || cause == Cause.IRON_WEDGE) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            Block.popResource(level, pos, new ItemStack(RockBreakModule.STONE_BLANK.get()));
+            Block.popResource(level, pos, StoneGrade.blank(hardness));
         } else {
             level.setBlock(pos, RockBreakModule.RUBBLE.get().withLayers(RubbleBlock.MAX_LAYERS), 3);
         }
@@ -292,6 +303,7 @@ public final class RockBreak {
         cell.peak = Math.max(cell.peak, cell.temperature);
         level.getChunkAt(pos).setUnsaved(true);
         state(level).active.add(ChunkPos.asLong(pos));
+        glowChanged(level, pos, cell);
     }
 
     /** 登记一个火源（点燃的柴堆、营火）。它会加热相邻的岩石。 */
@@ -375,6 +387,7 @@ public final class RockBreak {
                         settle(level, pos, rock, data, cell);
                         continue;
                     }
+                    glowChanged(level, pos, cell);
                 }
                 if (cell.temperature >= FireSetting.MIN_SHOCK_K && level.random.nextInt(3) == 0) {
                     level.sendParticles(ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5,
@@ -390,6 +403,8 @@ public final class RockBreak {
         double strength = rock.is(RockBreakModule.CALCINING_ROCK) ? 0 : FireSetting.airCooledStrength(cell.peak);
         cell.temperature = 0;
         cell.peak = 0;
+        glowCleared(level, pos, cell);
+        cell.glow = 0;
         data.prune(pos.asLong());
         level.getChunkAt(pos).setUnsaved(true);
         if (strength > 0) {
@@ -424,6 +439,8 @@ public final class RockBreak {
             boolean burnt = FireSetting.calcines(cell.peak);
             cell.temperature = 0;
             cell.peak = 0;
+            glowCleared(level, pos, cell);
+            cell.glow = 0;
             data.prune(pos.asLong());
             dirty(level, pos, false);
             if (burnt) slake(level, pos);
@@ -435,6 +452,8 @@ public final class RockBreak {
             if (strength <= 0) strength = FireSetting.airCooledStrength(cell.peak);
             cell.temperature = 0;
             cell.peak = 0;
+            glowCleared(level, pos, cell);
+            cell.glow = 0;
             acted = true;
             if (temperature >= FireSetting.STEAM_K) steam(level, pos, temperature >= FireSetting.MIN_SHOCK_K);
             if (strength > 0 && addDamage(level, pos, rock,

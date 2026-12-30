@@ -1,0 +1,11 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/firewood_stack_end",
+    "firewood_top": "trtr:block/fire/firewood_top",
+    "firewood_stack_end": "trtr:block/firewood_stack_end"
+  },
+  "elements": [
+    {"from": [2, 0, 3], "to": [14, 3, 6], "faces": {"north": {"texture": "#firewood_top"}, "south": {"texture": "#firewood_top"}, "east": {"texture": "#firewood_stack_end"}, "west": {"texture": "#firewood_stack_end"}, "up": {"texture": "#firewood_top"}, "down": {"texture": "#firewood_top", "cullface": "down"}}}
+  ]
+}

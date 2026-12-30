@@ -9,6 +9,7 @@
       "required": false
     },
     "trtr:chalcopyrite_ore",
-    "trtr:gossan"
+    "trtr:gossan",
+    "trtr:azurite_ore"
   ]
 }

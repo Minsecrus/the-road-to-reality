@@ -1,7 +1,5 @@
 package com.trtr.life;
 
-import java.util.Iterator;
-
 import com.trtr.TRTR;
 import com.trtr.process.CropNeeds;
 import com.trtr.process.SoilRules;
@@ -55,37 +53,93 @@ public final class SoilEvents {
                 * Soils.yieldMultiplier(level, cropPos.below());
     }
 
-    @SubscribeEvent
-    public static void onHarvest(BlockDropsEvent event) {
-        ServerLevel level = event.getLevel();
-        BlockState state = event.getState();
-        BlockPos pos = event.getPos();
-        if (!(state.getBlock() instanceof CropBlock crop) || !crop.isMaxAge(state) || !Soils.enabled(level)
-                || !level.getBlockState(pos.below()).is(Blocks.FARMLAND)) {
-            return;
+    /** 一次收获落在哪块土上、按哪种作物结算。 */
+    private record Plot(BlockPos ground, Needs needs) {}
+
+    /**
+     * 掉下来的这一方块算不算收成（不算返回 null）：熟了的作物记在脚下的耕地；西瓜、南瓜记在旁边熟透的藤脚下的耕地；
+     * 甘蔗每一节记在根下那块土。瓜被挖掉的那一刻，连着的藤已经变回熟透的普通藤，所以两种藤都认。
+     */
+    private static Plot plot(ServerLevel level, BlockPos pos, BlockState state) {
+        if (state.getBlock() instanceof CropBlock crop) {
+            return crop.isMaxAge(state) && level.getBlockState(pos.below()).is(Blocks.FARMLAND) ? new Plot(pos.below(), needsOf(state)) : null;
         }
-        Needs needs = needsOf(state);
-        Soil soil = Soils.get(level, pos.below());
-        double factor = SoilRules.yieldFactor(soil, needs) * Soils.yieldMultiplier(level, pos.below());
-        Item seed = crop.getCloneItemStack(level, pos, state).getItem();
-        boolean seedIsProduce = event.getDrops().stream().allMatch(drop -> drop.getItem().is(seed));
+        if (state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN)) {
+            var stem = state.is(Blocks.MELON) ? Blocks.MELON_STEM : Blocks.PUMPKIN_STEM;
+            var attached = state.is(Blocks.MELON) ? Blocks.ATTACHED_MELON_STEM : Blocks.ATTACHED_PUMPKIN_STEM;
+            for (var side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+                BlockPos vine = pos.relative(side);
+                BlockState at = level.getBlockState(vine);
+                boolean bearing = at.is(attached) && at.getValue(net.minecraft.world.level.block.AttachedStemBlock.FACING) == side.getOpposite()
+                        || at.is(stem) && at.getValue(StemBlock.AGE) == StemBlock.MAX_AGE;
+                if (bearing && level.getBlockState(vine.below()).is(Blocks.FARMLAND)) return new Plot(vine.below(), needsOf(stem.defaultBlockState()));
+            }
+            return null;
+        }
+        if (state.is(Blocks.SUGAR_CANE)) {
+            BlockPos ground = caneGround(level, pos);
+            return ground == null ? null : new Plot(ground, CropNeeds.SUGAR_CANE);
+        }
+        return null;
+    }
+
+    /** 甘蔗根下的土；下面的几节可能刚被挖掉。 */
+    private static BlockPos caneGround(Level level, BlockPos cane) {
+        BlockPos below = cane.below();
+        for (int i = 0; i < 4; i++, below = below.below()) {
+            BlockState at = level.getBlockState(below);
+            if (!at.is(Blocks.SUGAR_CANE) && !at.isAir()) return isCaneSoil(at) ? below : null;
+        }
+        return null;
+    }
+
+    private static boolean isCaneSoil(BlockState state) {
+        return state.is(BlockTags.DIRT) || state.is(BlockTags.SAND);
+    }
+
+    /**
+     * 结算一次收获：收成按产量系数折算，土壤扣掉这一茬带走的。玩家、居民、机器收的走同一条。
+     * 不是收成（没熟、不在耕地上、规则关着）时原样返回。
+     */
+    public static java.util.List<ItemStack> settleHarvest(ServerLevel level, BlockPos pos, BlockState state, java.util.List<ItemStack> drops) {
+        Plot plot = Soils.enabled(level) ? plot(level, pos, state) : null;
+        if (plot == null) return drops;
+        Soil soil = Soils.get(level, plot.ground());
+        double factor = SoilRules.yieldFactor(soil, plot.needs()) * Soils.yieldMultiplier(level, plot.ground());
+        Item seed = state.getBlock() instanceof CropBlock crop ? crop.getCloneItemStack(level, pos, state).getItem() : Items.AIR;
+        boolean seedIsProduce = drops.stream().allMatch(stack -> stack.is(seed));
         boolean keptOne = false;
-        for (Iterator<ItemEntity> drops = event.getDrops().iterator(); drops.hasNext();) {
-            ItemEntity drop = drops.next();
-            ItemStack stack = drop.getItem();
-            if (stack.is(seed) && !seedIsProduce) continue; // 种子照常，减的是收成
+        java.util.List<ItemStack> kept = new java.util.ArrayList<>();
+        for (ItemStack stack : drops) {
+            if (stack.is(seed) && !seedIsProduce) { // 种子照常，减的是收成
+                kept.add(stack);
+                continue;
+            }
             int count = SoilRules.scaledCount(stack.getCount(), factor, level.random.nextDouble());
             if (stack.is(seed) && !keptOne) {
                 count = Math.max(1, count); // 至少留一份种
                 keptOne = true;
             }
-            if (count <= 0) {
-                drops.remove();
-            } else if (count != stack.getCount()) {
-                drop.setItem(stack.copyWithCount(count));
-            }
+            if (count > 0) kept.add(stack.copyWithCount(count));
         }
-        Soils.set(level, pos.below(), SoilRules.harvest(soil, needs, Perishables.today(level)));
+        Soils.set(level, plot.ground(), SoilRules.harvest(soil, plot.needs(), Perishables.today(level)));
+        return kept;
+    }
+
+    @SubscribeEvent
+    public static void onHarvest(BlockDropsEvent event) {
+        ServerLevel level = event.getLevel();
+        BlockState state = event.getState();
+        BlockPos pos = event.getPos();
+        if (!Soils.enabled(level) || plot(level, pos, state) == null) return;
+        var settled = settleHarvest(level, pos, state, event.getDrops().stream().map(ItemEntity::getItem).toList());
+        event.getDrops().clear();
+        for (ItemStack stack : settled) {
+            ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, stack);
+            drop.setDefaultPickUpDelay();
+            event.getDrops().add(drop);
+        }
+        if (!(state.getBlock() instanceof CropBlock)) return;
 
         if (event.getBreaker() instanceof Player player && event.getTool().getItem() instanceof LifeItems.SickleItem) {
             ItemStack sickle = player.getMainHandItem();
@@ -127,6 +181,7 @@ public final class SoilEvents {
 
     private static BlockPos farmlandAt(Level level, BlockPos pos) {
         if (level.getBlockState(pos).is(Blocks.FARMLAND)) return pos;
+        if (level.getBlockState(pos).is(Blocks.SUGAR_CANE)) return caneGround(level, pos); // 甘蔗的肥施在根下的土里
         return isCrop(level.getBlockState(pos)) && level.getBlockState(pos.below()).is(Blocks.FARMLAND) ? pos.below() : null;
     }
 

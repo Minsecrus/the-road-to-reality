@@ -1,0 +1,33 @@
+{
+  "frequency": 0.6,
+  "host": [
+    "serpentinite"
+  ],
+  "shape": {
+    "type": "lens",
+    "radius": [
+      6,
+      10
+    ],
+    "thickness": [
+      4,
+      7
+    ]
+  },
+  "top": [
+    1,
+    10
+  ],
+  "fill": 0.45,
+  "zones": [
+    {
+      "name": "stockwork",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:asbestos_vein"
+        }
+      ]
+    }
+  ]
+}

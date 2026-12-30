@@ -37,6 +37,7 @@ public abstract class ThermalBlockEntity extends BlockEntity {
         // Stagger furnaces so they do not all step on the same tick.
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
             com.trtr.integration.ReactionWatch.step(entity, entity::stepSecond);
+            com.trtr.block.FireGlow.refresh(level, entity, entity.temperature());
         }
     }
 

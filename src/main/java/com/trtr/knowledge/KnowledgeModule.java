@@ -52,6 +52,9 @@ public final class KnowledgeModule {
             () -> new InstrumentItem(Instrument.LITMUS_PAPER, new Item.Properties().stacksTo(16)));
     public static final DeferredItem<Item> MERCURY_THERMOMETER = instrument(Instrument.MERCURY_THERMOMETER);
     public static final DeferredItem<Item> PYROMETER = instrument(Instrument.PYROMETER);
+    public static final DeferredItem<Item> BURETTE = instrument(Instrument.BURETTE);
+    public static final DeferredItem<Item> SPECTROSCOPE = instrument(Instrument.SPECTROSCOPE);
+    public static final DeferredItem<Item> MICROSCOPE = instrument(Instrument.MICROSCOPE);
 
     /** 蓝玻璃片：带在身上，焰色丝滤去钠黄、看得见钾紫。 */
     public static final DeferredItem<Item> BLUE_GLASS = TRTRItems.ITEMS.registerItem("blue_glass", Item::new);
@@ -135,6 +138,12 @@ public final class KnowledgeModule {
         Probes.registerAcidity((level, pos) -> level.getFluidState(pos).is(Fluids.WATER)
                 || level.getFluidState(pos).is(Fluids.FLOWING_WATER) ? OptionalDouble.of(7.0) : OptionalDouble.empty());
 
+        // 容器里的溶液：比重计、石蕊、滴定管都读得到。
+        Probes.registerDensity((level, pos) -> level.getBlockEntity(pos) instanceof com.trtr.fluid.VesselBlockEntity vessel
+                && !vessel.solution().isEmpty() ? OptionalDouble.of(vessel.solution().density()) : OptionalDouble.empty());
+        Probes.registerAcidity((level, pos) -> level.getBlockEntity(pos) instanceof com.trtr.fluid.VesselBlockEntity vessel
+                && !vessel.solution().isEmpty() ? OptionalDouble.of(vessel.solution().pH()) : OptionalDouble.empty());
+
         Notebook.registerReactions(TRTRReactions.all());
         Notebook.registerReactions(com.trtr.chem.BronzeReactions.all());
         Notebook.registerReactions(() -> Crucible.reactions().all());
@@ -163,6 +172,7 @@ public final class KnowledgeModule {
             }
         });
         Watchers.bootstrap();
+        DeviceCues.bootstrap();
     }
 
     private KnowledgeModule() {}

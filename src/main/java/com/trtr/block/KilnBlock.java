@@ -51,7 +51,7 @@ public class KilnBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT);
+        builder.add(FACING, LIT, com.trtr.block.FireGlow.GLOW);
     }
 
     @Override
@@ -128,6 +128,20 @@ public class KilnBlock extends Block implements EntityBlock {
             ItemStack taken = kiln.takeOut();
             if (taken.isEmpty()) {
                 taken = kiln.takeAsh(); // 窑空了再掏灰
+            }
+            // docs/017 抗热震：没掺砂的细泥砖急冷即裂。窑还通红就用手往外掏，一半裂掉；凉透了再掏就没事。
+            if (taken.is(net.minecraft.world.item.Items.BRICK) && kiln.temperature() > KilnBlockEntity.FINE_CLAY_SHOCK_K) {
+                int cracked = 0;
+                for (int i = 0; i < taken.getCount(); i++) {
+                    if (level.random.nextBoolean()) cracked++;
+                }
+                if (cracked > 0) {
+                    taken.shrink(cracked);
+                    level.playSound(null, pos, SoundEvents.DECORATED_POT_SHATTER, SoundSource.BLOCKS, 0.8F, 1.2F);
+                    if (!taken.isEmpty()) KnappingMenu.give(player, taken);
+                    player.displayClientMessage(Component.translatable("message.trtr.bricks_cracked", cracked), true);
+                    return InteractionResult.CONSUME;
+                }
             }
             if (!taken.isEmpty()) {
                 KnappingMenu.give(player, taken);

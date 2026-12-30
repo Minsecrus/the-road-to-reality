@@ -10,14 +10,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.vehicle.AbstractMinecartContainer;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.structure.StructureType;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
@@ -25,7 +23,7 @@ import net.neoforged.neoforge.event.level.ChunkEvent;
 
 /**
  * 世界里不该有的东西在出现的那一刻拦下（docs/021 二）：
- * 不自然生成的生物、怪物身上金属装备的掉落、废弃矿井里的铁轨和箱子矿车。
+ * 不自然生成的生物、怪物身上金属装备的掉落、废弃矿井里的铁轨。
  * 全部受规则 trtrVanillaStructures 控制，开启后新出现的不再拦。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
@@ -43,21 +41,13 @@ public final class WildWorld {
             return;
         }
         Entity entity = event.getEntity();
-        if (isMineshaftCart(entity)) {
-            event.setCanceled(true);
-        } else if (entity instanceof Mob mob) {
+        if (entity instanceof Mob mob) {
             if (isUnwelcome(mob)) {
                 event.setCanceled(true);
             } else {
                 denyBannedEquipmentDrops(mob, Civilization.level(level));
             }
         }
-    }
-
-    /** 废弃矿井生成的箱子矿车：还带着没开过的矿井战利品表。玩家自己的矿车没有表。 */
-    public static boolean isMineshaftCart(Entity entity) {
-        return entity instanceof AbstractMinecartContainer cart
-                && BuiltInLootTables.ABANDONED_MINESHAFT.equals(cart.getLootTable());
     }
 
     /** 标签 trtr:no_natural_spawn 里的生物，且是世界自己生成的。 */

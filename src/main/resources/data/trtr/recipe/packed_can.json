@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:tin_can"
+    },
+    {
+      "tag": "trtr:cooked_meat"
+    }
+  ],
+  "result": {
+    "id": "trtr:packed_can",
+    "count": 1
+  }
+}

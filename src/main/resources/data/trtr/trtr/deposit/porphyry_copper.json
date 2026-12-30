@@ -24,7 +24,11 @@
       "from": 0,
       "ores": [
         {
-          "block": "trtr:malachite_ore"
+          "block": "trtr:malachite_ore",
+          "weight": 3
+        },
+        {
+          "block": "trtr:azurite_ore"
         }
       ],
       "to": 14

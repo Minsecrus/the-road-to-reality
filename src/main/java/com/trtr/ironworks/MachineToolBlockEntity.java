@@ -57,13 +57,23 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         return cutter;
     }
 
-    /** 能当刀具的东西：锻打出来的凿头。 */
-    public static boolean isCutter(ItemStack stack) {
-        return com.trtr.forge.ToolKind.ofHead(stack) == com.trtr.forge.ToolKind.CHISEL;
+    /** 磨床换上碳化硅砂轮要的磨料，mol；磨得比原装的石砂轮快三倍（docs/017 碳化硅磨料 9.5）。 */
+    public static final double WHEEL_GRIT_MOL = 5;
+    public static final double CARBORUNDUM_SPEED = 3;
+
+    /** 能装进这台机床的刀具：磨床认一份碳化硅，其余认锻打出来的凿头。 */
+    public boolean isCutter(ItemStack stack) {
+        return tool() == Tool.GRINDER ? isGrit(stack) : com.trtr.forge.ToolKind.ofHead(stack) == com.trtr.forge.ToolKind.CHISEL;
     }
 
-    /** 切削速度的倍数：由刀具的钢决定，高速钢 ×3。 */
+    private static boolean isGrit(ItemStack stack) {
+        return stack.is(com.trtr.fluid.FluidModule.CRYSTALS.get())
+                && com.trtr.component.Compositions.of(stack).amountOf(com.trtr.chem.LateChemSubstances.SILICON_CARBIDE) >= WHEEL_GRIT_MOL;
+    }
+
+    /** 切削速度的倍数：由刀具的钢决定，高速钢 ×3；磨床看有没有碳化硅砂轮。 */
     public double cuttingSpeed() {
+        if (tool() == Tool.GRINDER) return isGrit(cutter) ? CARBORUNDUM_SPEED : 1.0;
         return cutter.isEmpty() ? 1.0 : com.trtr.chem.AlloySteel.cuttingSpeedFactor(com.trtr.component.Compositions.of(cutter));
     }
 

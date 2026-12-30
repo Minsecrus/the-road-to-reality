@@ -82,6 +82,21 @@ public final class GeologyData extends SavedData {
         return List.copyOf(forced);
     }
 
+    /** 挖掉的沼铁结壳：位置 → 长回来的游戏刻（{@link BogIronRegrowth}）。按挖的先后，最多记 {@link #MAX_REGROWTH} 处。 */
+    final java.util.LinkedHashMap<Long, Long> regrowth = new java.util.LinkedHashMap<>();
+    public static final int MAX_REGROWTH = 4096;
+
+    void addRegrowth(BlockPos pos, long dueTick) {
+        regrowth.remove(pos.asLong());
+        regrowth.put(pos.asLong(), dueTick);
+        while (regrowth.size() > MAX_REGROWTH) regrowth.remove(regrowth.keySet().iterator().next());
+        setDirty();
+    }
+
+    public java.util.Map<Long, Long> regrowth() {
+        return java.util.Collections.unmodifiableMap(regrowth);
+    }
+
     public static GeologyData load(CompoundTag tag, HolderLookup.Provider registries) {
         GeologyData data = new GeologyData();
         data.corrected = tag.getBoolean("corrected");
@@ -96,6 +111,10 @@ public final class GeologyData extends SavedData {
             CompoundTag entry = (CompoundTag) element;
             data.forced.add(new Forced(entry.getString("type"), entry.getLong("seed"), entry.getInt("x"),
                     entry.getInt("surface_y"), entry.getInt("z")));
+        }
+        long[] regrowth = tag.getLongArray("bog_regrowth");
+        for (int index = 0; index + 1 < regrowth.length; index += 2) {
+            data.regrowth.put(regrowth[index], regrowth[index + 1]);
         }
         return data;
     }
@@ -121,6 +140,15 @@ public final class GeologyData extends SavedData {
             list.add(element);
         }
         tag.put("forced", list);
+        if (!regrowth.isEmpty()) {
+            long[] pairs = new long[regrowth.size() * 2];
+            int index = 0;
+            for (var entry : regrowth.entrySet()) {
+                pairs[index++] = entry.getKey();
+                pairs[index++] = entry.getValue();
+            }
+            tag.putLongArray("bog_regrowth", pairs);
+        }
         return tag;
     }
 }

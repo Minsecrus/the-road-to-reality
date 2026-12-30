@@ -33,6 +33,7 @@ public final class RockHardness {
     public static final double H_HAND = 1.5;
     public static final double H_FLINT = 6.5;
     public static final double H_CRUDE_STONE = 5.0;
+    public static final double H_OBSIDIAN = 5.0;
     /** 孔雀石是软的碳酸盐矿物，粗石镐和冷锻铜镐都切得动。 */
     public static final double H_MALACHITE = 3.0;
 
@@ -59,7 +60,17 @@ public final class RockHardness {
             Map.entry(loc("diamond_ore"), 5.5),
             Map.entry(loc("deepslate_diamond_ore"), 5.5),
             Map.entry(loc("emerald_ore"), 5.5),
-            Map.entry(loc("deepslate_emerald_ore"), 5.5));
+            Map.entry(loc("deepslate_emerald_ore"), 5.5),
+            // 黑曜石是火山玻璃，莫氏 5～5.5：韧性差，好钢 10 秒左右一块。按默认规则会算成 101，什么镐都挖不动。
+            Map.entry(loc("obsidian"), H_OBSIDIAN),
+            Map.entry(loc("crying_obsidian"), H_OBSIDIAN),
+            Map.entry(loc("enchanting_table"), H_OBSIDIAN),
+            Map.entry(loc("ender_chest"), H_OBSIDIAN),
+            Map.entry(loc("respawn_anchor"), H_OBSIDIAN),
+            // 同一条默认规则也把这几样算得比钻石镐还硬。
+            Map.entry(loc("ancient_debris"), 7.0),
+            Map.entry(loc("netherite_block"), 7.0),
+            Map.entry(loc("diamond_block"), 7.0));
 
     private static final java.util.List<java.util.function.Function<ItemStack, java.util.OptionalDouble>> TOOL_RULES =
             new java.util.concurrent.CopyOnWriteArrayList<>();

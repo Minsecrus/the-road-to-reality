@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MM",
+    "MC"
+  ],
+  "key": {
+    "M": {
+      "item": "trtr:magnesia"
+    },
+    "C": {
+      "item": "minecraft:clay_ball"
+    }
+  },
+  "result": {
+    "id": "trtr:raw_magnesia_brick",
+    "count": 4
+  }
+}

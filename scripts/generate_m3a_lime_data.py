@@ -343,6 +343,32 @@ t = {
  'substance.trtr.sodium_silicate': ('硅酸钠', 'Sodium silicate'),
  'substance.trtr.manganous_oxide': ('氧化亚锰', 'Manganous oxide'),
 }
+# ---- magnesia brick (com.trtr.lime.Magnesia; docs/034 final round): bittern + slaked lime -> Mg(OH)2 -> magnesia -> brick.
+for name in ['magnesium_hydroxide', 'magnesia', 'raw_magnesia_brick', 'magnesia_brick']:
+    item_model(name)
+write('assets/trtr/models/block/magnesia_bricks.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'trtr:block/magnesia_bricks'}})
+write('assets/trtr/blockstates/magnesia_bricks.json', {'variants': {'': {'model': 'trtr:block/magnesia_bricks'}}})
+block_item_model('magnesia_bricks')
+drops_self('magnesia_bricks')
+shaped('raw_magnesia_brick', ['MM', 'MC'], {'M': 'magnesia', 'C': 'minecraft:clay_ball'}, count=4)
+shaped('magnesia_bricks', ['BB', 'BB'], {'B': 'magnesia_brick'})
+unlock('raw_magnesia_brick', 'magnesia')
+unlock('magnesia_bricks', 'magnesia_brick')
+tag('block', 'refractory/tier_5', ['trtr:magnesia_bricks'])
+tag('block', 'lining/basic', ['trtr:magnesia_bricks'])
+tag('block', 'mortar_bonded', ['trtr:magnesia_bricks'])
+tag('block', 'mineable/pickaxe', ['trtr:magnesia_bricks'], 'minecraft')
+lang({
+    'item.trtr.magnesium_hydroxide': ('氢氧化镁', 'Magnesium Hydroxide'), 'item.trtr.magnesia': ('镁砂', 'Magnesia'),
+    'item.trtr.raw_magnesia_brick': ('镁砖坯', 'Raw Magnesia Brick'), 'item.trtr.magnesia_brick': ('镁砖', 'Magnesia Brick'),
+    'block.trtr.magnesia_bricks': ('镁砖块', 'Magnesia Bricks'),
+    'substance.trtr.magnesium_hydroxide': ('氢氧化镁', 'Magnesium hydroxide'),
+    'tooltip.trtr.magnesium_hydroxide': ('海水晒剩的苦卤加熟石灰，沉在槽底，空手刮出。入窑烧成镁砂',
+                                         'Slaked lime added to the bittern left from sea water settles it out; scrape it from the vessel. Fire it into magnesia'),
+    'tooltip.trtr.magnesia': ('三份配一团黏土做镁砖坯', 'Three with a clay ball make raw magnesia bricks'),
+    'tooltip.trtr.raw_magnesia_brick': ('入窑 1700 K 烧成镁砖', 'Fire at 1700 K into magnesia brick'),
+    'tooltip.trtr.magnesia_bricks': ('2100 K 的碱性炉衬，和白云石砖同级；怕酸性渣', 'A basic lining good to 2100 K, like dolomite brick; acid slag eats it'),
+})
 lang(t)
 # ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
 from trtr_gen import tinted_item_model  # noqa: E402
@@ -350,4 +376,8 @@ from trtr_gen import tinted_item_model  # noqa: E402
 for name in ['glass_batch']:
     tinted_item_model(name)
 
+# One usage line (shown by integration.UsageTooltips); blown ware already says when it is unannealed (Glassware).
+lang({
+ 'tooltip.trtr.glass_lens': ('做放大镜的镜片必须退过火', 'A magnifier takes only an annealed lens'),
+})
 print('M3a lime data generated.')

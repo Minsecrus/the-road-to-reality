@@ -26,12 +26,12 @@
 |---|---|
 | 村庄、掠夺者前哨、林地府邸 | 不生成。由移民系统取代 |
 | 沉船、埋藏的宝藏、海底废墟 | 不生成 |
-| 废弃矿井 | 保留木支护和巷道，移除铁轨、矿车、箱子；重新定位为"自然洞穴中的朽木"，是通向深部的捷径 |
-| 地牢、沙漠神殿、丛林神庙、雪屋 | 保留建筑；战利品表替换 |
-| 要塞、远古城市、试炼密室、下界与末地结构 | 保留（魔法线，ADR-008 互不渗透）；战利品表移除一切金属器、工具、附魔书以外的工业品 |
+| 废弃矿井 | 保留木支护、巷道和箱子矿车，移除铁轨；是通向深部的捷径 |
+| 地牢、沙漠神殿、丛林神庙、雪屋 | 保留；宝箱照原版出，另添模组的东西 |
+| 要塞、远古城市、试炼密室、下界与末地结构 | 保留（魔法线，ADR-008 互不渗透）；宝箱照原版出，另添少量模组的东西 |
 | 废弃传送门 | 保留，黑曜石是石器时代的优质石料 |
 
-战利品表按"前人遗物"的设定重写，只出等级 0 的东西：燧石、黑曜石片、骨器、陶片、赭石、兽皮、种子、绳、石珠（装饰）。种子很有价值：亚麻、豆、葫芦、水稻的种子主要来自遗迹和特定群系的野生植株。
+结构是前人留下的，宝箱里原版有什么就出什么，包括铁器和金锭；模组的东西按结构另添几件：矿井有木楔、引线、钢钎，沙漠神殿有盐、铜环、铜币，要塞有铅锭、银锭、锻锤，图书馆有透镜、放大镜，下界有硫磺、黑曜石片，等等（`generate_x_civ_data.py` 的 `chest_loot`）。陶器和铜制、青铜制工具不放：拿到手就升文明等级。
 
 ### 生物
 
@@ -43,7 +43,7 @@
 | 铁傀儡 | 不生成 |
 | 溺尸的铜锭、三叉戟 | 移除 |
 
-目的只有一个：没有任何途径能在自己炼出金属之前拿到金属。
+生物不掉金属；探索结构能翻到前人留下的几件金属器，成批的金属仍要自己炼。
 
 ## 三、移民
 
@@ -263,11 +263,11 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 | 结构 | 做法 | 测试 |
 |---|---|---|
 | 村庄、前哨、府邸、沉船、埋藏的宝藏、海底废墟 | 内置数据包 `mod/trtr:datapacks/wild_world`（默认启用）把这六个结构集的结构列表覆盖为空，位置参数保持原版 | 游戏（注册表里六个结构集为空，其余仍在） |
-| 废弃矿井 | 保留巷道和木支护。新区块加载时把含矿井的区块里的铁轨换成空气；带矿井战利品表的箱子矿车在进入世界时取消。矿车没了，箱子表也换成遗物以防万一 | 游戏（规则函数与矿车；未在真实世界生成里跑过） |
-| 地牢、沙漠神殿、丛林神庙、雪屋 | 全局战利品修改器 `trtr:relic_loot` 把这几张箱子表的产出整个换成 `trtr:chests/relics`：燧石片、燧石、燧石刃、骨头、陶片、赭石、兽皮、绳、植物纤维、黏土球、石珠、小麦/甜菜/西瓜/南瓜种子 | 游戏 |
-| 要塞、远古城市、试炼密室、下界、末地、废弃传送门及其余一切 | 全局战利品修改器 `trtr:banned_loot` 作用于所有非方块掉落的战利品表（箱子、考古、生物、钓鱼、以物易物……），剔除禁入标签里的物品 | 游戏 |
+| 废弃矿井 | 保留巷道、木支护和箱子矿车。新区块加载时把含矿井的区块里的铁轨换成空气 | 游戏（规则函数；未在真实世界生成里跑过） |
+| 有宝箱的结构 | 原版产出不动；全局战利品修改器 `trtr:relic_loot` 按结构另添 `trtr:chests/<名>` 里的几件 | 游戏 |
+| 要塞、远古城市、试炼密室、下界、末地、废弃传送门 | 宝箱、陶罐、发射器、刷怪笼奖励、考古都照原版。全局战利品修改器 `trtr:banned_loot` 只管其余的非方块战利品表（生物掉落、钓鱼、以物易物），剔除禁入标签里的物品 | 游戏 |
 
-没有的物品没有引用：黑曜石片、骨器不存在，遗物表里没有；陶片、赭石、石珠是本模块新登记的物品（暂无用途，贴图见 `scripts/texture_requests/civ.md`）。
+陶片、赭石、石珠是本模块新登记的物品：陶片、石珠卖给行商；赭石磨成红色染料，也能鞣生皮。
 
 禁入标签（`data/trtr/tags/item/banned_loot/`）：
 
@@ -296,26 +296,23 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 
 ### 游戏规则（七）
 
-本模块登记 `trtrSettlers`（开）、`trtrPollution`（开）、`trtrChronicPoison`（开）、`trtrTorchBurnout`（关）、`trtrVanillaStructures`（关）、`trtrCivTeamScope`（关）。前四个只是登记，供各自的系统读取，本模块里没有行为。
+本模块登记 `trtrSettlers`（开）、`trtrPollution`（开）、`trtrChronicPoison`（开）、`trtrTorchBurnout`（关）、`trtrVanillaStructures`（关）、`trtrCivTeamScope`（关）。前四个由各自的系统读取，本模块里没有行为。
 
-`trtrVanillaStructures` 开启后**立即生效**的：战利品过滤、遗物替换、怪物装备掉落、生物生成拦截、矿井铁轨与箱子矿车（只对此后新生成的区块、新出现的生物）。**规则管不到**的：六个结构集和女巫的生成表在世界加载时就定了，要恢复需停用数据包（`/datapack disable "mod/trtr:datapacks/wild_world"` 后重启，或建世界时在数据包界面移除），且只影响此后新生成的区块。配方禁用清单不受这条规则影响。
+`trtrVanillaStructures` 开启后**立即生效**的：战利品过滤、遗物、怪物装备掉落、生物生成拦截、矿井铁轨（只对此后新生成的区块、新出现的生物）。**规则管不到**的：六个结构集和女巫的生成表在世界加载时就定了，要恢复需停用数据包（`/datapack disable "mod/trtr:datapacks/wild_world"` 后重启，或建世界时在数据包界面移除），且只影响此后新生成的区块。配方禁用清单不受这条规则影响。
 
 ### 原版配方（ADR-008）
 
-`civ.DisabledRecipes` 在 `RecipeTakeover` 之后运行，读取所有数据包的 `data/<命名空间>/trtr/disabled_recipes/*.json`（格式同标签：`replace` + `values`，值是配方 id）并删除这些配方。没有改 `RecipeTakeover`，它原有的清单照旧。`data/trtr/trtr/disabled_recipes/vanilla_metal.json` 禁用 46 条：
+`civ.DisabledRecipes` 在 `RecipeTakeover` 之后运行，读取所有数据包的 `data/<命名空间>/trtr/disabled_recipes/*.json`（格式同标签：`replace` + `values`，值是配方 id）并删除这些配方。没有改 `RecipeTakeover`，它原有的清单照旧。`data/trtr/trtr/disabled_recipes/vanilla_metal.json` 禁用 26 条（用到钻石的原版配方一律保留）：
 
-- 铁、金、钻石的剑、镐、斧、锹、锄（15 条）：`iron_sword` `iron_pickaxe` `iron_axe` `iron_shovel` `iron_hoe`，`golden_*`、`diamond_*` 同
-- 铁、金、钻石的头盔、胸甲、护腿、靴子（12 条）：`iron_helmet` `iron_chestplate` `iron_leggings` `iron_boots`，`golden_*`、`diamond_*` 同
-- 下界合金升级（9 条）：`netherite_sword_smithing` `netherite_pickaxe_smithing` `netherite_axe_smithing` `netherite_shovel_smithing` `netherite_hoe_smithing` `netherite_helmet_smithing` `netherite_chestplate_smithing` `netherite_leggings_smithing` `netherite_boots_smithing`
-- 其余（10 条）：`bucket` `shears` `flint_and_steel` `shield` `crossbow` `anvil` `smithing_table` `fire_charge` `tnt_minecart` `furnace_minecart`
+- 铁、金的剑、镐、斧、锹、锄（10 条）：`iron_sword` `iron_pickaxe` `iron_axe` `iron_shovel` `iron_hoe`，`golden_*` 同
+- 铁、金的头盔、胸甲、护腿、靴子（8 条）：`iron_helmet` `iron_chestplate` `iron_leggings` `iron_boots`，`golden_*` 同
+- 其余（8 条）：`bucket` `shears` `shield` `crossbow` `anvil` `fire_charge` `tnt_minecart` `furnace_minecart`
+- 钻石工具和盔甲、下界合金升级、锻造台、打火石原来也在清单里，已恢复。远古残骸在陶窑里 ≥1250 K 烧成下界合金碎片
 
 附魔台、书架、玻璃瓶等附魔与酿造相关配方未动（酿造台的配方早已由 `RecipeTakeover` 禁用）；铁轨、矿车、漏斗、炼药锅、指南针、时钟、盔甲纹饰的配方未动。
 
 ### 没有做的
 
-- 三、四、五全部（移民、职业、配料单、经济、行商、聚落设施）。
-- 等级 4～8 的触发：对应的工艺还不存在。
-- 遗物里的亚麻、豆、葫芦、水稻种子：这些作物还没有，现在只有原版种子。
 - 矿井去铁轨没有在真实生成的矿井里验证，只测了去铁轨函数本身和箱子矿车的拦截。
 
 ### 移民与经济（settlers 模块）
@@ -451,6 +448,6 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 - 集市：居民仍只"买"衣物和陶器；玩家之间的**挂单**做了（拿着货潜行右键摊位挂单，别的玩家潜行空手右键买走；单子和押的货跟聚落一起存盘；挂出后还不能撤单）。
 - 安全按围合判定：从床位沿地面洪泛，被墙、栅栏、门挡住、走不出聚落半径才算围住（上限 400 格，大院子不罚）；水井不看水质。
 - 不受影响的危害：酸液溅射、氢氟酸（这两处只认 `Player`）、瓦斯爆炸对玩家的额外伤害（爆炸本身照伤）。工人取出的热工件放在身上不烫他（视为用钳子夹着）。
-- 行商不卖牲畜；钨矿、镍矿不存在。原版物品只给常见的原料写了种子，没有遍历。
+- 行商不卖牲畜。原版物品只给常见的原料写了种子，没有遍历。
 - 原料的种子价值除参考表里的几行外都是同量级的估计。
 - 聚落所在区块没加载时不结算，重新加载后不补算（原有）。

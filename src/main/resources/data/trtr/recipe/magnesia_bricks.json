@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "BB"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:magnesia_brick"
+    }
+  },
+  "result": {
+    "id": "trtr:magnesia_bricks",
+    "count": 1
+  }
+}

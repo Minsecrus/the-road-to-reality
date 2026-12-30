@@ -5,7 +5,26 @@
   unicode-range: U+27F6, U+27F9, U+27FF;
 }
 
+/* Quicksand is drawn lighter than Source Han Sans: ordinary text takes its 500, so that digits and formulas do not fade
+   beside the Chinese. */
+@font-face {
+  font-family: 'Quicksand';
+  src: url('@fontsource-variable/quicksand/files/quicksand-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 500 700;
+  font-display: swap;
+  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+1FA-1FB, U+22A-22D, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-304, U+308-30A, U+323, U+327, U+1E08-1E09, U+1E2E-1E2F, U+1E4C-1E4F, U+1EA0-1EA1, U+1EA4-1EAD, U+1EB8-1EB9, U+1EBE-1EC7, U+1ECC-1ECD, U+1ED0-1ED9, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+  font-family: 'Quicksand';
+  src: url('@fontsource-variable/quicksand/files/quicksand-extra-wght-normal.woff2') format('woff2-variations');
+  font-weight: 500 700;
+  font-display: swap;
+  unicode-range: U+2070, U+2074-2079, U+2080-2089, U+2248, U+2264-2265;
+}
+
 :root {
+  /* Latin and digits in Quicksand, Chinese in Source Han Sans (published on npm as Noto Sans SC) */
+  --type: 'Quicksand', 'Noto Sans SC Variable', 'Source Han Sans SC', sans-serif;
   --paper: #fff;
   --ink: #0a0a0a;
   --soft: #71717a;
@@ -36,7 +55,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.7 system-ui, -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  font: 16px/1.7 var(--type);
   -webkit-font-smoothing: antialiased;
 }
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
@@ -53,17 +72,19 @@ svg { fill: none; stroke: currentcolor; stroke-width: 1.6; stroke-linecap: round
 /* ---- bar */
 .bar {
   position: sticky; top: 0; z-index: 10; height: var(--bar); padding: 0 var(--side);
-  display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; align-items: center; gap: 20px; background: var(--paper);
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: center; gap: 20px; background: var(--paper);
 }
 .mark { display: block; border-radius: 10px; }
+.mark img { display: block; }
 .bar nav { display: flex; gap: 4px; }
 .bar nav a { padding: 6px 14px; border-radius: 999px; font-weight: 600; color: var(--soft); white-space: nowrap; }
 .bar nav a:hover { color: var(--ink); }
 .bar nav a.on { color: var(--ink); background: var(--face); }
-.find { justify-self: center; width: min(420px, 100%); height: 44px; padding: 0 16px; border-radius: 999px; background: var(--face); color: var(--soft); text-align: left; }
+.tools { display: flex; justify-content: flex-end; gap: 8px; }
+.find { flex: 0 1 320px; height: 44px; padding: 0 16px; border-radius: 999px; background: var(--face); color: var(--soft); text-align: left; }
 .find:hover, .shade:hover { background: var(--face-over); }
 .find svg, .shade svg { display: block; width: 20px; height: 20px; }
-.shade { width: 44px; height: 44px; border-radius: 999px; display: grid; place-items: center; }
+.shade { flex: none; width: 44px; height: 44px; border-radius: 999px; background: var(--face); color: var(--soft); display: grid; place-items: center; }
 
 main { padding: 8px var(--side) 96px; max-width: 1680px; margin: 0 auto; }
 .lost { padding: 20vh 0; text-align: center; font-size: 24px; font-weight: 700; }
@@ -117,7 +138,7 @@ a.slot:hover { background: var(--face-over); }
 .flow + ul { margin-top: 14px; }
 
 /* ---- reactions and deposits */
-.eq { font-family: 'trtr-arrows', 'Cambria Math', Cambria, 'Times New Roman', serif; font-size: 20px; line-height: 1.5; }
+.eq { font-family: 'trtr-arrows', var(--type); font-size: 20px; line-height: 1.5; }
 .reactions { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr)); gap: 16px; padding-top: 8px; }
 .reactions li, .deposit { background: var(--face); border-radius: 24px; padding: 24px; }
 .reactions .what { margin-top: 8px; font-weight: 600; }
@@ -148,7 +169,8 @@ dt { color: var(--soft); }
 .guide th { color: var(--soft); font-weight: 600; }
 .guide code { font-family: inherit; font-weight: 600; }
 .guide .recipe { width: fit-content; max-width: 100%; line-height: 1.5; }
-.word { display: inline-flex; align-items: center; gap: 3px; vertical-align: -3px; line-height: 1.4; font-weight: 600; white-space: nowrap; }
+.word { font-weight: 600; white-space: nowrap; }
+.word .pic { display: inline-block; margin-right: 3px; vertical-align: -4px; }
 a.word:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
 .eq.line { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: bottom; }
 .next { display: flex; align-items: center; justify-content: space-between; margin-top: 64px; padding: 20px 24px; border-radius: 24px; background: var(--face); font-weight: 700; }
@@ -169,7 +191,8 @@ a.word:hover { text-decoration: underline; text-decoration-thickness: 2px; text-
 /* ---- phone: the sections sit at the bottom, two cards a row */
 @media (max-width: 720px) {
   :root { --bar: 60px; }
-  .bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
+  .bar { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  .find { flex: 1; }
   .bar nav { position: fixed; inset: auto 0 0; z-index: 10; justify-content: space-around; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); }
   .bar nav a { padding: 8px 18px; }
   main { padding-bottom: 112px; }

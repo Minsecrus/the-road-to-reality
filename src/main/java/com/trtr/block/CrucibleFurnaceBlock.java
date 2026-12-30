@@ -59,7 +59,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT, OPEN);
+        builder.add(FACING, LIT, OPEN, FireGlow.GLOW);
     }
 
     @Override
@@ -112,11 +112,24 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
         boolean torch = FirewoodStackBlock.isTorch(stack);
         boolean shovel = stack.getItem() instanceof ShovelItem;
         boolean chargeable = CrucibleFurnaceBlockEntity.chargeable(stack);
+        if (furnace.cracked() && stack.is(TRTRItems.CRUCIBLE.get())) {
+            if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
+            ItemStack rest = furnace.replaceCrucible();
+            if (!rest.isEmpty()) KnappingMenu.give(player, rest);
+            stack.consume(1, player);
+            level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+            player.displayClientMessage(furnace.status(), true);
+            return ItemInteractionResult.CONSUME;
+        }
         if (fuel == null && mold == null && !torch && !shovel && !chargeable) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide()) {
             return ItemInteractionResult.SUCCESS;
+        }
+        if (furnace.cracked() && (mold != null || shovel || (chargeable && top))) {
+            say(player, "crucible_cracked");
+            return ItemInteractionResult.CONSUME;
         }
         if (torch) {
             if (furnace.ignite()) {
@@ -142,6 +155,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
             stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             KnappingMenu.give(player, cast);
             level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 0.7F, 1.2F);
+            com.trtr.life.Protection.hotWork(player);
         } else if (shovel) {
             if (!open) {
                 say(player, "lid_closed");

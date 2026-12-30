@@ -968,6 +968,35 @@ public class IntegrationGameTests {
         helper.succeed();
     }
 
+    /** 碳化硅和过氧化氢有去处：碳化硅装进磨床当砂轮，磨得快三倍；过氧化氢把染色羊毛漂白，用掉的变成水。 */
+    @GameTest(template = "empty")
+    public static void carborundumGrindsAndPeroxideBleaches(GameTestHelper helper) {
+        BlockPos grinderPos = new BlockPos(1, 1, 1);
+        BlockPos vatPos = new BlockPos(4, 1, 1);
+        helper.setBlock(grinderPos, IronworksModule.GRINDER.get());
+        helper.setBlock(vatPos, FluidModule.block(VesselKind.STONEWARE_VAT));
+        FakePlayer player = player(helper);
+        com.trtr.ironworks.MachineToolBlockEntity grinder = helper.getBlockEntity(grinderPos);
+        use(helper, player, com.trtr.fluid.FluidItems.crystals(com.trtr.chem.Mixture.of(293, com.trtr.chem.LateChemSubstances.SILICON_CARBIDE, 10)), grinderPos);
+        helper.assertTrue(!grinder.cutter().isEmpty(), "Silicon carbide goes on the grinder as its wheel");
+        use(helper, player, new ItemStack(IronworksModule.STEEL_SHAFT.get()), grinderPos);
+        PowerSettlementFeed.run(grinder, 3);
+        helper.assertTrue(grinder.output().is(IronworksModule.BEARING.get()), "Three seconds do the work of eight");
+
+        com.trtr.fluid.VesselBlockEntity vat = helper.getBlockEntity(vatPos);
+        vat.setSolution(com.trtr.chem.Solution.of(1000, com.trtr.chem.LateChemSubstances.HYDROGEN_PEROXIDE, 2));
+        ItemStack wool = new ItemStack(Items.RED_WOOL, 6);
+        player.setItemInHand(InteractionHand.MAIN_HAND, wool);
+        // The whole click, so that the right-click event runs before the vessel's own interaction.
+        player.gameMode.useItemOn(player, helper.getLevel(), wool, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(vatPos)), Direction.NORTH, helper.absolutePos(vatPos), false));
+        helper.assertTrue(player.getInventory().countItem(Items.WHITE_WOOL) == 4 && player.getInventory().countItem(Items.RED_WOOL) == 2,
+                "Two moles bleach four of the six");
+        helper.assertTrue(near(vat.solution().solutes().amountOf(com.trtr.chem.LateChemSubstances.HYDROGEN_PEROXIDE), 0, 1e-6)
+                && vat.solution().waterMb() > 1000, "The peroxide is spent and leaves water");
+        helper.succeed();
+    }
+
     /** 主线从燧石走到铝：每一处交接，上一个模块的产物下一个模块真的收。步骤见 ProgressionSmoke。 */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void theMainLineRunsFromFlintToAluminium(GameTestHelper helper) {

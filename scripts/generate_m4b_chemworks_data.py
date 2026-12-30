@@ -379,6 +379,23 @@ for recipe, ingredient in [('nitre_bed', 'manure'), ('bell_jar', 'glass_flask'),
                            ('nitre_fertilizer', 'saltpeter'), ('potash_fertilizer', 'potash')]:
     unlock(recipe, ingredient)
 
+# ---- chrome tanning (com.trtr.chemworks.ChromeSalts; docs/020, docs/034 final round)
+for name in ['chrome_charge', 'chrome_clinker', 'chrome_salt']:
+    item_model(name)
+write('data/trtr/recipe/chrome_charge_mixing.json', {'type': 'trtr:chrome_charge_mixing', 'category': 'misc'})
+lang({
+ 'item.trtr.chrome_charge': ('铬料', 'Chrome Roasting Charge'), 'item.trtr.chrome_clinker': ('铬料熟料', 'Chrome Clinker'),
+ 'item.trtr.chrome_salt': ('铬盐', 'Chrome Salt'),
+ 'substance.trtr.sodium_chromate': ('铬酸钠', 'Sodium chromate'),
+ 'substance.trtr.basic_chromium_sulfate': ('碱式硫酸铬', 'Basic chromium sulfate'),
+ 'reaction.trtr.chromite_roasting': ('铬铁矿和纯碱烧成了黄色的熟料', 'Chromite and soda fired to a yellow clinker'),
+ 'reaction.trtr.chromate_reduction': ('黄色的液转成了绿色', 'The yellow liquor turned green'),
+ 'tooltip.trtr.chrome_charge': ('进陶窑烧到 1300 K 以上。纯碱越多，焙开的矿越多', 'Fire it past 1300 K in a kiln. More soda opens more of the ore'),
+ 'tooltip.trtr.chrome_clinker': ('在浸出槽里泡出黄液，加硫酸和二氧化硫水，黄转绿后蒸干刮出铬盐',
+                                 'Steep it for a yellow liquor, add sulfuric acid and sulfur dioxide water until it turns green, then dry it down for chrome salt'),
+ 'tooltip.trtr.chrome_salt': ('一份配一池清水：脱灰皮泡六小时就鞣成', 'One makes a vat of tanning liquor: delimed hides are leather in six hours'),
+})
+
 lang({
  'item.trtr.nitre_dirt': ('硝田土', 'Nitre Dirt'),
  'item.trtr.saltpeter': ('硝石', 'Saltpetre'),
@@ -472,7 +489,7 @@ lang({
  'tooltip.trtr.black_ash': ('在浸出槽里泡：碱进水，臭渣沉底', 'Steep it: the soda dissolves, the stinking waste stays'),
  'tooltip.trtr.soda_ash': ('玻璃、苛化、锅炉软水', 'Glass, causticising, boiler water'),
  'tooltip.trtr.caustic_soda': ('纯碱加石灰苛化、蒸干而成', 'Boiled down from causticised soda'),
- 'tooltip.trtr.bleaching_powder': ('漂白、消毒净水', 'Bleaching and disinfecting'),
+ 'tooltip.trtr.bleaching_powder': ('和染色羊毛合成，漂成白的；加进脏水瓶，水就能喝', 'Bleaches dyed wool white in the crafting grid; clears a bottle of foul water'),
  'tooltip.trtr.platinum_net': ('接触法催化剂；砷让它不可逆地失活', 'Contact catalyst; arsenic kills it for good'),
  'tooltip.trtr.vanadium_catalyst': ('装进转化器。不怕砷，活性七成', 'Goes in the contact converter. Shrugs off arsenic at 70% activity'),
  'tooltip.trtr.vanadium_slag': ('磨盘磨细再用', 'Grind it under the millstone'),
@@ -500,4 +517,13 @@ for name in ['cement_clinker', 'platinum_net']:
 
 write('data/trtr/trtr/economy/gaps_chemworks.json', {'values': {'trtr:vanadium_catalyst': {'0': 20.0}}})
 
+# Bleaching powder: eight dyed wool to a lot; the chlorine also makes foul water safe. Peroxide bleaches in the vessel (latechem.Bleaching).
+tag('item', 'dyed_wool', ['minecraft:%s_wool' % c for c in ('light_gray', 'gray', 'black', 'brown', 'red', 'orange', 'yellow', 'lime', 'green',
+                                                          'cyan', 'light_blue', 'blue', 'purple', 'magenta', 'pink')])
+shaped('bleached_wool', ['WWW', 'WBW', 'WWW'], {'W': '#trtr:dyed_wool', 'B': 'bleaching_powder'}, output='minecraft:white_wool', count=8)
+write('data/trtr/recipe/chlorinated_water.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+      'ingredients': [{'item': 'trtr:foul_water_bottle'}, {'item': 'trtr:bleaching_powder'}],
+      'result': {'id': 'minecraft:potion', 'count': 1, 'components': {'minecraft:potion_contents': {'potion': 'minecraft:water'}}}})
+for recipe in ('bleached_wool', 'chlorinated_water'):
+    unlock(recipe, 'bleaching_powder')
 print('Chemworks data generated.')

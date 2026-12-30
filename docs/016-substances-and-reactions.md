@@ -133,6 +133,7 @@
 | goethite | FeO(OH) | 600 分解 | 4.3 | 褐铁矿、沼铁 |
 | gibbsite | Al(OH)3 | 500 分解 | 2.42 | 铝土矿主成分 |
 | kaolinite | Al2Si2O5(OH)4 | 820 分解 | 2.6 | 黏土 |
+| serpentine | Mg3Si2O5(OH)4 | 870 分解 | 2.55 | 蛇纹石；蛇纹岩的主成分，纤维状的是温石棉 |
 | metakaolin | Al2Si2O7 | — | 2.5 | 低温陶 |
 | mullite | Al6Si2O13 | 2110 | 3.1 | 耐火相 |
 | calcium_silicate | CaSiO3 | 1817 | 2.9 | 炉渣 |
@@ -169,12 +170,15 @@
 | ammonium_nitrate | NH4NO3 | 443；483 分解 | 1.72 | 硝铵，氮肥 |
 | manganese_chloride | MnCl2 | 927 | 2.98 | |
 | magnesium_chloride | MgCl2 | 987 | 2.32 | |
+| magnesium_hydroxide | Mg(OH)2 | 623 分解 | 2.34 | 苦卤加石灰乳沉下；镁砂的原料（lime 模块 `Magnesia`） |
 | calcium_hypochlorite | Ca(ClO)2 | 373 分解 | 2.35 | 漂白粉有效成分 |
 | fluorite | CaF2 | 1691 | 3.18 | |
 | cryolite | Na3AlF6 | 1285 | 2.95 | |
 | tricalcium_phosphate | Ca3(PO4)2 | 1943 | 3.14 | 骨灰、磷灰石 |
 | monocalcium_phosphate | Ca(H2PO4)2 | 382 分解 | 2.22 | 过磷酸钙有效成分 |
 | chromite | FeCr2O4 | 2450 | 4.8 | |
+| sodium_chromate | Na2CrO4 | 1065 | 2.70 | 铬料熟料里可溶的那一份，黄色 |
+| basic_chromium_sulfate | Cr(OH)SO4 | — | 2.50 | 铬盐，铬鞣用（chemworks 模块 `ChromeSalts`） |
 | sodium_metavanadate | NaVO3 | 903 | 2.84 | 钒渣熟料里可溶的那一份 |
 | ammonium_metavanadate | NH4VO3 | 650 分解 | 2.33 | 淡黄沉淀，煅烧成五氧化二钒 |
 | wolframite | FeWO4 | — | 7.4 | |
@@ -251,7 +255,7 @@
 | id | 方程式 | 条件 | 发生地 |
 |---|---|---|---|
 | `malachite_decomposition` | `Cu2CO3(OH)2 -> 2CuO + CO2 + H2O` | ≥620 | 窑、坩埚 |
-| `azurite_decomposition` | `Cu3(CO3)2(OH)2 -> 3CuO + 2CO2 + H2O` | ≥620 | 同上 |
+| `azurite_decomposition` | `Cu3(CO3)2(OH)2 -> 3CuO + 2CO2 + H2O` | ≥620 | 同上；铜脉、斑岩铜矿氧化带的蓝铜矿（收尾轮实现） |
 | `chalcocite_roasting` | `Cu2S + 2O2 -> 2CuO + SO2` | 900～1400 | 焙烧 |
 | `chalcopyrite_roasting` | `4CuFeS2 + 13O2 -> 4CuO + 2Fe2O3 + 8SO2` | 900～1400 | 焙烧 |
 | `troilite_roasting` | `4FeS + 7O2 -> 2Fe2O3 + 4SO2` | ≥900 | 焙烧 |
@@ -268,6 +272,7 @@
 | `copper_cementation` | `Fe + CuSO4 -> FeSO4 + Cu` | 常温，溶液 | 胆水炼铜 |
 | `copper_sulfate_from_oxide` | `CuO + H2SO4 -> CuSO4 + H2O` | 常温 | 浸出 |
 | `cupric_chloride_from_oxide` | `CuO + 2HCl -> CuCl2 + H2O` | 常温，溶液 | 盐酸浸氧化铜；蒸干得迪肯法的催化剂 |
+| `magnesia_precipitation` | `MgCl2 + Ca(OH)2 -> Mg(OH)2 + CaCl2` | 常温，溶液 | 海水苦卤加熟石灰，氢氧化镁沉在槽底 |
 
 ### 锡、铅、锌、汞、砷、贵金属
 
@@ -299,6 +304,7 @@
 | id | 方程式 | 条件 | 发生地 |
 |---|---|---|---|
 | `goethite_dehydration` | `2FeO(OH) -> Fe2O3 + H2O` | ≥600 | 焙烧 |
+| `magnesia_calcination` | `Mg(OH)2 -> MgO + H2O` | ≥620 | 陶窑：氢氧化镁烧成镁砂，做镁砖 |
 | `siderite_decomposition` | `FeCO3 -> FeO + CO2` | ≥800 | 焙烧 |
 | `wustite_roasting` | `4FeO + O2 -> 2Fe2O3` | ≥800 | 焙烧（菱铁矿焙砂接着氧化） |
 | `magnetite_roasting` | `4Fe3O4 + O2 -> 6Fe2O3` | ≥850 | 焙烧（整块磁铁矿） |
@@ -349,6 +355,8 @@
 | `nitric_oxide_oxidation` | `2NO + O2 -> 2NO2` | <420 | 铅室、硝酸塔 |
 | `contact_oxidation` | `2SO2 + O2 -> 2SO3` | 700～900，cat Pt 或 V2O5 | 转化器 |
 | `vanadium_roasting` | `4FeV2O4 + 4Na2CO3 + 5O2 -> 8NaVO3 + 2Fe2O3 + 4CO2` | ≥1000 | 陶窑；钒渣钠化焙烧 |
+| `chromite_roasting` | `4FeCr2O4 + 8Na2CO3 + 7O2 -> 8Na2CrO4 + 2Fe2O3 + 8CO2` | ≥1300 | 陶窑；铬料碱焙 |
+| `chromate_reduction` | `2Na2CrO4 + 3SO2 + H2SO4 -> 2Cr(OH)SO4 + 2Na2SO4` | 溶液 | 铬酸钠还原成鞣皮的铬盐 |
 | `vanadate_precipitation` | `NaVO3 + NH4Cl -> NH4VO3 + NaCl` | 溶液 | 浸出液沉钒 |
 | `vanadate_precipitation_sulfate` | `2NaVO3 + (NH4)2SO4 -> 2NH4VO3 + Na2SO4` | 溶液 | 用硫酸铵沉钒 |
 | `metavanadate_calcination` | `2NH4VO3 -> V2O5 + 2NH3 + H2O` | ≥650 | 陶窑 |

@@ -99,10 +99,10 @@ public final class LeadSilverModule {
             () -> new LeadPanBlock(device(MapColor.METAL, SoundType.METAL)));
     public static final DeferredBlock<CupellationHearthBlock> CUPELLATION_HEARTH = TRTRBlocks.BLOCKS.register(
             "cupellation_hearth", () -> new CupellationHearthBlock(device(MapColor.COLOR_RED, SoundType.STONE)
-                    .lightLevel(state -> state.getValue(CupellationHearthBlock.LIT) ? 13 : 0)));
+                    .lightLevel(com.trtr.block.FireGlow::light)));
     public static final DeferredBlock<RetortBlock> ZINC_RETORT = TRTRBlocks.BLOCKS.register("zinc_retort",
             () -> new RetortBlock(device(MapColor.COLOR_RED, SoundType.STONE)
-                    .lightLevel(state -> state.getValue(RetortBlock.LIT) ? 13 : 0)));
+                    .lightLevel(com.trtr.block.FireGlow::light)));
     public static final DeferredBlock<WeatheringBedBlock> WEATHERING_BED = TRTRBlocks.BLOCKS.register("weathering_bed",
             () -> new WeatheringBedBlock(device(MapColor.WOOD, SoundType.WOOD).randomTicks()));
 

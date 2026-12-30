@@ -29,7 +29,7 @@ tag('item', 'civ/fired_pottery', [MC + 'brick', 'trtr:crucible', 'trtr:jar'] + [
 tag('item', 'civ/copper_tools', copper_items)
 tag('item', 'civ/bronze_castings', ['trtr:bronze_ingot'] + copper_items)  # counted only when Sn >= 5 at%
 
-# ---- banned loot: what the world may not hand out (filtered from every non-block loot table)
+# ---- banned loot: what the world may not hand out (filtered from mob drops, fishing and bartering; chests and other structure loot stay vanilla)
 BUCKETS = ['bucket', 'water_bucket', 'lava_bucket', 'milk_bucket', 'powder_snow_bucket', 'cod_bucket', 'salmon_bucket',
            'pufferfish_bucket', 'tropical_fish_bucket', 'axolotl_bucket', 'tadpole_bucket']
 tag('item', 'banned_loot/copper', mc(['copper_ingot', 'copper_block', 'brush', 'spyglass', 'lightning_rod']))
@@ -63,7 +63,9 @@ for level in range(1, 9):
 # ---- global loot modifiers. The list file is shared: append, keep what other generators wrote.
 MODIFIERS = 'data/neoforge/loot_modifiers/global_loot_modifiers.json'
 entries = json.loads((ROOT / MODIFIERS).read_text(encoding='utf-8'))['entries']
-for entry in ['trtr:relics', 'trtr:banned_loot', 'trtr:zombie_crops']:  # relics first, then the filters
+CHEST_LOOT = ['relics', 'mineshaft', 'desert', 'jungle', 'igloo', 'stronghold', 'library', 'nether', 'ancient_city',
+              'trial_chambers', 'end_city']
+for entry in [f'trtr:{name}' if name == 'relics' else f'trtr:chest_{name}' for name in CHEST_LOOT] + ['trtr:banned_loot', 'trtr:zombie_crops']:
     if entry not in entries:
         entries.append(entry)
 write(MODIFIERS, {'replace': False, 'entries': entries})
@@ -74,10 +76,6 @@ def tables(names):
         {'condition': 'neoforge:loot_table_id', 'loot_table_id': MC + name} for name in names]}]
 
 
-RELIC_CHESTS = ['simple_dungeon', 'desert_pyramid', 'jungle_temple', 'igloo_chest', 'abandoned_mineshaft']
-write('data/trtr/loot_modifiers/relics.json', {
-    'type': 'trtr:relic_loot', 'conditions': tables(['chests/' + name for name in RELIC_CHESTS]),
-    'table': 'trtr:chests/relics'})
 write('data/trtr/loot_modifiers/banned_loot.json', {'type': 'trtr:banned_loot', 'conditions': []})
 write('data/trtr/loot_modifiers/zombie_crops.json', {
     'type': 'trtr:banned_loot', 'conditions': tables(['entities/zombie', 'entities/husk', 'entities/zombie_villager']),
@@ -90,16 +88,38 @@ def relic(name, weight, low, high):
                            'count': {'type': 'minecraft:uniform', 'min': low, 'max': high}}]}
 
 
-# Relics of earlier people: level 0 things only (docs/021 section 2).
-write('data/trtr/loot_table/chests/relics.json', {'type': 'minecraft:chest', 'pools': [
-    {'rolls': {'type': 'minecraft:uniform', 'min': 3, 'max': 6}, 'entries': [
-        relic('flint_shard', 10, 1, 4), relic(MC + 'flint', 6, 1, 3), relic('flint_blade', 4, 1, 2),
-        relic(MC + 'bone', 10, 1, 4), relic('potsherd', 10, 1, 3), relic('ochre', 6, 1, 3),
-        relic('hide', 5, 1, 2), relic('rope', 5, 1, 2), relic('plant_fiber', 6, 1, 4),
-        relic(MC + 'clay_ball', 6, 1, 4), relic('stone_bead', 3, 1, 2)]},
-    {'rolls': {'type': 'minecraft:uniform', 'min': 1, 'max': 2}, 'entries': [
-        relic(MC + 'wheat_seeds', 10, 1, 4), relic(MC + 'beetroot_seeds', 5, 1, 3),
-        relic(MC + 'melon_seeds', 4, 1, 2), relic(MC + 'pumpkin_seeds', 4, 1, 2)]}]})
+# What the mod adds to vanilla chests; the vanilla loot itself is untouched (docs/021 section 2). Left out on purpose:
+# fired pottery and copper or bronze tools, because holding one raises the civilisation level.
+def chest_loot(name, chests, rolls, *entries):
+    modifier = name if name == 'relics' else 'chest_' + name
+    write(f'data/trtr/loot_modifiers/{modifier}.json', {
+        'type': 'trtr:relic_loot', 'conditions': tables(['chests/' + chest for chest in chests]), 'table': f'trtr:chests/{name}'})
+    write(f'data/trtr/loot_table/chests/{name}.json', {'type': 'minecraft:chest', 'pools': [
+        {'rolls': {'type': 'minecraft:uniform', 'min': rolls[0], 'max': rolls[1]}, 'entries': [relic(*entry) for entry in entries]}]})
+
+
+chest_loot('relics', ['simple_dungeon', 'desert_pyramid', 'jungle_temple', 'igloo_chest', 'abandoned_mineshaft', 'ruined_portal'], (1, 3),
+           ('potsherd', 10, 1, 3), ('ochre', 6, 1, 3), ('stone_bead', 3, 1, 2), ('barley', 3, 1, 4), ('millet', 3, 1, 4),
+           ('bean', 3, 1, 4), ('sesame', 2, 1, 3), ('rapeseed', 2, 1, 3))
+chest_loot('mineshaft', ['abandoned_mineshaft'], (1, 2),
+           ('wooden_wedge', 8, 2, 6), ('rope', 8, 1, 3), ('fuse', 5, 1, 4), ('drill_steel', 4, 1, 1), ('hand_lodestone', 2, 1, 1),
+           ('sulfur', 3, 1, 4))
+chest_loot('desert', ['desert_pyramid'], (1, 2),
+           ('salt', 8, 2, 6), ('copper_ring', 5, 1, 3), ('coin', 5, 2, 8), ('silver_button', 2, 1, 1), ('glass_lens', 1, 1, 1))
+chest_loot('jungle', ['jungle_temple'], (1, 2),
+           ('resin', 8, 1, 4), ('cotton_seeds', 6, 1, 4), ('copper_ring', 5, 1, 3), ('silver_button', 2, 1, 1))
+chest_loot('igloo', ['igloo_chest'], (1, 2), ('dried_meat', 8, 1, 4), ('bone_needle', 5, 1, 1), ('hide', 5, 1, 3), ('sinew', 5, 1, 3))
+chest_loot('stronghold', ['stronghold_corridor', 'stronghold_crossing'], (0, 2),
+           ('coin', 8, 3, 12), ('lead_ingot', 6, 1, 3), ('saltpeter', 5, 1, 4), ('iron_tongs', 3, 1, 1), ('forging_hammer', 3, 1, 1),
+           ('silver_ingot', 2, 1, 2))
+chest_loot('library', ['stronghold_library'], (0, 1), ('glass_lens', 5, 1, 2), ('magnifier', 3, 1, 1), ('mercury_flask', 2, 1, 1))
+chest_loot('nether', ['nether_bridge', 'bastion_other', 'bastion_bridge', 'bastion_treasure', 'bastion_hoglin_stable'], (0, 2),
+           ('sulfur', 8, 2, 8), ('obsidian_flake', 6, 1, 3), ('saltpeter', 4, 1, 4), ('silver_ingot', 1, 1, 2))
+chest_loot('ancient_city', ['ancient_city'], (0, 2),
+           ('coin', 6, 3, 12), ('silver_ingot', 4, 1, 3), ('mercury_flask', 3, 1, 1), ('glass_lens', 3, 1, 2))
+chest_loot('trial_chambers', ['trial_chambers/supply', 'trial_chambers/corridor', 'trial_chambers/entrance', 'trial_chambers/intersection'],
+           (0, 2), ('smoked_meat', 6, 1, 3), ('rope', 6, 1, 3), ('coin', 5, 2, 8), ('drill_steel', 2, 1, 1))
+chest_loot('end_city', ['end_city_treasure'], (0, 2), ('silver_ingot', 5, 1, 4), ('platinum_net', 1, 1, 1))
 
 # ---- mobs the world does not spawn by itself (cancelled when they join the level)
 tag('entity_type', 'no_natural_spawn', mc(['pillager', 'witch', 'wandering_trader', 'trader_llama', 'iron_golem']))
@@ -132,11 +152,11 @@ write(PACK + 'data/trtr/neoforge/structure_modifier/remove_hut_witches.json', {
     'type': 'neoforge:remove_spawns', 'structures': 'minecraft:swamp_hut', 'entity_types': 'minecraft:witch'})
 
 # ---- vanilla recipes that would bypass the mod's metallurgy (ADR-008). Read by civ.DisabledRecipes.
+# Everything made with diamonds stays vanilla, and so does what follows from it: the netherite upgrade, the smithing
+# table, and flint and steel, which lights the Nether portal (and the gas producer and ammonia burner).
 DISABLED = (
-    [name for material in ['iron', 'golden', 'diamond'] for name in gear(material, TOOLS) + gear(material, ARMOUR)]
-    + [f'netherite_{kind}_smithing' for kind in TOOLS + ARMOUR]
-    + ['bucket', 'shears', 'flint_and_steel', 'shield', 'crossbow', 'anvil', 'smithing_table', 'fire_charge',
-       'tnt_minecart', 'furnace_minecart'])
+    [name for material in ['iron', 'golden'] for name in gear(material, TOOLS) + gear(material, ARMOUR)]
+    + ['bucket', 'shears', 'shield', 'crossbow', 'anvil', 'fire_charge', 'tnt_minecart', 'furnace_minecart'])
 write('data/trtr/trtr/disabled_recipes/vanilla_metal.json', {'replace': False, 'values': mc(DISABLED)})
 
 # ---- translations
@@ -166,11 +186,17 @@ translations.update({
                                               'When off, torches burn forever as in vanilla.'),
     'gamerule.trtrVanillaStructures': ('原版结构内容', 'Vanilla structure contents'),
     'gamerule.trtrVanillaStructures.description': (
-        '开启后恢复原版战利品、怪物掉落与生成、矿井铁轨（破坏进程，仅供整合包）。村庄等结构另需停用数据包 mod/trtr:datapacks/wild_world。',
-        'Restores vanilla loot, mob drops and spawns, mineshaft rails (breaks progression). '
+        '开启后恢复原版怪物掉落与生成、矿井铁轨（破坏进程，仅供整合包）。村庄等结构另需停用数据包 mod/trtr:datapacks/wild_world。',
+        'Restores vanilla mob drops and spawns, mineshaft rails (breaks progression). '
         'Villages also need the data pack mod/trtr:datapacks/wild_world disabled.'),
     'gamerule.trtrCivTeamScope': ('文明等级按队伍', 'Civilisation level per team'),
     'gamerule.trtrCivTeamScope.description': ('开启后各队伍分别记文明等级；世界内容仍按全服最高。',
                                               'Teams keep separate levels; world content follows the highest.'),
 })
 lang(translations)
+
+# One usage line each (shown by integration.UsageTooltips): civ.RelicLootModifier puts them in structure chests.
+lang({
+ 'tooltip.trtr.stone_bead': ('古人留下的东西，能卖给行商', 'Left by older people; a trader will buy it'),
+ 'tooltip.trtr.potsherd': ('古人留下的碎陶，能卖给行商', 'Broken pottery left by older people; a trader will buy it'),
+})
