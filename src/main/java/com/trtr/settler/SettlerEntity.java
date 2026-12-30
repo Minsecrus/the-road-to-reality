@@ -291,21 +291,22 @@ public class SettlerEntity extends PathfinderMob {
             if (!ill) tellOwner(server, "message.trtr.settler_lungs");
         }
         // The smoke comes and goes: he goes back once the air has been clean for a while, and tells his owner once per spell.
-        boolean foul = com.trtr.latechem.HazardEvents.foulAir(server, BlockPos.containing(getEyePosition()))
-                || workstation != null && server.isLoaded(workstation) && stationFoul(server, workstation);
-        if (foul) {
-            if (fumesUntil < now) tellOwner(server, "message.trtr.settler_fumes");
+        String foul = com.trtr.latechem.HazardEvents.foulAir(server, BlockPos.containing(getEyePosition()));
+        if (foul == null && workstation != null && server.isLoaded(workstation)) foul = stationFoul(server, workstation);
+        if (foul != null) {
+            if (fumesUntil < now) tellOwner(server, "message.trtr.settler_" + foul);
             fumesUntil = now + FUMES_WAIT_TICKS;
         }
     }
 
     /** 工位四周（工人站的地方）有没有坏空气。 */
-    private static boolean stationFoul(ServerLevel server, BlockPos station) {
-        if (com.trtr.latechem.HazardEvents.foulAir(server, station.above())) return true;
+    @Nullable
+    private static String stationFoul(ServerLevel server, BlockPos station) {
+        String foul = com.trtr.latechem.HazardEvents.foulAir(server, station.above());
         for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
-            if (com.trtr.latechem.HazardEvents.foulAir(server, station.relative(side))) return true;
+            if (foul == null) foul = com.trtr.latechem.HazardEvents.foulAir(server, station.relative(side));
         }
-        return false;
+        return foul;
     }
 
     /** 正躲着工位的坏空气，不上工。 */
@@ -827,7 +828,7 @@ public class SettlerEntity extends PathfinderMob {
         }
 
         private static boolean foul(SettlerEntity settler, BlockPos pos) {
-            return settler.level() instanceof ServerLevel server && com.trtr.latechem.HazardEvents.foulAir(server, pos);
+            return settler.level() instanceof ServerLevel server && com.trtr.latechem.HazardEvents.foulAir(server, pos) != null;
         }
 
         @Override

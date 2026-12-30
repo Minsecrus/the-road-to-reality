@@ -24,6 +24,7 @@ import com.trtr.life.Protection;
 import com.trtr.mineworks.MineAtmosphere;
 import com.trtr.mineworks.MineLighting;
 import com.trtr.mineworks.MineWorksModule;
+import com.trtr.process.GasRules;
 import com.trtr.process.LateHazards;
 import com.trtr.process.LateHazards.Lungs;
 import com.trtr.process.ProtectionRules;
@@ -323,7 +324,7 @@ public final class HazardEvents {
     public static float breathe(ServerLevel level, LivingEntity victim, long now) {
         Player player = victim instanceof Player person ? person : null;
         Lungs lungs = lungs(victim);
-        double dose = LateHazards.nitrousDose(brownFumes(level, BlockPos.containing(victim.getEyePosition())), dustStopped(victim));
+        double dose = LateHazards.nitrousDose(brownFumes(level, BlockPos.containing(victim.getEyePosition())), Protection.reduces(victim, ProtectionRules.Hazard.DUST));
         if (dose > 0) {
             if (player != null && lungs.clear()) player.displayClientMessage(Component.translatable("message.trtr.gas_nitrogen_dioxide"), true);
             lungs = LateHazards.inhale(lungs, dose, now);
@@ -350,15 +351,14 @@ public final class HazardEvents {
         return Atmosphere.hasGas(level) ? Atmosphere.concentration(level, pos, LateChemSubstances.NITROGEN_DIOXIDE) : 0;
     }
 
-    /** 口罩挡下的份额；玩家和居民各按自己的穿戴算。 */
-    private static double dustStopped(LivingEntity victim) {
-        return victim instanceof Player player ? Protection.reduces(player, ProtectionRules.Hazard.DUST)
-                : victim instanceof com.trtr.settler.SettlerEntity settler ? ProtectionRules.reduction(ProtectionRules.Hazard.DUST, settler.gear()) : 0;
-    }
-
-    /** 居民看得见的坏空气：pos 处有够浓的棕烟。他会躲开，工位在里面就停工。 */
-    public static boolean foulAir(ServerLevel level, BlockPos pos) {
-        return enabled(level) && brownFumes(level, pos) >= LateHazards.NO2_NOTICE;
+    /**
+     * 居民看得见的坏空气：pos 处的棕烟（"fumes"）或吸收塔跑出来的酸雾（"mist"），没有返回 null。
+     * 他会躲开，工位在里面就停工。
+     */
+    public static String foulAir(ServerLevel level, BlockPos pos) {
+        if (!enabled(level) || !Atmosphere.hasGas(level)) return null;
+        if (brownFumes(level, pos) >= LateHazards.NO2_NOTICE) return "fumes";
+        return Atmosphere.concentration(level, pos, FluidSubstances.SULFUR_TRIOXIDE) >= GasRules.Hazard.ACID_MIST.notice() ? "mist" : null;
     }
 
     private HazardEvents() {}

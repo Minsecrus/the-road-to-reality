@@ -433,9 +433,9 @@ public final class Atmosphere {
                 continue;
             }
             // 追加（docs/020 防护）：木炭滤罐面具挡酸性气体和氯，每挡一秒耗一点滤罐；对一氧化碳无效。
-            if (hazard != GasRules.Hazard.CARBON_MONOXIDE && player != null && com.trtr.life.Protection.reduces(player,
+            if (hazard != GasRules.Hazard.CARBON_MONOXIDE && com.trtr.life.Protection.reduces(victim,
                     com.trtr.process.ProtectionRules.Hazard.ACID_GAS) >= 1) {
-                com.trtr.life.Protection.wear(player, com.trtr.process.ProtectionRules.Hazard.ACID_GAS);
+                if (player != null) com.trtr.life.Protection.wear(player, com.trtr.process.ProtectionRules.Hazard.ACID_GAS);
                 continue;
             }
             worst = Math.max(worst, severity);
@@ -453,12 +453,35 @@ public final class Atmosphere {
                     victim.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, true, false));
                     if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_chlorine"), true);
                 }
+                case ACID_MIST -> {
+                    level.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, victim.getX(), victim.getEyeY(), victim.getZ(), 6, 0.6, 0.4, 0.6, 0.0);
+                    level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
+                    if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_acid_mist"), true);
+                }
             }
-            if (severity >= 2) {
+            if (hazard == GasRules.Hazard.ACID_MIST) {
+                if (severity >= 2) burnInMist(level, victim);
+            } else if (severity >= 2) {
                 victim.hurt(level.damageSources().magic(), hazard.damage());
             }
         }
         return worst;
+    }
+
+    private static final String MIST_SECONDS = "trtr_mist_seconds";
+    private static final String MIST_LAST = "trtr_mist_last";
+
+    /** 酸雾里的一秒：连着待够 {@link GasRules.Hazard#MIST_GRACE_SECONDS} 秒才开始灼伤；粉尘口罩挡一部分，磨它一点。 */
+    private static void burnInMist(ServerLevel level, net.minecraft.world.entity.LivingEntity victim) {
+        var data = victim.getPersistentData();
+        long now = level.getGameTime();
+        int seconds = now - data.getLong(MIST_LAST) <= 100 ? data.getInt(MIST_SECONDS) + 1 : 1; // out of it for five seconds: start over
+        data.putLong(MIST_LAST, now);
+        data.putInt(MIST_SECONDS, seconds);
+        if (seconds <= GasRules.Hazard.MIST_GRACE_SECONDS) return;
+        double stopped = com.trtr.life.Protection.reduces(victim, com.trtr.process.ProtectionRules.Hazard.DUST);
+        if (stopped > 0 && victim instanceof ServerPlayer player) com.trtr.life.Protection.wear(player, com.trtr.process.ProtectionRules.Hazard.DUST);
+        victim.hurt(level.damageSources().magic(), (float) (GasRules.Hazard.ACID_MIST.damage() * (1 - stopped)));
     }
 
     // —— 扩展点（井巷模块）：有开口的井下空间由别的模块记账，这里只转交 ——

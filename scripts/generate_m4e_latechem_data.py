@@ -141,6 +141,7 @@ lang({
     'message.trtr.hydrogen_halo': ('火苗外罩着一层淡蓝：屋里有氢气', 'A pale blue halo on the flame: there is hydrogen in here'),
     'message.trtr.hydrogen_halo_lamp': ('安全灯里满是淡蓝的火：氢气已到爆炸浓度，别点明火', 'The safety lamp fills with pale blue fire: explosive hydrogen, no open flame here'),
     'message.trtr.hydrogen_held_flame': ('火苗窜起蓝焰，屋里是爆鸣气：收起火，快出去', 'The flame shoots up blue, the air is explosive: put it away and get out'),
+    'message.trtr.gas_acid_mist': ('白色的酸雾，刺眼灼喉：离开塔边', 'White acid mist, it burns eyes and throat: get away from the tower'),
     'message.trtr.sodium_flares': ('身上的钠着了', 'The sodium you carry has caught fire'),
 })
 
