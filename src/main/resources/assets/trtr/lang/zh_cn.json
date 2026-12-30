@@ -3048,5 +3048,21 @@
   "tooltip.trtr.leadwort": "长在铅矿脉上方",
   "tooltip.trtr.thrift": "长在锡矿脉上方",
   "tooltip.trtr.ironwort": "长在铁矿层上方",
-  "tooltip.trtr.saltwort": "长在盐层、盐湖和盐丘上"
+  "tooltip.trtr.saltwort": "长在盐层、盐湖和盐丘上",
+  "tooltip.trtr.coked_heap": "烧透的焦堆，挖开得焦炭",
+  "tooltip.trtr.raw_silica_brick": "入窑烧到 1700 K 才成硅砖",
+  "tooltip.trtr.raw_dolomite_brick": "入窑烧到 1700 K 才成白云石砖",
+  "tooltip.trtr.molding_flask": "和型砂、木模合成砂型；浇完从砂沟上收回",
+  "tooltip.trtr.sand_mold": "放在出铁口前的砂沟上，出铁时浇成铸件",
+  "tooltip.trtr.gear_blank": "灰口铁的才能上刨铣床铣成齿轮",
+  "tooltip.trtr.mill_roll": "对着轧机右键装上，装两根才轧",
+  "tooltip.trtr.rough_cylinder": "灰口铁的才能上镗床镗成气缸",
+  "tooltip.trtr.machine_frame": "灰口铁的才能上刨铣床刨成精加工机架",
+  "tooltip.trtr.steel_rail": "合成格里六根配一根木棍出 16 段铁轨",
+  "tooltip.trtr.safety_valve": "对着锅炉右键装上：汽压超过汽包的 1.1 倍就放汽；没有它，到 1.5 倍锅炉炸裂",
+  "tooltip.trtr.pressure_gauge": "对着锅炉右键装上，读得到汽压",
+  "tooltip.trtr.water_gauge": "对着锅炉右键装上，读得到水位；烧干 30 秒锅炉就炸",
+  "tooltip.trtr.crude_lead_screw": "装进丝杠车床（精度 1），车铁条出丝杠",
+  "tooltip.trtr.lead_screw": "装进丝杠车床（精度 2），车铁条出精密丝杠；刨铣床也要它",
+  "tooltip.trtr.precision_lead_screw": "装进丝杠车床（精度 3），车铁条出钢轴"
 }

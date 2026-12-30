@@ -3048,5 +3048,21 @@
   "tooltip.trtr.leadwort": "Grows over a lead vein",
   "tooltip.trtr.thrift": "Grows over a tin vein",
   "tooltip.trtr.ironwort": "Grows over an iron bed",
-  "tooltip.trtr.saltwort": "Grows over salt beds, salt lakes and salt domes"
+  "tooltip.trtr.saltwort": "Grows over salt beds, salt lakes and salt domes",
+  "tooltip.trtr.coked_heap": "A burnt-through heap: dig it for coke",
+  "tooltip.trtr.raw_silica_brick": "Fire it to 1700 K",
+  "tooltip.trtr.raw_dolomite_brick": "Fire it to 1700 K",
+  "tooltip.trtr.molding_flask": "Craft with moulding sand and a pattern for a sand mould; you get it back from the sand bed after the pour",
+  "tooltip.trtr.sand_mold": "Set it on the sand bed before the tap hole; tapping casts it",
+  "tooltip.trtr.gear_blank": "Only grey iron goes on the planer to be cut into a gear",
+  "tooltip.trtr.mill_roll": "Use on the rolling mill to fit it; it takes two",
+  "tooltip.trtr.rough_cylinder": "Only grey iron goes on the boring mill",
+  "tooltip.trtr.machine_frame": "Only grey iron goes on the planer",
+  "tooltip.trtr.steel_rail": "Six with a stick make sixteen rails",
+  "tooltip.trtr.safety_valve": "Use on a boiler to fit it: vents above 1.1 times the drum; without it the boiler bursts at 1.5",
+  "tooltip.trtr.pressure_gauge": "Use on a boiler to fit it and read the pressure",
+  "tooltip.trtr.water_gauge": "Use on a boiler to fit it and read the water; thirty seconds dry and the boiler blows",
+  "tooltip.trtr.crude_lead_screw": "Fit it in the screw lathe (precision 1) to turn a bar into a lead screw",
+  "tooltip.trtr.lead_screw": "Fit it in the screw lathe (precision 2) to turn a bar into a precision screw; the planer needs one too",
+  "tooltip.trtr.precision_lead_screw": "Fit it in the screw lathe (precision 3) to turn bars into steel shafts"
 }
