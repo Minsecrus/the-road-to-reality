@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "#trtr:ore_lumps",
+    "trtr:lignite",
+    "trtr:anthracite",
+    "trtr:coke",
+    "trtr:coal_refuse",
+    "trtr:quicklime",
+    "trtr:slag",
+    "trtr:blast_furnace_slag",
+    "trtr:cement_clinker",
+    "trtr:black_ash",
+    "minecraft:coal",
+    "minecraft:charcoal",
+    "#trtr:bulk/grains",
+    "#trtr:bulk/powder"
+  ]
+}

@@ -3284,5 +3284,12 @@
   "showcase.trtr.rig.barium_chain": "钡链：重晶石到过氧化氢",
   "showcase.trtr.rig.barium_chain.hint": "五步各自在转：电弧炉把重晶石和焦炭还原成硫化钡（断电后落进箱子）；陶缸里硫化钡加纯碱，碳酸钡在下面的池子沉底进箱子，液体用泵打回去；砖窑膛烧焦炭、水力风箱鼓风，一炉碳酸钡烧成氧化钡，空手取出；管式炉通液态空气来的氧成过氧化钡，空手取出；右边陶缸里过氧化钡进稀硫酸得过氧化氢",
   "showcase.trtr.rig.vanadium_line": "钒渣到触媒",
-  "showcase.trtr.rig.vanadium_line.hint": "石磨把转炉倒出的钒渣磨成粉；粉配纯碱（手工）入窑焙烧，熟料掉进浸出槽，液体进加了硫酸铵的陶缸，沉淀在下一只池子沉底，泵把液体送回；沉淀入窑烧成五氧化二钒进箱子。五氧化二钒加钾碱和硅藻土合成钒触媒"
+  "showcase.trtr.rig.vanadium_line.hint": "石磨把转炉倒出的钒渣磨成粉；粉配纯碱（手工）入窑焙烧，熟料掉进浸出槽，液体进加了硫酸铵的陶缸，沉淀在下一只池子沉底，泵把液体送回；沉淀入窑烧成五氧化二钒进箱子。五氧化二钒加钾碱和硅藻土合成钒触媒",
+  "block.trtr.bulk_pile": "散料堆",
+  "tooltip.trtr.bulk": "潜行右键地面：倒成一堆",
+  "tooltip.trtr.bulk_block": "另一只手拿锹，潜行右键地面：倒成一堆",
+  "message.trtr.bulk_pile": "%s；这一柱还有 %s 件",
+  "message.trtr.bulk_pile_warm": "料里发烫：拿锹潜行右键翻堆，或者摊薄到一格半以下",
+  "message.trtr.bulk_pile_burning": "堆心着了，翻不灭：泼水，或者赶紧把没着的挖走",
+  "message.trtr.bulk_pile_turned": "翻了一遍，热散掉了"
 }

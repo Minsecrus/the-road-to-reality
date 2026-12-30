@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:ore_concentrate",
+    "trtr:tin_concentrate",
+    "trtr:tailings",
+    "trtr:slaked_lime",
+    "trtr:hydraulic_lime",
+    "trtr:agricultural_lime",
+    "trtr:gypsum_powder",
+    "trtr:salt",
+    "trtr:soda_ash",
+    "trtr:salt_cake",
+    "trtr:potash",
+    "trtr:borax",
+    "trtr:wood_ash",
+    "trtr:bone_ash",
+    "trtr:ground_slag",
+    "trtr:molding_sand",
+    "trtr:cement_raw_mix",
+    "trtr:ammonium_sulfate",
+    "trtr:superphosphate",
+    "trtr:quartz_sand",
+    "minecraft:sand",
+    "minecraft:red_sand"
+  ]
+}

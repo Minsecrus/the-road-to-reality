@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:coal",
+    "trtr:washed_coal",
+    "trtr:lignite",
+    "trtr:coal_refuse"
+  ]
+}

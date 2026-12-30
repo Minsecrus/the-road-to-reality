@@ -1,0 +1,16 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:salt",
+    "trtr:soda_ash",
+    "trtr:salt_cake",
+    "trtr:potash",
+    "trtr:borax",
+    "trtr:barilla",
+    "trtr:saltpeter",
+    "trtr:black_ash",
+    "trtr:wood_ash",
+    "trtr:nitre_dirt",
+    "trtr:ammonium_sulfate"
+  ]
+}

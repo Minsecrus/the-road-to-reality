@@ -1,0 +1,380 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "layers": "1",
+        "form": "lumps",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_1"
+      }
+    },
+    {
+      "when": {
+        "layers": "1",
+        "form": "grains"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_grains_1"
+      }
+    },
+    {
+      "when": {
+        "layers": "1",
+        "form": "powder"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_powder_1"
+      }
+    },
+    {
+      "when": {
+        "layers": "2",
+        "form": "lumps",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_2"
+      }
+    },
+    {
+      "when": {
+        "layers": "2",
+        "form": "grains"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_grains_2"
+      }
+    },
+    {
+      "when": {
+        "layers": "2",
+        "form": "powder"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_powder_2"
+      }
+    },
+    {
+      "when": {
+        "layers": "3",
+        "form": "lumps",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_3"
+      }
+    },
+    {
+      "when": {
+        "layers": "3",
+        "form": "grains"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_grains_3"
+      }
+    },
+    {
+      "when": {
+        "layers": "3",
+        "form": "powder"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_powder_3"
+      }
+    },
+    {
+      "when": {
+        "layers": "4",
+        "form": "lumps",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_4"
+      }
+    },
+    {
+      "when": {
+        "layers": "4",
+        "form": "grains"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_grains_4"
+      }
+    },
+    {
+      "when": {
+        "layers": "4",
+        "form": "powder"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_powder_4"
+      }
+    },
+    {
+      "when": {
+        "layers": "5",
+        "form": "lumps",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_5"
+      }
+    },
+    {
+      "when": {
+        "layers": "5",
+        "form": "grains"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_grains_5"
+      }
+    },
+    {
+      "when": {
+        "layers": "5",
+        "form": "powder"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_powder_5"
+      }
+    },
+    {
+      "when": {
+        "layers": "6",
+        "form": "lumps",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_6"
+      }
+    },
+    {
+      "when": {
+        "layers": "6",
+        "form": "grains"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_grains_6"
+      }
+    },
+    {
+      "when": {
+        "layers": "6",
+        "form": "powder"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_powder_6"
+      }
+    },
+    {
+      "when": {
+        "layers": "7",
+        "form": "lumps",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_7"
+      }
+    },
+    {
+      "when": {
+        "layers": "7",
+        "form": "grains"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_grains_7"
+      }
+    },
+    {
+      "when": {
+        "layers": "7",
+        "form": "powder"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_powder_7"
+      }
+    },
+    {
+      "when": {
+        "layers": "8",
+        "form": "lumps",
+        "lit": "false"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_8"
+      }
+    },
+    {
+      "when": {
+        "layers": "8",
+        "form": "grains"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_grains_8"
+      }
+    },
+    {
+      "when": {
+        "layers": "8",
+        "form": "powder"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_powder_8"
+      }
+    },
+    {
+      "when": {
+        "layers": "1",
+        "form": "lumps",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_flat_1"
+      }
+    },
+    {
+      "when": {
+        "layers": "2",
+        "form": "lumps",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_flat_2"
+      }
+    },
+    {
+      "when": {
+        "layers": "3",
+        "form": "lumps",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_flat_3"
+      }
+    },
+    {
+      "when": {
+        "layers": "4",
+        "form": "lumps",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_flat_4"
+      }
+    },
+    {
+      "when": {
+        "layers": "5",
+        "form": "lumps",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_flat_5"
+      }
+    },
+    {
+      "when": {
+        "layers": "6",
+        "form": "lumps",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_flat_6"
+      }
+    },
+    {
+      "when": {
+        "layers": "7",
+        "form": "lumps",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_flat_7"
+      }
+    },
+    {
+      "when": {
+        "layers": "8",
+        "form": "lumps",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_lumps_flat_8"
+      }
+    },
+    {
+      "when": {
+        "layers": "1",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_fire_1"
+      }
+    },
+    {
+      "when": {
+        "layers": "2",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_fire_2"
+      }
+    },
+    {
+      "when": {
+        "layers": "3",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_fire_3"
+      }
+    },
+    {
+      "when": {
+        "layers": "4",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_fire_4"
+      }
+    },
+    {
+      "when": {
+        "layers": "5",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_fire_5"
+      }
+    },
+    {
+      "when": {
+        "layers": "6",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_fire_6"
+      }
+    },
+    {
+      "when": {
+        "layers": "7",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_fire_7"
+      }
+    },
+    {
+      "when": {
+        "layers": "8",
+        "lit": "true"
+      },
+      "apply": {
+        "model": "trtr:block/bulk_pile_fire_8"
+      }
+    }
+  ]
+}
