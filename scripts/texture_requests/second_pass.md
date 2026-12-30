@@ -1,19 +1,4 @@
 # Texture requests: second pass
 
-Sprites referenced by models added after the first texture pass. Not painted yet. All are 16x16, under `assets/trtr/textures/`.
-
-| Path | Used by | Description |
-|---|---|---|
-| `item/centrifugal_governor.png` | item `centrifugal_governor` (ironworks) | A small brass spindle with two iron balls swung out on hinged arms, a belt pulley at the foot. |
-| `item/boiler_feed_pump.png` | item `boiler_feed_pump` (ironworks) | A short iron pump barrel with a brass check valve, a lever handle and a stub of pipe. |
-| `item/washed_coal.png` | item `washed_coal` (ironworks) | A few clean, glossy black coal lumps, wetter and more even in size than raw coal, no brassy specks. |
-| `item/coal_refuse.png` | item `coal_refuse` (ironworks) | A small heap of dull grey shale chips with brassy yellow pyrite specks and a little coal dust. |
-
-<!-- latechem:start -->
-## latechem (scripts/generate_m4e_latechem_data.py)
-
-| Path | Description |
-|---|---|
-| `assets/trtr/textures/block/deacon_reactor_side.png` | Firebrick setting round a dark iron retort; a small charging door in the middle, green copper-salt stains under it. |
-| `assets/trtr/textures/block/deacon_reactor_top.png` | Firebrick top with a round iron flange in the centre (the gas outlet). |
-<!-- latechem:end -->
+Sprites referenced by models added after the first texture pass. Everything listed here so far is painted, by
+`scripts/paint_second_pass_textures.py`. New requests go in the gap list of the module that needs them (`gaps_*.md`).

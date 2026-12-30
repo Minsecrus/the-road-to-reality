@@ -233,20 +233,13 @@ def ochre() -> Image.Image:
 
 
 def withe() -> Image.Image:
+    """A split osier rod bent into a loop, its two ends twisted together."""
     img = Image.new("RGBA", (16, 16), CLEAR)
-    for key, points in (
-        ("3", ((1, 10), (7, 8), (10, 1))),
-        ("2", ((5, 14), (8, 8), (14, 6))),
-        ("3", ((3, 14), (7, 8), (14, 4))),
-        ("2", ((1, 12), (7, 8), (12, 1))),
-        ("1", ((2, 13), (7, 7), (13, 2))),
-        ("1", ((6, 9), (9, 5))),
-        ("2", ((7, 9), (10, 6))),
-        ("3", ((8, 9), (11, 6))),
-    ):
-        stroke(img, WITHE[key], *points)
+    for shift, key in ((1, "3"), (0, "1")):
+        stroke(img, WITHE[key], *((x + shift, y + shift) for x, y in ((5, 9), (3, 7), (3, 4), (5, 2), (9, 2), (11, 4), (11, 6), (9, 8), (4, 13))))
+        stroke(img, WITHE["2" if key == "1" else "4"], *((x + shift, y + shift) for x, y in ((5, 9), (7, 10), (12, 12))))
     img = outline(img)
-    for x, y, key in ((6, 6, "b"), (7, 7, "a"), (8, 8, "b"), (9, 9, "c"), (7, 6, "a"), (8, 7, "b"), (9, 8, "c")):
+    for x, y, key in ((6, 9, "a"), (7, 9, "b"), (7, 10, "b"), (8, 10, "c")):
         img.putpixel((x, y), ROPE[key])
     return img
 
@@ -874,15 +867,12 @@ def ammonium_sulfate() -> Image.Image:
 
 
 def nitre_fertilizer() -> Image.Image:
-    """Needles lying every which way over a pale heap."""
+    """A pale heap with a few long saltpetre needles standing out of it."""
     shades = ramp((255, 255, 255), (232, 236, 230), (196, 204, 198), (150, 160, 156), (104, 114, 114))
-    img = heap({**shades, **{str(i): shades[str(min(5, i + 1))] for i in range(1, 6)}}, LOW, 0.4, "nitre")
-    for key, a, b in (
-        ("3", (3, 9), (1, 6)), ("2", (12, 9), (14, 6)), ("3", (6, 7), (4, 3)), ("2", (9, 7), (11, 3)),
-        ("1", (8, 8), (7, 2)), ("1", (3, 12), (7, 8)), ("1", (6, 12), (12, 10)), ("1", (9, 9), (13, 12)),
-        ("1", (4, 9), (8, 11)), ("2", (10, 13), (13, 9)), ("1", (2, 11), (5, 13)),
-    ):
-        stroke(img, shades[key], a, b)
+    img = heap(shades, LOW, 0.15, "nitre")
+    for (x0, y0), (x1, y1) in (((5, 8), (3, 4)), ((8, 8), (8, 2)), ((11, 9), (13, 5)), ((4, 11), (6, 12)), ((9, 11), (12, 12))):
+        stroke(img, shades["4"], (x0 + 1, y0), (x1 + 1, y1))
+        stroke(img, shades["1"], (x0, y0), (x1, y1))
     return outline(img)
 
 

@@ -155,6 +155,12 @@ public class DeaconReactorBlockEntity extends BlockEntity implements FurnaceStat
     }
 
     @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.Looks.refresh(this);
+    }
+
+    @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putDouble("temperature", temperature);

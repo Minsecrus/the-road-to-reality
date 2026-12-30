@@ -277,7 +277,8 @@ pwsh scripts/run_client_check.ps1            # 约 80 秒，默认超时 600 秒
 | `dressing_1.png`、`mineworks_1.png`、`rockbreak_1.png` | 球磨机、圆池、碾磨机；风门、鸟笼、风扇；炮眼、拱、碎石堆 |
 | `ironworks_1.png`、`ironworks_11.png`、`ironworks_12.png` | 纽科门机；鼓风机、刨床；轧机的静止与运转 |
 | `ironworks_6.png`、`ironworks_10.png` | 复式机的静止与运转、锅炉水位表；出铁口点燃 |
-| `ironworks_items_1.png`、`bloomery_items_1.png` | 煤沥青；焙烧铁矿、生铁 |
+| `ironworks_items_1.png`、`bloomery_items_1.png` | 煤沥青、调速器、给水泵、洗煤、矸石；焙烧铁矿、生铁 |
+| `latechem_1.png` | 迪肯炉四个朝向：装没装氯化铜、床热没热 |
 | `electric_2.png`、`electric_5.png`、`electric_7.png`、`electric_items_1.png` | 弧光灯、母线；熔断器与电解槽；导线按连接；电气物品 |
 | `synthesis_2.png`、`synthesis_items_1.png` | 压缩机的静止与运转、煤气发生炉；合成物品（铂网已接活性染色） |
 | `geology_1.png`、`settler_entity_1.png` | 矿石品位；居民 |
