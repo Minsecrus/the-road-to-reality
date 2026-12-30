@@ -58,6 +58,21 @@ public final class LateHazards {
         return sodiumMol / 2;
     }
 
+    /** 身上的钠在水里泡 4 秒、在雨里淋 12 秒才着，之前只是嘶嘶冒泡。 */
+    public static final int PACK_WETNESS_FLARE = 12;
+    /** 着了一件以后，下一件隔多久：水里 2 秒、雨里 6 秒。 */
+    public static final int PACK_WETNESS_STEP = 6;
+
+    /** 每秒加多少湿度：整个人在水里 3，淋雨 1。 */
+    public static int packWetness(boolean inWater) {
+        return inWater ? 3 : 1;
+    }
+
+    /** 背包里一件钠着了烧多少（半颗心为 1）：1 + √mol，至多 6。 */
+    public static float packBurn(double sodiumMol) {
+        return (float) Math.min(6, 1 + Math.sqrt(sodiumMol));
+    }
+
     // ---- 二氧化氮：吸进去当时只是呛一下，几小时后肺水肿
 
     /** 开始记剂量的浓度，mol/格（约 50 ppm）。 */

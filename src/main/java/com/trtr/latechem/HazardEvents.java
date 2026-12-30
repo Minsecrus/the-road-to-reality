@@ -30,6 +30,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -54,6 +55,7 @@ public final class HazardEvents {
     private static final String NO2_LATENT = "trtr_no2_latent";
     private static final String NO2_DUE = "trtr_no2_due";
     private static final String NO2_ACTIVE = "trtr_no2_active";
+    private static final String SODIUM_WET = "trtr_sodium_wet";
 
     private static boolean enabled(ServerLevel level) {
         return level.getGameRules().getBoolean(FluidModule.RULE_GAS_HAZARDS);
@@ -84,6 +86,7 @@ public final class HazardEvents {
             if (MineAtmosphere.flame(level.getBlockState(cursor)) > 0) return cursor.immutable();
             for (Direction side : Direction.values()) {
                 cursor.set(cell).move(side);
+                soakPack(level, player);
                 if (!cells.contains(cursor.asLong()) && level.isLoaded(cursor) && MineAtmosphere.flame(level.getBlockState(cursor)) > 0) {
                     return BlockPos.of(cell);
                 }
@@ -234,6 +237,43 @@ public final class HazardEvents {
             lungs = LateHazards.afterHit(lungs);
             player.hurt(level.damageSources().magic(), hit);
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1, true, false));
+    /**
+     * 每秒一次：身上湿着又带着散放的钠，先嘶嘶冒泡，泡够了就一件一件地着。装在油罐里的不算。
+     * 不湿的人只看一眼湿不湿，不翻背包。返回这一次着的那件里有多少钠。
+     */
+    public static double soakPack(ServerLevel level, Player player) {
+        CompoundTag data = player.getPersistentData();
+        if (!player.isInWaterOrRain()) {
+            data.remove(SODIUM_WET);
+            return 0;
+        }
+        ItemStack piece = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize() && piece.isEmpty(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (sodiumIn(stack.copyWithCount(1)) >= LateHazards.SODIUM_MIN_MOL) piece = stack;
+        }
+        if (piece.isEmpty()) {
+            data.remove(SODIUM_WET);
+            return 0;
+        }
+        int wet = data.getInt(SODIUM_WET) + LateHazards.packWetness(player.isInWater());
+        if (wet < LateHazards.PACK_WETNESS_FLARE) {
+            data.putInt(SODIUM_WET, wet);
+            player.displayClientMessage(Component.translatable("message.trtr.sodium_fizzing"), true);
+            level.playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.4F, 1.8F);
+            return 0;
+        }
+        data.putInt(SODIUM_WET, wet - LateHazards.PACK_WETNESS_STEP);
+        double sodium = sodiumIn(piece.split(1));
+        level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.PLAYERS, 1.0F, 1.6F);
+        level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY(0.5), player.getZ(), 20, 0.3, 0.3, 0.3, 0.05);
+        Atmosphere.release(level, player.blockPosition().above(), TRTRSubstances.HYDROGEN, LateHazards.sodiumHydrogen(sodium));
+        player.igniteForSeconds(4);
+        player.hurt(level.damageSources().onFire(), LateHazards.packBurn(sodium));
+        player.displayClientMessage(Component.translatable("message.trtr.sodium_flares"), true);
+        return sodium;
+    }
+
             player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 100, 1, true, false));
             player.displayClientMessage(Component.translatable("message.trtr.lung_oedema"), true);
         }

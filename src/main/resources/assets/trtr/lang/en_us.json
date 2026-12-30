@@ -3284,5 +3284,11 @@
   "showcase.trtr.rig.barium_chain": "Barium chain",
   "showcase.trtr.rig.barium_chain.hint": "Five steps, each running: the arc furnace reduces barite with coke to barium sulfide (switch it off and it drops into the chest); sulfide and soda in the vat, the carbonate settles in the tank below and the liquor is pumped round; a batch burns to oxide in a brick shaft with coke and a powered bellows, taken out by hand; the tube furnace with oxygen from the air liquefier makes peroxide, taken out by hand; in the vat on the right peroxide in dilute acid gives hydrogen peroxide",
   "showcase.trtr.rig.vanadium_line": "Vanadium slag to catalyst",
-  "showcase.trtr.rig.vanadium_line.hint": "The millstone grinds converter slag; the powder mixed with soda by hand is roasted, the clinker drops into the leaching tank, the liquor meets ammonium sulfate in the vat, the precipitate settles in the next tank and the pump returns the liquor; a second kiln fires it to vanadium pentoxide into the chest. Pentoxide, potash and diatomite make the catalyst"
+  "showcase.trtr.rig.vanadium_line.hint": "The millstone grinds converter slag; the powder mixed with soda by hand is roasted, the clinker drops into the leaching tank, the liquor meets ammonium sulfate in the vat, the precipitate settles in the next tank and the pump returns the liquor; a second kiln fires it to vanadium pentoxide into the chest. Pentoxide, potash and diatomite make the catalyst",
+  "item.trtr.oil_jar": "Oil Jar",
+  "tooltip.trtr.oil_jar": "For sodium. Use to pack the sodium you carry, sneak-use to take it out; under oil it is safe from water",
+  "message.trtr.oil_jar_packed": "Packed %s pieces of sodium",
+  "message.trtr.oil_jar_nothing": "No loose sodium on you, or the jar is full",
+  "message.trtr.sodium_fizzing": "The sodium you carry is fizzing: get dry, or pack it in an oil jar",
+  "message.trtr.sodium_flares": "The sodium you carry has caught fire",
 }

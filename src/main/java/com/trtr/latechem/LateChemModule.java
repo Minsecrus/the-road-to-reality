@@ -86,8 +86,11 @@ public final class LateChemModule {
             TRTRBlockEntities.TYPES.register("air_liquefier", () -> BlockEntityType.Builder
                     .of(AirLiquefierBlockEntity::new, AIR_LIQUEFIER.get()).build(null));
 
+    /** 装钠的油罐。 */
+    public static final net.neoforged.neoforge.registries.DeferredItem<OilJarItem> OIL_JAR = TRTRItems.ITEMS.registerItem("oil_jar", OilJarItem::new);
+
     /** 有一行用法提示的物品（tooltip.trtr.&lt;id&gt;）。 */
-    private static final Set<String> HINTS = Set.of("deacon_reactor", "air_liquefier");
+    private static final Set<String> HINTS = Set.of("deacon_reactor", "air_liquefier", "oil_jar");
 
     private static <B extends Block> DeferredBlock<B> block(String name, Supplier<B> supplier) {
         DeferredBlock<B> block = TRTRBlocks.BLOCKS.register(name, supplier);
