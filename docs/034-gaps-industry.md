@@ -83,7 +83,7 @@
 | 接触器（红石通断电路） | ●✅ | `ConductorBlockEntity.Kind.CONTACTOR`：有红石信号合闸 |
 | 给料机 | ●✅ | `fluid.FeederBlock`：红石上升沿向面前的料口投一件 |
 | 风门 | ✅ | `furnacegear` 模块 `furnace_damper`，风量进通用炉窑模型（025“风门”），高炉上是慢风，有测试 |
-| 出铁口塞机械化 | ❌ | 见下一项 |
+| 出铁口塞机械化 | ✅ | `furnacegear` 模块 `clay_gun`（014“泥炮”），接轴，红石、空手、居民照配料单都能开口，有测试 |
 | 污染与环境 | ✅ | environment 模块（018 状态） |
 
 ## docs/021 移民与经济（settler）

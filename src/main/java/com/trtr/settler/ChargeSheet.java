@@ -4,7 +4,6 @@ import java.util.List;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.process.ChargeSheetRules;
 import com.trtr.process.ChargeSheetRules.Kind;
 import com.trtr.process.ChargeSheetRules.Op;

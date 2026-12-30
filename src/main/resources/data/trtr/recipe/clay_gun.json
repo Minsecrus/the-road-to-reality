@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PB",
+    " F"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_pipe"
+    },
+    "B": {
+      "item": "trtr:bored_cylinder"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:clay_gun",
+    "count": 1
+  }
+}

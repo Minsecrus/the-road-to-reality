@@ -9,7 +9,6 @@ import com.trtr.block.entity.KilnBlockEntity;
 import com.trtr.bronze.BronzeModule;
 import com.trtr.chem.FluidReactions;
 import com.trtr.chem.FluidSubstances;
-import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.SynthesisSubstances;
 import com.trtr.chem.TRTRSubstances;

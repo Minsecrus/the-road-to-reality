@@ -3,7 +3,6 @@ package com.trtr.forge;
 import com.trtr.block.FacingShapes;
 import com.trtr.block.FirewoodStackBlock;
 import com.trtr.block.entity.SmallFurnaceBlockEntity;
-import com.trtr.chem.Heat;
 import com.trtr.crafting.KnappingMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

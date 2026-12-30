@@ -309,7 +309,7 @@
 | `wustite_roasting` | `4FeO + O2 -> 2Fe2O3` | ≥800 | 焙烧（菱铁矿焙砂接着氧化） |
 | `magnetite_roasting` | `4Fe3O4 + O2 -> 6Fe2O3` | ≥850 | 焙烧（整块磁铁矿） |
 | `phosphorus_roasting` | `P4 + 5O2 -> 2P2O5` | ≥600 | 焙烧（矿里的磷留在焙砂里） |
-| `hematite_to_magnetite` | `3Fe2O3 + CO -> 2Fe3O4 + CO2` | ≥700 | 炉身上部 |
+| `hematite_to_magnetite` | `3Fe2O3 + CO -> 2Fe3O4 + CO2` | ≥700 | 炉身上部；关死风门的陶窑 |
 | `magnetite_to_wustite` | `Fe3O4 + CO -> 3FeO + CO2` | ≥850 | 炉身中部 |
 | `wustite_reduction` | `FeO + CO -> Fe + CO2` | ≥1000 | 炉身下部 |
 | `direct_reduction` | `FeO + C -> Fe + CO` | ≥1500 | 高炉炉腹；搅炼脱碳 |

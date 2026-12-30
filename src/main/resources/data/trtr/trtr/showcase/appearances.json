@@ -670,6 +670,16 @@
     "trtr:cinnabar_ore[grade=medium]",
     "trtr:cinnabar_ore[grade=rich]"
   ],
+  "trtr:clay_gun": [
+    "trtr:clay_gun[facing=north,running=true]",
+    "trtr:clay_gun[facing=north,running=false]",
+    "trtr:clay_gun[facing=south,running=true]",
+    "trtr:clay_gun[facing=south,running=false]",
+    "trtr:clay_gun[facing=west,running=true]",
+    "trtr:clay_gun[facing=west,running=false]",
+    "trtr:clay_gun[facing=east,running=true]",
+    "trtr:clay_gun[facing=east,running=false]"
+  ],
   "trtr:clay_pot": [
     "trtr:clay_pot[contents=0,steamer=true]",
     "trtr:clay_pot[contents=0,steamer=false]",

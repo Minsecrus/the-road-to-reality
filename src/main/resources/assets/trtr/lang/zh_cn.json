@@ -3291,5 +3291,15 @@
   "message.trtr.damper.1": "风门半开：炉温低一些，省三成燃料",
   "message.trtr.damper.2": "风门平常：和没装一样",
   "message.trtr.damper.3": "风门全开：炉温高几十度，多烧四分之一燃料",
-  "compat.trtr.cond.kiln_smothered": "风门关死：窑温 %s 以上，保温 %s 秒"
+  "compat.trtr.cond.kiln_smothered": "风门关死：窑温 %s 以上，保温 %s 秒",
+  "block.trtr.clay_gun": "泥炮",
+  "tooltip.trtr.clay_gun": "接轴，1 kW；炮口对着出铁口，隔一格也够得着；装黏土球，红石信号或空手右键开口，出完铁自己堵上",
+  "message.trtr.clay_gun.no_hole": "炮口前面两格之内没有高炉的出铁口",
+  "message.trtr.clay_gun.no_clay": "炮里没有黏土球，开了口堵不上",
+  "message.trtr.clay_gun.no_power": "轴不转，没有动力",
+  "message.trtr.clay_gun.status": "%s · 黏土 %s/%s",
+  "message.trtr.clay_gun.phase.ready": "出铁口堵着",
+  "message.trtr.clay_gun.phase.drilling": "正在钻开出铁口",
+  "message.trtr.clay_gun.phase.running": "正在出铁",
+  "message.trtr.clay_gun.phase.plugging": "正在打泥堵口"
 }

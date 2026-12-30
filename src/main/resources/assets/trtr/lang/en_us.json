@@ -3291,5 +3291,15 @@
   "message.trtr.damper.1": "Damper half open: a little cooler, a third less fuel",
   "message.trtr.damper.2": "Damper at normal: as if there were none",
   "message.trtr.damper.3": "Damper wide open: some tens of degrees hotter, a quarter more fuel",
-  "compat.trtr.cond.kiln_smothered": "Damper shut: kiln at %s or hotter, soak %s s"
+  "compat.trtr.cond.kiln_smothered": "Damper shut: kiln at %s or hotter, soak %s s",
+  "block.trtr.clay_gun": "Clay Gun",
+  "tooltip.trtr.clay_gun": "Shaft-driven, 1 kW; aim it at the tap hole, next to it or one block off; load clay balls; a redstone pulse or an empty hand opens the hole, and it plugs it when the iron has run out",
+  "message.trtr.clay_gun.no_hole": "No tap hole of a blast furnace within two blocks of the nozzle",
+  "message.trtr.clay_gun.no_clay": "No clay in the gun: the hole could not be plugged again",
+  "message.trtr.clay_gun.no_power": "The shaft is not turning",
+  "message.trtr.clay_gun.status": "%s, clay %s/%s",
+  "message.trtr.clay_gun.phase.ready": "Tap hole plugged",
+  "message.trtr.clay_gun.phase.drilling": "Drilling the tap hole",
+  "message.trtr.clay_gun.phase.running": "Iron running",
+  "message.trtr.clay_gun.phase.plugging": "Plugging the hole"
 }

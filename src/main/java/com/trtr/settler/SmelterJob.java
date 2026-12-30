@@ -9,7 +9,6 @@ import com.trtr.TRTRItems;
 import com.trtr.block.BellowsBlock;
 import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
-import com.trtr.chem.Heat;
 import com.trtr.civ.Milestone;
 import com.trtr.process.ChargeSheetRules;
 import com.trtr.process.ChargeSheetRules.Op;
@@ -45,6 +44,7 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
     @Override
     public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
         if (state.is(TRTRBlocks.CRUCIBLE_FURNACE.get())) return true;
+        if (level.getBlockEntity(pos) instanceof com.trtr.furnacegear.ClayGunBlockEntity) return true; // 按单子到点开炮出铁
         // 别的冶炼炉（灰吹炉、锌蒸馏罐、土高炉、搅炼炉、坩埚钢炉……）：照"设备通用"的配料单干，见 ChemistJob。
         return level.getBlockEntity(pos) instanceof com.trtr.multiblock.FurnaceBlockEntity furnace
                 && SMELTING_MODULES.contains(ChargeSheets.module(furnace));

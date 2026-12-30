@@ -3,7 +3,6 @@ package com.trtr.settler;
 import java.util.function.Predicate;
 
 import com.trtr.TRTRItems;
-import com.trtr.chem.Heat;
 import com.trtr.forge.ForgeAnvilBlockEntity;
 import com.trtr.forge.ForgeHearthBlockEntity;
 import com.trtr.forge.ForgeModule;

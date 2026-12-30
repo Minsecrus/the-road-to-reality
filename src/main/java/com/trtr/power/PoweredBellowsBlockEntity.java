@@ -1,6 +1,5 @@
 package com.trtr.power;
 
-import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.process.MechanicalPower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

@@ -434,6 +434,42 @@ public class IronworksGameTests {
         });
     }
 
+    /** 泥炮：红石一响就开口，铁水流进炮下面的砂沟，出完了自己堵上；流到一半停了轴，口就敞着漏风，来了动力再堵。 */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void clayGunTapsOnASignalAndPlugsTheHole(GameTestHelper helper) {
+        clearAbove(helper);
+        BlastFurnaceBlockEntity furnace = blastFurnace(helper);
+        FakePlayer player = player(helper);
+        for (int round = 0; round < 10; round++) chargeRound(helper, player);
+        use(helper, player, new ItemStack(Items.TORCH), CORE);
+        for (int second = 0; second < BlastFurnaceRules.BLOW_IN_SECONDS + 240; second++) {
+            furnace.blast(1, 293);
+            furnace.stepSecond();
+        }
+        double made = furnace.hearthIronMol();
+        com.trtr.furnacegear.ClayGunBlockEntity gun = place(helper, TAP.north(),
+                facing(com.trtr.furnacegear.FurnaceGearModule.CLAY_GUN.get(), Direction.SOUTH));
+        for (int bed = -2; bed <= 2; bed++) helper.setBlock(TAP.north().below().east(bed), IronworksModule.SAND_BED.get());
+        gun.settled(FULL);
+        helper.assertTrue(gun.ironLevel() >= 1 && gun.open() != null, "Without clay it will not open what it could not close");
+        use(helper, player, new ItemStack(Items.CLAY_BALL, 2), TAP.north());
+        helper.assertTrue(gun.clay() == 2 && gun.demandWatts() == 0, "Loaded, and idle it takes no power");
+
+        helper.setBlock(TAP.north(2), Blocks.REDSTONE_BLOCK);
+        helper.assertTrue(gun.demandWatts() > 0, "The signal sets it drilling");
+        for (int second = 0; second < 4; second++) gun.settled(FULL);
+        helper.assertTrue(gun.holeOpen() && Math.abs(made - furnace.hearthIronMol() - 50) < 1e-6, "Five beds, five pigs: " + (made - furnace.hearthIronMol()));
+        for (int second = 0; second < 10; second++) gun.settled(PowerSettlement.Result.IDLE);
+        helper.assertTrue(gun.holeOpen() && gun.clay() == 2, "The shaft has stopped: the hole stays open");
+        for (int second = 0; second < 10; second++) gun.settled(FULL);
+        helper.assertTrue(!gun.holeOpen() && gun.clay() == 1 && gun.demandWatts() == 0, "Run dry, it is plugged with one ball of clay");
+        gun.settled(FULL);
+        helper.assertTrue(gun.demandWatts() == 0, "A steady signal opens it only once");
+        furnace.blowOut();
+        clearAbove(helper);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void blastFurnaceFreezesOnLimeAndRunsColdWithoutCoke(GameTestHelper helper) {
         clearAbove(helper);
