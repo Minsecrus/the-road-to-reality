@@ -47,6 +47,21 @@ public final class FarmerJob extends Profession {
         if (ripe != null) {
             return new Task(ripe, 10, () -> reap(worker, level, ripe));
         }
+        // 施肥（docs/021 职业表"用仓库里的肥料"；docs/020 土壤）：哪块耕地的氮磷钾有一项低于一半，就施一份肥。
+        // 肥料是生活模块登记的那些（Soils.fertilizerOf），施法也是同一个入口（Soils.fertilize）。
+        BlockPos poor = Work.nearest(level, station, radius, 1, worker.blockPosition(),
+                (pos, state) -> state.is(Blocks.FARMLAND) && hungry(level, pos));
+        if (poor != null) {
+            if (worker.carried(FERTILIZER) > 0) {
+                return new Task(poor, 10, () -> {
+                    ItemStack dose = worker.takeCarried(FERTILIZER);
+                    var kind = com.trtr.life.Soils.fertilizerOf(dose);
+                    if (kind != null) com.trtr.life.Soils.fertilize(level, poor, kind);
+                });
+            }
+            Task fertilizer = fetch(worker, level, FERTILIZER, 8);
+            if (fertilizer != null) return fertilizer;
+        }
         BlockPos bed = Work.nearest(level, station, radius, 0, worker.blockPosition(),
                 (pos, state) -> state.isAir() && level.getBlockState(pos.below()).is(Blocks.FARMLAND));
         BlockPos sod = Work.nearest(level, station, radius, 0, worker.blockPosition(),
@@ -61,6 +76,18 @@ public final class FarmerJob extends Profession {
         }
         // Nothing to do in the field: bring everything in, seeds included.
         return deposit(worker, level, stack -> false);
+    }
+
+    /** 仓库里的肥料：粪肥、草木灰、河泥、骨粉……石灰和石膏是改良酸碱的，他不乱撒。 */
+    private static final Predicate<ItemStack> FERTILIZER = stack -> com.trtr.life.Soils.fertilizerOf(stack) != null
+            && !stack.is(com.trtr.life.LifeModule.AGRICULTURAL_LIME.get()) && !stack.is(com.trtr.life.LifeModule.GYPSUM_POWDER.get());
+    /** 肥力低到要施肥的线：满分 100 的一半。 */
+    public static final double HUNGRY_SOIL = 50;
+
+    private static boolean hungry(ServerLevel level, BlockPos farmland) {
+        if (!com.trtr.life.Soils.hasRecord(level, farmland)) return false; // never cropped: still as the land made it
+        var soil = com.trtr.life.Soils.get(level, farmland);
+        return Math.min(soil.n(), Math.min(soil.p(), soil.k())) < HUNGRY_SOIL;
     }
 
     private static boolean tillable(BlockState soil) {

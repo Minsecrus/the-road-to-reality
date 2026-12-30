@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:ashlar",
+    "trtr:mortared_bricks",
+    "minecraft:bricks",
+    "minecraft:stone_bricks",
+    "minecraft:cobblestone",
+    "#minecraft:fence_gates"
+  ]
+}

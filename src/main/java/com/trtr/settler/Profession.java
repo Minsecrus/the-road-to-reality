@@ -60,6 +60,14 @@ public abstract class Profession {
         return Mastery.has(level, settlement.owner(), id);
     }
 
+    /**
+     * "带徒弟"的凭据：主人背包里出现过这件东西，就算他亲手做成过这道工序（{@link Mastery} 每两秒看一次）。
+     * 默认没有凭据物。
+     */
+    public boolean proof(ItemStack stack) {
+        return false;
+    }
+
     /** 下一步做什么；没事可做返回 null。 */
     @Nullable
     public abstract Task plan(SettlerEntity worker, ServerLevel level, BlockPos station);

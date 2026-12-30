@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:squared_stone"
+    },
+    {
+      "item": "trtr:squared_stone"
+    },
+    {
+      "item": "trtr:lime_mortar"
+    }
+  ],
+  "result": {
+    "id": "trtr:ashlar",
+    "count": 2
+  }
+}

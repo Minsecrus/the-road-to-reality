@@ -71,6 +71,33 @@
       "min_level": 7,
       "count": 4,
       "freight": 1.5
+    },
+    {
+      "item": "trtr:metal_button",
+      "contents": {
+        "platinum": 0.5
+      },
+      "min_level": 7,
+      "count": 4,
+      "freight": 2.0
+    },
+    {
+      "item": "trtr:bauxite",
+      "min_level": 8,
+      "count": 8,
+      "freight": 1.5
+    },
+    {
+      "item": "trtr:fluorite_ore",
+      "min_level": 7,
+      "count": 4,
+      "freight": 1.5
+    },
+    {
+      "item": "trtr:sylvite_ore",
+      "min_level": 7,
+      "count": 4,
+      "freight": 1.5
     }
   ]
 }

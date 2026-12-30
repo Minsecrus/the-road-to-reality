@@ -16,13 +16,17 @@ import com.trtr.process.ChargeSheetRules;
 import com.trtr.process.ChargeSheetRules.Kind;
 import com.trtr.process.ChargeSheetRules.Op;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ShovelItem;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -55,16 +59,66 @@ public final class ChargeSheets {
 
     private record Snapshot(int second, ItemStack held, int fuel, double moles, boolean lit, boolean open) {}
 
+    /** 一次还没比对的右键（坩埚炉以外的设备）：点之前手里有什么、设备存的是什么。 */
+    private record Click(int second, Player player, InteractionHand hand, ItemStack held, Direction face, boolean sneak,
+            CompoundTag saved, BlockState state) {}
+
     private static final class Recording {
         final UUID player;
+        /** 录的是哪种设备；空串 = 坩埚炉（按炉况比对出加料、鼓风、浇铸）。 */
+        final String device;
         final List<Op> ops = new ArrayList<>();
         int second;
         @Nullable
         Snapshot pending;
+        @Nullable
+        Click click;
 
-        Recording(UUID player) {
+        Recording(UUID player, String device) {
             this.player = player;
+            this.device = device;
         }
+    }
+
+    /** 工人照配料单重放时，设备每走一秒通知他所在的职业。 */
+    public interface Replayer {
+        boolean replaying(SettlerEntity worker);
+
+        void deviceSecond(SettlerEntity worker, ServerLevel level, BlockPos pos);
+    }
+
+    private static final List<java.util.function.Predicate<BlockEntity>> DEVICES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：别的模块的设备也能录配料单（默认认炉窑、容器，以及化工、合成、电气、铅银、钢铁模块的设备）。 */
+    public static void registerDevice(java.util.function.Predicate<BlockEntity> device) {
+        DEVICES.add(device);
+    }
+
+    /**
+     * 这个方块能不能录"设备通用"的配料单：任何 {@code FurnaceBlockEntity} 派生的炉窑、任何容器（{@code VesselBlockEntity}），
+     * 以及化工、合成、电气、铅银、钢铁各模块自己的设备。坩埚炉走原来那套更细的记录，不在此列。
+     */
+    public static boolean isDevice(@Nullable BlockEntity entity) {
+        if (entity == null || entity instanceof CrucibleFurnaceBlockEntity) return false;
+        if (entity instanceof com.trtr.multiblock.FurnaceBlockEntity || entity instanceof com.trtr.fluid.VesselBlockEntity) return true;
+        if (PLANT.contains(module(entity))) return true;
+        for (var device : DEVICES) {
+            if (device.test(entity)) return true;
+        }
+        return false;
+    }
+
+    private static final java.util.Set<String> PLANT = java.util.Set.of("chemworks", "synthesis", "electric", "leadsilver", "ironworks");
+
+    /** 这个方块实体的类属于哪个模块（包名的第三段）；不是本模组的返回空串。 */
+    static String module(BlockEntity entity) {
+        String[] parts = entity.getClass().getPackageName().split("\\.");
+        return parts.length >= 3 && parts[0].equals("com") && parts[1].equals("trtr") ? parts[2] : "";
+    }
+
+    /** 设备的种类：方块 id。 */
+    public static String deviceId(ServerLevel level, BlockPos pos) {
+        return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString();
     }
 
     private static GlobalPos key(ServerLevel level, BlockPos pos) {
@@ -81,6 +135,11 @@ public final class ChargeSheets {
      * @return 是否开始了
      */
     public static boolean arm(ServerLevel level, BlockPos pos, Player player) {
+        if (isDevice(level.getBlockEntity(pos))) {
+            // Any other device: no conditions, the batch is whatever the player does from here on.
+            RECORDINGS.put(key(level, pos), new Recording(player.getUUID(), deviceId(level, pos)));
+            return true;
+        }
         if (!(level.getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace) || furnace.isLit()
                 || !furnace.crucible().isEmpty()) {
             return false;
@@ -89,7 +148,7 @@ public final class ChargeSheets {
         if (state.getValue(CrucibleFurnaceBlock.OPEN)) {
             level.setBlock(pos, state.setValue(CrucibleFurnaceBlock.OPEN, false), 3);
         }
-        RECORDINGS.put(key(level, pos), new Recording(player.getUUID()));
+        RECORDINGS.put(key(level, pos), new Recording(player.getUUID(), ""));
         return true;
     }
 
@@ -99,7 +158,7 @@ public final class ChargeSheets {
         Recording recording = RECORDINGS.remove(key(level, pos));
         if (recording == null) return null;
         resolve(level, pos, recording);
-        return ChargeSheetRules.valid(recording.ops) ? new ChargeSheet(recording.ops, recording.second) : null;
+        return ChargeSheetRules.valid(recording.ops) ? new ChargeSheet(recording.ops, recording.second, recording.device) : null;
     }
 
     /** 冶工开炉时登记，之后这座炉子每走一秒通知他。 */
@@ -119,9 +178,10 @@ public final class ChargeSheets {
         }
         UUID worker = REPLAYS.get(key);
         if (worker != null) {
-            if (level.getEntity(worker) instanceof SettlerEntity settler && settler.isAlive() && SmelterJob.running(settler)
+            if (level.getEntity(worker) instanceof SettlerEntity settler && settler.isAlive()
+                    && settler.profession() instanceof Replayer replayer && replayer.replaying(settler)
                     && pos.equals(settler.workstation())) {
-                SmelterJob.furnaceSecond(settler, level, pos);
+                replayer.deviceSecond(settler, level, pos);
             } else {
                 REPLAYS.remove(key);
             }
@@ -150,7 +210,8 @@ public final class ChargeSheets {
      */
     public static void resolvePending(ServerLevel level) {
         for (Map.Entry<GlobalPos, Recording> entry : RECORDINGS.entrySet()) {
-            if (entry.getKey().dimension() == level.dimension() && entry.getValue().pending != null) {
+            if (entry.getKey().dimension() == level.dimension()
+                    && (entry.getValue().pending != null || entry.getValue().click != null)) {
                 resolve(level, entry.getKey().pos(), entry.getValue());
             }
         }
@@ -182,8 +243,8 @@ public final class ChargeSheets {
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onUseSheet(PlayerInteractEvent.RightClickBlock event) {
         ItemStack held = event.getItemStack();
-        if (!held.is(SettlerModule.CHARGE_SHEET.get())
-                || !(event.getLevel().getBlockEntity(event.getPos()) instanceof CrucibleFurnaceBlockEntity)) {
+        BlockEntity target = event.getLevel().getBlockEntity(event.getPos());
+        if (!held.is(SettlerModule.CHARGE_SHEET.get()) || !(target instanceof CrucibleFurnaceBlockEntity || isDevice(target))) {
             return;
         }
         event.setCanceled(true);
@@ -216,15 +277,26 @@ public final class ChargeSheets {
             BlockPos target = pos.relative(state.getValue(BellowsBlock.FACING));
             Recording recording = RECORDINGS.get(key(level, target));
             if (recording != null && recording.player.equals(event.getEntity().getUUID())
-                    && level.getBlockEntity(target) instanceof CrucibleFurnaceBlockEntity) {
+                    && (!recording.device.isEmpty() || level.getBlockEntity(target) instanceof CrucibleFurnaceBlockEntity)) {
                 resolve(level, target, recording);
                 recording.ops.add(new Op(recording.second, Kind.PUMP, ""));
             }
             return;
         }
         Recording recording = RECORDINGS.get(key(level, pos));
-        if (recording == null || !recording.player.equals(event.getEntity().getUUID())
-                || !(level.getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace)) {
+        if (recording == null || !recording.player.equals(event.getEntity().getUUID())) {
+            return;
+        }
+        if (!recording.device.isEmpty()) {
+            BlockEntity device = level.getBlockEntity(pos);
+            if (device == null) return;
+            resolve(level, pos, recording);
+            recording.click = new Click(recording.second, event.getEntity(), event.getHand(), event.getItemStack().copy(),
+                    event.getFace() == null ? Direction.UP : event.getFace(), event.getEntity().isShiftKeyDown(),
+                    device.saveWithoutMetadata(level.registryAccess()), state);
+            return;
+        }
+        if (!(level.getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace)) {
             return;
         }
         resolve(level, pos, recording);
@@ -234,6 +306,21 @@ public final class ChargeSheets {
 
     /** 把上一次拍下的炉况和现在比，记下那一下做成了什么。 */
     private static void resolve(ServerLevel level, BlockPos pos, Recording recording) {
+        Click click = recording.click;
+        recording.click = null;
+        if (click != null) {
+            // Any device: the click counts if it used something up or left the device different from before.
+            BlockEntity device = level.getBlockEntity(pos);
+            ItemStack now = click.player().getItemInHand(click.hand());
+            int used = click.held().isEmpty() ? 0 : !ItemStack.isSameItem(click.held(), now) ? 1
+                    : Math.max(0, click.held().getCount() - now.getCount());
+            boolean changed = device == null || !click.state().equals(level.getBlockState(pos))
+                    || !click.saved().equals(device.saveWithoutMetadata(level.registryAccess()));
+            if (used > 0 || changed) {
+                recording.ops.add(Op.click(click.second(), click.held().isEmpty() ? "" : Store.id(click.held()),
+                        click.face().getSerializedName(), click.sneak(), used));
+            }
+        }
         Snapshot before = recording.pending;
         recording.pending = null;
         if (before == null || !(level.getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace)) return;

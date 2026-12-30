@@ -119,7 +119,16 @@ public final class Settlements {
     /** 此刻的吸引力（docs/021 到来）。污染还没有来源，按 0。 */
     public static double attraction(ServerLevel level, Settlement settlement) {
         return SettlerRules.attraction(emptyBeds(level, settlement), Store.rationDays(level, settlement),
-                meanSatisfaction(level, settlement), 0);
+                meanSatisfaction(level, settlement), pollutionIndex(level, settlement));
+    }
+
+    /** 吸引力公式里的"污染"：聚落中心所在区块最重的一项污染的严重度，0～100（环境模块 PollutionRules 的四项严重度）。 */
+    public static double pollutionIndex(ServerLevel level, Settlement settlement) {
+        if (!com.trtr.environment.Pollution.enabled(level)) return 0;
+        var load = com.trtr.environment.Pollution.at(level, settlement.center());
+        double worst = Math.max(Math.max(com.trtr.process.PollutionRules.acidSeverity(load), com.trtr.process.PollutionRules.dustSeverity(load)),
+                Math.max(com.trtr.process.PollutionRules.waterSeverity(load), com.trtr.process.PollutionRules.algaeSeverity(load)));
+        return 100 * Math.max(0, Math.min(1, worst));
     }
 
     // ---- 每日
@@ -129,7 +138,11 @@ public final class Settlements {
      */
     public static void dailyUpdate(ServerLevel level, Settlement settlement) {
         int civ = civLevel(level, settlement);
-        int bedCount = beds(level, settlement.center(), settlement.radius()).size();
+        Facilities.Survey survey = Facilities.survey(level, settlement);
+        int bedCount = survey.beds();
+        List<SettlerEntity> present = residents(level, settlement);
+        boolean infirmary = survey.infirmary() && civ >= SettlerRules.INFIRMARY_MIN_LEVEL;
+        boolean market = Growth.market(level, settlement, survey, present.size());
         int foodKinds = Store.foodKinds(level, settlement);
         boolean clothing = Store.has(level, settlement, SettlerModule.CLOTHING);
         boolean pottery = Store.has(level, settlement, SettlerModule.POTTERY);
@@ -137,17 +150,20 @@ public final class Settlements {
         boolean polluted = com.trtr.environment.Pollution.enabled(level)
                 && !com.trtr.environment.Pollution.at(level, settlement.center()).clean();
         int index = 0;
-        for (SettlerEntity resident : residents(level, settlement)) {
+        for (SettlerEntity resident : present) {
             boolean fed = Store.eatRation(level, settlement);
+            boolean door = index < survey.homes();
             boolean housed = index++ < bedCount;
             boolean salt = civ < SettlerRules.SALT_MIN_LEVEL || takeSalt(level, settlement);
             boolean paid = civ < SettlerRules.WAGE_MIN_LEVEL || Coins.payWage(level, settlement, civ);
             SettlerRules.Needs needs = new SettlerRules.Needs(fed, housed, salt, foodKinds, clothing, pottery,
-                    polluted || resident.poisonedToday(), resident.attackedToday());
-            if (resident.endDay(civ, needs, settlement.moralePenalty(), paid)) {
+                    polluted || resident.poisonedToday(), resident.attackedToday(), door, survey.well(), survey.safe(), market);
+            if (resident.endDay(civ, needs, settlement.moralePenalty(), paid, infirmary)) {
                 leave(level, settlement, resident);
             }
         }
+        Growth.daily(level, settlement);
+        Neighbours.check(level, settlement);
         settlement.endDay();
     }
 
@@ -200,8 +216,12 @@ public final class Settlements {
         }
         int count = SettlerRules.arrivals(civLevel(level, settlement), isPlaza(level, settlement.center()),
                 emptyBeds(level, settlement), settlement.population(), attraction(level, settlement));
+        // A school (level 5+): newcomers arrive with some practice already.
+        boolean school = count > 0 && civLevel(level, settlement) >= SettlerRules.SCHOOL_MIN_LEVEL
+                && Facilities.recent(level, settlement).school();
         for (int i = 0; i < count; i++) {
-            spawnSettler(level, settlement, edge(level, settlement));
+            SettlerEntity settler = spawnSettler(level, settlement, edge(level, settlement));
+            if (school) settler.setWorkDays(SettlerRules.SCHOOL_START_DAYS);
         }
         if (count > 0) {
             notify(level, settlement, Component.translatable("message.trtr.settler_arrived", count));
@@ -255,7 +275,19 @@ public final class Settlements {
         for (TradeRules.Good good : TraderGoods.stock(civLevel(level, settlement))) {
             ResourceLocation id = ResourceLocation.tryParse(good.item());
             Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
-            if (item != Items.AIR) offers.add(new SettlerEntity.Offer(new ItemStack(item, good.count()), good.freight()));
+            if (item == Items.AIR) continue;
+            ItemStack stack = new ItemStack(item, good.count());
+            if (!good.contents().isEmpty()) {
+                com.trtr.chem.Mixture mixture = com.trtr.chem.Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+                for (var part : good.contents().entrySet()) {
+                    com.trtr.chem.Substance substance = com.trtr.chem.TRTRSubstances.byId(part.getKey());
+                    if (substance != null) mixture = mixture.plus(substance, part.getValue());
+                }
+                if (mixture.isEmpty()) continue; // the substance is not in this game: nothing to sell
+                stack = com.trtr.component.Compositions.with(item, mixture);
+                stack.setCount(good.count());
+            }
+            offers.add(new SettlerEntity.Offer(stack, good.freight()));
         }
         trader.becomeTrader(offers, day(level) + 1);
         level.addFreshEntity(trader);

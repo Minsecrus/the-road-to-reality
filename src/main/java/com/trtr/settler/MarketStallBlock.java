@@ -55,6 +55,11 @@ public class MarketStallBlock extends FacingBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server) {
             Settlement settlement = SettlementData.get(server).at(pos);
+            if (settlement != null && player instanceof net.minecraft.server.level.ServerPlayer visitor && !player.isShiftKeyDown()
+                    && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)) {
+                TradeMenu.openStall(visitor, settlement, pos); // the trading screen; sneak for the one-line summary
+                return InteractionResult.CONSUME;
+            }
             player.displayClientMessage(settlement == null ? Component.translatable("message.trtr.no_settlement")
                     : Component.translatable("message.trtr.market_summary", settlement.population(),
                             Settlements.beds(server, settlement.center(), settlement.radius()).size(),

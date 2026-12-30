@@ -1,0 +1,190 @@
+package com.trtr.settler;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.trtr.process.RoadRules;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.levelgen.Heightmap;
+
+/**
+ * 聚落设施的清点（docs/021 五）：把聚落范围扫一遍，数出住所、水井、围墙、照明、医馆、学堂、码头和道路。
+ * 每天结算时清点一次，结果只用来算需求和运费，不存档。
+ *
+ * <ul>
+ * <li>住所：带顶的床（床头正上方挡雨），{@value #DOOR_RANGE} 格内有一扇门。</li>
+ * <li>照明：床位处的方块光照 ≥ {@value #LIT_LEVEL}（灯、火把照得到）。过半床位有照明算"居住区有照明"。</li>
+ * <li>围墙：范围内的栅栏、墙、料石等（方块标签 {@code minecraft:fences}、{@code minecraft:walls}、
+ * {@code trtr:settler/walls}）每张床不少于 {@value #WALL_PER_BED} 块。</li>
+ * <li>水井：井口正下方 {@value #WELL_DEPTH} 格内一路无阻见到水。</li>
+ * <li>医馆、学堂：带顶的屋里挂着医馆牌、学堂牌。</li>
+ * <li>码头：系船柱，水平 {@value #DOCK_REACH} 格内有水。</li>
+ * <li>道路：从篝火往四个方向各看一条线，路面（三个等级的标签）的平均质量，取最好的一条。</li>
+ * </ul>
+ */
+public final class Facilities {
+    public static final int WELL_DEPTH = 12;
+    public static final int DOOR_RANGE = 5;
+    public static final int LIT_LEVEL = 7;
+    public static final int WALL_PER_BED = 4;
+    public static final int DOCK_REACH = 2;
+    public static final int CACHE_TICKS = 200;
+    private static final int HEIGHT = 8;
+
+    /**
+     * @param beds 带顶的床位
+     * @param homes 其中有门的（算住所）
+     * @param litBeds 其中有照明的
+     * @param wallBlocks 围墙方块数
+     * @param roadQuality 道路质量 0～1
+     */
+    public record Survey(int beds, int homes, int litBeds, int wallBlocks, boolean well, boolean infirmary, boolean school,
+            boolean dock, boolean stall, double roadQuality) {
+        public static final Survey NONE = new Survey(0, 0, 0, 0, false, false, false, false, false, 0);
+
+        /** 夜间居住区有照明、有围墙。 */
+        public boolean safe() {
+            return beds > 0 && litBeds * 2 >= beds && wallBlocks >= WALL_PER_BED * beds;
+        }
+    }
+
+    /** 井口到水面的格数；{@link #WELL_DEPTH} 格内没见到水（或被堵住）返回 −1。 */
+    public static int wellDepth(ServerLevel level, BlockPos well) {
+        for (int depth = 1; depth <= WELL_DEPTH; depth++) {
+            BlockPos below = well.below(depth);
+            if (!level.isLoaded(below)) return -1;
+            BlockState state = level.getBlockState(below);
+            if (state.getFluidState().is(FluidTags.WATER)) return depth;
+            if (!state.isAir()) return -1;
+        }
+        return -1;
+    }
+
+    private static boolean postAtWater(ServerLevel level, BlockPos post) {
+        for (BlockPos near : BlockPos.betweenClosed(post.offset(-DOCK_REACH, -2, -DOCK_REACH), post.offset(DOCK_REACH, 0, DOCK_REACH))) {
+            if (level.isLoaded(near) && level.getFluidState(near).is(FluidTags.WATER)) return true;
+        }
+        return false;
+    }
+
+    /** 这里是不是码头：{@value #DOCK_REACH} 格内有一根立在水边的系船柱。 */
+    public static boolean isDock(ServerLevel level, BlockPos pos) {
+        for (BlockPos near : BlockPos.betweenClosed(pos.offset(-DOCK_REACH, -1, -DOCK_REACH), pos.offset(DOCK_REACH, 1, DOCK_REACH))) {
+            if (level.isLoaded(near) && level.getBlockState(near).is(SettlerModule.MOORING_POST.get()) && postAtWater(level, near)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean roofed(ServerLevel level, BlockPos pos) {
+        return level.getHeight(Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY() + 1;
+    }
+
+    /** 这个方块算哪一等路面。 */
+    public static RoadRules.Surface surface(BlockState state) {
+        if (state.is(SettlerModule.ROAD_PAVED)) return RoadRules.Surface.PAVED;
+        if (state.is(SettlerModule.ROAD_GRAVEL)) return RoadRules.Surface.GRAVEL;
+        if (state.is(SettlerModule.ROAD_EARTH)) return RoadRules.Surface.EARTH;
+        return RoadRules.Surface.NONE;
+    }
+
+    /** from 到 to 的直线上，脚下路面的平均速度系数（1 = 全是野地）。两头在同一高度附近：看每一格及其下一格。 */
+    public static double meanSpeed(ServerLevel level, BlockPos from, BlockPos to) {
+        int steps = Math.max(1, Math.max(Math.abs(to.getX() - from.getX()), Math.abs(to.getZ() - from.getZ())));
+        double total = 0;
+        for (int i = 0; i <= steps; i++) {
+            BlockPos at = BlockPos.containing(from.getX() + (to.getX() - from.getX()) * (double) i / steps,
+                    from.getY() + (to.getY() - from.getY()) * (double) i / steps,
+                    from.getZ() + (to.getZ() - from.getZ()) * (double) i / steps);
+            total += ground(level, at).speed();
+        }
+        return total / (steps + 1);
+    }
+
+    /** 站在 at 这一格的人脚下的路面：这一格（半砖、路面板）或下面一格。 */
+    public static RoadRules.Surface ground(ServerLevel level, BlockPos at) {
+        if (!level.isLoaded(at)) return RoadRules.Surface.NONE;
+        RoadRules.Surface here = surface(level.getBlockState(at));
+        return here != RoadRules.Surface.NONE ? here : surface(level.getBlockState(at.below()));
+    }
+
+    private static double roadQuality(ServerLevel level, Settlement settlement) {
+        BlockPos center = settlement.center();
+        double best = 0;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            double total = 0;
+            int length = settlement.radius();
+            for (int i = 2; i <= length; i++) {
+                total += ground(level, center.relative(side, i)).quality();
+            }
+            best = Math.max(best, total / Math.max(1, length - 1));
+        }
+        return best;
+    }
+
+    public static Survey survey(ServerLevel level, Settlement settlement) {
+        BlockPos center = settlement.center();
+        int radius = settlement.radius();
+        int height = Math.min(radius, HEIGHT);
+        List<BlockPos> beds = new ArrayList<>();
+        List<BlockPos> doors = new ArrayList<>();
+        int walls = 0;
+        boolean well = false, infirmary = false, school = false, dock = false, stall = false;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -height, -radius), center.offset(radius, height, radius))) {
+            if (!level.isLoaded(pos)) continue;
+            BlockState state = level.getBlockState(pos);
+            if (state.isAir()) continue;
+            if (state.getBlock() instanceof BedBlock) {
+                if (state.getValue(BedBlock.PART) == BedPart.HEAD && roofed(level, pos)) beds.add(pos.immutable());
+            } else if (state.getBlock() instanceof DoorBlock) {
+                if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) doors.add(pos.immutable());
+            } else if (state.is(BlockTags.FENCES) || state.is(BlockTags.WALLS) || state.is(SettlerModule.WALLS)) {
+                walls++;
+            } else if (state.is(SettlerModule.WELL.get())) {
+                well |= wellDepth(level, pos) > 0;
+            } else if (state.is(SettlerModule.INFIRMARY_SIGN.get())) {
+                infirmary |= roofed(level, pos);
+            } else if (state.is(SettlerModule.SCHOOL_SIGN.get())) {
+                school |= roofed(level, pos);
+            } else if (state.is(SettlerModule.MOORING_POST.get())) {
+                dock |= postAtWater(level, pos);
+            } else if (state.is(SettlerModule.MARKET_STALL.get())) {
+                stall = true;
+            }
+        }
+        int homes = 0;
+        int lit = 0;
+        for (BlockPos bed : beds) {
+            for (BlockPos door : doors) {
+                if (Math.abs(door.getX() - bed.getX()) <= DOOR_RANGE && Math.abs(door.getZ() - bed.getZ()) <= DOOR_RANGE
+                        && Math.abs(door.getY() - bed.getY()) <= 2) {
+                    homes++;
+                    break;
+                }
+            }
+            if (level.getBrightness(LightLayer.BLOCK, bed.above()) >= LIT_LEVEL) lit++;
+        }
+        Survey survey = new Survey(beds.size(), homes, lit, walls, well, infirmary, school, dock, stall, roadQuality(level, settlement));
+        settlement.cacheSurvey(survey, level.getGameTime());
+        return survey;
+    }
+
+    /** 最近一次清点；{@value #CACHE_TICKS} 刻之内清点过就用那一次的（报价、运费用，不必每次重扫）。 */
+    public static Survey recent(ServerLevel level, Settlement settlement) {
+        Survey cached = settlement.cachedSurvey(level.getGameTime(), CACHE_TICKS);
+        return cached != null ? cached : survey(level, settlement);
+    }
+
+    private Facilities() {}
+}

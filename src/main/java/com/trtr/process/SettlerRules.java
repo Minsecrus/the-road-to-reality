@@ -34,7 +34,26 @@ public final class SettlerRules {
     public static final int TRADER_MIN_POPULATION = 12;
     public static final int TRADER_INTERVAL_DAYS = 3;
 
+    /** 受一次这么重的伤（点，不算怪物打的）算工伤。 */
+    public static final float INJURY_DAMAGE = 1.0F;
+    /** 工伤停工几天；中毒、污染致病停工几天。 */
+    public static final int INJURY_DAYS = 2;
+    public static final int SICK_DAYS = 3;
+    /** 没有医馆每晚养好 1 天，有医馆 2 天。 */
+    public static final int INFIRMARY_RECOVERY = 2;
+
     static final int BASE_SATISFACTION = 60;
+
+    /**
+     * 过了一夜之后还要停工几天：先养好一些（有医馆快一倍），再记上今天新添的伤和病。
+     * 伤和病不叠加，取要养得久的那个。
+     */
+    public static int offWorkAfterNight(int offWorkDays, boolean infirmary, boolean injured, boolean sick) {
+        int left = Math.max(0, offWorkDays - (infirmary ? INFIRMARY_RECOVERY : 1));
+        if (injured) left = Math.max(left, INJURY_DAYS);
+        if (sick) left = Math.max(left, SICK_DAYS);
+        return left;
+    }
 
     /** 吸引力 = 空床位 × 2 + 余粮（人·日）× 0.2 + 已有居民的满意度 − 污染 × 0.5。 */
     public static double attraction(int emptyBeds, double surplusRationDays, double satisfaction, double pollution) {
@@ -62,9 +81,47 @@ public final class SettlerRules {
         return Math.max(0, Math.min(partySize(attraction), Math.min(emptyBeds, room)));
     }
 
-    /** 一个居民一天里各项需求是否满足（docs/021 需求表）。 */
+    /** 有床有顶但没有门的住处：不算没有住所（−30），算住得差。规格只写了整项，这个数是本模块定的。 */
+    public static final int DOORLESS_PENALTY = 10;
+    /** 等级 ≥ 2 居住区没有水井（规格："居住区必需"，没给数）。 */
+    public static final int NO_WELL_PENALTY = 10;
+    public static final int WELL_MIN_LEVEL = 2;
+    /** 夜间居住区有照明、有围墙（等级 ≥ 2）：和衣物、陶器一样算一项舒适。 */
+    public static final int SAFE_BONUS = 5;
+    /** 集市上买得到东西（人口 ≥ 30）。 */
+    public static final int MARKET_BONUS = 5;
+    /** 聚落成长（docs/021 聚落成长表）的人口门槛。 */
+    public static final int SELF_HELP_POPULATION = 5;
+    public static final int STEWARD_POPULATION = 20;
+    public static final int MARKET_POPULATION = 30;
+    public static final int NEIGHBOUR_POPULATION = 50;
+    /** 邻近聚落离多远。 */
+    public static final int NEIGHBOUR_MIN_DISTANCE = 800;
+    public static final int NEIGHBOUR_MAX_DISTANCE = 1500;
+    /** 医馆、学堂要到的文明等级；有学堂时新居民来时就有的熟练天数。 */
+    public static final int INFIRMARY_MIN_LEVEL = 4;
+    public static final int SCHOOL_MIN_LEVEL = 5;
+    public static final int SCHOOL_START_DAYS = 5;
+    /** 集市：每 10 人·日有一件日用品被居民买走。 */
+    public static final double MARKET_GOODS_PER_PERSON_DAY = 0.1;
+
+    /**
+     * 一个居民一天里各项需求是否满足（docs/021 需求表）。
+     *
+     * @param housed 有带顶的床位
+     * @param door 住处有门（{@code housed} 为假时不看）
+     * @param water 居住区有出水的井
+     * @param safe 夜间居住区有照明、有围墙
+     * @param market 集市上买得到东西
+     */
     public record Needs(boolean fed, boolean housed, boolean salt, int foodKinds, boolean clothing, boolean pottery,
-            boolean polluted, boolean attacked) {
+            boolean polluted, boolean attacked, boolean door, boolean water, boolean safe, boolean market) {
+        /** 只给前八项：住处有门、有井，没有额外的舒适。 */
+        public Needs(boolean fed, boolean housed, boolean salt, int foodKinds, boolean clothing, boolean pottery,
+                boolean polluted, boolean attacked) {
+            this(fed, housed, salt, foodKinds, clothing, pottery, polluted, attacked, true, true, false, false);
+        }
+
         public static Needs comfortable() {
             return new Needs(true, true, true, 1, false, false, false, false);
         }
@@ -72,12 +129,16 @@ public final class SettlerRules {
 
     /**
      * 满意度 0～100。基准 60；断粮 −20（表里只写了"断粮 3 日离开"，这里另加当日的不满）；
-     * 没有住所 −30；等级 ≥ 2 缺盐 −10；食物 ≥ 3 种 +10；等级 ≥ 2 有衣物、陶器各 +5；污染 −20；被袭击 −15。
+     * 没有住所 −30（有床有顶没有门 −10）；等级 ≥ 2 没有水井 −10、夜间有照明和围墙 +5；集市买得到东西 +5；等级 ≥ 2 缺盐 −10；食物 ≥ 3 种 +10；等级 ≥ 2 有衣物、陶器各 +5；污染 −20；被袭击 −15。
      */
     public static int satisfaction(int civLevel, Needs needs, int moralePenalty) {
         int value = BASE_SATISFACTION;
         if (!needs.fed()) value -= 20;
         if (!needs.housed()) value -= 30;
+        else if (!needs.door()) value -= DOORLESS_PENALTY;
+        if (civLevel >= WELL_MIN_LEVEL && !needs.water()) value -= NO_WELL_PENALTY;
+        if (civLevel >= COMFORT_MIN_LEVEL && needs.safe()) value += SAFE_BONUS;
+        if (needs.market()) value += MARKET_BONUS;
         if (civLevel >= SALT_MIN_LEVEL && !needs.salt()) value -= 10;
         if (needs.foodKinds() >= 3) value += 10;
         if (civLevel >= COMFORT_MIN_LEVEL && needs.clothing()) value += 5;
