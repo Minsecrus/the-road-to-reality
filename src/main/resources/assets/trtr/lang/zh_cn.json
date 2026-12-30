@@ -3256,7 +3256,7 @@
   "tooltip.trtr.mine_flag": "矿工工位：插在巷道口，沿旗面朝的方向掘 3 宽 2 高 16 格；空气不好他不进去",
   "tooltip.trtr.quarry_flag": "石匠工位：周围 3 格内劈层状岩修石，照图纸砌墙",
   "tooltip.trtr.route_flag": "拿着它右键已插好的一面路线旗记下那头，再插到别处连成路线；陆路至多 48 格，水路 256 格",
-  "tooltip.trtr.mooring_post": "放在水边 2 格内算码头：路线旗走水路，行商的运费更低",
+  "tooltip.trtr.mooring_post": "放在水边 2 格内算码头：路线旗走水路，行商的运费更低；也能拴船",
   "tooltip.trtr.market_stall": "拿着东西右键看本地价，空手右键交易，潜行空手看聚落；人口 30 起居民来这里买衣物陶器",
   "tooltip.trtr.well": "正下方 12 格内见水才算井；居民要有井",
   "tooltip.trtr.infirmary_sign": "挂在带顶的屋里成医馆：文明 4 级起病人好得快一倍",
@@ -3304,5 +3304,15 @@
   "message.trtr.cableway_waiting": "吊斗在站上等货",
   "message.trtr.cableway_status": "%s · 走一趟要 %s W · %s",
   "showcase.trtr.rig.cableway": "索道",
-  "showcase.trtr.rig.cableway.hint": "吊斗把高处箱子里的焦炭送到低处的箱子，再空着回去；下面的塔架接着水轮"
+  "showcase.trtr.rig.cableway.hint": "吊斗把高处箱子里的焦炭送到低处的箱子，再空着回去；下面的塔架接着水轮",
+  "item.trtr.barge": "驳船",
+  "entity.trtr.barge": "驳船",
+  "container.trtr.barge_fore": "驳船前舱",
+  "container.trtr.barge_aft": "驳船后舱",
+  "tooltip.trtr.barge": "放在水上，两格宽的水道就能走。划不动：用拴绳拖，或顺水漂；潜行右键开舱",
+  "message.trtr.barge_needs_water": "驳船要放在水上",
+  "message.trtr.barge_no_room": "水道太窄：驳船要两格宽",
+  "message.trtr.barge_hitched": "%s 拖着这条驳船",
+  "showcase.trtr.rig.barge": "驳船",
+  "showcase.trtr.rig.barge.hint": "解开系船柱上的绳，自己牵着沿岸走，或者拿拴绳牵一头牛再右键船，由牛拖"
 }

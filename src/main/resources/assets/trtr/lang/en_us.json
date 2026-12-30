@@ -3256,7 +3256,7 @@
   "tooltip.trtr.mine_flag": "Miner's station: set it at the drift mouth; he drives 3 wide, 2 high and 16 long the way it faces, and will not go into bad air",
   "tooltip.trtr.quarry_flag": "Mason's station: splits bedded rock within 3 blocks, dresses it, and builds walls from a blueprint",
   "tooltip.trtr.route_flag": "Use it on a placed route flag to remember that end, then plant it elsewhere; 48 blocks by land, 256 by water",
-  "tooltip.trtr.mooring_post": "Within two blocks of water it is a dock: route flags go by water and traders charge less freight",
+  "tooltip.trtr.mooring_post": "Within two blocks of water it is a dock: route flags go by water and traders charge less freight. Boats can be made fast to it",
   "tooltip.trtr.market_stall": "Use with an item for its local price, empty hand to trade, sneak empty-handed for the settlement; from 30 people the residents buy clothing and pottery here",
   "tooltip.trtr.well": "It counts only with water within 12 blocks straight down; residents want one",
   "tooltip.trtr.infirmary_sign": "In a roofed room it makes an infirmary: from level 4 the sick get well twice as fast",
@@ -3304,5 +3304,15 @@
   "message.trtr.cableway_waiting": "Bucket waiting for a load",
   "message.trtr.cableway_status": "%s · %s W for the trip · %s",
   "showcase.trtr.rig.cableway": "Cableway",
-  "showcase.trtr.rig.cableway.hint": "The bucket brings coke from the high chest down to the low one and goes back empty; the wheel drives the lower tower"
+  "showcase.trtr.rig.cableway.hint": "The bucket brings coke from the high chest down to the low one and goes back empty; the wheel drives the lower tower",
+  "item.trtr.barge": "Barge",
+  "entity.trtr.barge": "Barge",
+  "container.trtr.barge_fore": "Barge, Fore Hold",
+  "container.trtr.barge_aft": "Barge, After Hold",
+  "tooltip.trtr.barge": "Floats in a channel two blocks wide. It cannot be rowed: tow it with a lead or let it drift; sneak-use opens the holds",
+  "message.trtr.barge_needs_water": "A barge has to be launched on water",
+  "message.trtr.barge_no_room": "Too narrow: a barge needs two blocks of width",
+  "message.trtr.barge_hitched": "%s is towing this barge",
+  "showcase.trtr.rig.barge": "Barge",
+  "showcase.trtr.rig.barge.hint": "Cast off from the post and walk the bank with the line, or lead an ox here and use a lead on the barge to hitch it"
 }

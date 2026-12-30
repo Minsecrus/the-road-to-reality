@@ -1,6 +1,8 @@
 package com.trtr;
 
 import com.mojang.authlib.GameProfile;
+import com.trtr.barge.BargeEntity;
+import com.trtr.barge.BargeModule;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.power.MechanicalNetwork;
 import com.trtr.power.PowerModule;
@@ -12,8 +14,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -21,8 +26,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -114,5 +121,98 @@ public class HaulageGameTests {
     private static void run(GameTestHelper helper, BlockPos low, BlockPos high) {
         MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(low));
         MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(high));
+    }
+
+    /**
+     * A barge launched in a channel two blocks wide: loaded through its item handler, towed along by a cow on the bank,
+     * saved and read back with cargo and tow line, then set adrift in running water, and broken up without losing a stone.
+     */
+    @GameTest(template = PLANT, timeoutTicks = 1000)
+    public static void bargeIsTowedAndDriftsWithItsCargo(GameTestHelper helper) {
+        for (int x = 0; x <= 15; x++) {
+            for (int z = 6; z <= 9; z++) {
+                boolean bank = z == 6 || z == 9 || x == 0 || x == 15;
+                for (int y = 0; y <= (bank ? 2 : 1); y++) helper.setBlock(new BlockPos(x, y, z), Blocks.STONE);
+            }
+        }
+        for (int x = 1; x <= 14; x++) {
+            for (int z = 7; z <= 8; z++) helper.setBlock(new BlockPos(x, 2, z), Blocks.WATER);
+        }
+        FakePlayer player = player(helper, new BlockPos(3, 3, 9));
+        player.setYRot(180); // over the channel, looking down
+        player.setXRot(60);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BargeModule.BARGE_ITEM.get()));
+        BargeModule.BARGE_ITEM.get().use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        BargeEntity launched = helper.getEntities(BargeModule.BARGE.get()).stream().findFirst().orElse(null);
+        helper.assertTrue(launched != null && player.getMainHandItem().isEmpty(), "Looking at the water launches the barge");
+        IItemHandler holds = launched.getCapability(Capabilities.ItemHandler.ENTITY_AUTOMATION, Direction.DOWN);
+        helper.assertTrue(ItemHandlerHelper.insertItemStacked(holds, new ItemStack(Items.COBBLESTONE, 64), false).isEmpty(), "Hoppers can load it");
+        launched.cargo().setItem(107, new ItemStack(Items.COBBLESTONE, 40));
+
+        Cow cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(12, 3, 9));
+        cow.setLeashedTo(player, true);
+        player.setPos(cow.position());
+        launched.setPos(launched.position().add(2, 0, 0));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.LEAD));
+        launched.interact(player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(launched.getLeashHolder() == cow, "The cow on the player's lead is hitched to the barge");
+        cow.dropLeash(true, false);
+
+        BargeEntity[] barge = {launched};
+        helper.startSequence()
+                .thenExecuteAfter(20, () -> {
+                    CompoundTag saved = new CompoundTag();
+                    helper.assertTrue(launched.save(saved), "The barge is saved with its chunk");
+                    launched.remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+                    barge[0] = (BargeEntity) EntityType.create(saved, helper.getLevel()).orElseThrow();
+                    helper.getLevel().addFreshEntity(barge[0]);
+                    helper.assertTrue(stones(barge[0]) == 104, "Its cargo is read back");
+                })
+                .thenWaitUntil(() -> helper.assertTrue(helper.relativeVec(barge[0].position()).x > 6.2 && barge[0].isInWater(),
+                        "The cow tows the barge along the channel: " + helper.relativeVec(barge[0].position())))
+                .thenExecute(() -> {
+                    helper.assertTrue(barge[0].getLeashHolder() == cow, "and still does after a reload");
+                    barge[0].dropLeash(true, false);
+                    // Now a stream: two springs at the head of the channel, running down it and over a step half way.
+                    for (int x = 1; x <= 14; x++) {
+                        for (int z = 7; z <= 8; z++) {
+                            helper.setBlock(new BlockPos(x, 2, z), Blocks.AIR);
+                            if (x >= 8) helper.setBlock(new BlockPos(x, 1, z), Blocks.AIR);
+                        }
+                    }
+                    for (int z = 7; z <= 8; z++) helper.setBlock(new BlockPos(1, 2, z), Blocks.WATER);
+                })
+                .thenIdle(90)
+                .thenExecute(() -> {
+                    Vec3 head = helper.absoluteVec(new Vec3(3, 2.6, 8));
+                    barge[0].setPos(head);
+                    barge[0].setDeltaMovement(Vec3.ZERO);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(helper.relativeVec(barge[0].position()).x > 10,
+                        "The barge drifts down the stream and over the step: " + helper.relativeVec(barge[0].position())))
+                .thenExecute(() -> {
+                    // a still basin, and a hopper over the water with one block between
+                    for (int x = 8; x <= 14; x++) {
+                        for (int z = 7; z <= 8; z++) helper.setBlock(new BlockPos(x, 1, z), Blocks.WATER);
+                    }
+                })
+                .thenIdle(80)
+                .thenExecute(() -> {
+                    BlockPos hopper = barge[0].blockPosition().above(2);
+                    helper.getLevel().setBlockAndUpdate(hopper, Blocks.HOPPER.defaultBlockState());
+                    ((HopperBlockEntity) helper.getLevel().getBlockEntity(hopper)).setItem(0, new ItemStack(Items.COBBLESTONE));
+                })
+                .thenWaitUntil(() -> helper.assertTrue(stones(barge[0]) == 105, "The hopper loads the barge beneath it, at " + helper.relativeVec(barge[0].position())))
+                .thenExecute(() -> {
+                    barge[0].hurt(helper.getLevel().damageSources().playerAttack(player), 50);
+                    helper.assertTrue(barge[0].isRemoved(), "The barge breaks up");
+                    helper.assertTrue(dropped(helper, Items.COBBLESTONE) == 105, "All its cargo is left: " + dropped(helper, Items.COBBLESTONE));
+                    helper.assertTrue(dropped(helper, BargeModule.BARGE_ITEM.get()) == 1, "and the barge itself");
+                })
+                .thenSucceed();
+    }
+
+    private static int stones(BargeEntity barge) {
+        return barge.cargo().countItem(Items.COBBLESTONE);
     }
 }

@@ -367,7 +367,7 @@ EXACT = {  # what the patterns below would sort wrongly
             'caged_bird fuse_box gearbox bell_jar quench_oil thermite_pot carburising_box dross_hole slag_notch water_level_gauge',
     '植物与地貌': 'calamine_violet copper_flower ironwort leadwort thrift saltwort salt_spring loose_stone waste_rock_dump rubble soft_rock sulfide_waste',
     '建材': 'gravel_road packed_road rammed_road slag_road slag_paving wooden_track lean_to gob_fill',
-    '工具': 'saw_blade notebook wheelbarrow',
+    '工具': 'saw_blade notebook wheelbarrow barge',
     '零件': 'gauge pressure_gauge water_gauge safety_valve valve_gear barrel_hoop barrel_stave gear_blank cut_gear',
     '材料': 'mercury_flask brine_pot flask_glass'}
 EXACT = {name: group for group, names in EXACT.items() for name in names.split()}

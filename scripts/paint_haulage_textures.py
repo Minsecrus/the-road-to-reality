@@ -9,10 +9,10 @@ from __future__ import annotations
 
 from PIL import Image
 
-from paint_life_textures import ramp
 from paint_gaps_early_textures import draw
-from paint_m2_textures import atlas
-from paint_textures import ITEM, PREVIEW, save
+from paint_life_textures import ramp
+from paint_m2_textures import atlas, paint, pal
+from paint_textures import BLOCK, ITEM, PREVIEW, save
 
 STEEL = ramp((214, 220, 228), (160, 168, 180), (112, 120, 134), (74, 80, 94), (44, 48, 60), r=(190, 150, 96), R=(140, 102, 62))
 
@@ -23,16 +23,45 @@ def wire_rope() -> Image.Image:
                 '.2345......5423', '.3345......5431', '.23rR5....55423', '..2Rr345554433', '..332rR4443312', '...3323342231223', '.....443343.2331')
 
 
+TARRED = ramp((92, 74, 60), (70, 56, 47), (52, 42, 37), (36, 29, 28), n=(112, 108, 108))
+# One strake of four rows: lit upper edge, two rows of grain, the caulked seam; butts and nails apart in neighbouring strakes.
+STRAKES = (
+    ('1112111112111121', '2223222222322242', '2322223322222342', '4444444444444444'),
+    ('1211114112111112', '222232n4n2222322', '3222224222233222', '4444444444444444'),
+    ('1111211111141121', '22222322222n4n22', '2233222222242223', '4444444444444444'),
+    ('1141111211111211', '2n4n222223222222', '2242223322222332', '4444444444444444'),
+)
+
+
+def barge_hull() -> Image.Image:
+    """Tarred strakes running lengthways; tiles both ways."""
+    return paint(TARRED, tuple(row for strake in STRAKES for row in strake))
+
+
+BARGE = {**ramp((92, 74, 60), (66, 53, 45), (44, 36, 33)), **pal(L=(214, 176, 118), M=(178, 138, 86), D=(128, 94, 58), c=(226, 214, 184), C=(190, 174, 140),
+                                                                  s=(150, 136, 110), h=(50, 38, 34))}
+
+
+def barge() -> Image.Image:
+    """From the side: long and flat, both ends raked, a towing bitt at either end, a crate and two sacks standing out of the hold."""
+    return draw(BARGE, '', '', '', '', '...LLLD', '...MDMD.cC', '...DLDD.CCs.cC', '.L.LMLD.CCs.CCsD', '.LMhhhhhhhhhhhDM', 'LLLLLLLLLLLLLLLM', '1112111121111123', '.22223222222333',
+                '..333333333333')
+
+
 def items() -> dict[str, Image.Image]:
-    return {'wire_rope': wire_rope()}
+    return {'wire_rope': wire_rope(), 'barge': barge()}
+
+
+def blocks() -> dict[str, Image.Image]:
+    return {'barge_hull': barge_hull()}
 
 
 def main() -> None:
-    painted = items()
+    painted = {**items(), **blocks()}
     for name, img in painted.items():
         if img.size != (16, 16) or img.mode != 'RGBA':
             raise ValueError(f'{name}: not a 16x16 RGBA texture')
-        save(img, ITEM / f'{name}.png')
+        save(img, (BLOCK if name in blocks() else ITEM) / f'{name}.png')
     save(atlas(list(painted.items()), scale=16), PREVIEW / 'atlas_haulage.png')
     print(f'{len(painted)} haulage textures painted')
 

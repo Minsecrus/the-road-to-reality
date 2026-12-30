@@ -476,7 +476,7 @@ translations.update({
     'tooltip.trtr.quarry_flag': ('石匠工位：周围 3 格内劈层状岩修石，照图纸砌墙', 'Mason\'s station: splits bedded rock within 3 blocks, dresses it, and builds walls from a blueprint'),
     'tooltip.trtr.route_flag': ('拿着它右键已插好的一面路线旗记下那头，再插到别处连成路线；陆路至多 48 格，水路 256 格',
                                 'Use it on a placed route flag to remember that end, then plant it elsewhere; 48 blocks by land, 256 by water'),
-    'tooltip.trtr.mooring_post': ('放在水边 2 格内算码头：路线旗走水路，行商的运费更低', 'Within two blocks of water it is a dock: route flags go by water and traders charge less freight'),
+    'tooltip.trtr.mooring_post': ('放在水边 2 格内算码头：路线旗走水路，行商的运费更低；也能拴船', 'Within two blocks of water it is a dock: route flags go by water and traders charge less freight. Boats can be made fast to it'),
     'tooltip.trtr.market_stall': ('拿着东西右键看本地价，空手右键交易，潜行空手看聚落；人口 30 起居民来这里买衣物陶器',
                                   'Use with an item for its local price, empty hand to trade, sneak empty-handed for the settlement; '
                                   'from 30 people the residents buy clothing and pottery here'),

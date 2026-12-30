@@ -237,6 +237,25 @@ final class NewRigs {
             rig.use(12, 4, 5, rope, UP);
             rig.supply("coke", 64);
         });
+        add(Hall.SETTLER, "barge", 15, 6, rig -> {
+            // A channel two blocks wide between towpaths; the barge lies laden at its mooring post.
+            for (int z : new int[] {1, 4}) rig.fill(0, 0, z, 14, 0, z, Blocks.STONE_BRICKS.defaultBlockState());
+            for (int x : new int[] {0, 14}) rig.fill(x, 0, 2, x, 0, 3, Blocks.STONE_BRICKS.defaultBlockState());
+            for (int x = 1; x <= 13; x++) {
+                for (int z = 2; z <= 3; z++) rig.water(x, 0, z);
+            }
+            rig.set(3, 1, 4, "mooring_post");
+            com.trtr.barge.BargeEntity barge = com.trtr.barge.BargeModule.BARGE.get().create(rig.stage.level);
+            if (barge != null) {
+                BlockPos at = rig.p(4, 0, 3);
+                barge.moveTo(at.getX(), at.getY() + 0.4, at.getZ(), -90, 0);
+                barge.cargo().addItem(rig.stack("coke", 64));
+                rig.stage.level.addFreshEntity(barge);
+                barge.setLeashedTo(net.minecraft.world.entity.decoration.LeashFenceKnotEntity.getOrCreateKnot(rig.stage.level, rig.p(3, 1, 4)), true);
+            }
+            rig.supply("minecraft:lead", 2);
+            rig.supply("barge", 1);
+        });
 
         // ---- rock breaking: steel supports
         add(Hall.ROCKBREAK, "steel_supports", 9, 5, rig -> {
