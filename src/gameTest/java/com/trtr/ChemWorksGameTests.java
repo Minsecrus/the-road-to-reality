@@ -865,7 +865,7 @@ public class ChemWorksGameTests {
         BlockPos chamberPos = new BlockPos(4, 2, 5);
         helper.setBlock(weldonPos.below(), Blocks.CAMPFIRE);
         com.trtr.fluid.VesselBlockEntity weldon = vessel(helper, weldonPos, com.trtr.fluid.VesselKind.STONEWARE_VAT);
-        helper.setBlock(gasPos, com.trtr.fluid.FluidModule.GAS_PIPE.get());
+        helper.setBlock(gasPos, com.trtr.fluid.FluidModule.FLUE.get()); // wet chlorine: brick, not iron
         helper.setBlock(chamberPos, ChemWorksModule.BLEACH_CHAMBER.get());
         com.trtr.chemworks.BleachChamberBlockEntity chamber = helper.getBlockEntity(chamberPos);
         use(helper, player, new ItemStack(com.trtr.lime.LimeModule.SLAKED_LIME.get()), chamberPos);

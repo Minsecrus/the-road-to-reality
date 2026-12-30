@@ -599,6 +599,12 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             com.trtr.integration.ProgressLinks.sulfuricAcidAbsorbed(level, worldPosition);
         }
         Mixture exhaust = pass.exhaust().plusAll(pass.escaped());
+        // 水洗过的氯是湿的；浓硫酸塔反过来把水汽吃掉（Absorption.pass）。
+        if (!solution.isEmpty() && !solution.isConcentratedSulfuric()) {
+            Mixture moist = WetChlorine.moist(exhaust);
+            solution = WetChlorine.after(solution, exhaust, moist);
+            exhaust = moist;
+        }
         if (!exhaust.isEmpty() && level instanceof ServerLevel server) {
             Atmosphere.release(server, worldPosition.above(height - 1), exhaust);
         }
@@ -642,7 +648,9 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
     private void vent(Mixture released) {
         Mixture gases = released.filter(substance -> !substance.equals(TRTRSubstances.WATER));
         if (!gases.isEmpty() && level instanceof ServerLevel server) {
-            Atmosphere.release(server, worldPosition, gases);
+            Mixture moist = WetChlorine.moist(gases);
+            solution = WetChlorine.after(solution, gases, moist);
+            Atmosphere.release(server, worldPosition, moist);
         }
     }
 

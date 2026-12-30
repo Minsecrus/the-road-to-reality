@@ -3175,8 +3175,8 @@
   "tooltip.trtr.pump": "In at the back, out at the front, 100 mB/s, uphill too; drive it by shaft, 200 W per 8 blocks of lift, redstone will not turn it. With water at the back it draws the water up",
   "tooltip.trtr.chimney": "Stack it on a furnace: a kiln gains 40 K a block (three at most); the smoke leaves at the top, 15% thinner a block",
   "tooltip.trtr.flue": "Put it in the smoke path: each block catches 25% of the fume; use an empty hand to sweep it out as crystals",
-  "tooltip.trtr.gas_pipe": "Carries a device's gas to a gas holder, packed tower or a device that takes gas; an open end lets it into the air",
-  "tooltip.trtr.gas_holder": "Holds 40 mol at one atmosphere; on a redstone signal it sends 2 mol a second down the pipe",
+  "tooltip.trtr.gas_pipe": "Carries a device's gas to a gas holder, packed tower or a device that takes gas; an open end lets it into the air. Damp chlorine eats it through: use flue there",
+  "tooltip.trtr.gas_holder": "Holds 40 mol at one atmosphere; on a redstone signal it sends 2 mol a second down the pipe. Damp chlorine eats it through: dry it over strong sulfuric acid first",
   "tooltip.trtr.float_switch": "Set against a vessel: redstone 1-15 by how full it is",
   "tooltip.trtr.hydrometer_switch": "Set against a vessel: redstone 0-15 for a density of 1.0-2.0 g/mL",
   "tooltip.trtr.pressure_switch": "Set against a gas holder: redstone 0-15 for 0-1 atm",
@@ -3296,5 +3296,6 @@
   "compat.trtr.cond.grinder_wheel": "Use silicon carbide (at least %s mol) on the grinder to fit the wheel; it grinds %s times as fast",
   "message.trtr.kiln_bricks_lit": "%s · let the kiln cool before taking bricks out: hot ones crack",
   "message.trtr.bricks_still_hot": "The kiln is still hot and cold air cracks bricks. Let it cool, or sneak to take them anyway",
-  "message.trtr.pipe_burst": "%s burst: it holds %s blocks of head, and there were %s"
+  "message.trtr.pipe_burst": "%s burst: it holds %s blocks of head, and there were %s",
+  "message.trtr.wet_chlorine": "Damp chlorine has eaten through the %s"
 }

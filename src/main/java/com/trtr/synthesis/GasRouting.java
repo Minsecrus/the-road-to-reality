@@ -47,6 +47,9 @@ public final class GasRouting {
     /** 同上；没人收的气在 vent 这一格放空（发生炉的鼓风气从炉顶走，不去找侧面的水煤气管）。 */
     public static void send(Level level, BlockPos from, Direction facing, Mixture gas, BlockEntity self, BlockPos vent) {
         Mixture rest = SynGas.dried(gas);
+        if (self instanceof ScrubberBlockEntity washer && !washer.solution().isEmpty() && !washer.solution().isConcentratedSulfuric()) {
+            rest = com.trtr.fluid.WetChlorine.moist(rest); // 水洗过的氯是湿的
+        }
         if (rest.isEmpty() || !(level instanceof ServerLevel server)) {
             return;
         }

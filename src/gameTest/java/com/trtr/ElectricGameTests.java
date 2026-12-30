@@ -35,6 +35,7 @@ import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.GasHolderBlockEntity;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.fluid.VesselKind;
+import com.trtr.fluid.WetChlorine;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.PowerSettlement;
 import com.trtr.power.MechanicalBlockEntity;
@@ -50,6 +51,7 @@ import com.trtr.process.ElectricHeat;
 import com.trtr.process.ElectricSources;
 import com.trtr.process.Electrolysis;
 import com.trtr.process.MechanicalPower;
+import com.trtr.process.MaterialCompatibility;
 import com.trtr.process.Plating;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -619,7 +621,7 @@ public class ElectricGameTests {
         helper.assertTrue(near(liquor.amountOf(FluidSubstances.SODIUM_HYDROXIDE), 2.5, 1e-6)
                 && near(liquor.amountOf(FluidSubstances.SODIUM_CHLORIDE), 2.5, 1e-6),
                 "The diaphragm cell stops at half conversion: the liquor keeps its salt: " + liquor);
-        helper.assertTrue(near(chlorine.gas().amountOf(FluidSubstances.CHLORINE), 1.25, 1e-6) && chlorine.gas().components().size() == 1,
+        helper.assertTrue(near(chlorine.gas().amountOf(FluidSubstances.CHLORINE), 1.25, 1e-6) && WetChlorine.classify(chlorine.gas()) == MaterialCompatibility.Content.WET_CHLORINE,
                 "Chlorine at the anode: " + chlorine.gas());
         helper.assertTrue(near(hydrogen.gas().amountOf(TRTRSubstances.HYDROGEN), 1.25, 1e-6) && hydrogen.gas().components().size() == 1,
                 "Hydrogen at the cathode: " + hydrogen.gas());

@@ -139,6 +139,14 @@ public final class Atmosphere {
     }
 
     private static Mixture conduct(ServerLevel level, BlockPos pos, Mixture gas, boolean keepIfPlumbed) {
+        List<BlockPos> pipes = new ArrayList<>();
+        Mixture left = conduct(level, pos, gas, keepIfPlumbed, pipes);
+        WetChlorine.attack(level, pipes, gas);
+        return left;
+    }
+
+    /** pipes：沿途经过的铁气管，记下来查耐蚀（{@link WetChlorine}）。 */
+    private static Mixture conduct(ServerLevel level, BlockPos pos, Mixture gas, boolean keepIfPlumbed, List<BlockPos> pipes) {
         Mixture none = Mixture.empty(Heat.AMBIENT_K);
         if (gas.isEmpty()) {
             return none;
@@ -159,6 +167,9 @@ public final class Atmosphere {
             plumbed = false;
             BlockState state = level.getBlockState(current);
             boolean inChimney = state.is(CHIMNEY);
+            if (state.is(FluidModule.GAS_PIPE.get())) {
+                pipes.add(current);
+            }
             if (inChimney) {
                 chimney++;
             } else if (level.getBlockEntity(current) instanceof FlueBlockEntity flue) {
@@ -178,7 +189,7 @@ public final class Atmosphere {
                     if (entity instanceof GasHolderBlockEntity holder && !holder.isDischarging()) {
                         visited.add(side);
                         plumbed = true;
-                        rest = holder.accept(rest);
+                        rest = WetChlorine.condensed(holder.accept(rest));
                         if (rest.isEmpty()) {
                             return none;
                         }
@@ -186,7 +197,7 @@ public final class Atmosphere {
                     if (entity instanceof GasReceiver receiver) {
                         visited.add(side);
                         plumbed = true;
-                        rest = receiver.receiveGas(rest);
+                        rest = WetChlorine.condensed(receiver.receiveGas(rest));
                         if (rest.isEmpty()) {
                             return none;
                         }

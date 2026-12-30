@@ -3175,8 +3175,8 @@
   "tooltip.trtr.pump": "背面进、正面出，每秒 100 mB，能往高处送；要接轴，每 8 格扬程 200 W，红石带不动。背面贴着水源就抽水",
   "tooltip.trtr.chimney": "竖着叠在炉窑上：陶窑每节 +40 K（最多三节）；烟从顶上放出，每节淡一成半",
   "tooltip.trtr.flue": "串进烟路：烟气每过一格截下 25% 的烟尘和升华物；空手右键清扫，收回成晶体",
-  "tooltip.trtr.gas_pipe": "把设备的气送到储气柜、填料塔或收气的设备；末端开着的气散进空气里",
-  "tooltip.trtr.gas_holder": "常压储气 40 mol；有红石信号时每秒放出 2 mol 沿气管送走",
+  "tooltip.trtr.gas_pipe": "把设备的气送到储气柜、填料塔或收气的设备；末端开着的气散进空气里。湿的氯气会蚀穿它，那一段换成烟道",
+  "tooltip.trtr.gas_holder": "常压储气 40 mol；有红石信号时每秒放出 2 mol 沿气管送走。湿的氯气会蚀穿它，先过浓硫酸塔",
   "tooltip.trtr.float_switch": "贴在容器上：按液位输出红石 1～15",
   "tooltip.trtr.hydrometer_switch": "贴在容器上：密度 1.0～2.0 g/mL 输出红石 0～15",
   "tooltip.trtr.pressure_switch": "贴在储气柜上：0～1 atm 输出红石 0～15",
@@ -3296,5 +3296,6 @@
   "compat.trtr.cond.grinder_wheel": "拿一份碳化硅（≥%s mol）对磨床点一下，换上砂轮，磨得快 %s 倍",
   "message.trtr.kiln_bricks_lit": "%s · 砖要等窑凉了再掏，热着掏会裂",
   "message.trtr.bricks_still_hot": "窑还烫，砖见冷风会裂。等凉了再掏；非要现在掏就潜行",
-  "message.trtr.pipe_burst": "%s爆了：它承 %s 格水头，这里有 %s 格"
+  "message.trtr.pipe_burst": "%s爆了：它承 %s 格水头，这里有 %s 格",
+  "message.trtr.wet_chlorine": "湿的氯气把%s蚀穿了"
 }

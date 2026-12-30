@@ -494,7 +494,7 @@ public class PipingGameTests {
             vessel(helper, pos.below(), VesselKind.GLAZED_JAR);
             cell(helper, pos, com.trtr.electric.ElectricModule.DIAPHRAGM_CELL.get());
             helper.setBlock(pos.east(), FluidModule.GAS_PIPE.get());
-            helper.setBlock(pos.west(), FluidModule.GAS_PIPE.get());
+            helper.setBlock(pos.west(), FluidModule.FLUE.get()); // wet chlorine: brick, not iron
         }
         line(helper, FluidModule.CERAMIC_PIPE.get(), new BlockPos(3, 2, 3), new BlockPos(3, 2, 4), new BlockPos(3, 2, 5),
                 new BlockPos(3, 2, 6), new BlockPos(3, 1, 6));

@@ -64,7 +64,11 @@ public class GasHolderBlockEntity extends BlockEntity {
     }
 
     public void stepSecond() {
-        if (!(level instanceof ServerLevel server) || gas.isEmpty() || !isDischarging()) {
+        if (!(level instanceof ServerLevel server) || gas.isEmpty()) {
+            return;
+        }
+        WetChlorine.attack(server, java.util.List.of(worldPosition), gas);
+        if (isRemoved() || !isDischarging()) {
             return;
         }
         GasMixture contents = contents();
