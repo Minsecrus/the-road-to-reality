@@ -815,6 +815,7 @@ public class PipingGameTests {
         helper.setBlock(converterPos, com.trtr.synthesis.SynthesisModule.AMMONIA_CONVERTER.get().defaultBlockState().setValue(facing, Direction.SOUTH));
         com.trtr.synthesis.AmmoniaConverterBlockEntity converter = helper.getBlockEntity(converterPos);
         helper.setBlock(converterPos.south(), com.trtr.synthesis.SynthesisModule.AMMONIA_CONDENSER.get());
+        com.trtr.synthesis.AmmoniaCondenserBlockEntity condenser = helper.getBlockEntity(converterPos.south());
         helper.assertTrue(converter.installCatalyst(new ItemStack(com.trtr.synthesis.SynthesisModule.IRON_CATALYST.get()))
                 && converter.installLiner(new ItemStack(com.trtr.synthesis.SynthesisModule.SOFT_IRON_LINER.get())), "Catalyst and liner fitted");
 
@@ -835,6 +836,7 @@ public class PipingGameTests {
             second(helper, plant);
             liquefier.settled(FULL_POWER);
             compressor.settled(FULL_POWER);
+            condenser.settled(FULL_POWER);
         };
         double afterFirst = 0;
         for (int round = 1; round <= 3; round++) {

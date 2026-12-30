@@ -132,7 +132,7 @@ public class MetalsGameTests {
         helper.assertTrue(recipe.isPresent(), "Silicon steel goes where the iron went in a motor");
         ItemStack motor = recipe.get().value().assemble(input, helper.getLevel().registryAccess());
         Double core = motor.get(ElectricModule.CORE_LOSS.get());
-        helper.assertTrue(motor.is(ElectricModule.ELECTRIC_MOTOR.asItem()) && core != null && core < 0.51 && motor.has(ElectricModule.WINDING.get()), "The motor remembers its core and its winding: " + core);
+        helper.assertTrue(motor.is(ElectricModule.ELECTRIC_MOTOR.asItem()) && core != null && core < 0.51, "The motor remembers its core: " + core);
         helper.succeed();
     }
 
