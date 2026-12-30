@@ -540,6 +540,11 @@ public final class Showcase {
                 LOGGER.warn("TRTR showcase: rig {}/{} failed", stage.hall.key(), spec.name(), error);
                 board = board.append("\n").append(Component.translatable("showcase.trtr.failed").withColor(0xFF6060));
             }
+            // The footprint itself, as two corner entries without a block: rigs made only of things that are meant to
+            // change (plants, hazards) would otherwise have no place on record for the cameras.
+            String recorded = spec.fenced() ? "hazard:" + spec.name() : spec.name();
+            data.rigBlocks(stage.hall).add(new ShowcaseData.RigBlock(corner.asLong(), "", recorded));
+            data.rigBlocks(stage.hall).add(new ShowcaseData.RigBlock(corner.offset(wide - 1, 2, deep - 1).asLong(), "", recorded));
             data.rigBlocks(stage.hall).addAll(rig.blocks.stream()
                     .map(block -> spec.fenced() ? new ShowcaseData.RigBlock(block.pos(), block.block(), "hazard:" + block.rig()) : block).toList());
             BlockPos chest = stage.at(ru, 0, rv);
@@ -572,7 +577,7 @@ public final class Showcase {
         Map<String, String> first = new TreeMap<>();
         for (Hall hall : Hall.values()) {
             for (ShowcaseData.RigBlock block : data.rigBlocks(hall)) {
-                if (block.rig().startsWith("hazard:")) continue;
+                if (block.rig().startsWith("hazard:") || block.block().isEmpty()) continue;
                 BlockPos pos = BlockPos.of(block.pos());
                 if (!level.isLoaded(pos)) continue;
                 String now = BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString();
@@ -594,7 +599,7 @@ public final class Showcase {
         for (Hall hall : Hall.values()) {
             for (ShowcaseData.RigBlock block : data.rigBlocks(hall)) {
                 BlockPos pos = BlockPos.of(block.pos());
-                if (!level.isLoaded(pos)) continue;
+                if (!level.isLoaded(pos) || block.block().isEmpty()) continue;
                 BlockState state = level.getBlockState(pos);
                 int[] counts = active.computeIfAbsent(hall.key() + "/" + block.rig(), key -> new int[2]);
                 if (state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)) counts[0]++;
@@ -616,7 +621,7 @@ public final class Showcase {
                 BlockPos pos = BlockPos.of(block.pos());
                 if (!level.isLoaded(pos)) continue;
                 var entity = level.getBlockEntity(pos);
-                if (entity == null) continue;
+                if (entity == null || block.block().isEmpty()) continue;
                 StringBuilder text = new StringBuilder();
                 for (String name : new String[] {"structureValid", "structureStatus", "status"}) {
                     try {

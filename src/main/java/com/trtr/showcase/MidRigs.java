@@ -161,7 +161,9 @@ final class MidRigs {
             rig.set(2, 1, 1, "condenser");
             rig.vessel(2, 0, 1, "stoneware_vat", null);
             // Salt works: sea water in the sun, brine boiled down over a fire.
-            for (int x = 4; x <= 6; x++) rig.vessel(x, 0, 1, "crystallising_pond", Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 0.6));
+            // Only pans dry in the sun; the crystallising pond grows crystals from a liquor that is already strong.
+            for (int x = 4; x <= 5; x++) rig.vessel(x, 0, 1, "evaporating_pan", Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 0.6));
+            rig.vessel(6, 0, 1, "crystallising_pond", Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 5));
             rig.campfire(8, 0, 1);
             rig.vessel(8, 1, 1, "evaporating_pan", Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 4));
             // No fire under the lead pan: boiled past 78 % the acid eats the lead (that is the chemical works' own lesson).

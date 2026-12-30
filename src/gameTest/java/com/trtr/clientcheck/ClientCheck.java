@@ -439,9 +439,10 @@ public final class ClientCheck {
                 double centreX = (box[0] + box[3] + 1) / 2.0;
                 double span = Math.max(Math.max(box[3] - box[0] + 1, box[5] - box[2] + 1), 6);
                 double near = side > 0 ? box[2] : box[5] + 1;
-                double eyeY = Math.max(box[4] + 2.5, o.getY() + 4.5) + span * 0.35;
+                // Steep, from above the near edge: the wheel troughs overhang the front of many rigs.
+                double eyeY = Math.max(box[4] + 3.0, o.getY() + 5.0) + span * 0.55;
                 String name = rig.getKey().replace("hazard:", "");
-                plan.add(onServer("camera at rig " + name, server -> camera(server, centreX, eyeY, near - side * (span * 0.6 + 2), yaw, 38)));
+                plan.add(onServer("camera at rig " + name, server -> camera(server, centreX, eyeY, near - side * (span * 0.25 + 1.5), yaw, 56)));
                 plan.add(waitTicks(20));
                 plan.addAll(shot(prefix + "_" + name + ".png", "exhibition", hall.key(), array("rig " + rig.getKey())));
             }

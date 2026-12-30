@@ -227,6 +227,7 @@ public final class Rig {
     /** Every shaft, machine, wire and cell of the rig joins its network now instead of a tick later. */
     void join() {
         for (ShowcaseData.RigBlock block : blocks) {
+            if (block.block().isEmpty()) continue;
             BlockEntity entity = stage.level.getBlockEntity(BlockPos.of(block.pos()));
             if (entity instanceof com.trtr.power.MechanicalBlockEntity mechanical) mechanical.ensureJoined();
             if (entity instanceof com.trtr.electric.ElectricEndpoint endpoint) endpoint.ensureElectricJoined();

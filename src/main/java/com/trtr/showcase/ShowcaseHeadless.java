@@ -92,6 +92,8 @@ public final class ShowcaseHeadless {
         lines.add("halls rebuilt: " + built.rebuilt);
         lines.add("blocks " + built.blocks + ", state samples " + built.samples + ", items " + built.items + ", rigs " + built.rigs);
         lines.add("exhibited ids: " + ShowcaseData.get(level).exhibited().size());
+        built.halls.forEach((hall, counts) -> lines.add("HALL " + (hall.ordinal() + 1) + " " + hall.key() + ": blocks " + counts[0]
+                + ", state samples " + counts[1] + ", items " + counts[2] + ", rigs " + counts[3]));
         lines.add("soak minutes: " + SOAK_MINUTES + " (game time " + level.getGameTime() + ")");
         if (before == null) before = Showcase.activity(level);
         Showcase.activity(level).forEach((rig, now) -> {
