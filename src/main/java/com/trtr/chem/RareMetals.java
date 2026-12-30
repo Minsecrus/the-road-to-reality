@@ -11,6 +11,7 @@ import java.util.List;
  *
  * <pre>
  * 黑钨矿湿法  热碱液溶出钨酸钠，加盐酸沉出黄色的钨酸，入窑烧成 WO3，管式炉通氢还原
+ * 钼          辉钼矿焙烧成 MoO3，管式炉通氢还原成钼粉；MoO3 溶进氨水得钼酸铵，是验磷的试剂
  * </pre>
  */
 public final class RareMetals {
@@ -44,8 +45,24 @@ public final class RareMetals {
     public static final Reaction TUNGSTIC_CALCINATION = Reaction.of("tungstic_calcination").condition(window(TUNGSTIC_CALCINATION_K, MAX))
             .reactant(TUNGSTIC_ACID, 1).product(TUNGSTEN_TRIOXIDE, 1).product(WATER, 1).build();
 
+    // —— 钼 ——
+    public static final Substance MOLYBDENITE = s("molybdenite", "MoS2", NA, NA, 0x8a94a8, 4.8);
+    public static final Substance MOLYBDENUM_TRIOXIDE = s("molybdenum_trioxide", "MoO3", 1068, 1428, 0xe6ecd4, 4.69);
+    public static final Substance MOLYBDENUM = s("molybdenum", "Mo", 2896, 4912, 0xa8b0ba, 10.28);
+    public static final Substance AMMONIUM_MOLYBDATE = s("ammonium_molybdate", "(NH4)2MoO4", NA, NA, 0xf2f4ee, 2.28);
+
+    /** 2MoS2 + 7O2 → 2MoO3 + 4SO2。炉温再高，三氧化钼就升华跑掉。 */
+    public static final Reaction MOLYBDENITE_ROASTING = Reaction.of("molybdenite_roasting").condition(window(800, 1400))
+            .reactant(MOLYBDENITE, 2).reactant(OXYGEN, 7).product(MOLYBDENUM_TRIOXIDE, 2).product(SULFUR_DIOXIDE, 4).build();
+    /** MoO3 + 3H2 → Mo + 3H2O。 */
+    public static final Reaction MOLYBDENUM_REDUCTION = Reaction.of("molybdenum_reduction").condition(window(1100, MAX))
+            .reactant(MOLYBDENUM_TRIOXIDE, 1).reactant(HYDROGEN, 3).product(MOLYBDENUM, 1).product(WATER, 3).build();
+    /** MoO3 + 2NH3 + H2O → (NH4)2MoO4。 */
+    public static final Reaction MOLYBDATE_FORMATION = Reaction.of("ammonium_molybdate_formation").condition(window(273, 373))
+            .reactant(MOLYBDENUM_TRIOXIDE, 1).reactant(AMMONIA, 2).reactant(WATER, 1).product(AMMONIUM_MOLYBDATE, 1).build();
+
     public static List<Reaction> all() {
-        return List.of(WOLFRAMITE_DIGESTION, TUNGSTIC_PRECIPITATION, TUNGSTIC_CALCINATION);
+        return List.of(MOLYBDENITE_ROASTING, MOLYBDENUM_REDUCTION, MOLYBDATE_FORMATION, WOLFRAMITE_DIGESTION, TUNGSTIC_PRECIPITATION, TUNGSTIC_CALCINATION);
     }
 
     private RareMetals() {}

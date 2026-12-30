@@ -54,6 +54,8 @@ public enum OreType {
     CRYOLITE("trtr:cryolite_ore", false, ore("cryolite", 12), gangue("silica", 2)),
     /** 白钨矿：矽卡岩。 */
     SCHEELITE("trtr:scheelite_ore", false, ore("scheelite", 3), minor("magnetite", 0.5), gangue("calcium_carbonate", 8), gangue("silica", 6)),
+    /** 辉钼矿：斑岩铜矿深部的石英细脉里，铅灰色的软片，常带一点黄铜矿。 */
+    MOLYBDENITE("trtr:molybdenite_ore", false, ore("molybdenite", 1.5), minor("chalcopyrite", 0.5), gangue("silica", 14)),
     /** 红土型镍矿（硅镁镍矿）：热带风化壳。 */
     GARNIERITE("trtr:garnierite_ore", false, ore("garnierite", 1.5), minor("goethite", 4), gangue("silica", 6)),
     /** 硫化型镍矿（镍黄铁矿）：辉长岩里，常伴黄铜矿。 */

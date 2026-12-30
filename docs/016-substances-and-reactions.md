@@ -39,6 +39,7 @@
 | chromium | Cr | 2180 | 2944 | 7.19 | |
 | manganese | Mn | 1519 | 2334 | 7.21 | |
 | tungsten | W | 3695 | 6203 | 19.25 | |
+| molybdenum | Mo | 2896 | 4912 | 10.28 | |
 | vanadium | V | 2183 | 3680 | 6.11 | 合金元素（017） |
 | aluminum | Al | 933 | 2743 | 2.70 | |
 | magnesium | Mg | 923 | 1363 | 1.74 | |
@@ -83,6 +84,7 @@
 | manganous_oxide | MnO | 2218 | — | 5.43 | |
 | chromia | Cr2O3 | 2708 | — | 5.22 | |
 | tungsten_trioxide | WO3 | 1746 | — | 7.16 | |
+| molybdenum_trioxide | MoO3 | 1068 | 1428 | 4.69 | 高温升华 |
 | nickel_oxide | NiO | 2228 | — | 6.67 | |
 | phosphorus_pentoxide | P2O5 | 613 | 633 | 2.39 | |
 | boron_trioxide | B2O3 | 723 | 2133 | 2.46 | |
@@ -101,6 +103,7 @@
 | troilite | FeS | 1467 | 4.84 | |
 | pyrite | FeS2 | — | 5.0 | 黄铁矿；820 K 分解 |
 | galena | PbS | 1391 | 7.6 | |
+| molybdenite | MoS2 | — | 4.8 | 辉钼矿；斑岩铜矿深部 |
 | sphalerite | ZnS | 1973 | 4.1 | |
 | cinnabar | HgS | — | 8.1 | 853 K 升华 |
 | acanthite | Ag2S | 1098 | 7.2 | 辉银矿；银脉的主矿物 |
@@ -168,6 +171,7 @@
 | ammonium_chloride | NH4Cl | 611 升华 | 1.52 | |
 | ammonium_sulfate | (NH4)2SO4 | 508 分解 | 1.77 | 氮肥 |
 | ammonium_nitrate | NH4NO3 | 443；483 分解 | 1.72 | 硝铵，氮肥 |
+| ammonium_molybdate | (NH4)2MoO4 | 460 分解 | 2.28 | 验磷的试剂 |
 | manganese_chloride | MnCl2 | 927 | 2.98 | |
 | magnesium_chloride | MgCl2 | 987 | 2.32 | |
 | magnesium_hydroxide | Mg(OH)2 | 623 分解 | 2.34 | 苦卤加石灰乳沉下；镁砂的原料（lime 模块 `Magnesia`） |
@@ -342,6 +346,9 @@
 | `tungstic_precipitation` | `Na2WO4 + 2HCl -> H2WO4 + 2NaCl` | 溶液 | 加盐酸沉出黄色钨酸 |
 | `tungstic_calcination` | `H2WO4 -> WO3 + H2O` | ≥600 | 陶窑 |
 | `tungsten_reduction` | `WO3 + 3H2 -> W + 3H2O` | ≥1100 | 管式炉 |
+| `molybdenite_roasting` | `2MoS2 + 7O2 -> 2MoO3 + 4SO2` | 800～1400 | 陶窑、多膛炉 |
+| `molybdenum_reduction` | `MoO3 + 3H2 -> Mo + 3H2O` | ≥1100 | 管式炉 |
+| `ammonium_molybdate_formation` | `MoO3 + 2NH3 + H2O -> (NH4)2MoO4` | 溶液 | 三氧化钼溶进氨水 |
 | `thermite_iron` | `Fe2O3 + 2Al -> 2Fe + Al2O3` | 引燃 | 铝热焊 |
 | `thermite_chromium` | `Cr2O3 + 2Al -> 2Cr + Al2O3` | 引燃 | 无碳铬 |
 | `thermite_manganese` | `3MnO2 + 4Al -> 3Mn + 2Al2O3` | 引燃 | 无碳锰 |

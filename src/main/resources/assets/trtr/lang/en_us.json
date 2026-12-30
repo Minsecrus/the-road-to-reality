@@ -3299,5 +3299,19 @@
   "reaction.trtr.wolframite_digestion": "Hot lye opened the wolframite and left the tin stone behind",
   "reaction.trtr.tungstic_precipitation": "Acid brought down yellow tungstic acid",
   "reaction.trtr.tungstic_calcination": "Tungstic acid burned to the oxide",
-  "reaction.trtr.magnetite_carbon_reduction": "Under the arc, charcoal reduced magnetite to iron"
+  "reaction.trtr.magnetite_carbon_reduction": "Under the arc, charcoal reduced magnetite to iron",
+  "tooltip.trtr.molybdenite_ore": "Molybdenite: roast to the oxide (it sublimes past 1400 K), then reduce it with hydrogen in the tube furnace",
+  "block.trtr.molybdenite_ore": "Molybdenite Ore",
+  "substance.trtr.molybdenite": "Molybdenite",
+  "element.trtr.mo": "molybdenum",
+  "message.trtr.knowledge.itemised.phosphorus": "%s: %s%% phosphorus",
+  "substance.trtr.molybdenum_trioxide": "Molybdenum trioxide",
+  "substance.trtr.molybdenum": "Molybdenum",
+  "substance.trtr.ammonium_molybdate": "Ammonium molybdate",
+  "item.trtr.ammonium_molybdate": "Ammonium Molybdate",
+  "tooltip.trtr.ammonium_molybdate": "Held in the other hand at the assay bench it tells the phosphorus alone",
+  "item.trtr.ferroalloy.mo": "Ferromolybdenum",
+  "reaction.trtr.molybdenite_roasting": "Molybdenite roasted to a pale oxide",
+  "reaction.trtr.molybdenum_reduction": "Hydrogen turned the oxide to grey powder",
+  "reaction.trtr.ammonium_molybdate_formation": "The oxide dissolved in ammonia water"
 }

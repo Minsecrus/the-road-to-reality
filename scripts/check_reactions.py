@@ -11,7 +11,7 @@ from collections import Counter
 from pathlib import Path
 
 DOC = Path(__file__).resolve().parents[1] / 'docs' / '016-substances-and-reactions.md'
-ELEMENTS = set('H Li B C N O F Na Mg Al Si P S Cl K Ca Ti V Cr Mn Fe Co Ni Cu Zn As Br Ag Sn Sb I Ba W '
+ELEMENTS = set('H Li B C N O F Na Mg Al Si P S Cl K Ca Ti V Cr Mn Fe Co Ni Cu Zn As Br Mo Ag Sn Sb I Ba W '
                'Pt Au Hg Pb Bi U'.split())
 TOKEN = re.compile(r'([A-Z][a-z]?)|(\d+)|([()])')
 

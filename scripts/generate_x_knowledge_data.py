@@ -360,7 +360,7 @@ ELEMENTS = {
     'cl': ('氯', 'chlorine'), 'k': ('钾', 'potassium'), 'ca': ('钙', 'calcium'), 'ti': ('钛', 'titanium'),
     'v': ('钒', 'vanadium'), 'cr': ('铬', 'chromium'), 'mn': ('锰', 'manganese'), 'fe': ('铁', 'iron'),
     'co': ('钴', 'cobalt'), 'ni': ('镍', 'nickel'), 'cu': ('铜', 'copper'), 'zn': ('锌', 'zinc'), 'as': ('砷', 'arsenic'),
-    'br': ('溴', 'bromine'), 'ag': ('银', 'silver'), 'sn': ('锡', 'tin'), 'sb': ('锑', 'antimony'), 'i': ('碘', 'iodine'),
+    'br': ('溴', 'bromine'), 'mo': ('钼', 'molybdenum'), 'ag': ('银', 'silver'), 'sn': ('锡', 'tin'), 'sb': ('锑', 'antimony'), 'i': ('碘', 'iodine'),
     'ba': ('钡', 'barium'), 'w': ('钨', 'tungsten'), 'pt': ('铂', 'platinum'), 'au': ('金', 'gold'),
     'hg': ('汞', 'mercury'), 'pb': ('铅', 'lead'), 'bi': ('铋', 'bismuth'), 'u': ('铀', 'uranium')}
 for symbol, names in ELEMENTS.items():
@@ -545,7 +545,7 @@ print('Knowledge gaps generated.')
 # itemised assays (knowledge.LabReadings). Assembled like the other instruments (InstrumentRecipe).
 for name in ['burette', 'spectroscope', 'microscope']:
     item_model(name)
-for test, reagent in {'precious': 'cupel', 'carbon': 'slaked_lime', 'sulfur': 'litmus_paper', 'copper': 'iron_nails'}.items():
+for test, reagent in {'precious': 'cupel', 'carbon': 'slaked_lime', 'sulfur': 'litmus_paper', 'copper': 'iron_nails', 'phosphorus': 'ammonium_molybdate'}.items():
     tag('item', f'assay/{test}', [f'trtr:{reagent}'])
 lang({
     'item.trtr.burette': ('滴定管', 'Burette'), 'item.trtr.spectroscope': ('分光镜', 'Spectroscope'),
@@ -588,8 +588,9 @@ lang({
     'message.trtr.knowledge.itemised.precious': ('%s：灰吹得银 %s%%、金 %s%%', '%s: cupelled to %s%% silver, %s%% gold'),
     'message.trtr.knowledge.itemised.carbon': ('%s：含碳 %s%%', '%s: %s%% carbon'),
     'message.trtr.knowledge.itemised.sulfur': ('%s：含硫 %s%%', '%s: %s%% sulphur'),
+    'message.trtr.knowledge.itemised.phosphorus': ('%s：含磷 %s%%', '%s: %s%% phosphorus'),
     'message.trtr.knowledge.itemised.copper': ('%s：含铜 %s%%', '%s: %s%% copper'),
-    'tooltip.trtr.knowledge.assay_bench': ('手持带成分的物品右键，消耗一份化验试剂，得到化验单；这一叠物品此后直接显示完整成分。只想知道一样：另一只手拿灰皿测金银、熟石灰测碳、石蕊测硫、铁钉测铜，不用试剂',
+    'tooltip.trtr.knowledge.assay_bench': ('手持带成分的物品右键，消耗一份化验试剂，得到化验单；这一叠物品此后直接显示完整成分。只想知道一样：另一只手拿灰皿测金银、熟石灰测碳、石蕊测硫、铁钉测铜、钼酸铵测磷，不用试剂',
                                            'Use with a material in hand: one assay reagent is spent, you get a slip, and that stack shows its full composition from then on. For one element only, hold in the other hand a cupel (silver, gold), slaked lime (carbon), litmus (sulphur) or iron nails (copper); no reagent needed'),
     'tooltip.trtr.forge.estimate': ('看火花含碳约 %s%% · 锉着硬度约 %s', 'By the sparks about %s%% carbon · by the file hardness about %s'),
 })

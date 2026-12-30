@@ -120,7 +120,7 @@ NAMES = {
                                    'Lead lined: absorbs hydrogen fluoride in water and ammonia in dilute sulfuric acid; solids can be thrown in to react (cryolite)'),
     'tooltip.trtr.gas_compressor': ('15 kW 机械负载；把气体打进出口那一面的合成塔，到 200 atm',
                                     'A 15 kW mechanical load; pumps gas into the converter on its outlet side, up to 200 atm'),
-    'tooltip.trtr.ammonia_converter': ('铁触媒，650～800 K，≥150 atm；单程 15%。普通钢壳会氢脆爆裂，要装软铁内衬或含铬钢锭。潜行空手放空',
+    'tooltip.trtr.ammonia_converter': ('铁触媒，650～800 K，≥150 atm；单程 15%。普通钢壳会氢脆爆裂，要装软铁内衬或铬钼钢锭。潜行空手放空',
                                        'Iron catalyst, 650–800 K, ≥150 atm; 15% per pass. A plain steel shell bursts from hydrogen attack: fit a soft iron liner or a chrome steel ingot. Sneak with an empty hand to purge'),
     'tooltip.trtr.ammonia_condenser': ('放在合成塔出口那一面：把氨从回路里分出来，从另一侧送走',
                                        'Placed on the converter outlet: takes the ammonia out of the loop and passes it on'),

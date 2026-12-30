@@ -59,7 +59,7 @@ icon: trtr:ammonia_converter
 一排，都面朝同一个方向：<Item id="trtr:gas_compressor" /> → <Item id="trtr:ammonia_converter" /> → <Item id="trtr:ammonia_condenser" /> → <Item id="trtr:lead_scrubber" />（装清水）。
 
 1. **压缩机**接 15 kW 的轴。没有气进来时不耗功。满功率每秒打进 0.75 mol。
-2. **合成塔**：下面垫一堆篝火；拿 <Item id="trtr:iron_catalyst" /> 右键装进去（铁触媒生料进窑烧到 1250 K 得来）；**装 <Item id="trtr:soft_iron_liner" />**，或者一块含铬的合金钢锭。普通钢壳在高压氢里泡二十分钟就氢脆爆裂，爆炸很猛。
+2. **合成塔**：下面垫一堆篝火；拿 <Item id="trtr:iron_catalyst" /> 右键装进去（铁触媒生料进窑烧到 1250 K 得来）；**装 <Item id="trtr:soft_iron_liner" />**，或者一块铬钼钢锭（含铬 1%、钼 0.2% 以上）。普通钢壳在高压氢里泡二十分钟就氢脆爆裂，爆炸很猛。
 3. 空手右键合成塔：
 
 > 720 K · 155 atm · 活性 100% · 在窗口里 · 已出氨 33.6 mol

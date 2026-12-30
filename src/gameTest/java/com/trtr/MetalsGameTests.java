@@ -180,6 +180,19 @@ public class MetalsGameTests {
         ItemStack oxide = KilnRecipes.result(yellow, 1100);
         helper.assertTrue(oxide != null && near(Compositions.of(oxide).amountOf(SynthesisSubstances.TUNGSTEN_TRIOXIDE), tungsten), "Tungstic acid burns to the oxide: " + yellow);
         helper.assertTrue(near(reduce(helper, player, new BlockPos(6, 2, 2), oxide).amountOf(SynthesisSubstances.TUNGSTEN), tungsten), "And hydrogen makes it tungsten");
+
+        ItemStack molybdenite = Compositions.with(TRTRItems.CRUSHED_ORE.get(), Compositions.of(GeoOres.chunk(OreType.MOLYBDENITE, Ores.Grade.MEDIUM)));
+        double molybdenum = Compositions.of(molybdenite).amountOf(RareMetals.MOLYBDENITE);
+        ItemStack roasted = KilnRecipes.result(molybdenite, 1100);
+        helper.assertTrue(roasted != null && near(Compositions.of(roasted).amountOf(RareMetals.MOLYBDENUM_TRIOXIDE), molybdenum), "Molybdenite roasts to the oxide");
+        VesselBlockEntity ammonia = vat(helper, new BlockPos(4, 1, 4), Solution.of(2000, FluidSubstances.AMMONIA, 4));
+        use(helper, player, new BlockPos(4, 1, 4), roasted.copy());
+        for (int i = 0; i < 10; i++) ammonia.stepSecond();
+        helper.assertTrue(near(ammonia.solution().solutes().amountOf(RareMetals.AMMONIUM_MOLYBDATE), molybdenum), "Ammonia water takes the oxide up: " + ammonia.solution());
+        Mixture steel = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.IRON, 97).plus(ElectricSubstances.CHROMIUM, 1.5)
+                .plusAll(reduce(helper, player, new BlockPos(6, 2, 5), roasted.copy()).filter(RareMetals.MOLYBDENUM::equals));
+        helper.assertTrue(AlloySteel.resistsHydrogen(steel) && !AlloySteel.resistsHydrogen(steel.plus(RareMetals.MOLYBDENUM, -molybdenum)),
+                "Chromium-molybdenum steel stands hot hydrogen; without the molybdenum it does not: " + steel);
         helper.succeed();
     }
 

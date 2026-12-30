@@ -40,7 +40,7 @@ public final class AmmoniaLoop {
         CARBON_STEEL,
         /** 内衬软铁、外筒承压。 */
         LINED,
-        /** 含铬钢。 */
+        /** 铬钼钢。 */
         CHROME_STEEL;
 
         public boolean resistsHydrogen() {

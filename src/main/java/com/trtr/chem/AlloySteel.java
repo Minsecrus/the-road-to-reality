@@ -5,7 +5,7 @@ import static com.trtr.chem.IronProperties.metalAtomPercent;
 /**
  * 合金钢（docs/017 铁基合金元素表、工具数值表的"合金钢"行；docs/014 合金钢）。纯函数。
  * {@link IronProperties} 只有碳、锰抵硫和热处理；这里加上 Cr、Ni、W、V、Si 和高锰的各项。
- * 元素含量是金属部分的原子百分数（017 的约定）。017 里的"铬钼钢"按含铬 ≥ 1% 计：元素表里没有钼。
+ * 元素含量是金属部分的原子百分数（017 的约定）。含钼 0.2% 起、又含铬 1% 的是铬钼钢，抗氢脆。
  */
 public final class AlloySteel {
     public static final double MN_HARDNESS = 0.2;
@@ -22,8 +22,11 @@ public final class AlloySteel {
     public static final double IMPACT_HARDENING = 2.0;
     /** 不锈的界线。 */
     public static final double STAINLESS_CHROMIUM_PERCENT = 13;
-    /** 抗氢（合成塔壳体）与油淬不裂的界线。 */
+    /** 油淬不裂的界线；抗氢（合成塔壳体）除了这么多铬，还要 {@link #MO_CREEP_PERCENT} 的钼。 */
     public static final double CHROME_STEEL_PERCENT = 1;
+    public static final double MO_HARDNESS = 0.2;
+    public static final double MO_FULL_PERCENT = 0.5;
+    public static final double MO_CREEP_PERCENT = 0.2;
     /** 高速钢：机床切削速度的倍数。 */
     public static final double HIGH_SPEED_FACTOR = 3;
     /** 合金元素合计到这个量才算合金钢。 */
@@ -45,6 +48,10 @@ public final class AlloySteel {
         return metalAtomPercent(steel, Element.W);
     }
 
+    public static double molybdenum(Mixture steel) {
+        return metalAtomPercent(steel, Element.MO);
+    }
+
     public static double vanadium(Mixture steel) {
         return metalAtomPercent(steel, Element.V);
     }
@@ -63,18 +70,18 @@ public final class AlloySteel {
 
     /** 合金元素合计的原子百分数。 */
     public static double alloyPercent(Mixture steel) {
-        return chromium(steel) + nickel(steel) + tungsten(steel) + vanadium(steel) + manganese(steel) + silicon(steel);
+        return chromium(steel) + nickel(steel) + tungsten(steel) + molybdenum(steel) + vanadium(steel) + manganese(steel) + silicon(steel);
     }
 
     public static boolean isAlloySteel(Mixture steel) {
         return IronProperties.ironMol(steel) > 0 && alloyPercent(steel) >= ALLOY_FROM_PERCENT - 1e-9;
     }
 
-    /** 硬度的合金项：Mn 1% +0.2，Cr 1% +0.3（13% 也是 +0.3），Ni 3% +0.1，W 18% +1.0，V 1% +0.4；未到量按比例。 */
+    /** 硬度的合金项：Mn 1% +0.2，Cr 1% +0.3（13% 也是 +0.3），Ni 3% +0.1，W 18% +1.0，V 1% +0.4，Mo 0.5% +0.2；未到量按比例。 */
     public static double hardnessBonus(Mixture steel) {
         return MN_HARDNESS * upTo(manganese(steel), 1) + CR_HARDNESS * upTo(chromium(steel), 1)
                 + NI_HARDNESS * upTo(nickel(steel), NI_FULL_PERCENT) + W_HARDNESS * upTo(tungsten(steel), W_FULL_PERCENT)
-                + V_HARDNESS * upTo(vanadium(steel), 1);
+                + V_HARDNESS * upTo(vanadium(steel), 1) + MO_HARDNESS * upTo(molybdenum(steel), MO_FULL_PERCENT);
     }
 
     /** 硬度 = 碳与热处理给出的硬度（铬钢油淬按水淬的幅度）+ 合金项。 */
@@ -126,9 +133,10 @@ public final class AlloySteel {
                 : com.trtr.process.MaterialCompatibility.Material.IRON;
     }
 
-    /** 抗氢脆：含铬 ≥ 1% 的钢在高压热氢里不脱碳。 */
+    /** 抗氢脆：铬钼钢（Cr ≥ 1%、Mo ≥ 0.2%）在高压热氢里不脱碳；光有铬不够。 */
     public static boolean resistsHydrogen(Mixture steel) {
-        return IronProperties.ironMol(steel) > 0 && chromium(steel) >= CHROME_STEEL_PERCENT - 1e-9;
+        return IronProperties.ironMol(steel) > 0 && chromium(steel) >= CHROME_STEEL_PERCENT - 1e-9
+                && molybdenum(steel) >= MO_CREEP_PERCENT - 1e-9;
     }
 
     /** 高速钢：W ≥ 18%。 */

@@ -47,7 +47,7 @@ public enum ProductForm {
             Element.P, Element.S, Element.CL, Element.AS, Element.BR, Element.I);
     private static final Set<Element> HALOGENS = EnumSet.of(Element.F, Element.CL, Element.BR, Element.I);
     private static final Set<Element> ALKALI = EnumSet.of(Element.LI, Element.NA, Element.K);
-    private static final Set<Element> FERROALLOYING = EnumSet.of(Element.CR, Element.MN, Element.W, Element.V, Element.SI, Element.NI,
+    private static final Set<Element> FERROALLOYING = EnumSet.of(Element.CR, Element.MN, Element.W, Element.MO, Element.V, Element.SI, Element.NI,
             Element.TI);
 
     public String id() {

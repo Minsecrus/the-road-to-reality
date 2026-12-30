@@ -279,9 +279,9 @@ public class SynthesisGameTests {
         BlockPos chromePos = new BlockPos(5, 4, 5);
         AmmoniaConverterBlockEntity chrome = place(helper, chromePos, SynthesisModule.AMMONIA_CONVERTER.get(), Direction.EAST);
         FakePlayer player = player(helper);
-        Mixture chromeSteel = IronProperties.withCarbonPercent(mix(IRON, 9.8, CHROMIUM, 0.2), 0.3);
+        Mixture chromeSteel = IronProperties.withCarbonPercent(mix(IRON, 9.75, CHROMIUM, 0.2, com.trtr.chem.RareMetals.MOLYBDENUM, 0.05), 0.3);
         use(helper, player, Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), chromeSteel), chromePos);
-        helper.assertTrue(chrome.shell() == AmmoniaLoop.Shell.CHROME_STEEL, "A chrome steel ingot lines the shell");
+        helper.assertTrue(chrome.shell() == AmmoniaLoop.Shell.CHROME_STEEL, "A chrome-molybdenum steel ingot lines the shell");
         use(helper, player, Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), mix(IRON, 10)), plainPos);
         helper.assertTrue(plain.shell() == AmmoniaLoop.Shell.CARBON_STEEL, "Plain steel is no liner");
 
@@ -607,7 +607,7 @@ public class SynthesisGameTests {
         IronProperties.Treatment oil = new IronProperties.Treatment(IronProperties.Quench.OIL, 0);
         helper.assertTrue(AlloySteel.hardness(steel, oil, 0) > IronProperties.hardness(IronProperties.carbonPercent(steel), oil, 0) + 0.3,
                 "and lets oil harden it fully");
-        helper.assertTrue(AlloySteel.resistsHydrogen(steel) && !AlloySteel.isStainless(steel), "Good for a converter shell, not yet stainless");
+        helper.assertTrue(!AlloySteel.resistsHydrogen(steel) && !AlloySteel.isStainless(steel), "Without molybdenum it is no converter shell; not yet stainless");
 
         // a frozen ladle takes no more
         ladle.pour(mix(IRON, 10), 1900);
