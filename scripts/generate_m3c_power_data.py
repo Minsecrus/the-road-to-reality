@@ -21,6 +21,15 @@ def axis_states(name, models=None, item=None):
     item_from_block(name, next(iter(models.values())))
 
 
+# Machines that work in strokes have nothing to blur, so their running model (docs/033) is built, not derived: the
+# moving part at the other end of its stroke, see-through after-images (Shape.ghost) of where it has just been.
+STROKE = {(('running', False),): '', (('running', True),): '_running'}
+
+
+def stroke_states(name, **options):
+    facing_states(name, {extra: name + suffix for extra, suffix in STROKE.items()}, **options)
+
+
 # ---- hand-crafting recipes (the bench itself and the parts a bench cannot make)
 shaped('woodworking_bench', ['PP', 'LL'], {'P': '#minecraft:planks', 'L': '#minecraft:logs'})
 shaped('iron_shaft', ['I', 'I'], {'I': 'minecraft:iron_ingot'}, count=2)
@@ -120,41 +129,74 @@ item_from_block('gearbox')
 
 # ---- sources
 # Trestle with a cranked axle: the handle is on the player's side, the axle runs out at the far side.
-m = Shape('hand_crank', 'mech_oak_boards')
-for x in (2, 12):
-    m.box((x, 0, 2), (x + 2, 2, 13), Beam(DARK, 'z'))
-for z in (3, 10):
+for suffix in STROKE.values():
+    m = Shape('hand_crank' + suffix, 'mech_oak_boards')
     for x in (2, 12):
-        m.box((x + 0.3, 2, z), (x + 1.7, 11, z + 2), Beam(OAK, 'y'))
-    m.box((2, 9.5, z + 0.3), (14, 12.5, z + 1.7), Beam(OAK, 'x'))
-    m.box((3.7, 3.5, z + 0.5), (12.3, 5, z + 1.5), Beam(OAK, 'x'))
-m.log('z', 0, 13, size=4)
-m.hoop('z', 4, 0.5, 2)
-m.box((7, 7, 13), (9, 15, 14.2), Beam(IRON, 'y'))
-m.box((7.3, 13, 14.2), (8.7, 14.4, 16), Beam(OAK, 'z'))
-m.save()
-facing_states('hand_crank')
+        m.box((x, 0, 2), (x + 2, 2, 13), Beam(DARK, 'z'))
+    for z in (3, 10):
+        for x in (2, 12):
+            m.box((x + 0.3, 2, z), (x + 1.7, 11, z + 2), Beam(OAK, 'y'))
+        m.box((2, 9.5, z + 0.3), (14, 12.5, z + 1.7), Beam(OAK, 'x'))
+        m.box((3.7, 3.5, z + 0.5), (12.3, 5, z + 1.5), Beam(OAK, 'x'))
+    m.log('z', 0, 13, size=4)
+    m.hoop('z', 4, 0.5, 2)
+
+    def crank(side, turn=0):
+        """Arm and handle; sides 0 up, 1 right, 2 down, 3 left as seen from behind, then turned."""
+        m.lobe('z', CENTRE, -1, 1, -1, 7, 13, 14.2, side, turn, IRON)
+        m.lobe('z', CENTRE, -0.7, 0.7, 5, 6.4, 14.2, 16, side, turn, OAK, along='w')
+
+    if suffix:
+        crank(1, -45)
+        with m.ghost():
+            crank(1)
+        with m.ghost(faint=True):
+            crank(1, 45)
+            crank(0)
+    else:
+        crank(0)
+    m.save()
+stroke_states('hand_crank')
 item_from_block('hand_crank', gui=((30, 45, 0), (0, 0, 0), 0.7))
 
 # Upright capstan with a long sweep for the animal and a lantern pinion on top.
-m = Shape('animal_whim', 'mech_oak_boards')
-m.box((0, 0, 6), (16, 2, 10), Beam(DARK, 'x'))
-m.box((6, 0.05, 0), (10, 1.95, 16), Beam(DARK, 'z'))
-m.log('y', 2, 15.5, size=6)
-m.disc('y', CENTRE, 8, 2, 7, 'mech_oak_round', Coil('mech_rope_coil', 'y'))
-m.hoop('y', 8, 7, 8, grow=0)
-m.beam((7, 9, -12), (9, 11, 24), 'z', OAK)
-m.box((6.5, 8.5, 6), (9.5, 11.5, 10), Beam(IRON, 'z'))
-for turn in (22.5,):
-    m.box((7.4, 2.6, 13), (8.6, 10.5, 14.2), Beam(OAK, 'y'), rot=('x', 45, (8, 10, 14)))
-m.box((5, 8.2, -11.5), (11, 9, -10.5), Beam(DARK, 'x'))
-for x in (5, 10.2):
-    m.box((x, 5, -11.4), (x + 0.8, 8.2, -10.6), Coil('mech_rope_coil', 'x'))
-m.disc('y', CENTRE, 10, 12.5, 13.5, 'mech_dark_round', Band(DARK, 'y'))
-m.disc('y', CENTRE, 10, 15, 16, 'mech_dark_round', Band(DARK, 'y'))
-m.rays('y', CENTRE, -0.5, 0.5, 3.4, 4.4, 13.5, 15, IRON, count=8, along='w')
-m.save()
-facing_states('animal_whim')
+for suffix in STROKE.values():
+    m = Shape('animal_whim' + suffix, 'mech_oak_boards')
+    m.box((0, 0, 6), (16, 2, 10), Beam(DARK, 'x'))
+    m.box((6, 0.05, 0), (10, 1.95, 16), Beam(DARK, 'z'))
+    m.log('y', 2, 15.5, size=6)
+    m.disc('y', CENTRE, 8, 2, 7, 'mech_oak_round', Coil('look/spin/mech_rope_coil' if suffix else 'mech_rope_coil', 'y'))
+    m.hoop('y', 8, 7, 8, grow=0)
+
+    def sweep(turn=0):
+        """The long arm with the breast bar and its traces, turned about the capstan."""
+        rot = ('y', turn)
+        m.beam((7, 9, -12), (9, 11, 24), 'z', OAK, rot=rot)
+        m.box((5, 8.2, -11.5), (11, 9, -10.5), Beam(DARK, 'x'), rot=rot)
+        for x in (5, 10.2):
+            m.box((x, 5, -11.4), (x + 0.8, 8.2, -10.6), Coil('mech_rope_coil', 'x'), rot=rot)
+
+    turn = 45 if suffix else 0
+    sweep(turn)
+    m.box((6.5, 8.5, 6), (9.5, 11.5, 10), Beam(IRON, 'z'), rot=('y', turn))
+    if suffix:  # a brace cannot lean and turn at once: a knee under the arm instead
+        m.box((7.4, 7, 11), (8.6, 9, 13), Beam(OAK, 'z'), rot=('y', turn))
+        with m.ghost():
+            sweep(22.5)
+        with m.ghost(faint=True):
+            sweep()
+    else:
+        m.box((7.4, 2.6, 13), (8.6, 10.5, 14.2), Beam(OAK, 'y'), rot=('x', 45, (8, 10, 14)))
+    wood = 'look/spin/mech_dark' if suffix else DARK
+    for lo in (12.5, 15):
+        m.disc('y', CENTRE, 10, lo, lo + 1, wood + '_round', Band(wood, 'y'))
+    if suffix:  # the staves of the lantern pinion run together
+        with m.ghost():
+            m.disc('y', CENTRE, 8, 13.5, 15, 'mech_iron_round', Band(IRON, 'y'), caps=(False, False), grow=0.4)
+    else:
+        m.rays('y', CENTRE, -0.5, 0.5, 3.4, 4.4, 13.5, 15, IRON, count=8, along='w')
+    m.save()
+stroke_states('animal_whim')
 item_from_block('animal_whim', gui=((30, 225, 0), (0, 0, 0), 0.45), scale=0.7)
 
 # Paddles dip into the race below: the wheel is larger than its block.
@@ -230,61 +272,106 @@ item_from_block('windmill', gui=((20, 205, 0), (0, 0, 0), 0.33), scale=0.45)
 
 # ---- loads
 # Wedge bellows: hinge and nozzle to the north, a rocking beam lifts the open end.
-m = Shape('powered_bellows', 'mech_oak_boards')
-for x in (3, 11):
-    m.box((x, 0, 2), (x + 2, 1.5, 16), Beam(DARK, 'z'))
-m.box((2.5, 1.5, 3), (13.5, 3, 15), Boards('mech_oak_boards', 'z'))
-for i in range(6):
-    z = 4 + 1.8 * i
-    inset = 0.9 if i % 2 else 0.2
-    m.box((3 + inset, 3, z), (13 - inset, 3.3 + 0.414 * (z - 2.2), z + 1.8), Boards('mech_bellows_leather', 'y'))
-m.box((2.5, 3, 3), (13.5, 4.4, 16), Boards('mech_oak_boards', 'z'), rot=('x', -22.5, (8, 3, 3)))
-m.box((6, 1.4, 2), (10, 4.6, 4), Beam(CAST, 'z'))
-m.disc('z', (8, 3), 4, -0.5, 2, Shift('mech_cast_round', 0, -5), Beam(CAST, 'z'))
-for x in (0, 14):
-    m.box((x, 0, 8), (x + 2, 14, 10), Beam(OAK, 'y'))
-m.box((0, 14, 7.5), (16, 16, 10.5), Beam(OAK, 'x'))
-m.box((7, 12, 3), (9, 14, 16), Beam(OAK, 'z'))
-m.box((7.3, 8.5, 14), (8.7, 12, 15.4), Beam(IRON, 'y'))
-m.save()
-facing_states('powered_bellows')
+for suffix in STROKE.values():
+    m = Shape('powered_bellows' + suffix, 'mech_oak_boards')
+    for x in (3, 11):
+        m.box((x, 0, 2), (x + 2, 1.5, 16), Beam(DARK, 'z'))
+    m.box((2.5, 1.5, 3), (13.5, 3, 15), Boards('mech_oak_boards', 'z'))
+
+    def bag(slope):
+        for i in range(6):
+            z = 4 + 1.8 * i
+            inset = 0.9 if i % 2 else 0.2
+            m.box((3 + inset, 3, z), (13 - inset, 3.3 + slope * (z - 2.2), z + 1.8), Boards('mech_bellows_leather', 'y'))
+
+    def lid():
+        m.box((2.5, 3, 3), (13.5, 4.4, 16), Boards('mech_oak_boards', 'z'), rot=('x', -22.5, (8, 3, 3)))
+
+    if suffix:  # squeezed flat, the rocking beam's tail pressed down
+        bag(0.07)
+        m.box((2.5, 4.3, 3), (13.5, 5.7, 16), Boards('mech_oak_boards', 'z'))
+        m.box((7, 12, 3), (9, 14, 16), Beam(OAK, 'z'), rot=('x', 22.5, (8, 13, 9)))
+        m.box((7.3, 5.7, 14), (8.7, 10.2, 15.4), Beam(IRON, 'y'))
+        with m.ghost():
+            lid()
+            m.box((7, 12, 3), (9, 14, 16), Beam(OAK, 'z'))
+        with m.ghost(faint=True):
+            bag(0.414)
+    else:
+        bag(0.414)
+        lid()
+        m.box((7, 12, 3), (9, 14, 16), Beam(OAK, 'z'))
+        m.box((7.3, 8.5, 14), (8.7, 12, 15.4), Beam(IRON, 'y'))
+    m.box((6, 1.4, 2), (10, 4.6, 4), Beam(CAST, 'z'))
+    m.disc('z', (8, 3), 4, -0.5, 2, Shift('mech_cast_round', 0, -5), Beam(CAST, 'z'))
+    for x in (0, 14):
+        m.box((x, 0, 8), (x + 2, 14, 10), Beam(OAK, 'y'))
+    m.box((0, 14, 7.5), (16, 16, 10.5), Beam(OAK, 'x'))
+    m.save()
+stroke_states('powered_bellows')
 item_from_block('powered_bellows')
 
 # Helve hammer: the head hangs over the middle of the block below, the tail runs out over the cams.
-m = Shape('trip_hammer', 'mech_oak_boards')
-for x in (0.5, 12.5):
-    m.box((x, 0, 11), (x + 3, 15, 14), Beam(OAK, 'y'))
-    m.box((x, 0, 14), (x + 3, 2, 16), Beam(DARK, 'z'))
-m.box((3.5, 14, 12), (12.5, 16, 14), Beam(OAK, 'x'))
-m.box((0, 10.5, 11.5), (16, 12.5, 13.5), Beam(IRON, 'x'))
-m.box((6.5, 10, 1.5), (9.5, 13, 16), Beam(DARK, 'z'))
-m.box((6.2, 9.7, 14.4), (9.8, 13.3, 15.8), Beam(IRON, 'z'))
-m.box((6.2, 9.7, 11.3), (9.8, 13.3, 13.7), Beam(IRON, 'x'))
-m.box((5, 8.5, 5), (11, 15, 11), Beam(IRON, 'y'))
-m.box((4.8, 13.2, 4.8), (11.2, 14.2, 11.2), Band(CAST, 'y'), faces={'ends': 'mech_cast_boards'})
-m.box((5.5, 7, 5.5), (10.5, 8.5, 10.5), Beam(IRON, 'y'), faces={'down': 'mech_hammer_face'})
-m.save()
-facing_states('trip_hammer', toward_player=True)
+for suffix in STROKE.values():
+    m = Shape('trip_hammer' + suffix, 'mech_oak_boards')
+    for x in (0.5, 12.5):
+        m.box((x, 0, 11), (x + 3, 15, 14), Beam(OAK, 'y'))
+        m.box((x, 0, 14), (x + 3, 2, 16), Beam(DARK, 'z'))
+    m.box((3.5, 14, 12), (12.5, 16, 14), Beam(OAK, 'x'))
+    m.box((0, 10.5, 11.5), (16, 12.5, 13.5), Beam(IRON, 'x'))
+
+    def hammer(lift=0):
+        """Helve, its bands and the head, swung up about the trunnions."""
+        rot = ('x', lift, (8, 11.5, 12.5))
+        m.box((6.5, 10, 1.5), (9.5, 13, 16), Beam(DARK, 'z'), rot=rot)
+        m.box((6.2, 9.7, 14.4), (9.8, 13.3, 15.8), Beam(IRON, 'z'), rot=rot)
+        m.box((6.2, 9.7, 11.3), (9.8, 13.3, 13.7), Beam(IRON, 'x'), rot=rot)
+        m.box((5, 8.5, 5), (11, 15, 11), Beam(IRON, 'y'), rot=rot)
+        m.box((4.8, 13.2, 4.8), (11.2, 14.2, 11.2), Band(CAST, 'y'), faces={'ends': 'mech_cast_boards'}, rot=rot)
+        m.box((5.5, 7, 5.5), (10.5, 8.5, 10.5), Beam(IRON, 'y'), faces={'down': 'mech_hammer_face'}, rot=rot)
+
+    if suffix:  # thrown up by the cam, the blow still hanging in the air under it
+        hammer(22.5)
+        with m.ghost():
+            hammer()
+        with m.ghost(faint=True):
+            hammer(-22.5)
+    else:
+        hammer()
+    m.save()
+stroke_states('trip_hammer', toward_player=True)
 item_from_block('trip_hammer', gui=((20, 215, 0), (0, 0, 0), 0.7))
 
 # Three iron-shod stamps between guide rails, over a stone mortar box full of ore.
-m = Shape('stamp_mill', 'mech_oak_boards')
-m.box((0, 0, 2), (16, 3, 14), 'mech_stone')
-for z in (2, 12):
-    m.box((2, 3, z), (14, 5.5, z + 2), 'mech_stone')
-m.box((2, 3, 4), (14, 3.8, 12), 'mech_ore', skip=('down', 'north', 'south', 'east', 'west'))
-for x in (0, 14):
-    m.box((x, 3, 3), (x + 2, 16, 6), Beam(OAK, 'y'))
-    m.box((x, 3, 10), (x + 2, 16, 13), Beam(OAK, 'y'))
-    m.box((x + 0.3, 7, 6), (x + 1.7, 9, 10), Beam(OAK, 'z'))
-for y, z in ((13.5, 4), (13.5, 10), (8, 10)):
-    m.box((2, y, z), (14, y + 2, z + 2), Beam(OAK, 'x'))
-for x, lift in ((4, 0.2), (8, 2.4), (12, 0.9)):
-    m.box((x - 1, 7 + lift, 7), (x + 1, 13.4 + lift, 9), Beam(OAK, 'y'))
-    m.box((x - 1.7, 3.8 + lift, 6.3), (x + 1.7, 7 + lift, 9.7), Beam(IRON, 'y'))
-    m.box((x - 0.6, 10 + lift, 5.9), (x + 0.6, 11.3 + lift, 7), Beam(DARK, 'z'))
-m.save()
-facing_states('stamp_mill', toward_player=True)
+for suffix in STROKE.values():
+    m = Shape('stamp_mill' + suffix, 'mech_oak_boards')
+    m.box((0, 0, 2), (16, 3, 14), 'mech_stone')
+    for z in (2, 12):
+        m.box((2, 3, z), (14, 5.5, z + 2), 'mech_stone')
+    m.box((2, 3, 4), (14, 3.8, 12), 'mech_ore', skip=('down', 'north', 'south', 'east', 'west'))
+    for x in (0, 14):
+        m.box((x, 3, 3), (x + 2, 16, 6), Beam(OAK, 'y'))
+        m.box((x, 3, 10), (x + 2, 16, 13), Beam(OAK, 'y'))
+        m.box((x + 0.3, 7, 6), (x + 1.7, 9, 10), Beam(OAK, 'z'))
+    for y, z in ((13.5, 4), (13.5, 10), (8, 10)):
+        m.box((2, y, z), (14, y + 2, z + 2), Beam(OAK, 'x'))
+
+    def stamp(x, lift):
+        m.box((x - 1, 7 + lift, 7), (x + 1, 13.4 + lift, 9), Beam(OAK, 'y'))
+        m.box((x - 1.7, 3.8 + lift, 6.3), (x + 1.7, 7 + lift, 9.7), Beam(IRON, 'y'))
+        m.box((x - 0.6, 10 + lift, 5.9), (x + 0.6, 11.3 + lift, 7), Beam(DARK, 'z'))
+
+    if suffix:  # one stamp just down, one at the top of its lift, one falling
+        for x, lift, ghosts in ((4, 5.2, (3, 1)), (8, 0, (2, 4)), (12, 3, (4.6, 6))):
+            stamp(x, lift)
+            for faint, at in enumerate(ghosts):
+                with m.ghost(faint=bool(faint)):
+                    stamp(x, at)
+    else:
+        for x, lift in ((4, 0.2), (8, 2.4), (12, 0.9)):
+            stamp(x, lift)
+    m.save()
+stroke_states('stamp_mill', toward_player=True)
 item_from_block('stamp_mill')
 
 # Runner on bed stone inside a meal tray, driven by the spindle through the eye.
@@ -496,7 +583,7 @@ t = {
 lang(t)
 # ---- running (docs/033): every part of the mechanical network has a `running` state. What turns as a whole (shafts,
 # wheels, sails) is drawn blurred all over; machines blur only the sheets of their moving parts. Machines whose work
-# is a stroke rather than a turn (hammer, stamps, bellows, crank, whim) have nothing to show yet and keep one model.
+# is a stroke rather than a turn (hammer, stamps, bellows, crank, whim) build their second model above.
 from trtr_gen import running_states  # noqa: E402
 
 for name in ['wooden_shaft', 'iron_shaft', 'camshaft', 'clutch', 'pulley', 'flywheel', 'undershot_wheel', 'overshot_wheel', 'windmill']:

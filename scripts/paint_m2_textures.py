@@ -295,30 +295,7 @@ MALACHITE_CHUNK = art(
     "................",
 )
 
-# Loose fragments, stamped back to front for crushed_ore.
-FRAG = {**MALACHITE, **{key: STONE[key] for key in "ston"}}
-FRAG_GREEN_L = (".kkkk.", "k1223k", "k1233k", "k2344k", ".kkkk.")
-FRAG_GREEN_S = (".kkk.", "k123k", "k234k", ".kkk.")
-FRAG_GREEN_T = ("..kk..", ".k12k.", "k1233k", "k2344k", ".kkkk.")
-FRAG_GREY_L = (".kkkk.", "ksttok", "kstonk", "ktonnk", ".kkkk.")
-FRAG_GREY_S = (".kkk.", "kstok", "ktonk", ".kkk.")
-
-
-def paint_crushed_ore() -> Image.Image:
-    img = Image.new("RGBA", (16, 16), CLEAR)
-    for frag, x, y in (
-        (FRAG_GREEN_T, 5, 1),
-        (FRAG_GREY_L, 0, 4),
-        (FRAG_GREEN_L, 10, 5),
-        (FRAG_GREY_S, 6, 6),
-        (FRAG_GREEN_L, 3, 10),
-        (FRAG_GREY_L, 9, 10),
-        (FRAG_GREEN_S, 0, 9),
-    ):
-        stamp(img, FRAG, frag, x, y)
-    return img
-
-
+# A heap of concentrate or powder; the other painters fill it from their own palettes.
 ORE_CONCENTRATE = art(
     "................",
     "................",
@@ -335,53 +312,6 @@ ORE_CONCENTRATE = art(
     "k33431434354455k",
     "k44345445453555k",
     ".kkkkkkkkkkkkkk.",
-    "................",
-)
-
-SLAG = {
-    "k": K,
-    **pal(w=(206, 210, 216), _1=(122, 108, 104), _2=(86, 70, 64), _3=(58, 45, 41), _4=(38, 29, 27),
-          _5=(24, 18, 18), c=(214, 104, 52), C=(150, 66, 36)),
-}
-SLAG_MAP = art(
-    "................",
-    "................",
-    ".....kkkkkk.....",
-    "...kk122233kkk..",
-    "..k1ww2233c333k.",
-    "..k1w22334C3344k",
-    ".k12222344333w4k",
-    ".k223c33443314k.",
-    "k122CC334433344k",
-    "k22333344553c45k",
-    "k3233455544CC45k",
-    "k333w3455444455k",
-    ".k3313445c44555k",
-    ".kk433344C5555k.",
-    "...kkkkkkkkkkk..",
-    "................",
-)
-
-CRUDE_COPPER = {
-    "k": K,
-    **pal(a=(214, 142, 98), b=(174, 105, 66), c=(134, 76, 47), d=(94, 51, 33), x=(62, 44, 38)),
-}
-CRUDE_COPPER_MAP = art(
-    "................",
-    "................",
-    ".....kkkkk......",
-    "...kkaabbbkkkk..",
-    "..kaaabbcbaabbk.",
-    "..kaabbccaabbbck",
-    ".kaabbxdcabbxcck",
-    ".kabbccbbbbbccdk",
-    "kaabbbbaabbccddk",
-    "kabxbbaabbbbcdk.",
-    "kabbbcabbxcbbcdk",
-    "kbbbccbbbccbccdk",
-    ".kbccdbbccxccdk.",
-    ".kkcddkcccdddk..",
-    "...kkk.kkkkkk...",
     "................",
 )
 
@@ -1237,10 +1167,6 @@ def build_items() -> dict[str, Image.Image]:
         items[f"{shape}_mold"] = paint_mold(FIRED_CLAY, cavity)
     items |= {
         "malachite_chunk": paint(MALACHITE, MALACHITE_CHUNK),
-        "crushed_ore": paint_crushed_ore(),
-        "ore_concentrate": paint(MALACHITE, ORE_CONCENTRATE),
-        "slag": paint(SLAG, SLAG_MAP),
-        "crude_copper": paint(CRUDE_COPPER, CRUDE_COPPER_MAP),
         "stone_hammer": paint(HAMMER, STONE_HAMMER),
         "sieve": paint(SIEVE, SIEVE_MAP),
         "copper_pickaxe_head": paint(COPPER, COPPER_PICKAXE_HEAD),

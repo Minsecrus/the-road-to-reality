@@ -17,7 +17,7 @@ The model takes each face from the part of the elevation in front of it. Check c
 | `assets/trtr/textures/block/reinforced_concrete.png` | The same concrete, slightly darker, with four small bar ends near the corners. |
 | `assets/trtr/textures/item/cement_raw_mix.png` | A heap of coarse pale stone chips mixed with brown clay. |
 | `assets/trtr/textures/item/cement_raw_meal.png` | A smooth heap of pale beige powder. |
-| `assets/trtr/textures/item/cement_clinker.png` | A few dark grey-green rounded nodules. |
+| `assets/trtr/textures/item/tint/cement_clinker.png` (grey body, tinted by composition; `tint/cement_clinker_outline.png` over it) | A few dark grey-green rounded nodules. |
 | `assets/trtr/textures/item/ground_clinker.png` | A heap of dark grey powder. |
 | `assets/trtr/textures/item/cement.png` | A tied paper-brown sack with grey powder at the mouth. |
 | `assets/trtr/textures/item/reinforcing_bar.png` | A diagonal ribbed iron bar, lightly rusted. |

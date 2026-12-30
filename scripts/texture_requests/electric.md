@@ -7,7 +7,7 @@ Item textures of the models of `scripts/generate_m4c_electric_data.py`, all 16x1
 | Path | Used by | Description |
 |---|---|---|
 | `assets/trtr/textures/item/form/<form>.png` | items `metal_button`, `crystals` | One grey shape per form (button, ingot, lump, powder, crystals, jar, flask), tinted with the main substance; `<form>_outline.png` is the untinted layer with the black outline, glass and cork. |
-| `assets/trtr/textures/item/anode_slime.png` | item `anode_slime` | A lump of black-grey mud with a few tiny silver and gold flecks. |
+| `assets/trtr/textures/item/tint/anode_slime.png` (grey body, tinted by composition; `tint/anode_slime_outline.png` over it) | item `anode_slime` | A lump of black-grey mud with a few tiny silver and gold flecks. |
 | `assets/trtr/textures/item/porcelain_insulator.png` | item `porcelain_insulator` | A white glazed porcelain bell insulator with a brown groove. |
 | `assets/trtr/textures/item/draw_plate.png` | item `draw_plate` | A flat steel plate with a row of holes of decreasing size. |
 | `assets/trtr/textures/item/fuse_link.png` | item `fuse_link` | A short length of soft grey wire between two small brass tags. |

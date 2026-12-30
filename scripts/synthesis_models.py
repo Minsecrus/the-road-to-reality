@@ -202,8 +202,9 @@ def vessels():
     block_states('ammonia_condenser', {'': 'ammonia_condenser'}, facing=False)
 
 
-def compressor():
-    m = Model('gas_compressor', particle='base')
+def compressor(running=False):
+    """running: the crosshead at the cylinder end of its stroke, after-images back to the crank; the flywheel a disc."""
+    m = Model('gas_compressor' + ('_running' if running else ''), base='gas_compressor', particle='base')
     m.box((0, 0, 0), (16, 2, 16), {'*': 'base', 'u': 'base_top', 'd': 'base_top'})
     # Finned cylinder to the outlet, piston rod, crank disc, crankshaft in two bearings, open flywheel on the east side.
     m.round('z', (4, 4, 1), (10, 10, 7), 1, {'n': 'cylinder_end', 's': 'cylinder_end', '*': 'cylinder', 'u': 'cylinder', 'd': 'cylinder'})
@@ -212,7 +213,21 @@ def compressor():
     m.bar((5, 2, 2), (9, 4, 6), 'dark_iron')
     m.box((5, 5, 0), (11, 11, 1), {'n': 'part/nozzle', '*': '~iron'}, skip='s')
     m.bar((6.5, 6.5, 7), (7.5, 7.5, 11), 'steel')
-    m.bar((6, 6, 9.5), (8, 9, 12.5), 'steel')
+
+    def crosshead(z):
+        m.bar((5.5, 5.75, z), (8.5, 8.25, z + 1.4), 'brass')
+
+    if running:
+        crosshead(6.9)
+        m.bar((6.3, 6.6, 9), (7.7, 11, 12), 'steel')
+        with m.ghost():
+            crosshead(8)
+            m.round('x', (5.9, 5, 8), (8.1, 11, 14), 1.75, '~steel')  # the circle the crank sweeps
+        with m.ghost(faint=True):
+            crosshead(9.1)
+    else:
+        crosshead(8.4)
+        m.bar((6, 6, 9.8), (8, 8.9, 12.5), 'steel')
     for x in (3, 10):
         m.bar((x, 2, 9.5), (x + 2, 9, 12.5), 'dark_iron')
         m.bar((x - 0.25, 7.5, 9.75), (x + 2.25, 9.5, 12.25), 'brass')
@@ -221,12 +236,20 @@ def compressor():
     for turn in (None, ('x', 45, centre)):
         for a, b in (((12.5, 12, 8.9), (14.5, 13, 13.1)), ((12.5, 3, 8.9), (14.5, 4, 13.1)), ((12.5, 5.9, 6), (14.5, 10.1, 7)), ((12.5, 5.9, 15), (14.5, 10.1, 16))):
             m.bar(a, b, 'dark_iron', rot=turn)
-    m.bar((13, 4, 10.5), (14, 12, 11.5), 'iron')
-    m.bar((13, 7.5, 7), (14, 8.5, 15), 'iron')
+    if running:  # the arms run together into a disc
+        m.box((13.3, 3.5, 6.5), (13.7, 12.5, 15.5), {'*': ('look/spin_arms', (1, 1, 15, 15))}, only='ew', layer='cutout')
+        with m.ghost():
+            m.round('x', (12.3, 2.6, 5.6), (14.7, 13.4, 16), 3, '~dark_iron')
+    else:
+        m.bar((13, 4, 10.5), (14, 12, 11.5), 'iron')
+        m.bar((13, 7.5, 7), (14, 8.5, 15), 'iron')
     m.bar((12, 6.5, 9.5), (15, 9.5, 12.5), 'iron')
     m.bar((2.5, 2, 13.5), (3.5, 9, 14.5), 'brass')
     dial(m, 0, 8, 13.5, 2)
     m.write()
+    if not running:
+        compressor(running=True)
+        block_states('gas_compressor', {'running=false': 'gas_compressor', 'running=true': 'gas_compressor_running'})
 
 
 def pots():
@@ -276,7 +299,7 @@ def pots():
     m.write()
 
 
-STATEFUL = {'gas_producer', 'ammonia_burner', 'rotary_kiln', 'steel_ladle', 'ammonia_condenser', 'ammonia_converter'}
+STATEFUL = {'gas_producer', 'ammonia_burner', 'rotary_kiln', 'steel_ladle', 'gas_compressor', 'ammonia_condenser', 'ammonia_converter'}
 
 
 def emit(blocks):

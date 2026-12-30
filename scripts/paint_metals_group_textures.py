@@ -50,32 +50,9 @@ BRASS = {"k": K, **pal(h=(255, 248, 164), l=(236, 212, 86), m=(178, 148, 44), d=
 # Bloomery items
 # ---------------------------------------------------------------------------
 
-ROASTED = {"k": K, **pal(_1=(188, 122, 120), _2=(146, 80, 84), _3=(110, 54, 64), _4=(76, 36, 48), x=(42, 18, 28),
-                         r=(208, 112, 60), R=(168, 78, 46))}
-ROASTED_BACK = ("..1122..", ".1rR233.", "112x2334", "12x22x34", "22233344", ".33344..")
-ROASTED_LEFT = ("..112...", ".1Rr22..", "112R23x.", "1x222334", "22x23x34", "2332334.", ".34444..")
-ROASTED_RIGHT = ("..122..", ".1rR23.", "112x334", "12x2R34", "2233x44", ".3444..")
-
+# Cast iron, broken or as cast.
 PIG_IRON = {"k": K, **pal(h=(232, 235, 236), l=(192, 196, 200), m=(146, 150, 158), d=(96, 100, 110),
                           w=(255, 255, 255), x=(104, 112, 130), y=(176, 186, 202))}
-PIG_IRON_MAP = art(
-    "................",
-    "................",
-    ".....hhh........",
-    "...hhlllh..hh...",
-    "..hllmlllhhllh..",
-    ".hlllllllllmlm..",
-    ".hlmllhllllllm..",
-    "..hllllllmlmwyx.",
-    "..mlllhlllwxywx.",
-    ".hllmllllmywxyd.",
-    ".hlllllhmwxywxd.",
-    ".mlmllllmyxwxyd.",
-    "..mmllmmdxywxd..",
-    "...dmmddddxyd...",
-    "....ddd..ddd....",
-    "................",
-)
 
 LIME_FLUX = art(
     "................",
@@ -204,27 +181,6 @@ def solder_stick(u: int, v: int) -> str | None:
         return "w"
     return "hwlmd"[v - 13]
 
-
-CAKE = {"k": K, **pal(a=(222, 152, 106), b=(180, 110, 70), c=(140, 82, 52), d=(102, 57, 38), e=(68, 40, 31),
-                      g=(166, 176, 194), G=(114, 124, 144))}
-LIQUATION_CAKE = art(
-    "................",
-    "................",
-    "................",
-    "................",
-    ".....aaaaaa.....",
-    "...aabbgggbaa...",
-    "..abgGbbgGbbba..",
-    ".aabggbbbbbgGba.",
-    ".abbbbbggGbbbba.",
-    ".aabgGbbgbbggaa.",
-    ".caaabbbbbbaaad.",
-    ".dccaaaaaaaaccd.",
-    ".dcccGcccccGcde.",
-    "..ddccccccccde..",
-    "....ddddddee....",
-    "................",
-)
 
 SILVER_BUTTON = art(
     "................",
@@ -409,10 +365,6 @@ POWDER_HEAP = art(
     ".22333333344444.",
     "................",
 )
-
-CLINKER = {"k": K, **pal(_1=(148, 158, 142), _2=(108, 118, 104), _3=(78, 87, 77), _4=(52, 59, 54), x=(40, 46, 42))}
-CLINKER_BIG = ("..112..", ".112223", "1122x33", "1222334", "22x2344", ".33344.", "..444..")
-CLINKER_MID = (".112.", "11223", "12x34", "22334", ".344.")
 
 SACK = {"k": K, **pal(a=(222, 190, 142), b=(194, 158, 108), c=(158, 122, 78), d=(116, 86, 54), y=(240, 224, 176),
                       Y=(176, 152, 96), g=(182, 182, 178), G=(142, 142, 140), W=(208, 208, 204))}
@@ -933,14 +885,11 @@ def paint_reinforced() -> Image.Image:
 
 def build_items() -> dict[str, Image.Image]:
     return {
-        "roasted_iron_ore": pieces((ROASTED, ROASTED_BACK, 5, 1), (ROASTED, ROASTED_RIGHT, 8, 8), (ROASTED, ROASTED_LEFT, 1, 7)),
-        "pig_iron": item(PIG_IRON, PIG_IRON_MAP),
         "lime_flux": item(LIME, LIME_FLUX),
         "lead_ingot": item(LEAD, LEAD_INGOT),
         "crude_lead": item(CRUDE_LEAD, CRUDE_LEAD_INGOT),
         "lead_sheet": item(LEAD, LEAD_SHEET),
         "solder": diagonal(SOLDER, solder_stick),
-        "liquation_cake": item(CAKE, LIQUATION_CAKE),
         "silver_button": item(SILVER, SILVER_BUTTON),
         "silver_ingot": item(SILVER, SILVER_INGOT),
         "zinc_ingot": item(ZINC, ZINC_INGOT),
@@ -955,8 +904,6 @@ def build_items() -> dict[str, Image.Image]:
         "cementation_crucible": paint(SEALED_CRUCIBLE_PALETTE, SEALED_CRUCIBLE),
         "cement_raw_mix": item(RAW_MIX, CEMENT_RAW_MIX),
         "cement_raw_meal": item(MEAL, POWDER_HEAP),
-        "cement_clinker": pieces((CLINKER, CLINKER_MID, 9, 2), (CLINKER, CLINKER_BIG, 2, 1), (CLINKER, CLINKER_BIG, 8, 7),
-                                 (CLINKER, CLINKER_MID, 2, 9)),
         "ground_clinker": item(GROUND_CLINKER, POWDER_HEAP),
         "cement": item(SACK, CEMENT_SACK),
         "reinforcing_bar": diagonal(BAR, reinforcing_bar),

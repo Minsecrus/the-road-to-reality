@@ -125,26 +125,40 @@ facing_states('edge_runner_mill', toward_player=True)
 item_from_block('edge_runner_mill')
 
 # Two flywheels either side of a V of toothed plates; broken rock lies in the mouth.
-m = Shape('jaw_crusher', 'mech_cast_boards')
-for z in (2, 11):
-    m.box((1.6, 0, z), (14.4, 2, z + 3), Beam(CAST, 'x'))
-for x in (2.5, 12):
-    m.box((x, 2, 2), (x + 1.5, 14, 14), 'mech_iron_boards')
-m.box((4, 6, 2), (12, 14, 3.5), 'mech_iron_boards', faces={'south': 'mech_jaw_plate'})
-m.box((3.9, 14, 1.6), (12.1, 15, 3.2), Beam(CAST, 'x'))
-m.box((4, 2, 12.5), (12, 11, 14), 'mech_iron_boards')
-m.box((4.1, 3, 6.2), (11.9, 14.5, 7.6), 'mech_iron_boards', faces={'north': 'mech_jaw_plate', 'up': Beam(IRON, 'x')},
-      rot=('x', 22.5, (8, 3, 7)))
-m.box((4, 2, 3.6), (12, 3, 12.5), 'mech_ore', skip=('down',))
-m.box((5, 3, 2.4), (8, 4.6, 5), 'mech_ore')
-m.box((8.5, 3, 3), (11, 4.2, 5.5), Shift('mech_ore', 5, 3))
-m.box((6.5, 2, 0.8), (10, 3.2, 2), Shift('mech_ore', 2, 6))
-for lo, hi in ((0, 2), (14, 16)):
-    m.ring('x', CENTRE, 5.4, 7.6, lo + 0.2, hi - 0.2, CAST)
-    m.rays('x', CENTRE, -0.8, 0.8, 1.5, 5.6, lo + 0.5, hi - 0.5, CAST, count=4)
-    m.disc('x', CENTRE, 4, lo, hi, 'mech_iron_round', Beam(IRON, 'x'))
-m.save()
-facing_states('jaw_crusher', toward_player=True)
+# Running, the jaw is shut on the rock, its open position still showing, and the flywheels' arms run together.
+for suffix in ('', '_running'):
+    m = Shape('jaw_crusher' + suffix, 'mech_cast_boards')
+    for z in (2, 11):
+        m.box((1.6, 0, z), (14.4, 2, z + 3), Beam(CAST, 'x'))
+    for x in (2.5, 12):
+        m.box((x, 2, 2), (x + 1.5, 14, 14), 'mech_iron_boards')
+    m.box((4, 6, 2), (12, 14, 3.5), 'mech_iron_boards', faces={'south': 'mech_jaw_plate'})
+    m.box((3.9, 14, 1.6), (12.1, 15, 3.2), Beam(CAST, 'x'))
+    m.box((4, 2, 12.5), (12, 11, 14), 'mech_iron_boards')
+
+    def jaw(open_by):
+        m.box((4.1, 3, 6.2), (11.9, 14.5, 7.6), 'mech_iron_boards', faces={'north': 'mech_jaw_plate', 'up': Beam(IRON, 'x')},
+              rot=('x', open_by, (8, 3, 7)))
+
+    if suffix:
+        jaw(0)
+        with m.ghost():
+            jaw(22.5)
+    else:
+        jaw(22.5)
+    m.box((4, 2, 3.6), (12, 3, 12.5), 'mech_ore', skip=('down',))
+    m.box((5, 3, 2.4), (8, 4.6, 5), 'mech_ore')
+    m.box((8.5, 3, 3), (11, 4.2, 5.5), Shift('mech_ore', 5, 3))
+    m.box((6.5, 2, 0.8), (10, 3.2, 2), Shift('mech_ore', 2, 6))
+    for lo, hi in ((0, 2), (14, 16)):
+        m.ring('x', CENTRE, 5.4, 7.6, lo + 0.2, hi - 0.2, 'look/spin/mech_cast' if suffix else CAST)
+        if suffix:
+            m.disc('x', CENTRE, 12, lo + 0.6, hi - 0.6, 'look/spin_arms', 'look/spin_arms')
+        else:
+            m.rays('x', CENTRE, -0.8, 0.8, 1.5, 5.6, lo + 0.5, hi - 0.5, CAST, count=4)
+        m.disc('x', CENTRE, 4, lo, hi, 'mech_iron_round', Beam(IRON, 'x'))
+    m.save()
+facing_states('jaw_crusher', {(('running', False),): 'jaw_crusher', (('running', True),): 'jaw_crusher_running'}, toward_player=True)
 item_from_block('jaw_crusher')
 
 # Riveted drum on trunnions with a girth gear and a bolted hatch.

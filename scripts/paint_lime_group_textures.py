@@ -51,8 +51,6 @@ ASH = {"k": K, **pal(_1=(206, 205, 201), _2=(180, 179, 175), _3=(150, 148, 145),
                      x=(44, 41, 42))}
 POTASH = {"k": K, **pal(w=(255, 255, 255), _1=(238, 232, 214), _2=(214, 204, 180), _3=(180, 167, 140),
                         _4=(142, 129, 104))}
-BATCH = {"k": K, **pal(w=(252, 251, 246), W=(222, 219, 208), _1=(238, 220, 164), _2=(220, 198, 138),
-                       _3=(192, 168, 110), _4=(154, 131, 82))}
 # Glass: g/G thin and thick wall (translucent), e edge, d shade, w rim highlight.
 GLASS: Palette = {
     "k": (34, 66, 52, 255),
@@ -367,25 +365,6 @@ POTASH_MAP = art(
     "k112311231w2334k",
     "k23w2323w233344k",
     "k33444344434444k",
-    ".kkkkkkkkkkkkkk.",
-    "................",
-)
-
-GLASS_BATCH = art(
-    "................",
-    "................",
-    "................",
-    "................",
-    "................",
-    ".......kk.......",
-    ".....kkwwkk.....",
-    "....k1wwww2k....",
-    "...k112wWw22k...",
-    "..k1ww122222Wk..",
-    ".k11wwW2222wW3k.",
-    ".k1122222Ww2233k",
-    "k122wW223wW2333k",
-    "k22333W23333444k",
     ".kkkkkkkkkkkkkk.",
     "................",
 )
@@ -1222,7 +1201,6 @@ def lime_items() -> dict[str, Image.Image]:
         "refractory_brick": paint(FIRED_BRICK, BRICK_ITEM),
         "wood_ash": paint(ASH, WOOD_ASH),
         "potash": paint(POTASH, POTASH_MAP),
-        "glass_batch": paint(BATCH, GLASS_BATCH),
         "blowpipe": paint({**COPPER, **WOOD, **FIBER, "x": (30, 16, 12, 255)}, BLOWPIPE_MAP),
         "glass_flask": paint(GLASS, GLASS_FLASK),
         "glass_retort": paint(GLASS, GLASS_RETORT),
