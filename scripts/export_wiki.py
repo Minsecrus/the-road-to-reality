@@ -456,7 +456,22 @@ def item_picture(item: str) -> Image.Image | None:
             r, g, b, a = layer.split()
             layer = Image.merge('RGBA', [band.point(lambda v, k=k: v * k // 255) for band, k in zip((r, g, b), tint)] + [a])
         base = layer if base is None else Image.alpha_composite(base, layer.resize(base.size, Image.NEAREST))
-    return base
+    return soft_outline(base)
+
+
+OUTLINE, DARK = 40, 72
+
+
+def soft_outline(picture: Image.Image) -> Image.Image:
+    """Sprites are outlined in pure black, darker than the tiles of the dark theme, where it looks like a hole. The darkest
+    tones are lifted, black to a dark grey and the rest in step, so that nothing changes places; on white it still reads as black."""
+    def lift(pixel):
+        r, g, b, a = pixel
+        add = max(0, round(OUTLINE * (1 - max(r, g, b) / DARK)))
+        return r + add, g + add, b + add + (add > 20) * 4, a
+    picture = picture.convert('RGBA')
+    picture.putdata([lift(pixel) if pixel[3] else pixel for pixel in picture.get_flattened_data()])
+    return picture
 
 
 TINTS = {  # grey sprites that the game colours by their contents: the usual contents
