@@ -2985,5 +2985,6 @@
   "tooltip.trtr.wild_root": "挖掘棒或骨铲蹲下挖草地、泥土，四次里约有一次挖到。烤着吃更顶饱",
   "tooltip.trtr.ember_pot": "对着燃着的篝火取火种，两天之内能点着别的篝火；能用八次",
   "tooltip.trtr.compost": "堆肥桶满了空手掏出来的。施在耕地上补氮磷钾，和粪肥一样",
-  "tooltip.trtr.wooden_clogs": "木底的鞋：踩热渣、生石灰不受伤，没有厚底靴耐穿"
+  "tooltip.trtr.wooden_clogs": "木底的鞋：踩热渣、生石灰不受伤，没有厚底靴耐穿",
+  "block.trtr.firewood_pile": "一抱木柴"
 }

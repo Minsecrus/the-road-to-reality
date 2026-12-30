@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "lit=false,pieces=1": {
+      "model": "trtr:block/firewood_pile_1"
+    },
+    "lit=true,pieces=1": {
+      "model": "trtr:block/firewood_pile_1_lit"
+    },
+    "lit=false,pieces=2": {
+      "model": "trtr:block/firewood_pile_2"
+    },
+    "lit=true,pieces=2": {
+      "model": "trtr:block/firewood_pile_2_lit"
+    },
+    "lit=false,pieces=3": {
+      "model": "trtr:block/firewood_pile_3"
+    },
+    "lit=true,pieces=3": {
+      "model": "trtr:block/firewood_pile_3_lit"
+    },
+    "lit=false,pieces=4": {
+      "model": "trtr:block/firewood_pile_4"
+    },
+    "lit=true,pieces=4": {
+      "model": "trtr:block/firewood_pile_4_lit"
+    }
+  }
+}

@@ -2985,5 +2985,6 @@
   "tooltip.trtr.wild_root": "Sneak with a digging stick or bone shovel on grass or dirt; about one dig in four turns one up. Better roasted",
   "tooltip.trtr.ember_pot": "Take embers from a lit campfire; they light another within two days. Eight uses",
   "tooltip.trtr.compost": "Taken from a full composter with an empty hand. On farmland it feeds like manure",
-  "tooltip.trtr.wooden_clogs": "Wooden soles: hot slag and quicklime underfoot do no harm, though they wear out before thick boots"
+  "tooltip.trtr.wooden_clogs": "Wooden soles: hot slag and quicklime underfoot do no harm, though they wear out before thick boots",
+  "block.trtr.firewood_pile": "Armful of Firewood"
 }

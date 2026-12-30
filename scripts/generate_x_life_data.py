@@ -989,6 +989,37 @@ tag('item', 'shovels', ['trtr:bone_shovel'], 'minecraft')
 write('data/neoforge/data_maps/item/compostables.json', {'replace': False, 'values': {
     'trtr:wild_root': {'chance': 0.65}, 'trtr:withe': {'chance': 0.3}, 'trtr:bark': {'chance': 0.3},
     'trtr:grass_bundle': {'chance': 0.5}, 'trtr:threshed_grain': {'chance': 0.65}, 'trtr:manure': {'chance': 0.85}}})
+# A loose armful of firewood (LifeFinal.FirewoodPileBlock): one to four billets lying crosswise on the ground. Lit, the
+# ends glow and embers show between them. Painted textures of the firewood stack; nothing new to paint.
+def firewood_pile(pieces, lit):
+    end = '_lit' if lit else ''
+    m = Machine(f'firewood_stack_end{end}')
+    logs = [(2, 0, 3, 14, 3, 6), (2, 0, 9, 14, 3, 12), (3, 3, 2, 6, 6, 14), (9, 3, 2, 12, 6, 14)][:pieces]
+    for x0, y0, z0, x1, y1, z1 in logs:
+        along_x = x1 - x0 > z1 - z0
+        ends = f'firewood_stack_end{end}'
+        bark = f'fire/firewood_top{end}'
+        m.box(x0, y0, z0, x1, y1, z1, bark, **({'e': ends, 'w': ends} if along_x else {'n': ends, 's': ends}))
+    if lit:
+        m.box(4, 0, 4, 12, 1.5, 12, 'fire/embers', glow=True)
+    return m
+
+
+for pieces in range(1, 5):
+    for lit in (False, True):
+        firewood_pile(pieces, lit).write(f'firewood_pile_{pieces}' + ('_lit' if lit else ''))
+write('assets/trtr/blockstates/firewood_pile.json', {'variants': {
+    f'lit={str(lit).lower()},pieces={pieces}': {'model': f'trtr:block/firewood_pile_{pieces}' + ('_lit' if lit else '')}
+    for pieces in range(1, 5) for lit in (False, True)}})
+# Taking it apart gives the wood back (unlit only: a burning pile is gone when broken).
+block_loot('firewood_pile', [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'trtr:firewood', 'functions': [
+    {'function': 'minecraft:set_count', 'count': pieces, 'conditions': [state_is('firewood_pile', pieces=pieces)]}
+    for pieces in range(1, 5)]}], 'conditions': [state_is('firewood_pile', lit=False)]}])
+tag('block', 'mineable/axe', ['trtr:firewood_pile'], 'minecraft')
+# Lit, it heats the rock face beside it like a campfire (rockbreak.RockBreak.isHeatSource reads the LIT property).
+tag('block', 'rock_heaters', ['trtr:firewood_pile'])
+tag('block', 'open_flames/large', ['trtr:firewood_pile'])
+t['block.trtr.firewood_pile'] = ('一抱木柴', 'Armful of Firewood')
 FINAL_TOOLTIPS = {
     'bone_awl': ('骨头和燧石刃削的。缝皮具时代替骨针，不消耗，只磨损', 'Whittled from bone with a flint blade. Sews leather like the needle, worn rather than used up'),
     'bone_shovel': ('比挖掘棒耐用。蹲下右键草地、泥土挖根茎；对着水下的泥底挖河泥', 'Outlasts the digging stick. Sneak and use on grass or dirt to dig roots; under water it digs river mud'),

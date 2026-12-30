@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/firewood_stack_end_lit",
+    "firewood_top_lit": "trtr:block/fire/firewood_top_lit",
+    "firewood_stack_end_lit": "trtr:block/firewood_stack_end_lit",
+    "embers": "trtr:block/fire/embers"
+  },
+  "elements": [
+    {"from": [2, 0, 3], "to": [14, 3, 6], "faces": {"north": {"texture": "#firewood_top_lit"}, "south": {"texture": "#firewood_top_lit"}, "east": {"texture": "#firewood_stack_end_lit"}, "west": {"texture": "#firewood_stack_end_lit"}, "up": {"texture": "#firewood_top_lit"}, "down": {"texture": "#firewood_top_lit", "cullface": "down"}}},
+    {"from": [2, 0, 9], "to": [14, 3, 12], "faces": {"north": {"texture": "#firewood_top_lit"}, "south": {"texture": "#firewood_top_lit"}, "east": {"texture": "#firewood_stack_end_lit"}, "west": {"texture": "#firewood_stack_end_lit"}, "up": {"texture": "#firewood_top_lit"}, "down": {"texture": "#firewood_top_lit", "cullface": "down"}}},
+    {"from": [3, 3, 2], "to": [6, 6, 14], "faces": {"north": {"texture": "#firewood_stack_end_lit"}, "south": {"texture": "#firewood_stack_end_lit"}, "east": {"texture": "#firewood_top_lit"}, "west": {"texture": "#firewood_top_lit"}, "up": {"texture": "#firewood_top_lit"}, "down": {"texture": "#firewood_top_lit"}}},
+    {"from": [4, 0.02, 4], "to": [12, 1.5, 12.02], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#embers"}, "south": {"texture": "#embers"}, "east": {"texture": "#embers"}, "west": {"texture": "#embers"}, "up": {"texture": "#embers"}, "down": {"texture": "#embers"}}}
+  ]
+}

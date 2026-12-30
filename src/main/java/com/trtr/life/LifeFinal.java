@@ -98,6 +98,148 @@ public final class LifeFinal {
     public static final DeferredItem<LifeItems.GearItem> WOODEN_CLOGS = I.register("wooden_clogs",
             () -> new LifeItems.GearItem(new Item.Properties().durability(40), EquipmentSlot.FEET, Gear.BOOTS));
 
+    // ---- 散放的木柴（docs/012 火烧法："在岩面旁点燃柴堆或木柴"）
+
+    /**
+     * 一抱木柴：拿木柴对着地面蹲下右键放下（至多 4 份），火把、火种罐、燧石钢点着，一份烧 40 秒（{@code Heat.Fuel.FIREWOOD}）。
+     * 点着时进 {@code trtr:rock_heaters}，所以破岩模块照样把它当火源烤旁边的岩面；烧完不留东西。
+     */
+    public static final class FirewoodPileBlock extends net.minecraft.world.level.block.Block {
+        public static final net.minecraft.world.level.block.state.properties.BooleanProperty LIT =
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT;
+        public static final net.minecraft.world.level.block.state.properties.IntegerProperty PIECES =
+                net.minecraft.world.level.block.state.properties.IntegerProperty.create("pieces", 1, 4);
+        private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE = box(1, 0, 1, 15, 6, 15);
+
+        public FirewoodPileBlock(Properties properties) {
+            super(properties);
+            registerDefaultState(stateDefinition.any().setValue(LIT, false).setValue(PIECES, 1));
+        }
+
+        @Override
+        protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition.Builder<
+                net.minecraft.world.level.block.Block, BlockState> builder) {
+            builder.add(LIT, PIECES);
+        }
+
+        @Override
+        protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level,
+                BlockPos pos, net.minecraft.world.phys.shapes.CollisionContext context) {
+            return SHAPE;
+        }
+
+        @Override
+        protected boolean canSurvive(BlockState state, net.minecraft.world.level.LevelReader level, BlockPos pos) {
+            return level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP);
+        }
+
+        @Override
+        protected BlockState updateShape(BlockState state, net.minecraft.core.Direction side, BlockState neighbour,
+                net.minecraft.world.level.LevelAccessor level, BlockPos pos, BlockPos from) {
+            return side == net.minecraft.core.Direction.DOWN && !canSurvive(state, level, pos)
+                    ? Blocks.AIR.defaultBlockState() : state;
+        }
+
+        /** 一份木柴烧多少刻。 */
+        public static int burnTicks() {
+            return com.trtr.chem.Heat.Fuel.FIREWOOD.burnSeconds() * 20;
+        }
+
+        public static boolean lighter(ItemStack stack, Level level) {
+            return com.trtr.block.FirewoodStackBlock.isTorch(stack) || stack.is(Items.FLINT_AND_STEEL)
+                    || (stack.getItem() instanceof LifeItems.EmberJarItem && LifeItems.EmberJarItem.glowing(stack, level.getGameTime()));
+        }
+
+        @Override
+        protected net.minecraft.world.ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+                Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+            if (stack.is(TRTRItems.FIREWOOD.get()) && state.getValue(PIECES) < 4) {
+                if (!level.isClientSide()) {
+                    level.setBlock(pos, state.setValue(PIECES, state.getValue(PIECES) + 1), 3);
+                    stack.consume(1, player);
+                    level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+                }
+                return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide());
+            }
+            if (state.getValue(LIT) || !lighter(stack, level) || level.isRainingAt(pos.above())) {
+                return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            }
+            if (!level.isClientSide()) {
+                level.setBlock(pos, state.setValue(LIT, true), 3);
+                level.scheduleTick(pos, this, burnTicks());
+                level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS, 0.8F, 1.0F);
+                if (stack.isDamageableItem()) stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
+                if (stack.getItem() instanceof LifeItems.EmberJarItem) stack.remove(LifeModule.HOT_UNTIL.get());
+            }
+            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
+
+        /** 每 40 秒烧掉一份；最后一份烧完，火灭，留一份草木灰。 */
+        @Override
+        protected void tick(BlockState state, ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+            if (!state.getValue(LIT)) return;
+            int pieces = state.getValue(PIECES);
+            if (pieces > 1) {
+                level.setBlock(pos, state.setValue(PIECES, pieces - 1), 3);
+                level.scheduleTick(pos, this, burnTicks());
+                return;
+            }
+            level.removeBlock(pos, false);
+            net.minecraft.world.level.block.Block.popResource(level, pos, new ItemStack(LifeModule.WOOD_ASH.get()));
+            level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 1.0F);
+        }
+
+        @Override
+        public void animateTick(BlockState state, Level level, BlockPos pos, net.minecraft.util.RandomSource random) {
+            if (!state.getValue(LIT)) return;
+            level.addParticle(net.minecraft.core.particles.ParticleTypes.FLAME, pos.getX() + 0.3 + random.nextDouble() * 0.4,
+                    pos.getY() + 0.4, pos.getZ() + 0.3 + random.nextDouble() * 0.4, 0, 0.02, 0);
+            if (random.nextInt(3) == 0) {
+                level.addParticle(net.minecraft.core.particles.ParticleTypes.SMOKE, pos.getX() + 0.5, pos.getY() + 0.6, pos.getZ() + 0.5, 0, 0.05, 0);
+            }
+        }
+
+        @Override
+        protected void entityInside(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.Entity entity) {
+            if (state.getValue(LIT) && entity instanceof LivingEntity living && !entity.fireImmune()) {
+                living.hurt(level.damageSources().inFire(), 1.0F);
+            }
+        }
+
+        @Override
+        protected float getShadeBrightness(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+            return com.trtr.block.OpenModel.SHADE;
+        }
+    }
+
+    public static final net.neoforged.neoforge.registries.DeferredBlock<FirewoodPileBlock> FIREWOOD_PILE =
+            com.trtr.TRTRBlocks.BLOCKS.register("firewood_pile", () -> new FirewoodPileBlock(
+                    net.minecraft.world.level.block.state.BlockBehaviour.Properties.of()
+                            .mapColor(net.minecraft.world.level.material.MapColor.WOOD).strength(0.5F)
+                            .sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()
+                            .lightLevel(state -> state.getValue(FirewoodPileBlock.LIT) ? 13 : 0)
+                            .pushReaction(net.minecraft.world.level.material.PushReaction.DESTROY)));
+
+    /** 蹲下拿木柴右键地面的上面：放下一抱木柴（不蹲照旧，木柴不是方块）。 */
+    @SubscribeEvent
+    public static void onPlaceFirewood(PlayerInteractEvent.RightClickBlock event) {
+        Player player = event.getEntity();
+        ItemStack held = event.getItemStack();
+        Level level = event.getLevel();
+        if (!held.is(TRTRItems.FIREWOOD.get()) || !player.isShiftKeyDown() || event.getFace() != net.minecraft.core.Direction.UP) return;
+        BlockPos pos = event.getPos().above();
+        if (!level.getBlockState(pos).canBeReplaced() || !level.mayInteract(player, pos)
+                || !level.getBlockState(event.getPos()).isFaceSturdy(level, event.getPos(), net.minecraft.core.Direction.UP)) {
+            return;
+        }
+        event.setCanceled(true);
+        event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
+        if (level.isClientSide()) return;
+        level.setBlock(pos, FIREWOOD_PILE.get().defaultBlockState(), 3);
+        held.consume(1, player);
+        level.playSound(null, pos, SoundEvents.WOOD_PLACE, SoundSource.BLOCKS, 0.8F, 1.0F);
+    }
+
     /** 有一行说明的物品（tooltip.trtr.&lt;id&gt;，由 generate_x_life_data.py 写）。 */
     public static final java.util.Set<String> DESCRIBED = java.util.Set.of("bone_awl", "bone_shovel", "bark_rope", "cable",
             "wild_root", "ember_pot", "compost", "wooden_clogs");
