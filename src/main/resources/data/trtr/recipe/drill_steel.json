@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B ",
+    " B"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    }
+  },
+  "result": {
+    "id": "trtr:drill_steel",
+    "count": 1
+  }
+}

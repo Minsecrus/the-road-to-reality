@@ -1,0 +1,19 @@
+{
+  "output": "trtr:pulley",
+  "count": 1,
+  "order": 90,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "item": "trtr:wooden_shaft",
+      "count": 1
+    },
+    {
+      "item": "trtr:wheel_spoke",
+      "count": 2
+    }
+  ]
+}

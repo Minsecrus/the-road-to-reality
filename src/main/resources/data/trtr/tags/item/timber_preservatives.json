@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "trtr:coal_tar_pitch",
+      "required": false
+    }
+  ]
+}

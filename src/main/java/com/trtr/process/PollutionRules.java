@@ -250,4 +250,6 @@ public final class PollutionRules {
     }
 
     private PollutionRules() {}
+    /** 在河里淘一次砂搅起的泥（015 环境后果：砂矿开采搅浑河水，下游鱼少），废水当量。五十筛到起点。 */
+    public static final double PLACER_TURBIDITY = 0.1;
 }

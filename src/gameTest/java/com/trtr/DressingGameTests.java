@@ -239,8 +239,12 @@ public class DressingGameTests {
         // 每选三块掉一块废石。
         use(helper, player, table, chalcopyriteChunk());
         use(helper, player, table, chalcopyriteChunk());
-        helper.assertTrue(itemsAt(helper, table.above()).stream().anyMatch(entity -> entity.getItem().is(TRTRItems.LOOSE_STONE.get())),
-                "The waste rock comes off the table as loose stone");
+        helper.assertTrue(itemsAt(helper, table.above()).stream().anyMatch(entity -> entity.getItem().is(TRTRItems.LOOSE_STONE.get()))
+                || Direction.Plane.HORIZONTAL.stream().anyMatch(side -> helper.getBlockState(table.relative(side)).is(DressingModule.WASTE_DUMP.get())),
+                "The waste rock comes off the table as a dump beside it (or as loose stone where there is no room)");
+        Direction.Plane.HORIZONTAL.forEach(side -> {
+            if (helper.getBlockState(table.relative(side)).is(DressingModule.WASTE_DUMP.get())) helper.setBlock(table.relative(side), Blocks.AIR);
+        });
         itemsAt(helper, table.above()).forEach(ItemEntity::discard);
         player.getInventory().clearContent();
 
@@ -626,6 +630,7 @@ public class DressingGameTests {
         helper.assertTrue(jaw.demandWatts() == 0 && jaw.insert(coarse.copy()) == 0 && jaw.insert(chunk.copy()) == 1
                 && jaw.demandWatts() == 1500, "The jaw crusher takes whole chunks only and asks for 1.5 kW");
         helper.assertTrue(Grains.of(jaw.process(chunk).primary()) == GrainSize.COARSE, "and gives coarse grain");
+        helper.assertTrue(ball.addBalls(), "The ball mill takes a charge of grinding balls");
         helper.assertTrue(ball.insert(coarse.copy()) == 1 && ball.demandWatts() == 2000
                 && Grains.of(ball.process(coarse).primary()) == GrainSize.FINE && ball.process(crushed(mix(GALENA, 1), GrainSize.FINE)) == null,
                 "The ball mill grinds to fine grain for 2 kW");
@@ -633,7 +638,7 @@ public class DressingGameTests {
         DressingMachineBlockEntity.setGrindingMedia((machine, simulate) -> false);
         helper.assertTrue(ball.demandWatts() == 0, "Without grinding balls the mill stands still");
         DressingMachineBlockEntity.setGrindingMedia(null);
-        helper.assertTrue(ball.demandWatts() == 2000, "The default needs no balls yet");
+        helper.assertTrue(ball.demandWatts() == 2000, "Back on its own charge of balls");
 
         ItemStack plank = new ItemStack(Items.OAK_PLANKS);
         ItemStack troughs = crafted(helper, 3, 2, plank, ItemStack.EMPTY, plank, plank, new ItemStack(Items.STICK), plank);

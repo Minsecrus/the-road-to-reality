@@ -74,6 +74,32 @@ public final class RoofCollapse {
         return state.is(RockBreakModule.TIMBER_SET.get()) && state.getValue(TimberSetBlock.AXIS) == axis;
     }
 
+    private static boolean isSteel(ServerLevel level, BlockPos pos, Direction.Axis axis) {
+        BlockState state = level.getBlockState(pos);
+        return state.is(RockBreakModule.STEEL_SUPPORTS) && steelAxis(state) == axis;
+    }
+
+    private static Direction.Axis steelAxis(BlockState state) {
+        return state.hasProperty(TimberSetBlock.AXIS) ? state.getValue(TimberSetBlock.AXIS) : Direction.Axis.X;
+    }
+
+    /** 钢支架的横梁：最长 5 格，两头要有腿（实心方块、支柱）或顶着岩壁。 */
+    static boolean steelBears(ServerLevel level, BlockPos pos, Direction.Axis axis) {
+        Direction forward = Direction.get(Direction.AxisDirection.POSITIVE, axis);
+        BlockPos first = pos;
+        BlockPos last = pos;
+        int length = 1;
+        while (isSteel(level, first.relative(forward.getOpposite()), axis)) {
+            first = first.relative(forward.getOpposite());
+            if (++length > RoofStability.STEEL_SUPPORT_SPAN) return false;
+        }
+        while (isSteel(level, last.relative(forward), axis)) {
+            last = last.relative(forward);
+            if (++length > RoofStability.STEEL_SUPPORT_SPAN) return false;
+        }
+        return endBears(level, first, forward.getOpposite()) && endBears(level, last, forward);
+    }
+
     private static boolean isArch(ServerLevel level, BlockPos pos) {
         return level.getBlockState(pos).is(RockBreakModule.MASONRY_ARCH.get());
     }
@@ -117,6 +143,7 @@ public final class RoofCollapse {
         BlockState under = level.getBlockState(below);
         if (under.is(RockBreakModule.TIMBER_SET.get())) return beamBears(level, below, under.getValue(TimberSetBlock.AXIS));
         if (under.is(RockBreakModule.MASONRY_ARCH.get())) return archBears(level, below);
+        if (under.is(RockBreakModule.STEEL_SUPPORTS)) return steelBears(level, below, steelAxis(under));
         if (under.is(RockBreakModule.TIMBER_PROP.get())) return propStands(level, below);
         if (!under.getCollisionShape(level, below).isEmpty()) return true;
         for (Direction side : Direction.Plane.HORIZONTAL) {
@@ -127,6 +154,11 @@ public final class RoofCollapse {
             // 木棚子：梁上方和沿巷道前后各一格
             if (state.is(RockBreakModule.TIMBER_SET.get()) && state.getValue(TimberSetBlock.AXIS) != side.getAxis()
                     && beamBears(level, beside, state.getValue(TimberSetBlock.AXIS))) {
+                return true;
+            }
+            // 钢支架：同木棚子，梁上方和沿巷道前后各一格
+            if (state.is(RockBreakModule.STEEL_SUPPORTS) && steelAxis(state) != side.getAxis()
+                    && steelBears(level, beside, steelAxis(state))) {
                 return true;
             }
         }

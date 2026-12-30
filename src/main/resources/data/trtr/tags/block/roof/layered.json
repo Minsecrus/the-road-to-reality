@@ -3,6 +3,14 @@
   "values": [
     "minecraft:sandstone",
     "minecraft:red_sandstone",
-    "minecraft:deepslate"
+    "minecraft:deepslate",
+    {
+      "id": "trtr:slate",
+      "required": false
+    },
+    {
+      "id": "trtr:schist",
+      "required": false
+    }
   ]
 }

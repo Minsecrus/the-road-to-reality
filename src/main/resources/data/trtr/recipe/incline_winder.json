@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SR",
+    "GP"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:wooden_shaft"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "G": {
+      "item": "trtr:wooden_gear"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:incline_winder",
+    "count": 1
+  }
+}

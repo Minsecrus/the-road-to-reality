@@ -653,7 +653,13 @@ public final class MineAtmosphere {
             space.flames = List.of();
             space.largeFlames = List.of();
             space.furnace = false;
-        } else if (oxygen < MineAir.DIM_OXYGEN && space.seconds % 5 == 0 && !space.flames.isEmpty()) {
+        } else if (oxygen >= MineAir.DIM_OXYGEN) {
+            for (BlockPos flame : space.flames) MineLighting.brighten(level, flame);
+        }
+        if (oxygen >= MineAir.OUT_OXYGEN && oxygen < MineAir.DIM_OXYGEN) {
+            for (BlockPos flame : space.flames) MineLighting.dim(level, flame);
+        }
+        if (oxygen >= MineAir.OUT_OXYGEN && oxygen < MineAir.DIM_OXYGEN && space.seconds % 5 == 0 && !space.flames.isEmpty()) {
             List<BlockPos> left = new ArrayList<>();
             for (BlockPos flame : space.flames) {
                 if (level.getRandom().nextFloat() < 0.1F) {

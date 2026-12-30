@@ -1,0 +1,20 @@
+{
+  "output": "trtr:barrel",
+  "count": 1,
+  "order": 60,
+  "tools": [
+    "saw",
+    "plane",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "item": "trtr:barrel_stave",
+      "count": 8
+    },
+    {
+      "item": "trtr:barrel_hoop",
+      "count": 2
+    }
+  ]
+}

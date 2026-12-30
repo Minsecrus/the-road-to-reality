@@ -1,11 +1,11 @@
 """M3c power (docs/018 机械动力, docs/013 水力 / 木工与机械件): recipes, models, loot, tags, translations.
 
-Woodworking-bench recipes live in code (com.trtr.power.WoodworkingRecipes); only the handful of
-hand-crafting recipes are data. Block models are built with
+Woodworking-bench recipes are data (data/trtr/trtr/woodworking/*.json, the BENCH table below), read by
+com.trtr.power.WoodworkingLoader; the handful of hand-crafting recipes are ordinary recipes. Block models are built with
 scripts/model_kit/mech.py; their textures come from scripts/paint_upgrade_mech_textures.py.
 """
 from model_kit.mech import (At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, key, states, variant)
-from trtr_gen import drops_self, item_model, lang, shaped, shapeless, tag, unlock
+from trtr_gen import drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
 
 OAK, DARK, WET, IRON, CAST = 'mech_oak', 'mech_dark', 'mech_wet', 'mech_iron', 'mech_cast'
 CENTRE = (8, 8)
@@ -35,6 +35,49 @@ shaped('woodworking_bench', ['PP', 'LL'], {'P': '#minecraft:planks', 'L': '#mine
 shaped('iron_shaft', ['I', 'I'], {'I': 'minecraft:iron_ingot'}, count=2)
 shaped('barrel_hoop', ['NN', 'NN'], {'N': 'minecraft:iron_nugget'})
 shapeless('drive_belt', ['minecraft:leather', 'minecraft:leather', 'rope'])
+# The plane: a wooden stock with a chisel head wedged in as the iron (docs/013: saw, plane and chisel come before the bench).
+shaped('hand_plane', ['PH', 'PP'], {'P': '#minecraft:planks', 'H': 'iron_chisel_head'})
+unlock('hand_plane', 'iron_chisel_head')
+item_model('hand_plane', parent='minecraft:item/handheld')
+tag('item', 'woodworking_tools/saw', [{'id': 'trtr:iron_saw', 'required': False}])
+tag('item', 'woodworking_tools/plane', ['trtr:hand_plane'])
+tag('item', 'woodworking_tools/chisel', ['#trtr:chisels'])
+
+# ---- woodworking-bench recipes: data, read by com.trtr.power.WoodworkingLoader (data packs may add, change or remove them).
+# name: (output count, [(ingredient, count)], tools). '#' starts a tag. Order is the order of the patterns on the bench.
+PLANKS, LOGS, WOOL = '#minecraft:planks', '#minecraft:logs', '#minecraft:wool'
+JOINERY = ['saw', 'plane', 'chisel']   # shaped parts
+FITTING = ['saw', 'chisel']            # machines put together from finished parts
+BENCH = {
+    'wooden_gear': (1, [(PLANKS, 4), ('minecraft:stick', 1)], JOINERY),
+    'wooden_shaft': (2, [(LOGS, 1)], JOINERY),
+    'wheel_spoke': (2, [(PLANKS, 1)], JOINERY),
+    'wheel_paddle': (2, [(PLANKS, 1)], JOINERY),
+    'barrel_stave': (2, [(PLANKS, 1)], JOINERY),
+    'barrel': (1, [('barrel_stave', 8), ('barrel_hoop', 2)], JOINERY),
+    'gearbox': (1, [('wooden_gear', 4), (PLANKS, 4)], FITTING),
+    'camshaft': (1, [('wooden_shaft', 1), (PLANKS, 2)], FITTING),
+    'pulley': (1, [('wooden_shaft', 1), ('wheel_spoke', 2)], FITTING),
+    'clutch': (1, [('wooden_shaft', 1), ('wooden_gear', 2), ('minecraft:redstone', 1)], FITTING),
+    'flywheel': (1, [('wooden_shaft', 1), ('wheel_spoke', 4), ('minecraft:iron_ingot', 2)], FITTING),
+    'hand_crank': (1, [('wooden_shaft', 1), ('minecraft:stick', 2)], FITTING),
+    'animal_whim': (1, [('wooden_gear', 1), (LOGS, 2), ('rope', 2)], FITTING),
+    'undershot_wheel': (1, [('wooden_shaft', 1), ('wheel_spoke', 8), ('wheel_paddle', 8)], FITTING),
+    'overshot_wheel': (1, [('wooden_shaft', 1), ('wheel_spoke', 8), ('wheel_paddle', 8), (PLANKS, 4)], FITTING),
+    'windmill': (1, [('wooden_shaft', 1), ('wheel_spoke', 4), (WOOL, 4)], FITTING),
+    'powered_bellows': (1, [('bellows', 1), (PLANKS, 2), ('minecraft:stick', 1)], FITTING),
+    'trip_hammer': (1, [(LOGS, 2), ('minecraft:iron_ingot', 2), ('wooden_shaft', 1)], FITTING),
+    'stamp_mill': (1, [(LOGS, 3), ('minecraft:iron_ingot', 3), (PLANKS, 4)], FITTING),
+    'millstone': (1, [('millstone_wheel', 2), ('wooden_gear', 1)], FITTING),
+    'saw': (1, [('minecraft:iron_ingot', 2), (PLANKS, 4), ('wooden_gear', 1)], FITTING),
+    'chain_pump': (1, [('minecraft:chain', 3), (PLANKS, 4), ('wooden_gear', 1)], FITTING),
+    'winch': (1, [('wooden_shaft', 1), (PLANKS, 4), ('rope', 2)], FITTING),
+}
+for order, (name, (count, inputs, tools)) in enumerate(BENCH.items()):
+    write(f'data/trtr/trtr/woodworking/{name}.json', {
+        'output': f'trtr:{name}', 'count': count, 'order': 10 * (order + 1), 'tools': tools,
+        'inputs': [{'tag': what[1:], 'count': n} if what.startswith('#') else
+                   {'item': what if ':' in what else f'trtr:{what}', 'count': n} for what, n in inputs]})
 for recipe, ingredient in {'woodworking_bench': 'minecraft:oak_planks', 'iron_shaft': 'minecraft:iron_ingot',
                            'barrel_hoop': 'minecraft:iron_nugget', 'drive_belt': 'minecraft:leather'}.items():
     unlock(recipe, ingredient)
@@ -577,7 +620,12 @@ t = {
  'tooltip.trtr.chain_pump': ('每 8 格扬程 200 W：把正下方的水提到出水口', '200 W per 8 blocks of head: lifts the water below to its spout'),
  'tooltip.trtr.winch': ('每 10 格 300 W：把井底容器里的东西提上来，2 秒一件',
                         '300 W per 10 blocks: hoists items out of a container at the shaft bottom, one every 2 seconds'),
- 'tooltip.trtr.woodworking_bench': ('空手右键翻样板，拿着材料右键制作', 'Empty hand flips the pattern; use with materials in hand to make it'),
+ 'tooltip.trtr.woodworking_bench': ('空手右键翻样板，拿着材料右键制作；锯、刨、凿右键挂到台子上（或带在身上）',
+                                    'Empty hand flips the pattern; use with materials in hand to make it. Hang a saw, a plane and a chisel on it (or carry them)'),
+ 'item.trtr.hand_plane': ('刨', 'Plane'),
+ 'message.trtr.woodworking_needs_tool': ('这个样板要用%s：挂到台子上，或带在身上', 'This pattern needs %s: hang one on the bench or carry it'),
+ 'message.trtr.woodworking_tool.saw': ('锯', 'a saw'), 'message.trtr.woodworking_tool.plane': ('刨', 'a plane'),
+ 'message.trtr.woodworking_tool.chisel': ('凿', 'a chisel'),
  'tooltip.trtr.barrel': ('桶板加铁箍，容量 8000 mB', 'Staves and hoops; holds 8000 mB'),
 }
 lang(t)

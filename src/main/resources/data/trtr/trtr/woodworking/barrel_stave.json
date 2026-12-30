@@ -1,0 +1,16 @@
+{
+  "output": "trtr:barrel_stave",
+  "count": 2,
+  "order": 50,
+  "tools": [
+    "saw",
+    "plane",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "tag": "minecraft:planks",
+      "count": 1
+    }
+  ]
+}

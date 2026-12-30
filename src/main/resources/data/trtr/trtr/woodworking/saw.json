@@ -1,0 +1,23 @@
+{
+  "output": "trtr:saw",
+  "count": 1,
+  "order": 210,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 4
+    },
+    {
+      "item": "trtr:wooden_gear",
+      "count": 1
+    }
+  ]
+}

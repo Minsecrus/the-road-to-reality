@@ -53,6 +53,20 @@ public final class KnowledgeModule {
     public static final DeferredItem<Item> MERCURY_THERMOMETER = instrument(Instrument.MERCURY_THERMOMETER);
     public static final DeferredItem<Item> PYROMETER = instrument(Instrument.PYROMETER);
 
+    /** 蓝玻璃片：带在身上，焰色丝滤去钠黄、看得见钾紫。 */
+    public static final DeferredItem<Item> BLUE_GLASS = TRTRItems.ITEMS.registerItem("blue_glass", Item::new);
+    /** 气压计：右键看天要不要变。 */
+    public static final DeferredItem<Item> BAROMETER = TRTRItems.ITEMS.register("barometer",
+            () -> new BarometerItem(new Item.Properties().stacksTo(1)));
+    /** 仪器的制造质量（crude / fine；标准的不写）。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> INSTRUMENT_QUALITY =
+            TRTRComponents.COMPONENTS.registerComponentType("instrument_quality",
+                    builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+    /** 仪器装配：天平、比重计、温度计、高温计；质量看用的料。 */
+    public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>, net.minecraft.world.item.crafting.RecipeSerializer<InstrumentRecipe>> INSTRUMENT_ASSEMBLY =
+            com.trtr.TRTRRecipes.SERIALIZERS.register("instrument_assembly",
+                    () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(InstrumentRecipe::new));
+
     /** 测温锥：进窑，记下到过的最高窑温（±20 K）。 */
     public static final DeferredItem<Item> PYROMETRIC_CONE = TRTRItems.ITEMS.register("pyrometric_cone",
             () -> new PyrometricConeItem(new Item.Properties().stacksTo(16)));
@@ -110,6 +124,7 @@ public final class KnowledgeModule {
         // 化验台上有一架天平：站在它四格之内就能读出百分数。
         InstrumentReach.registerBlock(state -> state.is(ASSAY_BENCH.get()), Instrument.BALANCE);
 
+        Warnings.bootstrap();
         KilnRecipes.register(PyrometricConeItem.KILN_RULE);
         StatusDecorators.registerFire(Descriptor::decorateFire);
 

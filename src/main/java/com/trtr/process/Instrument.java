@@ -14,7 +14,10 @@ public enum Instrument {
     HYDROMETER(null),
     LITMUS_PAPER(null),
     MERCURY_THERMOMETER(null),
-    PYROMETER(null);
+    PYROMETER(null),
+    /** 点着的安全灯、笼中鸟：4 格内有它们，井下的坏空气才会报到动作栏（docs/022 六·警告）。 */
+    SAFETY_LAMP(null),
+    CAGED_BIRD(null);
 
     private final InfoLevel unlocks;
 

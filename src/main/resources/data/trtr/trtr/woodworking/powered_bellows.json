@@ -1,0 +1,23 @@
+{
+  "output": "trtr:powered_bellows",
+  "count": 1,
+  "order": 170,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "item": "trtr:bellows",
+      "count": 1
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 2
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 1
+    }
+  ]
+}

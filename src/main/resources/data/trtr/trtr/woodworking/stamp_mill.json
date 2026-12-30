@@ -1,0 +1,23 @@
+{
+  "output": "trtr:stamp_mill",
+  "count": 1,
+  "order": 190,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "tag": "minecraft:logs",
+      "count": 3
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 3
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 4
+    }
+  ]
+}

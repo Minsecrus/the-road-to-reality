@@ -4,6 +4,22 @@
     "minecraft:sandstone",
     "minecraft:red_sandstone",
     "minecraft:deepslate",
-    "minecraft:calcite"
+    "minecraft:calcite",
+    {
+      "id": "trtr:slate",
+      "required": false
+    },
+    {
+      "id": "trtr:shale",
+      "required": false
+    },
+    {
+      "id": "trtr:limestone",
+      "required": false
+    },
+    {
+      "id": "trtr:schist",
+      "required": false
+    }
   ]
 }

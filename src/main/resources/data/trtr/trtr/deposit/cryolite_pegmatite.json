@@ -1,0 +1,41 @@
+{
+  "frequency": 0.03,
+  "host": [
+    "granite"
+  ],
+  "min_origin_distance": 2000,
+  "shape": {
+    "type": "lens",
+    "radius": [
+      3,
+      5
+    ],
+    "thickness": [
+      4,
+      6
+    ]
+  },
+  "top": [
+    10,
+    40
+  ],
+  "zones": [
+    {
+      "name": "pegmatite",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:cryolite_ore",
+          "weight": 2
+        },
+        {
+          "block": "trtr:fluorite_ore"
+        },
+        {
+          "block": "trtr:siderite_ore",
+          "grade_bias": -0.5
+        }
+      ]
+    }
+  ]
+}

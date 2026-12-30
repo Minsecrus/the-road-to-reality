@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "trtr:iron_saw",
+      "required": false
+    }
+  ]
+}

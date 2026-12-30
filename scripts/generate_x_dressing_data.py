@@ -5,7 +5,7 @@ scripts/model_kit/mech.py; their textures come from scripts/paint_upgrade_mech_t
 """
 import json
 
-from model_kit.mech import (Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant)
+from model_kit.mech import (Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, key, states, variant)
 from trtr_gen import ROOT, drops_self, item_model, layered_item_model, shaped, shapeless, tag, unlock, write
 
 
@@ -410,3 +410,49 @@ for name, moving in {'ball_mill': ['mech_drum_end', 'mech_cast_round'], 'edge_ru
     running_states(name, moving)
 
 print('Dressing data generated.')
+
+
+# ================================================================ gaps (docs/034): waste dump, hearth roaster, balls, reagent
+from trtr_gen import block_loot, pool, state_is  # noqa: E402
+
+# The waste-rock dump beside a sorting table is a layered heap like rubble (same models), counted as solid waste.
+states('waste_rock_dump', {f'layers={layers}': variant(f'rubble_{layers}') for layers in range(1, 9)})
+item_from_block('waste_rock_dump', 'rubble_3')
+block_loot('waste_rock_dump', [pool('loose_stone', [state_is('waste_rock_dump', layers=layers)], count=layers) for layers in range(1, 9)])
+tag('block', 'mineable/shovel', ['trtr:waste_rock_dump'], 'minecraft')
+tag('block', 'waste/solid', ['trtr:waste_rock_dump', {'id': 'trtr:waste_rock', 'required': False}])
+
+# Multiple-hearth roaster: a brick drum of stacked hearths round a central rabble shaft, gas off-take on top.
+for running in (False, True):
+    m = Shape('multiple_hearth_roaster' + ('_running' if running else ''), 'mech_bricks')
+    m.box((0, 0, 0), (16, 16, 16), 'mech_bricks', faces={'up': 'mech_hot_flue' if running else 'mech_flue', 'down': 'mech_bricks_soot'})
+    for y in (4, 9):
+        m.box((-0.2, y, -0.2), (16.2, y + 1, 16.2), Beam('mech_iron', 'x'))
+    m.save()
+states('multiple_hearth_roaster', {key({'facing': facing, 'running': running}): variant(
+    'multiple_hearth_roaster' + ('_running' if running else ''), y=turn)
+    for facing, turn in {'north': 0, 'east': 90, 'south': 180, 'west': 270}.items() for running in (False, True)})
+item_from_block('multiple_hearth_roaster')
+drops_self('multiple_hearth_roaster')
+tag('block', 'mineable/pickaxe', ['trtr:multiple_hearth_roaster'], 'minecraft')
+
+item_model('grinding_balls')
+shaped('multiple_hearth_roaster', ['RPR', 'RSR', 'RGR'], {'R': 'refractory_bricks', 'P': 'cast_iron_pipe', 'S': 'iron_shaft', 'G': 'fire_grate'})
+shaped('grinding_balls', ['BB', 'BB'], {'B': 'wrought_iron_bar'}, count=2)
+# Flotation reagent (docs/019 flotation): rosin soap, boiled from pine resin and caustic soda; its chemistry is not unfolded.
+shapeless('flotation_reagent', ['resin', 'resin', 'caustic_soda'], count=4)
+for recipe, ingredient in {'multiple_hearth_roaster': 'refractory_bricks', 'grinding_balls': 'wrought_iron_bar',
+                           'flotation_reagent': 'resin'}.items():
+    unlock(recipe, ingredient)
+lang({
+    'block.trtr.waste_rock_dump': ('废石堆', 'Waste Rock Dump'),
+    'block.trtr.multiple_hearth_roaster': ('多膛炉', 'Multiple-Hearth Roaster'),
+    'item.trtr.grinding_balls': ('钢球', 'Grinding Balls'),
+    'tooltip.trtr.multiple_hearth_roaster': ('500 W；硫化矿自己烧透，烟气从炉顶进烟道、气管去制酸',
+                                             '500 W; sulfide ore burns through on its own, the gas leaves by the top into a flue or pipe for acid making'),
+    'tooltip.trtr.grinding_balls': ('装进球磨机；一份磨 64 份料', 'Charge into the ball mill; one lot grinds 64 portions'),
+    'message.trtr.grinding_balls': ('钢球还够磨 %s 份', 'Balls left for %s portions'),
+    'message.trtr.hearth_roaster': ('炉里 %s 份 · 累计 SO₂ %s mol', '%s portions in the hearths · %s mol of SO₂ so far'),
+    'substance.trtr.arsenopyrite': ('毒砂', 'Arsenopyrite'),
+})
+print('Dressing gaps generated.')

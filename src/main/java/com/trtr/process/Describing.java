@@ -82,7 +82,13 @@ public final class Describing {
 
     /** 成分（物质 id → mol）在该层次下的若干行文字。感官层没有文字。 */
     public static List<Phrase> composition(Map<String, Double> amounts, InfoLevel level) {
+        return composition(amounts, level, Quality.STANDARD);
+    }
+
+    /** 同上；balance 是手边那架天平的质量，只影响测量一层的取整（粗天平取整到 4%）。 */
+    public static List<Phrase> composition(Map<String, Double> amounts, InfoLevel level, Quality balance) {
         List<Share> shares = shares(amounts);
+        double step = step(BALANCE_STEP_PERCENT, 0.5, balance);
         List<Phrase> lines = new ArrayList<>();
         if (shares.isEmpty() || level == InfoLevel.SENSORY) {
             return lines;
@@ -92,9 +98,10 @@ public final class Describing {
             case MEASUREMENT -> {
                 double rest = 0;
                 for (Share share : shares) {
-                    if (share.percent() >= LITTLE_PERCENT) {
+                    if (share.percent() >= Math.max(LITTLE_PERCENT, step)) {
+                        double shown = rounded(share.percent(), step);
                         lines.add(Phrase.of("tooltip.trtr.component", name(share.id()),
-                                String.valueOf(Math.round(share.percent()))));
+                                step >= 1 ? String.valueOf(Math.round(shown)) : String.format(Locale.ROOT, "%.1f", shown)));
                     } else {
                         rest += share.percent();
                     }
@@ -183,7 +190,94 @@ public final class Describing {
         return Math.max(0, Math.min(100, rounded));
     }
 
+    // ---- 仪器的制造质量（docs/022 三：精度受制造质量影响——玻璃是否退火、砝码材料）
+
+    /** 粗：读数的步长是标准的 4 倍；精：一半（不小于仪器的最小分度）。 */
+    public enum Quality {
+        CRUDE(4.0), STANDARD(1.0), FINE(0.5);
+
+        private final double factor;
+
+        Quality(double factor) {
+            this.factor = factor;
+        }
+
+        public double factor() {
+            return factor;
+        }
+
+        public String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+
+        public static Quality byKey(String key) {
+            for (Quality quality : values()) {
+                if (quality.key().equals(key)) return quality;
+            }
+            return STANDARD;
+        }
+    }
+
+    /** 这件仪器的读数步长：标准步长 × 质量系数，不小于 minimum。 */
+    public static double step(double standard, double minimum, Quality quality) {
+        return Math.max(minimum, standard * quality.factor());
+    }
+
+    /** 把读数取整到步长。 */
+    public static double rounded(double value, double step) {
+        return Math.round(value / step) * step;
+    }
+
+    /** 高温计：标准 ±5 K，粗 ±20 K，精 ±2.5 K。水银温度计：标准 1 K，粗 4 K，精 0.5 K。比重计：标准 0.01，粗 0.04，精 0.005。天平：标准 1%，粗 4%，精 0.5%。 */
+    public static final double THERMOMETER_STEP_K = 1;
+    public static final double HYDROMETER_STEP = 0.01;
+    public static final double BALANCE_STEP_PERCENT = 1;
+
+    // ---- 气压计（docs/022 三：天气预报）
+
+    /** 多少刻以内要变天，气压计才看得出来：5 分钟。 */
+    public static final int BAROMETER_NOTICE_TICKS = 6000;
+
+    /** 气压计的读数：falling 要下雨，rising 要放晴，low 雨还要下一阵，steady 晴稳。 */
+    public static String barometer(boolean raining, int ticksUntilChange) {
+        boolean soon = ticksUntilChange > 0 && ticksUntilChange <= BAROMETER_NOTICE_TICKS;
+        if (raining) return soon ? "rising" : "low";
+        return soon ? "falling" : "steady";
+    }
+
     // ---- 定性检验
+
+    /**
+     * 吹管在炭块上的征象（docs/015 找矿·吹管试金）：Pb 黄色升华圈，Zn 热黄冷白，As 蒜臭，Sb 白烟。
+     * 返回语言键后缀；该元素没有特别的征象返回 null。
+     */
+    public static String blowpipeSign(String elementSymbol) {
+        return switch (elementSymbol) {
+            case "PB" -> "lead";
+            case "ZN" -> "zinc";
+            case "AS" -> "arsenic";
+            case "SB" -> "antimony";
+            default -> null;
+        };
+    }
+
+    /** 钠的黄光会盖住钾的淡紫：不隔蓝玻璃看不见钾；隔着蓝玻璃钠黄被滤掉（docs/015 焰色、022 蓝玻璃片）。 */
+    public static List<String> flameColours(List<String> elementSymbols, boolean blueGlass) {
+        boolean sodium = elementSymbols.contains("NA");
+        List<String> colours = new ArrayList<>();
+        for (String symbol : elementSymbols) {
+            String colour = flameColour(symbol);
+            if (colour == null || (blueGlass && symbol.equals("NA")) || (!blueGlass && sodium && symbol.equals("K"))) continue;
+            colours.add(colour);
+        }
+        return colours;
+    }
+
+    /** 钾被钠盖住了没有。 */
+    public static boolean potassiumMasked(List<String> elementSymbols, boolean blueGlass) {
+        return !blueGlass && elementSymbols.contains("NA") && elementSymbols.contains("K");
+    }
+
 
     /** 焰色（docs/022 焰色丝：碱金属、碱土、铜、硼）。返回语言键后缀；该元素不显色返回 null。 */
     public static String flameColour(String elementSymbol) {

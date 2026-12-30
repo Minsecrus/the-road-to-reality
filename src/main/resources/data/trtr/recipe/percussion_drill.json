@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LRL",
+    "LDL",
+    "L L"
+  ],
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "D": {
+      "item": "trtr:drill_steel"
+    }
+  },
+  "result": {
+    "id": "trtr:percussion_drill",
+    "count": 1
+  }
+}

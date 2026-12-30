@@ -5,6 +5,11 @@
       "id": "trtr:rubble",
       "required": false
     },
-    "#trtr:waste/sulfide"
+    "#trtr:waste/sulfide",
+    "trtr:waste_rock_dump",
+    {
+      "id": "trtr:waste_rock",
+      "required": false
+    }
   ]
 }

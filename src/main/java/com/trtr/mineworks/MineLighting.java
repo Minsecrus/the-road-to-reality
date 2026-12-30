@@ -106,6 +106,29 @@ public final class MineLighting {
         return true;
     }
 
+    /** 氧气不到 17%：火把变暗（亮度 7，只冒烟）。 */
+    public static void dim(ServerLevel level, BlockPos pos) {
+        if (!level.isLoaded(pos)) return;
+        BlockState state = level.getBlockState(pos);
+        if (state.is(Blocks.TORCH)) {
+            level.setBlock(pos, MineGearModule.DIM_TORCH.get().defaultBlockState(), 2);
+        } else if (state.is(Blocks.WALL_TORCH)) {
+            level.setBlock(pos, MineGearModule.DIM_WALL_TORCH.get().defaultBlockState()
+                    .setValue(WallTorchBlock.FACING, state.getValue(WallTorchBlock.FACING)), 2);
+        }
+    }
+
+    /** 空气回来了：变暗的火把重新亮起来。 */
+    public static void brighten(ServerLevel level, BlockPos pos) {
+        if (!level.isLoaded(pos)) return;
+        BlockState state = level.getBlockState(pos);
+        if (state.is(MineGearModule.DIM_TORCH.get())) {
+            level.setBlock(pos, Blocks.TORCH.defaultBlockState(), 2);
+        } else if (state.is(MineGearModule.DIM_WALL_TORCH.get())) {
+            level.setBlock(pos, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, state.getValue(WallTorchBlock.FACING)), 2);
+        }
+    }
+
     /** 把燃尽的火把重新点着；氧气不够点不着。 */
     public static boolean relight(ServerLevel level, BlockPos pos) {
         BlockState state = level.getBlockState(pos);

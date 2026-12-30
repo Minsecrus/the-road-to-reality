@@ -123,7 +123,8 @@ public class MineWorksGameTests {
     private static int burnOutTheAir(GameTestHelper helper, MineAtmosphere.Space space, List<BlockPos> torches) {
         for (int second = 1; second <= 4000; second++) {
             space.step();
-            if (torches.stream().noneMatch(torch -> helper.getBlockState(torch).is(Blocks.TORCH))) return second;
+            // below 17% a torch first burns dim (docs/019), which is still a flame: it is out when it is no torch at all
+            if (torches.stream().noneMatch(torch -> MineLighting.isTorch(helper.getBlockState(torch)))) return second;
         }
         return -1;
     }

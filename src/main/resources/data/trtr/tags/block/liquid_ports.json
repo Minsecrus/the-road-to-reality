@@ -49,6 +49,7 @@
       "id": "trtr:steel_boiler",
       "required": false
     },
+    "trtr:brine_well",
     {
       "id": "trtr:daniell_cell",
       "required": false

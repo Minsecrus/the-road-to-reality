@@ -125,6 +125,41 @@ public class RubbleBlock extends FallingBlock {
         }
     }
 
+    // ---- 堆角（docs/007）：落定之后，比旁边高出 6 层以上就往最低的一侧滑一层
+
+    @Override
+    protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random) {
+        super.tick(state, level, pos, random);
+        if (level.getBlockState(pos) == state) slump(level, pos, state);
+    }
+
+    private void slump(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState state) {
+        if (level.getBlockState(pos.above()).is(this)) return;
+        int layers = state.getValue(LAYERS);
+        BlockPos lowest = null;
+        int lowestLayers = 0;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos beside = pos.relative(side);
+            if (!level.isLoaded(beside)) continue;
+            BlockState there = level.getBlockState(beside);
+            int has;
+            if (there.is(this)) {
+                has = there.getValue(LAYERS);
+            } else if (there.isAir() || (there.canBeReplaced() && there.getFluidState().isEmpty())) {
+                has = 0;
+            } else {
+                continue;
+            }
+            if (com.trtr.process.RoofStability.rubbleSlumps(layers, has) && (lowest == null || has < lowestLayers)) {
+                lowest = beside;
+                lowestLayers = has;
+            }
+        }
+        if (lowest == null) return;
+        removeLayer(level, pos, state);
+        level.setBlock(lowest, withLayers(lowestLayers + 1), 3);
+    }
+
     // ---- 装运
 
     /** 取走一层。 */

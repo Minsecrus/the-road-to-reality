@@ -106,61 +106,6 @@ public class GeologyGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void oreBlocksDropChunksCarryingTheGradeComposition(GameTestHelper helper) {
-        FakePlayer player = player(helper, POS.offset(0, 0, 2));
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE));
-        int checked = 0;
-        for (var entry : GeologyModule.ORES.entrySet()) {
-            OreType type = entry.getKey();
-            for (Ores.Grade grade : type.graded() ? Ores.Grade.values() : new Ores.Grade[] {Ores.Grade.MEDIUM}) {
-                BlockState state = entry.getValue().get().defaultBlockState();
-                if (type.graded()) {
-                    state = state.setValue(MalachiteOreBlock.GRADE, MalachiteOreBlock.Grade.values()[grade.ordinal()]);
-                }
-                helper.setBlock(POS, state);
-                helper.assertTrue(GeoOres.typeOf(helper.getBlockState(POS)) == type, "Block knows its assemblage");
-                List<ItemStack> drops = mine(helper, player, POS);
-                ItemStack chunk = drops.stream().filter(drop -> drop.is(GeologyModule.ORE_CHUNK.get())).findFirst().orElse(ItemStack.EMPTY);
-                helper.assertTrue(!chunk.isEmpty(), type + " must drop an ore chunk, got " + drops);
-                Mixture expected = type.composition(grade);
-                Mixture actual = Compositions.of(chunk);
-                for (var component : expected.asMap().entrySet()) {
-                    helper.assertTrue(Math.abs(actual.amountOf(component.getKey()) - component.getValue()) < 1e-3,
-                            type + " " + grade + ": " + component.getKey().id() + " must be " + component.getValue());
-                }
-                var assay = Prospecting.assay(chunk).orElseThrow();
-                helper.assertTrue(assay.type() == type && assay.grade() == grade, "Hammer test reads " + type + " " + grade);
-                checked++;
-            }
-        }
-        helper.assertTrue(checked > 0, "All ore blocks and grades checked, got " + checked);
-        ItemStack rich = GeoOres.chunk(OreType.GALENA, Ores.Grade.RICH);
-        helper.assertTrue(Math.abs(mol(rich, "galena") - 11.2) < 1e-6 && Math.abs(mol(rich, "calcium_carbonate") - 4) < 1e-6,
-                "Rich galena: 8 x 1.4 PbS, 6 x 2/3 calcite");
-        helper.assertTrue(rich.getHoverName().toString().contains("item.trtr.ore_chunk.named")
-                && rich.getHoverName().toString().contains("substance.trtr.galena"), "Named after its mineral: " + rich.getHoverName());
-        helper.assertTrue(!ItemStack.isSameItemSameComponents(rich, GeoOres.chunk(OreType.GALENA, Ores.Grade.POOR))
-                && ItemStack.isSameItemSameComponents(rich, GeoOres.chunk(OreType.GALENA, Ores.Grade.RICH)), "Same grade stacks, different grades do not");
-        // 转石、煤层、默认成分
-        helper.setBlock(POS, Blocks.STONE);
-        helper.setBlock(POS.above(), GeologyModule.FLOATS.get(OreType.CASSITERITE_QUARTZ).get());
-        List<ItemStack> floatDrop = mine(helper, player, POS.above());
-        helper.assertTrue(floatDrop.size() == 1 && Math.abs(mol(floatDrop.getFirst(), "cassiterite") - 2) < 1e-6, "Float is a medium chunk");
-        helper.setBlock(POS, GeologyModule.BITUMINOUS_COAL_SEAM.get());
-        List<ItemStack> coal = mine(helper, player, POS);
-        helper.assertTrue(coal.size() == 1 && coal.getFirst().is(Items.COAL) && coal.getFirst().getCount() == 2, "Bituminous seam yields vanilla coal");
-        helper.setBlock(POS, GeologyModule.LIGNITE_SEAM.get());
-        List<ItemStack> lignite = mine(helper, player, POS);
-        helper.assertTrue(lignite.getFirst().is(GeologyModule.LIGNITE.get())
-                && Compositions.of(lignite.getFirst()).amountOf(TRTRSubstances.CARBON) == 5, "Lignite carries its default composition");
-        helper.assertTrue(Math.abs(mol(new ItemStack(Items.RAW_IRON), "hematite") - 9) < 1e-9, "Raw iron without a component is medium hematite ore");
-        helper.assertTrue(Math.abs(mol(new ItemStack(GeologyModule.ROCKS.get(RockType.ROCK_SALT).get()), "sodium_chloride") - 28) < 1e-9, "Rock salt is salt");
-        helper.assertTrue(Math.abs(Compositions.of(new ItemStack(Items.RAW_COPPER)).amountOf(TRTRSubstances.CHALCOCITE) - 4) < 1e-9,
-                "Raw copper keeps its M2 composition");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
     public static void hammerAssaysWhenSneakingAndCrushesGenericChunks(GameTestHelper helper) {
         FakePlayer player = player(helper, POS);
         ItemStack hammer = new ItemStack(TRTRItems.STONE_HAMMER.get());

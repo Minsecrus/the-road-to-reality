@@ -104,9 +104,15 @@ public class InstrumentItem extends Item {
                 ItemStack sample = player.getItemInHand(other(context.getHand()));
                 Mixture mixture = Compositions.of(sample);
                 reading = sample.isEmpty() || mixture.isEmpty() ? new Reading(PREFIX + "no_sample", List.of())
-                        : flameTest(mixture);
+                        : flameTest(mixture, player.getInventory().contains(new ItemStack(KnowledgeModule.BLUE_GLASS.get())));
             }
-            case HYDROMETER -> reading = probe(level, context, Probes::density, "hydrometer", "%.2f");
+            case HYDROMETER -> {
+                OptionalDouble density = probeValue(level, context, Probes::density);
+                double step = Describing.step(Describing.HYDROMETER_STEP, 0.005, quality(context.getItemInHand()));
+                reading = density.isEmpty() ? new Reading(PREFIX + "nothing_to_measure", List.of())
+                        : new Reading(PREFIX + "hydrometer", List.of(String.format(Locale.ROOT, step < 0.01 ? "%.3f" : "%.2f",
+                                Describing.rounded(density.getAsDouble(), step))));
+            }
             case LITMUS_PAPER -> {
                 OptionalDouble ph = probeValue(level, context, Probes::acidity);
                 reading = ph.isEmpty() ? new Reading(PREFIX + "nothing_to_measure", List.of())
@@ -122,14 +128,18 @@ public class InstrumentItem extends Item {
                 } else if (!Describing.thermometerReads(kelvin.getAsDouble())) {
                     reading = new Reading(PREFIX + "thermometer_out_of_range", List.of());
                 } else {
-                    reading = new Reading(PREFIX + "thermometer", List.of(String.valueOf(Math.round(kelvin.getAsDouble()))));
+                    double step = Describing.step(Describing.THERMOMETER_STEP_K, 0.5, quality(context.getItemInHand()));
+                    double shown = Describing.rounded(kelvin.getAsDouble(), step);
+                    reading = new Reading(PREFIX + "thermometer", List.of(step < 1 ? String.format(Locale.ROOT, "%.1f", shown)
+                            : String.valueOf(Math.round(shown))));
                 }
             }
             case PYROMETER -> {
                 OptionalDouble kelvin = probeValue(level, context, Probes::temperature);
+                double step = Describing.step(Describing.PYROMETER_STEP_K, 1, quality(context.getItemInHand()));
                 reading = kelvin.isEmpty() ? new Reading(PREFIX + "nothing_to_measure", List.of())
-                        : new Reading(PREFIX + "pyrometer", List.of(String.valueOf(Describing.fire(kelvin.getAsDouble(),
-                                java.util.Set.of(Instrument.PYROMETER)).lowK()), String.valueOf(Describing.PYROMETER_STEP_K)));
+                        : new Reading(PREFIX + "pyrometer", List.of(String.valueOf(Math.round(Describing.rounded(kelvin.getAsDouble(), step))),
+                                step == Math.rint(step) ? String.valueOf((int) step) : String.valueOf(step)));
             }
             default -> {
                 return InteractionResult.PASS;
@@ -228,33 +238,53 @@ public class InstrumentItem extends Item {
                 String.valueOf(Describing.TOUCHSTONE_STEP_PERCENT)));
     }
 
-    /** 吹管：小样里有哪些金属，从多到少，不给数量。 */
+    /**
+     * 吹管：小样里有哪些金属，从多到少，不给数量；铅、锌、砷、锑另有认得出的征象
+     * （黄色升华圈、热黄冷白、蒜臭、白烟，docs/015 找矿）。
+     */
     public static Reading blowpipe(Mixture sample) {
         List<String> metals = new ArrayList<>();
+        List<String> signs = new ArrayList<>();
         for (Map.Entry<Element, Double> entry : elements(sample)) {
             if (Describing.isMetal(entry.getKey().name())) {
                 metals.add(elementKey(entry.getKey()));
             }
+            String sign = Describing.blowpipeSign(entry.getKey().name());
+            if (sign != null) signs.add("#blowpipe.trtr." + sign);
         }
-        return metals.isEmpty() ? new Reading(PREFIX + "blowpipe.none", List.of())
-                : new Reading(PREFIX + "blowpipe", List.of(String.join("|", metals)));
+        if (metals.isEmpty() && signs.isEmpty()) return new Reading(PREFIX + "blowpipe.none", List.of());
+        return signs.isEmpty() ? new Reading(PREFIX + "blowpipe", List.of(String.join("|", metals)))
+                : new Reading(PREFIX + "blowpipe_signs", List.of(String.join("|", metals), String.join("|", signs)));
     }
 
     /** 焰色丝：样品里会显色的元素各是什么颜色。 */
     public static Reading flameTest(Mixture sample) {
+        return flameTest(sample, false);
+    }
+
+    /** 同上；blueGlass：隔着蓝玻璃片看（滤去钠黄，看得见钾紫）。 */
+    public static Reading flameTest(Mixture sample, boolean blueGlass) {
+        List<String> symbols = new ArrayList<>();
+        for (Map.Entry<Element, Double> entry : elements(sample)) symbols.add(entry.getKey().name());
         List<String> colours = new ArrayList<>();
-        for (Map.Entry<Element, Double> entry : elements(sample)) {
-            String colour = Describing.flameColour(entry.getKey().name());
-            if (colour != null) {
-                colours.add("#flame.trtr." + colour);
-            }
-        }
-        return colours.isEmpty() ? new Reading(PREFIX + "flame.none", List.of())
-                : new Reading(PREFIX + "flame", List.of(String.join("|", colours)));
+        for (String colour : Describing.flameColours(symbols, blueGlass)) colours.add("#flame.trtr." + colour);
+        if (colours.isEmpty()) return new Reading(PREFIX + "flame.none", List.of());
+        return new Reading(PREFIX + (Describing.potassiumMasked(symbols, blueGlass) ? "flame_masked" : "flame"),
+                List.of(String.join("|", colours)));
+    }
+
+    /** 这件仪器的制造质量；没有记就是标准。 */
+    public static Describing.Quality quality(ItemStack stack) {
+        String key = stack.get(KnowledgeModule.INSTRUMENT_QUALITY.get());
+        return key == null ? Describing.Quality.STANDARD : Describing.Quality.byKey(key);
     }
 
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("tooltip.trtr.knowledge." + instrument.id()).withStyle(ChatFormatting.GRAY));
+        Describing.Quality quality = quality(stack);
+        if (quality != Describing.Quality.STANDARD) {
+            lines.add(Component.translatable("tooltip.trtr.knowledge.quality." + quality.key()).withStyle(ChatFormatting.DARK_GRAY));
+        }
     }
 }

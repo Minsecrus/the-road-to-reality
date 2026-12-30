@@ -1,0 +1,45 @@
+{
+  "frequency": 0.6,
+  "host": [
+    "limestone",
+    "dolomite"
+  ],
+  "shape": {
+    "type": "lens",
+    "radius": [
+      2,
+      4
+    ],
+    "thickness": [
+      1,
+      2
+    ]
+  },
+  "bodies": {
+    "count": [
+      2,
+      4
+    ],
+    "spread": 10
+  },
+  "top": [
+    6,
+    30
+  ],
+  "replace": [
+    "minecraft:dirt",
+    "minecraft:gravel",
+    "minecraft:clay"
+  ],
+  "zones": [
+    {
+      "name": "earth",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:nitre_earth"
+        }
+      ]
+    }
+  ]
+}

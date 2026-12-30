@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PIP",
+    "P P",
+    "PIP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "I": {
+      "item": "trtr:cast_iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:air_receiver",
+    "count": 1
+  }
+}

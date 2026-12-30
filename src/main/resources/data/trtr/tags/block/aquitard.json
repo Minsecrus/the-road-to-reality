@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:clay",
+    "minecraft:terracotta",
+    {
+      "id": "trtr:shale",
+      "required": false
+    },
+    {
+      "id": "trtr:slate",
+      "required": false
+    },
+    {
+      "id": "trtr:fireclay",
+      "required": false
+    },
+    {
+      "id": "trtr:kaolin",
+      "required": false
+    }
+  ]
+}

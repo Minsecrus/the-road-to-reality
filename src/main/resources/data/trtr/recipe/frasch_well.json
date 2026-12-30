@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PIP",
+    "PIP",
+    "PUP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:cast_iron_pipe"
+    },
+    "I": {
+      "item": "trtr:iron_pipe"
+    },
+    "U": {
+      "item": "trtr:pump"
+    }
+  },
+  "result": {
+    "id": "trtr:frasch_well",
+    "count": 1
+  }
+}

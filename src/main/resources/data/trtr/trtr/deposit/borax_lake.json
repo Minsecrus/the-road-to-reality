@@ -1,0 +1,51 @@
+{
+  "frequency": 0.15,
+  "biomes": [
+    "#c:is_desert",
+    "#c:is_badlands"
+  ],
+  "min_origin_distance": 1500,
+  "shape": {
+    "type": "layer",
+    "radius": [
+      6,
+      12
+    ],
+    "thickness": 1,
+    "follow_surface": true
+  },
+  "replace": [
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel",
+    "minecraft:terracotta"
+  ],
+  "zones": [
+    {
+      "name": "crust",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:borax_crust",
+          "weight": 3
+        },
+        {
+          "block": "trtr:rock_salt"
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "plant": {
+      "block": "trtr:saltwort",
+      "radius": 4,
+      "density": 0.03
+    }
+  }
+}

@@ -241,7 +241,7 @@ t = {
  'tooltip.trtr.flint_lens': ('铅玻璃镜片：看得出多少', 'Lead-glass lens: shows how much of each'),
  'tooltip.trtr.raw_lime_mortar': ('没陈伏的石灰膏拌的：勾上去过几分钟就爆裂', 'Mixed from putty that was not aged: it pops a few minutes after it is laid'),
  'tooltip.trtr.barilla': ('盐角草烧的灰。三份加一桶水淋洗出纯碱', 'Ash of burnt saltwort. Leach three with a bucket of water for soda ash'),
- 'tooltip.trtr.borax': ('行商带来的。和石英配成硼硅玻璃料，要极热的窑', 'Brought by traders. With quartz it makes borosilicate batch, for the hottest furnace'),
+ 'tooltip.trtr.borax': ('行商带来的；盐湖的硼砂结壳溶解、重结晶出来的也一样能进窑。和石英配成硼硅玻璃料，要极热的窑', 'Brought by traders; borax recrystallised from the crust of a borax lake goes into the furnace as well. With quartz it makes borosilicate batch, for the hottest furnace'),
  'tooltip.trtr.glassmakers_soap': ('软锰矿块单独放进合成格拣出来。一份投进玻璃窑抵掉一份沙的绿色，多了发紫',
                                    'Picked from a lump of pyrolusite ore in the crafting grid. One in the pot clears the green of one batch of sand; too much turns it purple'),
  'tooltip.trtr.magnifier': ('另一只手拿矿物，右键细看它的组成', 'Hold a mineral in the other hand and use to see what it is made of'),

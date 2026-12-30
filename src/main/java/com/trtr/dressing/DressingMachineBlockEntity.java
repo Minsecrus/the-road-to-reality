@@ -82,10 +82,41 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         boolean consume(DressingMachineBlockEntity mill, boolean simulate);
     }
 
-    private static volatile GrindingMedia grindingMedia = (mill, simulate) -> true;
+    /** 默认：吃自己肚子里的钢球，一份球磨 {@link #BALL_PORTIONS} 份料。 */
+    private static final GrindingMedia OWN_BALLS = (mill, simulate) -> {
+        if (mill.balls <= 0) return false;
+        if (!simulate) mill.balls--;
+        return true;
+    };
+    private static volatile GrindingMedia grindingMedia = OWN_BALLS;
 
     public static void setGrindingMedia(GrindingMedia media) {
-        grindingMedia = media == null ? (mill, simulate) -> true : media;
+        grindingMedia = media == null ? OWN_BALLS : media;
+    }
+
+    /** 一份钢球磨这么多份料才磨光；球磨机里最多装四份。 */
+    public static final int BALL_PORTIONS = 64;
+    public static final int BALL_CAPACITY = 4 * BALL_PORTIONS;
+    private int balls;
+
+    public int balls() {
+        return balls;
+    }
+
+    /** 加一份钢球；装不下返回 false。 */
+    public boolean addBalls() {
+        if (kind() != Kind.BALL_MILL || balls + BALL_PORTIONS > BALL_CAPACITY) return false;
+        balls += BALL_PORTIONS;
+        setChanged();
+        return true;
+    }
+
+    /** 扩展点：别的东西也算供水（尾矿池的澄清水回用，docs/019 尾矿）。 */
+    private static final java.util.List<java.util.function.BiPredicate<net.minecraft.world.level.Level, BlockPos>> WATER_SOURCES =
+            new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void registerWaterSource(java.util.function.BiPredicate<net.minecraft.world.level.Level, BlockPos> source) {
+        WATER_SOURCES.add(source);
     }
 
     /** 一份药剂够浮选这么多份矿。 */
@@ -216,6 +247,9 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
     private boolean besideWater() {
         for (Direction side : Direction.values()) {
             if (level.getFluidState(worldPosition.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) return true;
+            for (var source : WATER_SOURCES) {
+                if (source.test(level, worldPosition.relative(side))) return true;
+            }
         }
         return false;
     }
@@ -294,13 +328,22 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         return kind() == Kind.FLOTATION_CELL && held.is(DressingModule.FLOTATION_REAGENT.get());
     }
 
+    private boolean isBalls(ItemStack held) {
+        return kind() == Kind.BALL_MILL && held.is(DressingModule.GRINDING_BALLS.get());
+    }
+
     @Override
     public boolean wants(ItemStack held) {
-        return isReagent(held) || process(held) != null;
+        return isReagent(held) || isBalls(held) || process(held) != null;
     }
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (isBalls(held)) {
+            if (addBalls()) held.shrink(1);
+            player.displayClientMessage(Component.translatable("message.trtr.grinding_balls", balls), true);
+            return;
+        }
         if (isReagent(held)) {
             if (reagent + REAGENT_DOSES > REAGENT_CAPACITY) {
                 player.displayClientMessage(Component.translatable("message.trtr.processor_full"), true);
@@ -424,6 +467,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         tag.putDouble("progress", progress);
         tag.putDouble("cut", cut);
         tag.putInt("reagent", reagent);
+        tag.putInt("balls", balls);
     }
 
     @Override
@@ -435,6 +479,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         progress = tag.getDouble("progress");
         cut = tag.contains("cut") ? Dressing.clampCut(tag.getDouble("cut")) : Dressing.DEFAULT_CUT;
         reagent = tag.getInt("reagent");
+        balls = tag.getInt("balls");
     }
 
     static ItemStack read(CompoundTag tag, String key, HolderLookup.Provider registries) {

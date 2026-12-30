@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RPR",
+    "RSR",
+    "RGR"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:refractory_bricks"
+    },
+    "P": {
+      "item": "trtr:cast_iron_pipe"
+    },
+    "S": {
+      "item": "trtr:iron_shaft"
+    },
+    "G": {
+      "item": "trtr:fire_grate"
+    }
+  },
+  "result": {
+    "id": "trtr:multiple_hearth_roaster",
+    "count": 1
+  }
+}

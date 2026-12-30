@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P",
+    "P",
+    "U"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:cast_iron_pipe"
+    },
+    "U": {
+      "item": "trtr:pump"
+    }
+  },
+  "result": {
+    "id": "trtr:brine_well",
+    "count": 1
+  }
+}

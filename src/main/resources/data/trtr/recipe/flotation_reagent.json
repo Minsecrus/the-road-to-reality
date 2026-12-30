@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:resin"
+    },
+    {
+      "item": "trtr:resin"
+    },
+    {
+      "item": "trtr:caustic_soda"
+    }
+  ],
+  "result": {
+    "id": "trtr:flotation_reagent",
+    "count": 4
+  }
+}

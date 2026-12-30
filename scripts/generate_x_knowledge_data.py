@@ -493,3 +493,45 @@ T.update({
 })
 lang(T)
 print(f'Knowledge data generated: {ADVANCEMENTS} advancements.')
+
+
+# ================================================================ gaps (docs/034): recipes of the remaining instruments,
+# blue glass, barometer, instrument quality, action-bar warnings, floating status over a furnace core
+shapeless('touchstone', ['minecraft:flint', 'minecraft:flint', 'squared_stone'])
+shapeless('litmus_paper', ['minecraft:paper', 'minecraft:glow_lichen'], count=4)
+shapeless('blue_glass', ['minecraft:blue_stained_glass_pane', 'flint_shard'])
+shapeless('barometer', ['glass_tube', 'mercury_flask', '#minecraft:planks'])
+# balance, hydrometer, mercury thermometer, pyrometer: assembled from three parts each, the quality follows the parts
+write('data/trtr/recipe/instrument_assembly.json', {'type': 'trtr:instrument_assembly', 'category': 'misc'})
+for recipe, ingredient in {'touchstone': 'squared_stone', 'litmus_paper': 'minecraft:paper', 'blue_glass': 'flint_shard',
+                           'barometer': 'glass_tube', 'instrument_assembly': 'glass_tube'}.items():
+    unlock(recipe, ingredient)
+for name in ['blue_glass', 'barometer']:
+    item_model(name)
+lang({
+    'item.trtr.blue_glass': ('蓝玻璃片', 'Blue Glass'), 'item.trtr.barometer': ('气压计', 'Barometer'),
+    'tooltip.trtr.blue_glass': ('带在身上：焰色丝滤去钠黄，看得见钾紫', 'Carried: the flame test filters out sodium yellow and shows potassium lilac'),
+    'tooltip.trtr.knowledge.barometer': ('右键看汞柱：降了要下雨，升了要放晴', 'Use to read the column: falling means rain, rising means it will clear'),
+    'tooltip.trtr.knowledge.quality.crude': ('做工粗：读数只有标准的四分之一那么细（没退火的玻璃、铅砝码）',
+                                             'Crude work: reads four times coarser (unannealed glass, lead weights)'),
+    'tooltip.trtr.knowledge.quality.fine': ('做工精：读数比标准的细一倍', 'Fine work: reads twice as fine'),
+    'instrument.trtr.barometer': ('气压计', 'Barometer'),
+    'message.trtr.knowledge.barometer.falling': ('汞柱在降：不出五分钟要下雨', 'The mercury is falling: rain within five minutes'),
+    'message.trtr.knowledge.barometer.rising': ('汞柱在升：雨快停了', 'The mercury is rising: the rain will soon stop'),
+    'message.trtr.knowledge.barometer.low': ('汞柱很低：雨还要下一阵', 'The mercury stands low: more rain to come'),
+    'message.trtr.knowledge.barometer.steady': ('汞柱稳着：天不会变', 'The mercury is steady: settled weather'),
+    'message.trtr.knowledge.blowpipe_signs': ('炭块上留下的金属：%s；%s', 'Metals left on the charcoal: %s; %s'),
+    'blowpipe.trtr.lead': ('黄色升华圈（铅）', 'a yellow coating (lead)'),
+    'blowpipe.trtr.zinc': ('升华圈热时黄、冷了变白（锌）', 'a coating yellow while hot, white when cold (zinc)'),
+    'blowpipe.trtr.arsenic': ('蒜臭（砷）', 'a smell of garlic (arsenic)'),
+    'blowpipe.trtr.antimony': ('浓白烟（锑）', 'dense white fumes (antimony)'),
+    'message.trtr.knowledge.flame_masked': ('焰色：%s。钠的黄光太亮，要隔蓝玻璃才看得出有没有钾',
+                                            'Flame colour: %s. The sodium yellow is too bright: look through blue glass to tell whether potassium is there'),
+    'warning.trtr.boiler_water': ('锅炉水位低：%s%%', 'Boiler water low: %s%%'),
+    'warning.trtr.boiler_pressure': ('锅炉超压：%s atm（额定 %s）', 'Boiler over pressure: %s atm (rated %s)'),
+    'warning.trtr.firedamp': ('安全灯的火焰拉长了：瓦斯 %s%%', 'The safety lamp flame is lengthening: firedamp %s%%'),
+    'warning.trtr.firedamp_explosive': ('瓦斯 %s%%，在爆炸限内！灭掉一切明火', 'Firedamp %s%%, inside the explosive range! Put out every naked flame'),
+    'warning.trtr.low_oxygen': ('安全灯发暗：氧气只有 %s%%', 'The safety lamp burns dim: oxygen down to %s%%'),
+    'warning.trtr.carbon_monoxide': ('笼里的鸟蔫了：有一氧化碳', 'The bird in the cage is drooping: carbon monoxide'),
+})
+print('Knowledge gaps generated.')

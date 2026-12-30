@@ -61,7 +61,11 @@ public final class GeologyModule {
             Map.entry("sulfur_ore", 2.0), Map.entry("fluorite_ore", 4.0), Map.entry("barite_ore", 3.25),
             Map.entry("sylvite_ore", 2.0), Map.entry("bauxite", 2.5), Map.entry("phosphorite", 4.5),
             Map.entry("graphite_ore", 1.5), Map.entry("peat", 0.5), Map.entry("lignite_seam", 1.5),
-            Map.entry("bituminous_coal_seam", 2.25), Map.entry("anthracite_seam", 2.75), Map.entry("fireclay", 1.0));
+            Map.entry("bituminous_coal_seam", 2.25), Map.entry("anthracite_seam", 2.75), Map.entry("fireclay", 1.0),
+            Map.entry("nitre_earth", 1.0), Map.entry("alunite_ore", 3.75), Map.entry("cryolite_ore", 2.75),
+            Map.entry("scheelite_ore", 4.75), Map.entry("garnierite_ore", 2.5), Map.entry("pentlandite_ore", 3.75),
+            Map.entry("natron_crust", 1.0), Map.entry("borax_crust", 2.0), Map.entry("mirabilite_crust", 1.75),
+            Map.entry("quartz_sand", 1.0));
 
     public static final DeferredItem<OreChunkItem> ORE_CHUNK = TRTRItems.ITEMS.registerItem("ore_chunk", OreChunkItem::new);
     public static final DeferredItem<Item> LIGNITE = TRTRItems.ITEMS.registerItem("lignite", Item::new);
@@ -72,6 +76,14 @@ public final class GeologyModule {
     public static final DeferredBlock<Block> BITUMINOUS_COAL_SEAM = simple("bituminous_coal_seam", MapColor.COLOR_BLACK, 1.5F, SoundType.STONE);
     public static final DeferredBlock<Block> ANTHRACITE_SEAM = simple("anthracite_seam", MapColor.COLOR_BLACK, 2.0F, SoundType.STONE);
     public static final DeferredBlock<Block> FIRECLAY = simple("fireclay", MapColor.CLAY, 0.7F, SoundType.GRAVEL);
+
+    /** 石英砂（docs/015）：海滩、河滩的白沙，几乎不含铁，出无色玻璃。 */
+    public static final DeferredBlock<Block> QUARTZ_SAND = simple("quartz_sand", MapColor.QUARTZ, 0.5F, SoundType.SAND);
+    /** 盐泉：岩盐的地表迹象。 */
+    public static final DeferredBlock<SaltSpringBlock> SALT_SPRING = TRTRBlocks.BLOCKS.register("salt_spring",
+            () -> new SaltSpringBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.4F).sound(SoundType.SAND)
+                    .noOcclusion().noLootTable().pushReaction(PushReaction.DESTROY)));
+    public static final DeferredItem<net.minecraft.world.item.BlockItem> SALT_SPRING_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(SALT_SPRING);
 
     private static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(Registries.FEATURE, TRTR.MODID);
     public static final DeferredHolder<Feature<?>, GeologyFeature> GEOLOGY_FEATURE =
@@ -120,6 +132,18 @@ public final class GeologyModule {
             return hardness == null ? OptionalDouble.empty() : OptionalDouble.of(hardness);
         });
         Compositions.registerDefault(GeologyModule::defaultComposition);
+        // 后补矿物的冶炼与化工路线（docs/034）：窑里焙烧、容器里水浸与酸分解、坩埚里炭还原出镍
+        com.trtr.process.KilnRules.registerReaction(com.trtr.process.geo.GeoReactions.ALUNITE_ROASTING);
+        com.trtr.process.KilnRules.registerReaction(com.trtr.process.geo.GeoReactions.GARNIERITE_ROASTING);
+        com.trtr.process.KilnRules.registerReaction(com.trtr.process.geo.GeoReactions.PENTLANDITE_ROASTING);
+        com.trtr.chem.FluidReactions.append(com.trtr.process.geo.GeoReactions.ALUM_HYDRATION);
+        com.trtr.chem.FluidReactions.append(com.trtr.process.geo.GeoReactions.SCHEELITE_DIGESTION);
+        com.trtr.chem.ReactionRegistry crucible = new com.trtr.chem.ReactionRegistry();
+        com.trtr.process.Crucible.reactions().all().forEach(crucible::register);
+        crucible.register(com.trtr.process.geo.GeoReactions.NICKEL_REDUCTION);
+        com.trtr.process.Crucible.setReactions(crucible);
+        com.trtr.process.Crucible.registerMetalPhase(com.trtr.process.geo.GeoSubstances.get("nickel"));
+        com.trtr.chem.Solubility.register(com.trtr.process.geo.GeoSubstances.get("borax"), 5, 52);
     }
 
     /** 不带成分组件的物品：原版粗铁、粗金按中品位矿计；矿石方块物品按中品位；岩石与煤按 GeoMaterials。 */

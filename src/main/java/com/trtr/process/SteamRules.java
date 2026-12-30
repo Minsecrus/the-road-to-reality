@@ -309,6 +309,13 @@ public final class SteamRules {
             return taken;
         }
 
+        /** 直接从锅里取走热水（弗拉施井的过热水）。返回取到的量，mB。 */
+        public double takeWater(double mb) {
+            double taken = Math.max(0, Math.min(mb, waterMb));
+            waterMb -= taken;
+            return taken;
+        }
+
         /** 爆炸威力（原版爆炸半径）：随压力和水量。 */
         public float explosionPower() {
             return (float) Math.min(8, 2 + gaugeAtm() / 3 + waterMb / WATER_CAPACITY_MB * 2);

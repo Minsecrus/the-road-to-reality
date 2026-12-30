@@ -32,6 +32,22 @@ public final class Emissions {
         sink.release(level, pos, substanceId, mol);
     }
 
+    /** 弄脏水的出口：淘砂搅起的泥、直接排进河里的尾矿（docs/019 尾矿、015 环境后果）。 */
+    public interface WaterSink {
+        void foul(Level level, BlockPos pos, double units);
+    }
+
+    private static volatile WaterSink waterSink = (level, pos, units) -> { };
+
+    public static void setWaterSink(WaterSink next) {
+        waterSink = next == null ? (level, pos, units) -> { } : next;
+    }
+
+    /** pos 处的水脏了 units 个废水当量。 */
+    public static void foul(Level level, BlockPos pos, double units) {
+        if (units > 0 && level != null && !level.isClientSide()) waterSink.foul(level, pos, units);
+    }
+
     /** 开服以来某种物质的累计排放量（mol）。调试和测试用。 */
     public static double total(String substanceId) {
         return TOTALS.getOrDefault(substanceId, 0.0);

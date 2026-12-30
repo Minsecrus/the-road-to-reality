@@ -350,3 +350,197 @@ lang({
 from trtr_gen import running_states  # noqa: E402
 
 running_states('mine_fan', ['mech_fan_blade', 'mech_oak_round'])
+
+
+# ================================================================ later gear (docs/034): compressed air, pumps, wells
+def _opt(*names):
+    return [{'id': name if ':' in name else f'trtr:{name}', 'required': False} for name in names]
+
+
+shaped('carbide_lamp', ['CC', 'CJ'], {'C': 'minecraft:copper_ingot', 'J': 'glazed_jar'})
+shaped('air_compressor', ['IPI', 'ICI', 'IPI'], {'I': 'minecraft:iron_ingot', 'P': 'cast_iron_pipe', 'C': 'bored_cylinder'})
+shaped('air_receiver', ['PIP', 'P P', 'PIP'], {'P': 'iron_plate', 'I': 'cast_iron_pipe'})
+shaped('pneumatic_drill', ['D', 'C', 'P'], {'D': 'drill_steel', 'C': 'bored_cylinder', 'P': 'cast_iron_pipe'})
+shaped('screw_pump', ['LG', 'LP'], {'L': '#minecraft:logs', 'G': 'wooden_gear', 'P': 'barrel_stave'})
+shaped('piston_pump', ['R', 'C', 'P'], {'R': 'wrought_iron_bar', 'C': 'bored_cylinder', 'P': 'cast_iron_pipe'})
+shaped('incline_winder', ['SR', 'GP'], {'S': 'wooden_shaft', 'R': 'rope', 'G': 'wooden_gear', 'P': '#minecraft:planks'})
+shaped('percussion_drill', ['LRL', 'LDL', 'L L'], {'L': '#minecraft:logs', 'R': 'rope', 'D': 'drill_steel'})
+shaped('brine_well', ['P', 'P', 'U'], {'P': 'cast_iron_pipe', 'U': 'pump'})
+shaped('frasch_well', ['PIP', 'PIP', 'PUP'], {'P': 'cast_iron_pipe', 'I': 'iron_pipe', 'U': 'pump'})
+# The mine locomotive is the vanilla furnace minecart: a small boiler on a cart, fired with coal, pushing the train.
+shaped('mine_locomotive', ['B', 'M'], {'B': 'iron_boiler', 'M': 'minecraft:minecart'}, output='minecraft:furnace_minecart')
+for recipe, ingredient in {
+        'carbide_lamp': 'glazed_jar', 'air_compressor': 'bored_cylinder', 'air_receiver': 'iron_plate', 'pneumatic_drill': 'drill_steel',
+        'screw_pump': 'barrel_stave', 'piston_pump': 'bored_cylinder', 'incline_winder': 'wooden_shaft',
+        'percussion_drill': 'drill_steel', 'brine_well': 'pump', 'frasch_well': 'pump', 'mine_locomotive': 'iron_boiler'}.items():
+    unlock(recipe, ingredient)
+item_model('pneumatic_drill', parent='minecraft:item/handheld')
+
+# A torch short of air: the vanilla torch shape under its own block, light 7.
+write('assets/trtr/models/block/dim_torch.json', {
+    'parent': 'minecraft:block/template_torch', 'render_type': 'minecraft:cutout', 'textures': {'torch': 'trtr:block/dim_torch'}})
+write('assets/trtr/models/block/dim_wall_torch.json', {
+    'parent': 'minecraft:block/template_torch_wall', 'render_type': 'minecraft:cutout', 'textures': {'torch': 'trtr:block/dim_torch'}})
+states('dim_torch', {'': variant('dim_torch')})
+states('dim_wall_torch', {f'facing={facing}': variant('dim_wall_torch', y=turn)
+                          for facing, turn in {'east': 0, 'south': 90, 'west': 180, 'north': 270}.items()})
+
+# Carbide lamp: a brass water pot over the carbide chamber, a reflector and the jet.
+for lit in (False, True):
+    m = Shape('carbide_lamp_lit' if lit else 'carbide_lamp', 'mech_brass_boards', cutout=True)
+    m.log('y', 0, 7, size=6, wood=BRASS)
+    m.log('y', 7, 12, size=4, wood=BRASS)
+    m.box((4, 5, 3.4), (12, 12, 4), 'mech_brass_boards')
+    m.box((7.6, 8, 2.4), (8.4, 8.8, 3.4), Beam(BRASS, 'z'))
+    if lit:
+        m.box((6, 6.4, 2.2), (10, 12.4, 2.2), At('mech_lamp_flame', 0, 1, 4, 6), glow=15, shade=False)
+    m.save()
+states('carbide_lamp', {'lit=false': variant('carbide_lamp'), 'lit=true': variant('carbide_lamp_lit')})
+item_from_block('carbide_lamp', gui=((30, 225, 0), (0, 1, 0), 1.0))
+
+# Riveted air receiver standing on end.
+m = Shape('air_receiver', 'mech_iron_boards')
+m.disc('y', CENTRE, 12, 0, 16, 'mech_iron_round', Band(IRON, 'y'))
+for lo in (2, 7.5, 13):
+    m.hoop('y', 12, lo, lo + 1, grow=0.3)
+m.box((7, 6, 1), (9, 8, 2.2), Beam(BRASS, 'z'))
+m.save()
+states('air_receiver', {'': variant('air_receiver')})
+item_from_block('air_receiver')
+
+# One horizontal cylinder on a bed, the delivery pipe at the front.
+m = Shape('air_compressor', 'mech_cast_boards')
+m.box((0, 0, 0), (16, 3, 16), Boards('mech_cast_boards', 'z'))
+m.disc('z', (8, 8.5), 10, 3, 13, 'mech_cast_round', Band(CAST, 'z'))
+m.log('z', 0, 3, size=4, wood=IRON, centre=(8, 8.5))
+m.log('z', 13, 16, size=4, wood=IRON, centre=(8, 8.5))
+m.save()
+facing_states('air_compressor')
+item_from_block('air_compressor')
+
+# Archimedes' screw in an open wooden trough, set on the slant.
+m = Shape('screw_pump', 'mech_oak_boards')
+m.box((2, 0, 0), (14, 2, 16), Boards('mech_wet_boards', 'z'))
+for x in (2, 12.5):
+    m.box((x, 2, 0), (x + 1.5, 12, 16), Boards('mech_oak_boards', 'z'))
+m.log('z', 0, 16, size=4, wood=DARK, centre=(8, 7))
+for z in range(1, 16, 3):
+    m.box((4, 3, z), (12, 11, z + 1), Beam(WET, 'x'))
+m.save()
+facing_states('screw_pump')
+item_from_block('screw_pump')
+
+# Cast pump barrel with the rod going down and the delivery spout at the front.
+m = Shape('piston_pump', 'mech_cast_boards')
+m.disc('y', CENTRE, 10, 2, 13, 'mech_cast_round', Band(CAST, 'y'))
+m.log('y', 0, 2, size=4, wood=IRON)
+m.log('y', 13, 16, size=4, wood=IRON)
+m.box((6, 8, 0), (10, 11, 3), Beam(CAST, 'z'))
+m.box((1, 0, 1), (15, 1.5, 15), Boards('mech_dark_boards', 'x'))
+m.save()
+facing_states('piston_pump')
+item_from_block('piston_pump')
+
+# Rope drum between two cheeks, like the winch but lying along the slope.
+m = Shape('incline_winder', 'mech_oak_boards')
+for x in (0, 14):
+    m.box((x, 0, 1), (x + 2, 14, 15), Boards('mech_oak_boards', 'y'))
+m.disc('x', (8, 8), 10, 2, 14, 'mech_drum_end', Coil('mech_rope_coil', 'x'))
+m.log('x', 0, 16, size=4, wood=IRON, centre=(8, 8))
+m.save()
+facing_states('incline_winder')
+item_from_block('incline_winder')
+
+# Tripod over the bore with the rope and the drill string; the two wells are a casing head with pipework.
+m = Shape('percussion_drill', 'mech_oak_boards')
+for x, z in ((1, 1), (12, 1), (6.5, 12)):
+    m.box((x, 0, z), (x + 3, 16, z + 3), Beam(OAK, 'y'))
+m.box((1, 13, 1), (15, 16, 15), Boards('mech_dark_boards', 'x'))
+m.box((7.5, 2, 7.5), (8.5, 13, 8.5), Coil('mech_rope_coil', 'x'))
+m.box((7, 0, 7), (9, 2, 9), Beam(IRON, 'y'))
+m.save()
+facing_states('percussion_drill')
+item_from_block('percussion_drill')
+for name, metal in (('brine_well', IRON), ('frasch_well', CAST)):
+    m = Shape(name, 'mech_cast_boards')
+    m.box((1, 0, 1), (15, 2, 15), Boards('mech_cast_boards', 'x'))
+    m.disc('y', CENTRE, 8, 2, 12, 'mech_flange', Band(metal, 'y'))
+    m.log('y', 12, 16, size=4, wood=metal)
+    m.box((6, 6, 0), (10, 10, 4), Beam(metal, 'z'))
+    if name == 'frasch_well':
+        m.box((12, 4, 6), (16, 8, 10), Beam(BRASS, 'x'))
+        m.box((0, 4, 6), (4, 8, 10), Beam(IRON, 'x'))
+    m.save()
+    facing_states(name)
+    item_from_block(name)
+
+# Running looks (docs/033): the moving parts blur, like the mine fan's.
+running_states('air_compressor', ['mech_iron_round', 'mech_iron_beam', 'mech_iron_end'])
+running_states('screw_pump', ['mech_dark_round', 'mech_dark_beam', 'mech_dark_end', 'mech_wet_beam', 'mech_wet_end'])
+running_states('piston_pump', ['mech_iron_round', 'mech_iron_beam', 'mech_iron_end'])
+running_states('incline_winder', ['mech_drum_end', 'mech_rope_coil'])
+running_states('percussion_drill', ['mech_rope_coil', 'mech_iron_beam', 'mech_iron_end'])
+running_states('brine_well', ['mech_iron_round', 'mech_iron_beam', 'mech_iron_end', 'mech_flange'])
+running_states('frasch_well', ['mech_cast_round', 'mech_cast_beam', 'mech_cast_end', 'mech_flange'])
+
+GEAR = ['carbide_lamp', 'air_compressor', 'air_receiver', 'screw_pump', 'piston_pump', 'incline_winder',
+        'percussion_drill', 'brine_well', 'frasch_well']
+for name in GEAR:
+    drops_self(name)
+tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name in ['carbide_lamp', 'air_compressor', 'air_receiver', 'piston_pump',
+                                                              'brine_well', 'frasch_well']], 'minecraft')
+tag('block', 'mineable/axe', [f'trtr:{name}' for name in ['screw_pump', 'incline_winder', 'percussion_drill']], 'minecraft')
+tag('block', 'open_flames', ['trtr:carbide_lamp', 'trtr:dim_torch', 'trtr:dim_wall_torch'])
+tag('block', 'torches', ['trtr:dim_torch', 'trtr:dim_wall_torch'])
+tag('block', 'wall_post_override', ['trtr:dim_torch'], 'minecraft')
+tag('block', 'liquid_ports', ['trtr:brine_well'])
+tag('item', 'pneumatic_drills', ['trtr:pneumatic_drill'])
+# Water-bearing and water-tight rock (docs/019 drainage: aquifers). Faces of the first seep three times as much, of the second a quarter.
+tag('block', 'aquifer', ['minecraft:sandstone', 'minecraft:red_sandstone', 'minecraft:gravel', 'minecraft:sand', 'minecraft:red_sand']
+    + _opt('conglomerate', 'limestone', 'marly_limestone'))
+tag('block', 'aquitard', ['minecraft:clay', 'minecraft:terracotta'] + _opt('shale', 'slate', 'fireclay', 'kaolin'))
+
+lang({
+    'block.trtr.dim_torch': ('昏暗的火把', 'Dim Torch'), 'block.trtr.dim_wall_torch': ('昏暗的火把', 'Dim Torch'),
+    'block.trtr.carbide_lamp': ('电石灯', 'Carbide Lamp'), 'block.trtr.air_compressor': ('空压机', 'Air Compressor'),
+    'block.trtr.air_receiver': ('储气罐', 'Air Receiver'), 'item.trtr.pneumatic_drill': ('风钻', 'Pneumatic Rock Drill'),
+    'block.trtr.screw_pump': ('螺旋泵', 'Screw Pump'), 'block.trtr.piston_pump': ('活塞泵', 'Piston Pump'),
+    'block.trtr.incline_winder': ('斜井绞车', 'Incline Winder'),
+    'block.trtr.percussion_drill': ('冲击钻', 'Percussion Drill'), 'block.trtr.brine_well': ('卤水井', 'Brine Well'),
+    'block.trtr.frasch_well': ('弗拉施井', 'Frasch Well'),
+    'tooltip.trtr.carbide_lamp': ('添电石渣（电弧炉：生石灰 + 焦炭，2300 K）点亮；亮度 14，是明火',
+                                  'Charge with carbide slag (arc furnace: quicklime and coke, 2300 K); light 14, a naked flame'),
+    'tooltip.trtr.air_compressor': ('4 kW；往相邻的储气罐打气，每秒 0.5 mol', '4 kW; charges the air receiver beside it, 0.5 mol a second'),
+    'tooltip.trtr.air_receiver': ('存 200 mol 压缩空气；风钻在 16 格内取气', 'Holds 200 mol of compressed air; rock drills draw on it within 16 blocks'),
+    'tooltip.trtr.pneumatic_drill': ('按住右键：一秒一个炮眼；潜行直接破岩，20/秒。要储气罐',
+                                     'Hold use: a shot hole a second; sneak to break rock, 20 a second. Needs an air receiver'),
+    'tooltip.trtr.screw_pump': ('一级提 8 格，每秒 100 mB，200 W；要更高就接力', 'Lifts 8 blocks a stage, 100 mB a second, 200 W; stack stages to go higher'),
+    'tooltip.trtr.piston_pump': ('泵杆下到 128 格，每秒 200 mB，每 8 格扬程 400 W', 'Rods down to 128 blocks, 200 mB a second, 400 W per 8 blocks of lift'),
+    'tooltip.trtr.incline_winder': ('放在斜井顶上朝着坡下：把轨道上的矿车拉上来；红石信号松闸',
+                                    'At the head of an incline, facing down it: winds the cart up the rails; a redstone signal releases the brake'),
+    'tooltip.trtr.percussion_drill': ('空手打钻（五下一格）或接 300 W；潜行空手看岩芯', 'Strike by hand (five blows a block) or drive with 300 W; sneak to read the core'),
+    'tooltip.trtr.brine_well': ('钻到岩盐，灌水，泵出饱和卤水', 'Sink to rock salt, pour water in, pump saturated brine out'),
+    'tooltip.trtr.frasch_well': ('钻到自然硫；旁边要 3 atm 以上的锅炉和储气罐', 'Sink to native sulfur; needs a boiler above 3 atm and an air receiver beside it'),
+    'message.trtr.pneumatic_no_air': ('没有压缩空气：16 格内要有带气的储气罐', 'No compressed air: a charged receiver must stand within 16 blocks'),
+    'message.trtr.air_receiver': ('压缩空气 %s / %s mol', 'Compressed air %s / %s mol'),
+    'message.trtr.air_compressor_no_receiver': ('旁边没有储气罐', 'No air receiver beside it'),
+    'message.trtr.incline_no_cart': ('坡下没有矿车（或闸松着）', 'No cart down the incline (or the brake is off)'),
+    'message.trtr.incline_status': ('提升 %s 格，%s W · %s', 'Raising %s blocks, %s W · %s'),
+    'message.trtr.well_core_empty': ('还没有岩芯', 'No core yet'),
+    'message.trtr.well_core': ('岩芯：%s', 'Core: %s'),
+    'message.trtr.well_core_run': ('%s～%s 格 %s', '%s-%s: %s'),
+    'message.trtr.well_depth': ('钻深 %s 格，刚打穿：%s', 'Bored %s blocks, last through: %s'),
+    'message.trtr.well_sinking': ('钻深 %s 格，还没见矿', 'Sunk %s blocks, nothing struck yet'),
+    'message.trtr.well_exhausted': ('井深 %s 格：井底附近已经采空', 'Well %s blocks deep: worked out round the bottom'),
+    'message.trtr.brine_well': ('井深 %s 格 · 水 %s mB · 卤水 %s mB', 'Well %s blocks deep · water %s mB · brine %s mB'),
+    'message.trtr.frasch_well': ('井深 %s 格 · 已采硫 %s mol%s', 'Well %s blocks deep · %s mol of sulfur raised%s'),
+    'message.trtr.frasch_no_steam': ('井深 %s 格：旁边没有 3 atm 以上的锅炉', 'Well %s blocks deep: no boiler above 3 atm beside it'),
+    'message.trtr.frasch_no_air': ('井深 %s 格：旁边没有储气罐', 'Well %s blocks deep: no air receiver beside it'),
+    'message.trtr.haulage_hitched': ('%s 套上了这辆车', '%s is hitched to this cart'),
+    'message.trtr.haulage_unhitched': ('解开了', 'Unhitched'),
+    'message.trtr.haulage_no_animal': ('先用拴绳牵一头牛或马过来', 'Lead an ox or a horse here first'),
+    'substance.trtr.calcium_carbide': ('电石', 'Calcium carbide'), 'substance.trtr.acetylene': ('乙炔', 'Acetylene'),
+})
+# Seed values of what has no crafting recipe of its own.
+write('data/trtr/trtr/economy/mineworks_gear.json', {'values': {'~calcium_carbide': {'0': 1.0, '8': 0.3}}})
+print('Mineworks gear generated.')

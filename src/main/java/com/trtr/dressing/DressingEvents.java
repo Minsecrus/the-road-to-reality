@@ -39,7 +39,8 @@ public final class DressingEvents {
 
     private static final Set<String> HINTS = Set.of("tailings", "flotation_reagent", "gold_pan", "hand_lodestone",
             "ore_sorting_table", "ore_mortar", "edge_runner_mill", "jaw_crusher", "ball_mill", "ore_sluice", "buddle",
-            "ore_jig", "shaking_table", "magnetic_separator", "flotation_cell", "roast_heap");
+            "ore_jig", "shaking_table", "magnetic_separator", "flotation_cell", "roast_heap", "multiple_hearth_roaster",
+            "grinding_balls");
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {

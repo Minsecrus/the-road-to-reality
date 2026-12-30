@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R",
+    "C",
+    "P"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "C": {
+      "item": "trtr:bored_cylinder"
+    },
+    "P": {
+      "item": "trtr:cast_iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:piston_pump",
+    "count": 1
+  }
+}

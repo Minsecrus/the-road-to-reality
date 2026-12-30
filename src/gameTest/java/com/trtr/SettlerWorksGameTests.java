@@ -366,6 +366,12 @@ public class SettlerWorksGameTests {
         civ(helper, 4);
         BlockPos benchPos = new BlockPos(6, 2, 2);
         helper.setBlock(benchPos, com.trtr.power.PowerModule.WOODWORKING_BENCH.get());
+        // the bench now needs its saw, plane and chisel (docs/013, docs/034): the settlement's bench has them hanging on it
+        var bench = (com.trtr.power.WoodworkingBenchBlockEntity) helper.getBlockEntity(benchPos);
+        for (String tool : new String[] {"iron_saw", "hand_plane", "iron_chisel"}) {
+            bench.hang(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, tool))));
+        }
         Item gear = com.trtr.power.PowerModule.WOODEN_GEAR.get();
         SettlerEntity carpenter = settler(helper, settlement);
         helper.assertTrue(assign(helper, owner, carpenter, benchPos) != null, "The owner has made nothing at a bench yet");

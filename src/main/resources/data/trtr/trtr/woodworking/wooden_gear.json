@@ -1,0 +1,20 @@
+{
+  "output": "trtr:wooden_gear",
+  "count": 1,
+  "order": 10,
+  "tools": [
+    "saw",
+    "plane",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "tag": "minecraft:planks",
+      "count": 4
+    },
+    {
+      "item": "minecraft:stick",
+      "count": 1
+    }
+  ]
+}

@@ -21,7 +21,7 @@ public final class LimeChemistry {
             TRTRSubstances.defineIfAbsent("boron_trioxide", "B2O3", 723, 2133, 0xf2f2ee, 2.46);
     /** 硼砂（无水）：硼的来源。 */
     public static final Substance BORAX =
-            TRTRSubstances.defineIfAbsent("borax", "Na2B4O7", 1016, Double.NaN, 0xf6f6f0, 2.37);
+            TRTRSubstances.defineIfAbsent("borax", "Na2B4O7(H2O)10", 1016, Double.NaN, 0xf4f4f0, 1.73);
     /** 软锰矿：玻璃匠的肥皂。别的模块也登记它，id 相同。 */
     public static final Substance PYROLUSITE =
             TRTRSubstances.defineIfAbsent("pyrolusite", "MnO2", Double.NaN, 808, 0x2b2b30, 5.03);
@@ -74,10 +74,10 @@ public final class LimeChemistry {
             .product(TRTRSubstances.CALCIUM_OXIDE, 1).product(TRTRSubstances.WATER, 1)
             .condition(above(853)).build();
 
-    /** Na2B4O7 + SiO2 → Na2SiO3 + 2B2O3（硼砂熔进石英，放出氧化硼）。 */
+    /** Na2B4O7·10H2O + SiO2 → Na2SiO3 + 2B2O3 + 10H2O（硼砂先失去结晶水，再熔进石英，放出氧化硼）。 */
     public static final Reaction BORAX_GLASS = Reaction.of("borax_glass")
             .reactant(BORAX, 1).reactant(TRTRSubstances.SILICA, 1)
-            .product(SODIUM_SILICATE, 1).product(BORON_TRIOXIDE, 2)
+            .product(SODIUM_SILICATE, 1).product(BORON_TRIOXIDE, 2).product(TRTRSubstances.WATER, 10)
             .condition(above(1100)).build();
 
     /** 2MnO2 → 2MnO + O2（软锰矿在玻璃液里放氧，把绿色的亚铁氧化掉；锰留在玻璃里）。 */

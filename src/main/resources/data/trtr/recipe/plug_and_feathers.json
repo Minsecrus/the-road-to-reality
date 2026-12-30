@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:wrought_iron_bar"
+    },
+    {
+      "item": "trtr:iron_nails"
+    },
+    {
+      "item": "trtr:iron_nails"
+    }
+  ],
+  "result": {
+    "id": "trtr:plug_and_feathers",
+    "count": 1
+  }
+}

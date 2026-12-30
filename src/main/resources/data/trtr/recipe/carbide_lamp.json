@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CC",
+    "CJ"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "J": {
+      "item": "trtr:glazed_jar"
+    }
+  },
+  "result": {
+    "id": "trtr:carbide_lamp",
+    "count": 1
+  }
+}

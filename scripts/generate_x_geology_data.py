@@ -37,8 +37,13 @@ PLAIN_ORES = {
     'sulfur_ore': ('自然硫', 'Native Sulfur'), 'fluorite_ore': ('萤石', 'Fluorite Ore'), 'barite_ore': ('重晶石', 'Barite Ore'),
     'sylvite_ore': ('钾盐', 'Sylvite'), 'bauxite': ('铝土矿', 'Bauxite'), 'phosphorite': ('磷块岩', 'Phosphorite'),
     'graphite_ore': ('石墨矿', 'Graphite Ore'),
+    # docs/034: the chemical minerals of docs/015 that had no block yet
+    'nitre_earth': ('硝土', 'Nitre Earth'), 'alunite_ore': ('明矾石', 'Alunite'), 'cryolite_ore': ('冰晶石', 'Cryolite'),
+    'scheelite_ore': ('白钨矿', 'Scheelite Ore'), 'garnierite_ore': ('硅镁镍矿', 'Garnierite Ore'),
+    'pentlandite_ore': ('镍黄铁矿', 'Pentlandite Ore'), 'natron_crust': ('天然碱结壳', 'Natron Crust'),
+    'borax_crust': ('硼砂结壳', 'Borax Crust'), 'mirabilite_crust': ('芒硝结壳', 'Mirabilite Crust'),
 }
-SOFT_ORES = ['bog_iron', 'bauxite']
+SOFT_ORES = ['bog_iron', 'bauxite', 'nitre_earth', 'garnierite_ore', 'natron_crust', 'borax_crust', 'mirabilite_crust']
 FUEL_BLOCKS = {  # id: (zh, en, tool, drop item, count)
     'peat': ('泥炭', 'Peat', 'shovel', 'trtr:peat', 1),
     'lignite_seam': ('褐煤层', 'Lignite Seam', 'pickaxe', 'trtr:lignite', 2),
@@ -96,6 +101,17 @@ for name in PLANTS:
     drops_self(name)
 for name in ITEMS:
     item_model(name)
+# Quartz sand (a plain cube that drops itself) and the salt spring (a shallow pool with a white rim).
+write('assets/trtr/models/block/quartz_sand.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'trtr:block/quartz_sand'}})
+write('assets/trtr/blockstates/quartz_sand.json', {'variants': {'': {'model': 'trtr:block/quartz_sand'}}})
+block_item_model('quartz_sand')
+drops_self('quartz_sand')
+block_model('salt_spring', [cuboid([1, 0, 1], [15, 1, 15], 'rim'), cuboid([3, 1, 3], [13, 1.5, 13], 'pool'),
+                            cuboid([1, 1, 1], [3, 2, 15], 'rim'), cuboid([13, 1, 1], [15, 2, 15], 'rim'),
+                            cuboid([3, 1, 1], [13, 2, 3], 'rim'), cuboid([3, 1, 13], [13, 2, 15], 'rim')],
+            {'rim': 'salt_spring_rim', 'pool': 'salt_spring'})
+write('assets/trtr/blockstates/salt_spring.json', {'variants': {'': {'model': 'trtr:block/salt_spring'}}})
+block_item_model('salt_spring')
 # The generic ore chunk: a rock base plus a mineral layer tinted by the dominant mineral (GeologyClient).
 write('assets/trtr/models/item/ore_chunk.json', {'parent': 'minecraft:item/generated', 'textures': {
     'layer0': 'trtr:item/ore_chunk', 'layer1': 'trtr:item/ore_chunk_mineral'}})
@@ -114,6 +130,12 @@ tag('block', 'mineable/shovel', [f'trtr:{name}' for name, value in ROCKS.items()
     + [f'trtr:{name}' for name in SOFT_ORES]
     + [f'trtr:{name}' for name, value in FUEL_BLOCKS.items() if value[2] == 'shovel'], 'minecraft')
 tag('block', 'base_stone_overworld', [f'trtr:{name}' for name in HARD_ROCKS], 'minecraft')
+tag('block', 'mineable/shovel', ['trtr:quartz_sand', 'trtr:salt_spring'], 'minecraft')
+tag('block', 'sand', ['trtr:quartz_sand'], 'minecraft')
+tag('item', 'sand', ['trtr:quartz_sand'], 'minecraft')
+# Ore that stains the water round it blue-green (docs/015 copper: water in the pit turns blue-green).
+tag('block', 'stains_water/copper', ['trtr:malachite_ore', 'minecraft:copper_ore', 'minecraft:deepslate_copper_ore',
+                                     {'id': 'trtr:tennantite_ore', 'required': False}, 'trtr:chalcopyrite_ore', 'trtr:gossan'])
 tag('block', 'small_flowers', [f'trtr:{name}' for name in PLANTS], 'minecraft')
 for rock, block in ROCK_BLOCKS.items():
     tag('block', f'rocks/{rock}', [block])
@@ -250,7 +272,8 @@ DEPOSITS = {
         'replace': SOIL, 'zones_from': 'surface', 'zones': [
             zone('gossan', 0, 5, ore('gossan')),
             zone('oxide', 5, 16, ore('smithsonite_ore'), ore('galena_ore')),
-            zone('primary', 16, None, ore('galena_ore', 4, 0.1), ore('sphalerite_ore', 2), ore('pyrite_ore'))],
+            # the lode carries silver (docs/015: 0.2-0.5% Ag): pockets of silver ore among the galena
+            zone('primary', 16, None, ore('galena_ore', 4, 0.1), ore('sphalerite_ore', 2), ore('pyrite_ore'), ore('silver_ore', 0.4))],
         'indicators': {'float': float_stones('galena_float', 24, 0.03), 'plant': float_stones('leadwort', 2, 0.04)}},
     'silver_vein': {
         'frequency': 0.1, 'host': ['slate', 'andesite'],
@@ -288,12 +311,13 @@ DEPOSITS = {
         'shape': {'type': 'layer', 'radius': [50, 80], 'thickness': [6, 12]}, 'top': [25, 50],
         'zones': [zone('potash', 0, 2, ore('sylvite_ore'), ore('rock_salt', 2)), zone('salt', 2, None, ore('rock_salt'))],
         'accessories': [{'block': 'trtr:gypsum_rock', 'side': 'above', 'thickness': 2, 'chance': 0.8}],
-        'indicators': {'plant': float_stones('saltwort', 0, 0.006)}},
+        # salt springs at the surface over the bed (docs/015: a brine spring is the surface sign of rock salt)
+        'indicators': {'float': float_stones('salt_spring', 0, 0.002), 'plant': float_stones('saltwort', 0, 0.006)}},
     'salt_dome': {
         'frequency': 0.08, 'host': ['sandstone', 'shale', 'limestone', 'dolomite'], 'min_origin_distance': 1000,
         'shape': {'type': 'pipe', 'radius': [14, 22], 'depth': 80}, 'top': [10, 24],
         'zones': [zone('cap', 0, 4, ore('sulfur_ore'), ore('gypsum_rock', 2)), zone('salt', 4, None, ore('rock_salt'))],
-        'indicators': {'plant': float_stones('saltwort', 2, 0.02)}},
+        'indicators': {'float': float_stones('salt_spring', 2, 0.01), 'plant': float_stones('saltwort', 2, 0.02)}},
     'salt_lake': {
         'frequency': 1.0, 'biomes': ['#c:is_desert', '#c:is_badlands'], 'min_origin_distance': 600,
         'shape': {'type': 'layer', 'radius': [8, 16], 'thickness': 1, 'follow_surface': True},
@@ -337,6 +361,59 @@ DEPOSITS = {
         'shape': {'type': 'lens', 'radius': [3, 5], 'thickness': [4, 6]}, 'bodies': {'count': [2, 4], 'spread': 14},
         'top': [6, 40], 'zones': [zone('pod', 0, None, ore('chromite_ore'))],
         'placer': {'mineral': 'chromite', 'range': 150}},
+    # -- docs/034: the rest of the chemical-minerals table
+    'nitre_cave_earth': {  # cave floors in limestone country: small patches, a few blocks each
+        'frequency': 0.6, 'host': ['limestone', 'dolomite'],
+        'shape': {'type': 'lens', 'radius': [2, 4], 'thickness': [1, 2]}, 'bodies': {'count': [2, 4], 'spread': 10},
+        'top': [6, 30], 'replace': ['minecraft:dirt', 'minecraft:gravel', 'minecraft:clay'],
+        'zones': [zone('earth', 0, None, ore('nitre_earth'))]},
+    'nitre_cliff_earth': {  # under dry cliffs: a thin crust in deserts and badlands
+        'frequency': 0.8, 'biomes': ['#c:is_desert', '#c:is_badlands'], 'min_origin_distance': 400,
+        'shape': {'type': 'layer', 'radius': [3, 6], 'thickness': 1, 'follow_surface': True}, 'top': [1, 2],
+        'replace': SOIL + ['minecraft:terracotta'], 'zones': [zone('crust', 0, None, ore('nitre_earth'))]},
+    'alunite_zone': {
+        'frequency': 0.3, 'host': ['andesite', 'tuff', 'basalt'], 'min_origin_distance': 600,
+        'shape': {'type': 'lens', 'radius': [6, 10], 'thickness': [5, 9]}, 'top': [2, 14],
+        'zones': [zone('alteration', 0, None, ore('alunite_ore', 3), ore('kaolin'))]},
+    'cryolite_pegmatite': {
+        'frequency': 0.03, 'host': ['granite'], 'min_origin_distance': 2000,
+        'shape': {'type': 'lens', 'radius': [3, 5], 'thickness': [4, 6]}, 'top': [10, 40],
+        'zones': [zone('pegmatite', 0, None, ore('cryolite_ore', 2), ore('fluorite_ore'), ore('siderite_ore', grade_bias=-0.5))]},
+    'skarn_scheelite': {
+        'frequency': 0.15, 'host': ['granite'], 'near': {'rocks': ['limestone', 'dolomite', 'marble'], 'radius': 70},
+        'min_origin_distance': 2000, 'shape': {'type': 'lens', 'radius': [5, 9], 'thickness': [5, 8]},
+        'bodies': {'count': [1, 2], 'spread': 12}, 'top': [8, 36],
+        'zones': [zone('skarn', 0, None, ore('scheelite_ore', 3), ore('magnetite_ore', grade_bias=-0.5))]},
+    'nickel_laterite': {
+        'frequency': 0.6, 'biomes': ['#minecraft:is_jungle', '#minecraft:is_savanna'], 'min_origin_distance': 2000,
+        'shape': {'type': 'layer', 'radius': [14, 22], 'thickness': [2, 3], 'follow_surface': True}, 'top': [2, 3],
+        'replace': SOIL, 'zones': [zone('saprolite', 0, None, ore('garnierite_ore', 2), ore('laterite'))],
+        'accessories': [{'block': 'trtr:laterite', 'side': 'above', 'thickness': 2}]},
+    'nickel_sulfide': {
+        'frequency': 0.08, 'host': ['gabbro'], 'min_origin_distance': 2000,
+        'shape': {'type': 'lens', 'radius': [5, 9], 'thickness': [4, 7]}, 'bodies': {'count': [1, 3], 'spread': 12},
+        'top': [10, 44], 'zones': [zone('massive', 0, None, ore('pentlandite_ore', 3), ore('pyrite_ore'), ore('chalcopyrite_ore', grade_bias=-0.3))]},
+    # salt lakes differ from lake to lake: natron, borax and Glauber's salt each have their own
+    'natron_lake': {
+        'frequency': 0.3, 'biomes': ['#c:is_desert', '#c:is_badlands'], 'min_origin_distance': 1000,
+        'shape': {'type': 'layer', 'radius': [8, 14], 'thickness': 1, 'follow_surface': True},
+        'replace': SOIL + ['minecraft:terracotta'], 'zones': [zone('crust', 0, None, ore('natron_crust', 4), ore('rock_salt'))],
+        'indicators': {'plant': float_stones('saltwort', 4, 0.03)}},
+    'borax_lake': {
+        'frequency': 0.15, 'biomes': ['#c:is_desert', '#c:is_badlands'], 'min_origin_distance': 1500,
+        'shape': {'type': 'layer', 'radius': [6, 12], 'thickness': 1, 'follow_surface': True},
+        'replace': SOIL + ['minecraft:terracotta'], 'zones': [zone('crust', 0, None, ore('borax_crust', 3), ore('rock_salt'))],
+        'indicators': {'plant': float_stones('saltwort', 4, 0.03)}},
+    'mirabilite_lake': {
+        'frequency': 0.3, 'biomes': ['#c:is_desert', '#c:is_badlands'], 'min_origin_distance': 1000,
+        'shape': {'type': 'layer', 'radius': [8, 14], 'thickness': 1, 'follow_surface': True},
+        'replace': SOIL + ['minecraft:terracotta'], 'zones': [zone('crust', 0, None, ore('mirabilite_crust', 4), ore('gypsum_rock'))],
+        'indicators': {'plant': float_stones('saltwort', 4, 0.03)}},
+    'quartz_sand_beach': {
+        'frequency': 0.8, 'biomes': ['#minecraft:is_beach', '#minecraft:is_river'],
+        'shape': {'type': 'layer', 'radius': [6, 12], 'thickness': [1, 2], 'follow_surface': True},
+        'replace': ['minecraft:sand', 'minecraft:gravel', 'minecraft:dirt', 'minecraft:grass_block'],
+        'zones': [zone('sand', 0, None, ore('quartz_sand'))]},
     'cinnabar_veins': {
         'frequency': 0.25, 'host': ['andesite', 'tuff', 'basalt'], 'min_origin_distance': 800,
         'shape': {'type': 'vein', 'length': [12, 24], 'thickness': [1, 2], 'depth': 25, 'dip': [60, 90]},
@@ -346,6 +423,15 @@ DEPOSITS = {
 }
 for name, value in DEPOSITS.items():
     write(f'data/trtr/trtr/deposit/{name}.json', value)
+# White quartz sand makes clear glass (docs/015): the same batch as crushed quartz, 0.003 mol of iron instead of the 0.04 of yellow sand.
+write('data/trtr/recipe/glass_batch_quartz_sand.json', {
+    'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+    'ingredients': [{'item': 'trtr:quartz_sand'}, {'item': 'trtr:potash'}, {'tag': 'trtr:glass_lime'}],
+    'result': {'id': 'trtr:glass_batch', 'count': 1, 'components': {'trtr:composition': {
+        'silica': 5.4, 'hematite': 0.003, 'potassium_carbonate': 0.9, 'calcium_carbonate': 0.9}}}})
+# Seed values of what is neither crafted nor priced by its contents.
+write('data/trtr/trtr/economy/geology.json', {'values': {'trtr:salt_spring': {'0': 0.5}, 'trtr:waste_rock_dump': {'0': 0.02},
+                                                         '~borax': {'0': 2.0}}})
 
 # ---- game test template: a 32x48x32 empty box for generating a whole ore body into
 def structure_nbt(size):
@@ -371,6 +457,8 @@ with gzip.GzipFile(template, 'wb', mtime=0) as handle:
 
 # ---- translations
 t = {
+    'block.trtr.quartz_sand': ('石英砂', 'Quartz Sand'), 'block.trtr.salt_spring': ('盐泉', 'Salt Spring'),
+    'message.trtr.salt_spring': ('一洼发苦的卤水，边上结着白霜：下面有盐', 'A pool of bitter brine with a white crust round it: salt lies below'),
     'item.trtr.ore_chunk': ('矿块', 'Ore Chunk'), 'item.trtr.ore_chunk.named': ('%s矿块', '%s Ore Chunk'),
     'grade.trtr.poor': ('贫', 'poor'), 'grade.trtr.medium': ('中', 'medium'), 'grade.trtr.rich': ('富', 'rich'),
     'message.trtr.assay': ('断口：%s，品位%s', 'Fracture: %s, %s grade'),
@@ -396,6 +484,9 @@ SUBSTANCES = {
     'sodium_chloride': ('石盐', 'Halite'), 'sylvite': ('钾盐', 'Sylvite'), 'gypsum': ('石膏', 'Gypsum'),
     'anhydrite': ('硬石膏', 'Anhydrite'), 'barite': ('重晶石', 'Barite'), 'fluorite': ('萤石', 'Fluorite'),
     'tricalcium_phosphate': ('磷灰石', 'Apatite'), 'chromite': ('铬铁矿', 'Chromite'), 'wolframite': ('黑钨矿', 'Wolframite'),
+    'alunite': ('明矾石', 'Alunite'), 'scheelite': ('白钨矿', 'Scheelite'), 'garnierite': ('硅镁镍矿', 'Garnierite'),
+    'pentlandite': ('镍黄铁矿', 'Pentlandite'), 'borax': ('硼砂', 'Borax'), 'burnt_alum': ('烧明矾', 'Burnt alum'),
+    'nickel_oxide': ('氧化镍', 'Nickel oxide'), 'platinum': ('铂', 'Platinum'),
 }
 for name, value in SUBSTANCES.items():
     t['substance.trtr.' + name] = value

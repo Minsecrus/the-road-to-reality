@@ -18,6 +18,8 @@ public final class GeoMaterials {
             Map.entry("trtr:laterite", () -> mix("goethite", 4, "gibbsite", 3, "kaolinite", 3, "silica", 3)),
             Map.entry("trtr:quartzite", () -> mix("silica", 30)),
             Map.entry("trtr:marble", () -> mix("calcium_carbonate", 27)),
+            // 石英砂（docs/015）：白沙几乎不含铁，出无色玻璃；原版的黄沙含铁，出绿玻璃（玻璃规则里已有）
+            Map.entry("trtr:quartz_sand", () -> mix("silica", 6, "hematite", 0.003)),
             Map.entry("trtr:lignite", GeoMaterials::lignite),
             Map.entry("trtr:anthracite", GeoMaterials::anthracite));
 

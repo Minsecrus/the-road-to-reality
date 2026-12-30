@@ -14,6 +14,15 @@ public final class RockDamage {
     public static final double DRILL_STRIKE = 4.0;
     public static final double PNEUMATIC_DRILL_PER_SECOND = 20.0;
 
+    /** 铁楔沿一排炮眼开裂：从下楔的那个眼往两边各带动这么多个眼。 */
+    public static final int WEDGE_ROW = 3;
+    /** 风钻每 4 刻一击（每秒 5 击），合 20/秒。 */
+    public static final int PNEUMATIC_STRIKE_TICKS = 4;
+    public static final double PNEUMATIC_STRIKE = PNEUMATIC_DRILL_PER_SECOND * PNEUMATIC_STRIKE_TICKS / 20.0;
+    /** 风钻每击耗的压缩空气，mol（一罐 200 mol 够钻 400 秒）。 */
+    public static final double PNEUMATIC_AIR_PER_STRIKE = 0.1;
+    /** 风钻打一个炮眼顶钢钎几下。 */
+    public static final int PNEUMATIC_HOLE_STRIKES = 5;
     /** 木楔只能打进已有的裂纹里。 */
     public static final double WEDGE_MIN_DAMAGE = 25.0;
     /** 打一个炮眼要锤击的次数。 */

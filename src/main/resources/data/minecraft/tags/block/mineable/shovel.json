@@ -20,6 +20,14 @@
     "trtr:sand_bed",
     "trtr:packed_earth_road",
     "trtr:gravel_road",
+    "trtr:waste_rock_dump",
+    "trtr:nitre_earth",
+    "trtr:garnierite_ore",
+    "trtr:natron_crust",
+    "trtr:borax_crust",
+    "trtr:mirabilite_crust",
+    "trtr:quartz_sand",
+    "trtr:salt_spring",
     "trtr:threshing_floor",
     "trtr:irrigation_channel"
   ]

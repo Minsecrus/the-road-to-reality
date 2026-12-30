@@ -614,7 +614,7 @@ leadsilver 状态小节仍然准确。
 
 ### 替身
 
-- `trtr:borax`（标签 `trtr:materials/borax`）：硼砂没有矿点，行商 5 级起带。
+- `trtr:borax`（标签 `trtr:materials/borax`）：行商 5 级起带。合并后硼砂盐湖（geology）也出硼砂，两边统一为十水合物 Na2B4O7(H2O)10；溶解重结晶得到的晶体按成分直接进玻璃窑。
 - `trtr:asbestos_fibre`（标签 `trtr:materials/asbestos`）：石棉没有矿点，行商 6 级起带。
 
 ### 动过的公共文件（都是追加）

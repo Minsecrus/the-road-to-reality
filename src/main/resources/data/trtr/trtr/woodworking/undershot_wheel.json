@@ -1,0 +1,23 @@
+{
+  "output": "trtr:undershot_wheel",
+  "count": 1,
+  "order": 140,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "item": "trtr:wooden_shaft",
+      "count": 1
+    },
+    {
+      "item": "trtr:wheel_spoke",
+      "count": 8
+    },
+    {
+      "item": "trtr:wheel_paddle",
+      "count": 8
+    }
+  ]
+}

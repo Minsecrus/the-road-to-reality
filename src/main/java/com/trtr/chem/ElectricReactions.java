@@ -54,7 +54,7 @@ public final class ElectricReactions {
             .product(CALCIUM_SILICATE, 6).product(PHOSPHORUS, 1).product(CARBON_MONOXIDE, 10)
             .condition(new Reaction.Condition(1700, Double.MAX_VALUE, null)).build();
 
-    /** 扩展点：往电弧炉的反应表末尾加一条（latechem 的重晶石还原用）。 */
+    /** 扩展点：往电弧炉的反应表末尾加一条（latechem 的重晶石还原、mineworks 的电石用）。 */
     private static final java.util.List<Reaction> ARC_EXTRAS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static void registerArcReaction(Reaction reaction) {

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LG",
+    "LP"
+  ],
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "G": {
+      "item": "trtr:wooden_gear"
+    },
+    "P": {
+      "item": "trtr:barrel_stave"
+    }
+  },
+  "result": {
+    "id": "trtr:screw_pump",
+    "count": 1
+  }
+}
