@@ -89,6 +89,16 @@ svg { fill: none; stroke: currentcolor; stroke-width: 1.6; stroke-linecap: round
 main { padding: 8px var(--side) 96px; max-width: 1680px; margin: 0 auto; }
 .lost { padding: 20vh 0; text-align: center; font-size: 24px; font-weight: 700; }
 
+/* ---- home */
+.home { display: flex; flex-direction: column; min-height: calc(100dvh - var(--bar) - 40px); margin-bottom: -64px; }
+.home section { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 0; }
+.home h1 { font-size: clamp(48px, 9vw, 104px); line-height: 1.1; }
+.home p { max-width: 34em; margin-top: 24px; font-size: 18px; color: var(--soft); text-wrap: balance; }
+.home .get { margin-top: 36px; padding: 12px 36px; border-radius: 999px; background: var(--ink); color: var(--paper); font-size: 17px; font-weight: 600; }
+.home .get:hover { opacity: .85; }
+.home footer { display: flex; justify-content: center; gap: 24px; font-size: 14px; color: var(--soft); }
+.home footer a:hover { color: var(--ink); }
+
 /* ---- cards */
 .chips { position: sticky; top: var(--bar); z-index: 5; display: flex; gap: 8px; overflow-x: auto; padding: 8px var(--side) 20px; margin: 0 calc(-1 * var(--side)); background: var(--paper); scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
@@ -196,6 +206,8 @@ a.word:hover { text-decoration: underline; text-decoration-thickness: 2px; text-
   .bar nav { position: fixed; inset: auto 0 0; z-index: 10; justify-content: space-around; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: var(--paper); border-top: 1px solid var(--line); }
   .bar nav a { padding: 8px 18px; }
   main { padding-bottom: 112px; }
+  .home { min-height: calc(100dvh - var(--bar) - 104px); margin-bottom: -16px; }
+  .home p { font-size: 16px; }
   .grid, .grid.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
   .grid.small { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
   .wide .card .face { aspect-ratio: 1; }

@@ -1,4 +1,5 @@
 ---
-layout: items
-title: 物品
+layout: home
+title: 现实之路
+titleTemplate: false
 ---

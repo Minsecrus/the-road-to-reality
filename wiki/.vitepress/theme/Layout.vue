@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useData, useRoute, withBase } from 'vitepress'
 import { plainPath } from './links.js'
 import SearchBox from './components/SearchBox.vue'
+import HomePage from './components/HomePage.vue'
 import ItemsPage from './components/ItemsPage.vue'
 import ItemPage from './components/ItemPage.vue'
 import ReactionsPage from './components/ReactionsPage.vue'
@@ -14,13 +15,13 @@ const { frontmatter, isDark, page, site } = useData()
 const route = useRoute()
 const searching = ref(false)
 const sections = [
-  { text: '物品', link: '/', on: (p) => p === '/' || p.startsWith('/item/') },
+  { text: '物品', link: '/items', on: (p) => p.startsWith('/item') },
   { text: '反应', link: '/reactions', on: (p) => p.startsWith('/reactions') },
   { text: '矿床', link: '/deposits', on: (p) => p.startsWith('/deposits') },
   { text: '攻略', link: '/guide/', on: (p) => p.startsWith('/guide') },
 ]
 const path = computed(() => plainPath(route, site.value.base))
-const body = computed(() => ({ items: ItemsPage, item: ItemPage, reactions: ReactionsPage, deposits: DepositsPage, guides: GuidesPage })[frontmatter.value.layout]
+const body = computed(() => ({ home: HomePage, items: ItemsPage, item: ItemPage, reactions: ReactionsPage, deposits: DepositsPage, guides: GuidesPage })[frontmatter.value.layout]
   || GuideArticle)
 
 function keys(event) {

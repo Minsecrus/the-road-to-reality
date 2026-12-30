@@ -30,7 +30,8 @@ try {
         await page.screenshot({ path: `${out}/${name}-${size}-${scheme}.png` })
       }
       await shot('home', '/')
-      await shot('filter', '/', () => page.getByRole('button', { name: '机器', exact: true }).click())
+      await shot('items', '/items')
+      await shot('filter', '/items', () => page.getByRole('button', { name: '机器', exact: true }).click())
       await shot('search', '/', async () => { await page.getByRole('button', { name: '搜索' }).click(); await page.keyboard.type('铜') })
       await shot('item', '/item/wrought_iron_bar')
       await shot('item2', '/item/wrought_iron_bar', () => page.mouse.wheel(0, 900))
