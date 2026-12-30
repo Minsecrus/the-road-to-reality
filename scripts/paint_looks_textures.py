@@ -7,7 +7,8 @@ scripts/_texture_inspect/atlas_looks.png.
 
 Conventions as in the other paint scripts: 16x16, hand-placed pixels, three to five tones a material, light from
 the top left. `liquid` is grey on purpose: the block colour handler tints it by the `liquid` class of the state.
-A `*_running` sheet is the idle sheet of the same part smeared round its axle, so a turning wheel reads as a blur.
+A `*_running` sheet is the idle sheet of the same part smeared round its axle, so a turning wheel reads as a blur;
+`look/ghost/` and `look/trace/` are see-through copies for the after-images of parts that move to and fro.
 """
 from __future__ import annotations
 
