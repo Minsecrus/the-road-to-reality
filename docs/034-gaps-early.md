@@ -99,7 +99,7 @@
 | 铜镐采石头不如粗石镐 | 已做 | `RockHardness.java:35`；`J/mining/HardnessModel.java:16-28` |
 | "耐久 180 对 45～55" | 不同 | 锄、刀是 144（正文自己的 0.8 系数） |
 | 回炉 1 − 0.2 × 磨损，返还木柄 | 已做 | `CrucibleFurnaceBlockEntity.java:23,97-104`；`M2GameTests.wornCopperToolsGoBackIntoTheCrucible` |
-| 砂锡：筛子对着沙砾河床上的水，筛耗 1 | 部分 | 规则在 `J/bronze/BronzeInteractions.java:132-202`。准星落在湿沙砾上时 `J/geology/GeologyEvents.java:141` 先接走这次点击，只给提示、耗 1 点，淘不到锡；测试直接发 `RightClickItem`，测不出来 |
+| 砂锡：筛子对着沙砾河床上的水，筛耗 1 | 已做 | 青铜模块先接淘洗的点击（第二部分"砂锡淘不到"） |
 | 河床在水下 3 格内或水平相邻 | 已做 | `BronzeInteractions.java:55,132-149`；`D/tags/block/placer_bed.json` |
 | 锡矿下游 200 格内才有，越近越多 | 不同 | 范围和衰减对；正下方的矿床也给 30%（`J/integration/CrossModuleLinks.java:37-58`） |
 | 紧挨矿床每百筛两三份 | 已做 | `IntegrationGameTests.panningFollowsTheDepositsUpstream` |
@@ -112,7 +112,7 @@
 | 青铜表：硬度增量、冷锻上限、韧性 | 已做 | `CopperAlloyTest.bronzeTableFromTheSpec`、`highTinShrinksTheColdWorkLimit` |
 | 液相线每 1% 锡 −8 K | 已做 | `CopperAlloy.java:130-136` |
 | 断口描述 | 已做 | `CopperAlloyTest.appearanceFollowsTheFractureTable` |
-| 22% 钟青铜"可铸钟" | 未做 | `TRTRItems.java:146-152` 只有锭和五种工具的范 |
+| 22% 钟青铜"可铸钟" | 已做 | 失蜡法铸钟（第二部分） |
 | 砷黝铜矿成分，硬度 4.0 | 已做 | `P/BronzeSmelting.java:47-52`；`BronzeModule.java:77` |
 | 生成在 Y 8～44 的散点矿囊 | 不同 | 已换成矿床生成器：铜矿脉的氧化带（`generate_x_geology_data.py:181-182`） |
 | 焙烧方程式，八分之一的砷留下 | 已做 | `BronzeReactions.java:30-37`；`BronzeSmeltingTest.roastingTennantiteDrivesOffMostOfTheArsenic` |
@@ -120,13 +120,13 @@
 | 砷酸铜 ≥ 1000 K 还原，含砷 4% / 约 3% | 已做 | `BronzeSmeltingTest.residualArsenicStaysInTheCopperAndHardensIt` |
 | 砷每 1% +0.10，−10 K，"色泽银灰" | 已做 | `CopperAlloyTest.copperBaseHardnessTable` |
 | 吹炼除砷 | 已做 | `BronzeSmeltingTest.blowingTakesTheArsenicOutAgain`（只有规则测试） |
-| 火烧法：岩面旁点燃柴堆或木柴 | 部分 | 柴堆和篝火能加热（`J/rockbreak/RockBreak.java:87-91`）；散放的木柴不能 |
+| 火烧法：岩面旁点燃柴堆或木柴 | 已做 | 木柴蹲下对地面放成一抱，点着一份烧 40 秒，烤旁边的岩面（`LifeFinal.FirewoodPileBlock`） |
 | 60 秒内升到 700 K 以上 | 已做 | `P/FireSetting.java:10-11`；`RockBreakRulesTest.fireHeatsFourPercentTowards900AndCoolsOnePercent` |
-| 受热的方块显示发红裂纹 | 未做 | 温度不同步到客户端（`J/rockbreak/RockData.java:137-150`），只有烟 |
+| 受热的方块显示发红裂纹 | 已做 | 温度分档同步到客户端，裸露面叠一层发光裂纹（`J/rockbreak/RockGlowClient.java`） |
 | 泼水淬冷（桶、陶罐、水流） | 已做 | `J/rockbreak/RockBreakEvents.java:137-147` |
 | 脉冲随温差和岩石硬度增大 | 不同 | 随温差增大，随硬度的平方减小（`P/FireSetting.java:50-61`） |
 | 石头两次，花岗岩和深板岩三次 | 已做 | `RockBreakGameTests.fireSettingAndQuenchBreakStoneInTwoCyclesAndGraniteInThree` |
-| 矿石碎为矿块 | 部分 | 只认原版矿石和孔雀石；砷黝铜矿等不在 `D/tags/block/natural_rock.json` 里 |
+| 矿石碎为矿块 | 已做 | 砷黝铜矿等进了 `natural_rock`、`ore_rock` 标签（第二部分） |
 | 水汽伤人 | 已做 | `RockBreak.java:409,420-427`；没有测试 |
 | 封闭巷道里积累 CO | 已做 | `J/mineworks/MineAtmosphere.java:228-232`；`P/MineAir.java:105-110` |
 | 陶罐：配方、1050 K、堆 16 | 已做 | `BronzeModule.java:60-61,165-176` |
@@ -134,12 +134,12 @@
 | 泼水灭火，不放水方块 | 已做 | `JarItem.java:54-67` |
 | `pourWater`、`registerPourListener` | 已做 | `JarItem.java:46,54` |
 | 陶罐接柴堆焦油 | 已做 | 空罐点火前塞进柴堆，封得严（出满 3 块炭）的一窑得一罐木焦油，否则罐子还回来（`J/block/FirewoodStackBlock.java:80-92,143-147`）；收尾轮核对过，没有缺口 |
-| 储盐水 | 部分 | 放下的罐子能装溶液（`J/fluid/FluidItems.java:47-65`）；对着海灌的是清水（`JarItem.java:105-112`） |
-| 素陶渗水 | 部分 | 放下后每分钟渗 1%（`P/Corrosion.java:26`）；物品状态不渗 |
+| 储盐水 | 已做 | 陶罐对着海灌的是海水（第二部分） |
+| 素陶渗水 | 部分 | 放下后每分钟渗 1%（`P/Corrosion.java:26`）。背在身上的不渗：要每刻改写背包里的物品，玩家得到的只是麻烦，不做 |
 | 上釉 | 已做 | 陶罐 + 草木灰，1250 K（`J/fluid/FluidModule.java:104,148-156`） |
 | 物品与方块清单 | 已做 | `TRTRItems.java`、`J/TRTRBlocks.java:46-79`、`BronzeModule.java:53-66` |
 | 先烧木炭再烧木柴；扒渣不多倒金属 | 已做 | `ThermalBlockEntity.java:95-101`；`P/Crucible.java:103-105` |
-| （011 的要求）陶窑、坩埚炉烧木柴出草木灰 | 未做 | `ThermalBlockEntity.java:92-114` 不出灰 |
+| （011 的要求）陶窑、坩埚炉烧木柴出草木灰 | 已做 | 见第二部分"陶窑、坩埚炉出草木灰" |
 
 012 状态小节过时的地方：火烧法和岩石损伤（258、296、321、349 行）早已由破岩模块实现；陶罐储盐水、渗水、上釉（310、322 行）已有；炉况提示按含锡量写（326 行）；青铜、砷铜有自己的贴图（326 行）；矿脉生成已不是临时散点（289、346 行）；成分数值已由仪器解锁（351 行）。"每张参考值表都有断言"（351 行）说多了：燃烧时间和整张用铜量表没有断言。
 
@@ -147,82 +147,82 @@
 
 | 规格 | 状态 | 证据 |
 |---|---|---|
-| 从 M3 起炉温上限看炉体 | 部分 | 只有扫描砌筑的炉窑有耐温（`P/FurnaceParams.java:118-124`）；陶窑、坩埚炉、退火窑没有 |
+| 从 M3 起炉温上限看炉体 | 部分 | 只有扫描砌筑的炉窑有耐温（`P/FurnaceParams.java:118-124`）。陶窑、坩埚炉是单方块，火最高 1550 K，烧不坏自己；把它们迁到通用炉窑模型是项目方说不做的 |
 | 超温每秒按幅度损耗 | 已做 | `P/FurnaceModel.java:256-258`；`FurnaceModelTest.liningWearsByTheOvershootAndFailsWhenSpent` |
 | 耗尽后碎一块壁，炉料洒出 | 已做 | `J/multiblock/MultiblockCoreBlockEntity.java:105-134`；`LimeGameTests.refractoryBrickNeedsBellowsAndWearsARedBrickKiln` |
 | 夯土散石 1350、红砖 1500、耐火砖 1850 K | 已做 | `J/multiblock/RefractoryTier.java:6-10`；`D/tags/block/refractory/tier_1..3.json` |
 | 硅砖 2000 K | 已做 | `RefractoryTier.java:12`；`J/ironworks/IronworksModule.java:137` |
 | 硅砖 = 石英 + 2% 石灰 | 不同 | 3 石英 + 1 石灰膏出 4 块，1700 K 烧成（`D/recipe/raw_silica_brick.json`） |
 | 白云石砖 2100 K，碱性 | 已做 | `D/tags/block/refractory/tier_5.json`、`lining/basic.json` |
-| 镁砖 | 未做 | 没有这个方块（钢铁模块） |
+| 镁砖 | 已做 | 苦卤加熟石灰沉氢氧化镁，烧成镁砂，配黏土压坯，1700 K 烧成；2100 K 碱性炉衬（`J/lime/Magnesia.java`） |
 | 酸碱性，相克的渣吃炉衬 | 已做 | `P/SlagChemistry.java:33-40`；`FurnaceModelTest.slagEatsALiningOfTheOppositeChemistry` |
 | 炉衬决定 M4 脱磷路线 | 已做 | `J/ironworks/ConverterBlockEntity.java:242-244` |
 | 煅烧 ≥ 1170 K | 已做 | `C/TRTRReactions.java:10-15`；`LimeRulesTest.limestoneBurnsToQuicklimeFrom1170K` |
-| 煅烧 60 秒 | 部分 | 窑膛 60 秒；化工模块让陶窑 30 秒也能烧石灰岩（`J/chemworks/ChemWorksModule.java:257-267`） |
+| 煅烧 60 秒 | 不同 | 窑膛 60 秒；陶窑 30 秒也能烧石灰岩（`J/chemworks/ChemWorksModule.java`），留作没砌石灰窑时的小批量做法，一次至多 64 块 |
 | 石灰窑：3 格高砖砌竖窑 | 不同 | "窑膛"核心 + 自由砌筑的竖井，至多 11×11×16（`J/lime/KilnHearthBlockEntity.java:41-43`） |
-| 一层石灰岩一层木炭装料 | 未做 | 石料进格位，燃料进另一个燃料床（`KilnHearthBlockEntity.java:28-33,93-97`） |
-| 底部出灰（连续） | 部分 | 空手取成品格，烧着也能取；料不下行，不接漏斗 |
+| 一层石灰岩一层木炭装料 | 已做 | 见第二部分"分层装料、底部出灰" |
+| 底部出灰（连续） | 已做 | 见第二部分"分层装料、底部出灰" |
 | 消化坑：地面挖坑放水 | 不同 | 是一个合成的方块，4 桶水、16 份（`J/lime/SlakingPitBlockEntity.java:18-19`） |
 | 常温消化 | 已做 | `C/LimeChemistry.java:28-32`；`LimeRulesTest.slakingNeedsWaterMolForMolAndGivesOffHeat` |
-| 放热 | 部分 | `LimeRules.slakingHeatKJ` 没有调用者，放热只表现为烫伤 |
+| 放热 | 部分 | 放热表现为烫伤和冒汽；`LimeRules.slakingHeatKJ` 没有调用者。没有别的设备要这点热，不接 |
 | 周围 2 格烫伤 | 已做 | `J/lime/Scald.java:23-26` |
 | 陈伏 5 分钟 | 已做 | `LimeRulesTest.puttyAgesFiveMinutesFromTheLastCharge` |
 | 未陈伏的石灰膏砌墙会爆裂 | 不同 | 没有模拟：新石灰膏干脆没有砂浆配方，也放不回坑里 |
 | 生石灰淋雨落水自行消化 | 已做 | `J/lime/QuicklimeItem.java:23-29`；`LimeGameTests.quicklimeDroppedInWaterSlakes`（只测落水） |
 | 背包里遇雨有概率烫伤 | 已做 | `QuicklimeItem.java:32-44`，每秒十分之一；没有测试 |
-| 要用陶罐或桶装 | 未做 | 没有密封的固体容器 |
+| 要用陶罐或桶装 | 已做 | 见第二部分"生石灰用陶缸装" |
 | 砂浆 = 石灰膏 1 + 沙 3 | 已做 | `D/recipe/lime_mortar.json` |
 | 砌砖 | 已做 | 对着砌好的砖勾缝（`J/lime/MortarItem.java:28-50`） |
 | 10 分钟内硬化 | 已做 | 每次随机刻九分之一，期望约 614 秒（`J/lime/MortaredBlock.java:36-41`） |
-| 吸 CO₂ 硬化 | 部分 | 规则在（`P/LimeRules.java:124-127`），方块只掷随机刻 |
+| 吸 CO₂ 硬化 | 部分 | 规则在（`P/LimeRules.java:124-127`），方块只掷随机刻，不看周围的 CO₂：露天空气里总有，密闭处才有差别，玩家看不出来，不做 |
 | 石灰浆 = 石灰膏 1 + 水 | 已做 | `D/recipe/limewash.json` |
-| 石灰浆刷墙（白色方块变体） | 未做 | `LIMEWASH` 没有任何用途 |
-| 石灰浆鞣皮脱毛 | 未做 | 鞣池只收农用石灰（`J/life/LifeBlocks.java:861`） |
-| 石灰浆改土 | 未做 | 只有农用石灰登记成石灰肥（`J/life/LifeModule.java:348`） |
+| 石灰浆刷墙（白色方块变体） | 已做 | 见第二部分 |
+| 石灰浆鞣皮脱毛 | 已做 | 见第二部分 |
+| 石灰浆改土 | 已做 | 见第二部分 |
 | 三合土 = 石灰膏 1 + 黏土 1 + 沙 2 | 已做 | `D/recipe/tabby.json` |
-| 三合土夯实地面 | 部分 | 普通方块，可当一级炉壁 |
-| 三合土水池防渗 | 未做 | 没有渗漏可防 |
+| 三合土夯实地面 | 部分 | 普通方块，可当一级炉壁。没有地面承重、泥泞这类机制，夯不夯没有差别，不做 |
+| 三合土水池防渗 | 未做 | 原版的水不会从土池里渗走，没有渗漏可防；水渠的防渗已做（第二部分"灌渠"） |
 | 水硬石灰：含黏土 10～20% 的石灰岩 | 已做 | `LimeRulesTest.clayContentDecidesBetweenQuicklimeAndHydraulicLime` |
-| 水下硬化 | 部分 | 水硬砂浆当场凝结；普通砂浆泡在水里照样硬化 |
-| 水坝和码头 | 未做 | 没有这类机制 |
+| 水下硬化 | 已做 | 见第二部分 |
+| 水坝和码头 | 未做 | 原版的水不会冲垮方块，也没有水位、水压和船舶停靠的机制，造出来只是一堵墙 |
 | 干砌漏风，烟囱加成减半 | 已做 | `FurnaceModelTest.dryLaidMasonryHalvesTheDraught` |
 | 竖炉必须砂浆砌筑 | 已做 | `BloomeryGameTests.unmortaredOrMisbuiltShaftIsRefusedWithTheReason` |
 | 石灰窑必须砂浆砌筑 | 不同 | 故意不要求，否则第一窑石灰无从烧起 |
-| 耐火黏土产于煤层底板 | 部分 | 烟煤、褐煤底板有；无烟煤没有（地质模块） |
+| 耐火黏土产于煤层底板 | 部分 | 烟煤、褐煤底板有；无烟煤没有。烟煤遍地都有，补上不改变玩法，却要重过两个种子的矿床检查，不做 |
 | 熟料：烧一遍再碾碎 | 已做 | `J/lime/LimeModule.java:206-214`；`J/lime/LimeEvents.java:46-67` |
 | 耐火砖 = 黏土 2 + 熟料 2，≥ 1500 K | 已做 | `LimeRulesTest.refractoryBrickNeedsTheRedBrickLimit` |
 | 第一窑在红砖窑里烧，窑折寿 | 已做 | `LimeGameTests.refractoryBrickNeedsBellowsAndWearsARedBrickKiln` |
 | 钾玻璃 6:1:1，1500 K，绿 | 已做 | `GlassRulesTest.potashBatchMeltsToPotashLimeGlass`、`ironDecidesTheColour` |
-| 森林玻璃"软" | 未做 | 没有这个性质 |
-| 钠钙玻璃 6:1:1，1550 K | 部分 | 只有规则（`GlassRulesTest.sodaBatchNeedsAHotterFurnace`），没有配合料配方 |
-| 铅玻璃 1350 K | 部分 | 只有规则（`GlassRulesTest.leadGlassMeltsLow`），没有配方，PbO 没有物品 |
-| 铅玻璃折射率高，做透镜 | 未做 | 哪种玻璃都能吹透镜 |
-| 硼硅玻璃 1850 K | 未做 | `GlassType` 里没有 |
+| 森林玻璃"软" | 未做 | 玻璃方块没有硬度、软化的用处；钾玻璃与钠玻璃的差别已在炉温和配方上 |
+| 钠钙玻璃 6:1:1，1550 K | 已做 | 见第二部分 |
+| 铅玻璃 1350 K | 已做 | 见第二部分 |
+| 铅玻璃折射率高，做透镜 | 已做 | 放大镜的铅玻璃镜片看得出多少（第二部分"透镜"） |
+| 硼硅玻璃 1850 K | 已做 | 见第二部分 |
 | 不加石灰照常熔成吹成 | 已做 | `GlassRulesTest.wrongRecipesDoNotFailLoudly` |
-| 水玻璃雨天消失 | 部分 | 只查玩家背包；窗玻璃丢了成分，不会溶 |
+| 水玻璃雨天消失 | 部分 | 只查玩家背包；窗玻璃丢了成分，不会溶。要给每块窗玻璃记成分，原版玻璃方块放不下，不做 |
 | 铁含量决定绿、淡绿 | 已做 | `P/GlassRules.java:26-27,238` |
-| MnO₂ 脱色，过量变紫 | 未做 | 坩埚不收软锰矿 |
+| MnO₂ 脱色，过量变紫 | 已做 | 见第二部分 |
 | 草木灰淋洗得 K₂CO₃ | 已做 | `D/recipe/potash.json`；`FluidGameTests.woodAshIsLeachedAndBoiledDownToPotash` |
-| 沙漠干盐湖有天然碱 | 未做 | `D/trtr/deposit/salt_lake.json` 只有岩盐和石膏（地质模块） |
+| 沙漠干盐湖有天然碱 | 已做 | 天然碱结壳矿点（`scripts/generate_x_geology_data.py` 的 `natron_lake`） |
 | M4 工业纯碱 | 已做 | `trtr:soda_ash`（`ChemWorksModule.java:65`） |
 | 吹管是铁管 | 不同 | 两锭铜 |
 | 圆筒摊平法 | 已做 | `LimeGameTests.glassIsMeltedGatheredBlownAndAnnealed` |
 | 按住吹、松开定形，时机决定壁厚 | 已做 | `GlassRulesTest.blowingTimeDecidesWallThicknessAndThicknessOnlyUses` |
-| 厚薄影响耐用次数 | 部分 | 16 / 32 / 8 只显示在提示里 |
+| 厚薄影响耐用次数 | 部分 | 只决定放大镜的耐久（镜片次数 × 8）；其余玻璃器皿没有使用次数可减 |
 | 退火 800 K，60 秒 | 已做 | `J/lime/AnnealingOvenBlockEntity.java:38-42` |
-| 不退火随机炸裂 | 部分 | 只查玩家背包，每 5 秒 2% |
+| 不退火随机炸裂 | 部分 | 只查玩家背包，每 5 秒 2%。放进箱子就不查：查全部容器太贵，玩家拿出来时照样会裂 |
 | 窗玻璃、瓶、烧瓶、导管 | 已做 | 都有用途（接汞、试剂、水位计） |
-| 整块的玻璃方块 | 未做 | 熔炼配方被接管后没有任何来路，而别的模块有六条配方要它 |
-| 曲颈甑 | 部分 | 只是物品 |
-| 透镜 | 部分 | 只用在压力表的配方里 |
-| 透镜 → 望远镜、放大镜看矿物 | 未做 | 原版望远镜配方仍在，不用透镜；没有放大镜 |
-| 灯罩 | 部分 | 只是物品 |
-| 上釉后不渗水、耐弱酸 | 部分 | 流体模块的釉陶罐是这样；陶缸的釉没有作用 |
+| 整块的玻璃方块 | 已做 | 见第二部分 |
+| 曲颈甑 | 已做 | 做蒸馏釜（第二部分） |
+| 透镜 | 已做 | 放大镜、望远镜、压力表（第二部分） |
+| 透镜 → 望远镜、放大镜看矿物 | 已做 | 见第二部分 |
+| 灯罩 | 已做 | 做白炽灯（第二部分） |
+| 上釉后不渗水、耐弱酸 | 部分 | 流体模块的釉陶罐是这样；陶缸只装石灰和油封的肉，不装液体，釉只看铅、盐 |
 | 灰釉 = 草木灰 + 黏土，1500 K | 已做 | `D/recipe/ash_glaze.json`；`LimeRulesTest.glazesMatureAtTheirOwnTemperatures` |
-| 铅釉 = PbO + 石英，1150 K | 部分 | 标签 `trtr:glaze/lead_flux` 是空的，做不出来 |
-| 铅釉盛酸性食物铅中毒 | 未做 | |
+| 铅釉 = PbO + 石英，1150 K | 已做 | 密陀僧（第二部分） |
+| 铅釉盛酸性食物铅中毒 | 已做 | 铅釉缸油封的肉吃一罐铅负荷 +15（第二部分） |
 | 盐釉：窑内投食盐，1500 K | 不同 | 是给坯体上釉的合成配方；标签 `trtr:glaze/salt` 是空的，做不出来 |
-| 盐釉放出 HCl，窑周围植物枯死 | 未做 | 窑膛不通知转变事件，什么也不放 |
+| 盐釉放出 HCl，窑周围植物枯死 | 已做 | 见第二部分 |
 | 清单：石灰、耐火、玻璃、三种方块 | 已做 | `LimeModule.java:53-152`；"玻璃料块"是吹管上的组件 |
 
 013 M3a 状态小节过时的地方：硅砖、白云石砖方块已有（396 行）；石灰岩是岩性，耐火黏土是煤层底板，只剩泥灰岩是临时团块（397 行）；草木灰也出自烤炉和篝火（405 行）；纯碱已有来源（406 行）；铁管已有，吹管配方没改（409 行）；瓶、烧瓶、导管、透镜、圆筒已有用途（411 行）；铅和盐都有了来源，标签仍空（412 行）；"M3b～M3d 未实现"（416 行）与紧接着的三节相矛盾。
@@ -235,62 +235,62 @@
 | 每 mol SiO₂ 带走 2 mol 铁；石灰顶替 | 已做 | `BloomeryRulesTest.slagTakesTwoIronForEverySilica`、`limeFluxRaisesRecoveryAndUnroastedOreLowersIt` |
 | 内膛 1×1，高 3～5 | 不同 | 上限 6 格（`P/BloomeryRules.java:22-23`） |
 | 砖或耐火砖加砂浆 | 已做 | `J/bloomery/BloomeryBlockEntity.java:75` |
-| 风口对侧留出渣口 | 部分 | 部件都有；任何一面炉缸壁都行，不要求相对 |
+| 风口对侧留出渣口 | 部分 | 部件都有；任何一面炉缸壁都行。强求相对只会让已砌好的炉子失效，不做 |
 | 每层 1 炭 + 1 矿 | 不同 | 每层至多 2 炭、2 矿、2 熔剂（`BloomeryRules.java:25-27`） |
 | 每格高 4 层；20 秒一层 | 已做 | `BloomeryRulesTest.burdenDescendsOneLayerEveryTwentySecondsUnderBlastOnly` |
 | 风口 1550 K，每只风箱 +50，上限 1700；炉身每格 −250 | 已做 | `BloomeryRulesTest.tuyereAndShaftTemperatures` |
 | 回收率 35 / 50 / 60%，逐层求解 | 已做 | `BloomeryRulesTest.recoveryRisesWithShaftHeightAsInTheReferenceTable`；`BloomeryGameTests.tallerShaftRecoversMoreIron` |
 | 炭矿比的四种结果 | 已做 | `BloomeryRulesTest.charcoalToOreRatioGivesTheFourOutcomes`；`BloomeryGameTests.overFuelledHotRunGivesPigIronThatTheForgeRefuses` |
-| 点火预热 60 秒 | 未做 | 装料只要结构合格（`BloomeryBlockEntity.java:205`） |
+| 点火预热 60 秒 | 已做 | 见第二部分 |
 | 手拉风箱 5 秒；不放渣堵风口；拆炉门取坯 | 已做 | `BloomeryGameTests.untappedSlagChokesTheTuyereAndFreezes` |
 | 水力风箱接风口 | 已做 | `J/bloomery/TuyereBlockEntity.java:14`；没有用真的水力风箱方块测 |
 | 沼铁矿：含磷、铲子可采、冷脆 | 已做 | `BloomeryRulesTest.bogIronMakesPhosphoricIronUnlessLimed` |
-| 沼铁矿每个游戏年长回来 | 未做 | 地质模块 |
+| 沼铁矿每个游戏年长回来 | 未做 | B 线（采矿）做 |
 | 赤铁矿、磁铁矿（要焙烧）、菱铁矿、铁帽 | 已做 | `P/geo/OreType.java:26-31` |
 | 磁铁矿：罗盘指向它 | 已做 | `J/geology/GeologyClient.java:32-47` |
-| 含锰菱铁矿天然出钢 | 未做 | 锰只是渣里的脉石（`P/ShaftFurnace.java:438-439`） |
+| 含锰菱铁矿天然出钢 | 已做 | 见第二部分 |
 | 焙烧 900 K | 不同 | 850 K（`BloomeryRules.java:319`） |
-| 不焙烧降 15 个百分点 | 部分 | 4、5 格炉约 15，3 格炉 4.7 |
+| 不焙烧降 15 个百分点 | 不同 | 4、5 格炉约 15 个百分点，3 格炉 4.7：是料柱求解的结果，改它要重调整张参考表 |
 | 锻炉、石砧（每 50 锤可能开裂）、铁砧 | 已做 | `P/Forging.java:27-28`；开裂只有规则测试 |
 | 锻锤，石锤 3 倍耗损；铁钳、木钳 | 已做 | `ForgeGameTests.pickaxeHeadIsForgedThroughItsTargetStateAndAssembled` |
 | 离火每秒冷却 3% | 已做 | `ForgingTest.pieceCoolsThreePercentASecondTowardsAmbient` |
 | 熟铁焊合 1500～1650 K | 不同 | `weldToK` 1650 存着没用，焊合一直到 1700 K（`P/ForgeHeat.java:51-59`） |
 | 其余温区（熟铁、高碳钢） | 已做 | `ForgingTest.temperatureWindowsOfWroughtIron`、`temperatureWindowsOfHighCarbonSteel` |
 | 过冷硬化、过限开裂；过烧 | 已做 | `ForgeGameTests.coldStrikingHardensThenCracks`、`overheatingBurnsThePiece` |
-| 焊合、过烧时冒火星 | 未做 | |
+| 焊合、过烧时冒火星 | 已做 | 见第二部分；玩家在焊合温度下锤、浇铸时还会被溅出的金属烫着，皮围裙挡住（`L/Protection.hotWork`） |
 | 四种锤法 | 已做 | `J/forge/ForgeAnvilBlock.java:93-100` |
 | 到达目标状态即成形 | 不同 | 要蹲下再敲一锤定形（013 状态里写明） |
 | 密实化：30%，折叠减半，< 2% 成条 | 已做 | `ForgingTest.slagExpulsion`；`ForgeGameTests.bloomIsHeatedWithBlastAndConsolidatedIntoBars` |
 | 成品表九行 | 已做 | `ForgingTest.productTable` |
-| 链环 | 部分 | 能打出来，没有任何用途（链泵用原版锁链） |
+| 链环 | 已做 | 3 份链环合 3 条锁链（第二部分） |
 | 熟铁硬度 4.5 / 5.0，耐久 350 | 已做 | `IronPropertiesTest.hardnessTableOfDoc017` |
 | 采铁矿（5.5）稍慢 | 不同 | 按采掘公式只有约 3% 的速度（`J/mining/HardnessModel.java:16-33`，采掘模块） |
-| 锯、锉、凿有用途 | 部分 | 凿：凿石、车刀。锯、锉没有 |
+| 锯、锉、凿有用途 | 已做 | 见第二部分 |
 | 渗碳：木炭粉、骨粉、陶盒泥封 | 不同 | 收整块木炭，不收木炭粉；没有泥封 |
 | 1200 K 保温，渗层随 √t，渗碳表，骨粉减 30% | 已做 | `CarburisingTest.carburisingTable`、`boneMealCutsTheTimeByThirtyPercent` |
-| 盒子漏气则炭烧光、工件氧化 | 未做 | 盒子只记秒数和催渗（`J/forge/CarburisingBoxItem.java:81-97`） |
+| 盒子漏气则炭烧光、工件氧化 | 已做 | 见第二部分 |
 | 奥氏体化 ≥ 1050 K | 已做 | `ForgeHeat.java:17` |
-| 可用磁铁试：失磁即到温 | 未做 | 手持磁石只认磁性矿物 |
+| 可用磁铁试：失磁即到温 | 已做 | 见第二部分 |
 | 淬火介质表 | 已做 | `IronPropertiesTest.quenchMediaTable`；盐水、淬裂只有规则测试 |
 | 回火色表 | 已做 | `IronPropertiesTest.temperColourTable` |
 | 0.8% 碳紫回火 6.5 | 不同 | 7.06，即 017 表里的 7.1（013 状态里写明） |
-| 合金元素的硬度项 | 部分 | 合金总量 ≥ 1% 才加（`J/forge/Workpieces.java:248-257`）；合金钢族的耐久 1200、速度 8.0 没有调用者 |
+| 合金元素的硬度项 | 已做 | 见第二部分 |
 | 下击、上击水轮的功率 | 已做 | `PowerGameTests.overshotWheelDrivesBellowsThroughAShaftLine` |
 | 水轮直径 3、3～5 | 不同 | 单格方块，模型画得大（动力模块） |
 | 木轴每格 1%；木齿轮 | 不同 | 齿轮箱 3%（动力模块） |
 | 凸轮轴带锤和风箱 | 已做 | `PowerGameTests.tripHammerCrushesOreKeepingItsComposition` |
-| 水力风箱 150 W | 部分 | 只吹风口、煤气发生炉、坩埚炉；锻炉和通用炉窑不接（`J/power/PoweredBellowsBlockEntity.java:47-52`） |
+| 水力风箱 150 W | 已做 | 见第二部分 |
 | 水力锻锤 300 W，每秒 1 锤 | 已做 | 同上测试，只锤矿块 |
-| 自动锤击砧上工件 | 未做 | 没有任何方块实体实现 `power.HammerTarget` |
-| 渣一次挤出 45% | 未做 | `Forging.EXPEL_PER_POWER_STRIKE` 只有单元测试用到 |
+| 自动锤击砧上工件 | 已做 | 见第二部分 |
+| 渣一次挤出 45% | 已做 | 见第二部分 |
 | 捣矿机、水力锯、磨的功率与产能 | 已做 | `PowerGameTests.stampMillMillstoneAndFlywheel`、`sawYieldsSixPlanksPerLog` |
-| 磨：谷物成粉 | 未做 | 小麦、大麦只登记在手磨上 |
-| 磨：矿物、熟料、骨成粉 | 部分 | 骨、砾石、水泥料、石膏、炉渣；没有熟料 |
+| 磨：谷物成粉 | 已做 | 见第二部分"水磨" |
+| 磨：矿物、熟料、骨成粉 | 已做 | 骨、砾石、水泥料、熟料、石膏、炉渣、钒渣、岩盐（`ChemWorksModule`、`J/life/Provisions.java`） |
 | 链泵每 8 格 200 W | 已做 | `PowerGameTests.chainPumpLiftsWaterAgainstItsHead` |
-| 提水轮 | 未做 | 动力模块 |
+| 提水轮 | 未做 | 链泵已经是用轴提水的机器，再加一种只是换个外形 |
 | 冬季封冻水轮停转 | 已做 | `CompatWorldGameTests.waterWheelAndWindmillAskTheClimate` |
 | 木工台由铁锯、刨、凿解锁 | 不同 | 两块木板加两根原木（动力模块） |
-| 桶 = 桶板 + 铁箍，不渗漏的大容器 | 部分 | 木工台做的桶是空壳；能装液体的大桶不用桶板铁箍（动力、流体模块） |
+| 桶 = 桶板 + 铁箍，不渗漏的大容器 | 部分 | 能装液体的大桶在流体模块，不用桶板铁箍；木工台做的桶是中间件。合并两条配方会动动力、流体两处的进度，不做 |
 
 013 锻造、块炼小节过时的地方："块炼炉尚未实现"（329 行）；凿已有用途（341 行）；水力锻锤方块已有，只差接砧（346 行）；合金硬度项已接了一半（347 行）；风箱已直接认 `BlastTarget`（380 行）；磁铁矿的磁性已做（456 行）。
 
@@ -299,32 +299,32 @@
 | 规格 | 状态 | 证据 |
 |---|---|---|
 | 方铅矿产于石灰岩，软、重 | 已做 | `D/trtr/deposit/mvt_lead_zinc.json` |
-| 淘洗回收率 97% | 部分 | 淘金盘、摇床 0.97；筛子 0.95（`P/OreDressing.java:13`） |
+| 淘洗回收率 97% | 不同 | 淘金盘、摇床 0.97；筛子 0.95（`P/OreDressing.java:13`）：筛子粗，留着差别才有理由换淘金盘 |
 | 三条铅反应及温度 | 已做 | `LeadSilverRulesTest.galenaRoastsOnlyInItsWindow`、`panRoastsAndReducesGalenaOverACampfire`、`crucibleReducesLithargeAndRunsTheRoastReaction` |
 | 篝火就能熔铅 | 已做 | `LeadSilverGameTests.galenaRoastsAndSmeltsToLeadInAPanOverACampfire` |
 | 用途：铅板、铅管、蓄电池 | 已做 | `D/recipe/{lead_chamber,lead_pipe,lead_acid_battery}.json` |
-| 用途：焊料、铅玻璃、铅釉、配重 | 部分 | 焊料做得出，没有东西用它；铅釉、铅玻璃做不出 |
-| 铅烟：3 格内且无烟囱 | 部分 | 铅锅、灰吹炉、陶窑算；装着铅水的坩埚炉不算（`J/leadsilver/Fumes.java:38-72`） |
-| 铅釉陶、铅管饮水累积铅负荷 | 未做 | 没有饮水机制（020 不做口渴） |
+| 用途：焊料、铅玻璃、铅釉、配重 | 已做 | 焊料焊铅管、焊罐头；铅玻璃、铅釉用密陀僧（第二部分） |
+| 铅烟：3 格内且无烟囱 | 已做 | 见第二部分 |
+| 铅釉陶、铅管饮水累积铅负荷 | 部分 | 铅釉缸的食物累积铅负荷（第二部分）；铅管里的水没有饮用的口子，喝水只走玻璃瓶 |
 | 到阈值变慢，缓慢消退，不致死 | 已做 | `LeadSilverGameTests.leadFumesBuildUpWithoutAChimneyAndNotWithOne` |
 | 方铅矿含银 0.1～0.5% | 已做 | `LeadSilverRulesTest.silverYieldOfEveryGalenaGradeIsWithinTheDocumentedRange` |
 | 骨灰压灰皿；1200 K 鼓风 | 不同 | 1170 K（016 的反应条件） |
 | PbO 被吸走，闪光，银扣，灰皿回炉 | 已做 | `LeadSilverGameTests.cupellationLeavesASilverButtonAndTheCupelGivesTheLeadBack` |
-| 金银不氧化 | 部分 | 终点只看银：只带金的铅吹不到头（`P/Cupellation.java:39-41`） |
+| 金银不氧化 | 已做 | 见第二部分 |
 | 铜里的银：熔析 | 已做 | `LeadSilverGameTests.panAlloysSolderAndSweatsSilverBearingLeadOutOfCopper` |
-| 银的用途：货币、镜子、焊料、硝酸银、电触点 | 未做 | 没有配方用银锭；铸币只认铜（移民模块） |
+| 银的用途：货币、镜子、焊料、硝酸银、电触点 | 部分 | 焊料、硝酸银（电气模块镀银）、精级天平的砝码（`J/knowledge/InstrumentRecipe.java:59`）。银币、镜子没做：铸币只认铜，是移民模块的定价基准 |
 | 渗锌法 1200 K，上限 28% | 不同 | 1220 K（016）；`LeadSilverGameTests.cementationBrassTopsOutAt28PercentZinc` |
 | 下行蒸馏回收 60% | 已做 | `LeadSilverGameTests.retortDistilsZincAtSixtyPercent` |
-| 黄铜做仪器、阀门、轴瓦、管件 | 未做 | 没有配方用黄铜锭 |
+| 黄铜做仪器、阀门、轴瓦、管件 | 已做 | 见第二部分 |
 | 朱砂焙烧得汞，汞负荷手抖 | 已做 | `LeadSilverGameTests.cinnabarDistilsIntoAFlaskOfMercuryAndTheLeakShakesTheHand` |
-| 温度计、气压计 | 部分 | 温度计物品在，没有配方；没有气压计（知识模块） |
-| 汞齐法提金银 | 未做 | |
+| 温度计、气压计 | 已做 | 知识模块的仪器配方与气压计（`J/knowledge/InstrumentRecipe.java`、`BarometerItem.java`） |
+| 汞齐法提金银 | 已做 | 见第二部分 |
 | 硝田、黑火药 | 已做 | `ChemWorksGameTests.nitreBedLeachesToSaltpeterAndBlackPowder`；配比按物品量约 73/7/19（化工模块） |
-| 硫：火山口自然硫 | 部分 | 矿块只能进硫磺燃烧炉，蒸馏罐不收（`P/RetortRules.java:27-30`） |
+| 硫：火山口自然硫 | 已做 | 见第二部分 |
 | 硫：黄铁矿升华；绿矾油 | 已做 | `LeadSilverGameTests.pyriteWeathersToVitriolWhichDistilsToAcidAndSublimesSulfur` |
 | 胆水炼铜 | 已做 | `LeadSilverGameTests.blueVitriolWaterGivesUpItsCopperToScrapIron`；胆矾来自风化床，不是矿坑水 |
-| 明矾：明矾石焙烧淋洗 | 未做 | `trtr:alum` 没有来源（地质、化工模块） |
-| 盐：海水日晒、卤水熬煮 | 部分 | 陶釜熬海水得盐；岩盐到 `trtr:salt` 没有路 |
+| 明矾：明矾石焙烧淋洗 | 已做 | 明矾石矿点（`alunite_zone`）焙烧、水浸、结晶 |
+| 盐：海水日晒、卤水熬煮 | 已做 | 陶釜熬海水；岩盐在手磨、水磨上碾成盐，一块 4 份（`J/life/Provisions.java`） |
 | 清单 | 已做 | 粗硝是通用晶体；明矾无来源 |
 
 leadsilver 状态小节仍然准确。
@@ -336,22 +336,22 @@ leadsilver 状态小节仍然准确。
 | 规格 | 状态 | 证据 / 归属 |
 |---|---|---|
 | 三个数据组件 | 已做 | `J/TRTRComponents.java:17-24`；`J/forge/ForgeComponents.java:104-106`。"正火"不单独记录 |
-| 成分在浇铸时写入 | 部分 | ≥ 98% 的铜浇出来是不带成分的原版铜锭（`BE/CrucibleFurnaceBlockEntity.java:126`） |
+| 成分在浇铸时写入 | 不同 | ≥ 98% 的铜浇出来是不带成分的原版铜锭（`BE/CrucibleFurnaceBlockEntity.cast`）：带成分的锭不与原版铜锭堆叠，电气、移民模块都按原版铜锭算 |
 | 耐久在组装时写入 | 已做 | `J/crafting/ToolAssemblyRecipe.java:52`；`J/forge/IronToolAssemblyRecipe.java:41` |
 | 速度、攻击在组装时写入 | 不同 | 速度每次挖掘时现算；攻击按物品固定 |
 | 取整到 0.001 mol | 已做 | `J/component/Composition.java:29-38` |
-| 常数存放在 `data/trtr/trtr/material/*.json` | 未做 | 都是代码常量（023 也这样写） |
+| 常数存放在 `data/trtr/trtr/material/*.json` | 未做 | 都是代码常量（023 也这样写）。改成数据玩家看不见差别，脚本接口已能登记自己的合金 |
 | 铜基硬度公式与表 | 已做 | `CopperAlloyTest.copperBaseHardnessTable`、`arsenicAndZincContributionsAreCapped` |
 | 铁基硬度公式与表 | 已做 | `IronPropertiesTest.hardnessTableOfDoc017`（表面渗碳一行按公式是 6.1，表里写 6.0） |
-| 生铁 5.5 不能做刃 | 部分 | 常数没有用到；锻炉不收生铁 |
+| 生铁 5.5 不能做刃 | 部分 | 锻炉不收生铁，自然做不出刃；常数没有用到 |
 | Mn 1% +0.2，抵消硫 | 已做 | `C/AlloySteel.java:74-78`；合金总量不到 1% 时硬度项不加 |
-| Mn 13% 冲击硬化 | 部分 | `AlloySteel.impactHardness` 只有测试调用（选矿模块没有颚板材料） |
+| Mn 13% 冲击硬化 | 部分 | `AlloySteel.impactHardness` 只有测试调用：破碎机的颚板没有材料一说，要先给它加可换的颚板 |
 | Cr 1% 油淬不裂；Ni 3% 韧性 | 已做 | `IntegrationGameTests.alloySteelIngotsForgeIntoToolsAndCutters` |
-| Cr ≥ 13% 不锈 | 部分 | 只有提示和进度节点（流体模块没有不锈钢容器） |
-| W 18% 红硬性、刀具 ×3 | 部分 | ×3 已做（`J/ironworks/MachineToolBlockEntity.java:66-68`）；重新加热照样回火 |
-| V 1% | 部分 | 硬度项有；没有金属钒的来路 |
+| Cr ≥ 13% 不锈 | 部分 | 只有提示和进度节点；流体模块的耐蚀表里有不锈钢一行，没有不锈钢容器：硝酸用釉陶和玻璃装已够，不另加一套容器 |
+| W 18% 红硬性、刀具 ×3 | 已做 | 见第二部分 |
+| V 1% | 部分 | 硬度项有；没有金属钒的来路，提钒线只出触媒。加钒要另起一条钒铁线，回报只有 1% 的硬度项 |
 | 手、木、粗石、燧石 | 已做 | `J/mining/RockHardness.java:33-42` |
-| 碳化硅磨料 9.5 | 未做 | 电气、钢铁模块 |
+| 碳化硅磨料 9.5 | 已做 | 电阻炉出碳化硅（电气模块 `carborundum`） |
 | 韧性范围、铜基公式（含铅项） | 已做 | `CopperAlloyTest.toughnessPenalties` |
 | 铁基韧性公式 | 已做 | `IronPropertiesTest.toughnessFormula` |
 | 冷脆只在寒冷处；含磷高的铁断裂 | 不同 | 断裂概率用的是总韧性，不看磷：不含磷的紫回火钢（0.85）在寒冷处每挖一块也有 1.5% 断掉（`J/forge/ForgeEvents.java:61-75`） |
@@ -363,21 +363,21 @@ leadsilver 状态小节仍然准确。
 | 工具系数 | 已做 | `J/forge/ToolKind.java:26-60` |
 | 铜液相线 | 已做 | `CopperAlloyTest.alloyingLowersTheLiquidus` |
 | 铁液相线：C | 已做 | `AlloySteel.java:158-160` |
-| 铁液相线：P 每 1% −30 K | 未做 | |
+| 铁液相线：P 每 1% −30 K | 已做 | 见第二部分 |
 | 铅锡共晶 | 已做 | `LeadSilverRulesTest.solderFollowsTheEutectic` |
-| 铝 933 K，Cu 4% −15 K | 部分 | 电气模块 |
+| 铝 933 K，Cu 4% −15 K | 部分 | 熔点对；含铜的降低没有接。铝合金没有浇铸的件，降不降看不出来 |
 | 电阻率公式与表 | 不同 | 系数对，百分数按质量算（电气模块）；坩埚铜的锭不带成分，所以实际按电解铜导电 |
 | 耐蚀表 156 格、最高温 | 已做 | `MaterialCompatibilityTest.theWholeMatrixMatchesTheDocument`；玻璃、硼硅玻璃、铜、不锈钢、铂、石墨没有对应的容器（流体模块） |
-| 铅"✓毒" | 未做 | 没有饮水机制 |
+| 铅"✓毒" | 部分 | 熔炼铅烟、铅釉缸的食物累积铅负荷；铅管饮水没有口子 |
 | △ 每分钟 1 点，✗ 蚀穿 | 已做 | `FluidGameTests.acidEatsAnIronTankButNotAGlazedVat` |
 | 耐火表：温度、酸碱 | 已做 | 见 013 炉体耐温；镁砖、碳砖、铬砖没有（钢铁模块） |
-| 强度：多方块高度上限 | 未做 | 上限按设备定，不按材料（砌筑模块） |
-| 结构材料与梁跨 | 部分 | 木支护 3 格、拱 5 格、钢筋混凝土 12 格；铁梁钢梁没有（破岩、钢铁模块） |
-| 催化剂六种 | 部分 | 铂、铁触媒、Fe₃O₄ 已做；V₂O₅ 烧结、氯酸钾制氧、纯度上限没有（化工、合成模块） |
+| 强度：多方块高度上限 | 未做 | 上限按设备定，不按材料；按材料算会让现有炉窑和塔的尺寸全部重定 |
+| 结构材料与梁跨 | 部分 | 木支护 3 格、拱 5 格、钢筋混凝土 12 格；铁梁钢梁没有：钢筋混凝土已是更好的一档 |
+| 催化剂六种 | 部分 | 铂、铁触媒、Fe₃O₄、V₂O₅（怕不怕砷）已做；烧结、氯酸钾制氧、纯度上限没有（化工、合成模块的数值） |
 | 土器 1050 K 渗水 | 已做 | `OreAndKilnTest.ceramicStagesFollowKilnTemperature` |
-| 硬陶 1250 K：坩埚、炊具 | 部分 | 坩埚 1250 K；陶釜、陶甑 1050 K |
-| 炻器 1500 K | 部分 | 陶缸 1500 K；流体模块的炻器缸、陶管不经烧成 |
-| 瓷器 1650 K | 未做 | 瓷绝缘子是两个黏土球加燧石（电气模块） |
+| 硬陶 1250 K：坩埚、炊具 | 不同 | 坩埚 1250 K；陶釜、陶甑 1050 K，让木柴窑就烧得出炊具 |
+| 炻器 1500 K | 部分 | 陶缸 1500 K；流体模块的炻器缸、陶管不经烧成。补一道坯和烧成是整套容器的进度改动，不做 |
+| 瓷器 1650 K | 未做 | 瓷绝缘子是两个黏土球加燧石（电气模块）。要 1650 K 烧成会把整个电气时代挡在焦炭窑后面，而且只多一道等待 |
 | 抗热震：坩埚 20 次 | 已做 | 寿命记在坩埚炉上，不给物品加耐久，配方不受影响：炉温过 1000 K 再凉到 450 K 算一次，一直不熄火不磨损；第 20 次裂，拿新坩埚对着炉子换（`BE/CrucibleFurnaceBlockEntity.wearCrucible`），冶炼工自己从仓库拿一只换 |
 | 细泥坯体急冷即裂 | 已做 | 黏土球烧的砖（没掺砂）：窑温高过 800 K 用手掏，约一半裂掉；凉了再掏、用漏斗慢慢出不裂（`J/block/KilnBlock.java`） |
 | 断口描述：铜各行 | 不同 | "色泽红亮"不看铜是否 ≥ 99.5%，只看铁 < 1%、硫 ≤ 0.5% |
@@ -391,57 +391,57 @@ leadsilver 状态小节仍然准确。
 | 规格 | 状态 | 证据 |
 |---|---|---|
 | 骨 → 骨针 | 已做 | `L/LifeEvents.java:207`；`LGT.stoneAgeRecipesAndHandProcesses` |
-| 骨锥、骨铲 | 未做 | |
+| 骨锥、骨铲 | 已做 | `J/life/LifeFinal.java` |
 | 骨灰 → 灰皿、磷肥 | 已做 | `J/leadsilver/LeadSilverModule.java:225`；`ChemWorksGameTests.fertilisersComeOutOfTheAcidWorks` |
 | 筋腱：大型动物掉落；绑绳耐久 +20% | 已做 | `L/LifeEvents.java:231-235`；`LRT.groundAxeTableAndSinewBonus` |
 | 角（牛半数掉）；打制时撤销一次 | 已做 | `LGT.knappingShapesByproductsAndTheSingleUndo` |
 | 树皮：刮刀去皮时得到 | 已做 | `LGT.resinIsTappedFromSpruceAndBarkComesOffWithTheSticks` |
-| 树皮绳 | 未做 | |
+| 树皮绳 | 已做 | `J/life/LifeFinal.java` |
 | 树皮做鞣料、容器 | 已做 | `L/LifeBlocks.java:864` |
 | 藤、柳条：藤蔓、河边灌木 | 不同 | 藤蔓或枯灌木，半数掉（`L/LifeEvents.java:256`） |
 | 树脂：割口、等、收 | 已做 | 只认竖立的云杉，2400 刻（`P/StoneAge.java:26`） |
 | 树脂 + 木炭粉熬胶 | 已做 | `D/recipe/pitch_glue.json` |
-| 胶装柄更牢 | 未做 | 树脂胶没有用途 |
-| 黑曜石片 | 未做 | |
+| 胶装柄更牢 | 已做 | 见第二部分 |
+| 黑曜石片 | 已做 | 见第二部分 |
 | 赭石：铁帽、红土 | 不同 | 红沙、陶瓦四分之一掉（`L/LifeEvents.java:252`） |
 | 赭石 → 红颜料 | 已做 | `L/LifeModule.java:337` |
-| 赭石刮皮防腐 | 未做 | |
+| 赭石刮皮防腐 | 已做 | 见第二部分 |
 | 手斧 | 已做 | `L/LifeItems.java:87-103` |
 | 石矛：可投掷 | 已做 | `L/ThrownSpear.java:15`；飞行没有游戏测试 |
-| 石矛：远距近战 | 未做 | 没有攻击距离属性 |
+| 石矛：远距近战 | 已做 | 攻击距离多 1 格（`LifeFinal.withReach`） |
 | 投矛器距离 ×2 | 已做 | `LRT.spearThrowerDoublesRange` |
 | 弓、箭的新配方 | 已做 | `L/LifeRecipes.java:22` |
-| 鱼钩、鱼梁 | 未做 | |
+| 鱼钩、鱼梁 | 已做 | 见第二部分 |
 | 磨制石斧：两分钟，耐久 ×3，砍树 ×1.5 | 已做 | `LGT.roughAxeIsGroundOnWetSandstoneInTwoMinutes` |
 | 石磨盘：谷物、赭石、木炭 | 已做 | `L/LifeModule.java:335-338` |
 | 骨针缝皮衣、皮囊 | 已做 | `L/LifeItems.java:231` |
-| 挖掘棒：挖根茎、黏土 | 部分 | 弱锹，挖河泥；没有根茎 |
+| 挖掘棒：挖根茎、黏土 | 已做 | 蹲下右键草地、泥土挖野根茎，四次约一次（`J/life/LifeFinal.java`） |
 | 打制界面四种新形状，边角料出箭镞 | 已做 | `LRT.everyKnappingShapeCanBeChippedFromTheEdge` |
 | 树皮盒：9 格的一半 | 已做 | 5 格 |
-| 树皮盒只装干货 | 未做 | 不筛选 |
+| 树皮盒只装干货 | 已做 | 不收液体容器、会坏的食物（`LifeFinal.dryGoods`） |
 | 藤筐 9 格 | 已做 | `LGT.grassBedDoesNotSetSpawnAndStorageKeepsItsContents` |
-| 藤筐可背 | 未做 | 只是方块 |
+| 藤筐可背 | 未做 | 项目方说不做背篓 |
 | 皮囊 1000 mB；葫芦 500 mB | 已做 | `L/LifeModule.java:97-99` |
 | 石煮法 | 已做 | `LGT.campfireCraftsHotStonesDiggingSticksAndEmbers` |
 | 篝火添柴（可选），每份 5 分钟 | 已做 | 规则 `trtrCampfireFuel`，默认关 |
 | 灰烬保留火种 1 日，拨开即复燃 | 不同 | 要添一份新柴才复燃（`L/LifeEvents.java:151`） |
 | 火种罐：树皮筒 | 已做 | `L/LifeItems.java:397-429` |
-| 火种罐：陶罐 | 未做 | |
+| 火种罐：陶罐 | 已做 | 存两个游戏日，用 8 次（`J/life/LifeFinal.java`） |
 | 窝棚算遮蔽；草铺不设重生点 | 已做 | `LGT.meatDriesOnTheRackRainPausesItAndALeanToCoversIt` |
-| 皮褥设重生点 | 未做 | |
+| 皮褥设重生点 | 已做 | 见第二部分 |
 | 新鲜度，腐坏的吃了饥饿；可用规则关闭 | 已做 | `LGT.foodSpoilsByMadeDaySaltKeepsItAndTheRuleSwitchesItOff` |
-| 对肉、鱼、奶生效 | 部分 | 奶登记了，但奶桶没有食物组件，腐坏了喝也没事（`L/FoodEvents.java:68`） |
+| 对肉、鱼、奶生效 | 已做 | 酸败的奶桶喝了也闹肚子（第二部分） |
 | 生鲜 3、熟食 5、风干 30、烟熏 60、盐腌 120 | 已做 | `LRT.shelfLifeTable` |
-| 冰窖 ×10 | 未做 | |
-| 陶罐封存 200 | 未做 | |
+| 冰窖 ×10 | 已做 | 见第二部分 |
+| 陶罐封存 200 | 已做 | 见第二部分 |
 | 罐头不坏；镀锡铁皮 | 已做 | 热浸镀锡：铁板对着化着纯锡液的坩埚炉右键成马口铁（一张 0.5 mol 锡）；两张加焊料出六只罐；罐 + 熟肉封口，篝火上煮透成肉罐头，不坏；没煮的按熟食坏（`J/life/Provisions.java`） |
 | 篝火烤 | 已做 | 原版篝火 |
-| 石板烙饼 | 未做 | |
+| 石板烙饼 | 不同 | 篝火直接烙（第二部分），没有单独的石板 |
 | 陶釜、陶甑 | 已做 | `LGT.clayPotBoilsStewSteamsBunsAndRendersTallow` |
 | 面包要面粉加烤炉，一次 8 个 | 已做 | `LGT.brickOvenBakesFlourIntoBread` |
-| 铁锅：炒、炸，需油脂 | 未做 | 钢铁模块的铸铁锅只是物品 |
+| 铁锅：炒、炸，需油脂 | 已做 | 见第二部分 |
 | 铜器煮酸食溶出铜绿，挂锡后安全 | 已做 | 铜锅能煎肉、熬浆果酱；没挂锡的熬出来的果酱"泛着一层绿"，吃了反胃中毒；铜锅蘸锡液挂锡后安全（`J/life/Provisions.java`） |
-| 铅釉陶同理 | 未做 | |
+| 铅釉陶同理 | 已做 | 见第二部分"陶罐封存" |
 | 最近 10 次进食 ≥ 4 种的加成，单吃无罚 | 已做 | `LRT.dietBonusNeedsFourKindsInTheLastTen` |
 | 饮用污染水中毒，煮沸或明矾澄清 | 已做 | 玻璃瓶从废水或富营养超过起点的区块灌水得脏水瓶，喝了中毒、饥饿；篝火煮开或加明矾变回干净的水。喝干净的水解除饥饿、反胃（`J/life/Provisions.java`） |
 | 土壤四个量，最小因子律 | 已做 | `LRT.yieldIsTheMinimumFactorTimesPh` |
@@ -451,10 +451,10 @@ leadsilver 状态小节仍然准确。
 | 休耕、轮作豆类 | 已做 | `LRT.legumeRotationAndFallowRestoreNitrogen` |
 | 刀耕火种 | 已做 | `LRT.slashAndBurnWorksOnce` |
 | 粪肥、草木灰、骨粉、河泥、硝石 | 已做 | `LRT.restorationTable` |
-| 堆肥（原版堆肥桶） | 未做 | |
-| 石灰、石灰石粉 pH +1.0，来自石灰窑 | 部分 | 效果对；唯一的来源是石磨盘碾方解石，窑里烧的石灰不算肥料 |
-| 石膏：改良盐碱地；补硫 | 部分 | 只把偏碱的地往 7.5 拉；没有补硫 |
-| 鸟粪石 | 未做 | 只有枚举值，没有物品和矿点 |
+| 堆肥（原版堆肥桶） | 已做 | 堆肥桶满了空手掏出堆肥，养分同粪肥（`J/life/LifeFinal.java`） |
+| 石灰、石灰石粉 pH +1.0，来自石灰窑 | 已做 | 见第二部分"石灰浆改土" |
+| 石膏：改良盐碱地；补硫 | 部分 | 把偏碱的地往 7.5 拉；补硫没有：土壤只记氮磷钾和 pH，多记一项硫玩家要多管一个数，换不来新做法 |
+| 鸟粪石 | 已做 | 改成蝙蝠粪：倒挂的蝙蝠不时掉在洞底，氮 30、磷 30（`J/life/Provisions.java`） |
 | 过磷酸钙、硫酸铵、托马斯磷肥 | 已做 | `HeavyIndustryGameTests.basicSlagOfHighPhosphorusIronFeedsTheField` |
 | 钾盐 K +50，来自钾盐矿 | 不同 | 用草木灰的钾碱做（`D/recipe/potash_fertilizer.json`）；钾石盐矿没有用途 |
 | 合成氨系氮肥 | 已做 | `SynthesisGameTests.ammoniaBurnsToNitricAcidAndFertilizer` |
@@ -462,61 +462,61 @@ leadsilver 状态小节仍然准确。
 | 过量的部分随雨水流走 | 不同 | 施肥当时就放出，不等下雨（`L/Soils.java:175-181`） |
 | 藻华：水变绿、鱼减少 | 已做 | `EnvironmentGameTests.dustMetalsSpillsRunOffAndWasteHeapsAreAllCounted` |
 | 小麦、大麦、豆、亚麻、麻、葫芦 | 已做 | `P/CropNeeds.java:21-26`（葫芦的键写成 `trtr:gourd`，方块是 `gourd_vine`，落到相同的默认值） |
-| 黍 | 未做 | |
-| 水稻、水田 | 未做 | 只有需求数据 |
-| 亚麻 → 绳，比草纤维强 3 倍 | 未做 | 亚麻只纺成线 |
-| 棉（暖区） | 未做 | 只有需求数据 |
+| 黍 | 已做 | 见第二部分 |
+| 水稻、水田 | 已做 | 见第二部分 |
+| 亚麻 → 绳，比草纤维强 3 倍 | 已做 | 见第二部分 |
+| 棉（暖区） | 已做 | 见第二部分 |
 | 甜菜 | 已做 | 原版甜菜根按这一行的需求算 |
 | 甘蔗 | 已做 | 每收一节按根下那块土折产、耗肥（氮 5、磷 2、钾 4）；拿肥料点甘蔗就施在根下（`L/SoilEvents.java`、`P/CropNeeds.java`） |
-| 油菜 | 未做 | 只有需求数据 |
-| 芝麻 | 未做 | |
+| 油菜 | 已做 | 见第二部分 |
+| 芝麻 | 已做 | 见第二部分 |
 | 原版其余作物按默认 | 已做 | 西瓜、南瓜在收瓜时按藤脚下的耕地结算（`L/SoilEvents.java`） |
 | 牲畜圈累积粪肥 | 已做 | `LGT.fallowSlashAndBurnPloughAndSickle` |
-| 牛马拉犁（×4）、拉车 | 未做 | |
+| 牛马拉犁（×4）、拉车 | 部分 | 拉犁已做（第二部分）；拉车是项目方说不做的 |
 | 牛马转绞盘 | 已做 | `PowerGameTests.whimNeedsALeashedAnimalAndFodderAndWindmillNeedsOpenSky` |
-| 盐块放在圈里，繁殖冷却减半 | 未做 | |
+| 盐块放在圈里，繁殖冷却减半 | 已做 | 见第二部分 |
 | 灌溉沿用原版 4 格 | 已做 | |
-| 水渠用三合土或陶管防渗 | 未做 | |
-| 木犁（畜拉），一次一行 | 部分 | 手持，一次 5 格 |
-| 铜犁铧、铁犁铧 | 未做 | |
+| 水渠用三合土或陶管防渗 | 已做 | 见第二部分 |
+| 木犁（畜拉），一次一行 | 已做 | 手持 5 格；牵着牛马 ×4（第二部分） |
+| 铜犁铧、铁犁铧 | 已做 | 见第二部分 |
 | 燧石镰范围收割 | 已做 | 3×3（`L/SoilEvents.java:90-98`） |
-| 铁镰 | 未做 | |
-| 连枷、扬场；M3c 水力打谷 | 未做 | |
+| 铁镰 | 已做 | 见第二部分 |
+| 连枷、扬场；M3c 水力打谷 | 已做 | 连枷、打谷场、捣矿机脱粒（第二部分）；扬场没有单独一步 |
 | 手磨 | 已做 | |
-| 水磨 | 部分 | 磨盘方块在，没有谷物配方 |
-| 皮衣皮靴：寒冷群系减速免疫 | 未做 | 也没有寒冷减速 |
-| 皮围裙：火星溅射 −80% | 部分 | 规则在，只对居民生效；玩家没有火星伤害来源 |
-| 皮手套：拿 600 K 以下的工件 | 部分 | 只对居民生效；玩家揣着热件照样烫（`J/forge/HotItem.java:28`） |
+| 水磨 | 已做 | 见第二部分 |
+| 皮衣皮靴：寒冷群系减速免疫 | 已做 | 见第二部分 |
+| 皮围裙：火星溅射 −80% | 已做 | 玩家浇铸、焊合温度下锤打时五次里约一次被溅出的金属烫伤，系围裙就挡住（`L/Protection.hotWork`） |
+| 皮手套：拿 600 K 以下的工件 | 已做 | 见第二部分 |
 | 厚底靴：热渣、生石灰 | 已做 | `L/LifeEvents.java:286` |
-| 木屐 | 未做 | |
+| 木屐 | 已做 | `J/life/LifeFinal.java` |
 | 草帽落石 −50%；矿帽带灯 | 已做 | `LGT.workGearReducesTheHazardsItIsMadeFor`；`MineWorksGameTests.candleCapLightsTheWayAndBurnsDown` |
-| 湿布口罩：粉尘负荷 −50% | 部分 | 玩家没有粉尘负荷；唯一的用处是 NO₂ 减半（`J/latechem/HazardEvents.java:223`） |
+| 湿布口罩：粉尘负荷 −50% | 部分 | 挡 NO₂（减半）和织石棉的粉尘。没有给玩家另记尘肺：累积几十小时才发作的病，玩家对不上原因 |
 | 口罩对 CO 无效 | 已做 | `P/ProtectionRules.java:38` |
-| 木炭滤罐面具 | 未做 | |
-| 护目镜；蓝玻璃镜 | 未做 | 标签 `protective/goggles` 是空的 |
-| 涂蜡帆布围裙 | 未做 | |
+| 木炭滤罐面具 | 已做 | 见第二部分 |
+| 护目镜；蓝玻璃镜 | 部分 | 护目镜：看白热炉火、电弧，碎石、碱液溅眼都挡（`L/EyeHazards.java`）；蓝玻璃镜没有：火色由炉况文字给出，没有要滤掉的焰色 |
+| 涂蜡帆布围裙 | 已做 | 见第二部分 |
 | 刮 → 晾得皮革 | 已做 | `M0GameTests.hideCanBeScrapedDriedAndCollected` |
 | 浸灰 3 日、植鞣 10 日 | 已做 | `LGT.hidesAreLimedDelimedTannedAndTawedInThePit` |
-| 脱灰：清水或弱酸 | 部分 | 只有清水 |
-| 明矾鞣 1 日 | 部分 | 规则可用，明矾没有来源 |
+| 脱灰：清水或弱酸 | 部分 | 只有清水，已经不用等；弱酸快不了什么 |
+| 明矾鞣 1 日 | 已做 | 明矾来自明矾石 |
 | 铬鞣；加脂 | 已做 | 铬盐：碎铬铁矿配纯碱入窑 1300 K，水浸得铬酸钠，加硫酸和 SO₂ 水还原，蒸干刮出；一份一池，脱灰皮 6 小时成鞣制革，鞣皮工会优先用它（`J/chemworks/ChromeSalts.java`、`P/TanningRules.java`）。加脂见第二部分 |
-| 鞣制革寿命 ×3 | 部分 | 围裙、手套、靴是；皮甲、风箱、皮带不是 |
-| 传动皮带必须用鞣制革 | 未做 | `D/recipe/drive_belt.json` 用普通皮革（动力模块） |
+| 鞣制革寿命 ×3 | 部分 | 围裙、手套、靴是；皮甲用的是原版配方和材质，风箱、皮带没有耐久 |
+| 传动皮带必须用鞣制革 | 不同 | 鞣制革一次出 3 条，普通皮革仍出 1 条（第二部分） |
 | 植物绳；麻绳 | 已做 | 麻纤维纺出同一种绳 |
-| 合股成缆 | 未做 | |
-| 线：亚麻、棉、毛，纺锤 | 部分 | 没有棉 |
-| 纺车 | 未做 | |
+| 合股成缆 | 已做 | 三条绳一条缆，绞车、畜力绞盘用（`J/life/LifeFinal.java`） |
+| 线：亚麻、棉、毛，纺锤 | 已做 | 亚麻、棉、毛（第二部分） |
+| 纺车 | 已做 | 见第二部分 |
 | 织机出布 | 已做 | `LGT.fibreIsSpunWovenAndPressedAndLampsBurnOil` |
-| 布做帆、袋 | 未做 | 风车用羊毛 |
-| 毡；帆布；石棉布 | 未做 | |
+| 布做帆、袋 | 部分 | 帆布做风箱；风车仍用羊毛，袋没有做（箱子、陶缸已够） |
+| 毡；帆布；石棉布 | 已做 | 见第二部分 |
 | 滤布用于过滤 | 已做 | `J/fluid/VesselBlockEntity.java:299,494` |
-| 滤布用于压滤、布袋除尘 | 未做 | 没有这两种设备 |
+| 滤布用于压滤、布袋除尘 | 部分 | 滤布装在过滤槽里；没有压滤机、布袋除尘这两种设备（化工、冶炼模块） |
 | 动物脂：掉落、熬炼，油灯、蜡烛 | 已做 | 同上 `LGT` 两条 |
-| 动物脂做淬火油、润滑、加脂 | 未做 | 淬火油罐的配方是三块生猪肉 |
-| 植物油：楔式榨机 | 部分 | 只榨亚麻籽 |
-| 植物油烹饪 | 未做 | |
-| 蜂蜡：封口、涂布、失蜡铸造 | 未做 | |
-| 失蜡法：钟、阀门、雕像、齿轮 | 未做 | |
+| 动物脂做淬火油、润滑、加脂 | 已做 | 见第二部分 |
+| 植物油：楔式榨机 | 已做 | 亚麻籽、油菜籽、芝麻（标签 `trtr:oil_seeds`） |
+| 植物油烹饪 | 已做 | 煎肉、油封肉可用植物油（第二部分） |
+| 蜂蜡：封口、涂布、失蜡铸造 | 部分 | 涂布（涂蜡帆布围裙）、失蜡铸造已做；封口由油脂代替 |
+| 失蜡法：钟、阀门、雕像、齿轮 | 部分 | 只有钟。阀门、齿轮已有别的做法，雕像没有用处 |
 | 粮养活移民 | 已做 | `J/settler/Settlements.java:154` |
 
 020 状态小节过时的地方：贴图已画（248 行）；腐坏的奶并不致饥饿（271 行）；溢出不只是回调，环境模块把它变成藻华（283、317 行）；围裙和手套只保护居民（287 行）；赭石有石磨盘这一个去处（308 行）；合成氨氮肥已接入（316 行）；畜力绞盘已有（318 行）；磨盘方块已有，只差谷物配方（319 行）；玻璃和酸气、氯气的危害来源已有，帆布没有（320 行）；石膏粉已有来源（324 行）。
@@ -581,27 +581,40 @@ leadsilver 状态小节仍然准确。
 | 020 犁铧、铁镰、畜力拉犁 | 铜铧 7 格、铁铧 9 格；牵着牛马 ×4；铁镰收两圈 | `LifeItems.PloughItem / SickleItem` |
 | 020 防护 | 皮手套对玩家生效；滤罐面具挡酸气和氯（耗滤罐）；涂蜡围裙挡酸溅；露天寒冷处不穿皮衣皮靴减速 | `forge/HotItem`、`fluid/Atmosphere`、`fluid/VesselBlockEntity`、`LifeGapEvents` |
 
+### 收尾轮补上的（A 线）
+
+验证程度：编译、数据生成、`check_reactions.py`、全量游戏测试；新机制没有逐条测试，也没有在客户端里跑过。
+
+| 规格 | 做法 | 代码 |
+|---|---|---|
+| 012 受热岩石的红裂纹、散放木柴做火源 | 温度分档同步，裸露面叠发光裂纹；一抱木柴放地上点着，烤旁边的岩面 | `rockbreak/RockGlowClient`、`life/LifeFinal` |
+| 013 镁砖 | 苦卤加熟石灰 → 氢氧化镁 → 镁砂 → 镁砖 | `lime/Magnesia` |
+| 017 坩埚寿命、细泥坯急冷开裂 | 寿命记在坩埚炉上，物品不带耐久，配方照旧；红窑里用手掏砖裂一半 | `block/entity/CrucibleFurnaceBlockEntity`、`block/KilnBlock` |
+| 013 岩盐成盐 | 手磨、水磨碾岩盐，一块 4 份盐 | `life/Provisions` |
+| 020 骨锥骨铲、树皮绳、石矛远距、挖根茎、盒子只装干货、陶罐火种罐、木屐、缆、堆肥 | 见第一部分各行 | `life/LifeFinal` |
+| 020 罐头、铜绿、饮用污染水 | 坩埚炉里的锡液蘸铁板、铜锅；封罐煮透；没挂锡的铜锅熬果酱出铜绿；脏水瓶煮开或加明矾 | `life/Provisions` |
+| 020 铬鞣 | 铬料碱焙、水浸、SO₂ 还原，铬盐六小时鞣一池 | `chemworks/ChromeSalts` |
+| 020 居民收获结算土壤，甘蔗、西瓜、南瓜 | 收获结算抽成一条，谁收都走它 | `life/SoilEvents.settleHarvest` |
+| 020 鸟粪石 | 蝙蝠粪 | `life/Provisions` |
+| 020 玩家的火星伤害、护目镜 | 浇铸、焊合锤打溅出金属，皮围裙挡；看白热炉火、电弧、碎石、碱液，护目镜挡 | `life/Protection.hotWork`、`life/EyeHazards` |
+
 ### 仍然没做
+
+逐行的原因写在第一部分对应的行里，这里只归类。
 
 | 规格 | 原因 |
 |---|---|
-| 012 受热岩石的红裂纹、散放木柴做火源 | 破岩模块；前者要把温度同步到客户端 |
-| 012、017 浇出的铜锭带成分 | 带成分的锭不与原版铜锭堆叠，牵动电气、移民模块的假设，没有动 |
-| 017 坩埚 20 次寿命、细泥坯急冷开裂 | 坩埚在十几条配方里当普通物品用，加耐久会让它们全部失配 |
-| 013 镁砖；天然碱矿点；无烟煤底板的耐火黏土；沼铁矿再生；明矾石 | 钢铁、地质模块 |
-| 013 陶窑 30 秒烧石灰 | 化工模块登记的规则 |
-| 013 三合土夯实、水坝码头；森林玻璃"软"；背包以外的炸裂与溶解 | 没有可挂的机制；壁厚现在只决定放大镜的耐久 |
-| 013 风口须对着出渣口；3 格炉不焙烧只降 4.7 点；弯折、冲孔没有反向 | 求解结果或既有做法，改了要重调参考表 |
-| 013 熟铁采铁矿只有 3% 速度 | 采掘模块的硬度公式 |
-| 013 桶是空壳、提水轮、木工台门槛 | 动力模块 |
-| 013 筛子淘方铅矿 95%；铅管饮水；银做货币、镜子；温度计、气压计；矿坑水含铜；岩盐成盐；黑火药配比 | 选矿、移民、知识、井巷、化工模块；饮水没有机制 |
-| 017 材料常数数据化、碳化硅、梁跨与高度上限、催化剂烧结与纯度、瓷器、锅炉生锈、电阻率按原子百分数 | 别的模块 |
-| 020 骨锥骨铲、树皮绳、石矛远距、挖根茎、盒子只装干货、筐可背、陶罐火种罐、木屐、合股成缆、堆肥 | 没做：各自要一套新交互，优先级排在后面 |
-| 020 罐头、铜器溶出铜绿、饮用污染水、蓝玻璃镜、铬鞣 | 前提仍缺：镀锡、铜炊具、饮水、焰色遮挡、可溶铬盐 |
-| 020 玩家的火星伤害与粉尘负荷、护目镜的作用 | 没有对应的危害来源；护目镜只是进了标签的可穿戴物品 |
-| 020 拉车；鸟粪石；钾盐矿；居民收获不结算土壤；甘蔗与茎类作物 | 动力、地质、化工、移民模块，或要改土壤结算的入口 |
-| 020 失蜡法的阀门、雕像、齿轮 | 只做了钟 |
-| 各项的游戏测试与规则测试 | 项目方要求这一轮不写 |
+| 012、017 浇出的铜锭带成分；017 材料常数数据化；017 铝液相线 | 玩家看不出差别，却要动别的模块的假设 |
+| 013 三合土夯实、水池防渗、水坝码头；森林玻璃"软"；石灰砂浆看 CO₂；熟化热 | 原版没有水压、渗漏、地面承重这类机制，没有可挂的地方 |
+| 013 箱子和窗上的玻璃炸裂、溶解；背着的素陶渗水 | 要持续扫描容器或给每块方块记成分，代价大，玩家得到的只是损失 |
+| 013 风口须对着出渣口；3 格炉不焙烧只降 4.7 点；无烟煤底板的耐火黏土 | 改了要重调参考表或重过矿床检查，玩法不变 |
+| 013 提水轮；桶合并；熟铁采铁矿的速度 | 链泵、大桶已有；速度是采掘模块的硬度公式 |
+| 013 铅管饮水；银币、镜子 | 喝水只走玻璃瓶；铸币只认铜是移民模块的定价基准 |
+| 017 高锰钢颚板、金属钒、不锈钢容器、梁跨与高度上限、催化剂烧结、瓷器烧成、炻器管烧成 | 别的模块的进度和数值，补上多半只是多一道等待 |
+| 020 蓝玻璃镜；弱酸脱灰；石膏补硫；粉尘慢性负荷 | 没有对应的判断可做，见各行 |
+| 020 失蜡法的阀门、雕像、齿轮；压滤机、布袋除尘 | 已有别的做法，或没有这种设备 |
+| 020 背篓、拉车；陶窑和坩埚炉迁到通用炉窑模型 | 项目方说不做 |
+| 013 沼铁矿再生 | B 线做 |
 
 ### 正文没给、这一轮定下的数
 
@@ -611,6 +624,8 @@ leadsilver 状态小节仍然准确。
 - 青铜：钟 40 mol，钟青铜锡 20～25%；焦油要出满 3 块炭。
 - 铅银：汞齐收九成贵金属；黄铜一锭出两件。
 - 生活：骨钩 5 秒一竿、四成；鱼梁每随机刻 25%、存 4 条；打草 5% 掉新种子；棉要群系温度 ≥ 0.8；稻收 3～5；土渠每格掉 3 档、衬砌掉 1 档（共 16 档）；纺车多 1 份；黄油按风干、奶酪按盐腌的保质期；铅釉缸一罐 +15 铅负荷；盐块 5 格、冷却 3000 刻；铜铧 7 格、铁铧 9 格；铁镰半径 2；滤罐 300 次；树脂胶 +30%；黑曜石片 16 次。
+
+- 收尾轮：坩埚 20 次冷热（过 1000 K 再凉到 450 K 算一次）；砖在 800 K 以上掏出裂一半；蘸锡一次 0.5 mol，锡液须 ≥ 95% 锡；两张马口铁加焊料出 6 只罐；铜绿反胃 15 秒、中毒 6 秒；脏水瓶的起点是废水 5 或养分 50；铬料 1300 K，铬盐一份 2 mol、鞣 6 小时；甘蔗每节带走氮 5、磷 2、钾 4；蝙蝠每分钟四分之一机会掉粪，附近满 8 份不再掉；溅出的金属五次里一次、伤 1 点；岩盐一块出 4 份盐。
 
 ### 替身
 

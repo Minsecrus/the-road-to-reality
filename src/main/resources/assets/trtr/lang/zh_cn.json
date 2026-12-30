@@ -3028,5 +3028,8 @@
   "tooltip.trtr.chrome_charge": "进陶窑烧到 1300 K 以上。纯碱越多，焙开的矿越多",
   "tooltip.trtr.chrome_clinker": "在浸出槽里泡出黄液，加硫酸和二氧化硫水，黄转绿后蒸干刮出铬盐",
   "tooltip.trtr.chrome_salt": "一份配一池清水：脱灰皮泡六小时就鞣成",
-  "message.trtr.tanning_pit_chrome": "铬盐液：泡脱灰皮 6 小时"
+  "message.trtr.tanning_pit_chrome": "铬盐液：泡脱灰皮 6 小时",
+  "item.trtr.guano": "蝙蝠粪",
+  "tooltip.trtr.guano": "倒挂着蝙蝠的洞底捡得到。施在耕地上补氮、磷",
+  "message.trtr.sparks_burn": "溅出来的金属烫着了，该系条皮围裙"
 }

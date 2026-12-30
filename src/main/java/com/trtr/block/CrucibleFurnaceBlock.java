@@ -155,6 +155,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
             stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
             KnappingMenu.give(player, cast);
             level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 0.7F, 1.2F);
+            com.trtr.life.Protection.hotWork(player);
         } else if (shovel) {
             if (!open) {
                 say(player, "lid_closed");

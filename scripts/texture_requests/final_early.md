@@ -28,6 +28,7 @@ All are 16x16.
 | `assets/trtr/textures/item/tinned_copper_pot.png` | item `tinned_copper_pot` | The same copper pan with a silvery-white inside |
 | `assets/trtr/textures/item/berry_preserve.png` | item `berry_preserve` | A dollop of dark red glossy jam with whole berries on a leaf |
 | `assets/trtr/textures/item/foul_water_bottle.png` | item `foul_water_bottle` | A vanilla-style glass bottle of murky yellow-brown water with specks |
+| `assets/trtr/textures/item/guano.png` | item `guano` | A crumbly dark brown heap with paler, chalky crusts |
 | `assets/trtr/textures/item/chrome_charge.png` | item `chrome_charge` | A heap of black sand mixed with white soda powder |
 | `assets/trtr/textures/item/chrome_clinker.png` | item `chrome_clinker` | A fused, pitted lump, bright yellow with rust-red patches |
 | `assets/trtr/textures/item/chrome_salt.png` | item `chrome_salt` | A small heap of dark green glassy crystals |

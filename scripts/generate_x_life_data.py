@@ -1047,6 +1047,7 @@ PROVISIONS = {
                    'Fries meat and boils preserves. Use on an open crucible furnace of molten tin to line it: bare copper turns sour food green and poisonous'),
     'tinned_copper_pot': ('挂锡铜锅', 'Tinned Copper Pot', '煎肉、熬果酱用，煮酸的也安全', 'Fries meat and boils preserves, sour ones too'),
     'berry_preserve': ('浆果酱', 'Berry Preserve', None, None),
+    'guano': ('蝙蝠粪', 'Bat Guano', '倒挂着蝙蝠的洞底捡得到。施在耕地上补氮、磷', 'Lies on cave floors below roosting bats. On farmland it feeds nitrogen and phosphorus'),
     'foul_water_bottle': ('脏水瓶', 'Bottle of Foul Water', '喝了会病。放在篝火上煮开，或者加明矾澄清', 'Drinking it makes you ill. Boil it over a campfire or clear it with alum'),
 }
 for name, (zh, en, tip_zh, tip_en) in PROVISIONS.items():
@@ -1073,6 +1074,7 @@ t.update({
     'tooltip.trtr.verdigris': ('泛着一层绿', 'Tinged green'),
     'message.trtr.ate_verdigris': ('一股铜腥味，胃里翻腾：铜锅煮酸的会溶出铜绿', 'It tastes of copper and your stomach turns: sour food dissolves verdigris from a bare copper pot'),
     'message.trtr.drank_foul_water': ('水有股怪味，肚子疼起来', 'The water tastes wrong, and your belly begins to ache'),
+    'message.trtr.sparks_burn': ('溅出来的金属烫着了，该系条皮围裙', 'Spitting metal burned you: a leather apron would have stopped it'),
     'message.trtr.needs_pure_tin': ('镀锡要干净的锡液，坩埚里掺了别的金属', 'Tinning needs clean molten tin; there is other metal in the crucible'),
 })
 lang(t)

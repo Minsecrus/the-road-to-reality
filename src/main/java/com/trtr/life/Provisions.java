@@ -262,12 +262,42 @@ public final class Provisions {
         }
     }
 
+    /** 蝙蝠粪：洞里倒挂的蝙蝠不时掉一块，氮磷都足的肥（docs/020 鸟粪石）。 */
+    public static final DeferredItem<Item> GUANO = TRTRItems.ITEMS.registerItem("guano", Item::new);
+    /** 每只倒挂的蝙蝠每分钟掉粪的机会；附近已经有这么多就不再掉。 */
+    public static final float GUANO_CHANCE = 0.25F;
+    public static final int GUANO_PILE = 8;
+
+    @SubscribeEvent
+    public static void onBat(net.neoforged.neoforge.event.tick.EntityTickEvent.Post event) {
+        if (!(event.getEntity() instanceof net.minecraft.world.entity.ambient.Bat bat) || bat.level().isClientSide()
+                || bat.tickCount % 1200 != 0 || !bat.isResting() || bat.getRandom().nextFloat() >= GUANO_CHANCE) {
+            return;
+        }
+        int lying = bat.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, bat.getBoundingBox().inflate(8, 16, 8),
+                item -> item.getItem().is(GUANO.get())).stream().mapToInt(item -> item.getItem().getCount()).sum();
+        if (lying >= GUANO_PILE) return;
+        var dropped = bat.spawnAtLocation(GUANO.get());
+        if (dropped != null) dropped.lifespan = 72000; // 积在洞底，三个游戏日才没
+    }
+
     /** 有一行说明的物品（tooltip.trtr.&lt;id&gt;，由 generate_x_life_data.py 写）。 */
     public static final java.util.Set<String> DESCRIBED = java.util.Set.of("tinplate", "tin_can", "packed_can", "copper_pot",
-            "tinned_copper_pot", "foul_water_bottle");
+            "tinned_copper_pot", "foul_water_bottle", "guano");
 
     public static void init(IEventBus modBus) {
         Perishables.register(PACKED_CAN, Freshness.Kind.COOKED);
+        Soils.registerFertilizer(GUANO, com.trtr.process.SoilRules.Fertilizer.GUANO);
+        // 岩盐碾碎就是盐，不必化水再熬。
+        Quern.register(Provisions::rockSalt, () -> new ItemStack(LifeModule.SALT.get(), SALT_PER_BLOCK));
+        com.trtr.power.PowerRecipes.registerMilling(stack -> stack.is(rockSalt()) ? new ItemStack(LifeModule.SALT.get(), SALT_PER_BLOCK) : null);
+    }
+
+    /** 一块岩盐碾出几份盐。 */
+    public static final int SALT_PER_BLOCK = 4;
+
+    private static Item rockSalt() {
+        return com.trtr.geology.GeologyModule.ROCKS.get(com.trtr.process.geo.RockType.ROCK_SALT).get().asItem();
     }
 
     private Provisions() {}

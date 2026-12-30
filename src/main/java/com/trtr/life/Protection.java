@@ -52,5 +52,20 @@ public final class Protection {
         }
     }
 
+    /** 每次热活溅到人的机会。 */
+    public static final float SPARK_CHANCE = 0.2F;
+
+    /** 浇铸、锻焊时金属溅出来：烫一下（1 点），皮围裙挡住八成（docs/020 皮围裙）。居民的同一条在 {@code SettlerEntity.hotWork}。 */
+    public static void hotWork(Player player) {
+        if (player.level().isClientSide() || player.hasInfiniteMaterials() || player.getRandom().nextFloat() >= SPARK_CHANCE) return;
+        double stopped = ProtectionRules.reduction(Hazard.SPARKS, worn(player));
+        if (stopped >= 0.5) {
+            wear(player, Hazard.SPARKS);
+            return;
+        }
+        player.hurt(player.damageSources().hotFloor(), (float) (1 - stopped));
+        player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.trtr.sparks_burn"), true);
+    }
+
     private Protection() {}
 }
