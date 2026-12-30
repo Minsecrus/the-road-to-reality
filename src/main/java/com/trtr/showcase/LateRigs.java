@@ -73,6 +73,10 @@ final class LateRigs {
             // Burner, gas main up and over into the converter (kept hot by a fire), on into the foot of the absorption tower.
             base(rig, 1, 1);
             rig.set(0, 1, 1, "minecraft:hopper[facing=east]");
+            if (rig.stage.level.getBlockEntity(rig.p(0, 1, 1)) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity hopper) {
+                hopper.setItem(0, new ItemStack(Items.CHARCOAL, 24));
+                for (int slot = 1; slot < 5; slot++) hopper.setItem(slot, rig.stack("sulfur", 64));
+            }
             rig.set(1, 1, 1, "sulfur_burner");
             rig.set(1, 2, 1, "gas_pipe");
             rig.set(2, 2, 1, "gas_pipe");
@@ -354,7 +358,10 @@ final class LateRigs {
             BlockPos centre = rig.p(14, 0, 10);
             SettlementData data = SettlementData.get(level);
             Settlement old = data.at(centre);
-            if (old != null) data.remove(old);
+            if (old != null) {
+                Settlements.residents(level, old).forEach(net.minecraft.world.entity.Entity::discard);
+                data.remove(old);
+            }
             // Plaza: the fire, three roads out of it (earth, gravel, stone slab), the well and the stall.
             rig.campfire(14, 0, 10);
             for (int x = 2; x <= 26; x++) {

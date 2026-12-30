@@ -511,6 +511,22 @@ final class EarlyRigs {
             rig.supply("flotation_reagent", 16);
             rig.supply("minecraft:water_bucket", 1);
         });
+        add(Hall.DRESSING, "continuous_line", 11, 4, rig -> {
+            // Long-running: a chest of ore over a hopper feeds the stamps, a hopper under them fills the product chest.
+            // 27 stacks at four seconds a piece keep it stamping for about two hours.
+            rig.wheel(1, 1, 1, 2);
+            rig.posts(1, 2, 1);
+            rig.set(1, 1, 2, "camshaft[axis=z]");
+            rig.set(2, 1, 2, "stamp_mill[facing=north]");
+            rig.set(2, 0, 2, "minecraft:hopper[facing=east]");
+            rig.set(3, 0, 2, "minecraft:chest");
+            rig.set(2, 2, 2, "minecraft:hopper[facing=down]");
+            ItemStack ore = Compositions.with(TRTRItems.MALACHITE_CHUNK.get(), Ores.malachite(Ores.Grade.MEDIUM)).copyWithCount(64);
+            java.util.List<ItemStack> feed = new java.util.ArrayList<>();
+            for (int i = 0; i < 27; i++) feed.add(ore);
+            rig.stage.chest(rig.p(2, 3, 2), feed);
+            rig.supply(ore);
+        });
         add(Hall.DRESSING, "hand_dressing", 9, 7, rig -> {
             rig.set(1, 0, 1, "ore_sorting_table");
             rig.set(3, 0, 1, "ore_mortar");

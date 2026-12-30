@@ -33,11 +33,14 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class ShowcaseGameTests {
     private static final int RUN_TICKS = 300;
 
-    @GameTest(template = "empty", timeoutTicks = 4000)
+    /** Its own batch, after the ordinary tests: it runs for hundreds of ticks and its rigs touch server-wide state. */
+    @GameTest(template = "empty", timeoutTicks = 4000, batch = "zy_showcase")
     public static void exhibitionShowsEveryBlockAndItemAndItsRigsHold(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         BlockPos origin = new BlockPos(3000, level.getHeight(Heightmap.Types.WORLD_SURFACE, 3000, 3000), 3000);
         Showcase.Report[] done = new Showcase.Report[1];
+        var server = level.getServer();
+        int civBefore = com.trtr.civ.Civilization.level(server, com.trtr.process.CivLedger.SERVER);
         helper.assertTrue(Showcase.start(level, origin, Showcase.Mode.BUILD, null, true, report -> done[0] = report), "The builder is free");
         helper.startSequence()
                 .thenWaitUntil(() -> helper.assertTrue(done[0] != null, "The exhibition is still being built"))
@@ -50,6 +53,8 @@ public class ShowcaseGameTests {
                     List<String> changed = Showcase.audit(level);
                     // Leave the test world as it was for the other tests: no forced chunks, no settlement of ours.
                     Showcase.release();
+                    com.trtr.fluid.Atmosphere.clear(level);
+                    com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, civBefore);
                     var settlements = com.trtr.settler.SettlementData.get(level);
                     for (var settlement : java.util.List.copyOf(settlements.all())) {
                         if (Showcase.bounds(origin).contains(settlement.center().getCenter())) {

@@ -2589,5 +2589,7 @@
   "showcase.trtr.rig.settlement.hint": "营火广场、六张床的长屋、水井、货摊、仓库旗；五个居民已分派为农夫、樵夫、烧炭工、采集者、陶工，另有一个闲人和一个行商；三种路面、码头和路线旗",
   "showcase.trtr.rig.assay_office": "化验室",
   "showcase.trtr.rig.assay_office.hint": "化验台已加试剂；陶窑里放着测温锥；全部仪器在补给箱里",
-  "commands.trtr.showcase.claimed": "已把你加入 %s 个展览聚落的授权名单，可以指派工人了"
+  "commands.trtr.showcase.claimed": "已把你加入 %s 个展览聚落的授权名单，可以指派工人了",
+  "showcase.trtr.rig.continuous_line": "连续运转线",
+  "showcase.trtr.rig.continuous_line.hint": "长期观察用：上面箱子里的矿经漏斗进捣矿机，碎矿经下面的漏斗进成品箱，能连转两小时左右"
 }

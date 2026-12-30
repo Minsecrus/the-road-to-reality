@@ -29,6 +29,7 @@ RIGS = {
     'crank_and_belt': ('手摇曲柄与皮带', 'Crank and belt', '曲柄经皮带轮传到另一根轴；离合器、绞车、木工台、木桶', 'A crank drives a second shaft by belt; clutch, winch, bench, barrel'),
     'dressing_line': ('选矿线', 'Dressing line', '两只水轮带颚式破碎机、碾、跳汰机、摇床、圆池；湿法设备顶上有水桶', 'Two wheels drive crusher, edge runner, jig, table and buddle; wet machines carry a water tub'),
     'grinding_and_flotation': ('磨矿与浮选', 'Grinding and flotation', '球磨机磨到细粒，浮选槽已加药剂', 'The ball mill grinds fine; the flotation cell has its reagent'),
+    'continuous_line': ('连续运转线', 'Continuous line', '长期观察用：上面箱子里的矿经漏斗进捣矿机，碎矿经下面的漏斗进成品箱，能连转两小时左右', 'For long observation: ore from the chest above runs through the stamps into the chest below, about two hours of work'),
     'hand_dressing': ('手工选矿', 'Hand dressing', '手选台、研钵、三节溜槽（槽头有流水）、磁选机、焙烧堆', 'Sorting table, mortar, three sluice boxes under running water, magnetic separator, roast heap'),
     'timbered_heading': ('支护巷道', 'Timbered heading', '西口进风、东头通风炉上方是出风井；安全灯、笼鸟、木轨、手推车、水位尺', 'Air in at the west, out up the shaft over the ventilation furnace; lamp, bird, rails, barrow, gauge'),
     'hoisting': ('提升', 'Hoisting', '水轮带绞车把矿从下面的手推车提上来，倒进溜槽滑到箱子里', 'A wheel-driven winch lifts ore from the barrow and tips it down the chute into a chest'),
