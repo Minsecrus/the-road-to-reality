@@ -1,0 +1,53 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "trtr:lead_chamber",
+      "required": false
+    },
+    {
+      "id": "trtr:carbonating_tower",
+      "required": false
+    },
+    {
+      "id": "trtr:gas_scrubber",
+      "required": false
+    },
+    {
+      "id": "trtr:stoneware_scrubber",
+      "required": false
+    },
+    {
+      "id": "trtr:lead_scrubber",
+      "required": false
+    },
+    {
+      "id": "trtr:bayer_digester",
+      "required": false
+    },
+    {
+      "id": "trtr:lead_retort",
+      "required": false
+    },
+    {
+      "id": "trtr:shift_converter",
+      "required": false
+    },
+    {
+      "id": "trtr:gas_producer",
+      "required": false
+    },
+    {
+      "id": "trtr:copper_boiler",
+      "required": false
+    },
+    {
+      "id": "trtr:iron_boiler",
+      "required": false
+    },
+    {
+      "id": "trtr:steel_boiler",
+      "required": false
+    }
+  ]
+}

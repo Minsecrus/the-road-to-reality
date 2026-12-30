@@ -4,6 +4,7 @@
     {
       "id": "trtr:tailings",
       "required": false
-    }
+    },
+    "trtr:coal_refuse"
   ]
 }

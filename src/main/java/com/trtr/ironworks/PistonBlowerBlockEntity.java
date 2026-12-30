@@ -81,7 +81,7 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity {
         }
         BlockEntity other = other();
         if (other instanceof ConverterBlockEntity converter) {
-            return converter.hasCharge() ? BlastFurnaceRules.COLD_BLAST_WATTS : 0;
+            return converter.wantsBlast() ? BlastFurnaceRules.COLD_BLAST_WATTS : 0;
         }
         return other instanceof FurnaceBlockEntity lit && lit.isLit() || other instanceof BlastReceiver
                 ? BlastFurnaceRules.COLD_BLAST_WATTS : 0;

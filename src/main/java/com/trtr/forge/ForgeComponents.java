@@ -104,6 +104,11 @@ public final class ForgeComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Treatment>> TREATMENT =
             TRTRComponents.COMPONENTS.registerComponentType("treatment",
                     builder -> builder.persistent(TREATMENT_CODEC).networkSynchronized(TREATMENT_STREAM_CODEC));
+    /** 折叠锻打过几次（进度树"百炼"），记到 {@link #MAX_FOLDS} 为止；改锻成别的物品时不带走。 */
+    public static final int MAX_FOLDS = 8;
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> FOLDS =
+            TRTRComponents.COMPONENTS.registerComponentType("folds",
+                    builder -> builder.persistent(Codec.intRange(0, MAX_FOLDS)).networkSynchronized(ByteBufCodecs.VAR_INT));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<BoxState>> CARBURISING =
             TRTRComponents.COMPONENTS.registerComponentType("carburising",
                     builder -> builder.persistent(BoxState.CODEC).networkSynchronized(BoxState.STREAM_CODEC));

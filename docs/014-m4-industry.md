@@ -405,7 +405,7 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 **外观**：每台设备出口朝 `facing`，操作面朝玩家。发生炉、氨氧化炉、回转窑烧着时，钢包盛着液态钢水时，方块状态 `running` 为真，换模型并发光；它不是原版的 `lit`，不会被上面的设备当成火源。合金钢锭按主要的合金元素染色，铝热金属块按主要金属染色，渣壳不染。模型在 `scripts/synthesis_models.py`，贴图由 `scripts/paint_synthesis_machine_textures.py` 画。
 
-没做的：铝热焊钢轨的世界内效果；黑钨矿经钨酸制 WO₃ 的湿法；镍矿焙烧还原、锰铁、铬铁、硅铁的冶炼（电弧炉与鼓风炉属别的模块）；铬钼钢里的钼（元素表里没有，按含铬钢计）；合金钢的工具组装；氨冷器与合成塔的制冷功耗；NO₂ 的迟发伤害；氢气泄漏爆鸣；赤泥堆存与溃坝；本模块设备与液体管道的连接（只能手持容器或溶出器的红石放料）；碳化硅、过氧化氢、液态空气；知识系统里的里程碑。客户端只有方块模型与提示文字，未经客户端运行；贴图见 `scripts/texture_requests/synthesis.md`。
+没做的：铝热焊钢轨的世界内效果；黑钨矿经钨酸制 WO₃ 的湿法；镍矿焙烧还原、锰铁、铬铁、硅铁的冶炼（电弧炉与鼓风炉属别的模块）；铬钼钢里的钼（元素表里没有，按含铬钢计）；合金钢的工具组装；氨冷器与合成塔的制冷功耗；赤泥堆存与溃坝；本模块设备与液体管道的连接（只能手持容器或溶出器的红石放料）；碳化硅、过氧化氢、液态空气；知识系统里的里程碑。客户端只有方块模型与提示文字，未经客户端运行；贴图见 `scripts/texture_requests/synthesis.md`。
 
 ## 实现状态
 
@@ -470,9 +470,8 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 没做的：
 
-- 电流密度对槽压和发热的影响；槽电压里的溶液电阻压降。
 - 发电机、电动机绕组用什么铜（017 说坩埚铜绕的电机三分之二的电变成热）：现在配方不追踪绕组成分。
-- 钠遇水爆炸、汞流失污染水体、氢与空气的爆鸣（只做了氢与氧或氯进同一只储气柜）。
+- 汞流失污染水体。（钠遇水、氢与空气的爆鸣见下面 M4e。）
 - 碳丝灯要的真空泵；绝缘材料；陶管埋线。
 - 镀层对容器耐蚀的实际作用：组件和 `Plating.Metal.resists` 查询已有，流体容器还没有去查它。
 - 阳极泥里的硒（元素表里没有 Se）。
@@ -541,17 +540,77 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 **机床。** 8 秒一件。脚踏车床（空手踩，一下顶 2 秒）：铜锭 → 铜轴套、铁条 → 粗丝杠，精度 1。镗床 600 W：灰口气缸毛坯 → 镗制气缸，精度 2。丝杠车床 500 W：出品精度 = 装着的丝杠精度 + 1，至多 3（粗丝杠 → 丝杠 → 精密丝杠，装精密丝杠后车钢轴）。刨铣床 800 W：灰口齿轮坯 → 齿轮、机架 → 精加工机架，精度 3。磨床 500 W：钢轴 → 轴承、镗制气缸 → 阀件，精度 4。物品标签 `trtr:precision/n` 收精度 n 及以上的零件。
 
+**冷料重熔。** 规则在 `process.ColdCharge`（`ColdChargeTest`），接线在 `ConverterBlockEntity`（`HeavyIndustryGameTests.coldPigMeltsOnCokeAndTooMuchColdMetalChillsTheHeat`）。转炉右键收冷生铁锭和焦炭，铁水加冷料合计不超过 100 锭。
+
+```
+把 1 mol 冷生铁变成 1550 K 的铁水   64 kJ；铁水热容 46 J/(mol·K) → 熔池里每化进 1% 冷料，炉温降 14 K
+化铁期（炉里有焦炭和冷料）          这一秒的风全烧焦炭，不吹炼；每 mol C 给铁 158 kJ（394 kJ × 40%）
+                                    → 一块焦炭化 2.5 锭，100 锭冷料约 41 块焦炭、4 分钟；焦炭的灰和硫进熔池
+泡在铁水里（没有焦炭）              每吹一秒化进熔池铁量的 2%，热从熔池出；炉温 = 原来的吹炼炉温 − 亏欠
+凝固点                              1780 − 85 × C%，不低于 1420 K
+```
+
+- 标准生铁吹到终点 1900 K、钢水 1772 K 凝固，富余约 130 K：5% 的冷料化得掉（炉温降约 70 K），15% 在几秒内把整炉凝死。
+- 凝死的炉子吹不动、出不了钢、兑不进铁水；空手凿出来是生铁锭（渣不要了），炉衬伤掉 10%。
+- 只有冷料、没有焦炭也没有铁水时风白吹，鼓风机不要功率；化铁期不算吹炼秒数。没化完的冷料和没烧的焦炭出钢时原样倒出。
+- 没有装过冷料的炉次不查凝固（低硅冷吹仍然不受罚）。
+
+**调速器与自动给水。** 规则在 `process.EngineGoverning`（`EngineGoverningTest`），接线在 `SteamEngineBlockEntity`、`BoilerBlockEntity`（`HeavyIndustryGameTests.governorHoldsTheSpeedUnderAVaryingLoad`、`feedPumpKeepsTheBoilerWaterWithoutHandFilling`）。
+
+| | 没有调速器（手定汽门） | 离心调速器 `centrifugal_governor` |
+|---|---|---|
+| 轴上能出的功率 | 额定 × 开度（100%、75%、50%、25%，潜行空手右键换档） | 额定 |
+| 耗汽 | 满负荷耗汽 × 开度，不管带多少负载 | 满负荷耗汽 × 负荷 |
+| 转速（额定 = 1） | 趋向 2 − 负荷 ÷ 开度，每秒靠近 20% | 1.00（满载）～1.04（空载） |
+| 负荷比开度大 | 功率不够，网络里的机器按比例慢下来 | — |
+| 负荷不到开度的 3/4 | 超速（>125%）；连续 60 秒脱扣停车，空手右键复位 | 不超速 |
+
+- 调速器右键装在蒸汽机上，拆机器时掉出来。大气式自己走冲程，没有汽门，不用也装不上调速器；其余四种不装就是手定汽门，默认全开。
+- 给水泵 `boiler_feed_pump` 右键装在锅炉上。浮子：水位低于 50% 开泵，过了 90% 停；每秒 10 mB，汽压要有额定的 5% 才打得进水（冷炉第一次要手加），每 mB 用掉 2 kJ 的汽。
+  水源是六面里装着水的流体容器（按量取走，溶了纯碱就是软水）；没有容器就抽挨着的水方块（硬水，照样结垢）。
+- 配方：调速器 = 2 铁条 + 铜轴套 + 绳；给水泵 = 铜轴套 + 2 铁管 + 皮革。两件都有价值路线（等级 6）和行商货物。
+
+**事故的游戏测试。** 三种事故的规则和接线原来就有，现在各有一条游戏测试（`HeavyIndustryGameTests`）：
+
+| 事故 | 测试 | 核对的内容 |
+|---|---|---|
+| 锅炉爆炸 | `boilersExplodeOnOverpressureDryFiringAndScale` | 满负荷一分钟后甩掉负载：有安全阀压力不过 1.1 倍额定，没有的几秒到十几秒内炸；烧干 30 秒炸、及时加水救回；硬水水垢到 50% 炸、软水不结垢。爆炸是真实的原版爆炸（方块没了，`ExplosionEvent.Detonate` 在原位触发），黑曜石围得住 |
+| 风口烧坏 | `untappedIronBurnsOutTheTuyere` | 炉缸存铁过 40 锭当量，一个风口被烧掉（不掉落）；炉壁有洞，炉子停炉，补上风口后要重新烘炉；存铁一半时照常运转 |
+| 转炉炉衬吃穿 | `wrongSlagEatsThroughTheConverterLining` | 碱性衬不加石灰吹标准生铁，约 19 炉吃穿；酸性衬里每炉加 16 块生石灰，几炉就穿；穿的时候转炉方块和那一炉钢水都没了；酸性衬吹酸性渣不损耗 |
+
+**托马斯磷肥。** 规则在 `process.ThomasSlag`（`ThomasSlagTest`，连同 `Steelmaking.thomasPhosphate`），端到端测试 `HeavyIndustryGameTests.basicSlagOfHighPhosphorusIronFeedsTheField`。
+
+- 账：P₄ + 5 O₂ + 6 CaO → 2 Ca₃(PO₄)₂。每 mol P₄ 要 6 mol 石灰，出 2 份磷肥（每份 1 mol 磷酸钙）。含磷 1.8% 的生铁 100 锭带 P₄ 8.7 mol：石灰 52 mol（8 块生石灰有余），磷肥 17 份；磷从生铁到磷肥逐原子对得上。
+- 石灰不够，磷肥按石灰算，其余的磷留在钢里（出的钢冷脆）；酸性衬、或碱性衬没加石灰，一份也没有。碱性转炉里还有磷没吹掉时，空手右键的状态多一段"石灰 现有 / 要多少 · 能出磷肥几份"。
+- 出钢时磷肥直接掉在炉前（没有做"渣磨粉"这一步），是生活模块已登记的肥料 `thomas_phosphate`：右键耕地或作物，P +35、pH +0.3。测试里缺磷的麦田施一份产量系数从 0.2 以下升到 0.8，两份到 1.0。
+- 价值路线 `ironworks/thomas_phosphate`（等级 6，一炉 17 份只计破碎搬运的 4 工时）；行商从等级 6 起每次带 16 份。
+
+**煤的档次与洗煤。** 规则在 `process.CoalGrades`、`process.CoalWashing`（`CoalGradesTest`），接线由 `HeavyIndustryGameTests.ligniteAndAnthraciteBurnAsTheirGradeAndOnlyCakingCoalCokes`、`washedCoalMakesLowSulfurCoke` 覆盖。褐煤、无烟煤是地质模块煤层的掉落物 `lignite`、`anthracite`，成分取 `GeoMaterials`。
+
+热值 = 0.85 ×（394 kJ × C + 242 kJ × H₂ − 44 kJ × 水）；烟煤按这个式子正好是 3.3 MJ。
+
+| | 热值 | 水分 | 火温 | 鼓风 | 抽风上限 | 冷风极限 | 烧多久 | 着火 | 炼焦 |
+|---|---|---|---|---|---|---|---|---|---|
+| 褐煤 | 2.1 MJ（不如一份木柴） | 31% | 1050 K | +150 K | 6 格 | 1400 K | 50 秒 | 火把点得着 | 不结焦，焦炉不收 |
+| 烟煤 | 3.3 MJ | 0 | 1250 K | +200 K | 10 格 | 1700 K | 80 秒 | 火把点得着 | 0.6～0.7 块焦/块 |
+| 洗煤 `washed_coal` | 3.1 MJ | 0 | 同烟煤 | | | | | 火把点得着 | 0.7 块焦/块，焦炭带成分：硫是普通焦的四成、灰一半 |
+| 无烟煤 | 3.8 MJ | 0 | 1350 K | +300 K | 12 格 | 1850 K | 120 秒 | 炉膛 700 K 以上才接得上火 | 不结焦，焦炉不收 |
+
+- 三种都登记成通用炉窑燃料（`FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel`），锅炉按各自的热值烧（`IronworksFuels.registerJoules`）。
+- 无烟煤难着火（`FurnaceFuel.registerKindling`）：一炉纯无烟煤火把点不着；上面加木柴、木炭或烟煤先烧，炉膛过了 700 K 才轮到它（炉子选下一份燃料时跳过还接不上火的；只剩它而炉膛不够热，火就灭了，煤还在）。冷锅炉不收无烟煤，烧着以后才收。
+- 洗煤：烟煤进跳汰机（淘洗台、摇床也行，数值随设备），每块用 50 mB 水，出一块洗煤和一份矸石 `coal_refuse`。黄铁矿脱除率 = 重矿物保留率 × 62.5%，灰分脱除率 = 重矿物保留率 × 52%，煤的损失 = 轻矿物保留率；跳汰机是硫 −60%、灰 −50%、煤损 6%，洗煤加矸石逐物质等于原煤。矸石进了物品标签 `trtr:waste/fouls_water`。
+- 焦炉一炉只装一种煤（原煤或洗煤，不混装）。洗煤炼的焦每块 FeS 0.069（普通焦 0.171）、SiO₂ 0.36（0.71），排到空气里的硫也只有四成；鼓风炉按成分收焦，同样的配料生铁含硫不到六成。焦炭灰少了渣会偏碱，石灰石要跟着减（测试里减两成）。
+- 价值路线：烟煤、褐煤、无烟煤按采掘工时（0.3、0.2、0.45 工时/块，等级 4），洗煤 = 烟煤 + 0.05 工时，矸石 0.01 工时，焦炭 = 10 烟煤 + 1 工时出 7 块（等级 6）。行商带褐煤（等级 4）、无烟煤和洗煤（等级 6）；矸石有价、行商不带。
+
 **没有做的。**
 
 | 项 | 说明 |
 |---|---|
 | 鼓风炉炉衬损耗、外包铁箍、木炭入炉 | 炉衬不损耗；只收焦炭 |
 | 转炉炉温的后果 | 算出炉温（装入 1550 K，烧掉的硅每 1% +100 K、碳 +50 K、磷 +150 K）但低硅冷吹不受罚 |
-| 冷铁料进转炉 | 转炉只接鼓风炉流过来的铁水 |
-| 褐煤、无烟煤的燃料档次；高硫煤洗选 | 只做了烟煤和焦炭 |
-| 调速器、锅炉自动给水、大气式只带往复负载 | 给水靠手加；蒸汽机按负荷取汽 |
+| 无烟煤直接入鼓风炉代焦；褐煤干燥、压块；煤堆炼焦用洗煤 | 鼓风炉只收焦炭；煤堆的配方只认原煤 |
+| 大气式只带往复负载 | 大气式和别的机器一样带旋转负载 |
 | 炮、轨枕座等铸件；钢筋 | 未登记 |
-| 锅炉爆炸、风口烧坏、转炉炉衬吃穿 | 有规则和代码，规则有 JUnit，没有游戏测试 |
 | 内容 | 规则测试 | 游戏测试（`ChemWorksGameTests`） |
 |---|---|---|
 | 硝田：2 粪 + 1 石灰 + 1 草木灰沤 3 个游戏日出 4 块硝土（每块 Ca(NO₃)₂ 0.5）；热水淋洗、钾碱复分解、蒸干成硝石（1 mol/件）；黑火药（硝 6 + 硫 1 + 炭粉 1 出 8）、引线、硝石肥与钾肥 | `SodaRulesTest`、`NitreRules` | 整条链到黑火药与化肥 |
@@ -572,5 +631,108 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 规格里没写、由实现定下的数：窑的功率 600 W、每份 5 秒、逆流预热 +450 K、悬挑 3 格、一次浇筑 64 格；硝田配比与硝土成分、
 钟罩一炉 2 mol、硫磺炉与铅室和转化器的每秒速率、黄铁矿的含砷量 0.02、漂白粉室 1 次/秒、各成品物品的 mol 数。
 `salt_cake_first` 的下限改为 380 K（016 已同步）。拱形的素混凝土没有做，一律按不能悬空处理。
-没做的：迪肯法（`deacon_chlorine` 只在表里）、托马斯磷肥的配方（要等碱性转炉）、王水回收铂；
+迪肯法、王水回收铂见后面的 M4e；托马斯磷肥由碱性转炉直接出，见 M4a"托马斯磷肥"；
 粗氨水是副产焦炉（M4a）的替身物品。贴图未画，客户端未运行。
+
+### 管道化（docs/030「流体管道接入设备」）
+
+接口在 `com.trtr.fluid`（`LiquidPort`、`ItemPort`、统一后的 `GasReceiver`，说明见 027「设备上的液口」），漏斗口登记在 `integration.DevicePorts`，
+测试全在 `PipingGameTests`：每座厂用方块搭在测试世界里，原料只经管道、泵、漏斗进厂，按秒步进，按元素核对守恒（散到露天的气体记在账里）。
+
+| 厂 | 搭法 | 跑出来的数 | 游戏测试 |
+|---|---|---|---|
+| 硫酸（接触法） | 漏斗 → 硫磺炉 → 气管 → 转化器（篝火）→ 气管 → 五段吸收塔；高位木桶 → 木槽 → 塔顶；塔底 → 陶管 → 一排陶缸 | 300 秒，硫 1 mol/秒；缸里的酸 > 55%；尾气 SO₃ 正好是塔的 0.6⁵，硫、水两本账分毫不差 | `sulfuricAcidPlantRunsOnHopperPipesAndGravity` |
+| 硫酸（铅室法） | 漏斗 → 硫磺炉 → 气管 → 铅室（两座回收塔）；木槽进水，漏斗添硝石，室酸到 60% 才沿陶管放进陶缸 | 150 秒；硝耗 0.01 mol/mol；硫、硝石守恒 | `leadChamberTakesWaterAndNitreAndRunsItsAcidOff` |
+| 索尔维 | 泵 → 高位盐水桶 → 木槽 → 六段吸收塔（氨化）→ 碳化塔（储气柜供 CO₂，下面漏斗接碳酸氢钠进箱子）→ 蒸氨甑（篝火，上面漏斗添消石灰）→ 氨沿气管回吸收塔，氯化钙废液进陶缸 | 300 秒，20 mol 氨做出 36 mol 碳酸氢钠（约 0.13 mol/秒）；吸收塔尾气带走 3.4 mol 氨；Na、Cl、N、Ca、C 守恒（晶体物品取整 0.001 mol） | `solvayLoopCarriesItsAmmoniaRoundOnGravity` |
+| 氯碱（隔膜槽） | 高位盐水桶 → 陶管 → 三只槽下的釉陶罐；槽转化到一半才松手，碱液 → 陶缸；氢 → 气管 → 储气柜；氯 → 气管 → 漂白粉室（漏斗添熟石灰、漏斗接漂白粉）→ 储气柜 | 600 秒，每槽 1000 A：烧碱 18.2 mol（满负荷的 97%），碱液里 NaOH : NaCl = 1 : 1；没有氯跑掉；Na、Cl、Ca 守恒 | `chlorAlkaliLineTakesBrineAndGivesLiquorHydrogenAndBleach` |
+| 氯碱（汞槽）、电解水 | 汞槽：盐出尽了淡盐水才放走，纯烧碱落进槽背面的解汞缸成碱液。电解水：碱液不放，耗掉的水由管道补 | 420 秒、300 秒；钠、氢守恒 | `mercuryCellAndWaterElectrolyserKeepOrReleaseTheirLiquor` |
+| 合成氨 | 六只 3:1 氢氮气储气柜 → 气管 → 压缩机 → 合成塔（篝火）→ 氨冷器 → 铅衬洗涤塔 → 气管 → 第二座洗涤塔；泵 → 高位水桶 → 木槽 → 第二座 → 溢进第一座 → 溢进陶缸 | 300 秒；储气柜只放出压缩机收下的量（封闭管线不放空）；氨每 30～40 秒分出约 16 mol 一阵，两座塔串联逃逸 < 5%；N、H 守恒 | `ammoniaLoopRunsOnPipedMakeUpGasAndWashesItsAmmoniaOut` |
+
+单台设备的液口、漏斗口：`boilerShiftConverterAndGasProducerTakeFeedWaterFromAPipe`（锅炉、变换炉、发生炉上水，盐水不收，发生炉漏斗加炭）、
+`digesterAndLeadRetortAreChargedByPipeAndHopper`（溶出器进碱液、通红石沿管道放料；铅甑进酸、漏斗添萤石）、
+`hoppersFeedDissolversAndTakeCropsFromPonds`（容器的漏斗口）、`aLitStillHoldsItsChargeUntilItBoils`（甑的出液）。
+
+实现里定下的数：铅室放酸 60%；碳化塔收液的氨盐比 0.8、判定用尽 0.01 mol、取晶体 1 mol；洗涤塔留液 0.5 塔；漏斗添料的上限——铅室硝石 4 mol、
+漂白粉室熟石灰 40 mol、容器和铅甑沉底固体 40 mol、溶出器 60 mol。
+
+没有新的物质和反应。已知的损失都在账里：吸收塔每过一遍逃 0.6ⁿ，洗涤塔每过一遍逃一成，蒸氨甑不接冷凝器时水汽散失（水不在守恒的账里）。
+没做的：电池、钟罩、铅银模块的蒸馏甑、硝田、氨氧化炉、管式炉仍靠手持容器或手投；副产焦炉的氨水焦油本来就落进冷凝器下的容器，可以接管。
+比重计、浮子只认容器，读不了设备里的液位和浓度。锅炉的给水管不看炉内压力。供电都是测试里直接给的额定电流和满功率，没有连同发电一起搭。客户端未运行。
+### M4e（latechem 模块：后期化学补缺）
+
+代码在 `com.trtr.latechem`，规则在 `com.trtr.process`、`com.trtr.chem` 里以 `LateChem`、`Deacon`、`CellVoltage`、`Hazards` 等命名的新文件；数据由 `scripts/generate_m4e_latechem_data.py` 生成；接线测试 `LateChemGameTests`。只列已实现并有测试的。
+
+**原版锭的默认成分。** 不带成分组件的 `minecraft:iron_ingot` 按一根没有记录的熟铁条算（10 mol 铁、0.05% 碳），`minecraft:gold_ingot` 是 10 mol 金（铜锭原来就有）。铁条修成铁锭的配方改成 `trtr:ingot_trim`（`IngotTrimRecipe`）：铁锭带着那根铁条的成分（碳、磷、硫、夹渣原样），几根叠成的坯料出几块；没有记录的铁条修出不带组件的铁锭，和箱子里的叠得起来。逐处核对了按成分判断的地方（`Compositions.of` 的 166 处调用）：
+
+| 去处 | 结果 |
+|---|---|
+| 拉线、打母线（`ConductorRecipe`） | 铁锭拉成铁线，电阻约为铜的 6 倍；金不是导线料 |
+| 溶解槽、洗涤塔底（`VesselBlock`） | 铁锭可以投进酸里（`iron_in_acid`）、投进胆水置换铜；金锭可以投进王水 |
+| 鼓风炉、块炼炉、电弧炉、钢包 | 本来就按成分收铁料，铁锭和它原来那根铁条一样对待；因为成分跟着走，磷和渣洗不掉 |
+| 坩埚炉、炼钢炉（搅炼、平炉、转炉）、灰吹炉、铅锅、电池、铜精炼槽、铸币 | 按物品把关，照旧不收 |
+| 提示文字、笔记、化验 | 带成分的铁锭按住 Shift 看得到成分 |
+
+测试：`vanillaIngotsHaveCompositions`、`trimmingABarLaundersNothing`。
+
+**倒空的桶是空桶。** 030 记的"木桶把液体全倒进空的滤布架后桶里留 0.01 mB"的根因：物品组件 `trtr:fluid` 把水量和每种物质的量各自四舍五入，悬浮物、溶质进上去的那一点让记下的体积比舀起来的多（1000 mB 的浆液记成 1000.003～1000.02 mB），倒进同样 1000 mB 的空容器就剩一丝；剩的这一丝取整前有极少量溶质，被当成"有内容"。现在取整规则在 `process.ContainerRounding`：记下的体积不超过原来的（多的从水里扣），空不空按取整后的内容判断。测试：`LateChemRulesTest.aStoredBucketNeverHoldsMoreThanWasScooped`、`aFullBucketPoursOutCompletelyIntoAnEqualEmptyVessel`，游戏测试 `aPouredOutBucketIsEmpty`（去掉修复后这条测试在第一趟就失败：舀起 1000.0033 mB）。
+
+**铜矿里的贵金属痕量。** 地质成分表（`OreType`）给两种硫化铜矿加了伴生贵金属，不随品位变：辉铜矿每块 Ag 0.03、Au 0.002、Pt 0.002 mol，黄铜矿 Ag 0.02、Au 0.003、Pt 0.002 mol（真实矿石少得多，这里取成分表记得住的最小量级 0.001 mol）。孔雀石、铁帽不带。不带成分组件的原版粗铜按同一张表算。痕量跟着铜走：重选留下 95%（铂、金是矿里最重的），焙烧不动；金、铂登记为坩埚的金属相（银原有），熔炼进铜液、吹炼烧不掉；够锭级的铜若带得动 0.001 mol 以上的贵金属，浇出的 `minecraft:copper_ingot` 记着成分（没有痕量的铜照旧是不带组件的铜锭）；挂进精炼槽后全部落进阳极泥，电阻炉分出银、金、铂粒。按这些数，约 17～20 锭粗铜的阳极泥够一张氨氧化铂网（0.05 mol）。浮选会把贵金属丢进尾矿（它们不是硫化物，按 6% 留下）——没有改浮选规则。测试：`OreTypeTest.sulfideCopperOresCarryANobleMetalTraceAtEveryGrade`、`LateChemRulesTest.theNobleTraceFollowsTheCopperThroughDressingRoastingAndRefining`，游戏测试 `copperOreTraceReachesTheAnodeSlime`（从地质掉落的矿块走到铂粒）。
+
+**王水与铂的回收**（`process.PlatinumRecovery`、`chem.LateChemReactions`）。三条反应加进容器的默认水溶液反应表，一条在陶窑里：
+
+| 步骤 | 反应 | 条件 |
+|---|---|---|
+| 金溶于王水 | `gold_in_aqua_regia` | 盐酸、硝酸都在；单独哪一种都不动。进度树"王水"节点认的氯金酸由此而来 |
+| 铂溶于热王水 | `platinum_in_aqua_regia` | 液温 ≥ 330 K（槽下生火）；冷的不动 |
+| 加氯化铵沉铂 | `chloroplatinate_precipitation` | 黄色的氯铂酸铵悬在液里，过滤布架刮下来 |
+| 灼烧 | `chloroplatinate_ignition` | 陶窑 ≥ 700 K，得一粒铂（`metal_button`）；氯化氢、氮气和升华的氯化铵沿气路走，没有烟囱就散在窑边 |
+
+用旧的催化剂直接投进溶解槽：接触法的 `platinum_net`（0.1 mol 铂，中毒的带着砷霜——砷霜不溶，留在槽底）；氨氧化的 `platinum_gauze` 现在有默认成分，0.05 mol × 剩余比例（磨掉的随气流走了）。回收的铂粒不带拉丝板合成是氨氧化铂网（原有），加一块拉丝板、合计够 0.1 mol 是一张新的 `platinum_net`（`PlatinumNetRecipe`，拉丝板留下，多出的铂并成一粒）——此前 `platinum_net` 只能向行商买。测试：`LateChemRulesTest.platinumNeedsHotAquaRegiaAndGoldOnlyAquaRegia`、`aWornGauzeHoldsWhatIsLeftOfItsPlatinum`，游戏测试 `spentPlatinumCatalystIsRecoveredThroughAquaRegia`、`goldDissolvesInAquaRegia`。
+
+**迪肯炉** `deacon_reactor`（`process.Deacon`、`DeaconReactorBlockEntity`）。4HCl + O₂ ⇌ 2Cl₂ + 2H₂O，氯化铜催化。016 的求解规则不做平衡计算，这里是例外：ΔH = −114.4 kJ、ΔS = −128.8 J/K，K = exp(−ΔG/RT)，1 atm，反应进度用二分法解。
+
+| 床温 K | K | 4HCl + 空气 | 4HCl + 纯氧 | 空气加倍 |
+|---|---|---|---|---|
+| 650 | 292 | 77% | 80% | 82% |
+| 700 | 64 | 71% | 74% | 76% |
+| 750 | 17 | 65% | 68% | 70% |
+
+- 催化剂：氧化铜（焙烧过的铜矿）投进盐酸成氯化铜（新反应 `cupric_chloride_from_oxide`），蒸干的晶体右键装进炉里（成分九成以上是氯化铜的物品都收，满床 1 mol，最多 2 mol；不满一床只有相应比例的气体碰得到催化剂）。空手取回。
+- 进气：实现 `fluid.GasReceiver`，从气路收氯化氢和氧（各缓冲 40 mol）；氧不够计量比的部分自己吸空气补（带进 3.76 倍的氮）。每秒过 4 mol 氯化氢。
+- 床温：向"下面的火温 − 200 K"每秒靠近 5%，再加反应热（床热容 40 kJ/K）。垫篝火（900 K）空载 700 K，满负荷约 740 K；垫炉子是 900 K，超出窗口。低于 650 K 气体原样穿过；高于 750 K 氯化铜每秒挥发 1%，转化率也按那个温度的平衡值降下去。
+- 出口：氯、没反应的氯化氢、余氧和氮沿气路走（水汽留在炉口）。总有三成上下的氯化氢穿过去，要用水洗塔收回。
+
+合成：耐火砖 7 + 气管 + 铁锭。测试：`LateChemRulesTest.deaconConversionIsLimitedByEquilibrium`、`deaconReactorNeedsItsCatalystAndItsWindow`，游戏测试 `deaconReactorMakesChlorineUpToEquilibrium`。贴图未画（`scripts/texture_requests/second_pass.md`），客户端未运行。
+
+**槽压随电流密度和电解液浓度变**（`process.CellVoltage`，接在 `CellBlockEntity.blockVolts` 和 `electrolyse` 上）。槽压 = 分解电压（含过电位）+ I × R，R = 极距 ÷（电导率 × 极板面积）；电导率 = 参考值 × min(1, 载流离子浓度 ÷ 参考浓度)，最低按 2%。014 电解表里的"实际槽压"现在是设计点的值：每槽 1000 A（最大档）、电解液够浓。
+
+| 槽 | 分解电压 V | 设计槽压 V | 极距 m | 极板 m² | 参考电导率 S/m | 载流离子（参考浓度 mol/L） |
+|---|---|---|---|---|---|---|
+| 铜精炼（每只小槽） | 0.05 | 0.3 | 0.030 | 2.0 | 60 | H₂SO₄ + CuSO₄（2） |
+| 电积锌 | 2.6 | 3.5 | 0.036 | 1.0 | 40 | ZnSO₄ + H₂SO₄（2） |
+| 电解水 | 1.6 | 2.0 | 0.024 | 1.0 | 60 | KOH + NaOH（5） |
+| 隔膜槽 | 2.3 | 3.5 | 0.030 | 1.0 | 25 | NaCl + NaOH（5） |
+| 汞阴极槽 | 3.2 | 4.2 | 0.025 | 1.0 | 25 | NaCl（5） |
+| 钠 | 3.4 | 7.0 | 0.090 | 0.1 | 250 | 熔盐，不看浓度 |
+| 镁 | 2.7 | 6.0 | 0.066 | 0.1 | 200 | 同上 |
+| 铝 | 1.7 | 4.2 | 0.055 | 0.1 | 220 | 同上；阳极效应仍是 30 V |
+
+后果：
+- **耗电**。槽组仍然从 110 V 母线取"110 V × 额定电流"，多余的电压耗在限流电阻上；槽压低了，同一条母线能多串几只槽，每 mol 产品的耗电 = n × 96.5 kJ × 槽压 就低。电解水：1000 A 时 2.0 V、一条母线 55 只；100 A 时 1.64 V、67 只，每 mol 省 18%，但慢十倍。铝槽 500 A 时 2.95 V，能串 37 只。槽组的电压按各槽的额定电流算。
+- **电解液要浓**。碱液只有参考浓度的一半，压降加倍；0.1 mol/L 的碱液在 1000 A 下每槽要 20 V 以上，六只就超过母线、整组不走电，降到 100 A 又能走。
+- **发热**。I²R 全部进电解液：设计点稳定在比环境高 40 K（容器自己每秒向环境回 3%）；电阻大几倍就烧到沸点，多出来的热把水蒸走（溶质留下，越烧越浓）。电流按额定档封顶计热（测试用一法拉第的电流跳时间，不算真实电流）。熔盐槽的保温规则（`potTemperature`）没有动。电镀槽仍是固定 2 V。
+
+`ElectricGameTests` 里三处写死旧槽压的断言（一块铜槽 6 V、电解水 2 V、三只锌槽 10.5 V，都是在 10～100 A 下测的）改成了新公式的值。测试：`LateChemRulesTest.cellVoltageIsTheTableValueAtTheDesignPoint`、`lowerCurrentDensityAndStrongerElectrolyteMeanLowerVoltage`、`theIrDropHeatsTheElectrolyte`，游戏测试 `cellVoltageFollowsCurrentDensityAndElectrolyteStrength`。
+
+**危险物的后果**（`process.LateHazards`，接线在 `latechem.HazardEvents`；都受游戏规则 `trtrGasHazards` 控制）。
+
+| 危险 | 规则 | 接线 |
+|---|---|---|
+| 氢 + 空气 | 密闭空间里氢的体积分数 = 氢 mol ÷（40 mol/格 × 格数）；4%～75% 之间遇明火爆炸。烧掉的氢受屋里的氧限制（2H₂ + O₂）；威力 2 + √mol ÷ 3（2～7）；屋里的活物另挨一下灼伤，下限处 6、化学计量比（29.6%）处 20 | 每秒看一遍 `Atmosphere` 记着的密闭空间（新扩展点 `Atmosphere.forEachPocket`）；明火用井巷模块的 `MineAtmosphere.flame`：标签 `trtr:open_flames` 里的方块（带 `lit` 的要点着），在空间里或贴着空间的都算。爆炸会毁方块 |
+| 钠遇水 | ≥ 0.01 mol 就炸，威力 1 + √mol（1～6，一罐 10 mol 约等于一块 TNT）；放出 mol ÷ 2 的氢 | 丢在地上的含钠物品（按成分）落进水里或淋到雨即炸；手持含钠物品右键盛着水的流体容器也炸，烧碱留在容器里。放出的氢进了密闭空间会接着引出上一条 |
+| 二氧化氮 | 头部浓度 ≥ 0.002 mol/格（约 50 ppm）每秒记"浓度 ÷ 0.002"份剂量（至多 5 份，口罩减半）；从这一轮的第一口起 6000 刻（六个游戏小时）后发作，每 2 秒结算 1 点、每份 0.05，直到结清；至多背 40 点 | 吸的时候只有一句"呛了一下"；发作时缓慢、挖掘疲劳。剂量记在玩家的持久数据里 |
+| 酸雾 | 吸收塔吸 SO₃ 时，淋液含硫酸的质量分数 w 决定成雾的比例 0.5 ×（1 − w ÷ 0.98）：清水 50%，65% 的室酸 17%，78% 的酸 10%，98% 的浓酸 0 | 写在 `process.Absorption.pass` 里：成雾的那部分留在尾气里从塔顶排走（散到露天就进污染账）。所以接触法要先灌浓酸再吸收、边吸边补水，直接用清水吸收只得一半 |
+
+受影响的原有断言：`SolutionsTest` 里清水吸收 SO₃ 的数（0.4 → 0.2）、`ChemWorksGameTests` 接触法的产酸下限（> 3 → > 2）、`IntegrationGameTests` 文明等级 7 那一步的下限（> 0.3 → > 0.15），都是淋清水的塔。测试：`LateChemRulesTest.hydrogenExplodesBetweenFourAndSeventyFivePercent`、`sodiumOnWaterIsAnExplosionAndHydrogen`、`nitrogenDioxideHurtsHoursLater`、`sulfurTrioxideWantsStrongAcidOrItGoesUpTheStackAsMist`，游戏测试 `hydrogenAndAirExplodeInAnEnclosedRoom`、`sodiumExplodesOnWater`、`nitrogenDioxideDamageComesHoursLater`、`sulfurTrioxideInWaterIsLostAsAcidMist`。
+
+M4e 没做的：碳化硅（阿奇逊炉）、过氧化氢（BaO₂ + H₂SO₄，缺过氧化钡的来路）、液态空气分馏；浮选回收贵金属；钠在背包里遇水（只管丢出去的和投进容器的）；玩家手持火把引爆氢气（只认方块明火）；居民吸入二氧化氮；酸雾对塔边的人的伤害。新方块只有 `deacon_reactor`，贴图未画；全部内容未经客户端运行。进度树节点后来接上了（见 docs/030"进度树"条）：迪肯炉出氯点 `acid/chlorine`，铅室、铂网中毒、Solvay、氨循环、漂白各有自己的节点；槽压和危险物本身没有对应节点，不接。

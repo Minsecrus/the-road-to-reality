@@ -530,7 +530,8 @@ public class ChemWorksGameTests {
         helper.assertTrue(com.trtr.process.AcidRules.inWindow(converter.temperature()),
                 "A campfire holds the window, at " + converter.temperature() + " K");
         double made = tower.solution().solutes().amountOf(com.trtr.chem.FluidSubstances.SULFURIC_ACID);
-        helper.assertTrue(made > 3, "In the window the tower collects vitriol, got " + made);
+        // The tower is sprayed with water here: about half of the trioxide goes through as acid mist (LateHazards.mistFraction).
+        helper.assertTrue(made > 2, "In the window the tower collects vitriol, got " + made);
         com.trtr.civ.Civilization.set(level.getServer(), com.trtr.process.CivLedger.SERVER, civBefore);
 
         // 太热：平衡掉头
@@ -721,7 +722,7 @@ public class ChemWorksGameTests {
         com.trtr.chemworks.CarbonatingTowerBlockEntity hot = helper.getBlockEntity(warmPos);
         hot.setLiquor(com.trtr.chem.Solution.of(500, com.trtr.chem.Mixture.of(330, com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE, 3)
                 .plus(com.trtr.chem.FluidSubstances.AMMONIA, 3), 330));
-        hot.acceptGas(com.trtr.chem.Mixture.of(330, TRTRSubstances.CARBON_DIOXIDE, 5));
+        hot.receiveGas(com.trtr.chem.Mixture.of(330, TRTRSubstances.CARBON_DIOXIDE, 5));
         run(hot, 3);
         helper.assertTrue(hot.sediment().isEmpty(), "Above 310 K nothing settles out");
 
@@ -820,7 +821,7 @@ public class ChemWorksGameTests {
         for (int i = 0; i < 60; i++) run(chamber, 1);
         helper.assertTrue(chamber.temperature() > com.trtr.process.SodaRules.BLEACH_MAX_K, "The chamber has warmed past 320 K");
         double powderBefore = chamber.powder();
-        chamber.acceptGas(com.trtr.chem.Mixture.of(293, com.trtr.chem.FluidSubstances.CHLORINE, 4));
+        chamber.receiveGas(com.trtr.chem.Mixture.of(293, com.trtr.chem.FluidSubstances.CHLORINE, 4));
         for (int i = 0; i < 8; i++) run(chamber, 1);
         near(helper, powderBefore, chamber.powder(), 1e-9, "Hot lime takes no chlorine");
         helper.assertTrue(com.trtr.fluid.Atmosphere.concentration(helper.getLevel(),

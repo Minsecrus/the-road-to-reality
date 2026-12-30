@@ -73,8 +73,12 @@ public final class HerderJob extends Profession {
         long grown = herd.stream().filter(animal -> !animal.isBaby()).count();
         long day = Settlements.day(level);
         if (grown < HERD && worker.jobData().getLong(FED) != day + 1) {
-            List<Animal> pair = herd.stream().filter(animal -> !animal.isBaby() && animal.canFallInLove()
-                    && animal.isFood(new ItemStack(Items.WHEAT))).limit(2).toList();
+            // Two of the same kind: a cow and a sheep both eat wheat, but nothing comes of feeding one of each.
+            List<Animal> ready = herd.stream().filter(animal -> !animal.isBaby() && animal.canFallInLove()
+                    && animal.isFood(new ItemStack(Items.WHEAT))).toList();
+            List<Animal> pair = ready.stream().map(Animal::getType).distinct()
+                    .map(type -> ready.stream().filter(animal -> animal.getType() == type).limit(2).toList())
+                    .filter(same -> same.size() == 2).findFirst().orElse(List.of());
             if (pair.size() == 2) {
                 if (worker.carried(FODDER) < 2) {
                     Task fodder = fetch(worker, level, FODDER, 2 - worker.carried(FODDER));

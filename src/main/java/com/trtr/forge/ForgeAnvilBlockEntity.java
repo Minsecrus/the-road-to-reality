@@ -139,6 +139,12 @@ public class ForgeAnvilBlockEntity extends BlockEntity {
         } else {
             ForgeHeat.Zone zone = Workpieces.zone(piece, now());
             blow = strike == Strike.FINISH ? finish(zone) : hit(zone, strike, level.getRandom());
+            if (blow.key().equals("folded") && folds(piece) >= ForgeComponents.MAX_FOLDS
+                    && Workpieces.family(piece) == com.trtr.chem.IronProperties.Family.STEEL
+                    && player instanceof net.minecraft.server.level.ServerPlayer smith) {
+                // 同一块钢折叠锻打了八次：进度树"百炼"
+                com.trtr.knowledge.Milestones.award(smith, com.trtr.knowledge.Milestones.HUNDRED_FOLDS);
+            }
         }
         Component message = Component.translatable("message.trtr.forge." + blow.key());
         if (!blow.landed()) {
@@ -242,6 +248,13 @@ public class ForgeAnvilBlockEntity extends BlockEntity {
         }
         Workpieces.setWorkHardening(piece, 0);
         Workpieces.setTreatment(piece, Treatment.NONE);
+        piece.set(ForgeComponents.FOLDS.get(), Math.min(ForgeComponents.MAX_FOLDS, folds(piece) + 1));
+    }
+
+    /** 这块料折叠锻打过几次。 */
+    public static int folds(ItemStack piece) {
+        Integer folds = piece.get(ForgeComponents.FOLDS.get());
+        return folds == null ? 0 : folds;
     }
 
     /** 铁坯的渣打到 2% 以下：切成熟铁条，每条 10 mol 金属；不足一条的零头成碎铁掉在砧旁。 */

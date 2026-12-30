@@ -327,7 +327,14 @@ public class GeologyGameTests {
         helper.assertTrue(oxide[0] >= 4 && oxide[1] <= 22, "Malachite zone 6-20: " + oxide[0] + ".." + oxide[1]);
         helper.assertTrue(supergene[0] >= 18 && supergene[1] <= 37, "Chalcocite zone 20-35: " + supergene[0] + ".." + supergene[1]);
         helper.assertTrue(primary[0] >= 33, "Chalcopyrite below 35: " + primary[0]);
-        helper.assertTrue(depth.size() <= 5 && stone > 20_000, "Only the vein's own blocks replace rock, the host stays: " + depth.keySet());
+        // 氧化带里含砷的地段是砷黝铜矿（docs/015；原来青铜模块的临时矿石特征已删）
+        int[] arsenical = depth.get(com.trtr.bronze.BronzeModule.TENNANTITE_ORE.get());
+        helper.assertTrue(arsenical == null || (arsenical[0] >= 4 && arsenical[1] <= 22), "Tennantite only in the oxide zone");
+        helper.assertTrue(deposit.type().zones().get(1).ores().stream().anyMatch(ore -> ore.block().equals("trtr:tennantite_ore"))
+                && deposit.type().zones().get(1).patch() == 7, "The oxide zone carries tennantite in stretches");
+        helper.assertTrue(helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE)
+                .getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("trtr", "tennantite")).isEmpty(), "The interim tennantite feature is gone");
+        helper.assertTrue(depth.size() <= 6 && stone > 20_000, "Only the vein's own blocks replace rock, the host stays: " + depth.keySet());
         helper.assertTrue(grades.size() == 3, "Poor, medium and rich ore all occur: " + grades);
         helper.assertTrue(grades.get(Ores.Grade.RICH) > 30 && grades.get(Ores.Grade.POOR) > 30, "Grade distribution " + grades);
         helper.assertTrue(floats >= 5, "Malachite float marks the vein at the surface, got " + floats);
@@ -400,7 +407,10 @@ public class GeologyGameTests {
             DepositType type = DepositLoader.type("trtr:" + name);
             helper.assertTrue(type != null && type.frequency() == expected, name + " frequency must be " + expected);
         });
-        helper.assertTrue(DepositLoader.types().size() == 31, "31 deposit types, got " + DepositLoader.types().size());
+        // 31 类天然矿床，加上只由出生点校正放置的石灰岩露头（孔雀石露头原来就在 31 类里）
+        helper.assertTrue(DepositLoader.types().size() == 32, "32 deposit types, got " + DepositLoader.types().size());
+        helper.assertTrue(DepositLoader.types().stream().filter(type -> type.frequency() <= 0).map(DepositType::id).sorted().toList()
+                .equals(List.of("trtr:spawn_copper_outcrop", "trtr:spawn_limestone_outcrop")), "Two types are placed only by the spawn correction");
         DepositType vein = DepositLoader.type("trtr:copper_vein");
         helper.assertTrue(vein.hosts().equals(List.of(RockType.ANDESITE, RockType.DIORITE)) && vein.zonesFromSurface()
                 && vein.zones().size() == 4 && vein.zones().get(1).from() == 6 && vein.zones().get(1).to() == 20
@@ -411,7 +421,7 @@ public class GeologyGameTests {
                 && "magnetite".equals(skarn.placerMineral()), "Skarn sits on a granite-limestone contact");
         helper.assertTrue("#c:is_swamp".equals(DepositLoader.type("trtr:bog_iron").biomes())
                 && DepositLoader.type("trtr:bog_iron").shape().followSurface(), "Bog iron is a swamp crust");
-        helper.assertTrue(DepositLoader.type("trtr:greisen_tin").minOriginDistance() == 700
+        helper.assertTrue(DepositLoader.type("trtr:greisen_tin").minOriginDistance() == 800
                 && DepositLoader.type("trtr:greisen_tin").placerRange() == 200, "Tin is far and sheds placer for 200 blocks");
         // 数据里引用的每个方块都存在
         for (DepositType type : DepositLoader.types()) {

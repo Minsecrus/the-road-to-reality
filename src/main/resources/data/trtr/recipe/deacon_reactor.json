@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRR",
+    "RGR",
+    "RIR"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:refractory_brick"
+    },
+    "G": {
+      "item": "trtr:gas_pipe"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "trtr:deacon_reactor",
+    "count": 1
+  }
+}

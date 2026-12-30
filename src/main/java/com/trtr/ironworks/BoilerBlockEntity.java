@@ -33,10 +33,14 @@ import net.minecraft.world.level.block.state.BlockState;
  * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
  * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
  */
-public class BoilerBlockEntity extends BlockEntity implements Device {
+public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort {
     private Boiler boiler;
     private boolean pressureGauge;
     private boolean waterGauge;
+    /** 给水泵（docs/014 自动给水）：浮子管开停，从挨着的水里抽。规则在 process.EngineGoverning。 */
+    private boolean feedPump;
+    private boolean pumping;
+    private double fedMb;
 
     public BoilerBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.BOILER_ENTITY.get(), pos, state);
@@ -53,6 +57,51 @@ public class BoilerBlockEntity extends BlockEntity implements Device {
 
     public boolean hasWaterGauge() {
         return waterGauge;
+    }
+
+    public boolean hasFeedPump() {
+        return feedPump;
+    }
+
+    /** 给水泵这会儿是不是开着。 */
+    public boolean pumping() {
+        return pumping;
+    }
+
+    /** 给水泵累计打进去的水，mB。 */
+    public double fedMb() {
+        return fedMb;
+    }
+
+    public boolean fitFeedPump() {
+        if (feedPump) return false;
+        feedPump = true;
+        setChanged();
+        return true;
+    }
+
+    /** 给水泵的一秒：浮子定开停，汽压够就从挨着的容器或水方块里抽水进锅。 */
+    private void feed() {
+        if (!feedPump) return;
+        pumping = com.trtr.process.EngineGoverning.pumping(pumping, boiler.waterFraction());
+        double wanted = com.trtr.process.EngineGoverning.feedWanted(boiler, pumping);
+        if (wanted <= 1e-6) return;
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+            if (level.getBlockEntity(worldPosition.relative(side)) instanceof com.trtr.fluid.VesselBlockEntity vessel
+                    && vessel.solution().waterMb() > 1e-6) {
+                Solution drawn = vessel.drain(wanted);
+                double taken = addWater(drawn);
+                boiler.bleed(taken * com.trtr.process.EngineGoverning.FEED_JOULES_PER_MB);
+                fedMb += taken;
+                return;
+            }
+        }
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+            if (level.getFluidState(worldPosition.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) {
+                fedMb += com.trtr.process.EngineGoverning.feed(boiler, wanted, false);
+                return;
+            }
+        }
     }
 
     private static boolean isSoda(Mixture mixture) {
@@ -76,9 +125,40 @@ public class BoilerBlockEntity extends BlockEntity implements Device {
         return taken;
     }
 
+    // —— 液口（docs/027 LiquidPort）：给水管。清水，或只溶着软化用的碱、洗垢用的盐酸的水；别的溶液（盐水、酸）不收 ——
+
+    private static boolean feedWater(Solution water) {
+        if (!water.suspended().isEmpty()) {
+            return false;
+        }
+        for (var substance : water.solutes().components()) {
+            String id = substance.id();
+            if (!id.equals("sodium_carbonate") && !id.equals("potassium_carbonate") && !id.equals("hydrochloric_acid")) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public double freeMb() {
+        return Math.max(0, SteamRules.WATER_CAPACITY_MB - boiler.waterMb());
+    }
+
+    @Override
+    public double fill(Solution incoming) {
+        double free = freeMb();
+        if (incoming.waterMb() <= 1e-6 || free <= 1e-6 || !feedWater(incoming)) {
+            return 0;
+        }
+        Solution part = incoming.waterMb() <= free ? incoming : incoming.scaled(free / incoming.waterMb());
+        return part.volumeMb() * addWater(part) / part.waterMb();
+    }
+
     @Override
     public void stepSecond() {
         if (level == null) return;
+        feed();
         SteamRules.Failure failure = boiler.step();
         DeviceBlock.setLit(level, worldPosition, boiler.lit());
         setChanged();
@@ -101,6 +181,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device {
         return FurnaceBlockEntity.fuelOf(held) != null || FirewoodStackBlock.isTorch(held) || held.is(Items.WATER_BUCKET)
                 || FluidItems.capacity(held) > 0 || held.is(IronworksModule.SAFETY_VALVE.get())
                 || held.is(IronworksModule.PRESSURE_GAUGE.get()) || held.is(IronworksModule.WATER_GAUGE.get())
+                || held.is(IronworksModule.BOILER_FEED_PUMP.get())
                 || isSoda(Compositions.of(held));
     }
 
@@ -117,11 +198,19 @@ public class BoilerBlockEntity extends BlockEntity implements Device {
                 pressureGauge = true;
                 held.consume(1, player);
             }
+        } else if (held.is(IronworksModule.BOILER_FEED_PUMP.get())) {
+            if (fitFeedPump()) {
+                held.consume(1, player);
+            }
         } else if (held.is(IronworksModule.WATER_GAUGE.get())) {
             if (!waterGauge) {
                 waterGauge = true;
                 held.consume(1, player);
             }
+        } else if (fuel != null && !boiler.lit() && FurnaceFuel.kindlingK(fuel) > 0) {
+            // anthracite will not take from a torch: it goes on a fire that is already burning
+            player.displayClientMessage(Component.translatable("message.trtr.boiler.needs_fire"), true);
+            return;
         } else if (fuel != null) {
             boiler.addFuel(IronworksFuels.joules(fuel));
             held.consume(1, player);
@@ -157,6 +246,14 @@ public class BoilerBlockEntity extends BlockEntity implements Device {
     }
 
     public Component status() {
+        if (feedPump) {
+            return Component.empty().append(plainStatus()).append(" · ").append(Component.translatable(
+                    pumping ? "message.trtr.boiler.feed_on" : "message.trtr.boiler.feed_off"));
+        }
+        return plainStatus();
+    }
+
+    private Component plainStatus() {
         return Component.translatable("message.trtr.boiler.status",
                 Component.translatable(boiler.lit() ? "message.trtr.boiler.fired" : "message.trtr.boiler.cold"),
                 String.format(Locale.ROOT, "%.0f", boiler.fuelJoules() / 1e6),
@@ -172,6 +269,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device {
         if (boiler.safetyValve()) drop(new ItemStack(IronworksModule.SAFETY_VALVE.get()));
         if (pressureGauge) drop(new ItemStack(IronworksModule.PRESSURE_GAUGE.get()));
         if (waterGauge) drop(new ItemStack(IronworksModule.WATER_GAUGE.get()));
+        if (feedPump) drop(new ItemStack(IronworksModule.BOILER_FEED_PUMP.get()));
     }
 
     private void drop(ItemStack stack) {
@@ -192,6 +290,8 @@ public class BoilerBlockEntity extends BlockEntity implements Device {
         tag.putInt("dry", boiler.drySeconds());
         tag.putBoolean("pressure_gauge", pressureGauge);
         tag.putBoolean("water_gauge", waterGauge);
+        tag.putBoolean("feed_pump", feedPump);
+        tag.putBoolean("pumping", pumping);
     }
 
     @Override
@@ -203,6 +303,8 @@ public class BoilerBlockEntity extends BlockEntity implements Device {
                 tag.getBoolean("fired"), tag.getInt("dry"));
         pressureGauge = tag.getBoolean("pressure_gauge");
         waterGauge = tag.getBoolean("water_gauge");
+        feedPump = tag.getBoolean("feed_pump");
+        pumping = tag.getBoolean("pumping");
     }
 
     /** 状态变了就把外观属性对上（docs/033）；只在档位变化时写方块。 */

@@ -94,7 +94,9 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
     @Override
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
         double joules = delivered(result, offered);
-        if (joules > 0.01) {
+        // 铅酸电池不是发电机（offered 恒为 0）：它"可逆"的证据是结算真的从储存里放了电。
+        boolean proves = kind() == Kind.LEAD_ACID ? filled && stored > 0 && result.battery() > 0.01 : joules > 0.01;
+        if (proves) {
             com.trtr.integration.ProgressLinks.near(level, worldPosition, switch (kind()) {
                 case PILE -> "electric/frog_leg";
                 case DANIELL -> "electric/steady_current";

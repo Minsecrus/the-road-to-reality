@@ -26,10 +26,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * CaF2 + H2SO4 → CaSO4 + 2HF，每秒至多 1 mol 萤石，氟化氢从出口那一面出去（接铅衬洗涤塔用水吸收）。
  * 有酸时料温停在 500 K，铅不会化。铅怕 78% 以上的浓硫酸，酸太浓甑会蚀穿。
  */
-public class LeadRetortBlockEntity extends SynthesisBlockEntity {
+public class LeadRetortBlockEntity extends SynthesisBlockEntity implements com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device {
     public static final double CAPACITY_MB = 1000;
     public static final double CHARGE_MAX_K = 500;
     public static final double FLUORITE_MOL_PER_SECOND = 1;
+    /** 漏斗往里添萤石，甑底的固体存到这么多 mol 为止。 */
+    public static final double SOLIDS_PORT_MOL = 40;
 
     private Solution solution = Solution.EMPTY;
     private Mixture solids = Mixture.empty(Heat.AMBIENT_K);
@@ -68,6 +70,25 @@ public class LeadRetortBlockEntity extends SynthesisBlockEntity {
         solution = solution.plus(volume <= free ? incoming : incoming.portion(free)).atTemperature(temperature);
         setChanged();
         return Math.min(volume, free);
+    }
+
+    /** 液口（docs/027 LiquidPort）：只进酸，不往管道里出液（残酸用容器舀）。 */
+    @Override
+    public double freeMb() {
+        return integrity <= 0 ? 0 : Math.max(0, CAPACITY_MB - solution.volumeMb());
+    }
+
+    /** 漏斗口：含萤石的固体料。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        Mixture added = solidsOf(one);
+        if (!added.contains(SynthesisSubstances.FLUORITE) || solids.totalMoles() + added.totalMoles() > SOLIDS_PORT_MOL + 1e-9) {
+            return false;
+        }
+        if (!simulate) {
+            addSolids(added);
+        }
+        return true;
     }
 
     public Solution drain(double milliBuckets) {

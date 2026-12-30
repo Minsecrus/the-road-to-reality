@@ -48,10 +48,15 @@
       "from": 6,
       "ores": [
         {
-          "block": "trtr:malachite_ore"
+          "block": "trtr:malachite_ore",
+          "weight": 5
+        },
+        {
+          "block": "trtr:tennantite_ore"
         }
       ],
-      "to": 20
+      "to": 20,
+      "patch": 7
     },
     {
       "name": "supergene",

@@ -41,6 +41,11 @@ public final class GeologyWorld {
     public static final TagKey<Block> DEPOSIT_REPLACEABLE = TagKey.create(Registries.BLOCK,
             ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "deposit_replaceable"));
 
+    /** 埋在地下的土、沙砾、黏土团块：离地面 {@link #BURIED_DEPTH} 格以下时任何矿体都可以替换。 */
+    public static final TagKey<Block> DEPOSIT_REPLACEABLE_BURIED = TagKey.create(Registries.BLOCK,
+            ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "deposit_replaceable_buried"));
+    public static final int BURIED_DEPTH = 6;
+
     private static final Map<ResourceKey<Level>, GeologyWorld> STATES = new ConcurrentHashMap<>();
     /** 各维度的保底矿床记录；在服务端主线程从存档读入，生成线程只读。 */
     private static final Map<ResourceKey<Level>, List<GeologyData.Forced>> FORCED = new ConcurrentHashMap<>();
@@ -143,6 +148,14 @@ public final class GeologyWorld {
         }
         BlockState[] states = oreStates.computeIfAbsent(block, GeologyWorld::resolveOre).orElse(null);
         return states == null ? null : states[grade.ordinal()];
+    }
+
+    /**
+     * 同 {@link #canReplace(BlockState, DepositType)}，另外：这一格在地面以下 depth 格（地表第一格实心方块是 0），
+     * 够深时原版撒在岩石里的土、沙砾、黏土团块也算围岩——那不是表土，只是矿体里的窟窿。
+     */
+    public boolean canReplace(BlockState state, DepositType type, int depth) {
+        return canReplace(state, type) || (depth >= BURIED_DEPTH && state.is(DEPOSIT_REPLACEABLE_BURIED));
     }
 
     public boolean canReplace(BlockState state, DepositType type) {

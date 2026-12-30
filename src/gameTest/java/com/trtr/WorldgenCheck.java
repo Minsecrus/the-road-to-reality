@@ -25,6 +25,7 @@ import com.mojang.logging.LogUtils;
 import com.trtr.geology.GeologyData;
 import com.trtr.geology.GeologyWorld;
 import com.trtr.geology.SpawnCorrection;
+import com.trtr.process.geo.DepositField;
 import com.trtr.process.geo.DepositInstance;
 import com.trtr.process.geo.DepositType;
 import com.trtr.process.geo.Lithology;
@@ -75,6 +76,8 @@ public final class WorldgenCheck {
     private static final int CENSUS_RADIUS = Integer.getInteger("trtr.worldgenCheck.census", 4000);
     private static final int TIMEOUT_MINUTES = Integer.getInteger("trtr.worldgenCheck.timeoutMinutes", 45);
     private static final int PROBE_HALF = 40;
+    /** 普查里每类矿床的实得个数对 015 名义值的容差（另加 ±3σ），以及全部类型合计的容差。 */
+    private static final double CENSUS_FLOOR = 0.6, CENSUS_CEILING = 1.4, TOTAL_FLOOR = 0.8, TOTAL_CEILING = 1.2;
     private static final int COPPER_VEINS = 5;
     private static final int ROWS_PER_BATCH = 4;
     private static final TicketType<ChunkPos> TICKET = TicketType.create("trtr_worldgen_check", Comparator.comparingLong(ChunkPos::toLong));
@@ -643,7 +646,7 @@ public final class WorldgenCheck {
                                     dep.unAir++;
                                 } else if (!state.getFluidState().isEmpty() && !state.blocksMotion()) {
                                     dep.unFluid++;
-                                } else if (world.canReplace(state, type)) {
+                                } else if (world.canReplace(state, type, surface - 1 - y)) {
                                     dep.unReplaceable++;
                                 } else {
                                     dep.unOther++;
@@ -1085,7 +1088,7 @@ public final class WorldgenCheck {
             md.append("## Deposits\n\n");
             md.append("Counts. `area` is the generated main area (").append(f(areaKm2)).append(" km2); `census` asks the deposit field (real terrain and biomes, no chunk generation) for every centre within ")
                     .append(CENSUS_RADIUS).append(" blocks of spawn.\n\n");
-            md.append("| type | restriction | docs/015 per km2 | area: expected centres | area: centres | area: intersecting | census: expected | census: found | found / expected |\n|---|---|---|---|---|---|---|---|---|\n");
+            md.append("| type | restriction | docs/015 per km2 | area: expected centres (for the hosts and biomes present) | area: centres | area: intersecting | census: expected | census: found | found / expected |\n|---|---|---|---|---|---|---|---|---|\n");
             Map<DepositType, Integer> centres = new HashMap<>();
             Map<DepositType, Integer> intersecting = new HashMap<>();
             for (DepositInstance deposit : world.field().intersecting(minX, minZ, maxX, maxZ)) {
@@ -1103,11 +1106,12 @@ public final class WorldgenCheck {
             for (DepositType type : types) {
                 if (type.frequency() <= 0) continue;
                 // 有效面积：扣掉离原点太近的部分
+                // 主区域只有 1 km²，矿床又集中在自己的围岩和群系里：期望个数按主区域里实际合条件的面积算
                 long inArea = 0, allArea = 0, inCircle = 0;
                 for (int x = minX + 8; x <= maxX; x += 16) {
                     for (int z = minZ + 8; z <= maxZ; z += 16) {
                         allArea++;
-                        if (Math.hypot(x, z) >= type.minOriginDistance()) inArea++;
+                        if (Math.hypot(x, z) >= type.minOriginDistance() && world.field().suits(type, x, z)) inArea++;
                     }
                 }
                 for (int x = -CENSUS_RADIUS; x <= CENSUS_RADIUS; x += 32) {
@@ -1115,7 +1119,7 @@ public final class WorldgenCheck {
                         if (x * x + z * z <= CENSUS_RADIUS * CENSUS_RADIUS && Math.hypot(spawn.getX() + x, spawn.getZ() + z) >= type.minOriginDistance()) inCircle++;
                     }
                 }
-                double expectedArea = type.frequency() * areaKm2 * inArea / allArea;
+                double expectedArea = world.field().candidateDensity(type) * areaKm2 * inArea / allArea;
                 double expectedCensus = type.frequency() * inCircle * 32.0 * 32.0 / 1e6;
                 int found = world.field().within(type, spawn.getX(), spawn.getZ(), CENSUS_RADIUS).size();
                 int centreCount = centres.getOrDefault(type, 0);
@@ -1139,23 +1143,30 @@ public final class WorldgenCheck {
                 one.addProperty("census_found", found);
                 typeJson.add(type.id(), one);
                 String label = type.id() + " " + found + "/" + f(expectedCensus) + (type.biomes() != null ? " (biome-bound)" : "");
-                // 允许的下限：不限围岩的类型应接近名义值；限围岩的至少两成；限群系的只要出现过
-                double floor = type.biomes() != null ? 0.05 : type.hosts().isEmpty() && type.nearRocks().isEmpty() ? 0.9 : 0.2;
+                // 网格按候选点的通过率加密过（DepositField），实得频率应在名义值上下：0.6～1.4 倍，±3σ。
+                // 通过率低于 1/MAX_BOOST 的类型（很少见的群系）加密到头也不够，下限按比例放低。
+                double share = world.field().acceptance(type);
+                double floor = CENSUS_FLOOR * Math.min(1, share * DepositField.MAX_BOOST);
+                one.addProperty("acceptance", share);
+                one.addProperty("candidate_density", world.field().candidateDensity(type));
                 if (found < floor * expectedCensus - 3 * Math.sqrt(floor * expectedCensus)) lowTypes.add(label);
-                if (found > expectedCensus + 3 * Math.sqrt(expectedCensus) + 1) highTypes.add(label);
-                if (centreCount > expectedArea + 3 * Math.sqrt(expectedArea) + 1) areaOutliers.add(type.id() + " " + centreCount + " vs " + f(expectedArea));
+                if (found > CENSUS_CEILING * expectedCensus + 3 * Math.sqrt(CENSUS_CEILING * expectedCensus) + 1) highTypes.add(label);
+                if (centreCount > CENSUS_CEILING * expectedArea + 3 * Math.sqrt(CENSUS_CEILING * expectedArea) + 1) areaOutliers.add(type.id() + " " + centreCount + " vs " + f(expectedArea));
             }
             out.add("types", typeJson);
             md.append("| total | | | ").append(f(totalExpected)).append(" | ").append(totalCentres).append(" | | ").append(f(censusExpectedTotal))
                     .append(" | ").append(censusFoundTotal).append(" | ").append(f(censusFoundTotal / censusExpectedTotal)).append(" |\n\n");
-            check("deposit count in the generated area", areaOutliers.isEmpty() && totalCentres <= totalExpected + 3 * Math.sqrt(totalExpected) + 1
-                            && totalCentres >= 0.4 * totalExpected - 3 * Math.sqrt(0.4 * totalExpected),
-                    totalCentres + " centres in " + f(areaKm2) + " km2, docs/015 frequencies give " + f(totalExpected)
-                            + " (tolerance: 0.4x to 1x of nominal, +-3 sigma Poisson); per-type outliers: " + areaOutliers);
-            check("deposit frequency in the census", lowTypes.isEmpty() && highTypes.isEmpty(),
-                    censusFoundTotal + " deposits within " + CENSUS_RADIUS + " blocks, " + f(censusFoundTotal / censusExpectedTotal) + " of the docs/015 nominal " + f(censusExpectedTotal)
-                            + "; tolerance per type: at most the nominal frequency, at least 0.9x without restriction, 0.2x when bound to host rocks, 0.05x when bound to biomes, +-3 sigma Poisson; below: "
-                            + lowTypes + "; above: " + highTypes);
+            check("deposit count in the generated area", areaOutliers.isEmpty()
+                            && totalCentres <= CENSUS_CEILING * totalExpected + 3 * Math.sqrt(CENSUS_CEILING * totalExpected) + 1
+                            && totalCentres >= CENSUS_FLOOR * totalExpected - 3 * Math.sqrt(CENSUS_FLOOR * totalExpected),
+                    totalCentres + " centres in " + f(areaKm2) + " km2; the docs/015 frequencies, spread over the host rocks and biomes actually present in this area, give " + f(totalExpected)
+                            + " (tolerance: " + CENSUS_FLOOR + "x to " + CENSUS_CEILING + "x of nominal, +-3 sigma Poisson); per-type outliers: " + areaOutliers);
+            double totalRatio = censusFoundTotal / censusExpectedTotal;
+            check("deposit frequency in the census", lowTypes.isEmpty() && highTypes.isEmpty() && totalRatio >= TOTAL_FLOOR && totalRatio <= TOTAL_CEILING,
+                    censusFoundTotal + " deposits within " + CENSUS_RADIUS + " blocks, " + f(totalRatio) + " of the docs/015 nominal " + f(censusExpectedTotal)
+                            + " (total must be " + TOTAL_FLOOR + "x to " + TOTAL_CEILING + "x); tolerance per type: " + CENSUS_FLOOR + "x to " + CENSUS_CEILING
+                            + "x of the nominal frequency, +-3 sigma Poisson; the floor is lowered in proportion for types whose host or biome covers less than 1/"
+                            + (int) DepositField.MAX_BOOST + " of the world; below: " + lowTypes + "; above: " + highTypes);
             reportDistances(md, out);
             // 落地
             md.append("Materialisation of every deposit touched by the scan (main area and probes). `expected` = cells the deposit function assigns to ore inside the scanned chunks; "
@@ -1223,6 +1234,7 @@ public final class WorldgenCheck {
             check("ore bodies are written into the world", allSolid > 0 && allPlaced >= 0.9 * allSolid && allReplaceable <= 0.01 * allSolid,
                     allPlaced + " of " + allSolid + " solid cells hold the deposit's ore (" + pct(allPlaced, allSolid) + ", need >= 90%); "
                             + allReplaceable + " replaceable cells left empty (allowed 1%); " + (allExpected - allSolid) + " cells fall in caves or water");
+            check("no deposit is eaten by another", overlapped.isEmpty(), "deposits that lost over 30% of their cells to an overlapping deposit: " + overlapped);
             check("every deposit materialises", notMaterialised.isEmpty(), "deposits with >= 50 expected cells and under half of the solid cells (not counting cells taken by another deposit) placed: "
                     + notMaterialised + "; deposits that lost over 30% of their cells to an overlapping deposit: " + overlapped);
             List<String> neverSeen = new ArrayList<>();
@@ -1237,7 +1249,8 @@ public final class WorldgenCheck {
             md.append("Vertical zoning of the copper veins (depth below the local surface, blocks):\n\n");
             md.append("| vein | columns | gossan n / depth | malachite n / depth | chalcocite n / depth | chalcopyrite+pyrite n / depth | ore cells that are the top block of their column | order violations | depth-range violations |\n|---|---|---|---|---|---|---|---|---|\n");
             List<String> buried = new ArrayList<>();
-            int veins = 0;
+            int veins = 0, arsenicalVeins = 0;
+            long tennantite = 0, malachite = 0;
             long orderViolations = 0, rangeViolations = 0;
             List<String> incomplete = new ArrayList<>();
             for (Dep dep : deps.values()) {
@@ -1248,6 +1261,10 @@ public final class WorldgenCheck {
                 }
                 if (!type.id().equals("trtr:copper_vein") || dep.placed == 0) continue;
                 veins++;
+                long arsenical = dep.blocks.getOrDefault("trtr:tennantite_ore", new long[1])[0];
+                tennantite += arsenical;
+                malachite += dep.blocks.getOrDefault("trtr:malachite_ore", new long[1])[0];
+                if (arsenical > 0) arsenicalVeins++;
                 md.append("| ").append(dep.key()).append(" | ").append(dep.columns);
                 for (int zone = 0; zone < 4; zone++) {
                     md.append(" | ").append(dep.zoneCount[zone]);
@@ -1265,6 +1282,11 @@ public final class WorldgenCheck {
                 check("copper veins are zoned gossan > malachite > chalcocite > chalcopyrite", orderViolations == 0 && incomplete.isEmpty(),
                         veins + " veins; " + orderViolations + " columns out of order (all surface-zoned deposits); zones missing: " + incomplete
                                 + "; " + rangeViolations + " blocks more than 2 outside their zone's depth range");
+                out.addProperty("tennantite_blocks", tennantite);
+                out.addProperty("veins_with_tennantite", arsenicalVeins);
+                check("arsenical stretches of the oxide zone carry tennantite", tennantite > 0 && tennantite < 0.5 * malachite,
+                        tennantite + " tennantite against " + malachite + " malachite blocks in " + veins + " veins (" + pct(tennantite, tennantite + malachite)
+                                + " of the oxide zone, design 1 in 6); veins with any: " + arsenicalVeins);
                 check("the gossan cap of copper veins reaches the surface", buried.isEmpty(), "veins whose cap never is the top block of its column: " + buried);
             }
             // 品位
@@ -1443,6 +1465,38 @@ public final class WorldgenCheck {
             }
             md.append('\n');
             out.add("nearest", distances);
+            // 开局要用的几样：015 "分布与距离"的上限是硬条件（出生点校正保证）
+            GeologyData data = GeologyData.get(level);
+            double bog = (Double) rows[0][2], tin = (Double) rows[3][2], coal = (Double) rows[6][2];
+            BlockPos bogPos = data.bogIron(), limePos = data.limestone();
+            int bogBlocks = bogPos == null ? 0 : countNear(bogPos, 18, 6, "trtr:bog_iron");
+            int limeBlocks = limePos == null ? 0 : countNear(limePos, 6, 10, "trtr:limestone");
+            double limeDistance = limePos == null ? Double.MAX_VALUE : Math.hypot(limePos.getX() - spawn.getX(), limePos.getZ() - spawn.getZ());
+            out.addProperty("bog_iron_blocks_at_recorded", bogBlocks);
+            out.addProperty("limestone_near_surface_distance", limeDistance == Double.MAX_VALUE ? -1 : Math.round(limeDistance));
+            out.addProperty("limestone_blocks_at_recorded", limeBlocks);
+            check("bog iron within 150 blocks of spawn", bog < SpawnCorrection.NEAR && bogBlocks > 0,
+                    "nearest bog iron deposit " + Math.round(bog) + " blocks; recorded " + bogPos + " with " + bogBlocks + " bog iron blocks in the world around it");
+            check("limestone within 500 blocks of spawn", limeDistance <= SpawnCorrection.LIMESTONE_MAX && limeBlocks > 0,
+                    "limestone near the surface recorded at " + limePos + ", " + Math.round(limeDistance) + " blocks from spawn, " + limeBlocks
+                            + " limestone blocks within 10 of the surface there; nearest limestone-dominated province on land " + (limestone == Double.MAX_VALUE ? "none within 4000" : Math.round(limestone) + " blocks"));
+            check("tin lode (source of placer tin) within 1500 blocks of spawn", tin <= SpawnCorrection.FAR_MAX, Math.round(tin) + " blocks; recorded " + data.tin());
+            check("bituminous coalfield (coal on fireclay) within 1500 blocks of spawn", coal <= SpawnCorrection.FAR_MAX, Math.round(coal) + " blocks; recorded " + data.coal());
+        }
+
+        /** 世界里 pos 周围水平 half 格、地面上下 depth 格内某种方块的个数（会加载那几个区块）。 */
+        int countNear(BlockPos pos, int half, int depth, String blockId) {
+            int count = 0;
+            BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+            for (int x = pos.getX() - half; x <= pos.getX() + half; x++) {
+                for (int z = pos.getZ() - half; z <= pos.getZ() + half; z++) {
+                    int top = level.getChunk(x >> 4, z >> 4).getHeight(Heightmap.Types.OCEAN_FLOOR, x & 15, z & 15);
+                    for (int y = top; y >= top - depth; y--) {
+                        if (norm(kind(level.getBlockState(probe.set(x, y, z))).id).equals(blockId)) count++;
+                    }
+                }
+            }
+            return count;
         }
 
         static String top(Map<String, long[]> map, int limit) {
@@ -1516,6 +1570,8 @@ public final class WorldgenCheck {
                     "nearest exposed malachite " + (main.nearestExposedMalachitePos == null ? "none in the area" : f(main.nearestExposedMalachite) + " blocks, at " + main.nearestExposedMalachitePos.toShortString())
                             + "; nearest at any depth " + (main.nearestMalachitePos == null ? "none" : f(main.nearestMalachite) + " blocks")
                             + "; " + main.exposedMalachiteNear + " exposed blocks within 400; recorded outcrop " + data.outcrop());
+            check("clay under water within 150 blocks of spawn", main.nearestClay <= SpawnCorrection.NEAR,
+                    "nearest " + (main.nearestClayPos == null ? "none" : f(main.nearestClay) + " blocks") + "; recorded " + data.nearClay());
             check("clay under water within 400 blocks of spawn", main.nearestClay <= SpawnCorrection.RADIUS,
                     "nearest " + (main.nearestClayPos == null ? "none" : f(main.nearestClay) + " blocks, at " + main.nearestClayPos.toShortString())
                             + "; " + main.wetClayNear + " blocks within 400; recorded " + data.clay());

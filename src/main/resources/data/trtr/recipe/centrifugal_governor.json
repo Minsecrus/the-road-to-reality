@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I I",
+    " T ",
+    " R "
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "T": {
+      "item": "trtr:turned_bushing"
+    },
+    "R": {
+      "item": "trtr:rope"
+    }
+  },
+  "result": {
+    "id": "trtr:centrifugal_governor",
+    "count": 1
+  }
+}

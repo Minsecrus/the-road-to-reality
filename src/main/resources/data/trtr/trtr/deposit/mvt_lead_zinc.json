@@ -4,6 +4,7 @@
     "limestone",
     "dolomite"
   ],
+  "min_origin_distance": 500,
   "shape": {
     "type": "lens",
     "radius": [

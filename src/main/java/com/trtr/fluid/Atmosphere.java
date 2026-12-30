@@ -126,13 +126,27 @@ public final class Atmosphere {
 
     /** 同上，一次放出一份混合气体。 */
     public static void release(ServerLevel level, BlockPos pos, Mixture gas) {
+        conduct(level, pos, gas, false);
+    }
+
+    /**
+     * 存着气的设备（储气柜）往气路里送气：管路的末端贴着收气的设备（{@link GasReceiver}、储气柜）时，
+     * 这是一条封闭的管线——对方收不下的退回来（返回值），不放空。末端敞着，或者根本没有气路，
+     * 就和 {@link #release} 一样全部放出去，返回空混合物。
+     */
+    public static Mixture offer(ServerLevel level, BlockPos pos, Mixture gas) {
+        return conduct(level, pos, gas, true);
+    }
+
+    private static Mixture conduct(ServerLevel level, BlockPos pos, Mixture gas, boolean keepIfPlumbed) {
+        Mixture none = Mixture.empty(Heat.AMBIENT_K);
         if (gas.isEmpty()) {
-            return;
+            return none;
         }
         BlockPos start = conduitNear(level, pos);
         if (start == null) {
             emit(level, exitOf(level, pos), gas, 0);
-            return;
+            return none;
         }
         Set<BlockPos> visited = new HashSet<>();
         visited.add(pos.immutable());
@@ -140,7 +154,9 @@ public final class Atmosphere {
         BlockPos current = start;
         Mixture rest = gas;
         int chimney = 0;
+        boolean plumbed = false;
         for (int i = 0; i < MAX_CONDUIT; i++) {
+            plumbed = false;
             BlockState state = level.getBlockState(current);
             boolean inChimney = state.is(CHIMNEY);
             if (inChimney) {
@@ -157,27 +173,22 @@ public final class Atmosphere {
                     BlockEntity entity = level.getBlockEntity(side);
                     if (entity instanceof VesselBlockEntity vessel && vessel.kind().role() == VesselKind.Role.TOWER) {
                         vessel.acceptGas(rest);
-                        return;
+                        return none;
                     }
                     if (entity instanceof GasHolderBlockEntity holder && !holder.isDischarging()) {
                         visited.add(side);
+                        plumbed = true;
                         rest = holder.accept(rest);
                         if (rest.isEmpty()) {
-                            return;
+                            return none;
                         }
                     }
                     if (entity instanceof GasReceiver receiver) {
                         visited.add(side);
+                        plumbed = true;
                         rest = receiver.receiveGas(rest);
                         if (rest.isEmpty()) {
-                            return;
-                        }
-                    }
-                    if (entity instanceof GasAcceptor acceptor) {
-                        visited.add(side);
-                        rest = acceptor.acceptGas(rest);
-                        if (rest.isEmpty()) {
-                            return;
+                            return none;
                         }
                     }
                 }
@@ -201,7 +212,11 @@ public final class Atmosphere {
             visited.add(next);
             current = next;
         }
+        if (keepIfPlumbed && plumbed) {
+            return rest;
+        }
         emit(level, level.getBlockState(current).is(CHIMNEY) ? current.above() : exitOf(level, current), rest, chimney);
+        return none;
     }
 
     private static boolean isDuct(BlockState state) {
@@ -419,7 +434,11 @@ public final class Atmosphere {
             }
             worst = Math.max(worst, severity);
             switch (hazard) {
-                case CARBON_MONOXIDE -> victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, true, false));
+                case CARBON_MONOXIDE -> {
+                    victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, true, false));
+                    // 进度树"看不见的气体"：没有提示，只有眼前发暗
+                    if (player != null) com.trtr.knowledge.Milestones.award(player, com.trtr.knowledge.Milestones.INVISIBLE_GAS);
+                }
                 case SULFUR_DIOXIDE -> {
                     level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
                     if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_sulfur_dioxide"), true);
@@ -434,14 +453,6 @@ public final class Atmosphere {
             }
         }
         return worst;
-    }
-
-    /**
-     * 扩展点（chemworks 模块）：贴着气路、愿意收气的设备（铅室、转化器、碳化塔、漂白粉室）。
-     * 方块实体实现它；{@link #release} 沿气路走到旁边时把气体交过去，返回没收下的部分继续走。
-     */
-    public interface GasAcceptor {
-        Mixture acceptGas(Mixture gas);
     }
 
     // —— 扩展点（井巷模块）：有开口的井下空间由别的模块记账，这里只转交 ——
@@ -509,6 +520,23 @@ public final class Atmosphere {
     public static boolean hasGas(ServerLevel level) {
         Air air = AIR.get(level);
         return air != null && !(air.pockets.isEmpty() && air.plumes.isEmpty());
+    }
+
+    /** 扩展点（危险物）：看一遍这个世界里存着气体的密闭空间。cells 是空间的全部空格（只读），gas 是里面的气体。 */
+    @FunctionalInterface
+    public interface PocketVisitor {
+        void visit(BlockPos seed, it.unimi.dsi.fastutil.longs.LongSet cells, Mixture gas);
+    }
+
+    /** 对每个存着气体的密闭空间调用一次 visitor；visitor 里可以用 {@link #take} 取走气体。 */
+    public static void forEachPocket(ServerLevel level, PocketVisitor visitor) {
+        Air air = AIR.get(level);
+        if (air == null) {
+            return;
+        }
+        for (Pocket pocket : List.copyOf(air.pockets)) {
+            visitor.visit(pocket.seed, it.unimi.dsi.fastutil.longs.LongSets.unmodifiable(pocket.cells), pocket.gas);
+        }
     }
 
     private Atmosphere() {}

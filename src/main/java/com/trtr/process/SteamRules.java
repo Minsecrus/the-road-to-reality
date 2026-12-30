@@ -302,6 +302,13 @@ public final class SteamRules {
             return taken / wanted;
         }
 
+        /** 不经蒸汽机直接用掉一些汽（给水泵）。返回用掉的量，J。 */
+        public double bleed(double joules) {
+            double taken = Math.max(0, Math.min(joules, steamJoules));
+            steamJoules -= taken;
+            return taken;
+        }
+
         /** 爆炸威力（原版爆炸半径）：随压力和水量。 */
         public float explosionPower() {
             return (float) Math.min(8, 2 + gaugeAtm() / 3 + waterMb / WATER_CAPACITY_MB * 2);

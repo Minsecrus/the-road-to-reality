@@ -1,10 +1,11 @@
 """Cross-module data: tags, texts and recipes that tie one module's items into another module's rules."""
-from trtr_gen import lang, shapeless, tag, unlock
+from trtr_gen import lang, shapeless, tag, unlock, write
 
 # Some thirty machine recipes (power, dressing, fluids, electric) ask for minecraft:iron_ingot, but the iron line ends in
 # trtr:wrought_iron_bar (bloomery, forge, converter) and vanilla smelting is off: a bar trims to an ingot, 10 mol each.
 # There is no way back from ingot to bar, so nothing can be laundered through it.
-shapeless('iron_ingot_from_wrought_iron_bar', ['wrought_iron_bar'], output='minecraft:iron_ingot')
+# The ingot keeps the bar's composition (latechem.IngotTrimRecipe), so trimming launders neither phosphorus nor slag.
+write('data/trtr/recipe/iron_ingot_from_wrought_iron_bar.json', {'type': 'trtr:ingot_trim', 'category': 'misc'})
 unlock('iron_ingot_from_wrought_iron_bar', 'wrought_iron_bar')
 
 lang({

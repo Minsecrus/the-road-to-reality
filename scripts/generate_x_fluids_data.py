@@ -418,6 +418,10 @@ tag('block', 'gas_outlets', [{'id': f'trtr:{name}', 'required': False} for name 
     'ammonia_converter', 'water_electrolyser', 'diaphragm_cell', 'mercury_cell', 'downs_cell', 'magnesium_cell',
     'hall_heroult_cell', 'zinc_electrowinning_cell', 'resistance_furnace', 'arc_furnace', 'cupellation_hearth', 'lead_pan',
     'zinc_retort', 'lead_retort', 'sulfur_burner', 'bell_jar']])
+# Devices of other modules that take or give liquid through pipes (fluid.LiquidPort): pipes, troughs and valves reach out to them.
+tag('block', 'liquid_ports', [{'id': f'trtr:{name}', 'required': False} for name in [
+    'lead_chamber', 'carbonating_tower', 'gas_scrubber', 'stoneware_scrubber', 'lead_scrubber', 'bayer_digester', 'lead_retort',
+    'shift_converter', 'gas_producer', 'copper_boiler', 'iron_boiler', 'steel_boiler']])
 
 # ---- recipes (crafting table)
 LEAD = '#c:ingots/lead'

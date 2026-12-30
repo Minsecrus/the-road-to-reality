@@ -26,7 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 硫磺炉、焙烧炉（docs/014 M4b「原料气」）：烧硫磺或焙烧黄铁矿，SO2 沿气路送往铅室或转化器。
  * 黄铁矿的炉气带砷尘（接触法的中毒源），铁红留在炉底。
  */
-public class SulfurBurnerBlockEntity extends com.trtr.multiblock.FurnaceBlockEntity implements FurnaceStation {
+public class SulfurBurnerBlockEntity extends com.trtr.multiblock.FurnaceBlockEntity
+        implements FurnaceStation, com.trtr.fluid.ItemPort.Device {
     public static final FurnaceParams PARAMS = FurnaceParams.builder().stack(0, 0).build();
     public static final double CAPACITY_MOL = 40;
 
@@ -65,6 +66,38 @@ public class SulfurBurnerBlockEntity extends com.trtr.multiblock.FurnaceBlockEnt
         stack.consume(1, player);
         setChanged();
         return true;
+    }
+
+    /** 漏斗口：燃料进火膛（装满为止），硫磺、黄铁矿进料床；与手投同一套限制。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        com.trtr.process.FurnaceFuel fuel = fuelOf(one);
+        if (fuel != null) {
+            return simulate ? fuelCount() < params().fuelCapacity() : addFuel(fuel);
+        }
+        Mixture added = Compositions.of(one);
+        if (!burnable(added) || charge.totalMoles() + added.totalMoles() > CAPACITY_MOL + 1e-9) {
+            return false;
+        }
+        if (!simulate) {
+            charge = charge.plusAll(added);
+            setChanged();
+        }
+        return true;
+    }
+
+    /** 漏斗口：烧完的残渣（铁红）整份取走；还有没烧完的料时不给。 */
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        if (charge.isEmpty() || burnable(charge)) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack residue = FluidItems.crystals(charge);
+        if (!simulate) {
+            charge = Mixture.empty(Heat.AMBIENT_K);
+            setChanged();
+        }
+        return residue;
     }
 
     @Override

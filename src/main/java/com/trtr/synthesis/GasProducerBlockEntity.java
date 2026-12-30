@@ -24,7 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 停风后自动通蒸汽出水煤气，床温掉到 1100 K 就停，得再鼓风。水煤气从出口那一面送出；
  * 鼓风气从炉顶走：上面接气管、储气柜就收下来当氮源，什么都不接就放空。
  */
-public class GasProducerBlockEntity extends SynthesisBlockEntity implements BlastReceiver, com.trtr.forge.BlastTarget {
+public class GasProducerBlockEntity extends SynthesisBlockEntity
+        implements BlastReceiver, com.trtr.forge.BlastTarget, com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device {
     public static final double MAX_CARBON_MOL = 640;
     public static final double MAX_WATER_MB = 4000;
     /** 一次冲程的风量够几秒，与手拉风箱一致。 */
@@ -79,6 +80,32 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity implements Blas
         waterMb += accepted;
         setChanged();
         return accepted;
+    }
+
+    // —— 液口（docs/027 LiquidPort）：只进清水 ——
+
+    @Override
+    public double freeMb() {
+        return Math.max(0, MAX_WATER_MB - waterMb);
+    }
+
+    @Override
+    public double fill(Solution incoming) {
+        if (!incoming.solutes().isEmpty() || !incoming.suspended().isEmpty()) {
+            return 0;
+        }
+        return addWater(incoming.waterMb());
+    }
+
+    /** 漏斗口：焦炭、木炭（含碳的固体料）；装满为止。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        Mixture fuel = solidsOf(one);
+        double added = fuel.amountOf(TRTRSubstances.CARBON);
+        if (added <= 0 || carbon + added > MAX_CARBON_MOL + 1e-9) {
+            return false;
+        }
+        return simulate || charge(fuel);
     }
 
     /** 点火。 */

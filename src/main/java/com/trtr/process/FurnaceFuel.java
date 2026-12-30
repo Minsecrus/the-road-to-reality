@@ -27,6 +27,18 @@ public record FurnaceFuel(String id, int burnSeconds, double flameK, double blas
         return fuel;
     }
 
+    private static final Map<String, Double> KINDLING_K = new ConcurrentHashMap<>();
+
+    /** 扩展点：难着火的燃料（无烟煤）。炉膛不到这个温度，它接不上火；没登记的燃料一点就着。 */
+    public static void registerKindling(FurnaceFuel fuel, double hearthK) {
+        KINDLING_K.put(fuel.id(), hearthK);
+    }
+
+    /** 这种燃料要炉膛多热才接得上火；一点就着的返回 0。 */
+    public static double kindlingK(FurnaceFuel fuel) {
+        return fuel == null ? 0 : KINDLING_K.getOrDefault(fuel.id(), 0.0);
+    }
+
     public static FurnaceFuel byId(String id) {
         return BY_ID.get(id);
     }

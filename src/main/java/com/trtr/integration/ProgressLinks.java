@@ -90,6 +90,8 @@ public final class ProgressLinks {
             Milestones.award(player, "iron/zinc");
         } else if (stack.is(LifeModule.SUPERPHOSPHATE.get())) {
             Milestones.award(player, "acid/fertiliser");
+        } else if (stack.is(com.trtr.chemworks.ChemWorksModule.BLEACHING_POWDER.get())) {
+            Milestones.award(player, "acid/bleaching");
         } else if (stack.is(ElectricModule.ANODE_SLIME.get())) {
             Milestones.award(player, "electric/anode_mud");
         } else if (stack.is(ElectricModule.METAL_BUTTON.get())) {
@@ -164,6 +166,57 @@ public final class ProgressLinks {
             Milestones.awardNear(server, pos, RANGE, "acid/contact");
         }
     }
+
+    // —— 页七：酸厂的设备（chemworks、latechem）——
+
+    /** 铅室带着两座回收塔连续产酸这么多秒（一个游戏日），就是"闭环"。 */
+    public static final int CLOSED_LOOP_SECONDS = 1200;
+    /** 铂网的活性掉到这个比例以下，旁边的人看得出它"中毒"了。 */
+    public static final double POISONED_ACTIVITY = 0.5;
+
+    /**
+     * 铅室这一秒做出了酸。recovered：两座回收塔都在（硝在循环）；recoveredSeconds：带着两座塔累计产酸的秒数。
+     * 铅室法同样达成文明等级 7（铅室自己调用 {@code Civilization.reach}）。
+     */
+    public static void chamberAcidMade(Level level, BlockPos pos, boolean recovered, int recoveredSeconds) {
+        near(level, pos, "acid/lead_chamber");
+        if (recovered) near(level, pos, "acid/nitrogen_cycle");
+        if (recovered && recoveredSeconds >= CLOSED_LOOP_SECONDS) near(level, pos, "acid/closed_loop");
+    }
+
+    /** 转化器里的铂网被砷占住了：活性掉到一半以下。 */
+    public static void catalystPoisoned(Level level, BlockPos pos, double activity) {
+        if (activity <= POISONED_ACTIVITY) near(level, pos, "acid/poisoned");
+    }
+
+    /** 碳化塔析出了碳酸氢钠：氨碱法这条路走通了（另一条是路布兰法的黑灰）。 */
+    public static void solvayBicarbonate(Level level, BlockPos pos) {
+        near(level, pos, "acid/two_roads");
+    }
+
+    /** 漂白粉室里熟石灰吃进了氯。 */
+    public static void bleachMade(Level level, BlockPos pos) {
+        near(level, pos, "acid/bleaching");
+    }
+
+    /**
+     * 容器里发生了水溶液反应（容器在换上新溶液之前调用）。氯化铵少了、氯化钙多了，就是石灰把氨赶了回来：
+     * "氨的循环"。
+     */
+    public static void vesselReacted(Level level, BlockPos pos, Solution before, Solution after) {
+        double salAmmoniac = before.solutes().amountOf(com.trtr.chem.ChemWorksSubstances.AMMONIUM_CHLORIDE)
+                - after.solutes().amountOf(com.trtr.chem.ChemWorksSubstances.AMMONIUM_CHLORIDE);
+        double calcium = after.solutes().amountOf(FluidSubstances.CALCIUM_CHLORIDE)
+                - before.solutes().amountOf(FluidSubstances.CALCIUM_CHLORIDE);
+        if (salAmmoniac > 1e-6 && calcium > 1e-6) near(level, pos, "acid/ammonia_cycle");
+    }
+
+    /**
+     * 进度树里由代码点亮的节点之外，剩下的都是原版判据（背包里有某物）和各页的根节点（页内任一节点达成时
+     * 由 {@code Milestones.onEarned} 点亮）。故意点不亮的节点列在这里；现在没有。
+     * {@code ProgressionCoverageTest} 逐个节点核对：要么代码里有它的 id，要么在这张表里。
+     */
+    public static final java.util.Set<String> UNREACHABLE = java.util.Set.of();
 
     private ProgressLinks() {}
 }

@@ -24,11 +24,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * 到 420 K 氢氧化铝溶成铝酸钠，铁和硅留成赤泥悬在液里。放料时闪蒸到 365 K。有红石信号时把料浆放进出口那一面的容器
  * （每秒 100 mB），也可以用手持容器舀。之后的过滤、降温加晶种析出都在普通容器里。
  */
-public class DigesterBlockEntity extends SynthesisBlockEntity {
+public class DigesterBlockEntity extends SynthesisBlockEntity implements com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device {
     public static final double CAPACITY_MB = 4000;
     public static final double DISCHARGE_MB = 100;
     /** 放料时闪蒸：出来的料浆略低于沸点，木槽木架受得住。 */
     public static final double DISCHARGE_MAX_K = 365;
+    /** 漏斗往里添矿粉，没溶的固体存到这么多 mol 为止。 */
+    public static final double SOLIDS_PORT_MOL = 60;
 
     private Solution solution = Solution.EMPTY;
     private Mixture solids = Mixture.empty(Heat.AMBIENT_K);
@@ -55,6 +57,31 @@ public class DigesterBlockEntity extends SynthesisBlockEntity {
         solution = solution.plus(volume <= free ? incoming : incoming.portion(free)).atTemperature(temperature);
         setChanged();
         return Math.min(volume, free);
+    }
+
+    // —— 液口（docs/027 LiquidPort）：碱液随来随收；和原来一样，通了红石信号才放料 ——
+
+    @Override
+    public double freeMb() {
+        return Math.max(0, CAPACITY_MB - solution.volumeMb());
+    }
+
+    @Override
+    public double outflowMb() {
+        return level != null && level.hasNeighborSignal(worldPosition) ? solution.volumeMb() : 0;
+    }
+
+    /** 漏斗口：带成分的固体料（铝土矿粉）。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        Mixture added = solidsOf(one);
+        if (added.isEmpty() || solids.totalMoles() + added.totalMoles() > SOLIDS_PORT_MOL + 1e-9) {
+            return false;
+        }
+        if (!simulate) {
+            addSolids(added);
+        }
+        return true;
     }
 
     /** 放出至多 mB 的料浆；出容器时闪蒸降到 365 K 以下。 */
@@ -101,6 +128,8 @@ public class DigesterBlockEntity extends SynthesisBlockEntity {
         if (level.hasNeighborSignal(worldPosition) && !solution.isEmpty()
                 && level.getBlockEntity(worldPosition.relative(facing())) instanceof VesselBlockEntity vessel) {
             drain(vessel.fill(peek(DISCHARGE_MB)));
+        } else {
+            com.trtr.fluid.FluidTransport.push(this);
         }
     }
 

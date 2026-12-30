@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "side": "trtr:block/deacon_reactor_side",
+    "top": "trtr:block/deacon_reactor_top",
+    "bottom": "trtr:block/deacon_reactor_top"
+  }
+}

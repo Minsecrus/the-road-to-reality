@@ -54,6 +54,8 @@ public final class Absorption {
             } else {
                 // SO3: one water molecule each
                 taken = Math.min(taken, liquid.waterMb() / Solution.WATER_MOLAR_MASS);
+                // In water or weak acid part of it turns to an acid mist that no tower holds back (LateHazards.mistFraction).
+                taken *= 1 - LateHazards.mistFraction(liquid.massFraction(FluidSubstances.SULFURIC_ACID));
             }
             exhaust = exhaust.plus(substance, -taken);
             result = result.plusSolute(substance, taken);

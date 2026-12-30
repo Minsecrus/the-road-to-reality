@@ -57,7 +57,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 少了多出的电压耗在电阻上，多了一个也不通电。没料可电解的槽被短接，不算在槽组里。
  * 额定电流潜行空手右键调节，整组一起改。
  */
-public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode.CellGroup {
+public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode.CellGroup, com.trtr.fluid.LiquidPort.Gate {
     public enum Kind {
         /** 一块是 20 只小槽串联（6 V），18 块吃满母线。 */
         COPPER_REFINING(Process.COPPER_REFINING, 20),
@@ -167,6 +167,24 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         return worldPosition.relative(facing().getCounterClockWise());
     }
 
+    /**
+     * 管道化（docs/027 LiquidPort.Gate）：还有料可电解时，下面的容器不往管道里放液；
+     * 电解完了（隔膜槽转化到一半、电积锌的锌出尽……）废液才放走，新液随之进来。
+     */
+    @Override
+    public boolean holdsLiquor(VesselBlockEntity vessel) {
+        return !kind().molten() && ready();
+    }
+
+    /** 汞阴极槽的解汞器：槽背面那一格是流体容器时，纯烧碱直接落进去（有水就溶成碱液，可以接管道）。 */
+    private void dischargeCaustic() {
+        if (caustic > 1e-9 && level != null
+                && level.getBlockEntity(worldPosition.relative(facing().getOpposite())) instanceof VesselBlockEntity soda) {
+            soda.addSolids(Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_HYDROXIDE, caustic));
+            caustic = 0;
+        }
+    }
+
     // ---- can this cell pass current right now?
 
     public boolean ready() {
@@ -188,7 +206,9 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
                     + solution.concentration(FluidSubstances.SODIUM_HYDROXIDE) >= Electrolysis.MIN_LYE;
             case DIAPHRAGM -> solutes.amountOf(FluidSubstances.SODIUM_CHLORIDE) * Electrolysis.DIAPHRAGM_CONVERSION
                     - solutes.amountOf(FluidSubstances.SODIUM_HYDROXIDE) * (1 - Electrolysis.DIAPHRAGM_CONVERSION) > 1e-6;
-            case MERCURY -> mercury > 1e-6 && solutes.amountOf(FluidSubstances.SODIUM_CHLORIDE) > 1e-6;
+            // A mercury cell is fed strong brine and sends it back depleted, not exhausted: below half the
+            // reference strength the IR drop would boil the cell (process.CellVoltage), so it stops and lets the brine go.
+            case MERCURY -> mercury > 1e-6 && solution.concentration(FluidSubstances.SODIUM_CHLORIDE) >= Electrolysis.MERCURY_SPENT_BRINE;
             case PLATING -> !workpiece.isEmpty() && plated < Plating.COAT_MOL - 1e-9 && Plating.bathMetal(solution) != null;
             default -> false;
         };
@@ -197,7 +217,9 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     /** 这一块此刻两端的电压。 */
     public double blockVolts() {
         Kind kind = kind();
-        double cell = kind == Kind.PLATING ? PLATING_VOLTS : Electrolysis.cellVolts(kind.process(), bath);
+        // Decomposition voltage plus the IR drop at the rated current in this electrolyte (process.CellVoltage).
+        double cell = kind == Kind.PLATING ? PLATING_VOLTS
+                : com.trtr.process.CellVoltage.volts(kind.process(), bath, electrolyte(), ratedAmperes());
         return cell * kind.tanks();
     }
 
@@ -280,6 +302,8 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         Kind kind = kind();
         double electrons = Electrolysis.electronMol(amperes, 1) * kind.tanks();
         boolean made = kind.molten() ? molten(kind, electrons, load) : electrons > 0 && aqueous(kind, electrons);
+        // Capped at the rating: tests skip time by passing a whole faraday in one call, which is not a real current.
+        if (made && kind.process() != null && !kind.molten()) warmElectrolyte(kind, Math.min(amperes, ratedAmperes()));
         if (made) {
             String node = switch (kind) {
                 case WATER -> "electric/water_two_gases";
@@ -297,6 +321,13 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
             }
             setChanged();
         }
+    }
+
+    /** The IR drop ends up as heat in the electrolyte; past the boiling point it boils water off. */
+    private void warmElectrolyte(Kind kind, double amperes) {
+        VesselBlockEntity vessel = vessel();
+        if (vessel == null || vessel.solution().isEmpty()) return;
+        vessel.setSolution(com.trtr.process.CellVoltage.warm(kind.process(), vessel.solution(), amperes));
     }
 
     private boolean aqueous(Kind kind, double electrons) {
@@ -319,6 +350,7 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
                 if (!step.ran()) return false;
                 vessel.setSolution(step.brine());
                 caustic += step.causticMol();
+                dischargeCaustic();
                 mercury = Math.max(0, mercury - step.mercuryLost());
                 vent(cathodeOutlet(), step.cathodeGas());
                 vent(anodeOutlet(), step.anodeGas());

@@ -1,0 +1,39 @@
+package com.trtr.integration;
+
+import com.trtr.chemworks.ChemWorksModule;
+import com.trtr.fluid.ItemPort;
+import com.trtr.module.Module;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+
+/**
+ * 管道化（docs/030「流体管道接入设备」）里与漏斗有关的一半：给各模块实现了 {@link ItemPort.Device} 的设备登记物品口，
+ * 漏斗就能往里添固体料、从下面接走固体成品。液体和气体的口不在这里——它们是方块实体自己实现的
+ * {@code fluid.LiquidPort} 与 {@code fluid.GasReceiver}。
+ */
+@Module
+public final class DevicePorts {
+    public static void init(IEventBus modBus) {
+        modBus.addListener(RegisterCapabilitiesEvent.class, DevicePorts::register);
+    }
+
+    private static void register(RegisterCapabilitiesEvent event) {
+        port(event, ChemWorksModule.SULFUR_BURNER_ENTITY.get());
+        port(event, ChemWorksModule.LEAD_CHAMBER_ENTITY.get());
+        port(event, ChemWorksModule.CARBONATING_TOWER_ENTITY.get());
+        port(event, ChemWorksModule.BLEACH_CHAMBER_ENTITY.get());
+        port(event, com.trtr.fluid.FluidModule.VESSEL.get());
+        port(event, com.trtr.synthesis.SynthesisModule.PRODUCER_ENTITY.get());
+        port(event, com.trtr.synthesis.SynthesisModule.RETORT_ENTITY.get());
+        port(event, com.trtr.synthesis.SynthesisModule.DIGESTER_ENTITY.get());
+    }
+
+    private static <T extends BlockEntity & ItemPort.Device> void port(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, type, (entity, side) -> new ItemPort(entity));
+    }
+
+    private DevicePorts() {}
+}

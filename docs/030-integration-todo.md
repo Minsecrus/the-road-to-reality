@@ -21,7 +21,7 @@
 ## 统一重复物
 
 - [x] 草木灰：`lime.wood_ash` 与 `fluids.hearth_ash` 合并为一种。——只留 `wood_ash`；营火配方改出它，`FluidModule.HEARTH_ASH` 是同一物品的别名（`thereIsOneWoodAsh`）。
-- [ ] 砷黝铜矿：`bronze.tennantite_ore` 的临时世界生成并入地质的矿床类型。——未做：要改矿床类型表和世界生成，只能在真实地形里验证，超平坦的测试世界证明不了。
+- [x] 砷黝铜矿：`bronze.tennantite_ore` 的临时世界生成并入地质的矿床类型。——已做：临时的 biome modifier 和 feature JSON 删掉，砷黝铜矿成为铜脉氧化带的砷化段落（约 1/6），`runWorldgenCheck` 两个种子各 5 条脉全部带有（docs/031 第二轮）。
 - [x] 各模块用 `trtr:materials/<名>` 标签或替身物品占位的原料，逐个指向真正的产物（M4 各模块报告里列出）。——`materials/coke` = 焦炭，`materials/pitch` = 煤沥青，`materials/carbon_filler` 加了焦炭，`precision/4` = 轴承、阀件，`materials/platinum` 取消（铂网按成分织）。
 - [x] 生铁、焦炭、煤等通用 id 在块炼、高炉模块之间只留一份。——核对过：`pig_iron` 只在块炼模块登记、高炉引用它；`coke` 只在炼铁模块；煤用原版 `minecraft:coal`。
 
@@ -41,11 +41,11 @@
 
 ### 接线
 - [x] 退役替身：`coke_standin`（synthesis）改用 `trtr:coke`；`ground_bearing`（electric）改用 ironworks 的 `bearing`、`valve_gear`；`pitch_standin` 由副产焦炉的煤焦油给出真正的沥青。——三个替身已删；焦油在冷凝器下的容器里沉底，空手刮出 `coal_tar_pitch`（每块 1 mol 焦油，`VesselBlockEntity.registerSolidForm`）（`cokeOvenTarBecomesThePitchThatBindsTheAnode`、`theDynamoTakesTheGroundBearing`）。
-- [ ] 铂的来源：电解模块的阳极泥出铂，填进 `trtr:materials/platinum`，使 `platinum_gauze` 可在生存模式制作。——铂网改为按成分织：`PlatinumGauzeRecipe` 收以铂为主的 `metal_button`，合计够 0.05 mol 出一张网，不够的并成一粒，多的留在格子里；`materials/platinum` 标签取消（`anodeSlimePlatinumIsWovenIntoTheBurnerGauze`）。来源有两个：电阻炉从阳极泥里分出的铂粒；铬铁矿下游的河砂偶尔淘出一粒砂铂（0.01 mol，015"砂铂"，`panningFollowsTheDepositsUpstream`）。还缺的一环：没有哪种铜矿的成分里带铂，所以生存模式里阳极泥实际不含铂——要在地质的矿石成分表里给硫化铜矿加贵金属痕量，并确认它一路留在粗铜里，这会动到多处按成分断言的测试，没有做。
+- [x] 铂的来源：电解模块的阳极泥出铂，填进 `trtr:materials/platinum`，使 `platinum_gauze` 可在生存模式制作。——铂网改为按成分织：`PlatinumGauzeRecipe` 收以铂为主的 `metal_button`，合计够 0.05 mol 出一张网，不够的并成一粒，多的留在格子里；`materials/platinum` 标签取消（`anodeSlimePlatinumIsWovenIntoTheBurnerGauze`）。来源有两个：电阻炉从阳极泥里分出的铂粒；铬铁矿下游的河砂偶尔淘出一粒砂铂（0.01 mol，015"砂铂"，`panningFollowsTheDepositsUpstream`）。原先缺的一环（没有哪种铜矿带铂）本分支补上了：硫化铜矿的成分表带银/金/铂痕量，一路跟着铜进粗铜、再进阳极泥（`copperOreTraceReachesTheAnodeSlime`）；用过的铂催化剂还能用王水溶解回收成铂扣和新网（`spentPlatinumCatalystIsRecoveredThroughAquaRegia`）。
 - [x] 合金钢锭（synthesis）接入锻造模块的工具头与组装；高速钢的 ×3 切削速度接入 ironworks 的机床。——合金钢锭放进锻炉成条料（`Workpieces.registerStockSource`），`Workpieces.hardness/toughness` 加合金项；机床可装凿头当刀，高速钢 ×3（`alloySteelIngotsForgeIntoToolsAndCutters`）。
 - [x] 电镀组件 `trtr:plating` 接入流体容器的腐蚀判定。——铁槽、铅槽带着镀层放下和拆起；镀层挡得住的内容物不腐蚀，挡不住的先吃掉镀层（`platedTanksResistWhatTheCoatResists`）。
-- [ ] 流体管道接入 synthesis、electric、ironworks 的设备（现在多靠手持容器）。——未做：三个模块十几种设备各有自己的进出液方式，逐台接管道是一个模块的工作量，不是接线；这次只把泵接上了机械网络、湿法选矿接上了供水。
-- [ ] 转炉接受冷生铁重熔；蒸汽机的调速器与自动给水。——未做：都是新玩法（冷料重熔的热平衡、调速器、给水泵），不是模块之间的接线。
+- [x] 流体管道接入 synthesis、electric、ironworks 的设备（现在多靠手持容器）。——本分支已做：`fluid.LiquidPort`/`fluid.ItemPort` 两个接口加 `integration.DevicePorts` 登记；硫酸厂、Solvay 环、氯碱线、氨回路的补气、洗涤塔、锅炉、变换炉、煤气发生炉、蒸煮器、铅甑都接了管道或漏斗，收气统一为 `fluid.GasReceiver`（`PipingGameTests`）。
+- [x] 转炉接受冷生铁重熔；蒸汽机的调速器与自动给水。——本分支已做：冷生铁装炉先走焦炭熔化段（热债、冻炉，`process.ColdCharge`），调速器、手动油门与超速脱扣（`process.EngineGoverning`），锅炉给水泵带浮子（`BoilerBlockEntity`）；各有游戏测试。
 - [ ] 移民：补矿工、锻工、石匠等职业；污染进入满意度（`Pollution.at`）；一氧化碳与铅烟对居民生效（`Toxicity`、`MineAtmosphere`）。——后两条已做：聚落中心区块污染超标当天 −20；居民每秒走 `Atmosphere.afflict`（CO、SO₂、Cl₂）、井下缺氧、`Fumes.exposure` 的铅负荷，出症状当天也按污染扣（`settlersSufferPollutionGasAndLeadFumes`）。新职业没做：每个职业是一整套找料、干活、交货的行为，不是接线，留给移民模块。
 - [x] 地质的 `trtr:ore_chunk` 接入选矿标签 `trtr:ore_chunks`：直接加标签会让“看断口”被敲碎动作抢走，需要先区分潜行。——`DressingEvents.hammer` 潜行时让开；`ore_chunk`、粗铁、粗金进了标签，颚式破碎机和石碾都收（`geologyOreChunksEnterTheDressingChainAndSneakStillAssays`）。
 - [x] `lime_slaking` 在石灰模块与流体模块各定义了一次，条件不同，合并成一条。——只留 `LimeChemistry.LIME_SLAKING`（<700 K），水溶液注册表登记的是同一个对象（`limeSlakingIsOneReaction`）。
@@ -54,7 +54,7 @@
   - 页六 蒸汽：`deep_water`（水位标尺读出的排水功率超过人力曲柄）。
   - 页七 酸：`vitriol_oil`、`hydrochloric`、`nitric`、`caustic_soda`、`aqua_regia`（手里的容器装着）、`fertiliser`（过磷酸钙）、`chlorine`（隔膜槽、汞槽出氯）、`contact`（吸收塔吸 SO₃）。
   - 页八 电：`frog_leg`、`steady_current`、`reversible`（三种电池供电）、`induction`、`electro_copper`、`anode_mud`、`water_two_gases`、`brine_three`、`arc_furnace`、`aluminium`、`waterfall_factory`、`ammonia`、`hydrogen_temper`、`stainless`。
-  - 仍没有模块能触发的 7 个，都属于酸厂（chemworks 还没有这些设备）：`acid/lead_chamber`、`nitrogen_cycle`、`closed_loop`、`poisoned`、`two_roads`、`ammonia_cycle`、`bleaching`。
+  - 仍没有模块能触发的 7 个，都属于酸厂（chemworks 还没有这些设备）：`acid/lead_chamber`、`nitrogen_cycle`、`closed_loop`、`poisoned`、`two_roads`、`ammonia_cycle`、`bleaching`。——chemworks/latechem 合并后已全部接上：铅室产酸（`lead_chamber`）、带两座回收塔（`nitrogen_cycle`）、带塔连续产酸一个游戏日（`closed_loop`，`LeadChamberBlockEntity.recoveredSeconds`）、铂网活性掉到一半以下（`poisoned`）、碳化塔析出碳酸氢钠（`two_roads`）、容器里石灰赶出氨（`ammonia_cycle`，`ProgressLinks.vesselReacted`）、漂白粉室吃氯或背包里有漂白粉（`bleaching`）；狄肯反应器出氯也点 `acid/chlorine`。另补了 `iron/hundred_folds`（砧上同一块钢折叠八次，`ForgeComponents.FOLDS`）和 `bronze/invisible_gas`（CO 使眼前发暗那一刻）。全树覆盖由 `ProgressionCoverageTest` 把关：每个 trtr:milestone 节点的 id 要么出现在主代码里，要么列在 `ProgressLinks.UNREACHABLE`（现为空）。
 - [x] `docs/024` 的扩展点表在多次合并后有重复的段落，去重。——三份拷贝并成一份，扩展点表取并集（47 行，含集成时新增的 8 行），"登记 id 之前"一节保留。
 - [x] `docs/014` 电解表：钠每 10 mol 耗电应为 6.75 MJ（原表 13.5 MJ 对应的是 20 mol），改正。——表和实现状态里的说明都改了；`docs/023` 实施顺序表的状态一列也按各文档的实现状态重填了。
 

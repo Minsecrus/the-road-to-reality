@@ -25,18 +25,8 @@ block_loot('tennantite_ore', [pool('tennantite_chunk', [{'condition': 'minecraft
 tag('block', 'mineable/pickaxe', ['trtr:tennantite_ore'], 'minecraft')
 tag('block', 'placer_bed', ['minecraft:gravel'])
 
-# ---- worldgen: interim tennantite pockets below the malachite range (the upper sulfide zone, docs/015),
-# until the deposit generator lands
-write('data/trtr/worldgen/configured_feature/tennantite.json', {'type': 'minecraft:ore', 'config': {
-    'size': 8, 'discard_chance_on_air_exposure': 0.0, 'targets': [{
-        'target': {'predicate_type': 'minecraft:tag_match', 'tag': 'minecraft:base_stone_overworld'},
-        'state': {'Name': 'trtr:tennantite_ore'}}]}})
-write('data/trtr/worldgen/placed_feature/tennantite.json', {'feature': 'trtr:tennantite', 'placement': [
-    {'type': 'minecraft:rarity_filter', 'chance': 6}, {'type': 'minecraft:in_square'},
-    {'type': 'minecraft:height_range', 'height': {'type': 'minecraft:uniform',
-     'min_inclusive': {'absolute': 8}, 'max_inclusive': {'absolute': 44}}}, {'type': 'minecraft:biome'}]})
-write('data/trtr/neoforge/biome_modifier/add_tennantite.json', {'type': 'neoforge:add_features',
-      'biomes': '#minecraft:is_overworld', 'step': 'underground_ores', 'features': ['trtr:tennantite']})
+# ---- worldgen: tennantite is a zone of the copper vein deposit (the arsenical stretches of the oxide zone,
+# scripts/generate_x_geology_data.py); the interim ore feature that stood in for it is gone.
 
 # ---- translations
 TOOL_NAMES = {'pickaxe': ('镐', 'Pickaxe'), 'axe': ('斧', 'Axe'), 'shovel': ('铲', 'Shovel'), 'hoe': ('锄', 'Hoe'),

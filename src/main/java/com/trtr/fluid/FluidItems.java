@@ -45,7 +45,7 @@ public final class FluidItems {
 
     /** 写入内容；装了东西的容器不堆叠。 */
     public static void setContent(ItemStack stack, Solution solution) {
-        boolean empty = solution.volumeMb() < EMPTY_BELOW_MB && solution.solutes().isEmpty();
+        boolean empty = com.trtr.process.ContainerRounding.empty(solution);
         boolean jar = stack.is(BronzeModule.JAR.get());
         if (jar) {
             boolean plainWater = !empty && solution.solutes().isEmpty() && solution.suspended().isEmpty();

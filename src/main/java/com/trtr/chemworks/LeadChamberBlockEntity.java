@@ -31,9 +31,14 @@ import net.minecraft.world.level.block.state.BlockState;
  * 第一桶室酸把文明等级抬到 {@link Milestone#SULFURIC_ACID}。
  */
 public class LeadChamberBlockEntity extends BlockEntity
-        implements FurnaceStation, DeviceBlock.Steppable, Atmosphere.GasAcceptor {
+        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver,
+        com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device {
     public static final double CAPACITY_MB = 4000;
     public static final double SO2_CAP_MOL = 80;
+    /** 室酸到这个浓度（质量分数）才沿管道放出去；进水把它冲稀了就先留着接着做。 */
+    public static final double DISCHARGE_FRACTION = 0.6;
+    /** 漏斗往里添硝石，存到这么多 mol 为止。 */
+    public static final double NITRE_HOPPER_MOL = 4;
 
     private Solution acid = Solution.EMPTY;
     private double so2;
@@ -55,8 +60,15 @@ public class LeadChamberBlockEntity extends BlockEntity
         return nitre;
     }
 
+    /** 带着两座回收塔累计产酸的秒数（进度树"闭环"）；缺塔产酸时清零。 */
+    private int recoveredSeconds;
+
+    public int recoveredSeconds() {
+        return recoveredSeconds;
+    }
+
     @Override
-    public Mixture acceptGas(Mixture gas) {
+    public Mixture receiveGas(Mixture gas) {
         double taken = Math.min(gas.amountOf(TRTRSubstances.SULFUR_DIOXIDE), Math.max(0, SO2_CAP_MOL - so2));
         if (taken <= 0) {
             return gas;
@@ -86,8 +98,61 @@ public class LeadChamberBlockEntity extends BlockEntity
         return towerBeside(ChemWorksModule.GAY_LUSSAC_TOWER.get());
     }
 
+    // —— 液口（docs/027 LiquidPort）：进水（或稀酸），放出够浓的室酸 ——
+
+    @Override
+    public double freeMb() {
+        return Math.max(0, CAPACITY_MB - acid.volumeMb());
+    }
+
+    @Override
+    public double fill(Solution incoming) {
+        double free = freeMb();
+        if (incoming.isEmpty() || free <= 1e-6) {
+            return 0;
+        }
+        double volume = incoming.volumeMb();
+        acid = acid.plus(volume <= free ? incoming : incoming.portion(free));
+        setChanged();
+        return Math.min(volume, free);
+    }
+
+    @Override
+    public double outflowMb() {
+        return acid.massFraction(FluidSubstances.SULFURIC_ACID) >= DISCHARGE_FRACTION - 1e-9 ? acid.volumeMb() : 0;
+    }
+
+    @Override
+    public Solution peek(double milliBuckets) {
+        return acid.portion(milliBuckets);
+    }
+
+    @Override
+    public Solution drain(double milliBuckets) {
+        Solution taken = acid.portion(milliBuckets);
+        double volume = acid.volumeMb();
+        acid = volume <= 1e-6 || taken.volumeMb() >= volume - 1e-6
+                ? Solution.EMPTY.atTemperature(acid.temperatureK()) : acid.scaled(1 - taken.volumeMb() / volume);
+        setChanged();
+        return taken;
+    }
+
+    /** 漏斗口：只收硝石。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        if (!one.is(ChemWorksModule.SALTPETER.get()) || nitre + NitreRules.SALTPETER_MOL > NITRE_HOPPER_MOL + 1e-9) {
+            return false;
+        }
+        if (!simulate) {
+            nitre += NitreRules.SALTPETER_MOL;
+            setChanged();
+        }
+        return true;
+    }
+
     @Override
     public void stepSecond() {
+        com.trtr.fluid.FluidTransport.push(this);
         if (so2 <= 1e-9) {
             return;
         }
@@ -98,6 +163,9 @@ public class LeadChamberBlockEntity extends BlockEntity
         acid = step.acid();
         so2 -= step.acidMadeMol();
         nitre -= step.nitreUsedMol();
+        boolean recovered = hasGlover() && hasGayLussac();
+        recoveredSeconds = recovered ? recoveredSeconds + 1 : 0;
+        com.trtr.integration.ProgressLinks.chamberAcidMade(level, worldPosition, recovered, recoveredSeconds);
         if (level instanceof ServerLevel server) {
             if (step.noxLostMol() > 1e-9) {
                 Atmosphere.release(server, worldPosition, ChemWorksSubstances.NITROGEN_DIOXIDE, step.noxLostMol());
@@ -161,16 +229,20 @@ public class LeadChamberBlockEntity extends BlockEntity
         tag.putDouble("water", acid.waterMb());
         tag.putDouble("temperature", acid.temperatureK());
         tag.put("solutes", MixtureNbt.write(acid.solutes()));
+        tag.put("suspended", MixtureNbt.write(acid.suspended()));
         tag.putDouble("so2", so2);
         tag.putDouble("nitre", nitre);
+        tag.putInt("recovered_seconds", recoveredSeconds);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         acid = Solution.of(tag.getDouble("water"), MixtureNbt.read(tag.getCompound("solutes")),
+                MixtureNbt.read(tag.getCompound("suspended")),
                 tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K);
         so2 = tag.getDouble("so2");
         nitre = tag.getDouble("nitre");
+        recoveredSeconds = tag.getInt("recovered_seconds");
     }
 }

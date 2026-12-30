@@ -238,6 +238,9 @@ public final class Electrolysis {
         return new ChlorAlkali(step.solution(), 0, step.cathodeGas(), step.anodeGas(), 0, step.electrons());
     }
 
+    /** 汞阴极槽的淡盐水：食盐降到这个浓度（mol/L，进槽浓度的一半；再稀压降就把槽烧开）就算用过了，槽停下来把它放走，换浓盐水进来。 */
+    public static final double MERCURY_SPENT_BRINE = 2.5;
+
     /** 汞阴极槽：钠进汞齐，在解汞器里成纯碱液；每 mol 烧碱流失一点汞。没有汞就不工作。 */
     public static ChlorAlkali mercury(Solution brine, double mercuryMol, double electronMol) {
         double limit = mercuryMol / MERCURY_LOSS_PER_MOL;

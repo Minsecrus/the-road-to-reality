@@ -11,7 +11,7 @@ public final class IronworksChemistry {
 
     public static final Substance SULFUR = TRTRSubstances.defineIfAbsent("sulfur", "S", 388, 718, 0xe6d24a, 2.07);
     public static final Substance PHOSPHORUS = TRTRSubstances.defineIfAbsent("phosphorus", "P4", 317, 553, 0xe8e2c0, 1.82);
-    public static final Substance MANGANESE = TRTRSubstances.defineIfAbsent("manganese", "Mn", 1519, 2334, 0xb8b4b0, 7.21);
+    public static final Substance MANGANESE = TRTRSubstances.defineIfAbsent("manganese", "Mn", 1519, 2334, 0xb89890, 7.21);
     public static final Substance SILICON = TRTRSubstances.defineIfAbsent("silicon", "Si", 1687, 3538, 0x5a5f6a, 2.33);
     public static final Substance NITROGEN = TRTRSubstances.defineIfAbsent("nitrogen", "N2", 63, 77, 0xdde4ee, NA);
     public static final Substance AMMONIA = TRTRSubstances.defineIfAbsent("ammonia", "NH3", 195, 240, 0xd8e8f0, NA);

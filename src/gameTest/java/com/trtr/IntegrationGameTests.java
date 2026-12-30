@@ -485,7 +485,7 @@ public class IntegrationGameTests {
             helper.assertTrue(com.trtr.civ.Civilization.level(helper.getLevel()) == 6, "Nitrogen through the tower proves nothing");
             tower.acceptGas(mix(com.trtr.chem.FluidSubstances.SULFUR_TRIOXIDE, 1));
             tower.stepSecond();
-            helper.assertTrue(tower.solution().solutes().amountOf(com.trtr.chem.FluidSubstances.SULFURIC_ACID) > 0.3, "SO3 + H2O → H2SO4 in the spray");
+            helper.assertTrue(tower.solution().solutes().amountOf(com.trtr.chem.FluidSubstances.SULFURIC_ACID) > 0.15, "SO3 + H2O → H2SO4 in the spray (half of it mist, in plain water)");
             helper.assertTrue(com.trtr.civ.Civilization.level(helper.getLevel()) == 7, "Sulfuric acid from the tower: level 7");
             helper.assertTrue(com.trtr.knowledge.Milestones.has(smith, "acid/contact") || smith.position().distanceTo(Vec3.atCenterOf(helper.absolutePos(towerPos))) > 16,
                     "The contact node goes to whoever stands by");
@@ -609,6 +609,20 @@ public class IntegrationGameTests {
         helper.succeed();
     }
 
+    /** 从 (x, z) 起向东找一处周围 700 格内没有天然砂矿来源的地方。 */
+    private static BlockPos quietGround(com.trtr.process.geo.DepositField field, int x, int z) {
+        for (int step = 0; step < 200; step++, x += 700) {
+            boolean quiet = true;
+            for (int dx = -600; dx <= 600 && quiet; dx += 100) {
+                for (int dz = -600; dz <= 600 && quiet; dz += 100) {
+                    quiet = field.placerSources(x + dx, z + dz).isEmpty();
+                }
+            }
+            if (quiet) return new BlockPos(x, 0, z);
+        }
+        throw new IllegalStateException("no ground without placer sources");
+    }
+
     /**
      * 淘砂的产出由地质决定：锡矿下游的河砂淘得出砂锡，没有矿床的河段淘不出。
      * 用的是筛子真正调用的那一条规则（青铜模块的 placerSampler，由集成层接到 Prospecting.panSample）。
@@ -619,9 +633,11 @@ public class IntegrationGameTests {
         var sampler = com.trtr.bronze.BronzeInteractions.placerSampler();
         helper.assertTrue(sampler != null, "Panning is wired to geology");
         // Lodes far from the test ground, registered in memory only: tin at one place, gold at another.
-        BlockPos tinLode = new BlockPos(61_000, 0, -53_000);
-        BlockPos goldLode = new BlockPos(-58_000, 0, 44_000);
+        // The spots are picked where the world's own deposits shed nothing into the sand, so the pans below only
+        // see the lodes this test registers.
         var field = com.trtr.geology.GeologyWorld.of(level).field();
+        BlockPos tinLode = quietGround(field, 61_000, -53_000);
+        BlockPos goldLode = quietGround(field, -58_000, 44_000);
         field.addForced(com.trtr.process.geo.DepositInstance.create(com.trtr.geology.DepositLoader.type("trtr:greisen_tin"), 9, tinLode.getX(), 80, tinLode.getZ()));
         var random = net.minecraft.util.RandomSource.create(7);
         int tin = 0;
@@ -657,7 +673,7 @@ public class IntegrationGameTests {
         helper.assertTrue(com.trtr.dressing.Grains.isMaterial(heavy), "which the dressing chain takes on");
 
         // Placer platinum: rare grains in the chromite sand below chromite pods; five of them weave a gauze.
-        BlockPos chromiteLode = new BlockPos(57_000, 0, 49_000);
+        BlockPos chromiteLode = quietGround(field, 57_000, 49_000);
         field.addForced(com.trtr.process.geo.DepositInstance.create(com.trtr.geology.DepositLoader.type("trtr:chromite_pods"), 3,
                 chromiteLode.getX(), 80, chromiteLode.getZ()));
         List<ItemStack> grains = new ArrayList<>();
