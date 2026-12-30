@@ -24,11 +24,16 @@ import net.minecraft.world.level.block.state.BlockState;
  * 回转窑（docs/014 拜耳法最后一步；docs/018：驱动 1 kW）。机械负载，自带燃烧器：投木炭或焦炭当燃料，
  * 投氢氧化铝当料。转着才烧得起来，烧到 1300 K 起每秒 1 mol 氢氧化铝成氧化铝；空手取出氧化铝。
  */
-public class RotaryKilnBlockEntity extends MechanicalBlockEntity {
+public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.trtr.fluid.ItemPort.Device {
     public static final double CAPACITY_MOL = 400;
     public static final double MAX_FUEL_KJ = 64 * Bayer.FUEL_PIECE_KJ;
     /** 每 mol 碳的热值：一块木炭 10 mol、3.9 MJ。 */
     public static final double KJ_PER_CARBON_MOL = 390;
+
+    /** 漏斗往里添氢氧化铝，窑里的料存到这么多 mol 为止。 */
+    public static final double CHARGE_PORT_MOL = 60;
+    /** 氧化铝攒够这么多 mol，下面的漏斗才取走一份。 */
+    public static final double PRODUCT_PORT_MOL = 10;
 
     private Mixture charge = Mixture.empty(Heat.AMBIENT_K);
     private Mixture product = Mixture.empty(Heat.AMBIENT_K);
@@ -96,6 +101,32 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity {
         product = product.plusAll(result.product());
         shownBurning = burning;
         setChanged();
+    }
+
+    /** 漏斗口：氢氧化铝和燃料进。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        Mixture solids = solids(one);
+        if (solids.contains(SynthesisSubstances.GIBBSITE)) {
+            return charge.totalMoles() < CHARGE_PORT_MOL && charge.totalMoles() + solids.totalMoles() <= CAPACITY_MOL + 1e-9
+                    && (simulate || addCharge(solids));
+        }
+        double energy = solids.amountOf(TRTRSubstances.CARBON) * KJ_PER_CARBON_MOL;
+        return energy > 0 && fuelKJ + energy <= MAX_FUEL_KJ + 1e-6 && (simulate || addFuel(solids));
+    }
+
+    /** 漏斗口：攒够一份的氧化铝从下面接走。 */
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        if (product.amountOf(SynthesisSubstances.ALUMINA) < PRODUCT_PORT_MOL) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = FluidItems.crystals(product);
+        if (!simulate) {
+            product = Mixture.empty(Heat.AMBIENT_K);
+            setChanged();
+        }
+        return stack;
     }
 
     private static Mixture solids(ItemStack held) {

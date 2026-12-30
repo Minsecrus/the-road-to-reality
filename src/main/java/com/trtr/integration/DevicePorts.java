@@ -37,6 +37,10 @@ public final class DevicePorts {
         port(event, com.trtr.synthesis.SynthesisModule.BURNER_ENTITY.get());
         port(event, com.trtr.synthesis.SynthesisModule.TUBE_FURNACE_ENTITY.get());
         port(event, com.trtr.electric.ElectricModule.BATTERY_ENTITY.get());
+        // 追加（docs/035 收尾轮：矿进去、金属出来的线）：回转窑、电解槽、电炉
+        port(event, com.trtr.synthesis.SynthesisModule.KILN_ENTITY.get());
+        port(event, com.trtr.electric.ElectricModule.CELL_ENTITY.get());
+        port(event, com.trtr.electric.ElectricModule.FURNACE_ENTITY.get());
     }
 
     private static <T extends BlockEntity & ItemPort.Device> void port(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {

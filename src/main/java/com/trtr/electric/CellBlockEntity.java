@@ -57,7 +57,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 少了多出的电压耗在电阻上，多了一个也不通电。没料可电解的槽被短接，不算在槽组里。
  * 额定电流潜行空手右键调节，整组一起改。
  */
-public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode.CellGroup, com.trtr.fluid.LiquidPort.Gate {
+public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode.CellGroup, com.trtr.fluid.LiquidPort.Gate,
+        com.trtr.fluid.ItemPort.Device {
     public enum Kind {
         /** 一块是 20 只小槽串联（6 V），18 块吃满母线。 */
         COPPER_REFINING(Process.COPPER_REFINING, 20),
@@ -91,6 +92,10 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     public static final double ANODE_CAPACITY_MOL = 200;
     public static final double BATH_CAPACITY_MOL = 400;
     public static final double MERCURY_CAPACITY_MOL = 20;
+    /** 漏斗口：铝槽里氧化铝低于这个质量分数才添；别的熔盐槽、粗铜阳极添到容量的一半。 */
+    public static final double ALUMINA_PORT_FRACTION = 0.10;
+    /** 阴极产物攒够这么多 mol，下面的漏斗才取走一份。 */
+    public static final double DEPOSIT_PORT_MOL = 1;
     /** 熔盐到这个温度看得见红光。 */
     public static final double RED_HEAT_K = 800;
     private static final int MAX_GROUP = 512;
@@ -521,6 +526,55 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
         } else {
             player.displayClientMessage(Component.translatable("message.trtr.cell_full"), true);
         }
+    }
+
+    /** 漏斗口：熔盐槽的盐、氧化铝、碳阳极，铜精炼槽的粗铜阳极。汞和工件留给手。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        Kind kind = kind();
+        if ((!kind.molten() && kind != Kind.COPPER_REFINING) || one.isDamageableItem() || FluidItems.capacity(one) > 0 || !wants(one)) {
+            return false;
+        }
+        Mixture mixture = Compositions.of(one);
+        if (kind == Kind.COPPER_REFINING || (kind == Kind.HALL_HEROULT && isCarbon(mixture))) {
+            Mixture metal = kind == Kind.COPPER_REFINING ? mixture : Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON, mixture.totalMoles());
+            return !metal.isEmpty() && anode.totalMoles() < ANODE_CAPACITY_MOL / 2
+                    && anode.totalMoles() + metal.totalMoles() <= ANODE_CAPACITY_MOL && (simulate || addAnode(metal));
+        }
+        boolean hungry = kind == Kind.HALL_HEROULT && mixture.contains(ElectricSubstances.ALUMINA)
+                ? !bath.isEmpty() && Electrolysis.aluminaFraction(bath) < ALUMINA_PORT_FRACTION
+                : bath.totalMoles() < BATH_CAPACITY_MOL / 2;
+        return hungry && bath.totalMoles() + mixture.totalMoles() <= BATH_CAPACITY_MOL && (simulate || charge(mixture));
+    }
+
+    /** 漏斗口：阴极上攒够一份的金属（铜按整锭）、阳极泥、烧碱从下面接走；电镀的工件留给手。 */
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        Mixture metal = deposit;
+        Mixture mud = slime;
+        double soda = caustic;
+        ItemStack out = ItemStack.EMPTY;
+        if (kind() == Kind.COPPER_REFINING && deposit.totalMoles() >= Compositions.INGOT_MOL) {
+            out = Compositions.with(Items.COPPER_INGOT, deposit.scaled(Compositions.INGOT_MOL / deposit.totalMoles()));
+            deposit = deposit.scaled(1 - Compositions.INGOT_MOL / deposit.totalMoles());
+        } else if (kind() != Kind.COPPER_REFINING && deposit.totalMoles() >= DEPOSIT_PORT_MOL) {
+            out = ElectricModule.metal(deposit);
+            deposit = Mixture.empty(Heat.AMBIENT_K);
+        } else if (slime.totalMoles() >= DEPOSIT_PORT_MOL) {
+            out = Compositions.with(ElectricModule.ANODE_SLIME.get(), slime);
+            slime = Mixture.empty(Heat.AMBIENT_K);
+        } else if (caustic >= DEPOSIT_PORT_MOL) {
+            out = FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_HYDROXIDE, caustic));
+            caustic = 0;
+        }
+        if (simulate) {
+            deposit = metal;
+            slime = mud;
+            caustic = soda;
+        } else if (!out.isEmpty()) {
+            setChanged();
+        }
+        return out;
     }
 
     /** 挂上阳极（粗铜，或铝槽的碳阳极）；装不下返回 false。 */
