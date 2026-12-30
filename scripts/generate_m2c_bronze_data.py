@@ -12,7 +12,7 @@ unlock('raw_jar', 'tempered_clay')
 
 # Lost-wax casting (docs/020 six, docs/012 bell bronze): a wax model carved from honeycomb, invested in clay;
 # the kiln burns the wax out and leaves a one-shot bell mold (TRTRItems.CastShape.BELL).
-shaped('bell_wax_model', ['HH', 'HH'], {'H': 'minecraft:honeycomb'})
+shaped('bell_wax_model', ['HH', 'H '], {'H': 'minecraft:honeycomb'})
 shapeless('raw_bell_mold', ['bell_wax_model', 'tempered_clay', 'tempered_clay'])
 # Wood tar from the charcoal heap: pitch for hafting glue (instead of resin), and the jar comes back.
 shapeless('pitch_glue_from_tar', ['wood_tar', 'charcoal_powder'], output='pitch_glue', count=4)

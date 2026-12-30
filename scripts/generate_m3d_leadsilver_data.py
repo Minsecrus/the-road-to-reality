@@ -36,7 +36,6 @@ shapeless('water_gauge_from_brass', ['brass_fitting', 'glass_tube'], output='wat
 shapeless('spyglass_from_brass', ['brass_fitting', 'glass_lens', 'glass_lens'], output='minecraft:spyglass')
 # Soldered joints: two sheets of lead and a stick of solder make four lengths of pipe (six ingots make four without).
 shaped('lead_pipe_soldered', ['LS', 'L '], {'L': 'lead_sheet', 'S': 'solder'}, output='lead_pipe', count=6)
-# Lead burnt to litharge on purpose: a lead ingot calcined in the kiln (the cupellation hearth rakes it off as well).
 for recipe, ingredient in {'brass_fitting': 'brass_ingot', 'valve_from_brass': 'brass_fitting',
                            'pressure_gauge_from_brass': 'brass_fitting', 'water_gauge_from_brass': 'brass_fitting',
                            'spyglass_from_brass': 'brass_fitting', 'lead_pipe_soldered': 'solder'}.items():
@@ -164,8 +163,8 @@ t = {
  'item.trtr.spent_cupel': ('吃饱的灰皿', 'Spent Cupel'), 'item.trtr.mercury_flask': ('汞瓶', 'Flask of Mercury'),
  'item.trtr.litharge': ('密陀僧', 'Litharge'), 'item.trtr.amalgam': ('汞齐', 'Amalgam'),
  'item.trtr.brass_fitting': ('黄铜件', 'Brass Fitting'),
- 'tooltip.trtr.litharge': ('用锹从灰吹炉的灰皿边上耙出来，或把铅锭放进窑里烧。铅釉、铅玻璃的铅；加炭回炉还原成铅',
-                           'Raked off the cupel with a shovel, or a lead ingot burnt in a kiln. The lead of lead glaze and lead glass; charcoal reduces it back'),
+ 'tooltip.trtr.litharge': ('吹着铅的时候用锹从灰吹炉的灰皿边上耙出来。铅釉、铅玻璃的铅；加炭回炉还原成铅',
+                           'Raked off the cupel with a shovel while the lead is blown. The lead of lead glaze and lead glass; charcoal reduces it back'),
  'tooltip.trtr.amalgam': ('一瓶汞和含金银的碎矿合成。进蒸馏罐蒸掉汞，蹲下空手取出金银',
                           'A flask of mercury worked through crushed gold or silver ore. Distil the mercury off in a retort, then sneak-take the metal'),
  'tooltip.trtr.brass_fitting': ('阀芯、轴瓦、管接头：阀门和仪表用', 'Valve plugs, bearings and unions: for valves and gauges'),

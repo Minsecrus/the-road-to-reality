@@ -62,8 +62,11 @@ public final class BronzeModule {
 
     /** 砷黝铜矿：硫化带上部的含砷铜矿。 */
     /** 一罐木焦油：封严的柴堆脚下的陶罐接的。物料，不展开有机化学（ADR-004）。用完罐子还回来。 */
-    public static final DeferredItem<Item> WOOD_TAR = TRTRItems.ITEMS.registerItem("wood_tar", Item::new,
-            new Item.Properties().stacksTo(16).craftRemainder(JAR.get()));
+    public static final DeferredItem<Item> WOOD_TAR = TRTRItems.ITEMS.registerItem("wood_tar", properties -> new Item(properties) {
+        // 陶罐此刻还没登记完，不能写进 Properties.craftRemainder：用到时再取。
+        @Override public boolean hasCraftingRemainingItem(ItemStack stack) { return true; }
+        @Override public ItemStack getCraftingRemainingItem(ItemStack stack) { return new ItemStack(JAR.get()); }
+    }, new Item.Properties().stacksTo(16));
     /** 失蜡法（docs/020 六）：蜂蜡雕的钟模、裹了泥的钟范坯；烧成的钟范是 CastShape.BELL 的陶范，只浇一次。 */
     public static final DeferredItem<Item> BELL_WAX_MODEL = TRTRItems.ITEMS.registerItem("bell_wax_model", Item::new,
             new Item.Properties().stacksTo(16));

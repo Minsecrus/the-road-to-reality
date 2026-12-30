@@ -2454,7 +2454,7 @@
   "item.trtr.litharge": "Litharge",
   "item.trtr.amalgam": "Amalgam",
   "item.trtr.brass_fitting": "Brass Fitting",
-  "tooltip.trtr.litharge": "Raked off the cupel with a shovel, or a lead ingot burnt in a kiln. The lead of lead glaze and lead glass; charcoal reduces it back",
+  "tooltip.trtr.litharge": "Raked off the cupel with a shovel while the lead is blown. The lead of lead glaze and lead glass; charcoal reduces it back",
   "tooltip.trtr.amalgam": "A flask of mercury worked through crushed gold or silver ore. Distil the mercury off in a retort, then sneak-take the metal",
   "tooltip.trtr.brass_fitting": "Valve plugs, bearings and unions: for valves and gauges",
   "item.trtr.rice": "Rice",

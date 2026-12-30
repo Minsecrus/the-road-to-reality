@@ -163,7 +163,7 @@ class CopperAlloyTest {
     @Test
     void appearanceFollowsTheFractureTable() {
         assertEquals("bright", CopperAlloy.appearance(bronze(0)));
-        assertEquals("bright", CopperAlloy.appearance(bronze(4)));
+        assertEquals("ruddy", CopperAlloy.appearance(bronze(4)), "4% tin is neither bronze nor copper of 99.5% (docs/017)");
         assertEquals("bronze_low", CopperAlloy.appearance(bronze(5)));
         assertEquals("bronze_golden", CopperAlloy.appearance(bronze(8)));
         assertEquals("bronze_golden", CopperAlloy.appearance(bronze(12)));

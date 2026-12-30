@@ -147,7 +147,6 @@ public final class LeadSilverModule {
 
         KilnRecipes.register(new Roast());
         KilnRecipes.register(new BoneAsh());
-        KilnRecipes.register(new LeadCalcining());
         KilnRecipes.register(CementationCrucibleItem.KILN_RULE);
         KilnRecipes.registerFiredListener(Fumes::kilnFired);
     }
@@ -238,22 +237,6 @@ public final class LeadSilverModule {
             return temperatureK >= BONE_ASH_K ? new ItemStack(BONE_ASH.get(), stack.getCount()) : null;
         }
     }
-
-    /** 铅锭在窑里敞着烧成密陀僧（016 cupellation：2Pb + O2 → 2PbO，≥ 1170 K）：一锭 10 mol 出 7 份 1.35 mol 的。 */
-    private static final class LeadCalcining implements KilnRecipes.Rule {
-        @Override
-        public boolean accepts(ItemStack stack) {
-            return stack.is(LEAD_INGOT.get()) && stack.getCount() * LITHARGE_PER_INGOT <= 64;
-        }
-
-        @Override
-        public ItemStack result(ItemStack stack, double temperatureK) {
-            return temperatureK >= com.trtr.process.Cupellation.MIN_K
-                    ? new ItemStack(LITHARGE_ITEM.get(), stack.getCount() * LITHARGE_PER_INGOT) : null;
-        }
-    }
-
-    public static final int LITHARGE_PER_INGOT = (int) Math.floor(Compositions.INGOT_MOL / LITHARGE_MOL);
 
     public static String id(String path) {
         return TRTR.MODID + ":" + path;

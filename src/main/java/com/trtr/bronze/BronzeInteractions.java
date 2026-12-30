@@ -212,6 +212,10 @@ public final class BronzeInteractions {
         if (found) {
             KnappingMenu.give(player, panned);
             player.displayClientMessage(Component.translatable("message.trtr.placer_found"), true);
+        } else {
+            // 没淘出东西时照旧说一句筛底的重砂（地质模块的提示），不然这次点击把它盖掉了。
+            player.displayClientMessage(com.trtr.geology.GeologyEvents.panMessage(com.trtr.geology.Prospecting.heavyMinerals(
+                    (net.minecraft.server.level.ServerLevel) level, hit.getBlockPos())), true);
         }
         level.playSound(null, player.blockPosition(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 0.5F, found ? 1.6F : 1.1F);
         sieve.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));

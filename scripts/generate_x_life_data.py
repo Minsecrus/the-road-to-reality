@@ -583,7 +583,7 @@ write('data/trtr/recipe/frying.json', {'type': 'trtr:frying', 'category': 'misc'
 shaped('ice_box', ['PPP', 'PFP', 'PPP'], {'P': PLANKS, 'F': 'felt'})
 shaped('bedroll', ['LL', 'GG'], {'L': 'minecraft:leather', 'G': 'grass_bundle'})
 shaped('salt_lick', ['SS', 'SS'], {'S': 'salt'})
-shapeless('obsidian_flake', ['minecraft:obsidian'], count=4)
+shapeless('obsidian_flake', ['minecraft:obsidian'])  # durable items do not stack: one flake a block
 shapeless('copper_plough', ['wooden_plough', 'minecraft:copper_ingot'])
 shapeless('iron_plough', ['wooden_plough', 'iron_plate'])
 shaped('iron_sickle', ['BR', 'BS'], {'B': 'wrought_iron_bar', 'R': 'rope', 'S': STICK})
@@ -659,7 +659,6 @@ tag('item', 'protective/goggles', ['trtr:goggles'])
 tag('block', 'mineable/axe', ['trtr:fish_weir', 'trtr:spinning_wheel', 'trtr:ice_box'], 'minecraft')
 tag('block', 'mineable/shovel', ['trtr:threshing_floor', 'trtr:irrigation_channel'], 'minecraft')
 tag('block', 'mineable/pickaxe', ['trtr:lined_irrigation_channel', 'trtr:salt_lick'], 'minecraft')
-tag('block', 'beds', ['trtr:bedroll'], 'minecraft')
 GAP_VALUES = {'rice': 0.3, 'cotton_seeds': 0.15, 'cotton_fiber': 0.3, 'millet': 0.2, 'rapeseed': 0.2, 'sesame': 0.25,
               'sugar_beet': 0.3, 'threshed_grain': 0.35, 'asbestos_fibre': 3.0, 'flatbread': 0.5, 'fried_meat': 1.5,
               'potted_meat': 2.5, 'obsidian_flake': 0.3, 'butter': 0.8, 'cheese': 1.0, 'felt': 1.0, 'goggles': 6.0,

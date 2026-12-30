@@ -104,8 +104,14 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         if (level == null || current == null || !current.valid() || column.size() >= columnCapacity()) {
             return;
         }
-        net.minecraft.world.phys.AABB shaft = new net.minecraft.world.phys.AABB(current.min().x(), current.min().y(),
-                current.min().z(), current.max().x() + 1, current.max().y() + 2, current.max().z() + 1).deflate(1, 0, 1);
+        int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE,
+                z1 = Integer.MIN_VALUE;
+        for (MasonryScan.Pos cell : current.interior()) {
+            x0 = Math.min(x0, cell.x()); y0 = Math.min(y0, cell.y()); z0 = Math.min(z0, cell.z());
+            x1 = Math.max(x1, cell.x()); y1 = Math.max(y1, cell.y()); z1 = Math.max(z1, cell.z());
+        }
+        // 内膛本身，加上窑口上方一格：扔在窑外的东西不收。
+        net.minecraft.world.phys.AABB shaft = new net.minecraft.world.phys.AABB(x0, y0, z0, x1 + 1, y1 + 2, z1 + 1);
         for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, shaft,
                 net.minecraft.world.entity.item.ItemEntity::isAlive)) {
             ItemStack stack = entity.getItem();

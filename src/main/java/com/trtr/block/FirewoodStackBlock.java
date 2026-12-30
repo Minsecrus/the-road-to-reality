@@ -57,6 +57,15 @@ public class FirewoodStackBlock extends Block implements EntityBlock {
         return new FirewoodStackBlockEntity(pos, state);
     }
 
+    /** 柴堆没烧完就被挖开：脚下的陶罐原样掉出来。 */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof FirewoodStackBlockEntity heap && heap.hasJar()) {
+            Block.popResource(level, pos, new ItemStack(com.trtr.bronze.BronzeModule.JAR.get()));
+        }
+        super.onRemove(state, level, pos, newState, moved);
+    }
+
     public static boolean isTorch(ItemStack stack) {
         return stack.is(Items.TORCH) || stack.is(Items.SOUL_TORCH);
     }
@@ -134,6 +143,7 @@ public class FirewoodStackBlock extends Block implements EntityBlock {
         if (stack.hasJar()) {
             Block.popResource(level, pos, new ItemStack(pieces >= CharcoalHeap.TAR_MIN_PIECES
                     ? com.trtr.bronze.BronzeModule.WOOD_TAR.get() : com.trtr.bronze.BronzeModule.JAR.get()));
+            stack.setJar(false);
         }
         level.setBlock(pos, pieces > 0
                 ? TRTRBlocks.CHARCOAL_HEAP.get().defaultBlockState().setValue(CharcoalHeapBlock.COUNT, Math.min(3, pieces))
