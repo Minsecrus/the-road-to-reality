@@ -2372,5 +2372,8 @@
   "message.trtr.order_blank": "This order names no product yet",
   "message.trtr.order_given": "%s took the order",
   "tooltip.trtr.charge_sheet.device": "Device: %s",
-  "tooltip.trtr.charge_sheet.steps": "%s operations"
+  "tooltip.trtr.charge_sheet.steps": "%s operations",
+  "profession.trtr.carpenter": "Carpenter",
+  "profession.trtr.herder": "Herder",
+  "message.trtr.station_not_yours": "This workstation lies in a settlement you do not manage"
 }

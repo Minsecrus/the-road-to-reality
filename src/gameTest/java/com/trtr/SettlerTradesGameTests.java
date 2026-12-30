@@ -226,6 +226,54 @@ public class SettlerTradesGameTests {
         finish(helper, settlement);
     }
 
+    @GameTest(template = "empty")
+    public static void oreDresserFeedsTheStampMillAndSievesAtWater(GameTestHelper helper) {
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "stamp-owner");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 2);
+        Mastery.grant(helper.getLevel(), owner.getUUID(), Professions.ORE_DRESSER.id());
+        // A sorting table with a stamp mill beside it: picked chunks go under the stamps and come out medium-fine.
+        BlockPos table = new BlockPos(3, 2, 3);
+        BlockPos millPos = new BlockPos(4, 2, 3);
+        helper.setBlock(table, DressingModule.SORTING_TABLE.get());
+        helper.setBlock(millPos, com.trtr.power.PowerModule.STAMP_MILL.get());
+        var mill = (com.trtr.power.ProcessorBlockEntity) helper.getBlockEntity(millPos);
+        SettlerEntity dresser = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, dresser, table) == null, "An ore dresser at the table");
+        ItemStack chunks = chunk();
+        chunks.setCount(2);
+        stock(helper, chunks);
+        work(helper, dresser);
+        helper.assertTrue(mill.input().getCount() == 2 && Grains.handPicked(mill.input()) && dresser.carriedCount() == 0
+                && stored(helper, TRTRItems.MALACHITE_CHUNK.get()) == 0, "Both chunks, picked over, lie under the stamps - and only those two: "
+                + mill.input());
+        PowerSettlement.Result turning = new PowerSettlement.Result(1000, 400, 400, 0, 1);
+        for (int second = 0; second < 40 && !mill.input().isEmpty(); second++) mill.settled(turning);
+        helper.assertTrue(mill.output().getCount() == 2 && Grains.of(mill.output()) == GrainSize.MEDIUM, "Stamped to a medium grain: " + mill.output());
+        work(helper, dresser);
+        helper.assertTrue(stored(helper, stack -> stack.is(TRTRItems.CRUSHED_ORE.get()) && Grains.of(stack) == GrainSize.MEDIUM) == 2
+                && mill.output().isEmpty(), "He clears the stamps into the store");
+
+        // A table by open water and no sluice: he washes the hammered ore in a sieve.
+        BlockPos byWater = new BlockPos(6, 2, 7);
+        helper.setBlock(byWater, DressingModule.SORTING_TABLE.get());
+        helper.setBlock(new BlockPos(7, 0, 7), Blocks.DIRT);
+        helper.setBlock(new BlockPos(7, 1, 7), Blocks.WATER);
+        SettlerEntity washer = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, washer, byWater) == null, "Another at the table by the water");
+        ItemStack more = chunk();
+        more.setCount(4);
+        stock(helper, more);
+        work(helper, washer);
+        helper.setBlock(new BlockPos(7, 1, 7), Blocks.DIRT);
+        int concentrate = stored(helper, TRTRItems.ORE_CONCENTRATE.get());
+        helper.assertTrue(concentrate > 0 && concentrate <= 4 && stored(helper, TRTRItems.MALACHITE_CHUNK.get()) == 0
+                && stored(helper, stack -> stack.is(TRTRItems.CRUSHED_ORE.get()) && Grains.of(stack) == GrainSize.COARSE) == 0,
+                "Four chunks picked, hammered and sieved to concentrate: " + concentrate);
+        finish(helper, settlement);
+    }
+
     /** The hearth sits in the floor, the three-high shaft on top of it. */
     private static final BlockPos CORE = CENTER.below();
 
@@ -258,6 +306,14 @@ public class SettlerTradesGameTests {
                 "Charged with the stone, four pieces of fuel, lit");
         for (int second = 0; second < 900 && kiln.isLit(); second++) kiln.stepSecond();
         helper.assertTrue(!kiln.isLit(), "The fire burns out");
+        // The kiln is drawn by hand: bare hands wait for 330 K, leather gloves manage 600 K (the life module's table).
+        helper.assertTrue(kiln.temperature() > 600 && !burner.workStep(), "Too hot to draw: " + kiln.temperature());
+        for (int second = 0; second < 5000 && kiln.temperature() >= 600; second++) kiln.stepSecond();
+        helper.assertTrue(kiln.temperature() < 600 && kiln.temperature() > 330 && !burner.workStep(),
+                "Cool enough for gloves, not for bare hands: " + kiln.temperature());
+        owner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(com.trtr.life.LifeModule.LEATHER_GLOVES.get()));
+        burner.interact(owner, net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.assertTrue(burner.gear().contains(com.trtr.process.ProtectionRules.Gear.GLOVES), "He pulls on the gloves");
         work(helper, burner);
         helper.assertTrue(kiln.isEmpty() && stored(helper, LimeModule.QUICKLIME.get()) == 4,
                 "Four limestone, four quicklime: " + stored(helper, LimeModule.QUICKLIME.get()));

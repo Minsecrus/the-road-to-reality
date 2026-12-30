@@ -162,6 +162,39 @@ public class SettlerGrowthGameTests {
         finish(helper, settlement);
     }
 
+    @GameTest(template = "empty", skyAccess = true) // no barrier ceiling: beds and the school need real roofs
+    public static void aSchoolGivesNewcomersAHeadStartFromLevelFive(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.DIRT);
+        SettlerGameTests.campfire(helper, true);
+        for (BlockPos foot : BEDS) bed(helper, foot, true);
+        FakePlayer owner = player(helper, "school-owner");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 5);
+        helper.assertTrue(Settlements.arrivalCheck(level, settlement) == 1, "A wanderer arrives");
+        SettlerEntity first = Settlements.residents(level, settlement).get(0);
+        helper.assertTrue(first.workDays() == 0, "No school: he starts from nothing");
+        BlockPos sign = new BlockPos(6, 2, 2);
+        helper.setBlock(sign, SettlerModule.SCHOOL_SIGN.get());
+        helper.setBlock(sign.above(2), Blocks.OAK_PLANKS);
+        helper.assertTrue(Facilities.survey(level, settlement).school(), "A school sign under a roof is a school");
+        stock(helper, new ItemStack(Items.BREAD, 64));
+        int arrived = Settlements.arrivalCheck(level, settlement);
+        helper.assertTrue(arrived >= 1, "More come");
+        for (SettlerEntity resident : Settlements.residents(level, settlement)) {
+            if (resident == first) continue;
+            helper.assertTrue(resident.workDays() == SettlerRules.SCHOOL_START_DAYS && resident.output() > first.output(),
+                    "Schooled newcomers arrive with five days' practice and work faster for it");
+        }
+        civ(helper, 4);
+        settlement.removeResident(first.getUUID());
+        first.discard();
+        helper.assertTrue(Settlements.arrivalCheck(level, settlement) == 1, "Another, at level 4");
+        helper.assertTrue(Settlements.residents(level, settlement).stream().anyMatch(resident -> resident.workDays() == 0),
+                "Below level 5 the school counts for nothing");
+        finish(helper, settlement);
+    }
+
     @GameTest(template = "empty", skyAccess = true) // the roof to mend and the garden need the sky
     public static void fiveSettlersMendTheirRoofsAndKeepAKitchenGarden(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

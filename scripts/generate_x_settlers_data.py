@@ -338,7 +338,8 @@ PROFESSIONS = {'gatherer': ('采集者', 'Gatherer'), 'farmer': ('农夫', 'Farm
                'glassmaker': ('玻璃匠', 'Glassmaker'), 'assayer': ('化验员', 'Assayer'), 'stoker': ('司炉', 'Stoker'),
                'machinist': ('机工', 'Machinist'), 'miner': ('矿工', 'Miner'), 'mason': ('石匠', 'Mason'),
                'smith': ('锻工', 'Smith'), 'carter': ('车夫', 'Carter'), 'boatman': ('船工', 'Boatman'),
-               'chemist': ('化工', 'Chemist'), 'electrician': ('电工', 'Electrician')}
+               'chemist': ('化工', 'Chemist'), 'electrician': ('电工', 'Electrician'), 'carpenter': ('木匠', 'Carpenter'),
+               'herder': ('牧人', 'Herder')}
 translations = {f'profession.trtr.{key}': names for key, names in PROFESSIONS.items()}
 translations.update({
     'entity.trtr.settler': ('居民', 'Settler'),
@@ -384,6 +385,7 @@ translations.update({
     'message.trtr.blueprint_given': ('%s 收下了图纸', '%s took the plan'),
     'message.trtr.gear_given': ('%s 穿上了', '%s put it on'),
     'message.trtr.settler_off_work': ('%s；伤病停工，还要 %s 日', '%s; off work for %s more day(s)'),
+    'message.trtr.station_not_yours': ('这个工位在别人的聚落里', 'This workstation lies in a settlement you do not manage'),
     'message.trtr.route_marked': ('这面旗记下了，把手里这面插到路线的另一头', 'Marked: plant the flag in your hand at the other end of the route'),
     'message.trtr.route_linked': ('路线连好了，全长 %s 格', 'Route linked, %s blocks long'),
     'message.trtr.route_end_gone': ('路线的另一头不见了', 'The other end of the route is gone'),

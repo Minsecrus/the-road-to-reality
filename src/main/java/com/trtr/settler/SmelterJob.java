@@ -45,8 +45,13 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
 
     @Override
     public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
-        return state.is(TRTRBlocks.CRUCIBLE_FURNACE.get());
+        if (state.is(TRTRBlocks.CRUCIBLE_FURNACE.get())) return true;
+        // 别的冶炼炉（灰吹炉、锌蒸馏罐、土高炉、搅炼炉、坩埚钢炉……）：照"设备通用"的配料单干，见 ChemistJob。
+        return level.getBlockEntity(pos) instanceof com.trtr.multiblock.FurnaceBlockEntity furnace
+                && SMELTING_MODULES.contains(ChargeSheets.module(furnace));
     }
+
+    private static final java.util.Set<String> SMELTING_MODULES = java.util.Set.of("leadsilver", "ironworks", "bloomery");
 
     @Override
     public boolean mastered(ServerLevel level, Settlement settlement) {
@@ -69,7 +74,12 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
 
     @Override
     public void deviceSecond(SettlerEntity worker, ServerLevel level, BlockPos pos) {
-        furnaceSecond(worker, level, pos);
+        ChargeSheet sheet = sheetOf(worker);
+        if (sheet != null && sheet.generic()) {
+            ChemistJob.replaySecond(worker, level, pos);
+        } else {
+            furnaceSecond(worker, level, pos);
+        }
     }
 
     private static Predicate<ItemStack> item(String id) {
@@ -91,7 +101,8 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         ChargeSheet sheet = sheetOf(worker);
-        if (sheet == null || sheet.generic() || !(level.getBlockEntity(station) instanceof CrucibleFurnaceBlockEntity furnace)) return null;
+        if (sheet != null && sheet.generic()) return ChemistJob.planReplay(worker, level, station);
+        if (sheet == null || !(level.getBlockEntity(station) instanceof CrucibleFurnaceBlockEntity furnace)) return null;
         if (running(worker)) {
             ChargeSheets.registerReplay(level, station, worker);
             return null; // the furnace clock drives the batch

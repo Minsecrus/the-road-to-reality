@@ -2372,5 +2372,8 @@
   "message.trtr.order_blank": "这张订单还没写产品",
   "message.trtr.order_given": "%s 收下了订单",
   "tooltip.trtr.charge_sheet.device": "设备：%s",
-  "tooltip.trtr.charge_sheet.steps": "%s 步操作"
+  "tooltip.trtr.charge_sheet.steps": "%s 步操作",
+  "profession.trtr.carpenter": "木匠",
+  "profession.trtr.herder": "牧人",
+  "message.trtr.station_not_yours": "这个工位在别人的聚落里"
 }

@@ -302,12 +302,11 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     /**
-     * 空手去拿一件热东西。温度手套挡得住（{@code ProtectionRules.canHandle}）就没事，否则烫伤 2 点。
-     * 用钳子夹的不走这里。返回有没有烫着。
+     * 这么热的东西他的手拿不拿得了：光手到 330 K，戴皮手套到 600 K（{@code ProtectionRules.canHandle}，和玩家同一条线）。
+     * 工人不会伸手去拿拿不了的东西——出窑的活要等窑凉到这个温度；用钳子夹的不问这里。
      */
-    public boolean handleHot(double temperatureK) {
-        if (com.trtr.process.ProtectionRules.canHandle(temperatureK, gear())) return false;
-        return burn(2.0F);
+    public boolean canHandle(double temperatureK) {
+        return com.trtr.process.ProtectionRules.canHandle(temperatureK, gear());
     }
 
     private boolean burn(float amount) {

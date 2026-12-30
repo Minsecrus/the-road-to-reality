@@ -345,6 +345,102 @@ public class SettlerWorksGameTests {
         }
     }
 
+    @GameTest(template = "empty")
+    public static void carpenterWorksTheBenchPatternAndHerderTendsThePen(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "wood-owner");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 4);
+        BlockPos benchPos = new BlockPos(6, 2, 2);
+        helper.setBlock(benchPos, com.trtr.power.PowerModule.WOODWORKING_BENCH.get());
+        Item gear = com.trtr.power.PowerModule.WOODEN_GEAR.get();
+        SettlerEntity carpenter = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, carpenter, benchPos) != null, "The owner has made nothing at a bench yet");
+        owner.getInventory().add(new ItemStack(gear));
+        Mastery.scan(level, owner);
+        owner.getInventory().clearContent();
+        helper.assertTrue(assign(helper, owner, carpenter, benchPos) == null && carpenter.profession() == Professions.CARPENTER, "A carpenter");
+        // The bench's pattern is his order: wooden gears, four planks and a stick each.
+        stock(helper, new ItemStack(Items.OAK_PLANKS, 9), new ItemStack(Items.STICK, 3));
+        work(helper, carpenter);
+        helper.assertTrue(stored(helper, gear) == 2 && stored(helper, Items.OAK_PLANKS) == 1 && stored(helper, Items.STICK) == 1
+                && carpenter.carriedCount() == 0, "Two gears from eight planks and two sticks; the odd plank stays: " + stored(helper, gear));
+
+        // The herder: manure from the pen, wool off the sheep, and wheat to a pair of cows while the herd is small.
+        BlockPos penPos = new BlockPos(4, 2, 6);
+        helper.setBlock(penPos, LifeModule.MANURE_PEN.get());
+        var pen = (com.trtr.life.LifeBlockEntities.VatBlockEntity) helper.getBlockEntity(penPos);
+        var cowA = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.COW, penPos.east());
+        var cowB = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.COW, penPos.west());
+        var sheep = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.SHEEP, penPos.north());
+        SettlerEntity herder = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, herder, penPos) != null, "The owner has never kept animals");
+        owner.getInventory().add(new ItemStack(LifeModule.MANURE.get()));
+        Mastery.scan(level, owner);
+        owner.getInventory().clearContent();
+        helper.assertTrue(assign(helper, owner, herder, penPos) == null && herder.profession() == Professions.HERDER, "A herder");
+        pen.setStart(level.getGameTime());
+        pen.advance(24000);
+        stock(helper, new ItemStack(Items.WHEAT, 6));
+        work(helper, herder);
+        helper.assertTrue(stored(helper, LifeModule.MANURE.get()) == 3, "A day of three animals: three manure, got " + stored(helper, LifeModule.MANURE.get()));
+        helper.assertTrue(sheep.isSheared() && stored(helper, stack -> stack.is(net.minecraft.tags.ItemTags.WOOL)) == 1, "The sheep is shorn, its wool in the store");
+        helper.assertTrue(cowA.isInLove() && cowB.isInLove() && stored(helper, Items.WHEAT) == 4 && herder.carriedCount() == 0,
+                "One pair fed a day, two wheat: " + stored(helper, Items.WHEAT));
+        cowA.discard();
+        cowB.discard();
+        sheep.discard();
+        finish(helper, settlement);
+    }
+
+    @GameTest(template = "empty")
+    public static void farmerManuresHungrySoilAndNobodyWorksInAnotherSettlement(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "soil-owner");
+        FakePlayer stranger = player(helper, "soil-stranger");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 4);
+        BlockPos flagPos = new BlockPos(4, 2, 4);
+        BlockPos plot = new BlockPos(5, 1, 4);
+        helper.setBlock(flagPos, SettlerModule.FIELD_FLAG.get());
+        helper.setBlock(plot, Blocks.FARMLAND);
+        BlockPos soilPos = helper.absolutePos(plot);
+        var worn = com.trtr.life.Soils.get(level, soilPos);
+        com.trtr.life.Soils.set(level, soilPos, new com.trtr.process.SoilRules.Soil(10, 10, 10, worn.ph(), worn.leach(), worn.burned(), worn.fallowSince()));
+        Mastery.grant(level, owner.getUUID(), Professions.FARMER.id());
+        SettlerEntity farmer = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, farmer, flagPos) == null, "A farmer");
+        farmer.setWorkRadius(2);
+        stock(helper, new ItemStack(LifeModule.MANURE.get(), 2), new ItemStack(LifeModule.AGRICULTURAL_LIME.get(), 2));
+        work(helper, farmer);
+        var fed = com.trtr.life.Soils.get(level, soilPos);
+        helper.assertTrue(fed.n() > 10 && stored(helper, LifeModule.MANURE.get()) < 2, "Manure from the store went on the worn plot: N " + fed.n());
+        helper.assertTrue(stored(helper, LifeModule.AGRICULTURAL_LIME.get()) == 2, "Lime changes the soil's reaction: he leaves that to the owner");
+        com.trtr.life.Soils.set(level, soilPos, worn);
+
+        // docs/021 六: a workstation or a route end inside somebody else's settlement is not his to use.
+        BlockPos theirs = new BlockPos(8, 2, 8);
+        Settlement other = com.trtr.settler.SettlementData.get(level).create(helper.absolutePos(theirs), stranger.getUUID(), 0);
+        other.setRadius(1);
+        helper.setBlock(theirs, SettlerModule.GATHER_FLAG.get());
+        Mastery.grant(level, owner.getUUID(), Professions.GATHERER.id());
+        SettlerEntity idle = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, idle, theirs) != null && idle.profession() == null,
+                "He cannot post his settler to a flag in a stranger's settlement");
+        other.authorise(owner.getUUID());
+        helper.assertTrue(assign(helper, owner, idle, theirs) == null, "Once on their list he can");
+        other.revoke(owner.getUUID());
+        BlockPos near = new BlockPos(6, 2, 6);
+        helper.setBlock(near, flag(SettlerModule.ROUTE_FLAG.get(), Direction.NORTH));
+        helper.setBlock(theirs, flag(SettlerModule.ROUTE_FLAG.get(), Direction.NORTH));
+        helper.assertTrue(RouteFlagBlock.link(level, owner, helper.absolutePos(near), helper.absolutePos(theirs)) != null
+                && settlement.routeEnd(helper.absolutePos(near)) == null, "Nor run a route into it to empty their chests");
+        com.trtr.settler.SettlementData.get(level).remove(other);
+        finish(helper, settlement);
+    }
+
     private static BarrelBlockEntity barrel(GameTestHelper helper, BlockPos pos, ItemStack... stacks) {
         helper.setBlock(pos, Blocks.BARREL);
         BarrelBlockEntity barrel = (BarrelBlockEntity) helper.getBlockEntity(pos);

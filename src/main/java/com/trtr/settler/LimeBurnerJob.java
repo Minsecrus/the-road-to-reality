@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 石灰工（docs/021 职业表；docs/017 石灰）：工位是一座竖窑的窑膛（{@code kiln_hearth}）。
  * 窑体完好时，从仓库取石灰石（或泥灰岩）装窑，加 {@value #FUEL_PER_FIRING} 份燃料，点火；火灭后把窑里的东西全部出窑
  * （生石灰、草木灰，连同没烧透的石灰石，后者下一窑再装）。他不鼓风、不判断窑温：砖窑加木炭够得着石灰石的分解温度，
- * 窑砌得不对就一直出生料。"带徒弟"的凭据：主人背包里有过生石灰或水硬石灰。
+ * 窑砌得不对就一直出生料。出窑要等窑凉到手拿得了（光手 330 K，戴皮手套 600 K）。"带徒弟"的凭据：主人背包里有过生石灰或水硬石灰。
  */
 public final class LimeBurnerJob extends Profession {
     public static final int FUEL_PER_FIRING = 4;
@@ -47,6 +47,8 @@ public final class LimeBurnerJob extends Profession {
         int phase = worker.jobData().getInt(PHASE);
         if (kiln.isLit()) return null; // burning
         if (phase == FIRED || (phase == IDLE && !kiln.isEmpty())) {
+            // 出窑是伸手进去掏：窑还烫手就等它凉。戴着皮手套的 600 K 就能出，光手要等到 330 K。
+            if (!kiln.isEmpty() && !worker.canHandle(kiln.temperature())) return null;
             if (kiln.isEmpty()) {
                 worker.jobData().putInt(PHASE, IDLE);
             } else {

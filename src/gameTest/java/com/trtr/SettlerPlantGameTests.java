@@ -172,6 +172,90 @@ public class SettlerPlantGameTests {
     }
 
     @GameTest(template = "empty")
+    public static void smelterRunsACupellationFromADeviceSheetBellowsAndAll(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "cupel-owner");
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 4);
+        BlockPos hearthPos = CENTER;
+        BlockPos bellowsPos = CENTER.south();
+        BlockPos abs = helper.absolutePos(hearthPos);
+        helper.setBlock(hearthPos, LeadSilverModule.CUPELLATION_HEARTH.get());
+        helper.setBlock(bellowsPos, TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(com.trtr.block.BellowsBlock.FACING, Direction.NORTH));
+        var hearth = (com.trtr.leadsilver.CupellationHearthBlockEntity) helper.getBlockEntity(hearthPos);
+
+        // ---- the owner cupels two ingots of crude lead with a sheet recording
+        ItemStack sheet = new ItemStack(SettlerModule.CHARGE_SHEET.get());
+        click(helper, owner, hearthPos, sheet, Direction.UP);
+        click(helper, owner, hearthPos, new ItemStack(LeadSilverModule.CUPEL.get()), Direction.UP);
+        click(helper, owner, hearthPos, new ItemStack(LeadSilverModule.CRUDE_LEAD.get()), Direction.UP);
+        click(helper, owner, hearthPos, new ItemStack(LeadSilverModule.CRUDE_LEAD.get()), Direction.UP);
+        for (int i = 0; i < 4; i++) click(helper, owner, hearthPos, new ItemStack(Items.CHARCOAL), Direction.NORTH);
+        click(helper, owner, hearthPos, new ItemStack(Items.TORCH), Direction.NORTH);
+        helper.assertTrue(hearth.isLit() && hearth.hasCupel(), "Cupel set, lead on it, fire lit");
+        for (int second = 0; second < 120; second++) {
+            hearth.stepSecond();
+            ChargeSheets.furnaceSecond(level, abs);
+        }
+        int strokes = 0;
+        for (int second = 0; second < 60 && !hearth.flashed(); second++) {
+            if (second % 4 == 0) {
+                click(helper, owner, bellowsPos, ItemStack.EMPTY, Direction.UP);
+                strokes++;
+            }
+            hearth.stepSecond();
+            ChargeSheets.furnaceSecond(level, abs);
+        }
+        helper.assertTrue(hearth.flashed(), "Under the blast the lead goes into the cupel and the silver flashes");
+        owner.getInventory().clearContent();
+        click(helper, owner, hearthPos, ItemStack.EMPTY, Direction.UP);
+        double silver = 0;
+        for (int slot = 0; slot < owner.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = owner.getInventory().getItem(slot);
+            if (stack.is(LeadSilverModule.SILVER_BUTTON.get())) silver = Compositions.of(stack).amountOf(com.trtr.chem.LeadSilverSubstances.SILVER);
+        }
+        helper.assertTrue(silver > 0 && !hearth.hasCupel(), "The owner takes his silver button: " + silver);
+        owner.getInventory().clearContent();
+        click(helper, owner, hearthPos, sheet, Direction.UP);
+        ChargeSheet written = sheet.get(SettlerModule.SHEET.get());
+        int pumps = strokes;
+        helper.assertTrue(written != null && written.device().equals("trtr:cupellation_hearth")
+                && written.ops().stream().filter(op -> op.kind() == ChargeSheetRules.Kind.PUMP).count() == pumps,
+                "The sheet holds the clicks and every stroke of the bellows: " + (written == null ? null : written.ops().size()));
+        var needs = ChargeSheetRules.requirements(written.ops());
+        helper.assertTrue(needs.get("trtr:cupel") == 1 && needs.get("trtr:crude_lead") == 2 && needs.get("minecraft:charcoal") == 4
+                && needs.get("minecraft:torch") == 1 && needs.size() == 4, "One cupel, two lead, four charcoal, a torch: " + needs);
+        for (int second = 0; second < 900 && hearth.isLit(); second++) hearth.stepSecond();
+
+        // ---- a smelter does the same batch from the sheet
+        SettlerEntity smelter = settler(helper, settlement);
+        helper.assertTrue(assign(helper, owner, smelter, hearthPos) == null && smelter.profession() == Professions.SMELTER,
+                "The cupellation hearth is a smelter's post");
+        owner.setItemInHand(InteractionHand.MAIN_HAND, sheet);
+        smelter.interact(owner, InteractionHand.MAIN_HAND);
+        stock(helper, new ItemStack(LeadSilverModule.CUPEL.get()), new ItemStack(LeadSilverModule.CRUDE_LEAD.get(), 2),
+                new ItemStack(Items.CHARCOAL, 4), new ItemStack(Items.TORCH));
+        work(helper, smelter);
+        helper.assertTrue(hearth.isLit() && hearth.hasCupel() && stored(helper, LeadSilverModule.CRUDE_LEAD.get()) == 0, "He sets it up as recorded");
+        for (int second = 0; second < written.seconds(); second++) {
+            hearth.stepSecond();
+            ChargeSheets.furnaceSecond(level, abs);
+        }
+        work(helper, smelter);
+        ItemStack button = ItemStack.EMPTY;
+        var chest = SettlerGameTests.chest(helper);
+        for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+            if (chest.getItem(slot).is(LeadSilverModule.SILVER_BUTTON.get())) button = chest.getItem(slot);
+        }
+        helper.assertTrue(Math.abs(Compositions.of(button).amountOf(com.trtr.chem.LeadSilverSubstances.SILVER) - silver) < 1e-9,
+                "The same silver, to the last grain: " + Compositions.of(button).amountOf(com.trtr.chem.LeadSilverSubstances.SILVER));
+        helper.assertTrue(stored(helper, LeadSilverModule.SPENT_CUPEL.get()) == 1 && stored(helper, Items.TORCH) == 1 && smelter.carriedCount() == 0,
+                "The spent cupel and the torch come home with it");
+        finish(helper, settlement);
+    }
+
+    @GameTest(template = "empty")
     public static void electricianHangsAnodesFeedsAluminaAndTapsThePot(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         floor(helper, Blocks.DIRT);

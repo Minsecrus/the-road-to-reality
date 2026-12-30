@@ -66,11 +66,14 @@ public class RouteFlagBlock extends FlagBlock {
         }
         SettlementData data = SettlementData.get(level);
         Settlement settlement = null;
+        boolean foreign = false;
         for (BlockPos end : new BlockPos[] {here, there}) {
             Settlement at = data.at(end);
             if (at != null && at.canManage(player)) settlement = at;
+            // An end inside somebody else's settlement would let a carter empty their chests.
+            foreign |= at != null && !at.canManage(player);
         }
-        if (settlement == null) {
+        if (settlement == null || foreign) {
             return Component.translatable("message.trtr.route_not_yours");
         }
         settlement.link(here, there);

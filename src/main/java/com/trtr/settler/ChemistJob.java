@@ -68,9 +68,15 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
 
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        return planReplay(worker, level, station);
+    }
+
+    /** 照一张"设备通用"的配料单干一批；冶工在坩埚炉以外的炉子上也走这里。 */
+    @Nullable
+    static Task planReplay(SettlerEntity worker, ServerLevel level, BlockPos station) {
         ChargeSheet sheet = sheetFor(worker, level, station);
         if (sheet == null) return null;
-        if (replaying(worker)) {
+        if (worker.jobData().getBoolean(RUNNING)) {
             ChargeSheets.registerReplay(level, station, worker);
             return null; // the device's clock drives the batch
         }
@@ -97,7 +103,7 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
         return new Task(station, 20, () -> start(worker, level, station));
     }
 
-    private void start(SettlerEntity worker, ServerLevel level, BlockPos station) {
+    private static void start(SettlerEntity worker, ServerLevel level, BlockPos station) {
         CompoundTag data = worker.jobData();
         data.putBoolean(RUNNING, true);
         data.putInt(SECOND, 0);
@@ -108,7 +114,11 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
 
     @Override
     public void deviceSecond(SettlerEntity worker, ServerLevel level, BlockPos station) {
-        if (!replaying(worker)) return;
+        replaySecond(worker, level, station);
+    }
+
+    static void replaySecond(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        if (!worker.jobData().getBoolean(RUNNING)) return;
         worker.jobData().putInt(SECOND, worker.jobData().getInt(SECOND) + 1);
         applyDue(worker, level, station);
     }
@@ -125,6 +135,13 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
         List<Op> ops = sheet.ops();
         while (next < ops.size() && ops.get(next).second() <= second) {
             Op op = ops.get(next++);
+            if (op.kind() == Kind.PUMP) {
+                // A stroke of the bellows that stand against the device, if they are still there.
+                if (SmelterJob.hasBellows(level, station) && level.getBlockEntity(station) instanceof com.trtr.forge.BlastTarget target) {
+                    target.blast();
+                }
+                continue;
+            }
             if (op.kind() != Kind.CLICK) continue;
             Direction face = Direction.byName(op.face());
             Hands.click(worker, level, station, face == null ? Direction.UP : face,

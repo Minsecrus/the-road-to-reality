@@ -277,7 +277,7 @@ public final class ChargeSheets {
             BlockPos target = pos.relative(state.getValue(BellowsBlock.FACING));
             Recording recording = RECORDINGS.get(key(level, target));
             if (recording != null && recording.player.equals(event.getEntity().getUUID())
-                    && level.getBlockEntity(target) instanceof CrucibleFurnaceBlockEntity) {
+                    && (!recording.device.isEmpty() || level.getBlockEntity(target) instanceof CrucibleFurnaceBlockEntity)) {
                 resolve(level, target, recording);
                 recording.ops.add(new Op(recording.second, Kind.PUMP, ""));
             }

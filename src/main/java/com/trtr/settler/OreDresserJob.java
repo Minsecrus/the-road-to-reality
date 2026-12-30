@@ -85,7 +85,7 @@ public final class OreDresserJob extends Profession {
         if (worker.carried(PICKED) > 0) {
             if (stamps != null) {
                 ItemStack chunk = worker.findCarried(PICKED);
-                if (stamps.insert(chunk.copyWithCount(1)) == 0) return null; // the stamps are busy
+                if (stamps.insertItem(0, chunk.copyWithCount(1), true).getCount() > 0) return null; // the stamps are busy
                 return new Task(stamps.getBlockPos(), 10, () -> {
                     ItemStack next = worker.findCarried(PICKED);
                     if (!next.isEmpty()) next.shrink(stamps.insert(next));

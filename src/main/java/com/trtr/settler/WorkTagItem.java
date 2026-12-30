@@ -70,6 +70,11 @@ public class WorkTagItem extends Item {
         if (profession == null) {
             return Component.translatable("message.trtr.not_a_workstation");
         }
+        // docs/021 六：工位落在别人的聚落里、而这个玩家在那边没有授权，就不能把自己的工人派去用人家的设备和仓库。
+        Settlement there = SettlementData.get(level).at(pos);
+        if (there != null && there != settlement && !there.canManage(player)) {
+            return Component.translatable("message.trtr.station_not_yours");
+        }
         if (Settlements.civLevel(level, settlement) < profession.minLevel()) {
             return Component.translatable("message.trtr.profession_level", profession.name(), profession.minLevel());
         }
