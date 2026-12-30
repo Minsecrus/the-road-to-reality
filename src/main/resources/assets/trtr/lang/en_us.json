@@ -3090,5 +3090,19 @@
   "tooltip.trtr.wooden_wedge": "Drive it into a crack in bedded rock and wet it: it swells and splits off a stone blank",
   "tooltip.trtr.black_powder": "Charge a drill hole (four at most), tamp it with clay, fit a fuse, light it. Untamped it has a fifth of the force; it can misfire, and a misfire touched within 30 seconds goes off",
   "tooltip.trtr.fuse": "Fit it in a charged hole, up to 8, a second each; light it with a torch or flint and steel",
-  "tooltip.trtr.stone_blank": "With a chisel in the crafting grid it dresses into squared stone; two make a millstone. The chisel is kept"
+  "tooltip.trtr.stone_blank": "With a chisel in the crafting grid it dresses into squared stone; two make a millstone. The chisel is kept",
+  "tooltip.trtr.gather_flag": "Gatherer's station: picks stones, grass and clay within 24 blocks for the store",
+  "tooltip.trtr.field_flag": "Farmer's station: a 9 by 9 field level with the flag",
+  "tooltip.trtr.forest_flag": "Woodcutter's station: fells, replants and splits within 12 blocks",
+  "tooltip.trtr.mine_flag": "Miner's station: set it at the drift mouth; he drives 3 wide, 2 high and 16 long the way it faces, and will not go into bad air",
+  "tooltip.trtr.quarry_flag": "Mason's station: splits bedded rock within 3 blocks, dresses it, and builds walls from a blueprint",
+  "tooltip.trtr.route_flag": "Use it on a placed route flag to remember that end, then plant it elsewhere; 48 blocks by land, 256 by water",
+  "tooltip.trtr.mooring_post": "Within two blocks of water it is a dock: route flags go by water and traders charge less freight",
+  "tooltip.trtr.market_stall": "Use with an item for its local price, empty hand to trade, sneak empty-handed for the settlement; from 30 people the residents buy clothing and pottery here",
+  "tooltip.trtr.well": "It counts only with water within 12 blocks straight down; residents want one",
+  "tooltip.trtr.infirmary_sign": "In a roofed room it makes an infirmary: from level 4 the sick get well twice as fast",
+  "tooltip.trtr.school_sign": "In a roofed room it makes a school: from level 5 newcomers arrive with five days' practice",
+  "tooltip.trtr.copper_ring": "Small change",
+  "tooltip.trtr.raw_coin_mold": "Fire it in a kiln",
+  "tooltip.trtr.coin_mold": "From level 4, use on the open top of a crucible furnace with molten copper: ten coins a pour"
 }

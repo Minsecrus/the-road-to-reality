@@ -465,6 +465,28 @@ translations.update({
     'commands.trtr.settlement.untrust': ('%s 不再能指派这里的居民', '%s may no longer assign settlers here'),
     'commands.trtr.settlement.none': ('附近没有你的聚落', 'You own no settlement nearby'),
 })
+# One usage line each (shown by integration.UsageTooltips): the jobs' stations and radii, settler.Facilities (well within
+# 12 blocks down, signs under a roof, mooring post within 2 of water), Growth.market (30 people), RouteFlagBlock, Coins.
+translations.update({
+    'tooltip.trtr.gather_flag': ('采集工位：周围 24 格内捡散石、割草、挖黏土，送回仓库', 'Gatherer\'s station: picks stones, grass and clay within 24 blocks for the store'),
+    'tooltip.trtr.field_flag': ('农夫工位：旗周围 9×9、与旗同高的一块田', 'Farmer\'s station: a 9 by 9 field level with the flag'),
+    'tooltip.trtr.forest_flag': ('樵夫工位：周围 12 格内砍树、补种、劈柴', 'Woodcutter\'s station: fells, replants and splits within 12 blocks'),
+    'tooltip.trtr.mine_flag': ('矿工工位：插在巷道口，沿旗面朝的方向掘 3 宽 2 高 16 格；空气不好他不进去',
+                               'Miner\'s station: set it at the drift mouth; he drives 3 wide, 2 high and 16 long the way it faces, and will not go into bad air'),
+    'tooltip.trtr.quarry_flag': ('石匠工位：周围 3 格内劈层状岩修石，照图纸砌墙', 'Mason\'s station: splits bedded rock within 3 blocks, dresses it, and builds walls from a blueprint'),
+    'tooltip.trtr.route_flag': ('拿着它右键已插好的一面路线旗记下那头，再插到别处连成路线；陆路至多 48 格，水路 256 格',
+                                'Use it on a placed route flag to remember that end, then plant it elsewhere; 48 blocks by land, 256 by water'),
+    'tooltip.trtr.mooring_post': ('放在水边 2 格内算码头：路线旗走水路，行商的运费更低', 'Within two blocks of water it is a dock: route flags go by water and traders charge less freight'),
+    'tooltip.trtr.market_stall': ('拿着东西右键看本地价，空手右键交易，潜行空手看聚落；人口 30 起居民来这里买衣物陶器',
+                                  'Use with an item for its local price, empty hand to trade, sneak empty-handed for the settlement; '
+                                  'from 30 people the residents buy clothing and pottery here'),
+    'tooltip.trtr.well': ('正下方 12 格内见水才算井；居民要有井', 'It counts only with water within 12 blocks straight down; residents want one'),
+    'tooltip.trtr.infirmary_sign': ('挂在带顶的屋里成医馆：文明 4 级起病人好得快一倍', 'In a roofed room it makes an infirmary: from level 4 the sick get well twice as fast'),
+    'tooltip.trtr.school_sign': ('挂在带顶的屋里成学堂：文明 5 级起新来的居民带着五天的手艺', 'In a roofed room it makes a school: from level 5 newcomers arrive with five days\' practice'),
+    'tooltip.trtr.copper_ring': ('找零用的小钱', 'Small change'),
+    'tooltip.trtr.raw_coin_mold': ('入陶窑烧成币范', 'Fire it in a kiln'),
+    'tooltip.trtr.coin_mold': ('文明 4 级起，对着开盖、铜已熔的坩埚炉顶面右键，一次浇 10 枚', 'From level 4, use on the open top of a crucible furnace with molten copper: ten coins a pour'),
+})
 lang(translations)
 
 # Containers that are not vanilla-style inventories but should count as settlement storage.

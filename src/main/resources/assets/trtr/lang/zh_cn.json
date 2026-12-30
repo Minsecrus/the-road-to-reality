@@ -3090,5 +3090,19 @@
   "tooltip.trtr.wooden_wedge": "打进有裂纹的层状岩石，浇水胀开，沿层裂下石坯",
   "tooltip.trtr.black_powder": "装进炮眼（至多 4 份），塞黏土、插引线、点火。没塞住只有五分之一的劲；会哑炮，哑炮 30 秒内一碰就炸",
   "tooltip.trtr.fuse": "插进装好药的炮眼，至多 8 根，每根烧 1 秒；拿火把或打火石点",
-  "tooltip.trtr.stone_blank": "合成格里配一把凿子修成方石；两块凿成磨石。凿子不消耗"
+  "tooltip.trtr.stone_blank": "合成格里配一把凿子修成方石；两块凿成磨石。凿子不消耗",
+  "tooltip.trtr.gather_flag": "采集工位：周围 24 格内捡散石、割草、挖黏土，送回仓库",
+  "tooltip.trtr.field_flag": "农夫工位：旗周围 9×9、与旗同高的一块田",
+  "tooltip.trtr.forest_flag": "樵夫工位：周围 12 格内砍树、补种、劈柴",
+  "tooltip.trtr.mine_flag": "矿工工位：插在巷道口，沿旗面朝的方向掘 3 宽 2 高 16 格；空气不好他不进去",
+  "tooltip.trtr.quarry_flag": "石匠工位：周围 3 格内劈层状岩修石，照图纸砌墙",
+  "tooltip.trtr.route_flag": "拿着它右键已插好的一面路线旗记下那头，再插到别处连成路线；陆路至多 48 格，水路 256 格",
+  "tooltip.trtr.mooring_post": "放在水边 2 格内算码头：路线旗走水路，行商的运费更低",
+  "tooltip.trtr.market_stall": "拿着东西右键看本地价，空手右键交易，潜行空手看聚落；人口 30 起居民来这里买衣物陶器",
+  "tooltip.trtr.well": "正下方 12 格内见水才算井；居民要有井",
+  "tooltip.trtr.infirmary_sign": "挂在带顶的屋里成医馆：文明 4 级起病人好得快一倍",
+  "tooltip.trtr.school_sign": "挂在带顶的屋里成学堂：文明 5 级起新来的居民带着五天的手艺",
+  "tooltip.trtr.copper_ring": "找零用的小钱",
+  "tooltip.trtr.raw_coin_mold": "入陶窑烧成币范",
+  "tooltip.trtr.coin_mold": "文明 4 级起，对着开盖、铜已熔的坩埚炉顶面右键，一次浇 10 枚"
 }
