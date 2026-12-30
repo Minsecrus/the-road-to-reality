@@ -172,6 +172,7 @@ public final class KnowledgeModule {
             }
         });
         Watchers.bootstrap();
+        DeviceCues.bootstrap();
     }
 
     private KnowledgeModule() {}
