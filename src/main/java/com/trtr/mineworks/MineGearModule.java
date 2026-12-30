@@ -47,7 +47,13 @@ public final class MineGearModule {
                     .lootFrom(() -> Blocks.TORCH)));
     public static final DeferredBlock<WallTorchBlock> DIM_WALL_TORCH = TRTRBlocks.BLOCKS.register("dim_wall_torch",
             () -> new WallTorchBlock(ParticleTypes.SMOKE, BlockBehaviour.Properties.ofFullCopy(Blocks.WALL_TORCH).lightLevel(state -> 7)
-                    .lootFrom(() -> Blocks.TORCH)));
+                    .lootFrom(() -> Blocks.TORCH)) {
+                // a wall torch takes its name from its item, and this one has none
+                @Override
+                public String getDescriptionId() {
+                    return "block.trtr.dim_torch";
+                }
+            });
     /** 电石灯：添电石、加水，乙炔火焰亮度 14。明火。 */
     public static final DeferredBlock<MineGearBlocks.CarbideLampBlock> CARBIDE_LAMP = block("carbide_lamp",
             () -> new MineGearBlocks.CarbideLampBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.3F)
