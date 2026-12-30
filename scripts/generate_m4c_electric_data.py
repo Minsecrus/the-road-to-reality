@@ -17,18 +17,18 @@ BLOCKS = ['overhead_wire', 'busbar', 'knife_switch', 'fuse_box', 'ammeter', 'vol
           'lead_acid_battery', 'dynamo', 'electric_motor', 'water_turbine', 'copper_refining_cell', 'zinc_electrowinning_cell',
           'water_electrolyser', 'diaphragm_cell', 'mercury_cell', 'downs_cell', 'magnesium_cell', 'hall_heroult_cell', 'plating_bath',
           'resistance_furnace', 'arc_furnace', 'telegraph', 'incandescent_lamp', 'arc_lamp']
-CARRIES_METAL = ['overhead_wire', 'busbar']
+CARRIES = {'overhead_wire': 'trtr:composition', 'busbar': 'trtr:composition', 'dynamo': 'trtr:winding', 'electric_motor': 'trtr:winding'}
 ITEMS = ['anode_slime', 'porcelain_insulator', 'draw_plate', 'fuse_link', 'green_electrode',
          'graphite_electrode']
 
 electric_models.emit(BLOCKS)
 for name in BLOCKS:
     tag('block', 'mineable/pickaxe', [f'trtr:{name}'], 'minecraft')
-    if name in CARRIES_METAL:
+    if name in CARRIES:
         block_loot(name, [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
             'type': 'minecraft:item', 'name': f'trtr:{name}', 'functions': [{
                 'function': 'minecraft:copy_components', 'source': 'block_entity',
-                'include': ['trtr:composition']}]}]}])
+                'include': [CARRIES[name]]}]}]}])
     else:
         drops_self(name)
 for name in ITEMS:
@@ -57,8 +57,6 @@ SHAPED = {
     'voltaic_pile': (['CWC', 'CWC', 'PPP'], {'C': C, 'W': CLOTH, 'P': P}, 1),
     'daniell_cell': (['CJC', 'CJC', 'BBB'], {'C': C, 'J': 'jar', 'B': B}, 1),
     'lead_acid_battery': (['LNL', 'LGL', 'PPP'], {'L': L, 'N': N, 'G': G, 'P': P}, 1),
-    'dynamo': (['IWI', 'WXW', 'ICI'], {'I': I, 'W': W, 'X': '#trtr:precision/4', 'C': C}, 1),
-    'electric_motor': (['IWI', 'WIW', 'ICI'], {'I': I, 'W': W, 'C': C}, 1),
     'water_turbine': (['III', 'I I', 'ISI'], {'I': I, 'S': 'iron_shaft'}, 1),
     'copper_refining_cell': (['CPC', 'CPC', 'N N'], {'C': C, 'P': P, 'N': N}, 1),
     'zinc_electrowinning_cell': (['LPI', 'LPI', 'N N'], {'L': L, 'P': P, 'I': I, 'N': N}, 1),
@@ -77,6 +75,12 @@ SHAPED = {
 }
 for name, (pattern, key, count) in SHAPED.items():
     shaped(name, pattern, key, count=count)
+# The wires in the grid are the winding: their metal goes into the machine (WoundMachineRecipe). A finished machine under
+# three wires is rewound.
+shaped('dynamo', ['IWI', 'WXW', 'ICI'], {'I': I, 'W': W, 'X': '#trtr:precision/4', 'C': C}, kind='trtr:wound_machine')
+shaped('electric_motor', ['IWI', 'WIW', 'ICI'], {'I': I, 'W': W, 'C': C}, kind='trtr:wound_machine')
+for name in ('dynamo', 'electric_motor'):
+    shaped(f'{name}_rewinding', ['WWW', ' M '], {'W': W, 'M': name}, output=name, kind='trtr:wound_machine')
 shapeless('green_electrode', ['#trtr:materials/carbon_filler', '#trtr:materials/carbon_filler', '#trtr:materials/pitch'])
 # Wire and busbar: the metal's composition goes into the conductor (ConductorRecipe).
 write('data/trtr/recipe/conductor_drawing.json', {'type': 'trtr:conductor_drawing', 'category': 'misc'})
@@ -117,8 +121,8 @@ t = {
  'message.trtr.daniell': ('锌 %s mol · 硫酸铜 %s mol · 沉积铜 %s mol', 'zinc %s mol · copper sulfate %s mol · copper plated %s mol'),
  'message.trtr.battery': ('%s / %s kJ', '%s / %s kJ'),
  'message.trtr.battery_needs_acid': ('要灌 250 mB 30% 以上的硫酸', 'Needs 250 mB of sulfuric acid, 30% or stronger'),
- 'message.trtr.dynamo': ('轴功率 %s W · 发电 %s W', 'shaft %s W · generating %s W'),
- 'message.trtr.motor': ('用电 %s W · 轴功率 %s W', 'drawing %s W · shaft %s W'),
+ 'message.trtr.dynamo': ('轴功率 %s W · 发电 %s W · 效率 %s%%', 'shaft %s W · generating %s W · efficiency %s%%'),
+ 'message.trtr.motor': ('用电 %s W · 轴功率 %s W · 效率 %s%%', 'drawing %s W · shaft %s W · efficiency %s%%'),
  'message.trtr.turbine': ('水头 %s 格 · 流量 %s · %s W', 'head %s · flow %s · %s W'),
  'message.trtr.cell_rating': ('额定电流 %s A', 'Rated current %s A'),
  'message.trtr.cell_status': ('槽组 %s 槽（吃满母线要 %s）· %s V · %s A / %s A',
@@ -134,6 +138,7 @@ t = {
  'message.trtr.telegraph_dead': ('线路上没有电', 'The line is dead'),
  'message.trtr.telegraph_down': ('电键按下', 'Key down'), 'message.trtr.telegraph_up': ('电键松开', 'Key up'),
  'tooltip.trtr.conductor_resistance': ('相对电阻 %s（纯铜 = 1）', 'Relative resistance %s (pure copper = 1)'),
+ 'tooltip.trtr.winding': ('绕组相对电阻 %s，效率 %s%%', 'Winding resistance %s, efficiency %s%%'),
  'tooltip.trtr.metal_amount': ('%s mol', '%s mol'), 'tooltip.trtr.plating': ('镀%s', 'Plated with %s'),
  'tooltip.trtr.overhead_wire': ('裸线，带电时别碰；每段最多 100 A', 'Bare wire: do not touch when live; 100 A at most'),
  'tooltip.trtr.busbar': ('电阻是同材料导线的 1/20，最多 2000 A', 'A twentieth of the wire\'s resistance; 2000 A at most'),
@@ -144,8 +149,8 @@ t = {
  'tooltip.trtr.voltaic_pile': ('加锌片；10 W，很快极化', 'Feed it zinc; 10 W, polarises quickly'),
  'tooltip.trtr.daniell_cell': ('加锌和硫酸铜溶液；30 W，稳定', 'Feed it zinc and copper sulfate solution; a steady 30 W'),
  'tooltip.trtr.lead_acid_battery': ('灌硫酸后可充放，200 kJ，往返 75%', 'Fill with sulfuric acid; 200 kJ, 75% round trip'),
- 'tooltip.trtr.dynamo': ('接在轴上；电功率 = 轴功率 × 85%', 'On a shaft: electric power is 85% of the shaft power'),
- 'tooltip.trtr.electric_motor': ('轴功率 = 电功率 × 85%，最多 10 kW', 'Shaft power is 85% of the electric power, 10 kW at most'),
+ 'tooltip.trtr.dynamo': ('接在轴上；电解铜绕的 85% 变成电，坩埚铜绕的只有三分之一', 'On a shaft: wound with refined copper it turns 85% into electricity, with crucible copper only a third'),
+ 'tooltip.trtr.electric_motor': ('电解铜绕的 85% 变成轴功率，最多 10 kW；坩埚铜绕的只有三分之一', 'Wound with refined copper it turns 85% into shaft power, 10 kW at most; with crucible copper only a third'),
  'tooltip.trtr.water_turbine': ('正上方接水柱；20～100 kW，按水头和流量', 'Under a column of water: 20-100 kW by head and flow'),
  'tooltip.trtr.copper_refining_cell': ('架在硫酸铜加硫酸的容器上；挂粗铜阳极；18 块吃满母线',
                                        'Over a vessel of copper sulfate and sulfuric acid; hang crude copper; 18 fill the bus'),

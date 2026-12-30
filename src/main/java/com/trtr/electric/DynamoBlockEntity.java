@@ -3,7 +3,6 @@ package com.trtr.electric;
 import com.trtr.network.ElectricNode;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.PowerSettlement;
-import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.ElectricSources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -11,12 +10,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 直流发电机（docs/014 M4c 电源）：机械网络上的负载，电网上的电源，电功率 = 轴功率 × 85%。
+ * 直流发电机（docs/014 M4c 电源）：机械网络上的负载，电网上的电源，电功率 = 轴功率 × 效率
+ * （电解铜绕组 85%，见 {@link com.trtr.process.MachineLosses}）。
  *
  * 它只取电网用得上的那么多轴功率（需求 + 线损 + 蓄电池充电），并且不超过轴上此刻给得出的，
  * 所以一只水轮带不动满负荷的电解车间时不会把整条轴拖停，只是电网按比例降电流。
  */
-public class DynamoBlockEntity extends MechanicalBlockEntity implements ElectricEndpoint {
+public class DynamoBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint {
     /** 轴上的余量留一点，免得刚好压在供需相等的线上。 */
     private static final double MARGIN = 0.97;
 
@@ -27,8 +27,13 @@ public class DynamoBlockEntity extends MechanicalBlockEntity implements Electric
         }
 
         @Override
+        public double generationWatts() {
+            return shaftWatts * efficiency();
+        }
+
+        @Override
         public void gridWants(double watts) {
-            wantedShaft = watts / ElectricSettlement.GENERATOR_EFFICIENCY;
+            wantedShaft = watts / efficiency();
         }
 
         @Override
@@ -115,6 +120,6 @@ public class DynamoBlockEntity extends MechanicalBlockEntity implements Electric
     public void useEmpty(Player player) {
         port.refresh();
         player.displayClientMessage(Component.translatable("message.trtr.dynamo", watts(shaftWatts),
-                watts(node.generationWatts())).append(" · ").append(ElectricBlockEntity.gridStatus(electric)), true);
+                watts(node.generationWatts()), efficiencyPercent()).append(" · ").append(ElectricBlockEntity.gridStatus(electric)), true);
     }
 }

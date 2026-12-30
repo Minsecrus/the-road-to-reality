@@ -1971,8 +1971,8 @@
   "message.trtr.daniell": "锌 %s mol · 硫酸铜 %s mol · 沉积铜 %s mol",
   "message.trtr.battery": "%s / %s kJ",
   "message.trtr.battery_needs_acid": "要灌 250 mB 30% 以上的硫酸",
-  "message.trtr.dynamo": "轴功率 %s W · 发电 %s W",
-  "message.trtr.motor": "用电 %s W · 轴功率 %s W",
+  "message.trtr.dynamo": "轴功率 %s W · 发电 %s W · 效率 %s%%",
+  "message.trtr.motor": "用电 %s W · 轴功率 %s W · 效率 %s%%",
   "message.trtr.turbine": "水头 %s 格 · 流量 %s · %s W",
   "message.trtr.cell_rating": "额定电流 %s A",
   "message.trtr.cell_status": "槽组 %s 槽（吃满母线要 %s）· %s V · %s A / %s A",
@@ -1999,8 +1999,8 @@
   "tooltip.trtr.voltaic_pile": "加锌片；10 W，很快极化",
   "tooltip.trtr.daniell_cell": "加锌和硫酸铜溶液；30 W，稳定",
   "tooltip.trtr.lead_acid_battery": "灌硫酸后可充放，200 kJ，往返 75%",
-  "tooltip.trtr.dynamo": "接在轴上；电功率 = 轴功率 × 85%",
-  "tooltip.trtr.electric_motor": "轴功率 = 电功率 × 85%，最多 10 kW",
+  "tooltip.trtr.dynamo": "接在轴上；电解铜绕的 85% 变成电，坩埚铜绕的只有三分之一",
+  "tooltip.trtr.electric_motor": "电解铜绕的 85% 变成轴功率，最多 10 kW；坩埚铜绕的只有三分之一",
   "tooltip.trtr.water_turbine": "正上方接水柱；20～100 kW，按水头和流量",
   "tooltip.trtr.copper_refining_cell": "架在硫酸铜加硫酸的容器上；挂粗铜阳极；18 块吃满母线",
   "tooltip.trtr.zinc_electrowinning_cell": "架在硫酸锌溶液上；溶液要除净铜铁；31 槽吃满母线",
@@ -3284,5 +3284,6 @@
   "showcase.trtr.rig.barium_chain": "钡链：重晶石到过氧化氢",
   "showcase.trtr.rig.barium_chain.hint": "五步各自在转：电弧炉把重晶石和焦炭还原成硫化钡（断电后落进箱子）；陶缸里硫化钡加纯碱，碳酸钡在下面的池子沉底进箱子，液体用泵打回去；砖窑膛烧焦炭、水力风箱鼓风，一炉碳酸钡烧成氧化钡，空手取出；管式炉通液态空气来的氧成过氧化钡，空手取出；右边陶缸里过氧化钡进稀硫酸得过氧化氢",
   "showcase.trtr.rig.vanadium_line": "钒渣到触媒",
-  "showcase.trtr.rig.vanadium_line.hint": "石磨把转炉倒出的钒渣磨成粉；粉配纯碱（手工）入窑焙烧，熟料掉进浸出槽，液体进加了硫酸铵的陶缸，沉淀在下一只池子沉底，泵把液体送回；沉淀入窑烧成五氧化二钒进箱子。五氧化二钒加钾碱和硅藻土合成钒触媒"
+  "showcase.trtr.rig.vanadium_line.hint": "石磨把转炉倒出的钒渣磨成粉；粉配纯碱（手工）入窑焙烧，熟料掉进浸出槽，液体进加了硫酸铵的陶缸，沉淀在下一只池子沉底，泵把液体送回；沉淀入窑烧成五氧化二钒进箱子。五氧化二钒加钾碱和硅藻土合成钒触媒",
+  "tooltip.trtr.winding": "绕组相对电阻 %s，效率 %s%%"
 }

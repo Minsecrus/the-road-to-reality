@@ -1,5 +1,5 @@
 {
-  "type": "minecraft:crafting_shaped",
+  "type": "trtr:wound_machine",
   "category": "misc",
   "pattern": [
     "IWI",

@@ -15,11 +15,13 @@ import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solubility;
 import com.trtr.chem.Substance;
+import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
 import com.trtr.module.Module;
 import com.trtr.power.MachineBlock;
 import com.trtr.process.Conductors;
 import com.trtr.process.ElectricHeat;
+import com.trtr.process.MachineLosses;
 import com.trtr.process.Plating;
 import com.trtr.process.ProductForm;
 import net.minecraft.ChatFormatting;
@@ -71,6 +73,11 @@ public final class ElectricModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> PLATING =
             TRTRComponents.COMPONENTS.registerComponentType("plating",
                     builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
+    /** 发电机、电动机绕组的金属。不用成分组件：带成分的物品按成分计价、熔炼。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Composition>> WINDING =
+            TRTRComponents.COMPONENTS.registerComponentType("winding",
+                    builder -> builder.persistent(Composition.CODEC).networkSynchronized(Composition.STREAM_CODEC));
 
     // —— 物品 ——
     /** 电解、熔炼出来的一块金属：是什么、有多少都在成分组件里。 */
@@ -149,6 +156,9 @@ public final class ElectricModule {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ConductorRecipe>> CONDUCTOR_DRAWING =
             TRTRRecipes.SERIALIZERS.register("conductor_drawing", () -> new SimpleCraftingRecipeSerializer<>(ConductorRecipe::new));
 
+    public static final DeferredHolder<RecipeSerializer<?>, WoundMachineRecipe.Serializer> WOUND_MACHINE =
+            TRTRRecipes.SERIALIZERS.register("wound_machine", WoundMachineRecipe.Serializer::new);
+
     /** 有一行用法提示的物品（tooltip.trtr.&lt;id&gt;）。 */
     private static final Set<String> HINTS = Set.of("overhead_wire", "busbar", "knife_switch", "fuse_box", "ammeter", "voltmeter",
             "voltaic_pile", "daniell_cell", "lead_acid_battery", "dynamo", "electric_motor", "water_turbine",
@@ -182,6 +192,13 @@ public final class ElectricModule {
         if (stack.is(OVERHEAD_WIRE.asItem()) || stack.is(BUSBAR.asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.conductor_resistance", String.format(java.util.Locale.ROOT,
                     "%.1f", Conductors.relativeResistance(Compositions.of(stack)))).withStyle(ChatFormatting.DARK_AQUA));
+        }
+        Composition winding = stack.get(WINDING.get());
+        if (winding != null) {
+            double resistance = MachineLosses.windingResistance(winding.toMixture());
+            event.getToolTip().add(Component.translatable("tooltip.trtr.winding",
+                    String.format(java.util.Locale.ROOT, "%.1f", resistance),
+                    Math.round(MachineLosses.efficiency(resistance) * 100)).withStyle(ChatFormatting.DARK_AQUA));
         }
         if (stack.is(METAL_BUTTON.get()) || stack.is(ANODE_SLIME.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.metal_amount", String.format(java.util.Locale.ROOT,

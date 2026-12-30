@@ -1971,8 +1971,8 @@
   "message.trtr.daniell": "zinc %s mol · copper sulfate %s mol · copper plated %s mol",
   "message.trtr.battery": "%s / %s kJ",
   "message.trtr.battery_needs_acid": "Needs 250 mB of sulfuric acid, 30% or stronger",
-  "message.trtr.dynamo": "shaft %s W · generating %s W",
-  "message.trtr.motor": "drawing %s W · shaft %s W",
+  "message.trtr.dynamo": "shaft %s W · generating %s W · efficiency %s%%",
+  "message.trtr.motor": "drawing %s W · shaft %s W · efficiency %s%%",
   "message.trtr.turbine": "head %s · flow %s · %s W",
   "message.trtr.cell_rating": "Rated current %s A",
   "message.trtr.cell_status": "group of %s (%s fill the bus) · %s V · %s A of %s A",
@@ -1999,8 +1999,8 @@
   "tooltip.trtr.voltaic_pile": "Feed it zinc; 10 W, polarises quickly",
   "tooltip.trtr.daniell_cell": "Feed it zinc and copper sulfate solution; a steady 30 W",
   "tooltip.trtr.lead_acid_battery": "Fill with sulfuric acid; 200 kJ, 75% round trip",
-  "tooltip.trtr.dynamo": "On a shaft: electric power is 85% of the shaft power",
-  "tooltip.trtr.electric_motor": "Shaft power is 85% of the electric power, 10 kW at most",
+  "tooltip.trtr.dynamo": "On a shaft: wound with refined copper it turns 85% into electricity, with crucible copper only a third",
+  "tooltip.trtr.electric_motor": "Wound with refined copper it turns 85% into shaft power, 10 kW at most; with crucible copper only a third",
   "tooltip.trtr.water_turbine": "Under a column of water: 20-100 kW by head and flow",
   "tooltip.trtr.copper_refining_cell": "Over a vessel of copper sulfate and sulfuric acid; hang crude copper; 18 fill the bus",
   "tooltip.trtr.zinc_electrowinning_cell": "Over zinc sulfate solution, free of copper and iron; 31 fill the bus",
@@ -3284,5 +3284,6 @@
   "showcase.trtr.rig.barium_chain": "Barium chain",
   "showcase.trtr.rig.barium_chain.hint": "Five steps, each running: the arc furnace reduces barite with coke to barium sulfide (switch it off and it drops into the chest); sulfide and soda in the vat, the carbonate settles in the tank below and the liquor is pumped round; a batch burns to oxide in a brick shaft with coke and a powered bellows, taken out by hand; the tube furnace with oxygen from the air liquefier makes peroxide, taken out by hand; in the vat on the right peroxide in dilute acid gives hydrogen peroxide",
   "showcase.trtr.rig.vanadium_line": "Vanadium slag to catalyst",
-  "showcase.trtr.rig.vanadium_line.hint": "The millstone grinds converter slag; the powder mixed with soda by hand is roasted, the clinker drops into the leaching tank, the liquor meets ammonium sulfate in the vat, the precipitate settles in the next tank and the pump returns the liquor; a second kiln fires it to vanadium pentoxide into the chest. Pentoxide, potash and diatomite make the catalyst"
+  "showcase.trtr.rig.vanadium_line.hint": "The millstone grinds converter slag; the powder mixed with soda by hand is roasted, the clinker drops into the leaching tank, the liquor meets ammonium sulfate in the vat, the precipitate settles in the next tank and the pump returns the liquor; a second kiln fires it to vanadium pentoxide into the chest. Pentoxide, potash and diatomite make the catalyst",
+  "tooltip.trtr.winding": "Winding resistance %s, efficiency %s%%"
 }
