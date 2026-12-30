@@ -310,7 +310,7 @@ T.update({
     'tooltip.trtr.boring_mill': ('600 W；镗灰口铁气缸，精度 2', '600 W; bores grey-iron cylinders, precision 2'),
     'tooltip.trtr.screw_lathe': ('500 W；装一根丝杠，出品精度是它加一，至多 3', '500 W; fit a lead screw: the work is one grade better, up to 3'),
     'tooltip.trtr.planer': ('800 W；刨机架、铣齿轮，精度 3', '800 W; planes frames and cuts gears, precision 3'),
-    'tooltip.trtr.grinder': ('500 W；磨轴承和阀面，精度 4', '500 W; grinds bearings and valve faces, precision 4'),
+    'tooltip.trtr.grinder': ('500 W；磨轴承和阀面，精度 4。装一份碳化硅当砂轮，磨得快三倍', '500 W; grinds bearings and valve faces, precision 4. Fit a lot of silicon carbide as the wheel and it grinds three times as fast'),
     'tooltip.trtr.silica_bricks': ('耐温 2000 K，酸性炉衬', 'Rated 2000 K, acid lining'),
     'tooltip.trtr.dolomite_bricks': ('耐温 2100 K，碱性炉衬', 'Rated 2100 K, basic lining'),
     'tooltip.trtr.spiegeleisen': ('吹完的钢水里加它：回碳、脱氧', 'Added to blown steel: restores carbon, takes up oxygen'),

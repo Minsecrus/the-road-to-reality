@@ -124,4 +124,6 @@ lang({
     'message.trtr.lung_oedema': ('胸口发紧，喘不上气——是几个小时前吸进去的棕烟', 'Tight chest, short of breath - the brown fumes of hours ago'),
 })
 
+lang({'message.trtr.bleached': ('漂白了 %s 件', 'Bleached %s')})
+
 print('Late chemistry generated.')

@@ -2142,7 +2142,7 @@
   "tooltip.trtr.boring_mill": "600 W; bores grey-iron cylinders, precision 2",
   "tooltip.trtr.screw_lathe": "500 W; fit a lead screw: the work is one grade better, up to 3",
   "tooltip.trtr.planer": "800 W; planes frames and cuts gears, precision 3",
-  "tooltip.trtr.grinder": "500 W; grinds bearings and valve faces, precision 4",
+  "tooltip.trtr.grinder": "500 W; grinds bearings and valve faces, precision 4. Fit a lot of silicon carbide as the wheel and it grinds three times as fast",
   "tooltip.trtr.silica_bricks": "Rated 2000 K, acid lining",
   "tooltip.trtr.dolomite_bricks": "Rated 2100 K, basic lining",
   "tooltip.trtr.spiegeleisen": "Added to blown steel: restores carbon, takes up oxygen",
@@ -2279,7 +2279,7 @@
   "tooltip.trtr.black_ash": "Steep it: the soda dissolves, the stinking waste stays",
   "tooltip.trtr.soda_ash": "Glass, causticising, boiler water",
   "tooltip.trtr.caustic_soda": "Boiled down from causticised soda",
-  "tooltip.trtr.bleaching_powder": "Bleaching and disinfecting",
+  "tooltip.trtr.bleaching_powder": "Bleaches dyed wool white in the crafting grid; clears a bottle of foul water",
   "tooltip.trtr.platinum_net": "Contact catalyst; arsenic kills it for good",
   "tooltip.trtr.vanadium_catalyst": "Goes in the contact converter. Shrugs off arsenic at 70% activity",
   "tooltip.trtr.nitre_bed": "Two manure, one lime, one ash; three game days",
@@ -3269,5 +3269,6 @@
   "tooltip.trtr.packed_earth_road": "Settlers walk 15% faster on it; laid straight from the settlement campfire to the edge, it cuts the traders' freight",
   "tooltip.trtr.gravel_road": "Settlers walk 30% faster on it; laid straight from the settlement campfire to the edge, it cuts the traders' freight",
   "tooltip.trtr.stone_slab_road": "Settlers walk half as fast again on it; laid straight from the settlement campfire to the edge, it cuts the traders' freight",
-  "tooltip.trtr.coin_mold": "From level 4, use on the open top of a crucible furnace with molten copper: ten coins a pour"
+  "tooltip.trtr.coin_mold": "From level 4, use on the open top of a crucible furnace with molten copper: ten coins a pour",
+  "message.trtr.bleached": "Bleached %s"
 }

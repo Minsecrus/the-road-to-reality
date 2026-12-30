@@ -78,14 +78,14 @@
     "trtr:animal_whim[facing=east,running=false]"
   ],
   "trtr:annealing_oven": [
-    "trtr:annealing_oven[facing=north,lit=true]",
-    "trtr:annealing_oven[facing=north,lit=false]",
-    "trtr:annealing_oven[facing=south,lit=true]",
-    "trtr:annealing_oven[facing=south,lit=false]",
-    "trtr:annealing_oven[facing=west,lit=true]",
-    "trtr:annealing_oven[facing=west,lit=false]",
-    "trtr:annealing_oven[facing=east,lit=true]",
-    "trtr:annealing_oven[facing=east,lit=false]"
+    "trtr:annealing_oven[facing=north,glow=0,lit=true]",
+    "trtr:annealing_oven[facing=north,glow=0,lit=false]",
+    "trtr:annealing_oven[facing=south,glow=0,lit=true]",
+    "trtr:annealing_oven[facing=south,glow=0,lit=false]",
+    "trtr:annealing_oven[facing=west,glow=0,lit=true]",
+    "trtr:annealing_oven[facing=west,glow=0,lit=false]",
+    "trtr:annealing_oven[facing=east,glow=0,lit=true]",
+    "trtr:annealing_oven[facing=east,glow=0,lit=false]"
   ],
   "trtr:anthracite_seam": [
     "trtr:anthracite_seam"
@@ -110,6 +110,9 @@
     "trtr:arc_lamp[facing=east,level=0]",
     "trtr:arc_lamp[facing=east,level=1]"
   ],
+  "trtr:asbestos_vein": [
+    "trtr:asbestos_vein"
+  ],
   "trtr:ashlar": [
     "trtr:ashlar"
   ],
@@ -128,6 +131,11 @@
     "trtr:atmospheric_engine[facing=west,running=false]",
     "trtr:atmospheric_engine[facing=east,running=true]",
     "trtr:atmospheric_engine[facing=east,running=false]"
+  ],
+  "trtr:azurite_ore": [
+    "trtr:azurite_ore[grade=poor]",
+    "trtr:azurite_ore[grade=medium]",
+    "trtr:azurite_ore[grade=rich]"
   ],
   "trtr:ball_mill": [
     "trtr:ball_mill[facing=north,running=true]",
@@ -191,22 +199,22 @@
     "trtr:bedroll[facing=east,occupied=true]"
   ],
   "trtr:beehive_oven": [
-    "trtr:beehive_oven[charge=0,facing=north,lit=true]",
-    "trtr:beehive_oven[charge=0,facing=north,lit=false]",
-    "trtr:beehive_oven[charge=0,facing=south,lit=true]",
-    "trtr:beehive_oven[charge=0,facing=south,lit=false]",
-    "trtr:beehive_oven[charge=0,facing=west,lit=true]",
-    "trtr:beehive_oven[charge=0,facing=west,lit=false]",
-    "trtr:beehive_oven[charge=0,facing=east,lit=true]",
-    "trtr:beehive_oven[charge=0,facing=east,lit=false]",
-    "trtr:beehive_oven[charge=1,facing=north,lit=false]",
-    "trtr:beehive_oven[charge=1,facing=south,lit=false]",
-    "trtr:beehive_oven[charge=1,facing=west,lit=false]",
-    "trtr:beehive_oven[charge=1,facing=east,lit=false]",
-    "trtr:beehive_oven[charge=2,facing=north,lit=false]",
-    "trtr:beehive_oven[charge=2,facing=south,lit=false]",
-    "trtr:beehive_oven[charge=2,facing=west,lit=false]",
-    "trtr:beehive_oven[charge=2,facing=east,lit=false]"
+    "trtr:beehive_oven[charge=0,facing=north,glow=0,lit=true]",
+    "trtr:beehive_oven[charge=0,facing=north,glow=0,lit=false]",
+    "trtr:beehive_oven[charge=0,facing=south,glow=0,lit=true]",
+    "trtr:beehive_oven[charge=0,facing=south,glow=0,lit=false]",
+    "trtr:beehive_oven[charge=0,facing=west,glow=0,lit=true]",
+    "trtr:beehive_oven[charge=0,facing=west,glow=0,lit=false]",
+    "trtr:beehive_oven[charge=0,facing=east,glow=0,lit=true]",
+    "trtr:beehive_oven[charge=0,facing=east,glow=0,lit=false]",
+    "trtr:beehive_oven[charge=1,facing=north,glow=0,lit=false]",
+    "trtr:beehive_oven[charge=1,facing=south,glow=0,lit=false]",
+    "trtr:beehive_oven[charge=1,facing=west,glow=0,lit=false]",
+    "trtr:beehive_oven[charge=1,facing=east,glow=0,lit=false]",
+    "trtr:beehive_oven[charge=2,facing=north,glow=0,lit=false]",
+    "trtr:beehive_oven[charge=2,facing=south,glow=0,lit=false]",
+    "trtr:beehive_oven[charge=2,facing=west,glow=0,lit=false]",
+    "trtr:beehive_oven[charge=2,facing=east,glow=0,lit=false]"
   ],
   "trtr:bell_jar": [
     "trtr:bell_jar"
@@ -221,14 +229,14 @@
     "trtr:bituminous_coal_seam"
   ],
   "trtr:blast_furnace_hearth": [
-    "trtr:blast_furnace_hearth[facing=north,lit=true]",
-    "trtr:blast_furnace_hearth[facing=north,lit=false]",
-    "trtr:blast_furnace_hearth[facing=south,lit=true]",
-    "trtr:blast_furnace_hearth[facing=south,lit=false]",
-    "trtr:blast_furnace_hearth[facing=west,lit=true]",
-    "trtr:blast_furnace_hearth[facing=west,lit=false]",
-    "trtr:blast_furnace_hearth[facing=east,lit=true]",
-    "trtr:blast_furnace_hearth[facing=east,lit=false]"
+    "trtr:blast_furnace_hearth[facing=north,glow=0,lit=true]",
+    "trtr:blast_furnace_hearth[facing=north,glow=0,lit=false]",
+    "trtr:blast_furnace_hearth[facing=south,glow=0,lit=true]",
+    "trtr:blast_furnace_hearth[facing=south,glow=0,lit=false]",
+    "trtr:blast_furnace_hearth[facing=west,glow=0,lit=true]",
+    "trtr:blast_furnace_hearth[facing=west,glow=0,lit=false]",
+    "trtr:blast_furnace_hearth[facing=east,glow=0,lit=true]",
+    "trtr:blast_furnace_hearth[facing=east,glow=0,lit=false]"
   ],
   "trtr:blast_tuyere": [
     "trtr:blast_tuyere[facing=north,lit=true]",
@@ -257,14 +265,14 @@
     "trtr:bloomery_door[facing=east,open=false]"
   ],
   "trtr:bloomery_tap_hole": [
-    "trtr:bloomery_tap_hole[facing=north,lit=true]",
-    "trtr:bloomery_tap_hole[facing=north,lit=false]",
-    "trtr:bloomery_tap_hole[facing=south,lit=true]",
-    "trtr:bloomery_tap_hole[facing=south,lit=false]",
-    "trtr:bloomery_tap_hole[facing=west,lit=true]",
-    "trtr:bloomery_tap_hole[facing=west,lit=false]",
-    "trtr:bloomery_tap_hole[facing=east,lit=true]",
-    "trtr:bloomery_tap_hole[facing=east,lit=false]"
+    "trtr:bloomery_tap_hole[facing=north,glow=0,lit=true]",
+    "trtr:bloomery_tap_hole[facing=north,glow=0,lit=false]",
+    "trtr:bloomery_tap_hole[facing=south,glow=0,lit=true]",
+    "trtr:bloomery_tap_hole[facing=south,glow=0,lit=false]",
+    "trtr:bloomery_tap_hole[facing=west,glow=0,lit=true]",
+    "trtr:bloomery_tap_hole[facing=west,glow=0,lit=false]",
+    "trtr:bloomery_tap_hole[facing=east,glow=0,lit=true]",
+    "trtr:bloomery_tap_hole[facing=east,glow=0,lit=false]"
   ],
   "trtr:bloomery_tuyere": [
     "trtr:bloomery_tuyere[facing=north]",
@@ -415,22 +423,22 @@
     "trtr:busbar[down=false,east=false,facing=north,north=false,south=false,up=false,west=false]"
   ],
   "trtr:byproduct_oven": [
-    "trtr:byproduct_oven[charge=0,facing=north,lit=true]",
-    "trtr:byproduct_oven[charge=0,facing=north,lit=false]",
-    "trtr:byproduct_oven[charge=0,facing=south,lit=true]",
-    "trtr:byproduct_oven[charge=0,facing=south,lit=false]",
-    "trtr:byproduct_oven[charge=0,facing=west,lit=true]",
-    "trtr:byproduct_oven[charge=0,facing=west,lit=false]",
-    "trtr:byproduct_oven[charge=0,facing=east,lit=true]",
-    "trtr:byproduct_oven[charge=0,facing=east,lit=false]",
-    "trtr:byproduct_oven[charge=1,facing=north,lit=false]",
-    "trtr:byproduct_oven[charge=1,facing=south,lit=false]",
-    "trtr:byproduct_oven[charge=1,facing=west,lit=false]",
-    "trtr:byproduct_oven[charge=1,facing=east,lit=false]",
-    "trtr:byproduct_oven[charge=2,facing=north,lit=false]",
-    "trtr:byproduct_oven[charge=2,facing=south,lit=false]",
-    "trtr:byproduct_oven[charge=2,facing=west,lit=false]",
-    "trtr:byproduct_oven[charge=2,facing=east,lit=false]"
+    "trtr:byproduct_oven[charge=0,facing=north,glow=0,lit=true]",
+    "trtr:byproduct_oven[charge=0,facing=north,glow=0,lit=false]",
+    "trtr:byproduct_oven[charge=0,facing=south,glow=0,lit=true]",
+    "trtr:byproduct_oven[charge=0,facing=south,glow=0,lit=false]",
+    "trtr:byproduct_oven[charge=0,facing=west,glow=0,lit=true]",
+    "trtr:byproduct_oven[charge=0,facing=west,glow=0,lit=false]",
+    "trtr:byproduct_oven[charge=0,facing=east,glow=0,lit=true]",
+    "trtr:byproduct_oven[charge=0,facing=east,glow=0,lit=false]",
+    "trtr:byproduct_oven[charge=1,facing=north,glow=0,lit=false]",
+    "trtr:byproduct_oven[charge=1,facing=south,glow=0,lit=false]",
+    "trtr:byproduct_oven[charge=1,facing=west,glow=0,lit=false]",
+    "trtr:byproduct_oven[charge=1,facing=east,glow=0,lit=false]",
+    "trtr:byproduct_oven[charge=2,facing=north,glow=0,lit=false]",
+    "trtr:byproduct_oven[charge=2,facing=south,glow=0,lit=false]",
+    "trtr:byproduct_oven[charge=2,facing=west,glow=0,lit=false]",
+    "trtr:byproduct_oven[charge=2,facing=east,glow=0,lit=false]"
   ],
   "trtr:caged_bird": [
     "trtr:caged_bird[alive=true]",
@@ -779,32 +787,32 @@
     "trtr:cotton[age=7]"
   ],
   "trtr:crucible_furnace": [
-    "trtr:crucible_furnace[facing=north,lit=true,open=true]",
-    "trtr:crucible_furnace[facing=north,lit=true,open=false]",
-    "trtr:crucible_furnace[facing=north,lit=false,open=true]",
-    "trtr:crucible_furnace[facing=north,lit=false,open=false]",
-    "trtr:crucible_furnace[facing=south,lit=true,open=true]",
-    "trtr:crucible_furnace[facing=south,lit=true,open=false]",
-    "trtr:crucible_furnace[facing=south,lit=false,open=true]",
-    "trtr:crucible_furnace[facing=south,lit=false,open=false]",
-    "trtr:crucible_furnace[facing=west,lit=true,open=true]",
-    "trtr:crucible_furnace[facing=west,lit=true,open=false]",
-    "trtr:crucible_furnace[facing=west,lit=false,open=true]",
-    "trtr:crucible_furnace[facing=west,lit=false,open=false]",
-    "trtr:crucible_furnace[facing=east,lit=true,open=true]",
-    "trtr:crucible_furnace[facing=east,lit=true,open=false]",
-    "trtr:crucible_furnace[facing=east,lit=false,open=true]",
-    "trtr:crucible_furnace[facing=east,lit=false,open=false]"
+    "trtr:crucible_furnace[facing=north,glow=0,lit=true,open=true]",
+    "trtr:crucible_furnace[facing=north,glow=0,lit=true,open=false]",
+    "trtr:crucible_furnace[facing=north,glow=0,lit=false,open=true]",
+    "trtr:crucible_furnace[facing=north,glow=0,lit=false,open=false]",
+    "trtr:crucible_furnace[facing=south,glow=0,lit=true,open=true]",
+    "trtr:crucible_furnace[facing=south,glow=0,lit=true,open=false]",
+    "trtr:crucible_furnace[facing=south,glow=0,lit=false,open=true]",
+    "trtr:crucible_furnace[facing=south,glow=0,lit=false,open=false]",
+    "trtr:crucible_furnace[facing=west,glow=0,lit=true,open=true]",
+    "trtr:crucible_furnace[facing=west,glow=0,lit=true,open=false]",
+    "trtr:crucible_furnace[facing=west,glow=0,lit=false,open=true]",
+    "trtr:crucible_furnace[facing=west,glow=0,lit=false,open=false]",
+    "trtr:crucible_furnace[facing=east,glow=0,lit=true,open=true]",
+    "trtr:crucible_furnace[facing=east,glow=0,lit=true,open=false]",
+    "trtr:crucible_furnace[facing=east,glow=0,lit=false,open=true]",
+    "trtr:crucible_furnace[facing=east,glow=0,lit=false,open=false]"
   ],
   "trtr:crucible_steel_furnace": [
-    "trtr:crucible_steel_furnace[facing=north,lit=true]",
-    "trtr:crucible_steel_furnace[facing=north,lit=false]",
-    "trtr:crucible_steel_furnace[facing=south,lit=true]",
-    "trtr:crucible_steel_furnace[facing=south,lit=false]",
-    "trtr:crucible_steel_furnace[facing=west,lit=true]",
-    "trtr:crucible_steel_furnace[facing=west,lit=false]",
-    "trtr:crucible_steel_furnace[facing=east,lit=true]",
-    "trtr:crucible_steel_furnace[facing=east,lit=false]"
+    "trtr:crucible_steel_furnace[facing=north,glow=0,lit=true]",
+    "trtr:crucible_steel_furnace[facing=north,glow=0,lit=false]",
+    "trtr:crucible_steel_furnace[facing=south,glow=0,lit=true]",
+    "trtr:crucible_steel_furnace[facing=south,glow=0,lit=false]",
+    "trtr:crucible_steel_furnace[facing=west,glow=0,lit=true]",
+    "trtr:crucible_steel_furnace[facing=west,glow=0,lit=false]",
+    "trtr:crucible_steel_furnace[facing=east,glow=0,lit=true]",
+    "trtr:crucible_steel_furnace[facing=east,glow=0,lit=false]"
   ],
   "trtr:cryolite_ore": [
     "trtr:cryolite_ore"
@@ -821,30 +829,30 @@
     "trtr:crystallising_pond[fill=2,liquid=lye]"
   ],
   "trtr:cupellation_hearth": [
-    "trtr:cupellation_hearth[facing=north,fitted=true,flash=true,lit=true]",
-    "trtr:cupellation_hearth[facing=north,fitted=true,flash=true,lit=false]",
-    "trtr:cupellation_hearth[facing=north,fitted=true,flash=false,lit=true]",
-    "trtr:cupellation_hearth[facing=north,fitted=true,flash=false,lit=false]",
-    "trtr:cupellation_hearth[facing=north,fitted=false,flash=true,lit=true]",
-    "trtr:cupellation_hearth[facing=north,fitted=false,flash=true,lit=false]",
-    "trtr:cupellation_hearth[facing=south,fitted=true,flash=true,lit=true]",
-    "trtr:cupellation_hearth[facing=south,fitted=true,flash=true,lit=false]",
-    "trtr:cupellation_hearth[facing=south,fitted=true,flash=false,lit=true]",
-    "trtr:cupellation_hearth[facing=south,fitted=true,flash=false,lit=false]",
-    "trtr:cupellation_hearth[facing=south,fitted=false,flash=true,lit=true]",
-    "trtr:cupellation_hearth[facing=south,fitted=false,flash=true,lit=false]",
-    "trtr:cupellation_hearth[facing=west,fitted=true,flash=true,lit=true]",
-    "trtr:cupellation_hearth[facing=west,fitted=true,flash=true,lit=false]",
-    "trtr:cupellation_hearth[facing=west,fitted=true,flash=false,lit=true]",
-    "trtr:cupellation_hearth[facing=west,fitted=true,flash=false,lit=false]",
-    "trtr:cupellation_hearth[facing=west,fitted=false,flash=true,lit=true]",
-    "trtr:cupellation_hearth[facing=west,fitted=false,flash=true,lit=false]",
-    "trtr:cupellation_hearth[facing=east,fitted=true,flash=true,lit=true]",
-    "trtr:cupellation_hearth[facing=east,fitted=true,flash=true,lit=false]",
-    "trtr:cupellation_hearth[facing=east,fitted=true,flash=false,lit=true]",
-    "trtr:cupellation_hearth[facing=east,fitted=true,flash=false,lit=false]",
-    "trtr:cupellation_hearth[facing=east,fitted=false,flash=true,lit=true]",
-    "trtr:cupellation_hearth[facing=east,fitted=false,flash=true,lit=false]"
+    "trtr:cupellation_hearth[facing=north,fitted=true,flash=true,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=north,fitted=true,flash=true,glow=0,lit=false]",
+    "trtr:cupellation_hearth[facing=north,fitted=true,flash=false,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=north,fitted=true,flash=false,glow=0,lit=false]",
+    "trtr:cupellation_hearth[facing=north,fitted=false,flash=true,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=north,fitted=false,flash=true,glow=0,lit=false]",
+    "trtr:cupellation_hearth[facing=south,fitted=true,flash=true,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=south,fitted=true,flash=true,glow=0,lit=false]",
+    "trtr:cupellation_hearth[facing=south,fitted=true,flash=false,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=south,fitted=true,flash=false,glow=0,lit=false]",
+    "trtr:cupellation_hearth[facing=south,fitted=false,flash=true,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=south,fitted=false,flash=true,glow=0,lit=false]",
+    "trtr:cupellation_hearth[facing=west,fitted=true,flash=true,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=west,fitted=true,flash=true,glow=0,lit=false]",
+    "trtr:cupellation_hearth[facing=west,fitted=true,flash=false,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=west,fitted=true,flash=false,glow=0,lit=false]",
+    "trtr:cupellation_hearth[facing=west,fitted=false,flash=true,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=west,fitted=false,flash=true,glow=0,lit=false]",
+    "trtr:cupellation_hearth[facing=east,fitted=true,flash=true,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=east,fitted=true,flash=true,glow=0,lit=false]",
+    "trtr:cupellation_hearth[facing=east,fitted=true,flash=false,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=east,fitted=true,flash=false,glow=0,lit=false]",
+    "trtr:cupellation_hearth[facing=east,fitted=false,flash=true,glow=0,lit=true]",
+    "trtr:cupellation_hearth[facing=east,fitted=false,flash=true,glow=0,lit=false]"
   ],
   "trtr:current_relay": [
     "trtr:current_relay[down=true,east=true,facing=north,north=true,south=true,up=true,west=true]",
@@ -1122,14 +1130,14 @@
     "trtr:forest_flag[facing=east]"
   ],
   "trtr:forge_hearth": [
-    "trtr:forge_hearth[facing=north,lit=true]",
-    "trtr:forge_hearth[facing=north,lit=false]",
-    "trtr:forge_hearth[facing=south,lit=true]",
-    "trtr:forge_hearth[facing=south,lit=false]",
-    "trtr:forge_hearth[facing=west,lit=true]",
-    "trtr:forge_hearth[facing=west,lit=false]",
-    "trtr:forge_hearth[facing=east,lit=true]",
-    "trtr:forge_hearth[facing=east,lit=false]"
+    "trtr:forge_hearth[facing=north,glow=0,lit=true]",
+    "trtr:forge_hearth[facing=north,glow=0,lit=false]",
+    "trtr:forge_hearth[facing=south,glow=0,lit=true]",
+    "trtr:forge_hearth[facing=south,glow=0,lit=false]",
+    "trtr:forge_hearth[facing=west,glow=0,lit=true]",
+    "trtr:forge_hearth[facing=west,glow=0,lit=false]",
+    "trtr:forge_hearth[facing=east,glow=0,lit=true]",
+    "trtr:forge_hearth[facing=east,glow=0,lit=false]"
   ],
   "trtr:formwork": [
     "trtr:formwork"
@@ -1287,14 +1295,14 @@
     "trtr:gearbox[running=false]"
   ],
   "trtr:glass_furnace": [
-    "trtr:glass_furnace[facing=north,lit=true]",
-    "trtr:glass_furnace[facing=north,lit=false]",
-    "trtr:glass_furnace[facing=south,lit=true]",
-    "trtr:glass_furnace[facing=south,lit=false]",
-    "trtr:glass_furnace[facing=west,lit=true]",
-    "trtr:glass_furnace[facing=west,lit=false]",
-    "trtr:glass_furnace[facing=east,lit=true]",
-    "trtr:glass_furnace[facing=east,lit=false]"
+    "trtr:glass_furnace[facing=north,glow=0,lit=true]",
+    "trtr:glass_furnace[facing=north,glow=0,lit=false]",
+    "trtr:glass_furnace[facing=south,glow=0,lit=true]",
+    "trtr:glass_furnace[facing=south,glow=0,lit=false]",
+    "trtr:glass_furnace[facing=west,glow=0,lit=true]",
+    "trtr:glass_furnace[facing=west,glow=0,lit=false]",
+    "trtr:glass_furnace[facing=east,glow=0,lit=true]",
+    "trtr:glass_furnace[facing=east,glow=0,lit=false]"
   ],
   "trtr:glazed_jar": [
     "trtr:glazed_jar[fill=0,liquid=water]",
@@ -1556,24 +1564,24 @@
     "trtr:kaolin"
   ],
   "trtr:kiln": [
-    "trtr:kiln[facing=north,lit=true]",
-    "trtr:kiln[facing=north,lit=false]",
-    "trtr:kiln[facing=south,lit=true]",
-    "trtr:kiln[facing=south,lit=false]",
-    "trtr:kiln[facing=west,lit=true]",
-    "trtr:kiln[facing=west,lit=false]",
-    "trtr:kiln[facing=east,lit=true]",
-    "trtr:kiln[facing=east,lit=false]"
+    "trtr:kiln[facing=north,glow=0,lit=true]",
+    "trtr:kiln[facing=north,glow=0,lit=false]",
+    "trtr:kiln[facing=south,glow=0,lit=true]",
+    "trtr:kiln[facing=south,glow=0,lit=false]",
+    "trtr:kiln[facing=west,glow=0,lit=true]",
+    "trtr:kiln[facing=west,glow=0,lit=false]",
+    "trtr:kiln[facing=east,glow=0,lit=true]",
+    "trtr:kiln[facing=east,glow=0,lit=false]"
   ],
   "trtr:kiln_hearth": [
-    "trtr:kiln_hearth[facing=north,lit=true]",
-    "trtr:kiln_hearth[facing=north,lit=false]",
-    "trtr:kiln_hearth[facing=south,lit=true]",
-    "trtr:kiln_hearth[facing=south,lit=false]",
-    "trtr:kiln_hearth[facing=west,lit=true]",
-    "trtr:kiln_hearth[facing=west,lit=false]",
-    "trtr:kiln_hearth[facing=east,lit=true]",
-    "trtr:kiln_hearth[facing=east,lit=false]"
+    "trtr:kiln_hearth[facing=north,glow=0,lit=true]",
+    "trtr:kiln_hearth[facing=north,glow=0,lit=false]",
+    "trtr:kiln_hearth[facing=south,glow=0,lit=true]",
+    "trtr:kiln_hearth[facing=south,glow=0,lit=false]",
+    "trtr:kiln_hearth[facing=west,glow=0,lit=true]",
+    "trtr:kiln_hearth[facing=west,glow=0,lit=false]",
+    "trtr:kiln_hearth[facing=east,glow=0,lit=true]",
+    "trtr:kiln_hearth[facing=east,glow=0,lit=false]"
   ],
   "trtr:knife_switch": [
     "trtr:knife_switch[facing=north,open=true]",
@@ -1936,14 +1944,14 @@
     "trtr:oil_press[facing=east,fill=4]"
   ],
   "trtr:open_hearth": [
-    "trtr:open_hearth[facing=north,lit=true]",
-    "trtr:open_hearth[facing=north,lit=false]",
-    "trtr:open_hearth[facing=south,lit=true]",
-    "trtr:open_hearth[facing=south,lit=false]",
-    "trtr:open_hearth[facing=west,lit=true]",
-    "trtr:open_hearth[facing=west,lit=false]",
-    "trtr:open_hearth[facing=east,lit=true]",
-    "trtr:open_hearth[facing=east,lit=false]"
+    "trtr:open_hearth[facing=north,glow=0,lit=true]",
+    "trtr:open_hearth[facing=north,glow=0,lit=false]",
+    "trtr:open_hearth[facing=south,glow=0,lit=true]",
+    "trtr:open_hearth[facing=south,glow=0,lit=false]",
+    "trtr:open_hearth[facing=west,glow=0,lit=true]",
+    "trtr:open_hearth[facing=west,glow=0,lit=false]",
+    "trtr:open_hearth[facing=east,glow=0,lit=true]",
+    "trtr:open_hearth[facing=east,glow=0,lit=false]"
   ],
   "trtr:ore_chute": [
     "trtr:ore_chute[facing=north]",
@@ -2148,14 +2156,14 @@
     "trtr:pressure_switch[facing=down,power=8]"
   ],
   "trtr:puddling_furnace": [
-    "trtr:puddling_furnace[facing=north,lit=true]",
-    "trtr:puddling_furnace[facing=north,lit=false]",
-    "trtr:puddling_furnace[facing=south,lit=true]",
-    "trtr:puddling_furnace[facing=south,lit=false]",
-    "trtr:puddling_furnace[facing=west,lit=true]",
-    "trtr:puddling_furnace[facing=west,lit=false]",
-    "trtr:puddling_furnace[facing=east,lit=true]",
-    "trtr:puddling_furnace[facing=east,lit=false]"
+    "trtr:puddling_furnace[facing=north,glow=0,lit=true]",
+    "trtr:puddling_furnace[facing=north,glow=0,lit=false]",
+    "trtr:puddling_furnace[facing=south,glow=0,lit=true]",
+    "trtr:puddling_furnace[facing=south,glow=0,lit=false]",
+    "trtr:puddling_furnace[facing=west,glow=0,lit=true]",
+    "trtr:puddling_furnace[facing=west,glow=0,lit=false]",
+    "trtr:puddling_furnace[facing=east,glow=0,lit=true]",
+    "trtr:puddling_furnace[facing=east,glow=0,lit=false]"
   ],
   "trtr:pulley": [
     "trtr:pulley[axis=x,engaged=true,running=true]",
@@ -2488,6 +2496,9 @@
     "trtr:screw_pump[facing=east,running=true]",
     "trtr:screw_pump[facing=east,running=false]"
   ],
+  "trtr:serpentinite": [
+    "trtr:serpentinite"
+  ],
   "trtr:sesame": [
     "trtr:sesame[age=0]",
     "trtr:sesame[age=2]",
@@ -2719,14 +2730,14 @@
     "trtr:sulfide_waste"
   ],
   "trtr:sulfur_burner": [
-    "trtr:sulfur_burner[facing=north,lit=true]",
-    "trtr:sulfur_burner[facing=north,lit=false]",
-    "trtr:sulfur_burner[facing=south,lit=true]",
-    "trtr:sulfur_burner[facing=south,lit=false]",
-    "trtr:sulfur_burner[facing=west,lit=true]",
-    "trtr:sulfur_burner[facing=west,lit=false]",
-    "trtr:sulfur_burner[facing=east,lit=true]",
-    "trtr:sulfur_burner[facing=east,lit=false]"
+    "trtr:sulfur_burner[facing=north,glow=0,lit=true]",
+    "trtr:sulfur_burner[facing=north,glow=0,lit=false]",
+    "trtr:sulfur_burner[facing=south,glow=0,lit=true]",
+    "trtr:sulfur_burner[facing=south,glow=0,lit=false]",
+    "trtr:sulfur_burner[facing=west,glow=0,lit=true]",
+    "trtr:sulfur_burner[facing=west,glow=0,lit=false]",
+    "trtr:sulfur_burner[facing=east,glow=0,lit=true]",
+    "trtr:sulfur_burner[facing=east,glow=0,lit=false]"
   ],
   "trtr:sulfur_ore": [
     "trtr:sulfur_ore"
@@ -3162,13 +3173,13 @@
     "trtr:zinc_electrowinning_cell[facing=east]"
   ],
   "trtr:zinc_retort": [
-    "trtr:zinc_retort[facing=north,lit=true]",
-    "trtr:zinc_retort[facing=north,lit=false]",
-    "trtr:zinc_retort[facing=south,lit=true]",
-    "trtr:zinc_retort[facing=south,lit=false]",
-    "trtr:zinc_retort[facing=west,lit=true]",
-    "trtr:zinc_retort[facing=west,lit=false]",
-    "trtr:zinc_retort[facing=east,lit=true]",
-    "trtr:zinc_retort[facing=east,lit=false]"
+    "trtr:zinc_retort[facing=north,glow=0,lit=true]",
+    "trtr:zinc_retort[facing=north,glow=0,lit=false]",
+    "trtr:zinc_retort[facing=south,glow=0,lit=true]",
+    "trtr:zinc_retort[facing=south,glow=0,lit=false]",
+    "trtr:zinc_retort[facing=west,glow=0,lit=true]",
+    "trtr:zinc_retort[facing=west,glow=0,lit=false]",
+    "trtr:zinc_retort[facing=east,glow=0,lit=true]",
+    "trtr:zinc_retort[facing=east,glow=0,lit=false]"
   ]
 }

@@ -2142,7 +2142,7 @@
   "tooltip.trtr.boring_mill": "600 W；镗灰口铁气缸，精度 2",
   "tooltip.trtr.screw_lathe": "500 W；装一根丝杠，出品精度是它加一，至多 3",
   "tooltip.trtr.planer": "800 W；刨机架、铣齿轮，精度 3",
-  "tooltip.trtr.grinder": "500 W；磨轴承和阀面，精度 4",
+  "tooltip.trtr.grinder": "500 W；磨轴承和阀面，精度 4。装一份碳化硅当砂轮，磨得快三倍",
   "tooltip.trtr.silica_bricks": "耐温 2000 K，酸性炉衬",
   "tooltip.trtr.dolomite_bricks": "耐温 2100 K，碱性炉衬",
   "tooltip.trtr.spiegeleisen": "吹完的钢水里加它：回碳、脱氧",
@@ -2279,7 +2279,7 @@
   "tooltip.trtr.black_ash": "在浸出槽里泡：碱进水，臭渣沉底",
   "tooltip.trtr.soda_ash": "玻璃、苛化、锅炉软水",
   "tooltip.trtr.caustic_soda": "纯碱加石灰苛化、蒸干而成",
-  "tooltip.trtr.bleaching_powder": "漂白、消毒净水",
+  "tooltip.trtr.bleaching_powder": "和染色羊毛合成，漂成白的；加进脏水瓶，水就能喝",
   "tooltip.trtr.platinum_net": "接触法催化剂；砷让它不可逆地失活",
   "tooltip.trtr.vanadium_catalyst": "装进转化器。不怕砷，活性七成",
   "tooltip.trtr.nitre_bed": "2 粪、1 石灰、1 草木灰，沤 3 个游戏日",
@@ -3269,5 +3269,6 @@
   "tooltip.trtr.packed_earth_road": "居民走在上面快 15%，从聚落篝火往一个正方向铺到边，行商的运费就降",
   "tooltip.trtr.gravel_road": "居民走在上面快 30%，从聚落篝火往一个正方向铺到边，行商的运费就降",
   "tooltip.trtr.stone_slab_road": "居民走在上面快一半，从聚落篝火往一个正方向铺到边，行商的运费就降",
-  "tooltip.trtr.coin_mold": "文明 4 级起，对着开盖、铜已熔的坩埚炉顶面右键，一次浇 10 枚"
+  "tooltip.trtr.coin_mold": "文明 4 级起，对着开盖、铜已熔的坩埚炉顶面右键，一次浇 10 枚",
+  "message.trtr.bleached": "漂白了 %s 件"
 }

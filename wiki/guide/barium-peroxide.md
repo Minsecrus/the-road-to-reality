@@ -4,7 +4,7 @@ order: 169
 icon: trtr:barite_ore
 ---
 
-从重晶石一路做到过氧化氢，五步，每步换一台设备。要准备：<Item id="trtr:arc_furnace" />、能鼓风的窑膛、<Item id="trtr:tube_furnace" />、氧气、两口 <Item id="trtr:stoneware_vat" />、滤布架、纯碱和硫酸。过氧化氢现在没有别的东西要用它，做出来是为了走通这条路。
+从重晶石一路做到过氧化氢，五步，每步换一台设备。要准备：<Item id="trtr:arc_furnace" />、能鼓风的窑膛、<Item id="trtr:tube_furnace" />、氧气、两口 <Item id="trtr:stoneware_vat" />、滤布架、纯碱和硫酸。过氧化氢能漂白羊毛和地毯。
 
 下面的数量都按**一块重晶石矿块**算。<Item id="trtr:barite_ore" /> 夹在石灰岩的铅锌矿里。
 
@@ -49,3 +49,7 @@ icon: trtr:barite_ore
 反应会放热，液温过 310 K 就停，等它凉下来接着反应。水少了就容易过热。
 
 <Reaction id="barium_peroxide_acid" />
+
+## 六、漂白
+
+拿染过色的羊毛或地毯右键装着过氧化氢的缸，就漂成白的。8 mol 过氧化氢漂 16 件。

@@ -489,7 +489,7 @@ lang({
  'tooltip.trtr.black_ash': ('在浸出槽里泡：碱进水，臭渣沉底', 'Steep it: the soda dissolves, the stinking waste stays'),
  'tooltip.trtr.soda_ash': ('玻璃、苛化、锅炉软水', 'Glass, causticising, boiler water'),
  'tooltip.trtr.caustic_soda': ('纯碱加石灰苛化、蒸干而成', 'Boiled down from causticised soda'),
- 'tooltip.trtr.bleaching_powder': ('漂白、消毒净水', 'Bleaching and disinfecting'),
+ 'tooltip.trtr.bleaching_powder': ('和染色羊毛合成，漂成白的；加进脏水瓶，水就能喝', 'Bleaches dyed wool white in the crafting grid; clears a bottle of foul water'),
  'tooltip.trtr.platinum_net': ('接触法催化剂；砷让它不可逆地失活', 'Contact catalyst; arsenic kills it for good'),
  'tooltip.trtr.vanadium_catalyst': ('装进转化器。不怕砷，活性七成', 'Goes in the contact converter. Shrugs off arsenic at 70% activity'),
  'tooltip.trtr.vanadium_slag': ('磨盘磨细再用', 'Grind it under the millstone'),
@@ -517,4 +517,13 @@ for name in ['cement_clinker', 'platinum_net']:
 
 write('data/trtr/trtr/economy/gaps_chemworks.json', {'values': {'trtr:vanadium_catalyst': {'0': 20.0}}})
 
+# Bleaching powder: eight dyed wool to a lot; the chlorine also makes foul water safe. Peroxide bleaches in the vessel (latechem.Bleaching).
+tag('item', 'dyed_wool', ['minecraft:%s_wool' % c for c in ('light_gray', 'gray', 'black', 'brown', 'red', 'orange', 'yellow', 'lime', 'green',
+                                                          'cyan', 'light_blue', 'blue', 'purple', 'magenta', 'pink')])
+shaped('bleached_wool', ['WWW', 'WBW', 'WWW'], {'W': '#trtr:dyed_wool', 'B': 'bleaching_powder'}, output='minecraft:white_wool', count=8)
+write('data/trtr/recipe/chlorinated_water.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+      'ingredients': [{'item': 'trtr:foul_water_bottle'}, {'item': 'trtr:bleaching_powder'}],
+      'result': {'id': 'minecraft:potion', 'count': 1, 'components': {'minecraft:potion_contents': {'potion': 'minecraft:water'}}}})
+for recipe in ('bleached_wool', 'chlorinated_water'):
+    unlock(recipe, 'bleaching_powder')
 print('Chemworks data generated.')

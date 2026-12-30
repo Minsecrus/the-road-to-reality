@@ -56,6 +56,6 @@ icon: trtr:arc_furnace
 2. 空手右键开机。有沙又有炭时它自己往 2500 K 升，不管你设的是多少，要 20 kW。
 3. 大约两分钟后空手右键取出碳化硅粉。
 
-碳化硅现在没有配方要用，烧出来只能留着。
+拿碳化硅右键 <Item id="trtr:grinder" />，装上当砂轮，磨轴承和阀面快三倍。
 
 <Reaction id="carborundum" />

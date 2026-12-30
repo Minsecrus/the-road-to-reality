@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "WBW",
+    "WWW"
+  ],
+  "key": {
+    "W": {
+      "tag": "trtr:dyed_wool"
+    },
+    "B": {
+      "item": "trtr:bleaching_powder"
+    }
+  },
+  "result": {
+    "id": "minecraft:white_wool",
+    "count": 8
+  }
+}

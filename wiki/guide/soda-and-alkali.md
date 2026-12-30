@@ -73,6 +73,10 @@ icon: trtr:soda_ash
 2. 一口陶缸架在篝火上，倒进盐酸，投软锰矿（<Item id="trtr:pyrolusite_ore" /> 的矿块），陶缸旁接气管通到漂白粉室，放出的氯气顺着管子过去。
 3. 空手右键取出 <Item id="trtr:bleaching_powder" />。
 
+<Recipe id="trtr:bleached_wool" />
+
+<Recipe id="trtr:chlorinated_water" />
+
 漂白粉室不能热：过了 320 K 石灰就不吃氯，氯气从室里漏出来。氯气比空气重，在低处和封闭的屋里积起来，非常危险。
 
 <Reaction id="weldon_chlorine" />
