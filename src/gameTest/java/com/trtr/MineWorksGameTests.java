@@ -504,7 +504,7 @@ public class MineWorksGameTests {
         MineBlockEntities.ChuteBlockEntity foot = (MineBlockEntities.ChuteBlockEntity) helper.getBlockEntity(run.get(3));
         foot.buffer().insertItem(0, new ItemStack(TRTRItems.CRUSHED_ORE.get(), 2), false);
         foot.serverStep();
-        helper.assertItemEntityCountIs(TRTRItems.CRUSHED_ORE.get(), new BlockPos(5, 1, 4), 1.0, 2);
+        helper.assertTrue(((com.trtr.stockpile.PileBlockEntity) helper.getBlockEntity(new BlockPos(5, 1, 4))).count() == 2, "It lies in a pile");
         helper.succeed();
     }
 

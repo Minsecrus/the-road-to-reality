@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:crushed_ore",
+    "trtr:washed_coal",
+    "trtr:lime_flux",
+    "trtr:barilla",
+    "trtr:nitre_dirt",
+    "trtr:sulfur",
+    "trtr:saltpeter",
+    "trtr:roasted_iron_ore",
+    "minecraft:gravel"
+  ]
+}

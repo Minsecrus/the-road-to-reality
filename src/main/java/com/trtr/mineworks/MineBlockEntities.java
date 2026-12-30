@@ -115,6 +115,10 @@ public final class MineBlockEntities {
             if (target != null) {
                 ItemStack rest = ItemHandlerHelper.insertItemStacked(target, moving, false);
                 buffer.extractItem(0, moving.getCount() - rest.getCount(), false);
+            } else if (level instanceof net.minecraft.server.level.ServerLevel server
+                    && !(level.getBlockState(forward).getBlock() instanceof MineBlocks.ChuteBlock)
+                    && com.trtr.stockpile.Piles.tip(server, forward, moving)) {
+                buffer.extractItem(0, moving.getCount(), false); // 散料倒在槽口下面成堆
             } else if (level.getBlockState(forward).getCollisionShape(level, forward).isEmpty()) {
                 buffer.extractItem(0, moving.getCount(), false);
                 ItemEntity entity = new ItemEntity(level, forward.getX() + 0.5, forward.getY() + 0.25, forward.getZ() + 0.5, moving);

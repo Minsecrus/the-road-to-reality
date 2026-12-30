@@ -11,10 +11,10 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 /** 生石灰消化放热（docs/013、016 危险物）：蒸汽、嘶嘶声，周围 2 格内的生物烫伤。 */
-final class Scald {
+public final class Scald {
     static final float DAMAGE = 2.0F;
 
-    static void at(Level level, BlockPos pos) {
+    public static void at(Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel server)) {
             return;
         }

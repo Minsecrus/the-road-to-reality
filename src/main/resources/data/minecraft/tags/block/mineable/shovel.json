@@ -30,6 +30,7 @@
     "trtr:salt_spring",
     "trtr:threshing_floor",
     "trtr:irrigation_channel",
-    "trtr:diatomite"
+    "trtr:diatomite",
+    "trtr:bulk_pile"
   ]
 }

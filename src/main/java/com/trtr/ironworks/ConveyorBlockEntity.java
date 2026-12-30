@@ -112,6 +112,8 @@ public class ConveyorBlockEntity extends MechanicalBlockEntity {
             ItemStack rest = ItemHandlerHelper.insertItemStacked(target, moving, false);
             if (!rest.isEmpty()) return;
             buffer.extractItem(0, 1, false);
+        } else if (level instanceof net.minecraft.server.level.ServerLevel server && com.trtr.stockpile.Piles.tip(server, end, moving)) {
+            buffer.extractItem(0, 1, false); // 散料倒在地上成堆
         } else if (level.getBlockState(end).getCollisionShape(level, end).isEmpty()) {
             buffer.extractItem(0, 1, false);
             ItemEntity entity = new ItemEntity(level, end.getX() + 0.5, end.getY() + 0.25, end.getZ() + 0.5, moving);

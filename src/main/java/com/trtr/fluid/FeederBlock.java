@@ -140,7 +140,14 @@ public class FeederBlock extends Block implements EntityBlock {
             BlockPos target = worldPosition.relative(facing);
             if (!level.isLoaded(target)) return;
             IItemHandler port = level.getCapability(Capabilities.ItemHandler.BLOCK, target, facing.getOpposite());
-            if (port == null) return;
+            if (port == null) {
+                // 前面是空地：散料倒成堆
+                if (level instanceof net.minecraft.server.level.ServerLevel server && com.trtr.stockpile.Piles.tip(server, target, one)) {
+                    buffer.extractItem(0, 1, false);
+                    level.playSound(null, worldPosition, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 0.4F, 1.0F);
+                }
+                return;
+            }
             ItemStack rest = net.neoforged.neoforge.items.ItemHandlerHelper.insertItem(port, one, false);
             if (rest.isEmpty()) {
                 buffer.extractItem(0, 1, false);
