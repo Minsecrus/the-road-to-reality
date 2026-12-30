@@ -24,6 +24,7 @@ All are 16x16, under `assets/trtr/textures/`.
 | `item/mill_roll.png` | item `mill_roll` | A thick grey iron cylinder with a narrower neck at each end. |
 | `item/rough_cylinder.png` | item `rough_cylinder` | A hollow dark iron cylinder with flanges and a rough sandy bore. |
 | `item/machine_frame.png` | item `machine_frame` | A dark cast-iron bed casting with two legs and ribbed sides. |
+| `item/jaw_plate.png` | item `jaw_plate` | A slab of steel with a row of sharp vertical teeth on its face. |
 | `item/rabble.png` | item `rabble` | A long iron bar with a hooked, flattened end. |
 | `item/sampling_spoon.png` | item `sampling_spoon` | A small iron ladle on a long thin handle. |
 | `item/angle_iron.png` | item `angle_iron` | A length of L-section steel seen end-on at an angle. |

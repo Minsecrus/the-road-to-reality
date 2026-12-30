@@ -126,11 +126,14 @@ public final class IndustryProcesses {
                 case PIPE -> "trtr:cast_iron_pipe";
                 case BEAM -> "trtr:i_beam";
                 case RAIL -> "trtr:steel_rail";
+                case GIRDER -> "trtr:iron_girder";
             };
             entries.add(ProcessEntry.of(ProcessCategory.ROLLING, product.name().toLowerCase(java.util.Locale.ROOT))
                     .in(BAR, product.bars()).out(out, product.count())
                     .cond(product.needsCleanSteel() ? "rolling_clean" : "rolling_hot").temperature(1100).build());
         }
+        entries.add(ProcessEntry.of(ProcessCategory.ROLLING, "steel_girder").in(BAR, Rolling.Product.GIRDER.bars()).out("trtr:steel_girder", 1)
+                .cond("rolling_clean").temperature(1100).build());
     }
 
     private static void machineTools(List<ProcessEntry> entries) {
@@ -281,6 +284,9 @@ public final class IndustryProcesses {
         entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "thermite")
                 .in(ore(TRTRSubstances.HEMATITE, 5)).in(metal(ElectricSubstances.ALUMINUM, 10)).out(solid("trtr:thermite_regulus", TRTRSubstances.IRON, 10))
                 .cond("thermite").reaction("thermite_iron").build());
+        entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "silvering")
+                .in("minecraft:glass_pane", 1).in("minecraft:sugar", 1).in("minecraft:stick", 1).in("trtr:glazed_jar", 1)
+                .out("trtr:silvered_mirror", 1).cond("silvering").reaction("silver_mirror").build());
     }
 
     private IndustryProcesses() {}

@@ -12,6 +12,8 @@ import com.trtr.crafting.KnappingMenu;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.lime.FurnaceStation;
 import com.trtr.process.AcidRules;
+import com.trtr.process.Sintering;
+import com.trtr.synthesis.SynthesisModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -57,13 +59,18 @@ public class ContactConverterBlockEntity extends BlockEntity
         return catalyst;
     }
 
-    /** 当前活性：铂按通过的砷折损，钒恒为 0.7，没装催化剂为 0。 */
+    /** 装着的触媒从多少度起烧结。 */
+    private double sinterK() {
+        return catalyst.is(ChemWorksModule.VANADIUM_CATALYST.get()) ? Sintering.VANADIUM_K : Sintering.PLATINUM_K;
+    }
+
+    /** 当前活性：铂按通过的砷折损，钒 0.7，再乘烧结剩下的（记在触媒的组件上）；没装催化剂为 0。 */
     public double activity() {
         if (catalyst.is(ChemWorksModule.PLATINUM_NET.get())) {
-            return AcidRules.platinumActivity(arsenicPassed);
+            return AcidRules.platinumActivity(arsenicPassed) * SynthesisModule.activity(catalyst);
         }
         if (catalyst.is(ChemWorksModule.VANADIUM_CATALYST.get())) {
-            return AcidRules.VANADIUM_ACTIVITY;
+            return AcidRules.VANADIUM_ACTIVITY * SynthesisModule.activity(catalyst);
         }
         return 0;
     }
@@ -95,6 +102,7 @@ public class ContactConverterBlockEntity extends BlockEntity
         }
         double source = DeviceBlock.heatBelowK(level, worldPosition);
         temperature = Heat.step(temperature, Double.isNaN(source) ? Heat.AMBIENT_K : source);
+        SynthesisModule.sinter(catalyst, temperature, sinterK());
         double converted = AcidRules.contactStep(so2, temperature, activity());
         if (converted > 1e-9 && level instanceof ServerLevel server) {
             so2 -= converted;
@@ -145,11 +153,11 @@ public class ContactConverterBlockEntity extends BlockEntity
 
     @Override
     public Component status() {
-        return Component.translatable("message.trtr.contact_converter.status", Math.round(temperature),
+        return SynthesisModule.sinterWarning(Component.translatable("message.trtr.contact_converter.status", Math.round(temperature),
                 Math.round(activity() * 100),
                 String.format(java.util.Locale.ROOT, "%.1f", so2),
                 Component.translatable(AcidRules.inWindow(temperature)
-                        ? "message.trtr.contact_converter.in_window" : "message.trtr.contact_converter.out_window"));
+                        ? "message.trtr.contact_converter.in_window" : "message.trtr.contact_converter.out_window")), catalyst, temperature, sinterK());
     }
 
     @Override

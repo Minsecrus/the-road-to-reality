@@ -5,6 +5,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.GasReceiver;
+import com.trtr.process.Sintering;
 import com.trtr.process.SynGas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -107,6 +108,7 @@ public class ShiftConverterBlockEntity extends SynthesisBlockEntity
             SynthesisModule.setActivity(catalyst, shift.activity());
         }
         temperature = SynGas.reactorStep(temperature, fireBelowK(), shift.heatKJ());
+        SynthesisModule.sinter(catalyst, temperature, Sintering.SHIFT_K);
         send(shift.gas());
     }
 
@@ -149,9 +151,9 @@ public class ShiftConverterBlockEntity extends SynthesisBlockEntity
 
     @Override
     public Component status() {
-        return Component.translatable("message.trtr.shift_converter", Math.round(temperature), Math.round(waterMb),
+        return SynthesisModule.sinterWarning(Component.translatable("message.trtr.shift_converter", Math.round(temperature), Math.round(waterMb),
                 Math.round(activity() * 100), Component.translatable(SynGas.shiftWindow(temperature)
-                        ? "message.trtr.in_window" : temperature < 600 ? "message.trtr.too_cold" : "message.trtr.too_hot"));
+                        ? "message.trtr.in_window" : temperature < 600 ? "message.trtr.too_cold" : "message.trtr.too_hot")), catalyst, temperature, Sintering.SHIFT_K);
     }
 
     @Override

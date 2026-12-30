@@ -181,20 +181,23 @@ public final class SynthesisEvents {
         if (SynthesisModule.HINTS.contains(id.getPath())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr." + id.getPath()).withStyle(ChatFormatting.GRAY));
         }
-        if (stack.is(SynthesisModule.SHIFT_CATALYST.get()) || stack.is(SynthesisModule.IRON_CATALYST.get())) {
+        if (stack.is(SynthesisModule.SHIFT_CATALYST.get()) || stack.is(SynthesisModule.IRON_CATALYST.get())
+                || stack.has(SynthesisModule.CATALYST_ACTIVITY.get()) && !stack.is(SynthesisModule.PLATINUM_GAUZE.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.catalyst_activity",
                     percent(SynthesisModule.activity(stack) * 100)).withStyle(ChatFormatting.GRAY));
         } else if (stack.is(SynthesisModule.PLATINUM_GAUZE.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.gauze_left",
                     String.format(Locale.ROOT, "%.2f", SynthesisModule.activity(stack) * 100)).withStyle(ChatFormatting.GRAY));
-        } else if (stack.is(SynthesisModule.ALLOY_STEEL_INGOT.get()) || stack.is(SynthesisModule.THERMITE_REGULUS.get())) {
+        } else if (stack.is(SynthesisModule.ALLOY_STEEL_INGOT.get()) || stack.is(SynthesisModule.THERMITE_REGULUS.get())
+                || stack.is(com.trtr.ironworks.IronworksModule.JAW_PLATE.get())
+                && !com.trtr.process.JawPlates.castIron(Compositions.of(stack))) {
             Mixture steel = Compositions.of(stack);
             if (steel.isEmpty()) {
                 return;
             }
             event.getToolTip().add(Component.translatable("tooltip.trtr.alloy_steel", percent(IronProperties.carbonPercent(steel)),
                     percent(AlloySteel.chromium(steel)), percent(AlloySteel.nickel(steel)), percent(AlloySteel.tungsten(steel)),
-                    percent(AlloySteel.manganese(steel))).withStyle(ChatFormatting.GRAY));
+                    percent(AlloySteel.manganese(steel)), percent(AlloySteel.vanadium(steel))).withStyle(ChatFormatting.GRAY));
             event.getToolTip().add(Component.translatable("tooltip.trtr.alloy_steel_hardness",
                     percent(AlloySteel.hardness(steel, IronProperties.Treatment.NONE, 0))).withStyle(ChatFormatting.GRAY));
             if (AlloySteel.isStainless(steel)) {

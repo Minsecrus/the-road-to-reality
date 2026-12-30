@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "trtr:steel_support"
+    "trtr:steel_support",
+    "trtr:iron_girder",
+    "trtr:steel_girder"
   ]
 }

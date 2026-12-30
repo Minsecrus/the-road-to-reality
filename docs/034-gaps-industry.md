@@ -11,10 +11,10 @@
 |---|---|---|
 | 焦炭三法（煤堆/蜂窝/副产）、副产品三样 | ✅ | `process.Coking`，`IronworksGameTests`，`cokeOvenTarBecomesThePitch…` |
 | 鼓风炉（砌筑、层还原、碱度、出铁出渣、热风炉、炉顶煤气、风口烧毁、冻结） | ✅ | `BlastFurnaceRules`、`BlastFurnaceBlockEntity`，`IronworksRulesTest`、`HeavyIndustryGameTests` |
-| 铸铁（型砂、砂箱、木模、八种铸件、灰口白口） | ✅ | `process.CastIron`、`SandBedBlockEntity` |
+| 铸铁（型砂、砂箱、木模、九种铸件、灰口白口） | ✅ | `process.CastIron`、`SandBedBlockEntity` |
 | 炮、轨枕座铸件 | ❌ | 014 状态自认未登记（小件，意义低，保持未做） |
 | 炼钢五法（搅炼、坩埚钢、酸碱转炉、平炉）、镜铁回碳、托马斯磷肥、冷料重熔 | ✅ | `Steelmaking`、`ColdCharge`、`ThomasSlag`，各 BlockEntity 与 `HeavyIndustryGameTests` |
-| 轧制（板/角钢/梁/轨/管）；钢轨解锁铁路 | ✅ | `RollingMillBlockEntity`；`rail_from_steel_rail` 配方出 `minecraft:rail`（`generate_m4a_ironworks_data.py:257`） |
+| 轧制（板/角钢/梁/轨/管/顶板大梁）；钢轨解锁铁路 | ✅ | `RollingMillBlockEntity`；大梁熟铁跨 8、钢跨 10，`LastGapsGameTests`；`rail_from_steel_rail` 配方出 `minecraft:rail`（`generate_m4a_ironworks_data.py:257`） |
 | 钢筋 | ✅ | chemworks 的 `reinforcing_bar`（`generate_m4b_chemworks_data.py`） |
 | 蒸汽五档、锅炉三档、安全阀、给水、水垢、爆炸、调速器、给水泵 | ✅ | `SteamRules`、`EngineGoverning`、`BoilerBlockEntity`，`HeavyIndustryGameTests` |
 | 机床五种、精度标签 | ✅ | `MachineTools`、`MachineToolBlockEntity` |
@@ -24,7 +24,7 @@
 
 | 规格条目 | 状态 | 证据 |
 |---|---|---|
-| 硫酸四法（干馏、钟罩、铅室、接触）、催化剂中毒、塔回收 | ✅ | `AcidRules`、各 BlockEntity，`ChemWorksGameTests`、`PipingGameTests` |
+| 硫酸四法（干馏、钟罩、铅室、接触）、催化剂中毒与烧结、塔回收 | ✅ | `AcidRules`、`Sintering`、各 BlockEntity，`ChemWorksGameTests`、`PipingGameTests` |
 | 盐酸与芒硝、硝酸、王水、纯碱两法、苛化、漂白、化肥、黑火药 | ✅ | `SodaRules`、`NitreRules`，`ChemWorksGameTests` |
 | 迪肯法（平衡计算、氯化铜、温度窗口） | ✅ | `process.Deacon`、`DeaconReactorBlockEntity`，`LateChemGameTests` |
 | 迪肯炉的可见状态（运转换模型发光） | ●✅ | `DeaconReactorBlock`（running 状态 + 发光），模型变体由生成脚本写 |
@@ -48,6 +48,8 @@
 |---|---|---|
 | 水煤气、变换、洗涤、压缩、合成塔（氢脆）、氨氧化、拜耳、回转窑、铅甑、铝热、钢包、管式炉 | ✅ | `SynGas`…`Thermite` 规则 + 各 BlockEntity，`SynthesisGameTests`、`PipingGameTests` |
 | 氢氟酸、冰晶石、氮肥、碳阳极、合金钢（AlloySteel） | ✅ | `SynthesisRulesTest`、`alloySteelIngotsForgeIntoToolsAndCutters` |
+| 合金钢的出路：高锰钢颚板、不锈钢罐、钒（铝热还原五氧化二钒） | ✅ | `JawPlates`、`StainlessSteel`、`thermite_vanadium`，`LastGapsGameTests` |
+| 铁触媒、变换触媒烧结 | ✅ | `process.Sintering`，状态行有红字；触媒烧结的测试走的是转化器里的钒触媒 |
 | 管式炉、氨氧化炉的固体料口 | ●✅ | 两者实现 `ItemPort.Device`（投料舟料、换铂网），`DevicePorts` 登记 |
 | 铝热焊轨世界内效果、湿法钨酸、镍/锰/铬/硅铁冶炼、钼、赤泥溃坝、氨冷器制冷功耗 | ❌ | 014 状态列明未做（铁合金冶炼电弧炉已通：`ElectricGameTests` 铬铁；其余保持未做） |
 
@@ -129,4 +131,5 @@
 - 走查条目：118（上表合并行按规格条目拆开计）。
 - 原已实现：84。
 - 本轮实现：22（上表标 ● 的行）。
+- 之后又补：高锰钢颚板、不锈钢罐、金属钒、轧制大梁、银镜、触媒烧结（明细在 034-gaps-early 的“最后补上的六项”），不计入上面的数。
 - 仍未实现：12——炮等铸件（小件）、发电机绕组成分、汞污染水体、真空泵、硒（无元素）、铝热焊轨等 M4d 尾项、钠在背包遇水等四条危险物接线、陶窑坩埚炉迁模型、背篓/牛车/机车/驳船/索道、堆场、风门与出铁口塞、载具实体。原因见各行。

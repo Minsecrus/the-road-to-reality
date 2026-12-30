@@ -141,6 +141,22 @@ public final class SynthesisModule {
         stack.set(CATALYST_ACTIVITY.get(), Math.max(0, Math.min(1, Math.round(activity * 1e9) / 1e9)));
     }
 
+    /** 触媒在床温下过一秒：过了界线就烧结掉一点活性。返回这一秒是不是在烧结。 */
+    public static boolean sinter(ItemStack catalyst, double temperatureK, double limitK) {
+        if (catalyst.isEmpty() || !com.trtr.process.Sintering.sinters(temperatureK, limitK)) return false;
+        setActivity(catalyst, com.trtr.process.Sintering.after(activity(catalyst), temperatureK, limitK));
+        return true;
+    }
+
+    /** 状态行：在烧结时后面接一句警告。 */
+    public static net.minecraft.network.chat.Component sinterWarning(net.minecraft.network.chat.Component status, ItemStack catalyst,
+            double temperatureK, double limitK) {
+        return catalyst.isEmpty() || !com.trtr.process.Sintering.sinters(temperatureK, limitK) ? status
+                : net.minecraft.network.chat.Component.empty().append(status).append(" · ")
+                        .append(net.minecraft.network.chat.Component.translatable("message.trtr.catalyst_sintering")
+                                .withStyle(net.minecraft.ChatFormatting.RED));
+    }
+
     public static void init(IEventBus modBus) {
         SynthesisSubstances.all();
         SynthesisReactions.installAqueous();

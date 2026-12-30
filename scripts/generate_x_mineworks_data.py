@@ -672,6 +672,30 @@ lang({
     'message.trtr.haulage_no_animal': ('先用拴绳牵一头牛或马过来', 'Lead an ox or a horse here first'),
     'substance.trtr.calcium_carbide': ('电石', 'Calcium carbide'), 'substance.trtr.acetylene': ('乙炔', 'Acetylene'),
 })
+# The silvered mirror: a framed pane on a bracket, facing the way the light is sent; six ways round, bright while lit.
+for lit in (False, True):
+    name = 'silvered_mirror' + ('_lit' if lit else '')
+    m = Shape(name, 'silvered_mirror')
+    m.box((2, 2, 9.4), (14, 14, 11), 'mech_oak_boards', faces={'north': name})
+    for y in (1, 14):
+        m.box((1, y, 9), (15, y + 1, 11.6), Beam('mech_oak', 'x'))
+    for x in (1, 14):
+        m.box((x, 2, 9), (x + 1, 14, 11.6), Beam('mech_oak', 'y'))
+    m.box((6, 6, 11), (10, 10, 16), Beam('mech_iron', 'z'))
+    m.save()
+AIMED = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
+states('silvered_mirror', {f'beam={beam},facing={facing}': {'model': 'trtr:block/silvered_mirror' + ('_lit' if beam else ''), **turn}
+                           for facing, turn in AIMED.items() for beam in range(6)})
+item_from_block('silvered_mirror')
+drops_self('silvered_mirror')
+write('data/trtr/recipe/silvering.json', {'type': 'trtr:silvering', 'category': 'misc'})
+lang({
+    'block.trtr.silvered_mirror': ('银镜', 'Silvered Mirror'),
+    'tooltip.trtr.silvered_mirror': ('看向哪边放，光就射向哪边：晴天露天的一面接日光，16 格内正对着的下一面接住再转向，最多连五面；不是明火',
+                                     'Sends light the way you face when placing it: one under a clear daytime sky catches the sun, the next in line within '
+                                     '16 blocks turns it on, five in a row at most; not an open flame'),
+})
+write('data/trtr/trtr/economy/gaps_mirror.json', {'values': {'trtr:silvered_mirror': {'0': 14.0, '8': 6.0}}})
 # Seed values of what has no crafting recipe of its own.
 write('data/trtr/trtr/economy/mineworks_gear.json', {'values': {'~calcium_carbide': {'0': 1.0, '8': 0.3}}})
 print('Mineworks gear generated.')

@@ -30,6 +30,8 @@ def item(name):
 WATER_PAIL = {'type': 'trtr:water_pail'}
 # A bucket of milk, vanilla or wooden (life.MilkPails).
 MILK_PAIL = {'type': 'trtr:milk_pail'}
+# A whole ingot, bar or plate of steel with at least 13% chromium (fluid.StainlessSteel).
+STAINLESS_STEEL = {'type': 'trtr:stainless_steel'}
 
 
 def shaped(name, pattern, key, output=None, count=1, kind='minecraft:crafting_shaped'):

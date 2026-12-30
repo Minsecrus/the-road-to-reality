@@ -128,6 +128,20 @@ m.write('steel_support')
 states('steel_support', {'axis=x': variant('steel_support'), 'axis=z': variant('steel_support', y=90)})
 item_from_block('steel_support')
 
+# Rolled girders: twice as deep, wide flanges, upright stiffeners against the web. Wrought iron is riveted up, steel is plain.
+for name, metal, bolt in (('iron_girder', 'fire/wrought_iron', True), ('steel_girder', 'fire/steel', False)):
+    m = Model(metal)
+    m.box(0, 14, 2, 16, 16, 14, metal).box(0, 2, 2, 16, 4, 14, metal).box(0, 4, 7, 16, 14, 9, metal)
+    for x in (1, 13):
+        m.box(x, 4, 4, x + 2, 14, 12, metal)
+    if bolt:
+        for x in (5, 10):
+            for y in (5, 12):
+                m.box(x, y, 6.4, x + 1, y + 1, 9.6, 'trim:cast', n='fit:bolt', s='fit:bolt')
+    m.write(name)
+    states(name, {'axis=x': variant(name), 'axis=z': variant(name, y=90)})
+    item_from_block(name)
+
 # Load-bearing masonry fills its block: paving on top, voussoirs on the faces, the soffit underneath.
 write('assets/trtr/models/block/masonry_arch.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
     'top': 'trtr:block/mech_arch_top', 'side': 'trtr:block/masonry_arch', 'bottom': 'trtr:block/mech_arch_soffit'}})
@@ -136,7 +150,7 @@ item_from_block('masonry_arch')
 
 # ---- loot (a drilled rock drops what the original rock would, from code)
 block_loot('rubble', [pool('loose_stone', [state_is('rubble', layers=layers)], count=layers) for layers in range(1, 9)])
-for name in ['timber_prop', 'timber_set', 'masonry_arch', 'steel_support']:
+for name in ['timber_prop', 'timber_set', 'masonry_arch', 'steel_support', 'iron_girder', 'steel_girder']:
     drops_self(name)
 
 # ---- tags
@@ -152,8 +166,8 @@ tag('block', 'roof/layered', ['minecraft:sandstone', 'minecraft:red_sandstone', 
 tag('block', 'roof/weak', ['trtr:soft_rock', '#minecraft:coal_ores'])
 tag('block', 'mineable/shovel', ['trtr:rubble'], 'minecraft')
 tag('block', 'mineable/axe', ['trtr:timber_prop', 'trtr:timber_set'], 'minecraft')
-tag('block', 'mineable/pickaxe', ['trtr:drill_hole', 'trtr:masonry_arch', 'trtr:steel_support'], 'minecraft')
-tag('block', 'roof_supports/steel', ['trtr:steel_support'])
+tag('block', 'mineable/pickaxe', ['trtr:drill_hole', 'trtr:masonry_arch', 'trtr:steel_support', 'trtr:iron_girder', 'trtr:steel_girder'], 'minecraft')
+tag('block', 'roof_supports/steel', ['trtr:steel_support', 'trtr:iron_girder', 'trtr:steel_girder'])
 # The rocks of the geology module by roof class (docs/019 roof table): quartzite, gabbro hard; slate layered; shale and the
 # coal seams weak. Optional entries: the tag still loads when a block is absent.
 opt = lambda *names: [{'id': f'trtr:{name}', 'required': False} for name in names]
@@ -175,6 +189,7 @@ lang({
     'block.trtr.timber_set': ('木棚梁', 'Timber Set Beam'),
     'block.trtr.masonry_arch': ('石砌拱', 'Masonry Arch'),
     'block.trtr.steel_support': ('钢支架', 'Steel Support'),
+    'block.trtr.iron_girder': ('熟铁大梁', 'Wrought Iron Girder'), 'block.trtr.steel_girder': ('钢大梁', 'Steel Girder'),
     'item.trtr.plug_and_feathers': ('铁楔与羽楔', 'Plug and Feathers'),
     'item.trtr.drill_steel': ('钢钎', 'Drill Steel'),
     'tooltip.trtr.timber_tarred': ('涂过焦油，不腐', 'Tarred: will not rot'),
@@ -212,6 +227,8 @@ lang({
                                 'Lay it across between props or rock walls: it holds 3 blocks; it rots in the damp unless tarred'),
     'tooltip.trtr.masonry_arch': ('连成一道拱，两头落在实地或岩壁上，撑住 5 格；不腐', 'Laid end to end with both ends on solid rock: holds 5 blocks; it never rots'),
     'tooltip.trtr.steel_support': ('横梁最长 5 格，两头要有腿或顶着岩壁；不腐', 'A beam of up to 5 blocks with legs or rock at both ends; it never rots'),
+    'tooltip.trtr.iron_girder': ('横梁最长 8 格，两头要有腿或顶着岩壁', 'A beam of up to 8 blocks with legs or rock at both ends'),
+    'tooltip.trtr.steel_girder': ('横梁最长 10 格，两头要有腿或顶着岩壁', 'A beam of up to 10 blocks with legs or rock at both ends'),
     'tooltip.trtr.plug_and_feathers': ('对着空炮眼右键：沿一排劈开 3 个炮眼的石头', 'Use on an empty drill hole: splits the rock along a row of three holes'),
     'tooltip.trtr.drill_steel': ('对着岩面右键打炮眼，约 20 下一个；潜行右键直接凿岩', 'Use on a rock face to drill a hole, about 20 strikes; sneak-use to chip the rock instead'),
     'tooltip.trtr.wooden_wedge': ('打进有裂纹的层状岩石，浇水胀开，沿层裂下石坯', 'Drive it into a crack in bedded rock and wet it: it swells and splits off a stone blank'),

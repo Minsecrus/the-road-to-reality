@@ -42,7 +42,7 @@ public final class ProductTints {
         metal(LeadSilverModule.LIQUATION_CAKE, 0x8a7a70);
         TINTS.put(SynthesisModule.PLATINUM_GAUZE, stack -> ProductForm.tintOfCatalyst(SynthesisModule.activity(stack)));
         TINTS.put(ChemWorksModule.PLATINUM_NET, stack -> ProductForm.tintOfCatalyst(
-                AcidRules.platinumActivity(Compositions.of(stack).amountOf(BronzeSubstances.ARSENIC_TRIOXIDE))));
+                SynthesisModule.activity(stack) * AcidRules.platinumActivity(Compositions.of(stack).amountOf(BronzeSubstances.ARSENIC_TRIOXIDE))));
     }
 
     /** usual：一堆没有成分可查的（别的模组给的、旧存档里的）仍然是这件东西平常的颜色，而不是一团白。 */

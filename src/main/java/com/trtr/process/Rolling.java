@@ -14,7 +14,9 @@ public final class Rolling {
 
     /** 产品：用几根钢条（每根 10 mol 铁）、出几件、是否必须是无渣的钢。 */
     public enum Product {
-        PLATE(1, 1, false), ANGLE(1, 1, false), PIPE(1, 1, false), BEAM(2, 1, true), RAIL(2, 1, true);
+        PLATE(1, 1, false), ANGLE(1, 1, false), PIPE(1, 1, false), BEAM(2, 1, true), RAIL(2, 1, true),
+        /** 顶板大梁：熟铁也轧得成，无渣的钢轧出来的跨得更远（{@link #steelGirder}）。 */
+        GIRDER(3, 1, false);
 
         private final int bars;
         private final int count;
@@ -55,6 +57,11 @@ public final class Rolling {
         if (temperatureK < MIN_K) return Refusal.TOO_COLD;
         if (product.needsCleanSteel() && slagPercent > SECTION_MAX_SLAG_PERCENT) return Refusal.SLAGGY;
         return Refusal.NONE;
+    }
+
+    /** 这种坯料轧出来的是钢梁（C ≥ 0.3%、夹渣不超过型钢的限度），否则是熟铁梁。 */
+    public static boolean steelGirder(double carbonPercent, double slagPercent) {
+        return carbonPercent >= com.trtr.chem.IronProperties.STEEL_CARBON - 1e-9 && slagPercent <= SECTION_MAX_SLAG_PERCENT;
     }
 
     private Rolling() {}

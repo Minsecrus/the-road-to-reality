@@ -7,6 +7,9 @@ import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.FluidItems;
+import com.trtr.ironworks.IronworksModule;
+import com.trtr.process.CastIron;
+import com.trtr.process.JawPlates;
 import com.trtr.process.Thermite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -21,7 +24,7 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 钢包（docs/014 合金钢）。盛钢水：别的设备用 {@link #pour} 把钢水倒进来（铝热罐放在它正上方即可）。
  * 钢水还是液态时把铁合金、金属料右键加进去，熔进钢里，每加一次钢水降一点温；每秒自然降 2 K，
- * 降到液相线以下就凝住，不能再加。空手右键浇成合金钢锭（每锭 10 mol 金属，成分就是这包钢的成分）。
+ * 降到液相线以下就凝住，不能再加。拿颚板的砂型来浇一副颚板。空手右键浇成合金钢锭（每锭 10 mol 金属，成分就是这包钢的成分）。
  */
 public class LadleBlockEntity extends SynthesisBlockEntity {
     public static final double INGOT_MOL = Compositions.INGOT_MOL;
@@ -97,6 +100,23 @@ public class LadleBlockEntity extends SynthesisBlockEntity {
         return ingots;
     }
 
+    /** 往颚板的砂型里浇一副：钢水还是液态、够一副的量才浇得成；否则返回空。 */
+    public ItemStack castJawPlate() {
+        double total = melt.totalMoles();
+        if (!molten() || total < JawPlates.PLATE_MOL - 1e-6) {
+            return ItemStack.EMPTY;
+        }
+        Mixture poured = melt.scaled(JawPlates.PLATE_MOL / total);
+        double left = 1 - JawPlates.PLATE_MOL / total;
+        melt = left < 1e-9 ? Mixture.empty(Heat.AMBIENT_K) : melt.scaled(left);
+        setChanged();
+        return IronworksModule.castItem(CastIron.Casting.JAW_PLATE, poured);
+    }
+
+    private static boolean isPlateMold(ItemStack held) {
+        return held.is(IronworksModule.SAND_MOLD.get()) && IronworksModule.moldKind(held) == CastIron.Casting.JAW_PLATE;
+    }
+
     @Override
     protected boolean showsRunning() {
         return !melt.isEmpty() && molten();
@@ -109,11 +129,22 @@ public class LadleBlockEntity extends SynthesisBlockEntity {
 
     @Override
     public boolean wants(ItemStack held) {
-        return !IronProperties.metalPart(solidsOf(held)).isEmpty();
+        return isPlateMold(held) || !IronProperties.metalPart(solidsOf(held)).isEmpty();
     }
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (isPlateMold(held)) {
+            ItemStack plate = castJawPlate();
+            if (!plate.isEmpty()) {
+                held.consume(1, player);
+                give(player, plate);
+                give(player, new ItemStack(IronworksModule.MOLDING_FLASK.get()));
+                sound(SoundEvents.LAVA_POP, 0.8F);
+            }
+            player.displayClientMessage(status(), true);
+            return;
+        }
         Mixture slag = alloy(solidsOf(held));
         if (slag != null) {
             held.consume(1, player);
