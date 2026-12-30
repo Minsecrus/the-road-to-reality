@@ -130,7 +130,7 @@ public class ElectricBlock extends Block implements EntityBlock {
 
     @Override
     protected boolean isSignalSource(BlockState state) {
-        return kind == ApplianceBlockEntity.Kind.TELEGRAPH;
+        return kind == ApplianceBlockEntity.Kind.TELEGRAPH || kind == ConductorBlockEntity.Kind.RELAY;
     }
 
     @Override
