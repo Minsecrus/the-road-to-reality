@@ -24,6 +24,11 @@ public final class RockData {
         public float peak;
         public boolean wedged;
         public int drill;
+        /**
+         * 发红的档（0～8，见 {@link #glowOf}）。服务端记的是上次同步出去的档，客户端是收到的档；不存档。
+         * 火烧法"受热的方块显示发红裂纹"（docs/012 六）靠它画。
+         */
+        public int glow;
 
         boolean blank() {
             return damage <= 0 && temperature <= 0 && !wedged && drill <= 0;
@@ -32,6 +37,16 @@ public final class RockData {
         public boolean hot() {
             return temperature > 0;
         }
+    }
+
+    /** 岩面开始透红的温度；到柴火的 900 K 是满档。 */
+    public static final double GLOW_FROM_K = 600;
+    public static final int GLOW_BANDS = 8;
+
+    /** 温度对应的发红档：600 K 以下 0，之后每 37.5 K 一档，最多 8。 */
+    public static int glowOf(double temperatureK) {
+        if (temperatureK < GLOW_FROM_K) return 0;
+        return (int) Math.min(GLOW_BANDS, 1 + (temperatureK - GLOW_FROM_K) / 37.5);
     }
 
     final Long2ObjectOpenHashMap<Cell> cells = new Long2ObjectOpenHashMap<>();
@@ -132,21 +147,23 @@ public final class RockData {
         }
     };
 
-    // ---- 同步：客户端只需要损伤值（算采掘速度），温度和其余留在服务端
+    // ---- 同步：客户端只需要损伤值（算采掘速度）和发红的档（画红裂纹），温度和其余留在服务端
 
     static final AttachmentSyncHandler<RockData> SYNC = new AttachmentSyncHandler<>() {
         @Override
         public void write(RegistryFriendlyByteBuf buffer, RockData data, boolean initialSync) {
             int count = 0;
             for (Cell cell : data.cells.values()) {
-                if (cell.damage > 0) count++;
+                cell.glow = glowOf(cell.temperature);
+                if (cell.damage > 0 || cell.glow > 0) count++;
             }
             if (count == 0 && initialSync) return;
             buffer.writeVarInt(count);
             for (Long2ObjectMap.Entry<Cell> entry : data.cells.long2ObjectEntrySet()) {
-                if (entry.getValue().damage > 0) {
+                if (entry.getValue().damage > 0 || entry.getValue().glow > 0) {
                     buffer.writeLong(entry.getLongKey());
                     buffer.writeFloat(entry.getValue().damage);
+                    buffer.writeByte(entry.getValue().glow);
                 }
             }
         }
@@ -157,7 +174,9 @@ public final class RockData {
             int count = buffer.readVarInt();
             for (int i = 0; i < count; i++) {
                 long pos = buffer.readLong();
-                data.getOrCreate(pos).damage = buffer.readFloat();
+                Cell cell = data.getOrCreate(pos);
+                cell.damage = buffer.readFloat();
+                cell.glow = buffer.readByte();
             }
             return data;
         }
