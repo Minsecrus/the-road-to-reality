@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "EAI",
+    "EAI",
+    "NN "
+  ],
+  "key": {
+    "E": {
+      "item": "trtr:graphite_electrode"
+    },
+    "A": {
+      "item": "trtr:asbestos_cloth"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "N": {
+      "item": "trtr:porcelain_insulator"
+    }
+  },
+  "result": {
+    "id": "trtr:diaphragm_cell",
+    "count": 1
+  }
+}

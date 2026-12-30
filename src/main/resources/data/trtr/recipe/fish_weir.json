@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SWS",
+    "SWS"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "W": {
+      "item": "trtr:withe"
+    }
+  },
+  "result": {
+    "id": "trtr:fish_weir",
+    "count": 1
+  }
+}

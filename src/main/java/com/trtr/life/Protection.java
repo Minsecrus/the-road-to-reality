@@ -29,11 +29,12 @@ public final class Protection {
         Set<Gear> worn = EnumSet.noneOf(Gear.class);
         for (ItemStack stack : com.trtr.compat.api.ProtectiveSlots.worn(player)) {
             if (stack.isEmpty()) continue;
-            if (stack.getItem() instanceof LifeItems.GearItem gear) worn.add(gear.gear());
+            if (stack.getItem() instanceof LifeItems.GearItem gear && gear.gear() != null) worn.add(gear.gear());
             // 别的模组或数据包的护具按标签认。
             if (stack.is(com.trtr.compat.api.ProtectiveSlots.APRON)) worn.add(Gear.APRON);
             if (stack.is(com.trtr.compat.api.ProtectiveSlots.GLOVES)) worn.add(Gear.GLOVES);
             if (stack.is(com.trtr.compat.api.ProtectiveSlots.MASK)) worn.add(Gear.MASK);
+            if (worn.contains(Gear.FILTER_MASK)) worn.add(Gear.MASK); // 滤罐面具也挡粉尘
         }
         return worn;
     }
@@ -43,7 +44,7 @@ public final class Protection {
         for (var slot : net.minecraft.world.entity.EquipmentSlot.values()) {
             if (!slot.isArmor()) continue;
             ItemStack armor = player.getItemBySlot(slot);
-            if (armor.getItem() instanceof LifeItems.GearItem gear
+            if (armor.getItem() instanceof LifeItems.GearItem gear && gear.gear() != null
                     && ProtectionRules.reduction(hazard, EnumSet.of(gear.gear())) > 0) {
                 armor.hurtAndBreak(1, player, slot);
             }

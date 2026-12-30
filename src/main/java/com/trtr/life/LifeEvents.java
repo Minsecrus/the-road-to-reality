@@ -216,8 +216,10 @@ public final class LifeEvents {
         if (!player.level().isClientSide() && !player.getCooldowns().isOnCooldown(tool.getItem())) {
             other.consume(1, player);
             KnappingMenu.give(player, result);
+            net.minecraft.world.item.Item used = tool.getItem();
             tool.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-            player.getCooldowns().addCooldown(tool.getItem(), COOLDOWN);
+            // 黑曜石片比燧石锋利：快一倍（docs/020 材料）。
+            player.getCooldowns().addCooldown(used, used == LifeGaps.OBSIDIAN_FLAKE.get() ? COOLDOWN / 2 : COOLDOWN);
         }
     }
 

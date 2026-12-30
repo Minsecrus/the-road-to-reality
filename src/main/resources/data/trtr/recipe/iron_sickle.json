@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BR",
+    "BS"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:iron_sickle",
+    "count": 1
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "trtr:flour"
+  },
+  "result": {
+    "id": "trtr:flatbread"
+  },
+  "experience": 0.1,
+  "cookingtime": 600
+}

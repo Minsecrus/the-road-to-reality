@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:canvas"
+    },
+    {
+      "item": "trtr:canvas"
+    },
+    {
+      "item": "minecraft:honeycomb"
+    },
+    {
+      "item": "trtr:rope"
+    }
+  ],
+  "result": {
+    "id": "trtr:waxed_apron",
+    "count": 1
+  }
+}

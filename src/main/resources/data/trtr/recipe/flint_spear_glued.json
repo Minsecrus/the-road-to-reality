@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:flint_spear"
+    },
+    {
+      "item": "trtr:pitch_glue"
+    }
+  ],
+  "result": {
+    "id": "trtr:flint_spear",
+    "count": 1,
+    "components": {
+      "minecraft:max_damage": 62
+    }
+  }
+}

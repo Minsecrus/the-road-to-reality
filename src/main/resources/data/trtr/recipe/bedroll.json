@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LL",
+    "GG"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "G": {
+      "item": "trtr:grass_bundle"
+    }
+  },
+  "result": {
+    "id": "trtr:bedroll",
+    "count": 1
+  }
+}

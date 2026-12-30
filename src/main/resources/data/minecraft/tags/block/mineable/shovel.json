@@ -19,6 +19,8 @@
     "trtr:coked_heap",
     "trtr:sand_bed",
     "trtr:packed_earth_road",
-    "trtr:gravel_road"
+    "trtr:gravel_road",
+    "trtr:threshing_floor",
+    "trtr:irrigation_channel"
   ]
 }

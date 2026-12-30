@@ -182,6 +182,8 @@
     "trtr:stone_slab_road",
     "trtr:well",
     "trtr:whitewashed_bricks",
-    "trtr:whitewashed_stone"
+    "trtr:whitewashed_stone",
+    "trtr:lined_irrigation_channel",
+    "trtr:salt_lick"
   ]
 }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "fish=0": {
+      "model": "trtr:block/fish_weir"
+    },
+    "fish=1": {
+      "model": "trtr:block/fish_weir"
+    },
+    "fish=2": {
+      "model": "trtr:block/fish_weir"
+    },
+    "fish=3": {
+      "model": "trtr:block/fish_weir"
+    },
+    "fish=4": {
+      "model": "trtr:block/fish_weir"
+    }
+  }
+}

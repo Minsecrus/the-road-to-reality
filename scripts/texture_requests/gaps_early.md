@@ -32,3 +32,10 @@ Textures referenced by the models added while closing the gaps of docs/012, 013,
 | `assets/trtr/textures/item/litharge.png` | A heap of orange-yellow scaly flakes (lead monoxide) |
 | `assets/trtr/textures/item/amalgam.png` | A soft silvery-grey ball, slightly lumpy, with a bright mercury sheen |
 | `assets/trtr/textures/item/brass_fitting.png` | Two small turned brass parts, a bushing and a union nut, in the brass palette of brass_ingot |
+
+## life (`scripts/generate_x_life_data.py`)
+
+The life generator writes its own list: the new items and block textures of docs/020 (crops `rice`, `cotton`, `millet`,
+`rapeseed`, `sesame`, `sugar_beet`, four stages each; `threshing_floor`, `fish_weir`, `irrigation_channel`,
+`lined_irrigation_channel`, `spinning_wheel`, `ice_box_side`, `ice_box_top`, `bedroll`, `salt_lick`; and 26 items from
+`rice` to `goggles`) are in `scripts/texture_requests/life.md`, at the end of each table, with a description each.

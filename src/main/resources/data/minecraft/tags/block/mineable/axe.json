@@ -72,6 +72,9 @@
     "trtr:mooring_post",
     "trtr:infirmary_sign",
     "trtr:school_sign",
-    "trtr:whitewashed_planks"
+    "trtr:whitewashed_planks",
+    "trtr:fish_weir",
+    "trtr:spinning_wheel",
+    "trtr:ice_box"
   ]
 }

@@ -17,10 +17,14 @@ public final class ProtectionRules {
         /** 粉尘。 */
         DUST,
         /** 一氧化碳：没有装备能防。 */
-        CARBON_MONOXIDE
+        CARBON_MONOXIDE,
+        /** 酸液溅出：涂蜡帆布围裙。 */
+        ACID_SPLASH,
+        /** 酸性气体、氯：木炭滤罐面具（滤罐有寿命）。 */
+        ACID_GAS
     }
 
-    public enum Gear { APRON, GLOVES, BOOTS, HAT, MASK }
+    public enum Gear { APRON, GLOVES, BOOTS, HAT, MASK, WAXED_APRON, FILTER_MASK }
 
     /** 皮手套能拿的工件温度上限。 */
     public static final double GLOVES_MAX_K = 600;
@@ -36,6 +40,8 @@ public final class ProtectionRules {
             case FALLING_ROCK -> worn.contains(Gear.HAT) ? 0.5 : 0;
             case DUST -> worn.contains(Gear.MASK) ? 0.5 : 0;
             case CARBON_MONOXIDE -> 0;
+            case ACID_SPLASH -> worn.contains(Gear.WAXED_APRON) ? 1 : 0;
+            case ACID_GAS -> worn.contains(Gear.FILTER_MASK) ? 1 : 0;
         };
     }
 

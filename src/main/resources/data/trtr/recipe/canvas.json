@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CC",
+    "HH"
+  ],
+  "key": {
+    "C": {
+      "item": "trtr:cloth"
+    },
+    "H": {
+      "item": "trtr:hemp_fiber"
+    }
+  },
+  "result": {
+    "id": "trtr:canvas",
+    "count": 2
+  }
+}

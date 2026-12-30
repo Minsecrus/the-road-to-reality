@@ -432,6 +432,12 @@ public final class Atmosphere {
             if (severity == 0) {
                 continue;
             }
+            // 追加（docs/020 防护）：木炭滤罐面具挡酸性气体和氯，每挡一秒耗一点滤罐；对一氧化碳无效。
+            if (hazard != GasRules.Hazard.CARBON_MONOXIDE && player != null && com.trtr.life.Protection.reduces(player,
+                    com.trtr.process.ProtectionRules.Hazard.ACID_GAS) >= 1) {
+                com.trtr.life.Protection.wear(player, com.trtr.process.ProtectionRules.Hazard.ACID_GAS);
+                continue;
+            }
             worst = Math.max(worst, severity);
             switch (hazard) {
                 case CARBON_MONOXIDE -> {

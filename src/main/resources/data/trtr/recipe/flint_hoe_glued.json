@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:flint_hoe"
+    },
+    {
+      "item": "trtr:pitch_glue"
+    }
+  ],
+  "result": {
+    "id": "trtr:flint_hoe",
+    "count": 1,
+    "components": {
+      "minecraft:max_damage": 77
+    }
+  }
+}

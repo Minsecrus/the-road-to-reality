@@ -77,9 +77,44 @@ All are 16x16. This file is written by the generator; edit the descriptions ther
 | `assets/trtr/textures/item/tallow.png` | item `tallow` (Tallow) | A smooth cream-yellow cake of rendered fat. |
 | `assets/trtr/textures/item/plant_oil.png` | item `plant_oil` (Plant Oil) | A small clay cup of golden-yellow oil. |
 | `assets/trtr/textures/item/raw_oil_lamp.png` | item `raw_oil_lamp` (Unfired Oil Lamp) | A shallow clay saucer with a pinched spout, damp grey-brown. |
+| `assets/trtr/textures/item/rice.png` | item `rice` (Rice) | A small heap of pale golden unhusked rice grains. |
+| `assets/trtr/textures/item/cotton_seeds.png` | item `cotton_seeds` (Cotton Seeds) | A few dark seeds with wisps of white lint clinging to them. |
+| `assets/trtr/textures/item/cotton_fiber.png` | item `cotton_fiber` (Cotton) | A fluffy white boll of cotton lint. |
+| `assets/trtr/textures/item/millet.png` | item `millet` (Millet) | A drooping ear of small round yellow millet grains. |
+| `assets/trtr/textures/item/rapeseed.png` | item `rapeseed` (Rapeseed) | A pinch of tiny round black seeds. |
+| `assets/trtr/textures/item/sesame.png` | item `sesame` (Sesame) | A pinch of flat cream-coloured seeds. |
+| `assets/trtr/textures/item/sugar_beet.png` | item `sugar_beet` (Sugar Beet) | A fat white conical root with a tuft of green leaves. |
+| `assets/trtr/textures/item/threshed_grain.png` | item `threshed_grain` (Threshed Grain) | A heap of clean golden kernels, no husks or straw. |
+| `assets/trtr/textures/item/flail.png` | item `flail` (Flail) | Two wooden staves, one long and one short, joined by a leather thong. |
+| `assets/trtr/textures/item/bone_fish_hook.png` | item `bone_fish_hook` (Bone Fish Hook) | A curved ivory hook tied to a length of cord. |
+| `assets/trtr/textures/item/felt.png` | item `felt` (Felt) | A thick matted grey-white sheet with a fuzzy edge. |
+| `assets/trtr/textures/item/canvas.png` | item `canvas` (Canvas) | A folded piece of heavy tan cloth with a coarse visible weave. |
+| `assets/trtr/textures/item/asbestos_fibre.png` | item `asbestos_fibre` (Asbestos Fibre) | A bundle of silky grey-green mineral fibres. |
+| `assets/trtr/textures/item/asbestos_cloth.png` | item `asbestos_cloth` (Asbestos Cloth) | A folded piece of pale grey-green cloth, slightly glossy. |
+| `assets/trtr/textures/item/butter.png` | item `butter` (Butter) | A pale yellow block of butter. |
+| `assets/trtr/textures/item/cheese.png` | item `cheese` (Cheese) | A wedge of yellow cheese with a darker rind. |
+| `assets/trtr/textures/item/flatbread.png` | item `flatbread` (Flatbread) | A round flat bread with brown scorch spots. |
+| `assets/trtr/textures/item/fried_meat.png` | item `fried_meat` (Fried Meat) | A browned, glistening cut of meat. |
+| `assets/trtr/textures/item/potted_meat.png` | item `potted_meat` (Potted Meat) | A stoneware crock sealed with a cap of white fat. |
+| `assets/trtr/textures/item/obsidian_flake.png` | item `obsidian_flake` (Obsidian Flake) | A thin glassy black flake with a bright sharp edge. |
+| `assets/trtr/textures/item/copper_plough.png` | item `copper_plough` (Copper-shared Plough) | The wooden ard with a bright copper share on its point. |
+| `assets/trtr/textures/item/iron_plough.png` | item `iron_plough` (Iron-shared Plough) | The wooden ard with a dark iron share on its point. |
+| `assets/trtr/textures/item/iron_sickle.png` | item `iron_sickle` (Iron Sickle) | A crescent iron blade on a short wooden handle. |
+| `assets/trtr/textures/item/filter_mask.png` | item `filter_mask` (Charcoal Filter Mask) | A cloth face mask with a small round canister at the mouth. |
+| `assets/trtr/textures/item/waxed_apron.png` | item `waxed_apron` (Waxed Canvas Apron) | A stiff, shiny yellow-tan bib apron. |
+| `assets/trtr/textures/item/goggles.png` | item `goggles` (Goggles) | Two round glass lenses in leather cups on a strap. |
 | `assets/trtr/textures/block/meat_rack.png` | block model(s) using `trtr:block/meat_rack` | Peeled pole wood, pale brown with knots; every pole, beam and handle of this module. |
 | `assets/trtr/textures/block/tapped_spruce_log.png` | block model(s) using `trtr:block/tapped_spruce_log` | Spruce log side (match vanilla spruce_log) with a pale V-shaped cut in the bark. |
 | `assets/trtr/textures/block/tapped_spruce_log_ready.png` | block model(s) using `trtr:block/tapped_spruce_log_ready` | The same cut with a bead and a run of amber resin below it. |
+| `assets/trtr/textures/block/threshing_floor.png` | block model(s) using `trtr:block/threshing_floor` | Beaten earth floor, pale and smooth, with a few scattered straws. |
+| `assets/trtr/textures/block/fish_weir.png` | block model(s) using `trtr:block/fish_weir` | Peeled stakes driven side by side, wet and dark at the foot, woven through with withes. |
+| `assets/trtr/textures/block/irrigation_channel.png` | block model(s) using `trtr:block/irrigation_channel` | Dug earth, damp and dark brown, with roots and pebbles. |
+| `assets/trtr/textures/block/lined_irrigation_channel.png` | block model(s) using `trtr:block/lined_irrigation_channel` | Smooth off-white tabby lining with a darker waterline. |
+| `assets/trtr/textures/block/spinning_wheel.png` | block model(s) using `trtr:block/spinning_wheel` | Turned pale wood: a spoked wheel rim, a bench and a spindle; every part of the spinning wheel. |
+| `assets/trtr/textures/block/ice_box_side.png` | block model(s) using `trtr:block/ice_box_side` | Thick planks banded with felt, frost in the seams. |
+| `assets/trtr/textures/block/ice_box_top.png` | block model(s) using `trtr:block/ice_box_top` | A plank lid with a rope handle, rimmed with frost. |
+| `assets/trtr/textures/block/bedroll.png` | block model(s) using `trtr:block/bedroll` | A brown fur-side-up hide spread flat, one end rolled into a pillow. |
+| `assets/trtr/textures/block/salt_lick.png` | block model(s) using `trtr:block/salt_lick` | A pressed block of coarse grey-white salt, worn smooth in hollows where animals lick. |
 | `assets/trtr/textures/block/barley_stage0.png` | block model(s) using `trtr:block/barley_stage0` | Crop texture (transparent background), stage 1 of 4 of barley: like wheat but shorter, with long bristly awns; ripe stage straw-yellow. |
 | `assets/trtr/textures/block/barley_stage1.png` | block model(s) using `trtr:block/barley_stage1` | Crop texture (transparent background), stage 2 of 4 of barley: like wheat but shorter, with long bristly awns; ripe stage straw-yellow. |
 | `assets/trtr/textures/block/barley_stage2.png` | block model(s) using `trtr:block/barley_stage2` | Crop texture (transparent background), stage 3 of 4 of barley: like wheat but shorter, with long bristly awns; ripe stage straw-yellow. |
@@ -100,6 +135,30 @@ All are 16x16. This file is written by the generator; edit the descriptions ther
 | `assets/trtr/textures/block/gourd_vine_stage1.png` | block model(s) using `trtr:block/gourd_vine_stage1` | Crop texture (transparent background), stage 2 of 4 of gourd vine: a sprawling vine with broad leaves; ripe stage carries one tan bottle gourd. |
 | `assets/trtr/textures/block/gourd_vine_stage2.png` | block model(s) using `trtr:block/gourd_vine_stage2` | Crop texture (transparent background), stage 3 of 4 of gourd vine: a sprawling vine with broad leaves; ripe stage carries one tan bottle gourd. |
 | `assets/trtr/textures/block/gourd_vine_stage3.png` | block model(s) using `trtr:block/gourd_vine_stage3` | Crop texture (transparent background), stage 4 of 4 of gourd vine: a sprawling vine with broad leaves; ripe stage carries one tan bottle gourd. |
+| `assets/trtr/textures/block/rice_stage0.png` | block model(s) using `trtr:block/rice_stage0` | Crop texture (transparent background), stage 1 of 4 of rice: bright green tufts standing in water; ripe stage golden, heads bowed. |
+| `assets/trtr/textures/block/rice_stage1.png` | block model(s) using `trtr:block/rice_stage1` | Crop texture (transparent background), stage 2 of 4 of rice: bright green tufts standing in water; ripe stage golden, heads bowed. |
+| `assets/trtr/textures/block/rice_stage2.png` | block model(s) using `trtr:block/rice_stage2` | Crop texture (transparent background), stage 3 of 4 of rice: bright green tufts standing in water; ripe stage golden, heads bowed. |
+| `assets/trtr/textures/block/rice_stage3.png` | block model(s) using `trtr:block/rice_stage3` | Crop texture (transparent background), stage 4 of 4 of rice: bright green tufts standing in water; ripe stage golden, heads bowed. |
+| `assets/trtr/textures/block/cotton_stage0.png` | block model(s) using `trtr:block/cotton_stage0` | Crop texture (transparent background), stage 1 of 4 of cotton: a branching shrub with lobed leaves; ripe stage dotted with open white bolls. |
+| `assets/trtr/textures/block/cotton_stage1.png` | block model(s) using `trtr:block/cotton_stage1` | Crop texture (transparent background), stage 2 of 4 of cotton: a branching shrub with lobed leaves; ripe stage dotted with open white bolls. |
+| `assets/trtr/textures/block/cotton_stage2.png` | block model(s) using `trtr:block/cotton_stage2` | Crop texture (transparent background), stage 3 of 4 of cotton: a branching shrub with lobed leaves; ripe stage dotted with open white bolls. |
+| `assets/trtr/textures/block/cotton_stage3.png` | block model(s) using `trtr:block/cotton_stage3` | Crop texture (transparent background), stage 4 of 4 of cotton: a branching shrub with lobed leaves; ripe stage dotted with open white bolls. |
+| `assets/trtr/textures/block/millet_stage0.png` | block model(s) using `trtr:block/millet_stage0` | Crop texture (transparent background), stage 1 of 4 of millet: thin grassy stalks; ripe stage with heavy drooping yellow seed heads. |
+| `assets/trtr/textures/block/millet_stage1.png` | block model(s) using `trtr:block/millet_stage1` | Crop texture (transparent background), stage 2 of 4 of millet: thin grassy stalks; ripe stage with heavy drooping yellow seed heads. |
+| `assets/trtr/textures/block/millet_stage2.png` | block model(s) using `trtr:block/millet_stage2` | Crop texture (transparent background), stage 3 of 4 of millet: thin grassy stalks; ripe stage with heavy drooping yellow seed heads. |
+| `assets/trtr/textures/block/millet_stage3.png` | block model(s) using `trtr:block/millet_stage3` | Crop texture (transparent background), stage 4 of 4 of millet: thin grassy stalks; ripe stage with heavy drooping yellow seed heads. |
+| `assets/trtr/textures/block/rapeseed_stage0.png` | block model(s) using `trtr:block/rapeseed_stage0` | Crop texture (transparent background), stage 1 of 4 of rapeseed: leafy stalks; ripe stage a mass of small bright yellow flowers. |
+| `assets/trtr/textures/block/rapeseed_stage1.png` | block model(s) using `trtr:block/rapeseed_stage1` | Crop texture (transparent background), stage 2 of 4 of rapeseed: leafy stalks; ripe stage a mass of small bright yellow flowers. |
+| `assets/trtr/textures/block/rapeseed_stage2.png` | block model(s) using `trtr:block/rapeseed_stage2` | Crop texture (transparent background), stage 3 of 4 of rapeseed: leafy stalks; ripe stage a mass of small bright yellow flowers. |
+| `assets/trtr/textures/block/rapeseed_stage3.png` | block model(s) using `trtr:block/rapeseed_stage3` | Crop texture (transparent background), stage 4 of 4 of rapeseed: leafy stalks; ripe stage a mass of small bright yellow flowers. |
+| `assets/trtr/textures/block/sesame_stage0.png` | block model(s) using `trtr:block/sesame_stage0` | Crop texture (transparent background), stage 1 of 4 of sesame: a slender upright plant with pale tubular flowers; ripe stage with rows of seed pods up the stem. |
+| `assets/trtr/textures/block/sesame_stage1.png` | block model(s) using `trtr:block/sesame_stage1` | Crop texture (transparent background), stage 2 of 4 of sesame: a slender upright plant with pale tubular flowers; ripe stage with rows of seed pods up the stem. |
+| `assets/trtr/textures/block/sesame_stage2.png` | block model(s) using `trtr:block/sesame_stage2` | Crop texture (transparent background), stage 3 of 4 of sesame: a slender upright plant with pale tubular flowers; ripe stage with rows of seed pods up the stem. |
+| `assets/trtr/textures/block/sesame_stage3.png` | block model(s) using `trtr:block/sesame_stage3` | Crop texture (transparent background), stage 4 of 4 of sesame: a slender upright plant with pale tubular flowers; ripe stage with rows of seed pods up the stem. |
+| `assets/trtr/textures/block/sugar_beet_stage0.png` | block model(s) using `trtr:block/sugar_beet_stage0` | Crop texture (transparent background), stage 1 of 4 of sugar beet: a rosette of large crinkled leaves; ripe stage with the white root shouldering out of the soil. |
+| `assets/trtr/textures/block/sugar_beet_stage1.png` | block model(s) using `trtr:block/sugar_beet_stage1` | Crop texture (transparent background), stage 2 of 4 of sugar beet: a rosette of large crinkled leaves; ripe stage with the white root shouldering out of the soil. |
+| `assets/trtr/textures/block/sugar_beet_stage2.png` | block model(s) using `trtr:block/sugar_beet_stage2` | Crop texture (transparent background), stage 3 of 4 of sugar beet: a rosette of large crinkled leaves; ripe stage with the white root shouldering out of the soil. |
+| `assets/trtr/textures/block/sugar_beet_stage3.png` | block model(s) using `trtr:block/sugar_beet_stage3` | Crop texture (transparent background), stage 4 of 4 of sugar beet: a rosette of large crinkled leaves; ripe stage with the white root shouldering out of the soil. |
 
 Not requested: `tapped_spruce_log` ends use vanilla `spruce_log_top`; block items render their block model;
 the thrown spear is drawn with the `flint_spear` item texture.

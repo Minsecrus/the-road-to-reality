@@ -89,7 +89,36 @@ ITEMS = {
     'plant_oil': ('植物油', 'Plant Oil', 'A small clay cup of golden-yellow oil.'),
     'raw_oil_lamp': ('油灯坯', 'Unfired Oil Lamp', 'A shallow clay saucer with a pinched spout, damp grey-brown.'),
 }
-HANDHELD = {'hand_axe', 'flint_spear', 'spear_thrower', 'rough_stone_axe', 'ground_stone_axe', 'digging_stick',
+# ---- docs/020 gaps (com.trtr.life.LifeGaps; docs/034)
+ITEMS.update({
+    'rice': ('稻谷', 'Rice', 'A small heap of pale golden unhusked rice grains.'),
+    'cotton_seeds': ('棉籽', 'Cotton Seeds', 'A few dark seeds with wisps of white lint clinging to them.'),
+    'cotton_fiber': ('棉花', 'Cotton', 'A fluffy white boll of cotton lint.'),
+    'millet': ('黍', 'Millet', 'A drooping ear of small round yellow millet grains.'),
+    'rapeseed': ('油菜籽', 'Rapeseed', 'A pinch of tiny round black seeds.'),
+    'sesame': ('芝麻', 'Sesame', 'A pinch of flat cream-coloured seeds.'),
+    'sugar_beet': ('甜菜', 'Sugar Beet', 'A fat white conical root with a tuft of green leaves.'),
+    'threshed_grain': ('脱粒的谷子', 'Threshed Grain', 'A heap of clean golden kernels, no husks or straw.'),
+    'flail': ('连枷', 'Flail', 'Two wooden staves, one long and one short, joined by a leather thong.'),
+    'bone_fish_hook': ('骨鱼钩', 'Bone Fish Hook', 'A curved ivory hook tied to a length of cord.'),
+    'felt': ('毡', 'Felt', 'A thick matted grey-white sheet with a fuzzy edge.'),
+    'canvas': ('帆布', 'Canvas', 'A folded piece of heavy tan cloth with a coarse visible weave.'),
+    'asbestos_fibre': ('石棉', 'Asbestos Fibre', 'A bundle of silky grey-green mineral fibres.'),
+    'asbestos_cloth': ('石棉布', 'Asbestos Cloth', 'A folded piece of pale grey-green cloth, slightly glossy.'),
+    'butter': ('黄油', 'Butter', 'A pale yellow block of butter.'),
+    'cheese': ('奶酪', 'Cheese', 'A wedge of yellow cheese with a darker rind.'),
+    'flatbread': ('烙饼', 'Flatbread', 'A round flat bread with brown scorch spots.'),
+    'fried_meat': ('煎肉', 'Fried Meat', 'A browned, glistening cut of meat.'),
+    'potted_meat': ('封存的肉', 'Potted Meat', 'A stoneware crock sealed with a cap of white fat.'),
+    'obsidian_flake': ('黑曜石片', 'Obsidian Flake', 'A thin glassy black flake with a bright sharp edge.'),
+    'copper_plough': ('铜铧犁', 'Copper-shared Plough', 'The wooden ard with a bright copper share on its point.'),
+    'iron_plough': ('铁铧犁', 'Iron-shared Plough', 'The wooden ard with a dark iron share on its point.'),
+    'iron_sickle': ('铁镰', 'Iron Sickle', 'A crescent iron blade on a short wooden handle.'),
+    'filter_mask': ('木炭滤罐面具', 'Charcoal Filter Mask', 'A cloth face mask with a small round canister at the mouth.'),
+    'waxed_apron': ('涂蜡帆布围裙', 'Waxed Canvas Apron', 'A stiff, shiny yellow-tan bib apron.'),
+    'goggles': ('护目镜', 'Goggles', 'Two round glass lenses in leather cups on a strap.'),
+})
+HANDHELD = {'flail', 'bone_fish_hook', 'obsidian_flake', 'copper_plough', 'iron_plough', 'iron_sickle', 'hand_axe', 'flint_spear', 'spear_thrower', 'rough_stone_axe', 'ground_stone_axe', 'digging_stick',
             'wooden_plough', 'flint_sickle', 'spindle', 'bone_needle', 'flint_scraper'}
 
 for name in ITEMS:
@@ -116,6 +145,14 @@ BLOCKS = {
     'tanning_pit': ('鞣池', 'Tanning Pit'), 'hand_loom': ('织机', 'Hand Loom'), 'oil_press': ('楔式榨机', 'Wedge Oil Press'),
     'oil_lamp': ('油灯', 'Oil Lamp'), 'tallow_candle': ('脂烛', 'Tallow Candle'),
 }
+
+BLOCKS.update({
+    'rice': ('水稻', 'Rice'), 'cotton': ('棉', 'Cotton'), 'millet': ('黍', 'Millet'), 'rapeseed': ('油菜', 'Rapeseed'),
+    'sesame': ('芝麻', 'Sesame'), 'sugar_beet': ('甜菜', 'Sugar Beet'), 'threshing_floor': ('打谷场', 'Threshing Floor'),
+    'fish_weir': ('鱼梁', 'Fish Weir'), 'irrigation_channel': ('土渠', 'Earth Channel'),
+    'lined_irrigation_channel': ('衬砌的水渠', 'Lined Channel'), 'spinning_wheel': ('纺车', 'Spinning Wheel'),
+    'ice_box': ('冰窖', 'Ice Cellar'), 'bedroll': ('皮褥', 'Hide Bedroll'), 'salt_lick': ('盐块', 'Salt Lick'),
+})
 
 # Geometry from model_kit/world.py; every block texture below except the ones requested with tex() is painted by
 # paint_upgrade_world_textures.py, which lists the regions the UVs name. Machines face north.
@@ -338,7 +375,40 @@ surface_model('tanning_pit_liquor', [2, 8, 2], [14, 8, 14], 'look/liquid', tint=
 surface_model('tanning_pit_hides', [3, 8.2, 3], [13, 8.2, 13], 'look/hides')
 overlay_states('tanning_pit', [({'liquor': 'water|lime|bark|alum'}, 'tanning_pit_liquor'), ({'hides': 'true'}, 'tanning_pit_hides')])
 
-BLOCK_ITEMS = ['quern', 'bark_box', 'wicker_basket', 'boiling_pit', 'lean_to', 'grass_bed', 'meat_rack', 'clay_pot',
+# ---- docs/020 gaps: plain geometry, the looks are left to the artist
+block_model('threshing_floor', [cuboid([0, 0, 0], [16, 2, 16], 'floor')],
+            {'floor': tex('threshing_floor', 'Beaten earth floor, pale and smooth, with a few scattered straws.')})
+one_state('threshing_floor')
+STAKES = tex('fish_weir', 'Peeled stakes driven side by side, wet and dark at the foot, woven through with withes.').removeprefix('trtr:block/')
+block_model('fish_weir', ring(1, 1, 15, 15, 0, 14, 1, side='stakes', inner='stakes', top='stakes', bottom='stakes'), {'stakes': STAKES},
+            render_type=CUTOUT)
+variants('fish_weir', {f'fish={fish}': ('fish_weir', {}) for fish in range(5)})
+for name, description in [('irrigation_channel', 'Dug earth, damp and dark brown, with roots and pebbles.'),
+                          ('lined_irrigation_channel', 'Smooth off-white tabby lining with a darker waterline.')]:
+    skin = tex(name, description).removeprefix('trtr:block/')
+    trough = [cuboid([0, 0, 0], [16, 3, 16], 'side'), *ring(0, 0, 16, 16, 3, 10, 2, side='side', inner='side', top='side', bottom='side')]
+    block_model(name, trough, {'side': skin})
+    block_model(name + '_wet', trough + [cuboid([2, 3, 2], [14, 8, 14], {'up': 'water'})], {'side': skin, 'water': 'look/water'})
+    variants(name, {f'reach={reach}': (name + ('_wet' if reach else ''), {}) for reach in range(16)})
+WHEEL = tex('spinning_wheel', 'Turned pale wood: a spoked wheel rim, a bench and a spindle; every part of the spinning wheel.').removeprefix('trtr:block/')
+block_model('spinning_wheel', [cuboid([3, 4, 1], [13, 6, 15], 'wood'), cuboid([4, 0, 2], [6, 4, 4], 'wood'), cuboid([10, 0, 2], [12, 4, 4], 'wood'),
+                               cuboid([4, 0, 12], [6, 4, 14], 'wood'), cuboid([10, 0, 12], [12, 4, 14], 'wood'),
+                               cuboid([7.5, 6, 6], [8.5, 15, 15], 'wood'), cuboid([7, 6, 2], [9, 10, 4], 'wood')], {'wood': WHEEL})
+facing_state('spinning_wheel')
+block_model('ice_box', [cuboid([1, 0, 1], [15, 11, 15], {'side': 'side', 'end': 'top'})],
+            {'side': tex('ice_box_side', 'Thick planks banded with felt, frost in the seams.'),
+             'top': tex('ice_box_top', 'A plank lid with a rope handle, rimmed with frost.')})
+one_state('ice_box')
+block_model('bedroll', [cuboid([0, 0, 0], [16, 3, 16], 'hide')],
+            {'hide': tex('bedroll', 'A brown fur-side-up hide spread flat, one end rolled into a pillow.')})
+variants('bedroll', {f'facing={facing},occupied={occupied}': ('bedroll', turn) for facing, turn in FACING_FLAT.items()
+                     for occupied in ['true', 'false']})
+write('assets/trtr/models/block/salt_lick.json', {'parent': 'minecraft:block/cube_all', 'textures': {
+    'all': tex('salt_lick', 'A pressed block of coarse grey-white salt, worn smooth in hollows where animals lick.')}})
+one_state('salt_lick')
+
+BLOCK_ITEMS = ['threshing_floor', 'fish_weir', 'irrigation_channel', 'lined_irrigation_channel', 'spinning_wheel', 'ice_box',
+               'bedroll', 'salt_lick', 'quern', 'bark_box', 'wicker_basket', 'boiling_pit', 'lean_to', 'grass_bed', 'meat_rack', 'clay_pot',
                'brick_oven', 'manure_pen', 'tanning_pit', 'hand_loom', 'oil_press', 'oil_lamp', 'tallow_candle']
 SHOWN = {'quern': display(1.1, 2), 'clay_pot': display(1.3, 2), 'manure_pen': display(1.05, 3), 'oil_lamp': display(1.9, 6),
          'tallow_candle': display(1.6, 3), 'grass_bed': display(1.05, 3), 'bark_box': display(1.1, 1.5), 'boiling_pit': display(1.05, 2.5)}
@@ -354,6 +424,14 @@ CROPS = {
     'hemp': 'hemp: tall stems with fingered serrated leaves; ripe stage full height with seed heads',
     'gourd_vine': 'gourd vine: a sprawling vine with broad leaves; ripe stage carries one tan bottle gourd',
 }
+CROPS.update({
+    'rice': 'rice: bright green tufts standing in water; ripe stage golden, heads bowed',
+    'cotton': 'cotton: a branching shrub with lobed leaves; ripe stage dotted with open white bolls',
+    'millet': 'millet: thin grassy stalks; ripe stage with heavy drooping yellow seed heads',
+    'rapeseed': 'rapeseed: leafy stalks; ripe stage a mass of small bright yellow flowers',
+    'sesame': 'sesame: a slender upright plant with pale tubular flowers; ripe stage with rows of seed pods up the stem',
+    'sugar_beet': 'sugar beet: a rosette of large crinkled leaves; ripe stage with the white root shouldering out of the soil',
+})
 STAGE_OF_AGE = [0, 0, 1, 1, 2, 2, 2, 3]
 for crop, description in CROPS.items():
     for stage in range(4):
@@ -385,6 +463,14 @@ block_loot('flax', [pool('flax_seeds'), counted('flax_fiber', 2, 3, ripe('flax')
 block_loot('hemp', [pool('hemp_seeds'), counted('hemp_fiber', 2, 3, ripe('hemp')), counted('hemp_seeds', 0, 1, ripe('hemp'))])
 block_loot('gourd_vine', [pool('gourd_seeds'), pool('gourd', ripe('gourd_vine')),
                           counted('gourd_seeds', 0, 1, ripe('gourd_vine'))])
+
+# Rice yields most (docs/020 crop table); millet little but it asks little of the soil.
+block_loot('rice', [pool('rice'), counted('rice', 3, 5, ripe('rice'))])
+block_loot('cotton', [pool('cotton_seeds'), counted('cotton_fiber', 2, 3, ripe('cotton')), counted('cotton_seeds', 0, 1, ripe('cotton'))])
+block_loot('millet', [pool('millet'), counted('millet', 1, 2, ripe('millet'))])
+block_loot('rapeseed', [pool('rapeseed'), counted('rapeseed', 2, 3, ripe('rapeseed'))])
+block_loot('sesame', [pool('sesame'), counted('sesame', 1, 3, ripe('sesame'))])
+block_loot('sugar_beet', [pool('sugar_beet'), counted('sugar_beet', 1, 2, ripe('sugar_beet'))])
 
 # ---------------------------------------------------------------------------------------------------------
 # Recipes
@@ -469,6 +555,70 @@ shapeless('tallow_candle', ['tallow', 'thread'])
 shaped('oil_press', ['L L', 'LSL', 'LLL'], {'L': LOGS, 'S': STICK})
 shapeless('raw_oil_lamp', ['tempered_clay', 'plant_fiber'])
 
+# ---- docs/020 gaps
+def cooked(name, source, output, seconds=30):
+    write(f'data/trtr/recipe/{name}.json', {'type': 'minecraft:campfire_cooking', 'category': 'food',
+                                           'ingredient': {'item': source if ':' in source else 'trtr:' + source},
+                                           'result': {'id': output if ':' in output else 'trtr:' + output},
+                                           'experience': 0.1, 'cookingtime': seconds * 20})
+
+
+shaped('flail', ['S', 'R', 'S'], {'S': STICK, 'R': 'rope'})
+shaped('threshing_floor', ['GG', 'DD'], {'G': 'grass_bundle', 'D': 'minecraft:dirt'})
+shapeless('bone_fish_hook', ['bone_needle', 'rope'])
+shaped('fish_weir', ['SWS', 'SWS'], {'S': STICK, 'W': 'withe'})
+shaped('irrigation_channel', ['D D', 'DDD'], {'D': 'minecraft:dirt'}, count=4)
+shapeless('lined_irrigation_channel', ['irrigation_channel', 'tabby'])
+shapeless('lined_irrigation_channel_piped', ['irrigation_channel', 'ceramic_pipe'], output='lined_irrigation_channel')
+shaped('felt', ['WW', 'WW'], {'W': '#minecraft:wool'}, count=2)
+shaped('canvas', ['CC', 'HH'], {'C': 'cloth', 'H': 'hemp_fiber'}, count=2)
+shaped('asbestos_cloth', ['AA', 'AA'], {'A': '#trtr:materials/asbestos'})
+shaped('spinning_wheel', ['SK', 'PP'], {'S': 'spindle', 'K': STICK, 'P': PLANKS})
+shapeless('butter', ['minecraft:milk_bucket'], count=2)
+shapeless('cheese', ['minecraft:milk_bucket', 'salt'], count=2)
+cooked('flatbread', 'flour', 'flatbread')
+cooked('sugar_from_beet', 'sugar_beet', 'minecraft:sugar')
+write('data/trtr/recipe/potting.json', {'type': 'trtr:potting', 'category': 'misc'})
+write('data/trtr/recipe/frying.json', {'type': 'trtr:frying', 'category': 'misc'})
+shaped('ice_box', ['PPP', 'PFP', 'PPP'], {'P': PLANKS, 'F': 'felt'})
+shaped('bedroll', ['LL', 'GG'], {'L': 'minecraft:leather', 'G': 'grass_bundle'})
+shaped('salt_lick', ['SS', 'SS'], {'S': 'salt'})
+shapeless('obsidian_flake', ['minecraft:obsidian'], count=4)
+shapeless('copper_plough', ['wooden_plough', 'minecraft:copper_ingot'])
+shapeless('iron_plough', ['wooden_plough', 'iron_plate'])
+shaped('iron_sickle', ['BR', 'BS'], {'B': 'wrought_iron_bar', 'R': 'rope', 'S': STICK})
+shapeless('filter_mask', ['cloth_mask', 'charcoal_powder', 'agricultural_lime'])
+shapeless('waxed_apron', ['canvas', 'canvas', 'minecraft:honeycomb', 'rope'])
+shapeless('goggles', ['glass_lens', 'glass_lens', 'minecraft:leather'])
+# Uses the status table listed as missing: flax rope (three times what grass fibre gives), ochre-cured hide,
+# fat-liquored tawed leather, tanned-leather belts, canvas bellows, an asbestos diaphragm.
+shapeless('rope_from_flax', ['flax_fiber'], output='rope')
+shapeless('leather_ochre_cured', ['scraped_hide', 'ochre'], output='minecraft:leather')
+shapeless('tanned_leather_fat_liquored', ['tawed_leather', 'tallow'], output='tanned_leather')
+shapeless('drive_belt_tanned', ['tanned_leather', 'tanned_leather', 'rope'], output='drive_belt', count=3)
+shaped('bellows_canvas', ['CP', 'CK'], {'C': 'canvas', 'P': PLANKS, 'K': STICK}, output='bellows')
+shaped('diaphragm_cell_asbestos', ['EAI', 'EAI', 'NN '], {'E': 'graphite_electrode', 'A': 'asbestos_cloth', 'I': 'minecraft:iron_ingot',
+                                                         'N': 'porcelain_insulator'}, output='diaphragm_cell')
+# Pitch glue sets the haft firmer than a lashing alone: re-hafted, +30% durability (sinew gives +20%).
+for tool, (_, _, durability) in SINEW_TOOLS.items():
+    shapeless(tool + '_glued', [tool, 'pitch_glue'], output=tool)
+    with_components(tool + '_glued', {'minecraft:max_damage': round(durability * 1.3)})
+
+GAP_UNLOCKS = {
+    'flail': 'rope', 'threshing_floor': 'grass_bundle', 'bone_fish_hook': 'bone_needle', 'fish_weir': 'withe',
+    'irrigation_channel': 'wooden_plough', 'lined_irrigation_channel': 'irrigation_channel',
+    'lined_irrigation_channel_piped': 'irrigation_channel', 'felt': 'spindle', 'canvas': 'hemp_fiber',
+    'asbestos_cloth': 'asbestos_fibre', 'spinning_wheel': 'spindle', 'butter': 'minecraft:milk_bucket',
+    'cheese': 'minecraft:milk_bucket', 'potting': 'crock', 'frying': 'cast_iron_pot', 'ice_box': 'felt',
+    'bedroll': 'minecraft:leather', 'salt_lick': 'salt', 'obsidian_flake': 'minecraft:obsidian',
+    'copper_plough': 'wooden_plough', 'iron_plough': 'iron_plate', 'iron_sickle': 'wrought_iron_bar',
+    'filter_mask': 'cloth_mask', 'waxed_apron': 'canvas', 'goggles': 'glass_lens', 'rope_from_flax': 'flax_fiber',
+    'leather_ochre_cured': 'ochre', 'tanned_leather_fat_liquored': 'tawed_leather', 'drive_belt_tanned': 'tanned_leather',
+    'bellows_canvas': 'canvas', 'diaphragm_cell_asbestos': 'asbestos_cloth',
+}
+for recipe, ingredient in GAP_UNLOCKS.items():
+    unlock(recipe, ingredient)
+
 UNLOCKS = {
     'pitch_glue': 'resin', 'flint_spear': 'spear_point', 'spear_thrower': 'minecraft:bone',
     'rough_stone_axe': 'loose_stone', 'quern': 'loose_stone', 'bark_box': 'bark', 'wicker_basket': 'withe',
@@ -497,6 +647,26 @@ tag('item', 'axes', ['trtr:hand_axe', 'trtr:rough_stone_axe', 'trtr:ground_stone
 tag('item', 'shovels', ['trtr:digging_stick'], 'minecraft')
 tag('item', 'hoes', ['trtr:flint_sickle'], 'minecraft')
 tag('item', 'swords', ['trtr:flint_spear'], 'minecraft')
+# ---- docs/020 gaps
+tag('item', 'hoes', ['trtr:iron_sickle'], 'minecraft')
+tag('item', 'tanning_lime', ['trtr:agricultural_lime'])     # the lime generator adds limewash, putty and slaked lime
+tag('item', 'oil_seeds', ['trtr:flax_seeds', 'trtr:rapeseed', 'trtr:sesame'])
+tag('item', 'grain', ['minecraft:wheat', 'trtr:barley', 'trtr:millet', 'trtr:rice'])
+tag('item', 'cooked_meat', ['minecraft:cooked_beef', 'minecraft:cooked_porkchop', 'minecraft:cooked_mutton', 'minecraft:cooked_chicken',
+                            'minecraft:cooked_rabbit', 'minecraft:cooked_cod', 'minecraft:cooked_salmon', 'trtr:fried_meat'])
+tag('item', 'materials/asbestos', ['trtr:asbestos_fibre'])   # stand-in: no asbestos deposit exists, traders bring it
+tag('item', 'protective/goggles', ['trtr:goggles'])
+tag('block', 'mineable/axe', ['trtr:fish_weir', 'trtr:spinning_wheel', 'trtr:ice_box'], 'minecraft')
+tag('block', 'mineable/shovel', ['trtr:threshing_floor', 'trtr:irrigation_channel'], 'minecraft')
+tag('block', 'mineable/pickaxe', ['trtr:lined_irrigation_channel', 'trtr:salt_lick'], 'minecraft')
+tag('block', 'beds', ['trtr:bedroll'], 'minecraft')
+GAP_VALUES = {'rice': 0.3, 'cotton_seeds': 0.15, 'cotton_fiber': 0.3, 'millet': 0.2, 'rapeseed': 0.2, 'sesame': 0.25,
+              'sugar_beet': 0.3, 'threshed_grain': 0.35, 'asbestos_fibre': 3.0, 'flatbread': 0.5, 'fried_meat': 1.5,
+              'potted_meat': 2.5, 'obsidian_flake': 0.3, 'butter': 0.8, 'cheese': 1.0, 'felt': 1.0, 'goggles': 6.0,
+              'copper_plough': 45.0, 'iron_plough': 15.0, 'iron_sickle': 26.0, 'filter_mask': 1.5, 'waxed_apron': 3.0}
+write('data/trtr/trtr/economy/gaps_life.json', {'values': {f'trtr:{name}': {'0': value} for name, value in GAP_VALUES.items()}})
+write('data/trtr/trtr/trader_goods/gaps_life.json', {'goods': [
+    {'item': 'trtr:asbestos_fibre', 'min_level': 6, 'count': 8, 'freight': 2.0}]})
 
 # ---------------------------------------------------------------------------------------------------------
 # Translations
@@ -613,6 +783,49 @@ TOOLTIPS = {
     'oil_lamp': ('添一份动物脂或植物油，亮一天', 'One measure of tallow or oil burns for a day'),
     'tanned_leather': ('用它缝的皮具寿命是三倍', 'Gear sewn from it lasts three times as long'),
 }
+GAP_TOOLTIPS = {
+    'rice': ('只在水田里长：耕地要湿透，旁边一格要有水。产量最高', 'Grows only in a paddy: soaked farmland with water in the next block. The heaviest cropper'),
+    'cotton_seeds': ('只在暖区长。棉花用纺锤、纺车纺成线', 'Grows only in warm country. Spin the lint on a spindle or wheel'),
+    'millet': ('耐贫瘠，产量低但稳', 'Asks little of the soil: a light crop, but a sure one'),
+    'rapeseed': ('四份进榨机出一份油', 'Four measures in the press give one of oil'),
+    'sesame': ('四份进榨机出一份油', 'Four measures in the press give one of oil'),
+    'sugar_beet': ('在篝火上熬成糖', 'Boil it down over a campfire for sugar'),
+    'threshed_grain': ('上磨出的面粉多一份', 'Gives one more measure of flour at the mill'),
+    'flail': ('拿着它右键打谷场，另一只手拿谷物', 'Use on a threshing floor with grain in the other hand'),
+    'threshing_floor': ('连枷在这里打谷：一次四份，另得秸秆。水力的捣矿机也能脱粒', 'Thresh here with a flail: four measures a swing, and straw. A water-driven stamp mill threshes too'),
+    'bone_fish_hook': ('对着水右键垂钓', 'Use on water to fish'),
+    'fish_weir': ('插在流水边上，鱼自己进来，至多攒四条，空手收', 'Set it beside flowing water; fish swim in, up to four. Empty hand to collect'),
+    'irrigation_channel': ('从水边一格一格接出去，周围四格的耕地保持湿润。土渠渗漏，只引得出五格', 'Lay it out from water block by block; farmland within four blocks stays wet. Earth leaks: it carries five blocks'),
+    'lined_irrigation_channel': ('三合土或陶管衬过，不渗：引得出十五格', 'Lined with tabby or ceramic pipe it does not leak: it carries fifteen blocks'),
+    'felt': ('四团羊毛擀成。保温、密封垫', 'Rolled from four pieces of wool. Insulation and gaskets'),
+    'canvas': ('麻布加厚。代皮做风箱，涂蜡做围裙', 'Heavy hemp cloth. Bellows without leather; waxed, an apron'),
+    'asbestos_fibre': ('行商带来的。四份织成石棉布，织的时候戴口罩', 'Brought by traders. Four weave into asbestos cloth; wear a mask when you do'),
+    'asbestos_cloth': ('耐火；隔膜电解槽的隔膜', 'Fireproof; the diaphragm of a diaphragm cell'),
+    'spinning_wheel': ('拿纤维右键：比纺锤多纺出一份', 'Use fibre on it: one more length than the spindle gives'),
+    'butter': ('一桶奶搅出两块，能放三十天', 'Two from a bucket of milk; keeps thirty days'),
+    'cheese': ('一桶奶加一份盐出两块，能放一百二十天', 'Two from a bucket of milk and a measure of salt; keeps a hundred and twenty days'),
+    'potted_meat': ('陶缸里一块熟肉封一层油脂，能放两百天；吃完还缸。别用铅釉的缸', 'Cooked meat under a cap of fat in a crock: keeps two hundred days, and the crock comes back. Not in a lead-glazed one'),
+    'fried_meat': ('铁锅、生肉、油脂合成；锅不消耗', 'An iron pot, raw meat and fat; the pot is not used up'),
+    'ice_box': ('九格。里面放着冰雪时，生鲜能放十倍久；冰一天化一块', 'Nine slots. With ice or snow inside, fresh food keeps ten times as long; a block melts each day'),
+    'bedroll': ('能睡，而且设重生点', 'Sleep on it, and it sets your spawn'),
+    'salt_lick': ('放在圈里：五格内的牲畜繁殖冷却减半', 'Set it in the pen: livestock within five blocks breed again in half the time'),
+    'obsidian_flake': ('比燧石锋利，刮皮削骨快一倍；很脆', 'Sharper than flint: scrapes and whittles twice as fast, and breaks sooner'),
+    'copper_plough': ('一次耕七格；牵着牛马耕四倍', 'Tills seven blocks at once; four times that with an ox or horse on the lead'),
+    'iron_plough': ('一次耕九格；牵着牛马耕四倍', 'Tills nine blocks at once; four times that with an ox or horse on the lead'),
+    'iron_sickle': ('收一株，周围两圈成熟的一起收', 'Reaping one plant reaps the ripe ones two blocks around'),
+    'filter_mask': ('戴在头上。挡酸性气体和氯，滤罐会用完；对一氧化碳无效', 'Worn on the head. Stops acid gases and chlorine until the canister is spent; useless against carbon monoxide'),
+    'waxed_apron': ('穿在腿甲位。挡酸液溅出', 'Worn in the leggings slot. Stops acid splashes'),
+    'goggles': ('戴在头上，看炉火用', 'Worn on the head, for looking into the fire'),
+}
+for name, values in GAP_TOOLTIPS.items():
+    t['tooltip.trtr.' + name] = values
+t['message.trtr.asbestos_dust'] = ('石棉的粉尘呛进了肺里：下回戴上口罩', 'Asbestos dust in your lungs: wear a mask next time')
+assert set(GAP_TOOLTIPS) == {
+    'rice', 'cotton_seeds', 'millet', 'rapeseed', 'sesame', 'sugar_beet', 'threshed_grain', 'flail', 'threshing_floor',
+    'bone_fish_hook', 'fish_weir', 'irrigation_channel', 'lined_irrigation_channel', 'felt', 'canvas', 'asbestos_fibre',
+    'asbestos_cloth', 'spinning_wheel', 'butter', 'cheese', 'potted_meat', 'fried_meat', 'ice_box', 'bedroll', 'salt_lick',
+    'obsidian_flake', 'copper_plough', 'iron_plough', 'iron_sickle', 'filter_mask', 'waxed_apron', 'goggles'}, \
+    'keep GAP_TOOLTIPS in step with com.trtr.life.LifeGaps.DESCRIBED'
 for name, values in TOOLTIPS.items():
     t['tooltip.trtr.' + name] = values
 lang(t)

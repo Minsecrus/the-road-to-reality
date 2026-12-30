@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:tawed_leather"
+    },
+    {
+      "item": "trtr:tallow"
+    }
+  ],
+  "result": {
+    "id": "trtr:tanned_leather",
+    "count": 1
+  }
+}

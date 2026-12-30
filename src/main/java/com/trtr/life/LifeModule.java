@@ -254,7 +254,7 @@ public final class LifeModule {
     // —— 方块实体 ——
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LifeBlockEntities.StorageBlockEntity>> STORAGE =
             TRTRBlockEntities.TYPES.register("life_storage", () -> BlockEntityType.Builder
-                    .of(LifeBlockEntities.StorageBlockEntity::new, BARK_BOX.get(), WICKER_BASKET.get()).build(null));
+                    .of(LifeBlockEntities.StorageBlockEntity::new, BARK_BOX.get(), WICKER_BASKET.get(), LifeGaps.ICE_BOX.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LifeBlockEntities.VatBlockEntity>> VAT =
             TRTRBlockEntities.TYPES.register("life_vat", () -> BlockEntityType.Builder
                     .of(LifeBlockEntities.VatBlockEntity::new, CLAY_POT.get(), TANNING_PIT.get(), MANURE_PEN.get(), MEAT_RACK.get()).build(null));
@@ -356,7 +356,7 @@ public final class LifeModule {
 
     /** 刮削类工具：刮削器、手斧。刮皮、削骨针；原有的刮刀（TRTRItems.isKnife）照旧。 */
     public static boolean isScraper(ItemStack stack) {
-        return stack.is(FLINT_SCRAPER.get()) || stack.is(HAND_AXE.get());
+        return stack.is(FLINT_SCRAPER.get()) || stack.is(HAND_AXE.get()) || stack.is(LifeGaps.OBSIDIAN_FLAKE.get());
     }
 
     /** 生坯烧到土器（≥ 1050 K）成器。 */

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SS",
+    "SS"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:salt"
+    }
+  },
+  "result": {
+    "id": "trtr:salt_lick",
+    "count": 1
+  }
+}

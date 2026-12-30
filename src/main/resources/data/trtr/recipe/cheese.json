@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:milk_bucket"
+    },
+    {
+      "item": "trtr:salt"
+    }
+  ],
+  "result": {
+    "id": "trtr:cheese",
+    "count": 2
+  }
+}
