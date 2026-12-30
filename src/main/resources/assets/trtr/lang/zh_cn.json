@@ -2996,5 +2996,8 @@
   "tooltip.trtr.magnesium_hydroxide": "海水晒剩的苦卤加熟石灰，沉在槽底，空手刮出。入窑烧成镁砂",
   "tooltip.trtr.magnesia": "三份配一团黏土做镁砖坯",
   "tooltip.trtr.raw_magnesia_brick": "入窑 1700 K 烧成镁砖",
-  "tooltip.trtr.magnesia_bricks": "2100 K 的碱性炉衬，和白云石砖同级；怕酸性渣"
+  "tooltip.trtr.magnesia_bricks": "2100 K 的碱性炉衬，和白云石砖同级；怕酸性渣",
+  "message.trtr.crucible_cracked": "坩埚裂了，拿一只新坩埚对着炉口换上",
+  "message.trtr.crucible_worn": "（坩埚起了细纹，还能冷热 %s 次）",
+  "message.trtr.bricks_cracked": "细泥砖急冷，裂了 %s 块。等窑凉了再掏。"
 }

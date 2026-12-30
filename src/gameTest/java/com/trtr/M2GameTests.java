@@ -221,7 +221,7 @@ public class M2GameTests {
         use(helper, player, new ItemStack(Items.CHARCOAL), Direction.NORTH);
         use(helper, player, new ItemStack(Items.TORCH), Direction.NORTH);
         helper.assertBlockProperty(POS, KilnBlock.LIT, true);
-        run(kiln, 120);
+        run(kiln, 220); // burnt out and cooled: bricks pulled from a glowing kiln crack
         player.getInventory().clearContent();
         for (int i = 0; i < 4; i++) use(helper, player, ItemStack.EMPTY, Direction.NORTH);
         helper.assertTrue(player.getInventory().countItem(Items.BRICK) == 20, "Bricks: " + player.getInventory().countItem(Items.BRICK));

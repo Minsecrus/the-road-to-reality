@@ -2996,5 +2996,8 @@
   "tooltip.trtr.magnesium_hydroxide": "Slaked lime added to the bittern left from sea water settles it out; scrape it from the vessel. Fire it into magnesia",
   "tooltip.trtr.magnesia": "Three with a clay ball make raw magnesia bricks",
   "tooltip.trtr.raw_magnesia_brick": "Fire at 1700 K into magnesia brick",
-  "tooltip.trtr.magnesia_bricks": "A basic lining good to 2100 K, like dolomite brick; acid slag eats it"
+  "tooltip.trtr.magnesia_bricks": "A basic lining good to 2100 K, like dolomite brick; acid slag eats it",
+  "message.trtr.crucible_cracked": "The crucible has cracked: use a new crucible on the furnace",
+  "message.trtr.crucible_worn": " (hairline cracks: the crucible will stand %s more heats)",
+  "message.trtr.bricks_cracked": "%s bricks of fine clay cracked in the cold air. Let the kiln cool before unloading."
 }
