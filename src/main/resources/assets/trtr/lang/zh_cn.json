@@ -3303,5 +3303,6 @@
   "compat.trtr.cond.silvering": "罐里装硝酸银的氨水，每面用银 0.1 mol；罐子留下",
   "compat.trtr.site.silvering": "合成格里给玻璃镀银",
   "block.trtr.silvered_mirror": "银镜",
-  "tooltip.trtr.silvered_mirror": "看向哪边放，光就射向哪边：晴天露天的一面接日光，16 格内正对着的下一面接住再转向，最多连五面；不是明火"
+  "tooltip.trtr.silvered_mirror": "看向哪边放，光就射向哪边：晴天露天的一面接日光，16 格内正对着的下一面接住再转向，最多连五面；不是明火",
+  "message.trtr.catalyst_sintering": "太热，触媒正在烧结，活性回不来"
 }

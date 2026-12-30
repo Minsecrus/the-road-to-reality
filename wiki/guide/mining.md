@@ -110,6 +110,8 @@ icon: trtr:timber_set
 
 <Recipe id="trtr:safety_lamp" />
 
+**没有火的光**：<Item id="trtr:silvered_mirror" /> 把日光引进巷子，瓦斯和缺氧都不怕。银丢进装硝酸的陶缸化成硝酸银，再兑进氨水，舀一罐，和玻璃板、糖、木棍一起合成。看向哪边放，光就射向哪边：第一面放在露天、朝着井口，16 格内正对着的地方放下一面，转个方向再往里送，最多连五面。夜里和下雨没有光。
+
 规则 `trtrMineAtmosphere` 能关掉井下空气。
 
 ## 渗水

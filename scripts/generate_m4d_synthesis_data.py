@@ -155,6 +155,7 @@ NAMES = {
     'message.trtr.gas_producer.steam': ('制气', 'making gas'),
     'message.trtr.gas_producer.idle': ('床温不够，要鼓风', 'too cool: blow'),
     'message.trtr.gas_producer.cold': ('没点着', 'not lit'),
+    'message.trtr.catalyst_sintering': ('太热，触媒正在烧结，活性回不来', 'too hot: the catalyst is sintering, its activity is lost for good'),
     'message.trtr.shift_converter': ('%s K · 水 %s mB · 活性 %s%% · %s', '%s K · water %s mB · activity %s%% · %s'),
     'message.trtr.in_window': ('温度合适', 'in the window'),
     'message.trtr.too_cold': ('太冷', 'too cold'),

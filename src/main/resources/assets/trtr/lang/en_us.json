@@ -3303,5 +3303,6 @@
   "compat.trtr.cond.silvering": "The jar holds silver nitrate in ammonia water, 0.1 mol of silver a mirror; you keep the jar",
   "compat.trtr.site.silvering": "silvering glass in the crafting grid",
   "block.trtr.silvered_mirror": "Silvered Mirror",
-  "tooltip.trtr.silvered_mirror": "Sends light the way you face when placing it: one under a clear daytime sky catches the sun, the next in line within 16 blocks turns it on, five in a row at most; not an open flame"
+  "tooltip.trtr.silvered_mirror": "Sends light the way you face when placing it: one under a clear daytime sky catches the sun, the next in line within 16 blocks turns it on, five in a row at most; not an open flame",
+  "message.trtr.catalyst_sintering": "too hot: the catalyst is sintering, its activity is lost for good"
 }

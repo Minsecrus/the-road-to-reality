@@ -181,7 +181,8 @@ public final class SynthesisEvents {
         if (SynthesisModule.HINTS.contains(id.getPath())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr." + id.getPath()).withStyle(ChatFormatting.GRAY));
         }
-        if (stack.is(SynthesisModule.SHIFT_CATALYST.get()) || stack.is(SynthesisModule.IRON_CATALYST.get())) {
+        if (stack.is(SynthesisModule.SHIFT_CATALYST.get()) || stack.is(SynthesisModule.IRON_CATALYST.get())
+                || stack.has(SynthesisModule.CATALYST_ACTIVITY.get()) && !stack.is(SynthesisModule.PLATINUM_GAUZE.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.catalyst_activity",
                     percent(SynthesisModule.activity(stack) * 100)).withStyle(ChatFormatting.GRAY));
         } else if (stack.is(SynthesisModule.PLATINUM_GAUZE.get())) {
