@@ -99,7 +99,8 @@ public final class MineGearEntities {
 
         @Override
         public void setRemoved() {
-            if (level != null) LOADED.getOrDefault(level, Set.of()).remove(worldPosition);
+            Set<BlockPos> loaded = level == null ? null : LOADED.get(level); // null on the client: nothing is kept there
+            if (loaded != null) loaded.remove(worldPosition);
             super.setRemoved();
         }
 
