@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "minecraft:milk_bucket"
+            "items": "trtr:wooden_milk_bucket"
           }
         ]
       }

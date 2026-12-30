@@ -707,7 +707,7 @@ public final class GameProcesses {
             ItemStack putty = pit.take(aged ? LimeRules.AGEING_TICKS : 0);
             ProcessEntry.Builder entry = ProcessEntry.of(ProcessCategory.LIME, aged ? "slake_aged" : "slake_fresh")
                     .in(Stacks.slot(quicklime))
-                    .in(Stacks.slot(new ItemStack(Items.WATER_BUCKET)))
+                    .in(Stacks.slot(com.trtr.fluid.WaterPails.fullWooden()))
                     .out(Stacks.slot(putty))
                     .cond("lime_slake", Arg.num(LimeRules.SCALD_RADIUS));
             entry.cond(aged ? "lime_aged" : "lime_fresh", Arg.num(LimeRules.AGEING_TICKS / 20.0));

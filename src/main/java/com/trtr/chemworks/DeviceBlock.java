@@ -80,7 +80,7 @@ public class DeviceBlock extends Block implements EntityBlock {
         }
         return (world, pos, current, entity) -> {
             if (entity instanceof Steppable steppable && Math.floorMod(world.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
-                steppable.stepSecond();
+                com.trtr.integration.ReactionWatch.step(entity, steppable::stepSecond);
             }
         };
     }

@@ -200,6 +200,10 @@ unlock('feeder', 'iron_plate')
 tag('block', 'liquid_ports', [{'id': f'trtr:{name}', 'required': False} for name in
                               ['daniell_cell', 'lead_acid_battery']])
 
+# ---- angle iron has a use (docs/019 支护表：铁、钢支架用"型钢"——角钢也是型钢): a steel set from four angles
+shaped('steel_support_from_angle_iron', ['AA', 'AA'], {'A': 'angle_iron'}, output='steel_support', count=2)
+unlock('steel_support_from_angle_iron', 'angle_iron')
+
 lang({
     'block.trtr.conveyor_belt': ('带式输送机', 'Conveyor Belt'),
     'tooltip.trtr.conveyor_belt': ('接轴：每 16 格 100 W，每秒 1 件；同向相连成一条线，从背后的容器取料送到线头前的容器',

@@ -298,6 +298,11 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
      */
     public void electrolyse(double amperes, double load) {
         if (level == null) return;
+        com.trtr.integration.ReactionWatch.step(this, () -> electrolyseInner(amperes, load));
+    }
+
+    private void electrolyseInner(double amperes, double load) {
+        if (level == null) return;
         cellAmperes = amperes;
         Kind kind = kind();
         double electrons = Electrolysis.electronMol(amperes, 1) * kind.tanks();

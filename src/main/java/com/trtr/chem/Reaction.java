@@ -87,6 +87,7 @@ public final class Reaction {
         for (Map.Entry<Substance, Integer> e : products.entrySet()) {
             out = out.plus(e.getKey(), extent * e.getValue());
         }
+        ReactionLog.record(this);
         return new Result(this, extent, out);
     }
 

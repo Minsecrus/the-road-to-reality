@@ -526,6 +526,12 @@ public final class MineGearEntities {
             return kind() == Kind.BRINE ? brineMb : 0;
         }
 
+        /** 泵把卤水提到井口：同高的槽接得到。 */
+        @Override
+        public boolean feedsLevel() {
+            return kind() == Kind.BRINE;
+        }
+
         @Override
         public Solution peek(double milliBuckets) {
             double amount = Math.min(milliBuckets, brineMb);
@@ -545,14 +551,14 @@ public final class MineGearEntities {
 
         @Override
         public boolean wants(ItemStack held) {
-            return kind() == Kind.BRINE && held.is(Items.WATER_BUCKET);
+            return kind() == Kind.BRINE && com.trtr.fluid.WaterPails.full(held);
         }
 
         @Override
         public void use(Player player, InteractionHand hand, ItemStack held) {
             if (freeMb() >= 1000) {
                 waterMb += 1000;
-                if (!player.hasInfiniteMaterials()) player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+                if (!player.hasInfiniteMaterials()) player.setItemInHand(hand, com.trtr.fluid.WaterPails.emptied(held));
                 level.playSound(null, worldPosition, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.0F);
                 setChanged();
             }

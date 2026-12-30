@@ -350,14 +350,14 @@ public final class MineBlocks {
         @Override
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
                 InteractionHand hand, BlockHitResult hit) {
-            if (!stack.is(Items.BUCKET)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (!com.trtr.fluid.WaterPails.empty(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             if (!level.isClientSide()) {
                 BlockPos water = waterBelow(level, pos);
                 if (water == null) {
                     player.displayClientMessage(Component.translatable("message.trtr.windlass_no_water"), true);
                 } else {
                     level.setBlock(water, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
-                    player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.WATER_BUCKET)));
+                    player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, com.trtr.fluid.WaterPails.filled(stack)));
                     turn(level, pos, player);
                 }
             }

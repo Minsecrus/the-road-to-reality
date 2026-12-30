@@ -24,23 +24,29 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class FluidInteractions {
-    /** 潜行 + 陶罐右键方块：把陶罐放下来（青铜模块的陶罐是普通物品，这里替它接上"可放置"）。 */
+    /** 潜行 + 陶罐右键方块：把陶罐放下来（青铜模块的陶罐是普通物品，这里替它接上"可放置"）。
+     * 铸铁锅（ironworks 的铸件）同样：放下成一口 1000 mB 的铸铁蒸发锅（docs/014 盐饼在铸铁锅里熬）。 */
     @SubscribeEvent
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         ItemStack held = event.getItemStack();
         Player player = event.getEntity();
-        if (!held.is(BronzeModule.JAR.get()) || !player.isShiftKeyDown()) {
+        if (!player.isShiftKeyDown()) {
+            return;
+        }
+        VesselKind kind = held.is(BronzeModule.JAR.get()) ? VesselKind.EARTHEN_JAR
+                : held.is(com.trtr.ironworks.IronworksModule.CAST_IRON_POT.get()) ? VesselKind.CAST_IRON_POT : null;
+        if (kind == null) {
             return;
         }
         if (placeJar(event.getLevel(), event.getPos().relative(event.getFace() == null ? net.minecraft.core.Direction.UP : event.getFace()),
-                player, held)) {
+                player, held, kind)) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
         }
     }
 
-    /** 把手里的陶罐放到 pos；里面的水或溶液跟着进方块。 */
-    public static boolean placeJar(Level level, BlockPos pos, Player player, ItemStack jar) {
+    /** 把手里的陶罐（或铸铁锅）放到 pos；里面的水或溶液跟着进方块。 */
+    public static boolean placeJar(Level level, BlockPos pos, Player player, ItemStack jar, VesselKind kind) {
         if (!level.getBlockState(pos).canBeReplaced() || !level.mayInteract(player, pos)) {
             return false;
         }
@@ -48,7 +54,7 @@ public final class FluidInteractions {
             return true;
         }
         Solution content = FluidItems.content(jar);
-        level.setBlock(pos, FluidModule.block(VesselKind.EARTHEN_JAR).defaultBlockState(), 3);
+        level.setBlock(pos, FluidModule.block(kind).defaultBlockState(), 3);
         if (level.getBlockEntity(pos) instanceof VesselBlockEntity vessel) {
             vessel.setSolution(content);
         }

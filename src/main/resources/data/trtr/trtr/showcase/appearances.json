@@ -533,6 +533,17 @@
     "trtr:cast_iron_pipe[down=false,east=false,north=false,south=false,up=true,west=false]",
     "trtr:cast_iron_pipe[down=false,east=false,north=false,south=false,up=false,west=true]"
   ],
+  "trtr:cast_iron_pot": [
+    "trtr:cast_iron_pot[fill=0,liquid=water]",
+    "trtr:cast_iron_pot[fill=1,liquid=water]",
+    "trtr:cast_iron_pot[fill=1,liquid=brine]",
+    "trtr:cast_iron_pot[fill=1,liquid=acid]",
+    "trtr:cast_iron_pot[fill=1,liquid=lye]",
+    "trtr:cast_iron_pot[fill=2,liquid=water]",
+    "trtr:cast_iron_pot[fill=2,liquid=brine]",
+    "trtr:cast_iron_pot[fill=2,liquid=acid]",
+    "trtr:cast_iron_pot[fill=2,liquid=lye]"
+  ],
   "trtr:cement_kiln": [
     "trtr:cement_kiln[facing=north,running=true]",
     "trtr:cement_kiln[facing=north,running=false]",

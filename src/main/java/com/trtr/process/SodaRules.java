@@ -100,6 +100,7 @@ public final class SodaRules {
         if (liquor.temperatureK() > CARBONATION_MAX_K || co2Mol <= 0) {
             return new Carbonation(liquor, none, 0);
         }
+        com.trtr.chem.ReactionLog.record(com.trtr.chem.ChemWorksReactions.SOLVAY_CARBONATION);
         double extent = Math.min(Math.min(co2Mol, CARBONATION_MOL_PER_SECOND),
                 Math.min(liquor.solutes().amountOf(FluidSubstances.SODIUM_CHLORIDE),
                         Math.min(liquor.solutes().amountOf(FluidSubstances.AMMONIA),
@@ -125,7 +126,9 @@ public final class SodaRules {
         if (temperatureK >= BLEACH_MAX_K) {
             return 0;
         }
-        return Math.min(limeMol / 2, chlorineMol / 2);
+        double extent = Math.min(limeMol / 2, chlorineMol / 2);
+        if (extent > 1e-9) com.trtr.chem.ReactionLog.record(com.trtr.chem.ChemWorksReactions.BLEACHING_POWDER);
+        return extent;
     }
 
     /** 黑灰浸取后的残渣算不算一床硫化钙废渣。 */

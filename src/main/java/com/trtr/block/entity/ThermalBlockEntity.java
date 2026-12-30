@@ -36,7 +36,7 @@ public abstract class ThermalBlockEntity extends BlockEntity {
     public static <T extends ThermalBlockEntity> void serverTick(Level level, BlockPos pos, BlockState state, T entity) {
         // Stagger furnaces so they do not all step on the same tick.
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
-            entity.stepSecond();
+            com.trtr.integration.ReactionWatch.step(entity, entity::stepSecond);
         }
     }
 

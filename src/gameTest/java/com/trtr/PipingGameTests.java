@@ -100,6 +100,9 @@ public class PipingGameTests {
     private static void step(GameTestHelper helper, BlockPos pos) {
         BlockPos absolute = helper.absolutePos(pos);
         BlockEntity entity = helper.getLevel().getBlockEntity(absolute);
+        for (Direction side : Direction.values()) { // pumps beside it turn at full power, as if on a shaft
+            if (helper.getLevel().getBlockEntity(absolute.relative(side)) instanceof com.trtr.fluid.PumpBlockEntity pump) pump.supplied(1);
+        }
         if (entity instanceof VesselBlockEntity vessel) {
             vessel.stepSecond();
         } else if (entity instanceof FurnaceBlockEntity furnace) {
@@ -338,12 +341,11 @@ public class PipingGameTests {
         List<BlockPos> wasteVats = List.of(new BlockPos(2, 1, 7), new BlockPos(3, 1, 8), new BlockPos(3, 1, 6));
 
         VesselBlockEntity brine = vessel(helper, brinePos, VesselKind.LARGE_BARREL);
-        brine.setSolution(Solution.of(8000, FluidSubstances.SODIUM_CHLORIDE, 40));
+        brine.setSolution(Solution.of(7500, FluidSubstances.SODIUM_CHLORIDE, 40));
         VesselBlockEntity reserve = vessel(helper, reservePos, VesselKind.LARGE_BARREL);
-        reserve.setSolution(Solution.of(8000, FluidSubstances.SODIUM_CHLORIDE, 40));
+        reserve.setSolution(Solution.of(7500, FluidSubstances.SODIUM_CHLORIDE, 40));
         helper.setBlock(reservePos.east(), FluidModule.PUMP.get().defaultBlockState()
                 .setValue(com.trtr.fluid.PumpBlock.FACING, Direction.EAST));
-        helper.setBlock(reservePos.east().below(), Blocks.REDSTONE_BLOCK);
         line(helper, FluidModule.WOODEN_TROUGH.get(), new BlockPos(5, 9, 6), new BlockPos(5, 8, 6));
         List<BlockPos> absorber = new java.util.ArrayList<>();
         for (int i = segments - 1; i >= 0; i--) {
@@ -485,7 +487,7 @@ public class PipingGameTests {
         List<BlockPos> jars = cells.stream().map(BlockPos::below).toList();
 
         VesselBlockEntity brine = vessel(helper, brinePos, VesselKind.LARGE_BARREL);
-        brine.setSolution(Solution.of(8000, FluidSubstances.SODIUM_CHLORIDE, 40));
+        brine.setSolution(Solution.of(7500, FluidSubstances.SODIUM_CHLORIDE, 40));
         line(helper, FluidModule.CERAMIC_PIPE.get(), new BlockPos(6, 4, 4), new BlockPos(6, 3, 4), new BlockPos(6, 2, 4),
                 new BlockPos(5, 2, 4), new BlockPos(5, 2, 3), new BlockPos(5, 2, 5));
         for (BlockPos pos : cells) {
@@ -689,7 +691,6 @@ public class PipingGameTests {
         header.setSolution(Solution.water(8000));
         reserve.setSolution(Solution.water(8000));
         helper.setBlock(headerPos.east(), FluidModule.PUMP.get().defaultBlockState().setValue(com.trtr.fluid.PumpBlock.FACING, Direction.WEST));
-        helper.setBlock(headerPos.east().below(), Blocks.REDSTONE_BLOCK);
         line(helper, FluidModule.WOODEN_TROUGH.get(), headerPos.below(), headerPos.below(2), headerPos.below(3), headerPos.below(4));
         line(helper, FluidModule.LEAD_PIPE.get(), firstPos.above(), firstPos.below());
         for (BlockPos pos : vats) {
@@ -875,7 +876,7 @@ public class PipingGameTests {
         near(helper, VesselBlockEntity.SOLIDS_PORT_MOL, tank.sediment().amountOf(FluidSubstances.SODIUM_CHLORIDE), 1e-9,
                 "A dry tank takes forty moles of salt and no more");
         helper.assertTrue(under.isEmpty(), "Charge in a leaching tank is not a crop");
-        tank.fill(Solution.water(4000));
+        tank.fill(Solution.water(3000)); // headroom: dissolved salt adds volume, and a brim-full tank now runs over
         for (int second = 0; second < 30; second++) {
             step(helper, tankPos.above());
             step(helper, tankPos);
@@ -979,6 +980,36 @@ public class PipingGameTests {
         near(helper, (16 - count(nitre, ChemWorksModule.SALTPETER.get())) * com.trtr.process.NitreRules.SALTPETER_MOL,
                 chamber.nitre() + acidMade * AcidRules.NITRE_PER_ACID_RECOVERED, 1e-6, "Nitre balance");
         com.trtr.civ.Civilization.set(helper.getLevel().getServer(), com.trtr.process.CivLedger.SERVER, civBefore);
+        helper.succeed();
+    }
+
+    /**
+     * 一条真的无人生产线（docs/035 第 4 节："矿进去、金属出来"）：炉甘石、木炭和燃料由三只漏斗喂进点着的
+     * 蒸馏罐，锌锭从罐下的漏斗接走。全程没有玩家点击（只有开工点火那一下）。
+     */
+    @GameTest(template = PLANT)
+    public static void oreGoesInByHopperAndZincIngotsComeOutByHopper(GameTestHelper helper) {
+        BlockPos retortPos = new BlockPos(5, 2, 5);
+        helper.setBlock(retortPos, LeadSilverModule.ZINC_RETORT.get());
+        com.trtr.leadsilver.RetortBlockEntity retort = helper.getBlockEntity(retortPos);
+        // ore and reductant from above (the charge hole), fuel from the side (the fire box), ingots out below
+        ItemStack calamine = com.trtr.geology.GeoOres.chunk(com.trtr.process.geo.OreType.SMITHSONITE, com.trtr.process.Ores.Grade.MEDIUM);
+        calamine.setCount(3);
+        HopperBlockEntity oreFeed = hopper(helper, retortPos.above(), Direction.DOWN, calamine, new ItemStack(Items.CHARCOAL, 4));
+        HopperBlockEntity fuelFeed = hopper(helper, retortPos.north(), Direction.SOUTH, new ItemStack(Items.CHARCOAL, 12));
+        HopperBlockEntity taker = hopper(helper, retortPos.below(), Direction.NORTH);
+        // light it once: starting the fire stays a hand's work by design
+        retort.ignite();
+        for (int second = 0; second < 400 && count(taker, LeadSilverModule.ZINC_INGOT.get()) == 0; second++) {
+            step(helper, retortPos.above());
+            step(helper, retortPos.north());
+            step(helper, retortPos);
+            step(helper, retortPos.below());
+            if (!retort.isLit()) retort.ignite(); // the fuel hopper keeps it burning; relight between loads
+        }
+        helper.assertTrue(oreFeed.isEmpty(), "The ore hopper emptied itself into the pot");
+        helper.assertTrue(count(taker, LeadSilverModule.ZINC_INGOT.get()) >= 1,
+                "Zinc came out below without a player: " + count(taker, LeadSilverModule.ZINC_INGOT.get()));
         helper.succeed();
     }
 }

@@ -140,7 +140,6 @@ final class MidRigs {
             rig.set(5, 0, 1, "float_switch[facing=west]");
             rig.vessel(7, 0, 1, "wooden_bucket", Solution.water(1000));
             rig.set(7, 1, 1, "pump[facing=up]");
-            rig.set(8, 1, 1, "minecraft:lever");
             rig.set(6, 0, 1, "minecraft:stone_bricks");
             rig.set(6, 1, 1, "hand_crank");
             rig.vessel(7, 2, 1, "stoneware_vat", null);
@@ -429,6 +428,8 @@ final class MidRigs {
             rig.water(1, -1, 1);
             rig.set(1, 0, 1, "copper_boiler");
             rig.set(2, 0, 1, "watt_engine[facing=north]");
+            // Without a governor an engine this lightly loaded races and trips after a minute (process.EngineGoverning).
+            rig.use(2, 0, 1, rig.stack("centrifugal_governor"), UP);
             rig.set(3, 0, 1, "flywheel[axis=x]");
             rig.set(4, 0, 1, "rolling_mill[facing=north]");
             rig.use(1, 0, 1, new ItemStack(Items.WATER_BUCKET), UP);

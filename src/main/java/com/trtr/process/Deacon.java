@@ -106,6 +106,9 @@ public final class Deacon {
             return new Pass(feed, 0);
         }
         Pass over = equilibrium(feed.scaled(reach), temperatureK);
+        if (over.convertedHcl() > 1e-9) {
+            com.trtr.chem.ReactionLog.record(com.trtr.chem.LateChemReactions.DEACON_CHLORINE); // 平衡计算绕过 solve：自报
+        }
         return new Pass(reach >= 1 ? over.out() : over.out().plusAll(feed.scaled(1 - reach)), over.convertedHcl());
     }
 

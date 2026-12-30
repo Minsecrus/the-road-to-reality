@@ -321,6 +321,7 @@ public final class ShaftFurnace {
         if (extent <= 1e-12) {
             return work;
         }
+        com.trtr.chem.ReactionLog.record(reaction); // 分层求解绕过 solve：自报（docs/035 笔记本记录）
         Mixture out = work;
         for (var entry : reaction.reactants().entrySet()) out = out.plus(entry.getKey(), -extent * entry.getValue());
         for (var entry : reaction.products().entrySet()) out = out.plus(entry.getKey(), extent * entry.getValue());

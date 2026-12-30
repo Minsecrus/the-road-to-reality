@@ -156,6 +156,8 @@ public final class Steelmaking {
             out = out.plus(IronworksChemistry.SILICON, -silicon * share).plus(TRTRSubstances.SILICA, silicon * share)
                     .plus(IronworksChemistry.MANGANESE, -manganese * share)
                     .plus(IronworksChemistry.MANGANOUS_OXIDE, manganese * share);
+            if (silicon * share > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.SILICON_BLOW);
+            if (manganese * share > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.MANGANESE_BLOW);
             double toIron = Math.min(left - used, used / SILICON_PERIOD_SHARE * (1 - SILICON_PERIOD_SHARE));
             out = burnIron(out, toIron);
             left -= used + toIron;
@@ -169,6 +171,7 @@ public final class Steelmaking {
                 Math.max(0, out.amountOf(TRTRSubstances.CARBON) - floor));
         out = out.plus(IronworksChemistry.WUSTITE, -reducible).plus(TRTRSubstances.CARBON, -reducible)
                 .plus(TRTRSubstances.IRON, reducible);
+        if (reducible > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.DIRECT_REDUCTION);
         double burnable = Math.max(0, out.amountOf(TRTRSubstances.CARBON) - floor);
         double burnt = Math.min(burnable, 2 * left);
         out = out.plus(TRTRSubstances.CARBON, -burnt);
@@ -183,6 +186,7 @@ public final class Steelmaking {
             out = out.plus(IronworksChemistry.PHOSPHORUS, -oxidised)
                     .plus(TRTRSubstances.CALCIUM_OXIDE, -6 * oxidised)
                     .plus(IronworksChemistry.TRICALCIUM_PHOSPHATE, 2 * oxidised);
+            if (oxidised > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.PHOSPHORUS_BLOW);
             left -= 5 * oxidised;
         }
         // overblow: the iron itself burns
@@ -191,6 +195,7 @@ public final class Steelmaking {
 
     private static Mixture burnIron(Mixture bath, double oxygen) {
         double burnt = Math.min(bath.amountOf(TRTRSubstances.IRON), 2 * Math.max(0, oxygen));
+        if (burnt > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.IRON_BLOW);
         return bath.plus(TRTRSubstances.IRON, -burnt).plus(IronworksChemistry.WUSTITE, burnt);
     }
 
@@ -204,6 +209,7 @@ public final class Steelmaking {
 
     /** 加镜铁：锰夺走钢水里的氧，碳留下。 */
     public static Mixture recarburise(Mixture bath, Mixture spiegel) {
+        if (bath.amountOf(IronworksChemistry.WUSTITE) > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.MANGANESE_DEOXIDATION);
         Mixture out = bath.plusAll(spiegel);
         double deoxidised = Math.min(out.amountOf(IronworksChemistry.WUSTITE), out.amountOf(IronworksChemistry.MANGANESE));
         return out.plus(IronworksChemistry.WUSTITE, -deoxidised).plus(IronworksChemistry.MANGANESE, -deoxidised)

@@ -43,6 +43,11 @@ vessel('large_barrel', [*round_ring(1, 15, 0, 3, bottom='side'), *floor(3, 13, 2
                         *round_ring(1, 15, 13, 16)])
 vessel('stoneware_vat', [*round_ring(2, 14, 0, 2, bottom='side'), *floor(4, 12, 2), *round_ring(1, 15, 2, 12, bottom='side'),
                          *round_ring(0, 16, 12, 14, 3, bottom='side')])
+# The cast-iron pot block is the ironworks casting put down (docs/014 salt cake is boiled in a cast-iron pot;
+# docs/035 section 4.1: the pot had no use). Round belly on three stub legs, open mouth.
+vessel('cast_iron_pot', [*round_ring(3, 13, 2, 8, 1, 2, bottom='side'), *floor(4, 12, 3),
+                         *[cuboid([x, 0, z], [x + 1.5, 2, z + 1.5], 'side') for x, z in ((3.5, 3.5), (11, 3.5), (7.5, 11))],
+                         *round_ring(2.5, 13.5, 8, 10, 1)])
 
 # ---- square tanks on corner posts
 POSTS = [cuboid([x, 0, z], [x + 2, 15, z + 2], 'side') for x in (0, 14) for z in (0, 14)]
@@ -315,6 +320,7 @@ LEVELS = {
     'iron_tank': (None, (6, 6, 10, 10, 15)), 'evaporating_pan': ((1, 1, 15, 15, 3), (1, 1, 15, 15, 4.5)),
     'crystallising_pond': ((2, 2, 14, 14, 4.5), (2, 2, 14, 14, 7)), 'filter_rack': ((4.5, 4.5, 11.5, 11.5, 10.5), (3.5, 3.5, 12.5, 12.5, 12.5)),
     'retort': (None, None), 'absorption_tower': (None, None),
+    'cast_iron_pot': ((4, 4, 12, 12, 6), (4, 4, 12, 12, 9)),
 }
 for name, (half, full) in LEVELS.items():
     overlays = liquid_levels(name, half, full)
@@ -407,6 +413,11 @@ block_loot('earthen_jar', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
     'type': 'minecraft:item', 'name': 'trtr:jar', 'functions': [{
         'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:fluid']}]}]}])
 
+tag('block', 'mineable/pickaxe', ['trtr:cast_iron_pot'], 'minecraft')
+block_loot('cast_iron_pot', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
+    'type': 'minecraft:item', 'name': 'trtr:cast_iron_pot', 'functions': [{
+        'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:fluid']}]}]}])
+
 for name in ['unfired_glazed_jar']:
     item_model(name)
 product_item_model('crystals', 'crystals')  # shape and colour follow the composition
@@ -467,6 +478,9 @@ for recipe, ingredient in [('wooden_bucket', 'minecraft:oak_planks'), ('leaching
 # ---- translations
 t = {
  'block.trtr.earthen_jar': ('陶罐', 'Pottery Jar'), 'block.trtr.glazed_jar': ('釉陶罐', 'Glazed Jar'),
+ 'block.trtr.cast_iron_pot': ('铸铁锅', 'Cast Iron Pot'),
+ 'tooltip.trtr.cast_iron_pot': ('潜行右键放下成一口锅（1000 mB）：架在火上熬盐和浓酸（盐饼第一步）',
+                                'Sneak-use to set it down as a pan (1000 mB): boil salt and strong acid over a fire (the first salt-cake step)'),
  'block.trtr.wooden_bucket': ('木桶', 'Wooden Bucket'), 'block.trtr.large_barrel': ('大木桶', 'Large Barrel'),
  'block.trtr.stoneware_vat': ('陶缸', 'Stoneware Vat'), 'block.trtr.lead_tank': ('铅槽', 'Lead-lined Tank'),
  'block.trtr.iron_tank': ('铁罐', 'Iron Tank'), 'block.trtr.leaching_tank': ('浸出槽', 'Leaching Tank'),
@@ -492,6 +506,8 @@ t = {
  'message.trtr.vessel_turbid': ('浑浊', 'turbid'),
  'message.trtr.vessel_sediment': ('沉淀 %s mol', 'sediment %s mol'),
  'message.trtr.vessel_pierced': ('已蚀穿', 'eaten through'),
+ 'message.trtr.vessel_corroding': ('内容物在腐蚀壁材（完好度 %s/100）', 'the contents are eating the wall (soundness %s/100)'),
+ 'message.trtr.vessel_nearly_eaten': ('快被蚀穿了！（完好度 %s/100）', 'nearly eaten through! (soundness %s/100)'),
  'message.trtr.acid_spatter': ('酸液喷溅！应把酸倒进水里', 'The acid spatters! Pour acid into water, never water into acid'),
  'message.trtr.flue_clean': ('烟道里是干净的', 'The flue is clean'),
  'message.trtr.gas_holder': ('%s mol，%s atm', '%s mol, %s atm'),

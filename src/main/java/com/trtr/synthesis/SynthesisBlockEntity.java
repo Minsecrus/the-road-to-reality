@@ -49,7 +49,7 @@ public abstract class SynthesisBlockEntity extends BlockEntity {
 
     static void serverTick(Level level, BlockPos pos, SynthesisBlockEntity entity) {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
-            entity.stepSecond();
+            com.trtr.integration.ReactionWatch.step(entity, entity::stepSecond);
             entity.setChanged();
             entity.showState();
         }

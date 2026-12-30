@@ -3,7 +3,7 @@
   "category": "misc",
   "ingredients": [
     {
-      "item": "minecraft:milk_bucket"
+      "type": "trtr:milk_pail"
     },
     {
       "item": "trtr:salt"

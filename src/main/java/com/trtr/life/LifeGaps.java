@@ -425,6 +425,8 @@ public final class LifeGaps {
 
     // ================= 食物 =================
 
+    /** 一木桶奶（{@link MilkPails}）。 */
+    public static final DeferredItem<Item> WOODEN_MILK_BUCKET = I.registerItem("wooden_milk_bucket", MilkPails.MilkItem::new, new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> BUTTER = food("butter", 3, 0.8F);
     public static final DeferredItem<Item> CHEESE = food("cheese", 5, 0.7F);
     public static final DeferredItem<Item> FLATBREAD = food("flatbread", 4, 0.5F);
@@ -627,7 +629,7 @@ public final class LifeGaps {
     /** 有一行说明的物品（tooltip.trtr.&lt;id&gt;，由 generate_x_life_data.py 写）。 */
     public static final Set<String> DESCRIBED = Set.of("rice", "cotton_seeds", "millet", "rapeseed", "sesame", "sugar_beet",
             "threshed_grain", "flail", "threshing_floor", "bone_fish_hook", "fish_weir", "irrigation_channel",
-            "lined_irrigation_channel", "felt", "canvas", "asbestos_fibre", "asbestos_cloth", "spinning_wheel", "butter",
+            "lined_irrigation_channel", "felt", "canvas", "asbestos_fibre", "asbestos_cloth", "spinning_wheel", "wooden_milk_bucket", "butter",
             "cheese", "potted_meat", "fried_meat", "ice_box", "bedroll", "salt_lick", "obsidian_flake", "copper_plough",
             "iron_plough", "iron_sickle", "filter_mask", "waxed_apron", "goggles");
 
@@ -643,6 +645,7 @@ public final class LifeGaps {
         // 水力打谷（M3c）：捣矿机的捣杆就是水碓，谷物进去脱粒。
         PowerRecipes.registerStamping(stack -> stack.is(GRAIN) ? new ItemStack(THRESHED_GRAIN.get()) : null);
 
+        MilkPails.init();
         Perishables.register(BUTTER, Freshness.Kind.DRIED);
         Perishables.register(CHEESE, Freshness.Kind.SALTED);
         Perishables.register(FRIED_MEAT, Freshness.Kind.COOKED);

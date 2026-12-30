@@ -162,13 +162,68 @@ public class FluidGameTests {
         near(helper, 50, high.volumeMb(), 1e-6, "Below 30% the pump stalls");
         near(helper, 200, pump.requestedWatts(), 1e-9, "200 W for each 8 blocks of head");
         near(helper, 600, PumpBlockEntity.wattsFor(20), 1e-9, "20 blocks of head is three stages");
+        pump.supplied(0);
         helper.setBlock(new BlockPos(3, 2, 2), Blocks.REDSTONE_BLOCK);
         run(low, 2);
-        near(helper, 250, high.volumeMb(), 1e-6, "A redstone signal drives the pump at full speed");
+        near(helper, 50, high.volumeMb(), 1e-6, "A redstone signal is no power");
+        pump.supplied(1);
+        run(low, 2);
+        near(helper, 250, high.volumeMb(), 1e-6, "At full power it moves 100 mB a second");
         near(helper, 1000, low.volumeMb() + high.volumeMb(), 1e-6, "The pump must conserve the liquid");
         run(high, 2);
         near(helper, 250, high.volumeMb(), 1e-6, "A pump only works in the direction it faces");
         helper.succeed();
+    }
+
+    /** The wooden bucket does what an iron one would, and a pump lives off vanilla water. */
+    @GameTest(template = "empty", timeoutTicks = 800)
+    public static void woodenPailsCarryWaterAndMilkAndPumpsDrawSourceBlocks(GameTestHelper helper) {
+        // Two sources side by side refill each other; a lone one is gone after a bucket.
+        for (boolean pond : new boolean[] {true, false}) {
+            int z = pond ? 2 : 6;
+            for (int x = 1; x <= 3; x++) {
+                for (int dz = -2; dz <= 2; dz++) helper.setBlock(new BlockPos(x, 1, z + dz), Blocks.STONE);
+            }
+            BlockPos intake = new BlockPos(3, 2, z);
+            // The pond: sources north and south of the intake, two neighbours as vanilla asks. The other intake stands alone.
+            BlockState beside = pond ? Blocks.WATER.defaultBlockState() : Blocks.STONE.defaultBlockState();
+            helper.setBlock(intake.west(), Blocks.STONE);
+            for (Direction side : new Direction[] {Direction.NORTH, Direction.SOUTH}) {
+                BlockPos next = intake.relative(side);
+                helper.setBlock(next, beside);
+                for (Direction rim : new Direction[] {Direction.EAST, Direction.WEST, side}) helper.setBlock(next.relative(rim), Blocks.STONE);
+            }
+            helper.setBlock(intake, Blocks.WATER);
+            helper.setBlock(intake.east(), FluidModule.PUMP.get().defaultBlockState().setValue(PumpBlock.FACING, Direction.EAST));
+            vessel(helper, intake.east(2), VesselKind.LARGE_BARREL);
+        }
+        helper.onEachTick(() -> {
+            if (helper.getTick() % 20 != 0) return;
+            for (int z : new int[] {2, 6}) {
+                PumpBlockEntity pump = helper.getBlockEntity(new BlockPos(4, 2, z));
+                pump.turn(1);
+            }
+        });
+        // Milk by the wooden pail; lava stays where it is.
+        FakePlayer player = player(helper);
+        ItemStack pail = com.trtr.fluid.WaterPails.emptyWooden();
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, new BlockPos(7, 2, 4));
+        player.setItemInHand(InteractionHand.MAIN_HAND, pail);
+        player.interactOn(cow, InteractionHand.MAIN_HAND);
+        ItemStack milk = player.getMainHandItem();
+        helper.assertTrue(com.trtr.life.MilkPails.isMilk(milk) && !milk.is(Items.MILK_BUCKET), "A wooden pail of milk: " + milk);
+        helper.assertTrue(milk.getItem().finishUsingItem(milk, helper.getLevel(), player).is(com.trtr.fluid.WaterPails.emptyWooden().getItem()), "Drunk up, the wooden pail is left");
+        helper.assertTrue(!com.trtr.fluid.WaterPails.full(new ItemStack(Items.LAVA_BUCKET)) && FluidItems.capacity(new ItemStack(Items.LAVA_BUCKET)) == 0,
+                "Lava is no water");
+        helper.runAtTickTime(700, () -> {
+            VesselBlockEntity fed = helper.getBlockEntity(new BlockPos(5, 2, 2));
+            VesselBlockEntity once = helper.getBlockEntity(new BlockPos(5, 2, 6));
+            helper.assertTrue(fed.volumeMb() > 2000 && helper.getLevel().getFluidState(helper.absolutePos(new BlockPos(3, 2, 1))).isSource(),
+                    "A pond keeps feeding the pump: " + fed.volumeMb());
+            near(helper, 1000, once.volumeMb(), 1, "A lone source gives one bucket");
+            helper.assertBlockPresent(Blocks.AIR, new BlockPos(3, 2, 6));
+            helper.succeed();
+        });
     }
 
     @GameTest(template = "empty", skyAccess = true)
@@ -514,7 +569,7 @@ public class FluidGameTests {
         // the bronze module's water jar, put down as a block
         ItemStack jars = new ItemStack(BronzeModule.JAR.get(), 1);
         JarItem.setWater(jars, 250);
-        helper.assertTrue(FluidInteractions.placeJar(level, helper.absolutePos(jarPos), player, jars), "A jar must be placeable");
+        helper.assertTrue(FluidInteractions.placeJar(level, helper.absolutePos(jarPos), player, jars, VesselKind.EARTHEN_JAR), "A jar must be placeable");
         helper.assertTrue(jars.isEmpty(), "Placing takes the jar from the hand");
         VesselBlockEntity jar = helper.getBlockEntity(jarPos);
         near(helper, 250, jar.volumeMb(), 1e-6, "The water goes down with the jar");

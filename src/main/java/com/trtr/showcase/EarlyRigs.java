@@ -552,7 +552,13 @@ final class EarlyRigs {
             rig.stage.level.setBlock(rig.p(6, 0, 2), Blocks.WATER.defaultBlockState().setValue(net.minecraft.world.level.block.LiquidBlock.LEVEL, 2), 3);
             rig.use(6, 0, 3, crushed(OreType.CHALCOPYRITE, GrainSize.MEDIUM).copyWithCount(4), UP);
             rig.set(1, 0, 4, "magnetic_separator");
-            rig.set(2, 0, 4, "minecraft:lever");
+            // The magnet runs off a charged battery over one wire.
+            rig.wire(1, 0, 5, "overhead_wire");
+            rig.set(1, 0, 6, "lead_acid_battery");
+            if (rig.stage.level.getBlockEntity(rig.p(1, 0, 6)) instanceof com.trtr.electric.BatteryBlockEntity battery) {
+                battery.fill();
+                battery.setStoredJoules(battery.capacityJoules());
+            }
             rig.use(1, 0, 4, crushed(OreType.MAGNETITE, GrainSize.FINE).copyWithCount(4), UP);
             rig.set(3, 0, 5, "roast_heap");
             for (int i = 0; i < 5; i++) rig.use(3, 0, 5, crushed(OreType.CHALCOPYRITE, GrainSize.MEDIUM), UP);

@@ -69,6 +69,60 @@ public final class FluidTransport {
         return sent;
     }
 
+    /**
+     * 泵把从天然水里抽上来的水送进出水口那边的管道或容器，返回送出的 mB（{@link PumpBlockEntity}）。
+     * 泵在这条路上就是动力，去处不论高低。
+     */
+    static double pushFrom(PumpBlockEntity pump, Solution water) {
+        Level level = pump.getLevel();
+        Outlet outlet = new Outlet(pump, water);
+        double left = Math.min(water.volumeMb(), PUMP_MB * pump.activeRatio());
+        double sent = 0;
+        for (Route route : outlets(level, pump, outlet)) {
+            double amount = Math.min(left, Math.min(route.last().rate() - sent, route.destination().freeMb()));
+            if (amount <= 1e-6) continue;
+            double accepted = route.destination().fill(water.portion(amount));
+            if (accepted <= 1e-9) continue;
+            pump.noteHead(route.destination().getBlockPos().getY() - pump.getBlockPos().getY());
+            sent += accepted;
+            left -= accepted;
+        }
+        return sent;
+    }
+
+    /** 出水口那边有没有收得下水的去处：没有就不去动那格水源。 */
+    static boolean accepts(PumpBlockEntity pump, Solution water) {
+        return !outlets(pump.getLevel(), pump, new Outlet(pump, water)).isEmpty();
+    }
+
+    private record Outlet(PumpBlockEntity pump, Solution water) implements LiquidPort {
+        @Override public Level getLevel() { return pump.getLevel(); }
+        @Override public BlockPos getBlockPos() { return pump.getBlockPos(); }
+        @Override public double freeMb() { return 0; }
+        @Override public double fill(Solution incoming) { return 0; }
+    }
+
+    private static List<Route> outlets(Level level, PumpBlockEntity pump, Outlet source) {
+        Direction facing = pump.getBlockState().getValue(PumpBlock.FACING);
+        BlockPos origin = pump.getBlockPos();
+        Node start = new Node(origin, null, PUMP_MB * pump.activeRatio(), pump, facing);
+        Deque<Node> queue = new ArrayDeque<>();
+        Map<BlockPos, Node> seen = new HashMap<>();
+        List<Route> routes = new ArrayList<>();
+        seen.put(origin, start);
+        queue.add(start);
+        while (!queue.isEmpty() && seen.size() <= MAX_NODES) {
+            Node node = queue.poll();
+            for (Direction direction : Direction.values()) {
+                if (node.only() == null || node.only() == direction) {
+                    enter(level, source, node.pos(), direction, node, queue, seen, routes);
+                }
+            }
+        }
+        routes.sort(java.util.Comparator.comparingInt(route -> route.destination().getBlockPos().getY()));
+        return routes;
+    }
+
     private static List<Route> find(Level level, LiquidPort source) {
         BlockPos origin = source.getBlockPos();
         Deque<Node> queue = new ArrayDeque<>();
@@ -119,7 +173,8 @@ public final class FluidTransport {
                 next = new Node(pos, node, Math.min(rate, PUMP_MB * entity.activeRatio()), entity, direction);
             }
         } else if (node != null && level.getBlockEntity(pos) instanceof LiquidPort destination) {
-            boolean downhill = pos.getY() < source.getBlockPos().getY();
+            int drop = source.getBlockPos().getY() - pos.getY();
+            boolean downhill = drop > 0 || (drop == 0 && source.feedsLevel());
             if ((downhill || pump != null) && destination.freeMb() > 1e-6) {
                 routes.add(new Route(destination, node));
             }

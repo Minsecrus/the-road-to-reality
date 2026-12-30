@@ -61,9 +61,17 @@ public class WeatheringBedBlockEntity extends BlockEntity {
 
     /** 一次风化（方块的随机刻；测试直接调用）。 */
     public void weather(boolean raining) {
-        Weathering.Step step = Weathering.step(ore, raining);
-        ore = step.ore();
-        salts = salts.plusAll(step.salts());
+        if (level instanceof net.minecraft.server.level.ServerLevel) {
+            com.trtr.integration.ReactionWatch.step(this, () -> {
+                Weathering.Step step = Weathering.step(ore, raining);
+                ore = step.ore();
+                salts = salts.plusAll(step.salts());
+            });
+        } else {
+            Weathering.Step step = Weathering.step(ore, raining);
+            ore = step.ore();
+            salts = salts.plusAll(step.salts());
+        }
         setChanged();
     }
 

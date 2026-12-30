@@ -34,7 +34,7 @@ public final class HerderJob extends Profession {
     private static final String FED = "fed";
     private static final String MILKED = "milked";
     private static final Predicate<ItemStack> FODDER = stack -> stack.is(Items.WHEAT);
-    private static final Predicate<ItemStack> PAIL = stack -> stack.is(Items.BUCKET);
+    private static final Predicate<ItemStack> PAIL = com.trtr.fluid.WaterPails::empty;
 
     HerderJob() {
         super("herder", 1);
@@ -81,7 +81,7 @@ public final class HerderJob extends Profession {
                     return new Task(cow.blockPosition(), 20, () -> {
                         ItemStack pail = worker.takeCarried(PAIL);
                         if (pail.isEmpty()) return;
-                        worker.carry(new ItemStack(Items.MILK_BUCKET));
+                        worker.carry(com.trtr.life.MilkPails.milked(pail));
                         worker.jobData().putLong(MILKED, milkDay + 1);
                     });
                 }

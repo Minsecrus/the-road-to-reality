@@ -409,6 +409,18 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
             double scale = fraction / result.fraction();
             iron = iron.plusAll(result.hotMetal().scaled(scale));
             slag = slag.plusAll(result.slag().scaled(scale));
+            // 高炉的求解绕过 Reaction.solve：出铁水的那一步把炉里真的进行的几条自报（docs/035 笔记本记录）。
+            com.trtr.chem.ReactionLog.record(com.trtr.chem.IronworksChemistry.DIRECT_REDUCTION);
+            com.trtr.chem.ReactionLog.record(com.trtr.chem.TRTRReactions.SLAG_FORMATION);
+            if (result.hotMetal().amountOf(com.trtr.chem.IronworksChemistry.SILICON) > 1e-9) {
+                com.trtr.chem.ReactionLog.record(com.trtr.chem.IronworksChemistry.SILICA_REDUCTION);
+            }
+            if (result.hotMetal().amountOf(com.trtr.chem.IronworksChemistry.MANGANESE) > 1e-9) {
+                com.trtr.chem.ReactionLog.record(com.trtr.chem.IronworksChemistry.MANGANOUS_REDUCTION);
+            }
+            if (result.slag().amountOf(com.trtr.chem.TRTRSubstances.byId("calcium_sulfide")) > 1e-9) {
+                com.trtr.chem.ReactionLog.record(com.trtr.chem.IronworksChemistry.SLAG_DESULFURIZATION);
+            }
             consume(fraction);
             topGas(result.topGas().scaled(scale));
             if (hearthIronMol() > HEARTH_IRON_MOL) {

@@ -98,6 +98,7 @@ public final class BronzeModule {
 | 水力锻锤能锤的东西 | 方块实体实现 `power.HammerTarget`（锻造模块的砧已实现）；水力风箱吹任何 `forge.BlastTarget` |
 | 鞣池的石灰、榨机的油料、打谷磨粉的谷物、铅釉与铅玻璃的铅、盐釉的盐 | 物品标签 `trtr:tanning_lime`、`trtr:oil_seeds`、`trtr:grain`、`trtr:glaze/lead_flux`、`trtr:glaze/salt`，各模块在自己的生成脚本里追加 |
 | 失蜡法的新形状 | `TRTRItems.CastShape` 加一项（`BELL` 是先例），`CrucibleFurnaceBlockEntity.registerCastResult` 决定浇出什么 |
+| 一桶清水、一桶奶 | 原版铁桶在这里做不出来。代码里用 `fluid.WaterPails.full / empty / emptied / filled` 和 `life.MilkPails.isMilk`，不要直接比 `Items.WATER_BUCKET`；配方里用 `trtr_gen.WATER_PAIL`、`MILK_PAIL` |
 | 电弧炉反应表里加反应 | `ElectricReactions.registerArcReaction`（gaps-industry 追加；latechem 的重晶石还原用） |
 | 管式炉料舟通别的气也能做的反应（Brin 法通氧） | `TubeFurnaceBlockEntity.registerGasReaction`（gaps-industry 追加） |
 

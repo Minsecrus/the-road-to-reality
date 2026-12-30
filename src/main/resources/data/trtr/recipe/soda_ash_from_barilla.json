@@ -12,7 +12,7 @@
       "item": "trtr:barilla"
     },
     {
-      "item": "minecraft:water_bucket"
+      "type": "trtr:water_pail"
     }
   ],
   "result": {

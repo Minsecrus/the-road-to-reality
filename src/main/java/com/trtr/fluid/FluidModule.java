@@ -54,8 +54,8 @@ public final class FluidModule {
                     ? new RetortBlock(properties(kind.material())) : kind == VesselKind.FILTER_RACK
                     ? new FilterRackBlock(properties(kind.material())) : new VesselBlock(kind, properties(kind.material())));
             VESSELS.put(kind, block);
-            if (kind == VesselKind.EARTHEN_JAR) {
-                continue; // placed from, and broken back into, the bronze module's jar item
+            if (kind == VesselKind.EARTHEN_JAR || kind == VesselKind.CAST_IRON_POT) {
+                continue; // placed from, and broken back into, the bronze module's jar / the ironworks casting
             }
             VESSEL_ITEMS.put(kind, kind.portable()
                     ? TRTRItems.ITEMS.register(kind.id(), () -> new VesselBlockItem(block.get(), new Item.Properties().stacksTo(16)))
@@ -148,6 +148,7 @@ public final class FluidModule {
     }
 
     public static void init(IEventBus modBus) {
+        WaterPails.TYPES.register(modBus);
         FluidSubstances.all();
         FluidReactions.all();
         KilnRecipes.register(new GlazedJarFiring());

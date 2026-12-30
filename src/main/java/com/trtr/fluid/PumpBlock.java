@@ -13,7 +13,7 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 /**
  * 泵（docs/018 负载表「链泵、活塞泵」）：液体从背面进、正面（FACING）出，每秒 100 mB，
- * 每 8 格扬程 200 W。需要机械动力（{@link PowerConsumer}）；没有接机械网络时，有红石信号也转。
+ * 每 8 格扬程 200 W。需要机械动力（{@link PowerConsumer}），红石信号带不动它。
  */
 public class PumpBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
@@ -31,15 +31,6 @@ public class PumpBlock extends Block implements EntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getNearestLookingDirection());
-    }
-
-    /** 红石信号也能带泵：信号变了就把“运转”对上。 */
-    @Override
-    protected void neighborChanged(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, Block block, BlockPos from, boolean moving) {
-        super.neighborChanged(state, level, pos, block, from, moving);
-        if (level.getBlockEntity(pos) instanceof PumpBlockEntity pump) {
-            com.trtr.block.RunningState.show(pump, pump.activeRatio() > 0);
-        }
     }
 
     @Override

@@ -60,7 +60,7 @@ public final class FoodEvents {
     @SubscribeEvent
     public static void onEaten(LivingEntityUseItemEvent.Finish event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (event.getItem().is(net.minecraft.world.item.Items.MILK_BUCKET) && Perishables.spoiled(event.getItem(), player.level())) {
+        if (MilkPails.isMilk(event.getItem()) && Perishables.spoiled(event.getItem(), player.level())) {
             // 奶桶没有食物组件，单独结算：酸败的奶喝了一样闹肚子。
             player.addEffect(new MobEffectInstance(MobEffects.HUNGER, SPOILED_HUNGER_TICKS, 1));
             player.displayClientMessage(Component.translatable("message.trtr.ate_spoiled"), true);

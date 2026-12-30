@@ -32,9 +32,13 @@ public class VesselBlockItem extends BlockItem {
 
     /** 这个位置的天然水。 */
     public static Solution naturalWater(Level level, BlockPos pos, double milliBuckets) {
+        return salty(level, pos) ? Brines.seaWater(milliBuckets) : Solution.water(milliBuckets);
+    }
+
+    /** 海洋和海滩的水是海水。 */
+    public static boolean salty(Level level, BlockPos pos) {
         var biome = level.getBiome(pos);
-        return biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH)
-                ? Brines.seaWater(milliBuckets) : Solution.water(milliBuckets);
+        return biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_BEACH);
     }
 
     private ItemStack scoop(Level level, Player player, InteractionHand hand) {
@@ -54,6 +58,17 @@ public class VesselBlockItem extends BlockItem {
         FluidItems.setContent(filled, naturalWater(level, hit.getBlockPos(), FluidItems.capacity(held)));
         level.playSound(null, player.blockPosition(), SoundEvents.BUCKET_FILL, SoundSource.PLAYERS, 1.0F, 1.0F);
         return ItemUtils.createFilledResult(held, player, filled);
+    }
+
+    /** 装着整桶清水的木桶用在合成里，空桶留下（{@link WaterPails}）。 */
+    @Override
+    public boolean hasCraftingRemainingItem(ItemStack stack) {
+        return WaterPails.isWooden(stack) && WaterPails.full(stack);
+    }
+
+    @Override
+    public ItemStack getCraftingRemainingItem(ItemStack stack) {
+        return hasCraftingRemainingItem(stack) ? WaterPails.emptied(stack) : ItemStack.EMPTY;
     }
 
     @Override

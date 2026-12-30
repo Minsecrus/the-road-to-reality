@@ -120,7 +120,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, VesselBlockEntity entity) {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
-            entity.stepSecond();
+            com.trtr.integration.ReactionWatch.step(entity, entity::stepSecond);
         }
     }
 
@@ -242,6 +242,33 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         this.cropTaken = false;
         setChanged();
     }
+
+    /**
+     * 容器真的会装过量（docs/035 第 4 节：吸收塔吸进的气、腐蚀进来的壁材、setSolution 都不看容量）。
+     * 超出容量一成以上的那部分每秒从沿上溢出来：掉在地上（走漏液的同一条账，污染照记）。
+     * 一成的富余是让溶质的体积有地方待（装满水再溶进东西不该立刻漫出来）；塔节不溢——
+     * 填料塔的持液本来就超过节的名义容量，塔自己把超过半塔的液放走。
+     */
+    private void overflow() {
+        if (kind().role() == VesselKind.Role.TOWER) {
+            return;
+        }
+        double over = solution.volumeMb() - capacityMb() * (1 + OVERFLOW_SLACK);
+        if (over <= EPS) {
+            return;
+        }
+        Solution spilt = drain(Math.min(over, LEAK_MB));
+        if (level instanceof ServerLevel server) {
+            for (LeakListener listener : LEAK_LISTENERS) {
+                listener.onLeak(server, worldPosition, spilt);
+            }
+            server.sendParticles(ParticleTypes.SPLASH, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0,
+                    worldPosition.getZ() + 0.5, 4, 0.3, 0.05, 0.3, 0);
+        }
+    }
+
+    /** 容量之上还容得下的富余（溶质的体积）。 */
+    public static final double OVERFLOW_SLACK = 0.10;
 
     /**
      * 倒入一份溶液：装得下多少收多少，与原有内容汇流并反应（放热、放气、喷溅）。
@@ -375,6 +402,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         if (!solution.isEmpty() && solution.temperatureK() > kind().material().maxTemperatureK()) {
             damage(5);
         }
+        overflow();
         if (role != VesselKind.Role.FILTER) {
             FluidTransport.push(this);
         }
@@ -584,6 +612,12 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         vent(result.gas());
         if (result.integrityLoss() > 0) {
             damage(result.integrityLoss());
+            // 被吃着的容器看得见、听得着（docs/035：铅锅蚀穿前要有预警）：沿上冒刺鼻的烟，嘶嘶响。
+            if (integrity > 0 && level instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE, worldPosition.getX() + 0.5,
+                        worldPosition.getY() + 0.9, worldPosition.getZ() + 0.5, 3, 0.25, 0.05, 0.25, 0.01);
+                server.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 1.6F);
+            }
         }
         setChanged();
     }
@@ -645,6 +679,14 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         }
         if (integrity <= 0) {
             text.append(" · ").append(Component.translatable("message.trtr.vessel_pierced"));
+        } else {
+            // docs/035 第 4 节：铅锅被吃穿前要有预警。被腐蚀着的容器把这件事说出来，快穿了换一句更响的。
+            MaterialCompatibility.Rating rating = rating();
+            if (rating == MaterialCompatibility.Rating.SLOW || rating == MaterialCompatibility.Rating.FAIL) {
+                text.append(" · ").append(Component.translatable(
+                        integrity <= Corrosion.FULL_INTEGRITY / 4 ? "message.trtr.vessel_nearly_eaten"
+                                : "message.trtr.vessel_corroding", integrity));
+            }
         }
         return text;
     }

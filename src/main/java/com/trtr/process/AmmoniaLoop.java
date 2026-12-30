@@ -101,6 +101,7 @@ public final class AmmoniaLoop {
             return new Pass(gas, 0, 0);
         }
         Mixture out = gas.plus(FluidSubstances.NITROGEN, -extent).plus(HYDROGEN, -3 * extent).plus(FluidSubstances.AMMONIA, 2 * extent);
+        com.trtr.chem.ReactionLog.record(SynthesisReactions.HABER); // 平衡计算绕过 solve：自报
         return new Pass(out, 2 * extent, 2 * extent * H_AMMONIA);
     }
 
