@@ -8,6 +8,7 @@ import com.trtr.chem.ReactionRegistry;
 import com.trtr.chem.Solubility;
 import com.trtr.chem.Solution;
 import com.trtr.chem.Substance;
+import com.trtr.chem.TRTRSubstances;
 
 /**
  * 吸收（docs/018「溶液」填料塔）：气体自下而上穿过淋液。每格塔段吸收剩余可溶气体的 40%，
@@ -43,7 +44,13 @@ public final class Absorption {
         Solution result = liquid;
         for (Map.Entry<Substance, Double> entry : gas.asMap().entrySet()) {
             Substance substance = entry.getKey();
-            if (!absorbable(substance)) {
+            if (substance.equals(TRTRSubstances.WATER) && liquid.isConcentratedSulfuric()) {
+                double dried = entry.getValue() * fraction; // 浓硫酸干燥气体
+                exhaust = exhaust.plus(substance, -dried);
+                result = result.withWater(result.waterMb() + dried * Solution.WATER_MOLAR_MASS);
+                continue;
+            }
+            if (!absorbable(substance) || substance.equals(FluidSubstances.CHLORINE) && liquid.isConcentratedSulfuric()) { // 氯不溶于浓硫酸
                 continue;
             }
             double taken = entry.getValue() * fraction;

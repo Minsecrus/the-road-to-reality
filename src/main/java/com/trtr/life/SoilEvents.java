@@ -120,6 +120,7 @@ public final class SoilEvents {
                 count = Math.max(1, count); // 至少留一份种
                 keptOne = true;
             }
+            if (state.is(Blocks.SUGAR_CANE)) count = Math.max(1, count); // 地再贫，砍下的这一节也还在手里
             if (count > 0) kept.add(stack.copyWithCount(count));
         }
         Soils.set(level, plot.ground(), SoilRules.harvest(soil, plot.needs(), Perishables.today(level)));

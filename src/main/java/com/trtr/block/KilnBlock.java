@@ -39,6 +39,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class KilnBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
+    /** 热砖硬掏出来，几块里裂一块。 */
+    private static final int HOT_BRICK_CRACKS = 4;
 
     private static final VoxelShape SHAPE = Shapes.or(Block.box(0, 0, 0, 16, 12, 16), Block.box(1, 12, 1, 15, 14, 15),
             Block.box(2, 14, 2, 14, 16, 14));
@@ -114,7 +116,9 @@ public class KilnBlock extends Block implements EntityBlock {
             player.displayClientMessage(Component.translatable("message.trtr.kiln_full"), true);
             return ItemInteractionResult.CONSUME;
         }
-        player.displayClientMessage(kiln.status(), true);
+        // 点火时窑里有砖坯：先说清楚热砖不能掏。
+        player.displayClientMessage(torch && holdsBricks(kiln)
+                ? Component.translatable("message.trtr.kiln_bricks_lit", kiln.status()) : kiln.status(), true);
         return ItemInteractionResult.CONSUME;
     }
 
@@ -124,15 +128,20 @@ public class KilnBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof KilnBlockEntity kiln) {
+            // docs/017 抗热震：没掺砂的细泥砖急冷即裂。窑还通红先拦一下；潜行硬掏，四块里裂一块；凉透了再掏就没事。
+            boolean hot = kiln.temperature() > KilnBlockEntity.FINE_CLAY_SHOCK_K;
+            if (hot && !player.isShiftKeyDown() && brickNext(kiln)) {
+                player.displayClientMessage(Component.translatable("message.trtr.bricks_still_hot"), true);
+                return InteractionResult.CONSUME;
+            }
             ItemStack taken = kiln.takeOut();
             if (taken.isEmpty()) {
                 taken = kiln.takeAsh(); // 窑空了再掏灰
             }
-            // docs/017 抗热震：没掺砂的细泥砖急冷即裂。窑还通红就用手往外掏，一半裂掉；凉透了再掏就没事。
-            if (taken.is(net.minecraft.world.item.Items.BRICK) && kiln.temperature() > KilnBlockEntity.FINE_CLAY_SHOCK_K) {
+            if (hot && taken.is(net.minecraft.world.item.Items.BRICK)) {
                 int cracked = 0;
                 for (int i = 0; i < taken.getCount(); i++) {
-                    if (level.random.nextBoolean()) cracked++;
+                    if (level.random.nextInt(HOT_BRICK_CRACKS) == 0) cracked++;
                 }
                 if (cracked > 0) {
                     taken.shrink(cracked);
@@ -149,6 +158,22 @@ public class KilnBlock extends Block implements EntityBlock {
             player.displayClientMessage(kiln.status(), true);
         }
         return InteractionResult.CONSUME;
+    }
+
+    /** 下一把掏出来的是不是砖（{@link KilnBlockEntity#takeOut()} 先取烧成的）。 */
+    private static boolean brickNext(KilnBlockEntity kiln) {
+        for (int slot = 0; slot < KilnBlockEntity.SLOTS; slot++) {
+            if (KilnRecipes.finished(kiln.getItem(slot))) return kiln.getItem(slot).is(net.minecraft.world.item.Items.BRICK);
+        }
+        return false;
+    }
+
+    private static boolean holdsBricks(KilnBlockEntity kiln) {
+        for (int slot = 0; slot < KilnBlockEntity.SLOTS; slot++) {
+            ItemStack stack = kiln.getItem(slot);
+            if (stack.is(net.minecraft.world.item.Items.CLAY_BALL) || stack.is(net.minecraft.world.item.Items.BRICK)) return true;
+        }
+        return false;
     }
 
     @Override

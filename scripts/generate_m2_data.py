@@ -214,6 +214,8 @@ t = {
  'message.trtr.crucible_solid': ('炉料尚未熔化', 'charge not yet molten'),
  'message.trtr.crucible_cracked': ('坩埚裂了，拿一只新坩埚对着炉口换上', 'The crucible has cracked: use a new crucible on the furnace'),
  'message.trtr.crucible_worn': ('（坩埚起了细纹，还能冷热 %s 次）', ' (hairline cracks: the crucible will stand %s more heats)'),
+ 'message.trtr.kiln_bricks_lit': ('%s · 砖要等窑凉了再掏，热着掏会裂', '%s · let the kiln cool before taking bricks out: hot ones crack'),
+ 'message.trtr.bricks_still_hot': ('窑还烫，砖见冷风会裂。等凉了再掏；非要现在掏就潜行', 'The kiln is still hot and cold air cracks bricks. Let it cool, or sneak to take them anyway'),
  'message.trtr.bricks_cracked': ('细泥砖急冷，裂了 %s 块。等窑凉了再掏。', '%s bricks of fine clay cracked in the cold air. Let the kiln cool before unloading.'),
  'message.trtr.crucible_molten': ('铜液约 %s 锭，%s', 'about %s ingots of melt, %s'),
  'message.trtr.fuel_full': ('燃料已经装满', 'The firebox is full'),

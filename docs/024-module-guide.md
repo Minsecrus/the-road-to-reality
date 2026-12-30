@@ -104,6 +104,9 @@ public final class BronzeModule {
 | 管式炉料舟通别的气也能做的反应（Brin 法通氧） | `TubeFurnaceBlockEntity.registerGasReaction`（gaps-industry 追加） |
 | 能倒在地上成堆的散料；堆里的粗细、怕水、自热 | 物品标签 `trtr:bulk`，`trtr:bulk/grains`、`bulk/powder`、`bulk/washes_away`、`bulk/self_heating`；颜色取物品成分或 `stockpile.PileLooks` 的表（堆场模块） |
 | 机器往空地上倒料 | `stockpile.Piles.tip(level, pos, stack)`，返回 false 就照旧抛掉落物（堆场模块） |
+| 问"这里冷不冷、是不是冬天、风大不大"；换掉气候实现（季节模组） | `compat.api.Climate.isFreezing / isWinter / windFactor`、`Climate.set(Service)` |
+| 玩家穿着什么、是否穿着某类防护；在玩家地图上记一个地点 | `ProtectiveSlots.worn / wearing`（标签 `trtr:protective/*`）；`Sites.mark(player, pos, kind[, label])` |
+| 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

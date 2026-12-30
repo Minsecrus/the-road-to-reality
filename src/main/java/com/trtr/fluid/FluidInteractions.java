@@ -72,6 +72,18 @@ public final class FluidInteractions {
         }
     }
 
+    private static final int COOLING_TICKS = 100;
+
+    /** 背着、拿着的热溶液会凉。 */
+    @SubscribeEvent
+    public static void onPlayerTick(net.neoforged.neoforge.event.tick.PlayerTickEvent.Post event) {
+        var player = event.getEntity();
+        if (player.level().isClientSide() || player.tickCount % COOLING_TICKS != 0) return;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            FluidItems.cool(player.getInventory().getItem(slot), COOLING_TICKS / 20);
+        }
+    }
+
     @SubscribeEvent
     public static void onTooltip(ItemTooltipEvent event) {
         FluidContent content = event.getItemStack().get(FluidModule.FLUID.get());
@@ -81,6 +93,10 @@ public final class FluidInteractions {
         Solution solution = content.toSolution();
         event.getToolTip().add(Component.translatable("tooltip.trtr.fluid", Math.round(solution.volumeMb()),
                 FluidItems.capacity(event.getItemStack())).withStyle(ChatFormatting.GRAY));
+        if (solution.temperatureK() > 303) {
+            event.getToolTip().add(Component.translatable(solution.temperatureK() > 330 ? "tooltip.trtr.fluid_hot" : "tooltip.trtr.fluid_warm")
+                    .withStyle(ChatFormatting.GOLD));
+        }
         solution.solutes().asMap().entrySet().stream().sorted((a, b) -> Double.compare(b.getValue(), a.getValue())).limit(4)
                 .forEach(entry -> event.getToolTip().add(Component.literal("  ")
                         .append(Component.translatable("substance.trtr." + entry.getKey().id()))

@@ -383,7 +383,7 @@ t = {
  'message.trtr.sorting_needs_chunk': ('碎了就看不清了：只有整块矿能手选', 'Too small to tell apart: only whole chunks can be picked by hand'),
  'message.trtr.mortar_needs_crushed': ('整块矿要先敲碎', 'Crush the chunk first'),
  'message.trtr.mortar_fine_already': ('已经是细粒了', 'It is fine already'),
- 'message.trtr.pan_nothing': ('盘底什么也没留下', 'Nothing stayed in the pan'),
+ 'message.trtr.pan_barren': ('盘底什么也没留下', 'Nothing stayed in the pan'),
  'message.trtr.shaking_table_cut': ('密度分界 %s', 'Density cut %s'),
  'message.trtr.dressing_needs_water': ('没有水：挨着水，或在旁边放一只装水的桶、槽', 'No water: stand it beside water, or put a vessel of water next to it'),
  'message.trtr.flotation_reagent': ('药剂够 %s 份矿', 'Reagent for %s portions'),

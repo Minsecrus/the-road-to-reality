@@ -91,8 +91,16 @@ public class MarketStallBlock extends FacingBlock {
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    /** 买下最早一张别人挂的单。没有可买的，或者买不起，返回 false（落到聚落概况）。 */
+    /** 自己挂着单就先撤最近的一张、货拿回来；没有就买下最早一张别人挂的单。都没有返回 false（落到聚落概况）。 */
     public static boolean fillOrder(ServerLevel level, Settlement settlement, net.minecraft.server.level.ServerPlayer buyer) {
+        for (Settlement.Order order : settlement.orders().reversed()) {
+            if (!order.seller().equals(buyer.getUUID())) continue;
+            settlement.removeOrder(order);
+            buyer.getInventory().placeItemBackInInventory(order.goods().copy());
+            buyer.displayClientMessage(Component.translatable("message.trtr.order_withdrawn",
+                    order.goods().getCount(), order.goods().getHoverName()), true);
+            return true;
+        }
         for (Settlement.Order order : settlement.orders()) {
             if (order.seller().equals(buyer.getUUID())) continue;
             double price = order.each() * order.goods().getCount();

@@ -130,7 +130,7 @@ Sites.mark(serverPlayer, pos, Sites.FURNACE, "石灰窑");      // 自己给名�
 - 脚本定义的物质请用自己的 id（示例用 `example_` 前缀）。启动脚本先于本模组的模块运行；如果脚本抢先占了某个模块后来要用 `define` 登记的 id，模块会因重复 id 加载失败。
 - 物质、反应、成分、窑规则、硬度**只在启动脚本里写**：它们登记后在本次运行内一直有效，写在服务端脚本里每次 `/reload` 会重复登记一遍。
 - 配方增删两处都能写：启动脚本里的一直有效；服务端脚本里的每次 `/reload` 重新计算，适合调试。先应用启动脚本的，再应用服务端脚本的。
-- 脚本反应只能接到坩埚。陶窑、石灰窑、炭堆的反应表目前是各自类里的私有常量，没有扩展点。
+- 脚本反应能接到坩埚、陶窑、石灰窑、柴堆和容器里的水溶液（上表）。其余设备的反应表没有开给脚本。
 - **矿石品位成分没有接**：`process.Ores` 是按品位 `switch` 的静态方法，没有登记点。矿石物品的成分可以用 `TRTR.composition` 给。
 
 示例脚本在 `docs/examples/kubejs/`：
@@ -153,7 +153,7 @@ Sites.mark(serverPlayer, pos, Sites.FURNACE, "石灰窑");      // 自己给名�
 | 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
 | 水轮封冻判据、风车气候系数、链泵封冻判据、冷脆判据 | `SourceBlockEntity.setFreezeTest / setWindFactor`、`ChainPumpBlockEntity.setFreezeTest`、`ForgeEvents.setColdTest`（通常不用直接调，走 `Climate`） |
 
-这几行还没有抄进 024 的扩展点表（多条线同时改那张表会冲突），合并时补上。
+这几行已抄进 024 的扩展点表。
 
 ## 实现状态
 
@@ -165,5 +165,5 @@ Sites.mark(serverPlayer, pos, Sites.FURNACE, "石灰窑");      // 自己给名�
 | Curios（栏位数据、饰品算作穿着） | 已实现；同上，实际运行通过（栏位存在；防护物品本身待生活模块） |
 | KubeJS（除矿石品位外的各项） | 已实现；同上，示例脚本实际执行并逐项断言。gaps-industry（docs/034）补了 `TRTR.addToAqueous`（容器水溶液反应）、`solubility`、`stamping / milling / sawing`、`quern`、`economyRoute` |
 | JourneyMap、Xaero's Minimap | 已实现，只验证到对着真实构件编译通过；没有在客户端里实测 |
-| 矿石品位成分的脚本接口 | 没做（没有扩展点） |
-| 陶窑等其他发生地的脚本反应 | 没做（没有扩展点） |
+| 矿石品位成分的脚本接口 | 没做：品位是矿床生成时定的，矿石物品的成分用 `TRTR.composition` 就能给 |
+| 陶窑、石灰窑、柴堆的脚本反应 | 集成时补上了：`kilnReaction / limeKilnReaction / heapReaction`；其余设备没做 |

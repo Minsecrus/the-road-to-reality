@@ -358,12 +358,13 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
                 Electrolysis.ChlorAlkali step = kind == Kind.DIAPHRAGM ? Electrolysis.diaphragm(solution, electrons)
                         : Electrolysis.mercury(solution, mercury, electrons);
                 if (!step.ran()) return false;
-                vessel.setSolution(step.brine());
+                Mixture chlorine = com.trtr.fluid.WetChlorine.moist(step.anodeGas()); // 盐水里出来的氯带水汽
+                vessel.setSolution(com.trtr.fluid.WetChlorine.after(step.brine(), step.anodeGas(), chlorine));
                 caustic += step.causticMol();
                 dischargeCaustic();
                 mercury = Math.max(0, mercury - step.mercuryLost());
                 vent(cathodeOutlet(), step.cathodeGas());
-                vent(anodeOutlet(), step.anodeGas());
+                vent(anodeOutlet(), chlorine);
                 return true;
             }
             case PLATING -> {

@@ -37,6 +37,8 @@ icon: trtr:hall_heroult_cell
 | <Item id="trtr:diaphragm_cell" /> | 浓盐水 | 烧碱留在液里、左氢右氯 | 只转化一半，碱液里还含盐 |
 | <Item id="trtr:mercury_cell" /> | 浓盐水，拿汞右键加汞 | 纯烧碱晶体、左氢右氯 | 汞慢慢流失 |
 
+**隔膜槽和汞阴极槽出的氯是湿的**，铁做的气管和储气柜过一阵就被蚀穿，氯气漏出来。出氯那一侧接 <Item id="trtr:flue" />；要存进储气柜，先让它过一座三格高、装浓硫酸的 <Item id="trtr:absorption_tower" />，干了的氯不伤铁。钠槽和镁槽的氯本来就是干的。
+
 ## 钠和镁
 
 - <Item id="trtr:downs_cell" />：投食盐（配一点氯化钙），通电化开到 870 K 以后出钠。

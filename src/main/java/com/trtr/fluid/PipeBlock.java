@@ -41,6 +41,17 @@ public class PipeBlock extends ConnectedBlock {
         return material;
     }
 
+    /**
+     * 承得住多少格水头（docs/018 耐压，10 格折 1 atm）：陶管 1 atm、铅管 2 atm、铸铁管 5 atm。木槽敞口，没有压力。
+     */
+    public int maxHead() {
+        return gravityOnly ? Integer.MAX_VALUE : switch (material) {
+            case LEAD -> 20;
+            case CAST_IRON -> 50;
+            default -> 10;
+        };
+    }
+
     public boolean gravityOnly() {
         return gravityOnly;
     }

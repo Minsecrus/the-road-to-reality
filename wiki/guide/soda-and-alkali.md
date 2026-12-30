@@ -70,7 +70,7 @@ icon: trtr:soda_ash
 <Recipe id="trtr:bleach_chamber" />
 
 1. <Item id="trtr:bleach_chamber" /> 里拿熟石灰右键摊上几份。
-2. 一口陶缸架在篝火上，倒进盐酸，投软锰矿（<Item id="trtr:pyrolusite_ore" /> 的矿块），陶缸旁接气管通到漂白粉室，放出的氯气顺着管子过去。
+2. 一口陶缸架在篝火上，倒进盐酸，投软锰矿（<Item id="trtr:pyrolusite_ore" /> 的矿块），陶缸旁接 <Item id="trtr:flue" /> 通到漂白粉室，放出的氯气顺着烟道过去。别用铁气管：湿的氯气会把它蚀穿。
 3. 空手右键取出 <Item id="trtr:bleaching_powder" />。
 
 <Recipe id="trtr:bleached_wool" />
