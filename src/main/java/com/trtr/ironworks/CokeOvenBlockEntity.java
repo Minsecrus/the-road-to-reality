@@ -91,6 +91,28 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
                 Coking.coke(com.trtr.process.CoalWashing.washedCoal(), Coking.Method.BEEHIVE)).copyWithCount(count);
     }
 
+    /** 漏斗口：闷好的焦炭（焖着时不给）。 */
+    public ItemStack takeCoke(int max, boolean simulate) {
+        if (coking || max <= 0) return ItemStack.EMPTY;
+        if (coke > 0) {
+            int taken = Math.min(max, Math.min(64, coke));
+            if (!simulate) {
+                coke -= taken;
+                setChanged();
+            }
+            return new ItemStack(IronworksModule.COKE.get(), taken);
+        }
+        if (cleanCoke > 0) {
+            int taken = Math.min(max, Math.min(64, cleanCoke));
+            if (!simulate) {
+                cleanCoke -= taken;
+                setChanged();
+            }
+            return cleanCokeItem(taken);
+        }
+        return ItemStack.EMPTY;
+    }
+
     /** 装一块洗煤或原煤；一炉里不混装。 */
     public boolean chargeCoal(boolean washed) {
         if (coal > 0 && washed != washedCharge) {

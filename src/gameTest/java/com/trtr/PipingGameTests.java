@@ -981,4 +981,34 @@ public class PipingGameTests {
         com.trtr.civ.Civilization.set(helper.getLevel().getServer(), com.trtr.process.CivLedger.SERVER, civBefore);
         helper.succeed();
     }
+
+    /**
+     * 一条真的无人生产线（docs/035 第 4 节："矿进去、金属出来"）：炉甘石、木炭和燃料由三只漏斗喂进点着的
+     * 蒸馏罐，锌锭从罐下的漏斗接走。全程没有玩家点击（只有开工点火那一下）。
+     */
+    @GameTest(template = PLANT)
+    public static void oreGoesInByHopperAndZincIngotsComeOutByHopper(GameTestHelper helper) {
+        BlockPos retortPos = new BlockPos(5, 2, 5);
+        helper.setBlock(retortPos, LeadSilverModule.ZINC_RETORT.get());
+        com.trtr.leadsilver.RetortBlockEntity retort = helper.getBlockEntity(retortPos);
+        // ore and reductant from above (the charge hole), fuel from the side (the fire box), ingots out below
+        ItemStack calamine = com.trtr.geology.GeoOres.chunk(com.trtr.process.geo.OreType.SMITHSONITE, com.trtr.process.Ores.Grade.MEDIUM);
+        calamine.setCount(3);
+        HopperBlockEntity oreFeed = hopper(helper, retortPos.above(), Direction.DOWN, calamine, new ItemStack(Items.CHARCOAL, 4));
+        HopperBlockEntity fuelFeed = hopper(helper, retortPos.north(), Direction.SOUTH, new ItemStack(Items.CHARCOAL, 12));
+        HopperBlockEntity taker = hopper(helper, retortPos.below(), Direction.NORTH);
+        // light it once: starting the fire stays a hand's work by design
+        retort.ignite();
+        for (int second = 0; second < 400 && count(taker, LeadSilverModule.ZINC_INGOT.get()) == 0; second++) {
+            step(helper, retortPos.above());
+            step(helper, retortPos.north());
+            step(helper, retortPos);
+            step(helper, retortPos.below());
+            if (!retort.isLit()) retort.ignite(); // the fuel hopper keeps it burning; relight between loads
+        }
+        helper.assertTrue(oreFeed.isEmpty(), "The ore hopper emptied itself into the pot");
+        helper.assertTrue(count(taker, LeadSilverModule.ZINC_INGOT.get()) >= 1,
+                "Zinc came out below without a player: " + count(taker, LeadSilverModule.ZINC_INGOT.get()));
+        helper.succeed();
+    }
 }
