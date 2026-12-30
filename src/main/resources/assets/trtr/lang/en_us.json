@@ -3064,5 +3064,20 @@
   "tooltip.trtr.water_gauge": "Use on a boiler to fit it and read the water; thirty seconds dry and the boiler blows",
   "tooltip.trtr.crude_lead_screw": "Fit it in the screw lathe (precision 1) to turn a bar into a lead screw",
   "tooltip.trtr.lead_screw": "Fit it in the screw lathe (precision 2) to turn a bar into a precision screw; the planer needs one too",
-  "tooltip.trtr.precision_lead_screw": "Fit it in the screw lathe (precision 3) to turn bars into steel shafts"
+  "tooltip.trtr.precision_lead_screw": "Fit it in the screw lathe (precision 3) to turn bars into steel shafts",
+  "tooltip.trtr.charcoal_powder": "The carbon for black powder, carburising boxes and pitch glue",
+  "tooltip.trtr.spear_point": "With a stick and cord it makes a flint spear",
+  "tooltip.trtr.flax_seeds": "Plant it for flax; it is also oil seed for the press",
+  "tooltip.trtr.flax_fiber": "Spin it into thread with a spindle; alone in the crafting grid it twists into cord",
+  "tooltip.trtr.hemp_fiber": "A spindle spins it into rope; it also weaves canvas",
+  "tooltip.trtr.cotton_fiber": "Spin it into thread with a spindle",
+  "tooltip.trtr.agricultural_lime": "Raises the pH of sour ground; also the lime for a lime pit or nitre bed",
+  "tooltip.trtr.gypsum_powder": "Brings alkaline ground back to neutral only; mixed into clinker it stops cement flash-setting",
+  "tooltip.trtr.limed_hide": "Rinse it in a pit of clean water to delime it",
+  "tooltip.trtr.delimed_hide": "Ten days in bark liquor for tanned leather, one day in alum and salt for tawed; a pit of liquor serves one batch",
+  "tooltip.trtr.tawed_leather": "Dress it with tallow in the crafting grid for tanned leather",
+  "tooltip.trtr.tallow": "Fuel for lamps, candles, quench oil, and fat-liquoring tawed leather",
+  "tooltip.trtr.plant_oil": "Burns in a lamp; seals potted meat",
+  "tooltip.trtr.raw_oil_lamp": "Fire it in a kiln",
+  "tooltip.trtr.raw_steamer": "Fire it in a kiln"
 }

@@ -3064,5 +3064,20 @@
   "tooltip.trtr.water_gauge": "对着锅炉右键装上，读得到水位；烧干 30 秒锅炉就炸",
   "tooltip.trtr.crude_lead_screw": "装进丝杠车床（精度 1），车铁条出丝杠",
   "tooltip.trtr.lead_screw": "装进丝杠车床（精度 2），车铁条出精密丝杠；刨铣床也要它",
-  "tooltip.trtr.precision_lead_screw": "装进丝杠车床（精度 3），车铁条出钢轴"
+  "tooltip.trtr.precision_lead_screw": "装进丝杠车床（精度 3），车铁条出钢轴",
+  "tooltip.trtr.charcoal_powder": "黑火药、渗碳盒和松脂胶的炭",
+  "tooltip.trtr.spear_point": "配木棍和绳子做燧石矛",
+  "tooltip.trtr.flax_seeds": "种下长亚麻；也是榨油机的油料",
+  "tooltip.trtr.flax_fiber": "拿纺锤纺成线；单独放进合成格搓成一根绳",
+  "tooltip.trtr.hemp_fiber": "拿纺锤纺成绳；也织帆布",
+  "tooltip.trtr.cotton_fiber": "拿纺锤纺成线",
+  "tooltip.trtr.agricultural_lime": "施在酸性地上提 pH；也是浸灰池和硝床的石灰",
+  "tooltip.trtr.gypsum_powder": "只把偏碱的地拉回中性；掺进熟料粉防止水泥急凝",
+  "tooltip.trtr.limed_hide": "放进清水鞣池过一下就脱灰",
+  "tooltip.trtr.delimed_hide": "树皮鞣液泡十天成鞣革，明矾加盐泡一天成白鞣革；一池液只泡一批",
+  "tooltip.trtr.tawed_leather": "配动物脂合成，加脂成鞣革",
+  "tooltip.trtr.tallow": "点油灯、做脂烛、配淬火油，给白鞣革加脂",
+  "tooltip.trtr.plant_oil": "点油灯、封存熟肉",
+  "tooltip.trtr.raw_oil_lamp": "入陶窑烧成油灯",
+  "tooltip.trtr.raw_steamer": "入陶窑烧成陶甑"
 }
