@@ -101,6 +101,8 @@ icon: trtr:lead_chamber
 6. **煅烧**：沉淀进陶窑烧到 650 K 以上，出五氧化二钒晶体。
 7. **成型**：晶体、一份钾碱、一份 <Item id="trtr:diatomite" /> 在工作台上合成钒触媒。每 0.5 mol 五氧化二钒出一份，一次最多 8 份。硅藻土长在沼泽里和河边。
 
+五氧化二钒晶体也能炼金属钒：和铝粉一起装进 <Item id="trtr:thermite_pot" />，拿含镁的东西引燃，下面接着装钢水的 <Item id="trtr:steel_ladle" />。钢里有 1% 的钒，硬度加 0.4。
+
 <Reaction id="sulfur_combustion" />
 
 <Reaction id="contact_oxidation" />

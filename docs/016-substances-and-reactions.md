@@ -340,6 +340,7 @@
 | `thermite_chromium` | `Cr2O3 + 2Al -> 2Cr + Al2O3` | 引燃 | 无碳铬 |
 | `thermite_manganese` | `3MnO2 + 4Al -> 3Mn + 2Al2O3` | 引燃 | 无碳锰 |
 | `thermite_chromite` | `3FeCr2O4 + 8Al -> 3Fe + 6Cr + 4Al2O3` | 引燃 | 铬铁矿直接出无碳铬铁 |
+| `thermite_vanadium` | `3V2O5 + 10Al -> 6V + 5Al2O3` | 引燃 | 无碳钒；加进钢包，1% 就硬 0.4 |
 | `wolframite_reduction` | `FeWO4 + 4H2 -> Fe + W + 4H2O` | ≥1100 | 管式炉；黑钨矿直接出钨铁粉 |
 
 ### 酸

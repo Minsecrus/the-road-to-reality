@@ -38,7 +38,7 @@ final class ReactionDevices {
         at("block.trtr.bayer_digester", "bayer_digestion");
         at("block.trtr.rotary_kiln", "alumina_calcination");
         at("block.trtr.tube_furnace", "tungsten_reduction", "wolframite_reduction", "brin_process");
-        at("block.trtr.thermite_pot", "thermite_iron", "thermite_chromium", "thermite_manganese", "thermite_chromite");
+        at("block.trtr.thermite_pot", "thermite_iron", "thermite_chromium", "thermite_manganese", "thermite_chromite", "thermite_vanadium");
         at("block.trtr.water_electrolyser", "water_electrolysis");
         at("block.trtr.diaphragm_cell", "chlor_alkali");
         at("block.trtr.mercury_cell", "chlor_alkali");

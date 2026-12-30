@@ -196,7 +196,7 @@ public final class SynthesisEvents {
             }
             event.getToolTip().add(Component.translatable("tooltip.trtr.alloy_steel", percent(IronProperties.carbonPercent(steel)),
                     percent(AlloySteel.chromium(steel)), percent(AlloySteel.nickel(steel)), percent(AlloySteel.tungsten(steel)),
-                    percent(AlloySteel.manganese(steel))).withStyle(ChatFormatting.GRAY));
+                    percent(AlloySteel.manganese(steel)), percent(AlloySteel.vanadium(steel))).withStyle(ChatFormatting.GRAY));
             event.getToolTip().add(Component.translatable("tooltip.trtr.alloy_steel_hardness",
                     percent(AlloySteel.hardness(steel, IronProperties.Treatment.NONE, 0))).withStyle(ChatFormatting.GRAY));
             if (AlloySteel.isStainless(steel)) {
