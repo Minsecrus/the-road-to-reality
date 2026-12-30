@@ -126,7 +126,8 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
             return MaterialProperties.isIngotGrade(poured) ? new ItemStack(Items.COPPER_INGOT)
                     : Compositions.with(TRTRItems.CRUDE_COPPER.get(), poured);
         }
-        return Compositions.with(shape.head(), poured);
+        // 没有工具头的范（钟范）而没有模块接手：浇出来的东西只能回炉。
+        return Compositions.with(shape.head() == null ? TRTRItems.CRUDE_COPPER.get() : shape.head(), poured);
     }
 
     /** 扒渣；没熔化时等于清空坩埚。没有东西可扒返回空。 */

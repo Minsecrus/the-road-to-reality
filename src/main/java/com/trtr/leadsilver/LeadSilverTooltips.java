@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 /** 本模块物品的提示：一句用法，加上粗铅的含银、焊料的熔点、黄铜的含锌、渗锌坩埚里封着什么。 */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class LeadSilverTooltips {
-    private static final Set<String> HINTED = Set.of("lead_ingot", "crude_lead", "lead_sheet", "solder", "liquation_cake",
+    private static final Set<String> HINTED = Set.of("litharge", "amalgam", "brass_fitting", "lead_ingot", "crude_lead", "lead_sheet", "solder", "liquation_cake",
             "silver_button", "silver_ingot", "zinc_ingot", "brass_ingot", "bone_ash", "cupel", "spent_cupel",
             "mercury_flask", "sulfur", "green_vitriol", "cementation_crucible", "lead_pan", "cupellation_hearth",
             "zinc_retort", "weathering_bed");

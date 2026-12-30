@@ -195,6 +195,9 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
             if (onTop(pos, hit)) {
                 level.setBlock(pos, state.cycle(OPEN), 3);
                 level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.7F, state.getValue(OPEN) ? 0.8F : 1.1F);
+            } else {
+                ItemStack ash = furnace.takeAsh(); // 空手点侧面：看炉况，顺手掏灰
+                if (!ash.isEmpty()) KnappingMenu.give(player, ash);
             }
             player.displayClientMessage(furnace.status(), true);
         }

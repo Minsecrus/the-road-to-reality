@@ -56,10 +56,12 @@ public final class BronzeInteractions {
     private static final String COPPER_KEY = "tooltip.trtr.copper.";
     private static final String WORK_KEY = "tooltip.trtr.work_hardening";
 
-    private static final Map<String, String> HINTS = Map.of(
-            "tin_concentrate", "tin_concentrate", "tin_ingot", "tin_ingot", "bronze_ingot", "bronze_ingot",
-            "tennantite_chunk", "tennantite_chunk", "tennantite_ore", "tennantite_chunk",
-            "raw_jar", "raw_jar", "jar", "jar", "sieve", "sieve_placer");
+    private static final Map<String, String> HINTS = Map.ofEntries(
+            Map.entry("tin_concentrate", "tin_concentrate"), Map.entry("tin_ingot", "tin_ingot"),
+            Map.entry("bronze_ingot", "bronze_ingot"), Map.entry("tennantite_chunk", "tennantite_chunk"),
+            Map.entry("tennantite_ore", "tennantite_chunk"), Map.entry("raw_jar", "raw_jar"), Map.entry("jar", "jar"),
+            Map.entry("sieve", "sieve_placer"), Map.entry("wood_tar", "wood_tar"),
+            Map.entry("bell_wax_model", "bell_wax_model"), Map.entry("dull_bell", "dull_bell"));
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
@@ -70,6 +72,22 @@ public final class BronzeInteractions {
         } else if (held.is(TRTRItems.SIEVE.get())) {
             result = pan(event.getLevel(), event.getEntity(), event.getHand());
         }
+        if (result != null) {
+            event.setCanceled(true);
+            event.setCancellationResult(result);
+        }
+    }
+
+    /**
+     * 准星落在水边的湿沙砾上时，这次点击先到 RightClickBlock，被地质模块的"看重砂"接走，筛子淘不到东西。
+     * 抢在它前面：河床是沙砾就按淘砂办（产出仍由 Prospecting.panSample 决定），顺带把它要说的重砂提示也说了。
+     */
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGH)
+    public static void onPanBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (!event.getItemStack().is(TRTRItems.SIEVE.get())) {
+            return;
+        }
+        InteractionResult result = pan(event.getLevel(), event.getEntity(), event.getHand());
         if (result != null) {
             event.setCanceled(true);
             event.setCancellationResult(result);

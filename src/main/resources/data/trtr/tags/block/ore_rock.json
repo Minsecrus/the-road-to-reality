@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "trtr:malachite_ore"
+    "trtr:malachite_ore",
+    "trtr:tennantite_ore"
   ]
 }

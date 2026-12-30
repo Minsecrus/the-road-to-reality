@@ -2,7 +2,7 @@
 
 Recipes, models, loot, tags, worldgen and translations of the `bronze` module (com.trtr.bronze).
 """
-from trtr_gen import block_item_model, block_loot, item_model, lang, pool, shaped, tag, unlock, write
+from trtr_gen import block_item_model, block_loot, item_model, lang, pool, shaped, shapeless, tag, unlock, write
 
 TOOLS = ['pickaxe', 'axe', 'shovel', 'hoe', 'knife']
 
@@ -10,8 +10,20 @@ TOOLS = ['pickaxe', 'axe', 'shovel', 'hoe', 'knife']
 shaped('raw_jar', ['T ', 'TT'], {'T': 'tempered_clay'})
 unlock('raw_jar', 'tempered_clay')
 
+# Lost-wax casting (docs/020 six, docs/012 bell bronze): a wax model carved from honeycomb, invested in clay;
+# the kiln burns the wax out and leaves a one-shot bell mold (TRTRItems.CastShape.BELL).
+shaped('bell_wax_model', ['HH', 'HH'], {'H': 'minecraft:honeycomb'})
+shapeless('raw_bell_mold', ['bell_wax_model', 'tempered_clay', 'tempered_clay'])
+# Wood tar from the charcoal heap: pitch for hafting glue (instead of resin), and the jar comes back.
+shapeless('pitch_glue_from_tar', ['wood_tar', 'charcoal_powder'], output='pitch_glue', count=4)
+shapeless('torch_from_tar', ['wood_tar'] + ['minecraft:stick'] * 3, output='minecraft:torch', count=8)
+for recipe, ingredient in {'bell_wax_model': 'minecraft:honeycomb', 'raw_bell_mold': 'bell_wax_model',
+                           'pitch_glue_from_tar': 'wood_tar', 'torch_from_tar': 'wood_tar'}.items():
+    unlock(recipe, ingredient)
+
 # ---- item models
-for name in ['tin_concentrate', 'tin_ingot', 'bronze_ingot', 'tennantite_chunk', 'raw_jar', 'jar']:
+for name in ['tin_concentrate', 'tin_ingot', 'bronze_ingot', 'tennantite_chunk', 'raw_jar', 'jar', 'wood_tar',
+             'bell_wax_model', 'raw_bell_mold', 'bell_mold', 'dull_bell']:
     item_model(name)
 
 # ---- block: tennantite ore
@@ -24,6 +36,17 @@ block_loot('tennantite_ore', [pool('tennantite_chunk', [{'condition': 'minecraft
 # ---- tags
 tag('block', 'mineable/pickaxe', ['trtr:tennantite_ore'], 'minecraft')
 tag('block', 'placer_bed', ['minecraft:gravel'])
+# Fire-setting and the hammer (rockbreak module) work on tagged rock only: tennantite ore is rock, and it breaks to chunks.
+tag('block', 'natural_rock', ['trtr:tennantite_ore'])
+tag('block', 'ore_rock', ['trtr:tennantite_ore'])
+tag('item', 'civ/bronze_castings', ['trtr:dull_bell'])
+tag('item', 'settler/priced_by_contents', ['trtr:dull_bell'])
+
+# ---- prices (docs/021) of what no crafting recipe makes
+write('data/trtr/trtr/economy/gaps_bronze.json', {
+    'values': {'trtr:wood_tar': {'0': 0.8}},
+    'routes': [{'id': 'bell_mold', 'output': 'trtr:bell_mold', 'count': 1, 'inputs': {'trtr:raw_bell_mold': 1},
+                'hours': 0.02, 'fuel': {'minecraft:charcoal': 0.0625}, 'min_level': 3}]})
 
 # ---- worldgen: tennantite is a zone of the copper vein deposit (the arsenical stretches of the oxide zone,
 # scripts/generate_x_geology_data.py); the interim ore feature that stood in for it is gone.
@@ -37,6 +60,12 @@ t = {
  'item.trtr.tennantite_chunk': ('砷黝铜矿块', 'Tennantite Ore Chunk'),
  'item.trtr.raw_jar': ('陶罐坯', 'Unfired Jar'), 'item.trtr.jar': ('陶罐', 'Pottery Jar'),
  'block.trtr.tennantite_ore': ('砷黝铜矿', 'Tennantite Ore'),
+ 'item.trtr.wood_tar': ('一罐木焦油', 'Jar of Wood Tar'), 'item.trtr.bell_wax_model': ('钟的蜡模', 'Wax Model of a Bell'),
+ 'item.trtr.raw_bell_mold': ('钟范坯', 'Unfired Bell Mold'), 'item.trtr.bell_mold': ('钟范', 'Bell Mold'),
+ 'item.trtr.dull_bell': ('哑钟', 'Dull Bell'),
+ 'tooltip.trtr.wood_tar': ('点火前把空陶罐塞进柴堆脚下；封严烧成的一窑流出一罐。熬胶、扎火把', 'Push an empty jar under a firewood stack before lighting it; a heap burnt fully sealed fills it. For glue and torches'),
+ 'tooltip.trtr.bell_wax_model': ('裹上两块夹砂陶泥成钟范坯', 'Invest it in two lumps of tempered clay'),
+ 'tooltip.trtr.dull_bell': ('不是钟青铜（锡两成到两成半），敲不响。回炉重配', 'Not bell metal (a fifth to a quarter tin): it will not ring. Melt it down and try again'),
  'tooltip.trtr.tin_concentrate': ('乌黑的重砂。入坩埚炉，一份砂锡配一块木炭',
                                   'Heavy black sand. Smelt in the crucible, one piece of charcoal to each'),
  'tooltip.trtr.tin_ingot': ('与铜同炉熔化成青铜', 'Melt it together with copper to make bronze'),

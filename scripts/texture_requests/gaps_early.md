@@ -14,3 +14,21 @@ Textures referenced by the models added while closing the gaps of docs/012, 013,
 | `assets/trtr/textures/item/borax.png` | A cluster of soft white, slightly translucent crystals |
 | `assets/trtr/textures/item/glassmakers_soap.png` | A pinch of sooty black manganese powder on a scrap of cloth |
 | `assets/trtr/textures/item/magnifier.png` | A round lens in a wooden ring on a short handle, drawn diagonally |
+
+## bronze and base M2 (`scripts/generate_m2c_bronze_data.py`)
+
+| Path | Description |
+|---|---|
+| `assets/trtr/textures/item/wood_tar.png` | The pottery jar seen from the front, brimful of glossy black-brown tar with a drip down the side |
+| `assets/trtr/textures/item/bell_wax_model.png` | A small bell shape in honey-yellow beeswax with a sprue stub on top |
+| `assets/trtr/textures/item/raw_bell_mold.png` | A rounded lump of damp grey-brown clay with a pouring cup pressed in the top |
+| `assets/trtr/textures/item/bell_mold.png` | The same lump fired orange-red, the pouring cup blackened |
+| `assets/trtr/textures/item/dull_bell.png` | A rough-cast bell in reddish copper-bronze, matte, with casting flash on the rim |
+
+## lead, silver, zinc (`scripts/generate_m3d_leadsilver_data.py`)
+
+| Path | Description |
+|---|---|
+| `assets/trtr/textures/item/litharge.png` | A heap of orange-yellow scaly flakes (lead monoxide) |
+| `assets/trtr/textures/item/amalgam.png` | A soft silvery-grey ball, slightly lumpy, with a bright mercury sheen |
+| `assets/trtr/textures/item/brass_fitting.png` | Two small turned brass parts, a bushing and a union nut, in the brass palette of brass_ingot |

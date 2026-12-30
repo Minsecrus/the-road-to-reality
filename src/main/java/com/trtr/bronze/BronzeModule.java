@@ -61,6 +61,24 @@ public final class BronzeModule {
             new Item.Properties().stacksTo(16));
 
     /** 砷黝铜矿：硫化带上部的含砷铜矿。 */
+    /** 一罐木焦油：封严的柴堆脚下的陶罐接的。物料，不展开有机化学（ADR-004）。用完罐子还回来。 */
+    public static final DeferredItem<Item> WOOD_TAR = TRTRItems.ITEMS.registerItem("wood_tar", Item::new,
+            new Item.Properties().stacksTo(16).craftRemainder(JAR.get()));
+    /** 失蜡法（docs/020 六）：蜂蜡雕的钟模、裹了泥的钟范坯；烧成的钟范是 CastShape.BELL 的陶范，只浇一次。 */
+    public static final DeferredItem<Item> BELL_WAX_MODEL = TRTRItems.ITEMS.registerItem("bell_wax_model", Item::new,
+            new Item.Properties().stacksTo(16));
+    /** 浇坏的钟：不是钟青铜（锡 20～25%），敲不响，只能回炉。成分随炉次。 */
+    public static final DeferredItem<Item> DULL_BELL = TRTRItems.ITEMS.registerItem("dull_bell", Item::new,
+            new Item.Properties().stacksTo(1));
+    /** 钟青铜：锡 20～25%（docs/012 青铜表 22% 一行）。 */
+    public static final double BELL_MIN_TIN = 20;
+    public static final double BELL_MAX_TIN = 25;
+
+    public static boolean isBellMetal(Mixture metal) {
+        double tin = MaterialProperties.atomPercent(metal, Element.SN);
+        return CopperAlloy.isBronze(metal) && tin >= BELL_MIN_TIN && tin <= BELL_MAX_TIN;
+    }
+
     public static final DeferredBlock<Block> TENNANTITE_ORE = TRTRBlocks.BLOCKS.registerSimpleBlock("tennantite_ore",
             BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_GRAY).strength(2.0F).sound(SoundType.STONE));
     public static final DeferredItem<BlockItem> TENNANTITE_ORE_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(TENNANTITE_ORE);
@@ -85,7 +103,7 @@ public final class BronzeModule {
 
         Compositions.registerDefault(BronzeModule::defaultComposition);
         CrucibleFurnaceBlockEntity.registerChargeable(stack -> stack.is(TIN_CONCENTRATE.get())
-                || stack.is(TIN_INGOT.get()) || stack.is(BRONZE_INGOT.get()));
+                || stack.is(TIN_INGOT.get()) || stack.is(BRONZE_INGOT.get()) || stack.is(DULL_BELL.get()));
         CrucibleFurnaceBlockEntity.registerCastResult(BronzeModule::castResult);
         ToolAssemblyRecipe.registerFinisher(BronzeModule::finish);
 
@@ -97,6 +115,7 @@ public final class BronzeModule {
                 ? OptionalDouble.of(H_TENNANTITE) : OptionalDouble.empty());
 
         KilnRecipes.register(new JarFiring());
+        // 青铜模块自己的里程碑：浇出钟（或哑钟）也证明会铸青铜，CivTriggers 只认 trtr:civ/bronze_castings 里的物品。
         KilnRecipes.register(new ArsenicalRoasting());
     }
 
@@ -119,6 +138,11 @@ public final class BronzeModule {
 
     /** 锡液浇锡锭；青铜液浇青铜锭和带青铜名称的工具头。其余交还给默认规则。 */
     private static ItemStack castResult(TRTRItems.CastShape shape, Mixture poured) {
+        if (shape == TRTRItems.CastShape.BELL) {
+            // 钟青铜才敲得响：浇出原版的钟；别的合金浇出一口哑钟，成分还在，回炉重来。
+            return isBellMetal(poured) ? new ItemStack(net.minecraft.world.item.Items.BELL)
+                    : Compositions.with(DULL_BELL.get(), poured);
+        }
         if (shape == TRTRItems.CastShape.INGOT) {
             if (MaterialProperties.atomPercent(poured, Element.SN) >= BronzeSmelting.TIN_INGOT_GRADE_PERCENT - 1e-9) {
                 return new ItemStack(TIN_INGOT.get());

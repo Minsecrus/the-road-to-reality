@@ -64,6 +64,17 @@ public class FirewoodStackBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hit) {
+        // 空陶罐埋在柴堆脚下接焦油（docs/012 陶罐）：封得严（出满三块炭）的一窑流出一罐木焦油，否则罐子原样还回来。
+        if (stack.is(com.trtr.bronze.BronzeModule.JAR.get()) && com.trtr.bronze.JarItem.water(stack) == 0
+                && !stack.has(com.trtr.fluid.FluidModule.FLUID.get())
+                && level.getBlockEntity(pos) instanceof FirewoodStackBlockEntity heap && !heap.hasJar()) {
+            if (!level.isClientSide()) {
+                heap.setJar(true);
+                stack.consume(1, player);
+                level.playSound(null, pos, SoundEvents.DECORATED_POT_PLACE, SoundSource.BLOCKS, 0.7F, 1.0F);
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
         if (!isTorch(stack) || state.getValue(LIT)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
@@ -120,6 +131,10 @@ public class FirewoodStackBlock extends Block implements EntityBlock {
             return;
         }
         int pieces = stack.finish();
+        if (stack.hasJar()) {
+            Block.popResource(level, pos, new ItemStack(pieces >= CharcoalHeap.TAR_MIN_PIECES
+                    ? com.trtr.bronze.BronzeModule.WOOD_TAR.get() : com.trtr.bronze.BronzeModule.JAR.get()));
+        }
         level.setBlock(pos, pieces > 0
                 ? TRTRBlocks.CHARCOAL_HEAP.get().defaultBlockState().setValue(CharcoalHeapBlock.COUNT, Math.min(3, pieces))
                 : Blocks.AIR.defaultBlockState(), 3);

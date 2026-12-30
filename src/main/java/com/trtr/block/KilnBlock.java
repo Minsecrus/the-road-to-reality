@@ -126,6 +126,9 @@ public class KilnBlock extends Block implements EntityBlock {
         }
         if (level.getBlockEntity(pos) instanceof KilnBlockEntity kiln) {
             ItemStack taken = kiln.takeOut();
+            if (taken.isEmpty()) {
+                taken = kiln.takeAsh(); // 窑空了再掏灰
+            }
             if (!taken.isEmpty()) {
                 KnappingMenu.give(player, taken);
                 level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);

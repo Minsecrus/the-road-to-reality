@@ -2441,5 +2441,20 @@
   "tooltip.trtr.whitewashed_planks": "Planks brushed with limewash",
   "substance.trtr.borax": "Borax",
   "substance.trtr.boron_trioxide": "Boron trioxide",
-  "substance.trtr.manganous_oxide": "Manganous oxide"
+  "substance.trtr.manganous_oxide": "Manganous oxide",
+  "tooltip.trtr.copper.ruddy": "Dull red, not bright",
+  "item.trtr.wood_tar": "Jar of Wood Tar",
+  "item.trtr.bell_wax_model": "Wax Model of a Bell",
+  "item.trtr.raw_bell_mold": "Unfired Bell Mold",
+  "item.trtr.bell_mold": "Bell Mold",
+  "item.trtr.dull_bell": "Dull Bell",
+  "tooltip.trtr.wood_tar": "Push an empty jar under a firewood stack before lighting it; a heap burnt fully sealed fills it. For glue and torches",
+  "tooltip.trtr.bell_wax_model": "Invest it in two lumps of tempered clay",
+  "tooltip.trtr.dull_bell": "Not bell metal (a fifth to a quarter tin): it will not ring. Melt it down and try again",
+  "item.trtr.litharge": "Litharge",
+  "item.trtr.amalgam": "Amalgam",
+  "item.trtr.brass_fitting": "Brass Fitting",
+  "tooltip.trtr.litharge": "Raked off the cupel with a shovel, or a lead ingot burnt in a kiln. The lead of lead glaze and lead glass; charcoal reduces it back",
+  "tooltip.trtr.amalgam": "A flask of mercury worked through crushed gold or silver ore. Distil the mercury off in a retort, then sneak-take the metal",
+  "tooltip.trtr.brass_fitting": "Valve plugs, bearings and unions: for valves and gauges"
 }

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:brass_fitting"
+    },
+    {
+      "item": "trtr:brass_fitting"
+    },
+    {
+      "item": "trtr:glass_lens"
+    }
+  ],
+  "result": {
+    "id": "trtr:pressure_gauge",
+    "count": 1
+  }
+}

@@ -2441,5 +2441,20 @@
   "tooltip.trtr.whitewashed_planks": "刷过石灰浆的木板",
   "substance.trtr.borax": "硼砂",
   "substance.trtr.boron_trioxide": "氧化硼",
-  "substance.trtr.manganous_oxide": "氧化亚锰"
+  "substance.trtr.manganous_oxide": "氧化亚锰",
+  "tooltip.trtr.copper.ruddy": "暗红，不够亮",
+  "item.trtr.wood_tar": "一罐木焦油",
+  "item.trtr.bell_wax_model": "钟的蜡模",
+  "item.trtr.raw_bell_mold": "钟范坯",
+  "item.trtr.bell_mold": "钟范",
+  "item.trtr.dull_bell": "哑钟",
+  "tooltip.trtr.wood_tar": "点火前把空陶罐塞进柴堆脚下；封严烧成的一窑流出一罐。熬胶、扎火把",
+  "tooltip.trtr.bell_wax_model": "裹上两块夹砂陶泥成钟范坯",
+  "tooltip.trtr.dull_bell": "不是钟青铜（锡两成到两成半），敲不响。回炉重配",
+  "item.trtr.litharge": "密陀僧",
+  "item.trtr.amalgam": "汞齐",
+  "item.trtr.brass_fitting": "黄铜件",
+  "tooltip.trtr.litharge": "用锹从灰吹炉的灰皿边上耙出来，或把铅锭放进窑里烧。铅釉、铅玻璃的铅；加炭回炉还原成铅",
+  "tooltip.trtr.amalgam": "一瓶汞和含金银的碎矿合成。进蒸馏罐蒸掉汞，蹲下空手取出金银",
+  "tooltip.trtr.brass_fitting": "阀芯、轴瓦、管接头：阀门和仪表用"
 }

@@ -37,7 +37,17 @@ public final class Cupellation {
 
     /** "闪光"：最后一层氧化膜破开，皿上只剩银。 */
     public static boolean finished(Mixture metal) {
-        return metal.amountOf(LEAD) <= 1e-9 && metal.amountOf(SILVER) > 0;
+        return metal.amountOf(LEAD) <= 1e-9 && noble(metal) > 0;
+    }
+
+    /** 不氧化的贵金属：银、金、铂（docs/013 "金银不氧化"）。 */
+    public static double noble(Mixture metal) {
+        double total = metal.amountOf(SILVER);
+        for (String id : new String[] {"gold", "platinum"}) {
+            com.trtr.chem.Substance substance = com.trtr.chem.TRTRSubstances.byId(id);
+            if (substance != null) total += metal.amountOf(substance);
+        }
+        return total;
     }
 
     /** 吸了密陀僧的灰皿：骨灰加密陀僧。砸碎回炉加炭，铅收得回来。 */
