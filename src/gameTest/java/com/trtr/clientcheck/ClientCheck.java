@@ -160,6 +160,7 @@ public final class ClientCheck {
     private static final JsonArray shots = new JsonArray();
     private static final JsonArray problems = new JsonArray();
     private static final JsonArray notes = new JsonArray();
+    private static final JsonObject appearances = new JsonObject();
     private static int floorY;
 
     private static Step act(String name, Action action) {
@@ -376,9 +377,81 @@ public final class ClientCheck {
         steps.add(await("joined the world", () -> minecraft.level != null && minecraft.player != null
                 && minecraft.getSingleplayerServer() != null && minecraft.screen == HOLD, 20 * 180));
         steps.add(waitTicks(40));
+        if (EXHIBITION) {
+            steps.add(onServer("build the exhibition", ClientCheck::buildExhibition));
+            steps.add(await("exhibition built", () -> exhibitionReport != null, 20 * 240));
+            steps.add(waitTicks(60));
+            steps.add(act("plan the exhibition tour", ClientCheck::planExhibitionTour));
+            return;
+        }
         steps.add(onServer("prepare the stage", ClientCheck::prepareStage));
         steps.add(waitTicks(20));
         steps.add(act("plan the showcase", ClientCheck::planShowcase));
+    }
+
+    // ---- exhibition mode (docs/035): run_client_check.ps1 -Showcase. Builds the exhibition with the real builder in a
+    // fresh flat world, then flies down the street: one overview and one gallery shot per hall, one close-up per rig.
+
+    private static final boolean EXHIBITION = "showcase".equals(System.getenv("TRTR_CLIENT_CHECK_MODE"));
+    private static volatile com.trtr.showcase.Showcase.Report exhibitionReport;
+    private static BlockPos exhibitionOrigin;
+
+    private static void buildExhibition(MinecraftServer server) {
+        ServerLevel level = server.overworld();
+        level.setDayTime(6000);
+        level.setWeatherParameters(1_000_000, 0, false, false);
+        exhibitionOrigin = new BlockPos(0, level.getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0), 0);
+        ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+        player.setGameMode(GameType.SPECTATOR);
+        com.trtr.showcase.Showcase.start(level, exhibitionOrigin, com.trtr.showcase.Showcase.Mode.BUILD, null, true,
+                report -> exhibitionReport = report);
+    }
+
+    private static void planExhibitionTour() {
+        Minecraft minecraft = Minecraft.getInstance();
+        ServerLevel level = minecraft.getSingleplayerServer().overworld();
+        com.trtr.showcase.Showcase.Report report = exhibitionReport;
+        manifest.addProperty("exhibition_blocks", report.blocks);
+        manifest.addProperty("exhibition_state_samples", report.samples);
+        manifest.addProperty("exhibition_items", report.items);
+        manifest.addProperty("exhibition_rigs", report.rigs);
+        for (String problem : report.problems) problem("exhibition_build", "showcase", problem);
+        List<Step> plan = new ArrayList<>();
+        BlockPos o = exhibitionOrigin;
+        plan.add(onServer("camera at the street head", server -> camera(server, o.getX() - 12.5, o.getY() + 5, o.getZ() + 0.5, -90, 12)));
+        plan.add(waitTicks(40));
+        plan.addAll(shot("showcase_00_street.png", "exhibition", "street", array("the head of the street: directory board and lectern")));
+        for (com.trtr.showcase.Hall hall : com.trtr.showcase.Hall.values()) {
+            com.trtr.showcase.Stage stage = com.trtr.showcase.Showcase.stage(level, o, hall);
+            String prefix = String.format("showcase_%02d_%s", hall.ordinal() + 1, hall.key());
+            int side = stage.side;
+            float yaw = side > 0 ? 0 : 180;
+            double midX = stage.at(stage.width / 2, 0, 0).getX() + 0.5;
+            double frontZ = stage.at(0, 0, 0).getZ() + 0.5;
+            plan.add(onServer("camera over " + hall.key(), server -> camera(server, midX, o.getY() + 30, frontZ - side * 22, yaw, 38)));
+            plan.add(waitTicks(30));
+            plan.addAll(shot(prefix + ".png", "exhibition", hall.key(), array("hall " + hall.key() + " from above the street")));
+            plan.add(onServer("camera in the gallery of " + hall.key(), server -> camera(server, midX - 12, o.getY() + 7, frontZ - side * 2, yaw, 32)));
+            plan.add(waitTicks(20));
+            plan.addAll(shot(prefix + "_gallery.png", "exhibition", hall.key(), array("gallery of " + hall.key() + ": blocks, state samples, labels")));
+            for (var rig : com.trtr.showcase.Showcase.rigBoxes(level, hall).entrySet()) {
+                int[] box = rig.getValue();
+                double centreX = (box[0] + box[3] + 1) / 2.0;
+                double span = Math.max(Math.max(box[3] - box[0] + 1, box[5] - box[2] + 1), 6);
+                double near = side > 0 ? box[2] : box[5] + 1;
+                // Steep, from above the near edge: the wheel troughs overhang the front of many rigs.
+                double eyeY = Math.max(box[4] + 3.0, o.getY() + 5.0) + span * 0.55;
+                String name = rig.getKey().replace("hazard:", "");
+                plan.add(onServer("camera at rig " + name, server -> camera(server, centreX, eyeY, near - side * (span * 0.25 + 1.5), yaw, 56)));
+                plan.add(waitTicks(20));
+                plan.addAll(shot(prefix + "_" + name + ".png", "exhibition", hall.key(), array("rig " + rig.getKey())));
+            }
+        }
+        plan.add(onServer("audit the rigs", server -> {
+            for (String changed : com.trtr.showcase.Showcase.audit(server.overworld())) problem("exhibition_rig_changed", "showcase", changed);
+            com.trtr.showcase.Showcase.release();
+        }));
+        plan(plan);
     }
 
     private static void createWorld() throws IOException {
@@ -515,6 +588,9 @@ public final class ClientCheck {
                 for (BlockState state : chosen) values.add(state.getValue(property));
                 if (values.size() > 1) varying.add(property);
             }
+            JsonArray looks = new JsonArray();
+            for (BlockState state : chosen) looks.add(net.minecraft.commands.arguments.blocks.BlockStateParser.serialize(state));
+            appearances.add("trtr:" + id, looks);
             Set<String> missing = new LinkedHashSet<>();
             for (BlockState state : chosen) {
                 if (spritesMissing(shaper.getBlockModel(state), state, missingSprite)) missing.add(describe(state, varying));
@@ -526,6 +602,8 @@ public final class ClientCheck {
             }
             blockCount++;
         }
+        // Read by scripts/generate_x_showcase_data.py: the exhibition shows one cell per distinct appearance (docs/035).
+        manifest.add("appearances", appearances);
         manifest.addProperty("blocks", blockCount);
         manifest.addProperty("block_appearances", stateCount);
 
