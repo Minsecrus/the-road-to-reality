@@ -30,7 +30,7 @@
 | 化工：盐湖按湖而异（天然碱、硼砂、芒硝） | 补 | 三种结壳方块 + 三类盐湖 |
 | 化工：硝土（溶洞地面、干旱区崖壁下） | 补 | 方块 `nitre_earth` + 矿床 `nitre_cave_earth`、`nitre_cliff_earth` |
 | 化工：明矾石（火山岩蚀变带） | 补 | `alunite_ore` + 矿床 `alunite_zone` |
-| 化工：石英砂（白沙出无色玻璃，黄沙出绿玻璃） | 补 | `quartz_sand` + 矿床 `quartz_sand_beach`；黄沙含铁已有（`LimeModule` 沙子 Fe） |
+| 化工：石英砂（白沙出无色玻璃，黄沙出绿玻璃） | 补 | `quartz_sand` + 矿床 `quartz_sand_beach` + 配方 `glass_batch_quartz_sand`；黄沙含铁出绿玻璃已有（`GlassRules`） |
 | 化工：黑钨矿、白钨矿（矽卡岩） | 补 | `scheelite_ore` + 矿床 `skarn_scheelite`；黑钨矿仍伴生于锡脉 |
 | 化工：镍矿（红土型、硫化型） | 补 | `garnierite_ore`、`pentlandite_ore` + 两类矿床 |
 | 化工：冰晶石（伟晶岩，极罕见） | 补 | `cryolite_ore` + 矿床 `cryolite_pegmatite` |
@@ -83,7 +83,7 @@
 | 提升：辘轳 10 → 畜力 → 水力 → 蒸汽 | 有 | `WinchBlockEntity`（深度按功率） |
 | 斜井：矿车 + 绞车 | 补 | 方块 `incline_winder` |
 | 巷道：木轨人推 | 有 | `WoodenRailBlock` |
-| 巷道：马拉、机车 | 补 | 马拉：拴绳牵矿车；机车：`mine_locomotive`（烧煤的矿车） |
+| 巷道：马拉、机车 | 补 | 马拉：拴绳把牛马套到矿车上（`MineGearEvents`）；机车：配方 `mine_locomotive` 做出原版的动力矿车（铁锅炉 + 矿车） |
 | 露天台阶、牛车坡道 | 不做 | 是玩法而非机制；牛车属 021 |
 | 照明：火把、油灯、蜡烛、安全灯 | 有 | `MineLighting`、life 模块 |
 | 照明：电石灯 | 补 | 规格写"有机边界，不做"，任务书要求做：`carbide_lamp`，乙炔只作为灯里的气 |
@@ -94,11 +94,11 @@
 | 规格 | 状态 | 证据 / 缺什么 |
 |---|---|---|
 | 手选 30% / 2% | 有 | `handPickStampAndSluiceReproduceTheDocumentedRecovery` |
-| 废石堆是真实的方块 | 补 | 分拣台吐 `waste_rock_pile`（分层，算固体废物） |
+| 废石堆是真实的方块 | 补 | 分拣台把废石堆在旁边：`waste_rock_dump`（分层、会滑塌，算固体废物） |
 | 破碎六种设备、三档粒度、解离、细粒 8% | 有 | `DressingRulesTest`、`crushersSetTheGrainAndFlotationNeedsReagent` |
 | 球磨机钢球消耗 | 补 | `grinding_balls` |
 | 重选表六种设备、摇床分界 | 有 | `DressingRulesTest` |
-| 磁选：天然磁石、电磁选机 95/5 | 部分→补 | 规则有；电磁选机仍靠红石 → 接真电网；磁石没有来源 → 配方 |
+| 磁选：天然磁石、电磁选机 95/5 | 部分→补 | 规则有；电磁选机已由电网收编（`ElectricNetwork.links` 的 adopt，019 状态过时，红石仍可顶替）；磁石没有来源 → 补：磁铁矿转石四块出一块 |
 | 浮选 92/6、药剂 | 部分→补 | 有；药剂没有配方 → 松脂 + 烧碱 |
 | 焙烧：堆烧、窑 | 有 | `roastHeapBurnsInTheOpenAndReleasesSulfurDioxide` |
 | 焙烧：堆烧方圆寸草不生 | 部分 | SO₂ 走污染模块的熏害，不直接改地表 |
@@ -165,4 +165,43 @@
 
 ## 统计
 
-见文末"本轮实现"与最终报告。
+对照了 125 项：原来就有的 59 项（其中一些只是状态小节过时：水轮机、电动机、汽轮机、活塞鼓风机、弧光灯与白炽灯、JEI/EMI 反应类别、化验试剂配方、凿子标签、砂铂、电磁选机接电网）；
+本轮补上 52 项；仍只是部分的 6 项；不做的 8 项（原因写在各行）。
+
+## 本轮实现
+
+按提交顺序。快速模式：没有为这些内容新写测试；全量构建与游戏测试最后跑一遍（`All N required tests passed`），真实世界生成检查跑默认种子一遍。
+
+| 内容 | 在哪 |
+|---|---|
+| 铁楔与羽楔（12，沿一排炮眼裂下石坯）、钢钎（填上 `trtr:rock_drills`）、钢支架（跨 5）、木支护腐朽与涂焦油、石灰岩火烧成生石灰遇水爆沸、碎石堆滑塌 | `rockbreak`：`RockBreak.splitRow / slake`、`SteelSupportBlock`、`TimberRot`、`RubbleBlock.slump`；规则 `RockDamage`、`RoofStability`、`FireSetting` |
+| 昏暗的火把、电石灯（电石：电弧炉 CaO + 3C）、空压机 + 储气罐 + 风钻、螺旋泵、活塞泵、斜井绞车、马拉矿车、机车配方、含水层、冲击钻取岩芯、卤水井、弗拉施井 | `mineworks`：`MineGearModule / MineGearBlocks / MineGearEntities / MineGearEvents / MineGearChemistry`；规则 `MineWater` |
+| 多膛炉（SO₂ 与砒霜走气路）、磁化焙烧过烧、废石堆、钢球、浮选药剂配方、天然磁石来源、窑内焙烧报 SO₂、溜槽尾矿进尾矿池或直接排河、尾矿池给湿法设备供水、淘砂搅浑河水 | `dressing`：`HearthRoasterBlockEntity`、`Roasting.hearth / magnetise`、`SortingTableBlock.dump`、`SluiceBlockEntity.registerTailingsSink`；`environment`：`EnvironmentModule.init` |
+| 硝土、明矾石、冰晶石、白钨矿、红土镍矿、硫化镍矿、天然碱 / 硼砂 / 芒硝盐湖、石英砂、盐泉、铜的蓝绿水、热液铅脉带银；各自的焙烧、水浸、还原反应 | `geology`：`OreType`、`GeoReactions`、`SaltSpringBlock`、`GeologySigns`；11 类新矿床在 `scripts/generate_x_geology_data.py` |
+| 吹管的升华圈与气味、钠盖住钾（蓝玻璃片）、仪器制造质量、其余仪器的配方、气压计、动作栏警告、核心上方的悬浮状态 | `knowledge`：`Describing`、`InstrumentItem`、`InstrumentRecipe`、`BarometerItem`、`Warnings`、`CoreStatus` |
+| 木工台配方数据化、木工台要锯刨凿、刨 | `power`：`WoodworkingLoader`、`WoodworkingRecipes`、`WoodworkingBenchBlockEntity`；数据 `data/trtr/trtr/woodworking/` |
+
+## 实现时定下的数值（规格没有给）
+
+- 铁楔：从下楔的炮眼往两边各带动 3 个同一直线上的空炮眼。钢钎手打一秒一击（原来的冷却是 4 刻），耐久 480；铁楔耐久 96。
+- 风钻：每 4 刻一击、每击 4（合 20/秒），打炮眼一击顶钢钎 4 下（一秒一个眼）；每击耗 0.1 mol 压缩空气。空压机 4 kW、每秒 0.5 mol；储气罐 200 mol；风管 16 格。
+- 木支护腐朽按随机刻折算（每 20 游戏日 5%）；"潮湿" = 不见天，且低于海平面或 3 格内有水。
+- 碎石堆比旁边高出 6 层以上滑一层（约 37°）。石灰岩岩面烧到 800 K 算煅烧，爆沸烫伤 4（蒸汽是 2）。
+- 昏暗的火把亮度 7。电石灯每 mol 电石烧 15 分钟，一次最多 1 小时；电石在电弧炉 2300 K 以上生成。
+- 含水层岩面渗水 ×3，隔水层 ×0.25；含水层里比海平面高 12 格以内也渗水。
+- 螺旋泵一级 8 格、每秒 100 mB；活塞泵最深 128 格、每秒 200 mB、每 8 格 400 W。斜井绞车够 32 格、车速 0.3 格/刻、功率同提升机。
+- 马拉：车离牲口 2.5 格以外才拉，12 格脱钩，车速 0.2 格/刻。
+- 钻井：机械 300 W 每 5 秒一格，手打五下一格，最深 64 格；卤水每桶水 6.16 mol 盐，一块岩盐 28 mol，井内水箱 4000 mB，采空半径 6 格。
+- 弗拉施：每 mol 硫 400 mB 过热水 + 0.5 mol 压缩空气，锅炉表压 ≥ 3 atm，每秒 1.25 mol，一块自然硫 10 mol。
+- 多膛炉：500 W、20 秒一份，上层 1000 K、下层 1150 K，烧透（堆烧是 85%）。磁化焙烧 1100 K 以上、炭有富余才过烧。钢球一份磨 64 份料，最多装 4 份。
+- 磁铁矿转石四块出一块天然磁石。淘一次砂记 0.1 个废水当量。
+- 新矿床的频率（每平方千米）：溶洞硝土 0.6、崖下硝土 0.8、明矾石 0.3、冰晶石 0.03、白钨矿 0.15、红土镍矿 0.6、硫化镍矿 0.08、天然碱湖 0.3、硼砂湖 0.15、芒硝湖 0.3、石英砂 0.8；钨、镍、冰晶石离原点 2000 格以外。各矿物组合的成分见 `OreType`。盐泉卤水 5 mol/L。
+- 仪器质量：粗 = 读数步长 ×4，精 = ×0.5；什么料出什么质量见 `InstrumentRecipe`。气压计提前 5 分钟看出变天。
+- 警告：锅炉水位 < 40%、表压 > 额定；瓦斯 ≥ 1%、氧气 < 17%、CO 到笼中鸟的阈值；每 2 秒报一次。
+- 悬浮状态：看向核心 5 格内出现，移开 3 秒后消失。
+- 木工：零件要锯、刨、凿三样，装配只要锯和凿；每做一件各磨 1 点；刨耐久 250。
+
+## 没做的
+
+蛇纹岩、蓝铜矿、沼铁再生、矿床索引附加数据、按岩种分凿子、露天台阶与牛车、长壁法、滴定管 / 分光镜 / 显微镜、分项化验、火色光照接到各炉方块亮度、堆烧直接毁地表。原因见各行。
+带式输送机由工业分支的 `conveyor_belt` 提供，本分支做过的同类方块已删除。
