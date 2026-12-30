@@ -210,6 +210,7 @@
     "trtr:stone_slab_road",
     "trtr:well",
     "trtr:air_filled_lamp",
-    "trtr:mercury_vacuum_pump"
+    "trtr:mercury_vacuum_pump",
+    "trtr:welded_rail"
   ]
 }

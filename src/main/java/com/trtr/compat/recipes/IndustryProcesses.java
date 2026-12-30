@@ -105,6 +105,9 @@ public final class IndustryProcesses {
         entries.add(ProcessEntry.of(ProcessCategory.MACHINE_TOOLS, "boring_mill")
                 .in("trtr:rough_cylinder", 1).out("trtr:bored_cylinder", 1)
                 .cond("machine_watts", Arg.num(MachineTools.Tool.BORING_MILL.watts())).build());
+        entries.add(ProcessEntry.of(ProcessCategory.MACHINE_TOOLS, "boring_mill_cannon")
+                .in("trtr:cannon_casting", 1).out("trtr:cannon_barrel", 1)
+                .cond("machine_watts", Arg.num(MachineTools.Tool.BORING_MILL.watts())).build());
         entries.add(ProcessEntry.of(ProcessCategory.MACHINE_TOOLS, "grinder")
                 .in("trtr:steel_shaft", 1).out("trtr:bearing", 1)
                 .cond("machine_watts", Arg.num(MachineTools.Tool.GRINDER.watts())).build());

@@ -79,6 +79,7 @@
     "trtr:market_stall",
     "trtr:mooring_post",
     "trtr:infirmary_sign",
-    "trtr:school_sign"
+    "trtr:school_sign",
+    "trtr:gun_carriage"
   ]
 }

@@ -21,7 +21,8 @@ public final class CastIron {
 
     /** 铸件：用铁量（锭当量，1 锭 = 10 mol 铁）、一模出几件。PIG 是不放砂型的砂沟，出生铁锭。 */
     public enum Casting {
-        PIG(1, 1), GRATE(1, 1), POT(2, 1), PIPE(1, 2), GEAR_BLANK(2, 1), ROLL(4, 1), CYLINDER(4, 1), FRAME(6, 1), ANVIL(8, 1);
+        PIG(1, 1), GRATE(1, 1), POT(2, 1), PIPE(1, 2), GEAR_BLANK(2, 1), ROLL(4, 1), CYLINDER(4, 1), FRAME(6, 1), ANVIL(8, 1),
+        CANNON(10, 1), CANNON_BALL(1, 4), RAIL_CHAIR(1, 4);
 
         private final int ingots;
         private final int count;

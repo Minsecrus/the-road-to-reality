@@ -6,51 +6,69 @@
   "overrides": [
     {
       "predicate": {
-        "trtr:casting": 0.1
+        "trtr:casting": 0.01
       },
       "model": "trtr:item/sand_mold_grate"
     },
     {
       "predicate": {
-        "trtr:casting": 0.2
+        "trtr:casting": 0.02
       },
       "model": "trtr:item/sand_mold_pot"
     },
     {
       "predicate": {
-        "trtr:casting": 0.3
+        "trtr:casting": 0.03
       },
       "model": "trtr:item/sand_mold_pipe"
     },
     {
       "predicate": {
-        "trtr:casting": 0.4
+        "trtr:casting": 0.04
       },
       "model": "trtr:item/sand_mold_gear_blank"
     },
     {
       "predicate": {
-        "trtr:casting": 0.5
+        "trtr:casting": 0.05
       },
       "model": "trtr:item/sand_mold_roll"
     },
     {
       "predicate": {
-        "trtr:casting": 0.6
+        "trtr:casting": 0.06
       },
       "model": "trtr:item/sand_mold_cylinder"
     },
     {
       "predicate": {
-        "trtr:casting": 0.7
+        "trtr:casting": 0.07
       },
       "model": "trtr:item/sand_mold_frame"
     },
     {
       "predicate": {
-        "trtr:casting": 0.8
+        "trtr:casting": 0.08
       },
       "model": "trtr:item/sand_mold_anvil"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.09
+      },
+      "model": "trtr:item/sand_mold_cannon"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.1
+      },
+      "model": "trtr:item/sand_mold_cannon_ball"
+    },
+    {
+      "predicate": {
+        "trtr:casting": 0.11
+      },
+      "model": "trtr:item/sand_mold_rail_chair"
     }
   ]
 }

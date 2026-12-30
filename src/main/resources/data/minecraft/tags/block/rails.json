@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "trtr:wooden_rail"
+    "trtr:wooden_rail",
+    "trtr:welded_rail"
   ]
 }

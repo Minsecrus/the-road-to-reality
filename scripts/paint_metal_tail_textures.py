@@ -100,14 +100,108 @@ def carbon_filament() -> Image.Image:
     return outline(img)
 
 
+# ---------------------------------------------------------------------------
+# The gun, its shot, rail chairs, welded rails
+# ---------------------------------------------------------------------------
+
+IRON = ramp((150, 154, 164), (112, 115, 125), (82, 84, 94), (58, 59, 68), (36, 36, 44))
+
+
+def gun_iron() -> Image.Image:
+    """Cast iron, lit from above, a few sand pits."""
+    img, rng = full(IRON['3']), Random('gun iron')
+    for y in range(16):
+        rect(img, 0, y, 15, y, IRON['33323'[y % 5]])
+    for _ in range(26):
+        dots(img, IRON[rng.choice('244')], (rng.randrange(16), rng.randrange(16)))
+    return img
+
+
+def gun_muzzle() -> Image.Image:
+    """The face of the barrel (columns 5-10, rows 4-8) with the bore in the middle."""
+    img = full(IRON['3'])
+    rect(img, 5, 4, 10, 4, IRON['1'])
+    rect(img, 5, 5, 5, 8, IRON['2'])
+    rect(img, 6, 5, 9, 7, IRON['5'])
+    rect(img, 7, 5, 8, 7, (14, 13, 17, 255))
+    return img
+
+
+def gun_wood() -> Image.Image:
+    img, rng = full((134, 94, 58, 255)), Random('gun wood')
+    tones = ((158, 114, 72, 255), (134, 94, 58, 255), (112, 76, 46, 255), (82, 54, 34, 255))
+    for y in range(16):
+        x = 0
+        while x < 16:
+            length = rng.randrange(3, 9)
+            rect(img, x, y, min(15, x + length), y, tones[1 if rng.random() < 0.55 else rng.choice((0, 2))])
+            x += length + 1
+    for y in (0, 5, 10):
+        rect(img, 0, y, 15, y, tones[0])
+        rect(img, 0, (y - 1) % 16, 15, (y - 1) % 16, tones[3])
+    return img
+
+
+def gun_wheel() -> Image.Image:
+    """Solid wooden trucks: the two wheels lie at rows 12-15 of the side view."""
+    img = gun_wood()
+    for x0 in (2, 9):
+        rect(img, x0, 11, x0 + 5, 15, (112, 76, 46, 255))
+        rect(img, x0, 11, x0 + 4, 11, (158, 114, 72, 255))
+        rect(img, x0, 15, x0 + 5, 15, (82, 54, 34, 255))
+        rect(img, x0 + 2, 13, x0 + 3, 13, IRON['2'])
+        rect(img, x0 + 2, 14, x0 + 3, 14, IRON['4'])
+    return img
+
+
+def welded_rail() -> Image.Image:
+    """Sleepers with a chair under each rail; the rails run through without a joint, a weld bead half way."""
+    img = Image.new('RGBA', (16, 16), CLEAR)
+    for y in (1, 5, 9, 13):
+        rect(img, 0, y, 15, y, (142, 102, 64, 255))
+        rect(img, 0, y + 1, 15, y + 1, (100, 68, 42, 255))
+        for x in (1, 11):
+            rect(img, x, y, x + 3, y + 1, IRON['4'])
+    for x in (2, 12):
+        rect(img, x, 0, x, 15, (226, 230, 238, 255))
+        rect(img, x + 1, 0, x + 1, 15, (150, 156, 170, 255))
+        rect(img, x, 7, x + 1, 7, (190, 164, 140, 255))
+        dots(img, (120, 98, 84, 255), (x - 1, 7), (x + 2, 7))
+    return img
+
+
+def cannon_casting() -> Image.Image:
+    return draw(IRON, '', '', '...........34', '.........33234', '.......3322344', '......33223345', '.....3322334', '....33223345',
+                '...3322334', '..33223345', '.332233445', '.32233445', '.4334445', '..44555')
+
+
+def cannon_barrel() -> Image.Image:
+    bright = {**IRON, 'b': (18, 17, 21, 255), 'r': (206, 210, 220, 255)}
+    return draw(bright, '', '', '...........rr', '.........23rbbr', '.......22234rbr', '......1222344r', '.....1222334', '....12223345',
+                '...12223344', '..212233445', '.2212233445', '.223233445', '..33334455', '.3.44455')
+
+
+def cannon_ball() -> Image.Image:
+    return draw(IRON, '', '', '', '.....2222', '...22112233', '..2211222334', '..2112223334', '.221222233344', '.222222333344', '.322223333445',
+                '.332333333445', '..33333334455'[:12], '..4333334455', '...44444555', '.....4555')
+
+
+def rail_chair() -> Image.Image:
+    return draw({**IRON, 'h': (24, 22, 28, 255)}, '', '', '', '..112....112', '..123....123', '..1233..2233', '..1233..2234', '..12233.2234', '..1222332334',
+                '.112222222334', '11h222222223h34', '2222222222223344', '3333333333333445'[:16], '.44444444444455')
+
+
 def items() -> dict[str, Image.Image]:
-    return {'filament_pack': filament_pack(), 'carbon_filament': carbon_filament()}
+    return {'filament_pack': filament_pack(), 'carbon_filament': carbon_filament(), 'cannon_casting': cannon_casting(), 'cannon_barrel': cannon_barrel(),
+            'cannon_ball': cannon_ball(), 'rail_chair': rail_chair()}
 
 
 def blocks() -> dict[str, Image.Image]:
     return {
         'mercury_vacuum_pump_board': pump_board(), 'mercury_vacuum_pump_cistern': mercury_glass(12), 'mercury_vacuum_pump_reservoir': mercury_glass(3),
         'mercury_vacuum_pump_mercury': mercury_top(), 'mercury_vacuum_pump_fall': fall_tube(), 'mercury_vacuum_pump_bulb': bulb(),
+        'gun_carriage_iron': gun_iron(), 'gun_carriage_muzzle': gun_muzzle(), 'gun_carriage_wood': gun_wood(), 'gun_carriage_wheel': gun_wheel(),
+        'welded_rail': welded_rail(),
     }
 
 

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    "CPC",
+    "R R"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:steel_rail"
+    },
+    "C": {
+      "item": "trtr:rail_chair"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "minecraft:rail",
+    "count": 16
+  }
+}

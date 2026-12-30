@@ -288,6 +288,7 @@ ROUTES = [
     ('turned_bushing', 1, {MC + 'copper_ingot': 1}, 0.5, {}, 4), ('crude_lead_screw', 1, {'trtr:wrought_iron_bar': 1}, 1.0, {}, 4),
     ('lead_screw', 1, {'trtr:wrought_iron_bar': 1}, 1.0, {}, 6), ('precision_lead_screw', 1, {'trtr:wrought_iron_bar': 1}, 1.5, {}, 6),
     ('steel_shaft', 1, {'trtr:wrought_iron_bar': 1}, 1.0, {}, 6), ('bored_cylinder', 1, {'trtr:rough_cylinder': 1}, 1.0, {}, 6),
+    ('cannon_barrel', 1, {'trtr:cannon_casting': 1}, 2.0, {}, 6),
     ('cut_gear', 1, {'trtr:gear_blank': 1}, 1.0, {}, 6), ('machined_frame', 1, {'trtr:machine_frame': 1}, 1.0, {}, 6),
     ('bearing', 1, {'trtr:steel_shaft': 1}, 1.0, {}, 6), ('valve_gear', 1, {'trtr:bored_cylinder': 1}, 1.0, {}, 6),
     # the rolling mill and the draw plate

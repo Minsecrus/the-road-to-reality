@@ -12,7 +12,7 @@
 | 焦炭三法（煤堆/蜂窝/副产）、副产品三样 | ✅ | `process.Coking`，`IronworksGameTests`，`cokeOvenTarBecomesThePitch…` |
 | 鼓风炉（砌筑、层还原、碱度、出铁出渣、热风炉、炉顶煤气、风口烧毁、冻结） | ✅ | `BlastFurnaceRules`、`BlastFurnaceBlockEntity`，`IronworksRulesTest`、`HeavyIndustryGameTests` |
 | 铸铁（型砂、砂箱、木模、八种铸件、灰口白口） | ✅ | `process.CastIron`、`SandBedBlockEntity` |
-| 炮、轨枕座铸件 | ❌ | 014 状态自认未登记（小件，意义低，保持未做） |
+| 炮、铁弹、轨枕座铸件 | ✅ | `ordnance` 模块，`MetalTailGameTests` |
 | 炼钢五法（搅炼、坩埚钢、酸碱转炉、平炉）、镜铁回碳、托马斯磷肥、冷料重熔 | ✅ | `Steelmaking`、`ColdCharge`、`ThomasSlag`，各 BlockEntity 与 `HeavyIndustryGameTests` |
 | 轧制（板/角钢/梁/轨/管）；钢轨解锁铁路 | ✅ | `RollingMillBlockEntity`；`rail_from_steel_rail` 配方出 `minecraft:rail`（`generate_m4a_ironworks_data.py:257`） |
 | 钢筋 | ✅ | chemworks 的 `reinforcing_bar`（`generate_m4b_chemworks_data.py`） |
@@ -52,7 +52,8 @@
 | 氢氟酸、冰晶石、氮肥、碳阳极、合金钢（AlloySteel） | ✅ | `SynthesisRulesTest`、`alloySteelIngotsForgeIntoToolsAndCutters` |
 | 管式炉、氨氧化炉的固体料口 | ●✅ | 两者实现 `ItemPort.Device`（投料舟料、换铂网），`DevicePorts` 登记 |
 | 氨冷器制冷功耗 | ✅ | `AmmoniaCondenserBlockEntity`，`SynthesisGameTests.compressorAndConverterMakeAmmonia` |
-| 铝热焊轨世界内效果、湿法钨酸、镍/锰/铬/硅铁冶炼、钼、赤泥溃坝 | ❌ | 014 状态列明未做（铁合金冶炼电弧炉已通：`ElectricGameTests` 铬铁；其余保持未做） |
+| 铝热焊轨（直道快一倍） | ✅ | `WeldedRailBlock`，展区 `welded_rails` |
+| 湿法钨酸、镍/锰/铬/硅铁冶炼、钼、赤泥溃坝 | ❌ | 014 状态列明未做（铁合金冶炼电弧炉已通：`ElectricGameTests` 铬铁；其余保持未做） |
 
 ## docs/014 M4e 后期化学补缺（latechem）
 
@@ -132,4 +133,4 @@
 - 走查条目：118（上表合并行按规格条目拆开计）。
 - 原已实现：84。
 - 本轮实现：22（上表标 ● 的行）。
-- 仍未实现：12——炮等铸件（小件）、汞污染水体、硒（无元素）、铝热焊轨等 M4d 尾项、钠在背包遇水等四条危险物接线、陶窑坩埚炉迁模型、背篓/牛车/机车/驳船/索道、堆场、风门与出铁口塞、载具实体。原因见各行。
+- 仍未实现：汞污染水体、硒（无元素）、湿法钨酸等 M4d 尾项、钠在背包遇水等四条危险物接线、陶窑坩埚炉迁模型、背篓/牛车/机车/驳船/索道、堆场、风门与出铁口塞、载具实体。原因见各行。

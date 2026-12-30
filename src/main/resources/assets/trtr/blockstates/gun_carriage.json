@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,barrel=0": {
+      "model": "trtr:block/gun_carriage"
+    },
+    "facing=east,barrel=0": {
+      "model": "trtr:block/gun_carriage",
+      "y": 90
+    },
+    "facing=south,barrel=0": {
+      "model": "trtr:block/gun_carriage",
+      "y": 180
+    },
+    "facing=west,barrel=0": {
+      "model": "trtr:block/gun_carriage",
+      "y": 270
+    },
+    "facing=north,barrel=1": {
+      "model": "trtr:block/gun_carriage_level"
+    },
+    "facing=east,barrel=1": {
+      "model": "trtr:block/gun_carriage_level",
+      "y": 90
+    },
+    "facing=south,barrel=1": {
+      "model": "trtr:block/gun_carriage_level",
+      "y": 180
+    },
+    "facing=west,barrel=1": {
+      "model": "trtr:block/gun_carriage_level",
+      "y": 270
+    },
+    "facing=north,barrel=2": {
+      "model": "trtr:block/gun_carriage_raised"
+    },
+    "facing=east,barrel=2": {
+      "model": "trtr:block/gun_carriage_raised",
+      "y": 90
+    },
+    "facing=south,barrel=2": {
+      "model": "trtr:block/gun_carriage_raised",
+      "y": 180
+    },
+    "facing=west,barrel=2": {
+      "model": "trtr:block/gun_carriage_raised",
+      "y": 270
+    },
+    "facing=north,barrel=3": {
+      "model": "trtr:block/gun_carriage_high"
+    },
+    "facing=east,barrel=3": {
+      "model": "trtr:block/gun_carriage_high",
+      "y": 90
+    },
+    "facing=south,barrel=3": {
+      "model": "trtr:block/gun_carriage_high",
+      "y": 180
+    },
+    "facing=west,barrel=3": {
+      "model": "trtr:block/gun_carriage_high",
+      "y": 270
+    }
+  }
+}
