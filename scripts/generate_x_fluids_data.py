@@ -518,6 +518,7 @@ t = {
 # One usage line each (shown by integration.UsageTooltips). Materials and limits: process.MaterialCompatibility,
 # fluid.VesselKind, VesselBlockEntity, FluidTransport, PumpBlockEntity, GasHolderBlockEntity, FlueBlockEntity, SensorBlock.
 t.update({
+ 'tooltip.trtr.earthen_jar': ('250 mB；没上釉，装着液体每分钟渗掉 1%，存液体用釉陶罐', '250 mB; unglazed, it seeps 1% of its liquid a minute, so keep liquids in a glazed jar'),
  'tooltip.trtr.glazed_jar': ('250 mB，能装酸和碱水；对着水右键舀满，潜行右键放下。氢氟酸会蚀穿它',
                              '250 mB; holds acids and lye. Use on water to fill, sneak-use to set down. Hydrofluoric acid eats it'),
  'tooltip.trtr.wooden_bucket': ('1000 mB，对着水右键舀满，潜行右键放下；装满清水可代替水桶入配方。木头怕酸、氯和熔盐',

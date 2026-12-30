@@ -485,6 +485,9 @@ translations.update({
     'tooltip.trtr.school_sign': ('挂在带顶的屋里成学堂：文明 5 级起新来的居民带着五天的手艺', 'In a roofed room it makes a school: from level 5 newcomers arrive with five days\' practice'),
     'tooltip.trtr.copper_ring': ('找零用的小钱', 'Small change'),
     'tooltip.trtr.raw_coin_mold': ('入陶窑烧成币范', 'Fire it in a kiln'),
+    'tooltip.trtr.packed_earth_road': ('居民走在上面快 15%，修得越多行商的运费越低', 'Settlers walk 15% faster on it; the more road, the lower the traders\' freight'),
+    'tooltip.trtr.gravel_road': ('居民走在上面快 30%，修得越多行商的运费越低', 'Settlers walk 30% faster on it; the more road, the lower the traders\' freight'),
+    'tooltip.trtr.stone_slab_road': ('居民走在上面快一半，修得越多行商的运费越低', 'Settlers walk half as fast again on it; the more road, the lower the traders\' freight'),
     'tooltip.trtr.coin_mold': ('文明 4 级起，对着开盖、铜已熔的坩埚炉顶面右键，一次浇 10 枚', 'From level 4, use on the open top of a crucible furnace with molten copper: ten coins a pour'),
 })
 lang(translations)

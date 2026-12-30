@@ -690,7 +690,7 @@
   "message.trtr.gas_sulfur_dioxide": "呛人的硫磺味，咳个不停",
   "message.trtr.gas_chlorine": "黄绿色的气体刺得睁不开眼",
   "tooltip.trtr.fluid": "%s/%s mB",
-  "substance.trtr.sodium_chloride": "石盐",
+  "substance.trtr.sodium_chloride": "食盐",
   "substance.trtr.potassium_nitrate": "硝石",
   "substance.trtr.calcium_nitrate": "硝酸钙",
   "substance.trtr.sodium_sulfate": "芒硝",
@@ -698,7 +698,7 @@
   "substance.trtr.ferrous_sulfate": "绿矾",
   "substance.trtr.lead_sulfate": "硫酸铅",
   "substance.trtr.gypsum": "石膏",
-  "substance.trtr.anhydrite": "硬石膏",
+  "substance.trtr.anhydrite": "硫酸钙",
   "substance.trtr.calcium_chloride": "氯化钙",
   "substance.trtr.magnesium_chloride": "氯化镁",
   "substance.trtr.cupric_chloride": "氯化铜",
@@ -3129,5 +3129,9 @@
   "tooltip.trtr.alloy_steel_ingot": "进锻炉成条料，打成的工具按合金算硬度和韧性",
   "tooltip.trtr.stone_bead": "古人留下的东西，能卖给行商",
   "tooltip.trtr.potsherd": "古人留下的碎陶，能卖给行商",
-  "tooltip.trtr.metal_button": "炼合金钢的铬、锰、钨投进钢包；铂的编铂网"
+  "tooltip.trtr.metal_button": "炼合金钢的铬、锰、钨投进钢包；铂的编铂网",
+  "tooltip.trtr.packed_earth_road": "居民走在上面快 15%，修得越多行商的运费越低",
+  "tooltip.trtr.gravel_road": "居民走在上面快 30%，修得越多行商的运费越低",
+  "tooltip.trtr.stone_slab_road": "居民走在上面快一半，修得越多行商的运费越低",
+  "tooltip.trtr.earthen_jar": "250 mB；没上釉，装着液体每分钟渗掉 1%，存液体用釉陶罐"
 }

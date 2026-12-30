@@ -690,7 +690,7 @@
   "message.trtr.gas_sulfur_dioxide": "A choking smell of burning sulfur",
   "message.trtr.gas_chlorine": "A yellow-green gas stings your eyes and throat",
   "tooltip.trtr.fluid": "%s/%s mB",
-  "substance.trtr.sodium_chloride": "Halite",
+  "substance.trtr.sodium_chloride": "Salt",
   "substance.trtr.potassium_nitrate": "Saltpetre",
   "substance.trtr.calcium_nitrate": "Calcium nitrate",
   "substance.trtr.sodium_sulfate": "Sodium sulfate",
@@ -698,7 +698,7 @@
   "substance.trtr.ferrous_sulfate": "Green vitriol",
   "substance.trtr.lead_sulfate": "Lead sulfate",
   "substance.trtr.gypsum": "Gypsum",
-  "substance.trtr.anhydrite": "Anhydrite",
+  "substance.trtr.anhydrite": "Calcium sulfate",
   "substance.trtr.calcium_chloride": "Calcium chloride",
   "substance.trtr.magnesium_chloride": "Magnesium chloride",
   "substance.trtr.cupric_chloride": "Cupric chloride",
@@ -3129,5 +3129,9 @@
   "tooltip.trtr.alloy_steel_ingot": "Goes into the forge as bar stock; tools made from it take their hardness from the alloy",
   "tooltip.trtr.stone_bead": "Left by older people; a trader will buy it",
   "tooltip.trtr.potsherd": "Broken pottery left by older people; a trader will buy it",
-  "tooltip.trtr.metal_button": "Chromium, manganese or tungsten goes into the ladle for alloy steel; platinum is woven into gauze"
+  "tooltip.trtr.metal_button": "Chromium, manganese or tungsten goes into the ladle for alloy steel; platinum is woven into gauze",
+  "tooltip.trtr.packed_earth_road": "Settlers walk 15% faster on it; the more road, the lower the traders' freight",
+  "tooltip.trtr.gravel_road": "Settlers walk 30% faster on it; the more road, the lower the traders' freight",
+  "tooltip.trtr.stone_slab_road": "Settlers walk half as fast again on it; the more road, the lower the traders' freight",
+  "tooltip.trtr.earthen_jar": "250 mB; unglazed, it seeps 1% of its liquid a minute, so keep liquids in a glazed jar"
 }
