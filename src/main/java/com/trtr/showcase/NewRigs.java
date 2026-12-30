@@ -221,6 +221,22 @@ final class NewRigs {
             rig.supply("minecraft:minecart", 2);
             rig.supply("minecraft:lever", 1);
         });
+        add(Hall.MINEWORKS, "cableway", 14, 7, rig -> {
+            // Coal goes down from the chest on the high tower to the chest under the low one, over whatever lies between.
+            rig.wheel(2, 2, 1, 1);
+            for (int z = 2; z <= 4; z++) rig.set(2, 2, z, "wooden_shaft[axis=z]");
+            rig.set(2, 0, 5, "minecraft:chest");
+            rig.set(2, 1, 5, "minecraft:hopper");
+            rig.set(2, 2, 5, "cableway_tower");
+            for (int y = 0; y < 4; y++) rig.set(12, y, 5, "minecraft:stone_bricks");
+            rig.set(12, 4, 5, "cableway_tower");
+            rig.set(12, 5, 5, "minecraft:hopper");
+            rig.set(12, 6, 5, "minecraft:chest");
+            stock(rig, 12, 6, 5, rig.stack("coke", 64), 27);
+            ItemStack rope = rig.use(2, 2, 5, rig.stack("wire_rope", 1), UP);
+            rig.use(12, 4, 5, rope, UP);
+            rig.supply("coke", 64);
+        });
 
         // ---- rock breaking: steel supports
         add(Hall.ROCKBREAK, "steel_supports", 9, 5, rig -> {

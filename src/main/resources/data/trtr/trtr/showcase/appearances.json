@@ -440,6 +440,16 @@
     "trtr:byproduct_oven[charge=2,facing=west,glow=0,lit=false]",
     "trtr:byproduct_oven[charge=2,facing=east,glow=0,lit=false]"
   ],
+  "trtr:cableway_tower": [
+    "trtr:cableway_tower[facing=north,running=true]",
+    "trtr:cableway_tower[facing=north,running=false]",
+    "trtr:cableway_tower[facing=south,running=true]",
+    "trtr:cableway_tower[facing=south,running=false]",
+    "trtr:cableway_tower[facing=west,running=true]",
+    "trtr:cableway_tower[facing=west,running=false]",
+    "trtr:cableway_tower[facing=east,running=true]",
+    "trtr:cableway_tower[facing=east,running=false]"
+  ],
   "trtr:caged_bird": [
     "trtr:caged_bird[alive=true]",
     "trtr:caged_bird[alive=false]"
