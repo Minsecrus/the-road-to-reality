@@ -679,6 +679,9 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         server.playSound(null, worldPosition, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 1.0F, 1.4F);
         server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1,
                 worldPosition.getZ() + 0.5, 12, 0.3, 0.2, 0.3, 0.05);
+        for (var settler : server.getEntitiesOfClass(com.trtr.settler.SettlerEntity.class, new AABB(worldPosition).inflate(2))) {
+            settler.hurt(server.damageSources().hotFloor(), Math.min(4.0F, settler.getHealth() - 1));
+        }
         for (Player player : server.getEntitiesOfClass(Player.class, new AABB(worldPosition).inflate(2))) {
             // 追加（docs/020 防护）：涂蜡帆布围裙挡酸溅。
             if (com.trtr.life.Protection.reduces(player, com.trtr.process.ProtectionRules.Hazard.ACID_SPLASH) >= 1) {

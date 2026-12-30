@@ -3527,5 +3527,6 @@
   "message.trtr.bulk_pile": "%s; %s left in this column",
   "message.trtr.bulk_pile_warm": "The goods are hot inside: turn the pile (sneak-right-click with a shovel) or spread it below a block and a half",
   "message.trtr.bulk_pile_burning": "The core is alight and turning will not stop it: pour on water, or dig away what has not caught",
-  "message.trtr.bulk_pile_turned": "Turned over; the heat is gone"
+  "message.trtr.bulk_pile_turned": "Turned over; the heat is gone",
+  "message.trtr.converter.skull": "Poured %s bars; low in silicon, it blew cold, and %s ingots froze to the lining for the next heat to melt"
 }

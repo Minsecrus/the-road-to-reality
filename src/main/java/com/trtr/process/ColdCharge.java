@@ -51,6 +51,17 @@ public final class ColdCharge {
         return Math.max(FREEZING_FLOOR_K, FREEZING_PURE_K - FREEZING_PER_CARBON_PERCENT * IronProperties.carbonPercent(bath));
     }
 
+    /** 出钢时炉温要比凝固点高出这么多才倒得干净。 */
+    public static final double POUR_SUPERHEAT_K = 60;
+    /** 富余每差 1 K，多凝在炉里的份额；最多三成。 */
+    public static final double SKULL_PER_K = 0.005;
+    public static final double MOST_SKULL = 0.30;
+
+    /** 吹得不够热（铁水含硅低）时，出钢倒不出来、凝在炉壁上的份额。标准生铁富余 128 K，一点不凝。 */
+    public static double skullShare(Mixture bath, double temperatureK) {
+        return Math.clamp((POUR_SUPERHEAT_K - (temperatureK - freezingK(bath))) * SKULL_PER_K, 0, MOST_SKULL);
+    }
+
     /** 每化进 share（占化完之后熔池的比例）的冷料，炉温降多少 K。 */
     public static double chillPerShare(double share) {
         return share * MELT_KJ_PER_FE / BATH_KJ_PER_FE_K;

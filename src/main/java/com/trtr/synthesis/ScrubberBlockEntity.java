@@ -139,7 +139,8 @@ public class ScrubberBlockEntity extends SynthesisBlockEntity implements GasRece
     public void stepSecond() {
         if (integrity <= 0 && !solution.isEmpty()) {
             if (solution.solutes().contains(SynthesisSubstances.HYDROFLUORIC_ACID) && level != null) {
-                level.getEntitiesOfClass(Player.class, new AABB(worldPosition).inflate(2)).forEach(player -> SynthesisEvents.exposeToHf(player, 1));
+                level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class, new AABB(worldPosition).inflate(2),
+                        victim -> victim instanceof Player || victim instanceof com.trtr.settler.SettlerEntity).forEach(victim -> SynthesisEvents.exposeToHf(victim, 1));
             }
             drain(LEAK_MB);
         }

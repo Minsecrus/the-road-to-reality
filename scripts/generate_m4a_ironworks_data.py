@@ -349,6 +349,7 @@ T.update({
     'message.trtr.converter.empty': ('空炉 · 炉衬 %s%%', 'Empty · lining %s%%'),
     'message.trtr.converter.status': ('%s 锭 · %s · 已吹 %s 秒 · 炉衬 %s%%', '%s ingots · %s · blown %s s · lining %s%%'),
     'message.trtr.converter.poured': ('出钢 %s 根', 'Poured %s bars of steel'),
+    'message.trtr.converter.skull': ('出钢 %s 根；含硅低，吹不热，%s 锭凝在炉里，下一炉再化', 'Poured %s bars; low in silicon, it blew cold, and %s ingots froze to the lining for the next heat to melt'),
     'message.trtr.converter.cold': ('铁水 %s 锭 · 冷料 %s 锭 · 焦炭 %s 块 · 炉温 %s K（%s K 凝固）· 炉衬 %s%%',
                                     'Hot metal %s ingots · cold %s ingots · coke %s · bath %s K (freezes at %s K) · lining %s%%'),
     'message.trtr.converter.frozen': ('冷料太多，整炉凝死了（%s 锭）；空手凿出来', 'Too much cold metal: the heat has frozen (%s ingots); dig it out by hand'),

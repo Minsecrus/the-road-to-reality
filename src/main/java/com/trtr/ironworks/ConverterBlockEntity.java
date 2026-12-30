@@ -271,7 +271,9 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
         if (!hasCharge() || frozen || level == null) return 0;
         BlockPos out = worldPosition.relative(getBlockState().getValue(DeviceBlock.FACING));
         dropCold(out);
-        Mixture steel = Steelmaking.steel(bath);
+        double skull = ColdCharge.skullShare(bath, temperature());
+        Mixture whole = Steelmaking.steel(bath);
+        Mixture steel = whole.scaled(1 - skull);
         Mixture slag = Steelmaking.slag(bath);
         int bars = 0;
         for (ItemStack stack : IronworksModule.steelBars(steel, 1500, level.getGameTime())) {
@@ -296,6 +298,8 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
         }
         bath = Mixture.empty(Steelmaking.CHARGE_K);
         charged = bath;
+        // 凝在炉壁上的钢留给下一炉，和冷料一样化进铁水。
+        solid = skull > 0 ? IronProperties.metalPart(whole).scaled(skull).atTemperature(Heat.AMBIENT_K) : Mixture.empty(Heat.AMBIENT_K);
         blownSeconds = 0;
         chillK = 0;
         meltSeconds = 0;
@@ -377,7 +381,9 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
         }
         if (hasCharge() && !blowing() && blownSeconds > 0) {
             int bars = pour();
-            player.displayClientMessage(Component.translatable("message.trtr.converter.poured", bars), true);
+            player.displayClientMessage(coldIronMol() > 1e-6 ? Component.translatable("message.trtr.converter.skull", bars,
+                    String.format(Locale.ROOT, "%.1f", coldIronMol() / Steelmaking.INGOT_FE_MOL))
+                    : Component.translatable("message.trtr.converter.poured", bars), true);
             return;
         }
         player.displayClientMessage(status(), true);

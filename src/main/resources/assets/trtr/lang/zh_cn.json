@@ -3527,5 +3527,6 @@
   "message.trtr.bulk_pile": "%s；这一柱还有 %s 件",
   "message.trtr.bulk_pile_warm": "料里发烫：拿锹潜行右键翻堆，或者摊薄到一格半以下",
   "message.trtr.bulk_pile_burning": "堆心着了，翻不灭：泼水，或者赶紧把没着的挖走",
-  "message.trtr.bulk_pile_turned": "翻了一遍，热散掉了"
+  "message.trtr.bulk_pile_turned": "翻了一遍，热散掉了",
+  "message.trtr.converter.skull": "出钢 %s 根；含硅低，吹不热，%s 锭凝在炉里，下一炉再化"
 }

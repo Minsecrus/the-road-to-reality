@@ -49,12 +49,12 @@ public final class SynthesisEvents {
     private static final String DUE = "trtr_hf_due";
 
     /** 沾上氢氟酸：当时没有感觉，剂量记下来，一分钟后发作。 */
-    public static void exposeToHf(Player player, double dose) {
+    public static void exposeToHf(net.minecraft.world.entity.LivingEntity player, double dose) {
         exposeToHf(player, dose, player.level().getGameTime());
     }
 
     /** 同上，now 是当前的游戏刻（测试用它跳过等待）。 */
-    public static void exposeToHf(Player player, double dose, long now) {
+    public static void exposeToHf(net.minecraft.world.entity.LivingEntity player, double dose, long now) {
         if (player.level().isClientSide() || dose <= 0) {
             return;
         }
@@ -89,8 +89,8 @@ public final class SynthesisEvents {
         return tickHf(player, player.level().getGameTime());
     }
 
-    public static float tickHf(Player player, long now) {
-        if (holdsHf(player)) {
+    public static float tickHf(net.minecraft.world.entity.LivingEntity player, long now) {
+        if (player instanceof Player holder && holdsHf(holder)) {
             exposeToHf(player, 1, now);
         }
         CompoundTag data = player.getPersistentData();
@@ -101,9 +101,10 @@ public final class SynthesisEvents {
         float damage = Math.min(HF_MAX_DAMAGE, (float) data.getDouble(DOSE) * HF_DAMAGE_PER_DOSE);
         data.remove(DOSE);
         data.remove(DUE);
+        if (!(player instanceof Player)) damage = Math.min(damage, player.getHealth() - 1); // a settler falls ill of it, and lives
         if (damage > 0) {
             player.hurt(player.damageSources().magic(), damage);
-            player.displayClientMessage(Component.translatable("message.trtr.hf_burn"), true);
+            if (player instanceof Player burnt) burnt.displayClientMessage(Component.translatable("message.trtr.hf_burn"), true);
         }
         return damage;
     }

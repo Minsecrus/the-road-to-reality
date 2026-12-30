@@ -236,6 +236,7 @@ public class SettlerEntity extends PathfinderMob {
                 poisonedToday = true;
             }
             breatheFumes(server, server.getGameTime());
+            com.trtr.synthesis.SynthesisEvents.tickHf(this, server.getGameTime());
             double oxygen = com.trtr.mineworks.MineAtmosphere.oxygenAt(server, BlockPos.containing(getEyePosition()));
             if (oxygen < com.trtr.process.MineAir.OUT_OXYGEN) {
                 hurt(server.damageSources().inWall(), 1.0F);
