@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/belt_conveyor"
+    },
+    "facing=east": {
+      "model": "trtr:block/belt_conveyor",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/belt_conveyor",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/belt_conveyor",
+      "y": 270
+    }
+  }
+}

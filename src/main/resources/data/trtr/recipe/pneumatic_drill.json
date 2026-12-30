@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "D",
+    "C",
+    "P"
+  ],
+  "key": {
+    "D": {
+      "item": "trtr:drill_steel"
+    },
+    "C": {
+      "item": "trtr:bored_cylinder"
+    },
+    "P": {
+      "item": "trtr:cast_iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:pneumatic_drill",
+    "count": 1
+  }
+}

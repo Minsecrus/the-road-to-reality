@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "trtr:block/carbide_lamp"
+    },
+    "lit=true": {
+      "model": "trtr:block/carbide_lamp_lit"
+    }
+  }
+}

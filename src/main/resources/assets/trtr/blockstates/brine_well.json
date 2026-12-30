@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/brine_well"
+    },
+    "facing=east": {
+      "model": "trtr:block/brine_well",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/brine_well",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/brine_well",
+      "y": 270
+    }
+  }
+}

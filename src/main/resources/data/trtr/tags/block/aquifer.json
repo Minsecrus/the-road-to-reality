@@ -1,0 +1,22 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:gravel",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    {
+      "id": "trtr:conglomerate",
+      "required": false
+    },
+    {
+      "id": "trtr:limestone",
+      "required": false
+    },
+    {
+      "id": "trtr:marly_limestone",
+      "required": false
+    }
+  ]
+}

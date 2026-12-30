@@ -14,6 +14,66 @@ public final class MineWater {
     public static final double MAX_INFLOW_MB_PER_MINUTE = 4000;
     public static final int BUCKET_MB = 1000;
 
+    // —— 含水层（019 排水：靠近含水层也渗水） ——
+    /** 含水层（砂岩、砾岩、溶蚀的石灰岩、砂砾）的岩面渗水是普通裂隙岩的三倍；隔水层（页岩、板岩、黏土）只有四分之一。 */
+    public static final double AQUIFER_FACTOR = 3.0;
+    public static final double AQUITARD_FACTOR = 0.25;
+    /** 含水层里的水面比海平面高这么多格（毛细带、上层滞水）。 */
+    public static final int AQUIFER_HEAD = 12;
+
+    /** 挨着含水层岩面的格子：比海平面高出不到 {@link #AQUIFER_HEAD} 格就渗水。 */
+    public static boolean inAquifer(int y, int seaLevel, boolean touchesAquiferRock) {
+        return touchesAquiferRock && y < seaLevel + AQUIFER_HEAD;
+    }
+
+    /** 按透水性折算过的岩面数的渗水量。 */
+    public static double seepPerMinute(double weightedFaces, int depth) {
+        if (weightedFaces <= 0) return 0;
+        return weightedFaces * SEEP_MB_PER_FACE_MINUTE * (1 + Math.max(0, depth) / (double) DEPTH_DOUBLING);
+    }
+
+    // —— 螺旋泵、活塞泵组、斜井绞车、压缩空气、溶采与弗拉施法 ——
+    /** 阿基米德螺旋：每级 8 格，一台只管一级。 */
+    public static final int SCREW_STAGE_BLOCKS = 8;
+    /** 活塞泵组：泵杆一路接下去，多级接力，最深这么多格；每秒的水量是链泵的两倍。 */
+    public static final int PISTON_MAX_DEPTH = 128;
+    public static final double PISTON_MB_PER_SECOND = 200;
+
+    /** 活塞泵组的功率：每 8 格扬程、每秒 100 mB 200 W（018 负载表）。 */
+    public static double pistonWatts(int head) {
+        return MechanicalPower.pump(head) * PISTON_MB_PER_SECOND / MechanicalPower.PUMP_MB_PER_SECOND;
+    }
+
+    /** 斜井绞车一次拉一辆车，最远这么多格；功率同提升机（每 10 格高差 300 W）。 */
+    public static final int INCLINE_REACH = 32;
+    public static final double INCLINE_SPEED = 0.3;
+
+    /** 空压机：4 kW 每秒压 0.5 mol（约 7 atm，8 kJ/mol）；一只储气罐 200 mol（018 钢瓶）。 */
+    public static final double AIR_COMPRESSOR_WATTS = 4000;
+    public static final double AIR_MOL_PER_SECOND = 0.5;
+    public static final double AIR_RECEIVER_MOL = 200;
+    /** 风钻的风管够得着的距离。 */
+    public static final int AIR_HOSE_BLOCKS = 16;
+
+    /** 钻井：每 5 秒进一格，300 W，最深 64 格。 */
+    public static final double WELL_SINK_WATTS = 300;
+    public static final double WELL_SINK_SECONDS = 5;
+    public static final int WELL_MAX_DEPTH = 64;
+    /** 手打冲击钻：五下进一格。 */
+    public static final double HAND_BORE_PER_STRIKE = 0.2;
+    /** 溶采：常温饱和卤水每桶水溶 6.16 mol NaCl（36 g/100 g）；一块岩盐 28 mol；每秒注 100 mB。 */
+    public static final double BRINE_MOL_PER_BUCKET = 6.16;
+    public static final double SALT_MOL_PER_BLOCK = 28;
+    public static final double WELL_WATER_MB_PER_SECOND = 100;
+    public static final double WELL_TANK_MB = 4000;
+    /** 弗拉施法：每 mol 硫要 400 mB 过热水（每吨硫十来吨水）和 0.5 mol 压缩空气；锅炉表压不低于 3 atm；一块自然硫 10 mol；满产每秒 1.25 mol。 */
+    public static final double FRASCH_WATER_MB_PER_MOL = 400;
+    public static final double FRASCH_AIR_PER_MOL = 0.5;
+    public static final double FRASCH_GAUGE_ATM = 3;
+    public static final double SULFUR_MOL_PER_BLOCK = 10;
+    public static final double FRASCH_MOL_PER_SECOND = 1.25;
+    public static final double SULFUR_ITEM_MOL = 5;
+
     public static boolean belowWaterTable(int y, int seaLevel, boolean waterNearby) {
         return y < seaLevel || waterNearby;
     }

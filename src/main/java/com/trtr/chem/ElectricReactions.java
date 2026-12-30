@@ -60,7 +60,15 @@ public final class ElectricReactions {
         for (Reaction reaction : List.of(CHROMITE_REDUCTION, MANGANESE_REDUCTION, PHOSPHORUS_FURNACE)) {
             registry.register(reaction);
         }
+        EXTRA_ARC.forEach(registry::register);
         return registry;
+    }
+
+    private static final List<Reaction> EXTRA_ARC = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：别的模块往电弧炉的反应表里加反应（电石）。追加在原有三条之后。 */
+    public static void registerArcReaction(Reaction reaction) {
+        EXTRA_ARC.add(reaction);
     }
 
     public static List<Reaction> all() {

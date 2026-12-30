@@ -66,7 +66,22 @@ public final class MineDrainage {
     /** pos 是否在地下水位以下：低于海平面，或 12 格内有水。 */
     public static boolean wet(ServerLevel level, BlockPos pos) {
         if (level.dimensionType().ultraWarm()) return false;
-        return MineWater.belowWaterTable(pos.getY(), level.getSeaLevel(), pos.getY() >= level.getSeaLevel() && waterNear(level, pos));
+        if (MineWater.belowWaterTable(pos.getY(), level.getSeaLevel(), pos.getY() >= level.getSeaLevel() && waterNear(level, pos))) return true;
+        return MineWater.inAquifer(pos.getY(), level.getSeaLevel(), touchesAquifer(level, pos));
+    }
+
+    /** 含水层、隔水层的岩石（docs/019 排水：含水层判定）。 */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> AQUIFER = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "aquifer"));
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> AQUITARD = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "aquitard"));
+
+    private static boolean touchesAquifer(ServerLevel level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            BlockPos beside = pos.relative(direction);
+            if (level.isLoaded(beside) && level.getBlockState(beside).is(AQUIFER)) return true;
+        }
+        return false;
     }
 
     private static boolean waterNear(ServerLevel level, BlockPos pos) {
@@ -109,14 +124,16 @@ public final class MineDrainage {
     }
 
     /** 这一格暴露的含水岩面数；格子被填实了返回 -1。 */
-    private static int rockFaces(ServerLevel level, BlockPos pos) {
+    private static double rockFaces(ServerLevel level, BlockPos pos) {
         if (!open(level, pos, level.getBlockState(pos))) return -1;
-        int faces = 0;
+        double faces = 0;
         for (Direction direction : Direction.values()) {
             BlockPos beside = pos.relative(direction);
             if (!level.isLoaded(beside)) continue;
             BlockState side = level.getBlockState(beside);
-            if (RockBreak.isNaturalRock(side) || side.is(MineWorksModule.FIREDAMP_SOURCE)) faces++;
+            if (side.is(AQUIFER)) faces += MineWater.AQUIFER_FACTOR;
+            else if (side.is(AQUITARD)) faces += MineWater.AQUITARD_FACTOR;
+            else if (RockBreak.isNaturalRock(side) || side.is(MineWorksModule.FIREDAMP_SOURCE)) faces++;
         }
         return faces;
     }
@@ -131,7 +148,7 @@ public final class MineDrainage {
             long key = iterator.nextLong();
             BlockPos pos = BlockPos.of(key);
             if (!pos.closerThan(center, PLAYER_RANGE) || !level.isLoaded(pos)) continue;
-            int faces = rockFaces(level, pos);
+            double faces = rockFaces(level, pos);
             if (faces < 0) {
                 if (filled == null) filled = new LongArrayList();
                 filled.add(key);

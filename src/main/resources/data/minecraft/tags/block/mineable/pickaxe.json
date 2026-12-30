@@ -181,6 +181,12 @@
     "trtr:ashlar",
     "trtr:stone_slab_road",
     "trtr:well",
-    "trtr:steel_support"
+    "trtr:steel_support",
+    "trtr:carbide_lamp",
+    "trtr:air_compressor",
+    "trtr:air_receiver",
+    "trtr:piston_pump",
+    "trtr:brine_well",
+    "trtr:frasch_well"
   ]
 }

@@ -58,6 +58,8 @@ public final class RockBreakModule {
     public static final TagKey<Block> ROOF_WEAK = blockTag("roof/weak");
     /** 钢钎。钢还没有，暂时为空。 */
     public static final TagKey<Item> ROCK_DRILLS = itemTag("rock_drills");
+    /** 风钻：要压缩空气（井巷模块的储气罐），20/秒。 */
+    public static final TagKey<Item> PNEUMATIC_DRILLS = itemTag("pneumatic_drills");
     /** 铁楔与羽楔：打进空炮眼里。 */
     public static final TagKey<Item> IRON_WEDGES = itemTag("iron_wedges");
     /** 涂在木支护上防腐的东西（煤焦油、沥青）。 */

@@ -40,7 +40,8 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class RockBreakEvents {
     private static final int HAMMER_COOLDOWN = 10;
-    private static final int DRILL_COOLDOWN = 4;
+    /** 手打钢钎一秒一锤（4/击）；风钻不靠冷却，按住右键每 4 刻一击（20/秒）。 */
+    private static final int DRILL_COOLDOWN = 20;
     private static final int CRACK_REFRESH_TICKS = 100;
 
     /** 损伤越高挖得越快：速度再乘 1 + D ÷ 50。客户端用同步过来的损伤值，两边一致。 */
@@ -77,7 +78,8 @@ public final class RockBreakEvents {
         boolean wedge = stack.is(RockBreakModule.WOODEN_WEDGE.get()) && RockBreak.isLayered(state);
         boolean bottle = isWaterBottle(stack);
         boolean drill = RockBreakModule.isDrill(stack);
-        if (!hammer && !wedge && !bottle && !drill) return;
+        boolean pneumatic = stack.is(RockBreakModule.PNEUMATIC_DRILLS);
+        if (!hammer && !wedge && !bottle && !drill && !pneumatic) return;
         if (!player.getAbilities().mayBuild || !level.mayInteract(player, pos)) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(level.isClientSide()));
@@ -105,6 +107,20 @@ public final class RockBreakEvents {
                 player.setItemInHand(event.getHand(), ItemUtils.createFilledResult(stack, player, new ItemStack(Items.GLASS_BOTTLE)));
                 server.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.8F, 1.0F);
             }
+        } else if (pneumatic) {
+            // 风钻：20/秒，每击耗压缩空气；不潜行打炮眼（一秒一个），潜行直接破岩
+            if (!RockBreak.drawAir(server, player, RockDamage.PNEUMATIC_AIR_PER_STRIKE)) {
+                player.displayClientMessage(Component.translatable("message.trtr.pneumatic_no_air"), true);
+                return;
+            }
+            if (player.isSecondaryUseActive()) {
+                RockBreak.damage(server, pos, RockDamage.PNEUMATIC_STRIKE, RockBreak.Cause.PNEUMATIC);
+            } else {
+                RockBreak.drillStrike(server, pos, face, RockDamage.DRILL_HOLE_STRIKES / RockDamage.PNEUMATIC_HOLE_STRIKES);
+            }
+            chips(server, pos, state);
+            server.playSound(null, pos, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, 0.4F, 1.8F);
+            if (stack.isDamageableItem()) stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
         } else {
             if (player.getCooldowns().isOnCooldown(stack.getItem())) return;
             if (stack.is(RockBreakModule.CREATIVE_ROCK_DRILL.get())) {
@@ -117,7 +133,7 @@ public final class RockBreakEvents {
             }
             chips(server, pos, state);
             if (stack.isDamageableItem()) stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
-            player.getCooldowns().addCooldown(stack.getItem(), DRILL_COOLDOWN);
+            player.getCooldowns().addCooldown(stack.getItem(), stack.is(RockBreakModule.CREATIVE_ROCK_DRILL.get()) ? 4 : DRILL_COOLDOWN);
         }
     }
 

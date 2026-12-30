@@ -169,6 +169,7 @@ lang({
     'block.trtr.steel_support': ('钢支架', 'Steel Support'),
     'item.trtr.plug_and_feathers': ('铁楔与羽楔', 'Plug and Feathers'),
     'item.trtr.drill_steel': ('钢钎', 'Drill Steel'),
+    'tooltip.trtr.timber_tarred': ('涂过焦油，不腐', 'Tarred: will not rot'),
     'item.trtr.wooden_wedge': ('木楔', 'Wooden Wedge'),
     'item.trtr.black_powder': ('黑火药', 'Black Powder'),
     'item.trtr.fuse': ('引线', 'Fuse'),

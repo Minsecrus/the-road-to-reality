@@ -15,6 +15,9 @@
     "minecraft:smoker",
     "trtr:oil_lamp",
     "trtr:tallow_candle",
-    "#trtr:open_flames/large"
+    "#trtr:open_flames/large",
+    "trtr:carbide_lamp",
+    "trtr:dim_torch",
+    "trtr:dim_wall_torch"
   ]
 }

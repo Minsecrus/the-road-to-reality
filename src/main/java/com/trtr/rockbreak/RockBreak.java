@@ -246,10 +246,30 @@ public final class RockBreak {
         return true;
     }
 
+    /** 压缩空气的来源（井巷模块的储气罐）：给这个玩家的风钻供 mol 的气，供不上返回 false。 */
+    public interface AirSupply {
+        boolean draw(ServerLevel level, net.minecraft.world.entity.player.Player player, double mol);
+    }
+
+    private static volatile AirSupply airSupply = (level, player, mol) -> false;
+
+    public static void setAirSupply(AirSupply supply) {
+        airSupply = java.util.Objects.requireNonNull(supply);
+    }
+
+    static boolean drawAir(ServerLevel level, net.minecraft.world.entity.player.Player player, double mol) {
+        return player.isCreative() || airSupply.draw(level, player, mol);
+    }
+
     /** 钢钎在同一方块上再打一下；打满 20 下成炮眼。返回是否打成。 */
     public static boolean drillStrike(ServerLevel level, BlockPos pos, Direction face) {
+        return drillStrike(level, pos, face, 1);
+    }
+
+    /** 同上，一击顶 strikes 下（风钻）。 */
+    public static boolean drillStrike(ServerLevel level, BlockPos pos, Direction face, int strikes) {
         RockData.Cell cell = data(level, pos).getOrCreate(pos.asLong());
-        cell.drill++;
+        cell.drill += strikes;
         dirty(level, pos, false);
         return cell.drill >= RockDamage.DRILL_HOLE_STRIKES && makeDrillHole(level, pos, face);
     }
