@@ -267,7 +267,7 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 | 有宝箱的结构 | 原版产出不动；全局战利品修改器 `trtr:relic_loot` 按结构另添 `trtr:chests/<名>` 里的几件 | 游戏 |
 | 要塞、远古城市、试炼密室、下界、末地、废弃传送门 | 宝箱、陶罐、发射器、刷怪笼奖励、考古都照原版。全局战利品修改器 `trtr:banned_loot` 只管其余的非方块战利品表（生物掉落、钓鱼、以物易物），剔除禁入标签里的物品 | 游戏 |
 
-陶片、赭石、石珠是本模块新登记的物品（暂无用途，贴图见 `scripts/texture_requests/civ.md`）。
+陶片、赭石、石珠是本模块新登记的物品：陶片、石珠卖给行商；赭石磨成红色染料，也能鞣生皮。
 
 禁入标签（`data/trtr/tags/item/banned_loot/`）：
 
@@ -296,7 +296,7 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 
 ### 游戏规则（七）
 
-本模块登记 `trtrSettlers`（开）、`trtrPollution`（开）、`trtrChronicPoison`（开）、`trtrTorchBurnout`（关）、`trtrVanillaStructures`（关）、`trtrCivTeamScope`（关）。前四个只是登记，供各自的系统读取，本模块里没有行为。
+本模块登记 `trtrSettlers`（开）、`trtrPollution`（开）、`trtrChronicPoison`（开）、`trtrTorchBurnout`（关）、`trtrVanillaStructures`（关）、`trtrCivTeamScope`（关）。前四个由各自的系统读取，本模块里没有行为。
 
 `trtrVanillaStructures` 开启后**立即生效**的：战利品过滤、遗物、怪物装备掉落、生物生成拦截、矿井铁轨（只对此后新生成的区块、新出现的生物）。**规则管不到**的：六个结构集和女巫的生成表在世界加载时就定了，要恢复需停用数据包（`/datapack disable "mod/trtr:datapacks/wild_world"` 后重启，或建世界时在数据包界面移除），且只影响此后新生成的区块。配方禁用清单不受这条规则影响。
 
@@ -313,9 +313,6 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 
 ### 没有做的
 
-- 三、四、五全部（移民、职业、配料单、经济、行商、聚落设施）。
-- 等级 4～8 的触发：对应的工艺还不存在。
-- 遗物里的亚麻、豆、葫芦、水稻种子：这些作物还没有，现在只有原版种子。
 - 矿井去铁轨没有在真实生成的矿井里验证，只测了去铁轨函数本身和箱子矿车的拦截。
 
 ### 移民与经济（settlers 模块）
@@ -451,6 +448,6 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 - 集市：居民仍只"买"衣物和陶器；玩家之间的**挂单**做了（拿着货潜行右键摊位挂单，别的玩家潜行空手右键买走；单子和押的货跟聚落一起存盘；挂出后还不能撤单）。
 - 安全按围合判定：从床位沿地面洪泛，被墙、栅栏、门挡住、走不出聚落半径才算围住（上限 400 格，大院子不罚）；水井不看水质。
 - 不受影响的危害：酸液溅射、氢氟酸（这两处只认 `Player`）、瓦斯爆炸对玩家的额外伤害（爆炸本身照伤）。工人取出的热工件放在身上不烫他（视为用钳子夹着）。
-- 行商不卖牲畜；钨矿、镍矿不存在。原版物品只给常见的原料写了种子，没有遍历。
+- 行商不卖牲畜。原版物品只给常见的原料写了种子，没有遍历。
 - 原料的种子价值除参考表里的几行外都是同量级的估计。
 - 聚落所在区块没加载时不结算，重新加载后不补算（原有）。
