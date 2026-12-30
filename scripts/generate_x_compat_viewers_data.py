@@ -237,7 +237,7 @@ for key, zh, en in [
     ('lime_kiln', '石灰窑', 'lime kiln'), ('glass_furnace', '玻璃窑', 'glass furnace'),
     ('slaking_pit', '消化坑', 'slaking pit'), ('mortar', '砂浆', 'mortar'),
     ('roast_heap', '焙烧堆', 'roast heap'), ('vessel', '容器里的溶液', 'solution in a vessel'),
-    ('none', '尚无设备', 'no device yet'),
+    ('mine', '有瓦斯的巷道', 'a gassy heading'), ('waste_heap', '露天的废渣堆', 'an open waste heap'),
 ]:
     T[f'compat.trtr.site.{key}'] = (zh, en)
 

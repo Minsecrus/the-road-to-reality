@@ -1,0 +1,16 @@
+{
+  "name": "trtr-wiki",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "data": "python ../scripts/export_wiki.py",
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview"
+  },
+  "devDependencies": {
+    "playwright-core": "1.57.0",
+    "vitepress": "1.6.4",
+    "vue": "3.5.26"
+  }
+}

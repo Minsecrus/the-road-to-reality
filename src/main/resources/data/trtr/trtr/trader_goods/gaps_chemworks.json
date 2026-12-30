@@ -1,0 +1,16 @@
+{
+  "goods": [
+    {
+      "item": "trtr:vanadium_catalyst",
+      "min_level": 7,
+      "count": 2,
+      "freight": 1.5
+    },
+    {
+      "item": "trtr:crude_ammonia_liquor",
+      "min_level": 6,
+      "count": 8,
+      "freight": 2.0
+    }
+  ]
+}

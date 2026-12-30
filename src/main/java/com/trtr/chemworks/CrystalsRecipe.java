@@ -21,7 +21,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
 /**
- * 一包晶体整理成成品物品：按主要成分折件数（硝石、芒硝、纯碱、烧碱、硫酸铵、过磷酸钙、硫化钙废渣）。
+ * 一包晶体整理成成品物品：按主要成分折件数（硝石、明矾、芒硝、纯碱、烧碱、硫酸铵、过磷酸钙、硫化钙废渣）。
  * 不够一件或者成分太杂就配不出来；多出的零头在整理时损失。
  */
 public class CrystalsRecipe extends CustomRecipe {
@@ -33,6 +33,7 @@ public class CrystalsRecipe extends CustomRecipe {
             new Mapping(() -> ChemWorksSubstances.MONOCALCIUM_PHOSPHATE, 1, 0.2, () -> LifeModule.SUPERPHOSPHATE.get()),
             new Mapping(() -> ChemWorksSubstances.CALCIUM_SULFIDE, 2, 0.5, () -> EnvironmentModule.SULFIDE_WASTE.get()),
             new Mapping(() -> FluidSubstances.POTASSIUM_NITRATE, 1, 0.8, () -> ChemWorksModule.SALTPETER.get()),
+            new Mapping(() -> FluidSubstances.ALUM, 1, 0.8, () -> LifeModule.ALUM.get()),
             new Mapping(() -> FluidSubstances.SODIUM_SULFATE, 2, 0.6, () -> ChemWorksModule.SALT_CAKE.get()),
             new Mapping(() -> FluidSubstances.SODIUM_CARBONATE, 1, 0.6, () -> ChemWorksModule.SODA_ASH.get()),
             new Mapping(() -> FluidSubstances.SODIUM_HYDROXIDE, 2, 0.6, () -> ChemWorksModule.CAUSTIC_SODA.get()),

@@ -397,7 +397,7 @@ for name, texts in REACTIONS.items():
 
 T.update({
  'item.trtr.sample_bars': ('样品条', 'Sample Bars'), 'item.trtr.touchstone': ('试金石', 'Touchstone'),
- 'item.trtr.blowpipe_kit': ('吹管', 'Blowpipe Kit'), 'item.trtr.flame_test_wire': ('焰色丝', 'Flame-Test Wire'),
+ 'item.trtr.blowpipe_kit': ('验矿吹管', 'Blowpipe Kit'), 'item.trtr.flame_test_wire': ('焰色丝', 'Flame-Test Wire'),
  'item.trtr.fire_colour_card': ('火色卡', 'Fire-Colour Card'), 'item.trtr.pyrometric_cone': ('测温锥', 'Pyrometric Cone'),
  'item.trtr.balance': ('天平', 'Balance'), 'item.trtr.hydrometer': ('比重计', 'Hydrometer'),
  'item.trtr.litmus_paper': ('石蕊试纸', 'Litmus Paper'), 'item.trtr.mercury_thermometer': ('水银温度计', 'Mercury Thermometer'),

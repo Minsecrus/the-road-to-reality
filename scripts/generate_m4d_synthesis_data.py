@@ -101,7 +101,7 @@ NAMES = {
     'item.trtr.shift_catalyst': ('变换催化剂', 'Shift Catalyst'),
     'item.trtr.raw_iron_catalyst': ('铁触媒生料', 'Raw Iron Catalyst'),
     'item.trtr.iron_catalyst': ('铁触媒', 'Iron Catalyst'),
-    'item.trtr.platinum_gauze': ('铂网', 'Platinum Gauze'),
+    'item.trtr.platinum_gauze': ('氨氧化铂网', 'Ammonia-Burner Gauze'),
     'item.trtr.soft_iron_liner': ('软铁内衬', 'Soft Iron Liner'),
     'item.trtr.green_anode': ('生阳极块', 'Green Anode'),
     'item.trtr.carbon_anode': ('碳阳极块', 'Carbon Anode'),

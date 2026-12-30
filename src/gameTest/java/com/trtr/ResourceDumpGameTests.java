@@ -20,6 +20,7 @@ public class ResourceDumpGameTests {
     public static void registryDumpIsWritten(GameTestHelper helper) {
         try {
             RegistryDump.write(helper.getLevel().getServer(), FMLPaths.GAMEDIR.get());
+            com.trtr.check.WikiDump.write(helper.getLevel().getServer(), FMLPaths.GAMEDIR.get()); // scripts/export_wiki.py
         } catch (IOException error) {
             helper.fail("could not write the registry dump: " + error);
         }

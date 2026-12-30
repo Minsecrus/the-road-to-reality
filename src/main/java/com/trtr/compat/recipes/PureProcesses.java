@@ -431,10 +431,9 @@ public final class PureProcesses {
                 // 按 id 比：两个模块各自定义的同名反应（lime_slaking）算同一条。
                 if (registered(list, reaction.id())) where.add(Arg.tr("compat.trtr.site." + site));
             });
-            if (where.isEmpty()) {
-                where.add(Arg.tr("compat.trtr.site.none"));
-            }
-            entry.cond("reaction_site", new Arg.Join(where, "compat.trtr.separator"));
+            for (String place : ReactionDevices.of(reaction.id())) where.add(Arg.tr(place));
+            // 脚本加的、没有登记到哪张反应表的反应：不写发生地。
+            if (!where.isEmpty()) entry.cond("reaction_site", new Arg.Join(where, "compat.trtr.separator"));
             entries.add(entry.build());
         }
         return entries;

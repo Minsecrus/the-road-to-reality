@@ -570,7 +570,7 @@ t = {
  'block.trtr.stamp_mill': ('捣矿机', 'Stamp Mill'), 'block.trtr.millstone': ('磨盘', 'Millstone'),
  'block.trtr.saw': ('水力锯', 'Sawmill'), 'block.trtr.chain_pump': ('链泵', 'Chain Pump'),
  'block.trtr.winch': ('提升机', 'Winch'), 'block.trtr.woodworking_bench': ('木工台', 'Woodworking Bench'),
- 'block.trtr.barrel': ('大木桶', 'Large Barrel'),
+ 'block.trtr.barrel': ('储物木桶', 'Storage Barrel'),
  'message.trtr.network_status': ('供给 %s W · 需求 %s W · 转速 %s%% · %s 个部件',
                                  'Supply %s W · demand %s W · speed %s%% · %s parts'),
  'message.trtr.network_too_large': ('这个传动网络已经有 %s 个部件，接不上了', 'This drive train already has %s parts; it cannot take more'),

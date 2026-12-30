@@ -68,7 +68,7 @@ tag('block', 'mineable/pickaxe', ['trtr:bloomery_tap_hole', 'trtr:bloomery_tuyer
 
 # ---- translations
 t = {
- 'block.trtr.bloomery_tap_hole': ('出渣口', 'Bloomery Tap Hole'),
+ 'block.trtr.bloomery_tap_hole': ('块炼炉出渣口', 'Bloomery Tap Hole'),
  'block.trtr.bloomery_tuyere': ('风口砖', 'Bloomery Tuyere'),
  'block.trtr.bloomery_door': ('炉门砖', 'Bloomery Door Brick'),
  'item.trtr.roasted_iron_ore': ('焙烧铁矿', 'Roasted Iron Ore'),

@@ -25,3 +25,10 @@ __pycache__/
 .claude/
 build_*.log
 client_check_run*.log
+
+# player wiki: exported from the game (scripts/export_wiki.py; the pictures contain vanilla textures), and build output
+wiki/node_modules/
+wiki/.vitepress/cache/
+wiki/.vitepress/dist/
+wiki/.vitepress/data/
+wiki/public/i/

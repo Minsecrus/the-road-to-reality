@@ -170,7 +170,7 @@ t = {
  'tooltip.trtr.brass_fitting': ('阀芯、轴瓦、管接头：阀门和仪表用', 'Valve plugs, bearings and unions: for valves and gauges'),
  'item.trtr.sulfur': ('硫磺', 'Sulfur'), 'item.trtr.green_vitriol': ('绿矾', 'Green Vitriol'),
  'item.trtr.cementation_crucible': ('渗锌坩埚', 'Cementation Crucible'),
- 'block.trtr.lead_pan': ('铅锅', 'Lead Pan'), 'block.trtr.cupellation_hearth': ('灰吹炉', 'Cupellation Hearth'),
+ 'block.trtr.lead_pan': ('熔铅锅', 'Lead Pan'), 'block.trtr.cupellation_hearth': ('灰吹炉', 'Cupellation Hearth'),
  'block.trtr.zinc_retort': ('下行蒸馏罐', 'Descending Retort'), 'block.trtr.weathering_bed': ('风化床', 'Weathering Bed'),
 
  'tooltip.trtr.lead_ingot': ('软而重。打铅板、铅管，配焊料', 'Soft and heavy. For sheet, pipe and solder'),

@@ -377,7 +377,7 @@ for recipe, ingredient in [('nitre_bed', 'manure'), ('bell_jar', 'glass_flask'),
     unlock(recipe, ingredient)
 
 lang({
- 'item.trtr.nitre_dirt': ('硝土', 'Nitre Dirt'),
+ 'item.trtr.nitre_dirt': ('硝田土', 'Nitre Dirt'),
  'item.trtr.saltpeter': ('硝石', 'Saltpetre'),
  'item.trtr.salt_cake': ('芒硝', 'Salt Cake'),
  'item.trtr.black_ash_charge': ('黑灰料', 'Black Ash Charge'),
@@ -385,7 +385,7 @@ lang({
  'item.trtr.soda_ash': ('纯碱', 'Soda Ash'),
  'item.trtr.caustic_soda': ('烧碱', 'Caustic Soda'),
  'item.trtr.bleaching_powder': ('漂白粉', 'Bleaching Powder'),
- 'item.trtr.platinum_net': ('铂网', 'Platinum Gauze'),
+ 'item.trtr.platinum_net': ('接触法铂网', 'Contact-Process Platinum Net'),
  'item.trtr.vanadium_catalyst': ('钒触媒', 'Vanadium Catalyst'),
  'item.trtr.crude_ammonia_liquor': ('粗氨水', 'Crude Ammonia Liquor'),
  'block.trtr.nitre_bed': ('硝田', 'Nitre Bed'),
@@ -397,7 +397,7 @@ lang({
  'block.trtr.contact_converter': ('转化器', 'Contact Converter'),
  'block.trtr.carbonating_tower': ('碳化塔', 'Carbonating Tower'),
  'block.trtr.bleach_chamber': ('漂白粉室', 'Bleach Chamber'),
- 'block.trtr.lead_evaporating_pan': ('铅锅', 'Lead Pan'),
+ 'block.trtr.lead_evaporating_pan': ('铅蒸发锅', 'Lead Evaporating Pan'),
  'substance.trtr.nitric_oxide': ('一氧化氮', 'Nitric oxide'),
  'substance.trtr.nitrogen_dioxide': ('二氧化氮', 'Nitrogen dioxide'),
  'substance.trtr.sodium_bisulfate': ('硫酸氢钠', 'Sodium bisulfate'),
@@ -459,8 +459,8 @@ lang({
  'tooltip.trtr.caustic_soda': ('纯碱加石灰苛化、蒸干而成', 'Boiled down from causticised soda'),
  'tooltip.trtr.bleaching_powder': ('漂白、消毒净水', 'Bleaching and disinfecting'),
  'tooltip.trtr.platinum_net': ('接触法催化剂；砷让它不可逆地失活', 'Contact catalyst; arsenic kills it for good'),
- 'tooltip.trtr.vanadium_catalyst': ('耐砷，活性七成', 'Shrugs off arsenic at 70% activity'),
- 'tooltip.trtr.crude_ammonia_liquor': ('副产焦炉的氨水（暂为替身物品）', 'Coke-oven liquor (stand-in item for now)'),
+ 'tooltip.trtr.vanadium_catalyst': ('行商带来的。耐砷，活性七成', 'Brought by traders. Shrugs off arsenic at 70% activity'),
+ 'tooltip.trtr.crude_ammonia_liquor': ('行商带来的焦化厂氨水，索尔维法起步用的氨', 'Coke-works liquor brought by traders: the ammonia to start a Solvay plant with'),
  'tooltip.trtr.nitre_bed': ('2 粪、1 石灰、1 草木灰，沤 3 个游戏日', 'Two manure, one lime, one ash; three game days'),
  'tooltip.trtr.bell_jar': ('架在盛水的容器上，装硫和硝石，火把点燃', 'Set it over a vessel of water, charge sulfur and nitre, light it'),
  'tooltip.trtr.sulfur_burner': ('烧硫磺或焙烧黄铁矿，炉气沿气管走；黄铁矿的烟带砷',
@@ -479,5 +479,11 @@ from trtr_gen import tinted_item_model  # noqa: E402
 
 for name in ['cement_clinker', 'platinum_net']:
     tinted_item_model(name)
+
+# No vanadium ore exists and the coke oven's liquor is a liquid: traders bring both as goods.
+write('data/trtr/trtr/economy/gaps_chemworks.json', {'values': {'trtr:vanadium_catalyst': {'0': 20.0}, 'trtr:crude_ammonia_liquor': {'0': 1.0}}})
+write('data/trtr/trtr/trader_goods/gaps_chemworks.json', {'goods': [
+    {'item': 'trtr:vanadium_catalyst', 'min_level': 7, 'count': 2, 'freight': 1.5},
+    {'item': 'trtr:crude_ammonia_liquor', 'min_level': 6, 'count': 8, 'freight': 2.0}]})
 
 print('Chemworks data generated.')
