@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/stock_rod",
+    "wrought_iron": "trtr:block/fire/wrought_iron",
+    "fittings": "trtr:block/fire/fittings",
+    "trim": "trtr:block/fire/trim",
+    "steel_bright": "trtr:block/fire/steel_bright",
+    "stock_rod": "trtr:block/stock_rod"
+  },
+  "elements": [
+    {"from": [3.5, 3.5, 0], "to": [12.5, 12.5, 0.75], "faces": {"north": {"texture": "#wrought_iron", "cullface": "north"}, "south": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron"}, "west": {"texture": "#wrought_iron"}, "up": {"texture": "#wrought_iron"}, "down": {"texture": "#wrought_iron"}}},
+    {"from": [4, 4, 0.75], "to": [5, 5, 1.25], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "down": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}},
+    {"from": [11, 4, 0.75], "to": [12, 5, 1.25], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "down": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}},
+    {"from": [4, 11, 0.75], "to": [5, 12, 1.25], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "down": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}},
+    {"from": [11, 11, 0.75], "to": [12, 12, 1.25], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "down": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}},
+    {"from": [7.337, 6.4, 0.75], "to": [8.663, 9.6, 2], "faces": {"south": {"texture": "#trim", "uv": [12, 0, 13.325, 3.2]}, "up": {"texture": "#trim", "uv": [12, 0, 13.325, 1.25]}, "down": {"texture": "#trim", "uv": [12, 0, 13.325, 1.25]}}},
+    {"from": [6.4, 7.337, 0.77], "to": [9.6, 8.663, 1.98], "faces": {"south": {"texture": "#trim", "uv": [12, 0, 15.2, 1.325]}, "east": {"texture": "#trim", "uv": [12, 0, 13.21, 1.325]}, "west": {"texture": "#trim", "uv": [12, 0, 13.21, 1.325]}}},
+    {"from": [7.337, 6.4, 0.79], "to": [8.663, 9.6, 1.96], "rotation": {"origin": [8, 8, 1.375], "axis": "z", "angle": 45}, "faces": {"south": {"texture": "#trim", "uv": [12, 0, 13.325, 3.2]}, "up": {"texture": "#trim", "uv": [12, 0, 13.325, 1.17]}, "down": {"texture": "#trim", "uv": [12, 0, 13.325, 1.17]}}},
+    {"from": [6.4, 7.337, 0.81], "to": [9.6, 8.663, 1.94], "rotation": {"origin": [8, 8, 1.375], "axis": "z", "angle": 45}, "faces": {"south": {"texture": "#trim", "uv": [12, 0, 15.2, 1.325]}, "east": {"texture": "#trim", "uv": [12, 0, 13.13, 1.325]}, "west": {"texture": "#trim", "uv": [12, 0, 13.13, 1.325]}}},
+    {"from": [7.5, 7.5, 2], "to": [8.5, 8.5, 5.8], "faces": {"north": {"texture": "#steel_bright"}, "south": {"texture": "#steel_bright"}, "east": {"texture": "#steel_bright"}, "west": {"texture": "#steel_bright"}, "up": {"texture": "#steel_bright"}, "down": {"texture": "#steel_bright"}}},
+    {"from": [10, 6.5, 0.75], "to": [10.75, 9.5, 6], "faces": {"north": {"texture": "#stock_rod"}, "south": {"texture": "#stock_rod"}, "east": {"texture": "#stock_rod"}, "west": {"texture": "#stock_rod", "uv": [5, 3, 11, 13], "rotation": 90}, "up": {"texture": "#stock_rod"}, "down": {"texture": "#stock_rod"}}},
+    {"from": [6.75, 7, 5.2], "to": [9.9, 9, 5.82], "faces": {"north": {"texture": "#trim", "uv": [12, 0, 15.15, 2]}, "south": {"texture": "#trim", "uv": [12, 0, 15.15, 2]}, "east": {"texture": "#trim", "uv": [12, 0, 12.6, 2]}, "west": {"texture": "#trim", "uv": [12, 0, 12.6, 2]}, "up": {"texture": "#trim", "uv": [12, 0, 15.15, 0.6]}, "down": {"texture": "#trim", "uv": [12, 0, 15.15, 0.6]}}}
+  ]
+}

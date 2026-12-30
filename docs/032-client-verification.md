@@ -219,7 +219,7 @@ pwsh scripts/run_client_check.ps1            # 约 80 秒，默认超时 600 秒
 
 - 敞口容器的液面：清水蓝、卤水青灰、酸黄绿、碱褐，两档高度；空容器没有液面（`fluid_3.png`、`fluid_5.png`）。
 - 鞣池的四种液和泡着的皮（`life_9.png`）；陶釜的水、料、蒸屉；粪槽、池、坑、床、锅的三档。
-- 导线和母线只朝连着的面伸臂（`electric_7.png`）；管道按连接拼（`fluid_7.png`）。
+- 导线和母线只朝连着的面伸臂（`electric_8.png`）；管道按连接拼（`fluid_7.png`）。
 - 转动件 `running=true` 的糊模型与静止模型并排（`power_1.png`、`power_3.png`）。
 - 物品表里碎矿、精矿、炉渣、粗铜等按“平常的颜色”显示（创造栏里的样品没有成分）；有成分的在游戏里按成分染色（`core_items_1.png`）。
 
@@ -277,10 +277,10 @@ pwsh scripts/run_client_check.ps1            # 约 80 秒，默认超时 600 秒
 | `power_5.png`、`power_7.png`、`dressing_2.png` | 水力风箱；捣矿机、锻锤；颚式破碎机的静止与运转 |
 | `dressing_1.png`、`mineworks_1.png`、`rockbreak_1.png` | 球磨机、圆池、碾磨机；风门、鸟笼、风扇；炮眼、拱、碎石堆 |
 | `ironworks_1.png`、`ironworks_11.png`、`ironworks_12.png` | 纽科门机；鼓风机、刨床；轧机的静止与运转 |
-| `ironworks_6.png`、`ironworks_10.png` | 复式机的静止与运转、锅炉水位表；出铁口点燃 |
+| `ironworks_6.png`、`ironworks_10.png` | 复式机、带式输送机的静止与运转；锅炉水位表、出铁口点燃 |
 | `ironworks_items_1.png`、`bloomery_items_1.png` | 煤沥青、调速器、给水泵、洗煤、矸石；焙烧铁矿、生铁 |
-| `latechem_1.png` | 迪肯炉四个朝向：装没装氯化铜、床热没热 |
-| `electric_2.png`、`electric_5.png`、`electric_7.png`、`electric_items_1.png` | 弧光灯、母线；熔断器与电解槽；导线按连接；电气物品 |
+| `latechem_1.png`、`fluid_4.png` | 液态空气分馏机的静止与结霜、迪肯炉的装料与冷热；给料机的推杆 |
+| `electric_2.png`、`electric_3.png`、`electric_6.png`、`electric_8.png`、`electric_items_1.png` | 弧光灯、母线；接触器的分合与电流继电器；熔断器与电解槽；导线按连接；电气物品 |
 | `synthesis_2.png`、`synthesis_items_1.png` | 压缩机的静止与运转、煤气发生炉；合成物品（铂网已接活性染色） |
 | `geology_1.png`、`settler_entity_1.png` | 矿石品位；居民 |
 | `settler_2.png`、`settler_items_1.png` | 医馆牌、系船柱、夯土路、矿旗、采石旗、路线旗；移民模块的物品 |

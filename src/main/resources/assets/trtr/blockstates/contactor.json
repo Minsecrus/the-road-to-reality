@@ -1,7 +1,34 @@
 {
   "variants": {
-    "": {
+    "facing=north,open=false": {
       "model": "trtr:block/contactor"
+    },
+    "facing=east,open=false": {
+      "model": "trtr:block/contactor",
+      "y": 90
+    },
+    "facing=south,open=false": {
+      "model": "trtr:block/contactor",
+      "y": 180
+    },
+    "facing=west,open=false": {
+      "model": "trtr:block/contactor",
+      "y": 270
+    },
+    "facing=north,open=true": {
+      "model": "trtr:block/contactor_open"
+    },
+    "facing=east,open=true": {
+      "model": "trtr:block/contactor_open",
+      "y": 90
+    },
+    "facing=south,open=true": {
+      "model": "trtr:block/contactor_open",
+      "y": 180
+    },
+    "facing=west,open=true": {
+      "model": "trtr:block/contactor_open",
+      "y": 270
     }
   }
 }
