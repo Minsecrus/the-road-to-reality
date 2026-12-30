@@ -87,9 +87,14 @@ public class PuddlingFurnaceBlockEntity extends MultiblockCoreBlockEntity implem
     }
 
     /** 装一锭生铁；开始搅了或装满了返回 false。 */
+    /** 此刻收不收这一份生铁（漏斗先问再给）。 */
+    public boolean wouldCharge(Mixture pig) {
+        return structureValid() && stirred <= 0
+                && Steelmaking.ironMol(bath) + IronProperties.ironMol(pig) <= Steelmaking.PUDDLE_INGOTS * Steelmaking.INGOT_FE_MOL + 1e-6;
+    }
+
     public boolean charge(Mixture pig) {
-        if (!structureValid() || stirred > 0
-                || Steelmaking.ironMol(bath) + IronProperties.ironMol(pig) > Steelmaking.PUDDLE_INGOTS * Steelmaking.INGOT_FE_MOL + 1e-6) {
+        if (!wouldCharge(pig)) {
             return false;
         }
         bath = bath.plusAll(pig);

@@ -113,6 +113,24 @@ public class KilnBlockEntity extends ThermalBlockEntity {
         return taken;
     }
 
+    /** 此刻装不装得下这一件（漏斗先问再给）。 */
+    public boolean hasRoomFor(ItemStack stack) {
+        int limit = Math.min(SLOT_LIMIT, stack.getMaxStackSize());
+        return KilnRecipes.accepts(stack) && items.stream().anyMatch(present -> present.isEmpty()
+                || present.getCount() < limit && ItemStack.isSameItemSameComponents(present, stack));
+    }
+
+    /** 从一格里取走至多 max 件（漏斗用）。 */
+    public ItemStack takeOut(int slot, int max) {
+        ItemStack taken = items.get(slot).split(max);
+        if (items.get(slot).isEmpty()) {
+            items.set(slot, ItemStack.EMPTY);
+            soak[slot] = 0;
+        }
+        setChanged();
+        return taken;
+    }
+
     public ItemStack getItem(int slot) {
         return items.get(slot);
     }

@@ -12,10 +12,10 @@ import net.neoforged.neoforge.items.IItemHandler;
 public final class ItemPort implements IItemHandler {
     /** 设备一侧的两件事。 */
     public interface Device {
-        /** 投一件料。simulate 时只回答收不收，不改状态。 */
+        /** 投一件料。simulate 时回答此刻装不装得下，不改状态；答应了就必须真的收（漏斗不看第二次的返回值）。 */
         boolean insertItem(ItemStack one, boolean simulate);
 
-        /** 取成品，至多 max 件。simulate 时只回答有什么，不改状态。没有成品返回空。 */
+        /** 取成品，绝不多过 max 件（漏斗只记一件，多给的就没了）。simulate 时只回答有什么，不改状态。没有成品返回空。 */
         default ItemStack extractItem(int max, boolean simulate) {
             return ItemStack.EMPTY;
         }
