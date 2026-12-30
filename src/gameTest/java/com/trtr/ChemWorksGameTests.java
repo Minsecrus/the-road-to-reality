@@ -255,8 +255,11 @@ public class ChemWorksGameTests {
 
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    for (int x = 2; x <= 6; x++) helper.assertBlockNotPresent(plain, new BlockPos(x, 3, 5));
+                    // Plain concrete may corbel one diagonal step off each pier (docs/034 arches); the flat middle falls.
+                    for (int x = 3; x <= 5; x++) helper.assertBlockNotPresent(plain, new BlockPos(x, 3, 5));
                     helper.assertBlockPresent(plain, new BlockPos(1, 3, 5));
+                    helper.assertBlockPresent(plain, new BlockPos(2, 3, 5));
+                    helper.assertBlockPresent(plain, new BlockPos(6, 3, 5));
                     helper.assertBlockPresent(plain, new BlockPos(7, 3, 5));
                     for (int x = 1; x <= 7; x++) helper.assertBlockPresent(reinforced, new BlockPos(x, 3, 2));
                     helper.setBlock(new BlockPos(7, 2, 2), Blocks.AIR); // knock out one pier

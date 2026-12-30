@@ -33,16 +33,18 @@ shaped('deacon_reactor', ['RRR', 'RGR', 'RIR'], {'R': 'refractory_brick', 'G': '
 unlock('deacon_reactor', 'gas_pipe')
 
 # ---- Air liquefier: compression and throttling; oxygen out the front, nitrogen out the back (docs/014 M4e)
-write('assets/trtr/models/block/air_liquefier.json', {'parent': 'minecraft:block/orientable', 'textures': {
-    'front': 'trtr:block/air_liquefier_front', 'side': 'trtr:block/air_liquefier_side', 'top': 'trtr:block/air_liquefier_top'}})
+for suffix, side in (('', 'air_liquefier_side'), ('_running', 'air_liquefier_side_running')):
+    write(f'assets/trtr/models/block/air_liquefier{suffix}.json', {'parent': 'minecraft:block/orientable', 'textures': {
+        'front': 'trtr:block/air_liquefier_front', 'side': f'trtr:block/{side}', 'top': 'trtr:block/air_liquefier_top'}})
 write('assets/trtr/blockstates/air_liquefier.json', {'variants': {
-    f'facing={d}': ({'model': 'trtr:block/air_liquefier', **({'y': y} if y else {})})
-    for d, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+    f'facing={d},running={r}': ({'model': f'trtr:block/air_liquefier{"_running" if r == "true" else ""}', **({'y': y} if y else {})})
+    for d, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for r in ('false', 'true')}})
 block_item_model('air_liquefier')
 tag('block', 'mineable/pickaxe', ['trtr:air_liquefier'], 'minecraft')
 drops_self('air_liquefier')
 TEXTURES['block/air_liquefier_front'] = 'Riveted steel face with a round frosted outlet flange, rime creeping from its rim.'
 TEXTURES['block/air_liquefier_side'] = 'Riveted steel shell with a vertical finned heat-exchanger coil, frost at the joints.'
+TEXTURES['block/air_liquefier_side_running'] = 'The same shell thickly rimed with frost, a plume of cold vapour streaking it.'
 TEXTURES['block/air_liquefier_top'] = 'Steel top with a belt-drive pulley recess and four bolts.'
 shaped('air_liquefier', ['PGP', 'PBP'], {'P': 'iron_plate', 'G': 'gas_pipe', 'B': 'bearing'})
 unlock('air_liquefier', 'bearing')

@@ -9,26 +9,41 @@ from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, tag
 TEXTURES = {}
 
 
-def facing_block(name, look_side, look_top, tool='pickaxe', height=16, front=None):
-    """An oriented machine: side texture around, top texture up/down; optional distinct front."""
+def facing_block(name, look_side, look_top, tool='pickaxe', height=16, front=None, running_top=None):
+    """An oriented machine: side texture around, top texture up/down; optional distinct front.
+    running_top: texture description for a running=true variant whose top texture differs (MechBlock machines)."""
     parent = 'minecraft:block/orientable' if front else 'minecraft:block/cube_bottom_top'
     textures = ({'front': f'trtr:block/{name}_front', 'side': f'trtr:block/{name}_side', 'top': f'trtr:block/{name}_top'}
                 if front else {'side': f'trtr:block/{name}_side', 'top': f'trtr:block/{name}_top', 'bottom': f'trtr:block/{name}_top'})
-    if height == 16:
-        write(f'assets/trtr/models/block/{name}.json', {'parent': parent, 'textures': textures})
-    else:
-        write(f'assets/trtr/models/block/{name}.json', {
-            'textures': {**{k: v for k, v in textures.items()}, 'particle': f'trtr:block/{name}_side'},
-            'elements': [{'from': [0, 0, 0], 'to': [16, height, 16], 'faces': {
-                'north': {'uv': [0, 16 - height, 16, 16], 'texture': '#front' if front else '#side'},
-                'south': {'uv': [0, 16 - height, 16, 16], 'texture': '#side'},
-                'east': {'uv': [0, 16 - height, 16, 16], 'texture': '#side'},
-                'west': {'uv': [0, 16 - height, 16, 16], 'texture': '#side'},
-                'up': {'uv': [0, 0, 16, 16], 'texture': '#top'},
-                'down': {'uv': [0, 0, 16, 16], 'texture': '#top'}}}]})
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {
-        f'facing={d}': ({'model': f'trtr:block/{name}', **({'y': y} if y else {})})
-        for d, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270))}})
+
+    def model(suffix, top):
+        used = {**textures, **({'top': top} if not front else {'top': top})}
+        if height == 16:
+            write(f'assets/trtr/models/block/{name}{suffix}.json', {'parent': parent, 'textures': used})
+        else:
+            write(f'assets/trtr/models/block/{name}{suffix}.json', {
+                'textures': {**used, 'particle': f'trtr:block/{name}_side'},
+                'elements': [{'from': [0, 0, 0], 'to': [16, height, 16], 'faces': {
+                    'north': {'uv': [0, 16 - height, 16, 16], 'texture': '#front' if front else '#side'},
+                    'south': {'uv': [0, 16 - height, 16, 16], 'texture': '#side'},
+                    'east': {'uv': [0, 16 - height, 16, 16], 'texture': '#side'},
+                    'west': {'uv': [0, 16 - height, 16, 16], 'texture': '#side'},
+                    'up': {'uv': [0, 0, 16, 16], 'texture': '#top'},
+                    'down': {'uv': [0, 0, 16, 16], 'texture': '#top'}}}]})
+
+    model('', textures['top'])
+    variants = {}
+    for d, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)):
+        turn = {'y': y} if y else {}
+        if running_top:
+            variants[f'facing={d},running=false'] = {'model': f'trtr:block/{name}', **turn}
+            variants[f'facing={d},running=true'] = {'model': f'trtr:block/{name}_running', **turn}
+        else:
+            variants[f'facing={d}'] = {'model': f'trtr:block/{name}', **turn}
+    if running_top:
+        model('_running', f'trtr:block/{name}_top_running')
+        TEXTURES[f'block/{name}_top_running'] = running_top
+    write(f'assets/trtr/blockstates/{name}.json', {'variants': variants})
     block_item_model(name)
     tag('block', f'mineable/{tool}', [f'trtr:{name}'], 'minecraft')
     drops_self(name)
@@ -42,7 +57,8 @@ def facing_block(name, look_side, look_top, tool='pickaxe', height=16, front=Non
 facing_block('conveyor_belt',
              'An iron frame holding small rollers, a dark canvas belt running over them.',
              'A dark canvas belt surface with two pale wear stripes running in the belt direction.',
-             height=8)
+             height=8,
+             running_top='The same belt surface motion-blurred along the travel direction.')
 shaped('conveyor_belt', ['LLL', 'IRI'], {'L': 'minecraft:leather', 'I': 'iron_plate', 'R': 'wooden_gear'})
 unlock('conveyor_belt', 'iron_plate')
 

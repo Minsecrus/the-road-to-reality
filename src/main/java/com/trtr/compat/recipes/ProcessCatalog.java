@@ -41,7 +41,9 @@ public final class ProcessCatalog {
     }
 
     public static boolean isVisible(ProcessEntry entry, @Nullable Player player) {
-        return entry.reactionId() == null || InfoGate.get().reactionKnown(player, entry.reactionId());
+        // 只有"反应"类别按笔记本过滤；设备类别的条目即便标了对应的反应 id 也照列（docs/028：其余类别照列）。
+        return entry.category() != ProcessCategory.REACTION || entry.reactionId() == null
+                || InfoGate.get().reactionKnown(player, entry.reactionId());
     }
 
     public static Map<ProcessCategory, List<ProcessEntry>> byCategory(List<ProcessEntry> entries) {
