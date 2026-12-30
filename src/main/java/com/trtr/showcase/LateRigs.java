@@ -86,11 +86,10 @@ final class LateRigs {
             rig.use(3, 2, 1, rig.stack("platinum_net"), UP);
             rig.set(3, 3, 1, "gas_pipe");
             rig.set(4, 3, 1, "gas_pipe");
-            // The acid runs out of the tower's foot through a pipe into the vat underneath.
+            // The acid gathers in the foot of the tower (with a pipe under it the water runs through before the gas comes).
             rig.vessel(5, 0, 1, "stoneware_vat", null);
-            rig.set(5, 1, 1, "ceramic_pipe");
-            for (int y = 2; y <= 6; y++) rig.set(5, y, 1, "absorption_tower");
-            rig.liquid(5, 6, 1, Solution.water(800));
+            for (int y = 1; y <= 5; y++) rig.set(5, y, 1, "absorption_tower");
+            rig.liquid(5, 5, 1, Solution.water(400));
             rig.use(1, 1, 1, rig.stack("sulfur", 8), UP);
             rig.use(1, 1, 1, new ItemStack(Items.CHARCOAL, 2), UP);
             rig.use(1, 1, 1, new ItemStack(Items.TORCH), UP);
@@ -138,6 +137,7 @@ final class LateRigs {
             rig.set(1, 0, 3, "cement_kiln");
             rig.use(1, 0, 3, rig.stack("cement_raw_meal", 4), UP);
             rig.use(1, 0, 3, new ItemStack(Items.CHARCOAL, 4), UP);
+            rig.use(1, 0, 3, new ItemStack(Items.TORCH), UP);
             // A beam being cast: formwork round fresh concrete, a cured piece and a reinforced one beside it.
             for (int x = 4; x <= 7; x++) {
                 for (int z = 4; z <= 6; z++) {

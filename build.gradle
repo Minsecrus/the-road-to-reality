@@ -244,6 +244,8 @@ tasks.matching { it.name == 'runShowcaseWorld' }.configureEach {
                 'gamemode=creative', 'difficulty=peaceful', 'enable-command-block=false', 'spawn-protection=0',
                 'online-mode=false', 'server-port=0', 'server-ip=127.0.0.1', 'enable-rcon=false', 'enable-query=false',
                 'max-tick-time=-1', 'sync-chunk-writes=false', 'view-distance=6', 'simulation-distance=6',
+                // spawn-animals stays on: with it off a dedicated server discards every animal, the whim's ox included.
+                // Peaceful difficulty and the doMobSpawning rule keep the world empty.
                 'spawn-monsters=false', 'spawn-animals=true', 'spawn-npcs=true', 'motd=TRTR showcase', ''].join('\n')
     }
     doLast {
