@@ -514,7 +514,7 @@ public class FluidGameTests {
         // the bronze module's water jar, put down as a block
         ItemStack jars = new ItemStack(BronzeModule.JAR.get(), 1);
         JarItem.setWater(jars, 250);
-        helper.assertTrue(FluidInteractions.placeJar(level, helper.absolutePos(jarPos), player, jars), "A jar must be placeable");
+        helper.assertTrue(FluidInteractions.placeJar(level, helper.absolutePos(jarPos), player, jars, VesselKind.EARTHEN_JAR), "A jar must be placeable");
         helper.assertTrue(jars.isEmpty(), "Placing takes the jar from the hand");
         VesselBlockEntity jar = helper.getBlockEntity(jarPos);
         near(helper, 250, jar.volumeMb(), 1e-6, "The water goes down with the jar");

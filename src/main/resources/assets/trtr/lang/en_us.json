@@ -2899,5 +2899,7 @@
   "substance.trtr.coal_tar": "Coal Tar",
   "substance.trtr.magnesium_oxide": "Magnesium Oxide",
   "message.trtr.vessel_corroding": "the contents are eating the wall (soundness %s/100)",
-  "message.trtr.vessel_nearly_eaten": "nearly eaten through! (soundness %s/100)"
+  "message.trtr.vessel_nearly_eaten": "nearly eaten through! (soundness %s/100)",
+  "block.trtr.cast_iron_pot": "Cast Iron Pot",
+  "tooltip.trtr.cast_iron_pot": "Sneak-use to set it down as a pan (1000 mB): boil salt and strong acid over a fire (the first salt-cake step)"
 }

@@ -1,0 +1,34 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "surface": "trtr:block/look/liquid",
+    "particle": "trtr:block/look/liquid"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        9,
+        4
+      ],
+      "to": [
+        12,
+        9,
+        12
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#surface",
+          "tintindex": 0
+        }
+      }
+    }
+  ]
+}
