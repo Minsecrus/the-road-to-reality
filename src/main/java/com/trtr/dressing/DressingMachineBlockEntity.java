@@ -76,7 +76,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
     /** 一件给料的产物：主产物和尾矿，都可以为空物品。 */
     public record Products(ItemStack primary, ItemStack secondary) {}
 
-    /** 球磨机的磨球（docs/019：钢球消耗）。钢球还没有，默认不消耗；炼钢模块用 {@link #setGrindingMedia} 接上。 */
+    /** 球磨机的磨球（docs/019：钢球消耗）。默认吃 trtr:grinding_balls，没有就停；可用 {@link #setGrindingMedia} 换掉。 */
     public interface GrindingMedia {
         /** 磨一份料之前调用：有球可用返回 true 并扣掉损耗；返回 false 则球磨机停下。 */
         boolean consume(DressingMachineBlockEntity mill, boolean simulate);

@@ -16,10 +16,13 @@ const made = computed(() => {
     if (!kinds.has(step.title)) kinds.set(step.title, { title: step.title, stations: step.stations, steps: [] })
     kinds.get(step.title).steps.push(step)
   }
-  return [...kinds.values()]
+  const named = new Set() // each device is named once on the page
+  return [...kinds.values()].map((kind) => ({ ...kind, stations: kind.stations.filter((s) => !named.has(s) && named.add(s)) }))
 })
 // '陶窑：烧成、焙烧、退火' on the page of the kiln is '烧成、焙烧、退火'
 const titleOf = (title) => (title === v.value.name ? '用它做' : title.replace(`${v.value.name}：`, ''))
+// a station that also stands among the cards below is named there
+const cards = computed(() => new Set(v.value.uses))
 // a deposit called like the ore itself is not named again: its facts stand here
 const own = computed(() => v.value.found.filter((d) => d.name === v.value.name))
 const others = computed(() => v.value.found.filter((d) => d.name !== v.value.name))
@@ -44,7 +47,7 @@ const gained = computed(() => v.value.hand || v.value.drops.length || v.value.tr
     <section v-for="kind in made" :key="kind.title">
       <h2>{{ kind.title }}</h2>
       <p v-if="kind.stations.length" class="places">
-        <template v-for="s in kind.stations" :key="s"><a v-if="items[s]?.page" :href="`/item/${items[s].slug}`">{{ items[s].name }}</a></template>
+        <template v-for="s in kind.stations" :key="s"><a v-if="items[s]?.page && !cards.has(s)" :href="`/item/${items[s].slug}`">{{ items[s].name }}</a></template>
       </p>
       <div class="steps"><StepView v-for="s in kind.steps.slice(0, 12)" :key="s.n" :step="s" :items="items" :self="v.id" /></div>
     </section>

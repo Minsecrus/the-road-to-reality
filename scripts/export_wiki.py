@@ -469,6 +469,11 @@ def rich(words: str) -> list:
 
 def main() -> None:
     recipes, (steps, stations), loot, places = crafting(), processes(), drops(), deposits()
+    # the viewers use a product as the icon of some kinds of work: a thing that is made there is no station
+    products = defaultdict(set)
+    for step in steps:
+        products[step['category']] |= {item for slot in step['out'] for item in slot['items']}
+    stations = {key: [item for item in value if item not in products[key]] for key, value in stations.items()}
     categories = {key: {'title': WORDS[f'compat.trtr.category.{key}'], 'stations': value} for key, value in stations.items()}
     trades = defaultdict(int)
     for file in (DATA / 'trtr/trader_goods').glob('*.json'):
