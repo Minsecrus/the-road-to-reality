@@ -93,7 +93,7 @@ neoForge {
             jvmArgument '-Xmx3G'
             systemProperty 'trtr.showcase.headless', 'true'
             systemProperty 'trtr.showcase.hazards', 'true'
-            systemProperty 'trtr.showcase.soakMinutes', (project.findProperty('showcaseSoakMinutes') ?: '20').toString()
+            systemProperty 'trtr.showcase.soakMinutes', (project.findProperty('showcaseSoakMinutes') ?: '30').toString()
         }
     }
 

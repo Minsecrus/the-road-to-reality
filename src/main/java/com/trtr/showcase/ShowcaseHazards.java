@@ -265,6 +265,23 @@ final class ShowcaseHazards {
             }
         }
         steel(level);
+        // Ten minutes in, the arc furnaces are switched off: the heat should drop into the chest under each.
+        if (level.getGameTime() - lit >= 12000 && !arcsOff) {
+            arcsOff = true;
+            for (int index = 0; index < ARCS.length; index++) {
+                if (level.getBlockEntity(arc(level, index, new BlockPos(4, 1, 4))) instanceof com.trtr.electric.ElectricFurnaceBlockEntity furnace) furnace.setOn(false);
+            }
+        }
+    }
+
+    private static final Hall[] ARCS = {Hall.ELECTRIC, Hall.CHEMWORKS};
+    private static final String[] ARC_RIGS = {"arc_and_carborundum", "barium_chain"};
+    private static final BlockPos[] ARC_CHESTS = {new BlockPos(4, 0, 5), new BlockPos(5, 0, 4)};
+    private static boolean arcsOff;
+
+    private static BlockPos arc(ServerLevel level, int index, BlockPos at) {
+        BlockPos origin = Showcase.rigOrigin(level, ARCS[index], ARC_RIGS[index]);
+        return origin == null ? BlockPos.ZERO : origin.offset(at);
     }
 
     // ---- the steel furnaces, worked the way their board says
@@ -357,6 +374,21 @@ final class ShowcaseHazards {
             lines.add("HAZARD " + probe.name() + ": " + outcome);
         }
         operated.forEach(line -> lines.add("OPERATED " + line));
+        for (int index = 0; index < ARCS.length; index++) {
+            StringBuilder held = new StringBuilder();
+            if (level.getBlockEntity(arc(level, index, ARC_CHESTS[index])) instanceof net.minecraft.world.Container chest) {
+                for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+                    ItemStack stack = chest.getItem(slot);
+                    if (!stack.isEmpty()) held.append(stack).append(" (").append(Showcase.amounts(com.trtr.component.Compositions.of(stack))).append(") ");
+                }
+            }
+            lines.add("OPERATED " + ARC_RIGS[index] + ": arc furnace switched off after ten minutes, the chest under it holds " + (held.isEmpty() ? "nothing" : held));
+        }
+        BlockPos shaft = arc(level, 1, new BlockPos(14, 0, 2));
+        if (level.getBlockEntity(shaft) instanceof com.trtr.lime.KilnHearthBlockEntity kiln) {
+            ItemStack fired = kiln.takeOut();
+            lines.add("OPERATED barium_chain: out of the shaft kiln comes " + fired + " of " + Showcase.amounts(com.trtr.component.Compositions.of(fired)) + " each");
+        }
         lines.add("PLANT ironworks/steel_furnaces: lit with a torch, stirred, fed and tapped: " + balls + " balls of wrought iron, " + openHearthBars
                 + " bars from the open hearth, " + crucibleBars + " bars of crucible steel");
         com.trtr.ironworks.BlastFurnaceBlockEntity furnace = furnace(level);
