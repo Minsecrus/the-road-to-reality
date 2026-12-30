@@ -48,6 +48,18 @@ def stainless_top(x: int, y: int) -> tuple:
     return STAINLESS['2' if (x - 7.5) * (y - 7.5) > 0 else '3'] if (x * 3 + y * 7) % 11 else STAINLESS['1']
 
 
+def mirror(lit: bool):
+    """Silver behind glass: two slanting glints on a cool field, the frame's shadow along the top and left; full of sky when lit."""
+    field = ('dcf0ff', 'c2e2fb', 'a6cff2') if lit else ('9fb2c2', '8698aa', '6f8194')
+    glint, shade = ('ffffff', '8fbbe4') if lit else ('d8e4ec', '596a7c')
+
+    def rule(x: int, y: int) -> tuple:
+        band = x + y
+        key = shade if x == 2 or y == 2 else glint if band in (11, 12, 15) else field[0 if band < 14 else 1 if band < 21 else 2]
+        return (*bytes.fromhex(key), 255)
+    return rule
+
+
 def painted(rule) -> Image.Image:
     img = Image.new('RGBA', (16, 16))
     for y in range(16):
@@ -61,7 +73,8 @@ def items() -> dict[str, Image.Image]:
 
 
 def blocks() -> dict[str, Image.Image]:
-    return {'stainless_tank_side': painted(welded), 'stainless_tank_top': painted(stainless_top)}
+    return {'stainless_tank_side': painted(welded), 'stainless_tank_top': painted(stainless_top),
+            'silvered_mirror': painted(mirror(False)), 'silvered_mirror_lit': painted(mirror(True))}
 
 
 def main() -> None:

@@ -232,6 +232,7 @@ COND = {
     'haber': ('≥%s atm、铁触媒；压缩机 %s kW', 'At %s atm or more over the iron catalyst; the compressor takes %s kW'),
     'bayer': ('浓碱液 420 K 加压溶出，降温加晶种析出', 'Digest in strong caustic at 420 K under pressure; cool and seed to drop the hydrate'),
     'tube_furnace': ('料舟通氢，1100 K 还原', 'Hydrogen over the boat at 1100 K'),
+    'silvering': ('罐里装硝酸银的氨水，每面用银 0.1 mol；罐子留下', 'The jar holds silver nitrate in ammonia water, 0.1 mol of silver a mirror; you keep the jar'),
     'thermite': ('镁条引燃，一次反应到底', 'Lit with magnesium; it runs to the end in one go'),
 }
 for key, values in COND.items():
@@ -242,7 +243,7 @@ for key, zh, en in [
     ('lime_kiln', '石灰窑', 'lime kiln'), ('glass_furnace', '玻璃窑', 'glass furnace'),
     ('slaking_pit', '消化坑', 'slaking pit'), ('mortar', '砂浆', 'mortar'),
     ('roast_heap', '焙烧堆', 'roast heap'), ('vessel', '容器里的溶液', 'solution in a vessel'),
-    ('mine', '有瓦斯的巷道', 'a gassy heading'), ('waste_heap', '露天的废渣堆', 'an open waste heap'),
+    ('mine', '有瓦斯的巷道', 'a gassy heading'), ('silvering', '合成格里给玻璃镀银', 'silvering glass in the crafting grid'), ('waste_heap', '露天的废渣堆', 'an open waste heap'),
 ]:
     T[f'compat.trtr.site.{key}'] = (zh, en)
 

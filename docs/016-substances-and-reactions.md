@@ -195,6 +195,8 @@
 | chloroplatinic_acid | H2PtCl6 | 333 | 2.43 | 氯铂酸；铂溶于热王水，橙红色 |
 | ammonium_chloroplatinate | (NH4)2PtCl6 | 700 分解 | 3.07 | 氯铂酸铵；黄色沉淀，灼烧成海绵铂 |
 | cellulose | C6H10O5 | 550 分解 | 0.6 | 木材的计量替身 |
+| glucose | C6H12O6 | 419 | 1.54 | 糖水解得来；镀银镜的还原剂 |
+| gluconic_acid | C6H12O7 | 404 | 1.23 | 葡萄糖酸；镀完银镜留在废液里 |
 | methane | CH4 | 91；112 | — | 气；焦炉煤气里的燃料气，只记热值，不展开有机化学 |
 | coal_tar | C10H8 | 353；491 | 1.15 | 煤焦油；以萘计的计量替身 |
 | alum | KAl(SO4)2(H2O)12 | 365 | 1.76 | 明矾；溶解度随温度变化极大（018） |
@@ -294,6 +296,8 @@
 | `tennantite_roasting` | `4Cu12As4S13 + 89O2 -> 45CuO + Cu3(AsO4)2 + 7As2O3 + 52SO2` | ≥900 | 焙烧（毒烟）；八分之一的砷留在焙砂里 |
 | `arsenate_reduction` | `Cu3(AsO4)2 + 3Cu + 4C -> 2Cu3As + 4CO2` | ≥1000 | 坩埚（砷进入铜液） |
 | `arsenide_oxidation` | `4Cu3As + 3O2 -> 12Cu + 2As2O3` | ≥1300，开盖 | 坩埚吹炼除砷 |
+| `silver_in_nitric` | `3Ag + 4HNO3 -> 3AgNO3 + NO + 2H2O` | 常温 | 硝酸银；分银 |
+| `silver_mirror` | `2AgNO3 + 2NH3 + C6H12O6 + H2O -> 2Ag + C6H12O7 + 2NH4NO3` | 常温，氨水里 | 给玻璃镀银 |
 | `gold_in_aqua_regia` | `Au + HNO3 + 4HCl -> HAuCl4 + NO + 2H2O` | 常温 | 分金 |
 | `platinum_in_aqua_regia` | `3Pt + 4HNO3 + 18HCl -> 3H2PtCl6 + 4NO + 8H2O` | 330～373，溶液 | 热王水溶铂（回收旧催化剂） |
 | `chloroplatinate_precipitation` | `H2PtCl6 + 2NH4Cl -> (NH4)2PtCl6 + 2HCl` | 溶液 | 加氯化铵沉铂 |

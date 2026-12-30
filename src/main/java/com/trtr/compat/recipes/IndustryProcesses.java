@@ -209,6 +209,9 @@ public final class IndustryProcesses {
         entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "thermite")
                 .in("trtr:crystals", 1).out("trtr:thermite_regulus", 1)
                 .cond("thermite").reaction("thermite_iron").build());
+        entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "silvering")
+                .in("minecraft:glass_pane", 1).in("minecraft:sugar", 1).in("minecraft:stick", 1).in("trtr:glazed_jar", 1)
+                .out("trtr:silvered_mirror", 1).cond("silvering").reaction("silver_mirror").build());
     }
 
     private IndustryProcesses() {}

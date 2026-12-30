@@ -61,6 +61,15 @@ public final class MineGearModule {
                     .sound(SoundType.LANTERN).noOcclusion().noCollission().pushReaction(PushReaction.DESTROY)
                     .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 14 : 0)));
 
+    /** 银镜：把日光一段一段引进巷道，不是明火。 */
+    public static final DeferredBlock<SunMirrorBlock> SUN_MIRROR = block("silvered_mirror",
+            () -> new SunMirrorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(0.5F).sound(SoundType.GLASS).noOcclusion()
+                    .lightLevel(state -> com.trtr.process.SunBeam.light(state.getValue(SunMirrorBlock.BEAM)))));
+    public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>,
+            net.minecraft.world.item.crafting.RecipeSerializer<SilveringRecipe>> SILVERING =
+            com.trtr.TRTRRecipes.SERIALIZERS.register("silvering",
+                    () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(SilveringRecipe::new));
+
     // —— 压缩空气 ——
     public static final DeferredBlock<MachineBlock> AIR_COMPRESSOR = block("air_compressor",
             () -> new MachineBlock(iron(), Shapes.or(Block.box(0, 0, 0, 16, 2, 16), Block.box(1, 2, 1.5, 15, 11, 7.5), Block.box(6.8, 2, 5.8, 9.2, 12.75, 16), Block.box(0, 2, 9.1, 16, 9.4, 12.9), Block.box(3, 10.5, 0, 13, 14, 4.2)), MineGearEntities.AirCompressorBlockEntity::new));

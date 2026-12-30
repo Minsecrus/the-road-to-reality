@@ -40,6 +40,17 @@ public final class ElectricReactions {
             .reactant(CHLOROAURIC_ACID, 2)
             .product(GOLD, 2).product(CHLORINE, 3).product(HYDROCHLORIC_ACID, 2).build();
 
+    /** 银溶于稀硝酸：硝酸银的来路，也是把银和金分开的办法。 */
+    public static final Reaction SILVER_IN_NITRIC = Reaction.of("silver_in_nitric")
+            .reactant(SILVER, 3).reactant(NITRIC_ACID, 4)
+            .product(SILVER_NITRATE, 3).product(SynthesisSubstances.NITRIC_OXIDE, 1).product(WATER, 2)
+            .condition(new Reaction.Condition(273, 373, null)).build();
+    /** 银镜反应：糖在氨水里把硝酸银还原成银，附在玻璃上（mineworks.SilveringRecipe）。 */
+    public static final Reaction SILVER_MIRROR = Reaction.of("silver_mirror")
+            .reactant(SILVER_NITRATE, 2).reactant(AMMONIA, 2).reactant(GLUCOSE, 1).reactant(WATER, 1)
+            .product(SILVER, 2).product(GLUCONIC_ACID, 1).product(SynthesisSubstances.AMMONIUM_NITRATE, 2)
+            .condition(new Reaction.Condition(273, 373, null)).build();
+
     // —— 电弧炉（docs/016 铁合金与磷）——
     public static final Reaction CHROMITE_REDUCTION = Reaction.of("chromite_reduction")
             .reactant(CHROMITE, 1).reactant(CARBON, 4)
@@ -76,6 +87,7 @@ public final class ElectricReactions {
     public static List<Reaction> all() {
         return List.of(WATER_ELECTROLYSIS, CHLOR_ALKALI, HALL_HEROULT, DOWNS_SODIUM, MAGNESIUM_ELECTROLYSIS,
                 ZINC_ELECTROWINNING, COPPER_PLATING, NICKEL_PLATING, SILVER_PLATING, GOLD_PLATING,
+                SILVER_IN_NITRIC, SILVER_MIRROR,
                 CHROMITE_REDUCTION, MANGANESE_REDUCTION, PHOSPHORUS_FURNACE);
     }
 

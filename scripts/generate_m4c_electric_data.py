@@ -185,6 +185,7 @@ SUBSTANCES = {
  'tricalcium_phosphate': ('磷灰石', 'Apatite'), 'zinc_sulfate': ('硫酸锌', 'Zinc sulfate'),
  'nickel_sulfate': ('硫酸镍', 'Nickel sulfate'), 'silver_nitrate': ('硝酸银', 'Silver nitrate'),
  'chloroauric_acid': ('氯金酸', 'Chloroauric acid'),
+ 'glucose': ('葡萄糖', 'Glucose'), 'gluconic_acid': ('葡萄糖酸', 'Gluconic acid'),
 }
 # Shared files: keep their line endings and every key another module already wrote.
 for index, locale in enumerate(['zh_cn', 'en_us']):

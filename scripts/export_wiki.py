@@ -256,6 +256,7 @@ BY_HAND = {
     'silica_brick': '{raw_silica_brick}入窑烧', 'dolomite_brick': '{raw_dolomite_brick}入窑烧', 'spiegeleisen': '高炉用含锰的矿，生铁含锰到 8% 就是它',
     'blast_furnace_slag': '高炉、转炉和平炉出的渣', 'sand_mold': '拿样件和{molding_sand}合成', 'cast_iron_pot': '生铁浇进锅的砂型',
     'fire_grate': '生铁浇进炉篦的砂型', 'gear_blank': '生铁浇进齿轮的砂型', 'mill_roll': '生铁浇进轧辊的砂型', 'rough_cylinder': '生铁浇进气缸的砂型',
+    'silvered_mirror': '玻璃板、糖、木棍和一罐硝酸银的氨水合成，罐子留下；银丢进硝酸化成硝酸银',
     'iron_girder': '{rolling_mill}换到大梁的孔型，喂三根烧热的熟铁条', 'steel_girder': '{rolling_mill}换到大梁的孔型，喂三根烧热的无渣钢条',
     'jaw_plate': '合金钢水化在{steel_ladle}里，拿颚板的砂型去浇；生铁也能在铸床上浇', 'machine_frame': '生铁浇进机架的砂型', 'washed_coal': '烟煤过一遍{ore_jig}', 'coal_refuse': '{ore_jig}洗煤时沉下来',
     'crude_lead_screw': '{treadle_lathe}车铁条', 'lead_screw': '{screw_lathe}装上{crude_lead_screw}车铁条', 'precision_lead_screw': '{screw_lathe}装上{lead_screw}车铁条',
