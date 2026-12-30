@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useData, useRoute } from 'vitepress'
+import { useData, useRoute, withBase } from 'vitepress'
+import { plainPath } from './links.js'
 import SearchBox from './components/SearchBox.vue'
 import ItemsPage from './components/ItemsPage.vue'
 import ItemPage from './components/ItemPage.vue'
@@ -9,7 +10,7 @@ import DepositsPage from './components/DepositsPage.vue'
 import GuidesPage from './components/GuidesPage.vue'
 import GuideArticle from './components/GuideArticle.vue'
 
-const { frontmatter, isDark, page } = useData()
+const { frontmatter, isDark, page, site } = useData()
 const route = useRoute()
 const searching = ref(false)
 const sections = [
@@ -18,7 +19,7 @@ const sections = [
   { text: '矿床', link: '/deposits', on: (p) => p.startsWith('/deposits') },
   { text: '攻略', link: '/guide/', on: (p) => p.startsWith('/guide') },
 ]
-const path = computed(() => route.path.replace(/\.html$/, ''))
+const path = computed(() => plainPath(route, site.value.base))
 const body = computed(() => ({ items: ItemsPage, item: ItemPage, reactions: ReactionsPage, deposits: DepositsPage, guides: GuidesPage })[frontmatter.value.layout]
   || GuideArticle)
 
@@ -35,11 +36,11 @@ watch(() => route.path, () => { searching.value = false })
 
 <template>
   <header class="bar">
-    <a class="mark" href="/" aria-label="现实之路">
-      <img src="/i/bloomery_door.png" alt="" width="32" height="32">
+    <a class="mark" :href="withBase('/')" aria-label="现实之路">
+      <img :src="withBase('/i/bloomery_door.png')" alt="" width="32" height="32">
     </a>
     <nav>
-      <a v-for="s in sections" :key="s.link" :href="s.link" :class="{ on: s.on(path) }" :aria-current="s.on(path) ? 'page' : undefined">{{ s.text }}</a>
+      <a v-for="s in sections" :key="s.link" :href="withBase(s.link)" :class="{ on: s.on(path) }" :aria-current="s.on(path) ? 'page' : undefined">{{ s.text }}</a>
     </nav>
     <button class="find" type="button" aria-label="搜索" @click="searching = true">
       <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.2 13.2 3.8 3.8" /></svg>

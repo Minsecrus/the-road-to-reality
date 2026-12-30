@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import { useData } from 'vitepress'
+import { useData, withBase } from 'vitepress'
+import { itemLink } from '../links.js'
 import ItemImage from './ItemImage.vue'
 import ItemCard from './ItemCard.vue'
 import RecipeGrid from './RecipeGrid.vue'
@@ -47,17 +48,17 @@ const gained = computed(() => v.value.hand || v.value.drops.length || v.value.tr
     <section v-for="kind in made" :key="kind.title">
       <h2>{{ kind.title }}</h2>
       <p v-if="kind.stations.length" class="places">
-        <template v-for="s in kind.stations" :key="s"><a v-if="items[s]?.page && !cards.has(s)" :href="`/item/${items[s].slug}`">{{ items[s].name }}</a></template>
+        <template v-for="s in kind.stations" :key="s"><a v-if="items[s]?.page && !cards.has(s)" :href="itemLink(items[s])">{{ items[s].name }}</a></template>
       </p>
       <div class="steps"><StepView v-for="s in kind.steps.slice(0, 12)" :key="s.n" :step="s" :items="items" :self="v.id" /></div>
     </section>
 
     <section v-if="gained">
       <h2>{{ v.found.length || v.signs.length || v.drops.length ? '哪里有' : '怎么得到' }}</h2>
-      <p v-if="v.hand"><template v-for="(part, n) in v.hand" :key="n"><a v-if="part.item && items[part.item]?.page" :href="`/item/${items[part.item].slug}`">{{ items[part.item].name }}</a><template v-else>{{ part.item ? items[part.item]?.name : part }}</template></template></p>
-      <p v-if="v.drops.length">挖<template v-for="(d, n) in v.drops" :key="d"><template v-if="n">、</template><a :href="`/item/${items[d].slug}`">{{ items[d].name }}</a></template></p>
+      <p v-if="v.hand"><template v-for="(part, n) in v.hand" :key="n"><a v-if="part.item && items[part.item]?.page" :href="itemLink(items[part.item])">{{ items[part.item].name }}</a><template v-else>{{ part.item ? items[part.item]?.name : part }}</template></template></p>
+      <p v-if="v.drops.length">挖<template v-for="(d, n) in v.drops" :key="d"><template v-if="n">、</template><a :href="itemLink(items[d])">{{ items[d].name }}</a></template></p>
       <p v-if="v.trade != null">文明到 {{ v.trade }} 级，行商会带来</p>
-      <p v-if="v.signs.length">长在矿上面，底下是<template v-for="(d, n) in v.signs" :key="d.id"><template v-if="n">、</template><a :href="`/deposits#${d.id}`">{{ d.name }}</a></template></p>
+      <p v-if="v.signs.length">长在矿上面，底下是<template v-for="(d, n) in v.signs" :key="d.id"><template v-if="n">、</template><a :href="withBase(`/deposits#${d.id}`)">{{ d.name }}</a></template></p>
       <dl v-for="d in own" :key="d.id"><template v-for="[what, value] in d.facts" :key="what"><dt>{{ what }}</dt><dd>{{ value }}</dd></template></dl>
       <div v-if="others.length" class="grid small">
         <ItemCard v-for="d in others" :key="d.id" :item="items[d.icon]" :name="d.name" :note="d.facts[0][1]" :href="`/deposits#${d.id}`" />

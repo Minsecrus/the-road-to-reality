@@ -1,0 +1,49 @@
+# Publishes a GitHub release with the mod jar when a tag v<mod_version> is pushed (docs/036-release.md).
+# A version with a hyphen, such as 0.2.0-beta.1, becomes a pre-release.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The tag must name the version in gradle.properties
+        run: |
+          version=$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error file=gradle.properties::tag $GITHUB_REF_NAME, but mod_version is $version"
+            exit 1
+          fi
+
+  check:
+    needs: version
+    uses: ./.github/workflows/check.yml
+
+  publish:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: mod
+          path: mod
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          cd mod
+          sha256sum -- *.jar > SHA256SUMS.txt
+          options=()
+          case "$GITHUB_REF_NAME" in *-*) options+=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" ./*.jar SHA256SUMS.txt --verify-tag --generate-notes \
+            --title "The Road to Reality ${GITHUB_REF_NAME#v}" "${options[@]}"

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRouter } from 'vitepress'
+import { useRouter, withBase } from 'vitepress'
 import ItemImage from './ItemImage.vue'
 import { data as things } from '../search.data.js'
 
@@ -20,7 +20,7 @@ watch(found, () => { at.value = 0 })
 
 function go(thing) {
   if (!thing) return
-  router.go(thing.link)
+  router.go(withBase(thing.link))
   emit('close')
 }
 function keys(event) {
@@ -43,7 +43,7 @@ onUnmounted(() => { document.documentElement.classList.remove('still'); window.r
       <input ref="field" v-model="query" type="search" placeholder="搜索" autocomplete="off" spellcheck="false">
       <ul v-if="found.length" ref="list">
         <li v-for="(t, n) in found" :key="t.link">
-          <a :href="t.link" :class="{ on: n === at }" @click.prevent="go(t)" @mousemove="at = n">
+          <a :href="withBase(t.link)" :class="{ on: n === at }" @click.prevent="go(t)" @mousemove="at = n">
             <ItemImage v-if="t.icon" :item="t.icon" :size="32" />
             <span :class="{ eq: t.formula }">{{ t.name }}</span>
           </a>

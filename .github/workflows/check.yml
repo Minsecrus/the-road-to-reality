@@ -1,0 +1,77 @@
+# Builds the mod, runs every test and check, and builds the wiki from the data the game test server writes.
+# Runs on pull requests; pages.yml and release.yml call it, so nothing is published that did not pass here.
+name: Check
+
+on:
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: wiki/package-lock.json
+
+      # createClientCheckLaunchScript starts nothing: it is what downloads the vanilla assets (Chinese names) for the wiki.
+      - name: Build and test the mod
+        run: ./gradlew build runGameTestServer createClientCheckLaunchScript --console=plain
+
+      - name: Keep the logs of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs
+          path: |
+            run/m0-gametest/logs/latest.log
+            run/m0-gametest/crash-reports/
+            build/reports/tests/
+          if-no-files-found: ignore
+
+      - name: Check reactions and resources
+        run: |
+          pip install -r scripts/requirements.txt
+          python scripts/check_reactions.py
+          python scripts/check_resources.py
+
+      - name: Build the wiki
+        working-directory: wiki
+        env:
+          # The site lives under /<repository>/. For a custom domain set the repository variable WIKI_BASE to /
+          WIKI_BASE: ${{ vars.WIKI_BASE || format('/{0}/', github.event.repository.name) }}
+        run: |
+          npm ci
+          npm run data
+          npm run build
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: mod
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: wiki/.vitepress/dist

@@ -1,11 +1,12 @@
 <script setup>
 import { computed } from 'vue'
-import { useData, useRoute } from 'vitepress'
+import { useData, useRoute, withBase } from 'vitepress'
+import { plainPath } from '../links.js'
 import { data } from '../guides.data.js'
 
-const { frontmatter } = useData()
+const { frontmatter, site } = useData()
 const route = useRoute()
-const here = computed(() => data.findIndex((g) => g.url === route.path.replace(/\.html$/, '')))
+const here = computed(() => data.findIndex((g) => g.url === plainPath(route, site.value.base)))
 const next = computed(() => (here.value >= 0 ? data[here.value + 1] : null))
 </script>
 
@@ -13,6 +14,6 @@ const next = computed(() => (here.value >= 0 ? data[here.value + 1] : null))
   <article class="guide">
     <h1>{{ frontmatter.title }}</h1>
     <Content />
-    <a v-if="next" class="next" :href="next.url">{{ next.title }}<svg class="arrow" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h21M17 1l5 5-5 5" /></svg></a>
+    <a v-if="next" class="next" :href="withBase(next.url)">{{ next.title }}<svg class="arrow" viewBox="0 0 24 12" aria-hidden="true"><path d="M1 6h21M17 1l5 5-5 5" /></svg></a>
   </article>
 </template>

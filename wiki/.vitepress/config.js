@@ -23,14 +23,17 @@ for (const name of readdirSync(file('../guide')).filter((f) => f.endsWith('.md')
 }
 if (wrong.length) throw new Error(`攻略里有写错的 id：\n${wrong.join('\n')}`)
 
+const base = process.env.WIKI_BASE || '/' // GitHub Pages serves the site under /<repository>/
+
 export default defineConfig({
+  base,
   lang: 'zh-CN',
   title: '现实之路',
   titleTemplate: ':title · 现实之路',
   cleanUrls: true,
   appearance: true,
   head: [
-    ['link', { rel: 'icon', href: '/i/bloomery_door.png' }],
+    ['link', { rel: 'icon', href: `${base}i/bloomery_door.png` }],
     ['meta', { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }],
   ],
   markdown: { headers: false, anchor: { permalink: false } },

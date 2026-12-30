@@ -7,7 +7,8 @@ version = project.mod_version
 group = project.mod_group_id
 
 repositories {
-    maven { url = 'https://maven.aliyun.com/repository/central' }
+    // a mirror for the owner's connection; GitHub's runners reach Maven Central directly
+    if (!System.getenv('CI')) maven { url = 'https://maven.aliyun.com/repository/central' }
     mavenCentral()
 }
 
@@ -116,6 +117,13 @@ tasks.named('test') {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+// The version is written once, in gradle.properties.
+tasks.named('processResources') {
+    def values = [mod_version: project.mod_version]
+    inputs.properties(values)
+    filesMatching('META-INF/neoforge.mods.toml') { expand(values) }
 }
 
 // Game tests must not depend on a world left over from an earlier run: day-based rules (rations,
