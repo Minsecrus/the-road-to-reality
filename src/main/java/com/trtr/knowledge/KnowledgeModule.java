@@ -159,6 +159,9 @@ public final class KnowledgeModule {
         Notebook.registerReactions(com.trtr.process.geo.GeoReactions.all());
         Notebook.registerReactions(com.trtr.chem.MineSubstances.all());
         Notebook.registerReactions(com.trtr.mineworks.MineGearChemistry.all());
+        Notebook.registerReactions(com.trtr.chem.RareMetals.all());
+        Notebook.registerReactions(com.trtr.process.CementRules.all());
+        Notebook.registerReactions(java.util.List.of(com.trtr.process.Roasting.ARSENOPYRITE_ROASTING, com.trtr.chemworks.ChromeSalts.ROASTING));
         Notebook.registerReactions(java.util.List.of(com.trtr.chem.EnvironmentSubstances.SULFIDE_WASTE_WEATHERING,
                 com.trtr.chem.EnvironmentSubstances.MERCURY_FIXATION));
         // 水溶液表是各模块追加的活表：取运行时的内容。
