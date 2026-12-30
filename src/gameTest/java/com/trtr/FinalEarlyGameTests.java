@@ -97,7 +97,7 @@ public class FinalEarlyGameTests {
         KilnBlockEntity kiln = helper.getBlockEntity(KILN);
         kiln.insert(Compositions.with(ChromeSalts.CHROME_CHARGE.get(), Mixture.of(293, SynthesisSubstances.CHROMITE, 5)
                 .plus(FluidSubstances.SODIUM_CARBONATE, 4)));
-        for (int i = 0; i < 3; i++) kiln.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 3; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         kiln.ignite();
         for (int i = 0; i < 200; i++) kiln.stepSecond();
         ItemStack clinker = kiln.takeOut();

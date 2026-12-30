@@ -41,6 +41,9 @@ public class DeviceBlock extends Block implements EntityBlock {
     public static double heatBelowK(Level level, BlockPos pos) {
         BlockPos below = pos.below();
         net.minecraft.world.level.block.state.BlockState state = level.getBlockState(below);
+        if (level.getBlockEntity(below) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
+            return small.isLit() ? small.temperature() : Double.NaN;
+        }
         if (level.getBlockEntity(below) instanceof com.trtr.block.entity.ThermalBlockEntity thermal) {
             return thermal.isLit() ? thermal.temperature() : Double.NaN;
         }

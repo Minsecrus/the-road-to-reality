@@ -8,7 +8,6 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import com.trtr.TRTRItems;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.chem.Heat;
 import com.trtr.component.MixtureNbt;
 import com.trtr.process.FurnaceFuel;
@@ -55,7 +54,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
             FurnaceFuel fuel = rule.apply(stack);
             if (fuel != null) return fuel;
         }
-        return FurnaceFuel.of(ThermalBlockEntity.fuelOf(stack));
+        return com.trtr.block.entity.SmallFurnaceBlockEntity.smallFuelOf(stack);
     }
 
     protected final FurnaceModel furnace = new FurnaceModel();

@@ -202,7 +202,8 @@ public class M2GameTests {
 
     private static void run(net.minecraft.world.level.block.entity.BlockEntity entity, int seconds) {
         for (int i = 0; i < seconds; i++) {
-            ((com.trtr.block.entity.ThermalBlockEntity) entity).stepSecond();
+            if (entity instanceof com.trtr.multiblock.FurnaceBlockEntity furnace) furnace.stepSecond();
+            else ((com.trtr.block.entity.ThermalBlockEntity) entity).stepSecond();
         }
     }
 
@@ -238,7 +239,7 @@ public class M2GameTests {
         KilnBlockEntity kiln = kiln(helper);
         kiln.insert(new ItemStack(TRTRItems.RAW_CRUCIBLE.get()));
         kiln.insert(new ItemStack(Items.CLAY_BALL));
-        for (int i = 0; i < 12; i++) kiln.addFuel(Heat.Fuel.FIREWOOD);
+        for (int i = 0; i < 12; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.FIREWOOD);
         helper.assertTrue(kiln.ignite(), "Fuelled kiln must light");
         run(kiln, 200);
         helper.assertTrue(kiln.getItem(0).is(TRTRItems.RAW_CRUCIBLE.get()), "Bare firewood kiln is too cool for a crucible");
@@ -258,8 +259,8 @@ public class M2GameTests {
         ItemStack head = Compositions.with(TRTRItems.CastShape.AXE.head(), pureCopper(30));
         head.set(TRTRComponents.WORK_HARDENING.get(), 3);
         kiln.insert(head);
-        kiln.addFuel(Heat.Fuel.CHARCOAL);
-        kiln.addFuel(Heat.Fuel.CHARCOAL);
+        kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+        kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         kiln.ignite();
         run(kiln, 100);
         Mixture roasted = Compositions.of(kiln.getItem(0));
@@ -416,5 +417,37 @@ public class M2GameTests {
         helper.setBlock(POS.below(), Blocks.AIR);
         helper.assertBlockPresent(Blocks.AIR, POS);
         helper.succeed();
+    }
+
+    /** 迁到通用炉窑模型以前的存档：炉温、燃料、烧着的那份、木柴灰、装的东西和进度原样读回来，并接着烧。 */
+    @GameTest(template = "empty")
+    public static void furnacesFromBeforeTheSharedModelLoad(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        helper.setBlock(POS, TRTRBlocks.KILN.get().defaultBlockState().setValue(KilnBlock.LIT, true));
+        KilnBlockEntity kiln = (KilnBlockEntity) helper.getBlockEntity(POS);
+        net.minecraft.nbt.CompoundTag old = oldFurnace(1100, 3, 2, "FIREWOOD", 25, 15);
+        net.minecraft.world.ContainerHelper.saveAllItems(old, net.minecraft.core.NonNullList.of(ItemStack.EMPTY,
+                new ItemStack(Items.CLAY_BALL, 7), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY), registries);
+        old.putIntArray("soak", new int[] {29, 0, 0, 0});
+        kiln.loadWithComponents(old, registries);
+        helper.assertTrue(kiln.isLit() && kiln.temperature() == 1100 && kiln.fuelCount() == 5 && kiln.furnace().burnLeft() == 25
+                && kiln.ash() == 1, "The fire, the fuel and the ash are as they were");
+        kiln.loadWithComponents(kiln.saveWithoutMetadata(registries), registries); // and once more in the new form
+        run(kiln, 1);
+        helper.assertTrue(kiln.getItem(0).is(Items.BRICK) && kiln.getItem(0).getCount() == 7, "One more second finishes the soak");
+        helper.assertTrue(kiln.takeAsh().getCount() == 1 && kiln.furnace().burnLeft() == 24, "The same piece of firewood burns on");
+        helper.succeed();
+    }
+
+    private static net.minecraft.nbt.CompoundTag oldFurnace(double temperature, int firewood, int charcoal, String burning,
+            int burnLeft, int woodBurnt) {
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        tag.putDouble("temperature", temperature);
+        tag.putInt("firewood", firewood);
+        tag.putInt("charcoal", charcoal);
+        tag.putString("burning", burning);
+        tag.putInt("burn_left", burnLeft);
+        tag.putInt("wood_burnt", woodBurnt);
+        return tag;
     }
 }

@@ -63,7 +63,9 @@ final class DeviceCues {
         if (!entity.getBlockState().hasProperty(BlockStateProperties.LIT) || !entity.getBlockState().getValue(BlockStateProperties.LIT)) return;
         double temperature;
         boolean smothered = false;
-        if (entity instanceof ThermalBlockEntity thermal) {
+        if (entity instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
+            temperature = small.temperature();
+        } else if (entity instanceof ThermalBlockEntity thermal) {
             temperature = thermal.temperature();
         } else if (entity instanceof FurnaceBlockEntity furnace) {
             temperature = furnace.temperature();

@@ -357,7 +357,7 @@ public class ForgeGameTests {
         KilnBlockEntity kiln = (KilnBlockEntity) helper.getBlockEntity(KILN);
         helper.assertTrue(kiln.insert(box) == 1, "The kiln takes a packed box");
         helper.assertTrue(kiln.insert(new ItemStack(ForgeModule.CARBURISING_BOX.get())) == 0, "but not an empty one");
-        for (int i = 0; i < 16; i++) kiln.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 16; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         kiln.ignite();
         int seconds = 0;
         while (CarburisingBoxItem.state(kiln.getItem(0)).seconds() < 300 && seconds++ < 600) kiln.stepSecond();

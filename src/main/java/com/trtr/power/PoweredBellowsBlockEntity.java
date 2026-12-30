@@ -50,7 +50,7 @@ public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
         BlockEntity entity = level.getBlockEntity(pos);
         // 追加：凡是皮风箱吹得动的设备（forge.BlastTarget：锻炉、灰吹炉、石灰窑、玻璃窑……）水力风箱也吹得动。
         return entity instanceof BlastReceiver || entity instanceof CrucibleFurnaceBlockEntity
-                || entity instanceof com.trtr.forge.BlastTarget ? entity : null;
+                || entity instanceof com.trtr.forge.BlastTarget blown && blown.takesBlast() ? entity : null;
     }
 
     /** 做过的冲程数。 */

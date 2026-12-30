@@ -44,9 +44,9 @@ public final class FurnacePorts {
         port(event, com.trtr.TRTRBlockEntities.KILN.get(), kiln -> new ItemPort.Device() {
             @Override
             public boolean insertItem(ItemStack one, boolean simulate) {
-                var fuel = ThermalBlockEntity.fuelOf(one);
+                var fuel = com.trtr.block.entity.SmallFurnaceBlockEntity.smallFuelOf(one);
                 if (fuel != null) {
-                    if (kiln.fuelCount() >= ThermalBlockEntity.FUEL_CAPACITY) return false;
+                    if (kiln.fuelCount() >= com.trtr.block.entity.SmallFurnaceBlockEntity.FUEL_CAPACITY) return false;
                     if (!simulate) kiln.addFuel(fuel);
                     return true;
                 }

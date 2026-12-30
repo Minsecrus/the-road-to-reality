@@ -118,6 +118,9 @@ public abstract class SynthesisBlockEntity extends BlockEntity {
         }
         BlockPos below = pos.below();
         BlockState state = level.getBlockState(below);
+        if (level.getBlockEntity(below) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
+            return small.isLit() ? small.temperature() : Double.NaN;
+        }
         if (level.getBlockEntity(below) instanceof ThermalBlockEntity thermal) {
             return thermal.isLit() ? thermal.temperature() : Double.NaN;
         }

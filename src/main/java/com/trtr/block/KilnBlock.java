@@ -2,8 +2,7 @@ package com.trtr.block;
 
 import com.trtr.TRTRBlockEntities;
 import com.trtr.block.entity.KilnBlockEntity;
-import com.trtr.block.entity.ThermalBlockEntity;
-import com.trtr.chem.Heat;
+import com.trtr.block.entity.SmallFurnaceBlockEntity;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.crafting.KnappingMenu;
 import net.minecraft.core.BlockPos;
@@ -73,7 +72,7 @@ public class KilnBlock extends Block implements EntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide() || type != TRTRBlockEntities.KILN.get() ? null
-                : (BlockEntityTicker<T>) (BlockEntityTicker<KilnBlockEntity>) ThermalBlockEntity::serverTick;
+                : (BlockEntityTicker<T>) (BlockEntityTicker<KilnBlockEntity>) com.trtr.multiblock.FurnaceBlockEntity::serverTick;
     }
 
     @Override
@@ -88,7 +87,7 @@ public class KilnBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof KilnBlockEntity kiln)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        Heat.Fuel fuel = ThermalBlockEntity.fuelOf(stack);
+        com.trtr.process.FurnaceFuel fuel = SmallFurnaceBlockEntity.smallFuelOf(stack);
         boolean torch = FirewoodStackBlock.isTorch(stack);
         if (fuel == null && !torch && !KilnRecipes.accepts(stack)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;

@@ -131,6 +131,8 @@ public final class KnowledgeModule {
         KilnRecipes.register(PyrometricConeItem.KILN_RULE);
         StatusDecorators.registerFire(Descriptor::decorateFire);
 
+        Probes.registerTemperature((level, pos) -> level.getBlockEntity(pos) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small
+                ? OptionalDouble.of(small.temperature()) : OptionalDouble.empty());
         Probes.registerTemperature((level, pos) -> level.getBlockEntity(pos) instanceof ThermalBlockEntity thermal
                 ? OptionalDouble.of(thermal.temperature()) : OptionalDouble.empty());
         Probes.registerDensity((level, pos) -> level.getFluidState(pos).is(Fluids.WATER)

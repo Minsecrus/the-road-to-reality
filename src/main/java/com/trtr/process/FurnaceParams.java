@@ -2,7 +2,6 @@ package com.trtr.process;
 
 import com.trtr.chem.Heat;
 import com.trtr.chem.ReactionRegistry;
-import com.trtr.chem.TRTRReactions;
 import com.trtr.multiblock.Cell;
 import com.trtr.multiblock.MasonryScan;
 
@@ -98,10 +97,12 @@ public final class FurnaceParams {
         return b;
     }
 
-    /** M2 陶窑（docs/012）：烟囱每节 +40 K、最多三节，不鼓风，充足空气，炉体不损耗。 */
+    /**
+     * 陶窑（docs/012）：烟囱每节 +40 K、最多三节，不鼓风，充足空气，炉体不损耗。
+     * 窑里装的是一件件物品，转变由 {@link KilnRules} 按件算，所以模型这里没有反应表。
+     */
     public static FurnaceParams potteryKiln(int chimney) {
-        return builder().stack(chimney, Heat.MAX_CHIMNEY).air(EXCESS_AIR_MOL, EXCESS_AIR_MOL)
-                .reactions(TRTRReactions.kilnRegistry()).build();
+        return builder().stack(chimney, Heat.MAX_CHIMNEY).air(EXCESS_AIR_MOL, EXCESS_AIR_MOL).build();
     }
 
     /** M2 坩埚炉（docs/012）：无烟囱，可鼓风，开盖每步进 0.15 mol O2，容量 160 mol。 */

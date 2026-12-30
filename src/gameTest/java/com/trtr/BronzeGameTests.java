@@ -103,6 +103,10 @@ public class BronzeGameTests {
         return matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
     }
 
+    private static void run(com.trtr.multiblock.FurnaceBlockEntity entity, int seconds) {
+        for (int i = 0; i < seconds; i++) entity.stepSecond();
+    }
+
     private static void run(ThermalBlockEntity entity, int seconds) {
         for (int i = 0; i < seconds; i++) entity.stepSecond();
     }
@@ -294,8 +298,8 @@ public class BronzeGameTests {
         helper.setBlock(POS, TRTRBlocks.KILN.get());
         KilnBlockEntity kiln = (KilnBlockEntity) helper.getBlockEntity(POS);
         helper.assertTrue(kiln.insert(crushed.copy()) == 1, "Arsenical ore goes in the kiln");
-        kiln.addFuel(Heat.Fuel.CHARCOAL);
-        kiln.addFuel(Heat.Fuel.CHARCOAL);
+        kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+        kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         helper.assertTrue(!BronzeInteractions.applyFumes(player), "A cold kiln is harmless");
         kiln.ignite();
         helper.assertBlockProperty(POS, KilnBlock.LIT, true);
@@ -337,7 +341,7 @@ public class BronzeGameTests {
         KilnBlockEntity kiln = (KilnBlockEntity) helper.getBlockEntity(POS);
         use(helper, player, new ItemStack(BronzeModule.RAW_JAR.get(), 2), Direction.NORTH);
         helper.assertTrue(player.getMainHandItem().isEmpty(), "Jar blanks go in the kiln");
-        for (int i = 0; i < 4; i++) kiln.addFuel(Heat.Fuel.FIREWOOD);
+        for (int i = 0; i < 4; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.FIREWOOD);
         kiln.ignite();
         run(kiln, 20);
         helper.assertTrue(kiln.getItem(0).is(BronzeModule.RAW_JAR.get()), "Not yet hot enough for long enough");

@@ -96,10 +96,11 @@ public final class ChargeSheets {
 
     /**
      * 这个方块能不能录"设备通用"的配料单：任何 {@code FurnaceBlockEntity} 派生的炉窑、任何容器（{@code VesselBlockEntity}），
-     * 以及化工、合成、电气、铅银、钢铁各模块自己的设备。坩埚炉走原来那套更细的记录，不在此列。
+     * 以及化工、合成、电气、铅银、钢铁各模块自己的设备。坩埚炉走原来那套更细的记录，
+     * 陶窑、锻炉由陶工、铁匠自己照看，都不在此列。
      */
     public static boolean isDevice(@Nullable BlockEntity entity) {
-        if (entity == null || entity instanceof CrucibleFurnaceBlockEntity) return false;
+        if (entity == null || entity instanceof com.trtr.block.entity.SmallFurnaceBlockEntity || entity instanceof CrucibleFurnaceBlockEntity) return false;
         if (entity instanceof com.trtr.multiblock.FurnaceBlockEntity || entity instanceof com.trtr.fluid.VesselBlockEntity) return true;
         if (PLANT.contains(module(entity))) return true;
         for (var device : DEVICES) {

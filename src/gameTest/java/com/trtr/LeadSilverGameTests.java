@@ -126,7 +126,7 @@ public class LeadSilverGameTests {
     private static KilnBlockEntity kiln(GameTestHelper helper, BlockPos pos, ItemStack stack) {
         helper.setBlock(pos, TRTRBlocks.KILN.get());
         KilnBlockEntity kiln = helper.getBlockEntity(pos);
-        for (int i = 0; i < 4; i++) kiln.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 4; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         helper.assertTrue(kiln.insert(stack) == 1, "The kiln takes " + stack);
         helper.assertTrue(kiln.ignite(), "The kiln lights");
         return kiln;

@@ -109,6 +109,16 @@ public final class FurnaceModel {
         return taken;
     }
 
+    /** 点着过的份数：烧完的加上正在烧的那一份（小炉的草木灰按这个算，木柴一着就算数）。 */
+    public int litCount(FurnaceFuel fuel) {
+        return burntCount(fuel) + (burning == fuel ? 1 : 0);
+    }
+
+    /** 从点着过的里结掉几份。正在烧的那一份可以先结，烧完时 {@link #burntCount} 从 −1 回到 0。 */
+    public void takeLit(FurnaceFuel fuel, int count) {
+        setBurnt(fuel, burntCount(fuel) - Math.min(count, litCount(fuel)));
+    }
+
     /** 风箱压一次：5 秒鼓风，最多积累 10 秒。 */
     public void pump() {
         blastSeconds = Math.min(BLAST_LIMIT, blastSeconds + BLAST_PER_PUMP);
@@ -273,7 +283,7 @@ public final class FurnaceModel {
     }
 
     public void setBurnt(FurnaceFuel fuel, int count) {
-        if (count <= 0) burnt.remove(fuel); else burnt.put(fuel, count);
+        if (count == 0) burnt.remove(fuel); else burnt.put(fuel, count);
     }
 
     public Map<FurnaceFuel, Integer> burntCounts() {
