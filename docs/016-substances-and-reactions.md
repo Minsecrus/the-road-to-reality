@@ -176,6 +176,8 @@
 | tricalcium_phosphate | Ca3(PO4)2 | 1943 | 3.14 | 骨灰、磷灰石 |
 | monocalcium_phosphate | Ca(H2PO4)2 | 382 分解 | 2.22 | 过磷酸钙有效成分 |
 | chromite | FeCr2O4 | 2450 | 4.8 | |
+| sodium_chromate | Na2CrO4 | 1065 | 2.70 | 铬料熟料里可溶的那一份，黄色 |
+| basic_chromium_sulfate | Cr(OH)SO4 | — | 2.50 | 铬盐，铬鞣用（chemworks 模块 `ChromeSalts`） |
 | sodium_metavanadate | NaVO3 | 903 | 2.84 | 钒渣熟料里可溶的那一份 |
 | ammonium_metavanadate | NH4VO3 | 650 分解 | 2.33 | 淡黄沉淀，煅烧成五氧化二钒 |
 | wolframite | FeWO4 | — | 7.4 | |
@@ -352,6 +354,8 @@
 | `nitric_oxide_oxidation` | `2NO + O2 -> 2NO2` | <420 | 铅室、硝酸塔 |
 | `contact_oxidation` | `2SO2 + O2 -> 2SO3` | 700～900，cat Pt 或 V2O5 | 转化器 |
 | `vanadium_roasting` | `4FeV2O4 + 4Na2CO3 + 5O2 -> 8NaVO3 + 2Fe2O3 + 4CO2` | ≥1000 | 陶窑；钒渣钠化焙烧 |
+| `chromite_roasting` | `4FeCr2O4 + 8Na2CO3 + 7O2 -> 8Na2CrO4 + 2Fe2O3 + 8CO2` | ≥1300 | 陶窑；铬料碱焙 |
+| `chromate_reduction` | `2Na2CrO4 + 3SO2 + H2SO4 -> 2Cr(OH)SO4 + 2Na2SO4` | 溶液 | 铬酸钠还原成鞣皮的铬盐 |
 | `vanadate_precipitation` | `NaVO3 + NH4Cl -> NH4VO3 + NaCl` | 溶液 | 浸出液沉钒 |
 | `vanadate_precipitation_sulfate` | `2NaVO3 + (NH4)2SO4 -> 2NH4VO3 + Na2SO4` | 溶液 | 用硫酸铵沉钒 |
 | `metavanadate_calcination` | `2NH4VO3 -> V2O5 + 2NH3 + H2O` | ≥650 | 陶窑 |

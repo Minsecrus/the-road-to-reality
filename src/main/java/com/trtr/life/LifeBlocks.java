@@ -769,7 +769,7 @@ public final class LifeBlocks {
     public static final class TanningPitBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
         /** 外观（docs/033）：池里是什么液，有没有泡着皮。 */
         public enum Bath implements net.minecraft.util.StringRepresentable {
-            NONE, WATER, LIME, BARK, ALUM;
+            NONE, WATER, LIME, BARK, ALUM, CHROME;
 
             @Override
             public String getSerializedName() {
@@ -869,6 +869,9 @@ public final class LifeBlocks {
                     stack.consume(BARK_PER_BATH, player);
                     vat.setMode(Liquor.BARK.name());
                 }
+            } else if (liquor == Liquor.WATER && soaking.isEmpty() && stack.is(com.trtr.chemworks.ChromeSalts.CHROME_SALT.get())) {
+                stack.consume(1, player);
+                vat.setMode(Liquor.CHROME.name());
             } else if (liquor == Liquor.WATER && soaking.isEmpty() && stack.is(LifeModule.ALUM.get())) {
                 ItemStack salt = player.getItemInHand(LifeItems.other(hand));
                 if (!salt.is(LifeModule.SALT.get())) {

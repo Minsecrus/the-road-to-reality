@@ -2301,7 +2301,7 @@
   "item.trtr.form.flask": "Flask of %s",
   "block.trtr.spent_wall_torch": "Spent Torch",
   "message.trtr.tanning_pit_none": "Empty. Fill it with water first",
-  "message.trtr.tanning_pit_water": "Clean water. Delimes hides; add lime, bark or alum to make a liquor",
+  "message.trtr.tanning_pit_water": "Clean water. Delimes hides; add lime, bark, alum or chrome salt to make a liquor",
   "message.trtr.tanning_pit_lime": "Lime slurry: soak scraped hides for 3 days",
   "message.trtr.tanning_pit_bark": "Bark liquor: soak delimed hides for 10 days",
   "message.trtr.tanning_pit_alum": "Alum liquor: soak delimed hides for 1 day",
@@ -3017,5 +3017,16 @@
   "tooltip.trtr.verdigris": "Tinged green",
   "message.trtr.ate_verdigris": "It tastes of copper and your stomach turns: sour food dissolves verdigris from a bare copper pot",
   "message.trtr.drank_foul_water": "The water tastes wrong, and your belly begins to ache",
-  "message.trtr.needs_pure_tin": "Tinning needs clean molten tin; there is other metal in the crucible"
+  "message.trtr.needs_pure_tin": "Tinning needs clean molten tin; there is other metal in the crucible",
+  "item.trtr.chrome_charge": "Chrome Roasting Charge",
+  "item.trtr.chrome_clinker": "Chrome Clinker",
+  "item.trtr.chrome_salt": "Chrome Salt",
+  "substance.trtr.sodium_chromate": "Sodium chromate",
+  "substance.trtr.basic_chromium_sulfate": "Basic chromium sulfate",
+  "reaction.trtr.chromite_roasting": "Chromite and soda fired to a yellow clinker",
+  "reaction.trtr.chromate_reduction": "The yellow liquor turned green",
+  "tooltip.trtr.chrome_charge": "Fire it past 1300 K in a kiln. More soda opens more of the ore",
+  "tooltip.trtr.chrome_clinker": "Steep it for a yellow liquor, add sulfuric acid and sulfur dioxide water until it turns green, then dry it down for chrome salt",
+  "tooltip.trtr.chrome_salt": "One makes a vat of tanning liquor: delimed hides are leather in six hours",
+  "message.trtr.tanning_pit_chrome": "Chrome liquor: soak delimed hides for 6 hours"
 }

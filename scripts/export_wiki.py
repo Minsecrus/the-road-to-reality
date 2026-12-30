@@ -215,6 +215,8 @@ def created_in_code() -> dict:
 
 # Where the items come from that no data file names, checked in the code. Words a player can act on; {id} is an item.
 BY_HAND = {
+    'chrome_charge': '含铬铁矿的{crushed_ore}或精矿和{soda_ash}合成', 'chrome_clinker': '{chrome_charge}入窑烧到 1300 K 以上',
+    'chrome_salt': '{chrome_clinker}水浸，黄液里加硫酸和二氧化硫水转绿，蒸干后刮出',
     'tinplate': '{iron_plate}对着开盖、化着纯锡液的{crucible_furnace}右键，蘸一下成一张', 'tinned_copper_pot': '{copper_pot}对着开盖、化着纯锡液的{crucible_furnace}右键挂锡',
     'berry_preserve': '锅、两份甜浆果和一份糖（或蜂蜜）放进合成格，出两份，锅留下', 'foul_water_bottle': '玻璃瓶从受污染的水里灌',
     'soft_rock': '地表的灰白软岩', 'charcoal_heap': '封严的柴堆烧透后留下', 'wood_tar': '点火前把空{jar}放在柴堆脚下，封严烧完流满一罐',

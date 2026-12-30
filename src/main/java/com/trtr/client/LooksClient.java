@@ -34,6 +34,7 @@ public final class LooksClient {
             case LIME -> 0xD9D8C8;
             case BARK -> 0x6B4526;
             case ALUM -> 0xB8CCD6;
+            case CHROME -> 0x3F7A5A;
             default -> Looks.Liquid.WATER.color();
         };
     }

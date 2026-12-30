@@ -59,6 +59,7 @@ COLOURS: dict[str, tuple[int, int, int]] = {
     'item/tinplate': (206, 212, 216), 'item/tin_can': (184, 190, 196), 'item/packed_can': (168, 174, 180),
     'item/canned_meat': (164, 84, 66), 'item/copper_pot': (200, 116, 76), 'item/tinned_copper_pot': (204, 176, 156),
     'item/berry_preserve': (140, 28, 40), 'item/foul_water_bottle': (134, 122, 70),
+    'item/chrome_charge': (92, 92, 92), 'item/chrome_clinker': (206, 170, 52), 'item/chrome_salt': (58, 116, 74),
 }
 
 

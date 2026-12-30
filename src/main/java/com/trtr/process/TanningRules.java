@@ -14,20 +14,22 @@ public final class TanningRules {
         /** 树皮液：植鞣 10 个游戏日。 */
         BARK(10),
         /** 明矾 + 盐：白鞣 1 个游戏日。 */
-        ALUM(1);
+        ALUM(1),
+        /** 铬盐：铬鞣 6 小时（四分之一个游戏日）。 */
+        CHROME(0.25);
 
-        private final int days;
+        private final double length;
 
-        Liquor(int days) {
-            this.days = days;
+        Liquor(double days) {
+            this.length = days;
         }
 
         public int days() {
-            return days;
+            return (int) Math.ceil(length);
         }
 
         public long ticks() {
-            return (long) days * TICKS_PER_DAY;
+            return Math.round(length * TICKS_PER_DAY);
         }
     }
 
@@ -39,7 +41,7 @@ public final class TanningRules {
         return switch (liquor) {
             case LIME -> hide == Hide.SCRAPED;
             case WATER -> hide == Hide.LIMED;
-            case BARK, ALUM -> hide == Hide.DELIMED;
+            case BARK, ALUM, CHROME -> hide == Hide.DELIMED;
             case NONE -> false;
         };
     }
@@ -56,7 +58,7 @@ public final class TanningRules {
         return switch (liquor) {
             case LIME -> Hide.LIMED;
             case WATER -> Hide.DELIMED;
-            case BARK -> Hide.TANNED;
+            case BARK, CHROME -> Hide.TANNED;
             case ALUM -> Hide.TAWED;
             case NONE -> hide;
         };

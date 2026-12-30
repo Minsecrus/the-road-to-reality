@@ -375,7 +375,7 @@ overlay_states('clay_pot', [({'contents': '1'}, 'clay_pot_water'), ({'contents':
                             ({'steamer': 'true'}, 'clay_pot_steamer')])
 surface_model('tanning_pit_liquor', [2, 8, 2], [14, 8, 14], 'look/liquid', tint=0)
 surface_model('tanning_pit_hides', [3, 8.2, 3], [13, 8.2, 13], 'look/hides')
-overlay_states('tanning_pit', [({'liquor': 'water|lime|bark|alum'}, 'tanning_pit_liquor'), ({'hides': 'true'}, 'tanning_pit_hides')])
+overlay_states('tanning_pit', [({'liquor': 'water|lime|bark|alum|chrome'}, 'tanning_pit_liquor'), ({'hides': 'true'}, 'tanning_pit_hides')])
 
 # ---- docs/020 gaps. Outlines, properties and collision are those of com.trtr.life.LifeGaps; textures by paint_gaps_early_textures.py.
 def turned(elements):
@@ -827,10 +827,11 @@ t.update({
     'message.trtr.pit_needs_salt': ('明矾要配盐：另一只手拿盐', 'Alum needs salt: hold salt in the other hand'),
     # The tanning pit's own keys: `message.trtr.pit_water` belongs to the lime module's slaking pit (docs/033).
     'message.trtr.tanning_pit_none': ('空池。先灌水', 'Empty. Fill it with water first'),
-    'message.trtr.tanning_pit_water': ('清水。可脱灰；加石灰、树皮或明矾配成鞣液',
-                               'Clean water. Delimes hides; add lime, bark or alum to make a liquor'),
+    'message.trtr.tanning_pit_water': ('清水。可脱灰；加石灰、树皮、明矾或铬盐配成鞣液',
+                               'Clean water. Delimes hides; add lime, bark, alum or chrome salt to make a liquor'),
     'message.trtr.tanning_pit_lime': ('石灰浆：泡刮净的生皮 3 天', 'Lime slurry: soak scraped hides for 3 days'),
     'message.trtr.tanning_pit_bark': ('树皮液：泡脱灰皮 10 天', 'Bark liquor: soak delimed hides for 10 days'),
+    'message.trtr.tanning_pit_chrome': ('铬盐液：泡脱灰皮 6 小时', 'Chrome liquor: soak delimed hides for 6 hours'),
     'message.trtr.tanning_pit_alum': ('矾液：泡脱灰皮 1 天', 'Alum liquor: soak delimed hides for 1 day'),
     'message.trtr.pit_soaking': ('还要泡 %s 天（蹲下取回）', '%s more day(s) to go (sneak to take them back)'),
     'message.trtr.ate_spoiled': ('这东西已经坏了', 'That had gone off'),

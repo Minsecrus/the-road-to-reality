@@ -20,7 +20,7 @@ final class ReactionDevices {
         at("block.trtr.kiln_hearth", "salt_glazing");
         at("block.trtr.kiln", "goethite_dehydration", "siderite_decomposition", "wustite_roasting", "magnetite_roasting", "phosphorus_roasting",
                 "leblanc_reduction", "leblanc_exchange", "bicarbonate_calcination", "chloroplatinate_ignition",
-                "vanadium_roasting", "metavanadate_calcination");
+                "vanadium_roasting", "metavanadate_calcination", "chromite_roasting");
         at("item.trtr.carburising_box", "carburization");
         at("block.trtr.zinc_retort", "zinc_reduction", "cinnabar_roasting", "pyrite_decomposition", "vitriol_distillation");
         at("block.trtr.weathering_bed", "pyrite_weathering", "chalcopyrite_weathering");

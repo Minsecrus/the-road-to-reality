@@ -133,7 +133,7 @@
 | 250 mB，灌水不耗水源，有水不堆叠，水量条 | 已做 | `J/bronze/JarItem.java:30,74-139`；`BronzeGameTests.jarIsFiredFilledAndPouredWithoutPlacingWater` |
 | 泼水灭火，不放水方块 | 已做 | `JarItem.java:54-67` |
 | `pourWater`、`registerPourListener` | 已做 | `JarItem.java:46,54` |
-| 陶罐接柴堆焦油 | 未做 | 柴堆只出 C 和 H₂O；焦油只有焦炉出 |
+| 陶罐接柴堆焦油 | 已做 | 空罐点火前塞进柴堆，封得严（出满 3 块炭）的一窑得一罐木焦油，否则罐子还回来（`J/block/FirewoodStackBlock.java:80-92,143-147`）；收尾轮核对过，没有缺口 |
 | 储盐水 | 部分 | 放下的罐子能装溶液（`J/fluid/FluidItems.java:47-65`）；对着海灌的是清水（`JarItem.java:105-112`） |
 | 素陶渗水 | 部分 | 放下后每分钟渗 1%（`P/Corrosion.java:26`）；物品状态不渗 |
 | 上釉 | 已做 | 陶罐 + 草木灰，1250 K（`J/fluid/FluidModule.java:104,148-156`） |
@@ -499,7 +499,7 @@ leadsilver 状态小节仍然准确。
 | 浸灰 3 日、植鞣 10 日 | 已做 | `LGT.hidesAreLimedDelimedTannedAndTawedInThePit` |
 | 脱灰：清水或弱酸 | 部分 | 只有清水 |
 | 明矾鞣 1 日 | 部分 | 规则可用，明矾没有来源 |
-| 铬鞣；加脂 | 未做 | |
+| 铬鞣；加脂 | 已做 | 铬盐：碎铬铁矿配纯碱入窑 1300 K，水浸得铬酸钠，加硫酸和 SO₂ 水还原，蒸干刮出；一份一池，脱灰皮 6 小时成鞣制革，鞣皮工会优先用它（`J/chemworks/ChromeSalts.java`、`P/TanningRules.java`）。加脂见第二部分 |
 | 鞣制革寿命 ×3 | 部分 | 围裙、手套、靴是；皮甲、风箱、皮带不是 |
 | 传动皮带必须用鞣制革 | 未做 | `D/recipe/drive_belt.json` 用普通皮革（动力模块） |
 | 植物绳；麻绳 | 已做 | 麻纤维纺出同一种绳 |

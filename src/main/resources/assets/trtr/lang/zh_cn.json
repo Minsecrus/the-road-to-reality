@@ -2301,7 +2301,7 @@
   "item.trtr.form.flask": "瓶装%s",
   "block.trtr.spent_wall_torch": "燃尽的火把",
   "message.trtr.tanning_pit_none": "空池。先灌水",
-  "message.trtr.tanning_pit_water": "清水。可脱灰；加石灰、树皮或明矾配成鞣液",
+  "message.trtr.tanning_pit_water": "清水。可脱灰；加石灰、树皮、明矾或铬盐配成鞣液",
   "message.trtr.tanning_pit_lime": "石灰浆：泡刮净的生皮 3 天",
   "message.trtr.tanning_pit_bark": "树皮液：泡脱灰皮 10 天",
   "message.trtr.tanning_pit_alum": "矾液：泡脱灰皮 1 天",
@@ -3017,5 +3017,16 @@
   "tooltip.trtr.verdigris": "泛着一层绿",
   "message.trtr.ate_verdigris": "一股铜腥味，胃里翻腾：铜锅煮酸的会溶出铜绿",
   "message.trtr.drank_foul_water": "水有股怪味，肚子疼起来",
-  "message.trtr.needs_pure_tin": "镀锡要干净的锡液，坩埚里掺了别的金属"
+  "message.trtr.needs_pure_tin": "镀锡要干净的锡液，坩埚里掺了别的金属",
+  "item.trtr.chrome_charge": "铬料",
+  "item.trtr.chrome_clinker": "铬料熟料",
+  "item.trtr.chrome_salt": "铬盐",
+  "substance.trtr.sodium_chromate": "铬酸钠",
+  "substance.trtr.basic_chromium_sulfate": "碱式硫酸铬",
+  "reaction.trtr.chromite_roasting": "铬铁矿和纯碱烧成了黄色的熟料",
+  "reaction.trtr.chromate_reduction": "黄色的液转成了绿色",
+  "tooltip.trtr.chrome_charge": "进陶窑烧到 1300 K 以上。纯碱越多，焙开的矿越多",
+  "tooltip.trtr.chrome_clinker": "在浸出槽里泡出黄液，加硫酸和二氧化硫水，黄转绿后蒸干刮出铬盐",
+  "tooltip.trtr.chrome_salt": "一份配一池清水：脱灰皮泡六小时就鞣成",
+  "message.trtr.tanning_pit_chrome": "铬盐液：泡脱灰皮 6 小时"
 }
