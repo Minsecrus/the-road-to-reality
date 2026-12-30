@@ -429,10 +429,13 @@ def item_picture(item: str) -> Image.Image | None:
         turn = gui.get('rotation', [30, 225, 0])
         camera = rm.rotation('x', turn[0]) @ rm.rotation('y', turn[1])
         rm.TINT = [1.0, 1.0, 1.0] if 'milk' in path else None
-        picture = rm.draw([(model, 0, 0)], False, camera=camera, scale=rm.SIZE / 16 * gui.get('scale', [0.625])[0])
+        picture = rm.draw([(model, 0, 0)], False, camera=camera, scale=rm.SIZE / 16 * gui.get('scale', [0.625])[0],
+                          size=rm.SIZE * 4)  # room for models that reach out of the slot: the lamps, the bird cage, the big machines
         box = picture.getbbox()
         if not box:
             return None
+        if min(box[:2]) == 0 or max(box[2:]) == picture.width:
+            raise SystemExit(f'{item}: the model reaches out of the canvas, its picture would be cut')
         side = max(box[2] - box[0], box[3] - box[1])
         square = Image.new('RGBA', (side, side))
         square.paste(picture.crop(box), ((side - box[2] + box[0]) // 2, (side - box[3] + box[1]) // 2))

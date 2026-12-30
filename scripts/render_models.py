@@ -167,9 +167,9 @@ def view(back: bool) -> np.ndarray:
     return rotation('x', 28) @ rotation('y', yaw)
 
 
-def draw(parts, back: bool, camera=None, scale=SCALE, lift=(0, 0)) -> Image.Image:
+def draw(parts, back: bool, camera=None, scale=SCALE, lift=(0, 0), size=SIZE) -> Image.Image:
     camera = view(back) if camera is None else camera
-    colour, depth = np.zeros((SIZE, SIZE, 4), np.float32), np.full((SIZE, SIZE), -1e9)
+    colour, depth = np.zeros((size, size, 4), np.float32), np.full((size, size), -1e9)
     late = []
     for value, x, y in parts:
         for points, uv, name, normal, shaded, tinted, blend in quads(value, x, y):
@@ -183,13 +183,13 @@ def draw(parts, back: bool, camera=None, scale=SCALE, lift=(0, 0)) -> Image.Imag
             late.append((blend, (camera @ points.T).T, uv, pixels, light))
     late.sort(key=lambda entry: (entry[0], entry[1][:, 2].mean() if entry[0] else 0))
     for blend, points, uv, pixels, light in late:
-        screen = (points[:, :2] + lift) * [scale, -scale] + SIZE / 2
+        screen = (points[:, :2] + lift) * [scale, -scale] + size / 2
         p0, across, down = screen[0], screen[3] - screen[0], screen[1] - screen[0]
         det = across[0] * down[1] - across[1] * down[0]
         if abs(det) < 1e-6:
             continue
-        low = np.clip(np.floor(screen.min(0)).astype(int), 0, SIZE)
-        high = np.clip(np.ceil(screen.max(0)).astype(int) + 1, 0, SIZE)
+        low = np.clip(np.floor(screen.min(0)).astype(int), 0, size)
+        high = np.clip(np.ceil(screen.max(0)).astype(int) + 1, 0, size)
         gx, gy = np.meshgrid(np.arange(low[0], high[0]) + 0.5, np.arange(low[1], high[1]) + 0.5)
         dx, dy = gx - p0[0], gy - p0[1]
         s, t = (dx * down[1] - dy * down[0]) / det, (dy * across[0] - dx * across[1]) / det
