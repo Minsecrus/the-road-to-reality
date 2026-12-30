@@ -302,12 +302,12 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 
 ### 原版配方（ADR-008）
 
-`civ.DisabledRecipes` 在 `RecipeTakeover` 之后运行，读取所有数据包的 `data/<命名空间>/trtr/disabled_recipes/*.json`（格式同标签：`replace` + `values`，值是配方 id）并删除这些配方。没有改 `RecipeTakeover`，它原有的清单照旧。`data/trtr/trtr/disabled_recipes/vanilla_metal.json` 禁用 46 条：
+`civ.DisabledRecipes` 在 `RecipeTakeover` 之后运行，读取所有数据包的 `data/<命名空间>/trtr/disabled_recipes/*.json`（格式同标签：`replace` + `values`，值是配方 id）并删除这些配方。没有改 `RecipeTakeover`，它原有的清单照旧。`data/trtr/trtr/disabled_recipes/vanilla_metal.json` 禁用 26 条（用到钻石的原版配方一律保留）：
 
-- 铁、金、钻石的剑、镐、斧、锹、锄（15 条）：`iron_sword` `iron_pickaxe` `iron_axe` `iron_shovel` `iron_hoe`，`golden_*`、`diamond_*` 同
-- 铁、金、钻石的头盔、胸甲、护腿、靴子（12 条）：`iron_helmet` `iron_chestplate` `iron_leggings` `iron_boots`，`golden_*`、`diamond_*` 同
-- 下界合金升级（9 条）：`netherite_sword_smithing` `netherite_pickaxe_smithing` `netherite_axe_smithing` `netherite_shovel_smithing` `netherite_hoe_smithing` `netherite_helmet_smithing` `netherite_chestplate_smithing` `netherite_leggings_smithing` `netherite_boots_smithing`
-- 其余（10 条）：`bucket` `shears` `flint_and_steel` `shield` `crossbow` `anvil` `smithing_table` `fire_charge` `tnt_minecart` `furnace_minecart`
+- 铁、金的剑、镐、斧、锹、锄（10 条）：`iron_sword` `iron_pickaxe` `iron_axe` `iron_shovel` `iron_hoe`，`golden_*` 同
+- 铁、金的头盔、胸甲、护腿、靴子（8 条）：`iron_helmet` `iron_chestplate` `iron_leggings` `iron_boots`，`golden_*` 同
+- 其余（8 条）：`bucket` `shears` `shield` `crossbow` `anvil` `fire_charge` `tnt_minecart` `furnace_minecart`
+- 钻石工具和盔甲、下界合金升级、锻造台、打火石原来也在清单里，已恢复。远古残骸在陶窑里 ≥1250 K 烧成下界合金碎片
 
 附魔台、书架、玻璃瓶等附魔与酿造相关配方未动（酿造台的配方早已由 `RecipeTakeover` 禁用）；铁轨、矿车、漏斗、炼药锅、指南针、时钟、盔甲纹饰的配方未动。
 

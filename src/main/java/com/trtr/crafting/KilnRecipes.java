@@ -15,6 +15,8 @@ import net.minecraft.world.item.Items;
  */
 public final class KilnRecipes {
     private static final double HOTTEST_K = 1500;
+    /** 远古残骸烧成下界合金碎片（原版的熔炉配方由陶窑接手）：木炭窑不加烟囱就够。 */
+    private static final double DEBRIS_K = 1250;
 
     /** 扩展点：模块登记自己的窑内转变。 */
     public interface Rule {
@@ -54,7 +56,7 @@ public final class KilnRecipes {
         for (Rule rule : RULES) {
             if (rule.accepts(stack)) return true;
         }
-        return stack.is(Items.CLAY_BALL) || stack.is(TRTRItems.RAW_CRUCIBLE.get())
+        return stack.is(Items.CLAY_BALL) || stack.is(Items.ANCIENT_DEBRIS) || stack.is(TRTRItems.RAW_CRUCIBLE.get())
                 || TRTRItems.CastShape.ofRawMold(stack) != null || isOre(stack)
                 || TRTRItems.CastShape.ofHead(stack) != null;
     }
@@ -74,6 +76,9 @@ public final class KilnRecipes {
         KilnRules.CeramicStage stage = KilnRules.ceramicStage(temperatureK);
         if (stack.is(Items.CLAY_BALL)) {
             return stage == KilnRules.CeramicStage.RAW ? null : new ItemStack(Items.BRICK, stack.getCount());
+        }
+        if (stack.is(Items.ANCIENT_DEBRIS)) {
+            return temperatureK < DEBRIS_K ? null : new ItemStack(Items.NETHERITE_SCRAP, stack.getCount());
         }
         TRTRItems.CastShape shape = TRTRItems.CastShape.ofRawMold(stack);
         if (shape != null) {

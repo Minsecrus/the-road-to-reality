@@ -480,17 +480,17 @@ public class CivGameTests {
 
     private static void assertMetalRecipesDisabled(GameTestHelper helper) {
         var manager = helper.getLevel().getRecipeManager();
-        helper.assertTrue(DisabledRecipes.current().size() >= 46, "The disabled-recipe list was not read");
+        helper.assertTrue(DisabledRecipes.current().size() >= 26, "The disabled-recipe list was not read");
         for (ResourceLocation id : DisabledRecipes.current()) {
             helper.assertTrue(manager.byKey(id).isEmpty(), "Disabled recipe returned: " + id);
         }
-        for (String name : List.of("iron_pickaxe", "iron_sword", "golden_helmet", "diamond_axe", "diamond_boots",
-                "netherite_pickaxe_smithing", "bucket", "shears", "flint_and_steel", "anvil", "smithing_table",
+        for (String name : List.of("iron_pickaxe", "iron_sword", "golden_helmet", "bucket", "shears", "anvil",
                 "shield", "fire_charge")) {
             helper.assertTrue(DisabledRecipes.current().contains(ResourceLocation.withDefaultNamespace(name)),
                     "Not on the list: " + name);
         }
-        for (String name : List.of("oak_planks", "stick", "chest", "oak_door", "torch", "enchanting_table",
+        for (String name : List.of("oak_planks", "stick", "chest", "oak_door", "torch", "enchanting_table", "diamond_pickaxe",
+                "diamond_chestplate", "netherite_pickaxe_smithing", "smithing_table", "flint_and_steel",
                 "bookshelf", "glass_bottle", "white_bed")) {
             helper.assertTrue(manager.byKey(ResourceLocation.withDefaultNamespace(name)).isPresent(),
                     "Recipe must remain: " + name);

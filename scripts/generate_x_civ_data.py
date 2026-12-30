@@ -132,11 +132,11 @@ write(PACK + 'data/trtr/neoforge/structure_modifier/remove_hut_witches.json', {
     'type': 'neoforge:remove_spawns', 'structures': 'minecraft:swamp_hut', 'entity_types': 'minecraft:witch'})
 
 # ---- vanilla recipes that would bypass the mod's metallurgy (ADR-008). Read by civ.DisabledRecipes.
+# Everything made with diamonds stays vanilla, and so does what follows from it: the netherite upgrade, the smithing
+# table, and flint and steel, which lights the Nether portal (and the gas producer and ammonia burner).
 DISABLED = (
-    [name for material in ['iron', 'golden', 'diamond'] for name in gear(material, TOOLS) + gear(material, ARMOUR)]
-    + [f'netherite_{kind}_smithing' for kind in TOOLS + ARMOUR]
-    + ['bucket', 'shears', 'flint_and_steel', 'shield', 'crossbow', 'anvil', 'smithing_table', 'fire_charge',
-       'tnt_minecart', 'furnace_minecart'])
+    [name for material in ['iron', 'golden'] for name in gear(material, TOOLS) + gear(material, ARMOUR)]
+    + ['bucket', 'shears', 'shield', 'crossbow', 'anvil', 'fire_charge', 'tnt_minecart', 'furnace_minecart'])
 write('data/trtr/trtr/disabled_recipes/vanilla_metal.json', {'replace': False, 'values': mc(DISABLED)})
 
 # ---- translations

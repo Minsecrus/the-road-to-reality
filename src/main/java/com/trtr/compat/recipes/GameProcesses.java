@@ -173,6 +173,7 @@ public final class GameProcesses {
     static List<ItemStack> kilnCandidates(RecipeManager recipes, HolderLookup.Provider registries) {
         List<ItemStack> candidates = new ArrayList<>();
         candidates.add(new ItemStack(Items.CLAY_BALL));
+        candidates.add(new ItemStack(Items.ANCIENT_DEBRIS));
         candidates.addAll(itemsMatching(stack -> isTrtr(stack.getItem())));
         for (RecipeHolder<?> holder : recipes.getRecipes()) {
             if (!holder.id().getNamespace().equals(TRTR.MODID)) continue;
