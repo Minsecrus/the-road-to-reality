@@ -3291,4 +3291,7 @@
   "message.trtr.oil_jar_nothing": "No loose sodium on you, or the jar is full",
   "message.trtr.sodium_fizzing": "The sodium you carry is fizzing: get dry, or pack it in an oil jar",
   "message.trtr.sodium_flares": "The sodium you carry has caught fire",
+  "message.trtr.hydrogen_halo": "A pale blue halo on the flame: there is hydrogen in here",
+  "message.trtr.hydrogen_halo_lamp": "The safety lamp fills with pale blue fire: explosive hydrogen, no open flame here",
+  "message.trtr.hydrogen_held_flame": "The flame shoots up blue, the air is explosive: put it away and get out"
 }

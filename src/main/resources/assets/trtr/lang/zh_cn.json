@@ -3291,4 +3291,7 @@
   "message.trtr.oil_jar_nothing": "身上没有散放的钠，或者罐子满了",
   "message.trtr.sodium_fizzing": "身上的钠嘶嘶冒泡：离开水，或者收进油罐",
   "message.trtr.sodium_flares": "身上的钠着了",
+  "message.trtr.hydrogen_halo": "火苗外罩着一层淡蓝：屋里有氢气",
+  "message.trtr.hydrogen_halo_lamp": "安全灯里满是淡蓝的火：氢气已到爆炸浓度，别点明火",
+  "message.trtr.hydrogen_held_flame": "火苗窜起蓝焰，屋里是爆鸣气：收起火，快出去"
 }

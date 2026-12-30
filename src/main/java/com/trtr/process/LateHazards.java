@@ -22,6 +22,11 @@ public final class LateHazards {
         return fraction >= HYDROGEN_LOWER - 1e-12 && fraction <= HYDROGEN_UPPER + 1e-12;
     }
 
+    /** 手里的火苗（或安全灯）从这个浓度起显出淡蓝的焰晕，比爆炸下限早得多。 */
+    public static final double HYDROGEN_HALO = 0.01;
+    /** 举着明火进了爆炸限内的屋子，焰晕窜起到炸开之间的秒数。 */
+    public static final int HELD_FLAME_SECONDS = 4;
+
     /** 这一炸烧掉的氢：屋里的氧够就全烧，不够（富氢）只烧到氧用完，2H2 + O2。 */
     public static double hydrogenBurnt(double hydrogenMol, int cells) {
         double fraction = hydrogenFraction(hydrogenMol, cells);
@@ -53,11 +58,6 @@ public final class LateHazards {
         return sodiumMol < SODIUM_MIN_MOL ? 0 : (float) Math.max(1, Math.min(6, 1 + Math.sqrt(sodiumMol)));
     }
 
-    /** 放出的氢，mol。 */
-    public static double sodiumHydrogen(double sodiumMol) {
-        return sodiumMol / 2;
-    }
-
     /** 身上的钠在水里泡 4 秒、在雨里淋 12 秒才着，之前只是嘶嘶冒泡。 */
     public static final int PACK_WETNESS_FLARE = 12;
     /** 着了一件以后，下一件隔多久：水里 2 秒、雨里 6 秒。 */
@@ -71,6 +71,11 @@ public final class LateHazards {
     /** 背包里一件钠着了烧多少（半颗心为 1）：1 + √mol，至多 6。 */
     public static float packBurn(double sodiumMol) {
         return (float) Math.min(6, 1 + Math.sqrt(sodiumMol));
+    }
+
+    /** 放出的氢，mol。 */
+    public static double sodiumHydrogen(double sodiumMol) {
+        return sodiumMol / 2;
     }
 
     // ---- 二氧化氮：吸进去当时只是呛一下，几小时后肺水肿
