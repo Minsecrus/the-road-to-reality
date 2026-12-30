@@ -6,7 +6,7 @@ const repository = 'https://github.com/Minsecrus/the-road-to-reality'
   <div class="home">
     <section>
       <h1>现实之路</h1>
-      <p>Minecraft 1.21.1 的 NeoForge 模组：从打制燧石开始，照真实的矿物和化学，一步步走到电解铝和合成氨。</p>
+      <p>Minecraft 1.21.1 的 NeoForge 模组</p>
       <a class="get" :href="`${repository}/releases`">下载</a>
     </section>
     <footer>
