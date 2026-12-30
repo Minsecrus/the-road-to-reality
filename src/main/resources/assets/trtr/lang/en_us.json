@@ -3293,5 +3293,11 @@
   "item.trtr.ferroalloy.ni": "Ferronickel",
   "item.trtr.ferroalloy.w": "Ferrotungsten",
   "item.trtr.ferroalloy.v": "Ferrovanadium",
-  "item.trtr.ferroalloy.ti": "Ferrotitanium"
+  "item.trtr.ferroalloy.ti": "Ferrotitanium",
+  "substance.trtr.sodium_tungstate": "Sodium tungstate",
+  "substance.trtr.tungstic_acid": "Tungstic acid",
+  "reaction.trtr.wolframite_digestion": "Hot lye opened the wolframite and left the tin stone behind",
+  "reaction.trtr.tungstic_precipitation": "Acid brought down yellow tungstic acid",
+  "reaction.trtr.tungstic_calcination": "Tungstic acid burned to the oxide",
+  "reaction.trtr.magnetite_carbon_reduction": "Under the arc, charcoal reduced magnetite to iron"
 }

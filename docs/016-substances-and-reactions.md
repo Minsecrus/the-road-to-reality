@@ -181,7 +181,9 @@
 | basic_chromium_sulfate | Cr(OH)SO4 | — | 2.50 | 铬盐，铬鞣用（chemworks 模块 `ChromeSalts`） |
 | sodium_metavanadate | NaVO3 | 903 | 2.84 | 钒渣熟料里可溶的那一份 |
 | ammonium_metavanadate | NH4VO3 | 650 分解 | 2.33 | 淡黄沉淀，煅烧成五氧化二钒 |
-| wolframite | FeWO4 | — | 7.4 | |
+| wolframite | FeWO4 | — | 7.4 | 黑钨矿；锡石脉里带一点 |
+| sodium_tungstate | Na2WO4 | 969 | 4.18 | 黑钨矿碱溶液里的钨 |
+| tungstic_acid | H2WO4 | 370 起失水 | 5.5 | 黄色沉淀，烧成三氧化钨 |
 | cementite | Fe3C | — | 7.69 | 钢里的碳以此计 |
 | sulfuric_acid | H2SO4 | 283；610 | 1.83 | |
 | hydrochloric_acid | HCl | 159；188 | — | 气体；水溶液为盐酸 |
@@ -336,6 +338,9 @@
 | `garnierite_roasting` | `Ni3Si2O5(OH)4 -> 3NiO + 2SiO2 + 2H2O` | ≥900 | 陶窑；红土镍矿脱水 |
 | `pentlandite_roasting` | `4Fe9Ni9S16 + 109O2 -> 36NiO + 18Fe2O3 + 64SO2` | ≥900 | 陶窑、多膛炉 |
 | `scheelite_digestion` | `CaWO4 + 2HCl -> WO3 + CaCl2 + H2O` | 溶液 | 盐酸分解白钨矿（钨酸按 WO3 计） |
+| `wolframite_digestion` | `FeWO4 + 2NaOH -> Na2WO4 + FeO + H2O` | 350～373，溶液 | 溶解槽：热烧碱液溶黑钨矿，锡石不溶；铁按 FeO 计 |
+| `tungstic_precipitation` | `Na2WO4 + 2HCl -> H2WO4 + 2NaCl` | 溶液 | 加盐酸沉出黄色钨酸 |
+| `tungstic_calcination` | `H2WO4 -> WO3 + H2O` | ≥600 | 陶窑 |
 | `tungsten_reduction` | `WO3 + 3H2 -> W + 3H2O` | ≥1100 | 管式炉 |
 | `thermite_iron` | `Fe2O3 + 2Al -> 2Fe + Al2O3` | 引燃 | 铝热焊 |
 | `thermite_chromium` | `Cr2O3 + 2Al -> 2Cr + Al2O3` | 引燃 | 无碳铬 |

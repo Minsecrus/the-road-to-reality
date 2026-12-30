@@ -337,7 +337,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     public ItemStack extractItem(int max, boolean simulate) {
         if (outputs.isEmpty() && kind() == Kind.ARC && !on && !furnace.contents().isEmpty()) {
             List<ItemStack> heat = poured(furnace.contents());
-            if (simulate && ladleBelow() != null) heat = poured(furnace.contents().filter(substance -> !isMetal(substance)));
+            if (simulate && ladleBelow() != null) heat = poured(without(furnace.contents(), metalOf(furnace.contents())));
             if (simulate) return heat.isEmpty() ? ItemStack.EMPTY : heat.get(0);
             outputs.addAll(tap());
         }
@@ -363,10 +363,11 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             double hearthK = temperature();
             Mixture all = furnace.dump();
             LadleBlockEntity ladle = ladleBelow();
-            Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
+            Mixture metal = metalOf(all);
             if (ladle != null && metal.totalMoles() >= 0.01) {
                 double left = metal.totalMoles() - ladle.pour(metal, hearthK);
-                out.addAll(poured(all.filter(substance -> !isMetal(substance)).plusAll(metal.scaled(Math.max(0, left / metal.totalMoles())))));
+                out.addAll(poured(without(all, metal)));
+                if (left >= 0.01) out.add(ElectricModule.metal(metal.scaled(left / metal.totalMoles()).atTemperature(Heat.AMBIENT_K)));
             } else {
                 out.addAll(poured(all));
             }
@@ -382,12 +383,29 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return level != null && level.getBlockEntity(worldPosition.below()) instanceof LadleBlockEntity ladle ? ladle : null;
     }
 
+    /** 铁水里溶得住的碳，占金属质量的比例：炼钢时钢里的碳不会浮到渣里去。 */
+    public static final double DISSOLVED_CARBON = 0.02;
+
+    /** 出炉时归金属的那部分：全部金属，有铁时再带上溶在里面的碳。 */
+    private static Mixture metalOf(Mixture all) {
+        Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
+        double carbon = metal.contains(TRTRSubstances.IRON)
+                ? Math.min(all.amountOf(TRTRSubstances.CARBON), DISSOLVED_CARBON * metal.totalMass() / TRTRSubstances.CARBON.molarMass()) : 0;
+        return carbon > 1e-9 ? metal.plus(TRTRSubstances.CARBON, carbon) : metal;
+    }
+
+    private static Mixture without(Mixture all, Mixture part) {
+        Mixture rest = all;
+        for (var entry : part.asMap().entrySet()) rest = rest.plus(entry.getKey(), -entry.getValue());
+        return rest;
+    }
+
     /** 炉里这些东西倒出来是哪几件：一块合金、一份渣。 */
     private static List<ItemStack> poured(Mixture contents) {
         List<ItemStack> out = new ArrayList<>();
         Mixture all = contents.atTemperature(Heat.AMBIENT_K);
-        Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
-        Mixture rest = all.filter(substance -> !isMetal(substance));
+        Mixture metal = metalOf(all);
+        Mixture rest = without(all, metal);
         if (metal.totalMoles() >= 0.01) out.add(ElectricModule.metal(metal));
         if (rest.totalMoles() >= 0.01) out.add(Compositions.with(TRTRItems.SLAG.get(), rest));
         return out;

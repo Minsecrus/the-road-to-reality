@@ -3293,5 +3293,11 @@
   "item.trtr.ferroalloy.ni": "镍铁",
   "item.trtr.ferroalloy.w": "钨铁",
   "item.trtr.ferroalloy.v": "钒铁",
-  "item.trtr.ferroalloy.ti": "钛铁"
+  "item.trtr.ferroalloy.ti": "钛铁",
+  "substance.trtr.sodium_tungstate": "钨酸钠",
+  "substance.trtr.tungstic_acid": "钨酸",
+  "reaction.trtr.wolframite_digestion": "热碱液溶开了黑钨矿，锡石留在底下",
+  "reaction.trtr.tungstic_precipitation": "酸一加，黄色的钨酸沉了下来",
+  "reaction.trtr.tungstic_calcination": "钨酸烧成了三氧化钨",
+  "reaction.trtr.magnetite_carbon_reduction": "电弧下的木炭把磁铁矿还原成了铁"
 }

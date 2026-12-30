@@ -6,17 +6,30 @@ import com.mojang.authlib.GameProfile;
 import com.trtr.chem.AlloySteel;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.IronworksChemistry;
+import com.trtr.chem.FluidSubstances;
+import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
+import com.trtr.chem.RareMetals;
+import com.trtr.chem.Solution;
+import com.trtr.chem.SynthesisSubstances;
+import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
+import com.trtr.crafting.KilnRecipes;
 import com.trtr.electric.ElectricFurnaceBlockEntity;
 import com.trtr.electric.ElectricModule;
+import com.trtr.fluid.FluidItems;
+import com.trtr.fluid.FluidModule;
+import com.trtr.fluid.VesselBlockEntity;
+import com.trtr.fluid.VesselKind;
 import com.trtr.forge.ForgeModule;
 import com.trtr.forge.Workpieces;
 import com.trtr.geology.GeoOres;
 import com.trtr.process.Ores;
+import com.trtr.process.geo.GeoSubstances;
 import com.trtr.process.geo.OreType;
 import com.trtr.synthesis.LadleBlockEntity;
 import com.trtr.synthesis.SynthesisModule;
+import com.trtr.synthesis.TubeFurnaceBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -28,6 +41,8 @@ import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
@@ -119,5 +134,56 @@ public class MetalsGameTests {
         var build = motor.get(ElectricModule.BUILD.get());
         helper.assertTrue(motor.is(ElectricModule.ELECTRIC_MOTOR.asItem()) && build != null && build.core() < 0.51, "The motor remembers its core: " + build);
         helper.succeed();
+    }
+
+    private static VesselBlockEntity vat(GameTestHelper helper, BlockPos pos, Solution solution) {
+        VesselBlockEntity vat = place(helper, pos, FluidModule.block(VesselKind.STONEWARE_VAT));
+        vat.setSolution(solution);
+        return vat;
+    }
+
+    private static Mixture solids(VesselBlockEntity vessel) {
+        return vessel.sediment().plusAll(vessel.solution().suspended());
+    }
+
+    /** Hydrogen over the boat at a lit furnace's heat, a second at a time. */
+    private static Mixture reduce(GameTestHelper helper, FakePlayer player, BlockPos pos, ItemStack oxide) {
+        helper.setBlock(pos.below(), Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.LIT, true));
+        TubeFurnaceBlockEntity tube = place(helper, pos, SynthesisModule.TUBE_FURNACE.get());
+        use(helper, player, pos, oxide);
+        for (int i = 0; i < 300; i++) {
+            if (i > 200) tube.receiveGas(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.HYDROGEN, 6));
+            tube.stepSecond();
+        }
+        return tube.charge();
+    }
+
+    /** 锡石脉里的黑钨矿：热碱溶出、酸沉、煅烧、氢还原，一路到钨粉；锡石留在槽底。 */
+    @GameTest(template = "empty")
+    public static void rareMetalsFromTheOreToTheMetal(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        BlockPos vatPos = new BlockPos(2, 2, 2);
+        helper.setBlock(vatPos.below(), Blocks.CAMPFIRE);
+        VesselBlockEntity vat = vat(helper, vatPos, Solution.of(2000, FluidSubstances.SODIUM_HYDROXIDE, 4));
+        Mixture ore = Compositions.of(GeoOres.chunk(OreType.CASSITERITE_QUARTZ, Ores.Grade.MEDIUM));
+        double tungsten = 5 * ore.amountOf(SynthesisSubstances.WOLFRAMITE);
+        use(helper, player, vatPos, Compositions.with(TRTRItems.CRUSHED_ORE.get(), ore).copyWithCount(5));
+        while (!player.getMainHandItem().isEmpty()) use(helper, player, vatPos, player.getMainHandItem());
+        for (int i = 0; i < 200; i++) vat.stepSecond();
+        helper.assertTrue(near(vat.solution().solutes().amountOf(RareMetals.SODIUM_TUNGSTATE), tungsten), "All the tungsten is in the liquor: " + vat.solution());
+        Mixture mud = solids(vat);
+        helper.assertTrue(near(mud.amountOf(GeoSubstances.get("cassiterite")), 5 * ore.amountOf(GeoSubstances.get("cassiterite"))), "The tin stays below: " + mud);
+        VesselBlockEntity acid = vat(helper, new BlockPos(4, 1, 2), vat.solution().withSuspended(Mixture.empty(Heat.AMBIENT_K)));
+        acid.fill(Solution.of(500, FluidSubstances.HYDROCHLORIC_ACID, 8));
+        for (int i = 0; i < 5; i++) acid.stepSecond();
+        ItemStack yellow = FluidItems.crystals(solids(acid).atTemperature(Heat.AMBIENT_K));
+        ItemStack oxide = KilnRecipes.result(yellow, 1100);
+        helper.assertTrue(oxide != null && near(Compositions.of(oxide).amountOf(SynthesisSubstances.TUNGSTEN_TRIOXIDE), tungsten), "Tungstic acid burns to the oxide: " + yellow);
+        helper.assertTrue(near(reduce(helper, player, new BlockPos(6, 2, 2), oxide).amountOf(SynthesisSubstances.TUNGSTEN), tungsten), "And hydrogen makes it tungsten");
+        helper.succeed();
+    }
+
+    private static boolean near(double a, double b) {
+        return b > 0 && Math.abs(a - b) < 0.01;
     }
 }
