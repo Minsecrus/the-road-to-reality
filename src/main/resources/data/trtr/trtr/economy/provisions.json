@@ -1,0 +1,16 @@
+{
+  "values": {
+    "trtr:tinplate": {
+      "0": 2.0
+    },
+    "trtr:tinned_copper_pot": {
+      "0": 6.0
+    },
+    "trtr:berry_preserve": {
+      "0": 0.6
+    },
+    "trtr:foul_water_bottle": {
+      "0": 0.1
+    }
+  }
+}

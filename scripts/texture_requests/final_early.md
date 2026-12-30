@@ -20,3 +20,11 @@ All are 16x16.
 | `assets/trtr/textures/item/raw_magnesia_brick.png` | item `raw_magnesia_brick` | An unfired brick of grey-white magnesia, matte, slightly crumbly edges (like `raw_dolomite_brick`) |
 | `assets/trtr/textures/item/magnesia_brick.png` | item `magnesia_brick` | A fired brick, dense, buff to light chocolate-brown, sharper edges than the raw one |
 | `assets/trtr/textures/block/magnesia_bricks.png` | block `magnesia_bricks` | Brickwork of dense buff-brown magnesia bricks with thin dark joints, like `dolomite_bricks` but browner |
+| `assets/trtr/textures/item/tinplate.png` | item `tinplate` | A thin flat sheet of bright silvery tinned iron, slightly bowed, brighter and thinner than `iron_plate` |
+| `assets/trtr/textures/item/tin_can.png` | item `tin_can` | An open, empty cylindrical tin can, ribbed bright metal, dark inside |
+| `assets/trtr/textures/item/packed_can.png` | item `packed_can` | The same can closed with a flat lid, a fresh blob of grey solder on top |
+| `assets/trtr/textures/item/canned_meat.png` | item `canned_meat` | The closed can with a red-brown paper label round it |
+| `assets/trtr/textures/item/copper_pot.png` | item `copper_pot` | A wide shallow copper pan with two loop handles, warm orange inside and out |
+| `assets/trtr/textures/item/tinned_copper_pot.png` | item `tinned_copper_pot` | The same copper pan with a silvery-white inside |
+| `assets/trtr/textures/item/berry_preserve.png` | item `berry_preserve` | A dollop of dark red glossy jam with whole berries on a leaf |
+| `assets/trtr/textures/item/foul_water_bottle.png` | item `foul_water_bottle` | A vanilla-style glass bottle of murky yellow-brown water with specks |

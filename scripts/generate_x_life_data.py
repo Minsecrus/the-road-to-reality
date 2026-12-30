@@ -1034,6 +1034,46 @@ for name, values in FINAL_TOOLTIPS.items():
     t['tooltip.trtr.' + name] = values
 assert set(FINAL_TOOLTIPS) == {'bone_awl', 'bone_shovel', 'bark_rope', 'cable', 'wild_root', 'ember_pot', 'compost', 'wooden_clogs'}, \
     'keep FINAL_TOOLTIPS in step with com.trtr.life.LifeFinal.DESCRIBED'
+
+# ---- docs/020 final round, food and water (com.trtr.life.Provisions): hot-dip tinning, cans, verdigris, foul water.
+PROVISIONS = {
+    'tinplate': ('马口铁', 'Tinplate', '铁板蘸过锡，不生锈，剪开焊成罐子', 'Iron plate dipped in tin: it does not rust, and solders up into cans'),
+    'tin_can': ('空铁罐', 'Tin Can', '装熟肉，封口后放在篝火上煮透', 'Pack with cooked meat, then boil it through over a campfire'),
+    'packed_can': ('没煮的罐头', 'Unboiled Can', '封了口还没煮，和熟肉一样会坏；放在篝火上煮透才能久放',
+                   'Sealed but not boiled: it spoils like any cooked meat until it is boiled through over a campfire'),
+    'canned_meat': ('肉罐头', 'Canned Meat', None, None),
+    'copper_pot': ('铜锅', 'Copper Pot', '煎肉、熬果酱用。对着开盖、化着锡液的坩埚炉右键挂锡；没挂锡的铜锅煮酸的东西会发绿有毒',
+                   'Fries meat and boils preserves. Use on an open crucible furnace of molten tin to line it: bare copper turns sour food green and poisonous'),
+    'tinned_copper_pot': ('挂锡铜锅', 'Tinned Copper Pot', '煎肉、熬果酱用，煮酸的也安全', 'Fries meat and boils preserves, sour ones too'),
+    'berry_preserve': ('浆果酱', 'Berry Preserve', None, None),
+    'foul_water_bottle': ('脏水瓶', 'Bottle of Foul Water', '喝了会病。放在篝火上煮开，或者加明矾澄清', 'Drinking it makes you ill. Boil it over a campfire or clear it with alum'),
+}
+for name, (zh, en, tip_zh, tip_en) in PROVISIONS.items():
+    item_model(name)
+    t['item.trtr.' + name] = (zh, en)
+    if tip_zh:
+        t['tooltip.trtr.' + name] = (tip_zh, tip_en)
+WATER_BOTTLE = {'id': 'minecraft:potion', 'components': {'minecraft:potion_contents': {'potion': 'minecraft:water'}}}
+shapeless('tin_can', ['tinplate', 'tinplate', 'solder'], count=6)
+shapeless('packed_can', ['tin_can', '#trtr:cooked_meat'])
+cooked('canned_meat', 'packed_can', 'canned_meat', seconds=30)
+shaped('copper_pot', ['C C', 'CCC'], {'C': 'minecraft:copper_ingot'})
+write('data/trtr/recipe/preserving.json', {'type': 'trtr:preserving', 'category': 'misc'})
+write('data/trtr/recipe/boiled_water.json', {'type': 'minecraft:campfire_cooking', 'category': 'food',
+      'ingredient': {'item': 'trtr:foul_water_bottle'}, 'result': WATER_BOTTLE, 'experience': 0, 'cookingtime': 400})
+write('data/trtr/recipe/clarified_water.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+      'ingredients': [{'item': 'trtr:foul_water_bottle'}, {'item': 'trtr:alum'}], 'result': {**WATER_BOTTLE, 'count': 1}})
+for recipe, ingredient in {'tin_can': 'tinplate', 'packed_can': 'tin_can', 'canned_meat': 'packed_can', 'copper_pot': 'minecraft:copper_ingot',
+                           'preserving': 'copper_pot', 'boiled_water': 'foul_water_bottle', 'clarified_water': 'foul_water_bottle'}.items():
+    unlock(recipe, ingredient)
+write('data/trtr/trtr/economy/provisions.json', {'values': {f'trtr:{name}': {'0': value} for name, value in {
+    'tinplate': 2.0, 'tinned_copper_pot': 6.0, 'berry_preserve': 0.6, 'foul_water_bottle': 0.1}.items()}})
+t.update({
+    'tooltip.trtr.verdigris': ('泛着一层绿', 'Tinged green'),
+    'message.trtr.ate_verdigris': ('一股铜腥味，胃里翻腾：铜锅煮酸的会溶出铜绿', 'It tastes of copper and your stomach turns: sour food dissolves verdigris from a bare copper pot'),
+    'message.trtr.drank_foul_water': ('水有股怪味，肚子疼起来', 'The water tastes wrong, and your belly begins to ache'),
+    'message.trtr.needs_pure_tin': ('镀锡要干净的锡液，坩埚里掺了别的金属', 'Tinning needs clean molten tin; there is other metal in the crucible'),
+})
 lang(t)
 
 # ---------------------------------------------------------------------------------------------------------

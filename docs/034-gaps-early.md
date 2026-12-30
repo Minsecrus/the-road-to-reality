@@ -434,16 +434,16 @@ leadsilver 状态小节仍然准确。
 | 生鲜 3、熟食 5、风干 30、烟熏 60、盐腌 120 | 已做 | `LRT.shelfLifeTable` |
 | 冰窖 ×10 | 未做 | |
 | 陶罐封存 200 | 未做 | |
-| 罐头不坏；镀锡铁皮 | 未做 | 电镀没有锡（`P/Plating.java:27-31`，电气模块） |
+| 罐头不坏；镀锡铁皮 | 已做 | 热浸镀锡：铁板对着化着纯锡液的坩埚炉右键成马口铁（一张 0.5 mol 锡）；两张加焊料出六只罐；罐 + 熟肉封口，篝火上煮透成肉罐头，不坏；没煮的按熟食坏（`J/life/Provisions.java`） |
 | 篝火烤 | 已做 | 原版篝火 |
 | 石板烙饼 | 未做 | |
 | 陶釜、陶甑 | 已做 | `LGT.clayPotBoilsStewSteamsBunsAndRendersTallow` |
 | 面包要面粉加烤炉，一次 8 个 | 已做 | `LGT.brickOvenBakesFlourIntoBread` |
 | 铁锅：炒、炸，需油脂 | 未做 | 钢铁模块的铸铁锅只是物品 |
-| 铜器煮酸食溶出铜绿，挂锡后安全 | 未做 | |
+| 铜器煮酸食溶出铜绿，挂锡后安全 | 已做 | 铜锅能煎肉、熬浆果酱；没挂锡的熬出来的果酱"泛着一层绿"，吃了反胃中毒；铜锅蘸锡液挂锡后安全（`J/life/Provisions.java`） |
 | 铅釉陶同理 | 未做 | |
 | 最近 10 次进食 ≥ 4 种的加成，单吃无罚 | 已做 | `LRT.dietBonusNeedsFourKindsInTheLastTen` |
-| 饮用污染水中毒，煮沸或明矾澄清 | 未做 | 容器不能喝 |
+| 饮用污染水中毒，煮沸或明矾澄清 | 已做 | 玻璃瓶从废水或富营养超过起点的区块灌水得脏水瓶，喝了中毒、饥饿；篝火煮开或加明矾变回干净的水。喝干净的水解除饥饿、反胃（`J/life/Provisions.java`） |
 | 土壤四个量，最小因子律 | 已做 | `LRT.yieldIsTheMinimumFactorTimesPh` |
 | 每收获一次减带走量 | 部分 | 玩家收获时结算；居民收获不折产也不耗肥（`J/settler/Work.java:35-42`，移民模块） |
 | 群系初始肥力 | 已做 | `LRT.biomeClassesDiffer` |

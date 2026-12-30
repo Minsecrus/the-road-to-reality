@@ -111,7 +111,8 @@ public final class FoodEvents {
         ItemStack stack = event.getItemStack();
         List<Component> lines = event.getToolTip();
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-        if ((LifeTooltips.DESCRIBED.contains(id) || LifeGaps.DESCRIBED.contains(id) || LifeFinal.DESCRIBED.contains(id))
+        if ((LifeTooltips.DESCRIBED.contains(id) || LifeGaps.DESCRIBED.contains(id) || LifeFinal.DESCRIBED.contains(id)
+                || Provisions.DESCRIBED.contains(id))
                 && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(TRTR.MODID)) {
             lines.add(Component.translatable("tooltip.trtr." + id).withStyle(ChatFormatting.GRAY));
         }

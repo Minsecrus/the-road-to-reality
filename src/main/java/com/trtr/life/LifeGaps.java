@@ -491,7 +491,7 @@ public final class LifeGaps {
         }
 
         private static boolean isPot(ItemStack stack) {
-            return stack.is(com.trtr.ironworks.IronworksModule.CAST_IRON_POT.get());
+            return Provisions.isPot(stack);
         }
 
         @Override

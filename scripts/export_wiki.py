@@ -215,6 +215,8 @@ def created_in_code() -> dict:
 
 # Where the items come from that no data file names, checked in the code. Words a player can act on; {id} is an item.
 BY_HAND = {
+    'tinplate': '{iron_plate}对着开盖、化着纯锡液的{crucible_furnace}右键，蘸一下成一张', 'tinned_copper_pot': '{copper_pot}对着开盖、化着纯锡液的{crucible_furnace}右键挂锡',
+    'berry_preserve': '锅、两份甜浆果和一份糖（或蜂蜜）放进合成格，出两份，锅留下', 'foul_water_bottle': '玻璃瓶从受污染的水里灌',
     'soft_rock': '地表的灰白软岩', 'charcoal_heap': '封严的柴堆烧透后留下', 'wood_tar': '点火前把空{jar}放在柴堆脚下，封严烧完流满一罐',
     'cast_concrete': '{fresh_concrete}浇下十分钟后硬化', 'reinforced_concrete': '{fresh_reinforced_concrete}浇下十分钟后硬化',
     'saltpeter': '硝土或{nitre_bed}的硝液结晶，单独放进合成格整理', 'salt_cake': '{crystals}里芒硝占六成以上，单独放进合成格整理',

@@ -56,6 +56,9 @@ COLOURS: dict[str, tuple[int, int, int]] = {
     'item/ember_pot': (170, 86, 52), 'item/compost': (70, 50, 32), 'item/wooden_clogs': (196, 160, 110),
     'item/magnesium_hydroxide': (240, 240, 236), 'item/magnesia': (222, 214, 196), 'item/raw_magnesia_brick': (200, 196, 186),
     'item/magnesia_brick': (170, 132, 98), 'block/magnesia_bricks': (160, 124, 92),
+    'item/tinplate': (206, 212, 216), 'item/tin_can': (184, 190, 196), 'item/packed_can': (168, 174, 180),
+    'item/canned_meat': (164, 84, 66), 'item/copper_pot': (200, 116, 76), 'item/tinned_copper_pot': (204, 176, 156),
+    'item/berry_preserve': (140, 28, 40), 'item/foul_water_bottle': (134, 122, 70),
 }
 
 
