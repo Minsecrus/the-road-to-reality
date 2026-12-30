@@ -429,6 +429,8 @@ final class MidRigs {
             rig.water(1, -1, 1);
             rig.set(1, 0, 1, "copper_boiler");
             rig.set(2, 0, 1, "watt_engine[facing=north]");
+            // Without a governor an engine this lightly loaded races and trips after a minute (process.EngineGoverning).
+            rig.use(2, 0, 1, rig.stack("centrifugal_governor"), UP);
             rig.set(3, 0, 1, "flywheel[axis=x]");
             rig.set(4, 0, 1, "rolling_mill[facing=north]");
             rig.use(1, 0, 1, new ItemStack(Items.WATER_BUCKET), UP);

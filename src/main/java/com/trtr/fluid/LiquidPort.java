@@ -32,6 +32,11 @@ public interface LiquidPort {
         return 0;
     }
 
+    /** 自己带泵的设备（卤水井）：送得到与出口同高的去处；再高仍要管道泵。其余的只往低处流。 */
+    default boolean feedsLevel() {
+        return false;
+    }
+
     /** 将要放出的那一份（不改变内容）。 */
     default Solution peek(double milliBuckets) {
         return Solution.EMPTY;

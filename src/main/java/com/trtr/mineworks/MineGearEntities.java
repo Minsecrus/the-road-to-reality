@@ -526,6 +526,12 @@ public final class MineGearEntities {
             return kind() == Kind.BRINE ? brineMb : 0;
         }
 
+        /** 泵把卤水提到井口：同高的槽接得到。 */
+        @Override
+        public boolean feedsLevel() {
+            return kind() == Kind.BRINE;
+        }
+
         @Override
         public Solution peek(double milliBuckets) {
             double amount = Math.min(milliBuckets, brineMb);

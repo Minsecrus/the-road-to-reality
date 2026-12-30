@@ -119,7 +119,8 @@ public final class FluidTransport {
                 next = new Node(pos, node, Math.min(rate, PUMP_MB * entity.activeRatio()), entity, direction);
             }
         } else if (node != null && level.getBlockEntity(pos) instanceof LiquidPort destination) {
-            boolean downhill = pos.getY() < source.getBlockPos().getY();
+            int drop = source.getBlockPos().getY() - pos.getY();
+            boolean downhill = drop > 0 || (drop == 0 && source.feedsLevel());
             if ((downhill || pump != null) && destination.freeMb() > 1e-6) {
                 routes.add(new Route(destination, node));
             }
