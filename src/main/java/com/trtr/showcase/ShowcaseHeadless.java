@@ -38,6 +38,11 @@ public final class ShowcaseHeadless {
     private static final int SOAK_MINUTES = Integer.getInteger("trtr.showcase.soakMinutes", 0);
     /** Rebuild every hall at the remembered origin, not only those whose registered content changed. */
     private static final boolean REBUILD = Boolean.getBoolean("trtr.showcase.rebuild");
+    /** Throwaway run: trigger every hazard exhibit as a visitor would, let the world run, report what happened. */
+    private static final boolean HAZARDS = Boolean.getBoolean("trtr.showcase.hazards");
+    private static boolean armed;
+    /** "running" or "fixed": switch the day cycle and the weather of the world on or off before doing anything else. */
+    private static final String CLOCK = System.getProperty("trtr.showcase.clock", "").isEmpty() ? null : System.getProperty("trtr.showcase.clock");
     private static final String LEVEL_NAME = "TRTR Showcase";
     private static final Logger LOGGER = LogUtils.getLogger();
     private static volatile int exitCode = -1;
@@ -53,6 +58,7 @@ public final class ShowcaseHeadless {
         if (!ACTIVE) return;
         MinecraftServer server = event.getServer();
         ServerLevel level = server.overworld();
+        if (CLOCK != null) ShowcaseCommands.clock(server, CLOCK.equals("running"));
         ShowcaseData data = ShowcaseData.get(level);
         boolean fresh = data.origin() == null;
         BlockPos origin = fresh ? new BlockPos(0, level.getHeight(Heightmap.Types.WORLD_SURFACE, 0, 0), 0) : data.origin();
@@ -87,6 +93,12 @@ public final class ShowcaseHeadless {
         MinecraftServer server = event.getServer();
         ServerLevel level = server.overworld();
         if (before == null && level.getGameTime() >= builtAt + 100) before = Showcase.activity(level);
+        if (HAZARDS && !armed && level.getGameTime() >= builtAt + 60) {
+            armed = true;
+            ShowcaseHazards.arm(level);
+            ShowcaseHazards.light(level);
+        }
+        if (HAZARDS && armed && level.getGameTime() % 1200 == 0) ShowcaseHazards.tend(level);
         if (level.getGameTime() < Math.max(soakUntil, builtAt + 120)) return;
         List<String> audit = Showcase.audit(level);
         lines.add("halls rebuilt: " + built.rebuilt);
@@ -104,6 +116,7 @@ public final class ShowcaseHeadless {
         });
         built.problems.forEach(problem -> lines.add("BUILD PROBLEM " + problem));
         audit.forEach(problem -> lines.add("RIG CHANGED " + problem));
+        if (HAZARDS) lines.addAll(ShowcaseHazards.verdicts(level));
         lines.forEach(line -> LOGGER.info("TRTR showcase report: {}", line));
         Showcase.statuses(level).forEach(line -> lines.add("STATUS " + line));
         for (var settlement : com.trtr.settler.SettlementData.get(level).all()) {

@@ -2921,5 +2921,17 @@
   "showcase.trtr.rig.shaft_kiln_and_whitewash": "Shaft kiln and whitewash",
   "showcase.trtr.rig.shaft_kiln_and_whitewash.hint": "A hopper charges limestone and charcoal at the mouth, the column moves down, lime is drawn at the bottom; three walls and the same whitewashed",
   "showcase.trtr.rig.liquid_air": "Liquid air, carborundum, barium chain",
-  "showcase.trtr.rig.liquid_air.hint": "A water turbine under a four-block penstock (25 kW) drives the air liquefier, oxygen into the holder; the carborundum and the five barium steps laid out beside it"
+  "showcase.trtr.rig.liquid_air.hint": "A water turbine under a four-block penstock (25 kW) drives the air liquefier, oxygen into the holder; the carborundum and the five barium steps laid out beside it",
+  "showcase.trtr.rig.hydrogen_room": "Hydrogen room (hazard)",
+  "showcase.trtr.rig.hydrogen_room.hint": "A sealed obsidian room with a holder full of hydrogen. Give it a redstone signal to empty it, then any flame sets the room off",
+  "showcase.trtr.rig.sodium_on_water": "Sodium on water (hazard)",
+  "showcase.trtr.rig.sodium_on_water.hint": "Throw the sodium from the chest into the water",
+  "showcase.trtr.rig.bare_wire": "Bare live wire (hazard)",
+  "showcase.trtr.rig.bare_wire.hint": "A charged battery feeds a lamp through a bare copper wire: touch it and it shocks",
+  "showcase.trtr.rig.lead_fume": "Lead fume (hazard)",
+  "showcase.trtr.rig.lead_fume.hint": "Molten lead in an open pan with no chimney: stay within three blocks and the lead load builds up",
+  "showcase.trtr.rig.foul_heading": "Foul heading (hazard)",
+  "showcase.trtr.rig.foul_heading.hint": "A fire burning in a sealed heading eats the air and leaves carbon monoxide; the bird falls first. Look through the glass",
+  "commands.trtr.showcase.clock.running": "Day cycle and weather are running: everything counted by the day, and rain, now happens",
+  "commands.trtr.showcase.clock.fixed": "Time fixed at noon, weather fixed fair"
 }

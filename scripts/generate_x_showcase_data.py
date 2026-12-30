@@ -53,6 +53,9 @@ MESSAGES = {
     'commands.trtr.showcase.busy': ('上一次布展还没有结束', 'The previous build is still running'),
     'commands.trtr.showcase.none': ('这个世界里还没有展览，先用 /trtr showcase build', 'This world has no exhibition yet: use /trtr showcase build first'),
     'commands.trtr.showcase.no_hall': ('没有这个展厅', 'No such hall'),
+    'commands.trtr.showcase.clock.running': ('昼夜和天气开始走了：按天结算的事（吃饭、工钱、来人、行商、腐坏）和下雨都会发生',
+                                             'Day cycle and weather are running: everything counted by the day, and rain, now happens'),
+    'commands.trtr.showcase.clock.fixed': ('时间固定在正午，天气固定晴', 'Time fixed at noon, weather fixed fair'),
     'commands.trtr.showcase.claimed': ('已把你加入 %s 个展览聚落的授权名单，可以指派工人了',
                                        'You are now trusted in %s exhibition settlement(s) and can assign workers'),
 }

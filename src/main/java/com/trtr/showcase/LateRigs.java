@@ -207,11 +207,11 @@ final class LateRigs {
             rig.supply("glazed_jar", 4);
         });
         add(Hall.ELECTRIC, "cell_room", 14, 6, rig -> {
-            // A second set: busbar along a row of cells, each on its tank; the two furnaces at the end.
-            rig.wheel(1, 1, 4);
-            rig.set(1, 0, 2, "wooden_shaft[axis=z]");
+            // A second set on a water turbine (25 kW): busbar along a row of cells, each on its tank; two furnaces at the end.
+            rig.turbine(1, 1, 4);
+            rig.set(1, 0, 2, "iron_shaft[axis=z]");
             rig.set(1, 0, 3, "dynamo");
-            rig.wire(1, 1, 3, "overhead_wire");
+            rig.wire(1, 1, 3, "busbar");
             String[] cells = {"zinc_electrowinning_cell", "water_electrolyser", "diaphragm_cell", "mercury_cell", "downs_cell", "magnesium_cell",
                     "hall_heroult_cell", "plating_bath"};
             for (int x = 2; x <= 12; x++) {
@@ -222,12 +222,27 @@ final class LateRigs {
                 rig.vessel(2 + index, 0, 4, "stoneware_vat", null);
                 rig.set(2 + index, 1, 4, cells[index]);
             }
+            rig.liquid(2, 0, 4, Solution.of(800, ElectricSubstances.ZINC_SULFATE, 2));
+            rig.liquid(3, 0, 4, Solution.of(3000, FluidSubstances.POTASSIUM_HYDROXIDE, 3));
             rig.liquid(4, 0, 4, Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 5));
-            rig.liquid(3, 0, 4, Solution.water(1000));
+            rig.liquid(5, 0, 4, Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 5));
+            rig.liquid(9, 0, 4, Solution.of(1000, ElectricSubstances.ZINC_SULFATE, 1));
+            if (rig.stage.level.getBlockEntity(rig.p(5, 1, 4)) instanceof com.trtr.electric.CellBlockEntity mercury) mercury.addMercury(2);
+            if (rig.stage.level.getBlockEntity(rig.p(6, 1, 4)) instanceof com.trtr.electric.CellBlockEntity downs) {
+                downs.charge(com.trtr.chem.Mixture.of(293, FluidSubstances.SODIUM_CHLORIDE, 20));
+            }
+            if (rig.stage.level.getBlockEntity(rig.p(7, 1, 4)) instanceof com.trtr.electric.CellBlockEntity magnesium) {
+                magnesium.charge(com.trtr.chem.Mixture.of(293, FluidSubstances.MAGNESIUM_CHLORIDE, 20));
+            }
+            rig.use(9, 1, 4, new ItemStack(Items.IRON_SHOVEL), UP);
+            // Hydrogen and oxygen of the water cell into a holder each.
+            rig.set(3, 2, 4, "gas_pipe");
             rig.use(8, 1, 4, rig.solid(ElectricSubstances.CRYOLITE, 10, ElectricSubstances.ALUMINA, 6), UP);
             rig.use(8, 1, 4, rig.stack("carbon_anode", 2), UP);
             base(rig, 11, 4);
             rig.set(11, 1, 4, "resistance_furnace");
+            rig.use(11, 1, 4, rig.stack("anode_slime", 8), UP);
+            if (rig.stage.level.getBlockEntity(rig.p(11, 1, 4)) instanceof com.trtr.electric.ElectricFurnaceBlockEntity furnace) furnace.setOn(true);
             base(rig, 12, 4);
             rig.set(12, 1, 4, "arc_furnace");
             rig.use(12, 1, 4, rig.stack("graphite_electrode"), UP);
@@ -259,30 +274,71 @@ final class LateRigs {
             rig.supply("salt", 8);
         });
 
+        Rigs.blast(Hall.ELECTRIC, "hydrogen_room", 5, 5, rig -> {
+            // A sealed obsidian room with a gas holder full of hydrogen: pull the lever outside and it empties into the
+            // room; bring a torch in afterwards (or leave one) and the room goes up.
+            // Two high inside: 17 free cells, so the holder's 40 mol is about six per cent, inside the explosive range.
+            for (BlockPos pos : BlockPos.betweenClosed(0, 0, 0, 4, 2, 4)) {
+                boolean wall = pos.getX() == 0 || pos.getX() == 4 || pos.getZ() == 0 || pos.getZ() == 4 || pos.getY() == 2;
+                if (wall) rig.loose(pos.getX(), pos.getY(), pos.getZ(), pos.getZ() == 0 && pos.getY() == 1 && pos.getX() == 2 ? "minecraft:glass" : "minecraft:obsidian");
+            }
+            rig.loose(2, 0, 2, "gas_holder");
+            if (rig.stage.level.getBlockEntity(rig.p(2, 0, 2)) instanceof com.trtr.fluid.GasHolderBlockEntity holder) {
+                holder.accept(com.trtr.chem.Mixture.of(293, TRTRSubstances.HYDROGEN, 40));
+            }
+            rig.supply("minecraft:torch", 2);
+            rig.supply("minecraft:redstone_block", 1);
+        });
+        Rigs.blast(Hall.ELECTRIC, "sodium_on_water", 3, 3, rig -> {
+            // A basin of water. Throw the sodium from the chest into it.
+            rig.water(1, -1, 1);
+            rig.supply(com.trtr.electric.ElectricModule.metal(com.trtr.chem.Mixture.of(293, ElectricSubstances.SODIUM, 4)).copyWithCount(4));
+        });
+        hazard(Hall.ELECTRIC, "bare_wire", 5, 3, rig -> {
+            // A charged battery, a bare copper wire at walking height, a lamp: the wire is live. Walk into it.
+            rig.loose(0, 0, 1, "lead_acid_battery");
+            if (rig.stage.level.getBlockEntity(rig.p(0, 0, 1)) instanceof com.trtr.electric.BatteryBlockEntity battery) {
+                battery.fill();
+                battery.setStoredJoules(battery.capacityJoules());
+            }
+            for (int x = 1; x <= 3; x++) rig.wire(x, 0, 1, "overhead_wire");
+            rig.set(4, 0, 1, "incandescent_lamp");
+        });
+
         // ---- synthesis, aluminium, alloy steel
-        add(Hall.SYNTHESIS, "ammonia_loop", 14, 4, rig -> {
+        add(Hall.SYNTHESIS, "ammonia_loop", 16, 6, rig -> {
             for (int x = 1; x <= 12; x++) base(rig, x, 1);
+            // A water turbine (25 kW) for the compressor's 15 kW.
+            rig.turbine(6, 3, 4);
             rig.set(1, 1, 1, "gas_producer[facing=east]");
             rig.set(1, 2, 1, "gas_holder");
             rig.campfire(2, 0, 1);
             rig.set(2, 1, 1, "shift_converter[facing=east]");
             rig.use(2, 1, 1, rig.stack("shift_catalyst"), UP);
             rig.set(3, 1, 1, "gas_scrubber[facing=east]");
+            // Make-up gas (three parts hydrogen, one nitrogen) waits in the holder, which stands on a redstone block and so
+            // lets it out into the main.
+            rig.set(4, 0, 1, "minecraft:redstone_block");
             rig.set(4, 1, 1, "gas_holder");
+            if (rig.stage.level.getBlockEntity(rig.p(4, 1, 1)) instanceof com.trtr.fluid.GasHolderBlockEntity holder) {
+                holder.accept(com.trtr.chem.Mixture.of(293, TRTRSubstances.HYDROGEN, 30).plus(FluidSubstances.NITROGEN, 10));
+            }
             rig.set(5, 1, 1, "gas_pipe");
             rig.set(6, 1, 1, "gas_compressor[facing=east]");
-            rig.set(6, 1, 2, "hand_crank");
+            rig.set(6, 0, 2, "gearbox");
+            rig.set(6, 1, 2, "gearbox");
             rig.campfire(7, 0, 1);
             rig.set(7, 1, 1, "ammonia_converter[facing=east]");
             rig.use(7, 1, 1, rig.stack("iron_catalyst"), UP);
             rig.use(7, 1, 1, rig.stack("soft_iron_liner"), UP);
             rig.set(8, 1, 1, "ammonia_condenser");
             rig.set(9, 1, 1, "lead_scrubber[facing=east]");
+            rig.liquid0(9, 1, 1);
             rig.set(11, 1, 1, "ammonia_burner[facing=east]");
             rig.use(11, 1, 1, rig.stack("platinum_gauze"), UP);
             rig.set(12, 1, 1, "stoneware_scrubber");
             for (int i = 0; i < 16; i++) rig.use(1, 1, 1, new ItemStack(Items.CHARCOAL), UP);
-            rig.chain(1, 3, "raw_iron_catalyst", "iron_catalyst", "shift_catalyst", "soft_iron_liner", "platinum_gauze", "ammonium_nitrate");
+            rig.chain(8, 5, "raw_iron_catalyst", "iron_catalyst", "shift_catalyst", "soft_iron_liner", "platinum_gauze", "ammonium_nitrate");
             rig.supply("minecraft:charcoal", 64);
             rig.supply("coke", 32);
             rig.supply("iron_catalyst", 2);
@@ -346,9 +402,11 @@ final class LateRigs {
             rig.supply("litmus_paper", 4);
         });
         hazard(Hall.ENVIRONMENT, "acid_drainage", 4, 4, rig -> {
-            // Wet sulfide waste: the water that runs off it turns acid and kills the crop beside it.
-            rig.loose(1, 0, 1, "sulfide_waste");
-            rig.loose(1, 1, 1, "sulfide_waste");
+            // Pyrite lying open with water against it: what runs off turns the water acid and the crop beside it suffers.
+            // (Sulfide waste itself gives off hydrogen sulfide; it is the wet pyrite and sulfurous coal that make acid.)
+            for (int z = 0; z <= 2; z++) rig.loose(1, -1, z, "pyrite_ore");
+            rig.loose(3, -1, 1, "pyrite_ore");
+            rig.loose(3, 0, 3, "sulfide_waste");
             rig.water(2, -1, 1);
             rig.loose(2, -1, 2, "minecraft:farmland[moisture=7]");
             rig.show(2, 0, 2, "barley[age=5]");

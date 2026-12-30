@@ -76,5 +76,10 @@ RIGS = {
     'weir_wheel_and_ice': ('鱼梁、纺车与冰窖', 'Fish weir, spinning wheel, ice cellar', '鱼梁插在流水里自己攒鱼；纺车拿纤维右键；冰窖里有冰和生鲜；皮褥', 'The weir gathers fish in running water; right-click the wheel with fibre; ice and fresh food in the cellar; a bedroll'),
     'shaft_kiln_and_whitewash': ('竖窑与刷白', 'Shaft kiln and whitewash', '漏斗往窑膛送石灰石和木炭，料柱下行，窑底取灰；右边三种墙和刷过石灰浆的样子', 'A hopper charges limestone and charcoal at the mouth, the column moves down, lime is drawn at the bottom; three walls and the same whitewashed'),
     'liquid_air': ('液态空气、碳化硅与钡链', 'Liquid air, carborundum, barium chain', '四格水头的水轮机（25 kW）带液态空气分馏机，氧进储气柜；右边是碳化硅和钡链五步的料', 'A water turbine under a four-block penstock (25 kW) drives the air liquefier, oxygen into the holder; the carborundum and the five barium steps laid out beside it'),
+    'hydrogen_room': ('氢气房（危险）', 'Hydrogen room (hazard)', '密闭的黑曜石房里一只装满氢的储气柜。给它红石信号放气，再带明火进去就炸', 'A sealed obsidian room with a holder full of hydrogen. Give it a redstone signal to empty it, then any flame sets the room off'),
+    'sodium_on_water': ('钠遇水（危险）', 'Sodium on water (hazard)', '把补给箱里的钠丢进水里', 'Throw the sodium from the chest into the water'),
+    'bare_wire': ('裸线（危险）', 'Bare live wire (hazard)', '充满的蓄电池带着一盏灯，中间是裸铜线：碰到就电击', 'A charged battery feeds a lamp through a bare copper wire: touch it and it shocks'),
+    'lead_fume': ('铅烟（危险）', 'Lead fume (hazard)', '敞口的铅锅里是熔铅，上面没有烟囱：三格内站久了铅负荷上升', 'Molten lead in an open pan with no chimney: stay within three blocks and the lead load builds up'),
+    'foul_heading': ('闷火巷（危险）', 'Foul heading (hazard)', '密闭的巷道里烧着火：氧被耗掉，留下一氧化碳，笼鸟先倒。隔着玻璃看，不要破墙进去', 'A fire burning in a sealed heading eats the air and leaves carbon monoxide; the bird falls first. Look through the glass'),
     'assay_office': ('化验室', 'Assay office', '化验台已加试剂；陶窑里放着测温锥；全部仪器在补给箱里', 'Bench loaded with reagent; a pyrometric cone in the kiln; every instrument is in the chest'),
 }

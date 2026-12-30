@@ -384,6 +384,13 @@ final class EarlyRigs {
             rig.supply(chunk(OreType.PYRITE).copyWithCount(16));
         });
 
+        hazard(Hall.LEADSILVER, "lead_fume", 3, 3, rig -> {
+            // Molten lead in an open pan with no chimney over it: stand within three blocks and the lead load builds up.
+            rig.campfire(1, 0, 1);
+            rig.set(1, 1, 1, "lead_pan");
+            rig.use(4, 1, 1, 1, "lead_ingot", UP);
+        });
+
         // ---- mechanical power
         add(Hall.POWER, "water_mill", 12, 10, rig -> {
             // Wheel, shaft, gearbox, camshaft with trip hammer and stamps, flywheel, millstone on the end of the line.

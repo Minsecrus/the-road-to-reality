@@ -2921,5 +2921,17 @@
   "showcase.trtr.rig.shaft_kiln_and_whitewash": "竖窑与刷白",
   "showcase.trtr.rig.shaft_kiln_and_whitewash.hint": "漏斗往窑膛送石灰石和木炭，料柱下行，窑底取灰；右边三种墙和刷过石灰浆的样子",
   "showcase.trtr.rig.liquid_air": "液态空气、碳化硅与钡链",
-  "showcase.trtr.rig.liquid_air.hint": "四格水头的水轮机（25 kW）带液态空气分馏机，氧进储气柜；右边是碳化硅和钡链五步的料"
+  "showcase.trtr.rig.liquid_air.hint": "四格水头的水轮机（25 kW）带液态空气分馏机，氧进储气柜；右边是碳化硅和钡链五步的料",
+  "showcase.trtr.rig.hydrogen_room": "氢气房（危险）",
+  "showcase.trtr.rig.hydrogen_room.hint": "密闭的黑曜石房里一只装满氢的储气柜。给它红石信号放气，再带明火进去就炸",
+  "showcase.trtr.rig.sodium_on_water": "钠遇水（危险）",
+  "showcase.trtr.rig.sodium_on_water.hint": "把补给箱里的钠丢进水里",
+  "showcase.trtr.rig.bare_wire": "裸线（危险）",
+  "showcase.trtr.rig.bare_wire.hint": "充满的蓄电池带着一盏灯，中间是裸铜线：碰到就电击",
+  "showcase.trtr.rig.lead_fume": "铅烟（危险）",
+  "showcase.trtr.rig.lead_fume.hint": "敞口的铅锅里是熔铅，上面没有烟囱：三格内站久了铅负荷上升",
+  "showcase.trtr.rig.foul_heading": "闷火巷（危险）",
+  "showcase.trtr.rig.foul_heading.hint": "密闭的巷道里烧着火：氧被耗掉，留下一氧化碳，笼鸟先倒。隔着玻璃看，不要破墙进去",
+  "commands.trtr.showcase.clock.running": "昼夜和天气开始走了：按天结算的事（吃饭、工钱、来人、行商、腐坏）和下雨都会发生",
+  "commands.trtr.showcase.clock.fixed": "时间固定在正午，天气固定晴"
 }

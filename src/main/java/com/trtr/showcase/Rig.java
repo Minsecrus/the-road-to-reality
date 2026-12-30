@@ -240,6 +240,11 @@ public final class Rig {
         else throw new IllegalStateException("no vessel at " + x + "," + y + "," + z + " of rig " + spec.name());
     }
 
+    /** Reserved for devices with their own liquor store; does nothing where the block is not a vessel. */
+    public void liquid0(int x, int y, int z) {
+        if (stage.level.getBlockEntity(p(x, y, z)) instanceof com.trtr.fluid.LiquidPort port) port.fill(com.trtr.chem.Solution.water(1000));
+    }
+
     /** A loose solid of the given make-up, as the crystals item the vessels and furnaces take. */
     public ItemStack solid(Object... pairs) {
         com.trtr.chem.Mixture mixture = com.trtr.chem.Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
