@@ -66,7 +66,8 @@ public class PondBlock extends Block implements EntityBlock, com.trtr.block.Look
         boolean lime = pond.neutralizing() && stack.is(EnvironmentModule.NEUTRALIZING_LIME);
         boolean liquid = pond.neutralizing() && FluidItems.capacity(stack) > 0 && !FluidItems.content(stack).isEmpty();
         boolean tailings = !pond.neutralizing() && Grains.isTailings(stack);
-        if (!lime && !liquid && !tailings) {
+        boolean sulfur = pond.neutralizing() && stack.is(com.trtr.leadsilver.LeadSilverModule.SULFUR.get());
+        if (!lime && !liquid && !tailings && !sulfur) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide()) {
@@ -75,8 +76,8 @@ public class PondBlock extends Block implements EntityBlock, com.trtr.block.Look
         if (!level.mayInteract(player, pos)) {
             return ItemInteractionResult.FAIL;
         }
-        if (lime) {
-            if (pond.addLime()) {
+        if (lime || sulfur) {
+            if (lime ? pond.addLime() : pond.addSulfur()) {
                 stack.consume(1, player);
                 level.playSound(null, pos, SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
             } else {

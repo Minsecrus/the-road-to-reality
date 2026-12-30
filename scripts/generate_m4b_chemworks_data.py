@@ -521,7 +521,7 @@ write('data/trtr/trtr/economy/gaps_chemworks.json', {'values': {'trtr:vanadium_c
 tag('item', 'dyed_wool', ['minecraft:%s_wool' % c for c in ('light_gray', 'gray', 'black', 'brown', 'red', 'orange', 'yellow', 'lime', 'green',
                                                           'cyan', 'light_blue', 'blue', 'purple', 'magenta', 'pink')])
 shaped('bleached_wool', ['WWW', 'WBW', 'WWW'], {'W': '#trtr:dyed_wool', 'B': 'bleaching_powder'}, output='minecraft:white_wool', count=8)
-write('data/trtr/recipe/chlorinated_water.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+write('data/trtr/recipe/chlorinated_water.json', {'type': 'trtr:tainted_mixing', 'category': 'misc',
       'ingredients': [{'item': 'trtr:foul_water_bottle'}, {'item': 'trtr:bleaching_powder'}],
       'result': {'id': 'minecraft:potion', 'count': 1, 'components': {'minecraft:potion_contents': {'potion': 'minecraft:water'}}}})
 for recipe in ('bleached_wool', 'chlorinated_water'):

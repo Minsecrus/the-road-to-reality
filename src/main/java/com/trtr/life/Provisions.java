@@ -231,11 +231,16 @@ public final class Provisions {
         if (!event.getItemStack().is(Items.GLASS_BOTTLE) || level.isClientSide()) return;
         if (!(player.pick(player.blockInteractionRange(), 1.0F, true) instanceof BlockHitResult hit)) return;
         BlockPos pos = hit.getBlockPos();
-        if (!level.getFluidState(pos).is(FluidTags.WATER) || !level.mayInteract(player, pos) || !foul(level, pos)) return;
+        if (!level.getFluidState(pos).is(FluidTags.WATER) || !level.mayInteract(player, pos)) return;
+        int mercury = PollutionRules.mercuryLevel(Pollution.at(level, pos));
+        if (mercury == 0 && !foul(level, pos)) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.getItemStack().consume(1, player);
-        KnappingMenu.give(player, new ItemStack(FOUL_WATER_BOTTLE.get()));
+        // Mercury alone leaves the water clear: it fills an ordinary bottle, and only the glint at the bottom tells.
+        ItemStack filled = foul(level, pos) ? new ItemStack(FOUL_WATER_BOTTLE.get()) : PotionContents.createItemStack(Items.POTION, Potions.WATER);
+        KnappingMenu.give(player, com.trtr.environment.MercuryTaint.taint(filled, mercury));
+        if (mercury > 0) player.displayClientMessage(Component.translatable("message.trtr.mercury_water"), true);
         level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 1.0F, 0.7F);
     }
 

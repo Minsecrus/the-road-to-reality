@@ -1061,9 +1061,9 @@ shapeless('packed_can', ['tin_can', '#trtr:cooked_meat'])
 cooked('canned_meat', 'packed_can', 'canned_meat', seconds=30)
 shaped('copper_pot', ['C C', 'CCC'], {'C': 'minecraft:copper_ingot'})
 write('data/trtr/recipe/preserving.json', {'type': 'trtr:preserving', 'category': 'misc'})
-write('data/trtr/recipe/boiled_water.json', {'type': 'minecraft:campfire_cooking', 'category': 'food',
+write('data/trtr/recipe/boiled_water.json', {'type': 'trtr:tainted_cooking', 'category': 'food',
       'ingredient': {'item': 'trtr:foul_water_bottle'}, 'result': WATER_BOTTLE, 'experience': 0, 'cookingtime': 400})
-write('data/trtr/recipe/clarified_water.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+write('data/trtr/recipe/clarified_water.json', {'type': 'trtr:tainted_mixing', 'category': 'misc',
       'ingredients': [{'item': 'trtr:foul_water_bottle'}, {'item': 'trtr:alum'}], 'result': {**WATER_BOTTLE, 'count': 1}})
 for recipe, ingredient in {'tin_can': 'tinplate', 'packed_can': 'tin_can', 'canned_meat': 'packed_can', 'copper_pot': 'minecraft:copper_ingot',
                            'preserving': 'copper_pot', 'boiled_water': 'foul_water_bottle', 'clarified_water': 'foul_water_bottle'}.items():

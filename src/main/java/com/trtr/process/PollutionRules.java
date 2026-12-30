@@ -12,12 +12,37 @@ import java.util.Set;
 public final class PollutionRules {
     /** 一个区块的污染量（已按时间衰减过的快照）。 */
     public record Load(double acidGas, double dust, double wastewater, double solidWaste,
-            double lead, double arsenic, double nutrients) {
+            double lead, double arsenic, double nutrients, double mercury) {
         public static final Load CLEAN = new Load(0, 0, 0, 0, 0, 0, 0);
+
+        /** 水里没有汞的。 */
+        public Load(double acidGas, double dust, double wastewater, double solidWaste, double lead, double arsenic, double nutrients) {
+            this(acidGas, dust, wastewater, solidWaste, lead, arsenic, nutrients, 0);
+        }
+
+        public Load plusAirborne(double acid, double dust, double lead, double arsenic) {
+            return new Load(acidGas + acid, this.dust + dust, wastewater, solidWaste, this.lead + lead, this.arsenic + arsenic, nutrients, mercury);
+        }
+
+        public Load plusWastewater(double units) {
+            return new Load(acidGas, dust, Math.max(0, wastewater + units), solidWaste, lead, arsenic, nutrients, mercury);
+        }
+
+        public Load plusNutrients(double amount) {
+            return new Load(acidGas, dust, wastewater, solidWaste, lead, arsenic, nutrients + amount, mercury);
+        }
+
+        public Load plusMercury(double mol) {
+            return new Load(acidGas, dust, wastewater, solidWaste, lead, arsenic, nutrients, Math.max(0, mercury + mol));
+        }
+
+        public Load withSolidWaste(double blocks) {
+            return new Load(acidGas, dust, wastewater, blocks, lead, arsenic, nutrients, mercury);
+        }
 
         public boolean clean() {
             return acidGas < ACID_ONSET && dust < DUST_ONSET && wastewater < WATER_ONSET
-                    && nutrients < ALGAE_ONSET && solidWaste < SOLID_ONSET;
+                    && nutrients < ALGAE_ONSET && solidWaste < SOLID_ONSET && mercury < MERCURY_ONSET;
         }
     }
 
@@ -29,6 +54,8 @@ public final class PollutionRules {
     public static final double DUST_HALF_LIFE_DAYS = 4;
     public static final double WATER_HALF_LIFE_DAYS = 3;
     public static final double NUTRIENT_HALF_LIFE_DAYS = 2;
+    /** 汞沉在底泥里慢慢放，去得最慢。 */
+    public static final double MERCURY_HALF_LIFE_DAYS = 12;
     public static final int TICKS_PER_DAY = 24000;
 
     // ---- 后果的起点与满值
@@ -40,6 +67,12 @@ public final class PollutionRules {
     public static final double WATER_FULL = 50;
     public static final double ALGAE_ONSET = 50;
     public static final double ALGAE_FULL = 300;
+    /** 水里的汞，mol：一只满电流的汞槽半个月到起点，一条母线的 26 只一天就到、八九天到满值。 */
+    public static final double MERCURY_ONSET = 0.2;
+    public static final double MERCURY_FULL = 3;
+    /** 汞满值时鱼少一半，浇这水的作物少四成。 */
+    public static final double MERCURY_FISH_LOSS = 0.5;
+    public static final double MERCURY_CROP_LOSS = 0.4;
     /** 废渣方块超过这个数算"占地"。 */
     public static final double SOLID_ONSET = 64;
 
@@ -78,6 +111,8 @@ public final class PollutionRules {
     public static final double LIME_UNITS = 25;
     /** 中和池每秒从所在区块的水里中和掉的废水当量（有石灰时）。 */
     public static final double POND_RATE = 1.0;
+    /** 中和池里投硫磺，每秒从所在区块的水里沉下这么多汞，成硫化汞留在池底（Hg + S → HgS）。 */
+    public static final double MERCURY_POND_RATE = 0.002;
     /** 沉淀池不加药，每秒只沉下这么多。 */
     public static final double SETTLING_RATE = 0.2;
     /** 尾矿在池里沉实要的秒数。 */
@@ -129,7 +164,7 @@ public final class PollutionRules {
         return new Load(decay(load.acidGas(), ACID_HALF_LIFE_DAYS, days), decay(load.dust(), DUST_HALF_LIFE_DAYS, days),
                 decay(load.wastewater(), WATER_HALF_LIFE_DAYS, days), load.solidWaste(),
                 decay(load.lead(), DUST_HALF_LIFE_DAYS, days), decay(load.arsenic(), DUST_HALF_LIFE_DAYS, days),
-                decay(load.nutrients(), NUTRIENT_HALF_LIFE_DAYS, days));
+                decay(load.nutrients(), NUTRIENT_HALF_LIFE_DAYS, days), decay(load.mercury(), MERCURY_HALF_LIFE_DAYS, days));
     }
 
     /** 气体和粉尘到了露天：源区块（下标 0）和下风向第 1～3 个区块各得的份额，和为 1。 */
@@ -192,10 +227,19 @@ public final class PollutionRules {
         return severity(load.nutrients(), ALGAE_ONSET, ALGAE_FULL);
     }
 
+    public static double mercurySeverity(Load load) {
+        return severity(load.mercury(), MERCURY_ONSET, MERCURY_FULL);
+    }
+
+    /** 从这水里来的鱼和水带几档汞：起点以下 0，往上 1～3。 */
+    public static int mercuryLevel(Load load) {
+        return load.mercury() < MERCURY_ONSET ? 0 : Math.max(1, (int) Math.ceil(3 * mercurySeverity(load) - 1e-9));
+    }
+
     /** 作物产量的乘数：酸性气体的熏害，浇的是脏水时再乘一项。 */
     public static double cropFactor(Load load, boolean irrigated) {
         double factor = 1 - ACID_CROP_LOSS * acidSeverity(load);
-        return irrigated ? factor * (1 - IRRIGATION_CROP_LOSS * waterSeverity(load)) : factor;
+        return irrigated ? factor * (1 - IRRIGATION_CROP_LOSS * waterSeverity(load)) * (1 - MERCURY_CROP_LOSS * mercurySeverity(load)) : factor;
     }
 
     /** 土壤 pH 的漂移（负数）：酸沉降，加上脏水灌溉。污染散了就漂回去。 */
@@ -219,9 +263,9 @@ public final class PollutionRules {
         return 7 - WATER_PH_DROP * waterSeverity(load);
     }
 
-    /** 鱼还剩几成（生成与上钩的概率）：废水和藻华各扣一项。 */
+    /** 鱼还剩几成（生成与上钩的概率）：废水、藻华、汞各扣一项。 */
     public static double fishFactor(Load load) {
-        return (1 - waterSeverity(load)) * (1 - ALGAE_FISH_LOSS * algaeSeverity(load));
+        return (1 - waterSeverity(load)) * (1 - ALGAE_FISH_LOSS * algaeSeverity(load)) * (1 - MERCURY_FISH_LOSS * mercurySeverity(load));
     }
 
     /** 水色：0 清，1 发橙（酸性矿水、废水），2 发绿（藻华）。两样都有时看哪个重。 */

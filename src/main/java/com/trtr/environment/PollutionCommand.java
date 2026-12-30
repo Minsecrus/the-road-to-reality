@@ -19,7 +19,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /**
  * 调试命令，权限等级 2，作用于执行者所在的区块：
- * {@code /trtr pollution}（读数）、{@code add <acid|dust|water|nutrients> <量>}、{@code age <天>}、{@code survey}、{@code clear}。
+ * {@code /trtr pollution}（读数）、{@code add <acid|dust|water|nutrients|mercury> <量>}、{@code age <天>}、{@code survey}、{@code clear}。
  * 权限要求写在 {@code pollution} 节点上，与 {@code /trtr civ} 共用根。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
@@ -30,7 +30,7 @@ public final class PollutionCommand {
                 .requires(source -> source.hasPermission(2))
                 .executes(PollutionCommand::report)
                 .then(Commands.literal("add")
-                        .then(kind("acid")).then(kind("dust")).then(kind("water")).then(kind("nutrients")))
+                        .then(kind("acid")).then(kind("dust")).then(kind("water")).then(kind("nutrients")).then(kind("mercury")))
                 .then(Commands.literal("age").then(Commands.argument("days", DoubleArgumentType.doubleArg(0, 1000))
                         .executes(context -> {
                             Pollution.age(context.getSource().getLevel(), chunk(context), DoubleArgumentType.getDouble(context, "days"));
@@ -60,6 +60,7 @@ public final class PollutionCommand {
                         case "acid" -> Pollution.addAirborne(level, pos, amount, 0, 0, 0);
                         case "dust" -> Pollution.addAirborne(level, pos, 0, amount, 0, 0);
                         case "water" -> Pollution.addWastewater(level, pos, amount);
+                        case "mercury" -> Pollution.addMercury(level, pos, amount);
                         default -> Pollution.addNutrients(level, pos, amount);
                     }
                     return report(context);
@@ -77,7 +78,7 @@ public final class PollutionCommand {
         boolean enabled = Pollution.enabled(level);
         context.getSource().sendSuccess(() -> Component.translatable("commands.trtr.pollution.report", chunk.x, chunk.z,
                 number(load.acidGas()), number(load.dust()), number(load.wastewater()), number(load.solidWaste()),
-                number(load.lead()), number(load.arsenic()), number(load.nutrients()),
+                number(load.lead()), number(load.arsenic()), number(load.nutrients()), String.format(Locale.ROOT, "%.3f", load.mercury()),
                 Pollution.wind(level).name().toLowerCase(Locale.ROOT),
                 Component.translatable(enabled ? "commands.trtr.pollution.on" : "commands.trtr.pollution.off")), false);
         return (int) Math.round(PollutionRules.acidSeverity(load) * 100);

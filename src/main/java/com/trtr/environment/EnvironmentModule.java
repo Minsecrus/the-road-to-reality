@@ -97,6 +97,7 @@ public final class EnvironmentModule {
     public static void init(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
         EnvironmentSubstances.init();
+        MercuryTaint.init();
 
         // 来源：到了露天的气体；蚀穿的容器漏出来的液体；化肥溢出
         Atmosphere.registerOpenAirListener(Pollution::emit);

@@ -53,6 +53,7 @@ final class ReactionDevices {
         at("block.trtr.deacon_reactor", "deacon_chlorine");
         at("block.trtr.carbide_lamp", "acetylene_generation", "acetylene_combustion");
         at("compat.trtr.site.mine", "firedamp_combustion", "firedamp_afterdamp");
+        at("block.trtr.neutralization_pond", "mercury_fixation");
         at("compat.trtr.site.waste_heap", "sulfide_waste_weathering");
         at("compat.trtr.site.vessel", "caustic_carbonation", "nitric_absorption", "ammonium_nitrate_formation", "bayer_precipitation", "cryolite_synthesis",
                 "gold_in_aqua_regia", "platinum_in_aqua_regia", "chloroplatinate_precipitation", "cupric_chloride_from_oxide",

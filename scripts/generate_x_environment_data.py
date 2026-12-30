@@ -80,24 +80,38 @@ lang({
     'substance.trtr.hydrogen_sulfide': ('硫化氢', 'Hydrogen sulfide'),
     'substance.trtr.calcium_sulfide': ('硫化钙', 'Calcium sulfide'),
     'message.trtr.neutralization_pond': ('石灰 %s 份；这里的水 pH %s', 'Lime: %s charges; the water here is pH %s'),
+    'message.trtr.pond_mercury': ('；水里有汞 %s mol，池里还剩硫磺 %s 份', '; %s mol of mercury in the water, %s charges of sulfur left'),
+    'message.trtr.ate_mercury': ('嘴里一股金属味：里面有汞，吃多了手要抖', 'A taste of metal: there is mercury in it, and too much makes the hands shake'),
+    'message.trtr.mercury_water': ('瓶底闪着银亮的细珠：这水里有汞，煮不掉', 'Silver beads glint at the bottom: mercury in the water, and boiling will not take it out'),
+    'tooltip.trtr.mercury_taint.1': ('带一点汞，别常吃', 'Traces of mercury: not for every day'),
+    'tooltip.trtr.mercury_taint.2': ('带汞，吃几回手就抖', 'Mercury in it: a few of these and the hands shake'),
+    'tooltip.trtr.mercury_taint.3': ('汞很重，不能吃', 'Heavy with mercury: not fit to eat'),
+    'reaction.trtr.mercury_fixation': ('硫磺把汞收成硫化汞', 'Sulfur binds mercury as the sulfide'),
     'message.trtr.tailings_pond': ('尾矿 %s 件，还要沉 %s 秒', '%s tailings, %s s more to settle'),
     'message.trtr.tailings_pond_empty': ('池子是空的：拿尾矿右键放进来', 'The pond is empty: right-click with tailings'),
     'message.trtr.pond_full': ('池子满了', 'The pond is full'),
     'message.trtr.waste_dumped': ('废液流进了地里，这一带的水要脏一阵子', 'The waste soaks away; the water round here will be foul for a while'),
     'message.trtr.no_fish': ('水太脏，没有鱼', 'The water is too foul for fish'),
-    'tooltip.trtr.neutralization_pond': ('投石灰，中和所在区块水里的酸；废液可以直接倒进来',
-                                         'Charge with lime to neutralise the water of its chunk; waste liquor can be poured straight in'),
+    'tooltip.trtr.neutralization_pond': ('投石灰，中和所在区块水里的酸；投硫磺，收水里的汞；废液可以直接倒进来',
+                                         'Charge with lime to neutralise the water of its chunk, with sulfur to take out its mercury; waste liquor can be poured straight in'),
     'tooltip.trtr.tailings_pond': ('尾矿放进来，不要丢进河里；沉实后空手取回，还能再选',
                                    'Put tailings here, not in the river; take them back settled and dress them again'),
     'tooltip.trtr.sulfide_waste': ('露天堆放会放出臭鸡蛋味的气体', 'Left in the open it gives off a gas that smells of rotten eggs'),
     'tooltip.trtr.ground_slag': ('矿渣水泥的原料', 'Raw material for slag cement'),
     'tooltip.trtr.iron_red_pigment': ('两份黄铁矿烧渣研细', 'Two lots of pyrite cinder ground together'),
     'commands.trtr.pollution.report': (
-        '区块 [%s, %s]：酸性气体 %s，粉尘 %s，废水 %s，固体废物 %s（铅 %s，砷 %s，肥分 %s）；风向 %s；规则%s',
-        'Chunk [%s, %s]: acid gas %s, dust %s, waste water %s, solid waste %s (lead %s, arsenic %s, nutrients %s); '
+        '区块 [%s, %s]：酸性气体 %s，粉尘 %s，废水 %s，固体废物 %s（铅 %s，砷 %s，肥分 %s，汞 %s）；风向 %s；规则%s',
+        'Chunk [%s, %s]: acid gas %s, dust %s, waste water %s, solid waste %s (lead %s, arsenic %s, nutrients %s, mercury %s); '
         'wind to %s; rule %s'),
     'commands.trtr.pollution.survey': ('清点：废渣 %s 块（其中硫化物 %s 块），淋湿的产酸岩石 %s 块',
                                        'Survey: %s waste blocks (%s sulfide), %s wet acid-generating rocks'),
     'commands.trtr.pollution.on': ('开启', 'on'),
     'commands.trtr.pollution.off': ('关闭', 'off'),
 })
+
+# Fish out of mercury water stay poisonous when they are cooked (com.trtr.environment.MercuryTaint): the vanilla campfire
+# recipes with a serializer that carries the taint over.
+for fish in ('cod', 'salmon'):
+    write(f'data/minecraft/recipe/cooked_{fish}_from_campfire_cooking.json', {
+        'type': 'trtr:tainted_cooking', 'category': 'food', 'cookingtime': 600, 'experience': 0.35,
+        'ingredient': {'item': f'minecraft:{fish}'}, 'result': {'id': f'minecraft:cooked_{fish}'}})

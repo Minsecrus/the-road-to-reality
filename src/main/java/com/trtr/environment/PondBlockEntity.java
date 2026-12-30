@@ -26,7 +26,11 @@ public class PondBlockEntity extends BlockEntity {
     /** 中和池最多存 8 份石灰。 */
     public static final double MAX_LIME = 8 * PollutionRules.LIME_UNITS;
 
+    /** 中和池最多存 8 件硫磺，mol。 */
+    public static final double MAX_SULFUR = 8 * com.trtr.leadsilver.LeadSilverModule.SULFUR_MOL;
+
     private double lime;
+    private double sulfur;
     private double treated;
     private final List<ItemStack> tailings = new ArrayList<>();
     private int settleLeft;
@@ -75,6 +79,21 @@ public class PondBlockEntity extends BlockEntity {
         lime += PollutionRules.LIME_UNITS;
         setChanged();
         return true;
+    }
+
+    /** 投一件硫磺，收水里的汞。满了返回 false。 */
+    public boolean addSulfur() {
+        if (!neutralizing() || sulfur + com.trtr.leadsilver.LeadSilverModule.SULFUR_MOL > MAX_SULFUR + 1e-9) {
+            return false;
+        }
+        sulfur += com.trtr.leadsilver.LeadSilverModule.SULFUR_MOL;
+        setChanged();
+        return true;
+    }
+
+    /** 池里还剩的硫磺，mol。 */
+    public double sulfur() {
+        return sulfur;
     }
 
     /** 把一份废液倒进中和池。返回溢出去的废水当量（已经记到区块上）。 */
@@ -128,6 +147,14 @@ public class PondBlockEntity extends BlockEntity {
         if (!Pollution.enabled(server)) {
             return;
         }
+        if (neutralizing() && sulfur > 1e-9) {
+            double fixed = Pollution.removeMercury(server, worldPosition, Math.min(PollutionRules.MERCURY_POND_RATE, sulfur));
+            if (fixed > 0) {
+                sulfur -= fixed; // Hg + S, mole for mole; the sulfide stays in the pond's mud
+                com.trtr.integration.ReactionWatch.near(server, worldPosition, com.trtr.chem.EnvironmentSubstances.MERCURY_FIXATION);
+                setChanged();
+            }
+        }
         double present = Pollution.stored(server, new net.minecraft.world.level.ChunkPos(worldPosition)).wastewater();
         double want = neutralizing() ? PollutionRules.neutralized(lime, present) : PollutionRules.settled(present);
         if (want > 1e-9) {
@@ -142,8 +169,14 @@ public class PondBlockEntity extends BlockEntity {
 
     public Component status() {
         if (neutralizing()) {
-            return Component.translatable("message.trtr.neutralization_pond", (int) Math.round(lime / PollutionRules.LIME_UNITS * 100) / 100.0,
+            double mercury = level instanceof ServerLevel server ? Pollution.at(server, worldPosition).mercury() : 0;
+            net.minecraft.network.chat.MutableComponent text = Component.translatable("message.trtr.neutralization_pond", (int) Math.round(lime / PollutionRules.LIME_UNITS * 100) / 100.0,
                     String.format(java.util.Locale.ROOT, "%.1f", level == null ? 7.0 : Pollution.waterPh(level, worldPosition)));
+            if (mercury >= 0.001 || sulfur > 0) {
+                text.append(Component.translatable("message.trtr.pond_mercury", String.format(java.util.Locale.ROOT, "%.2f", mercury),
+                        String.format(java.util.Locale.ROOT, "%.1f", sulfur / com.trtr.leadsilver.LeadSilverModule.SULFUR_MOL)));
+            }
+            return text;
         }
         return tailings.isEmpty() ? Component.translatable("message.trtr.tailings_pond_empty")
                 : Component.translatable("message.trtr.tailings_pond", tailingsCount(), settleLeft);
@@ -153,6 +186,7 @@ public class PondBlockEntity extends BlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putDouble("lime", lime);
+        tag.putDouble("sulfur", sulfur);
         tag.putDouble("treated", treated);
         tag.putInt("settle", settleLeft);
         ListTag list = new ListTag();
@@ -166,6 +200,7 @@ public class PondBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         lime = tag.getDouble("lime");
+        sulfur = tag.getDouble("sulfur");
         treated = tag.getDouble("treated");
         settleLeft = tag.getInt("settle");
         tailings.clear();

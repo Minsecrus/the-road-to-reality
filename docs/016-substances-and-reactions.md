@@ -348,6 +348,7 @@
 |---|---|---|---|
 | `pyrite_weathering` | `2FeS2 + 7O2 + 2H2O -> 2FeSO4 + 2H2SO4` | 常温，露天，慢 | 矿堆；酸性矿水 |
 | `sulfide_waste_weathering` | `CaS + CO2 + H2O -> CaCO3 + H2S` | 常温，露天，慢 | 废渣堆；放 H₂S |
+| `mercury_fixation` | `Hg + S -> HgS` | 常温 | 中和池投硫磺，收水里的汞 |
 | `chalcopyrite_weathering` | `CuFeS2 + 4O2 -> CuSO4 + FeSO4` | 常温，露天，慢 | 矿堆；蓝色矿坑水（胆水） |
 | `pyrite_decomposition` | `FeS2 -> FeS + S` | ≥820，隔绝空气 | 蒸馏罐（硫升华） |
 | `vitriol_distillation` | `2FeSO4 -> Fe2O3 + SO2 + SO3` | ≥950 | 绿矾干馏 |

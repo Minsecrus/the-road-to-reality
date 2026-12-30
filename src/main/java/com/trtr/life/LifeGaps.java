@@ -246,7 +246,7 @@ public final class LifeGaps {
             if (!level.isClientSide() && !player.getCooldowns().isOnCooldown(this)) {
                 player.getCooldowns().addCooldown(this, COOLDOWN);
                 if (level.random.nextDouble() < CHANCE * com.trtr.environment.Pollution.fishFactor(level, hit.getBlockPos())) {
-                    KnappingMenu.give(player, new ItemStack(fishOf(level, hit.getBlockPos())));
+                    KnappingMenu.give(player, com.trtr.environment.MercuryTaint.fromWater(new ItemStack(fishOf(level, hit.getBlockPos())), level, hit.getBlockPos()));
                 }
                 hook.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
                 level.playSound(null, player.blockPosition(), SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.PLAYERS, 0.4F, 1.2F);
@@ -301,7 +301,7 @@ public final class LifeGaps {
         protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
             int fish = state.getValue(FISH);
             if (fish > 0 && !level.isClientSide()) {
-                KnappingMenu.give(player, new ItemStack(fishOf(level, pos), fish));
+                KnappingMenu.give(player, com.trtr.environment.MercuryTaint.fromWater(new ItemStack(fishOf(level, pos), fish), level, pos));
                 level.setBlock(pos, state.setValue(FISH, 0), 3);
             }
             return fish > 0 ? InteractionResult.sidedSuccess(level.isClientSide()) : InteractionResult.PASS;

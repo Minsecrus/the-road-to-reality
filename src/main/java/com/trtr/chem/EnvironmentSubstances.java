@@ -14,6 +14,11 @@ public final class EnvironmentSubstances {
             .reactant(CALCIUM_SULFIDE, 1).reactant(TRTRSubstances.CARBON_DIOXIDE, 1).reactant(TRTRSubstances.WATER, 1)
             .product(TRTRSubstances.CALCIUM_CARBONATE, 1).product(HYDROGEN_SULFIDE, 1).build();
 
+    /** 硫磺收汞：Hg + S → HgS，常温就成，不溶，沉在池底（中和池里投硫磺）。 */
+    public static final Reaction MERCURY_FIXATION = Reaction.of("mercury_fixation")
+            .reactant(LeadSilverSubstances.MERCURY, 1).reactant(LeadSilverSubstances.SULFUR, 1)
+            .product(LeadSilverSubstances.CINNABAR, 1).build();
+
     /** 触发类加载。 */
     public static void init() {}
 
