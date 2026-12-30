@@ -1,10 +1,12 @@
 package com.trtr.forge;
 
-import com.trtr.block.entity.ThermalBlockEntity;
+import com.trtr.block.entity.SmallFurnaceBlockEntity;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronProperties.Temper;
 import com.trtr.chem.IronProperties.Treatment;
 import com.trtr.process.ForgeHeat;
+import com.trtr.process.FurnaceModel;
+import com.trtr.process.FurnaceParams;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
@@ -19,13 +21,10 @@ import net.minecraft.world.level.block.state.BlockState;
  * 锻炉（docs/013 锻打·设备）：烧木炭的浅炉膛，接受鼓风。炉里最多三件工件，每秒向火温升温。
  * 不鼓风 1300 K（锻造温度）；鼓风 1550 K（焊合温度）；风箱连压（相隔不到 2 秒）是猛吹，1750 K，烧得坏铁。
  */
-public class ForgeHearthBlockEntity extends ThermalBlockEntity implements BlastTarget {
+public class ForgeHearthBlockEntity extends SmallFurnaceBlockEntity {
     public static final int SLOTS = 3;
-    public static final int BLAST_PER_PUMP = 5;
-    public static final int BLAST_LIMIT = 10;
 
     private final NonNullList<ItemStack> pieces = NonNullList.withSize(SLOTS, ItemStack.EMPTY);
-    private int blast;
     private int hardBlast;
     private int sincePump = Integer.MAX_VALUE / 2;
 
@@ -33,41 +32,32 @@ public class ForgeHearthBlockEntity extends ThermalBlockEntity implements BlastT
         super(ForgeModule.FORGE_HEARTH_ENTITY.get(), pos, state);
     }
 
-    @Override
-    public boolean blast() {
-        pump();
-        return true;
-    }
-
     /** 风箱压一次：5 秒鼓风，最多积累 10 秒。 */
-    public void pump() {
+    @Override
+    public boolean pump() {
         if (ForgeHeat.hardPump(sincePump)) {
-            hardBlast = BLAST_PER_PUMP;
+            hardBlast = FurnaceModel.BLAST_PER_PUMP;
         }
         sincePump = 0;
-        blast = Math.min(BLAST_LIMIT, blast + BLAST_PER_PUMP);
-        setChanged();
+        return super.pump();
     }
 
     public int blastSeconds() {
-        return blast;
+        return furnace.blastSeconds();
     }
 
     /** 是否在猛吹：两次压风箱相隔不到 2 秒，之后 5 秒内算猛吹。 */
     public boolean blowingHard() {
-        return hardBlast > 0 && blast > 0;
+        return hardBlast > 0 && blastSeconds() > 0;
     }
 
     @Override
-    protected double targetTemperature(Heat.Fuel burning) {
-        return ForgeHeat.hearthTarget(burning, blast > 0, blowingHard());
+    public FurnaceParams params() {
+        return FurnaceParams.forgeHearth(blowingHard());
     }
 
     @Override
     protected void process() {
-        if (blast > 0) {
-            blast--;
-        }
         if (hardBlast > 0) {
             hardBlast--;
         }
@@ -77,7 +67,7 @@ public class ForgeHearthBlockEntity extends ThermalBlockEntity implements BlastT
         long now = gameTime();
         for (int slot = 0; slot < SLOTS; slot++) {
             if (!pieces.get(slot).isEmpty()) {
-                pieces.set(slot, Workpieces.heatStep(pieces.get(slot), temperature, now));
+                pieces.set(slot, Workpieces.heatStep(pieces.get(slot), temperature(), now));
             }
         }
     }
@@ -163,7 +153,6 @@ public class ForgeHearthBlockEntity extends ThermalBlockEntity implements BlastT
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         ContainerHelper.saveAllItems(tag, pieces, registries);
-        tag.putInt("blast", blast);
         tag.putInt("hard_blast", hardBlast);
         tag.putInt("since_pump", sincePump);
     }
@@ -173,7 +162,6 @@ public class ForgeHearthBlockEntity extends ThermalBlockEntity implements BlastT
         super.loadAdditional(tag, registries);
         pieces.clear();
         ContainerHelper.loadAllItems(tag, pieces, registries);
-        blast = tag.getInt("blast");
         hardBlast = tag.getInt("hard_blast");
         sincePump = tag.contains("since_pump") ? tag.getInt("since_pump") : Integer.MAX_VALUE / 2;
     }

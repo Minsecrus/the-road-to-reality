@@ -134,7 +134,7 @@ public final class SmithJob extends Profession {
             if (worker.carried(CHARCOAL) > 0) {
                 return new Task(station, 10, () -> {
                     while (hearth.fuelCount() < FUEL && !worker.takeCarried(CHARCOAL).isEmpty()) {
-                        hearth.addFuel(Heat.Fuel.CHARCOAL);
+                        hearth.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
                     }
                 });
             }

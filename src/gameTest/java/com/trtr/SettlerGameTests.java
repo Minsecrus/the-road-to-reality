@@ -756,7 +756,7 @@ public class SettlerGameTests {
         click(helper, owner, FURNACE, blank, Direction.NORTH);
         helper.assertTrue(!blank.has(SettlerModule.SHEET.get()), "Nothing cast, nothing written");
         furnace = furnace(helper);
-        furnace.addFuel(Heat.Fuel.CHARCOAL);
+        furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         furnace.ignite();
         click(helper, owner, FURNACE, blank, Direction.NORTH);
         helper.assertTrue(!ChargeSheets.recording(level, pos), "A burning furnace cannot start a recording");

@@ -1,6 +1,5 @@
 package com.trtr.fluid;
 
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.chem.FluidReactions;
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
@@ -361,9 +360,6 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         BlockState state = level.getBlockState(below);
         if (level.getBlockEntity(below) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
             return small.isLit() ? small.temperature() : Double.NaN;
-        }
-        if (level.getBlockEntity(below) instanceof ThermalBlockEntity thermal) {
-            return thermal.isLit() ? thermal.temperature() : Double.NaN;
         }
         if (state.is(BlockTags.FIRE) || state.getFluidState().is(FluidTags.LAVA)) {
             return CAMPFIRE_K;

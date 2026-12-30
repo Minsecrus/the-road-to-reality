@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
-import java.util.function.Function;
 
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
@@ -18,41 +17,10 @@ import com.trtr.multiblock.MasonryScan;
 import org.junit.jupiter.api.Test;
 
 /**
- * 通用炉窑模型（docs/018、025）。前半证明 M2 的陶窑和坩埚炉是它的固定参数特例：
- * 与 ThermalBlockEntity + Heat + Crucible/KilnRules 逐秒比对；后半是自由砌筑炉的参考值。
+ * 通用炉窑模型（docs/018、025）：燃料层、自由砌筑炉的参考值、炉衬、气氛。
  */
 class FurnaceModelTest {
     private static final double EPS = 1e-9;
-
-    /** ThermalBlockEntity.stepSecond 的燃料与温度逻辑，原样照搬，作为比对基准。 */
-    private static final class Reference {
-        double temperature = Heat.AMBIENT_K;
-        int firewood, charcoal, burnLeft;
-        Heat.Fuel burning;
-        boolean lit;
-
-        void step(Function<Heat.Fuel, Double> target) {
-            if (lit) {
-                if (burning == null) {
-                    if (charcoal > 0) {
-                        charcoal--;
-                        burning = Heat.Fuel.CHARCOAL;
-                    } else if (firewood > 0) {
-                        firewood--;
-                        burning = Heat.Fuel.FIREWOOD;
-                    }
-                    burnLeft = burning == null ? 0 : burning.burnSeconds();
-                }
-                if (burning == null) {
-                    lit = false;
-                }
-            }
-            temperature = Heat.step(temperature, target.apply(lit ? burning : null));
-            if (burning != null && --burnLeft <= 0) {
-                burning = null;
-            }
-        }
-    }
 
     private static MasonryScan scan(int height, double ratingK, Cell.Lining lining, boolean mortared, boolean doubleWalled,
             int openings) {
@@ -64,8 +32,6 @@ class FurnaceModelTest {
     private static FurnaceParams kiln(int height, boolean mortared) {
         return FurnaceParams.masonry(scan(height, 1500, Cell.Lining.ACIDIC, mortared, false, 0)).blast(true).build();
     }
-
-    // ---- M2 equivalence
 
     // ---- fuel bed
 

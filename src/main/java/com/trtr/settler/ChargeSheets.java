@@ -11,7 +11,6 @@ import com.trtr.TRTRItems;
 import com.trtr.block.BellowsBlock;
 import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.process.ChargeSheetRules;
 import com.trtr.process.ChargeSheetRules.Kind;
 import com.trtr.process.ChargeSheetRules.Op;
@@ -46,7 +45,7 @@ import org.jetbrains.annotations.Nullable;
  * 浇了、扒了渣）。没做成的操作（合着盖装料之类）不留痕迹。
  *
  * <p><b>计时</b>：记录和重放都按"炉子走过的秒数"计时，不按游戏刻。平时每一刻看哪座炉子刚走了一步
- * （和 {@code ThermalBlockEntity.serverTick} 同一个错开公式），测试里在手动 {@code stepSecond()} 之后调
+ * （和 {@code FurnaceBlockEntity.serverTick} 同一个错开公式），测试里在手动 {@code stepSecond()} 之后调
  * {@link #furnaceSecond}。这样同样的投料、同样的秒数得到同样的炉况。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
@@ -100,7 +99,7 @@ public final class ChargeSheets {
      * 陶窑、锻炉由陶工、铁匠自己照看，都不在此列。
      */
     public static boolean isDevice(@Nullable BlockEntity entity) {
-        if (entity == null || entity instanceof com.trtr.block.entity.SmallFurnaceBlockEntity || entity instanceof CrucibleFurnaceBlockEntity) return false;
+        if (entity == null || entity instanceof com.trtr.block.entity.SmallFurnaceBlockEntity) return false;
         if (entity instanceof com.trtr.multiblock.FurnaceBlockEntity || entity instanceof com.trtr.fluid.VesselBlockEntity) return true;
         if (PLANT.contains(module(entity))) return true;
         for (var device : DEVICES) {
@@ -223,9 +222,9 @@ public final class ChargeSheets {
             if (!keys.contains(key)) keys.add(key);
         }
         for (GlobalPos key : keys) {
-            // The same stagger as ThermalBlockEntity.serverTick: this furnace stepped during this tick.
+            // The same stagger as FurnaceBlockEntity.serverTick: this furnace stepped during this tick.
             if (key.dimension() == level.dimension() && level.isLoaded(key.pos())
-                    && Math.floorMod(level.getGameTime() + key.pos().hashCode(), ThermalBlockEntity.STEP_TICKS) == 0) {
+                    && Math.floorMod(level.getGameTime() + key.pos().hashCode(), com.trtr.multiblock.FurnaceBlockEntity.STEP_TICKS) == 0) {
                 furnaceSecond(level, key.pos());
             }
         }

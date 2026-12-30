@@ -30,6 +30,7 @@ public final class FurnaceParams {
     private final double draughtFactor;
     private final double lossFactor;
     private final boolean blastAllowed;
+    private final double hardBlastK;
     private final double maxTargetK;
     private final double heatingRate;
     private final double coolingRate;
@@ -52,6 +53,7 @@ public final class FurnaceParams {
         this.draughtFactor = b.draughtFactor;
         this.lossFactor = b.lossFactor;
         this.blastAllowed = b.blastAllowed;
+        this.hardBlastK = b.hardBlastK;
         this.maxTargetK = b.maxTargetK;
         this.heatingRate = b.heatingRate;
         this.coolingRate = b.coolingRate;
@@ -80,6 +82,7 @@ public final class FurnaceParams {
         b.draughtFactor = draughtFactor;
         b.lossFactor = lossFactor;
         b.blastAllowed = blastAllowed;
+        b.hardBlastK = hardBlastK;
         b.maxTargetK = maxTargetK;
         b.heatingRate = heatingRate;
         b.coolingRate = coolingRate;
@@ -105,10 +108,15 @@ public final class FurnaceParams {
         return builder().stack(chimney, Heat.MAX_CHIMNEY).air(EXCESS_AIR_MOL, EXCESS_AIR_MOL).build();
     }
 
-    /** M2 坩埚炉（docs/012）：无烟囱，可鼓风，开盖每步进 0.15 mol O2，容量 160 mol。 */
+    /** 坩埚炉（docs/012）：无烟囱，可鼓风，开盖每步进 0.15 mol O2，容量 160 mol。 */
     public static FurnaceParams crucibleFurnace() {
         return builder().stack(0, 0).blast(true).air(Crucible.AIR_PER_STEP_MOL, 0)
                 .reactions(Crucible.reactions()).contentsCapacity(Crucible.CAPACITY_MOL).build();
+    }
+
+    /** 锻炉（docs/013）：无烟囱，可鼓风；猛吹再加 {@link ForgeHeat#HARD_BLAST_BONUS_K}。工件按件升温，模型里没有炉料。 */
+    public static FurnaceParams forgeHearth(boolean hardBlast) {
+        return builder().stack(0, 0).blast(true).hardBlast(hardBlast ? ForgeHeat.HARD_BLAST_BONUS_K : 0).build();
     }
 
     /**
@@ -131,7 +139,8 @@ public final class FurnaceParams {
 
     /**
      * 目标温度 = 环境 + 净热功率 ÷ 散热系数（docs/018）。净热功率以"参考散热下的温升"计量：
-     * 燃料火温 − 环境 + 抽风 + 鼓风。熄火（fuel == null）时为环境温度。上限为燃料的冷风极限和设备上限。
+     * 燃料火温 − 环境 + 抽风 + 鼓风。熄火（fuel == null）时为环境温度。上限为燃料的冷风极限和设备上限；
+     * 猛吹的那一截加在上限之后。
      */
     public double targetK(FurnaceFuel fuel, boolean blast) {
         if (fuel == null) {
@@ -139,7 +148,8 @@ public final class FurnaceParams {
         }
         double net = fuel.flameK() - Heat.AMBIENT_K + draughtPerCellK * draughtCells(fuel) * draughtFactor
                 + (blast && blastAllowed ? fuel.blastBonusK() : 0);
-        return Math.min(Heat.AMBIENT_K + net / lossFactor, Math.min(fuel.ceilingK(), maxTargetK));
+        return Math.min(Heat.AMBIENT_K + net / lossFactor, Math.min(fuel.ceilingK(), maxTargetK))
+                + (blast && blastAllowed ? hardBlastK : 0);
     }
 
     /** 每步到达炉料的 O2：open 表示炉盖或炉门开着。 */
@@ -173,6 +183,7 @@ public final class FurnaceParams {
         private double draughtFactor = 1.0;
         private double lossFactor = 1.0;
         private boolean blastAllowed;
+        private double hardBlastK;
         private double maxTargetK = Double.POSITIVE_INFINITY;
         private double heatingRate = Heat.HEATING_RATE;
         private double coolingRate = Heat.COOLING_RATE;
@@ -212,6 +223,12 @@ public final class FurnaceParams {
 
         public Builder blast(boolean allowed) {
             this.blastAllowed = allowed;
+            return this;
+        }
+
+        /** 猛吹时在鼓风之上再加的温度。 */
+        public Builder hardBlast(double extraK) {
+            this.hardBlastK = extraK;
             return this;
         }
 

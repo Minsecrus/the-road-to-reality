@@ -119,7 +119,7 @@ FurnaceParams.masonry(scan)              // 自由砌筑：返回 Builder，几�
         .build();
 ```
 
-前两个是"012 的数值是通用模型在固定参数下的结果"的证明：`FurnaceModelTest` 把模型与 `ThermalBlockEntity` 的燃料逻辑、`Heat.kilnTarget/furnaceTarget`、`KilnRules.fire`、`Crucible.step` 逐秒比对，温度和成分都一致。`KilnBlockEntity`、`CrucibleFurnaceBlockEntity` 本身还没有迁到模型上，迁移时可以直接换用这两组参数。
+陶窑、坩埚炉、锻炉（`forgeHearth(猛吹)`）就是前几组固定参数，共用基类 `SmallFurnaceBlockEntity`：只烧木柴和木炭，木柴一着就算进草木灰（`FurnaceModel.litCount / takeLit`），迁移以前写的存档照样读得进来（`furnacesFromBeforeTheSharedModelLoad`）。陶窑里装的是一件件物品，转变仍按件走 `KilnRules`；坩埚 `Crucible` 是模型内容物的一层看法（分相、倒铜、扒渣），单独算例用 `FurnaceModel.react(参数, 温度, 开口)` 走同一步。
 
 ## 四、方块实体基类
 
@@ -186,4 +186,4 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity {
 | 热风、蓄热室 | `FurnaceFuel.ceilingK` 是冷风极限，热风加成未做 |
 | 结构强度（017 的"多方块高度上限"） | 未做，只有 11 × 11 × 16 的统一上限 |
 | 核心上方悬浮显示失败原因 | 现在是右键时在动作栏提示 |
-| 陶窑、坩埚炉迁到模型上 | 只证明了等价，没有改这两个方块实体 |
+| 陶窑、坩埚炉、锻炉迁到模型上 | 已实现，有测试；`ThermalBlockEntity` 已删 |

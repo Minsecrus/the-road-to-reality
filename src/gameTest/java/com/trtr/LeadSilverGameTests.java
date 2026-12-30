@@ -237,7 +237,7 @@ public class LeadSilverGameTests {
         helper.assertTrue(CrucibleFurnaceBlockEntity.chargeable(halfRoasted), "Roasted galena goes in the crucible");
         helper.assertTrue(!CrucibleFurnaceBlockEntity.chargeable(chunk(OreType.PYRITE)), "Other ore chunks still do not");
         helper.assertTrue(furnace.charge(halfRoasted), "Charged");
-        for (int i = 0; i < 4; i++) furnace.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 4; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         furnace.ignite();
         for (int i = 0; i < 120; i++) furnace.stepSecond();
         near(helper, 12, furnace.crucible().metal().amountOf(LEAD), EPS, "Self-reduction gives all the lead");

@@ -70,7 +70,7 @@ public class FinalEarlyGameTests {
         CrucibleFurnaceBlockEntity furnace = helper.getBlockEntity(FURNACE);
         use(helper, player, FURNACE, ItemStack.EMPTY, Direction.UP);
         use(helper, player, FURNACE, new ItemStack(BronzeModule.TIN_INGOT.get()), Direction.UP);
-        furnace.addFuel(Heat.Fuel.CHARCOAL);
+        furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         furnace.ignite();
         for (int i = 0; i < 60; i++) furnace.stepSecond();
         double tin = furnace.crucible().metal().amountOf(TRTRSubstances.TIN);
@@ -83,7 +83,7 @@ public class FinalEarlyGameTests {
 
         // Heated and cooled time after time the crucible cracks, holding its frozen metal; a new one gives it back.
         for (int heat = 0; heat < CrucibleFurnaceBlockEntity.CRUCIBLE_HEATS; heat++) {
-            furnace.addFuel(Heat.Fuel.CHARCOAL);
+            furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
             furnace.ignite();
             do furnace.stepSecond(); while (furnace.isLit() || furnace.temperature() > CrucibleFurnaceBlockEntity.COLD_K);
         }

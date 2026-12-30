@@ -254,7 +254,7 @@ public final class GameProcesses {
         double bestTarget = Double.MAX_VALUE;
         for (Heat.Fuel fuel : Heat.Fuel.values()) {
             for (int chimney = 0; chimney <= Heat.MAX_CHIMNEY; chimney++) {
-                double target = Heat.kilnTarget(fuel, chimney);
+                double target = com.trtr.process.FurnaceParams.potteryKiln(chimney).targetK(com.trtr.process.FurnaceFuel.of(fuel), false);
                 if (target > temperature && target < bestTarget) {
                     bestTarget = target;
                     bestFuel = fuel;

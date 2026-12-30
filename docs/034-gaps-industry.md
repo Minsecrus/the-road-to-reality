@@ -67,7 +67,7 @@
 | 规格条目 | 状态 | 证据 |
 |---|---|---|
 | 自由砌筑扫描、通用炉窑模型、炉窑谱系 | ✅ | `MasonryScanner`、`FurnaceModel`（025），`FurnaceModelTest` |
-| 陶窑、坩埚炉迁到 `FurnaceModel` 上 | ❌ | 等价性已证明（`FurnaceModelTest` 逐秒比对）但两个方块实体仍在 `ThermalBlockEntity` 旧实现上；迁移动 M2 全部存档字段与几十条测试的根基，本轮评估后不动（见 034 末尾"没做的"） |
+| 陶窑、坩埚炉迁到 `FurnaceModel` 上 | ✅ | 连同锻炉一起迁了，共用 `SmallFurnaceBlockEntity`；旧存档的炉温、燃料、炉料、进度读得回来，有测试 |
 | 机械网络、全部 M3 动力源与负载 | ✅ | 018 状态（power 模块） |
 | 水轮机、电动机（018 状态写"未实现"——已过时） | ✅ | `TurbineBlockEntity`、`MotorBlockEntity`，`ElectricGameTests.turbineUnderAPenstock…`、`motorTurnsElectricityBackIntoShaftPower`；018 状态本轮改正 |
 | 水轮机带发电机 | ✅ | `ElectricGameTests`（水轮机 → 铁轴 → 发电机） |

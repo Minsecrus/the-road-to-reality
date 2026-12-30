@@ -49,7 +49,7 @@ public record ChargeSheet(List<Op> ops, int seconds, String device) {
     }
 
     public ChargeSheetRules.Summary summary() {
-        return ChargeSheetRules.summarise(ops, seconds, CrucibleFurnaceBlockEntity.BLAST_PER_PUMP,
-                CrucibleFurnaceBlockEntity.BLAST_LIMIT, false);
+        return ChargeSheetRules.summarise(ops, seconds, com.trtr.process.FurnaceModel.BLAST_PER_PUMP,
+                com.trtr.process.FurnaceModel.BLAST_LIMIT, false);
     }
 }

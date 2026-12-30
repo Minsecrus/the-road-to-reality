@@ -9,7 +9,6 @@ import com.trtr.block.DryingRackBlock;
 import com.trtr.block.FirewoodStackBlock;
 import com.trtr.block.KilnBlock;
 import com.trtr.block.entity.FirewoodStackBlockEntity;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.forge.ForgeHearthBlock;
 import com.trtr.lime.FurnaceCoreBlock;
 import com.trtr.lime.SlakingPitBlock;
@@ -47,9 +46,9 @@ public class TrtrJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        // Jade matches by class hierarchy: ThermalBlockEntity covers kiln, crucible furnace and forge hearth;
-        // FurnaceBlockEntity covers the masonry cores (kiln hearth, glass furnace) and the annealing oven.
-        for (Class<?> type : List.of(ThermalBlockEntity.class, FurnaceBlockEntity.class, FirewoodStackBlockEntity.class,
+        // Jade matches by class hierarchy: FurnaceBlockEntity covers kiln, crucible furnace and forge hearth,
+        // the masonry cores (kiln hearth, glass furnace) and the annealing oven.
+        for (Class<?> type : List.of(FurnaceBlockEntity.class, FirewoodStackBlockEntity.class,
                 SlakingPitBlockEntity.class, MechanicalBlockEntity.class)) {
             registration.registerBlockDataProvider(ServerStatus.INSTANCE, type);
         }

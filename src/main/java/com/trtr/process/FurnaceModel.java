@@ -243,6 +243,18 @@ public final class FurnaceModel {
             blastSeconds--;
         }
         // 4-5 chemistry and phase separation
+        react(params, temperature, open);
+        // 6 lining
+        if (temperature > params.ratingK()) {
+            liningWear += temperature - params.ratingK();
+        }
+        if (temperature >= params.slagAttackK()) {
+            liningWear += params.slagWearPerMol() * SlagChemistry.attackMol(contents, params.lining());
+        }
+    }
+
+    /** 第 4、5 步单独做一次：给定温度下进空气、反应到稳态、排走气体。算例和配方查看器用它看"这个温度下一秒会怎样"。 */
+    public void react(FurnaceParams params, double temperature, boolean open) {
         double oxygen = params.chargeOxygenMol(open);
         atmosphere = oxygen > 0 ? Atmosphere.OXIDIZING
                 : contents.contains(TRTRSubstances.CARBON) || contents.contains(TRTRSubstances.CARBON_MONOXIDE)
@@ -261,13 +273,6 @@ public final class FurnaceModel {
                 contents = spent.withoutGases();
                 offGas = spent.filter(substance -> substance.phaseAt(temperature) == Substance.Phase.GAS);
             }
-        }
-        // 6 lining
-        if (temperature > params.ratingK()) {
-            liningWear += temperature - params.ratingK();
-        }
-        if (temperature >= params.slagAttackK()) {
-            liningWear += params.slagWearPerMol() * SlagChemistry.attackMol(contents, params.lining());
         }
     }
 

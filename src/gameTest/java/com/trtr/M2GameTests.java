@@ -202,8 +202,7 @@ public class M2GameTests {
 
     private static void run(net.minecraft.world.level.block.entity.BlockEntity entity, int seconds) {
         for (int i = 0; i < seconds; i++) {
-            if (entity instanceof com.trtr.multiblock.FurnaceBlockEntity furnace) furnace.stepSecond();
-            else ((com.trtr.block.entity.ThermalBlockEntity) entity).stepSecond();
+            ((com.trtr.multiblock.FurnaceBlockEntity) entity).stepSecond();
         }
     }
 
@@ -436,6 +435,34 @@ public class M2GameTests {
         run(kiln, 1);
         helper.assertTrue(kiln.getItem(0).is(Items.BRICK) && kiln.getItem(0).getCount() == 7, "One more second finishes the soak");
         helper.assertTrue(kiln.takeAsh().getCount() == 1 && kiln.furnace().burnLeft() == 24, "The same piece of firewood burns on");
+
+        BlockPos cruciblePos = POS.east();
+        helper.setBlock(cruciblePos, TRTRBlocks.CRUCIBLE_FURNACE.get().defaultBlockState().setValue(CrucibleFurnaceBlock.LIT, true));
+        CrucibleFurnaceBlockEntity furnace = (CrucibleFurnaceBlockEntity) helper.getBlockEntity(cruciblePos);
+        old = oldFurnace(1500, 0, 6, "CHARCOAL", 80, 0);
+        old.put("crucible", com.trtr.component.MixtureNbt.write(pureCopper(30)));
+        old.putInt("blast", 7);
+        old.putInt("heats", 12);
+        old.putBoolean("hot", true);
+        furnace.loadWithComponents(old, registries);
+        furnace.loadWithComponents(furnace.saveWithoutMetadata(registries), registries);
+        helper.assertTrue(furnace.isLit() && furnace.temperature() == 1500 && furnace.fuelCount() == 6 && furnace.blastSeconds() == 7
+                && furnace.heatsLeft() == 8, "The blast and the wear of the crucible are as they were");
+        run(furnace, 1);
+        helper.assertTrue(furnace.temperature() > 1500 && furnace.canCast(TRTRItems.CastShape.INGOT)
+                && Math.abs(furnace.crucible().contents().totalMoles() - 30) < 1e-9, "The copper is still molten and all there");
+
+        BlockPos hearthPos = POS.west();
+        helper.setBlock(hearthPos, com.trtr.forge.ForgeModule.FORGE_HEARTH.get().defaultBlockState()
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.LIT, true));
+        var hearth = (com.trtr.forge.ForgeHearthBlockEntity) helper.getBlockEntity(hearthPos);
+        old = oldFurnace(1550, 0, 4, "CHARCOAL", 60, 0);
+        old.putInt("blast", 9);
+        old.putInt("hard_blast", 4);
+        hearth.loadWithComponents(old, registries);
+        run(hearth, 1);
+        helper.assertTrue(hearth.isLit() && hearth.blowingHard() && hearth.blastSeconds() == 8 && hearth.fuelCount() == 4
+                && Math.abs(hearth.temperature() - 1562) < 1e-6, "The hard blast goes on heating the hearth towards 1750 K");
         helper.succeed();
     }
 

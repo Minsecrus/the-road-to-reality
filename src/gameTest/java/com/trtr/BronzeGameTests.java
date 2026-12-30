@@ -11,7 +11,6 @@ import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.KilnBlock;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.block.entity.KilnBlockEntity;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.bronze.BronzeInteractions;
 import com.trtr.bronze.BronzeModule;
 import com.trtr.bronze.JarItem;
@@ -104,10 +103,6 @@ public class BronzeGameTests {
     }
 
     private static void run(com.trtr.multiblock.FurnaceBlockEntity entity, int seconds) {
-        for (int i = 0; i < seconds; i++) entity.stepSecond();
-    }
-
-    private static void run(ThermalBlockEntity entity, int seconds) {
         for (int i = 0; i < seconds; i++) entity.stepSecond();
     }
 

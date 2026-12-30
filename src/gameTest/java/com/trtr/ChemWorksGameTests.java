@@ -295,7 +295,6 @@ public class ChemWorksGameTests {
         for (int i = 0; i < seconds; i++) {
             if (entity instanceof com.trtr.fluid.VesselBlockEntity vessel) vessel.stepSecond();
             else if (entity instanceof com.trtr.multiblock.FurnaceBlockEntity furnace) furnace.stepSecond();
-            else if (entity instanceof com.trtr.block.entity.ThermalBlockEntity thermal) thermal.stepSecond();
             else if (entity instanceof com.trtr.chemworks.DeviceBlock.Steppable device) device.stepSecond();
         }
     }

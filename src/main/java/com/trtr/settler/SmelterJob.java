@@ -9,7 +9,6 @@ import com.trtr.TRTRItems;
 import com.trtr.block.BellowsBlock;
 import com.trtr.block.CrucibleFurnaceBlock;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.chem.Heat;
 import com.trtr.civ.Milestone;
 import com.trtr.process.ChargeSheetRules;
@@ -183,7 +182,7 @@ public final class SmelterJob extends Profession implements ChargeSheets.Replaye
         switch (op.kind()) {
             case FUEL -> {
                 ItemStack fuel = worker.findCarried(item(op.item()));
-                Heat.Fuel kind = ThermalBlockEntity.fuelOf(fuel);
+                com.trtr.process.FurnaceFuel kind = com.trtr.block.entity.SmallFurnaceBlockEntity.smallFuelOf(fuel);
                 if (kind != null && furnace.addFuel(kind)) fuel.shrink(1);
             }
             case CHARGE -> {

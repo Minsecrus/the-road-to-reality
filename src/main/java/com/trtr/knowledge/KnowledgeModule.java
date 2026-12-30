@@ -8,7 +8,6 @@ import com.trtr.TRTR;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.chem.TRTRReactions;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.module.Module;
@@ -133,8 +132,6 @@ public final class KnowledgeModule {
 
         Probes.registerTemperature((level, pos) -> level.getBlockEntity(pos) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small
                 ? OptionalDouble.of(small.temperature()) : OptionalDouble.empty());
-        Probes.registerTemperature((level, pos) -> level.getBlockEntity(pos) instanceof ThermalBlockEntity thermal
-                ? OptionalDouble.of(thermal.temperature()) : OptionalDouble.empty());
         Probes.registerDensity((level, pos) -> level.getFluidState(pos).is(Fluids.WATER)
                 || level.getFluidState(pos).is(Fluids.FLOWING_WATER) ? OptionalDouble.of(1.0) : OptionalDouble.empty());
         Probes.registerAcidity((level, pos) -> level.getFluidState(pos).is(Fluids.WATER)

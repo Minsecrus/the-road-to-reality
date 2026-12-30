@@ -3,8 +3,7 @@ package com.trtr.block;
 import com.trtr.TRTRBlockEntities;
 import com.trtr.TRTRItems;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
-import com.trtr.block.entity.ThermalBlockEntity;
-import com.trtr.chem.Heat;
+import com.trtr.block.entity.SmallFurnaceBlockEntity;
 import com.trtr.crafting.KnappingMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -86,7 +85,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide() || type != TRTRBlockEntities.CRUCIBLE_FURNACE.get() ? null
-                : (BlockEntityTicker<T>) (BlockEntityTicker<CrucibleFurnaceBlockEntity>) ThermalBlockEntity::serverTick;
+                : (BlockEntityTicker<T>) (BlockEntityTicker<CrucibleFurnaceBlockEntity>) com.trtr.multiblock.FurnaceBlockEntity::serverTick;
     }
 
     private static void say(Player player, String key) {
@@ -107,7 +106,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
         }
         boolean top = onTop(pos, hit);
         boolean open = state.getValue(OPEN);
-        Heat.Fuel fuel = ThermalBlockEntity.fuelOf(stack);
+        com.trtr.process.FurnaceFuel fuel = SmallFurnaceBlockEntity.smallFuelOf(stack);
         TRTRItems.CastShape mold = TRTRItems.CastShape.ofMold(stack);
         boolean torch = FirewoodStackBlock.isTorch(stack);
         boolean shovel = stack.getItem() instanceof ShovelItem;

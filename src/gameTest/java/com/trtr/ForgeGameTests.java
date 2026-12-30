@@ -7,7 +7,7 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 import com.trtr.block.BellowsBlock;
 import com.trtr.block.entity.KilnBlockEntity;
-import com.trtr.block.entity.ThermalBlockEntity;
+import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronProperties;
 import com.trtr.chem.IronProperties.Quench;
@@ -138,13 +138,13 @@ public class ForgeGameTests {
     /** Charcoal through the block interaction, lit with a torch. */
     private static void fire(GameTestHelper helper, FakePlayer player, ForgeHearthBlockEntity hearth) {
         use(helper, player, HEARTH, new ItemStack(Items.CHARCOAL, 16));
-        for (int i = 1; i < 16; i++) hearth.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 1; i < 16; i++) hearth.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         use(helper, player, HEARTH, new ItemStack(Items.TORCH));
         helper.assertBlockProperty(HEARTH, ForgeHearthBlock.LIT, true);
     }
 
     /** Run the hearth; pumpEvery > 0 presses the bellows that often (seconds), through the bellows block itself. */
-    private static void run(GameTestHelper helper, FakePlayer player, ThermalBlockEntity entity, int seconds, int pumpEvery) {
+    private static void run(GameTestHelper helper, FakePlayer player, FurnaceBlockEntity entity, int seconds, int pumpEvery) {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         for (int i = 0; i < seconds; i++) {
             if (pumpEvery > 0 && i % pumpEvery == 0) {

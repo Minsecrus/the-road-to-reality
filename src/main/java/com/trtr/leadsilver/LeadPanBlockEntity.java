@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.trtr.TRTRItems;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
@@ -68,7 +67,6 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source {
             return CAMPFIRE_K;
         }
         BlockEntity entity = level.getBlockEntity(below);
-        if (entity instanceof ThermalBlockEntity thermal) return thermal.temperature();
         if (entity instanceof FurnaceBlockEntity furnace) return furnace.temperature();
         return state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT) ? CAMPFIRE_K : Heat.AMBIENT_K;
     }

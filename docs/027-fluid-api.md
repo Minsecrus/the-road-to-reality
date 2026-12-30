@@ -153,7 +153,7 @@ Solution solution();  Mixture sediment();  int integrity();  double freeMb();
 MaterialCompatibility.Rating rating();
 void    stepSecond()           // 一步 = 一秒；测试直接调用
 void    corrodeMinute()        // 一分钟的腐蚀；平时每 60 步自动结算
-double  heatSourceK()          // 下面的火：篝火 900 K，ThermalBlockEntity 取其炉温，其余点着的炉子 1100 K
+double  heatSourceK()          // 下面的火：篝火 900 K，陶窑、坩埚炉、锻炉（SmallFurnaceBlockEntity）取其炉温，其余点着的炉子 1100 K
 ```
 
 转移液体的标准写法：`source.drain(destination.fill(source.peek(amount)))`。

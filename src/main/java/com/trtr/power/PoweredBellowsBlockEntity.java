@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
     /** 一个冲程顶多少秒的风，与手拉风箱一致。 */
-    public static final int STROKE_SECONDS = CrucibleFurnaceBlockEntity.BLAST_PER_PUMP;
+    public static final int STROKE_SECONDS = com.trtr.process.FurnaceModel.BLAST_PER_PUMP;
 
     private double credit;
     private int strokes;
@@ -49,8 +49,7 @@ public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
         if (level == null || !level.isLoaded(pos)) return null;
         BlockEntity entity = level.getBlockEntity(pos);
         // 追加：凡是皮风箱吹得动的设备（forge.BlastTarget：锻炉、灰吹炉、石灰窑、玻璃窑……）水力风箱也吹得动。
-        return entity instanceof BlastReceiver || entity instanceof CrucibleFurnaceBlockEntity
-                || entity instanceof com.trtr.forge.BlastTarget blown && blown.takesBlast() ? entity : null;
+        return entity instanceof BlastReceiver || entity instanceof com.trtr.forge.BlastTarget blown && blown.takesBlast() ? entity : null;
     }
 
     /** 做过的冲程数。 */
@@ -70,8 +69,6 @@ public class PoweredBellowsBlockEntity extends MechanicalBlockEntity {
         if (credit <= 0) {
             if (target instanceof BlastReceiver receiver) {
                 receiver.pump();
-            } else if (target instanceof CrucibleFurnaceBlockEntity furnace) {
-                furnace.pump();
             } else if (target instanceof com.trtr.forge.BlastTarget blown) {
                 blown.blast();
             }

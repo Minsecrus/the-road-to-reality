@@ -44,9 +44,6 @@ public class DeviceBlock extends Block implements EntityBlock {
         if (level.getBlockEntity(below) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
             return small.isLit() ? small.temperature() : Double.NaN;
         }
-        if (level.getBlockEntity(below) instanceof com.trtr.block.entity.ThermalBlockEntity thermal) {
-            return thermal.isLit() ? thermal.temperature() : Double.NaN;
-        }
         if (state.is(net.minecraft.tags.BlockTags.FIRE) || state.getFluidState().is(net.minecraft.tags.FluidTags.LAVA)) {
             return CAMPFIRE_K;
         }

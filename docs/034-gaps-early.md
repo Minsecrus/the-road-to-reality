@@ -20,7 +20,7 @@
 | 计量：一锭 10 mol | 已做 | `J/component/Compositions.java:16,42` |
 | 一块木炭 10 mol C | 已做 | `P/CharcoalHeap.java:19` |
 | 一份木柴 2 mol 纤维素当量 | 已做 | `P/CharcoalHeap.java:15` |
-| 环境 293 K，步长 20 刻 | 已做 | `C/Heat.java:8`；`BE/ThermalBlockEntity.java:24,38` |
+| 环境 293 K，步长 20 刻 | 已做 | `C/Heat.java:8`；`multiblock/FurnaceBlockEntity.java` |
 | 木材只出 C 和 H₂O | 已做 | `C/TRTRReactions.java:60-64` |
 | 热模型：升温 0.06、降温 0.03 | 已做 | `C/Heat.java:9-10`；`HeatTest.coolingIsSlowerThanHeating` |
 | 目标温度 = 火温 + 烟囱 + 鼓风，熄火 293 K | 已做 | `C/Heat.java:73-80` |
@@ -77,7 +77,7 @@
 | 锹从顶面扒渣，未熔化时清空 | 不同 | 任意面都行（`CrucibleFurnaceBlock.java:145-157`） |
 | 任意面开盖用陶范浇铸 | 已做 | `CrucibleFurnaceBlock.java:128-144` |
 | 同一块木炭：侧面是燃料，顶面是还原剂 | 已做 | `M2GameTests.smeltingCastingAndRefiningCopper` |
-| 每秒求解的次序，开盖 0.15 mol O₂ | 已做 | `ThermalBlockEntity.java:108-112`；`P/Crucible.java:19,78-84` |
+| 每秒求解的次序，开盖 0.15 mol O₂ | 已做 | `P/FurnaceModel.java`（`step`、`react`） |
 | 夺炭、夺氧的优先级 | 已做 | `TRTRReactions.java:172-177`；`BronzeSmeltingTest.insertedReactionsKeepTheThermodynamicOrder` |
 | 5 : 2 得铜 40 mol，余 7.5 mol CuO | 已做 | `CrucibleTest.shortCarbonGivesPureCopperButLeavesOxideInTheSlag` |
 | 2 : 1 得铜 19 mol，含铁约 3.4% | 已做 | `CrucibleTest.twoConcentratesPerCharcoalGivesFullYieldWithALittleIron` |
@@ -138,7 +138,7 @@
 | 素陶渗水 | 部分 | 放下后每分钟渗 1%（`P/Corrosion.java:26`）。背在身上的不渗：要每刻改写背包里的物品，玩家得到的只是麻烦，不做 |
 | 上釉 | 已做 | 陶罐 + 草木灰，1250 K（`J/fluid/FluidModule.java:104,148-156`） |
 | 物品与方块清单 | 已做 | `TRTRItems.java`、`J/TRTRBlocks.java:46-79`、`BronzeModule.java:53-66` |
-| 先烧木炭再烧木柴；扒渣不多倒金属 | 已做 | `ThermalBlockEntity.java:95-101`；`P/Crucible.java:103-105` |
+| 先烧木炭再烧木柴；扒渣不多倒金属 | 已做 | `P/FurnaceModel.java`；`P/Crucible.java:103-105` |
 | （011 的要求）陶窑、坩埚炉烧木柴出草木灰 | 已做 | 见第二部分"陶窑、坩埚炉出草木灰" |
 
 012 状态小节过时的地方：火烧法和岩石损伤（258、296、321、349 行）早已由破岩模块实现；陶罐储盐水、渗水、上釉（310、322 行）已有；炉况提示按含锡量写（326 行）；青铜、砷铜有自己的贴图（326 行）；矿脉生成已不是临时散点（289、346 行）；成分数值已由仪器解锁（351 行）。"每张参考值表都有断言"（351 行）说多了：燃烧时间和整张用铜量表没有断言。
@@ -564,7 +564,7 @@ leadsilver 状态小节仍然准确。
 | 012 储盐水 | 陶罐对着海灌的是海水（成分照 016） | `bronze/JarItem` |
 | 012 砂锡淘不到（缺陷） | 青铜模块抢在地质的"看重砂"前面接这次点击，提示照旧 | `BronzeInteractions.onPanBlock` |
 | 012 火烧法对砷黝铜矿无效（缺陷） | 矿石进 `natural_rock`、`ore_rock` 标签；石锤认它的矿块 | 青铜生成脚本、`HammerItem` |
-| 011 陶窑、坩埚炉出草木灰 | 每 8 份木柴 1 份，空手掏 | `block/entity/ThermalBlockEntity` |
+| 011 陶窑、坩埚炉出草木灰 | 每 8 份木柴 1 份，空手掏 | `block/entity/SmallFurnaceBlockEntity` |
 | 017 色泽红亮 | 铜 ≥ 99.5% 才红亮，否则"暗红" | `MaterialProperties.copperAppearance` |
 | 020 鱼钩、鱼梁 | 骨钩对水垂钓（5 秒一竿，四成）；鱼梁挨着流水攒鱼，至多 4 条；都按污染打折 | `life/LifeGaps` |
 | 020 水稻、棉、黍、油菜、芝麻、甜菜 | 六种作物；稻要水田（耕地湿透且邻水），棉要暖区；种子打草得 | `life/LifeGaps`、`LifeGapEvents` |

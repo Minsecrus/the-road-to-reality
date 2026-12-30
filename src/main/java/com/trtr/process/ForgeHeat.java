@@ -99,14 +99,6 @@ public final class ForgeHeat {
         return pieceK + (fireK - pieceK) * rate;
     }
 
-    /** 锻炉火温：燃料火温；有鼓风加鼓风增量；猛吹（风箱连压）再加 200 K。 */
-    public static double hearthTarget(Heat.Fuel burning, boolean blast, boolean hardBlast) {
-        if (burning == null) {
-            return Heat.AMBIENT_K;
-        }
-        return Heat.furnaceTarget(burning, blast) + (blast && hardBlast ? HARD_BLAST_BONUS_K : 0);
-    }
-
     /** 这一下压风箱算不算猛吹：距上一次不超过 2 秒。 */
     public static boolean hardPump(int secondsSinceLastPump) {
         return secondsSinceLastPump <= HARD_PUMP_SECONDS;

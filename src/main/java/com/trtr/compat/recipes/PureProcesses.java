@@ -125,7 +125,7 @@ public final class PureProcesses {
 
     /** 坩埚炉鼓风时的炉温。 */
     public static double blastTemperature() {
-        return Heat.furnaceTarget(Heat.Fuel.CHARCOAL, true);
+        return com.trtr.process.FurnaceParams.crucibleFurnace().targetK(com.trtr.process.FurnaceFuel.CHARCOAL, true);
     }
 
     /** 把炉料装进一只新坩埚，盖着盖在给定温度下保温 {@link #SMELT_SECONDS} 秒。与方块实体每秒调用的是同一个 step。 */

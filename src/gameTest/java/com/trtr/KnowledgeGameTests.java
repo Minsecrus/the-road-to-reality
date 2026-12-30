@@ -330,7 +330,7 @@ public class KnowledgeGameTests {
         helper.setBlock(POS, TRTRBlocks.CRUCIBLE_FURNACE.get());
         CrucibleFurnaceBlockEntity furnace = (CrucibleFurnaceBlockEntity) helper.getBlockEntity(POS);
         List<ServerPlayer> near = List.of(player);
-        for (int i = 0; i < 8; i++) furnace.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 8; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         furnace.charge(Compositions.with(TRTRItems.ORE_CONCENTRATE.get(),
                 Mixture.of(Heat.AMBIENT_K, TRTRSubstances.MALACHITE, 10).plus(TRTRSubstances.CARBON, 12)));
         helper.assertTrue(furnace.ignite(), "Fuelled furnace must light");
