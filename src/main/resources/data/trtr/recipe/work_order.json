@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:work_tag"
+    },
+    {
+      "item": "trtr:flint_shard"
+    }
+  ],
+  "result": {
+    "id": "trtr:work_order",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/quarry_flag"
+    },
+    "facing=east": {
+      "model": "trtr:block/quarry_flag",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/quarry_flag",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/quarry_flag",
+      "y": 270
+    }
+  }
+}

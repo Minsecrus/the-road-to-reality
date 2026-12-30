@@ -1,0 +1,21 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:slag",
+    "trtr:crude_copper",
+    "trtr:tailings",
+    "trtr:metal_button",
+    "trtr:anode_slime",
+    "trtr:ore_chunk",
+    "trtr:crystals",
+    "trtr:blast_furnace_slag",
+    "trtr:ground_slag",
+    "trtr:liquation_cake",
+    "trtr:silver_button",
+    "trtr:alloy_steel_ingot",
+    "trtr:thermite_regulus",
+    "trtr:spent_cupel",
+    "trtr:sand_mold",
+    "trtr:coin"
+  ]
+}

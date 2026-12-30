@@ -57,6 +57,8 @@ public class SettlerEntity extends PathfinderMob {
     private static final int[] TINTS = {0xc9a27a, 0x9a7b5c, 0x7f8f6a, 0x8a6f9a, 0x6f8fa8, 0xb07a5a, 0xa8a07a, 0x8c8c8c};
     public static final int TRADER_TINT = 0xb8433a;
     public static final int INVENTORY_SIZE = 9;
+    /** 热活（锤打红铁、浇铸）每做这么多下溅一次火星。 */
+    public static final int HOT_WORK_INTERVAL = 4;
 
     /** 行商的一种货：stack 的数量是还剩多少。 */
     public static final class Offer {
@@ -79,6 +81,8 @@ public class SettlerEntity extends PathfinderMob {
 
     private final SimpleContainer inventory = new SimpleContainer(INVENTORY_SIZE);
     private final List<Offer> offers = new ArrayList<>();
+    /** 行商的钱袋：找零用的小钱（盐、布、铜环）。 */
+    private final SimpleContainer till = new SimpleContainer(3);
     private int settlementId;
     @Nullable
     private BlockPos workstation;
@@ -95,6 +99,14 @@ public class SettlerEntity extends PathfinderMob {
     private boolean poisonedToday;
     /** 铅的慢性负荷（process.ChronicLoad，与玩家同一套数）。 */
     private double leadLoad;
+    /** 汞、砷的慢性负荷，按 ChronicLoad.Kind 的名字存。 */
+    private CompoundTag otherLoads = new CompoundTag();
+    /** 今天受了伤（塌方落石、烫伤、爆炸……不算怪物打的）：当晚起停工养伤。 */
+    private boolean injuredToday;
+    /** 还要停工几天（伤、病）。 */
+    private int offWorkDays;
+    /** 热活做了几下：每 {@link #HOT_WORK_INTERVAL} 下溅一次火星。 */
+    private int hotWork;
     private boolean paid = true;
     private int civLevel = 1;
     private int selectedOffer;
@@ -218,29 +230,116 @@ public class SettlerEntity extends PathfinderMob {
             if (com.trtr.fluid.Atmosphere.hasGas(server) && com.trtr.fluid.Atmosphere.afflict(server, this) > 0) {
                 poisonedToday = true;
             }
-            if (com.trtr.mineworks.MineAtmosphere.oxygenAt(server, BlockPos.containing(getEyePosition())) < com.trtr.process.MineAir.OUT_OXYGEN) {
+            double oxygen = com.trtr.mineworks.MineAtmosphere.oxygenAt(server, BlockPos.containing(getEyePosition()));
+            if (oxygen < com.trtr.process.MineAir.OUT_OXYGEN) {
                 hurt(server.damageSources().inWall(), 1.0F);
                 poisonedToday = true;
+            } else if (oxygen < com.trtr.process.MineAir.DIM_OXYGEN) {
+                // 含氧低到火把发暗的程度：人发昏、走不快（玩家是同一条线）。
+                addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
             }
         }
         var rule = com.trtr.civ.CivModule.chronicPoisonRule();
         if (rule != null && !server.getGameRules().getBoolean(rule)) {
             leadLoad = 0;
+            otherLoads = new CompoundTag();
             return;
         }
         var lead = com.trtr.process.ChronicLoad.Kind.LEAD;
         double exposure = com.trtr.leadsilver.Fumes.exposure(server, blockPosition(), lead);
         if (exposure > 0) leadLoad = com.trtr.process.ChronicLoad.add(lead, leadLoad, exposure);
-        if (leadLoad <= 0) return;
-        if (com.trtr.process.ChronicLoad.symptomatic(lead, leadLoad)) {
-            addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
-            poisonedToday = true;
+        if (leadLoad > 0) {
+            if (com.trtr.process.ChronicLoad.symptomatic(lead, leadLoad)) {
+                addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
+                poisonedToday = true;
+            }
+            leadLoad = com.trtr.process.ChronicLoad.decay(lead, leadLoad);
         }
-        leadLoad = com.trtr.process.ChronicLoad.decay(lead, leadLoad);
+        // 汞蒸气、砷烟：同一套慢性负荷（process.ChronicLoad），同一个暴露量来源（leadsilver.Fumes）。
+        for (var kind : com.trtr.process.ChronicLoad.Kind.values()) {
+            if (kind == lead) continue;
+            String key = kind.name();
+            double load = otherLoads.getDouble(key);
+            double breathed = com.trtr.leadsilver.Fumes.exposure(server, blockPosition(), kind);
+            if (breathed > 0) load = com.trtr.process.ChronicLoad.add(kind, load, breathed);
+            if (load <= 0) continue;
+            if (com.trtr.process.ChronicLoad.symptomatic(kind, load)) {
+                addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 60, 0, true, false));
+                poisonedToday = true;
+            }
+            otherLoads.putDouble(key, com.trtr.process.ChronicLoad.decay(kind, load));
+        }
+    }
+
+    /** 某种慢性毒物的负荷（铅、汞、砷）。 */
+    public double chronicLoad(com.trtr.process.ChronicLoad.Kind kind) {
+        return kind == com.trtr.process.ChronicLoad.Kind.LEAD ? leadLoad : otherLoads.getDouble(kind.name());
+    }
+
+    // ---- 伤病与防护（docs/021 危害；docs/020 防护）
+
+    /** 身上穿戴的防护（生活模块的皮围裙、手套、厚底靴、草帽、口罩，矿帽）：看四个护甲栏，和玩家同一套判断。 */
+    public java.util.Set<com.trtr.process.ProtectionRules.Gear> gear() {
+        java.util.Set<com.trtr.process.ProtectionRules.Gear> worn =
+                java.util.EnumSet.noneOf(com.trtr.process.ProtectionRules.Gear.class);
+        for (ItemStack stack : getArmorSlots()) {
+            com.trtr.process.ProtectionRules.Gear gear = Protective.gearOf(stack);
+            if (gear != null) worn.add(gear);
+        }
+        return worn;
+    }
+
+    /**
+     * 做了一下热活（锤打红热的铁、从坩埚里浇铸）。每 {@link #HOT_WORK_INTERVAL} 下溅一次火星：
+     * 没系皮围裙就烫伤（1 点 × 未挡住的份额），当晚起停工养伤。返回这一下有没有烫着。
+     */
+    public boolean hotWork() {
+        if (++hotWork < HOT_WORK_INTERVAL) return false;
+        hotWork = 0;
+        double through = 1 - com.trtr.process.ProtectionRules.reduction(com.trtr.process.ProtectionRules.Hazard.SPARKS, gear());
+        if (through <= 0.5) return false;
+        return burn((float) through);
+    }
+
+    /**
+     * 这么热的东西他的手拿不拿得了：光手到 330 K，戴皮手套到 600 K（{@code ProtectionRules.canHandle}，和玩家同一条线）。
+     * 工人不会伸手去拿拿不了的东西——出窑的活要等窑凉到这个温度；用钳子夹的不问这里。
+     */
+    public boolean canHandle(double temperatureK) {
+        return com.trtr.process.ProtectionRules.canHandle(temperatureK, gear());
+    }
+
+    private boolean burn(float amount) {
+        if (!hurt(damageSources().onFire(), amount)) return false;
+        injuredToday = true;
+        return true;
+    }
+
+    public boolean injuredToday() {
+        return injuredToday;
+    }
+
+    /** 还要停工几天；0 表示在岗。 */
+    public int offWorkDays() {
+        return offWorkDays;
+    }
+
+    public void setOffWorkDays(int days) {
+        offWorkDays = Math.max(0, days);
     }
 
     /** 一天结束：记下吃没吃上、满意度，熟练度加一天。返回是否该离开了。 */
     boolean endDay(int civLevel, SettlerRules.Needs needs, int moralePenalty, boolean paid) {
+        return endDay(civLevel, needs, moralePenalty, paid, false);
+    }
+
+    /**
+     * 一天结束。伤病（docs/021 需求表"生病停工"、危害"受伤、生病，停工数日"）：先按有没有医馆养好一些，
+     * 再把今天新添的伤（{@link SettlerRules#INJURY_DAYS}）和病（{@link SettlerRules#SICK_DAYS}）记上。
+     */
+    boolean endDay(int civLevel, SettlerRules.Needs needs, int moralePenalty, boolean paid, boolean infirmary) {
+        offWorkDays = SettlerRules.offWorkAfterNight(offWorkDays, infirmary, injuredToday, poisonedToday || needs.polluted());
+        injuredToday = false;
         this.civLevel = civLevel;
         this.paid = paid;
         hungryDays = needs.fed() ? 0 : hungryDays + 1;
@@ -255,9 +354,19 @@ public class SettlerEntity extends PathfinderMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        // 防护和玩家同一张表（生活模块 LifeEvents.hazardOf / ProtectionRules）：草帽挡落石，厚底靴挡热地面。
+        com.trtr.process.ProtectionRules.Hazard hazard = com.trtr.life.LifeEvents.hazardOf(source);
+        if (hazard != null) {
+            double reduced = com.trtr.process.ProtectionRules.reduction(hazard, gear());
+            if (reduced >= 1) return false;
+            amount *= (float) (1 - reduced);
+        }
         boolean hurt = super.hurt(source, amount);
         if (hurt && source.getEntity() instanceof Enemy) {
             attackedToday = true;
+        } else if (hurt && amount >= SettlerRules.INJURY_DAMAGE && !isTrader()) {
+            // 塌方落石、爆炸、摔落、烫伤：和玩家受的是同一份伤害，另外记一笔工伤。
+            injuredToday = true;
         }
         return hurt;
     }
@@ -335,7 +444,7 @@ public class SettlerEntity extends PathfinderMob {
     Profession.Task planTask() {
         Profession profession = profession();
         if (isTrader() || profession == null || workstation == null || !(level() instanceof ServerLevel server)
-                || settlement() == null || !server.isLoaded(workstation)) {
+                || offWorkDays > 0 || settlement() == null || !server.isLoaded(workstation)) {
             return null;
         }
         if (!profession.isWorkstation(server, workstation, server.getBlockState(workstation))) {
@@ -435,10 +544,19 @@ public class SettlerEntity extends PathfinderMob {
         offers.clear();
         offers.addAll(goods);
         this.departDay = departDay;
+        // Small change for the road (docs/021 money): salt, cloth and copper rings.
+        till.setItem(0, new ItemStack(com.trtr.life.LifeModule.SALT.get(), 8));
+        till.setItem(1, new ItemStack(com.trtr.life.LifeModule.CLOTH.get(), 8));
+        till.setItem(2, new ItemStack(SettlerModule.COPPER_RING.get(), 32));
     }
 
     public List<Offer> offers() {
         return offers;
+    }
+
+    /** 行商找零用的小钱。 */
+    public SimpleContainer till() {
+        return till;
     }
 
     public int selectedOffer() {
@@ -455,6 +573,9 @@ public class SettlerEntity extends PathfinderMob {
         if (tickCount % 20 == 0 && level() instanceof ServerLevel air && !isTrader()) {
             hazardSecond(air);
         }
+        if (tickCount % 10 == 0 && level() instanceof ServerLevel road) {
+            updateRoadSpeed(road);
+        }
         if (tickCount % 100 != 0 || !(level() instanceof ServerLevel server)) return;
         if (isTrader() && Settlements.day(server) > departDay) {
             discard();
@@ -463,6 +584,28 @@ public class SettlerEntity extends PathfinderMob {
             Settlement settlement = settlement();
             if (settlement != null) join(settlement);
         }
+    }
+
+    // ---- 道路
+
+    private static final net.minecraft.resources.ResourceLocation ROAD_SPEED =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("trtr", "settler_road");
+
+    /**
+     * 脚下是路面就走得快（docs/021 五"道路"）：按路的等级给移动速度一个临时乘数。平时每半秒看一次；测试直接调用。
+     * 返回此刻的速度系数（1 = 野地）。
+     */
+    public double updateRoadSpeed(ServerLevel server) {
+        double factor = Facilities.ground(server, blockPosition()).speed();
+        var speed = getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed != null) {
+            speed.removeModifier(ROAD_SPEED);
+            if (factor > 1) {
+                speed.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(ROAD_SPEED, factor - 1,
+                        net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+            }
+        }
+        return factor;
     }
 
     // ---- 交互
@@ -489,6 +632,29 @@ public class SettlerEntity extends PathfinderMob {
                 setCustomName(held.getHoverName());
             }
             say(player, Component.translatable("message.trtr.tag_bound", getName()));
+        } else if (Protective.gearOf(held) != null) {
+            net.minecraft.world.entity.EquipmentSlot slot = getEquipmentSlotForItem(held);
+            ItemStack old = getItemBySlot(slot);
+            setItemSlot(slot, held.split(1));
+            setDropChance(slot, 2.0F);
+            if (!old.isEmpty()) KnappingMenu.give(player, old);
+            say(player, Component.translatable("message.trtr.gear_given", getName()));
+        } else if (held.is(SettlerModule.BLUEPRINT.get())) {
+            if (!held.has(SettlerModule.WALL_PLAN.get())) {
+                say(player, Component.translatable("message.trtr.blueprint_blank"));
+            } else {
+                ItemStack old = giveSheet(held.split(1));
+                if (!old.isEmpty()) KnappingMenu.give(player, old);
+                say(player, Component.translatable("message.trtr.blueprint_given", getName()));
+            }
+        } else if (held.is(SettlerModule.WORK_ORDER.get())) {
+            if (WorkOrderItem.product(held).isEmpty()) {
+                say(player, Component.translatable("message.trtr.order_blank"));
+            } else {
+                ItemStack old = giveSheet(held.split(1));
+                if (!old.isEmpty()) KnappingMenu.give(player, old);
+                say(player, Component.translatable("message.trtr.order_given", getName()));
+            }
         } else if (held.is(SettlerModule.CHARGE_SHEET.get())) {
             if (!held.has(SettlerModule.SHEET.get())) {
                 say(player, Component.translatable("message.trtr.sheet_blank"));
@@ -505,9 +671,11 @@ public class SettlerEntity extends PathfinderMob {
 
     public Component status() {
         Profession profession = profession();
-        return Component.translatable("message.trtr.settler_status", getName(),
+        Component status = Component.translatable("message.trtr.settler_status", getName(),
                 profession == null ? Component.translatable("message.trtr.settler_idle") : profession.name(),
                 satisfaction, hungryDays, workDays);
+        return offWorkDays <= 0 ? status
+                : Component.translatable("message.trtr.settler_off_work", status, offWorkDays);
     }
 
     private static void say(Player player, Component message) {
@@ -536,6 +704,10 @@ public class SettlerEntity extends PathfinderMob {
         tag.putBoolean("attacked_today", attackedToday);
         tag.putBoolean("poisoned_today", poisonedToday);
         tag.putDouble("lead_load", leadLoad);
+        tag.put("chronic_loads", otherLoads);
+        tag.putBoolean("injured_today", injuredToday);
+        tag.putInt("off_work_days", offWorkDays);
+        tag.putInt("hot_work", hotWork);
         tag.putBoolean("paid", paid);
         tag.putInt("civ_level", civLevel);
         if (isTrader()) {
@@ -548,6 +720,7 @@ public class SettlerEntity extends PathfinderMob {
                 goods.add(entry);
             }
             tag.put("offers", goods);
+            tag.put("till", till.createTag(registryAccess()));
             tag.putLong("depart_day", departDay);
         }
     }
@@ -572,6 +745,10 @@ public class SettlerEntity extends PathfinderMob {
         attackedToday = tag.getBoolean("attacked_today");
         poisonedToday = tag.getBoolean("poisoned_today");
         leadLoad = tag.getDouble("lead_load");
+        otherLoads = tag.getCompound("chronic_loads").copy();
+        injuredToday = tag.getBoolean("injured_today");
+        offWorkDays = tag.getInt("off_work_days");
+        hotWork = tag.getInt("hot_work");
         paid = !tag.contains("paid") || tag.getBoolean("paid");
         civLevel = tag.contains("civ_level") ? tag.getInt("civ_level") : 1;
         offers.clear();
@@ -581,6 +758,7 @@ public class SettlerEntity extends PathfinderMob {
             ItemStack stack = ItemStack.parseOptional(registryAccess(), entry.getCompound("stack"));
             if (!stack.isEmpty()) offers.add(new Offer(stack, entry.getDouble("freight")));
         }
+        if (tag.contains("till")) till.fromTag(tag.getList("till", Tag.TAG_COMPOUND), registryAccess());
         departDay = tag.contains("depart_day") ? tag.getLong("depart_day") : Long.MAX_VALUE;
     }
 

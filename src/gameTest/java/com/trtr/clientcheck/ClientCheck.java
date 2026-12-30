@@ -885,6 +885,43 @@ public final class ClientCheck {
         plan.addAll(shot("screen_creative_tab.png", "screen", "core", array("CreativeModeInventoryScreen, tab trtr:main")));
         plan.add(act("close the creative screen", () -> minecraft.setScreen(HOLD)));
 
+        // 交易界面（移民模块）：行商的货架、账上的余额、"卖出"格里放着铜锭时的报价。
+        int[] civBefore = {0};
+        plan.add(onServer("open the trading screen", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            net.minecraft.server.level.ServerLevel level = player.serverLevel();
+            civBefore[0] = com.trtr.civ.Civilization.level(level);
+            com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, 4);
+            com.trtr.settler.Settlement settlement = com.trtr.settler.Settlements.found(level, player.blockPosition(), player.getUUID());
+            SettlerEntity trader = com.trtr.settler.Settlements.spawnTrader(level, settlement, player.blockPosition());
+            settlement.addCredit(50);
+            player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 3));
+            com.trtr.settler.TradeMenu.openTrader(player, settlement, trader);
+        }));
+        plan.add(await("trading screen", () -> minecraft.screen instanceof com.trtr.settler.client.TradeScreen, 20 * 20));
+        plan.add(waitTicks(10));
+        plan.addAll(shot("screen_trade_1.png", "screen", "settler", array("TradeScreen, an itinerant trader's shelf and the account")));
+        plan.add(act("put copper in the sell slot", () -> {
+            if (minecraft.screen instanceof com.trtr.settler.client.TradeScreen screen && minecraft.gameMode != null) {
+                var menu = screen.getMenu();
+                for (int slot = com.trtr.settler.TradeMenu.OFFERS + 1; slot < menu.slots.size(); slot++) {
+                    if (menu.getSlot(slot).getItem().is(net.minecraft.world.item.Items.COPPER_INGOT)) {
+                        minecraft.gameMode.handleInventoryMouseClick(menu.containerId, slot, 0,
+                                net.minecraft.world.inventory.ClickType.QUICK_MOVE, minecraft.player);
+                        break;
+                    }
+                }
+            }
+        }));
+        plan.add(waitTicks(10));
+        plan.addAll(shot("screen_trade_2.png", "screen", "settler", array("TradeScreen with copper ingots offered for sale")));
+        plan.add(act("close the trading screen", () -> {
+            if (minecraft.player != null) minecraft.player.closeContainer();
+        }));
+        plan.add(onServer("put the civilisation level back", server ->
+                com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, civBefore[0])));
+        plan.add(waitTicks(5));
+
         // 进度树：把模组的进度全部授予，每个标签页一张。
         plan.add(onServer("grant the advancements", server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();

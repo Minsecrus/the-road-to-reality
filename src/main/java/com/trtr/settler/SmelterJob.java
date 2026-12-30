@@ -34,7 +34,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * 扒渣不要铲子，装料回炉的旧工具不退木柄。"带徒弟"的门槛是文明等级 2（浇出过铜工具）加一张录好的配料单。
  */
-public final class SmelterJob extends Profession {
+public final class SmelterJob extends Profession implements ChargeSheets.Replayer {
     private static final String RUNNING = "running";
     private static final String SECOND = "second";
     private static final String NEXT = "next";
@@ -45,8 +45,13 @@ public final class SmelterJob extends Profession {
 
     @Override
     public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
-        return state.is(TRTRBlocks.CRUCIBLE_FURNACE.get());
+        if (state.is(TRTRBlocks.CRUCIBLE_FURNACE.get())) return true;
+        // 别的冶炼炉（灰吹炉、锌蒸馏罐、土高炉、搅炼炉、坩埚钢炉……）：照"设备通用"的配料单干，见 ChemistJob。
+        return level.getBlockEntity(pos) instanceof com.trtr.multiblock.FurnaceBlockEntity furnace
+                && SMELTING_MODULES.contains(ChargeSheets.module(furnace));
     }
+
+    private static final java.util.Set<String> SMELTING_MODULES = java.util.Set.of("leadsilver", "ironworks", "bloomery");
 
     @Override
     public boolean mastered(ServerLevel level, Settlement settlement) {
@@ -60,6 +65,21 @@ public final class SmelterJob extends Profession {
 
     public static boolean running(SettlerEntity worker) {
         return worker.jobData().getBoolean(RUNNING);
+    }
+
+    @Override
+    public boolean replaying(SettlerEntity worker) {
+        return running(worker);
+    }
+
+    @Override
+    public void deviceSecond(SettlerEntity worker, ServerLevel level, BlockPos pos) {
+        ChargeSheet sheet = sheetOf(worker);
+        if (sheet != null && sheet.generic()) {
+            ChemistJob.replaySecond(worker, level, pos);
+        } else {
+            furnaceSecond(worker, level, pos);
+        }
     }
 
     private static Predicate<ItemStack> item(String id) {
@@ -81,6 +101,7 @@ public final class SmelterJob extends Profession {
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         ChargeSheet sheet = sheetOf(worker);
+        if (sheet != null && sheet.generic()) return ChemistJob.planReplay(worker, level, station);
         if (sheet == null || !(level.getBlockEntity(station) instanceof CrucibleFurnaceBlockEntity furnace)) return null;
         if (running(worker)) {
             ChargeSheets.registerReplay(level, station, worker);
@@ -172,6 +193,7 @@ public final class SmelterJob extends Profession {
                     if (!slag.isEmpty()) worker.carry(slag);
                 }
             }
+            case CLICK -> { } // sheets recorded on other devices are the chemist's
         }
     }
 
@@ -188,6 +210,7 @@ public final class SmelterJob extends Profession {
         if (cast.isEmpty()) return;
         mold.hurtAndBreak(1, level, worker, item -> { });
         worker.carry(cast);
+        worker.hotWork(); // molten metal spits: sparks every few pours, an apron stops them
     }
 
     /** 有没有一只出风口对着这座炉子的风箱。 */

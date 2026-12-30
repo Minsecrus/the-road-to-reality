@@ -90,6 +90,1711 @@
     },
     "trtr:chromite_ore": {
       "0": 8.0
+    },
+    "~~cu": {
+      "0": 4.0,
+      "5": 1.5,
+      "8": 0.4
+    },
+    "~~sn": {
+      "0": 20.0,
+      "5": 8.0,
+      "8": 1.5
+    },
+    "~~fe": {
+      "0": 1.4,
+      "5": 1.2,
+      "8": 0.15
+    },
+    "~~pb": {
+      "0": 3.0,
+      "5": 1.0,
+      "8": 0.3
+    },
+    "~~zn": {
+      "0": 4.0,
+      "5": 1.5,
+      "8": 0.4
+    },
+    "~~ag": {
+      "0": 80.0,
+      "8": 30.0
+    },
+    "~~au": {
+      "0": 400.0,
+      "5": 300.0,
+      "8": 200.0
+    },
+    "~~hg": {
+      "0": 20.0,
+      "5": 6.0,
+      "8": 2.0
+    },
+    "~~al": {
+      "0": 40.0,
+      "8": 2.0
+    },
+    "~~pt": {
+      "0": 600.0,
+      "8": 400.0
+    },
+    "~~ni": {
+      "0": 4.0,
+      "8": 1.5
+    },
+    "~~cr": {
+      "0": 3.0,
+      "8": 1.0
+    },
+    "~~w": {
+      "0": 8.0,
+      "8": 3.0
+    },
+    "~~mn": {
+      "0": 1.0,
+      "5": 0.5,
+      "8": 0.2
+    },
+    "~~co": {
+      "0": 4.0
+    },
+    "~~v": {
+      "0": 4.0
+    },
+    "~~ti": {
+      "0": 2.0
+    },
+    "~~mg": {
+      "0": 1.0,
+      "8": 0.3
+    },
+    "~~sb": {
+      "0": 2.0
+    },
+    "~~bi": {
+      "0": 2.0
+    },
+    "~~as": {
+      "0": 1.0
+    },
+    "~~u": {
+      "0": 5.0
+    },
+    "~~li": {
+      "0": 2.0
+    },
+    "~~ba": {
+      "0": 0.2
+    },
+    "~~s": {
+      "0": 0.4,
+      "5": 0.2,
+      "8": 0.1
+    },
+    "~~p": {
+      "0": 0.3
+    },
+    "~~n": {
+      "0": 0.1
+    },
+    "~~k": {
+      "0": 0.15
+    },
+    "~~na": {
+      "0": 0.15
+    },
+    "~~f": {
+      "0": 0.2
+    },
+    "~~b": {
+      "0": 0.5
+    },
+    "~~i": {
+      "0": 1.0
+    },
+    "~~br": {
+      "0": 0.3
+    },
+    "~~cl": {
+      "0": 0.03
+    },
+    "~~c": {
+      "0": 0.02
+    },
+    "~~ca": {
+      "0": 0.01
+    },
+    "~~si": {
+      "0": 0.002
+    },
+    "~sulfuric_acid": {
+      "0": 0.6,
+      "7": 0.17
+    },
+    "~nitric_acid": {
+      "0": 1.0,
+      "8": 0.3
+    },
+    "~hydrochloric_acid": {
+      "0": 0.3,
+      "8": 0.1
+    },
+    "~sodium_hydroxide": {
+      "0": 0.5,
+      "8": 0.15
+    },
+    "~sodium_carbonate": {
+      "0": 0.4,
+      "7": 0.1
+    },
+    "~ammonia": {
+      "0": 0.5,
+      "8": 0.1
+    },
+    "~potassium_nitrate": {
+      "0": 1.5,
+      "7": 0.5
+    },
+    "~alumina": {
+      "0": 1.0,
+      "8": 0.4
+    },
+    "~cryolite": {
+      "0": 3.0,
+      "8": 1.0
+    },
+    "~calcium_oxide": {
+      "0": 0.02
+    },
+    "~water": {
+      "0": 0.0005
+    },
+    "minecraft:cobblestone": {
+      "0": 0.05
+    },
+    "minecraft:stone": {
+      "0": 0.1
+    },
+    "minecraft:gravel": {
+      "0": 0.05
+    },
+    "minecraft:flint": {
+      "0": 0.1
+    },
+    "minecraft:string": {
+      "0": 0.2
+    },
+    "minecraft:bone": {
+      "0": 0.2
+    },
+    "minecraft:feather": {
+      "0": 0.1
+    },
+    "minecraft:egg": {
+      "0": 0.2
+    },
+    "minecraft:coal": {
+      "0": 0.3
+    },
+    "minecraft:glass": {
+      "0": 0.5
+    },
+    "minecraft:water_bucket": {
+      "0": 0.1
+    },
+    "minecraft:milk_bucket": {
+      "0": 0.5
+    },
+    "minecraft:honeycomb": {
+      "0": 0.5
+    },
+    "minecraft:redstone": {
+      "0": 2.0
+    },
+    "minecraft:quartz": {
+      "0": 1.0
+    },
+    "minecraft:lapis_lazuli": {
+      "0": 3.0
+    },
+    "minecraft:diamond": {
+      "0": 200.0
+    },
+    "minecraft:emerald": {
+      "0": 100.0
+    },
+    "minecraft:amethyst_shard": {
+      "0": 5.0
+    },
+    "minecraft:slime_ball": {
+      "0": 1.0
+    },
+    "minecraft:gunpowder": {
+      "0": 1.0
+    },
+    "minecraft:sugar_cane": {
+      "0": 0.1
+    },
+    "minecraft:bamboo": {
+      "0": 0.05
+    },
+    "minecraft:cactus": {
+      "0": 0.1
+    },
+    "minecraft:kelp": {
+      "0": 0.05
+    },
+    "minecraft:vine": {
+      "0": 0.05
+    },
+    "minecraft:moss_block": {
+      "0": 0.05
+    },
+    "minecraft:snowball": {
+      "0": 0.01
+    },
+    "minecraft:ice": {
+      "0": 0.1
+    },
+    "minecraft:obsidian": {
+      "0": 1.0
+    },
+    "minecraft:netherrack": {
+      "0": 0.1
+    },
+    "minecraft:sandstone": {
+      "0": 0.15
+    },
+    "minecraft:red_sand": {
+      "0": 0.05
+    },
+    "minecraft:clay": {
+      "0": 0.4
+    },
+    "minecraft:terracotta": {
+      "0": 0.5
+    },
+    "minecraft:andesite": {
+      "0": 0.1
+    },
+    "minecraft:diorite": {
+      "0": 0.1
+    },
+    "minecraft:granite": {
+      "0": 0.1
+    },
+    "minecraft:deepslate": {
+      "0": 0.12
+    },
+    "minecraft:cobbled_deepslate": {
+      "0": 0.06
+    },
+    "minecraft:tuff": {
+      "0": 0.1
+    },
+    "minecraft:calcite": {
+      "0": 0.2
+    },
+    "minecraft:basalt": {
+      "0": 0.1
+    },
+    "minecraft:blackstone": {
+      "0": 0.1
+    },
+    "minecraft:dripstone_block": {
+      "0": 0.1
+    },
+    "minecraft:mud": {
+      "0": 0.03
+    },
+    "minecraft:grass_block": {
+      "0": 0.02
+    },
+    "minecraft:short_grass": {
+      "0": 0.01
+    },
+    "minecraft:apple": {
+      "0": 0.2
+    },
+    "minecraft:carrot": {
+      "0": 0.2
+    },
+    "minecraft:potato": {
+      "0": 0.2
+    },
+    "minecraft:beetroot": {
+      "0": 0.2
+    },
+    "minecraft:melon_slice": {
+      "0": 0.1
+    },
+    "minecraft:pumpkin": {
+      "0": 0.4
+    },
+    "minecraft:cocoa_beans": {
+      "0": 0.3
+    },
+    "minecraft:sweet_berries": {
+      "0": 0.1
+    },
+    "minecraft:brown_mushroom": {
+      "0": 0.1
+    },
+    "minecraft:red_mushroom": {
+      "0": 0.1
+    },
+    "minecraft:ink_sac": {
+      "0": 0.3
+    },
+    "minecraft:rabbit_hide": {
+      "0": 0.3
+    },
+    "minecraft:leather": {
+      "0": 1.5
+    },
+    "minecraft:beef": {
+      "0": 0.6
+    },
+    "minecraft:porkchop": {
+      "0": 0.6
+    },
+    "minecraft:mutton": {
+      "0": 0.5
+    },
+    "minecraft:chicken": {
+      "0": 0.4
+    },
+    "minecraft:rabbit": {
+      "0": 0.3
+    },
+    "minecraft:cod": {
+      "0": 0.3
+    },
+    "minecraft:salmon": {
+      "0": 0.3
+    },
+    "minecraft:raw_copper": {
+      "0": 15.0,
+      "5": 5.0,
+      "8": 1.5
+    },
+    "minecraft:raw_iron": {
+      "0": 3.0,
+      "8": 0.5
+    },
+    "minecraft:raw_gold": {
+      "0": 60.0,
+      "8": 30.0
+    },
+    "minecraft:iron_ingot": {
+      "0": 14.0,
+      "5": 12.0,
+      "8": 1.5
+    },
+    "minecraft:gold_ingot": {
+      "0": 4000.0,
+      "5": 3000.0,
+      "8": 2000.0
+    },
+    "minecraft:paper": {
+      "0": 0.2
+    },
+    "minecraft:book": {
+      "0": 1.0
+    },
+    "trtr:sinew": {
+      "0": 0.3
+    },
+    "trtr:horn": {
+      "0": 0.5
+    },
+    "trtr:bark": {
+      "0": 0.1
+    },
+    "trtr:resin": {
+      "0": 0.3
+    },
+    "trtr:withe": {
+      "0": 0.05
+    },
+    "trtr:raw_fat": {
+      "0": 0.3
+    },
+    "trtr:river_mud": {
+      "0": 0.02
+    },
+    "trtr:manure": {
+      "0": 0.05
+    },
+    "trtr:wood_ash": {
+      "0": 0.02
+    },
+    "trtr:peat": {
+      "0": 0.2
+    },
+    "trtr:lignite": {
+      "0": 0.25
+    },
+    "trtr:anthracite": {
+      "0": 0.4
+    },
+    "trtr:fireclay": {
+      "0": 0.15
+    },
+    "trtr:kaolin": {
+      "0": 0.2
+    },
+    "trtr:laterite": {
+      "0": 0.1
+    },
+    "trtr:soft_rock": {
+      "0": 0.08
+    },
+    "trtr:shale": {
+      "0": 0.1
+    },
+    "trtr:conglomerate": {
+      "0": 0.1
+    },
+    "trtr:dolomite": {
+      "0": 0.1
+    },
+    "trtr:gypsum_rock": {
+      "0": 0.15
+    },
+    "trtr:gabbro": {
+      "0": 0.1
+    },
+    "trtr:slate": {
+      "0": 0.12
+    },
+    "trtr:schist": {
+      "0": 0.1
+    },
+    "trtr:marble": {
+      "0": 0.3
+    },
+    "trtr:quartzite": {
+      "0": 0.12
+    },
+    "trtr:limestone": {
+      "0": 0.1
+    },
+    "trtr:marly_limestone": {
+      "0": 0.1
+    },
+    "trtr:rock_salt": {
+      "0": 6.0
+    },
+    "trtr:barley": {
+      "0": 0.3
+    },
+    "trtr:flax_seeds": {
+      "0": 0.15
+    },
+    "trtr:hemp_seeds": {
+      "0": 0.15
+    },
+    "trtr:gourd_seeds": {
+      "0": 0.15
+    },
+    "trtr:flax_fiber": {
+      "0": 0.1
+    },
+    "trtr:hemp_fiber": {
+      "0": 0.1
+    },
+    "trtr:gourd": {
+      "0": 0.3
+    },
+    "trtr:copper_flower": {
+      "0": 0.1
+    },
+    "trtr:calamine_violet": {
+      "0": 0.1
+    },
+    "trtr:leadwort": {
+      "0": 0.1
+    },
+    "trtr:thrift": {
+      "0": 0.1
+    },
+    "trtr:ironwort": {
+      "0": 0.1
+    },
+    "trtr:saltwort": {
+      "0": 0.1
+    },
+    "trtr:stone_bead": {
+      "0": 0.5
+    },
+    "trtr:potsherd": {
+      "0": 0.05
+    },
+    "trtr:ochre": {
+      "0": 0.3
+    },
+    "trtr:alum": {
+      "0": 1.0
+    },
+    "trtr:firewood": {
+      "0": 0.1
+    },
+    "trtr:wooden_gear": {
+      "0": 0.6
+    },
+    "trtr:wheel_spoke": {
+      "0": 0.3
+    },
+    "trtr:wheel_paddle": {
+      "0": 0.3
+    },
+    "trtr:barrel_stave": {
+      "0": 0.2
+    },
+    "trtr:wooden_shaft": {
+      "0": 0.5
+    },
+    "trtr:hand_crank": {
+      "0": 0.5
+    },
+    "trtr:digging_stick": {
+      "0": 0.05
+    },
+    "trtr:bone_needle": {
+      "0": 0.25
+    },
+    "trtr:hot_stone": {
+      "0": 0.06
+    },
+    "trtr:ground_stone_axe": {
+      "0": 0.6
+    },
+    "trtr:touchstone": {
+      "0": 1.0
+    },
+    "trtr:grog": {
+      "0": 0.2
+    },
+    "trtr:fireclay_ball": {
+      "0": 0.15
+    },
+    "trtr:clay_pot": {
+      "0": 0.25
+    },
+    "trtr:raw_refractory_brick": {
+      "0": 0.2
+    },
+    "trtr:raw_ingot_mold": {
+      "0": 0.15
+    },
+    "trtr:raw_pickaxe_mold": {
+      "0": 0.15
+    },
+    "trtr:raw_axe_mold": {
+      "0": 0.15
+    },
+    "trtr:raw_shovel_mold": {
+      "0": 0.15
+    },
+    "trtr:raw_hoe_mold": {
+      "0": 0.15
+    },
+    "trtr:raw_knife_mold": {
+      "0": 0.15
+    },
+    "trtr:malachite_float": {
+      "0": 0.5
+    },
+    "trtr:cassiterite_float": {
+      "0": 0.5
+    },
+    "trtr:galena_float": {
+      "0": 0.5
+    },
+    "trtr:hematite_float": {
+      "0": 0.5
+    },
+    "trtr:magnetite_float": {
+      "0": 0.5
+    },
+    "trtr:malachite_ore": {
+      "0": 30.0
+    },
+    "trtr:tennantite_ore": {
+      "0": 20.0
+    },
+    "trtr:lignite_seam": {
+      "0": 0.5
+    },
+    "trtr:bituminous_coal_seam": {
+      "0": 0.6
+    },
+    "trtr:anthracite_seam": {
+      "0": 0.8
+    },
+    "trtr:sulfide_waste": {
+      "0": 0.01
+    },
+    "trtr:iron_red_pigment": {
+      "0": 0.5
+    },
+    "trtr:gypsum_powder": {
+      "0": 0.2
+    },
+    "trtr:flotation_reagent": {
+      "0": 0.5
+    },
+    "trtr:hand_lodestone": {
+      "0": 2.0
+    },
+    "trtr:spent_torch": {
+      "0": 0.01
+    },
+    "trtr:litmus_paper": {
+      "0": 0.3
+    },
+    "trtr:assay_slip": {
+      "0": 0.1
+    },
+    "trtr:flame_test_wire": {
+      "0": 0.5
+    },
+    "trtr:gearbox": {
+      "0": 3.0
+    },
+    "trtr:camshaft": {
+      "0": 2.0
+    },
+    "trtr:clutch": {
+      "0": 2.0
+    },
+    "trtr:pulley": {
+      "0": 1.0
+    },
+    "trtr:flywheel": {
+      "0": 4.0
+    },
+    "trtr:animal_whim": {
+      "0": 5.0
+    },
+    "trtr:undershot_wheel": {
+      "0": 5.0
+    },
+    "trtr:overshot_wheel": {
+      "0": 6.0
+    },
+    "trtr:windmill": {
+      "0": 8.0
+    },
+    "trtr:powered_bellows": {
+      "0": 4.0
+    },
+    "trtr:trip_hammer": {
+      "0": 6.0
+    },
+    "trtr:stamp_mill": {
+      "0": 6.0
+    },
+    "trtr:millstone": {
+      "0": 5.0
+    },
+    "trtr:saw": {
+      "0": 5.0
+    },
+    "trtr:chain_pump": {
+      "0": 5.0
+    },
+    "trtr:winch": {
+      "0": 5.0
+    },
+    "trtr:barrel": {
+      "0": 1.5
+    },
+    "trtr:brine_pot": {
+      "0": 0.5
+    },
+    "trtr:steamer": {
+      "0": 0.6
+    },
+    "trtr:oil_lamp": {
+      "0": 0.5
+    },
+    "trtr:balance": {
+      "0": 3.0
+    },
+    "trtr:hydrometer": {
+      "0": 2.0
+    },
+    "trtr:mercury_thermometer": {
+      "0": 8.0
+    },
+    "trtr:pyrometer": {
+      "0": 6.0
+    },
+    "trtr:cementation_crucible": {
+      "0": 1.0
+    },
+    "trtr:superphosphate": {
+      "0": 0.5
+    },
+    "trtr:thomas_phosphate": {
+      "0": 0.3
+    },
+    "trtr:cast_concrete": {
+      "0": 0.6
+    },
+    "trtr:reinforced_concrete": {
+      "0": 1.5
+    },
+    "trtr:platinum_gauze": {
+      "0": 300.0
+    },
+    "trtr:lead_glaze": {
+      "0": 0.5
+    },
+    "#minecraft:planks": {
+      "0": 0.11
+    },
+    "#minecraft:wool": {
+      "0": 0.5
+    },
+    "#minecraft:saplings": {
+      "0": 0.1
+    },
+    "#minecraft:leaves": {
+      "0": 0.02
+    },
+    "#minecraft:sand": {
+      "0": 0.05
+    },
+    "#minecraft:coals": {
+      "0": 0.3
     }
-  }
+  },
+  "routes": [
+    {
+      "id": "flint_blade_0",
+      "output": "trtr:flint_blade",
+      "count": 1,
+      "inputs": {
+        "trtr:flint_shard": 1
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "spear_point_1",
+      "output": "trtr:spear_point",
+      "count": 1,
+      "inputs": {
+        "trtr:flint_shard": 1
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "arrowhead_2",
+      "output": "trtr:arrowhead",
+      "count": 1,
+      "inputs": {
+        "trtr:flint_shard": 1
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "hand_axe_3",
+      "output": "trtr:hand_axe",
+      "count": 1,
+      "inputs": {
+        "trtr:flint_shard": 1
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "flint_scraper_4",
+      "output": "trtr:flint_scraper",
+      "count": 1,
+      "inputs": {
+        "trtr:flint_shard": 1
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "scraped_hide_5",
+      "output": "trtr:scraped_hide",
+      "count": 1,
+      "inputs": {
+        "trtr:hide": 1
+      },
+      "hours": 0.1,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "leather_6",
+      "output": "minecraft:leather",
+      "count": 1,
+      "inputs": {
+        "trtr:scraped_hide": 1
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "limed_hide_7",
+      "output": "trtr:limed_hide",
+      "count": 1,
+      "inputs": {
+        "trtr:scraped_hide": 1,
+        "trtr:agricultural_lime": 0.125
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "delimed_hide_8",
+      "output": "trtr:delimed_hide",
+      "count": 1,
+      "inputs": {
+        "trtr:limed_hide": 1
+      },
+      "hours": 0.05,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "tanned_leather_9",
+      "output": "trtr:tanned_leather",
+      "count": 1,
+      "inputs": {
+        "trtr:delimed_hide": 1,
+        "trtr:bark": 0.5
+      },
+      "hours": 0.5,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "tawed_leather_10",
+      "output": "trtr:tawed_leather",
+      "count": 1,
+      "inputs": {
+        "trtr:delimed_hide": 1,
+        "trtr:alum": 0.125,
+        "trtr:salt": 0.125
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "thread_11",
+      "output": "trtr:thread",
+      "count": 1,
+      "inputs": {
+        "trtr:flax_fiber": 1
+      },
+      "hours": 0.1,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "cloth_12",
+      "output": "trtr:cloth",
+      "count": 1,
+      "inputs": {
+        "trtr:thread": 4
+      },
+      "hours": 0.3,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "flour_13",
+      "output": "trtr:flour",
+      "count": 1,
+      "inputs": {
+        "minecraft:wheat": 1
+      },
+      "hours": 0.1,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "plant_oil_14",
+      "output": "trtr:plant_oil",
+      "count": 1,
+      "inputs": {
+        "trtr:flax_seeds": 4
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "tallow_15",
+      "output": "trtr:tallow",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_fat": 1
+      },
+      "hours": 0.1,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "crucible_16",
+      "output": "trtr:crucible",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_crucible": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "jar_17",
+      "output": "trtr:jar",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_jar": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "crock_18",
+      "output": "trtr:crock",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_crock": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "glazed_jar_19",
+      "output": "trtr:glazed_jar",
+      "count": 1,
+      "inputs": {
+        "trtr:unfired_glazed_jar": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "coin_mold_20",
+      "output": "trtr:coin_mold",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_coin_mold": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "refractory_brick_21",
+      "output": "trtr:refractory_brick",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_refractory_brick": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "silica_brick_22",
+      "output": "trtr:silica_brick",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_silica_brick": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "dolomite_brick_23",
+      "output": "trtr:dolomite_brick",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_dolomite_brick": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "iron_catalyst_24",
+      "output": "trtr:iron_catalyst",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_iron_catalyst": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "carbon_anode_25",
+      "output": "trtr:carbon_anode",
+      "count": 1,
+      "inputs": {
+        "trtr:green_anode": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "graphite_electrode_26",
+      "output": "trtr:graphite_electrode",
+      "count": 1,
+      "inputs": {
+        "trtr:green_electrode": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "chamotte_27",
+      "output": "trtr:chamotte",
+      "count": 1,
+      "inputs": {
+        "trtr:fireclay_ball": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "ingot_mold_28",
+      "output": "trtr:ingot_mold",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_ingot_mold": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "pickaxe_mold_29",
+      "output": "trtr:pickaxe_mold",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_pickaxe_mold": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "axe_mold_30",
+      "output": "trtr:axe_mold",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_axe_mold": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "shovel_mold_31",
+      "output": "trtr:shovel_mold",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_shovel_mold": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "hoe_mold_32",
+      "output": "trtr:hoe_mold",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_hoe_mold": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "knife_mold_33",
+      "output": "trtr:knife_mold",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_knife_mold": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 1
+    },
+    {
+      "id": "quicklime_34",
+      "output": "trtr:quicklime",
+      "count": 1,
+      "inputs": {
+        "trtr:limestone": 1
+      },
+      "hours": 0.05,
+      "fuel": {
+        "minecraft:charcoal": 0.25
+      },
+      "min_level": 1
+    },
+    {
+      "id": "hydraulic_lime_35",
+      "output": "trtr:hydraulic_lime",
+      "count": 1,
+      "inputs": {
+        "trtr:marly_limestone": 1
+      },
+      "hours": 0.05,
+      "fuel": {
+        "minecraft:charcoal": 0.25
+      },
+      "min_level": 1
+    },
+    {
+      "id": "slaked_lime_36",
+      "output": "trtr:slaked_lime",
+      "count": 1,
+      "inputs": {
+        "trtr:quicklime": 1
+      },
+      "hours": 0.05,
+      "fuel": {},
+      "min_level": 1
+    },
+    {
+      "id": "fresh_lime_putty_37",
+      "output": "trtr:fresh_lime_putty",
+      "count": 1,
+      "inputs": {
+        "trtr:quicklime": 1
+      },
+      "hours": 0.05,
+      "fuel": {},
+      "min_level": 1
+    },
+    {
+      "id": "lime_putty_38",
+      "output": "trtr:lime_putty",
+      "count": 1,
+      "inputs": {
+        "trtr:fresh_lime_putty": 1
+      },
+      "hours": 0.02,
+      "fuel": {},
+      "min_level": 1
+    },
+    {
+      "id": "agricultural_lime_39",
+      "output": "trtr:agricultural_lime",
+      "count": 1,
+      "inputs": {
+        "trtr:quicklime": 1
+      },
+      "hours": 0.02,
+      "fuel": {},
+      "min_level": 1
+    },
+    {
+      "id": "glass_bottle_40",
+      "output": "minecraft:glass_bottle",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_batch": 1
+      },
+      "hours": 0.3,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "glass_flask_41",
+      "output": "trtr:glass_flask",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_batch": 1
+      },
+      "hours": 0.3,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "glass_retort_42",
+      "output": "trtr:glass_retort",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_batch": 1
+      },
+      "hours": 0.3,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "glass_tube_43",
+      "output": "trtr:glass_tube",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_batch": 1
+      },
+      "hours": 0.3,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "glass_lens_44",
+      "output": "trtr:glass_lens",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_batch": 1
+      },
+      "hours": 0.3,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "lamp_chimney_45",
+      "output": "trtr:lamp_chimney",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_batch": 1
+      },
+      "hours": 0.3,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "glass_cylinder_46",
+      "output": "trtr:glass_cylinder",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_batch": 1
+      },
+      "hours": 0.3,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "glass_pane_47",
+      "output": "minecraft:glass_pane",
+      "count": 4,
+      "inputs": {
+        "trtr:glass_cylinder": 1
+      },
+      "hours": 0.1,
+      "fuel": {
+        "minecraft:charcoal": 0.25
+      },
+      "min_level": 4
+    },
+    {
+      "id": "coke_48",
+      "output": "trtr:coke",
+      "count": 1,
+      "inputs": {
+        "minecraft:coal": 1.3
+      },
+      "hours": 0.05,
+      "fuel": {},
+      "min_level": 5
+    },
+    {
+      "id": "charcoal_powder_49",
+      "output": "trtr:charcoal_powder",
+      "count": 1,
+      "inputs": {
+        "minecraft:charcoal": 1
+      },
+      "hours": 0.05,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "stone_blank_50",
+      "output": "trtr:stone_blank",
+      "count": 1,
+      "inputs": {
+        "minecraft:sandstone": 1,
+        "trtr:wooden_wedge": 1
+      },
+      "hours": 0.3,
+      "fuel": {},
+      "min_level": 2
+    },
+    {
+      "id": "squared_stone_51",
+      "output": "trtr:squared_stone",
+      "count": 1,
+      "inputs": {
+        "trtr:stone_blank": 1
+      },
+      "hours": 0.5,
+      "fuel": {},
+      "min_level": 2
+    },
+    {
+      "id": "cut_stone_slab_52",
+      "output": "trtr:cut_stone_slab",
+      "count": 2,
+      "inputs": {
+        "trtr:squared_stone": 1
+      },
+      "hours": 0.5,
+      "fuel": {},
+      "min_level": 2
+    },
+    {
+      "id": "millstone_wheel_53",
+      "output": "trtr:millstone_wheel",
+      "count": 1,
+      "inputs": {
+        "trtr:stone_blank": 2
+      },
+      "hours": 2.0,
+      "fuel": {},
+      "min_level": 2
+    },
+    {
+      "id": "rubble_54",
+      "output": "trtr:rubble",
+      "count": 1,
+      "inputs": {
+        "trtr:loose_stone": 8
+      },
+      "hours": 0,
+      "fuel": {},
+      "min_level": 0
+    },
+    {
+      "id": "turned_bushing_55",
+      "output": "trtr:turned_bushing",
+      "count": 1,
+      "inputs": {
+        "minecraft:copper_ingot": 1
+      },
+      "hours": 0.5,
+      "fuel": {},
+      "min_level": 4
+    },
+    {
+      "id": "crude_lead_screw_56",
+      "output": "trtr:crude_lead_screw",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 1
+      },
+      "hours": 1.0,
+      "fuel": {},
+      "min_level": 4
+    },
+    {
+      "id": "lead_screw_57",
+      "output": "trtr:lead_screw",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 1
+      },
+      "hours": 1.0,
+      "fuel": {},
+      "min_level": 6
+    },
+    {
+      "id": "precision_lead_screw_58",
+      "output": "trtr:precision_lead_screw",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 1
+      },
+      "hours": 1.5,
+      "fuel": {},
+      "min_level": 6
+    },
+    {
+      "id": "steel_shaft_59",
+      "output": "trtr:steel_shaft",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 1
+      },
+      "hours": 1.0,
+      "fuel": {},
+      "min_level": 6
+    },
+    {
+      "id": "bored_cylinder_60",
+      "output": "trtr:bored_cylinder",
+      "count": 1,
+      "inputs": {
+        "trtr:rough_cylinder": 1
+      },
+      "hours": 1.0,
+      "fuel": {},
+      "min_level": 6
+    },
+    {
+      "id": "cut_gear_61",
+      "output": "trtr:cut_gear",
+      "count": 1,
+      "inputs": {
+        "trtr:gear_blank": 1
+      },
+      "hours": 1.0,
+      "fuel": {},
+      "min_level": 6
+    },
+    {
+      "id": "machined_frame_62",
+      "output": "trtr:machined_frame",
+      "count": 1,
+      "inputs": {
+        "trtr:machine_frame": 1
+      },
+      "hours": 1.0,
+      "fuel": {},
+      "min_level": 6
+    },
+    {
+      "id": "bearing_63",
+      "output": "trtr:bearing",
+      "count": 1,
+      "inputs": {
+        "trtr:steel_shaft": 1
+      },
+      "hours": 1.0,
+      "fuel": {},
+      "min_level": 6
+    },
+    {
+      "id": "valve_gear_64",
+      "output": "trtr:valve_gear",
+      "count": 1,
+      "inputs": {
+        "trtr:bored_cylinder": 1
+      },
+      "hours": 1.0,
+      "fuel": {},
+      "min_level": 6
+    },
+    {
+      "id": "angle_iron_65",
+      "output": "trtr:angle_iron",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 1
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 5
+    },
+    {
+      "id": "i_beam_66",
+      "output": "trtr:i_beam",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 2
+      },
+      "hours": 0.3,
+      "fuel": {},
+      "min_level": 5
+    },
+    {
+      "id": "steel_rail_67",
+      "output": "trtr:steel_rail",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 2
+      },
+      "hours": 0.3,
+      "fuel": {},
+      "min_level": 5
+    },
+    {
+      "id": "overhead_wire_68",
+      "output": "trtr:overhead_wire",
+      "count": 4,
+      "inputs": {
+        "minecraft:copper_ingot": 1
+      },
+      "hours": 0.5,
+      "fuel": {},
+      "min_level": 8
+    },
+    {
+      "id": "busbar_69",
+      "output": "trtr:busbar",
+      "count": 1,
+      "inputs": {
+        "minecraft:copper_ingot": 2
+      },
+      "hours": 0.3,
+      "fuel": {},
+      "min_level": 8
+    },
+    {
+      "id": "refractory_bricks_70",
+      "output": "trtr:refractory_bricks",
+      "count": 1,
+      "inputs": {
+        "trtr:refractory_brick": 4
+      },
+      "hours": 0.1,
+      "fuel": {},
+      "min_level": 1
+    },
+    {
+      "id": "mortared_bricks_71",
+      "output": "trtr:mortared_bricks",
+      "count": 1,
+      "inputs": {
+        "minecraft:bricks": 1,
+        "trtr:lime_mortar": 0.25
+      },
+      "hours": 0.05,
+      "fuel": {},
+      "min_level": 4
+    },
+    {
+      "id": "mortared_refractory_bricks_72",
+      "output": "trtr:mortared_refractory_bricks",
+      "count": 1,
+      "inputs": {
+        "trtr:refractory_bricks": 1,
+        "trtr:lime_mortar": 0.25
+      },
+      "hours": 0.05,
+      "fuel": {},
+      "min_level": 4
+    },
+    {
+      "id": "cement_clinker_73",
+      "output": "trtr:cement_clinker",
+      "count": 1,
+      "inputs": {
+        "trtr:cement_raw_meal": 1
+      },
+      "hours": 0.05,
+      "fuel": {
+        "minecraft:coal": 0.25
+      },
+      "min_level": 5
+    },
+    {
+      "id": "ground_clinker_74",
+      "output": "trtr:ground_clinker",
+      "count": 1,
+      "inputs": {
+        "trtr:cement_clinker": 1
+      },
+      "hours": 0.05,
+      "fuel": {},
+      "min_level": 5
+    },
+    {
+      "id": "slag_bricks_75",
+      "output": "trtr:slag_bricks",
+      "count": 1,
+      "inputs": {
+        "trtr:loose_stone": 2
+      },
+      "hours": 0.1,
+      "fuel": {},
+      "min_level": 5
+    },
+    {
+      "id": "slag_paving_76",
+      "output": "trtr:slag_paving",
+      "count": 1,
+      "inputs": {
+        "trtr:loose_stone": 2
+      },
+      "hours": 0.1,
+      "fuel": {},
+      "min_level": 5
+    },
+    {
+      "id": "assay_reagent_77",
+      "output": "trtr:assay_reagent",
+      "count": 4,
+      "inputs": {
+        "trtr:glass_flask": 1
+      },
+      "hours": 0.2,
+      "fuel": {},
+      "min_level": 5
+    }
+  ]
 }

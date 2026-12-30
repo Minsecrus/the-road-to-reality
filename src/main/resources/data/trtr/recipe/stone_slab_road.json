@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:cut_stone_slab"
+    },
+    {
+      "item": "trtr:cut_stone_slab"
+    },
+    {
+      "item": "minecraft:sand"
+    }
+  ],
+  "result": {
+    "id": "trtr:stone_slab_road",
+    "count": 2
+  }
+}
