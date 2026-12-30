@@ -198,7 +198,7 @@ public final class IndustryProcesses {
                 .cond("haber", Arg.num(com.trtr.chem.SynthesisReactions.HABER_MIN_ATM), Arg.num(AmmoniaLoop.COMPRESSOR_WATTS / 1000))
                 .reaction("haber").build());
         entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "bayer")
-                .in("trtr:bauxite", 1).out("trtr:crystals", 1)
+                .in("trtr:bauxite", 1).out("trtr:crystals", 1).out("trtr:red_mud", 1)
                 .cond("bayer").reaction("bayer_digestion").build());
         entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "tungsten")
                 .in("trtr:crystals", 1).out("trtr:metal_button", 1)

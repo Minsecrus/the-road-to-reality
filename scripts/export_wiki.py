@@ -215,6 +215,7 @@ def created_in_code() -> dict:
 
 # Where the items come from that no data file names, checked in the code. Words a player can act on; {id} is an item.
 BY_HAND = {
+    'red_mud': '{bauxite}在{bayer_digester}里溶出后，沉在{settling_tank}或滤架底下，漏斗或空手取出，一块铝土矿剩一件',
     'guano': '洞里倒挂的蝙蝠不时掉在地上', 'chrome_charge': '含铬铁矿的{crushed_ore}或精矿和{soda_ash}合成', 'chrome_clinker': '{chrome_charge}入窑烧到 1300 K 以上',
     'chrome_salt': '{chrome_clinker}水浸，黄液里加硫酸和二氧化硫水转绿，蒸干后刮出',
     'tinplate': '{iron_plate}对着开盖、化着纯锡液的{crucible_furnace}右键，蘸一下成一张', 'tinned_copper_pot': '{copper_pot}对着开盖、化着纯锡液的{crucible_furnace}右键挂锡',
@@ -369,7 +370,7 @@ EXACT = {  # what the patterns below would sort wrongly
     '建材': 'gravel_road packed_road rammed_road slag_road slag_paving wooden_track lean_to gob_fill',
     '工具': 'saw_blade notebook wheelbarrow',
     '零件': 'gauge pressure_gauge water_gauge safety_valve valve_gear barrel_hoop barrel_stave gear_blank cut_gear',
-    '材料': 'mercury_flask brine_pot flask_glass'}
+    '材料': 'mercury_flask brine_pot flask_glass red_mud'}
 EXACT = {name: group for group, names in EXACT.items() for name in names.split()}
 PART = re.compile(r'(_head$|_mold$|mold_blank|gear|shaft$|bearing|bushing|cylinder|frame$|lead_screw|roll$|spoke|paddle|stave|hoop|nail|electrode|anode|governor|feed_pump|insulator|'
                   r'fittings|gauge|liner|catalyst|gauze|_net$|cupel$|millstone_blank|grinding_balls|drive_belt|arrowhead|spearhead|stirring_rod|sample|grate|chain|draw_plate|crucible$)')

@@ -7,6 +7,7 @@ scripts/_texture_inspect/atlas_hazards.png. Same input, same output.
 """
 from __future__ import annotations
 
+import math
 import re
 
 from PIL import Image
@@ -34,7 +35,31 @@ def oil_jar() -> Image.Image:
     return img
 
 
+MUD = ((206, 106, 70), (182, 84, 54), (158, 68, 44), (134, 54, 38), (106, 42, 32))
+
+
+def red_mud() -> Image.Image:
+    """Smooth wet mud, tileable: soft bands of three close tones, a few wet glints, short shrinkage cracks."""
+    img = Image.new('RGBA', (16, 16))
+    px = img.load()
+    for y in range(16):
+        for x in range(16):
+            wave = math.sin(2 * math.pi * (x + 3 * math.sin(2 * math.pi * y / 16)) / 16) + 0.8 * math.sin(2 * math.pi * (2 * y + x) / 16)
+            px[x, y] = (*MUD[1 if wave > 0.75 else 3 if wave < -1.0 else 2], 255)
+    dots(img, (*MUD[0], 255), (3, 2), (4, 2), (12, 5), (13, 5), (6, 9), (7, 9), (1, 12), (10, 13), (11, 13))
+    for crack in (((14, 0), (13, 1), (13, 2), (12, 3)), ((2, 5), (3, 6), (3, 7), (4, 8)), ((9, 7), (10, 8), (11, 8)), ((6, 13), (7, 14), (7, 15))):
+        dots(img, (*MUD[4], 255), *crack)
+    return img
+
+
+def raw_red_mud_brick() -> Image.Image:
+    tones = pal(**dict(zip('abcde', MUD)))
+    return draw(tones, '', '', '', '', '....aaaaaaa', '...aaababbbd', '..aabbbbbbde', '.abbbcbbbdde', '.ccccccccdde', '.bccdcccccde', '.bccccccdce', '.ccdccccce', '.ddddddddd')
+
+
 PAINTED = {
+    'block/red_mud': red_mud,
+    'item/raw_red_mud_brick': raw_red_mud_brick,
     'item/oil_jar': oil_jar,
 }
 

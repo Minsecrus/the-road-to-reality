@@ -3305,5 +3305,12 @@
   "tooltip.trtr.mercury_taint.1": "Traces of mercury: not for every day",
   "tooltip.trtr.mercury_taint.2": "Mercury in it: a few of these and the hands shake",
   "tooltip.trtr.mercury_taint.3": "Heavy with mercury: not fit to eat",
-  "reaction.trtr.mercury_fixation": "Sulfur binds mercury as the sulfide"
+  "reaction.trtr.mercury_fixation": "Sulfur binds mercury as the sulfide",
+  "block.trtr.red_mud": "Red Mud",
+  "item.trtr.raw_red_mud_brick": "Raw Red Mud Brick",
+  "tooltip.trtr.red_mud": "Wet, and it runs downhill: keep it in a pit or behind a dam, one block of earth thick for every two blocks of depth, or of stone for every four",
+  "message.trtr.red_mud_seeping": "The red mud dam is seeping at %s, %s, %s: thicken it or dig the mud down within minutes, or it goes",
+  "message.trtr.red_mud_breach": "The red mud dam has burst at %s, %s, %s",
+  "message.trtr.red_mud_behind": "There is red mud behind this: break through and it pours out",
+  "message.trtr.red_mud_burns": "The caustic mud burns your feet; thick boots keep it out"
 }

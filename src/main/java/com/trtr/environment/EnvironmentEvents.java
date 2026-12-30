@@ -160,6 +160,9 @@ public final class EnvironmentEvents {
         if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START) {
             return;
         }
+        if (!event.getLevel().isClientSide() && RedMudBlock.holdsBack(event.getLevel(), event.getPos())) {
+            event.getEntity().displayClientMessage(Component.translatable("message.trtr.red_mud_behind"), true);
+        }
         ItemStack held = event.getItemStack();
         if (FluidItems.capacity(held) <= 0) {
             return;
@@ -223,7 +226,7 @@ public final class EnvironmentEvents {
     }
 
     private static final java.util.Set<String> HINTS = java.util.Set.of("neutralization_pond", "tailings_pond",
-            "sulfide_waste", "ground_slag", "iron_red_pigment");
+            "sulfide_waste", "ground_slag", "iron_red_pigment", "red_mud");
 
     @SubscribeEvent
     public static void onTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {

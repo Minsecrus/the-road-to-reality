@@ -3305,5 +3305,12 @@
   "tooltip.trtr.mercury_taint.1": "带一点汞，别常吃",
   "tooltip.trtr.mercury_taint.2": "带汞，吃几回手就抖",
   "tooltip.trtr.mercury_taint.3": "汞很重，不能吃",
-  "reaction.trtr.mercury_fixation": "硫磺把汞收成硫化汞"
+  "reaction.trtr.mercury_fixation": "硫磺把汞收成硫化汞",
+  "block.trtr.red_mud": "赤泥",
+  "item.trtr.raw_red_mud_brick": "赤泥砖坯",
+  "tooltip.trtr.red_mud": "稀的，会往低处淌：堆在坑里或坝后面。土坝每两块深要一格厚，石坝四块深一格",
+  "message.trtr.red_mud_seeping": "赤泥坝在渗泥（%s, %s, %s）：几分钟内加厚坝或挖低泥面，不然要垮",
+  "message.trtr.red_mud_breach": "赤泥坝垮了（%s, %s, %s）",
+  "message.trtr.red_mud_behind": "后面是赤泥，挖穿就淌出来",
+  "message.trtr.red_mud_burns": "碱泥蚀脚，厚底靴挡得住"
 }

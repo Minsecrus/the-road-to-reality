@@ -623,6 +623,17 @@ public class LateChemGameTests {
         helper.assertTrue(pig.getHealth() < health || !pig.isAlive(), "and what was in the room was hurt: " + pig.getHealth());
         helper.assertTrue(helper.getBlockState(corner.offset(-1, 0, 0)).is(Blocks.OBSIDIAN), "Obsidian walls hold");
         helper.assertTrue(HazardEvents.igniteHydrogen(level) == 0, "Once");
+        // A torch in the hand does the same, after a few seconds of blue flame; the safety lamp never does.
+        Atmosphere.release(level, seed, TRTRSubstances.HYDROGEN, 100);
+        FakePlayer walker = player(helper);
+        walker.setPos(seed.getX() + 0.5, seed.getY(), seed.getZ() + 0.5);
+        walker.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(com.trtr.mineworks.MineWorksModule.SAFETY_LAMP.asItem()));
+        for (int second = 0; second < 10; second++) helper.assertTrue(HazardEvents.igniteHydrogen(level, List.of(walker)) == 0, "The safety lamp is safe");
+        walker.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.TORCH));
+        for (int second = 1; second < LateHazards.HELD_FLAME_SECONDS; second++) {
+            helper.assertTrue(HazardEvents.igniteHydrogen(level, List.of(walker)) == 0, "There is time to put the torch away");
+        }
+        helper.assertTrue(HazardEvents.igniteHydrogen(level, List.of(walker)) == 1, "Then the torch sets it off");
         pig.discard();
         helper.succeed();
     }
@@ -650,6 +661,22 @@ public class LateChemGameTests {
                 helper.absoluteVec(Vec3.atCenterOf(dry)).z, sodium.copy());
         kept.setDeltaMovement(Vec3.ZERO);
         level.addFreshEntity(kept);
+
+        // In the pack it fizzes first and then goes piece by piece; under oil the water does nothing to it.
+        Vec3 swim = helper.absoluteVec(Vec3.atBottomCenterOf(pool));
+        player.setPos(swim.x, swim.y, swim.z);
+        player.baseTick();
+        player.getInventory().setItem(9, sodium.copyWithCount(2));
+        helper.assertTrue(player.isInWater() && HazardEvents.soakPack(level, player) == 0, "The first second in the water is a warning");
+        double flared = 0;
+        for (int second = 0; second < 5; second++) flared += HazardEvents.soakPack(level, player);
+        helper.assertTrue(flared >= 4 && player.getInventory().getItem(9).getCount() == 2 - (int) Math.round(flared / 4), "Then it catches: " + flared + " mol");
+        player.getInventory().setItem(9, sodium.copyWithCount(2));
+        ItemStack jar = new ItemStack(LateChemModule.OIL_JAR.get());
+        helper.assertTrue(com.trtr.latechem.OilJarItem.pack(jar, player.getInventory()) == 2 && player.getInventory().getItem(9).isEmpty(), "Both pieces go into the oil");
+        player.getInventory().setItem(9, jar);
+        for (int second = 0; second < 10; second++) helper.assertTrue(HazardEvents.soakPack(level, player) == 0, "and stay quiet there");
+        player.getInventory().clearContent();
 
         // The vat: sodium by hand into two litres of water.
         BlockPos vatPos = new BlockPos(6, 2, 2);
@@ -705,6 +732,17 @@ public class LateChemGameTests {
         LateHazards.Lungs lungs = HazardEvents.lungs(player);
         helper.assertTrue(near(lungs.latent(), 30 * rate, 1e-6) && lungs.dueTick() == start + LateHazards.NO2_LATENCY_TICKS && lungs.active() == 0,
                 "The dose is on record: " + lungs);
+        // A settler in the same room drops the work and is on the same slow account; it makes him ill, it does not kill him.
+        var settler = com.trtr.settler.SettlerModule.SETTLER.get().create(level);
+        settler.setPos(floor.getX() + 0.5, floor.getY(), floor.getZ() + 0.5);
+        for (int second = 0; second < 200; second++) settler.breatheFumes(level, start + second * 20L);
+        helper.assertTrue(settler.avoidingFumes() && settler.getHealth() == settler.getMaxHealth(), "He leaves the fumes, unhurt so far");
+        settler.setPos(floor.getX() + 0.5, floor.getY() + 20, floor.getZ() + 0.5);
+        for (long tick = start + 12_000; !HazardEvents.lungs(settler).clear() && tick < start + 100_000; tick += 20) {
+            settler.invulnerableTime = 0;
+            settler.breatheFumes(level, tick);
+        }
+        helper.assertTrue(settler.isAlive() && settler.poisonedToday() && settler.getHealth() <= LateHazards.SETTLER_LAST_HEALTH + 1, "Laid low hours later, alive: " + settler.getHealth());
         // Out into clean air: still nothing, for hours.
         player.setPos(floor.getX() + 0.5, floor.getY() + 20, floor.getZ() + 0.5);
         for (long tick = start + 600; tick < start + LateHazards.NO2_LATENCY_TICKS; tick += 600) felt += HazardEvents.breathe(level, player, tick);

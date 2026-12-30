@@ -1,6 +1,6 @@
 """Environment module (docs/018 pollution and environment, docs/015 consequences): treatment ponds, waste blocks,
 waste-utilisation recipes, pollution tags, translations."""
-from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, tag, unlock, write
+from trtr_gen import block_item_model, block_loot, drops_self, item_model, lang, pool, shaped, shapeless, state_is, tag, unlock, write
 from model_kit.world import block_item, block_model, cuboid, one_state, ring, variants
 
 
@@ -39,6 +39,18 @@ for name in ['neutralization_pond', 'tailings_pond']:
 cube('sulfide_waste', {'side': 'sulfide_waste', 'bottom': 'sulfide_waste', 'top': 'sulfide_waste_top'})
 cube('slag_bricks')
 cube('slag_paving', {'side': 'slag_paving_side', 'bottom': 'slag_paving_side', 'top': 'slag_paving'})
+# Red mud: one to four layers of the item, 4 px each (com.trtr.environment.RedMudBlock); `seep` only drips.
+for layers in range(1, 5):
+    block_model(f'red_mud_{layers}', [cuboid([0, 0, 0], [16, 4 * layers, 16], 'side')], {'side': 'red_mud'})
+variants('red_mud', {f'layers={layers}': (f'red_mud_{layers}', {}) for layers in range(1, 5)})
+block_item('red_mud', 'red_mud_2')
+block_loot('red_mud', [pool('red_mud', [state_is('red_mud', layers=layers)], count=layers) for layers in range(1, 5)])
+item_model('raw_red_mud_brick')
+shapeless('raw_red_mud_brick', ['red_mud', 'red_mud', 'minecraft:clay_ball', 'minecraft:clay_ball'], count=4)
+unlock('raw_red_mud_brick', 'red_mud')
+write('data/trtr/trtr/economy/hazards.json', {'values': {'trtr:red_mud': {'0': 0.01}}})
+tag('block', 'mineable/shovel', ['trtr:red_mud'], 'minecraft')
+tag('block', 'waste/solid', ['trtr:red_mud'])
 tag('block', 'mineable/pickaxe', ['trtr:neutralization_pond', 'trtr:tailings_pond', 'trtr:slag_bricks'], 'minecraft')
 tag('block', 'mineable/shovel', ['trtr:sulfide_waste', 'trtr:slag_paving'], 'minecraft')
 
@@ -80,6 +92,14 @@ lang({
     'substance.trtr.hydrogen_sulfide': ('硫化氢', 'Hydrogen sulfide'),
     'substance.trtr.calcium_sulfide': ('硫化钙', 'Calcium sulfide'),
     'message.trtr.neutralization_pond': ('石灰 %s 份；这里的水 pH %s', 'Lime: %s charges; the water here is pH %s'),
+    'block.trtr.red_mud': ('赤泥', 'Red Mud'),
+    'item.trtr.raw_red_mud_brick': ('赤泥砖坯', 'Raw Red Mud Brick'),
+    'tooltip.trtr.red_mud': ('稀的，会往低处淌：堆在坑里或坝后面。土坝每两块深要一格厚，石坝四块深一格',
+                             'Wet, and it runs downhill: keep it in a pit or behind a dam, one block of earth thick for every two blocks of depth, or of stone for every four'),
+    'message.trtr.red_mud_seeping': ('赤泥坝在渗泥（%s, %s, %s）：几分钟内加厚坝或挖低泥面，不然要垮', 'The red mud dam is seeping at %s, %s, %s: thicken it or dig the mud down within minutes, or it goes'),
+    'message.trtr.red_mud_breach': ('赤泥坝垮了（%s, %s, %s）', 'The red mud dam has burst at %s, %s, %s'),
+    'message.trtr.red_mud_behind': ('后面是赤泥，挖穿就淌出来', 'There is red mud behind this: break through and it pours out'),
+    'message.trtr.red_mud_burns': ('碱泥蚀脚，厚底靴挡得住', 'The caustic mud burns your feet; thick boots keep it out'),
     'message.trtr.pond_mercury': ('；水里有汞 %s mol，池里还剩硫磺 %s 份', '; %s mol of mercury in the water, %s charges of sulfur left'),
     'message.trtr.ate_mercury': ('嘴里一股金属味：里面有汞，吃多了手要抖', 'A taste of metal: there is mercury in it, and too much makes the hands shake'),
     'message.trtr.mercury_water': ('瓶底闪着银亮的细珠：这水里有汞，煮不掉', 'Silver beads glint at the bottom: mercury in the water, and boiling will not take it out'),

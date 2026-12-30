@@ -107,6 +107,23 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         SOLID_FORMS.add(new SolidForm(substance, item, molPerItem));
     }
 
+    /** 整份沉淀合起来是一种有名字的混合物（赤泥）：每 molPerItem 刮出一件，成分按 standard；偏离它的另记成分。 */
+    private record MixedForm(java.util.function.Predicate<Mixture> test, java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> item,
+            double molPerItem, Mixture standard) {}
+
+    private static final java.util.List<MixedForm> MIXED_FORMS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：沉淀满足 test 时每 molPerItem 刮出一件 item，standard 是它不带成分组件时的成分；漏斗等攒够一件才取。 */
+    public static void registerMixedForm(java.util.function.Predicate<Mixture> test,
+            java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> item, double molPerItem, Mixture standard) {
+        MIXED_FORMS.add(new MixedForm(test, item, molPerItem, standard));
+    }
+
+    private static MixedForm mixedForm(Mixture sediment) {
+        for (MixedForm form : MIXED_FORMS) if (form.test().test(sediment)) return form;
+        return null;
+    }
+
     public VesselBlockEntity(BlockPos pos, BlockState state) {
         super(FluidModule.VESSEL.get(), pos, state);
     }
@@ -210,7 +227,8 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         Mixture kept = sediment;
         double seed = seedMol();
         sediment = sediment.plus(com.trtr.chem.SynthesisSubstances.GIBBSITE, -seed);
-        ItemStack crop = sediment.totalMoles() < CROP_PORT_MOL ? ItemStack.EMPTY : scrape(max);
+        MixedForm mixed = mixedForm(sediment);
+        ItemStack crop = sediment.totalMoles() < (mixed == null ? CROP_PORT_MOL : mixed.molPerItem()) ? ItemStack.EMPTY : scrape(max);
         if (simulate || crop.isEmpty()) {
             sediment = kept;
         } else {
@@ -792,6 +810,22 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
                 setChanged();
                 return new ItemStack(form.item().get(), pieces);
             }
+        }
+        MixedForm mixed = mixedForm(sediment);
+        double total = sediment.totalMoles();
+        int pieces = mixed == null ? 0 : (int) Math.min(limit, Math.floor(total / mixed.molPerItem() + 1e-9));
+        if (pieces > 0) {
+            Mixture each = sediment.scaled(mixed.molPerItem() / total);
+            sediment = sediment.scaled(Math.max(0, 1 - pieces * mixed.molPerItem() / total));
+            setChanged();
+            ItemStack stack = new ItemStack(mixed.item().get(), pieces);
+            for (var part : mixed.standard().asMap().entrySet()) {
+                if (Math.abs(each.amountOf(part.getKey()) - part.getValue()) > 0.02 * mixed.molPerItem()) {
+                    stack.set(com.trtr.TRTRComponents.COMPOSITION.get(), Composition.of(each));
+                    break;
+                }
+            }
+            return stack;
         }
         Mixture taken = takeSediment();
         return taken.isEmpty() ? ItemStack.EMPTY : FluidItems.crystals(taken);

@@ -40,7 +40,7 @@
 | 电解八行表、槽压随电流密度与浓度（M4e 修正）、电镀、阳极泥 | ✅ | `Electrolysis`、`CellVoltage`、`CellBlockEntity`，`ElectricGameTests`、`LateChemGameTests` |
 | 电阻炉、电弧炉、石墨电极、电报、白炽灯、弧光灯 | ✅ | `ElectricFurnaceBlockEntity`、`ApplianceBlockEntity` |
 | 电池、电堆的进料口（规格的产线预期连续运转） | ●✅ | `BatteryBlockEntity` 实现 `ItemPort.Device`（投锌）+`LiquidPort`（进液），`DevicePorts` 登记 |
-| 发电机绕组成分、汞污染水体、真空泵、碳丝灯、硒 | ❌ | 014 状态列明未做（绕组不追踪；Se 不在元素表） |
+| 发电机绕组成分、真空泵、碳丝灯、硒 | ❌ | 014 状态列明未做（绕组不追踪；Se 不在元素表） |
 
 ## docs/014 M4d 合成与轻金属（synthesis）
 
@@ -49,7 +49,7 @@
 | 水煤气、变换、洗涤、压缩、合成塔（氢脆）、氨氧化、拜耳、回转窑、铅甑、铝热、钢包、管式炉 | ✅ | `SynGas`…`Thermite` 规则 + 各 BlockEntity，`SynthesisGameTests`、`PipingGameTests` |
 | 氢氟酸、冰晶石、氮肥、碳阳极、合金钢（AlloySteel） | ✅ | `SynthesisRulesTest`、`alloySteelIngotsForgeIntoToolsAndCutters` |
 | 管式炉、氨氧化炉的固体料口 | ●✅ | 两者实现 `ItemPort.Device`（投料舟料、换铂网），`DevicePorts` 登记 |
-| 铝热焊轨世界内效果、湿法钨酸、镍/锰/铬/硅铁冶炼、钼、赤泥溃坝、氨冷器制冷功耗 | ❌ | 014 状态列明未做（铁合金冶炼电弧炉已通：`ElectricGameTests` 铬铁；其余保持未做） |
+| 铝热焊轨世界内效果、湿法钨酸、镍/锰/铬/硅铁冶炼、钼、氨冷器制冷功耗 | ❌ | 014 状态列明未做（铁合金冶炼电弧炉已通：`ElectricGameTests` 铬铁；其余保持未做） |
 
 ## docs/014 M4e 后期化学补缺（latechem）
 
@@ -60,7 +60,7 @@
 | 过氧化氢（缺过氧化钡来路） | ●✅ | 钡链五步（016 的 `barite_reduction`…`barium_peroxide_acid`），接线在 `LateChemModule.init`（电弧炉、窑、管式炉、容器水溶液表） |
 | 液态空气分馏（纯氧、纯氮） | ●✅ | `process.AirSeparation` + `AirLiquefierBlockEntity`（15 kW，氧正面、氮背面沿气路走）。氩不做：元素表没有 Ar |
 | 浮选回收贵金属 | ●✅ | `Dressing.flotation`：游离态 Ag/Au/Pt 按硫化物保留率（92%）进精矿 |
-| 钠在背包里遇水、手持火把引爆氢、居民吸 NO₂、酸雾伤塔边的人 | ❌ | 维持未做：前两条要逐刻扫背包/手持（开销与误伤面大），后两条分别缺居民剂量账与塔口判定；列为后续 |
+| 钠在背包里遇水、手持火把引爆氢、居民吸 NO₂、酸雾伤塔边的人 | ✅ | 后来补上（014「后来补上的危险」）：湿着才翻背包，每秒一次；居民和玩家同一笔迟发的账 |
 
 ## docs/018 机器、动力与物流
 
@@ -129,4 +129,4 @@
 - 走查条目：118（上表合并行按规格条目拆开计）。
 - 原已实现：84。
 - 本轮实现：22（上表标 ● 的行）。
-- 仍未实现：12——炮等铸件（小件）、发电机绕组成分、汞污染水体、真空泵、硒（无元素）、铝热焊轨等 M4d 尾项、钠在背包遇水等四条危险物接线、陶窑坩埚炉迁模型、背篓/牛车/机车/驳船/索道、堆场、风门与出铁口塞、载具实体。原因见各行。
+- 仍未实现：10——炮等铸件（小件）、发电机绕组成分、真空泵、硒（无元素）、铝热焊轨等 M4d 尾项、陶窑坩埚炉迁模型、背篓/牛车/机车/驳船/索道、堆场、风门与出铁口塞、载具实体。原因见各行。

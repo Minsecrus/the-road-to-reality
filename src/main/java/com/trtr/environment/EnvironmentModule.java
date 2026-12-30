@@ -9,6 +9,7 @@ import com.trtr.TRTRBlocks;
 import com.trtr.TRTRItems;
 import com.trtr.TRTRRecipes;
 import com.trtr.chem.EnvironmentSubstances;
+import com.trtr.crafting.KilnRecipes;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.knowledge.Probes;
@@ -17,6 +18,8 @@ import com.trtr.life.SoilEvents;
 import com.trtr.life.Soils;
 import com.trtr.module.Module;
 import com.trtr.power.PowerRecipes;
+import com.trtr.process.KilnRules;
+import com.trtr.process.RedMudRules;
 import com.trtr.process.SoilRules;
 import com.trtr.process.SoilRules.Needs;
 import com.trtr.process.SoilRules.Soil;
@@ -65,6 +68,11 @@ public final class EnvironmentModule {
     /** 硫化钙废渣（路布兰渣）：遇潮放 H2S。制碱模块落地之前的替身，没有配方。 */
     public static final DeferredBlock<Block> SULFIDE_WASTE = withItem("sulfide_waste",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_YELLOW).strength(0.8F).sound(SoundType.GRAVEL)));
+    /** 赤泥：拜耳法溶出器沉下来的碱泥，要筑坝堆存。 */
+    public static final DeferredBlock<RedMudBlock> RED_MUD = withItem("red_mud", () -> new RedMudBlock(BlockBehaviour.Properties.of()
+            .mapColor(MapColor.TERRACOTTA_RED).strength(0.5F).sound(SoundType.MUD).speedFactor(0.5F).randomTicks()));
+    /** 赤泥砖坯：赤泥掺一半黏土，烧出来就是普通的砖。 */
+    public static final DeferredItem<Item> RAW_RED_MUD_BRICK = TRTRItems.ITEMS.registerItem("raw_red_mud_brick", Item::new);
     /** 渣砖：四块炉渣铸成一块。 */
     public static final DeferredBlock<Block> SLAG_BRICKS = withItem("slag_bricks", () -> new Block(stone(MapColor.COLOR_GRAY)));
     /** 铺路料：炉渣掺砾石。 */
@@ -123,6 +131,22 @@ public final class EnvironmentModule {
         });
         com.trtr.dressing.DressingMachineBlockEntity.registerWaterSource((level, pos) ->
                 level.getBlockEntity(pos) instanceof PondBlockEntity pond && !pond.neutralizing());
+
+        // 赤泥：沉降池、滤架里沉下来就是一件一件的；含铁，高炉按成分收；掺黏土烧砖
+        VesselBlockEntity.registerMixedForm(RedMudRules::isRedMud, RED_MUD, RedMudRules.MOL_PER_LAYER, RedMudRules.standard());
+        com.trtr.component.Compositions.registerDefault(stack -> stack.is(RED_MUD.asItem()) ? RedMudRules.standard() : null);
+        KilnRecipes.register(new KilnRecipes.Rule() {
+            @Override
+            public boolean accepts(ItemStack stack) {
+                return stack.is(RAW_RED_MUD_BRICK.get());
+            }
+
+            @Override
+            public ItemStack result(ItemStack stack, double temperatureK) {
+                return KilnRules.ceramicStage(temperatureK) == KilnRules.CeramicStage.RAW ? null
+                        : new ItemStack(net.minecraft.world.item.Items.BRICK, stack.getCount());
+            }
+        });
 
         // 后果：作物减产（熏害、脏水灌溉、土壤 pH 漂移）
         Soils.registerYieldModifier(EnvironmentModule::yieldModifier);

@@ -406,7 +406,7 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 **外观**：每台设备出口朝 `facing`，操作面朝玩家。发生炉、氨氧化炉、回转窑烧着时，钢包盛着液态钢水时，方块状态 `running` 为真，换模型并发光；它不是原版的 `lit`，不会被上面的设备当成火源。合金钢锭按主要的合金元素染色，铝热金属块按主要金属染色，渣壳不染。模型在 `scripts/synthesis_models.py`，贴图由 `scripts/paint_synthesis_machine_textures.py` 画。
 
-没做的：铝热焊钢轨的世界内效果；黑钨矿经钨酸制 WO₃ 的湿法；锰铁、硅铁的冶炼；铬钼钢里的钼（元素表里没有，按含铬钢计）；氨冷器与合成塔的制冷功耗；赤泥堆存与溃坝。铬铁在电弧炉里炼（M4c）；软锰矿在电弧炉里炼不出锰：二氧化锰 808 K 就当气体排走，到不了还原要的 1500 K。合金钢锭进锻炉打成工具，设备接上了液体管道（见末尾“管道化”），碳化硅、过氧化氢、液态空气见 M4e，进度树节点也接上了。
+没做的：铝热焊钢轨的世界内效果；黑钨矿经钨酸制 WO₃ 的湿法；锰铁、硅铁的冶炼；铬钼钢里的钼（元素表里没有，按含铬钢计）；氨冷器与合成塔的制冷功耗。铬铁在电弧炉里炼（M4c）；软锰矿在电弧炉里炼不出锰：二氧化锰 808 K 就当气体排走，到不了还原要的 1500 K。合金钢锭进锻炉打成工具，设备接上了液体管道（见末尾“管道化”），碳化硅、过氧化氢、液态空气见 M4e，进度树节点也接上了。
 
 ## 实现状态
 
@@ -472,7 +472,6 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 没做的：
 
 - 发电机、电动机绕组用什么铜（017 说坩埚铜绕的电机三分之二的电变成热）：现在配方不追踪绕组成分。
-- 汞流失污染水体。（钠遇水、氢与空气的爆鸣见下面 M4e。）
 - 碳丝灯要的真空泵；绝缘材料；陶管埋线。
 - 阳极泥里的硒（元素表里没有 Se）。
 - 客户端渲染：没有电弧。发电机、电动机、水轮机转着时换成运动模糊的贴图（docs/033）。镀过的容器按镀层算耐蚀，镀层被蚀掉以后才轮到壁材（`VesselBlockEntity.coatHolds`）。
@@ -735,6 +734,19 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 受影响的原有断言：`SolutionsTest` 里清水吸收 SO₃ 的数（0.4 → 0.2）、`ChemWorksGameTests` 接触法的产酸下限（> 3 → > 2）、`IntegrationGameTests` 文明等级 7 那一步的下限（> 0.3 → > 0.15），都是淋清水的塔。测试：`LateChemRulesTest.hydrogenExplodesBetweenFourAndSeventyFivePercent`、`sodiumOnWaterIsAnExplosionAndHydrogen`、`nitrogenDioxideHurtsHoursLater`、`sulfurTrioxideWantsStrongAcidOrItGoesUpTheStackAsMist`，游戏测试 `hydrogenAndAirExplodeInAnEnclosedRoom`、`sodiumExplodesOnWater`、`nitrogenDioxideDamageComesHoursLater`、`sulfurTrioxideInWaterIsLostAsAcidMist`。
 
-M4e 没做的：钠在背包里遇水（只管丢出去的和投进容器的）；玩家手持火把引爆氢气（只认方块明火）；居民吸入二氧化氮；酸雾对塔边的人的伤害。新方块是 `deacon_reactor`（现在有 `running` 状态，烧着时炉门透光）和 `air_liquefier`。进度树节点后来接上了（见 docs/030"进度树"条）：迪肯炉出氯点 `acid/chlorine`，铅室、铂网中毒、Solvay、氨循环、漂白各有自己的节点；槽压和危险物本身没有对应节点，不接。
+**后来补上的危险**（last_twelve 的 I 线；前四条受 `trtrGasHazards` 管，汞和赤泥弄脏水受 `trtrPollution` 管，中毒受 `trtrChronicPoison` 管）。每一条都先给看得见的征兆，再伤人。
+
+| 危险 | 规则 | 征兆与对策 |
+|---|---|---|
+| 身上的钠遇水（`HazardEvents.soakPack`） | 每秒一次，只在玩家湿着时才翻背包：水里每秒湿度 3、雨里 1，到 12 一件着，之后每 6 再着一件；伤害 1 + √mol（至多 6），放出 mol ÷ 2 的氢 | 先嘶嘶冒泡 3～11 秒；装进 `oil_jar`（陶罐加植物油，64 件）的不怕水 |
+| 手持明火引爆氢气（`HazardEvents.igniteHydrogen`） | 手里的方块默认状态算小明火（`MineAtmosphere.flame` = 1），或头上点着帽上蜡烛；在爆炸限里站满 4 秒炸 | 氢到 1% 火苗就罩蓝晕；进了爆炸限火苗窜起，有 3 秒收火；矿用安全灯只示警 |
+| 居民与二氧化氮（`SettlerEntity.breatheFumes`） | 和玩家同一笔迟发的账；发作时至少留 2 点生命，当晚起按中毒停工；居民每夜养回 4 点生命，有医馆 10 点 | 头上或工位四周浓度到 0.002 就丢下活往营火跑，散了一分钟后回来；躲开和发作各告诉主人一次；空手右键他也看得到 |
+| 塔边的酸雾（`GasRules.Hazard.ACID_MIST`） | SO₃ 0.0005 mol/格 有征兆，0.002 灼伤，每秒 1 | 连着待满 4 秒才开始掉血；粉尘口罩减半，滤罐面具全挡；居民躲开 |
+| 汞进水（`Pollution.addMercury`、`environment.MercuryTaint`） | 汞槽每 mol 烧碱流失的 0.002 mol 汞记到所在区块和下游，半衰期 12 日；0.2 mol 起、3 mol 满：鱼少到一半，浇的田减产四成；鱼和水带 1～3 档汞（烤、煮、加明矾都去不掉），每档 8 点汞负荷 | 水面银亮的细珠；灌水、吃下去都有话；物品提示写着带汞；中和池投硫磺收汞（`mercury_fixation`，每秒 0.002 mol） |
+| 赤泥坝（`environment.RedMudBlock`、`process.RedMudRules`） | 沉淀里的赤泥每 5 mol 取出一件，正是一层，一块铝土矿剩一件；四层一格，自己往低处摊，层数守恒；土坝每两块深要一格厚，石坝四块深一格；淹过的田成了 pH 9 的泥地 | 坝不够厚先渗泥并喊附近的人，再过三次随机刻（平均三四分钟）才垮；敲后面有泥的方块时先提醒。赤泥能进高炉当铁矿，或掺一半黏土烧砖 |
+
+测试：`EnvironmentGameTests.mercuryInTheWaterReachesTheEaterUntilSulfurTakesItOut`、`redMudSeepsThenBreaksItsDamAndDrownsTheField`；钠、手持明火、居民的二氧化氮并进了 `LateChemGameTests` 原有的三条。酸雾伤人没有单独的测试。
+
+M4e 的新方块是 `deacon_reactor`（现在有 `running` 状态，烧着时炉门透光）和 `air_liquefier`。进度树节点后来接上了（见 docs/030"进度树"条）：迪肯炉出氯点 `acid/chlorine`，铅室、铂网中毒、Solvay、氨循环、漂白各有自己的节点；槽压和危险物本身没有对应节点，不接。
 
 gaps-industry（docs/034）补上的 M4e 旧缺口：碳化硅（电阻炉装砂和焦炭当阿奇逊炉，2500 K 保温 60 秒，`carborundum`）；过氧化氢的钡链（重晶石在电弧炉配炭还原成 BaS → 容器里加纯碱沉 BaCO₃ → 窑 ≥1450 K 成 BaO → 管式炉通氧 Brin 法成 BaO₂ → 投进凉的稀硫酸得 H₂O₂，016 各有反应）；液态空气分馏（`air_liquefier`：机械负载 15 kW，每秒分 2 mol 空气，氧从正面、氮从背面沿气路走；氩不做，元素表没有 Ar）；浮选把游离态银金铂按硫化物保留率带进精矿（`Dressing.flotation`）。另：电池（漏斗投锌、管道进液）、钟罩、硝田、铅银蒸馏罐、氨氧化炉（换网）、管式炉（投料）都接上了漏斗口或液口（`integration.DevicePorts`）。
