@@ -552,7 +552,7 @@ public class DressingGameTests {
         for (int i = 0; i < 4; i++) separator.stepSecond();
         helper.assertTrue(separator.power() == 0 && separator.demandWatts() == MagneticSeparatorBlockEntity.WATTS
                 && separator.output().isEmpty(), "Without current the magnet does nothing (it asks the grid for 500 W)");
-        helper.setBlock(pos.east(), Blocks.REDSTONE_BLOCK);
+        separator.settled(null, 1, 0); // the grid settles it at full supply (the wiring itself: ElectricGameTests)
         separator.stepSecond();
         helper.assertTrue(separator.power() == 1 && separator.output().isEmpty(), "A portion takes two seconds");
         separator.stepSecond();

@@ -100,6 +100,9 @@ public class PipingGameTests {
     private static void step(GameTestHelper helper, BlockPos pos) {
         BlockPos absolute = helper.absolutePos(pos);
         BlockEntity entity = helper.getLevel().getBlockEntity(absolute);
+        for (Direction side : Direction.values()) { // pumps beside it turn at full power, as if on a shaft
+            if (helper.getLevel().getBlockEntity(absolute.relative(side)) instanceof com.trtr.fluid.PumpBlockEntity pump) pump.supplied(1);
+        }
         if (entity instanceof VesselBlockEntity vessel) {
             vessel.stepSecond();
         } else if (entity instanceof FurnaceBlockEntity furnace) {
@@ -343,7 +346,6 @@ public class PipingGameTests {
         reserve.setSolution(Solution.of(8000, FluidSubstances.SODIUM_CHLORIDE, 40));
         helper.setBlock(reservePos.east(), FluidModule.PUMP.get().defaultBlockState()
                 .setValue(com.trtr.fluid.PumpBlock.FACING, Direction.EAST));
-        helper.setBlock(reservePos.east().below(), Blocks.REDSTONE_BLOCK);
         line(helper, FluidModule.WOODEN_TROUGH.get(), new BlockPos(5, 9, 6), new BlockPos(5, 8, 6));
         List<BlockPos> absorber = new java.util.ArrayList<>();
         for (int i = segments - 1; i >= 0; i--) {
@@ -689,7 +691,6 @@ public class PipingGameTests {
         header.setSolution(Solution.water(8000));
         reserve.setSolution(Solution.water(8000));
         helper.setBlock(headerPos.east(), FluidModule.PUMP.get().defaultBlockState().setValue(com.trtr.fluid.PumpBlock.FACING, Direction.WEST));
-        helper.setBlock(headerPos.east().below(), Blocks.REDSTONE_BLOCK);
         line(helper, FluidModule.WOODEN_TROUGH.get(), headerPos.below(), headerPos.below(2), headerPos.below(3), headerPos.below(4));
         line(helper, FluidModule.LEAD_PIPE.get(), firstPos.above(), firstPos.below());
         for (BlockPos pos : vats) {

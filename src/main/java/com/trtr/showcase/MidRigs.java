@@ -140,7 +140,6 @@ final class MidRigs {
             rig.set(5, 0, 1, "float_switch[facing=west]");
             rig.vessel(7, 0, 1, "wooden_bucket", Solution.water(1000));
             rig.set(7, 1, 1, "pump[facing=up]");
-            rig.set(8, 1, 1, "minecraft:lever");
             rig.set(6, 0, 1, "minecraft:stone_bricks");
             rig.set(6, 1, 1, "hand_crank");
             rig.vessel(7, 2, 1, "stoneware_vat", null);

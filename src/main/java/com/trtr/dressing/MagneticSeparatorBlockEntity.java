@@ -22,8 +22,8 @@ import net.neoforged.neoforge.items.IItemHandler;
  * 电磁选机（docs/019 磁选：磁性矿物留 95%，其余留 5%）。只收含磁性矿物的矿料，2 秒一份：
  * 磁性产物成精矿，非磁性产物保持原来的物品（从锡精矿里除铁时，要的正是非磁性那一份）。
  *
- * 电磁铁要电。电气方块还没有实现，所以这里先实现 {@link ElectricNode}（500 W 的用电器），
- * 等电网模块把它接进 NetworkType 后由 {@link #settled} 得到供电比例；在那之前，红石信号当作通电。
+ * 电磁铁是 500 W 的用电器（{@link ElectricNode}）：挨着导线时由电网收编，每秒由 {@link #settled} 得到供电比例。
+ * 红石信号不能代替电；电网不再来结算（导线拆了）就断电。
  */
 public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHandler, ElectricNode {
     public static final double WATTS = 500;
@@ -34,6 +34,9 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
     private ItemStack rest = ItemStack.EMPTY;
     private double progress;
     private double electricRatio;
+    private long settledAt = Long.MIN_VALUE;
+    /** 超过这么久没有结算就算断电。 */
+    private static final int SUPPLY_TIMEOUT_TICKS = 40;
 
     public MagneticSeparatorBlockEntity(BlockPos pos, BlockState state) {
         super(DressingModule.MAGNETIC_SEPARATOR_ENTITY.get(), pos, state);
@@ -63,10 +66,10 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
         return Grains.isMaterial(stack) && Dressing.hasMagnetic(com.trtr.component.Compositions.of(stack));
     }
 
-    /** 可用的励磁比例：电网给的，或红石信号顶替的 1。 */
+    /** 可用的励磁比例，只认电网给的。 */
     public double power() {
-        if (electricRatio > 0) return electricRatio;
-        return level != null && level.hasNeighborSignal(worldPosition) ? 1 : 0;
+        boolean fresh = level != null && settledAt != Long.MIN_VALUE && level.getGameTime() - settledAt <= SUPPLY_TIMEOUT_TICKS;
+        return fresh ? electricRatio : 0;
     }
 
     private ItemStack[] products() {
@@ -153,7 +156,7 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
         rest = ItemStack.EMPTY;
     }
 
-    // —— ElectricNode：等电网模块接入 ——
+    // —— ElectricNode ——
 
     @Override
     public double demandWatts() {
@@ -163,6 +166,7 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
     @Override
     public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
         electricRatio = Math.max(0, Math.min(1, ratio));
+        settledAt = level == null ? Long.MIN_VALUE : level.getGameTime();
     }
 
     // —— IItemHandler：0 进料，1 磁性产物，2 非磁性产物 ——

@@ -98,7 +98,7 @@
 | 破碎六种设备、三档粒度、解离、细粒 8% | 有 | `DressingRulesTest`、`crushersSetTheGrainAndFlotationNeedsReagent` |
 | 球磨机钢球消耗 | 补 | `grinding_balls` |
 | 重选表六种设备、摇床分界 | 有 | `DressingRulesTest` |
-| 磁选：天然磁石、电磁选机 95/5 | 部分→补 | 规则有；电磁选机已由电网收编（`ElectricNetwork.links` 的 adopt，019 状态过时，红石仍可顶替）；磁石没有来源 → 补：磁铁矿转石四块出一块 |
+| 磁选：天然磁石、电磁选机 95/5 | 部分→补 | 规则有；电磁选机已由电网收编（`ElectricNetwork.links` 的 adopt，红石不再顶替）；磁石没有来源 → 补：磁铁矿转石四块出一块 |
 | 浮选 92/6、药剂 | 部分→补 | 有；药剂没有配方 → 松脂 + 烧碱 |
 | 焙烧：堆烧、窑 | 有 | `roastHeapBurnsInTheOpenAndReleasesSulfurDioxide` |
 | 焙烧：堆烧方圆寸草不生 | 部分 | SO₂ 走污染模块的熏害，不直接改地表 |

@@ -45,7 +45,7 @@ public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implem
         return requestedWatts();
     }
 
-    /** 机械网络每秒结算一次。没接任何轴的泵不归网络管（红石信号或别的驱动照旧）。 */
+    /** 机械网络每秒结算一次。没接任何轴的泵没有动力。 */
     @Override
     protected void work(double ratio) {
         var component = networkComponent();
@@ -61,13 +61,10 @@ public class PumpBlockEntity extends com.trtr.power.MechanicalBlockEntity implem
         this.suppliedAt = level == null ? 0 : level.getGameTime();
     }
 
-    /** 当前转速比例 0～1。红石信号视为满速（没有机械网络时的替代驱动）。 */
+    /** 当前转速比例 0～1：只认机械网络给的功率，红石信号带不动泵。 */
     public double activeRatio() {
         if (level == null) {
             return 0;
-        }
-        if (level.hasNeighborSignal(worldPosition)) {
-            return 1;
         }
         boolean fresh = suppliedAt != Long.MIN_VALUE && level.getGameTime() - suppliedAt <= SUPPLY_TIMEOUT_TICKS;
         return fresh && ratio >= STALL_RATIO ? ratio : 0;

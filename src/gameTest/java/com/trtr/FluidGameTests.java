@@ -162,9 +162,13 @@ public class FluidGameTests {
         near(helper, 50, high.volumeMb(), 1e-6, "Below 30% the pump stalls");
         near(helper, 200, pump.requestedWatts(), 1e-9, "200 W for each 8 blocks of head");
         near(helper, 600, PumpBlockEntity.wattsFor(20), 1e-9, "20 blocks of head is three stages");
+        pump.supplied(0);
         helper.setBlock(new BlockPos(3, 2, 2), Blocks.REDSTONE_BLOCK);
         run(low, 2);
-        near(helper, 250, high.volumeMb(), 1e-6, "A redstone signal drives the pump at full speed");
+        near(helper, 50, high.volumeMb(), 1e-6, "A redstone signal is no power");
+        pump.supplied(1);
+        run(low, 2);
+        near(helper, 250, high.volumeMb(), 1e-6, "At full power it moves 100 mB a second");
         near(helper, 1000, low.volumeMb() + high.volumeMb(), 1e-6, "The pump must conserve the liquid");
         run(high, 2);
         near(helper, 250, high.volumeMb(), 1e-6, "A pump only works in the direction it faces");
