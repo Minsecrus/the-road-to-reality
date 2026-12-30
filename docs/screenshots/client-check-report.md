@@ -3,11 +3,11 @@
 - result: **PASSED**
 - client script status: ok
 - launcher exit code: 0
-- hidden desktop: `trtr_hidden_33524_90562344`; launcher desktop `Default`; watchdog checks: 423; violation: none; timed out: False; seconds: 111.1
+- hidden desktop: `trtr_hidden_33312_102463684`; launcher desktop `Default`; watchdog checks: 416; violation: none; timed out: False; seconds: 108.8
 - cursor clip rectangle before `0,0 1536x960`, after `0,0 1536x960`, virtual screen `0,0 1536x960`; processes left: 0
-- window 1280x720, language zh_cn, 1797 ticks, 5285 frames; cursor-mode resets inside the client: 0
-- content: 295 blocks in 1647 distinct appearances, 605 items
-- screenshots on disk: 151
+- window 1280x720, language zh_cn, 1803 ticks, 5304 frames; cursor-mode resets inside the client: 0
+- content: 296 blocks in 1663 distinct appearances, 610 items
+- screenshots on disk: 153
 
 ## Found by the running client
 
@@ -69,14 +69,14 @@ none
 
 ### other (11)
 
-- WARN `net.neoforged.fml.loading.FMLConfig/CORE` x2: Configuration file D:\Projects\trtr\.claude\worktrees\agent-aee94da12d73418e7\run\client-check\config\fml.toml is not correct. Correcting
+- WARN `net.neoforged.fml.loading.FMLConfig/CORE` x2: Configuration file D:\Projects\trtr\.claude\worktrees\agent-a411e45ec1dac4b41\run\client-check\config\fml.toml is not correct. Correcting
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
-- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/D:/Projects/trtr/.claude/worktrees/agent-aee94da12d73418e7/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/assets/.mcassetsroot' uses unexpected schema
-- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/D:/Projects/trtr/.claude/worktrees/agent-aee94da12d73418e7/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/data/.mcassetsroot' uses unexpected schema
+- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/D:/Projects/trtr/.claude/worktrees/agent-a411e45ec1dac4b41/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/assets/.mcassetsroot' uses unexpected schema
+- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/D:/Projects/trtr/.claude/worktrees/agent-a411e45ec1dac4b41/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/data/.mcassetsroot' uses unexpected schema
 - WARN `net.minecraft.client.sounds.SoundEngine/` x2: Missing sound for event: <id>
   - `minecraft:entity.goat.screaming.horn_break`, `minecraft:item.goat_horn.play`
 
@@ -392,7 +392,7 @@ Left to right, back row first: `trtr:hot_blast_stove[facing=west,lit=true]`, `tr
 
 ### ironworks_items_1.png
 
-Row by row: `trtr:coke`, `trtr:coal_tar_pitch`, `trtr:coal_heap`, `trtr:coked_heap`, `trtr:beehive_oven`, `trtr:byproduct_oven`, `trtr:raw_silica_brick`, `trtr:silica_brick`, `trtr:raw_dolomite_brick`, `trtr:dolomite_brick`, `trtr:silica_bricks`, `trtr:dolomite_bricks`, `trtr:spiegeleisen`, `trtr:blast_furnace_slag`, `trtr:blast_furnace_hearth`, `trtr:blast_tuyere`, `trtr:iron_tap_hole`, `trtr:slag_notch`, `trtr:charging_bell`, `trtr:hot_blast_stove`, `trtr:piston_blower`, `trtr:molding_sand`, `trtr:molding_flask`, `trtr:wooden_pattern`, `trtr:sand_mold`, `trtr:cast_iron_pot`, `trtr:fire_grate`, `trtr:gear_blank`, `trtr:mill_roll`, `trtr:rough_cylinder`, `trtr:machine_frame`, `trtr:sand_bed`, `trtr:rabble`, `trtr:sampling_spoon`, `trtr:puddling_furnace`, `trtr:crucible_steel_furnace`, `trtr:acid_converter`, `trtr:basic_converter`, `trtr:open_hearth`, `trtr:angle_iron`, `trtr:i_beam`, `trtr:steel_rail`, `trtr:rolling_mill`, `trtr:safety_valve`, `trtr:pressure_gauge`, `trtr:water_gauge`, `trtr:copper_boiler`, `trtr:iron_boiler`, `trtr:steel_boiler`, `trtr:atmospheric_engine`, `trtr:watt_engine`, `trtr:high_pressure_engine`, `trtr:compound_engine`, `trtr:steam_turbine`, `trtr:turned_bushing`, `trtr:crude_lead_screw`, `trtr:lead_screw`, `trtr:precision_lead_screw`, `trtr:steel_shaft`, `trtr:bored_cylinder`, `trtr:cut_gear`, `trtr:machined_frame`, `trtr:bearing`, `trtr:valve_gear`, `trtr:treadle_lathe`, `trtr:boring_mill`, `trtr:screw_lathe`, `trtr:planer`, `trtr:grinder`
+Row by row: `trtr:coke`, `trtr:coal_tar_pitch`, `trtr:coal_heap`, `trtr:coked_heap`, `trtr:beehive_oven`, `trtr:byproduct_oven`, `trtr:raw_silica_brick`, `trtr:silica_brick`, `trtr:raw_dolomite_brick`, `trtr:dolomite_brick`, `trtr:silica_bricks`, `trtr:dolomite_bricks`, `trtr:spiegeleisen`, `trtr:blast_furnace_slag`, `trtr:blast_furnace_hearth`, `trtr:blast_tuyere`, `trtr:iron_tap_hole`, `trtr:slag_notch`, `trtr:charging_bell`, `trtr:hot_blast_stove`, `trtr:piston_blower`, `trtr:molding_sand`, `trtr:molding_flask`, `trtr:wooden_pattern`, `trtr:sand_mold`, `trtr:cast_iron_pot`, `trtr:fire_grate`, `trtr:gear_blank`, `trtr:mill_roll`, `trtr:rough_cylinder`, `trtr:machine_frame`, `trtr:sand_bed`, `trtr:rabble`, `trtr:sampling_spoon`, `trtr:puddling_furnace`, `trtr:crucible_steel_furnace`, `trtr:acid_converter`, `trtr:basic_converter`, `trtr:open_hearth`, `trtr:angle_iron`, `trtr:i_beam`, `trtr:steel_rail`, `trtr:rolling_mill`, `trtr:safety_valve`, `trtr:pressure_gauge`, `trtr:water_gauge`, `trtr:centrifugal_governor`, `trtr:boiler_feed_pump`, `trtr:washed_coal`, `trtr:coal_refuse`, `trtr:copper_boiler`, `trtr:iron_boiler`, `trtr:steel_boiler`, `trtr:atmospheric_engine`, `trtr:watt_engine`, `trtr:high_pressure_engine`, `trtr:compound_engine`, `trtr:steam_turbine`, `trtr:turned_bushing`, `trtr:crude_lead_screw`, `trtr:lead_screw`, `trtr:precision_lead_screw`, `trtr:steel_shaft`, `trtr:bored_cylinder`, `trtr:cut_gear`, `trtr:machined_frame`, `trtr:bearing`, `trtr:valve_gear`, `trtr:treadle_lathe`, `trtr:boring_mill`, `trtr:screw_lathe`, `trtr:planer`, `trtr:grinder`
 
 ### knowledge_1.png
 
@@ -401,6 +401,14 @@ Left to right, back row first: `trtr:assay_bench[facing=north]`, `trtr:assay_ben
 ### knowledge_items_1.png
 
 Row by row: `trtr:sample_bars`, `trtr:touchstone`, `trtr:blowpipe_kit`, `trtr:flame_test_wire`, `trtr:fire_colour_card`, `trtr:balance`, `trtr:hydrometer`, `trtr:litmus_paper`, `trtr:mercury_thermometer`, `trtr:pyrometer`, `trtr:pyrometric_cone`, `trtr:assay_reagent`, `trtr:assay_slip`, `trtr:notebook`, `trtr:assay_bench`
+
+### latechem_1.png
+
+Left to right, back row first: `trtr:deacon_reactor[facing=north,fitted=true,hot=true]`, `trtr:deacon_reactor[facing=north,fitted=true,hot=false]`, `trtr:deacon_reactor[facing=north,fitted=false,hot=true]`, `trtr:deacon_reactor[facing=north,fitted=false,hot=false]`, `trtr:deacon_reactor[facing=south,fitted=true,hot=true]`, `trtr:deacon_reactor[facing=south,fitted=true,hot=false]`, `trtr:deacon_reactor[facing=south,fitted=false,hot=true]`, `trtr:deacon_reactor[facing=south,fitted=false,hot=false]`, `trtr:deacon_reactor[facing=west,fitted=true,hot=true]`, `trtr:deacon_reactor[facing=west,fitted=true,hot=false]`, `trtr:deacon_reactor[facing=west,fitted=false,hot=true]`, `trtr:deacon_reactor[facing=west,fitted=false,hot=false]`, `trtr:deacon_reactor[facing=east,fitted=true,hot=true]`, `trtr:deacon_reactor[facing=east,fitted=true,hot=false]`, `trtr:deacon_reactor[facing=east,fitted=false,hot=true]`, `trtr:deacon_reactor[facing=east,fitted=false,hot=false]`
+
+### latechem_items_1.png
+
+Row by row: `trtr:deacon_reactor`
 
 ### leadsilver_1.png
 
@@ -628,7 +636,7 @@ trtr:neutralization_pond; trtr:tailings_pond; trtr:quicklime; trtr:filter_cloth
 
 ### screen_tooltips_8.png
 
-trtr:coke; trtr:coal_tar_pitch; trtr:sample_bars; trtr:ventilation_furnace
+trtr:coke; trtr:coal_tar_pitch; trtr:sample_bars; trtr:deacon_reactor
 
 ### screen_trade_1.png
 
