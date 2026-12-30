@@ -28,6 +28,16 @@ import org.slf4j.LoggerFactory;
 public class TrtrEmiPlugin implements EmiPlugin {
     private static final Logger LOGGER = LoggerFactory.getLogger("trtr/compat");
 
+    private static final java.util.Map<ProcessCategory, EmiRecipeCategory> CATEGORIES = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** 打开一个工序类别的页面（隐藏客户端检查用，按类名反射调用）。EMI 还没载入完返回 false。 */
+    public static boolean open(String category) {
+        EmiRecipeCategory known = CATEGORIES.get(ProcessCategory.valueOf(category));
+        if (known == null || dev.emi.emi.api.EmiApi.getRecipeManager().getRecipes(known).isEmpty()) return false;
+        dev.emi.emi.api.EmiApi.displayRecipeCategory(known);
+        return true;
+    }
+
     @Override
     public void register(EmiRegistry registry) {
         Minecraft minecraft = Minecraft.getInstance();
@@ -45,6 +55,7 @@ public class TrtrEmiPlugin implements EmiPlugin {
                     return EntryText.title(category);
                 }
             };
+            CATEGORIES.put(category, emiCategory);
             registry.addCategory(emiCategory);
             for (ItemStack station : Stacks.workstations(category)) {
                 registry.addWorkstation(emiCategory, EmiStack.of(station));

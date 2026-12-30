@@ -103,6 +103,8 @@ public final class WikiDump {
     private static JsonArray slots(List<Slot> slots) {
         JsonArray list = new JsonArray();
         for (Slot slot : slots) {
+            // A liquor is shown in a jar in the game; on a page it would read as if the jar were the thing made.
+            if (slot.options().stream().anyMatch(ref -> ref.solution() != null)) continue;
             JsonArray options = new JsonArray();
             for (ItemStack stack : Stacks.resolve(slot)) {
                 JsonObject option = new JsonObject();

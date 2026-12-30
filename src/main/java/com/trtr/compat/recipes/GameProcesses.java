@@ -501,7 +501,7 @@ public final class GameProcesses {
                     .out(Stacks.slot(hard))
                     .cond("cold_work_blows", Arg.num(limit))
                     .cond("cold_work_crack")
-                    .cond("cold_work_anneal", Arg.temp(KilnRules.ANNEAL_K, "compat.trtr.word.below_red"))
+                    .cond("cold_work_anneal")
                     .build());
         }
         return entries;
@@ -567,8 +567,7 @@ public final class GameProcesses {
                 .out(Stacks.slot(new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), Forging.barsFrom(bloomIron))))
                 .temperature(iron.weldFromK())
                 .cond("forge_consolidate", Arg.num(Forging.strikesToBarGrade(Forging.BLOOM_SLAG_PERCENT)))
-                .cond("forge_weld_heat", Arg.temp(iron.weldFromK()), Arg.temp(iron.weldToK()))
-                .cond("forge_burning", Arg.temp(iron.burnFromK()))
+                .cond("forge_weld_heat", Arg.temp(iron.weldFromK()))
                 .build());
         for (Forging.Product product : Forging.Product.values()) {
             Item stock = product.stock() == Forging.Stock.PLATE ? ForgeModule.IRON_PLATE.get() : ForgeModule.WROUGHT_IRON_BAR.get();

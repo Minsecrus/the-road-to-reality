@@ -15,7 +15,7 @@ repositories {
 dependencies {
     compileOnly("mezz.jei:jei-1.21.1-common-api:${jeiVersion}") { transitive = false }
     compileOnly("mezz.jei:jei-1.21.1-neoforge-api:${jeiVersion}") { transitive = false }
-    if (project.findProperty('trtr.viewerRuntime') == 'true') {
+    if (project.findProperty('trtr.viewerRuntime') in ['true', 'jei']) {
         runtimeOnly("mezz.jei:jei-1.21.1-neoforge:${jeiVersion}") { transitive = false }
         runtimeOnly("net.mezzdev.config:mezz_config-1.21.1-neoforge:${mezzConfigVersion}") { transitive = false }
         runtimeOnly("net.mezzdev.config:mezz_config_gui-1.21.1-neoforge:mc1.21.1-${mezzConfigVersion}") { transitive = false }
