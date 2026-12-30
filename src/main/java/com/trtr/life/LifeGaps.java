@@ -588,8 +588,8 @@ public final class LifeGaps {
             () -> new BedrollBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BROWN).strength(0.3F).sound(SoundType.WOOL)
                     .noOcclusion().pushReaction(PushReaction.DESTROY)));
     /** 盐块：放在圈里，5 格内的牲畜繁殖冷却减半（6000 → 3000 刻）。 */
-    public static final DeferredBlock<Block> SALT_LICK = B.registerSimpleBlock("salt_lick",
-            BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(0.8F).sound(SoundType.CALCITE));
+    public static final DeferredBlock<Block> SALT_LICK = B.register("salt_lick", () -> com.trtr.block.OpenModel.plain(
+            BlockBehaviour.Properties.of().mapColor(MapColor.QUARTZ).strength(0.8F).sound(SoundType.CALCITE).noOcclusion()));
     public static final int SALT_LICK_RANGE = 5;
     public static final int SALTED_BREEDING_COOLDOWN = 3000;
 

@@ -6,6 +6,7 @@ from pathlib import Path
 
 from trtr_gen import block_loot, drops_self, item_model, lang, overlay_states, pool, shaped, shapeless, state_is, surface_model, \
     tag, unlock, write
+from model_kit.fire import Model as Machine, Solid
 from model_kit.world import CUTOUT, FACING_FLAT, block_item, block_model, cuboid, display, facing_state, flame, one_state, plane, ring, \
     round_ring, round_solid, variants
 
@@ -375,42 +376,148 @@ surface_model('tanning_pit_liquor', [2, 8, 2], [14, 8, 14], 'look/liquid', tint=
 surface_model('tanning_pit_hides', [3, 8.2, 3], [13, 8.2, 13], 'look/hides')
 overlay_states('tanning_pit', [({'liquor': 'water|lime|bark|alum'}, 'tanning_pit_liquor'), ({'hides': 'true'}, 'tanning_pit_hides')])
 
-# ---- docs/020 gaps: plain geometry, the looks are left to the artist
-block_model('threshing_floor', [cuboid([0, 0, 0], [16, 2, 16], 'floor')],
-            {'floor': tex('threshing_floor', 'Beaten earth floor, pale and smooth, with a few scattered straws.')})
+# ---- docs/020 gaps. Outlines, properties and collision are those of com.trtr.life.LifeGaps; textures by paint_gaps_early_textures.py.
+def turned(elements):
+    """The same boxes on the other three sides: quarter turns about the middle of the block."""
+    result, following = list(elements), {'north': 'east', 'east': 'south', 'south': 'west', 'west': 'north', 'up': 'up', 'down': 'down'}
+    for _ in range(3):
+        elements = [{**e, 'from': [16 - e['to'][2], e['from'][1], e['from'][0]], 'to': [16 - e['from'][2], e['to'][1], e['to'][0]],
+                     'faces': {following[face]: dict(info) for face, info in e['faces'].items()},
+                     **({'rotation': {**e['rotation'], 'origin': [16 - e['rotation']['origin'][2], e['rotation']['origin'][1], e['rotation']['origin'][0]]}}
+                        if 'rotation' in e else {})} for e in elements]
+        result += elements
+    return result
+
+
+# threshing floor: beaten earth with loose straw on it
+tex('threshing_floor', 'Beaten earth floor, pale and smooth, with fine cracks and a few trodden husks.')
+tex('threshing_floor_side', 'The edge of the floor: pale beaten crust in the top two rows, darker packed earth under it.')
+tex('threshing_floor_straw', 'Loose straws and a few kernels on a transparent background.')
+block_model('threshing_floor', [
+    cuboid([0, 0, 0], [16, 2, 16], {'up': 'floor', 'down': 'side', 'side': 'side'}, uv={'side': [0, 0, 16, 2]}),
+    plane([0, 2.05, 0], [16, 2.05, 16], 'straw', faces=('up',)),
+    *[cuboid([x, 2, z], [x + length, 2.5, z + 0.6], 'stalk', uv={'all': [6, 1, 6 + length, 2]}, rotation=('y', angle, [x, 2, z]))
+      for x, z, length, angle in [(2, 4, 6, 22.5), (9, 6, 5, -22.5), (4, 12, 7, 0), (10, 13, 4, 45)]]],
+    {'floor': 'threshing_floor', 'side': 'threshing_floor_side', 'straw': 'threshing_floor_straw', 'stalk': 'grass_bed'},
+    particle='threshing_floor', render_type=CUTOUT)
 one_state('threshing_floor')
-STAKES = tex('fish_weir', 'Peeled stakes driven side by side, wet and dark at the foot, woven through with withes.').removeprefix('trtr:block/')
-block_model('fish_weir', ring(1, 1, 15, 15, 0, 14, 1, side='stakes', inner='stakes', top='stakes', bottom='stakes'), {'stakes': STAKES},
-            render_type=CUTOUT)
-variants('fish_weir', {f'fish={fish}': ('fish_weir', {}) for fish in range(5)})
-for name, description in [('irrigation_channel', 'Dug earth, damp and dark brown, with roots and pebbles.'),
-                          ('lined_irrigation_channel', 'Smooth off-white tabby lining with a darker waterline.')]:
-    skin = tex(name, description).removeprefix('trtr:block/')
-    trough = [cuboid([0, 0, 0], [16, 3, 16], 'side'), *ring(0, 0, 16, 16, 3, 10, 2, side='side', inner='side', top='side', bottom='side')]
-    block_model(name, trough, {'side': skin})
-    block_model(name + '_wet', trough + [cuboid([2, 3, 2], [14, 8, 14], {'up': 'water'})], {'side': skin, 'water': 'look/water'})
+
+# fish weir: hurdles between stakes; the gap in each side narrows inward, and the catch lies on a raised basket floor
+tex('fish_weir', 'Four peeled stakes side by side, four pixels each, wet and dark at the foot.')
+tex('fish_weir_wattle', 'Withes woven in and out between thin uprights, with gaps (transparent background).')
+tex('fish_weir_fish', 'A small river fish: its side at (0,0)-(6,2), its back at (0,2)-(6,4), the tail at (6,0)-(8,3).')
+
+
+def stake(x, z, height, size, column):
+    return cuboid([x, 0, z], [x + size, height, z + size], 'stake',
+                  uv={'side': [4 * column + 1, 16 - height, 4 * column + 1 + min(2, size), 16], 'end': [4 * column + 1, 0, 4 * column + 3, 2]})
+
+
+HURDLE = [stake(1, 1, 14, 2, 0), stake(5.2, 1.4, 12, 1.4, 1), stake(9.4, 1.4, 12.5, 1.4, 2),
+          plane([3, 1, 2.1], [6, 10, 2.1], 'wattle'), plane([10, 1, 2.1], [13, 10, 2.1], 'wattle'),
+          plane([6, 1, 2.1], [8.2, 9, 2.1], 'wattle', rotation=('y', -45, [6, 0, 2.1])),
+          plane([7.8, 1, 2.1], [10, 9, 2.1], 'wattle', rotation=('y', 45, [10, 0, 2.1])),
+          cuboid([3, 10.6, 1.6], [13, 11.4, 2.6], 'stake', uv={'all': [5, 3, 6, 13]}, turn={'side': 90, 'end': 90})]
+CATCH = [(4, 5, 22.5, 6), (5.5, 9.5, -22.5, 6), (3.5, 7.5, 0, 6.8), (5, 6.5, 45, 8.2)]
+for fish in range(5):
+    catch = []
+    for x, z, angle, y in CATCH[:fish]:
+        spin = ('y', angle, [x + 3, y, z + 1])
+        catch += [cuboid([x, y, z], [x + 6, y + 2, z + 2], 'fish', rotation=spin,
+                         uv={'up': [0, 2, 6, 4], 'down': [0, 1, 6, 2], 'north': [6, 0, 0, 2], 'south': [0, 0, 6, 2], 'side': [0, 0, 1, 2]}),
+                  plane([x + 6, y - 0.2, z + 1], [x + 8, y + 2.6, z + 1], 'fish', uv={'north': [8, 0, 6, 3], 'south': [6, 0, 8, 3]}, rotation=spin)]
+    block_model('fish_weir' + (f'_{fish}' if fish else ''), turned(HURDLE) + [plane([2, 5.9, 2], [14, 5.9, 14], 'wattle')] + catch,
+                {'stake': 'fish_weir', 'wattle': 'fish_weir_wattle', 'fish': 'fish_weir_fish'}, particle='fish_weir', render_type=CUTOUT)
+variants('fish_weir', {f'fish={fish}': ('fish_weir' + (f'_{fish}' if fish else ''), {}) for fish in range(5)})
+
+# channels: a trough with a low sill in the middle of each side, so that the water runs on from one to the next
+for name, outer, inner in [('irrigation_channel', 'Dug earth, damp and dark brown, with roots and pebbles; crumbled at the top.',
+                            'The bed of the channel: smooth wet mud with a few pebbles.'),
+                           ('lined_irrigation_channel', 'Smooth off-white tabby with shell specks and a pressed edge along the top.',
+                            'The lining inside: the same tabby, with a darker waterline and a green tinge below it.')]:
+    tex(name, outer)
+    tex(name + '_inner', inner)
+    bank = [cuboid([0, 3, 0], [5, 10, 2], {'south': 'inner', 'side': 'side', 'end': 'side'}),
+            cuboid([11, 3, 0], [14, 10, 2], {'south': 'inner', 'side': 'side', 'end': 'side'}),
+            cuboid([5, 3, 0], [11, 7, 2], {'south': 'inner', 'side': 'side', 'up': 'inner'})]
+    trough = [cuboid([0, 0, 0], [16, 3, 16], {'up': 'inner' if name == 'irrigation_channel' else 'side', 'down': 'side', 'side': 'side'}), *turned(bank)]
+    if name == 'irrigation_channel':  # clods thrown up on the bank
+        trough += [cuboid(a, b, 'side') for a, b in [([1, 10, 0.3], [3.5, 10.7, 1.8]), ([14.2, 10, 11.5], [15.8, 10.8, 14]), ([12, 10, 14.3], [13.5, 10.5, 15.7])]]
+    skins = {'side': name, 'inner': name + '_inner', 'water': 'look/water'}
+    block_model(name, trough, skins)
+    stream = [cuboid([2, 6, 2], [14, 8, 14], {'up': 'water'}), *turned([cuboid([5, 7, 0], [11, 8, 2], {'up': 'water', 'north': 'water'})])]
+    block_model(name + '_wet', trough + stream, skins)
     variants(name, {f'reach={reach}': (name + ('_wet' if reach else ''), {}) for reach in range(16)})
-WHEEL = tex('spinning_wheel', 'Turned pale wood: a spoked wheel rim, a bench and a spindle; every part of the spinning wheel.').removeprefix('trtr:block/')
-block_model('spinning_wheel', [cuboid([3, 4, 1], [13, 6, 15], 'wood'), cuboid([4, 0, 2], [6, 4, 4], 'wood'), cuboid([10, 0, 2], [12, 4, 4], 'wood'),
-                               cuboid([4, 0, 12], [6, 4, 14], 'wood'), cuboid([10, 0, 12], [12, 4, 14], 'wood'),
-                               cuboid([7.5, 6, 6], [8.5, 15, 15], 'wood'), cuboid([7, 6, 2], [9, 10, 4], 'wood')], {'wood': WHEEL})
+
+# spinning wheel: the great wheel between two uprights on a bench, a driving cord to the spindle in front
+WOOD = 'spinning_wheel'
+tex(WOOD, 'Turned pale wood, fine straight grain with darker lines: bench, legs, rim and spokes of the spinning wheel.')
+wheel = Machine(WOOD)
+wheel.box(5, 3, 1, 11, 4.5, 15.5, WOOD)
+for x in (4.5, 10):
+    for z, angle in ((2, 22.5), (13, -22.5)):
+        wheel.box(x, 0, z, x + 1.5, 4, z + 1.5, WOOD, rot=('x', angle, (x, 4, z + 0.75)))
+for x in (5.25, 9.5):  # uprights of the wheel, head posts of the spindle
+    wheel.box(x, 4.5, 9.75, x + 1.25, 10.5, 11.25, WOOD).box(x, 4.5, 2, x + 1.25, 9, 3.25, WOOD)
+wheel.wheel('x', 9.5, 10.5, 5.2, 7.25, 8.75, WOOD, rim=1, hub=1.1, arm=0.7, n=8)
+wheel.box(4.5, 9.1, 10.1, 11.5, 9.9, 10.9, 'trim:wrought')
+wheel.box(3, 7.8, 2.3, 12, 8.4, 2.9, 'trim:wrought').cyl('x', 8.1, 2.6, 1.3, 3.25, 5, 'hand_loom_cloth').cyl('x', 8.1, 2.6, 0.9, 7.4, 8.6, WOOD)
+wheel.box(7.85, 7.3, 2.6, 8.15, 7.5, 10.2, 'trim:rope', rot=('x', 22.5, (8, 7.4, 2.6)))
+wheel.box(7.85, 9, 2.4, 8.15, 9.2, 8.8, 'trim:rope', rot=('x', -45, (8, 9.1, 2.4)))
+wheel.box(10.75, 4.5, 5, 11.25, 13, 5.5, WOOD).cyl('y', 11, 5.25, 1.6, 9.5, 13.5, 'hand_loom_cloth').cyl('y', 11, 5.25, 1, 13.5, 14.5, 'hand_loom_cloth')
+wheel.write('spinning_wheel')
 facing_state('spinning_wheel')
-block_model('ice_box', [cuboid([1, 0, 1], [15, 11, 15], {'side': 'side', 'end': 'top'})],
-            {'side': tex('ice_box_side', 'Thick planks banded with felt, frost in the seams.'),
-             'top': tex('ice_box_top', 'A plank lid with a rope handle, rimmed with frost.')})
+
+# ice box: a double-walled chest with a felt seal under the lid, a rope handle, and frost creeping out of the joint
+tex('ice_box_side', 'Thick upright planks with a grey felt seal in rows 7-8 and two battens; frost in the seams.')
+tex('ice_box_top', 'A plank lid with two battens, rimmed with frost.')
+tex('ice_box_frost', 'Rime and short icicles hanging from the top edge, three rows deep (transparent background).')
+block_model('ice_box', [
+    cuboid([1.5, 0.5, 1.5], [14.5, 8, 14.5], 'side'), cuboid([2, 8, 2], [14, 9, 14], {'side': 'side'}),
+    *[cuboid([x, 0, z], [x + 2, 8, z + 2], 'side', uv={'side': [4, 8, 6, 16], 'end': [4, 8, 6, 10]}) for x in (1, 13) for z in (1, 13)],
+    cuboid([1, 9, 1], [15, 11, 15], {'up': 'top', 'down': 'top', 'side': 'top'}, uv={'side': [1, 14, 15, 16]}),
+    *turned([plane([1, 6, 0.95], [15, 9, 0.95], 'frost', uv={'all': [1, 0, 15, 3]})]),
+    *[cuboid([x, 11, 7.5], [x + 1, 12, 8.5], 'rope', uv={'all': [12, 12, 13, 13]}) for x in (5, 10)],
+    cuboid([5, 12, 7.5], [11, 12.8, 8.5], 'rope', uv={'all': [12, 12, 16, 13]})],
+    {'side': 'ice_box_side', 'top': 'ice_box_top', 'frost': 'ice_box_frost', 'rope': 'fire/trim'}, render_type=CUTOUT)
 one_state('ice_box')
-block_model('bedroll', [cuboid([0, 0, 0], [16, 3, 16], 'hide')],
-            {'hide': tex('bedroll', 'A brown fur-side-up hide spread flat, one end rolled into a pillow.')})
+
+# bedroll: a hide laid fur up, a second one folded back over it, the head end (north) rolled into a pillow
+tex('bedroll', 'Brown fur, short tufts lying towards the foot end.')
+tex('bedroll_skin', 'The flesh side of the hide: pale tan leather with a stitched seam down the middle.')
+tex('bedroll_ends', 'The end of the rolled hide, eight by eight pixels: a spiral of fur and pale skin.')
+FUR = {'side': [0, 4, 16, 5.5]}
+block_model('bedroll', [
+    cuboid([0.5, 0, 0.5], [15.5, 1.4, 15.7], {'up': 'fur', 'down': 'skin', 'side': 'fur'}, uv=FUR),
+    cuboid([1, 1.4, 7.5], [15, 2.4, 15.5], {'up': 'skin', 'side': 'fur'}, uv=FUR),
+    cuboid([0.8, 1.4, 5.5], [15.2, 2.9, 8], {'up': 'fur', 'side': 'fur'}, uv=FUR),
+    *[cuboid(a, b, {'east': 'ends', 'west': 'ends', 'all': 'fur'}, uv={'east': ends, 'west': ends})
+      for a, b, ends in [([1.5, 1.4, 1], [14.5, 4.4, 4], [1, 1, 7, 7]), ([1.55, 1.9, 0.5], [14.45, 3.9, 4.5], [0, 2, 8, 6])]],
+    *[cuboid([x, 1.3, 0.35], [x + 1, 4.55, 4.65], 'strap', uv={'all': [0, 12, 1, 16]}) for x in (4, 11)]],
+    {'fur': 'bedroll', 'skin': 'bedroll_skin', 'ends': 'bedroll_ends', 'strap': 'fire/trim'}, particle='bedroll')
 variants('bedroll', {f'facing={facing},occupied={occupied}': ('bedroll', turn) for facing, turn in FACING_FLAT.items()
                      for occupied in ['true', 'false']})
-write('assets/trtr/models/block/salt_lick.json', {'parent': 'minecraft:block/cube_all', 'textures': {
-    'all': tex('salt_lick', 'A pressed block of coarse grey-white salt, worn smooth in hollows where animals lick.')}})
+
+# salt lick: a pressed block, its edges gone and tongue-worn hollows in the top and the sides
+tex('salt_lick', 'Coarse grey-white rock salt, pressed: big pale grains, a few rusty mineral specks.')
+tex('salt_lick_worn', 'The same salt licked smooth: soft pale streaks, slightly glassy.')
+lick = Solid(salt={'*': 'salt_lick', 'in': 'salt_lick_worn'}).fill(0, 0, 0, 16, 16, 16, 'salt')
+for n, (low, high) in enumerate([(0, 1), (15, 16)]):
+    for m, (near, far) in enumerate([(0, 1), (15, 16)]):
+        lick.carve(low, 0, near, high, 16, far)  # the upright edges
+    lick.carve(low, 15, 0, high, 16, 16).carve(0, 15, low, 16, 16, high)  # and those of the top
+for cx, cz, radius, depth in [(6, 7, 5.2, 1), (5.5, 6.5, 4, 2), (5, 6, 2.6, 3), (11.5, 12, 3, 1), (12, 12, 1.8, 2)]:
+    for x0, z0, x1, z1 in lick.disc(cx, cz, radius):
+        lick.carve(x0, 16 - depth, z0, x1, 16, z1)
+for c0, r0, c1, r1, depth in [(3, 5, 11, 12, 1), (4, 4, 10, 13, 1), (5, 6, 10, 11, 2)]:  # north, and the same turned to the east and west
+    lick.carve(c0, 16 - r1, 0, c1, 16 - r0, depth).carve(16 - depth, 15 - r1, c0 + 2, 16, 15 - r0, c1 + 2).carve(0, 17 - r1, c0 - 1, depth, 17 - r0, c1 - 1)
+Machine('salt_lick').add(lick).write('salt_lick')
 one_state('salt_lick')
 
 BLOCK_ITEMS = ['threshing_floor', 'fish_weir', 'irrigation_channel', 'lined_irrigation_channel', 'spinning_wheel', 'ice_box',
                'bedroll', 'salt_lick', 'quern', 'bark_box', 'wicker_basket', 'boiling_pit', 'lean_to', 'grass_bed', 'meat_rack', 'clay_pot',
                'brick_oven', 'manure_pen', 'tanning_pit', 'hand_loom', 'oil_press', 'oil_lamp', 'tallow_candle']
-SHOWN = {'quern': display(1.1, 2), 'clay_pot': display(1.3, 2), 'manure_pen': display(1.05, 3), 'oil_lamp': display(1.9, 6),
+SHOWN = {'threshing_floor': display(1, 3.5), 'bedroll': display(1.05, 3), 'quern': display(1.1, 2), 'clay_pot': display(1.3, 2), 'manure_pen': display(1.05, 3), 'oil_lamp': display(1.9, 6),
          'tallow_candle': display(1.6, 3), 'grass_bed': display(1.05, 3), 'bark_box': display(1.1, 1.5), 'boiling_pit': display(1.05, 2.5)}
 for name in BLOCK_ITEMS:
     block_item(name, shown=SHOWN.get(name))
@@ -833,8 +940,9 @@ lang(t)
 # Texture request list (docs/024: models reference textures that are painted separately)
 # ---------------------------------------------------------------------------------------------------------
 rows = ['# Texture requests: life module (docs/020)', '',
-        'The textures painted by `scripts/paint_life_textures.py` for `scripts/generate_x_life_data.py`. The block models use',
-        'more, painted by `scripts/paint_upgrade_world_textures.py` together with their UV regions.',
+        'The textures painted for `scripts/generate_x_life_data.py`: by `scripts/paint_life_textures.py`, the docs/020 gaps (from',
+        '`rice` and `threshing_floor` on) by `scripts/paint_gaps_early_textures.py`, `ochre` by the forge group and `filter_cloth`',
+        'by the power group. The block models use more, painted by `scripts/paint_upgrade_world_textures.py` with their UV regions.',
         'All are 16x16. This file is written by the generator; edit the descriptions there.', '',
         '| Path | Used by | Description |', '|---|---|---|']
 for name, (_, en, description) in ITEMS.items():

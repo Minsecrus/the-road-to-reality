@@ -210,28 +210,6 @@ def resin() -> Image.Image:
     )
 
 
-def ochre() -> Image.Image:
-    return item(
-        ramp((230, 134, 78), (198, 90, 48), (156, 62, 35), (108, 40, 26), o=(246, 178, 82)),
-        "................",
-        "......1112......",
-        "....111o2223....",
-        "...1121223334...",
-        "..1122233o1233..",
-        "..12o23321123344",
-        ".11223321122o34.",
-        ".122332112233344",
-        ".2233o1122333 4.".replace(" ", "4"),
-        ".22333322333o44.",
-        "..3333233 3444..".replace(" ", "3"),
-        "...44333444.....",
-        "......44........",
-        "..12.......122..",
-        "..34...o3..344..",
-        "................",
-    )
-
-
 def withe() -> Image.Image:
     """A split osier rod bent into a loop, its two ends twisted together."""
     img = Image.new("RGBA", (16, 16), CLEAR)
@@ -1317,27 +1295,6 @@ def cloth() -> Image.Image:
     )
 
 
-def filter_cloth() -> Image.Image:
-    """Open weave: 1px threads with real gaps showing dark between them."""
-    shades = ramp((214, 208, 190), (180, 172, 152), (142, 134, 116), h=(62, 56, 48))
-    img = Image.new("RGBA", (16, 16), CLEAR)
-    for y in range(2, 14):
-        for x in range(2, 14):
-            col, row = (x - 2) % 3, (y - 2) % 3
-            if col == 2 and row == 2:
-                key = "h"
-            elif row == 2:
-                key = "2" if (x - 2) // 3 % 2 else "3"
-            elif col == 2:
-                key = "3" if (y - 2) // 3 % 2 else "2"
-            else:
-                key = "1" if (col + row + (x - 2) // 3 + (y - 2) // 3) % 2 else "2"
-            img.putpixel((x, y), shades[key])
-    for x, y in ((3, 1), (6, 1), (9, 1), (12, 1), (4, 14), (7, 14), (10, 14), (13, 14), (1, 4), (1, 7), (1, 10), (14, 3), (14, 6), (14, 9), (14, 12)):
-        img.putpixel((x, y), shades["3"])
-    return outline(img)
-
-
 def raw_fat() -> Image.Image:
     return item(
         ramp((255, 250, 244), (250, 230, 220), (232, 196, 188), (194, 146, 144), r=(214, 112, 108)),
@@ -1705,7 +1662,6 @@ def build_items() -> dict[str, Image.Image]:
         "horn": horn(),
         "bark": bark(),
         "resin": resin(),
-        "ochre": ochre(),
         "withe": withe(),
         "charcoal_powder": charcoal_powder(),
         "pitch_glue": pitch_glue(),
@@ -1767,7 +1723,6 @@ def build_items() -> dict[str, Image.Image]:
         "spindle": spindle(),
         "thread": thread(),
         "cloth": cloth(),
-        "filter_cloth": filter_cloth(),
         "raw_fat": raw_fat(),
         "tallow": tallow(),
         "plant_oil": plant_oil(),
@@ -1793,7 +1748,11 @@ def build_crops() -> dict[str, Image.Image]:
 
 
 def requested() -> set[str]:
-    return set(re.findall(r"textures/((?:item|block)/\w+)\.png", REQUESTS.read_text(encoding="utf-8")))
+    """What life.md asks of this script: ochre and filter_cloth belong to the forge and power groups (painting them here
+    too made the result depend on which script ran last), the docs/020 gaps to paint_gaps_early_textures.py."""
+    from paint_gaps_early_textures import painted_names
+    listed = set(re.findall(r"textures/((?:item|block)/\w+)\.png", REQUESTS.read_text(encoding="utf-8")))
+    return listed - {"item/ochre", "item/filter_cloth"} - painted_names()
 
 
 def main() -> None:

@@ -218,7 +218,7 @@ pwsh scripts/run_client_check.ps1            # 约 80 秒，默认超时 600 秒
 ### 看过的东西
 
 - 敞口容器的液面：清水蓝、卤水青灰、酸黄绿、碱褐，两档高度；空容器没有液面（`fluid_3.png`、`fluid_5.png`）。
-- 鞣池的四种液和泡着的皮（`life_7.png`）；陶釜的水、料、蒸屉；粪槽、池、坑、床、锅的三档。
+- 鞣池的四种液和泡着的皮（`life_9.png`）；陶釜的水、料、蒸屉；粪槽、池、坑、床、锅的三档。
 - 导线和母线只朝连着的面伸臂（`electric_7.png`）；管道按连接拼（`fluid_7.png`）。
 - 转动件 `running=true` 的糊模型与静止模型并排（`power_1.png`、`power_3.png`）。
 - 物品表里碎矿、精矿、炉渣、粗铜等按“平常的颜色”显示（创造栏里的样品没有成分）；有成分的在游戏里按成分染色（`core_items_1.png`）。
@@ -269,7 +269,8 @@ pwsh scripts/run_client_check.ps1            # 约 80 秒，默认超时 600 秒
 | `core_1.png`、`core_items_1.png` | 风箱、炭堆、坩埚炉；核心物品（碎矿、精矿、炉渣、粗铜已接染色） |
 | `bloomery_1.png`、`forge_1.png`、`lime_1.png` | 块炼炉的门、出渣口、风口；锻炉与砧；退火炉、玻璃炉、石灰窑 |
 | `leadsilver_1.png`、`leadsilver_2.png` | 灰吹炉有无灰皿、点火、闪光；铅锅的冷料与熔铅；风化床三档 |
-| `life_1.png`、`life_7.png` | 作物、砖烤炉、煮坑；鞣池的液与皮 |
+| `life_1.png`、`life_9.png` | 作物、皮褥、煮坑；芝麻、甜菜、纺车四个朝向、鞣池的液与皮 |
+| `life_items_2.png`、`lime_items_1.png` | 034 补缺的物品与方块图标：新作物、织物、食物、犁镰、防护、鱼梁、水渠、冰窖、盐块；石灰与玻璃、刷白的墙 |
 | `environment_1.png` | 中和池、尾矿池三档 |
 | `fluid_3.png`、`fluid_5.png`、`fluid_7.png` | 结晶池、陶罐、蒸发锅的液位与颜色；滤布架有无滤布（脚下没有方形暗影）；气管按连接拼 |
 | `power_1.png`、`power_2.png`、`power_3.png` | 畜力绞盘、凸轮轴、链泵、离合器、飞轮、齿轮箱、手摇曲柄的静止与运转 |
