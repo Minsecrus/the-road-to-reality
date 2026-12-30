@@ -513,6 +513,9 @@ public class FluidGameTests {
         BlockState state = helper.getBlockState(sensorPos);
         helper.assertTrue(sensor.read(level, helper.absolutePos(sensorPos), state) == 15, "A full holder reads 15 on the pressure switch");
         helper.assertTrue(SensorBlock.pressureSignal(0.5) == 8 && SensorBlock.pressureSignal(0) == 0, "Pressure maps linearly to signal");
+        helper.setBlock(sensorPos, state.setValue(SensorBlock.POWER, 15));
+        holder.stepSecond();
+        near(helper, 40, holder.gas().totalMoles(), 1e-9, "The switch does not open the holder it measures");
 
         FakePlayer player = player(helper);
         use(helper, player, ItemStack.EMPTY, first);
