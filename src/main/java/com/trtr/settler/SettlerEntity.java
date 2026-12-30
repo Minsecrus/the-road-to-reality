@@ -451,6 +451,11 @@ public class SettlerEntity extends PathfinderMob {
             unassign();
             return null;
         }
+        // 工棚（docs/021 设施表）：下雨时露天的工位歇工；设备上方有顶（canSeeSky 为假）照常干。
+        if (server.isRaining() && server.canSeeSky(workstation.above())
+                && server.getBiome(workstation).value().getPrecipitationAt(workstation) == net.minecraft.world.level.biome.Biome.Precipitation.RAIN) {
+            return null;
+        }
         return profession.plan(this, server, workstation);
     }
 

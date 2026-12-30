@@ -39,12 +39,28 @@ public class BlueprintItem extends Item {
                 Codec.BOOL.fieldOf("complete").forGetter(Wall::complete)).apply(instance, Wall::new));
         public static final StreamCodec<ByteBuf, Wall> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
 
-        /** 墙占的格子，自下而上一层层排好（砌墙的顺序）。 */
+        /** 墙占的格子，自下而上一层层排好（砌墙的顺序）。两角不在一条线上就是围圈：砌矩形的四面墙。 */
         public List<BlockPos> cells() {
             List<BlockPos> cells = new ArrayList<>();
             if (!complete) return cells;
             int dx = Integer.signum(to.getX() - from.getX());
             int dz = Integer.signum(to.getZ() - from.getZ());
+            if (dx != 0 && dz != 0) {
+                // 围圈（docs/021"石匠只砌直的料石墙"已放宽）：沿矩形周边一圈，自下而上。
+                int x0 = Math.min(from.getX(), to.getX()), x1 = Math.max(from.getX(), to.getX());
+                int z0 = Math.min(from.getZ(), to.getZ()), z1 = Math.max(from.getZ(), to.getZ());
+                for (int y = 0; y < height; y++) {
+                    for (int x = x0; x <= x1; x++) {
+                        cells.add(new BlockPos(x, from.getY() + y, z0));
+                        if (z1 != z0) cells.add(new BlockPos(x, from.getY() + y, z1));
+                    }
+                    for (int z = z0 + 1; z < z1; z++) {
+                        cells.add(new BlockPos(x0, from.getY() + y, z));
+                        if (x1 != x0) cells.add(new BlockPos(x1, from.getY() + y, z));
+                    }
+                }
+                return cells;
+            }
             int length = Math.max(Math.abs(to.getX() - from.getX()), Math.abs(to.getZ() - from.getZ())) + 1;
             for (int y = 0; y < height; y++) {
                 for (int i = 0; i < length; i++) {
@@ -66,10 +82,10 @@ public class BlueprintItem extends Item {
         return stack;
     }
 
-    /** 两端能不能连成一道墙：同高、同一条线、不超长。 */
+    /** 两端能不能连成图样：同高、不超长。同一条线是直墙；两角斜对是围圈（矩形的四面墙）。 */
     public static boolean straight(BlockPos from, BlockPos to) {
-        return from.getY() == to.getY() && (from.getX() == to.getX() || from.getZ() == to.getZ())
-                && from.distManhattan(to) < MAX_LENGTH;
+        return from.getY() == to.getY() && Math.abs(to.getX() - from.getX()) < MAX_LENGTH
+                && Math.abs(to.getZ() - from.getZ()) < MAX_LENGTH;
     }
 
     @Override

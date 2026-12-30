@@ -25,13 +25,16 @@ import net.minecraft.world.phys.AABB;
  * <li><b>剪毛</b>：长好毛的羊剪下来——不要剪刀，一只羊一份羊毛，和它身上的颜色一样。</li>
  * <li><b>喂养</b>：栏里的成年牲畜不到 {@value #HERD} 头时，从仓库取它们吃的东西，两头两头地喂到发情，让它们自己繁殖；
  * 到了数就不再喂，免得把粮仓喂空。</li>
+ * <li><b>挤奶</b>：栏里有成年奶牛时，每天从仓库取一只空桶挤一桶奶交回去。</li>
  * </ul>
- * 挤奶要桶，奶也没有别的用处，没做。"带徒弟"的凭据：主人背包里有过粪肥或羊毛。
+ * "带徒弟"的凭据：主人背包里有过粪肥或羊毛。
  */
 public final class HerderJob extends Profession {
     public static final int HERD = 8;
     private static final String FED = "fed";
+    private static final String MILKED = "milked";
     private static final Predicate<ItemStack> FODDER = stack -> stack.is(Items.WHEAT);
+    private static final Predicate<ItemStack> PAIL = stack -> stack.is(Items.BUCKET);
 
     HerderJob() {
         super("herder", 1);
@@ -63,6 +66,25 @@ public final class HerderJob extends Profession {
                             net.minecraft.resources.ResourceLocation.withDefaultNamespace(sheep.getColor().getName() + "_wool"));
                     worker.carry(new ItemStack(wool == Items.AIR ? Blocks.WHITE_WOOL.asItem() : wool));
                 });
+            }
+        }
+        // 挤奶（docs/021 职业表）：栏里有成年奶牛、身上带着空桶（仓库里取的原版桶或木桶），一天一桶，交回仓库。
+        long milkDay = Settlements.day(level);
+        if (worker.jobData().getLong(MILKED) != milkDay + 1) {
+            var cow = herd.stream().filter(animal -> animal instanceof net.minecraft.world.entity.animal.Cow && !animal.isBaby())
+                    .findFirst().orElse(null);
+            if (cow != null) {
+                if (worker.carried(PAIL) < 1) {
+                    Task pail = fetch(worker, level, PAIL, 1);
+                    if (pail != null) return pail;
+                } else {
+                    return new Task(cow.blockPosition(), 20, () -> {
+                        ItemStack pail = worker.takeCarried(PAIL);
+                        if (pail.isEmpty()) return;
+                        worker.carry(new ItemStack(Items.MILK_BUCKET));
+                        worker.jobData().putLong(MILKED, milkDay + 1);
+                    });
+                }
             }
         }
         if (worker.carried(FODDER.negate()) > 0) {

@@ -143,14 +143,14 @@ public class CarterJob extends Profession {
         if (end == null) return caravan(worker, level, station);
         int sail = RoadRules.boatTicks(Math.sqrt(station.distSqr(end)));
         if (worker.carriedCount() > 0) {
-            // Loaded: to the far end. The boatman waits out the crossing where he stands, then he and the cargo are there.
-            return boat ? new Task(worker.blockPosition(), sail, () -> {
+            // 船工先真的走到码头旗再开船（docs/021"船工不寻路"已补）：Task 的位置是旗，WorkGoal 会带他走过去。
+            return boat ? new Task(station, sail, () -> {
                 arrive(worker, end);
                 unload(worker, level, end);
             }) : new Task(end, 20, () -> unload(worker, level, end));
         }
         if (boat && worker.blockPosition().distSqr(end) < worker.blockPosition().distSqr(station)) {
-            return new Task(worker.blockPosition(), sail, () -> arrive(worker, station)); // the empty boat comes back
+            return new Task(end, sail, () -> arrive(worker, station)); // the empty boat comes back from the far dock
         }
         if (!anything(containers(level, station))) return null;
         return new Task(station, 20, () -> load(worker, level, station, stack -> true));

@@ -102,7 +102,7 @@ public class SettlerGrowthGameTests {
         helper.runAfterDelay(10, () -> {
             civ(helper, 2); // the level is server-wide: other tests have run and reset it in the meantime
             Facilities.Survey lit = Facilities.survey(level, settlement);
-            helper.assertTrue(lit.litBeds() == 1 && lit.wallBlocks() == Facilities.WALL_PER_BED && lit.safe(), "Lit and fenced: " + lit);
+            helper.assertTrue(lit.litBeds() == 1 && lit.enclosedBeds() == 1 && lit.safe(), "Lit and fenced: " + lit);
             Settlements.dailyUpdate(level, settlement);
             helper.assertTrue(settler.satisfaction() == 65, "Safe at night: " + settler.satisfaction());
             civ(helper, 1);

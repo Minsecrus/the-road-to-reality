@@ -161,8 +161,23 @@ public final class MinerJob extends Profession {
                     : RockDamage.actionsToBreak(RockBreak.damageAt(level, face), RockDamage.HAMMER_STRIKE, hardness);
             return new Task(face, Math.max(20, Math.min(1200, strikes * 10)), () -> dig(worker, level, face));
         }
+        // 这条巷道掘完了：巷道尽头 CHAIN_REACH 格内还有一面矿旗就接着掘它（docs/021"矿工只会一条直巷"已放宽：
+        // 可以拐弯、可以接力）。换旗要同样的授权判定，由指派时已经做过——这里只认同一聚落登记过的工位。
+        BlockPos endOfDrive = station.relative(heading, LENGTH);
+        Settlement settlement = worker.settlement();
+        if (settlement != null) {
+            BlockPos next = Work.nearest(level, endOfDrive, CHAIN_REACH, CHAIN_REACH,
+                    station, (pos, state) -> state.is(SettlerModule.MINE_FLAG.get()) && !pos.equals(station));
+            if (next != null) {
+                worker.assign(this, next);
+                return plan(worker, level, next);
+            }
+        }
         return finish(worker, level);
     }
+
+    /** 掘完一条巷道后，去尽头这么多格内找下一面矿旗。 */
+    public static final int CHAIN_REACH = 4;
 
     @Nullable
     private Task finish(SettlerEntity worker, ServerLevel level) {
