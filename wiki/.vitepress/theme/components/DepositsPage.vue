@@ -2,12 +2,14 @@
 import { data } from '../deposits.data.js'
 import ItemImage from './ItemImage.vue'
 const { deposits, items } = data
+// a deposit named like its only ore is named once, by the ore
+const same = (d) => d.zones.length === 1 && d.zones[0].items.some((ore) => items[ore].name === d.name)
 </script>
 
 <template>
   <div class="deposits">
-    <article v-for="d in deposits" :id="d.id" :key="d.id" class="deposit">
-      <h2>{{ d.name }}</h2>
+    <article v-for="d in deposits" :id="d.id" :key="d.id" class="deposit" :class="{ single: same(d) }">
+      <h2 v-if="!same(d)">{{ d.name }}</h2>
       <ol class="zones">
         <li v-for="(z, n) in d.zones" :key="n">
           <a v-for="ore in z.items" :key="ore" :href="items[ore].page ? `/item/${items[ore].slug}` : null"><ItemImage :item="items[ore]" :size="40" />{{ items[ore].name }}</a>

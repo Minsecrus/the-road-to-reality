@@ -18,6 +18,11 @@ const made = computed(() => {
   }
   return [...kinds.values()]
 })
+// '陶窑：烧成、焙烧、退火' on the page of the kiln is '烧成、焙烧、退火'
+const titleOf = (title) => (title === v.value.name ? '用它做' : title.replace(`${v.value.name}：`, ''))
+// a deposit called like the ore itself is not named again: its facts stand here
+const own = computed(() => v.value.found.filter((d) => d.name === v.value.name))
+const others = computed(() => v.value.found.filter((d) => d.name !== v.value.name))
 const gained = computed(() => v.value.hand || v.value.drops.length || v.value.trade != null || v.value.found.length || v.value.signs.length)
 </script>
 
@@ -50,14 +55,15 @@ const gained = computed(() => v.value.hand || v.value.drops.length || v.value.tr
       <p v-if="v.drops.length">挖<template v-for="(d, n) in v.drops" :key="d"><template v-if="n">、</template><a :href="`/item/${items[d].slug}`">{{ items[d].name }}</a></template></p>
       <p v-if="v.trade != null">文明到 {{ v.trade }} 级，行商会带来</p>
       <p v-if="v.signs.length">长在矿上面，底下是<template v-for="(d, n) in v.signs" :key="d.id"><template v-if="n">、</template><a :href="`/deposits#${d.id}`">{{ d.name }}</a></template></p>
-      <div v-if="v.found.length" class="grid small">
-        <ItemCard v-for="d in v.found" :key="d.id" :item="items[d.icon]" :name="d.name" :note="d.facts[0][1]" :href="`/deposits#${d.id}`" />
+      <dl v-for="d in own" :key="d.id"><template v-for="[what, value] in d.facts" :key="what"><dt>{{ what }}</dt><dd>{{ value }}</dd></template></dl>
+      <div v-if="others.length" class="grid small">
+        <ItemCard v-for="d in others" :key="d.id" :item="items[d.icon]" :name="d.name" :note="d.facts[0][1]" :href="`/deposits#${d.id}`" />
       </div>
     </section>
 
     <section v-for="d in v.does" :key="d.key">
-      <h2>{{ d.title === v.name ? '用它做' : d.title }}</h2>
-      <div class="steps"><StepView v-for="s in d.steps.slice(0, 24)" :key="s.n" :step="s" :items="items" /></div>
+      <h2>{{ titleOf(d.title) }}</h2>
+      <div class="steps"><StepView v-for="s in d.steps.slice(0, 24)" :key="s.n" :step="s" :items="items" :here="v.name" /></div>
     </section>
 
     <section v-if="v.uses.length">

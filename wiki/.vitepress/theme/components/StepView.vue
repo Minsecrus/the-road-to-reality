@@ -1,6 +1,7 @@
 <script setup>
 import SlotView from './SlotView.vue'
-defineProps({ step: { type: Object, required: true }, items: { type: Object, required: true }, self: { type: String, default: null } })
+defineProps({ step: { type: Object, required: true }, items: { type: Object, required: true }, self: { type: String, default: null }, here: { type: String, default: null } })
+const lines = (step, here) => step.lines.filter((line) => line !== here).map((line) => (here && line.startsWith(here) ? line.slice(here.length) : line))
 const others = (slots, self) => slots.filter((s) => !s.items.includes(self))
 </script>
 
@@ -13,6 +14,6 @@ const others = (slots, self) => slots.filter((s) => !s.items.includes(self))
         <SlotView v-for="(s, n) in others(step.out, self)" :key="`o${n}`" :ids="s.items" :items="items" :count="s.count" />
       </template>
     </div>
-    <ul v-if="step.lines.length"><li v-for="line in step.lines" :key="line">{{ line }}</li></ul>
+    <ul v-if="lines(step, here).length"><li v-for="line in lines(step, here)" :key="line">{{ line }}</li></ul>
   </div>
 </template>

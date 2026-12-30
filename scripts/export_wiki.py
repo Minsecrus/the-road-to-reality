@@ -70,9 +70,9 @@ def text(part: dict) -> str:
 def tidy(line: str) -> str:
     """Game text joins colour words and numbers with spaces; on a page that reads badly."""
     line = re.sub(r'不发光（(\d+) K）', r'\1 K', line)
-    line = re.sub(r'(?<=[\u4e00-\u9fff）：，]) +(?=[\u4e00-\u9fff（])|(?<=）) +|(?<=K) +(?=[\u4e00-\u9fff])', '', line)
-    line = re.sub(r'(\d+) K到(\d+) K之间发生', r'\1～\2 K', line)
-    return re.sub(r'^发生地：', '', line.replace('以上发生', '以上').replace('以下发生', '以下').replace('之间发生', ''))
+    line = re.sub(r'(?<=[\u4e00-\u9fff）：，]) +(?=[\u4e00-\u9fff（])|(?<=）) +', '', line)
+    line = re.sub(r'(\d+) K到 ?(\d+) K(?:之间发生)?', r'\1～\2 K', line)
+    return re.sub(r'^(?:发生地|设备)：', '', line.replace('以上发生', '以上').replace('以下发生', '以下').replace('之间发生', ''))
 
 
 def ident(name: str) -> str:
@@ -294,6 +294,13 @@ def rock_name(rock: str) -> str:
     return HOSTS.get(rock) or WORDS.get(f'block.trtr.{rock}') or WORDS.get(f'block.minecraft.{rock}') or rock
 
 
+def main_ore(value: dict, seen: list) -> str:
+    """The ore that tells this deposit from the others: the heaviest one of the richest zone, not iron cap or pyrite."""
+    plain = {'trtr:gossan', 'trtr:pyrite_ore', 'trtr:rock_salt', 'trtr:kaolin'}
+    ores = [ore for zone in value['zones'] for ore in zone['ores'] if ident(ore['block']) not in plain]
+    return ident(max(ores, key=lambda ore: ore.get('weight', 1))['block']) if ores else seen[0]
+
+
 def deposits() -> list:
     listed = []
     for file in sorted((DATA / 'trtr/deposit').glob('*.json')):
@@ -328,12 +335,12 @@ def deposits() -> list:
             zones.append({'items': ores, 'depth': '' if len(value['zones']) == 1 else f'{zone["from"]}～{zone["to"]} 格' if 'to' in zone else f'{zone["from"]} 格以下'})
         signs = []
         for kind, sign in value.get('indicators', {}).items():
-            signs.append({'item': ident(sign['block']), 'near': f'{sign["radius"]} 格以内'})
+            signs.append({'item': ident(sign['block']), 'near': f'{sign["radius"]} 格以内' if sign['radius'] else '正上方'})
         beside = [ident(extra['block']) for extra in value.get('accessories', [])]
         placer = value.get('placer')
         listed.append({'id': file.stem, 'name': DEPOSITS[file.stem], 'facts': facts, 'zones': zones, 'signs': signs, 'beside': beside,
                        'river': f'下游 {placer["range"]} 格内的河沙能淘出{MINERALS[placer["mineral"]]}' if placer else '',
-                       'icon': seen[-1], 'ores': list(dict.fromkeys(seen + beside))})
+                       'icon': next((sign['item'] for sign in signs if sign['item'].endswith('_float')), None) or main_ore(value, seen), 'ores': list(dict.fromkeys(seen + beside))})
     return listed
 
 
@@ -513,6 +520,13 @@ def main() -> None:
         lines = [line for cond, line in by_reaction.get(key, []) if cond not in ('reaction_id', 'reaction_equation') and line]
         reactions.append({'id': key, 'name': name or '', 'equation': equation, 'lines': lines})
         names[key] = equation
+
+    # what happens in one place stands together, the places most used first
+    place = lambda reaction: reaction['lines'][-1].split('、')[0] if reaction['lines'] else ''
+    often = defaultdict(int)
+    for reaction in reactions:
+        often[place(reaction)] += 1
+    reactions.sort(key=lambda reaction: (-often[place(reaction)], place(reaction), reaction['id']))
 
     shown = set(pages) | {item for recipe in recipes.values() for row in recipe.get('grid', []) for cell in row for item in cell[:24]} \
         | {item for recipe in recipes.values() for item in recipe.get('cook', [])} | {recipe['out'] for recipe in recipes.values()} \

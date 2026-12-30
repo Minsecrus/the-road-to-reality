@@ -30,7 +30,8 @@
 
 *, ::before, ::after { box-sizing: border-box; }
 html { scroll-padding-top: calc(var(--bar) + 16px); -webkit-text-size-adjust: 100%; }
-html.still { overflow: hidden; scrollbar-gutter: stable; }
+html { scrollbar-gutter: stable; }
+html.still { overflow: hidden; }
 body {
   margin: 0;
   background: var(--paper);
@@ -110,6 +111,7 @@ a.slot:hover { background: var(--face-over); }
 .how { font-size: 14px; color: var(--soft); }
 .how:empty { display: none; }
 .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.recipe:not(.guide .recipe) { width: fit-content; min-width: 0; }
 .arrow { width: 24px; height: 12px; flex: none; color: var(--soft); }
 .step ul { font-size: 14px; line-height: 1.6; }
 .flow + ul { margin-top: 14px; }
@@ -126,6 +128,7 @@ a.slot:hover { background: var(--face-over); }
 .deposit h2 { margin-bottom: 14px; }
 .zones li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 6px 0; }
 .zones a { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.single .zones a:first-child { font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
 .zones .depth { margin-left: auto; font-size: 14px; color: var(--soft); }
 dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; margin-top: 12px; font-size: 15px; }
 dt { color: var(--soft); }
