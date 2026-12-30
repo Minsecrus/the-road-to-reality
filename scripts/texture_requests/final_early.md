@@ -15,3 +15,8 @@ All are 16x16.
 | `assets/trtr/textures/item/ember_pot.png` | item `ember_pot` | The fired pottery jar (as `jar`) with a clay lid, a red glow showing through a crack under the lid |
 | `assets/trtr/textures/item/compost.png` | item `compost` | A small heap of crumbly dark brown humus with flecks of straw |
 | `assets/trtr/textures/item/wooden_clogs.png` | item `wooden_clogs` | A pair of carved wooden shoes, pale wood, a cord strap over each |
+| `assets/trtr/textures/item/magnesium_hydroxide.png` | item `magnesium_hydroxide` | A small heap of soft, bright white paste-like powder, slightly damp-looking |
+| `assets/trtr/textures/item/magnesia.png` | item `magnesia` | A heap of fine off-white granules with a faint brownish cast, harder-looking than lime |
+| `assets/trtr/textures/item/raw_magnesia_brick.png` | item `raw_magnesia_brick` | An unfired brick of grey-white magnesia, matte, slightly crumbly edges (like `raw_dolomite_brick`) |
+| `assets/trtr/textures/item/magnesia_brick.png` | item `magnesia_brick` | A fired brick, dense, buff to light chocolate-brown, sharper edges than the raw one |
+| `assets/trtr/textures/block/magnesia_bricks.png` | block `magnesia_bricks` | Brickwork of dense buff-brown magnesia bricks with thin dark joints, like `dolomite_bricks` but browner |

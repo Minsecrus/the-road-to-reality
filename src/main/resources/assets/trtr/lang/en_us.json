@@ -2986,5 +2986,15 @@
   "tooltip.trtr.ember_pot": "Take embers from a lit campfire; they light another within two days. Eight uses",
   "tooltip.trtr.compost": "Taken from a full composter with an empty hand. On farmland it feeds like manure",
   "tooltip.trtr.wooden_clogs": "Wooden soles: hot slag and quicklime underfoot do no harm, though they wear out before thick boots",
-  "block.trtr.firewood_pile": "Armful of Firewood"
+  "block.trtr.firewood_pile": "Armful of Firewood",
+  "item.trtr.magnesium_hydroxide": "Magnesium Hydroxide",
+  "item.trtr.magnesia": "Magnesia",
+  "item.trtr.raw_magnesia_brick": "Raw Magnesia Brick",
+  "item.trtr.magnesia_brick": "Magnesia Brick",
+  "block.trtr.magnesia_bricks": "Magnesia Bricks",
+  "substance.trtr.magnesium_hydroxide": "Magnesium hydroxide",
+  "tooltip.trtr.magnesium_hydroxide": "Slaked lime added to the bittern left from sea water settles it out; scrape it from the vessel. Fire it into magnesia",
+  "tooltip.trtr.magnesia": "Three with a clay ball make raw magnesia bricks",
+  "tooltip.trtr.raw_magnesia_brick": "Fire at 1700 K into magnesia brick",
+  "tooltip.trtr.magnesia_bricks": "A basic lining good to 2100 K, like dolomite brick; acid slag eats it"
 }

@@ -2986,5 +2986,15 @@
   "tooltip.trtr.ember_pot": "对着燃着的篝火取火种，两天之内能点着别的篝火；能用八次",
   "tooltip.trtr.compost": "堆肥桶满了空手掏出来的。施在耕地上补氮磷钾，和粪肥一样",
   "tooltip.trtr.wooden_clogs": "木底的鞋：踩热渣、生石灰不受伤，没有厚底靴耐穿",
-  "block.trtr.firewood_pile": "一抱木柴"
+  "block.trtr.firewood_pile": "一抱木柴",
+  "item.trtr.magnesium_hydroxide": "氢氧化镁",
+  "item.trtr.magnesia": "镁砂",
+  "item.trtr.raw_magnesia_brick": "镁砖坯",
+  "item.trtr.magnesia_brick": "镁砖",
+  "block.trtr.magnesia_bricks": "镁砖块",
+  "substance.trtr.magnesium_hydroxide": "氢氧化镁",
+  "tooltip.trtr.magnesium_hydroxide": "海水晒剩的苦卤加熟石灰，沉在槽底，空手刮出。入窑烧成镁砂",
+  "tooltip.trtr.magnesia": "三份配一团黏土做镁砖坯",
+  "tooltip.trtr.raw_magnesia_brick": "入窑 1700 K 烧成镁砖",
+  "tooltip.trtr.magnesia_bricks": "2100 K 的碱性炉衬，和白云石砖同级；怕酸性渣"
 }

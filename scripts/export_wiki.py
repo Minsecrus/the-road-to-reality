@@ -264,6 +264,10 @@ BY_HAND = {
     'cementation_crucible': '铜锭、炉甘石、木炭和{crucible}合成，再入窑烧', 'wooden_milk_bucket': '拿空{wooden_bucket}对着成年的牛或山羊右键',
     'fried_meat': '{cast_iron_pot}、生肉和油脂合成', 'potted_meat': '{crock}、熟肉和油脂合成', 'spent_torch': '火把烧完留下',
     'coin': '铜水浇进{coin_mold}', 'alloy_steel_ingot': '{steel_ladle}里往钢水加合金，浇锭',
+    # final round, line A (docs/034)
+    'magnesium_hydroxide': '海水晒剩的苦卤里加{slaked_lime}，从槽底刮出', 'magnesia': '{magnesium_hydroxide}入窑烧',
+    'magnesia_brick': '{raw_magnesia_brick}入窑烧到 1700 K', 'wild_root': '蹲下拿{digging_stick}或{bone_shovel}挖草地、泥土',
+    'compost': '原版堆肥桶满了，空手掏',
 }
 NOT_FOR_PLAYERS = {'creative_rock_drill'}  # given only by the creative menu
 FLOATS = {'malachite_float', 'cassiterite_float', 'galena_float', 'hematite_float', 'magnetite_float'}

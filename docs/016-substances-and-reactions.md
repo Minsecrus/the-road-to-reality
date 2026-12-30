@@ -169,6 +169,7 @@
 | ammonium_nitrate | NH4NO3 | 443；483 分解 | 1.72 | 硝铵，氮肥 |
 | manganese_chloride | MnCl2 | 927 | 2.98 | |
 | magnesium_chloride | MgCl2 | 987 | 2.32 | |
+| magnesium_hydroxide | Mg(OH)2 | 623 分解 | 2.34 | 苦卤加石灰乳沉下；镁砂的原料（lime 模块 `Magnesia`） |
 | calcium_hypochlorite | Ca(ClO)2 | 373 分解 | 2.35 | 漂白粉有效成分 |
 | fluorite | CaF2 | 1691 | 3.18 | |
 | cryolite | Na3AlF6 | 1285 | 2.95 | |
@@ -268,6 +269,7 @@
 | `copper_cementation` | `Fe + CuSO4 -> FeSO4 + Cu` | 常温，溶液 | 胆水炼铜 |
 | `copper_sulfate_from_oxide` | `CuO + H2SO4 -> CuSO4 + H2O` | 常温 | 浸出 |
 | `cupric_chloride_from_oxide` | `CuO + 2HCl -> CuCl2 + H2O` | 常温，溶液 | 盐酸浸氧化铜；蒸干得迪肯法的催化剂 |
+| `magnesia_precipitation` | `MgCl2 + Ca(OH)2 -> Mg(OH)2 + CaCl2` | 常温，溶液 | 海水苦卤加熟石灰，氢氧化镁沉在槽底 |
 
 ### 锡、铅、锌、汞、砷、贵金属
 
@@ -299,6 +301,7 @@
 | id | 方程式 | 条件 | 发生地 |
 |---|---|---|---|
 | `goethite_dehydration` | `2FeO(OH) -> Fe2O3 + H2O` | ≥600 | 焙烧 |
+| `magnesia_calcination` | `Mg(OH)2 -> MgO + H2O` | ≥620 | 陶窑：氢氧化镁烧成镁砂，做镁砖 |
 | `siderite_decomposition` | `FeCO3 -> FeO + CO2` | ≥800 | 焙烧 |
 | `wustite_roasting` | `4FeO + O2 -> 2Fe2O3` | ≥800 | 焙烧（菱铁矿焙砂接着氧化） |
 | `magnetite_roasting` | `4Fe3O4 + O2 -> 6Fe2O3` | ≥850 | 焙烧（整块磁铁矿） |
