@@ -1065,7 +1065,7 @@ public final class WorldgenCheck {
             for (String id : indicatorIds) {
                 if (BuiltInRegistries.BLOCK.getOptional(ResourceLocation.parse(id)).isEmpty()) missing.add(id);
             }
-            check("deposit data references registered blocks", missing.isEmpty() && types.size() >= 31,
+            check("deposit data references registered blocks", missing.isEmpty() && types.size() >= 43,
                     types.size() + " deposit types loaded; missing blocks: " + missing);
             // 铜脉的分带数据与文档
             DepositType vein = world.field().type("trtr:copper_vein");
@@ -1454,7 +1454,14 @@ public final class WorldgenCheck {
                     {"bituminous coalfield", "800-1500", nearest("trtr:bituminous_coalfield")},
                     {"rock salt or salt lake", "1000-2000", nearest("trtr:rock_salt_bed", "trtr:salt_dome", "trtr:salt_lake")},
                     {"bauxite", "tropical biomes", nearest("trtr:bauxite_cap")},
-                    {"chromite", "2000+", nearest("trtr:chromite_pods")}};
+                    {"chromite", "2000+", nearest("trtr:chromite_pods")},
+                    {"tungsten (scheelite skarn)", "2000+", nearest("trtr:skarn_scheelite")},
+                    {"nickel (laterite, sulfide)", "2000+", nearest("trtr:nickel_laterite", "trtr:nickel_sulfide")},
+                    {"nitre earth (caves, dry cliffs)", "-", nearest("trtr:nitre_cave_earth", "trtr:nitre_cliff_earth")},
+                    {"alunite", "-", nearest("trtr:alunite_zone")},
+                    {"cryolite", "very rare", nearest("trtr:cryolite_pegmatite")},
+                    {"natron, borax or mirabilite lake", "-", nearest("trtr:natron_lake", "trtr:borax_lake", "trtr:mirabilite_lake")},
+                    {"quartz sand", "-", nearest("trtr:quartz_sand_beach")}};
             md.append("Distance from spawn to the nearest deposit centre (deposit field, real terrain), against the expected distances of docs/015:\n\n");
             md.append("| resource | docs/015 expected distance | this seed |\n|---|---|---|\n");
             JsonObject distances = new JsonObject();

@@ -1,0 +1,36 @@
+{
+  "frequency": 0.8,
+  "biomes": [
+    "#minecraft:is_beach",
+    "#minecraft:is_river"
+  ],
+  "shape": {
+    "type": "layer",
+    "radius": [
+      6,
+      12
+    ],
+    "thickness": [
+      1,
+      2
+    ],
+    "follow_surface": true
+  },
+  "replace": [
+    "minecraft:sand",
+    "minecraft:gravel",
+    "minecraft:dirt",
+    "minecraft:grass_block"
+  ],
+  "zones": [
+    {
+      "name": "sand",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:quartz_sand"
+        }
+      ]
+    }
+  ]
+}

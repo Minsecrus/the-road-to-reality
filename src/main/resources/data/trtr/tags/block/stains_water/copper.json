@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:malachite_ore",
+    "minecraft:copper_ore",
+    "minecraft:deepslate_copper_ore",
+    {
+      "id": "trtr:tennantite_ore",
+      "required": false
+    },
+    "trtr:chalcopyrite_ore",
+    "trtr:gossan"
+  ]
+}

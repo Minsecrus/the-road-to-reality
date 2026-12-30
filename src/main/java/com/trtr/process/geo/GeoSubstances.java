@@ -42,7 +42,27 @@ public final class GeoSubstances {
             Map.entry("fluorite", new Def("CaF2", 1691, NA, 0xa58ad8, 3.18)),
             Map.entry("tricalcium_phosphate", new Def("Ca3(PO4)2", 1943, NA, 0xd8d0b8, 3.14)),
             Map.entry("chromite", new Def("FeCr2O4", 2450, NA, 0x2a2a2e, 4.8)),
-            Map.entry("wolframite", new Def("FeWO4", NA, NA, 0x3a3030, 7.4)));
+            Map.entry("wolframite", new Def("FeWO4", NA, NA, 0x3a3030, 7.4)),
+            // docs/034：后补的矿物。与别的模块同名的（冰晶石、盐类）数值相同，谁先用到谁登记。
+            Map.entry("alunite", new Def("KAl3(SO4)2(OH)6", NA, NA, 0xe8dcd0, 2.75)),
+            Map.entry("scheelite", new Def("CaWO4", 1893, NA, 0xe8e0b8, 6.1)),
+            Map.entry("garnierite", new Def("Ni3Si2O5(OH)4", NA, NA, 0x6fae5a, 3.2)),
+            Map.entry("pentlandite", new Def("Fe9Ni9S16", NA, NA, 0xb8a060, 4.8)),
+            Map.entry("borax", new Def("Na2B4O7(H2O)10", 1016, NA, 0xf4f4f0, 1.73)),
+            Map.entry("cryolite", new Def("Na3AlF6", 1285, NA, 0xd2e6f2, 2.95)),
+            Map.entry("calcium_nitrate", new Def("Ca(NO3)2", 834, NA, 0xe8e6dc, 2.5)),
+            Map.entry("potassium_nitrate", new Def("KNO3", 607, NA, 0xf0f0ea, 2.11)),
+            Map.entry("sodium_carbonate", new Def("Na2CO3", 1124, NA, 0xf8f8f8, 2.54)),
+            Map.entry("sodium_sulfate", new Def("Na2SO4", 1157, NA, 0xf2f2f2, 2.66)),
+            Map.entry("troilite", new Def("FeS", 1467, NA, 0x6a5a40, 4.75)),
+            Map.entry("nickel_oxide", new Def("NiO", 2228, NA, 0x4a5a48, 6.67)),
+            Map.entry("nickel", new Def("Ni", 1728, 3003, 0xd0c294, 8.90)),
+            Map.entry("burnt_alum", new Def("KAl(SO4)2", 1150, NA, 0xf0f0f0, 2.75)),
+            Map.entry("alum", new Def("KAl(SO4)2(H2O)12", 365, NA, 0xf4f6f8, 1.76)),
+            Map.entry("alumina", new Def("Al2O3", 2345, 3250, 0xf4f4f0, 3.95)),
+            Map.entry("tungsten_trioxide", new Def("WO3", 1746, NA, 0xd8d040, 7.16)),
+            Map.entry("calcium_chloride", new Def("CaCl2", 1045, NA, 0xf6f6f6, 2.15)),
+            Map.entry("hydrochloric_acid", new Def("HCl", 159, 188, 0xe8f0d8, NA)));
 
     /** 016 表里的物质；本模块之外没人登记时由这里登记。 */
     public static synchronized Substance get(String id) {

@@ -1,0 +1,57 @@
+{
+  "frequency": 0.6,
+  "biomes": [
+    "#minecraft:is_jungle",
+    "#minecraft:is_savanna"
+  ],
+  "min_origin_distance": 2000,
+  "shape": {
+    "type": "layer",
+    "radius": [
+      14,
+      22
+    ],
+    "thickness": [
+      2,
+      3
+    ],
+    "follow_surface": true
+  },
+  "top": [
+    2,
+    3
+  ],
+  "replace": [
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel"
+  ],
+  "zones": [
+    {
+      "name": "saprolite",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:garnierite_ore",
+          "weight": 2
+        },
+        {
+          "block": "trtr:laterite"
+        }
+      ]
+    }
+  ],
+  "accessories": [
+    {
+      "block": "trtr:laterite",
+      "side": "above",
+      "thickness": 2
+    }
+  ]
+}

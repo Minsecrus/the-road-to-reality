@@ -1,0 +1,48 @@
+{
+  "frequency": 0.08,
+  "host": [
+    "gabbro"
+  ],
+  "min_origin_distance": 2000,
+  "shape": {
+    "type": "lens",
+    "radius": [
+      5,
+      9
+    ],
+    "thickness": [
+      4,
+      7
+    ]
+  },
+  "bodies": {
+    "count": [
+      1,
+      3
+    ],
+    "spread": 12
+  },
+  "top": [
+    10,
+    44
+  ],
+  "zones": [
+    {
+      "name": "massive",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:pentlandite_ore",
+          "weight": 3
+        },
+        {
+          "block": "trtr:pyrite_ore"
+        },
+        {
+          "block": "trtr:chalcopyrite_ore",
+          "grade_bias": -0.3
+        }
+      ]
+    }
+  ]
+}

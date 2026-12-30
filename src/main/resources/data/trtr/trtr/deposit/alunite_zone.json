@@ -1,0 +1,39 @@
+{
+  "frequency": 0.3,
+  "host": [
+    "andesite",
+    "tuff",
+    "basalt"
+  ],
+  "min_origin_distance": 600,
+  "shape": {
+    "type": "lens",
+    "radius": [
+      6,
+      10
+    ],
+    "thickness": [
+      5,
+      9
+    ]
+  },
+  "top": [
+    2,
+    14
+  ],
+  "zones": [
+    {
+      "name": "alteration",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:alunite_ore",
+          "weight": 3
+        },
+        {
+          "block": "trtr:kaolin"
+        }
+      ]
+    }
+  ]
+}

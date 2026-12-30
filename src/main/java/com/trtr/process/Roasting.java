@@ -49,7 +49,8 @@ public final class Roasting {
     private static final double EXCESS_AIR_MOL = 1.0e6;
     private static final ReactionRegistry REGISTRY = TRTRReactions.kilnRegistry()
             .register(CHALCOPYRITE_ROASTING).register(PYRITE_ROASTING)
-            .register(GALENA_ROASTING).register(SPHALERITE_ROASTING);
+            .register(GALENA_ROASTING).register(SPHALERITE_ROASTING)
+            .register(com.trtr.process.geo.GeoReactions.PENTLANDITE_ROASTING);
 
     // —— 多膛炉（019 焙烧：M4，尾气够浓可制酸） ——
     /** 耙臂的驱动功率与每份料走完各层炉膛的秒数。 */
@@ -60,14 +61,15 @@ public final class Roasting {
     public static final double HEARTH_LOWER_K = 1150;
     private static final ReactionRegistry HEARTH = TRTRReactions.kilnRegistry()
             .register(CHALCOPYRITE_ROASTING).register(PYRITE_ROASTING)
-            .register(GALENA_ROASTING).register(SPHALERITE_ROASTING).register(ARSENOPYRITE_ROASTING);
+            .register(GALENA_ROASTING).register(SPHALERITE_ROASTING).register(ARSENOPYRITE_ROASTING)
+            .register(com.trtr.process.geo.GeoReactions.PENTLANDITE_ROASTING);
 
     /** 多膛炉的结果：焙砂，和从炉顶出去的烟气（SO2 与升华的 As2O3）。 */
     public record HearthRoast(Mixture calcine, Mixture gas) {}
 
     /** 含硫化物（含硫不含氧的矿物）才烧得起来。 */
     public static boolean selfBurning(Mixture ore) {
-        return hasNewSulfide(ore) || ore.contains(ARSENOPYRITE) || ore.contains(TRTRSubstances.byId("chalcocite"))
+        return hasNewSulfide(ore) || ore.contains(ARSENOPYRITE) || ore.contains(com.trtr.process.geo.GeoSubstances.get("pentlandite")) || ore.contains(TRTRSubstances.byId("chalcocite"))
                 || ore.contains(TRTRSubstances.byId("troilite"));
     }
 

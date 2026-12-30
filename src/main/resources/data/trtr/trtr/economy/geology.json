@@ -1,0 +1,13 @@
+{
+  "values": {
+    "trtr:salt_spring": {
+      "0": 0.5
+    },
+    "trtr:waste_rock_dump": {
+      "0": 0.02
+    },
+    "~borax": {
+      "0": 2.0
+    }
+  }
+}

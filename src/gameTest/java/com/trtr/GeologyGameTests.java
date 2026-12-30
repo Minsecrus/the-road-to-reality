@@ -407,8 +407,8 @@ public class GeologyGameTests {
             DepositType type = DepositLoader.type("trtr:" + name);
             helper.assertTrue(type != null && type.frequency() == expected, name + " frequency must be " + expected);
         });
-        // 31 类天然矿床，加上只由出生点校正放置的石灰岩露头（孔雀石露头原来就在 31 类里）
-        helper.assertTrue(DepositLoader.types().size() == 32, "32 deposit types, got " + DepositLoader.types().size());
+        // 31 类天然矿床，加上只由出生点校正放置的石灰岩露头，再加 docs/034 补的 11 类（硝土两类、明矾石、冰晶石、白钨矿、镍两类、三种盐湖、石英砂）
+        helper.assertTrue(DepositLoader.types().size() == 43, "43 deposit types, got " + DepositLoader.types().size());
         helper.assertTrue(DepositLoader.types().stream().filter(type -> type.frequency() <= 0).map(DepositType::id).sorted().toList()
                 .equals(List.of("trtr:spawn_copper_outcrop", "trtr:spawn_limestone_outcrop")), "Two types are placed only by the spawn correction");
         DepositType vein = DepositLoader.type("trtr:copper_vein");

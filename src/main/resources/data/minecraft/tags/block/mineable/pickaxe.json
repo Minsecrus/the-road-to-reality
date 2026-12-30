@@ -188,6 +188,10 @@
     "trtr:piston_pump",
     "trtr:brine_well",
     "trtr:frasch_well",
-    "trtr:multiple_hearth_roaster"
+    "trtr:multiple_hearth_roaster",
+    "trtr:alunite_ore",
+    "trtr:cryolite_ore",
+    "trtr:scheelite_ore",
+    "trtr:pentlandite_ore"
   ]
 }

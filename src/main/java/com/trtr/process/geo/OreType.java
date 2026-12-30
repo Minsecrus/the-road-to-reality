@@ -44,7 +44,24 @@ public enum OreType {
     SYLVITE("trtr:sylvite_ore", false, ore("sylvite", 12), minor("sodium_chloride", 12)),
     BAUXITE("trtr:bauxite", false, ore("gibbsite", 12), minor("hematite", 2), minor("kaolinite", 1), gangue("silica", 2)),
     PHOSPHORITE("trtr:phosphorite", false, ore("tricalcium_phosphate", 5), gangue("calcium_carbonate", 5), gangue("silica", 4)),
-    GRAPHITE("trtr:graphite_ore", false, ore("graphite", 12), gangue("silica", 10));
+    GRAPHITE("trtr:graphite_ore", false, ore("graphite", 12), gangue("silica", 10)),
+    // —— docs/015 化工矿物表里后补的几种（docs/034）——
+    /** 硝土：溶洞地面、干旱区崖壁下的天然硝，量少；主要是硝酸钙，带一点现成的硝石。 */
+    NITRE_EARTH("trtr:nitre_earth", false, ore("calcium_nitrate", 2), minor("potassium_nitrate", 0.5), gangue("silica", 12)),
+    /** 明矾石：火山岩蚀变带；焙烧后水浸出明矾。 */
+    ALUNITE("trtr:alunite_ore", false, ore("alunite", 4), gangue("silica", 10)),
+    /** 冰晶石：花岗伟晶岩里极罕见的块体，几乎是纯的，可直接进铝电解槽。 */
+    CRYOLITE("trtr:cryolite_ore", false, ore("cryolite", 12), gangue("silica", 2)),
+    /** 白钨矿：矽卡岩。 */
+    SCHEELITE("trtr:scheelite_ore", false, ore("scheelite", 3), minor("magnetite", 0.5), gangue("calcium_carbonate", 8), gangue("silica", 6)),
+    /** 红土型镍矿（硅镁镍矿）：热带风化壳。 */
+    GARNIERITE("trtr:garnierite_ore", false, ore("garnierite", 1.5), minor("goethite", 4), gangue("silica", 6)),
+    /** 硫化型镍矿（镍黄铁矿）：辉长岩里，常伴黄铜矿。 */
+    PENTLANDITE("trtr:pentlandite_ore", false, ore("pentlandite", 0.4), minor("troilite", 4), minor("chalcopyrite", 0.5), gangue("silica", 8)),
+    /** 盐湖结壳，按湖而异：天然碱、硼砂、芒硝。 */
+    NATRON("trtr:natron_crust", false, ore("sodium_carbonate", 10), minor("sodium_chloride", 3), gangue("silica", 2)),
+    BORAX("trtr:borax_crust", false, ore("borax", 4), minor("sodium_chloride", 3), gangue("silica", 3)),
+    MIRABILITE("trtr:mirabilite_crust", false, ore("sodium_sulfate", 10), minor("sodium_chloride", 2), gangue("silica", 2));
 
     public enum Role { ORE, MINOR, GANGUE }
 

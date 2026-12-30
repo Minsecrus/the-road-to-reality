@@ -1,0 +1,53 @@
+{
+  "frequency": 0.15,
+  "host": [
+    "granite"
+  ],
+  "near": {
+    "rocks": [
+      "limestone",
+      "dolomite",
+      "marble"
+    ],
+    "radius": 70
+  },
+  "min_origin_distance": 2000,
+  "shape": {
+    "type": "lens",
+    "radius": [
+      5,
+      9
+    ],
+    "thickness": [
+      5,
+      8
+    ]
+  },
+  "bodies": {
+    "count": [
+      1,
+      2
+    ],
+    "spread": 12
+  },
+  "top": [
+    8,
+    36
+  ],
+  "zones": [
+    {
+      "name": "skarn",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:scheelite_ore",
+          "weight": 3
+        },
+        {
+          "block": "trtr:magnetite_ore",
+          "grade_bias": -0.5
+        }
+      ]
+    }
+  ]
+}

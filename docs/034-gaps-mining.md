@@ -23,12 +23,12 @@
 | 铅锌银：MVT、热液脉、银脉 | 有 | 三份 deposit json |
 | 铅锌银：热液脉含银 0.2～0.5% | 补 | `hydrothermal_lead_vein` 加银矿石权重 |
 | 金：石英脉金、砂金 0.5% / 5% | 部分 | 脉金有；砂金按上游丰度出，不是固定 0.5%/5%（015 出入已记） |
-| 砂铂（超基性岩下游） | 补 | `chromite_pods` 加 placer platinum |
+| 砂铂（超基性岩下游） | 有 | `CrossModuleLinks.panPlacer`：铬铁矿重砂里偶尔带一粒自然铂（015 状态过时） |
 | 燃料：泥炭、褐煤、烟煤、无烟煤；底板耐火黏土、顶板菱铁矿 | 有 | 四份 deposit json；`coalSeamSitsOnFireclayAndSpawnOutcropReachesTheSurface` |
 | 化工：石灰岩、白云岩、岩盐、钾盐、石膏、自然硫、黄铁矿、萤石、磷块岩、重晶石、朱砂、铝土矿、高岭土、石墨、软锰矿、铬铁矿 | 有 | `OreType`、deposit json、`GeoMaterials` |
 | 化工：盐泉（岩盐的地表迹象） | 补 | 方块 `salt_spring`，岩盐层/盐丘上方 |
 | 化工：盐湖按湖而异（天然碱、硼砂、芒硝） | 补 | 三种结壳方块 + 三类盐湖 |
-| 化工：硝土（溶洞地面、干旱区崖壁下） | 补 | 方块 `nitre_earth` + 矿床 `nitre_earth` |
+| 化工：硝土（溶洞地面、干旱区崖壁下） | 补 | 方块 `nitre_earth` + 矿床 `nitre_cave_earth`、`nitre_cliff_earth` |
 | 化工：明矾石（火山岩蚀变带） | 补 | `alunite_ore` + 矿床 `alunite_zone` |
 | 化工：石英砂（白沙出无色玻璃，黄沙出绿玻璃） | 补 | `quartz_sand` + 矿床 `quartz_sand_beach`；黄沙含铁已有（`LimeModule` 沙子 Fe） |
 | 化工：黑钨矿、白钨矿（矽卡岩） | 补 | `scheelite_ore` + 矿床 `skarn_scheelite`；黑钨矿仍伴生于锡脉 |

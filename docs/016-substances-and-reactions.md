@@ -102,6 +102,7 @@
 | cinnabar | HgS | — | 8.1 | 853 K 升华 |
 | acanthite | Ag2S | 1098 | 7.2 | 辉银矿；银脉的主矿物 |
 | arsenopyrite | FeAsS | — | 6.1 | 毒砂 |
+| pentlandite | Fe9Ni9S16 | — | 4.8 | 镍黄铁矿；硫化型镍矿 |
 | tennantite | Cu12As4S13 | — | 4.65 | 砷黝铜矿；900 K 起焙烧 |
 | copper_arsenide | Cu3As | 1100 | 7.5 | 砷化铜；溶在铜液里的砷，算金属相 |
 | sodium_sulfide | Na2S | 1449 | 1.86 | |
@@ -186,6 +187,13 @@
 | methane | CH4 | 91；112 | — | 气；焦炉煤气里的燃料气，只记热值，不展开有机化学 |
 | coal_tar | C10H8 | 353；491 | 1.15 | 煤焦油；以萘计的计量替身 |
 | alum | KAl(SO4)2(H2O)12 | 365 | 1.76 | 明矾；溶解度随温度变化极大（018） |
+| alunite | KAl3(SO4)2(OH)6 | 800 分解 | 2.75 | 明矾石；火山岩蚀变带 |
+| burnt_alum | KAl(SO4)2 | 1150 分解 | 2.75 | 烧明矾；明矾石焙砂里可溶的那一份 |
+| scheelite | CaWO4 | 1893 | 6.1 | 白钨矿 |
+| garnierite | Ni3Si2O5(OH)4 | 900 分解 | 3.2 | 硅镁镍矿；红土型镍矿 |
+| borax | Na2B4O7(H2O)10 | 1016 | 1.73 | 硼砂；盐湖结壳 |
+| calcium_carbide | CaC2 | 2433 | 2.22 | 电石；遇水放乙炔 |
+| acetylene | C2H2 | 192；189 | — | 气；只作为电石灯里的气，不展开有机化学 |
 
 ## 反应
 
@@ -207,6 +215,9 @@
 | `water_gas_shift` | `CO + H2O -> CO2 + H2` | 600～750，cat Fe3O4 | 变换炉 |
 | `hydrogen_combustion` | `2H2 + O2 -> 2H2O` | ≥800 | |
 | `sulfur_combustion` | `S + O2 -> SO2` | ≥520 | 硫磺炉 |
+| `carbide_formation` | `CaO + 3C -> CaC2 + CO` | ≥2300 | 电弧炉 |
+| `acetylene_generation` | `CaC2 + 2H2O -> C2H2 + Ca(OH)2` | 常温，遇水 | 电石灯 |
+| `acetylene_combustion` | `2C2H2 + 5O2 -> 4CO2 + 2H2O` | ≥600 | 电石灯的火焰 |
 
 ### 陶瓷、石灰、玻璃、水泥
 
@@ -302,6 +313,9 @@
 | `manganese_reduction` | `MnO2 + 2C -> Mn + 2CO` | ≥1500 | 锰铁 |
 | `chromite_reduction` | `FeCr2O4 + 4C -> Fe + 2Cr + 4CO` | ≥1900 | 电弧炉 |
 | `nickel_reduction` | `NiO + C -> Ni + CO` | ≥1300 | |
+| `garnierite_roasting` | `Ni3Si2O5(OH)4 -> 3NiO + 2SiO2 + 2H2O` | ≥900 | 陶窑；红土镍矿脱水 |
+| `pentlandite_roasting` | `4Fe9Ni9S16 + 109O2 -> 36NiO + 18Fe2O3 + 64SO2` | ≥900 | 陶窑、多膛炉 |
+| `scheelite_digestion` | `CaWO4 + 2HCl -> WO3 + CaCl2 + H2O` | 溶液 | 盐酸分解白钨矿（钨酸按 WO3 计） |
 | `tungsten_reduction` | `WO3 + 3H2 -> W + 3H2O` | ≥1100 | 管式炉 |
 | `thermite_iron` | `Fe2O3 + 2Al -> 2Fe + Al2O3` | 引燃 | 铝热焊 |
 | `thermite_chromium` | `Cr2O3 + 2Al -> 2Cr + Al2O3` | 引燃 | 无碳铬 |
@@ -368,6 +382,8 @@
 | `bayer_precipitation` | `NaAlO2 + 2H2O -> Al(OH)3 + NaOH` | <340，加晶种 | 分解槽 |
 | `alumina_calcination` | `2Al(OH)3 -> Al2O3 + 3H2O` | ≥1300 | 回转窑 |
 | `cryolite_synthesis` | `Al(OH)3 + 6HF + 3NaOH -> Na3AlF6 + 6H2O` | 溶液 | 铅槽 |
+| `alunite_roasting` | `2KAl3(SO4)2(OH)6 -> 2KAl(SO4)2 + 2Al2O3 + 6H2O` | ≥800 | 陶窑；明矾石焙烧 |
+| `alum_hydration` | `KAl(SO4)2 + 12H2O -> KAl(SO4)2(H2O)12` | 溶液 | 焙砂水浸，冷却结晶得明矾 |
 
 ### 电化学
 
