@@ -425,7 +425,7 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 | 按浇筑时刻惰性硬化，12000 刻；区块卸载期间照样计时 | 同上 | 差 100 刻仍软，到时变硬 |
 | 素混凝土必须落在支点上；钢筋混凝土梁跨 12 格、悬挑 3 格，支点没了就断 | 同上 | 同样五格的跨度，素的断、配筋的不断；敲掉一个墩只剩悬挑 3 格 |
 
-规格里没写、由实现定下的数：窑的功率 600 W、每份 5 秒、逆流预热 +450 K、悬挑 3 格、一次浇筑 64 格。拱形的素混凝土没有做，一律按不能悬空处理。客户端未运行。
+规格里没写、由实现定下的数：窑的功率 600 W、每份 5 秒、逆流预热 +450 K、悬挑 3 格、一次浇筑 64 格。素混凝土的拱（gaps-industry，docs/034）：一块可以蹬在斜下方的实心上（叠涩、拱圈），平挑仍塌。客户端未运行。
 
 ### M4c（electric 模块）
 
@@ -630,7 +630,7 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 规格里没写、由实现定下的数：窑的功率 600 W、每份 5 秒、逆流预热 +450 K、悬挑 3 格、一次浇筑 64 格；硝田配比与硝土成分、
 钟罩一炉 2 mol、硫磺炉与铅室和转化器的每秒速率、黄铁矿的含砷量 0.02、漂白粉室 1 次/秒、各成品物品的 mol 数。
-`salt_cake_first` 的下限改为 380 K（016 已同步）。拱形的素混凝土没有做，一律按不能悬空处理。
+`salt_cake_first` 的下限改为 380 K（016 已同步）。素混凝土的拱见上（docs/034 补）。
 迪肯法、王水回收铂见后面的 M4e；托马斯磷肥由碱性转炉直接出，见 M4a"托马斯磷肥"；
 粗氨水是副产焦炉（M4a）的替身物品。贴图未画，客户端未运行。
 
@@ -735,4 +735,6 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 受影响的原有断言：`SolutionsTest` 里清水吸收 SO₃ 的数（0.4 → 0.2）、`ChemWorksGameTests` 接触法的产酸下限（> 3 → > 2）、`IntegrationGameTests` 文明等级 7 那一步的下限（> 0.3 → > 0.15），都是淋清水的塔。测试：`LateChemRulesTest.hydrogenExplodesBetweenFourAndSeventyFivePercent`、`sodiumOnWaterIsAnExplosionAndHydrogen`、`nitrogenDioxideHurtsHoursLater`、`sulfurTrioxideWantsStrongAcidOrItGoesUpTheStackAsMist`，游戏测试 `hydrogenAndAirExplodeInAnEnclosedRoom`、`sodiumExplodesOnWater`、`nitrogenDioxideDamageComesHoursLater`、`sulfurTrioxideInWaterIsLostAsAcidMist`。
 
-M4e 没做的：碳化硅（阿奇逊炉）、过氧化氢（BaO₂ + H₂SO₄，缺过氧化钡的来路）、液态空气分馏；浮选回收贵金属；钠在背包里遇水（只管丢出去的和投进容器的）；玩家手持火把引爆氢气（只认方块明火）；居民吸入二氧化氮；酸雾对塔边的人的伤害。新方块只有 `deacon_reactor`，贴图未画；全部内容未经客户端运行。进度树节点后来接上了（见 docs/030"进度树"条）：迪肯炉出氯点 `acid/chlorine`，铅室、铂网中毒、Solvay、氨循环、漂白各有自己的节点；槽压和危险物本身没有对应节点，不接。
+M4e 没做的：钠在背包里遇水（只管丢出去的和投进容器的）；玩家手持火把引爆氢气（只认方块明火）；居民吸入二氧化氮；酸雾对塔边的人的伤害。新方块是 `deacon_reactor`（现在有 `running` 状态，烧着时炉门透光）和 `air_liquefier`，贴图未画；全部内容未经客户端运行。进度树节点后来接上了（见 docs/030"进度树"条）：迪肯炉出氯点 `acid/chlorine`，铅室、铂网中毒、Solvay、氨循环、漂白各有自己的节点；槽压和危险物本身没有对应节点，不接。
+
+gaps-industry（docs/034）补上的 M4e 旧缺口：碳化硅（电阻炉装砂和焦炭当阿奇逊炉，2500 K 保温 60 秒，`carborundum`）；过氧化氢的钡链（重晶石在电弧炉配炭还原成 BaS → 容器里加纯碱沉 BaCO₃ → 窑 ≥1450 K 成 BaO → 管式炉通氧 Brin 法成 BaO₂ → 投进凉的稀硫酸得 H₂O₂，016 各有反应）；液态空气分馏（`air_liquefier`：机械负载 15 kW，每秒分 2 mol 空气，氧从正面、氮从背面沿气路走；氩不做，元素表没有 Ar）；浮选把游离态银金铂按硫化物保留率带进精矿（`Dressing.flotation`）。另：电池（漏斗投锌、管道进液）、钟罩、硝田、铅银蒸馏罐、氨氧化炉（换网）、管式炉（投料）都接上了漏斗口或液口（`integration.DevicePorts`）。

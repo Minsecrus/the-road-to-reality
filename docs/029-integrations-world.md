@@ -163,7 +163,7 @@ Sites.mark(serverPlayer, pos, Sites.FURNACE, "石灰窑");      // 自己给名�
 | 水轮、风车、冷脆、链泵接到接缝 | 已实现，有游戏测试 |
 | Serene Seasons | 已实现；`-Ptrtr.compatRuntime=true` 下游戏测试实际运行通过 |
 | Curios（栏位数据、饰品算作穿着） | 已实现；同上，实际运行通过（栏位存在；防护物品本身待生活模块） |
-| KubeJS（除矿石品位外的各项） | 已实现；同上，示例脚本实际执行并逐项断言 |
+| KubeJS（除矿石品位外的各项） | 已实现；同上，示例脚本实际执行并逐项断言。gaps-industry（docs/034）补了 `TRTR.addToAqueous`（容器水溶液反应）、`solubility`、`stamping / milling / sawing`、`quern`、`economyRoute` |
 | JourneyMap、Xaero's Minimap | 已实现，只验证到对着真实构件编译通过；没有在客户端里实测 |
 | 矿石品位成分的脚本接口 | 没做（没有扩展点） |
 | 陶窑等其他发生地的脚本反应 | 没做（没有扩展点） |
