@@ -85,7 +85,13 @@ public final class SynthesisModule {
     public static final DeferredBlock<MachineBlock> GAS_COMPRESSOR = block("gas_compressor",
             () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 16, 16), CompressorBlockEntity::new));
     public static final DeferredBlock<SynthesisBlock> AMMONIA_CONVERTER = block("ammonia_converter", () -> new CatalystBlock(iron(), AmmoniaConverterBlockEntity::new));
-    public static final DeferredBlock<Block> AMMONIA_CONDENSER = block("ammonia_condenser", () -> com.trtr.block.OpenModel.plain(iron()));
+    public static final DeferredBlock<Block> AMMONIA_CONDENSER = block("ammonia_condenser",
+            () -> new com.trtr.power.MechBlock(iron(), AmmoniaCondenserBlockEntity::new) {
+                @Override
+                public boolean connects(net.minecraft.world.level.block.state.BlockState state, net.minecraft.core.Direction side) {
+                    return true;
+                }
+            });
     public static final DeferredBlock<SynthesisBlock> AMMONIA_BURNER = running("ammonia_burner", iron(), AmmoniaBurnerBlockEntity::new, 9);
     public static final DeferredBlock<SynthesisBlock> BAYER_DIGESTER = device("bayer_digester", iron(), DigesterBlockEntity::new);
     public static final DeferredBlock<MachineBlock> ROTARY_KILN = block("rotary_kiln",
@@ -106,6 +112,8 @@ public final class SynthesisModule {
             entity("gas_compressor", CompressorBlockEntity::new, GAS_COMPRESSOR);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AmmoniaConverterBlockEntity>> CONVERTER_ENTITY =
             entity("ammonia_converter", AmmoniaConverterBlockEntity::new, AMMONIA_CONVERTER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AmmoniaCondenserBlockEntity>> CONDENSER_ENTITY =
+            entity("ammonia_condenser", AmmoniaCondenserBlockEntity::new, AMMONIA_CONDENSER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AmmoniaBurnerBlockEntity>> BURNER_ENTITY =
             entity("ammonia_burner", AmmoniaBurnerBlockEntity::new, AMMONIA_BURNER);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DigesterBlockEntity>> DIGESTER_ENTITY =

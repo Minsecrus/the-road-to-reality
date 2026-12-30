@@ -463,6 +463,9 @@ CAVITIES = {
     'frame': ('xxxxxxxx', 'xxxxxxxx', 'xx....xx', 'xx.xx.xx', 'xx....xx', 'xx....xx'),
     'anvil': ('xxxxxxxx', '.xxxxxx.', '...xxx..', '...xxx..', '..xxxxx.', '.xxxxxxx'),
     'jaw_plate': ('xxxxxxxx', 'x.x.x.xx', 'x.x.x.xx', 'x.x.x.xx', 'x.x.x.xx', 'xxxxxxxx'),
+    'cannon': ('........', 'xx......', 'xxxxxxxx', 'xxxxxxxx', 'xx......', '........'),
+    'cannon_ball': ('.xx..xx.', 'xxxxxxxx', '.xx..xx.', '.xx..xx.', 'xxxxxxxx', '.xx..xx.'),
+    'rail_chair': ('........', '.x....x.', '.xx..xx.', '.xx..xx.', 'xxxxxxxx', 'xxxxxxxx'),
 }
 
 

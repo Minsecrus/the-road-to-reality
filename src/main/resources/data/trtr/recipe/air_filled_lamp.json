@@ -11,14 +11,14 @@
       "item": "minecraft:glass"
     },
     "K": {
-      "item": "minecraft:charcoal"
+      "item": "trtr:carbon_filament"
     },
     "N": {
       "item": "trtr:porcelain_insulator"
     }
   },
   "result": {
-    "id": "trtr:incandescent_lamp",
+    "id": "trtr:air_filled_lamp",
     "count": 1
   }
 }

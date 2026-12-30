@@ -103,6 +103,8 @@
     "trtr:telegraph",
     "trtr:incandescent_lamp",
     "trtr:arc_lamp",
+    "trtr:air_filled_lamp",
+    "trtr:mercury_vacuum_pump",
     "trtr:gas_producer",
     "trtr:shift_converter",
     "trtr:gas_scrubber",
@@ -209,6 +211,7 @@
     "trtr:piston_pump",
     "trtr:brine_well",
     "trtr:frasch_well",
+    "trtr:welded_rail",
     "trtr:ashlar",
     "trtr:stone_slab_road",
     "trtr:well"

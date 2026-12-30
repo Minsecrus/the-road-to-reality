@@ -1,0 +1,27 @@
+{
+  "routes": [
+    {
+      "id": "carbon_filament",
+      "output": "trtr:carbon_filament",
+      "count": 1,
+      "inputs": {
+        "trtr:filament_pack": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 5
+    },
+    {
+      "id": "exhausted_lamp",
+      "output": "trtr:incandescent_lamp",
+      "count": 1,
+      "inputs": {
+        "trtr:air_filled_lamp": 1
+      },
+      "hours": 0.05,
+      "min_level": 5
+    }
+  ]
+}

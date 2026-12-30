@@ -26,6 +26,7 @@ import com.trtr.lime.FurnaceCoreBlock;
 import com.trtr.module.Module;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.power.MachineBlock;
+import com.trtr.ordnance.OrdnanceModule;
 import com.trtr.process.Carburising.Profile;
 import com.trtr.process.CastIron;
 import com.trtr.process.CastIron.Casting;
@@ -361,6 +362,9 @@ public final class IronworksModule {
             case FRAME -> MACHINE_FRAME.get();
             case ANVIL -> ForgeModule.IRON_ANVIL_ITEM.get();
             case JAW_PLATE -> JAW_PLATE.get();
+            case CANNON -> OrdnanceModule.CANNON_CASTING.get();
+            case CANNON_BALL -> OrdnanceModule.CANNON_BALL.get();
+            case RAIL_CHAIR -> OrdnanceModule.RAIL_CHAIR.get();
         };
     }
 
@@ -373,6 +377,9 @@ public final class IronworksModule {
         if (stack.is(ROUGH_CYLINDER.get())) return Casting.CYLINDER;
         if (stack.is(MACHINE_FRAME.get())) return Casting.FRAME;
         if (stack.is(JAW_PLATE.get())) return Casting.JAW_PLATE;
+        if (stack.is(OrdnanceModule.CANNON_CASTING.get())) return Casting.CANNON;
+        if (stack.is(OrdnanceModule.CANNON_BALL.get())) return Casting.CANNON_BALL;
+        if (stack.is(OrdnanceModule.RAIL_CHAIR.get())) return Casting.RAIL_CHAIR;
         return null;
     }
 
@@ -453,7 +460,9 @@ public final class IronworksModule {
         return switch (tool) {
             case TREADLE_LATHE -> input.is(Items.COPPER_INGOT) ? new ItemStack(TURNED_BUSHING.get())
                     : Workpieces.isBar(input) ? new ItemStack(CRUDE_LEAD_SCREW.get()) : ItemStack.EMPTY;
-            case BORING_MILL -> input.is(ROUGH_CYLINDER.get()) && grey ? new ItemStack(BORED_CYLINDER.get()) : ItemStack.EMPTY;
+            case BORING_MILL -> input.is(ROUGH_CYLINDER.get()) && grey ? new ItemStack(BORED_CYLINDER.get())
+                    // The barrel keeps its iron: how much powder it stands depends on it (process.Gunnery).
+                    : input.is(OrdnanceModule.CANNON_CASTING.get()) && grey ? Compositions.with(OrdnanceModule.CANNON_BARREL.get(), Compositions.of(input)) : ItemStack.EMPTY;
             case SCREW_LATHE -> !Workpieces.isBar(input) ? ItemStack.EMPTY : switch (MachineTools.screwLathePrecision(screw)) {
                 case 2 -> screw == 1 ? new ItemStack(LEAD_SCREW.get()) : ItemStack.EMPTY;
                 case 3 -> new ItemStack(screw == 2 ? PRECISION_LEAD_SCREW.get() : STEEL_SHAFT.get());

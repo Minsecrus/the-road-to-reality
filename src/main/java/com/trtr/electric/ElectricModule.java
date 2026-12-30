@@ -15,11 +15,14 @@ import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solubility;
 import com.trtr.chem.Substance;
+import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
+import com.trtr.crafting.KilnRecipes;
 import com.trtr.module.Module;
 import com.trtr.power.MachineBlock;
 import com.trtr.process.Conductors;
 import com.trtr.process.ElectricHeat;
+import com.trtr.process.MachineLosses;
 import com.trtr.process.Plating;
 import com.trtr.process.ProductForm;
 import net.minecraft.ChatFormatting;
@@ -65,12 +68,18 @@ public final class ElectricModule {
     private static final VoxelShape JAR_SHAPE = Block.box(2.5, 0, 2.5, 13.5, 15, 13.5);
     private static final VoxelShape TELEGRAPH_SHAPE = Block.box(1, 0, 1, 15, 11, 15);
     private static final VoxelShape BULB_SHAPE = Block.box(4, 0, 4, 12, 14, 12);
+    private static final VoxelShape PUMP_SHAPE = Block.box(1, 0, 3, 15, 16, 13);
     private static final VoxelShape LANTERN_SHAPE = Block.box(3, 0, 3, 13, 16, 13);
 
     /** 工件上的镀层：copper、nickel、silver、gold、zinc（process.Plating.Metal 的 id）。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> PLATING =
             TRTRComponents.COMPONENTS.registerComponentType("plating",
                     builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
+
+    /** 发电机、电动机绕组的金属。不用成分组件：带成分的物品按成分计价、熔炼。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Composition>> WINDING =
+            TRTRComponents.COMPONENTS.registerComponentType("winding",
+                    builder -> builder.persistent(Composition.CODEC).networkSynchronized(Composition.STREAM_CODEC));
 
     // —— 物品 ——
     /** 电解、熔炼出来的一块金属：是什么、有多少都在成分组件里。 */
@@ -82,6 +91,12 @@ public final class ElectricModule {
     public static final DeferredItem<Item> FUSE_LINK = TRTRItems.ITEMS.registerItem("fuse_link", Item::new);
     public static final DeferredItem<Item> GREEN_ELECTRODE = TRTRItems.ITEMS.registerItem("green_electrode", Item::new);
     public static final DeferredItem<Item> GRAPHITE_ELECTRODE = TRTRItems.ITEMS.registerItem("graphite_electrode", Item::new);
+
+    /** 棉线或麻线夹在炭粉里用泥封严：入窑烧成碳丝（{@link #CARBON_FILAMENT}）。 */
+    public static final DeferredItem<Item> FILAMENT_PACK = TRTRItems.ITEMS.registerItem("filament_pack", Item::new);
+    public static final DeferredItem<Item> CARBON_FILAMENT = TRTRItems.ITEMS.registerItem("carbon_filament", Item::new);
+    /** 隔着空气把线烧成炭的温度，K。 */
+    public static final double FILAMENT_K = 1000;
 
     // —— 电网 ——
     public static final DeferredBlock<ElectricBlock> OVERHEAD_WIRE = conductor("overhead_wire", ConductorBlockEntity.Kind.WIRE, WIRE_SHAPE, true);
@@ -126,6 +141,12 @@ public final class ElectricModule {
     public static final DeferredBlock<LampBlock> ARC_LAMP = withItem("arc_lamp",
             () -> new LampBlock(metal(), ApplianceBlockEntity.Kind.ARC_LAMP, LANTERN_SHAPE, ApplianceBlockEntity::new));
 
+    /** 装好碳丝、还没抽气的灯：要先过真空泵。 */
+    public static final DeferredBlock<LampBlock> AIR_FILLED_LAMP = withItem("air_filled_lamp",
+            () -> new LampBlock(metal(), ApplianceBlockEntity.Kind.AIR_FILLED_LAMP, BULB_SHAPE, ApplianceBlockEntity::new));
+    public static final DeferredBlock<MachineBlock> MERCURY_VACUUM_PUMP = withItem("mercury_vacuum_pump",
+            () -> new MachineBlock(metal(), PUMP_SHAPE, VacuumPumpBlockEntity::new));
+
     // —— 方块实体 ——
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConductorBlockEntity>> CONDUCTOR_ENTITY =
             entity("electric_conductor", ConductorBlockEntity::new, OVERHEAD_WIRE, BUSBAR, KNIFE_SWITCH, FUSE_BOX, AMMETER, VOLTMETER,
@@ -144,10 +165,15 @@ public final class ElectricModule {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElectricFurnaceBlockEntity>> FURNACE_ENTITY =
             entity("electric_furnace", ElectricFurnaceBlockEntity::new, RESISTANCE_FURNACE, ARC_FURNACE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ApplianceBlockEntity>> APPLIANCE_ENTITY =
-            entity("electric_appliance", ApplianceBlockEntity::new, TELEGRAPH, INCANDESCENT_LAMP, ARC_LAMP);
+            entity("electric_appliance", ApplianceBlockEntity::new, TELEGRAPH, INCANDESCENT_LAMP, ARC_LAMP, AIR_FILLED_LAMP);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VacuumPumpBlockEntity>> VACUUM_PUMP_ENTITY =
+            entity("mercury_vacuum_pump", VacuumPumpBlockEntity::new, MERCURY_VACUUM_PUMP);
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ConductorRecipe>> CONDUCTOR_DRAWING =
             TRTRRecipes.SERIALIZERS.register("conductor_drawing", () -> new SimpleCraftingRecipeSerializer<>(ConductorRecipe::new));
+
+    public static final DeferredHolder<RecipeSerializer<?>, WoundMachineRecipe.Serializer> WOUND_MACHINE =
+            TRTRRecipes.SERIALIZERS.register("wound_machine", WoundMachineRecipe.Serializer::new);
 
     /** 有一行用法提示的物品（tooltip.trtr.&lt;id&gt;）。 */
     private static final Set<String> HINTS = Set.of("overhead_wire", "busbar", "knife_switch", "fuse_box", "ammeter", "voltmeter",
@@ -155,12 +181,23 @@ public final class ElectricModule {
             "copper_refining_cell", "zinc_electrowinning_cell", "water_electrolyser", "diaphragm_cell", "mercury_cell",
             "downs_cell", "magnesium_cell", "hall_heroult_cell", "plating_bath", "resistance_furnace", "arc_furnace",
             "telegraph", "incandescent_lamp", "arc_lamp", "draw_plate", "fuse_link", "green_electrode", "graphite_electrode",
-            "anode_slime");
+            "anode_slime", "air_filled_lamp", "mercury_vacuum_pump", "filament_pack");
 
     public static void init(IEventBus modBus) {
         ElectricSubstances.all();
         ElectricReactions.all();
         ElectricHeat.ARC.id();
+        KilnRecipes.register(new KilnRecipes.Rule() {
+            @Override
+            public boolean accepts(ItemStack stack) {
+                return stack.is(FILAMENT_PACK.get());
+            }
+
+            @Override
+            public ItemStack result(ItemStack stack, double temperatureK) {
+                return temperatureK < FILAMENT_K ? null : new ItemStack(CARBON_FILAMENT.get(), stack.getCount());
+            }
+        });
         // Salts the cells and plating baths keep in solution (g per 100 g of water at 293 K and 373 K).
         soluble(ElectricSubstances.ZINC_SULFATE, 54, 60);
         soluble(ElectricSubstances.NICKEL_SULFATE, 40, 77);
@@ -185,6 +222,13 @@ public final class ElectricModule {
         if (stack.is(OVERHEAD_WIRE.asItem()) || stack.is(BUSBAR.asItem())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.conductor_resistance", String.format(java.util.Locale.ROOT,
                     "%.1f", Conductors.relativeResistance(Compositions.of(stack)))).withStyle(ChatFormatting.DARK_AQUA));
+        }
+        Composition winding = stack.get(WINDING.get());
+        if (winding != null) {
+            double resistance = MachineLosses.windingResistance(winding.toMixture());
+            event.getToolTip().add(Component.translatable("tooltip.trtr.winding",
+                    String.format(java.util.Locale.ROOT, "%.1f", resistance),
+                    Math.round(MachineLosses.efficiency(resistance) * 100)).withStyle(ChatFormatting.DARK_AQUA));
         }
         if (stack.is(METAL_BUTTON.get()) || stack.is(ANODE_SLIME.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.metal_amount", String.format(java.util.Locale.ROOT,

@@ -11,8 +11,8 @@
 |---|---|---|
 | 焦炭三法（煤堆/蜂窝/副产）、副产品三样 | ✅ | `process.Coking`，`IronworksGameTests`，`cokeOvenTarBecomesThePitch…` |
 | 鼓风炉（砌筑、层还原、碱度、出铁出渣、热风炉、炉顶煤气、风口烧毁、冻结） | ✅ | `BlastFurnaceRules`、`BlastFurnaceBlockEntity`，`IronworksRulesTest`、`HeavyIndustryGameTests` |
-| 铸铁（型砂、砂箱、木模、九种铸件、灰口白口） | ✅ | `process.CastIron`、`SandBedBlockEntity` |
-| 炮、轨枕座铸件 | ❌ | 014 状态自认未登记（小件，意义低，保持未做） |
+| 铸铁（型砂、砂箱、木模、十二种铸件、灰口白口） | ✅ | `process.CastIron`、`SandBedBlockEntity` |
+| 炮、铁弹、轨枕座铸件 | ✅ | `ordnance` 模块，`MetalTailGameTests` |
 | 炼钢五法（搅炼、坩埚钢、酸碱转炉、平炉）、镜铁回碳、托马斯磷肥、冷料重熔 | ✅ | `Steelmaking`、`ColdCharge`、`ThomasSlag`，各 BlockEntity 与 `HeavyIndustryGameTests` |
 | 轧制（板/角钢/梁/轨/管/顶板大梁）；钢轨解锁铁路 | ✅ | `RollingMillBlockEntity`；大梁熟铁跨 8、钢跨 10，`LastGapsGameTests`；`rail_from_steel_rail` 配方出 `minecraft:rail`（`generate_m4a_ironworks_data.py:257`） |
 | 钢筋 | ✅ | chemworks 的 `reinforcing_bar`（`generate_m4b_chemworks_data.py`） |
@@ -40,7 +40,9 @@
 | 电解八行表、槽压随电流密度与浓度（M4e 修正）、电镀、阳极泥 | ✅ | `Electrolysis`、`CellVoltage`、`CellBlockEntity`，`ElectricGameTests`、`LateChemGameTests` |
 | 电阻炉、电弧炉、石墨电极、电报、白炽灯、弧光灯 | ✅ | `ElectricFurnaceBlockEntity`、`ApplianceBlockEntity` |
 | 电池、电堆的进料口（规格的产线预期连续运转） | ●✅ | `BatteryBlockEntity` 实现 `ItemPort.Device`（投锌）+`LiquidPort`（进液），`DevicePorts` 登记 |
-| 发电机绕组成分、汞污染水体、真空泵、碳丝灯、硒 | ❌ | 014 状态列明未做（绕组不追踪；Se 不在元素表） |
+| 发电机、电动机绕组成分（坩埚铜 34%，电解铜 85%） | ✅ | `MachineLosses`、`WoundMachineRecipe` |
+| 汞柱真空泵、碳丝灯（没抽气的通电即断） | ✅ | `VacuumPumpBlockEntity`、`LampBlock` |
+| 汞污染水体、硒 | ❌ | 014 状态列明未做（Se 不在元素表） |
 
 ## docs/014 M4d 合成与轻金属（synthesis）
 
@@ -51,7 +53,9 @@
 | 合金钢的出路：高锰钢颚板、不锈钢罐、钒（铝热还原五氧化二钒） | ✅ | `JawPlates`、`StainlessSteel`、`thermite_vanadium`，`LastGapsGameTests` |
 | 铁触媒、变换触媒烧结 | ✅ | `process.Sintering`，状态行有红字；触媒烧结的测试走的是转化器里的钒触媒 |
 | 管式炉、氨氧化炉的固体料口 | ●✅ | 两者实现 `ItemPort.Device`（投料舟料、换铂网），`DevicePorts` 登记 |
-| 铝热焊轨世界内效果、湿法钨酸、镍/锰/铬/硅铁冶炼、钼、赤泥溃坝、氨冷器制冷功耗 | ❌ | 014 状态列明未做（铁合金冶炼电弧炉已通：`ElectricGameTests` 铬铁；其余保持未做） |
+| 氨冷器制冷功耗 | ✅ | `AmmoniaCondenserBlockEntity`，`SynthesisGameTests.compressorAndConverterMakeAmmonia` |
+| 铝热焊轨（直道快一倍） | ✅ | `WeldedRailBlock`，展区 `welded_rails` |
+| 湿法钨酸、镍/锰/铬/硅铁冶炼、钼、赤泥溃坝 | ❌ | 014 状态列明未做（铁合金冶炼电弧炉已通：`ElectricGameTests` 铬铁；其余保持未做） |
 
 ## docs/014 M4e 后期化学补缺（latechem）
 

@@ -21,7 +21,7 @@ for key, zh, en in [
     ('quench_temper', '淬火与回火', 'Quenching and Tempering'),
     ('lime', '石灰：煅烧、消化、砂浆', 'Lime: Burning, Slaking, Mortar'),
     ('glass', '玻璃', 'Glass'),
-    ('machining', '捣矿、磨、锯', 'Stamping, Milling, Sawing'),
+    ('machining', '捣矿、磨、锯、抽真空', 'Stamping, Milling, Sawing, Exhausting Lamps'),
     ('woodworking', '木工', 'Woodworking'),
     ('rock_breaking', '破岩', 'Rock Breaking'),
     ('reaction', '反应', 'Reactions'),

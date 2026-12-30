@@ -366,7 +366,7 @@ leadsilver 状态小节仍然准确。
 | 铁液相线：P 每 1% −30 K | 已做 | 见第二部分 |
 | 铅锡共晶 | 已做 | `LeadSilverRulesTest.solderFollowsTheEutectic` |
 | 铝 933 K，Cu 4% −15 K | 部分 | 熔点对；含铜的降低没有接。铝合金没有浇铸的件，降不降看不出来 |
-| 电阻率公式与表 | 不同 | 系数对，百分数按质量算（电气模块）；坩埚铜的锭不带成分，所以实际按电解铜导电 |
+| 电阻率公式与表 | 不同 | 系数对，百分数按质量算（电气模块）；坩埚铜的锭不带成分，拉线时按含铁 1% 算，相对电阻 7 |
 | 耐蚀表 156 格、最高温 | 已做 | `MaterialCompatibilityTest.theWholeMatrixMatchesTheDocument`；玻璃、硼硅玻璃、铜、铂、石墨没有对应的容器（流体模块） |
 | 铅"✓毒" | 部分 | 熔炼铅烟、铅釉缸的食物累积铅负荷；铅管饮水没有口子 |
 | △ 每分钟 1 点，✗ 蚀穿 | 已做 | `FluidGameTests.acidEatsAnIronTankButNotAGlazedVat` |

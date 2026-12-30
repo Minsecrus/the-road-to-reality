@@ -1,0 +1,20 @@
+{
+  "type": "trtr:wound_machine",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    " M "
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "M": {
+      "item": "trtr:electric_motor"
+    }
+  },
+  "result": {
+    "id": "trtr:electric_motor",
+    "count": 1
+  }
+}

@@ -123,7 +123,7 @@ def switchgear():
 
 
 def lamps():
-    for name, light in (('incandescent_lamp', 0), ('incandescent_lamp_dim', 7), ('incandescent_lamp_on', 15)):
+    for name, light in (('incandescent_lamp', 0), ('incandescent_lamp_dim', 7), ('incandescent_lamp_on', 15), ('air_filled_lamp', 0), ('air_filled_lamp_on', 15)):
         m = Model(name, base='incandescent_lamp', particle='holder')
         m.box((4, 0, 4), (12, 1, 12), {'*': 'holder', 'u': 'holder_top', 'd': 'holder_top'})
         m.box((5, 1, 5), (11, 3, 11), {'*': 'holder', 'u': 'holder_top'}, skip='d')
@@ -138,6 +138,8 @@ def lamps():
                            ((5, 12, 5), (11, 13, 11), 'd'), ((7, 13, 7), (9, 14, 9), 'd')):
             m.box(a, b, {'*': glass, 'u': glass + '_top', 'd': glass + '_top'}, skip=skip, glow=light // 3, shade=not light,
                   layer='translucent')
+        if name.startswith('air'):  # not yet drawn off: the exhaust tube stands open
+            m.bar((7.5, 13.5, 7.5), (8.5, 16, 8.5), 'sight_glass')
         m.write()
     for name, light in (('arc_lamp', 0), ('arc_lamp_on', 15)):
         m = Model(name, base='arc_lamp', particle='iron')
@@ -167,6 +169,7 @@ def lamps():
         m.write()
     block_states('incandescent_lamp', {f'level={level}': 'incandescent_lamp' + ('' if level == 0 else '_dim' if level < 8 else '_on')
                                        for level in range(16)})
+    block_states('air_filled_lamp', {f'level={level}': 'air_filled_lamp_on' if level else 'air_filled_lamp' for level in range(16)})
     block_states('arc_lamp', {f'level={level}': 'arc_lamp_on' if level else 'arc_lamp' for level in range(16)})
 
 
@@ -262,6 +265,26 @@ def machines():
     m.bar((12, 9, 13), (13, 13, 14), 'brass')
     m.bar((11, 12, 14), (14, 13, 15), 'red_paint')
     m.box((5, 0, 5), (11, 1, 11), {'*': 'flange', 'd': 'inlet'}, skip='u')
+    m.write()
+
+
+def vacuum_pump():
+    # Sprengel's pump: mercury drops from the upper bulb down the fall tube into the cistern and drags the air of the lamp
+    # with it; a small bucket lift on the shaft carries it up again.
+    m = Model('mercury_vacuum_pump', particle='board')
+    m.box((1, 0, 3), (15, 2, 13), 'board')
+    m.box((2, 2, 4), (14, 16, 5), 'board')
+    m.box((3, 2, 6), (9, 5, 11), {'*': 'cistern', 'u': 'mercury'}, skip='d')
+    m.box((3.5, 11, 5), (7.5, 15, 9), {'*': 'reservoir', 'u': 'mercury'})
+    m.box((5, 5, 6.5), (6, 11, 7.5), 'fall', skip='ud')
+    m.bar((6, 9, 6.6), (12, 9.8, 7.4), 'sight_glass')
+    m.bar((11.2, 9.8, 6.6), (12, 12, 7.4), 'sight_glass')
+    m.box((9.8, 12, 5.2), (13.4, 15.5, 8.8), 'bulb', layer='translucent')
+    m.bar((11, 4, 5), (13, 6, 11), 'steel')
+    m.bar((10.5, 3.5, 11), (13.5, 6.5, 12), 'brass')
+    m.bar((7, 7, 0), (9, 9, 5), 'steel')
+    for y in (3, 6, 9, 12):
+        m.bar((9.2, y, 5), (10, y + 1, 6.5), 'brass')
     m.write()
 
 
@@ -457,13 +480,13 @@ def furnaces():
 
 CONNECTED = {'overhead_wire', 'busbar'}
 ARM_TURNS = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
-STATEFUL = {'overhead_wire', 'busbar', 'knife_switch', 'fuse_box', 'incandescent_lamp', 'arc_lamp', 'downs_cell', 'magnesium_cell', 'hall_heroult_cell',
+STATEFUL = {'overhead_wire', 'busbar', 'knife_switch', 'fuse_box', 'incandescent_lamp', 'air_filled_lamp', 'arc_lamp', 'downs_cell', 'magnesium_cell', 'hall_heroult_cell',
             'resistance_furnace', 'arc_furnace'}
-SOUTH_FRONT = {'dynamo', 'electric_motor', 'water_turbine'}
+SOUTH_FRONT = {'dynamo', 'electric_motor', 'water_turbine', 'mercury_vacuum_pump'}
 
 
 def emit(blocks):
-    for build in (switchgear, lamps, batteries, machines, aqueous_cells, molten_cells, furnaces):
+    for build in (switchgear, lamps, batteries, machines, vacuum_pump, aqueous_cells, molten_cells, furnaces):
         build()
     for name in blocks:
         if name not in STATEFUL:

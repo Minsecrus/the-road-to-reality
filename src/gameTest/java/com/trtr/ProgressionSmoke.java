@@ -971,7 +971,7 @@ final class ProgressionSmoke {
         check(insulator.is(ElectricModule.PORCELAIN_INSULATOR.get()) && plate.is(ElectricModule.DRAW_PLATE.get()), "Insulator and draw plate");
         ItemStack wires = craft("wire drawing", 3, 1, copperIngots.removeLast(), plate, insulator);
         check(wires.is(ElectricModule.OVERHEAD_WIRE.asItem()) && wires.getCount() == ConductorRecipe.WIRES
-                && near(Compositions.of(wires).amountOf(TRTRSubstances.COPPER), 10.0 / ConductorRecipe.WIRES, 1e-9), "A crucible copper ingot draws into eight wires: " + wires);
+                && Conductors.relativeResistance(Compositions.of(wires)) > 5, "A crucible copper ingot draws into eight wires, full of iron: " + wires);
         ItemStack dynamoItem = craft("dynamo", 3, 3, iron, wires, iron, wires, bearing, wires, iron, copperIngots.removeLast(), iron);
         check(dynamoItem.is(ElectricModule.DYNAMO.asItem()), "The ground bearing, copper wire and a copper ingot make the dynamo");
         wires.shrink(3);
@@ -987,6 +987,8 @@ final class ProgressionSmoke {
         }
         place(new BlockPos(1, 1, 2), PowerModule.WOODEN_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
         DynamoBlockEntity dynamo = place(dynamoPos, ElectricModule.DYNAMO.get().defaultBlockState());
+        dynamo.setWinding(dynamoItem.get(ElectricModule.WINDING.get()));
+        check(dynamo.efficiency() > 0.3 && dynamo.efficiency() < 0.4, "Wound with crucible copper it wastes two thirds: " + dynamo.efficiency());
         for (BlockPos pos : List.of(new BlockPos(1, 2, 3), new BlockPos(2, 2, 3), new BlockPos(3, 2, 3))) {
             ConductorBlockEntity wire = place(pos, ElectricModule.OVERHEAD_WIRE.get().defaultBlockState());
             wire.setComposition(Composition.of(Compositions.of(wires)));
@@ -1019,7 +1021,7 @@ final class ProgressionSmoke {
             result = ElectricNetwork.settle(level, helper.absolutePos(cellPos));
         }
         check(spin != null && near(spin.supply(), 1600, 1e-6) && dynamo.shaftWatts() > 1000, "The wheel turns the dynamo: " + dynamo.shaftWatts() + " W");
-        check(result != null && result.generation() > 800 && cell.cellAmperes() > 0 && cell.deposit().amountOf(TRTRSubstances.COPPER) > 0,
+        check(result != null && result.generation() > 400 && cell.cellAmperes() > 0 && cell.deposit().amountOf(TRTRSubstances.COPPER) > 0,
                 "The dynamo's current plates copper in the cell: " + cell.cellAmperes() + " A, " + cell.deposit());
         check(Civilization.level(server) == Milestone.ELECTROLYSIS.level(), "A dynamo-fed cell making product reaches the electrolysis milestone");
         // Skip ahead with the cell's own electrolyse(): a hundred and twenty seconds at 1000 A.

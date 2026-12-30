@@ -28,11 +28,15 @@ icon: trtr:dynamo
 
 <Recipe id="trtr:water_turbine" />
 
-<Item id="trtr:dynamo" />（发电机）是机械网络里的一个负载，接在轴上，另一面接导线。它把轴功率的 85% 变成电，最多吃 120 kW；电网要多少它就从轴上取多少。发电机要一个精度 4 的零件（轴承或阀件），见蒸汽那篇的机床。
+<Item id="trtr:dynamo" />（发电机）是机械网络里的一个负载，接在轴上，另一面接导线。电解铜绕的把轴功率的 85% 变成电，最多吃 120 kW；电网要多少它就从轴上取多少。发电机要一个精度 4 的零件（轴承或阀件），见蒸汽那篇的机床。
+
+**发电机和电动机记着绕它们的是什么铜。** 合成时放进去的导线就是绕组，坩埚铜绕的只有三分之一的功率变成电，其余变成热。第一台只能用坩埚铜，先拿它带精炼槽；有了电解铜，把三段新导线排在机器上面重绕一次，效率就到 85%。
+
+<Recipe id="trtr:dynamo_rewinding" />
 
 动力源可以是：
 
-- **水轮、风车**：一只满水的上击水轮只有 1.6 kW，发出来一千三百多瓦，点几盏灯还行。
+- **水轮、风车**：一只满水的上击水轮只有 1.6 kW，电解铜绕的发电机发出来一千三百多瓦，点几盏灯还行。
 - **蒸汽机**：瓦特机 10 kW，高压机 30 kW。汽轮机只能带发电机。
 - **<Item id="trtr:water_turbine" />**：要一道坝。水轮机正上方是一根连续的水柱（压力钢管），最多算 16 格高；水柱顶上那片水里的水源格数是流量，最多算 8。功率 = 水头 × 流量 × 约 780 W，不到 20 kW 就不转，封顶 100 kW。空手右键看水头、流量和功率。冷到下雪的地方会冻住。
 
@@ -60,21 +64,33 @@ icon: trtr:dynamo
 
 <Recipe id="trtr:fuse_link" />
 
-<Recipe id="trtr:incandescent_lamp" />
-
 <Recipe id="trtr:electric_motor" />
 
 - <Item id="trtr:knife_switch" />：串在线上，空手右键开合。
 - <Item id="trtr:fuse_box" />：串在线上，超过 60 A 就熔断，保住后面的导线。断了以后拿 <Item id="trtr:fuse_link" /> 右键换一根。
 - <Item id="trtr:ammeter" />、<Item id="trtr:voltmeter" />：右键读电流、电压；比较器读得出它们的信号，可以做自动控制。
 - <Item id="trtr:incandescent_lamp" /> 60 W，电不够就变暗。<Item id="trtr:arc_lamp" /> 500 W，更亮，电压不到一半点不着。
-- <Item id="trtr:electric_motor" />：把电变回轴功率（85%），最多 10 kW。在远处用电带一台锯或泵，比拉一条长轴省事。
+- <Item id="trtr:electric_motor" />：把电变回轴功率，电解铜绕的 85%，最多 10 kW。在远处用电带一台锯或泵，比拉一条长轴省事。
 
 **电网状态**：空手右键发电机、导线、灯或电池，状态行里都有整网的这一段：
 
 > 发电 8400 W · 用电 9000 W · 供电 88% · 线损 300 W
 
 电不够时所有用电器按同一比例少拿电：灯变暗，电解槽电流变小，电炉升温变慢。电网不会像传动轴那样整个停下。线损高就是线太长、太细或者铜不纯，换母线或电解铜。
+
+## 碳丝灯
+
+<Recipe id="trtr:filament_pack" />
+
+<Recipe id="trtr:air_filled_lamp" />
+
+<Recipe id="trtr:mercury_vacuum_pump" />
+
+碳丝在空气里一通电就烧断，所以灯泡要先抽真空：
+
+1. 把线和木炭用黏土封成 <Item id="trtr:filament_pack" />，入窑烧到 1000 K，得 <Item id="trtr:carbon_filament" />。
+2. 碳丝、玻璃（或 <Item id="trtr:lamp_chimney" />）和瓷瓶合成 <Item id="trtr:air_filled_lamp" />。这时候别接电，接上闪一下就碎，只剩一个瓷瓶。
+3. <Item id="trtr:mercury_vacuum_pump" />接在轴上（60 W，曲柄就带得动），把灯放进去，半分钟抽好一只，空手取出 <Item id="trtr:incandescent_lamp" />，再接上电网。泵里的汞不消耗；漏斗能送灯进去、从下面接走。
 
 ## 自动控制和电报
 

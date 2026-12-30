@@ -152,10 +152,10 @@ ITEMS = {
     'valve_gear': ('阀件', 'Valve Gear', 'A small steel slide valve with ground faces and a rod.'),
 }
 HANDHELD = ['rabble', 'sampling_spoon']
-# com.trtr.ironworks.CastLooks reports trtr:casting as the place of the casting in CastIron.Casting, divided by ten.
-CASTINGS = ['grate', 'pot', 'pipe', 'gear_blank', 'roll', 'cylinder', 'frame', 'anvil', 'jaw_plate']
+# com.trtr.ironworks.CastLooks reports trtr:casting as the place of the casting in CastIron.Casting, divided by a hundred.
+CASTINGS = ['grate', 'pot', 'pipe', 'gear_blank', 'roll', 'cylinder', 'frame', 'anvil', 'jaw_plate', 'cannon', 'cannon_ball', 'rail_chair']
 for name in ['wooden_pattern', 'sand_mold']:
-    item_looks(name, 'casting', {place / 10: f'{name}_{casting}' for place, casting in enumerate(CASTINGS, 1)})
+    item_looks(name, 'casting', {place / 100: f'{name}_{casting}' for place, casting in enumerate(CASTINGS, 1)})
 for name, (zh, en, look) in ITEMS.items():
     if name not in ('wooden_pattern', 'sand_mold'):
         item_model(name, parent='minecraft:item/handheld' if name in HANDHELD else 'minecraft:item/generated')
@@ -276,6 +276,7 @@ T.update({
     'casting.trtr.roll': ('轧辊', 'Mill roll'), 'casting.trtr.cylinder': ('气缸', 'Cylinder'),
     'casting.trtr.frame': ('机架', 'Machine frame'), 'casting.trtr.anvil': ('铁砧', 'Anvil'),
     'casting.trtr.jaw_plate': ('颚板', 'Jaw plate'),
+    'casting.trtr.cannon': ('炮管', 'Cannon barrel'), 'casting.trtr.cannon_ball': ('铁弹', 'Cannon balls'), 'casting.trtr.rail_chair': ('轨枕座', 'Rail chairs'),
     'rolling.trtr.plate': ('板', 'plate'), 'rolling.trtr.angle': ('角钢', 'angle'), 'rolling.trtr.pipe': ('管', 'pipe'),
     'rolling.trtr.beam': ('工字梁', 'I-beam'), 'rolling.trtr.rail': ('钢轨', 'rail'),
     'rolling.trtr.girder': ('大梁', 'girder'),

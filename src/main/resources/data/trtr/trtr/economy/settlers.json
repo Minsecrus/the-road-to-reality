@@ -1615,7 +1615,18 @@
       "min_level": 6
     },
     {
-      "id": "cut_gear_61",
+      "id": "cannon_barrel_61",
+      "output": "trtr:cannon_barrel",
+      "count": 1,
+      "inputs": {
+        "trtr:cannon_casting": 1
+      },
+      "hours": 2.0,
+      "fuel": {},
+      "min_level": 6
+    },
+    {
+      "id": "cut_gear_62",
       "output": "trtr:cut_gear",
       "count": 1,
       "inputs": {
@@ -1626,7 +1637,7 @@
       "min_level": 6
     },
     {
-      "id": "machined_frame_62",
+      "id": "machined_frame_63",
       "output": "trtr:machined_frame",
       "count": 1,
       "inputs": {
@@ -1637,7 +1648,7 @@
       "min_level": 6
     },
     {
-      "id": "bearing_63",
+      "id": "bearing_64",
       "output": "trtr:bearing",
       "count": 1,
       "inputs": {
@@ -1648,7 +1659,7 @@
       "min_level": 6
     },
     {
-      "id": "valve_gear_64",
+      "id": "valve_gear_65",
       "output": "trtr:valve_gear",
       "count": 1,
       "inputs": {
@@ -1659,7 +1670,7 @@
       "min_level": 6
     },
     {
-      "id": "angle_iron_65",
+      "id": "angle_iron_66",
       "output": "trtr:angle_iron",
       "count": 1,
       "inputs": {
@@ -1670,7 +1681,7 @@
       "min_level": 5
     },
     {
-      "id": "i_beam_66",
+      "id": "i_beam_67",
       "output": "trtr:i_beam",
       "count": 1,
       "inputs": {
@@ -1681,7 +1692,7 @@
       "min_level": 5
     },
     {
-      "id": "iron_girder_67",
+      "id": "iron_girder_68",
       "output": "trtr:iron_girder",
       "count": 1,
       "inputs": {
@@ -1692,7 +1703,7 @@
       "min_level": 5
     },
     {
-      "id": "steel_girder_68",
+      "id": "steel_girder_69",
       "output": "trtr:steel_girder",
       "count": 1,
       "inputs": {
@@ -1703,7 +1714,7 @@
       "min_level": 6
     },
     {
-      "id": "steel_rail_69",
+      "id": "steel_rail_70",
       "output": "trtr:steel_rail",
       "count": 1,
       "inputs": {
@@ -1714,7 +1725,7 @@
       "min_level": 5
     },
     {
-      "id": "overhead_wire_70",
+      "id": "overhead_wire_71",
       "output": "trtr:overhead_wire",
       "count": 4,
       "inputs": {
@@ -1725,7 +1736,7 @@
       "min_level": 8
     },
     {
-      "id": "busbar_71",
+      "id": "busbar_72",
       "output": "trtr:busbar",
       "count": 1,
       "inputs": {
@@ -1736,7 +1747,7 @@
       "min_level": 8
     },
     {
-      "id": "refractory_bricks_72",
+      "id": "refractory_bricks_73",
       "output": "trtr:refractory_bricks",
       "count": 1,
       "inputs": {
@@ -1747,7 +1758,7 @@
       "min_level": 1
     },
     {
-      "id": "mortared_bricks_73",
+      "id": "mortared_bricks_74",
       "output": "trtr:mortared_bricks",
       "count": 1,
       "inputs": {
@@ -1759,7 +1770,7 @@
       "min_level": 4
     },
     {
-      "id": "mortared_refractory_bricks_74",
+      "id": "mortared_refractory_bricks_75",
       "output": "trtr:mortared_refractory_bricks",
       "count": 1,
       "inputs": {
@@ -1771,7 +1782,7 @@
       "min_level": 4
     },
     {
-      "id": "cement_clinker_75",
+      "id": "cement_clinker_76",
       "output": "trtr:cement_clinker",
       "count": 1,
       "inputs": {
@@ -1784,7 +1795,7 @@
       "min_level": 5
     },
     {
-      "id": "ground_clinker_76",
+      "id": "ground_clinker_77",
       "output": "trtr:ground_clinker",
       "count": 1,
       "inputs": {
@@ -1795,7 +1806,7 @@
       "min_level": 5
     },
     {
-      "id": "slag_bricks_77",
+      "id": "slag_bricks_78",
       "output": "trtr:slag_bricks",
       "count": 1,
       "inputs": {
@@ -1806,7 +1817,7 @@
       "min_level": 5
     },
     {
-      "id": "slag_paving_78",
+      "id": "slag_paving_79",
       "output": "trtr:slag_paving",
       "count": 1,
       "inputs": {
@@ -1817,7 +1828,7 @@
       "min_level": 5
     },
     {
-      "id": "assay_reagent_79",
+      "id": "assay_reagent_80",
       "output": "trtr:assay_reagent",
       "count": 4,
       "inputs": {

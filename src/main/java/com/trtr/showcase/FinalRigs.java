@@ -135,6 +135,9 @@ final class FinalRigs {
             rig.use(14, 0, 4, rig.stack("iron_catalyst"), UP);
             rig.use(14, 0, 4, rig.stack("soft_iron_liner"), UP);
             rig.set(15, 0, 4, "ammonia_condenser");
+            // The shaft on from the gearbox of the compressor turns the refrigerator of the condenser (2 kW).
+            rig.set(14, 0, 3, "iron_shaft[axis=x]");
+            rig.set(15, 0, 3, "gearbox");
             for (int x = 16; x <= 19; x++) {
                 rig.set(x, 0, 4, "lead_scrubber[facing=east]");
                 rig.liquid0(x, 0, 4);

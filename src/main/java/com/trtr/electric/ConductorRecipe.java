@@ -2,13 +2,16 @@ package com.trtr.electric;
 
 import com.trtr.TRTRComponents;
 import com.trtr.chem.Element;
+import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
+import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
 import com.trtr.process.Conductors;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CustomRecipe;
@@ -31,6 +34,9 @@ public class ConductorRecipe extends CustomRecipe {
     public static final int BUSBAR_METAL = 3;
     /** 够做导体的金属至少这么多 mol（一锭 10 mol）。 */
     public static final double MIN_METAL_MOL = 5;
+    /** 一锭坩埚铜：铜里带质量 1% 的铁。 */
+    private static final Mixture CRUCIBLE_COPPER = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 9.886)
+            .plus(TRTRSubstances.IRON, 0.114);
 
     public ConductorRecipe(CraftingBookCategory category) {
         super(category);
@@ -41,12 +47,20 @@ public class ConductorRecipe extends CustomRecipe {
         if (stack.isEmpty() || stack.is(ElectricModule.OVERHEAD_WIRE.asItem()) || stack.is(ElectricModule.BUSBAR.asItem())) {
             return false;
         }
-        Mixture metal = Compositions.of(stack);
+        Mixture metal = stockMetal(stack);
         if (metal.totalMoles() < MIN_METAL_MOL) return false;
         double conductor = Conductors.massPercent(metal, Element.CU) + Conductors.massPercent(metal, Element.AL)
                 + Conductors.massPercent(metal, Element.FE);
         // Ores hold these elements too, but bound to sulfur, oxygen and carbon: a conductor is mostly metal.
         return conductor >= 90;
+    }
+
+    /**
+     * 拉线时一块料的成分。坩埚浇出的铜锭不记成分（好堆叠），拉成线就按坩埚铜算：含铁 1%（docs/017），相对电阻 7；
+     * 电解槽出的锭记着成分。
+     */
+    static Mixture stockMetal(ItemStack stack) {
+        return stack.is(Items.COPPER_INGOT) && !stack.has(TRTRComponents.COMPOSITION.get()) ? CRUCIBLE_COPPER : Compositions.of(stack);
     }
 
     private static ItemStack make(net.minecraft.world.level.ItemLike item, int count, Mixture each) {
@@ -85,12 +99,12 @@ public class ConductorRecipe extends CustomRecipe {
 
     /** 一块金属拉出的导线。 */
     public static ItemStack wires(ItemStack stock) {
-        return make(ElectricModule.OVERHEAD_WIRE, WIRES, share(Compositions.of(stock), 1.0 / WIRES));
+        return make(ElectricModule.OVERHEAD_WIRE, WIRES, share(stockMetal(stock), 1.0 / WIRES));
     }
 
     /** 三块金属打出的母线。 */
     public static ItemStack busbars(ItemStack stock) {
-        return make(ElectricModule.BUSBAR, BUSBARS, share(Compositions.of(stock), (double) BUSBAR_METAL / BUSBARS));
+        return make(ElectricModule.BUSBAR, BUSBARS, share(stockMetal(stock), (double) BUSBAR_METAL / BUSBARS));
     }
 
     private static ItemStack result(CraftingInput input) {

@@ -184,7 +184,14 @@ def vessels():
     m.bar((6, 13, 0.5), (10, 14, 1.5), 'red_paint')
     m.write()
 
-    m = Model('ammonia_condenser', particle='frame')
+    for running in (False, True):
+        condenser(running)
+    block_states('ammonia_condenser', {'running=false': 'ammonia_condenser', 'running=true': 'ammonia_condenser_running'}, facing=False)
+
+
+def condenser(running):
+    """Refrigerated, the whole coil frosts over; otherwise only the first turns sweat cold."""
+    m = Model('ammonia_condenser' + ('_running' if running else ''), base='ammonia_condenser', particle='frame')
     m.box((0, 0, 0), (16, 1.5, 16), {'*': 'frame', 'u': 'tray', 'd': 'frame_top'})
     m.box((0, 14.5, 0), (16, 16, 16), {'*': 'frame', 'u': 'frame_top', 'd': 'frame_top'})
     for x in (0, 14):
@@ -192,14 +199,13 @@ def vessels():
             m.bar((x, 1.5, z), (x + 2, 14.5, z + 2), 'dark_iron')
     m.box((5, 1.5, 5), (11, 14.5, 11), 'core')
     for i, y in enumerate((2, 4.1, 6.2, 8.3, 10.4, 12.5)):
-        pipe = 'frost' if i < 3 else 'copper'
+        pipe = 'frost' if running or i < 2 else 'copper'
         for a, b in (((2, y, 1), (14, y + 1.5, 2.5)), ((2, y, 13.5), (14, y + 1.5, 15)), ((1, y, 2), (2.5, y + 1.5, 14)), ((13.5, y, 2), (15, y + 1.5, 14))):
             m.bar(a, b, pipe)
-        if i == 2:  # ice bridging the first cold turn
+        if running and i == 2:  # ice bridging the first cold turn
             for a, b in (((4, 5.6, 0.9), (6, 6.2, 1.5)), ((9, 5.6, 14.5), (12, 6.2, 15.1)), ((0.9, 5.6, 8), (1.5, 6.2, 11)), ((14.5, 5.6, 4), (15.1, 6.2, 6))):
                 m.bar(a, b, 'frost')
     m.write()
-    block_states('ammonia_condenser', {'': 'ammonia_condenser'}, facing=False)
 
 
 def compressor(running=False):

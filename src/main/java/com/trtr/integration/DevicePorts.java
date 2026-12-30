@@ -41,6 +41,7 @@ public final class DevicePorts {
         port(event, com.trtr.synthesis.SynthesisModule.KILN_ENTITY.get());
         port(event, com.trtr.electric.ElectricModule.CELL_ENTITY.get());
         port(event, com.trtr.electric.ElectricModule.FURNACE_ENTITY.get());
+        port(event, com.trtr.electric.ElectricModule.VACUUM_PUMP_ENTITY.get());
     }
 
     private static <T extends BlockEntity & ItemPort.Device> void port(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {

@@ -63,8 +63,8 @@ shaped('spyglass', ['L ', 'CL'], {'L': 'glass_lens', 'C': 'minecraft:copper_ingo
 write('data/trtr/recipe/magnifier.json', {'type': 'trtr:magnifier', 'category': 'misc'})
 write('data/trtr/recipe/glassmakers_soap.json', {'type': 'trtr:glassmakers_soap', 'category': 'misc'})
 shaped('retort_from_glass', ['G ', 'BB'], {'G': 'glass_retort', 'B': 'minecraft:brick'}, output='retort')
-shapeless('incandescent_lamp_from_chimney', ['lamp_chimney', 'minecraft:charcoal', 'porcelain_insulator'],
-          output='incandescent_lamp')
+shapeless('incandescent_lamp_from_chimney', ['lamp_chimney', 'carbon_filament', 'porcelain_insulator'],
+          output='air_filled_lamp')
 # Window glass into blocks: four panes fused. Only clear glass gives the plain block the instrument recipes want.
 for pane, block in {'glass_pane': 'glass', 'green_stained_glass_pane': 'green_stained_glass',
                     'lime_stained_glass_pane': 'lime_stained_glass', 'purple_stained_glass_pane': 'purple_stained_glass'}.items():

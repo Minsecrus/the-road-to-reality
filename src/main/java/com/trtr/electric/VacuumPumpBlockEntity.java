@@ -1,0 +1,121 @@
+package com.trtr.electric;
+
+import com.trtr.fluid.ItemPort;
+import com.trtr.power.MechanicalBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 汞柱真空泵（斯普伦格泵，docs/014 M4c）：汞一滴一滴落下细玻璃管，把灯泡里的空气夹在两滴之间带走；
+ * 轴只管把落下来的汞再提回上面的球里。汞装在泵里，不消耗。没抽气的碳丝灯进去，抽好气封了口的出来。
+ */
+public class VacuumPumpBlockEntity extends MechanicalBlockEntity implements ItemPort.Device {
+    public static final double WATTS = 60;
+    public static final double SECONDS_PER_LAMP = 30;
+    public static final int CAPACITY = 16;
+
+    private int waiting;
+    private int done;
+    private double progress;
+
+    public VacuumPumpBlockEntity(BlockPos pos, BlockState state) {
+        super(ElectricModule.VACUUM_PUMP_ENTITY.get(), pos, state);
+    }
+
+    @Override
+    public double demandWatts() {
+        return waiting > 0 && done < CAPACITY ? WATTS : 0;
+    }
+
+    @Override
+    protected boolean showsRunning(double ratio) {
+        return ratio > 0 && demandWatts() > 0;
+    }
+
+    @Override
+    protected void work(double ratio) {
+        if (ratio <= 0 || demandWatts() <= 0) return;
+        progress += ratio / SECONDS_PER_LAMP;
+        if (progress >= 1) {
+            progress = 0;
+            waiting--;
+            done++;
+            level.playSound(null, worldPosition, SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.BLOCKS, 0.5F, 1.4F);
+        }
+        setChanged();
+    }
+
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        if (!one.is(ElectricModule.AIR_FILLED_LAMP.asItem()) || waiting >= CAPACITY) return false;
+        if (!simulate) {
+            waiting++;
+            setChanged();
+        }
+        return true;
+    }
+
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        int taken = Math.min(max, done);
+        if (!simulate && taken > 0) {
+            done -= taken;
+            setChanged();
+        }
+        return taken <= 0 ? ItemStack.EMPTY : new ItemStack(ElectricModule.INCANDESCENT_LAMP.asItem(), taken);
+    }
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return held.is(ElectricModule.AIR_FILLED_LAMP.asItem());
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        while (!held.isEmpty() && insertItem(held, false)) held.consume(1, player);
+        player.displayClientMessage(status(), true);
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        ItemStack lamps = extractItem(CAPACITY, false);
+        if (!lamps.isEmpty()) player.getInventory().placeItemBackInInventory(lamps);
+        player.displayClientMessage(status(), true);
+    }
+
+    @Override
+    public Component status() {
+        return Component.translatable("message.trtr.vacuum_pump", waiting, Math.round(progress * 100), done).append(" · ").append(super.status());
+    }
+
+    @Override
+    public void dropContents() {
+        if (waiting > 0) drop(new ItemStack(ElectricModule.AIR_FILLED_LAMP.asItem(), waiting));
+        drop(extractItem(CAPACITY, false));
+        waiting = 0;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt("waiting", waiting);
+        tag.putInt("done", done);
+        tag.putDouble("progress", progress);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        waiting = tag.getInt("waiting");
+        done = tag.getInt("done");
+        progress = tag.getDouble("progress");
+    }
+}

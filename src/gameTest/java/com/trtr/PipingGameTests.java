@@ -738,6 +738,7 @@ public class PipingGameTests {
         for (int tick = 1; tick <= seconds; tick++) {
             second(helper, holderCells);
             compressor.settled(FULL_POWER);
+            helper.<com.trtr.synthesis.AmmoniaCondenserBlockEntity>getBlockEntity(converterPos.east()).settled(FULL_POWER);
             converter.stepSecond();
             second(helper, wet);
             second(helper, vats);
