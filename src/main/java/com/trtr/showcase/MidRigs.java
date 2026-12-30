@@ -108,9 +108,13 @@ final class MidRigs {
                 boolean wall = pos.getX() == 0 || pos.getX() == 6 || pos.getZ() == 0 || pos.getZ() == 4 || pos.getY() == 0 || pos.getY() == 3;
                 if (wall) rig.loose(pos.getX(), pos.getY(), pos.getZ(), pos.getZ() == 0 && pos.getY() > 0 && pos.getY() < 3 ? "minecraft:glass" : "bituminous_coal_seam");
             }
+            // A door in the glass: gas is only reckoned while somebody is in the heading (or was, less than five minutes ago).
+            rig.loose(3, 1, 0, "minecraft:spruce_door[facing=south,half=lower]");
+            rig.loose(3, 2, 0, "minecraft:spruce_door[facing=south,half=upper]");
             rig.loose(2, 1, 2, "safety_lamp");
             rig.use(2, 1, 2, rig.stack("tallow", 2), UP);
             rig.loose(4, 1, 2, "caged_bird");
+            rig.supply("minecraft:torch", 2);
         });
 
         hazard(Hall.MINEWORKS, "foul_heading", 7, 5, rig -> {
@@ -439,6 +443,9 @@ final class MidRigs {
             rig.use(1, 0, 1, rig.stack("boiler_feed_pump"), UP);
             for (int i = 0; i < 10; i++) rig.use(1, 0, 1, new ItemStack(Items.COAL), UP);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), UP);
+            // Coal from a hopper on top keeps the firebox stocked; the feed pump keeps the water up.
+            rig.hopper(1, 1, 1, "down", new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64),
+                    new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64));
             rig.use(4, 0, 1, rig.stack("mill_roll", 2), UP);
             rig.use(4, 0, 1, rig.stack("mill_roll", 1), UP);
             // Something for the engine to turn without a hand at it: a millstone geared to the same line.
@@ -465,7 +472,7 @@ final class MidRigs {
             rig.supply("water_gauge", 2);
             rig.supply("spiegeleisen", 8);
         });
-        add(Hall.IRONWORKS, "steel_furnaces", 12, 4, rig -> {
+        add(Hall.IRONWORKS, "steel_furnaces", 12, 8, rig -> {
             rig.set(1, 0, 1, "puddling_furnace[facing=north]");
             rig.chamber(1, 0, 1, FIREBRICK, 10);
             MultiblockCoreBlockEntity puddler = rig.be(1, 0, 1);
@@ -486,14 +493,24 @@ final class MidRigs {
             rig.use(7, 0, 1, rig.stack("wrought_iron_bar", 2), NORTH);
             rig.use(7, 0, 1, rig.stack("pig_iron", 2), NORTH);
             for (int i = 0; i < 8; i++) rig.use(7, 0, 1, rig.stack("coke"), NORTH);
-            rig.set(9, 0, 1, "basic_converter");
-            rig.set(10, 0, 2, "silica_bricks");
-            rig.set(10, 1, 2, "dolomite_bricks");
+            // The crucible furnace wants a blast to reach 1850 K: a powered bellows off a wheel behind.
+            rig.wheel(2, 6, 1);
+            rig.set(2, 0, 5, "wooden_shaft[axis=z]");
+            rig.set(2, 0, 4, "gearbox");
+            for (int x = 3; x <= 8; x++) rig.set(x, 0, 4, "wooden_shaft[axis=x]");
+            rig.set(9, 0, 4, "gearbox");
+            rig.set(9, 0, 3, "wooden_shaft[axis=z]");
+            rig.set(9, 0, 2, "wooden_shaft[axis=z]");
+            rig.set(9, 0, 1, "camshaft[axis=z]");
+            rig.set(8, 0, 1, "powered_bellows[facing=west]");
+            rig.set(11, 0, 1, "basic_converter");
+            rig.set(11, 0, 3, "silica_bricks");
+            rig.set(11, 1, 3, "dolomite_bricks");
             rig.chain(0, 3, "pig_iron", "rabble", "iron_bloom", "wrought_iron_bar", "spiegeleisen", "sampling_spoon", "blast_furnace_slag");
             rig.supply("pig_iron", 32);
             rig.supply("wrought_iron_bar", 16);
             rig.supply("coke", 64);
-            rig.supply("minecraft:coal", 32);
+            rig.supply("minecraft:coal", 64);
             rig.supply("rabble", 1);
             rig.supply("sampling_spoon", 1);
             rig.supply("minecraft:torch", 4);

@@ -147,6 +147,11 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
     }
 
     /** 装入一件；装不下返回 false。 */
+    /** 此刻装不装得下这一件（漏斗先问再给）。 */
+    public boolean wouldCharge(ItemStack stack) {
+        return crucible.fits(chargeOf(stack));
+    }
+
     public boolean charge(ItemStack stack) {
         boolean added = !cracked() && crucible.add(chargeOf(stack));
         if (added) setChanged();

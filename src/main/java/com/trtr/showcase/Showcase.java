@@ -662,6 +662,62 @@ public final class Showcase {
         return lines;
     }
 
+    /**
+     * What every chest, hopper and other item store of every rig holds ("hall/rig block x,y,z: item=count, ..."): the
+     * products a line has made, read as counts. Empty stores are listed too, so a line that made nothing shows it.
+     */
+    public static List<String> stores(ServerLevel level) {
+        List<String> lines = new ArrayList<>();
+        ShowcaseData data = ShowcaseData.get(level);
+        for (Hall hall : Hall.values()) {
+            for (ShowcaseData.RigBlock block : data.rigBlocks(hall)) {
+                BlockPos pos = BlockPos.of(block.pos());
+                if (!level.isLoaded(pos) || block.block().isEmpty()) continue;
+                String where = hall.key() + "/" + block.rig() + " " + block.block().replace("minecraft:", "").replace("trtr:", "") + " "
+                        + pos.toShortString() + ": ";
+                if (level.getBlockEntity(pos) instanceof com.trtr.fluid.GasHolderBlockEntity holder) {
+                    lines.add(where + "gas " + amounts(holder.gas()));
+                    continue;
+                }
+                if (level.getBlockEntity(pos) instanceof com.trtr.electric.ElectricFurnaceBlockEntity furnace) {
+                    lines.add(where + "in the furnace " + amounts(furnace.furnace().contents()) + "; charge " + furnace.inputs() + "; done " + furnace.outputs());
+                    continue;
+                }
+                if (level.getBlockEntity(pos) instanceof com.trtr.fluid.VesselBlockEntity vessel) {
+                    lines.add(where + "dissolved " + amounts(vessel.solution().solutes()) + "; suspended " + amounts(vessel.solution().suspended())
+                            + "; on the bottom " + amounts(vessel.sediment()));
+                    continue;
+                }
+                if (!(level.getBlockEntity(pos) instanceof net.minecraft.world.Container container)) continue;
+                Map<String, Integer> held = new TreeMap<>();
+                for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                    ItemStack stack = container.getItem(slot);
+                    if (stack.isEmpty()) continue;
+                    String name = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
+                    // Crystals and metal buttons are one item each whatever they are made of: name the main substance.
+                    if (name.equals("crystals") || name.equals("metal_button")) {
+                        name += " of " + com.trtr.component.Compositions.of(stack).asMap().entrySet().stream().max(Map.Entry.comparingByValue())
+                                .map(entry -> entry.getKey().id()).orElse("nothing");
+                    }
+                    held.merge(name, stack.getCount(), Integer::sum);
+                }
+                lines.add(where + (held.isEmpty() ? "empty" : held.toString()));
+            }
+        }
+        return lines;
+    }
+
+    /** "hydrogen 30.2, nitrogen 10.0" for a mixture, largest first, in mol. */
+    public static String amounts(com.trtr.chem.Mixture mixture) {
+        if (mixture.isEmpty()) return "none";
+        StringBuilder text = new StringBuilder();
+        mixture.asMap().entrySet().stream().sorted((a, b) -> Double.compare(b.getValue(), a.getValue())).forEach(entry -> {
+            if (!text.isEmpty()) text.append(", ");
+            text.append(entry.getKey().id()).append(' ').append(String.format(java.util.Locale.ROOT, "%.2f", entry.getValue()));
+        });
+        return text.toString();
+    }
+
     /** Where a rig's own coordinates start (the first thing recorded for it); null when the hall has no such rig. */
     public static BlockPos rigOrigin(ServerLevel level, Hall hall, String name) {
         for (ShowcaseData.RigBlock block : ShowcaseData.get(level).rigBlocks(hall)) {

@@ -47,11 +47,14 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * 空手右键：有成品先取成品，否则开关电源。潜行空手右键：把设定温度调高一档（到头回到最低）。
  */
-public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements ElectricEndpoint, ElectricBlock.Handler {
+public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements ElectricEndpoint, ElectricBlock.Handler,
+        com.trtr.fluid.ItemPort.Device {
     public enum Kind { RESISTANCE, ARC }
 
     public static final int SLOTS = 4;
     public static final int MAX_ELECTRODES = 3;
+    /** 漏斗口：阿奇逊炉一炉至多添这么多 mol 二氧化硅，炭按 1:3 跟上；电弧炉添到容量的一半。 */
+    public static final double SILICA_PORT_MOL = 40;
 
     private final class Node implements ElectricNode {
         @Override
@@ -298,6 +301,52 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return true;
     }
 
+    /** 漏斗口：玩家能投的都收。砂和炭两样各走各的漏斗也行，按 SiO2 : C = 1 : 3 配着收。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        if (!accepts(one) || one.isDamageableItem() || com.trtr.fluid.FluidItems.capacity(one) > 0) return false;
+        if (kind() == Kind.ARC) {
+            if (!one.is(ElectricModule.GRAPHITE_ELECTRODE.get()) && furnace.contents().totalMoles() > ElectricHeat.ARC_CAPACITY_MOL / 2) return false;
+        } else if (!one.is(ElectricModule.ANODE_SLIME.get()) && !one.is(ElectricModule.GREEN_ELECTRODE.get())) {
+            Mixture charge = chargeMixture();
+            Mixture added = Compositions.of(one);
+            double silica = charge.amountOf(TRTRSubstances.SILICA);
+            double carbon = charge.amountOf(TRTRSubstances.CARBON);
+            if (added.amountOf(TRTRSubstances.CARBON) >= 0.5 * added.totalMoles()) {
+                if (carbon >= 3 * silica - 1e-9) return false;
+            } else if (silica >= SILICA_PORT_MOL || carbon < 3 * silica - 1e-9) {
+                return false;
+            }
+        }
+        return simulate ? hasRoomFor(one) : insert(one.copyWithCount(1));
+    }
+
+    private boolean hasRoomFor(ItemStack one) {
+        if (kind() == Kind.ARC) {
+            return one.is(ElectricModule.GRAPHITE_ELECTRODE.get()) ? electrodeSeconds <= (MAX_ELECTRODES - 1) * ElectricHeat.ELECTRODE_SECONDS
+                    : furnace.fits(Compositions.of(one), params());
+        }
+        return inputs.size() < SLOTS || inputs.stream().anyMatch(slot -> ItemStack.isSameItemSameComponents(slot, one)
+                && slot.getCount() < slot.getMaxStackSize());
+    }
+
+    /** 漏斗口：电阻炉的成品随出随取；电弧炉和手一样，断了电才出炉。 */
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        if (outputs.isEmpty() && kind() == Kind.ARC && !on && !furnace.contents().isEmpty()) {
+            List<ItemStack> heat = poured(furnace.contents());
+            if (simulate) return heat.isEmpty() ? ItemStack.EMPTY : heat.get(0);
+            outputs.addAll(tap());
+        }
+        if (outputs.isEmpty()) return ItemStack.EMPTY;
+        ItemStack first = outputs.get(0);
+        if (simulate) return first.copyWithCount(Math.min(max, first.getCount()));
+        ItemStack taken = first.split(max);
+        if (first.isEmpty()) outputs.remove(0);
+        setChanged();
+        return taken;
+    }
+
     private static boolean isMetal(Substance substance) {
         return substance.formula().atoms().size() == 1 && substance != TRTRSubstances.CARBON
                 && substance != ElectricSubstances.GRAPHITE && substance != ElectricSubstances.PHOSPHORUS;
@@ -308,16 +357,24 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         List<ItemStack> out = new ArrayList<>(outputs);
         outputs.clear();
         if (kind() == Kind.ARC && !furnace.contents().isEmpty()) {
-            Mixture all = furnace.dump().atTemperature(Heat.AMBIENT_K);
-            Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
-            Mixture rest = all.filter(substance -> !isMetal(substance));
-            if (metal.totalMoles() >= 0.01) {
-                out.add(ElectricModule.metal(metal));
+            Mixture all = furnace.dump();
+            out.addAll(poured(all));
+            if (all.filter(ElectricFurnaceBlockEntity::isMetal).totalMoles() >= 0.01) {
                 com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/arc_furnace");
             }
-            if (rest.totalMoles() >= 0.01) out.add(Compositions.with(TRTRItems.SLAG.get(), rest));
         }
         setChanged();
+        return out;
+    }
+
+    /** 炉里这些东西倒出来是哪几件：一块合金、一份渣。 */
+    private static List<ItemStack> poured(Mixture contents) {
+        List<ItemStack> out = new ArrayList<>();
+        Mixture all = contents.atTemperature(Heat.AMBIENT_K);
+        Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
+        Mixture rest = all.filter(substance -> !isMetal(substance));
+        if (metal.totalMoles() >= 0.01) out.add(ElectricModule.metal(metal));
+        if (rest.totalMoles() >= 0.01) out.add(Compositions.with(TRTRItems.SLAG.get(), rest));
         return out;
     }
 

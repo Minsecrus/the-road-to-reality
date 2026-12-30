@@ -128,6 +128,13 @@ public class CupellationHearthBlockEntity extends FurnaceBlockEntity implements 
         return true;
     }
 
+    /** 此刻收不收这一件灰皿或粗铅（漏斗先问再给）。 */
+    public boolean wouldCharge(ItemStack stack) {
+        if (stack.is(LeadSilverModule.CUPEL.get())) return !hasCupel();
+        return cupellable(stack) && hasCupel()
+                && (metal.amountOf(LEAD) + Compositions.of(stack).amountOf(LEAD)) * Cupellation.ABSORBED_SHARE <= room() + 1e-9;
+    }
+
     /** 灰皿连同吸进去的密陀僧；没用过的原样退回。 */
     private ItemStack cupelItem() {
         return absorbed > 1e-9 ? Compositions.with(LeadSilverModule.SPENT_CUPEL.get(), Cupellation.spentCupel(cupel, absorbed))

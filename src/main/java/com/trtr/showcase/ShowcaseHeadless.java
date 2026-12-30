@@ -99,6 +99,7 @@ public final class ShowcaseHeadless {
             ShowcaseHazards.light(level);
         }
         if (HAZARDS && armed && level.getGameTime() % 1200 == 0) ShowcaseHazards.tend(level);
+        if (HAZARDS && armed && level.getGameTime() % 200 == 0) ShowcaseHazards.work(level);
         if (level.getGameTime() < Math.max(soakUntil, builtAt + 120)) return;
         List<String> audit = Showcase.audit(level);
         lines.add("halls rebuilt: " + built.rebuilt);
@@ -117,7 +118,9 @@ public final class ShowcaseHeadless {
         built.problems.forEach(problem -> lines.add("BUILD PROBLEM " + problem));
         audit.forEach(problem -> lines.add("RIG CHANGED " + problem));
         if (HAZARDS) lines.addAll(ShowcaseHazards.verdicts(level));
+        lines.addAll(ShowcaseChecks.read(level));
         lines.forEach(line -> LOGGER.info("TRTR showcase report: {}", line));
+        Showcase.stores(level).forEach(line -> lines.add("STORE " + line));
         Showcase.statuses(level).forEach(line -> lines.add("STATUS " + line));
         for (var settlement : com.trtr.settler.SettlementData.get(level).all()) {
             java.util.Map<String, Integer> store = new java.util.TreeMap<>();

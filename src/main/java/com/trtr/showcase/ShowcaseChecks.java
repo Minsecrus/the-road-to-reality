@@ -1,0 +1,118 @@
+package com.trtr.showcase;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Function;
+
+import com.trtr.fluid.VesselBlockEntity;
+import com.trtr.mineworks.MineGearEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.Property;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * What the rigs without a status line have done by now (docs/035): how deep the drill is, whether the pumps have water at
+ * their outlets, where the cart stands, whether the roof is up, how far the channels carry. Read for the headless report.
+ */
+final class ShowcaseChecks {
+    private static String number(double value) {
+        return String.format(Locale.ROOT, "%.2f", value);
+    }
+
+    static String id(BlockState state) {
+        return BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
+    }
+
+    static String value(BlockState state, String property) {
+        for (Property<?> each : state.getProperties()) {
+            if (each.getName().equals(property)) return String.valueOf(state.getValue(each));
+        }
+        return "-";
+    }
+
+    private static void check(List<String> lines, ServerLevel level, Hall hall, String rig, Function<BlockPos, String> reading) {
+        BlockPos origin = Showcase.rigOrigin(level, hall, rig);
+        String text;
+        try {
+            text = origin == null ? "not built" : reading.apply(origin);
+        } catch (RuntimeException error) {
+            text = "could not be read: " + error;
+        }
+        lines.add("CHECK " + hall.key() + "/" + rig + ": " + text);
+    }
+
+    static List<String> read(ServerLevel level) {
+        List<String> lines = new ArrayList<>();
+        check(lines, level, Hall.MINEWORKS, "wells", o -> {
+            var drill = (MineGearEntities.WellBlockEntity) level.getBlockEntity(o.offset(3, 4, 3));
+            var brine = (MineGearEntities.WellBlockEntity) level.getBlockEntity(o.offset(1, 0, 3));
+            var frasch = (MineGearEntities.WellBlockEntity) level.getBlockEntity(o.offset(7, 0, 3));
+            var vat = (VesselBlockEntity) level.getBlockEntity(o.offset(0, 0, 2));
+            int sulfur = level.getBlockEntity(o.offset(8, 0, 3)) instanceof Container chest ? count(chest) : 0;
+            return "drill " + drill.depth() + " deep, core " + drill.core() + "; brine well " + brine.depth() + " deep, struck=" + brine.struck()
+                    + ", vat " + Math.round(vat.volumeMb()) + " mB with " + Showcase.amounts(vat.solution().solutes()) + "; Frasch well "
+                    + frasch.depth() + " deep, struck=" + frasch.struck() + ", sulfur in the chest " + sulfur;
+        });
+        check(lines, level, Hall.MINEWORKS, "compressed_air", o -> "air in the receiver "
+                + number(((MineGearEntities.AirReceiverBlockEntity) level.getBlockEntity(o.offset(4, 0, 3))).air()) + " mol");
+        check(lines, level, Hall.MINEWORKS, "mine_pumps", o -> "screw pump: outlet " + water(level, o.offset(5, 0, 3)) + ", sump "
+                + water(level, o.offset(4, -3, 3)) + "; piston pump: outlet " + water(level, o.offset(1, 0, 3)) + ", sump " + water(level, o.offset(2, -3, 3)));
+        check(lines, level, Hall.MINEWORKS, "incline", o -> {
+            List<String> carts = new ArrayList<>();
+            for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, AABB.encapsulatingFullBlocks(o, o.offset(12, 8, 4)).inflate(1))) {
+                carts.add("cart " + number(cart.getX() - o.getX()) + " along, " + number(cart.getY() - o.getY()) + " up");
+            }
+            return carts + " (started 1.5 along, 0.1 up; the top is 8 along, 6 up)";
+        });
+        check(lines, level, Hall.ROCKBREAK, "steel_supports", o -> {
+            int roof = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(o.offset(0, 3, 0), o.offset(8, 3, 4))) {
+                if (id(level.getBlockState(pos)).equals("soft_rock")) roof++;
+            }
+            return roof + " of 45 roof blocks up, roof collapse rule="
+                    + level.getGameRules().getBoolean(com.trtr.rockbreak.RockBreakModule.roofCollapseRule());
+        });
+        check(lines, level, Hall.LIFE, "paddy_and_channels", o -> {
+            StringBuilder earth = new StringBuilder(), lined = new StringBuilder(), field = new StringBuilder();
+            for (int x = 1; x <= 9; x++) earth.append(value(level.getBlockState(o.offset(x, -1, 2)), "reach")).append(' ');
+            for (int x = 1; x <= 12; x++) lined.append(value(level.getBlockState(o.offset(x, -1, 8)), "reach")).append(' ');
+            for (int x = 1; x <= 12; x++) field.append(value(level.getBlockState(o.offset(x, -1, 9)), "moisture")).append(' ');
+            return "earthen channel reach " + earth + "; lined " + lined + "; moisture of the field beside the lined one " + field;
+        });
+        check(lines, level, Hall.LIFE, "weir_wheel_and_ice", o -> {
+            BlockState weir = level.getBlockState(o.offset(3, -1, 1));
+            StringBuilder box = new StringBuilder();
+            if (level.getBlockEntity(o.offset(8, 0, 1)) instanceof Container cellar) {
+                for (int slot = 0; slot < 3; slot++) {
+                    ItemStack stack = cellar.getItem(slot);
+                    box.append(stack).append(" made day ").append(stack.get(com.trtr.life.LifeModule.MADE_DAY.get())).append(", ");
+                }
+            }
+            return "weir " + id(weir) + " fish=" + value(weir, "fish") + "; ice box: " + box + "today is day " + level.getDayTime() / 24000;
+        });
+        check(lines, level, Hall.IRONWORKS, "automation", o -> "kiln lamp lit="
+                + level.getBlockState(o.offset(3, 0, 1)).getValue(BlockStateProperties.LIT));
+        return lines;
+    }
+
+    private static String water(ServerLevel level, BlockPos pos) {
+        var fluid = level.getFluidState(pos);
+        return fluid.isEmpty() ? "dry" : fluid.isSource() ? "full" : "wet";
+    }
+
+    private static int count(Container chest) {
+        int total = 0;
+        for (int slot = 0; slot < chest.getContainerSize(); slot++) total += chest.getItem(slot).getCount();
+        return total;
+    }
+
+    private ShowcaseChecks() {}
+}

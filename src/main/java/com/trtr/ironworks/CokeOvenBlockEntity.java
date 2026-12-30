@@ -139,6 +139,13 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         return true;
     }
 
+    /** 此刻收不收这一块煤（漏斗先问再给）。 */
+    public boolean wouldTake(FurnaceFuel fuel) {
+        com.trtr.process.CoalGrades.Grade grade = com.trtr.process.CoalGrades.gradeOf(fuel);
+        return grade != null && com.trtr.process.CoalGrades.cakes(grade) && !coking && coal < capacity()
+                && (coal <= 0 || washedCharge == (grade == com.trtr.process.CoalGrades.Grade.WASHED));
+    }
+
     /** 右键的煤是炉料，不是燃料：煤自己的挥发分就是热源。 */
     @Override
     public boolean addFuel(FurnaceFuel fuel) {

@@ -24,8 +24,9 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
  * 进料走玩家右键同一段装料规则（charge / insert / addFuel），燃料按各炉自己认的燃料表；
  * 出料只给设计上"拿出来不需要手艺"的成品：陶窑的烧成品、焦炉的焦炭、灰吹炉吹完的银扣。
  *
- * <p>simulate 的约定：只回答"这一类物品这台炉子收不收"，不保证此刻装得下——真正的 insert 装不下时
- * 原样退回，漏斗下一秒再试（原版漏斗本来就是直接试真的）。
+ * <p>simulate 的约定：必须回答"此刻装不装得下"。漏斗（NeoForge 的 VanillaInventoryCodeHooks.insertStack）先 simulate，
+ * 答应了就把那一件交出去，不看真正 insert 的返回值——答应了又装不下，那一件就没了。取料同理：漏斗一次只记一件，
+ * 多给的也没了，所以 extractItem 不能超过 max。
  *
  * <p>留给手的步骤（设计使然）：高炉出铁出渣（按时捅开出铁口是玩法，docs/014"不按时出铁烧坏风口"）；
  * 块炼炉掏铁坯（开炉门夹海绵铁是手艺）；坩埚炉浇铸（选范是玩家的决定）；搅炼炉的搅拌与出团（搅棒是手艺）；
@@ -50,7 +51,7 @@ public final class FurnacePorts {
                     return true;
                 }
                 if (!KilnRecipes.accepts(one)) return false;
-                return simulate || kiln.insert(one) > 0;
+                return simulate ? kiln.hasRoomFor(one) : kiln.insert(one) > 0;
             }
 
             @Override
@@ -58,7 +59,7 @@ public final class FurnacePorts {
                 for (int slot = 0; slot < com.trtr.block.entity.KilnBlockEntity.SLOTS; slot++) {
                     ItemStack present = kiln.getItem(slot);
                     if (!present.isEmpty() && KilnRecipes.finished(present)) {
-                        return simulate ? present.copy() : kiln.takeOut();
+                        return simulate ? present.copyWithCount(Math.min(max, present.getCount())) : kiln.takeOut(slot, max);
                     }
                 }
                 return ItemStack.EMPTY;
@@ -73,19 +74,18 @@ public final class FurnacePorts {
                 return true;
             }
             if (!com.trtr.block.entity.CrucibleFurnaceBlockEntity.chargeable(one)) return false;
-            return simulate || furnace.charge(one.copyWithCount(1));
+            return simulate ? furnace.wouldCharge(one) : furnace.charge(one.copyWithCount(1));
         });
         // 块炼炉：矿、炭、熔剂走玩家同一条 charge；出铁坯留给手。
         port(event, BloomeryModule.BLOOMERY_ENTITY.get(), bloomery -> (one, simulate) -> {
-            if (BloomeryModule.chargeKind(one) == null || !bloomery.operable()) return false;
-            if (simulate) return true;
-            return bloomery.charge(one.copyWithCount(1));
+            return simulate ? bloomery.wouldCharge(one) : bloomery.charge(one.copyWithCount(1));
         });
         // 鼓风炉（炉缸核心）：矿、焦、石灰石按 chargeKind 入料柱；出铁出渣留给手。
         port(event, IronworksModule.BLAST_FURNACE_ENTITY.get(), furnace -> (one, simulate) -> {
             int kind = BlastFurnaceBlockEntity.chargeKind(one);
             if (kind < 0) return false;
-            return simulate || furnace.charge(com.trtr.component.Compositions.of(one), kind);
+            var piece = com.trtr.component.Compositions.of(one);
+            return simulate ? furnace.wouldCharge(piece, kind) : furnace.charge(piece, kind);
         });
         // 锻炉：只收燃料（工件的位置与火候是锻造玩法）。
         port(event, com.trtr.forge.ForgeModule.FORGE_HEARTH_ENTITY.get(), hearth -> (one, simulate) -> {
@@ -104,7 +104,7 @@ public final class FurnacePorts {
                     return hearth.addFuel(fuel);
                 }
                 if (!hearth.accepts(one) || one.getItem() instanceof net.minecraft.world.item.ShovelItem) return false;
-                if (simulate) return true;
+                if (simulate) return hearth.wouldCharge(one);
                 ItemStack copy = one.copyWithCount(1);
                 return hearth.useItem(copy, null, null);
             }
@@ -135,7 +135,8 @@ public final class FurnacePorts {
                 return furnace.addFuel(fuel);
             }
             if (!IronworksModule.isPig(one)) return false;
-            return simulate || furnace.charge(IronworksModule.freeCarbon(com.trtr.component.Compositions.of(one)));
+            var pig = IronworksModule.freeCarbon(com.trtr.component.Compositions.of(one));
+            return simulate ? furnace.wouldCharge(pig) : furnace.charge(pig);
         });
         // 平炉：铁料、矿石、石灰和燃料进；出钢留给手。
         port(event, IronworksModule.OPEN_HEARTH_ENTITY.get(), hearth -> (one, simulate) -> {
@@ -152,7 +153,7 @@ public final class FurnacePorts {
             public boolean insertItem(ItemStack one, boolean simulate) {
                 FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(one);
                 if (fuel == null) return false;
-                return simulate || oven.addFuel(fuel);
+                return simulate ? oven.wouldTake(fuel) : oven.addFuel(fuel);
             }
 
             @Override
@@ -160,6 +161,34 @@ public final class FurnacePorts {
                 return oven.takeCoke(max, simulate);
             }
         });
+        // 追加（docs/035 收尾轮：烧燃料的炉子用漏斗续燃料）：玻璃炉、退火炉只收燃料（配合料、挑料、器皿留给手）；
+        // 锅炉收燃料，炉子点着时收下的热值进火箱，冷炉也能先备好（无烟煤照旧只上已经烧着的火）。
+        port(event, com.trtr.lime.LimeModule.GLASS_FURNACE_ENTITY.get(), FurnacePorts::fuelOnly);
+        port(event, com.trtr.lime.LimeModule.ANNEALING_OVEN_ENTITY.get(), FurnacePorts::fuelOnly);
+        port(event, IronworksModule.BOILER_ENTITY.get(), boiler -> (one, simulate) -> {
+            FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(one);
+            if (fuel == null || (!boiler.boiler().lit() && FurnaceFuel.kindlingK(fuel) > 0)
+                    || boiler.boiler().fuelJoules() >= BOILER_FUEL_CAP_JOULES) {
+                return false;
+            }
+            if (!simulate) {
+                boiler.boiler().addFuel(com.trtr.process.IronworksFuels.joules(fuel));
+                boiler.setChanged();
+            }
+            return true;
+        });
+    }
+
+    /** 锅炉火箱里攒到这么多热值就不再收（十来块煤），免得漏斗把一整箱煤都倒进去。 */
+    public static final double BOILER_FUEL_CAP_JOULES = 40e6;
+
+    private static ItemPort.Device fuelOnly(FurnaceBlockEntity furnace) {
+        return (one, simulate) -> {
+            FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(one);
+            if (fuel == null) return false;
+            if (simulate) return furnace.fuelCount() < furnace.params().fuelCapacity();
+            return furnace.addFuel(fuel);
+        };
     }
 
     private interface Adapter<T extends BlockEntity> {

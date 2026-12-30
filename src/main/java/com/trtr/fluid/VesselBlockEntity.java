@@ -207,13 +207,22 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
                 || sediment.totalMoles() < CROP_PORT_MOL) {
             return ItemStack.EMPTY;
         }
-        if (simulate) {
-            Mixture kept = sediment;
-            ItemStack crop = scrape();
+        Mixture kept = sediment;
+        double seed = seedMol();
+        sediment = sediment.plus(com.trtr.chem.SynthesisSubstances.GIBBSITE, -seed);
+        ItemStack crop = sediment.totalMoles() < CROP_PORT_MOL ? ItemStack.EMPTY : scrape(max);
+        if (simulate || crop.isEmpty()) {
             sediment = kept;
-            return crop;
+        } else {
+            sediment = sediment.plus(com.trtr.chem.SynthesisSubstances.GIBBSITE, seed);
+            setChanged();
         }
-        return scrape();
+        return crop;
+    }
+
+    /** 铝酸钠液要晶种才析得出（docs/014 拜耳法）：槽里还有液时，漏斗给槽底留 1 mol 氢氧化铝。 */
+    private double seedMol() {
+        return solution.isEmpty() ? 0 : Math.min(CROP_PORT_MOL, sediment.amountOf(com.trtr.chem.SynthesisSubstances.GIBBSITE));
     }
 
     public MaterialCompatibility.Rating rating() {
@@ -771,8 +780,13 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
 
     /** 沉淀换算成一件晶体物品；没有沉淀返回空。 */
     public ItemStack scrape() {
+        return scrape(64);
+    }
+
+    /** 至多刮出 limit 件（漏斗一次一件：多给的会被它丢掉）。 */
+    private ItemStack scrape(int limit) {
         for (SolidForm form : SOLID_FORMS) {
-            int pieces = (int) Math.min(64, Math.floor(sediment.amountOf(form.substance()) / form.molPerItem() + 1e-9));
+            int pieces = (int) Math.min(limit, Math.floor(sediment.amountOf(form.substance()) / form.molPerItem() + 1e-9));
             if (pieces > 0) {
                 sediment = sediment.plus(form.substance(), -pieces * form.molPerItem());
                 setChanged();

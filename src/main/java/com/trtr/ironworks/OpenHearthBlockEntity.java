@@ -100,15 +100,21 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     /** 漏斗口用：这一类物品装不装（不真装）。 */
     public boolean wouldCharge(ItemStack stack) {
-        if (!structureValid() || IronworksModule.isCoke(stack)) return false;
-        if (IronworksModule.ironCharge(stack) != null) return true;
-        Mixture mixture = Compositions.of(stack);
-        return mixture.amountOf(TRTRSubstances.HEMATITE) > 0
-                || mixture.amountOf(TRTRSubstances.CALCIUM_OXIDE) > 0 && BlastFurnaceRules.ironMol(mixture) <= 0;
+        // 试装一次再放回去：答案和 charge 完全一致（漏斗问过之后就真的给，装不下的那件会丢）。
+        Mixture before = bath;
+        boolean fits = add(stack);
+        bath = before;
+        return fits;
     }
 
     /** 装一件料：铁料、赤铁矿之类的氧化铁矿石，或石灰。 */
     public boolean charge(ItemStack stack) {
+        boolean added = add(stack);
+        if (added) setChanged();
+        return added;
+    }
+
+    private boolean add(ItemStack stack) {
         if (!structureValid()) return false;
         Mixture piece = IronworksModule.ironCharge(stack);
         if (piece == null) {
@@ -127,7 +133,6 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
             return false;
         }
         bath = bath.plusAll(piece);
-        setChanged();
         return true;
     }
 

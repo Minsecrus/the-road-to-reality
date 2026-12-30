@@ -154,8 +154,10 @@ public class RetortBlockEntity extends FurnaceBlockEntity implements FurnaceStat
             return true;
         }
         Mixture added = Compositions.of(one);
+        // Room is kept for the charcoal the zinc of the charge still wants, which a hopper also brings: an ore hopper
+        // alone would otherwise fill the pot to the brim and the reductant could never get in.
         if (added.isEmpty() || !RetortRules.distillable(added)
-                || charge.totalMoles() + added.totalMoles() > RetortRules.CAPACITY_MOL + 1e-9) {
+                || charge.totalMoles() + added.totalMoles() + reductantRoom(charge.plusAll(added)) > RetortRules.CAPACITY_MOL + 1e-9) {
             return false;
         }
         if (!simulate) {
@@ -163,6 +165,15 @@ public class RetortBlockEntity extends FurnaceBlockEntity implements FurnaceStat
             setChanged();
         }
         return true;
+    }
+
+    /** Room, in mol, for whole pieces of charcoal enough to reduce the zinc of this charge. */
+    private static double reductantRoom(Mixture charge) {
+        double wanted = charge.amountOf(com.trtr.chem.LeadSilverSubstances.SMITHSONITE)
+                + charge.amountOf(com.trtr.chem.LeadSilverSubstances.ZINC_OXIDE) - charge.amountOf(com.trtr.chem.TRTRSubstances.CARBON);
+        if (wanted <= 1e-9) return 0;
+        double piece = Compositions.of(new ItemStack(Items.CHARCOAL)).amountOf(com.trtr.chem.TRTRSubstances.CARBON);
+        return piece <= 0 ? wanted : Math.ceil(wanted / piece - 1e-9) * piece;
     }
 
     /** 罐里的锌料（炉甘石、氧化锌）还缺多少还原碳。 */
@@ -188,6 +199,12 @@ public class RetortBlockEntity extends FurnaceBlockEntity implements FurnaceStat
                 setChanged();
             }
             return new ItemStack(LeadSilverModule.SULFUR.get());
+        }
+        // A spent charge (nothing left in it that distils) comes out below as slag, so that fresh ore has room:
+        // the same as clearing the residue by hand, which needs no skill.
+        if (!charge.isEmpty() && !RetortRules.distillable(charge)) {
+            if (simulate) return Compositions.with(TRTRItems.SLAG.get(), charge);
+            return takeResidue();
         }
         return ItemStack.EMPTY;
     }

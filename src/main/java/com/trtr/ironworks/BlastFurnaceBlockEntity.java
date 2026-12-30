@@ -227,6 +227,12 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         return true;
     }
 
+    /** 此刻收不收这一份（漏斗先问再给）；条件与 {@link #charge(Mixture, int)} 相同。 */
+    public boolean wouldCharge(Mixture mixture, int kind) {
+        double amount = mixture.totalMoles();
+        return ready() && kind >= 0 && amount > 0 && columnMol() + amount <= capacityMol() + 1e-6;
+    }
+
     /** 从料钟加料：手里这一摞能装多少装多少。返回装进去的件数。 */
     public int charge(ItemStack stack, Player player) {
         int kind = chargeKind(stack);

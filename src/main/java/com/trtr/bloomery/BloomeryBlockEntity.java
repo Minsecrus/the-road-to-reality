@@ -210,6 +210,13 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
         return true;
     }
 
+    /** 此刻收不收这一件（漏斗先问再给）。 */
+    public boolean wouldCharge(ItemStack stack) {
+        if (BloomeryModule.chargeKind(stack) == null || !operable()) return false;
+        Mixture piece = Compositions.of(stack);
+        return !BloomeryRules.tooBig(piece) && shaft.canCharge(BloomeryRules.kindOf(piece), height());
+    }
+
     /** 整块矿石（两份标准炉料以上）不收：要先敲成小块。 */
     public boolean charge(ItemStack stack) {
         if (BloomeryModule.chargeKind(stack) == null) {

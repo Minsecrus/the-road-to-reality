@@ -475,6 +475,9 @@ public final class MineGearEntities {
             if (kind() == Kind.BRINE && brineMb > 1e-6) FluidTransport.push(this);
         }
 
+        /** 井只抽锅炉水位线以上的水：抽到见底，锅炉十几秒就干烧炸了。 */
+        private static final double FRASCH_LEAVES_MB = com.trtr.process.SteamRules.WATER_CAPACITY_MB / 4;
+
         /** 弗拉施法的一秒：不吃机械功率，靠锅炉的过热水和压缩空气。 */
         private void frasch() {
             BoilerBlockEntity boiler = boiler();
@@ -486,7 +489,7 @@ public final class MineGearEntities {
                 return;
             }
             double mol = Math.min(MineWater.FRASCH_MOL_PER_SECOND, Math.min(air.air() / MineWater.FRASCH_AIR_PER_MOL,
-                    boiler.boiler().waterMb() / MineWater.FRASCH_WATER_MB_PER_MOL));
+                    (boiler.boiler().waterMb() - FRASCH_LEAVES_MB) / MineWater.FRASCH_WATER_MB_PER_MOL));
             if (mol < 0.01) return;
             boiler.boiler().takeWater(mol * MineWater.FRASCH_WATER_MB_PER_MOL);
             boiler.setChanged();

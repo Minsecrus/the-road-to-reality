@@ -5,10 +5,7 @@ import static net.minecraft.core.Direction.NORTH;
 import static net.minecraft.core.Direction.UP;
 
 import com.trtr.TRTRItems;
-import com.trtr.chem.FluidSubstances;
-import com.trtr.chem.LateChemSubstances;
 import com.trtr.chem.Solution;
-import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.dressing.Grains;
 import com.trtr.geology.GeoOres;
@@ -64,6 +61,7 @@ final class NewRigs {
             rig.use(1, 0, 1, new ItemStack(Items.CLAY_BALL, 8), NORTH);
             rig.use(4, 1, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
+            rig.hopper(0, 0, 1, "east", rig.charcoal());
             rig.set(2, 0, 1, "thermo_plug[facing=west,step=2]");
             rig.set(3, 0, 1, "minecraft:redstone_lamp");
             rig.set(6, 0, 1, "kiln_hearth");
@@ -146,7 +144,7 @@ final class NewRigs {
         });
         add(Hall.MINEWORKS, "wells", 13, 7, rig -> {
             // Percussion drill on top of a pile of strata (sneak with an empty hand reads the core). Brine well over rock
-            // salt, fed with water from a barrel, its brine running into a vat. Frasch well over native sulfur, cold,
+            // salt, fed with water from a barrel, its brine running into a vat. Frasch well over native sulfur
             // beside its boiler and air receiver. The flat world is four blocks deep: the beds lie right under the floor.
             rig.wheel(2, 4, 1, 1);
             rig.posts(2, 2, 4);
@@ -174,9 +172,24 @@ final class NewRigs {
             rig.set(1, 0, 4, "ceramic_pipe");
             rig.set(0, 0, 3, "ceramic_pipe");
             rig.vessel(0, 0, 2, "stoneware_vat", null);
+            // The boiler: valve, gauge and feed pump, water from the basin under it, coal from the hopper on top.
+            rig.water(7, -1, 2);
             rig.set(7, 0, 2, "steel_boiler");
+            for (int i = 0; i < 4; i++) rig.use(7, 0, 2, new ItemStack(Items.WATER_BUCKET), UP);
+            for (String part : new String[] {"safety_valve", "pressure_gauge", "water_gauge", "boiler_feed_pump"}) rig.use(7, 0, 2, rig.stack(part), UP);
+            for (int i = 0; i < 12; i++) rig.use(7, 0, 2, new ItemStack(Items.COAL), UP);
+            rig.use(7, 0, 2, new ItemStack(Items.TORCH), UP);
+            rig.hopper(7, 1, 2, "down", new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64),
+                    new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64));
             rig.set(7, 0, 4, "air_receiver");
+            // Full of air (200 mol, enough for 400 mol of sulfur); a compressor on it would keep it so.
+            rig.<com.trtr.mineworks.MineGearEntities.AirReceiverBlockEntity>be(7, 0, 4).charge(200);
             rig.set(8, 0, 3, "minecraft:chest");
+            // The wheel sinks this well too: a shaft in front of the strata to its west side.
+            rig.set(2, 0, 4, "gearbox");
+            for (int x = 3; x <= 5; x++) rig.set(x, 0, 4, "wooden_shaft[axis=x]");
+            rig.set(6, 0, 4, "gearbox");
+            rig.set(6, 0, 3, "gearbox");
             rig.supply("minecraft:coal", 64);
             rig.supply("minecraft:water_bucket", 1);
             rig.supply("safety_valve", 1);
@@ -189,12 +202,12 @@ final class NewRigs {
                 int x = 7 - step;
                 int y = 5 - step;
                 for (int fill = 0; fill < y; fill++) rig.set(x, fill, 3, "minecraft:stone_bricks");
-                if (y > 0) rig.set(x, y, 3, "minecraft:rail[shape=ascending_east]");
+                rig.set(x, y, 3, "minecraft:rail[shape=ascending_east]");
             }
             rig.set(1, 0, 3, "minecraft:rail[shape=east_west]");
             rig.set(0, 0, 3, "minecraft:rail[shape=east_west]");
-            for (int fill = 0; fill < 5; fill++) rig.set(8, fill, 3, "minecraft:stone_bricks");
-            rig.set(8, 5, 3, "minecraft:rail[shape=east_west]");
+            for (int fill = 0; fill < 6; fill++) rig.set(8, fill, 3, "minecraft:stone_bricks");
+            rig.set(8, 6, 3, "minecraft:rail[shape=east_west]");
             for (int fill = 0; fill < 6; fill++) rig.set(9, fill, 3, "minecraft:stone_bricks");
             rig.set(9, 6, 3, "incline_winder[facing=west]");
             for (int y = 0; y <= 5; y++) rig.set(9, y, 2, y == 5 ? "gearbox" : "wooden_shaft[axis=y]");
@@ -320,6 +333,9 @@ final class NewRigs {
             }
             rig.use(3, 1, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
+            // The lime is drawn at the bottom into a hopper under the hearth and a chest beside it.
+            rig.hopper(1, -1, 1, "west");
+            rig.set(0, -1, 1, "minecraft:chest");
             // Three walls and the same three whitewashed.
             rig.set(4, 0, 1, "minecraft:bricks");
             rig.set(5, 0, 1, "minecraft:stone");
@@ -334,8 +350,8 @@ final class NewRigs {
             rig.supply("crock", 2);
         });
 
-        // ---- chemical works: liquid air, carborundum, the barium chain
-        add(Hall.CHEMWORKS, "liquid_air", 13, 7, rig -> {
+        // ---- chemical works: liquid air
+        add(Hall.CHEMWORKS, "liquid_air", 11, 4, rig -> {
             // A water turbine under a four-block penstock (25 kW) drives the liquefier (15 kW): a water wheel's 1.6 kW is
             // below the 30 % at which a machine stalls. Oxygen goes into the holder in front, the nitrogen is let go.
             rig.turbine(2, 1, 4);
@@ -343,15 +359,6 @@ final class NewRigs {
             rig.set(2, 0, 3, "gearbox");
             rig.set(3, 0, 3, "air_liquefier[facing=east]");
             rig.set(4, 0, 3, "gas_holder");
-            rig.chain(6, 3, rig.solid(TRTRSubstances.SILICA, 5), rig.stack("coke"), rig.solid(LateChemSubstances.SILICON_CARBIDE, 5));
-            rig.chain(6, 5, chunk(OreType.BARITE), rig.solid(LateChemSubstances.BARIUM_SULFIDE, 2), rig.solid(LateChemSubstances.BARIUM_CARBONATE, 2),
-                    rig.solid(LateChemSubstances.BARIUM_OXIDE, 2), rig.solid(LateChemSubstances.BARIUM_PEROXIDE, 2));
-            rig.vessel(11, 0, 5, "glazed_jar", Solution.of(200, FluidSubstances.SULFURIC_ACID, 0.3));
-            rig.supply(chunk(OreType.BARITE).copyWithCount(16));
-            rig.supply(rig.solid(LateChemSubstances.BARIUM_PEROXIDE, 2).copyWithCount(4));
-            rig.supply("soda_ash", 8);
-            rig.supply("minecraft:sand", 32);
-            rig.supply("coke", 32);
         });
     }
 
