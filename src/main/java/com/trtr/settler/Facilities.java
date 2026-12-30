@@ -176,6 +176,27 @@ public final class Facilities {
         return best;
     }
 
+    /** 铁路连接（docs/021 邻近聚落）：从篝火往四个方向看，有一条连续铺到聚落边缘的铁轨（容许一格断口）。 */
+    public static boolean railLink(ServerLevel level, Settlement settlement) {
+        BlockPos center = settlement.center();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            int rails = 0;
+            int gaps = 0;
+            for (int i = 2; i <= settlement.radius() && gaps <= 1; i++) {
+                BlockPos at = center.relative(side, i);
+                boolean rail = isRail(level, at) || isRail(level, at.below()) || isRail(level, at.above());
+                if (rail) rails++;
+                else if (rails > 0) gaps++;
+            }
+            if (rails >= settlement.radius() - 3) return true;
+        }
+        return false;
+    }
+
+    private static boolean isRail(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) && level.getBlockState(pos).is(BlockTags.RAILS);
+    }
+
     public static Survey survey(ServerLevel level, Settlement settlement) {
         BlockPos center = settlement.center();
         int radius = settlement.radius();

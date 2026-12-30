@@ -314,6 +314,7 @@ public final class Settlements {
         }
         long day = day(level);
         for (Settlement settlement : List.copyOf(data.all())) {
+            Neighbours.materialiseNearPlayers(level, settlement);
             if (day <= settlement.lastDay() || !level.isLoaded(settlement.center())) continue;
             settlement.setLastDay(day);
             dailyUpdate(level, settlement);

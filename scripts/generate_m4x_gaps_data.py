@@ -120,6 +120,11 @@ lang({
     'block.trtr.feeder': ('给料机', 'Feeder'),
     'tooltip.trtr.feeder': ('红石上升沿往面前的设备投一件装在里面的料', 'On a redstone pulse it charges the device in front with one item from inside'),
     'message.trtr.feeder': ('装着 %s', 'Holding %s'),
+    # settlers: orders, the real neighbour village
+    'message.trtr.order_posted': ('挂出 %s 件 %s，每件 %s', 'Posted %s x %s at %s each'),
+    'message.trtr.order_filled': ('买下 %s 件 %s，付 %s', 'Bought %s x %s for %s'),
+    'message.trtr.order_too_dear': ('买不起这张单：%s 件 %s 要 %s', 'Cannot afford the order: %s x %s wants %s'),
+    'message.trtr.neighbour_built': ('有人在邻近聚落安了家：那里现在有房子和居民了', 'The neighbouring settlement has houses and residents now'),
 })
 
 # ---- texture requests

@@ -17,7 +17,11 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 集市摊位（docs/021 五）：显示本地价格。拿着东西右键看它的基准价值和本地价（不消耗）；
- * 空手右键看聚落概况。居民之间和玩家之间的挂单交易没有做。
+ * 空手右键开交易界面，潜行空手右键看聚落概况。
+ *
+ * <p><b>玩家之间的挂单</b>（docs/021 六）：拿着货潜行右键把整摞押上摊位挂单（要价 = 本地价）；
+ * 别的玩家潜行空手右键买下最早一张不是自己挂的单（钱从他的账上扣、记到卖家账上，货到手）。
+ * 挂单记录在内存里，服务器重启即丢。
  */
 public class MarketStallBlock extends FacingBlock {
     public MarketStallBlock(Properties properties) {
@@ -45,6 +49,21 @@ public class MarketStallBlock extends FacingBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level instanceof ServerLevel server) {
+            Settlement settlement = SettlementData.get(server).at(pos);
+            if (player.isShiftKeyDown() && settlement != null && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)) {
+                // post an order: the whole stack at the local price
+                double base = Prices.base(stack, Settlements.civLevel(server, settlement));
+                if (!Double.isFinite(base)) {
+                    player.displayClientMessage(Component.translatable("message.trtr.price_unknown", stack.getHoverName()), true);
+                    return ItemInteractionResult.CONSUME;
+                }
+                double each = base * Prices.scarcity(server, settlement, stack);
+                settlement.postOrder(new Settlement.Order(player.getUUID(), stack.copy(), each));
+                player.displayClientMessage(Component.translatable("message.trtr.order_posted",
+                        stack.getCount(), stack.getHoverName(), Trading.number(each)), true);
+                stack.setCount(0);
+                return ItemInteractionResult.CONSUME;
+            }
             Component quote = quote(server, pos, stack);
             player.displayClientMessage(quote != null ? quote : Component.translatable("message.trtr.no_settlement"), true);
         }
@@ -55,6 +74,10 @@ public class MarketStallBlock extends FacingBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server) {
             Settlement settlement = SettlementData.get(server).at(pos);
+            if (settlement != null && player.isShiftKeyDown() && player instanceof net.minecraft.server.level.ServerPlayer buyer
+                    && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer) && fillOrder(server, settlement, buyer)) {
+                return InteractionResult.CONSUME;
+            }
             if (settlement != null && player instanceof net.minecraft.server.level.ServerPlayer visitor && !player.isShiftKeyDown()
                     && !(player instanceof net.neoforged.neoforge.common.util.FakePlayer)) {
                 TradeMenu.openStall(visitor, settlement, pos); // the trading screen; sneak for the one-line summary
@@ -66,5 +89,26 @@ public class MarketStallBlock extends FacingBlock {
                             Trading.number(Store.rationDays(server, settlement)), Trading.number(settlement.credit())), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    /** 买下最早一张别人挂的单。没有可买的，或者买不起，返回 false（落到聚落概况）。 */
+    public static boolean fillOrder(ServerLevel level, Settlement settlement, net.minecraft.server.level.ServerPlayer buyer) {
+        for (Settlement.Order order : settlement.orders()) {
+            if (order.seller().equals(buyer.getUUID())) continue;
+            double price = order.each() * order.goods().getCount();
+            if (settlement.balance(buyer.getUUID()) < price) {
+                buyer.displayClientMessage(Component.translatable("message.trtr.order_too_dear",
+                        order.goods().getCount(), order.goods().getHoverName(), Trading.number(price)), true);
+                return true;
+            }
+            settlement.addBalance(buyer.getUUID(), -price);
+            settlement.addBalance(order.seller(), price);
+            settlement.removeOrder(order);
+            buyer.getInventory().placeItemBackInInventory(order.goods().copy());
+            buyer.displayClientMessage(Component.translatable("message.trtr.order_filled",
+                    order.goods().getCount(), order.goods().getHoverName(), Trading.number(price)), true);
+            return true;
+        }
+        return false;
     }
 }

@@ -2442,5 +2442,9 @@
   "tooltip.trtr.contactor": "接进电路：有红石信号合闸，没有就断开",
   "block.trtr.feeder": "给料机",
   "tooltip.trtr.feeder": "红石上升沿往面前的设备投一件装在里面的料",
-  "message.trtr.feeder": "装着 %s"
+  "message.trtr.feeder": "装着 %s",
+  "message.trtr.order_posted": "挂出 %s 件 %s，每件 %s",
+  "message.trtr.order_filled": "买下 %s 件 %s，付 %s",
+  "message.trtr.order_too_dear": "买不起这张单：%s 件 %s 要 %s",
+  "message.trtr.neighbour_built": "有人在邻近聚落安了家：那里现在有房子和居民了"
 }

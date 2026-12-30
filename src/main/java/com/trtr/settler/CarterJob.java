@@ -91,7 +91,7 @@ public class CarterJob extends Profession {
         return Work.nearest(level, flag, 3, 1, flag, (pos, state) -> state.is(SettlerModule.MARKET_STALL.get())) != null;
     }
 
-    /** 到邻近聚落往返一趟的刻数：陆路按本聚落道路的质量折算速度，有码头走水路。 */
+    /** 到邻近聚落往返一趟的刻数：陆路按本聚落道路的质量折算速度，有码头走水路，有铁路再减半。 */
     public static int caravanTicks(ServerLevel level, Settlement settlement) {
         Settlement.Neighbour neighbour = settlement.neighbour();
         if (neighbour == null) return 0;
@@ -99,6 +99,7 @@ public class CarterJob extends Profession {
         Facilities.Survey survey = Facilities.recent(level, settlement);
         int oneWay = survey.dock() ? RoadRules.boatTicks(distance)
                 : RoadRules.tripTicks(distance, 1 + (RoadRules.Surface.PAVED.speed() - 1) * survey.roadQuality());
+        if (Facilities.railLink(level, settlement)) oneWay = (int) (oneWay * RoadRules.RAIL_TIME_FACTOR);
         return Math.min(MAX_CARAVAN_TICKS, 2 * oneWay);
     }
 

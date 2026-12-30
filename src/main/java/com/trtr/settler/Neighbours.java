@@ -123,19 +123,114 @@ public final class Neighbours {
         return (int) Math.round(BASE_STOCK * (1 + TECH_STOCK_STEP * sheets));
     }
 
-    /** 专长货的单价：基准价值 × 运费（随道路、码头下降）× 技术折扣。没人知道值多少返回 NaN。 */
+    /** 专长货的单价：基准价值 × 运费（随道路、码头、铁路下降）× 技术折扣。没人知道值多少返回 NaN。 */
     public static double price(ServerLevel level, Settlement settlement) {
         Settlement.Neighbour neighbour = settlement.neighbour();
         if (neighbour == null) return Double.NaN;
         Facilities.Survey survey = Facilities.recent(level, settlement);
         double base = Prices.base(goodOf(neighbour), Settlements.civLevel(level, settlement));
-        return base * RoadRules.freight(TradeRules.DEFAULT_FREIGHT, survey.roadQuality(), survey.dock())
-                * techPriceFactor(neighbour.technology());
+        return base * RoadRules.freight(TradeRules.DEFAULT_FREIGHT, survey.roadQuality(), survey.dock(),
+                Facilities.railLink(level, settlement)) * techPriceFactor(neighbour.technology());
     }
 
     /** 一张配料单的内容哈希：同样的操作序列只能卖一次。 */
     public static int sheetHash(ChargeSheet sheet) {
         return sheet.hashCode();
+    }
+
+    // ---- 邻近聚落是个真实的地方（docs/021"那里没有建筑和居民"已补）
+
+    /** 玩家走到这个距离内，房子立起来。 */
+    public static final int MATERIALISE_DISTANCE = 128;
+    /** 小村的居民数。 */
+    public static final int VILLAGERS = 3;
+
+    /** 有玩家走近没立起来的邻近聚落时，就地起一座小村：篝火广场、三间带床的屋、仓库旗 + 装着专长货的箱子、摊位、居民。 */
+    public static void materialiseNearPlayers(ServerLevel level, Settlement settlement) {
+        Settlement.Neighbour neighbour = settlement.neighbour();
+        if (neighbour == null || neighbour.materialised()) return;
+        BlockPos pos = neighbour.pos();
+        for (net.minecraft.server.level.ServerPlayer player : level.players()) {
+            if (player.blockPosition().distManhattan(pos) <= MATERIALISE_DISTANCE) {
+                materialise(level, settlement, neighbour);
+                return;
+            }
+        }
+    }
+
+    /** 就地生成小村的方块和居民。地面取当时的地表高度；超平坦和真实地形都行。 */
+    public static void materialise(ServerLevel level, Settlement settlement, Settlement.Neighbour neighbour) {
+        BlockPos surface = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE,
+                new BlockPos(neighbour.pos().getX(), 0, neighbour.pos().getZ()));
+        BlockPos plaza = surface.immutable();
+        // the plaza: a lit campfire on a stone hearth
+        level.setBlock(plaza.below(), net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState(), 3);
+        level.setBlock(plaza, net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState(), 3);
+        // three one-room huts round it, each a bed under a plank roof with a door hole
+        net.minecraft.core.Direction[] sides = {net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST,
+                net.minecraft.core.Direction.SOUTH};
+        for (net.minecraft.core.Direction side : sides) {
+            hut(level, plaza.relative(side, 5));
+        }
+        // the store: a storage flag with a chest of the speciality next to it, and a market stall
+        BlockPos store = plaza.relative(net.minecraft.core.Direction.WEST, 4);
+        clearColumn(level, store);
+        clearColumn(level, store.west());
+        level.setBlock(store, SettlerModule.STORAGE_FLAG.get().defaultBlockState(), 3);
+        BlockPos chestPos = store.west();
+        level.setBlock(chestPos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+        if (level.getBlockEntity(chestPos) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+            ItemStack goods = goodOf(neighbour);
+            goods.setCount(Math.min(goods.getMaxStackSize(), stock(neighbour.technology())));
+            chest.setItem(0, goods);
+        }
+        BlockPos stall = plaza.relative(net.minecraft.core.Direction.WEST, 2);
+        clearColumn(level, stall);
+        level.setBlock(stall, SettlerModule.MARKET_STALL.get().defaultBlockState(), 3);
+        // the villagers: real settlers that wander the place (no professions; the village is scenery that trades)
+        for (int i = 0; i < VILLAGERS; i++) {
+            SettlerEntity villager = SettlerModule.SETTLER.get().create(level);
+            if (villager != null) {
+                villager.moveTo(plaza.getX() + 0.5 + i, plaza.getY() + 1, plaza.getZ() + 0.5, 0, 0);
+                level.addFreshEntity(villager);
+            }
+        }
+        neighbour.setMaterialised();
+        settlement.setNeighbour(neighbour); // setDirty
+        Settlements.notify(level, settlement, net.minecraft.network.chat.Component.translatable("message.trtr.neighbour_built"));
+    }
+
+    private static void clearColumn(ServerLevel level, BlockPos pos) {
+        for (int y = 0; y <= 2; y++) {
+            BlockPos at = pos.above(y);
+            if (!level.getBlockState(at).isAir()) level.setBlock(at, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+        }
+    }
+
+    /** 一间 3×4 的小屋：石墙、木板顶、一张床、一个门洞。 */
+    private static void hut(ServerLevel level, BlockPos corner) {
+        BlockPos base = level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, corner).immutable();
+        var stone = net.minecraft.world.level.block.Blocks.COBBLESTONE.defaultBlockState();
+        var planks = net.minecraft.world.level.block.Blocks.OAK_PLANKS.defaultBlockState();
+        for (int x = 0; x < 3; x++) {
+            for (int z = 0; z < 4; z++) {
+                BlockPos floor = base.offset(x, -1, z);
+                level.setBlock(floor, stone, 3);
+                level.setBlock(base.offset(x, 2, z), planks, 3); // roof
+                boolean wall = x == 0 || x == 2 || z == 0 || z == 3;
+                for (int y = 0; y <= 1; y++) {
+                    BlockPos at = base.offset(x, y, z);
+                    level.setBlock(at, wall && !(x == 1 && z == 0) ? stone : net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
+                }
+            }
+        }
+        BlockPos foot = base.offset(1, 0, 2);
+        var bed = net.minecraft.world.level.block.Blocks.RED_BED.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.BedBlock.FACING, net.minecraft.core.Direction.NORTH);
+        level.setBlock(foot, bed.setValue(net.minecraft.world.level.block.BedBlock.PART,
+                net.minecraft.world.level.block.state.properties.BedPart.FOOT), 3);
+        level.setBlock(foot.north(), bed.setValue(net.minecraft.world.level.block.BedBlock.PART,
+                net.minecraft.world.level.block.state.properties.BedPart.HEAD), 3);
     }
 
     private Neighbours() {}

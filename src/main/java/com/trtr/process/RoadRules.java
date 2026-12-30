@@ -37,6 +37,9 @@ public final class RoadRules {
     public static final double ROAD_SAVING = 0.6;
     /** 有码头，剩下的运费再打这个折。 */
     public static final double DOCK_FACTOR = 0.7;
+    /** 铁路（docs/021 邻近聚落"修铁路连接，运费趋近于零"）：运费系数直接压到这个值，往返时间减半。 */
+    public static final double RAIL_FREIGHT = 1.05;
+    public static final double RAIL_TIME_FACTOR = 0.5;
 
     /** 陆路一趟的刻数：distance 格，沿途路面的平均速度系数 meanSpeed。 */
     public static int tripTicks(double distance, double meanSpeed) {
@@ -46,6 +49,17 @@ public final class RoadRules {
     /** 水路一趟的刻数。 */
     public static int boatTicks(double distance) {
         return (int) Math.ceil(distance * TICKS_PER_BLOCK / WATER_SPEED);
+    }
+
+    /**
+     * 行商的运费系数：没有路时是 base（≥ 1），道路质量每提高一分省一分，石板路省到头；有码头再打折；
+     * 有铁路直接是 {@link #RAIL_FREIGHT}。永不低于 1。
+     *
+     * @param roadQuality 聚落道路的质量，0～1
+     */
+    public static double freight(double base, double roadQuality, boolean dock, boolean rail) {
+        if (rail) return RAIL_FREIGHT;
+        return freight(base, roadQuality, dock);
     }
 
     /**

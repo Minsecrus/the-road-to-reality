@@ -2442,5 +2442,9 @@
   "tooltip.trtr.contactor": "Wire it into the circuit: it closes on a redstone signal and opens without",
   "block.trtr.feeder": "Feeder",
   "tooltip.trtr.feeder": "On a redstone pulse it charges the device in front with one item from inside",
-  "message.trtr.feeder": "Holding %s"
+  "message.trtr.feeder": "Holding %s",
+  "message.trtr.order_posted": "Posted %s x %s at %s each",
+  "message.trtr.order_filled": "Bought %s x %s for %s",
+  "message.trtr.order_too_dear": "Cannot afford the order: %s x %s wants %s",
+  "message.trtr.neighbour_built": "The neighbouring settlement has houses and residents now"
 }
