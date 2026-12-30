@@ -95,6 +95,8 @@ public final class BronzeModule {
 | 物品的价值 | 数据 `data/<ns>/trtr/economy/*.json`：`values` 里写物品、`#标签`、`~物质 id`（每 mol）、`~~元素符号`（每 mol 游离态）的种子，`routes` 里写工艺路线；合成配方自动成为路线；代码里 `Economy.registerRoute`。带成分的物品按成分定价，不用另写（移民模块） |
 | 行商货物 | 数据 `data/<ns>/trtr/trader_goods/*.json`（可带 `contents`：物质 id → mol），或 `TraderGoods.register`（移民模块） |
 | 道路、围墙、找零、防护 | 方块标签 `trtr:settler/road/earth\|gravel\|paved`、`trtr:settler/walls`；物品标签 `trtr:settler/small_change`、`trtr:settler/priced_by_contents`、`trtr:settler/not_tradeable`；居民认 `trtr:protective/apron\|gloves\|mask`（移民模块） |
+| 电弧炉反应表里加反应 | `ElectricReactions.registerArcReaction`（gaps-industry 追加；latechem 的重晶石还原用） |
+| 管式炉料舟通别的气也能做的反应（Brin 法通氧） | `TubeFurnaceBlockEntity.registerGasReaction`（gaps-industry 追加） |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 
