@@ -2671,7 +2671,7 @@
   "block.trtr.feeder": "Feeder",
   "tooltip.trtr.feeder": "On a redstone pulse it charges the device in front with one item from inside",
   "message.trtr.feeder": "Holding %s",
-  "message.trtr.order_posted": "Posted %s x %s at %s each",
+  "message.trtr.order_posted": "Posted %s x %s at %s each. Sneak with an empty hand to take it back",
   "message.trtr.order_filled": "Bought %s x %s for %s",
   "message.trtr.order_too_dear": "Cannot afford the order: %s x %s wants %s",
   "message.trtr.neighbour_built": "The neighbouring settlement has houses and residents now",
@@ -3299,5 +3299,13 @@
   "message.trtr.pipe_burst": "%s burst: it holds %s blocks of head, and there were %s",
   "message.trtr.wet_chlorine": "Damp chlorine has eaten through the %s",
   "tooltip.trtr.fluid_hot": "Still hot, and cooling",
-  "tooltip.trtr.fluid_warm": "Lukewarm"
+  "tooltip.trtr.fluid_warm": "Lukewarm",
+  "compat.trtr.category.tanning": "Tanning",
+  "emi.category.trtr.tanning": "Tanning",
+  "compat.trtr.cond.quern": "On the hand quern: put a piece in and turn it with an empty hand",
+  "compat.trtr.cond.tan_bath": "Fill the pit with water, then add this; a bath soaks %s hides and is spent after one batch",
+  "compat.trtr.cond.tan_water": "A pit of clean water is enough",
+  "compat.trtr.cond.tan_days": "Soak %s game days",
+  "compat.trtr.cond.tan_rinse": "Ready at once",
+  "message.trtr.order_withdrawn": "Order withdrawn: %s x %s"
 }

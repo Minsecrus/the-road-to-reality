@@ -21,6 +21,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
+import com.trtr.chemworks.ChromeSalts;
 import com.trtr.component.Compositions;
 import com.trtr.component.Composition;
 import com.trtr.crafting.KilnRecipes;
@@ -49,7 +50,10 @@ import com.trtr.forge.Workpieces;
 import com.trtr.item.HammerItem;
 import com.trtr.ironworks.MachineToolBlockEntity;
 import com.trtr.latechem.Bleaching;
+import com.trtr.life.LifeBlocks;
+import com.trtr.life.LifeModule;
 import com.trtr.life.Provisions;
+import com.trtr.life.Quern;
 import com.trtr.lime.AnnealingOvenBlockEntity;
 import com.trtr.lime.Glassware;
 import com.trtr.lime.KilnHearthBlockEntity;
@@ -70,6 +74,7 @@ import com.trtr.process.KilnRules;
 import com.trtr.process.LimeRules;
 import com.trtr.process.OreDressing;
 import com.trtr.process.Roasting;
+import com.trtr.process.TanningRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -121,6 +126,7 @@ public final class GameProcesses {
         add(entries, "glass", () -> glass(recipes, registries));
         add(entries, "machining", GameProcesses::machining);
         add(entries, "woodworking", GameProcesses::woodworking);
+        add(entries, "tanning", GameProcesses::tanning);
         add(entries, "handwork", () -> handwork(registries));
         add(entries, "machine_fittings", GameProcesses::machineFittings);
         return entries;
@@ -828,6 +834,39 @@ public final class GameProcesses {
                         .cond("machine_power", Arg.num(kind.watts()), Arg.num(kind.seconds()))
                         .cond("machine_slow")
                         .build());
+            }
+        }
+        for (ItemStack input : itemsMatching(stack -> !Quern.result(stack).isEmpty())) {
+            entries.add(ProcessEntry.of(ProcessCategory.MACHINING, "quern_" + path(input))
+                    .in(Stacks.slot(input)).out(Stacks.slot(Quern.result(input))).cond("quern").build());
+        }
+        return entries;
+    }
+
+    // ---- 鞣皮：每种池液、每种能下池的皮各一条，结果问 TanningRules
+
+    public static List<ProcessEntry> tanning() {
+        List<ProcessEntry> entries = new ArrayList<>();
+        for (TanningRules.Liquor liquor : TanningRules.Liquor.values()) {
+            List<ItemStack> bath = switch (liquor) {
+                case LIME -> List.of(new ItemStack(LimeModule.SLAKED_LIME.get()));
+                case BARK -> List.of(new ItemStack(LifeModule.BARK.get(), LifeBlocks.TanningPitBlock.BARK_PER_BATH));
+                case ALUM -> List.of(new ItemStack(LifeModule.ALUM.get()), new ItemStack(LifeModule.SALT.get()));
+                case CHROME -> List.of(new ItemStack(ChromeSalts.CHROME_SALT.get()));
+                case NONE, WATER -> List.of();
+            };
+            for (TanningRules.Hide hide : TanningRules.Hide.values()) {
+                if (!TanningRules.accepts(liquor, hide)) continue;
+                TanningRules.Hide done = TanningRules.result(liquor, hide, liquor.ticks());
+                ProcessEntry.Builder entry = ProcessEntry.of(ProcessCategory.TANNING, liquor.name().toLowerCase(java.util.Locale.ROOT))
+                        .in(Stacks.slot(new ItemStack(LifeBlocks.TanningPitBlock.itemOf(hide))));
+                bath.forEach(stack -> entry.in(Stacks.slot(stack)));
+                if (bath.isEmpty()) entry.cond("tan_water");
+                else entry.cond("tan_bath", Arg.num(LifeBlocks.TanningPitBlock.CAPACITY));
+                double days = liquor.ticks() / (double) TanningRules.TICKS_PER_DAY;
+                if (days > 0) entry.cond("tan_days", Arg.num(days, days < 1 ? 2 : 0));
+                else entry.cond("tan_rinse");
+                entries.add(entry.out(Stacks.slot(new ItemStack(LifeBlocks.TanningPitBlock.itemOf(done)))).build());
             }
         }
         return entries;

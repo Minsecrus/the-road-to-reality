@@ -2671,7 +2671,7 @@
   "block.trtr.feeder": "给料机",
   "tooltip.trtr.feeder": "红石上升沿往面前的设备投一件装在里面的料",
   "message.trtr.feeder": "装着 %s",
-  "message.trtr.order_posted": "挂出 %s 件 %s，每件 %s",
+  "message.trtr.order_posted": "挂出 %s 件 %s，每件 %s。潜行空手右键撤回",
   "message.trtr.order_filled": "买下 %s 件 %s，付 %s",
   "message.trtr.order_too_dear": "买不起这张单：%s 件 %s 要 %s",
   "message.trtr.neighbour_built": "有人在邻近聚落安了家：那里现在有房子和居民了",
@@ -3299,5 +3299,13 @@
   "message.trtr.pipe_burst": "%s爆了：它承 %s 格水头，这里有 %s 格",
   "message.trtr.wet_chlorine": "湿的氯气把%s蚀穿了",
   "tooltip.trtr.fluid_hot": "还烫着，正在凉",
-  "tooltip.trtr.fluid_warm": "温的"
+  "tooltip.trtr.fluid_warm": "温的",
+  "compat.trtr.category.tanning": "鞣皮",
+  "emi.category.trtr.tanning": "鞣皮",
+  "compat.trtr.cond.quern": "手推石磨盘：放一份料，空手右键摇着磨",
+  "compat.trtr.cond.tan_bath": "鞣池里先倒水，再下这份料；一池泡 %s 张，用一批就乏",
+  "compat.trtr.cond.tan_water": "倒一池清水就行",
+  "compat.trtr.cond.tan_days": "泡 %s 个游戏日",
+  "compat.trtr.cond.tan_rinse": "放进去马上能取",
+  "message.trtr.order_withdrawn": "撤回了挂单：%s 件 %s"
 }

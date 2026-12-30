@@ -25,8 +25,9 @@ public enum ProcessCategory {
     QUENCH_TEMPER("trtr:iron_tongs", "trtr:wooden_tongs", "trtr:quench_oil", "trtr:forge_hearth"),
     LIME("trtr:quicklime", "trtr:kiln_hearth", "trtr:slaking_pit"),
     GLASS("trtr:blowpipe", "trtr:glass_furnace", "trtr:annealing_oven"),
-    MACHINING("trtr:stamp_mill", "trtr:millstone", "trtr:saw"),
+    MACHINING("trtr:stamp_mill", "trtr:millstone", "trtr:saw", "trtr:quern"),
     WOODWORKING("trtr:woodworking_bench"),
+    TANNING("trtr:tanning_pit"),
     /** 拿着东西对着设备点一下、或在合成格里做的零活。 */
     HANDWORK("trtr:cast_iron_pot", "trtr:copper_pot", "trtr:tinned_copper_pot", "trtr:crucible_furnace", "trtr:stoneware_vat"),
     ROCK_BREAKING("trtr:rubble", "trtr:stone_hammer", "trtr:wooden_wedge", "trtr:black_powder"),

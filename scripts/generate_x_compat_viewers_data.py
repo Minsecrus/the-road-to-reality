@@ -23,6 +23,7 @@ for key, zh, en in [
     ('glass', '玻璃', 'Glass'),
     ('machining', '捣矿、磨、锯', 'Stamping, Milling, Sawing'),
     ('woodworking', '木工', 'Woodworking'),
+    ('tanning', '鞣皮', 'Tanning'),
     ('handwork', '零活：蘸锡、熬酱、漂白', 'Handwork: Tinning, Preserving, Bleaching'),
     ('rock_breaking', '破岩', 'Rock Breaking'),
     ('reaction', '反应', 'Reactions'),
@@ -175,6 +176,12 @@ COND = {
     'machine_power': ('耗功 %s W，满功率每件 %s 秒', 'Draws %s W; %s s per piece at full power'),
     'machine_slow': ('动力不足时变慢，太少就停转', 'Runs slower when underpowered and stalls when starved'),
     'woodworking_bench': ('在木工台上选定图样，材料从背包里扣', 'Pick the pattern at the woodworking bench; materials come from your inventory'),
+    'quern': ('手推石磨盘：放一份料，空手右键摇着磨', 'On the hand quern: put a piece in and turn it with an empty hand'),
+    # tanning
+    'tan_bath': ('鞣池里先倒水，再下这份料；一池泡 %s 张，用一批就乏', 'Fill the pit with water, then add this; a bath soaks %s hides and is spent after one batch'),
+    'tan_water': ('倒一池清水就行', 'A pit of clean water is enough'),
+    'tan_days': ('泡 %s 个游戏日', 'Soak %s game days'),
+    'tan_rinse': ('放进去马上能取', 'Ready at once'),
     # handwork
     'tin_dip': ('坩埚炉里化着锡（≥%s%%），开着盖，拿着它对炉口点一下', 'Molten tin (at least %s%%) in an open crucible furnace: use the piece on the furnace'),
     'tin_dip_uses': ('一锭锡蘸 %s 件', 'One ingot of tin does %s pieces'),
