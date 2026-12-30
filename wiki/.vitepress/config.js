@@ -31,6 +31,8 @@ export default defineConfig({
   title: '现实之路',
   titleTemplate: ':title · 现实之路',
   cleanUrls: true,
+  // item pages are made from one file: each takes its item's name as its title
+  transformPageData: (page) => (page.params?.title ? { title: page.params.title } : undefined),
   appearance: true,
   head: [
     ['link', { rel: 'icon', href: `${base}i/bloomery_door.png` }],
