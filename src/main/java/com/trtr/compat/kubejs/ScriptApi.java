@@ -21,6 +21,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -202,6 +203,66 @@ public final class ScriptApi {
     public void toolSpeed(String item, double factor) {
         Predicate<ItemStack> matches = itemMatcher(item);
         RockHardness.registerSpeedFactor(stack -> matches.test(stack) ? factor : 1.0);
+    }
+
+    // ---- (e2) 后来的登记器（docs/034：KubeJS 绑定补缺）
+
+    /** 把反应追加进容器的默认水溶液反应表（docs/027 FluidReactions.append）。 */
+    public void addToAqueous(com.trtr.chem.Reaction reaction) {
+        com.trtr.chem.FluidReactions.append(reaction);
+    }
+
+    /** 物质的溶解度：g/100 g 水，293 K 与 373 K 两点（docs/027）。deliquescent：潮解。 */
+    public void solubility(String substance, double cold, double hot, boolean deliquescent) {
+        com.trtr.chem.Substance subject = com.trtr.chem.TRTRSubstances.byId(substance);
+        if (subject == null) throw new IllegalArgumentException("unknown substance " + substance);
+        com.trtr.chem.Solubility.register(subject, cold, hot, deliquescent);
+    }
+
+    public void solubility(String substance, double cold, double hot) {
+        solubility(substance, cold, hot, false);
+    }
+
+    /** 捣矿机的新规则：input 一件进去，output 出来（物品 id 或 #标签 → 物品 id）。 */
+    public void stamping(String input, String output, int count) {
+        Predicate<ItemStack> matches = itemMatcher(input);
+        Item product = item(output);
+        com.trtr.power.PowerRecipes.registerStamping(stack -> matches.test(stack) ? new ItemStack(product, count) : null);
+    }
+
+    /** 磨盘的新规则。 */
+    public void milling(String input, String output, int count) {
+        Predicate<ItemStack> matches = itemMatcher(input);
+        Item product = item(output);
+        com.trtr.power.PowerRecipes.registerMilling(stack -> matches.test(stack) ? new ItemStack(product, count) : null);
+    }
+
+    /** 锯的新规则。 */
+    public void sawing(String input, String output, int count) {
+        Predicate<ItemStack> matches = itemMatcher(input);
+        Item product = item(output);
+        com.trtr.power.PowerRecipes.registerSawing(stack -> matches.test(stack) ? new ItemStack(product, count) : null);
+    }
+
+    /** 石磨盘（生活模块）能碾的东西。 */
+    public void quern(String input, String output, int count) {
+        Item in = item(input);
+        Item product = item(output);
+        com.trtr.life.Quern.register(() -> in, () -> new ItemStack(product, count));
+    }
+
+    /** 物品的价值路线（docs/021 经济）：原料（物品 id → 件数）加工时，出 count 件产品，从 fromLevel 级起可用。 */
+    public void economyRoute(String product, int count, Map<String, ? extends Number> inputs, double labourHours, int fromLevel) {
+        Map<String, Double> amounts = new java.util.LinkedHashMap<>();
+        inputs.forEach((id, number) -> amounts.put(id, number.doubleValue()));
+        com.trtr.process.Economy.registerRoute(com.trtr.process.Economy.Route.of(
+                "kubejs/" + product, product, count, amounts, labourHours, Map.of(), fromLevel));
+    }
+
+    private static Item item(String id) {
+        Item found = BuiltInRegistries.ITEM.get(ResourceLocation.parse(id));
+        if (found == Items.AIR) throw new IllegalArgumentException("unknown item " + id);
+        return found;
     }
 
     // ---- (f) 配方禁用清单

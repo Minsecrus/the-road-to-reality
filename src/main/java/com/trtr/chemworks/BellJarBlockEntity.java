@@ -26,7 +26,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 玻璃钟罩（docs/014 M4b 硫酸表：钟罩法）。架在一座盛水的容器正上方：装进硫磺和硝石，
  * 点着烧 10 秒，水封里得 2 mol 稀酸；下面没有足够的水封就只剩一股 SO2。实验规模。
  */
-public class BellJarBlockEntity extends BlockEntity implements FurnaceStation, DeviceBlock.Steppable {
+public class BellJarBlockEntity extends BlockEntity implements FurnaceStation, DeviceBlock.Steppable,
+        com.trtr.fluid.ItemPort.Device {
     private double sulfurMol;
     private double nitreMol;
     private int burnLeft;
@@ -97,6 +98,24 @@ public class BellJarBlockEntity extends BlockEntity implements FurnaceStation, D
             finish();
         }
         setChanged();
+    }
+
+    /** 漏斗口（docs/014 的产线预期连续运转）：投硫磺和硝石；料齐、有水封时自动点着。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        if (burnLeft > 0) return false;
+        boolean sulfur = one.is(LeadSilverModule.SULFUR.get());
+        boolean nitre = one.is(ChemWorksModule.SALTPETER.get());
+        if (sulfur ? sulfurMol >= AcidRules.BELL_SULFUR_MOL : !nitre || nitreMol >= AcidRules.BELL_NITRE_MOL) {
+            return false;
+        }
+        if (!simulate) {
+            if (sulfur) sulfurMol += LeadSilverModule.SULFUR_MOL;
+            else nitreMol += com.trtr.process.NitreRules.SALTPETER_MOL;
+            if (chargedEnough() && sealed()) burnLeft = AcidRules.BELL_SECONDS;
+            setChanged();
+        }
+        return true;
     }
 
     private void finish() {

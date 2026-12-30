@@ -46,7 +46,7 @@
 - [x] 电镀组件 `trtr:plating` 接入流体容器的腐蚀判定。——铁槽、铅槽带着镀层放下和拆起；镀层挡得住的内容物不腐蚀，挡不住的先吃掉镀层（`platedTanksResistWhatTheCoatResists`）。
 - [x] 流体管道接入 synthesis、electric、ironworks 的设备（现在多靠手持容器）。——本分支已做：`fluid.LiquidPort`/`fluid.ItemPort` 两个接口加 `integration.DevicePorts` 登记；硫酸厂、Solvay 环、氯碱线、氨回路的补气、洗涤塔、锅炉、变换炉、煤气发生炉、蒸煮器、铅甑都接了管道或漏斗，收气统一为 `fluid.GasReceiver`（`PipingGameTests`）。
 - [x] 转炉接受冷生铁重熔；蒸汽机的调速器与自动给水。——本分支已做：冷生铁装炉先走焦炭熔化段（热债、冻炉，`process.ColdCharge`），调速器、手动油门与超速脱扣（`process.EngineGoverning`），锅炉给水泵带浮子（`BoilerBlockEntity`）；各有游戏测试。
-- [ ] 移民：补矿工、锻工、石匠等职业；污染进入满意度（`Pollution.at`）；一氧化碳与铅烟对居民生效（`Toxicity`、`MineAtmosphere`）。——后两条已做：聚落中心区块污染超标当天 −20；居民每秒走 `Atmosphere.afflict`（CO、SO₂、Cl₂）、井下缺氧、`Fumes.exposure` 的铅负荷，出症状当天也按污染扣（`settlersSufferPollutionGasAndLeadFumes`）。新职业没做：每个职业是一整套找料、干活、交货的行为，不是接线，留给移民模块。
+- [x] 移民：补矿工、锻工、石匠等职业；污染进入满意度（`Pollution.at`）；一氧化碳与铅烟对居民生效（`Toxicity`、`MineAtmosphere`）。——全部已做：职业由 settlers 模块补齐（docs/021 实现状态），污染与毒气两条原已接；gaps-industry（docs/034）又放宽了矿工（沿旗接力）、石匠（围圈）、电工（全部槽）并补了挤奶、工棚、挂单、真实的邻近聚落与铁路连接。
 - [x] 地质的 `trtr:ore_chunk` 接入选矿标签 `trtr:ore_chunks`：直接加标签会让“看断口”被敲碎动作抢走，需要先区分潜行。——`DressingEvents.hammer` 潜行时让开；`ore_chunk`、粗铁、粗金进了标签，颚式破碎机和石碾都收（`geologyOreChunksEnterTheDressingChainAndSneakStillAssays`）。
 - [x] `lime_slaking` 在石灰模块与流体模块各定义了一次，条件不同，合并成一条。——只留 `LimeChemistry.LIME_SLAKING`（<700 K），水溶液注册表登记的是同一个对象（`limeSlakingIsOneReaction`）。
 - [x] 进度树：页五以后各节点逐页核对是否有模块调用 `Milestones.award`（synthesis、electric 报告未加）。——`integration.ProgressLinks` 补了 29 个（`advancementPagesFiveToEightAreAwarded`）：
@@ -60,7 +60,7 @@
 
 ### 验证缺口
 - [x] `tailingsThrownInWater…` 偶发失败（约三次一次，数值恒为 7.19 对 9.2）。测试已改为只执行一次并报告首个失败，改后连续六轮通过，但根因未确认。——根因找到了（集成时又出现一次，"expected 9.2, got 9.0"）：尾矿在物品实体 `tickCount` 到 20 的那一刻被冲走；同一个服务器刻里方块实体排在实体之后，测试场地里那座尾矿池每逢 `gameTime % 20 == 0` 自己走一步、从本区块取走 0.2。测试恰好在这样的刻把尾矿扔下水，断言时就少 0.2（旧版断言每刻重试、每次又调一次 `pond.stepSecond()`，所以差到 7.19）。扔下水的刻由前面测试的耗时决定，所以时有时无。测试现在把这段时间里池子自己处理掉的量（`pond.treated()` 的增量）算进去；规则没有改。
-- [ ] JEI、EMI、Jade 插件只经编译验证；装上三个模组的无头运行里，Jade 的一个数据包使知识模块的 7 个测试失败，说明同装时有真实冲突待查。——只读代码查了那 7 条失败：`helper.makeMockServerPlayerInLevel()` 的模拟玩家会走登录事件，但它的连接没有经过配置阶段，没有协商过任何自定义通道；Jade 在登录事件里向它发 `jade:server_ping_v1`，NeoForge 的 `NetworkRegistry.checkPacket` 对未协商的通道直接抛 "Payload … may not be sent to the client!"，测试因此失败。真实玩家登录时通道已协商，不会抛。本模组自己的包（`ViewerKnowledgeSync`）发送前查了 `connection.hasChannel`，`TrtrJadePlugin` 本身不发包，所以不是本模组的冲突。`IntegrationGameTests` 里有四条测试也用模拟玩家，装着 Jade 跑同样会失败。客户端显示仍未验证。
+- [x] JEI、EMI、Jade 插件只经编译验证；装上三个模组的无头运行里，Jade 的一个数据包使知识模块的 7 个测试失败，说明同装时有真实冲突待查。——根因是原版 `makeMockServerPlayerInLevel` 的连接没有协商任何自定义通道，Jade 在登录事件里发 `jade:server_ping_v1` 就抛包错误。gaps-industry（docs/034）加了测试侧的 `TestPlayers.mock`：放进玩家列表前先 `NetworkRegistry.configureMockConnection`，模拟玩家什么包都收得下；`KnowledgeGameTests`、`IntegrationGameTests` 已换用。客户端显示仍未验证。
 
 ## 集成时主线冒烟测试发现的交接问题
 
@@ -68,5 +68,5 @@
 
 - [x] `minecraft:iron_ingot` 没有来源：约三十条机器配方（动力、选矿、流体、电气）要铁锭，而块炼、锻造、转炉的产物都是 `trtr:wrought_iron_bar`，原版熔炼又关了。——加了一条配方：一根铁条在合成格里修成一块铁锭（各 10 mol）；没有从铁锭回到铁条的路，洗不掉夹渣和含碳。**这是一个玩法决定，请确认**；另一种做法是把那些配方改成收铁条或一个标签。
 - [x] 电解铜拉成导线后反而不纯：阴极铜锭里万分之几的铁，分到 8 段线上每段四舍五入成 0.001 mol，相对电阻从 1.0 变成 1.42。——`ConductorRecipe` 分料时杂质向下取整、零头归主金属。
-- [ ] 木桶把液体全倒进空的滤布架后桶里留 0.01 mB 的残液，下一次右键是把残液倒回去而不是舀。——没有修（疑似 `FluidContent` 取整，未确认）；测试里多点一次。
-- [ ] 铁锭没有默认成分（`Compositions.of(铁锭)` 是空的），所以铁锭拉不成铁线、进不了按成分收料的设备。——没有改：给原版铁锭登记默认成分会影响所有按成分判断的地方，需要单独评估。
+- [x] 木桶把液体全倒进空的滤布架后桶里留 0.01 mB 的残液，下一次右键是把残液倒回去而不是舀。——latechem 修了：取整规则 `process.ContainerRounding`（014 M4e"倒空的桶是空桶"），游戏测试 `aPouredOutBucketIsEmpty`。
+- [x] 铁锭没有默认成分（`Compositions.of(铁锭)` 是空的），所以铁锭拉不成铁线、进不了按成分收料的设备。——latechem 做了：原版铁锭按一根没有记录的熟铁条算、金锭 10 mol 金（014 M4e"原版锭的默认成分"，`vanillaIngotsHaveCompositions`），166 处 `Compositions.of` 的调用逐处核对。

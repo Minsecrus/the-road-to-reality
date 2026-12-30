@@ -54,8 +54,25 @@ public class CastConcreteBlock extends Block {
         if (rests(level, pos)) {
             return true;
         }
-        return reinforced && (CementRules.bears(true, bearing(level, pos, Direction.WEST), bearing(level, pos, Direction.EAST))
-                || CementRules.bears(true, bearing(level, pos, Direction.NORTH), bearing(level, pos, Direction.SOUTH)));
+        if (!reinforced) {
+            return archStep(level, pos);
+        }
+        return CementRules.bears(true, bearing(level, pos, Direction.WEST), bearing(level, pos, Direction.EAST))
+                || CementRules.bears(true, bearing(level, pos, Direction.NORTH), bearing(level, pos, Direction.SOUTH));
+    }
+
+    /**
+     * 素混凝土的拱（docs/014 水泥：只受压）：一块可以蹬在斜下方的一块实心上（叠涩、拱圈都由此立起来），
+     * 但不能平挑——同层的邻居不算支点。斜下方的那块塌了，传上来的这一块下一次复查也塌。
+     */
+    private boolean archStep(LevelReader level, BlockPos pos) {
+        for (Direction direction : Direction.Plane.HORIZONTAL) {
+            BlockPos step = pos.relative(direction).below();
+            if (level.getBlockState(step).isFaceSturdy(level, step, Direction.UP)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** 支点变了，影响的是整根梁：沿四个方向把同一根梁上的格子都排上复查。 */
@@ -92,6 +109,13 @@ public class CastConcreteBlock extends Block {
         if (!supported(level, pos)) {
             level.destroyBlock(pos, false);
             popResource(level, pos, new ItemStack(Items.GRAVEL));
+            // 拱是斜着传力的：垮了这一块，蹬在它上面的斜上方那几块也要复查。
+            for (Direction direction : Direction.Plane.HORIZONTAL) {
+                BlockPos above = pos.relative(direction).above();
+                if (level.getBlockState(above).getBlock() instanceof CastConcreteBlock concrete) {
+                    level.scheduleTick(above, concrete, CHECK_DELAY);
+                }
+            }
         }
     }
 }

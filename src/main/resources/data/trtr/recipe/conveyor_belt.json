@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "IRI"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "R": {
+      "item": "trtr:wooden_gear"
+    }
+  },
+  "result": {
+    "id": "trtr:conveyor_belt",
+    "count": 1
+  }
+}

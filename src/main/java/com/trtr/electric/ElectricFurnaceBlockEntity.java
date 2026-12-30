@@ -107,14 +107,28 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
                 && inputs.stream().allMatch(stack -> stack.is(ElectricModule.GREEN_ELECTRODE.get()));
     }
 
+    /** 阿奇逊炉（docs/014 M4e）：电阻炉里砂和焦炭都有，2500 K 保温烧碳化硅。 */
+    public boolean acheson() {
+        if (kind() != Kind.RESISTANCE || graphitising() || inputs.isEmpty()) return false;
+        Mixture all = chargeMixture();
+        return all.amountOf(TRTRSubstances.SILICA) > 1e-9 && all.amountOf(TRTRSubstances.CARBON) > 1e-9;
+    }
+
+    private Mixture chargeMixture() {
+        Mixture all = Mixture.empty(Heat.AMBIENT_K);
+        for (ItemStack stack : inputs) all = all.plusAll(Compositions.of(stack).scaled(stack.getCount()));
+        return all;
+    }
+
     private double fullK() {
-        return graphitising() ? ElectricHeat.GRAPHITISING_K : setpoint();
+        if (graphitising()) return ElectricHeat.GRAPHITISING_K;
+        return acheson() ? ElectricHeat.CARBORUNDUM_K : setpoint();
     }
 
     private double wantedWatts() {
         if (!on) return 0;
         if (kind() == Kind.ARC) return electrodeSeconds > 0 ? ElectricHeat.arcWatts(setpoint()) : 0;
-        return graphitising() ? ElectricHeat.GRAPHITISING_WATTS : ElectricHeat.resistanceWatts(setpoint());
+        return graphitising() || acheson() ? ElectricHeat.GRAPHITISING_WATTS : ElectricHeat.resistanceWatts(setpoint());
     }
 
     private boolean powered() {
@@ -180,6 +194,22 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             }
             return;
         }
+        if (acheson()) {
+            soak = temperature() >= ElectricHeat.CARBORUNDUM_K - 50 ? soak + 1 : 0;
+            if (soak >= ElectricHeat.GRAPHITISING_SECONDS) {
+                Mixture settled = new com.trtr.chem.ReactionRegistry().register(com.trtr.chem.LateChemReactions.CARBORUNDUM)
+                        .settle(chargeMixture().atTemperature(ElectricHeat.CARBORUNDUM_K));
+                Mixture grit = settled.withoutGases().atTemperature(Heat.AMBIENT_K);
+                if (!grit.isEmpty()) outputs.add(com.trtr.fluid.FluidItems.crystals(grit));
+                Mixture gas = settled.filter(s -> s.phaseAt(ElectricHeat.CARBORUNDUM_K) == Substance.Phase.GAS);
+                if (!gas.isEmpty() && level instanceof ServerLevel server) {
+                    Atmosphere.release(server, worldPosition, gas.atTemperature(Heat.AMBIENT_K));
+                }
+                inputs.clear();
+                soak = 0;
+            }
+            return;
+        }
         soak = 0;
         if (temperature() < Plating.SLIME_ROAST_K) return;
         // One lot of slime a second: silver, gold, a little platinum, and the rest as slag.
@@ -216,7 +246,13 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
 
     private boolean accepts(ItemStack held) {
         if (kind() == Kind.RESISTANCE) {
-            return held.is(ElectricModule.ANODE_SLIME.get()) || held.is(ElectricModule.GREEN_ELECTRODE.get());
+            if (held.is(ElectricModule.ANODE_SLIME.get()) || held.is(ElectricModule.GREEN_ELECTRODE.get())) return true;
+            // Acheson charge: anything that is mostly silica or mostly carbon (sand, quartz, coke, charcoal).
+            Mixture mixture = Compositions.of(held);
+            if (mixture.isEmpty() || held.isDamageableItem() || com.trtr.fluid.FluidItems.capacity(held) > 0) return false;
+            double silica = mixture.amountOf(TRTRSubstances.SILICA);
+            double carbon = mixture.amountOf(TRTRSubstances.CARBON);
+            return silica >= 0.5 * mixture.totalMoles() || carbon >= 0.5 * mixture.totalMoles();
         }
         return held.is(ElectricModule.GRAPHITE_ELECTRODE.get()) || !Compositions.of(held).isEmpty();
     }

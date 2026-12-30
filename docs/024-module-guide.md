@@ -98,6 +98,8 @@ public final class BronzeModule {
 | 水力锻锤能锤的东西 | 方块实体实现 `power.HammerTarget`（锻造模块的砧已实现）；水力风箱吹任何 `forge.BlastTarget` |
 | 鞣池的石灰、榨机的油料、打谷磨粉的谷物、铅釉与铅玻璃的铅、盐釉的盐 | 物品标签 `trtr:tanning_lime`、`trtr:oil_seeds`、`trtr:grain`、`trtr:glaze/lead_flux`、`trtr:glaze/salt`，各模块在自己的生成脚本里追加 |
 | 失蜡法的新形状 | `TRTRItems.CastShape` 加一项（`BELL` 是先例），`CrucibleFurnaceBlockEntity.registerCastResult` 决定浇出什么 |
+| 电弧炉反应表里加反应 | `ElectricReactions.registerArcReaction`（gaps-industry 追加；latechem 的重晶石还原用） |
+| 管式炉料舟通别的气也能做的反应（Brin 法通氧） | `TubeFurnaceBlockEntity.registerGasReaction`（gaps-industry 追加） |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

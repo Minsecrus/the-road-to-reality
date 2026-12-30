@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "G": {
+      "item": "trtr:gas_pipe"
+    },
+    "B": {
+      "item": "trtr:bearing"
+    }
+  },
+  "result": {
+    "id": "trtr:air_liquefier",
+    "count": 1
+  }
+}

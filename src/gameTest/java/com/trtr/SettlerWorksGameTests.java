@@ -266,7 +266,11 @@ public class SettlerWorksGameTests {
         ItemStack plan = new ItemStack(SettlerModule.BLUEPRINT.get());
         use(helper, owner, plan, new BlockPos(2, 1, 7), Direction.UP);
         use(helper, owner, plan, new BlockPos(5, 1, 6), Direction.UP);
-        helper.assertTrue(!plan.get(SettlerModule.WALL_PLAN.get()).complete(), "A crooked second mark is refused");
+        // Two corners on a diagonal now mark a rectangular enclosure (docs/034): 4x2 ring, two high.
+        BlueprintItem.Wall ring = plan.get(SettlerModule.WALL_PLAN.get());
+        helper.assertTrue(ring.complete() && ring.cells().size() == 2 * (4 + 4), "A diagonal second mark rings the yard: " + ring.cells().size());
+        // Start over and mark the straight wall.
+        use(helper, owner, plan, new BlockPos(2, 1, 7), Direction.UP);
         use(helper, owner, plan, new BlockPos(5, 1, 7), Direction.UP);
         BlueprintItem.Wall wall = plan.get(SettlerModule.WALL_PLAN.get());
         helper.assertTrue(wall.complete() && wall.cells().size() == 8, "Four long, two high: " + wall.cells().size());

@@ -68,7 +68,7 @@ public class KnowledgeGameTests {
     /** A real server player (advancements and attachments work), in survival, standing two blocks from POS. */
     @SuppressWarnings("removal")
     private static ServerPlayer player(GameTestHelper helper) {
-        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        ServerPlayer player = TestPlayers.mock(helper);
         player.setGameMode(GameType.SURVIVAL);
         Vec3 origin = Vec3.atCenterOf(helper.absolutePos(POS.offset(0, 0, 2)));
         player.setPos(origin.x, origin.y, origin.z);

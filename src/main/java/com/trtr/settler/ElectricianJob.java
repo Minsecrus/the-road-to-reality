@@ -65,6 +65,17 @@ public final class ElectricianJob extends Profession {
         };
     }
 
+    /** 熔盐槽（钠、镁）缺料时要投的炉料；出槽之外他看的第二件事（docs/021"电工只会两种槽"已放宽到全部）。 */
+    public static final double LOW_BATH_MOL = 10;
+
+    @Nullable
+    private static Predicate<ItemStack> chargeWanted(CellBlockEntity cell) {
+        return switch (cell.kind()) {
+            case DOWNS, MAGNESIUM -> cell.bath().totalMoles() < LOW_BATH_MOL ? cell::wants : null;
+            default -> null;
+        };
+    }
+
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         if (!(level.getBlockEntity(station) instanceof CellBlockEntity cell)) return null;
@@ -75,8 +86,10 @@ public final class ElectricianJob extends Profession {
         // The alarm stays up until the pot has run again: he feeds once, and looks at the bath before feeding more.
         double bath = cell.bath().totalMoles();
         boolean starved = cell.anodeEffect() && (bath <= 0 || cell.bath().amountOf(ElectricSubstances.ALUMINA) / bath < FED_FRACTION);
-        Predicate<ItemStack> feed = cell.kind() == CellBlockEntity.Kind.HALL_HEROULT && starved
+        Predicate<ItemStack> alumina = cell.kind() == CellBlockEntity.Kind.HALL_HEROULT && starved
                 ? stack -> mostly(stack, ElectricSubstances.ALUMINA) : null;
+        Predicate<ItemStack> salts = chargeWanted(cell);
+        Predicate<ItemStack> feed = alumina != null ? alumina : salts;
         Predicate<ItemStack> keep = stack -> anode != null && anode.test(stack) || feed != null && feed.test(stack);
         if (worker.carried(keep.negate()) > 0) {
             Task deposit = deposit(worker, level, keep);

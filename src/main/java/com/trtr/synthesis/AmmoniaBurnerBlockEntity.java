@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 氨氧化炉（docs/014 奥斯特瓦尔德法）。装铂网、打火点着；氨气进来与空气一起穿过红热的铂网成 NO，
  * 出炉即成 NO2，从出口那一面送去洗涤塔吸收成硝酸。断氨 10 秒铂网就凉了，要重新点。没点着时氨原样穿过。
  */
-public class AmmoniaBurnerBlockEntity extends SynthesisBlockEntity implements GasReceiver {
+public class AmmoniaBurnerBlockEntity extends SynthesisBlockEntity implements GasReceiver, com.trtr.fluid.ItemPort.Device {
     private Mixture buffer = Mixture.empty(Heat.AMBIENT_K);
     private ItemStack gauze = ItemStack.EMPTY;
     private boolean lit;
@@ -110,6 +110,26 @@ public class AmmoniaBurnerBlockEntity extends SynthesisBlockEntity implements Ga
     @Override
     public boolean wants(ItemStack held) {
         return held.is(SynthesisModule.PLATINUM_GAUZE.get()) || held.is(Items.FLINT_AND_STEEL);
+    }
+
+    /** 漏斗口（docs/014）：投新铂网，磨尽的旧网从下面接走。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        if (!one.is(SynthesisModule.PLATINUM_GAUZE.get()) || !gauze.isEmpty()) return false;
+        if (!simulate) install(one);
+        return true;
+    }
+
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        if (gauze.isEmpty() || gauzeOk()) return ItemStack.EMPTY;
+        ItemStack worn = gauze.copy();
+        if (!simulate) {
+            gauze = ItemStack.EMPTY;
+            lit = false;
+            setChanged();
+        }
+        return worn;
     }
 
     @Override

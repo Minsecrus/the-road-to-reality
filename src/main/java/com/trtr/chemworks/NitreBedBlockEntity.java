@@ -20,11 +20,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * 只记装满的时刻（惰性求值），空手一挖出 4 块硝土。
  */
 public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity
-        implements FurnaceStation, DeviceBlock.Steppable {
+        implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.ItemPort.Device {
     private int manure;
     private int lime;
     private int ash;
     private long chargedAt = Long.MIN_VALUE;
+    /** 熟了被漏斗吸走时拆成的零头。 */
+    private int pendingDirt;
 
     public NitreBedBlockEntity(BlockPos pos, BlockState state) {
         super(ChemWorksModule.NITRE_BED_ENTITY.get(), pos, state);
@@ -102,6 +104,45 @@ public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.
         // 熟成只看时间戳，不需要步进。
     }
 
+    /** 漏斗口：投粪、石灰、草木灰，熟了从下面接硝土。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        if (charged()) return false;
+        boolean fits = isManure(one) ? manure < NitreRules.MANURE_ITEMS
+                : isLime(one) ? lime < NitreRules.LIME_ITEMS
+                : isAsh(one) && ash < NitreRules.ASH_ITEMS;
+        if (!fits) return false;
+        if (!simulate) {
+            if (isManure(one)) manure++;
+            else if (isLime(one)) lime++;
+            else ash++;
+            if (manure >= NitreRules.MANURE_ITEMS && lime >= NitreRules.LIME_ITEMS && ash >= NitreRules.ASH_ITEMS && level != null) {
+                chargedAt = level.getGameTime();
+            }
+            setChanged();
+        }
+        return true;
+    }
+
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        if (pendingDirt == 0 && ripe()) {
+            if (simulate) return new ItemStack(ChemWorksModule.NITRE_DIRT.get(), Math.min(max, NitreRules.DIRT_PER_BED));
+            pendingDirt = NitreRules.DIRT_PER_BED;
+            manure = 0;
+            lime = 0;
+            ash = 0;
+            chargedAt = Long.MIN_VALUE;
+        }
+        if (pendingDirt <= 0) return ItemStack.EMPTY;
+        int taken = Math.min(max, pendingDirt);
+        if (!simulate) {
+            pendingDirt -= taken;
+            setChanged();
+        }
+        return new ItemStack(ChemWorksModule.NITRE_DIRT.get(), taken);
+    }
+
     @Override
     public Component status() {
         if (!charged()) {
@@ -136,6 +177,7 @@ public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.
         tag.putInt("lime", lime);
         tag.putInt("ash", ash);
         tag.putLong("charged_at", chargedAt);
+        tag.putInt("pending_dirt", pendingDirt);
     }
 
     @Override
@@ -145,6 +187,7 @@ public class NitreBedBlockEntity extends net.minecraft.world.level.block.entity.
         lime = tag.getInt("lime");
         ash = tag.getInt("ash");
         chargedAt = tag.contains("charged_at") ? tag.getLong("charged_at") : Long.MIN_VALUE;
+        pendingDirt = tag.getInt("pending_dirt");
     }
 
     /** 外观（docs/033）：0 空，1 在装料，2 料齐了。 */

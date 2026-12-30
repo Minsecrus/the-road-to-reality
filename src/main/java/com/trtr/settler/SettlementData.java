@@ -109,7 +109,7 @@ public final class SettlementData extends SavedData {
         SettlementData data = new SettlementData();
         ListTag list = tag.getList("settlements", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
-            Settlement settlement = Settlement.load(list.getCompound(i));
+            Settlement settlement = Settlement.load(list.getCompound(i), registries);
             settlement.onDirty(data::setDirty);
             data.settlements.add(settlement);
             data.nextId = Math.max(data.nextId, settlement.id() + 1);
@@ -132,7 +132,7 @@ public final class SettlementData extends SavedData {
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         ListTag list = new ListTag();
-        settlements.forEach(settlement -> list.add(settlement.save()));
+        settlements.forEach(settlement -> list.add(settlement.save(registries)));
         tag.put("settlements", list);
         CompoundTag players = new CompoundTag();
         mastered.forEach((player, done) -> {

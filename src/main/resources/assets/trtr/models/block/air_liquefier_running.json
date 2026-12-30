@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "trtr:block/air_liquefier_front",
+    "side": "trtr:block/air_liquefier_side_running",
+    "top": "trtr:block/air_liquefier_top"
+  }
+}

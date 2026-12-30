@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "W",
+    "S"
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "S": {
+      "item": "trtr:knife_switch"
+    }
+  },
+  "result": {
+    "id": "trtr:contactor",
+    "count": 1
+  }
+}

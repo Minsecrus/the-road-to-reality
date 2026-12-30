@@ -60,10 +60,44 @@ public final class Settlement {
     /**
      * 邻近聚落（docs/021 邻近聚落）：位置、专长（它出产的那种物品的 id）、买过几张配料单、买过哪些（按内容的哈希）。
      */
+    /** 玩家之间的挂单（docs/021 六"玩家之间可在集市挂单"）：卖家押上的货和要价。货押在单上，跟聚落一起存盘。 */
+    public static final class Order {
+        final UUID seller;
+        final net.minecraft.world.item.ItemStack goods;
+        final double each;
+
+        public Order(UUID seller, net.minecraft.world.item.ItemStack goods, double each) {
+            this.seller = seller;
+            this.goods = goods;
+            this.each = each;
+        }
+
+        public UUID seller() { return seller; }
+        public net.minecraft.world.item.ItemStack goods() { return goods; }
+        public double each() { return each; }
+    }
+
+    private final java.util.List<Order> orders = new java.util.ArrayList<>();
+
+    public java.util.List<Order> orders() {
+        return java.util.Collections.unmodifiableList(orders);
+    }
+
+    public void postOrder(Order order) {
+        orders.add(order);
+        setDirty();
+    }
+
+    public void removeOrder(Order order) {
+        if (orders.remove(order)) setDirty();
+    }
+
     public static final class Neighbour {
         private final BlockPos pos;
         private final String good;
         private final Set<Integer> sheets = new LinkedHashSet<>();
+        /** 玩家走近过、房子已经立起来了。 */
+        private boolean materialised;
 
         public Neighbour(BlockPos pos, String good) {
             this.pos = pos.immutable();
@@ -76,6 +110,14 @@ public final class Settlement {
 
         public String good() {
             return good;
+        }
+
+        public boolean materialised() {
+            return materialised;
+        }
+
+        void setMaterialised() {
+            materialised = true;
         }
 
         /** 卖给他们的配料单张数：每张让他们的产量上升、价格下降。 */
@@ -371,7 +413,7 @@ public final class Settlement {
         setDirty();
     }
 
-    CompoundTag save() {
+    CompoundTag save(net.minecraft.core.HolderLookup.Provider registries) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("id", id);
         tag.put("center", NbtUtils.writeBlockPos(center));
@@ -398,6 +440,16 @@ public final class Settlement {
         CompoundTag accounts = new CompoundTag();
         balances.forEach((player, amount) -> accounts.putDouble(player.toString(), amount));
         tag.put("balances", accounts);
+        ListTag posted = new ListTag();
+        for (Order order : orders) {
+            if (order.goods.isEmpty()) continue;
+            CompoundTag line = new CompoundTag();
+            line.putUUID("seller", order.seller);
+            line.put("goods", order.goods.save(registries));
+            line.putDouble("each", order.each);
+            posted.add(line);
+        }
+        tag.put("orders", posted);
         tag.putDouble("market_debt", marketDebt);
         tag.putBoolean("market_supplied", marketSupplied);
         if (neighbour != null) {
@@ -405,6 +457,7 @@ public final class Settlement {
             other.put("pos", NbtUtils.writeBlockPos(neighbour.pos));
             other.putString("good", neighbour.good);
             other.putIntArray("sheets", neighbour.sheets.stream().mapToInt(Integer::intValue).toArray());
+            other.putBoolean("materialised", neighbour.materialised);
             tag.put("neighbour", other);
         }
         tag.putInt("radius", radius);
@@ -419,7 +472,7 @@ public final class Settlement {
         return tag;
     }
 
-    static Settlement load(CompoundTag tag) {
+    static Settlement load(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         BlockPos center = NbtUtils.readBlockPos(tag, "center").orElse(BlockPos.ZERO);
         Settlement settlement = new Settlement(tag.getInt("id"), center, tag.getUUID("owner"), tag.getLong("last_day"));
         readUuids(tag.getList("authorised", Tag.TAG_INT_ARRAY), settlement.authorised);
@@ -452,12 +505,21 @@ public final class Settlement {
                 // not a player id
             }
         }
+        ListTag posted = tag.getList("orders", Tag.TAG_COMPOUND);
+        for (int i = 0; i < posted.size(); i++) {
+            CompoundTag line = posted.getCompound(i);
+            net.minecraft.world.item.ItemStack goods = net.minecraft.world.item.ItemStack.parseOptional(registries, line.getCompound("goods"));
+            if (!goods.isEmpty() && line.hasUUID("seller")) {
+                settlement.orders.add(new Order(line.getUUID("seller"), goods, line.getDouble("each")));
+            }
+        }
         settlement.marketDebt = tag.getDouble("market_debt");
         settlement.marketSupplied = tag.getBoolean("market_supplied");
         if (tag.contains("neighbour")) {
             CompoundTag other = tag.getCompound("neighbour");
             Neighbour neighbour = new Neighbour(NbtUtils.readBlockPos(other, "pos").orElse(BlockPos.ZERO), other.getString("good"));
             for (int hash : other.getIntArray("sheets")) neighbour.sheets.add(hash);
+            neighbour.materialised = other.getBoolean("materialised");
             settlement.neighbour = neighbour;
         }
         settlement.radius = tag.contains("radius") ? tag.getInt("radius") : DEFAULT_RADIUS;

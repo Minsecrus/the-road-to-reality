@@ -254,12 +254,14 @@ public final class Dressing {
         return grain == GrainSize.FINE;
     }
 
-    /** 浮选：只吃细粒，粗一档就原样全进尾矿。细粒正是它要的，不计矿泥流失。 */
+    /** 浮选：只吃细粒，粗一档就原样全进尾矿。细粒正是它要的，不计矿泥流失。
+     * 游离态的贵金属（docs/014 M4e：铜矿痕量里的银金铂）天然可浮，跟硫化物一起上泡沫。 */
     public static Split flotation(Feed feed) {
         if (!floatable(feed.grain())) {
             return new Split(Mixture.empty(Heat.AMBIENT_K), feed.ore(), Mixture.empty(Heat.AMBIENT_K));
         }
-        return split(feed.ore(), substance -> isSulfide(substance) ? FLOAT_SULFIDE_KEPT : FLOAT_OTHER_KEPT, 0);
+        return split(feed.ore(), substance -> isSulfide(substance) || NobleMetals.isNoble(substance)
+                ? FLOAT_SULFIDE_KEPT : FLOAT_OTHER_KEPT, 0);
     }
 
     private static Split split(Mixture feed, java.util.function.ToDoubleFunction<Substance> kept, double lostFraction) {

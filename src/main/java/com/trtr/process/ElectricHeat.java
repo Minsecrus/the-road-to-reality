@@ -23,6 +23,9 @@ public final class ElectricHeat {
     /** 石墨化：生电极在电阻炉里自己当电阻，烧到 2800 K。 */
     public static final double GRAPHITISING_K = 2800;
     public static final double GRAPHITISING_WATTS = 20_000;
+
+    /** 阿奇逊炉（docs/014 M4e 碳化硅）：电阻炉装砂和焦炭，2500 K 保温同样的 60 秒。 */
+    public static final double CARBORUNDUM_K = 2500;
     /** 在石墨化温度下保持这么多秒，生电极变成石墨电极。 */
     public static final int GRAPHITISING_SECONDS = 60;
 

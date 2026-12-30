@@ -19,7 +19,7 @@ public class DeaconReactorBlock extends FacingDeviceBlock implements Looks.Sourc
             Block.box(0, 4, 4, 16, 12, 12), Block.box(1, 8, 4, 15, 13, 12), Block.box(4, 5, 1, 16, 11, 4), Block.box(4, 13, 4, 12, 16, 12));
 
     public DeaconReactorBlock(Properties properties, Supplier<? extends BlockEntityType<?>> type) {
-        super(properties, type, NORTH);
+        super(properties.lightLevel(state -> state.getValue(Looks.FITTED) && state.getValue(Looks.HOT) ? 9 : 0), type, NORTH);
         registerDefaultState(defaultBlockState().setValue(Looks.FITTED, false).setValue(Looks.HOT, false));
     }
 

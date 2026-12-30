@@ -30,6 +30,13 @@ public final class DevicePorts {
         port(event, com.trtr.synthesis.SynthesisModule.RETORT_ENTITY.get());
         port(event, com.trtr.synthesis.SynthesisModule.DIGESTER_ENTITY.get());
         port(event, com.trtr.lime.LimeModule.KILN_HEARTH_ENTITY.get());
+        // 手充设备的口（docs/014：产线预期连续运转的那几台）
+        port(event, ChemWorksModule.BELL_JAR_ENTITY.get());
+        port(event, ChemWorksModule.NITRE_BED_ENTITY.get());
+        port(event, com.trtr.leadsilver.LeadSilverModule.ZINC_RETORT_ENTITY.get());
+        port(event, com.trtr.synthesis.SynthesisModule.BURNER_ENTITY.get());
+        port(event, com.trtr.synthesis.SynthesisModule.TUBE_FURNACE_ENTITY.get());
+        port(event, com.trtr.electric.ElectricModule.BATTERY_ENTITY.get());
     }
 
     private static <T extends BlockEntity & ItemPort.Device> void port(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {

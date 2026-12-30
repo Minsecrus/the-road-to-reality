@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/stock_rod"
+    },
+    "facing=east": {
+      "model": "trtr:block/stock_rod",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/stock_rod",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/stock_rod",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "trtr:block/stock_rod"
+    },
+    "facing=down": {
+      "model": "trtr:block/stock_rod"
+    }
+  }
+}

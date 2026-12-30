@@ -21,9 +21,16 @@ import net.minecraft.world.level.block.state.BlockState;
  * 管式炉（docs/014 合金钢：WO3 氢还原得钨粉）。料舟里放三氧化钨或黑钨矿，下面生火到 1100 K，
  * 通氢气：每秒至多 6 mol 氢气参加还原，水汽和没用完的气体从出口那一面出去。空手取出料舟里的粉。
  */
-public class TubeFurnaceBlockEntity extends SynthesisBlockEntity implements GasReceiver {
+public class TubeFurnaceBlockEntity extends SynthesisBlockEntity implements GasReceiver, com.trtr.fluid.ItemPort.Device {
     public static final double HYDROGEN_MOL_PER_SECOND = 6;
     public static final double CAPACITY_MOL = 100;
+
+    /** 扩展点：料舟里通别的气也能做的反应（latechem 的 Brin 法通氧成过氧化钡）。 */
+    private static final java.util.List<com.trtr.chem.Reaction> GAS_REACTIONS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void registerGasReaction(com.trtr.chem.Reaction reaction) {
+        GAS_REACTIONS.add(reaction);
+    }
 
     private Mixture charge = Mixture.empty(Heat.AMBIENT_K);
     private Mixture buffer = Mixture.empty(Heat.AMBIENT_K);
@@ -47,6 +54,15 @@ public class TubeFurnaceBlockEntity extends SynthesisBlockEntity implements GasR
         }
         charge = charge.plusAll(added);
         setChanged();
+        return true;
+    }
+
+    /** 漏斗口（docs/014）：往料舟投料。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        Mixture added = solidsOf(one);
+        if (added.isEmpty() || charge.totalMoles() + added.totalMoles() > CAPACITY_MOL + 1e-9) return false;
+        if (!simulate) add(added);
         return true;
     }
 
@@ -79,6 +95,15 @@ public class TubeFurnaceBlockEntity extends SynthesisBlockEntity implements GasR
             charge = settled.filter(substance -> !substance.equals(TRTRSubstances.HYDROGEN) && !substance.equals(TRTRSubstances.WATER))
                     .atTemperature(Heat.AMBIENT_K);
             gas = gas.plus(TRTRSubstances.HYDROGEN, left - hydrogen);
+        }
+        // 扩展反应（Brin 法通氧）：登记过的反应在料舟温度下与送进来的气体求解。
+        if (!GAS_REACTIONS.isEmpty() && !charge.isEmpty() && !gas.isEmpty()) {
+            com.trtr.chem.ReactionRegistry registry = new com.trtr.chem.ReactionRegistry();
+            GAS_REACTIONS.forEach(registry::register);
+            Mixture before = gas;
+            Mixture settled = registry.settle(charge.plusAll(before).atTemperature(temperature));
+            charge = settled.filter(s -> s.phaseAt(temperature) != com.trtr.chem.Substance.Phase.GAS).atTemperature(Heat.AMBIENT_K);
+            gas = settled.filter(s -> s.phaseAt(temperature) == com.trtr.chem.Substance.Phase.GAS).atTemperature(Heat.AMBIENT_K);
         }
         send(gas);
     }

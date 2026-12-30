@@ -21,6 +21,8 @@ public final class ProcessCatalog {
         List<ProcessEntry> entries = new ArrayList<>(GameProcesses.all(recipes, registries));
         // 笔记本的反应目录：知识模块登记的全部反应，含坩埚运行时的表和脚本定义的反应。
         entries.addAll(PureProcesses.all(Notebook.catalog().values()));
+        // M4 设备（docs/034）：每台一条代表性条目。
+        entries.addAll(IndustryProcesses.all());
         entries.sort(java.util.Comparator.comparing(ProcessEntry::category));
         return entries;
     }
@@ -39,7 +41,9 @@ public final class ProcessCatalog {
     }
 
     public static boolean isVisible(ProcessEntry entry, @Nullable Player player) {
-        return entry.reactionId() == null || InfoGate.get().reactionKnown(player, entry.reactionId());
+        // 只有"反应"类别按笔记本过滤；设备类别的条目即便标了对应的反应 id 也照列（docs/028：其余类别照列）。
+        return entry.category() != ProcessCategory.REACTION || entry.reactionId() == null
+                || InfoGate.get().reactionKnown(player, entry.reactionId());
     }
 
     public static Map<ProcessCategory, List<ProcessEntry>> byCategory(List<ProcessEntry> entries) {

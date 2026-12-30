@@ -39,23 +39,66 @@ public final class Facilities {
     public static final int WALL_PER_BED = 4;
     public static final int DOCK_REACH = 2;
     public static final int CACHE_TICKS = 200;
+    /** 围合洪泛的上限：走出这么多格还没漏出聚落就算围住了。 */
+    public static final int ENCLOSURE_CELLS = 400;
     private static final int HEIGHT = 8;
 
     /**
      * @param beds 带顶的床位
      * @param homes 其中有门的（算住所）
      * @param litBeds 其中有照明的
-     * @param wallBlocks 围墙方块数
-     * @param roadQuality 道路质量 0～1
+     * @param enclosedBeds 其中被围合住的（从床位出发走不出聚落边界）
      */
-    public record Survey(int beds, int homes, int litBeds, int wallBlocks, boolean well, boolean infirmary, boolean school,
+    public record Survey(int beds, int homes, int litBeds, int enclosedBeds, boolean well, boolean infirmary, boolean school,
             boolean dock, boolean stall, double roadQuality) {
         public static final Survey NONE = new Survey(0, 0, 0, 0, false, false, false, false, false, 0);
 
-        /** 夜间居住区有照明、有围墙。 */
+        /** 夜间居住区有照明，且过半床位真的被墙围住（docs/021：不是数围墙方块，是围合）。 */
         public boolean safe() {
-            return beds > 0 && litBeds * 2 >= beds && wallBlocks >= WALL_PER_BED * beds;
+            return beds > 0 && litBeds * 2 >= beds && enclosedBeds * 2 >= beds;
         }
+    }
+
+    /**
+     * 围合判定（docs/021 安全）：从床位沿地面洪泛（走一格高差），被实心方块、栅栏、墙、门挡住；
+     * 走到聚落半径之外就是没围住。上限 {@value #ENCLOSURE_CELLS} 格，超出按围住算（大院子不罚）。
+     */
+    public static boolean enclosed(ServerLevel level, BlockPos bed, BlockPos center, int radius) {
+        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        queue.add(bed);
+        seen.add(bed);
+        while (!queue.isEmpty() && seen.size() <= ENCLOSURE_CELLS) {
+            BlockPos at = queue.poll();
+            if (Math.abs(at.getX() - center.getX()) > radius || Math.abs(at.getZ() - center.getZ()) > radius) {
+                return false;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos next = at.relative(side);
+                for (int dy : new int[] {0, 1, -1}) {
+                    BlockPos step = next.above(dy);
+                    if (seen.contains(step) || !level.isLoaded(step)) continue;
+                    if (blocksWalking(level, step) || !standable(level, step)) continue;
+                    seen.add(step.immutable());
+                    queue.add(step.immutable());
+                    break;
+                }
+            }
+        }
+        return true;
+    }
+
+    private static boolean blocksWalking(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        BlockState head = level.getBlockState(pos.above());
+        return !state.getCollisionShape(level, pos).isEmpty() || state.is(BlockTags.FENCES) || state.is(BlockTags.WALLS)
+                || state.is(SettlerModule.WALLS) || state.getBlock() instanceof DoorBlock
+                || !head.getCollisionShape(level, pos.above()).isEmpty();
+    }
+
+    private static boolean standable(ServerLevel level, BlockPos pos) {
+        BlockPos floor = pos.below();
+        return !level.getBlockState(floor).getCollisionShape(level, floor).isEmpty();
     }
 
     /** 井口到水面的格数；{@link #WELL_DEPTH} 格内没见到水（或被堵住）返回 −1。 */
@@ -133,13 +176,33 @@ public final class Facilities {
         return best;
     }
 
+    /** 铁路连接（docs/021 邻近聚落）：从篝火往四个方向看，有一条连续铺到聚落边缘的铁轨（容许一格断口）。 */
+    public static boolean railLink(ServerLevel level, Settlement settlement) {
+        BlockPos center = settlement.center();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            int rails = 0;
+            int gaps = 0;
+            for (int i = 2; i <= settlement.radius() && gaps <= 1; i++) {
+                BlockPos at = center.relative(side, i);
+                boolean rail = isRail(level, at) || isRail(level, at.below()) || isRail(level, at.above());
+                if (rail) rails++;
+                else if (rails > 0) gaps++;
+            }
+            if (rails >= settlement.radius() - 3) return true;
+        }
+        return false;
+    }
+
+    private static boolean isRail(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) && level.getBlockState(pos).is(BlockTags.RAILS);
+    }
+
     public static Survey survey(ServerLevel level, Settlement settlement) {
         BlockPos center = settlement.center();
         int radius = settlement.radius();
         int height = Math.min(radius, HEIGHT);
         List<BlockPos> beds = new ArrayList<>();
         List<BlockPos> doors = new ArrayList<>();
-        int walls = 0;
         boolean well = false, infirmary = false, school = false, dock = false, stall = false;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -height, -radius), center.offset(radius, height, radius))) {
             if (!level.isLoaded(pos)) continue;
@@ -149,8 +212,6 @@ public final class Facilities {
                 if (state.getValue(BedBlock.PART) == BedPart.HEAD && roofed(level, pos)) beds.add(pos.immutable());
             } else if (state.getBlock() instanceof DoorBlock) {
                 if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) doors.add(pos.immutable());
-            } else if (state.is(BlockTags.FENCES) || state.is(BlockTags.WALLS) || state.is(SettlerModule.WALLS)) {
-                walls++;
             } else if (state.is(SettlerModule.WELL.get())) {
                 well |= wellDepth(level, pos) > 0;
             } else if (state.is(SettlerModule.INFIRMARY_SIGN.get())) {
@@ -165,6 +226,7 @@ public final class Facilities {
         }
         int homes = 0;
         int lit = 0;
+        int enclosedBeds = 0;
         for (BlockPos bed : beds) {
             for (BlockPos door : doors) {
                 if (Math.abs(door.getX() - bed.getX()) <= DOOR_RANGE && Math.abs(door.getZ() - bed.getZ()) <= DOOR_RANGE
@@ -174,8 +236,9 @@ public final class Facilities {
                 }
             }
             if (level.getBrightness(LightLayer.BLOCK, bed.above()) >= LIT_LEVEL) lit++;
+            if (enclosed(level, bed, center, radius)) enclosedBeds++;
         }
-        Survey survey = new Survey(beds.size(), homes, lit, walls, well, infirmary, school, dock, stall, roadQuality(level, settlement));
+        Survey survey = new Survey(beds.size(), homes, lit, enclosedBeds, well, infirmary, school, dock, stall, roadQuality(level, settlement));
         settlement.cacheSurvey(survey, level.getGameTime());
         return survey;
     }

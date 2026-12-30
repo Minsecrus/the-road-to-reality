@@ -45,8 +45,41 @@ drops_self('deacon_reactor')
 shaped('deacon_reactor', ['RRR', 'RGR', 'RIR'], {'R': 'refractory_brick', 'G': 'gas_pipe', 'I': 'minecraft:iron_ingot'})
 unlock('deacon_reactor', 'gas_pipe')
 
+# ---- Air liquefier: compression and throttling; oxygen out the front, nitrogen out the back (docs/014 M4e)
+for suffix, side in (('', 'air_liquefier_side'), ('_running', 'air_liquefier_side_running')):
+    write(f'assets/trtr/models/block/air_liquefier{suffix}.json', {'parent': 'minecraft:block/orientable', 'textures': {
+        'front': 'trtr:block/air_liquefier_front', 'side': f'trtr:block/{side}', 'top': 'trtr:block/air_liquefier_top'}})
+write('assets/trtr/blockstates/air_liquefier.json', {'variants': {
+    f'facing={d},running={r}': ({'model': f'trtr:block/air_liquefier{"_running" if r == "true" else ""}', **({'y': y} if y else {})})
+    for d, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for r in ('false', 'true')}})
+block_item_model('air_liquefier')
+tag('block', 'mineable/pickaxe', ['trtr:air_liquefier'], 'minecraft')
+drops_self('air_liquefier')
+shaped('air_liquefier', ['PGP', 'PBP'], {'P': 'iron_plate', 'G': 'gas_pipe', 'B': 'bearing'})
+unlock('air_liquefier', 'bearing')
+
 # Platinum buttons, a tenth of a mole in all, drawn through the draw plate into the contact process's platinum net.
 write('data/trtr/recipe/platinum_net_from_buttons.json', {'type': 'trtr:platinum_net_drawing', 'category': 'misc'})
+
+lang({
+    'substance.trtr.barium_sulfide': ('硫化钡', 'Barium Sulfide'),
+    'substance.trtr.barium_carbonate': ('碳酸钡', 'Barium Carbonate'),
+    'substance.trtr.barium_oxide': ('氧化钡', 'Barium Oxide'),
+    'substance.trtr.barium_peroxide': ('过氧化钡', 'Barium Peroxide'),
+    'substance.trtr.hydrogen_peroxide': ('过氧化氢', 'Hydrogen Peroxide'),
+    'substance.trtr.silicon_carbide': ('碳化硅', 'Silicon Carbide'),
+    'reaction.trtr.barite_reduction': ('重晶石被炭还原成硫化钡', 'Barite reduced by carbon to barium sulfide'),
+    'reaction.trtr.barium_carbonate_metathesis': ('硫化钡液加纯碱沉出碳酸钡', 'Soda drops barium carbonate from the sulfide liquor'),
+    'reaction.trtr.witherite_calcination': ('碳酸钡烧成氧化钡', 'Barium carbonate burned to the oxide'),
+    'reaction.trtr.brin_process': ('氧化钡吸氧成过氧化钡', 'Barium oxide takes up oxygen to the peroxide'),
+    'reaction.trtr.barium_peroxide_acid': ('过氧化钡遇稀硫酸放出过氧化氢', 'Barium peroxide and dilute vitriol give hydrogen peroxide'),
+    'reaction.trtr.carborundum': ('砂和焦炭烧成了碳化硅', 'Sand and coke fused to carborundum'),
+    'block.trtr.air_liquefier': ('液态空气分馏机', 'Air Liquefier'),
+    'tooltip.trtr.air_liquefier': ('接轴（15 kW）：氧从正面、氮从背面沿气管走', 'Drive it by shaft (15 kW): oxygen leaves the front, nitrogen the back, down gas pipes'),
+    'message.trtr.air_liquefier': ('已分出氧 %s mol · 氮 %s mol', 'Oxygen made %s mol · nitrogen %s mol'),
+})
+
+
 
 lang({
     'substance.trtr.chloroplatinic_acid': ('氯铂酸', 'Chloroplatinic Acid'),

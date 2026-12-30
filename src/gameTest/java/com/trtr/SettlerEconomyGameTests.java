@@ -206,11 +206,17 @@ public class SettlerEconomyGameTests {
         helper.assertTrue(market.clickMenuButton(stranger, 0) && stranger.getInventory().countItem(Items.BREAD) == 1
                 && stored(helper, Items.BREAD) == 9 && settlement.balance(stranger.getUUID()) < 2 * leather, "He buys bread with it: " + bread);
         helper.assertTrue(settlement.credit() == credit, "The settlement's account is untouched by a stranger's dealings");
-        // The saved data keeps both purses.
+        // The saved data keeps both purses, and the goods a player has put up for sale at the stall.
+        ItemStack ore = Compositions.with(Items.RAW_COPPER, Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CHALCOCITE, 2));
+        settlement.postOrder(new Settlement.Order(stranger.getUUID(), ore, 1.5));
         var saved = com.trtr.settler.SettlementData.get(level).save(new net.minecraft.nbt.CompoundTag(), level.registryAccess());
         var loaded = com.trtr.settler.SettlementData.load(saved, level.registryAccess()).byId(settlement.id());
         helper.assertTrue(Math.abs(loaded.balance(stranger.getUUID()) - settlement.balance(stranger.getUUID())) < 1e-9
                 && Math.abs(loaded.credit() - credit) < 1e-9, "Purses survive a save");
+        helper.assertTrue(loaded.orders().size() == 1 && ItemStack.matches(loaded.orders().getFirst().goods(), ore)
+                && loaded.orders().getFirst().seller().equals(stranger.getUUID()) && loaded.orders().getFirst().each() == 1.5,
+                "Goods on offer survive a save with what is in them");
+        settlement.removeOrder(settlement.orders().getFirst());
         trader.discard();
         finish(helper, settlement);
     }
