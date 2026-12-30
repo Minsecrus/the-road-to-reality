@@ -82,4 +82,6 @@ RIGS = {
     'lead_fume': ('铅烟（危险）', 'Lead fume (hazard)', '敞口的铅锅里是熔铅，上面没有烟囱：三格内站久了铅负荷上升', 'Molten lead in an open pan with no chimney: stay within three blocks and the lead load builds up'),
     'foul_heading': ('闷火巷（危险）', 'Foul heading (hazard)', '密闭的巷道里烧着火：氧被耗掉，留下一氧化碳，笼鸟先倒。隔着玻璃看，不要破墙进去', 'A fire burning in a sealed heading eats the air and leaves carbon monoxide; the bird falls first. Look through the glass'),
     'assay_office': ('化验室', 'Assay office', '化验台已加试剂；陶窑里放着测温锥；全部仪器在补给箱里', 'Bench loaded with reagent; a pyrometric cone in the kiln; every instrument is in the chest'),
+    # ---- final round (docs/035 section 4): lines that run unattended
+    'ore_to_metal': ('矿进去、锌出来', 'Ore in, zinc out', '上面箱子里的炉甘石经漏斗进捣矿机，碎矿经漏斗进点着的蒸锌罐；侧面箱子的木炭先补还原剂、再当燃料；锌锭和蒸完的渣经下面的漏斗进箱子。无人照看', 'Calamine from the chest above goes through the stamps into the lit retort; charcoal from the side chest is reductant first, then fuel; zinc ingots and spent slag drop into the chest below. Runs unattended'),
 }

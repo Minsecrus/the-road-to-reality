@@ -118,6 +118,7 @@ public final class ShowcaseHeadless {
         audit.forEach(problem -> lines.add("RIG CHANGED " + problem));
         if (HAZARDS) lines.addAll(ShowcaseHazards.verdicts(level));
         lines.forEach(line -> LOGGER.info("TRTR showcase report: {}", line));
+        Showcase.stores(level).forEach(line -> lines.add("STORE " + line));
         Showcase.statuses(level).forEach(line -> lines.add("STATUS " + line));
         for (var settlement : com.trtr.settler.SettlementData.get(level).all()) {
             java.util.Map<String, Integer> store = new java.util.TreeMap<>();

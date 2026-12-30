@@ -662,6 +662,30 @@ public final class Showcase {
         return lines;
     }
 
+    /**
+     * What every chest, hopper and other item store of every rig holds ("hall/rig block x,y,z: item=count, ..."): the
+     * products a line has made, read as counts. Empty stores are listed too, so a line that made nothing shows it.
+     */
+    public static List<String> stores(ServerLevel level) {
+        List<String> lines = new ArrayList<>();
+        ShowcaseData data = ShowcaseData.get(level);
+        for (Hall hall : Hall.values()) {
+            for (ShowcaseData.RigBlock block : data.rigBlocks(hall)) {
+                BlockPos pos = BlockPos.of(block.pos());
+                if (!level.isLoaded(pos) || block.block().isEmpty()) continue;
+                if (!(level.getBlockEntity(pos) instanceof net.minecraft.world.Container container)) continue;
+                Map<String, Integer> held = new TreeMap<>();
+                for (int slot = 0; slot < container.getContainerSize(); slot++) {
+                    ItemStack stack = container.getItem(slot);
+                    if (!stack.isEmpty()) held.merge(BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(), stack.getCount(), Integer::sum);
+                }
+                lines.add(hall.key() + "/" + block.rig() + " " + block.block().replace("minecraft:", "").replace("trtr:", "") + " "
+                        + pos.toShortString() + ": " + (held.isEmpty() ? "empty" : held.toString()));
+            }
+        }
+        return lines;
+    }
+
     /** Where a rig's own coordinates start (the first thing recorded for it); null when the hall has no such rig. */
     public static BlockPos rigOrigin(ServerLevel level, Hall hall, String name) {
         for (ShowcaseData.RigBlock block : ShowcaseData.get(level).rigBlocks(hall)) {

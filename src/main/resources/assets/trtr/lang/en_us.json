@@ -2965,5 +2965,7 @@
   "compat.trtr.cond.vanadium_precipitate": "Ladle the clear liquor of the clinker into a stoneware vat and add ammonium salt; filter the cloudy liquor or let it stand in a settling tank, then scrape out the precipitate",
   "compat.trtr.cond.vanadium_catalyst": "Fire the precipitate past %s K to vanadium pentoxide; every %s mol makes one",
   "block.trtr.diatomite": "Diatomite",
-  "compat.trtr.cond.vanadium_leach": "Fired in a kiln; steeped, the clinker gives its vanadium to the water and leaves iron red"
+  "compat.trtr.cond.vanadium_leach": "Fired in a kiln; steeped, the clinker gives its vanadium to the water and leaves iron red",
+  "showcase.trtr.rig.ore_to_metal": "Ore in, zinc out",
+  "showcase.trtr.rig.ore_to_metal.hint": "Calamine from the chest above goes through the stamps into the lit retort; charcoal from the side chest is reductant first, then fuel; zinc ingots and spent slag drop into the chest below. Runs unattended"
 }

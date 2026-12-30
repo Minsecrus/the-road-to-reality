@@ -2965,5 +2965,7 @@
   "compat.trtr.cond.vanadium_precipitate": "熟料的清液舀进陶缸加铵盐，浑液过滤布架或倒进沉降槽，刮出沉淀",
   "compat.trtr.cond.vanadium_catalyst": "沉淀入窑 ≥%s K 烧成五氧化二钒，每 %s mol 出一份",
   "block.trtr.diatomite": "硅藻土",
-  "compat.trtr.cond.vanadium_leach": "在窑里烧；熟料水浸，钒进水，铁红沉底"
+  "compat.trtr.cond.vanadium_leach": "在窑里烧；熟料水浸，钒进水，铁红沉底",
+  "showcase.trtr.rig.ore_to_metal": "矿进去、锌出来",
+  "showcase.trtr.rig.ore_to_metal.hint": "上面箱子里的炉甘石经漏斗进捣矿机，碎矿经漏斗进点着的蒸锌罐；侧面箱子的木炭先补还原剂、再当燃料；锌锭和蒸完的渣经下面的漏斗进箱子。无人照看"
 }
