@@ -17,4 +17,7 @@ Sprites referenced by models added after the first texture pass. Not painted yet
 | `assets/trtr/textures/block/deacon_reactor_side.png` | Firebrick setting round a dark iron retort; a small charging door in the middle, green copper-salt stains under it. |
 | `assets/trtr/textures/block/deacon_reactor_top.png` | Firebrick top with a round iron flange in the centre (the gas outlet). |
 | `assets/trtr/textures/block/deacon_reactor_side_running.png` | The same brick setting with the charging door aglow orange and a thin green flame licking its seam. |
+| `assets/trtr/textures/block/air_liquefier_front.png` | Riveted steel face with a round frosted outlet flange, rime creeping from its rim. |
+| `assets/trtr/textures/block/air_liquefier_side.png` | Riveted steel shell with a vertical finned heat-exchanger coil, frost at the joints. |
+| `assets/trtr/textures/block/air_liquefier_top.png` | Steel top with a belt-drive pulley recess and four bolts. |
 <!-- latechem:end -->

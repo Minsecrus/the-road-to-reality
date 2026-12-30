@@ -180,6 +180,7 @@
     "trtr:safety_lamp",
     "trtr:ashlar",
     "trtr:stone_slab_road",
-    "trtr:well"
+    "trtr:well",
+    "trtr:air_liquefier"
   ]
 }

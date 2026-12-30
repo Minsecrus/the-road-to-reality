@@ -41,14 +41,48 @@ public final class LateChemReactions {
             .reactant(FluidSubstances.HYDROCHLORIC_ACID, 4).reactant(TRTRSubstances.OXYGEN, 1)
             .product(FluidSubstances.CHLORINE, 2).product(TRTRSubstances.WATER, 2).build();
 
+    // ---- M4e 补缺（docs/014 其他、docs/016）
+    /** BaSO4 + 4C → BaS + 4CO（电弧炉 ≥ 1300 K）。 */
+    public static final Reaction BARITE_REDUCTION = Reaction.of("barite_reduction")
+            .condition(new Reaction.Condition(1300, HOT, null))
+            .reactant(BARITE, 1).reactant(TRTRSubstances.CARBON, 4)
+            .product(BARIUM_SULFIDE, 1).product(TRTRSubstances.CARBON_MONOXIDE, 4).build();
+    /** BaS + Na2CO3 → BaCO3↓ + Na2S（溶液）。 */
+    public static final Reaction BARIUM_CARBONATE_METATHESIS = Reaction.of("barium_carbonate_metathesis")
+            .condition(new Reaction.Condition(273, 373, null))
+            .reactant(BARIUM_SULFIDE, 1).reactant(FluidSubstances.SODIUM_CARBONATE, 1)
+            .product(BARIUM_CARBONATE, 1).product(ChemWorksSubstances.SODIUM_SULFIDE, 1).build();
+    /** BaCO3 → BaO + CO2（≥ 1450 K）。 */
+    public static final Reaction WITHERITE_CALCINATION = Reaction.of("witherite_calcination")
+            .condition(new Reaction.Condition(1450, HOT, null))
+            .reactant(BARIUM_CARBONATE, 1)
+            .product(BARIUM_OXIDE, 1).product(TRTRSubstances.CARBON_DIOXIDE, 1).build();
+    /** 2BaO + O2 → 2BaO2（Brin 法，500～900 K，管式炉通氧）。 */
+    public static final Reaction BRIN_PROCESS = Reaction.of("brin_process")
+            .condition(new Reaction.Condition(500, 900, null))
+            .reactant(BARIUM_OXIDE, 2).reactant(TRTRSubstances.OXYGEN, 1)
+            .product(BARIUM_PEROXIDE, 2).build();
+    /** BaO2 + H2SO4 → BaSO4↓ + H2O2（凉的容器，< 310 K）。 */
+    public static final Reaction BARIUM_PEROXIDE_ACID = Reaction.of("barium_peroxide_acid")
+            .condition(new Reaction.Condition(273, 310, null))
+            .reactant(BARIUM_PEROXIDE, 1).reactant(FluidSubstances.SULFURIC_ACID, 1)
+            .product(BARITE, 1).product(HYDROGEN_PEROXIDE, 1).build();
+    /** SiO2 + 3C → SiC + 2CO（阿奇逊炉：电阻炉 2500 K）。 */
+    public static final Reaction CARBORUNDUM = Reaction.of("carborundum")
+            .condition(new Reaction.Condition(2500, HOT, null))
+            .reactant(TRTRSubstances.SILICA, 1).reactant(TRTRSubstances.CARBON, 3)
+            .product(SILICON_CARBIDE, 1).product(TRTRSubstances.CARBON_MONOXIDE, 2).build();
+
     /** 加进容器默认反应表的几条（灼烧在窑里，迪肯法在迪肯炉里）。 */
     public static List<Reaction> aqueous() {
-        return List.of(GOLD_IN_AQUA_REGIA, PLATINUM_IN_AQUA_REGIA, CHLOROPLATINATE_PRECIPITATION, CUPRIC_CHLORIDE_FROM_OXIDE);
+        return List.of(GOLD_IN_AQUA_REGIA, PLATINUM_IN_AQUA_REGIA, CHLOROPLATINATE_PRECIPITATION, CUPRIC_CHLORIDE_FROM_OXIDE,
+                BARIUM_CARBONATE_METATHESIS, BARIUM_PEROXIDE_ACID);
     }
 
     public static List<Reaction> all() {
         return List.of(GOLD_IN_AQUA_REGIA, PLATINUM_IN_AQUA_REGIA, CHLOROPLATINATE_PRECIPITATION, CHLOROPLATINATE_IGNITION,
-                CUPRIC_CHLORIDE_FROM_OXIDE, DEACON_CHLORINE);
+                CUPRIC_CHLORIDE_FROM_OXIDE, DEACON_CHLORINE, BARITE_REDUCTION, BARIUM_CARBONATE_METATHESIS,
+                WITHERITE_CALCINATION, BRIN_PROCESS, BARIUM_PEROXIDE_ACID, CARBORUNDUM);
     }
 
     private LateChemReactions() {}

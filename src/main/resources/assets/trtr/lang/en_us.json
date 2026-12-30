@@ -2411,5 +2411,20 @@
   "menu.trtr.trade.sell_hint": "Sell what is in the slot at the price offered; the money goes on the account",
   "menu.trtr.trade.change_hint": "Take the balance away in small change: salt, cloth, copper rings",
   "menu.trtr.trade.buy_hint": "Click to buy one",
-  "menu.trtr.trade.too_dear": "Not enough on the account"
+  "menu.trtr.trade.too_dear": "Not enough on the account",
+  "substance.trtr.barium_sulfide": "Barium Sulfide",
+  "substance.trtr.barium_carbonate": "Barium Carbonate",
+  "substance.trtr.barium_oxide": "Barium Oxide",
+  "substance.trtr.barium_peroxide": "Barium Peroxide",
+  "substance.trtr.hydrogen_peroxide": "Hydrogen Peroxide",
+  "substance.trtr.silicon_carbide": "Silicon Carbide",
+  "reaction.trtr.barite_reduction": "Barite reduced by carbon to barium sulfide",
+  "reaction.trtr.barium_carbonate_metathesis": "Soda drops barium carbonate from the sulfide liquor",
+  "reaction.trtr.witherite_calcination": "Barium carbonate burned to the oxide",
+  "reaction.trtr.brin_process": "Barium oxide takes up oxygen to the peroxide",
+  "reaction.trtr.barium_peroxide_acid": "Barium peroxide and dilute vitriol give hydrogen peroxide",
+  "reaction.trtr.carborundum": "Sand and coke fused to carborundum",
+  "block.trtr.air_liquefier": "Air Liquefier",
+  "tooltip.trtr.air_liquefier": "Drive it by shaft (15 kW): oxygen leaves the front, nitrogen the back, down gas pipes",
+  "message.trtr.air_liquefier": "Oxygen made %s mol · nitrogen %s mol"
 }

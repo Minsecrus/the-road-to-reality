@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/air_liquefier"
+    },
+    "facing=east": {
+      "model": "trtr:block/air_liquefier",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/air_liquefier",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/air_liquefier",
+      "y": 270
+    }
+  }
+}

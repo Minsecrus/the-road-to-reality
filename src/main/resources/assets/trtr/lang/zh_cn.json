@@ -2411,5 +2411,20 @@
   "menu.trtr.trade.sell_hint": "把格子里的东西按报价卖掉，钱记在账上",
   "menu.trtr.trade.change_hint": "把账上的余额换成小钱拿走：盐、布、铜环",
   "menu.trtr.trade.buy_hint": "点一下买一件",
-  "menu.trtr.trade.too_dear": "账上的钱不够"
+  "menu.trtr.trade.too_dear": "账上的钱不够",
+  "substance.trtr.barium_sulfide": "硫化钡",
+  "substance.trtr.barium_carbonate": "碳酸钡",
+  "substance.trtr.barium_oxide": "氧化钡",
+  "substance.trtr.barium_peroxide": "过氧化钡",
+  "substance.trtr.hydrogen_peroxide": "过氧化氢",
+  "substance.trtr.silicon_carbide": "碳化硅",
+  "reaction.trtr.barite_reduction": "重晶石被炭还原成硫化钡",
+  "reaction.trtr.barium_carbonate_metathesis": "硫化钡液加纯碱沉出碳酸钡",
+  "reaction.trtr.witherite_calcination": "碳酸钡烧成氧化钡",
+  "reaction.trtr.brin_process": "氧化钡吸氧成过氧化钡",
+  "reaction.trtr.barium_peroxide_acid": "过氧化钡遇稀硫酸放出过氧化氢",
+  "reaction.trtr.carborundum": "砂和焦炭烧成了碳化硅",
+  "block.trtr.air_liquefier": "液态空气分馏机",
+  "tooltip.trtr.air_liquefier": "接轴（15 kW）：氧从正面、氮从背面沿气管走",
+  "message.trtr.air_liquefier": "已分出氧 %s mol · 氮 %s mol"
 }

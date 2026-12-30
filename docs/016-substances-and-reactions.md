@@ -87,7 +87,9 @@
 | phosphorus_pentoxide | P2O5 | 613 | 633 | 2.39 | |
 | boron_trioxide | B2O3 | 723 | 2133 | 2.46 | |
 | barium_peroxide | BaO2 | 723 | 1073 | 4.96 | |
+| barium_oxide | BaO | 2190 | — | 5.72 | Brin 法原料 |
 | vanadium_pentoxide | V2O5 | 963 | 2023 | 3.36 | 接触法的耐砷催化剂 |
+| silicon_carbide | SiC | 3100 | — | 3.21 | 碳化硅（金刚砂），磨料，硬度 9.5 |
 
 ### 硫化物
 
@@ -105,6 +107,7 @@
 | tennantite | Cu12As4S13 | — | 4.65 | 砷黝铜矿；900 K 起焙烧 |
 | copper_arsenide | Cu3As | 1100 | 7.5 | 砷化铜；溶在铜液里的砷，算金属相 |
 | sodium_sulfide | Na2S | 1449 | 1.86 | |
+| barium_sulfide | BaS | 2500 | 4.25 | 重晶石还原产物 |
 | calcium_sulfide | CaS | 2798 | 2.59 | 路布兰废渣 |
 | potassium_sulfide | K2S | 1113 | 1.74 | |
 
@@ -121,6 +124,7 @@
 | sodium_carbonate | Na2CO3 | 1124 | 2.54 | 纯碱 |
 | sodium_bicarbonate | NaHCO3 | 420 分解 | 2.2 | |
 | potassium_carbonate | K2CO3 | 1164 | 2.43 | 草木灰碱 |
+| barium_carbonate | BaCO3 | 1633 分解 | 4.29 | 毒重石 |
 | calcium_hydroxide | Ca(OH)2 | 853 分解 | 2.21 | 熟石灰 |
 | sodium_hydroxide | NaOH | 591 | 2.13 | 烧碱 |
 | potassium_hydroxide | KOH | 633 | 2.04 | |
@@ -357,7 +361,12 @@
 | `superphosphate` | `Ca3(PO4)2 + 2H2SO4 -> Ca(H2PO4)2 + 2CaSO4` | 常温 | 混合槽 |
 | `phosphoric_acid_wet` | `Ca3(PO4)2 + 3H2SO4 -> 3CaSO4 + 2H3PO4` | 350 | 反应槽 |
 | `phosphorus_furnace` | `2Ca3(PO4)2 + 6SiO2 + 10C -> 6CaSiO3 + P4 + 10CO` | ≥1700 | 电弧炉 |
-| `barium_peroxide_acid` | `BaO2 + H2SO4 -> BaSO4 + H2O2` | <290 | 过氧化氢 |
+| `barium_peroxide_acid` | `BaO2 + H2SO4 -> BaSO4 + H2O2` | <310 | 过氧化氢（溶液，凉的容器） |
+| `barite_reduction` | `BaSO4 + 4C -> BaS + 4CO` | ≥1300 | 电弧炉配炭还原重晶石 |
+| `barium_carbonate_metathesis` | `BaS + Na2CO3 -> BaCO3 + Na2S` | 溶液 | 容器：硫化钡液加纯碱沉碳酸钡 |
+| `witherite_calcination` | `BaCO3 -> BaO + CO2` | ≥1450 | 窑膛（焦炭鼓风） |
+| `brin_process` | `2BaO + O2 -> 2BaO2` | 500～900 | 管式炉通氧（Brin 法） |
+| `carborundum` | `SiO2 + 3C -> SiC + 2CO` | ≥2500 | 电阻炉（阿奇逊炉） |
 | `sodium_in_water` | `2Na + 2H2O -> 2NaOH + H2` | 常温，遇水即炸 | 危险物：落水的钠、投进盛水容器的钠 |
 
 ### 铝

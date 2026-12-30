@@ -54,10 +54,20 @@ public final class ElectricReactions {
             .product(CALCIUM_SILICATE, 6).product(PHOSPHORUS, 1).product(CARBON_MONOXIDE, 10)
             .condition(new Reaction.Condition(1700, Double.MAX_VALUE, null)).build();
 
+    /** 扩展点：往电弧炉的反应表末尾加一条（latechem 的重晶石还原用）。 */
+    private static final java.util.List<Reaction> ARC_EXTRAS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void registerArcReaction(Reaction reaction) {
+        ARC_EXTRAS.add(reaction);
+    }
+
     /** 电弧炉里自发进行的还原反应。 */
     public static ReactionRegistry arcFurnace() {
         ReactionRegistry registry = new ReactionRegistry();
         for (Reaction reaction : List.of(CHROMITE_REDUCTION, MANGANESE_REDUCTION, PHOSPHORUS_FURNACE)) {
+            registry.register(reaction);
+        }
+        for (Reaction reaction : ARC_EXTRAS) {
             registry.register(reaction);
         }
         return registry;

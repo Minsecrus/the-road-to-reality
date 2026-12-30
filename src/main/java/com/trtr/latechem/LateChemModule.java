@@ -73,8 +73,16 @@ public final class LateChemModule {
             TRTRBlockEntities.TYPES.register("deacon_reactor", () -> BlockEntityType.Builder
                     .of(DeaconReactorBlockEntity::new, DEACON_REACTOR.get()).build(null));
 
+    /** 液态空气分馏机：机械负载 15 kW，氧从正面、氮从背面沿气路走。 */
+    public static final DeferredBlock<com.trtr.power.MachineBlock> AIR_LIQUEFIER = block("air_liquefier",
+            () -> new com.trtr.power.MachineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(2.5F).sound(SoundType.METAL), Shapes.block(), AirLiquefierBlockEntity::new));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AirLiquefierBlockEntity>> AIR_LIQUEFIER_ENTITY =
+            TRTRBlockEntities.TYPES.register("air_liquefier", () -> BlockEntityType.Builder
+                    .of(AirLiquefierBlockEntity::new, AIR_LIQUEFIER.get()).build(null));
+
     /** 有一行用法提示的物品（tooltip.trtr.&lt;id&gt;）。 */
-    private static final Set<String> HINTS = Set.of("deacon_reactor");
+    private static final Set<String> HINTS = Set.of("deacon_reactor", "air_liquefier");
 
     private static <B extends Block> DeferredBlock<B> block(String name, Supplier<B> supplier) {
         DeferredBlock<B> block = TRTRBlocks.BLOCKS.register(name, supplier);
@@ -103,6 +111,33 @@ public final class LateChemModule {
         CrucibleFurnaceBlockEntity.registerCastResult((shape, poured) -> shape == TRTRItems.CastShape.INGOT
                 && MaterialProperties.isIngotGrade(poured) && NobleMetals.worthKeeping(poured)
                 ? Compositions.with(Items.COPPER_INGOT, poured) : null);
+        // 钡链（docs/014 M4e 过氧化氢）：重晶石在电弧炉配炭还原成 BaS；BaS 液加纯碱沉 BaCO3（水溶液表）；
+        // BaCO3 晶体入窑 ≥1450 K 成 BaO；BaO 在管式炉里通氧成 BaO2（Brin 法）；BaO2 投进稀硫酸得 H2O2（水溶液表）。
+        com.trtr.chem.ElectricReactions.registerArcReaction(LateChemReactions.BARITE_REDUCTION);
+        com.trtr.process.KilnRules.registerReaction(LateChemReactions.WITHERITE_CALCINATION);
+        com.trtr.process.LimeRules.registerKilnReaction(LateChemReactions.WITHERITE_CALCINATION);
+        KilnRecipes.register(new BariumFiring());
+        com.trtr.synthesis.TubeFurnaceBlockEntity.registerGasReaction(LateChemReactions.BRIN_PROCESS);
+    }
+
+    /** 碳酸钡、过氧化钡这类晶体在窑温下的转变（同 chemworks 的 CrystalsFiring 的做法，只做钡的两步）。 */
+    private static final class BariumFiring implements KilnRecipes.Rule {
+        @Override
+        public boolean accepts(ItemStack stack) {
+            if (!stack.is(FluidModule.CRYSTALS.get())) return false;
+            return Compositions.of(stack).amountOf(com.trtr.chem.LateChemSubstances.BARIUM_CARBONATE) > 1e-9;
+        }
+
+        @Override
+        public ItemStack result(ItemStack stack, double temperatureK) {
+            Mixture before = Compositions.of(stack);
+            Mixture after = new com.trtr.chem.ReactionRegistry().register(LateChemReactions.WITHERITE_CALCINATION)
+                    .settle(before.atTemperature(temperatureK)).withoutGases().atTemperature(Heat.AMBIENT_K);
+            if (com.trtr.process.KilnRules.sameComposition(before, after)) return null;
+            ItemStack out = com.trtr.fluid.FluidItems.crystals(after);
+            out.setCount(stack.getCount());
+            return out;
+        }
     }
 
     /**
