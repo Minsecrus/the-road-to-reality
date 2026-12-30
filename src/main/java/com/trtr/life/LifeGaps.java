@@ -531,13 +531,12 @@ public final class LifeGaps {
             TRTRRecipes.SERIALIZERS.register("frying", () -> new SimpleCraftingRecipeSerializer<>(Frying::new));
 
     /**
-     * 冰窖（冰箱）：九格。里面有冰时，生鲜的保质期 ×10：每个随机刻有九成的机会把过去的那一小段时间从存放天数里抹掉；
-     * 冰每个游戏日化一块。
+     * 冰窖（冰箱）：九格。里面有冰时，生鲜的保质期 ×10：过去的游戏时间里有九成从存放天数里抹掉；冰每个游戏日化一块。
+     * 按上次结算到现在过了多少游戏时间算，所以睡觉跳过的夜、走远没加载的日子都算数。每个随机刻和每次打开时结算。
      */
     public static final class IceBoxBlock extends LifeBlocks.StorageBlock {
-        /** 一个随机刻平均隔 4096 ÷ 3 刻，折成游戏日。 */
-        public static final float DAYS_PER_RANDOM_TICK = 4096F / 3F / 24000F;
-        public static final float SLOWDOWN = 10;
+        public static final double SLOWDOWN = 10;
+        private static final String SETTLED = "trtrIceSettled";
 
         public IceBoxBlock(Properties properties) {
             super(properties, 9);
@@ -549,23 +548,49 @@ public final class LifeGaps {
 
         @Override
         protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-            if (!(level.getBlockEntity(pos) instanceof LifeBlockEntities.StorageBlockEntity box)) return;
-            int ice = -1;
-            for (int slot = 0; slot < box.getContainerSize(); slot++) {
-                if (isIce(box.getItem(slot))) ice = slot;
+            if (level.getBlockEntity(pos) instanceof LifeBlockEntities.StorageBlockEntity box) settle(level, box, random);
+        }
+
+        @Override
+        protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+            if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof LifeBlockEntities.StorageBlockEntity box) {
+                settle(server, box, level.random);
             }
-            if (ice < 0) return;
+            return super.useWithoutItem(state, level, pos, player, hit);
+        }
+
+        /** 把上次结算以来的时间算给里面的冰和生鲜。冰不够撑满这段时间，后面的日子照常坏。 */
+        public static void settle(ServerLevel level, LifeBlockEntities.StorageBlockEntity box, RandomSource random) {
+            long now = level.getDayTime();
+            var data = box.getPersistentData();
+            double days = data.contains(SETTLED) ? Math.max(0, now - data.getLong(SETTLED)) / (double) Freshness.TICKS_PER_DAY : 0;
+            data.putLong(SETTLED, now);
+            box.setChanged();
+            int ice = 0;
+            for (int slot = 0; slot < box.getContainerSize(); slot++) {
+                if (isIce(box.getItem(slot))) ice += box.getItem(slot).getCount();
+            }
+            days = Math.min(days, ice);
+            if (days <= 0) return;
             long today = Perishables.today(level);
             for (int slot = 0; slot < box.getContainerSize(); slot++) {
                 ItemStack stack = box.getItem(slot);
-                if (Perishables.kind(stack) == Freshness.Kind.FRESH && stack.has(LifeModule.MADE_DAY.get())
-                        && Perishables.madeDay(stack) < today
-                        && random.nextFloat() < DAYS_PER_RANDOM_TICK * (1 - 1 / SLOWDOWN)) {
-                    stack.set(LifeModule.MADE_DAY.get(), Perishables.madeDay(stack) + 1);
-                }
+                if (Perishables.kind(stack) != Freshness.Kind.FRESH || !stack.has(LifeModule.MADE_DAY.get())) continue;
+                long made = Perishables.madeDay(stack);
+                if (made < today) stack.set(LifeModule.MADE_DAY.get(), Math.min(today, made + whole(days * (1 - 1 / SLOWDOWN), random)));
             }
-            if (random.nextFloat() < DAYS_PER_RANDOM_TICK) box.getItem(ice).shrink(1);
-            box.setChanged();
+            int melted = whole(days, random);
+            for (int slot = 0; slot < box.getContainerSize() && melted > 0; slot++) {
+                if (!isIce(box.getItem(slot))) continue;
+                int here = Math.min(melted, box.getItem(slot).getCount());
+                box.getItem(slot).shrink(here);
+                melted -= here;
+            }
+        }
+
+        /** 零头按概率进位，平均起来不多不少。 */
+        private static int whole(double amount, RandomSource random) {
+            return (int) Math.floor(amount + random.nextDouble());
         }
     }
 

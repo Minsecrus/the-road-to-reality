@@ -37,6 +37,13 @@ final class NewRigs {
         }
     }
 
+    /** Sixteen of a food made today, so that its keeping can be watched. */
+    private static ItemStack today(Rig rig, net.minecraft.world.item.Item food) {
+        ItemStack stack = new ItemStack(food, 16);
+        com.trtr.life.Perishables.stamp(stack, rig.stage.level);
+        return stack;
+    }
+
     static void register() {
         // ---- ironworks: conveyor and the automation parts
         add(Hall.IRONWORKS, "conveyor_line", 13, 5, rig -> {
@@ -308,9 +315,12 @@ final class NewRigs {
             rig.set(8, 0, 1, "ice_box");
             stock(rig, 8, 0, 1, new ItemStack(Items.ICE, 16), 1);
             if (rig.stage.level.getBlockEntity(rig.p(8, 0, 1)) instanceof Container box && box.getContainerSize() > 2) {
-                box.setItem(1, new ItemStack(Items.BEEF, 16));
-                box.setItem(2, new ItemStack(Items.COD, 16));
+                box.setItem(1, today(rig, Items.BEEF));
+                box.setItem(2, today(rig, Items.COD));
             }
+            // The same meat of the same day in a basket: ten days on it is long gone, the iced one is a day old.
+            rig.set(9, 0, 1, "wicker_basket");
+            stock(rig, 9, 0, 1, today(rig, Items.BEEF), 1);
             rig.set(10, 0, 1, "bedroll[facing=north]");
             rig.chain(1, 3, "cotton_fiber", "thread", "cloth", "canvas", "felt", "asbestos_fibre", "asbestos_cloth");
             rig.chain(1, 4, "butter", "cheese", "flatbread", "fried_meat", "potted_meat", "threshed_grain");
