@@ -434,7 +434,11 @@ public final class Atmosphere {
             }
             worst = Math.max(worst, severity);
             switch (hazard) {
-                case CARBON_MONOXIDE -> victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, true, false));
+                case CARBON_MONOXIDE -> {
+                    victim.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 80, 0, true, false));
+                    // 进度树"看不见的气体"：没有提示，只有眼前发暗
+                    if (player != null) com.trtr.knowledge.Milestones.award(player, com.trtr.knowledge.Milestones.INVISIBLE_GAS);
+                }
                 case SULFUR_DIOXIDE -> {
                     level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
                     if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_sulfur_dioxide"), true);

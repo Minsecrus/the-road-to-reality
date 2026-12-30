@@ -398,6 +398,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         }
         Solutions.Reacted reacted = Solutions.react(solution, sediment, FluidReactions.AQUEOUS);
         if (reacted.occurred()) {
+            com.trtr.integration.ProgressLinks.vesselReacted(level, worldPosition, solution, reacted.solution());
             solution = reacted.solution();
             sediment = reacted.sediment();
             vent(reacted.gas());

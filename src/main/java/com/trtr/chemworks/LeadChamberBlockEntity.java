@@ -60,6 +60,13 @@ public class LeadChamberBlockEntity extends BlockEntity
         return nitre;
     }
 
+    /** 带着两座回收塔累计产酸的秒数（进度树"闭环"）；缺塔产酸时清零。 */
+    private int recoveredSeconds;
+
+    public int recoveredSeconds() {
+        return recoveredSeconds;
+    }
+
     @Override
     public Mixture receiveGas(Mixture gas) {
         double taken = Math.min(gas.amountOf(TRTRSubstances.SULFUR_DIOXIDE), Math.max(0, SO2_CAP_MOL - so2));
@@ -156,6 +163,9 @@ public class LeadChamberBlockEntity extends BlockEntity
         acid = step.acid();
         so2 -= step.acidMadeMol();
         nitre -= step.nitreUsedMol();
+        boolean recovered = hasGlover() && hasGayLussac();
+        recoveredSeconds = recovered ? recoveredSeconds + 1 : 0;
+        com.trtr.integration.ProgressLinks.chamberAcidMade(level, worldPosition, recovered, recoveredSeconds);
         if (level instanceof ServerLevel server) {
             if (step.noxLostMol() > 1e-9) {
                 Atmosphere.release(server, worldPosition, ChemWorksSubstances.NITROGEN_DIOXIDE, step.noxLostMol());
@@ -222,6 +232,7 @@ public class LeadChamberBlockEntity extends BlockEntity
         tag.put("suspended", MixtureNbt.write(acid.suspended()));
         tag.putDouble("so2", so2);
         tag.putDouble("nitre", nitre);
+        tag.putInt("recovered_seconds", recoveredSeconds);
     }
 
     @Override
@@ -232,5 +243,6 @@ public class LeadChamberBlockEntity extends BlockEntity
                 tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K);
         so2 = tag.getDouble("so2");
         nitre = tag.getDouble("nitre");
+        recoveredSeconds = tag.getInt("recovered_seconds");
     }
 }

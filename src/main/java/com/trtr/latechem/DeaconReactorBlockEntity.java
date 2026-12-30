@@ -88,6 +88,7 @@ public class DeaconReactorBlockEntity extends BlockEntity implements FurnaceStat
             oxygen -= own;
             converted = pass.convertedHcl();
             chlorineMade += pass.chlorine();
+            if (pass.chlorine() > 1e-9) com.trtr.integration.ProgressLinks.near(level, worldPosition, "acid/chlorine");
             // The steam condenses in the first cold pipe; the rest goes down the gas line.
             Mixture out = pass.out().plus(TRTRSubstances.WATER, -pass.out().amountOf(TRTRSubstances.WATER));
             Atmosphere.release(server, worldPosition, out.atTemperature(Heat.AMBIENT_K));

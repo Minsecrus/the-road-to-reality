@@ -111,6 +111,7 @@ public class BleachChamberBlockEntity extends BlockEntity
             lime -= 2 * extent;
             chlorine -= 2 * extent;
             powder += extent;
+            com.trtr.integration.ProgressLinks.bleachMade(level, worldPosition);
         } else if (chlorine > 1e-6 && level instanceof ServerLevel server) {
             double leak = chlorine * LEAK_FRACTION;
             chlorine -= leak;

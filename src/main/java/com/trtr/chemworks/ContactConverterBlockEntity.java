@@ -75,6 +75,9 @@ public class ContactConverterBlockEntity extends BlockEntity
         if (arsenic > 0) {
             arsenicPassed += arsenic;
             rest = rest.plus(BronzeSubstances.ARSENIC_TRIOXIDE, -arsenic);
+            if (catalyst.is(ChemWorksModule.PLATINUM_NET.get())) {
+                com.trtr.integration.ProgressLinks.catalystPoisoned(level, worldPosition, activity());
+            }
         }
         double taken = Math.min(rest.amountOf(com.trtr.chem.TRTRSubstances.SULFUR_DIOXIDE), Math.max(0, SO2_CAP_MOL - so2));
         if (taken > 0) {

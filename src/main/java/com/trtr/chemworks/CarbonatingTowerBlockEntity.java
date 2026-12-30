@@ -149,6 +149,7 @@ public class CarbonatingTowerBlockEntity extends BlockEntity
                 liquor = step.liquor();
                 co2 -= step.co2UsedMol();
                 sediment = sediment.plusAll(step.crystals());
+                com.trtr.integration.ProgressLinks.solvayBicarbonate(level, worldPosition);
             }
         }
         setChanged();
