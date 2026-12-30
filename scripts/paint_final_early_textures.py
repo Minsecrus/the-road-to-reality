@@ -50,7 +50,11 @@ def noise(seed: str, rgb: tuple[int, int, int]) -> Image.Image:
 
 SPECIAL = {'block/rock_glow': rock_glow}
 # Stand-in colours by path; anything not listed is mid grey.
-COLOURS: dict[str, tuple[int, int, int]] = {}
+COLOURS: dict[str, tuple[int, int, int]] = {
+    'item/bone_awl': (226, 214, 186), 'item/bone_shovel': (214, 200, 170), 'item/bark_rope': (128, 84, 52),
+    'item/cable': (168, 150, 118), 'item/wild_root': (150, 116, 78), 'item/roasted_root': (112, 70, 36),
+    'item/ember_pot': (170, 86, 52), 'item/compost': (70, 50, 32), 'item/wooden_clogs': (196, 160, 110),
+}
 
 
 def requested() -> list[str]:

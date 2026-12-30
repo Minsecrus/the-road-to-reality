@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:campfire_cooking",
+  "category": "food",
+  "ingredient": {
+    "item": "trtr:wild_root"
+  },
+  "result": {
+    "id": "trtr:roasted_root"
+  },
+  "experience": 0.1,
+  "cookingtime": 600
+}

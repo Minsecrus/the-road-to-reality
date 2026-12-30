@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "item": "trtr:rope"
+    }
+  ],
+  "result": {
+    "id": "trtr:wooden_clogs",
+    "count": 1
+  }
+}

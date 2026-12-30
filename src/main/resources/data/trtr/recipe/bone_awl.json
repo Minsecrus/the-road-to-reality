@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:bone"
+    },
+    {
+      "item": "trtr:flint_blade"
+    }
+  ],
+  "result": {
+    "id": "trtr:bone_awl",
+    "count": 1
+  }
+}

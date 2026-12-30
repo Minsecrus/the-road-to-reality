@@ -952,6 +952,57 @@ assert set(GAP_TOOLTIPS) == {
     'keep GAP_TOOLTIPS in step with com.trtr.life.LifeGaps.DESCRIBED'
 for name, values in TOOLTIPS.items():
     t['tooltip.trtr.' + name] = values
+# ---- docs/020 final round (com.trtr.life.LifeFinal; docs/034 "仍然没做"). Textures: texture_requests/final_early.md.
+FINAL_ITEMS = {
+    'bone_awl': ('骨锥', 'Bone Awl', 'A tapering splinter of ivory bone with a sharp point and a knuckle end, drawn diagonally.'),
+    'bone_shovel': ('骨铲', 'Bone Shovel', 'A flat shoulder-blade bone lashed with cord to a short wooden handle, drawn diagonally.'),
+    'bark_rope': ('树皮绳', 'Bark Rope', 'A coil of flat, twisted reddish-brown bark strips, rougher and paler than rope.'),
+    'cable': ('缆', 'Cable', 'A thick coil of three-strand laid rope, the twist of the strands clearly visible, tan-grey.'),
+    'wild_root': ('野根茎', 'Wild Root', 'A knobbly pale brown tuber with root hairs and a little earth clinging to it.'),
+    'roasted_root': ('烤根茎', 'Roasted Root', 'The same tuber split open, charred dark outside and steaming golden inside.'),
+    'ember_pot': ('陶罐火种罐', 'Ember Pot', 'The fired pottery jar with a lid of clay, a red glow showing through a crack under the lid.'),
+    'compost': ('堆肥', 'Compost', 'A small heap of crumbly dark brown humus with flecks of straw.'),
+    'wooden_clogs': ('木屐', 'Wooden Clogs', 'A pair of carved wooden shoes, pale wood, a cord strap over each.'),
+}
+for name in FINAL_ITEMS:
+    item_model(name, parent='minecraft:item/handheld' if name in ('bone_awl', 'bone_shovel') else 'minecraft:item/generated')
+    t['item.trtr.' + name] = FINAL_ITEMS[name][:2]
+shapeless('bone_awl', ['minecraft:bone', 'flint_blade'])
+shaped('bone_shovel', ['B', 'R', 'S'], {'B': 'minecraft:bone', 'R': 'rope', 'S': STICK})
+shapeless('bark_rope', ['bark', 'bark'])
+shapeless('rope_from_bark', ['bark_rope', 'bark_rope', 'bark_rope'], output='rope')   # three weak cords lay up into one rope
+shapeless('cable', ['rope', 'rope', 'rope'])
+shapeless('ember_pot', ['jar', 'rope'])
+shapeless('wooden_clogs', [PLANKS, PLANKS, 'rope'])
+cooked('roasted_root', 'wild_root', 'roasted_root')
+# The awl sews like the needle: the leather gear and the water skin take either.
+shapeless('water_skin_awl', ['minecraft:leather', 'sinew', 'bone_awl'], output='water_skin')
+for gear, (materials, durability) in LEATHER_GEAR.items():
+    shapeless(gear + '_awl', ['minecraft:leather' if m == 'L' else m for m in materials] + ['sinew', 'bone_awl'], output=gear)
+    unlock(gear + '_awl', 'bone_awl')
+# A cable stands in for two ropes wherever a hoist or a whim is rigged (process.MechanicalPower).
+FINAL_UNLOCKS = {'bone_awl': 'minecraft:bone', 'bone_shovel': 'minecraft:bone', 'bark_rope': 'bark', 'rope_from_bark': 'bark_rope',
+                 'cable': 'rope', 'ember_pot': 'jar', 'wooden_clogs': 'rope', 'roasted_root': 'wild_root', 'water_skin_awl': 'bone_awl'}
+for recipe, ingredient in FINAL_UNLOCKS.items():
+    unlock(recipe, ingredient)
+tag('item', 'shovels', ['trtr:bone_shovel'], 'minecraft')
+write('data/neoforge/data_maps/item/compostables.json', {'replace': False, 'values': {
+    'trtr:wild_root': {'chance': 0.65}, 'trtr:withe': {'chance': 0.3}, 'trtr:bark': {'chance': 0.3},
+    'trtr:grass_bundle': {'chance': 0.5}, 'trtr:threshed_grain': {'chance': 0.65}, 'trtr:manure': {'chance': 0.85}}})
+FINAL_TOOLTIPS = {
+    'bone_awl': ('骨头和燧石刃削的。缝皮具时代替骨针，不消耗，只磨损', 'Whittled from bone with a flint blade. Sews leather like the needle, worn rather than used up'),
+    'bone_shovel': ('比挖掘棒耐用。蹲下右键草地、泥土挖根茎；对着水下的泥底挖河泥', 'Outlasts the digging stick. Sneak and use on grass or dirt to dig roots; under water it digs river mud'),
+    'bark_rope': ('两块树皮搓的，很弱：三条合成一条绳', 'Twisted from two strips of bark, and weak: three lay up into one rope'),
+    'cable': ('三股绳合成的缆，起重、牵引用', 'Three ropes laid into one cable, for hoisting and hauling'),
+    'wild_root': ('挖掘棒或骨铲蹲下挖草地、泥土，四次里约有一次挖到。烤着吃更顶饱', 'Sneak with a digging stick or bone shovel on grass or dirt; about one dig in four turns one up. Better roasted'),
+    'ember_pot': ('对着燃着的篝火取火种，两天之内能点着别的篝火；能用八次', 'Take embers from a lit campfire; they light another within two days. Eight uses'),
+    'compost': ('堆肥桶满了空手掏出来的。施在耕地上补氮磷钾，和粪肥一样', 'Taken from a full composter with an empty hand. On farmland it feeds like manure'),
+    'wooden_clogs': ('木底的鞋：踩热渣、生石灰不受伤，没有厚底靴耐穿', 'Wooden soles: hot slag and quicklime underfoot do no harm, though they wear out before thick boots'),
+}
+for name, values in FINAL_TOOLTIPS.items():
+    t['tooltip.trtr.' + name] = values
+assert set(FINAL_TOOLTIPS) == {'bone_awl', 'bone_shovel', 'bark_rope', 'cable', 'wild_root', 'ember_pot', 'compost', 'wooden_clogs'}, \
+    'keep FINAL_TOOLTIPS in step with com.trtr.life.LifeFinal.DESCRIBED'
 lang(t)
 
 # ---------------------------------------------------------------------------------------------------------

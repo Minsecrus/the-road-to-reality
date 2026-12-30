@@ -2968,5 +2968,22 @@
   "compat.trtr.cond.vanadium_leach": "Fired in a kiln; steeped, the clinker gives its vanadium to the water and leaves iron red",
   "message.trtr.eye_glare": "The glare blinds you: wear goggles to look into it",
   "message.trtr.eye_chip": "A chip of stone flies into your eye",
-  "message.trtr.eye_lye": "Lye splashes into your eyes"
+  "message.trtr.eye_lye": "Lye splashes into your eyes",
+  "item.trtr.bone_awl": "Bone Awl",
+  "item.trtr.bone_shovel": "Bone Shovel",
+  "item.trtr.bark_rope": "Bark Rope",
+  "item.trtr.cable": "Cable",
+  "item.trtr.wild_root": "Wild Root",
+  "item.trtr.roasted_root": "Roasted Root",
+  "item.trtr.ember_pot": "Ember Pot",
+  "item.trtr.compost": "Compost",
+  "item.trtr.wooden_clogs": "Wooden Clogs",
+  "tooltip.trtr.bone_awl": "Whittled from bone with a flint blade. Sews leather like the needle, worn rather than used up",
+  "tooltip.trtr.bone_shovel": "Outlasts the digging stick. Sneak and use on grass or dirt to dig roots; under water it digs river mud",
+  "tooltip.trtr.bark_rope": "Twisted from two strips of bark, and weak: three lay up into one rope",
+  "tooltip.trtr.cable": "Three ropes laid into one cable, for hoisting and hauling",
+  "tooltip.trtr.wild_root": "Sneak with a digging stick or bone shovel on grass or dirt; about one dig in four turns one up. Better roasted",
+  "tooltip.trtr.ember_pot": "Take embers from a lit campfire; they light another within two days. Eight uses",
+  "tooltip.trtr.compost": "Taken from a full composter with an empty hand. On farmland it feeds like manure",
+  "tooltip.trtr.wooden_clogs": "Wooden soles: hot slag and quicklime underfoot do no harm, though they wear out before thick boots"
 }

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "minecraft:leather"
+    },
+    {
+      "item": "trtr:sinew"
+    },
+    {
+      "item": "trtr:bone_awl"
+    }
+  ],
+  "result": {
+    "id": "trtr:leather_apron",
+    "count": 1
+  }
+}

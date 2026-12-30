@@ -82,7 +82,7 @@ public final class LifeModule {
             new Item.Properties().durability(64));
     public static final DeferredItem<LifeItems.SpearItem> FLINT_SPEAR = I.register("flint_spear",
             () -> new LifeItems.SpearItem(new Item.Properties()
-                    .attributes(SwordItem.createAttributes(LifeItems.SPEAR_TIER, 4, -2.6F))));
+                    .attributes(LifeFinal.withReach(SwordItem.createAttributes(LifeItems.SPEAR_TIER, 4, -2.6F), LifeFinal.SPEAR_REACH))));
     public static final DeferredItem<LifeItems.RoughStoneAxeItem> ROUGH_STONE_AXE = I.register("rough_stone_axe",
             () -> new LifeItems.RoughStoneAxeItem(new Item.Properties()
                     .attributes(DiggerItem.createAttributes(LifeItems.ROUGH_STONE_TIER, 5.0F, -3.2F))));

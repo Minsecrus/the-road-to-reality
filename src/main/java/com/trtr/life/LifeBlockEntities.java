@@ -31,9 +31,35 @@ public final class LifeBlockEntities {
         @Override protected void setItems(NonNullList<ItemStack> items) { this.items = items; }
         @Override public int getContainerSize() { return items.size(); }
 
+        /** 树皮盒只装干货（docs/020 容器）：不收装着水、奶的容器，也不收会坏的食物。藤筐、冰窖不限。 */
+        public boolean barkBox() {
+            return getBlockState().is(LifeModule.BARK_BOX.get());
+        }
+
+        @Override
+        public boolean canPlaceItem(int slot, ItemStack stack) {
+            return !barkBox() || LifeFinal.dryGoods(stack);
+        }
+
         @Override
         protected AbstractContainerMenu createMenu(int id, Inventory inventory) {
-            return items.size() == 5 ? new HopperMenu(id, inventory, this) : new DispenserMenu(id, inventory, this);
+            if (items.size() == 5) {
+                HopperMenu menu = new HopperMenu(id, inventory, this);
+                // 原版漏斗界面的格子什么都收：换成问 canPlaceItem 的格子，手放、Shift 点都挡得住。
+                for (int i = 0; i < items.size(); i++) {
+                    net.minecraft.world.inventory.Slot old = menu.slots.get(i);
+                    net.minecraft.world.inventory.Slot checked = new net.minecraft.world.inventory.Slot(this, i, old.x, old.y) {
+                        @Override
+                        public boolean mayPlace(ItemStack stack) {
+                            return canPlaceItem(getContainerSlot(), stack);
+                        }
+                    };
+                    checked.index = old.index;
+                    menu.slots.set(i, checked);
+                }
+                return menu;
+            }
+            return new DispenserMenu(id, inventory, this);
         }
 
         @Override

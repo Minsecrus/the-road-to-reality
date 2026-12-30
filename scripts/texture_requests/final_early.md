@@ -6,3 +6,12 @@ All are 16x16.
 | Path | Used by | Description |
 |---|---|---|
 | `assets/trtr/textures/block/rock_glow.png` | `rockbreak.RockGlowClient` (drawn additively over hot rock faces, tinted dark red to orange by temperature) | Thin branching crack lines in white on pure black: black is invisible, white glows. Three or four forking cracks crossing the face, a few one-pixel flecks; no frame, no fill |
+| `assets/trtr/textures/item/bone_awl.png` | item `bone_awl` | A tapering splinter of ivory bone with a sharp point and a knuckle end, drawn diagonally |
+| `assets/trtr/textures/item/bone_shovel.png` | item `bone_shovel` | A flat shoulder-blade bone lashed with cord to a short wooden handle, drawn diagonally |
+| `assets/trtr/textures/item/bark_rope.png` | item `bark_rope` | A coil of flat, twisted reddish-brown bark strips, rougher and paler than rope |
+| `assets/trtr/textures/item/cable.png` | item `cable` | A thick coil of three-strand laid rope, the twist of the strands clearly visible, tan-grey |
+| `assets/trtr/textures/item/wild_root.png` | item `wild_root` | A knobbly pale brown tuber with root hairs and a little earth clinging to it |
+| `assets/trtr/textures/item/roasted_root.png` | item `roasted_root` | The same tuber split open, charred dark outside and steaming golden inside |
+| `assets/trtr/textures/item/ember_pot.png` | item `ember_pot` | The fired pottery jar (as `jar`) with a clay lid, a red glow showing through a crack under the lid |
+| `assets/trtr/textures/item/compost.png` | item `compost` | A small heap of crumbly dark brown humus with flecks of straw |
+| `assets/trtr/textures/item/wooden_clogs.png` | item `wooden_clogs` | A pair of carved wooden shoes, pale wood, a cord strap over each |

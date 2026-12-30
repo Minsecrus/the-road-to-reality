@@ -2968,5 +2968,22 @@
   "compat.trtr.cond.vanadium_leach": "在窑里烧；熟料水浸，钒进水，铁红沉底",
   "message.trtr.eye_glare": "炉火刺得睁不开眼：戴护目镜再看",
   "message.trtr.eye_chip": "石屑迸进了眼里",
-  "message.trtr.eye_lye": "碱液溅进了眼里"
+  "message.trtr.eye_lye": "碱液溅进了眼里",
+  "item.trtr.bone_awl": "骨锥",
+  "item.trtr.bone_shovel": "骨铲",
+  "item.trtr.bark_rope": "树皮绳",
+  "item.trtr.cable": "缆",
+  "item.trtr.wild_root": "野根茎",
+  "item.trtr.roasted_root": "烤根茎",
+  "item.trtr.ember_pot": "陶罐火种罐",
+  "item.trtr.compost": "堆肥",
+  "item.trtr.wooden_clogs": "木屐",
+  "tooltip.trtr.bone_awl": "骨头和燧石刃削的。缝皮具时代替骨针，不消耗，只磨损",
+  "tooltip.trtr.bone_shovel": "比挖掘棒耐用。蹲下右键草地、泥土挖根茎；对着水下的泥底挖河泥",
+  "tooltip.trtr.bark_rope": "两块树皮搓的，很弱：三条合成一条绳",
+  "tooltip.trtr.cable": "三股绳合成的缆，起重、牵引用",
+  "tooltip.trtr.wild_root": "挖掘棒或骨铲蹲下挖草地、泥土，四次里约有一次挖到。烤着吃更顶饱",
+  "tooltip.trtr.ember_pot": "对着燃着的篝火取火种，两天之内能点着别的篝火；能用八次",
+  "tooltip.trtr.compost": "堆肥桶满了空手掏出来的。施在耕地上补氮磷钾，和粪肥一样",
+  "tooltip.trtr.wooden_clogs": "木底的鞋：踩热渣、生石灰不受伤，没有厚底靴耐穿"
 }
