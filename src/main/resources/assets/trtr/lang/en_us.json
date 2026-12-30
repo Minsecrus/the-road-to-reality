@@ -3104,5 +3104,19 @@
   "tooltip.trtr.school_sign": "In a roofed room it makes a school: from level 5 newcomers arrive with five days' practice",
   "tooltip.trtr.copper_ring": "Small change",
   "tooltip.trtr.raw_coin_mold": "Fire it in a kiln",
-  "tooltip.trtr.coin_mold": "From level 4, use on the open top of a crucible furnace with molten copper: ten coins a pour"
+  "tooltip.trtr.coin_mold": "From level 4, use on the open top of a crucible furnace with molten copper: ten coins a pour",
+  "tooltip.trtr.flint_blade": "With cord and a stick it makes flint tools",
+  "tooltip.trtr.rope": "Binds tools together",
+  "tooltip.trtr.grass_bundle": "Tinder for the fire drill: hold it in the other hand",
+  "tooltip.trtr.crude_stone_pickaxe": "Hardness 5: cuts soft rock and malachite; harder stone is very slow and chips it",
+  "tooltip.trtr.flint_axe": "Flint, hardness 6.5",
+  "tooltip.trtr.soft_rock": "Soft enough by hand: drops loose stones, and a flint shard about one time in four",
+  "tooltip.trtr.loose_stone": "Stone for crude tools and hearths; it must rest on a solid block",
+  "tooltip.trtr.crucible": "Needed for the crucible furnace, cementation crucible, assay bench and quench oil",
+  "tooltip.trtr.charcoal_heap": "Dig it for charcoal: the better it was sealed the more, up to three",
+  "tooltip.trtr.malachite_ore": "Soft (3): a crude stone pickaxe cuts it. The first copper ore",
+  "tooltip.trtr.malachite_float": "Float from malachite: copper ore lies beneath",
+  "tooltip.trtr.tennantite_ore": "Arsenical copper ore, hardness 4: roasting gives off garlic-smelling arsenic fume",
+  "tooltip.trtr.raw_bell_mold": "Fire it in a kiln",
+  "tooltip.trtr.bell_mold": "Use on an open crucible furnace to cast: a bell takes four ingots of melt, and the mould serves once"
 }

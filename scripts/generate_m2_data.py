@@ -280,4 +280,12 @@ from trtr_gen import tinted_item_model  # noqa: E402
 for name in ['crushed_ore', 'ore_concentrate', 'slag', 'crude_copper']:
     tinted_item_model(name)
 
+# One usage line each (shown by integration.UsageTooltips): block.CharcoalHeapBlock and its loot table, KilnRecipes,
+# leadsilver.BrassPackRecipe, RockHardness.H_MALACHITE.
+lang({
+ 'tooltip.trtr.crucible': ('坩埚炉、渗锌坩埚、化验台和淬火油罐都要用它', 'Needed for the crucible furnace, cementation crucible, assay bench and quench oil'),
+ 'tooltip.trtr.charcoal_heap': ('挖开得木炭：封得越严块越多，一堆至多三块', 'Dig it for charcoal: the better it was sealed the more, up to three'),
+ 'tooltip.trtr.malachite_ore': ('软（3），粗石镐就挖得动：铜的第一种矿', 'Soft (3): a crude stone pickaxe cuts it. The first copper ore'),
+ 'tooltip.trtr.malachite_float': ('孔雀石矿的转石：下面就有铜矿', 'Float from malachite: copper ore lies beneath'),
+})
 print('M2 data generated.')

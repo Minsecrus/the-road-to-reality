@@ -3104,5 +3104,19 @@
   "tooltip.trtr.school_sign": "挂在带顶的屋里成学堂：文明 5 级起新来的居民带着五天的手艺",
   "tooltip.trtr.copper_ring": "找零用的小钱",
   "tooltip.trtr.raw_coin_mold": "入陶窑烧成币范",
-  "tooltip.trtr.coin_mold": "文明 4 级起，对着开盖、铜已熔的坩埚炉顶面右键，一次浇 10 枚"
+  "tooltip.trtr.coin_mold": "文明 4 级起，对着开盖、铜已熔的坩埚炉顶面右键，一次浇 10 枚",
+  "tooltip.trtr.flint_blade": "配植物绳和木棍组装燧石工具",
+  "tooltip.trtr.rope": "组装工具、做绳索的材料",
+  "tooltip.trtr.grass_bundle": "钻木取火的火绒：拿在另一只手",
+  "tooltip.trtr.crude_stone_pickaxe": "硬度 5：软岩和孔雀石挖得动；比它硬的石头挖得极慢、崩刃快",
+  "tooltip.trtr.flint_axe": "燧石硬度 6.5，砍树不费事",
+  "tooltip.trtr.soft_rock": "徒手也挖得动：掉散石，四次里约有一次掉燧石片",
+  "tooltip.trtr.loose_stone": "粗石器和石灶的石料；要放在实心方块上",
+  "tooltip.trtr.crucible": "坩埚炉、渗锌坩埚、化验台和淬火油罐都要用它",
+  "tooltip.trtr.charcoal_heap": "挖开得木炭：封得越严块越多，一堆至多三块",
+  "tooltip.trtr.malachite_ore": "软（3），粗石镐就挖得动：铜的第一种矿",
+  "tooltip.trtr.malachite_float": "孔雀石矿的转石：下面就有铜矿",
+  "tooltip.trtr.tennantite_ore": "含砷的铜矿，硬 4：焙烧时放带蒜味的砷烟",
+  "tooltip.trtr.raw_bell_mold": "入陶窑烧成钟范",
+  "tooltip.trtr.bell_mold": "对着开盖的坩埚炉右键浇铸：一口钟要 4 锭的金属液，钟范只能用一次"
 }
