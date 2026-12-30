@@ -130,11 +130,34 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     @Override
     public boolean insertItem(ItemStack one, boolean simulate) {
-        if (!columnCharge(one) || column.size() >= columnCapacity()) {
+        if (!columnCharge(one) || column.size() >= columnCapacity() || !layered(one)) {
             return false;
         }
         return simulate || chargeColumn(one);
     }
+
+    /**
+     * A hopper charges the column in layers, the way the kiln is meant to be charged: three stones to a piece of
+     * charcoal and never two pieces running. Without this a hopper emptied its first slot into the column, a whole
+     * column of stone with no charcoal in it, and the kiln went out half-burnt. Three, not the four a piece burns
+     * through: a piece lasts 90 s and the column moves one entry every 20 s, so with four the fire starves.
+     */
+    private boolean layered(ItemStack one) {
+        int run = 0;
+        boolean found = false;
+        for (int index = column.size() - 1; index >= 0; index--) {
+            if (column.get(index).is(net.minecraft.world.item.Items.CHARCOAL)) {
+                found = true;
+                break;
+            }
+            run++;
+        }
+        if (!found) run += stonesSinceCharcoal;
+        return one.is(net.minecraft.world.item.Items.CHARCOAL) ? run > 0 : run < HOPPER_STONES_PER_CHARCOAL;
+    }
+
+    /** Stones a hopper lays on each piece of charcoal. */
+    public static final int HOPPER_STONES_PER_CHARCOAL = LimeRules.STONES_PER_CHARCOAL - 1;
 
     @Override
     public ItemStack extractItem(int max, boolean simulate) {

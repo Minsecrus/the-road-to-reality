@@ -160,6 +160,34 @@ public final class FurnacePorts {
                 return oven.takeCoke(max, simulate);
             }
         });
+        // 追加（docs/035 收尾轮：烧燃料的炉子用漏斗续燃料）：玻璃炉、退火炉只收燃料（配合料、挑料、器皿留给手）；
+        // 锅炉收燃料，炉子点着时收下的热值进火箱，冷炉也能先备好（无烟煤照旧只上已经烧着的火）。
+        port(event, com.trtr.lime.LimeModule.GLASS_FURNACE_ENTITY.get(), FurnacePorts::fuelOnly);
+        port(event, com.trtr.lime.LimeModule.ANNEALING_OVEN_ENTITY.get(), FurnacePorts::fuelOnly);
+        port(event, IronworksModule.BOILER_ENTITY.get(), boiler -> (one, simulate) -> {
+            FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(one);
+            if (fuel == null || (!boiler.boiler().lit() && FurnaceFuel.kindlingK(fuel) > 0)
+                    || boiler.boiler().fuelJoules() >= BOILER_FUEL_CAP_JOULES) {
+                return false;
+            }
+            if (!simulate) {
+                boiler.boiler().addFuel(com.trtr.process.IronworksFuels.joules(fuel));
+                boiler.setChanged();
+            }
+            return true;
+        });
+    }
+
+    /** 锅炉火箱里攒到这么多热值就不再收（十来块煤），免得漏斗把一整箱煤都倒进去。 */
+    public static final double BOILER_FUEL_CAP_JOULES = 40e6;
+
+    private static ItemPort.Device fuelOnly(FurnaceBlockEntity furnace) {
+        return (one, simulate) -> {
+            FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(one);
+            if (fuel == null) return false;
+            if (simulate) return furnace.fuelCount() < furnace.params().fuelCapacity();
+            return furnace.addFuel(fuel);
+        };
     }
 
     private interface Adapter<T extends BlockEntity> {
