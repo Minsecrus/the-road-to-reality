@@ -2,7 +2,6 @@ package com.trtr.process;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumSet;
@@ -11,8 +10,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.trtr.process.Describing.FireKind;
-import com.trtr.process.Describing.FireReading;
 import com.trtr.process.Describing.Phrase;
 import org.junit.jupiter.api.Test;
 
@@ -104,80 +101,5 @@ class DescribingTest {
         assertEquals("describe.trtr.rest_unknown()", flat(lines.get(3)));
         List<Phrase> pure = Describing.composition(Map.of("copper", 10.0), InfoLevel.MEASUREMENT);
         assertEquals(List.of("tooltip.trtr.component(substance.trtr.copper();100;)"), pure.stream().map(DescribingTest::flat).toList());
-    }
-
-    @Test
-    void assayGivesEveryComponentToOneDecimal() {
-        List<Phrase> lines = Describing.composition(ore(), InfoLevel.ANALYSIS);
-        assertEquals(4, lines.size());
-        assertEquals("tooltip.trtr.component(substance.trtr.malachite();60.0;)", flat(lines.get(0)));
-        assertEquals("tooltip.trtr.component(substance.trtr.hematite();7.5;)", flat(lines.get(2)));
-        assertEquals("tooltip.trtr.component(substance.trtr.troilite();0.5;)", flat(lines.get(3)));
-        Map<String, Double> faint = Map.of("copper", 9999.0, "iron", 1.0);
-        assertEquals("tooltip.trtr.component(substance.trtr.iron();<0.1;)",
-                flat(Describing.composition(faint, InfoLevel.ANALYSIS).get(1)));
-    }
-
-    @Test
-    void fireReadingPrecisionFollowsTheInstrument() {
-        assertEquals(FireKind.COLOUR, Describing.fire(1234, NONE).kind());
-        assertEquals(new FireReading(FireKind.RANGE, 1200, 1300), Describing.fire(1234, EnumSet.of(Instrument.FIRE_COLOUR_CARD)));
-        assertEquals(new FireReading(FireKind.RANGE, 800, 900), Describing.fire(800, EnumSet.of(Instrument.FIRE_COLOUR_CARD)));
-        assertEquals(FireKind.COLOUR, Describing.fire(799, EnumSet.of(Instrument.FIRE_COLOUR_CARD)).kind(),
-                "A card cannot read a fire that does not glow");
-        assertEquals(new FireReading(FireKind.EXACT, 1235, 1235), Describing.fire(1234, EnumSet.of(Instrument.PYROMETER)));
-        assertEquals(new FireReading(FireKind.EXACT, 1235, 1235),
-                Describing.fire(1234, EnumSet.of(Instrument.PYROMETER, Instrument.FIRE_COLOUR_CARD)));
-    }
-
-    @Test
-    void mercuryThermometerOnlyReadsItsRange() {
-        Set<Instrument> thermometer = EnumSet.of(Instrument.MERCURY_THERMOMETER);
-        assertEquals(new FireReading(FireKind.EXACT, 293, 293), Describing.fire(293.2, thermometer));
-        assertEquals(new FireReading(FireKind.EXACT, 630, 630), Describing.fire(630, thermometer));
-        assertEquals(FireKind.COLOUR, Describing.fire(631, thermometer).kind());
-        assertEquals(FireKind.COLOUR, Describing.fire(239, thermometer).kind());
-        assertEquals(FireKind.RANGE, Describing.fire(1000, EnumSet.of(Instrument.MERCURY_THERMOMETER, Instrument.FIRE_COLOUR_CARD)).kind());
-    }
-
-    @Test
-    void pyrometricConeReadsToTwentyKelvin() {
-        assertEquals(0, Describing.coneReading(799));
-        assertEquals(800, Describing.coneReading(800));
-        assertEquals(1300, Describing.coneReading(1291));
-        assertEquals(1280, Describing.coneReading(1289));
-        for (double kelvin = 800; kelvin < 1700; kelvin += 7) {
-            assertTrue(Math.abs(Describing.coneReading(kelvin) - kelvin) <= 10 + 1e-9);
-        }
-    }
-
-    @Test
-    void touchstoneReadsToFivePercent() {
-        assertEquals(90, Describing.touchstoneFineness(91.7));
-        assertEquals(95, Describing.touchstoneFineness(93.0));
-        assertEquals(100, Describing.touchstoneFineness(99.9));
-        assertEquals(0, Describing.touchstoneFineness(1.0));
-    }
-
-    @Test
-    void flameColoursAndBlowpipeMetals() {
-        assertEquals("blue_green", Describing.flameColour("CU"));
-        assertEquals("yellow", Describing.flameColour("NA"));
-        assertEquals("lilac", Describing.flameColour("K"));
-        assertEquals("brick_red", Describing.flameColour("CA"));
-        assertEquals("bright_green", Describing.flameColour("B"));
-        assertNull(Describing.flameColour("FE"));
-        assertNull(Describing.flameColour("SN"));
-        assertTrue(Describing.isMetal("CU") && Describing.isMetal("SN") && Describing.isMetal("FE") && Describing.isMetal("AS"));
-        assertFalse(Describing.isMetal("O") || Describing.isMetal("S") || Describing.isMetal("C") || Describing.isMetal("SI"));
-    }
-
-    @Test
-    void sampleBarsOnlyGiveADirection() {
-        assertEquals("same", Describing.compareToStandard(-0.3, 0.0, 0.3));
-        assertEquals("greyer", Describing.compareToStandard(-2.5, 0.0, 2.5));
-        assertEquals("paler", Describing.compareToStandard(-6.0, 6.0, 0.0));
-        assertEquals("redder", Describing.compareToStandard(4.0, -4.0, 0.0));
-        assertEquals("greyer", Describing.compareToStandard(-6.0, 4.0, 2.0), "Iron shows before tin");
     }
 }

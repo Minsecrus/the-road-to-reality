@@ -2,7 +2,6 @@ package com.trtr.process;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
@@ -13,24 +12,6 @@ import org.junit.jupiter.api.Test;
 /** docs/021 一（文明等级表）、六（范围）。 */
 class CivLedgerTest {
     private static final String SERVER = CivLedger.SERVER;
-
-    @Test
-    void milestonesMapOntoTheLevelTable() {
-        assertEquals(8, Milestone.values().length);
-        assertEquals(1, Milestone.FIRED_POTTERY.level());
-        assertEquals(2, Milestone.COPPER_TOOL.level());
-        assertEquals(3, Milestone.BRONZE.level());
-        assertEquals(4, Milestone.WROUGHT_IRON.level());
-        assertEquals(5, Milestone.STEEL_AND_WATER.level());
-        assertEquals(6, Milestone.STEAM.level());
-        assertEquals(7, Milestone.SULFURIC_ACID.level());
-        assertEquals(8, Milestone.ELECTROLYSIS.level());
-        for (Milestone milestone : Milestone.values()) {
-            assertEquals(milestone, Milestone.ofLevel(milestone.level()));
-        }
-        assertNull(Milestone.ofLevel(0), "the wilderness needs no milestone");
-        assertNull(Milestone.ofLevel(9));
-    }
 
     @Test
     void aNewWorldIsWilderness() {

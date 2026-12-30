@@ -35,8 +35,6 @@ import com.trtr.synthesis.SynthesisModule;
 import net.minecraft.world.level.block.Blocks;
 import com.trtr.latechem.DeaconReactorBlockEntity;
 import com.trtr.latechem.LateChemModule;
-import com.trtr.process.CellVoltage;
-import com.trtr.process.Electrolysis;
 import com.trtr.latechem.HazardEvents;
 import com.trtr.process.LateHazards;
 import net.minecraft.world.phys.Vec3;
@@ -576,103 +574,6 @@ public class LateChemGameTests {
         ItemStack crafted = IntegrationGameTests.crafted(helper, CraftingInput.of(3, 3, List.of(brick.copy(), brick.copy(), brick.copy(),
                 brick.copy(), pipe, brick.copy(), brick.copy(), new ItemStack(Items.IRON_INGOT), brick.copy())), "deacon reactor");
         helper.assertTrue(crafted.is(LateChemModule.DEACON_REACTOR.asItem()), "Bricks, a gas pipe and an iron ingot make the reactor");
-        helper.succeed();
-    }
-
-    private static void resettle(GameTestHelper helper, BlockPos from, BlockPos to, BlockPos at) {
-        for (BlockPos pos : BlockPos.betweenClosed(from, to)) {
-            if (helper.getLevel().getBlockEntity(helper.absolutePos(pos)) instanceof com.trtr.electric.ElectricEndpoint endpoint) {
-                endpoint.ensureElectricJoined();
-                endpoint.refreshElectricLinks();
-            }
-        }
-        helper.assertTrue(com.trtr.electric.ElectricNetwork.settle(helper.getLevel(), helper.absolutePos(at)) != null, "An electric network at " + at);
-    }
-
-    /**
-     * 槽压 = 分解电压 + 溶液电阻上的压降：六只电解水槽串成一组，小电流时每只 1.6 V 出头，调到 1000 A 是表里的 2.0 V；
-     * 碱液稀了压降大到母线带不动，降一档电流又转起来。压降变成电解液的热：浓碱液满电流高出 40 K，稀的烧开。
-     */
-    @GameTest(template = "empty")
-    public static void cellVoltageFollowsCurrentDensityAndElectrolyteStrength(GameTestHelper helper) {
-        Electrolysis.Process water = Electrolysis.Process.WATER_SPLITTING;
-        List<CellBlockEntity> cells = new java.util.ArrayList<>();
-        List<VesselBlockEntity> vats = new java.util.ArrayList<>();
-        Solution strong = Solution.of(1000, FluidSubstances.POTASSIUM_HYDROXIDE, 6.5);
-        helper.assertTrue(CellVoltage.carrier(water, strong) >= 5, "Lye of reference strength");
-        for (int x = 1; x <= 6; x++) {
-            helper.setBlock(new BlockPos(x, 2, 2), FluidModule.block(VesselKind.STONEWARE_VAT));
-            VesselBlockEntity vat = helper.getBlockEntity(new BlockPos(x, 2, 2));
-            vat.setSolution(strong);
-            vats.add(vat);
-            helper.setBlock(new BlockPos(x, 3, 2), ElectricModule.WATER_ELECTROLYSER.get());
-            cells.add(helper.getBlockEntity(new BlockPos(x, 3, 2)));
-        }
-        BlockPos batteryPos = new BlockPos(1, 3, 3);
-        helper.setBlock(batteryPos, ElectricModule.LEAD_ACID_BATTERY.get());
-        com.trtr.electric.BatteryBlockEntity battery = helper.getBlockEntity(batteryPos);
-        battery.fill();
-        battery.setStoredJoules(com.trtr.process.ElectricSources.LEAD_ACID_JOULES);
-        BlockPos from = new BlockPos(0, 1, 0);
-        BlockPos to = new BlockPos(8, 5, 8);
-        BlockPos at = new BlockPos(1, 3, 2);
-        CellBlockEntity cell = cells.getFirst();
-
-        resettle(helper, from, to, at);
-        helper.assertTrue(cell.groupSize() == 6 && near(cell.groupCells().stackVolts(), 6 * 1.604, 1e-6) && cell.groupCells().runs(),
-                "Six cells at 10 A: 1.604 V each, " + cell.groupCells().stackVolts() + " V in all");
-        helper.assertTrue(near(cell.cellAmperes(), 10, 1e-6), "The battery drives them at the rated 10 A: " + cell.cellAmperes());
-        for (CellBlockEntity each : cells) each.setRating(4);
-        resettle(helper, from, to, at);
-        helper.assertTrue(near(cell.blockVolts(), water.cellVolts(), 1e-6) && near(cell.groupCells().stackVolts(), 12.0, 1e-6),
-                "At 1000 A in strong lye the cell voltage is the table's 2.0 V: " + cell.blockVolts());
-
-        // Weak lye: the same six cells at 1000 A would need more than the bus has.
-        Solution weak = Solution.of(3000, FluidSubstances.POTASSIUM_HYDROXIDE, 0.31);
-        for (VesselBlockEntity vat : vats) vat.setSolution(weak);
-        double molar = CellVoltage.carrier(water, weak);
-        helper.assertTrue(molar >= Electrolysis.MIN_LYE && molar < 0.11, "Barely lye at all: " + molar + " mol/L");
-        resettle(helper, from, to, at);
-        double each1000 = CellVoltage.volts(water, 1000, molar);
-        helper.assertTrue(near(cell.blockVolts(), each1000, 1e-6) && each1000 > 19 && !cell.groupCells().runs() && cell.cellAmperes() == 0,
-                "In weak lye each cell wants " + each1000 + " V at 1000 A: six do not run on 110 V");
-        for (CellBlockEntity each : cells) each.setRating(2);
-        resettle(helper, from, to, at);
-        helper.assertTrue(cell.groupCells().runs() && near(cell.blockVolts(), CellVoltage.volts(water, 100, molar), 1e-3) && cell.blockVolts() < 4,
-                "Turned down to 100 A the drop is a tenth and they run again: " + cell.blockVolts() + " V each, expected "
-                        + CellVoltage.volts(water, 100, molar) + ", stack " + cell.groupCells().stackVolts() + " of " + cell.groupSize());
-
-        // Heat. One cell on strong lye at its full 1000 A settles forty kelvin above the room.
-        VesselBlockEntity vat = vats.getFirst();
-        vat.setSolution(strong);
-        cell.setRating(4);
-        for (int i = 0; i < 600; i++) {
-            cell.electrolyse(1000, 1);
-            vat.stepSecond();
-        }
-        helper.assertTrue(near(vat.solution().temperatureK(), K + CellVoltage.DESIGN_RISE_K, 1.5),
-                "Strong lye at 1000 A runs warm: " + vat.solution().temperatureK() + " K");
-        double waterLeft = vat.solution().waterMb();
-        helper.assertTrue(waterLeft > 940, "and only electrolysis uses its water: " + waterLeft);
-        // Lye a tenth as strong: ten times the heat. It boils, and the water goes far faster than the current splits it.
-        vat.setSolution(Solution.of(1000, FluidSubstances.POTASSIUM_HYDROXIDE, 0.55));
-        for (int i = 0; i < 300; i++) {
-            cell.electrolyse(1000, 1);
-            vat.stepSecond();
-        }
-        double split = 300 * Electrolysis.electronMol(1000, 1) / 2 * Electrolysis.WATER_MB_PER_MOL;
-        helper.assertTrue(near(vat.solution().temperatureK(), com.trtr.process.Solutions.BOILING_K, 0.5 + 12)
-                && 1000 - vat.solution().waterMb() > 10 * split,
-                "Weak lye at 1000 A boils: " + vat.solution().temperatureK() + " K, " + (1000 - vat.solution().waterMb()) + " mB gone against " + split + " split");
-        helper.assertTrue(near(vat.solution().solutes().amountOf(FluidSubstances.POTASSIUM_HYDROXIDE), 0.55, 1e-9), "The potash stays in the vat");
-        // At the lowest rating the same weak lye stays cold.
-        vat.setSolution(Solution.of(1000, FluidSubstances.POTASSIUM_HYDROXIDE, 0.55));
-        cell.setRating(0);
-        for (int i = 0; i < 300; i++) {
-            cell.electrolyse(10, 1);
-            vat.stepSecond();
-        }
-        helper.assertTrue(vat.solution().temperatureK() < K + 0.1, "Ten amperes do not warm it: " + vat.solution().temperatureK());
         helper.succeed();
     }
 

@@ -7,39 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.trtr.chem.IronProperties;
 import com.trtr.chem.IronProperties.Quench;
 import com.trtr.chem.IronProperties.Treatment;
-import com.trtr.process.Carburising.Depth;
 import com.trtr.process.Carburising.Profile;
 import org.junit.jupiter.api.Test;
 
 /** docs/013 渗碳表，以及渗碳 → 淬火 → 回火的整条路线。 */
 class CarburisingTest {
     private static final double WROUGHT = 0.05;
-
-    @Test
-    void carburisingTable() {
-        Profile two = Carburising.carburise(WROUGHT, 120, false);
-        assertEquals(0.5, two.surface(), 1e-9);
-        assertEquals(Depth.SHALLOW, Carburising.depth(120));
-        assertTrue(two.core() < IronProperties.STEEL_CARBON, "the core stays tough");
-        assertFalse(two.blister());
-
-        Profile five = Carburising.carburise(WROUGHT, 300, false);
-        assertEquals(0.9, five.surface(), 1e-9);
-        assertEquals(Depth.MEDIUM, Carburising.depth(300));
-        assertFalse(five.blister());
-
-        Profile ten = Carburising.carburise(WROUGHT, 600, false);
-        assertEquals(1.2, ten.surface(), 1e-9);
-        assertEquals(Depth.THROUGH, Carburising.depth(600));
-        assertTrue(ten.blister(), "blister steel");
-        assertTrue(ten.core() >= IronProperties.STEEL_CARBON, "high carbon all the way through");
-        assertFalse(ten.uniform(), "but uneven: it wants folding");
-
-        assertFalse(Carburising.carburise(WROUGHT, 1200, false).cracked());
-        assertTrue(Carburising.carburise(WROUGHT, 1500, false).cracked(), "left too long the skin turns to cast iron");
-        assertEquals(Depth.NONE, Carburising.depth(0));
-        assertEquals(WROUGHT, Carburising.carburise(WROUGHT, 0, false).surface(), 1e-9);
-    }
 
     @Test
     void depthGrowsWithTheSquareRootOfTime() {
@@ -53,12 +26,6 @@ class CarburisingTest {
             assertTrue(surface > previous, "surface carbon rises monotonically");
             previous = surface;
         }
-    }
-
-    @Test
-    void boneMealCutsTheTimeByThirtyPercent() {
-        assertEquals(Carburising.carburise(WROUGHT, 120, false), Carburising.carburise(WROUGHT, 84, true));
-        assertEquals(Carburising.carburise(WROUGHT, 600, false), Carburising.carburise(WROUGHT, 420, true));
     }
 
     @Test

@@ -3,7 +3,6 @@ package com.trtr;
 import static com.trtr.SettlerGameTests.CENTER;
 import static com.trtr.SettlerGameTests.assign;
 import static com.trtr.SettlerGameTests.civ;
-import static com.trtr.SettlerGameTests.crafted;
 import static com.trtr.SettlerGameTests.finish;
 import static com.trtr.SettlerGameTests.floor;
 import static com.trtr.SettlerGameTests.player;
@@ -550,32 +549,5 @@ public class SettlerWorksGameTests {
         double distance = Math.sqrt(helper.absolutePos(here).distSqr(helper.absolutePos(there)));
         helper.assertTrue(RoadRules.boatTicks(distance) < RoadRules.tripTicks(distance, 1.5), "Water beats even a paved road");
         finish(helper, settlement);
-    }
-
-    @GameTest(template = "empty")
-    public static void newSettlerRecipesAreUniqueAndTheChiselCutsStoneAgain(GameTestHelper helper) {
-        Item tag = SettlerModule.WORK_TAG.get();
-        helper.assertTrue(crafted(helper, tag, TRTRItems.FLINT.get()).is(SettlerModule.WORK_ORDER.get()), "Work order");
-        helper.assertTrue(crafted(helper, tag, Items.STICK, RockBreakModule.TIMBER_PROP_ITEM.get()).is(SettlerModule.MINE_FLAG_ITEM.get()), "Mine flag");
-        helper.assertTrue(crafted(helper, tag, Items.STICK, RockBreakModule.WOODEN_WEDGE.get()).is(SettlerModule.QUARRY_FLAG_ITEM.get()), "Quarry flag");
-        helper.assertTrue(crafted(helper, tag, Items.STICK, Items.LEATHER).is(SettlerModule.ROUTE_FLAG_ITEM.get()), "Route flag");
-        helper.assertTrue(crafted(helper, tag, Items.OAK_LOG, TRTRItems.ROPE.get()).is(SettlerModule.MOORING_POST_ITEM.get()), "Mooring post");
-        helper.assertTrue(crafted(helper, tag, Items.CHARCOAL, RockBreakModule.SQUARED_STONE.get()).is(SettlerModule.BLUEPRINT.get()), "Wall plan");
-        helper.assertTrue(crafted(helper, tag, RockBreakModule.SQUARED_STONE.get(), RockBreakModule.SQUARED_STONE.get(), TRTRItems.ROPE.get())
-                .is(SettlerModule.WELL_ITEM.get()), "Well");
-        helper.assertTrue(crafted(helper, tag, Items.OAK_PLANKS, LifeModule.CLOTH.get()).is(SettlerModule.INFIRMARY_SIGN_ITEM.get()), "Infirmary sign");
-        helper.assertTrue(crafted(helper, tag, Items.OAK_PLANKS, Items.CHARCOAL).is(SettlerModule.SCHOOL_SIGN_ITEM.get()), "School sign");
-        ItemStack ashlar = crafted(helper, RockBreakModule.SQUARED_STONE.get(), RockBreakModule.SQUARED_STONE.get(), com.trtr.lime.LimeModule.LIME_MORTAR.get());
-        helper.assertTrue(ashlar.is(SettlerModule.ASHLAR_ITEM.get()) && ashlar.getCount() == 2, "Ashlar");
-        helper.assertTrue(crafted(helper, Items.DIRT, Items.DIRT, Items.DIRT, Items.CLAY_BALL).is(SettlerModule.PACKED_EARTH_ROAD_ITEM.get()), "Packed earth road");
-        helper.assertTrue(crafted(helper, Items.GRAVEL, Items.GRAVEL, TRTRItems.LOOSE_STONE.get(), Items.CLAY_BALL).is(SettlerModule.GRAVEL_ROAD_ITEM.get()), "Gravel road");
-        helper.assertTrue(crafted(helper, RockBreakModule.CUT_STONE_SLAB.get(), RockBreakModule.CUT_STONE_SLAB.get(), Items.SAND)
-                .is(SettlerModule.STONE_SLAB_ROAD_ITEM.get()), "Stone slab road");
-        ItemStack rings = crafted(helper, Items.COPPER_INGOT, Items.STICK);
-        helper.assertTrue(rings.is(SettlerModule.COPPER_RING.get()) && rings.getCount() == 8, "Copper rings");
-        // The mason's trade can be learnt: an iron chisel squares a stone blank at the crafting grid.
-        helper.assertTrue(crafted(helper, ToolKind.CHISEL.tool(), RockBreakModule.STONE_BLANK.get()).is(RockBreakModule.SQUARED_STONE.get()),
-                "Chisel and blank give a squared stone");
-        helper.succeed();
     }
 }

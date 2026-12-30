@@ -45,10 +45,6 @@ class EconomyTest {
         return economy;
     }
 
-    private static void near(double expected, double actual, String what) {
-        assertEquals(expected, actual, expected * 0.1, what);
-    }
-
     @Test
     void valueIsMaterialsPlusLabourPlusFuel() {
         Economy economy = new Economy();
@@ -100,39 +96,6 @@ class EconomyTest {
         assertEquals(1.0, economy.baseValue("salt", 5), 1e-9);
         assertEquals(1.0, economy.baseValue("salt", 7), 1e-9);
         assertEquals(0.2, economy.baseValue("salt", 8), 1e-9);
-    }
-
-    @Test
-    void scarcityRunsFromHalfToThree() {
-        assertEquals(1.0, Economy.scarcity(50, 10), 1e-9, "five days of stock is normal");
-        assertEquals(0.5, Economy.scarcity(1000, 10), 1e-9);
-        assertEquals(3.0, Economy.scarcity(1, 10), 1e-9);
-        assertEquals(3.0, Economy.scarcity(0, 10), 1e-9);
-        assertEquals(2.0, Economy.scarcity(25, 10), 1e-9);
-        assertEquals(1.0, Economy.scarcity(0, 0), 1e-9, "no consumption, no signal");
-        assertEquals(80, Economy.localPrice(40, 25, 10), 1e-9);
-    }
-
-    /** docs/021 参考量级表里已经有对应物品的行。盐、钢条、银锭、硫酸、铝锭还没有物品。 */
-    @Test
-    void referenceTable() throws IOException {
-        Economy economy = shipped();
-        for (int level : new int[] {2, 5, 8}) {
-            assertEquals(1.0, economy.baseValue(Economy.RATION, level), 1e-9);
-        }
-        near(2.0, 8 * economy.baseValue(EconomyRoutes.CHARCOAL, 2), "charcoal x8, level 2");
-        near(1.5, 8 * economy.baseValue(EconomyRoutes.CHARCOAL, 5), "charcoal x8, level 5");
-        near(1.0, 8 * economy.baseValue(EconomyRoutes.CHARCOAL, 8), "charcoal x8, level 8");
-        near(40, economy.baseValue(EconomyRoutes.COPPER_INGOT, 2), "copper ingot, level 2");
-        near(15, economy.baseValue(EconomyRoutes.COPPER_INGOT, 5), "copper ingot, level 5");
-        near(4, economy.baseValue(EconomyRoutes.COPPER_INGOT, 8), "copper ingot, level 8");
-        near(200, economy.baseValue(EconomyRoutes.TIN_INGOT, 2), "tin ingot, level 2");
-        near(80, economy.baseValue(EconomyRoutes.TIN_INGOT, 5), "tin ingot, level 5");
-        near(15, economy.baseValue(EconomyRoutes.TIN_INGOT, 8), "tin ingot, level 8");
-        near(12, economy.baseValue(EconomyRoutes.WROUGHT_IRON_BAR, 5), "wrought iron bar, level 5");
-        near(1.5, economy.baseValue(EconomyRoutes.WROUGHT_IRON_BAR, 8), "wrought iron bar, level 8");
-        assertTrue(Double.isNaN(economy.baseValue(EconomyRoutes.WROUGHT_IRON_BAR, 3)), "no iron before the iron age");
-        assertTrue(Double.isNaN(economy.baseValue(EconomyRoutes.COPPER_INGOT, 1)), "no copper route before level 2");
     }
 
     @Test

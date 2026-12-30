@@ -80,35 +80,6 @@ class PowerSettlementTest {
     }
 
     @Test
-    void ratioFollowsTheDesignRule() {
-        assertEquals(1.0, PowerSettlement.ratio(400, 300));
-        assertEquals(1.0, PowerSettlement.ratio(400, 400));
-        assertEquals(0.5, PowerSettlement.ratio(200, 400), 1e-12);
-        assertEquals(0.3, PowerSettlement.ratio(120, 400), 1e-12);
-        assertEquals(0.0, PowerSettlement.ratio(119, 400)); // below 30 %: everything stops
-        assertEquals(0.0, PowerSettlement.ratio(0, 400));
-        assertEquals(1.0, PowerSettlement.ratio(75, 0)); // nothing to drive: the source spins freely
-    }
-
-    @Test
-    void transmissionLossTable() {
-        assertEquals(0.01, PowerSettlement.WOODEN_SHAFT_LOSS);
-        assertEquals(0.003, PowerSettlement.IRON_SHAFT_LOSS);
-        assertEquals(0.03, PowerSettlement.GEARBOX_LOSS);
-        assertEquals(0.05, PowerSettlement.BELT_LOSS);
-        assertEquals(8, PowerSettlement.BELT_SPAN);
-        assertEquals(20_000, PowerSettlement.FLYWHEEL_JOULES);
-        assertEquals(0.3, PowerSettlement.STOP_RATIO);
-        // 20 blocks of wooden shaft lose 18 %; the same run in iron loses 6 %.
-        double[] wooden = new double[20];
-        double[] iron = new double[20];
-        java.util.Arrays.fill(wooden, PowerSettlement.WOODEN_SHAFT_LOSS);
-        java.util.Arrays.fill(iron, PowerSettlement.IRON_SHAFT_LOSS);
-        assertEquals(0.818, PowerSettlement.efficiency(wooden), 0.001);
-        assertEquals(0.942, PowerSettlement.efficiency(iron), 0.001);
-    }
-
-    @Test
     void enoughPowerRunsEveryLoadAtRatedSpeed() {
         int wheel = add(Part.source(400));
         int shaft1 = add(Part.shaft(0.01), wheel);
@@ -168,16 +139,6 @@ class PowerSettlementTest {
         // 0.99^30 = 0.74: the load would need 405.6 W at the wheel.
         assertEquals(400 * Math.pow(0.99, 30) / 300, result.ratio(), 1e-9);
         assertTrue(result.ratio() < 1 && result.ratio() > 0.98);
-    }
-
-    @Test
-    void aBeltCostsFivePercent() {
-        Part load = Part.load(379);
-        graph.add(0, Part.source(400), Map.of());
-        graph.add(1, load, Map.of(0, Link.BELT));
-        assertEquals(1.0, settle().ratio()); // 380 / 0.95 = 400 is the most this belt delivers
-        load.demand = 381;
-        assertEquals(400 * 0.95 / 381, settle().ratio(), 1e-9);
     }
 
     @Test

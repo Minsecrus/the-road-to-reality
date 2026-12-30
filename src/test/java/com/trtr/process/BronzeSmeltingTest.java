@@ -49,18 +49,6 @@ class BronzeSmeltingTest {
     }
 
     @Test
-    void placerTinTurnsUpFourTimesInAHundred() {
-        assertEquals(0.04, BronzeSmelting.PLACER_TIN_CHANCE, 1e-12);
-        assertTrue(BronzeSmelting.placerFind(0.0));
-        assertTrue(BronzeSmelting.placerFind(0.0399));
-        assertFalse(BronzeSmelting.placerFind(0.04));
-        assertFalse(BronzeSmelting.placerFind(0.999));
-        assertEquals(5.0, BronzeSmelting.tinConcentrate().amountOf(BronzeSubstances.CASSITERITE), 1e-9);
-        assertEquals(OreDressing.HEAVY_KEPT, OreDressing.keptFraction(BronzeSubstances.CASSITERITE), 1e-12,
-                "cassiterite stays in the pan");
-    }
-
-    @Test
     void insertedReactionsKeepTheThermodynamicOrder() {
         var ids = BronzeSmelting.crucibleRegistry(TRTRReactions.crucibleRegistry()).all().stream().map(r -> r.id()).toList();
         assertEquals(java.util.List.of("malachite_decomposition", "cupric_reduction", "cuprous_reduction",

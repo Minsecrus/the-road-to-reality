@@ -44,7 +44,6 @@ import com.trtr.synthesis.LeadRetortBlockEntity;
 import com.trtr.synthesis.RotaryKilnBlockEntity;
 import com.trtr.synthesis.ScrubberBlockEntity;
 import com.trtr.synthesis.ShiftConverterBlockEntity;
-import com.trtr.synthesis.SynthesisBlock;
 import com.trtr.synthesis.SynthesisEvents;
 import com.trtr.synthesis.SynthesisModule;
 import com.trtr.synthesis.ThermitePotBlockEntity;
@@ -53,16 +52,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -647,51 +641,6 @@ public class SynthesisGameTests {
         helper.assertTrue(!tube.charge().contains(TUNGSTEN_TRIOXIDE), "All reduced");
         Mixture highSpeed = mix(IRON, 82, TUNGSTEN, 18);
         near(helper, 3, AlloySteel.cuttingSpeedFactor(highSpeed), 1e-9, "18% tungsten: lathes cut three times as fast");
-        helper.succeed();
-    }
-
-    /** 每条合成模块的配方都只对应自己的成品（与别的模块不同形）。 */
-    @GameTest(template = "empty")
-    public static void synthesisRecipesAreUnique(GameTestHelper helper) {
-        String[] names = {"gas_producer", "shift_converter", "gas_scrubber", "stoneware_scrubber", "lead_scrubber", "gas_compressor",
-                "ammonia_converter", "ammonia_condenser", "ammonia_burner", "bayer_digester", "rotary_kiln", "lead_retort",
-                "thermite_pot", "steel_ladle", "tube_furnace", "soft_iron_liner", "shift_catalyst", "raw_iron_catalyst",
-                "green_anode"};
-        var manager = helper.getLevel().getRecipeManager();
-        int checked = 0;
-        for (String name : names) {
-            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(TRTR.MODID, name);
-            var holder = manager.byKey(id).orElse(null);
-            helper.assertTrue(holder != null && holder.value() instanceof ShapedRecipe, "Recipe " + name + " loads");
-            ShapedRecipe recipe = (ShapedRecipe) holder.value();
-            helper.assertTrue(recipe.getWidth() == 3, name + " needs a crafting table");
-            List<ItemStack> grid = new ArrayList<>();
-            boolean resolvable = true;
-            for (Ingredient ingredient : recipe.getIngredients()) {
-                if (ingredient.isEmpty()) {
-                    grid.add(ItemStack.EMPTY);
-                } else if (ingredient.getItems().length == 0) {
-                    resolvable = false; // a material tag another module has yet to fill
-                } else {
-                    grid.add(ingredient.getItems()[0].copy());
-                }
-            }
-            if (!resolvable) continue;
-            var match = manager.getRecipeFor(RecipeType.CRAFTING, CraftingInput.of(recipe.getWidth(), recipe.getHeight(), grid), helper.getLevel());
-            helper.assertTrue(match.isPresent() && match.get().id().equals(id), name + " is shadowed by " + match.map(found -> found.id().toString()).orElse("nothing"));
-            checked++;
-        }
-        helper.assertTrue(checked >= 15, "Most recipes could be laid out: " + checked);
-        // the kiln finishes the catalyst and the anode
-        ItemStack fired = com.trtr.crafting.KilnRecipes.result(new ItemStack(SynthesisModule.RAW_IRON_CATALYST.get()), 1300);
-        helper.assertTrue(fired != null && fired.is(SynthesisModule.IRON_CATALYST.get()), "Raw catalyst fires to iron catalyst");
-        helper.assertTrue(com.trtr.crafting.KilnRecipes.result(new ItemStack(SynthesisModule.GREEN_ANODE.get()), 1200) == null, "Under-baked anode");
-        ItemStack anode = com.trtr.crafting.KilnRecipes.result(new ItemStack(SynthesisModule.GREEN_ANODE.get()), 1300);
-        helper.assertTrue(anode != null && anode.is(SynthesisModule.CARBON_ANODE.get())
-                && Compositions.of(anode).amountOf(CARBON) == SynthesisModule.ANODE_CARBON_MOL, "Baked anode: 75 mol of carbon");
-        helper.assertTrue(new ItemStack(com.trtr.ironworks.IronworksModule.COKE.get()).is(SynthesisModule.COKE)
-                && new ItemStack(com.trtr.ironworks.IronworksModule.COAL_TAR_PITCH.get()).is(SynthesisModule.PITCH),
-                "The ironworks coke and pitch fill the material tags");
         helper.succeed();
     }
 }

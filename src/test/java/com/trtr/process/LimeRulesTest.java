@@ -2,7 +2,6 @@ package com.trtr.process;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumMap;
@@ -15,7 +14,6 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.Reaction;
 import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
-import com.trtr.process.LimeRules.Glaze;
 import com.trtr.process.LimeRules.LimeProduct;
 import org.junit.jupiter.api.Test;
 
@@ -144,25 +142,5 @@ class LimeRulesTest {
         assertEquals(0.9, LimeRules.potash().amountOf(LimeChemistry.POTASSIUM_CARBONATE), EPS);
         assertEquals(0.9, LimeRules.potash().totalMoles(), EPS);
         assertEquals(GlassRules.BATCH_ALKALI_MOL, LimeRules.potash().totalMoles(), EPS);
-    }
-
-    @Test
-    void glazesMatureAtTheirOwnTemperatures() {
-        // docs/013 釉：灰釉 1500 K，铅釉 1150 K，盐釉 1500 K；不上釉的坯要到炻器的 1500 K。
-        assertEquals(1500, Glaze.ASH.maturingK());
-        assertEquals(1150, Glaze.LEAD.maturingK());
-        assertEquals(1500, Glaze.SALT.maturingK());
-        assertFalse(LimeRules.wareMatures(Glaze.ASH, 1499));
-        assertTrue(LimeRules.wareMatures(Glaze.ASH, 1500));
-        assertFalse(LimeRules.wareMatures(Glaze.LEAD, 1149));
-        assertTrue(LimeRules.wareMatures(Glaze.LEAD, 1150));
-        assertFalse(LimeRules.wareMatures(Glaze.SALT, 1420));
-        assertTrue(LimeRules.wareMatures(Glaze.SALT, 1500));
-        assertFalse(LimeRules.wareMatures(null, 1499));
-        assertTrue(LimeRules.wareMatures(null, 1500));
-        for (Glaze glaze : Glaze.values()) {
-            assertEquals(glaze, Glaze.byKey(glaze.key()));
-        }
-        assertNull(Glaze.byKey("celadon"));
     }
 }

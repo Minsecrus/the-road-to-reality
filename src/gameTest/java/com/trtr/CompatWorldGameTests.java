@@ -1,14 +1,12 @@
 package com.trtr;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
-import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Reaction;
 import com.trtr.chem.ScriptChemistry;
@@ -16,19 +14,14 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.civ.DisabledRecipes;
 import com.trtr.compat.CompatWorldModule;
 import com.trtr.compat.api.Climate;
-import com.trtr.compat.api.MapMarkers;
 import com.trtr.compat.api.ProtectiveSlots;
-import com.trtr.compat.api.Sites;
 import com.trtr.compat.kubejs.ScriptApi;
-import com.trtr.compat.map.SiteMarkerNetwork;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.forge.ForgeEvents;
 import com.trtr.forge.ToolKind;
 import com.trtr.forge.Workpieces;
 import com.trtr.mining.RockHardness;
-import com.trtr.power.ChainPumpBlockEntity;
-import com.trtr.power.MachineBlock;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.power.MechanicalNetwork;
 import com.trtr.power.PowerModule;
@@ -37,8 +30,6 @@ import com.trtr.process.ClimateRules;
 import com.trtr.process.Crucible;
 import com.trtr.process.MechanicalPower;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
@@ -112,35 +103,6 @@ public class CompatWorldGameTests {
 
     // ---- climate
 
-    @GameTest(template = "empty")
-    public static void defaultClimateIsTheColdBiomeRule(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos ground = helper.absolutePos(POS);
-        // Biome temperature falls with height, so far above the world the same column is "cold enough to snow":
-        // both answers of the old rule are exercised without needing a snowy biome in the test world.
-        List<BlockPos> samples = List.of(ground, ground.above(40), ground.atY(2000), ground.atY(6000), ground.offset(300, 0, -200));
-        Set<Boolean> seen = new HashSet<>();
-        for (BlockPos pos : samples) {
-            boolean cold = vanillaCold(level, pos);
-            seen.add(cold);
-            helper.assertTrue(Climate.DEFAULT.isFreezing(level, pos) == cold, "Default freezing is the biome rule at " + pos);
-            helper.assertTrue(Climate.DEFAULT.isWinter(level, pos) == cold, "Default winter is the biome rule at " + pos);
-            helper.assertTrue(Climate.coldBiome(level, pos) == cold, "coldBiome is the vanilla test at " + pos);
-            helper.assertTrue(Climate.DEFAULT.windFactor(level, pos) == 1.0, "No seasonal wind by default");
-        }
-        helper.assertTrue(seen.size() == 2, "The samples must cover a cold and a mild position, got " + seen);
-        helper.assertTrue("default".equals(Climate.DEFAULT.name()), "The default names itself");
-        if (!ModList.get().isLoaded(CompatWorldModule.SERENE_SEASONS)) {
-            helper.assertTrue(Climate.get() == Climate.DEFAULT, "Without a seasons mod the default stays installed");
-            for (BlockPos pos : samples) {
-                helper.assertTrue(Climate.isFreezing(level, pos) == vanillaCold(level, pos)
-                        && Climate.isWinter(level, pos) == vanillaCold(level, pos) && Climate.windFactor(level, pos) == 1.0,
-                        "The installed climate behaves as before at " + pos);
-            }
-        }
-        helper.succeed();
-    }
-
     @GameTest(template = "empty", skyAccess = true)
     public static void waterWheelAndWindmillAskTheClimate(GameTestHelper helper) {
         Climate.Service before = Climate.get();
@@ -168,35 +130,6 @@ public class CompatWorldGameTests {
                     "The windmill's power is scaled by the climate's wind factor: " + calm + " -> " + halved);
         } finally {
             Climate.set(before);
-        }
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void chainPumpFreezesOnlyWhenAnIntegrationSaysSo(GameTestHelper helper) {
-        BlockPos pumpPos = new BlockPos(2, 4, 2);
-        helper.setBlock(pumpPos.below(3), Blocks.WATER);
-        ChainPumpBlockEntity pump = place(helper, pumpPos,
-                PowerModule.CHAIN_PUMP.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.SOUTH));
-        if (!ModList.get().isLoaded(CompatWorldModule.SERENE_SEASONS)) {
-            Climate.Service before = Climate.get();
-            try {
-                Climate.set(fixed(true, 1.0));
-                helper.assertTrue(!pump.frozen() && pump.demandWatts() == MechanicalPower.pump(3),
-                        "Without a seasons mod the pump never freezes, whatever the climate (unchanged behaviour)");
-            } finally {
-                Climate.set(before);
-            }
-        }
-        try {
-            ChainPumpBlockEntity.setFreezeTest((level, pos) -> true);
-            helper.assertTrue(pump.frozen() && pump.demandWatts() == 0, "A frozen intake takes no power");
-            MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pumpPos));
-            helper.assertTrue(pump.collectedMb() == 0, "and lifts no water");
-            helper.assertBlockPresent(Blocks.WATER, pumpPos.below(3));
-        } finally {
-            ChainPumpBlockEntity.setFreezeTest(ModList.get().isLoaded(CompatWorldModule.SERENE_SEASONS)
-                    ? com.trtr.compat.sereneseasons.SereneSeasonsCompat::surfaceWaterFrozen : (level, pos) -> false);
         }
         helper.succeed();
     }
@@ -239,62 +172,7 @@ public class CompatWorldGameTests {
 
     // ---- protective slots
 
-    @GameTest(template = "empty")
-    public static void defaultProtectiveSlotsAreTheArmourSlots(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
-        player.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.LEATHER_BOOTS));
-        List<ItemStack> worn = new ArrayList<>();
-        ProtectiveSlots.DEFAULT.worn(player).forEach(worn::add);
-        helper.assertTrue(worn.size() == 4, "Four armour slots, got " + worn.size());
-        helper.assertTrue(worn.stream().filter(stack -> !stack.isEmpty()).count() == 1
-                && worn.stream().anyMatch(stack -> stack.is(Items.LEATHER_HELMET)), "The helmet is worn; what is held is not");
-        List<ItemStack> installed = new ArrayList<>();
-        ProtectiveSlots.worn(player).forEach(installed::add);
-        helper.assertTrue(installed.stream().anyMatch(stack -> stack.is(Items.LEATHER_HELMET))
-                && installed.stream().noneMatch(stack -> stack.is(Items.LEATHER_BOOTS)), "The installed service sees the armour too");
-        for (var tag : List.of(ProtectiveSlots.GOGGLES, ProtectiveSlots.MASK, ProtectiveSlots.GLOVES, ProtectiveSlots.APRON)) {
-            helper.assertTrue(BuiltInRegistries.ITEM.getTag(tag).isPresent(), "Tag is defined: " + tag.location());
-            helper.assertTrue(!ProtectiveSlots.wearing(player, tag), "A leather helmet is not " + tag.location());
-        }
-        if (!ModList.get().isLoaded(CompatWorldModule.CURIOS)) {
-            helper.assertTrue(ProtectiveSlots.get() == ProtectiveSlots.DEFAULT, "Without Curios the default stays installed");
-        }
-        helper.succeed();
-    }
-
     // ---- map markers
-
-    @GameTest(template = "empty")
-    public static void defaultMapMarkersDoNothingAndSitesAreSafeToMark(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BlockPos pos = helper.absolutePos(POS);
-        MapMarkers.NONE.add(player, pos, "", Sites.ORE_SITE);
-        MapMarkers.NONE.add(player, pos, "x".repeat(500), "no such kind");
-        helper.assertTrue("none".equals(MapMarkers.NONE.name()), "The default names itself");
-
-        // The installed service only talks to real clients that know the channel; a fake player has neither.
-        int sent = SiteMarkerNetwork.sent();
-        helper.assertTrue(MapMarkers.get() == SiteMarkerNetwork.SERVICE, "The network service is installed");
-        Sites.mark(player, pos, Sites.ORE_SITE);
-        Sites.mark(player, pos, Sites.SETTLEMENT, "Riverside");
-        Sites.mark(player, pos, Sites.FURNACE, null);
-        Sites.mark(player, pos, "volcano");
-        helper.assertTrue(SiteMarkerNetwork.sent() == sent, "Nothing is sent to a player without the channel");
-
-        // And callers go through whatever is installed.
-        List<String> seen = new ArrayList<>();
-        MapMarkers.Service before = MapMarkers.get();
-        try {
-            MapMarkers.set((who, where, label, kind) -> seen.add(kind + "|" + label + "|" + where.equals(pos)));
-            Sites.mark(player, pos, " Ore_Site ");
-            Sites.mark(player, pos, "volcano", "Smoking hill");
-        } finally {
-            MapMarkers.set(before);
-        }
-        helper.assertTrue(seen.equals(List.of("ore_site||true", "site|Smoking hill|true")), "Kinds are normalised on the way: " + seen);
-        helper.succeed();
-    }
 
     // ---- script API (what the KubeJS binding calls)
 

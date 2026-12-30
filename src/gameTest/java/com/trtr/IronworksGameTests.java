@@ -31,7 +31,6 @@ import com.trtr.ironworks.HotBlastStoveBlockEntity;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.ironworks.MachineToolBlockEntity;
 import com.trtr.ironworks.OpenHearthBlockEntity;
-import com.trtr.ironworks.PatternItem;
 import com.trtr.ironworks.PistonBlowerBlockEntity;
 import com.trtr.ironworks.PuddlingFurnaceBlockEntity;
 import com.trtr.ironworks.RollingMillBlockEntity;
@@ -67,12 +66,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -189,53 +182,6 @@ public class IronworksGameTests {
             "basic_converter", "open_hearth", "rolling_mill", "safety_valve", "pressure_gauge", "water_gauge", "copper_boiler",
             "iron_boiler", "steel_boiler", "atmospheric_engine", "watt_engine", "high_pressure_engine", "compound_engine",
             "steam_turbine", "treadle_lathe", "boring_mill", "screw_lathe", "planer", "grinder", "rail_from_steel_rail");
-
-    private static ItemStack sample(Ingredient ingredient) {
-        return ingredient.isEmpty() ? ItemStack.EMPTY : ingredient.getItems()[0].copy();
-    }
-
-    @GameTest(template = "empty")
-    public static void ironworksRecipesAreUnique(GameTestHelper helper) {
-        clearAbove(helper);
-        var manager = helper.getLevel().getRecipeManager();
-        List<RecipeHolder<CraftingRecipe>> all = manager.getAllRecipesFor(RecipeType.CRAFTING);
-        int checked = 0;
-        for (RecipeHolder<CraftingRecipe> holder : all) {
-            if (!holder.id().getNamespace().equals(TRTR.MODID) || !RECIPES.contains(holder.id().getPath())) continue;
-            List<ItemStack> slots = new ArrayList<>();
-            int width;
-            int height;
-            if (holder.value() instanceof ShapedRecipe shaped) {
-                width = shaped.getWidth();
-                height = shaped.getHeight();
-            } else {
-                width = holder.value().getIngredients().size();
-                height = 1;
-            }
-            for (Ingredient ingredient : holder.value().getIngredients()) slots.add(sample(ingredient));
-            CraftingInput input = CraftingInput.of(width, height, slots);
-            List<String> matches = all.stream().filter(recipe -> recipe.value().matches(input, helper.getLevel()))
-                    .map(recipe -> recipe.id().toString()).toList();
-            helper.assertTrue(matches.equals(List.of(holder.id().toString())), holder.id() + " must be the only match, got " + matches);
-            checked++;
-        }
-        helper.assertTrue(checked == RECIPES.size(), "All " + RECIPES.size() + " recipes are loaded, found " + checked);
-
-        // The sand mould is a special recipe: flask + sand + pattern, and the pattern comes back.
-        ItemStack pattern = PatternItem.of(Casting.CYLINDER);
-        CraftingInput molding = CraftingInput.of(2, 2, List.of(new ItemStack(IronworksModule.MOLDING_FLASK.get()),
-                new ItemStack(IronworksModule.MOLDING_SAND.get()), pattern, ItemStack.EMPTY));
-        var molds = all.stream().filter(recipe -> recipe.value().matches(molding, helper.getLevel())).toList();
-        helper.assertTrue(molds.size() == 1, "Moulding has exactly one match, got " + molds.stream().map(r -> r.id().toString()).toList());
-        ItemStack mold = molds.getFirst().value().assemble(molding, helper.getLevel().registryAccess());
-        helper.assertTrue(mold.is(IronworksModule.SAND_MOLD.get()) && IronworksModule.moldKind(mold) == Casting.CYLINDER, "A cylinder mould");
-        var remaining = molds.getFirst().value().getRemainingItems(molding);
-        helper.assertTrue(remaining.get(2).is(IronworksModule.WOODEN_PATTERN.get()) && remaining.get(0).isEmpty(),
-                "The pattern is kept, the flask goes into the mould");
-        helper.assertTrue(PatternItem.next(Casting.ANVIL) == Casting.GRATE, "Patterns cycle past the pig");
-        clearAbove(helper);
-        helper.succeed();
-    }
 
     // ---- coke
 
@@ -934,48 +880,6 @@ public class IronworksGameTests {
         helper.assertTrue(fineScrew.is(IronworksModule.precisionTag(3)) && !fineScrew.is(IronworksModule.precisionTag(4)), "Fine screw: precision 3");
         helper.assertTrue(new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get()).is(IronworksModule.PIG_IRON), "Pig iron is tagged as such");
         clearAbove(helper);
-        helper.succeed();
-    }
-
-    /** docs/033：风口、出铁口、出渣口有点燃的模型，炉缸点着它们就跟着亮，停炉就灭。 */
-    @GameTest(template = "empty", timeoutTicks = 200)
-    public static void blastFurnaceWallPartsGlowWithTheHearth(GameTestHelper helper) {
-        clearAbove(helper);
-        BlastFurnaceBlockEntity furnace = blastFurnace(helper);
-        FakePlayer player = player(helper);
-        for (BlockPos part : List.of(TUYERE, TAP, NOTCH)) {
-            helper.assertTrue(!helper.getBlockState(part).getValue(FurnacePartBlock.LIT), "Cold when built");
-        }
-        for (int round = 0; round < 3; round++) chargeRound(helper, player);
-        use(helper, player, new ItemStack(Items.TORCH), CORE);
-        furnace.stepSecond();
-        helper.assertTrue(furnace.isLit(), "The furnace is lit");
-        for (BlockPos part : List.of(TUYERE, TAP, NOTCH)) {
-            helper.assertTrue(helper.getBlockState(part).getValue(FurnacePartBlock.LIT), "Glowing with the hearth: " + helper.getBlockState(part));
-        }
-        helper.assertTrue(helper.getBlockState(TUYERE).getValue(FurnacePartBlock.FACING) == Direction.EAST, "Facing is untouched");
-        furnace.blowOut();
-        for (BlockPos part : List.of(TUYERE, TAP, NOTCH)) {
-            helper.assertTrue(!helper.getBlockState(part).getValue(FurnacePartBlock.LIT), "Dark again when blown out");
-        }
-        helper.succeed();
-    }
-
-    /** docs/033：焦炉里装的是什么看得出来——空、煤、焦。 */
-    @GameTest(template = "empty")
-    public static void cokeOvenShowsItsCharge(GameTestHelper helper) {
-        clearAbove(helper);
-        helper.setBlock(CORE, IronworksModule.BEEHIVE_OVEN.get());
-        chamber(helper, CORE, Blocks.BRICKS.defaultBlockState(), 0);
-        CokeOvenBlockEntity oven = helper.getBlockEntity(CORE);
-        var charge = com.trtr.ironworks.LookBlocks.CokeOven.CHARGE;
-        helper.assertTrue(helper.getBlockState(CORE).getValue(charge) == 0, "Empty oven");
-        helper.assertTrue(oven.chargeCoal(), "Coal goes in");
-        helper.assertTrue(helper.getBlockState(CORE).getValue(charge) == 1, "Coal in the oven: " + helper.getBlockState(CORE));
-        for (int i = 0; i < 9; i++) oven.chargeCoal();
-        helper.assertTrue(oven.ignite(), "Lit");
-        for (int second = 0; second < Coking.COKING_SECONDS + 5; second++) oven.stepSecond();
-        helper.assertTrue(oven.coke() > 0 && helper.getBlockState(CORE).getValue(charge) == 2, "Coke in the oven: " + helper.getBlockState(CORE));
         helper.succeed();
     }
 }

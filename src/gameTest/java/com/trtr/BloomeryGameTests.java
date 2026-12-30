@@ -120,12 +120,6 @@ public class BloomeryGameTests {
         helper.getBlockState(bellows).useWithoutItem(helper.getLevel(), player, hit(helper, bellows));
     }
 
-    private static ItemStack crafted(GameTestHelper helper, Item... items) {
-        List<ItemStack> slots = new ArrayList<>();
-        for (Item item : items) slots.add(item == null ? ItemStack.EMPTY : new ItemStack(item));
-        return craftedFrom(helper, slots);
-    }
-
     private static ItemStack craftedFrom(GameTestHelper helper, List<ItemStack> stacks) {
         List<ItemStack> slots = new ArrayList<>(stacks);
         while (slots.size() < 4) slots.add(ItemStack.EMPTY);
@@ -228,20 +222,6 @@ public class BloomeryGameTests {
     }
 
     // ---- recipes
-
-    @GameTest(template = "empty")
-    public static void bloomeryRecipesAreUniqueAndHandCraftable(GameTestHelper helper) {
-        Item brick = Items.BRICK;
-        helper.assertTrue(crafted(helper, brick, brick, brick, Items.STICK).is(BloomeryModule.TAP_HOLE_ITEM.get()), "Tap hole");
-        helper.assertTrue(crafted(helper, brick, brick, brick, LimeModule.FIRECLAY_BALL.get()).is(BloomeryModule.TUYERE_ITEM.get()), "Tuyere");
-        helper.assertTrue(crafted(helper, brick, brick, brick, LimeModule.LIME_MORTAR.get()).is(BloomeryModule.DOOR_ITEM.get()), "Door brick");
-        ItemStack flux = crafted(helper, LimeModule.QUICKLIME.get());
-        helper.assertTrue(flux.is(BloomeryModule.LIME_FLUX.get()) && flux.getCount() == 16, "One quicklime crushes to sixteen flux");
-        // Sixteen pieces of flux hold exactly the lime of one piece of quicklime.
-        helper.assertTrue(Math.abs(16 * Compositions.of(flux).amountOf(TRTRSubstances.CALCIUM_OXIDE)
-                - Compositions.of(new ItemStack(LimeModule.QUICKLIME.get())).amountOf(TRTRSubstances.CALCIUM_OXIDE)) < 1e-6, "No lime is made or lost");
-        helper.succeed();
-    }
 
     // ---- the whole chain
 

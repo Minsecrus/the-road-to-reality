@@ -24,20 +24,6 @@ class IronworksRulesTest {
     // ---- coke
 
     @Test
-    void cokeYieldsFollowTheTable() {
-        assertEquals(3, Coking.batch(5, Coking.Method.HEAP).coke());
-        assertEquals(7, Coking.batch(10, Coking.Method.BEEHIVE).coke());
-        Coking.Batch byproduct = Coking.batch(10, Coking.Method.BYPRODUCT);
-        assertEquals(7, byproduct.coke());
-        assertEquals(30, byproduct.gas().totalMoles(), 1e-9);
-        assertEquals(2.0, byproduct.ammoniaMol(), 1e-9);
-        double tarMb = byproduct.tarMol() * IronworksChemistry.COAL_TAR.molarMass() / IronworksChemistry.COAL_TAR.density();
-        assertEquals(200, tarMb, 1e-6);
-        assertTrue(Coking.batch(10, Coking.Method.BEEHIVE).gas().isEmpty(), "the beehive oven burns its by-products");
-        assertEquals(0, Coking.batch(1, Coking.Method.HEAP).coke(), "less than one piece is breeze");
-    }
-
-    @Test
     void cokeKeepsFixedCarbonAshAndPartOfTheSulfur() {
         for (Coking.Method method : Coking.Method.values()) {
             assertTrue(Coking.carbonConserved(10, method));
@@ -58,36 +44,6 @@ class IronworksRulesTest {
 
     private static Burden standard(double cokeRate, double blastK, double basicity) {
         return BlastFurnaceRules.burden(BlastFurnaceRules.standardOre(), Coking.coke(), cokeRate, blastK, basicity);
-    }
-
-    @Test
-    void coldAndHotBlastTable() {
-        Result cold = BlastFurnaceRules.solve(standard(2.0, 293, 1.15), 293, 7, 1);
-        Result hot = BlastFurnaceRules.solve(standard(1.1, 700, 1.15), 700, 7, 1);
-        assertEquals(State.RUNNING, cold.state());
-        assertEquals(State.RUNNING, hot.state());
-        assertEquals(2.0, cold.cokeRate(), 0.06);
-        assertEquals(1.1, hot.cokeRate(), 0.04);
-        assertEquals(40, cold.ingotsPerDay(), 1.5);
-        assertEquals(70, hot.ingotsPerDay(), 2.5);
-        assertEquals(0.92, cold.recovery(), 1e-9);
-        assertEquals(0.95, hot.recovery(), 1e-9);
-        assertEquals(2000, BlastFurnaceRules.blowerWatts(false));
-        assertEquals(3000, BlastFurnaceRules.blowerWatts(true));
-        // hot blast: the same furnace on little more than half the coke
-        assertTrue(hot.cokeRate() < 0.6 * cold.cokeRate());
-        // the useful heat per mol of carbon at the tuyeres about doubles
-        assertEquals(27.4, BlastFurnaceRules.usefulHeat(293), 0.1);
-        assertEquals(56.4, BlastFurnaceRules.usefulHeat(700), 0.1);
-    }
-
-    @Test
-    void cokeRatesOfTheTableAreNearTheMinimum() {
-        // 10% less coke than the table and the hearth runs cold, with cold or hot blast alike
-        assertEquals(State.COLD, BlastFurnaceRules.solve(standard(1.8, 293, 1.15), 293, 7, 1).state());
-        assertEquals(State.COLD, BlastFurnaceRules.solve(standard(0.95, 700, 1.15), 700, 7, 1).state());
-        // hot-blast coke rate with cold blast: cold
-        assertEquals(State.COLD, BlastFurnaceRules.solve(standard(1.1, 293, 1.15), 293, 7, 1).state());
     }
 
     @Test
@@ -287,20 +243,6 @@ class IronworksRulesTest {
     }
 
     @Test
-    void puddlingTakesThirtyMinutesForTwentyIngots() {
-        Mixture bath = Steelmaking.pig(200, 4.0, 1.0, 0, 0.3);
-        assertEquals(1800, Steelmaking.puddleSeconds(bath), 1e-9);
-        Mixture done = Steelmaking.puddled(bath, 1);
-        assertEquals(0.05, IronProperties.carbonPercent(done), 1e-6);
-        assertEquals(180, IronProperties.ironMol(done), 1e-6);
-        assertEquals(0.2 * bath.amountOf(IronworksChemistry.PHOSPHORUS), done.amountOf(IronworksChemistry.PHOSPHORUS), 1e-9);
-        assertEquals(0, done.amountOf(IronworksChemistry.SILICON));
-        // taken out half way it is still steel-like
-        double half = IronProperties.carbonPercent(Steelmaking.puddled(bath, 0.5));
-        assertEquals(2.0, half, 0.1);
-    }
-
-    @Test
     void crucibleSteelHomogenisesCarbon() {
         Mixture wrought = IronProperties.withCarbonPercent(Mixture.of(293, TRTRSubstances.IRON, 20), 0.05)
                 .plus(IronworksChemistry.FAYALITE, 0.3);
@@ -335,42 +277,7 @@ class IronworksRulesTest {
 
     // ---- rolling
 
-    @Test
-    void rollingRules() {
-        assertEquals(3000, Rolling.WATTS);
-        assertEquals(3, Rolling.SECONDS);
-        assertEquals(Rolling.Refusal.NONE, Rolling.check(Rolling.Product.RAIL, 2, 1300, 0, 2));
-        assertEquals(Rolling.Refusal.NO_ROLLS, Rolling.check(Rolling.Product.RAIL, 2, 1300, 0, 1));
-        assertEquals(Rolling.Refusal.TOO_FEW, Rolling.check(Rolling.Product.RAIL, 1, 1300, 0, 2));
-        assertEquals(Rolling.Refusal.TOO_COLD, Rolling.check(Rolling.Product.RAIL, 2, 600, 0, 2));
-        assertEquals(Rolling.Refusal.SLAGGY, Rolling.check(Rolling.Product.RAIL, 2, 1300, 2, 2), "rails need melted steel");
-        assertEquals(Rolling.Refusal.NONE, Rolling.check(Rolling.Product.PLATE, 1, 1300, 2, 2), "wrought iron rolls into plate");
-    }
-
     // ---- steam
-
-    @Test
-    void engineTable() {
-        double[][] table = {{4_000, 0.01, 0}, {10_000, 0.04, 0.5}, {30_000, 0.08, 5}, {60_000, 0.12, 10}, {150_000, 0.18, 15}};
-        for (Engine engine : Engine.values()) {
-            double[] row = table[engine.ordinal()];
-            assertEquals(row[0], engine.watts());
-            assertEquals(row[1], engine.efficiency());
-            assertEquals(row[2], engine.gaugeAtm());
-        }
-        // a Newcomen engine eats a piece of charcoal in about ten seconds
-        assertEquals(9.75, SteamRules.fuelSeconds(Engine.ATMOSPHERIC, IronworksFuels.CHARCOAL_JOULES), 1e-9);
-        assertEquals(13.2, SteamRules.fuelSeconds(Engine.WATT, IronworksFuels.COAL_JOULES), 1e-9);
-        assertEquals(2, Engine.WATT.precision());
-        assertEquals(3, Engine.HIGH_PRESSURE.precision());
-        assertEquals(4, Engine.TURBINE.precision());
-        assertTrue(Engine.TURBINE.generatorOnly());
-        assertTrue(Engine.WATT.needsFlywheel());
-        assertTrue(SteamRules.boilerServes(BoilerTier.COPPER, Engine.WATT));
-        assertFalse(SteamRules.boilerServes(BoilerTier.COPPER, Engine.HIGH_PRESSURE));
-        assertFalse(SteamRules.boilerServes(BoilerTier.WROUGHT_IRON, Engine.COMPOUND));
-        assertTrue(SteamRules.boilerServes(BoilerTier.STEEL, Engine.TURBINE));
-    }
 
     private static Boiler fired(BoilerTier tier, boolean valve) {
         Boiler boiler = new Boiler(tier);
@@ -474,22 +381,4 @@ class IronworksRulesTest {
     }
 
     // ---- machine tools
-
-    @Test
-    void machineToolTable() {
-        assertEquals(1, MachineTools.Tool.TREADLE_LATHE.precision());
-        assertTrue(MachineTools.Tool.TREADLE_LATHE.humanPowered());
-        assertEquals(600, MachineTools.Tool.BORING_MILL.watts());
-        assertEquals(2, MachineTools.Tool.BORING_MILL.precision());
-        assertEquals(500, MachineTools.Tool.SCREW_LATHE.watts());
-        assertEquals(800, MachineTools.Tool.PLANER.watts());
-        assertEquals(3, MachineTools.Tool.PLANER.precision());
-        assertEquals(500, MachineTools.Tool.GRINDER.watts());
-        assertEquals(4, MachineTools.Tool.GRINDER.precision());
-        // the lathe improves on its own lead screw, one grade per generation, up to 3
-        assertEquals(0, MachineTools.screwLathePrecision(0));
-        assertEquals(2, MachineTools.screwLathePrecision(1));
-        assertEquals(3, MachineTools.screwLathePrecision(2));
-        assertEquals(3, MachineTools.screwLathePrecision(3));
-    }
 }

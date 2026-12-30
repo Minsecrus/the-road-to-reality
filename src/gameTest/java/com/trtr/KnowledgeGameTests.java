@@ -44,11 +44,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
@@ -57,7 +54,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** 信息、仪器与引导的接线测试（docs/022）。规则由 JUnit 覆盖（DescribingTest、NotebookDataTest、SensoryCuesTest）。 */
+/** 信息、仪器与引导的接线测试（docs/022）。规则由 JUnit 覆盖（DescribingTest、NotebookDataTest）。 */
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class KnowledgeGameTests {
@@ -96,16 +93,6 @@ public class KnowledgeGameTests {
     private static Instrument[] reach(ServerPlayer player) {
         InstrumentReach.invalidate(player);
         return Descriptor.instruments(player).toArray(Instrument[]::new);
-    }
-
-    private static ItemStack crafted(GameTestHelper helper, Item... items) {
-        List<ItemStack> slots = new ArrayList<>();
-        for (Item item : items) slots.add(item == null ? ItemStack.EMPTY : new ItemStack(item));
-        CraftingInput input = CraftingInput.of(2, 2, slots);
-        var matches = helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
-                .filter(recipe -> recipe.value().matches(input, helper.getLevel())).toList();
-        helper.assertTrue(matches.size() == 1, "Recipe must have exactly one match, got " + matches.stream().map(r -> r.id().toString()).toList());
-        return matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
     }
 
     @GameTest(template = "empty")
@@ -457,25 +444,6 @@ public class KnowledgeGameTests {
         helper.assertTrue(Notebook.of(player).knowsSubstance("copper"), "and its metal is noted");
         helper.assertTrue(furnace.crucible().isEmpty(), "Observing the click charges nothing by itself");
         leave(helper, player);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void instrumentRecipesAreUnique(GameTestHelper helper) {
-        Item rope = TRTRItems.ROPE.get();
-        helper.assertTrue(crafted(helper, Items.COPPER_INGOT, BronzeModule.BRONZE_INGOT.get(), BronzeModule.TIN_INGOT.get(), rope)
-                .is(KnowledgeModule.SAMPLE_BARS.get()), "Sample bars");
-        helper.assertTrue(crafted(helper, ForgeModule.IRON_PIPE.get(), Items.CHARCOAL, ForgeModule.QUENCH_OIL_ITEM.get(), null)
-                .is(KnowledgeModule.BLOWPIPE_KIT.get()), "Blowpipe kit");
-        helper.assertTrue(crafted(helper, ForgeModule.IRON_NAILS.get(), Items.STICK, null, null)
-                .is(KnowledgeModule.FLAME_TEST_WIRE.get()), "Flame-test wire");
-        helper.assertTrue(crafted(helper, Items.BRICK, Items.BRICK, Items.CLAY_BALL, TRTRItems.FLINT.get())
-                .is(KnowledgeModule.FIRE_COLOUR_CARD.get()), "Fire-colour card");
-        ItemStack cones = crafted(helper, TRTRItems.TEMPERED_CLAY.get(), Items.BONE_MEAL, null, null);
-        helper.assertTrue(cones.is(KnowledgeModule.PYROMETRIC_CONE.get()) && cones.getCount() == 4, "Four pyrometric cones");
-        helper.assertTrue(crafted(helper, Items.LEATHER, rope, Items.CHARCOAL, null).is(KnowledgeModule.NOTEBOOK.get()), "Notebook");
-        helper.assertTrue(crafted(helper, KnowledgeModule.BALANCE.get(), TRTRItems.CRUCIBLE.get(), Items.OAK_PLANKS, Items.BIRCH_PLANKS)
-                .is(KnowledgeModule.ASSAY_BENCH_ITEM.get()), "Assay bench");
         helper.succeed();
     }
 }

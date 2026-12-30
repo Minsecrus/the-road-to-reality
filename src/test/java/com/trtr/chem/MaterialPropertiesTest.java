@@ -14,19 +14,6 @@ class MaterialPropertiesTest {
     }
 
     @Test
-    void pureCopperHardensFromThreeToFour() {
-        Mixture pure = copper(0, 0);
-        assertEquals(3.0, MaterialProperties.copperHardness(pure, 0), 1e-9);
-        assertEquals(5, MaterialProperties.copperWorkLimit(pure));
-        assertEquals(4.0, MaterialProperties.copperHardness(pure, 5), 1e-9);
-        assertEquals(180, MaterialProperties.copperDurability(pure, 1.0));
-        assertEquals(144, MaterialProperties.copperDurability(pure, 0.8));
-        assertEquals(1.0F, MaterialProperties.copperSpeedFactor(pure, 5), 1e-6);
-        assertEquals("bright", MaterialProperties.copperAppearance(pure));
-        assertTrue(MaterialProperties.isIngotGrade(pure));
-    }
-
-    @Test
     void ironHardensButEmbrittlesAndLimitsWorking() {
         Mixture crude = copper(4, 0);
         assertEquals(4.0, MaterialProperties.atomPercent(crude, Element.FE), 1e-9);

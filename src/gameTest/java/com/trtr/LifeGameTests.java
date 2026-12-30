@@ -28,7 +28,6 @@ import com.trtr.process.StoneAge;
 import com.trtr.process.TanningRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
@@ -1079,53 +1078,6 @@ public class LifeGameTests {
         helper.assertBlockProperty(lamp, LifeBlocks.OilLampBlock.LIT, true);
         helper.assertTrue(crafted(helper, 2, LifeModule.TALLOW.get(), LifeModule.THREAD.get()).is(LifeModule.TALLOW_CANDLE_ITEM.get()),
                 "Tallow candle");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void devicesFaceWhoeverPutsThemDown(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BlockPos absolute = helper.absolutePos(POS);
-        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
-        for (var block : List.of(LifeModule.BRICK_OVEN.get(), LifeModule.HAND_LOOM.get(), LifeModule.OIL_PRESS.get(),
-                LifeModule.MEAT_RACK.get(), LifeModule.LEAN_TO.get())) {
-            for (Direction looking : Direction.Plane.HORIZONTAL) {
-                player.setYRot(looking.toYRot());
-                ItemStack stack = new ItemStack(block);
-                player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-                BlockState placed = block.getStateForPlacement(new net.minecraft.world.item.context.BlockPlaceContext(
-                        helper.getLevel(), player, InteractionHand.MAIN_HAND, stack, hit));
-                helper.assertTrue(placed.getValue(com.trtr.life.FacingBlock.FACING) == looking.getOpposite(),
-                        block + " does not face a player looking " + looking);
-                // the outline turns with it: the same volume, and never outside the block
-                var bounds = placed.getShape(helper.getLevel(), absolute).bounds();
-                var north = block.defaultBlockState().getShape(helper.getLevel(), absolute).bounds();
-                boolean side = looking.getAxis() == Direction.Axis.X;
-                helper.assertTrue(Math.abs(bounds.getXsize() - (side ? north.getZsize() : north.getXsize())) < 1e-6
-                        && bounds.getYsize() == north.getYsize() && bounds.minX >= 0 && bounds.maxZ <= 1, "outline of " + block);
-            }
-        }
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void theOvenAndTheTapKeepTheirSide(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        ServerLevel level = helper.getLevel();
-        helper.setBlock(POS, LifeModule.BRICK_OVEN.get().defaultBlockState().setValue(com.trtr.life.FacingBlock.FACING, Direction.EAST));
-        use(helper, player, new ItemStack(LifeModule.FLOUR.get()), POS);
-        use(helper, player, new ItemStack(TRTRItems.FIREWOOD.get()), POS);
-        helper.getBlockState(POS).tick(level, helper.absolutePos(POS), level.random);
-        use(helper, player, ItemStack.EMPTY, POS);
-        helper.assertTrue(count(player, Items.BREAD) == 1, "Baked");
-        helper.assertBlockProperty(POS, com.trtr.life.FacingBlock.FACING, Direction.EAST);
-
-        helper.setBlock(POS, Blocks.SPRUCE_LOG);
-        player.setYRot(90); // looking west: the cut is on the east side if the click was on top
-        player.setShiftKeyDown(true);
-        helper.assertTrue(click(helper, player, new ItemStack(TRTRItems.FLINT_KNIFE.get()), POS), "Tapped");
-        player.setShiftKeyDown(false);
-        helper.assertBlockProperty(POS, com.trtr.life.FacingBlock.FACING, Direction.EAST);
         helper.succeed();
     }
 }

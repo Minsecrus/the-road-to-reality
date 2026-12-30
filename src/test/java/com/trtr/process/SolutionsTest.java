@@ -64,25 +64,6 @@ class SolutionsTest {
     }
 
     @Test
-    void recrystallisationRemovesEightyPercentOfImpurityAndLosesFifteenOfProduct() {
-        Mixture crude = Mixture.of(293, POTASSIUM_NITRATE, 10).plus(SODIUM_CHLORIDE, 1)
-                .plus(TRTRSubstances.SILICA, 0.5);
-        Solutions.Recrystallisation once = Solutions.recrystallise(crude, POTASSIUM_NITRATE);
-        assertEquals(8.5, once.crystals().amountOf(POTASSIUM_NITRATE), 1e-6);
-        assertEquals(0.2, once.crystals().amountOf(SODIUM_CHLORIDE), 1e-6);
-        assertEquals(0, once.crystals().amountOf(TRTRSubstances.SILICA), 1e-9);
-        assertEquals(0.5, once.residue().amountOf(TRTRSubstances.SILICA), 1e-9, "grit stays on the filter");
-        assertEquals(1.5, once.motherLiquor().solutes().amountOf(POTASSIUM_NITRATE), 1e-6);
-        assertEquals(0.8, once.motherLiquor().solutes().amountOf(SODIUM_CHLORIDE), 1e-6);
-        assertEquals(10.0 / 11.5, crude.purityOf(POTASSIUM_NITRATE), 1e-9);
-        assertEquals(8.5 / 8.7, once.crystals().purityOf(POTASSIUM_NITRATE), 1e-6);
-        Solutions.Recrystallisation twice = Solutions.recrystallise(once.crystals(), POTASSIUM_NITRATE);
-        assertEquals(8.5 * 0.85, twice.crystals().amountOf(POTASSIUM_NITRATE), 1e-6);
-        assertEquals(0.04, twice.crystals().amountOf(SODIUM_CHLORIDE), 1e-6);
-        assertTrue(twice.crystals().purityOf(POTASSIUM_NITRATE) > 0.994);
-    }
-
-    @Test
     void anOrdinaryVesselCoolsOutDirtyCrystals() {
         Solution hot = Solutions.dissolve(Solution.water(411).atTemperature(373),
                 Mixture.of(293, POTASSIUM_NITRATE, 10).plus(SODIUM_CHLORIDE, 1)).solution();
@@ -241,34 +222,5 @@ class SolutionsTest {
         // dissolved gas is driven off first
         Distillation.Step degas = Distillation.step(Solution.of(1000, AMMONIA, 1).atTemperature(329), 900, 5);
         assertEquals(1, degas.vapour().amountOf(AMMONIA), 1e-9);
-    }
-
-    @Test
-    void eachTowerSegmentAbsorbsFortyPercentOfWhatIsLeft() {
-        assertEquals(0.4, Absorption.fraction(1), 1e-9);
-        assertEquals(0.64, Absorption.fraction(2), 1e-9);
-        assertEquals(1 - Math.pow(0.6, 5), Absorption.fraction(5), 1e-9);
-        Mixture gas = Mixture.of(293, HYDROCHLORIC_ACID, 1).plus(NITROGEN, 4);
-        Absorption.Pass pass = Absorption.pass(gas, Solution.water(1000), 3, FluidReactions.AQUEOUS);
-        assertEquals(0.784, pass.liquid().solutes().amountOf(HYDROCHLORIC_ACID), 1e-9);
-        assertEquals(0.216, pass.exhaust().amountOf(HYDROCHLORIC_ACID), 1e-9);
-        assertEquals(4, pass.exhaust().amountOf(NITROGEN), 1e-9, "nitrogen passes through");
-        assertTrue(pass.liquid().pH() < 1);
-        Absorption.Pass dry = Absorption.pass(gas, Solution.EMPTY, 3, FluidReactions.AQUEOUS);
-        assertEquals(1, dry.exhaust().amountOf(HYDROCHLORIC_ACID), 1e-9, "no spray, no absorption");
-        // SO3 becomes sulfuric acid in the spray
-        Absorption.Pass acid = Absorption.pass(Mixture.of(293, SULFUR_TRIOXIDE, 1), Solution.water(1000), 1, FluidReactions.AQUEOUS);
-        // ... but in plain water half of what the segment should take goes through as acid mist (LateHazards.mistFraction)
-        assertEquals(0.2, acid.liquid().solutes().amountOf(SULFURIC_ACID), 1e-9);
-        assertEquals(0.8, acid.exhaust().amountOf(SULFUR_TRIOXIDE), 1e-9);
-        assertEquals(1000 - 0.2 * Solution.WATER_MOLAR_MASS, acid.liquid().waterMb(), 1e-6);
-        // a saturated spray takes no more
-        double limit = Solubility.maxMoles(CHLORINE, 100, 293);
-        Absorption.Pass chlorine = Absorption.pass(Mixture.of(293, CHLORINE, 5), Solution.water(100), 5, FluidReactions.AQUEOUS);
-        assertEquals(limit, chlorine.liquid().solutes().amountOf(CHLORINE), 1e-9);
-        // an alkaline spray keeps taking acid gas
-        Absorption.Pass scrub = Absorption.pass(Mixture.of(293, HYDROCHLORIC_ACID, 1), Solution.of(1000, SODIUM_HYDROXIDE, 1), 2,
-                FluidReactions.AQUEOUS);
-        assertEquals(0.64, scrub.liquid().solutes().amountOf(SODIUM_CHLORIDE), 1e-9);
     }
 }

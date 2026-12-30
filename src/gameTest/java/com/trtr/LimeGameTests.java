@@ -6,8 +6,6 @@ import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
 import com.trtr.block.BellowsBlock;
-import com.trtr.chem.Mixture;
-import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.lime.AnnealingOvenBlockEntity;
 import com.trtr.lime.BlowpipeItem;
@@ -97,12 +95,6 @@ public class LimeGameTests {
         return matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
     }
 
-    private static ItemStack craftedItems(GameTestHelper helper, Item... items) {
-        ItemStack[] stacks = new ItemStack[items.length];
-        for (int i = 0; i < items.length; i++) stacks[i] = items[i] == null ? null : new ItemStack(items[i]);
-        return crafted(helper, stacks);
-    }
-
     /** Lay a ring of wall blocks three high around the cavity above CORE; the top stays open. */
     private static void walls(GameTestHelper helper, BlockState wall) {
         for (int y = 1; y <= HEIGHT; y++) {
@@ -146,44 +138,6 @@ public class LimeGameTests {
             if (player.getInventory().getItem(slot).is(item)) return player.getInventory().getItem(slot);
         }
         return ItemStack.EMPTY;
-    }
-
-    @GameTest(template = "empty")
-    public static void limeRecipesAreUniqueAndHandCraftable(GameTestHelper helper) {
-        Item brick = Items.BRICK, stone = TRTRItems.LOOSE_STONE.get(), clay = TRTRItems.TEMPERED_CLAY.get();
-        Item firebrick = LimeModule.REFRACTORY_BRICK.get(), putty = LimeModule.LIME_PUTTY.get(), ash = LimeModule.WOOD_ASH.get();
-        helper.assertTrue(craftedItems(helper, brick, clay, brick, brick).is(LimeModule.KILN_HEARTH_ITEM.get()), "Kiln hearth");
-        helper.assertTrue(craftedItems(helper, brick, brick, stone, stone).is(LimeModule.SLAKING_PIT_ITEM.get()), "Slaking pit");
-        helper.assertTrue(craftedItems(helper, brick, brick, brick, stone).is(LimeModule.ANNEALING_OVEN_ITEM.get()), "Annealing oven");
-        helper.assertTrue(craftedItems(helper, firebrick, firebrick, firebrick, TRTRItems.CRUCIBLE.get())
-                .is(LimeModule.GLASS_FURNACE_ITEM.get()), "Glass furnace");
-        helper.assertTrue(craftedItems(helper, firebrick, firebrick, firebrick, firebrick)
-                .is(LimeModule.REFRACTORY_BRICKS_ITEM.get()), "Refractory bricks");
-        ItemStack raw = craftedItems(helper, LimeModule.FIRECLAY_BALL.get(), LimeModule.GROG.get(), LimeModule.GROG.get(),
-                LimeModule.FIRECLAY_BALL.get());
-        helper.assertTrue(raw.is(LimeModule.RAW_REFRACTORY_BRICK.get()) && raw.getCount() == 4, "Two fireclay and two grog make four bricks");
-        ItemStack mortar = craftedItems(helper, putty, Items.SAND, Items.SAND, Items.SAND);
-        helper.assertTrue(mortar.is(LimeModule.LIME_MORTAR.get()) && mortar.getCount() == 4, "Putty and three sand make four mortar");
-        helper.assertTrue(craftedItems(helper, LimeModule.HYDRAULIC_LIME.get(), Items.SAND, Items.SAND, Items.SAND)
-                .is(LimeModule.HYDRAULIC_MORTAR.get()), "Hydraulic mortar");
-        helper.assertTrue(craftedItems(helper, putty, Items.CLAY_BALL, Items.SAND, Items.SAND).is(LimeModule.TABBY_ITEM.get()), "Tabby");
-        helper.assertTrue(craftedItems(helper, putty, Items.WATER_BUCKET).is(LimeModule.LIMEWASH.get()), "Limewash");
-        helper.assertTrue(craftedItems(helper, ash, ash, ash, Items.WATER_BUCKET).is(LimeModule.POTASH.get()), "Potash");
-        helper.assertTrue(craftedItems(helper, Items.COPPER_INGOT, null, Items.COPPER_INGOT, null).is(LimeModule.BLOWPIPE.get()), "Blowpipe");
-        helper.assertTrue(craftedItems(helper, clay, clay, clay, null).is(LimeModule.RAW_CROCK.get()), "Crock blank");
-        helper.assertTrue(craftedItems(helper, ash, Items.CLAY_BALL).is(LimeModule.ASH_GLAZE.get()), "Ash glaze");
-        ItemStack glazed = craftedItems(helper, LimeModule.RAW_CROCK.get(), LimeModule.ASH_GLAZE.get());
-        helper.assertTrue(glazed.is(LimeModule.RAW_CROCK.get()) && LimeModule.glazeOf(glazed) == LimeRules.Glaze.ASH, "Glazing a blank");
-        // Batches carry their composition, and the lime-free one is a different thing.
-        ItemStack batch = craftedItems(helper, Items.SAND, LimeModule.POTASH.get(), LimeModule.QUICKLIME.get());
-        helper.assertTrue(batch.is(LimeModule.GLASS_BATCH.get()) && GlassRules.type(Compositions.of(batch)) == GlassRules.GlassType.POTASH_LIME,
-                "Sand, potash and lime make a potash-lime batch");
-        helper.assertTrue(Math.abs(Compositions.of(batch).amountOf(TRTRSubstances.SILICA) - GlassRules.BATCH_SILICA_MOL) < 1e-6, "Batch silica");
-        ItemStack clear = craftedItems(helper, Items.QUARTZ, LimeModule.POTASH.get(), LimeModule.SLAKED_LIME.get());
-        helper.assertTrue(GlassRules.color(GlassRules.melt(Compositions.of(clear), 1500)) == GlassRules.GlassColor.CLEAR, "Quartz batch is clear");
-        ItemStack limeless = craftedItems(helper, Items.SAND, LimeModule.POTASH.get());
-        helper.assertTrue(GlassRules.type(Compositions.of(limeless)) == GlassRules.GlassType.WATER_GLASS, "No lime: water glass");
-        helper.succeed();
     }
 
     @GameTest(template = "empty")

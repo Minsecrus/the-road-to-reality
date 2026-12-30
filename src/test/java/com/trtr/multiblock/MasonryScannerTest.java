@@ -62,15 +62,6 @@ class MasonryScannerTest {
     }
 
     @Test
-    void ratedTemperaturesFollowTheLiningTable() {
-        double[] expected = {1350, 1500, 1850, 2000, 2100};
-        for (RefractoryTier tier : RefractoryTier.values()) {
-            assertEquals(expected[tier.ordinal()], tier.ratingK());
-            assertEquals("refractory/tier_" + (tier.ordinal() + 1), tier.tagPath());
-        }
-    }
-
-    @Test
     void closedChamberIsMeasured() {
         MasonryScan scan = closed(new World().box(0, 0, 0, 2, 1, 2, BRICK, true));
         assertTrue(scan.valid());

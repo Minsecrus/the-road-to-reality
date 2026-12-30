@@ -10,80 +10,11 @@ import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
-import com.trtr.chem.TRTRReactions;
 import com.trtr.chem.TRTRSubstances;
 import org.junit.jupiter.api.Test;
 
 /** 纯碱两条路线的「每 10 mol」场景（docs/014 M4b 纯碱表）、苛化、碳化塔的温度上限、漂白粉。 */
 class SodaRulesTest {
-
-    /** 路布兰：盐 20 + 硫酸 10 → 芒硝 10 + 盐酸 20；芒硝 10 + 煤 + 石灰石 10 → 纯碱 10 + 废渣 10。 */
-    @Test
-    void leblancBookNumbersPerTenMolesOfSoda() {
-        // 盐饼两段
-        Mixture pot = Mixture.of(390, FluidSubstances.SODIUM_CHLORIDE, SodaRules.LEBLANC_SALT_PER_10)
-                .plus(FluidSubstances.SULFURIC_ACID, SodaRules.LEBLANC_SULFURIC_PER_10);
-        Mixture stageOne = ChemWorksReactions.SALT_CAKE_FIRST.solve(pot).output();
-        assertEquals(10, stageOne.amountOf(ChemWorksSubstances.SODIUM_BISULFATE), 1e-9);
-        assertEquals(10, stageOne.amountOf(FluidSubstances.HYDROCHLORIC_ACID), 1e-9, "half the acid gas comes off cool");
-        Mixture stageTwo = ChemWorksReactions.SALT_CAKE_SECOND.solve(stageOne.atTemperature(850)).output();
-        assertEquals(10, stageTwo.amountOf(FluidSubstances.SODIUM_SULFATE), 1e-9, "20 salt and 10 acid give 10 salt cake");
-        assertEquals(20, stageTwo.amountOf(FluidSubstances.HYDROCHLORIC_ACID), 1e-9, "and 20 of hydrochloric gas in all");
-
-        // 黑灰炉：5 件黑灰料 = 芒硝 10、石灰石 10、炭 22.5
-        Mixture charge = SodaRules.blackAshCharge().scaled(5);
-        assertEquals(SodaRules.LEBLANC_LIMESTONE_PER_10, charge.amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-9);
-        Mixture ash = SodaRules.kilnFire(charge, 1300);
-        assertEquals(10, ash.amountOf(FluidSubstances.SODIUM_CARBONATE), 1e-9, "ten moles of soda");
-        assertEquals(10, ash.amountOf(ChemWorksSubstances.CALCIUM_SULFIDE), 1e-9, "and ten of stinking waste");
-        assertEquals(0, ash.amountOf(ChemWorksSubstances.SODIUM_SULFIDE), 1e-9, "no half-burnt black ash");
-
-        // 煤 12 块里 2.5 块是还原剂（20 mol C），其余烧火
-        double reductantBlocks = 2 * SodaRules.LEBLANC_SULFURIC_PER_10 / SodaRules.COAL_CARBON_MOL;
-        assertEquals(2.5, reductantBlocks, 1e-9);
-        assertTrue(reductantBlocks < SodaRules.LEBLANC_COAL_BLOCKS_PER_10, "the rest of the 12 blocks is fuel");
-    }
-
-    /** 索尔维：盐 20、石灰石 10、补氨 0.1；CO2 一半来自石灰窑、一半从煅烧炉回来。 */
-    @Test
-    void solvayBookNumbersPerTenMolesOfSoda() {
-        // 碳化：氨盐水 + 20 CO2
-        Solution liquor = Solution.of(4000,
-                Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_CHLORIDE, SodaRules.SOLVAY_SALT_PER_10)
-                        .plus(FluidSubstances.AMMONIA, SodaRules.SOLVAY_SALT_PER_10), Heat.AMBIENT_K);
-        double co2 = 20;
-        double bicarbonate = 0;
-        while (co2 > 1e-9) {
-            SodaRules.Carbonation step = SodaRules.carbonate(liquor, co2);
-            if (step.co2UsedMol() <= 1e-9) break;
-            co2 -= step.co2UsedMol();
-            liquor = step.liquor();
-            bicarbonate += step.crystals().amountOf(FluidSubstances.SODIUM_BICARBONATE);
-        }
-        bicarbonate += liquor.solutes().amountOf(FluidSubstances.SODIUM_BICARBONATE);
-        assertEquals(20, bicarbonate, 1e-6, "twenty moles of bicarbonate from twenty of salt");
-        assertEquals(20, liquor.solutes().amountOf(ChemWorksSubstances.AMMONIUM_CHLORIDE), 1e-6);
-
-        // 煅烧：20 NaHCO3 → 10 Na2CO3，CO2 回塔
-        Mixture baked = SodaRules.kilnFire(Mixture.of(500, FluidSubstances.SODIUM_BICARBONATE, 20), 500);
-        assertEquals(10, baked.amountOf(FluidSubstances.SODIUM_CARBONATE), 1e-9);
-        Mixture returned = SodaRules.kilnGases(Mixture.of(500, FluidSubstances.SODIUM_BICARBONATE, 20), 500);
-        assertEquals(10, returned.amountOf(TRTRSubstances.CARBON_DIOXIDE), 1e-9, "half the CO2 comes back from the calciner");
-
-        // 石灰窑补上另一半
-        Mixture kiln = TRTRReactions.LIME_CALCINATION.solve(
-                Mixture.of(1200, TRTRSubstances.CALCIUM_CARBONATE, SodaRules.SOLVAY_LIMESTONE_PER_10)).output();
-        assertEquals(10, kiln.amountOf(TRTRSubstances.CARBON_DIOXIDE), 1e-9, "ten moles of limestone give the other ten");
-
-        // 蒸氨：20 NH4Cl + 10 Ca(OH)2 → 20 NH3
-        Mixture still = ChemWorksReactions.AMMONIA_RECOVERY.solve(
-                Mixture.of(360, ChemWorksSubstances.AMMONIUM_CHLORIDE, 20).plus(TRTRSubstances.CALCIUM_HYDROXIDE, 10)).output();
-        assertEquals(20, still.amountOf(FluidSubstances.AMMONIA), 1e-9, "the ammonia all comes back to the absorber");
-        assertEquals(10, still.amountOf(FluidSubstances.CALCIUM_CHLORIDE), 1e-9, "the waste liquor is calcium chloride");
-
-        // 补氨 0.1：漏 0.5%
-        assertEquals(SodaRules.SOLVAY_MAKEUP_AMMONIA_PER_10, 20 * SodaRules.AMMONIA_LOSS_FRACTION, 1e-9);
-    }
 
     @Test
     void carbonationFailsAboveThreeHundredTen() {

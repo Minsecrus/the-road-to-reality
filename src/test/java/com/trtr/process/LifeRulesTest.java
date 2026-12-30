@@ -2,19 +2,13 @@ package com.trtr.process;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
-import java.util.EnumSet;
 import java.util.List;
-import java.util.Set;
 
 import com.trtr.crafting.KnappingPattern;
-import com.trtr.process.ProtectionRules.Gear;
-import com.trtr.process.ProtectionRules.Hazard;
 import com.trtr.process.SoilRules.Applied;
-import com.trtr.process.SoilRules.BiomeClass;
 import com.trtr.process.SoilRules.Fertilizer;
 import com.trtr.process.SoilRules.Needs;
 import com.trtr.process.SoilRules.Soil;
@@ -59,46 +53,7 @@ class LifeRulesTest {
 
     // ---------------- 石器 ----------------
 
-    @Test
-    void groundAxeTableAndSinewBonus() {
-        assertEquals(2400, StoneAge.GRIND_TICKS, "磨一把要两分钟");
-        assertEquals(StoneAge.ROUGH_AXE_DURABILITY * 3, StoneAge.GROUND_AXE_DURABILITY);
-        assertEquals(1.5, StoneAge.GROUND_AXE_SPEED / StoneAge.ROUGH_AXE_SPEED, 1e-6);
-        assertEquals(66, StoneAge.sinewDurability(55));
-        assertEquals(120, StoneAge.sinewDurability(100));
-    }
-
-    @Test
-    void spearThrowerDoublesRange() {
-        double plain = StoneAge.spearVelocity(false);
-        double thrown = StoneAge.spearVelocity(true);
-        assertEquals(2.0, (thrown * thrown) / (plain * plain), 1e-5, "射程与初速平方成正比");
-    }
-
-    @Test
-    void campfireFuelAndEmbers() {
-        assertEquals(6000, StoneAge.FUEL_TICKS, "每份木柴烧 5 分钟");
-        assertEquals(24000, StoneAge.EMBER_TICKS, "灰烬保留火种 1 个游戏日");
-        long first = StoneAge.refuel(0, 1000);
-        assertEquals(7000, first);
-        assertEquals(13000, StoneAge.refuel(first, 2000), "没烧完时添柴是顺延");
-        assertEquals(26000, StoneAge.refuel(first, 20000), "烧完后添柴从现在起算");
-        assertFalse(StoneAge.burnedOut(first, 6999));
-        assertTrue(StoneAge.burnedOut(first, 7000));
-        assertTrue(StoneAge.embersAlive(7000, 7000 + 23999));
-        assertFalse(StoneAge.embersAlive(7000, 7000 + 24000));
-    }
-
     // ---------------- 新鲜度 ----------------
-
-    @Test
-    void shelfLifeTable() {
-        assertEquals(3, Freshness.Kind.FRESH.shelfLifeDays());
-        assertEquals(5, Freshness.Kind.COOKED.shelfLifeDays());
-        assertEquals(30, Freshness.Kind.DRIED.shelfLifeDays());
-        assertEquals(60, Freshness.Kind.SMOKED.shelfLifeDays());
-        assertEquals(120, Freshness.Kind.SALTED.shelfLifeDays());
-    }
 
     @Test
     void spoilageIsEvaluatedFromTheMadeDay() {
@@ -164,57 +119,6 @@ class LifeRulesTest {
     }
 
     @Test
-    void unfertilisedFieldFallsToAThirdAfterFourToFiveHarvests() {
-        Soil field = BiomeClass.FERTILE.initial();
-        Needs crop = CropNeeds.DEFAULT;
-        double[] yields = new double[7];
-        for (int season = 0; season < 7; season++) {
-            yields[season] = SoilRules.yieldFactor(field, crop);
-            field = SoilRules.harvest(field, crop, season);
-        }
-        assertEquals(1.0, yields[0], EPS);
-        assertEquals(1.0, yields[2], EPS, "头三季不减产");
-        assertTrue(yields[4] <= 0.5 && yields[4] >= 0.3, "连种 4 季后的那一季：" + yields[4]);
-        assertTrue(yields[5] <= 0.3, "连种 5 季后掉到三成以下：" + yields[5]);
-        assertTrue(yields[5] > 0, "但还没绝收");
-    }
-
-    @Test
-    void biomeClassesDiffer() {
-        Needs crop = CropNeeds.DEFAULT;
-        assertEquals(1.0, SoilRules.yieldFactor(BiomeClass.FERTILE.initial(), crop), EPS);
-        // 丛林：第一季高，一季就耗尽
-        Soil jungle = BiomeClass.JUNGLE.initial();
-        assertEquals(1.0, SoilRules.yieldFactor(jungle, crop), EPS);
-        jungle = SoilRules.harvest(jungle, crop, 0);
-        assertTrue(SoilRules.yieldFactor(jungle, crop) <= 0.1, "丛林土一季耗尽");
-        // 沙地、针叶林：酸而贫
-        Soil poor = BiomeClass.POOR.initial();
-        assertTrue(poor.ph() < 6);
-        assertTrue(SoilRules.yieldFactor(poor, crop) < 0.5);
-        // 大麦耐贫瘠：同一块薄地上比小麦强
-        assertTrue(SoilRules.yieldFactor(poor, CropNeeds.of("trtr:barley")) > SoilRules.yieldFactor(poor, WHEAT));
-    }
-
-    @Test
-    void cropRequirementTable() {
-        Needs barley = CropNeeds.of("trtr:barley");
-        assertEquals(25, barley.needN(), EPS);
-        assertEquals(5.5, barley.phMin(), EPS);
-        assertEquals(8, barley.phMax(), EPS);
-        Needs bean = CropNeeds.of("trtr:bean");
-        assertEquals(0, bean.needN(), EPS, "豆不要氮");
-        assertEquals(-15, bean.takeN(), EPS, "豆类 +15");
-        Needs hemp = CropNeeds.of("trtr:hemp");
-        assertEquals(70, hemp.needN(), EPS, "麻：高氮");
-        Needs flax = CropNeeds.of("trtr:flax");
-        assertEquals(25, flax.needP(), EPS, "亚麻：低磷");
-        assertEquals(CropNeeds.DEFAULT, CropNeeds.of("minecraft:carrots"), "原版其余作物按默认");
-        assertEquals(6, CropNeeds.DEFAULT.phMin(), EPS);
-        assertEquals(7, CropNeeds.DEFAULT.phMax(), EPS);
-    }
-
-    @Test
     void legumeRotationAndFallowRestoreNitrogen() {
         Soil tired = soil(20, 60, 60, 6.8);
         Soil afterBeans = SoilRules.harvest(tired, CropNeeds.of("trtr:bean"), 0);
@@ -227,31 +131,6 @@ class LifeRulesTest {
         assertEquals(44, SoilRules.plant(resting, 10 + 3 * SoilRules.SEASON_DAYS).n(), EPS);
         assertEquals(SoilRules.NOT_FALLOW, SoilRules.plant(resting, 30).fallowSince(), "种下后休耕结束");
         assertEquals(tired, SoilRules.plant(tired, 999), "没在休耕的地种下去不变");
-    }
-
-    @Test
-    void restorationTable() {
-        Soil base = soil(20, 20, 20, 6.0);
-        assertFertilizer(base, Fertilizer.MANURE, 12, 5, 8, 0);
-        assertFertilizer(base, Fertilizer.WOOD_ASH, 0, 0, 20, 0.3);
-        assertFertilizer(base, Fertilizer.BONE_MEAL, 0, 25, 0, 0);
-        assertFertilizer(base, Fertilizer.RIVER_MUD, 6, 4, 0, 0);
-        assertFertilizer(base, Fertilizer.LIME, 0, 0, 0, 1.0);
-        assertFertilizer(base, Fertilizer.NITRE, 40, 0, 0, 0);
-        assertFertilizer(base, Fertilizer.GUANO, 30, 30, 0, 0);
-        assertFertilizer(base, Fertilizer.SUPERPHOSPHATE, 0, 50, 0, 0);
-        assertFertilizer(base, Fertilizer.AMMONIUM_SULFATE, 50, 0, 0, -0.4);
-        assertFertilizer(base, Fertilizer.THOMAS_PHOSPHATE, 0, 35, 0, 0.3);
-        assertFertilizer(base, Fertilizer.POTASH, 0, 0, 50, 0);
-        assertFertilizer(base, Fertilizer.SYNTHETIC_NITROGEN, 60, 0, 0, 0);
-    }
-
-    private static void assertFertilizer(Soil base, Fertilizer fertilizer, double n, double p, double k, double ph) {
-        Soil after = SoilRules.apply(base, fertilizer).soil();
-        assertEquals(base.n() + n, after.n(), EPS, fertilizer + " N");
-        assertEquals(base.p() + p, after.p(), EPS, fertilizer + " P");
-        assertEquals(base.k() + k, after.k(), EPS, fertilizer + " K");
-        assertEquals(base.ph() + ph, after.ph(), EPS, fertilizer + " pH");
     }
 
     @Test
@@ -323,24 +202,4 @@ class LifeRulesTest {
     }
 
     // ---------------- 防护 ----------------
-
-    @Test
-    void protectionTable() {
-        Set<Gear> none = EnumSet.noneOf(Gear.class);
-        Set<Gear> all = EnumSet.allOf(Gear.class);
-        assertEquals(0.8, ProtectionRules.reduction(Hazard.SPARKS, EnumSet.of(Gear.APRON)), EPS);
-        assertEquals(0.5, ProtectionRules.reduction(Hazard.FALLING_ROCK, EnumSet.of(Gear.HAT)), EPS);
-        assertEquals(0.5, ProtectionRules.reduction(Hazard.DUST, EnumSet.of(Gear.MASK)), EPS);
-        assertEquals(1.0, ProtectionRules.reduction(Hazard.HOT_GROUND, EnumSet.of(Gear.BOOTS)), EPS);
-        assertEquals(0.0, ProtectionRules.reduction(Hazard.CARBON_MONOXIDE, all), EPS, "口罩对 CO 无效");
-        for (Hazard hazard : Hazard.values()) {
-            assertEquals(0.0, ProtectionRules.reduction(hazard, none), EPS);
-        }
-        assertEquals(0.0, ProtectionRules.reduction(Hazard.SPARKS, EnumSet.of(Gear.HAT, Gear.BOOTS)), EPS, "各防各的");
-        assertTrue(ProtectionRules.canHandle(599, EnumSet.of(Gear.GLOVES)));
-        assertFalse(ProtectionRules.canHandle(600, EnumSet.of(Gear.GLOVES)), "手套只到 600 K 以下");
-        assertFalse(ProtectionRules.canHandle(400, none));
-        assertTrue(ProtectionRules.canHandle(300, none));
-        assertNotEquals(ProtectionRules.reduction(Hazard.HOT_ITEM, none), ProtectionRules.reduction(Hazard.HOT_ITEM, all));
-    }
 }

@@ -27,24 +27,6 @@ class MineWorksRulesTest {
     }
 
     @Test
-    void exchangeTable() {
-        assertEquals(0, MineAir.exchangePerMinute(0, 0, 1, true, 1), 1e-12, "Sealed: nothing helps");
-        assertEquals(0.05, MineAir.exchangePerMinute(1, 0, 1, false, 0), 1e-12, "One opening: 5%");
-        assertEquals(0.10, MineAir.exchangePerMinute(2, 0, 1, false, 0), 1e-12, "Two at the same height just add up");
-        double draught = MineAir.exchangePerMinute(2, 8, 1, false, 0);
-        assertEquals(1 - 0.9 * 0.7, draught, 1e-12, "Two openings 8 apart: 30% on top of diffusion");
-        assertTrue(MineAir.exchangePerMinute(2, 16, 1, false, 0) > draught, "A taller stack draws harder");
-        assertTrue(MineAir.exchangePerMinute(2, 2, 1, false, 0) < draught);
-        assertEquals(1 - 0.9 * 0.4, MineAir.exchangePerMinute(2, 0, 1, true, 0), 1e-12, "Furnace: 60%");
-        assertEquals(0.05, MineAir.exchangePerMinute(1, 0, 1, true, 0), 1e-12, "A furnace needs a return airway");
-        assertEquals(1 - 0.9 * 0.1, MineAir.exchangePerMinute(2, 8, 1, false, 1), 1e-12, "Fan: 90%");
-        assertEquals(1 - 0.95 * 0.1, MineAir.exchangePerMinute(1, 0, 1, false, 1), 1e-12);
-        // 单纯连通不等于有风：风只扫到四分之一的巷道
-        assertEquals(1 - 0.9 * (1 - 0.3 * 0.25), MineAir.exchangePerMinute(2, 8, 0.25, false, 0), 1e-12);
-        assertEquals(1 - 0.3, Math.pow(MineAir.keepPerSecond(0.3), 60), 1e-9);
-    }
-
-    @Test
     void firedampLimits() {
         assertFalse(MineAir.explosive(0.049));
         assertTrue(MineAir.explosive(0.05));

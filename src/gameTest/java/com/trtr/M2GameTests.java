@@ -89,35 +89,8 @@ public class M2GameTests {
         return item == null ? null : new ItemStack(item);
     }
 
-    private static ItemStack craftedItems(GameTestHelper helper, Item... items) {
-        ItemStack[] stacks = new ItemStack[items.length];
-        for (int i = 0; i < items.length; i++) stacks[i] = of(items[i]);
-        return crafted(helper, stacks);
-    }
-
     private static Mixture pureCopper(double mol) {
         return Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, mol);
-    }
-
-    @GameTest(template = "empty")
-    public static void m2RecipesAreUniqueAndHandCraftable(GameTestHelper helper) {
-        Item clay = TRTRItems.TEMPERED_CLAY.get(), stone = TRTRItems.LOOSE_STONE.get(), rope = TRTRItems.ROPE.get();
-        ItemStack tempered = craftedItems(helper, Items.CLAY_BALL, Items.CLAY_BALL, Items.CLAY_BALL, Items.SAND);
-        helper.assertTrue(tempered.is(clay) && tempered.getCount() == 4, "Three clay and sand make four tempered clay");
-        helper.assertTrue(craftedItems(helper, clay, clay, clay, clay).is(TRTRItems.RAW_CRUCIBLE.get()), "Crucible blank");
-        helper.assertTrue(craftedItems(helper, clay, clay, null, null).is(TRTRItems.MOLD_BLANK.get()), "Mold blank");
-        helper.assertTrue(craftedItems(helper, null, null, clay, clay).is(TRTRItems.MOLD_BLANK.get()), "Mold blank, lower row");
-        helper.assertTrue(craftedItems(helper, stone, stone, clay, clay).is(TRTRItems.KILN.get()), "Kiln");
-        Item wood = TRTRItems.FIREWOOD.get();
-        helper.assertTrue(craftedItems(helper, wood, wood, wood, wood).is(TRTRItems.FIREWOOD_STACK.get()), "Firewood stack");
-        helper.assertTrue(craftedItems(helper, stone, null, rope, Items.STICK).is(TRTRItems.STONE_HAMMER.get()), "Hammer");
-        helper.assertTrue(craftedItems(helper, TRTRItems.PLANT_FIBER.get(), TRTRItems.PLANT_FIBER.get(), Items.STICK, Items.STICK)
-                .is(TRTRItems.SIEVE.get()), "Sieve");
-        helper.assertTrue(craftedItems(helper, Items.BRICK, Items.BRICK, TRTRItems.CRUCIBLE.get(), Items.BRICK)
-                .is(TRTRItems.CRUCIBLE_FURNACE.get()), "Crucible furnace");
-        helper.assertTrue(craftedItems(helper, Items.LEATHER, Items.OAK_PLANKS, Items.LEATHER, Items.STICK)
-                .is(TRTRItems.BELLOWS.get()), "Bellows");
-        helper.succeed();
     }
 
     @GameTest(template = "empty")

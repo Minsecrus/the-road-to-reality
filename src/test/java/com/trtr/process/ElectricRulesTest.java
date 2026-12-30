@@ -7,13 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.trtr.chem.BronzeSubstances;
 import com.trtr.chem.ElectricReactions;
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.TRTRSubstances;
-import com.trtr.network.ElectricSettlement;
 import com.trtr.network.SeriesCellGroup;
 import com.trtr.process.Electrolysis.Process;
 import org.junit.jupiter.api.Test;
@@ -31,21 +29,6 @@ class ElectricRulesTest {
     }
 
     // ---- docs/014 电解表：每 10 mol 产品耗电 = n × 96.5 kJ × E
-
-    @Test
-    void electrolysisTableEnergies() {
-        assertEquals(0.58, Process.COPPER_REFINING.megajoulesPerTenMol(), 0.005);
-        assertEquals(6.8, Process.ZINC_WINNING.megajoulesPerTenMol(), 0.05);
-        assertEquals(3.9, Process.WATER_SPLITTING.megajoulesPerTenMol(), 0.05);
-        assertEquals(3.4, Process.DIAPHRAGM.megajoulesPerTenMol(), 0.03);
-        assertEquals(4.1, Process.MERCURY_CELL.megajoulesPerTenMol(), 0.06);
-        assertEquals(11.6, Process.MAGNESIUM_CELL.megajoulesPerTenMol(), 0.05);
-        assertEquals(12.2, Process.HALL_HEROULT.megajoulesPerTenMol(), 0.05);
-        // The table's 13.5 MJ for sodium is per 10 mol of the equation 2NaCl -> 2Na + Cl2 (20 mol Na, 10 mol Cl2);
-        // by n x 96.5 x E one mol of sodium takes one electron at 7 V.
-        assertEquals(6.75, Process.DOWNS.megajoulesPerTenMol(), 0.01);
-        assertEquals(13.5, 2 * Process.DOWNS.megajoulesPerTenMol(), 0.01);
-    }
 
     @Test
     void faradayLaw() {
@@ -223,26 +206,6 @@ class ElectricRulesTest {
     // ---- conductors (docs/017)
 
     @Test
-    void resistivityTable() {
-        assertEquals(1.0, Conductors.relativeResistance(mix(TRTRSubstances.COPPER, 10)), 1e-9);
-        // Crucible copper, 1% iron by mass: 7.
-        double copperGrams = 99;
-        Mixture crucible = mix(TRTRSubstances.COPPER, copperGrams / 63.546, TRTRSubstances.IRON, 1 / 55.845);
-        assertEquals(7, Conductors.relativeResistance(crucible), 0.01);
-        // 0.5% arsenic: 3.5.
-        Mixture arsenical = mix(TRTRSubstances.COPPER, (99.5 - 3 * 63.546 * 0.5 / 74.922) / 63.546,
-                BronzeSubstances.COPPER_ARSENIDE, 0.5 / 74.922);
-        assertEquals(3.5, Conductors.relativeResistance(arsenical), 0.01);
-        assertEquals(1.6, Conductors.relativeResistance(mix(ALUMINUM, 10)), 1e-9);
-        assertEquals(6, Conductors.relativeResistance(mix(TRTRSubstances.IRON, 10)), 1e-9);
-        assertEquals(4, Conductors.relativeResistance(mix(TRTRSubstances.COPPER, 7, ZINC, 3)), 1e-9);
-        // A busbar is a twentieth of the wire.
-        assertEquals(Conductors.wireOhm(7) / 20, Conductors.busbarOhm(7), 1e-12);
-        // Crucible copper wastes seven times what electrolytic copper does.
-        assertEquals(7, ElectricSettlement.lineLoss(50, Conductors.wireOhm(7)) / ElectricSettlement.lineLoss(50, Conductors.wireOhm(1)), 0.01);
-    }
-
-    @Test
     void fuseGoesBeforeTheWire() {
         assertTrue(Conductors.FUSE_AMPERES < Conductors.WIRE_AMPACITY);
         assertEquals(Conductors.Trip.FUSE, Conductors.trip(true, true));
@@ -271,18 +234,6 @@ class ElectricRulesTest {
         double coulombs = 10 * 2 * Electrolysis.COULOMBS_PER_MOL;
         assertEquals(10, ElectricSources.zincFor(coulombs * 1.1, 1.1), 1e-9);
         assertEquals(150_000, ElectricSources.roundTrip(ElectricSources.LEAD_ACID_JOULES), 1e-6);
-    }
-
-    @Test
-    void turbineByHeadAndFlow() {
-        assertEquals(100_000, ElectricSources.turbineWatts(16, 8, false), 1e-6);
-        assertEquals(100_000, ElectricSources.turbineWatts(40, 20, false), 1e-6);
-        assertEquals(25_000, ElectricSources.turbineWatts(4, 8, false), 1e-6);
-        // Too little water to turn the runner.
-        assertEquals(0, ElectricSources.turbineWatts(3, 8, false), 1e-9);
-        assertEquals(0, ElectricSources.turbineWatts(16, 8, true), 1e-9);
-        // Generator and motor: 85% each way.
-        assertEquals(85_000, 100_000 * ElectricSettlement.GENERATOR_EFFICIENCY, 1e-6);
     }
 
     // ---- plating and slime

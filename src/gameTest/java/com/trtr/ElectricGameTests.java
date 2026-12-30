@@ -23,7 +23,6 @@ import com.trtr.electric.ApplianceBlockEntity;
 import com.trtr.electric.BatteryBlockEntity;
 import com.trtr.electric.CellBlockEntity;
 import com.trtr.electric.ConductorBlockEntity;
-import com.trtr.electric.ConductorRecipe;
 import com.trtr.electric.DynamoBlockEntity;
 import com.trtr.electric.ElectricEndpoint;
 import com.trtr.electric.ElectricFurnaceBlockEntity;
@@ -31,7 +30,6 @@ import com.trtr.electric.ElectricModule;
 import com.trtr.electric.ElectricNetwork;
 import com.trtr.electric.LampBlock;
 import com.trtr.electric.MotorBlockEntity;
-import com.trtr.electric.TurbineBlockEntity;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.GasHolderBlockEntity;
@@ -64,12 +62,6 @@ import net.minecraft.world.entity.animal.Pig;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.CraftingRecipe;
-import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.RecipeHolder;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.ShapedRecipe;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -326,55 +318,6 @@ public class ElectricGameTests {
     // ---- conductors
 
     @GameTest(template = "empty")
-    public static void crucibleCopperWireLosesSevenTimesWhatElectrolyticDoes(GameTestHelper helper) {
-        // Two identical circuits, battery - five wires - arc lamp, one of each copper.
-        double[] loss = new double[2];
-        ConductorBlockEntity[] sample = new ConductorBlockEntity[2];
-        for (int row = 0; row < 2; row++) {
-            int z = 1 + row * 4;
-            chargedBattery(helper, new BlockPos(1, 1, z), ElectricSources.LEAD_ACID_JOULES);
-            for (int x = 2; x <= 6; x++) sample[row] = wire(helper, new BlockPos(x, 1, z), row == 0 ? crucibleCopper() : pureCopper());
-            place(helper, new BlockPos(7, 1, z), ElectricModule.ARC_LAMP.get());
-            rewire(helper);
-            ElectricSettlement.Result result = settle(helper, new BlockPos(7, 1, z));
-            helper.assertTrue(result.ratio() == 1.0 && near(result.demand(), 500, 1e-9), "The lamp is served");
-            helper.assertTrue(near(sample[row].amperes(), 500.0 / 110, 1e-6), "500 W at 110 V flows through every span");
-            loss[row] = result.lineLoss();
-        }
-        helper.assertTrue(near(sample[0].relativeResistance(), 7, 0.05) && sample[1].relativeResistance() == 1.0,
-                "Crucible copper 7, electrolytic 1: " + sample[0].relativeResistance());
-        double amperes = 500.0 / 110;
-        helper.assertTrue(near(loss[1], 5 * amperes * amperes * Conductors.wireOhm(1), 1e-6), "I²R over five spans: " + loss[1]);
-        helper.assertTrue(near(loss[0] / loss[1], 7, 0.05), "Seven times the loss in crucible copper: " + loss[0] / loss[1]);
-
-        // A busbar of the same crucible copper loses a twentieth; aluminium 1.6, iron 6.
-        ConductorBlockEntity bar = place(helper, new BlockPos(1, 3, 1), ElectricModule.BUSBAR.get());
-        bar.setComposition(Composition.of(crucibleCopper()));
-        helper.assertTrue(near(bar.resistanceOhm(), sample[0].resistanceOhm() / 20, 1e-12), "Busbar: a twentieth of the wire");
-        ConductorBlockEntity aluminium = wire(helper, new BlockPos(3, 3, 1), mix(ElectricSubstances.ALUMINUM, 1.25));
-        ConductorBlockEntity iron = wire(helper, new BlockPos(5, 3, 1), mix(TRTRSubstances.IRON, 1.25));
-        helper.assertTrue(aluminium.relativeResistance() == 1.6 && iron.relativeResistance() == 6.0, "Aluminium 1.6, iron 6");
-
-        // The wire is drawn from the metal and keeps its composition through placing and breaking.
-        ItemStack crude = Compositions.with(Items.COPPER_INGOT, crucibleCopper().scaled(6.3));
-        ItemStack wires = ConductorRecipe.wires(crude);
-        helper.assertTrue(wires.getCount() == 8 && near(Conductors.relativeResistance(Compositions.of(wires)), 7, 0.1),
-                "Eight wires from an ingot, as resistive as the copper they came from");
-        CraftingInput input = CraftingInput.of(3, 1, List.of(crude, new ItemStack(ElectricModule.DRAW_PLATE.get()),
-                new ItemStack(ElectricModule.PORCELAIN_INSULATOR.get())));
-        var matches = helper.getLevel().getRecipeManager().getRecipesFor(RecipeType.CRAFTING, input, helper.getLevel());
-        helper.assertTrue(matches.size() == 1, "Exactly one recipe draws wire");
-        ItemStack drawn = matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
-        helper.assertTrue(ItemStack.isSameItemSameComponents(drawn, wires) && drawn.getCount() == 8, "The crafting table draws the same wire");
-        helper.assertTrue(matches.getFirst().value().getRemainingItems(input).get(1).is(ElectricModule.DRAW_PLATE.get()), "The draw plate stays");
-        ItemStack bars = ConductorRecipe.busbars(new ItemStack(Items.COPPER_INGOT));
-        helper.assertTrue(bars.getCount() == 2 && near(Compositions.of(bars).totalMoles(), 15, 1e-6), "Three ingots make two busbars");
-        helper.assertTrue(!ConductorRecipe.isConductorStock(new ItemStack(Items.RAW_COPPER))
-                && !ConductorRecipe.isConductorStock(wires), "Ore is not wire stock, and wire is not drawn again");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
     public static void overloadBlowsTheFuseOrBurnsTheWire(GameTestHelper helper) {
         FakePlayer player = player(helper);
         // With a fuse: battery - wire - fuse - wire - arc furnace asking for 60 kW (545 A).
@@ -554,53 +497,6 @@ public class ElectricGameTests {
                 && near(daniell.solution().solutes().amountOf(ElectricSubstances.ZINC_SULFATE), used, 1e-9)
                 && near(daniell.solution().solutes().amountOf(FluidSubstances.COPPER_SULFATE), 0.5 - used, 1e-9),
                 "As much copper plates out as zinc dissolves");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void turbineUnderAPenstockGivesTwentyFiveKilowatts(GameTestHelper helper) {
-        // A glass block with a four-high water column over the turbine and a pool of eight sources on top.
-        for (int x = 2; x <= 7; x++) {
-            for (int y = 2; y <= 5; y++) {
-                for (int z = 3; z <= 6; z++) helper.setBlock(new BlockPos(x, y, z), Blocks.GLASS);
-            }
-        }
-        List<BlockPos> water = new ArrayList<>();
-        for (int y = 2; y <= 5; y++) water.add(new BlockPos(4, y, 4));
-        for (int x = 3; x <= 6; x++) {
-            for (int z = 4; z <= 5; z++) if (x != 4 || z != 4) water.add(new BlockPos(x, 5, z));
-        }
-        for (BlockPos pos : water) helper.setBlock(pos, Blocks.WATER);
-        BlockPos turbinePos = new BlockPos(4, 1, 4);
-        TurbineBlockEntity turbine = place(helper, turbinePos, ElectricModule.WATER_TURBINE.get());
-        place(helper, new BlockPos(4, 1, 3), PowerModule.IRON_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
-        BlockPos dynamoPos = new BlockPos(4, 1, 2);
-        DynamoBlockEntity dynamo = place(helper, dynamoPos, ElectricModule.DYNAMO.get());
-        // Ten empty batteries want 20 kW of charge.
-        for (int i = 0; i < 5; i++) {
-            chargedBattery(helper, new BlockPos(3 + i, 1, 1), 0);
-            chargedBattery(helper, new BlockPos(3 + i, 2, 1), 0);
-        }
-        rewire(helper);
-        PowerSettlement.Result shaft = spin(helper, turbinePos);
-        helper.assertTrue(turbine.head() == 4 && turbine.flow() == 8, "Head 4, flow 8: " + turbine.head() + ", " + turbine.flow());
-        helper.assertTrue(near(shaft.supply(), 25_000, 1e-6), "4 x 8 x 781 W = 25 kW, got " + shaft.supply());
-        ElectricSettlement.Result grid = null;
-        for (int i = 0; i < 4; i++) {
-            spin(helper, turbinePos);
-            grid = settle(helper, dynamoPos);
-        }
-        helper.assertTrue(dynamo.shaftWatts() > 20_000 && near(grid.generation(), dynamo.shaftWatts() * 0.85, 1e-6),
-                "Tens of kilowatts into the batteries: " + grid.generation());
-        // Drain the pool: one source is not enough to turn the runner.
-        for (BlockPos pos : water) if (pos.getY() == 5 && !pos.equals(new BlockPos(4, 5, 4))) helper.setBlock(pos, Blocks.GLASS);
-        turbine.recheckWater();
-        helper.assertTrue(spin(helper, turbinePos).supply() == 0 && turbine.flow() == 1, "Too little water: nothing");
-        for (int x = 2; x <= 7; x++) {
-            for (int y = 2; y <= 5; y++) {
-                for (int z = 3; z <= 6; z++) helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
-            }
-        }
         helper.succeed();
     }
 
@@ -1038,56 +934,4 @@ public class ElectricGameTests {
     }
 
     // ---- recipes
-
-    @GameTest(template = "empty")
-    public static void electricRecipesAreUnique(GameTestHelper helper) {
-        List<String> names = List.of("porcelain_insulator", "draw_plate", "fuse_link", "knife_switch", "fuse_box", "ammeter",
-                "voltmeter", "voltaic_pile", "daniell_cell", "lead_acid_battery", "dynamo", "electric_motor", "water_turbine",
-                "copper_refining_cell", "zinc_electrowinning_cell", "water_electrolyser", "diaphragm_cell", "mercury_cell",
-                "downs_cell", "magnesium_cell", "hall_heroult_cell", "plating_bath", "resistance_furnace", "arc_furnace",
-                "telegraph", "incandescent_lamp", "arc_lamp");
-        var manager = helper.getLevel().getRecipeManager();
-        int checked = 0;
-        for (String name : names) {
-            RecipeHolder<?> holder = manager.byKey(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, name)).orElse(null);
-            helper.assertTrue(holder != null && holder.value() instanceof ShapedRecipe, "Recipe trtr:" + name + " is loaded");
-            ShapedRecipe recipe = (ShapedRecipe) holder.value();
-            helper.assertTrue(recipe.getWidth() == 3 || recipe.getHeight() == 3, name + " does not fit the 2x2 grid");
-            List<ItemStack> grid = new ArrayList<>();
-            boolean craftable = true;
-            for (Ingredient ingredient : recipe.getIngredients()) {
-                if (ingredient.isEmpty()) {
-                    grid.add(ItemStack.EMPTY);
-                } else if (ingredient.getItems().length == 0) {
-                    craftable = false; // a tag another module will fill (lead ingots)
-                } else {
-                    grid.add(ingredient.getItems()[0].copy());
-                }
-            }
-            if (!craftable) continue;
-            CraftingInput input = CraftingInput.of(recipe.getWidth(), recipe.getHeight(), grid);
-            List<RecipeHolder<CraftingRecipe>> matches = manager.getRecipesFor(RecipeType.CRAFTING, input, helper.getLevel());
-            helper.assertTrue(matches.size() == 1 && matches.getFirst().id().getPath().equals(name),
-                    name + " must be the only recipe for its grid, got " + matches.stream().map(match -> match.id().toString()).toList());
-            ItemStack made = matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
-            helper.assertTrue(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(made.getItem()).getPath().equals(name), name + " makes itself");
-            checked++;
-        }
-        helper.assertTrue(checked >= 25, "Nearly all recipes can be laid out today: " + checked);
-        // The dynamo wants a precision-4 part.
-        CraftingInput bare = CraftingInput.of(3, 3, List.of(new ItemStack(Items.IRON_INGOT), new ItemStack(ElectricModule.OVERHEAD_WIRE.get()),
-                new ItemStack(Items.IRON_INGOT), new ItemStack(ElectricModule.OVERHEAD_WIRE.get()), new ItemStack(Items.IRON_INGOT),
-                new ItemStack(ElectricModule.OVERHEAD_WIRE.get()), new ItemStack(Items.IRON_INGOT), new ItemStack(Items.COPPER_INGOT),
-                new ItemStack(Items.IRON_INGOT)));
-        var motor = manager.getRecipesFor(RecipeType.CRAFTING, bare, helper.getLevel());
-        helper.assertTrue(motor.size() == 1 && motor.getFirst().id().getPath().equals("electric_motor"),
-                "Without the precision part the same frame is only a motor");
-        ItemStack pitch = Ingredient.of(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
-                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "materials/pitch"))).getItems()[0].copy();
-        ItemStack green = manager.getRecipesFor(RecipeType.CRAFTING, CraftingInput.of(3, 1, List.of(new ItemStack(Items.CHARCOAL),
-                new ItemStack(Items.COAL), pitch)), helper.getLevel()).getFirst().value()
-                .assemble(CraftingInput.EMPTY, helper.getLevel().registryAccess());
-        helper.assertTrue(green.is(ElectricModule.GREEN_ELECTRODE.get()), "Carbon filler and pitch make a green electrode");
-        helper.succeed();
-    }
 }

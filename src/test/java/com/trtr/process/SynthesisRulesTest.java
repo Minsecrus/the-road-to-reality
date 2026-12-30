@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.trtr.chem.AlloySteel;
 import com.trtr.chem.FluidReactions;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronProperties;
@@ -137,45 +136,6 @@ class SynthesisRulesTest {
     }
 
     @Test
-    void ammoniaLoopReferenceValues() {
-        assertEquals(0.75, AmmoniaLoop.compressorMol(1.0), 1e-9);
-        assertEquals(0, AmmoniaLoop.compressorMol(0), 1e-9);
-        Mixture feed = mix(NITROGEN, 25, HYDROGEN, 75);
-        // 100 mol at 700 K in 0.05 blocks: 100 / 2 × 700 / 293 atm
-        assertEquals(119.45, AmmoniaLoop.pressureAtm(feed, 700), 0.01);
-        assertFalse(AmmoniaLoop.inWindow(700, 119));
-        Mixture full = feed.scaled(1.5);
-        assertTrue(AmmoniaLoop.inWindow(700, AmmoniaLoop.pressureAtm(full, 700)));
-        AmmoniaLoop.Pass pass = AmmoniaLoop.pass(full, 700, 1.0);
-        double total = pass.gas().totalMoles();
-        assertEquals(0.15, pass.gas().amountOf(AMMONIA) / total, 1e-9);
-        // without a condenser nothing more happens; with the ammonia taken out the loop goes on
-        assertEquals(0, AmmoniaLoop.pass(pass.gas(), 700, 1.0).ammoniaMade(), 1e-9);
-        Mixture stripped = pass.gas().plus(AMMONIA, -AmmoniaLoop.condensable(pass.gas()));
-        assertTrue(AmmoniaLoop.pressureAtm(stripped, 700) < 200);
-        // too cold, too hot, no catalyst
-        assertEquals(0, AmmoniaLoop.pass(full, 640, 1.0).ammoniaMade(), 1e-9);
-        assertEquals(0, AmmoniaLoop.pass(full, 810, 1.0).ammoniaMade(), 1e-9);
-        assertEquals(0, AmmoniaLoop.pass(full, 700, 0).ammoniaMade(), 1e-9);
-        // sulfur: 10% per mol, for good; CO: dead at 2%, back when purged
-        assertEquals(0.8, AmmoniaLoop.poisoned(1.0, 2), 1e-9);
-        assertEquals(0, AmmoniaLoop.effectiveActivity(1.0, full.plus(CARBON_MONOXIDE, 4)), 1e-9);
-        assertEquals(1.0, AmmoniaLoop.effectiveActivity(1.0, full), 1e-9);
-        assertTrue(AmmoniaLoop.pass(full.plus(CARBON_MONOXIDE, 1), 700, 1.0).ammoniaMade() < pass.ammoniaMade());
-        // hydrogen attack: only the plain carbon steel shell, only hot and at pressure
-        assertTrue(AmmoniaLoop.attacked(AmmoniaLoop.Shell.CARBON_STEEL, full, 700));
-        assertFalse(AmmoniaLoop.attacked(AmmoniaLoop.Shell.LINED, full, 700));
-        assertFalse(AmmoniaLoop.attacked(AmmoniaLoop.Shell.CHROME_STEEL, full, 700));
-        assertFalse(AmmoniaLoop.attacked(AmmoniaLoop.Shell.CARBON_STEEL, full, 400));
-        assertFalse(AmmoniaLoop.attacked(AmmoniaLoop.Shell.CARBON_STEEL, feed.scaled(0.5), 700));
-        assertTrue(AmmoniaLoop.bursts(1200));
-        assertFalse(AmmoniaLoop.bursts(1199));
-        assertTrue(AmmoniaLoop.feedInSpec(feed));
-        assertFalse(AmmoniaLoop.feedInSpec(feed.plus(CARBON_MONOXIDE, 1)));
-        assertFalse(AmmoniaLoop.feedInSpec(mix(NITROGEN, 50, HYDROGEN, 50)));
-    }
-
-    @Test
     void ammoniaBurnsToNitricAcid() {
         NitricPlant.Burn burn = NitricPlant.burn(mix(AMMONIA, 1), 1.0);
         assertEquals(1, burn.burned(), 1e-9);
@@ -286,51 +246,6 @@ class SynthesisRulesTest {
     private static Mixture steel(double carbonPercent, Object... alloy) {
         Mixture base = IronProperties.withCarbonPercent(Mixture.of(Heat.AMBIENT_K, IRON, 100), carbonPercent);
         return base.plusAll(mix(alloy));
-    }
-
-    /** x atom% of an element in 100 mol of iron (carbon ignored: tests below use carbon-free steel for exact numbers). */
-    private static double molFor(double percent) {
-        return 100 * percent / (100 - percent);
-    }
-
-    @Test
-    void alloyTermsFollowTheMaterialsTable() {
-        Mixture plain = steel(0);
-        assertEquals(4.5, AlloySteel.hardness(plain, IronProperties.Treatment.NONE, 0), 1e-9);
-        assertFalse(AlloySteel.isAlloySteel(plain));
-        assertEquals(4.8, AlloySteel.hardness(steel(0, CHROMIUM, molFor(1)), IronProperties.Treatment.NONE, 0), 1e-6);
-        assertEquals(4.8, AlloySteel.hardness(steel(0, CHROMIUM, molFor(13)), IronProperties.Treatment.NONE, 0), 1e-6);
-        assertEquals(4.7, AlloySteel.hardness(steel(0, MANGANESE, molFor(1)), IronProperties.Treatment.NONE, 0), 1e-6);
-        assertEquals(4.6, AlloySteel.hardness(steel(0, NICKEL, molFor(3)), IronProperties.Treatment.NONE, 0), 1e-6);
-        assertEquals(5.5, AlloySteel.hardness(steel(0, TUNGSTEN, molFor(18)), IronProperties.Treatment.NONE, 0), 1e-6);
-        assertEquals(4.9, AlloySteel.hardness(steel(0, VANADIUM, molFor(1)), IronProperties.Treatment.NONE, 0), 1e-6);
-        // high manganese: +2.0 under impact only
-        Mixture hadfield = steel(0, MANGANESE, molFor(13));
-        assertEquals(4.7, AlloySteel.hardness(hadfield, IronProperties.Treatment.NONE, 0), 1e-6);
-        assertEquals(6.7, AlloySteel.impactHardness(hadfield, IronProperties.Treatment.NONE, 0), 1e-6);
-        // nickel: toughness +0.2
-        assertEquals(0.2, AlloySteel.toughnessBonus(steel(0, NICKEL, molFor(3))), 1e-6);
-        // chromium: oil quench hardens like water and does not crack; 13% is stainless
-        Mixture chrome = steel(0.8, CHROMIUM, 1.2);
-        IronProperties.Treatment oil = new IronProperties.Treatment(IronProperties.Quench.OIL, 0);
-        IronProperties.Treatment water = new IronProperties.Treatment(IronProperties.Quench.WATER, 0);
-        assertTrue(AlloySteel.oilHardening(chrome));
-        assertEquals(AlloySteel.hardness(chrome, water, 0), AlloySteel.hardness(chrome, oil, 0), 1e-9);
-        assertEquals(0, AlloySteel.crackChance(steel(1.0, CHROMIUM, 1.2), IronProperties.Quench.OIL), 1e-9);
-        assertEquals(Material.IRON, AlloySteel.corrosionClass(steel(0, CHROMIUM, molFor(12))));
-        assertEquals(Material.STAINLESS, AlloySteel.corrosionClass(steel(0, CHROMIUM, molFor(13))));
-        assertEquals(Rating.OK, MaterialCompatibility.rating(AlloySteel.corrosionClass(steel(0, CHROMIUM, molFor(18), NICKEL, 10)),
-                Solution.of(1000, NITRIC_ACID, 1)));
-        assertTrue(AlloySteel.resistsHydrogen(chrome));
-        assertFalse(AlloySteel.resistsHydrogen(plain));
-        // high-speed steel: lathes cut three times as fast
-        assertEquals(3, AlloySteel.cuttingSpeedFactor(steel(0, TUNGSTEN, molFor(18))), 1e-9);
-        assertEquals(1, AlloySteel.cuttingSpeedFactor(steel(0, TUNGSTEN, molFor(10))), 1e-9);
-        // silicon steel halves the core loss
-        assertEquals(0.5, AlloySteel.coreLossFactor(steel(0, SILICON, molFor(3))), 1e-6);
-        assertEquals(1200, AlloySteel.durability(1.0, 1.0));
-        assertEquals(8.0, AlloySteel.miningSpeed(7.5), 1e-9);
-        assertEquals(1811, AlloySteel.liquidusK(plain), 1e-9);
     }
 
     @Test

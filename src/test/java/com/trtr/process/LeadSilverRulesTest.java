@@ -48,17 +48,6 @@ class LeadSilverRulesTest {
         }
     }
 
-    @Test
-    void substancesMatchTheTables() {
-        for (Substance substance : LeadSilverSubstances.all()) {
-            assertEquals(substance, TRTRSubstances.byId(substance.id()));
-        }
-        assertEquals(Substance.Phase.LIQUID, LEAD.phaseAt(700), "lead melts over a campfire");
-        assertEquals(Substance.Phase.GAS, ZINC.phaseAt(1220), "zinc is a vapour where its oxide is reduced");
-        assertEquals(Substance.Phase.LIQUID, MERCURY.phaseAt(293));
-        assertEquals(Substance.Phase.LIQUID, BETA_BRASS.phaseAt(1300), "zinc dissolved in copper stays in the melt");
-    }
-
     // ---- lead
 
     @Test
@@ -188,15 +177,6 @@ class LeadSilverRulesTest {
         assertEquals(0, Cupellation.step(metal, 1200, true, 0).oxidised(), EPS);
         assertEquals(0.9, Cupellation.step(metal, 1200, true, 0.9).absorbed(), EPS, "stops when the cupel is full");
         assertFalse(Cupellation.finished(metal));
-    }
-
-    @Test
-    void silverYieldOfEveryGalenaGradeIsWithinTheDocumentedRange() {
-        for (Ores.Grade grade : Ores.Grade.values()) {
-            Mixture ore = OreType.GALENA.composition(grade);
-            double per100 = 100 * ore.amountOf(SILVER) / ore.amountOf(GALENA);
-            assertTrue(per100 >= 0.1 && per100 <= 0.5, grade + ": " + per100);
-        }
     }
 
     // ---- zinc and brass

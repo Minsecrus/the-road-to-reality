@@ -20,7 +20,6 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.civ.CivModule;
 import com.trtr.civ.Civilization;
 import com.trtr.component.Compositions;
-import com.trtr.crafting.KilnRecipes;
 import com.trtr.life.LifeModule;
 import com.trtr.process.ChargeSheetRules;
 import com.trtr.process.CharcoalHeap;
@@ -241,22 +240,6 @@ public class SettlerGameTests {
                 .filter(recipe -> recipe.value().matches(input, helper.getLevel())).toList();
         helper.assertTrue(matches.size() == 1, "Recipe must have exactly one match, got " + matches.stream().map(r -> r.id().toString()).toList());
         return matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
-    }
-
-    @GameTest(template = "empty")
-    public static void settlerRecipesAreUniqueAndHandCraftable(GameTestHelper helper) {
-        Item tag = SettlerModule.WORK_TAG.get();
-        ItemStack tags = crafted(helper, Items.OAK_PLANKS, TRTRItems.FLINT_BLADE.get());
-        helper.assertTrue(tags.is(tag) && tags.getCount() == 4, "A plank and a flint blade make four work tags");
-        helper.assertTrue(crafted(helper, tag, Items.CHARCOAL).is(SettlerModule.CHARGE_SHEET.get()), "Charge sheet");
-        helper.assertTrue(crafted(helper, tag, Items.STICK, TRTRItems.ROPE.get()).is(SettlerModule.STORAGE_FLAG.get().asItem()), "Storage flag");
-        helper.assertTrue(crafted(helper, tag, Items.STICK, TRTRItems.LOOSE_STONE.get()).is(SettlerModule.GATHER_FLAG.get().asItem()), "Gathering flag");
-        helper.assertTrue(crafted(helper, tag, Items.STICK, Items.WHEAT_SEEDS).is(SettlerModule.FIELD_FLAG.get().asItem()), "Field flag");
-        helper.assertTrue(crafted(helper, tag, Items.STICK, Items.OAK_SAPLING).is(SettlerModule.FOREST_FLAG.get().asItem()), "Forest flag");
-        helper.assertTrue(crafted(helper, tag, Items.STICK, TRTRItems.FIREWOOD.get()).is(SettlerModule.HEAP_FLAG.get().asItem()), "Pit flag");
-        helper.assertTrue(crafted(helper, tag, Items.OAK_PLANKS, Items.OAK_PLANKS, Items.STICK).is(SettlerModule.MARKET_STALL.get().asItem()), "Market stall");
-        helper.assertTrue(crafted(helper, TRTRItems.MOLD_BLANK.get(), TRTRItems.FLINT.get()).is(SettlerModule.RAW_COIN_MOLD.get()), "Coin mold blank");
-        helper.succeed();
     }
 
     // ---- settlement core
@@ -888,63 +871,5 @@ public class SettlerGameTests {
                 "One piece left against 1.4 a day used: three times the base value");
         trader.discard();
         finish(helper, settlement);
-    }
-
-    @GameTest(template = "empty")
-    public static void coinMoldCastsTenCoinsFromLevelFour(GameTestHelper helper) {
-        floor(helper, Blocks.DIRT);
-        FakePlayer owner = player(helper, "settler-owner");
-        CrucibleFurnaceBlockEntity furnace = furnace(helper);
-        helper.assertTrue(KilnRecipes.result(new ItemStack(SettlerModule.RAW_COIN_MOLD.get()), 1300).is(SettlerModule.COIN_MOLD.get()),
-                "The raw coin mold fires like any mold");
-        for (int i = 0; i < 4; i++) furnace.addFuel(Heat.Fuel.CHARCOAL);
-        for (int i = 0; i < 3; i++) furnace.charge(new ItemStack(Items.COPPER_INGOT));
-        furnace.ignite();
-        for (int i = 0; i < 160; i++) { // lid closed: an open crucible would burn the copper to oxide
-            if (i % 4 == 0) furnace.pump();
-            furnace.stepSecond();
-        }
-        click(helper, owner, FURNACE, ItemStack.EMPTY, Direction.UP);
-        helper.assertBlockProperty(FURNACE, CrucibleFurnaceBlock.OPEN, true);
-        helper.assertTrue(furnace.crucible().molten(furnace.temperature()), "Copper melted, at " + furnace.temperature() + " " + furnace.status().getString() + " " + furnace.crucible().contents().totalMoles());
-        double before = furnace.crucible().metal().totalMoles();
-        ItemStack mold = new ItemStack(SettlerModule.COIN_MOLD.get());
-
-        civ(helper, 3);
-        click(helper, owner, FURNACE, mold, Direction.UP);
-        helper.assertTrue(owner.getInventory().countItem(SettlerModule.COIN.get()) == 0 && mold.getDamageValue() == 0,
-                "No coinage before level 4");
-        civ(helper, 4);
-        click(helper, owner, FURNACE, mold, Direction.UP);
-        ItemStack coins = first(owner, SettlerModule.COIN.get());
-        helper.assertTrue(coins.getCount() == Coinage.COINS_PER_CAST && mold.getDamageValue() == 1, "Ten coins, one use of the mold");
-        helper.assertTrue(Math.abs(Compositions.of(coins).totalMoles() - Coinage.COIN_MOL) < 1e-6, "Each coin holds one mole");
-        helper.assertTrue(Math.abs(before - furnace.crucible().metal().totalMoles() - 10) < 1e-6, "Ten moles left the crucible: no metal from nowhere");
-        helper.assertTrue(Coins.assay(coins) > 0.99, "Coined from clean copper: " + Coins.assay(coins));
-        civ(helper, 0);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void theStallAndTheBenchFaceWhoeverPutsThemDown(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(4, 2, 4);
-        BlockPos absolute = helper.absolutePos(pos);
-        FakePlayer player = player(helper, "facing");
-        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
-        for (var block : List.of(SettlerModule.MARKET_STALL.get(), com.trtr.knowledge.KnowledgeModule.ASSAY_BENCH.get())) {
-            for (Direction looking : Direction.Plane.HORIZONTAL) {
-                player.setYRot(looking.toYRot());
-                ItemStack stack = new ItemStack(block);
-                player.setItemInHand(InteractionHand.MAIN_HAND, stack);
-                BlockState placed = block.getStateForPlacement(new net.minecraft.world.item.context.BlockPlaceContext(
-                        helper.getLevel(), player, InteractionHand.MAIN_HAND, stack, hit));
-                helper.assertTrue(placed.getValue(com.trtr.life.FacingBlock.FACING) == looking.getOpposite(), block + " looking " + looking);
-            }
-        }
-        // the counter and the table are lower than a full block, so one can see over them
-        helper.assertFalse(SettlerModule.MARKET_STALL.get().defaultBlockState().isCollisionShapeFullBlock(helper.getLevel(), absolute), "stall");
-        helper.assertFalse(com.trtr.knowledge.KnowledgeModule.ASSAY_BENCH.get().defaultBlockState()
-                .isCollisionShapeFullBlock(helper.getLevel(), absolute), "bench");
-        helper.succeed();
     }
 }

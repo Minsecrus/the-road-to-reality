@@ -84,7 +84,6 @@
 带棱的碎块、细砂堆、玻璃质渣块、带气孔的铜饼、开裂的焙烧矿、断口朝前的铸铁条、混料堆、带孔的圆饼、泥团、圆球。
 画在 `scripts/paint_looks_parts.py` 的 `PRODUCTS` 里，原来的十张彩色图没有别处用，已删。两种铂网仍由原图拆出。
 这些物品保持各自的外形，只接染色，不接“形态”：它们各有名字和用途，形状不随成分变。
-测试：`ProductTintGameTests`、`ProductFormTest.catalystDarkensAsItIsPoisoned`。
 
 ## 工具重复
 

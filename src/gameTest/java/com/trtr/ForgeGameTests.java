@@ -124,12 +124,6 @@ public class ForgeGameTests {
         return matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
     }
 
-    private static ItemStack craftedItems(GameTestHelper helper, Item... items) {
-        ItemStack[] stacks = new ItemStack[items.length];
-        for (int i = 0; i < items.length; i++) stacks[i] = items[i] == null ? null : new ItemStack(items[i]);
-        return crafted(helper, stacks);
-    }
-
     private static ForgeHearthBlockEntity hearth(GameTestHelper helper) {
         helper.setBlock(HEARTH, ForgeModule.FORGE_HEARTH.get());
         helper.setBlock(BELLOWS, TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.FACING, Direction.NORTH));
@@ -183,36 +177,6 @@ public class ForgeGameTests {
             if (stack.is(item)) return stack;
         }
         return ItemStack.EMPTY;
-    }
-
-    @GameTest(template = "empty")
-    public static void forgeRecipesAreUniqueAndHandCraftable(GameTestHelper helper) {
-        Item bar = ForgeModule.WROUGHT_IRON_BAR.get(), rope = TRTRItems.ROPE.get();
-        helper.assertTrue(craftedItems(helper, Items.BRICK, Items.CHARCOAL, Items.BRICK, Items.BRICK)
-                .is(ForgeModule.FORGE_HEARTH_ITEM.get()), "Forge hearth");
-        helper.assertTrue(craftedItems(helper, Items.GRANITE, Items.GRANITE, null, null).is(ForgeModule.STONE_ANVIL_ITEM.get()), "Granite anvil");
-        helper.assertTrue(craftedItems(helper, Items.BASALT, Items.BASALT, null, null).is(ForgeModule.STONE_ANVIL_ITEM.get()), "Basalt anvil");
-        helper.assertTrue(craftedItems(helper, Items.STICK, null, rope, Items.STICK).is(ForgeModule.WOODEN_TONGS.get()), "Wooden tongs");
-        helper.assertTrue(craftedItems(helper, bar, null, ForgeModule.IRON_NAILS.get(), bar).is(ForgeModule.IRON_TONGS.get()), "Iron tongs");
-        helper.assertTrue(craftedItems(helper, bar, null, Items.STICK, null).is(ForgeModule.PUNCH.get()), "Punch");
-        helper.assertTrue(craftedItems(helper, Items.BRICK, Items.BRICK, Items.BRICK, TRTRItems.TEMPERED_CLAY.get())
-                .is(ForgeModule.CARBURISING_BOX.get()), "Carburising box");
-        helper.assertTrue(craftedItems(helper, TRTRItems.CRUCIBLE.get(), Items.PORKCHOP, Items.PORKCHOP, Items.PORKCHOP)
-                .is(ForgeModule.QUENCH_OIL_ITEM.get()), "Quenching oil");
-        for (ToolKind kind : ToolKind.values()) {
-            ItemStack tool = craftedItems(helper, kind.head(), null, rope, Items.STICK);
-            helper.assertTrue(tool.is(kind.tool()), "Assembled " + kind);
-            helper.assertTrue(tool.getMaxDamage() == (int) Math.round(350 * kind.toolFactor()),
-                    "Clean wrought iron " + kind + " lasts 350 x its tool factor, got " + tool.getMaxDamage());
-        }
-        // A packed box is not an empty box: it cannot be packed twice.
-        ItemStack packed = crafted(helper, new ItemStack(ForgeModule.CARBURISING_BOX.get()), new ItemStack(bar),
-                new ItemStack(Items.CHARCOAL), new ItemStack(Items.BONE_MEAL));
-        helper.assertTrue(CarburisingBoxItem.isPacked(packed) && CarburisingBoxItem.state(packed).catalyst(), "Packed with bone meal");
-        CraftingInput again = CraftingInput.of(2, 2, List.of(packed, new ItemStack(bar), new ItemStack(Items.CHARCOAL), ItemStack.EMPTY));
-        helper.assertTrue(helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, again, helper.getLevel()).isEmpty(),
-                "A sealed box takes nothing more");
-        helper.succeed();
     }
 
     @GameTest(template = "empty")

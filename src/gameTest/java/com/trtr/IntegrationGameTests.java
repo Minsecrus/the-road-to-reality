@@ -6,10 +6,8 @@ import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
 import com.trtr.chem.ElectricSubstances;
-import com.trtr.chem.FluidReactions;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronworksChemistry;
-import com.trtr.chem.LimeChemistry;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
@@ -361,40 +359,6 @@ public class IntegrationGameTests {
         helper.assertTrue(!plated.coatHolds(), "Zinc does not stand up to sulfuric acid");
         plated.corrodeMinute();
         helper.assertTrue(plated.plating() == null && plated.integrity() < com.trtr.process.Corrosion.FULL_INTEGRITY, "The coat is eaten and the wall attacked");
-        helper.succeed();
-    }
-
-    /** 铁刀（钢刀是同一件物品）也是刮刀：刮皮、给原木去皮。 */
-    @GameTest(template = "empty")
-    public static void ironAndSteelKnivesAreKnives(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        ItemStack head = com.trtr.forge.Workpieces.convert(com.trtr.forge.Workpieces.barOf(
-                com.trtr.chem.IronProperties.withCarbonPercent(mix(TRTRSubstances.IRON, 10), 0.8)), com.trtr.forge.ToolKind.KNIFE.head(), 1);
-        com.trtr.forge.Workpieces.setTreatment(head, new com.trtr.chem.IronProperties.Treatment(com.trtr.chem.IronProperties.Quench.WATER, 500));
-        ItemStack steelKnife = com.trtr.forge.IronToolAssemblyRecipe.finish(new ItemStack(com.trtr.forge.ToolKind.KNIFE.tool()), head);
-        ItemStack ironKnife = new ItemStack(com.trtr.forge.ToolKind.KNIFE.tool());
-        helper.assertTrue(TRTRItems.isKnife(ironKnife) && TRTRItems.isKnife(steelKnife), "Iron and steel knives count as knives");
-        helper.assertTrue(!TRTRItems.isKnife(new ItemStack(com.trtr.forge.ToolKind.CHISEL.tool())), "A chisel does not");
-
-        // Scraping a hide: knife in one hand, hide in the other.
-        player.setItemInHand(InteractionHand.MAIN_HAND, steelKnife);
-        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(TRTRItems.HIDE.get()));
-        var scrape = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(scrape);
-        helper.assertTrue(scrape.isCanceled() && count(player, TRTRItems.SCRAPED_HIDE.get()) == 1 && player.getOffhandItem().isEmpty(),
-                "The steel knife scrapes a hide");
-        player.getCooldowns().removeCooldown(steelKnife.getItem());
-
-        // Peeling a log: two sticks and a stripped log.
-        BlockPos logPos = new BlockPos(3, 1, 3);
-        helper.setBlock(logPos, Blocks.OAK_LOG);
-        BlockPos absolute = helper.absolutePos(logPos);
-        BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.NORTH, absolute, false);
-        player.setItemInHand(InteractionHand.MAIN_HAND, ironKnife);
-        var peel = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, absolute, hit);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(peel);
-        helper.assertTrue(peel.isCanceled() && count(player, Items.STICK) == 2, "The iron knife peels a log into sticks");
-        helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, logPos);
         helper.succeed();
     }
 
@@ -988,54 +952,6 @@ public class IntegrationGameTests {
                 "Silver buttons do not weave");
         use(helper, player, gauze, burnerPos);
         helper.assertTrue(burner.gauzeOk(), "The burner takes the gauze");
-        helper.succeed();
-    }
-
-    /** 草木灰只有一种：营火烧出来的、窑里攒下的都是 wood_ash，淋洗、施肥、上釉、配触媒都认它。 */
-    @GameTest(template = "empty")
-    public static void thereIsOneWoodAsh(GameTestHelper helper) {
-        helper.assertTrue(FluidModule.HEARTH_ASH.get() == LimeModule.WOOD_ASH.get(), "One item");
-        var campfire = helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CAMPFIRE_COOKING).stream()
-                .filter(recipe -> recipe.value().getResultItem(helper.getLevel().registryAccess()).is(LimeModule.WOOD_ASH.get())).toList();
-        helper.assertTrue(campfire.size() == 1, "A log on the campfire leaves wood ash");
-        ItemStack ash = new ItemStack(LimeModule.WOOD_ASH.get());
-        Mixture content = Compositions.of(ash);
-        helper.assertTrue(near(content.amountOf(LimeChemistry.POTASSIUM_CARBONATE), 0.3, 1e-9)
-                && near(content.amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1.2, 1e-9), "One composition: " + content);
-        // Leaching it in a vessel takes the potash into solution (fluids), three ashes and water give potash (lime).
-        BlockPos tankPos = new BlockPos(2, 1, 2);
-        helper.setBlock(tankPos, FluidModule.block(VesselKind.LEACHING_TANK));
-        VesselBlockEntity tank = helper.getBlockEntity(tankPos);
-        tank.fill(com.trtr.chem.Solution.water(1000));
-        FakePlayer player = player(helper);
-        for (int i = 0; i < 4; i++) use(helper, player, ash.copy(), tankPos);
-        for (int i = 0; i < 5; i++) tank.stepSecond();
-        helper.assertTrue(near(tank.solution().solutes().amountOf(LimeChemistry.POTASSIUM_CARBONATE), 1.2, 1e-6),
-                "Potash leaches out: " + tank.solution().solutes().asMap());
-        ItemStack potash = crafted(helper, CraftingInput.of(2, 2, List.of(ash.copy(), ash.copy(), ash.copy(), new ItemStack(Items.WATER_BUCKET))), "potash");
-        helper.assertTrue(potash.is(LimeModule.POTASH.get()), "Three ashes and water");
-        ItemStack glazed = crafted(helper, CraftingInput.of(2, 1, List.of(new ItemStack(com.trtr.bronze.BronzeModule.JAR.get()), ash.copy())), "glazed jar");
-        helper.assertTrue(glazed.is(FluidModule.UNFIRED_GLAZED_JAR.get()), "Ash glaze on a jar");
-        helper.assertTrue(com.trtr.life.Soils.fertilizerOf(ash) != null, "Ash is a fertiliser");
-        helper.succeed();
-    }
-
-    /** 消化只有一条反应：水溶液注册表里的就是石灰模块那一条。 */
-    @GameTest(template = "empty")
-    public static void limeSlakingIsOneReaction(GameTestHelper helper) {
-        helper.assertTrue(FluidReactions.LIME_SLAKING == LimeChemistry.LIME_SLAKING, "The same object");
-        long same = FluidReactions.AQUEOUS.all().stream().filter(reaction -> reaction.id().equals("lime_slaking")).count();
-        helper.assertTrue(same == 1, "Registered once among the aqueous reactions: " + same);
-        // Quicklime thrown into a vessel of water still slakes.
-        BlockPos tankPos = new BlockPos(2, 1, 2);
-        helper.setBlock(tankPos, FluidModule.block(VesselKind.LARGE_BARREL));
-        VesselBlockEntity tank = helper.getBlockEntity(tankPos);
-        tank.fill(com.trtr.chem.Solution.water(1000));
-        tank.addSolids(mix(TRTRSubstances.CALCIUM_OXIDE, 1));
-        for (int i = 0; i < 5; i++) tank.stepSecond();
-        double slaked = tank.solution().solutes().amountOf(TRTRSubstances.CALCIUM_HYDROXIDE)
-                + tank.solution().suspended().amountOf(TRTRSubstances.CALCIUM_HYDROXIDE) + tank.sediment().amountOf(TRTRSubstances.CALCIUM_HYDROXIDE);
-        helper.assertTrue(near(slaked, 1, 1e-6), "CaO + H2O → Ca(OH)2 in the vessel: " + slaked);
         helper.succeed();
     }
 

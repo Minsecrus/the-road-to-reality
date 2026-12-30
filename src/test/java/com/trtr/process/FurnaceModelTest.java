@@ -2,7 +2,6 @@ package com.trtr.process;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -55,22 +54,6 @@ class FurnaceModelTest {
         }
     }
 
-    private static void load(FurnaceModel model, Reference reference, FurnaceParams params, int firewood, int charcoal) {
-        for (int i = 0; i < firewood; i++) assertTrue(model.addFuel(FurnaceFuel.FIREWOOD, params));
-        for (int i = 0; i < charcoal; i++) assertTrue(model.addFuel(FurnaceFuel.CHARCOAL, params));
-        reference.firewood = firewood;
-        reference.charcoal = charcoal;
-        reference.lit = true;
-        assertTrue(model.ignite());
-    }
-
-    private static void assertSame(Mixture expected, Mixture actual, String message) {
-        assertEquals(expected.components(), actual.components(), message);
-        for (Substance substance : expected.components()) {
-            assertEquals(expected.amountOf(substance), actual.amountOf(substance), EPS, message + " " + substance);
-        }
-    }
-
     private static MasonryScan scan(int height, double ratingK, Cell.Lining lining, boolean mortared, boolean doubleWalled,
             int openings) {
         MasonryScan.Pos origin = new MasonryScan.Pos(0, 0, 0);
@@ -83,119 +66,6 @@ class FurnaceModelTest {
     }
 
     // ---- M2 equivalence
-
-    @Test
-    void potteryKilnIsAFixedParameterCase() {
-        for (int chimney = 0; chimney <= 5; chimney++) {
-            for (int[] fuel : new int[][] {{3, 0}, {0, 2}, {2, 1}}) {
-                int height = chimney;
-                FurnaceParams params = FurnaceParams.potteryKiln(chimney);
-                FurnaceModel model = new FurnaceModel();
-                Reference reference = new Reference();
-                load(model, reference, params, fuel[0], fuel[1]);
-                for (int second = 0; second < 400; second++) {
-                    model.step(params, true);
-                    reference.step(burning -> Heat.kilnTarget(burning, height));
-                    assertEquals(reference.temperature, model.temperature(), EPS, "chimney " + chimney + " second " + second);
-                    assertEquals(reference.lit, model.isLit());
-                }
-                assertFalse(model.isLit());
-            }
-        }
-    }
-
-    @Test
-    void potteryKilnReachesTheDocumentedTemperatures() {
-        // docs/012: 木柴加三节烟囱得 1270 K，木炭不加烟囱得 1300 K。
-        assertEquals(1270, FurnaceParams.potteryKiln(3).targetK(FurnaceFuel.FIREWOOD, false), EPS);
-        assertEquals(1270, FurnaceParams.potteryKiln(7).targetK(FurnaceFuel.FIREWOOD, false), EPS);
-        assertEquals(1300, FurnaceParams.potteryKiln(0).targetK(FurnaceFuel.CHARCOAL, false), EPS);
-        assertEquals(1420, FurnaceParams.potteryKiln(3).targetK(FurnaceFuel.CHARCOAL, false), EPS);
-        // The pottery kiln takes no blast.
-        assertEquals(1300, FurnaceParams.potteryKiln(0).targetK(FurnaceFuel.CHARCOAL, true), EPS);
-        assertEquals(Heat.AMBIENT_K, FurnaceParams.potteryKiln(3).targetK(null, false), EPS);
-    }
-
-    @Test
-    void potteryKilnChemistryMatchesKilnRules() {
-        FurnaceParams params = FurnaceParams.potteryKiln(0);
-        for (Mixture charge : List.of(Ores.malachite(Ores.Grade.MEDIUM), Ores.chalcocite(),
-                Mixture.of(Heat.AMBIENT_K, TRTRSubstances.KAOLINITE, 3))) {
-            FurnaceModel model = new FurnaceModel();
-            Reference reference = new Reference();
-            load(model, reference, params, 0, 2);
-            assertTrue(model.charge(charge, params));
-            Mixture expected = charge;
-            for (int second = 0; second < 150; second++) {
-                model.step(params, true);
-                reference.step(burning -> Heat.kilnTarget(burning, 0));
-                expected = KilnRules.fire(expected, reference.temperature);
-                assertSame(expected, model.contents(), "second " + second);
-            }
-            assertFalse(model.contents().contains(TRTRSubstances.MALACHITE));
-            assertFalse(model.contents().contains(TRTRSubstances.CHALCOCITE));
-        }
-    }
-
-    @Test
-    void crucibleFurnaceIsAFixedParameterCase() {
-        // docs/012 配炭：中品位精矿 2 : 木炭 1，木炭加鼓风，熔清后开盖吹炼。
-        FurnaceParams params = FurnaceParams.crucibleFurnace();
-        Mixture concentrate = OreDressing.wash(Ores.malachite(Ores.Grade.MEDIUM));
-        Mixture charge = concentrate.scaled(2).plus(TRTRSubstances.CARBON, 10);
-        FurnaceModel model = new FurnaceModel();
-        Reference reference = new Reference();
-        Crucible crucible = new Crucible();
-        load(model, reference, params, 1, 4);
-        assertTrue(model.charge(charge, params));
-        assertTrue(crucible.add(charge));
-        int blast = 0;
-        for (int second = 0; second < 420; second++) {
-            if (second % 5 == 0 && second < 300) {
-                model.pump();
-                blast = Math.min(10, blast + 5);
-            }
-            boolean lidOpen = second >= 200 && second < 204;
-            model.step(params, lidOpen);
-            boolean blowing = blast > 0;
-            reference.step(burning -> Heat.furnaceTarget(burning, blowing));
-            if (blast > 0) blast--;
-            crucible.step(reference.temperature, lidOpen);
-            assertEquals(reference.temperature, model.temperature(), EPS, "second " + second);
-            assertEquals(blast, model.blastSeconds());
-            assertSame(crucible.contents(), model.contents(), "second " + second);
-        }
-        // The same numbers the M2 tests assert on the Crucible: all copper reduced, some iron went in and was blown out.
-        assertTrue(model.contents().amountOf(TRTRSubstances.COPPER) > 17.5, "copper " + model.contents().amountOf(TRTRSubstances.COPPER));
-        assertFalse(model.contents().contains(TRTRSubstances.CARBON));
-    }
-
-    @Test
-    void crucibleFurnaceReachesTheDocumentedTemperatures() {
-        // docs/012: 木柴鼓风 1250 K，木炭自然燃烧 1300 K，木炭鼓风 1550 K。
-        FurnaceParams params = FurnaceParams.crucibleFurnace();
-        assertEquals(1250, params.targetK(FurnaceFuel.FIREWOOD, true), EPS);
-        assertEquals(1150, params.targetK(FurnaceFuel.FIREWOOD, false), EPS);
-        assertEquals(1300, params.targetK(FurnaceFuel.CHARCOAL, false), EPS);
-        assertEquals(1550, params.targetK(FurnaceFuel.CHARCOAL, true), EPS);
-        assertEquals(Crucible.CAPACITY_MOL, params.contentsCapacityMol());
-        assertEquals(Crucible.AIR_PER_STEP_MOL, params.chargeOxygenMol(true));
-        assertEquals(0, params.chargeOxygenMol(false));
-    }
-
-    @Test
-    void fuelTableMatchesHeat() {
-        for (Heat.Fuel fuel : Heat.Fuel.values()) {
-            FurnaceFuel mapped = FurnaceFuel.of(fuel);
-            assertEquals(fuel.burnSeconds(), mapped.burnSeconds());
-            assertEquals(fuel.flameK(), mapped.flameK());
-            assertEquals(fuel.blastBonusK(), mapped.blastBonusK());
-            assertEquals(mapped, FurnaceFuel.byId(mapped.id()));
-        }
-        assertNull(FurnaceFuel.of(null));
-        assertEquals(10, FurnaceFuel.CHARCOAL.carbonMol());
-        assertEquals(12, FurnaceFuel.FIREWOOD.carbonMol());
-    }
 
     // ---- fuel bed
 

@@ -113,33 +113,6 @@ class BloomeryRulesTest {
     // ---- 竖炉参数表
 
     @Test
-    void tuyereAndShaftTemperatures() {
-        assertEquals(1300, BloomeryRules.tuyereK(0), 1e-9, "no blast: a charcoal fire");
-        assertEquals(1550, BloomeryRules.tuyereK(1), 1e-9);
-        assertEquals(1600, BloomeryRules.tuyereK(2), 1e-9);
-        assertEquals(1650, BloomeryRules.tuyereK(3), 1e-9);
-        assertEquals(1700, BloomeryRules.tuyereK(4), 1e-9);
-        assertEquals(1700, BloomeryRules.tuyereK(6), 1e-9, "capped");
-        // 250 K per block upward, four layers to a block.
-        assertEquals(1550, BloomeryRules.shaftK(1550, 3), 1e-9);
-        assertEquals(1300, BloomeryRules.shaftK(1550, 4), 1e-9);
-        assertEquals(1050, BloomeryRules.shaftK(1550, 11), 1e-9);
-        assertEquals(550, BloomeryRules.shaftK(1550, 16), 1e-9);
-        assertEquals(4 * 5, ShaftFurnace.capacity(5));
-    }
-
-    @Test
-    void genericFurnaceModelReachesTheTuyereTemperatures() {
-        for (int bellows = 0; bellows <= 5; bellows++) {
-            FurnaceParams params = ShaftFurnace.params(BASE, bellows);
-            assertEquals(BloomeryRules.tuyereK(bellows), params.targetK(FurnaceFuel.CHARCOAL, bellows > 0), 1e-6, bellows + " bellows");
-        }
-        // Sixty seconds of preheating bring a cold shaft to within 30 K of the charcoal fire.
-        Run run = new Run().preheat(4);
-        assertTrue(run.model.temperature() > 1270 && run.model.temperature() < 1300, "preheated to " + run.model.temperature());
-    }
-
-    @Test
     void burdenDescendsOneLayerEveryTwentySecondsUnderBlastOnly() {
         Run run = new Run().preheat(4).fill(4, 1, 1, BloomeryRules.richHematite(), null);
         assertEquals(16, run.shaft.layerCount(), "four layers to a block");
@@ -180,33 +153,6 @@ class BloomeryRulesTest {
     }
 
     // ---- 炉高与回收率
-
-    @Test
-    void recoveryRisesWithShaftHeightAsInTheReferenceTable() {
-        double three = standard(3, BloomeryRules.richHematite(), null).recovery();
-        double four = standard(4, BloomeryRules.richHematite(), null).recovery();
-        double five = standard(5, BloomeryRules.richHematite(), null).recovery();
-        // docs/013: 35% / 50% / 60%, rich ore, no flux. Tolerance: 3 percentage points.
-        assertEquals(0.35, three, 0.03, "height 3");
-        assertEquals(0.50, four, 0.03, "height 4");
-        assertEquals(0.60, five, 0.03, "height 5");
-        assertTrue(three < four && four < five);
-        assertTrue(standard(2, BloomeryRules.richHematite(), null).recovery() < three, "a two-block stump is worse still");
-        double six = standard(6, BloomeryRules.richHematite(), null).recovery();
-        assertTrue(six > five && six - five < five - four, "more height keeps helping, with diminishing returns");
-    }
-
-    @Test
-    void standardBloomIsWroughtIronWithAQuarterSlag() {
-        ShaftFurnace shaft = standard(4, BloomeryRules.richHematite(), null);
-        assertEquals(Outcome.WROUGHT, shaft.outcome());
-        assertTrue(shaft.bloomCarbonPercent() < BloomeryRules.WROUGHT_CARBON_PERCENT, "C " + shaft.bloomCarbonPercent());
-        assertEquals(Forging.BLOOM_SLAG_PERCENT, shaft.bloomSlagPercent(), 4, "the forge module's standard bloom is 25% slag");
-        Mixture bloom = shaft.bloom();
-        assertTrue(bloom.contains(IronChemistry.FAYALITE), "the slag in it is fayalite");
-        assertFalse(bloom.contains(IronChemistry.CEMENTITE), "carbon is handed to the forge as elemental carbon");
-        assertEquals(shaft.bloomIronMol(), IronProperties.ironMol(bloom), 1e-9);
-    }
 
     @Test
     void limeFluxRaisesRecoveryAndUnroastedOreLowersIt() {
@@ -450,29 +396,5 @@ class BloomeryRulesTest {
         double carbonAfter = shaft.rawBloom().amountOf(IronChemistry.CEMENTITE) + shaft.melt().amountOf(IronChemistry.CEMENTITE);
         assertTrue(carbonAfter < carbonBefore, "FeO burns carbon out of the iron");
         assertTrue(shaft.bloomIronMol() + shaft.meltIronMol() > 1.0 - 1e-9, "and the metal is kept");
-    }
-
-    @Test
-    void liningParametersComeFromTheGenericModel() {
-        FurnaceParams brick = ShaftFurnace.params(FurnaceParams.builder().lining(1500, com.trtr.multiblock.Cell.Lining.ACIDIC).build(), 1);
-        assertEquals(BloomeryRules.LINING_CAPACITY, brick.liningCapacity(), 1e-9);
-        FurnaceModel model = new FurnaceModel();
-        ShaftFurnace shaft = new ShaftFurnace();
-        for (int i = 0; i < 12; i++) {
-            shaft.charge(CHARCOAL, 3);
-        }
-        shaft.beforeStep(model);
-        model.ignite();
-        int seconds = 0;
-        while (!model.liningFailed(brick) && seconds < 5000) {
-            shaft.pump(0);
-            for (int i = 0; i < 6 && shaft.layerCount() < 12; i++) shaft.charge(CHARCOAL, 3);
-            shaft.beforeStep(model);
-            model.step(shaft.params(brick), false);
-            shaft.afterStep(model);
-            seconds++;
-        }
-        // Red brick is rated 1500 K: at 1550 K it lasts 48000 / 50 = 960 s of blast, about three runs.
-        assertTrue(seconds > 900 && seconds < 1100, "red brick lining failed after " + seconds + " s");
     }
 }

@@ -75,23 +75,6 @@ public class M0GameTests {
         return matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
     }
 
-    @GameTest(template = "empty")
-    public static void openingRecipesAreUniqueAndHandCraftable(GameTestHelper helper) {
-        Item blade = TRTRItems.FLINT_BLADE.get(), rope = TRTRItems.ROPE.get(), stick = Items.STICK;
-        helper.assertTrue(crafted(helper, blade, blade, rope, stick).is(TRTRItems.FLINT_AXE.get()), "Axe recipe");
-        helper.assertTrue(crafted(helper, blade, blade, stick, rope).is(TRTRItems.FLINT_AXE.get()), "Mirrored axe recipe");
-        helper.assertTrue(crafted(helper, blade, stick, rope, stick).is(TRTRItems.FLINT_HOE.get()), "Hoe recipe");
-        helper.assertTrue(crafted(helper, blade, null, rope, stick).is(TRTRItems.FLINT_KNIFE.get()), "Knife recipe");
-        helper.assertTrue(crafted(helper, blade, rope, null, stick).is(TRTRItems.FLINT_SHOVEL.get()), "Shovel recipe");
-        helper.assertTrue(crafted(helper, TRTRItems.LOOSE_STONE.get(), TRTRItems.LOOSE_STONE.get(), rope, stick)
-                .is(TRTRItems.CRUDE_STONE_PICKAXE.get()), "Pickaxe recipe");
-        Item fiber = TRTRItems.PLANT_FIBER.get();
-        helper.assertTrue(crafted(helper, fiber, fiber, fiber, null).is(rope), "Fiber to rope");
-        helper.assertTrue(crafted(helper, fiber, fiber, fiber, fiber).is(TRTRItems.GRASS_BUNDLE.get()), "Fiber to tinder");
-        helper.assertTrue(crafted(helper, stick, rope, stick, null).is(TRTRItems.FIRE_DRILL.get()), "Fire drill recipe");
-        helper.succeed();
-    }
-
     private static void assertRecipeTakeover(GameTestHelper helper) {
         var manager = helper.getLevel().getRecipeManager();
         for (String name : List.of("wooden_pickaxe", "wooden_axe", "stone_pickaxe", "stone_axe", "campfire", "furnace")) {

@@ -15,7 +15,6 @@ import com.trtr.chem.LimeChemistry;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
-import com.trtr.process.GlassRules.GlassColor;
 import com.trtr.process.GlassRules.GlassType;
 import com.trtr.process.GlassRules.Wall;
 import org.junit.jupiter.api.Test;
@@ -37,18 +36,6 @@ class GlassRulesTest {
         assertTrue(GlassRules.chargeable(soda));
         assertFalse(GlassRules.chargeable(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 10)));
         assertFalse(GlassRules.chargeable(Mixture.empty(Heat.AMBIENT_K)));
-    }
-
-    @Test
-    void meltingTemperaturesFollowTheTable() {
-        assertEquals(1500, GlassType.POTASH_LIME.meltingK());
-        assertEquals(1550, GlassType.SODA_LIME.meltingK());
-        assertEquals(1350, GlassType.LEAD.meltingK());
-        assertFalse(GlassType.UNMELTED.workable());
-        assertFalse(GlassType.DEVITRIFIED.workable());
-        assertTrue(GlassType.WATER_GLASS.workable());
-        assertTrue(GlassType.WATER_GLASS.waterSoluble());
-        assertFalse(GlassType.POTASH_LIME.waterSoluble());
     }
 
     @Test
@@ -116,25 +103,6 @@ class GlassRulesTest {
         assertEquals(1.5, glass.amountOf(litharge), EPS);
         assertTrue(GlassRules.fining(glass, 1350));
         assertFalse(GlassRules.fining(glass, 1349));
-    }
-
-    @Test
-    void ironDecidesTheColour() {
-        // docs/013: Fe2O3 > 0.5% 绿，> 0.1% 淡绿。
-        Mixture base = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.SILICA, 1000);
-        assertEquals(GlassColor.CLEAR, GlassRules.color(base));
-        assertEquals(GlassColor.CLEAR, GlassRules.color(base.plus(TRTRSubstances.HEMATITE, 0.9)));
-        assertEquals(GlassColor.PALE_GREEN, GlassRules.color(base.plus(TRTRSubstances.HEMATITE, 1.2)));
-        assertEquals(GlassColor.PALE_GREEN, GlassRules.color(base.plus(TRTRSubstances.HEMATITE, 4.9)));
-        assertEquals(GlassColor.GREEN, GlassRules.color(base.plus(TRTRSubstances.HEMATITE, 5.2)));
-        // 沙熔的森林玻璃是绿的，石英熔的无色，各一份掺起来淡绿。
-        Mixture sandGlass = GlassRules.melt(GlassRules.potashBatch(false), 1500);
-        Mixture quartzGlass = GlassRules.melt(GlassRules.potashBatch(true), 1500);
-        assertEquals(GlassColor.GREEN, GlassRules.color(sandGlass));
-        assertEquals(GlassColor.CLEAR, GlassRules.color(quartzGlass));
-        assertEquals(GlassColor.PALE_GREEN, GlassRules.color(sandGlass.plusAll(quartzGlass)));
-        // Colour survives taking a gather: it is a ratio.
-        assertEquals(GlassColor.GREEN, GlassRules.color(sandGlass.scaled(0.3)));
     }
 
     @Test

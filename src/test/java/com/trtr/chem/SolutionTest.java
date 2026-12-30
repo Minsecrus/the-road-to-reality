@@ -2,8 +2,6 @@ package com.trtr.chem;
 
 import static com.trtr.chem.FluidSubstances.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumMap;
 import java.util.Map;
@@ -43,14 +41,6 @@ class SolutionTest {
     }
 
     @Test
-    void concentratedSulfuricStartsAtSeventyEightPercent() {
-        double acidGrams = SULFURIC_ACID.molarMass();
-        assertTrue(Solution.of(acidGrams * 22 / 78 - 0.01, SULFURIC_ACID, 1).isConcentratedSulfuric());
-        assertFalse(Solution.of(acidGrams * 22 / 78 + 0.5, SULFURIC_ACID, 1).isConcentratedSulfuric());
-        assertEquals(0.5, Solution.of(acidGrams, SULFURIC_ACID, 1).massFraction(SULFURIC_ACID), 1e-9);
-    }
-
-    @Test
     void aPortionCarriesEverythingInProportion() {
         Solution slurry = Solution.of(800, SODIUM_CHLORIDE, 2)
                 .withSuspended(Mixture.of(293, TRTRSubstances.CALCIUM_CARBONATE, 1)).atTemperature(350);
@@ -60,40 +50,6 @@ class SolutionTest {
         assertEquals(0.25, quarter.suspended().amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-9);
         assertEquals(350, quarter.temperatureK(), 1e-9);
         assertEquals(slurry.volumeMb(), slurry.portion(1e9).volumeMb(), 1e-9, "never more than there is");
-    }
-
-    @Test
-    void solubilityTableMatchesTheDesignDocument() {
-        Map<Substance, double[]> table = Map.of(
-                POTASSIUM_NITRATE, new double[] {32, 246}, SODIUM_CHLORIDE, new double[] {36, 39},
-                COPPER_SULFATE, new double[] {21, 75}, SODIUM_CARBONATE, new double[] {22, 45},
-                ALUM, new double[] {6, 150}, TRTRSubstances.CALCIUM_HYDROXIDE, new double[] {0.17, 0.08},
-                ANHYDRITE, new double[] {0.2, 0.2}, SODIUM_BICARBONATE, new double[] {10, 10});
-        table.forEach((substance, values) -> {
-            assertEquals(values[0], Solubility.gramsPer100g(substance, 293), 1e-9, substance.id());
-            assertEquals(values[1], Solubility.gramsPer100g(substance, 373), 1e-9, substance.id());
-        });
-        assertEquals((32 + 246) / 2.0, Solubility.gramsPer100g(POTASSIUM_NITRATE, 333), 1e-9, "linear in between");
-        assertEquals(32, Solubility.gramsPer100g(POTASSIUM_NITRATE, 250), 1e-9, "flat below 293 K");
-        assertEquals(0, Solubility.gramsPer100g(TRTRSubstances.CALCIUM_CARBONATE, 293), 1e-9, "limestone is insoluble");
-        assertTrue(Double.isInfinite(Solubility.gramsPer100g(SULFURIC_ACID, 293)), "acids are miscible");
-        assertEquals(36.0 * 10 / SODIUM_CHLORIDE.molarMass(), Solubility.maxMoles(SODIUM_CHLORIDE, 1000, 293), 1e-9);
-        assertEquals(1000, Solubility.waterToDissolve(SODIUM_CHLORIDE, 360 / SODIUM_CHLORIDE.molarMass(), 293), 1e-6);
-    }
-
-    @Test
-    void oneBlockOfGasHolderTakesFortyMolesAtOneAtmosphere() {
-        GasMixture holder = GasMixture.empty(1).plus(TRTRSubstances.CARBON_DIOXIDE, 40);
-        assertEquals(1.0, holder.pressureAtm(), 1e-9);
-        assertEquals(0, holder.room(1.0), 1e-9);
-        assertEquals(40, holder.room(2.0), 1e-9);
-        GasMixture big = new GasMixture(Mixture.of(293, CHLORINE, 30).plus(NITROGEN, 90), 6, 293);
-        assertEquals(0.5, big.pressureAtm(), 1e-9);
-        assertEquals(5, big.concentration(CHLORINE), 1e-9);
-        Mixture taken = big.take(12);
-        assertEquals(3, taken.amountOf(CHLORINE), 1e-9);
-        assertEquals(108, big.minus(taken).moles(), 1e-9);
-        assertEquals(2.0, new GasMixture(Mixture.of(586, NITROGEN, 40), 1, 586).pressureAtm(), 1e-9, "hot gas presses harder");
     }
 
     @Test

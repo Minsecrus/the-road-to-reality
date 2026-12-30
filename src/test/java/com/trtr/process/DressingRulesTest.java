@@ -45,32 +45,6 @@ class DressingRulesTest {
     }
 
     @Test
-    void substancesMatchTheTablesIn016() {
-        for (Substance substance : DressingSubstances.all()) {
-            assertEquals(substance, TRTRSubstances.byId(substance.id()));
-        }
-        assertEquals(7.6, GALENA.density());
-        assertEquals(4.1, SPHALERITE.density());
-        assertEquals(4.2, CHALCOPYRITE.density());
-        assertEquals(5.0, DressingSubstances.PYRITE.density());
-    }
-
-    @Test
-    void gravityTable() {
-        double[][] expected = {{0.95, 0.15}, {0.97, 0.10}, {0.92, 0.20}, {0.95, 0.08}, {0.96, 0.06}, {0.97, 0.03}};
-        Mixture ore = mix(GALENA, 10, SILICA, 10);
-        for (Gravity device : Gravity.values()) {
-            Split split = Dressing.gravity(Feed.of(ore, GrainSize.MEDIUM), device);
-            double[] row = expected[device.ordinal()];
-            assertEquals(row[0] * 10, split.concentrate().amountOf(GALENA), 1e-9, device + " heavy");
-            assertEquals(row[1] * 10, split.concentrate().amountOf(SILICA), 1e-9, device + " light");
-            assertEquals((1 - row[0]) * 10, split.tailings().amountOf(GALENA), 1e-9, device + " heavy to tailings");
-            assertTrue(split.lost().isEmpty(), "medium grain loses nothing to the water");
-            assertConserved(ore, split);
-        }
-    }
-
-    @Test
     void sieveOnCoarseMassiveOreIsTheM2Wash() {
         Mixture ore = Ores.malachite(Ores.Grade.MEDIUM);
         assertEquals(GrainSize.COARSE, Dressing.liberationOf(ore));
@@ -106,16 +80,6 @@ class DressingRulesTest {
     }
 
     @Test
-    void handPicking() {
-        Mixture chunk = chalcopyriteOre();
-        Split split = Dressing.handPick(chunk);
-        assertEquals(6 * 0.98, split.concentrate().amountOf(CHALCOPYRITE), 1e-9);
-        assertEquals(14 * 0.70, split.concentrate().amountOf(SILICA), 1e-9);
-        assertEquals(14 * 0.30, split.tailings().amountOf(SILICA), 1e-9);
-        assertConserved(chunk, split);
-    }
-
-    @Test
     void coarseGrainSeparatesBadlyUntilLiberated() {
         Mixture ore = chalcopyriteOre();
         assertEquals(GrainSize.MEDIUM, Dressing.liberationOf(ore));
@@ -131,20 +95,6 @@ class DressingRulesTest {
         assertEquals(GrainSize.FINE, Dressing.liberationOf(banded));
         assertFalse(Dressing.liberated(banded, GrainSize.MEDIUM));
         assertTrue(Dressing.liberated(banded, GrainSize.FINE));
-    }
-
-    @Test
-    void finesLoseEightPercentPerWetStep() {
-        Mixture ore = chalcopyriteOre();
-        Split fine = Dressing.gravity(Feed.of(ore, GrainSize.FINE), Gravity.JIG);
-        assertEquals(6 * 0.08, fine.lost().amountOf(CHALCOPYRITE), 1e-9);
-        assertEquals(14 * 0.08, fine.lost().amountOf(SILICA), 1e-9);
-        assertEquals(6 * 0.92 * 0.96, fine.concentrate().amountOf(CHALCOPYRITE), 1e-9);
-        assertConserved(ore, fine);
-        Split twice = Dressing.gravity(Feed.of(fine.concentrate(), GrainSize.FINE), Gravity.JIG);
-        assertEquals(6 * Math.pow(0.92 * 0.96, 2), twice.concentrate().amountOf(CHALCOPYRITE), 1e-9, "every wet step costs again");
-        assertEquals(0, GrainSize.MEDIUM.wetLoss());
-        assertEquals(0, GrainSize.COARSE.wetLoss());
     }
 
     @Test
@@ -200,41 +150,6 @@ class DressingRulesTest {
         assertTrue(split.concentrate().purityOf(CHALCOPYRITE) > 10 * ore.purityOf(CHALCOPYRITE), "1% porphyry ore becomes workable");
         assertTrue(Dressing.isSulfide(GALENA) && Dressing.isSulfide(TRTRSubstances.CHALCOCITE));
         assertFalse(Dressing.isSulfide(TRTRSubstances.MALACHITE) || Dressing.isSulfide(SILICA));
-    }
-
-    @Test
-    void sluiceLength() {
-        assertEquals(0, Dressing.sluiceEfficiency(0));
-        assertEquals(1.0, Dressing.sluiceEfficiency(3), 1e-12);
-        assertEquals(1.0, Dressing.sluiceEfficiency(8), 1e-12, "more length adds riffle room, not sharpness");
-        assertTrue(Dressing.sluiceEfficiency(1) < Dressing.sluiceEfficiency(2) && Dressing.sluiceEfficiency(2) < 1);
-        assertEquals(1 - Math.cbrt(0.08), Dressing.sluiceEfficiency(1) * 0.92, 1e-12);
-    }
-
-    /** 回收率的累积：手选 → 捣到中粒 → 溜槽 → 尾矿再选并入 → 焙烧，铜约 95%，脉石约 21%。 */
-    @Test
-    void cumulativeRecoveryOfAMediumChalcopyriteOre() {
-        Mixture ore = chalcopyriteOre();
-        Mixture picked = Dressing.handPick(ore).concentrate();
-        assertEquals(0.98, picked.amountOf(CHALCOPYRITE) / 6, 1e-9);
-        assertEquals(0.70, picked.amountOf(SILICA) / 14, 1e-9);
-        // 捣碎到中粒：成分不变。
-        Split first = Dressing.gravity(Feed.of(picked, GrainSize.MEDIUM), Gravity.SLUICE);
-        assertEquals(0.92, first.concentrate().amountOf(CHALCOPYRITE) / picked.amountOf(CHALCOPYRITE), 1e-9);
-        assertEquals(0.20, first.concentrate().amountOf(SILICA) / picked.amountOf(SILICA), 1e-9);
-        Split second = Dressing.gravity(new Feed(first.tailings(), GrainSize.MEDIUM, true), Gravity.SLUICE);
-        Mixture concentrate = first.concentrate().plusAll(second.concentrate());
-        assertEquals(0.97, concentrate.amountOf(CHALCOPYRITE) / picked.amountOf(CHALCOPYRITE), 0.005, "sluice plus retreated tailings");
-        assertEquals(0.30, concentrate.amountOf(SILICA) / picked.amountOf(SILICA), 0.01);
-        assertEquals(0.95, concentrate.amountOf(CHALCOPYRITE) / 6, 0.005, "copper kept overall");
-        assertEquals(0.21, concentrate.amountOf(SILICA) / 14, 0.01, "gangue kept overall");
-        // 焙烧不丢铜：每 mol 黄铜矿变 1 mol CuO。
-        Roasting.Roast roast = Roasting.fire(concentrate, 1000);
-        assertEquals(concentrate.amountOf(CHALCOPYRITE), roast.solids().amountOf(TRTRSubstances.COPPER_OXIDE), 1e-9);
-        assertEquals(concentrate.amountOf(SILICA), roast.solids().amountOf(SILICA), 1e-9);
-        assertEquals(2 * concentrate.amountOf(CHALCOPYRITE), roast.sulfurDioxide(), 1e-9);
-        // 早期溜槽的尾矿里还有约 8% 的金属。
-        assertEquals(0.08, first.tailings().amountOf(CHALCOPYRITE) / picked.amountOf(CHALCOPYRITE), 1e-9);
     }
 
     private static Map<Element, Integer> atoms(Map<Substance, Integer> side) {

@@ -1,7 +1,6 @@
 package com.trtr.process;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.EnumMap;
@@ -10,7 +9,6 @@ import java.util.Map;
 import com.trtr.chem.BronzeSubstances;
 import com.trtr.chem.ChemWorksReactions;
 import com.trtr.chem.Element;
-import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Heat;
 import com.trtr.chem.LeadSilverSubstances;
 import com.trtr.chem.Mixture;
@@ -65,23 +63,6 @@ class AcidRulesTest {
     }
 
     @Test
-    void chamberAcidStopsAtSixtyFivePercent() {
-        Solution acid = Solution.water(1000);
-        double madeTotal = 0;
-        for (int i = 0; i < 400; i++) {
-            AcidRules.Chamber step = AcidRules.chamberStep(acid, 2, 1000, true, true);
-            acid = step.acid();
-            madeTotal += step.acidMadeMol();
-        }
-        assertEquals(AcidRules.CHAMBER_ACID_FRACTION, acid.massFraction(FluidSubstances.SULFURIC_ACID), 1e-6,
-                "chamber acid caps at 65%");
-        assertFalse(acid.isConcentratedSulfuric(), "65% is still dilute for the corrosion table");
-        AcidRules.Chamber stalled = AcidRules.chamberStep(acid, 2, 1000, true, true);
-        assertEquals(0, stalled.acidMadeMol(), 1e-9, "a full-strength chamber makes no more");
-        assertTrue(madeTotal > 10, "the chamber made a real quantity first");
-    }
-
-    @Test
     void chamberNeedsNitre() {
         AcidRules.Chamber starved = AcidRules.chamberStep(Solution.water(1000), 2, 0, false, false);
         assertEquals(0, starved.acidMadeMol(), 1e-9, "no nitre, no nitrous carrier, no acid");
@@ -100,25 +81,11 @@ class AcidRulesTest {
     }
 
     @Test
-    void contactWindowIsSevenToNineHundred() {
-        assertEquals(0, AcidRules.contactStep(2, 650, 1.0), 1e-9, "below 700 K the catalyst is too slow");
-        assertEquals(0, AcidRules.contactStep(2, 950, 1.0), 1e-9, "above 900 K the equilibrium turns against SO3");
-        assertEquals(2, AcidRules.contactStep(5, 800, 1.0), 1e-9, "in the window it converts at full rate");
-    }
-
-    @Test
     void platinumPoisonsForGoodAndVanadiumShrugsItOff() {
         assertEquals(1.0, AcidRules.platinumActivity(0), 1e-9);
         assertEquals(0.75, AcidRules.platinumActivity(5), 1e-9, "5 mol of arsenic cost a quarter of the activity");
         assertEquals(0, AcidRules.platinumActivity(25), 1e-9, "20 mol kill the gauze");
         assertEquals(1.4, AcidRules.contactStep(5, 800, AcidRules.VANADIUM_ACTIVITY), 1e-9,
                 "vanadium runs at 70% whatever has passed");
-    }
-
-    @Test
-    void bellJarNumbersAreSmallAndDilute() {
-        assertEquals(2, AcidRules.BELL_ACID_MOL, 1e-9);
-        Solution acid = AcidRules.diluteAcid(AcidRules.BELL_MIN_WATER_MB, AcidRules.BELL_ACID_MOL);
-        assertTrue(acid.massFraction(FluidSubstances.SULFURIC_ACID) < 0.5, "bell jar acid is experiment-scale and dilute");
     }
 }

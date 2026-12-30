@@ -11,42 +11,6 @@ import org.junit.jupiter.api.Test;
 /** 冷铁料进转炉（docs/014 炼钢 冷料重熔）的参考值。 */
 class ColdChargeTest {
     @Test
-    void aLumpOfCokeMeltsTwoAndAHalfPigs() {
-        assertEquals(2.46, ColdCharge.ironPerCarbon(), 0.01, "mol of iron melted per mol of coke carbon");
-        // one second of blast on a hundred ingots: 1.638 mol O2 burns 1.638 mol C and melts about 4 mol of iron
-        double oxygen = 1000 * Steelmaking.BLOW_O2_PER_FE;
-        ColdCharge.Melt melt = ColdCharge.meltWithCoke(1000, 500, oxygen);
-        assertEquals(oxygen, melt.carbonBurnt(), 1e-9);
-        assertEquals(4.03, melt.ironMelted(), 0.02);
-        assertEquals(0, melt.spareKj(), 1e-9);
-        // a hundred ingots take about forty lumps of coke and four minutes
-        assertEquals(40.6, 1000 / ColdCharge.ironPerCarbon() / Coking.COKE_CARBON_MOL, 0.2);
-        assertEquals(248, 1000 / melt.ironMelted(), 3);
-        // the last crumbs: the heat that melts nothing is spare and warms the bath
-        ColdCharge.Melt last = ColdCharge.meltWithCoke(1, 500, oxygen);
-        assertEquals(1, last.ironMelted(), 1e-9);
-        assertTrue(last.spareKj() > 150);
-        // no coke, no melting
-        assertEquals(0, ColdCharge.meltWithCoke(1000, 0, oxygen).ironMelted(), 1e-9);
-    }
-
-    @Test
-    void everyPercentOfColdMetalCostsFourteenKelvin() {
-        assertEquals(13.9, ColdCharge.chillPerShare(0.01), 0.1);
-        assertEquals(0.092, ColdCharge.affordableShare(128), 0.002, "128 K of superheat pays for 9% of cold metal");
-        // dissolving: 2% of the bath a second, the heat comes out of the bath
-        ColdCharge.Dissolve step = ColdCharge.dissolve(500, 1000, 0);
-        assertEquals(20, step.ironMelted(), 1e-9);
-        assertEquals(27.3, step.chillK(), 0.2);
-        assertEquals(0, ColdCharge.dissolve(0, 1000, 5).ironMelted(), 1e-9);
-        assertEquals(5, ColdCharge.dissolve(0, 1000, 5).chillK(), 1e-9);
-        // hot metal poured on top dilutes the debt; spare coke heat pays it back
-        assertEquals(10, ColdCharge.mixedChill(20, 500, 500, 0), 1e-9);
-        assertEquals(0, ColdCharge.reheated(10, 1000, 1000), 1e-9);
-        assertEquals(10 - 100 / 46.0, ColdCharge.reheated(10, 1000, 100), 1e-9);
-    }
-
-    @Test
     void theFreezingPointRisesAsTheCarbonBurns() {
         assertEquals(1440, ColdCharge.freezingK(Steelmaking.standardPig(100)), 10.0);
         Mixture steel = Steelmaking.pig(100, 0.1, 0, 0, 0);

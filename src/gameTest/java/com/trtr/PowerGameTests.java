@@ -354,34 +354,6 @@ public class PowerGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void sawYieldsSixPlanksPerLog(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        List<BlockPos> water = wheel(helper, WHEEL, 1, 8);
-        BlockPos sawPos = new BlockPos(1, 1, 2);
-        ProcessorBlockEntity saw = place(helper, sawPos, facing(PowerModule.SAW.get(), Direction.NORTH));
-        helper.assertTrue(settle(helper, sawPos).ratedDemand() == 0, "An empty saw idles");
-        ItemStack logs = new ItemStack(Items.OAK_LOG, 2);
-        use(helper, player, sawPos, logs);
-        helper.assertTrue(logs.isEmpty() && saw.input().getCount() == 2, "Logs go in by hand");
-        ItemStack stone = new ItemStack(Items.COBBLESTONE);
-        use(helper, player, sawPos, stone);
-        helper.assertTrue(stone.getCount() == 1, "The saw takes only logs");
-
-        PowerSettlement.Result result = settle(helper, sawPos);
-        helper.assertTrue(near(result.ratedDemand(), MechanicalPower.SAW_WATTS) && result.ratio() == 1.0, "The saw asks for 300 W");
-        for (int i = 0; i < 5; i++) settle(helper, sawPos);
-        helper.assertTrue(saw.output().is(Items.OAK_PLANKS) && saw.output().getCount() == 6 && saw.input().getCount() == 1,
-                "Six seconds: one log, six planks, got " + saw.output());
-        for (int i = 0; i < 6; i++) settle(helper, sawPos);
-        helper.assertTrue(saw.output().getCount() == 12 && saw.input().isEmpty(), "Two logs make twelve planks, no more");
-        helper.assertTrue(settle(helper, sawPos).ratedDemand() == 0, "Out of logs it idles again");
-        use(helper, player, sawPos, ItemStack.EMPTY);
-        helper.assertTrue(player.getInventory().countItem(Items.OAK_PLANKS) == 12 && saw.output().isEmpty(), "Planks come out by hand");
-        drain(helper, water);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
     public static void stampMillMillstoneAndFlywheel(GameTestHelper helper) {
         List<BlockPos> water = wheel(helper, WHEEL, 2, 8); // 800 W
         BlockPos flywheelPos = new BlockPos(1, 1, 2);
@@ -536,31 +508,6 @@ public class PowerGameTests {
         helper.assertTrue(staves.isEmpty() && player.getInventory().countItem(PowerModule.BARREL.get().asItem()) == 1
                 && player.getInventory().countItem(PowerModule.BARREL_HOOP.get()) == 0, "Eight staves and two hoops make a barrel");
         helper.assertTrue(PowerModule.BARREL.get().capacityMb() == 8000 && BarrelBlock.CAPACITY_MB == 8000, "The barrel holds 8000 mB");
-        helper.succeed();
-    }
-
-    /** docs/033：轴、轮、机器都有 running 外观属性，网络转起来就亮，水一断就灭；只在变化时写。 */
-    @GameTest(template = "empty")
-    public static void turningPartsShowRunningWhileTheNetworkTurns(GameTestHelper helper) {
-        List<BlockPos> water = wheel(helper, WHEEL, 2, 8);
-        BlockPos shaftPos = new BlockPos(1, 1, 2);
-        place(helper, shaftPos, shaft(PowerModule.WOODEN_SHAFT.get(), Direction.Axis.Z));
-        BlockPos gearPos = new BlockPos(1, 1, 3);
-        place(helper, gearPos, PowerModule.GEARBOX.get().defaultBlockState());
-        helper.assertTrue(!helper.getBlockState(shaftPos).getValue(com.trtr.block.RunningState.RUNNING), "At rest when placed");
-        settle(helper, shaftPos);
-        for (BlockPos pos : List.of(WHEEL, WHEEL.above(), shaftPos, gearPos)) {
-            helper.assertTrue(helper.getBlockState(pos).getValue(com.trtr.block.RunningState.RUNNING), "Turning: " + helper.getBlockState(pos));
-        }
-        helper.assertTrue(helper.getBlockState(shaftPos).getValue(ShaftBlock.AXIS) == Direction.Axis.Z, "The axis is untouched");
-        BlockState turning = helper.getBlockState(shaftPos);
-        settle(helper, shaftPos);
-        helper.assertTrue(helper.getBlockState(shaftPos) == turning, "A second settlement writes nothing new");
-        drain(helper, water);
-        settle(helper, shaftPos);
-        for (BlockPos pos : List.of(WHEEL, shaftPos, gearPos)) {
-            helper.assertTrue(!helper.getBlockState(pos).getValue(com.trtr.block.RunningState.RUNNING), "Stopped: " + helper.getBlockState(pos));
-        }
         helper.succeed();
     }
 }

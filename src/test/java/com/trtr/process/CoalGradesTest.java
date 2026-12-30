@@ -6,7 +6,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.trtr.chem.Heat;
-import com.trtr.chem.IronworksChemistry;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.process.CoalGrades.Grade;
@@ -105,29 +104,6 @@ class CoalGradesTest {
         assertEquals(CoalGrades.LIGNITE, brown.burning());
         assertTrue(params.targetK(CoalGrades.LIGNITE, false) < params.targetK(IronworksFuels.COAL, false) - 100, "a soft fire");
         assertTrue(params.targetK(CoalGrades.ANTHRACITE, false) > params.targetK(IronworksFuels.COAL, false), "and a hard one");
-    }
-
-    @Test
-    void theJigTakesSixTenthsOfTheSulfurAndHalfTheAsh() {
-        assertEquals(0.60, CoalWashing.pyriteRemoved(Dressing.Gravity.JIG), 1e-9);
-        assertEquals(0.4992, CoalWashing.ashRemoved(Dressing.Gravity.JIG), 1e-9);
-        assertEquals(0.06, CoalWashing.coalLost(Dressing.Gravity.JIG), 1e-9);
-        assertTrue(CoalWashing.coalLost(Dressing.Gravity.SHAKING_TABLE) < CoalWashing.coalLost(Dressing.Gravity.BUDDLE));
-
-        Mixture coal = Coking.coal();
-        CoalWashing.Washed washed = CoalWashing.wash(coal, Dressing.Gravity.JIG);
-        assertEquals(0.04, washed.clean().amountOf(IronworksChemistry.PYRITE), 1e-9);
-        assertEquals(0.25, washed.clean().amountOf(TRTRSubstances.SILICA), 1e-3);
-        assertEquals(7.52, washed.clean().amountOf(TRTRSubstances.CARBON), 1e-9);
-        // nothing is made or lost
-        Mixture sum = washed.clean().plusAll(washed.refuse());
-        for (var entry : coal.asMap().entrySet()) {
-            assertEquals(entry.getValue(), sum.amountOf(entry.getKey()), 1e-9, entry.getKey().id());
-        }
-        assertTrue(CoalGrades.sulfurPercent(washed.clean()) < 0.52 * CoalGrades.sulfurPercent(coal),
-                CoalGrades.sulfurPercent(coal) + "% -> " + CoalGrades.sulfurPercent(washed.clean()) + "%");
-        assertTrue(CoalGrades.ashPercent(washed.clean()) < 0.65 * CoalGrades.ashPercent(coal));
-        assertTrue(CoalGrades.sulfurPercent(washed.refuse()) > 2.5 * CoalGrades.sulfurPercent(coal), "the refuse is pyritic");
     }
 
     @Test

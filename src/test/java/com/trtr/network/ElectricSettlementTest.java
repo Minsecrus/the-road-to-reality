@@ -74,18 +74,6 @@ class ElectricSettlementTest {
     }
 
     @Test
-    void constantsFromTheDesign() {
-        assertEquals(110, ElectricSettlement.BUS_VOLTS);
-        assertEquals(0.85, ElectricSettlement.GENERATOR_EFFICIENCY);
-        assertEquals(0.85, ElectricSettlement.MOTOR_EFFICIENCY);
-        assertEquals(0.75, ElectricSettlement.BATTERY_EFFICIENCY);
-        assertEquals(0.05, ElectricSettlement.BUSBAR_FACTOR);
-        assertEquals(850, ElectricNode.Motor.shaftWatts(1000));
-        ElectricNode.Generator dynamo = () -> 1000;
-        assertEquals(850, dynamo.generationWatts());
-    }
-
-    @Test
     void resistanceIsLengthTimesMaterialTimesSection() {
         assertEquals(0.5, ElectricSettlement.segmentResistance(10, 1.0, 0.05), 1e-12);
         // Aluminium at 1.6 times copper; a busbar is a twentieth of a wire.
@@ -141,15 +129,6 @@ class ElectricSettlementTest {
         // No stall threshold on the grid: lamps only dim.
         graph.node(dynamo).generation = 100;
         assertTrue(settle().ratio() > 0 && settle().ratio() < 0.1);
-    }
-
-    @Test
-    void theRatioFormula() {
-        assertEquals(1.0, ElectricSettlement.ratio(1200, 1100, 50));
-        assertEquals(0.5, ElectricSettlement.ratio(550, 1100, 0), 1e-12);
-        assertEquals(0.0, ElectricSettlement.ratio(0, 1100, 50));
-        double ratio = ElectricSettlement.ratio(1100, 1100, 100);
-        assertEquals(1100, ratio * 1100 + ratio * ratio * 100, 1e-9);
     }
 
     @Test

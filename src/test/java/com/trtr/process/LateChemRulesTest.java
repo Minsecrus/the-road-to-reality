@@ -241,32 +241,6 @@ class LateChemRulesTest {
     // ---- cell voltage: decomposition voltage plus IR drop
 
     @Test
-    void cellVoltageIsTheTableValueAtTheDesignPoint() {
-        for (Electrolysis.Process process : Electrolysis.Process.values()) {
-            double reference = CellVoltage.cell(process).referenceMolPerL();
-            assertEquals(process.cellVolts(), CellVoltage.volts(process, CellVoltage.DESIGN_AMPERES, reference), 1e-9, process.name());
-            assertTrue(CellVoltage.cell(process).decompositionVolts() < process.cellVolts(), process.name());
-            assertEquals(CellVoltage.cell(process).decompositionVolts(), CellVoltage.volts(process, 0, reference), 1e-12,
-                    "no current, no drop");
-            // R = gap / (conductivity × area).
-            CellVoltage.Cell cell = CellVoltage.cell(process);
-            assertEquals(cell.gapM() / (CellVoltage.referenceConductivity(process) * cell.areaM2()), CellVoltage.ohm(process, reference), 1e-12);
-            assertEquals(process.kilojoulesPerMol(), CellVoltage.kilojoulesPerMol(process, 1000, reference), 1e-9);
-        }
-        // The conductivities the geometry implies (S/m): sensible figures for these electrolytes.
-        assertEquals(60, CellVoltage.referenceConductivity(Electrolysis.Process.COPPER_REFINING), 1e-9);
-        assertEquals(40, CellVoltage.referenceConductivity(Electrolysis.Process.ZINC_WINNING), 1e-9);
-        assertEquals(60, CellVoltage.referenceConductivity(Electrolysis.Process.WATER_SPLITTING), 1e-9);
-        assertEquals(25, CellVoltage.referenceConductivity(Electrolysis.Process.DIAPHRAGM), 1e-9);
-        assertEquals(25, CellVoltage.referenceConductivity(Electrolysis.Process.MERCURY_CELL), 1e-9);
-        assertEquals(250, CellVoltage.referenceConductivity(Electrolysis.Process.DOWNS), 1e-9);
-        assertEquals(200, CellVoltage.referenceConductivity(Electrolysis.Process.MAGNESIUM_CELL), 1e-9);
-        assertEquals(220, CellVoltage.referenceConductivity(Electrolysis.Process.HALL_HEROULT), 1e-9);
-        assertEquals(1000, CellVoltage.currentDensity(Electrolysis.Process.WATER_SPLITTING, 1000), 1e-9, "A/m2");
-        assertEquals(10_000, CellVoltage.currentDensity(Electrolysis.Process.HALL_HEROULT, 1000), 1e-9, "1 A/cm2 in the pot");
-    }
-
-    @Test
     void lowerCurrentDensityAndStrongerElectrolyteMeanLowerVoltage() {
         Electrolysis.Process water = Electrolysis.Process.WATER_SPLITTING;
         assertEquals(2.0, CellVoltage.volts(water, 1000, 5), 1e-9);

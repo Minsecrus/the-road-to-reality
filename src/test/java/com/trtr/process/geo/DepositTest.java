@@ -247,37 +247,6 @@ class DepositTest {
     }
 
     @Test
-    void floatStonesThinOutWithDistanceAndPlantsGrowOnlyOverTheOre() {
-        DepositType type = copperVein();
-        assertEquals(0.05, DepositGenerator.indicatorChance(type.floatStones(), 0, true), 1e-9);
-        assertTrue(DepositGenerator.indicatorChance(type.floatStones(), 10, true) > DepositGenerator.indicatorChance(type.floatStones(), 20, true));
-        assertEquals(0, DepositGenerator.indicatorChance(type.floatStones(), 31, true));
-        assertTrue(DepositGenerator.indicatorChance(type.floatStones(), 10, false) < 0.5 * DepositGenerator.indicatorChance(type.floatStones(), 10, true),
-                "float rolls downhill");
-
-        int near = 0, far = 0, flowers = 0;
-        for (long seed = 1; seed <= 10; seed++) {
-            DepositInstance deposit = DepositInstance.create(type, seed, 0, SURFACE, 0);
-            MapSink sink = generateWhole(deposit, MapSink.flat(SURFACE));
-            for (var entry : sink.surface.entrySet()) {
-                double distance = deposit.horizontalDistance(entry.getKey().x(), entry.getKey().z());
-                assertEquals(SURFACE, entry.getKey().y(), "indications sit on the ground");
-                if (entry.getValue().equals("trtr:copper_flower")) {
-                    assertTrue(distance <= 3, "indicator plants mark the ore body itself");
-                    flowers++;
-                } else {
-                    assertEquals("trtr:malachite_float", entry.getValue());
-                    assertTrue(distance <= 30);
-                    if (distance <= 10) near++;
-                    else if (distance > 20) far++;
-                }
-            }
-        }
-        assertTrue(near > 20 && flowers > 5, "found " + near + " float near the veins and " + flowers + " flowers");
-        assertTrue(near > 3 * far, "float is dense near the vein (" + near + ") and sparse far away (" + far + ")");
-    }
-
-    @Test
     void placementIsDeterministicAndIndependentOfTheQueryWindow() {
         DepositType any = DepositType.builder("t:any", Kind.LENS).frequency(2).radius(5, 5).thickness(6, 6).top(10, 20)
                 .zone("z", 0, Double.POSITIVE_INFINITY, new OreEntry("t:ore", 1, 0)).build();

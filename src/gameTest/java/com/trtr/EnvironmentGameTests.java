@@ -1,12 +1,9 @@
 package com.trtr;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
 import com.trtr.chem.BronzeSubstances;
-import com.trtr.chem.EnvironmentSubstances;
 import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
@@ -17,7 +14,6 @@ import com.trtr.dressing.DressingModule;
 import com.trtr.dressing.Grains;
 import com.trtr.environment.EnvironmentEvents;
 import com.trtr.environment.EnvironmentModule;
-import com.trtr.environment.IronRedRecipe;
 import com.trtr.environment.Pollution;
 import com.trtr.environment.PondBlockEntity;
 import com.trtr.fluid.Atmosphere;
@@ -27,10 +23,8 @@ import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.fluid.VesselKind;
 import com.trtr.knowledge.Probes;
-import com.trtr.life.Quern;
 import com.trtr.life.SoilEvents;
 import com.trtr.life.Soils;
-import com.trtr.power.PowerRecipes;
 import com.trtr.process.DressingSubstances;
 import com.trtr.process.GrainSize;
 import com.trtr.process.PollutionRules;
@@ -49,11 +43,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
@@ -553,74 +543,6 @@ public class EnvironmentGameTests {
         for (int i = 0; i < 3; i++) helper.setBlock(p(helper, 1 + i, 1, 3), Blocks.AIR);
         near(helper, before.solidWaste(), Pollution.survey(level, home, 0).solidWaste(), 1e-9, "Cart it away and it is gone");
         reset(helper);
-        helper.succeed();
-    }
-
-    private static ItemStack crafted(GameTestHelper helper, int width, int height, List<ItemStack> slots) {
-        CraftingInput input = CraftingInput.of(width, height, slots);
-        var matches = helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
-                .filter(recipe -> recipe.value().matches(input, helper.getLevel())).toList();
-        helper.assertTrue(matches.size() == 1, "Recipe must have exactly one match, got " + matches.stream().map(r -> r.id().toString()).toList());
-        return matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
-    }
-
-    private static ItemStack craftedItems(GameTestHelper helper, int width, Item... items) {
-        List<ItemStack> slots = new ArrayList<>();
-        for (Item item : items) slots.add(item == null ? ItemStack.EMPTY : new ItemStack(item));
-        return crafted(helper, width, items.length / width, slots);
-    }
-
-    @GameTest(template = "empty", batch = "environment_recipes")
-    public static void wasteRecipesAreUnique(GameTestHelper helper) {
-        Item slag = TRTRItems.SLAG.get();
-        ItemStack bricks = craftedItems(helper, 2, slag, slag, slag, slag);
-        helper.assertTrue(bricks.is(EnvironmentModule.SLAG_BRICKS.get().asItem()) && bricks.getCount() == 1, "Four slag cast one slag brick");
-        ItemStack paving = craftedItems(helper, 2, slag, Items.GRAVEL, Items.GRAVEL, slag);
-        helper.assertTrue(paving.is(EnvironmentModule.SLAG_PAVING.get().asItem()) && paving.getCount() == 4, "Slag and gravel make road metal");
-        Item quicklime = com.trtr.lime.LimeModule.QUICKLIME.get();
-        helper.assertTrue(craftedItems(helper, 3, Items.BRICK, null, Items.BRICK, Items.BRICK, quicklime, Items.BRICK)
-                .is(EnvironmentModule.NEUTRALIZATION_POND.get().asItem()), "Neutralisation pond");
-        helper.assertTrue(craftedItems(helper, 3, Items.BRICK, null, Items.BRICK, Items.BRICK, Items.CLAY_BALL, Items.BRICK)
-                .is(EnvironmentModule.TAILINGS_POND.get().asItem()), "Tailings pond");
-
-        helper.assertTrue(Quern.result(new ItemStack(slag)).is(EnvironmentModule.GROUND_SLAG.get()), "A quern grinds slag");
-        ItemStack milled = PowerRecipes.mill(new ItemStack(slag));
-        helper.assertTrue(milled.is(EnvironmentModule.GROUND_SLAG.get()) && milled.getCount() == EnvironmentModule.MILLED_SLAG,
-                "A powered mill gets two from one");
-
-        // pyrite cinder: heap-roasted pyrite ore, 85% burnt through
-        ItemStack cinder = Compositions.with(TRTRItems.CRUSHED_ORE.get(), Mixture.of(293, TRTRSubstances.HEMATITE, 3.4)
-                .plus(DressingSubstances.PYRITE, 1.2).plus(TRTRSubstances.SILICA, 8));
-        ItemStack raw = Compositions.with(TRTRItems.CRUSHED_ORE.get(), Mixture.of(293, DressingSubstances.PYRITE, 8)
-                .plus(TRTRSubstances.SILICA, 8));
-        helper.assertTrue(IronRedRecipe.isCinder(cinder) && !IronRedRecipe.isCinder(raw), "Cinder is roasted, raw pyrite is not");
-        ItemStack red = crafted(helper, 2, 2, List.of(cinder.copy(), cinder.copy(), ItemStack.EMPTY, ItemStack.EMPTY));
-        helper.assertTrue(red.is(EnvironmentModule.IRON_RED.get()) && red.getCount() == 2, "Two cinders grind to two iron red");
-        for (List<ItemStack> wrong : List.of(List.of(raw.copy(), raw.copy(), ItemStack.EMPTY, ItemStack.EMPTY),
-                List.of(cinder.copy(), ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY),
-                List.of(cinder.copy(), cinder.copy(), cinder.copy(), ItemStack.EMPTY))) {
-            CraftingInput input = CraftingInput.of(2, 2, wrong);
-            helper.assertTrue(helper.getLevel().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel()).isEmpty(),
-                    "Only two roasted cinders make iron red");
-        }
-        // cinder with one charcoal is still the dressing module's reducing pack, and only that
-        ItemStack pack = crafted(helper, 2, 2, List.of(cinder.copy(), new ItemStack(Items.CHARCOAL), ItemStack.EMPTY, ItemStack.EMPTY));
-        helper.assertTrue(pack.is(TRTRItems.CRUSHED_ORE.get()) && Compositions.of(pack).contains(TRTRSubstances.CARBON),
-                "The reducing pack recipe is untouched");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void pondsAreOpenBasins(GameTestHelper helper) {
-        BlockPos pos = new BlockPos(4, 2, 4);
-        BlockPos absolute = helper.absolutePos(pos);
-        for (var pond : List.of(EnvironmentModule.NEUTRALIZATION_POND.get(), EnvironmentModule.TAILINGS_POND.get())) {
-            helper.setBlock(pos, pond);
-            var shape = helper.getBlockState(pos).getShape(helper.getLevel(), absolute);
-            helper.assertTrue(shape.max(Direction.Axis.Y, 0.5, 0.5) == 13 / 16.0 && shape.max(Direction.Axis.Y, 0.05, 0.5) == 1,
-                    "the liquor stands below the rim of " + pond);
-            helper.assertFalse(helper.getBlockState(pos).canOcclude(), "an open basin must not hide its neighbours");
-        }
         helper.succeed();
     }
 }

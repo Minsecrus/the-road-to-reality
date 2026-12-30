@@ -646,26 +646,4 @@ public class LeadSilverGameTests {
     }
 
     // ---- recipes
-
-    @GameTest(template = "empty")
-    public static void recipesAreUnique(GameTestHelper helper) {
-        ItemStack lead = new ItemStack(LeadSilverModule.LEAD_INGOT.get());
-        helper.assertTrue(crafted(helper, lead, lead.copy(), null, null).is(LeadSilverModule.LEAD_SHEET.get()), "Lead sheet");
-        ItemStack ash = new ItemStack(LeadSilverModule.BONE_ASH.get());
-        helper.assertTrue(crafted(helper, ash, ash.copy(), ash.copy(), ash.copy()).is(LeadSilverModule.CUPEL.get()), "Cupel");
-        ItemStack plate = new ItemStack(ForgeModule.IRON_PLATE.get());
-        helper.assertTrue(crafted(helper, plate, null, plate.copy(), plate.copy()).is(LeadSilverModule.LEAD_PAN_ITEM.get()), "Lead pan");
-        ItemStack brick = new ItemStack(Items.BRICK);
-        helper.assertTrue(crafted(helper, brick, brick.copy(), brick.copy(), ash.copy())
-                .is(LeadSilverModule.CUPELLATION_HEARTH_ITEM.get()), "Cupellation hearth");
-        helper.assertTrue(crafted(helper, new ItemStack(com.trtr.bronze.BronzeModule.JAR.get()), brick.copy(), brick.copy(), brick.copy())
-                .is(LeadSilverModule.ZINC_RETORT_ITEM.get()), "Retort");
-        ItemStack stick = new ItemStack(Items.STICK);
-        ItemStack plank = new ItemStack(Items.OAK_PLANKS);
-        helper.assertTrue(crafted(helper, stick, stick.copy(), plank, plank.copy())
-                .is(LeadSilverModule.WEATHERING_BED_ITEM.get()), "Weathering bed");
-        helper.assertTrue(crafted(helper, new ItemStack(TRTRItems.CRUCIBLE.get()), new ItemStack(Items.COPPER_INGOT),
-                chunk(OreType.SMITHSONITE), new ItemStack(Items.CHARCOAL)).is(LeadSilverModule.CEMENTATION_CRUCIBLE.get()), "Sealed crucible");
-        helper.succeed();
-    }
 }

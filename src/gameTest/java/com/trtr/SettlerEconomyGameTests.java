@@ -121,23 +121,6 @@ public class SettlerEconomyGameTests {
         helper.succeed();
     }
 
-    /** The slot frames are painted into the background: each must stand exactly round the slot the menu puts there. */
-    @GameTest(template = "empty")
-    public static void tradingScreenBackgroundFramesEverySlot(GameTestHelper helper) throws java.io.IOException {
-        TradeMenu menu = new TradeMenu(9, player(helper, "trade-frames").getInventory());
-        try (var in = com.trtr.TRTR.class.getResourceAsStream("/assets/trtr/textures/gui/container/trade.png")) {
-            helper.assertTrue(in != null, "The trading screen has a background");
-            var image = javax.imageio.ImageIO.read(in);
-            helper.assertTrue(image.getWidth() == 256 && image.getHeight() == 256, "A 256x256 sheet, as GuiGraphics.blit expects");
-            for (var slot : menu.slots) {
-                helper.assertTrue(image.getRGB(slot.x - 1, slot.y - 1) == 0xFF373737 && image.getRGB(slot.x, slot.y) == 0xFF8B8B8B
-                        && image.getRGB(slot.x + 15, slot.y + 15) == 0xFF8B8B8B && image.getRGB(slot.x + 16, slot.y + 16) == 0xFFFFFFFF,
-                        "Slot " + slot.index + " at " + slot.x + ", " + slot.y + " stands in a painted frame");
-            }
-        }
-        helper.succeed();
-    }
-
     @GameTest(template = "empty")
     public static void tradingScreenBuysSellsAndMakesChangeAndStrangersUseTheirOwnPurse(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

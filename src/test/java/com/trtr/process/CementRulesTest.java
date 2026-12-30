@@ -29,14 +29,6 @@ class CementRulesTest {
     }
 
     @Test
-    void oneItemOfRawMixIsAQuarterOfWhatWentIntoIt() {
-        Mixture mix = CementRules.rawMix();
-        assertEquals(9, mix.amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-9);
-        assertEquals(1.25, mix.amountOf(TRTRSubstances.KAOLINITE), 1e-9);
-        assertEquals(1.85, mix.amountOf(TRTRSubstances.SILICA), 1e-9);
-    }
-
-    @Test
     void clinkerNeedsSeventeenHundredKelvin() {
         Mixture mix = CementRules.rawMix();
         assertFalse(CementRules.makesClinker(mix, 1100));

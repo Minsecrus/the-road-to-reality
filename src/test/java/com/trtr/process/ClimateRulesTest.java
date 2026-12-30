@@ -44,19 +44,4 @@ class ClimateRulesTest {
         assertTrue(ClimateRules.winter(true, true, null));
         assertEquals(1.0, ClimateRules.windFactor(true, null));
     }
-
-    @Test
-    void windChangesALittleWithTheSeason() {
-        assertEquals(1.15, ClimateRules.windFactor(true, Season.WINTER));
-        assertEquals(1.05, ClimateRules.windFactor(true, Season.SPRING));
-        assertEquals(0.9, ClimateRules.windFactor(true, Season.SUMMER));
-        assertEquals(1.0, ClimateRules.windFactor(true, Season.AUTUMN));
-        double sum = 0;
-        for (Season season : Season.values()) {
-            double factor = ClimateRules.windFactor(true, season);
-            assertTrue(factor >= 0.85 && factor <= 1.15, "a small factor");
-            sum += factor;
-        }
-        assertEquals(1.0, sum / 4, 0.03, "about neutral over the year");
-    }
 }

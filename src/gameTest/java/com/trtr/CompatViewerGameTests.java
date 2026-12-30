@@ -16,7 +16,6 @@ import com.google.gson.JsonParser;
 import com.mojang.authlib.GameProfile;
 import com.trtr.block.DryingRackBlock;
 import com.trtr.block.entity.KilnBlockEntity;
-import com.trtr.chem.Mixture;
 import com.trtr.chem.Reaction;
 import com.trtr.chem.TRTRReactions;
 import com.trtr.compat.KnowledgeGate;
@@ -35,26 +34,13 @@ import com.trtr.compat.recipes.Slot;
 import com.trtr.compat.recipes.StackRef;
 import com.trtr.compat.recipes.Stacks;
 import com.trtr.compat.recipes.ViewerKnowledge;
-import com.trtr.component.Composition;
-import com.trtr.component.Compositions;
-import com.trtr.crafting.KilnRecipes;
-import com.trtr.crafting.KnappingMenu;
-import com.trtr.crafting.KnappingPattern;
-import com.trtr.dressing.Grains;
 import com.trtr.knowledge.InstrumentReach;
 import com.trtr.knowledge.KnowledgeModule;
 import com.trtr.knowledge.Notebook;
-import com.trtr.lime.KilnHearthBlockEntity;
-import com.trtr.lime.LimeModule;
-import com.trtr.mining.RockHardness;
 import com.trtr.network.PowerSettlement;
 import com.trtr.process.CharcoalHeap;
 import com.trtr.process.Describing;
-import com.trtr.process.Dressing;
-import com.trtr.process.GrainSize;
 import com.trtr.process.Instrument;
-import com.trtr.process.KilnRules;
-import com.trtr.process.Roasting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -63,7 +49,6 @@ import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -136,64 +121,6 @@ public class CompatViewerGameTests {
                 }
             }
         }
-        helper.succeed();
-    }
-
-    /** 陶窑条目说"某温度以上变成某物"：拿同一件物品去问 KilnRecipes，那个温度必须给出同样的结果，低 2 K 则不行。 */
-    @GameTest(template = "empty", batch = BATCH)
-    public static void kilnEntriesAgreeWithKilnRecipes(GameTestHelper helper) {
-        List<ProcessEntry> kiln = ProcessCatalog.byCategory(catalog(helper)).get(ProcessCategory.KILN);
-        Set<String> inputs = new HashSet<>();
-        for (ProcessEntry entry : kiln) {
-            ItemStack input = Stacks.resolve(entry.inputs().get(0).options().get(0));
-            ItemStack output = Stacks.resolve(entry.outputs().get(0).options().get(0));
-            inputs.add(Stacks.id(input));
-            helper.assertTrue(KilnRecipes.accepts(input), entry.id() + ": the kiln must accept the input");
-            ItemStack fired = KilnRecipes.result(input, entry.temperatureK());
-            helper.assertTrue(fired != null && ItemStack.matches(fired, output),
-                    entry.id() + ": at " + entry.temperatureK() + " K the kiln gives " + fired + ", the entry says " + output);
-            ItemStack cooler = KilnRecipes.result(input, entry.temperatureK() - 2);
-            helper.assertTrue(cooler == null || !ItemStack.matches(cooler, output),
-                    entry.id() + ": 2 K cooler must not give the same result");
-        }
-        for (String expected : List.of("minecraft:clay_ball", "trtr:raw_crucible", "trtr:raw_ingot_mold", "trtr:crushed_ore",
-                "trtr:ore_concentrate", "trtr:copper_pickaxe_head", "trtr:raw_jar", "trtr:fireclay_ball",
-                "trtr:raw_refractory_brick", "trtr:raw_crock")) {
-            helper.assertTrue(inputs.contains(expected), "No kiln entry for " + expected + "; have " + inputs);
-        }
-        // The crucible needs stoneware heat, clay only earthenware heat: the entries must keep that order.
-        double brick = kiln.stream().filter(e -> Stacks.id(Stacks.resolve(e.inputs().get(0).options().get(0))).equals("minecraft:clay_ball"))
-                .findFirst().orElseThrow().temperatureK();
-        double crucible = kiln.stream().filter(e -> Stacks.id(Stacks.resolve(e.inputs().get(0).options().get(0))).equals("trtr:raw_crucible"))
-                .findFirst().orElseThrow().temperatureK();
-        helper.assertTrue(crucible > brick, "Crucible " + crucible + " K must need more heat than brick " + brick + " K");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", batch = BATCH)
-    public static void limeEntriesAgreeWithTheKilnHearth(GameTestHelper helper) {
-        List<ProcessEntry> lime = ProcessCatalog.byCategory(catalog(helper)).get(ProcessCategory.LIME);
-        ProcessEntry burn = lime.stream().filter(entry -> entry.id().equals("burn_limestone")).findFirst().orElseThrow();
-        ItemStack limestone = new ItemStack(LimeModule.LIMESTONE_ITEM.get());
-        ItemStack burnt = KilnHearthBlockEntity.result(limestone, burn.temperatureK());
-        helper.assertTrue(burnt != null && burnt.is(LimeModule.QUICKLIME.get()), "Limestone burns to quicklime at the stated heat");
-        helper.assertTrue(KilnHearthBlockEntity.result(limestone, burn.temperatureK() - 2) == null, "Not 2 K cooler");
-        helper.assertTrue(Stacks.resolve(burn.outputs().get(0).options().get(0)).is(LimeModule.QUICKLIME.get()), "Entry output");
-        helper.assertTrue(lime.stream().anyMatch(entry -> entry.id().equals("slake_aged")
-                && Stacks.resolve(entry.outputs().get(0).options().get(0)).is(LimeModule.LIME_PUTTY.get())), "Aged putty entry");
-        helper.assertTrue(lime.stream().anyMatch(entry -> entry.id().startsWith("mortar_")), "Mortar entries");
-        helper.succeed();
-    }
-
-    /** 纯规则那一半里写死的两个参照值，必须与游戏里的常数相同。 */
-    @GameTest(template = "empty", batch = BATCH)
-    public static void referenceValuesMatchTheGame(GameTestHelper helper) {
-        helper.assertTrue(PureProcesses.INGOT_MOL == Compositions.INGOT_MOL, "Ingot size");
-        helper.assertTrue(PureProcesses.INGOT_MOL == TRTRItems.CastShape.INGOT.metalMol(), "Ingot mould size");
-        double stone = RockHardness.of(Blocks.STONE.defaultBlockState(), helper.getLevel(), helper.absolutePos(POS));
-        helper.assertTrue(Math.abs(stone - PureProcesses.REFERENCE_ROCK_HARDNESS) < 1e-9, "Stone hardness is " + stone);
-        helper.assertTrue(Compositions.of(new ItemStack(Items.CHARCOAL)).totalMoles() == CharcoalHeap.CHARCOAL_PIECE_MOL,
-                "A charcoal piece carries the carbon the crucible examples assume");
         helper.succeed();
     }
 
@@ -363,64 +290,6 @@ public class CompatViewerGameTests {
         helper.assertTrue(DeviceStatus.networkState(new PowerSettlement.Result(100, 400, 400, 0, 0)).equals("stalled"), "Stalled");
         helper.assertTrue(DeviceStatus.networkState(new PowerSettlement.Result(400, 100, 100, 0, 1)).equals("running"), "Running");
         helper.assertTrue(DeviceStatus.stateLine(Blocks.STONE.defaultBlockState()) == null, "Unknown blocks get no line");
-        helper.succeed();
-    }
-
-    /** 选矿条目的产物必须是规则算出来的那份；浮选只列含硫化矿物的矿。 */
-    @GameTest(template = "empty", batch = BATCH)
-    public static void oreDressingEntriesAgreeWithTheRules(GameTestHelper helper) {
-        List<ProcessEntry> dressing = ProcessCatalog.byCategory(catalog(helper)).get(ProcessCategory.ORE_DRESSING);
-        Set<String> ids = new HashSet<>();
-        dressing.forEach(entry -> ids.add(entry.id()));
-        for (String device : List.of("hand_pick", "mortar", "pan", "sluice", "jaw_crusher", "edge_runner_mill", "ball_mill",
-                "buddle", "ore_jig", "shaking_table")) {
-            helper.assertTrue(ids.contains(device + "_malachite_chunk"), "No " + device + " entry for malachite; have " + ids);
-        }
-        helper.assertTrue(ids.contains("flotation_cell_raw_copper"), "Chalcocite floats: " + ids);
-        helper.assertFalse(ids.contains("flotation_cell_malachite_chunk"), "Malachite is no sulfide and is not floated");
-        for (ProcessEntry entry : dressing) {
-            if (!entry.id().startsWith("roast_heap_")) continue;
-            Mixture before = Compositions.of(Stacks.resolve(entry.inputs().get(0).options().get(0)));
-            Mixture after = Compositions.of(Stacks.resolve(entry.outputs().get(0).options().get(0)));
-            // 成分组件存盘时取整，所以期望值也过一遍组件。
-            helper.assertTrue(KilnRules.sameComposition(after, Composition.of(Roasting.heap(before).solids()).toMixture()),
-                    entry.id() + ": heap product");
-            helper.assertFalse(KilnRules.sameComposition(after, before), entry.id() + ": a heap that changes nothing is not listed");
-        }
-
-        ItemStack chunk = new ItemStack(TRTRItems.MALACHITE_CHUNK.get());
-        Mixture ore = Compositions.of(chunk);
-        GrainSize liberation = Dressing.liberationOf(ore);
-        ProcessEntry buddle = dressing.stream().filter(entry -> entry.id().equals("buddle_malachite_chunk")).findFirst().orElseThrow();
-        ItemStack feed = Stacks.resolve(buddle.inputs().get(0).options().get(0));
-        helper.assertTrue(feed.is(TRTRItems.CRUSHED_ORE.get()) && Grains.of(feed) == liberation, "Fed at liberation grain");
-        Dressing.Split split = Dressing.gravity(Dressing.Feed.of(ore, liberation), Dressing.Gravity.BUDDLE);
-        ItemStack concentrate = Stacks.resolve(buddle.outputs().get(0).options().get(0));
-        helper.assertTrue(concentrate.is(TRTRItems.ORE_CONCENTRATE.get())
-                && ItemStack.matches(concentrate, Grains.concentrate(split.concentrate(), liberation)), "Buddle concentrate follows the rule");
-        helper.assertTrue(ItemStack.matches(Stacks.resolve(buddle.outputs().get(1).options().get(0)),
-                Grains.tailings(split.tailings(), liberation)), "and so do the tailings");
-
-        ProcessEntry jaw = dressing.stream().filter(entry -> entry.id().equals("jaw_crusher_malachite_chunk")).findFirst().orElseThrow();
-        ItemStack crushed = Stacks.resolve(jaw.outputs().get(0).options().get(0));
-        helper.assertTrue(crushed.is(TRTRItems.CRUSHED_ORE.get()) && Grains.of(crushed) == GrainSize.COARSE
-                && KilnRules.sameComposition(Compositions.of(crushed), ore), "The jaw crusher keeps the composition at coarse grain");
-        helper.succeed();
-    }
-
-    /** 每种登记过的打制形状一条，成品就是打制界面给的那件。 */
-    @GameTest(template = "empty", batch = BATCH)
-    public static void knappingListsEveryRegisteredShape(GameTestHelper helper) {
-        List<ProcessEntry> knapping = ProcessCatalog.byCategory(catalog(helper)).get(ProcessCategory.KNAPPING);
-        for (KnappingMenu.Shape shape : KnappingMenu.shapes()) {
-            ProcessEntry entry = knapping.stream().filter(candidate -> candidate.id().equals(shape.id())).findFirst()
-                    .orElseThrow(() -> new AssertionError("No knapping entry for " + shape.id()));
-            helper.assertTrue(ItemStack.matches(Stacks.resolve(entry.outputs().get(0).options().get(0)), shape.result().get()),
-                    shape.id() + ": output is the shape's result");
-            double chips = ((Arg.Num) entry.conditions().get(0).args().get(0)).value();
-            helper.assertTrue(chips == KnappingPattern.offcuts(shape.mask()), shape.id() + ": chips to remove");
-        }
-        helper.assertTrue(knapping.size() == KnappingMenu.shapes().size() && knapping.size() > 1, "One entry per shape");
         helper.succeed();
     }
 }

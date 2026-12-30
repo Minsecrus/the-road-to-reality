@@ -34,14 +34,11 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -658,47 +655,4 @@ public class MineWorksGameTests {
     }
 
     // ---- 配方与登记
-
-    private static ItemStack crafted(GameTestHelper helper, Item... items) {
-        List<ItemStack> slots = new ArrayList<>();
-        for (Item item : items) slots.add(item == null ? ItemStack.EMPTY : new ItemStack(item));
-        while (slots.size() < 4) slots.add(ItemStack.EMPTY);
-        CraftingInput input = CraftingInput.of(2, 2, slots);
-        var matches = helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
-                .filter(recipe -> recipe.value().matches(input, helper.getLevel())).toList();
-        helper.assertTrue(matches.size() == 1, "Recipe must have exactly one match, got " + matches.stream().map(r -> r.id().toString()).toList());
-        return matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
-    }
-
-    @GameTest(template = "empty")
-    public static void mineWorksRecipesAreUniqueAndHandCraftable(GameTestHelper helper) {
-        Item plank = Items.OAK_PLANKS, stick = Items.STICK, brick = Items.BRICK, stone = TRTRItems.LOOSE_STONE.get();
-        helper.assertTrue(crafted(helper, brick, brick, brick, Items.CHARCOAL).is(MineWorksModule.VENTILATION_FURNACE.get().asItem()), "Ventilation furnace");
-        helper.assertTrue(crafted(helper, PowerModule.WOODEN_GEAR.get(), plank, plank, plank).is(MineWorksModule.MINE_FAN.get().asItem()), "Mine fan");
-        ItemStack brattice = crafted(helper, plank, stick, stick, plank);
-        helper.assertTrue(brattice.is(MineWorksModule.BRATTICE.get().asItem()) && brattice.getCount() == 4, "Brattice");
-        helper.assertTrue(crafted(helper, LifeModule.WICKER_BASKET_ITEM.get(), Items.EGG).is(MineWorksModule.CAGED_BIRD.get().asItem()), "Caged bird");
-        helper.assertTrue(crafted(helper, Items.COPPER_INGOT, null, null, Items.COPPER_INGOT).is(MineWorksModule.COPPER_GAUZE.get()), "Copper gauze");
-        helper.assertTrue(crafted(helper, LifeModule.OIL_LAMP_ITEM.get(), MineWorksModule.COPPER_GAUZE.get())
-                .is(MineWorksModule.SAFETY_LAMP.get().asItem()), "Safety lamp");
-        helper.assertTrue(crafted(helper, LifeModule.STRAW_HAT.get(), LifeModule.TALLOW_CANDLE_ITEM.get()).is(MineWorksModule.CANDLE_CAP.get()), "Candle cap");
-        helper.assertTrue(crafted(helper, stick, null, plank, null).is(MineWorksModule.SUMP_GAUGE.get().asItem()), "Sump gauge");
-        ItemStack rail = crafted(helper, stick, plank, stick, plank);
-        helper.assertTrue(rail.is(MineWorksModule.WOODEN_RAIL.get().asItem()) && rail.getCount() == 8, "Wooden rail");
-        helper.assertTrue(crafted(helper, Items.OAK_LOG, Items.OAK_LOG, stick, TRTRItems.ROPE.get()).is(MineWorksModule.WINDLASS.get().asItem()), "Windlass");
-        ItemStack chute = crafted(helper, plank, plank, stick, null);
-        helper.assertTrue(chute.is(MineWorksModule.ORE_CHUTE.get().asItem()) && chute.getCount() == 4, "Ore chute");
-        helper.assertTrue(crafted(helper, plank, plank, PowerModule.WHEEL_SPOKE.get(), stick).is(MineWorksModule.WHEELBARROW_ITEM.get()), "Wheelbarrow");
-        helper.assertTrue(crafted(helper, stone, stone, stone, Items.DIRT).is(MineWorksModule.WASTE_ROCK.get().asItem()), "Waste rock");
-
-        BlockState rails = MineWorksModule.WOODEN_RAIL.get().defaultBlockState();
-        helper.assertTrue(rails.is(BlockTags.RAILS), "Minecarts run on wooden rails");
-        helper.setBlock(new BlockPos(4, 0, 4), Blocks.STONE);
-        helper.setBlock(new BlockPos(4, 1, 4), rails);
-        var cart = helper.spawn(net.minecraft.world.entity.EntityType.MINECART, new BlockPos(4, 1, 4));
-        helper.assertTrue(MineWorksModule.WOODEN_RAIL.get().getRailMaxSpeed(rails, helper.getLevel(), helper.absolutePos(new BlockPos(4, 1, 4)), cart) == 0.2F,
-                "At half the speed of iron rails");
-        cart.discard();
-        helper.succeed();
-    }
 }

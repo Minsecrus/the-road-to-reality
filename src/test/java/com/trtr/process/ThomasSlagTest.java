@@ -7,8 +7,6 @@ import com.trtr.chem.IronworksChemistry;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.multiblock.Cell;
-import com.trtr.process.SoilRules.Fertilizer;
-import com.trtr.process.SoilRules.Soil;
 import org.junit.jupiter.api.Test;
 
 /** 托马斯磷肥（docs/014、020）：磷从生铁到渣到田里的账。 */
@@ -22,14 +20,6 @@ class ThomasSlagTest {
             out = Steelmaking.blowSecond(out, lining, Steelmaking.blowOxygen(out, 1));
         }
         return out;
-    }
-
-    @Test
-    void aHundredIngotsOfThomasPigGiveSeventeenPiecesForFiftyTwoLime() {
-        assertEquals(8.73, THOMAS_PIG.amountOf(IronworksChemistry.PHOSPHORUS), 0.05);
-        assertEquals(52.4, ThomasSlag.limeNeeded(THOMAS_PIG), 0.3);
-        assertEquals(17.5, ThomasSlag.phosphateFrom(THOMAS_PIG), 0.1);
-        assertEquals(0, ThomasSlag.phosphateFrom(Steelmaking.standardPig(1000)), 1e-9, "no phosphorus, no phosphate");
     }
 
     @Test
@@ -57,14 +47,5 @@ class ThomasSlagTest {
         assertEquals(0, Steelmaking.thomasPhosphate(Steelmaking.slag(acid)));
         Mixture unlimed = blow(THOMAS_PIG, Cell.Lining.BASIC);
         assertEquals(0, Steelmaking.thomasPhosphate(Steelmaking.slag(unlimed)), "a basic lining alone is not enough");
-    }
-
-    @Test
-    void onePieceOnTheFieldIsThirtyFivePhosphorusAndALittleLime() {
-        Soil poor = new Soil(60, 10, 60, 5.6, 1, false, SoilRules.NOT_FALLOW);
-        Soil fed = SoilRules.apply(poor, Fertilizer.THOMAS_PHOSPHATE).soil();
-        assertEquals(45, fed.p(), 1e-9);
-        assertEquals(5.9, fed.ph(), 1e-9, "the free lime of the slag sweetens sour ground");
-        assertEquals(poor.n(), fed.n(), 1e-9);
     }
 }

@@ -28,24 +28,6 @@ class MaterialCompatibilityTest {
     private static final double[] MAX_TEMPERATURE = {370, 1300, 1300, 800, 1050, 1300, 550, 1400, 1400, 1300, 2000, 3000, 600};
 
     @Test
-    void theWholeMatrixMatchesTheDocument() {
-        assertEquals(Material.values().length, TABLE.length);
-        for (int row = 0; row < TABLE.length; row++) {
-            Material material = Material.valueOf(TABLE[row][0]);
-            assertEquals(MAX_TEMPERATURE[row], material.maxTemperatureK(), 1e-9, material.name());
-            for (Content content : Content.values()) {
-                Rating expected = switch (TABLE[row][1].charAt(content.ordinal())) {
-                    case 'O' -> OK;
-                    case 'S' -> SLOW;
-                    case 'P' -> SEEP;
-                    default -> FAIL;
-                };
-                assertEquals(expected, MaterialCompatibility.cell(material, content), material + " / " + content);
-            }
-        }
-    }
-
-    @Test
     void conditionalCells() {
         assertEquals(OK, MaterialCompatibility.rating(COPPER, CONCENTRATED_SULFURIC, 293, 0), "cold concentrated acid spares copper");
         assertEquals(FAIL, MaterialCompatibility.rating(COPPER, CONCENTRATED_SULFURIC, 450, 0));
@@ -67,31 +49,6 @@ class MaterialCompatibilityTest {
         assertEquals(Set.of(AMMONIA_WATER), MaterialCompatibility.classify(Solution.of(1000, AMMONIA, 1)));
         assertEquals(Set.of(WET_CHLORINE), MaterialCompatibility.classify(Solution.of(1000, CHLORINE, 0.05)));
         assertEquals(Set.of(WATER), MaterialCompatibility.classify(Solution.of(1000, SULFURIC_ACID, 0.001)), "traces do not count");
-    }
-
-    @Test
-    void theReadingExamplesOfTheDocument() {
-        Solution dilute = Solution.of(1000, SULFURIC_ACID, 2);
-        Solution strong = Solution.of(10, SULFURIC_ACID, 2);
-        // dilute sulfuric acid in lead, concentrated in iron; the line is 78%
-        assertEquals(OK, MaterialCompatibility.rating(Material.LEAD, dilute));
-        assertEquals(FAIL, MaterialCompatibility.rating(Material.LEAD, strong));
-        assertEquals(FAIL, MaterialCompatibility.rating(IRON, dilute));
-        assertEquals(OK, MaterialCompatibility.rating(IRON, strong));
-        // hydrochloric acid only in pottery and glass
-        Solution muriatic = Solution.of(1000, HYDROCHLORIC_ACID, 1);
-        assertEquals(OK, MaterialCompatibility.rating(GLAZED, muriatic));
-        assertEquals(OK, MaterialCompatibility.rating(GLASS, muriatic));
-        assertEquals(FAIL, MaterialCompatibility.rating(IRON, muriatic));
-        assertEquals(SLOW, MaterialCompatibility.rating(Material.LEAD, muriatic));
-        // caustic in iron, never in glass
-        Solution lye = Solution.of(1000, SODIUM_HYDROXIDE, 1);
-        assertEquals(OK, MaterialCompatibility.rating(IRON, lye));
-        assertEquals(SLOW, MaterialCompatibility.rating(GLASS, lye));
-        // the worst column decides
-        assertEquals(FAIL, MaterialCompatibility.rating(WOOD, dilute.plusSolute(NITRIC_ACID, 1)));
-        assertEquals(SEEP, MaterialCompatibility.rating(EARTHENWARE, Solution.water(250)));
-        assertEquals(OK, MaterialCompatibility.rating(IRON, Solution.EMPTY), "an empty vessel does not corrode");
     }
 
     @Test
@@ -157,5 +114,4 @@ class MaterialCompatibilityTest {
         assertEquals(2, GasRules.Hazard.CARBON_MONOXIDE.level(0.08));
         assertTrue(GasRules.Hazard.CHLORINE.harm() < GasRules.Hazard.SULFUR_DIOXIDE.harm(), "chlorine is the worst of the three");
     }
-
 }

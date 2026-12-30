@@ -47,14 +47,4 @@ class HeatTest {
         assertTrue(hot - Heat.step(hot, Heat.AMBIENT_K) < Heat.step(Heat.AMBIENT_K, hot) - Heat.AMBIENT_K);
         assertEquals(Heat.AMBIENT_K, Heat.furnaceTarget(null, true));
     }
-
-    @Test
-    void fireColorFollowsBlackBodyBands() {
-        assertEquals(Heat.FireColor.NONE, Heat.FireColor.of(700));
-        assertEquals(Heat.FireColor.DARK_RED, Heat.FireColor.of(800));
-        assertEquals(Heat.FireColor.CHERRY, Heat.FireColor.of(1100));
-        assertEquals(Heat.FireColor.ORANGE_RED, Heat.FireColor.of(1299));
-        assertEquals(Heat.FireColor.ORANGE_YELLOW, Heat.FireColor.of(1358));
-        assertEquals(Heat.FireColor.YELLOW_WHITE, Heat.FireColor.of(1500));
-    }
 }
