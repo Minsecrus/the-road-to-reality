@@ -249,7 +249,7 @@ public final class GameProcesses {
             // 更高的窑温下结果不同（先分解、后焙烧）：再列一条。
             ItemStack hottest = KilnRecipes.result(input, SCAN_TO_K);
             // 测温锥越烧越弯，还是那只锥：不算另一个结果。
-            if (hottest != null && !ItemStack.matches(hottest, atFirst) && !hottest.is(input.getItem())) {
+            if (hottest != null && !ItemStack.matches(hottest, atFirst) && (isOre(input) || !hottest.is(input.getItem()))) {
                 double second = Thresholds.lowest(t -> {
                     ItemStack result = KilnRecipes.result(input, t);
                     return result != null && ItemStack.matches(result, hottest);
