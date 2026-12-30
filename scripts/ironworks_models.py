@@ -280,26 +280,39 @@ def bed_plate(model, top=2, tex=CAST):
     return model
 
 
-def atmospheric_engine():
-    """Newcomen: an open cylinder under one end of a timber beam, the pump rod under the other."""
+def atmospheric_engine(run=False):
+    """Newcomen: an open cylinder under one end of a timber beam, the pump rod under the other.
+    run: the power stroke, piston down and pump rod up."""
+    drop = 2.2 if run else 0
     model = Model(OAK)
     for z in (2, 12):  # sleepers
         model.box(0, 0, z, 16, 1.5, z + 2, OAK)
     model.box(0.5, 1.5, 3, 9, 2.25, 13, OAK)
     model.tube('y', 4.25, 8, 3.5, 0.9, 2.25, 8.5, CAST).tube('y', 4.25, 8, 3.9, 1, 7.5, 8.75, CAST)
-    model.cyl('y', 4.25, 8, 2.6, 6, 6.75, 'trim:leather', ends='b').box(3.9, 6.75, 7.65, 4.6, 12, 8.35, 'trim:steel', hide='ud')
+    model.cyl('y', 4.25, 8, 2.6, 6 - drop, 6.75 - drop, 'trim:leather', ends='b').box(3.9, 6.75 - drop, 7.65, 4.6, 12 - drop * 0.6, 8.35, 'trim:steel', hide='ud')
     for z in (4, 10.5):  # the lever wall: two posts with braces and a cap carrying the bearing
         model.box(8, 1.5, z, 9.5, 12, z + 1.5, POST).box(8.25, 1.5, z + 0.25, 9.25, 8, z + 1.25, POST, rot=('z', 22.5, (8.75, 8, z)))
     model.box(7.75, 11.75, 3.5, 9.75, 13, 12.5, OAK)
-    model.box(1.5, 13, 7, 15, 15, 9, OAK).cyl('z', 8.75, 14, 0.8, 5.5, 10.5, 'trim:steel')
-    for x0, x1 in ((0.5, 2.5), (14, 16)):  # arch heads
-        model.box(x0, 11, 7, x1, 16, 9, OAK, n=('fire/oak', [0, 4, 5, 6], 90), s=('fire/oak', [0, 4, 5, 6], 90))
-    model.box(3.75, 12, 7.5, 4.75, 13, 8.5, 'trim:wrought').box(14.5, 4, 7.6, 15.3, 11, 8.4, 'trim:wrought', hide='u')
+    model.cyl('z', 8.75, 14, 0.8, 5.5, 10.5, 'trim:steel')
+
+    def beam(rot=None):
+        model.box(1.5, 13, 7, 15, 15, 9, OAK, rot=rot).box(3.75, 12, 7.5, 4.75, 13, 8.5, 'trim:wrought', rot=rot)
+        for x0, x1 in ((0.5, 2.5), (14, 16)):  # arch heads
+            model.box(x0, 11, 7, x1, 16, 9, OAK, rot=rot, n=('fire/oak', [0, 4, 5, 6], 90), s=('fire/oak', [0, 4, 5, 6], 90))
+
+    pivot = (8.75, 14, 8)
+    beam(('z', 22.5, pivot) if run else None)
+    if run:
+        with model.ghost():
+            beam()
+        with model.ghost(faint=True):
+            beam(('z', -22.5, pivot))
+    model.box(14.5, 4 + drop, 7.6, 15.3, 11 + drop, 8.4, 'trim:wrought', hide='u')
     model.cyl('y', 14.25, 8, 1.6, 1.5, 5, CAST).cyl('y', 14.25, 8, 0.9, 5, 5.5, 'trim:brass')
     return model.box(7.75, 2.25, 7.25, 12.75, 3.5, 8.5, COPPER, hide='ew')
 
 
-def watt_engine():
+def watt_engine(run=False):
     """Closed cylinder with its valve chest, iron beam on a fluted column, separate condenser, sun-and-planet wheel."""
     model = bed_plate(Model(CAST))
     model.cyl('y', 3.5, 8, 2.9, 2, 9, RIB, cap='fire/cylinder_head', ends='b', fit=True)
@@ -317,7 +330,7 @@ def watt_engine():
     return model.box(4.4, 3, 3.2, 6, 4, 4.2, 'trim:copper').box(3.4, 3, 3.2, 4.4, 4, 5, 'trim:copper')
 
 
-def high_pressure_engine():
+def high_pressure_engine(run=False):
     """A small horizontal engine: cylinder, crosshead between its guides, crank and spoked wheel."""
     model = bed_plate(Model(CAST), 2.5)
     model.box(1, 2.5, 5.5, 6.5, 4, 10.5, CAST, hide='d')
@@ -336,30 +349,53 @@ def high_pressure_engine():
     return model.box(14.4, 2.5, 7, 15.4, 7.5, 8, CAST, hide='d').box(14.1, 7.5, 6.6, 15.7, 9, 8.4, 'trim:brass')  # governor stand
 
 
-def compound_engine():
-    """Two inverted cylinders, small high pressure and large low pressure, on columns over one crankshaft."""
+def compound_engine(run=False):
+    """Two inverted cylinders, small high pressure and large low pressure, on columns over one crankshaft.
+    run: the pistons have changed places, the cranks between them are a whirl."""
     model = bed_plate(Model(CAST), 2)
     for x in (0.75, 7, 13.75):
         for z in (3, 11.5):
             model.box(x, 2, z, x + 1.5, 9.5, z + 1.5, CAST, hide='ud')
     model.box(0.5, 9, 2.5, 15.5, 10, 13.5, CAST)
-    model.cyl('y', 3.9, 8, 2.6, 10, 15, RIB, cap='fire/cylinder_head', ends='b', fit=True)
-    model.cyl('y', 10.8, 8, 4, 10, 14.75, RIB, cap='fire/cylinder_head', ends='b', fit=True)
-    model.tube('y', 3.9, 8, 2.9, 0.8, 14.5, 15.5, CAST).tube('y', 10.8, 8, 4.3, 0.8, 14.25, 15.25, CAST)
+    model.cyl('y', 3.9, 8, 2.6, 10, 14, RIB, cap='fire/cylinder_head', ends='b', fit=True)
+    model.cyl('y', 10.8, 8, 4, 10, 13.75, RIB, cap='fire/cylinder_head', ends='b', fit=True)
+    model.tube('y', 3.9, 8, 2.9, 0.8, 13.5, 14.4, CAST).tube('y', 10.8, 8, 4.3, 0.8, 13.25, 14.15, CAST)
     model.box(5.5, 12, 9.5, 8, 13.25, 10.75, 'trim:copper').box(2.5, 11.5, 4.25, 5.25, 14, 5.5, WROUGHT).box(9.5, 11.25, 2.9, 12, 14, 4.2, WROUGHT)
     model.cyl('x', 4.75, 8, 0.9, 0, 16, 'trim:steel')
-    for x, up in ((3.9, 1), (10.8, -1)):  # throws, rods and crossheads
+
+    def works(x, up, slide=0.0):  # throws, rod and crosshead
         for side in (-1.4, 0.8):
             model.box(x + side, 3.25 + (0.5 * up), 7.1, x + side + 0.6, 6 + up * 0.5, 8.9, BRIGHT)
-        model.box(x - 0.6, 5.25 + up * 0.75, 7.6, x + 0.6, 9, 8.4, 'trim:wrought', hide='u').box(x - 0.9, 7.6, 6.9, x + 0.9, 8.6, 9.1, 'trim:brass')
+        model.box(x - 0.6, 5.25 + up * 0.75, 7.6, x + 0.6, 9, 8.4, 'trim:wrought', hide='u')
+        model.box(x - 0.9, 7.6 + slide, 6.9, x + 0.9, 8.6 + slide, 9.1, 'trim:brass')
+
+    def tail_rod(x, cover, up):  # the piston rod carried on through the top cover: shows which way the piston stands
+        model.cyl('y', x, 8, 1.1, cover, cover + 0.5, 'trim:brass').cyl('y', x, 8, 0.65, cover + 0.5, 16 if up > 0 else cover + 0.8, 'trim:steel')
+
+    for x, up, cover in ((3.9, 1, 14), (10.8, -1, 13.75)):
+        tail_rod(x, cover, -up if run else up)
+        if not run:
+            works(x, up)
+            continue
+        with model.ghost():
+            model.cyl('y', x, 8, 0.95, cover + 0.5, 16, 'trim:steel')
+        works(x, -up, slide=0.35 if up < 0 else -1.6)
+        with model.ghost():
+            works(x, up, slide=-1.6 if up < 0 else 0.35)
+            for side in (-1.4, 0.8):  # the circle the throw sweeps, out past the columns
+                model.cyl('x', 4.75, 8, 2.7, x + side + 0.05, x + side + 0.55, BRIGHT)
+            model.box(x - 0.6, 4.4, 5, x + 0.6, 9, 5.8, 'trim:wrought', hide='u', rot=('x', -22.5, (x, 9, 8)))
+            model.box(x - 0.6, 4.4, 10.2, x + 0.6, 9, 11, 'trim:wrought', hide='u', rot=('x', 22.5, (x, 9, 8)))
     model.gear('x', 4.75, 8, 2.4, 14.6, 15.6, 'trim:steel')
     for x in (1.5, 7.75, 14):
         model.box(x - 0.75, 2, 7, x + 0.75, 3.95, 9, CAST, hide='d')
     return gauge(model, 7.4, 13, 3).box(6.9, 10, 3, 7.9, 11.5, 3.8, 'trim:brass', hide='d')
 
 
-def steam_turbine():
-    """A split steel casing growing from the steam end to the exhaust, on two pedestals, shaft right through."""
+def steam_turbine(run=False):
+    """A split steel casing growing from the steam end to the exhaust, on two pedestals, shaft right through.
+    Everything that turns is inside but the couplings, bolted at rest and a whirl when it runs with its valve open."""
+    lift = 1 if run else 0
     model = bed_plate(Model('fire/steel_plate'), 2)
     model.box(1, 2, 5.5, 3, 5, 10.5, CAST, hide='d').box(13, 2, 5.5, 15, 5, 10.5, CAST, hide='d')
     model.cyl('x', 7.5, 8, 1, 0, 16, 'trim:steel')
@@ -371,27 +407,51 @@ def steam_turbine():
         for z in (1.9, 13.6):
             model.box(x, 6.6, z + 0.1, x + 0.9, 8.4, z + 0.8, 'trim:steel')
     model.box(6, 2, 4, 12, 3.5, 12, CAST, hide='d')
-    model.box(4, 10.5, 6, 7, 13.5, 10, WROUGHT).cyl('y', 5.5, 8, 0.5, 13.5, 15, 'trim:steel', ends='').wheel('y', 5.5, 8, 1.8, 15, 15.75, 'trim:paint', rim=0.7, hub=0.6, arm=0.6, n=4)
+    for a, b in ((0.35, 0.75), (15.25, 15.65)):
+        if run:
+            with model.ghost():
+                model.cyl('x', 7.5, 8, 3.1, a - 0.3, b + 0.3, BRIGHT)
+        else:
+            for y, z in ((6, 6.5), (6, 9.5), (9, 6.5), (9, 9.5)):  # coupling bolts
+                model.box(a, y - 0.4, z - 0.4, b, y + 0.4, z + 0.4, 'trim:cast')
+    if run:
+        with model.ghost(faint=True):
+            for a, b in ((0.75, 3.25), (12.75, 15.25)):
+                model.cyl('x', 7.5, 8, 2.9, a, b, STEEL)
+    model.box(4, 10.5, 6, 7, 13.5, 10, WROUGHT).cyl('y', 5.5, 8, 0.5, 13.5, 15 + lift, 'trim:steel', ends='')
+    model.wheel('y', 5.5, 8, 1.8, 15 + lift, 15.75 + lift, 'trim:paint', rim=0.7, hub=0.6, arm=0.6, n=4)
     model.box(4.5, 11, 2.5, 6.5, 13, 6, 'trim:copper', n='fit:tube_end')
     return gauge(model, 9.5, 15, 4.5, 1).box(9, 12, 4.75, 10, 12.6, 5.3, 'trim:brass')
 
 
-def piston_blower():
-    """An upright blowing cylinder between guide columns, the blast main leaving in front."""
+def piston_blower(run=False):
+    """An upright blowing cylinder between guide columns, the blast main leaving in front.
+    run: the crosshead down on the cylinder, its inlet flaps open."""
     model = bed_plate(Model(PLATE), 2)
     model.cyl('y', 8, 9, 5, 2, 10, PLATE, cap='fire/cylinder_head', ends='b', fit=True)
     model.tube('y', 8, 9, 5.4, 0.8, 2, 3, CAST).tube('y', 8, 9, 5.4, 0.8, 9.5, 10.5, CAST)
     for x in (1, 13.5):
         model.box(x, 2, 8.25, x + 1.5, 14.5, 9.75, CAST, hide='d')
-    model.box(1, 14.5, 8, 15, 15.75, 10, CAST).cyl('y', 8, 9, 0.7, 10.25, 14.5, 'trim:steel', ends='').box(2.5, 12, 8.25, 13.5, 13, 9.75, 'trim:brass')
+    model.box(1, 14.5, 8, 15, 15.75, 10, CAST).cyl('y', 8, 9, 0.7, 10.25, 14.5, 'trim:steel', ends='')
+
+    def crosshead(y):
+        model.box(2.5, y, 8.25, 13.5, y + 1, 9.75, 'trim:brass').cyl('y', 8, 9, 1.2, y - 0.4, y + 1.4, 'trim:steel')
+
+    crosshead(10.7 if run else 12)
+    if run:
+        with model.ghost():
+            crosshead(12)
+        with model.ghost(faint=True):
+            crosshead(13.2)
     for x in (4.5, 9.5):  # inlet flap valves on the cylinder head
-        model.box(x, 10, 6, x + 2, 10.75, 7.5, 'trim:leather', hide='d')
+        model.box(x, 10, 6, x + 2, 10.75, 7.5, 'trim:leather', hide='d', rot=('x', 22.5, (x + 1, 10.4, 7.5)) if run else None)
     model.tube('z', 8, 5, 2.25, 0.75, 0.5, 4.5, WROUGHT, inner='trim:black', ends='a').tube('z', 8, 5, 3, 1.25, 0, 1, CAST, inner='trim:black')
     return model.box(6.4, 3.4, 2, 9.6, 6.6, 2.5, 'trim:black', only='n')
 
 
-def rolling_mill():
-    """Two housings with a window each, a pair of grooved rolls between them, screws on top, tables front and back."""
+def rolling_mill(run=False):
+    """Two housings with a window each, a pair of grooved rolls between them, screws on top, tables front and back.
+    The rolls carry the scale of the last bar in patches and end in four-winged wobblers: both run together in motion."""
     model = bed_plate(Model(CAST), 1.5)
     for x in (1.75, 11.75):
         for z in (4, 10):
@@ -402,7 +462,16 @@ def rolling_mill():
         model.cyl('y', x + 1.25, 8, 0.7, 11, 15.25, 'fire/screw_thread').wheel('y', x + 1.25, 8, 1.7, 15.25, 16, 'trim:paint', rim=0.6, hub=0.7, arm=0.5, n=4)
     for y in (5.25, 9.75):
         model.cyl('x', y, 8, 2.1, 4.25, 11.75, BRIGHT).cyl('x', y, 8, 1, 0.5, 15.5, 'trim:steel')
-        model.cyl('x', y, 8, 1.6, 14.6, 16, CAST)  # wobbler couplings
+        if run:
+            model.cyl('x', y, 8, 1.3, 14.6, 16, CAST)
+            with model.ghost():
+                model.cyl('x', y, 8, 2.1, 14.7, 15.9, CAST)
+                model.cyl('x', y, 8, 2.75, 4.35, 11.65, BRIGHT)
+                model.cyl('x', y, 8, 1.7, 0.1, 1.6, 'trim:steel')
+        else:
+            model.spokes('x', y, 8, 2.1, 1.3, 14.6, 16, CAST)  # wobbler couplings
+            for x, turn in ((4.5, 0), (7.1, 45), (9.6, 0)):
+                model.box(x, y - 0.85, 5.8, x + 1.3, y + 0.85, 10.2, 'trim:cast', only='ns', rot=('x', turn, (x, y, 8)) if turn else None)
         for x in (6, 8.5):  # collars that shape the pass
             model.cyl('x', y, 8, 2.35, x, x + 1, STEEL)
     for z in (1.25, 13.25):
@@ -416,7 +485,7 @@ def rolling_mill():
 # Machine tools
 # ---------------------------------------------------------------------------
 
-def treadle_lathe():
+def treadle_lathe(run=False):
     """A wooden bed with a flywheel and treadle under it, the work held between headstock and tailstock."""
     model = Model(OAK)
     for x in (1, 13):
@@ -436,22 +505,33 @@ def treadle_lathe():
     return model.cyl('x', 5, 8, 2.9, 0.2, 1, OAK)
 
 
-def boring_mill():
-    """A cylinder casting strapped to the table, a boring bar right through it, carried in a bearing at each end."""
+def boring_mill(run=False):
+    """A cylinder casting strapped to the table, a boring bar right through it, carried in a bearing at each end.
+    run: the cutter head has come out at the near end, whirling."""
     model = bed_plate(Model(CAST), 4)
     model.box(4, 4, 3, 12, 5, 13, 'fire/planed_table', hide='d')
     model.tube('x', 9, 8, 4, 1.1, 4.5, 11.5, WROUGHT, inner=BRIGHT).tube('x', 9, 8, 4.4, 1.4, 4, 5, CAST).tube('x', 9, 8, 4.4, 1.4, 11, 12, CAST)
     for x in (6, 9):
         model.box(x, 5, 3.4, x + 1, 9, 4, 'trim:steel').box(x, 5, 12, x + 1, 9, 12.6, 'trim:steel').box(x, 12.9, 6, x + 1, 13.5, 10, 'trim:steel')
-    model.cyl('x', 9, 8, 1, 0, 16, BRIGHT).box(7.5, 9.5, 7.5, 8.5, 12, 8.5, 'trim:brass')
+    model.cyl('x', 9, 8, 1, 0, 16, BRIGHT)
+    if run:
+        model.box(2.9, 5.6, 7.4, 3.8, 12.4, 8.6, 'trim:brass', rot=('x', 22.5, (3.3, 9, 8)))
+        with model.ghost():
+            model.cyl('x', 9, 8, 3.6, 2.95, 3.75, 'trim:brass')
+            model.cyl('x', 9, 8, 1.5, 12.2, 13.2, BRIGHT)
+        with model.ghost(faint=True):
+            model.cyl('x', 9, 8, 1.6, 0.1, 0.7, BRIGHT)
+    else:
+        model.box(7.5, 9.5, 7.5, 8.5, 12, 8.5, 'trim:brass')
     for x in (0.75, 13.25):
         model.box(x, 4, 5.5, x + 2, 8, 10.5, CAST, hide='d').cyl('x', 9, 8, 2, x, x + 2, CAST)
     model.gear('x', 9, 8, 2.8, 15, 15.75, 'trim:steel')
     return model.box(2, 1.5, 0.5, 6, 3, 1, 'trim:brass', n='fire/screw_thread').handwheel('z', 11, 2.5, 1.8, 0)
 
 
-def screw_lathe():
-    """Iron bed on two pedestals: geared headstock, slide rest on the ways, lead screw along the front, tailstock."""
+def screw_lathe(run=False):
+    """Iron bed on two pedestals: geared headstock, slide rest on the ways, lead screw along the front, tailstock.
+    run: the slide rest has travelled along the screw to the headstock, chuck and gears are a whirl."""
     model = Model(CAST)
     for x in (0.5, 12):
         model.box(x, 0, 4, x + 3.5, 1, 13, CAST).box(x + 0.5, 1, 5, x + 3, 6, 12, CAST, hide='ud')
@@ -459,16 +539,37 @@ def screw_lathe():
     model.box(0.5, 8, 5, 4, 13, 12, CAST, hide='d').cyl('x', 11, 8.5, 1.9, 4, 5, STEEL).cyl('x', 11, 8.5, 0.7, 5, 12.5, BRIGHT)
     model.gear('x', 11, 8.5, 2.4, 0.1, 0.7, 'trim:brass').gear('x', 7, 6.5, 2, 0.1, 0.7, 'trim:brass')
     model.box(12.5, 8.5, 5.5, 15, 12, 11.5, CAST, hide='d').handwheel('x', 11, 8.5, 1.7, 15.2)
-    model.box(6.5, 8.5, 4, 10, 9.5, 13, WROUGHT, hide='d').box(7, 9.5, 4, 9.5, 10.5, 7, STEEL, hide='d').box(7.75, 10.5, 5, 8.75, 11.25, 7.6, 'trim:steel')
-    model.box(6.5, 5, 2.75, 10, 9, 4, WROUGHT, n=(WROUGHT, [4, 4, 8, 8])).handwheel('z', 8.25, 7.5, 1.5, 2)
+
+    def slide_rest(x):
+        model.box(x, 8.5, 4, x + 3.5, 9.5, 13, WROUGHT, hide='d').box(x + 0.5, 9.5, 4, x + 3, 10.5, 7, STEEL, hide='d')
+        model.box(x + 1.25, 10.5, 5, x + 2.25, 11.25, 7.6, 'trim:steel')
+        model.box(x, 5, 2.75, x + 3.5, 9, 4, WROUGHT, n=(WROUGHT, [4, 4, 8, 8])).handwheel('z', x + 1.75, 7.5, 1.5, 2)
+
+    slide_rest(5.2 if run else 6.5)
+    if run:
+        with model.ghost():
+            slide_rest(7.1)
+            model.cyl('x', 11, 8.5, 2.5, 4.1, 4.9, STEEL)
+        with model.ghost(faint=True):
+            slide_rest(9)
     return model.cyl('x', 5.25, 3.25, 0.6, 1, 15, 'fire/screw_thread').box(0.5, 4.5, 2.75, 1.5, 6.5, 4, CAST).box(14.5, 4.5, 2.75, 15.5, 6.5, 4, CAST)
 
 
-def planer():
-    """A slotted table running on a long bed between two uprights; the cross rail carries the tool head."""
+def planer(run=False):
+    """A slotted table running on a long bed between two uprights; the cross rail carries the tool head.
+    run: the table at the far end of its travel."""
     model = Model(CAST)
     model.box(3, 0, 0, 13, 4, 16, CAST).box(4, 4, 0, 6, 5, 16, BRIGHT, hide='d').box(10, 4, 0, 12, 5, 16, BRIGHT, hide='d')
-    model.box(3, 5, 1, 13, 6.5, 13, STEEL, u='fire/planed_table').box(6, 6.5, 3, 10, 8, 7, WROUGHT, hide='d')
+
+    def table(z):
+        model.box(3, 5, z, 13, 6.5, z + 12, STEEL, u='fire/planed_table').box(6, 6.5, z + 2, 10, 8, z + 6, WROUGHT, hide='d')
+
+    table(5.5 if run else 1)
+    if run:
+        with model.ghost():
+            table(2.8)
+        with model.ghost(faint=True):
+            table(0.2)
     for x in (1, 13):
         model.box(x, 0, 7, x + 2, 14.5, 12, CAST).box(x - 0.5 if x == 1 else x, 0, 6.5, x + 2 if x == 1 else x + 2.5, 2, 12.5, CAST)
     model.box(1, 14, 7.5, 15, 15.5, 11.5, CAST).box(2.5, 9.75, 5.5, 13.5, 12, 7, BRIGHT)
@@ -477,11 +578,24 @@ def planer():
     return model.gear('x', 4.5, 9.5, 2.6, 15.2, 16, 'trim:brass').handwheel('x', 10.9, 5.2, 1.4, 14.2)
 
 
-def grinder():
-    """A guarded abrasive wheel over a sliding table, on a cast pedestal."""
+def grinder(run=False):
+    """A guarded abrasive wheel over a sliding table, on a cast pedestal.
+    run: the table at the other end of its travel, a haze round the wheel and the pulley."""
     model = Model(CAST)
     model.box(2, 0, 3, 14, 1.5, 14, CAST).box(3.5, 1.5, 4.5, 12.5, 6, 13, CAST, hide='d')
-    model.box(0.5, 6, 2, 15.5, 7, 9, BRIGHT, u='fire/planed_table').box(2, 5, 3, 14, 6, 8, CAST, hide='u').box(5, 7, 4, 9, 7.75, 6, WROUGHT, hide='d')
+    model.box(2, 5, 3, 14, 6, 8, CAST, hide='u')
+
+    def table(x):
+        model.box(x, 6, 2, x + 12.5, 7, 9, BRIGHT, u='fire/planed_table').box(x + 2.5, 7, 3, x + 6.5, 7.75, 5.2, WROUGHT, hide='d')
+
+    table(3.3 if run else 0.2)
+    if run:
+        with model.ghost():
+            table(1.8)
+            model.cyl('x', 10, 9.5, 4, 6.6, 9.4, 'fire/abrasive')
+            model.cyl('x', 10, 9.5, 2.4, 13.1, 14.4, OAK)
+        with model.ghost(faint=True):
+            table(0.2)
     model.box(3.5, 6, 9.5, 5.5, 11, 13.5, CAST, hide='d').box(10.5, 6, 9.5, 12.5, 11, 13.5, CAST, hide='d')
     model.cyl('x', 10, 9.5, 3.6, 6.75, 9.25, 'fire/abrasive').cyl('x', 10, 9.5, 0.8, 2.5, 14, 'trim:steel').cyl('x', 10, 9.5, 1.4, 6.25, 9.75, 'trim:brass')
     model.box(6.25, 13, 7.5, 9.75, 14, 13.75, WROUGHT).box(6.25, 6.5, 13, 9.75, 13, 13.75, WROUGHT, hide='u')
@@ -504,7 +618,6 @@ MACHINES = {
     'high_pressure_engine': high_pressure_engine, 'compound_engine': compound_engine, 'steam_turbine': steam_turbine,
     'treadle_lathe': treadle_lathe, 'boring_mill': boring_mill, 'screw_lathe': screw_lathe, 'planer': planer, 'grinder': grinder,
 }
-TURNING = ['watt_engine', 'high_pressure_engine', 'treadle_lathe']
 CUBES = ['silica_bricks', 'dolomite_bricks']
 
 
@@ -522,11 +635,10 @@ def build():
             make(lit).write(name + ('_lit' if lit else ''))
         facing_states(name, {'lit=false': name, 'lit=true': f'{name}_lit'})
     for name, make in MACHINES.items():
+        # Every machine has a second model (docs/033): wheels and gears blurred, and what moves to and fro drawn at the
+        # other end of its stroke with after-images behind it.
         make().write(name)
-        if name in TURNING:  # a second model with the flywheel's arms blurred into a disc (docs/033)
-            Model.spinning = True
-            make().write(name + '_running')
-            Model.spinning = False
-            facing_states(name, {'running=false': name, 'running=true': name + '_running'})
-        else:
-            facing_states(name, {'': name})
+        Model.spinning = True
+        make(run=True).write(name + '_running')
+        Model.spinning = False
+        facing_states(name, {'running=false': name, 'running=true': name + '_running'})

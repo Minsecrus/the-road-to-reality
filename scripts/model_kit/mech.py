@@ -17,7 +17,7 @@ exactly, or as a ring of rotated segments (ring) when one must see through betwe
 """
 from trtr_gen import FACES, FACING_ROTATION, block_item_model, write
 
-from .states import apply, write_variants
+from .states import apply, composite, ghosting, shrunk, texture_key, write_variants
 
 AXES = 'xyz'
 FACE_AXIS = {'down': 1, 'up': 1, 'north': 2, 'south': 2, 'west': 0, 'east': 0}
@@ -115,11 +115,14 @@ class Shape:
         self.name, self.particle = name, particle
         self.render_type = 'minecraft:translucent' if translucent else 'minecraft:cutout' if cutout else None
         self.elements, self.textures = [], {}
+        self.ghosts, self.ghost_textures, self.ghost_sheet = [], {}, None  # after-images of moving parts, see ghost()
 
     # ---- faces
     def _reference(self, name):
+        if self.ghost_sheet:
+            name = self.ghost_sheet + name
         path = name if ':' in name else f'trtr:block/{name}'
-        key = path.split('/')[-1]
+        key = texture_key(path)
         self.textures[key] = path
         return '#' + key
 
@@ -172,6 +175,10 @@ class Shape:
             result['rotation'] = turn
         return result
 
+    def ghost(self, faint=False):
+        """with m.ghost(): ... builds after-images instead of solid parts."""
+        return ghosting(self, faint)
+
     # ---- solids
     def box(self, a, b, texture, faces=None, skip=(), rot=None, cull=(), glow=0, shade=True):
         """texture covers every face; faces overrides single ones (or groups: 'side', 'ends'); None or skip omits.
@@ -193,6 +200,8 @@ class Shape:
             result[face] = self._face(face, a, b, chosen[face])
             if face in cull:
                 result[face]['cullface'] = face
+        if self.ghost_sheet:
+            a, b = shrunk(a, b, self.ghost_sheet)
         element = {'from': [number(value) for value in a], 'to': [number(value) for value in b]}
         if rot and rot[1]:
             origin = rot[2] if len(rot) > 2 else (8, 8, 8)
@@ -365,7 +374,7 @@ class Shape:
             result['render_type'] = self.render_type
         result['textures'] = {'particle': particle, **dict(sorted(self.textures.items()))}
         result['elements'] = self.elements
-        return result
+        return composite(result, self.ghosts, self.ghost_textures) if self.ghosts else result
 
     def save(self):
         write(f'assets/trtr/models/block/{self.name}.json', self.model())

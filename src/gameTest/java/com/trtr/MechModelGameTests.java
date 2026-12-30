@@ -292,7 +292,15 @@ public class MechModelGameTests {
                         path + " names " + texture);
             }
         }
+        if (model.has("children")) { // one child per render layer: the after-images of a running machine are translucent
+            model.getAsJsonObject("children").entrySet().forEach(child -> assertFaces(helper, path + "/" + child.getKey(), child.getValue().getAsJsonObject()));
+        }
+        assertFaces(helper, path, model);
+    }
+
+    private static void assertFaces(GameTestHelper helper, String path, JsonObject model) {
         if (!model.has("elements")) return;
+        JsonObject textures = model.getAsJsonObject("textures");
         for (JsonElement element : model.getAsJsonArray("elements")) {
             element.getAsJsonObject().getAsJsonObject("faces").entrySet().forEach(face -> {
                 String texture = face.getValue().getAsJsonObject().get("texture").getAsString();

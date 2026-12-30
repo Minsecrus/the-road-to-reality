@@ -2328,7 +2328,7 @@
   "menu.trtr.trade.change": "找零",
   "menu.trtr.trade.balance": "账上：%s",
   "menu.trtr.trade.offer": "这些值 %s",
-  "menu.trtr.trade.offer_hint": "要卖的放进右边的格子",
+  "menu.trtr.trade.offer_hint": "要卖的放进左边",
   "menu.trtr.trade.refused": "对方不收这个",
   "menu.trtr.trade.closed": "集市还没开张（要 30 人）",
   "menu.trtr.trade.price": "每件 %s",
@@ -2375,5 +2375,9 @@
   "tooltip.trtr.charge_sheet.steps": "%s 步操作",
   "profession.trtr.carpenter": "木匠",
   "profession.trtr.herder": "牧人",
-  "message.trtr.station_not_yours": "这个工位在别人的聚落里"
+  "message.trtr.station_not_yours": "这个工位在别人的聚落里",
+  "menu.trtr.trade.sell_hint": "把格子里的东西按报价卖掉，钱记在账上",
+  "menu.trtr.trade.change_hint": "把账上的余额换成小钱拿走：盐、布、铜环",
+  "menu.trtr.trade.buy_hint": "点一下买一件",
+  "menu.trtr.trade.too_dear": "账上的钱不够"
 }

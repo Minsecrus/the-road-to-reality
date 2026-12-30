@@ -54,7 +54,8 @@ for name in CUBES:
     drops_self(name)
 
 # ---- posts: the mooring post is a bare bollard with a rope turn; the infirmary and school signs carry a board
-block_model('mooring_post', [cuboid([5, 0, 5], [11, 14, 11], 'post'), cuboid([4, 14, 4], [12, 16, 12], 'post'),
+block_model('mooring_post', [cuboid([5, 0, 5], [11, 14, 11], 'post', uv={'side': [0, 2, 6, 16], 'end': [9, 9, 15, 15]}),
+                             cuboid([4, 14, 4], [12, 16, 12], 'post', uv={'side': [0, 0, 8, 2], 'end': [8, 8, 16, 16]}),
                              cuboid([4.5, 8, 4.5], [11.5, 10, 11.5], 'rope', uv={'all': [0, 0, 7, 2]})],
             {'post': 'mooring_post', 'rope': 'wooden_bucket_rope'}, particle='mooring_post')
 for name in ['infirmary_sign', 'school_sign']:
@@ -352,9 +353,13 @@ translations.update({
     'menu.trtr.trade.change': ('找零', 'Change'),
     'menu.trtr.trade.balance': ('账上：%s', 'Account: %s'),
     'menu.trtr.trade.offer': ('这些值 %s', 'Worth %s'),
-    'menu.trtr.trade.offer_hint': ('要卖的放进右边的格子', 'Put what you sell in the slot on the right'),
+    'menu.trtr.trade.offer_hint': ('要卖的放进左边', 'Goods to sell go in this slot'),
+    'menu.trtr.trade.sell_hint': ('把格子里的东西按报价卖掉，钱记在账上', 'Sell what is in the slot at the price offered; the money goes on the account'),
+    'menu.trtr.trade.change_hint': ('把账上的余额换成小钱拿走：盐、布、铜环', 'Take the balance away in small change: salt, cloth, copper rings'),
+    'menu.trtr.trade.buy_hint': ('点一下买一件', 'Click to buy one'),
+    'menu.trtr.trade.too_dear': ('账上的钱不够', 'Not enough on the account'),
     'menu.trtr.trade.refused': ('对方不收这个', 'They do not want this'),
-    'menu.trtr.trade.closed': ('集市还没开张（要 30 人）', 'The market is not open yet (30 people)'),
+    'menu.trtr.trade.closed': ('集市还没开张（要 30 人）', 'The market opens at 30 people'),
     'menu.trtr.trade.price': ('每件 %s', '%s each'),
     'message.trtr.neighbour_founded': ('%s, %s 一带出现了一个聚落，出产%s。在集市摊位旁插一面路线旗，派车夫去做买卖',
                                        'A settlement has appeared near %s, %s; it produces %s. Plant a route flag by the market stall and send a carter'),

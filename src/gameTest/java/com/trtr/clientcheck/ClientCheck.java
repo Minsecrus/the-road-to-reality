@@ -177,6 +177,19 @@ public final class ClientCheck {
         };
     }
 
+    /** Tells the game, not the system, where the mouse is (GUI coordinates): no real cursor is moved. */
+    private static void pointAt(int x, int y) throws ReflectiveOperationException {
+        Minecraft minecraft = Minecraft.getInstance();
+        var window = minecraft.getWindow();
+        double[] at = {(double) x * window.getScreenWidth() / window.getGuiScaledWidth(), (double) y * window.getScreenHeight() / window.getGuiScaledHeight()};
+        String[] names = {"xpos", "ypos"};
+        for (int i = 0; i < 2; i++) {
+            var field = net.minecraft.client.MouseHandler.class.getDeclaredField(names[i]);
+            field.setAccessible(true);
+            field.setDouble(minecraft.mouseHandler, at[i]);
+        }
+    }
+
     private static Step waitTicks(int count) {
         return new Step() {
             private int until;
@@ -900,7 +913,15 @@ public final class ClientCheck {
         }));
         plan.add(await("trading screen", () -> minecraft.screen instanceof com.trtr.settler.client.TradeScreen, 20 * 20));
         plan.add(waitTicks(10));
-        plan.addAll(shot("screen_trade_1.png", "screen", "settler", array("TradeScreen, an itinerant trader's shelf and the account")));
+        plan.add(act("point at the first of his goods", () -> {
+            if (minecraft.screen instanceof com.trtr.settler.client.TradeScreen screen) {
+                var slot = screen.getMenu().getSlot(0);
+                pointAt(screen.getGuiLeft() + slot.x + 8, screen.getGuiTop() + slot.y + 8);
+            }
+        }));
+        plan.add(waitTicks(5));
+        plan.addAll(shot("screen_trade_1.png", "screen", "settler", array("TradeScreen, an itinerant trader's shelf with prices, the account, the tooltip of one good")));
+        plan.add(act("point away", () -> pointAt(0, 0)));
         plan.add(act("put copper in the sell slot", () -> {
             if (minecraft.screen instanceof com.trtr.settler.client.TradeScreen screen && minecraft.gameMode != null) {
                 var menu = screen.getMenu();

@@ -1,18 +1,33 @@
 {
   "variants": {
-    "facing=north": {
+    "facing=north,running=false": {
       "model": "trtr:block/jaw_crusher",
       "y": 180
     },
-    "facing=east": {
+    "facing=east,running=false": {
       "model": "trtr:block/jaw_crusher",
       "y": 270
     },
-    "facing=south": {
+    "facing=south,running=false": {
       "model": "trtr:block/jaw_crusher"
     },
-    "facing=west": {
+    "facing=west,running=false": {
       "model": "trtr:block/jaw_crusher",
+      "y": 90
+    },
+    "facing=north,running=true": {
+      "model": "trtr:block/jaw_crusher_running",
+      "y": 180
+    },
+    "facing=east,running=true": {
+      "model": "trtr:block/jaw_crusher_running",
+      "y": 270
+    },
+    "facing=south,running=true": {
+      "model": "trtr:block/jaw_crusher_running"
+    },
+    "facing=west,running=true": {
+      "model": "trtr:block/jaw_crusher_running",
       "y": 90
     }
   }

@@ -14,10 +14,11 @@ Boxes live in a layer: solid, cutout or translucent. A model with more than one 
 neoforge:composite whose children carry their own render_type, so glass is translucent and the rest stays solid.
 """
 import json
+from contextlib import contextmanager
 
 from trtr_gen import ROOT, write
 
-from .states import apply, facing_variants, write_variants
+from .states import apply, facing_variants, shrunk, texture_key, write_variants
 
 NAMES = {'n': 'north', 's': 'south', 'e': 'east', 'w': 'west', 'u': 'up', 'd': 'down'}
 LAYERS = ['solid', 'cutout', 'translucent']
@@ -81,6 +82,16 @@ class Model:
         self.particle = particle
         self.elements = {layer: [] for layer in LAYERS}
         self.textures = {layer: {} for layer in LAYERS}
+        self.ghost_sheet = None  # see ghost()
+
+    @contextmanager
+    def ghost(self, faint=False):
+        """Everything built inside the `with` is a see-through after-image of a moving part (states.ghosting)."""
+        self.ghost_sheet = 'look/trace/' if faint else 'look/ghost/'
+        try:
+            yield self
+        finally:
+            self.ghost_sheet = None
 
     def path(self, texture):
         return f'trtr:block/{texture}' if '/' in texture else f'trtr:block/{self.base}_{texture}'
@@ -88,6 +99,8 @@ class Model:
     def box(self, a, b, texture, skip='', only=None, rot=None, glow=0, shade=True, tint=None, layer='solid'):
         """rot = (axis, angle, origin); glow = 1-15 gives the faces their own light."""
         faces = {}
+        if self.ghost_sheet:
+            layer = 'translucent'
         for face in only or 'nsewud':
             if face in skip:
                 continue
@@ -100,7 +113,9 @@ class Model:
             if spec.startswith('~'):
                 spec, uv = 'part/' + spec[1:], swatch(face, a, b)
             uv = uv or projected(face, a, b)
-            key = spec.split('/')[-1]
+            if self.ghost_sheet:
+                spec = self.ghost_sheet + self.path(spec).removeprefix('trtr:block/')
+            key = texture_key(spec)
             self.textures[layer][key] = self.path(spec)
             entry = {'uv': [number(value) for value in uv], 'texture': '#' + key}
             if turn:
@@ -112,6 +127,8 @@ class Model:
             if glow:
                 entry['neoforge_data'] = {'block_light': glow, 'sky_light': glow, 'ambient_occlusion': False}
             faces[NAMES[face]] = entry
+        if self.ghost_sheet:
+            a, b = shrunk(a, b, self.ghost_sheet)
         element = {'from': [number(value) for value in a], 'to': [number(value) for value in b]}
         if rot:
             axis, angle, origin = rot

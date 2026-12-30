@@ -191,7 +191,7 @@ pwsh scripts/run_client_check.ps1            # 约 80 秒，默认超时 600 秒
 
 ### 截图
 
-见文末“第二轮”的截图表（第一轮挑的 20 张已被模型升级和第二轮的截图替换）。
+见文末“第三轮”的截图表（第一轮挑的 20 张已被模型升级和第二轮的截图替换）。
 
 ## 四、第二轮（docs/033 之后）
 
@@ -225,7 +225,7 @@ pwsh scripts/run_client_check.ps1            # 约 80 秒，默认超时 600 秒
 
 ### “没修”清单的现状
 
-- 贴图：205 张待画的已由模型升级画完，只剩 `coal_tar_pitch`。
+- 贴图：205 张待画的已由模型升级画完；`coal_tar_pitch` 在第三轮画完。
 - `brick_oven`：已有朝向和分面的模型（模型升级）。
 - 四种转石的物品图标：已各不相同（模型升级）。
 - 管道：已按连接拼模型；旧存档里的管道在区块载入时补算连接（第二轮）。
@@ -234,7 +234,34 @@ pwsh scripts/run_client_check.ps1            # 约 80 秒，默认超时 600 秒
 
 ### 截图
 
-全部 144 张在 `run/client-check/screenshots/`（不入库，重跑即得），内容清单在 `run/client-check/report.md`。
+见文末“第三轮”的截图表。
+
+## 五、第三轮：运转模型、可染色的物品、移民模块的贴图与交易界面
+
+### 自检和静态检查的改动
+
+- 交易界面的第一张截图把鼠标位置设在第一件货上，提示框也拍得到。只改游戏内部记的坐标，不动系统指针。
+- `check_resources.py` 现在也查 NeoForge 复合模型每一层的贴图；以前这些面不查。把一张残影贴图移走试过，会报 `texture_missing`。
+
+### 结果
+
+- 295 个方块、1647 种外观、605 个物品，151 张截图；退出码 0，看门狗约 420 次检查无违规，指针限制矩形前后相同，无残留进程。
+- 模型错误 0，方块状态错误 0，贴图错误 0，异常 0；没有缺贴图的方块或物品。
+
+### 看过的东西
+
+- 16 种机器的静止与运转（docs/033“往复动作的运转模型”），把截图里的成对方块裁出来放大比较。残影在真实客户端里是半透明的，没有遮挡错乱。
+  畜力绞盘、锻锤、风箱、刨床、纽科门机、曲柄一眼可辨。
+  复式机、轧机、镗床的运动部分藏在机架里，正面看差别小：复式机看盖上的尾杆，轧机看辊面和辊端，镗床看缸口。
+- 十种按成分染色的物品和 `coal_tar_pitch`（`core_items_1.png`、`ironworks_items_1.png`、`bloomery_items_1.png` 等）。
+  创造栏里的样品没有成分，看到的是平常的颜色；别的颜色只在离线色卡上看过。
+- 移民模块的 17 张新贴图（`settler_2.png`、`settler_items_1.png` 等）。
+- 交易界面：货架十二格各有价签，买不起的价钱是红字；提示框写单价和能不能买；放进铜锭后显示值多少，“卖出”按钮才亮。
+  只截了中文界面；集市那一面（公共仓库）和“还没开张”的提示没有截图。
+
+### 截图
+
+全部 151 张在 `run/client-check/screenshots/`（不入库，重跑即得），内容清单在 `run/client-check/report.md`。
 放进 `docs/screenshots/` 的一组，连同这次运行的报告 `client-check-report.md`：
 
 | 文件 | 内容 |
@@ -245,10 +272,15 @@ pwsh scripts/run_client_check.ps1            # 约 80 秒，默认超时 600 秒
 | `life_1.png`、`life_7.png` | 作物、砖烤炉、煮坑；鞣池的液与皮 |
 | `environment_1.png` | 中和池、尾矿池三档 |
 | `fluid_3.png`、`fluid_5.png`、`fluid_7.png` | 结晶池、陶罐、蒸发锅的液位与颜色；滤布架有无滤布（脚下没有方形暗影）；气管按连接拼 |
-| `power_1.png`、`power_2.png`、`power_3.png` | 凸轮轴、链泵、离合器、飞轮、齿轮箱的静止与运转 |
+| `power_1.png`、`power_2.png`、`power_3.png` | 畜力绞盘、凸轮轴、链泵、离合器、飞轮、齿轮箱、手摇曲柄的静止与运转 |
+| `power_5.png`、`power_7.png`、`dressing_2.png` | 水力风箱；捣矿机、锻锤；颚式破碎机的静止与运转 |
 | `dressing_1.png`、`mineworks_1.png`、`rockbreak_1.png` | 球磨机、圆池、碾磨机；风门、鸟笼、风扇；炮眼、拱、碎石堆 |
-| `ironworks_6.png`、`ironworks_9.png` | 锅炉水位表；出铁口点燃 |
+| `ironworks_1.png`、`ironworks_11.png`、`ironworks_12.png` | 纽科门机；鼓风机、刨床；轧机的静止与运转 |
+| `ironworks_6.png`、`ironworks_10.png` | 复式机的静止与运转、锅炉水位表；出铁口点燃 |
+| `ironworks_items_1.png`、`bloomery_items_1.png` | 煤沥青；焙烧铁矿、生铁 |
 | `electric_2.png`、`electric_5.png`、`electric_7.png`、`electric_items_1.png` | 弧光灯、母线；熔断器与电解槽；导线按连接；电气物品 |
-| `synthesis_2.png`、`synthesis_items_1.png` | 合成设备；合成物品（铂网已接活性染色） |
+| `synthesis_2.png`、`synthesis_items_1.png` | 压缩机的静止与运转、煤气发生炉；合成物品（铂网已接活性染色） |
 | `geology_1.png`、`settler_entity_1.png` | 矿石品位；居民 |
+| `settler_2.png`、`settler_items_1.png` | 医馆牌、系船柱、夯土路、矿旗、采石旗、路线旗；移民模块的物品 |
+| `screen_trade_1.png`、`screen_trade_2.png` | 交易界面：货架、价签和提示框；卖出格里放着铜锭 |
 | `screen_knapping_2.png`、`screen_notebook_3.png`、`screen_advancements_3.png` | 打制界面、笔记本、进度树 |

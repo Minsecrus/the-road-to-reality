@@ -13,7 +13,9 @@ One package instead of the three (in the end four) tool sets the art groups wrot
 
 The builders differ in how geometry is described, not in what they write: models as JSON under assets/trtr/models,
 states through `states`. What a block shows of its block entity (levels, fitted parts, running) is added on top by
-the helpers in trtr_gen (overlay_states, split_states, running_states), whatever builder made the model.
+the helpers in trtr_gen (overlay_states, split_states, running_states), whatever builder made the model. Machines that
+work in strokes build a second model for `running`: `with model.ghost():` (fire, boxes, mech) adds see-through
+after-images of the moving part.
 Pictures of the result: scripts/render_models.py.
 """
 from . import boxes, fire, mech, states, world  # noqa: F401

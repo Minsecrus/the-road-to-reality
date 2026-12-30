@@ -3,21 +3,15 @@
 - result: **PASSED**
 - client script status: ok
 - launcher exit code: 0
-- hidden desktop: `trtr_hidden_44064_64003110`; launcher desktop `Default`; watchdog checks: 491; violation: none; timed out: False; seconds: 129.5
+- hidden desktop: `trtr_hidden_33524_90562344`; launcher desktop `Default`; watchdog checks: 423; violation: none; timed out: False; seconds: 111.1
 - cursor clip rectangle before `0,0 1536x960`, after `0,0 1536x960`, virtual screen `0,0 1536x960`; processes left: 0
-- window 1280x720, language zh_cn, 1808 ticks, 5277 frames; cursor-mode resets inside the client: 0
-- content: 284 blocks in 1563 distinct appearances, 591 items
-- screenshots on disk: 144
+- window 1280x720, language zh_cn, 1797 ticks, 5285 frames; cursor-mode resets inside the client: 0
+- content: 295 blocks in 1647 distinct appearances, 605 items
+- screenshots on disk: 151
 
 ## Found by the running client
 
 No missing block or item model, no raw translation key in an item name or tooltip, no tooltip or placement error.
-
-### note: item_with_missing_texture (1)
-
-Rendered with the black-and-magenta placeholder (texture not painted yet):
-
-`trtr:coal_tar_pitch`
 
 ### note: state_changed_on_placement (2)
 
@@ -51,7 +45,7 @@ Rendered with the black-and-magenta placeholder (texture not painted yet):
 
 ## Log: warnings, errors, exceptions
 
-13 WARN/ERROR/FATAL entries in `logs/latest.log`.
+12 WARN/ERROR/FATAL entries in `logs/latest.log`.
 
 ### model (0)
 
@@ -61,9 +55,9 @@ none
 
 none
 
-### texture / atlas (1)
+### texture / atlas (0)
 
-- WARN `net.minecraft.client.resources.model.ModelManager/`: Missing textures in model trtr:coal_tar_pitch#inventory:
+none
 
 ### shader (1)
 
@@ -75,14 +69,14 @@ none
 
 ### other (11)
 
-- WARN `net.neoforged.fml.loading.FMLConfig/CORE` x2: Configuration file D:\Projects\trtr\.claude\worktrees\agent-ae0fd3147ef1c3983\run\client-check\config\fml.toml is not correct. Correcting
+- WARN `net.neoforged.fml.loading.FMLConfig/CORE` x2: Configuration file D:\Projects\trtr\.claude\worktrees\agent-aee94da12d73418e7\run\client-check\config\fml.toml is not correct. Correcting
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, location] and [teleport, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, location] and [teleport, targets] with inputs: [0.1 -0.5 .9, 0 0 0]
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, destination] and [teleport, targets] with inputs: [Player, 0123, @e, dd12be42-52a9-4a91-a8a1-11c01849e498]
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, targets] and [teleport, destination] with inputs: [Player, 0123, dd12be42-52a9-4a91-a8a1-11c01849e498]
 - WARN `net.minecraft.commands.Commands/`: Ambiguity between arguments [teleport, targets, location] and [teleport, targets, destination] with inputs: [0.1 -0.5 .9, 0 0 0]
-- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/D:/Projects/trtr/.claude/worktrees/agent-ae0fd3147ef1c3983/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/assets/.mcassetsroot' uses unexpected schema
-- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/D:/Projects/trtr/.claude/worktrees/agent-ae0fd3147ef1c3983/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/data/.mcassetsroot' uses unexpected schema
+- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/D:/Projects/trtr/.claude/worktrees/agent-aee94da12d73418e7/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/assets/.mcassetsroot' uses unexpected schema
+- WARN `net.minecraft.server.packs.VanillaPackResourcesBuilder/`: Assets URL 'union:/D:/Projects/trtr/.claude/worktrees/agent-aee94da12d73418e7/build/moddev/artifacts/neoforge-21.1.248.jar%23189!/data/.mcassetsroot' uses unexpected schema
 - WARN `net.minecraft.client.sounds.SoundEngine/` x2: Missing sound for event: <id>
   - `minecraft:entity.goat.screaming.horn_break`, `minecraft:item.goat_horn.play`
 
@@ -154,15 +148,19 @@ Left to right, back row first: `trtr:ball_mill[facing=north,running=true]`, `trt
 
 ### dressing_2.png
 
-Left to right, back row first: `trtr:edge_runner_mill[facing=south,running=true]`, `trtr:edge_runner_mill[facing=south,running=false]`, `trtr:edge_runner_mill[facing=west,running=true]`, `trtr:edge_runner_mill[facing=west,running=false]`, `trtr:edge_runner_mill[facing=east,running=true]`, `trtr:edge_runner_mill[facing=east,running=false]`, `trtr:flotation_cell[facing=north,running=true]`, `trtr:flotation_cell[facing=north,running=false]`, `trtr:flotation_cell[facing=south,running=true]`, `trtr:flotation_cell[facing=south,running=false]`, `trtr:flotation_cell[facing=west,running=true]`, `trtr:flotation_cell[facing=west,running=false]`, `trtr:flotation_cell[facing=east,running=true]`, `trtr:flotation_cell[facing=east,running=false]`, `trtr:jaw_crusher[facing=north]`, `trtr:jaw_crusher[facing=south]`, `trtr:jaw_crusher[facing=west]`, `trtr:jaw_crusher[facing=east]`
+Left to right, back row first: `trtr:edge_runner_mill[facing=south,running=true]`, `trtr:edge_runner_mill[facing=south,running=false]`, `trtr:edge_runner_mill[facing=west,running=true]`, `trtr:edge_runner_mill[facing=west,running=false]`, `trtr:edge_runner_mill[facing=east,running=true]`, `trtr:edge_runner_mill[facing=east,running=false]`, `trtr:flotation_cell[facing=north,running=true]`, `trtr:flotation_cell[facing=north,running=false]`, `trtr:flotation_cell[facing=south,running=true]`, `trtr:flotation_cell[facing=south,running=false]`, `trtr:flotation_cell[facing=west,running=true]`, `trtr:flotation_cell[facing=west,running=false]`, `trtr:flotation_cell[facing=east,running=true]`, `trtr:flotation_cell[facing=east,running=false]`, `trtr:jaw_crusher[facing=north,running=true]`, `trtr:jaw_crusher[facing=north,running=false]`, `trtr:jaw_crusher[facing=south,running=true]`, `trtr:jaw_crusher[facing=south,running=false]`
 
 ### dressing_3.png
 
-Left to right, back row first: `trtr:magnetic_separator[facing=north,running=true]`, `trtr:magnetic_separator[facing=north,running=false]`, `trtr:magnetic_separator[facing=south,running=true]`, `trtr:magnetic_separator[facing=south,running=false]`, `trtr:magnetic_separator[facing=west,running=true]`, `trtr:magnetic_separator[facing=west,running=false]`, `trtr:magnetic_separator[facing=east,running=true]`, `trtr:magnetic_separator[facing=east,running=false]`, `trtr:ore_jig[facing=north,running=true]`, `trtr:ore_jig[facing=north,running=false]`, `trtr:ore_jig[facing=south,running=true]`, `trtr:ore_jig[facing=south,running=false]`, `trtr:ore_jig[facing=west,running=true]`, `trtr:ore_jig[facing=west,running=false]`, `trtr:ore_jig[facing=east,running=true]`, `trtr:ore_jig[facing=east,running=false]`, `trtr:ore_mortar`, `trtr:ore_sluice[facing=north]`
+Left to right, back row first: `trtr:jaw_crusher[facing=west,running=true]`, `trtr:jaw_crusher[facing=west,running=false]`, `trtr:jaw_crusher[facing=east,running=true]`, `trtr:jaw_crusher[facing=east,running=false]`, `trtr:magnetic_separator[facing=north,running=true]`, `trtr:magnetic_separator[facing=north,running=false]`, `trtr:magnetic_separator[facing=south,running=true]`, `trtr:magnetic_separator[facing=south,running=false]`, `trtr:magnetic_separator[facing=west,running=true]`, `trtr:magnetic_separator[facing=west,running=false]`, `trtr:magnetic_separator[facing=east,running=true]`, `trtr:magnetic_separator[facing=east,running=false]`, `trtr:ore_jig[facing=north,running=true]`, `trtr:ore_jig[facing=north,running=false]`, `trtr:ore_jig[facing=south,running=true]`, `trtr:ore_jig[facing=south,running=false]`, `trtr:ore_jig[facing=west,running=true]`, `trtr:ore_jig[facing=west,running=false]`
 
 ### dressing_4.png
 
-Left to right, back row first: `trtr:ore_sluice[facing=south]`, `trtr:ore_sluice[facing=west]`, `trtr:ore_sluice[facing=east]`, `trtr:ore_sorting_table[waste=0]`, `trtr:ore_sorting_table[waste=1]`, `trtr:ore_sorting_table[waste=2]`, `trtr:roast_heap[lit=true]`, `trtr:roast_heap[lit=false]`, `trtr:shaking_table[facing=north,running=true]`, `trtr:shaking_table[facing=north,running=false]`, `trtr:shaking_table[facing=south,running=true]`, `trtr:shaking_table[facing=south,running=false]`, `trtr:shaking_table[facing=west,running=true]`, `trtr:shaking_table[facing=west,running=false]`, `trtr:shaking_table[facing=east,running=true]`, `trtr:shaking_table[facing=east,running=false]`
+Left to right, back row first: `trtr:ore_jig[facing=east,running=true]`, `trtr:ore_jig[facing=east,running=false]`, `trtr:ore_mortar`, `trtr:ore_sluice[facing=north]`, `trtr:ore_sluice[facing=south]`, `trtr:ore_sluice[facing=west]`, `trtr:ore_sluice[facing=east]`, `trtr:ore_sorting_table[waste=0]`, `trtr:ore_sorting_table[waste=1]`, `trtr:ore_sorting_table[waste=2]`, `trtr:roast_heap[lit=true]`, `trtr:roast_heap[lit=false]`, `trtr:shaking_table[facing=north,running=true]`, `trtr:shaking_table[facing=north,running=false]`, `trtr:shaking_table[facing=south,running=true]`, `trtr:shaking_table[facing=south,running=false]`, `trtr:shaking_table[facing=west,running=true]`, `trtr:shaking_table[facing=west,running=false]`
+
+### dressing_5.png
+
+Left to right, back row first: `trtr:shaking_table[facing=east,running=true]`, `trtr:shaking_table[facing=east,running=false]`
 
 ### dressing_items_1.png
 
@@ -330,59 +328,67 @@ Row by row: `trtr:ore_chunk`, `trtr:lignite`, `trtr:anthracite`, `trtr:peat`, `t
 
 ### ironworks_1.png
 
-Left to right, back row first: `trtr:acid_converter[facing=north,lit=true]`, `trtr:acid_converter[facing=north,lit=false]`, `trtr:acid_converter[facing=south,lit=true]`, `trtr:acid_converter[facing=south,lit=false]`, `trtr:acid_converter[facing=west,lit=true]`, `trtr:acid_converter[facing=west,lit=false]`, `trtr:acid_converter[facing=east,lit=true]`, `trtr:acid_converter[facing=east,lit=false]`, `trtr:atmospheric_engine[facing=north]`, `trtr:atmospheric_engine[facing=south]`, `trtr:atmospheric_engine[facing=west]`, `trtr:atmospheric_engine[facing=east]`, `trtr:basic_converter[facing=north,lit=true]`, `trtr:basic_converter[facing=north,lit=false]`, `trtr:basic_converter[facing=south,lit=true]`, `trtr:basic_converter[facing=south,lit=false]`, `trtr:basic_converter[facing=west,lit=true]`, `trtr:basic_converter[facing=west,lit=false]`
+Left to right, back row first: `trtr:acid_converter[facing=north,lit=true]`, `trtr:acid_converter[facing=north,lit=false]`, `trtr:acid_converter[facing=south,lit=true]`, `trtr:acid_converter[facing=south,lit=false]`, `trtr:acid_converter[facing=west,lit=true]`, `trtr:acid_converter[facing=west,lit=false]`, `trtr:acid_converter[facing=east,lit=true]`, `trtr:acid_converter[facing=east,lit=false]`, `trtr:atmospheric_engine[facing=north,running=true]`, `trtr:atmospheric_engine[facing=north,running=false]`, `trtr:atmospheric_engine[facing=south,running=true]`, `trtr:atmospheric_engine[facing=south,running=false]`, `trtr:atmospheric_engine[facing=west,running=true]`, `trtr:atmospheric_engine[facing=west,running=false]`, `trtr:atmospheric_engine[facing=east,running=true]`, `trtr:atmospheric_engine[facing=east,running=false]`, `trtr:basic_converter[facing=north,lit=true]`, `trtr:basic_converter[facing=north,lit=false]`
 
 ### ironworks_10.png
 
-Left to right, back row first: `trtr:open_hearth[facing=east,lit=true]`, `trtr:open_hearth[facing=east,lit=false]`, `trtr:piston_blower[facing=north]`, `trtr:piston_blower[facing=south]`, `trtr:piston_blower[facing=west]`, `trtr:piston_blower[facing=east]`, `trtr:planer[facing=north]`, `trtr:planer[facing=south]`, `trtr:planer[facing=west]`, `trtr:planer[facing=east]`, `trtr:puddling_furnace[facing=north,lit=true]`, `trtr:puddling_furnace[facing=north,lit=false]`, `trtr:puddling_furnace[facing=south,lit=true]`, `trtr:puddling_furnace[facing=south,lit=false]`, `trtr:puddling_furnace[facing=west,lit=true]`, `trtr:puddling_furnace[facing=west,lit=false]`, `trtr:puddling_furnace[facing=east,lit=true]`, `trtr:puddling_furnace[facing=east,lit=false]`
+Left to right, back row first: `trtr:iron_boiler[facing=west,fill=1,lit=true]`, `trtr:iron_boiler[facing=west,fill=1,lit=false]`, `trtr:iron_tap_hole[facing=north,lit=true]`, `trtr:iron_tap_hole[facing=north,lit=false]`, `trtr:iron_tap_hole[facing=south,lit=true]`, `trtr:iron_tap_hole[facing=south,lit=false]`, `trtr:iron_tap_hole[facing=west,lit=true]`, `trtr:iron_tap_hole[facing=west,lit=false]`, `trtr:iron_tap_hole[facing=east,lit=true]`, `trtr:iron_tap_hole[facing=east,lit=false]`, `trtr:open_hearth[facing=north,lit=true]`, `trtr:open_hearth[facing=north,lit=false]`, `trtr:open_hearth[facing=south,lit=true]`, `trtr:open_hearth[facing=south,lit=false]`, `trtr:open_hearth[facing=west,lit=true]`, `trtr:open_hearth[facing=west,lit=false]`, `trtr:open_hearth[facing=east,lit=true]`, `trtr:open_hearth[facing=east,lit=false]`
 
 ### ironworks_11.png
 
-Left to right, back row first: `trtr:rolling_mill[facing=north]`, `trtr:rolling_mill[facing=south]`, `trtr:rolling_mill[facing=west]`, `trtr:rolling_mill[facing=east]`, `trtr:sand_bed[facing=north,fitted=true,lit=true]`, `trtr:sand_bed[facing=north,fitted=true,lit=false]`, `trtr:sand_bed[facing=north,fitted=false,lit=true]`, `trtr:sand_bed[facing=north,fitted=false,lit=false]`, `trtr:sand_bed[facing=south,fitted=true,lit=true]`, `trtr:sand_bed[facing=south,fitted=true,lit=false]`, `trtr:sand_bed[facing=south,fitted=false,lit=true]`, `trtr:sand_bed[facing=south,fitted=false,lit=false]`, `trtr:sand_bed[facing=west,fitted=true,lit=true]`, `trtr:sand_bed[facing=west,fitted=true,lit=false]`, `trtr:sand_bed[facing=west,fitted=false,lit=true]`, `trtr:sand_bed[facing=west,fitted=false,lit=false]`, `trtr:sand_bed[facing=east,fitted=true,lit=true]`, `trtr:sand_bed[facing=east,fitted=true,lit=false]`
+Left to right, back row first: `trtr:piston_blower[facing=north,running=true]`, `trtr:piston_blower[facing=north,running=false]`, `trtr:piston_blower[facing=south,running=true]`, `trtr:piston_blower[facing=south,running=false]`, `trtr:piston_blower[facing=west,running=true]`, `trtr:piston_blower[facing=west,running=false]`, `trtr:piston_blower[facing=east,running=true]`, `trtr:piston_blower[facing=east,running=false]`, `trtr:planer[facing=north,running=true]`, `trtr:planer[facing=north,running=false]`, `trtr:planer[facing=south,running=true]`, `trtr:planer[facing=south,running=false]`, `trtr:planer[facing=west,running=true]`, `trtr:planer[facing=west,running=false]`, `trtr:planer[facing=east,running=true]`, `trtr:planer[facing=east,running=false]`, `trtr:puddling_furnace[facing=north,lit=true]`, `trtr:puddling_furnace[facing=north,lit=false]`
 
 ### ironworks_12.png
 
-Left to right, back row first: `trtr:sand_bed[facing=east,fitted=false,lit=true]`, `trtr:sand_bed[facing=east,fitted=false,lit=false]`, `trtr:screw_lathe[facing=north]`, `trtr:screw_lathe[facing=south]`, `trtr:screw_lathe[facing=west]`, `trtr:screw_lathe[facing=east]`, `trtr:silica_bricks`, `trtr:slag_notch[facing=north,lit=true]`, `trtr:slag_notch[facing=north,lit=false]`, `trtr:slag_notch[facing=south,lit=true]`, `trtr:slag_notch[facing=south,lit=false]`, `trtr:slag_notch[facing=west,lit=true]`, `trtr:slag_notch[facing=west,lit=false]`, `trtr:slag_notch[facing=east,lit=true]`, `trtr:slag_notch[facing=east,lit=false]`, `trtr:steam_turbine[facing=north]`, `trtr:steam_turbine[facing=south]`, `trtr:steam_turbine[facing=west]`
+Left to right, back row first: `trtr:puddling_furnace[facing=south,lit=true]`, `trtr:puddling_furnace[facing=south,lit=false]`, `trtr:puddling_furnace[facing=west,lit=true]`, `trtr:puddling_furnace[facing=west,lit=false]`, `trtr:puddling_furnace[facing=east,lit=true]`, `trtr:puddling_furnace[facing=east,lit=false]`, `trtr:rolling_mill[facing=north,running=true]`, `trtr:rolling_mill[facing=north,running=false]`, `trtr:rolling_mill[facing=south,running=true]`, `trtr:rolling_mill[facing=south,running=false]`, `trtr:rolling_mill[facing=west,running=true]`, `trtr:rolling_mill[facing=west,running=false]`, `trtr:rolling_mill[facing=east,running=true]`, `trtr:rolling_mill[facing=east,running=false]`, `trtr:sand_bed[facing=north,fitted=true,lit=true]`, `trtr:sand_bed[facing=north,fitted=true,lit=false]`, `trtr:sand_bed[facing=north,fitted=false,lit=true]`, `trtr:sand_bed[facing=north,fitted=false,lit=false]`
 
 ### ironworks_13.png
 
-Left to right, back row first: `trtr:steam_turbine[facing=east]`, `trtr:steel_boiler[facing=north,fill=0,lit=true]`, `trtr:steel_boiler[facing=north,fill=0,lit=false]`, `trtr:steel_boiler[facing=north,fill=1,lit=true]`, `trtr:steel_boiler[facing=north,fill=1,lit=false]`, `trtr:steel_boiler[facing=north,fill=2,lit=true]`, `trtr:steel_boiler[facing=north,fill=2,lit=false]`, `trtr:steel_boiler[facing=south,fill=0,lit=true]`, `trtr:steel_boiler[facing=south,fill=0,lit=false]`, `trtr:steel_boiler[facing=south,fill=1,lit=true]`, `trtr:steel_boiler[facing=south,fill=1,lit=false]`, `trtr:steel_boiler[facing=south,fill=2,lit=true]`, `trtr:steel_boiler[facing=south,fill=2,lit=false]`, `trtr:steel_boiler[facing=west,fill=0,lit=true]`, `trtr:steel_boiler[facing=west,fill=0,lit=false]`, `trtr:steel_boiler[facing=west,fill=1,lit=true]`, `trtr:steel_boiler[facing=west,fill=1,lit=false]`, `trtr:treadle_lathe[facing=north,running=true]`
+Left to right, back row first: `trtr:sand_bed[facing=south,fitted=true,lit=true]`, `trtr:sand_bed[facing=south,fitted=true,lit=false]`, `trtr:sand_bed[facing=south,fitted=false,lit=true]`, `trtr:sand_bed[facing=south,fitted=false,lit=false]`, `trtr:sand_bed[facing=west,fitted=true,lit=true]`, `trtr:sand_bed[facing=west,fitted=true,lit=false]`, `trtr:sand_bed[facing=west,fitted=false,lit=true]`, `trtr:sand_bed[facing=west,fitted=false,lit=false]`, `trtr:sand_bed[facing=east,fitted=true,lit=true]`, `trtr:sand_bed[facing=east,fitted=true,lit=false]`, `trtr:sand_bed[facing=east,fitted=false,lit=true]`, `trtr:sand_bed[facing=east,fitted=false,lit=false]`, `trtr:screw_lathe[facing=north,running=true]`, `trtr:screw_lathe[facing=north,running=false]`, `trtr:screw_lathe[facing=south,running=true]`, `trtr:screw_lathe[facing=south,running=false]`, `trtr:screw_lathe[facing=west,running=true]`, `trtr:screw_lathe[facing=west,running=false]`
 
 ### ironworks_14.png
+
+Left to right, back row first: `trtr:screw_lathe[facing=east,running=true]`, `trtr:screw_lathe[facing=east,running=false]`, `trtr:silica_bricks`, `trtr:slag_notch[facing=north,lit=true]`, `trtr:slag_notch[facing=north,lit=false]`, `trtr:slag_notch[facing=south,lit=true]`, `trtr:slag_notch[facing=south,lit=false]`, `trtr:slag_notch[facing=west,lit=true]`, `trtr:slag_notch[facing=west,lit=false]`, `trtr:slag_notch[facing=east,lit=true]`, `trtr:slag_notch[facing=east,lit=false]`, `trtr:steam_turbine[facing=north,running=true]`, `trtr:steam_turbine[facing=north,running=false]`, `trtr:steam_turbine[facing=south,running=true]`, `trtr:steam_turbine[facing=south,running=false]`, `trtr:steam_turbine[facing=west,running=true]`, `trtr:steam_turbine[facing=west,running=false]`, `trtr:steam_turbine[facing=east,running=true]`
+
+### ironworks_15.png
+
+Left to right, back row first: `trtr:steam_turbine[facing=east,running=false]`, `trtr:steel_boiler[facing=north,fill=0,lit=true]`, `trtr:steel_boiler[facing=north,fill=0,lit=false]`, `trtr:steel_boiler[facing=north,fill=1,lit=true]`, `trtr:steel_boiler[facing=north,fill=1,lit=false]`, `trtr:steel_boiler[facing=north,fill=2,lit=true]`, `trtr:steel_boiler[facing=north,fill=2,lit=false]`, `trtr:steel_boiler[facing=south,fill=0,lit=true]`, `trtr:steel_boiler[facing=south,fill=0,lit=false]`, `trtr:steel_boiler[facing=south,fill=1,lit=true]`, `trtr:steel_boiler[facing=south,fill=1,lit=false]`, `trtr:steel_boiler[facing=south,fill=2,lit=true]`, `trtr:steel_boiler[facing=south,fill=2,lit=false]`, `trtr:steel_boiler[facing=west,fill=0,lit=true]`, `trtr:steel_boiler[facing=west,fill=0,lit=false]`, `trtr:steel_boiler[facing=west,fill=1,lit=true]`, `trtr:steel_boiler[facing=west,fill=1,lit=false]`, `trtr:treadle_lathe[facing=north,running=true]`
+
+### ironworks_16.png
 
 Left to right, back row first: `trtr:treadle_lathe[facing=north,running=false]`, `trtr:treadle_lathe[facing=south,running=true]`, `trtr:treadle_lathe[facing=south,running=false]`, `trtr:treadle_lathe[facing=west,running=true]`, `trtr:treadle_lathe[facing=west,running=false]`, `trtr:treadle_lathe[facing=east,running=true]`, `trtr:treadle_lathe[facing=east,running=false]`, `trtr:watt_engine[facing=north,running=true]`, `trtr:watt_engine[facing=north,running=false]`, `trtr:watt_engine[facing=south,running=true]`, `trtr:watt_engine[facing=south,running=false]`, `trtr:watt_engine[facing=west,running=true]`, `trtr:watt_engine[facing=west,running=false]`, `trtr:watt_engine[facing=east,running=true]`, `trtr:watt_engine[facing=east,running=false]`
 
 ### ironworks_2.png
 
-Left to right, back row first: `trtr:basic_converter[facing=east,lit=true]`, `trtr:basic_converter[facing=east,lit=false]`, `trtr:beehive_oven[charge=0,facing=north,lit=true]`, `trtr:beehive_oven[charge=0,facing=north,lit=false]`, `trtr:beehive_oven[charge=0,facing=south,lit=true]`, `trtr:beehive_oven[charge=0,facing=south,lit=false]`, `trtr:beehive_oven[charge=0,facing=west,lit=true]`, `trtr:beehive_oven[charge=0,facing=west,lit=false]`, `trtr:beehive_oven[charge=0,facing=east,lit=true]`, `trtr:beehive_oven[charge=0,facing=east,lit=false]`, `trtr:beehive_oven[charge=1,facing=north,lit=false]`, `trtr:beehive_oven[charge=1,facing=south,lit=false]`, `trtr:beehive_oven[charge=1,facing=west,lit=false]`, `trtr:beehive_oven[charge=1,facing=east,lit=false]`, `trtr:beehive_oven[charge=2,facing=north,lit=false]`, `trtr:beehive_oven[charge=2,facing=south,lit=false]`, `trtr:beehive_oven[charge=2,facing=west,lit=false]`, `trtr:beehive_oven[charge=2,facing=east,lit=false]`
+Left to right, back row first: `trtr:basic_converter[facing=south,lit=true]`, `trtr:basic_converter[facing=south,lit=false]`, `trtr:basic_converter[facing=west,lit=true]`, `trtr:basic_converter[facing=west,lit=false]`, `trtr:basic_converter[facing=east,lit=true]`, `trtr:basic_converter[facing=east,lit=false]`, `trtr:beehive_oven[charge=0,facing=north,lit=true]`, `trtr:beehive_oven[charge=0,facing=north,lit=false]`, `trtr:beehive_oven[charge=0,facing=south,lit=true]`, `trtr:beehive_oven[charge=0,facing=south,lit=false]`, `trtr:beehive_oven[charge=0,facing=west,lit=true]`, `trtr:beehive_oven[charge=0,facing=west,lit=false]`, `trtr:beehive_oven[charge=0,facing=east,lit=true]`, `trtr:beehive_oven[charge=0,facing=east,lit=false]`, `trtr:beehive_oven[charge=1,facing=north,lit=false]`, `trtr:beehive_oven[charge=1,facing=south,lit=false]`, `trtr:beehive_oven[charge=1,facing=west,lit=false]`, `trtr:beehive_oven[charge=1,facing=east,lit=false]`
 
 ### ironworks_3.png
 
-Left to right, back row first: `trtr:blast_furnace_hearth[facing=north,lit=true]`, `trtr:blast_furnace_hearth[facing=north,lit=false]`, `trtr:blast_furnace_hearth[facing=south,lit=true]`, `trtr:blast_furnace_hearth[facing=south,lit=false]`, `trtr:blast_furnace_hearth[facing=west,lit=true]`, `trtr:blast_furnace_hearth[facing=west,lit=false]`, `trtr:blast_furnace_hearth[facing=east,lit=true]`, `trtr:blast_furnace_hearth[facing=east,lit=false]`, `trtr:blast_tuyere[facing=north,lit=true]`, `trtr:blast_tuyere[facing=north,lit=false]`, `trtr:blast_tuyere[facing=south,lit=true]`, `trtr:blast_tuyere[facing=south,lit=false]`, `trtr:blast_tuyere[facing=west,lit=true]`, `trtr:blast_tuyere[facing=west,lit=false]`, `trtr:blast_tuyere[facing=east,lit=true]`, `trtr:blast_tuyere[facing=east,lit=false]`, `trtr:boring_mill[facing=north]`, `trtr:boring_mill[facing=south]`
+Left to right, back row first: `trtr:beehive_oven[charge=2,facing=north,lit=false]`, `trtr:beehive_oven[charge=2,facing=south,lit=false]`, `trtr:beehive_oven[charge=2,facing=west,lit=false]`, `trtr:beehive_oven[charge=2,facing=east,lit=false]`, `trtr:blast_furnace_hearth[facing=north,lit=true]`, `trtr:blast_furnace_hearth[facing=north,lit=false]`, `trtr:blast_furnace_hearth[facing=south,lit=true]`, `trtr:blast_furnace_hearth[facing=south,lit=false]`, `trtr:blast_furnace_hearth[facing=west,lit=true]`, `trtr:blast_furnace_hearth[facing=west,lit=false]`, `trtr:blast_furnace_hearth[facing=east,lit=true]`, `trtr:blast_furnace_hearth[facing=east,lit=false]`, `trtr:blast_tuyere[facing=north,lit=true]`, `trtr:blast_tuyere[facing=north,lit=false]`, `trtr:blast_tuyere[facing=south,lit=true]`, `trtr:blast_tuyere[facing=south,lit=false]`, `trtr:blast_tuyere[facing=west,lit=true]`, `trtr:blast_tuyere[facing=west,lit=false]`
 
 ### ironworks_4.png
 
-Left to right, back row first: `trtr:boring_mill[facing=west]`, `trtr:boring_mill[facing=east]`, `trtr:byproduct_oven[charge=0,facing=north,lit=true]`, `trtr:byproduct_oven[charge=0,facing=north,lit=false]`, `trtr:byproduct_oven[charge=0,facing=south,lit=true]`, `trtr:byproduct_oven[charge=0,facing=south,lit=false]`, `trtr:byproduct_oven[charge=0,facing=west,lit=true]`, `trtr:byproduct_oven[charge=0,facing=west,lit=false]`, `trtr:byproduct_oven[charge=0,facing=east,lit=true]`, `trtr:byproduct_oven[charge=0,facing=east,lit=false]`, `trtr:byproduct_oven[charge=1,facing=north,lit=false]`, `trtr:byproduct_oven[charge=1,facing=south,lit=false]`, `trtr:byproduct_oven[charge=1,facing=west,lit=false]`, `trtr:byproduct_oven[charge=1,facing=east,lit=false]`, `trtr:byproduct_oven[charge=2,facing=north,lit=false]`, `trtr:byproduct_oven[charge=2,facing=south,lit=false]`, `trtr:byproduct_oven[charge=2,facing=west,lit=false]`, `trtr:byproduct_oven[charge=2,facing=east,lit=false]`
+Left to right, back row first: `trtr:blast_tuyere[facing=east,lit=true]`, `trtr:blast_tuyere[facing=east,lit=false]`, `trtr:boring_mill[facing=north,running=true]`, `trtr:boring_mill[facing=north,running=false]`, `trtr:boring_mill[facing=south,running=true]`, `trtr:boring_mill[facing=south,running=false]`, `trtr:boring_mill[facing=west,running=true]`, `trtr:boring_mill[facing=west,running=false]`, `trtr:boring_mill[facing=east,running=true]`, `trtr:boring_mill[facing=east,running=false]`, `trtr:byproduct_oven[charge=0,facing=north,lit=true]`, `trtr:byproduct_oven[charge=0,facing=north,lit=false]`, `trtr:byproduct_oven[charge=0,facing=south,lit=true]`, `trtr:byproduct_oven[charge=0,facing=south,lit=false]`, `trtr:byproduct_oven[charge=0,facing=west,lit=true]`, `trtr:byproduct_oven[charge=0,facing=west,lit=false]`, `trtr:byproduct_oven[charge=0,facing=east,lit=true]`, `trtr:byproduct_oven[charge=0,facing=east,lit=false]`
 
 ### ironworks_5.png
 
-Left to right, back row first: `trtr:charging_bell[facing=north,lit=true]`, `trtr:charging_bell[facing=north,lit=false]`, `trtr:charging_bell[facing=south,lit=true]`, `trtr:charging_bell[facing=south,lit=false]`, `trtr:charging_bell[facing=west,lit=true]`, `trtr:charging_bell[facing=west,lit=false]`, `trtr:charging_bell[facing=east,lit=true]`, `trtr:charging_bell[facing=east,lit=false]`, `trtr:coal_heap[lit=true]`, `trtr:coal_heap[lit=false]`, `trtr:coked_heap`, `trtr:compound_engine[facing=north]`, `trtr:compound_engine[facing=south]`, `trtr:compound_engine[facing=west]`, `trtr:compound_engine[facing=east]`, `trtr:copper_boiler[facing=north,fill=0,lit=true]`, `trtr:copper_boiler[facing=north,fill=0,lit=false]`, `trtr:copper_boiler[facing=north,fill=1,lit=true]`
+Left to right, back row first: `trtr:byproduct_oven[charge=1,facing=north,lit=false]`, `trtr:byproduct_oven[charge=1,facing=south,lit=false]`, `trtr:byproduct_oven[charge=1,facing=west,lit=false]`, `trtr:byproduct_oven[charge=1,facing=east,lit=false]`, `trtr:byproduct_oven[charge=2,facing=north,lit=false]`, `trtr:byproduct_oven[charge=2,facing=south,lit=false]`, `trtr:byproduct_oven[charge=2,facing=west,lit=false]`, `trtr:byproduct_oven[charge=2,facing=east,lit=false]`, `trtr:charging_bell[facing=north,lit=true]`, `trtr:charging_bell[facing=north,lit=false]`, `trtr:charging_bell[facing=south,lit=true]`, `trtr:charging_bell[facing=south,lit=false]`, `trtr:charging_bell[facing=west,lit=true]`, `trtr:charging_bell[facing=west,lit=false]`, `trtr:charging_bell[facing=east,lit=true]`, `trtr:charging_bell[facing=east,lit=false]`, `trtr:coal_heap[lit=true]`, `trtr:coal_heap[lit=false]`
 
 ### ironworks_6.png
 
-Left to right, back row first: `trtr:copper_boiler[facing=north,fill=1,lit=false]`, `trtr:copper_boiler[facing=north,fill=2,lit=true]`, `trtr:copper_boiler[facing=north,fill=2,lit=false]`, `trtr:copper_boiler[facing=south,fill=0,lit=true]`, `trtr:copper_boiler[facing=south,fill=0,lit=false]`, `trtr:copper_boiler[facing=south,fill=1,lit=true]`, `trtr:copper_boiler[facing=south,fill=1,lit=false]`, `trtr:copper_boiler[facing=south,fill=2,lit=true]`, `trtr:copper_boiler[facing=south,fill=2,lit=false]`, `trtr:copper_boiler[facing=west,fill=0,lit=true]`, `trtr:copper_boiler[facing=west,fill=0,lit=false]`, `trtr:copper_boiler[facing=west,fill=1,lit=true]`, `trtr:copper_boiler[facing=west,fill=1,lit=false]`, `trtr:crucible_steel_furnace[facing=north,lit=true]`, `trtr:crucible_steel_furnace[facing=north,lit=false]`, `trtr:crucible_steel_furnace[facing=south,lit=true]`, `trtr:crucible_steel_furnace[facing=south,lit=false]`, `trtr:crucible_steel_furnace[facing=west,lit=true]`
+Left to right, back row first: `trtr:coked_heap`, `trtr:compound_engine[facing=north,running=true]`, `trtr:compound_engine[facing=north,running=false]`, `trtr:compound_engine[facing=south,running=true]`, `trtr:compound_engine[facing=south,running=false]`, `trtr:compound_engine[facing=west,running=true]`, `trtr:compound_engine[facing=west,running=false]`, `trtr:compound_engine[facing=east,running=true]`, `trtr:compound_engine[facing=east,running=false]`, `trtr:copper_boiler[facing=north,fill=0,lit=true]`, `trtr:copper_boiler[facing=north,fill=0,lit=false]`, `trtr:copper_boiler[facing=north,fill=1,lit=true]`, `trtr:copper_boiler[facing=north,fill=1,lit=false]`, `trtr:copper_boiler[facing=north,fill=2,lit=true]`, `trtr:copper_boiler[facing=north,fill=2,lit=false]`, `trtr:copper_boiler[facing=south,fill=0,lit=true]`, `trtr:copper_boiler[facing=south,fill=0,lit=false]`, `trtr:copper_boiler[facing=south,fill=1,lit=true]`
 
 ### ironworks_7.png
 
-Left to right, back row first: `trtr:crucible_steel_furnace[facing=west,lit=false]`, `trtr:crucible_steel_furnace[facing=east,lit=true]`, `trtr:crucible_steel_furnace[facing=east,lit=false]`, `trtr:dolomite_bricks`, `trtr:grinder[facing=north]`, `trtr:grinder[facing=south]`, `trtr:grinder[facing=west]`, `trtr:grinder[facing=east]`, `trtr:high_pressure_engine[facing=north,running=true]`, `trtr:high_pressure_engine[facing=north,running=false]`, `trtr:high_pressure_engine[facing=south,running=true]`, `trtr:high_pressure_engine[facing=south,running=false]`, `trtr:high_pressure_engine[facing=west,running=true]`, `trtr:high_pressure_engine[facing=west,running=false]`, `trtr:high_pressure_engine[facing=east,running=true]`, `trtr:high_pressure_engine[facing=east,running=false]`, `trtr:hot_blast_stove[facing=north,lit=true]`, `trtr:hot_blast_stove[facing=north,lit=false]`
+Left to right, back row first: `trtr:copper_boiler[facing=south,fill=1,lit=false]`, `trtr:copper_boiler[facing=south,fill=2,lit=true]`, `trtr:copper_boiler[facing=south,fill=2,lit=false]`, `trtr:copper_boiler[facing=west,fill=0,lit=true]`, `trtr:copper_boiler[facing=west,fill=0,lit=false]`, `trtr:copper_boiler[facing=west,fill=1,lit=true]`, `trtr:copper_boiler[facing=west,fill=1,lit=false]`, `trtr:crucible_steel_furnace[facing=north,lit=true]`, `trtr:crucible_steel_furnace[facing=north,lit=false]`, `trtr:crucible_steel_furnace[facing=south,lit=true]`, `trtr:crucible_steel_furnace[facing=south,lit=false]`, `trtr:crucible_steel_furnace[facing=west,lit=true]`, `trtr:crucible_steel_furnace[facing=west,lit=false]`, `trtr:crucible_steel_furnace[facing=east,lit=true]`, `trtr:crucible_steel_furnace[facing=east,lit=false]`, `trtr:dolomite_bricks`, `trtr:grinder[facing=north,running=true]`, `trtr:grinder[facing=north,running=false]`
 
 ### ironworks_8.png
 
-Left to right, back row first: `trtr:hot_blast_stove[facing=south,lit=true]`, `trtr:hot_blast_stove[facing=south,lit=false]`, `trtr:hot_blast_stove[facing=west,lit=true]`, `trtr:hot_blast_stove[facing=west,lit=false]`, `trtr:hot_blast_stove[facing=east,lit=true]`, `trtr:hot_blast_stove[facing=east,lit=false]`, `trtr:iron_boiler[facing=north,fill=0,lit=true]`, `trtr:iron_boiler[facing=north,fill=0,lit=false]`, `trtr:iron_boiler[facing=north,fill=1,lit=true]`, `trtr:iron_boiler[facing=north,fill=1,lit=false]`, `trtr:iron_boiler[facing=north,fill=2,lit=true]`, `trtr:iron_boiler[facing=north,fill=2,lit=false]`, `trtr:iron_boiler[facing=south,fill=0,lit=true]`, `trtr:iron_boiler[facing=south,fill=0,lit=false]`, `trtr:iron_boiler[facing=south,fill=1,lit=true]`, `trtr:iron_boiler[facing=south,fill=1,lit=false]`, `trtr:iron_boiler[facing=south,fill=2,lit=true]`, `trtr:iron_boiler[facing=south,fill=2,lit=false]`
+Left to right, back row first: `trtr:grinder[facing=south,running=true]`, `trtr:grinder[facing=south,running=false]`, `trtr:grinder[facing=west,running=true]`, `trtr:grinder[facing=west,running=false]`, `trtr:grinder[facing=east,running=true]`, `trtr:grinder[facing=east,running=false]`, `trtr:high_pressure_engine[facing=north,running=true]`, `trtr:high_pressure_engine[facing=north,running=false]`, `trtr:high_pressure_engine[facing=south,running=true]`, `trtr:high_pressure_engine[facing=south,running=false]`, `trtr:high_pressure_engine[facing=west,running=true]`, `trtr:high_pressure_engine[facing=west,running=false]`, `trtr:high_pressure_engine[facing=east,running=true]`, `trtr:high_pressure_engine[facing=east,running=false]`, `trtr:hot_blast_stove[facing=north,lit=true]`, `trtr:hot_blast_stove[facing=north,lit=false]`, `trtr:hot_blast_stove[facing=south,lit=true]`, `trtr:hot_blast_stove[facing=south,lit=false]`
 
 ### ironworks_9.png
 
-Left to right, back row first: `trtr:iron_boiler[facing=west,fill=0,lit=true]`, `trtr:iron_boiler[facing=west,fill=0,lit=false]`, `trtr:iron_boiler[facing=west,fill=1,lit=true]`, `trtr:iron_boiler[facing=west,fill=1,lit=false]`, `trtr:iron_tap_hole[facing=north,lit=true]`, `trtr:iron_tap_hole[facing=north,lit=false]`, `trtr:iron_tap_hole[facing=south,lit=true]`, `trtr:iron_tap_hole[facing=south,lit=false]`, `trtr:iron_tap_hole[facing=west,lit=true]`, `trtr:iron_tap_hole[facing=west,lit=false]`, `trtr:iron_tap_hole[facing=east,lit=true]`, `trtr:iron_tap_hole[facing=east,lit=false]`, `trtr:open_hearth[facing=north,lit=true]`, `trtr:open_hearth[facing=north,lit=false]`, `trtr:open_hearth[facing=south,lit=true]`, `trtr:open_hearth[facing=south,lit=false]`, `trtr:open_hearth[facing=west,lit=true]`, `trtr:open_hearth[facing=west,lit=false]`
+Left to right, back row first: `trtr:hot_blast_stove[facing=west,lit=true]`, `trtr:hot_blast_stove[facing=west,lit=false]`, `trtr:hot_blast_stove[facing=east,lit=true]`, `trtr:hot_blast_stove[facing=east,lit=false]`, `trtr:iron_boiler[facing=north,fill=0,lit=true]`, `trtr:iron_boiler[facing=north,fill=0,lit=false]`, `trtr:iron_boiler[facing=north,fill=1,lit=true]`, `trtr:iron_boiler[facing=north,fill=1,lit=false]`, `trtr:iron_boiler[facing=north,fill=2,lit=true]`, `trtr:iron_boiler[facing=north,fill=2,lit=false]`, `trtr:iron_boiler[facing=south,fill=0,lit=true]`, `trtr:iron_boiler[facing=south,fill=0,lit=false]`, `trtr:iron_boiler[facing=south,fill=1,lit=true]`, `trtr:iron_boiler[facing=south,fill=1,lit=false]`, `trtr:iron_boiler[facing=south,fill=2,lit=true]`, `trtr:iron_boiler[facing=south,fill=2,lit=false]`, `trtr:iron_boiler[facing=west,fill=0,lit=true]`, `trtr:iron_boiler[facing=west,fill=0,lit=false]`
 
 ### ironworks_items_1.png
 
@@ -474,35 +480,39 @@ Row by row: `trtr:ventilation_furnace`, `trtr:mine_fan`, `trtr:brattice`, `trtr:
 
 ### power_1.png
 
-Left to right, back row first: `trtr:animal_whim[facing=north]`, `trtr:animal_whim[facing=south]`, `trtr:animal_whim[facing=west]`, `trtr:animal_whim[facing=east]`, `trtr:barrel`, `trtr:camshaft[axis=x,running=true]`, `trtr:camshaft[axis=x,running=false]`, `trtr:camshaft[axis=y,running=true]`, `trtr:camshaft[axis=y,running=false]`, `trtr:camshaft[axis=z,running=true]`, `trtr:camshaft[axis=z,running=false]`, `trtr:chain_pump[facing=north,running=true]`, `trtr:chain_pump[facing=north,running=false]`, `trtr:chain_pump[facing=south,running=true]`, `trtr:chain_pump[facing=south,running=false]`, `trtr:chain_pump[facing=west,running=true]`, `trtr:chain_pump[facing=west,running=false]`, `trtr:chain_pump[facing=east,running=true]`
+Left to right, back row first: `trtr:animal_whim[facing=north,running=true]`, `trtr:animal_whim[facing=north,running=false]`, `trtr:animal_whim[facing=south,running=true]`, `trtr:animal_whim[facing=south,running=false]`, `trtr:animal_whim[facing=west,running=true]`, `trtr:animal_whim[facing=west,running=false]`, `trtr:animal_whim[facing=east,running=true]`, `trtr:animal_whim[facing=east,running=false]`, `trtr:barrel`, `trtr:camshaft[axis=x,running=true]`, `trtr:camshaft[axis=x,running=false]`, `trtr:camshaft[axis=y,running=true]`, `trtr:camshaft[axis=y,running=false]`, `trtr:camshaft[axis=z,running=true]`, `trtr:camshaft[axis=z,running=false]`, `trtr:chain_pump[facing=north,running=true]`, `trtr:chain_pump[facing=north,running=false]`, `trtr:chain_pump[facing=south,running=true]`
 
 ### power_2.png
 
-Left to right, back row first: `trtr:chain_pump[facing=east,running=false]`, `trtr:clutch[axis=x,powered=true,running=true]`, `trtr:clutch[axis=x,powered=true,running=false]`, `trtr:clutch[axis=x,powered=false,running=true]`, `trtr:clutch[axis=x,powered=false,running=false]`, `trtr:clutch[axis=y,powered=true,running=true]`, `trtr:clutch[axis=y,powered=true,running=false]`, `trtr:clutch[axis=y,powered=false,running=true]`, `trtr:clutch[axis=y,powered=false,running=false]`, `trtr:clutch[axis=z,powered=true,running=true]`, `trtr:clutch[axis=z,powered=true,running=false]`, `trtr:clutch[axis=z,powered=false,running=true]`, `trtr:clutch[axis=z,powered=false,running=false]`, `trtr:flywheel[axis=x,running=true]`, `trtr:flywheel[axis=x,running=false]`, `trtr:flywheel[axis=y,running=true]`, `trtr:flywheel[axis=y,running=false]`, `trtr:flywheel[axis=z,running=true]`
+Left to right, back row first: `trtr:chain_pump[facing=south,running=false]`, `trtr:chain_pump[facing=west,running=true]`, `trtr:chain_pump[facing=west,running=false]`, `trtr:chain_pump[facing=east,running=true]`, `trtr:chain_pump[facing=east,running=false]`, `trtr:clutch[axis=x,powered=true,running=true]`, `trtr:clutch[axis=x,powered=true,running=false]`, `trtr:clutch[axis=x,powered=false,running=true]`, `trtr:clutch[axis=x,powered=false,running=false]`, `trtr:clutch[axis=y,powered=true,running=true]`, `trtr:clutch[axis=y,powered=true,running=false]`, `trtr:clutch[axis=y,powered=false,running=true]`, `trtr:clutch[axis=y,powered=false,running=false]`, `trtr:clutch[axis=z,powered=true,running=true]`, `trtr:clutch[axis=z,powered=true,running=false]`, `trtr:clutch[axis=z,powered=false,running=true]`, `trtr:clutch[axis=z,powered=false,running=false]`, `trtr:flywheel[axis=x,running=true]`
 
 ### power_3.png
 
-Left to right, back row first: `trtr:flywheel[axis=z,running=false]`, `trtr:gearbox[running=true]`, `trtr:gearbox[running=false]`, `trtr:hand_crank[facing=north]`, `trtr:hand_crank[facing=south]`, `trtr:hand_crank[facing=west]`, `trtr:hand_crank[facing=east]`, `trtr:iron_shaft[axis=x,running=true]`, `trtr:iron_shaft[axis=x,running=false]`, `trtr:iron_shaft[axis=y,running=true]`, `trtr:iron_shaft[axis=y,running=false]`, `trtr:iron_shaft[axis=z,running=true]`, `trtr:iron_shaft[axis=z,running=false]`, `trtr:millstone[facing=north,running=true]`, `trtr:millstone[facing=north,running=false]`, `trtr:millstone[facing=south,running=true]`, `trtr:millstone[facing=south,running=false]`, `trtr:millstone[facing=west,running=true]`
+Left to right, back row first: `trtr:flywheel[axis=x,running=false]`, `trtr:flywheel[axis=y,running=true]`, `trtr:flywheel[axis=y,running=false]`, `trtr:flywheel[axis=z,running=true]`, `trtr:flywheel[axis=z,running=false]`, `trtr:gearbox[running=true]`, `trtr:gearbox[running=false]`, `trtr:hand_crank[facing=north,running=true]`, `trtr:hand_crank[facing=north,running=false]`, `trtr:hand_crank[facing=south,running=true]`, `trtr:hand_crank[facing=south,running=false]`, `trtr:hand_crank[facing=west,running=true]`, `trtr:hand_crank[facing=west,running=false]`, `trtr:hand_crank[facing=east,running=true]`, `trtr:hand_crank[facing=east,running=false]`, `trtr:iron_shaft[axis=x,running=true]`, `trtr:iron_shaft[axis=x,running=false]`, `trtr:iron_shaft[axis=y,running=true]`
 
 ### power_4.png
 
-Left to right, back row first: `trtr:millstone[facing=west,running=false]`, `trtr:millstone[facing=east,running=true]`, `trtr:millstone[facing=east,running=false]`, `trtr:overshot_wheel[axis=x,down=true,running=true,up=true]`, `trtr:overshot_wheel[axis=x,down=true,running=true,up=false]`, `trtr:overshot_wheel[axis=x,down=true,running=false,up=true]`, `trtr:overshot_wheel[axis=x,down=true,running=false,up=false]`, `trtr:overshot_wheel[axis=x,down=false,running=true,up=true]`, `trtr:overshot_wheel[axis=x,down=false,running=true,up=false]`, `trtr:overshot_wheel[axis=x,down=false,running=false,up=true]`, `trtr:overshot_wheel[axis=x,down=false,running=false,up=false]`, `trtr:overshot_wheel[axis=z,down=true,running=true,up=true]`, `trtr:overshot_wheel[axis=z,down=true,running=true,up=false]`, `trtr:overshot_wheel[axis=z,down=true,running=false,up=true]`, `trtr:overshot_wheel[axis=z,down=true,running=false,up=false]`, `trtr:overshot_wheel[axis=z,down=false,running=true,up=true]`, `trtr:overshot_wheel[axis=z,down=false,running=true,up=false]`, `trtr:overshot_wheel[axis=z,down=false,running=false,up=true]`
+Left to right, back row first: `trtr:iron_shaft[axis=y,running=false]`, `trtr:iron_shaft[axis=z,running=true]`, `trtr:iron_shaft[axis=z,running=false]`, `trtr:millstone[facing=north,running=true]`, `trtr:millstone[facing=north,running=false]`, `trtr:millstone[facing=south,running=true]`, `trtr:millstone[facing=south,running=false]`, `trtr:millstone[facing=west,running=true]`, `trtr:millstone[facing=west,running=false]`, `trtr:millstone[facing=east,running=true]`, `trtr:millstone[facing=east,running=false]`, `trtr:overshot_wheel[axis=x,down=true,running=true,up=true]`, `trtr:overshot_wheel[axis=x,down=true,running=true,up=false]`, `trtr:overshot_wheel[axis=x,down=true,running=false,up=true]`, `trtr:overshot_wheel[axis=x,down=true,running=false,up=false]`, `trtr:overshot_wheel[axis=x,down=false,running=true,up=true]`, `trtr:overshot_wheel[axis=x,down=false,running=true,up=false]`, `trtr:overshot_wheel[axis=x,down=false,running=false,up=true]`
 
 ### power_5.png
 
-Left to right, back row first: `trtr:overshot_wheel[axis=z,down=false,running=false,up=false]`, `trtr:powered_bellows[facing=north]`, `trtr:powered_bellows[facing=south]`, `trtr:powered_bellows[facing=west]`, `trtr:powered_bellows[facing=east]`, `trtr:pulley[axis=x,engaged=true,running=true]`, `trtr:pulley[axis=x,engaged=true,running=false]`, `trtr:pulley[axis=x,engaged=false,running=true]`, `trtr:pulley[axis=x,engaged=false,running=false]`, `trtr:pulley[axis=y,engaged=true,running=true]`, `trtr:pulley[axis=y,engaged=true,running=false]`, `trtr:pulley[axis=y,engaged=false,running=true]`, `trtr:pulley[axis=y,engaged=false,running=false]`, `trtr:pulley[axis=z,engaged=true,running=true]`, `trtr:pulley[axis=z,engaged=true,running=false]`, `trtr:pulley[axis=z,engaged=false,running=true]`, `trtr:pulley[axis=z,engaged=false,running=false]`, `trtr:saw[facing=north,running=true]`
+Left to right, back row first: `trtr:overshot_wheel[axis=x,down=false,running=false,up=false]`, `trtr:overshot_wheel[axis=z,down=true,running=true,up=true]`, `trtr:overshot_wheel[axis=z,down=true,running=true,up=false]`, `trtr:overshot_wheel[axis=z,down=true,running=false,up=true]`, `trtr:overshot_wheel[axis=z,down=true,running=false,up=false]`, `trtr:overshot_wheel[axis=z,down=false,running=true,up=true]`, `trtr:overshot_wheel[axis=z,down=false,running=true,up=false]`, `trtr:overshot_wheel[axis=z,down=false,running=false,up=true]`, `trtr:overshot_wheel[axis=z,down=false,running=false,up=false]`, `trtr:powered_bellows[facing=north,running=true]`, `trtr:powered_bellows[facing=north,running=false]`, `trtr:powered_bellows[facing=south,running=true]`, `trtr:powered_bellows[facing=south,running=false]`, `trtr:powered_bellows[facing=west,running=true]`, `trtr:powered_bellows[facing=west,running=false]`, `trtr:powered_bellows[facing=east,running=true]`, `trtr:powered_bellows[facing=east,running=false]`, `trtr:pulley[axis=x,engaged=true,running=true]`
 
 ### power_6.png
 
-Left to right, back row first: `trtr:saw[facing=north,running=false]`, `trtr:saw[facing=south,running=true]`, `trtr:saw[facing=south,running=false]`, `trtr:saw[facing=west,running=true]`, `trtr:saw[facing=west,running=false]`, `trtr:saw[facing=east,running=true]`, `trtr:saw[facing=east,running=false]`, `trtr:stamp_mill[facing=north]`, `trtr:stamp_mill[facing=south]`, `trtr:stamp_mill[facing=west]`, `trtr:stamp_mill[facing=east]`, `trtr:trip_hammer[facing=north]`, `trtr:trip_hammer[facing=south]`, `trtr:trip_hammer[facing=west]`, `trtr:trip_hammer[facing=east]`, `trtr:undershot_wheel[axis=x,running=true]`, `trtr:undershot_wheel[axis=x,running=false]`, `trtr:undershot_wheel[axis=z,running=true]`
+Left to right, back row first: `trtr:pulley[axis=x,engaged=true,running=false]`, `trtr:pulley[axis=x,engaged=false,running=true]`, `trtr:pulley[axis=x,engaged=false,running=false]`, `trtr:pulley[axis=y,engaged=true,running=true]`, `trtr:pulley[axis=y,engaged=true,running=false]`, `trtr:pulley[axis=y,engaged=false,running=true]`, `trtr:pulley[axis=y,engaged=false,running=false]`, `trtr:pulley[axis=z,engaged=true,running=true]`, `trtr:pulley[axis=z,engaged=true,running=false]`, `trtr:pulley[axis=z,engaged=false,running=true]`, `trtr:pulley[axis=z,engaged=false,running=false]`, `trtr:saw[facing=north,running=true]`, `trtr:saw[facing=north,running=false]`, `trtr:saw[facing=south,running=true]`, `trtr:saw[facing=south,running=false]`, `trtr:saw[facing=west,running=true]`, `trtr:saw[facing=west,running=false]`, `trtr:saw[facing=east,running=true]`
 
 ### power_7.png
 
-Left to right, back row first: `trtr:undershot_wheel[axis=z,running=false]`, `trtr:winch[facing=north,running=true]`, `trtr:winch[facing=north,running=false]`, `trtr:winch[facing=south,running=true]`, `trtr:winch[facing=south,running=false]`, `trtr:winch[facing=west,running=true]`, `trtr:winch[facing=west,running=false]`, `trtr:winch[facing=east,running=true]`, `trtr:winch[facing=east,running=false]`, `trtr:windmill[axis=x,running=true]`, `trtr:windmill[axis=x,running=false]`, `trtr:windmill[axis=z,running=true]`, `trtr:windmill[axis=z,running=false]`, `trtr:wooden_shaft[axis=x,running=true]`, `trtr:wooden_shaft[axis=x,running=false]`, `trtr:wooden_shaft[axis=y,running=true]`, `trtr:wooden_shaft[axis=y,running=false]`, `trtr:wooden_shaft[axis=z,running=true]`
+Left to right, back row first: `trtr:saw[facing=east,running=false]`, `trtr:stamp_mill[facing=north,running=true]`, `trtr:stamp_mill[facing=north,running=false]`, `trtr:stamp_mill[facing=south,running=true]`, `trtr:stamp_mill[facing=south,running=false]`, `trtr:stamp_mill[facing=west,running=true]`, `trtr:stamp_mill[facing=west,running=false]`, `trtr:stamp_mill[facing=east,running=true]`, `trtr:stamp_mill[facing=east,running=false]`, `trtr:trip_hammer[facing=north,running=true]`, `trtr:trip_hammer[facing=north,running=false]`, `trtr:trip_hammer[facing=south,running=true]`, `trtr:trip_hammer[facing=south,running=false]`, `trtr:trip_hammer[facing=west,running=true]`, `trtr:trip_hammer[facing=west,running=false]`, `trtr:trip_hammer[facing=east,running=true]`, `trtr:trip_hammer[facing=east,running=false]`, `trtr:undershot_wheel[axis=x,running=true]`
 
 ### power_8.png
 
-Left to right, back row first: `trtr:wooden_shaft[axis=z,running=false]`, `trtr:woodworking_bench[facing=north]`, `trtr:woodworking_bench[facing=south]`, `trtr:woodworking_bench[facing=west]`, `trtr:woodworking_bench[facing=east]`
+Left to right, back row first: `trtr:undershot_wheel[axis=x,running=false]`, `trtr:undershot_wheel[axis=z,running=true]`, `trtr:undershot_wheel[axis=z,running=false]`, `trtr:winch[facing=north,running=true]`, `trtr:winch[facing=north,running=false]`, `trtr:winch[facing=south,running=true]`, `trtr:winch[facing=south,running=false]`, `trtr:winch[facing=west,running=true]`, `trtr:winch[facing=west,running=false]`, `trtr:winch[facing=east,running=true]`, `trtr:winch[facing=east,running=false]`, `trtr:windmill[axis=x,running=true]`, `trtr:windmill[axis=x,running=false]`, `trtr:windmill[axis=z,running=true]`, `trtr:windmill[axis=z,running=false]`, `trtr:wooden_shaft[axis=x,running=true]`, `trtr:wooden_shaft[axis=x,running=false]`, `trtr:wooden_shaft[axis=y,running=true]`
+
+### power_9.png
+
+Left to right, back row first: `trtr:wooden_shaft[axis=y,running=false]`, `trtr:wooden_shaft[axis=z,running=true]`, `trtr:wooden_shaft[axis=z,running=false]`, `trtr:woodworking_bench[facing=north]`, `trtr:woodworking_bench[facing=south]`, `trtr:woodworking_bench[facing=west]`, `trtr:woodworking_bench[facing=east]`
 
 ### power_items_1.png
 
@@ -526,19 +536,19 @@ AdvancementsScreen, tab trtr:trtr/stone/root
 
 ### screen_advancements_2.png
 
-AdvancementsScreen, tab trtr:trtr/acid/root
+AdvancementsScreen, tab trtr:trtr/copper/root
 
 ### screen_advancements_3.png
 
-AdvancementsScreen, tab trtr:trtr/charcoal/root
+AdvancementsScreen, tab trtr:trtr/acid/root
 
 ### screen_advancements_4.png
 
-AdvancementsScreen, tab trtr:trtr/iron/root
+AdvancementsScreen, tab trtr:trtr/charcoal/root
 
 ### screen_advancements_5.png
 
-AdvancementsScreen, tab trtr:trtr/bronze/root
+AdvancementsScreen, tab trtr:trtr/iron/root
 
 ### screen_advancements_6.png
 
@@ -546,7 +556,7 @@ AdvancementsScreen, tab trtr:trtr/steam/root
 
 ### screen_advancements_7.png
 
-AdvancementsScreen, tab trtr:trtr/copper/root
+AdvancementsScreen, tab trtr:trtr/bronze/root
 
 ### screen_advancements_8.png
 
@@ -620,13 +630,25 @@ trtr:neutralization_pond; trtr:tailings_pond; trtr:quicklime; trtr:filter_cloth
 
 trtr:coke; trtr:coal_tar_pitch; trtr:sample_bars; trtr:ventilation_furnace
 
+### screen_trade_1.png
+
+TradeScreen, an itinerant trader's shelf with prices, the account, the tooltip of one good
+
+### screen_trade_2.png
+
+TradeScreen with copper ingots offered for sale
+
 ### settler_1.png
 
-Left to right, back row first: `trtr:field_flag[facing=north]`, `trtr:field_flag[facing=south]`, `trtr:field_flag[facing=west]`, `trtr:field_flag[facing=east]`, `trtr:forest_flag[facing=north]`, `trtr:forest_flag[facing=south]`, `trtr:forest_flag[facing=west]`, `trtr:forest_flag[facing=east]`, `trtr:gather_flag[facing=north]`, `trtr:gather_flag[facing=south]`, `trtr:gather_flag[facing=west]`, `trtr:gather_flag[facing=east]`, `trtr:heap_flag[facing=north]`, `trtr:heap_flag[facing=south]`, `trtr:heap_flag[facing=west]`, `trtr:heap_flag[facing=east]`, `trtr:market_stall[facing=north]`, `trtr:market_stall[facing=south]`
+Left to right, back row first: `trtr:ashlar`, `trtr:field_flag[facing=north]`, `trtr:field_flag[facing=south]`, `trtr:field_flag[facing=west]`, `trtr:field_flag[facing=east]`, `trtr:forest_flag[facing=north]`, `trtr:forest_flag[facing=south]`, `trtr:forest_flag[facing=west]`, `trtr:forest_flag[facing=east]`, `trtr:gather_flag[facing=north]`, `trtr:gather_flag[facing=south]`, `trtr:gather_flag[facing=west]`, `trtr:gather_flag[facing=east]`, `trtr:gravel_road`, `trtr:heap_flag[facing=north]`, `trtr:heap_flag[facing=south]`, `trtr:heap_flag[facing=west]`, `trtr:heap_flag[facing=east]`
 
 ### settler_2.png
 
-Left to right, back row first: `trtr:market_stall[facing=west]`, `trtr:market_stall[facing=east]`, `trtr:storage_flag[facing=north]`, `trtr:storage_flag[facing=south]`, `trtr:storage_flag[facing=west]`, `trtr:storage_flag[facing=east]`
+Left to right, back row first: `trtr:infirmary_sign`, `trtr:market_stall[facing=north]`, `trtr:market_stall[facing=south]`, `trtr:market_stall[facing=west]`, `trtr:market_stall[facing=east]`, `trtr:mine_flag[facing=north]`, `trtr:mine_flag[facing=south]`, `trtr:mine_flag[facing=west]`, `trtr:mine_flag[facing=east]`, `trtr:mooring_post`, `trtr:packed_earth_road`, `trtr:quarry_flag[facing=north]`, `trtr:quarry_flag[facing=south]`, `trtr:quarry_flag[facing=west]`, `trtr:quarry_flag[facing=east]`, `trtr:route_flag[facing=north]`, `trtr:route_flag[facing=south]`, `trtr:route_flag[facing=west]`
+
+### settler_3.png
+
+Left to right, back row first: `trtr:route_flag[facing=east]`, `trtr:school_sign`, `trtr:stone_slab_road`, `trtr:storage_flag[facing=north]`, `trtr:storage_flag[facing=south]`, `trtr:storage_flag[facing=west]`, `trtr:storage_flag[facing=east]`, `trtr:well`
 
 ### settler_entity_1.png
 
@@ -638,7 +660,7 @@ trtr:settler x3, seen from the back
 
 ### settler_items_1.png
 
-Row by row: `trtr:storage_flag`, `trtr:gather_flag`, `trtr:field_flag`, `trtr:forest_flag`, `trtr:heap_flag`, `trtr:market_stall`, `trtr:work_tag`, `trtr:charge_sheet`, `trtr:coin`, `trtr:raw_coin_mold`, `trtr:coin_mold`
+Row by row: `trtr:storage_flag`, `trtr:gather_flag`, `trtr:field_flag`, `trtr:forest_flag`, `trtr:heap_flag`, `trtr:market_stall`, `trtr:mine_flag`, `trtr:quarry_flag`, `trtr:route_flag`, `trtr:mooring_post`, `trtr:ashlar`, `trtr:packed_earth_road`, `trtr:gravel_road`, `trtr:stone_slab_road`, `trtr:well`, `trtr:infirmary_sign`, `trtr:school_sign`, `trtr:work_tag`, `trtr:charge_sheet`, `trtr:work_order`, `trtr:blueprint`, `trtr:copper_ring`, `trtr:coin`, `trtr:raw_coin_mold`, `trtr:coin_mold`
 
 ### synthesis_1.png
 
@@ -646,19 +668,19 @@ Left to right, back row first: `trtr:ammonia_burner[facing=north,running=true]`,
 
 ### synthesis_2.png
 
-Left to right, back row first: `trtr:bayer_digester[facing=south]`, `trtr:bayer_digester[facing=west]`, `trtr:bayer_digester[facing=east]`, `trtr:gas_compressor[facing=north]`, `trtr:gas_compressor[facing=south]`, `trtr:gas_compressor[facing=west]`, `trtr:gas_compressor[facing=east]`, `trtr:gas_producer[facing=north,running=true]`, `trtr:gas_producer[facing=north,running=false]`, `trtr:gas_producer[facing=south,running=true]`, `trtr:gas_producer[facing=south,running=false]`, `trtr:gas_producer[facing=west,running=true]`, `trtr:gas_producer[facing=west,running=false]`, `trtr:gas_producer[facing=east,running=true]`, `trtr:gas_producer[facing=east,running=false]`, `trtr:gas_scrubber[facing=north]`, `trtr:gas_scrubber[facing=south]`, `trtr:gas_scrubber[facing=west]`
+Left to right, back row first: `trtr:bayer_digester[facing=south]`, `trtr:bayer_digester[facing=west]`, `trtr:bayer_digester[facing=east]`, `trtr:gas_compressor[facing=north,running=true]`, `trtr:gas_compressor[facing=north,running=false]`, `trtr:gas_compressor[facing=south,running=true]`, `trtr:gas_compressor[facing=south,running=false]`, `trtr:gas_compressor[facing=west,running=true]`, `trtr:gas_compressor[facing=west,running=false]`, `trtr:gas_compressor[facing=east,running=true]`, `trtr:gas_compressor[facing=east,running=false]`, `trtr:gas_producer[facing=north,running=true]`, `trtr:gas_producer[facing=north,running=false]`, `trtr:gas_producer[facing=south,running=true]`, `trtr:gas_producer[facing=south,running=false]`, `trtr:gas_producer[facing=west,running=true]`, `trtr:gas_producer[facing=west,running=false]`, `trtr:gas_producer[facing=east,running=true]`
 
 ### synthesis_3.png
 
-Left to right, back row first: `trtr:gas_scrubber[facing=east]`, `trtr:lead_retort[facing=north]`, `trtr:lead_retort[facing=south]`, `trtr:lead_retort[facing=west]`, `trtr:lead_retort[facing=east]`, `trtr:lead_scrubber[facing=north]`, `trtr:lead_scrubber[facing=south]`, `trtr:lead_scrubber[facing=west]`, `trtr:lead_scrubber[facing=east]`, `trtr:rotary_kiln[facing=north,running=true]`, `trtr:rotary_kiln[facing=north,running=false]`, `trtr:rotary_kiln[facing=south,running=true]`, `trtr:rotary_kiln[facing=south,running=false]`, `trtr:rotary_kiln[facing=west,running=true]`, `trtr:rotary_kiln[facing=west,running=false]`, `trtr:rotary_kiln[facing=east,running=true]`, `trtr:rotary_kiln[facing=east,running=false]`, `trtr:shift_converter[facing=north,fitted=true]`
+Left to right, back row first: `trtr:gas_producer[facing=east,running=false]`, `trtr:gas_scrubber[facing=north]`, `trtr:gas_scrubber[facing=south]`, `trtr:gas_scrubber[facing=west]`, `trtr:gas_scrubber[facing=east]`, `trtr:lead_retort[facing=north]`, `trtr:lead_retort[facing=south]`, `trtr:lead_retort[facing=west]`, `trtr:lead_retort[facing=east]`, `trtr:lead_scrubber[facing=north]`, `trtr:lead_scrubber[facing=south]`, `trtr:lead_scrubber[facing=west]`, `trtr:lead_scrubber[facing=east]`, `trtr:rotary_kiln[facing=north,running=true]`, `trtr:rotary_kiln[facing=north,running=false]`, `trtr:rotary_kiln[facing=south,running=true]`, `trtr:rotary_kiln[facing=south,running=false]`, `trtr:rotary_kiln[facing=west,running=true]`
 
 ### synthesis_4.png
 
-Left to right, back row first: `trtr:shift_converter[facing=north,fitted=false]`, `trtr:shift_converter[facing=south,fitted=true]`, `trtr:shift_converter[facing=south,fitted=false]`, `trtr:shift_converter[facing=west,fitted=true]`, `trtr:shift_converter[facing=west,fitted=false]`, `trtr:shift_converter[facing=east,fitted=true]`, `trtr:shift_converter[facing=east,fitted=false]`, `trtr:steel_ladle[facing=north,running=true]`, `trtr:steel_ladle[facing=north,running=false]`, `trtr:steel_ladle[facing=south,running=true]`, `trtr:steel_ladle[facing=south,running=false]`, `trtr:steel_ladle[facing=west,running=true]`, `trtr:steel_ladle[facing=west,running=false]`, `trtr:steel_ladle[facing=east,running=true]`, `trtr:steel_ladle[facing=east,running=false]`, `trtr:stoneware_scrubber[facing=north]`, `trtr:stoneware_scrubber[facing=south]`, `trtr:stoneware_scrubber[facing=west]`
+Left to right, back row first: `trtr:rotary_kiln[facing=west,running=false]`, `trtr:rotary_kiln[facing=east,running=true]`, `trtr:rotary_kiln[facing=east,running=false]`, `trtr:shift_converter[facing=north,fitted=true]`, `trtr:shift_converter[facing=north,fitted=false]`, `trtr:shift_converter[facing=south,fitted=true]`, `trtr:shift_converter[facing=south,fitted=false]`, `trtr:shift_converter[facing=west,fitted=true]`, `trtr:shift_converter[facing=west,fitted=false]`, `trtr:shift_converter[facing=east,fitted=true]`, `trtr:shift_converter[facing=east,fitted=false]`, `trtr:steel_ladle[facing=north,running=true]`, `trtr:steel_ladle[facing=north,running=false]`, `trtr:steel_ladle[facing=south,running=true]`, `trtr:steel_ladle[facing=south,running=false]`, `trtr:steel_ladle[facing=west,running=true]`, `trtr:steel_ladle[facing=west,running=false]`, `trtr:steel_ladle[facing=east,running=true]`
 
 ### synthesis_5.png
 
-Left to right, back row first: `trtr:stoneware_scrubber[facing=east]`, `trtr:thermite_pot[facing=north]`, `trtr:thermite_pot[facing=south]`, `trtr:thermite_pot[facing=west]`, `trtr:thermite_pot[facing=east]`, `trtr:tube_furnace[facing=north]`, `trtr:tube_furnace[facing=south]`, `trtr:tube_furnace[facing=west]`, `trtr:tube_furnace[facing=east]`
+Left to right, back row first: `trtr:steel_ladle[facing=east,running=false]`, `trtr:stoneware_scrubber[facing=north]`, `trtr:stoneware_scrubber[facing=south]`, `trtr:stoneware_scrubber[facing=west]`, `trtr:stoneware_scrubber[facing=east]`, `trtr:thermite_pot[facing=north]`, `trtr:thermite_pot[facing=south]`, `trtr:thermite_pot[facing=west]`, `trtr:thermite_pot[facing=east]`, `trtr:tube_furnace[facing=north]`, `trtr:tube_furnace[facing=south]`, `trtr:tube_furnace[facing=west]`, `trtr:tube_furnace[facing=east]`
 
 ### synthesis_items_1.png
 

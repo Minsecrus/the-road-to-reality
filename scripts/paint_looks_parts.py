@@ -109,15 +109,98 @@ def spinning(k) -> None:
     k['sheet']('look/spin_arms', disc)
 
 
+def ghosts(k) -> None:
+    """After-images of parts that move to and fro (model_kit.states.ghosting): the sheet itself, see-through and a
+    little paler, as block/look/ghost/<sheet> and, for older positions, fainter still as block/look/trace/<sheet>."""
+    import re
+    wanted = set()
+    for path in sorted((k['ROOT'] / 'src/main/resources/assets/trtr/models/block').glob('*_running.json')):
+        wanted.update(re.findall(r'trtr:block/look/(ghost|trace)/([a-z0-9_/]+)', path.read_text(encoding='utf-8')))
+    for kind, name in sorted(wanted):
+        src = k['existing'](name)
+        out = k['Image'].new('RGBA', (16, 16), (0, 0, 0, 0))
+        for y in range(16):
+            for x in range(16):
+                r, g, b, alpha = src.getpixel((x, y))
+                if alpha:
+                    out.putpixel((x, y), tuple(v + (255 - v) // 5 for v in (r, g, b)) + (alpha * {'ghost': 112, 'trace': 56}[kind] // 255,))
+        k['sheet'](f'look/{kind}/{name}', out)
+
+
+# Goods whose colour comes from what they are made of: the body in greys only, light (w) to dark (e), its lights near
+# white so that the tint comes out at full strength; k is the outline, x a hole or crack that stays dark whatever the
+# colour, s and g the few details with a colour of their own. The silhouette says what kind of stuff it is.
+TINTABLE = {'w': 255, 'h': 236, 'l': 206, 'm': 170, 'd': 134, 'e': 104}
+UNTINTED = {'k': (0, 0, 0, 255), 'x': (34, 30, 32, 255), 's': (232, 238, 248, 255), 'g': (244, 206, 96, 255)}
+PRODUCTS = {
+    # Sharp broken fragments of different sizes, each with a lit facet and a shaded one.
+    'crushed_ore': (
+        '................', '...kk...........', '..kwhk....kk....', '..khhlkk.kwhk...', '.kwhllmdkkhlmk..', '.khhlmmdkkklmdk.',
+        'kwhllmddk..kddk.', 'khlmmddk.kk.kk..', '.kkkkkk.kwhkk...', '..kk...kwhhlmk..', '.kwhk.kwhhlmmdk.', 'kwhlmkkhhllmmddk',
+        'khllmdkkllmmddek', 'kllmddk.kkmddek.', '.kkkkk...kkkkk..', '................'),
+    # A steep heap of fine wet sand: grains, no lumps.
+    'ore_concentrate': (
+        '................', '................', '................', '.......kk.......', '......kwhk......', '.....kwhllk.....',
+        '....kwhlhlmk....', '....khwllmlk....', '...kwhlhlmldk...', '..kwhllhmlmdmk..', '..khwlhlmlmmdk..', '.kwhlhllmlmdmdk.',
+        '.khlhlmlmldmdek.', 'khllmlmldmdmdedk', 'kkkkkkkkkkkkkkkk', '................'),
+    # One irregular glassy lump: a mirror-bright glint, conchoidal ridges, gas bubbles.
+    'slag': (
+        '................', '........kkk.....', '...kkk.khwwk....', '..khwhkhsslmk...', '.khwwllhslllmk..', '.kwllxmlhlmmdkk.',
+        'khhlmmhwhlmdddmk', 'khlmmhwllmmdmhdk', '.klmhllxmmdmhddk', '.kmmllmmmdhhdxek', 'kmhhmmmddhmdddek', 'kdmmhhdhhmdddek.',
+        '.kdxdmmmdddxek..', '..kkdddkdeeek...', '....kkk.kkkk....', '................'),
+    # A flat-bottomed cake out of the furnace bottom: blistered top, thick rough edge.
+    'crude_copper': (
+        '................', '................', '................', '....kkkkkkkk....', '..kkhwwhllhlkk..', '.khwwhlkhllwhlk.',
+        '.kwhllxlwhllkllk', 'khllwhlllllxllmk', 'khlkhllhwllllmmk', 'kmhlllllhlllmmdk', 'kdmmlllllmmmddek', 'kdxdmmmmmmddxdek',
+        '.keddddxdddddek.', '..kkeeeddeeekk..', '....kkkkkkkk....', '................'),
+    # Cracked, porous lumps: the roast has opened them.
+    'roasted_iron_ore': (
+        '................', '.....kkkk.......', '....kwhhlkk.....', '...kwhxhlmmk....', '...khhlxxlmdk...', '...khxllmxmdk...',
+        '....kllmmmdkkk..', '..kkkkmddkkwhkk.', '.kwhhlkkkkwhhlmk', 'kwhxhlmk.khhxlmk', 'khhlxlmdkkhlxmdk', 'khxlllxdkkllmxdk',
+        'kllmxmddk.kmmdk.', '.kmmmddk...kkk..', '..kkkkk.........', '................'),
+    # The casting shape itself: a D-section bar with the notch where it is broken, sand-rough, broken end showing.
+    'pig_iron': (
+        '................', '................', '.........kkk....', '.......kkwwwkk..', '.....kkwwwwhhhk.', '...kkwwwwhhhlldk',
+        '.kkwwwwhhhlllddk', 'khhwwhhhxxllddek', 'kllhhhhxllxddeek', 'kmdlllkmlddeeek.', 'kdmdmmkddeeekk..', 'kmdmdmkdeekk....',
+        'kkdmdmkekk......', '..kkddkk........', '....kk..........', '................'),
+    # Sand, ash and lime shovelled together: a low, wide heap with streaks of its parts and two pebbles of cullet.
+    'glass_batch': (
+        '................', '................', '................', '................', '......kkkk......', '....kkwwhhkk....',
+        '...kwwhhhllwk...', '..kwhhllllwwhk..', '..khhlmmlwwhlk..', '.kwhlmmllhhllmk.', '.khllllwwlllsmk.', 'kwhlsslwhllmssmk',
+        'khllslhhllmmmmdk', 'klllllllmmmmdddk', 'kkkkkkkkkkkkkkkk', '................'),
+    # A round cast disc on its edge, holed like a sponge where the lead has sweated out.
+    'liquation_cake': (
+        '................', '.....kkkkkk.....', '...kkhwwhhlkk...', '..khwwhhlllldk..', '.khwhxhllxllmdk.', '.kwhhllllllxmdk.',
+        'khhxllhwhllllmek', 'khhlllwkkmllxmek', 'khllxlhkkmllmmek', 'khlllllmmllxmdek', '.klxllllllmmmdek', '.kmllxllxmmmdek.',
+        '..kmmllmmmxdek..', '...kkmmmmddkk...', '.....kkkkkk.....', '................'),
+    # Wet mud slumped off a shovel, with the specks worth having.
+    'anode_slime': (
+        '................', '................', '................', '......kkkk......', '....kkhwwhkk....', '...khwwhhllmk...',
+        '...khhllgllmdk..', '..khhlllllmmdk..', '..kllsllmmmhmdk.', '.khlllmmmhwhmdk.', '.kllmmmgmmhlmdek', 'khwhmmmmmmmmsdek',
+        'klllmmsmmgmmddek', 'kmmmddddddddeeek', '.kkkkkkkkkkkkkk.', '................'),
+    # Kiln nodules: round balls, dull, a pore or two.
+    'cement_clinker': (
+        '................', '...kkkk.........', '..khwhlk..kkk...', '.khwhllmkkhwlk..', '.kwhlxlmkkwhlmk.', '.khllllmdkhlxmk.',
+        '.klllmmdk.kmmk..', '..kmmddkkkkkk...', '...kkkkkhwwhlk..', '..kkk.khwhhllmk.', '.khwlkkwhhlllmdk', 'khwhlmkhhlxllmdk',
+        'khlxlmkhlllmmddk', 'kllmmdkklmmxddk.', '.kmmdk..kddddk..', '..kkk....kkkk...'),
+}
+
+
 def tint_layers(k) -> None:
-    """Items coloured by composition (trtr_gen.tinted_item_model): split each fixed sprite into a grey body, which the
-    item colour handler tints, and its outline with the darkest details, which keeps its own colour."""
+    """Items coloured by composition (trtr_gen.tinted_item_model): the ten above are painted as two layers. The platinum
+    gauzes keep their sprite, split into a grey body, which the item colour handler tints, and its outline with the
+    darkest details, which keeps its own colour."""
+    for name, rows in PRODUCTS.items():
+        assert len(rows) == 16 and all(len(row) == 16 for row in rows), name
+        k['sheet'](f'../item/tint/{name}', k['art']({key: (v, v, v, 255) for key, v in TINTABLE.items()},
+                                                    *(''.join(c if c in TINTABLE else '.' for c in row) for row in rows)))
+        k['sheet'](f'../item/tint/{name}_outline', k['art'](UNTINTED, *(''.join(c if c in UNTINTED else '.' for c in row) for row in rows)))
     import json
     item_models = k['ROOT'] / 'src/main/resources/assets/trtr/models/item'
     items = k['ROOT'] / 'src/main/resources/assets/trtr/textures/item'
     for path in sorted(item_models.glob('*.json')):
         layers = json.loads(path.read_text(encoding='utf-8')).get('textures', {})
-        if layers.get('layer0') != f'trtr:item/tint/{path.stem}':
+        if layers.get('layer0') != f'trtr:item/tint/{path.stem}' or path.stem in PRODUCTS:
             continue
         src = k['Image'].open(items / f'{path.stem}.png').convert('RGBA')
         body = k['Image'].new('RGBA', (16, 16), (0, 0, 0, 0))
@@ -140,5 +223,5 @@ def tint_layers(k) -> None:
 
 
 def paint_all(k) -> None:
-    for painter in (fluids, life, metals, works, spinning, tint_layers):
+    for painter in (fluids, life, metals, works, spinning, ghosts, tint_layers):
         painter(k)

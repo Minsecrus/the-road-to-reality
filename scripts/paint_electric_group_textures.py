@@ -307,27 +307,6 @@ def forms() -> dict[str, tuple[Image.Image, Image.Image]]:
     }
 
 
-SLIME = {"k": K, **pal(_1=(116, 114, 120), _2=(80, 78, 85), _3=(58, 56, 62), _4=(38, 37, 42), w=(178, 178, 188), s=(228, 234, 246),
-                       g=(255, 216, 92))}
-ANODE_SLIME = art(
-    "................",
-    "................",
-    "................",
-    "................",
-    "......1112......",
-    "....11ww1222....",
-    "...11w122g233...",
-    "...1222222233...",
-    "..11s22332223...",
-    "..12223332s2334.",
-    ".112g22222233g4.",
-    ".12222s233322334",
-    ".223332222g3344.",
-    "..344333333444..",
-    "....44444444....",
-    "................",
-)
-
 INSULATOR = {"k": K, **PORCELAIN}
 PORCELAIN_INSULATOR = art(
     "................",
@@ -662,7 +641,6 @@ def build_items() -> dict[str, Image.Image]:
         tuple("".join(ch if ch in "whlmd" else "." for ch in line) for line in THERMITE_REGULUS),
         tuple("".join(ch if ch in "abcex" else "." for ch in line) for line in THERMITE_REGULUS), REGULUS_CRUST)
     return {
-        "anode_slime": item(SLIME, ANODE_SLIME),
         "porcelain_insulator": item(INSULATOR, PORCELAIN_INSULATOR),
         "draw_plate": item(IRON, DRAW_PLATE),
         "fuse_link": item(SOFT_WIRE, FUSE_LINK),

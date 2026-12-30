@@ -17,7 +17,7 @@ import json
 
 from trtr_gen import ROOT, write
 
-from .states import apply, facing_variants, write_variants
+from .states import apply, composite, facing_variants, ghosting, shrunk, texture_key, write_variants
 
 SIDES = {'n': 'north', 's': 'south', 'e': 'east', 'w': 'west', 'u': 'up', 'd': 'down'}
 AXES = {'x': 0, 'y': 1, 'z': 2}
@@ -28,6 +28,17 @@ SWATCHES = ('steel', 'cast', 'wrought', 'brass', 'copper', 'paint', 'oak', 'dark
 FITTINGS = ('gauge', 'tube_end', 'bolt', 'sight_glass', 'handwheel', 'pulley', 'slots', 'belt',
             'red_band', 'gland', 'grate', 'hinge', 'oil_cup', 'gate', 'rust', 'water')
 GLOW = {'block_light': 15, 'sky_light': 15, 'ambient_occlusion': False}
+
+
+def compact(value, indent: int = 0, width: int = 220) -> str:
+    """JSON with whatever fits on a line, and every element of a model, kept on one line."""
+    line = json.dumps(value)
+    if len(line) + indent <= width or not isinstance(value, (dict, list)) or 'from' in value:
+        return line
+    pad = ' ' * (indent + 2)
+    rows = [pad + (json.dumps(key) + ': ' if isinstance(value, dict) else '') + compact(value[key] if isinstance(value, dict) else key, indent + 2, width)
+            for key in value]
+    return '{['[isinstance(value, list)] + '\n' + ',\n'.join(rows) + '\n' + ' ' * indent + '}]'[isinstance(value, list)]
 
 
 def tidy(value: float) -> float | int:
@@ -64,13 +75,18 @@ class Model:
         self.render = render
         self.parent = parent
         self.elements: list[dict] = []
+        self.ghosts: list[dict] = []  # after-images of moving parts, see ghost()
+        self.ghost_textures: dict[str, str] = {}
+        self.ghost_sheet: str | None = None
         self.textures['particle'] = f'trtr:block/{particle}'
 
     # ---- textures
     def var(self, name: str) -> str:
         path = 'fire/trim' if name.startswith('trim:') else 'fire/fittings' if name.startswith('fit:') else name
+        if self.ghost_sheet:
+            path = self.ghost_sheet + path
         full = path if ':' in path else f'trtr:block/{path}'
-        key = path.split(':')[-1].split('/')[-1]
+        key = texture_key(path)
         if self.textures.setdefault(key, full) != full:
             raise ValueError(f'two textures called {key}')
         return '#' + key
@@ -114,6 +130,8 @@ class Model:
             if rot is None and (b if sign > 0 else a)[axis] == (16 if sign > 0 else 0):
                 face['cullface'] = SIDES[side]
             built[SIDES[side]] = face
+        if self.ghost_sheet:
+            a, b = shrunk(a, b, self.ghost_sheet)
         element = {'from': [tidy(v) for v in a], 'to': [tidy(v) for v in b]}
         if rot:
             element['rotation'] = {'origin': [tidy(v) for v in rot[2]], 'axis': rot[0], 'angle': rot[1]}
@@ -124,6 +142,10 @@ class Model:
         element['faces'] = built
         self.elements.append(element)
         return self
+
+    def ghost(self, faint: bool = False):
+        """with model.ghost(): ... builds after-images instead of solid parts."""
+        return ghosting(self, faint)
 
     def _placed(self, axis: str, p, q, along) -> tuple:
         """Bounds of a box from its spans across (p, q: the two other axes in xyz order) and along the axis."""
@@ -226,6 +248,10 @@ class Model:
     def gear(self, axis: str, c1: float, c2: float, r: float, a: float, b: float, tex: str, tooth: float = 1.2) -> 'Model':
         """A toothed disc: a plain disc and eight teeth standing out by one pixel."""
         self.cyl(axis, c1, c2, r - 0.8, a, b, tex)
+        if Model.spinning:  # the teeth run together into a pale ring
+            with self.ghost():
+                self.tube(axis, c1, c2, r + 0.4, 1.4, a, b, tex)
+            return self
         return self.spokes(axis, c1, c2, r + 0.4, tooth, a + 0.1, b - 0.1, tex, 8)
 
     def flame(self, x: float, z: float, w: float, y0: float, y1: float, tex: str = 'fire/flame_sheet') -> 'Model':
@@ -250,7 +276,7 @@ class Model:
         for _ in range(8):
             moved = False
             planes: dict[tuple, list] = {}
-            for element in self.elements:
+            for element in self.elements + self.ghosts:
                 rotation = element.get('rotation')
                 for name in element['faces']:
                     side = name[0]
@@ -279,11 +305,14 @@ class Model:
             data['render_type'] = f'minecraft:{self.render}'
         data['textures'] = self.textures
         data['elements'] = self.elements
-        return data
+        return composite(data, self.ghosts, self.ghost_textures) if self.ghosts else data
 
     def write(self, name: str) -> None:
         """One element a line: these files are long, and nobody edits them by hand."""
         self.settle()
+        if self.ghosts:
+            (ROOT / f'assets/trtr/models/block/{name}.json').write_text(compact(self.json()) + '\n', encoding='utf-8')
+            return
         head = {key: value for key, value in self.json().items() if key != 'elements'}
         lines = ',\n'.join('    ' + json.dumps(element) for element in self.elements)
         text = json.dumps(head, indent=2)[:-2] + ',\n  "elements": [\n' + lines + '\n  ]\n}\n'

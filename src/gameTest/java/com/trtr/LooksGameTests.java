@@ -380,6 +380,66 @@ public class LooksGameTests {
         helper.succeed();
     }
 
+    /** 有 running 属性的方块，转和停必须画得不一样：除 running 外相同的两个状态，指向的模型文件不同，内容也不同。 */
+    @GameTest(template = "empty")
+    public static void runningNeverLooksLikeIdle(GameTestHelper helper) {
+        int blocks = 0;
+        for (Block block : BuiltInRegistries.BLOCK) {
+            var id = BuiltInRegistries.BLOCK.getKey(block);
+            if (!id.getNamespace().equals(TRTR.MODID) || !block.defaultBlockState().hasProperty(RunningState.RUNNING)) continue;
+            blocks++;
+            var states = resource(helper, "blockstates/" + id.getPath());
+            for (BlockState idle : block.getStateDefinition().getPossibleStates()) {
+                if (idle.getValue(RunningState.RUNNING)) continue;
+                BlockState running = idle.setValue(RunningState.RUNNING, true);
+                List<String> still = shownModels(states, idle);
+                List<String> moving = shownModels(states, running);
+                helper.assertTrue(!still.isEmpty() && !moving.isEmpty(), "Both states of " + idle + " show a model");
+                helper.assertTrue(!still.equals(moving), running + " shows the same models as at rest: " + still);
+                helper.assertTrue(!still.stream().map(model -> resource(helper, "models/" + model)).toList()
+                        .equals(moving.stream().map(model -> resource(helper, "models/" + model)).toList()),
+                        running + ": the files " + still + " and " + moving + " hold the same model");
+            }
+        }
+        helper.assertTrue(blocks >= 55, "Every machine with a running state was looked at, got " + blocks);
+        helper.succeed();
+    }
+
+    private static com.google.gson.JsonObject resource(GameTestHelper helper, String path) {
+        try (var in = TRTR.class.getResourceAsStream("/assets/trtr/" + path + ".json")) {
+            helper.assertTrue(in != null, "Missing resource " + path);
+            return com.google.gson.JsonParser.parseReader(new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(path, e);
+        }
+    }
+
+    /** 方块状态文件为这个状态画出的模型（变体一个，多部件若干个），去掉命名空间。 */
+    private static List<String> shownModels(com.google.gson.JsonObject file, BlockState state) {
+        java.util.stream.Stream<com.google.gson.JsonElement> shown;
+        if (file.has("variants")) {
+            shown = file.getAsJsonObject("variants").entrySet().stream()
+                    .filter(variant -> java.util.Arrays.stream(variant.getKey().split(",")).filter(part -> !part.isEmpty())
+                            .allMatch(part -> has(state, part.split("=")[0], part.split("=")[1])))
+                    .map(java.util.Map.Entry::getValue);
+        } else {
+            shown = file.getAsJsonArray("multipart").asList().stream().map(com.google.gson.JsonElement::getAsJsonObject)
+                    .filter(part -> !part.has("when") || part.getAsJsonObject("when").entrySet().stream()
+                            .allMatch(wanted -> has(state, wanted.getKey(), wanted.getValue().getAsString())))
+                    .map(part -> part.get("apply"));
+        }
+        return shown.map(apply -> apply.getAsJsonObject().get("model").getAsString()).map(model -> model.substring(model.indexOf(':') + 1)).toList();
+    }
+
+    private static boolean has(BlockState state, String name, String values) {
+        Property<?> property = state.getBlock().getStateDefinition().getProperty(name);
+        return property != null && List.of(values.split("\\|")).contains(valueName(state, property));
+    }
+
+    private static <T extends Comparable<T>> String valueName(BlockState state, Property<T> property) {
+        return property.getName(state.getValue(property));
+    }
+
     /** docs/033 缺陷：消化坑和鞣池曾共用 message.trtr.pit_water，消化坑显示的是鞣池的话。 */
     @GameTest(template = "empty")
     public static void slakingPitAndTanningPitSpeakForThemselves(GameTestHelper helper) throws java.io.IOException {

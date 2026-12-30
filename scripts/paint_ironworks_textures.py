@@ -802,6 +802,27 @@ COKE_MAP = art(
     "................",
 )
 
+# Pitch breaks like glass: black, with curved bright ridges and one hard glint.
+PITCH = {"k": K, **pal(w=(214, 220, 236), h=(122, 126, 148), l=(74, 76, 94), m=(46, 46, 60), d=(30, 29, 40), x=(18, 17, 24))}
+COAL_TAR_PITCH = art(
+    "................",
+    "......hhh.......",
+    "....hhwwllm.....",
+    "..hhhwwllmmmm...",
+    ".hhllllllmmmdd..",
+    ".hlmmmmhhhmmddx.",
+    ".lmmmmhwhlmdddx.",
+    "..mmmhhllmmddxx.",
+    ".hlmmmmmmmdhhdx.",
+    ".lmmdddddhhlmdx.",
+    ".mmddhhhlllmdxx.",
+    "..mdhwllmmddxx..",
+    "..ddhlmmmddxx...",
+    "...dddmddxxx....",
+    ".....dxxx.......",
+    "................",
+)
+
 RAW_SILICA = {"k": K, **pal(_1=(232, 230, 225), _2=(208, 205, 198), _3=(180, 177, 169), c=(158, 154, 146), d=(132, 128, 121), x=(255, 255, 255))}
 SILICA_BRICK = {"k": K, **pal(_1=(253, 243, 206), _2=(241, 225, 174), _3=(214, 194, 139), c=(196, 175, 120), d=(166, 145, 94), x=(255, 253, 238))}
 RAW_DOLOMITE = {"k": K, **pal(_1=(178, 175, 168), _2=(150, 147, 141), _3=(124, 121, 116), c=(108, 105, 101), d=(88, 85, 82), x=(100, 96, 92))}
@@ -1412,6 +1433,7 @@ def furnace_blocks() -> dict[str, Image.Image]:
 def build_items() -> dict[str, Image.Image]:
     return {
         "coke": item(COKE, COKE_MAP),
+        "coal_tar_pitch": item(PITCH, COAL_TAR_PITCH),
         "raw_silica_brick": grained(RAW_SILICA, "raw_silica", 16, RAW_SILICA["x"], RAW_SILICA["3"], (196, 200, 206, 255)),
         "silica_brick": grained(SILICA_BRICK, "silica", 22, SILICA_BRICK["x"], (222, 200, 142, 255), SILICA_BRICK["1"]),
         "raw_dolomite_brick": paint_raw_dolomite_brick(),

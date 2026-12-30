@@ -207,6 +207,9 @@ class Models:
             if 'elements' in value:
                 elements = value['elements']
                 break
+        for _, value in chain:  # neoforge:composite: each child is a model of its own, with textures of its own
+            for layer, child in value.get('children', {}).items():
+                self.check_faces(f'{model} ({layer})', {**textures, **child.get('textures', {})}, child.get('elements', []), origin)
         root_name, root = chain[-1]
         needed = set()
         if elements is not None:
@@ -221,7 +224,14 @@ class Models:
                 problem('model', model, f'generated item model without layer0 (used by {origin})')
         if model.startswith(f'{MOD}:block/') and elements is not None and 'particle' not in textures:
             note('model without particle texture', model)
-        for key in sorted(needed | ({'particle'} if 'particle' in textures else set())):
+        self.check_textures(model, textures, needed | ({'particle'} if 'particle' in textures else set()), origin)
+
+    def check_faces(self, model, textures, elements, origin):
+        self.check_textures(model, textures, {face['texture'].lstrip('#') for element in elements
+                                              for face in element.get('faces', {}).values() if 'texture' in face}, origin)
+
+    def check_textures(self, model, textures, needed, origin):
+        for key in sorted(needed):
             value, hops = textures.get(key), 0
             while isinstance(value, str) and value.startswith('#') and hops < 16:
                 value, hops = textures.get(value[1:]), hops + 1

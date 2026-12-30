@@ -11,7 +11,7 @@ All are 16x16.
 | `assets/trtr/textures/item/crude_lead.png` | item `crude_lead` | The same ingot, rougher: a pitted grey surface with a few bright silvery specks (the silver it still holds). |
 | `assets/trtr/textures/item/lead_sheet.png` | item `lead_sheet` | A flat rolled sheet seen at an angle, matte blue-grey with one curled corner. |
 | `assets/trtr/textures/item/solder.png` | item `solder` | A thin cast stick, brighter and whiter than lead, with a soft sheen. |
-| `assets/trtr/textures/item/liquation_cake.png` | item `liquation_cake` | A round flat cake of metal, copper-brown mottled with grey lead patches. |
+| `assets/trtr/textures/item/tint/liquation_cake.png` (grey body, tinted by composition; `tint/liquation_cake_outline.png` over it) | item `liquation_cake` | A round flat cake of metal, copper-brown mottled with grey lead patches. |
 | `assets/trtr/textures/item/silver_button.png` | item `silver_button` | A small bright silver bead, slightly flattened underneath, with one white highlight. |
 | `assets/trtr/textures/item/silver_ingot.png` | item `silver_ingot` | A cast ingot in the vanilla ingot shape, bright white silver, cooler and lighter than iron. |
 | `assets/trtr/textures/item/zinc_ingot.png` | item `zinc_ingot` | A cast ingot, pale bluish-white with a faint crystalline (spangled) surface. |

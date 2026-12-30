@@ -74,8 +74,9 @@ public class TradeMenu extends AbstractContainerMenu {
         this.trader = trader;
         this.stall = stall;
         this.data = data;
+        // Where the slots stand is painted into textures/gui/container/trade.png (trade_background in the settlement painter).
         for (int index = 0; index < OFFERS; index++) {
-            addSlot(new Slot(offers, index, 8 + index % 6 * 18, 20 + index / 6 * 18) {
+            addSlot(new Slot(offers, index, 10 + index % 6 * 28, 18 + index / 6 * 32) {
                 @Override
                 public boolean mayPlace(ItemStack stack) {
                     return false;
@@ -87,14 +88,14 @@ public class TradeMenu extends AbstractContainerMenu {
                 }
             });
         }
-        addSlot(new Slot(selling, 0, 134, 29));
+        addSlot(new Slot(selling, 0, 10, 88));
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
-                addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 96 + row * 18));
+                addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, 137 + row * 18));
             }
         }
         for (int column = 0; column < 9; column++) {
-            addSlot(new Slot(inventory, column, 8 + column * 18, 154));
+            addSlot(new Slot(inventory, column, 8 + column * 18, 195));
         }
         addDataSlots(data);
         refresh();

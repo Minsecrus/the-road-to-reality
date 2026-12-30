@@ -322,7 +322,7 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 
 `com.trtr.settler`，规则在 `process.SettlerRules`、`Economy`、`EconomyRoutes`、`Coinage`、`TradeRules`、`ChargeSheetRules`、`RoadRules`，数据由 `scripts/generate_x_settlers_data.py` 生成。三（移民）、四（经济）、五（聚落设施）、六（归属）里下面列出的部分已实现；没做的在本节末尾。游戏测试 48 条，分在 `SettlerGameTests`（聚落核心与最早的六个职业，15 条）、`SettlerTradesGameTests`（9）、`SettlerWorksGameTests`（10）、`SettlerPlantGameTests`（3）、`SettlerGrowthGameTests`（7）、`SettlerEconomyGameTests`（4）；规则测试在 `SettlerRulesTest`、`SettlerGrowthRulesTest`、`EconomyTest`、`ChargeSheetRulesTest`。工作循环一律用 `SettlerEntity.workStep()` 推进，设备用各自的 `stepSecond()`；平时由 `WorkGoal` 真实寻路。**真实寻路下的整轮工作没有自动测试**，也没有人在游戏里玩过。
 
-客户端：交易界面（`settler.client.TradeScreen`）经隐藏桌面的客户端检查（`scripts/run_client_check.ps1`，docs/032）打开并截图两张（`screen_trade_1.png`、`screen_trade_2.png`：行商的货架与余额；卖出格里放着铜锭时的报价），启动器退出码 0、看门狗无违规。居民的渲染没有护甲层：穿在身上的围裙、手套、草帽不显示。
+客户端：交易界面（`settler.client.TradeScreen`）经隐藏桌面的客户端检查（`scripts/run_client_check.ps1`，docs/032）打开并截图两张（`screen_trade_1.png`、`screen_trade_2.png`：行商的货架、价签、提示框与余额；卖出格里放着铜锭时的报价），启动器退出码 0、看门狗无违规。居民的渲染没有护甲层：穿在身上的围裙、手套、草帽不显示。
 
 #### 聚落与居民（三、五）
 
@@ -429,7 +429,7 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 |---|---|---|
 | 基准价值 | 原有的种子 + 最便宜路线，另加三条来路：① **按成分**：带成分的物品值它里面的东西，物质每 mol 的价从化学式按元素的种子算（单质按游离态，化合物里的元素打六折），个别物质有自己的种子（硫酸、硝酸、烧碱……）；② **合成配方就是路线**：服务器上每条合成配方自动登记成一条路线；③ 路线也可写在数据里（`economy/*.json` 的 `routes`）。元素的种子按参考表反推：铜锭 40/15/4、银锭 800/300、铝锭 20（等级 8）、硫酸一桶 3 | `pricesFollowContentsRecipesAndTheReferenceTable`；`EconomyTest` |
 | 价值覆盖 | 测试遍历物品登记表里本模组的每个物品（等级 8）：除 16 种只靠成分区分的通用载体（空的不值钱，带成分的按成分算；标签 `trtr:settler/priced_by_contents`）和 4 种不上市的（炭堆、焦堆、碎石堆、创造模式钻；`trtr:settler/not_tradeable`）外，**没有定不出价的**；清单写到 `run/m0-gametest/trtr-unpriced-items.txt`（现为空） | `everyTradeableItemOfTheModHasAPrice` |
-| 交易界面 | `TradeMenu` + `TradeScreen`：上面是对方的货（行商的货，或公共仓库里前 12 种有价的东西），点一格买一件；右边"卖出"格和"卖出""找零"两个按钮。价钱全在服务端算 | `tradingScreenBuysSellsAndMakesChange…`；客户端检查截图 |
+| 交易界面 | `TradeMenu` + `TradeScreen`：上面是对方的货（行商的货，或公共仓库里前 12 种有价的东西），每格下面一张价签，点一格买一件；中间是"卖出"格、它值多少、余额和"卖出""找零"两个按钮。底图 `textures/gui/container/trade.png`。价钱全在服务端算 | `tradingScreenBuysSellsAndMakesChange…`、`tradingScreenBackgroundFramesEverySlot`；客户端检查截图 |
 | 找零 | 铸币以前的小钱：盐、布、铜环（新物品，一锭铜 8 个；标签 `trtr:settler/small_change`）。"找零"把余额从值钱的找起，行商从自己的钱袋里找，集市从公共仓库里找，找不开的零头留在账上 | 同上；`SettlerGrowthRulesTest` |
 | 账（六） | 建立者和授权名单里的人用聚落公账；别人各用各的私账，动不了公账。行商只和有授权的人做买卖；集市到 30 人才对外人开张 | `tradingScreen…AndStrangersUseTheirOwnPurse` |
 | 行商货物 | 原有的，加：硝石（等级 4，化工模块登记的）、天然铂粒（等级 7，带 0.5 mol 铂的金属粒，按成分定价）、萤石矿、钾盐矿（7）、铝土矿（8）；铬铁矿（7）、软锰矿（4）原有。行商报价随道路、码头下降 | `tradersBringSaltpetrePlatinumAndTheAlloyOres`、`neighbourSettlement…` |
