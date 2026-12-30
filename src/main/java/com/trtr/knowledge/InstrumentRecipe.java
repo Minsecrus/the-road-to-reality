@@ -26,6 +26,9 @@ import net.minecraft.world.level.Level;
  * 比重计    玻璃管 + 麻线 + 压载：铅皮 标准 / 汞 精
  * 水银温度计 玻璃管 + 汞 + 刻度：木棍 标准 / 黄铜锭 精
  * 高温计    电流表 + 铜环 + 热电偶的另一极：铁钉 标准 / 铂网 精
+ * 滴定管    玻璃管 + 玻璃瓶 + 纯碱（标准溶液）
+ * 分光镜    望远镜 + 玻璃透镜（磨成棱镜）+ 黄铜锭
+ * 显微镜    放大镜 + 玻璃透镜 + 黄铜锭
  * </pre>
  */
 public class InstrumentRecipe extends CustomRecipe {
@@ -62,7 +65,10 @@ public class InstrumentRecipe extends CustomRecipe {
             new Plan(KnowledgeModule.MERCURY_THERMOMETER, List.of(Part.of("trtr:glass_tube"), Part.of("trtr:mercury_flask"),
                     graded("minecraft:stick", Quality.STANDARD, "trtr:brass_ingot", Quality.FINE))),
             new Plan(KnowledgeModule.PYROMETER, List.of(Part.of("trtr:ammeter"), Part.of("trtr:copper_ring"),
-                    graded("trtr:iron_nails", Quality.STANDARD, "trtr:platinum_net", Quality.FINE))));
+                    graded("trtr:iron_nails", Quality.STANDARD, "trtr:platinum_net", Quality.FINE))),
+            new Plan(KnowledgeModule.BURETTE, List.of(Part.of("trtr:glass_tube"), Part.of("trtr:glass_flask"), Part.of("trtr:soda_ash"))),
+            new Plan(KnowledgeModule.SPECTROSCOPE, List.of(Part.of("minecraft:spyglass"), Part.of("trtr:glass_lens"), Part.of("trtr:brass_ingot"))),
+            new Plan(KnowledgeModule.MICROSCOPE, List.of(Part.of("trtr:magnifier"), Part.of("trtr:glass_lens"), Part.of("trtr:brass_ingot"))));
 
     public InstrumentRecipe(CraftingBookCategory category) {
         super(category);

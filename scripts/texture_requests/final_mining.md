@@ -10,3 +10,6 @@ Sprites referenced by the models added in the final round of the mining line. A 
 | `block/azurite_ore_poor.png` | block `azurite_ore`, grade poor (geology) | Weathered grey, limonite-stained rock (the host of smithsonite) with a few small deep-blue azurite nodules. |
 | `block/azurite_ore_medium.png` | block `azurite_ore`, grade medium (geology) | The same rock with more and larger deep-blue nodules and crusts, one or two flecks of malachite green. |
 | `block/azurite_ore_rich.png` | block `azurite_ore`, grade rich (geology) | Mostly deep-blue azurite masses with lighter blue highlights, little host showing. |
+| `item/burette.png` | item `burette` (knowledge) | A long graduated glass tube held upright by a small clamp stand, tap near the bottom, clear liquid in the lower half. |
+| `item/spectroscope.png` | item `spectroscope` (knowledge) | A brass telescope tube and a slit tube meeting at a small round table with a glass prism; a short rainbow streak at the prism. |
+| `item/microscope.png` | item `microscope` (knowledge) | An early brass compound microscope: tilted tube, stage, round foot, mirror. |

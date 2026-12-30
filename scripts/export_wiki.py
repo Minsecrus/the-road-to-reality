@@ -254,6 +254,8 @@ BY_HAND = {
     'crude_lead_screw': '{treadle_lathe}车铁条', 'lead_screw': '{screw_lathe}装上{crude_lead_screw}车铁条', 'precision_lead_screw': '{screw_lathe}装上{lead_screw}车铁条',
     'steel_shaft': '{screw_lathe}装上{precision_lead_screw}车铁条', 'cut_gear': '{planer}刨{gear_blank}', 'machined_frame': '{planer}刨{machine_frame}',
     'valve_gear': '{grinder}磨{bored_cylinder}', 'balance': '合成格里用零件拼装，零件越精，读数越准', 'hydrometer': '合成格里用零件拼装，零件越精，读数越准',
+    'burette': '{glass_tube}、{glass_flask}和{soda_ash}在合成格里拼装', 'spectroscope': '望远镜、{glass_lens}和{brass_ingot}在合成格里拼装',
+    'microscope': '{magnifier}、{glass_lens}和{brass_ingot}在合成格里拼装',
     'mercury_thermometer': '合成格里用零件拼装，零件越精，读数越准', 'pyrometer': '合成格里用零件拼装，零件越精，读数越准',
     'assay_reagent': '硝酸和{glazed_jar}合成', 'assay_slip': '{assay_bench}上化验一份矿',
     'lead_ingot': '{lead_pan}或{crucible_furnace}炼方铅矿，浇锭', 'crude_lead': '{lead_pan}炼含银的方铅矿', 'solder': '铅和锡同炉熔化，浇锭',
@@ -367,7 +369,7 @@ FOOD = re.compile(r'(meat|stew|porridge|bun|bread|cheese|butter|flour|seeds|rice
                   r'superphosphate|ammonium|agricultural|thomas|river_mud|milk|cotton|saltwort|clay_pot|steamer|meat_rack|salt_lick|farm)')
 TOOL = re.compile(r'(_axe$|_pickaxe$|_shovel$|_hoe$|_knife$|_saw$|_file$|_sickle$|_hammer$|_spear|_tongs$|_chisel|_plough$|hammer$|chisel|needle|spindle$|sieve|pan$|drill$|'
                   r'punch|flail|thrower|scraper|digging_stick|hook|tongs|wedge|plug_and|plane$|bow|blowpipe|fire_drill|spyglass|magnifier|lodestone|cone|bar_kit|balance|'
-                  r'hydrometer$|thermometer|pyrometer|barometer|litmus|touchstone|flame|color_card|colour|notebook|slip|blue_glass|mask|apron|goggles|gloves|flag|blueprint|charge_sheet|deed|lamp$|candle|torch)')
+                  r'hydrometer$|burette|spectroscope|microscope|thermometer|pyrometer|barometer|litmus|touchstone|flame|color_card|colour|notebook|slip|blue_glass|mask|apron|goggles|gloves|flag|blueprint|charge_sheet|deed|lamp$|candle|torch)')
 MACHINE = re.compile(r'(furnace|kiln|hearth|oven|mill|engine|boiler|turbine|dynamo|motor|wheel|windmill|whim|crank|shaft|gearbox|belt|clutch|flywheel|camshaft|bellows|blower|'
                      r'crusher|jig$|table$|buddle|sluice|separator|flotation|cell$|bath$|pile$|battery|relay|contactor|switch|fuse|meter$|telegraph|wire$|busbar|converter|tower|'
                      r'chamber$|compressor|scrubber|digester|producer|ladle|burner|press$|loom|lathe|planer|grinder|winch|windlass|winder|fan$|conveyor|feeder|liquefier|roaster|'

@@ -72,8 +72,30 @@ def azurite_ore() -> dict[str, Image.Image]:
     return out
 
 
+BRASS = {'a': (250, 224, 140), 'b': (212, 168, 76), 'c': (156, 112, 44), 'd': (92, 62, 26), 'g': (224, 240, 244), 'h': (172, 206, 216),
+         'w': (110, 170, 200), 'r': (226, 74, 60), 'y': (240, 214, 70), 'v': (96, 92, 214), 'k': (60, 56, 52), 'm': (128, 122, 116)}
+
+
+def sprite(*rows: str) -> Image.Image:
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    for y, row in enumerate(rows):
+        for x, key in enumerate(row):
+            if key != '.':
+                img.putpixel((x, y), (*BRASS[key], 255))
+    return img
+
+
 def items() -> dict[str, Image.Image]:
-    return {}
+    burette = sprite('.......gh.......', '.......gh..k....', '.......gm..k....', '.......gh..k....', '.......gm..k....', '.....kkghkkk....',
+                     '.......gm..k....', '.......wh..k....', '.......wm..k....', '.......wh..k....', '......bwb..k....', '.......ac..k....',
+                     '.......h...k....', '.......w...k....', '...........k....', '....mmmmmmmkmm..')
+    spectroscope = sprite('................', '................', 'ab..............', 'bbab............', '.cbbab.......ba.', '...cbbab..babbc.',
+                          '.....cbbggbbc...', '.......ghhg.....', '......gghhgg....', '.....cbbbbbbc...', '.......dccd..r..', '........cd..y...',
+                          '........cd.v....', '.......bbcd.....', '.....abbbbccd...', '.....dddddddd...')
+    microscope = sprite('.........dkd....', '.........abc....', '........abc.....', '........abc.....', '.......abcdd....', '.......abc.cd...',
+                        '......abc...cd..', '......bcd...cd..', '......ghd...cd..', '.....g......cd..', '...kkkkkkkkkcd..', '.......h....cd..',
+                        '......ghm..ccd..', '..........bcd...', '...abbbbbbbbccd.', '...ddddddddddd..')
+    return {'burette': burette, 'spectroscope': spectroscope, 'microscope': microscope}
 
 
 def main() -> None:

@@ -434,8 +434,6 @@ T.update({
  'tooltip.trtr.knowledge.assay_slip': ('%s 的化验结果', 'Assay of %s'),
  'tooltip.trtr.knowledge.assay_slip_blank': ('空白的化验单', 'A blank assay slip'),
  'tooltip.trtr.knowledge.notebook': ('右键翻开。它只记你亲眼见过的', 'Use to open. It records only what you have seen for yourself'),
- 'tooltip.trtr.knowledge.assay_bench': ('手持带成分的物品右键，消耗一份化验试剂，得到化验单；这一叠物品此后直接显示完整成分',
-                                        'Use with a material in hand: one assay reagent is spent, you get a slip, and that stack shows its full composition from then on'),
  'tooltip.trtr.knowledge.assay_reagent': ('化验台每次用掉一份', 'One is spent for each assay'),
  'tooltip.trtr.knowledge.assayed': ('已化验', 'Assayed'),
 
@@ -541,3 +539,58 @@ write('assets/trtr/font/chem.json', {'providers': [
     {'type': 'bitmap', 'file': 'trtr:font/chem.png', 'height': 10, 'ascent': 8, 'chars': ['\u27f6\u27ff\u27f9']},
     {'type': 'reference', 'id': 'minecraft:default'}]})
 print('Knowledge gaps generated.')
+
+
+# ================================================================ final round (docs/034): burette, spectroscope, microscope,
+# itemised assays (knowledge.LabReadings). Assembled like the other instruments (InstrumentRecipe).
+for name in ['burette', 'spectroscope', 'microscope']:
+    item_model(name)
+for test, reagent in {'precious': 'cupel', 'carbon': 'slaked_lime', 'sulfur': 'litmus_paper', 'copper': 'iron_nails'}.items():
+    tag('item', f'assay/{test}', [f'trtr:{reagent}'])
+lang({
+    'item.trtr.burette': ('滴定管', 'Burette'), 'item.trtr.spectroscope': ('分光镜', 'Spectroscope'),
+    'item.trtr.microscope': ('显微镜', 'Microscope'),
+    'instrument.trtr.burette': ('滴定管', 'Burette'), 'instrument.trtr.spectroscope': ('分光镜', 'Spectroscope'),
+    'instrument.trtr.microscope': ('显微镜', 'Microscope'),
+    'tooltip.trtr.knowledge.burette': ('对着盛溶液的容器右键，用掉一张石蕊试纸，读出酸碱浓度和中和它要多少碱或酸。带在身上，容器里的浓度读到两位小数',
+                                       'Use on a vessel of solution: spends one litmus strip, reads the acid or alkali strength and what it takes to neutralise it. Carried, vessels read to two decimals'),
+    'tooltip.trtr.knowledge.spectroscope': ('右键看另一只手里样品的谱线，认得出吹管看不见的微量元素；对着吹炼的转炉右键，看火焰里碳、硅、锰还剩多少',
+                                            'Use to see the spectrum of the sample in your other hand, down to traces the blowpipe misses; use on a converter to read the carbon, silicon and manganese left from its flame'),
+    'tooltip.trtr.knowledge.microscope': ('右键看另一只手里的铁件：组织、含碳、会不会热脆冷脆；看矿石：要碾到多细才解离。带在身上，铁件的提示给出精确数值',
+                                          'Use on ironwork in your other hand for its structure, carbon and brittleness; on ore for how fine it must be ground. Carried, ironwork tooltips give exact figures'),
+    'message.trtr.knowledge.burette.acid': ('酸 %s mol/L，pH %s；中和整槽要 %s mol 烧碱', 'Acid %s mol/L, pH %s; neutralising the lot takes %s mol of caustic soda'),
+    'message.trtr.knowledge.burette.alkali': ('碱 %s mol/L，pH %s；中和整槽要 %s mol 盐酸', 'Alkali %s mol/L, pH %s; neutralising the lot takes %s mol of hydrochloric acid'),
+    'message.trtr.knowledge.burette.neutral': ('一滴就变色：没有强酸也没有强碱', 'One drop turns it: neither strong acid nor strong alkali'),
+    'message.trtr.knowledge.burette.no_indicator': ('要一张石蕊试纸作指示剂', 'Needs a strip of litmus paper as indicator'),
+    'message.trtr.knowledge.spectrum': ('谱线：%s', 'Lines: %s'),
+    'message.trtr.knowledge.spectrum.traces': ('谱线：%s；很弱的还有：%s', 'Lines: %s; very faint: %s'),
+    'message.trtr.knowledge.spectrum.only_traces': ('只有很弱的谱线：%s', 'Only very faint lines: %s'),
+    'message.trtr.knowledge.spectrum.none': ('一条亮线也没有', 'Not one bright line'),
+    'message.trtr.knowledge.spectrum.converter': ('火焰的谱线：铁水里还有碳 %s%%、硅 %s%%、锰 %s%%', 'Lines in the flame: the iron still holds %s%% carbon, %s%% silicon, %s%% manganese'),
+    'message.trtr.knowledge.spectrum.sun': ('太阳光里有钠、铁、氢的线，还有一条黄线，和地上哪种元素都对不上',
+                                            'Sunlight shows the lines of sodium, iron and hydrogen, and one yellow line that matches no element on earth'),
+    'message.trtr.knowledge.microscope.nothing': ('看不出什么：要一块矿石，或者一件铁', 'Nothing to make out: it needs ore or a piece of iron'),
+    'message.trtr.knowledge.microscope.metal': ('%s；含碳 %s%%；%s', '%s; carbon %s%%; %s'),
+    'message.trtr.knowledge.microscope.locked': ('%s还嵌在脉石里：要碾到%s才分得开', '%s still locked in the gangue: grind to %s to free it'),
+    'message.trtr.knowledge.microscope.free': ('%s的颗粒已经和脉石分开（%s就够）', 'The %s grains are already free of the gangue (%s is fine enough)'),
+    'metallography.trtr.cast_iron': ('铸铁：石墨片和渗碳体', 'cast iron: graphite flakes and cementite'),
+    'metallography.trtr.martensite': ('马氏体针：淬过，没有回火，脆', 'martensite needles: quenched, not tempered, brittle'),
+    'metallography.trtr.tempered': ('回火马氏体', 'tempered martensite'),
+    'metallography.trtr.blister': ('渗碳层还没有匀开：外面珠光体，里面铁素体', 'carbon not yet evened out: pearlite skin, ferrite core'),
+    'metallography.trtr.ferrite': ('铁素体', 'ferrite'),
+    'metallography.trtr.ferrite_pearlite': ('铁素体和珠光体', 'ferrite and pearlite'),
+    'metallography.trtr.pearlite': ('珠光体', 'pearlite'),
+    'metallography.trtr.cementite': ('珠光体，晶界上有渗碳体网', 'pearlite with a network of cementite'),
+    'metallography.trtr.hot_short': ('晶界上有硫化铁膜：烧红了一锤就裂', 'iron sulphide along the grain boundaries: it will crack under the hammer when hot'),
+    'metallography.trtr.cold_short': ('晶粒粗大、含磷：天冷会断', 'coarse grain with phosphorus: it will snap in the cold'),
+    'metallography.trtr.slag': ('有拉长的渣丝', 'drawn-out threads of slag'),
+    'metallography.trtr.clean': ('干净，没有夹杂', 'clean, no inclusions'),
+    'message.trtr.knowledge.itemised.precious': ('%s：灰吹得银 %s%%、金 %s%%', '%s: cupelled to %s%% silver, %s%% gold'),
+    'message.trtr.knowledge.itemised.carbon': ('%s：含碳 %s%%', '%s: %s%% carbon'),
+    'message.trtr.knowledge.itemised.sulfur': ('%s：含硫 %s%%', '%s: %s%% sulphur'),
+    'message.trtr.knowledge.itemised.copper': ('%s：含铜 %s%%', '%s: %s%% copper'),
+    'tooltip.trtr.knowledge.assay_bench': ('手持带成分的物品右键，消耗一份化验试剂，得到化验单；这一叠物品此后直接显示完整成分。只想知道一样：另一只手拿灰皿测金银、熟石灰测碳、石蕊测硫、铁钉测铜，不用试剂',
+                                           'Use with a material in hand: one assay reagent is spent, you get a slip, and that stack shows its full composition from then on. For one element only, hold in the other hand a cupel (silver, gold), slaked lime (carbon), litmus (sulphur) or iron nails (copper); no reagent needed'),
+    'tooltip.trtr.forge.estimate': ('看火花含碳约 %s%% · 锉着硬度约 %s', 'By the sparks about %s%% carbon · by the file hardness about %s'),
+})
+print('Lab instruments generated.')
