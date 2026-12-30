@@ -103,6 +103,26 @@ public final class EnvironmentModule {
         VesselBlockEntity.registerLeakListener((level, pos, leaked) -> Pollution.spill(level, pos, leaked));
         Soils.registerOverflowListener((level, farmland, n, p, k) -> Pollution.addNutrients(level, farmland, n + p + k));
 
+        // 淘砂搅起的泥、溜槽直接排进河里的尾矿；尾矿池收溜槽的尾矿，澄清水回用给相邻的湿法设备（docs/019 尾矿）
+        com.trtr.dressing.Emissions.setWaterSink((level, pos, units) -> {
+            if (level instanceof ServerLevel server && Pollution.enabled(server)) Pollution.addWastewater(server, pos, units);
+        });
+        com.trtr.dressing.SluiceBlockEntity.registerTailingsSink((level, outlet, tailings) -> {
+            for (BlockPos target : new BlockPos[] {outlet, outlet.below()}) {
+                if (level.getBlockEntity(target) instanceof PondBlockEntity pond && !pond.neutralizing()) {
+                    int taken = pond.addTailings(tailings);
+                    if (taken > 0) return tailings.copyWithCount(tailings.getCount() - taken);
+                }
+            }
+            if (level instanceof ServerLevel server && level.getFluidState(outlet).is(FluidTags.WATER)) {
+                if (Pollution.enabled(server)) Pollution.addWastewater(server, outlet, EnvironmentEvents.tailingsUnits(tailings));
+                return ItemStack.EMPTY;
+            }
+            return tailings;
+        });
+        com.trtr.dressing.DressingMachineBlockEntity.registerWaterSource((level, pos) ->
+                level.getBlockEntity(pos) instanceof PondBlockEntity pond && !pond.neutralizing());
+
         // 后果：作物减产（熏害、脏水灌溉、土壤 pH 漂移）
         Soils.registerYieldModifier(EnvironmentModule::yieldModifier);
 

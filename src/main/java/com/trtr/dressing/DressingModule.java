@@ -72,6 +72,8 @@ public final class DressingModule {
     public static final DeferredItem<Item> TAILINGS = TRTRItems.ITEMS.registerItem("tailings", Item::new);
     /** 浮选药剂（松脂皂化物）：不展开其化学。 */
     public static final DeferredItem<Item> FLOTATION_REAGENT = TRTRItems.ITEMS.registerItem("flotation_reagent", Item::new);
+    /** 球磨机的钢球：一份磨 64 份料。 */
+    public static final DeferredItem<Item> GRINDING_BALLS = TRTRItems.ITEMS.registerItem("grinding_balls", Item::new);
     public static final DeferredItem<PanItem> GOLD_PAN = TRTRItems.ITEMS.registerItem("gold_pan", PanItem::new,
             new Item.Properties().durability(128));
     public static final DeferredItem<LodestoneItem> HAND_LODESTONE = TRTRItems.ITEMS.registerItem("hand_lodestone",
@@ -89,6 +91,17 @@ public final class DressingModule {
     public static final DeferredBlock<RoastHeapBlock> ROAST_HEAP = block("roast_heap", () -> new RoastHeapBlock(
             BlockBehaviour.Properties.of().mapColor(MapColor.DIRT).strength(0.8F).sound(SoundType.GRAVEL).noOcclusion()
                     .lightLevel(state -> state.getValue(RoastHeapBlock.LIT) ? 9 : 0)));
+
+    /** 废石堆（docs/019 手选：废石堆是真实的方块，要找地方放）：分拣台把挑出来的废石堆在旁边，分层、会滑塌，算固体废物。 */
+    public static final DeferredBlock<com.trtr.rockbreak.RubbleBlock> WASTE_DUMP = block("waste_rock_dump",
+            () -> new com.trtr.rockbreak.RubbleBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.6F)
+                    .sound(SoundType.GRAVEL).noOcclusion()));
+    /** 多膛炉（M4）：耙臂把矿一层层耙下去烧透，烟气从炉顶进气管、烟道，去制酸。 */
+    public static final DeferredBlock<com.trtr.power.MachineBlock> HEARTH_ROASTER = block("multiple_hearth_roaster",
+            () -> new com.trtr.power.MachineBlock(iron().lightLevel(state -> state.getValue(com.trtr.block.RunningState.RUNNING) ? 9 : 0),
+                    net.minecraft.world.phys.shapes.Shapes.block(), HearthRoasterBlockEntity::new));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HearthRoasterBlockEntity>> HEARTH_ROASTER_ENTITY =
+            entity("multiple_hearth_roaster", HearthRoasterBlockEntity::new, HEARTH_ROASTER);
 
     // —— 接机械动力的设备 ——
     public static final DeferredBlock<DressingMachineBlock> EDGE_RUNNER_MILL = machine("edge_runner_mill", stone(),
@@ -134,6 +147,7 @@ public final class DressingModule {
         PowerRecipes.registerStamping(input -> Grains.isChunk(input) || input.is(TRTRItems.CRUSHED_ORE.get())
                 ? Grains.crushed(input, GrainSize.MEDIUM) : ItemStack.EMPTY);
 
+        KilnRecipes.registerFiredListener(DressingModule::kilnFired);
         KilnRecipes.register(new MagnetisingRoast());
         KilnRecipes.register(new SulfideRoasting());
 
@@ -141,7 +155,21 @@ public final class DressingModule {
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MACHINE_ENTITY.get(), (entity, side) -> entity);
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, SLUICE_ENTITY.get(), (entity, side) -> entity);
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, MAGNETIC_SEPARATOR_ENTITY.get(), (entity, side) -> entity);
+            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, HEARTH_ROASTER_ENTITY.get(), (entity, side) -> entity);
         });
+    }
+
+    /**
+     * 窑内焙烧黄铜矿、黄铁矿脱掉的硫成 SO2 进空气（docs/019 焙烧）。含方铅矿、闪锌矿、朱砂、炉甘石的料由铅银模块报，
+     * 这里不重复。
+     */
+    private static void kilnFired(net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos, ItemStack before, ItemStack after) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server) || !kilnOre(before)) return;
+        Mixture raw = Compositions.of(before);
+        if (!Roasting.hasNewSulfide(raw) || com.trtr.process.LeadSmelting.roastable(raw)) return;
+        double sulfur = (com.trtr.process.LeadSmelting.atoms(raw, com.trtr.chem.Element.S) - com.trtr.process.LeadSmelting.atoms(Compositions.of(after), com.trtr.chem.Element.S))
+                * before.getCount();
+        if (sulfur > 1e-9) com.trtr.fluid.Atmosphere.release(server, pos, TRTRSubstances.SULFUR_DIOXIDE, sulfur);
     }
 
     private static boolean kilnOre(ItemStack stack) {

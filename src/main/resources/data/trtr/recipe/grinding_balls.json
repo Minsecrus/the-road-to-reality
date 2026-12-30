@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "BB"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    }
+  },
+  "result": {
+    "id": "trtr:grinding_balls",
+    "count": 2
+  }
+}

@@ -48,6 +48,7 @@ public class PanItem extends Item {
             return InteractionResultHolder.sidedSuccess(pan, level.isClientSide());
         }
         ItemStack panned = pan(ore);
+        Emissions.foul(level, player.blockPosition(), com.trtr.process.PollutionRules.PLACER_TURBIDITY);
         ore.consume(1, player);
         if (panned.isEmpty()) {
             player.displayClientMessage(Component.translatable("message.trtr.pan_nothing"), true);

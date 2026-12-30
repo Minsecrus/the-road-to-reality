@@ -625,7 +625,7 @@
   "message.trtr.sorting_needs_chunk": "Too small to tell apart: only whole chunks can be picked by hand",
   "message.trtr.mortar_needs_crushed": "Crush the chunk first",
   "message.trtr.mortar_fine_already": "It is fine already",
-  "message.trtr.pan_nothing": "No heavy sand in the pan",
+  "message.trtr.pan_nothing": "Nothing stayed in the pan",
   "message.trtr.shaking_table_cut": "Density cut %s",
   "message.trtr.flotation_reagent": "Reagent for %s portions",
   "message.trtr.flotation_no_reagent": "No reagent",
@@ -2459,5 +2459,13 @@
   "message.trtr.haulage_unhitched": "Unhitched",
   "message.trtr.haulage_no_animal": "Lead an ox or a horse here first",
   "substance.trtr.calcium_carbide": "Calcium carbide",
-  "substance.trtr.acetylene": "Acetylene"
+  "substance.trtr.acetylene": "Acetylene",
+  "block.trtr.waste_rock_dump": "Waste Rock Dump",
+  "block.trtr.multiple_hearth_roaster": "Multiple-Hearth Roaster",
+  "item.trtr.grinding_balls": "Grinding Balls",
+  "tooltip.trtr.multiple_hearth_roaster": "500 W; sulfide ore burns through on its own, the gas leaves by the top into a flue or pipe for acid making",
+  "tooltip.trtr.grinding_balls": "Charge into the ball mill; one lot grinds 64 portions",
+  "message.trtr.grinding_balls": "Balls left for %s portions",
+  "message.trtr.hearth_roaster": "%s portions in the hearths · %s mol of SO₂ so far",
+  "substance.trtr.arsenopyrite": "Arsenopyrite"
 }

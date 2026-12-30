@@ -187,6 +187,7 @@
     "trtr:air_receiver",
     "trtr:piston_pump",
     "trtr:brine_well",
-    "trtr:frasch_well"
+    "trtr:frasch_well",
+    "trtr:multiple_hearth_roaster"
   ]
 }

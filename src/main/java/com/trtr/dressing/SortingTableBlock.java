@@ -83,10 +83,31 @@ public class SortingTableBlock extends Block {
         int waste = state.getValue(WASTE) + 1;
         if (waste > 2) {
             waste = 0;
-            Block.popResource(level, pos.above(), new ItemStack(TRTRItems.LOOSE_STONE.get()));
+            if (!dump(level, pos)) Block.popResource(level, pos.above(), new ItemStack(TRTRItems.LOOSE_STONE.get()));
         }
         level.setBlock(pos, state.setValue(WASTE, waste), 3);
         level.playSound(null, pos, SoundEvents.STONE_HIT, SoundSource.BLOCKS, 0.6F, 1.1F);
         return ItemInteractionResult.CONSUME;
+    }
+
+    /** 挑出来的废石堆在台子旁边：先往已有的废石堆上加一层，没有就在空着的一侧起一堆。没地方返回 false。 */
+    public static boolean dump(Level level, BlockPos table) {
+        com.trtr.rockbreak.RubbleBlock dump = DressingModule.WASTE_DUMP.get();
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos pos = table.relative(side);
+            BlockState there = level.getBlockState(pos);
+            if (there.is(dump) && there.getValue(com.trtr.rockbreak.RubbleBlock.LAYERS) < com.trtr.rockbreak.RubbleBlock.MAX_LAYERS) {
+                level.setBlock(pos, dump.withLayers(there.getValue(com.trtr.rockbreak.RubbleBlock.LAYERS) + 1), 3);
+                return true;
+            }
+        }
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            BlockPos pos = table.relative(side);
+            if (level.getBlockState(pos).isAir() && level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), net.minecraft.core.Direction.UP)) {
+                level.setBlock(pos, dump.withLayers(1), 3);
+                return true;
+            }
+        }
+        return false;
     }
 }

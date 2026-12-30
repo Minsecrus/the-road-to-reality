@@ -17,6 +17,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class OreFloatBlock extends LooseStoneBlock {
     private static final VoxelShape OUTLINE = box(2, 0, 2, 14, 4, 14);
 
+    public static final int LODESTONE_ONE_IN = 4;
     private final OreType type;
 
     public OreFloatBlock(OreType type, Properties properties) {
@@ -41,6 +42,13 @@ public class OreFloatBlock extends LooseStoneBlock {
 
     @Override
     protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        return List.of(GeoOres.drop(type, Ores.Grade.MEDIUM));
+        ItemStack chunk = GeoOres.drop(type, Ores.Grade.MEDIUM);
+        // 天然磁石（docs/019 磁选）：地表的磁铁矿转石里，四块有一块自己带磁
+        if (type == OreType.MAGNETITE && params.getLevel().getRandom().nextInt(LODESTONE_ONE_IN) == 0) {
+            var lodestone = net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "hand_lodestone"));
+            if (lodestone.isPresent()) return List.of(chunk, new ItemStack(lodestone.get()));
+        }
+        return List.of(chunk);
     }
 }

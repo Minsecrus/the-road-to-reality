@@ -183,10 +183,25 @@ public class SluiceBlockEntity extends BlockEntity implements IItemHandler {
         setChanged();
     }
 
-    /** 尾矿出槽：槽尾外面或其下方有容器就进容器，否则落在槽尾外。 */
+    /** 尾矿的去处（尾矿池、河）：收下一些，返回没收下的。环境模块登记。 */
+    public interface TailingsSink {
+        ItemStack accept(Level level, BlockPos outlet, ItemStack tailings);
+    }
+
+    private static final List<TailingsSink> TAILINGS_SINKS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void registerTailingsSink(TailingsSink sink) {
+        TAILINGS_SINKS.add(sink);
+    }
+
+    /** 尾矿出槽：槽尾外面或其下方有尾矿池、容器就进去，对着水就被冲走（记污染），否则落在槽尾外。 */
     private void discharge(ItemStack tailings, BlockPos outlet) {
         if (tailings.isEmpty()) return;
         ItemStack rest = tailings;
+        for (TailingsSink sink : TAILINGS_SINKS) {
+            rest = sink.accept(level, outlet, rest);
+            if (rest.isEmpty()) return;
+        }
         for (BlockPos target : new BlockPos[] {outlet, outlet.below()}) {
             IItemHandler container = level.getCapability(Capabilities.ItemHandler.BLOCK, target, Direction.UP);
             if (container != null) {

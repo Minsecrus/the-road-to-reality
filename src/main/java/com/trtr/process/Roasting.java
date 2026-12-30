@@ -5,6 +5,7 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.Reaction;
 import com.trtr.chem.ReactionRegistry;
 import com.trtr.chem.TRTRReactions;
+import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
 
 /**
@@ -37,10 +38,59 @@ public final class Roasting {
             .product(DressingSubstances.ZINC_OXIDE, 2).product(TRTRSubstances.SULFUR_DIOXIDE, 2)
             .condition(new Reaction.Condition(1100, Double.MAX_VALUE, null)).build();
 
+    /** 2FeAsS + 5O2 → Fe2O3 + As2O3 + 2SO2（016 arsenopyrite_roasting；砒霜随烟走，要沉降烟道）。 */
+    public static final Substance ARSENOPYRITE = TRTRSubstances.defineIfAbsent("arsenopyrite", "FeAsS", Double.NaN, Double.NaN, 0xb8b8b0, 6.1);
+    public static final Substance ARSENIC_TRIOXIDE = TRTRSubstances.defineIfAbsent("arsenic_trioxide", "As2O3", 585, 738, 0xf4f4f0, 3.74);
+    public static final Reaction ARSENOPYRITE_ROASTING = Reaction.of("arsenopyrite_roasting")
+            .reactant(ARSENOPYRITE, 2).reactant(TRTRSubstances.OXYGEN, 5)
+            .product(TRTRSubstances.HEMATITE, 1).product(ARSENIC_TRIOXIDE, 1).product(TRTRSubstances.SULFUR_DIOXIDE, 2)
+            .condition(new Reaction.Condition(800, Double.MAX_VALUE, null)).build();
+
     private static final double EXCESS_AIR_MOL = 1.0e6;
     private static final ReactionRegistry REGISTRY = TRTRReactions.kilnRegistry()
             .register(CHALCOPYRITE_ROASTING).register(PYRITE_ROASTING)
             .register(GALENA_ROASTING).register(SPHALERITE_ROASTING);
+
+    // —— 多膛炉（019 焙烧：M4，尾气够浓可制酸） ——
+    /** 耙臂的驱动功率与每份料走完各层炉膛的秒数。 */
+    public static final double HEARTH_WATTS = 500;
+    public static final double HEARTH_SECONDS = 20;
+    /** 上层炉膛 1000 K（方铅矿、黄铜矿脱硫），下层 1150 K（闪锌矿）。料层薄、逐层耙落，烧得透。 */
+    public static final double HEARTH_UPPER_K = 1000;
+    public static final double HEARTH_LOWER_K = 1150;
+    private static final ReactionRegistry HEARTH = TRTRReactions.kilnRegistry()
+            .register(CHALCOPYRITE_ROASTING).register(PYRITE_ROASTING)
+            .register(GALENA_ROASTING).register(SPHALERITE_ROASTING).register(ARSENOPYRITE_ROASTING);
+
+    /** 多膛炉的结果：焙砂，和从炉顶出去的烟气（SO2 与升华的 As2O3）。 */
+    public record HearthRoast(Mixture calcine, Mixture gas) {}
+
+    /** 含硫化物（含硫不含氧的矿物）才烧得起来。 */
+    public static boolean selfBurning(Mixture ore) {
+        return hasNewSulfide(ore) || ore.contains(ARSENOPYRITE) || ore.contains(TRTRSubstances.byId("chalcocite"))
+                || ore.contains(TRTRSubstances.byId("troilite"));
+    }
+
+    /** 多膛炉：先过 1000 K 的上层，再过 1150 K 的下层，全部烧透。 */
+    public static HearthRoast hearth(Mixture ore) {
+        Mixture gas = Mixture.empty(Heat.AMBIENT_K);
+        Mixture solids = ore;
+        for (double kelvin : new double[] {HEARTH_UPPER_K, HEARTH_LOWER_K}) {
+            Mixture settled = HEARTH.settle(solids.atTemperature(kelvin).plus(TRTRSubstances.OXYGEN, EXCESS_AIR_MOL));
+            gas = gas.plus(TRTRSubstances.SULFUR_DIOXIDE, settled.amountOf(TRTRSubstances.SULFUR_DIOXIDE))
+                    .plus(ARSENIC_TRIOXIDE, settled.amountOf(ARSENIC_TRIOXIDE));
+            solids = settled.filter(substance -> substance != TRTRSubstances.OXYGEN && substance != ARSENIC_TRIOXIDE)
+                    .withoutGases().atTemperature(Heat.AMBIENT_K);
+        }
+        return new HearthRoast(solids, gas);
+    }
+
+    /**
+     * 磁化焙烧的过烧（019 焙烧·磁化）：1100 K 以上、炭又有富余时，磁铁矿接着被还原成没有磁性的方铁矿
+     * （2Fe3O4 + C → 6FeO + CO2，即 016 的 boudouard 与 magnetite_to_wustite）。
+     */
+    public static final double OVER_ROAST_K = 1100;
+    public static final double MAGNETITE_PER_CARBON = 2;
 
     /** 磁化焙烧的温度下限（016 hematite_to_magnetite）。 */
     public static final double MAGNETISE_K = 700;
@@ -104,9 +154,15 @@ public final class Roasting {
             return charge;
         }
         double converted = Math.min(charge.amountOf(TRTRSubstances.HEMATITE), carbon * HEMATITE_PER_CARBON);
-        return charge.plus(TRTRSubstances.HEMATITE, -converted)
+        Mixture roasted = charge.plus(TRTRSubstances.HEMATITE, -converted)
                 .plus(TRTRSubstances.MAGNETITE, converted * 2 / 3)
                 .plus(TRTRSubstances.CARBON, -carbon);
+        double spare = carbon - converted / HEMATITE_PER_CARBON;
+        if (temperatureK < OVER_ROAST_K || spare <= 1e-9) {
+            return roasted;
+        }
+        double reduced = Math.min(roasted.amountOf(TRTRSubstances.MAGNETITE), spare * MAGNETITE_PER_CARBON);
+        return roasted.plus(TRTRSubstances.MAGNETITE, -reduced).plus(com.trtr.chem.IronChemistry.WUSTITE, reduced * 3);
     }
 
     private Roasting() {}

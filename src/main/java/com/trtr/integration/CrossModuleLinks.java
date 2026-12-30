@@ -37,6 +37,8 @@ public final class CrossModuleLinks {
     public static net.minecraft.world.item.ItemStack panPlacer(net.minecraft.server.level.ServerLevel level,
             net.minecraft.core.BlockPos water, net.minecraft.util.RandomSource random) {
         com.trtr.chem.Mixture sample = com.trtr.geology.Prospecting.panSample(level, water, random);
+        // 砂矿开采搅浑河水（docs/015 环境后果）
+        com.trtr.dressing.Emissions.foul(level, water, com.trtr.process.PollutionRules.PLACER_TURBIDITY);
         // 砂铂（docs/015 金、铂）：与铬铁矿同区，更罕见。铬铁矿重砂里偶尔有一粒自然铂，是阳极泥之外铂的另一个来源。
         double chromite = sample.amountOf(com.trtr.process.geo.GeoSubstances.get("chromite"));
         if (chromite > 0 && random.nextDouble() < chromite * PLACER_PLATINUM_PER_CHROMITE_MOL) {

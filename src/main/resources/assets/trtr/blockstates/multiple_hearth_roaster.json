@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,running=false": {
+      "model": "trtr:block/multiple_hearth_roaster"
+    },
+    "facing=north,running=true": {
+      "model": "trtr:block/multiple_hearth_roaster_running"
+    },
+    "facing=east,running=false": {
+      "model": "trtr:block/multiple_hearth_roaster",
+      "y": 90
+    },
+    "facing=east,running=true": {
+      "model": "trtr:block/multiple_hearth_roaster_running",
+      "y": 90
+    },
+    "facing=south,running=false": {
+      "model": "trtr:block/multiple_hearth_roaster",
+      "y": 180
+    },
+    "facing=south,running=true": {
+      "model": "trtr:block/multiple_hearth_roaster_running",
+      "y": 180
+    },
+    "facing=west,running=false": {
+      "model": "trtr:block/multiple_hearth_roaster",
+      "y": 270
+    },
+    "facing=west,running=true": {
+      "model": "trtr:block/multiple_hearth_roaster_running",
+      "y": 270
+    }
+  }
+}
