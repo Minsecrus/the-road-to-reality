@@ -89,7 +89,7 @@ public class SunMirrorBlock extends Block {
     }
 
     /** 这面镜子现在接到几档光。 */
-    static int beamAt(ServerLevel level, BlockPos pos, Direction facing) {
+    public static int beamAt(ServerLevel level, BlockPos pos, Direction facing) {
         if (level.isDay() && !level.isRaining() && level.canSeeSky(pos)) return SunBeam.FULL;
         int best = 0;
         for (Direction from : Direction.values()) {
