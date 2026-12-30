@@ -43,6 +43,8 @@ public final class NitricPlant {
                 .plus(SynthesisSubstances.NITROGEN_DIOXIDE, burned)
                 .plus(OXYGEN, oxygen - needed)
                 .plus(FluidSubstances.NITROGEN, nitrogen);
+        com.trtr.chem.ReactionLog.record(com.trtr.chem.SynthesisReactions.AMMONIA_OXIDATION);
+        com.trtr.chem.ReactionLog.record(com.trtr.chem.SynthesisReactions.NITRIC_OXIDE_OXIDATION);
         return new Burn(out.atTemperature(Heat.AMBIENT_K), burned, Math.max(0, gauze - GAUZE_LOSS_PER_SECOND));
     }
 

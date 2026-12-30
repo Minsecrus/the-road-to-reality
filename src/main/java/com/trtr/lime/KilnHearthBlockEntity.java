@@ -167,6 +167,9 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
             return null;
         });
         LimeModule.saltFumes(level, worldPosition, 1);
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            com.trtr.integration.ReactionWatch.near(server, worldPosition, com.trtr.chem.LimeChemistry.SALT_GLAZING);
+        }
         setChanged();
         return true;
     }

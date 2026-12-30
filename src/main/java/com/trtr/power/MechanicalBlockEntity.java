@@ -81,7 +81,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
     public final void settled(PowerSettlement.Result result) {
         last = result;
         if (level != null && !isRemoved()) {
-            work(result.ratio());
+            com.trtr.integration.ReactionWatch.step(this, () -> work(result.ratio()));
             com.trtr.block.RunningState.show(this, showsRunning(result.ratio()));
         }
     }

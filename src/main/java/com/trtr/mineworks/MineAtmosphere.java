@@ -725,6 +725,7 @@ public final class MineAtmosphere {
         release(level, space, TRTRSubstances.CARBON_MONOXIDE, after[0] * share);
         release(level, space, TRTRSubstances.CARBON_DIOXIDE, after[1] * share);
         space.explosions++;
+        com.trtr.integration.ReactionWatch.near(level, at, MineSubstances.FIREDAMP_COMBUSTION, MineSubstances.FIREDAMP_AFTERDAMP);
         exploding = true;
         try {
             level.explode(null, at.getX() + 0.5, at.getY() + 0.5, at.getZ() + 0.5, MineAir.explosionPower(methane * share),

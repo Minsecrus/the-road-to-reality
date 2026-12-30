@@ -120,7 +120,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, VesselBlockEntity entity) {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), STEP_TICKS) == 0) {
-            entity.stepSecond();
+            com.trtr.integration.ReactionWatch.step(entity, entity::stepSecond);
         }
     }
 

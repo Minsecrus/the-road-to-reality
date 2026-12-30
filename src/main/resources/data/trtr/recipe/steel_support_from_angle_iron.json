@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AA",
+    "AA"
+  ],
+  "key": {
+    "A": {
+      "item": "trtr:angle_iron"
+    }
+  },
+  "result": {
+    "id": "trtr:steel_support",
+    "count": 2
+  }
+}
