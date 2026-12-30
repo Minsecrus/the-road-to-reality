@@ -735,4 +735,4 @@ Cr₂O₃ + 2Al → 2Cr + Al₂O₃
 
 受影响的原有断言：`SolutionsTest` 里清水吸收 SO₃ 的数（0.4 → 0.2）、`ChemWorksGameTests` 接触法的产酸下限（> 3 → > 2）、`IntegrationGameTests` 文明等级 7 那一步的下限（> 0.3 → > 0.15），都是淋清水的塔。测试：`LateChemRulesTest.hydrogenExplodesBetweenFourAndSeventyFivePercent`、`sodiumOnWaterIsAnExplosionAndHydrogen`、`nitrogenDioxideHurtsHoursLater`、`sulfurTrioxideWantsStrongAcidOrItGoesUpTheStackAsMist`，游戏测试 `hydrogenAndAirExplodeInAnEnclosedRoom`、`sodiumExplodesOnWater`、`nitrogenDioxideDamageComesHoursLater`、`sulfurTrioxideInWaterIsLostAsAcidMist`。
 
-M4e 没做的：碳化硅（阿奇逊炉）、过氧化氢（BaO₂ + H₂SO₄，缺过氧化钡的来路）、液态空气分馏；浮选回收贵金属；钠在背包里遇水（只管丢出去的和投进容器的）；玩家手持火把引爆氢气（只认方块明火）；居民吸入二氧化氮；酸雾对塔边的人的伤害；迪肯炉、槽压、危险物的进度树节点。新方块只有 `deacon_reactor`，贴图未画；全部内容未经客户端运行。
+M4e 没做的：碳化硅（阿奇逊炉）、过氧化氢（BaO₂ + H₂SO₄，缺过氧化钡的来路）、液态空气分馏；浮选回收贵金属；钠在背包里遇水（只管丢出去的和投进容器的）；玩家手持火把引爆氢气（只认方块明火）；居民吸入二氧化氮；酸雾对塔边的人的伤害。新方块只有 `deacon_reactor`，贴图未画；全部内容未经客户端运行。进度树节点后来接上了（见 docs/030"进度树"条）：迪肯炉出氯点 `acid/chlorine`，铅室、铂网中毒、Solvay、氨循环、漂白各有自己的节点；槽压和危险物本身没有对应节点，不接。
