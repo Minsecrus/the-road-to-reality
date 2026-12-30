@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:bone_needle"
+    },
+    {
+      "item": "trtr:rope"
+    }
+  ],
+  "result": {
+    "id": "trtr:bone_fish_hook",
+    "count": 1
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "values": {
+    "trtr:rice": {
+      "0": 0.3
+    },
+    "trtr:cotton_seeds": {
+      "0": 0.15
+    },
+    "trtr:cotton_fiber": {
+      "0": 0.3
+    },
+    "trtr:millet": {
+      "0": 0.2
+    },
+    "trtr:rapeseed": {
+      "0": 0.2
+    },
+    "trtr:sesame": {
+      "0": 0.25
+    },
+    "trtr:sugar_beet": {
+      "0": 0.3
+    },
+    "trtr:threshed_grain": {
+      "0": 0.35
+    },
+    "trtr:asbestos_fibre": {
+      "0": 3.0
+    },
+    "trtr:flatbread": {
+      "0": 0.5
+    },
+    "trtr:fried_meat": {
+      "0": 1.5
+    },
+    "trtr:potted_meat": {
+      "0": 2.5
+    },
+    "trtr:obsidian_flake": {
+      "0": 0.3
+    },
+    "trtr:butter": {
+      "0": 0.8
+    },
+    "trtr:cheese": {
+      "0": 1.0
+    },
+    "trtr:felt": {
+      "0": 1.0
+    },
+    "trtr:goggles": {
+      "0": 6.0
+    },
+    "trtr:copper_plough": {
+      "0": 45.0
+    },
+    "trtr:iron_plough": {
+      "0": 15.0
+    },
+    "trtr:iron_sickle": {
+      "0": 26.0
+    },
+    "trtr:filter_mask": {
+      "0": 1.5
+    },
+    "trtr:waxed_apron": {
+      "0": 3.0
+    }
+  }
+}

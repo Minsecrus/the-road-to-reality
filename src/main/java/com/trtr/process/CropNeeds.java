@@ -28,6 +28,9 @@ public final class CropNeeds {
         register("trtr:rice", SoilRules.needs(MEDIUM, MEDIUM, MEDIUM, 5, 7));
         register("trtr:rapeseed", SoilRules.needs(HIGH, MEDIUM, LOW, 6, 7.5));
         register("minecraft:beetroots", SoilRules.needs(HIGH, MEDIUM, HIGH, 6.5, 8));
+        register("trtr:gourd_vine", SoilRules.needs(MEDIUM, MEDIUM, MEDIUM, 6, 7));
+        register("trtr:millet", SoilRules.needs(LOW, LOW, LOW, 5.5, 8));
+        register("trtr:sesame", SoilRules.needs(HIGH, MEDIUM, LOW, 6, 7.5));
     }
 
     /** 扩展点：别的模块登记自己的作物。 */

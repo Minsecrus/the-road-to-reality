@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:barilla"
+    },
+    {
+      "item": "trtr:barilla"
+    },
+    {
+      "item": "trtr:barilla"
+    },
+    {
+      "item": "minecraft:water_bucket"
+    }
+  ],
+  "result": {
+    "id": "trtr:soda_ash",
+    "count": 1
+  }
+}

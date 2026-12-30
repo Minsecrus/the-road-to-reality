@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GG",
+    "DD"
+  ],
+  "key": {
+    "G": {
+      "item": "trtr:grass_bundle"
+    },
+    "D": {
+      "item": "minecraft:dirt"
+    }
+  },
+  "result": {
+    "id": "trtr:threshing_floor",
+    "count": 1
+  }
+}

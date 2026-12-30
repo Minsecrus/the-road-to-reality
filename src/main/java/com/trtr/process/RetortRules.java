@@ -26,7 +26,8 @@ public final class RetortRules {
 
     public static boolean distillable(Mixture charge) {
         return charge.contains(SMITHSONITE) || charge.contains(ZINC_OXIDE) || charge.contains(CINNABAR)
-                || charge.contains(PYRITE) || charge.contains(FERROUS_SULFATE) || charge.contains(ZINC);
+                || charge.contains(PYRITE) || charge.contains(FERROUS_SULFATE) || charge.contains(ZINC)
+                || charge.contains(SULFUR) || charge.contains(MERCURY);
     }
 
     /** 一步（1 秒）：罐温下各反应进行到底，挥发物按回收率分到冷凝室与外面。 */

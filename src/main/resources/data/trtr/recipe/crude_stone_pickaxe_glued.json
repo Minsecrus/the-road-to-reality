@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:crude_stone_pickaxe"
+    },
+    {
+      "item": "trtr:pitch_glue"
+    }
+  ],
+  "result": {
+    "id": "trtr:crude_stone_pickaxe",
+    "count": 1,
+    "components": {
+      "minecraft:max_damage": 170
+    }
+  }
+}

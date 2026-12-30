@@ -176,7 +176,7 @@ public final class LifeBlocks {
     }
 
     /** 树皮盒、藤筐。 */
-    public static final class StorageBlock extends Block implements EntityBlock {
+    public static class StorageBlock extends Block implements EntityBlock {
         private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 11, 15);
         private final int slots;
 
@@ -291,7 +291,7 @@ public final class LifeBlocks {
     }
 
     /** 草铺：能睡，不设重生点（重生点的拦截在 LifeEvents）。 */
-    public static final class GrassBedBlock extends Block {
+    public static class GrassBedBlock extends Block {
         public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
         public static final BooleanProperty OCCUPIED = BedBlock.OCCUPIED;
         private static final VoxelShape SHAPE = Block.box(0, 0, 0, 16, 3, 16);
@@ -481,6 +481,7 @@ public final class LifeBlocks {
 
         public static boolean accepts(ItemStack stack) {
             return stack.is(LifeModule.RAW_FAT.get()) || stack.is(LifeModule.FLOUR.get()) || stack.is(LifeModule.BARLEY.get())
+                    || stack.is(LifeGaps.MILLET.get()) || stack.is(LifeGaps.RICE.get())
                     || stack.is(Items.WHEAT) || (stack.has(DataComponents.FOOD) && !stack.is(LifeModule.STEW.get())
                             && !stack.is(LifeModule.PORRIDGE.get()) && !stack.is(LifeModule.STEAMED_BUN.get()));
         }
@@ -669,7 +670,7 @@ public final class LifeBlocks {
     }
 
     /** 本模块的作物：需求数据在 process.CropNeeds，掉落在战利品表。 */
-    public static final class LifeCropBlock extends CropBlock {
+    public static class LifeCropBlock extends CropBlock {
         private final Supplier<Item> seed;
 
         public LifeCropBlock(Properties properties, Supplier<Item> seed) {
@@ -858,7 +859,7 @@ public final class LifeBlocks {
                     vat.setMode(Liquor.WATER.name());
                     level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.6F, 1.0F);
                 }
-            } else if (liquor == Liquor.WATER && soaking.isEmpty() && stack.is(LifeModule.AGRICULTURAL_LIME.get())) {
+            } else if (liquor == Liquor.WATER && soaking.isEmpty() && stack.is(LifeGaps.TANNING_LIME)) {
                 stack.consume(1, player);
                 vat.setMode(Liquor.LIME.name());
             } else if (liquor == Liquor.WATER && soaking.isEmpty() && stack.is(LifeModule.BARK.get())) {
@@ -951,7 +952,8 @@ public final class LifeBlocks {
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                 Player player, InteractionHand hand, BlockHitResult hit) {
             int fill = state.getValue(FILL);
-            if (fill >= BATCH || !stack.is(input.get())) {
+            boolean takes = stack.is(input.get()) || (this == LifeModule.OIL_PRESS.get() && stack.is(LifeGaps.OIL_SEEDS));
+            if (fill >= BATCH || !takes) {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             if (!allowed(player, level, pos)) {

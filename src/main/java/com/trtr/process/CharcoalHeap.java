@@ -10,6 +10,8 @@ import com.trtr.chem.TRTRSubstances;
  * 每步漏进来的氧气烧掉等量的碳，烧满八步后余下的木材热解成炭。
  */
 public final class CharcoalHeap {
+    /** 一窑至少出这么多块炭（即全程封严）才接得到一罐木焦油。 */
+    public static final int TAR_MIN_PIECES = 3;
     public static final int STEPS = 8;
     public static final int STEP_TICKS = 300;
     public static final double CELLULOSE_MOL = 8;

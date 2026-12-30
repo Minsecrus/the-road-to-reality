@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G ",
+    "BB"
+  ],
+  "key": {
+    "G": {
+      "item": "trtr:glass_retort"
+    },
+    "B": {
+      "item": "minecraft:brick"
+    }
+  },
+  "result": {
+    "id": "trtr:retort",
+    "count": 1
+  }
+}

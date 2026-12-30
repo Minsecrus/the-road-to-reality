@@ -5,7 +5,7 @@ Recipes, models, loot, tags and translations of the `leadsilver` module (com.trt
 from model_kit.fire import Model, Solid, facing_states, masonry, plain_states
 from trtr_gen import block_item_model, drops_self, item_model, lang, overlay_states, shaped, surface_model, tag, unlock, write
 
-ITEMS = ['lead_ingot', 'crude_lead', 'lead_sheet', 'solder', 'liquation_cake', 'silver_button', 'silver_ingot',
+ITEMS = ['litharge', 'amalgam', 'brass_fitting', 'lead_ingot', 'crude_lead', 'lead_sheet', 'solder', 'liquation_cake', 'silver_button', 'silver_ingot',
          'zinc_ingot', 'brass_ingot', 'bone_ash', 'cupel', 'spent_cupel', 'mercury_flask', 'sulfur', 'green_vitriol',
          'cementation_crucible']
 FURNACES = ['cupellation_hearth', 'zinc_retort']
@@ -25,6 +25,21 @@ unlock('zinc_retort', 'jar')
 shaped('weathering_bed', ['SS', 'PP'], {'S': 'minecraft:stick', 'P': '#minecraft:planks'})
 unlock('weathering_bed', 'ore_chunk')
 write('data/trtr/recipe/brass_pack.json', {'type': 'trtr:brass_pack', 'category': 'misc'})
+write('data/trtr/recipe/amalgamation.json', {'type': 'trtr:amalgamation', 'category': 'misc'})
+unlock('amalgamation', 'mercury_flask')
+# Brass and solder get consumers (docs/013: brass for instruments, valves, bearings and fittings; solder for joints).
+from trtr_gen import shapeless  # noqa: E402
+shapeless('brass_fitting', ['#c:ingots/brass'], count=2)
+shaped('valve_from_brass', ['S', 'F', 'B'], {'S': 'minecraft:stick', 'F': 'brass_fitting', 'B': 'minecraft:brick'}, output='valve')
+shapeless('pressure_gauge_from_brass', ['brass_fitting', 'brass_fitting', 'glass_lens'], output='pressure_gauge')
+shapeless('water_gauge_from_brass', ['brass_fitting', 'glass_tube'], output='water_gauge')
+shapeless('spyglass_from_brass', ['brass_fitting', 'glass_lens', 'glass_lens'], output='minecraft:spyglass')
+# Soldered joints: two sheets of lead and a stick of solder make four lengths of pipe (six ingots make four without).
+shaped('lead_pipe_soldered', ['LS', 'L '], {'L': 'lead_sheet', 'S': 'solder'}, output='lead_pipe', count=6)
+for recipe, ingredient in {'brass_fitting': 'brass_ingot', 'valve_from_brass': 'brass_fitting',
+                           'pressure_gauge_from_brass': 'brass_fitting', 'water_gauge_from_brass': 'brass_fitting',
+                           'spyglass_from_brass': 'brass_fitting', 'lead_pipe_soldered': 'solder'}.items():
+    unlock(recipe, ingredient)
 
 # ---- item models
 for name in ITEMS:
@@ -133,6 +148,9 @@ tag('item', 'ingots/silver', ['trtr:silver_ingot'], 'c')
 tag('item', 'ingots/brass', ['trtr:brass_ingot'], 'c')
 tag('item', 'ingots', ['#c:ingots/lead', '#c:ingots/zinc', '#c:ingots/silver', '#c:ingots/brass'], 'c')
 tag('item', 'dusts/sulfur', ['trtr:sulfur'], 'c')
+tag('item', 'glaze/lead_flux', ['trtr:litharge'])       # lead glaze and lead glass (lime module recipes)
+tag('item', 'settler/priced_by_contents', ['trtr:amalgam'])
+write('data/trtr/trtr/economy/gaps_leadsilver.json', {'values': {'trtr:litharge': {'0': 5.0, '5': 1.8, '8': 0.5}}})
 
 # ---- translations
 t = {
@@ -143,6 +161,13 @@ t = {
  'item.trtr.zinc_ingot': ('锌锭', 'Zinc Ingot'), 'item.trtr.brass_ingot': ('黄铜锭', 'Brass Ingot'),
  'item.trtr.bone_ash': ('骨灰', 'Bone Ash'), 'item.trtr.cupel': ('灰皿', 'Cupel'),
  'item.trtr.spent_cupel': ('吃饱的灰皿', 'Spent Cupel'), 'item.trtr.mercury_flask': ('汞瓶', 'Flask of Mercury'),
+ 'item.trtr.litharge': ('密陀僧', 'Litharge'), 'item.trtr.amalgam': ('汞齐', 'Amalgam'),
+ 'item.trtr.brass_fitting': ('黄铜件', 'Brass Fitting'),
+ 'tooltip.trtr.litharge': ('吹着铅的时候用锹从灰吹炉的灰皿边上耙出来。铅釉、铅玻璃的铅；加炭回炉还原成铅',
+                           'Raked off the cupel with a shovel while the lead is blown. The lead of lead glaze and lead glass; charcoal reduces it back'),
+ 'tooltip.trtr.amalgam': ('一瓶汞和含金银的碎矿合成。进蒸馏罐蒸掉汞，蹲下空手取出金银',
+                          'A flask of mercury worked through crushed gold or silver ore. Distil the mercury off in a retort, then sneak-take the metal'),
+ 'tooltip.trtr.brass_fitting': ('阀芯、轴瓦、管接头：阀门和仪表用', 'Valve plugs, bearings and unions: for valves and gauges'),
  'item.trtr.sulfur': ('硫磺', 'Sulfur'), 'item.trtr.green_vitriol': ('绿矾', 'Green Vitriol'),
  'item.trtr.cementation_crucible': ('渗锌坩埚', 'Cementation Crucible'),
  'block.trtr.lead_pan': ('铅锅', 'Lead Pan'), 'block.trtr.cupellation_hearth': ('灰吹炉', 'Cupellation Hearth'),

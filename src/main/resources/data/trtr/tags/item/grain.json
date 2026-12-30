@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:wheat",
+    "trtr:barley",
+    "trtr:millet",
+    "trtr:rice"
+  ]
+}

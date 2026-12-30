@@ -1,0 +1,27 @@
+{
+  "values": {
+    "trtr:borax": {
+      "0": 6.0,
+      "8": 2.0
+    },
+    "trtr:barilla": {
+      "0": 0.2
+    },
+    "trtr:glassmakers_soap": {
+      "0": 0.5
+    },
+    "trtr:magnifier": {
+      "0": 8.0,
+      "8": 3.0
+    },
+    "trtr:whitewashed_bricks": {
+      "0": 1.2
+    },
+    "trtr:whitewashed_stone": {
+      "0": 0.3
+    },
+    "trtr:whitewashed_planks": {
+      "0": 0.3
+    }
+  }
+}

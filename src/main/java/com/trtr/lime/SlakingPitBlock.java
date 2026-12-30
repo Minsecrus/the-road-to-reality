@@ -54,7 +54,8 @@ public class SlakingPitBlock extends Block implements EntityBlock, com.trtr.bloc
         boolean bucket = stack.is(Items.WATER_BUCKET);
         boolean quicklime = stack.is(LimeModule.QUICKLIME.get());
         boolean slaked = stack.is(LimeModule.SLAKED_LIME.get());
-        if (!bucket && !quicklime && !slaked) {
+        boolean fresh = stack.is(LimeModule.FRESH_LIME_PUTTY.get());
+        if (!bucket && !quicklime && !slaked && !fresh) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (level.isClientSide()) {
@@ -68,6 +69,9 @@ public class SlakingPitBlock extends Block implements EntityBlock, com.trtr.bloc
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
                 level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.8F, 1.0F);
             }
+        } else if (fresh) {
+            // 没陈伏够的石灰膏放回坑里接着陈伏（整坑重新计时）。
+            if (pit.addFresh(level.getGameTime())) stack.consume(1, player);
         } else if (pit.addLime(Compositions.of(stack), level.getGameTime())) {
             stack.consume(1, player);
             if (quicklime) {

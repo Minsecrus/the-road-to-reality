@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:lamp_chimney"
+    },
+    {
+      "item": "minecraft:charcoal"
+    },
+    {
+      "item": "trtr:porcelain_insulator"
+    }
+  ],
+  "result": {
+    "id": "trtr:incandescent_lamp",
+    "count": 1
+  }
+}

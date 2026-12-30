@@ -7,7 +7,9 @@ package com.trtr.process;
 public final class Freshness {
     /** 保存方法及其保质期（游戏日）。 */
     public enum Kind {
-        FRESH(3), COOKED(5), DRIED(30), SMOKED(60), SALTED(120);
+        FRESH(3), COOKED(5), DRIED(30), SMOKED(60), SALTED(120),
+        /** 陶罐封存（油封）。 */
+        POTTED(200);
 
         private final int shelfLifeDays;
 

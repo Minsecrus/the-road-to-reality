@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:quartz"
+    },
+    {
+      "tag": "trtr:materials/borax"
+    }
+  ],
+  "result": {
+    "id": "trtr:glass_batch",
+    "count": 1,
+    "components": {
+      "trtr:composition": {
+        "silica": 5.4,
+        "hematite": 0.003,
+        "borax": 0.43875
+      }
+    }
+  }
+}

@@ -18,6 +18,31 @@ public final class Carburising {
     /** 泡钢未均匀化时韧性打的折扣。 */
     public static final double BLISTER_TOUGHNESS = 0.6;
 
+    /** 泥封在这个窑温以上开裂：陶窑（至多 1420 K）烧不坏，鼓风的砖砌大窑会。 */
+    public static final double SEAL_FAIL_K = 1450;
+    /** 漏气的盒子里每保温一轮（30 秒），工件有这么多烧成氧化皮。 */
+    public static final double SCALE_LOSS_PER_ROUND = 0.02;
+    public static final int ROUND_SECONDS = 30;
+
+    public static boolean sealHolds(double temperatureK) {
+        return temperatureK <= SEAL_FAIL_K;
+    }
+
+    /** 盒子漏气：炭烧光，渗碳停在漏气那一刻；之后表面脱碳，退回原含碳量以下。 */
+    public static Profile leaked(Profile atLeak, double baseCarbon, int leakedSeconds) {
+        if (leakedSeconds <= 0) {
+            return atLeak;
+        }
+        double rounds = leakedSeconds / (double) ROUND_SECONDS;
+        double surface = Math.max(0, Math.min(atLeak.surface(), baseCarbon) - 0.01 * rounds);
+        return new Profile(surface, atLeak.core(), false);
+    }
+
+    /** 漏气的盒子里工件剩下的金属份额（其余成了氧化皮）。 */
+    public static double metalLeft(int leakedSeconds) {
+        return Math.max(0.5, 1 - SCALE_LOSS_PER_ROUND * Math.max(0, leakedSeconds) / ROUND_SECONDS);
+    }
+
     private static final double[] TABLE_SECONDS = {120, 300, 600};
     private static final double[] TABLE_SURFACE = {0.5, 0.9, 1.2};
 

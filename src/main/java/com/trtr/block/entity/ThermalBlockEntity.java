@@ -97,6 +97,7 @@ public abstract class ThermalBlockEntity extends BlockEntity {
                     burning = Heat.Fuel.CHARCOAL;
                 } else if (firewood > 0) {
                     firewood--;
+                    woodBurnt++;
                     burning = Heat.Fuel.FIREWOOD;
                 }
                 burnLeft = burning == null ? 0 : burning.burnSeconds();
@@ -113,6 +114,25 @@ public abstract class ThermalBlockEntity extends BlockEntity {
         setChanged();
     }
 
+    /** 烧过的木柴份数；每 8 份攒一份草木灰（docs/016 非计量物料，与石灰模块的窑相同）。 */
+    private int woodBurnt;
+    public static final int FIREWOOD_PER_ASH = 8;
+
+    public int ash() {
+        return woodBurnt / FIREWOOD_PER_ASH;
+    }
+
+    /** 掏出炉膛里攒下的草木灰。 */
+    public ItemStack takeAsh() {
+        int ash = ash();
+        if (ash <= 0) {
+            return ItemStack.EMPTY;
+        }
+        woodBurnt -= ash * FIREWOOD_PER_ASH;
+        setChanged();
+        return new ItemStack(com.trtr.lime.LimeModule.WOOD_ASH.get(), ash);
+    }
+
     public Component fireColorText() {
         return com.trtr.knowledge.StatusDecorators.fireText(this, temperature,
                 Component.translatable("fire.trtr." + Heat.FireColor.of(temperature).key()));
@@ -122,6 +142,7 @@ public abstract class ThermalBlockEntity extends BlockEntity {
         if (level == null) return;
         drop(new ItemStack(Items.CHARCOAL, charcoal));
         drop(new ItemStack(TRTRItems.FIREWOOD.get(), firewood));
+        drop(takeAsh());
         charcoal = 0;
         firewood = 0;
     }
@@ -139,6 +160,7 @@ public abstract class ThermalBlockEntity extends BlockEntity {
         tag.putInt("firewood", firewood);
         tag.putInt("charcoal", charcoal);
         tag.putInt("burn_left", burnLeft);
+        tag.putInt("wood_burnt", woodBurnt);
         if (burning != null) {
             tag.putString("burning", burning.name());
         }
@@ -151,6 +173,7 @@ public abstract class ThermalBlockEntity extends BlockEntity {
         firewood = tag.getInt("firewood");
         charcoal = tag.getInt("charcoal");
         burnLeft = tag.getInt("burn_left");
+        woodBurnt = tag.getInt("wood_burnt");
         burning = null;
         if (tag.contains("burning")) {
             try {

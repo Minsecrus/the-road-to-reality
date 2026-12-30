@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AA",
+    "AA"
+  ],
+  "key": {
+    "A": {
+      "tag": "trtr:materials/asbestos"
+    }
+  },
+  "result": {
+    "id": "trtr:asbestos_cloth",
+    "count": 1
+  }
+}

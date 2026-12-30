@@ -19,9 +19,17 @@ import net.minecraft.world.level.block.state.BlockState;
 public class MortarItem extends Item {
     private final boolean hydraulic;
 
+    private final boolean raw;
+
     public MortarItem(Properties properties, boolean hydraulic) {
+        this(properties, hydraulic, false);
+    }
+
+    /** raw：没陈伏的石灰膏拌的砂浆，照样能勾缝，过几分钟爆裂。 */
+    public MortarItem(Properties properties, boolean hydraulic, boolean raw) {
         super(properties);
         this.hydraulic = hydraulic;
+        this.raw = raw;
     }
 
     /** 这种方块勾缝后变成什么；不能勾缝返回 null。 */
@@ -41,6 +49,10 @@ public class MortarItem extends Item {
         }
         if (!level.isClientSide()) {
             level.setBlock(pos, target.defaultBlockState().setValue(MasonryTags.CURED, hydraulic), 3);
+            if (raw) {
+                level.scheduleTick(pos, target, com.trtr.process.LimeRules.POP_MIN_TICKS + level.getRandom().nextInt(
+                        com.trtr.process.LimeRules.POP_MAX_TICKS - com.trtr.process.LimeRules.POP_MIN_TICKS));
+            }
             level.playSound(null, pos, SoundEvents.MUD_PLACE, SoundSource.BLOCKS, 0.7F, 1.1F);
             if (context.getPlayer() == null || !context.getPlayer().hasInfiniteMaterials()) {
                 context.getItemInHand().shrink(1);

@@ -612,6 +612,11 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.1,
                 worldPosition.getZ() + 0.5, 12, 0.3, 0.2, 0.3, 0.05);
         for (Player player : server.getEntitiesOfClass(Player.class, new AABB(worldPosition).inflate(2))) {
+            // 追加（docs/020 防护）：涂蜡帆布围裙挡酸溅。
+            if (com.trtr.life.Protection.reduces(player, com.trtr.process.ProtectionRules.Hazard.ACID_SPLASH) >= 1) {
+                com.trtr.life.Protection.wear(player, com.trtr.process.ProtectionRules.Hazard.ACID_SPLASH);
+                continue;
+            }
             player.hurt(server.damageSources().hotFloor(), 4.0F);
             for (EquipmentSlot slot : new EquipmentSlot[] {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET}) {
                 ItemStack worn = player.getItemBySlot(slot);

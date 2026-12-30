@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CP",
+    "CK"
+  ],
+  "key": {
+    "C": {
+      "item": "trtr:canvas"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:bellows",
+    "count": 1
+  }
+}

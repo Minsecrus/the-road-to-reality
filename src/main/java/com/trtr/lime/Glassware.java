@@ -82,6 +82,7 @@ public final class Glassware {
                 case GREEN -> Items.GREEN_STAINED_GLASS_PANE;
                 case PALE_GREEN -> Items.LIME_STAINED_GLASS_PANE;
                 case CLEAR -> Items.GLASS_PANE;
+                case PURPLE -> Items.PURPLE_STAINED_GLASS_PANE;
             };
             return new ItemStack(pane, Math.min(pane.getDefaultMaxStackSize(), stack.getCount() * PANES_PER_CYLINDER));
         }

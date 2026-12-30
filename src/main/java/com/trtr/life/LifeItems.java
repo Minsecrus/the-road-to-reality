@@ -278,9 +278,25 @@ public final class LifeItems {
     /** 木犁：一次耕一行（朝玩家面对的方向 5 格）。 */
     public static final class PloughItem extends PlainTool {
         public static final int ROW = 5;
+        /** 牵着牛、马来拉：一次耕的格数 ×4（docs/020 畜牧）。 */
+        public static final int DRAUGHT_FACTOR = 4;
+        private final int row;
 
         public PloughItem(Properties properties) {
+            this(properties, ROW);
+        }
+
+        /** 铜犁铧、铁犁铧一行耕得更长。 */
+        public PloughItem(Properties properties, int row) {
             super(properties);
+            this.row = row;
+        }
+
+        public static boolean drawn(Level level, Player player) {
+            return !level.getEntitiesOfClass(net.minecraft.world.entity.animal.Animal.class, player.getBoundingBox().inflate(6),
+                    animal -> animal.isLeashed() && animal.getLeashHolder() == player
+                            && (animal instanceof net.minecraft.world.entity.animal.Cow
+                                    || animal instanceof net.minecraft.world.entity.animal.horse.AbstractHorse)).isEmpty();
         }
 
         public static boolean tillable(Level level, BlockPos pos) {
@@ -301,7 +317,8 @@ public final class LifeItems {
             }
             Direction direction = player.getDirection();
             ItemStack plough = context.getItemInHand();
-            for (int step = 0; step < ROW && !plough.isEmpty(); step++) {
+            int reach = row * (drawn(level, player) ? DRAUGHT_FACTOR : 1);
+            for (int step = 0; step < reach && !plough.isEmpty(); step++) {
                 BlockPos pos = context.getClickedPos().relative(direction, step);
                 if (!tillable(level, pos) || !level.mayInteract(player, pos)) break;
                 if (!level.getBlockState(pos.above()).isAir()) level.destroyBlock(pos.above(), true, player);
@@ -316,8 +333,20 @@ public final class LifeItems {
 
     /** 燧石镰：收一株成熟作物时把周围一圈成熟的也收了（见 SoilEvents）。 */
     public static final class SickleItem extends HoeItem {
+        private final int radius;
+
         public SickleItem(Properties properties) {
-            super(SICKLE_TIER, properties);
+            this(SICKLE_TIER, properties, 1);
+        }
+
+        /** 铁镰：一圈收得更大。 */
+        public SickleItem(Tier tier, Properties properties, int radius) {
+            super(tier, properties);
+            this.radius = radius;
+        }
+
+        public int radius() {
+            return radius;
         }
 
         @Override public InteractionResult useOn(UseOnContext context) { return InteractionResult.PASS; }
@@ -491,6 +520,7 @@ public final class LifeItems {
             if (fiber.is(LifeModule.FLAX_FIBER.get())) return new ItemStack(LifeModule.THREAD.get());
             if (fiber.is(ItemTags.WOOL)) return new ItemStack(LifeModule.THREAD.get(), 2);
             if (fiber.is(LifeModule.HEMP_FIBER.get())) return new ItemStack(TRTRItems.ROPE.get());
+            if (fiber.is(LifeGaps.COTTON.get())) return new ItemStack(LifeModule.THREAD.get());
             return ItemStack.EMPTY;
         }
 
@@ -513,7 +543,7 @@ public final class LifeItems {
     }
 
     /** 工作防护装备：占一个护甲栏位，不加护甲值，防的是工业危害（见 Protection）。 */
-    public static final class GearItem extends PlainTool implements Equipable {
+    public static class GearItem extends PlainTool implements Equipable {
         private final EquipmentSlot slot;
         private final Gear gear;
 

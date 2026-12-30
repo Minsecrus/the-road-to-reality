@@ -89,7 +89,8 @@ public final class SoilEvents {
 
         if (event.getBreaker() instanceof Player player && event.getTool().getItem() instanceof LifeItems.SickleItem) {
             ItemStack sickle = player.getMainHandItem();
-            for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 0, 1))) {
+            int reach = event.getTool().getItem() instanceof LifeItems.SickleItem reaper ? reaper.radius() : 1;
+            for (BlockPos near : BlockPos.betweenClosed(pos.offset(-reach, 0, -reach), pos.offset(reach, 0, reach))) {
                 BlockState other = level.getBlockState(near);
                 if (near.equals(pos) || !(other.getBlock() instanceof CropBlock ripe) || !ripe.isMaxAge(other)) continue;
                 // 掉落事件里的工具是空手，所以不会再往外扩一圈。

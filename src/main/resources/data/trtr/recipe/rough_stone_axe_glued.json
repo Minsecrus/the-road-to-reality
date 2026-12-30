@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:rough_stone_axe"
+    },
+    {
+      "item": "trtr:pitch_glue"
+    }
+  ],
+  "result": {
+    "id": "trtr:rough_stone_axe",
+    "count": 1,
+    "components": {
+      "minecraft:max_damage": 104
+    }
+  }
+}

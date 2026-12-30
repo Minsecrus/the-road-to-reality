@@ -67,6 +67,11 @@ public class CarburisingBoxItem extends Item {
         }
         Profile before = Workpieces.carbon(piece);
         Profile after = Carburising.carburise(before.mean(), state.seconds(), state.catalyst());
+        if (state.leaked() > 0) {
+            // 盒子漏了气：炭烧光，表面脱碳，一部分铁烧成氧化皮（docs/013 渗碳）。
+            after = Carburising.leaked(after, before.mean(), state.leaked());
+            Workpieces.setComposition(piece, com.trtr.component.Compositions.of(piece).scaled(Carburising.metalLeft(state.leaked())));
+        }
         if (after.cracked()) {
             Workpieces.setCarbon(piece, after);
             return Workpieces.scrap(piece);
@@ -91,7 +96,10 @@ public class CarburisingBoxItem extends Item {
             }
             BoxState state = state(stack);
             ItemStack soaked = stack.copy();
-            soaked.set(ForgeComponents.CARBURISING.get(), new BoxState(state.seconds() + KilnRules.SOAK_SECONDS, state.catalyst()));
+            boolean leaking = state.leaked() > 0 || !Carburising.sealHolds(temperatureK);
+            soaked.set(ForgeComponents.CARBURISING.get(), leaking
+                    ? new BoxState(state.seconds(), state.catalyst(), state.leaked() + KilnRules.SOAK_SECONDS)
+                    : new BoxState(state.seconds() + KilnRules.SOAK_SECONDS, state.catalyst()));
             return soaked;
         }
     };

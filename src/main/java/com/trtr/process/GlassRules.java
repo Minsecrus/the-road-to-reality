@@ -37,6 +37,36 @@ public final class GlassRules {
     private static final double MIN_LIME = 0.05;
     private static final double MAX_LIME = 0.35;
     private static final double MIN_LEAD = 0.10;
+    private static final double MIN_BORON = 0.10;
+    /** 一份"玻璃匠的肥皂"的 MnO2（mol），正好抵掉一份沙带的铁；给石英料或多加一份就发紫。 */
+    public static final double SOAP_MOL = 0.5;
+    /** 每 mol MnO2 抵掉的 Fe2O3（mol）：SAND_IRON_MOL ÷ SOAP_MOL。 */
+    public static final double IRON_PER_MANGANESE = SAND_IRON_MOL / SOAP_MOL;
+    /** MnO2 抵完铁还多出这么大的份额（占熔体）就发紫。 */
+    public static final double PURPLE_EXCESS = 0.002;
+    /** 硼硅玻璃配合料里一份硼砂的量：B2O3 : SiO2 = 1.3 : 8，一份石英 5.4 mol。 */
+    public static final double BATCH_BORAX_MOL = 5.4 * 1.3 / 8 / 2;
+
+    /** 一份密陀僧的 PbO：SiO2 6 : PbO 1.5，一份石英 5.4 mol。 */
+    public static final double BATCH_LITHARGE_MOL = 1.35;
+
+    /** 硼硅玻璃配合料：石英 + 硼砂（硼砂自带的钠顶替表里的纯碱）。 */
+    public static Mixture borosilicateBatch() {
+        return sand(true).plus(LimeChemistry.BORAX, BATCH_BORAX_MOL);
+    }
+
+    private static double boron(Mixture m) {
+        return m.amountOf(LimeChemistry.BORON_TRIOXIDE) + 2 * m.amountOf(LimeChemistry.BORAX);
+    }
+
+    private static double manganese(Mixture m) {
+        return m.amountOf(LimeChemistry.PYROLUSITE) + m.amountOf(LimeChemistry.MANGANOUS_OXIDE);
+    }
+
+    /** 透镜的成色：铅玻璃折射率高（docs/013），放大镜看得更细。 */
+    public static boolean flint(Mixture glass) {
+        return type(glass) == GlassType.LEAD;
+    }
 
     public enum GlassType {
         /** 碱太少，石英熔不动。 */
@@ -49,6 +79,8 @@ public final class GlassRules {
         SODA_LIME(1550),
         /** 铅玻璃。 */
         LEAD(1350),
+        /** 硼硅玻璃：SiO2 8 + B2O3 1.3 + Na2CO3 0.5，耐热耐酸。 */
+        BOROSILICATE(1850),
         /** 石灰太多，析晶失透。 */
         DEVITRIFIED(Double.POSITIVE_INFINITY);
 
@@ -77,7 +109,9 @@ public final class GlassRules {
     }
 
     public enum GlassColor {
-        CLEAR, PALE_GREEN, GREEN;
+        CLEAR, PALE_GREEN, GREEN,
+        /** MnO2 加过了头。 */
+        PURPLE;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -157,7 +191,8 @@ public final class GlassRules {
                 || s == TRTRSubstances.CALCIUM_SILICATE || s == LimeChemistry.POTASSIUM_CARBONATE
                 || s == LimeChemistry.SODIUM_CARBONATE || s == LimeChemistry.POTASSIUM_SILICATE
                 || s == LimeChemistry.SODIUM_SILICATE || s.id().equals("litharge")
-                || s == TRTRSubstances.KAOLINITE || s == TRTRSubstances.METAKAOLIN || s == TRTRSubstances.MULLITE;
+                || s == TRTRSubstances.KAOLINITE || s == TRTRSubstances.METAKAOLIN || s == TRTRSubstances.MULLITE
+                || s == LimeChemistry.BORAX || s == LimeChemistry.BORON_TRIOXIDE || s == LimeChemistry.PYROLUSITE || s == LimeChemistry.MANGANOUS_OXIDE;
     }
 
     /** 在窑温下熔制一步：求解到稳态，气体排走。 */
@@ -198,6 +233,9 @@ public final class GlassRules {
         }
         double k = potassium(melt), na = sodium(melt);
         double alkali = (k + na) / si, lime = calcium(melt) / si, pb = lead(melt) / si;
+        if (boron(melt) / si >= MIN_BORON && lime < MIN_LIME && alkali <= MAX_ALKALI) {
+            return GlassType.BOROSILICATE;
+        }
         if (alkali < MIN_ALKALI) {
             return GlassType.UNMELTED;
         }
@@ -220,7 +258,8 @@ public final class GlassRules {
     public static boolean reacted(Mixture melt) {
         return !melt.isEmpty() && !melt.contains(LimeChemistry.POTASSIUM_CARBONATE)
                 && !melt.contains(LimeChemistry.SODIUM_CARBONATE) && !melt.contains(TRTRSubstances.CALCIUM_CARBONATE)
-                && !melt.contains(TRTRSubstances.CALCIUM_HYDROXIDE) && !melt.contains(TRTRSubstances.CALCIUM_OXIDE);
+                && !melt.contains(TRTRSubstances.CALCIUM_HYDROXIDE) && !melt.contains(TRTRSubstances.CALCIUM_OXIDE)
+                && !melt.contains(LimeChemistry.BORAX);
     }
 
     /** 这一秒算不算在澄清：反应走完、种类可用、炉温到了该种玻璃的熔制温度。 */
@@ -236,7 +275,12 @@ public final class GlassRules {
 
     /** 铁决定颜色：Fe2O3 > 0.5% 绿，> 0.1% 淡绿。 */
     public static GlassColor color(Mixture glass) {
-        double iron = ironFraction(glass);
+        double total = glass.totalMoles();
+        double spare = total == 0 ? 0 : manganese(glass) * IRON_PER_MANGANESE / total - ironFraction(glass);
+        if (spare > PURPLE_EXCESS) {
+            return GlassColor.PURPLE;
+        }
+        double iron = Math.max(0, -spare);
         return iron > GREEN_IRON ? GlassColor.GREEN : iron > PALE_IRON ? GlassColor.PALE_GREEN : GlassColor.CLEAR;
     }
 

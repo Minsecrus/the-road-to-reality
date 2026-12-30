@@ -5,6 +5,12 @@
     "trtr:bean",
     "trtr:flax",
     "trtr:hemp",
-    "trtr:gourd_vine"
+    "trtr:gourd_vine",
+    "trtr:rice",
+    "trtr:cotton",
+    "trtr:millet",
+    "trtr:rapeseed",
+    "trtr:sesame",
+    "trtr:sugar_beet"
   ]
 }

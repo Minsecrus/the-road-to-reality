@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:brass_fitting"
+    },
+    {
+      "item": "trtr:glass_tube"
+    }
+  ],
+  "result": {
+    "id": "trtr:water_gauge",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:wooden_plough"
+    },
+    {
+      "item": "trtr:iron_plate"
+    }
+  ],
+  "result": {
+    "id": "trtr:iron_plough",
+    "count": 1
+  }
+}

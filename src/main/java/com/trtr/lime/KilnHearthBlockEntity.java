@@ -23,8 +23,12 @@ import net.minecraft.world.level.block.state.BlockState;
  * 窑膛：自由砌筑窑的核心（docs/013 石灰、耐火材料、釉）。砖砌的竖井或封闭窑室都可以，
  * 内膛越高抽风越强；石灰窑、烧耐火砖和炻器的大窑是同一个东西。
  * 每格内膛 3 个格位、每格位 16 件；石灰岩保温 60 秒成生石灰，其余物品走陶窑的规则（30 秒）。
+ * <p>
+ * 竖窑的连续作业（"一层石灰岩一层木炭装料，底部出灰"）：从窑口扔进去（或漏斗送进来）的石灰岩和木炭一份一份
+ * 码成料柱，每格高 4 份。窑烧到煅烧温度时每 20 秒下行一份：木炭烧掉（给窑膛续一份燃料），石头烧成石灰落到
+ * 窑底，空手或漏斗取走，窑不必停火。一份木炭只烧得透跟在它后面的 4 块石头，再多的夹生，原样出来。
  */
-public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation {
+public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation, com.trtr.fluid.ItemPort.Device {
     public static final int MAX_SLOTS = 27;
     public static final int SLOTS_PER_CELL = 3;
     public static final int SLOT_LIMIT = 16;
@@ -32,6 +36,140 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     private final WareSlots ware = new WareSlots(MAX_SLOTS, SLOT_LIMIT);
     private int ash;
+    /** 料柱，自下而上；每个元素是一件石头或一块木炭。 */
+    private final java.util.List<ItemStack> column = new java.util.ArrayList<>();
+    /** 落到窑底、等着取走的东西。 */
+    private final java.util.List<ItemStack> drawn = new java.util.ArrayList<>();
+    private int drawProgress;
+    private int stonesSinceCharcoal;
+
+    public static final int DRAWN_LIMIT = 64;
+
+    public int columnSize() {
+        return column.size();
+    }
+
+    public int columnCapacity() {
+        MasonryScan current = scan();
+        return current != null && current.valid() ? current.height() * LimeRules.COLUMN_ENTRIES_PER_CELL : 0;
+    }
+
+    public int drawnCount() {
+        return drawn.stream().mapToInt(ItemStack::getCount).sum();
+    }
+
+    private static boolean columnCharge(ItemStack stack) {
+        return LimeModule.stoneOf(stack) != null || stack.is(net.minecraft.world.item.Items.CHARCOAL);
+    }
+
+    /** 往料柱顶上码一件。不是石灰岩、木炭，或者料柱满了，返回 false。 */
+    public boolean chargeColumn(ItemStack one) {
+        if (!columnCharge(one) || column.size() >= columnCapacity()) {
+            return false;
+        }
+        column.add(one.copyWithCount(1));
+        setChanged();
+        return true;
+    }
+
+    private void addDrawn(ItemStack stack) {
+        for (ItemStack present : drawn) {
+            if (ItemStack.isSameItemSameComponents(present, stack) && present.getCount() < present.getMaxStackSize()) {
+                present.grow(1);
+                return;
+            }
+        }
+        drawn.add(stack);
+    }
+
+    /** 料柱下行一份。 */
+    private void draw(double temperature) {
+        ItemStack bottom = column.removeFirst();
+        if (bottom.is(net.minecraft.world.item.Items.CHARCOAL)) {
+            stonesSinceCharcoal = 0;
+            furnace.addFuel(FurnaceFuel.CHARCOAL, params());
+            return;
+        }
+        ItemStack lime = LimeRules.layeredWell(stonesSinceCharcoal) ? result(bottom, temperature) : null;
+        stonesSinceCharcoal++;
+        if (lime != null && level != null) {
+            KilnRecipes.notifyFired(level, worldPosition, bottom, lime);
+        }
+        addDrawn(lime != null ? lime : bottom);
+    }
+
+    /** 扔进窑口的石灰岩和木炭收进料柱。 */
+    private void collectThrown() {
+        MasonryScan current = scan();
+        if (level == null || current == null || !current.valid() || column.size() >= columnCapacity()) {
+            return;
+        }
+        int x0 = Integer.MAX_VALUE, y0 = Integer.MAX_VALUE, z0 = Integer.MAX_VALUE, x1 = Integer.MIN_VALUE, y1 = Integer.MIN_VALUE,
+                z1 = Integer.MIN_VALUE;
+        for (MasonryScan.Pos cell : current.interior()) {
+            x0 = Math.min(x0, cell.x()); y0 = Math.min(y0, cell.y()); z0 = Math.min(z0, cell.z());
+            x1 = Math.max(x1, cell.x()); y1 = Math.max(y1, cell.y()); z1 = Math.max(z1, cell.z());
+        }
+        // 内膛本身，加上窑口上方一格：扔在窑外的东西不收。
+        net.minecraft.world.phys.AABB shaft = new net.minecraft.world.phys.AABB(x0, y0, z0, x1 + 1, y1 + 2, z1 + 1);
+        for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, shaft,
+                net.minecraft.world.entity.item.ItemEntity::isAlive)) {
+            ItemStack stack = entity.getItem();
+            while (!stack.isEmpty() && chargeColumn(stack)) {
+                stack.shrink(1);
+            }
+            if (stack.isEmpty()) {
+                entity.discard();
+            } else {
+                entity.setItem(stack);
+            }
+        }
+    }
+
+    // —— 漏斗（fluid.ItemPort.Device）：顶上进料，底下出灰 ——
+
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        if (!columnCharge(one) || column.size() >= columnCapacity()) {
+            return false;
+        }
+        return simulate || chargeColumn(one);
+    }
+
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        if (drawn.isEmpty() || max <= 0) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack first = drawn.getFirst();
+        ItemStack taken = first.copyWithCount(Math.min(max, first.getCount()));
+        if (!simulate) {
+            first.shrink(taken.getCount());
+            if (first.isEmpty()) drawn.removeFirst();
+            setChanged();
+        }
+        return taken;
+    }
+
+    // —— 盐釉（docs/013 釉）：窑烧到炻器温度时往里投盐 ——
+
+    /** 投一份盐：窑里没上釉的缸坯、陶缸挂上盐釉，放出氯化氢，窑周围的草木枯死。窑不够热返回 false。 */
+    public boolean throwSalt() {
+        if (furnace.temperature() < LimeRules.Glaze.SALT.maturingK()) {
+            return false;
+        }
+        ware.replace(stack -> {
+            if ((stack.is(LimeModule.RAW_CROCK.get()) || stack.is(LimeModule.CROCK.get())) && LimeModule.glazeOf(stack) == null) {
+                ItemStack glazed = stack.copy();
+                glazed.set(LimeModule.GLAZE.get(), LimeRules.Glaze.SALT.key());
+                return glazed;
+            }
+            return null;
+        });
+        LimeModule.saltFumes(level, worldPosition, 1);
+        setChanged();
+        return true;
+    }
 
     public KilnHearthBlockEntity(BlockPos pos, BlockState state) {
         super(LimeModule.KILN_HEARTH_ENTITY.get(), pos, state);
@@ -76,13 +214,30 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     @Override
     public boolean accepts(ItemStack stack) {
-        return LimeModule.stoneOf(stack) != null || KilnRecipes.accepts(stack);
+        return LimeModule.stoneOf(stack) != null || KilnRecipes.accepts(stack) || stack.is(com.trtr.life.LifeModule.SALT.get());
     }
 
     @Override
     protected void process() {
         double temperature = furnace.temperature();
-        ware.step(stack -> result(stack, temperature), KilnHearthBlockEntity::soakSeconds);
+        ware.step(stack -> result(stack, temperature), KilnHearthBlockEntity::soakSeconds,
+                (before, after) -> {
+                    if (level == null) return;
+                    KilnRecipes.notifyFired(level, worldPosition, before, after);
+                    if (before.is(LimeModule.RAW_CROCK.get()) && LimeModule.glazeOf(before) == LimeRules.Glaze.SALT) {
+                        LimeModule.saltFumes(level, worldPosition, before.getCount());
+                    }
+                });
+        collectThrown();
+        if (!column.isEmpty() && furnace.isLit() && drawnCount() < DRAWN_LIMIT
+                && LimeRules.product(LimeRules.limestone(), temperature) != LimeRules.LimeProduct.NONE) {
+            if (++drawProgress >= LimeRules.DRAW_SECONDS) {
+                drawProgress = 0;
+                draw(temperature);
+            }
+        } else {
+            drawProgress = 0;
+        }
         while (furnace.burntCount(FurnaceFuel.FIREWOOD) >= LimeRules.FIREWOOD_PER_ASH) {
             furnace.takeBurnt(FurnaceFuel.FIREWOOD, LimeRules.FIREWOOD_PER_ASH);
             ash++;
@@ -98,6 +253,13 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     @Override
     public boolean useItem(ItemStack stack, Player player, InteractionHand hand) {
+        if (stack.is(com.trtr.life.LifeModule.SALT.get())) {
+            if (!throwSalt()) {
+                return false;
+            }
+            stack.consume(1, player);
+            return true;
+        }
         return insert(stack) > 0;
     }
 
@@ -112,7 +274,9 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     /** 取出一格：先成品，再草木灰，最后是没烧好的。 */
     public ItemStack takeOut() {
         ItemStack taken;
-        if (!ware.any(KilnHearthBlockEntity::finished) && ash > 0) {
+        if (!drawn.isEmpty()) {
+            taken = drawn.removeFirst();
+        } else if (!ware.any(KilnHearthBlockEntity::finished) && ash > 0) {
             taken = new ItemStack(LimeModule.WOOD_ASH.get(), ash);
             ash = 0;
         } else {
@@ -143,12 +307,17 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         if (!structureValid()) {
             return structureStatus();
         }
-        return Component.translatable("message.trtr.hearth_status", fireColorText(), fuelCount(), ware.count(), structureStatus());
+        return Component.translatable("message.trtr.hearth_status", fireColorText(), fuelCount(),
+                ware.count() + column.size() + drawnCount(), structureStatus());
     }
 
     @Override
     protected void spill() {
         ware.removeAll().forEach(this::drop);
+        column.forEach(this::drop);
+        drawn.forEach(this::drop);
+        column.clear();
+        drawn.clear();
     }
 
     @Override
@@ -164,6 +333,10 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         super.saveAdditional(tag, registries);
         ware.save(tag, registries);
         tag.putInt("ash", ash);
+        tag.put("column", saveList(column, registries));
+        tag.put("drawn", saveList(drawn, registries));
+        tag.putInt("draw_progress", drawProgress);
+        tag.putInt("stones_since_charcoal", stonesSinceCharcoal);
     }
 
     @Override
@@ -171,5 +344,25 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         super.loadAdditional(tag, registries);
         ware.load(tag, registries);
         ash = tag.getInt("ash");
+        loadList(column, tag.getList("column", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
+        loadList(drawn, tag.getList("drawn", net.minecraft.nbt.Tag.TAG_COMPOUND), registries);
+        drawProgress = tag.getInt("draw_progress");
+        stonesSinceCharcoal = tag.getInt("stones_since_charcoal");
+    }
+
+    private static net.minecraft.nbt.ListTag saveList(java.util.List<ItemStack> stacks, HolderLookup.Provider registries) {
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (ItemStack stack : stacks) {
+            if (!stack.isEmpty()) list.add(stack.save(registries));
+        }
+        return list;
+    }
+
+    private static void loadList(java.util.List<ItemStack> stacks, net.minecraft.nbt.ListTag list, HolderLookup.Provider registries) {
+        stacks.clear();
+        for (net.minecraft.nbt.Tag element : list) {
+            ItemStack stack = ItemStack.parseOptional(registries, (CompoundTag) element);
+            if (!stack.isEmpty()) stacks.add(stack);
+        }
     }
 }

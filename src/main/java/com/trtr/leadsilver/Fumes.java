@@ -45,6 +45,11 @@ public final class Fumes {
             } else if (entity instanceof KilnBlockEntity kiln) {
                 total += kilnFume(kiln, kind);
             }
+            if (kind == ChronicLoad.Kind.LEAD && entity instanceof com.trtr.block.entity.CrucibleFurnaceBlockEntity furnace
+                    && !vented(level, pos) && furnace.temperature() >= com.trtr.chem.LeadAlloys.LEAD_MELT_K
+                    && furnace.crucible().contents().amountOf(LEAD) > 1) {
+                total += ChronicLoad.LEAD_FUME_PER_SECOND; // 坩埚里的铅水同样冒烟（docs/013 铅中毒：熔铅时）
+            }
         }
         return total;
     }

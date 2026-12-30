@@ -83,6 +83,12 @@ public class JarItem extends Item {
         }
     }
 
+    /** 海、沙滩群系的水是海水。 */
+    public static boolean seaWater(Level level, BlockPos pos) {
+        var biome = level.getBiome(pos);
+        return biome.is(net.minecraft.tags.BiomeTags.IS_OCEAN) || biome.is(net.minecraft.tags.BiomeTags.IS_BEACH);
+    }
+
     public static ItemStack filled() {
         ItemStack jar = new ItemStack(BronzeModule.JAR.get());
         setWater(jar, CAPACITY_MB);
@@ -93,6 +99,9 @@ public class JarItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack jar = player.getItemInHand(hand);
         int water = water(jar);
+        if (jar.has(com.trtr.fluid.FluidModule.FLUID.get())) {
+            return InteractionResultHolder.pass(jar); // 装着盐水或别的溶液：不再灌，也不泼；放下来或倒进容器
+        }
         BlockHitResult hit = getPlayerPOVHitResult(level, player,
                 water < CAPACITY_MB ? ClipContext.Fluid.SOURCE_ONLY : ClipContext.Fluid.NONE);
         if (hit.getType() != HitResult.Type.BLOCK) {
@@ -107,7 +116,12 @@ public class JarItem extends Item {
                 return InteractionResultHolder.success(jar);
             }
             ItemStack full = jar.copyWithCount(1);
-            setWater(full, CAPACITY_MB);
+            if (seaWater(level, pos)) {
+                // 储盐水（docs/012 陶罐）：对着海灌的是海水，成分按 016 的海水表，记在流体模块读的组件里。
+                com.trtr.fluid.FluidItems.setContent(full, com.trtr.process.Brines.seaWater(CAPACITY_MB));
+            } else {
+                setWater(full, CAPACITY_MB);
+            }
             level.playSound(null, player.blockPosition(), SoundEvents.BOTTLE_FILL, SoundSource.PLAYERS, 1.0F, 0.8F);
             return InteractionResultHolder.consume(ItemUtils.createFilledResult(jar, player, full));
         }

@@ -35,8 +35,11 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 砧（docs/013 锻打）：砧面上放一件工件，锤击按 process.Forging 的规则改变它。
  * 石砧每 50 锤有一半概率开裂；铁砧不坏。
+ * <p>
+ * 架在砧上方的水力锻锤（{@link com.trtr.power.HammerTarget}）只干力气活：把焊合温度的铁坯锤实、切条，
+ * 把码好的一摞锻合，一锤挤渣 45%。成形仍然是手艺，锻锤不碰；工件凉出焊合温度它就空转，不占功率。
  */
-public class ForgeAnvilBlockEntity extends BlockEntity {
+public class ForgeAnvilBlockEntity extends BlockEntity implements com.trtr.power.HammerTarget {
     private ItemStack piece = ItemStack.EMPTY;
     private int strikes;
 
@@ -132,13 +135,15 @@ public class ForgeAnvilBlockEntity extends BlockEntity {
             return new Blow("anvil_empty", false);
         }
         Blow blow;
+        ForgeHeat.Zone zoneBefore = ForgeHeat.Zone.COLD;
         if (piece.isEmpty()) {
             blow = new Blow("anvil_empty", false);
         } else if (piece.getCount() != 1) {
             blow = new Blow("one_at_a_time", false);
         } else {
             ForgeHeat.Zone zone = Workpieces.zone(piece, now());
-            blow = strike == Strike.FINISH ? finish(zone) : hit(zone, strike, level.getRandom());
+            zoneBefore = zone;
+            blow = strike == Strike.FINISH ? finish(zone) : hit(zone, strike, level.getRandom(), Forging.EXPEL_PER_STRIKE);
             if (blow.key().equals("folded") && folds(piece) >= ForgeComponents.MAX_FOLDS
                     && Workpieces.family(piece) == com.trtr.chem.IronProperties.Family.STEEL
                     && player instanceof net.minecraft.server.level.ServerPlayer smith) {
@@ -155,16 +160,67 @@ public class ForgeAnvilBlockEntity extends BlockEntity {
         hammer.hurtAndBreak(stoneHammer ? Forging.STONE_HAMMER_WEAR : 1, player, LivingEntity.getSlotForHand(hand));
         level.playSound(null, worldPosition, isStone() ? SoundEvents.STONE_BREAK : SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS,
                 0.5F, 1.4F);
-        strikes++;
-        if (isStone() && Forging.stoneAnvilCracks(strikes, level.getRandom().nextDouble())) {
+        sparks(zoneBefore);
+        if (wearAnvil(level.getRandom().nextDouble())) {
             player.displayClientMessage(Component.translatable("message.trtr.forge.anvil_cracked"), true);
-            level.destroyBlock(worldPosition, false);
             return new Blow("anvil_cracked", true);
         }
         changed();
         player.displayClientMessage(piece.isEmpty() ? message
                 : Component.translatable("message.trtr.forge.struck", message, describe()), true);
         return blow;
+    }
+
+    /** 砧挨了一锤：石砧每满 50 锤掷一次（roll < 0.5 开裂，砧碎，工件掉在原地）。返回砧是否碎了。 */
+    public boolean wearAnvil(double roll) {
+        strikes++;
+        if (isStone() && Forging.stoneAnvilCracks(strikes, roll) && level != null) {
+            level.destroyBlock(worldPosition, false);
+            return true;
+        }
+        return false;
+    }
+
+    /** 焊合温度下一锤溅出火星，过烧的更多（docs/013 工件温度表）。只是粒子。 */
+    private void sparks(ForgeHeat.Zone zone) {
+        if (level instanceof net.minecraft.server.level.ServerLevel server
+                && (zone == ForgeHeat.Zone.WELD || zone == ForgeHeat.Zone.BURNING)) {
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.LAVA, worldPosition.getX() + 0.5,
+                    worldPosition.getY() + 1.05, worldPosition.getZ() + 0.5, zone == ForgeHeat.Zone.BURNING ? 8 : 3,
+                    0.15, 0.05, 0.15, 0.0);
+        }
+    }
+
+    // —— 水力锻锤（power.HammerTarget）——
+
+    /** 锻锤有没有活干：单件的铁坯，或码好还没锻合的一摞，而且在焊合温度。 */
+    @Override
+    public boolean wantsBlows() {
+        if (level == null || piece.isEmpty() || piece.getCount() != 1) {
+            return false;
+        }
+        boolean heavyWork = Workpieces.isBloom(piece) || (Workpieces.isBar(piece) && Workpieces.stock(piece).loose());
+        return heavyWork && Workpieces.zone(piece, now()) == ForgeHeat.Zone.WELD;
+    }
+
+    /** 锻锤落一锤：与手锤同一套规则，挤渣的比例按力度取（两倍于手锤时 45%）。 */
+    @Override
+    public void strike(double force) {
+        if (!wantsBlows()) {
+            return;
+        }
+        lastPowerBlow = hit(ForgeHeat.Zone.WELD, Strike.DRAW, level.getRandom(), Forging.expelFraction(force));
+        sparks(ForgeHeat.Zone.WELD);
+        if (!wearAnvil(level.getRandom().nextDouble())) {
+            changed();
+        }
+    }
+
+    private Blow lastPowerBlow;
+
+    /** 锻锤上一锤的结果（测试、状态提示用）；还没落过锤是 null。 */
+    public Blow lastPowerBlow() {
+        return lastPowerBlow;
     }
 
     /** 砧上工件的现状：状态、渣量、火色。 */
@@ -175,7 +231,7 @@ public class ForgeAnvilBlockEntity extends BlockEntity {
                 Component.translatable("fire.trtr." + Heat.FireColor.of(Workpieces.temperature(piece, now())).key()));
     }
 
-    private Blow hit(ForgeHeat.Zone zone, Strike strike, RandomSource random) {
+    private Blow hit(ForgeHeat.Zone zone, Strike strike, RandomSource random, double expel) {
         boolean hot = zone == ForgeHeat.Zone.FORGE || zone == ForgeHeat.Zone.WELD;
         Stock stock = Workpieces.stock(piece);
         if (Workpieces.isBar(piece) && stock.loose()) {
@@ -187,7 +243,7 @@ public class ForgeAnvilBlockEntity extends BlockEntity {
                 return new Blow("pile_needs_weld_heat", false);
             }
             Workpieces.setStock(piece, new Stock(stock.bars(), false));
-            Workpieces.setSlag(piece, Workpieces.slag(piece) * (1 - Forging.EXPEL_PER_STRIKE));
+            Workpieces.setSlag(piece, Workpieces.slag(piece) * (1 - expel));
             return new Blow("welded", true);
         }
         if (hot && random.nextDouble() < Workpieces.hotShortness(piece)) {
@@ -197,7 +253,7 @@ public class ForgeAnvilBlockEntity extends BlockEntity {
         boolean shapeable = Workpieces.isStock(piece);
         double slag = Workpieces.slag(piece);
         Outcome outcome = Forging.strike(zone, shapeable ? Workpieces.state(piece) : State.ZERO, slag,
-                Compositions.workHardening(piece), strike);
+                Compositions.workHardening(piece), strike, expel);
         switch (outcome.effect()) {
             case CRACKED:
                 piece = Workpieces.scrap(piece);

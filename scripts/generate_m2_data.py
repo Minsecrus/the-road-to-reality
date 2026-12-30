@@ -245,6 +245,7 @@ t = {
  'tooltip.trtr.slag': ('里面还裹着金属，可以回炉', 'Still holds metal; it can be smelted again'),
  'tooltip.trtr.crude_copper': ('杂质偏多，回炉吹炼可以提纯', 'Impure; remelt and blow air over it to refine'),
  'tooltip.trtr.tool_head': ('配上绳和木棍组装；可先用石锤冷锻', 'Assemble with cord and a stick; cold-work with a hammer first if you like'),
+ 'tooltip.trtr.copper.ruddy': ('暗红，不够亮', 'Dull red, not bright'),
  'tooltip.trtr.copper.bright': ('色泽红亮', 'Bright red'), 'tooltip.trtr.copper.dull': ('略显灰暗', 'Slightly dull'),
  'tooltip.trtr.copper.brittle': ('含铁偏高，质脆', 'Iron-rich and brittle'),
  'tooltip.trtr.copper.sulfur': ('断口发黑，有气孔', 'Dark, porous fracture'),

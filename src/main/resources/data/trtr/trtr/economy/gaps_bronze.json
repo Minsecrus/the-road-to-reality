@@ -1,0 +1,22 @@
+{
+  "values": {
+    "trtr:wood_tar": {
+      "0": 0.8
+    }
+  },
+  "routes": [
+    {
+      "id": "bell_mold",
+      "output": "trtr:bell_mold",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_bell_mold": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 3
+    }
+  ]
+}

@@ -151,7 +151,9 @@ public class RetortBlockEntity extends FurnaceBlockEntity implements FurnaceStat
         if (charge.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        ItemStack residue = Compositions.with(TRTRItems.SLAG.get(), charge);
+        // 蒸完汞齐，罐里剩的是金银：按金属出（银扣），不是渣。
+        boolean noble = com.trtr.process.Cupellation.noble(charge) >= 0.9 * charge.totalMoles();
+        ItemStack residue = Compositions.with(noble ? LeadSilverModule.SILVER_BUTTON.get() : TRTRItems.SLAG.get(), charge);
         charge = Mixture.empty(Heat.AMBIENT_K);
         setChanged();
         return residue;

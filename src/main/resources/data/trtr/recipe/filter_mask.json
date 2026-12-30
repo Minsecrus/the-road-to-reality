@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:cloth_mask"
+    },
+    {
+      "item": "trtr:charcoal_powder"
+    },
+    {
+      "item": "trtr:agricultural_lime"
+    }
+  ],
+  "result": {
+    "id": "trtr:filter_mask",
+    "count": 1
+  }
+}

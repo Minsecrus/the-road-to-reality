@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:flax_fiber"
+    }
+  ],
+  "result": {
+    "id": "trtr:rope",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:glass_lens"
+    },
+    {
+      "item": "trtr:glass_lens"
+    },
+    {
+      "item": "minecraft:leather"
+    }
+  ],
+  "result": {
+    "id": "trtr:goggles",
+    "count": 1
+  }
+}

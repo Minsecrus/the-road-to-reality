@@ -99,11 +99,19 @@ public class CupellationHearthBlockEntity extends FurnaceBlockEntity implements 
 
     @Override
     public boolean accepts(ItemStack stack) {
-        return stack.is(LeadSilverModule.CUPEL.get()) || cupellable(stack);
+        return stack.is(LeadSilverModule.CUPEL.get()) || cupellable(stack)
+                || stack.getItem() instanceof net.minecraft.world.item.ShovelItem;
     }
 
     @Override
     public boolean useItem(ItemStack stack, Player player, InteractionHand hand) {
+        if (stack.getItem() instanceof net.minecraft.world.item.ShovelItem) {
+            int portions = rake();
+            if (portions > 0) {
+                KnappingMenu.give(player, new ItemStack(LeadSilverModule.LITHARGE_ITEM.get(), portions));
+            }
+            return portions > 0;
+        }
         if (stack.is(LeadSilverModule.CUPEL.get())) {
             if (hasCupel()) return false;
             cupel = Compositions.of(stack);
@@ -124,6 +132,19 @@ public class CupellationHearthBlockEntity extends FurnaceBlockEntity implements 
     private ItemStack cupelItem() {
         return absorbed > 1e-9 ? Compositions.with(LeadSilverModule.SPENT_CUPEL.get(), Cupellation.spentCupel(cupel, absorbed))
                 : new ItemStack(LeadSilverModule.CUPEL.get());
+    }
+
+    /**
+     * 用锹耙灰皿边上的密陀僧（docs/013 灰吹法：密陀僧是灰吹炉的主产物）：灰皿里吸着的 PbO 每够 1.35 mol 耙出一份，
+     * 灰皿腾出地方接着吸。返回耙出的份数。
+     */
+    public int rake() {
+        int portions = (int) Math.floor(absorbed / LeadSilverModule.LITHARGE_MOL + 1e-9);
+        if (portions > 0) {
+            absorbed -= portions * LeadSilverModule.LITHARGE_MOL;
+            setChanged();
+        }
+        return portions;
     }
 
     /** 取下皿上的东西：吹完了是银扣，没吹完是剩下的粗铅；灰皿一并取下。 */

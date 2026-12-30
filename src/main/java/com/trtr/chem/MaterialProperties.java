@@ -12,6 +12,7 @@ public final class MaterialProperties {
     public static final double COPPER_FAMILY_HARDNESS = 4.0;
     public static final double COPPER_MELT_K = 1358;
     public static final double INGOT_GRADE_PERCENT = 98.0;
+    public static final double BRIGHT_PERCENT = 99.5;
 
     /** 某元素占混合物全部原子的百分数。 */
     public static double atomPercent(Mixture mixture, Element element) {
@@ -80,7 +81,8 @@ public final class MaterialProperties {
         if (iron >= 1.0) {
             return "dull";
         }
-        return "bright";
+        // 色泽红亮要铜 ≥ 99.5%（docs/017）；差一点的（含锡、砷、锌的由 CopperAlloy 先认）只是"暗红"。
+        return atomPercent(metal, Element.CU) >= BRIGHT_PERCENT - 1e-9 ? "bright" : "ruddy";
     }
 
     private MaterialProperties() {}

@@ -489,6 +489,9 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
             state = Component.translatable("message.trtr.bloomery.state.door_open");
         } else if (shaft.layerCount() == 0 && shaft.hasBloom()) {
             state = Component.translatable("message.trtr.bloomery.state.done");
+        } else if (furnace.isLit() && !shaft.isPreheated()) {
+            state = Component.translatable("message.trtr.bloomery.state.preheating", shaft.preheatedSeconds(),
+                    BloomeryRules.PREHEAT_SECONDS);
         } else if (shaft.activeBellows() > 0) {
             state = Component.translatable("message.trtr.bloomery.state.blast", shaft.activeBellows());
         } else {
@@ -524,6 +527,7 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
         data.putDouble("iron_taken", shaft.ironTaken());
         data.putDouble("cast_tapped", shaft.castIronTapped());
         data.putInt("descents", shaft.descents());
+        data.putInt("preheated", shaft.preheatedSeconds());
         CompoundTag blast = new CompoundTag();
         shaft.blastTimers().forEach((tuyere, seconds) -> blast.putInt(Long.toString(tuyere), seconds));
         data.put("blast", blast);
@@ -554,6 +558,8 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
         shaft.restore(layers, MixtureNbt.read(data.getCompound("bloom")), MixtureNbt.read(data.getCompound("melt")),
                 MixtureNbt.read(data.getCompound("slag")), data.getInt("progress"), data.getDouble("iron_charged"),
                 data.getDouble("iron_taken"), data.getDouble("cast_tapped"), data.getInt("descents"), blast);
+        // Saves from before the pre-heat rule: a furnace that was running counts as hot.
+        shaft.setPreheatedSeconds(data.contains("preheated") ? data.getInt("preheated") : BloomeryRules.PREHEAT_SECONDS);
     }
 
     /** 铁坯的含碳量（质量百分数），供提示用。 */

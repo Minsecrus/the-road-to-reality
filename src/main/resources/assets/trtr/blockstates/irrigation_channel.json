@@ -1,0 +1,52 @@
+{
+  "variants": {
+    "reach=0": {
+      "model": "trtr:block/irrigation_channel"
+    },
+    "reach=1": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=2": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=3": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=4": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=5": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=6": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=7": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=8": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=9": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=10": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=11": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=12": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=13": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=14": {
+      "model": "trtr:block/irrigation_channel_wet"
+    },
+    "reach=15": {
+      "model": "trtr:block/irrigation_channel_wet"
+    }
+  }
+}

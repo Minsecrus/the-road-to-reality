@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:irrigation_channel"
+    },
+    {
+      "item": "trtr:tabby"
+    }
+  ],
+  "result": {
+    "id": "trtr:lined_irrigation_channel",
+    "count": 1
+  }
+}

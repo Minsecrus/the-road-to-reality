@@ -75,6 +75,7 @@ t = {
  'item.trtr.pig_iron': ('生铁块', 'Pig Iron'),
  'item.trtr.lime_flux': ('熔剂石灰', 'Lime Flux'),
  'message.trtr.bloomery.status': ('火色：%s · 料层 %s/%s · 渣面 %s%% · %s', 'Fire: %s · Burden %s/%s · Slag %s%% · %s'),
+ 'message.trtr.bloomery.state.preheating': ('炉子还没热透（%s/%s 秒）：这时鼓风，头几层料会结瘤', 'not hot through yet (%s/%s s): blast now and the first layers freeze'),
  'message.trtr.bloomery.state.choked': ('渣淹了风口，快放渣', 'slag has reached the tuyere: tap it'),
  'message.trtr.bloomery.state.door_open': ('炉门开着，鼓风无效', 'the door is open: no blast'),
  'message.trtr.bloomery.state.blast': ('%s 只风箱在鼓风', '%s bellows blowing'),

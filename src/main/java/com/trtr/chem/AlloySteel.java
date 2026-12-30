@@ -154,9 +154,10 @@ public final class AlloySteel {
         return BASE_SPEED * (1 + 0.1 * (hardness - REFERENCE_HARDNESS));
     }
 
-    /** 液相线（017 熔点与液相线）：1811 K，C 每 1% −90 K，至 4.3% 共晶 1420 K。 */
+    /** 液相线（017 熔点与液相线）：1811 K，C 每 1% −90 K，至 4.3% 共晶 1420 K；P 每 1% −30 K。 */
     public static double liquidusK(Mixture steel) {
-        return Math.max(1420, 1811 - 90 * Math.min(4.3, IronProperties.carbonPercent(steel)));
+        return Math.max(1420, 1811 - 90 * Math.min(4.3, IronProperties.carbonPercent(steel)))
+                - 30 * metalAtomPercent(steel, Element.P);
     }
 
     private AlloySteel() {}

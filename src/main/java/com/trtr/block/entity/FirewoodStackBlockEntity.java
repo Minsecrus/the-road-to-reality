@@ -31,6 +31,18 @@ public class FirewoodStackBlockEntity extends BlockEntity {
         return CharcoalHeap.charcoalPieces(CharcoalHeap.finish(heap));
     }
 
+    private boolean jar;
+
+    /** 柴堆边上埋着接焦油的陶罐。 */
+    public boolean hasJar() {
+        return jar;
+    }
+
+    public void setJar(boolean jar) {
+        this.jar = jar;
+        setChanged();
+    }
+
     public int steps() {
         return steps;
     }
@@ -40,6 +52,7 @@ public class FirewoodStackBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.put("heap", MixtureNbt.write(heap));
         tag.putInt("steps", steps);
+        tag.putBoolean("jar", jar);
     }
 
     @Override
@@ -49,5 +62,6 @@ public class FirewoodStackBlockEntity extends BlockEntity {
             heap = MixtureNbt.read(tag.getCompound("heap"));
         }
         steps = tag.getInt("steps");
+        jar = tag.getBoolean("jar");
     }
 }

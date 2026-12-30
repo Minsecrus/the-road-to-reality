@@ -149,7 +149,9 @@ public final class TRTRItems {
         AXE(30, 1.0, COPPER_AXE),
         SHOVEL(10, 1.0, COPPER_SHOVEL),
         HOE(20, 0.8, COPPER_HOE),
-        KNIFE(10, 0.8, COPPER_KNIFE);
+        KNIFE(10, 0.8, COPPER_KNIFE),
+        /** 失蜡法的钟范（docs/012 青铜、020 失蜡法）：蜡模裹泥烧成，只浇一次；压范压不出来。 */
+        BELL(40, 1.0, null, 1);
 
         public static final int MOLD_USES = 8;
 
@@ -161,12 +163,16 @@ public final class TRTRItems {
         private final DeferredItem<Item> head;
 
         CastShape(double metalMol, double toolFactor, Supplier<? extends Item> tool) {
+            this(metalMol, toolFactor, tool, 8);
+        }
+
+        CastShape(double metalMol, double toolFactor, Supplier<? extends Item> tool, int uses) {
             this.metalMol = metalMol;
             this.toolFactor = toolFactor;
             this.tool = tool;
             String name = name().toLowerCase(java.util.Locale.ROOT);
             this.rawMold = ITEMS.registerItem("raw_" + name + "_mold", Item::new, new Item.Properties().stacksTo(16));
-            this.mold = ITEMS.registerItem(name + "_mold", Item::new, new Item.Properties().durability(MOLD_USES));
+            this.mold = ITEMS.registerItem(name + "_mold", Item::new, new Item.Properties().durability(uses));
             this.head = tool == null ? null
                     : ITEMS.registerItem("copper_" + name + "_head", Item::new, new Item.Properties().stacksTo(1));
         }

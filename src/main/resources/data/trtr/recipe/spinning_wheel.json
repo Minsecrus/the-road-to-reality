@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SK",
+    "PP"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:spindle"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:spinning_wheel",
+    "count": 1
+  }
+}

@@ -90,16 +90,36 @@ final class WareSlots {
 
     /** 一秒：result 给出此刻会变成什么（null 表示不变），连续满 seconds 秒后转变。 */
     void step(Function<ItemStack, ItemStack> result, ToIntFunction<ItemStack> seconds) {
+        step(result, seconds, null);
+    }
+
+    /** 同上；fired 在一格物品转变的那一刻收到（转变前, 转变后）。 */
+    void step(Function<ItemStack, ItemStack> result, ToIntFunction<ItemStack> seconds,
+            java.util.function.BiConsumer<ItemStack, ItemStack> fired) {
         for (int slot = 0; slot < items.size(); slot++) {
             ItemStack stack = items.get(slot);
             ItemStack next = stack.isEmpty() ? null : result.apply(stack);
             if (next == null) {
                 soak[slot] = 0;
             } else if (++soak[slot] >= seconds.applyAsInt(stack)) {
+                if (fired != null) fired.accept(stack, next);
                 items.set(slot, next);
                 soak[slot] = 0;
             }
         }
+    }
+
+    /** 把每一格换成 change 给出的物品（null 表示不动）；返回动了几格。计时不清零。 */
+    int replace(Function<ItemStack, ItemStack> change) {
+        int changed = 0;
+        for (int slot = 0; slot < items.size(); slot++) {
+            ItemStack next = items.get(slot).isEmpty() ? null : change.apply(items.get(slot));
+            if (next != null) {
+                items.set(slot, next);
+                changed++;
+            }
+        }
+        return changed;
     }
 
     /** 清空并返回全部物品。 */

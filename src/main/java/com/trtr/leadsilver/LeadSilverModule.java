@@ -70,6 +70,15 @@ public final class LeadSilverModule {
     public static final DeferredItem<Item> ZINC_INGOT = item("zinc_ingot");
     public static final DeferredItem<Item> BRASS_INGOT = item("brass_ingot");
     public static final DeferredItem<Item> BONE_ASH = item("bone_ash");
+    /** 密陀僧：一份 1.35 mol PbO（一份铅玻璃料的量）。灰吹炉边上耙出来的，铅釉、铅玻璃的铅源；加炭回炉还原成铅。 */
+    public static final DeferredItem<Item> LITHARGE_ITEM = item("litharge");
+    public static final double LITHARGE_MOL = 1.35;
+    /** 汞齐：汞裹着矿里的金银。进蒸馏罐把汞蒸回去，剩下金银。成分随矿。 */
+    public static final DeferredItem<Item> AMALGAM = item("amalgam");
+    /** 黄铜件（阀芯、轴瓦、管接头）：一锭黄铜出两件，别的模块的阀门、仪表配方用它。 */
+    public static final DeferredItem<Item> BRASS_FITTING = item("brass_fitting");
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AmalgamationRecipe>> AMALGAMATION =
+            TRTRRecipes.SERIALIZERS.register("amalgamation", () -> new SimpleCraftingRecipeSerializer<>(AmalgamationRecipe::new));
     public static final DeferredItem<Item> CUPEL = TRTRItems.ITEMS.registerItem("cupel", Item::new,
             new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> SPENT_CUPEL = TRTRItems.ITEMS.registerItem("spent_cupel", Item::new,
@@ -146,7 +155,8 @@ public final class LeadSilverModule {
     private static boolean chargeable(ItemStack stack) {
         if (stack.is(LEAD_INGOT.get()) || stack.is(CRUDE_LEAD.get()) || stack.is(SOLDER.get())
                 || stack.is(LIQUATION_CAKE.get()) || stack.is(SILVER_BUTTON.get()) || stack.is(SILVER_INGOT.get())
-                || stack.is(ZINC_INGOT.get()) || stack.is(BRASS_INGOT.get()) || stack.is(SPENT_CUPEL.get())) {
+                || stack.is(ZINC_INGOT.get()) || stack.is(BRASS_INGOT.get()) || stack.is(SPENT_CUPEL.get())
+                || stack.is(LITHARGE_ITEM.get()) || stack.is(BRASS_FITTING.get())) {
             return true;
         }
         if (stack.is(GeologyModule.ORE_CHUNK.get())) {
@@ -179,6 +189,8 @@ public final class LeadSilverModule {
         if (stack.is(ZINC_INGOT.get())) return of(ZINC, Compositions.INGOT_MOL);
         if (stack.is(BRASS_INGOT.get())) return defaultBrass();
         if (stack.is(BONE_ASH.get())) return boneAsh(1);
+        if (stack.is(LITHARGE_ITEM.get())) return of(LITHARGE, LITHARGE_MOL);
+        if (stack.is(BRASS_FITTING.get())) return defaultBrass().scaled(0.5);
         if (stack.is(CUPEL.get())) return boneAsh(BONE_ASH_PER_CUPEL);
         if (stack.is(MERCURY_FLASK.get())) return of(MERCURY, MERCURY_FLASK_MOL);
         if (stack.is(SULFUR.get())) return of(SULFUR_SUBSTANCE, SULFUR_MOL);

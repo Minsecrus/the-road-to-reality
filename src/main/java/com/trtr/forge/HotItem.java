@@ -24,7 +24,8 @@ public class HotItem extends Item {
         double temperature = Workpieces.temperature(stack, level.getGameTime());
         if (!Workpieces.tooHotToTouch(temperature)) {
             stack.remove(ForgeComponents.TEMPERATURE.get());
-        } else if (entity instanceof Player player && !player.hasInfiniteMaterials()) {
+        } else if (entity instanceof Player player && !player.hasInfiniteMaterials()
+                && !com.trtr.life.Protection.canHandle(player, temperature)) {
             player.hurt(level.damageSources().hotFloor(), 1.0F);
             player.displayClientMessage(Component.translatable("message.trtr.forge.burnt_hands"), true);
         }

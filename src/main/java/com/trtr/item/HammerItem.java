@@ -27,7 +27,8 @@ public class HammerItem extends Item {
     }
 
     public static boolean isOreChunk(ItemStack stack) {
-        return stack.is(TRTRItems.MALACHITE_CHUNK.get()) || stack.is(Items.RAW_COPPER);
+        return stack.is(TRTRItems.MALACHITE_CHUNK.get()) || stack.is(Items.RAW_COPPER)
+                || stack.is(com.trtr.bronze.BronzeModule.TENNANTITE_CHUNK.get());
     }
 
     @Override
