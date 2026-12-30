@@ -228,6 +228,41 @@ final class NewRigs {
             rig.supply("minecraft:minecart", 2);
             rig.supply("minecraft:lever", 1);
         });
+        add(Hall.MINEWORKS, "cableway", 14, 7, rig -> {
+            // Coal goes down from the chest on the high tower to the chest under the low one, over whatever lies between.
+            rig.wheel(2, 2, 1, 1);
+            for (int z = 2; z <= 4; z++) rig.set(2, 2, z, "wooden_shaft[axis=z]");
+            rig.set(2, 0, 5, "minecraft:chest");
+            rig.set(2, 1, 5, "minecraft:hopper");
+            rig.set(2, 2, 5, "cableway_tower");
+            for (int y = 0; y < 4; y++) rig.set(12, y, 5, "minecraft:stone_bricks");
+            rig.set(12, 4, 5, "cableway_tower");
+            rig.set(12, 5, 5, "minecraft:hopper");
+            rig.set(12, 6, 5, "minecraft:chest");
+            stock(rig, 12, 6, 5, rig.stack("coke", 64), 27);
+            ItemStack rope = rig.use(2, 2, 5, rig.stack("wire_rope", 1), UP);
+            rig.use(12, 4, 5, rope, UP);
+            rig.supply("coke", 64);
+        });
+        add(Hall.SETTLER, "barge", 15, 6, rig -> {
+            // A channel two blocks wide between towpaths; the barge lies laden at its mooring post.
+            for (int z : new int[] {1, 4}) rig.fill(0, 0, z, 14, 0, z, Blocks.STONE_BRICKS.defaultBlockState());
+            for (int x : new int[] {0, 14}) rig.fill(x, 0, 2, x, 0, 3, Blocks.STONE_BRICKS.defaultBlockState());
+            for (int x = 1; x <= 13; x++) {
+                for (int z = 2; z <= 3; z++) rig.water(x, 0, z);
+            }
+            rig.set(3, 1, 4, "mooring_post");
+            com.trtr.barge.BargeEntity barge = com.trtr.barge.BargeModule.BARGE.get().create(rig.stage.level);
+            if (barge != null) {
+                BlockPos at = rig.p(4, 0, 3);
+                barge.moveTo(at.getX(), at.getY() + 0.4, at.getZ(), -90, 0);
+                barge.cargo().addItem(rig.stack("coke", 64));
+                rig.stage.level.addFreshEntity(barge);
+                barge.setLeashedTo(net.minecraft.world.entity.decoration.LeashFenceKnotEntity.getOrCreateKnot(rig.stage.level, rig.p(3, 1, 4)), true);
+            }
+            rig.supply("minecraft:lead", 2);
+            rig.supply("barge", 1);
+        });
 
         add(Hall.MINEWORKS, "haulage", 14, 7, rig -> {
             // A line with a live activator rail at each end: the locomotive shuttles two loaded carts between them. In front, a cart and its cow.

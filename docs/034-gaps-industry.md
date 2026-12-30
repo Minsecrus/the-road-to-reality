@@ -81,7 +81,8 @@
 | 带式输送机（018 负载表里唯一没有的负载） | ●✅ | `ironworks.ConveyorBlockEntity`：同向连成线（≤64），每 16 格 100 W、每秒 1 件 |
 | 固体物流：溜槽、手推车、木轨矿车、提升机、漏斗、钢轨 | ✅ | mineworks `ore_chute`、`wheelbarrow`、`wooden_rail`、power `WinchBlockEntity`、ironworks `steel_rail`→原版铁轨 |
 | 背篓、牛车、机车 | ✅ | 见 018“运输的实现状态” |
-| 驳船运河、索道 | ❌ | 最后十二项里正在做 |
+| 索道 | ✅ | `ropeway` 包，`WaterwayGameTests.cablewayCarriesALoadAcross`（018 状态） |
+| 驳船运河 | ✅ | `barge` 包，`WaterwayGameTests.bargeIsTowedAndDriftsWithItsCargo`（018 状态） |
 | 堆场（散料堆、淋雨受损、自燃） | ✅ | `stockpile.PileBlock` / `PileBlockEntity`，规则见 018“堆场”（最后十二项，`StockpileGameTests`） |
 | 传感器：液位浮子、比重计、压力开关 | ✅ | `SensorBlock`（fluid） |
 | 测温塞 | ●✅ | `fluid.ThermoPlugBlock`：贴在炉上，过设定档（600…1800 K）输出红石 15 |

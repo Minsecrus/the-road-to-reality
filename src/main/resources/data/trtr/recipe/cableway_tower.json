@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BPB",
+    "BLB"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:i_beam"
+    },
+    "P": {
+      "item": "trtr:pulley"
+    },
+    "L": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:cableway_tower",
+    "count": 1
+  }
+}
