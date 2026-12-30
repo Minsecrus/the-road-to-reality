@@ -183,7 +183,7 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity {
 |---|---|
 | 散热系数按表面积 × 壁材导热 | 现在只区分单双层壁和开口数；`MasonryScan` 已经给出 `surfaceArea`、`volume`，要细化时改 `FurnaceParams.masonry` 一处 |
 | 气氛按 O₂ : C 计算 | 现在是三档；燃料层的碳量（`FurnaceFuel.carbonMol`）已备好 |
-| 热风、蓄热室 | `FurnaceFuel.ceilingK` 是冷风极限，热风加成未做 |
+| 热风、蓄热室 | 高炉的热风炉做了（炼铁模块自己算，`HotBlastStoveBlockEntity`）；通用炉窑的 `FurnaceFuel.ceilingK` 仍是冷风极限 |
 | 结构强度（017 的"多方块高度上限"） | 未做，只有 11 × 11 × 16 的统一上限 |
-| 核心上方悬浮显示失败原因 | 现在是右键时在动作栏提示 |
+| 核心上方悬浮显示失败原因 | 后来做了：知识模块的 `CoreStatus`，看向核心时显示结构和炉况；右键的提示照旧 |
 | 陶窑、坩埚炉迁到模型上 | 只证明了等价，没有改这两个方块实体 |

@@ -101,6 +101,9 @@ public final class BronzeModule {
 | 一桶清水、一桶奶 | 原版铁桶在这里做不出来。代码里用 `fluid.WaterPails.full / empty / emptied / filled` 和 `life.MilkPails.isMilk`，不要直接比 `Items.WATER_BUCKET`；配方里用 `trtr_gen.WATER_PAIL`、`MILK_PAIL` |
 | 电弧炉反应表里加反应 | `ElectricReactions.registerArcReaction`（gaps-industry 追加；latechem 的重晶石还原用） |
 | 管式炉料舟通别的气也能做的反应（Brin 法通氧） | `TubeFurnaceBlockEntity.registerGasReaction`（gaps-industry 追加） |
+| 问"这里冷不冷、是不是冬天、风大不大"；换掉气候实现（季节模组） | `compat.api.Climate.isFreezing / isWinter / windFactor`、`Climate.set(Service)` |
+| 玩家穿着什么、是否穿着某类防护；在玩家地图上记一个地点 | `ProtectiveSlots.worn / wearing`（标签 `trtr:protective/*`）；`Sites.mark(player, pos, kind[, label])` |
+| 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

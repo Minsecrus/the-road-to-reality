@@ -109,7 +109,7 @@
 | 025 扫描器、炉窑模型、方块实体基类 | ✅ | `MasonryScannerTest`、`FurnaceModelTest`、`LimeGameTests` |
 | 026 网络框架、机械结算、电气结算 | ✅ | `NetworkGraphTest`、`PowerSettlementTest`、`ElectricSettlementTest` |
 | 027 溶液、耐蚀、容器、管道、气体、传感器 | ✅ | `SolutionsTest`、`FluidGameTests`、`PipingGameTests` |
-| 027 末尾"没做的"（砌筑铅槽、酸坛方块、管道耐压、风向、液位渲染等） | ❌ | 维持；与本轮的缺口无交集，各有记录 |
+| 027 末尾"没做的"（砌筑铅槽、酸坛方块、管道耐压、风向、液位渲染等） | 🔶 | 后来做了管道耐压和爆管、湿氯蚀铁气管、露天气体随风、手里的热溶液会凉；其余在 027 末尾逐条写了原因 |
 
 ## docs/028～030 集成
 
