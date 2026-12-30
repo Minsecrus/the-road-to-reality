@@ -87,7 +87,13 @@ public class LastGapsGameTests {
         roof(helper);
         mirrors(helper);
         sintering(helper);
-        helper.succeed();
+        // the sky light under a new roof settles off the main thread: give it a moment
+        BlockPos second = new BlockPos(7, 2, 6);
+        helper.setBlock(second.above(), Blocks.STONE);
+        helper.runAfterDelay(20, () -> {
+            sunlight(helper, second);
+            helper.succeed();
+        });
     }
 
     private static void ironAndSteel(GameTestHelper helper, FakePlayer player) {
@@ -188,15 +194,17 @@ public class LastGapsGameTests {
         helper.assertTrue(Math.abs(FluidItems.content(left).solutes().amountOf(ElectricSubstances.SILVER_NITRATE) - silver + 0.1) < 1e-3,
                 "The jar comes back with a tenth of a mol of silver less");
 
-        // the light goes from mirror to mirror, and a wall stops it
+    }
+
+    /** The light goes from mirror to mirror, and a wall stops it. */
+    private static void sunlight(GameTestHelper helper, BlockPos second) {
         BlockState lit = MineGearModule.SUN_MIRROR.get().defaultBlockState().setValue(SunMirrorBlock.FACING, Direction.SOUTH)
                 .setValue(SunMirrorBlock.BEAM, SunBeam.FULL);
         BlockPos first = new BlockPos(7, 2, 3);
-        BlockPos second = new BlockPos(7, 2, 6);
-        helper.setBlock(second.above(), Blocks.STONE);
         helper.setBlock(first, lit);
         BlockPos at = helper.absolutePos(second);
-        helper.assertTrue(SunMirrorBlock.beamAt(helper.getLevel(), at, Direction.WEST) == SunBeam.FULL - 1, "The second mirror passes it on, a step weaker");
+        helper.assertTrue(SunMirrorBlock.beamAt(helper.getLevel(), at, Direction.WEST) == SunBeam.FULL - 1, "The second mirror passes it on, a step weaker: "
+                + SunMirrorBlock.beamAt(helper.getLevel(), at, Direction.WEST));
         helper.setBlock(new BlockPos(7, 2, 5), Blocks.STONE);
         helper.assertTrue(SunMirrorBlock.beamAt(helper.getLevel(), at, Direction.WEST) == 0, "Stone in the way");
     }
