@@ -37,16 +37,18 @@ icon: trtr:arc_furnace
 | 磷块岩矿块 1 : 沙子 3 : 木炭 3 | 2000 K | 白磷 |
 
 - **铬铁**：<Item id="trtr:chromite_ore" /> 在辉长岩里，离出生点两千格以外。铬铁投进装着钢水的 <Item id="trtr:steel_ladle" />，炼出含铬的合金钢。铬在 2944 K 沸腾，别把温度调到头。
+
+  <Reaction id="chromite_reduction" />
+
 - **电石**：设 2300 K 不够，炉温总差一点点。整件渣拿去右键 <Item id="trtr:carbide_lamp" />，亮度 14。一件渣添一次，最多亮一小时，料再多也是一小时，所以一炉只烧上面这点。电石灯是明火，有瓦斯的地方不能点。
+
+  <Reaction id="carbide_formation" />
+
 - **白磷**：炉子旁边紧挨一口装了水的 <Item id="trtr:stoneware_vat" />，磷蒸气进水里凝成沉淀，断电后空手刮出来。没有水，磷就跟着烟气跑掉。
 
+  <Reaction id="phosphorus_furnace" />
+
 <Recipe id="trtr:carbide_lamp" />
-
-<Reaction id="chromite_reduction" />
-
-<Reaction id="carbide_formation" />
-
-<Reaction id="phosphorus_furnace" />
 
 ## 碳化硅
 
