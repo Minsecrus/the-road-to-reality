@@ -51,7 +51,7 @@ public class KilnBlock extends Block implements EntityBlock {
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(FACING, LIT);
+        builder.add(FACING, LIT, com.trtr.block.FireGlow.GLOW);
     }
 
     @Override
