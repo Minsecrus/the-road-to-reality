@@ -257,8 +257,9 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         blastTick = level == null ? 0 : level.getGameTime();
     }
 
+    /** 炉壁上的风门关小了，鼓风机的风就只进来一部分：慢风，炉料下得慢，铁也出得慢。开到全开不会多出风来。 */
     private double currentBlast() {
-        return level != null && level.getGameTime() - blastTick <= BLAST_HOLD_TICKS ? blastRatio : 0;
+        return level != null && level.getGameTime() - blastTick <= BLAST_HOLD_TICKS ? blastRatio * Math.min(1, air()) : 0;
     }
 
     /** 热风炉来取炉顶煤气：要 wanted mol CO，返回给到的比例。只有盖了料钟才收得到煤气。 */

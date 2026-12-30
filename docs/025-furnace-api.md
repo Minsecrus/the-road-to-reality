@@ -102,7 +102,23 @@ MasonryScan scan = MasonryScanner.scan(cellLookup, seeds, options);
 
 **炉衬**：寿命 12000 K·秒（超温 40 K 撑 5 分钟）。`liningLeft(params)` 给出余量，`liningFailed(params)` 为真时由方块实体处置。碱度表在 `SlagChemistry`：CaO、MgO 每 mol +1，FeO、MnO +0.5，SiO₂ −1，P₂O₅ −3；已化合的硅酸盐为 0；用 `SlagChemistry.register` 追加。
 
-**气氛**：`atmosphere()` 只分三档。有空气进入炉料为氧化；否则炉料里有 C 或 CO 为还原；否则中性。
+**气氛**：`atmosphere()` 只分三档。有空气进入炉料为氧化；否则炉料里有 C 或 CO、或者风门关死闷着烧为还原；否则中性。
+
+### 风门
+
+`furnace_damper` 给一个风量系数 a（`FurnaceParams.Builder.damper`），没装是 1。炉子由 `FurnaceBlockEntity.air()` 找它：单方块炉子看四个侧面和正上方的烟囱柱（风门带标签 `trtr:chimney`，照样算一节），自由砌筑的看炉壁（算作壁，不算开口，不拉低壁材等级）；装了几扇以关得最小的为准。
+
+| 档 | a | 净温升 × a^0.2 | 木炭陶窑（无烟囱） | 一份木炭 |
+|---|---|---|---|---|
+| 0 关死 | 0.35 | 0.81 | 1109 K | 257 秒 |
+| 1 半开 | 0.7 | 0.93 | 1231 K | 129 秒 |
+| 2 平常 | 1 | 1 | 1300 K | 90 秒 |
+| 3 全开 | 1.25 | 1.05 | 1346 K | 72 秒 |
+
+- a < 0.5 时炉料得不到氧（`chargeOxygenMol` 为 0），炉子冒黑烟（`smothered()`）。陶窑、窑膛里要空气的转变（按氧平衡判断，`KilnRules.needsAir`）停下，`KilnRecipes.registerSmothered` 登记的还原转变才进行：赤铁矿碎矿、精矿不掺炭就变磁铁矿。
+- 鼓着风的时候风从风箱来，风门不起作用。块炼炉停风闷烧时，炭按 a 倍的速度烧。
+- 高炉上 a 乘在鼓风机送来的风上，最多 1：关小就是慢风，料下得慢、铁出得慢，炉子不凉。
+- 红石信号分四段摆四档；没有信号时由手调。电炉不受影响。
 
 ### 三种构造方式
 

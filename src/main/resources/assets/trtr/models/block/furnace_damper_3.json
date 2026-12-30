@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/mortared_bricks",
+    "trim": "trtr:block/fire/trim",
+    "mortared_bricks": "trtr:block/mortared_bricks",
+    "cast_iron": "trtr:block/fire/cast_iron"
+  },
+  "elements": [
+    {"from": [0, 0, 4], "to": [16, 16, 16], "faces": {"north": {"texture": "#trim", "uv": [0, 8, 4, 12]}, "south": {"texture": "#mortared_bricks", "cullface": "south"}, "east": {"texture": "#mortared_bricks", "cullface": "east"}, "west": {"texture": "#mortared_bricks", "cullface": "west"}, "up": {"texture": "#mortared_bricks", "cullface": "up"}, "down": {"texture": "#mortared_bricks", "cullface": "down"}}},
+    {"from": [0, 0, 0], "to": [3, 16, 4], "faces": {"north": {"texture": "#mortared_bricks", "cullface": "north"}, "east": {"texture": "#mortared_bricks"}, "west": {"texture": "#mortared_bricks", "cullface": "west"}, "up": {"texture": "#mortared_bricks", "cullface": "up"}, "down": {"texture": "#mortared_bricks", "cullface": "down"}}},
+    {"from": [13, 0, 0], "to": [16, 16, 4], "faces": {"north": {"texture": "#mortared_bricks", "cullface": "north"}, "east": {"texture": "#mortared_bricks", "cullface": "east"}, "west": {"texture": "#mortared_bricks"}, "up": {"texture": "#mortared_bricks", "cullface": "up"}, "down": {"texture": "#mortared_bricks", "cullface": "down"}}},
+    {"from": [3, 0, 0], "to": [13, 2, 4], "faces": {"north": {"texture": "#mortared_bricks", "cullface": "north"}, "up": {"texture": "#mortared_bricks"}, "down": {"texture": "#mortared_bricks", "cullface": "down"}}},
+    {"from": [3, 13, 0], "to": [13, 16, 4], "faces": {"north": {"texture": "#mortared_bricks", "cullface": "north"}, "up": {"texture": "#mortared_bricks", "cullface": "up"}, "down": {"texture": "#mortared_bricks"}}},
+    {"from": [3, 2, 0.75], "to": [4, 13, 3], "faces": {"north": {"texture": "#trim", "uv": [4, 0, 5, 4]}, "south": {"texture": "#trim", "uv": [4, 0, 5, 4]}, "east": {"texture": "#trim", "uv": [4, 0, 6.25, 4]}, "west": {"texture": "#trim", "uv": [4, 0, 6.25, 4]}}},
+    {"from": [12, 2, 0.75], "to": [13, 13, 3], "faces": {"north": {"texture": "#trim", "uv": [4, 0, 5, 4]}, "south": {"texture": "#trim", "uv": [4, 0, 5, 4]}, "east": {"texture": "#trim", "uv": [4, 0, 6.25, 4]}, "west": {"texture": "#trim", "uv": [4, 0, 6.25, 4]}}},
+    {"from": [3.5, 11.5, 1.5], "to": [12.5, 13, 2.5], "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron"}}},
+    {"from": [6.5, 11.9, 0.6], "to": [9.5, 12.7, 1.5], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 3, 0.8]}, "east": {"texture": "#trim", "uv": [0, 0, 0.9, 0.8]}, "west": {"texture": "#trim", "uv": [0, 0, 0.9, 0.8]}, "up": {"texture": "#trim", "uv": [0, 0, 3, 0.9]}, "down": {"texture": "#trim", "uv": [0, 0, 3, 0.9]}}}
+  ]
+}

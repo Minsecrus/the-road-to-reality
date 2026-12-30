@@ -260,7 +260,7 @@ public final class ShaftFurnace {
                     result = descend(model.temperature() - BloomeryRules.coldStartPenaltyK(preheated));
                 }
             } else {
-                smoulder(CharcoalHeap.CHARCOAL_PIECE_MOL / FurnaceFuel.CHARCOAL.burnSeconds());
+                smoulder(model.air() * CharcoalHeap.CHARCOAL_PIECE_MOL / FurnaceFuel.CHARCOAL.burnSeconds());
             }
         }
         blast.replaceAll((tuyere, seconds) -> Math.max(0, seconds - 1));

@@ -61,7 +61,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     @Override
     protected void process() {
         for (int slot = 0; slot < SLOTS; slot++) {
-            ItemStack result = KilnRecipes.result(items.get(slot), temperature());
+            ItemStack result = result(items.get(slot), temperature());
             if (result == null) {
                 soak[slot] = 0;
             } else if (++soak[slot] >= KilnRules.SOAK_SECONDS) {
@@ -70,6 +70,15 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
                 soak[slot] = 0;
             }
         }
+    }
+
+    private ItemStack result(ItemStack stack, double temperatureK) {
+        return smothered() ? KilnRecipes.smotheredResult(stack, temperatureK) : KilnRecipes.result(stack, temperatureK);
+    }
+
+    /** 烧成了，可以取走。闷着烧的窑里，等着还原的矿还不算。 */
+    public boolean finished(ItemStack stack) {
+        return KilnRecipes.finished(stack) && !(smothered() && KilnRecipes.smotheredResult(stack, FINE_CLAY_SHOCK_K) != null);
     }
 
     /** 装入尽可能多的件数，返回装入了多少。 */
@@ -106,7 +115,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         int chosen = -1;
         for (int slot = 0; slot < SLOTS; slot++) {
             if (items.get(slot).isEmpty()) continue;
-            if (KilnRecipes.finished(items.get(slot))) {
+            if (finished(items.get(slot))) {
                 chosen = slot;
                 break;
             }

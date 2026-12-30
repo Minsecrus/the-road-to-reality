@@ -24,6 +24,12 @@ public final class FurnaceParams {
     /** 渣开始侵蚀炉衬的温度。 */
     public static final double SLAG_ATTACK_K = 1500;
 
+    /** 风门关到这个风量以下，烟气里就没有剩下的氧：炉料泡在 CO 里。 */
+    public static final double SMOTHER_BELOW = 0.5;
+    /** 炉温随风量变得比燃料消耗慢得多：风量减到三分之一，净温升还剩八成。 */
+    public static final double DAMPER_EXPONENT = 0.2;
+
+    private final double damper;
     private final double draughtPerCellK;
     private final int stackCells;
     private final int maxDraughtCells;
@@ -47,6 +53,7 @@ public final class FurnaceParams {
     private final double contentsCapacityMol;
 
     private FurnaceParams(Builder b) {
+        this.damper = b.damper;
         this.draughtPerCellK = b.draughtPerCellK;
         this.stackCells = b.stackCells;
         this.maxDraughtCells = b.maxDraughtCells;
@@ -76,6 +83,7 @@ public final class FurnaceParams {
 
     public Builder toBuilder() {
         Builder b = new Builder();
+        b.damper = damper;
         b.draughtPerCellK = draughtPerCellK;
         b.stackCells = stackCells;
         b.maxDraughtCells = maxDraughtCells;
@@ -140,7 +148,7 @@ public final class FurnaceParams {
     /**
      * 目标温度 = 环境 + 净热功率 ÷ 散热系数（docs/018）。净热功率以"参考散热下的温升"计量：
      * 燃料火温 − 环境 + 抽风 + 鼓风。熄火（fuel == null）时为环境温度。上限为燃料的冷风极限和设备上限；
-     * 猛吹的那一截加在上限之后。
+     * 猛吹的那一截加在上限之后。风门改的是净热功率。
      */
     public double targetK(FurnaceFuel fuel, boolean blast) {
         if (fuel == null) {
@@ -148,13 +156,27 @@ public final class FurnaceParams {
         }
         double net = fuel.flameK() - Heat.AMBIENT_K + draughtPerCellK * draughtCells(fuel) * draughtFactor
                 + (blast && blastAllowed ? fuel.blastBonusK() : 0);
+        double air = air(blast);
+        if (air != 1) {
+            net *= Math.pow(air, DAMPER_EXPONENT);
+        }
         return Math.min(Heat.AMBIENT_K + net / lossFactor, Math.min(fuel.ceilingK(), maxTargetK))
                 + (blast && blastAllowed ? hardBlastK : 0);
     }
 
-    /** 每步到达炉料的 O2：open 表示炉盖或炉门开着。 */
+    /** 每步到达炉料的 O2：open 表示炉盖或炉门开着；闷着烧的炉子里没有。 */
     public double chargeOxygenMol(boolean open) {
-        return open ? openAirMol : closedAirMol;
+        return smothered() ? 0 : open ? openAirMol : closedAirMol;
+    }
+
+    /** 供燃烧的风量，以没装风门时为 1。鼓着风的时候风从风箱来，风门不起作用。 */
+    public double air(boolean blast) {
+        return blast && blastAllowed ? 1 : damper;
+    }
+
+    /** 风门关得太小，火闷着烧。 */
+    public boolean smothered() {
+        return damper < SMOTHER_BELOW;
     }
 
     public double draughtPerCellK() { return draughtPerCellK; }
@@ -177,6 +199,7 @@ public final class FurnaceParams {
     public double contentsCapacityMol() { return contentsCapacityMol; }
 
     public static final class Builder {
+        private double damper = 1;
         private double draughtPerCellK = Heat.CHIMNEY_BONUS_K;
         private int stackCells;
         private int maxDraughtCells = Integer.MAX_VALUE;
@@ -198,6 +221,12 @@ public final class FurnaceParams {
         private ReactionRegistry reactions;
         private int fuelCapacity = 16;
         private double contentsCapacityMol = Double.POSITIVE_INFINITY;
+
+        /** 风门放进来的风量：1 是没装风门。 */
+        public Builder damper(double air) {
+            this.damper = air;
+            return this;
+        }
 
         /** 烟囱（或竖窑内膛）高度，以及设备允许计入的最大格数。 */
         public Builder stack(int cells, int maxCells) {

@@ -93,7 +93,7 @@ final class EarlyRigs {
         add(Hall.FIRE, "pottery_kiln", 8, 3, rig -> {
             rig.set(1, 0, 1, "kiln");
             rig.set(1, 1, 1, "chimney");
-            rig.set(1, 2, 1, "chimney");
+            rig.set(1, 2, 1, "furnace_damper[facing=north,setting=2]");
             rig.use(1, 0, 1, new ItemStack(Items.CLAY_BALL, 8), NORTH);
             rig.use(1, 0, 1, rig.stack("raw_crucible"), NORTH);
             rig.use(1, 0, 1, rig.stack("raw_ingot_mold"), NORTH);

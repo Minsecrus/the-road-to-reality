@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,setting=0": {
+      "model": "trtr:block/furnace_damper_0"
+    },
+    "facing=east,setting=0": {
+      "model": "trtr:block/furnace_damper_0",
+      "y": 90
+    },
+    "facing=south,setting=0": {
+      "model": "trtr:block/furnace_damper_0",
+      "y": 180
+    },
+    "facing=west,setting=0": {
+      "model": "trtr:block/furnace_damper_0",
+      "y": 270
+    },
+    "facing=north,setting=1": {
+      "model": "trtr:block/furnace_damper_1"
+    },
+    "facing=east,setting=1": {
+      "model": "trtr:block/furnace_damper_1",
+      "y": 90
+    },
+    "facing=south,setting=1": {
+      "model": "trtr:block/furnace_damper_1",
+      "y": 180
+    },
+    "facing=west,setting=1": {
+      "model": "trtr:block/furnace_damper_1",
+      "y": 270
+    },
+    "facing=north,setting=2": {
+      "model": "trtr:block/furnace_damper_2"
+    },
+    "facing=east,setting=2": {
+      "model": "trtr:block/furnace_damper_2",
+      "y": 90
+    },
+    "facing=south,setting=2": {
+      "model": "trtr:block/furnace_damper_2",
+      "y": 180
+    },
+    "facing=west,setting=2": {
+      "model": "trtr:block/furnace_damper_2",
+      "y": 270
+    },
+    "facing=north,setting=3": {
+      "model": "trtr:block/furnace_damper_3"
+    },
+    "facing=east,setting=3": {
+      "model": "trtr:block/furnace_damper_3",
+      "y": 90
+    },
+    "facing=south,setting=3": {
+      "model": "trtr:block/furnace_damper_3",
+      "y": 180
+    },
+    "facing=west,setting=3": {
+      "model": "trtr:block/furnace_damper_3",
+      "y": 270
+    }
+  }
+}

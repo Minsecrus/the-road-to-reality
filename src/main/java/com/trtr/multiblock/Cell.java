@@ -25,7 +25,7 @@ public record Cell(Kind kind, double ratingK, Lining lining, boolean mortared) {
     public static final Cell OPEN = new Cell(Kind.OPEN, 0, Lining.NEUTRAL, false);
     public static final Cell SOLID = new Cell(Kind.SOLID, 0, Lining.NEUTRAL, false);
     public static final Cell OPENING = new Cell(Kind.OPENING, 0, Lining.NEUTRAL, false);
-    /** 核心部件自身：算作壁，但不拉低耐温、不影响砂浆与酸碱判定。 */
+    /** 核心部件自身、砌在壁上的风门：算作壁，但不拉低耐温、不影响砂浆与酸碱判定。 */
     public static final Cell CORE = new Cell(Kind.WALL, Double.POSITIVE_INFINITY, Lining.NEUTRAL, true);
 
     public static Cell wall(double ratingK, Lining lining, boolean mortared) {

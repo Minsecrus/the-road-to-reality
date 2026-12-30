@@ -35,6 +35,9 @@ public final class FurnaceModel {
     private final Map<FurnaceFuel, Integer> burnt = new LinkedHashMap<>();
     private FurnaceFuel burning;
     private int burnLeft;
+    /** 还没凑够一秒的那点燃烧：风门开大开小，一份燃料烧得快或慢。 */
+    private double burnShare;
+    private double air = 1;
     private boolean lit;
     private int blastSeconds;
     private Mixture contents = Mixture.empty(Heat.AMBIENT_K);
@@ -126,6 +129,11 @@ public final class FurnaceModel {
 
     public int blastSeconds() {
         return blastSeconds;
+    }
+
+    /** 上一步供燃烧的风量（1 = 没有风门的平常风量）。 */
+    public double air() {
+        return air;
     }
 
     // ---- contents
@@ -232,12 +240,19 @@ public final class FurnaceModel {
             }
         }
         // 3 heat balance
+        air = params.air(blastSeconds > 0);
         double target = params.targetK(lit ? burning : null, blastSeconds > 0);
         double rate = target > temperature ? params.heatingRate() : params.coolingRate();
         temperature = temperature + (target - temperature) * rate;
-        if (burning != null && --burnLeft <= 0) {
-            burnt.merge(burning, 1, Integer::sum);
-            burning = null;
+        if (burning != null) {
+            burnShare += air;
+            int seconds = (int) (burnShare + 1e-9);
+            burnShare -= seconds;
+            burnLeft -= seconds;
+            if (burnLeft <= 0) {
+                burnt.merge(burning, 1, Integer::sum);
+                burning = null;
+            }
         }
         if (blastSeconds > 0) {
             blastSeconds--;
@@ -257,7 +272,7 @@ public final class FurnaceModel {
     public void react(FurnaceParams params, double temperature, boolean open) {
         double oxygen = params.chargeOxygenMol(open);
         atmosphere = oxygen > 0 ? Atmosphere.OXIDIZING
-                : contents.contains(TRTRSubstances.CARBON) || contents.contains(TRTRSubstances.CARBON_MONOXIDE)
+                : lit && params.smothered() || contents.contains(TRTRSubstances.CARBON) || contents.contains(TRTRSubstances.CARBON_MONOXIDE)
                         ? Atmosphere.REDUCING : Atmosphere.NEUTRAL;
         if (params.reactions() != null) {
             Mixture hot = contents.atTemperature(temperature);

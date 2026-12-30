@@ -246,7 +246,8 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     @Override
     protected void process() {
         double temperature = furnace.temperature();
-        ware.step(stack -> result(stack, temperature), KilnHearthBlockEntity::soakSeconds,
+        boolean smothered = smothered();
+        ware.step(stack -> smothered && LimeModule.stoneOf(stack) == null ? KilnRecipes.smotheredResult(stack, temperature) : result(stack, temperature), KilnHearthBlockEntity::soakSeconds,
                 (before, after) -> {
                     if (level == null) return;
                     KilnRecipes.notifyFired(level, worldPosition, before, after);

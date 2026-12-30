@@ -1158,6 +1158,24 @@
   "trtr:fresh_reinforced_concrete": [
     "trtr:fresh_reinforced_concrete"
   ],
+  "trtr:furnace_damper": [
+    "trtr:furnace_damper[facing=north,setting=0]",
+    "trtr:furnace_damper[facing=north,setting=1]",
+    "trtr:furnace_damper[facing=north,setting=2]",
+    "trtr:furnace_damper[facing=north,setting=3]",
+    "trtr:furnace_damper[facing=south,setting=0]",
+    "trtr:furnace_damper[facing=south,setting=1]",
+    "trtr:furnace_damper[facing=south,setting=2]",
+    "trtr:furnace_damper[facing=south,setting=3]",
+    "trtr:furnace_damper[facing=west,setting=0]",
+    "trtr:furnace_damper[facing=west,setting=1]",
+    "trtr:furnace_damper[facing=west,setting=2]",
+    "trtr:furnace_damper[facing=west,setting=3]",
+    "trtr:furnace_damper[facing=east,setting=0]",
+    "trtr:furnace_damper[facing=east,setting=1]",
+    "trtr:furnace_damper[facing=east,setting=2]",
+    "trtr:furnace_damper[facing=east,setting=3]"
+  ],
   "trtr:fuse_box": [
     "trtr:fuse_box[facing=north,open=true]",
     "trtr:fuse_box[facing=north,open=false]",

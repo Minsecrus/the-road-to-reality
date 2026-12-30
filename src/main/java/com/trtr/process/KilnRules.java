@@ -1,5 +1,6 @@
 package com.trtr.process;
 
+import com.trtr.chem.Element;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.ReactionRegistry;
 import com.trtr.chem.TRTRReactions;
@@ -20,6 +21,20 @@ public final class KilnRules {
     /** 陶窑此刻实际求解用的反应表。 */
     public static java.util.List<com.trtr.chem.Reaction> reactions() {
         return KILN.all();
+    }
+
+    /**
+     * 这个转变要不要窑里的空气：产物（固体里剩下的氧，加上跑掉的碳、硫、氢按 CO2、SO2、H2O 带走的氧）
+     * 比原料自己带的氧多，多出来的就得从空气里来。硫化矿焙烧要，石灰石、粘土不要。
+     */
+    public static boolean needsAir(Mixture before, Mixture after) {
+        double gained = change(before, after, Element.O) - 2 * change(before, after, Element.C)
+                - 2 * change(before, after, Element.S) - change(before, after, Element.H) / 2;
+        return gained > 1e-6;
+    }
+
+    private static double change(Mixture before, Mixture after, Element element) {
+        return LeadSmelting.atoms(after, element) - LeadSmelting.atoms(before, element);
     }
 
     public enum CeramicStage { RAW, EARTHENWARE, STONEWARE }

@@ -82,7 +82,8 @@
 | 电流继电器 | ●✅ | `ConductorBlockEntity.Kind.RELAY`：过设定档（10…600 A）输出红石 15 |
 | 接触器（红石通断电路） | ●✅ | `ConductorBlockEntity.Kind.CONTACTOR`：有红石信号合闸 |
 | 给料机 | ●✅ | `fluid.FeederBlock`：红石上升沿向面前的料口投一件 |
-| 风门、出铁口塞机械化 | ❌ | 风门要改通用炉窑的抽风算法（公共行为），出铁口塞是鼓风炉多方块的交互面；留待下一轮 |
+| 风门 | ✅ | `furnacegear` 模块 `furnace_damper`，风量进通用炉窑模型（025“风门”），高炉上是慢风，有测试 |
+| 出铁口塞机械化 | ❌ | 见下一项 |
 | 污染与环境 | ✅ | environment 模块（018 状态） |
 
 ## docs/021 移民与经济（settler）

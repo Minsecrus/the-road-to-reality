@@ -58,7 +58,7 @@ public final class FurnacePorts {
             public ItemStack extractItem(int max, boolean simulate) {
                 for (int slot = 0; slot < com.trtr.block.entity.KilnBlockEntity.SLOTS; slot++) {
                     ItemStack present = kiln.getItem(slot);
-                    if (!present.isEmpty() && KilnRecipes.finished(present)) {
+                    if (!present.isEmpty() && kiln.finished(present)) {
                         return simulate ? present.copyWithCount(Math.min(max, present.getCount())) : kiln.takeOut(slot, max);
                     }
                 }

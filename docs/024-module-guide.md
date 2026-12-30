@@ -81,6 +81,7 @@ public final class BronzeModule {
 | 别的模块的钢锭进锻炉时换成条料 | `Workpieces.registerStockSource(规则)`、`Workpieces.barOf(成分)`（集成时新增） |
 | 筛子淘河砂淘出什么 | `BronzeInteractions.setPlacerSampler`；现由 `integration.CrossModuleLinks.panPlacer` 接到地质的 `Prospecting.panSample`（集成时新增） |
 | 陶窑、石灰窑、柴堆反应表里加反应 | `KilnRules.registerReaction` + `BronzeSmelting.registerKilnReaction`、`LimeRules.registerKilnReaction`、`CharcoalHeap.registerReaction`（集成时新增；脚本用） |
+| 风门关死、闷着烧的窑里才有的还原转变 | `KilnRecipes.registerSmothered(Rule)`；炉子此刻的风量 `FurnaceBlockEntity.air()`、是否闷着 `smothered()` |
 | 设备做成某件事时点亮进度树节点（页五～八） | `integration.ProgressLinks.near(level, pos, "页/节点")`；手里有某物就点亮的节点加在 `ProgressLinks.proves` |
 | 机床的刀具、切削速度 | 锻造模块的凿头装进机床（`MachineToolBlockEntity.installCutter`），倍数查 `chem.AlloySteel.cuttingSpeedFactor` |
 | 容器壁上的镀层 | 物品组件 `trtr:plating`（电气模块）；`VesselBlockEntity.plating / coatHolds` |

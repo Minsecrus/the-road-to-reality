@@ -153,6 +153,7 @@ public final class DressingModule {
 
         KilnRecipes.registerFiredListener(DressingModule::kilnFired);
         KilnRecipes.register(new MagnetisingRoast());
+        KilnRecipes.registerSmothered(new SmotheredMagnetisingRoast());
         KilnRecipes.register(new SulfideRoasting());
 
         modBus.addListener(RegisterCapabilitiesEvent.class, event -> {
@@ -216,6 +217,22 @@ public final class DressingModule {
         public ItemStack result(ItemStack stack, double temperatureK) {
             Mixture before = Compositions.of(stack);
             return fired(stack, before, Roasting.magnetise(before, temperatureK));
+        }
+    }
+
+    /** 闷着烧的窑：烟气里的 CO 就能把赤铁矿还原成磁铁矿，不用掺炭。 */
+    private static final class SmotheredMagnetisingRoast implements KilnRecipes.Rule {
+        @Override
+        public boolean accepts(ItemStack stack) {
+            return kilnOre(stack) && Compositions.of(stack).contains(TRTRSubstances.HEMATITE);
+        }
+
+        @Override
+        public ItemStack result(ItemStack stack, double temperatureK) {
+            if (temperatureK < Roasting.MAGNETISE_K) return null;
+            Mixture ore = Compositions.of(stack);
+            double missing = ore.amountOf(TRTRSubstances.HEMATITE) / Roasting.HEMATITE_PER_CARBON - ore.amountOf(TRTRSubstances.CARBON);
+            return fired(stack, ore, Roasting.magnetise(ore.plus(TRTRSubstances.CARBON, Math.max(0, missing)), temperatureK));
         }
     }
 

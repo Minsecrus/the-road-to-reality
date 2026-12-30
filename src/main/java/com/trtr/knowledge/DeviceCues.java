@@ -64,6 +64,7 @@ final class DeviceCues {
         boolean smothered = false;
         if (entity instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
             temperature = small.temperature();
+            smothered = small.smothered();
         } else if (entity instanceof FurnaceBlockEntity furnace) {
             temperature = furnace.temperature();
             smothered = furnace.furnace().isLit() && furnace.furnace().atmosphere() == FurnaceModel.Atmosphere.REDUCING;

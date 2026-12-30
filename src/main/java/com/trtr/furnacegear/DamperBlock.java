@@ -1,0 +1,81 @@
+package com.trtr.furnacegear;
+
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
+
+/**
+ * 风门（docs/018 高炉附件）：砖框里一块可以提放的铁闸板。贴着单方块炉子的侧面放是进风口的门，
+ * 叠进炉顶的烟囱里是烟道的闸；自由砌筑的窑和高炉砌在炉壁上。炉子自己来找它（{@code FurnaceBlockEntity.air}）。
+ */
+public class DamperBlock extends HorizontalDirectionalBlock {
+    public static final MapCodec<DamperBlock> CODEC = simpleCodec(DamperBlock::new);
+    /** 0 封火，1 半开，2 平常（同没装一样），3 全开。 */
+    public static final IntegerProperty SETTING = IntegerProperty.create("setting", 0, 3);
+    /** 各档的进风量，以没装风门时为 1。 */
+    private static final double[] AIR = {0.35, 0.7, 1, 1.25};
+
+    public DamperBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(SETTING, 2));
+    }
+
+    @Override
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, SETTING);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+    }
+
+    /** 这一格风门放进来的风；不是风门返回 NaN。 */
+    public static double air(BlockState state) {
+        return state.getBlock() instanceof DamperBlock ? AIR[state.getValue(SETTING)] : Double.NaN;
+    }
+
+    /** 红石信号摆闸板：信号分四段对应四档；没有信号时停在原处，由手来调。 */
+    private static int wanted(Level level, BlockPos pos, int now) {
+        int signal = level.getBestNeighborSignal(pos);
+        return signal == 0 ? now : Math.min(AIR.length - 1, (signal - 1) / 4);
+    }
+
+    @Override
+    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighbour, BlockPos from, boolean moved) {
+        int setting = wanted(level, pos, state.getValue(SETTING));
+        if (!level.isClientSide() && setting != state.getValue(SETTING)) {
+            level.setBlock(pos, state.setValue(SETTING, setting), 3);
+        }
+    }
+
+    /** 空手右键开大一档，蹲下右键关小一档。 */
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!level.isClientSide()) {
+            int setting = wanted(level, pos, Math.floorMod(state.getValue(SETTING) + (player.isShiftKeyDown() ? -1 : 1), AIR.length));
+            level.setBlock(pos, state.setValue(SETTING, setting), 3);
+            level.playSound(null, pos, SoundEvents.IRON_TRAPDOOR_OPEN, SoundSource.BLOCKS, 0.5F, 0.7F + 0.15F * setting);
+            player.displayClientMessage(Component.translatable("message.trtr.damper." + setting), true);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+}

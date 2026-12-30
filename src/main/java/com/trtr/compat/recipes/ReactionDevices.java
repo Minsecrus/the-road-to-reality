@@ -19,7 +19,7 @@ final class ReactionDevices {
         at("block.trtr.acid_converter", "silicon_blow", "manganese_blow", "vanadium_blow", "iron_blow", "manganese_deoxidation");
         at("block.trtr.basic_converter", "silicon_blow", "manganese_blow", "vanadium_blow", "iron_blow", "phosphorus_blow", "phosphate_slag", "manganese_deoxidation");
         at("block.trtr.kiln_hearth", "salt_glazing");
-        at("block.trtr.kiln", "goethite_dehydration", "siderite_decomposition", "wustite_roasting", "magnetite_roasting", "phosphorus_roasting",
+        at("block.trtr.kiln", "hematite_to_magnetite", "goethite_dehydration", "siderite_decomposition", "wustite_roasting", "magnetite_roasting", "phosphorus_roasting",
                 "leblanc_reduction", "leblanc_exchange", "bicarbonate_calcination", "chloroplatinate_ignition",
                 "vanadium_roasting", "metavanadate_calcination", "chromite_roasting");
         at("item.trtr.carburising_box", "carburization");
