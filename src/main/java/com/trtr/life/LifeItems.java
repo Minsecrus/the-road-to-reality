@@ -64,6 +64,8 @@ public final class LifeItems {
             StoneAge.GROUND_AXE_SPEED);
     public static final Tier DIGGING_STICK_TIER = tier(BlockTags.INCORRECT_FOR_WOODEN_TOOL, 40, 1.5F);
     public static final Tier SICKLE_TIER = tier(BlockTags.INCORRECT_FOR_WOODEN_TOOL, 64, 2.0F);
+    /** 骨铲：比挖掘棒耐用、快一点（docs/020 骨器）。 */
+    public static final Tier BONE_SHOVEL_TIER = tier(BlockTags.INCORRECT_FOR_WOODEN_TOOL, 90, 2.0F);
 
     static InteractionHand other(InteractionHand hand) {
         return hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
@@ -249,6 +251,11 @@ public final class LifeItems {
             super(DIGGING_STICK_TIER, properties);
         }
 
+        /** 骨铲：同样的用法，换一个耐久档。 */
+        public DiggingStickItem(Tier tier, Properties properties) {
+            super(tier, properties);
+        }
+
         public static boolean isMudBed(Level level, BlockPos pos) {
             BlockState state = level.getBlockState(pos);
             return (state.is(BlockTags.DIRT) || state.is(Blocks.CLAY) || state.is(Blocks.SAND) || state.is(Blocks.GRAVEL))
@@ -424,8 +431,16 @@ public final class LifeItems {
 
     /** 火种罐：对着燃着的篝火取炭火，带着走，一个游戏日内对着没点的篝火右键即点燃。 */
     public static final class EmberJarItem extends Item {
+        private final long keepsTicks;
+
         public EmberJarItem(Properties properties) {
+            this(properties, StoneAge.EMBER_JAR_TICKS);
+        }
+
+        /** 陶罐火种罐：炭火保得更久；有耐久的每点一次火掉一点。 */
+        public EmberJarItem(Properties properties, long keepsTicks) {
             super(properties);
+            this.keepsTicks = keepsTicks;
         }
 
         public static boolean glowing(ItemStack stack, long gameTime) {
@@ -440,7 +455,7 @@ public final class LifeItems {
             ItemStack jar = context.getItemInHand();
             if (isLitCampfire(state)) {
                 if (!level.isClientSide()) {
-                    jar.set(LifeModule.HOT_UNTIL.get(), level.getGameTime() + StoneAge.EMBER_JAR_TICKS);
+                    jar.set(LifeModule.HOT_UNTIL.get(), level.getGameTime() + keepsTicks);
                     level.playSound(null, pos, SoundEvents.FIRE_AMBIENT, SoundSource.BLOCKS, 0.6F, 1.2F);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide());
@@ -449,6 +464,9 @@ public final class LifeItems {
                 if (!level.isClientSide()) {
                     level.setBlock(pos, state.setValue(CampfireBlock.LIT, true), 3);
                     jar.remove(LifeModule.HOT_UNTIL.get());
+                    if (jar.isDamageableItem() && context.getPlayer() != null) {
+                        jar.hurtAndBreak(1, context.getPlayer(), LivingEntity.getSlotForHand(context.getHand()));
+                    }
                     level.playSound(null, pos, SoundEvents.FIRECHARGE_USE, SoundSource.BLOCKS, 0.7F, 1.0F);
                     level.gameEvent(context.getPlayer(), GameEvent.BLOCK_CHANGE, pos);
                 }

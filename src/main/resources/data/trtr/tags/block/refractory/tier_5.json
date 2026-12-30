@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "trtr:dolomite_bricks"
+    "trtr:dolomite_bricks",
+    "trtr:magnesia_bricks"
   ]
 }

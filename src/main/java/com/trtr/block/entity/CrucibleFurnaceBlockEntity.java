@@ -41,6 +41,47 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
     private final Crucible crucible = new Crucible();
     private int blast;
 
+    /**
+     * docs/017 抗热震：夹砂坩埚受得住 20 次急冷急热。寿命记在炉子里的这只坩埚上（物品不带耐久，照旧能堆叠、能进配方）：
+     * 烧过 {@link #HOT_K} 再凉到 {@link #COLD_K} 以下算一次；一直不熄火就不磨损。第 20 次凉下来时开裂，
+     * 要拿一只新坩埚对着炉口换上，凝在裂坩埚里的料随它倒出来。
+     */
+    public static final int CRUCIBLE_HEATS = 20;
+    public static final double HOT_K = 1000;
+    public static final double COLD_K = 450;
+    private int heats;
+    private boolean hot;
+
+    public boolean cracked() {
+        return heats >= CRUCIBLE_HEATS;
+    }
+
+    /** 这只坩埚还能受几次冷热。 */
+    public int heatsLeft() {
+        return Math.max(0, CRUCIBLE_HEATS - heats);
+    }
+
+    private void wearCrucible() {
+        if (temperature > HOT_K) {
+            hot = true;
+        } else if (hot && temperature < COLD_K) {
+            hot = false;
+            if (!cracked() && ++heats >= CRUCIBLE_HEATS && level != null) {
+                level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.DECORATED_POT_SHATTER,
+                        net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.8F);
+            }
+        }
+    }
+
+    /** 换上一只新坩埚；裂坩埚里凝着的料交回来（可能是空的）。只换裂了的。 */
+    public ItemStack replaceCrucible() {
+        Mixture rest = crucible.dump();
+        heats = 0;
+        hot = temperature > HOT_K;
+        setChanged();
+        return rest.isEmpty() ? ItemStack.EMPTY : Compositions.with(TRTRItems.SLAG.get(), rest);
+    }
+
     public CrucibleFurnaceBlockEntity(BlockPos pos, BlockState state) {
         super(TRTRBlockEntities.CRUCIBLE_FURNACE.get(), pos, state);
     }
@@ -79,6 +120,8 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
         if (blast > 0) {
             blast--;
         }
+        wearCrucible();
+        if (cracked()) return; // 裂了的坩埚兜不住东西，换了才能接着炼
         crucible.step(temperature, lidOpen());
     }
 
@@ -105,13 +148,13 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
 
     /** 装入一件；装不下返回 false。 */
     public boolean charge(ItemStack stack) {
-        boolean added = crucible.add(chargeOf(stack));
+        boolean added = !cracked() && crucible.add(chargeOf(stack));
         if (added) setChanged();
         return added;
     }
 
     public boolean canCast(TRTRItems.CastShape shape) {
-        return crucible.canPour(temperature, shape.metalMol());
+        return !cracked() && crucible.canPour(temperature, shape.metalMol());
     }
 
     /** 浇铸一件。锭范出铜锭（铜 ≥ 98%）或粗铜；其余出带成分的工具头。 */
@@ -162,12 +205,17 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
 
     public Component status() {
         Component contents;
-        if (crucible.isEmpty()) {
+        if (cracked()) {
+            contents = Component.translatable("message.trtr.crucible_cracked");
+        } else if (crucible.isEmpty()) {
             contents = Component.translatable("message.trtr.crucible_empty");
         } else if (crucible.molten(temperature)) {
             contents = moltenText(crucible.metal(), crucible.pourable() / Compositions.INGOT_MOL);
         } else {
             contents = Component.translatable("message.trtr.crucible_solid");
+        }
+        if (!cracked() && heatsLeft() <= 5) {
+            contents = Component.empty().append(contents).append(Component.translatable("message.trtr.crucible_worn", heatsLeft()));
         }
         return Component.translatable("message.trtr.furnace_status", fireColorText(), fuelCount(), contents);
     }
@@ -185,6 +233,8 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
         super.saveAdditional(tag, registries);
         tag.put("crucible", MixtureNbt.write(crucible.contents()));
         tag.putInt("blast", blast);
+        tag.putInt("heats", heats);
+        tag.putBoolean("hot", hot);
     }
 
     @Override
@@ -192,5 +242,7 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
         super.loadAdditional(tag, registries);
         crucible.setContents(MixtureNbt.read(tag.getCompound("crucible")));
         blast = tag.getInt("blast");
+        heats = tag.getInt("heats");
+        hot = tag.getBoolean("hot");
     }
 }

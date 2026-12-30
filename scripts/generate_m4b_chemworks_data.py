@@ -379,6 +379,23 @@ for recipe, ingredient in [('nitre_bed', 'manure'), ('bell_jar', 'glass_flask'),
                            ('nitre_fertilizer', 'saltpeter'), ('potash_fertilizer', 'potash')]:
     unlock(recipe, ingredient)
 
+# ---- chrome tanning (com.trtr.chemworks.ChromeSalts; docs/020, docs/034 final round)
+for name in ['chrome_charge', 'chrome_clinker', 'chrome_salt']:
+    item_model(name)
+write('data/trtr/recipe/chrome_charge_mixing.json', {'type': 'trtr:chrome_charge_mixing', 'category': 'misc'})
+lang({
+ 'item.trtr.chrome_charge': ('铬料', 'Chrome Roasting Charge'), 'item.trtr.chrome_clinker': ('铬料熟料', 'Chrome Clinker'),
+ 'item.trtr.chrome_salt': ('铬盐', 'Chrome Salt'),
+ 'substance.trtr.sodium_chromate': ('铬酸钠', 'Sodium chromate'),
+ 'substance.trtr.basic_chromium_sulfate': ('碱式硫酸铬', 'Basic chromium sulfate'),
+ 'reaction.trtr.chromite_roasting': ('铬铁矿和纯碱烧成了黄色的熟料', 'Chromite and soda fired to a yellow clinker'),
+ 'reaction.trtr.chromate_reduction': ('黄色的液转成了绿色', 'The yellow liquor turned green'),
+ 'tooltip.trtr.chrome_charge': ('进陶窑烧到 1300 K 以上。纯碱越多，焙开的矿越多', 'Fire it past 1300 K in a kiln. More soda opens more of the ore'),
+ 'tooltip.trtr.chrome_clinker': ('在浸出槽里泡出黄液，加硫酸和二氧化硫水，黄转绿后蒸干刮出铬盐',
+                                 'Steep it for a yellow liquor, add sulfuric acid and sulfur dioxide water until it turns green, then dry it down for chrome salt'),
+ 'tooltip.trtr.chrome_salt': ('一份配一池清水：脱灰皮泡六小时就鞣成', 'One makes a vat of tanning liquor: delimed hides are leather in six hours'),
+})
+
 lang({
  'item.trtr.nitre_dirt': ('硝田土', 'Nitre Dirt'),
  'item.trtr.saltpeter': ('硝石', 'Saltpetre'),

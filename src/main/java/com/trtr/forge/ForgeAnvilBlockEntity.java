@@ -161,6 +161,7 @@ public class ForgeAnvilBlockEntity extends BlockEntity implements com.trtr.power
         level.playSound(null, worldPosition, isStone() ? SoundEvents.STONE_BREAK : SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS,
                 0.5F, 1.4F);
         sparks(zoneBefore);
+        if (zoneBefore == ForgeHeat.Zone.WELD || zoneBefore == ForgeHeat.Zone.BURNING) com.trtr.life.Protection.hotWork(player);
         if (wearAnvil(level.getRandom().nextDouble())) {
             player.displayClientMessage(Component.translatable("message.trtr.forge.anvil_cracked"), true);
             return new Blow("anvil_cracked", true);

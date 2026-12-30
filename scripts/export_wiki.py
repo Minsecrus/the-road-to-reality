@@ -215,6 +215,10 @@ def created_in_code() -> dict:
 
 # Where the items come from that no data file names, checked in the code. Words a player can act on; {id} is an item.
 BY_HAND = {
+    'guano': '洞里倒挂的蝙蝠不时掉在地上', 'chrome_charge': '含铬铁矿的{crushed_ore}或精矿和{soda_ash}合成', 'chrome_clinker': '{chrome_charge}入窑烧到 1300 K 以上',
+    'chrome_salt': '{chrome_clinker}水浸，黄液里加硫酸和二氧化硫水转绿，蒸干后刮出',
+    'tinplate': '{iron_plate}对着开盖、化着纯锡液的{crucible_furnace}右键，蘸一下成一张', 'tinned_copper_pot': '{copper_pot}对着开盖、化着纯锡液的{crucible_furnace}右键挂锡',
+    'berry_preserve': '锅、两份甜浆果和一份糖（或蜂蜜）放进合成格，出两份，锅留下', 'foul_water_bottle': '玻璃瓶从受污染的水里灌',
     'soft_rock': '地表的灰白软岩', 'charcoal_heap': '封严的柴堆烧透后留下', 'wood_tar': '点火前把空{jar}放在柴堆脚下，封严烧完流满一罐',
     'cast_concrete': '{fresh_concrete}浇下十分钟后硬化', 'reinforced_concrete': '{fresh_reinforced_concrete}浇下十分钟后硬化',
     'saltpeter': '硝土或{nitre_bed}的硝液结晶，单独放进合成格整理', 'salt_cake': '{crystals}里芒硝占六成以上，单独放进合成格整理',
@@ -264,6 +268,10 @@ BY_HAND = {
     'cementation_crucible': '铜锭、炉甘石、木炭和{crucible}合成，再入窑烧', 'wooden_milk_bucket': '拿空{wooden_bucket}对着成年的牛或山羊右键',
     'fried_meat': '{cast_iron_pot}、生肉和油脂合成', 'potted_meat': '{crock}、熟肉和油脂合成', 'spent_torch': '火把烧完留下',
     'coin': '铜水浇进{coin_mold}', 'alloy_steel_ingot': '{steel_ladle}里往钢水加合金，浇锭',
+    # final round, line A (docs/034)
+    'magnesium_hydroxide': '海水晒剩的苦卤里加{slaked_lime}，从槽底刮出', 'magnesia': '{magnesium_hydroxide}入窑烧',
+    'magnesia_brick': '{raw_magnesia_brick}入窑烧到 1700 K', 'wild_root': '蹲下拿{digging_stick}或{bone_shovel}挖草地、泥土',
+    'compost': '原版堆肥桶满了，空手掏',
 }
 NOT_FOR_PLAYERS = {'creative_rock_drill'}  # given only by the creative menu
 FLOATS = {'malachite_float', 'cassiterite_float', 'galena_float', 'hematite_float', 'magnetite_float'}

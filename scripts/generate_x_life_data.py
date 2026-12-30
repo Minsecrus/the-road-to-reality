@@ -375,7 +375,7 @@ overlay_states('clay_pot', [({'contents': '1'}, 'clay_pot_water'), ({'contents':
                             ({'steamer': 'true'}, 'clay_pot_steamer')])
 surface_model('tanning_pit_liquor', [2, 8, 2], [14, 8, 14], 'look/liquid', tint=0)
 surface_model('tanning_pit_hides', [3, 8.2, 3], [13, 8.2, 13], 'look/hides')
-overlay_states('tanning_pit', [({'liquor': 'water|lime|bark|alum'}, 'tanning_pit_liquor'), ({'hides': 'true'}, 'tanning_pit_hides')])
+overlay_states('tanning_pit', [({'liquor': 'water|lime|bark|alum|chrome'}, 'tanning_pit_liquor'), ({'hides': 'true'}, 'tanning_pit_hides')])
 
 # ---- docs/020 gaps. Outlines, properties and collision are those of com.trtr.life.LifeGaps; textures by paint_gaps_early_textures.py.
 def turned(elements):
@@ -827,10 +827,11 @@ t.update({
     'message.trtr.pit_needs_salt': ('明矾要配盐：另一只手拿盐', 'Alum needs salt: hold salt in the other hand'),
     # The tanning pit's own keys: `message.trtr.pit_water` belongs to the lime module's slaking pit (docs/033).
     'message.trtr.tanning_pit_none': ('空池。先灌水', 'Empty. Fill it with water first'),
-    'message.trtr.tanning_pit_water': ('清水。可脱灰；加石灰、树皮或明矾配成鞣液',
-                               'Clean water. Delimes hides; add lime, bark or alum to make a liquor'),
+    'message.trtr.tanning_pit_water': ('清水。可脱灰；加石灰、树皮、明矾或铬盐配成鞣液',
+                               'Clean water. Delimes hides; add lime, bark, alum or chrome salt to make a liquor'),
     'message.trtr.tanning_pit_lime': ('石灰浆：泡刮净的生皮 3 天', 'Lime slurry: soak scraped hides for 3 days'),
     'message.trtr.tanning_pit_bark': ('树皮液：泡脱灰皮 10 天', 'Bark liquor: soak delimed hides for 10 days'),
+    'message.trtr.tanning_pit_chrome': ('铬盐液：泡脱灰皮 6 小时', 'Chrome liquor: soak delimed hides for 6 hours'),
     'message.trtr.tanning_pit_alum': ('矾液：泡脱灰皮 1 天', 'Alum liquor: soak delimed hides for 1 day'),
     'message.trtr.pit_soaking': ('还要泡 %s 天（蹲下取回）', '%s more day(s) to go (sneak to take them back)'),
     'message.trtr.ate_spoiled': ('这东西已经坏了', 'That had gone off'),
@@ -935,10 +936,14 @@ GAP_TOOLTIPS = {
     'iron_sickle': ('收一株，周围两圈成熟的一起收', 'Reaping one plant reaps the ripe ones two blocks around'),
     'filter_mask': ('戴在头上。挡酸性气体和氯，滤罐会用完；对一氧化碳无效', 'Worn on the head. Stops acid gases and chlorine until the canister is spent; useless against carbon monoxide'),
     'waxed_apron': ('穿在腿甲位。挡酸液溅出', 'Worn in the leggings slot. Stops acid splashes'),
-    'goggles': ('戴在头上，看炉火用', 'Worn on the head, for looking into the fire'),
+    'goggles': ('戴在头上。看白热的炉火、电弧不晃瞎眼；打石头、加碱液时挡住溅起来的东西',
+                'Worn on the head. Look into white-hot fires and arcs without being dazzled; keeps chips and lye out of your eyes'),
 }
 for name, values in GAP_TOOLTIPS.items():
     t['tooltip.trtr.' + name] = values
+t['message.trtr.eye_glare'] = ('炉火刺得睁不开眼：戴护目镜再看', 'The glare blinds you: wear goggles to look into it')
+t['message.trtr.eye_chip'] = ('石屑迸进了眼里', 'A chip of stone flies into your eye')
+t['message.trtr.eye_lye'] = ('碱液溅进了眼里', 'Lye splashes into your eyes')
 t['message.trtr.asbestos_dust'] = ('石棉的粉尘呛进了肺里：下回戴上口罩', 'Asbestos dust in your lungs: wear a mask next time')
 assert set(GAP_TOOLTIPS) == {
     'rice', 'cotton_seeds', 'millet', 'rapeseed', 'sesame', 'sugar_beet', 'threshed_grain', 'flail', 'threshing_floor',
@@ -948,6 +953,131 @@ assert set(GAP_TOOLTIPS) == {
     'keep GAP_TOOLTIPS in step with com.trtr.life.LifeGaps.DESCRIBED'
 for name, values in TOOLTIPS.items():
     t['tooltip.trtr.' + name] = values
+# ---- docs/020 final round (com.trtr.life.LifeFinal; docs/034 "仍然没做"). Textures: texture_requests/final_early.md.
+FINAL_ITEMS = {
+    'bone_awl': ('骨锥', 'Bone Awl', 'A tapering splinter of ivory bone with a sharp point and a knuckle end, drawn diagonally.'),
+    'bone_shovel': ('骨铲', 'Bone Shovel', 'A flat shoulder-blade bone lashed with cord to a short wooden handle, drawn diagonally.'),
+    'bark_rope': ('树皮绳', 'Bark Rope', 'A coil of flat, twisted reddish-brown bark strips, rougher and paler than rope.'),
+    'cable': ('缆', 'Cable', 'A thick coil of three-strand laid rope, the twist of the strands clearly visible, tan-grey.'),
+    'wild_root': ('野根茎', 'Wild Root', 'A knobbly pale brown tuber with root hairs and a little earth clinging to it.'),
+    'roasted_root': ('烤根茎', 'Roasted Root', 'The same tuber split open, charred dark outside and steaming golden inside.'),
+    'ember_pot': ('陶罐火种罐', 'Ember Pot', 'The fired pottery jar with a lid of clay, a red glow showing through a crack under the lid.'),
+    'compost': ('堆肥', 'Compost', 'A small heap of crumbly dark brown humus with flecks of straw.'),
+    'wooden_clogs': ('木屐', 'Wooden Clogs', 'A pair of carved wooden shoes, pale wood, a cord strap over each.'),
+}
+for name in FINAL_ITEMS:
+    item_model(name, parent='minecraft:item/handheld' if name in ('bone_awl', 'bone_shovel') else 'minecraft:item/generated')
+    t['item.trtr.' + name] = FINAL_ITEMS[name][:2]
+shapeless('bone_awl', ['minecraft:bone', 'flint_blade'])
+shaped('bone_shovel', ['B', 'R', 'S'], {'B': 'minecraft:bone', 'R': 'rope', 'S': STICK})
+shapeless('bark_rope', ['bark', 'bark'])
+shapeless('rope_from_bark', ['bark_rope', 'bark_rope', 'bark_rope'], output='rope')   # three weak cords lay up into one rope
+shapeless('cable', ['rope', 'rope', 'rope'])
+shapeless('ember_pot', ['jar', 'rope'])
+shapeless('wooden_clogs', [PLANKS, PLANKS, 'rope'])
+cooked('roasted_root', 'wild_root', 'roasted_root')
+# The awl sews like the needle: the leather gear and the water skin take either.
+shapeless('water_skin_awl', ['minecraft:leather', 'sinew', 'bone_awl'], output='water_skin')
+for gear, (materials, durability) in LEATHER_GEAR.items():
+    shapeless(gear + '_awl', ['minecraft:leather' if m == 'L' else m for m in materials] + ['sinew', 'bone_awl'], output=gear)
+    unlock(gear + '_awl', 'bone_awl')
+# A cable stands in for two ropes on the winch and the animal whim: woodworking recipes in com.trtr.life.LifeFinal.init.
+FINAL_UNLOCKS = {'bone_awl': 'minecraft:bone', 'bone_shovel': 'minecraft:bone', 'bark_rope': 'bark', 'rope_from_bark': 'bark_rope',
+                 'cable': 'rope', 'ember_pot': 'jar', 'wooden_clogs': 'rope', 'roasted_root': 'wild_root', 'water_skin_awl': 'bone_awl'}
+for recipe, ingredient in FINAL_UNLOCKS.items():
+    unlock(recipe, ingredient)
+tag('item', 'shovels', ['trtr:bone_shovel'], 'minecraft')
+write('data/neoforge/data_maps/item/compostables.json', {'replace': False, 'values': {
+    'trtr:wild_root': {'chance': 0.65}, 'trtr:withe': {'chance': 0.3}, 'trtr:bark': {'chance': 0.3},
+    'trtr:grass_bundle': {'chance': 0.5}, 'trtr:threshed_grain': {'chance': 0.65}, 'trtr:manure': {'chance': 0.85}}})
+# A loose armful of firewood (LifeFinal.FirewoodPileBlock): one to four billets lying crosswise on the ground. Lit, the
+# ends glow and embers show between them. Painted textures of the firewood stack; nothing new to paint.
+def firewood_pile(pieces, lit):
+    end = '_lit' if lit else ''
+    m = Machine(f'firewood_stack_end{end}')
+    logs = [(2, 0, 3, 14, 3, 6), (2, 0, 9, 14, 3, 12), (3, 3, 2, 6, 6, 14), (9, 3, 2, 12, 6, 14)][:pieces]
+    for x0, y0, z0, x1, y1, z1 in logs:
+        along_x = x1 - x0 > z1 - z0
+        ends = f'firewood_stack_end{end}'
+        bark = f'fire/firewood_top{end}'
+        m.box(x0, y0, z0, x1, y1, z1, bark, **({'e': ends, 'w': ends} if along_x else {'n': ends, 's': ends}))
+    if lit:
+        m.box(4, 0, 4, 12, 1.5, 12, 'fire/embers', glow=True)
+    return m
+
+
+for pieces in range(1, 5):
+    for lit in (False, True):
+        firewood_pile(pieces, lit).write(f'firewood_pile_{pieces}' + ('_lit' if lit else ''))
+write('assets/trtr/blockstates/firewood_pile.json', {'variants': {
+    f'lit={str(lit).lower()},pieces={pieces}': {'model': f'trtr:block/firewood_pile_{pieces}' + ('_lit' if lit else '')}
+    for pieces in range(1, 5) for lit in (False, True)}})
+# Taking it apart gives the wood back (unlit only: a burning pile is gone when broken).
+block_loot('firewood_pile', [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'trtr:firewood', 'functions': [
+    {'function': 'minecraft:set_count', 'count': pieces, 'conditions': [state_is('firewood_pile', pieces=pieces)]}
+    for pieces in range(1, 5)]}], 'conditions': [state_is('firewood_pile', lit=False)]}])
+tag('block', 'mineable/axe', ['trtr:firewood_pile'], 'minecraft')
+# Lit, it heats the rock face beside it like a campfire (rockbreak.RockBreak.isHeatSource reads the LIT property).
+tag('block', 'rock_heaters', ['trtr:firewood_pile'])
+tag('block', 'open_flames/large', ['trtr:firewood_pile'])
+t['block.trtr.firewood_pile'] = ('一抱木柴', 'Armful of Firewood')
+FINAL_TOOLTIPS = {
+    'bone_awl': ('骨头和燧石刃削的。缝皮具时代替骨针，不消耗，只磨损', 'Whittled from bone with a flint blade. Sews leather like the needle, worn rather than used up'),
+    'bone_shovel': ('比挖掘棒耐用。蹲下右键草地、泥土挖根茎；对着水下的泥底挖河泥', 'Outlasts the digging stick. Sneak and use on grass or dirt to dig roots; under water it digs river mud'),
+    'bark_rope': ('两块树皮搓的，很弱：三条合成一条绳', 'Twisted from two strips of bark, and weak: three lay up into one rope'),
+    'cable': ('三股绳合成的缆，起重、牵引用', 'Three ropes laid into one cable, for hoisting and hauling'),
+    'wild_root': ('挖掘棒或骨铲蹲下挖草地、泥土，四次里约有一次挖到。烤着吃更顶饱', 'Sneak with a digging stick or bone shovel on grass or dirt; about one dig in four turns one up. Better roasted'),
+    'ember_pot': ('对着燃着的篝火取火种，两天之内能点着别的篝火；能用八次', 'Take embers from a lit campfire; they light another within two days. Eight uses'),
+    'compost': ('堆肥桶满了空手掏出来的。施在耕地上补氮磷钾，和粪肥一样', 'Taken from a full composter with an empty hand. On farmland it feeds like manure'),
+    'wooden_clogs': ('木底的鞋：踩热渣、生石灰不受伤，没有厚底靴耐穿', 'Wooden soles: hot slag and quicklime underfoot do no harm, though they wear out before thick boots'),
+}
+for name, values in FINAL_TOOLTIPS.items():
+    t['tooltip.trtr.' + name] = values
+assert set(FINAL_TOOLTIPS) == {'bone_awl', 'bone_shovel', 'bark_rope', 'cable', 'wild_root', 'ember_pot', 'compost', 'wooden_clogs'}, \
+    'keep FINAL_TOOLTIPS in step with com.trtr.life.LifeFinal.DESCRIBED'
+
+# ---- docs/020 final round, food and water (com.trtr.life.Provisions): hot-dip tinning, cans, verdigris, foul water.
+PROVISIONS = {
+    'tinplate': ('马口铁', 'Tinplate', '铁板蘸过锡，不生锈，剪开焊成罐子', 'Iron plate dipped in tin: it does not rust, and solders up into cans'),
+    'tin_can': ('空铁罐', 'Tin Can', '装熟肉，封口后放在篝火上煮透', 'Pack with cooked meat, then boil it through over a campfire'),
+    'packed_can': ('没煮的罐头', 'Unboiled Can', '封了口还没煮，和熟肉一样会坏；放在篝火上煮透才能久放',
+                   'Sealed but not boiled: it spoils like any cooked meat until it is boiled through over a campfire'),
+    'canned_meat': ('肉罐头', 'Canned Meat', None, None),
+    'copper_pot': ('铜锅', 'Copper Pot', '煎肉、熬果酱用。对着开盖、化着锡液的坩埚炉右键挂锡；没挂锡的铜锅煮酸的东西会发绿有毒',
+                   'Fries meat and boils preserves. Use on an open crucible furnace of molten tin to line it: bare copper turns sour food green and poisonous'),
+    'tinned_copper_pot': ('挂锡铜锅', 'Tinned Copper Pot', '煎肉、熬果酱用，煮酸的也安全', 'Fries meat and boils preserves, sour ones too'),
+    'berry_preserve': ('浆果酱', 'Berry Preserve', None, None),
+    'guano': ('蝙蝠粪', 'Bat Guano', '倒挂着蝙蝠的洞底捡得到。施在耕地上补氮、磷', 'Lies on cave floors below roosting bats. On farmland it feeds nitrogen and phosphorus'),
+    'foul_water_bottle': ('脏水瓶', 'Bottle of Foul Water', '喝了会病。放在篝火上煮开，或者加明矾澄清', 'Drinking it makes you ill. Boil it over a campfire or clear it with alum'),
+}
+for name, (zh, en, tip_zh, tip_en) in PROVISIONS.items():
+    item_model(name)
+    t['item.trtr.' + name] = (zh, en)
+    if tip_zh:
+        t['tooltip.trtr.' + name] = (tip_zh, tip_en)
+WATER_BOTTLE = {'id': 'minecraft:potion', 'components': {'minecraft:potion_contents': {'potion': 'minecraft:water'}}}
+shapeless('tin_can', ['tinplate', 'tinplate', 'solder'], count=6)
+shapeless('packed_can', ['tin_can', '#trtr:cooked_meat'])
+cooked('canned_meat', 'packed_can', 'canned_meat', seconds=30)
+shaped('copper_pot', ['C C', 'CCC'], {'C': 'minecraft:copper_ingot'})
+write('data/trtr/recipe/preserving.json', {'type': 'trtr:preserving', 'category': 'misc'})
+write('data/trtr/recipe/boiled_water.json', {'type': 'minecraft:campfire_cooking', 'category': 'food',
+      'ingredient': {'item': 'trtr:foul_water_bottle'}, 'result': WATER_BOTTLE, 'experience': 0, 'cookingtime': 400})
+write('data/trtr/recipe/clarified_water.json', {'type': 'minecraft:crafting_shapeless', 'category': 'misc',
+      'ingredients': [{'item': 'trtr:foul_water_bottle'}, {'item': 'trtr:alum'}], 'result': {**WATER_BOTTLE, 'count': 1}})
+for recipe, ingredient in {'tin_can': 'tinplate', 'packed_can': 'tin_can', 'canned_meat': 'packed_can', 'copper_pot': 'minecraft:copper_ingot',
+                           'preserving': 'copper_pot', 'boiled_water': 'foul_water_bottle', 'clarified_water': 'foul_water_bottle'}.items():
+    unlock(recipe, ingredient)
+write('data/trtr/trtr/economy/provisions.json', {'values': {f'trtr:{name}': {'0': value} for name, value in {
+    'tinplate': 2.0, 'tinned_copper_pot': 6.0, 'berry_preserve': 0.6, 'foul_water_bottle': 0.1, 'compost': 0.2, 'guano': 0.5,
+    'magnesia_brick': 0.6, 'magnesia_bricks': 2.4, 'chrome_charge': 3.0, 'chrome_clinker': 3.5, 'chrome_salt': 3.0}.items()}})
+t.update({
+    'tooltip.trtr.verdigris': ('泛着一层绿', 'Tinged green'),
+    'message.trtr.ate_verdigris': ('一股铜腥味，胃里翻腾：铜锅煮酸的会溶出铜绿', 'It tastes of copper and your stomach turns: sour food dissolves verdigris from a bare copper pot'),
+    'message.trtr.drank_foul_water': ('水有股怪味，肚子疼起来', 'The water tastes wrong, and your belly begins to ache'),
+    'message.trtr.sparks_burn': ('溅出来的金属烫着了，该系条皮围裙', 'Spitting metal burned you: a leather apron would have stopped it'),
+    'message.trtr.needs_pure_tin': ('镀锡要干净的锡液，坩埚里掺了别的金属', 'Tinning needs clean molten tin; there is other metal in the crucible'),
+})
 lang(t)
 
 # ---------------------------------------------------------------------------------------------------------

@@ -119,7 +119,9 @@ public final class TannerJob extends Profession {
         Predicate<ItemStack> delimed = stack -> stack.is(LifeModule.DELIMED_HIDE.get());
         Predicate<ItemStack> limed = stack -> stack.is(LifeModule.LIMED_HIDE.get());
         if (available(worker, level, delimed, 1)) {
-            if (liquor == Liquor.BARK || liquor == Liquor.ALUM) return soak(worker, level, station, delimed);
+            if (liquor == Liquor.BARK || liquor == Liquor.ALUM || liquor == Liquor.CHROME) return soak(worker, level, station, delimed);
+            Predicate<ItemStack> chrome = stack -> stack.is(com.trtr.chemworks.ChromeSalts.CHROME_SALT.get());
+            if (available(worker, level, chrome, 1)) return bath(worker, level, station, vat, liquor, chrome, null, 1);
             if (available(worker, level, BARK, TanningPitBlock.BARK_PER_BATH)) {
                 return bath(worker, level, station, vat, liquor, BARK, null, TanningPitBlock.BARK_PER_BATH);
             }

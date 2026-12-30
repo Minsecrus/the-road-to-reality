@@ -21,10 +21,17 @@ public final class ProtectionRules {
         /** 酸液溅出：涂蜡帆布围裙。 */
         ACID_SPLASH,
         /** 酸性气体、氯：木炭滤罐面具（滤罐有寿命）。 */
-        ACID_GAS
+        ACID_GAS,
+        /** 直视白热的炉火、电弧：护目镜。 */
+        GLARE,
+        /** 碎石屑、碱液溅进眼里：护目镜。 */
+        EYE_SPLASH
     }
 
-    public enum Gear { APRON, GLOVES, BOOTS, HAT, MASK, WAXED_APRON, FILTER_MASK }
+    public enum Gear { APRON, GLOVES, BOOTS, HAT, MASK, WAXED_APRON, FILTER_MASK, GOGGLES }
+
+    /** 看炉口伤眼的起点：橙黄火（docs/012 火色表第五档）。 */
+    public static final double GLARE_K = 1300;
 
     /** 皮手套能拿的工件温度上限。 */
     public static final double GLOVES_MAX_K = 600;
@@ -42,6 +49,7 @@ public final class ProtectionRules {
             case CARBON_MONOXIDE -> 0;
             case ACID_SPLASH -> worn.contains(Gear.WAXED_APRON) ? 1 : 0;
             case ACID_GAS -> worn.contains(Gear.FILTER_MASK) ? 1 : 0;
+            case GLARE, EYE_SPLASH -> worn.contains(Gear.GOGGLES) ? 1 : 0;
         };
     }
 

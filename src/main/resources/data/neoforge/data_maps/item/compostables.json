@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": {
+    "trtr:wild_root": {
+      "chance": 0.65
+    },
+    "trtr:withe": {
+      "chance": 0.3
+    },
+    "trtr:bark": {
+      "chance": 0.3
+    },
+    "trtr:grass_bundle": {
+      "chance": 0.5
+    },
+    "trtr:threshed_grain": {
+      "chance": 0.65
+    },
+    "trtr:manure": {
+      "chance": 0.85
+    }
+  }
+}

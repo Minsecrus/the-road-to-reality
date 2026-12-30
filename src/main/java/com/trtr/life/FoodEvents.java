@@ -111,7 +111,9 @@ public final class FoodEvents {
         ItemStack stack = event.getItemStack();
         List<Component> lines = event.getToolTip();
         String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath();
-        if ((LifeTooltips.DESCRIBED.contains(id) || LifeGaps.DESCRIBED.contains(id)) && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(TRTR.MODID)) {
+        if ((LifeTooltips.DESCRIBED.contains(id) || LifeGaps.DESCRIBED.contains(id) || LifeFinal.DESCRIBED.contains(id)
+                || Provisions.DESCRIBED.contains(id))
+                && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(TRTR.MODID)) {
             lines.add(Component.translatable("tooltip.trtr." + id).withStyle(ChatFormatting.GRAY));
         }
         Player player = event.getEntity();
@@ -129,7 +131,7 @@ public final class FoodEvents {
             lines.add(Component.translatable("tooltip.trtr.vessel_water", LifeItems.WaterVesselItem.water(stack), vessel.capacity())
                     .withStyle(ChatFormatting.GRAY));
         }
-        if (stack.is(LifeModule.EMBER_JAR.get()) && LifeItems.EmberJarItem.glowing(stack, player.level().getGameTime())) {
+        if (stack.getItem() instanceof LifeItems.EmberJarItem && LifeItems.EmberJarItem.glowing(stack, player.level().getGameTime())) {
             lines.add(Component.translatable("tooltip.trtr.ember_glowing").withStyle(ChatFormatting.GOLD));
         }
         if (stack.is(LifeModule.ROUGH_STONE_AXE.get()) && LifeItems.RoughStoneAxeItem.progress(stack) > 0) {
