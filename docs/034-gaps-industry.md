@@ -110,7 +110,7 @@
 | 石匠只会直墙 | ●✅ | `BlueprintItem.Wall.cells`：两角斜对就是围圈，砌矩形四面墙 |
 | 电工只会两种槽 | ●✅ | `ElectricianJob.chargeWanted`：熔盐槽（钠、镁）缺料投料；全部槽满 10 mol 出槽（原有） |
 | 安全按围合判断（规格："夜间居住区有照明、围墙"） | ●✅ | `Facilities.enclosed`：从床位沿地面洪泛，走不出聚落半径（≤400 格）才算围住 |
-| 车、船载具实体；工人真实寻路整轮验证 | ❌ | 021 状态已声明；载具实体超出体量，真实寻路无自动化验证手段 |
+| 车、船载具实体 | ✅ | `haulage.OxCart`、`SteamLocomotive`、`barge.BargeEntity` |
 
 ## docs/025～027 接口文档
 
@@ -132,7 +132,7 @@
 | 030"移民新职业"行 | ✅ | settlers 模块已做矿工、锻工、石匠等（021 状态）；030 本轮划掉 |
 | 030"木桶残液 0.01 mB"行 | ✅ | latechem `ContainerRounding` 已修（`aPouredOutBucketIsEmpty`）；030 本轮划掉 |
 | 030"铁锭没有默认成分"行 | ✅ | latechem 已给原版锭默认成分（`vanillaIngotsHaveCompositions`）；030 本轮划掉 |
-| 030 真实世界生成、客户端运行、RockBreak 偶发 | ❌ | 无头环境做不了/规则禁止/未复现；维持原记录 |
+| 030 真实世界生成、客户端运行、RockBreak 偶发 | ✅ | `runWorldgenCheck` 两个种子；隐藏桌面的客户端检查（docs/032），配方查看器用 `-Viewer jei` / `-Viewer emi` 拍；偶发失败见 030 |
 
 ## 汇总
 

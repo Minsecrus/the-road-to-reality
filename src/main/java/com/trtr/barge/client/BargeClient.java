@@ -49,6 +49,9 @@ public final class BargeClient {
         private static final float HOLD_HALF_WIDTH = 11 / 16F;
         private static final float HOLD_LENGTH = 17 / 16F;
         private static final float HOLD_TOP = 11.9F / 16F;
+        /** How far the hull rides above the entity's feet: the boat physics keep those 0.8 of a block under water, deeper than the deck. */
+        private static final float RIDE_EMPTY = 0.55F;
+        private static final float RIDE_LADEN = 0.42F;
 
         Renderer(EntityRendererProvider.Context context) {
             super(context);
@@ -58,6 +61,7 @@ public final class BargeClient {
         @Override
         public void render(BargeEntity barge, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
             pose.pushPose();
+            if (barge.isInWater()) pose.translate(0, barge.laden() ? RIDE_LADEN : RIDE_EMPTY, 0);
             pose.mulPose(Axis.YP.rotationDegrees(-yaw));
             float hurt = barge.getHurtTime() - partialTick;
             if (hurt > 0) {

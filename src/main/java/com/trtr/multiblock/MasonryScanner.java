@@ -166,7 +166,10 @@ public final class MasonryScanner {
                 switch (found.kind()) {
                     case OPEN -> mouth.add(next); // only possible above the lid
                     case OPENING -> openings.add(next);
-                    case SOLID -> unrated = unrated == null ? next : unrated;
+                    case SOLID -> {
+                        if (options.allowOpenTop() && side[1] == 1 && cell.y() == maxY && found.isHopper()) mouth.add(next);
+                        else unrated = unrated == null ? next : unrated;
+                    }
                     case WALL -> {
                         walls.add(next);
                         if (world.at(next.x() + side[0], next.y() + side[1], next.z() + side[2]).kind() != Cell.Kind.WALL) {

@@ -63,6 +63,9 @@ public final class MasonryTags {
         if (state.getBlock() instanceof com.trtr.furnacegear.DamperBlock) {
             return Cell.CORE; // 砖框里的闸板：是壁，不是漏风的口，也不拉低壁材等级
         }
+        if (state.getBlock() instanceof net.minecraft.world.level.block.HopperBlock) {
+            return Cell.HOPPER;
+        }
         RefractoryTier tier = tierOf(state);
         if (tier == null) {
             return Cell.SOLID;

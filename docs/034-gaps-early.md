@@ -147,7 +147,7 @@
 
 | 规格 | 状态 | 证据 |
 |---|---|---|
-| 从 M3 起炉温上限看炉体 | 部分 | 只有扫描砌筑的炉窑有耐温（`P/FurnaceParams.java:118-124`）。陶窑、坩埚炉是单方块，火最高 1550 K，烧不坏自己；把它们迁到通用炉窑模型是项目方说不做的 |
+| 从 M3 起炉温上限看炉体 | 部分 | 只有扫描砌筑的炉窑有耐温（`P/FurnaceParams.java:118-124`）。陶窑、坩埚炉是单方块，火最高 1550 K，烧不坏自己 |
 | 超温每秒按幅度损耗 | 已做 | `P/FurnaceModel.java:256-258`；`FurnaceModelTest.liningWearsByTheOvershootAndFailsWhenSpent` |
 | 耗尽后碎一块壁，炉料洒出 | 已做 | `J/multiblock/MultiblockCoreBlockEntity.java:105-134`；`LimeGameTests.refractoryBrickNeedsBellowsAndWearsARedBrickKiln` |
 | 夯土散石 1350、红砖 1500、耐火砖 1850 K | 已做 | `J/multiblock/RefractoryTier.java:6-10`；`D/tags/block/refractory/tier_1..3.json` |
@@ -472,7 +472,7 @@ leadsilver 状态小节仍然准确。
 | 芝麻 | 已做 | 见第二部分 |
 | 原版其余作物按默认 | 已做 | 西瓜、南瓜在收瓜时按藤脚下的耕地结算（`L/SoilEvents.java`） |
 | 牲畜圈累积粪肥 | 已做 | `LGT.fallowSlashAndBurnPloughAndSickle` |
-| 牛马拉犁（×4）、拉车 | 部分 | 拉犁已做（第二部分）；拉车是项目方说不做的 |
+| 牛马拉犁（×4）、拉车 | 已做 | 拉犁见第二部分；牛车是 `haulage.OxCart` |
 | 牛马转绞盘 | 已做 | `PowerGameTests.whimNeedsALeashedAnimalAndFodderAndWindmillNeedsOpenSky` |
 | 盐块放在圈里，繁殖冷却减半 | 已做 | 见第二部分 |
 | 灌溉沿用原版 4 格 | 已做 | |
@@ -626,7 +626,6 @@ leadsilver 状态小节仍然准确。
 | 017 高度上限、催化剂纯度上限、瓷器烧成、炻器管烧成 | 别的模块的进度和数值，补上多半只是多一道等待 |
 | 020 蓝玻璃镜；弱酸脱灰；石膏补硫；粉尘慢性负荷 | 没有对应的判断可做，见各行 |
 | 020 失蜡法的阀门、雕像、齿轮；压滤机、布袋除尘 | 已有别的做法，或没有这种设备 |
-| 陶窑和坩埚炉迁到通用炉窑模型 | 项目方说不做 |
 
 ### 正文没给、这一轮定下的数
 

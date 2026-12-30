@@ -140,6 +140,23 @@ public class LimeGameTests {
         return ItemStack.EMPTY;
     }
 
+    /** 漏斗架在窑口上：窑照样成立、照样敞口，漏斗里的石灰岩和木炭一层层下去，一件不少。 */
+    @GameTest(template = "empty")
+    public static void aHopperOnTheMouthChargesTheShaft(GameTestHelper helper) {
+        KilnHearthBlockEntity kiln = build(helper, LimeModule.KILN_HEARTH.get(), Blocks.BRICKS.defaultBlockState());
+        var top = kiln.scan().interior().stream().max(java.util.Comparator.comparingInt(com.trtr.multiblock.MasonryScan.Pos::y)).orElseThrow();
+        BlockPos mouth = new BlockPos(top.x(), top.y() + 1, top.z());
+        helper.getLevel().setBlockAndUpdate(mouth, Blocks.HOPPER.defaultBlockState());
+        net.minecraft.world.level.block.entity.HopperBlockEntity hopper = (net.minecraft.world.level.block.entity.HopperBlockEntity) helper.getLevel().getBlockEntity(mouth);
+        hopper.setItem(0, new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 12));
+        hopper.setItem(1, new ItemStack(Items.CHARCOAL, 4));
+        helper.assertTrue(kiln.scan().valid() && kiln.scan().openTop(), "Still an open shaft: " + kiln.scan().failure());
+        run(kiln, 30, false);
+        int left = hopper.getItem(0).getCount() + hopper.getItem(1).getCount();
+        helper.assertTrue(left < 16 && kiln.column().size() == 16 - left && hopper.getItem(1).getCount() < 4, "Laid in layers: " + kiln.column() + ", left " + left);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void dryShaftBurnsLimeWhichIsSlakedAgedAndMadeIntoMortar(GameTestHelper helper) {
         FakePlayer player = player(helper);

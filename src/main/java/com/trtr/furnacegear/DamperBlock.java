@@ -48,6 +48,12 @@ public class DamperBlock extends HorizontalDirectionalBlock {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
+    /** 模型不是实心立方体：不按整块给邻面压环境光暗影（{@link com.trtr.block.OpenModel}）。 */
+    @Override
+    protected float getShadeBrightness(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos) {
+        return com.trtr.block.OpenModel.SHADE;
+    }
+
     /** 这一格风门放进来的风；不是风门返回 NaN。 */
     public static double air(BlockState state) {
         return state.getBlock() instanceof DamperBlock ? AIR[state.getValue(SETTING)] : Double.NaN;

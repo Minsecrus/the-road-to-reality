@@ -204,7 +204,8 @@ final class LateRigs {
             }
             rig.use(9, 1, 4, new ItemStack(Items.IRON_SHOVEL), UP);
             // Hydrogen and oxygen of the water cell into a holder each.
-            rig.set(3, 2, 4, "gas_pipe");
+            // Brick, not iron: the chlorine of the cells beside it is damp and eats an iron pipe through.
+            rig.set(3, 2, 4, "flue");
             rig.use(8, 1, 4, rig.solid(ElectricSubstances.CRYOLITE, 10, ElectricSubstances.ALUMINA, 6), UP);
             rig.use(8, 1, 4, rig.stack("carbon_anode", 2), UP);
             base(rig, 11, 4);

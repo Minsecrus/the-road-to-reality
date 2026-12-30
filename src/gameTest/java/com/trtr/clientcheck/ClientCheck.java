@@ -600,7 +600,7 @@ public final class ClientCheck {
                     }
                     // docs/033：模型有敞开的面，方块却还按整块遮挡、按整块算环境光遮蔽——截图里非整块模型周围那一圈方形暗影。
                     List<String> why = new ArrayList<>();
-                    if (state.canOcclude()) why.add("canOcclude");
+                    if (state.canOcclude() && !state.useShapeForLightOcclusion()) why.add("canOcclude"); // layers occlude by their shape, as snow does
                     if (state.getShadeBrightness(minecraft.level, BlockPos.ZERO) < 1.0F) why.add("full-cube ambient occlusion");
                     if (state.getLightBlock(minecraft.level, BlockPos.ZERO) > 1) why.add("blocks light " + state.getLightBlock(minecraft.level, BlockPos.ZERO));
                     if (!why.isEmpty()) halos.add(String.join(" + ", why));

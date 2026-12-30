@@ -217,8 +217,19 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
                 animal.getNavigation().stop();
             }
         } else if (!animal.isLeashed()) {
-            animal.getNavigation().stop();
+            standInTheShafts(animal);
         }
+    }
+
+    /** 没人牵也没人赶：牲口在车辕里朝前站着，不转身、不往车厢里走，头还能左右看。 */
+    private void standInTheShafts(Mob animal) {
+        animal.getNavigation().stop();
+        Vec3 off = position().add(Vec3.directionFromRotation(0, getYRot()).scale(HaulageRules.SHAFT)).subtract(animal.position()).multiply(1, 0, 1);
+        if (off.length() > 0.05) animal.move(MoverType.SELF, off.length() > 0.1 ? off.normalize().scale(0.1) : off);
+        animal.setDeltaMovement(0, animal.getDeltaMovement().y, 0);
+        animal.setYRot(Mth.approachDegrees(animal.getYRot(), getYRot(), 15));
+        animal.setYBodyRot(animal.getYRot());
+        animal.setYHeadRot(Mth.rotateIfNecessary(animal.getYHeadRot(), getYRot(), 40));
     }
 
     /** 车辕拉着车头朝向牲口，超出辕长的部分这一刻补上，但快不过该有的车速；牲口冲得太前就被车拽住。 */

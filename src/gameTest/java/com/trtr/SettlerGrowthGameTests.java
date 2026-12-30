@@ -99,7 +99,7 @@ public class SettlerGrowthGameTests {
         // Light by the bed and a fence round it: safe at night. The light engine needs a moment.
         helper.setBlock(BEDS[0].east().south(), Blocks.TORCH);
         for (int i = 0; i < Facilities.WALL_PER_BED; i++) helper.setBlock(new BlockPos(4 + i, 2, 8), Blocks.OAK_FENCE);
-        helper.runAfterDelay(10, () -> {
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(Facilities.survey(level, settlement).litBeds() == 1, "the light has not spread yet")).thenExecute(() -> {
             civ(helper, 2); // the level is server-wide: other tests have run and reset it in the meantime
             Facilities.Survey lit = Facilities.survey(level, settlement);
             helper.assertTrue(lit.litBeds() == 1 && lit.enclosedBeds() == 1 && lit.safe(), "Lit and fenced: " + lit);
@@ -110,6 +110,36 @@ public class SettlerGrowthGameTests {
             helper.assertTrue(settler.satisfaction() == 60, "At level 1 neither well nor walls count: " + settler.satisfaction());
             finish(helper, settlement);
         });
+    }
+
+    /** 真的走过去干活，不靠 workStep 推进：采集工自己绕过一道墙拾散石，再走回仓库放下。 */
+    @GameTest(template = "empty", batch = "settler_walk", timeoutTicks = 3000)
+    public static void aGathererWalksRoundAWallAndBringsTheStonesHome(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        level.setDayTime(1000);
+        civ(helper, 1);
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "walk-owner");
+        Settlement settlement = settlement(helper, owner);
+        bed(helper, BEDS[0], true);
+        stock(helper, new ItemStack(Items.BREAD, 16));
+        for (int x = 0; x < 8; x++) {
+            helper.setBlock(new BlockPos(x, 2, 7), Blocks.STONE_BRICKS);
+            helper.setBlock(new BlockPos(x, 3, 7), Blocks.STONE_BRICKS);
+        }
+        BlockPos flag = new BlockPos(4, 2, 6);
+        helper.setBlock(flag, SettlerModule.GATHER_FLAG.get());
+        BlockPos[] stones = {new BlockPos(1, 2, 8), new BlockPos(3, 2, 8)};
+        for (BlockPos stone : stones) helper.setBlock(stone, TRTRBlocks.LOOSE_STONE.get());
+        SettlerEntity settler = settler(helper, settlement);
+        Mastery.grant(level, owner.getUUID(), Professions.GATHERER.id());
+        helper.assertTrue(assign(helper, owner, settler, flag) == null, "A gatherer");
+        settler.setWorkRadius(5);
+        helper.startSequence().thenWaitUntil(() -> {
+            for (BlockPos stone : stones) helper.assertBlockNotPresent(TRTRBlocks.LOOSE_STONE.get(), stone);
+            helper.assertTrue(settler.carriedCount() == 0 && stored(helper, stack -> !stack.is(Items.BREAD)) > 0, "Nothing brought home yet; the settler is at "
+                    + helper.relativePos(settler.blockPosition()) + " with " + settler.carriedCount());
+        }).thenExecute(() -> finish(helper, settlement));
     }
 
     @GameTest(template = "empty", skyAccess = true) // a sign under the open sky must not count as an infirmary

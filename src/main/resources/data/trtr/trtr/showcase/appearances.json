@@ -22,6 +22,16 @@
     "trtr:air_compressor[facing=east,running=true]",
     "trtr:air_compressor[facing=east,running=false]"
   ],
+  "trtr:air_filled_lamp": [
+    "trtr:air_filled_lamp[facing=north,level=0]",
+    "trtr:air_filled_lamp[facing=north,level=1]",
+    "trtr:air_filled_lamp[facing=south,level=0]",
+    "trtr:air_filled_lamp[facing=south,level=1]",
+    "trtr:air_filled_lamp[facing=west,level=0]",
+    "trtr:air_filled_lamp[facing=west,level=1]",
+    "trtr:air_filled_lamp[facing=east,level=0]",
+    "trtr:air_filled_lamp[facing=east,level=1]"
+  ],
   "trtr:air_liquefier": [
     "trtr:air_liquefier[facing=north,running=true]",
     "trtr:air_liquefier[facing=north,running=false]",
@@ -55,7 +65,8 @@
     "trtr:ammonia_burner[facing=east,running=false]"
   ],
   "trtr:ammonia_condenser": [
-    "trtr:ammonia_condenser"
+    "trtr:ammonia_condenser[running=true]",
+    "trtr:ammonia_condenser[running=false]"
   ],
   "trtr:ammonia_converter": [
     "trtr:ammonia_converter[facing=north,fitted=true]",
@@ -490,6 +501,16 @@
     "trtr:byproduct_oven[charge=2,facing=west,glow=0,lit=false]",
     "trtr:byproduct_oven[charge=2,facing=east,glow=0,lit=false]"
   ],
+  "trtr:cableway_tower": [
+    "trtr:cableway_tower[facing=north,running=true]",
+    "trtr:cableway_tower[facing=north,running=false]",
+    "trtr:cableway_tower[facing=south,running=true]",
+    "trtr:cableway_tower[facing=south,running=false]",
+    "trtr:cableway_tower[facing=west,running=true]",
+    "trtr:cableway_tower[facing=west,running=false]",
+    "trtr:cableway_tower[facing=east,running=true]",
+    "trtr:cableway_tower[facing=east,running=false]"
+  ],
   "trtr:caged_bird": [
     "trtr:caged_bird[alive=true]",
     "trtr:caged_bird[alive=false]"
@@ -719,6 +740,16 @@
     "trtr:cinnabar_ore[grade=poor]",
     "trtr:cinnabar_ore[grade=medium]",
     "trtr:cinnabar_ore[grade=rich]"
+  ],
+  "trtr:clay_gun": [
+    "trtr:clay_gun[facing=north,running=true]",
+    "trtr:clay_gun[facing=north,running=false]",
+    "trtr:clay_gun[facing=south,running=true]",
+    "trtr:clay_gun[facing=south,running=false]",
+    "trtr:clay_gun[facing=west,running=true]",
+    "trtr:clay_gun[facing=west,running=false]",
+    "trtr:clay_gun[facing=east,running=true]",
+    "trtr:clay_gun[facing=east,running=false]"
   ],
   "trtr:clay_pot": [
     "trtr:clay_pot[contents=0,steamer=true]",
@@ -1208,6 +1239,24 @@
   "trtr:fresh_reinforced_concrete": [
     "trtr:fresh_reinforced_concrete"
   ],
+  "trtr:furnace_damper": [
+    "trtr:furnace_damper[facing=north,setting=0]",
+    "trtr:furnace_damper[facing=north,setting=1]",
+    "trtr:furnace_damper[facing=north,setting=2]",
+    "trtr:furnace_damper[facing=north,setting=3]",
+    "trtr:furnace_damper[facing=south,setting=0]",
+    "trtr:furnace_damper[facing=south,setting=1]",
+    "trtr:furnace_damper[facing=south,setting=2]",
+    "trtr:furnace_damper[facing=south,setting=3]",
+    "trtr:furnace_damper[facing=west,setting=0]",
+    "trtr:furnace_damper[facing=west,setting=1]",
+    "trtr:furnace_damper[facing=west,setting=2]",
+    "trtr:furnace_damper[facing=west,setting=3]",
+    "trtr:furnace_damper[facing=east,setting=0]",
+    "trtr:furnace_damper[facing=east,setting=1]",
+    "trtr:furnace_damper[facing=east,setting=2]",
+    "trtr:furnace_damper[facing=east,setting=3]"
+  ],
   "trtr:fuse_box": [
     "trtr:fuse_box[facing=north,open=true]",
     "trtr:fuse_box[facing=north,open=false]",
@@ -1401,6 +1450,24 @@
     "trtr:grinder[facing=west,running=false]",
     "trtr:grinder[facing=east,running=true]",
     "trtr:grinder[facing=east,running=false]"
+  ],
+  "trtr:gun_carriage": [
+    "trtr:gun_carriage[barrel=0,facing=north]",
+    "trtr:gun_carriage[barrel=0,facing=south]",
+    "trtr:gun_carriage[barrel=0,facing=west]",
+    "trtr:gun_carriage[barrel=0,facing=east]",
+    "trtr:gun_carriage[barrel=1,facing=north]",
+    "trtr:gun_carriage[barrel=1,facing=south]",
+    "trtr:gun_carriage[barrel=1,facing=west]",
+    "trtr:gun_carriage[barrel=1,facing=east]",
+    "trtr:gun_carriage[barrel=2,facing=north]",
+    "trtr:gun_carriage[barrel=2,facing=south]",
+    "trtr:gun_carriage[barrel=2,facing=west]",
+    "trtr:gun_carriage[barrel=2,facing=east]",
+    "trtr:gun_carriage[barrel=3,facing=north]",
+    "trtr:gun_carriage[barrel=3,facing=south]",
+    "trtr:gun_carriage[barrel=3,facing=west]",
+    "trtr:gun_carriage[barrel=3,facing=east]"
   ],
   "trtr:gypsum_rock": [
     "trtr:gypsum_rock"
@@ -1899,6 +1966,16 @@
     "trtr:mercury_cell[facing=west]",
     "trtr:mercury_cell[facing=east]"
   ],
+  "trtr:mercury_vacuum_pump": [
+    "trtr:mercury_vacuum_pump[facing=north,running=true]",
+    "trtr:mercury_vacuum_pump[facing=north,running=false]",
+    "trtr:mercury_vacuum_pump[facing=south,running=true]",
+    "trtr:mercury_vacuum_pump[facing=south,running=false]",
+    "trtr:mercury_vacuum_pump[facing=west,running=true]",
+    "trtr:mercury_vacuum_pump[facing=west,running=false]",
+    "trtr:mercury_vacuum_pump[facing=east,running=true]",
+    "trtr:mercury_vacuum_pump[facing=east,running=false]"
+  ],
   "trtr:millet": [
     "trtr:millet[age=0]",
     "trtr:millet[age=2]",
@@ -1933,6 +2010,9 @@
   ],
   "trtr:mirabilite_crust": [
     "trtr:mirabilite_crust"
+  ],
+  "trtr:molybdenite_ore": [
+    "trtr:molybdenite_ore"
   ],
   "trtr:mooring_post": [
     "trtr:mooring_post"
@@ -2279,6 +2359,12 @@
     "trtr:rapeseed[age=4]",
     "trtr:rapeseed[age=7]"
   ],
+  "trtr:red_mud": [
+    "trtr:red_mud[layers=1,seep=0]",
+    "trtr:red_mud[layers=2,seep=0]",
+    "trtr:red_mud[layers=3,seep=0]",
+    "trtr:red_mud[layers=4,seep=0]"
+  ],
   "trtr:redstone_valve": [
     "trtr:redstone_valve[down=true,east=true,north=true,open=true,south=true,up=true,west=true]",
     "trtr:redstone_valve[down=true,east=true,north=true,open=true,south=true,up=true,west=false]",
@@ -2549,6 +2635,14 @@
     "trtr:screw_pump[facing=west,running=false]",
     "trtr:screw_pump[facing=east,running=true]",
     "trtr:screw_pump[facing=east,running=false]"
+  ],
+  "trtr:selenium_cell": [
+    "trtr:selenium_cell[facing=north,power=0]",
+    "trtr:selenium_cell[facing=east,power=0]",
+    "trtr:selenium_cell[facing=south,power=0]",
+    "trtr:selenium_cell[facing=west,power=0]",
+    "trtr:selenium_cell[facing=up,power=0]",
+    "trtr:selenium_cell[facing=down,power=0]"
   ],
   "trtr:serpentinite": [
     "trtr:serpentinite"
@@ -3130,6 +3224,18 @@
     "trtr:weathering_bed[fill=0]",
     "trtr:weathering_bed[fill=1]",
     "trtr:weathering_bed[fill=2]"
+  ],
+  "trtr:welded_rail": [
+    "trtr:welded_rail[shape=north_south,waterlogged=false]",
+    "trtr:welded_rail[shape=east_west,waterlogged=false]",
+    "trtr:welded_rail[shape=ascending_east,waterlogged=false]",
+    "trtr:welded_rail[shape=ascending_west,waterlogged=false]",
+    "trtr:welded_rail[shape=ascending_north,waterlogged=false]",
+    "trtr:welded_rail[shape=ascending_south,waterlogged=false]",
+    "trtr:welded_rail[shape=south_east,waterlogged=false]",
+    "trtr:welded_rail[shape=south_west,waterlogged=false]",
+    "trtr:welded_rail[shape=north_west,waterlogged=false]",
+    "trtr:welded_rail[shape=north_east,waterlogged=false]"
   ],
   "trtr:well": [
     "trtr:well"

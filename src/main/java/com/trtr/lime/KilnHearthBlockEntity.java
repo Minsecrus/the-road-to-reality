@@ -82,6 +82,11 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         drawn.add(stack);
     }
 
+    /** 料柱里的料，从下往上。 */
+    public java.util.List<ItemStack> column() {
+        return java.util.List.copyOf(column);
+    }
+
     /** 料柱下行一份。 */
     private void draw(double temperature) {
         ItemStack bottom = column.removeFirst();
@@ -98,7 +103,7 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         addDrawn(lime != null ? lime : bottom);
     }
 
-    /** 扔进窑口的石灰岩和木炭收进料柱。 */
+    /** 扔进窑口的、窑口上架着的漏斗里的石灰岩和木炭收进料柱；漏斗每次一件，按层次来。 */
     private void collectThrown() {
         MasonryScan current = scan();
         if (level == null || current == null || !current.valid() || column.size() >= columnCapacity()) {
@@ -109,6 +114,19 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         for (MasonryScan.Pos cell : current.interior()) {
             x0 = Math.min(x0, cell.x()); y0 = Math.min(y0, cell.y()); z0 = Math.min(z0, cell.z());
             x1 = Math.max(x1, cell.x()); y1 = Math.max(y1, cell.y()); z1 = Math.max(z1, cell.z());
+        }
+        for (MasonryScan.Pos cell : current.interior()) {
+            if (cell.y() != y1 || !(level.getBlockEntity(new BlockPos(cell.x(), y1 + 1, cell.z())) instanceof net.minecraft.world.level.block.entity.HopperBlockEntity hopper)
+                    || !hopper.getBlockState().getValue(net.minecraft.world.level.block.HopperBlock.ENABLED)) {
+                continue;
+            }
+            for (int slot = 0; slot < hopper.getContainerSize(); slot++) {
+                ItemStack held = hopper.getItem(slot);
+                if (!held.isEmpty() && insertItem(held.copyWithCount(1), false)) {
+                    hopper.removeItem(slot, 1);
+                    break;
+                }
+            }
         }
         // 内膛本身，加上窑口上方一格：扔在窑外的东西不收。
         net.minecraft.world.phys.AABB shaft = new net.minecraft.world.phys.AABB(x0, y0, z0, x1 + 1, y1 + 2, z1 + 1);

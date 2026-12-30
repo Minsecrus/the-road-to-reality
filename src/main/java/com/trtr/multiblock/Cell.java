@@ -24,6 +24,8 @@ public record Cell(Kind kind, double ratingK, Lining lining, boolean mortared) {
 
     public static final Cell OPEN = new Cell(Kind.OPEN, 0, Lining.NEUTRAL, false);
     public static final Cell SOLID = new Cell(Kind.SOLID, 0, Lining.NEUTRAL, false);
+    /** 漏斗：实心、不是壁；架在敞口的窑口上时不算堵，气从旁边走，料从它下去。 */
+    public static final Cell HOPPER = new Cell(Kind.SOLID, 1, Lining.NEUTRAL, false);
     public static final Cell OPENING = new Cell(Kind.OPENING, 0, Lining.NEUTRAL, false);
     /** 核心部件自身、砌在壁上的风门：算作壁，但不拉低耐温、不影响砂浆与酸碱判定。 */
     public static final Cell CORE = new Cell(Kind.WALL, Double.POSITIVE_INFINITY, Lining.NEUTRAL, true);
@@ -34,6 +36,10 @@ public record Cell(Kind kind, double ratingK, Lining lining, boolean mortared) {
 
     public static Cell wall(RefractoryTier tier, Lining lining, boolean mortared) {
         return wall(tier.ratingK(), lining, mortared);
+    }
+
+    public boolean isHopper() {
+        return kind == Kind.SOLID && ratingK == 1;
     }
 
     public boolean isCore() {

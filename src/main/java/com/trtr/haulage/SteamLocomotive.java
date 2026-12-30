@@ -248,6 +248,7 @@ public final class SteamLocomotive extends AbstractMinecart {
         if (moved.length() > 0.01) setFront(speed < 0 ? moved.scale(-1) : moved);
         else if (Math.abs(speed) > 0.05) speed = 0; // against a buffer
         haul(carts);
+        turnBeforeTheCartsRunOff(carts);
         if (Math.abs(speed) > 0.02 && tickCount % Math.max(4, (int) (1.6 / Math.abs(speed))) == 0) {
             playSound(SoundEvents.FIRE_EXTINGUISH, 0.15F, 0.6F);
         }
@@ -382,6 +383,16 @@ public final class SteamLocomotive extends AbstractMinecart {
             bunker.extractItem(slot, 1, false);
             boiler.addFuel(IronworksFuels.joules(fuel));
             return;
+        }
+    }
+
+    /** 倒着走时打头的是最后一辆车：它碰到通电的激活铁轨就掉头，不等机车自己压上去，否则车先出了轨。 */
+    private void turnBeforeTheCartsRunOff(List<AbstractMinecart> carts) {
+        if (speed >= 0 || carts.isEmpty()) return;
+        BlockState track = level().getBlockState(carts.getLast().getCurrentRailPosition());
+        if (track.getBlock() instanceof PoweredRailBlock powered && powered.isActivatorRail() && track.getValue(PoweredRailBlock.POWERED)) {
+            speed = 0;
+            setRegulator(-regulator());
         }
     }
 
