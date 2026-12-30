@@ -33,12 +33,12 @@ public class TimberSetBlock extends Block {
 
     public TimberSetBlock(Properties properties) {
         super(properties);
-        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(PROPPED, false));
+        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X).setValue(PROPPED, false).setValue(TimberRot.TARRED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(AXIS, PROPPED);
+        builder.add(AXIS, PROPPED, TimberRot.TARRED);
     }
 
     @Override
@@ -52,6 +52,24 @@ public class TimberSetBlock extends Block {
     protected BlockState updateShape(BlockState state, Direction side, BlockState neighbor, LevelAccessor level, BlockPos pos,
             BlockPos neighborPos) {
         return side == Direction.DOWN ? state.setValue(PROPPED, neighbor.getBlock() instanceof TimberPropBlock) : state;
+    }
+
+    @Override
+    protected boolean isRandomlyTicking(BlockState state) {
+        return !state.getValue(TimberRot.TARRED);
+    }
+
+    @Override
+    protected void randomTick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos,
+            net.minecraft.util.RandomSource random) {
+        TimberRot.randomTick(state, level, pos, random);
+    }
+
+    @Override
+    protected net.minecraft.world.ItemInteractionResult useItemOn(net.minecraft.world.item.ItemStack stack, BlockState state,
+            net.minecraft.world.level.Level level, BlockPos pos, net.minecraft.world.entity.player.Player player,
+            net.minecraft.world.InteractionHand hand, net.minecraft.world.phys.BlockHitResult hit) {
+        return TimberRot.tar(stack, state, level, pos, player);
     }
 
     @Override

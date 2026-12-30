@@ -7,6 +7,13 @@ shapeless('wooden_wedge', ['firewood'], count=2)
 shaped('timber_prop', ['L', 'L'], {'L': '#minecraft:logs'}, count=2)
 shaped('timber_set', ['LL'], {'L': '#minecraft:logs'}, count=2)
 shaped('masonry_arch', ['SS', 'SC'], {'S': 'squared_stone', 'C': 'minecraft:clay_ball'}, count=2)
+# Iron wedges (plug and feathers), the drill steel and steel sets: wrought bar and rolled sections of the iron lines.
+shapeless('plug_and_feathers', ['wrought_iron_bar', 'iron_nails', 'iron_nails'])
+shaped('drill_steel', ['B ', ' B'], {'B': 'wrought_iron_bar'})
+shaped('steel_support', ['II'], {'I': 'i_beam'}, count=2)
+for recipe in ('plug_and_feathers', 'drill_steel'):
+    unlock(recipe, 'wrought_iron_bar')
+unlock('steel_support', 'i_beam')
 for recipe, ingredient in {'wooden_wedge': 'firewood', 'timber_prop': 'firewood', 'timber_set': 'firewood',
                            'masonry_arch': 'squared_stone'}.items():
     unlock(recipe, ingredient)
@@ -24,6 +31,8 @@ chiselling('cut_stone_slab', 'squared_stone', yields=2)
 chiselling('millstone_wheel', 'stone_blank', count=2)
 
 # ---- item models
+for name in ['plug_and_feathers', 'drill_steel']:
+    item_model(name, parent='minecraft:item/handheld')
 for name in ['wooden_wedge', 'black_powder', 'fuse', 'stone_blank', 'squared_stone', 'cut_stone_slab', 'millstone_wheel']:
     item_model(name)
 item_model('creative_rock_drill', parent='minecraft:item/handheld')
@@ -101,6 +110,17 @@ states('timber_set', {key({'axis': axis, 'propped': propped}): variant('timber_s
                       for axis, y in (('x', 0), ('z', 90)) for propped in (False, True)})
 item_from_block('timber_set')
 
+# Rolled I-beam under the roof: two flanges and a web, bolted fishplates at the joints.
+m = Shape('steel_support', 'mech_iron_boards')
+m.box((0, 14, 4), (16, 16, 12), Boards('mech_iron_boards', 'x'))
+m.box((0, 7, 4), (16, 9, 12), Boards('mech_iron_boards', 'x'))
+m.box((0, 9, 7), (16, 14, 9), Beam(IRON, 'x'))
+for x in (1, 13):
+    m.box((x, 9.5, 6.5), (x + 2, 13.5, 9.5), Beam(DARK, 'y'))
+m.save()
+states('steel_support', {'axis=x': variant('steel_support'), 'axis=z': variant('steel_support', y=90)})
+item_from_block('steel_support')
+
 # Load-bearing masonry fills its block: paving on top, voussoirs on the faces, the soffit underneath.
 write('assets/trtr/models/block/masonry_arch.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
     'top': 'trtr:block/mech_arch_top', 'side': 'trtr:block/masonry_arch', 'bottom': 'trtr:block/mech_arch_soffit'}})
@@ -109,7 +129,7 @@ item_from_block('masonry_arch')
 
 # ---- loot (a drilled rock drops what the original rock would, from code)
 block_loot('rubble', [pool('loose_stone', [state_is('rubble', layers=layers)], count=layers) for layers in range(1, 9)])
-for name in ['timber_prop', 'timber_set', 'masonry_arch']:
+for name in ['timber_prop', 'timber_set', 'masonry_arch', 'steel_support']:
     drops_self(name)
 
 # ---- tags
@@ -125,8 +145,18 @@ tag('block', 'roof/layered', ['minecraft:sandstone', 'minecraft:red_sandstone', 
 tag('block', 'roof/weak', ['trtr:soft_rock', '#minecraft:coal_ores'])
 tag('block', 'mineable/shovel', ['trtr:rubble'], 'minecraft')
 tag('block', 'mineable/axe', ['trtr:timber_prop', 'trtr:timber_set'], 'minecraft')
-tag('block', 'mineable/pickaxe', ['trtr:drill_hole', 'trtr:masonry_arch'], 'minecraft')
-tag('item', 'rock_drills', [])  # steel drill rods come with M3c
+tag('block', 'mineable/pickaxe', ['trtr:drill_hole', 'trtr:masonry_arch', 'trtr:steel_support'], 'minecraft')
+tag('block', 'roof_supports/steel', ['trtr:steel_support'])
+# The rocks of the geology module by roof class (docs/019 roof table): quartzite, gabbro hard; slate layered; shale and the
+# coal seams weak. Optional entries: the tag still loads when a block is absent.
+opt = lambda *names: [{'id': f'trtr:{name}', 'required': False} for name in names]
+tag('block', 'roof/hard', opt('quartzite', 'gabbro'))
+tag('block', 'roof/layered', opt('slate', 'schist'))
+tag('block', 'roof/weak', opt('shale', 'lignite_seam', 'bituminous_coal_seam', 'anthracite_seam', 'rock_salt', 'gypsum_rock'))
+tag('block', 'layered_rock', opt('slate', 'shale', 'limestone', 'schist'))
+tag('item', 'iron_wedges', ['trtr:plug_and_feathers'])
+tag('item', 'timber_preservatives', opt('coal_tar_pitch'))
+tag('item', 'rock_drills', ['trtr:drill_steel'])
 tag('item', 'chisels', [])      # filled by the metal tool modules
 
 # ---- translations
@@ -136,6 +166,9 @@ lang({
     'block.trtr.timber_prop': ('木支柱', 'Timber Prop'),
     'block.trtr.timber_set': ('木棚梁', 'Timber Set Beam'),
     'block.trtr.masonry_arch': ('石砌拱', 'Masonry Arch'),
+    'block.trtr.steel_support': ('钢支架', 'Steel Support'),
+    'item.trtr.plug_and_feathers': ('铁楔与羽楔', 'Plug and Feathers'),
+    'item.trtr.drill_steel': ('钢钎', 'Drill Steel'),
     'item.trtr.wooden_wedge': ('木楔', 'Wooden Wedge'),
     'item.trtr.black_powder': ('黑火药', 'Black Powder'),
     'item.trtr.fuse': ('引线', 'Fuse'),

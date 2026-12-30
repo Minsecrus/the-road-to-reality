@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "II"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:i_beam"
+    }
+  },
+  "result": {
+    "id": "trtr:steel_support",
+    "count": 2
+  }
+}

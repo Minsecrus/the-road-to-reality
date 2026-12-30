@@ -2411,5 +2411,8 @@
   "menu.trtr.trade.sell_hint": "把格子里的东西按报价卖掉，钱记在账上",
   "menu.trtr.trade.change_hint": "把账上的余额换成小钱拿走：盐、布、铜环",
   "menu.trtr.trade.buy_hint": "点一下买一件",
-  "menu.trtr.trade.too_dear": "账上的钱不够"
+  "menu.trtr.trade.too_dear": "账上的钱不够",
+  "block.trtr.steel_support": "钢支架",
+  "item.trtr.plug_and_feathers": "铁楔与羽楔",
+  "item.trtr.drill_steel": "钢钎"
 }

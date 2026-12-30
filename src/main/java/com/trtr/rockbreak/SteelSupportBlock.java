@@ -1,0 +1,52 @@
+package com.trtr.rockbreak;
+
+import com.trtr.block.FacingShapes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+
+/**
+ * 铁、钢支架的横梁（docs/019 二：跨 5 格）。工字钢贴着顶板横跨巷道，最长 5 格，两头要有腿或顶着岩壁；
+ * 撑住梁上方和沿巷道前后各一格。不腐朽。承载判定在 {@link RoofCollapse#steelBears}。
+ */
+public class SteelSupportBlock extends Block {
+    public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
+    /** 工字钢：上下两片翼缘，中间一道腹板。 */
+    private static final VoxelShape SHAPE_X = Shapes.or(Block.box(0, 14, 4, 16, 16, 12), Block.box(0, 9, 7, 16, 14, 9),
+            Block.box(0, 7, 4, 16, 9, 12));
+    private static final VoxelShape SHAPE_Z = FacingShapes.of(SHAPE_X).get(Direction.EAST);
+
+    public SteelSupportBlock(Properties properties) {
+        super(properties);
+        registerDefaultState(stateDefinition.any().setValue(AXIS, Direction.Axis.X));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(AXIS);
+    }
+
+    @Override
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        return defaultBlockState().setValue(AXIS, context.getHorizontalDirection().getClockWise().getAxis());
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(AXIS) == Direction.Axis.X ? SHAPE_X : SHAPE_Z;
+    }
+
+    @Override
+    protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+        return com.trtr.block.OpenModel.SHADE;
+    }
+}

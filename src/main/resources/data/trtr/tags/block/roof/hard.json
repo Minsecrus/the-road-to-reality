@@ -4,6 +4,14 @@
     "minecraft:granite",
     "minecraft:basalt",
     "minecraft:smooth_basalt",
-    "minecraft:blackstone"
+    "minecraft:blackstone",
+    {
+      "id": "trtr:quartzite",
+      "required": false
+    },
+    {
+      "id": "trtr:gabbro",
+      "required": false
+    }
   ]
 }

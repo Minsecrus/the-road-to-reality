@@ -38,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class RockBreak {
     /** 作用的来源；决定碎裂后得到什么（木楔沿层理取下石坯）。 */
-    public enum Cause { HAMMER, WEDGE, THERMAL, BLAST, DRILL }
+    public enum Cause { HAMMER, WEDGE, THERMAL, BLAST, DRILL, IRON_WEDGE, PNEUMATIC }
 
     /** 每个已加载的服务端世界的瞬时状态，不存档。 */
     static final class LevelState {
@@ -205,7 +205,7 @@ public final class RockBreak {
         if (isOre(rock)) {
             Block.dropResources(rock, level, pos);
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-        } else if (cause == Cause.WEDGE && isLayered(rock)) {
+        } else if ((cause == Cause.WEDGE && isLayered(rock)) || cause == Cause.IRON_WEDGE) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
             Block.popResource(level, pos, new ItemStack(RockBreakModule.STONE_BLANK.get()));
         } else {
@@ -247,7 +247,7 @@ public final class RockBreak {
     }
 
     /** 钢钎在同一方块上再打一下；打满 20 下成炮眼。返回是否打成。 */
-    static boolean drillStrike(ServerLevel level, BlockPos pos, Direction face) {
+    public static boolean drillStrike(ServerLevel level, BlockPos pos, Direction face) {
         RockData.Cell cell = data(level, pos).getOrCreate(pos.asLong());
         cell.drill++;
         dirty(level, pos, false);
@@ -365,9 +365,9 @@ public final class RockBreak {
         }
     }
 
-    /** 自然冷透：按烧到过的最高温度结算三分之一的强度。 */
+    /** 自然冷透：按烧到过的最高温度结算三分之一的强度。石灰岩只是烧成了一层生石灰，不裂。 */
     private static void settle(ServerLevel level, BlockPos pos, BlockState rock, RockData data, RockData.Cell cell) {
-        double strength = FireSetting.airCooledStrength(cell.peak);
+        double strength = rock.is(RockBreakModule.CALCINING_ROCK) ? 0 : FireSetting.airCooledStrength(cell.peak);
         cell.temperature = 0;
         cell.peak = 0;
         data.prune(pos.asLong());
@@ -399,6 +399,16 @@ public final class RockBreak {
             level.playSound(null, pos, SoundEvents.WOOD_BREAK, SoundSource.BLOCKS, 0.8F, 0.6F);
             if (damage(level, pos, RockDamage.WOODEN_WEDGE, Cause.WEDGE)) return true;
         }
+        if (cell.hot() && rock.is(RockBreakModule.CALCINING_ROCK)) {
+            // 火烧法对石灰岩无效且有害（docs/019）：烧出来的是生石灰，泼水爆沸，岩石不裂。
+            boolean burnt = FireSetting.calcines(cell.peak);
+            cell.temperature = 0;
+            cell.peak = 0;
+            data.prune(pos.asLong());
+            dirty(level, pos, false);
+            if (burnt) slake(level, pos);
+            return true;
+        }
         if (cell.hot()) {
             double temperature = cell.temperature;
             double strength = FireSetting.quenchStrength(temperature);
@@ -425,6 +435,59 @@ public final class RockBreak {
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(FireSetting.STEAM_RADIUS))) {
             entity.hurt(level.damageSources().hotFloor(), 2.0F);
         }
+    }
+
+    /** 生石灰遇水爆沸：比蒸汽烫得重，溅出一份熟石灰。 */
+    private static void slake(ServerLevel level, BlockPos pos) {
+        level.playSound(null, pos, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.BLOCKS, 0.5F, 1.6F);
+        level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 30, 0.8, 0.8, 0.8, 0.05);
+        for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(pos).inflate(FireSetting.STEAM_RADIUS))) {
+            entity.hurt(level.damageSources().hotFloor(), FireSetting.SLAKING_SCALD);
+        }
+        net.minecraft.core.registries.BuiltInRegistries.ITEM.getOptional(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "slaked_lime"))
+                .ifPresent(lime -> Block.popResource(level, pos.above(), new ItemStack(lime)));
+    }
+
+    /**
+     * 铁楔与羽楔（docs/019 一）：打进一个空炮眼，连同同一直线上相邻的炮眼一起各受一次强度 12 的作用；
+     * 裂下来的是石坯，不论岩石有没有层理。
+     * @return 受到作用的炮眼数
+     */
+    public static int splitRow(ServerLevel level, BlockPos pos) {
+        int best = 1;
+        Direction.Axis line = null;
+        for (Direction.Axis axis : Direction.Axis.values()) {
+            int run = 1;
+            for (Direction.AxisDirection sign : Direction.AxisDirection.values()) {
+                BlockPos.MutableBlockPos cursor = pos.mutable();
+                Direction direction = Direction.get(sign, axis);
+                for (int i = 0; i < RockDamage.WEDGE_ROW && emptyHole(level, cursor.move(direction)); i++) run++;
+            }
+            if (run > best) {
+                best = run;
+                line = axis;
+            }
+        }
+        int struck = 0;
+        java.util.List<BlockPos> holes = new java.util.ArrayList<>();
+        holes.add(pos.immutable());
+        if (line != null) {
+            for (Direction.AxisDirection sign : Direction.AxisDirection.values()) {
+                BlockPos.MutableBlockPos cursor = pos.mutable();
+                Direction direction = Direction.get(sign, line);
+                for (int i = 0; i < RockDamage.WEDGE_ROW && emptyHole(level, cursor.move(direction)); i++) holes.add(cursor.immutable());
+            }
+        }
+        for (BlockPos hole : holes) {
+            damage(level, hole, RockDamage.IRON_WEDGE, Cause.IRON_WEDGE);
+            struck++;
+        }
+        return struck;
+    }
+
+    private static boolean emptyHole(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) && level.getBlockEntity(pos) instanceof DrillHoleBlockEntity hole && hole.charge() == 0;
     }
 
     // ---- 裂纹显示与同步

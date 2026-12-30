@@ -44,6 +44,26 @@ public final class RoofStability {
     /** 支护的支撑范围（格）。 */
     public static final int TIMBER_SET_SPAN = 3;
     public static final int MASONRY_ARCH_SPAN = 5;
+    /** 铁、钢支架：跨 5 格（019 支护表）。 */
+    public static final int STEEL_SUPPORT_SPAN = 5;
+
+    // —— 木支护腐朽（019：潮湿巷道里每 20 个游戏日有 5% 概率失效，涂煤焦油后不腐） ——
+    public static final double ROT_CHANCE = 0.05;
+    public static final int ROT_PERIOD_TICKS = 20 * 24000;
+
+    /** 折成每次随机刻的失效概率：一个方块平均每 4096 ÷ randomTickSpeed 刻轮到一次。 */
+    public static double rotChancePerRandomTick(int randomTickSpeed) {
+        if (randomTickSpeed <= 0) return 0;
+        double ticksInPeriod = ROT_PERIOD_TICKS * randomTickSpeed / 4096.0;
+        return 1 - Math.pow(1 - ROT_CHANCE, 1 / ticksInPeriod);
+    }
+
+    // —— 碎石堆的堆角（007）：相邻两堆最多差 6 层（约 37°），再陡就往低处滑一层 ——
+    public static final int RUBBLE_REPOSE_LAYERS = 6;
+
+    public static boolean rubbleSlumps(int layers, int neighbourLayers) {
+        return layers - neighbourLayers > RUBBLE_REPOSE_LAYERS;
+    }
 
     /** 两个方向上连续无支撑顶板的长度，取短边。 */
     public static int shortSide(int runX, int runZ) {

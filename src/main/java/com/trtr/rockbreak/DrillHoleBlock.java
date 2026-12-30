@@ -65,6 +65,19 @@ public class DrillHoleBlock extends Block implements EntityBlock {
         boolean fuse = stack.is(RockBreakModule.FUSE.get());
         boolean igniter = isIgniter(stack);
         boolean drill = RockBreakModule.isDrill(stack);
+        boolean wedge = stack.is(RockBreakModule.IRON_WEDGES);
+        if (wedge) {
+            if (level instanceof ServerLevel server && level.getBlockEntity(pos) instanceof DrillHoleBlockEntity hole) {
+                if (hole.charge() > 0) {
+                    player.displayClientMessage(Component.translatable("message.trtr.drill_hole_full"), true);
+                } else {
+                    RockBreak.splitRow(server, pos);
+                    if (stack.isDamageableItem()) stack.hurtAndBreak(1, player, net.minecraft.world.entity.LivingEntity.getSlotForHand(hand));
+                    level.playSound(null, pos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS, 0.5F, 1.5F);
+                }
+            }
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
+        }
         if (!powder && !clay && !fuse && !igniter && !drill) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

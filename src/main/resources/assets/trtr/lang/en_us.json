@@ -2411,5 +2411,8 @@
   "menu.trtr.trade.sell_hint": "Sell what is in the slot at the price offered; the money goes on the account",
   "menu.trtr.trade.change_hint": "Take the balance away in small change: salt, cloth, copper rings",
   "menu.trtr.trade.buy_hint": "Click to buy one",
-  "menu.trtr.trade.too_dear": "Not enough on the account"
+  "menu.trtr.trade.too_dear": "Not enough on the account",
+  "block.trtr.steel_support": "Steel Support",
+  "item.trtr.plug_and_feathers": "Plug and Feathers",
+  "item.trtr.drill_steel": "Drill Steel"
 }

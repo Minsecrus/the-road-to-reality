@@ -58,6 +58,14 @@ public final class RockBreakModule {
     public static final TagKey<Block> ROOF_WEAK = blockTag("roof/weak");
     /** 钢钎。钢还没有，暂时为空。 */
     public static final TagKey<Item> ROCK_DRILLS = itemTag("rock_drills");
+    /** 铁楔与羽楔：打进空炮眼里。 */
+    public static final TagKey<Item> IRON_WEDGES = itemTag("iron_wedges");
+    /** 涂在木支护上防腐的东西（煤焦油、沥青）。 */
+    public static final TagKey<Item> TIMBER_PRESERVATIVES = itemTag("timber_preservatives");
+    /** 铁、钢支架：带 horizontal_axis 属性的横梁，跨 5 格。 */
+    public static final TagKey<Block> STEEL_SUPPORTS = blockTag("roof_supports/steel");
+    /** 火烧法烧不裂、只会烧成生石灰的岩石（石灰岩）。 */
+    public static final TagKey<Block> CALCINING_ROCK = blockTag("rocks/limestone");
     /** 凿子。由金属工具模块填入。 */
     public static final TagKey<Item> CHISELS = itemTag("chisels");
 
@@ -78,6 +86,11 @@ public final class RockBreakModule {
     public static final DeferredBlock<Block> MASONRY_ARCH = TRTRBlocks.BLOCKS.registerSimpleBlock("masonry_arch",
             BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(2.5F, 6.0F).sound(SoundType.STONE));
 
+    /** 铁、钢支架的横梁：工字钢，跨 5 格，不腐。 */
+    public static final DeferredBlock<SteelSupportBlock> STEEL_SUPPORT = TRTRBlocks.BLOCKS.register("steel_support",
+            () -> new SteelSupportBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(4.0F, 8.0F)
+                    .sound(SoundType.METAL).noOcclusion()));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DrillHoleBlockEntity>> DRILL_HOLE_ENTITY =
             TRTRBlockEntities.TYPES.register("drill_hole", () -> BlockEntityType.Builder
                     .of(DrillHoleBlockEntity::new, DRILL_HOLE.get()).build(null));
@@ -87,6 +100,14 @@ public final class RockBreakModule {
     public static final DeferredItem<BlockItem> TIMBER_PROP_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(TIMBER_PROP);
     public static final DeferredItem<BlockItem> TIMBER_SET_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(TIMBER_SET);
     public static final DeferredItem<BlockItem> MASONRY_ARCH_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(MASONRY_ARCH);
+
+    public static final DeferredItem<BlockItem> STEEL_SUPPORT_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(STEEL_SUPPORT);
+    /** 铁楔与羽楔（M3）：打进空炮眼，强度 12，沿一排炮眼裂下石坯。 */
+    public static final DeferredItem<Item> PLUG_AND_FEATHERS = TRTRItems.ITEMS.registerItem("plug_and_feathers", Item::new,
+            new Item.Properties().durability(96));
+    /** 钢钎（M3c）：配锤打炮眼，20 击一个；潜行时直接破岩，4/击。 */
+    public static final DeferredItem<Item> DRILL_STEEL = TRTRItems.ITEMS.registerItem("drill_steel", Item::new,
+            new Item.Properties().durability(480));
 
     public static final DeferredItem<Item> WOODEN_WEDGE = TRTRItems.ITEMS.registerItem("wooden_wedge", Item::new);
     /** 黑火药。配方由化学模块提供（硝石 + 硫 + 木炭）。 */

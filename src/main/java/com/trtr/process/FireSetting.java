@@ -26,6 +26,15 @@ public final class FireSetting {
      */
     public static final double MAX_PULSE_DAMAGE = 50.0;
 
+    /** 石灰岩的岩面烧到这个温度就成了生石灰（docs/019：火烧法对石灰岩无效且有害）。 */
+    public static final double CALCINE_K = 800.0;
+    /** 生石灰遇水爆沸的烫伤，比蒸汽（2）重一倍。 */
+    public static final float SLAKING_SCALD = 4.0F;
+
+    public static boolean calcines(double peakTemperature) {
+        return peakTemperature >= CALCINE_K;
+    }
+
     /** 贴着火的一秒：向 900 K 靠拢 4%。 */
     public static double heatStep(double temperature) {
         return temperature + (FIRE_K - temperature) * HEAT_RATE;

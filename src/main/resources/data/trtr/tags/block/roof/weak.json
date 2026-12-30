@@ -2,6 +2,30 @@
   "replace": false,
   "values": [
     "trtr:soft_rock",
-    "#minecraft:coal_ores"
+    "#minecraft:coal_ores",
+    {
+      "id": "trtr:shale",
+      "required": false
+    },
+    {
+      "id": "trtr:lignite_seam",
+      "required": false
+    },
+    {
+      "id": "trtr:bituminous_coal_seam",
+      "required": false
+    },
+    {
+      "id": "trtr:anthracite_seam",
+      "required": false
+    },
+    {
+      "id": "trtr:rock_salt",
+      "required": false
+    },
+    {
+      "id": "trtr:gypsum_rock",
+      "required": false
+    }
   ]
 }
