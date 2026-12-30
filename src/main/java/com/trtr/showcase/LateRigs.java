@@ -87,6 +87,7 @@ final class LateRigs {
             rig.liquid(5, 5, 1, Solution.water(400));
             rig.use(1, 1, 1, rig.stack("sulfur", 8), UP);
             rig.use(1, 1, 1, new ItemStack(Items.CHARCOAL, 2), UP);
+            rig.use(1, 1, 1, new ItemStack(Items.TORCH), UP);
             rig.chain(1, 3, "sulfur", "platinum_net", "vanadium_catalyst", "superphosphate", "ammonium_sulfate");
             rig.supply("sulfur", 64);
             rig.supply("platinum_net", 1);
@@ -188,7 +189,10 @@ final class LateRigs {
             rig.vessel(11, 0, 3, "lead_tank", Solution.of(800, com.trtr.chem.Mixture.of(293, FluidSubstances.COPPER_SULFATE, 0.6)
                     .plus(FluidSubstances.SULFURIC_ACID, 0.5), 293));
             rig.set(11, 1, 3, "copper_refining_cell");
-            rig.use(11, 1, 3, rig.stack("crude_copper"), UP);
+            ItemStack blister = com.trtr.component.Compositions.with(rig.i("crude_copper"),
+                    com.trtr.chem.Mixture.of(293, TRTRSubstances.COPPER, 9.6).plus(TRTRSubstances.IRON, 0.4));
+            rig.use(11, 1, 3, blister.copy(), UP);
+            rig.supply(blister.copyWithCount(16));
             rig.chain(3, 5, "draw_plate", "porcelain_insulator", "fuse_link", "crude_copper", "anode_slime", "metal_button");
             rig.supply("crude_copper", 16);
             rig.supply("fuse_link", 8);
@@ -209,7 +213,7 @@ final class LateRigs {
                 rig.wire(x, 1, 3, "busbar");
             }
             for (int index = 0; index < cells.length; index++) {
-                rig.vessel(2 + index, 0, 4, index < 4 || index == 7 ? "glazed_jar" : "stoneware_vat", null);
+                rig.vessel(2 + index, 0, 4, "stoneware_vat", null);
                 rig.set(2 + index, 1, 4, cells[index]);
             }
             rig.liquid(4, 0, 4, Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 5));
@@ -235,10 +239,14 @@ final class LateRigs {
             rig.set(0, 0, 1, "minecraft:lever");
             rig.set(1, 0, 1, "telegraph");
             rig.set(2, 0, 1, "daniell_cell");
-            if (rig.stage.level.getBlockEntity(rig.p(2, 0, 1)) instanceof com.trtr.electric.BatteryBlockEntity cell) cell.fill();
+            if (rig.stage.level.getBlockEntity(rig.p(2, 0, 1)) instanceof com.trtr.electric.BatteryBlockEntity cell) {
+                cell.addZinc(10);
+                cell.pour(Solution.of(400, FluidSubstances.COPPER_SULFATE, 0.5));
+            }
             for (int x = 3; x <= 7; x++) rig.wire(x, 0, 1, "overhead_wire");
             rig.set(8, 0, 1, "telegraph");
             rig.set(2, 0, 2, "voltaic_pile");
+            if (rig.stage.level.getBlockEntity(rig.p(2, 0, 2)) instanceof com.trtr.electric.BatteryBlockEntity pile) pile.addZinc(10);
             rig.supply("zinc_ingot", 8);
             rig.supply("minecraft:copper_ingot", 8);
             rig.supply("cloth", 8);

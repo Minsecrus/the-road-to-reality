@@ -2588,5 +2588,6 @@
   "showcase.trtr.rig.settlement": "Settlement",
   "showcase.trtr.rig.settlement.hint": "Plaza fire, a six-bed longhouse, well, stall, store; five settlers assigned (farmer, woodcutter, charcoal burner, gatherer, potter), one idle, a trader; three road types, dock and route flags",
   "showcase.trtr.rig.assay_office": "Assay office",
-  "showcase.trtr.rig.assay_office.hint": "Bench loaded with reagent; a pyrometric cone in the kiln; every instrument is in the chest"
+  "showcase.trtr.rig.assay_office.hint": "Bench loaded with reagent; a pyrometric cone in the kiln; every instrument is in the chest",
+  "commands.trtr.showcase.claimed": "You are now trusted in %s exhibition settlement(s) and can assign workers"
 }

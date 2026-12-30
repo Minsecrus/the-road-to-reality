@@ -14,7 +14,10 @@ stops; there is no fallback to a visible window.
 #>
 param(
     [int]$TimeoutSeconds = 600,
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    # Instead of the block / item / screen sheets: build the exhibition world (docs/035) and fly down its street,
+    # one overview and one gallery shot per hall and a close-up of every rig.
+    [switch]$Showcase
 )
 
 $ErrorActionPreference = 'Stop'
@@ -55,6 +58,8 @@ foreach ($stale in 'screenshots', 'client-check-manifest.json', 'console.log', '
     if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force -Confirm:$false }
 }
 
+# The client reads its mode from the environment, which the launcher and the client inherit.
+$env:TRTR_CLIENT_CHECK_MODE = if ($Showcase) { 'showcase' } else { '' }
 Write-Host "== client on a hidden desktop (timeout $TimeoutSeconds s)"
 $summary = & $shell -NoProfile -File $launcher -CommandLine $commandLine -WorkingDirectory $gameDir `
     -TimeoutSeconds $TimeoutSeconds -OutputFile (Join-Path $gameDir 'console.log')

@@ -18,7 +18,7 @@ import net.neoforged.fml.ModList;
  * package of the entry's own class, else {@code core}. Same rule as the registry dump of the resource check.
  */
 final class Owners {
-    private static final String ROOT = "com.trtr.";
+    private static final String ROOT = TRTR.class.getPackageName() + ".";
 
     static Map<Object, String> scan() {
         Map<Object, String> owners = new IdentityHashMap<>();

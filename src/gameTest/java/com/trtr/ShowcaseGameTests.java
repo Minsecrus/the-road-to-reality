@@ -48,8 +48,15 @@ public class ShowcaseGameTests {
                 .thenIdle(RUN_TICKS)
                 .thenExecute(() -> {
                     List<String> changed = Showcase.audit(level);
-                    // A second run must find nothing to do: the build is idempotent.
+                    // Leave the test world as it was for the other tests: no forced chunks, no settlement of ours.
                     Showcase.release();
+                    var settlements = com.trtr.settler.SettlementData.get(level);
+                    for (var settlement : java.util.List.copyOf(settlements.all())) {
+                        if (Showcase.bounds(origin).contains(settlement.center().getCenter())) {
+                            com.trtr.settler.Settlements.residents(level, settlement).forEach(net.minecraft.world.entity.Entity::discard);
+                            settlements.remove(settlement);
+                        }
+                    }
                     helper.assertTrue(changed.isEmpty(), "Rigs that changed in " + RUN_TICKS + " ticks: " + changed);
                 })
                 .thenSucceed();

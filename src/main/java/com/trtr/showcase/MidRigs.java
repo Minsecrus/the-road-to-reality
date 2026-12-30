@@ -128,13 +128,15 @@ final class MidRigs {
             rig.vessel(7, 0, 1, "wooden_bucket", Solution.water(1000));
             rig.set(7, 1, 1, "pump[facing=up]");
             rig.set(8, 1, 1, "minecraft:lever");
+            rig.set(6, 0, 1, "minecraft:stone_bricks");
+            rig.set(6, 1, 1, "hand_crank");
             rig.vessel(7, 2, 1, "stoneware_vat", null);
             rig.set(9, 0, 1, "lead_pipe");
             rig.set(10, 0, 1, "cast_iron_pipe");
             rig.set(9, 0, 2, "redstone_valve");
             rig.set(10, 0, 2, "wooden_trough");
             // Vats of every material in a row.
-            rig.vessel(1, 0, 4, "glazed_jar", Solution.water(500));
+            rig.vessel(1, 0, 4, "glazed_jar", Solution.water(200));
             rig.vessel(2, 0, 4, "lead_tank", Solution.of(1000, FluidSubstances.SULFURIC_ACID, 2));
             rig.vessel(3, 0, 4, "iron_tank", Solution.water(1000));
             rig.vessel(4, 0, 4, "settling_tank", Solution.water(1000));
@@ -162,7 +164,8 @@ final class MidRigs {
             for (int x = 4; x <= 6; x++) rig.vessel(x, 0, 1, "crystallising_pond", Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 0.6));
             rig.campfire(8, 0, 1);
             rig.vessel(8, 1, 1, "evaporating_pan", Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 4));
-            rig.campfire(9, 0, 1);
+            // No fire under the lead pan: boiled past 78 % the acid eats the lead (that is the chemical works' own lesson).
+            rig.set(9, 0, 1, "minecraft:stone_bricks");
             rig.vessel(9, 1, 1, "lead_evaporating_pan", Solution.of(1000, FluidSubstances.SULFURIC_ACID, 3));
             rig.chain(3, 3, "wood_ash", "potash", "salt", "crystals", "unfired_glazed_jar", "glazed_jar");
             rig.supply("minecraft:water_bucket", 1);
@@ -323,6 +326,7 @@ final class MidRigs {
         // ---- ironworks and steam
         add(Hall.IRONWORKS, "coke_ovens", 12, 4, rig -> {
             rig.set(1, 0, 1, "beehive_oven[facing=north]");
+            rig.chamber(1, 0, 1, "minecraft:bricks", 0);
             for (int i = 0; i < 10; i++) rig.use(1, 0, 1, new ItemStack(Items.COAL), NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
             // By-product oven: its chamber above the core, the gas main through the condenser into a holder, tar into the barrel.
@@ -438,11 +442,17 @@ final class MidRigs {
         });
         add(Hall.IRONWORKS, "steel_furnaces", 12, 4, rig -> {
             rig.set(1, 0, 1, "puddling_furnace[facing=north]");
+            rig.chamber(1, 0, 1, FIREBRICK, 10);
+            MultiblockCoreBlockEntity puddler = rig.be(1, 0, 1);
+            rig.check(puddler.scan().valid(), "puddling furnace chamber: " + puddler.scan().failure());
             rig.use(1, 0, 1, rig.stack("pig_iron", 5), NORTH);
             for (int i = 0; i < 8; i++) rig.use(1, 0, 1, new ItemStack(Items.COAL), NORTH);
             rig.set(4, 0, 1, "open_hearth[facing=north]");
+            rig.chamber(4, 0, 1, "silica_bricks", 8);
             rig.set(3, 0, 1, "hot_blast_stove");
             rig.set(5, 0, 1, "hot_blast_stove");
+            MultiblockCoreBlockEntity hearth = rig.be(4, 0, 1);
+            rig.check(hearth.scan().valid(), "open hearth chamber: " + hearth.scan().failure());
             rig.use(4, 0, 1, rig.stack("pig_iron", 10), NORTH);
             rig.use(4, 0, 1, rig.stack("wrought_iron_bar", 10), NORTH);
             for (int i = 0; i < 8; i++) rig.use(4, 0, 1, rig.stack("coke"), NORTH);
@@ -452,8 +462,8 @@ final class MidRigs {
             rig.use(7, 0, 1, rig.stack("pig_iron", 2), NORTH);
             for (int i = 0; i < 8; i++) rig.use(7, 0, 1, rig.stack("coke"), NORTH);
             rig.set(9, 0, 1, "basic_converter");
-            rig.set(10, 0, 1, "silica_bricks");
-            rig.set(10, 1, 1, "dolomite_bricks");
+            rig.set(10, 0, 2, "silica_bricks");
+            rig.set(10, 1, 2, "dolomite_bricks");
             rig.chain(0, 3, "pig_iron", "rabble", "iron_bloom", "wrought_iron_bar", "spiegeleisen", "sampling_spoon", "blast_furnace_slag");
             rig.supply("pig_iron", 32);
             rig.supply("wrought_iron_bar", 16);

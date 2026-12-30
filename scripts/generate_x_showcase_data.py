@@ -52,6 +52,8 @@ MESSAGES = {
     'commands.trtr.showcase.busy': ('上一次布展还没有结束', 'The previous build is still running'),
     'commands.trtr.showcase.none': ('这个世界里还没有展览，先用 /trtr showcase build', 'This world has no exhibition yet: use /trtr showcase build first'),
     'commands.trtr.showcase.no_hall': ('没有这个展厅', 'No such hall'),
+    'commands.trtr.showcase.claimed': ('已把你加入 %s 个展览聚落的授权名单，可以指派工人了',
+                                       'You are now trusted in %s exhibition settlement(s) and can assign workers'),
 }
 
 

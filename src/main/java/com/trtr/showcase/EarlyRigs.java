@@ -411,11 +411,13 @@ final class EarlyRigs {
             rig.supply("minecraft:wheat", 32);
         });
         add(Hall.POWER, "windmill", 6, 3, rig -> {
-            rig.set(1, 3, 1, "windmill");
-            rig.set(1, 2, 1, "wooden_shaft[axis=y]");
-            rig.set(1, 1, 1, "wooden_shaft[axis=y]");
-            rig.set(1, 0, 1, "gearbox");
-            rig.set(2, 0, 1, "wooden_shaft[axis=x]");
+            // The sails turn a horizontal axle; a gearbox turns it down a vertical shaft to the stones.
+            rig.posts(1, 1, 3);
+            rig.set(1, 3, 1, "windmill[axis=x]");
+            rig.set(2, 3, 1, "gearbox");
+            rig.set(2, 2, 1, "wooden_shaft[axis=y]");
+            rig.set(2, 1, 1, "wooden_shaft[axis=y]");
+            rig.set(2, 0, 1, "gearbox");
             rig.set(3, 0, 1, "millstone[facing=north]");
             rig.use(3, 0, 1, new ItemStack(Items.WHEAT, 32), UP);
             rig.supply("minecraft:wheat", 64);

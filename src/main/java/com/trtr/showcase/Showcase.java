@@ -571,6 +571,73 @@ public final class Showcase {
         return problems;
     }
 
+    /** For every rig: how many of its blocks are burning or turning right now ("hall/rig" -> {lit, running}). */
+    public static Map<String, int[]> activity(ServerLevel level) {
+        ShowcaseData data = ShowcaseData.get(level);
+        Map<String, int[]> active = new TreeMap<>();
+        for (Hall hall : Hall.values()) {
+            for (ShowcaseData.RigBlock block : data.rigBlocks(hall)) {
+                BlockPos pos = BlockPos.of(block.pos());
+                if (!level.isLoaded(pos)) continue;
+                BlockState state = level.getBlockState(pos);
+                int[] counts = active.computeIfAbsent(hall.key() + "/" + block.rig(), key -> new int[2]);
+                if (state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)) counts[0]++;
+                if (state.hasProperty(com.trtr.block.Looks.RUNNING) && state.getValue(com.trtr.block.Looks.RUNNING)) counts[1]++;
+            }
+        }
+        return active;
+    }
+
+    /**
+     * What every device of every rig says about itself (the line a player gets by right-clicking it), and whether its
+     * masonry is valid: "hall/rig block x,y,z: text". For the headless report.
+     */
+    public static List<String> statuses(ServerLevel level) {
+        List<String> lines = new ArrayList<>();
+        ShowcaseData data = ShowcaseData.get(level);
+        for (Hall hall : Hall.values()) {
+            for (ShowcaseData.RigBlock block : data.rigBlocks(hall)) {
+                BlockPos pos = BlockPos.of(block.pos());
+                if (!level.isLoaded(pos)) continue;
+                var entity = level.getBlockEntity(pos);
+                if (entity == null) continue;
+                StringBuilder text = new StringBuilder();
+                for (String name : new String[] {"structureValid", "structureStatus", "status"}) {
+                    try {
+                        Object value = entity.getClass().getMethod(name).invoke(entity);
+                        if (value instanceof Component component) text.append(' ').append(component.getString());
+                        else if (value instanceof Boolean valid) text.append(valid ? " [structure valid]" : " [STRUCTURE INVALID]");
+                    } catch (ReflectiveOperationException | RuntimeException none) {
+                        // this device has no such line
+                    }
+                }
+                if (entity instanceof com.trtr.power.MechanicalBlockEntity mechanical) {
+                    text.append(" [shaft ratio ").append(String.format(java.util.Locale.ROOT, "%.2f", mechanical.ratio())).append(']');
+                }
+                if (!text.isEmpty()) {
+                    lines.add(hall.key() + "/" + block.rig() + " " + block.block().substring(5) + " " + pos.toShortString() + ":" + text);
+                }
+            }
+        }
+        return lines;
+    }
+
+    /** The box round the blocks of every rig of a hall ("rig" -> {minX, minY, minZ, maxX, maxY, maxZ}), for cameras. */
+    public static Map<String, int[]> rigBoxes(ServerLevel level, Hall hall) {
+        Map<String, int[]> boxes = new LinkedHashMap<>();
+        for (ShowcaseData.RigBlock block : ShowcaseData.get(level).rigBlocks(hall)) {
+            BlockPos pos = BlockPos.of(block.pos());
+            int[] box = boxes.computeIfAbsent(block.rig(), key -> new int[] {pos.getX(), pos.getY(), pos.getZ(), pos.getX(), pos.getY(), pos.getZ()});
+            box[0] = Math.min(box[0], pos.getX());
+            box[1] = Math.min(box[1], pos.getY());
+            box[2] = Math.min(box[2], pos.getZ());
+            box[3] = Math.max(box[3], pos.getX());
+            box[4] = Math.max(box[4], pos.getY());
+            box[5] = Math.max(box[5], pos.getZ());
+        }
+        return boxes;
+    }
+
     private static MutableComponent exhibitText(String descriptionId, ResourceLocation id) {
         MutableComponent text = Stage.named(descriptionId, id.toString());
         String hint = "tooltip.trtr." + id.getPath();

@@ -17,7 +17,7 @@ import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 /**
- * {@code /trtr showcase build | update | reset <hall> | goto <hall> | list} (permission level 2).
+ * {@code /trtr showcase build | update | reset <hall> | goto <hall> | claim | list} (permission level 2).
  * build: lays the exhibition out from where the caller stands (or again at the place the world remembers);
  * update: rebuilds only the halls whose registered content changed; reset: rebuilds and re-charges one hall.
  */
@@ -35,6 +35,7 @@ public final class ShowcaseCommands {
                 .then(Commands.literal("goto").then(Commands.argument("hall", StringArgumentType.word()).suggests((context, builder) ->
                         SharedSuggestionProvider.suggest(java.util.Arrays.stream(Hall.values()).map(Hall::key), builder))
                         .executes(ShowcaseCommands::goTo)))
+                .then(Commands.literal("claim").executes(ShowcaseCommands::claim))
                 .then(Commands.literal("list").executes(ShowcaseCommands::list))));
     }
 
@@ -87,6 +88,21 @@ public final class ShowcaseCommands {
         BlockPos door = Showcase.entrance(origin, hall);
         player.teleportTo(player.serverLevel(), door.getX() + 0.5, door.getY(), door.getZ() + 0.5, Showcase.side(hall) > 0 ? 0 : 180, 0);
         return 1;
+    }
+
+    /** The exhibition's settlement was founded by the builder: this puts the caller on its trusted list, to assign workers. */
+    private static int claim(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
+        ServerPlayer player = context.getSource().getPlayerOrException();
+        int claimed = 0;
+        for (com.trtr.settler.Settlement settlement : com.trtr.settler.SettlementData.get(player.serverLevel()).all()) {
+            if (settlement.owner().equals(LateRigs.FOUNDER)) {
+                settlement.authorise(player.getUUID());
+                claimed++;
+            }
+        }
+        int count = claimed;
+        context.getSource().sendSuccess(() -> Component.translatable("commands.trtr.showcase.claimed", count), false);
+        return claimed;
     }
 
     private static int list(CommandContext<CommandSourceStack> context) {

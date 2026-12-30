@@ -42,8 +42,11 @@ public final class ShowcaseHeadless {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static volatile int exitCode = -1;
     private static long soakUntil = -1;
+    private static long builtAt;
     private static Showcase.Report built;
     private static final List<String> lines = new ArrayList<>();
+    /** What was burning and turning a few seconds after the build, to compare with the end of the soak. */
+    private static java.util.Map<String, int[]> before;
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onStarted(ServerStartedEvent event) {
@@ -70,6 +73,7 @@ public final class ShowcaseHeadless {
         LOGGER.info("TRTR showcase: {} the exhibition at {}", fresh ? "building" : "updating", origin.toShortString());
         Showcase.start(level, origin, fresh || REBUILD ? Showcase.Mode.BUILD : Showcase.Mode.UPDATE, null, SOAK_MINUTES > 0, report -> {
             built = report;
+            builtAt = level.getGameTime();
             soakUntil = level.getGameTime() + SOAK_MINUTES * 1200L;
             if (SOAK_MINUTES > 0) server.tickRateManager().requestGameToSprint(SOAK_MINUTES * 1200);
         });
@@ -80,15 +84,24 @@ public final class ShowcaseHeadless {
         if (!ACTIVE || built == null || exitCode >= 0) return;
         MinecraftServer server = event.getServer();
         ServerLevel level = server.overworld();
-        if (level.getGameTime() < soakUntil) return;
+        if (before == null && level.getGameTime() >= builtAt + 100) before = Showcase.activity(level);
+        if (level.getGameTime() < Math.max(soakUntil, builtAt + 120)) return;
         List<String> audit = Showcase.audit(level);
         lines.add("halls rebuilt: " + built.rebuilt);
         lines.add("blocks " + built.blocks + ", state samples " + built.samples + ", items " + built.items + ", rigs " + built.rigs);
         lines.add("exhibited ids: " + ShowcaseData.get(level).exhibited().size());
-        lines.add("soak minutes: " + SOAK_MINUTES);
+        lines.add("soak minutes: " + SOAK_MINUTES + " (game time " + level.getGameTime() + ")");
+        if (before == null) before = Showcase.activity(level);
+        Showcase.activity(level).forEach((rig, now) -> {
+            int[] then = before.getOrDefault(rig, new int[2]);
+            if (now[0] + now[1] + then[0] + then[1] == 0) return;
+            String verdict = SOAK_MINUTES > 0 && now[0] + now[1] == 0 ? "STOPPED " : "ACTIVE ";
+            lines.add(verdict + rig + ": lit " + then[0] + " -> " + now[0] + ", running " + then[1] + " -> " + now[1]);
+        });
         built.problems.forEach(problem -> lines.add("BUILD PROBLEM " + problem));
         audit.forEach(problem -> lines.add("RIG CHANGED " + problem));
         lines.forEach(line -> LOGGER.info("TRTR showcase report: {}", line));
+        Showcase.statuses(level).forEach(line -> lines.add("STATUS " + line));
         try {
             Files.write(Path.of("showcase-report.txt"), lines, StandardCharsets.UTF_8);
         } catch (Exception error) {

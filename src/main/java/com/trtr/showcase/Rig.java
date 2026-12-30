@@ -166,6 +166,16 @@ public final class Rig {
         for (int dx = 0; dx <= 7; dx++) water(x + dx, top, z);
     }
 
+    /**
+     * The closed chamber of a furnace whose core stands at (x, y, z): the cavity above the core walled on four sides
+     * and roofed, with a stack of the given height on the roof.
+     */
+    public void chamber(int x, int y, int z, String wall, int stack) {
+        for (Direction side : Direction.Plane.HORIZONTAL) set(x + side.getStepX(), y + 1, z + side.getStepZ(), wall);
+        set(x, y + 2, z, wall);
+        for (int up = 1; up <= stack; up++) set(x, y + 2 + up, z, "refractory_bricks");
+    }
+
     /** Posts under something that stands above the floor. */
     public void posts(int x, int z, int below) {
         for (int y = 0; y < below; y++) set(x, y, z, net.minecraft.world.level.block.Blocks.SPRUCE_FENCE.defaultBlockState());
