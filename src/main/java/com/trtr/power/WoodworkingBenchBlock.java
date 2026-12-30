@@ -66,7 +66,8 @@ public class WoodworkingBenchBlock extends Block implements EntityBlock {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof WoodworkingBenchBlockEntity bench) {
-            bench.craft(player);
+            // 木工工具先挂到台子上（这一种还空着的话），否则按样板做一件
+            if (!bench.hang(stack)) bench.craft(player);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());
     }
@@ -81,5 +82,14 @@ public class WoodworkingBenchBlock extends Block implements EntityBlock {
             player.displayClientMessage(bench.describe(), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    /** 拆台子：挂着的工具掉出来。 */
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof WoodworkingBenchBlockEntity bench) {
+            bench.takeTools().forEach(tool -> Block.popResource(level, pos, tool));
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 }

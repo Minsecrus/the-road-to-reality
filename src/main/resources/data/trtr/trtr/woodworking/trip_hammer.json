@@ -1,0 +1,23 @@
+{
+  "output": "trtr:trip_hammer",
+  "count": 1,
+  "order": 180,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "tag": "minecraft:logs",
+      "count": 2
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    },
+    {
+      "item": "trtr:wooden_shaft",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "output": "trtr:wooden_shaft",
+  "count": 2,
+  "order": 20,
+  "tools": [
+    "saw",
+    "plane",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "tag": "minecraft:logs",
+      "count": 1
+    }
+  ]
+}

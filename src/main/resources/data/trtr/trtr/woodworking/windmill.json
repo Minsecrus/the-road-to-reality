@@ -1,0 +1,23 @@
+{
+  "output": "trtr:windmill",
+  "count": 1,
+  "order": 160,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "item": "trtr:wooden_shaft",
+      "count": 1
+    },
+    {
+      "item": "trtr:wheel_spoke",
+      "count": 4
+    },
+    {
+      "tag": "minecraft:wool",
+      "count": 4
+    }
+  ]
+}

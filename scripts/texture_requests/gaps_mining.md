@@ -23,3 +23,4 @@ Sprites referenced by the models added while closing the gaps of docs/015, 019, 
 | `block/salt_spring_rim.png` | block `salt_spring` (geology) | Damp earth crusted with white salt, the rim round the brine pool. |
 | `item/blue_glass.png` | item `blue_glass` (knowledge) | A small square pane of deep cobalt-blue glass with a ground edge and one bright corner highlight. |
 | `item/barometer.png` | item `barometer` (knowledge) | A tall glass tube on a wooden board with a brass scale, a silvery mercury column and a small cistern at the foot. |
+| `item/hand_plane.png` | item `hand_plane` (power) | A wooden jack plane seen from the side: a long beech stock, a raked iron held by a wedge, a curl of shaving at the mouth. |

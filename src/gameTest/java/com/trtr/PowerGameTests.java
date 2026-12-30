@@ -512,6 +512,11 @@ public class PowerGameTests {
         helper.setBlock(benchPos, PowerModule.WOODWORKING_BENCH.get());
         WoodworkingBenchBlockEntity bench = (WoodworkingBenchBlockEntity) helper.getBlockEntity(benchPos);
         helper.assertTrue(bench.recipe().id().equals("wooden_gear"), "The first pattern is the gear");
+        // docs/013: the bench works with a saw, a plane and a chisel; they hang on it (docs/034)
+        for (String tool : new String[] {"iron_saw", "hand_plane", "iron_chisel"}) {
+            bench.hang(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, tool))));
+        }
 
         player.getInventory().add(new ItemStack(Items.STICK, 1));
         ItemStack planks = new ItemStack(Items.SPRUCE_PLANKS, 3);

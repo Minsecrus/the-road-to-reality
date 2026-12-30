@@ -46,6 +46,10 @@ public final class PowerModule {
     public static final DeferredItem<Item> BARREL_HOOP = TRTRItems.ITEMS.registerItem("barrel_hoop", Item::new);
     public static final DeferredItem<Item> DRIVE_BELT = TRTRItems.ITEMS.registerItem("drive_belt", Item::new);
 
+    /** 刨（docs/013：铁锯、刨、凿出现后才有木工台）：木刨身里卡一片凿头当刨刀。 */
+    public static final DeferredItem<Item> HAND_PLANE = TRTRItems.ITEMS.registerItem("hand_plane", Item::new,
+            new Item.Properties().durability(250));
+
     // —— 传动 ——
     public static final DeferredBlock<ShaftBlock> WOODEN_SHAFT = block("wooden_shaft",
             () -> new ShaftBlock(wood(), PowerSettlement.WOODEN_SHAFT_LOSS, false, 3, TransmissionBlockEntity::new));

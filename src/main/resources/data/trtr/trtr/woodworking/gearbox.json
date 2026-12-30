@@ -1,0 +1,19 @@
+{
+  "output": "trtr:gearbox",
+  "count": 1,
+  "order": 70,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "item": "trtr:wooden_gear",
+      "count": 4
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 4
+    }
+  ]
+}

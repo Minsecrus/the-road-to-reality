@@ -577,7 +577,7 @@
   "tooltip.trtr.saw": "300 W：6 秒锯一根原木，出 6 块板",
   "tooltip.trtr.chain_pump": "每 8 格扬程 200 W：把正下方的水提到出水口",
   "tooltip.trtr.winch": "每 10 格 300 W：把井底容器里的东西提上来，2 秒一件",
-  "tooltip.trtr.woodworking_bench": "空手右键翻样板，拿着材料右键制作",
+  "tooltip.trtr.woodworking_bench": "空手右键翻样板，拿着材料右键制作；锯、刨、凿右键挂到台子上（或带在身上）",
   "tooltip.trtr.barrel": "桶板加铁箍，容量 8000 mB",
   "curios.identifier.face": "面部",
   "curios.modifiers.face": "戴在面部时：",
@@ -2507,5 +2507,10 @@
   "warning.trtr.firedamp": "安全灯的火焰拉长了：瓦斯 %s%%",
   "warning.trtr.firedamp_explosive": "瓦斯 %s%%，在爆炸限内！灭掉一切明火",
   "warning.trtr.low_oxygen": "安全灯发暗：氧气只有 %s%%",
-  "warning.trtr.carbon_monoxide": "笼里的鸟蔫了：有一氧化碳"
+  "warning.trtr.carbon_monoxide": "笼里的鸟蔫了：有一氧化碳",
+  "item.trtr.hand_plane": "刨",
+  "message.trtr.woodworking_needs_tool": "这个样板要用%s：挂到台子上，或带在身上",
+  "message.trtr.woodworking_tool.saw": "锯",
+  "message.trtr.woodworking_tool.plane": "刨",
+  "message.trtr.woodworking_tool.chisel": "凿"
 }

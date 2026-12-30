@@ -15,12 +15,40 @@ import net.minecraft.world.level.ItemLike;
 /**
  * 木工台的配方（docs/013 木工与机械件）：齿轮、轴、轮辐、桶板、桶，以及用它们装配的机械。
  * 配方是"若干种材料各若干件 → 一叠成品"，材料从玩家背包里扣。
- * 扩展点：{@link #register} 追加配方。
+ * <p>
+ * 配方是数据：{@code data/<命名空间>/trtr/woodworking/*.json}，由 {@link WoodworkingLoader} 在数据包加载时读入
+ * （{@code {"output": "trtr:wooden_gear", "count": 1, "order": 10, "inputs": [{"tag": "minecraft:planks", "count": 4},
+ * {"item": "minecraft:stick", "count": 1}], "tools": ["saw", "plane", "chisel"]}}）。数据包可以增删改。
+ * 下面 {@link #seed} 里的那一份只是没有收到数据时的后备（连到别人服务器上的客户端，配方查看器用它）。
+ * 扩展点：{@link #register} 追加配方（排在数据之后）。
+ * <p>
+ * 工具（docs/013：铁锯、刨、凿出现后才有木工台）：每条配方列出要用的工具种类，标签 {@code trtr:woodworking_tools/<种类>}；
+ * 工具挂在台子上或带在身上，每做一件各磨损一点。
  */
 public final class WoodworkingRecipes {
     public record Input(Ingredient ingredient, int count) {}
 
-    public record Recipe(String id, Supplier<ItemStack> output, List<Input> inputs) {
+    /** 三种工具，都要。 */
+    public static final List<String> ALL_TOOLS = List.of("saw", "plane", "chisel");
+
+    public static net.minecraft.tags.TagKey<net.minecraft.world.item.Item> toolTag(String kind) {
+        return net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "woodworking_tools/" + kind));
+    }
+
+    /** 这件东西是哪一种木工工具；不是返回 null。 */
+    public static String toolKind(ItemStack stack) {
+        for (String kind : ALL_TOOLS) {
+            if (stack.is(toolTag(kind))) return kind;
+        }
+        return null;
+    }
+
+    public record Recipe(String id, Supplier<ItemStack> output, List<Input> inputs, List<String> tools) {
+        public Recipe(String id, Supplier<ItemStack> output, List<Input> inputs) {
+            this(id, output, inputs, ALL_TOOLS);
+        }
+
         public boolean canCraft(Inventory inventory) {
             for (Input input : inputs) {
                 int found = 0;
@@ -79,21 +107,53 @@ public final class WoodworkingRecipes {
     private static final List<Recipe> RECIPES = new ArrayList<>();
     private static boolean seeded;
 
+    private static final List<Recipe> EXTRA = new ArrayList<>();
+
     public static synchronized void register(Recipe recipe) {
-        RECIPES.add(recipe);
+        if (seeding) RECIPES.add(recipe);
+        else {
+            EXTRA.add(recipe);
+            RECIPES.add(recipe);
+        }
     }
+
+    private static boolean seeding;
 
     /** 开始写一条配方：{@code recipe("wooden_gear", GEAR, 1).needs(4, ItemTags.PLANKS).register()}。 */
     public static Builder recipe(String id, ItemLike output, int count) {
         return new Builder(id, () -> new ItemStack(output, count));
     }
 
+    private static volatile List<Recipe> loaded;
+
+    /** 数据包里读到的配方（{@link WoodworkingLoader}）；null 表示还没有读到，用后备的那一份。 */
+    static void setLoaded(List<Recipe> recipes) {
+        loaded = recipes == null || recipes.isEmpty() ? null : List.copyOf(recipes);
+    }
+
+    /** 现在用的是不是数据包里的配方。 */
+    public static boolean dataDriven() {
+        return loaded != null;
+    }
+
     public static synchronized List<Recipe> all() {
+        List<Recipe> data = loaded;
+        if (data != null) {
+            if (EXTRA.isEmpty()) return data;
+            List<Recipe> both = new ArrayList<>(data);
+            both.addAll(EXTRA);
+            return List.copyOf(both);
+        }
         if (!seeded) {
             seeded = true;
             List<Recipe> extra = new ArrayList<>(RECIPES);
             RECIPES.clear();
-            seed();
+            seeding = true;
+            try {
+                seed();
+            } finally {
+                seeding = false;
+            }
             RECIPES.addAll(extra);
         }
         return List.copyOf(RECIPES);

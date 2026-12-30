@@ -1,0 +1,23 @@
+{
+  "output": "trtr:clutch",
+  "count": 1,
+  "order": 100,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "item": "trtr:wooden_shaft",
+      "count": 1
+    },
+    {
+      "item": "trtr:wooden_gear",
+      "count": 2
+    },
+    {
+      "item": "minecraft:redstone",
+      "count": 1
+    }
+  ]
+}

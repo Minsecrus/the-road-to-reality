@@ -1,0 +1,16 @@
+{
+  "output": "trtr:wheel_paddle",
+  "count": 2,
+  "order": 40,
+  "tools": [
+    "saw",
+    "plane",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "tag": "minecraft:planks",
+      "count": 1
+    }
+  ]
+}

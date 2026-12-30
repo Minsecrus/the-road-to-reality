@@ -577,7 +577,7 @@
   "tooltip.trtr.saw": "300 W: saws a log into 6 planks every 6 seconds",
   "tooltip.trtr.chain_pump": "200 W per 8 blocks of head: lifts the water below to its spout",
   "tooltip.trtr.winch": "300 W per 10 blocks: hoists items out of a container at the shaft bottom, one every 2 seconds",
-  "tooltip.trtr.woodworking_bench": "Empty hand flips the pattern; use with materials in hand to make it",
+  "tooltip.trtr.woodworking_bench": "Empty hand flips the pattern; use with materials in hand to make it. Hang a saw, a plane and a chisel on it (or carry them)",
   "tooltip.trtr.barrel": "Staves and hoops; holds 8000 mB",
   "curios.identifier.face": "Face",
   "curios.modifiers.face": "When worn on face:",
@@ -2507,5 +2507,10 @@
   "warning.trtr.firedamp": "The safety lamp flame is lengthening: firedamp %s%%",
   "warning.trtr.firedamp_explosive": "Firedamp %s%%, inside the explosive range! Put out every naked flame",
   "warning.trtr.low_oxygen": "The safety lamp burns dim: oxygen down to %s%%",
-  "warning.trtr.carbon_monoxide": "The bird in the cage is drooping: carbon monoxide"
+  "warning.trtr.carbon_monoxide": "The bird in the cage is drooping: carbon monoxide",
+  "item.trtr.hand_plane": "Plane",
+  "message.trtr.woodworking_needs_tool": "This pattern needs %s: hang one on the bench or carry it",
+  "message.trtr.woodworking_tool.saw": "a saw",
+  "message.trtr.woodworking_tool.plane": "a plane",
+  "message.trtr.woodworking_tool.chisel": "a chisel"
 }

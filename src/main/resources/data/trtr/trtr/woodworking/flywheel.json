@@ -1,0 +1,23 @@
+{
+  "output": "trtr:flywheel",
+  "count": 1,
+  "order": 110,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "item": "trtr:wooden_shaft",
+      "count": 1
+    },
+    {
+      "item": "trtr:wheel_spoke",
+      "count": 4
+    },
+    {
+      "item": "minecraft:iron_ingot",
+      "count": 2
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "output": "trtr:chain_pump",
+  "count": 1,
+  "order": 220,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "item": "minecraft:chain",
+      "count": 3
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 4
+    },
+    {
+      "item": "trtr:wooden_gear",
+      "count": 1
+    }
+  ]
+}

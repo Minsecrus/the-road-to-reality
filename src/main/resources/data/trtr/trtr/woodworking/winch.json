@@ -1,0 +1,23 @@
+{
+  "output": "trtr:winch",
+  "count": 1,
+  "order": 230,
+  "tools": [
+    "saw",
+    "chisel"
+  ],
+  "inputs": [
+    {
+      "item": "trtr:wooden_shaft",
+      "count": 1
+    },
+    {
+      "tag": "minecraft:planks",
+      "count": 4
+    },
+    {
+      "item": "trtr:rope",
+      "count": 2
+    }
+  ]
+}

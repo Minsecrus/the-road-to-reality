@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PH",
+    "PP"
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "H": {
+      "item": "trtr:iron_chisel_head"
+    }
+  },
+  "result": {
+    "id": "trtr:hand_plane",
+    "count": 1
+  }
+}
