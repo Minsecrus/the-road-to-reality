@@ -3291,5 +3291,16 @@
   "item.trtr.ox_cart": "Ox Cart",
   "entity.trtr.ox_cart": "Ox Cart",
   "tooltip.trtr.ox_cart": "Lead a cow or a horse up and use the cart to hitch it; ride it and it goes where you look, much faster on a road. Sneak-use for the load, use a lead to unhitch",
-  "message.trtr.cart_no_animal": "Nothing hitched: lead a cow or a horse here and use the cart"
+  "message.trtr.cart_no_animal": "Nothing hitched: lead a cow or a horse here and use the cart",
+  "item.trtr.steam_locomotive": "Steam Locomotive",
+  "entity.trtr.steam_locomotive": "Steam Locomotive",
+  "tooltip.trtr.steam_locomotive": "Set it on rails; give it coal, water and a torch. Ride it, forward and back work the regulator. Sneak-use empty-handed to couple the carts behind it, or let them go",
+  "message.trtr.locomotive.status": "%s · %s atm · water %s%% · coal %s · regulator: %s",
+  "message.trtr.locomotive.forward": "forward",
+  "message.trtr.locomotive.reverse": "back",
+  "message.trtr.locomotive.shut": "shut",
+  "message.trtr.locomotive.train": "%s carts coupled",
+  "message.trtr.locomotive.dry": "Out of water: the fusible plug melted and the fire is out",
+  "showcase.trtr.rig.haulage": "Locomotive and ox cart",
+  "showcase.trtr.rig.haulage.hint": "The locomotive shuttles two chest carts between the live activator rails at both ends; an ox cart with its cow stands on the slab road in front"
 }

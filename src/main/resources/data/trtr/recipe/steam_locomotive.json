@@ -2,19 +2,25 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "B",
-    "M"
+    "VB",
+    "EM"
   ],
   "key": {
+    "V": {
+      "item": "trtr:safety_valve"
+    },
     "B": {
       "item": "trtr:iron_boiler"
+    },
+    "E": {
+      "item": "trtr:high_pressure_engine"
     },
     "M": {
       "item": "minecraft:minecart"
     }
   },
   "result": {
-    "id": "minecraft:furnace_minecart",
+    "id": "trtr:steam_locomotive",
     "count": 1
   }
 }

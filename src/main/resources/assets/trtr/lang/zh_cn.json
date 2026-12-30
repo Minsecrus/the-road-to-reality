@@ -3291,5 +3291,16 @@
   "item.trtr.ox_cart": "牛车",
   "entity.trtr.ox_cart": "牛车",
   "tooltip.trtr.ox_cart": "牵着牛或马右键车套上；坐上去朝哪看就往哪走，在路上快得多。潜行右键装卸，手拿拴绳右键解套",
-  "message.trtr.cart_no_animal": "没有套牲口：牵一头牛或马来，右键车"
+  "message.trtr.cart_no_animal": "没有套牲口：牵一头牛或马来，右键车",
+  "item.trtr.steam_locomotive": "蒸汽机车",
+  "entity.trtr.steam_locomotive": "蒸汽机车",
+  "tooltip.trtr.steam_locomotive": "放在轨道上，加煤、加水、火把点火；坐上按前后开关汽门。潜行空手右键把后面的矿车挂上或摘开",
+  "message.trtr.locomotive.status": "%s · %s atm · 水 %s%% · 煤 %s · 汽门：%s",
+  "message.trtr.locomotive.forward": "前进",
+  "message.trtr.locomotive.reverse": "后退",
+  "message.trtr.locomotive.shut": "关",
+  "message.trtr.locomotive.train": "挂着 %s 辆车",
+  "message.trtr.locomotive.dry": "锅里没水，易熔塞化了，火已熄灭",
+  "showcase.trtr.rig.haulage": "机车与牛车",
+  "showcase.trtr.rig.haulage.hint": "机车挂着两辆箱子矿车，在两头通电的激活铁轨之间来回跑；前面的石板路上停着套好牛的牛车"
 }

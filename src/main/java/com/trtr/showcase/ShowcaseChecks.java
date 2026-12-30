@@ -72,6 +72,16 @@ final class ShowcaseChecks {
             }
             return carts + " (started 1.5 along, 0.1 up; the top is 8 along, 6 up)";
         });
+        check(lines, level, Hall.MINEWORKS, "haulage", o -> {
+            var yard = AABB.encapsulatingFullBlocks(o, o.offset(13, 3, 6)).inflate(1);
+            StringBuilder seen = new StringBuilder();
+            for (var engine : level.getEntitiesOfClass(com.trtr.haulage.SteamLocomotive.class, yard)) {
+                seen.append("locomotive ").append(number(engine.getX() - o.getX())).append(" along at ").append(number(engine.speed()))
+                        .append(" m/s, ").append(engine.trainLength()).append(" carts, ").append(engine.status().getString());
+            }
+            for (var cart : level.getEntitiesOfClass(com.trtr.haulage.OxCart.class, yard)) seen.append("; ox cart hitched=").append(cart.animal() != null);
+            return seen.toString();
+        });
         check(lines, level, Hall.ROCKBREAK, "steel_supports", o -> {
             int roof = 0;
             for (BlockPos pos : BlockPos.betweenClosed(o.offset(0, 3, 0), o.offset(8, 3, 4))) {

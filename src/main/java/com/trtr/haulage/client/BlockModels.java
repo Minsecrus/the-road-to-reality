@@ -14,8 +14,9 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 final class BlockModels {
     static final ModelResourceLocation OX_CART = part("haulage_ox_cart");
     static final ModelResourceLocation CART_WHEEL = part("haulage_cart_wheel");
+    static final ModelResourceLocation STEAM_LOCOMOTIVE = part("haulage_steam_locomotive");
 
-    static final ModelResourceLocation[] ALL = {OX_CART, CART_WHEEL};
+    static final ModelResourceLocation[] ALL = {OX_CART, CART_WHEEL, STEAM_LOCOMOTIVE};
 
     private static ModelResourceLocation part(String name) {
         return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "block/" + name));

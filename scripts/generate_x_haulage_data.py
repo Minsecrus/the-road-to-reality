@@ -94,6 +94,42 @@ item_view('ox_cart', 'haulage_ox_cart_item', gui_scale=0.29, gui_shift=(-0.7, -1
 shaped('ox_cart', ['RPP', 'PPP', 'WSW'], {'R': 'rope', 'P': '#minecraft:planks', 'W': 'wheel_spoke', 'S': 'wooden_shaft'})
 unlock('ox_cart', 'wheel_spoke')
 
+# ---------------------------------------------------------------------------------------------------------
+# Steam locomotive: horizontal boiler over four wheels, chimney in front (north), firebox and footplate behind.
+# Rail tops lie one texel above the entity's feet; the driver stands at z = 20.
+# ---------------------------------------------------------------------------------------------------------
+m = Shape('haulage_steam_locomotive', 'mech_cast_boards', cutout=True)
+for z in (-2, 11):
+    for x in (1, 13):
+        m.disc('x', (z, 5), 8, x, x + 2, 'mech_iron_round', Band(IRON, 'x'))
+        m.disc('x', (z, 5), 4, x - 0.4 if x == 1 else x + 2, x if x == 1 else x + 2.4, f'{CAST}_round', Beam(CAST, 'x'))
+    m.box((3, 4, z - 1), (13, 6, z + 1), Beam(IRON, 'x'))
+for x in (0.1, 14.9):
+    m.box((x, 4.2, -2), (x + 1, 5.8, 11), Beam('mech_brass', 'z'))  # the coupling rods
+for x in (3.2, 11.3):
+    m.beam((x, 6, -9), (x + 1.5, 8, 27), 'z', DARK)
+m.box((1, 5.6, -10), (15, 8.4, -8.6), Beam(DARK, 'x'))
+m.box((1, 5.6, 26.6), (15, 8.4, 28), Beam(DARK, 'x'))
+m.disc('z', (8, 13), 10, -7, 5, 'mech_cast_round', Boards('mech_cast_boards', 'z'))
+m.disc('z', (8, 13), 10, 5, 12, 'mech_cast_round', Boards('mech_cast_boards', 'z'), caps=(False, False))
+for z in (-4.6, 0.8, 6.2):
+    m.hoop('z', 10, z, z + 1.2, metal='mech_brass', centre=(8, 13))
+m.disc('z', (8, 13), 6, -8, -7, 'mech_iron_round', Band(IRON, 'z'))  # the smokebox door
+m.disc('y', (8, -4), 4, 17.5, 26, 'mech_flue', Beam(CAST, 'y'))
+m.disc('y', (8, -4), 6, 26, 28, 'mech_flue', Beam(CAST, 'y'))
+m.disc('y', (8, 3), 5, 17.8, 21, 'mech_brass_round', Beam('mech_brass', 'y'))  # the steam dome
+m.box((2.4, 8, 11.6), (13.6, 19, 17), Boards('mech_iron_boards', 'x'))
+m.box((5.4, 10, 17), (10.6, 14, 17.3), 'mech_ember_beam', glow=8)  # the fire door
+m.box((1, 8, 17), (15, 9, 27), Boards('mech_oak_boards', 'x'))
+for x in (1, 14):
+    m.box((x, 9, 23), (x + 1, 16, 27), Boards('mech_oak_boards', 'z'))
+m.box((2, 9, 26), (14, 16, 27), Boards('mech_oak_boards', 'x'))
+m.box((2, 9, 23.4), (14, 14, 26), 'mech_black_sand', faces={'north': Boards('mech_oak_boards', 'x')})  # coal
+m.save()
+item_view('steam_locomotive', 'haulage_steam_locomotive', gui_scale=0.36, gui_shift=(0.4, -1.4, 0), hand=0.28, ground=0.28)
+shaped('steam_locomotive', ['VB', 'EM'], {'V': 'safety_valve', 'B': 'iron_boiler', 'E': 'high_pressure_engine', 'M': 'minecraft:minecart'})
+unlock('steam_locomotive', 'iron_boiler')
+
 lang({
     'item.trtr.back_basket': ('背篓', 'Back Basket'),
     'key.trtr.back_basket': ('打开背着的背篓', 'Open Worn Back Basket'),
@@ -104,4 +140,13 @@ lang({
     'tooltip.trtr.ox_cart': ('牵着牛或马右键车套上；坐上去朝哪看就往哪走，在路上快得多。潜行右键装卸，手拿拴绳右键解套',
                              'Lead a cow or a horse up and use the cart to hitch it; ride it and it goes where you look, much faster on a road. Sneak-use for the load, use a lead to unhitch'),
     'message.trtr.cart_no_animal': ('没有套牲口：牵一头牛或马来，右键车', 'Nothing hitched: lead a cow or a horse here and use the cart'),
+    'item.trtr.steam_locomotive': ('蒸汽机车', 'Steam Locomotive'),
+    'entity.trtr.steam_locomotive': ('蒸汽机车', 'Steam Locomotive'),
+    'tooltip.trtr.steam_locomotive': ('放在轨道上，加煤、加水、火把点火；坐上按前后开关汽门。潜行空手右键把后面的矿车挂上或摘开',
+                                      'Set it on rails; give it coal, water and a torch. Ride it, forward and back work the regulator. Sneak-use empty-handed to couple the carts behind it, or let them go'),
+    'message.trtr.locomotive.status': ('%s · %s atm · 水 %s%% · 煤 %s · 汽门：%s', '%s · %s atm · water %s%% · coal %s · regulator: %s'),
+    'message.trtr.locomotive.forward': ('前进', 'forward'), 'message.trtr.locomotive.reverse': ('后退', 'back'),
+    'message.trtr.locomotive.shut': ('关', 'shut'),
+    'message.trtr.locomotive.train': ('挂着 %s 辆车', '%s carts coupled'),
+    'message.trtr.locomotive.dry': ('锅里没水，易熔塞化了，火已熄灭', 'Out of water: the fusible plug melted and the fire is out'),
 })

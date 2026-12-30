@@ -1,14 +1,20 @@
 package com.trtr;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.trtr.fluid.WaterPails;
 import com.trtr.haulage.BackBasketItem;
 import com.trtr.haulage.HaulageModule;
 import com.trtr.haulage.OxCart;
+import com.trtr.haulage.SteamLocomotive;
 import com.trtr.settler.SettlerModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -16,17 +22,21 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.vehicle.MinecartChest;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.PoweredRailBlock;
+import net.minecraft.world.level.block.RailBlock;
 import net.minecraft.world.level.block.entity.HopperBlockEntity;
+import net.minecraft.world.level.block.state.properties.RailShape;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** 运输：背篓、牛车（docs/018“运输的实现状态”）。 */
+/** 运输：背篓、牛车、机车（docs/018“运输的实现状态”）。 */
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class HaulageGameTests {
@@ -91,5 +101,75 @@ public class HaulageGameTests {
                     helper.assertTrue(cart.isRemoved() && carts == 1 && coal == OxCart.SLOTS * 64, "a broken cart drops itself and its load, got " + coal);
                     driver.getServer().getPlayerList().remove(driver);
                 }).thenSucceed();
+    }
+
+    /**
+     * 机车：煤、水、火把，挂上两辆满载的箱子矿车，拖过弯、上一道坡；存盘读回还挂着，也还有汽；通电的激活铁轨让它掉头开回来。
+     * 轨道是 9×9 场地里的一段：沿 z=1 向东，拐弯沿 x=7 向南，上一格坡到头。
+     */
+    @GameTest(template = "empty", batch = "haulage_train", timeoutTicks = 900)
+    public static void aLocomotiveHaulsTheTrainUpASlopeAndBack(GameTestHelper helper) {
+        for (int x = 0; x < 9; x++) {
+            for (int z = 0; z < 9; z++) helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
+        }
+        for (int z = 6; z < 9; z++) helper.setBlock(new BlockPos(7, 1, z), Blocks.STONE);
+        for (int x = 0; x < 7; x++) rail(helper, x, 1, 1, RailShape.EAST_WEST);
+        rail(helper, 7, 1, 1, RailShape.SOUTH_WEST);
+        for (int z = 2; z < 5; z++) rail(helper, 7, 1, z, RailShape.NORTH_SOUTH);
+        rail(helper, 7, 1, 5, RailShape.ASCENDING_SOUTH);
+        rail(helper, 7, 2, 6, RailShape.NORTH_SOUTH);
+        helper.setBlock(new BlockPos(7, 2, 8), Blocks.REDSTONE_BLOCK);
+        helper.setBlock(new BlockPos(7, 2, 7), Blocks.ACTIVATOR_RAIL.defaultBlockState()
+                .setValue(PoweredRailBlock.SHAPE, RailShape.NORTH_SOUTH).setValue(PoweredRailBlock.POWERED, true));
+
+        ServerLevel level = helper.getLevel();
+        ServerPlayer driver = TestPlayers.mock(helper);
+        SteamLocomotive[] engine = {SteamLocomotive.onRail(level, helper.absolutePos(new BlockPos(3, 1, 1)), -90)};
+        level.addFreshEntity(engine[0]);
+        List<MinecartChest> carts = new ArrayList<>();
+        for (double x : new double[] {1.7, 0.5}) {
+            MinecartChest cart = helper.spawn(EntityType.CHEST_MINECART, new Vec3(x, 1.0625, 1.5));
+            for (int slot = 0; slot < 27; slot++) cart.setItem(slot, new ItemStack(Items.IRON_ORE, 64));
+            carts.add(cart);
+        }
+        use(driver, engine[0], WaterPails.fullWooden());
+        use(driver, engine[0], new ItemStack(Items.COAL, 16));
+        use(driver, engine[0], new ItemStack(Items.TORCH));
+        driver.setShiftKeyDown(true);
+        use(driver, engine[0], ItemStack.EMPTY);
+        driver.setShiftKeyDown(false);
+        helper.assertTrue(engine[0].fired() || engine[0].boiler().lit(), "the torch lights the fire");
+        helper.assertTrue(engine[0].trainLength() == 2, "both carts are coupled, got " + engine[0].trainLength());
+        engine[0].setRegulator(1);
+
+        double far = helper.absoluteVec(new Vec3(0, 0, 6)).z;
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(engine[0].getZ() > far && engine[0].regulator() == 1, "the train climbs the slope"))
+                .thenExecute(() -> {
+                    CompoundTag saved = engine[0].saveWithoutId(new CompoundTag());
+                    engine[0].remove(Entity.RemovalReason.UNLOADED_TO_CHUNK);
+                    engine[0] = new SteamLocomotive(HaulageModule.STEAM_LOCOMOTIVE.get(), level);
+                    engine[0].load(saved);
+                    level.addFreshEntity(engine[0]);
+                })
+                .thenWaitUntil(() -> helper.assertTrue(engine[0].regulator() == -1 && helper.relativeVec(engine[0].position()).x < 5,
+                        "the activator rail sends it back"))
+                .thenExecute(() -> {
+                    helper.assertTrue(engine[0].trainLength() == 2, "the train is still coupled");
+                    for (MinecartChest cart : carts) helper.assertTrue(cart.countItem(Items.IRON_ORE) == 27 * 64, "the ore is still aboard");
+                    engine[0].hurt(level.damageSources().generic(), 100);
+                    boolean dropped = level.getEntitiesOfClass(ItemEntity.class, new AABB(engine[0].blockPosition()).inflate(3)).stream()
+                            .anyMatch(item -> item.getItem().is(HaulageModule.STEAM_LOCOMOTIVE_ITEM.get()));
+                    helper.assertTrue(engine[0].isRemoved() && dropped, "a broken locomotive drops itself");
+                    driver.getServer().getPlayerList().remove(driver);
+                }).thenSucceed();
+    }
+
+    private static void rail(GameTestHelper helper, int x, int y, int z, RailShape shape) {
+        helper.setBlock(new BlockPos(x, y, z), Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape));
+    }
+
+    private static void use(ServerPlayer player, Entity target, ItemStack held) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        target.interact(player, InteractionHand.MAIN_HAND);
     }
 }

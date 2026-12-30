@@ -43,7 +43,14 @@ public final class HaulageModule {
     public static final DeferredItem<OxCart.CartItem> OX_CART_ITEM = TRTRItems.ITEMS.registerItem("ox_cart", OxCart.CartItem::new,
             new Item.Properties().stacksTo(1));
 
-    private static final java.util.Set<String> HINTS = java.util.Set.of("back_basket", "ox_cart");
+    // —— 蒸汽机车 ——
+    public static final DeferredHolder<EntityType<?>, EntityType<SteamLocomotive>> STEAM_LOCOMOTIVE = ENTITIES.register("steam_locomotive",
+            () -> EntityType.Builder.<SteamLocomotive>of(SteamLocomotive::new, MobCategory.MISC).sized(0.98F, 1.2F).clientTrackingRange(10)
+                    .build("steam_locomotive"));
+    public static final DeferredItem<SteamLocomotive.LocomotiveItem> STEAM_LOCOMOTIVE_ITEM = TRTRItems.ITEMS.registerItem("steam_locomotive",
+            SteamLocomotive.LocomotiveItem::new, new Item.Properties().stacksTo(1));
+
+    private static final java.util.Set<String> HINTS = java.util.Set.of("back_basket", "ox_cart", "steam_locomotive");
 
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);
@@ -52,6 +59,7 @@ public final class HaulageModule {
         modBus.addListener(RegisterCapabilitiesEvent.class, event -> {
             event.registerEntity(Capabilities.ItemHandler.ENTITY, OX_CART.get(), (cart, context) -> new InvWrapper(cart));
             event.registerEntity(Capabilities.ItemHandler.ENTITY_AUTOMATION, OX_CART.get(), (cart, side) -> new InvWrapper(cart));
+            event.registerEntity(Capabilities.ItemHandler.ENTITY_AUTOMATION, STEAM_LOCOMOTIVE.get(), (engine, side) -> engine.hopperSide());
         });
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
