@@ -364,7 +364,6 @@ shaped('pneumatic_drill', ['D', 'C', 'P'], {'D': 'drill_steel', 'C': 'bored_cyli
 shaped('screw_pump', ['LG', 'LP'], {'L': '#minecraft:logs', 'G': 'wooden_gear', 'P': 'barrel_stave'})
 shaped('piston_pump', ['R', 'C', 'P'], {'R': 'wrought_iron_bar', 'C': 'bored_cylinder', 'P': 'cast_iron_pipe'})
 shaped('incline_winder', ['SR', 'GP'], {'S': 'wooden_shaft', 'R': 'rope', 'G': 'wooden_gear', 'P': '#minecraft:planks'})
-shaped('belt_conveyor', ['BB', 'SS'], {'B': 'drive_belt', 'S': 'wheel_spoke'}, count=4)
 shaped('percussion_drill', ['LRL', 'LDL', 'L L'], {'L': '#minecraft:logs', 'R': 'rope', 'D': 'drill_steel'})
 shaped('brine_well', ['P', 'P', 'U'], {'P': 'cast_iron_pipe', 'U': 'pump'})
 shaped('frasch_well', ['PIP', 'PIP', 'PUP'], {'P': 'cast_iron_pipe', 'I': 'iron_pipe', 'U': 'pump'})
@@ -372,7 +371,7 @@ shaped('frasch_well', ['PIP', 'PIP', 'PUP'], {'P': 'cast_iron_pipe', 'I': 'iron_
 shaped('mine_locomotive', ['B', 'M'], {'B': 'iron_boiler', 'M': 'minecraft:minecart'}, output='minecraft:furnace_minecart')
 for recipe, ingredient in {
         'carbide_lamp': 'glazed_jar', 'air_compressor': 'bored_cylinder', 'air_receiver': 'iron_plate', 'pneumatic_drill': 'drill_steel',
-        'screw_pump': 'barrel_stave', 'piston_pump': 'bored_cylinder', 'incline_winder': 'wooden_shaft', 'belt_conveyor': 'drive_belt',
+        'screw_pump': 'barrel_stave', 'piston_pump': 'bored_cylinder', 'incline_winder': 'wooden_shaft',
         'percussion_drill': 'drill_steel', 'brine_well': 'pump', 'frasch_well': 'pump', 'mine_locomotive': 'iron_boiler'}.items():
     unlock(recipe, ingredient)
 item_model('pneumatic_drill', parent='minecraft:item/handheld')
@@ -452,17 +451,6 @@ m.save()
 facing_states('incline_winder')
 item_from_block('incline_winder')
 
-# A length of belt over two rollers.
-m = Shape('belt_conveyor', 'mech_oak_boards')
-for x in (0, 14.5):
-    m.box((x, 0, 0), (x + 1.5, 7, 16), Boards('mech_oak_boards', 'z'))
-m.box((1.5, 6.5, 0), (14.5, 8, 16), Boards('mech_canvas', 'z'))
-for z in (2, 14):
-    m.log('x', 1.5, 14.5, size=4, wood=DARK, centre=(4.5, z))
-m.save()
-facing_states('belt_conveyor')
-item_from_block('belt_conveyor')
-
 # Tripod over the bore with the rope and the drill string; the two wells are a casing head with pipework.
 m = Shape('percussion_drill', 'mech_oak_boards')
 for x, z in ((1, 1), (12, 1), (6.5, 12)):
@@ -486,13 +474,13 @@ for name, metal in (('brine_well', IRON), ('frasch_well', CAST)):
     facing_states(name)
     item_from_block(name)
 
-GEAR = ['carbide_lamp', 'air_compressor', 'air_receiver', 'screw_pump', 'piston_pump', 'incline_winder', 'belt_conveyor',
+GEAR = ['carbide_lamp', 'air_compressor', 'air_receiver', 'screw_pump', 'piston_pump', 'incline_winder',
         'percussion_drill', 'brine_well', 'frasch_well']
 for name in GEAR:
     drops_self(name)
 tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name in ['carbide_lamp', 'air_compressor', 'air_receiver', 'piston_pump',
                                                               'brine_well', 'frasch_well']], 'minecraft')
-tag('block', 'mineable/axe', [f'trtr:{name}' for name in ['screw_pump', 'incline_winder', 'belt_conveyor', 'percussion_drill']], 'minecraft')
+tag('block', 'mineable/axe', [f'trtr:{name}' for name in ['screw_pump', 'incline_winder', 'percussion_drill']], 'minecraft')
 tag('block', 'open_flames', ['trtr:carbide_lamp', 'trtr:dim_torch', 'trtr:dim_wall_torch'])
 tag('block', 'wall_post_override', ['trtr:dim_torch'], 'minecraft')
 tag('block', 'liquid_ports', ['trtr:brine_well'])
@@ -507,7 +495,7 @@ lang({
     'block.trtr.carbide_lamp': ('电石灯', 'Carbide Lamp'), 'block.trtr.air_compressor': ('空压机', 'Air Compressor'),
     'block.trtr.air_receiver': ('储气罐', 'Air Receiver'), 'item.trtr.pneumatic_drill': ('风钻', 'Pneumatic Rock Drill'),
     'block.trtr.screw_pump': ('螺旋泵', 'Screw Pump'), 'block.trtr.piston_pump': ('活塞泵', 'Piston Pump'),
-    'block.trtr.incline_winder': ('斜井绞车', 'Incline Winder'), 'block.trtr.belt_conveyor': ('带式输送机', 'Belt Conveyor'),
+    'block.trtr.incline_winder': ('斜井绞车', 'Incline Winder'),
     'block.trtr.percussion_drill': ('冲击钻', 'Percussion Drill'), 'block.trtr.brine_well': ('卤水井', 'Brine Well'),
     'block.trtr.frasch_well': ('弗拉施井', 'Frasch Well'),
     'tooltip.trtr.carbide_lamp': ('添电石渣（电弧炉：生石灰 + 焦炭，2300 K）点亮；亮度 14，是明火',
@@ -520,7 +508,6 @@ lang({
     'tooltip.trtr.piston_pump': ('泵杆下到 128 格，每秒 200 mB，每 8 格扬程 400 W', 'Rods down to 128 blocks, 200 mB a second, 400 W per 8 blocks of lift'),
     'tooltip.trtr.incline_winder': ('放在斜井顶上朝着坡下：把轨道上的矿车拉上来；红石信号松闸',
                                     'At the head of an incline, facing down it: winds the cart up the rails; a redstone signal releases the brake'),
-    'tooltip.trtr.belt_conveyor': ('每秒一件，每 16 格 100 W', 'One item a second, 100 W per 16 blocks'),
     'tooltip.trtr.percussion_drill': ('空手打钻（五下一格）或接 300 W；潜行空手看岩芯', 'Strike by hand (five blows a block) or drive with 300 W; sneak to read the core'),
     'tooltip.trtr.brine_well': ('钻到岩盐，灌水，泵出饱和卤水', 'Sink to rock salt, pour water in, pump saturated brine out'),
     'tooltip.trtr.frasch_well': ('钻到自然硫；旁边要 3 atm 以上的锅炉和储气罐', 'Sink to native sulfur; needs a boiler above 3 atm and an air receiver beside it'),

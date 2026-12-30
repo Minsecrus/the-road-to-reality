@@ -27,8 +27,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -37,7 +35,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
  * 井巷的后期装备（docs/019 一、二、四里 M3c～M4 的部分，docs/034）：变暗的火把、电石灯、压缩空气与风钻、
- * 螺旋泵与活塞泵组、斜井绞车、带式输送机、钻探与"不下井的采矿"（岩盐溶采、弗拉施法）。
+ * 螺旋泵与活塞泵组、斜井绞车、钻探与"不下井的采矿"（岩盐溶采、弗拉施法）。
  * 数值在 process.MineWater、process.RockDamage；马拉矿车在 {@link MineGearEvents}。
  */
 @Module
@@ -74,8 +72,6 @@ public final class MineGearModule {
     // —— 提升与运输 ——
     public static final DeferredBlock<MineGearBlocks.InclineWinderBlock> INCLINE_WINDER = block("incline_winder",
             () -> new MineGearBlocks.InclineWinderBlock(wood()));
-    public static final DeferredBlock<MachineBlock> BELT_CONVEYOR = block("belt_conveyor",
-            () -> new MachineBlock(wood(), Block.box(0, 0, 0, 16, 8, 16), MineGearEntities.ConveyorBlockEntity::new));
 
     // —— 钻探、溶采、弗拉施法 ——
     public static final DeferredBlock<MachineBlock> PERCUSSION_DRILL = block("percussion_drill",
@@ -93,21 +89,16 @@ public final class MineGearModule {
             entity("lift_pump", MineGearEntities.LiftPumpBlockEntity::new, SCREW_PUMP, PISTON_PUMP);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineGearEntities.InclineWinderBlockEntity>> INCLINE_WINDER_ENTITY =
             entity("incline_winder", MineGearEntities.InclineWinderBlockEntity::new, INCLINE_WINDER);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineGearEntities.ConveyorBlockEntity>> CONVEYOR_ENTITY =
-            entity("belt_conveyor", MineGearEntities.ConveyorBlockEntity::new, BELT_CONVEYOR);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineGearEntities.WellBlockEntity>> WELL_ENTITY =
             entity("mine_well", MineGearEntities.WellBlockEntity::new, PERCUSSION_DRILL, BRINE_WELL, FRASCH_WELL);
 
     private static final java.util.Set<String> HINTS = java.util.Set.of("carbide_lamp", "air_compressor", "air_receiver",
-            "pneumatic_drill", "screw_pump", "piston_pump", "incline_winder", "belt_conveyor", "percussion_drill", "brine_well",
+            "pneumatic_drill", "screw_pump", "piston_pump", "incline_winder", "percussion_drill", "brine_well",
             "frasch_well");
 
     public static void init(IEventBus modBus) {
         MineGearChemistry.init();
         RockBreak.setAirSupply(MineGearEntities.AirReceiverBlockEntity::drawNear);
-        modBus.addListener(RegisterCapabilitiesEvent.class, event -> {
-            event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, CONVEYOR_ENTITY.get(), (entity, side) -> entity.belt());
-        });
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> {
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
             if (id.getNamespace().equals(TRTR.MODID) && HINTS.contains(id.getPath())) {

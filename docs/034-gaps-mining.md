@@ -157,7 +157,7 @@
 | 动力源：水轮机 20～100 kW、电动机 | 有 | electric `TurbineBlockEntity`、`MotorBlockEntity`（018 状态过时） |
 | 负载：风箱、活塞鼓风机、锻锤、捣矿机、颚破、球磨、磨、锯、链泵、提升机、轧机、机床、压缩机、回转窑、发电机 | 有 | power、ironworks、dressing、synthesis、electric |
 | 负载：活塞泵 | 补 | 见排水 |
-| 负载：带式输送机 | 补 | 方块 `belt_conveyor` |
+| 负载：带式输送机 | 有（工业线） | 由工业分支的 `conveyor_belt`（`com.trtr.ironworks.ConveyorBlockEntity`）提供；本分支不重复实现 |
 | 木工台配方数据化 | 补 | `data/trtr/trtr/woodworking/*.json` |
 | 木工台要铁锯、刨、凿 | 补 | 标签 `trtr:woodworking_tools/*`，工具在背包里并磨损 |
 | 转动同步到客户端 | 有 | `RunningState`、`turningPartsShowRunningWhileTheNetworkTurns` |

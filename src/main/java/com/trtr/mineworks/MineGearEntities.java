@@ -264,7 +264,7 @@ public final class MineGearEntities {
         }
     }
 
-    // ---------------------------------------------------------------- 斜井绞车、带式输送机
+    // ---------------------------------------------------------------- 斜井绞车
 
     /** 斜井绞车：把坡下（FACING 一侧，32 格内）最近的一辆矿车拉上来；每 10 格高差 300 W。有红石信号时松闸。 */
     public static final class InclineWinderBlockEntity extends MechanicalBlockEntity {
@@ -317,96 +317,6 @@ public final class MineGearEntities {
             int rise = rise();
             player.displayClientMessage(rise == 0 ? Component.translatable("message.trtr.incline_no_cart")
                     : Component.translatable("message.trtr.incline_status", rise, number(MechanicalPower.hoist(rise)), status()), true);
-        }
-    }
-
-    /** 带式输送机：每格 100 ÷ 16 W，每秒往 FACING 送一件；捡起落在带上的东西，尽头有容器就卸进去，没有就抛出。 */
-    public static final class ConveyorBlockEntity extends MechanicalBlockEntity {
-        public static final double WATTS = 100.0 / 16;
-        private final ItemStackHandler buffer = new ItemStackHandler(1) {
-            @Override
-            protected void onContentsChanged(int slot) {
-                setChanged();
-            }
-        };
-
-        public ConveyorBlockEntity(BlockPos pos, BlockState state) {
-            super(MineGearModule.CONVEYOR_ENTITY.get(), pos, state);
-        }
-
-        public ItemStackHandler belt() {
-            return buffer;
-        }
-
-        @Override
-        public boolean connects(Direction side, MechanicalBlockEntity other) {
-            return super.connects(side, other) && !other.isReciprocating();
-        }
-
-        private boolean loaded() {
-            return !buffer.getStackInSlot(0).isEmpty()
-                    || (level != null && !level.getEntitiesOfClass(ItemEntity.class, new AABB(worldPosition).move(0, 0.5, 0)).isEmpty());
-        }
-
-        @Override
-        public double demandWatts() {
-            return loaded() ? WATTS : 0;
-        }
-
-        @Override
-        protected void work(double ratio) {
-            if (ratio <= 0) return;
-            if (buffer.getStackInSlot(0).isEmpty()) {
-                for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, new AABB(worldPosition).move(0, 0.5, 0))) {
-                    if (!entity.isAlive() || entity.getItem().isEmpty()) continue;
-                    buffer.setStackInSlot(0, entity.getItem().split(1));
-                    if (entity.getItem().isEmpty()) entity.discard();
-                    return; // carried next second
-                }
-                return;
-            }
-            Direction facing = getBlockState().getValue(MachineBlock.FACING);
-            BlockPos next = worldPosition.relative(facing);
-            ItemStack moving = buffer.extractItem(0, 1, true);
-            IItemHandler target = level.getCapability(Capabilities.ItemHandler.BLOCK, next, facing.getOpposite());
-            if (target != null) {
-                if (ItemHandlerHelper.insertItemStacked(target, moving, true).isEmpty()) {
-                    ItemHandlerHelper.insertItemStacked(target, buffer.extractItem(0, 1, false), false);
-                }
-                return;
-            }
-            if (!level.getBlockState(next).getCollisionShape(level, next).isEmpty()) return;
-            ItemEntity dropped = new ItemEntity(level, next.getX() + 0.5, next.getY() + 0.6, next.getZ() + 0.5, buffer.extractItem(0, 1, false));
-            dropped.setDeltaMovement(Vec3.ZERO);
-            level.addFreshEntity(dropped);
-        }
-
-        @Override
-        public boolean wants(ItemStack held) {
-            return !held.isEmpty();
-        }
-
-        @Override
-        public void use(Player player, InteractionHand hand, ItemStack held) {
-            ItemStack rest = buffer.insertItem(0, held.copyWithCount(1), false);
-            if (rest.isEmpty()) held.consume(1, player);
-        }
-
-        @Override
-        public void dropContents() {
-            drop(buffer.getStackInSlot(0));
-        }
-
-        @Override
-        protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-            super.saveAdditional(tag, registries);
-            tag.put("buffer", buffer.serializeNBT(registries));
-        }
-
-        @Override
-        protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-            super.loadAdditional(tag, registries);
-            buffer.deserializeNBT(registries, tag.getCompound("buffer"));
         }
     }
 
