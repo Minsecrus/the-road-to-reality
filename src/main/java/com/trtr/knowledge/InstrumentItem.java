@@ -184,6 +184,9 @@ public class InstrumentItem extends Item {
         }
         if (player instanceof ServerPlayer server) {
             report(server, reading);
+            if (instrument == Instrument.FLAME_TEST_WIRE) {
+                SubstanceNotes.fromFlame(Notebook.of(server), Compositions.of(player.getItemInHand(other(context.getHand()))));
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

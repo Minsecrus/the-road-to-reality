@@ -186,6 +186,7 @@ public final class Notebook {
 
     /** 把笔记本内容发给客户端并打开界面。 */
     public static void open(ServerPlayer player) {
+        SubstanceNotes.fromReactions(of(player));
         PacketDistributor.sendToPlayer(player, new NotebookPayloads.Contents(write(of(player))));
     }
 
@@ -232,6 +233,22 @@ public final class Notebook {
             charges.add(entry);
         }
         tag.put("charges", charges);
+        ListTag sheets = new ListTag();
+        for (NotebookData.Sheet sheet : data.sheets()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("device", sheet.device());
+            entry.putInt("seconds", sheet.seconds());
+            ListTag steps = new ListTag();
+            for (NotebookData.Reading step : sheet.steps()) {
+                CompoundTag one = new CompoundTag();
+                one.putString("key", step.key());
+                one.put("args", strings(step.args()));
+                steps.add(one);
+            }
+            entry.put("steps", steps);
+            sheets.add(entry);
+        }
+        tag.put("sheets", sheets);
         ListTag sites = new ListTag();
         for (NotebookData.Site site : data.sites()) {
             CompoundTag entry = new CompoundTag();
@@ -272,6 +289,16 @@ public final class Notebook {
             stored.getAllKeys().forEach(key -> amounts.put(key, stored.getDouble(key)));
             data.restoreCharge(new NotebookData.Charge(entry.getString("device"), amounts, entry.getString("peak"),
                     entry.getInt("seconds"), entry.getString("product"), entry.getDouble("purity")));
+        }
+        ListTag sheets = tag.getList("sheets", Tag.TAG_COMPOUND);
+        for (int index = 0; index < sheets.size(); index++) {
+            CompoundTag entry = sheets.getCompound(index);
+            List<NotebookData.Reading> steps = new ArrayList<>();
+            ListTag stored = entry.getList("steps", Tag.TAG_COMPOUND);
+            for (int step = 0; step < stored.size(); step++) {
+                steps.add(new NotebookData.Reading("", stored.getCompound(step).getString("key"), strings(stored.getCompound(step), "args")));
+            }
+            data.restoreSheet(new NotebookData.Sheet(entry.getString("device"), entry.getInt("seconds"), steps));
         }
         ListTag sites = tag.getList("sites", Tag.TAG_COMPOUND);
         for (int index = 0; index < sites.size(); index++) {

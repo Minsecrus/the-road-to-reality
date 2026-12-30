@@ -593,4 +593,24 @@ lang({
                                            'Use with a material in hand: one assay reagent is spent, you get a slip, and that stack shows its full composition from then on. For one element only, hold in the other hand a cupel (silver, gold), slaked lime (carbon), litmus (sulphur) or iron nails (copper); no reagent needed'),
     'tooltip.trtr.forge.estimate': ('看火花含碳约 %s%% · 锉着硬度约 %s', 'By the sparks about %s%% carbon · by the file hardness about %s'),
 })
+lang({
+    'screen.trtr.notebook.chapter.sheets': ('配料单', 'Sheets'),
+    'screen.trtr.notebook.sheet': ('%s · 全程 %s 秒', '%s · %s s in all'),
+    'screen.trtr.notebook.step.fuel': ('%s 秒：加燃料 %s × %s', '%s s: fuel %s x %s'),
+    'screen.trtr.notebook.step.charge': ('%s 秒：装 %s × %s', '%s s: charge %s x %s'),
+    'screen.trtr.notebook.step.light': ('%s 秒：点火', '%s s: light it'),
+    'screen.trtr.notebook.step.lid': ('%s 秒：开或合炉盖', '%s s: open or close the lid'),
+    'screen.trtr.notebook.step.pump': ('%1$s 秒：压风箱 %3$s 下', '%1$s s: %3$s strokes of the bellows'),
+    'screen.trtr.notebook.step.cast': ('%s 秒：浇 %s × %s', '%s s: pour %s x %s'),
+    'screen.trtr.notebook.step.skim': ('%s 秒：撇渣', '%s s: skim the slag'),
+    'screen.trtr.notebook.step.click': ('%s 秒：手持%s右键，用掉 %s', '%s s: use %s on it, %s spent'),
+    'screen.trtr.notebook.step.hand': ('%1$s 秒：空手右键 %3$s 次', '%1$s s: %3$s uses with an empty hand'),
+    'property.trtr.decomposes': ('烧到约 %s K 分解', 'Breaks down at about %s K'),
+    'property.trtr.burns': ('在空气里烧到约 %s K 就氧化', 'Oxidises in air at about %s K'),
+    'property.trtr.tarnishes': ('放在空气里会慢慢氧化', 'Oxidises slowly in air'),
+    'property.trtr.with_water': ('遇水起变化，成了%s', 'Reacts with water, giving %s'),
+    'property.trtr.reduced': ('和%s一起烧到约 %s K，还原成%s', 'Heated with %s to about %s K it is reduced to %s'),
+    'property.trtr.dissolves': ('溶于%s', 'Dissolves in %s'),
+    'property.trtr.flame': ('焰色：%s', 'Flame colour: %s'),
+})
 print('Lab instruments generated.')
