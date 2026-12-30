@@ -99,6 +99,8 @@ public class SettlerEntity extends PathfinderMob {
     private boolean poisonedToday;
     /** 铅的慢性负荷（process.ChronicLoad，与玩家同一套数）。 */
     private double leadLoad;
+    /** 汞、砷的慢性负荷，按 ChronicLoad.Kind 的名字存。 */
+    private CompoundTag otherLoads = new CompoundTag();
     /** 今天受了伤（塌方落石、烫伤、爆炸……不算怪物打的）：当晚起停工养伤。 */
     private boolean injuredToday;
     /** 还要停工几天（伤、病）。 */
@@ -228,25 +230,50 @@ public class SettlerEntity extends PathfinderMob {
             if (com.trtr.fluid.Atmosphere.hasGas(server) && com.trtr.fluid.Atmosphere.afflict(server, this) > 0) {
                 poisonedToday = true;
             }
-            if (com.trtr.mineworks.MineAtmosphere.oxygenAt(server, BlockPos.containing(getEyePosition())) < com.trtr.process.MineAir.OUT_OXYGEN) {
+            double oxygen = com.trtr.mineworks.MineAtmosphere.oxygenAt(server, BlockPos.containing(getEyePosition()));
+            if (oxygen < com.trtr.process.MineAir.OUT_OXYGEN) {
                 hurt(server.damageSources().inWall(), 1.0F);
                 poisonedToday = true;
+            } else if (oxygen < com.trtr.process.MineAir.DIM_OXYGEN) {
+                // 含氧低到火把发暗的程度：人发昏、走不快（玩家是同一条线）。
+                addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
             }
         }
         var rule = com.trtr.civ.CivModule.chronicPoisonRule();
         if (rule != null && !server.getGameRules().getBoolean(rule)) {
             leadLoad = 0;
+            otherLoads = new CompoundTag();
             return;
         }
         var lead = com.trtr.process.ChronicLoad.Kind.LEAD;
         double exposure = com.trtr.leadsilver.Fumes.exposure(server, blockPosition(), lead);
         if (exposure > 0) leadLoad = com.trtr.process.ChronicLoad.add(lead, leadLoad, exposure);
-        if (leadLoad <= 0) return;
-        if (com.trtr.process.ChronicLoad.symptomatic(lead, leadLoad)) {
-            addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
-            poisonedToday = true;
+        if (leadLoad > 0) {
+            if (com.trtr.process.ChronicLoad.symptomatic(lead, leadLoad)) {
+                addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN, 60, 0, true, false));
+                poisonedToday = true;
+            }
+            leadLoad = com.trtr.process.ChronicLoad.decay(lead, leadLoad);
         }
-        leadLoad = com.trtr.process.ChronicLoad.decay(lead, leadLoad);
+        // 汞蒸气、砷烟：同一套慢性负荷（process.ChronicLoad），同一个暴露量来源（leadsilver.Fumes）。
+        for (var kind : com.trtr.process.ChronicLoad.Kind.values()) {
+            if (kind == lead) continue;
+            String key = kind.name();
+            double load = otherLoads.getDouble(key);
+            double breathed = com.trtr.leadsilver.Fumes.exposure(server, blockPosition(), kind);
+            if (breathed > 0) load = com.trtr.process.ChronicLoad.add(kind, load, breathed);
+            if (load <= 0) continue;
+            if (com.trtr.process.ChronicLoad.symptomatic(kind, load)) {
+                addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 60, 0, true, false));
+                poisonedToday = true;
+            }
+            otherLoads.putDouble(key, com.trtr.process.ChronicLoad.decay(kind, load));
+        }
+    }
+
+    /** 某种慢性毒物的负荷（铅、汞、砷）。 */
+    public double chronicLoad(com.trtr.process.ChronicLoad.Kind kind) {
+        return kind == com.trtr.process.ChronicLoad.Kind.LEAD ? leadLoad : otherLoads.getDouble(kind.name());
     }
 
     // ---- 伤病与防护（docs/021 危害；docs/020 防护）
@@ -284,7 +311,7 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     private boolean burn(float amount) {
-        if (!hurt(damageSources().hotFloor(), amount)) return false;
+        if (!hurt(damageSources().onFire(), amount)) return false;
         injuredToday = true;
         return true;
     }
@@ -328,6 +355,13 @@ public class SettlerEntity extends PathfinderMob {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        // 防护和玩家同一张表（生活模块 LifeEvents.hazardOf / ProtectionRules）：草帽挡落石，厚底靴挡热地面。
+        com.trtr.process.ProtectionRules.Hazard hazard = com.trtr.life.LifeEvents.hazardOf(source);
+        if (hazard != null) {
+            double reduced = com.trtr.process.ProtectionRules.reduction(hazard, gear());
+            if (reduced >= 1) return false;
+            amount *= (float) (1 - reduced);
+        }
         boolean hurt = super.hurt(source, amount);
         if (hurt && source.getEntity() instanceof Enemy) {
             attackedToday = true;
@@ -671,6 +705,7 @@ public class SettlerEntity extends PathfinderMob {
         tag.putBoolean("attacked_today", attackedToday);
         tag.putBoolean("poisoned_today", poisonedToday);
         tag.putDouble("lead_load", leadLoad);
+        tag.put("chronic_loads", otherLoads);
         tag.putBoolean("injured_today", injuredToday);
         tag.putInt("off_work_days", offWorkDays);
         tag.putInt("hot_work", hotWork);
@@ -711,6 +746,7 @@ public class SettlerEntity extends PathfinderMob {
         attackedToday = tag.getBoolean("attacked_today");
         poisonedToday = tag.getBoolean("poisoned_today");
         leadLoad = tag.getDouble("lead_load");
+        otherLoads = tag.getCompound("chronic_loads").copy();
         injuredToday = tag.getBoolean("injured_today");
         offWorkDays = tag.getInt("off_work_days");
         hotWork = tag.getInt("hot_work");

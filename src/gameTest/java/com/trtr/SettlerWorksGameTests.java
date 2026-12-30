@@ -162,6 +162,64 @@ public class SettlerWorksGameTests {
         finish(helper, settlement);
     }
 
+    @GameTest(template = "empty")
+    public static void settlersObeyMineAirAndFallingRockAndTheSameGearProtectsThem(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer owner = player(helper, "hazard-owner");
+        // A sealed heading in solid stone, four torches burning the air out of it (the mine works' own scene).
+        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(1, 0, 1), new BlockPos(7, 3, 5))) {
+            boolean wall = pos.getX() == 1 || pos.getX() == 7 || pos.getY() == 0 || pos.getY() == 3 || pos.getZ() == 1 || pos.getZ() == 5;
+            helper.setBlock(pos, wall ? Blocks.STONE : Blocks.AIR);
+        }
+        java.util.List<BlockPos> torches = java.util.List.of(new BlockPos(2, 1, 2), new BlockPos(6, 1, 2), new BlockPos(2, 1, 4), new BlockPos(6, 1, 4));
+        for (BlockPos torch : torches) helper.setBlock(torch, Blocks.TORCH);
+        Settlement settlement = settlement(helper, owner);
+        civ(helper, 2);
+        BlockPos inside = helper.absolutePos(new BlockPos(4, 1, 3));
+        var space = com.trtr.mineworks.MineAtmosphere.spaceAt(level, inside);
+        helper.assertTrue(space != null && !MinerJob.badAir(level, inside), "A sealed heading with fresh air");
+        for (int second = 0; second < 4000 && torches.stream().anyMatch(torch -> helper.getBlockState(torch).is(Blocks.TORCH)); second++) {
+            space.step();
+        }
+        double oxygen = com.trtr.mineworks.MineAtmosphere.oxygenAt(level, inside);
+        helper.assertTrue(oxygen < com.trtr.process.MineAir.DIM_OXYGEN && oxygen >= com.trtr.process.MineAir.OUT_OXYGEN,
+                "The torches have burnt the air down until they went out: " + oxygen);
+        helper.assertTrue(MinerJob.badAir(level, inside), "A miner would not go in here");
+        SettlerEntity dazed = settler(helper, settlement);
+        dazed.setPos(inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5);
+        float health = dazed.getHealth();
+        dazed.hazardSecond(level);
+        helper.assertTrue(dazed.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN) && dazed.getHealth() == health,
+                "A settler who is in it anyway is dazed and slow, as a player is; it does not yet choke him");
+
+        // Falling rock: four points on a bare head, two under a straw hat (the life module's table).
+        SettlerEntity bare = settler(helper, settlement);
+        SettlerEntity hatted = settler(helper, settlement);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(LifeModule.STRAW_HAT.get()));
+        hatted.interact(owner, InteractionHand.MAIN_HAND);
+        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(LifeModule.THICK_BOOTS.get()));
+        hatted.interact(owner, InteractionHand.MAIN_HAND);
+        helper.assertTrue(hatted.gear().contains(com.trtr.process.ProtectionRules.Gear.HAT)
+                && hatted.gear().contains(com.trtr.process.ProtectionRules.Gear.BOOTS) && owner.getMainHandItem().isEmpty(), "Hat and boots on");
+        bare.hurt(level.damageSources().fallingBlock(null), 4.0F);
+        hatted.hurt(level.damageSources().fallingBlock(null), 4.0F);
+        float lost = hatted.getMaxHealth() - hatted.getHealth();
+        helper.assertTrue(bare.getHealth() == bare.getMaxHealth() - 4 && lost > 0 && lost <= 2,
+                "The hat takes half the blow (and what he wears a little more): " + bare.getHealth() + " / " + hatted.getHealth());
+        helper.assertTrue(bare.injuredToday() && hatted.injuredToday(), "Both are hurt at work");
+        hatted.invulnerableTime = 0;
+        bare.invulnerableTime = 0;
+        float before = hatted.getHealth();
+        helper.assertTrue(!hatted.hurt(level.damageSources().hotFloor(), 2.0F) && hatted.getHealth() == before
+                && bare.hurt(level.damageSources().hotFloor(), 2.0F), "Thick boots take hot ground; bare feet do not");
+        // A death at work is mourned by everyone (docs/021 hazards: -20 for all).
+        bare.invulnerableTime = 0;
+        bare.hurt(level.damageSources().fallingBlock(null), 100.0F);
+        helper.assertTrue(!bare.isAlive() && settlement.moralePenalty() == com.trtr.process.SettlerRules.DEATH_PENALTY
+                && !settlement.residents().contains(bare.getUUID()), "Killed by the fall: the settlement mourns");
+        finish(helper, settlement);
+    }
+
     private static void use(GameTestHelper helper, FakePlayer player, ItemStack held, BlockPos target, Direction face) {
         BlockPos pos = helper.absolutePos(target);
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
