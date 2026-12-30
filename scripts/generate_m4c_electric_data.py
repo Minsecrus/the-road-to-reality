@@ -20,7 +20,7 @@ BLOCKS = ['overhead_wire', 'busbar', 'knife_switch', 'fuse_box', 'ammeter', 'vol
           'air_filled_lamp', 'mercury_vacuum_pump']
 CARRIES = {'overhead_wire': ['trtr:composition'], 'busbar': ['trtr:composition'],
            'dynamo': ['trtr:winding', 'trtr:core_loss'], 'electric_motor': ['trtr:winding', 'trtr:core_loss']}
-ITEMS = ['anode_slime', 'porcelain_insulator', 'draw_plate', 'fuse_link', 'green_electrode',
+ITEMS = ['anode_slime', 'raw_porcelain_insulator', 'porcelain_insulator', 'draw_plate', 'fuse_link', 'green_electrode',
          'graphite_electrode', 'filament_pack', 'carbon_filament']
 
 electric_models.emit(BLOCKS)
@@ -44,6 +44,7 @@ product_item_model('metal_button', 'button')
 # The green electrode's binder is #trtr:materials/pitch (ironworks `coal_tar_pitch`); the dynamo's precision-4 part is
 # #trtr:precision/4 (ironworks `bearing`, `valve_gear`).
 # Cores: wrought iron, or plate; plate of steel with 3% silicon halves the core loss (WoundMachineRecipe).
+tag('item', 'porcelain_clays', ['trtr:fireclay_ball', 'trtr:kaolin'])
 tag('item', 'machine_core', ['minecraft:iron_ingot', 'trtr:iron_plate'])
 tag('item', 'materials/carbon_filler', ['minecraft:charcoal', 'minecraft:coal'])
 
@@ -51,7 +52,7 @@ tag('item', 'materials/carbon_filler', ['minecraft:charcoal', 'minecraft:coal'])
 C, I, P, N, G, B = 'minecraft:copper_ingot', 'minecraft:iron_ingot', '#minecraft:planks', 'porcelain_insulator', 'minecraft:glass', 'minecraft:brick'
 L, E, W, CLOTH = '#c:ingots/lead', 'graphite_electrode', 'overhead_wire', '#minecraft:wool'
 SHAPED = {
-    'porcelain_insulator': (['K', 'F', 'K'], {'K': 'minecraft:clay_ball', 'F': 'minecraft:flint'}, 4),
+    'raw_porcelain_insulator': (['K', 'F', 'K'], {'K': '#trtr:porcelain_clays', 'F': 'minecraft:flint'}, 4),
     'draw_plate': ([' I ', 'IFI', ' I '], {'I': I, 'F': 'minecraft:flint'}, 1),
     'fuse_link': (['S', 'T', 'S'], {'S': 'minecraft:stick', 'T': 'tin_ingot'}, 4),
     'knife_switch': ([' C ', 'NCN', 'PPP'], {'C': C, 'N': N, 'P': P}, 1),
@@ -120,7 +121,8 @@ t = {
  'item.trtr.form.lump': ('%s块', '%s Lump'), 'item.trtr.form.powder': ('%s粉', '%s Powder'),
  'item.trtr.form.crystals': ('%s晶体', '%s Crystals'), 'item.trtr.form.jar': ('罐装%s', 'Jar of %s'),
  'item.trtr.form.flask': ('瓶装%s', 'Flask of %s'),
- 'item.trtr.anode_slime': ('阳极泥', 'Anode Slime'), 'item.trtr.porcelain_insulator': ('瓷瓶', 'Porcelain Insulator'),
+ 'item.trtr.anode_slime': ('阳极泥', 'Anode Slime'), 'item.trtr.porcelain_insulator': ('瓷瓶', 'Porcelain Insulator'), 'item.trtr.raw_porcelain_insulator': ('瓷瓶坯', 'Unfired Porcelain Insulator'),
+ 'tooltip.trtr.raw_porcelain_insulator': ('进窑膛烧到 1650 K 才成瓷，烧木炭要鼓风；陶窑烧不到', 'Turns to porcelain at 1650 K in a kiln hearth, charcoal with a blast; the small kiln cannot reach it'),
  'item.trtr.draw_plate': ('拉丝板', 'Draw Plate'), 'item.trtr.fuse_link': ('熔丝', 'Fuse Link'),
  'item.trtr.green_electrode': ('生电极', 'Green Electrode'), 'item.trtr.graphite_electrode': ('石墨电极', 'Graphite Electrode'),
  'message.trtr.grid_status': ('发电 %s W · 用电 %s W · 供电 %s%% · 线损 %s W', 'supply %s W · demand %s W · %s%% served · line loss %s W'),

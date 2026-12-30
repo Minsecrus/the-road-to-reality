@@ -352,6 +352,30 @@ public class LimeGameTests {
         helper.succeed();
     }
 
+    /** 瓷瓶坯：干砌的窑鼓着风也差几十度，勾过缝的耐火砖窑才烧得成瓷，窑还好好的。 */
+    @GameTest(template = "empty")
+    public static void porcelainNeedsAPointedRefractoryKilnUnderBlast(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        for (boolean pointed : new boolean[] {false, true}) {
+            KilnHearthBlockEntity kiln = build(helper, LimeModule.KILN_HEARTH.get(),
+                    pointed ? mortared(true, true) : LimeModule.REFRACTORY_BRICKS.get().defaultBlockState());
+            use(helper, player, new ItemStack(com.trtr.electric.ElectricModule.RAW_PORCELAIN_INSULATOR.get(), 4), CORE);
+            fuel(helper, player, CORE, Items.CHARCOAL, 8);
+            use(helper, player, new ItemStack(Items.TORCH), CORE);
+            run(kiln, 240, true);
+            player.getInventory().clearContent();
+            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            for (int i = 0; i < 3; i++) use(helper, player, ItemStack.EMPTY, CORE);
+            int fired = player.getInventory().countItem(com.trtr.electric.ElectricModule.PORCELAIN_INSULATOR.get());
+            helper.assertTrue(kiln.scan().valid() && fired == (pointed ? 4 : 0),
+                    (pointed ? "Pointed" : "Dry-laid") + " kiln at " + kiln.temperature() + " K: " + fired + " insulators");
+            helper.setBlock(CORE, Blocks.AIR);
+            player.getInventory().clearContent();
+        }
+        helper.killAllEntities();
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void firewoodLeavesAshInTheHearth(GameTestHelper helper) {
         FakePlayer player = player(helper);

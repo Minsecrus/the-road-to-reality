@@ -23,10 +23,10 @@
 3. 打标签并推送，标签必须是 `v` 加版本号，不一致会直接失败：
 
    ```
-   git tag v0.1.0
-   git push origin v0.1.0
+   git tag v0.1.1
+   git push origin v0.1.1
    ```
 
 带连字符的版本（`0.2.0-beta.1`）发成预发布。更新说明由 GitHub 按上一个标签以来的合并请求生成，发布后可以在网页上改。
 
-检查失败时不会建 Release。修好后删掉标签重打：`git push origin :v0.1.0`，`git tag -d v0.1.0`，再从第 3 步开始。
+检查失败时不会建 Release。修好后删掉标签重打：`git push origin :v0.1.1`，`git tag -d v0.1.1`，再从第 3 步开始。

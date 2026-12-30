@@ -35,6 +35,8 @@ public final class ProductClient {
                     (stack, level, entity, seed) -> ProductForm.ofMetal(Compositions.of(stack)).index());
             ItemProperties.register(FluidModule.CRYSTALS.get(), FORM,
                     (stack, level, entity, seed) -> ProductForm.ofLoose(Compositions.of(stack)).index());
+            ItemProperties.register(com.trtr.settler.SettlerModule.COIN.get(), ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "coin_metal"),
+                    (stack, level, entity, seed) -> com.trtr.settler.CoinItem.metal(stack) / 10F);
         });
     }
 

@@ -6,7 +6,12 @@ from model_kit.world import CUTOUT, block_item, block_model, cuboid, facing_stat
 MC = 'minecraft:'
 
 # ---- items
-for name in ['work_tag', 'charge_sheet', 'coin', 'raw_coin_mold', 'coin_mold', 'work_order', 'blueprint', 'copper_ring']:
+for name in ['work_tag', 'charge_sheet', 'raw_coin_mold', 'coin_mold', 'work_order', 'blueprint', 'copper_ring']:
+    item_model(name)
+# A coin looks like the metal it is cast from (com.trtr.settler.CoinItem.metal, a tenth of its number).
+write('assets/trtr/models/item/coin.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'trtr:item/coin'}, 'overrides': [
+    {'predicate': {'trtr:coin_metal': 0.1}, 'model': 'trtr:item/coin_silver'}, {'predicate': {'trtr:coin_metal': 0.2}, 'model': 'trtr:item/coin_gold'}]})
+for name in ['coin_silver', 'coin_gold']:
     item_model(name)
 
 # ---- flags: a banner on a crossbar; the cloth's texture tells the kinds apart. FACING is the way the player looked
@@ -269,7 +274,7 @@ ROUTES = [
         ('crucible', 'raw_crucible'), ('jar', 'raw_jar'), ('crock', 'raw_crock'), ('glazed_jar', 'unfired_glazed_jar'),
         ('coin_mold', 'raw_coin_mold'), ('refractory_brick', 'raw_refractory_brick'), ('silica_brick', 'raw_silica_brick'),
         ('dolomite_brick', 'raw_dolomite_brick'), ('iron_catalyst', 'raw_iron_catalyst'), ('carbon_anode', 'green_anode'),
-        ('graphite_electrode', 'green_electrode'), ('chamotte', 'fireclay_ball'),
+        ('graphite_electrode', 'green_electrode'), ('porcelain_insulator', 'raw_porcelain_insulator'), ('chamotte', 'fireclay_ball'),
         *[(f'{kind}_mold', f'raw_{kind}_mold') for kind in ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']]]],
     # lime and glass
     ('quicklime', 1, {'trtr:limestone': 1}, 0.05, {C: 0.25}, 1), ('hydraulic_lime', 1, {'trtr:marly_limestone': 1}, 0.05, {C: 0.25}, 1),
@@ -349,7 +354,9 @@ translations.update({
     'entity.trtr.settler.trader': ('行商', 'Itinerant Trader'),
     'item.trtr.work_tag': ('工牌', 'Work Tag'),
     'item.trtr.charge_sheet': ('配料单', 'Charge Sheet'),
-    'item.trtr.coin': ('铜币', 'Coin'),
+    'item.trtr.coin': ('铜币', 'Copper Coin'),
+    'item.trtr.coin.silver': ('银币', 'Silver Coin'),
+    'item.trtr.coin.gold': ('金币', 'Gold Coin'),
     'menu.trtr.trade.trader': ('行商', 'Itinerant Trader'),
     'menu.trtr.trade.stall': ('集市', 'Market'),
     'menu.trtr.trade.sell': ('卖出', 'Sell'),
@@ -494,7 +501,7 @@ translations.update({
     'tooltip.trtr.packed_earth_road': ('居民走在上面快 15%，从聚落篝火往一个正方向铺到边，行商的运费就降', 'Settlers walk 15% faster on it; laid straight from the settlement campfire to the edge, it cuts the traders\' freight'),
     'tooltip.trtr.gravel_road': ('居民走在上面快 30%，从聚落篝火往一个正方向铺到边，行商的运费就降', 'Settlers walk 30% faster on it; laid straight from the settlement campfire to the edge, it cuts the traders\' freight'),
     'tooltip.trtr.stone_slab_road': ('居民走在上面快一半，从聚落篝火往一个正方向铺到边，行商的运费就降', 'Settlers walk half as fast again on it; laid straight from the settlement campfire to the edge, it cuts the traders\' freight'),
-    'tooltip.trtr.coin_mold': ('文明 4 级起，对着开盖、铜已熔的坩埚炉顶面右键，一次浇 10 枚', 'From level 4, use on the open top of a crucible furnace with molten copper: ten coins a pour'),
+    'tooltip.trtr.coin_mold': ('文明 4 级起，对着开盖、金属已熔的坩埚炉顶面右键，一次浇 10 枚：铜、银、金都行', 'From level 4, use on the open top of a crucible furnace with molten copper: ten coins a pour'),
 })
 lang(translations)
 

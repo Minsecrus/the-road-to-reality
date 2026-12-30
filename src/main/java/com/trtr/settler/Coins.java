@@ -57,7 +57,10 @@ public final class Coins {
     public static double value(ItemStack coin, int civLevel) {
         return Coinage.value(Compositions.of(coin), metal -> {
             double ingot = Economy.global().baseValue(Coinage.ingotOf(metal), civLevel);
-            return Double.isFinite(ingot) ? ingot / Compositions.INGOT_MOL : 0;
+            if (Double.isFinite(ingot)) return ingot / Compositions.INGOT_MOL;
+            // 银锭没有自己的价，按里面的银算（Prices.contentValue），一枚银币也一样。
+            double pure = Prices.contentValue(Compositions.with(SettlerModule.COIN.get(), Mixture.of(com.trtr.chem.Heat.AMBIENT_K, metal, 1)), civLevel);
+            return Double.isFinite(pure) ? pure : 0;
         }, assay(coin));
     }
 

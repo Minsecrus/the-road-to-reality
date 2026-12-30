@@ -308,6 +308,8 @@ def forms() -> dict[str, tuple[Image.Image, Image.Image]]:
 
 
 INSULATOR = {"k": K, **PORCELAIN}
+# the same body before the fire: dull, pinkish grey, without the bright glaze lights
+RAW_INSULATOR = {key: tone if key == "k" else (round(tone[0] * 0.72 + 40), round(tone[1] * 0.66 + 34), round(tone[2] * 0.58 + 30), tone[3]) for key, tone in INSULATOR.items()}
 PORCELAIN_INSULATOR = art(
     "................",
     ".....waaabc.....",
@@ -642,6 +644,7 @@ def build_items() -> dict[str, Image.Image]:
         tuple("".join(ch if ch in "abcex" else "." for ch in line) for line in THERMITE_REGULUS), REGULUS_CRUST)
     return {
         "porcelain_insulator": item(INSULATOR, PORCELAIN_INSULATOR),
+        "raw_porcelain_insulator": item(RAW_INSULATOR, PORCELAIN_INSULATOR),
         "draw_plate": item(IRON, DRAW_PLATE),
         "fuse_link": item(SOFT_WIRE, FUSE_LINK),
         "green_electrode": diagonal(CARBON, green_rod),

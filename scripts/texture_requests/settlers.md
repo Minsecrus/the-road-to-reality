@@ -9,6 +9,8 @@
 | `trtr:item/work_tag` | 工牌：一块竖长的小木牌，顶端穿孔系一小段麻绳，牌面有两三道刀刻的短横线 |
 | `trtr:item/charge_sheet` | 配料单：一片浅色薄木板（或树皮），上面用炭条画着几行短记号和一个小炉子的轮廓 |
 | `trtr:item/coin` | 铜币：两三枚叠在一起的圆形铜钱，中间方孔，铜红色，边缘略亮 |
+| `trtr:item/coin_silver` | 银币：和铜币同形，银白色 |
+| `trtr:item/coin_gold` | 金币：和铜币同形，金黄色 |
 | `trtr:item/raw_coin_mold` | 币范生坯：灰褐色湿黏土方板，面上压出一排四五个带浇道相连的圆形币腔 |
 | `trtr:item/coin_mold` | 币范：同上形状，烧成后的砖红色陶板，币腔内颜色略深 |
 | `trtr:item/storage_flag` | 仓库旗：细木杆上一面小旗，土黄色旗面，中间一个深色箱子记号 |

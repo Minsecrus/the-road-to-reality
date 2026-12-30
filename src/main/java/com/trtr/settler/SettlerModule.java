@@ -192,6 +192,9 @@ public final class SettlerModule {
         EconomyRoutes.registerDefaults(Economy.global());
         Professions.bootstrap();
         Compositions.registerDefault(SettlerModule::defaultComposition);
+        // 币范不认金属：坩埚里是银就浇银币，是金就浇金币，币值按各自的锭算。
+        Coinage.registerMetal(com.trtr.chem.ElectricSubstances.SILVER, "trtr:silver_ingot");
+        Coinage.registerMetal(com.trtr.chem.ElectricSubstances.GOLD, "minecraft:gold_ingot");
         KilnRecipes.register(new CoinMoldFiring());
         KilnRecipes.registerFiredListener(Mastery::onFired);
     }

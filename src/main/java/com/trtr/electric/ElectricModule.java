@@ -89,6 +89,9 @@ public final class ElectricModule {
     /** 电解、熔炼出来的一块金属：是什么、有多少都在成分组件里。 */
     public static final DeferredItem<Item> METAL_BUTTON = TRTRItems.ITEMS.registerItem("metal_button", Item::new);
     public static final DeferredItem<Item> ANODE_SLIME = TRTRItems.ITEMS.registerItem("anode_slime", Item::new);
+    /** 瓷泥坯：高岭土或耐火黏土掺燧石粉，要砌筑的窑鼓风烧到 1650 K 才瓷化（docs/017）。 */
+    public static final double PORCELAIN_K = 1650;
+    public static final DeferredItem<Item> RAW_PORCELAIN_INSULATOR = TRTRItems.ITEMS.registerItem("raw_porcelain_insulator", Item::new);
     public static final DeferredItem<Item> PORCELAIN_INSULATOR = TRTRItems.ITEMS.registerItem("porcelain_insulator", Item::new);
     public static final DeferredItem<Item> DRAW_PLATE = TRTRItems.ITEMS.registerItem("draw_plate", Item::new,
             new Item.Properties().stacksTo(1));
@@ -191,6 +194,17 @@ public final class ElectricModule {
         ElectricSubstances.all();
         ElectricReactions.all();
         ElectricHeat.ARC.id();
+        KilnRecipes.register(new KilnRecipes.Rule() {
+            @Override
+            public boolean accepts(ItemStack stack) {
+                return stack.is(RAW_PORCELAIN_INSULATOR.get());
+            }
+
+            @Override
+            public ItemStack result(ItemStack stack, double temperatureK) {
+                return temperatureK < PORCELAIN_K ? null : new ItemStack(PORCELAIN_INSULATOR.get(), stack.getCount());
+            }
+        });
         KilnRecipes.register(new KilnRecipes.Rule() {
             @Override
             public boolean accepts(ItemStack stack) {

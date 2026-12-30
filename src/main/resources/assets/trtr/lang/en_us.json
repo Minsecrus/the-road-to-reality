@@ -1767,7 +1767,7 @@
   "entity.trtr.settler.trader": "Itinerant Trader",
   "item.trtr.work_tag": "Work Tag",
   "item.trtr.charge_sheet": "Charge Sheet",
-  "item.trtr.coin": "Coin",
+  "item.trtr.coin": "Copper Coin",
   "item.trtr.raw_coin_mold": "Unfired Coin Mold",
   "item.trtr.coin_mold": "Coin Mold",
   "block.trtr.storage_flag": "Storage Flag",
@@ -3631,5 +3631,9 @@
   "reaction.trtr.wustite_reduction": "The gas takes the last oxygen and leaves iron",
   "reaction.trtr.wustite_roasting": "Wustite burns red again to hematite",
   "reaction.trtr.zinc_electrowinning": "Zinc comes down on the cathode from its liquor",
-  "reaction.trtr.zinc_reduction": "Carbon reduces the oxide and zinc comes off as vapour"
+  "reaction.trtr.zinc_reduction": "Carbon reduces the oxide and zinc comes off as vapour",
+  "item.trtr.raw_porcelain_insulator": "Unfired Porcelain Insulator",
+  "tooltip.trtr.raw_porcelain_insulator": "Turns to porcelain at 1650 K in a kiln hearth, charcoal with a blast; the small kiln cannot reach it",
+  "item.trtr.coin.silver": "Silver Coin",
+  "item.trtr.coin.gold": "Gold Coin"
 }

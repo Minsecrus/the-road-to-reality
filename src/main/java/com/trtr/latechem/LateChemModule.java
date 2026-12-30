@@ -116,6 +116,10 @@ public final class LateChemModule {
         // 贵金属痕量跟着铜走：金、铂在坩埚里算金属相（银已由铅银模块登记）；够锭级的铜若带着贵金属，浇出的铜锭记着成分。
         Crucible.registerMetalPhase(ElectricSubstances.GOLD);
         Crucible.registerMetalPhase(ElectricSubstances.PLATINUM);
+        // 金锭能回坩埚（铸金币），浇回去还是金锭。
+        CrucibleFurnaceBlockEntity.registerChargeable(stack -> stack.is(Items.GOLD_INGOT));
+        CrucibleFurnaceBlockEntity.registerCastResult((shape, poured) -> shape == TRTRItems.CastShape.INGOT
+                && poured.amountOf(ElectricSubstances.GOLD) >= 0.95 * poured.totalMoles() ? new ItemStack(Items.GOLD_INGOT) : null);
         CrucibleFurnaceBlockEntity.registerCastResult((shape, poured) -> shape == TRTRItems.CastShape.INGOT
                 && MaterialProperties.isIngotGrade(poured) && NobleMetals.worthKeeping(poured)
                 ? Compositions.with(Items.COPPER_INGOT, poured) : null);

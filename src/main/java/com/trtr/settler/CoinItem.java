@@ -16,6 +16,25 @@ public class CoinItem extends Item {
         super(properties);
     }
 
+    /** 0 铜，1 银，2 金：模型属性 trtr:coin_metal 和名字都用它。 */
+    public static int metal(ItemStack stack) {
+        var nominal = Coinage.nominal(Compositions.of(stack));
+        return nominal == null ? 0 : switch (nominal.id()) {
+            case "silver" -> 1;
+            case "gold" -> 2;
+            default -> 0;
+        };
+    }
+
+    @Override
+    public Component getName(ItemStack stack) {
+        return switch (metal(stack)) {
+            case 1 -> Component.translatable("item.trtr.coin.silver");
+            case 2 -> Component.translatable("item.trtr.coin.gold");
+            default -> super.getName(stack);
+        };
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         lines.add(Component.translatable("tooltip.trtr.coin",

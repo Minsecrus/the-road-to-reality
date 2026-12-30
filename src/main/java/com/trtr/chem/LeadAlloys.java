@@ -10,6 +10,7 @@ public final class LeadAlloys {
     public static final double EUTECTIC_K = 456;
     public static final double EUTECTIC_TIN_PERCENT = 62;
     public static final double SILVER_MELT_K = 1235;
+    public static final double GOLD_MELT_K = 1337;
     public static final double ZINC_MELT_K = 693;
     /** 铅锭要求的纯度；带银（≥ 0.01%）的仍算粗铅，免得银被当成纯铅丢掉。 */
     public static final double LEAD_GRADE_PERCENT = 98.0;
@@ -36,7 +37,7 @@ public final class LeadAlloys {
     }
 
     /**
-     * 金属相的液相线。银为主取银的熔点；铜不足一半而铅 ≥ 20% 走 Pb-Sn 曲线；锌为主取锌的熔点；
+     * 金属相的液相线。银、金为主取各自的熔点；铜不足一半而铅 ≥ 20% 走 Pb-Sn 曲线；锌为主取锌的熔点；
      * 其余（铜、青铜、黄铜、纯锡）与 {@link CopperAlloy#liquidus} 相同。
      */
     public static double liquidus(Mixture metal) {
@@ -45,6 +46,9 @@ public final class LeadAlloys {
         double tin = percent(metal, Element.SN);
         if (percent(metal, Element.AG) >= 50) {
             return SILVER_MELT_K;
+        }
+        if (percent(metal, Element.AU) >= 50) {
+            return GOLD_MELT_K;
         }
         if (copper < 50 && lead >= 20) {
             return solderLiquidus(100 * tin / (lead + tin));

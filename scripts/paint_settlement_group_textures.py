@@ -106,8 +106,15 @@ COIN = (
 )
 
 
-def coin() -> Image.Image:
-    return pile(COPPER, (COIN, 7, 1), (COIN, 1, 3), (COIN, 6, 7))
+def like(metal: Palette, light: tuple[int, int, int]) -> Palette:
+    """The tones of a palette kept, step by step, in another metal: light is the colour of its brightest tone."""
+    top = max(sum(tone[:3]) for tone in metal.values())
+    return {key: tone if sum(tone[:3]) == 0 else (*(min(255, round(c * (sum(tone[:3]) / top) ** 0.9)) for c in light), tone[3])
+            for key, tone in metal.items()}
+
+
+def coin(metal: Palette = COPPER) -> Image.Image:
+    return pile(metal, (COIN, 7, 1), (COIN, 1, 3), (COIN, 6, 7))
 
 
 def work_order() -> Image.Image:
@@ -1120,6 +1127,8 @@ def build_items() -> dict[str, Image.Image]:
         "work_tag": work_tag(),
         "charge_sheet": charge_sheet(),
         "coin": coin(),
+        "coin_silver": coin(like(COPPER, (222, 230, 242))),
+        "coin_gold": coin(like(COPPER, (255, 214, 82))),
         "work_order": work_order(),
         "blueprint": blueprint(),
         "copper_ring": copper_ring(),

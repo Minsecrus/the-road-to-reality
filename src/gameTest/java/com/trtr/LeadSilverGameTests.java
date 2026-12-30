@@ -269,7 +269,28 @@ public class LeadSilverGameTests {
         }
         helper.assertTrue(furnace.canCast(TRTRItems.CastShape.INGOT)
                 && furnace.cast(TRTRItems.CastShape.INGOT).is(LeadSilverModule.SILVER_INGOT.get()), "Silver casts as a silver ingot");
+
+        // The coin mould takes whatever is molten: ten silver coins, ten gold ones, each worth a tenth of its ingot.
+        furnace.crucible().dump();
+        coins(helper, furnace, new ItemStack(LeadSilverModule.SILVER_INGOT.get()), 1);
+        coins(helper, furnace, new ItemStack(Items.GOLD_INGOT), 2);
         helper.succeed();
+    }
+
+    private static void coins(GameTestHelper helper, CrucibleFurnaceBlockEntity furnace, ItemStack ingot, int metal) {
+        double worth = com.trtr.settler.Prices.base(ingot, 5);
+        String name = ingot.toString();
+        for (int i = 0; i < 4; i++) furnace.charge(new ItemStack(Items.CHARCOAL));
+        helper.assertTrue(furnace.charge(ingot), name + " goes in the crucible");
+        for (int i = 0; i < 40; i++) {
+            if (i % 4 == 0) furnace.pump();
+            furnace.stepSecond();
+        }
+        ItemStack coins = com.trtr.settler.Coins.cast(furnace);
+        helper.assertTrue(coins.getCount() == 10 && com.trtr.settler.CoinItem.metal(coins) == metal,
+                name + " struck as " + coins + " at " + furnace.temperature() + " K, liquidus " + furnace.crucible().liquidus());
+        near(helper, worth / 10, com.trtr.settler.Coins.value(coins, 5), worth / 1000, "Ten coins of " + name + " are worth the ingot");
+        furnace.crucible().dump();
     }
 
     @GameTest(template = "empty")

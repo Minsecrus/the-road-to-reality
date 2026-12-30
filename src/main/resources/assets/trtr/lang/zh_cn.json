@@ -3266,7 +3266,7 @@
   "tooltip.trtr.packed_earth_road": "居民走在上面快 15%，从聚落篝火往一个正方向铺到边，行商的运费就降",
   "tooltip.trtr.gravel_road": "居民走在上面快 30%，从聚落篝火往一个正方向铺到边，行商的运费就降",
   "tooltip.trtr.stone_slab_road": "居民走在上面快一半，从聚落篝火往一个正方向铺到边，行商的运费就降",
-  "tooltip.trtr.coin_mold": "文明 4 级起，对着开盖、铜已熔的坩埚炉顶面右键，一次浇 10 枚",
+  "tooltip.trtr.coin_mold": "文明 4 级起，对着开盖、金属已熔的坩埚炉顶面右键，一次浇 10 枚：铜、银、金都行",
   "showcase.trtr.rig.nitre_bed": "硝田",
   "showcase.trtr.rig.nitre_bed.hint": "铺了粪土、石灰和草木灰；浇着、翻着，几个月长出硝土",
   "showcase.trtr.rig.ore_to_metal": "矿进去、锌出来",
@@ -3631,5 +3631,9 @@
   "reaction.trtr.wustite_reduction": "煤气夺走最后的氧，剩下铁",
   "reaction.trtr.wustite_roasting": "铁皮在火里又烧红，成了赤铁矿",
   "reaction.trtr.zinc_electrowinning": "硫酸锌液通电，锌沉在阴极上",
-  "reaction.trtr.zinc_reduction": "炭把氧化锌还原，锌成了蒸气"
+  "reaction.trtr.zinc_reduction": "炭把氧化锌还原，锌成了蒸气",
+  "item.trtr.raw_porcelain_insulator": "瓷瓶坯",
+  "tooltip.trtr.raw_porcelain_insulator": "进窑膛烧到 1650 K 才成瓷，烧木炭要鼓风；陶窑烧不到",
+  "item.trtr.coin.silver": "银币",
+  "item.trtr.coin.gold": "金币"
 }

@@ -966,7 +966,9 @@ final class ProgressionSmoke {
         // converter's bars is the iron here.
         ItemStack iron = craft("iron ingot from a bar", 1, 1, steelBars.getLast());
         check(iron.is(Items.IRON_INGOT) && iron.getCount() == 1, "One bar trims to one ingot: " + iron);
-        ItemStack insulator = craft("porcelain insulator", 1, 3, of(Items.CLAY_BALL), of(Items.FLINT), of(Items.CLAY_BALL));
+        ItemStack paste = craft("porcelain paste", 1, 3, of(com.trtr.lime.LimeModule.FIRECLAY_BALL.get()), of(Items.FLINT), of(com.trtr.lime.LimeModule.FIRECLAY_BALL.get()));
+        check(com.trtr.crafting.KilnRecipes.result(paste, 1420) == null, "The small kiln leaves the paste unfired");
+        ItemStack insulator = com.trtr.crafting.KilnRecipes.result(paste, ElectricModule.PORCELAIN_K);
         ItemStack plate = craft("draw plate", 3, 3, null, iron, null, iron, of(Items.FLINT), iron, null, iron, null);
         check(insulator.is(ElectricModule.PORCELAIN_INSULATOR.get()) && plate.is(ElectricModule.DRAW_PLATE.get()), "Insulator and draw plate");
         ItemStack wires = craft("wire drawing", 3, 1, copperIngots.removeLast(), plate, insulator);

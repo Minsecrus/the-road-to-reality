@@ -2,5 +2,19 @@
   "parent": "minecraft:item/generated",
   "textures": {
     "layer0": "trtr:item/coin"
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:coin_metal": 0.1
+      },
+      "model": "trtr:item/coin_silver"
+    },
+    {
+      "predicate": {
+        "trtr:coin_metal": 0.2
+      },
+      "model": "trtr:item/coin_gold"
+    }
+  ]
 }

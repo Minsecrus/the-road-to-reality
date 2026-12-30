@@ -278,7 +278,7 @@ BY_HAND = {
     'fried_meat': '{cast_iron_pot}、生肉和油脂合成', 'potted_meat': '{crock}、熟肉和油脂合成', 'spent_torch': '火把烧完留下',
     'selenium': '收了二氧化硒的水里通二氧化硫，沉出来后空手刮',
     'ammonium_molybdate': '三氧化钼投进氨水里溶开，蒸干刮出',
-    'coin': '铜水浇进{coin_mold}', 'alloy_steel_ingot': '{steel_ladle}里往钢水加合金，浇锭',
+    'coin': '熔化的铜、银或金浇进{coin_mold}', 'alloy_steel_ingot': '{steel_ladle}里往钢水加合金，浇锭',
     # final round, line A (docs/034)
     'magnesium_hydroxide': '海水晒剩的苦卤里加{slaked_lime}，从槽底刮出', 'magnesia': '{magnesium_hydroxide}入窑烧',
     'magnesia_brick': '{raw_magnesia_brick}入窑烧到 1700 K', 'wild_root': '蹲下拿{digging_stick}或{bone_shovel}挖草地、泥土',

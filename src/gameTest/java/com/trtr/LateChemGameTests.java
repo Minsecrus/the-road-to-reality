@@ -104,8 +104,8 @@ public class LateChemGameTests {
         helper.assertFalse(ConductorRecipe.isConductorStock(gold), "Gold does not draw into line wire");
 
         // Devices that take by composition: the ones gated on their own items still refuse the ingots.
-        helper.assertFalse(CrucibleFurnaceBlockEntity.chargeable(iron) || CrucibleFurnaceBlockEntity.chargeable(gold),
-                "The copper crucible does not take iron or gold ingots");
+        helper.assertTrue(!CrucibleFurnaceBlockEntity.chargeable(iron) && CrucibleFurnaceBlockEntity.chargeable(gold),
+                "The crucible takes gold, to strike coins from, and no iron");
         helper.assertTrue(com.trtr.ironworks.IronworksModule.ironCharge(iron) == null,
                 "Steel furnaces take pig and forge pieces, not ingots");
         helper.assertFalse(com.trtr.leadsilver.LeadPanBlockEntity.accepts(iron), "The lead pan has no use for iron");

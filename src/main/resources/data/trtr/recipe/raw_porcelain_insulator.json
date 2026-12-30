@@ -8,14 +8,14 @@
   ],
   "key": {
     "K": {
-      "item": "minecraft:clay_ball"
+      "tag": "trtr:porcelain_clays"
     },
     "F": {
       "item": "minecraft:flint"
     }
   },
   "result": {
-    "id": "trtr:porcelain_insulator",
+    "id": "trtr:raw_porcelain_insulator",
     "count": 4
   }
 }

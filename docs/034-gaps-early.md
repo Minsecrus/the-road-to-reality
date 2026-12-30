@@ -312,7 +312,7 @@
 | PbO 被吸走，闪光，银扣，灰皿回炉 | 已做 | `LeadSilverGameTests.cupellationLeavesASilverButtonAndTheCupelGivesTheLeadBack` |
 | 金银不氧化 | 已做 | 见第二部分 |
 | 铜里的银：熔析 | 已做 | `LeadSilverGameTests.panAlloysSolderAndSweatsSilverBearingLeadOutOfCopper` |
-| 银的用途：货币、镜子、焊料、硝酸银、电触点 | 部分 | 焊料、硝酸银（银溶于硝酸，镀银和银镜都用它）、银镜（`J/mineworks/SunMirrorBlock.java`，把日光引进巷道）、精级天平的砝码（`J/knowledge/InstrumentRecipe.java:59`）。银币没做：铸币只认铜，是移民模块的定价基准 |
+| 银的用途：货币、镜子、焊料、硝酸银、电触点 | 部分 | 焊料、硝酸银（银溶于硝酸，镀银和银镜都用它）、银镜（`J/mineworks/SunMirrorBlock.java`，把日光引进巷道）、精级天平的砝码（`J/knowledge/InstrumentRecipe.java:59`）。银币、金币做了：币范浇坩埚里化开的任何币材，币值按各自的锭算（`SettlerModule.init`、`CoinItem.metal`） |
 | 渗锌法 1200 K，上限 28% | 不同 | 1220 K（016）；`LeadSilverGameTests.cementationBrassTopsOutAt28PercentZinc` |
 | 下行蒸馏回收 60% | 已做 | `LeadSilverGameTests.retortDistilsZincAtSixtyPercent` |
 | 黄铜做仪器、阀门、轴瓦、管件 | 已做 | 见第二部分 |
@@ -377,7 +377,7 @@ leadsilver 状态小节仍然准确。
 | 土器 1050 K 渗水 | 已做 | `OreAndKilnTest.ceramicStagesFollowKilnTemperature` |
 | 硬陶 1250 K：坩埚、炊具 | 不同 | 坩埚 1250 K；陶釜、陶甑 1050 K，让木柴窑就烧得出炊具 |
 | 炻器 1500 K | 部分 | 陶缸 1500 K；流体模块的炻器缸、陶管不经烧成。补一道坯和烧成是整套容器的进度改动，不做 |
-| 瓷器 1650 K | 未做 | 瓷绝缘子是两个黏土球加燧石（电气模块）。要 1650 K 烧成会把整个电气时代挡在焦炭窑后面，而且只多一道等待 |
+| 瓷器 1650 K | 已做 | 瓷瓶坯用耐火黏土或高岭土加燧石，窑膛烧到 1650 K 成瓷（`ElectricModule.PORCELAIN_K`）。勾缝的耐火砖窑膛烧木炭加风箱到 1670 K 就够，不必等焦炭；`LimeGameTests.porcelainNeedsAPointedRefractoryKilnUnderBlast` |
 | 抗热震：坩埚 20 次 | 已做 | 寿命记在坩埚炉上，不给物品加耐久，配方不受影响：炉温过 1000 K 再凉到 450 K 算一次，一直不熄火不磨损；第 20 次裂，拿新坩埚对着炉子换（`BE/CrucibleFurnaceBlockEntity.wearCrucible`），冶炼工自己从仓库拿一只换 |
 | 细泥坯体急冷即裂 | 已做 | 黏土球烧的砖（没掺砂）：窑温高过 800 K 用手掏，约一半裂掉；凉了再掏、用漏斗慢慢出不裂（`J/block/KilnBlock.java`） |
 | 断口描述：铜各行 | 不同 | "色泽红亮"不看铜是否 ≥ 99.5%，只看铁 < 1%、硫 ≤ 0.5% |
@@ -622,8 +622,8 @@ leadsilver 状态小节仍然准确。
 | 013 箱子和窗上的玻璃炸裂、溶解；背着的素陶渗水 | 要持续扫描容器或给每块方块记成分，代价大，玩家得到的只是损失 |
 | 013 风口须对着出渣口；3 格炉不焙烧只降 4.7 点；无烟煤底板的耐火黏土 | 改了要重调参考表或重过矿床检查，玩法不变 |
 | 013 提水轮；桶合并；熟铁采铁矿的速度 | 链泵、大桶已有；速度是采掘模块的硬度公式 |
-| 013 铅管饮水；银币 | 喝水只走玻璃瓶；铸币只认铜是移民模块的定价基准 |
-| 017 高度上限、催化剂纯度上限、瓷器烧成、炻器管烧成 | 别的模块的进度和数值，补上多半只是多一道等待 |
+| 013 铅管饮水 | 喝水只走玻璃瓶 |
+| 017 高度上限、催化剂纯度上限、炻器管烧成 | 别的模块的进度和数值，补上多半只是多一道等待 |
 | 020 蓝玻璃镜；弱酸脱灰；石膏补硫；粉尘慢性负荷 | 没有对应的判断可做，见各行 |
 | 020 失蜡法的阀门、雕像、齿轮；压滤机、布袋除尘 | 已有别的做法，或没有这种设备 |
 
