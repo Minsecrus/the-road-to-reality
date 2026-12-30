@@ -37,6 +37,8 @@ public class ShowcaseGameTests {
     @GameTest(template = "empty", timeoutTicks = 4000, batch = "zy_showcase")
     public static void exhibitionShowsEveryBlockAndItemAndItsRigsHold(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
+        // The far chunk has to be there before its height can be asked: an absent chunk answers with the world's bottom.
+        level.getChunk(3000 >> 4, 3000 >> 4);
         BlockPos origin = new BlockPos(3000, level.getHeight(Heightmap.Types.WORLD_SURFACE, 3000, 3000), 3000);
         Showcase.Report[] done = new Showcase.Report[1];
         var server = level.getServer();

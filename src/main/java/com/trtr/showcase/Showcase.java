@@ -59,6 +59,7 @@ public final class Showcase {
     /** The rigs start this far from the street, or behind the gallery if that is deeper. */
     public static final int RIG_ZONE = 34;
     private static final int MAX_SAMPLES = 16;
+    private static final long LOAD_TIMEOUT_NANOS = 120_000_000_000L;
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final TicketType<ChunkPos> TICKET = TicketType.create("trtr_showcase", Comparator.comparingLong(ChunkPos::toLong));
 
@@ -199,7 +200,9 @@ public final class Showcase {
         final List<Hall> queue = new ArrayList<>();
         final Map<Hall, Contents> catalog = catalog();
         final Map<String, List<BlockState>> appearances;
+        final long startedAt = System.nanoTime();
         int waited;
+        boolean warned;
         boolean streetDone;
 
         Job(ServerLevel level, BlockPos origin, Mode mode, Hall only, boolean keepLoaded, Consumer<Report> done) {
@@ -229,10 +232,23 @@ public final class Showcase {
         boolean tick() {
             level.resetEmptyTime();
             if (waited++ < 2) return false;
-            if (waited < 20 * 60) {
+            // Entities put into a chunk whose own entities are not read in yet stay hidden, and the old displays of a hall
+            // could not be cleared: wait for every plot. By the clock, not by ticks: a server that does not pace its ticks
+            // (the game test server) gets through thousands of them while the chunks are still being made.
+            if (System.nanoTime() - startedAt < LOAD_TIMEOUT_NANOS) {
                 for (ChunkPos chunk : chunks) {
-                    if (!level.areEntitiesLoaded(chunk.toLong()) || !level.getChunkSource().hasChunk(chunk.x, chunk.z)) return false;
+                    if (!level.areEntitiesLoaded(chunk.toLong()) || !level.getChunkSource().hasChunk(chunk.x, chunk.z)) {
+                        try {
+                            Thread.sleep(5);
+                        } catch (InterruptedException interrupted) {
+                            Thread.currentThread().interrupt();
+                        }
+                        return false;
+                    }
                 }
+            } else if (!warned) {
+                warned = true;
+                report.problems.add("builder: the plots were not all loaded after two minutes; building anyway");
             }
             ShowcaseData data = ShowcaseData.get(level);
             if (!streetDone) {

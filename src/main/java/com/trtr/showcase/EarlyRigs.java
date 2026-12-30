@@ -514,17 +514,21 @@ final class EarlyRigs {
         add(Hall.DRESSING, "continuous_line", 11, 4, rig -> {
             // Long-running: a chest of ore over a hopper feeds the stamps, a hopper under them fills the product chest.
             // 27 stacks at four seconds a piece keep it stamping for about two hours.
+            // (the line runs one block clear of the wheel's trough, which overhangs z = 0..2)
             rig.wheel(1, 1, 1, 2);
             rig.posts(1, 2, 1);
-            rig.set(1, 1, 2, "camshaft[axis=z]");
-            rig.set(2, 1, 2, "stamp_mill[facing=north]");
-            rig.set(2, 0, 2, "minecraft:hopper[facing=east]");
-            rig.set(3, 0, 2, "minecraft:chest");
-            rig.set(2, 2, 2, "minecraft:hopper[facing=down]");
+            rig.set(1, 1, 2, "wooden_shaft[axis=z]");
+            rig.posts(1, 3, 1);
+            rig.set(1, 1, 3, "camshaft[axis=z]");
+            rig.set(2, 1, 3, "stamp_mill[facing=north]");
+            rig.set(2, 0, 3, "minecraft:hopper[facing=east]");
+            rig.set(3, 0, 3, "minecraft:chest");
+            rig.set(2, 2, 3, "minecraft:hopper[facing=down]");
+            rig.set(2, 3, 3, "minecraft:chest");
             ItemStack ore = Compositions.with(TRTRItems.MALACHITE_CHUNK.get(), Ores.malachite(Ores.Grade.MEDIUM)).copyWithCount(64);
-            java.util.List<ItemStack> feed = new java.util.ArrayList<>();
-            for (int i = 0; i < 27; i++) feed.add(ore);
-            rig.stage.chest(rig.p(2, 3, 2), feed);
+            if (rig.stage.level.getBlockEntity(rig.p(2, 3, 3)) instanceof net.minecraft.world.level.block.entity.ChestBlockEntity chest) {
+                for (int slot = 0; slot < chest.getContainerSize(); slot++) chest.setItem(slot, ore.copy());
+            }
             rig.supply(ore);
         });
         add(Hall.DRESSING, "hand_dressing", 9, 7, rig -> {
