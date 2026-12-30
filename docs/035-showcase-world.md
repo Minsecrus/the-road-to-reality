@@ -89,13 +89,13 @@
 
 | id | 问题 | 依据 |
 |---|---|---|
-| `touchstone` `balance` `hydrometer` `litmus_paper` `mercury_thermometer` `pyrometer` | 没有配方，行商货单里也没有，只能创造模式取 | 022“没做”第一行；`data/trtr/recipe` 里没有这六个文件 |
-| `assay_bench` | 配方要 `trtr:balance`，而天平拿不到，所以化验台在生存模式里做不出来 | `recipe/assay_bench.json` |
-| `drill_hole`（炮眼） | 只有 `creative_rock_drill` 能打眼：物品标签 `trtr:rock_drills` 是空的。黑火药、引信都做得出来，但生存模式里爆破用不了 | `generate_m2c_rockbreak_data.py:129`“steel drill rods come with M3c” |
-| `iron_saw` `iron_file` | 能锻出来，没有任何工序用它们 | 只在 `ToolKind` 里出现；018 说木工台该在铁锯出现后解锁，现在不要工具 |
-| `i_beam` `angle_iron` | 轧机能轧，除了有价格没有用途 | 只在 `RollingMillBlockEntity` 和经济数据里出现 |
-| `iron_chain` `cast_iron_pot` | 能锻、能铸，没有用途 | 只在产物表里出现 |
-| `pitch_glue` | 有配方，没有消耗它的工序 | 020“设计里有、没有做的”第一行 |
+| `touchstone` `balance` `hydrometer` `litmus_paper` `mercury_thermometer` `pyrometer` | 已解决（知识线）：试金石、石蕊有数据配方，其余四件走 `knowledge.InstrumentRecipe`（按部件拼装，品质随件） | 本表写成后的合并 |
+| `assay_bench` | 已解决：天平可由 `InstrumentRecipe` 做出，化验台配方因此可达 | 同上 |
+| `drill_hole`（炮眼） | 已解决（矿山线）：`drill_steel`（两根熟铁条）进了 `trtr:rock_drills` | 本表写成后的合并 |
+| `iron_saw` `iron_file` | 已解决：木工台要挂锯、刨、凿并磨损它们（锯进 `trtr:woodworking_tools/saw`）；锉补回四分之一耐久（`forge/ToolUseRecipe`） | 本表写成后的合并 |
+| `i_beam` `angle_iron` | 已解决：两根工字梁（或四根角钢，gaps 补）= 两架钢支架（docs/019 支护表"铁、钢支架：型钢"） | `steel_support` 配方 |
+| `iron_chain` `cast_iron_pot` | 已解决：3 铁链 = 3 原版锁链（`chain_from_links`）；铸铁锅潜行放下成一口 1000 mB 的铸铁蒸发锅（docs/014 盐饼在铸铁锅里熬，gaps 补） | 本表写成后的合并 |
+| `pitch_glue` | 已解决（早期线）：树脂胶装柄的 `*_glued` 配方（燧石斧、锄、刀、锹等九条） | 本表写成后的合并 |
 | `stone_bead` `potsherd` | 只在遗物战利品里，没有用途（可能是有意的） | `loot_table/chests/relics.json` |
 
 没有物品形态的方块有三个：`drill_hole`、`earthen_jar`、`tapped_spruce_log`，都是由别的物品或操作变出来的，展厅里摆的是方块本身。
@@ -106,8 +106,8 @@
 |---|---|
 | 物品 `washed_coal` `coal_refuse` `centrifugal_governor` `boiler_feed_pump` | 贴图没画，显示紫黑格（已在 `texture_requests/second_pass.md` 里） |
 | 方块 `deacon_reactor` | 侧面和顶面贴图没画 |
-| `substance.trtr.methane` | 没有译文：储气柜的状态行里直接显示键名（焦炉煤气） |
-| `substance.trtr.coal_tar` `magnesium_oxide` `manganous_oxide` | 按物质定义扫出来同样缺译文（没有在游戏里看到显示的地方） |
+| `substance.trtr.methane` | 已解决（gaps 补）：甲烷、煤焦油、氧化镁都有了译文 |
+| `substance.trtr.coal_tar` `magnesium_oxide` | 已解决（见上）；`manganous_oxide` 原本就有 |
 | 290 个方块和物品 | 没有 `tooltip.trtr.<id>`，标签上只有名字和 id，没有“怎么用”那一行（地质的 49 个方块、六种旗、各种管和罐、所有铁工具和头、大部分中间产物） |
 
 ### 3. 没能从代码里带到“在运转”的装置
@@ -134,10 +134,10 @@
 |---|---|
 | 专用服务端 `spawn-animals=false` 时畜力绞盘用不了 | 原版会把所有动物丢弃，拴着的牛也在内；展览的服务端因此把它开着 |
 | 风车在超平坦世界里只有约 117 W（额定 1200 W） | `MechanicalPower.heightFactor` 在 y 63 以下取下限 0.2；不是错，但平地图上风车带不动磨盘以外的东西 |
-| 容器显示的量超过容量 | `VesselBlockEntity.setSolution` 不按容量截断（给 250 mB 的釉罐设 1000 mB，显示 1000/250）；吸收塔底节吸了 20 分钟三氧化硫后显示 1190/1000 mB、硫酸 18.66 mol/L；有顶的铅锅从 1000 涨到 1161/1000。是显示的体积把溶质算进去了，还是真的装过量，没有查 |
-| 铅蒸发锅放在篝火上十分钟就蚀穿；撤了火、露天放着，20 分钟也蚀穿 | 浓到 78% 以上酸吃铅，是设计里的，但太阳晒也能晒到这个浓度，玩家没有任何预警；展品里加了顶 |
+| 容器显示的量超过容量 | 查过：是真的装过量——吸收塔吸进的气、腐蚀进来的壁材、`setSolution` 都不看容量。已修（gaps）：超出容量的那部分每秒从沿上溢出来（走漏液的账，污染照记） |
+| 铅蒸发锅放在篝火上十分钟就蚀穿；撤了火、露天放着，20 分钟也蚀穿 | 已修（gaps）：被腐蚀着的容器状态行多一段"内容物在腐蚀壁材（完好度 n/100）"，快穿换成"快被蚀穿了！"，每次腐蚀结算沿上冒烟、嘶嘶响 |
 | 结晶池不晒水 | 只有蒸发锅晒；结晶池要先有浓液。展品最初摆错了 |
-| 副产焦炉、搅炼炉、平炉、蜂巢炉 | 核心上方要一个封闭的炉膛（四壁加顶），不砌就是“内膛没有封闭”；物品提示里没有说 |
+| 副产焦炉、搅炼炉、平炉、蜂巢炉 | 已修（gaps）：四个核心的物品提示都写明"核心上方要砌一间封闭炉膛（四壁加顶）"及各自的砖级和烟囱 |
 | 水力锤只会碎矿 | `HammerTarget` 没有任何砧实现，锤下放砧不会锻打 |
 | 球磨机不耗磨球 | 钢球不存在，默认不消耗（`DressingMachineBlockEntity` 里有说明） |
 
