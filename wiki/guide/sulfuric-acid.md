@@ -83,11 +83,23 @@ icon: trtr:lead_chamber
 <Recipe id="trtr:absorption_tower" />
 
 1. 硫炉 → 气管 → <Item id="trtr:contact_converter" /> → 气管 → <Item id="trtr:absorption_tower" />。转化器正下方架一堆篝火。
-2. 拿 <Item id="trtr:platinum_net" /> 或 <Item id="trtr:vanadium_catalyst" /> 右键装进转化器。两样都能从行商那里买；铂网也可以用铂粒和拉丝板自己拉。
+2. 拿 <Item id="trtr:platinum_net" /> 或 <Item id="trtr:vanadium_catalyst" /> 右键装进转化器。铂网可以从行商那里买，也可以用铂粒和拉丝板自己拉；钒触媒的做法见下一节。
 3. 填料塔叠三格以上，最上一格倒水。塔底那一格下面放一口陶缸接酸。
 4. 空手右键转化器看温度：要在 700～900 K 之间，状态行写“在温度窗口里”。篝火正好；架在点着的熔炉上就太热，一份也不转。
 
 **砷**：烧黄铁矿时炉气里带砷，铂网的活性一点点掉，取下来再装回去也回不来。烧黄铁矿就换钒触媒，它不怕砷，只是活性只有七成。
+
+## 自己做钒触媒
+
+行商从文明等级 7 起卖钒触媒；自己做要从磁铁矿里提钒：
+
+1. **钒渣**：用 <Item id="trtr:magnetite_ore" /> 炼出的生铁含钒。这样的铁水进转炉，**不加石灰**吹完出钢，炉前落下的渣就是 <Item id="trtr:vanadium_slag" />。
+2. **配料**：钒渣放进磨盘磨成 <Item id="trtr:ground_vanadium_slag" />，和纯碱一起在工作台上合成 <Item id="trtr:vanadium_charge" />。渣里钒越多，要的纯碱越多，纯碱不够就合成不出来。
+3. **焙烧**：提钒料进陶窑烧到 1000 K 以上，出 <Item id="trtr:roasted_vanadium_slag" />。
+4. **浸出**：熟料投进装水的 <Item id="trtr:leaching_tank" />，钒溶进水里，铁红沉在底下。
+5. **沉钒**：清液舀进陶缸，投硫酸铵（氯化铵也行），液体变浑。浑液流过装了滤布的滤布架，或者倒进沉降池放一会儿，空手刮出沉淀。
+6. **煅烧**：沉淀进陶窑烧到 650 K 以上，出五氧化二钒晶体。
+7. **成型**：晶体、一份钾碱、一份 <Item id="trtr:diatomite" /> 在工作台上合成钒触媒。每 0.5 mol 五氧化二钒出一份，一次最多 8 份。硅藻土长在沼泽里和河边。
 
 <Reaction id="sulfur_combustion" />
 
