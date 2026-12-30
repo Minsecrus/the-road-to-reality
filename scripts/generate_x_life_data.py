@@ -980,7 +980,7 @@ shapeless('water_skin_awl', ['minecraft:leather', 'sinew', 'bone_awl'], output='
 for gear, (materials, durability) in LEATHER_GEAR.items():
     shapeless(gear + '_awl', ['minecraft:leather' if m == 'L' else m for m in materials] + ['sinew', 'bone_awl'], output=gear)
     unlock(gear + '_awl', 'bone_awl')
-# A cable stands in for two ropes wherever a hoist or a whim is rigged (process.MechanicalPower).
+# A cable stands in for two ropes on the winch and the animal whim: woodworking recipes in com.trtr.life.LifeFinal.init.
 FINAL_UNLOCKS = {'bone_awl': 'minecraft:bone', 'bone_shovel': 'minecraft:bone', 'bark_rope': 'bark', 'rope_from_bark': 'bark_rope',
                  'cable': 'rope', 'ember_pot': 'jar', 'wooden_clogs': 'rope', 'roasted_root': 'wild_root', 'water_skin_awl': 'bone_awl'}
 for recipe, ingredient in FINAL_UNLOCKS.items():

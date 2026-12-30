@@ -11,6 +11,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
@@ -145,6 +146,13 @@ public final class LifeFinal {
 
     public static void init(IEventBus modBus) {
         Soils.registerFertilizer(() -> COMPOST.get(), Fertilizer.MANURE);
+        // 缆的用处（docs/020 麻绳、缆：提升、起重）：绞车、畜力绞盘可以拿一根缆代替两条绳。登记要等物品都登记完。
+        modBus.addListener((net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent event) -> event.enqueueWork(() -> {
+            com.trtr.power.WoodworkingRecipes.recipe("winch_cable", com.trtr.power.PowerModule.WINCH.get(), 1)
+                    .needs(1, com.trtr.power.PowerModule.WOODEN_SHAFT.get()).needs(4, ItemTags.PLANKS).needs(1, CABLE.get()).register();
+            com.trtr.power.WoodworkingRecipes.recipe("animal_whim_cable", com.trtr.power.PowerModule.ANIMAL_WHIM.get(), 1)
+                    .needs(1, com.trtr.power.PowerModule.WOODEN_GEAR.get()).needs(2, ItemTags.LOGS).needs(1, CABLE.get()).register();
+        }));
     }
 
     /** 能进树皮盒的干货：不是液体容器、不是会坏的东西、不是活的方块。 */
