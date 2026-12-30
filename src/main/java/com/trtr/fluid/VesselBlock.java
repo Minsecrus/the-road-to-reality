@@ -54,7 +54,7 @@ public class VesselBlock extends Block implements EntityBlock, com.trtr.block.Lo
             case CRYSTALLISING_POND -> box(0, 0, 0, 16, 8, 16);
             case SETTLING_TANK -> box(0, 0, 0, 16, 12, 16);
             case RETORT -> box(2, 0, 2, 14, 15, 14);
-            case LARGE_BARREL, LEAD_TANK, IRON_TANK, FILTER_RACK, ABSORPTION_TOWER -> Shapes.block();
+            case LARGE_BARREL, LEAD_TANK, IRON_TANK, STAINLESS_TANK, FILTER_RACK, ABSORPTION_TOWER -> Shapes.block();
         };
     }
 

@@ -148,6 +148,7 @@ public final class FluidModule {
     }
 
     public static void init(IEventBus modBus) {
+        StainlessSteel.init();
         WaterPails.TYPES.register(modBus);
         FluidSubstances.all();
         FluidReactions.all();

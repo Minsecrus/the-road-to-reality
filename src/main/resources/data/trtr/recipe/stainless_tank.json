@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SSS",
+    "S S",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "type": "trtr:stainless_steel"
+    }
+  },
+  "result": {
+    "id": "trtr:stainless_tank",
+    "count": 1
+  }
+}

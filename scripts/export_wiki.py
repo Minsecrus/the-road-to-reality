@@ -102,7 +102,8 @@ def item_name(item: str) -> str:
 
 ALL_ITEMS = set(DUMP['all_items'])
 TAGS = WIKI['item_tags']
-EMPTY_PAILS = {'trtr:water_pail': ['trtr:wooden_bucket', 'minecraft:water_bucket'], 'trtr:milk_pail': ['trtr:wooden_milk_bucket', 'minecraft:milk_bucket']}
+EMPTY_PAILS = {'trtr:water_pail': ['trtr:wooden_bucket', 'minecraft:water_bucket'], 'trtr:milk_pail': ['trtr:wooden_milk_bucket', 'minecraft:milk_bucket'],
+               'trtr:stainless_steel': ['trtr:alloy_steel_ingot']}
 
 
 def options(ingredient) -> list[str]:

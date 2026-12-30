@@ -3290,5 +3290,7 @@
   "tooltip.trtr.jaw_plate": "装在颚式破碎机上，碎得快一倍。用钢包浇，钢里掺锰到 13% 就越砸越硬，最耐磨；铸床上浇的生铁板容易崩",
   "tooltip.trtr.jaw_plate_life": "还能碎 %s / %s 块",
   "message.trtr.jaw_plate.none": "自带的光板",
-  "message.trtr.jaw_plate.left": "颚板还能碎 %s 块"
+  "message.trtr.jaw_plate.left": "颚板还能碎 %s 块",
+  "block.trtr.stainless_tank": "不锈钢罐",
+  "tooltip.trtr.stainless_tank": "16000 mB，硝酸、碱水、氨水、清水都装得住；盐酸、氢氟酸、湿氯照样蚀穿，硫酸慢慢蚀它"
 }

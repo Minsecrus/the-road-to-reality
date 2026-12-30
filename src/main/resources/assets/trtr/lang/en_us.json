@@ -3290,5 +3290,7 @@
   "tooltip.trtr.jaw_plate": "Fit it to a jaw crusher to crush twice as fast. Cast it from a steel ladle: with 13% manganese it hardens under the blows and lasts longest; pig iron from the casting bed chips",
   "tooltip.trtr.jaw_plate_life": "Good for %s of %s chunks",
   "message.trtr.jaw_plate.none": "Plain jaws",
-  "message.trtr.jaw_plate.left": "Jaw plate good for %s chunks"
+  "message.trtr.jaw_plate.left": "Jaw plate good for %s chunks",
+  "block.trtr.stainless_tank": "Stainless Steel Tank",
+  "tooltip.trtr.stainless_tank": "16000 mB for nitric acid, lye, ammonia and water; hydrochloric and hydrofluoric acid and wet chlorine still eat through, sulfuric acid wears it slowly"
 }

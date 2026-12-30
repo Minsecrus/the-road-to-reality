@@ -15,6 +15,7 @@ from paint_m2_textures import atlas, pal
 from paint_textures import BLOCK, ITEM, PREVIEW, save
 
 STEEL = ramp((226, 232, 240), (176, 184, 196), (130, 138, 152), (90, 97, 112), (58, 63, 76))
+STAINLESS = ramp((240, 246, 250), (206, 216, 224), (178, 190, 202), (146, 160, 174), (108, 122, 138))
 
 
 def jaw_plate() -> Image.Image:
@@ -25,12 +26,42 @@ def jaw_plate() -> Image.Image:
                 '.23333g3333g344', '..444444444444')
 
 
+def welded(x: int, y: int) -> tuple:
+    """Polished sheet: soft upright bands of reflected light, one round weld above the middle."""
+    if y in (0, 15):
+        return STAINLESS['1' if y == 0 else '5']
+    if y == 7:
+        return STAINLESS['4']
+    if y == 8:
+        return STAINLESS['1' if x % 3 else '2']
+    return STAINLESS['2112233344333222'[x]] if (x * 5 + y * 11) % 23 else STAINLESS['2']
+
+
+def stainless_top(x: int, y: int) -> tuple:
+    """The lid, brushed in a ring, round an open hatch (6-9) like the iron tank's."""
+    if 5 <= x <= 10 and 5 <= y <= 10:
+        if 6 <= x <= 9 and 6 <= y <= 9:
+            return (30, 34, 42, 255) if x + y > 13 else (18, 20, 26, 255)
+        return STAINLESS['1' if x == 5 or y == 5 else '4']
+    if x in (0, 15) or y in (0, 15):
+        return STAINLESS['1' if x == 0 or y == 0 else '4']
+    return STAINLESS['2' if (x - 7.5) * (y - 7.5) > 0 else '3'] if (x * 3 + y * 7) % 11 else STAINLESS['1']
+
+
+def painted(rule) -> Image.Image:
+    img = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            img.putpixel((x, y), rule(x, y))
+    return img
+
+
 def items() -> dict[str, Image.Image]:
     return {'jaw_plate': jaw_plate()}
 
 
 def blocks() -> dict[str, Image.Image]:
-    return {}
+    return {'stainless_tank_side': painted(welded), 'stainless_tank_top': painted(stainless_top)}
 
 
 def main() -> None:
