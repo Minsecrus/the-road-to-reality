@@ -1039,6 +1039,16 @@
   "trtr:fireclay": [
     "trtr:fireclay"
   ],
+  "trtr:firewood_pile": [
+    "trtr:firewood_pile[lit=true,pieces=1]",
+    "trtr:firewood_pile[lit=true,pieces=2]",
+    "trtr:firewood_pile[lit=true,pieces=3]",
+    "trtr:firewood_pile[lit=true,pieces=4]",
+    "trtr:firewood_pile[lit=false,pieces=1]",
+    "trtr:firewood_pile[lit=false,pieces=2]",
+    "trtr:firewood_pile[lit=false,pieces=3]",
+    "trtr:firewood_pile[lit=false,pieces=4]"
+  ],
   "trtr:firewood_stack": [
     "trtr:firewood_stack[axis=x,lit=true]",
     "trtr:firewood_stack[axis=x,lit=false]",
@@ -1739,6 +1749,9 @@
   ],
   "trtr:loose_stone": [
     "trtr:loose_stone"
+  ],
+  "trtr:magnesia_bricks": [
+    "trtr:magnesia_bricks"
   ],
   "trtr:magnesium_cell": [
     "trtr:magnesium_cell[facing=north,running=true]",
@@ -2741,11 +2754,13 @@
     "trtr:tanning_pit[hides=true,liquor=lime]",
     "trtr:tanning_pit[hides=true,liquor=bark]",
     "trtr:tanning_pit[hides=true,liquor=alum]",
+    "trtr:tanning_pit[hides=true,liquor=chrome]",
     "trtr:tanning_pit[hides=false,liquor=none]",
     "trtr:tanning_pit[hides=false,liquor=water]",
     "trtr:tanning_pit[hides=false,liquor=lime]",
     "trtr:tanning_pit[hides=false,liquor=bark]",
-    "trtr:tanning_pit[hides=false,liquor=alum]"
+    "trtr:tanning_pit[hides=false,liquor=alum]",
+    "trtr:tanning_pit[hides=false,liquor=chrome]"
   ],
   "trtr:tapped_spruce_log": [
     "trtr:tapped_spruce_log[facing=north,ready=true]",

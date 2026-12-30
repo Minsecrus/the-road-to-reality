@@ -397,6 +397,27 @@ T.update({
 T['substance.trtr.methane'] = ('甲烷', 'Methane')
 T['substance.trtr.coal_tar'] = ('煤焦油', 'Coal Tar')
 T['substance.trtr.magnesium_oxide'] = ('氧化镁', 'Magnesium Oxide')
+# One usage line each (shown by integration.UsageTooltips): IronworksModule.machined / screwPrecision, BoilerBlockEntity,
+# SteamRules (valve at 1.1x the drum, burst at 1.5x, dry for 30 s), SandBedBlockEntity, RollingMillBlockEntity.
+T.update({
+    'tooltip.trtr.coked_heap': ('烧透的焦堆，挖开得焦炭', 'A burnt-through heap: dig it for coke'),
+    'tooltip.trtr.raw_silica_brick': ('入窑烧到 1700 K 才成硅砖', 'Fire it to 1700 K'),
+    'tooltip.trtr.raw_dolomite_brick': ('入窑烧到 1700 K 才成白云石砖', 'Fire it to 1700 K'),
+    'tooltip.trtr.molding_flask': ('和型砂、木模合成砂型；浇完从砂沟上收回', 'Craft with moulding sand and a pattern for a sand mould; you get it back from the sand bed after the pour'),
+    'tooltip.trtr.sand_mold': ('放在出铁口前的砂沟上，出铁时浇成铸件', 'Set it on the sand bed before the tap hole; tapping casts it'),
+    'tooltip.trtr.gear_blank': ('灰口铁的才能上刨铣床铣成齿轮', 'Only grey iron goes on the planer to be cut into a gear'),
+    'tooltip.trtr.mill_roll': ('对着轧机右键装上，装两根才轧', 'Use on the rolling mill to fit it; it takes two'),
+    'tooltip.trtr.rough_cylinder': ('灰口铁的才能上镗床镗成气缸', 'Only grey iron goes on the boring mill'),
+    'tooltip.trtr.machine_frame': ('灰口铁的才能上刨铣床刨成精加工机架', 'Only grey iron goes on the planer'),
+    'tooltip.trtr.steel_rail': ('合成格里六根配一根木棍出 16 段铁轨', 'Six with a stick make sixteen rails'),
+    'tooltip.trtr.safety_valve': ('对着锅炉右键装上：汽压超过汽包的 1.1 倍就放汽；没有它，到 1.5 倍锅炉炸裂',
+                                  'Use on a boiler to fit it: vents above 1.1 times the drum; without it the boiler bursts at 1.5'),
+    'tooltip.trtr.pressure_gauge': ('对着锅炉右键装上，读得到汽压', 'Use on a boiler to fit it and read the pressure'),
+    'tooltip.trtr.water_gauge': ('对着锅炉右键装上，读得到水位；烧干 30 秒锅炉就炸', 'Use on a boiler to fit it and read the water; thirty seconds dry and the boiler blows'),
+    'tooltip.trtr.crude_lead_screw': ('装进丝杠车床（精度 1），车铁条出丝杠', 'Fit it in the screw lathe (precision 1) to turn a bar into a lead screw'),
+    'tooltip.trtr.lead_screw': ('装进丝杠车床（精度 2），车铁条出精密丝杠；刨铣床也要它', 'Fit it in the screw lathe (precision 2) to turn a bar into a precision screw; the planer needs one too'),
+    'tooltip.trtr.precision_lead_screw': ('装进丝杠车床（精度 3），车铁条出钢轴', 'Fit it in the screw lathe (precision 3) to turn bars into steel shafts'),
+})
 lang(T)
 
 # ---- texture request list

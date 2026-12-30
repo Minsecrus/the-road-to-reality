@@ -98,4 +98,10 @@ SUBSTANCES = {
 for name, values in SUBSTANCES.items():
     t['substance.trtr.' + name] = values
 lang(t)
+# One usage line each (shown by integration.UsageTooltips): BronzeModule.H_TENNANTITE, the bell CastShape.
+lang({
+ 'tooltip.trtr.tennantite_ore': ('含砷的铜矿，硬 4：焙烧时放带蒜味的砷烟', 'Arsenical copper ore, hardness 4: roasting gives off garlic-smelling arsenic fume'),
+ 'tooltip.trtr.raw_bell_mold': ('入陶窑烧成钟范', 'Fire it in a kiln'),
+ 'tooltip.trtr.bell_mold': ('对着开盖的坩埚炉右键浇铸：一口钟要 4 锭的金属液，钟范只能用一次', 'Use on an open crucible furnace to cast: a bell takes four ingots of melt, and the mould serves once'),
+})
 print('M2c bronze data generated.')

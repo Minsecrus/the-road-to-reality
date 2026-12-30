@@ -205,3 +205,11 @@ from trtr_gen import tinted_item_model  # noqa: E402
 for name in ['platinum_gauze']:
     tinted_item_model(name)
 
+# One usage line each (shown by integration.UsageTooltips): process.AmmoniaLoop.SULFUR_POISON (0.1 activity per mol of
+# SO2), SynGas.SHIFT_SULFUR_POISON, AmmoniaBurnerBlockEntity (the gauze burns away), SynthesisModule stock source.
+lang({
+ 'tooltip.trtr.iron_catalyst': ('装进合成塔；煤气里的二氧化硫一 mol 毒掉一成活性，先洗净', 'Goes in the ammonia converter; each mol of sulfur dioxide in the gas kills a tenth of its activity, so scrub the gas first'),
+ 'tooltip.trtr.shift_catalyst': ('装进变换炉，600～750 K 起作用；二氧化硫慢慢毒坏它', 'Goes in the shift converter, works at 600-750 K; sulfur dioxide slowly poisons it'),
+ 'tooltip.trtr.platinum_gauze': ('装进氨氧化炉，铂会一点点烧掉，烧光就要换', 'Goes in the ammonia burner; the platinum wears away and the gauze must be replaced'),
+ 'tooltip.trtr.alloy_steel_ingot': ('进锻炉成条料，打成的工具按合金算硬度和韧性', 'Goes into the forge as bar stock; tools made from it take their hardness from the alloy'),
+})

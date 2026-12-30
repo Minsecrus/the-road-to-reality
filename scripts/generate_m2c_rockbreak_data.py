@@ -192,3 +192,22 @@ lang({
     'gamerule.trtrRoofCollapse.description': ('挖空后超过岩石自稳跨度的顶板有概率塌成碎石堆。',
                                               'Mined-out roofs wider than the rock can span may fall as rubble.'),
 })
+# One usage line each (shown by integration.UsageTooltips): process.RoofStability (spans, rot), rockbreak.TimberRot,
+# DrillHoleBlock and process.Blasting (4 charges, 8 fuse, 1 s a fuse, 10% misfire, 30 s), RockBreak (wedges, blanks).
+lang({
+    'tooltip.trtr.rubble': ('挖开得散石', 'Dig it for loose stones'),
+    'tooltip.trtr.timber_prop': ('立在顶板下，要一路立到实地；潮湿巷道里会烂，拿煤沥青右键涂过就不腐',
+                                 'Stand it under the roof, all the way down to solid ground; it rots in damp workings unless tarred with coal-tar pitch'),
+    'tooltip.trtr.timber_set': ('横架在两根支柱或两边岩壁之间，撑住 3 格；潮湿处会烂，涂煤沥青不腐',
+                                'Lay it across between props or rock walls: it holds 3 blocks; it rots in the damp unless tarred'),
+    'tooltip.trtr.masonry_arch': ('连成一道拱，两头落在实地或岩壁上，撑住 5 格；不腐', 'Laid end to end with both ends on solid rock: holds 5 blocks; it never rots'),
+    'tooltip.trtr.steel_support': ('横梁最长 5 格，两头要有腿或顶着岩壁；不腐', 'A beam of up to 5 blocks with legs or rock at both ends; it never rots'),
+    'tooltip.trtr.plug_and_feathers': ('对着空炮眼右键：沿一排劈开 3 个炮眼的石头', 'Use on an empty drill hole: splits the rock along a row of three holes'),
+    'tooltip.trtr.drill_steel': ('对着岩面右键打炮眼，约 20 下一个；潜行右键直接凿岩', 'Use on a rock face to drill a hole, about 20 strikes; sneak-use to chip the rock instead'),
+    'tooltip.trtr.wooden_wedge': ('打进有裂纹的层状岩石，浇水胀开，沿层裂下石坯', 'Drive it into a crack in bedded rock and wet it: it swells and splits off a stone blank'),
+    'tooltip.trtr.black_powder': ('装进炮眼（至多 4 份），塞黏土、插引线、点火。没塞住只有五分之一的劲；会哑炮，哑炮 30 秒内一碰就炸',
+                                  'Charge a drill hole (four at most), tamp it with clay, fit a fuse, light it. Untamped it has a fifth of the force; '
+                                  'it can misfire, and a misfire touched within 30 seconds goes off'),
+    'tooltip.trtr.fuse': ('插进装好药的炮眼，至多 8 根，每根烧 1 秒；拿火把或打火石点', 'Fit it in a charged hole, up to 8, a second each; light it with a torch or flint and steel'),
+    'tooltip.trtr.stone_blank': ('合成格里配一把凿子修成方石；两块凿成磨石。凿子不消耗', 'With a chisel in the crafting grid it dresses into squared stone; two make a millstone. The chisel is kept'),
+})

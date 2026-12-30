@@ -232,6 +232,7 @@ BY_HAND = {
     'hand_lodestone': '敲{magnetite_float}，四块里约出一块', 'waste_rock_dump': '{ore_sorting_table}旁边自己堆起来',
     'anode_slime': '{copper_refining_cell}精炼粗铜，沉在槽底', 'overhead_wire': '金属、{draw_plate}和{porcelain_insulator}放进合成格，一块出八段',
     'busbar': '三块金属和{porcelain_insulator}放进合成格，出两段', 'iron_red_pigment': '两份黄铁矿烧渣放进合成格研细',
+    'plant_fiber': '打草丛和蕨，四次约有三次；收成熟的小麦得两份，剪刀剪的没有',
     'sinew': '牛、马、疣猪兽、北极熊掉落', 'horn': '牛掉落，两头里约有一头', 'raw_fat': '牛、猪、羊、疣猪兽、北极熊掉落',
     'bark': '刮刀给原木去皮', 'resin': '蹲下用刮刀在云杉原木上割口，过一阵来收', 'withe': '打藤蔓和枯灌木，一半机会',
     'charcoal_powder': '木炭放进{quern}磨，一块出两份', 'agricultural_lime': '方解石放进{quern}磨，一块出两份',

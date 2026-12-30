@@ -194,3 +194,9 @@ translations.update({
                                               'Teams keep separate levels; world content follows the highest.'),
 })
 lang(translations)
+
+# One usage line each (shown by integration.UsageTooltips): civ.RelicLootModifier puts them in structure chests.
+lang({
+ 'tooltip.trtr.stone_bead': ('古人留下的东西，能卖给行商', 'Left by older people; a trader will buy it'),
+ 'tooltip.trtr.potsherd': ('古人留下的碎陶，能卖给行商', 'Broken pottery left by older people; a trader will buy it'),
+})

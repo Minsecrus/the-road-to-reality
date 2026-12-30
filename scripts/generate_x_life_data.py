@@ -1078,6 +1078,27 @@ t.update({
     'message.trtr.sparks_burn': ('溅出来的金属烫着了，该系条皮围裙', 'Spitting metal burned you: a leather apron would have stopped it'),
     'message.trtr.needs_pure_tin': ('镀锡要干净的锡液，坩埚里掺了别的金属', 'Tinning needs clean molten tin; there is other metal in the crucible'),
 })
+# One usage line each for items not in the two lists above (shown by integration.UsageTooltips, so they need no entry in
+# LifeTooltips / LifeGaps). Tanning: process.TanningRules (lime 3 days, water at once, bark 10, alum 1; a liquor serves one
+# batch). Fibres: LifeItems.SpindleItem. Fertilisers and food already show their numbers and freshness.
+t.update({
+    'tooltip.trtr.charcoal_powder': ('黑火药、渗碳盒和松脂胶的炭', 'The carbon for black powder, carburising boxes and pitch glue'),
+    'tooltip.trtr.spear_point': ('配木棍和绳子做燧石矛', 'With a stick and cord it makes a flint spear'),
+    'tooltip.trtr.flax_seeds': ('种下长亚麻；也是榨油机的油料', 'Plant it for flax; it is also oil seed for the press'),
+    'tooltip.trtr.flax_fiber': ('拿纺锤纺成线；单独放进合成格搓成一根绳', 'Spin it into thread with a spindle; alone in the crafting grid it twists into cord'),
+    'tooltip.trtr.hemp_fiber': ('拿纺锤纺成绳；也织帆布', 'A spindle spins it into rope; it also weaves canvas'),
+    'tooltip.trtr.cotton_fiber': ('拿纺锤纺成线', 'Spin it into thread with a spindle'),
+    'tooltip.trtr.agricultural_lime': ('施在酸性地上提 pH；也是浸灰池和硝床的石灰', 'Raises the pH of sour ground; also the lime for a lime pit or nitre bed'),
+    'tooltip.trtr.gypsum_powder': ('只把偏碱的地拉回中性；掺进熟料粉防止水泥急凝', 'Brings alkaline ground back to neutral only; mixed into clinker it stops cement flash-setting'),
+    'tooltip.trtr.limed_hide': ('放进清水鞣池过一下就脱灰', 'Rinse it in a pit of clean water to delime it'),
+    'tooltip.trtr.delimed_hide': ('树皮鞣液泡十天成鞣革，明矾加盐泡一天成白鞣革；一池液只泡一批',
+                                  'Ten days in bark liquor for tanned leather, one day in alum and salt for tawed; a pit of liquor serves one batch'),
+    'tooltip.trtr.tawed_leather': ('配动物脂合成，加脂成鞣革', 'Dress it with tallow in the crafting grid for tanned leather'),
+    'tooltip.trtr.tallow': ('点油灯、做脂烛、配淬火油，给白鞣革加脂', 'Fuel for lamps, candles, quench oil, and fat-liquoring tawed leather'),
+    'tooltip.trtr.plant_oil': ('点油灯、封存熟肉', 'Burns in a lamp; seals potted meat'),
+    'tooltip.trtr.raw_oil_lamp': ('入陶窑烧成油灯', 'Fire it in a kiln'),
+    'tooltip.trtr.raw_steamer': ('入陶窑烧成陶甑', 'Fire it in a kiln'),
+})
 lang(t)
 
 # ---------------------------------------------------------------------------------------------------------
