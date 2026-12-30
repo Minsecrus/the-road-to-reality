@@ -1,27 +1,47 @@
 """Late-chemistry gap fillers (com.trtr.latechem): docs/014 M4e, docs/016."""
-from pathlib import Path
-
+from model_kit.fire import Model, Solid, facing_states, masonry
 from trtr_gen import block_item_model, drops_self, lang, shaped, tag, unlock, write
 
-TEXTURES = {}
+
+# ---- Deacon reactor: an iron retort tube bedded in firebrick; hydrogen chloride and air over cupric chloride.
+# The tube lies across the block, a pipe flange at either end and the chlorine outlet on top; in front the charge
+# door on its neck (folded back while the bed is empty), under it the fire hole. The outline in
+# com.trtr.latechem.DeaconReactorBlock follows this shape.
+
+def deacon_reactor(charged, hot):
+    looks = masonry('deacon_reactor_front', 'deacon_reactor_side', 'deacon_reactor_top', 'fire/firebrick_hot' if hot else 'fire/firebrick_soot',
+                    floor='fire/embers' if hot else None)
+    looks['dark'], looks['flames'] = {'in': 'trim:black'}, {'in': 'fire/flames', 'glow': True}
+    setting = Solid(**looks).fill(1, 0, 3, 15, 8, 15, 'wall').fill(0, 0, 2, 16, 2, 16, 'wall')
+    setting.carve(5, 0, 2, 11, 3, 7).line(5, 0, 2, 11, 3, 7, 'lining').fill(5, 0, 7, 11, 3, 8, 'flames' if hot else 'dark')
+    tube = 'deacon_retort_hot' if hot else 'deacon_retort'
+    model = Model('deacon_reactor_side').add(setting)
+    model.cyl('x', 8, 8, 5, 0.75, 15.25, tube)
+    for x in (3, 12):  # straps that hold it down
+        model.cyl('x', 8, 8, 5.35, x, x + 1, 'fire/wrought_iron')
+    model.cyl('x', 8, 8, 4, 0, 1, 'fire/wrought_iron', cap='deacon_flange', ends='a', fit=True)
+    model.cyl('x', 8, 8, 4, 15, 16, 'fire/wrought_iron', cap='deacon_flange', ends='b', fit=True)
+    model.cyl('y', 8, 8, 2.25, 12, 15, 'fire/cast_iron', ends='')
+    model.cyl('y', 8, 8, 4, 15, 16, 'fire/wrought_iron', cap='deacon_flange', fit=True)
+    if charged:
+        model.cyl('z', 8, 8, 3, 1.25, 5, 'fire/cast_iron', ends='')
+        return model.cyl('z', 8, 8, 3.5, 0.5, 1.25, 'fire/wrought_iron', cap='deacon_door_charged', fit=True)
+    model.tube('z', 8, 8, 3, 0.75, 1.25, 5, 'fire/cast_iron', inner='trim:black', rim='fire/steel', ends='a')
+    model.cyl('z', 8, 8, 2.4, 2.75, 3.25, 'trim:black', ends='a')
+    model.box(10.5, 7, 1.5, 11.5, 9, 2.25, 'trim:wrought')
+    return model.cyl('z', 13.2, 8, 2.75, 1.5, 2.25, 'fire/wrought_iron', cap='deacon_door', fit=True)
 
 
-def machine(name, look_side, look_top, tool='pickaxe'):
-    """A plain full-cube device: one texture round the sides, one on top and bottom."""
-    write(f'assets/trtr/models/block/{name}.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
-        'side': f'trtr:block/{name}_side', 'top': f'trtr:block/{name}_top', 'bottom': f'trtr:block/{name}_top'}})
-    write(f'assets/trtr/blockstates/{name}.json', {'variants': {'': {'model': f'trtr:block/{name}'}}})
-    block_item_model(name)
-    tag('block', f'mineable/{tool}', [f'trtr:{name}'], 'minecraft')
-    drops_self(name)
-    TEXTURES[f'block/{name}_side'] = look_side
-    TEXTURES[f'block/{name}_top'] = look_top
-
-
-# ---- Deacon reactor: a brick-set iron retort; hydrogen chloride and air over cupric chloride
-machine('deacon_reactor',
-        'Firebrick setting round a dark iron retort; a small charging door in the middle, green copper-salt stains under it.',
-        'Firebrick top with a round iron flange in the centre (the gas outlet).')
+states = {}
+for charged in (False, True):
+    for hot in (False, True):
+        name = 'deacon_reactor' + '_charged' * charged + '_hot' * hot
+        deacon_reactor(charged, hot).write(name)
+        states[f'fitted={str(charged).lower()},hot={str(hot).lower()}'] = name
+facing_states('deacon_reactor', states)
+block_item_model('deacon_reactor', 'deacon_reactor_charged')
+tag('block', 'mineable/pickaxe', ['trtr:deacon_reactor'], 'minecraft')
+drops_self('deacon_reactor')
 shaped('deacon_reactor', ['RRR', 'RGR', 'RIR'], {'R': 'refractory_brick', 'G': 'gas_pipe', 'I': 'minecraft:iron_ingot'})
 unlock('deacon_reactor', 'gas_pipe')
 
@@ -44,15 +64,4 @@ lang({
     'message.trtr.lung_oedema': ('胸口发紧，喘不上气——是几个小时前吸进去的棕烟', 'Tight chest, short of breath - the brown fumes of hours ago'),
 })
 
-# ---- texture requests (not painted: scripts/texture_requests/second_pass.md)
-request = Path(__file__).resolve().parent / 'texture_requests' / 'second_pass.md'
-START, END = '<!-- latechem:start -->', '<!-- latechem:end -->'
-rows = '\n'.join(f'| `assets/trtr/textures/{path}.png` | {look} |' for path, look in TEXTURES.items())
-section = (f'{START}\n## latechem (scripts/generate_m4e_latechem_data.py)\n\n| Path | Description |\n|---|---|\n{rows}\n{END}\n')
-text = request.read_text(encoding='utf-8') if request.exists() else '# Texture requests: second pass\n\n'
-if START in text:
-    text = text[:text.index(START)] + section + text[text.index(END) + len(END):].lstrip('\n')
-else:
-    text = text.rstrip('\n') + '\n\n' + section
-request.write_text(text, encoding='utf-8')
 print('Late chemistry generated.')

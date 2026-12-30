@@ -17,7 +17,6 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -66,9 +65,9 @@ public final class LateChemModule {
             TRTRRecipes.SERIALIZERS.register("platinum_net_drawing", () -> new SimpleCraftingRecipeSerializer<>(PlatinumNetRecipe::new));
 
     /** 迪肯炉：氯化氢和空气过氯化铜成氯。 */
-    public static final DeferredBlock<DeviceBlock> DEACON_REACTOR = block("deacon_reactor", () -> new DeviceBlock(
-            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(2.5F).sound(SoundType.STONE),
-            () -> LateChemModule.DEACON_REACTOR_ENTITY.get(), Shapes.block()));
+    public static final DeferredBlock<DeviceBlock> DEACON_REACTOR = block("deacon_reactor", () -> new DeaconReactorBlock(
+            BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE).strength(2.5F).sound(SoundType.STONE).noOcclusion(),
+            () -> LateChemModule.DEACON_REACTOR_ENTITY.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DeaconReactorBlockEntity>> DEACON_REACTOR_ENTITY =
             TRTRBlockEntities.TYPES.register("deacon_reactor", () -> BlockEntityType.Builder
                     .of(DeaconReactorBlockEntity::new, DEACON_REACTOR.get()).build(null));

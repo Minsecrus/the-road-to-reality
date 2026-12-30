@@ -29,6 +29,8 @@ public final class Looks {
     public static final BooleanProperty FITTED = BooleanProperty.create("fitted");
     /** 锅里的料熔了没有。 */
     public static final BooleanProperty MOLTEN = BooleanProperty.create("molten");
+    /** 床、炉膛到了工作温度。不用原版的 lit：下面的方块带 lit 会被当成火（DeviceBlock.heatBelowK）。 */
+    public static final BooleanProperty HOT = BooleanProperty.create("hot");
     public static final BooleanProperty RUNNING = RunningState.RUNNING;
 
     /** 液体的颜色类别。颜色给客户端的方块着色器用（tintindex 0）。 */

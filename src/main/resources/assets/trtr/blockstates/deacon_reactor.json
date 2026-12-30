@@ -1,7 +1,64 @@
 {
   "variants": {
-    "": {
+    "facing=north,fitted=false,hot=false": {
       "model": "trtr:block/deacon_reactor"
+    },
+    "facing=east,fitted=false,hot=false": {
+      "model": "trtr:block/deacon_reactor",
+      "y": 90
+    },
+    "facing=south,fitted=false,hot=false": {
+      "model": "trtr:block/deacon_reactor",
+      "y": 180
+    },
+    "facing=west,fitted=false,hot=false": {
+      "model": "trtr:block/deacon_reactor",
+      "y": 270
+    },
+    "facing=north,fitted=false,hot=true": {
+      "model": "trtr:block/deacon_reactor_hot"
+    },
+    "facing=east,fitted=false,hot=true": {
+      "model": "trtr:block/deacon_reactor_hot",
+      "y": 90
+    },
+    "facing=south,fitted=false,hot=true": {
+      "model": "trtr:block/deacon_reactor_hot",
+      "y": 180
+    },
+    "facing=west,fitted=false,hot=true": {
+      "model": "trtr:block/deacon_reactor_hot",
+      "y": 270
+    },
+    "facing=north,fitted=true,hot=false": {
+      "model": "trtr:block/deacon_reactor_charged"
+    },
+    "facing=east,fitted=true,hot=false": {
+      "model": "trtr:block/deacon_reactor_charged",
+      "y": 90
+    },
+    "facing=south,fitted=true,hot=false": {
+      "model": "trtr:block/deacon_reactor_charged",
+      "y": 180
+    },
+    "facing=west,fitted=true,hot=false": {
+      "model": "trtr:block/deacon_reactor_charged",
+      "y": 270
+    },
+    "facing=north,fitted=true,hot=true": {
+      "model": "trtr:block/deacon_reactor_charged_hot"
+    },
+    "facing=east,fitted=true,hot=true": {
+      "model": "trtr:block/deacon_reactor_charged_hot",
+      "y": 90
+    },
+    "facing=south,fitted=true,hot=true": {
+      "model": "trtr:block/deacon_reactor_charged_hot",
+      "y": 180
+    },
+    "facing=west,fitted=true,hot=true": {
+      "model": "trtr:block/deacon_reactor_charged_hot",
+      "y": 270
     }
   }
 }
