@@ -42,12 +42,14 @@ watch(() => route.path, () => { searching.value = false })
     <nav>
       <a v-for="s in sections" :key="s.link" :href="withBase(s.link)" :class="{ on: s.on(path) }" :aria-current="s.on(path) ? 'page' : undefined">{{ s.text }}</a>
     </nav>
-    <button class="find" type="button" aria-label="搜索" @click="searching = true">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.2 13.2 3.8 3.8" /></svg>
-    </button>
-    <button class="shade" type="button" :aria-label="isDark ? '浅色' : '深色'" @click="isDark = !isDark">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path class="moon" d="M16 11.6A6.6 6.6 0 0 1 8.4 4a6.6 6.6 0 1 0 7.6 7.6Z" /></svg>
-    </button>
+    <div class="tools">
+      <button class="find" type="button" aria-label="搜索" @click="searching = true">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.2 13.2 3.8 3.8" /></svg>
+      </button>
+      <button class="shade" type="button" :aria-label="isDark ? '浅色' : '深色'" @click="isDark = !isDark">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path class="moon" d="M16 11.6A6.6 6.6 0 0 1 8.4 4a6.6 6.6 0 1 0 7.6 7.6Z" /></svg>
+      </button>
+    </div>
   </header>
   <main>
     <p v-if="page.isNotFound" class="lost">没有这一页</p>
