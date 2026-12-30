@@ -50,7 +50,8 @@ public final class Roasting {
     private static final ReactionRegistry REGISTRY = TRTRReactions.kilnRegistry()
             .register(CHALCOPYRITE_ROASTING).register(PYRITE_ROASTING)
             .register(GALENA_ROASTING).register(SPHALERITE_ROASTING)
-            .register(com.trtr.process.geo.GeoReactions.PENTLANDITE_ROASTING);
+            .register(com.trtr.process.geo.GeoReactions.PENTLANDITE_ROASTING)
+            .register(com.trtr.chem.RareMetals.MOLYBDENITE_ROASTING);
 
     // —— 多膛炉（019 焙烧：M4，尾气够浓可制酸） ——
     /** 耙臂的驱动功率与每份料走完各层炉膛的秒数。 */
@@ -63,7 +64,8 @@ public final class Roasting {
             .register(CHALCOPYRITE_ROASTING).register(PYRITE_ROASTING)
             .register(GALENA_ROASTING).register(SPHALERITE_ROASTING).register(ARSENOPYRITE_ROASTING)
             .register(com.trtr.chem.BronzeReactions.TENNANTITE_ROASTING)
-            .register(com.trtr.process.geo.GeoReactions.PENTLANDITE_ROASTING);
+            .register(com.trtr.process.geo.GeoReactions.PENTLANDITE_ROASTING)
+            .register(com.trtr.chem.RareMetals.MOLYBDENITE_ROASTING);
 
     /** 多膛炉的结果：焙砂，和从炉顶出去的烟气（SO2 与升华的 As2O3）。 */
     public record HearthRoast(Mixture calcine, Mixture gas) {}
@@ -115,13 +117,14 @@ public final class Roasting {
     public record Roast(Mixture solids, double sulfurDioxide) {}
 
     public static java.util.List<Reaction> all() {
-        return java.util.List.of(CHALCOPYRITE_ROASTING, PYRITE_ROASTING, GALENA_ROASTING, SPHALERITE_ROASTING);
+        return java.util.List.of(CHALCOPYRITE_ROASTING, PYRITE_ROASTING, GALENA_ROASTING, SPHALERITE_ROASTING, com.trtr.chem.RareMetals.MOLYBDENITE_ROASTING);
     }
 
     /** 这份料里有没有本类新增的硫化矿（窑里的规则据此接管）。 */
     public static boolean hasNewSulfide(Mixture ore) {
         return ore.contains(DressingSubstances.CHALCOPYRITE) || ore.contains(DressingSubstances.PYRITE)
-                || ore.contains(DressingSubstances.GALENA) || ore.contains(DressingSubstances.SPHALERITE);
+                || ore.contains(DressingSubstances.GALENA) || ore.contains(DressingSubstances.SPHALERITE)
+                || ore.contains(com.trtr.chem.RareMetals.MOLYBDENITE);
     }
 
     /** 充足空气里在该温度下烧到稳态。 */

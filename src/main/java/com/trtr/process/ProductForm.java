@@ -47,7 +47,7 @@ public enum ProductForm {
             Element.P, Element.S, Element.CL, Element.AS, Element.BR, Element.I);
     private static final Set<Element> HALOGENS = EnumSet.of(Element.F, Element.CL, Element.BR, Element.I);
     private static final Set<Element> ALKALI = EnumSet.of(Element.LI, Element.NA, Element.K);
-    private static final Set<Element> FERROALLOYING = EnumSet.of(Element.CR, Element.MN, Element.W, Element.V, Element.SI, Element.NI,
+    private static final Set<Element> FERROALLOYING = EnumSet.of(Element.CR, Element.MN, Element.W, Element.MO, Element.V, Element.SI, Element.NI,
             Element.TI);
 
     public String id() {
@@ -104,6 +104,16 @@ public enum ProductForm {
         double alloying = 0;
         for (Element element : FERROALLOYING) alloying += elementMass(metal, element);
         return 100 * elementMass(metal, Element.FE) / mass >= FERROALLOY_PERCENT && 100 * alloying / mass >= FERROALLOY_PERCENT;
+    }
+
+    /** 铁合金叫什么：按最多的那种合金元素，cr、mn、si……；不是铁合金返回 null。 */
+    public static String ferroalloy(Mixture metal) {
+        if (!isFerroalloy(metal)) return null;
+        Element most = null;
+        for (Element element : FERROALLOYING) {
+            if (most == null || elementMass(metal, element) > elementMass(metal, most)) most = element;
+        }
+        return most == null ? null : most.name().toLowerCase(java.util.Locale.ROOT);
     }
 
     private static double elementMass(Mixture mixture, Element element) {

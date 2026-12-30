@@ -124,6 +124,7 @@ public final class Dressing {
         registerLiberation("pyrite", GrainSize.MEDIUM);
         registerLiberation("galena", GrainSize.MEDIUM);
         registerLiberation("sphalerite", GrainSize.MEDIUM);
+        registerLiberation("molybdenite", GrainSize.MEDIUM);
         registerLiberation("magnetite", GrainSize.FINE);
         registerMagnetic("magnetite");
         // 钒尖晶石与磁铁矿同晶共生，跟着它走。

@@ -38,7 +38,7 @@ final class ReactionDevices {
         at("block.trtr.ammonia_burner", "ammonia_oxidation");
         at("block.trtr.bayer_digester", "bayer_digestion");
         at("block.trtr.rotary_kiln", "alumina_calcination");
-        at("block.trtr.tube_furnace", "tungsten_reduction", "wolframite_reduction", "brin_process");
+        at("block.trtr.tube_furnace", "tungsten_reduction", "wolframite_reduction", "molybdenum_reduction", "brin_process");
         at("block.trtr.thermite_pot", "thermite_iron", "thermite_chromium", "thermite_manganese", "thermite_chromite", "thermite_vanadium");
         at("block.trtr.water_electrolyser", "water_electrolysis");
         at("block.trtr.diaphragm_cell", "chlor_alkali");
@@ -48,12 +48,15 @@ final class ReactionDevices {
         at("block.trtr.magnesium_cell", "magnesium_electrolysis");
         at("block.trtr.zinc_electrowinning_cell", "zinc_electrowinning");
         at("block.trtr.plating_bath", "copper_plating", "nickel_plating", "silver_plating", "gold_plating");
-        at("block.trtr.arc_furnace", "chromite_reduction", "phosphorus_furnace", "barite_reduction", "carbide_formation");
-        at("block.trtr.resistance_furnace", "carborundum");
+        at("block.trtr.arc_furnace", "chromite_reduction", "pyrolusite_decomposition", "manganous_reduction", "silica_reduction", "nickel_reduction",
+                "garnierite_roasting", "goethite_dehydration", "siderite_decomposition", "hematite_carbothermal", "magnetite_carbon_reduction",
+                "direct_reduction", "phosphorus_furnace", "barite_reduction", "carbide_formation");
+        at("block.trtr.resistance_furnace", "carborundum", "selenide_roasting");
         at("block.trtr.deacon_reactor", "deacon_chlorine");
         at("block.trtr.carbide_lamp", "acetylene_generation", "acetylene_combustion");
         at("compat.trtr.site.silvering", "silver_mirror");
         at("block.trtr.bulk_pile", "lime_slaking", "carbon_combustion", "pyrite_roasting");
+        at("block.trtr.kiln", "tungstic_calcination");
         at("compat.trtr.site.mine", "firedamp_combustion", "firedamp_afterdamp");
         at("block.trtr.neutralization_pond", "mercury_fixation");
         at("compat.trtr.site.waste_heap", "sulfide_waste_weathering");

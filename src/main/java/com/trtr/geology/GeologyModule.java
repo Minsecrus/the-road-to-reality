@@ -63,7 +63,7 @@ public final class GeologyModule {
             Map.entry("graphite_ore", 1.5), Map.entry("peat", 0.5), Map.entry("lignite_seam", 1.5),
             Map.entry("bituminous_coal_seam", 2.25), Map.entry("anthracite_seam", 2.75), Map.entry("fireclay", 1.0),
             Map.entry("nitre_earth", 1.0), Map.entry("alunite_ore", 3.75), Map.entry("cryolite_ore", 2.75),
-            Map.entry("scheelite_ore", 4.75), Map.entry("garnierite_ore", 2.5), Map.entry("pentlandite_ore", 3.75),
+            Map.entry("scheelite_ore", 4.75), Map.entry("molybdenite_ore", 4.0), Map.entry("garnierite_ore", 2.5), Map.entry("pentlandite_ore", 3.75),
             Map.entry("natron_crust", 1.0), Map.entry("borax_crust", 2.0), Map.entry("mirabilite_crust", 1.75),
             Map.entry("quartz_sand", 1.0), Map.entry("diatomite", 1.0), Map.entry("asbestos_vein", 3.0),
             Map.entry("azurite_ore", 3.75));

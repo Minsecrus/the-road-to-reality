@@ -33,12 +33,14 @@
 | silver | Ag | 1235 | 2435 | 10.49 | |
 | gold | Au | 1337 | 3243 | 19.3 | |
 | mercury | Hg | 234 | 630 | 13.53 | 常温液态 |
+| selenium | Se | 494 | 958 | 4.81 | 红硒 |
 | arsenic | As | — | 887 | 5.73 | 升华 |
 | antimony | Sb | 904 | 1860 | 6.70 | |
 | nickel | Ni | 1728 | 3003 | 8.90 | |
 | chromium | Cr | 2180 | 2944 | 7.19 | |
 | manganese | Mn | 1519 | 2334 | 7.21 | |
 | tungsten | W | 3695 | 6203 | 19.25 | |
+| molybdenum | Mo | 2896 | 4912 | 10.28 | |
 | vanadium | V | 2183 | 3680 | 6.11 | 合金元素（017） |
 | aluminum | Al | 933 | 2743 | 2.70 | |
 | magnesium | Mg | 923 | 1363 | 1.74 | |
@@ -83,6 +85,8 @@
 | manganous_oxide | MnO | 2218 | — | 5.43 | |
 | chromia | Cr2O3 | 2708 | — | 5.22 | |
 | tungsten_trioxide | WO3 | 1746 | — | 7.16 | |
+| selenium_dioxide | SeO2 | — | 588 | 3.95 | 升华；易溶于水 |
+| molybdenum_trioxide | MoO3 | 1068 | 1428 | 4.69 | 高温升华 |
 | nickel_oxide | NiO | 2228 | — | 6.67 | |
 | phosphorus_pentoxide | P2O5 | 613 | 633 | 2.39 | |
 | boron_trioxide | B2O3 | 723 | 2133 | 2.46 | |
@@ -101,6 +105,8 @@
 | troilite | FeS | 1467 | 4.84 | |
 | pyrite | FeS2 | — | 5.0 | 黄铁矿；820 K 分解 |
 | galena | PbS | 1391 | 7.6 | |
+| copper_selenide | Cu2Se | 1386 | 6.84 | 硫化铜矿里的硒；跟着粗铜进阳极泥 |
+| molybdenite | MoS2 | — | 4.8 | 辉钼矿；斑岩铜矿深部 |
 | sphalerite | ZnS | 1973 | 4.1 | |
 | cinnabar | HgS | — | 8.1 | 853 K 升华 |
 | acanthite | Ag2S | 1098 | 7.2 | 辉银矿；银脉的主矿物 |
@@ -168,6 +174,7 @@
 | ammonium_chloride | NH4Cl | 611 升华 | 1.52 | |
 | ammonium_sulfate | (NH4)2SO4 | 508 分解 | 1.77 | 氮肥 |
 | ammonium_nitrate | NH4NO3 | 443；483 分解 | 1.72 | 硝铵，氮肥 |
+| ammonium_molybdate | (NH4)2MoO4 | 460 分解 | 2.28 | 验磷的试剂 |
 | manganese_chloride | MnCl2 | 927 | 2.98 | |
 | magnesium_chloride | MgCl2 | 987 | 2.32 | |
 | magnesium_hydroxide | Mg(OH)2 | 623 分解 | 2.34 | 苦卤加石灰乳沉下；镁砂的原料（lime 模块 `Magnesia`） |
@@ -181,7 +188,9 @@
 | basic_chromium_sulfate | Cr(OH)SO4 | — | 2.50 | 铬盐，铬鞣用（chemworks 模块 `ChromeSalts`） |
 | sodium_metavanadate | NaVO3 | 903 | 2.84 | 钒渣熟料里可溶的那一份 |
 | ammonium_metavanadate | NH4VO3 | 650 分解 | 2.33 | 淡黄沉淀，煅烧成五氧化二钒 |
-| wolframite | FeWO4 | — | 7.4 | |
+| wolframite | FeWO4 | — | 7.4 | 黑钨矿；锡石脉里带一点 |
+| sodium_tungstate | Na2WO4 | 969 | 4.18 | 黑钨矿碱溶液里的钨 |
+| tungstic_acid | H2WO4 | 370 起失水 | 5.5 | 黄色沉淀，烧成三氧化钨 |
 | cementite | Fe3C | — | 7.69 | 钢里的碳以此计 |
 | sulfuric_acid | H2SO4 | 283；610 | 1.83 | |
 | hydrochloric_acid | HCl | 159；188 | — | 气体；水溶液为盐酸 |
@@ -249,7 +258,7 @@
 | `clinker` | `3CaO + SiO2 -> Ca3SiO5` | ≥1700 | 水泥窑 |
 | `lime_dehydration` | `Ca(OH)2 -> CaO + H2O` | ≥853 | 玻璃窑：熟石灰入窑先脱水 |
 | `borax_glass` | `Na2B4O7(H2O)10 + SiO2 -> Na2SiO3 + 2B2O3 + 10H2O` | ≥1100 | 玻璃窑：硼硅玻璃 |
-| `pyrolusite_decomposition` | `2MnO2 -> 2MnO + O2` | ≥808 | 玻璃窑：软锰矿脱色 |
+| `pyrolusite_decomposition` | `2MnO2 -> 2MnO + O2` | ≥808 | 玻璃窑：软锰矿脱色；电弧炉：先放氧成 MnO |
 | `salt_glazing` | `2NaCl + H2O + SiO2 -> Na2SiO3 + 2HCl` | ≥1500 | 窑膛：盐釉，放出氯化氢 |
 
 ### 铜
@@ -265,7 +274,7 @@
 | `cupric_reduction` | `2CuO + C -> 2Cu + CO2` | ≥1000 | 坩埚 |
 | `cuprous_reduction` | `2Cu2O + C -> 4Cu + CO2` | ≥1000 | 坩埚 |
 | `cupric_reduction_co` | `CuO + CO -> Cu + CO2` | ≥600 | 竖炉 |
-| `hematite_carbothermal` | `2Fe2O3 + 3C -> 4Fe + 3CO2` | ≥1200 | 坩埚（配炭过量时） |
+| `hematite_carbothermal` | `2Fe2O3 + 3C -> 4Fe + 3CO2` | ≥1200 | 坩埚（配炭过量时）；电弧炉：矿里带的铁进铁合金 |
 | `matte_converting` | `Cu2S + O2 -> 2Cu + SO2` | ≥1500 | 吹炼冰铜 |
 | `roast_reaction_copper` | `Cu2S + 2Cu2O -> 6Cu + SO2` | ≥1400 | 同上 |
 | `refining_carbon` | `C + O2 -> CO2` | ≥700，开盖 | 坩埚吹炼第一步 |
@@ -317,8 +326,8 @@
 | `magnetite_to_wustite` | `Fe3O4 + CO -> 3FeO + CO2` | ≥850 | 炉身中部 |
 | `wustite_reduction` | `FeO + CO -> Fe + CO2` | ≥1000 | 炉身下部 |
 | `direct_reduction` | `FeO + C -> Fe + CO` | ≥1500 | 高炉炉腹；搅炼脱碳 |
-| `silica_reduction` | `SiO2 + 2C -> Si + 2CO` | ≥1750 | 高炉炉缸；炉温越高进铁的硅越多 |
-| `manganous_reduction` | `MnO + C -> Mn + CO` | ≥1500 | 高炉炉缸 |
+| `silica_reduction` | `SiO2 + 2C -> Si + 2CO` | ≥1750 | 高炉炉缸；炉温越高进铁的硅越多；电弧炉：炭多时得硅铁 |
+| `manganous_reduction` | `MnO + C -> Mn + CO` | ≥1500 | 高炉炉缸；电弧炉（锰铁） |
 | `slag_desulfurization` | `FeS + CaO + C -> Fe + CaS + CO` | ≥1600 | 高炉；碱性渣脱硫 |
 | `fayalite_formation` | `2FeO + SiO2 -> Fe2SiO4` | ≥1450 | 块炼渣 |
 | `fayalite_fluxing` | `Fe2SiO4 + CaO -> CaSiO3 + 2FeO` | ≥1500 | 加石灰回收铁 |
@@ -335,11 +344,20 @@
 | `manganese_deoxidation` | `FeO + Mn -> Fe + MnO` | ≥1500 | 镜铁回碳脱氧 |
 | `manganese_reduction` | `MnO2 + 2C -> Mn + 2CO` | ≥1500 | 块炼炉的木炭床：料里配软锰矿，铁带锰、多渗碳 |
 | `chromite_reduction` | `FeCr2O4 + 4C -> Fe + 2Cr + 4CO` | ≥1900 | 电弧炉 |
-| `nickel_reduction` | `NiO + C -> Ni + CO` | ≥1300 | |
+| `magnetite_carbon_reduction` | `Fe3O4 + 4C -> 3Fe + 4CO` | ≥1500 | 电弧炉 |
+| `nickel_reduction` | `NiO + C -> Ni + CO` | ≥1300 | 坩埚炉；电弧炉（镍铁） |
 | `garnierite_roasting` | `Ni3Si2O5(OH)4 -> 3NiO + 2SiO2 + 2H2O` | ≥900 | 陶窑；红土镍矿脱水 |
 | `pentlandite_roasting` | `4Fe9Ni9S16 + 109O2 -> 36NiO + 18Fe2O3 + 64SO2` | ≥900 | 陶窑、多膛炉 |
 | `scheelite_digestion` | `CaWO4 + 2HCl -> WO3 + CaCl2 + H2O` | 溶液 | 盐酸分解白钨矿（钨酸按 WO3 计） |
+| `wolframite_digestion` | `FeWO4 + 2NaOH -> Na2WO4 + FeO + H2O` | 350～373，溶液 | 溶解槽：热烧碱液溶黑钨矿，锡石不溶；铁按 FeO 计 |
+| `tungstic_precipitation` | `Na2WO4 + 2HCl -> H2WO4 + 2NaCl` | 溶液 | 加盐酸沉出黄色钨酸 |
+| `tungstic_calcination` | `H2WO4 -> WO3 + H2O` | ≥600 | 陶窑 |
 | `tungsten_reduction` | `WO3 + 3H2 -> W + 3H2O` | ≥1100 | 管式炉 |
+| `molybdenite_roasting` | `2MoS2 + 7O2 -> 2MoO3 + 4SO2` | 800～1400 | 陶窑、多膛炉 |
+| `molybdenum_reduction` | `MoO3 + 3H2 -> Mo + 3H2O` | ≥1100 | 管式炉 |
+| `ammonium_molybdate_formation` | `MoO3 + 2NH3 + H2O -> (NH4)2MoO4` | 溶液 | 三氧化钼溶进氨水 |
+| `selenide_roasting` | `Cu2Se + 2O2 -> 2CuO + SeO2` | ≥700 | 电阻炉处理阳极泥；SeO2 收进相邻的水 |
+| `selenium_precipitation` | `SeO2 + 2SO2 + 2H2O -> Se + 2H2SO4` | 溶液 | 二氧化硫水沉出红硒 |
 | `thermite_iron` | `Fe2O3 + 2Al -> 2Fe + Al2O3` | 引燃 | 铝热焊 |
 | `thermite_chromium` | `Cr2O3 + 2Al -> 2Cr + Al2O3` | 引燃 | 无碳铬 |
 | `thermite_manganese` | `3MnO2 + 4Al -> 3Mn + 2Al2O3` | 引燃 | 无碳锰 |

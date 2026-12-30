@@ -42,7 +42,7 @@ PLAIN_ORES = {
     'graphite_ore': ('石墨矿', 'Graphite Ore'),
     # docs/034: the chemical minerals of docs/015 that had no block yet
     'nitre_earth': ('硝土', 'Nitre Earth'), 'alunite_ore': ('明矾石', 'Alunite'), 'cryolite_ore': ('冰晶石', 'Cryolite'),
-    'scheelite_ore': ('白钨矿', 'Scheelite Ore'), 'garnierite_ore': ('硅镁镍矿', 'Garnierite Ore'),
+    'scheelite_ore': ('白钨矿', 'Scheelite Ore'), 'molybdenite_ore': ('辉钼矿', 'Molybdenite Ore'), 'garnierite_ore': ('硅镁镍矿', 'Garnierite Ore'),
     'pentlandite_ore': ('镍黄铁矿', 'Pentlandite Ore'), 'natron_crust': ('天然碱结壳', 'Natron Crust'),
     'borax_crust': ('硼砂结壳', 'Borax Crust'), 'mirabilite_crust': ('芒硝结壳', 'Mirabilite Crust'),
 }
@@ -232,7 +232,7 @@ DEPOSITS = {
         'shape': {'type': 'pipe', 'radius': [30, 50], 'depth': 90}, 'top': [4, 10], 'fill': 0.3, 'grade_bias': -0.9,
         'zones_from': 'surface', 'zones': [
             zone('oxide', 0, 14, ore('malachite_ore', 3), ore('azurite_ore')),
-            zone('primary', 14, None, ore('chalcopyrite_ore'))],
+            zone('primary', 14, None, ore('chalcopyrite_ore', 5), ore('molybdenite_ore'))],
         'indicators': {'plant': float_stones('copper_flower', 0, 0.01)}},
     'spawn_copper_outcrop': {  # placed only by the spawn correction step
         'frequency': 0,
@@ -558,6 +558,8 @@ t.update({
     'tooltip.trtr.nitre_earth': ('硝土：在浸出槽里淋洗，硝水配草木灰液出硝石', 'Leach it; the liquor with potash lye gives saltpetre'),
     'tooltip.trtr.alunite_ore': ('明矾石：入窑焙烧后水浸出明矾', 'Alunite: roast it in a kiln, then leach out the alum'),
     'tooltip.trtr.cryolite_ore': ('冰晶石，几乎是纯的，可直接投进铝电解槽', 'Nearly pure cryolite: it goes straight into the aluminium cell'),
+    'tooltip.trtr.molybdenite_ore': ('辉钼矿：入窑焙烧成三氧化钼（别过 1400 K，会升华），再在管式炉里通氢还原',
+                                     'Molybdenite: roast to the oxide (it sublimes past 1400 K), then reduce it with hydrogen in the tube furnace'),
     'tooltip.trtr.scheelite_ore': ('白钨矿：盐酸分解出三氧化钨，再在管式炉里通氢还原', 'Scheelite: hydrochloric acid gives tungstic oxide, hydrogen reduces it in the tube furnace'),
     'tooltip.trtr.garnierite_ore': ('红土镍矿：入窑焙烧成氧化镍，再配木炭进坩埚炉 1300 K 以上',
                                     'Laterite nickel: roast to nickel oxide, then smelt with charcoal above 1300 K'),
@@ -591,7 +593,7 @@ SUBSTANCES = {
     'sodium_chloride': ('石盐', 'Halite'), 'sylvite': ('钾盐', 'Sylvite'), 'gypsum': ('石膏', 'Gypsum'),
     'anhydrite': ('硬石膏', 'Anhydrite'), 'barite': ('重晶石', 'Barite'), 'fluorite': ('萤石', 'Fluorite'),
     'tricalcium_phosphate': ('磷灰石', 'Apatite'), 'chromite': ('铬铁矿', 'Chromite'), 'wolframite': ('黑钨矿', 'Wolframite'),
-    'alunite': ('明矾石', 'Alunite'), 'scheelite': ('白钨矿', 'Scheelite'), 'garnierite': ('硅镁镍矿', 'Garnierite'),
+    'molybdenite': ('辉钼矿', 'Molybdenite'), 'alunite': ('明矾石', 'Alunite'), 'scheelite': ('白钨矿', 'Scheelite'), 'garnierite': ('硅镁镍矿', 'Garnierite'),
     'pentlandite': ('镍黄铁矿', 'Pentlandite'), 'borax': ('硼砂', 'Borax'), 'burnt_alum': ('烧明矾', 'Burnt alum'),
     'nickel_oxide': ('氧化镍', 'Nickel oxide'), 'platinum': ('铂', 'Platinum'),
     'serpentine': ('蛇纹石', 'Serpentine'), 'azurite': ('蓝铜矿', 'Azurite'),

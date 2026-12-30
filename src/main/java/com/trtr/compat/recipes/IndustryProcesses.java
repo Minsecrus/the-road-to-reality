@@ -268,6 +268,15 @@ public final class IndustryProcesses {
         entries.add(ProcessEntry.of(ProcessCategory.ELECTRIC_HEAT, "barium_sulfide")
                 .in(ore(LateChemSubstances.BARITE, 8)).in(COKE, 4).out(crystals(LateChemSubstances.BARIUM_SULFIDE, 8))
                 .cond("arc_reduce", Arg.num(2000)).temperature(2000).reaction("barite_reduction").build());
+        entries.add(ProcessEntry.of(ProcessCategory.ELECTRIC_HEAT, "ferromanganese")
+                .in(ore(ElectricSubstances.PYROLUSITE, 5)).in(COKE, 1).out(metal(ElectricSubstances.MANGANESE, 5))
+                .cond("arc_reduce", Arg.num(2000)).temperature(2000).reaction("manganous_reduction").build());
+        entries.add(ProcessEntry.of(ProcessCategory.ELECTRIC_HEAT, "ferronickel")
+                .in("trtr:garnierite_ore", 1).in(COKE, 1).out(metal(TRTRSubstances.IRON, 5, ElectricSubstances.NICKEL, 3))
+                .cond("arc_reduce", Arg.num(2000)).temperature(2000).reaction("nickel_reduction").build());
+        entries.add(ProcessEntry.of(ProcessCategory.ELECTRIC_HEAT, "ferrosilicon")
+                .in("minecraft:sand", 1).in("minecraft:iron_ingot", 1).in(COKE, 2).out(metal(TRTRSubstances.IRON, 10, com.trtr.chem.IronworksChemistry.SILICON, 5))
+                .cond("arc_reduce", Arg.num(2000)).temperature(2000).reaction("silica_reduction").build());
     }
 
     private static void synthesis(List<ProcessEntry> entries) {
@@ -284,6 +293,9 @@ public final class IndustryProcesses {
         entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "tungsten")
                 .in(crystals(SynthesisSubstances.TUNGSTEN_TRIOXIDE, 5)).out(metal(SynthesisSubstances.TUNGSTEN, 5))
                 .cond("tube_furnace").temperature(1100).reaction("tungsten_reduction").build());
+        entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "molybdenum")
+                .in("trtr:crushed_ore", 1).out("trtr:metal_button", 1)
+                .cond("tube_furnace").temperature(1100).reaction("molybdenum_reduction").build());
         entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "thermite")
                 .in(ore(TRTRSubstances.HEMATITE, 5)).in(metal(ElectricSubstances.ALUMINUM, 10)).out(solid("trtr:thermite_regulus", TRTRSubstances.IRON, 10))
                 .cond("thermite").reaction("thermite_iron").build());

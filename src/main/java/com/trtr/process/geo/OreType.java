@@ -18,9 +18,9 @@ public enum OreType {
      * 真实矿石里少得多；这里取成分表记得住的最小量级（0.001 mol），重选、焙烧、熔炼、精炼一路都跟着铜走。
      */
     CHALCOCITE("minecraft:copper_ore", true, ore("chalcocite", 4), minor("troilite", 1.5),
-            minor("silver", 0.03), minor("gold", 0.002), minor("platinum", 0.002), gangue("silica", 10)),
+            minor("silver", 0.03), minor("gold", 0.002), minor("platinum", 0.002), minor("copper_selenide", 0.02), gangue("silica", 10)),
     CHALCOPYRITE("trtr:chalcopyrite_ore", true, ore("chalcopyrite", 6), minor("pyrite", 3),
-            minor("silver", 0.02), minor("gold", 0.003), minor("platinum", 0.002), gangue("silica", 10)),
+            minor("silver", 0.02), minor("gold", 0.003), minor("platinum", 0.002), minor("copper_selenide", 0.02), gangue("silica", 10)),
     CASSITERITE_QUARTZ("trtr:cassiterite_quartz_ore", true, ore("cassiterite", 2), minor("wolframite", 0.3), gangue("silica", 20)),
     /** 表里的 P 0.05 按 P4 记 0.0125。 */
     HEMATITE("minecraft:iron_ore", true, ore("hematite", 9), minor("phosphorus", 0.0125), gangue("silica", 6)),
@@ -54,6 +54,8 @@ public enum OreType {
     CRYOLITE("trtr:cryolite_ore", false, ore("cryolite", 12), gangue("silica", 2)),
     /** 白钨矿：矽卡岩。 */
     SCHEELITE("trtr:scheelite_ore", false, ore("scheelite", 3), minor("magnetite", 0.5), gangue("calcium_carbonate", 8), gangue("silica", 6)),
+    /** 辉钼矿：斑岩铜矿深部的石英细脉里，铅灰色的软片，常带一点黄铜矿。 */
+    MOLYBDENITE("trtr:molybdenite_ore", false, ore("molybdenite", 1.5), minor("chalcopyrite", 0.5), gangue("silica", 14)),
     /** 红土型镍矿（硅镁镍矿）：热带风化壳。 */
     GARNIERITE("trtr:garnierite_ore", false, ore("garnierite", 1.5), minor("goethite", 4), gangue("silica", 6)),
     /** 硫化型镍矿（镍黄铁矿）：辉长岩里，常伴黄铜矿。 */

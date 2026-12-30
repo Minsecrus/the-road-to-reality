@@ -42,7 +42,7 @@
 | 电池、电堆的进料口（规格的产线预期连续运转） | ●✅ | `BatteryBlockEntity` 实现 `ItemPort.Device`（投锌）+`LiquidPort`（进液），`DevicePorts` 登记 |
 | 发电机、电动机绕组成分（坩埚铜 34%，电解铜 85%） | ✅ | `MachineLosses`、`WoundMachineRecipe` |
 | 汞柱真空泵、碳丝灯（没抽气的通电即断） | ✅ | `VacuumPumpBlockEntity`、`LampBlock` |
-| 硒 | ❌ | 014 状态列明未做（Se 不在元素表） |
+| 硒：阳极泥回收，光电池、红玻璃 | ✅ | `chem.RareMetals`、`raremetals.SeleniumCellBlock`、`GlassRules.color`，`MetalsGameTests` |
 
 ## docs/014 M4d 合成与轻金属（synthesis）
 
@@ -55,7 +55,8 @@
 | 管式炉、氨氧化炉的固体料口 | ●✅ | 两者实现 `ItemPort.Device`（投料舟料、换铂网），`DevicePorts` 登记 |
 | 氨冷器制冷功耗 | ✅ | `AmmoniaCondenserBlockEntity`，`SynthesisGameTests.compressorAndConverterMakeAmmonia` |
 | 铝热焊轨（直道快一倍） | ✅ | `WeldedRailBlock`，展区 `welded_rails` |
-| 湿法钨酸、镍/锰/铬/硅铁冶炼、钼 | ❌ | 014 状态列明未做 |
+| 湿法钨酸；钼（矿、焙烧、还原、铬钼钢、验磷） | ✅ | `chem.RareMetals`、`raremetals.RareMetalsModule`，`MetalsGameTests` |
+| 镍/锰/铬/硅铁冶炼；硅钢片铁芯 | ✅ | `ElectricReactions.arcFurnace`、`WoundMachineRecipe`，`MetalsGameTests` |
 
 ## docs/014 M4e 后期化学补缺（latechem）
 
@@ -139,4 +140,4 @@
 - 原已实现：84。
 - 本轮实现：22（上表标 ● 的行）。
 - 之后又补：高锰钢颚板、不锈钢罐、金属钒、轧制大梁、银镜、触媒烧结（明细在 034-gaps-early 的“最后补上的六项”），不计入上面的数。
-- 当初没做的 12 项后来全部要做，任务书是 `docs/briefs/last_twelve.md`，做到哪里见各行。
+- 当初没做的 12 项后来全部做了，任务书是 `docs/briefs/last_twelve.md`，做法见各行。

@@ -1456,6 +1456,7 @@ public final class WorldgenCheck {
                     {"bauxite", "tropical biomes", nearest("trtr:bauxite_cap")},
                     {"chromite", "2000+", nearest("trtr:chromite_pods")},
                     {"tungsten (scheelite skarn)", "2000+", nearest("trtr:skarn_scheelite")},
+                    {"molybdenum (porphyry copper)", "2000+", nearest("trtr:porphyry_copper")},
                     {"nickel (laterite, sulfide)", "2000+", nearest("trtr:nickel_laterite", "trtr:nickel_sulfide")},
                     {"nitre earth (caves, dry cliffs)", "-", nearest("trtr:nitre_cave_earth", "trtr:nitre_cliff_earth")},
                     {"alunite", "-", nearest("trtr:alunite_zone")},

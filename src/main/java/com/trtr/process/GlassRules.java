@@ -111,7 +111,9 @@ public final class GlassRules {
     public enum GlassColor {
         CLEAR, PALE_GREEN, GREEN,
         /** MnO2 加过了头。 */
-        PURPLE;
+        PURPLE,
+        /** 硒红玻璃。 */
+        RED;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -192,12 +194,15 @@ public final class GlassRules {
                 || s == LimeChemistry.SODIUM_CARBONATE || s == LimeChemistry.POTASSIUM_SILICATE
                 || s == LimeChemistry.SODIUM_SILICATE || s.id().equals("litharge")
                 || s == TRTRSubstances.KAOLINITE || s == TRTRSubstances.METAKAOLIN || s == TRTRSubstances.MULLITE
-                || s == LimeChemistry.BORAX || s == LimeChemistry.BORON_TRIOXIDE || s == LimeChemistry.PYROLUSITE || s == LimeChemistry.MANGANOUS_OXIDE;
+                || s == LimeChemistry.BORAX || s == LimeChemistry.BORON_TRIOXIDE || s == LimeChemistry.PYROLUSITE || s == LimeChemistry.MANGANOUS_OXIDE
+                || s == com.trtr.chem.RareMetals.SELENIUM;
     }
 
     /** 在窑温下熔制一步：求解到稳态，气体排走。 */
     public static Mixture melt(Mixture batch, double temperatureK) {
-        return LimeChemistry.glassRegistry().settle(batch.atTemperature(temperatureK)).withoutGases();
+        Mixture melt = LimeChemistry.glassRegistry().settle(batch.atTemperature(temperatureK)).withoutGases();
+        // Selenium dissolves in the glass before it can boil off.
+        return melt.plus(com.trtr.chem.RareMetals.SELENIUM, batch.amountOf(com.trtr.chem.RareMetals.SELENIUM) - melt.amountOf(com.trtr.chem.RareMetals.SELENIUM));
     }
 
     // ---- 熔体
@@ -273,9 +278,15 @@ public final class GlassRules {
         return total == 0 ? 0 : glass.amountOf(TRTRSubstances.HEMATITE) / total;
     }
 
-    /** 铁决定颜色：Fe2O3 > 0.5% 绿，> 0.1% 淡绿。 */
+    /** 硒占熔体到这个份额就成红玻璃：一份硒（0.1 mol）染得了两炉。 */
+    public static final double RED_SELENIUM = 0.004;
+
+    /** 铁决定颜色：Fe2O3 > 0.5% 绿，> 0.1% 淡绿；硒盖过铁色。 */
     public static GlassColor color(Mixture glass) {
         double total = glass.totalMoles();
+        if (total > 0 && glass.amountOf(com.trtr.chem.RareMetals.SELENIUM) / total >= RED_SELENIUM) {
+            return GlassColor.RED;
+        }
         double spare = total == 0 ? 0 : manganese(glass) * IRON_PER_MANGANESE / total - ironFraction(glass);
         if (spare > PURPLE_EXCESS) {
             return GlassColor.PURPLE;

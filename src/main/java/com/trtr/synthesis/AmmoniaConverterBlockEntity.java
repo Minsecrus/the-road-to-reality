@@ -90,7 +90,7 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements
         return stack.is(SynthesisModule.SOFT_IRON_LINER.get()) || AlloySteel.resistsHydrogen(solidsOf(stack));
     }
 
-    /** 装内衬：软铁内衬，或含铬 ≥ 1% 的钢锭。回路有压力时装不了。 */
+    /** 装内衬：软铁内衬，或铬钼钢锭（Cr ≥ 1%、Mo ≥ 0.2%）。回路有压力时装不了。 */
     public boolean installLiner(ItemStack stack) {
         if (!liner.isEmpty() || !isLiner(stack) || pressureAtm() > 2) {
             return false;

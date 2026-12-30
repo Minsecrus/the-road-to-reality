@@ -141,7 +141,9 @@ public final class LabReadings {
         /** 烧样品，二氧化硫让浸湿的石蕊褪色。 */
         SULFUR(Element.S),
         /** 溶样后用铁把铜换出来称重。 */
-        COPPER(Element.CU);
+        COPPER(Element.CU),
+        /** 硝酸溶样后加钼酸铵，磷成黄色的磷钼酸铵沉下来称重。 */
+        PHOSPHORUS(Element.P);
 
         private final List<Element> elements;
         private final TagKey<Item> tag;

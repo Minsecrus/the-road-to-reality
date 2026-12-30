@@ -5,6 +5,7 @@ import com.trtr.chem.Mixture;
 /**
  * 发电机、电动机里变成热的那部分（docs/017 电阻率）。电解铜绕组共损 15%：绕组 8.7%（正比于相对电阻）、
  * 铁芯 4.3%、轴承和电刷 2%。坩埚铜（相对电阻 7）绕的机器绕组损 61%，三分之二的电变成热。
+ * 硅钢片铁芯把铁损减半，电解铜绕组的机器到 87%。
  */
 public final class MachineLosses {
     public static final double COPPER_LOSS = 0.087;
@@ -19,8 +20,8 @@ public final class MachineLosses {
     }
 
     /** 轴功率与电功率之间剩下的比例，0～1。 */
-    public static double efficiency(double windingResistance) {
-        return Math.max(WORST, 1 - COPPER_LOSS * windingResistance - CORE_LOSS - FRICTION);
+    public static double efficiency(double windingResistance, double coreLoss) {
+        return Math.max(WORST, 1 - COPPER_LOSS * windingResistance - CORE_LOSS * coreLoss - FRICTION);
     }
 
     private MachineLosses() {}

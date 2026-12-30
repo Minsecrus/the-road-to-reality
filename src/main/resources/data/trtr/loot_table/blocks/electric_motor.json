@@ -17,7 +17,8 @@
               "function": "minecraft:copy_components",
               "source": "block_entity",
               "include": [
-                "trtr:winding"
+                "trtr:winding",
+                "trtr:core_loss"
               ]
             }
           ]

@@ -79,5 +79,6 @@ public final class ElectricSources {
     /** 电动机最多出的轴功率，W。 */
     public static final double MOTOR_SHAFT_WATTS = 10_000;
 
+    /** 电解铜绕组的铜损、普通熟铁铁芯的铁损，各占功率的比例：合起来是 15%，效率 85%。 */
     private ElectricSources() {}
 }

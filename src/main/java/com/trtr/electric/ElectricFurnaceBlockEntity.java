@@ -20,6 +20,7 @@ import com.trtr.process.ElectricHeat;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
 import com.trtr.process.Plating;
+import com.trtr.synthesis.LadleBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -39,10 +40,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * 电炉（docs/014 M4c 电热与电弧），跑在通用炉窑模型上：电是一种每秒烧一份的"燃料"，设定温度就是炉温上限。
  *
  * <pre>
- * 电阻炉  设定 400～1500 K，设多少保持多少。处理阳极泥（≥1300 K：银、金、少量铂）；
+ * 电阻炉  设定 400～1500 K，设多少保持多少。处理阳极泥（≥1300 K：银、金、少量铂，硒进相邻有水的容器）；
  *         装的全是生电极时改作石墨化炉，20 kW、2800 K，保持 60 秒成石墨电极
  * 电弧炉  要石墨电极（一根烧 10 分钟）；设定 1500～3300 K；炉料按成分装入，
- *         铬铁矿、磷灰石在里面被碳还原；CO 排到空气里，磷蒸气进相邻有水的容器冷凝
+ *         铬、锰、镍、铁的矿和磷灰石在里面被碳还原，炭给够了硅石也还原（硅铁）；CO 排到空气里，
+ *         磷蒸气进相邻有水的容器冷凝。正下方放着钢包时，出炉的金属直接流进钢包
  * </pre>
  *
  * 空手右键：有成品先取成品，否则开关电源。潜行空手右键：把设定温度调高一档（到头回到最低）。
@@ -229,7 +231,15 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             addMetal(ElectricSubstances.SILVER, parted.silver());
             addMetal(ElectricSubstances.GOLD, parted.gold());
             addMetal(ElectricSubstances.PLATINUM, parted.platinum());
-            if (!parted.residue().isEmpty()) outputs.add(Compositions.with(TRTRItems.SLAG.get(), parted.residue()));
+            Plating.Roasted roasted = Plating.burnSelenium(parted.residue(), temperature());
+            if (!roasted.residue().isEmpty()) outputs.add(Compositions.with(TRTRItems.SLAG.get(), roasted.residue()));
+            // The selenium leaves as its oxide: a vessel of water beside the furnace takes it up.
+            VesselBlockEntity trap = roasted.gas().isEmpty() ? null : waterNearby();
+            if (trap != null) {
+                trap.addSolids(roasted.gas());
+            } else if (!roasted.gas().isEmpty() && level instanceof ServerLevel server) {
+                Atmosphere.release(server, worldPosition, roasted.gas());
+            }
             stack.shrink(1);
             if (stack.isEmpty()) inputs.remove(i);
             break;
@@ -240,7 +250,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         if (mol >= 0.001) outputs.add(ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, metal, mol)));
     }
 
-    /** 相邻的、装着水的流体容器：磷蒸气通进水里冷凝。 */
+    /** 相邻的、装着水的流体容器：磷蒸气、二氧化硒通进水里收住。 */
     private VesselBlockEntity waterNearby() {
         for (Direction side : Direction.values()) {
             if (level.getBlockEntity(worldPosition.relative(side)) instanceof VesselBlockEntity vessel
@@ -341,6 +351,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     public ItemStack extractItem(int max, boolean simulate) {
         if (outputs.isEmpty() && kind() == Kind.ARC && !on && !furnace.contents().isEmpty()) {
             List<ItemStack> heat = poured(furnace.contents());
+            if (simulate && ladleBelow() != null) heat = poured(without(furnace.contents(), metalOf(furnace.contents())));
             if (simulate) return heat.isEmpty() ? ItemStack.EMPTY : heat.get(0);
             outputs.addAll(tap());
         }
@@ -363,8 +374,17 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         List<ItemStack> out = new ArrayList<>(outputs);
         outputs.clear();
         if (kind() == Kind.ARC && !furnace.contents().isEmpty()) {
+            double hearthK = temperature();
             Mixture all = furnace.dump();
-            out.addAll(poured(all));
+            LadleBlockEntity ladle = ladleBelow();
+            Mixture metal = metalOf(all);
+            if (ladle != null && metal.totalMoles() >= 0.01) {
+                double left = metal.totalMoles() - ladle.pour(metal, hearthK);
+                out.addAll(poured(without(all, metal)));
+                if (left >= 0.01) out.add(ElectricModule.metal(metal.scaled(left / metal.totalMoles()).atTemperature(Heat.AMBIENT_K)));
+            } else {
+                out.addAll(poured(all));
+            }
             if (all.filter(ElectricFurnaceBlockEntity::isMetal).totalMoles() >= 0.01) {
                 com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/arc_furnace");
             }
@@ -373,12 +393,33 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return out;
     }
 
+    private LadleBlockEntity ladleBelow() {
+        return level != null && level.getBlockEntity(worldPosition.below()) instanceof LadleBlockEntity ladle ? ladle : null;
+    }
+
+    /** 铁水里溶得住的碳，占金属质量的比例：炼钢时钢里的碳不会浮到渣里去。 */
+    public static final double DISSOLVED_CARBON = 0.02;
+
+    /** 出炉时归金属的那部分：全部金属，有铁时再带上溶在里面的碳。 */
+    private static Mixture metalOf(Mixture all) {
+        Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
+        double carbon = metal.contains(TRTRSubstances.IRON)
+                ? Math.min(all.amountOf(TRTRSubstances.CARBON), DISSOLVED_CARBON * metal.totalMass() / TRTRSubstances.CARBON.molarMass()) : 0;
+        return carbon > 1e-9 ? metal.plus(TRTRSubstances.CARBON, carbon) : metal;
+    }
+
+    private static Mixture without(Mixture all, Mixture part) {
+        Mixture rest = all;
+        for (var entry : part.asMap().entrySet()) rest = rest.plus(entry.getKey(), -entry.getValue());
+        return rest;
+    }
+
     /** 炉里这些东西倒出来是哪几件：一块合金、一份渣。 */
     private static List<ItemStack> poured(Mixture contents) {
         List<ItemStack> out = new ArrayList<>();
         Mixture all = contents.atTemperature(Heat.AMBIENT_K);
-        Mixture metal = all.filter(ElectricFurnaceBlockEntity::isMetal);
-        Mixture rest = all.filter(substance -> !isMetal(substance));
+        Mixture metal = metalOf(all);
+        Mixture rest = without(all, metal);
         if (metal.totalMoles() >= 0.01) out.add(ElectricModule.metal(metal));
         if (rest.totalMoles() >= 0.01) out.add(Compositions.with(TRTRItems.SLAG.get(), rest));
         return out;

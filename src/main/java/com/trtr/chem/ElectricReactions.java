@@ -56,10 +56,14 @@ public final class ElectricReactions {
             .reactant(CHROMITE, 1).reactant(CARBON, 4)
             .product(IRON, 1).product(CHROMIUM, 2).product(CARBON_MONOXIDE, 4)
             .condition(new Reaction.Condition(1900, Double.MAX_VALUE, null)).build();
-    /** 块炼炉的木炭床上做（process.ShaftFurnace 按份额推进）。电弧炉不做：软锰矿 808 K 就分解，熬不到 1500 K。 */
+    /** 块炼炉的木炭床上做（process.ShaftFurnace 按份额推进）。电弧炉里分两步：软锰矿 808 K 放氧成 MnO，MnO 再被碳还原。 */
     public static final Reaction MANGANESE_REDUCTION = Reaction.of("manganese_reduction")
             .reactant(PYROLUSITE, 1).reactant(CARBON, 2)
             .product(MANGANESE, 1).product(CARBON_MONOXIDE, 2)
+            .condition(new Reaction.Condition(1500, Double.MAX_VALUE, null)).build();
+    /** 电弧炉里铁矿直接被碳还原（赤铁矿用坩埚的那一条）：红土镍矿、软锰矿里带的铁就这样进铁合金。 */
+    public static final Reaction MAGNETITE_CARBON_REDUCTION = Reaction.of("magnetite_carbon_reduction")
+            .reactant(MAGNETITE, 1).reactant(CARBON, 4).product(IRON, 3).product(CARBON_MONOXIDE, 4)
             .condition(new Reaction.Condition(1500, Double.MAX_VALUE, null)).build();
     public static final Reaction PHOSPHORUS_FURNACE = Reaction.of("phosphorus_furnace")
             .reactant(TRICALCIUM_PHOSPHATE, 2).reactant(SILICA, 6).reactant(CARBON, 10)
@@ -73,15 +77,22 @@ public final class ElectricReactions {
         ARC_EXTRAS.add(reaction);
     }
 
-    /** 电弧炉里自发进行的还原反应。 */
+    /**
+     * 电弧炉里自发进行的反应，好还原的排前面：先脱水分解，再还原镍、铁、锰、铬，磷，最后才轮到硅——
+     * 炭给得刚好时硅石留在渣里，炭多了才进金属（硅铁）。
+     */
     public static ReactionRegistry arcFurnace() {
         ReactionRegistry registry = new ReactionRegistry();
-        for (Reaction reaction : List.of(CHROMITE_REDUCTION, PHOSPHORUS_FURNACE)) {
+        for (Reaction reaction : List.of(IronChemistry.GOETHITE_DEHYDRATION, IronChemistry.SIDERITE_DECOMPOSITION,
+                LimeChemistry.PYROLUSITE_DECOMPOSITION, com.trtr.process.geo.GeoReactions.GARNIERITE_ROASTING,
+                com.trtr.process.geo.GeoReactions.NICKEL_REDUCTION, TRTRReactions.HEMATITE_CARBOTHERMAL, MAGNETITE_CARBON_REDUCTION,
+                IronChemistry.DIRECT_REDUCTION, IronworksChemistry.MANGANOUS_REDUCTION, CHROMITE_REDUCTION, PHOSPHORUS_FURNACE)) {
             registry.register(reaction);
         }
         for (Reaction reaction : ARC_EXTRAS) {
             registry.register(reaction);
         }
+        registry.register(IronworksChemistry.SILICA_REDUCTION);
         return registry;
     }
 
@@ -89,7 +100,7 @@ public final class ElectricReactions {
         return List.of(WATER_ELECTROLYSIS, CHLOR_ALKALI, HALL_HEROULT, DOWNS_SODIUM, MAGNESIUM_ELECTROLYSIS,
                 ZINC_ELECTROWINNING, COPPER_PLATING, NICKEL_PLATING, SILVER_PLATING, GOLD_PLATING,
                 SILVER_IN_NITRIC, SILVER_MIRROR,
-                CHROMITE_REDUCTION, MANGANESE_REDUCTION, PHOSPHORUS_FURNACE);
+                CHROMITE_REDUCTION, MANGANESE_REDUCTION, MAGNETITE_CARBON_REDUCTION, PHOSPHORUS_FURNACE);
     }
 
     private ElectricReactions() {}

@@ -80,6 +80,10 @@ public final class ElectricModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Composition>> WINDING =
             TRTRComponents.COMPONENTS.registerComponentType("winding",
                     builder -> builder.persistent(Composition.CODEC).networkSynchronized(Composition.STREAM_CODEC));
+    /** 发电机、电动机铁芯的损耗系数：熟铁 1，硅钢片一半（chem.AlloySteel.coreLossFactor）。没有这个组件按 1 算。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Double>> CORE_LOSS =
+            TRTRComponents.COMPONENTS.registerComponentType("core_loss",
+                    builder -> builder.persistent(com.mojang.serialization.Codec.DOUBLE).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.DOUBLE));
 
     // —— 物品 ——
     /** 电解、熔炼出来的一块金属：是什么、有多少都在成分组件里。 */
@@ -223,16 +227,22 @@ public final class ElectricModule {
             event.getToolTip().add(Component.translatable("tooltip.trtr.conductor_resistance", String.format(java.util.Locale.ROOT,
                     "%.1f", Conductors.relativeResistance(Compositions.of(stack)))).withStyle(ChatFormatting.DARK_AQUA));
         }
-        Composition winding = stack.get(WINDING.get());
-        if (winding != null) {
-            double resistance = MachineLosses.windingResistance(winding.toMixture());
+        if (stack.is(DYNAMO.asItem()) || stack.is(ELECTRIC_MOTOR.asItem())) {
+            double resistance = MachineLosses.windingResistance(stack.getOrDefault(WINDING.get(), Composition.EMPTY).toMixture());
             event.getToolTip().add(Component.translatable("tooltip.trtr.winding",
                     String.format(java.util.Locale.ROOT, "%.1f", resistance),
-                    Math.round(MachineLosses.efficiency(resistance) * 100)).withStyle(ChatFormatting.DARK_AQUA));
+                    Math.round(MachineLosses.efficiency(resistance, stack.getOrDefault(CORE_LOSS.get(), 1.0)) * 100)).withStyle(ChatFormatting.DARK_AQUA));
         }
         if (stack.is(METAL_BUTTON.get()) || stack.is(ANODE_SLIME.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.metal_amount", String.format(java.util.Locale.ROOT,
                     "%.3f", Compositions.of(stack).totalMoles())).withStyle(ChatFormatting.DARK_AQUA));
+        }
+        if (stack.is(com.trtr.forge.ForgeModule.IRON_PLATE.get())) {
+            double core = com.trtr.chem.AlloySteel.coreLossFactor(Compositions.of(stack));
+            if (core < 0.95) {
+                event.getToolTip().add(Component.translatable("tooltip.trtr.silicon_steel", String.format(java.util.Locale.ROOT, "%.0f",
+                        100 * core)).withStyle(ChatFormatting.DARK_AQUA));
+            }
         }
         Plating.Metal plating = plating(stack);
         if (plating != null) {
@@ -251,7 +261,10 @@ public final class ElectricModule {
     public static ItemStack metal(Mixture metal) {
         ItemStack stack = Compositions.with(METAL_BUTTON.get(), metal);
         Substance main = ProductForm.mainByMass(metal);
-        if (main != null) {
+        String alloy = ProductForm.ferroalloy(metal);
+        if (alloy != null) {
+            stack.set(DataComponents.ITEM_NAME, Component.translatable("item.trtr.ferroalloy." + alloy));
+        } else if (main != null) {
             stack.set(DataComponents.ITEM_NAME, Component.translatable("item.trtr.form." + ProductForm.ofMetal(metal).id(),
                     Component.translatable("substance.trtr." + main.id())));
         }

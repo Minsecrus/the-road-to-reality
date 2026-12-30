@@ -18,7 +18,8 @@ BLOCKS = ['overhead_wire', 'busbar', 'knife_switch', 'fuse_box', 'ammeter', 'vol
           'water_electrolyser', 'diaphragm_cell', 'mercury_cell', 'downs_cell', 'magnesium_cell', 'hall_heroult_cell', 'plating_bath',
           'resistance_furnace', 'arc_furnace', 'telegraph', 'incandescent_lamp', 'arc_lamp',
           'air_filled_lamp', 'mercury_vacuum_pump']
-CARRIES = {'overhead_wire': 'trtr:composition', 'busbar': 'trtr:composition', 'dynamo': 'trtr:winding', 'electric_motor': 'trtr:winding'}
+CARRIES = {'overhead_wire': ['trtr:composition'], 'busbar': ['trtr:composition'],
+           'dynamo': ['trtr:winding', 'trtr:core_loss'], 'electric_motor': ['trtr:winding', 'trtr:core_loss']}
 ITEMS = ['anode_slime', 'porcelain_insulator', 'draw_plate', 'fuse_link', 'green_electrode',
          'graphite_electrode', 'filament_pack', 'carbon_filament']
 
@@ -29,7 +30,7 @@ for name in BLOCKS:
         block_loot(name, [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
             'type': 'minecraft:item', 'name': f'trtr:{name}', 'functions': [{
                 'function': 'minecraft:copy_components', 'source': 'block_entity',
-                'include': [CARRIES[name]]}]}]}])
+                'include': CARRIES[name]}]}]}])
     else:
         drops_self(name)
 for name in ITEMS:
@@ -42,6 +43,8 @@ product_item_model('metal_button', 'button')
 # ---- tags
 # The green electrode's binder is #trtr:materials/pitch (ironworks `coal_tar_pitch`); the dynamo's precision-4 part is
 # #trtr:precision/4 (ironworks `bearing`, `valve_gear`).
+# Cores: wrought iron, or plate; plate of steel with 3% silicon halves the core loss (WoundMachineRecipe).
+tag('item', 'machine_core', ['minecraft:iron_ingot', 'trtr:iron_plate'])
 tag('item', 'materials/carbon_filler', ['minecraft:charcoal', 'minecraft:coal'])
 
 # ---- recipes: all three wide or three tall, so none can be made in (or collide with) the 2x2 grid
@@ -80,8 +83,8 @@ for name, (pattern, key, count) in SHAPED.items():
     shaped(name, pattern, key, count=count)
 # The wires in the grid are the winding: their metal goes into the machine (WoundMachineRecipe). A finished machine under
 # three wires is rewound.
-shaped('dynamo', ['IWI', 'WXW', 'ICI'], {'I': I, 'W': W, 'X': '#trtr:precision/4', 'C': C}, kind='trtr:wound_machine')
-shaped('electric_motor', ['IWI', 'WIW', 'ICI'], {'I': I, 'W': W, 'C': C}, kind='trtr:wound_machine')
+shaped('dynamo', ['IWI', 'WXW', 'ICI'], {'I': '#trtr:machine_core', 'W': W, 'X': '#trtr:precision/4', 'C': C}, kind='trtr:wound_machine')
+shaped('electric_motor', ['IWI', 'WIW', 'ICI'], {'I': '#trtr:machine_core', 'W': W, 'C': C}, kind='trtr:wound_machine')
 for name in ('dynamo', 'electric_motor'):
     shaped(f'{name}_rewinding', ['WWW', ' M '], {'W': W, 'M': name}, output=name, kind='trtr:wound_machine')
 write('data/trtr/trtr/economy/electric.json', {'routes': [
@@ -163,6 +166,7 @@ t = {
  'tooltip.trtr.lead_acid_battery': ('灌硫酸后可充放，200 kJ，往返 75%', 'Fill with sulfuric acid; 200 kJ, 75% round trip'),
  'tooltip.trtr.dynamo': ('接在轴上；电解铜绕的 85% 变成电，坩埚铜绕的只有三分之一', 'On a shaft: wound with refined copper it turns 85% into electricity, with crucible copper only a third'),
  'tooltip.trtr.electric_motor': ('电解铜绕的 85% 变成轴功率，最多 10 kW；坩埚铜绕的只有三分之一', 'Wound with refined copper it turns 85% into shaft power, 10 kW at most; with crucible copper only a third'),
+ 'tooltip.trtr.silicon_steel': ('硅钢片：做电机铁芯，铁损是熟铁的 %s%%', 'Silicon steel: a machine core of it loses %s%% of what iron loses'),
  'tooltip.trtr.water_turbine': ('正上方接水柱；20～100 kW，按水头和流量', 'Under a column of water: 20-100 kW by head and flow'),
  'tooltip.trtr.copper_refining_cell': ('架在硫酸铜加硫酸的容器上；挂粗铜阳极；18 块吃满母线',
                                        'Over a vessel of copper sulfate and sulfuric acid; hang crude copper; 18 fill the bus'),
@@ -180,7 +184,7 @@ t = {
                                     'Charge cryolite and alumina, hang a carbon anode; 1230 K; 26 fill the bus'),
  'tooltip.trtr.plating_bath': ('架在镀液上，挂工件；铜、镍、银、金、锌', 'Over a plating solution, with a workpiece: copper, nickel, silver, gold, zinc'),
  'tooltip.trtr.resistance_furnace': ('设多少度就是多少度，最高 1500 K；潜行右键调温', 'Holds the temperature it is set to, up to 1500 K; sneak-click to set'),
- 'tooltip.trtr.arc_furnace': ('要石墨电极；1500～3300 K；烧过头金属会沸腾', 'Needs graphite electrodes; 1500-3300 K; too hot and the metal boils off'),
+ 'tooltip.trtr.arc_furnace': ('要石墨电极；1500～3300 K，烧过头金属会沸腾；下面放钢包接金属', 'Needs graphite electrodes; 1500-3300 K, too hot and the metal boils off; a ladle underneath takes the metal'),
  'tooltip.trtr.telegraph': ('同一线路上的电报机互相收到电键信号，不论多远', 'Telegraphs on one line hear each other\'s key, however far'),
  'tooltip.trtr.incandescent_lamp': ('60 W；电不够就变暗', '60 W; dims when the grid is short'),
  'tooltip.trtr.air_filled_lamp': ('先过真空泵再通电，不然碳丝马上烧断', 'Exhaust it on the vacuum pump first, or the carbon burns through at once'),
@@ -192,7 +196,11 @@ t = {
  'tooltip.trtr.fuse_link': ('换熔断器里烧断的熔丝', 'Replaces a blown fuse'),
  'tooltip.trtr.green_electrode': ('在电阻炉里 2800 K 保持一分钟成石墨电极', 'A minute at 2800 K in the resistance furnace makes graphite'),
  'tooltip.trtr.graphite_electrode': ('电弧炉和电解槽用', 'For the arc furnace and the cells'),
- 'tooltip.trtr.metal_button': ('铬铁、钨投进钢包炼合金钢；铂的编铂网', 'Ferrochrome and tungsten go into the ladle for alloy steel; platinum is woven into gauze'),
+ 'item.trtr.ferroalloy.cr': ('铬铁', 'Ferrochrome'), 'item.trtr.ferroalloy.mn': ('锰铁', 'Ferromanganese'),
+ 'item.trtr.ferroalloy.si': ('硅铁', 'Ferrosilicon'), 'item.trtr.ferroalloy.ni': ('镍铁', 'Ferronickel'),
+ 'item.trtr.ferroalloy.w': ('钨铁', 'Ferrotungsten'), 'item.trtr.ferroalloy.v': ('钒铁', 'Ferrovanadium'),
+ 'item.trtr.ferroalloy.ti': ('钛铁', 'Ferrotitanium'),
+ 'tooltip.trtr.metal_button': ('铁合金、钨投进钢包炼合金钢；铂的编铂网', 'Ferroalloys and tungsten go into the ladle for alloy steel; platinum is woven into gauze'),
  'tooltip.trtr.anode_slime': ('电阻炉 1300 K 以上处理：银、金，偶尔有铂', 'Treat above 1300 K in the resistance furnace: silver, gold, now and then platinum'),
 }
 SUBSTANCES = {
