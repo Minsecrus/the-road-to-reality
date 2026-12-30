@@ -161,6 +161,40 @@ public final class Economy {
         });
     }
 
+    /** 元素的种子价值的键：{@code ~~<元素符号小写>}，每 mol 游离态（金属、单质）。 */
+    public static String elementKey(String symbol) {
+        return "~~" + symbol.toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /** 物质的种子价值的键：{@code ~<物质 id>}，每 mol。 */
+    public static String substanceKey(String substanceId) {
+        return "~" + substanceId;
+    }
+
+    /** 化合态的元素只值游离态的这么多：矿里的铜还得炼出来。 */
+    public static final double COMBINED_FACTOR = 0.6;
+    /** 什么值钱的元素都不含的物质（石英、水、渣）每 mol 也值这么一点：搬运它的工。 */
+    public static final double MIN_SUBSTANCE_VALUE = 0.002;
+
+    /**
+     * 一种物质每 mol 的价值。有自己的种子（{@code ~id}）就用它；否则按化学式从元素的种子算：
+     * 单质按游离态的价，化合物里的元素打 {@link #COMBINED_FACTOR} 折，没定价的元素（氧、氢……）不计，
+     * 再低也不低于 {@link #MIN_SUBSTANCE_VALUE}。于是任何写得出化学式的东西都有价，矿石的价跟着品位走。
+     *
+     * @param atoms 化学式：元素符号 → 原子数
+     */
+    public double substanceValue(String substanceId, Map<String, Integer> atoms, int civLevel) {
+        double own = baseValue(substanceKey(substanceId), civLevel);
+        if (Double.isFinite(own)) return own;
+        double total = 0;
+        for (Map.Entry<String, Integer> atom : atoms.entrySet()) {
+            double each = baseValue(elementKey(atom.getKey()), civLevel);
+            if (Double.isFinite(each)) total += each * atom.getValue();
+        }
+        if (atoms.size() > 1) total *= COMBINED_FACTOR;
+        return Math.max(MIN_SUBSTANCE_VALUE, total);
+    }
+
     /** 这条路线每件产品的成本；有原料还没定价时为正无穷。 */
     private static double cost(Route route, Map<String, Double> values) {
         double total = route.labourHours() * WAGE_PER_HOUR;

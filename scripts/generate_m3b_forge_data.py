@@ -124,6 +124,7 @@ tag('item', 'axes', ['trtr:iron_axe'], 'minecraft')
 tag('item', 'shovels', ['trtr:iron_shovel'], 'minecraft')
 tag('item', 'hoes', ['trtr:iron_hoe'], 'minecraft')
 tag('item', 'swords', ['trtr:iron_knife'], 'minecraft')
+tag('item', 'chisels', ['trtr:iron_chisel'])  # the stone-cutting recipes of the rockbreak module take any chisel
 
 # ---- translations
 KIND_NAMES = {'pickaxe': ('镐', 'Pickaxe'), 'axe': ('斧', 'Axe'), 'shovel': ('锹', 'Shovel'), 'hoe': ('锄', 'Hoe'),

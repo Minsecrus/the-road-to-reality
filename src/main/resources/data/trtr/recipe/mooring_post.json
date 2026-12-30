@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:work_tag"
+    },
+    {
+      "tag": "minecraft:logs"
+    },
+    {
+      "item": "trtr:rope"
+    }
+  ],
+  "result": {
+    "id": "trtr:mooring_post",
+    "count": 1
+  }
+}

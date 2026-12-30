@@ -65,6 +65,12 @@
     "trtr:field_flag",
     "trtr:forest_flag",
     "trtr:heap_flag",
-    "trtr:market_stall"
+    "trtr:mine_flag",
+    "trtr:quarry_flag",
+    "trtr:route_flag",
+    "trtr:market_stall",
+    "trtr:mooring_post",
+    "trtr:infirmary_sign",
+    "trtr:school_sign"
   ]
 }

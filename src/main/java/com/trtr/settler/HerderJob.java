@@ -1,0 +1,94 @@
+package com.trtr.settler;
+
+import java.util.List;
+import java.util.function.Predicate;
+
+import com.trtr.life.LifeBlockEntities.VatBlockEntity;
+import com.trtr.life.LifeBlocks.PenBlock;
+import com.trtr.life.LifeModule;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.Sheep;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * 牧人（docs/021 职业表"畜栏：喂养、剪毛、挤奶、收粪"；docs/020 畜栏）。工位是一口粪槽（畜栏），管它周围
+ * {@link PenBlock#RANGE} 格内的牲畜：
+ *
+ * <ul>
+ * <li><b>收粪</b>：槽里攒下粪就起出来交仓库（他的"手"点粪槽，量按牲畜数和天数，和玩家一样）。</li>
+ * <li><b>剪毛</b>：长好毛的羊剪下来——不要剪刀，一只羊一份羊毛，和它身上的颜色一样。</li>
+ * <li><b>喂养</b>：栏里的成年牲畜不到 {@value #HERD} 头时，从仓库取它们吃的东西，两头两头地喂到发情，让它们自己繁殖；
+ * 到了数就不再喂，免得把粮仓喂空。</li>
+ * </ul>
+ * 挤奶要桶，奶也没有别的用处，没做。"带徒弟"的凭据：主人背包里有过粪肥或羊毛。
+ */
+public final class HerderJob extends Profession {
+    public static final int HERD = 8;
+    private static final String FED = "fed";
+    private static final Predicate<ItemStack> FODDER = stack -> stack.is(Items.WHEAT);
+
+    HerderJob() {
+        super("herder", 1);
+    }
+
+    @Override
+    public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
+        return state.is(LifeModule.MANURE_PEN.get());
+    }
+
+    @Override
+    public boolean proof(ItemStack stack) {
+        return stack.is(LifeModule.MANURE.get()) || stack.is(net.minecraft.tags.ItemTags.WOOL);
+    }
+
+    @Override
+    public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        if (!(level.getBlockEntity(station) instanceof VatBlockEntity pen)) return null;
+        List<Animal> herd = level.getEntitiesOfClass(Animal.class, new AABB(station).inflate(PenBlock.RANGE), Animal::isAlive);
+        if (PenBlock.manure(herd.size(), pen.elapsed()) > 0) {
+            return new Task(station, 20, () -> Hands.click(worker, level, station, null));
+        }
+        for (Animal animal : herd) {
+            if (animal instanceof Sheep sheep && sheep.readyForShearing()) {
+                return new Task(sheep.blockPosition(), 20, () -> {
+                    if (!sheep.readyForShearing()) return;
+                    sheep.setSheared(true);
+                    var wool = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                            net.minecraft.resources.ResourceLocation.withDefaultNamespace(sheep.getColor().getName() + "_wool"));
+                    worker.carry(new ItemStack(wool == Items.AIR ? Blocks.WHITE_WOOL.asItem() : wool));
+                });
+            }
+        }
+        if (worker.carried(FODDER.negate()) > 0) {
+            Task deposit = deposit(worker, level, FODDER);
+            if (deposit != null) return deposit;
+        }
+        // Breeding: a pair of grown animals that eat wheat and are ready for it, while the herd is small.
+        long grown = herd.stream().filter(animal -> !animal.isBaby()).count();
+        long day = Settlements.day(level);
+        if (grown < HERD && worker.jobData().getLong(FED) != day + 1) {
+            List<Animal> pair = herd.stream().filter(animal -> !animal.isBaby() && animal.canFallInLove()
+                    && animal.isFood(new ItemStack(Items.WHEAT))).limit(2).toList();
+            if (pair.size() == 2) {
+                if (worker.carried(FODDER) < 2) {
+                    Task fodder = fetch(worker, level, FODDER, 2 - worker.carried(FODDER));
+                    if (fodder != null) return fodder;
+                } else {
+                    return new Task(pair.get(0).blockPosition(), 20, () -> {
+                        for (Animal animal : pair) {
+                            if (!worker.takeCarried(FODDER).isEmpty()) animal.setInLove(null);
+                        }
+                        worker.jobData().putLong(FED, day + 1); // one pair a day
+                    });
+                }
+            }
+        }
+        return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
+    }
+}
