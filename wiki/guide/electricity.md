@@ -36,7 +36,7 @@ icon: trtr:dynamo
 
 动力源可以是：
 
-- **水轮、风车**：一只满水的上击水轮只有 1.6 kW，发出来一千三百多瓦，点几盏灯还行。
+- **水轮、风车**：一只满水的上击水轮只有 1.6 kW，电解铜绕的发电机发出来一千三百多瓦，点几盏灯还行。
 - **蒸汽机**：瓦特机 10 kW，高压机 30 kW。汽轮机只能带发电机。
 - **<Item id="trtr:water_turbine" />**：要一道坝。水轮机正上方是一根连续的水柱（压力钢管），最多算 16 格高；水柱顶上那片水里的水源格数是流量，最多算 8。功率 = 水头 × 流量 × 约 780 W，不到 20 kW 就不转，封顶 100 kW。空手右键看水头、流量和功率。冷到下雪的地方会冻住。
 
@@ -64,15 +64,13 @@ icon: trtr:dynamo
 
 <Recipe id="trtr:fuse_link" />
 
-<Recipe id="trtr:incandescent_lamp" />
-
 <Recipe id="trtr:electric_motor" />
 
 - <Item id="trtr:knife_switch" />：串在线上，空手右键开合。
 - <Item id="trtr:fuse_box" />：串在线上，超过 60 A 就熔断，保住后面的导线。断了以后拿 <Item id="trtr:fuse_link" /> 右键换一根。
 - <Item id="trtr:ammeter" />、<Item id="trtr:voltmeter" />：右键读电流、电压；比较器读得出它们的信号，可以做自动控制。
 - <Item id="trtr:incandescent_lamp" /> 60 W，电不够就变暗。<Item id="trtr:arc_lamp" /> 500 W，更亮，电压不到一半点不着。
-- <Item id="trtr:electric_motor" />：把电变回轴功率（85%），最多 10 kW。在远处用电带一台锯或泵，比拉一条长轴省事。
+- <Item id="trtr:electric_motor" />：把电变回轴功率，电解铜绕的 85%，最多 10 kW。在远处用电带一台锯或泵，比拉一条长轴省事。
 
 **电网状态**：空手右键发电机、导线、灯或电池，状态行里都有整网的这一段：
 
