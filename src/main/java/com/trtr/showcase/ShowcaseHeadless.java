@@ -69,6 +69,8 @@ public final class ShowcaseHeadless {
             level.setDayTime(6000);
             level.setWeatherParameters(1_000_000, 0, false, false);
             allowCommands(server);
+            // Everything is on show, so everything is unlocked: trader stock, professions and loot follow this level.
+            com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, com.trtr.civ.Milestone.ELECTROLYSIS.level());
         }
         LOGGER.info("TRTR showcase: {} the exhibition at {}", fresh ? "building" : "updating", origin.toShortString());
         Showcase.start(level, origin, fresh || REBUILD ? Showcase.Mode.BUILD : Showcase.Mode.UPDATE, null, SOAK_MINUTES > 0, report -> {
@@ -102,6 +104,27 @@ public final class ShowcaseHeadless {
         audit.forEach(problem -> lines.add("RIG CHANGED " + problem));
         lines.forEach(line -> LOGGER.info("TRTR showcase report: {}", line));
         Showcase.statuses(level).forEach(line -> lines.add("STATUS " + line));
+        for (var settlement : com.trtr.settler.SettlementData.get(level).all()) {
+            java.util.Map<String, Integer> store = new java.util.TreeMap<>();
+            for (BlockPos flag : settlement.storageFlags()) {
+                for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
+                    if (level.getBlockEntity(flag.relative(side)) instanceof net.minecraft.world.Container chest) {
+                        for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+                            var stack = chest.getItem(slot);
+                            if (!stack.isEmpty()) store.merge(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath(), stack.getCount(), Integer::sum);
+                        }
+                    }
+                }
+            }
+            lines.add("SETTLEMENT at " + settlement.center().toShortString() + ": population " + settlement.population() + ", store " + store);
+        }
+        for (var settler : level.getEntitiesOfClass(com.trtr.settler.SettlerEntity.class, Showcase.bounds(ShowcaseData.get(level).origin()))) {
+            int carried = 0;
+            for (int slot = 0; slot < settler.inventory().getContainerSize(); slot++) carried += settler.inventory().getItem(slot).getCount();
+            lines.add("SETTLER " + (settler.isTrader() ? "trader" : settler.profession() == null ? "idle" : settler.profession().id())
+                    + " at " + settler.blockPosition().toShortString()
+                    + (settler.workstation() == null ? "" : ", station " + settler.workstation().toShortString()) + ", carrying " + carried);
+        }
         try {
             Files.write(Path.of("showcase-report.txt"), lines, StandardCharsets.UTF_8);
         } catch (Exception error) {

@@ -69,7 +69,13 @@ def main():
     for key, (zh, en, zh_hint, en_hint) in rigs.items():
         translations[f'showcase.trtr.rig.{key}'] = (zh, en)
         translations[f'showcase.trtr.rig.{key}.hint'] = (zh_hint, en_hint)
+    # Keep the line endings the translation files already have: this script must not rewrite every line of them.
+    files = [ROOT / f'assets/trtr/lang/{locale}.json' for locale in ('zh_cn', 'en_us')]
+    crlf = [path.exists() and b'\r\n' in path.read_bytes() for path in files]
     lang(translations)
+    for path, keep in zip(files, crlf):
+        raw = path.read_bytes().replace(b'\r\n', b'\n')
+        path.write_bytes(raw.replace(b'\n', b'\r\n') if keep else raw)
 
     manifest = ROOT.parents[2] / 'run/client-check/client-check-manifest.json'
     if manifest.exists():

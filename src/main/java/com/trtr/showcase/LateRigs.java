@@ -414,6 +414,8 @@ final class LateRigs {
             rig.set(20, 0, 9, "route_flag");
 
             Settlement settlement = Settlements.found(level, centre, FOUNDER);
+            // Settlers only do what the founder has done once by hand: the exhibition's founder has done all of it.
+            for (Profession profession : Professions.all()) com.trtr.settler.Mastery.grant(level, FOUNDER, profession.id());
             settlement.setRadius(16);
             settlement.addStorage(rig.p(21, 0, 8));
             Object[][] crew = {{Professions.FARMER, rig.p(5, 0, 15)}, {Professions.WOODCUTTER, rig.p(12, 0, 14)},
