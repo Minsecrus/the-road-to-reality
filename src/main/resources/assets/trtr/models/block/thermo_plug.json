@@ -1,6 +1,25 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/block",
   "textures": {
-    "all": "trtr:block/thermo_plug"
-  }
+    "particle": "trtr:block/fire/clay_pipe",
+    "clay_pipe": "trtr:block/fire/clay_pipe",
+    "thermo_plug": "trtr:block/thermo_plug",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [5.929, 3, 0], "to": [10.071, 13, 1.5], "faces": {"north": {"texture": "#clay_pipe", "cullface": "north"}, "south": {"texture": "#clay_pipe"}, "up": {"texture": "#clay_pipe"}, "down": {"texture": "#clay_pipe"}}},
+    {"from": [3, 5.929, 0.02], "to": [13, 10.071, 1.48], "faces": {"north": {"texture": "#clay_pipe"}, "south": {"texture": "#clay_pipe"}, "east": {"texture": "#clay_pipe"}, "west": {"texture": "#clay_pipe"}}},
+    {"from": [5.929, 3, 0.04], "to": [10.071, 13, 1.46], "rotation": {"origin": [8, 8, 0.75], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#clay_pipe"}, "south": {"texture": "#clay_pipe"}, "up": {"texture": "#clay_pipe"}, "down": {"texture": "#clay_pipe"}}},
+    {"from": [3, 5.929, 0.06], "to": [13, 10.071, 1.44], "rotation": {"origin": [8, 8, 0.75], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#clay_pipe"}, "south": {"texture": "#clay_pipe"}, "east": {"texture": "#clay_pipe"}, "west": {"texture": "#clay_pipe"}}},
+    {"from": [6.447, 4.25, 1.5], "to": [9.553, 11.75, 3.5], "faces": {"south": {"texture": "#clay_pipe"}, "up": {"texture": "#clay_pipe"}, "down": {"texture": "#clay_pipe"}}},
+    {"from": [4.25, 6.447, 1.52], "to": [11.75, 9.553, 3.48], "faces": {"south": {"texture": "#clay_pipe"}, "east": {"texture": "#clay_pipe"}, "west": {"texture": "#clay_pipe"}}},
+    {"from": [6.447, 4.25, 1.54], "to": [9.553, 11.75, 3.46], "rotation": {"origin": [8, 8, 2.5], "axis": "z", "angle": 45}, "faces": {"south": {"texture": "#clay_pipe"}, "up": {"texture": "#clay_pipe"}, "down": {"texture": "#clay_pipe"}}},
+    {"from": [4.25, 6.447, 1.56], "to": [11.75, 9.553, 3.44], "rotation": {"origin": [8, 8, 2.5], "axis": "z", "angle": 45}, "faces": {"south": {"texture": "#clay_pipe"}, "east": {"texture": "#clay_pipe"}, "west": {"texture": "#clay_pipe"}}},
+    {"from": [6.592, 4.6, 3.5], "to": [9.408, 11.4, 5], "faces": {"south": {"texture": "#thermo_plug", "uv": [4.686, 0, 11.314, 16]}, "up": {"texture": "#trim", "uv": [12, 0, 14.817, 1.5]}, "down": {"texture": "#trim", "uv": [12, 0, 14.817, 1.5]}}},
+    {"from": [4.6, 6.592, 3.52], "to": [11.4, 9.408, 4.98], "faces": {"south": {"texture": "#thermo_plug", "uv": [0, 4.686, 16, 11.314]}, "east": {"texture": "#trim", "uv": [12, 0, 13.46, 2.817]}, "west": {"texture": "#trim", "uv": [12, 0, 13.46, 2.817]}}},
+    {"from": [6.592, 4.6, 3.54], "to": [9.408, 11.4, 4.96], "rotation": {"origin": [8, 8, 4.25], "axis": "z", "angle": 45}, "faces": {"south": {"texture": "#thermo_plug", "uv": [4.686, 0, 11.314, 16]}, "up": {"texture": "#trim", "uv": [12, 0, 14.817, 1.42]}, "down": {"texture": "#trim", "uv": [12, 0, 14.817, 1.42]}}},
+    {"from": [4.6, 6.592, 3.56], "to": [11.4, 9.408, 4.94], "rotation": {"origin": [8, 8, 4.25], "axis": "z", "angle": 45}, "faces": {"south": {"texture": "#thermo_plug", "uv": [0, 4.686, 16, 11.314]}, "east": {"texture": "#trim", "uv": [12, 0, 13.38, 2.817]}, "west": {"texture": "#trim", "uv": [12, 0, 13.38, 2.817]}}},
+    {"from": [7.25, 11, 3.75], "to": [8.75, 12.25, 4.75], "faces": {"north": {"texture": "#trim", "uv": [12, 0, 13.5, 1.25]}, "south": {"texture": "#trim", "uv": [12, 0, 13.5, 1.25]}, "east": {"texture": "#trim", "uv": [12, 0, 13, 1.25]}, "west": {"texture": "#trim", "uv": [12, 0, 13, 1.25]}, "up": {"texture": "#trim", "uv": [12, 0, 13.5, 1]}, "down": {"texture": "#trim", "uv": [12, 0, 13.5, 1]}}},
+    {"from": [7.5, 3.5, 1.5], "to": [8.5, 4.75, 4.5], "faces": {"north": {"texture": "#trim", "uv": [0, 4, 1, 5.25]}, "south": {"texture": "#trim", "uv": [0, 4, 1, 5.25]}, "east": {"texture": "#trim", "uv": [0, 4, 3, 5.25]}, "west": {"texture": "#trim", "uv": [0, 4, 3, 5.25]}, "up": {"texture": "#trim", "uv": [0, 4, 1, 7]}, "down": {"texture": "#trim", "uv": [0, 4, 1, 7]}}}
+  ]
 }

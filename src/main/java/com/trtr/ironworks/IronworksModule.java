@@ -212,9 +212,11 @@ public final class IronworksModule {
     public static final DeferredBlock<MachineBlock> ROLLING_MILL = block("rolling_mill",
             () -> new FacingMachineBlock(iron(), Outlines.ROLLING_MILL, true, RollingMillBlockEntity::new));
     /** 带式输送机（docs/018 负载表）：每 16 格 100 W、每秒 1 件。 */
+    /** 皮带面是一整块、离地半格（走得上去），下面是两副支腿。 */
+    private static final net.minecraft.world.phys.shapes.VoxelShape CONVEYOR_SHAPE = net.minecraft.world.phys.shapes.Shapes.or(
+            Block.box(0, 4, 0, 16, 8, 16), Block.box(0, 0, 3, 16, 4, 5), Block.box(0, 0, 11, 16, 4, 13));
     public static final DeferredBlock<MachineBlock> CONVEYOR_BELT = block("conveyor_belt",
-            () -> new MachineBlock(iron(), net.minecraft.world.level.block.Block.box(0, 0, 0, 16, 8, 16),
-                    ConveyorBlockEntity::new));
+            () -> new MachineBlock(iron(), CONVEYOR_SHAPE, ConveyorBlockEntity::new));
 
     // ---- steam
     public static final DeferredItem<Item> SAFETY_VALVE = item("safety_valve");

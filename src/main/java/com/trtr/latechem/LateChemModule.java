@@ -73,10 +73,15 @@ public final class LateChemModule {
             TRTRBlockEntities.TYPES.register("deacon_reactor", () -> BlockEntityType.Builder
                     .of(DeaconReactorBlockEntity::new, DEACON_REACTOR.get()).build(null));
 
+    /** 底座、冷箱、前后气管法兰、两侧联轴节、四角的翅片盘管、顶上的节流阀。 */
+    private static final net.minecraft.world.phys.shapes.VoxelShape LIQUEFIER_SHAPE = Shapes.or(
+            Block.box(1, 0, 1, 15, 1.5, 15), Block.box(3.5, 1.5, 3.5, 12.5, 13, 12.5), Block.box(4, 4, 0, 12, 12, 16), Block.box(0, 4.5, 4.5, 16, 11.5, 11.5),
+            Block.box(0.6, 1.5, 0.6, 3.4, 14.7, 3.4), Block.box(12.6, 1.5, 0.6, 15.4, 14.7, 3.4), Block.box(0.6, 1.5, 12.6, 3.4, 14.7, 15.4),
+            Block.box(12.6, 1.5, 12.6, 15.4, 14.7, 15.4), Block.box(5.75, 13, 5.75, 10.25, 16, 10.25), Block.box(6.75, 12.4, 2.6, 9.25, 14.9, 3.4));
     /** 液态空气分馏机：机械负载 15 kW，氧从正面、氮从背面沿气路走。 */
     public static final DeferredBlock<com.trtr.power.MachineBlock> AIR_LIQUEFIER = block("air_liquefier",
             () -> new com.trtr.power.MachineBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
-                    .strength(2.5F).sound(SoundType.METAL), Shapes.block(), AirLiquefierBlockEntity::new));
+                    .strength(2.5F).sound(SoundType.METAL).noOcclusion(), LIQUEFIER_SHAPE, AirLiquefierBlockEntity::new));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AirLiquefierBlockEntity>> AIR_LIQUEFIER_ENTITY =
             TRTRBlockEntities.TYPES.register("air_liquefier", () -> BlockEntityType.Builder
                     .of(AirLiquefierBlockEntity::new, AIR_LIQUEFIER.get()).build(null));

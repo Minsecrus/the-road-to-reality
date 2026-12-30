@@ -335,7 +335,7 @@ for fill in range(5):
     wedges = [cuboid([left + 0.25 + 1.75 * i, 5 + (4 - down) * (1 - 0.4 * i), 7 - 2 * (i % 2)], [left + 1.5 + 1.75 * i, 15.5 - down * (1 - 0.3 * i), 9 + 2 * (i % 2)], 'part',
                      uv={'side': [8, 0, 12, 8], 'end': [12, 0, 16, 4]}) for i in range(2 if fill else 1)]
     oil = [cuboid([6, 0.5, 0.5], [10, 1.6, 2.5], {'up': 'part'}, uv={'all': [8, 8, 12, 10]}),
-           cuboid([7.5, 1.5, 2], [8.5, 3.6, 2.4], 'part', uv={'all': [8, 8, 9, 10]})] if fill == 4 else BOWL_FLOOR
+           cuboid([7.5, 1.5, 2], [8.5, 3.5, 2.4], 'part', uv={'all': [8, 8, 9, 10]})] if fill == 4 else BOWL_FLOOR
     block_model('oil_press' + (f'_{fill}' if fill else ''), PRESS + bags + wedges + oil,
                 {'log': 'oil_press_log', 'cut': 'oil_press_end', 'part': 'oil_press_parts', 'bowl': 'oil_press_parts'}, particle='oil_press_log')
 for name in ['hand_loom', 'oil_press']:
@@ -351,8 +351,8 @@ for box in LAMP[-5:-1]:
     for face in box['faces'].values():
         face['uv'] = [0, 0, 7, 1.5]
 OIL = cuboid([5.5, 2, 5.5], [10.5, 2.75, 10.5], {'up': 'lamp'}, uv={'all': [0, 8, 6, 14]})
-block_model('oil_lamp', LAMP + [cuboid([7.5, 2.75, 3.5], [8.5, 3.5, 6.5], 'lamp', uv={'all': [6, 8, 8, 10]})], {'lamp': 'oil_lamp'})
-block_model('oil_lamp_lit', LAMP + [OIL, cuboid([7.5, 2.75, 3.5], [8.5, 3.5, 6.5], 'lamp', uv={'all': [6, 10, 8, 12]}),
+block_model('oil_lamp', LAMP + [cuboid([7.5, 2.75, 3.5], [8.5, 3.6, 6.5], 'lamp', uv={'all': [6, 8, 8, 10]})], {'lamp': 'oil_lamp'})
+block_model('oil_lamp_lit', LAMP + [OIL, cuboid([7.5, 2.75, 3.5], [8.5, 3.6, 6.5], 'lamp', uv={'all': [6, 10, 8, 12]}),
                                     *flame(8, 3.8, 3.2, 7.7, 'flame', width=4, u=(5, 11), v=(5, 15))], {'lamp': 'oil_lamp', 'flame': 'lamp_flame'}, render_type=CUTOUT)
 variants('oil_lamp', {'lit=false': ('oil_lamp', {}), 'lit=true': ('oil_lamp_lit', {})})
 block_model('tallow_candle', [

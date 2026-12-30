@@ -46,12 +46,39 @@ shaped('deacon_reactor', ['RRR', 'RGR', 'RIR'], {'R': 'refractory_brick', 'G': '
 unlock('deacon_reactor', 'gas_pipe')
 
 # ---- Air liquefier: compression and throttling; oxygen out the front, nitrogen out the back (docs/014 M4e)
-for suffix, side in (('', 'air_liquefier_side'), ('_running', 'air_liquefier_side_running')):
-    write(f'assets/trtr/models/block/air_liquefier{suffix}.json', {'parent': 'minecraft:block/orientable', 'textures': {
-        'front': 'trtr:block/air_liquefier_front', 'side': f'trtr:block/{side}', 'top': 'trtr:block/air_liquefier_top'}})
-write('assets/trtr/blockstates/air_liquefier.json', {'variants': {
-    f'facing={d},running={r}': ({'model': f'trtr:block/air_liquefier{"_running" if r == "true" else ""}', **({'y': y} if y else {})})
-    for d, y in (('north', 0), ('east', 90), ('south', 180), ('west', 270)) for r in ('false', 'true')}})
+# The cold box on its skid: a gas flange in front and behind, shaft couplings on both sides, finned coils at the corners
+# feeding the expansion valve on top; the gauge marks the front, where the oxygen leaves. The outline is LateChemModule.LIQUEFIER_SHAPE.
+
+def air_liquefier(running):
+    shell, fin, pipe = ('air_liquefier_side_running', 'air_liquefier_rime', 'air_liquefier_rime') if running else ('air_liquefier_side', 'fire/steel', 'fire/copper')
+    outlet = 'air_liquefier_front' + '_running' * running
+    model = Model('air_liquefier_side', render='cutout' if running else None)
+    model.box(1, 0, 1, 15, 1.5, 15, 'fire/cast_iron').box(3.5, 1.5, 3.5, 12.5, 13, 12.5, shell, u='air_liquefier_top')
+    for lo, neck in ((0, (1, 3.5)), (15, (12.5, 15))):
+        model.cyl('z', 8, 8, 2.25, *neck, 'fire/steel', ends='').cyl('z', 8, 8, 4, lo, lo + 1, 'fire/steel', cap=outlet, fit=True)
+        model.cyl('x', 8, 8, 1.75, *neck, 'fire/steel_bright', ends='')
+        model.cyl('x', 8, 8, 3.5, lo, lo + 1, 'fire/cast_iron', cap='look/spin/fire/steel_disc' if running else 'fire/steel_disc', fit=True)
+    for x in (2, 14):
+        for z in (2, 14):
+            model.box(x - 0.6, 1.5, z - 0.6, x + 0.6, 13.5, z + 0.6, pipe)
+            for y in (2.5, 4.5, 6.5, 8.5, 10.5, 12):
+                model.box(x - 1.4, y, z - 1.4, x + 1.4, y + 0.5, z + 1.4, fin)
+        model.box(x - 0.6, 13.5, 1.4, x + 0.6, 14.7, 14.6, pipe)
+    model.box(2.6, 13.6, 7.5, 13.4, 14.6, 8.5, pipe)
+    model.cyl('y', 8, 8, 2.25, 13, 15, 'fire/steel', ends='b').box(7.5, 15, 7.5, 8.5, 15.5, 8.5, 'trim:brass').cyl('y', 8, 8, 1.75, 15.5, 16, 'trim:brass')
+    model.box(6.75, 12.4, 2.6, 9.25, 14.9, 3.4, 'trim:brass', n='fit:gauge').box(7.5, 12.4, 3.4, 8.5, 13.4, 5.9, 'trim:brass')
+    if running:  # icicles under the outlets and the coils
+        frost = 'ice_box_frost'
+        for z in (0.5, 15.5):
+            model.box(5, 1.5, z, 11, 4.3, z, frost, only='ns', n=(frost, [5, 0, 11, 3]), s=(frost, [4, 0, 10, 3]))
+        for x in (0.55, 15.45):
+            model.box(x, 9, 0.6, x, 12, 15.4, frost, only='ew', e=(frost, [0, 0, 15, 3]), w=(frost, [1, 0, 16, 3]))
+    return model
+
+
+for running in (False, True):
+    air_liquefier(running).write('air_liquefier' + '_running' * running)
+facing_states('air_liquefier', {'running=false': 'air_liquefier', 'running=true': 'air_liquefier_running'})
 block_item_model('air_liquefier')
 tag('block', 'mineable/pickaxe', ['trtr:air_liquefier'], 'minecraft')
 drops_self('air_liquefier')

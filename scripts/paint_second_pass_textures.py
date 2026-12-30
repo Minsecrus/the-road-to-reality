@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paint the textures of content added after the model upgrade: scripts/texture_requests/second_pass.md and later gap lists.
+"""Paint the textures of content added after the model upgrade: scripts/texture_requests/second_pass.md and later gap lists (gaps_industry.md, latechem.md).
 
 Run:  python scripts/paint_second_pass_textures.py        (before paint_looks_textures.py)
 Writes 16x16 RGBA PNGs under src/main/resources/assets/trtr/textures/ and a preview sheet at
@@ -13,6 +13,7 @@ from paint_forge_group_textures import item, pieces
 from paint_ironworks_textures import FITTING, PLATE, bolts, buff_wall, hoop, shadow
 from paint_lime_group_textures import dots, mix, rect
 from paint_m2_textures import art, atlas, pal
+from paint_power_group_textures import per_pixel
 from paint_textures import BLOCK, ITEM, K, PREVIEW, save
 from paint_upgrade_fire_textures import CASTING, ground
 
@@ -124,10 +125,177 @@ def setting_top() -> Image.Image:
     return img
 
 
+# ---- blocks: conveyor and automation (scripts/generate_m4x_gaps_data.py)
+
+BELT = pal(a=(128, 118, 106), b=(84, 77, 72), c=(68, 62, 59), d=(55, 50, 49), e=(42, 38, 39))
+VARNISH = pal(a=(178, 104, 58), b=(146, 78, 42), c=(116, 58, 33), d=(82, 40, 26), e=(52, 26, 20))
+JAPAN = pal(a=(98, 100, 112), b=(62, 63, 74), c=(46, 46, 55), d=(34, 33, 41), e=(22, 21, 27))
+RIME = pal(a=(255, 255, 255), b=(234, 245, 252), c=(206, 228, 242), d=(168, 200, 224), e=(126, 162, 194))
+INK, RED, ENAMEL = (40, 34, 38, 255), (206, 40, 30, 255), ((255, 251, 238, 255), (240, 234, 216, 255), (212, 204, 184, 255))
+
+
+def belt_top(running: bool) -> Image.Image:
+    """Canvas laid in arrow heads four rows apart, so that belts tile; running, every column is one long streak."""
+    def tone(x: int, y: int):
+        if x in (4, 11):
+            return BELT['a'] if running or (y * 5 + x) % 7 else BELT['b']
+        if x in (3, 5, 10, 12) and (running or (y * 3 + x) % 4 == 0):
+            return BELT['b']
+        if running:
+            return BELT['ccdcddcdcddcdccc'[x]]
+        return BELT['bcdd'[(y - int(abs(x - 7.5))) % 4]]
+    return per_pixel(tone)
+
+
+def belt_side() -> Image.Image:
+    img = ground(PLATE, '3', '3324', 'conveyor rail', 0.3, 4)
+    rect(img, 0, 0, 15, 0, BELT['b'])
+    rect(img, 0, 1, 15, 1, BELT['e'])
+    rect(img, 0, 4, 15, 4, PLATE['1'])
+    rect(img, 0, 5, 15, 5, PLATE['4'])
+    dots(img, PLATE['6'], (4, 5), (12, 5))
+    for x0, art_rows in ((0, ('1223', '2064', '2604', '3445')), (4, ('1223', '2334', '2334', '3445'))):
+        for y, row in enumerate(art_rows):
+            for x, key in enumerate(row):
+                img.putpixel((x0 + x, 8 + y), PLATE[key])
+    return img
+
+
+def dial(hot: bool) -> Image.Image:
+    """Brass rim, enamel face, a red mark high on the right; the pointer lies left of it, or beyond it."""
+    img = disc_picture(((5.4, ENAMEL), (6.4, (BRASS_RIM[2], BRASS_RIM[3], BRASS_RIM[2])), (99, BRASS_RIM[:3])))
+    dots(img, INK, (3, 8), (4, 5), (7, 3), (12, 8), (4, 10), (11, 10))
+    dots(img, RED, (10, 4), (11, 5), (11, 4))
+    for x, y in ((8, 7), (9, 7), (10, 7), (11, 8)) if hot else ((7, 7), (6, 6), (5, 6), (7, 6)):
+        img.putpixel((x, y), INK)
+    dots(img, INK, (7, 8), (8, 8), (8, 7), (7, 7))
+    return img
+
+
+BRASS_RIM = ((255, 244, 170, 255), (232, 204, 92, 255), (178, 142, 48, 255), (110, 82, 28, 255))
+
+
+def scale_board() -> Image.Image:
+    wood = pal(a=(226, 202, 156), b=(208, 182, 134), c=(184, 156, 110), d=(140, 112, 74))
+    img = ground(wood, 'b', 'abc', 'scale', 0.4, 5)
+    for y in range(3, 13):  # notches: long every third, short between
+        rect(img, 5, y, 7 if y % 3 == 0 else 5, y, INK if y % 3 == 0 else wood['d'])
+    rect(img, 10, 3, 10, 12, wood['d'])
+    dots(img, RED, (9, 4), (9, 5))
+    return img
+
+
+def varnished() -> Image.Image:
+    img = ground(VARNISH, 'c', 'bccd', 'varnish', 0.5, 7)
+    rect(img, 0, 0, 15, 0, VARNISH['a'])
+    rect(img, 0, 1, 15, 1, VARNISH['b'])
+    rect(img, 0, 15, 15, 15, VARNISH['e'])
+    rect(img, 0, 14, 15, 14, VARNISH['d'])
+    dots(img, BRASS_RIM[1], (3, 4), (12, 4), (3, 11), (12, 11))
+    dots(img, VARNISH['e'], (4, 5), (13, 5), (4, 12), (13, 12))
+    return img
+
+
+def winding(tones: tuple, across: bool) -> Image.Image:
+    """Close turns of wire: light, plain, shade; across: a turn is a column."""
+    return per_pixel(lambda x, y: tones[(x if across else y) % 3] if ((y if across else x) * 5 + (x if across else y) // 3 * 3) % 11 else tones[1])
+
+
+def japanned() -> Image.Image:
+    img = ground(JAPAN, 'c', 'bccd', 'contactor', 0.3, 5)
+    rect(img, 0, 0, 15, 0, JAPAN['b'])
+    rect(img, 0, 0, 0, 15, JAPAN['b'])
+    rect(img, 0, 15, 15, 15, JAPAN['e'])
+    rect(img, 15, 1, 15, 15, JAPAN['d'])
+    bolts(img, JAPAN['a'], JAPAN['e'], (2, 2), (13, 2), (2, 12), (13, 12))
+    dots(img, JAPAN['a'], (5, 0), (6, 0), (0, 7), (11, 0))
+    return img
+
+
+def hopper_side() -> Image.Image:
+    img = ground(PLATE, '3', '3324', 'feeder', 0.35, 4)
+    for y in (2, 10):
+        rect(img, 0, y, 15, y, PLATE['1'])
+        rect(img, 0, y + 1, 15, y + 1, PLATE['5'])
+        bolts(img, PLATE['0'], PLATE['5'], *((x, y + 3) for x in (3, 8, 13)))
+    return img
+
+
+def hopper_top() -> Image.Image:
+    img = ground(PLATE, '2', '2213', 'feeder lid', 0.35, 4)
+    rect(img, 2, 1, 13, 1, PLATE['0'])
+    rect(img, 2, 1, 2, 12, PLATE['1'])
+    rect(img, 13, 2, 13, 12, PLATE['4'])
+    rect(img, 2, 12, 13, 12, PLATE['5'])
+    rect(img, 4, 3, 11, 10, PLATE['5'])
+    rect(img, 5, 4, 10, 9, (18, 16, 20, 255))
+    bolts(img, PLATE['0'], PLATE['5'], (3, 2), (12, 2), (3, 10), (12, 10))
+    return img
+
+
+# ---- blocks: the air liquefier (scripts/generate_m4e_latechem_data.py)
+
+def rime() -> Image.Image:
+    return ground(RIME, 'b', 'aacd', 'rime', 0.55, 3)
+
+
+def outlet(running: bool) -> Image.Image:
+    """The flange of the Deacon reactor with frost on it: a ring round the bore, or nearly all of it."""
+    img, white = flange(), rime()
+    for y in range(16):
+        for x in range(16):
+            radius = ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5
+            ragged = (x * 7 + y * 11) % 5 * 0.3
+            if radius > 3.4 and (running or radius < 4.3 + ragged):
+                img.putpixel((x, y), mix(img.getpixel((x, y)), white.getpixel((x, y)), 0.82 if running else 0.7))
+    if running:
+        bolts(img, PLATE['2'], PLATE['5'], (3, 3), (12, 3), (3, 11), (12, 11))
+    return img
+
+
+def cold_box(running: bool) -> Image.Image:
+    img = ground(PLATE, '2', '2213', 'cold box', 0.35, 5)
+    for y in (4, 11):
+        rect(img, 0, y, 15, y, PLATE['0'])
+        rect(img, 0, y + 1, 15, y + 1, PLATE['4'])
+        bolts(img, PLATE['0'], PLATE['5'], *((x, y - 2) for x in (4, 7, 11)))
+    white = rime()
+    for x in range(16):
+        reach = (3, 5, 2, 4, 6, 3, 2, 5, 7, 3, 4, 2, 6, 4, 3, 5)[x]
+        for y in range(16):
+            below = (y - 5) % 7  # rows under a joint
+            if running and (below < reach or (x * 3 + y) % 5 < 2):
+                img.putpixel((x, y), mix(img.getpixel((x, y)), white.getpixel((x, y)), 0.85 if below < reach - 1 else 0.6))
+            elif not running and below < reach // 3:
+                img.putpixel((x, y), mix(img.getpixel((x, y)), RIME['b'], 0.55))
+    return img
+
+
+def cold_box_top() -> Image.Image:
+    img = ground(PLATE, '2', '2213', 'cold box top', 0.35, 5)
+    rect(img, 3, 3, 12, 3, PLATE['0'])
+    rect(img, 3, 3, 3, 12, PLATE['1'])
+    rect(img, 12, 4, 12, 12, PLATE['4'])
+    rect(img, 3, 12, 12, 12, PLATE['5'])
+    for y in range(16):
+        for x in range(16):
+            if 2.4 < ((x - 7.5) ** 2 + (y - 7.5) ** 2) ** 0.5 < 3.6:
+                img.putpixel((x, y), PLATE['5'])
+    bolts(img, PLATE['0'], PLATE['6'], (4, 4), (11, 4), (4, 10), (11, 10))
+    return img
+
+
 def blocks() -> dict[str, Image.Image]:
     return {'deacon_reactor_front': setting(True), 'deacon_reactor_side': setting(False), 'deacon_reactor_top': setting_top(),
             'deacon_retort': retort(False), 'deacon_retort_hot': retort(True), 'deacon_flange': flange(),
-            'deacon_door': door(False), 'deacon_door_charged': door(True)}
+            'deacon_door': door(False), 'deacon_door_charged': door(True),
+            'conveyor_belt_side': belt_side(), 'conveyor_belt_top': belt_top(False), 'conveyor_belt_top_running': belt_top(True),
+            'thermo_plug': dial(False), 'thermo_plug_hot': dial(True), 'stock_rod': scale_board(),
+            'current_relay': varnished(), 'relay_coil': winding(BRASS_RIM[:3], False),
+            'contactor': japanned(), 'contactor_coil': winding(((214, 122, 74, 255), (168, 78, 46, 255), (96, 40, 30, 255)), True),
+            'feeder_side': hopper_side(), 'feeder_top': hopper_top(),
+            'air_liquefier_front': outlet(False), 'air_liquefier_front_running': outlet(True), 'air_liquefier_side': cold_box(False),
+            'air_liquefier_side_running': cold_box(True), 'air_liquefier_top': cold_box_top(), 'air_liquefier_rime': rime()}
 
 
 def main() -> None:

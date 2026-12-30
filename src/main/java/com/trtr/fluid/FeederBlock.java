@@ -36,6 +36,11 @@ public class FeederBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty TRIGGERED = BlockStateProperties.TRIGGERED;
 
+    /** 朝北（料槽口）的外形：底座、料槽、料斗、背后的推杆和拨杆。 */
+    private static final com.trtr.block.FacingShapes SHAPES = com.trtr.block.FacingShapes.of(net.minecraft.world.phys.shapes.Shapes.or(
+            box(1, 0, 1, 15, 1.5, 15), box(4, 1.5, 0, 12, 6, 12), box(4, 6, 3, 12, 8, 11), box(3, 8, 2, 13, 10, 12),
+            box(2, 10, 1, 14, 13, 13), box(6.5, 2.75, 12, 9.75, 11, 16)));
+
     public FeederBlock(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(TRIGGERED, false));
@@ -49,6 +54,12 @@ public class FeederBlock extends Block implements EntityBlock {
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
+    }
+
+    @Override
+    protected net.minecraft.world.phys.shapes.VoxelShape getShape(BlockState state, net.minecraft.world.level.BlockGetter level, BlockPos pos,
+            net.minecraft.world.phys.shapes.CollisionContext context) {
+        return SHAPES.get(state.getValue(FACING));
     }
 
     @Override
