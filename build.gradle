@@ -70,6 +70,7 @@ neoForge {
         }
         // Headless build / update of the exhibition save (docs/035): ./gradlew buildShowcaseWorld
         //   -PshowcaseFresh=true (start a new world; the old one is moved aside, never deleted)
+        //   -PshowcaseRebuild=true (rebuild every hall plot in place, e.g. after the rigs changed; the rest of the world stays)
         //   -PshowcaseSoakMinutes=N (afterwards keep every plot loaded for N game minutes and report rigs that changed)
         showcaseWorld {
             server()
@@ -77,6 +78,7 @@ neoForge {
             programArgument '--nogui'
             jvmArgument '-Xmx3G'
             systemProperty 'trtr.showcase.headless', 'true'
+            systemProperty 'trtr.showcase.rebuild', (project.findProperty('showcaseRebuild') ?: 'false').toString()
             systemProperty 'trtr.showcase.soakMinutes', (project.findProperty('showcaseSoakMinutes') ?: '0').toString()
         }
     }

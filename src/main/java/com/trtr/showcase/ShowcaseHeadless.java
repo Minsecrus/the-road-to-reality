@@ -36,6 +36,8 @@ import org.slf4j.Logger;
 public final class ShowcaseHeadless {
     private static final boolean ACTIVE = Boolean.getBoolean("trtr.showcase.headless");
     private static final int SOAK_MINUTES = Integer.getInteger("trtr.showcase.soakMinutes", 0);
+    /** Rebuild every hall at the remembered origin, not only those whose registered content changed. */
+    private static final boolean REBUILD = Boolean.getBoolean("trtr.showcase.rebuild");
     private static final String LEVEL_NAME = "TRTR Showcase";
     private static final Logger LOGGER = LogUtils.getLogger();
     private static volatile int exitCode = -1;
@@ -66,7 +68,7 @@ public final class ShowcaseHeadless {
             allowCommands(server);
         }
         LOGGER.info("TRTR showcase: {} the exhibition at {}", fresh ? "building" : "updating", origin.toShortString());
-        Showcase.start(level, origin, fresh ? Showcase.Mode.BUILD : Showcase.Mode.UPDATE, null, SOAK_MINUTES > 0, report -> {
+        Showcase.start(level, origin, fresh || REBUILD ? Showcase.Mode.BUILD : Showcase.Mode.UPDATE, null, SOAK_MINUTES > 0, report -> {
             built = report;
             soakUntil = level.getGameTime() + SOAK_MINUTES * 1200L;
             if (SOAK_MINUTES > 0) server.tickRateManager().requestGameToSprint(SOAK_MINUTES * 1200);

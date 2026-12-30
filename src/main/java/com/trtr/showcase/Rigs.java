@@ -9,6 +9,10 @@ import java.util.Map;
 public final class Rigs {
     private static final Map<Hall, List<Rig.Spec>> RIGS = new EnumMap<>(Hall.class);
 
+    static {
+        EarlyRigs.register();
+    }
+
     static void add(Hall hall, String name, int width, int deep, Rig.Recipe recipe) {
         RIGS.computeIfAbsent(hall, key -> new ArrayList<>()).add(new Rig.Spec(name, width, deep, false, recipe));
     }

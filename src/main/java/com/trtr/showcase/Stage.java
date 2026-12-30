@@ -125,6 +125,7 @@ public class Stage {
         nbt.putString("text", Component.Serializer.toJson(text, level.registryAccess()));
         nbt.putString("billboard", "vertical");
         nbt.putInt("line_width", 220);
+        nbt.putString("alignment", "center");
         nbt.putInt("background", background);
         nbt.putFloat("view_range", scale >= 1 ? 1.5F : 0.45F);
         nbt.put("transformation", transformation(scale, 0, 0, 0));
@@ -139,6 +140,18 @@ public class Stage {
         nbt.put("transformation", transformation(scale, -scale / 2, 0, -scale / 2));
         nbt.putFloat("view_range", 0.8F);
         spawn(nbt, pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+    }
+
+    /** An item standing in the air at reduced size (the steps of a process laid out in a row). */
+    public void item(double x, double y, double z, ItemStack stack, float scale) {
+        CompoundTag nbt = new CompoundTag();
+        nbt.putString("id", "minecraft:item_display");
+        nbt.put("item", stack.save(level.registryAccess()));
+        nbt.putString("item_display", "fixed");
+        nbt.putString("billboard", "vertical");
+        nbt.put("transformation", transformation(scale, 0, 0, 0));
+        nbt.putFloat("view_range", 0.8F);
+        spawn(nbt, x, y, z);
     }
 
     /** A fixed item frame in the air block {@code pos}, hanging on the block behind it. */
