@@ -64,6 +64,7 @@ final class NewRigs {
             rig.use(1, 0, 1, new ItemStack(Items.CLAY_BALL, 8), NORTH);
             rig.use(4, 1, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
+            rig.hopper(0, 0, 1, "east", rig.charcoal());
             rig.set(2, 0, 1, "thermo_plug[facing=west,step=2]");
             rig.set(3, 0, 1, "minecraft:redstone_lamp");
             rig.set(6, 0, 1, "kiln_hearth");
@@ -320,6 +321,9 @@ final class NewRigs {
             }
             rig.use(3, 1, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
+            // The lime is drawn at the bottom into a hopper under the hearth and a chest beside it.
+            rig.hopper(1, -1, 1, "west");
+            rig.set(0, -1, 1, "minecraft:chest");
             // Three walls and the same three whitewashed.
             rig.set(4, 0, 1, "minecraft:bricks");
             rig.set(5, 0, 1, "minecraft:stone");

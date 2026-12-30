@@ -439,6 +439,9 @@ final class MidRigs {
             rig.use(1, 0, 1, rig.stack("boiler_feed_pump"), UP);
             for (int i = 0; i < 10; i++) rig.use(1, 0, 1, new ItemStack(Items.COAL), UP);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), UP);
+            // Coal from a hopper on top keeps the firebox stocked; the feed pump keeps the water up.
+            rig.hopper(1, 1, 1, "down", new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64),
+                    new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64));
             rig.use(4, 0, 1, rig.stack("mill_roll", 2), UP);
             rig.use(4, 0, 1, rig.stack("mill_roll", 1), UP);
             // Something for the engine to turn without a hand at it: a millstone geared to the same line.

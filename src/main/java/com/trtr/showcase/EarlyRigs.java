@@ -99,6 +99,8 @@ final class EarlyRigs {
             rig.use(1, 0, 1, rig.stack("raw_ingot_mold"), NORTH);
             rig.use(2, 1, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
+            // A hopper of charcoal on the kiln's east side keeps it burning; the fired ware stays inside until taken.
+            rig.hopper(2, 0, 1, "west", rig.charcoal());
             rig.chain(3, 1, "minecraft:clay_ball", "tempered_clay", "raw_crucible", "crucible", "mold_blank");
             rig.chain(3, 2, "raw_ingot_mold", "ingot_mold", "raw_pickaxe_mold", "pickaxe_mold", "minecraft:brick");
             rig.supply("tempered_clay", 32);
@@ -117,6 +119,8 @@ final class EarlyRigs {
             rig.use(1, 0, 1, ItemStack.EMPTY, UP);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), EAST);
             rig.check(rig.state(1, 0, 1).getValue(com.trtr.block.CrucibleFurnaceBlock.LIT), "the crucible furnace did not light");
+            // Charcoal from a hopper on the west keeps the fire in; melting down takes the bellows, casting a hand.
+            rig.hopper(0, 0, 1, "east", rig.charcoal());
             rig.chain(3, 0, rig.stack("malachite_ore"), rig.stack("malachite_chunk"), rig.stack("crushed_ore"), concentrate(),
                     rig.stack("crude_copper"), new ItemStack(Items.COPPER_INGOT), rig.stack("copper_pickaxe_head"));
             rig.chain(3, 2, "slag", "copper_pickaxe", "copper_axe", "copper_knife", "copper_shovel", "copper_hoe");
@@ -138,6 +142,7 @@ final class EarlyRigs {
             rig.use(2, 1, 0, 1, "minecraft:charcoal", UP);
             rig.use(1, 0, 1, ItemStack.EMPTY, UP);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), EAST);
+            rig.hopper(0, 0, 1, "east", rig.charcoal());
             rig.chain(3, 0, "tin_concentrate", "tin_ingot", "minecraft:copper_ingot", "bronze_ingot", "tennantite_chunk");
             // Placer ground: a gravel bed under water, panned with the sieve.
             rig.stage.set(rig.p(6, -2, 2), Blocks.GRAVEL.defaultBlockState());
@@ -230,6 +235,12 @@ final class EarlyRigs {
             rig.use(1, 0, 1, new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 9), NORTH);
             rig.use(3, 1, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
+            // Limestone and charcoal by a hopper on the east: the kiln takes them into its column in layers (three stones to a
+            // piece of charcoal, which keeps the fire in), and the drawn lime goes down a hopper under the hearth into a chest.
+            rig.hopper(2, 0, 1, "west", rig.stack("limestone", 64), new ItemStack(Items.CHARCOAL, 64), rig.stack("limestone", 64),
+                    rig.stack("limestone", 64), new ItemStack(Items.CHARCOAL, 32));
+            rig.hopper(1, -1, 1, "west");
+            rig.set(0, -1, 1, "minecraft:chest");
             rig.set(4, 0, 1, "slaking_pit");
             for (int i = 0; i < 4; i++) rig.use(4, 0, 1, new ItemStack(Items.WATER_BUCKET), UP);
             rig.use(6, 4, 0, 1, "quicklime", UP);
@@ -251,8 +262,11 @@ final class EarlyRigs {
             for (int i = 0; i < 3; i++) rig.use(1, 0, 1, batch.copy(), NORTH);
             rig.use(6, 1, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
+            rig.hopper(0, 0, 1, "east", rig.charcoal());
             rig.set(4, 0, 1, "annealing_oven");
             rig.use(4, 4, 0, 1, "firewood", NORTH);
+            rig.use(4, 0, 1, new ItemStack(Items.TORCH), NORTH);
+            rig.hopper(5, 0, 1, "west", rig.charcoal());
             rig.chain(4, 3, rig.stack("minecraft:sand"), rig.stack("potash"), batch, rig.stack("blowpipe"), rig.stack("glass_cylinder"),
                     rig.stack("glass_flask"));
             rig.supply(batch.copyWithCount(16));
@@ -280,6 +294,7 @@ final class EarlyRigs {
             rig.set(1, 0, 2, "bellows[facing=north]");
             rig.use(3, 1, 0, 1, "minecraft:charcoal", UP);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), UP);
+            rig.hopper(0, 0, 1, "east", rig.charcoal());
             rig.use(1, 0, 1, rig.stack("wrought_iron_bar"), UP);
             rig.set(3, 0, 1, "stone_anvil");
             rig.use(3, 0, 1, rig.stack("wrought_iron_bar"), UP);
@@ -356,6 +371,7 @@ final class EarlyRigs {
             rig.use(2, 1, 0, 1, "crude_lead", UP);
             rig.use(4, 1, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
+            rig.hopper(0, 0, 1, "east", rig.charcoal());
             rig.chain(3, 1, "minecraft:bone", "bone_ash", "cupel", "crude_lead", "silver_button", "spent_cupel");
             rig.chain(3, 2, "liquation_cake", "silver_ingot");
             rig.supply("crude_lead", 8);
@@ -369,6 +385,7 @@ final class EarlyRigs {
             rig.use(2, 1, 0, 1, "minecraft:charcoal", UP);
             rig.use(4, 1, 0, 1, "minecraft:charcoal", NORTH);
             rig.use(1, 0, 1, new ItemStack(Items.TORCH), NORTH);
+            rig.hopper(0, 0, 1, "east", rig.charcoal());
             rig.chain(3, 1, chunk(OreType.SMITHSONITE), rig.stack("zinc_ingot"), rig.stack("cementation_crucible"), rig.stack("brass_ingot"));
             rig.chain(3, 2, chunk(OreType.CINNABAR), rig.stack("mercury_flask"));
             rig.supply(chunk(OreType.SMITHSONITE).copyWithCount(16));

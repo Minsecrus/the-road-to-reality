@@ -57,6 +57,8 @@ final class LateRigs {
             rig.use(3, 0, 2, new ItemStack(Items.WATER_BUCKET), UP);
             rig.use(3, 0, 2, rig.stack("saltpeter"), UP);
             rig.use(1, 0, 2, new ItemStack(Items.TORCH), UP);
+            // Sulfur and charcoal from a hopper on the west keep the burner going.
+            rig.hopper(0, 0, 2, "east", rig.stack("sulfur", 64), new ItemStack(Items.CHARCOAL, 32), rig.stack("sulfur", 64));
             rig.vessel(5, 0, 2, "lead_tank", null);
             rig.campfire(7, 0, 2);
             rig.vessel(7, 1, 2, "lead_evaporating_pan", null);

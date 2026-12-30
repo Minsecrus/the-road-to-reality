@@ -367,6 +367,24 @@ public final class Rig {
         supplies.addAll(Arrays.asList(stacks));
     }
 
+    /**
+     * A vanilla hopper at (x, y, z) pointing the given way ("down", "east", ...), its five slots filled in order with
+     * the given stacks: how a lit furnace is kept in fuel, or a line in feed, without anyone at it.
+     */
+    public void hopper(int x, int y, int z, String facing, ItemStack... stacks) {
+        set(x, y, z, "minecraft:hopper[facing=" + facing + "]");
+        if (stage.level.getBlockEntity(p(x, y, z)) instanceof net.minecraft.world.Container hopper) {
+            for (int slot = 0; slot < Math.min(stacks.length, hopper.getContainerSize()); slot++) hopper.setItem(slot, stacks[slot].copy());
+        }
+    }
+
+    /** Five stacks of charcoal: about two game hours of burning for one furnace. */
+    public ItemStack[] charcoal() {
+        ItemStack[] stacks = new ItemStack[5];
+        for (int slot = 0; slot < stacks.length; slot++) stacks[slot] = new ItemStack(net.minecraft.world.item.Items.CHARCOAL, 64);
+        return stacks;
+    }
+
     public void supply(ItemLike item, int count) {
         supplies.add(new ItemStack(item, count));
     }
