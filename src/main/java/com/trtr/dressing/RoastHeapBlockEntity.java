@@ -129,6 +129,7 @@ public class RoastHeapBlockEntity extends BlockEntity {
     public void stepSecond() {
         if (level == null || level.isClientSide() || !isLit()) return;
         Emissions.release(level, worldPosition, TRTRSubstances.SULFUR_DIOXIDE.id(), sulfurDioxide / Math.max(1, secondsTotal));
+        scorch();
         if (--secondsLeft > 0) {
             setChanged();
             return;
@@ -140,6 +141,46 @@ public class RoastHeapBlockEntity extends BlockEntity {
         level.setBlock(worldPosition, getBlockState().setValue(RoastHeapBlock.LIT, false), 3);
         level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.5F, 0.8F);
         setChanged();
+    }
+
+    /** 硫烟熏得到的半径；近处的土也熏酸了，草几乎长不回来。 */
+    public static final int SCORCH_RADIUS = 6;
+    private static final int BARREN_RADIUS = 3;
+    /** 整垛放不出这么多 SO2 的（没有硫的矿）不伤地。 */
+    private static final double SCORCH_MIN_MOL = 4;
+
+    /**
+     * 堆烧的垛方圆寸草不生（docs/019 焙烧）：每秒熏一格——花草庄稼枯死，树叶落尽，草皮成土，
+     * 三格以内成砂土。烧完一垛大约整圈都熏过一遍。随污染的游戏规则开关。
+     */
+    private void scorch() {
+        if (sulfurDioxide < SCORCH_MIN_MOL || !(level instanceof net.minecraft.server.level.ServerLevel server)
+                || !com.trtr.environment.Pollution.enabled(level)) return;
+        var random = level.getRandom();
+        int dx = random.nextInt(2 * SCORCH_RADIUS + 1) - SCORCH_RADIUS;
+        int dz = random.nextInt(2 * SCORCH_RADIUS + 1) - SCORCH_RADIUS;
+        int distance = dx * dx + dz * dz;
+        if (distance > SCORCH_RADIUS * SCORCH_RADIUS || !level.isLoaded(worldPosition.offset(dx, 0, dz))) return;
+        BlockPos.MutableBlockPos cursor = worldPosition.offset(dx, SCORCH_RADIUS, dz).mutable();
+        for (int step = 0; step <= SCORCH_RADIUS + 3; step++, cursor.move(0, -1, 0)) {
+            BlockState state = level.getBlockState(cursor);
+            if (state.isAir()) continue;
+            if (state.is(net.minecraft.tags.BlockTags.LEAVES)) {
+                server.destroyBlock(cursor, false);
+                return;
+            }
+            if (state.getBlock() instanceof net.minecraft.world.level.block.BushBlock) {
+                server.destroyBlock(cursor, false);
+                continue;
+            }
+            if (state.is(net.minecraft.world.level.block.Blocks.GRASS_BLOCK) || state.is(net.minecraft.world.level.block.Blocks.PODZOL)
+                    || state.is(net.minecraft.world.level.block.Blocks.DIRT)) {
+                var bare = distance <= BARREN_RADIUS * BARREN_RADIUS ? net.minecraft.world.level.block.Blocks.COARSE_DIRT
+                        : net.minecraft.world.level.block.Blocks.DIRT;
+                if (!state.is(bare)) server.setBlockAndUpdate(cursor, bare.defaultBlockState());
+            }
+            return;
+        }
     }
 
     public void use(Player player, ItemStack held) {

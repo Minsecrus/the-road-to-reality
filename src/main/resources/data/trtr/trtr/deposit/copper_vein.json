@@ -52,6 +52,10 @@
           "weight": 5
         },
         {
+          "block": "trtr:azurite_ore",
+          "weight": 1.5
+        },
+        {
           "block": "trtr:tennantite_ore"
         }
       ],

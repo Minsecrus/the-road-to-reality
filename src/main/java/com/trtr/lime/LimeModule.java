@@ -27,7 +27,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -46,7 +45,7 @@ public final class LimeModule {
     }
 
     private static BlockBehaviour.Properties furnace(MapColor color) {
-        return stone(color, 2.0F).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0);
+        return stone(color, 2.0F).noOcclusion().lightLevel(com.trtr.block.FireGlow::light);
     }
 
     /** 石灰岩（临时的矿石式生成，待 015 的岩性生成器替换；id 保持不变）。 */

@@ -133,6 +133,7 @@
 | goethite | FeO(OH) | 600 分解 | 4.3 | 褐铁矿、沼铁 |
 | gibbsite | Al(OH)3 | 500 分解 | 2.42 | 铝土矿主成分 |
 | kaolinite | Al2Si2O5(OH)4 | 820 分解 | 2.6 | 黏土 |
+| serpentine | Mg3Si2O5(OH)4 | 870 分解 | 2.55 | 蛇纹石；蛇纹岩的主成分，纤维状的是温石棉 |
 | metakaolin | Al2Si2O7 | — | 2.5 | 低温陶 |
 | mullite | Al6Si2O13 | 2110 | 3.1 | 耐火相 |
 | calcium_silicate | CaSiO3 | 1817 | 2.9 | 炉渣 |
@@ -254,7 +255,7 @@
 | id | 方程式 | 条件 | 发生地 |
 |---|---|---|---|
 | `malachite_decomposition` | `Cu2CO3(OH)2 -> 2CuO + CO2 + H2O` | ≥620 | 窑、坩埚 |
-| `azurite_decomposition` | `Cu3(CO3)2(OH)2 -> 3CuO + 2CO2 + H2O` | ≥620 | 同上 |
+| `azurite_decomposition` | `Cu3(CO3)2(OH)2 -> 3CuO + 2CO2 + H2O` | ≥620 | 同上；铜脉、斑岩铜矿氧化带的蓝铜矿（收尾轮实现） |
 | `chalcocite_roasting` | `Cu2S + 2O2 -> 2CuO + SO2` | 900～1400 | 焙烧 |
 | `chalcopyrite_roasting` | `4CuFeS2 + 13O2 -> 4CuO + 2Fe2O3 + 8SO2` | 900～1400 | 焙烧 |
 | `troilite_roasting` | `4FeS + 7O2 -> 2Fe2O3 + 4SO2` | ≥900 | 焙烧 |

@@ -31,8 +31,12 @@ chiselling('squared_stone', 'stone_blank')
 chiselling('cut_stone_slab', 'squared_stone', yields=2)
 chiselling('millstone_wheel', 'stone_blank', count=2)
 
+# A copper chisel, made from a cast knife head, squares soft stone before there is iron (rockbreak.StoneGrade).
+shapeless('copper_chisel', ['copper_knife_head', 'minecraft:bone'])
+unlock('copper_chisel', 'copper_knife_head')
+
 # ---- item models
-for name in ['plug_and_feathers', 'drill_steel']:
+for name in ['plug_and_feathers', 'drill_steel', 'copper_chisel']:
     item_model(name, parent='minecraft:item/handheld')
 for name in ['wooden_wedge', 'black_powder', 'fuse', 'stone_blank', 'squared_stone', 'cut_stone_slab', 'millstone_wheel']:
     item_model(name)
@@ -156,6 +160,7 @@ opt = lambda *names: [{'id': f'trtr:{name}', 'required': False} for name in name
 tag('block', 'roof/hard', opt('quartzite', 'gabbro'))
 tag('block', 'roof/layered', opt('slate', 'schist'))
 tag('block', 'roof/weak', opt('shale', 'lignite_seam', 'bituminous_coal_seam', 'anthracite_seam', 'rock_salt', 'gypsum_rock'))
+tag('block', 'roof/weak', opt('serpentinite'))   # sheared and slick on every joint
 tag('block', 'layered_rock', opt('slate', 'shale', 'limestone', 'schist'))
 tag('item', 'iron_wedges', ['trtr:plug_and_feathers'])
 tag('item', 'timber_preservatives', opt('coal_tar_pitch'))
@@ -178,6 +183,11 @@ lang({
     'item.trtr.fuse': ('引线', 'Fuse'),
     'item.trtr.creative_rock_drill': ('测试钎子', 'Test Rock Drill'),
     'item.trtr.stone_blank': ('石坯', 'Stone Blank'),
+    'item.trtr.copper_chisel': ('铜凿', 'Copper Chisel'),
+    'tooltip.trtr.copper_chisel': ('只修得动软石坯：砂岩、石灰岩、大理岩', 'Only works soft stone blanks: sandstone, limestone, marble'),
+    'tooltip.trtr.stone_blank.soft': ('软石：铜凿就能修', 'Soft stone: a copper chisel will do'),
+    'tooltip.trtr.stone_blank.medium': ('要铁凿来修', 'Needs an iron chisel'),
+    'tooltip.trtr.stone_blank.hard': ('硬石：熟铁凿啃不动，要钢凿', 'Hard stone: wrought iron will not cut it, use a steel chisel'),
     'item.trtr.squared_stone': ('方石', 'Squared Stone'),
     'item.trtr.cut_stone_slab': ('石板', 'Cut Stone Slab'),
     'item.trtr.millstone_wheel': ('磨石', 'Millstone Wheel'),

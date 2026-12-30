@@ -24,7 +24,12 @@ public enum RockType {
     MARBLE(RockClass.METAMORPHIC, "trtr:marble", 3.5),
     QUARTZITE(RockClass.METAMORPHIC, "trtr:quartzite", 7.0),
     LATERITE(RockClass.WEATHERED, "trtr:laterite", 1.5),
-    KAOLIN(RockClass.WEATHERED, "trtr:kaolin", 1.0);
+    KAOLIN(RockClass.WEATHERED, "trtr:kaolin", 1.0),
+    /**
+     * 蛇纹岩（docs/015）：蚀变的超基性岩，铬铁矿和砂铂的围岩，石棉的矿点。成岩上是变质岩，
+     * 在世界里以深成岩省的一种出现（块状，上下一种岩石），所以记在深成岩类。
+     */
+    SERPENTINITE(RockClass.PLUTONIC, "trtr:serpentinite", 4.0);
 
     public enum RockClass { CLASTIC, CHEMICAL, PLUTONIC, VOLCANIC, METAMORPHIC, WEATHERED }
 

@@ -13,6 +13,7 @@ import com.trtr.component.ChemText;
 import com.trtr.component.Composition;
 import com.trtr.knowledge.Descriptor;
 import com.trtr.knowledge.Notebook;
+import com.trtr.knowledge.SubstanceNotes;
 import com.trtr.process.InfoLevel;
 import com.trtr.process.NotebookData;
 import com.trtr.process.NotebookData.Chapter;
@@ -29,7 +30,7 @@ import net.minecraft.util.FormattedCharSequence;
  * 化学式和方程式只在做过相关化验之后出现。
  */
 public class NotebookScreen extends Screen {
-    private static final int WIDTH = 300;
+    private static final int WIDTH = 318;
     private static final int HEIGHT = 200;
     private static final int LINES_PER_PAGE = 13;
     private static final int LINE_HEIGHT = 10;
@@ -66,7 +67,7 @@ public class NotebookScreen extends Screen {
         int x = left() + 8;
         for (Chapter each : chapters) {
             Component label = Component.translatable("screen.trtr.notebook.chapter." + each.name().toLowerCase(Locale.ROOT));
-            int buttonWidth = font.width(label) + 10;
+            int buttonWidth = font.width(label) + 6;
             Button button = Button.builder(label, pressed -> {
                 chapter = each;
                 page = 0;
@@ -110,7 +111,7 @@ public class NotebookScreen extends Screen {
                     }
                     entries.add(line);
                     for (String property : data.propertiesOf(id)) {
-                        entries.add(Component.literal("  ").append(Component.translatable(property))
+                        entries.add(Component.literal("  ").append(SubstanceNotes.text(property))
                                 .withStyle(ChatFormatting.GRAY));
                     }
                 }
@@ -142,6 +143,15 @@ public class NotebookScreen extends Screen {
                             product.append(Component.literal(String.format(Locale.ROOT, "  %.0f%%", charge.purityPercent())));
                         }
                         entries.add(Component.literal("  ").append(product).withStyle(ChatFormatting.GOLD));
+                    }
+                }
+            }
+            case SHEETS -> {
+                for (NotebookData.Sheet sheet : data.sheets()) {
+                    entries.add(Component.translatable("screen.trtr.notebook.sheet", Component.translatable(sheet.device()), sheet.seconds())
+                            .withStyle(ChatFormatting.WHITE));
+                    for (NotebookData.Reading step : sheet.steps()) {
+                        entries.add(Component.literal("  ").append(Notebook.render(step.key(), step.args())).withStyle(ChatFormatting.GRAY));
                     }
                 }
             }

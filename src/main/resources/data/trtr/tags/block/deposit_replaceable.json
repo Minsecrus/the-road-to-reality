@@ -23,6 +23,7 @@
     "#trtr:rocks/kaolin",
     "minecraft:stone",
     "minecraft:deepslate",
-    "trtr:soft_rock"
+    "trtr:soft_rock",
+    "#trtr:rocks/serpentinite"
   ]
 }

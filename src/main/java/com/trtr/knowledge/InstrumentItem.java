@@ -67,18 +67,24 @@ public class InstrumentItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (instrument != Instrument.SAMPLE_BARS && instrument != Instrument.TOUCHSTONE
-                && instrument != Instrument.BLOWPIPE_KIT) {
+                && instrument != Instrument.BLOWPIPE_KIT && instrument != Instrument.SPECTROSCOPE
+                && instrument != Instrument.MICROSCOPE) {
             return InteractionResultHolder.pass(held);
         }
         if (player instanceof ServerPlayer server) {
             ItemStack sample = player.getItemInHand(other(hand));
             Mixture mixture = Compositions.of(sample);
-            if (sample.isEmpty() || mixture.isEmpty()) {
+            if (instrument == Instrument.SPECTROSCOPE && sample.isEmpty() && level.isDay() && !level.isRaining()
+                    && level.canSeeSky(player.blockPosition().above()) && player.getXRot() < -20) {
+                report(server, new Reading(PREFIX + "spectrum.sun", List.of()));
+            } else if (sample.isEmpty() || mixture.isEmpty()) {
                 server.displayClientMessage(Component.translatable(PREFIX + "no_sample"), true);
             } else {
                 Reading reading = switch (instrument) {
                     case SAMPLE_BARS -> sampleBars(mixture);
                     case TOUCHSTONE -> touchstone(mixture);
+                    case SPECTROSCOPE -> LabReadings.spectrum(mixture, quality(held));
+                    case MICROSCOPE -> LabReadings.microscope(sample, mixture, quality(held));
                     default -> blowpipe(mixture);
                 };
                 report(server, reading);
@@ -86,6 +92,22 @@ public class InstrumentItem extends Item {
             }
         }
         return InteractionResultHolder.sidedSuccess(held, level.isClientSide());
+    }
+
+    /** 设备和容器自己也接右键（报状态），会抢在 useOn 之前；它们身上有读数时仪器先来。 */
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        boolean reads = level.getBlockEntity(pos) != null && switch (instrument) {
+            case HYDROMETER -> Probes.density(level, pos).isPresent();
+            case LITMUS_PAPER -> Probes.acidity(level, pos).isPresent();
+            case MERCURY_THERMOMETER, PYROMETER -> Probes.temperature(level, pos).isPresent();
+            case BURETTE -> level.getBlockEntity(pos) instanceof com.trtr.fluid.VesselBlockEntity;
+            case SPECTROSCOPE -> level.getBlockEntity(pos) instanceof com.trtr.ironworks.ConverterBlockEntity;
+            default -> false;
+        };
+        return reads ? useOn(context) : InteractionResult.PASS;
     }
 
     @Override
@@ -141,19 +163,51 @@ public class InstrumentItem extends Item {
                         : new Reading(PREFIX + "pyrometer", List.of(String.valueOf(Math.round(Describing.rounded(kelvin.getAsDouble(), step))),
                                 step == Math.rint(step) ? String.valueOf((int) step) : String.valueOf(step)));
             }
+            case BURETTE -> {
+                if (!(level.getBlockEntity(context.getClickedPos()) instanceof com.trtr.fluid.VesselBlockEntity vessel)
+                        || vessel.solution().isEmpty()) {
+                    reading = new Reading(PREFIX + "nothing_to_measure", List.of());
+                } else if (!takeIndicator(player, level.isClientSide())) {
+                    reading = new Reading(PREFIX + "burette.no_indicator", List.of());
+                } else {
+                    reading = LabReadings.burette(vessel.solution(), quality(context.getItemInHand()));
+                }
+            }
+            case SPECTROSCOPE -> {
+                reading = level.getBlockEntity(context.getClickedPos()) instanceof com.trtr.ironworks.ConverterBlockEntity converter
+                        ? LabReadings.converterFlame(converter) : null;
+                if (reading == null) return InteractionResult.PASS;
+            }
             default -> {
                 return InteractionResult.PASS;
             }
         }
         if (player instanceof ServerPlayer server) {
             report(server, reading);
+            if (instrument == Instrument.FLAME_TEST_WIRE) {
+                SubstanceNotes.fromFlame(Notebook.of(server), Compositions.of(player.getItemInHand(other(context.getHand()))));
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
+    /** 滴定要指示剂：用掉一张石蕊试纸。 */
+    private static boolean takeIndicator(Player player, boolean simulate) {
+        if (player.hasInfiniteMaterials()) return true;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (stack.is(KnowledgeModule.LITMUS_PAPER.get())) {
+                if (!simulate) stack.shrink(1);
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void report(ServerPlayer player, Reading reading) {
         player.displayClientMessage(reading.text(), true);
-        if (!reading.key().endsWith("no_sample") && !reading.key().endsWith("nothing_to_measure")) {
+        if (!reading.key().endsWith("no_sample") && !reading.key().endsWith("nothing_to_measure")
+                && !reading.key().endsWith("no_indicator") && !reading.key().endsWith("microscope.nothing")) {
             Notebook.reading(player, instrument.id(), reading.key(), reading.args().toArray(String[]::new));
         }
     }
@@ -202,7 +256,7 @@ public class InstrumentItem extends Item {
         return sorted;
     }
 
-    private static String elementKey(Element element) {
+    static String elementKey(Element element) {
         return "#element.trtr." + element.name().toLowerCase(Locale.ROOT);
     }
 
@@ -240,12 +294,13 @@ public class InstrumentItem extends Item {
 
     /**
      * 吹管：小样里有哪些金属，从多到少，不给数量；铅、锌、砷、锑另有认得出的征象
-     * （黄色升华圈、热黄冷白、蒜臭、白烟，docs/015 找矿）。
+     * （黄色升华圈、热黄冷白、蒜臭、白烟，docs/015 找矿）。不足 0.5% 的留不下看得见的痕迹。
      */
     public static Reading blowpipe(Mixture sample) {
         List<String> metals = new ArrayList<>();
         List<String> signs = new ArrayList<>();
         for (Map.Entry<Element, Double> entry : elements(sample)) {
+            if (entry.getValue() < LabReadings.BLOWPIPE_FLOOR_PERCENT) continue;
             if (Describing.isMetal(entry.getKey().name())) {
                 metals.add(elementKey(entry.getKey()));
             }

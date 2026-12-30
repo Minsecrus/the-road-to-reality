@@ -161,6 +161,32 @@ public final class ChargeSheets {
         return ChargeSheetRules.valid(recording.ops) ? new ChargeSheet(recording.ops, recording.second, recording.device) : null;
     }
 
+    /** 配料单抄进笔记本的样子：逐步写第几秒做什么；连着做的同一件事并成一行。 */
+    static com.trtr.process.NotebookData.Sheet notes(ChargeSheet sheet) {
+        var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
+        List<com.trtr.process.NotebookData.Reading> steps = new ArrayList<>();
+        for (int index = 0; index < sheet.ops().size();) {
+            Op op = sheet.ops().get(index);
+            boolean spends = op.kind() == Kind.CLICK && !op.item().isEmpty();
+            int count = spends ? op.used() : Math.max(1, op.used());
+            index++;
+            while (index < sheet.ops().size() && op.kind() != Kind.LID && sheet.ops().get(index).kind() == op.kind()
+                    && sheet.ops().get(index).item().equals(op.item())) {
+                int used = sheet.ops().get(index++).used();
+                count += spends ? used : Math.max(1, used);
+            }
+            var id = op.item().isEmpty() ? null : net.minecraft.resources.ResourceLocation.tryParse(op.item());
+            String item = op.kind() == Kind.CAST ? "#item.trtr." + op.item() + "_mold"
+                    : id == null ? "" : "#" + items.get(id).getDescriptionId();
+            String key = op.kind() == Kind.CLICK && item.isEmpty() ? "hand" : op.kind().name().toLowerCase(java.util.Locale.ROOT);
+            steps.add(new com.trtr.process.NotebookData.Reading("", "screen.trtr.notebook.step." + key,
+                    List.of(String.valueOf(op.second()), item, String.valueOf(count))));
+        }
+        var device = net.minecraft.resources.ResourceLocation.tryParse(sheet.device().isEmpty() ? "trtr:crucible_furnace" : sheet.device());
+        return new com.trtr.process.NotebookData.Sheet(device == null ? sheet.device()
+                : net.minecraft.core.registries.BuiltInRegistries.BLOCK.get(device).getDescriptionId(), sheet.seconds(), steps);
+    }
+
     /** 冶工开炉时登记，之后这座炉子每走一秒通知他。 */
     static void registerReplay(ServerLevel level, BlockPos pos, SettlerEntity worker) {
         REPLAYS.put(key(level, pos), worker.getUUID());
@@ -258,6 +284,7 @@ public final class ChargeSheets {
                 say(player, Component.translatable("message.trtr.sheet_nothing_cast"));
             } else {
                 held.set(SettlerModule.SHEET.get(), sheet);
+                com.trtr.knowledge.Notebook.of(player).logSheet(notes(sheet));
                 say(player, Component.translatable("message.trtr.sheet_written", sheet.ops().size(), sheet.seconds()));
             }
         } else if (recording == null && arm(level, event.getPos(), player)) {

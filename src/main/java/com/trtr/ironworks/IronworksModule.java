@@ -76,7 +76,7 @@ public final class IronworksModule {
     }
 
     private static BlockBehaviour.Properties furnace(MapColor color) {
-        return stone(color, 2.5F).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 13 : 0);
+        return stone(color, 2.5F).noOcclusion().lightLevel(com.trtr.block.FireGlow::light);
     }
 
     private static BlockBehaviour.Properties iron() {

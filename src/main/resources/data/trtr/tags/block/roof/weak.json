@@ -26,6 +26,10 @@
     {
       "id": "trtr:gypsum_rock",
       "required": false
+    },
+    {
+      "id": "trtr:serpentinite",
+      "required": false
     }
   ]
 }

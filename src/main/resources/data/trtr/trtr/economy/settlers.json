@@ -832,6 +832,15 @@
     "trtr:pyrometer": {
       "0": 6.0
     },
+    "trtr:burette": {
+      "0": 2.0
+    },
+    "trtr:spectroscope": {
+      "0": 10.0
+    },
+    "trtr:microscope": {
+      "0": 8.0
+    },
     "trtr:cementation_crucible": {
       "0": 1.0
     },

@@ -23,7 +23,10 @@ public final class NotebookData {
     /** 同一种矿点在这个距离内只记一次。 */
     public static final int SITE_MERGE_DISTANCE = 16;
 
-    public enum Chapter { SUBSTANCES, REACTIONS, CHARGES, SITES, READINGS }
+    public static final int MAX_SHEETS = 10;
+    public static final int MAX_SHEET_STEPS = 60;
+
+    public enum Chapter { SUBSTANCES, REACTIONS, CHARGES, SHEETS, SITES, READINGS }
 
     /** 一炉：设备、装料（物质 id → mol）、最高火色、时长（秒）、产物成色、产物主金属的原子百分数。 */
     public record Charge(String device, Map<String, Double> charge, String peakColour, int seconds, String product,
@@ -48,10 +51,18 @@ public final class NotebookData {
         }
     }
 
+    /** 抄下的一张配料单：设备的语言键、全程秒数、逐步的操作（每步一个语言键和参数，instrument 为空）。 */
+    public record Sheet(String device, int seconds, List<Reading> steps) {
+        public Sheet {
+            steps = List.copyOf(steps.size() > MAX_SHEET_STEPS ? steps.subList(0, MAX_SHEET_STEPS) : steps);
+        }
+    }
+
     private final Map<String, Boolean> substances = new LinkedHashMap<>();
     private final Map<String, Set<String>> properties = new LinkedHashMap<>();
     private final Set<String> reactions = new LinkedHashSet<>();
     private final Deque<Charge> charges = new ArrayDeque<>();
+    private final Deque<Sheet> sheets = new ArrayDeque<>();
     private final List<Site> sites = new ArrayList<>();
     private final Deque<Reading> readings = new ArrayDeque<>();
 
@@ -110,6 +121,14 @@ public final class NotebookData {
         }
     }
 
+    /** 记一张配料单；只留最近 10 张，新的在前。 */
+    public void logSheet(Sheet sheet) {
+        sheets.addFirst(sheet);
+        while (sheets.size() > MAX_SHEETS) {
+            sheets.removeLast();
+        }
+    }
+
     /** 记一个矿点；附近已有同类矿点时不重复记。 */
     public boolean markSite(Site site) {
         for (Site known : sites) {
@@ -143,6 +162,10 @@ public final class NotebookData {
         return List.copyOf(charges);
     }
 
+    public List<Sheet> sheets() {
+        return List.copyOf(sheets);
+    }
+
     public List<Site> sites() {
         return List.copyOf(sites);
     }
@@ -156,6 +179,7 @@ public final class NotebookData {
             case SUBSTANCES -> substances.size();
             case REACTIONS -> reactions.size();
             case CHARGES -> charges.size();
+            case SHEETS -> sheets.size();
             case SITES -> sites.size();
             case READINGS -> readings.size();
         };
@@ -191,6 +215,8 @@ public final class NotebookData {
         reactions.addAll(other.reactions);
         charges.clear();
         charges.addAll(other.charges);
+        sheets.clear();
+        sheets.addAll(other.sheets);
         sites.clear();
         sites.addAll(other.sites);
         readings.clear();
@@ -208,6 +234,10 @@ public final class NotebookData {
         charges.addLast(charge);
     }
 
+    public void restoreSheet(Sheet sheet) {
+        sheets.addLast(sheet);
+    }
+
     public void restoreReading(Reading reading) {
         readings.addLast(reading);
     }
@@ -221,7 +251,7 @@ public final class NotebookData {
         return other instanceof NotebookData data && substances.equals(data.substances)
                 && new ArrayList<>(substances.keySet()).equals(new ArrayList<>(data.substances.keySet()))
                 && properties.equals(data.properties) && reactions.equals(data.reactions)
-                && charges().equals(data.charges()) && sites.equals(data.sites) && readings().equals(data.readings());
+                && charges().equals(data.charges()) && sheets().equals(data.sheets()) && sites.equals(data.sites) && readings().equals(data.readings());
     }
 
     @Override

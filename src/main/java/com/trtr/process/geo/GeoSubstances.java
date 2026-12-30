@@ -63,7 +63,10 @@ public final class GeoSubstances {
             Map.entry("alumina", new Def("Al2O3", 2345, 3250, 0xf4f4f0, 3.95)),
             Map.entry("tungsten_trioxide", new Def("WO3", 1746, NA, 0xd8d040, 7.16)),
             Map.entry("calcium_chloride", new Def("CaCl2", 1045, NA, 0xf6f6f6, 2.15)),
-            Map.entry("hydrochloric_acid", new Def("HCl", 159, 188, 0xe8f0d8, NA)));
+            Map.entry("hydrochloric_acid", new Def("HCl", 159, 188, 0xe8f0d8, NA)),
+            // 收尾轮（docs/034）：蛇纹岩的蛇纹石、氧化带的蓝铜矿
+            Map.entry("serpentine", new Def("Mg3Si2O5(OH)4", NA, NA, 0x5e8a5a, 2.55)),
+            Map.entry("azurite", new Def("Cu3(CO3)2(OH)2", NA, NA, 0x2a52be, 3.8)));
 
     /** 016 表里的物质；本模块之外没人登记时由这里登记。 */
     public static synchronized Substance get(String id) {

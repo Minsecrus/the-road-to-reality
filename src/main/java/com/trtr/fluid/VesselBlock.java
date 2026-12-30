@@ -138,7 +138,7 @@ public class VesselBlock extends Block implements EntityBlock, com.trtr.block.Lo
             stack.consume(1, player);
             level.playSound(null, pos, SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
         }
-        player.displayClientMessage(vessel.status(), true);
+        player.displayClientMessage(vessel.status(com.trtr.knowledge.Descriptor.instruments(player)), true);
         return ItemInteractionResult.CONSUME;
     }
 
@@ -179,7 +179,7 @@ public class VesselBlock extends Block implements EntityBlock, com.trtr.block.Lo
                 KnappingMenu.give(player, crystals);
                 level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.4F, 1.0F);
             }
-            player.displayClientMessage(vessel.status(), true);
+            player.displayClientMessage(vessel.status(com.trtr.knowledge.Descriptor.instruments(player)), true);
         }
         return InteractionResult.CONSUME;
     }

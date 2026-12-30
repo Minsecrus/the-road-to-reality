@@ -136,6 +136,26 @@ public final class GeologyEvents {
                 : Component.translatable("message.trtr.assay_plain", mineral);
     }
 
+    /** 挖石棉脉扬起纤维粉尘：没戴口罩的咳一阵（虚弱一分钟），戴了的口罩掉一点耐久。 */
+    @SubscribeEvent
+    public static void onBreakAsbestos(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
+        Player player = event.getPlayer();
+        if (player.level().isClientSide() || player.isCreative() || !event.getState().is(GeologyModule.ASBESTOS_VEIN.get())) return;
+        if (com.trtr.life.Protection.reduces(player, com.trtr.process.ProtectionRules.Hazard.DUST) <= 0) {
+            player.addEffect(new net.minecraft.world.effect.MobEffectInstance(net.minecraft.world.effect.MobEffects.WEAKNESS, 1200, 0));
+            player.displayClientMessage(Component.translatable("message.trtr.asbestos_dust"), true);
+        } else {
+            com.trtr.life.Protection.wear(player, com.trtr.process.ProtectionRules.Hazard.DUST);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {
+        if (event.getItemStack().is(GeologyModule.ASBESTOS_VEIN.get().asItem())) {
+            event.getToolTip().add(Component.translatable("tooltip.trtr.asbestos_vein").withStyle(net.minecraft.ChatFormatting.GRAY));
+        }
+    }
+
     /** 筛子对着水边的沙砾：看重砂。只给信息，不产出物品（砂矿的产出归选矿模块，见 Prospecting.panSample）。 */
     @SubscribeEvent
     public static void onPan(PlayerInteractEvent.RightClickBlock event) {
