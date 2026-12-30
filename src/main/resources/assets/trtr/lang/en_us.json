@@ -3130,8 +3130,8 @@
   "tooltip.trtr.stone_bead": "Left by older people; a trader will buy it",
   "tooltip.trtr.potsherd": "Broken pottery left by older people; a trader will buy it",
   "tooltip.trtr.metal_button": "Chromium, manganese or tungsten goes into the ladle for alloy steel; platinum is woven into gauze",
-  "tooltip.trtr.packed_earth_road": "Settlers walk 15% faster on it; the more road, the lower the traders' freight",
-  "tooltip.trtr.gravel_road": "Settlers walk 30% faster on it; the more road, the lower the traders' freight",
-  "tooltip.trtr.stone_slab_road": "Settlers walk half as fast again on it; the more road, the lower the traders' freight",
+  "tooltip.trtr.packed_earth_road": "Settlers walk 15% faster on it; laid straight from the settlement campfire to the edge, it cuts the traders' freight",
+  "tooltip.trtr.gravel_road": "Settlers walk 30% faster on it; laid straight from the settlement campfire to the edge, it cuts the traders' freight",
+  "tooltip.trtr.stone_slab_road": "Settlers walk half as fast again on it; laid straight from the settlement campfire to the edge, it cuts the traders' freight",
   "tooltip.trtr.earthen_jar": "250 mB; unglazed, it seeps 1% of its liquid a minute, so keep liquids in a glazed jar"
 }
