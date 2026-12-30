@@ -50,7 +50,7 @@ public final class Absorption {
                 result = result.withWater(result.waterMb() + dried * Solution.WATER_MOLAR_MASS);
                 continue;
             }
-            if (!absorbable(substance)) {
+            if (!absorbable(substance) || substance.equals(FluidSubstances.CHLORINE) && liquid.isConcentratedSulfuric()) { // 氯不溶于浓硫酸
                 continue;
             }
             double taken = entry.getValue() * fraction;

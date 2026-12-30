@@ -271,7 +271,7 @@ int Atmosphere.afflict(level, player)          // 对一个玩家结算一次毒
 - **露天气体随风偏移**：羽流每秒顺盛行风（`Pollution.wind`，与污染账同一个风向）飘一格；头顶不见天或前面挡着就停在原地。
 - **物品里的热溶液会凉**：玩家身上的每 5 秒结算一次，快慢与放在地上的容器相同（`FluidItems.cool`）；凉过饱和点析出的晶体成悬浮物，倒出来时一起走。箱子里的、掉在地上的不结算：那要扫描全部容器。
 
-没有单独的游戏测试：原有的管道、电解、化工、展厅测试都走这些路径。
+`FluidGameTests.pipesBurstDampChlorineEatsIronGasDriftsAndLiquorCools` 把四样各走一遍。
 
 ## 没做的
 

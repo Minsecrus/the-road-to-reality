@@ -430,6 +430,63 @@ public class FluidGameTests {
         helper.succeed();
     }
 
+    /** A fall too deep for ceramic, damp chlorine in iron, a plume in the wind, and hot liquor in the hand. */
+    @GameTest(template = "empty", skyAccess = true)
+    public static void pipesBurstDampChlorineEatsIronGasDriftsAndLiquorCools(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Twelve blocks down: ceramic gives way at the bottom, cast iron takes it.
+        BlockPos top = new BlockPos(2, 14, 2);
+        for (boolean iron : new boolean[] {false, true}) {
+            helper.setBlock(top, FluidModule.block(VesselKind.IRON_TANK));
+            helper.setBlock(new BlockPos(2, 1, 2), FluidModule.block(VesselKind.IRON_TANK));
+            for (int y = 2; y <= 13; y++) helper.setBlock(new BlockPos(2, y, 2), iron ? FluidModule.CAST_IRON_PIPE.get() : FluidModule.CERAMIC_PIPE.get());
+            VesselBlockEntity high = helper.getBlockEntity(top);
+            VesselBlockEntity low = helper.getBlockEntity(new BlockPos(2, 1, 2));
+            high.fill(Solution.water(4000));
+            com.trtr.fluid.FluidTransport.push(high);
+            helper.assertTrue(helper.getBlockState(new BlockPos(2, 2, 2)).isAir() == !iron && (low.volumeMb() > 0) == iron
+                    && high.volumeMb() < 4000, (iron ? "Cast iron holds: " : "Ceramic bursts at the foot: ") + low.volumeMb());
+            for (int y = 1; y <= 14; y++) helper.setBlock(new BlockPos(2, y, 2), Blocks.AIR);
+        }
+
+        // Damp chlorine rusts an iron pipe through in the end; dried over strong acid, or in brick flue, it never does.
+        Mixture damp = com.trtr.fluid.WetChlorine.moist(Mixture.of(293, CHLORINE, 0.001));
+        Mixture dried = com.trtr.process.Absorption.pass(damp, Solution.of(20, SULFURIC_ACID, 10), 3, com.trtr.chem.FluidReactions.AQUEOUS).exhaust();
+        helper.assertTrue(com.trtr.fluid.WetChlorine.classify(damp) == com.trtr.process.MaterialCompatibility.Content.WET_CHLORINE
+                && com.trtr.fluid.WetChlorine.classify(dried) == com.trtr.process.MaterialCompatibility.Content.DRY_CHLORINE, "Dried: " + dried.asMap());
+        BlockPos wetPipe = new BlockPos(5, 2, 2), dryPipe = new BlockPos(5, 2, 5), flue = new BlockPos(2, 2, 5);
+        helper.setBlock(wetPipe, FluidModule.GAS_PIPE.get());
+        helper.setBlock(dryPipe, FluidModule.GAS_PIPE.get());
+        helper.setBlock(flue, FluidModule.FLUE.get());
+        for (int second = 0; second < 6000; second++) {
+            if (!helper.getBlockState(wetPipe).isAir()) Atmosphere.release(level, helper.absolutePos(wetPipe), damp);
+            Atmosphere.release(level, helper.absolutePos(dryPipe), dried);
+            Atmosphere.release(level, helper.absolutePos(flue), damp);
+            if (second % 100 == 0) for (int i = 0; i < 20; i++) Atmosphere.step(level);
+        }
+        helper.assertTrue(helper.getBlockState(wetPipe).isAir() && !helper.getBlockState(dryPipe).isAir()
+                && !helper.getBlockState(flue).isAir(), "Only the iron pipe with damp chlorine is gone");
+        for (int i = 0; i < 40; i++) Atmosphere.step(level);
+
+        // Downwind there is gas where upwind there is none.
+        BlockPos vent = helper.absolutePos(new BlockPos(4, 20, 4));
+        Atmosphere.release(level, vent, TRTRSubstances.CARBON_MONOXIDE, 10);
+        for (int i = 0; i < 4; i++) Atmosphere.step(level);
+        var wind = com.trtr.environment.Pollution.wind(level);
+        helper.assertTrue(Atmosphere.concentration(level, vent.offset(4 * wind.dx, 0, 4 * wind.dz), TRTRSubstances.CARBON_MONOXIDE) > 0
+                && Atmosphere.concentration(level, vent.offset(-2 * wind.dx, 0, -2 * wind.dz), TRTRSubstances.CARBON_MONOXIDE) < 1e-9, "The plume goes with the wind");
+
+        // Saltpetre liquor saturated hot: five minutes in the hand and most of it is crystals adrift, none of it lost.
+        ItemStack jar = new ItemStack(FluidModule.item(VesselKind.GLAZED_JAR));
+        FluidItems.setContent(jar, Solution.of(100, Mixture.of(293, TRTRSubstances.byId("potassium_nitrate"), 1), Mixture.empty(293), 370));
+        for (int i = 0; i < 60; i++) FluidItems.cool(jar, 5);
+        Solution cold = FluidItems.content(jar);
+        double afloat = cold.suspended().totalMoles();
+        helper.assertTrue(cold.temperatureK() < 294 && afloat > 0.5 && Math.abs(afloat + cold.solutes().totalMoles() - 1) < 0.01,
+                "Cold liquor: " + cold.temperatureK() + " K, " + afloat + " mol of crystals");
+        helper.succeed();
+    }
+
     @GameTest(template = "empty", skyAccess = true)
     public static void gasStaysInASealedRoomAndDispersesInOpenAir(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
