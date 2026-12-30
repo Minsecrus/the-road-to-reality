@@ -10,13 +10,13 @@ icon: trtr:kiln
 
 拿燧石斧右键一根原木，先去皮；再右键这根去了皮的原木，它就劈成四份 <Item id="trtr:firewood" /> 掉在地上，斧子掉一点耐久。用刮刀去皮还能多得两根木棍和一块树皮。
 
-木柴可以直接当陶窑的燃料，也可以码成柴堆烧炭：
+木柴可以直接当陶窑的燃料，也可以码成 <Item id="trtr:firewood_stack" /> 烧炭：
 
 <Recipe id="trtr:firewood_stack" />
 
 ## 封堆烧炭
 
-要准备：一个 <Item id="trtr:firewood_stack" />、一支火把、五六块土或石头。
+要准备：一个柴堆、一支火把、五六块土或石头。
 
 1. 把柴堆放在土或石头上，底下那一面也算一面，不能垫木板。
 2. 拿火把右键柴堆，它就点着了，火把不会用掉。
@@ -36,7 +36,7 @@ icon: trtr:kiln
 
 <Recipe id="trtr:kiln" />
 
-陶窑的正上方可以叠烟囱。烟囱是砖块一类的方块（<Item id="trtr:chimney" />、原版砖块、砖墙都算），每叠一节窑温高 40 K，最多算三节。
+陶窑的正上方可以叠烟囱。砖块一类的方块都算烟囱：<Item id="trtr:chimney" />、原版砖块、砖墙，每叠一节窑温高 40 K，最多算三节。
 
 <Recipe id="trtr:chimney" />
 

@@ -12,15 +12,15 @@ icon: trtr:ore_sluice
 
 | 粒度 | 怎么得到 |
 |---|---|
-| 粗（碎矿） | 石锤手敲、颚式破碎机 |
-| 中（矿砂） | 捣矿机、水力锻锤、石碾 |
-| 细（矿粉） | <Item id="trtr:ore_mortar" />、球磨机 |
+| 粗（碎矿） | 石锤手敲、<Item id="trtr:jaw_crusher" /> |
+| 中（矿砂） | <Item id="trtr:stamp_mill" />、水力锻锤、<Item id="trtr:edge_runner_mill" /> |
+| 细（矿粉） | <Item id="trtr:ore_mortar" />、<Item id="trtr:ball_mill" /> |
 
 孔雀石、锡石、方铅矿块这类块状的富矿，粗碎就分得开。黄铜矿、黄铁矿、方铅矿、闪锌矿这些浸染在石头里的硫化矿，要碎到中粒才分得干净；条带状铁矿里的磁铁矿要磨到细粒。没碎到的照样能选，只是重的轻的混在一起，分得不干净。
 
 细粒每经过一次湿法选矿都要流失 8%，所以够用就行，别磨过头。
 
-石臼不要动力：手拿碎矿、精矿或尾矿右键它，舂成一份细粒。整块矿要先敲碎。
+石臼不要动力：手拿碎过的矿料右键它，舂成一份细粒。整块矿要先敲碎。
 
 <Recipe id="trtr:ore_mortar" />
 
@@ -56,10 +56,10 @@ icon: trtr:ore_sluice
 
 | 设备 | 作用 |
 |---|---|
-| <Item id="trtr:jaw_crusher" /> | 整块矿碎成粗粒 |
-| <Item id="trtr:stamp_mill" /> | 碎成中粒，接在凸轮轴侧面 |
-| <Item id="trtr:edge_runner_mill" /> | 碾成中粒，一头牲口的力气就够 |
-| <Item id="trtr:ball_mill" /> | 磨成细粒；装 <Item id="trtr:grinding_balls" /> 才磨得动 |
+| 颚式破碎机 | 整块矿碎成粗粒 |
+| 捣矿机 | 碎成中粒，接在凸轮轴侧面 |
+| 石碾 | 碾成中粒，一头牲口的力气就够 |
+| 球磨机 | 磨成细粒；装 <Item id="trtr:grinding_balls" /> 才磨得动 |
 | <Item id="trtr:ore_jig" /> | 重选，接在凸轮轴侧面 |
 | <Item id="trtr:buddle" /> | 重选 |
 | <Item id="trtr:shaking_table" /> | 重选里最干净的，接在凸轮轴侧面 |

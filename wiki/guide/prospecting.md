@@ -16,7 +16,7 @@ icon: trtr:copper_flower
 | <Item id="trtr:malachite_float" />、<Item id="trtr:copper_flower" /> | 铜 |
 | <Item id="trtr:cassiterite_float" />、<Item id="trtr:thrift" /> | 锡 |
 | <Item id="trtr:galena_float" />、<Item id="trtr:leadwort" /> | 铅锌（热液脉） |
-| <Item id="trtr:galena_float" />、<Item id="trtr:calamine_violet" /> | 铅锌（石灰岩里的矿囊） |
+| 方铅矿转石、<Item id="trtr:calamine_violet" /> | 铅锌（石灰岩里的矿囊） |
 | <Item id="trtr:hematite_float" />、<Item id="trtr:ironwort" /> | 赤铁矿层；铁线草也长在条带状铁矿上 |
 | <Item id="trtr:magnetite_float" /> | 磁铁矿 |
 | <Item id="trtr:saltwort" /> | 盐湖，或地下的岩盐 |

@@ -8,9 +8,9 @@ icon: trtr:copper_pickaxe_head
 
 ## 找孔雀石
 
-地上散着的绿色小石块是 <Item id="trtr:malachite_float" />，从矿上滚下来的，附近二三十格之内就有孔雀石矿；开着小花的 <Item id="trtr:copper_flower" /> 长在矿的正上方几格之内。出生点 400 格之内一定有一处孔雀石露出地面。
+地上散着的绿色小石块是 <Item id="trtr:malachite_float" />，从矿上滚下来的，附近二三十格之内就有 <Item id="trtr:malachite_ore" />；开着小花的 <Item id="trtr:copper_flower" /> 长在矿的正上方几格之内。出生点 400 格之内一定有一处孔雀石露出地面。
 
-转石捡起来就是一块中品位的 <Item id="trtr:malachite_chunk" />。矿本身是 <Item id="trtr:malachite_ore" />，很软，粗石镐挖着不费劲，按位置掉贫、中、富三种品位的矿块。
+转石捡起来就是一块中品位的 <Item id="trtr:malachite_chunk" />。孔雀石矿很软，粗石镐挖着不费劲，按位置掉贫、中、富三种品位的矿块。
 
 原版的铜矿石也能炼，但它是硫化矿，处理办法见本篇最后一节。
 

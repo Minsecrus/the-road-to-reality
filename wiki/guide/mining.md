@@ -44,7 +44,7 @@ icon: trtr:timber_set
 
 <Item id="trtr:drill_steel" /> 用两根熟铁条锻成，有了它才能打炮眼。
 
-1. 手拿钢钎右键岩面，二十下打出一个炮眼，岩石变成 <Item id="trtr:drill_hole" />。
+1. 手拿钢钎右键岩面，二十下打出一个炮眼。
 2. 手拿 <Item id="trtr:black_powder" /> 右键炮眼装药，最多 4 份。
 3. 手拿黏土球右键，塞炮泥。不塞泥的药摊在面上，只有五分之一的劲。
 4. 手拿 <Item id="trtr:fuse" /> 右键插引线，每根烧一秒，最多 8 根。
@@ -117,14 +117,14 @@ icon: trtr:timber_set
 
 - <Item id="trtr:sump_gauge" />：空手右键读出这里每分钟渗多少水、要多大的排水功率。
 - 从低处往山外打一条平硐通到地面，水就自己流出去，标尺显示“全部从平硐自流排出”。
-- <Item id="trtr:windlass" />：架在井口，手拿空桶右键，从 10 格内的井底提一桶水上来。
+- <Item id="trtr:windlass" />：架在井口，手拿空的木桶右键，从 10 格内的井底提一桶水上来。
 - 再深就用链泵、螺旋泵、活塞泵接机械动力往上抽。
 
 规则 `trtrMineSeepage` 能关掉渗水。
 
 ## 运矿
 
-- <Item id="trtr:wheelbarrow" />：18 格，连货一起搬走。
+- 手推车：18 格，连货一起搬走。
 - <Item id="trtr:ore_chute" />：一节接一节往前下方铺，矿靠重力滑下去。
 - <Item id="trtr:wooden_rail" />：便宜的轨道，矿车只有一半速度。
-- <Item id="trtr:windlass" />：空手右键，把 10 格内井底容器里的东西提上来。接动力的 <Item id="trtr:winch" /> 每 10 格要 300 W。
+- 辘轳：空手右键，把 10 格内井底容器里的东西提上来。接动力的 <Item id="trtr:winch" /> 每 10 格要 300 W。
