@@ -116,9 +116,9 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements
         return gas.scaled(1 - fraction);
     }
 
-    private BlockPos condenser() {
+    private AmmoniaCondenserBlockEntity condenser() {
         BlockPos pos = worldPosition.relative(facing());
-        return level != null && level.getBlockState(pos).is(SynthesisModule.AMMONIA_CONDENSER.get()) ? pos : null;
+        return level != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof AmmoniaCondenserBlockEntity condenser ? condenser : null;
     }
 
     @Override
@@ -133,13 +133,14 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements
         AmmoniaLoop.Pass pass = AmmoniaLoop.pass(loop, temperature, activity());
         loop = pass.gas();
         temperature = SynGas.reactorStep(temperature, fireBelowK(), pass.heatKJ());
-        BlockPos condenser = condenser();
-        double ammonia = AmmoniaLoop.condensable(loop);
-        if (condenser != null && ammonia > 1e-9) {
+        AmmoniaCondenserBlockEntity condenser = condenser();
+        // How fast it condenses depends on what cools it; what it cannot take stays in the loop.
+        double ammonia = condenser == null ? 0 : condenser.condense(loop.amountOf(FluidSubstances.AMMONIA));
+        if (ammonia > 1e-9) {
             loop = loop.plus(FluidSubstances.AMMONIA, -ammonia);
             ammoniaMade += ammonia;
             com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/ammonia");
-            GasRouting.send(level, condenser, facing(), Mixture.of(Heat.AMBIENT_K, FluidSubstances.AMMONIA, ammonia), this);
+            GasRouting.send(level, condenser.getBlockPos(), facing(), Mixture.of(Heat.AMBIENT_K, FluidSubstances.AMMONIA, ammonia), this);
         }
     }
 

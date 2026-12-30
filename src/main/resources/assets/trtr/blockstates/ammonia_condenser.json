@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "running=false": {
       "model": "trtr:block/ammonia_condenser"
+    },
+    "running=true": {
+      "model": "trtr:block/ammonia_condenser_running"
     }
   }
 }

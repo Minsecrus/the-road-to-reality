@@ -105,9 +105,20 @@ public final class AmmoniaLoop {
         return new Pass(out, 2 * extent, 2 * extent * H_AMMONIA);
     }
 
-    /** 氨冷器：把回路里的氨全部冷凝分出。返回分出的氨 mol。 */
-    public static double condensable(Mixture gas) {
-        return gas.amountOf(FluidSubstances.AMMONIA);
+    /** 氨冷器的冷冻机，W。 */
+    public static final double REFRIGERATION_WATTS = 2_000;
+    /** 三种冷源各自每秒凝得下多少 mol 氨（压缩机满功率时每秒来 0.375 mol）：空气、紧挨着的水、满功率的冷冻机。 */
+    public static final double AIR_COOLED_MOL = 0.1;
+    public static final double WATER_COOLED_MOL = 0.2;
+    public static final double REFRIGERATED_MOL = 0.4;
+
+    /**
+     * 氨冷器一秒凝得下的氨，mol。冷凝 1 mol 氨要带走 23 kJ，冷源带不走就凝不下来，氨留在回路里，到 15% 合成就停。
+     *
+     * @param refrigeration 冷冻机得到的功率比例 0～1
+     */
+    public static double condensingMol(double refrigeration, boolean water) {
+        return Math.max(water ? WATER_COOLED_MOL : AIR_COOLED_MOL, REFRIGERATED_MOL * Math.min(1, refrigeration));
     }
 
     /** 这一秒壳体受不受氢蚀。 */

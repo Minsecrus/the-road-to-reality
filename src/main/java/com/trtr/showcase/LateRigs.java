@@ -302,6 +302,9 @@ final class LateRigs {
             rig.use(7, 1, 1, rig.stack("iron_catalyst"), UP);
             rig.use(7, 1, 1, rig.stack("soft_iron_liner"), UP);
             rig.set(8, 1, 1, "ammonia_condenser");
+            // The shaft on from the compressor's gearbox turns the refrigerator of the condenser (2 kW).
+            rig.set(7, 1, 2, "iron_shaft[axis=x]");
+            rig.set(8, 1, 2, "gearbox");
             rig.set(9, 1, 1, "lead_scrubber[facing=east]");
             rig.liquid0(9, 1, 1);
             rig.set(11, 1, 1, "ammonia_burner[facing=east]");

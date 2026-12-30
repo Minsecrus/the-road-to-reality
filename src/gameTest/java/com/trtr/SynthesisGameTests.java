@@ -220,6 +220,7 @@ public class SynthesisGameTests {
         helper.setBlock(converterPos.below(), Blocks.CAMPFIRE);
         AmmoniaConverterBlockEntity converter = place(helper, converterPos, SynthesisModule.AMMONIA_CONVERTER.get(), Direction.EAST);
         helper.setBlock(new BlockPos(3, 3, 1), SynthesisModule.AMMONIA_CONDENSER.get());
+        com.trtr.synthesis.AmmoniaCondenserBlockEntity condenser = helper.getBlockEntity(new BlockPos(3, 3, 1));
         ScrubberBlockEntity absorber = place(helper, new BlockPos(4, 3, 1), SynthesisModule.LEAD_SCRUBBER.get(), Direction.EAST);
         absorber.fill(Solution.water(1500));
 
@@ -242,6 +243,7 @@ public class SynthesisGameTests {
                 helper.assertTrue(compressor.demandWatts() == AmmoniaLoop.COMPRESSOR_WATTS, "15 kW while compressing");
             }
             compressor.settled(FULL_POWER);
+            condenser.settled(FULL_POWER);
             converter.stepSecond();
             absorber.stepSecond();
             helper.assertTrue(converter.pressureAtm() <= AmmoniaLoop.MAX_ATM + 1e-6, "Never above 200 atm");

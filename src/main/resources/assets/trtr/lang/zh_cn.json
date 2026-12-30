@@ -1855,7 +1855,7 @@
   "tooltip.trtr.lead_scrubber": "铅衬：用水吸收氟化氢，稀硫酸吸氨；可投固体做反应槽（合成冰晶石）",
   "tooltip.trtr.gas_compressor": "15 kW 机械负载；把气体打进出口那一面的合成塔，到 200 atm",
   "tooltip.trtr.ammonia_converter": "铁触媒，650～800 K，≥150 atm；单程 15%。普通钢壳会氢脆爆裂，要装软铁内衬或含铬钢锭。潜行空手放空",
-  "tooltip.trtr.ammonia_condenser": "放在合成塔出口那一面：把氨从回路里分出来，从另一侧送走",
+  "tooltip.trtr.ammonia_condenser": "放在合成塔出口那一面，把氨从回路里凝出来；接 2 kW 的轴才冷得下来，只靠空气每秒凝不了多少",
   "tooltip.trtr.ammonia_burner": "装铂网，打火点着；氨和空气烧成氮氧化物，送去炻器洗涤塔成硝酸",
   "tooltip.trtr.bayer_digester": "钢制压力容器：浓碱液 + 铝土矿，下面生火到 420 K。红石信号把料浆放进出口那一面的容器",
   "tooltip.trtr.rotary_kiln": "1 kW 机械负载；投木炭当燃料、氢氧化铝当料，1300 K 烧成氧化铝",
@@ -3296,5 +3296,9 @@
   "tooltip.trtr.mercury_vacuum_pump": "接轴，60 W；放进没抽气的碳丝灯，空手取",
   "tooltip.trtr.filament_pack": "入窑烧到 1000 K",
   "showcase.trtr.rig.lamp_works": "抽真空的碳丝灯",
-  "showcase.trtr.rig.lamp_works.hint": "没抽气的灯在汞柱真空泵里，半分钟抽好一只，空手取；同一根轴带着发电机，抽好的灯亮着"
+  "showcase.trtr.rig.lamp_works.hint": "没抽气的灯在汞柱真空泵里，半分钟抽好一只，空手取；同一根轴带着发电机，抽好的灯亮着",
+  "message.trtr.ammonia_condenser": "冷源：%s · 每秒凝下氨 %s mol（冷冻机要 %s W）",
+  "message.trtr.cold.power": "冷冻机",
+  "message.trtr.cold.water": "旁边的水",
+  "message.trtr.cold.air": "空气"
 }

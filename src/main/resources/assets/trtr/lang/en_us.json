@@ -1855,7 +1855,7 @@
   "tooltip.trtr.lead_scrubber": "Lead lined: absorbs hydrogen fluoride in water and ammonia in dilute sulfuric acid; solids can be thrown in to react (cryolite)",
   "tooltip.trtr.gas_compressor": "A 15 kW mechanical load; pumps gas into the converter on its outlet side, up to 200 atm",
   "tooltip.trtr.ammonia_converter": "Iron catalyst, 650–800 K, ≥150 atm; 15% per pass. A plain steel shell bursts from hydrogen attack: fit a soft iron liner or a chrome steel ingot. Sneak with an empty hand to purge",
-  "tooltip.trtr.ammonia_condenser": "Placed on the converter outlet: takes the ammonia out of the loop and passes it on",
+  "tooltip.trtr.ammonia_condenser": "On the converter outlet: condenses the ammonia out of the loop. It wants 2 kW on a shaft; cooled by air alone it is slow",
   "tooltip.trtr.ammonia_burner": "Fit a platinum gauze and light it; ammonia and air burn to nitrous gases, to be absorbed in a stoneware scrubber as nitric acid",
   "tooltip.trtr.bayer_digester": "Steel pressure vessel: strong lye and bauxite, fire below to 420 K. A redstone signal discharges the slurry into the vessel on its outlet side",
   "tooltip.trtr.rotary_kiln": "A 1 kW mechanical load; charcoal for fuel, aluminium hydroxide for charge, calcined to alumina at 1300 K",
@@ -3296,5 +3296,9 @@
   "tooltip.trtr.mercury_vacuum_pump": "On a shaft, 60 W; put in unexhausted lamps, take them out bare-handed",
   "tooltip.trtr.filament_pack": "Fire in a kiln at 1000 K",
   "showcase.trtr.rig.lamp_works": "Exhausting carbon lamps",
-  "showcase.trtr.rig.lamp_works.hint": "Unexhausted lamps on the mercury pump, one every half minute, taken out bare-handed; the same shaft turns the dynamo that lights an exhausted one"
+  "showcase.trtr.rig.lamp_works.hint": "Unexhausted lamps on the mercury pump, one every half minute, taken out bare-handed; the same shaft turns the dynamo that lights an exhausted one",
+  "message.trtr.ammonia_condenser": "cooled by %s · %s mol of ammonia a second (the refrigerator wants %s W)",
+  "message.trtr.cold.power": "refrigeration",
+  "message.trtr.cold.water": "the water beside it",
+  "message.trtr.cold.air": "air alone"
 }
