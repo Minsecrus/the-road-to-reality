@@ -141,7 +141,6 @@ tag('item', 'settler/priced_by_contents', [f'trtr:{name}' for name in [
 # Not goods: process blocks that only exist while something burns, and the creative-mode drill.
 tag('item', 'settler/not_tradeable', ['trtr:charcoal_heap', 'trtr:coked_heap', 'trtr:creative_rock_drill', 'trtr:rubble'])
 # The iron chisel is the chisel of the stone-cutting recipes (the tag was left empty at integration).
-tag('item', 'chisels', ['trtr:iron_chisel'])
 
 # ---- value seeds (docs/021 value table). 1 = one person-day of rations. Keys are the civilisation level a value
 # starts at. Mined and traded raw materials get cheaper as mining and transport improve; everything made from them
