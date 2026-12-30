@@ -21,6 +21,8 @@ public final class ProcessCatalog {
         List<ProcessEntry> entries = new ArrayList<>(GameProcesses.all(recipes, registries));
         // 笔记本的反应目录：知识模块登记的全部反应，含坩埚运行时的表和脚本定义的反应。
         entries.addAll(PureProcesses.all(Notebook.catalog().values()));
+        // M4 设备（docs/034）：每台一条代表性条目。
+        entries.addAll(IndustryProcesses.all());
         entries.sort(java.util.Comparator.comparing(ProcessEntry::category));
         return entries;
     }

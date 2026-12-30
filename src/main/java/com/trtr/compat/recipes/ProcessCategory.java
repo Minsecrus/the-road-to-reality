@@ -28,6 +28,22 @@ public enum ProcessCategory {
     MACHINING("trtr:stamp_mill", "trtr:millstone", "trtr:saw"),
     WOODWORKING("trtr:woodworking_bench"),
     ROCK_BREAKING("trtr:rubble", "trtr:stone_hammer", "trtr:wooden_wedge", "trtr:black_powder"),
+    // —— M4（docs/034：028 写成时还没有这些设备）——
+    COKING("trtr:coke", "trtr:coal_heap", "trtr:beehive_oven", "trtr:byproduct_oven"),
+    BLAST_FURNACE("trtr:blast_furnace_hearth", "trtr:blast_tuyere", "trtr:charging_bell"),
+    STEELMAKING("trtr:puddling_furnace", "trtr:crucible_steel_furnace", "trtr:acid_converter", "trtr:basic_converter",
+            "trtr:open_hearth"),
+    ROLLING("trtr:rolling_mill"),
+    MACHINE_TOOLS("trtr:treadle_lathe", "trtr:boring_mill", "trtr:screw_lathe", "trtr:planer", "trtr:grinder"),
+    ACID_WORKS("trtr:sulfur_burner", "trtr:bell_jar", "trtr:lead_chamber", "trtr:contact_converter", "trtr:deacon_reactor"),
+    ALKALI_WORKS("trtr:soda_ash", "trtr:carbonating_tower", "trtr:bleach_chamber", "trtr:nitre_bed"),
+    CEMENT("trtr:cement", "trtr:cement_kiln", "trtr:formwork"),
+    ELECTROLYSIS("trtr:copper_refining_cell", "trtr:zinc_electrowinning_cell", "trtr:water_electrolyser",
+            "trtr:diaphragm_cell", "trtr:mercury_cell", "trtr:downs_cell", "trtr:magnesium_cell", "trtr:hall_heroult_cell",
+            "trtr:plating_bath"),
+    ELECTRIC_HEAT("trtr:resistance_furnace", "trtr:arc_furnace"),
+    SYNTHESIS("trtr:ammonia_converter", "trtr:gas_producer", "trtr:shift_converter", "trtr:gas_compressor",
+            "trtr:ammonia_burner", "trtr:bayer_digester", "trtr:rotary_kiln", "trtr:tube_furnace", "trtr:steel_ladle"),
     REACTION("trtr:crucible");
 
     private final List<String> workstations;
