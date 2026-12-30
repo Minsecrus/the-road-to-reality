@@ -32,7 +32,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 铅酸蓄电池  2.05 V，每格 200 kJ；灌了硫酸才能用；充放效率 75%（在结算里）
  * </pre>
  */
-public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuffer {
+public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuffer, com.trtr.fluid.ItemPort.Device,
+        com.trtr.fluid.LiquidPort {
     public enum Kind { PILE, DANIELL, LEAD_ACID }
 
     private double zinc;
@@ -206,6 +207,42 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
     public void fill() {
         filled = true;
         setChanged();
+    }
+
+    // ---- 管道化（docs/014：电池接上连续供料）——漏斗投锌，管道进硫酸铜液（丹尼尔）或 30% 硫酸（铅酸）。
+
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        if (kind() == Kind.LEAD_ACID) return false;
+        double metal = zincIn(one);
+        if (metal <= 0 || zinc + metal > zincCapacity() + 1e-6) return false;
+        if (!simulate) {
+            zinc += metal;
+            setChanged();
+        }
+        return true;
+    }
+
+    @Override
+    public double freeMb() {
+        return switch (kind()) {
+            case DANIELL -> Math.max(0, ElectricSources.DANIELL_CAPACITY_MB - solution.volumeMb());
+            case LEAD_ACID -> filled ? 0 : ElectricSources.LEAD_ACID_FILL_MB;
+            default -> 0;
+        };
+    }
+
+    @Override
+    public double fill(Solution incoming) {
+        if (incoming.isEmpty()) return 0;
+        if (kind() == Kind.DANIELL) return pour(incoming);
+        if (kind() == Kind.LEAD_ACID && !filled
+                && incoming.massFraction(FluidSubstances.SULFURIC_ACID) >= ElectricSources.LEAD_ACID_MIN_ACID
+                && incoming.volumeMb() >= ElectricSources.LEAD_ACID_FILL_MB - 1e-6) {
+            fill();
+            return ElectricSources.LEAD_ACID_FILL_MB;
+        }
+        return 0;
     }
 
     /** 往电池里加锌（测试和自动化用）；返回收下的量。 */

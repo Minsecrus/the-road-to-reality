@@ -48,6 +48,14 @@
     {
       "id": "trtr:steel_boiler",
       "required": false
+    },
+    {
+      "id": "trtr:daniell_cell",
+      "required": false
+    },
+    {
+      "id": "trtr:lead_acid_battery",
+      "required": false
     }
   ]
 }

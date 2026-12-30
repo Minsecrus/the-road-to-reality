@@ -92,6 +92,11 @@ facing_block('feeder', 'An iron hopper box with a small pusher ram and a lever l
 shaped('feeder', ['P', 'H'], {'P': 'iron_plate', 'H': 'minecraft:hopper'})
 unlock('feeder', 'iron_plate')
 
+# ---- ports for the hand-charged devices (docs/014: continuous operation)
+# the batteries take electrolyte by pipe; pipes reach out to blocks in trtr:liquid_ports
+tag('block', 'liquid_ports', [{'id': f'trtr:{name}', 'required': False} for name in
+                              ['daniell_cell', 'lead_acid_battery']])
+
 lang({
     'block.trtr.conveyor_belt': ('带式输送机', 'Conveyor Belt'),
     'tooltip.trtr.conveyor_belt': ('接轴：每 16 格 100 W，每秒 1 件；同向相连成一条线，从背后的容器取料送到线头前的容器',

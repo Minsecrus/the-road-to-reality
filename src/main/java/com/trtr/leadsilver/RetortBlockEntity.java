@@ -30,7 +30,8 @@ import net.minecraft.world.level.block.state.BlockState;
  * 罐里的料按 process.RetortRules 反应，凝下来的锌、汞、硫、三氧化硫存在冷凝室里：
  * 空手取锌锭和硫磺，玻璃瓶接汞，装了水的陶罐或木桶把三氧化硫接成硫酸。蹲下空手清出残渣。
  */
-public class RetortBlockEntity extends FurnaceBlockEntity implements FurnaceStation, Fumes.Source {
+public class RetortBlockEntity extends FurnaceBlockEntity implements FurnaceStation, Fumes.Source,
+        com.trtr.fluid.ItemPort.Device {
     public static final FurnaceParams PARAMS = FurnaceParams.builder().stack(0, 0).build();
     /** 接酸的水至少是三氧化硫消耗量的这么多倍，免得接出发烟的浓酸。 */
     public static final double MIN_WATER_MB_PER_MOL = 50;
@@ -129,6 +130,41 @@ public class RetortBlockEntity extends FurnaceBlockEntity implements FurnaceStat
         stack.consume(1, player);
         setChanged();
         return true;
+    }
+
+    /** 漏斗口（docs/014）：投可蒸馏的料，从下面接锌锭和硫磺。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        Mixture added = Compositions.of(one);
+        if (added.isEmpty() || !RetortRules.distillable(added)
+                || charge.totalMoles() + added.totalMoles() > RetortRules.CAPACITY_MOL + 1e-9) {
+            return false;
+        }
+        if (!simulate) {
+            charge = charge.plusAll(added);
+            setChanged();
+        }
+        return true;
+    }
+
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        if (max <= 0) return ItemStack.EMPTY;
+        if (condensate.amountOf(ZINC) + 1e-9 >= Compositions.INGOT_MOL) {
+            if (!simulate) {
+                condensate = condensate.plus(ZINC, -Compositions.INGOT_MOL);
+                setChanged();
+            }
+            return new ItemStack(LeadSilverModule.ZINC_INGOT.get());
+        }
+        if (condensate.amountOf(SULFUR) + 1e-9 >= LeadSilverModule.SULFUR_MOL) {
+            if (!simulate) {
+                condensate = condensate.plus(SULFUR, -LeadSilverModule.SULFUR_MOL);
+                setChanged();
+            }
+            return new ItemStack(LeadSilverModule.SULFUR.get());
+        }
+        return ItemStack.EMPTY;
     }
 
     /** 从冷凝室取一件成品：够一锭的锌，或够一份的硫磺。 */

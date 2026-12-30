@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 管式炉（docs/014 合金钢：WO3 氢还原得钨粉）。料舟里放三氧化钨或黑钨矿，下面生火到 1100 K，
  * 通氢气：每秒至多 6 mol 氢气参加还原，水汽和没用完的气体从出口那一面出去。空手取出料舟里的粉。
  */
-public class TubeFurnaceBlockEntity extends SynthesisBlockEntity implements GasReceiver {
+public class TubeFurnaceBlockEntity extends SynthesisBlockEntity implements GasReceiver, com.trtr.fluid.ItemPort.Device {
     public static final double HYDROGEN_MOL_PER_SECOND = 6;
     public static final double CAPACITY_MOL = 100;
 
@@ -54,6 +54,15 @@ public class TubeFurnaceBlockEntity extends SynthesisBlockEntity implements GasR
         }
         charge = charge.plusAll(added);
         setChanged();
+        return true;
+    }
+
+    /** 漏斗口（docs/014）：往料舟投料。 */
+    @Override
+    public boolean insertItem(ItemStack one, boolean simulate) {
+        Mixture added = solidsOf(one);
+        if (added.isEmpty() || charge.totalMoles() + added.totalMoles() > CAPACITY_MOL + 1e-9) return false;
+        if (!simulate) add(added);
         return true;
     }
 
