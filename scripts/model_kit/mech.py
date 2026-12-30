@@ -17,7 +17,7 @@ exactly, or as a ring of rotated segments (ring) when one must see through betwe
 """
 from trtr_gen import FACES, FACING_ROTATION, block_item_model, write
 
-from .states import apply, composite, ghosting, shrunk, texture_key, write_variants
+from .states import apply, composite, ghosting, settle, shrunk, texture_key, write_variants
 
 AXES = 'xyz'
 FACE_AXIS = {'down': 1, 'up': 1, 'north': 2, 'south': 2, 'west': 0, 'east': 0}
@@ -373,7 +373,7 @@ class Shape:
         if self.render_type:
             result['render_type'] = self.render_type
         result['textures'] = {'particle': particle, **dict(sorted(self.textures.items()))}
-        result['elements'] = self.elements
+        result['elements'] = settle(self.elements)
         return composite(result, self.ghosts, self.ghost_textures) if self.ghosts else result
 
     def save(self):

@@ -1,6 +1,6 @@
 # Texture requests: mining gaps (docs/034)
 
-Sprites referenced by the models added while closing the gaps of docs/015, 019, 022 and 018. Not painted. All 16x16, under `assets/trtr/textures/`.
+Sprites referenced by the models added while closing the gaps of docs/015, 019, 022 and 018. Painted by `scripts/paint_gaps_mining_textures.py`. All 16x16, under `assets/trtr/textures/`.
 
 | Path | Used by | Description |
 |---|---|---|
@@ -24,3 +24,6 @@ Sprites referenced by the models added while closing the gaps of docs/015, 019, 
 | `item/blue_glass.png` | item `blue_glass` (knowledge) | A small square pane of deep cobalt-blue glass with a ground edge and one bright corner highlight. |
 | `item/barometer.png` | item `barometer` (knowledge) | A tall glass tube on a wooden board with a brass scale, a silvery mercury column and a small cistern at the foot. |
 | `item/hand_plane.png` | item `hand_plane` (power) | A wooden jack plane seen from the side: a long beech stock, a raked iron held by a wedge, a curl of shaving at the mouth. |
+| `block/nitre_earth_top.png` | block `nitre_earth` (geology) | The same earth from above, the white bloom lying over it in patches. |
+| `block/sulfur_cake.png` | block `frasch_well` (mineworks) | Set sulfur: bright yellow, slightly mottled. |
+| `block/sulfur_molten.png` | block `frasch_well` (mineworks) | Molten sulfur: honey to red-brown with light streaks running down. |

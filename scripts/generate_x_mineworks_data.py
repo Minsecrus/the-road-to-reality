@@ -1,4 +1,5 @@
 """Mine workings (docs/019 section 2: ventilation, drainage, haulage, lighting): recipes, models, loot, tags, translations."""
+from model_kit.fire import Model as Machine, facing_states as machine_states
 from model_kit.mech import At, Band, Beam, Boards, Coil, Shape, Shift, facing_states, item_from_block, states, variant
 from trtr_gen import (block_loot, drops_self, item_model, lang, pool, shaped, shapeless, state_is, tag, unlock, write)
 
@@ -385,103 +386,233 @@ states('dim_torch', {'': variant('dim_torch')})
 states('dim_wall_torch', {f'facing={facing}': variant('dim_wall_torch', y=turn)
                           for facing, turn in {'east': 0, 'south': 90, 'west': 180, 'north': 270}.items()})
 
-# Carbide lamp: a brass water pot over the carbide chamber, a reflector and the jet.
-for lit in (False, True):
-    m = Shape('carbide_lamp_lit' if lit else 'carbide_lamp', 'mech_brass_boards', cutout=True)
-    m.log('y', 0, 7, size=6, wood=BRASS)
-    m.log('y', 7, 12, size=4, wood=BRASS)
-    m.box((4, 5, 3.4), (12, 12, 4), 'mech_brass_boards')
-    m.box((7.6, 8, 2.4), (8.4, 8.8, 3.4), Beam(BRASS, 'z'))
-    if lit:
-        m.box((6, 6.4, 2.2), (10, 12.4, 2.2), At('mech_lamp_flame', 0, 1, 4, 6), glow=15, shade=False)
-    m.save()
-states('carbide_lamp', {'lit=false': variant('carbide_lamp'), 'lit=true': variant('carbide_lamp_lit')})
-item_from_block('carbide_lamp', gui=((30, 225, 0), (0, 1, 0), 1.0))
+# The iron machines are built with the round parts of model_kit.fire, the timber ones with model_kit.mech. `running` is a model
+# of its own: turning wheels blur, rods stand at the other end of their stroke with see-through images of the way there.
+CAST_IRON, WROUGHT, PLATE, STEEL, BRIGHT = ('fire/cast_iron', 'fire/wrought_iron', 'fire/boiler_plate', 'fire/steel', 'fire/steel_bright')
+FLANGE = 'deacon_flange'
 
-# Riveted air receiver standing on end.
-m = Shape('air_receiver', 'mech_iron_boards')
-m.disc('y', CENTRE, 12, 0, 16, 'mech_iron_round', Band(IRON, 'y'))
-for lo in (2, 7.5, 13):
-    m.hoop('y', 12, lo, lo + 1, grow=0.3)
-m.box((7, 6, 1), (9, 8, 2.2), Beam(BRASS, 'z'))
-m.save()
+
+def both(name, build):
+    """The still and the running model of a machine and its states."""
+    for running in (False, True):
+        Machine.spinning = running
+        build(name + '_running' * running, running)
+        Machine.spinning = False
+    machine_states(name, {'running=false': name, 'running=true': name + '_running'})
+    item_from_block(name)
+
+
+def carbide_lamp(lit):
+    """Water tank screwed on the carbide chamber, the jet in the middle of a polished reflector, a hook at the back."""
+    m = Machine('mech_brass_boards', render='cutout')
+    brass = 'mech_brass_boards'
+    m.cyl('y', 8, 8, 2.9, 0, 4.5, brass).cyl('y', 8, 8, 3.1, 4.5, 5.5, 'trim:brass').cyl('y', 8, 8, 2.4, 5.5, 9.5, brass)
+    m.cyl('y', 9, 9, 0.8, 9.5, 10.25, 'trim:steel').box(7.6, 9.5, 7.6, 8.4, 11, 8.4, 'trim:brass').box(6.5, 11, 7.6, 9.5, 11.5, 8.4, 'trim:brass')
+    m.cyl('z', 8, 7.5, 1, 4.6, 6, 'trim:brass').cyl('z', 8, 7.5, 3.6, 4, 4.6, 'trim:steel', cap='fire/steel_disc', fit=True)
+    m.cyl('z', 8, 7.5, 0.5, 3, 4, 'trim:brass')
+    m.box(7.6, 3, 10.4, 8.4, 11.5, 11.2, 'trim:wrought').box(7.6, 11.5, 9, 8.4, 12.2, 11.2, 'trim:wrought')
+    if lit:
+        m.flame(8, 2.9, 3.4, 6.6, 11)
+    return m
+
+
+for lit in (False, True):
+    carbide_lamp(lit).write('carbide_lamp' + '_lit' * lit)
+states('carbide_lamp', {'lit=false': variant('carbide_lamp'), 'lit=true': variant('carbide_lamp_lit')})
+item_from_block('carbide_lamp', gui=((30, 225, 0), (0, 1.5, 0), 1.0))
+
+# Air receiver: a riveted boiler shell on end with dished heads, on three-inch feet; gauge in front, manhole behind.
+m = Machine(PLATE)
+for x in (3.5, 11):
+    for z in (3.5, 11):
+        m.box(x, 0, z, x + 1.5, 2.5, z + 1.5, 'trim:cast')
+m.cyl('y', 8, 8, 4.8, 1, 2, CAST_IRON).cyl('y', 8, 8, 5.9, 2, 13.5, PLATE, cap=WROUGHT, ends='b').cyl('y', 8, 8, 4.8, 13.5, 14.5, WROUGHT).cyl('y', 8, 8, 3, 14.5, 15, CAST_IRON)
+for y in (2.2, 7.4, 12.4):
+    m.cyl('y', 8, 8, 6.1, y, y + 0.9, WROUGHT)
+m.cyl('y', 8, 8, 0.7, 15, 16, 'trim:brass').box(7.5, 9.5, 1.4, 8.5, 10.5, 2.2, 'trim:brass').box(6.5, 9, 0.9, 9.5, 12, 1.5, 'trim:brass', n='fit:gauge')
+m.cyl('z', 8, 5.2, 1.9, 13.8, 14.6, WROUGHT, cap='fire/cylinder_head', ends='b', fit=True).cyl('x', 5, 8, 1.3, 13.8, 14.6, WROUGHT, cap=FLANGE, ends='b', fit=True)
+m.write('air_receiver')
 states('air_receiver', {'': variant('air_receiver')})
 item_from_block('air_receiver')
 
-# One horizontal cylinder on a bed, the delivery pipe at the front.
-m = Shape('air_compressor', 'mech_cast_boards')
-m.box((0, 0, 0), (16, 3, 16), Boards('mech_cast_boards', 'z'))
-m.disc('z', (8, 8.5), 10, 3, 13, 'mech_cast_round', Band(CAST, 'z'))
-m.log('z', 0, 3, size=4, wood=IRON, centre=(8, 8.5))
-m.log('z', 13, 16, size=4, wood=IRON, centre=(8, 8.5))
-m.save()
-facing_states('air_compressor')
-item_from_block('air_compressor')
 
-# Archimedes' screw in an open wooden trough, set on the slant.
-m = Shape('screw_pump', 'mech_oak_boards')
-m.box((2, 0, 0), (14, 2, 16), Boards('mech_wet_boards', 'z'))
-for x in (2, 12.5):
-    m.box((x, 2, 0), (x + 1.5, 12, 16), Boards('mech_oak_boards', 'z'))
-m.log('z', 0, 16, size=4, wood=DARK, centre=(8, 7))
-for z in range(1, 16, 3):
-    m.box((4, 3, z), (12, 11, z + 1), Beam(WET, 'x'))
-m.save()
-facing_states('screw_pump')
-item_from_block('screw_pump')
+def air_compressor(name, running):
+    """Duplex: two finned cylinders side by side, the flywheel between their cranks, the delivery flange in front."""
+    m = Machine(CAST_IRON)
+    m.box(0, 0, 0, 16, 1, 16, CAST_IRON).box(1, 1, 1, 15, 2, 15, CAST_IRON)
+    m.wheel('x', 7.5, 11, 5.2, 7.1, 8.9, CAST_IRON, rim=1.2, hub=1.5, arm=0.8).cyl('x', 7.5, 11, 0.9, 0.5, 15.5, BRIGHT)
+    for x, throw in ((4, 1.2), (12, -1.2)):
+        throw = -throw if running else throw
+        m.box(x - 1.5, 2, 2.5, x + 1.5, 5.5, 7, CAST_IRON).cyl('z', x, 7.5, 2.4, 1.5, 7.5, STEEL)
+        for z in (2.4, 3.9, 5.4, 6.9):
+            m.cyl('z', x, 7.5, 3, z, z + 0.6, CAST_IRON)
+        m.box(x - 0.5, 7, 7.5, x + 0.5, 8, 9.5 + throw, BRIGHT).box(x - 1, 6.5, 8.3 + throw, x + 1, 8.5, 9.3 + throw, 'trim:brass')
+        if running:
+            with m.ghost():
+                m.box(x - 1, 6.5, 8.3, x + 1, 8.5, 9.3, 'trim:brass')
+        side = 1 if x == 4 else 13
+        m.box(side, 2, 9.75, side + 2, 6.8, 12.25, CAST_IRON).box(side, 6.8, 10, side + 2, 8.8, 12, 'trim:brass')
+        m.cyl('x', 7.5, 11, 1.9, *((4.6, 5.4) if x == 4 else (10.6, 11.4)), CAST_IRON).cyl('y', x, 3.2, 0.8, 10, 11.2, 'fire/copper')
+        m.cyl('x', 7.5, 11, 1.7, *((0, 0.6) if x == 4 else (15.4, 16)), STEEL)
+    m.cyl('x', 12, 3.2, 0.9, 3.1, 12.9, 'fire/copper').cyl('z', 8, 12, 1, 0.8, 3.2, 'fire/copper').cyl('z', 8, 12, 2, 0, 0.8, WROUGHT, cap=FLANGE, fit=True)
+    m.write(name)
 
-# Cast pump barrel with the rod going down and the delivery spout at the front.
-m = Shape('piston_pump', 'mech_cast_boards')
-m.disc('y', CENTRE, 10, 2, 13, 'mech_cast_round', Band(CAST, 'y'))
-m.log('y', 0, 2, size=4, wood=IRON)
-m.log('y', 13, 16, size=4, wood=IRON)
-m.box((6, 8, 0), (10, 11, 3), Beam(CAST, 'z'))
-m.box((1, 0, 1), (15, 1.5, 15), Boards('mech_dark_boards', 'x'))
-m.save()
-facing_states('piston_pump')
-item_from_block('piston_pump')
 
-# Rope drum between two cheeks, like the winch but lying along the slope.
-m = Shape('incline_winder', 'mech_oak_boards')
-for x in (0, 14):
-    m.box((x, 0, 1), (x + 2, 14, 15), Boards('mech_oak_boards', 'y'))
-m.disc('x', (8, 8), 10, 2, 14, 'mech_drum_end', Coil('mech_rope_coil', 'x'))
-m.log('x', 0, 16, size=4, wood=IRON, centre=(8, 8))
-m.save()
-facing_states('incline_winder')
-item_from_block('incline_winder')
+both('air_compressor', air_compressor)
 
-# Tripod over the bore with the rope and the drill string; the two wells are a casing head with pipework.
-m = Shape('percussion_drill', 'mech_oak_boards')
-for x, z in ((1, 1), (12, 1), (6.5, 12)):
-    m.box((x, 0, z), (x + 3, 16, z + 3), Beam(OAK, 'y'))
-m.box((1, 13, 1), (15, 16, 15), Boards('mech_dark_boards', 'x'))
-m.box((7.5, 2, 7.5), (8.5, 13, 8.5), Coil('mech_rope_coil', 'x'))
-m.box((7, 0, 7), (9, 2, 9), Beam(IRON, 'y'))
-m.save()
-facing_states('percussion_drill')
-item_from_block('percussion_drill')
-for name, metal in (('brine_well', IRON), ('frasch_well', CAST)):
-    m = Shape(name, 'mech_cast_boards')
-    m.box((1, 0, 1), (15, 2, 15), Boards('mech_cast_boards', 'x'))
-    m.disc('y', CENTRE, 8, 2, 12, 'mech_flange', Band(metal, 'y'))
-    m.log('y', 12, 16, size=4, wood=metal)
-    m.box((6, 6, 0), (10, 10, 4), Beam(metal, 'z'))
-    if name == 'frasch_well':
-        m.box((12, 4, 6), (16, 8, 10), Beam(BRASS, 'x'))
-        m.box((0, 4, 6), (4, 8, 10), Beam(IRON, 'x'))
+TILT = ('x', 22.5, (8, 8, 8))
+
+
+def screw_pump(name, running):
+    """Archimedes' screw in a trough on the slant: it dips at the back and pours out at the front."""
+    m = Shape(name, 'mech_oak_boards')
+    for x in (2, 12.4):
+        m.box((x, 0, 0.6), (x + 1.6, 12.6, 2.4), Beam(OAK, 'y'))
+        m.box((x, 0, 2.4), (x + 1.6, 1.6, 15.6), Beam(DARK, 'z'))
+    m.box((3.6, 9.7, 0.7), (12.4, 11.7, 2.3), Beam(OAK, 'x'))
+    m.box((3.6, 0.2, 13.6), (12.4, 1.4, 15.2), Beam(DARK, 'x'))
+    m.box((3.7, 3, 1.2), (12.3, 4, 16.2), Boards('mech_wet_boards', 'z'), rot=TILT)
+    for x in (3.7, 11.3):
+        m.box((x, 4, 1.2), (x + 1, 8.6, 16.2), Boards('mech_oak_boards', 'z'), rot=TILT)
+    m.box((7, 7, 1), (9, 9, 16.4), Beam(DARK, 'z'), rot=TILT)
+
+    def thread(turn):
+        for step in range(19):
+            z, side = 1.6 + 0.75 * step, (step + turn) % 4
+            a, b = [((5.6, 9), (10.4, 11.3)), ((9, 5.6), (11.2, 10.4)), ((5.6, 4.7), (10.4, 7)), ((4.8, 5.6), (7, 10.4))][side]
+            m.box((*a, z), (*b, z + 1), Beam(PALE, 'x' if side % 2 == 0 else 'y'), rot=TILT)
+
+    thread(2 if running else 0)
+    if running:
+        with m.ghost():
+            thread(1)
+        m.box((4.7, 4, 1.2), (11.3, 6.2, 16.2), 'mech_water', skip=ONLY_UP, rot=TILT)
+        m.box((4.7, 3.2, 0.1), (11.3, 8.6, 0.6), 'mech_water', skip=('down', 'south'))
     m.save()
-    facing_states(name)
-    item_from_block(name)
 
-# Running looks (docs/033): the moving parts blur, like the mine fan's.
-running_states('air_compressor', ['mech_iron_round', 'mech_iron_beam', 'mech_iron_end'])
-running_states('screw_pump', ['mech_dark_round', 'mech_dark_beam', 'mech_dark_end', 'mech_wet_beam', 'mech_wet_end'])
-running_states('piston_pump', ['mech_iron_round', 'mech_iron_beam', 'mech_iron_end'])
-running_states('incline_winder', ['mech_drum_end', 'mech_rope_coil'])
-running_states('percussion_drill', ['mech_rope_coil', 'mech_iron_beam', 'mech_iron_end'])
-running_states('brine_well', ['mech_iron_round', 'mech_iron_beam', 'mech_iron_end', 'mech_flange'])
-running_states('frasch_well', ['mech_cast_round', 'mech_cast_beam', 'mech_cast_end', 'mech_flange'])
+
+def piston_pump(name, running):
+    """A flanged barrel under its crank, a copper air vessel behind it, the delivery pipe in front."""
+    drop = 1.8 if running else 0
+    m = Machine(CAST_IRON)
+    m.box(1, 0, 1, 15, 1.25, 15, 'fire/oak')
+    m.cyl('y', 8, 8, 3.6, 1.25, 2.25, CAST_IRON, cap='fire/cylinder_head', fit=True).cyl('y', 8, 8, 2.7, 2.25, 8.5, CAST_IRON)
+    m.cyl('y', 8, 8, 3.6, 8.5, 9.25, CAST_IRON, cap='fire/cylinder_head', fit=True).cyl('y', 8, 8, 1.1, 9.25, 10, 'trim:brass')
+    m.cyl('z', 8, 6, 1.6, 0.8, 6, WROUGHT).cyl('z', 8, 6, 2.6, 0, 0.8, WROUGHT, cap=FLANGE, fit=True)
+    m.box(7, 4.5, 10, 9, 6, 13, CAST_IRON).cyl('y', 8, 12.75, 2, 3, 8.5, 'fire/copper').cyl('y', 8, 12.75, 1.3, 8.5, 9.25, 'fire/copper')
+    m.cyl('y', 8, 12.75, 2.3, 2, 3, 'trim:brass')
+    for x in (2, 12.5):
+        m.box(x, 1.25, 6.5, x + 1.5, 12, 9.5, CAST_IRON).box(x - 0.1, 12, 6.75, x + 1.6, 14.25, 9.25, 'trim:brass')
+    m.cyl('x', 13, 8, 0.8, 1, 15, BRIGHT)
+    for x in (6, 9):
+        m.cyl('x', 13, 8, 2.5, x, x + 1, STEEL, cap='look/spin/fire/steel_disc' if running else 'fire/steel_disc', fit=True)
+    m.box(7.6, 10 - drop / 2, 7.6, 8.4, 14.5 - drop, 8.4, BRIGHT).box(7.1, 13.2 - drop, 7, 8.9, 14.8 - drop, 9, 'trim:brass')
+    if running:
+        with m.ghost():
+            m.box(7.1, 13, 7, 8.9, 14.6, 9, 'trim:brass')
+    m.write(name)
+
+
+def incline_winder(name, running):
+    """A big rope drum between A-frames, braked by a band on its rim; the rope runs off downhill, to the front."""
+    m = Shape(name, 'mech_oak_boards')
+    spin = 'look/spin/' if running else ''
+    for x in (0, 14):
+        m.box((x, 0, 1), (x + 2, 1.8, 15), Beam(DARK, 'z'))
+        for lean in (22.5, -22.5):
+            m.box((x + 0.3 + (lean > 0) * 0.1, 0.8, 7), (x + 1.7 - (lean > 0) * 0.1, 13.4, 9), Beam(OAK, 'y'), rot=('x', lean, (8, 13, 8)))
+        m.box((x + 0.1, 5.8, 4.6), (x + 1.9, 7.6, 11.4), Beam(OAK, 'z'))
+        m.box((x, 12, 6.6), (x + 2, 14, 9.4), Beam(DARK, 'z'))
+        m.box((x + 0.2, 7.6, 6.7), (x + 1.8, 9.2, 9.3), Beam(IRON, 'z'))
+    for z in (2, 12.4):
+        m.box((2, 0.2, z), (14, 1.6, z + 1.6), Beam(DARK, 'x'))
+    m.log('x', 0, 16, size=4, wood=IRON, centre=(8, 8))
+    m.disc('x', (8, 8), 8, 3.4, 11.6, 'mech_drum_end', Coil(spin + 'mech_rope_coil', 'x'))
+    for x in (2.6, 11.6):
+        m.disc('x', (8, 8), 12, x, x + 0.8, f'{spin}{DARK}_round', Band(spin + DARK, 'x'))
+    m.disc('x', (8, 8), 12, 12.5, 13.7, f'{spin}{CAST}_round', Band(spin + CAST, 'x'))
+    m.box((12.6, 13.6, 4), (13.6, 14.6, 15.8), Beam(IRON, 'z'), rot=('x', 0 if running else -22.5, (13, 14, 5)))  # the brake lever, up when it runs
+    m.box((7.5, 11.6, 0.2), (8.5, 12.4, 8), Coil('mech_rope_coil', 'x'), rot=('x', -22.5, (8, 12, 8)))
+    m.save()
+
+
+def percussion_drill(name, running):
+    """A derrick of two leaning frames: over the sheave hangs the string of tools that is lifted and dropped in the bore."""
+    lift = 2.4 if running else 0
+    m = Shape(name, 'mech_oak_boards')
+    for z in (1.2, 12.8):
+        for lean in (22.5, -22.5):
+            m.box((7.2, -0.8, z + (lean > 0) * 0.1), (8.8, 15.2, z + 2 - (lean > 0) * 0.1), Beam(OAK, 'y'), rot=('z', lean, (8, 15, z)))
+        m.box((3.6, 4.6, z + 0.4), (12.4, 6, z + 1.6), Beam(DARK, 'x'))
+        m.box((5.6, 9, z + 0.4), (10.4, 10.2, z + 1.6), Beam(DARK, 'x'))
+    m.box((6.8, 14, 1), (9.2, 16, 15), Beam(DARK, 'z'))
+    m.disc('x', (8, 12.4), 4, 7.4, 8.6, f'{CAST}_round', Band(CAST, 'x'))
+    m.disc('y', CENTRE, 6, 0, 1.2, f'{CAST}_round', Band(CAST, 'y')).disc('y', CENTRE, 4, 1.2, 2, 'mech_flange', Band(IRON, 'y'))
+
+    def tools(up):
+        m.box((7.2, 2 + up, 7.2), (8.8, 7 + up, 8.8), Beam(IRON, 'y'))
+        m.box((6.8, 6 + up, 6.8), (9.2, 7.2 + up, 9.2), Beam(CAST, 'y'))
+
+    tools(lift)
+    if running:
+        with m.ghost():
+            tools(lift / 2)
+    m.box((7.6, 7 + lift, 7.6), (8.4, 11, 8.4), Coil('mech_rope_coil', 'x'))
+    spin = 'look/spin/' if running else ''
+    m.log('x', 3.5, 12.5, size=4, wood=IRON, centre=(13.8, 3.2))
+    m.disc('x', (13.8, 3.2), 5, 5.4, 10.6, 'mech_drum_end', Coil(spin + 'mech_rope_coil', 'x'))
+    m.save()
+
+
+def pumping_beam(m, running):
+    """A post, the beam rocking on it and the polished rod it works, on the axis of the block."""
+    tilt = ('z', 22.5, (12.75, 14, 8))
+    m.box(12, 1, 7, 13.5, 13.5, 9, 'fire/oak_upright').box(11.8, 13.2, 6.8, 13.7, 14.8, 9.2, 'trim:wrought')
+    beam = lambda rot: m.box(6.5, 13.4, 7.4, 15.5, 14.6, 8.6, 'fire/oak', rot=rot).box(14.2, 12.4, 7, 15.7, 15.2, 9, 'trim:cast', rot=rot)
+    beam(tilt if running else None)
+    if running:
+        with m.ghost():
+            beam(None)
+    m.box(7.6, 11.5, 7.6, 8.4, 12.2 if running else 13.6, 8.4, BRIGHT)
+
+
+def brine_well(name, running):
+    """Casing head of a solution well: water goes down one pipe at the side, brine comes up and leaves in front."""
+    m = Machine(CAST_IRON)
+    m.box(1, 0, 1, 15, 1, 15, 'fire/oak')
+    for x0, z0, x1, z1 in ((2, 2.5, 5.5, 5), (9.5, 11.5, 13, 13.5), (3, 10.5, 4.5, 12)):  # salt where it drips
+        m.box(x0, 1, z0, x1, 1.4, z1, 'salt_spring_rim')
+    m.cyl('y', 8, 8, 2.4, 1, 6, WROUGHT)
+    for y in (5.5, 6.4):
+        m.cyl('y', 8, 8, 3.6, y, y + 0.8, CAST_IRON, cap='fire/cylinder_head', fit=True)
+    m.cyl('y', 8, 8, 2.2, 7.2, 10.5, CAST_IRON).cyl('y', 8, 8, 1.2, 10.5, 11.5, 'trim:brass')
+    m.cyl('z', 8, 8.8, 1.4, 0.8, 6.5, CAST_IRON).cyl('z', 8, 8.8, 2.5, 0, 0.8, WROUGHT, cap=FLANGE, fit=True)
+    m.cyl('x', 3.6, 8, 1.1, 0.8, 6, WROUGHT).cyl('x', 3.6, 8, 2, 0, 0.8, WROUGHT, cap=FLANGE, fit=True)
+    m.handwheel('z', 4.6, 8.8, 1.6, 4.2, 'trim:paint').box(4.2, 8.4, 4.6, 6.5, 9.2, 5.2, 'trim:brass')
+    pumping_beam(m, running)
+    m.write(name)
+
+
+def frasch_well(name, running):
+    """Three pipes one inside the other: superheated water outermost (lagged, from the left), compressed air down the
+    middle (from the right), molten sulfur up between them and out in front."""
+    m = Machine(CAST_IRON)
+    m.box(1, 0, 1, 15, 1, 15, CAST_IRON)
+    m.cyl('y', 8, 8, 3.4, 1, 4.6, 'fire/clay_pipe').cyl('y', 8, 8, 4.2, 4.6, 5.4, CAST_IRON, cap='fire/cylinder_head', fit=True)
+    m.cyl('y', 8, 8, 2.6, 5.4, 9.2, CAST_IRON).cyl('y', 8, 8, 3.4, 9.2, 10, CAST_IRON, cap='fire/cylinder_head', fit=True)
+    m.cyl('y', 8, 8, 1.4, 10, 13, WROUGHT).cyl('y', 8, 8, 0.6, 13, 14.6, 'trim:brass').handwheel('y', 8, 8, 2.4, 14.6, 'trim:paint')
+    m.cyl('x', 3, 8, 1.5, 0.8, 5.5, 'fire/clay_pipe').cyl('x', 3, 8, 2.4, 0, 0.8, WROUGHT, cap=FLANGE, fit=True)
+    m.cyl('x', 11.5, 8, 0.8, 9, 15.2, 'fire/copper').cyl('x', 11.5, 8, 1.7, 15.2, 16, WROUGHT, cap=FLANGE, fit=True)
+    m.cyl('z', 8, 7.4, 1.4, 1.5, 6, CAST_IRON).cyl('z', 8, 7.4, 1.9, 0.7, 1.5, WROUGHT, cap=FLANGE, fit=True)
+    m.box(4, 1, 0.2, 12, 1.8, 4, 'sulfur_cake').box(5.5, 1.8, 0.8, 10.5, 2.5, 3.2, 'sulfur_cake')
+    if running:
+        m.box(7.2, 2.4, 0.6, 8.8, 7.4, 1.2, 'sulfur_molten').box(6, 2.5, 0.4, 10, 2.8, 2.8, 'sulfur_molten')
+    m.box(5, 1, 11.6, 11, 4.4, 14.8, CAST_IRON).cyl('x', 3.4, 13.2, 0.7, 4, 13, BRIGHT).wheel('x', 4, 13, 2.8, 11.8, 12.8, CAST_IRON, rim=0.8, hub=0.9, arm=0.6)
+    m.write(name)
+
+
+for machine in (screw_pump, piston_pump, incline_winder, percussion_drill, brine_well, frasch_well):
+    both(machine.__name__, machine)
 
 GEAR = ['carbide_lamp', 'air_compressor', 'air_receiver', 'screw_pump', 'piston_pump', 'incline_winder',
         'percussion_drill', 'brine_well', 'frasch_well']

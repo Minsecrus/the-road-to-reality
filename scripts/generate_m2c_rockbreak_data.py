@@ -1,4 +1,5 @@
 """M2c rock breaking (docs/019 sections 1 and 2-roof): recipes, models, loot, tags, translations."""
+from model_kit.fire import Model
 from model_kit.mech import At, Beam, Boards, Coil, Shape, Shift, item_from_block, key, states, variant
 from trtr_gen import block_loot, drops_self, item_model, lang, pool, shaped, shapeless, state_is, tag, unlock, write
 
@@ -110,14 +111,16 @@ states('timber_set', {key({'axis': axis, 'propped': propped}): variant('timber_s
                       for axis, y in (('x', 0), ('z', 90)) for propped in (False, True)})
 item_from_block('timber_set')
 
-# Rolled I-beam under the roof: two flanges and a web, bolted fishplates at the joints.
-m = Shape('steel_support', 'mech_iron_boards')
-m.box((0, 14, 4), (16, 16, 12), Boards('mech_iron_boards', 'x'))
-m.box((0, 7, 4), (16, 9, 12), Boards('mech_iron_boards', 'x'))
-m.box((0, 9, 7), (16, 14, 9), Beam(IRON, 'x'))
-for x in (1, 13):
-    m.box((x, 9.5, 6.5), (x + 2, 13.5, 9.5), Beam(DARK, 'y'))
-m.save()
+# Rolled I-beam under the roof. Beams in a line are joined by bolted fishplates on both sides of the web.
+m = Model('fire/steel')
+m.box(0, 14.5, 4, 16, 16, 12, 'fire/steel').box(0, 7, 4, 16, 8.5, 12, 'fire/steel').box(0, 8.5, 7.25, 16, 14.5, 8.75, 'fire/steel')
+for x in (0, 13):
+    m.box(x, 9.5, 6.5, x + 3, 13.5, 9.5, 'fire/wrought_iron')
+    for y in (10, 12):
+        m.box(x + 1, y, 6, x + 2, y + 1, 10, 'trim:cast', n='fit:bolt', s='fit:bolt')
+for x in (4, 9.5):  # hardwood wedges driven in against the roof
+    m.box(x, 15.2, 2.5, x + 2.5, 16, 13.5, 'fire/oak')
+m.write('steel_support')
 states('steel_support', {'axis=x': variant('steel_support'), 'axis=z': variant('steel_support', y=90)})
 item_from_block('steel_support')
 

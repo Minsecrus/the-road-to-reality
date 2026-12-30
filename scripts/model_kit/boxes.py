@@ -18,7 +18,7 @@ from contextlib import contextmanager
 
 from trtr_gen import ROOT, write
 
-from .states import apply, facing_variants, shrunk, texture_key, write_variants
+from .states import apply, facing_variants, settle, shrunk, texture_key, write_variants
 
 NAMES = {'n': 'north', 's': 'south', 'e': 'east', 'w': 'west', 'u': 'up', 'd': 'down'}
 LAYERS = ['solid', 'cutout', 'translucent']
@@ -172,6 +172,7 @@ class Model:
     def json(self):
         particle = self.path(self.particle)
         used = [layer for layer in LAYERS if self.elements[layer]]
+        settle([element for layer in used for element in self.elements[layer]])
         head = {'parent': 'minecraft:block/block'}
         if len(used) == 1:
             layer = used[0]

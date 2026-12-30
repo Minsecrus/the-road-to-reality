@@ -105,6 +105,9 @@ for name in ITEMS:
 write('assets/trtr/models/block/quartz_sand.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'trtr:block/quartz_sand'}})
 write('assets/trtr/blockstates/quartz_sand.json', {'variants': {'': {'model': 'trtr:block/quartz_sand'}}})
 block_item_model('quartz_sand')
+# Nitre earth: the efflorescence creeps out along the top of the sides and lies in patches on top.
+write('assets/trtr/models/block/nitre_earth.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
+    'side': 'trtr:block/nitre_earth', 'top': 'trtr:block/nitre_earth_top', 'bottom': 'trtr:block/nitre_earth_top'}})
 drops_self('quartz_sand')
 block_model('salt_spring', [cuboid([1, 0, 1], [15, 1, 15], 'rim'), cuboid([3, 1, 3], [13, 1.5, 13], 'pool'),
                             cuboid([1, 1, 1], [3, 2, 15], 'rim'), cuboid([13, 1, 1], [15, 2, 15], 'rim'),

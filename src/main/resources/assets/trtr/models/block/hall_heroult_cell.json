@@ -178,8 +178,8 @@
       }
     },
     {
-      "from": [1, 13, 4.5],
-      "to": [15, 15, 6.5],
+      "from": [1, 13, 4.52],
+      "to": [15, 15, 6.48],
       "faces": {
         "north": {"uv": [0, 1, 14, 3], "texture": "#aluminium"},
         "south": {"uv": [0, 1, 14, 3], "texture": "#aluminium"},
@@ -190,8 +190,8 @@
       }
     },
     {
-      "from": [1, 13, 9.5],
-      "to": [15, 15, 11.5],
+      "from": [1, 13, 9.52],
+      "to": [15, 15, 11.48],
       "faces": {
         "north": {"uv": [0, 1, 14, 3], "texture": "#aluminium"},
         "south": {"uv": [0, 1, 14, 3], "texture": "#aluminium"},

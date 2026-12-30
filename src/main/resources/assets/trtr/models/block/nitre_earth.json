@@ -1,6 +1,8 @@
 {
-  "parent": "minecraft:block/cube_all",
+  "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "all": "trtr:block/nitre_earth"
+    "side": "trtr:block/nitre_earth",
+    "top": "trtr:block/nitre_earth_top",
+    "bottom": "trtr:block/nitre_earth_top"
   }
 }

@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
@@ -62,7 +63,7 @@ public final class MineGearModule {
 
     // —— 压缩空气 ——
     public static final DeferredBlock<MachineBlock> AIR_COMPRESSOR = block("air_compressor",
-            () -> new MachineBlock(iron(), Block.box(0, 0, 0, 16, 14, 16), MineGearEntities.AirCompressorBlockEntity::new));
+            () -> new MachineBlock(iron(), Shapes.or(Block.box(0, 0, 0, 16, 2, 16), Block.box(1, 2, 1.5, 15, 11, 7.5), Block.box(6.8, 2, 5.8, 9.2, 12.75, 16), Block.box(0, 2, 9.1, 16, 9.4, 12.9), Block.box(3, 10.5, 0, 13, 14, 4.2)), MineGearEntities.AirCompressorBlockEntity::new));
     public static final DeferredBlock<MineGearBlocks.AirReceiverBlock> AIR_RECEIVER = block("air_receiver",
             () -> new MineGearBlocks.AirReceiverBlock(iron()));
     /** 风钻：20/秒，离储气罐 16 格以内。 */
@@ -71,9 +72,9 @@ public final class MineGearModule {
 
     // —— 排水 ——
     public static final DeferredBlock<MachineBlock> SCREW_PUMP = block("screw_pump",
-            () -> new MachineBlock(wood(), Block.box(2, 0, 0, 14, 16, 16), MineGearEntities.LiftPumpBlockEntity::new));
+            () -> new MachineBlock(wood(), Block.box(2, 0, 0, 14, 13, 16), MineGearEntities.LiftPumpBlockEntity::new));
     public static final DeferredBlock<MachineBlock> PISTON_PUMP = block("piston_pump",
-            () -> new MachineBlock(iron(), Block.box(1, 0, 1, 15, 16, 15), MineGearEntities.LiftPumpBlockEntity::new));
+            () -> new MachineBlock(iron(), Shapes.or(Block.box(1, 0, 1, 15, 1.25, 15), Block.box(4.4, 1.25, 4.4, 11.6, 10, 15), Block.box(5.4, 3.4, 0, 10.6, 8.6, 4.4), Block.box(1, 1.25, 5.5, 15, 15.5, 10.5)), MineGearEntities.LiftPumpBlockEntity::new));
 
     // —— 提升与运输 ——
     public static final DeferredBlock<MineGearBlocks.InclineWinderBlock> INCLINE_WINDER = block("incline_winder",
@@ -81,11 +82,11 @@ public final class MineGearModule {
 
     // —— 钻探、溶采、弗拉施法 ——
     public static final DeferredBlock<MachineBlock> PERCUSSION_DRILL = block("percussion_drill",
-            () -> new MachineBlock(wood(), Block.box(1, 0, 1, 15, 16, 15), MineGearEntities.WellBlockEntity::new));
+            () -> new MachineBlock(wood(), Shapes.or(Block.box(1, 0, 1, 15, 7, 15), Block.box(4, 7, 1, 12, 16, 15)), MineGearEntities.WellBlockEntity::new));
     public static final DeferredBlock<MachineBlock> BRINE_WELL = block("brine_well",
-            () -> new MachineBlock(iron(), Block.box(1, 0, 1, 15, 16, 15), MineGearEntities.WellBlockEntity::new));
+            () -> new MachineBlock(iron(), Shapes.or(Block.box(1, 0, 1, 15, 1, 15), Block.box(4.4, 1, 4.4, 11.6, 11.5, 11.6), Block.box(5.5, 6.3, 0, 10.5, 11.3, 4.4), Block.box(0, 1.6, 6, 4.4, 5.6, 10), Block.box(6.5, 11.5, 6.8, 16, 15.2, 9.2), Block.box(12, 1, 7, 13.5, 11.5, 9)), MineGearEntities.WellBlockEntity::new));
     public static final DeferredBlock<MachineBlock> FRASCH_WELL = block("frasch_well",
-            () -> new MachineBlock(iron(), Block.box(1, 0, 1, 15, 16, 15), MineGearEntities.WellBlockEntity::new));
+            () -> new MachineBlock(iron(), Shapes.or(Block.box(1, 0, 1, 15, 1, 15), Block.box(3.8, 1, 3.8, 12.2, 5.4, 12.2), Block.box(4.6, 5.4, 4.6, 11.4, 15.4, 11.4), Block.box(0, 0.6, 5.6, 3.8, 5.4, 10.4), Block.box(11.4, 9.8, 6.3, 16, 13.2, 9.7), Block.box(4, 1, 0.2, 12, 9.3, 4.6), Block.box(4, 1, 10.2, 13, 6.8, 15.8)), MineGearEntities.WellBlockEntity::new));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MineGearEntities.AirCompressorBlockEntity>> AIR_COMPRESSOR_ENTITY =
             entity("air_compressor", MineGearEntities.AirCompressorBlockEntity::new, AIR_COMPRESSOR);

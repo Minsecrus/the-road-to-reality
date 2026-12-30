@@ -189,7 +189,7 @@
       "textures": {"glass_blown": "trtr:block/fuse_box_glass_blown", "particle": "trtr:block/fuse_box_side"},
       "elements": [
         {
-          "from": [4.5, 6, 6],
+          "from": [4.5, 6.02, 6],
           "to": [11.5, 10, 10],
           "faces": {
             "north": {"uv": [4.5, 6, 11.5, 10], "texture": "#glass_blown"},
