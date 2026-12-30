@@ -3079,5 +3079,16 @@
   "tooltip.trtr.tallow": "点油灯、做脂烛、配淬火油，给白鞣革加脂",
   "tooltip.trtr.plant_oil": "点油灯、封存熟肉",
   "tooltip.trtr.raw_oil_lamp": "入陶窑烧成油灯",
-  "tooltip.trtr.raw_steamer": "入陶窑烧成陶甑"
+  "tooltip.trtr.raw_steamer": "入陶窑烧成陶甑",
+  "tooltip.trtr.rubble": "挖开得散石",
+  "tooltip.trtr.timber_prop": "立在顶板下，要一路立到实地；潮湿巷道里会烂，拿煤沥青右键涂过就不腐",
+  "tooltip.trtr.timber_set": "横架在两根支柱或两边岩壁之间，撑住 3 格；潮湿处会烂，涂煤沥青不腐",
+  "tooltip.trtr.masonry_arch": "连成一道拱，两头落在实地或岩壁上，撑住 5 格；不腐",
+  "tooltip.trtr.steel_support": "横梁最长 5 格，两头要有腿或顶着岩壁；不腐",
+  "tooltip.trtr.plug_and_feathers": "对着空炮眼右键：沿一排劈开 3 个炮眼的石头",
+  "tooltip.trtr.drill_steel": "对着岩面右键打炮眼，约 20 下一个；潜行右键直接凿岩",
+  "tooltip.trtr.wooden_wedge": "打进有裂纹的层状岩石，浇水胀开，沿层裂下石坯",
+  "tooltip.trtr.black_powder": "装进炮眼（至多 4 份），塞黏土、插引线、点火。没塞住只有五分之一的劲；会哑炮，哑炮 30 秒内一碰就炸",
+  "tooltip.trtr.fuse": "插进装好药的炮眼，至多 8 根，每根烧 1 秒；拿火把或打火石点",
+  "tooltip.trtr.stone_blank": "合成格里配一把凿子修成方石；两块凿成磨石。凿子不消耗"
 }

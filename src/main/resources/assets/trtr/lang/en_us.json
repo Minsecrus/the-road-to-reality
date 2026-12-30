@@ -3079,5 +3079,16 @@
   "tooltip.trtr.tallow": "Fuel for lamps, candles, quench oil, and fat-liquoring tawed leather",
   "tooltip.trtr.plant_oil": "Burns in a lamp; seals potted meat",
   "tooltip.trtr.raw_oil_lamp": "Fire it in a kiln",
-  "tooltip.trtr.raw_steamer": "Fire it in a kiln"
+  "tooltip.trtr.raw_steamer": "Fire it in a kiln",
+  "tooltip.trtr.rubble": "Dig it for loose stones",
+  "tooltip.trtr.timber_prop": "Stand it under the roof, all the way down to solid ground; it rots in damp workings unless tarred with coal-tar pitch",
+  "tooltip.trtr.timber_set": "Lay it across between props or rock walls: it holds 3 blocks; it rots in the damp unless tarred",
+  "tooltip.trtr.masonry_arch": "Laid end to end with both ends on solid rock: holds 5 blocks; it never rots",
+  "tooltip.trtr.steel_support": "A beam of up to 5 blocks with legs or rock at both ends; it never rots",
+  "tooltip.trtr.plug_and_feathers": "Use on an empty drill hole: splits the rock along a row of three holes",
+  "tooltip.trtr.drill_steel": "Use on a rock face to drill a hole, about 20 strikes; sneak-use to chip the rock instead",
+  "tooltip.trtr.wooden_wedge": "Drive it into a crack in bedded rock and wet it: it swells and splits off a stone blank",
+  "tooltip.trtr.black_powder": "Charge a drill hole (four at most), tamp it with clay, fit a fuse, light it. Untamped it has a fifth of the force; it can misfire, and a misfire touched within 30 seconds goes off",
+  "tooltip.trtr.fuse": "Fit it in a charged hole, up to 8, a second each; light it with a torch or flint and steel",
+  "tooltip.trtr.stone_blank": "With a chisel in the crafting grid it dresses into squared stone; two make a millstone. The chisel is kept"
 }
