@@ -11,6 +11,27 @@
     },
     "trtr:foul_water_bottle": {
       "0": 0.1
+    },
+    "trtr:compost": {
+      "0": 0.2
+    },
+    "trtr:guano": {
+      "0": 0.5
+    },
+    "trtr:magnesia_brick": {
+      "0": 0.6
+    },
+    "trtr:magnesia_bricks": {
+      "0": 2.4
+    },
+    "trtr:chrome_charge": {
+      "0": 3.0
+    },
+    "trtr:chrome_clinker": {
+      "0": 3.5
+    },
+    "trtr:chrome_salt": {
+      "0": 3.0
     }
   }
 }

@@ -1069,7 +1069,8 @@ for recipe, ingredient in {'tin_can': 'tinplate', 'packed_can': 'tin_can', 'cann
                            'preserving': 'copper_pot', 'boiled_water': 'foul_water_bottle', 'clarified_water': 'foul_water_bottle'}.items():
     unlock(recipe, ingredient)
 write('data/trtr/trtr/economy/provisions.json', {'values': {f'trtr:{name}': {'0': value} for name, value in {
-    'tinplate': 2.0, 'tinned_copper_pot': 6.0, 'berry_preserve': 0.6, 'foul_water_bottle': 0.1}.items()}})
+    'tinplate': 2.0, 'tinned_copper_pot': 6.0, 'berry_preserve': 0.6, 'foul_water_bottle': 0.1, 'compost': 0.2, 'guano': 0.5,
+    'magnesia_brick': 0.6, 'magnesia_bricks': 2.4, 'chrome_charge': 3.0, 'chrome_clinker': 3.5, 'chrome_salt': 3.0}.items()}})
 t.update({
     'tooltip.trtr.verdigris': ('泛着一层绿', 'Tinged green'),
     'message.trtr.ate_verdigris': ('一股铜腥味，胃里翻腾：铜锅煮酸的会溶出铜绿', 'It tastes of copper and your stomach turns: sour food dissolves verdigris from a bare copper pot'),
