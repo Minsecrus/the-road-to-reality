@@ -26,7 +26,7 @@ public enum OreType {
     HEMATITE("minecraft:iron_ore", true, ore("hematite", 9), minor("phosphorus", 0.0125), gangue("silica", 6)),
     BOG_IRON("trtr:bog_iron", false, ore("goethite", 10), minor("phosphorus", 0.0375), gangue("silica", 5)),
     GOSSAN("trtr:gossan", false, ore("goethite", 7), ore("malachite", 0.3), minor("arsenic", 0.05), gangue("silica", 8)),
-    MAGNETITE("trtr:magnetite_ore", true, ore("magnetite", 6), minor("chalcopyrite", 0.3), gangue("silica", 5)),
+    MAGNETITE("trtr:magnetite_ore", true, ore("magnetite", 6), minor("chalcopyrite", 0.3), minor("coulsonite", 0.05), gangue("silica", 5)),
     BANDED_IRON("trtr:banded_iron", true, ore("hematite", 4.5), ore("magnetite", 1), gangue("silica", 14)),
     SIDERITE("trtr:siderite_ore", true, ore("siderite", 8), minor("pyrolusite", 0.3), gangue("silica", 5)),
     GALENA("trtr:galena_ore", true, ore("galena", 8), minor("sphalerite", 3), minor("silver", 0.02), gangue("calcium_carbonate", 6)),

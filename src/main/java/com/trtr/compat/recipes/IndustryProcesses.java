@@ -17,6 +17,7 @@ import com.trtr.process.NitreRules;
 import com.trtr.process.Rolling;
 import com.trtr.process.SodaRules;
 import com.trtr.process.Steelmaking;
+import com.trtr.process.VanadiumRules;
 
 /**
  * M4 设备的查看器条目（docs/034：028 写成时还没有这些设备）。每台设备一条代表性条目，
@@ -76,6 +77,8 @@ public final class IndustryProcesses {
                 .cond("puddle", Arg.num(Steelmaking.PUDDLE_SECONDS_PER_INGOT)).temperature(Steelmaking.PUDDLE_MIN_K).build());
         entries.add(ProcessEntry.of(ProcessCategory.STEELMAKING, "converter").in("trtr:pig_iron", 1).out(BAR, 1)
                 .cond("converter_blow").temperature(1900).build());
+        entries.add(ProcessEntry.of(ProcessCategory.STEELMAKING, "vanadium_slag").in("trtr:pig_iron", 1).out("trtr:vanadium_slag", 1)
+                .cond("vanadium_slag").reaction("vanadium_blow").build());
         entries.add(ProcessEntry.of(ProcessCategory.STEELMAKING, "open_hearth").in("trtr:pig_iron", 1).in(BAR, 1).out(BAR, 2)
                 .cond("hearth_slow").temperature(1900).build());
     }
@@ -119,6 +122,19 @@ public final class IndustryProcesses {
                 .in("trtr:sulfur", 1).in("trtr:platinum_net", 1).out("trtr:crystals", 1)
                 .cond("contact_window", Arg.num(AcidRules.CONTACT_MIN_K), Arg.num(AcidRules.CONTACT_MAX_K))
                 .reaction("contact_oxidation").build());
+        entries.add(ProcessEntry.of(ProcessCategory.ACID_WORKS, "vanadium_charge")
+                .in("trtr:ground_vanadium_slag", 1).in("trtr:soda_ash", 2).out("trtr:vanadium_charge", 1)
+                .cond("vanadium_soda").build());
+        entries.add(ProcessEntry.of(ProcessCategory.ACID_WORKS, "vanadium_roast")
+                .in("trtr:vanadium_charge", 1).out("trtr:roasted_vanadium_slag", 1)
+                .cond("vanadium_leach").temperature(VanadiumRules.ROAST_K).reaction("vanadium_roasting").build());
+        entries.add(ProcessEntry.of(ProcessCategory.ACID_WORKS, "vanadium_precipitation")
+                .in("trtr:roasted_vanadium_slag", 1).in("trtr:ammonium_sulfate", 1).out("trtr:crystals", 1)
+                .cond("vanadium_precipitate").reaction("vanadate_precipitation_sulfate").build());
+        entries.add(ProcessEntry.of(ProcessCategory.ACID_WORKS, "vanadium_catalyst")
+                .in("trtr:crystals", 1).in("trtr:potash", 1).in("trtr:diatomite", 1).out("trtr:vanadium_catalyst", 1)
+                .cond("vanadium_catalyst", Arg.num(VanadiumRules.CALCINE_K), Arg.num(VanadiumRules.CATALYST_MOL))
+                .reaction("metavanadate_calcination").build());
         entries.add(ProcessEntry.of(ProcessCategory.ACID_WORKS, "deacon")
                 .in("trtr:crystals", 1).out("trtr:crystals", 1)
                 .cond("deacon_window", Arg.num(Deacon.MIN_K), Arg.num(Deacon.MAX_K)).reaction("deacon_chlorine").build());

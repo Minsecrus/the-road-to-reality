@@ -18,6 +18,10 @@
     "trtr:sand_mold",
     "trtr:coin",
     "trtr:amalgam",
-    "trtr:dull_bell"
+    "trtr:dull_bell",
+    "trtr:vanadium_slag",
+    "trtr:ground_vanadium_slag",
+    "trtr:vanadium_charge",
+    "trtr:roasted_vanadium_slag"
   ]
 }

@@ -138,7 +138,8 @@ tag('item', 'settler/small_change', ['trtr:salt', 'trtr:cloth', 'trtr:copper_rin
 # Carriers told apart only by what they hold: a bare one has no worth of its own, a filled one is worth its contents.
 tag('item', 'settler/priced_by_contents', [f'trtr:{name}' for name in [
     'slag', 'crude_copper', 'tailings', 'metal_button', 'anode_slime', 'ore_chunk', 'crystals', 'blast_furnace_slag', 'ground_slag',
-    'liquation_cake', 'silver_button', 'alloy_steel_ingot', 'thermite_regulus', 'spent_cupel', 'sand_mold', 'coin']])
+    'liquation_cake', 'silver_button', 'alloy_steel_ingot', 'thermite_regulus', 'spent_cupel', 'sand_mold', 'coin',
+    'vanadium_slag', 'ground_vanadium_slag', 'vanadium_charge', 'roasted_vanadium_slag']])
 # Not goods: process blocks that only exist while something burns, and the creative-mode drill.
 tag('item', 'settler/not_tradeable', ['trtr:charcoal_heap', 'trtr:coked_heap', 'trtr:creative_rock_drill', 'trtr:rubble'])
 # The iron chisel is the chisel of the stone-cutting recipes (the tag was left empty at integration).

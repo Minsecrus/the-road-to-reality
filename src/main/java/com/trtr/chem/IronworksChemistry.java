@@ -34,6 +34,10 @@ public final class IronworksChemistry {
     /** 煤焦油：以萘计的计量替身。 */
     public static final Substance COAL_TAR = TRTRSubstances.defineIfAbsent("coal_tar", "C10H8", 353, 491, 0x1c1814, 1.15);
 
+    public static final Substance VANADIUM = TRTRSubstances.defineIfAbsent("vanadium", "V", 2183, 3680, 0x8c9cb4, 6.11);
+    /** 钒尖晶石：磁铁矿里的伴生钒，也是转炉钒渣里钒的存在形式。 */
+    public static final Substance COULSONITE = TRTRSubstances.defineIfAbsent("coulsonite", "FeV2O4", 2020, NA, 0x3a3230, 5.2);
+
     private static Reaction.Condition above(double minTempK) {
         return new Reaction.Condition(minTempK, Double.MAX_VALUE, null);
     }
@@ -65,6 +69,15 @@ public final class IronworksChemistry {
     public static final Reaction MANGANESE_BLOW = Reaction.of("manganese_blow")
             .reactant(MANGANESE, 2).reactant(TRTRSubstances.OXYGEN, 1)
             .product(MANGANOUS_OXIDE, 2).condition(above(1500)).build();
+    /** FeV2O4 + 4C → Fe + 2V + 4CO：钒随铁进铁水。 */
+    public static final Reaction VANADIUM_REDUCTION = Reaction.of("vanadium_reduction")
+            .reactant(COULSONITE, 1).reactant(TRTRSubstances.CARBON, 4)
+            .product(TRTRSubstances.IRON, 1).product(VANADIUM, 2).product(TRTRSubstances.CARBON_MONOXIDE, 4)
+            .condition(above(1500)).build();
+    /** Fe + 2V + 2O2 → FeV2O4：转炉硅锰期，钒先于碳氧化，进渣成钒渣。 */
+    public static final Reaction VANADIUM_BLOW = Reaction.of("vanadium_blow")
+            .reactant(TRTRSubstances.IRON, 1).reactant(VANADIUM, 2).reactant(TRTRSubstances.OXYGEN, 2)
+            .product(COULSONITE, 1).condition(above(1500)).build();
     public static final Reaction PHOSPHORUS_BLOW = Reaction.of("phosphorus_blow")
             .reactant(PHOSPHORUS, 1).reactant(TRTRSubstances.OXYGEN, 5)
             .product(PHOSPHORUS_PENTOXIDE, 2).condition(above(1500)).build();
@@ -78,7 +91,8 @@ public final class IronworksChemistry {
 
     public static List<Reaction> all() {
         return List.of(SILICA_REDUCTION, MANGANOUS_REDUCTION, SLAG_DESULFURIZATION, DIRECT_REDUCTION, IRON_BLOW,
-                SILICON_BLOW, MANGANESE_BLOW, PHOSPHORUS_BLOW, PHOSPHATE_SLAG, MANGANESE_DEOXIDATION);
+                SILICON_BLOW, MANGANESE_BLOW, PHOSPHORUS_BLOW, PHOSPHATE_SLAG, MANGANESE_DEOXIDATION,
+                VANADIUM_REDUCTION, VANADIUM_BLOW);
     }
 
     private IronworksChemistry() {}

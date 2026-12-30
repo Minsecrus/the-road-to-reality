@@ -14,12 +14,13 @@ final class ReactionDevices {
     static {
         at("block.trtr.bloomery_tap_hole", "wustite_reduction", "slag_decarburization", "fayalite_formation", "fayalite_fluxing", "direct_reduction");
         at("block.trtr.blast_furnace_hearth", "iron_reduction", "co_formation", "hematite_to_magnetite", "magnetite_to_wustite", "wustite_reduction",
-                "direct_reduction", "phosphorus_reduction", "silica_reduction", "manganous_reduction", "slag_desulfurization");
-        at("block.trtr.acid_converter", "silicon_blow", "manganese_blow", "iron_blow", "manganese_deoxidation");
-        at("block.trtr.basic_converter", "silicon_blow", "manganese_blow", "iron_blow", "phosphorus_blow", "phosphate_slag", "manganese_deoxidation");
+                "direct_reduction", "phosphorus_reduction", "silica_reduction", "manganous_reduction", "vanadium_reduction", "slag_desulfurization");
+        at("block.trtr.acid_converter", "silicon_blow", "manganese_blow", "vanadium_blow", "iron_blow", "manganese_deoxidation");
+        at("block.trtr.basic_converter", "silicon_blow", "manganese_blow", "vanadium_blow", "iron_blow", "phosphorus_blow", "phosphate_slag", "manganese_deoxidation");
         at("block.trtr.kiln_hearth", "salt_glazing");
         at("block.trtr.kiln", "goethite_dehydration", "siderite_decomposition", "wustite_roasting", "magnetite_roasting", "phosphorus_roasting",
-                "leblanc_reduction", "leblanc_exchange", "bicarbonate_calcination", "chloroplatinate_ignition");
+                "leblanc_reduction", "leblanc_exchange", "bicarbonate_calcination", "chloroplatinate_ignition",
+                "vanadium_roasting", "metavanadate_calcination");
         at("item.trtr.carburising_box", "carburization");
         at("block.trtr.zinc_retort", "zinc_reduction", "cinnabar_roasting", "pyrite_decomposition", "vitriol_distillation");
         at("block.trtr.weathering_bed", "pyrite_weathering", "chalcopyrite_weathering");

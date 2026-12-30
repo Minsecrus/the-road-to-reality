@@ -71,9 +71,13 @@ public final class ChemWorksModule {
     /** 钒触媒：V2O5，耐砷，活性 70%。 */
     public static final DeferredItem<Item> VANADIUM_CATALYST = TRTRItems.ITEMS.registerItem("vanadium_catalyst", Item::new,
             new Item.Properties().stacksTo(16));
-    /** 粗氨水：副产焦炉的替身物品（M4a 的焦炉接线后由它产出）。 */
-    public static final DeferredItem<Item> CRUDE_AMMONIA_LIQUOR = TRTRItems.ITEMS.registerItem("crude_ammonia_liquor", Item::new,
-            new Item.Properties().stacksTo(16));
+    /** 钒渣：转炉吹含钒铁水倒出的渣，成分跟着这一炉。 */
+    public static final DeferredItem<Item> VANADIUM_SLAG = TRTRItems.ITEMS.registerItem("vanadium_slag", Item::new);
+    public static final DeferredItem<Item> GROUND_VANADIUM_SLAG = TRTRItems.ITEMS.registerItem("ground_vanadium_slag", Item::new);
+    /** 提钒料：钒渣粉 + 纯碱，进窑 ≥1000 K。 */
+    public static final DeferredItem<Item> VANADIUM_CHARGE = TRTRItems.ITEMS.registerItem("vanadium_charge", Item::new);
+    /** 钒渣熟料：偏钒酸钠和铁红，水浸分开。 */
+    public static final DeferredItem<Item> ROASTED_VANADIUM_SLAG = TRTRItems.ITEMS.registerItem("roasted_vanadium_slag", Item::new);
 
     // ---- 方块
     public static final DeferredBlock<MachineBlock> CEMENT_KILN = block("cement_kiln", () -> new CementKilnBlock(
@@ -153,6 +157,15 @@ public final class ChemWorksModule {
             com.trtr.TRTRRecipes.SERIALIZERS.register("assay_mixing",
                     () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(AssayReagentRecipe::new));
 
+    public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>,
+            net.minecraft.world.item.crafting.RecipeSerializer<VanadiumChargeRecipe>> VANADIUM_CHARGE_MIXING =
+            com.trtr.TRTRRecipes.SERIALIZERS.register("vanadium_charge_mixing",
+                    () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(VanadiumChargeRecipe::new));
+    public static final DeferredHolder<net.minecraft.world.item.crafting.RecipeSerializer<?>,
+            net.minecraft.world.item.crafting.RecipeSerializer<VanadiumCatalystRecipe>> VANADIUM_CATALYST_MIXING =
+            com.trtr.TRTRRecipes.SERIALIZERS.register("vanadium_catalyst_mixing",
+                    () -> new net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer<>(VanadiumCatalystRecipe::new));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CementKilnBlockEntity>> CEMENT_KILN_ENTITY =
             TRTRBlockEntities.TYPES.register("cement_kiln", () -> BlockEntityType.Builder
                     .of(CementKilnBlockEntity::new, CEMENT_KILN.get()).build(null));
@@ -167,7 +180,8 @@ public final class ChemWorksModule {
     private static final Set<String> HINTS = Set.of("cement_raw_mix", "cement_raw_meal", "cement_clinker", "ground_clinker",
             "cement_kiln", "formwork", "fresh_concrete", "fresh_reinforced_concrete", "cast_concrete", "reinforced_concrete",
             "nitre_dirt", "saltpeter", "salt_cake", "black_ash_charge", "black_ash", "soda_ash", "caustic_soda",
-            "bleaching_powder", "platinum_net", "vanadium_catalyst", "crude_ammonia_liquor", "nitre_bed", "bell_jar",
+            "bleaching_powder", "platinum_net", "vanadium_catalyst", "vanadium_slag",
+            "ground_vanadium_slag", "vanadium_charge", "roasted_vanadium_slag", "nitre_bed", "bell_jar",
             "sulfur_burner", "lead_chamber", "glover_tower", "gay_lussac_tower", "contact_converter",
             "carbonating_tower", "bleach_chamber");
 
@@ -202,9 +216,8 @@ public final class ChemWorksModule {
         if (stack.is(CAUSTIC_SODA.get())) return of(com.trtr.chem.FluidSubstances.SODIUM_HYDROXIDE, com.trtr.process.SodaRules.CAUSTIC_MOL);
         if (stack.is(BLEACHING_POWDER.get())) return of(com.trtr.chem.ChemWorksSubstances.CALCIUM_HYPOCHLORITE, com.trtr.process.SodaRules.BLEACH_MOL)
                 .plus(com.trtr.chem.FluidSubstances.CALCIUM_CHLORIDE, com.trtr.process.SodaRules.BLEACH_MOL);
-        if (stack.is(CRUDE_AMMONIA_LIQUOR.get())) return of(com.trtr.chem.FluidSubstances.AMMONIA, com.trtr.process.SodaRules.AMMONIA_LIQUOR_MOL);
         if (stack.is(PLATINUM_NET.get())) return of(com.trtr.chem.ChemWorksSubstances.PLATINUM, 0.1);
-        if (stack.is(VANADIUM_CATALYST.get())) return of(com.trtr.chem.ChemWorksSubstances.VANADIUM_PENTOXIDE, 0.5);
+        if (stack.is(VANADIUM_CATALYST.get())) return of(com.trtr.chem.ChemWorksSubstances.VANADIUM_PENTOXIDE, com.trtr.process.VanadiumRules.CATALYST_MOL);
         // 生活模块的盐还没有成分：本模块补登，设备才认得它是 NaCl。
         if (stack.is(LifeModule.SALT.get())) return of(com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE, com.trtr.process.SodaRules.SALT_MOL);
         return null;
@@ -253,6 +266,23 @@ public final class ChemWorksModule {
         }
     }
 
+    /** 陶窑：提钒料 ≥1000 K 焙成熟料，成分跟着走。 */
+    private static final class VanadiumRoasting implements com.trtr.crafting.KilnRecipes.Rule {
+        @Override
+        public boolean accepts(ItemStack stack) {
+            return stack.is(VANADIUM_CHARGE.get());
+        }
+
+        @Override
+        public ItemStack result(ItemStack stack, double temperatureK) {
+            com.trtr.chem.Mixture after = com.trtr.process.VanadiumRules.roast(Compositions.of(stack), temperatureK);
+            if (!after.contains(com.trtr.chem.ChemWorksSubstances.SODIUM_METAVANADATE)) {
+                return null;
+            }
+            return Compositions.with(ROASTED_VANADIUM_SLAG.get(), after).copyWithCount(stack.getCount());
+        }
+    }
+
     /** 陶窑也能煅烧石灰石（lime_calcination 的发生地之一）；为索尔维提供可收集的 CO2。 */
     private static final class LimestoneFiring implements com.trtr.crafting.KilnRecipes.Rule {
         @Override
@@ -275,6 +305,9 @@ public final class ChemWorksModule {
         com.trtr.chem.Mixture gases;
         if (before.is(com.trtr.fluid.FluidModule.CRYSTALS.get()) || before.is(BLACK_ASH_CHARGE.get())) {
             gases = com.trtr.process.SodaRules.kilnGases(Compositions.of(before), 1500).scaled(before.getCount());
+        } else if (before.is(VANADIUM_CHARGE.get())) {
+            gases = com.trtr.process.VanadiumRules.roastGases(Compositions.of(before), com.trtr.process.VanadiumRules.ROAST_K)
+                    .scaled(before.getCount());
         } else if (com.trtr.lime.LimeModule.stoneOf(before) != null) {
             double carbonate = Compositions.of(before).amountOf(com.trtr.chem.TRTRSubstances.CALCIUM_CARBONATE)
                     - Compositions.of(after).amountOf(com.trtr.chem.TRTRSubstances.CALCIUM_CARBONATE);
@@ -296,6 +329,7 @@ public final class ChemWorksModule {
         Compositions.registerDefault(ChemWorksModule::chemComposition);
         com.trtr.crafting.KilnRecipes.register(new CrystalsFiring());
         com.trtr.crafting.KilnRecipes.register(new BlackAshFiring());
+        com.trtr.crafting.KilnRecipes.register(new VanadiumRoasting());
         com.trtr.crafting.KilnRecipes.register(new LimestoneFiring());
         com.trtr.crafting.KilnRecipes.registerFiredListener(ChemWorksModule::kilnFired);
         registerEconomy();
@@ -303,6 +337,8 @@ public final class ChemWorksModule {
                 ? CementRules.rawMix() : null);
         PowerRecipes.registerMilling(stack -> stack.is(CEMENT_RAW_MIX.get()) ? new ItemStack(CEMENT_RAW_MEAL.get()) : null);
         PowerRecipes.registerMilling(stack -> stack.is(CEMENT_CLINKER.get()) ? new ItemStack(GROUND_CLINKER.get()) : null);
+        PowerRecipes.registerMilling(stack -> stack.is(VANADIUM_SLAG.get())
+                ? Compositions.with(GROUND_VANADIUM_SLAG.get(), Compositions.of(stack)) : null);
         PowerRecipes.registerMilling(stack -> isGypsumRock(stack)
                 ? new ItemStack(LifeModule.GYPSUM_POWDER.get(), GYPSUM_PER_ROCK) : null);
         Quern.register(() -> BuiltInRegistries.ITEM.get(GYPSUM_ROCK),

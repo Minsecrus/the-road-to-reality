@@ -2,9 +2,6 @@
   "values": {
     "trtr:vanadium_catalyst": {
       "0": 20.0
-    },
-    "trtr:crude_ammonia_liquor": {
-      "0": 1.0
     }
   }
 }

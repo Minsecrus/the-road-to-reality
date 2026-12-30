@@ -109,6 +109,10 @@ block_item_model('quartz_sand')
 write('assets/trtr/models/block/nitre_earth.json', {'parent': 'minecraft:block/cube_bottom_top', 'textures': {
     'side': 'trtr:block/nitre_earth', 'top': 'trtr:block/nitre_earth_top', 'bottom': 'trtr:block/nitre_earth_top'}})
 drops_self('quartz_sand')
+write('assets/trtr/models/block/diatomite.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'trtr:block/diatomite'}})
+write('assets/trtr/blockstates/diatomite.json', {'variants': {'': {'model': 'trtr:block/diatomite'}}})
+block_item_model('diatomite')
+drops_self('diatomite')
 block_model('salt_spring', [cuboid([1, 0, 1], [15, 1, 15], 'rim'), cuboid([3, 1, 3], [13, 1.5, 13], 'pool'),
                             cuboid([1, 1, 1], [3, 2, 15], 'rim'), cuboid([13, 1, 1], [15, 2, 15], 'rim'),
                             cuboid([3, 1, 1], [13, 2, 3], 'rim'), cuboid([3, 1, 13], [13, 2, 15], 'rim')],
@@ -133,7 +137,7 @@ tag('block', 'mineable/shovel', [f'trtr:{name}' for name, value in ROCKS.items()
     + [f'trtr:{name}' for name in SOFT_ORES]
     + [f'trtr:{name}' for name, value in FUEL_BLOCKS.items() if value[2] == 'shovel'], 'minecraft')
 tag('block', 'base_stone_overworld', [f'trtr:{name}' for name in HARD_ROCKS], 'minecraft')
-tag('block', 'mineable/shovel', ['trtr:quartz_sand', 'trtr:salt_spring'], 'minecraft')
+tag('block', 'mineable/shovel', ['trtr:quartz_sand', 'trtr:diatomite', 'trtr:salt_spring'], 'minecraft')
 tag('block', 'sand', ['trtr:quartz_sand'], 'minecraft')
 tag('item', 'sand', ['trtr:quartz_sand'], 'minecraft')
 # Ore that stains the water round it blue-green (docs/015 copper: water in the pit turns blue-green).
@@ -417,6 +421,11 @@ DEPOSITS = {
         'shape': {'type': 'layer', 'radius': [6, 12], 'thickness': [1, 2], 'follow_surface': True},
         'replace': ['minecraft:sand', 'minecraft:gravel', 'minecraft:dirt', 'minecraft:grass_block'],
         'zones': [zone('sand', 0, None, ore('quartz_sand'))]},
+    'diatomite_bed': {
+        'frequency': 0.8, 'biomes': ['#c:is_swamp', '#minecraft:is_river'],
+        'shape': {'type': 'layer', 'radius': [5, 9], 'thickness': [1, 2], 'follow_surface': True},
+        'replace': SOIL + ['minecraft:sand', 'minecraft:gravel', 'minecraft:clay'],
+        'zones': [zone('bed', 0, None, ore('diatomite'))]},
     'cinnabar_veins': {
         'frequency': 0.25, 'host': ['andesite', 'tuff', 'basalt'], 'min_origin_distance': 800,
         'shape': {'type': 'vein', 'length': [12, 24], 'thickness': [1, 2], 'depth': 25, 'dip': [60, 90]},
@@ -461,6 +470,7 @@ with gzip.GzipFile(template, 'wb', mtime=0) as handle:
 # ---- translations
 t = {
     'block.trtr.quartz_sand': ('石英砂', 'Quartz Sand'), 'block.trtr.salt_spring': ('盐泉', 'Salt Spring'),
+    'block.trtr.diatomite': ('硅藻土', 'Diatomite'),
     'message.trtr.salt_spring': ('一洼发苦的卤水，边上结着白霜：下面有盐', 'A pool of bitter brine with a white crust round it: salt lies below'),
     'item.trtr.ore_chunk': ('矿块', 'Ore Chunk'), 'item.trtr.ore_chunk.named': ('%s矿块', '%s Ore Chunk'),
     'grade.trtr.poor': ('贫', 'poor'), 'grade.trtr.medium': ('中', 'medium'), 'grade.trtr.rich': ('富', 'rich'),

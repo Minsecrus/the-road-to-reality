@@ -418,6 +418,9 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
             if (result.hotMetal().amountOf(com.trtr.chem.IronworksChemistry.MANGANESE) > 1e-9) {
                 com.trtr.chem.ReactionLog.record(com.trtr.chem.IronworksChemistry.MANGANOUS_REDUCTION);
             }
+            if (result.hotMetal().amountOf(com.trtr.chem.IronworksChemistry.VANADIUM) > 1e-9) {
+                com.trtr.chem.ReactionLog.record(com.trtr.chem.IronworksChemistry.VANADIUM_REDUCTION);
+            }
             if (result.slag().amountOf(com.trtr.chem.TRTRSubstances.byId("calcium_sulfide")) > 1e-9) {
                 com.trtr.chem.ReactionLog.record(com.trtr.chem.IronworksChemistry.SLAG_DESULFURIZATION);
             }

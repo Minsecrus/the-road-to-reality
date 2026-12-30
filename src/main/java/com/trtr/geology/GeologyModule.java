@@ -65,7 +65,7 @@ public final class GeologyModule {
             Map.entry("nitre_earth", 1.0), Map.entry("alunite_ore", 3.75), Map.entry("cryolite_ore", 2.75),
             Map.entry("scheelite_ore", 4.75), Map.entry("garnierite_ore", 2.5), Map.entry("pentlandite_ore", 3.75),
             Map.entry("natron_crust", 1.0), Map.entry("borax_crust", 2.0), Map.entry("mirabilite_crust", 1.75),
-            Map.entry("quartz_sand", 1.0));
+            Map.entry("quartz_sand", 1.0), Map.entry("diatomite", 1.0));
 
     public static final DeferredItem<OreChunkItem> ORE_CHUNK = TRTRItems.ITEMS.registerItem("ore_chunk", OreChunkItem::new);
     public static final DeferredItem<Item> LIGNITE = TRTRItems.ITEMS.registerItem("lignite", Item::new);
@@ -79,6 +79,8 @@ public final class GeologyModule {
 
     /** 石英砂（docs/015）：海滩、河滩的白沙，几乎不含铁，出无色玻璃。 */
     public static final DeferredBlock<Block> QUARTZ_SAND = simple("quartz_sand", MapColor.QUARTZ, 0.5F, SoundType.SAND);
+    /** 硅藻土：湖底、河底一层层的硅藻壳，轻而多孔，做触媒的载体。 */
+    public static final DeferredBlock<Block> DIATOMITE = simple("diatomite", MapColor.QUARTZ, 0.6F, SoundType.GRAVEL);
     /** 盐泉：岩盐的地表迹象。 */
     public static final DeferredBlock<SaltSpringBlock> SALT_SPRING = TRTRBlocks.BLOCKS.register("salt_spring",
             () -> new SaltSpringBlock(BlockBehaviour.Properties.of().mapColor(MapColor.SNOW).strength(0.4F).sound(SoundType.SAND)

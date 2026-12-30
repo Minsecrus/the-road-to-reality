@@ -42,6 +42,7 @@ public final class GeoSubstances {
             Map.entry("fluorite", new Def("CaF2", 1691, NA, 0xa58ad8, 3.18)),
             Map.entry("tricalcium_phosphate", new Def("Ca3(PO4)2", 1943, NA, 0xd8d0b8, 3.14)),
             Map.entry("chromite", new Def("FeCr2O4", 2450, NA, 0x2a2a2e, 4.8)),
+            Map.entry("coulsonite", new Def("FeV2O4", 2020, NA, 0x3a3230, 5.2)),
             Map.entry("wolframite", new Def("FeWO4", NA, NA, 0x3a3030, 7.4)),
             // docs/034：后补的矿物。与别的模块同名的（冰晶石、盐类）数值相同，谁先用到谁登记。
             Map.entry("alunite", new Def("KAl3(SO4)2(OH)6", NA, NA, 0xe8dcd0, 2.75)),

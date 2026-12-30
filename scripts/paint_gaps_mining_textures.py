@@ -206,6 +206,15 @@ def quartz_sand() -> Image.Image:
     return img
 
 
+def diatomite() -> Image.Image:
+    """Chalky, very fine lake bed: thin level laminae, a few darker silt partings."""
+    img = ranked(blend((1, noise(893, 2, 16)), (0.45, noise(894, 16, 16))), ((206, 202, 186), 18), ((222, 219, 205), 40), ((234, 232, 221), 32), ((245, 244, 236), 10))
+    for y, spans in {3: ((0, 6), (10, 13)), 8: ((4, 11),), 13: ((0, 2), (7, 15))}.items():
+        for start, end in spans:
+            dots(img, (184, 178, 158), *((x, y) for x in range(start, end + 1)))
+    return img
+
+
 def salt_spring() -> Image.Image:
     img = ranked(blend((1, noise(901, 3, 6)), (0.25, noise(902, 16, 16))), ((112, 140, 126), 24), ((130, 158, 142), 42), ((150, 176, 158), 26), ((178, 200, 182), 8))
     for x, y in ((5, 5), (10, 9), (6, 11)):  # rings where it wells up
@@ -242,7 +251,7 @@ def dim_torch() -> Image.Image:
 
 def rocks() -> dict[str, Image.Image]:
     return {'nitre_earth': nitre_earth(), 'nitre_earth_top': nitre_earth_top(), 'alunite_ore': alunite_ore(), 'cryolite_ore': cryolite_ore(), 'scheelite_ore': scheelite_ore(), 'garnierite_ore': garnierite_ore(),
-            'pentlandite_ore': pentlandite_ore(), 'natron_crust': natron_crust(), 'borax_crust': borax_crust(), 'mirabilite_crust': mirabilite_crust(), 'quartz_sand': quartz_sand(),
+            'pentlandite_ore': pentlandite_ore(), 'natron_crust': natron_crust(), 'borax_crust': borax_crust(), 'mirabilite_crust': mirabilite_crust(), 'quartz_sand': quartz_sand(), 'diatomite': diatomite(),
             'salt_spring': salt_spring(), 'salt_spring_rim': salt_spring_rim(), 'sulfur_cake': sulfur(False), 'sulfur_molten': sulfur(True)}
 
 

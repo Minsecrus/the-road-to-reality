@@ -93,7 +93,8 @@ final class LateRigs {
             rig.use(1, 1, 1, rig.stack("sulfur", 8), UP);
             rig.use(1, 1, 1, new ItemStack(Items.CHARCOAL, 2), UP);
             rig.use(1, 1, 1, new ItemStack(Items.TORCH), UP);
-            rig.chain(1, 3, "sulfur", "platinum_net", "vanadium_catalyst", "superphosphate", "ammonium_sulfate");
+            rig.chain(0, 3, "vanadium_slag", "ground_vanadium_slag", "vanadium_charge", "roasted_vanadium_slag", "diatomite", "vanadium_catalyst",
+                    "superphosphate", "ammonium_sulfate");
             rig.supply("sulfur", 64);
             rig.supply("platinum_net", 1);
             rig.supply("vanadium_catalyst", 1);
@@ -122,12 +123,16 @@ final class LateRigs {
             rig.campfire(11, 0, 1);
             rig.vessel(11, 1, 1, "retort", null);
             rig.set(11, 2, 1, "gas_holder");
-            rig.chain(0, 3, "salt", "salt_cake", "black_ash_charge", "black_ash", "soda_ash", "caustic_soda", "bleaching_powder", "crude_ammonia_liquor");
+            rig.chain(0, 3, "salt", "salt_cake", "black_ash_charge", "black_ash", "soda_ash", "caustic_soda", "bleaching_powder");
             rig.supply("salt", 32);
             rig.supply("limestone", 32);
             rig.supply("minecraft:charcoal", 32);
             rig.supply("black_ash_charge", 8);
-            rig.supply("crude_ammonia_liquor", 8);
+            for (int i = 0; i < 2; i++) {
+                ItemStack ammonia = rig.stack("wooden_bucket");
+                com.trtr.fluid.FluidItems.setContent(ammonia, Solution.of(1000, FluidSubstances.AMMONIA, 5));
+                rig.supply(ammonia);
+            }
             rig.supply("wooden_bucket", 2);
             rig.supply("minecraft:torch", 4);
         });

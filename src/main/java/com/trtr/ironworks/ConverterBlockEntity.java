@@ -285,9 +285,14 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
         }
         Mixture rest = slag.filter(substance -> !substance.id().equals("tricalcium_phosphate"));
         int pieces = (int) Math.floor(rest.totalMoles() / BlastFurnaceBlockEntity.SLAG_ITEM_MOL + 1e-9);
+        boolean vanadium = Steelmaking.isVanadiumSlag(rest);
+        if (vanadium) pieces = Math.max(1, pieces);
+        ItemStack lump = vanadium
+                ? Compositions.with(com.trtr.chemworks.ChemWorksModule.VANADIUM_SLAG.get(), rest.scaled(1.0 / pieces))
+                : new ItemStack(IronworksModule.BLAST_FURNACE_SLAG.get());
         for (int left = pieces; left > 0; left -= 64) {
             Containers.dropItemStack(level, out.getX() + 0.5, out.getY() + 0.2, out.getZ() + 0.5,
-                    new ItemStack(IronworksModule.BLAST_FURNACE_SLAG.get(), Math.min(64, left)));
+                    lump.copyWithCount(Math.min(64, left)));
         }
         bath = Mixture.empty(Steelmaking.CHARGE_K);
         charged = bath;

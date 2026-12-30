@@ -882,6 +882,9 @@
     "trtr:diaphragm_cell[facing=west]",
     "trtr:diaphragm_cell[facing=east]"
   ],
+  "trtr:diatomite": [
+    "trtr:diatomite"
+  ],
   "trtr:dim_torch": [
     "trtr:dim_torch"
   ],

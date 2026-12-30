@@ -20,6 +20,7 @@ public final class GeoMaterials {
             Map.entry("trtr:marble", () -> mix("calcium_carbonate", 27)),
             // 石英砂（docs/015）：白沙几乎不含铁，出无色玻璃；原版的黄沙含铁，出绿玻璃（玻璃规则里已有）
             Map.entry("trtr:quartz_sand", () -> mix("silica", 6, "hematite", 0.003)),
+            Map.entry("trtr:diatomite", () -> mix("silica", 6, "kaolinite", 0.2)),
             Map.entry("trtr:lignite", GeoMaterials::lignite),
             Map.entry("trtr:anthracite", GeoMaterials::anthracite));
 

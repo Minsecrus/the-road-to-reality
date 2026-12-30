@@ -364,7 +364,7 @@ final class MidRigs {
             rig.use(4, 1, 1, new ItemStack(Items.TORCH), NORTH);
             rig.loose(9, 0, 1, "coal_heap");
             rig.loose(10, 0, 1, "coked_heap");
-            rig.chain(1, 3, "minecraft:coal", "washed_coal", "coke", "coal_tar_pitch", "crude_ammonia_liquor", "coal_refuse");
+            rig.chain(1, 3, "minecraft:coal", "washed_coal", "coke", "coal_tar_pitch", "coal_refuse");
             rig.supply("minecraft:coal", 64);
             rig.supply("minecraft:torch", 4);
         });

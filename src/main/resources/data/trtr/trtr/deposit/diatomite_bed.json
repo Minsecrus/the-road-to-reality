@@ -1,0 +1,44 @@
+{
+  "frequency": 0.8,
+  "biomes": [
+    "#c:is_swamp",
+    "#minecraft:is_river"
+  ],
+  "shape": {
+    "type": "layer",
+    "radius": [
+      5,
+      9
+    ],
+    "thickness": [
+      1,
+      2
+    ],
+    "follow_surface": true
+  },
+  "replace": [
+    "minecraft:dirt",
+    "minecraft:grass_block",
+    "minecraft:coarse_dirt",
+    "minecraft:podzol",
+    "minecraft:mud",
+    "minecraft:clay",
+    "minecraft:sand",
+    "minecraft:red_sand",
+    "minecraft:gravel",
+    "minecraft:sand",
+    "minecraft:gravel",
+    "minecraft:clay"
+  ],
+  "zones": [
+    {
+      "name": "bed",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:diatomite"
+        }
+      ]
+    }
+  ]
+}

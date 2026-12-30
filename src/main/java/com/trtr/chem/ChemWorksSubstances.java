@@ -39,7 +39,13 @@ public final class ChemWorksSubstances {
     public static final Substance PLATINUM = shared("platinum", "Pt", 2041, 4098, 0xe2e4e8, 21.45);
     public static final Substance VANADIUM_PENTOXIDE = shared("vanadium_pentoxide", "V2O5", 963, 2023, 0xc8842a, 3.36);
 
+    // —— 提钒 ——
+    public static final Substance SODIUM_METAVANADATE = shared("sodium_metavanadate", "NaVO3", 903, NA, 0xe8dcae, 2.84);
+    /** 偏钒酸铵：白色微黄的沉淀，几乎不溶于含铵盐的冷液（不登记溶解度）。 */
+    public static final Substance AMMONIUM_METAVANADATE = shared("ammonium_metavanadate", "NH4VO3", NA, NA, 0xf2ecc8, 2.33);
+
     static {
+        Solubility.register(SODIUM_METAVANADATE, 21, 40);
         // 盐饼、硝酸、索尔维、氯化锰的溶解度（g/100 g 水，293 K 与 373 K）。
         Solubility.register(SODIUM_BISULFATE, 28.5, 100);
         Solubility.register(POTASSIUM_BISULFATE, 49, 122);
@@ -55,7 +61,8 @@ public final class ChemWorksSubstances {
     public static List<Substance> all() {
         return List.of(NITRIC_OXIDE, NITROGEN_DIOXIDE, SODIUM_BISULFATE, POTASSIUM_BISULFATE, AMMONIUM_CHLORIDE,
                 AMMONIUM_SULFATE, MONOCALCIUM_PHOSPHATE, SODIUM_SULFIDE, CALCIUM_SULFIDE, POTASSIUM_SULFIDE,
-                PYROLUSITE, MANGANESE_CHLORIDE, CALCIUM_HYPOCHLORITE, PLATINUM, VANADIUM_PENTOXIDE);
+                PYROLUSITE, MANGANESE_CHLORIDE, CALCIUM_HYPOCHLORITE, PLATINUM, VANADIUM_PENTOXIDE,
+                SODIUM_METAVANADATE, AMMONIUM_METAVANADATE);
     }
 
     private ChemWorksSubstances() {}

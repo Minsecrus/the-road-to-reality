@@ -125,7 +125,8 @@ public final class Steelmaking {
     }
 
     public static Phase phase(Mixture bath, Cell.Lining lining) {
-        if (bath.amountOf(IronworksChemistry.SILICON) > 1e-6 || bath.amountOf(IronworksChemistry.MANGANESE) > 1e-6) {
+        if (bath.amountOf(IronworksChemistry.SILICON) > 1e-6 || bath.amountOf(IronworksChemistry.MANGANESE) > 1e-6
+                || bath.amountOf(IronworksChemistry.VANADIUM) > 1e-6) {
             return Phase.SILICON;
         }
         if (carbonPercent(bath) >= END_CARBON_PERCENT) {
@@ -146,16 +147,21 @@ public final class Steelmaking {
     public static Mixture blowSecond(Mixture bath, Cell.Lining lining, double oxygen) {
         Mixture out = bath;
         double left = oxygen;
-        // silicon and manganese first; part of the blast burns iron meanwhile
+        // silicon, manganese and vanadium first; part of the blast burns iron meanwhile
         double silicon = out.amountOf(IronworksChemistry.SILICON);
         double manganese = out.amountOf(IronworksChemistry.MANGANESE);
-        double want = silicon + manganese / 2;
+        double vanadium = out.amountOf(IronworksChemistry.VANADIUM);
+        double want = silicon + manganese / 2 + vanadium;
         if (want > 1e-9) {
             double used = Math.min(want, left * SILICON_PERIOD_SHARE);
             double share = used / want;
             out = out.plus(IronworksChemistry.SILICON, -silicon * share).plus(TRTRSubstances.SILICA, silicon * share)
                     .plus(IronworksChemistry.MANGANESE, -manganese * share)
-                    .plus(IronworksChemistry.MANGANOUS_OXIDE, manganese * share);
+                    .plus(IronworksChemistry.MANGANOUS_OXIDE, manganese * share)
+                    .plus(IronworksChemistry.VANADIUM, -vanadium * share)
+                    .plus(TRTRSubstances.IRON, -vanadium * share / 2)
+                    .plus(IronworksChemistry.COULSONITE, vanadium * share / 2);
+            if (vanadium * share > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.VANADIUM_BLOW);
             if (silicon * share > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.SILICON_BLOW);
             if (manganese * share > 1e-9) com.trtr.chem.ReactionLog.record(IronworksChemistry.MANGANESE_BLOW);
             double toIron = Math.min(left - used, used / SILICON_PERIOD_SHARE * (1 - SILICON_PERIOD_SHARE));
@@ -270,6 +276,13 @@ public final class Steelmaking {
                 .plus(IronworksChemistry.PHOSPHORUS, total * phosphorus / 100 / Element.P.atomicMass() / 4);
     }
 
+    /**
+     * 倒出的渣是不是钒渣：含钒尖晶石，而且没有游离石灰。加了石灰的炉子里钒成了钒酸钙散在大量石灰渣里，提不出来。
+     */
+    public static boolean isVanadiumSlag(Mixture slag) {
+        return slag.amountOf(IronworksChemistry.COULSONITE) > 0.1 && slag.amountOf(TRTRSubstances.CALCIUM_OXIDE) <= 1e-9;
+    }
+
     // ---- puddling
 
     /** 搅炼一炉要搅的总秒数。 */
@@ -322,6 +335,10 @@ public final class Steelmaking {
         double manganeseStep = Math.min(manganese, Math.max(manganese / 20, ironMol(out) * 2e-4));
         out = out.plus(IronworksChemistry.SILICON, -siliconStep).plus(TRTRSubstances.SILICA, siliconStep)
                 .plus(IronworksChemistry.MANGANESE, -manganeseStep).plus(IronworksChemistry.MANGANOUS_OXIDE, manganeseStep);
+        double vanadium = out.amountOf(IronworksChemistry.VANADIUM);
+        double vanadiumStep = Math.min(vanadium, Math.max(vanadium / 20, ironMol(out) * 1e-4));
+        out = out.plus(IronworksChemistry.VANADIUM, -vanadiumStep).plus(TRTRSubstances.IRON, -vanadiumStep / 2)
+                .plus(IronworksChemistry.COULSONITE, vanadiumStep / 2);
         double carbon = carbonPercent(out);
         if (carbon > 0.02) {
             out = IronProperties.withCarbonPercent(out, Math.max(0.02, carbon - OPEN_HEARTH_CARBON_PER_SECOND));

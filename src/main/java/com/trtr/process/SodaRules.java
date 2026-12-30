@@ -27,8 +27,6 @@ public final class SodaRules {
     public static final double BLEACH_MOL = 1;
     /** 一块硫化钙废渣方块 = 2 mol CaS（环境模块的 sulfide_waste）。 */
     public static final double SULFIDE_WASTE_MOL = 2;
-    /** 一件粗氨水 = 2 mol NH3（副产焦炉的替身，M4a 接线后由焦炉产出）。 */
-    public static final double AMMONIA_LIQUOR_MOL = 2;
     /** 一件盐 = 1 mol NaCl（生活模块的盐，成分由本模块补登）。 */
     public static final double SALT_MOL = 1;
 
@@ -37,7 +35,8 @@ public final class SodaRules {
             .register(ChemWorksReactions.SALT_CAKE_SECOND)
             .register(ChemWorksReactions.BICARBONATE_CALCINATION)
             .register(ChemWorksReactions.LEBLANC_REDUCTION)
-            .register(ChemWorksReactions.LEBLANC_EXCHANGE);
+            .register(ChemWorksReactions.LEBLANC_EXCHANGE)
+            .register(ChemWorksReactions.METAVANADATE_CALCINATION);
 
     public static ReactionRegistry kilnRegistry() {
         return KILN;

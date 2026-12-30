@@ -205,7 +205,8 @@ lang({
 # ======================================================================
 
 ACID_ITEMS = ['nitre_dirt', 'saltpeter', 'salt_cake', 'black_ash_charge', 'black_ash', 'soda_ash',
-              'caustic_soda', 'bleaching_powder', 'platinum_net', 'vanadium_catalyst', 'crude_ammonia_liquor']
+              'caustic_soda', 'bleaching_powder', 'platinum_net', 'vanadium_catalyst', 'vanadium_slag',
+              'ground_vanadium_slag', 'vanadium_charge', 'roasted_vanadium_slag']
 for name in ACID_ITEMS:
     item_model(name)
 
@@ -366,6 +367,8 @@ shapeless('nitre_fertilizer', ['saltpeter'])
 shapeless('potash_fertilizer', ['potash'])
 # 晶体整理与化验试剂：分支逻辑在代码里（CrystalsRecipe、AssayReagentRecipe）
 write('data/trtr/recipe/chem_crystals.json', {'type': 'trtr:chem_crystals', 'category': 'misc'})
+for name in ['vanadium_charge_mixing', 'vanadium_catalyst_mixing']:
+    write(f'data/trtr/recipe/{name}.json', {'type': f'trtr:{name}', 'category': 'misc'})
 write('data/trtr/recipe/assay_mixing.json', {'type': 'trtr:assay_mixing', 'category': 'misc'})
 for recipe, ingredient in [('nitre_bed', 'manure'), ('bell_jar', 'glass_flask'), ('sulfur_burner', 'sulfur'),
                            ('lead_chamber', 'lead_sheet'), ('glover_tower', 'lead_sheet'),
@@ -387,7 +390,10 @@ lang({
  'item.trtr.bleaching_powder': ('漂白粉', 'Bleaching Powder'),
  'item.trtr.platinum_net': ('接触法铂网', 'Contact-Process Platinum Net'),
  'item.trtr.vanadium_catalyst': ('钒触媒', 'Vanadium Catalyst'),
- 'item.trtr.crude_ammonia_liquor': ('粗氨水', 'Crude Ammonia Liquor'),
+ 'item.trtr.vanadium_slag': ('钒渣', 'Vanadium Slag'),
+ 'item.trtr.ground_vanadium_slag': ('钒渣粉', 'Ground Vanadium Slag'),
+ 'item.trtr.vanadium_charge': ('提钒料', 'Vanadium Roasting Charge'),
+ 'item.trtr.roasted_vanadium_slag': ('钒渣熟料', 'Roasted Vanadium Slag'),
  'block.trtr.nitre_bed': ('硝田', 'Nitre Bed'),
  'block.trtr.bell_jar': ('玻璃钟罩', 'Glass Bell Jar'),
  'block.trtr.sulfur_burner': ('硫磺炉', 'Sulfur Burner'),
@@ -411,6 +417,9 @@ lang({
  'substance.trtr.calcium_hypochlorite': ('次氯酸钙', 'Calcium hypochlorite'),
  'substance.trtr.platinum': ('铂', 'Platinum'),
  'substance.trtr.vanadium_pentoxide': ('五氧化二钒', 'Vanadium pentoxide'),
+ 'substance.trtr.coulsonite': ('钒尖晶石', 'Coulsonite'),
+ 'substance.trtr.sodium_metavanadate': ('偏钒酸钠', 'Sodium metavanadate'),
+ 'substance.trtr.ammonium_metavanadate': ('偏钒酸铵', 'Ammonium metavanadate'),
  'message.trtr.nitre_bed.charging': ('装料：粪 %s/%s · 石灰 %s/%s · 草木灰 %s/%s',
                                      'Charging: manure %s/%s, lime %s/%s, ash %s/%s'),
  'message.trtr.nitre_bed.ripening': ('还要沤 %s 秒', 'Ripening: %s seconds to go'),
@@ -449,6 +458,12 @@ lang({
  'reaction.trtr.ammonium_chloride_formation': ('两股气相遇冒白烟', 'Two gases met in white smoke'),
  'reaction.trtr.ammonium_sulfate_formation': ('氨水和酸成了氮肥', 'Ammonia and acid made a fertiliser'),
  'reaction.trtr.superphosphate': ('骨灰遇酸成了磷肥', 'Bone ash and acid made a fertiliser'),
+ 'reaction.trtr.vanadium_reduction': ('磁铁矿里的钒跟着铁进了铁水', 'The vanadium of the magnetite went into the iron'),
+ 'reaction.trtr.vanadium_blow': ('钒抢在碳前面烧进了渣', 'The vanadium burned into the slag ahead of the carbon'),
+ 'reaction.trtr.vanadium_roasting': ('钒渣和纯碱烧成了能泡开的熟料', 'Vanadium slag and soda fired to a clinker that water opens'),
+ 'reaction.trtr.vanadate_precipitation': ('氯化铵让清液落下淡黄的粉', 'Sal ammoniac dropped a pale yellow powder from the liquor'),
+ 'reaction.trtr.vanadate_precipitation_sulfate': ('硫酸铵让清液落下淡黄的粉', 'Ammonium sulfate dropped a pale yellow powder from the liquor'),
+ 'reaction.trtr.metavanadate_calcination': ('淡黄的粉烧出氨味，变成橙红', 'The pale powder gave off ammonia and turned orange'),
  'reaction.trtr.black_powder': ('硝、硫、炭一点就炸', 'Nitre, sulfur and charcoal went off with a bang'),
  'tooltip.trtr.nitre_dirt': ('在浸出槽里淋洗，硝水配草木灰液', 'Leach it; the liquor wants potash lye'),
  'tooltip.trtr.saltpeter': ('火药、肥料、铅室的硝、硝酸的料', 'Powder, fertiliser, chamber nitre, aqua fortis'),
@@ -459,8 +474,11 @@ lang({
  'tooltip.trtr.caustic_soda': ('纯碱加石灰苛化、蒸干而成', 'Boiled down from causticised soda'),
  'tooltip.trtr.bleaching_powder': ('漂白、消毒净水', 'Bleaching and disinfecting'),
  'tooltip.trtr.platinum_net': ('接触法催化剂；砷让它不可逆地失活', 'Contact catalyst; arsenic kills it for good'),
- 'tooltip.trtr.vanadium_catalyst': ('行商带来的。耐砷，活性七成', 'Brought by traders. Shrugs off arsenic at 70% activity'),
- 'tooltip.trtr.crude_ammonia_liquor': ('行商带来的焦化厂氨水，索尔维法起步用的氨', 'Coke-works liquor brought by traders: the ammonia to start a Solvay plant with'),
+ 'tooltip.trtr.vanadium_catalyst': ('装进转化器。不怕砷，活性七成', 'Goes in the contact converter. Shrugs off arsenic at 70% activity'),
+ 'tooltip.trtr.vanadium_slag': ('磨盘磨细再用', 'Grind it under the millstone'),
+ 'tooltip.trtr.ground_vanadium_slag': ('配纯碱做提钒料，渣里钒越多要的碱越多', 'Mix with soda ash; the richer the slag, the more soda it wants'),
+ 'tooltip.trtr.vanadium_charge': ('进陶窑烧到 1000 K 以上', 'Fire it past 1000 K in a kiln'),
+ 'tooltip.trtr.roasted_vanadium_slag': ('在浸出槽里泡：钒进水，铁红沉底。清液舀进陶缸加铵盐，浑了就过滤', 'Steep it: the vanadium dissolves, the iron red stays. Ammonium salt in a vat turns the clear liquor cloudy: filter it'),
  'tooltip.trtr.nitre_bed': ('2 粪、1 石灰、1 草木灰，沤 3 个游戏日', 'Two manure, one lime, one ash; three game days'),
  'tooltip.trtr.bell_jar': ('架在盛水的容器上，装硫和硝石，火把点燃', 'Set it over a vessel of water, charge sulfur and nitre, light it'),
  'tooltip.trtr.sulfur_burner': ('烧硫磺或焙烧黄铁矿，炉气沿气管走；黄铁矿的烟带砷',
@@ -480,10 +498,6 @@ from trtr_gen import tinted_item_model  # noqa: E402
 for name in ['cement_clinker', 'platinum_net']:
     tinted_item_model(name)
 
-# No vanadium ore exists and the coke oven's liquor is a liquid: traders bring both as goods.
-write('data/trtr/trtr/economy/gaps_chemworks.json', {'values': {'trtr:vanadium_catalyst': {'0': 20.0}, 'trtr:crude_ammonia_liquor': {'0': 1.0}}})
-write('data/trtr/trtr/trader_goods/gaps_chemworks.json', {'goods': [
-    {'item': 'trtr:vanadium_catalyst', 'min_level': 7, 'count': 2, 'freight': 1.5},
-    {'item': 'trtr:crude_ammonia_liquor', 'min_level': 6, 'count': 8, 'freight': 2.0}]})
+write('data/trtr/trtr/economy/gaps_chemworks.json', {'values': {'trtr:vanadium_catalyst': {'0': 20.0}}})
 
 print('Chemworks data generated.')

@@ -119,10 +119,30 @@ public final class ChemWorksReactions {
             .product(POTASSIUM_SULFIDE, 1).product(NITROGEN, 1).product(TRTRSubstances.CARBON_DIOXIDE, 3)
             .condition(above(450)).build();
 
+    // —— 提钒：钒渣 → 五氧化二钒 ——
+    /** 4FeV2O4 + 4Na2CO3 + 5O2 → 8NaVO3 + 2Fe2O3 + 4CO2（钠化焙烧，陶窑，≥1000 K）。 */
+    public static final Reaction VANADIUM_ROASTING = Reaction.of("vanadium_roasting")
+            .reactant(IronworksChemistry.COULSONITE, 4).reactant(SODIUM_CARBONATE, 4).reactant(TRTRSubstances.OXYGEN, 5)
+            .product(SODIUM_METAVANADATE, 8).product(TRTRSubstances.HEMATITE, 2).product(TRTRSubstances.CARBON_DIOXIDE, 4)
+            .condition(above(1000)).build();
+    /** NaVO3 + NH4Cl → NH4VO3↓ + NaCl（浸出液加氯化铵沉钒）。 */
+    public static final Reaction VANADATE_PRECIPITATION = Reaction.of("vanadate_precipitation")
+            .reactant(SODIUM_METAVANADATE, 1).reactant(AMMONIUM_CHLORIDE, 1)
+            .product(AMMONIUM_METAVANADATE, 1).product(SODIUM_CHLORIDE, 1).condition(between(273, 373)).build();
+    /** 2NaVO3 + (NH4)2SO4 → 2NH4VO3↓ + Na2SO4（用硫酸铵沉钒）。 */
+    public static final Reaction VANADATE_PRECIPITATION_SULFATE = Reaction.of("vanadate_precipitation_sulfate")
+            .reactant(SODIUM_METAVANADATE, 2).reactant(AMMONIUM_SULFATE, 1)
+            .product(AMMONIUM_METAVANADATE, 2).product(SODIUM_SULFATE, 1).condition(between(273, 373)).build();
+    /** 2NH4VO3 → V2O5 + 2NH3 + H2O（煅烧，≥650 K）。 */
+    public static final Reaction METAVANADATE_CALCINATION = Reaction.of("metavanadate_calcination")
+            .reactant(AMMONIUM_METAVANADATE, 2)
+            .product(VANADIUM_PENTOXIDE, 1).product(AMMONIA, 2).product(TRTRSubstances.WATER, 1).condition(above(650)).build();
+
     /** 追加进容器默认反应表的几条：温度窗口与液态水有交集，在锅、缸、甑里自然发生。 */
     private static final List<Reaction> AQUEOUS_ADDITIONS = List.of(
             SALT_CAKE_FIRST, NITRIC_FROM_NITRE, AMMONIA_RECOVERY, WELDON_CHLORINE,
-            AMMONIUM_CHLORIDE_FORMATION, AMMONIUM_SULFATE_FORMATION, SUPERPHOSPHATE);
+            AMMONIUM_CHLORIDE_FORMATION, AMMONIUM_SULFATE_FORMATION, SUPERPHOSPHATE,
+            VANADATE_PRECIPITATION, VANADATE_PRECIPITATION_SULFATE);
 
     private static final AtomicBoolean APPENDED = new AtomicBoolean();
 
@@ -137,7 +157,8 @@ public final class ChemWorksReactions {
         return List.of(SULFUR_COMBUSTION, CHAMBER_OXIDATION, NITRIC_OXIDE_OXIDATION, CONTACT_OXIDATION,
                 SALT_CAKE_FIRST, SALT_CAKE_SECOND, NITRIC_FROM_NITRE, LEBLANC_REDUCTION, LEBLANC_EXCHANGE,
                 SOLVAY_CARBONATION, BICARBONATE_CALCINATION, AMMONIA_RECOVERY, WELDON_CHLORINE, BLEACHING_POWDER,
-                AMMONIUM_CHLORIDE_FORMATION, AMMONIUM_SULFATE_FORMATION, SUPERPHOSPHATE, BLACK_POWDER);
+                AMMONIUM_CHLORIDE_FORMATION, AMMONIUM_SULFATE_FORMATION, SUPERPHOSPHATE, BLACK_POWDER,
+                VANADIUM_ROASTING, VANADATE_PRECIPITATION, VANADATE_PRECIPITATION_SULFATE, METAVANADATE_CALCINATION);
     }
 
     private ChemWorksReactions() {}

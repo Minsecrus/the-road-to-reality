@@ -71,6 +71,8 @@ public final class BlastFurnaceRules {
     public static final double VISCOUS_SLAG_LOSS = 0.3;
     public static final double MANGANESE_RECOVERY = 0.7;
     public static final double MANGANESE_RECOVERY_ACID = 0.4;
+    /** 钒随铁水走的份额；其余留在渣里。 */
+    public static final double VANADIUM_RECOVERY = 0.85;
     /** 出铁周期，秒；炉缸最多存两个周期的铁，再多铁面升到风口。 */
     public static final int TAP_SECONDS = 300;
     /** 烘炉：点火后到能出铁的秒数。 */
@@ -145,13 +147,14 @@ public final class BlastFurnaceRules {
     public static double ironMol(Mixture m) {
         return 2 * m.amountOf(TRTRSubstances.HEMATITE) + 3 * m.amountOf(TRTRSubstances.MAGNETITE)
                 + amount(m, "wustite") + amount(m, "siderite") + amount(m, "goethite") + 2 * amount(m, "fayalite")
-                + m.amountOf(TRTRSubstances.IRON);
+                + amount(m, "coulsonite") + m.amountOf(TRTRSubstances.IRON);
     }
 
     /** 与铁结合、要被夺走的氧，mol O。 */
     public static double ironOxygenMol(Mixture m) {
         return 3 * m.amountOf(TRTRSubstances.HEMATITE) + 4 * m.amountOf(TRTRSubstances.MAGNETITE)
-                + amount(m, "wustite") + amount(m, "siderite") + 1.5 * amount(m, "goethite") + 2 * amount(m, "fayalite");
+                + amount(m, "wustite") + amount(m, "siderite") + 1.5 * amount(m, "goethite") + 2 * amount(m, "fayalite")
+                + amount(m, "coulsonite");
     }
 
     public static double silicaMol(Mixture m) {
@@ -178,6 +181,11 @@ public final class BlastFurnaceRules {
 
     public static double manganeseMol(Mixture m) {
         return amount(m, "pyrolusite") + amount(m, "manganous_oxide") + amount(m, "manganese");
+    }
+
+    /** 钒原子，mol。 */
+    public static double vanadiumMol(Mixture m) {
+        return 2 * amount(m, "coulsonite") + amount(m, "vanadium");
     }
 
     public static double sulfurMol(Mixture m) {
@@ -301,11 +309,14 @@ public final class BlastFurnaceRules {
         double direct = Math.max(0, bosh - loss);
         boolean basicEnough = basicity >= MIN_BASICITY;
         double manganese = manganeseMol(all) / ironIn * (basicEnough ? MANGANESE_RECOVERY : MANGANESE_RECOVERY_ACID);
+        double vanadium = vanadiumMol(all) / ironIn * VANADIUM_RECOVERY;
+        // Carbon spent on the minor oxides: MnO takes one per metal atom, V2O3 one and a half.
+        double minorCarbon = manganese + 1.5 * vanadium;
         double useful = usefulHeat(blastK);
 
         double low = MIN_SILICON;
         double high = MAX_SILICON;
-        Balance cold = balance(low, carbon, recovery, direct, manganese, silica, useful, tuyereRate);
+        Balance cold = balance(low, carbon, recovery, direct, minorCarbon, silica, useful, tuyereRate);
         State state = State.RUNNING;
         double silicon;
         if (cold.tuyereCarbon() <= 1e-9) {
@@ -314,12 +325,12 @@ public final class BlastFurnaceRules {
         if (cold.surplus() < 0) {
             silicon = low;
             state = State.COLD;
-        } else if (balance(high, carbon, recovery, direct, manganese, silica, useful, tuyereRate).surplus() >= 0) {
+        } else if (balance(high, carbon, recovery, direct, minorCarbon, silica, useful, tuyereRate).surplus() >= 0) {
             silicon = high;
         } else {
             for (int i = 0; i < 50; i++) {
                 double middle = (low + high) / 2;
-                if (balance(middle, carbon, recovery, direct, manganese, silica, useful, tuyereRate).surplus() > 0) {
+                if (balance(middle, carbon, recovery, direct, minorCarbon, silica, useful, tuyereRate).surplus() > 0) {
                     low = middle;
                 } else {
                     high = middle;
@@ -327,7 +338,7 @@ public final class BlastFurnaceRules {
             }
             silicon = low;
         }
-        Balance settled = balance(silicon, carbon, recovery, direct, manganese, silica, useful, tuyereRate);
+        Balance settled = balance(silicon, carbon, recovery, direct, minorCarbon, silica, useful, tuyereRate);
         // Silicon cannot exceed the silica that is there.
         double siliconPerIron = Math.min(settled.siliconPerIron(), silica / Math.max(1e-9, recovery));
         double ironInRate = tuyereRate / settled.tuyereCarbon();
@@ -338,6 +349,8 @@ public final class BlastFurnaceRules {
         double sulfurMetal = sulfurIn * sulfurToIron(basicity);
         double phosphorus = phosphorusMol(all) / ironIn * ironInRate;
         double manganeseOut = manganese * ironInRate;
+        double vanadiumOut = vanadium * ironInRate;
+        double spinel = (vanadiumMol(all) / ironIn * ironInRate - vanadiumOut) / 2;
         double carbonOut = settled.carbonPerIron() * ironOut;
         double siliconOut = siliconPerIron * ironOut;
         double metalK = hearthK(silicon);
@@ -345,6 +358,7 @@ public final class BlastFurnaceRules {
                 .plus(TRTRSubstances.CARBON, carbonOut)
                 .plus(IronworksChemistry.SILICON, siliconOut)
                 .plus(IronworksChemistry.MANGANESE, manganeseOut)
+                .plus(IronworksChemistry.VANADIUM, vanadiumOut)
                 .plus(IronworksChemistry.PHOSPHORUS, phosphorus / 4)
                 .plus(TRTRSubstances.TROILITE, sulfurMetal);
 
@@ -358,7 +372,8 @@ public final class BlastFurnaceRules {
                 .plus(TRTRSubstances.CALCIUM_OXIDE, lime - silicate)
                 .plus(TRTRSubstances.SILICA, silicaSlag - silicate)
                 .plus(IronworksChemistry.MAGNESIUM_OXIDE, magnesia)
-                .plus(IronworksChemistry.WUSTITE, ironInRate * loss)
+                .plus(IronworksChemistry.WUSTITE, Math.max(0, ironInRate * loss - spinel))
+                .plus(IronworksChemistry.COULSONITE, Math.max(0, spinel))
                 .plus(IronworksChemistry.MANGANOUS_OXIDE, Math.max(0, manganeseMol(all) / ironIn * ironInRate - manganeseOut))
                 .plus(IronworksChemistry.CALCIUM_SULFIDE, sulfide);
 
@@ -378,12 +393,12 @@ public final class BlastFurnaceRules {
 
     /** 给定含硅量下炉缸的热平衡；量都按每 mol 入炉铁计。 */
     private static Balance balance(double siliconPercent, double carbon, double recovery, double direct,
-            double manganese, double silica, double useful, double tuyereRate) {
+            double minorCarbon, double silica, double useful, double tuyereRate) {
         double carbonPercent = carbonPercent(siliconPercent);
         double iron = (100 - carbonPercent - siliconPercent) / 55.845;
         double carbonPerIron = carbonPercent / 12.011 / iron;
         double siliconPerIron = siliconPercent / 28.086 / iron;
-        double fixed = recovery * (carbonPerIron + 2 * siliconPerIron) + direct + manganese;
+        double fixed = recovery * (carbonPerIron + 2 * siliconPerIron) + direct + minorCarbon;
         double tuyere = carbon - fixed;
         double demand = recovery * Q_IRON + Q_DIRECT * direct + Q_SLAG * silica
                 + Q_SILICON * recovery * siliconPerIron + WALL_LOSS_KW * tuyere / tuyereRate;

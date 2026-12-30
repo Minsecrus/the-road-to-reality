@@ -31,7 +31,10 @@ The model takes each face from the part of the elevation in front of it. Check c
 | `assets/trtr/textures/item/bleaching_powder.png` | A small hooped tub heaped with off-white powder with a greenish cast. |
 | `assets/trtr/textures/item/platinum_net.png` | A folded square of fine silvery wire gauze. |
 | `assets/trtr/textures/item/vanadium_catalyst.png` | Small orange-brown extruded pellets. |
-| `assets/trtr/textures/item/crude_ammonia_liquor.png` | A stoppered brown bottle with murky liquid. |
+| `assets/trtr/textures/item/vanadium_slag.png` | A dense near-black slag lump with bronze glints. |
+| `assets/trtr/textures/item/ground_vanadium_slag.png` | A heap of the same slag ground to dark powder. |
+| `assets/trtr/textures/item/vanadium_charge.png` | Dark slag powder mixed with white soda. |
+| `assets/trtr/textures/item/roasted_vanadium_slag.png` | The lump fired brick-brown with yellow specks. |
 | `assets/trtr/textures/block/formwork_top.png` | The shuttering from above: board edges on two sides, struts wedged between them. |
 | `assets/trtr/textures/block/cement_kiln_front.png` | Iron firing hood with a round mouth lined with firebrick, black bore; the girth gear shows beyond it. |
 | `assets/trtr/textures/block/cement_kiln_side.png` | Hood, red-leaded drum, toothed girth gear, riding tyre on its roller, meal hopper, bed beam (hood on the left). |

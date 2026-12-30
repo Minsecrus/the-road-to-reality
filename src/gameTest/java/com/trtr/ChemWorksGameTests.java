@@ -678,20 +678,77 @@ public class ChemWorksGameTests {
         helper.succeed();
     }
 
+    /** 从磁铁矿到钒触媒：高炉、转炉按规则跑，窑、浸出槽、合成格用真的方块。 */
+    @GameTest(template = "empty")
+    public static void vanadiumGoesFromMagnetiteToTheCatalyst(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        com.trtr.chem.Mixture ore = com.trtr.process.geo.OreType.MAGNETITE.composition(com.trtr.process.Ores.Grade.MEDIUM);
+        var burden = com.trtr.process.BlastFurnaceRules.burden(ore, com.trtr.process.Coking.coke(), 1.2, 900, 1.15);
+        com.trtr.chem.Mixture metal = com.trtr.process.BlastFurnaceRules.solve(burden, 900, 7, 1).hotMetal();
+        com.trtr.chem.Mixture bath = metal.scaled(1000 / metal.amountOf(com.trtr.chem.TRTRSubstances.IRON));
+        for (int i = 0; i < 90; i++) {
+            bath = com.trtr.process.Steelmaking.blowSecond(bath, com.trtr.multiblock.Cell.Lining.ACIDIC,
+                    com.trtr.process.Steelmaking.blowOxygen(bath, 1));
+        }
+        com.trtr.chem.Mixture slag = com.trtr.process.Steelmaking.slag(bath);
+        helper.assertTrue(com.trtr.process.Steelmaking.isVanadiumSlag(slag), "A heat of magnetite pig leaves vanadium slag, got " + slag.asMap());
+        double spinel = slag.amountOf(com.trtr.chem.IronworksChemistry.COULSONITE);
+        ItemStack ground = PowerRecipes.mill(Compositions.with(ChemWorksModule.VANADIUM_SLAG.get(), slag.scaled(1 / spinel)));
+        ItemStack charge = craftStacks(helper, 2, ground, new ItemStack(ChemWorksModule.SODA_ASH.get()), new ItemStack(ChemWorksModule.SODA_ASH.get()));
+
+        BlockPos kilnPos = new BlockPos(2, 2, 2);
+        helper.setBlock(kilnPos, com.trtr.TRTRBlocks.KILN.get());
+        com.trtr.block.entity.KilnBlockEntity kiln = helper.getBlockEntity(kilnPos);
+        kiln.insert(charge);
+        for (int i = 0; i < 3; i++) kiln.addFuel(com.trtr.chem.Heat.Fuel.CHARCOAL);
+        kiln.ignite();
+        run(kiln, 150);
+        ItemStack roasted = kiln.takeOut();
+        helper.assertTrue(roasted.is(ChemWorksModule.ROASTED_VANADIUM_SLAG.get()), "The kiln roasts the charge, got " + roasted);
+
+        BlockPos tankPos = new BlockPos(4, 2, 2);
+        com.trtr.fluid.VesselBlockEntity tank = vessel(helper, tankPos, com.trtr.fluid.VesselKind.LEACHING_TANK);
+        use(helper, player, new ItemStack(Items.WATER_BUCKET), tankPos);
+        use(helper, player, roasted, tankPos);
+        run(tank, 5);
+        BlockPos vatPos = new BlockPos(6, 2, 2);
+        com.trtr.fluid.VesselBlockEntity vat = vessel(helper, vatPos, com.trtr.fluid.VesselKind.STONEWARE_VAT);
+        vat.fill(tank.drain(1e9));
+        ItemStack ammonium = new ItemStack(com.trtr.life.LifeModule.AMMONIUM_SULFATE.get(), 2);
+        for (int i = 0; i < 2; i++) ammonium = use(helper, player, ammonium, vatPos);
+        run(vat, 5);
+        com.trtr.fluid.VesselBlockEntity settler = vessel(helper, new BlockPos(6, 2, 4), com.trtr.fluid.VesselKind.SETTLING_TANK);
+        settler.fill(vat.drain(1e9));
+        run(settler, 90);
+        ItemStack precipitate = settler.scrape();
+        helper.assertTrue(Compositions.of(precipitate).amountOf(com.trtr.chem.ChemWorksSubstances.AMMONIUM_METAVANADATE) > 1.5,
+                "Ammonium salt drops the vanadium, got " + Compositions.of(precipitate).asMap() + " from " + vat.solution().solutes().asMap()
+                        + ", clinker " + Compositions.of(roasted).asMap());
+
+        helper.setBlock(kilnPos, Blocks.AIR);
+        helper.setBlock(kilnPos, com.trtr.TRTRBlocks.KILN.get());
+        kiln = helper.getBlockEntity(kilnPos);
+        kiln.insert(precipitate);
+        for (int i = 0; i < 2; i++) kiln.addFuel(com.trtr.chem.Heat.Fuel.CHARCOAL);
+        kiln.ignite();
+        run(kiln, 150);
+        ItemStack catalyst = craftStacks(helper, 2, kiln.takeOut(), new ItemStack(com.trtr.lime.LimeModule.POTASH.get()),
+                new ItemStack(com.trtr.geology.GeologyModule.DIATOMITE.get()));
+        helper.assertTrue(catalyst.is(ChemWorksModule.VANADIUM_CATALYST.get()) && catalyst.getCount() >= 1, "and makes catalyst, got " + catalyst);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void solvayTowerWantsColdLiquorAndTheStillBringsTheAmmoniaBack(GameTestHelper helper) {
         FakePlayer player = player(helper);
-        // 氨盐水：盐和粗氨水在缸里配
+        // 氨盐水：盐和氨水在缸里配
         BlockPos vatPos = new BlockPos(2, 2, 6);
         com.trtr.fluid.VesselBlockEntity vat = vessel(helper, vatPos, com.trtr.fluid.VesselKind.STONEWARE_VAT);
         use(helper, player, new ItemStack(Items.WATER_BUCKET), vatPos);
         ItemStack salt = new ItemStack(com.trtr.life.LifeModule.SALT.get(), 6);
         for (int i = 0; i < 6; i++) salt = use(helper, player, salt, vatPos);
-        ItemStack liquorItems = new ItemStack(ChemWorksModule.CRUDE_AMMONIA_LIQUOR.get(), 3);
-        for (int i = 0; i < 3; i++) liquorItems = use(helper, player, liquorItems, vatPos);
+        vat.fill(com.trtr.chem.Solution.of(0, com.trtr.chem.FluidSubstances.AMMONIA, 6));
         run(vat, 3);
-        helper.assertTrue(vat.solution().solutes().amountOf(com.trtr.chem.FluidSubstances.AMMONIA) > 5.9,
-                "The stand-in coke liquor dissolves as ammonia");
 
         // 石灰石在陶窑里烧：CO2 沿气管进碳化塔
         BlockPos kilnPos = new BlockPos(2, 2, 2);

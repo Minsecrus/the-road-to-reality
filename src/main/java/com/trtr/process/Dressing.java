@@ -126,6 +126,8 @@ public final class Dressing {
         registerLiberation("sphalerite", GrainSize.MEDIUM);
         registerLiberation("magnetite", GrainSize.FINE);
         registerMagnetic("magnetite");
+        // 钒尖晶石与磁铁矿同晶共生，跟着它走。
+        registerMagnetic("coulsonite");
     }
 
     /** 扩展点：以某种矿物为主的矿石要碎到多细才解离（docs/019 解离度）。 */

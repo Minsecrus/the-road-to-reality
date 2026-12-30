@@ -89,6 +89,7 @@
 | barium_peroxide | BaO2 | 723 | 1073 | 4.96 | |
 | barium_oxide | BaO | 2190 | — | 5.72 | Brin 法原料 |
 | vanadium_pentoxide | V2O5 | 963 | 2023 | 3.36 | 接触法的耐砷催化剂 |
+| coulsonite | FeV2O4 | 2020 | — | 5.2 | 钒尖晶石；磁铁矿的伴生钒，转炉钒渣的主角 |
 | silicon_carbide | SiC | 3100 | — | 3.21 | 碳化硅（金刚砂），磨料，硬度 9.5 |
 
 ### 硫化物
@@ -174,6 +175,8 @@
 | tricalcium_phosphate | Ca3(PO4)2 | 1943 | 3.14 | 骨灰、磷灰石 |
 | monocalcium_phosphate | Ca(H2PO4)2 | 382 分解 | 2.22 | 过磷酸钙有效成分 |
 | chromite | FeCr2O4 | 2450 | 4.8 | |
+| sodium_metavanadate | NaVO3 | 903 | 2.84 | 钒渣熟料里可溶的那一份 |
+| ammonium_metavanadate | NH4VO3 | 650 分解 | 2.33 | 淡黄沉淀，煅烧成五氧化二钒 |
 | wolframite | FeWO4 | — | 7.4 | |
 | cementite | Fe3C | — | 7.69 | 钢里的碳以此计 |
 | sulfuric_acid | H2SO4 | 283；610 | 1.83 | |
@@ -314,6 +317,8 @@
 | `carburization` | `3Fe + C -> Fe3C` | ≥1200，缺氧 | 渗碳盒、高炉 |
 | `silicon_blow` | `Si + O2 -> SiO2` | ≥1500 | 转炉硅期 |
 | `manganese_blow` | `2Mn + O2 -> 2MnO` | ≥1500 | 转炉 |
+| `vanadium_reduction` | `FeV2O4 + 4C -> Fe + 2V + 4CO` | ≥1500 | 高炉炉缸；钒进铁水 |
+| `vanadium_blow` | `Fe + 2V + 2O2 -> FeV2O4` | ≥1500 | 转炉硅锰期；钒渣 |
 | `phosphorus_blow` | `P4 + 5O2 -> 2P2O5` | ≥1500 | 碱性转炉后吹 |
 | `phosphate_slag` | `P2O5 + 3CaO -> Ca3(PO4)2` | ≥1500 | 碱性转炉 |
 | `iron_blow` | `2Fe + O2 -> 2FeO` | ≥1500 | 转炉硅锰期、过吹；搅炼 |
@@ -343,6 +348,10 @@
 | `chamber_oxidation` | `SO2 + NO2 + H2O -> H2SO4 + NO` | <400 | 铅室 |
 | `nitric_oxide_oxidation` | `2NO + O2 -> 2NO2` | <420 | 铅室、硝酸塔 |
 | `contact_oxidation` | `2SO2 + O2 -> 2SO3` | 700～900，cat Pt 或 V2O5 | 转化器 |
+| `vanadium_roasting` | `4FeV2O4 + 4Na2CO3 + 5O2 -> 8NaVO3 + 2Fe2O3 + 4CO2` | ≥1000 | 陶窑；钒渣钠化焙烧 |
+| `vanadate_precipitation` | `NaVO3 + NH4Cl -> NH4VO3 + NaCl` | 溶液 | 浸出液沉钒 |
+| `vanadate_precipitation_sulfate` | `2NaVO3 + (NH4)2SO4 -> 2NH4VO3 + Na2SO4` | 溶液 | 用硫酸铵沉钒 |
+| `metavanadate_calcination` | `2NH4VO3 -> V2O5 + 2NH3 + H2O` | ≥650 | 陶窑 |
 | `sulfur_trioxide_hydration` | `SO3 + H2O -> H2SO4` | <500 | 吸收塔 |
 | `salt_cake_first` | `NaCl + H2SO4 -> NaHSO4 + HCl` | 380～800 | 盐饼锅（熬干的浓酸浇盐；稀盐水煮不出来） |
 | `salt_cake_second` | `NaCl + NaHSO4 -> Na2SO4 + HCl` | ≥800 | 盐饼炉 |
