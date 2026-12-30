@@ -20,46 +20,46 @@
       "faces": {
         "north": {
           "uv": [
-            5,
+            0,
             2,
-            11,
+            6,
             16
           ],
           "texture": "#post"
         },
         "south": {
           "uv": [
-            5,
+            0,
             2,
-            11,
+            6,
             16
           ],
           "texture": "#post"
         },
         "east": {
           "uv": [
-            5,
+            0,
             2,
-            11,
+            6,
             16
           ],
           "texture": "#post"
         },
         "west": {
           "uv": [
-            5,
+            0,
             2,
-            11,
+            6,
             16
           ],
           "texture": "#post"
         },
         "down": {
           "uv": [
-            5,
-            5,
-            11,
-            11
+            9,
+            9,
+            15,
+            15
           ],
           "texture": "#post",
           "cullface": "down"
@@ -80,56 +80,56 @@
       "faces": {
         "north": {
           "uv": [
-            4,
             0,
-            12,
+            0,
+            8,
             2
           ],
           "texture": "#post"
         },
         "south": {
           "uv": [
-            4,
             0,
-            12,
+            0,
+            8,
             2
           ],
           "texture": "#post"
         },
         "east": {
           "uv": [
-            4,
             0,
-            12,
+            0,
+            8,
             2
           ],
           "texture": "#post"
         },
         "west": {
           "uv": [
-            4,
             0,
-            12,
+            0,
+            8,
             2
           ],
           "texture": "#post"
         },
         "up": {
           "uv": [
-            4,
-            4,
-            12,
-            12
+            8,
+            8,
+            16,
+            16
           ],
           "texture": "#post",
           "cullface": "up"
         },
         "down": {
           "uv": [
-            4,
-            4,
-            12,
-            12
+            8,
+            8,
+            16,
+            16
           ],
           "texture": "#post"
         }

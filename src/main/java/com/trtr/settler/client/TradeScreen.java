@@ -3,68 +3,106 @@ package com.trtr.settler.client;
 import java.util.List;
 import java.util.Locale;
 
+import com.trtr.TRTR;
+import com.trtr.process.TradeRules;
 import com.trtr.settler.TradeMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
 /**
- * 交易界面（仅客户端；docs/021 四）：上面两排是对方的货，点一格买一件；右边是"卖出"格和两个按钮；下面是自己的背包。
- * 没有贴图，底板和格子都是画出来的。价钱、余额都是服务端算好同步过来的，这里只显示。
+ * 交易界面（仅客户端；docs/021 四）：上面是对方的货架，每格下面一张价签，点一格买一件；中间是"卖出"格、它值多少、账上余额和两个按钮；
+ * 下面是自己的背包。底图由 scripts/paint_settlement_group_textures.py 绘制，格子框的位置与 {@link TradeMenu} 一致（有游戏测试核对）。
+ * 价钱、余额都是服务端算好同步过来的，这里只显示。
  */
 public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
-    private static final int PANEL = 0xFFD1C9B8;
-    private static final int EDGE = 0xFF25282B;
-    private static final int WELL = 0xFF8B8478;
-    private static final int TEXT = 0xFF2B2B2B;
+    private static final ResourceLocation BACKGROUND = ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "textures/gui/container/trade.png");
+    private static final int TEXT = 0xFF404040;
+    private static final int PRICE = 0xFF4A3218;
+    private static final int TOO_DEAR = 0xFFB02020;
+    private static final int WORTH = 0xFF2E6B1F;
+    /** 卖出格右边那块文字的左边和宽度；再往右是按钮。 */
+    private static final int NOTE_X = 32;
+    private static final int NOTE_WIDTH = 84;
+
+    private Button sell;
+    private Button change;
 
     public TradeScreen(TradeMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         imageWidth = 176;
-        imageHeight = 178;
-        inventoryLabelY = 84;
+        imageHeight = 219;
+        inventoryLabelY = 126;
     }
 
     @Override
     protected void init() {
         super.init();
-        addRenderableWidget(Button.builder(Component.translatable("menu.trtr.trade.sell"),
+        sell = addRenderableWidget(Button.builder(Component.translatable("menu.trtr.trade.sell"),
                 button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, TradeMenu.SELL))
-                .bounds(leftPos + 118, topPos + 50, 50, 14).build());
-        addRenderableWidget(Button.builder(Component.translatable("menu.trtr.trade.change"),
+                .bounds(leftPos + 118, topPos + 85, 51, 16).tooltip(Tooltip.create(Component.translatable("menu.trtr.trade.sell_hint"))).build());
+        change = addRenderableWidget(Button.builder(Component.translatable("menu.trtr.trade.change"),
                 button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, TradeMenu.CHANGE))
-                .bounds(leftPos + 118, topPos + 66, 50, 14).build());
+                .bounds(leftPos + 118, topPos + 104, 51, 16).tooltip(Tooltip.create(Component.translatable("menu.trtr.trade.change_hint"))).build());
+        enableButtons();
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        enableButtons();
+    }
+
+    private void enableButtons() {
+        sell.active = menu.open() && menu.sellValue() > 0;
+        change.active = menu.open() && menu.balance() > 0;
     }
 
     private static String money(double value) {
-        return String.format(Locale.ROOT, "%.2f", value);
+        return String.format(Locale.ROOT, value < 10000 ? "%.2f" : "%.0f", value);
+    }
+
+    /** 价签只有四个字宽：1.25、12.5、125、1250、12k。准确的价钱在提示框里。 */
+    private static String tag(double price) {
+        if (price < 9.995) return String.format(Locale.ROOT, "%.2f", price);
+        if (price < 99.95) return String.format(Locale.ROOT, "%.1f", price);
+        if (price < 9999.5) return String.format(Locale.ROOT, "%.0f", price);
+        return String.format(Locale.ROOT, price < 999500 ? "%.0fk" : "%.0fM", price / (price < 999500 ? 1000 : 1000000));
+    }
+
+    private boolean affordable(int offer) {
+        return TradeRules.canAfford(menu.balance(), menu.price(offer));
     }
 
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
-        graphics.fill(leftPos, topPos, leftPos + imageWidth, topPos + imageHeight, EDGE);
-        graphics.fill(leftPos + 1, topPos + 1, leftPos + imageWidth - 1, topPos + imageHeight - 1, PANEL);
-        for (Slot slot : menu.slots) {
-            graphics.fill(leftPos + slot.x - 1, topPos + slot.y - 1, leftPos + slot.x + 17, topPos + slot.y + 17, WELL);
-        }
+        graphics.blit(BACKGROUND, leftPos, topPos, 0, 0, imageWidth, imageHeight);
     }
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(font, title, titleLabelX, titleLabelY, TEXT, false);
-        graphics.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, TEXT, false);
-        graphics.drawString(font, Component.translatable("menu.trtr.trade.balance", money(menu.balance())), 8, 60, TEXT, false);
-        Component offer = !menu.open() ? Component.translatable("menu.trtr.trade.closed")
+        super.renderLabels(graphics, mouseX, mouseY);
+        for (int index = 0; index < TradeMenu.OFFERS; index++) {
+            Slot slot = menu.getSlot(index);
+            if (!slot.hasItem()) continue;
+            String price = tag(menu.price(index));
+            graphics.drawString(font, price, slot.x + 8 - font.width(price) / 2, slot.y + 19, affordable(index) ? PRICE : TOO_DEAR, false);
+        }
+        graphics.drawString(font, Component.translatable("menu.trtr.trade.balance", money(menu.balance())), NOTE_X, 86, TEXT, false);
+        boolean wanted = menu.open() && menu.sellValue() > 0;
+        Component note = !menu.open() ? Component.translatable("menu.trtr.trade.closed")
                 : menu.sellingStack().isEmpty() ? Component.translatable("menu.trtr.trade.offer_hint")
-                : menu.sellValue() > 0 ? Component.translatable("menu.trtr.trade.offer", money(menu.sellValue()))
+                : wanted ? Component.translatable("menu.trtr.trade.offer", money(menu.sellValue()))
                 : Component.translatable("menu.trtr.trade.refused");
-        graphics.drawString(font, offer, 8, 72, TEXT, false);
+        graphics.drawWordWrap(font, note, NOTE_X, 97, NOTE_WIDTH, wanted ? WORTH : TEXT);
     }
 
     @Override
@@ -78,6 +116,12 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
         List<Component> lines = super.getTooltipFromContainerItem(stack);
         if (hoveredSlot != null && hoveredSlot.index < TradeMenu.OFFERS) {
             lines.add(Component.translatable("menu.trtr.trade.price", money(menu.price(hoveredSlot.index))).withStyle(ChatFormatting.GOLD));
+            lines.add(!menu.open() ? Component.translatable("menu.trtr.trade.closed").withStyle(ChatFormatting.RED)
+                    : affordable(hoveredSlot.index) ? Component.translatable("menu.trtr.trade.buy_hint").withStyle(ChatFormatting.GRAY)
+                    : Component.translatable("menu.trtr.trade.too_dear").withStyle(ChatFormatting.RED));
+        } else if (hoveredSlot != null && hoveredSlot.index == TradeMenu.OFFERS) {
+            lines.add((menu.sellValue() > 0 ? Component.translatable("menu.trtr.trade.offer", money(menu.sellValue()))
+                    : Component.translatable("menu.trtr.trade.refused")).withStyle(ChatFormatting.GOLD));
         }
         return lines;
     }

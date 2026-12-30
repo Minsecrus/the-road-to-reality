@@ -31,7 +31,7 @@ from paint_m2_textures import (
 from paint_power_group_textures import (
     DARK_OAK, IRON, LYE_WOOD, OAK, PALE_OAK, WET_OAK, dots, mix, per_pixel, planks, riveted,
 )
-from paint_textures import BLOCK, CLEAR, ITEM, PREVIEW, ROOT, STONE, TEX, WOOD, paint, save
+from paint_textures import BLOCK, CLEAR, ITEM, K, PREVIEW, ROOT, STONE, TEX, WOOD, paint, save
 
 RGBA = tuple[int, int, int, int]
 ENTITY = TEX / "entity"
@@ -110,6 +110,65 @@ def coin() -> Image.Image:
     return pile(COPPER, (COIN, 7, 1), (COIN, 1, 3), (COIN, 6, 7))
 
 
+def work_order() -> Image.Image:
+    """A thin board on a loop of cord: a hammer in charcoal and two strokes under it."""
+    return item(
+        {**SPLIT_WOOD, **pal(c=(50, 44, 42), N=(96, 98, 106)), "y": ROPE["a"], "Y": ROPE["b"]},
+        "................",
+        "......yyYY......",
+        ".....y....Y.....",
+        "....y......Y....",
+        "..aaaaaaaaaaaq..",
+        "..apNpppppNpqr..",
+        "..apppppppppqr..",
+        "..appcccccccqr..",
+        "..appcccccccqr..",
+        "..apppppccppqr..",
+        "..apppppccppqr..",
+        "..apppppccppqr..",
+        "..apppppppppqr..",
+        "..apccccpcccqr..",
+        "..qrrrrrrrrrrr..",
+        "................",
+    )
+
+
+PAPER = {"k": K, **pal(a=(252, 243, 216), p=(236, 221, 184), q=(208, 188, 144), r=(170, 146, 104), c=(58, 52, 50), C=(140, 122, 100))}
+
+
+def blueprint() -> Image.Image:
+    """Bark paper with both ends still curling: three courses of a wall on the ground line, a peg at either end."""
+    return item(
+        PAPER,
+        "................",
+        ".aaaaaaaaaaaaaa.",
+        ".qrqqqqqqqqqqrq.",
+        "..appppppppppq..",
+        "..acppppppppcq..",
+        "..acpccccccpcq..",
+        "..acpcpcppcpcq..",
+        "..acpccccccpcq..",
+        "..acpcppcpcpcq..",
+        "..acpccccccpcq..",
+        "..acpcpcppcpcq..",
+        "..accccccccccq..",
+        "..appppppppppq..",
+        ".aaaaaaaaaaaaaa.",
+        ".qrqqqqqqqqqqrq.",
+        "................",
+    )
+
+
+RING = ("..hhhl..", ".hl..lm.", "hl....lm", "h......m", "l......m", "lm....md", ".lm.....", "..mmd...")
+
+
+def copper_ring() -> Image.Image:
+    """Rings bent from bar, their ends not joined, threaded on a knotted cord."""
+    img = pile(COPPER, (RING, 1, 1), (RING, 7, 2), (RING, 4, 7))
+    clip(img, {"y": ROPE["a"], "Y": ROPE["b"], "z": ROPE["c"]}, ("..yyy.", ".y...Y", "y....Y", "Y...z.", ".Y.z..", "..z..."), 5, 5)
+    return img
+
+
 # Four round cavities (#) gated onto one shallow runner (+).
 COIN_CAVITY = (
     "....++....",
@@ -149,6 +208,9 @@ FLAGS: dict[str, Palette] = {
     "field": pal(_1=(255, 236, 146), _2=(242, 214, 108), _3=(220, 186, 82), _4=(170, 134, 50)),
     "forest": pal(_1=(70, 118, 68), _2=(52, 96, 54), _3=(40, 78, 46), _4=(26, 54, 34)),
     "heap": pal(_1=(100, 98, 102), _2=(80, 78, 82), _3=(64, 62, 67), _4=(42, 41, 45)),
+    "mine": pal(_1=(92, 98, 112), _2=(70, 76, 90), _3=(55, 60, 73), _4=(35, 39, 50)),
+    "quarry": pal(_1=(226, 226, 222), _2=(204, 204, 200), _3=(180, 180, 177), _4=(132, 132, 131)),
+    "route": pal(_1=(88, 96, 176), _2=(66, 72, 148), _3=(51, 55, 120), _4=(33, 35, 82)),
 }
 MARK = pal(
     D=(70, 42, 24), B=(134, 88, 48), L=(236, 206, 140),
@@ -156,6 +218,7 @@ MARK = pal(
     a=(134, 76, 24), A=(186, 116, 36), b=(98, 94, 34),
     l=(176, 220, 120), m=(126, 180, 84), t=(206, 158, 98),
     r=(214, 72, 22), o=(246, 134, 34), y=(255, 206, 84), Y=(255, 244, 176),
+    w=(244, 243, 236), W=(200, 202, 206), e=(66, 63, 60), g=(158, 153, 144), G=(126, 121, 113),
 )
 MARKS_7 = {
     "storage": (".......", "DDDDDDD", "DBBBBBD", "DDDLDDD", "DBBLBBD", "DBBBBBD", "DDDDDDD"),
@@ -163,6 +226,9 @@ MARKS_7 = {
     "field": ("...a...", ".a.A.a.", "..aAa..", ".a.A.a.", "..aAa..", "...b...", "...b..."),
     "forest": ("...l...", "..llm..", ".llmmm.", "..lmm..", ".llmmm.", "lllmmmm", "...t..."),
     "heap": ("...r...", "..rr...", "..roor.", ".rooyr.", ".royyor", ".royYor", "..ryyr."),
+    "mine": (".wwwww.", "wwWwWww", "w..w..w", "...w...", "...w...", "...W...", "...W..."),
+    "quarry": ("..BBD..", "..BBD..", "...D...", "eeeDeee", "eggeGGe", "egggGGe", "eeeeeee"),
+    "route": ("..www..", ".w.w.w.", "w..w..w", "wwwWwww", "w..w..w", ".w.w.w.", "..www.."),
 }
 FLAG_ITEM = art(
     "................",
@@ -237,6 +303,223 @@ def market_stall_awning() -> Image.Image:
         return stripe[key]
 
     return per_pixel(tone)
+
+
+ASHLAR = pal(_1=(206, 202, 193), _2=(180, 176, 167), _3=(160, 156, 147), _4=(134, 130, 122), j=(98, 94, 87), J=(112, 107, 99))
+
+
+def ashlar() -> Image.Image:
+    """Dressed blocks in half bond, two courses to the tile: fine joints, a lit arris, slanting chisel strokes."""
+    rng = random.Random("ashlar")
+    strokes = {(x + i, y - i) for y in range(16) for x in range(16) if rng.random() < 0.055 for i in range(rng.randint(2, 3))}
+
+    def tone(x: int, y: int) -> RGBA:
+        course, row = divmod(y, 8)
+        at = (x + 4 * course) % 8
+        if row == 7 or at == 7:
+            return ASHLAR["J" if (x * 5 + y * 3) % 7 == 0 else "j"]
+        if row == 0 or at == 0:
+            return ASHLAR["1"]
+        if row == 6 or at == 6:
+            return ASHLAR["4"]
+        return ASHLAR["3" if (x, y) in strokes else "2"]
+
+    return per_pixel(tone)
+
+
+ROAD_EARTH = pal(_1=(176, 142, 98), _2=(156, 123, 83), _3=(138, 106, 70), _4=(114, 86, 57), p=(170, 162, 148), P=(110, 100, 88))
+
+
+def packed_earth_road() -> Image.Image:
+    """Rammed yellow-brown earth: two shallow ruts, a few pebbles trodden in."""
+    rng = random.Random("packed_earth_road")
+    ruts = {3: 1, 4: 1, 5: -1, 11: 1, 12: 1, 13: -1}
+
+    def tone(x: int, y: int) -> RGBA:
+        v = 2 + ruts.get(x, 0) * (rng.random() < 0.8) + (rng.random() < 0.16) - (rng.random() < 0.14)
+        return ROAD_EARTH[str(max(1, min(4, v)))]
+
+    pebbles = ((1, 2), (8, 5), (14, 9), (6, 12), (9, 14))
+    return dots(per_pixel(tone), ROAD_EARTH, {"p": pebbles, "P": tuple((x, y + 1) for x, y in pebbles)})
+
+
+def gravel_road() -> Image.Image:
+    """Stones of all sizes rolled in tight, yellow earth in the gaps."""
+    grid, rng = lumps("gravel_road", 6, (0.0, 1.1)), random.Random("gravel_road")
+    kinds = [rng.choice((ramp((190, 188, 182), (158, 156, 150), (128, 126, 121), (98, 96, 92)),
+                         ramp((164, 166, 172), (132, 134, 141), (104, 106, 113), (78, 80, 87)),
+                         ramp((184, 172, 154), (152, 141, 125), (122, 112, 99), (92, 84, 74)))) for _ in range(36)]
+
+    def tone(x: int, y: int) -> RGBA:
+        n, lean, seam = grid[y][x]
+        if seam < 0.55 and lean < 0.15:
+            return ROAD_EARTH["4" if seam < 0.3 else "3"]
+        return kinds[n][str(max(1, min(4, round(2.4 - 1.4 * lean + rng.uniform(-0.25, 0.25)))))]
+
+    return per_pixel(tone)
+
+
+def stone_slab_road() -> Image.Image:
+    """Four big slabs of no particular shape, worn smooth, with dark joints."""
+    grid, rng = lumps("stone_slab_road_3", 2, (0.0, 0.6)), random.Random("stone_slab_road")
+    kinds = [ramp((206, 204, 198), (178, 176, 170), (160, 158, 152), (134, 132, 127)),
+             ramp((194, 196, 200), (166, 168, 173), (148, 150, 155), (122, 124, 130)),
+             ramp((204, 198, 186), (175, 169, 157), (157, 151, 140), (131, 125, 115)),
+             ramp((198, 198, 194), (170, 170, 166), (152, 152, 148), (126, 126, 122))]
+
+    def tone(x: int, y: int) -> RGBA:
+        n, lean, seam = grid[y][x]
+        if seam < 0.8:
+            return (78, 73, 66, 255) if rng.random() < 0.8 else (94, 88, 78, 255)
+        if seam < 2.4:
+            return kinds[n]["1" if lean > 0.1 else "4" if lean < -0.3 else "2"]
+        return kinds[n]["3" if rng.random() < 0.12 else "2"]
+
+    return per_pixel(tone)
+
+
+BARK = pal(a=(142, 108, 74), b=(116, 85, 56), c=(92, 66, 43), d=(68, 48, 32), W=(74, 62, 48), X=(56, 47, 38), Y=(42, 36, 30), g=(76, 92, 56))
+
+
+def mooring_post() -> Image.Image:
+    """Packed: 0,0 8x2 the rim of the head, 0,2 6x14 the shaft (black and slimy where the water stands),
+    8,8 8x8 the end grain; the rest is bark for the particles."""
+    rng = random.Random("mooring_post")
+    columns = "abcbadcbabcbadcb"
+
+    def tone(x: int, y: int) -> RGBA:
+        if x >= 8 and y >= 8:
+            r = max(abs(x - 11.5), abs(y - 11.5)) * 0.6 + math.hypot(x - 11.5, y - 11.5) * 0.4
+            return BARK["c"] if r > 3.3 else PEELED["b" if r > 2.6 else "d" if r > 1.9 else "c" if r > 1 else "e"]
+        if y < 2:
+            return PEELED["b" if y == 0 else "c"]
+        key = columns[x]
+        if rng.random() < 0.2:
+            key = {"a": "b", "b": "c", "c": "d", "d": "c"}[key]
+        if y >= 10 or y == 9 and x % 3 != 1:
+            return BARK["g"] if y in (9, 10) and rng.random() < 0.3 else BARK[{"a": "W", "b": "X", "c": "X", "d": "Y"}[key]]
+        return BARK[key]
+
+    return per_pixel(tone)
+
+
+SIGN_MARK = pal(l=(150, 200, 96), g=(104, 160, 66), V=(66, 112, 46), G=(80, 134, 54), s=(226, 224, 216), t=(186, 183, 174), o=(140, 136, 128),
+                p=(224, 196, 142), P=(150, 112, 66), w=(240, 226, 188), q=(190, 164, 116), c=(52, 46, 44), k=(38, 34, 36), K=(84, 78, 80))
+HERB_AND_MORTAR = (
+    "...ll....p..",
+    "..lggG....p.",
+    ".lgVgG.sssps",
+    ".gVgGG.tttto",
+    ".VgGG..ttto.",
+    "V.......to..",
+    ".......ttoo.",
+)
+WRITING_BOARD = (
+    "wwwwwwwww...",
+    "wcccccwwq.k.",
+    "wwwwwwwwqKk.",
+    "wcccwccwqKk.",
+    "wwwwwwwwqKk.",
+    "wccccwwwqKk.",
+    "qqqqqqqqq...",
+)
+
+
+def sign_board(name: str, mark: tuple[str, ...]) -> Image.Image:
+    """The board is rows 1-8, columns 1-14, with its edges round it: dark old wood, the mark painted on."""
+    dark = {"a": OLD_OAK["c"], "b": OLD_OAK["d"], "c": mix(OLD_OAK["d"], OLD_OAK["e"], 0.5), "d": OLD_OAK["e"], "e": OLD_OAK["f"], "f": OLD_OAK["f"]}
+    img = planks(dark, 5, name, shift=0)
+    px = img.load()
+    for y in range(1, 9):
+        px[1, y], px[14, y] = dark["d"], dark["e"]
+    for x in range(1, 15):
+        px[x, 1], px[x, 8] = dark["a"], dark["e"]
+    clip(img, SIGN_MARK, mark, 2, 1)
+    return img
+
+
+CURB = pal(_1=(176, 172, 162), _2=(146, 142, 133), _3=(120, 116, 108), _4=(92, 88, 81), j=(62, 58, 52), m=(104, 128, 62), M=(76, 98, 48))
+
+
+def well_curb() -> Image.Image:
+    """Rough-hewn blocks in uneven courses, moss in the joints."""
+    rng = random.Random("well_curb")
+    courses = ((0, 5, (0, 6, 11)), (5, 11, (3, 10)), (11, 16, (1, 7, 12)))  # top row, end, where a stone begins
+
+    def tone(x: int, y: int) -> RGBA:
+        top, end, starts = next(c for c in courses if c[0] <= y < c[1])
+        begin = max((s for s in starts if s <= x), default=starts[-1] - 16)
+        width = min((s for s in starts if s > x), default=starts[0] + 16) - begin
+        across, down = x - begin, y - top
+        corner = across in (0, width - 2) and down in (0, end - top - 2)
+        if across == width - 1 or down == end - top - 1 or corner and rng.random() < 0.5:
+            return CURB[rng.choice("mMMjj") if rng.random() < 0.5 else "j"]
+        v = 2 - (down == 0) - (across == 0) + (down == end - top - 2) + (across == width - 2) + rng.choice((0, 0, 0, 1, -1))
+        return CURB[str(max(1, min(4, v)))]
+
+    return per_pixel(tone)
+
+
+# ---------------------------------------------------------------------------
+# Settlers: the trading screen
+# ---------------------------------------------------------------------------
+
+def trade_background() -> Image.Image:
+    """176x219 at the corner of a 256x256 sheet, in the manner of the game's own containers. The frames stand where
+    com.trtr.settler.TradeMenu puts its slots (a game test compares the two): the goods on a wooden shelf, each over a
+    price tag, the slot for what the player sells, the player's own things."""
+    width, height = 176, 219
+    img = Image.new("RGBA", (256, 256), CLEAR)
+    draw = ImageDraw.Draw(img)
+    black, light, face, dark = (0, 0, 0, 255), (255, 255, 255, 255), (198, 198, 198, 255), (85, 85, 85, 255)
+    draw.rectangle((0, 0, width - 1, height - 1), fill=face)
+    draw.rectangle((1, 1, width - 3, 2), fill=light)
+    draw.rectangle((1, 1, 2, height - 3), fill=light)
+    draw.rectangle((2, height - 3, width - 2, height - 2), fill=dark)
+    draw.rectangle((width - 3, 2, width - 2, height - 2), fill=dark)
+    draw.point(((3, 3),), fill=light)
+    draw.point(((width - 4, height - 4),), fill=dark)
+    draw.point(((1, height - 2), (2, height - 3), (width - 2, 1), (width - 3, 2)), fill=face)
+    draw.rectangle((0, 0, width - 1, height - 1), outline=black)
+    for corner, inner in (((0, 0), ((1, 0), (0, 1), (1, 1))), ((width - 1, 0), ((width - 2, 0), (width - 1, 1), (width - 2, 1))),
+                          ((0, height - 1), ((1, height - 1), (0, height - 2), (1, height - 2))),
+                          ((width - 1, height - 1), ((width - 2, height - 1), (width - 1, height - 2), (width - 2, height - 2)))):
+        for x, y in (corner, *inner):
+            img.putpixel((x, y), CLEAR)
+        img.putpixel(inner[2], black)
+
+    def well(x: int, y: int, w: int, h: int, fill: RGBA) -> None:
+        draw.rectangle((x, y, x + w - 1, y + h - 1), fill=fill)
+        draw.line((x, y, x + w - 2, y), fill=(55, 55, 55, 255))
+        draw.line((x, y, x, y + h - 2), fill=(55, 55, 55, 255))
+        draw.line((x + 1, y + h - 1, x + w - 1, y + h - 1), fill=light)
+        draw.line((x + w - 1, y + 1, x + w - 1, y + h - 1), fill=light)
+
+    def slot(x: int, y: int) -> None:
+        well(x - 1, y - 1, 18, 18, (139, 139, 139, 255))
+
+    well(4, 15, 168, 66, OLD_OAK["c"])
+    rng = random.Random("trade_shelf")
+    for y in range(16, 80):
+        for x in range(5, 171):
+            row = (y - 16) % 32
+            key = "a" if row == 0 else "f" if row == 31 else "e" if row == 30 else "b" if row % 8 else "d"
+            if key == "b" and rng.random() < 0.2:
+                key = "c"
+            img.putpixel((x, y), OLD_OAK[key])
+    for index in range(12):
+        x, y = 10 + index % 6 * 28, 18 + index // 6 * 32
+        slot(x, y)
+        draw.rectangle((x - 5, y + 18, x + 20, y + 27), fill=(94, 66, 40, 255))
+        draw.rectangle((x - 4, y + 18, x + 19, y + 26), fill=(240, 229, 198, 255))
+        draw.line((x - 4, y + 26, x + 19, y + 26), fill=(206, 188, 146, 255))
+    slot(10, 88)
+    for row in range(3):
+        for column in range(9):
+            slot(8 + column * 18, 137 + row * 18)
+    for column in range(9):
+        slot(8 + column * 18, 195)
+    return img
 
 
 # ---------------------------------------------------------------------------
@@ -837,6 +1120,9 @@ def build_items() -> dict[str, Image.Image]:
         "work_tag": work_tag(),
         "charge_sheet": charge_sheet(),
         "coin": coin(),
+        "work_order": work_order(),
+        "blueprint": blueprint(),
+        "copper_ring": copper_ring(),
         "raw_coin_mold": paint_coin_mold(RAW_CLAY),
         "coin_mold": paint_coin_mold(FIRED_CLAY),
         **{f"{kind}_flag": flag_item(kind) for kind in FLAGS},
@@ -852,6 +1138,14 @@ def build_settler_blocks() -> dict[str, Image.Image]:
         "flag_pole": flag_pole(),
         "market_stall_counter": market_stall_counter(),
         "market_stall_awning": market_stall_awning(),
+        "ashlar": ashlar(),
+        "packed_earth_road": packed_earth_road(),
+        "gravel_road": gravel_road(),
+        "stone_slab_road": stone_slab_road(),
+        "mooring_post": mooring_post(),
+        "infirmary_sign": sign_board("infirmary_sign", HERB_AND_MORTAR),
+        "school_sign": sign_board("school_sign", WRITING_BOARD),
+        "well_curb": well_curb(),
     }
 
 
@@ -899,6 +1193,7 @@ def main() -> None:
     for name, img in (settlers | works).items():
         if name not in CUTOUT and img.getextrema()[3] != (255, 255):
             raise ValueError(f"block texture {name} is not fully opaque")
+    save(trade_background(), TEX / "gui/container/trade.png")
     for folder, group in ((ITEM, items), (BLOCK, settlers | works), (ENTITY, {"settler": skin})):
         for name, img in group.items():
             save(img, folder / f"{name}.png")

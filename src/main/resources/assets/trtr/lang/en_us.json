@@ -2328,9 +2328,9 @@
   "menu.trtr.trade.change": "Change",
   "menu.trtr.trade.balance": "Account: %s",
   "menu.trtr.trade.offer": "Worth %s",
-  "menu.trtr.trade.offer_hint": "Put what you sell in the slot on the right",
+  "menu.trtr.trade.offer_hint": "Goods to sell go in this slot",
   "menu.trtr.trade.refused": "They do not want this",
-  "menu.trtr.trade.closed": "The market is not open yet (30 people)",
+  "menu.trtr.trade.closed": "The market opens at 30 people",
   "menu.trtr.trade.price": "%s each",
   "message.trtr.neighbour_founded": "A settlement has appeared near %s, %s; it produces %s. Plant a route flag by the market stall and send a carter",
   "profession.trtr.steward": "Steward",
@@ -2375,5 +2375,9 @@
   "tooltip.trtr.charge_sheet.steps": "%s operations",
   "profession.trtr.carpenter": "Carpenter",
   "profession.trtr.herder": "Herder",
-  "message.trtr.station_not_yours": "This workstation lies in a settlement you do not manage"
+  "message.trtr.station_not_yours": "This workstation lies in a settlement you do not manage",
+  "menu.trtr.trade.sell_hint": "Sell what is in the slot at the price offered; the money goes on the account",
+  "menu.trtr.trade.change_hint": "Take the balance away in small change: salt, cloth, copper rings",
+  "menu.trtr.trade.buy_hint": "Click to buy one",
+  "menu.trtr.trade.too_dear": "Not enough on the account"
 }
