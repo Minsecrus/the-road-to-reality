@@ -172,7 +172,8 @@ final class NewRigs {
             rig.set(1, 1, 5, "ceramic_pipe");
             rig.set(1, 0, 5, "ceramic_pipe");
             rig.set(1, 0, 4, "ceramic_pipe");
-            rig.vessel(0, 0, 3, "stoneware_vat", null);
+            rig.set(0, 0, 3, "ceramic_pipe");
+            rig.vessel(0, 0, 2, "stoneware_vat", null);
             rig.set(7, 0, 2, "steel_boiler");
             rig.set(7, 0, 4, "air_receiver");
             rig.set(8, 0, 3, "minecraft:chest");

@@ -316,15 +316,18 @@ final class LateRigs {
             rig.set(2, 1, 1, "shift_converter[facing=east]");
             rig.use(2, 1, 1, rig.stack("shift_catalyst"), UP);
             rig.set(3, 1, 1, "gas_scrubber[facing=east]");
-            // Make-up gas (three parts hydrogen, one nitrogen) waits in four holders beside the main, each standing on a
-            // redstone block and so letting its gas out: 160 mol, which the compressor packs to about 190 atm in the loop
-            // (the converter wants 150). Laid out as in the piped test of the loop.
-            rig.set(4, 1, 1, "gas_pipe");
+            // Make-up gas (three parts hydrogen, one nitrogen) waits in four holders round a short main in front of the
+            // compressor, each beside a redstone block and so letting its gas out: 240 mol in all
+            // (the converter wants 150). The main does not touch the scrubber of the gas train: gas would run back into it.
             rig.set(5, 1, 1, "gas_pipe");
-            for (int[] d : new int[][] {{4, 0}, {5, 0}, {4, 2}, {5, 2}}) {
-                rig.set(d[0], 0, d[1], "minecraft:redstone_block");
-                rig.set(d[0], 1, d[1], "gas_holder");
-                if (rig.stage.level.getBlockEntity(rig.p(d[0], 1, d[1])) instanceof com.trtr.fluid.GasHolderBlockEntity holder) {
+            rig.set(5, 2, 1, "gas_pipe");
+            int[][] holders = {{5, 1, 0}, {5, 1, 2}, {4, 2, 1}, {5, 3, 1}, {5, 2, 0}, {5, 2, 2}};
+            int[][] signals = {{5, 0, 0}, {5, 0, 2}, {4, 3, 1}, {5, 4, 1}, {5, 3, 0}, {5, 3, 2}};
+            for (int index = 0; index < holders.length; index++) {
+                int[] d = holders[index];
+                rig.set(signals[index][0], signals[index][1], signals[index][2], "minecraft:redstone_block");
+                rig.set(d[0], d[1], d[2], "gas_holder");
+                if (rig.stage.level.getBlockEntity(rig.p(d[0], d[1], d[2])) instanceof com.trtr.fluid.GasHolderBlockEntity holder) {
                     holder.accept(com.trtr.chem.Mixture.of(293, TRTRSubstances.HYDROGEN, 30).plus(FluidSubstances.NITROGEN, 10));
                 }
             }
