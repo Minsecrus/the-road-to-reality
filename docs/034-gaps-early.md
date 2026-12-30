@@ -164,10 +164,10 @@
 | 底部出灰（连续） | 已做 | 见第二部分"分层装料、底部出灰" |
 | 消化坑：地面挖坑放水 | 不同 | 是一个合成的方块，4 桶水、16 份（`J/lime/SlakingPitBlockEntity.java:18-19`） |
 | 常温消化 | 已做 | `C/LimeChemistry.java:28-32`；`LimeRulesTest.slakingNeedsWaterMolForMolAndGivesOffHeat` |
-| 放热 | 部分 | 放热表现为烫伤和冒汽；`LimeRules.slakingHeatKJ` 没有调用者。没有别的设备要这点热，不接 |
+| 放热 | 部分 | 放热表现为烫伤和冒汽；没有别的设备要这点热，不接 |
 | 周围 2 格烫伤 | 已做 | `J/lime/Scald.java:23-26` |
 | 陈伏 5 分钟 | 已做 | `LimeRulesTest.puttyAgesFiveMinutesFromTheLastCharge` |
-| 未陈伏的石灰膏砌墙会爆裂 | 不同 | 没有模拟：新石灰膏干脆没有砂浆配方，也放不回坑里 |
+| 未陈伏的石灰膏砌墙会爆裂 | 已做 | 没陈伏的石灰膏拌成生灰砂浆（`raw_lime_mortar`），勾缝后几分钟崩掉并烫人 |
 | 生石灰淋雨落水自行消化 | 已做 | `J/lime/QuicklimeItem.java:23-29`；`LimeGameTests.quicklimeDroppedInWaterSlakes`（只测落水） |
 | 背包里遇雨有概率烫伤 | 已做 | `QuicklimeItem.java:32-44`，每秒十分之一；没有测试 |
 | 要用陶罐或桶装 | 已做 | 见第二部分"生石灰用陶缸装" |
@@ -181,7 +181,7 @@
 | 石灰浆改土 | 已做 | 见第二部分 |
 | 三合土 = 石灰膏 1 + 黏土 1 + 沙 2 | 已做 | `D/recipe/tabby.json` |
 | 三合土夯实地面 | 部分 | 普通方块，可当一级炉壁。没有地面承重、泥泞这类机制，夯不夯没有差别，不做 |
-| 三合土水池防渗 | 未做 | 原版的水不会从土池里渗走，没有渗漏可防；水渠的防渗已做（第二部分"灌渠"） |
+| 三合土水池防渗 | 已做 | 原版的水不渗，防渗落在模组自己的池子上：中和池、尾矿池坐在三合土上清水快一半（`PondBlockEntity.lined`）；水渠见第二部分"灌渠" |
 | 水硬石灰：含黏土 10～20% 的石灰岩 | 已做 | `LimeRulesTest.clayContentDecidesBetweenQuicklimeAndHydraulicLime` |
 | 水下硬化 | 已做 | 见第二部分 |
 | 水坝和码头 | 未做 | 原版的水不会冲垮方块，也没有水位、水压和船舶停靠的机制，造出来只是一堵墙 |
@@ -221,7 +221,7 @@
 | 灰釉 = 草木灰 + 黏土，1500 K | 已做 | `D/recipe/ash_glaze.json`；`LimeRulesTest.glazesMatureAtTheirOwnTemperatures` |
 | 铅釉 = PbO + 石英，1150 K | 已做 | 密陀僧（第二部分） |
 | 铅釉盛酸性食物铅中毒 | 已做 | 铅釉缸油封的肉吃一罐铅负荷 +15（第二部分） |
-| 盐釉：窑内投食盐，1500 K | 不同 | 是给坯体上釉的合成配方；标签 `trtr:glaze/salt` 是空的，做不出来 |
+| 盐釉：窑内投食盐，1500 K | 已做 | 窑到 1500 K 时手拿盐右键窑膛；合成格里也能给坯挂盐，标签 `trtr:glaze/salt` 有食盐 |
 | 盐釉放出 HCl，窑周围植物枯死 | 已做 | 见第二部分 |
 | 清单：石灰、耐火、玻璃、三种方块 | 已做 | `LimeModule.java:53-152`；"玻璃料块"是吹管上的组件 |
 
@@ -254,7 +254,7 @@
 | 锻炉、石砧（每 50 锤可能开裂）、铁砧 | 已做 | `P/Forging.java:27-28`；开裂只有规则测试 |
 | 锻锤，石锤 3 倍耗损；铁钳、木钳 | 已做 | `ForgeGameTests.pickaxeHeadIsForgedThroughItsTargetStateAndAssembled` |
 | 离火每秒冷却 3% | 已做 | `ForgingTest.pieceCoolsThreePercentASecondTowardsAmbient` |
-| 熟铁焊合 1500～1650 K | 不同 | `weldToK` 1650 存着没用，焊合一直到 1700 K（`P/ForgeHeat.java:51-59`） |
+| 熟铁焊合 1500～1650 K | 不同 | 从 1500 K 焊到过烧的 1700 K，没有单独的上限（`P/ForgeHeat.java`） |
 | 其余温区（熟铁、高碳钢） | 已做 | `ForgingTest.temperatureWindowsOfWroughtIron`、`temperatureWindowsOfHighCarbonSteel` |
 | 过冷硬化、过限开裂；过烧 | 已做 | `ForgeGameTests.coldStrikingHardensThenCracks`、`overheatingBurnsThePiece` |
 | 焊合、过烧时冒火星 | 已做 | 见第二部分；玩家在焊合温度下锤、浇铸时还会被溅出的金属烫着，皮围裙挡住（`L/Protection.hotWork`） |
@@ -266,7 +266,7 @@
 | 熟铁硬度 4.5 / 5.0，耐久 350 | 已做 | `IronPropertiesTest.hardnessTableOfDoc017` |
 | 采铁矿（5.5）稍慢 | 不同 | 按采掘公式只有约 3% 的速度（`J/mining/HardnessModel.java:16-33`，采掘模块） |
 | 锯、锉、凿有用途 | 已做 | 见第二部分 |
-| 渗碳：木炭粉、骨粉、陶盒泥封 | 不同 | 收整块木炭，不收木炭粉；没有泥封 |
+| 渗碳：木炭粉、骨粉、陶盒泥封 | 不同 | 收整块木炭，不收木炭粉；泥封有，窑温过 1450 K 开裂漏气（`Carburising.sealHolds`） |
 | 1200 K 保温，渗层随 √t，渗碳表，骨粉减 30% | 已做 | `CarburisingTest.carburisingTable`、`boneMealCutsTheTimeByThirtyPercent` |
 | 盒子漏气则炭烧光、工件氧化 | 已做 | 见第二部分 |
 | 奥氏体化 ≥ 1050 K | 已做 | `ForgeHeat.java:17` |
@@ -305,7 +305,7 @@
 | 用途：铅板、铅管、蓄电池 | 已做 | `D/recipe/{lead_chamber,lead_pipe,lead_acid_battery}.json` |
 | 用途：焊料、铅玻璃、铅釉、配重 | 已做 | 焊料焊铅管、焊罐头；铅玻璃、铅釉用密陀僧（第二部分） |
 | 铅烟：3 格内且无烟囱 | 已做 | 见第二部分 |
-| 铅釉陶、铅管饮水累积铅负荷 | 部分 | 铅釉缸的食物累积铅负荷（第二部分）；铅管里的水没有饮用的口子，喝水只走玻璃瓶 |
+| 铅釉陶、铅管饮水累积铅负荷 | 已做 | 铅釉缸的食物；玻璃瓶从铅槽、接着铅管的容器里灌的水（`J/leadsilver/LeadWater.java`） |
 | 到阈值变慢，缓慢消退，不致死 | 已做 | `LeadSilverGameTests.leadFumesBuildUpWithoutAChimneyAndNotWithOne` |
 | 方铅矿含银 0.1～0.5% | 已做 | `LeadSilverRulesTest.silverYieldOfEveryGalenaGradeIsWithinTheDocumentedRange` |
 | 骨灰压灰皿；1200 K 鼓风 | 不同 | 1170 K（016 的反应条件） |
@@ -354,7 +354,7 @@ leadsilver 状态小节仍然准确。
 | 碳化硅磨料 9.5 | 已做 | 电阻炉出碳化硅（电气模块 `carborundum`） |
 | 韧性范围、铜基公式（含铅项） | 已做 | `CopperAlloyTest.toughnessPenalties` |
 | 铁基韧性公式 | 已做 | `IronPropertiesTest.toughnessFormula` |
-| 冷脆只在寒冷处；含磷高的铁断裂 | 不同 | 断裂概率用的是总韧性，不看磷：不含磷的紫回火钢（0.85）在寒冷处每挖一块也有 1.5% 断掉（`J/forge/ForgeEvents.java:61-75`） |
+| 冷脆只在寒冷处；含磷高的铁断裂 | 已做 | 断裂概率只看磷：不含磷的钢天再冷也不会断（`ForgeEvents.onColdBreak`） |
 | 热脆表现为锻裂概率 | 已做 | `ForgeGameTests.blisterSteelIsFoldedEvenAndSulphurousIronCracksHot` |
 | 工具数值公式 | 已做 | `C/CopperAlloy.java:117-124`；`C/IronProperties.java:207-214` |
 | 材料族：铜、青铜、熟铁、钢 | 已做 | `CopperAlloyTest.bronzeFamilyNumbers` |
@@ -368,7 +368,7 @@ leadsilver 状态小节仍然准确。
 | 铝 933 K，Cu 4% −15 K | 部分 | 熔点对；含铜的降低没有接。铝合金没有浇铸的件，降不降看不出来 |
 | 电阻率公式与表 | 不同 | 系数对，百分数按质量算（电气模块）；坩埚铜的锭不带成分，拉线时按含铁 1% 算，相对电阻 7 |
 | 耐蚀表 156 格、最高温 | 已做 | `MaterialCompatibilityTest.theWholeMatrixMatchesTheDocument`；玻璃、硼硅玻璃、铜、铂、石墨没有对应的容器（流体模块） |
-| 铅"✓毒" | 部分 | 熔炼铅烟、铅釉缸的食物累积铅负荷；铅管饮水没有口子 |
+| 铅"✓毒" | 已做 | 熔炼铅烟、铅釉缸的食物、铅管和铅槽里的水都累积铅负荷 |
 | △ 每分钟 1 点，✗ 蚀穿 | 已做 | `FluidGameTests.acidEatsAnIronTankButNotAGlazedVat` |
 | 耐火表：温度、酸碱 | 已做 | 见 013 炉体耐温；镁砖、碳砖、铬砖没有（钢铁模块） |
 | 强度：多方块高度上限 | 未做 | 上限按设备定，不按材料；按材料算会让现有炉窑和塔的尺寸全部重定 |
@@ -376,7 +376,7 @@ leadsilver 状态小节仍然准确。
 | 催化剂六种 | 部分 | 铂、铁触媒、Fe₃O₄、V₂O₅（怕不怕砷）已做；床温过界烧结、活性不可恢复（`P/Sintering.java`，`LastGapsGameTests`）；氯酸钾制氧、纯度上限没有 |
 | 土器 1050 K 渗水 | 已做 | `OreAndKilnTest.ceramicStagesFollowKilnTemperature` |
 | 硬陶 1250 K：坩埚、炊具 | 不同 | 坩埚 1250 K；陶釜、陶甑 1050 K，让木柴窑就烧得出炊具 |
-| 炻器 1500 K | 部分 | 陶缸 1500 K；流体模块的炻器缸、陶管不经烧成。补一道坯和烧成是整套容器的进度改动，不做 |
+| 炻器 1500 K | 已做 | 陶缸、流体模块的溶解缸和陶管都是先做坯，1500 K 烧成（`FluidModule.StonewareFiring`） |
 | 瓷器 1650 K | 已做 | 瓷瓶坯用耐火黏土或高岭土加燧石，窑膛烧到 1650 K 成瓷（`ElectricModule.PORCELAIN_K`）。勾缝的耐火砖窑膛烧木炭加风箱到 1670 K 就够，不必等焦炭；`LimeGameTests.porcelainNeedsAPointedRefractoryKilnUnderBlast` |
 | 抗热震：坩埚 20 次 | 已做 | 寿命记在坩埚炉上，不给物品加耐久，配方不受影响：炉温过 1000 K 再凉到 450 K 算一次，一直不熄火不磨损；第 20 次裂，拿新坩埚对着炉子换（`BE/CrucibleFurnaceBlockEntity.wearCrucible`），冶炼工自己从仓库拿一只换 |
 | 细泥坯体急冷即裂 | 已做 | 黏土球烧的砖（没掺砂）：窑温高过 800 K 用手掏，约一半裂掉；凉了再掏、用漏斗慢慢出不裂（`J/block/KilnBlock.java`） |
@@ -613,17 +613,16 @@ leadsilver 状态小节仍然准确。
 
 ### 仍然没做
 
-逐行的原因写在第一部分对应的行里，这里只归类。
+逐行的原因写在第一部分对应的行里，这里只归类。都是和设计稿不同的取舍，不是故障，现在这样能正常玩。
 
 | 规格 | 原因 |
 |---|---|
 | 012、017 浇出的铜锭带成分；017 材料常数数据化；017 铝液相线 | 玩家看不出差别，却要动别的模块的假设 |
-| 013 三合土夯实、水池防渗、水坝码头；森林玻璃"软"；石灰砂浆看 CO₂；熟化热 | 原版没有水压、渗漏、地面承重这类机制，没有可挂的地方 |
+| 013 三合土夯实、水坝码头；森林玻璃"软"；石灰砂浆看 CO₂；熟化热 | 原版没有水压、渗漏、地面承重这类机制，没有可挂的地方 |
 | 013 箱子和窗上的玻璃炸裂、溶解；背着的素陶渗水 | 要持续扫描容器或给每块方块记成分，代价大，玩家得到的只是损失 |
 | 013 风口须对着出渣口；3 格炉不焙烧只降 4.7 点；无烟煤底板的耐火黏土 | 改了要重调参考表或重过矿床检查，玩法不变 |
 | 013 提水轮；桶合并；熟铁采铁矿的速度 | 链泵、大桶已有；速度是采掘模块的硬度公式 |
-| 013 铅管饮水 | 喝水只走玻璃瓶 |
-| 017 高度上限、催化剂纯度上限、炻器管烧成 | 别的模块的进度和数值，补上多半只是多一道等待 |
+| 017 高度上限、催化剂纯度上限 | 别的模块的进度和数值，补上多半只是多一道等待 |
 | 020 蓝玻璃镜；弱酸脱灰；石膏补硫；粉尘慢性负荷 | 没有对应的判断可做，见各行 |
 | 020 失蜡法的阀门、雕像、齿轮；压滤机、布袋除尘 | 已有别的做法，或没有这种设备 |
 

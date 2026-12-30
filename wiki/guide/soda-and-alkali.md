@@ -38,7 +38,9 @@ icon: trtr:soda_ash
 
 <Recipe id="trtr:carbonating_tower" />
 
-<Recipe id="trtr:ceramic_pipe" />
+<Recipe id="trtr:raw_ceramic_pipe" />
+
+陶管坯和 <Item id="trtr:raw_stoneware_vat" /> 都要进窑膛烧到 1500 K，窑的砌法见[石灰、砂浆与耐火砖](/guide/lime)。
 
 要：盐、氨（焦炉冷凝下来的粗氨水，或者合成氨）、石灰岩、一座陶窑、<Item id="trtr:carbonating_tower" />、甑和填料塔。
 

@@ -1748,8 +1748,8 @@
   "message.trtr.pond_full": "The pond is full",
   "message.trtr.waste_dumped": "The waste soaks away; the water round here will be foul for a while",
   "message.trtr.no_fish": "The water is too foul for fish",
-  "tooltip.trtr.neutralization_pond": "Charge with lime to neutralise the water of its chunk, with sulfur to take out its mercury; waste liquor can be poured straight in",
-  "tooltip.trtr.tailings_pond": "Put tailings here, not in the river; take them back settled and dress them again",
+  "tooltip.trtr.neutralization_pond": "Charge with lime to neutralise the water of its chunk, with sulfur to take out its mercury; waste liquor can be poured straight in. Half as fast again on tabby",
+  "tooltip.trtr.tailings_pond": "Put tailings here, not in the river; take them back settled and dress them again. Clears water half as fast again on tabby",
   "tooltip.trtr.sulfide_waste": "Left in the open it gives off a gas that smells of rotten eggs",
   "tooltip.trtr.ground_slag": "Raw material for slag cement",
   "tooltip.trtr.iron_red_pigment": "Two lots of pyrite cinder ground together",
@@ -3635,5 +3635,9 @@
   "item.trtr.raw_porcelain_insulator": "Unfired Porcelain Insulator",
   "tooltip.trtr.raw_porcelain_insulator": "Turns to porcelain at 1650 K in a kiln hearth, charcoal with a blast; the small kiln cannot reach it",
   "item.trtr.coin.silver": "Silver Coin",
-  "item.trtr.coin.gold": "Gold Coin"
+  "item.trtr.coin.gold": "Gold Coin",
+  "tooltip.trtr.lead_taint": "It has stood in lead; drunk every day it poisons",
+  "message.trtr.pond_lined": "; tabby underneath, no seepage",
+  "item.trtr.raw_stoneware_vat": "Unfired Stoneware Vat",
+  "item.trtr.raw_ceramic_pipe": "Unfired Ceramic Pipe"
 }

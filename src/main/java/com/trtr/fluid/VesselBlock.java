@@ -107,6 +107,9 @@ public class VesselBlock extends Block implements EntityBlock, com.trtr.block.Lo
         }
         boolean bucket = stack.is(Items.WATER_BUCKET);
         boolean container = FluidItems.capacity(stack) > 0;
+        if (stack.is(Items.GLASS_BOTTLE)) {
+            return bottle(stack, level, pos, player, hand, vessel);
+        }
         boolean cloth = stack.is(FluidModule.FILTER_CLOTH.get()) && kind.role() == VesselKind.Role.FILTER;
         Mixture solids = kind.role() == VesselKind.Role.DISSOLVER && !container && !stack.isDamageableItem()
                 ? Compositions.of(stack) : Mixture.empty(293);
@@ -137,6 +140,19 @@ public class VesselBlock extends Block implements EntityBlock, com.trtr.block.Lo
             vessel.addSolids(solids);
             stack.consume(1, player);
             level.playSound(null, pos, SoundEvents.SAND_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
+        }
+        player.displayClientMessage(vessel.status(com.trtr.knowledge.Descriptor.instruments(player)), true);
+        return ItemInteractionResult.CONSUME;
+    }
+
+    /** 玻璃瓶灌一瓶清水；是别的液体就不灌（酸不能拿水瓶装）。 */
+    private static ItemInteractionResult bottle(ItemStack stack, Level level, BlockPos pos, Player player, InteractionHand hand,
+            VesselBlockEntity vessel) {
+        if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
+        ItemStack filled = com.trtr.leadsilver.LeadWater.bottle(level, pos, vessel);
+        if (!filled.isEmpty()) {
+            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, filled));
+            level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.8F, 1.0F);
         }
         player.displayClientMessage(vessel.status(com.trtr.knowledge.Descriptor.instruments(player)), true);
         return ItemInteractionResult.CONSUME;

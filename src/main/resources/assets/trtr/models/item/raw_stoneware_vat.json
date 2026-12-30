@@ -1,0 +1,9 @@
+{
+  "parent": "trtr:item/stoneware_vat",
+  "textures": {
+    "side": "minecraft:block/clay",
+    "inner": "minecraft:block/clay",
+    "top": "minecraft:block/clay",
+    "particle": "minecraft:block/clay"
+  }
+}

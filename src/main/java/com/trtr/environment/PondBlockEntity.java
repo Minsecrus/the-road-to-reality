@@ -49,6 +49,11 @@ public class PondBlockEntity extends BlockEntity {
         return getBlockState().is(EnvironmentModule.NEUTRALIZATION_POND.get());
     }
 
+    /** 池子坐在三合土上，水不往地里渗。 */
+    public boolean lined() {
+        return level != null && level.getBlockState(worldPosition.below()).is(com.trtr.lime.LimeModule.TABBY.get());
+    }
+
     /** 池里还剩的石灰（废水当量）。 */
     public double lime() {
         return lime;
@@ -156,7 +161,7 @@ public class PondBlockEntity extends BlockEntity {
             }
         }
         double present = Pollution.stored(server, new net.minecraft.world.level.ChunkPos(worldPosition)).wastewater();
-        double want = neutralizing() ? PollutionRules.neutralized(lime, present) : PollutionRules.settled(present);
+        double want = neutralizing() ? PollutionRules.neutralized(lime, present, lined()) : PollutionRules.settled(present, lined());
         if (want > 1e-9) {
             double removed = Pollution.removeWastewater(server, worldPosition, want);
             if (neutralizing()) {
@@ -168,6 +173,10 @@ public class PondBlockEntity extends BlockEntity {
     }
 
     public Component status() {
+        return lined() ? contents().append(Component.translatable("message.trtr.pond_lined")) : contents();
+    }
+
+    private net.minecraft.network.chat.MutableComponent contents() {
         if (neutralizing()) {
             double mercury = level instanceof ServerLevel server ? Pollution.at(server, worldPosition).mercury() : 0;
             net.minecraft.network.chat.MutableComponent text = Component.translatable("message.trtr.neutralization_pond", (int) Math.round(lime / PollutionRules.LIME_UNITS * 100) / 100.0,

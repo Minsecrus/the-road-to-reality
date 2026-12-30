@@ -2,17 +2,17 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "B B",
-    "B B",
-    "BBB"
+    "T T",
+    "T T",
+    "TTT"
   ],
   "key": {
-    "B": {
-      "item": "minecraft:brick"
+    "T": {
+      "item": "trtr:tempered_clay"
     }
   },
   "result": {
-    "id": "trtr:stoneware_vat",
+    "id": "trtr:raw_stoneware_vat",
     "count": 1
   }
 }

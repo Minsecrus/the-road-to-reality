@@ -422,6 +422,11 @@ block_loot('cast_iron_pot', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
 
 for name in ['unfired_glazed_jar']:
     item_model(name)
+# The unfired bodies are the fired ones in wet clay.
+CLAY = 'minecraft:block/clay'
+write('assets/trtr/models/item/raw_stoneware_vat.json', {'parent': 'trtr:item/stoneware_vat', 'textures': {
+    key: CLAY for key in ('side', 'inner', 'top', 'particle')}})
+write('assets/trtr/models/item/raw_ceramic_pipe.json', {'parent': 'trtr:item/ceramic_pipe', 'textures': {'pipe': CLAY, 'particle': CLAY}})
 product_item_model('crystals', 'crystals')  # shape and colour follow the composition
 
 tag('block', 'chimney', ['trtr:chimney'])
@@ -440,7 +445,7 @@ tag('block', 'liquid_ports', [{'id': f'trtr:{name}', 'required': False} for name
 LEAD = '#c:ingots/lead'
 shaped('wooden_bucket', ['P P', 'P P', ' P '], {'P': '#minecraft:planks'})
 shaped('large_barrel', ['PIP', 'P P', 'PIP'], {'P': '#minecraft:planks', 'I': 'minecraft:iron_ingot'})
-shaped('stoneware_vat', ['B B', 'B B', 'BBB'], {'B': 'minecraft:brick'})
+shaped('raw_stoneware_vat', ['T T', 'T T', 'TTT'], {'T': 'tempered_clay'})
 shaped('lead_tank', ['LPL', 'L L', 'LPL'], {'L': LEAD, 'P': '#minecraft:planks'})
 shaped('iron_tank', ['III', 'I I', 'III'], {'I': 'minecraft:iron_ingot'})
 shaped('stainless_tank', ['SSS', 'S S', 'SSS'], {'S': STAINLESS_STEEL})
@@ -453,7 +458,7 @@ shaped('retort', ['BBB', 'B B', ' BB'], {'B': 'minecraft:brick'})
 shaped('condenser', ['CCC', 'B B', 'CCC'], {'C': 'minecraft:copper_ingot', 'B': 'minecraft:brick'})
 shaped('absorption_tower', ['BKB', 'BKB', 'BKB'], {'B': 'minecraft:brick', 'K': 'minecraft:charcoal'})
 shaped('wooden_trough', ['P P', ' P '], {'P': '#minecraft:planks'}, count=4)
-shaped('ceramic_pipe', ['BCB'], {'B': 'minecraft:brick', 'C': 'minecraft:clay_ball'}, count=2)
+shaped('raw_ceramic_pipe', ['TTT'], {'T': 'tempered_clay'}, count=2)
 shaped('lead_pipe', ['LLL', '   ', 'LLL'], {'L': LEAD}, count=4)
 shaped('cast_iron_pipe', ['III', '   ', 'III'], {'I': 'minecraft:iron_ingot'}, count=4)
 shaped('pump', ['ICI', 'PRP', 'ICI'],
@@ -474,6 +479,7 @@ write('data/trtr/recipe/wood_ash_from_campfire.json', {
     'type': 'minecraft:campfire_cooking', 'category': 'misc', 'ingredient': {'tag': 'minecraft:logs_that_burn'},
     'result': {'id': 'trtr:wood_ash'}, 'cookingtime': 600, 'experience': 0.0})
 for recipe, ingredient in [('wooden_bucket', 'minecraft:oak_planks'), ('leaching_tank', 'minecraft:oak_planks'),
+                           ('raw_stoneware_vat', 'tempered_clay'), ('raw_ceramic_pipe', 'tempered_clay'),
                            ('evaporating_pan', 'minecraft:brick'), ('crystallising_pond', 'minecraft:brick'),
                            ('unfired_glazed_jar', 'wood_ash'), ('stainless_tank', 'alloy_steel_ingot')]:
     unlock(recipe, ingredient)
@@ -485,6 +491,7 @@ t = {
  'tooltip.trtr.cast_iron_pot': ('潜行右键放下成一口锅（1000 mB）：架在火上熬盐和浓酸（盐饼第一步）',
                                 'Sneak-use to set it down as a pan (1000 mB): boil salt and strong acid over a fire (the first salt-cake step)'),
  'block.trtr.wooden_bucket': ('木桶', 'Wooden Bucket'), 'block.trtr.large_barrel': ('大木桶', 'Large Barrel'),
+ 'item.trtr.raw_stoneware_vat': ('陶缸坯', 'Unfired Stoneware Vat'), 'item.trtr.raw_ceramic_pipe': ('陶管坯', 'Unfired Ceramic Pipe'),
  'block.trtr.stoneware_vat': ('陶缸', 'Stoneware Vat'), 'block.trtr.lead_tank': ('铅槽', 'Lead-lined Tank'),
  'block.trtr.iron_tank': ('铁罐', 'Iron Tank'), 'block.trtr.stainless_tank': ('不锈钢罐', 'Stainless Steel Tank'), 'block.trtr.leaching_tank': ('浸出槽', 'Leaching Tank'),
  'block.trtr.evaporating_pan': ('蒸发锅', 'Evaporating Pan'),

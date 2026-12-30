@@ -274,7 +274,7 @@ ROUTES = [
         ('crucible', 'raw_crucible'), ('jar', 'raw_jar'), ('crock', 'raw_crock'), ('glazed_jar', 'unfired_glazed_jar'),
         ('coin_mold', 'raw_coin_mold'), ('refractory_brick', 'raw_refractory_brick'), ('silica_brick', 'raw_silica_brick'),
         ('dolomite_brick', 'raw_dolomite_brick'), ('iron_catalyst', 'raw_iron_catalyst'), ('carbon_anode', 'green_anode'),
-        ('graphite_electrode', 'green_electrode'), ('porcelain_insulator', 'raw_porcelain_insulator'), ('chamotte', 'fireclay_ball'),
+        ('graphite_electrode', 'green_electrode'), ('porcelain_insulator', 'raw_porcelain_insulator'), ('stoneware_vat', 'raw_stoneware_vat'), ('ceramic_pipe', 'raw_ceramic_pipe'), ('chamotte', 'fireclay_ball'),
         *[(f'{kind}_mold', f'raw_{kind}_mold') for kind in ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']]]],
     # lime and glass
     ('quicklime', 1, {'trtr:limestone': 1}, 0.05, {C: 0.25}, 1), ('hydraulic_lime', 1, {'trtr:marly_limestone': 1}, 0.05, {C: 0.25}, 1),

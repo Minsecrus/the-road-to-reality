@@ -56,7 +56,7 @@ public final class ForgeHeat {
     /**
      * 一种材料的温区边界。ruinedByBurning：过烧即报废（钢）；否则按每秒 5% 烧损（熟铁）。
      */
-    public record Windows(double forgeFromK, double weldFromK, double weldToK, double burnFromK, boolean ruinedByBurning) {
+    public record Windows(double forgeFromK, double weldFromK, double burnFromK, boolean ruinedByBurning) {
         public Zone zone(double temperatureK) {
             if (temperatureK > burnFromK) return Zone.BURNING;
             if (temperatureK >= weldFromK) return Zone.WELD;
@@ -65,15 +65,14 @@ public final class ForgeHeat {
         }
     }
 
-    public static final Windows WROUGHT_IRON = new Windows(1100, 1500, 1650, 1700, false);
-    public static final Windows HIGH_CARBON_STEEL = new Windows(1050, 1400, 1500, 1500, true);
+    public static final Windows WROUGHT_IRON = new Windows(1100, 1500, 1700, false);
+    public static final Windows HIGH_CARBON_STEEL = new Windows(1050, 1400, 1500, true);
 
     /** 按含碳量（质量%）在熟铁（≤ 0.1%）与高碳钢（≥ 0.8%）两列之间线性插值。 */
     public static Windows windows(double carbonPercent) {
         double f = Math.max(0, Math.min(1, (carbonPercent - WROUGHT_CARBON) / (HIGH_CARBON - WROUGHT_CARBON)));
         return new Windows(lerp(WROUGHT_IRON.forgeFromK, HIGH_CARBON_STEEL.forgeFromK, f),
                 lerp(WROUGHT_IRON.weldFromK, HIGH_CARBON_STEEL.weldFromK, f),
-                lerp(WROUGHT_IRON.weldToK, HIGH_CARBON_STEEL.weldToK, f),
                 lerp(WROUGHT_IRON.burnFromK, HIGH_CARBON_STEEL.burnFromK, f), f >= 0.5);
     }
 

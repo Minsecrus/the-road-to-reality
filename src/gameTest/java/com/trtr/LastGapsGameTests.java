@@ -226,4 +226,51 @@ public class LastGapsGameTests {
         for (int i = 0; i < 300; i++) converter.stepSecond();
         helper.assertTrue(converter.activity() <= burnt && converter.activity() > 0, "and it never comes back");
     }
+
+    /** 铅管饮水、炻器烧成、三合土池底：喝到的是带铅的水，坯要 1500 K，池子坐在三合土上快一半。 */
+    @GameTest(template = "empty")
+    public static void leadedWaterFiredStonewareAndLinedPonds(GameTestHelper helper) {
+        var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "drinker"));
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos vatPos = new BlockPos(2, 2, 2);
+        for (VesselKind kind : new VesselKind[] {VesselKind.STONEWARE_VAT, VesselKind.LEAD_TANK}) {
+            for (boolean piped : new boolean[] {false, true}) {
+                helper.setBlock(vatPos.east(), piped ? FluidModule.LEAD_PIPE.get() : Blocks.AIR);
+                helper.setBlock(vatPos, FluidModule.block(kind));
+                VesselBlockEntity vessel = helper.getBlockEntity(vatPos);
+                vessel.fill(Solution.water(1000));
+                ItemStack bottle = com.trtr.leadsilver.LeadWater.bottle(helper.getLevel(), helper.absolutePos(vatPos), vessel);
+                boolean lead = piped || kind == VesselKind.LEAD_TANK;
+                helper.assertTrue(bottle.is(Items.POTION) && bottle.getOrDefault(com.trtr.leadsilver.LeadWater.LEADED.get(), false) == lead
+                        && vessel.solution().volumeMb() < 1000, kind + (piped ? " on a lead pipe" : "") + ": " + bottle);
+                double before = com.trtr.leadsilver.Toxicity.load(player, com.trtr.process.ChronicLoad.Kind.LEAD);
+                com.trtr.leadsilver.LeadWater.onDrunk(new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(
+                        player, bottle, 0, ItemStack.EMPTY));
+                double drunk = com.trtr.leadsilver.Toxicity.load(player, com.trtr.process.ChronicLoad.Kind.LEAD) - before;
+                helper.assertTrue(lead == drunk > 0, "Lead taken in from " + kind + ": " + drunk);
+                helper.setBlock(vatPos, Blocks.AIR);
+            }
+        }
+        helper.setBlock(vatPos, FluidModule.block(VesselKind.STONEWARE_VAT));
+        VesselBlockEntity acid = helper.getBlockEntity(vatPos);
+        acid.fill(Solution.of(1000, com.trtr.chem.FluidSubstances.SULFURIC_ACID, 5));
+        helper.assertTrue(com.trtr.leadsilver.LeadWater.bottle(helper.getLevel(), helper.absolutePos(vatPos), acid).isEmpty(), "Nobody bottles acid to drink");
+
+        ItemStack pipes = new ItemStack(FluidModule.RAW_CERAMIC_PIPE.get(), 6);
+        helper.assertTrue(com.trtr.crafting.KilnRecipes.result(pipes, 1420) == null, "The small kiln leaves the pipes raw");
+        ItemStack fired = com.trtr.crafting.KilnRecipes.result(pipes, 1500);
+        helper.assertTrue(fired.is(FluidModule.CERAMIC_PIPE.get().asItem()) && fired.getCount() == 6, "Six pipes: " + fired);
+        helper.assertTrue(com.trtr.crafting.KilnRecipes.result(new ItemStack(FluidModule.RAW_STONEWARE_VAT.get()), 1500)
+                .is(FluidModule.block(VesselKind.STONEWARE_VAT).asItem()), "and the vat");
+
+        BlockPos pondPos = new BlockPos(5, 2, 5);
+        helper.setBlock(pondPos, com.trtr.environment.EnvironmentModule.TAILINGS_POND.get());
+        com.trtr.environment.PondBlockEntity pond = helper.getBlockEntity(pondPos);
+        helper.setBlock(pondPos.below(), Blocks.DIRT);
+        helper.assertFalse(pond.lined(), "Bare earth lets it through");
+        helper.setBlock(pondPos.below(), com.trtr.lime.LimeModule.TABBY.get());
+        helper.assertTrue(pond.lined() && com.trtr.process.PollutionRules.settled(40, true) > com.trtr.process.PollutionRules.settled(40),
+                "Tabby holds the water");
+        helper.succeed();
+    }
 }

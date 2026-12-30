@@ -189,6 +189,7 @@ t = {
  'tooltip.trtr.cupel': ('放进灰吹炉，再放粗铅', 'Set it in a cupellation hearth, then add crude lead'),
  'tooltip.trtr.spent_cupel': ('吸饱了密陀僧。砸碎回炉加炭，铅收得回来',
                              'Soaked with litharge. Smelt it again with charcoal to win the lead back'),
+ 'tooltip.trtr.lead_taint': ('走过铅管、铅槽的水，常喝会铅中毒', 'It has stood in lead; drunk every day it poisons'),
  'tooltip.trtr.mercury_flask': ('沉甸甸的液态金属。蒸气剧毒', 'Heavy liquid metal. Its vapour is poison'),
  'tooltip.trtr.sulfur': ('火药和硫酸的原料', 'For gunpowder and sulfuric acid'),
  'tooltip.trtr.green_vitriol': ('黄铁矿风化长出的绿色晶体。入蒸馏罐干馏，用水接出硫酸',

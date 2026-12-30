@@ -2,18 +2,15 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "BCB"
+    "TTT"
   ],
   "key": {
-    "B": {
-      "item": "minecraft:brick"
-    },
-    "C": {
-      "item": "minecraft:clay_ball"
+    "T": {
+      "item": "trtr:tempered_clay"
     }
   },
   "result": {
-    "id": "trtr:ceramic_pipe",
+    "id": "trtr:raw_ceramic_pipe",
     "count": 2
   }
 }

@@ -1,0 +1,7 @@
+{
+  "parent": "trtr:item/ceramic_pipe",
+  "textures": {
+    "pipe": "minecraft:block/clay",
+    "particle": "minecraft:block/clay"
+  }
+}

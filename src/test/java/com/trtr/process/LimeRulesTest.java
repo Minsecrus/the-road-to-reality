@@ -81,7 +81,6 @@ class LimeRulesTest {
         Mixture thirsty = LimeRules.slake(lime, 10);
         assertEquals(10, thirsty.amountOf(TRTRSubstances.CALCIUM_HYDROXIDE), EPS);
         assertEquals(8, thirsty.amountOf(TRTRSubstances.CALCIUM_OXIDE), EPS);
-        assertEquals(18 * 65, LimeRules.slakingHeatKJ(lime), EPS);
         assertEquals(2, LimeRules.SCALD_RADIUS);
         // docs/016: lime_slaking only below 700 K.
         Mixture hot = lime.atTemperature(700.5).plus(TRTRSubstances.WATER, 20);

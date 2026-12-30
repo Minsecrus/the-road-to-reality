@@ -18,8 +18,6 @@ public final class LimeRules {
     public static final long AGEING_TICKS = 6000;
     /** 一桶水 1000 mB ≈ 55.5 mol。 */
     public static final double BUCKET_WATER_MOL = 55.5;
-    /** 消化放热 65 kJ/mol CaO。 */
-    public static final double SLAKING_HEAT_KJ_PER_MOL = 65;
     /** 消化时周围 2 格烫伤。 */
     public static final double SCALD_RADIUS = 2;
     /** 水硬石灰：黏土占 10～20%（摩尔）。 */
@@ -123,10 +121,6 @@ public final class LimeRules {
     /** 消化一份物料要耗多少水（mol）。 */
     public static double waterDemandMol(Mixture lime) {
         return lime.amountOf(TRTRSubstances.CALCIUM_OXIDE);
-    }
-
-    public static double slakingHeatKJ(Mixture lime) {
-        return SLAKING_HEAT_KJ_PER_MOL * lime.amountOf(TRTRSubstances.CALCIUM_OXIDE);
     }
 
     /** 陈伏是否完成：只存消化时刻，用到时再算（docs/023 惰性求值）。 */

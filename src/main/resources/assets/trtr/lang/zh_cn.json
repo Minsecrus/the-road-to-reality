@@ -1748,8 +1748,8 @@
   "message.trtr.pond_full": "池子满了",
   "message.trtr.waste_dumped": "废液流进了地里，这一带的水要脏一阵子",
   "message.trtr.no_fish": "水太脏，没有鱼",
-  "tooltip.trtr.neutralization_pond": "投石灰，中和所在区块水里的酸；投硫磺，收水里的汞；废液可以直接倒进来",
-  "tooltip.trtr.tailings_pond": "尾矿放进来，不要丢进河里；沉实后空手取回，还能再选",
+  "tooltip.trtr.neutralization_pond": "投石灰，中和所在区块水里的酸；投硫磺，收水里的汞；废液可以直接倒进来。坐在三合土上快一半",
+  "tooltip.trtr.tailings_pond": "尾矿放进来，不要丢进河里；沉实后空手取回，还能再选。坐在三合土上清水快一半",
   "tooltip.trtr.sulfide_waste": "露天堆放会放出臭鸡蛋味的气体",
   "tooltip.trtr.ground_slag": "矿渣水泥的原料",
   "tooltip.trtr.iron_red_pigment": "两份黄铁矿烧渣研细",
@@ -3635,5 +3635,9 @@
   "item.trtr.raw_porcelain_insulator": "瓷瓶坯",
   "tooltip.trtr.raw_porcelain_insulator": "进窑膛烧到 1650 K 才成瓷，烧木炭要鼓风；陶窑烧不到",
   "item.trtr.coin.silver": "银币",
-  "item.trtr.coin.gold": "金币"
+  "item.trtr.coin.gold": "金币",
+  "tooltip.trtr.lead_taint": "走过铅管、铅槽的水，常喝会铅中毒",
+  "message.trtr.pond_lined": "；三合土垫底，不渗",
+  "item.trtr.raw_stoneware_vat": "陶缸坯",
+  "item.trtr.raw_ceramic_pipe": "陶管坯"
 }

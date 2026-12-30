@@ -91,6 +91,9 @@ public final class FluidModule {
 
     public static final DeferredItem<Item> FILTER_CLOTH = com.trtr.life.LifeModule.FILTER_CLOTH;
     /** 晶体、滤饼、烟道灰：成分随批次，带成分组件。 */
+    /** 陶缸坯、陶管坯：和石灰模块的缸坯一个温度烧成炻器。 */
+    public static final DeferredItem<Item> RAW_STONEWARE_VAT = TRTRItems.ITEMS.registerItem("raw_stoneware_vat", Item::new);
+    public static final DeferredItem<Item> RAW_CERAMIC_PIPE = TRTRItems.ITEMS.registerItem("raw_ceramic_pipe", Item::new);
     public static final DeferredItem<Item> CRYSTALS = TRTRItems.ITEMS.registerItem("crystals", Item::new);
     /** 草木灰：淋洗得钾碱。与石灰模块窑里攒下的是同一种物品（原先的 hearth_ash 已并入）。 */
     public static final DeferredItem<Item> HEARTH_ASH = com.trtr.lime.LimeModule.WOOD_ASH;
@@ -153,9 +156,23 @@ public final class FluidModule {
         FluidSubstances.all();
         FluidReactions.all();
         KilnRecipes.register(new GlazedJarFiring());
+        KilnRecipes.register(new StonewareFiring());
     }
 
     /** 上了灰釉的陶罐坯烧到 1250 K 成釉陶罐。 */
+    private static final class StonewareFiring implements KilnRecipes.Rule {
+        @Override
+        public boolean accepts(ItemStack stack) {
+            return stack.is(RAW_STONEWARE_VAT.get()) || stack.is(RAW_CERAMIC_PIPE.get());
+        }
+
+        @Override
+        public ItemStack result(ItemStack stack, double temperatureK) {
+            if (!com.trtr.process.LimeRules.wareMatures(null, temperatureK)) return null;
+            return new ItemStack(stack.is(RAW_CERAMIC_PIPE.get()) ? CERAMIC_PIPE.get() : block(VesselKind.STONEWARE_VAT), stack.getCount());
+        }
+    }
+
     private static final class GlazedJarFiring implements KilnRecipes.Rule {
         @Override
         public boolean accepts(ItemStack stack) {

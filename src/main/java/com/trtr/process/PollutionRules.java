@@ -277,14 +277,25 @@ public final class PollutionRules {
 
     // ---- 治理
 
+    /** 池底铺了三合土，处理过的水不渗回地里：两种池子都快这么多倍。 */
+    public static final double LINED_POND_FACTOR = 1.5;
+
     /** 中和池一秒：返回这一秒中和掉的废水当量（受池里剩的石灰和区块里的废水限制）。 */
     public static double neutralized(double limeUnits, double wastewater) {
-        return Math.max(0, Math.min(POND_RATE, Math.min(limeUnits, wastewater)));
+        return neutralized(limeUnits, wastewater, false);
+    }
+
+    public static double neutralized(double limeUnits, double wastewater, boolean lined) {
+        return Math.max(0, Math.min(POND_RATE * (lined ? LINED_POND_FACTOR : 1), Math.min(limeUnits, wastewater)));
     }
 
     /** 沉淀池一秒沉下的废水当量。 */
     public static double settled(double wastewater) {
-        return Math.max(0, Math.min(SETTLING_RATE, wastewater));
+        return settled(wastewater, false);
+    }
+
+    public static double settled(double wastewater, boolean lined) {
+        return Math.max(0, Math.min(SETTLING_RATE * (lined ? LINED_POND_FACTOR : 1), wastewater));
     }
 
     /** 往中和池里倒一份废水当量为 units 的液体：石灰够就全部中和，不够的部分溢出去。返回 {用掉的石灰, 溢出的当量}。 */

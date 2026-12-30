@@ -131,6 +131,7 @@ public final class LeadSilverModule {
 
     public static void init(IEventBus modBus) {
         LeadSilverSubstances.all();
+        LeadWater.init();
         Toxicity.register(modBus);
 
         Crucible.setReactions(LeadSmelting.crucibleRegistry(Crucible.reactions()));
