@@ -73,7 +73,7 @@ def azurite_ore() -> dict[str, Image.Image]:
 
 
 BRASS = {'a': (250, 224, 140), 'b': (212, 168, 76), 'c': (156, 112, 44), 'd': (92, 62, 26), 'g': (224, 240, 244), 'h': (172, 206, 216),
-         'w': (110, 170, 200), 'r': (226, 74, 60), 'y': (240, 214, 70), 'v': (96, 92, 214), 'k': (60, 56, 52), 'm': (128, 122, 116)}
+         'w': (110, 170, 200), 'r': (226, 74, 60), 'y': (240, 214, 70), 'v': (96, 92, 214), 'k': (60, 56, 52), 'm': (128, 122, 116), 'o': (206, 110, 66), 'p': (140, 66, 40), 's': (236, 228, 204), 't': (196, 184, 152)}
 
 
 def sprite(*rows: str) -> Image.Image:
@@ -95,7 +95,10 @@ def items() -> dict[str, Image.Image]:
     microscope = sprite('.........dkd....', '.........abc....', '........abc.....', '........abc.....', '.......abcdd....', '.......abc.cd...',
                         '......abc...cd..', '......bcd...cd..', '......ghd...cd..', '.....g......cd..', '...kkkkkkkkkcd..', '.......h....cd..',
                         '......ghm..ccd..', '..........bcd...', '...abbbbbbbbccd.', '...ddddddddddd..')
-    return {'burette': burette, 'spectroscope': spectroscope, 'microscope': microscope}
+    chisel = sprite('................', '............yy..', '...........yyo..', '..........yoop..', '.........yoop...', '........yoop....', '.......yoop.....',
+                    '......yoop......', '......oop.......', '....kkkp........', '...sskk.........', '..stsk..........', '..tts...........', '..tt............',
+                    '................', '................')
+    return {'copper_chisel': chisel, 'burette': burette, 'spectroscope': spectroscope, 'microscope': microscope}
 
 
 def main() -> None:

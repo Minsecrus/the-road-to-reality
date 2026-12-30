@@ -198,6 +198,7 @@ public final class RockBreak {
 
     /** D 到 100：矿石按自己的掉落表出矿块，层理岩被木楔裂下石坯，其余变成碎石堆。 */
     private static void shatter(ServerLevel level, BlockPos pos, BlockState rock, Cause cause) {
+        double hardness = RockHardness.of(rock, level, pos);
         clear(level, pos);
         for (ShatterListener listener : SHATTER_LISTENERS) listener.shattered(level, pos, rock, cause);
         level.levelEvent(2001, pos, Block.getId(rock));
@@ -207,7 +208,7 @@ public final class RockBreak {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
         } else if ((cause == Cause.WEDGE && isLayered(rock)) || cause == Cause.IRON_WEDGE) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-            Block.popResource(level, pos, new ItemStack(RockBreakModule.STONE_BLANK.get()));
+            Block.popResource(level, pos, StoneGrade.blank(hardness));
         } else {
             level.setBlock(pos, RockBreakModule.RUBBLE.get().withLayers(RubbleBlock.MAX_LAYERS), 3);
         }

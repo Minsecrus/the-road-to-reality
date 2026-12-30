@@ -17,8 +17,8 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
 /**
- * 凿石（docs/019 一、石材）：一把凿子（标签 trtr:chisels）加若干石料，凿子留在格子里掉一点耐久。
- * 无序。
+ * 凿石（docs/019 一、石材）：一把凿子（标签 trtr:chisels，软石也可用铜凿）加若干石料，凿子留在格子里掉一点耐久。
+ * 无序。石坯按岩石分软硬，凿子不够硬就凿不成（{@link StoneGrade}）。
  */
 public class ChiselRecipe implements CraftingRecipe {
     private final Ingredient stone;
@@ -33,19 +33,23 @@ public class ChiselRecipe implements CraftingRecipe {
 
     @Override
     public boolean matches(CraftingInput input, Level level) {
+        ItemStack chisel = ItemStack.EMPTY;
+        StoneGrade hardest = StoneGrade.SOFT;
         int chisels = 0;
         int stones = 0;
         for (ItemStack stack : input.items()) {
             if (stack.isEmpty()) continue;
-            if (stack.is(RockBreakModule.CHISELS)) {
+            if (StoneGrade.isChisel(stack)) {
+                chisel = stack;
                 chisels++;
             } else if (stone.test(stack)) {
                 stones++;
+                if (StoneGrade.of(stack).compareTo(hardest) > 0) hardest = StoneGrade.of(stack);
             } else {
                 return false;
             }
         }
-        return chisels == 1 && stones == count;
+        return chisels == 1 && stones == count && hardest.cutBy(chisel);
     }
 
     @Override
@@ -58,7 +62,7 @@ public class ChiselRecipe implements CraftingRecipe {
         NonNullList<ItemStack> remaining = NonNullList.withSize(input.size(), ItemStack.EMPTY);
         for (int slot = 0; slot < remaining.size(); slot++) {
             ItemStack stack = input.getItem(slot);
-            if (stack.is(RockBreakModule.CHISELS)) {
+            if (StoneGrade.isChisel(stack)) {
                 ItemStack chisel = stack.copyWithCount(1);
                 if (chisel.isDamageableItem()) {
                     chisel.setDamageValue(chisel.getDamageValue() + 1);

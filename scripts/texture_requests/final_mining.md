@@ -13,3 +13,4 @@ Sprites referenced by the models added in the final round of the mining line. A 
 | `item/burette.png` | item `burette` (knowledge) | A long graduated glass tube held upright by a small clamp stand, tap near the bottom, clear liquid in the lower half. |
 | `item/spectroscope.png` | item `spectroscope` (knowledge) | A brass telescope tube and a slit tube meeting at a small round table with a glass prism; a short rainbow streak at the prism. |
 | `item/microscope.png` | item `microscope` (knowledge) | An early brass compound microscope: tilted tube, stage, round foot, mirror. |
+| `item/copper_chisel.png` | item `copper_chisel` (rockbreak), handheld | A short flat copper chisel, orange-red metal with a bright bevelled edge, set in a pale bone grip; diagonal like the tools. |

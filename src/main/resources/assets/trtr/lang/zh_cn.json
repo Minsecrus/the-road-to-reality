@@ -3011,5 +3011,10 @@
   "message.trtr.knowledge.itemised.carbon": "%s：含碳 %s%%",
   "message.trtr.knowledge.itemised.sulfur": "%s：含硫 %s%%",
   "message.trtr.knowledge.itemised.copper": "%s：含铜 %s%%",
-  "tooltip.trtr.forge.estimate": "看火花含碳约 %s%% · 锉着硬度约 %s"
+  "tooltip.trtr.forge.estimate": "看火花含碳约 %s%% · 锉着硬度约 %s",
+  "item.trtr.copper_chisel": "铜凿",
+  "tooltip.trtr.copper_chisel": "只修得动软石坯：砂岩、石灰岩、大理岩",
+  "tooltip.trtr.stone_blank.soft": "软石：铜凿就能修",
+  "tooltip.trtr.stone_blank.medium": "要铁凿来修",
+  "tooltip.trtr.stone_blank.hard": "硬石：熟铁凿啃不动，要钢凿"
 }

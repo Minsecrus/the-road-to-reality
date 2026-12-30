@@ -3011,5 +3011,10 @@
   "message.trtr.knowledge.itemised.carbon": "%s: %s%% carbon",
   "message.trtr.knowledge.itemised.sulfur": "%s: %s%% sulphur",
   "message.trtr.knowledge.itemised.copper": "%s: %s%% copper",
-  "tooltip.trtr.forge.estimate": "By the sparks about %s%% carbon · by the file hardness about %s"
+  "tooltip.trtr.forge.estimate": "By the sparks about %s%% carbon · by the file hardness about %s",
+  "item.trtr.copper_chisel": "Copper Chisel",
+  "tooltip.trtr.copper_chisel": "Only works soft stone blanks: sandstone, limestone, marble",
+  "tooltip.trtr.stone_blank.soft": "Soft stone: a copper chisel will do",
+  "tooltip.trtr.stone_blank.medium": "Needs an iron chisel",
+  "tooltip.trtr.stone_blank.hard": "Hard stone: wrought iron will not cut it, use a steel chisel"
 }
