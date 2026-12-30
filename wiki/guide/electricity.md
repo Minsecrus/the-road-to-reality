@@ -1,0 +1,89 @@
+---
+title: 电
+order: 150
+icon: trtr:dynamo
+---
+
+电让动力能走很远，也是电解、电炉、电灯、电报的前提。电网是 110 V 直流：发电机或电池接导线，导线接用电器，挨着就算连上。要准备：一两组铜锭、几块燧石和黏土（瓷瓶）、铁锭、玻璃，以及一台能出几千瓦的动力（水轮机或蒸汽机）。
+
+## 导线
+
+<Recipe id="trtr:porcelain_insulator" />
+
+<Recipe id="trtr:draw_plate" />
+
+在工作台上放一块金属、一块 <Item id="trtr:draw_plate" />、一个 <Item id="trtr:porcelain_insulator" />，拉出 8 段 <Item id="trtr:overhead_wire" />，拉丝板留下。三块同样的金属加一个瓷瓶，打出 2 段 <Item id="trtr:busbar" />。铜锭、粗铜、电解铜、铝、铁都能拉，线带着金属的成分：
+
+- 纯铜最好。坩埚里炼出来的铜带一点铁，电阻就高好几倍；电解精炼过的铜和纯铜一样。
+- 铝的电阻是纯铜的 1.6 倍，铁 6 倍。
+- 空手右键一段导线，第一项就是它的“相对电阻”，后面是流过的电流和这一段发热的瓦数。
+
+**一段导线最多走 100 A**（110 V 下约 11 kW），过了就熔断；旁边有木头之类会着火。大电流的地方用母线：电阻只有导线的二十分之一，能走 2000 A。
+
+**导线是裸的**：带电时走进去会挨电，电流越大越疼。导线架高，别铺在走道上。
+
+## 发电
+
+<Recipe id="trtr:dynamo" />
+
+<Recipe id="trtr:water_turbine" />
+
+<Item id="trtr:dynamo" />（发电机）是机械网络里的一个负载，接在轴上，另一面接导线。它把轴功率的 85% 变成电，最多吃 120 kW；电网要多少它就从轴上取多少。发电机要一个精度 4 的零件（轴承或阀件），见蒸汽那篇的机床。
+
+动力源可以是：
+
+- **水轮、风车**：一只满水的上击水轮只有 1.6 kW，发出来一千三百多瓦，点几盏灯还行。
+- **蒸汽机**：瓦特机 10 kW，高压机 30 kW。汽轮机只能带发电机。
+- **<Item id="trtr:water_turbine" />**：要一道坝。水轮机正上方是一根连续的水柱（压力钢管），最多算 16 格高；水柱顶上那片水里的水源格数是流量，最多算 8。功率 = 水头 × 流量 × 约 780 W，不到 20 kW 就不转，封顶 100 kW。空手右键看水头、流量和功率。冷到下雪的地方会冻住。
+
+## 电池
+
+<Recipe id="trtr:voltaic_pile" />
+
+<Recipe id="trtr:daniell_cell" />
+
+<Recipe id="trtr:lead_acid_battery" />
+
+| 电池 | 装什么 | 出多少 |
+|---|---|---|
+| <Item id="trtr:voltaic_pile" /> | 拿锌锭右键装锌 | 10 W，带上负载十秒就掉一半 |
+| <Item id="trtr:daniell_cell" /> | 装锌，再倒硫酸铜溶液 | 稳定 30 W，锌慢慢消耗，铜析出来 |
+| <Item id="trtr:lead_acid_battery" /> | 灌一次 250 mB、浓度三成以上的硫酸 | 存 200 kJ，可充可放 |
+
+蓄电池接在发电机的电网上，电有富余时自己充电（存进去四分之三），发电机停了它接着供电。空手右键看存了多少。
+
+## 用电、开关和保护
+
+<Recipe id="trtr:knife_switch" />
+
+<Recipe id="trtr:fuse_box" />
+
+<Recipe id="trtr:fuse_link" />
+
+<Recipe id="trtr:incandescent_lamp" />
+
+<Recipe id="trtr:electric_motor" />
+
+- <Item id="trtr:knife_switch" />：串在线上，空手右键开合。
+- <Item id="trtr:fuse_box" />：串在线上，超过 60 A 就熔断，保住后面的导线。断了以后拿 <Item id="trtr:fuse_link" /> 右键换一根。
+- <Item id="trtr:ammeter" />、<Item id="trtr:voltmeter" />：右键读电流、电压；比较器读得出它们的信号，可以做自动控制。
+- <Item id="trtr:incandescent_lamp" /> 60 W，电不够就变暗。<Item id="trtr:arc_lamp" /> 500 W，更亮，电压不到一半点不着。
+- <Item id="trtr:electric_motor" />：把电变回轴功率（85%），最多 10 kW。在远处用电带一台锯或泵，比拉一条长轴省事。
+
+**电网状态**：空手右键发电机、导线、灯或电池，状态行里都有整网的这一段：
+
+> 发电 8400 W · 用电 9000 W · 供电 88% · 线损 300 W
+
+电不够时所有用电器按同一比例少拿电：灯变暗，电解槽电流变小，电炉升温变慢。电网不会像传动轴那样整个停下。线损高就是线太长、太细或者铜不纯，换母线或电解铜。
+
+## 自动控制和电报
+
+<Recipe id="trtr:current_relay" />
+
+<Recipe id="trtr:contactor" />
+
+<Recipe id="trtr:telegraph" />
+
+- <Item id="trtr:current_relay" />：串在线上，这一段电流超过设定值就输出红石信号。潜行空手右键换档（10、30、60、100、300、600 A）。
+- <Item id="trtr:contactor" />：串在线上，有红石信号就合上，没有就断开。和电流继电器配着用，就能做过载自动跳闸、按需开机。
+- <Item id="trtr:telegraph" />：同一个电网上的电报机互相收到电键信号，不论多远。空手右键按下或松开电键，或者在它下面接红石输入；收报的那台发出红石信号、咔哒响。线路上没电时提示“线路上没有电”。
