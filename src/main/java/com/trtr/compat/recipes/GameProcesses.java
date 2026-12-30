@@ -2,6 +2,7 @@ package com.trtr.compat.recipes;
 
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
@@ -14,8 +15,11 @@ import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.bronze.BronzeModule;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronProperties;
+import com.trtr.chem.LateChemSubstances;
 import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
+import com.trtr.chem.Solution;
+import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.component.Composition;
@@ -34,12 +38,18 @@ import com.trtr.dressing.PanItem;
 import com.trtr.dressing.RoastHeapBlockEntity;
 import com.trtr.dressing.SluiceBlockEntity;
 import com.trtr.dressing.SortingTableBlock;
+import com.trtr.fluid.FluidItems;
+import com.trtr.fluid.FluidModule;
+import com.trtr.fluid.VesselKind;
 import com.trtr.forge.Blooms;
 import com.trtr.forge.CarburisingBoxItem;
 import com.trtr.forge.ForgeComponents;
 import com.trtr.forge.ForgeModule;
 import com.trtr.forge.Workpieces;
 import com.trtr.item.HammerItem;
+import com.trtr.ironworks.MachineToolBlockEntity;
+import com.trtr.latechem.Bleaching;
+import com.trtr.life.Provisions;
 import com.trtr.lime.AnnealingOvenBlockEntity;
 import com.trtr.lime.Glassware;
 import com.trtr.lime.KilnHearthBlockEntity;
@@ -63,10 +73,12 @@ import com.trtr.process.Roasting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -109,6 +121,8 @@ public final class GameProcesses {
         add(entries, "glass", () -> glass(recipes, registries));
         add(entries, "machining", GameProcesses::machining);
         add(entries, "woodworking", GameProcesses::woodworking);
+        add(entries, "handwork", () -> handwork(registries));
+        add(entries, "machine_fittings", GameProcesses::machineFittings);
         return entries;
     }
 
@@ -835,6 +849,65 @@ public final class GameProcesses {
             entries.add(entry.out(Stacks.slot(recipe.output().get())).cond("woodworking_bench").build());
         }
         return entries;
+    }
+
+    // ---- 零活：蘸锡、熬果酱、过氧化氢漂白
+
+    /** 一件带成分的晶体。 */
+    private static ItemStack crystals(Substance substance, double mol) {
+        return FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, substance, mol));
+    }
+
+    public static List<ProcessEntry> handwork(HolderLookup.Provider registries) {
+        List<ProcessEntry> entries = new ArrayList<>();
+        for (ItemStack plain : itemsMatching(stack -> Provisions.dipped(stack) != null)) {
+            entries.add(ProcessEntry.of(ProcessCategory.HANDWORK, "tin_" + path(plain))
+                    .in(Stacks.slot(plain))
+                    .in(Stacks.slot(new ItemStack(BronzeModule.TIN_INGOT.get())))
+                    .out(Stacks.slot(new ItemStack(Provisions.dipped(plain))))
+                    .cond("tin_dip", Arg.num(Provisions.MIN_TIN_PERCENT))
+                    .cond("tin_dip_uses", Arg.num(Compositions.INGOT_MOL / Provisions.TIN_PER_DIP))
+                    .build());
+        }
+        Provisions.Preserving preserving = new Provisions.Preserving(CraftingBookCategory.MISC);
+        for (ItemStack pot : itemsMatching(Provisions::isPot)) {
+            ItemStack preserve = preserving.assemble(CraftingInput.of(2, 2, List.of(pot, new ItemStack(Items.SWEET_BERRIES),
+                    new ItemStack(Items.SWEET_BERRIES), new ItemStack(Items.SUGAR))), registries);
+            if (preserve.isEmpty()) continue;
+            ProcessEntry.Builder entry = ProcessEntry.of(ProcessCategory.HANDWORK, "preserve_" + path(pot))
+                    .in(Stacks.slot(pot))
+                    .in(Stacks.slot(new ItemStack(Items.SWEET_BERRIES, 2)))
+                    .in(Stacks.slot(List.of(new ItemStack(Items.SUGAR), new ItemStack(Items.HONEY_BOTTLE))))
+                    .out(Stacks.slot(preserve))
+                    .cond("preserve_grid");
+            if (preserve.getOrDefault(Provisions.VERDIGRIS.get(), false)) entry.cond("preserve_verdigris");
+            entries.add(entry.build());
+        }
+        Map<Item, List<ItemStack>> dyed = new LinkedHashMap<>();
+        for (ItemStack stack : itemsMatching(stack -> Bleaching.bleached(stack) != null)) {
+            dyed.computeIfAbsent(Bleaching.bleached(stack), white -> new ArrayList<>()).add(stack);
+        }
+        ItemStack liquor = new ItemStack(FluidModule.item(VesselKind.GLAZED_JAR));
+        FluidItems.setContent(liquor, Solution.of(200, LateChemSubstances.HYDROGEN_PEROXIDE, Bleaching.PEROXIDE_PER_PIECE));
+        dyed.forEach((white, stacks) -> entries.add(ProcessEntry.of(ProcessCategory.HANDWORK, "bleach_" + path(new ItemStack(white)))
+                .in(Stacks.slot(stacks))
+                .in(Stacks.slot(liquor))
+                .out(Stacks.slot(new ItemStack(white)))
+                .cond("peroxide_bleach", Arg.num(Bleaching.PEROXIDE_PER_PIECE, 1))
+                .build()));
+        return entries;
+    }
+
+    // ---- 机床换的配件
+
+    public static List<ProcessEntry> machineFittings() {
+        ItemStack grinder = new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "grinder")));
+        return List.of(ProcessEntry.of(ProcessCategory.MACHINE_TOOLS, "grinder_wheel")
+                .in(Stacks.slot(grinder))
+                .in(Stacks.slot(crystals(LateChemSubstances.SILICON_CARBIDE, MachineToolBlockEntity.WHEEL_GRIT_MOL)))
+                .out(Stacks.slot(grinder))
+                .cond("grinder_wheel", Arg.num(MachineToolBlockEntity.WHEEL_GRIT_MOL), Arg.num(MachineToolBlockEntity.CARBORUNDUM_SPEED))
+                .build());
     }
 
     private GameProcesses() {}

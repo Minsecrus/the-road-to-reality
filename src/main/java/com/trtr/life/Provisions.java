@@ -185,7 +185,7 @@ public final class Provisions {
     }
 
     /** 蘸过锡变成什么；不能蘸的返回 null。 */
-    private static Item dipped(ItemStack stack) {
+    public static Item dipped(ItemStack stack) {
         if (stack.is(com.trtr.forge.ForgeModule.IRON_PLATE.get())) return TINPLATE.get();
         if (stack.is(COPPER_POT.get())) return TINNED_COPPER_POT.get();
         return null;

@@ -23,6 +23,7 @@ for key, zh, en in [
     ('glass', '玻璃', 'Glass'),
     ('machining', '捣矿、磨、锯', 'Stamping, Milling, Sawing'),
     ('woodworking', '木工', 'Woodworking'),
+    ('handwork', '零活：蘸锡、熬酱、漂白', 'Handwork: Tinning, Preserving, Bleaching'),
     ('rock_breaking', '破岩', 'Rock Breaking'),
     ('reaction', '反应', 'Reactions'),
     # M4 (docs/034)
@@ -174,6 +175,13 @@ COND = {
     'machine_power': ('耗功 %s W，满功率每件 %s 秒', 'Draws %s W; %s s per piece at full power'),
     'machine_slow': ('动力不足时变慢，太少就停转', 'Runs slower when underpowered and stalls when starved'),
     'woodworking_bench': ('在木工台上选定图样，材料从背包里扣', 'Pick the pattern at the woodworking bench; materials come from your inventory'),
+    # handwork
+    'tin_dip': ('坩埚炉里化着锡（≥%s%%），开着盖，拿着它对炉口点一下', 'Molten tin (at least %s%%) in an open crucible furnace: use the piece on the furnace'),
+    'tin_dip_uses': ('一锭锡蘸 %s 件', 'One ingot of tin does %s pieces'),
+    'preserve_grid': ('在 2×2 合成格里做，锅留下', 'Made in the 2×2 grid; the pot stays'),
+    'preserve_verdigris': ('没挂锡的铜锅溶出铜绿，吃了反胃中毒', 'Bare copper gives off verdigris: eating it sickens and poisons'),
+    'peroxide_bleach': ('拿着它对装过氧化氢的容器点一下；一件用掉 %s mol', 'Use it on a vessel of hydrogen peroxide; each piece takes %s mol'),
+    'grinder_wheel': ('拿一份碳化硅（≥%s mol）对磨床点一下，换上砂轮，磨得快 %s 倍', 'Use silicon carbide (at least %s mol) on the grinder to fit the wheel; it grinds %s times as fast'),
     # rock breaking
     'rock_reference': ('以普通石头为例；越硬的岩石越费事', 'Figures are for ordinary stone; harder rock takes more'),
     'rock_hammer': ('锤击岩面约 %s 次', 'About %s hammer blows on the face'),
