@@ -312,9 +312,7 @@ class ElectricRulesTest {
         assertEquals(2000, ElectricHeat.clampArc(2040), 1e-9);
         // Half the power: half the temperature rise.
         assertEquals(K + (ElectricHeat.ARC_K - K) / 2, ElectricHeat.reachableK(ElectricHeat.ARC_K, 0.5), 1e-9);
-        // Manganese and phosphorus.
-        assertEquals(1, ElectricReactions.arcFurnace().settle(mix(PYROLUSITE, 1, TRTRSubstances.CARBON, 2).atTemperature(1600))
-                .amountOf(MANGANESE), 1e-9);
+        // Phosphorus.
         assertEquals(1, ElectricReactions.arcFurnace().settle(mix(TRICALCIUM_PHOSPHATE, 2, TRTRSubstances.SILICA, 6,
                 TRTRSubstances.CARBON, 10).atTemperature(1800)).amountOf(PHOSPHORUS), 1e-9);
     }

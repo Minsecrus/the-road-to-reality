@@ -329,7 +329,7 @@
 | `phosphate_slag` | `P2O5 + 3CaO -> Ca3(PO4)2` | ≥1500 | 碱性转炉 |
 | `iron_blow` | `2Fe + O2 -> 2FeO` | ≥1500 | 转炉硅锰期、过吹；搅炼 |
 | `manganese_deoxidation` | `FeO + Mn -> Fe + MnO` | ≥1500 | 镜铁回碳脱氧 |
-| `manganese_reduction` | `MnO2 + 2C -> Mn + 2CO` | ≥1500 | 锰铁 |
+| `manganese_reduction` | `MnO2 + 2C -> Mn + 2CO` | ≥1500 | 块炼炉的木炭床：料里配软锰矿，铁带锰、多渗碳 |
 | `chromite_reduction` | `FeCr2O4 + 4C -> Fe + 2Cr + 4CO` | ≥1900 | 电弧炉 |
 | `nickel_reduction` | `NiO + C -> Ni + CO` | ≥1300 | |
 | `garnierite_roasting` | `Ni3Si2O5(OH)4 -> 3NiO + 2SiO2 + 2H2O` | ≥900 | 陶窑；红土镍矿脱水 |

@@ -45,6 +45,7 @@ public final class ElectricReactions {
             .reactant(CHROMITE, 1).reactant(CARBON, 4)
             .product(IRON, 1).product(CHROMIUM, 2).product(CARBON_MONOXIDE, 4)
             .condition(new Reaction.Condition(1900, Double.MAX_VALUE, null)).build();
+    /** 块炼炉的木炭床上做（process.ShaftFurnace 按份额推进）。电弧炉不做：软锰矿 808 K 就分解，熬不到 1500 K。 */
     public static final Reaction MANGANESE_REDUCTION = Reaction.of("manganese_reduction")
             .reactant(PYROLUSITE, 1).reactant(CARBON, 2)
             .product(MANGANESE, 1).product(CARBON_MONOXIDE, 2)
@@ -64,7 +65,7 @@ public final class ElectricReactions {
     /** 电弧炉里自发进行的还原反应。 */
     public static ReactionRegistry arcFurnace() {
         ReactionRegistry registry = new ReactionRegistry();
-        for (Reaction reaction : List.of(CHROMITE_REDUCTION, MANGANESE_REDUCTION, PHOSPHORUS_FURNACE)) {
+        for (Reaction reaction : List.of(CHROMITE_REDUCTION, PHOSPHORUS_FURNACE)) {
             registry.register(reaction);
         }
         for (Reaction reaction : ARC_EXTRAS) {

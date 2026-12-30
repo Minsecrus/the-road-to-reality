@@ -12,7 +12,8 @@ final class ReactionDevices {
     private static final Map<String, List<String>> PLACES = new HashMap<>();
 
     static {
-        at("block.trtr.bloomery_tap_hole", "wustite_reduction", "slag_decarburization", "fayalite_formation", "fayalite_fluxing", "direct_reduction");
+        at("block.trtr.bloomery_tap_hole", "wustite_reduction", "slag_decarburization", "fayalite_formation", "fayalite_fluxing", "direct_reduction",
+                "manganese_reduction");
         at("block.trtr.blast_furnace_hearth", "iron_reduction", "co_formation", "hematite_to_magnetite", "magnetite_to_wustite", "wustite_reduction",
                 "direct_reduction", "phosphorus_reduction", "silica_reduction", "manganous_reduction", "vanadium_reduction", "slag_desulfurization");
         at("block.trtr.acid_converter", "silicon_blow", "manganese_blow", "vanadium_blow", "iron_blow", "manganese_deoxidation");
@@ -47,7 +48,7 @@ final class ReactionDevices {
         at("block.trtr.magnesium_cell", "magnesium_electrolysis");
         at("block.trtr.zinc_electrowinning_cell", "zinc_electrowinning");
         at("block.trtr.plating_bath", "copper_plating", "nickel_plating", "silver_plating", "gold_plating");
-        at("block.trtr.arc_furnace", "chromite_reduction", "manganese_reduction", "phosphorus_furnace", "barite_reduction", "carbide_formation");
+        at("block.trtr.arc_furnace", "chromite_reduction", "phosphorus_furnace", "barite_reduction", "carbide_formation");
         at("block.trtr.resistance_furnace", "carborundum");
         at("block.trtr.deacon_reactor", "deacon_chlorine");
         at("block.trtr.carbide_lamp", "acetylene_generation", "acetylene_combustion");

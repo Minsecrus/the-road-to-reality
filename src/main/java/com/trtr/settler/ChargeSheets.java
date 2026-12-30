@@ -162,7 +162,7 @@ public final class ChargeSheets {
     }
 
     /** 配料单抄进笔记本的样子：逐步写第几秒做什么；连着做的同一件事并成一行。 */
-    static com.trtr.process.NotebookData.Sheet notes(ChargeSheet sheet) {
+    public static com.trtr.process.NotebookData.Sheet notes(ChargeSheet sheet) {
         var items = net.minecraft.core.registries.BuiltInRegistries.ITEM;
         List<com.trtr.process.NotebookData.Reading> steps = new ArrayList<>();
         for (int index = 0; index < sheet.ops().size();) {

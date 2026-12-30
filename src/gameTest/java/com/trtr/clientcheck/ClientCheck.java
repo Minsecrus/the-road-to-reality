@@ -940,6 +940,10 @@ public final class ClientCheck {
             Map<String, Double> charge = new LinkedHashMap<>();
             for (int index = 0; index < Math.min(3, seen.size()); index++) charge.put(seen.get(index), 3.0 - index);
             Notebook.logCharge(player, new NotebookData.Charge("crucible_furnace", charge, "orange_yellow", 240, "bright", 99.1));
+            Notebook.of(player).logSheet(com.trtr.settler.ChargeSheets.notes(new com.trtr.settler.ChargeSheet(List.of(
+                    sheetStep(0, "FUEL", "minecraft:charcoal", 8), sheetStep(4, "CHARGE", "trtr:ore_concentrate", 4), sheetStep(6, "CHARGE", "minecraft:charcoal", 2),
+                    sheetStep(8, "LIGHT", "", 1), sheetStep(10, "LID", "", 1), sheetStep(12, "PUMP", "", 9), sheetStep(95, "LID", "", 1),
+                    sheetStep(97, "CAST", "ingot", 1)), 97, "trtr:crucible_furnace")));
             Notebook.markSite(player, "malachite_float", new BlockPos(120, 64, -48));
             Notebook.reading(player, "assay_bench", "message.trtr.knowledge.assayed", "#" + TRTRItems.FLINT.get().getDescriptionId());
             Notebook.open(player);
@@ -1057,4 +1061,8 @@ public final class ClientCheck {
     }
 
     private ClientCheck() {}
+
+    private static com.trtr.process.ChargeSheetRules.Op sheetStep(int second, String kind, String item, int used) {
+        return new com.trtr.process.ChargeSheetRules.Op(second, com.trtr.process.ChargeSheetRules.Kind.valueOf(kind), item, "up", false, used);
+    }
 }
