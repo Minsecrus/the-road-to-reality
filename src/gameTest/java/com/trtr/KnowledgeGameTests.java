@@ -196,6 +196,61 @@ public class KnowledgeGameTests {
         helper.succeed();
     }
 
+    /** 收尾轮采矿与仪器：滴定、分项化验、谱线、按岩种用凿子、配料单存进笔记本，各走一遍玩家的点击。 */
+    @GameTest(template = "empty")
+    public static void laboratoryInstrumentsAndChisels(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        // Burette on a vat of acid: exact strength, one litmus strip spent, the vat's own use does not get in the way.
+        helper.setBlock(POS, com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.STONEWARE_VAT));
+        var vat = (com.trtr.fluid.VesselBlockEntity) helper.getBlockEntity(POS);
+        vat.fill(com.trtr.chem.Solution.of(1000, com.trtr.chem.FluidSubstances.HYDROCHLORIC_ACID, 2));
+        ItemStack burette = new ItemStack(KnowledgeModule.BURETTE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, burette);
+        player.getInventory().add(new ItemStack(KnowledgeModule.LITMUS_PAPER.get(), 2));
+        BlockPos at = helper.absolutePos(POS);
+        var context = new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(at), net.minecraft.core.Direction.UP, at, false));
+        burette.onItemUseFirst(context);
+        NotebookData notebook = Notebook.of(player);
+        helper.assertTrue(notebook.readings().size() == 1 && notebook.readings().getFirst().key().endsWith("burette.acid"),
+                "The burette reads acid, got " + notebook.readings());
+        helper.assertTrue(player.getInventory().countItem(KnowledgeModule.LITMUS_PAPER.get()) == 1, "One strip is spent as indicator");
+
+        // Itemised assay: a cupel in the other hand, no reagent, the stack stays unassayed.
+        helper.setBlock(POS, KnowledgeModule.ASSAY_BENCH.get());
+        ItemStack lead = Compositions.with(TRTRItems.CRUSHED_ORE.get(), Mixture.of(Heat.AMBIENT_K, com.trtr.chem.LeadSilverSubstances.LEAD, 10)
+                .plus(com.trtr.chem.LeadSilverSubstances.SILVER, 0.02));
+        player.setItemInHand(InteractionHand.MAIN_HAND, lead);
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(com.trtr.leadsilver.LeadSilverModule.CUPEL.get()));
+        helper.useBlock(POS, player);
+        helper.assertTrue(notebook.readings().getFirst().key().endsWith("itemised.precious")
+                && Math.abs(Double.parseDouble(notebook.readings().getFirst().args().get(1)) - 0.104) < 0.002,
+                "Cupellation weighs the trace of silver, got " + notebook.readings().getFirst());
+        helper.assertTrue(player.getOffhandItem().isEmpty() && !Descriptor.assayed(lead), "The cupel is spent, the stack is not marked");
+
+        // Traces: the blowpipe misses them, the spectroscope does not.
+        helper.assertTrue(!InstrumentItem.blowpipe(Compositions.of(lead)).args().getFirst().contains("element.trtr.ag"), "Too little silver for the blowpipe");
+        player.setItemInHand(InteractionHand.OFF_HAND, lead);
+        ItemStack spectroscope = new ItemStack(KnowledgeModule.SPECTROSCOPE.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, spectroscope);
+        spectroscope.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
+        helper.assertTrue(notebook.readings().getFirst().args().equals(List.of("#element.trtr.pb", "#element.trtr.ag")),
+                "Lead, and faintly silver, got " + notebook.readings().getFirst());
+
+        // Chisels by rock: copper for sandstone, steel for granite.
+        ItemStack copper = new ItemStack(com.trtr.rockbreak.RockBreakModule.COPPER_CHISEL.get());
+        helper.assertTrue(com.trtr.rockbreak.StoneGrade.of(com.trtr.rockbreak.StoneGrade.blank(2.6)).cutBy(copper)
+                && !com.trtr.rockbreak.StoneGrade.of(com.trtr.rockbreak.StoneGrade.blank(7)).cutBy(copper), "A copper chisel only works soft stone");
+
+        // The notebook keeps the charge-sheet chapter and the property column through a save.
+        notebook.logSheet(new NotebookData.Sheet("block.trtr.kiln", 90, List.of(new NotebookData.Reading("", "screen.trtr.notebook.step.light",
+                List.of("3", "", "1")))));
+        notebook.noteProperty("malachite", "property.trtr.decomposes\t520");
+        helper.assertTrue(Notebook.read(Notebook.write(notebook)).equals(notebook), "The notebook survives saving");
+        leave(helper, player);
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void assayBenchConsumesReagentAndMarksTheStack(GameTestHelper helper) {
         ServerPlayer player = player(helper);

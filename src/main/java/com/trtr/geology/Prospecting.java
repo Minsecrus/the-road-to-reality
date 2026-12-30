@@ -60,16 +60,58 @@ public final class Prospecting {
 
     /**
      * 淘一份沙砾得到的重砂成分：每种重矿物按丰度的一半为概率出现，量 0.1～0.5 mol，另带少量石英。
-     * 什么都没淘到时返回空混合物。供淘洗模块把结果做成精矿物品。
+     * 什么都没淘到时返回空混合物。供淘洗模块把结果做成精矿物品。水慢下来的地方（{@link #trap}）三倍富。
      */
     public static Mixture panSample(ServerLevel level, BlockPos pos, RandomSource random) {
         Mixture sample = Mixture.empty(Heat.AMBIENT_K);
+        double rich = trap(level, pos) ? TRAP_ENRICHMENT : 1;
         for (HeavyMineral mineral : heavyMinerals(level, pos)) {
-            if (random.nextDouble() < mineral.abundance() * 0.5) {
+            if (random.nextDouble() < Math.min(1, mineral.abundance() * 0.5 * rich)) {
                 sample = sample.plus(GeoSubstances.get(mineral.mineral()), 0.1 + 0.4 * random.nextDouble() * mineral.abundance());
             }
         }
         return sample.isEmpty() ? sample : sample.plus(TRTRSubstances.SILICA, 0.5);
+    }
+
+    /** 富集点比别处多几倍（docs/015 砂金：河湾内侧、基岩凹坑）。 */
+    public static final double TRAP_ENRICHMENT = 3;
+    private static final int BEND_RADIUS = 5;
+    /** 直岸边上水面约占一半；岸往水里凸出去（河湾内侧）时水面占得更多。 */
+    private static final double INNER_BEND_WATER = 0.62;
+
+    /** 重砂落下来的地方：贴着岸、岸往水里凸的河湾内侧；或者河底比四周深两格以上的坑。 */
+    public static boolean trap(Level level, BlockPos water) {
+        boolean bank = false;
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            bank |= !isWater(level, water.relative(side));
+        }
+        if (bank) {
+            int wet = 0;
+            int cells = 0;
+            for (int dx = -BEND_RADIUS; dx <= BEND_RADIUS; dx++) {
+                for (int dz = -BEND_RADIUS; dz <= BEND_RADIUS; dz++) {
+                    if (dx * dx + dz * dz > BEND_RADIUS * BEND_RADIUS) continue;
+                    cells++;
+                    if (isWater(level, water.offset(dx, 0, dz))) wet++;
+                }
+            }
+            return wet >= INNER_BEND_WATER * cells;
+        }
+        int depth = depth(level, water);
+        for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            if (depth(level, water.relative(side, 2)) > depth - 2) return false;
+        }
+        return true;
+    }
+
+    private static boolean isWater(Level level, BlockPos pos) {
+        return level.isLoaded(pos) && level.getFluidState(pos).is(net.minecraft.tags.FluidTags.WATER);
+    }
+
+    private static int depth(Level level, BlockPos water) {
+        int depth = 0;
+        while (depth < 16 && isWater(level, water.below(depth))) depth++;
+        return depth;
     }
 
     public static SandColor colorOf(String mineral) {

@@ -186,7 +186,7 @@
   "tooltip.trtr.raw_jar": "Fire in a kiln",
   "tooltip.trtr.jar": "Use on water to fill it; use on a block to pour it out",
   "tooltip.trtr.jar_water": "Water %s/%s mB",
-  "tooltip.trtr.sieve_placer": "Without crushed ore in the other hand, use on water over a gravel bed: now and then it leaves placer tin",
+  "tooltip.trtr.sieve_placer": "Without crushed ore in the other hand, use on water over a gravel bed: now and then it leaves heavy sand. Three times as much on the inside of a bend or in a deep hole of the bed",
   "tooltip.trtr.copper.bronze_low": "Pale gold",
   "tooltip.trtr.copper.bronze_golden": "Golden, rings clear",
   "tooltip.trtr.copper.bronze_pale": "Whitish yellow and hard",
@@ -3034,5 +3034,6 @@
   "property.trtr.with_water": "Reacts with water, giving %s",
   "property.trtr.reduced": "Heated with %s to about %s K it is reduced to %s",
   "property.trtr.dissolves": "Dissolves in %s",
-  "property.trtr.flame": "Flame colour: %s"
+  "property.trtr.flame": "Flame colour: %s",
+  "message.trtr.placer_trap": "The water runs slow here: heavy sand settles"
 }

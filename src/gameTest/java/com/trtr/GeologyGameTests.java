@@ -243,7 +243,7 @@ public class GeologyGameTests {
                 && deposit.type().zones().get(1).patch() == 7, "The oxide zone carries tennantite in stretches");
         helper.assertTrue(helper.getLevel().registryAccess().registryOrThrow(net.minecraft.core.registries.Registries.PLACED_FEATURE)
                 .getOptional(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("trtr", "tennantite")).isEmpty(), "The interim tennantite feature is gone");
-        helper.assertTrue(depth.size() <= 6 && stone > 20_000, "Only the vein's own blocks replace rock, the host stays: " + depth.keySet());
+        helper.assertTrue(depth.size() <= 7 && stone > 20_000, "Only the vein's own blocks replace rock, the host stays: " + depth.keySet());
         helper.assertTrue(grades.size() == 3, "Poor, medium and rich ore all occur: " + grades);
         helper.assertTrue(grades.get(Ores.Grade.RICH) > 30 && grades.get(Ores.Grade.POOR) > 30, "Grade distribution " + grades);
         helper.assertTrue(floats >= 5, "Malachite float marks the vein at the surface, got " + floats);

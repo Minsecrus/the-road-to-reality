@@ -19,7 +19,9 @@ public final class FireGlow {
     /** 刚点着，膛温不到 800 K：火苗的光。 */
     public static final int KINDLING_LIGHT = 5;
 
+    /** 没有炉温可看的（热风炉这类只有 lit 的设备）点着就是 13。 */
     public static int light(BlockState state) {
+        if (!state.hasProperty(GLOW)) return state.getValue(BlockStateProperties.LIT) ? 13 : 0;
         int glow = SensoryCues.Glow.values()[state.getValue(GLOW)].light();
         return state.getValue(BlockStateProperties.LIT) ? Math.max(KINDLING_LIGHT, glow) : glow;
     }
