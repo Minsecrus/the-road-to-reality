@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 每个容器每秒沿相连的管道找一个去处。自流只流向更低的容器；经过运转的泵则不论高低。
  * 流量取沿途最细的一段；管道里不存液体，沿途不混合。阀门关着就不通，木槽不能往上走。
  * 管材被所送液体蚀穿（耐蚀表的 ✗）时，那一段管子坏掉，这一秒的液体洒掉。
+ * 水头高过管子承得住的（{@link PipeBlock#maxHead}）也一样：最吃不住的那一段爆开。
  */
 public final class FluidTransport {
     /** 一次寻路最多走过的管段数。 */
@@ -46,6 +47,10 @@ public final class FluidTransport {
             double amount = Math.min(route.last().rate() - sent, Math.min(source.outflowMb(), destination.freeMb()));
             if (amount <= 1e-6) {
                 continue;
+            }
+            if (burst(level, route, source.getBlockPos().getY())) {
+                source.drain(amount);
+                return sent + amount;
             }
             Solution portion = source.peek(amount);
             for (Node node = route.last(); node != null; node = node.parent()) {
@@ -81,6 +86,7 @@ public final class FluidTransport {
         for (Route route : outlets(level, pump, outlet)) {
             double amount = Math.min(left, Math.min(route.last().rate() - sent, route.destination().freeMb()));
             if (amount <= 1e-6) continue;
+            if (burst(level, route, pump.getBlockPos().getY())) return sent + amount;
             double accepted = route.destination().fill(water.portion(amount));
             if (accepted <= 1e-9) continue;
             pump.noteHead(route.destination().getBlockPos().getY() - pump.getBlockPos().getY());
@@ -88,6 +94,47 @@ public final class FluidTransport {
             left -= accepted;
         }
         return sent;
+    }
+
+    /**
+     * 沿途有没有管子承不住水头；有就炸开超得最多的那一段。一段管子受的水头是它上面还有多少格水：
+     * 泵前面（或没有泵）从源的液面算起，泵后面从那半条路上最高的一点算起，因为那一整根水柱都压在下面的管子上。
+     */
+    private static boolean burst(Level level, Route route, int sourceY) {
+        int lifted = Math.max(sourceY, route.destination().getBlockPos().getY());
+        for (Node node = route.last(); node != null && node.pump() != null; node = node.parent()) {
+            lifted = Math.max(lifted, node.pos().getY());
+        }
+        Node worst = null;
+        int worstOver = 0;
+        int worstHead = 0;
+        for (Node node = route.last(); node != null; node = node.parent()) {
+            if (!(level.getBlockState(node.pos()).getBlock() instanceof PipeBlock pipe)) continue;
+            int head = (node.pump() != null ? lifted : sourceY) - node.pos().getY();
+            if (head > pipe.maxHead() && head - pipe.maxHead() > worstOver) {
+                worst = node;
+                worstOver = head - pipe.maxHead();
+                worstHead = head;
+            }
+        }
+        if (worst == null) return false;
+        PipeBlock pipe = (PipeBlock) level.getBlockState(worst.pos()).getBlock();
+        level.destroyBlock(worst.pos(), false);
+        level.playSound(null, worst.pos(), net.minecraft.sounds.SoundEvents.GENERIC_SPLASH, net.minecraft.sounds.SoundSource.BLOCKS, 1.0F, 0.7F);
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.SPLASH, worst.pos().getX() + 0.5, worst.pos().getY() + 0.5,
+                    worst.pos().getZ() + 0.5, 40, 0.4, 0.4, 0.4, 0.2);
+            tellNearby(server, worst.pos(), net.minecraft.network.chat.Component.translatable("message.trtr.pipe_burst", pipe.getName(),
+                    pipe.maxHead(), worstHead));
+        }
+        return true;
+    }
+
+    /** 管子坏了：告诉附近的人为什么。 */
+    static void tellNearby(net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.network.chat.Component why) {
+        for (var player : level.players()) {
+            if (player.blockPosition().closerThan(pos, 24)) player.displayClientMessage(why, true);
+        }
     }
 
     /** 出水口那边有没有收得下水的去处：没有就不去动那格水源。 */

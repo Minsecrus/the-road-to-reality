@@ -690,7 +690,7 @@
   "message.trtr.gas_sulfur_dioxide": "A choking smell of burning sulfur",
   "message.trtr.gas_chlorine": "A yellow-green gas stings your eyes and throat",
   "tooltip.trtr.fluid": "%s/%s mB",
-  "substance.trtr.sodium_chloride": "Halite",
+  "substance.trtr.sodium_chloride": "Salt",
   "substance.trtr.potassium_nitrate": "Saltpetre",
   "substance.trtr.calcium_nitrate": "Calcium nitrate",
   "substance.trtr.sodium_sulfate": "Sodium sulfate",
@@ -698,7 +698,7 @@
   "substance.trtr.ferrous_sulfate": "Green vitriol",
   "substance.trtr.lead_sulfate": "Lead sulfate",
   "substance.trtr.gypsum": "Gypsum",
-  "substance.trtr.anhydrite": "Anhydrite",
+  "substance.trtr.anhydrite": "Calcium sulfate",
   "substance.trtr.calcium_chloride": "Calcium chloride",
   "substance.trtr.magnesium_chloride": "Magnesium chloride",
   "substance.trtr.cupric_chloride": "Cupric chloride",
@@ -3167,9 +3167,9 @@
   "tooltip.trtr.condenser": "Beside a retort or coke oven: cools the vapour to liquid for the vessel directly below",
   "tooltip.trtr.absorption_tower": "Stack it tall, the taller the better it absorbs: pipe gas into any section and it rises from the bottom; pour the liquor in at the top to trickle down, what is not taken up leaves at the top",
   "tooltip.trtr.wooden_trough": "50 mB/s, downhill only; acid rots it",
-  "tooltip.trtr.ceramic_pipe": "100 mB/s, stands acid and lye; hydrofluoric acid or molten salt breaks the pipe and spills the liquid",
-  "tooltip.trtr.lead_pipe": "100 mB/s for dilute sulfuric acid; strong sulfuric or nitric acid breaks the pipe and spills the liquid",
-  "tooltip.trtr.cast_iron_pipe": "300 mB/s for water, strong sulfuric acid and lye; dilute acids break the pipe and spill the liquid",
+  "tooltip.trtr.ceramic_pipe": "100 mB/s, stands acid and lye; hydrofluoric acid or molten salt breaks it. Holds 10 blocks of head and bursts above that",
+  "tooltip.trtr.lead_pipe": "100 mB/s for dilute sulfuric acid; strong sulfuric or nitric acid breaks it. Holds 20 blocks of head and bursts above that",
+  "tooltip.trtr.cast_iron_pipe": "300 mB/s for water, strong sulfuric acid and lye; dilute acids break it. Holds 50 blocks of head",
   "tooltip.trtr.valve": "Use to open or shut; shut, it breaks the line",
   "tooltip.trtr.redstone_valve": "Opens only on a redstone signal",
   "tooltip.trtr.pump": "In at the back, out at the front, 100 mB/s, uphill too; drive it by shaft, 200 W per 8 blocks of lift, redstone will not turn it. With water at the back it draws the water up",
@@ -3295,5 +3295,6 @@
   "compat.trtr.cond.peroxide_bleach": "Use it on a vessel of hydrogen peroxide; each piece takes %s mol",
   "compat.trtr.cond.grinder_wheel": "Use silicon carbide (at least %s mol) on the grinder to fit the wheel; it grinds %s times as fast",
   "message.trtr.kiln_bricks_lit": "%s · let the kiln cool before taking bricks out: hot ones crack",
-  "message.trtr.bricks_still_hot": "The kiln is still hot and cold air cracks bricks. Let it cool, or sneak to take them anyway"
+  "message.trtr.bricks_still_hot": "The kiln is still hot and cold air cracks bricks. Let it cool, or sneak to take them anyway",
+  "message.trtr.pipe_burst": "%s burst: it holds %s blocks of head, and there were %s"
 }

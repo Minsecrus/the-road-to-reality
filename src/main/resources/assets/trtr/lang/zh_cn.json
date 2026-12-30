@@ -690,7 +690,7 @@
   "message.trtr.gas_sulfur_dioxide": "呛人的硫磺味，咳个不停",
   "message.trtr.gas_chlorine": "黄绿色的气体刺得睁不开眼",
   "tooltip.trtr.fluid": "%s/%s mB",
-  "substance.trtr.sodium_chloride": "石盐",
+  "substance.trtr.sodium_chloride": "食盐",
   "substance.trtr.potassium_nitrate": "硝石",
   "substance.trtr.calcium_nitrate": "硝酸钙",
   "substance.trtr.sodium_sulfate": "芒硝",
@@ -698,7 +698,7 @@
   "substance.trtr.ferrous_sulfate": "绿矾",
   "substance.trtr.lead_sulfate": "硫酸铅",
   "substance.trtr.gypsum": "石膏",
-  "substance.trtr.anhydrite": "硬石膏",
+  "substance.trtr.anhydrite": "硫酸钙",
   "substance.trtr.calcium_chloride": "氯化钙",
   "substance.trtr.magnesium_chloride": "氯化镁",
   "substance.trtr.cupric_chloride": "氯化铜",
@@ -3167,9 +3167,9 @@
   "tooltip.trtr.condenser": "贴在甑或炼焦炉旁：蒸气冷成液体，流进正下方的容器",
   "tooltip.trtr.absorption_tower": "竖着叠高，越高吸得越全：气管接上任一节，气从底节往上走；吸收液倒进顶节往下淋，没吸收的气从顶上放出",
   "tooltip.trtr.wooden_trough": "50 mB/秒，只能往低处自流；装酸会烂掉",
-  "tooltip.trtr.ceramic_pipe": "100 mB/秒，耐酸碱；氢氟酸和熔盐会让这段管子破掉、液体洒地",
-  "tooltip.trtr.lead_pipe": "100 mB/秒，送稀硫酸；浓硫酸和硝酸会让这段管子破掉、液体洒地",
-  "tooltip.trtr.cast_iron_pipe": "300 mB/秒，送水、浓硫酸、碱；稀酸会让这段管子破掉、液体洒地",
+  "tooltip.trtr.ceramic_pipe": "100 mB/秒，耐酸碱；氢氟酸和熔盐会让它破掉。承 10 格水头，再高就爆",
+  "tooltip.trtr.lead_pipe": "100 mB/秒，送稀硫酸；浓硫酸和硝酸会让它破掉。承 20 格水头，再高就爆",
+  "tooltip.trtr.cast_iron_pipe": "300 mB/秒，送水、浓硫酸、碱；稀酸会让它破掉。承 50 格水头",
   "tooltip.trtr.valve": "右键开关；关着时管路在这里断开",
   "tooltip.trtr.redstone_valve": "有红石信号才开",
   "tooltip.trtr.pump": "背面进、正面出，每秒 100 mB，能往高处送；要接轴，每 8 格扬程 200 W，红石带不动。背面贴着水源就抽水",
@@ -3295,5 +3295,6 @@
   "compat.trtr.cond.peroxide_bleach": "拿着它对装过氧化氢的容器点一下；一件用掉 %s mol",
   "compat.trtr.cond.grinder_wheel": "拿一份碳化硅（≥%s mol）对磨床点一下，换上砂轮，磨得快 %s 倍",
   "message.trtr.kiln_bricks_lit": "%s · 砖要等窑凉了再掏，热着掏会裂",
-  "message.trtr.bricks_still_hot": "窑还烫，砖见冷风会裂。等凉了再掏；非要现在掏就潜行"
+  "message.trtr.bricks_still_hot": "窑还烫，砖见冷风会裂。等凉了再掏；非要现在掏就潜行",
+  "message.trtr.pipe_burst": "%s爆了：它承 %s 格水头，这里有 %s 格"
 }
