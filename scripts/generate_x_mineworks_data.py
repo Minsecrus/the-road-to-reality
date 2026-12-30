@@ -368,12 +368,10 @@ shaped('incline_winder', ['SR', 'GP'], {'S': 'wooden_shaft', 'R': 'rope', 'G': '
 shaped('percussion_drill', ['LRL', 'LDL', 'L L'], {'L': '#minecraft:logs', 'R': 'rope', 'D': 'drill_steel'})
 shaped('brine_well', ['P', 'P', 'U'], {'P': 'cast_iron_pipe', 'U': 'pump'})
 shaped('frasch_well', ['PIP', 'PIP', 'PUP'], {'P': 'cast_iron_pipe', 'I': 'iron_pipe', 'U': 'pump'})
-# The mine locomotive is the vanilla furnace minecart: a small boiler on a cart, fired with coal, pushing the train.
-shaped('mine_locomotive', ['B', 'M'], {'B': 'iron_boiler', 'M': 'minecraft:minecart'}, output='minecraft:furnace_minecart')
 for recipe, ingredient in {
         'carbide_lamp': 'glazed_jar', 'air_compressor': 'bored_cylinder', 'air_receiver': 'iron_plate', 'pneumatic_drill': 'drill_steel',
         'screw_pump': 'barrel_stave', 'piston_pump': 'bored_cylinder', 'incline_winder': 'wooden_shaft',
-        'percussion_drill': 'drill_steel', 'brine_well': 'pump', 'frasch_well': 'pump', 'mine_locomotive': 'iron_boiler'}.items():
+        'percussion_drill': 'drill_steel', 'brine_well': 'pump', 'frasch_well': 'pump'}.items():
     unlock(recipe, ingredient)
 item_model('pneumatic_drill', parent='minecraft:item/handheld')
 

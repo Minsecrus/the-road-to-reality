@@ -1518,6 +1518,10 @@
     "trtr:iron_boiler[facing=east,fill=2,lit=true]",
     "trtr:iron_boiler[facing=east,fill=2,lit=false]"
   ],
+  "trtr:iron_girder": [
+    "trtr:iron_girder[axis=x]",
+    "trtr:iron_girder[axis=z]"
+  ],
   "trtr:iron_shaft": [
     "trtr:iron_shaft[axis=x,running=true]",
     "trtr:iron_shaft[axis=x,running=false]",
@@ -2552,6 +2556,20 @@
     "trtr:silver_ore[grade=medium]",
     "trtr:silver_ore[grade=rich]"
   ],
+  "trtr:silvered_mirror": [
+    "trtr:silvered_mirror[beam=0,facing=north]",
+    "trtr:silvered_mirror[beam=0,facing=east]",
+    "trtr:silvered_mirror[beam=0,facing=south]",
+    "trtr:silvered_mirror[beam=0,facing=west]",
+    "trtr:silvered_mirror[beam=0,facing=up]",
+    "trtr:silvered_mirror[beam=0,facing=down]",
+    "trtr:silvered_mirror[beam=1,facing=north]",
+    "trtr:silvered_mirror[beam=1,facing=east]",
+    "trtr:silvered_mirror[beam=1,facing=south]",
+    "trtr:silvered_mirror[beam=1,facing=west]",
+    "trtr:silvered_mirror[beam=1,facing=up]",
+    "trtr:silvered_mirror[beam=1,facing=down]"
+  ],
   "trtr:slag_bricks": [
     "trtr:slag_bricks"
   ],
@@ -2604,6 +2622,13 @@
     "trtr:spinning_wheel[facing=west]",
     "trtr:spinning_wheel[facing=east]"
   ],
+  "trtr:stainless_tank": [
+    "trtr:stainless_tank[fill=0,liquid=water]",
+    "trtr:stainless_tank[fill=2,liquid=water]",
+    "trtr:stainless_tank[fill=2,liquid=brine]",
+    "trtr:stainless_tank[fill=2,liquid=acid]",
+    "trtr:stainless_tank[fill=2,liquid=lye]"
+  ],
   "trtr:stamp_mill": [
     "trtr:stamp_mill[facing=north,running=true]",
     "trtr:stamp_mill[facing=north,running=false]",
@@ -2649,6 +2674,10 @@
     "trtr:steel_boiler[facing=east,fill=1,lit=false]",
     "trtr:steel_boiler[facing=east,fill=2,lit=true]",
     "trtr:steel_boiler[facing=east,fill=2,lit=false]"
+  ],
+  "trtr:steel_girder": [
+    "trtr:steel_girder[axis=x]",
+    "trtr:steel_girder[axis=z]"
   ],
   "trtr:steel_ladle": [
     "trtr:steel_ladle[facing=north,running=true]",

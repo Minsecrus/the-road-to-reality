@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:wicker_basket"
+    },
+    {
+      "item": "trtr:rope"
+    },
+    {
+      "item": "trtr:rope"
+    }
+  ],
+  "result": {
+    "id": "trtr:back_basket",
+    "count": 1
+  }
+}

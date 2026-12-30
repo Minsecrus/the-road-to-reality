@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RPP",
+    "PPP",
+    "WSW"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:rope"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "W": {
+      "item": "trtr:wheel_spoke"
+    },
+    "S": {
+      "item": "trtr:wooden_shaft"
+    }
+  },
+  "result": {
+    "id": "trtr:ox_cart",
+    "count": 1
+  }
+}

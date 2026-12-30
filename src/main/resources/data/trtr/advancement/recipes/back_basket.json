@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": "trtr:iron_boiler"
+            "items": "trtr:wicker_basket"
           }
         ]
       }
@@ -19,7 +19,7 @@
   ],
   "rewards": {
     "recipes": [
-      "trtr:mine_locomotive"
+      "trtr:back_basket"
     ]
   }
 }

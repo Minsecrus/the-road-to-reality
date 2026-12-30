@@ -222,6 +222,47 @@ final class NewRigs {
             rig.supply("minecraft:lever", 1);
         });
 
+        add(Hall.MINEWORKS, "haulage", 14, 7, rig -> {
+            // A line with a live activator rail at each end: the locomotive shuttles two loaded carts between them. In front, a cart and its cow.
+            for (int x = 1; x <= 12; x++) rig.set(x, 0, 2, "minecraft:rail[shape=east_west]");
+            for (int x : new int[] {0, 13}) {
+                rig.set(x, 0, 1, "minecraft:redstone_block");
+                rig.set(x, 0, 2, "minecraft:activator_rail[shape=east_west,powered=true]");
+            }
+            for (int x = 1; x <= 12; x++) rig.set(x, 0, 5, "stone_slab_road");
+            var level = rig.stage.level;
+            var engine = com.trtr.haulage.SteamLocomotive.onRail(level, rig.p(7, 0, 2), -90);
+            engine.boiler().addWater(4000, true);
+            for (int slot = 0; slot < com.trtr.haulage.SteamLocomotive.BUNKER; slot++) engine.bunker().insertItem(slot, new ItemStack(Items.COAL, 64), false);
+            engine.boiler().addFuel(3.3e6);
+            engine.boiler().ignite();
+            level.addFreshEntity(engine);
+            for (double x : new double[] {5.7, 4.2}) {
+                var cart = EntityType.CHEST_MINECART.create(level);
+                BlockPos at = rig.p(0, 0, 2);
+                cart.moveTo(at.getX() + x, at.getY() + 0.0625, at.getZ() + 0.5);
+                cart.setItem(0, new ItemStack(Items.IRON_ORE, 64));
+                level.addFreshEntity(cart);
+            }
+            engine.couple();
+            engine.setRegulator(1);
+            var oxCart = com.trtr.haulage.HaulageModule.OX_CART.get().create(level);
+            BlockPos road = rig.p(5, 1, 5);
+            oxCart.moveTo(road.getX() + 0.5, road.getY(), road.getZ() + 0.5, -90, 0);
+            level.addFreshEntity(oxCart);
+            var cow = EntityType.COW.create(level);
+            cow.moveTo(road.getX() + 2.7, road.getY(), road.getZ() + 0.5, -90, 0);
+            cow.setPersistenceRequired();
+            level.addFreshEntity(cow);
+            oxCart.hitch(cow);
+            rig.supply("back_basket", 1);
+            rig.supply("ox_cart", 1);
+            rig.supply("minecraft:lead", 2);
+            rig.supply("steam_locomotive", 1);
+            rig.supply("minecraft:chest_minecart", 2);
+            rig.supply("minecraft:coal", 64);
+        });
+
         // ---- rock breaking: steel supports
         add(Hall.ROCKBREAK, "steel_supports", 9, 5, rig -> {
             // A five-wide heading under a weak roof held by one steel beam on its legs.
