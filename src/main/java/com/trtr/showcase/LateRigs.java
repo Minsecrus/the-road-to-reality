@@ -316,14 +316,18 @@ final class LateRigs {
             rig.set(2, 1, 1, "shift_converter[facing=east]");
             rig.use(2, 1, 1, rig.stack("shift_catalyst"), UP);
             rig.set(3, 1, 1, "gas_scrubber[facing=east]");
-            // Make-up gas (three parts hydrogen, one nitrogen) waits in the holder, which stands on a redstone block and so
-            // lets it out into the main.
-            rig.set(4, 0, 1, "minecraft:redstone_block");
-            rig.set(4, 1, 1, "gas_holder");
-            if (rig.stage.level.getBlockEntity(rig.p(4, 1, 1)) instanceof com.trtr.fluid.GasHolderBlockEntity holder) {
-                holder.accept(com.trtr.chem.Mixture.of(293, TRTRSubstances.HYDROGEN, 30).plus(FluidSubstances.NITROGEN, 10));
-            }
+            // Make-up gas (three parts hydrogen, one nitrogen) waits in four holders beside the main, each standing on a
+            // redstone block and so letting its gas out: 160 mol, which the compressor packs to about 190 atm in the loop
+            // (the converter wants 150). Laid out as in the piped test of the loop.
+            rig.set(4, 1, 1, "gas_pipe");
             rig.set(5, 1, 1, "gas_pipe");
+            for (int[] d : new int[][] {{4, 0}, {5, 0}, {4, 2}, {5, 2}}) {
+                rig.set(d[0], 0, d[1], "minecraft:redstone_block");
+                rig.set(d[0], 1, d[1], "gas_holder");
+                if (rig.stage.level.getBlockEntity(rig.p(d[0], 1, d[1])) instanceof com.trtr.fluid.GasHolderBlockEntity holder) {
+                    holder.accept(com.trtr.chem.Mixture.of(293, TRTRSubstances.HYDROGEN, 30).plus(FluidSubstances.NITROGEN, 10));
+                }
+            }
             rig.set(6, 1, 1, "gas_compressor[facing=east]");
             rig.set(6, 0, 2, "gearbox");
             rig.set(6, 1, 2, "gearbox");
