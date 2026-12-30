@@ -51,7 +51,7 @@ public class PanItem extends Item {
         Emissions.foul(level, player.blockPosition(), com.trtr.process.PollutionRules.PLACER_TURBIDITY);
         ore.consume(1, player);
         if (panned.isEmpty()) {
-            player.displayClientMessage(Component.translatable("message.trtr.pan_nothing"), true);
+            player.displayClientMessage(Component.translatable("message.trtr.pan_barren"), true);
         } else {
             KnappingMenu.give(player, panned);
         }
