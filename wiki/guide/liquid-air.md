@@ -25,5 +25,3 @@ icon: trtr:air_liquefier
 - **氮**：合成氨的原料气，三份氢配一份氮。
 - **氧**：通进 <Item id="trtr:deacon_reactor" /> 的进气管，多出几个百分点的氯，气里不掺氮。
 - **氧**：通进 <Item id="trtr:tube_furnace" />，把氧化钡烧成过氧化钡。
-
-氧和氢不能进同一只储气柜，进了就炸。
