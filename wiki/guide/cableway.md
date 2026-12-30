@@ -12,7 +12,7 @@ icon: trtr:cableway_tower
 
 <Recipe id="trtr:wire_rope" />
 
-两座 <Item id="trtr:cableway_tower" />，每 16 格一卷 <Item id="trtr:wire_rope" />，两头各一只漏斗和箱子，再加一处动力。工字梁要用轧机轧，见“炼钢”。
+两座 <Item id="trtr:cableway_tower" />，每 16 格一卷 <Item id="trtr:wire_rope" />，两头各一只漏斗和箱子，再加一处动力。工字梁用轧机轧，见“蒸汽”。
 
 ## 架线
 
