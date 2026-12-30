@@ -462,6 +462,7 @@ CAVITIES = {
     'cylinder': ('xxxxxxxx', '.xx..xx.', '.xx..xx.', '.xx..xx.', '.xx..xx.', 'xxxxxxxx'),
     'frame': ('xxxxxxxx', 'xxxxxxxx', 'xx....xx', 'xx.xx.xx', 'xx....xx', 'xx....xx'),
     'anvil': ('xxxxxxxx', '.xxxxxx.', '...xxx..', '...xxx..', '..xxxxx.', '.xxxxxxx'),
+    'jaw_plate': ('xxxxxxxx', 'x.x.x.xx', 'x.x.x.xx', 'x.x.x.xx', 'x.x.x.xx', 'xxxxxxxx'),
 }
 
 

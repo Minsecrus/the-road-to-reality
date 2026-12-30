@@ -187,7 +187,9 @@ public final class SynthesisEvents {
         } else if (stack.is(SynthesisModule.PLATINUM_GAUZE.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.gauze_left",
                     String.format(Locale.ROOT, "%.2f", SynthesisModule.activity(stack) * 100)).withStyle(ChatFormatting.GRAY));
-        } else if (stack.is(SynthesisModule.ALLOY_STEEL_INGOT.get()) || stack.is(SynthesisModule.THERMITE_REGULUS.get())) {
+        } else if (stack.is(SynthesisModule.ALLOY_STEEL_INGOT.get()) || stack.is(SynthesisModule.THERMITE_REGULUS.get())
+                || stack.is(com.trtr.ironworks.IronworksModule.JAW_PLATE.get())
+                && !com.trtr.process.JawPlates.castIron(Compositions.of(stack))) {
             Mixture steel = Compositions.of(stack);
             if (steel.isEmpty()) {
                 return;

@@ -174,6 +174,9 @@ public final class IronworksModule {
     public static final DeferredItem<Item> MILL_ROLL = item("mill_roll");
     public static final DeferredItem<Item> ROUGH_CYLINDER = item("rough_cylinder");
     public static final DeferredItem<Item> MACHINE_FRAME = item("machine_frame");
+    /** 颚板：生铁在铸床上浇，钢在钢包里浇；寿命按成分算（process.JawPlates），记在 max_damage 组件上。 */
+    public static final DeferredItem<Item> JAW_PLATE = TRTRItems.ITEMS.registerItem("jaw_plate", Item::new,
+            new Item.Properties().durability(com.trtr.process.JawPlates.castIronLife()).setNoRepair());
     public static final DeferredBlock<DeviceBlock> SAND_BED = block("sand_bed",
             () -> new LookBlocks.SandBed(BlockBehaviour.Properties.of().mapColor(MapColor.SAND).strength(0.8F).sound(SoundType.SAND).noOcclusion()
                     .lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 9 : 0)));
@@ -357,6 +360,7 @@ public final class IronworksModule {
             case CYLINDER -> ROUGH_CYLINDER.get();
             case FRAME -> MACHINE_FRAME.get();
             case ANVIL -> ForgeModule.IRON_ANVIL_ITEM.get();
+            case JAW_PLATE -> JAW_PLATE.get();
         };
     }
 
@@ -368,6 +372,7 @@ public final class IronworksModule {
         if (stack.is(MILL_ROLL.get())) return Casting.ROLL;
         if (stack.is(ROUGH_CYLINDER.get())) return Casting.CYLINDER;
         if (stack.is(MACHINE_FRAME.get())) return Casting.FRAME;
+        if (stack.is(JAW_PLATE.get())) return Casting.JAW_PLATE;
         return null;
     }
 
@@ -380,6 +385,9 @@ public final class IronworksModule {
         ItemStack stack = new ItemStack(castingItem(casting), casting.count());
         if (castingOf(stack) != null) {
             stack.set(TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(each));
+        }
+        if (casting == Casting.JAW_PLATE) {
+            stack.set(net.minecraft.core.component.DataComponents.MAX_DAMAGE, com.trtr.process.JawPlates.life(each));
         }
         return stack;
     }
@@ -523,7 +531,12 @@ public final class IronworksModule {
         if (mold != null) {
             event.getToolTip().add(Component.translatable("casting.trtr." + mold.key()).withStyle(ChatFormatting.GRAY));
         }
-        if ((isPig(stack) || castingOf(stack) != null) && stack.has(TRTRComponents.COMPOSITION.get())) {
+        if (stack.is(JAW_PLATE.get())) {
+            event.getToolTip().add(Component.translatable("tooltip.trtr.jaw_plate_life",
+                    stack.getMaxDamage() - stack.getDamageValue(), stack.getMaxDamage()).withStyle(ChatFormatting.GRAY));
+        }
+        boolean steelPlate = stack.is(JAW_PLATE.get()) && !com.trtr.process.JawPlates.castIron(Compositions.of(stack));
+        if ((isPig(stack) || castingOf(stack) != null && !steelPlate) && stack.has(TRTRComponents.COMPOSITION.get())) {
             Mixture mixture = Compositions.of(stack);
             event.getToolTip().add(Component.translatable("tooltip.trtr.cast_iron." + CastIron.grade(mixture).name().toLowerCase(),
                     String.format(java.util.Locale.ROOT, "%.1f", IronProperties.carbonPercent(mixture)),

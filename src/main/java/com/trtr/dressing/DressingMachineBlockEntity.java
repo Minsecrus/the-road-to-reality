@@ -130,6 +130,8 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
     private double progress;
     private double cut = Dressing.DEFAULT_CUT;
     private int reagent;
+    /** 颚式破碎机上装着的颚板；空的时候用机器自带的光板，慢，但不磨损。 */
+    private ItemStack plate = ItemStack.EMPTY;
 
     public DressingMachineBlockEntity(BlockPos pos, BlockState state) {
         super(DressingModule.MACHINE_ENTITY.get(), pos, state);
@@ -141,6 +143,33 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
 
     public ItemStack input() {
         return input;
+    }
+
+    public ItemStack plate() {
+        return plate;
+    }
+
+    private static boolean isPlate(ItemStack stack) {
+        return stack.is(com.trtr.ironworks.IronworksModule.JAW_PLATE.get());
+    }
+
+    /** 装一副颚板，返回换下来的（可能为空）；这台机器不用颚板返回 null。 */
+    public ItemStack fitPlate(ItemStack stack) {
+        if (kind() != Kind.JAW_CRUSHER || !isPlate(stack)) return null;
+        ItemStack old = plate;
+        plate = stack.split(1);
+        setChanged();
+        return old;
+    }
+
+    /** 碎一块，颚板磨掉一分；磨完就没了，退回自带的光板。 */
+    private void wearPlate() {
+        if (plate.isEmpty()) return;
+        plate.setDamageValue(plate.getDamageValue() + 1);
+        if (plate.getDamageValue() >= plate.getMaxDamage()) {
+            plate = ItemStack.EMPTY;
+            level.playSound(null, worldPosition, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 0.8F, 0.6F);
+        }
     }
 
     /** 主产物：碎好的料或精矿。 */
@@ -296,12 +325,13 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         if (ratio <= 0 || !canWork()) {
             return;
         }
-        double[] step = MechanicalPower.advance(progress, ratio, kind().seconds());
+        double[] step = MechanicalPower.advance(progress, plate.isEmpty() ? ratio : ratio * com.trtr.process.JawPlates.SPEED, kind().seconds());
         progress = step[0];
         for (int i = 0; i < (int) step[1] && canWork(); i++) {
             Products products = process(input);
             if (kind() == Kind.BALL_MILL) grindingMedia.consume(this, false);
             if (kind() == Kind.FLOTATION_CELL) reagent--;
+            wearPlate();
             drawWater();
             input.shrink(1);
             primary = merge(primary, products.primary());
@@ -334,11 +364,17 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
 
     @Override
     public boolean wants(ItemStack held) {
-        return isReagent(held) || isBalls(held) || process(held) != null;
+        return isReagent(held) || isBalls(held) || kind() == Kind.JAW_CRUSHER && isPlate(held) || process(held) != null;
     }
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
+        ItemStack worn = fitPlate(held);
+        if (worn != null) {
+            if (!worn.isEmpty()) KnappingMenu.give(player, worn);
+            player.displayClientMessage(status(), true);
+            return;
+        }
         if (isBalls(held)) {
             if (addBalls()) held.shrink(1);
             player.displayClientMessage(Component.translatable("message.trtr.grinding_balls", balls), true);
@@ -363,7 +399,16 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         }
     }
 
-    /** 空手：潜行调摇床的分界；否则先取成品，没有成品取回原料，都没有就看状态。 */
+    /** 颚式破碎机的状态里带上颚板还能碎多少块。 */
+    @Override
+    public Component status() {
+        if (kind() != Kind.JAW_CRUSHER) return super.status();
+        Component jaws = plate.isEmpty() ? Component.translatable("message.trtr.jaw_plate.none")
+                : Component.translatable("message.trtr.jaw_plate.left", plate.getMaxDamage() - plate.getDamageValue());
+        return Component.empty().append(super.status()).append(" ").append(jaws);
+    }
+
+    /** 空手：潜行调摇床的分界，潜行卸下颚板；否则先取成品，没有成品取回原料，都没有就看状态。 */
     @Override
     public void useEmpty(Player player) {
         if (kind() == Kind.SHAKING_TABLE && player.isShiftKeyDown()) {
@@ -374,6 +419,12 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
             setCut(CUTS[index]);
             player.displayClientMessage(Component.translatable("message.trtr.shaking_table_cut",
                     String.format(Locale.ROOT, "%.1f", cut)), true);
+            return;
+        }
+        if (player.isShiftKeyDown() && !plate.isEmpty()) {
+            KnappingMenu.give(player, plate);
+            plate = ItemStack.EMPTY;
+            setChanged();
             return;
         }
         if (!primary.isEmpty() || !secondary.isEmpty()) {
@@ -403,6 +454,8 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         drop(input);
         drop(primary);
         drop(secondary);
+        drop(plate);
+        plate = ItemStack.EMPTY;
         input = ItemStack.EMPTY;
         primary = ItemStack.EMPTY;
         secondary = ItemStack.EMPTY;
@@ -468,6 +521,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         tag.putDouble("cut", cut);
         tag.putInt("reagent", reagent);
         tag.putInt("balls", balls);
+        if (!plate.isEmpty()) tag.put("plate", plate.save(registries));
     }
 
     @Override
@@ -480,6 +534,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         cut = tag.contains("cut") ? Dressing.clampCut(tag.getDouble("cut")) : Dressing.DEFAULT_CUT;
         reagent = tag.getInt("reagent");
         balls = tag.getInt("balls");
+        plate = read(tag, "plate", registries);
     }
 
     static ItemStack read(CompoundTag tag, String key, HolderLookup.Provider registries) {

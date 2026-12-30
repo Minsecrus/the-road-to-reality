@@ -3284,5 +3284,11 @@
   "showcase.trtr.rig.barium_chain": "钡链：重晶石到过氧化氢",
   "showcase.trtr.rig.barium_chain.hint": "五步各自在转：电弧炉把重晶石和焦炭还原成硫化钡（断电后落进箱子）；陶缸里硫化钡加纯碱，碳酸钡在下面的池子沉底进箱子，液体用泵打回去；砖窑膛烧焦炭、水力风箱鼓风，一炉碳酸钡烧成氧化钡，空手取出；管式炉通液态空气来的氧成过氧化钡，空手取出；右边陶缸里过氧化钡进稀硫酸得过氧化氢",
   "showcase.trtr.rig.vanadium_line": "钒渣到触媒",
-  "showcase.trtr.rig.vanadium_line.hint": "石磨把转炉倒出的钒渣磨成粉；粉配纯碱（手工）入窑焙烧，熟料掉进浸出槽，液体进加了硫酸铵的陶缸，沉淀在下一只池子沉底，泵把液体送回；沉淀入窑烧成五氧化二钒进箱子。五氧化二钒加钾碱和硅藻土合成钒触媒"
+  "showcase.trtr.rig.vanadium_line.hint": "石磨把转炉倒出的钒渣磨成粉；粉配纯碱（手工）入窑焙烧，熟料掉进浸出槽，液体进加了硫酸铵的陶缸，沉淀在下一只池子沉底，泵把液体送回；沉淀入窑烧成五氧化二钒进箱子。五氧化二钒加钾碱和硅藻土合成钒触媒",
+  "item.trtr.jaw_plate": "颚板",
+  "casting.trtr.jaw_plate": "颚板",
+  "tooltip.trtr.jaw_plate": "装在颚式破碎机上，碎得快一倍。用钢包浇，钢里掺锰到 13% 就越砸越硬，最耐磨；铸床上浇的生铁板容易崩",
+  "tooltip.trtr.jaw_plate_life": "还能碎 %s / %s 块",
+  "message.trtr.jaw_plate.none": "自带的光板",
+  "message.trtr.jaw_plate.left": "颚板还能碎 %s 块"
 }
