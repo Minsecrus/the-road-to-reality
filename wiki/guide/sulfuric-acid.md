@@ -21,7 +21,7 @@ icon: trtr:lead_chamber
 
 1. 一口 <Item id="trtr:stoneware_vat" /> 架在篝火上，倒一桶水，把硝土一块块右键投进去，泡二十秒左右。
 2. 投一份 <Item id="trtr:potash" />（或一包钾碱晶体），水里的硝酸钙就换成硝酸钾，白色的垩沉下去。
-3. 用木桶从缸里舀出清液，倒进篝火上的 <Item id="trtr:evaporating_pan" />，煮干。
+3. 用木桶从缸里舀出清液，倒进篝火上的 <Item id="trtr:evaporating_pan" />，煮干。舀在桶里的热液会凉，凉透了晶体就析在桶里，趁热倒。
 4. 空手右键蒸发锅刮出 <Item id="trtr:crystals" />，放进工作台单独一格，整理成硝石。成分太杂整理不出来。
 
 <Recipe id="trtr:evaporating_pan" />

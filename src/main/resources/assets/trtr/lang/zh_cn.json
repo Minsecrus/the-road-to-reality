@@ -3297,5 +3297,7 @@
   "message.trtr.kiln_bricks_lit": "%s · 砖要等窑凉了再掏，热着掏会裂",
   "message.trtr.bricks_still_hot": "窑还烫，砖见冷风会裂。等凉了再掏；非要现在掏就潜行",
   "message.trtr.pipe_burst": "%s爆了：它承 %s 格水头，这里有 %s 格",
-  "message.trtr.wet_chlorine": "湿的氯气把%s蚀穿了"
+  "message.trtr.wet_chlorine": "湿的氯气把%s蚀穿了",
+  "tooltip.trtr.fluid_hot": "还烫着，正在凉",
+  "tooltip.trtr.fluid_warm": "温的"
 }

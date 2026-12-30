@@ -68,6 +68,21 @@ public final class FluidItems {
         }
     }
 
+    /**
+     * 手里的热溶液凉 seconds 秒，快慢与放在地上的容器相同。凉过了饱和点，析出来的晶体浮在液里，倒出来时一起走。
+     * 返回是否改动了物品。
+     */
+    public static boolean cool(ItemStack stack, int seconds) {
+        FluidContent held = stack.get(FluidModule.FLUID.get());
+        if (held == null || held.temperatureK() <= com.trtr.chem.Heat.AMBIENT_K + 1) return false;
+        double temperature = held.temperatureK();
+        for (int i = 0; i < seconds; i++) temperature = com.trtr.chem.Heat.step(temperature, com.trtr.chem.Heat.AMBIENT_K);
+        if (temperature < com.trtr.chem.Heat.AMBIENT_K + 2) temperature = com.trtr.chem.Heat.AMBIENT_K;
+        com.trtr.process.Solutions.Separation crop = com.trtr.process.Solutions.chill(held.toSolution(), temperature);
+        setContent(stack, crop.solution().withSuspended(crop.solution().suspended().plusAll(crop.solids())));
+        return true;
+    }
+
     /** 一件晶体物品：成分就是这批固体，名字取其中最多的那种物质。 */
     public static ItemStack crystals(Mixture solids) {
         ItemStack stack = new ItemStack(FluidModule.CRYSTALS.get());

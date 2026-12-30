@@ -102,6 +102,8 @@ icon: trtr:overshot_wheel
 
 两台都可以空手右键看扬程或井深和要多少功率。
 
+**管子承得住多高的水**看材料：<Item id="trtr:ceramic_pipe" /> 10 格，<Item id="trtr:lead_pipe" /> 20 格，<Item id="trtr:cast_iron_pipe" /> 50 格。往高处送水，或者从高处的水箱引下来，最低那一段受的水头最大，超过就爆开，水洒一地。高差大的地方下半截换铸铁管。
+
 ## 看网络、排查
 
 空手右键轴、齿轮箱或任何一台机器，屏幕下方显示整个网络：

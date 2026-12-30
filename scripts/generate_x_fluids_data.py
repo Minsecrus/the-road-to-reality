@@ -514,6 +514,8 @@ t = {
  'message.trtr.gas_sulfur_dioxide': ('呛人的硫磺味，咳个不停', 'A choking smell of burning sulfur'),
  'message.trtr.gas_chlorine': ('黄绿色的气体刺得睁不开眼', 'A yellow-green gas stings your eyes and throat'),
  'tooltip.trtr.fluid': ('%s/%s mB', '%s/%s mB'),
+ 'tooltip.trtr.fluid_hot': ('还烫着，正在凉', 'Still hot, and cooling'),
+ 'tooltip.trtr.fluid_warm': ('温的', 'Lukewarm'),
 }
 # One usage line each (shown by integration.UsageTooltips). Materials and limits: process.MaterialCompatibility,
 # fluid.VesselKind, VesselBlockEntity, FluidTransport, PumpBlockEntity, GasHolderBlockEntity, FlueBlockEntity, SensorBlock.

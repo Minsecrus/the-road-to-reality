@@ -3297,5 +3297,7 @@
   "message.trtr.kiln_bricks_lit": "%s · let the kiln cool before taking bricks out: hot ones crack",
   "message.trtr.bricks_still_hot": "The kiln is still hot and cold air cracks bricks. Let it cool, or sneak to take them anyway",
   "message.trtr.pipe_burst": "%s burst: it holds %s blocks of head, and there were %s",
-  "message.trtr.wet_chlorine": "Damp chlorine has eaten through the %s"
+  "message.trtr.wet_chlorine": "Damp chlorine has eaten through the %s",
+  "tooltip.trtr.fluid_hot": "Still hot, and cooling",
+  "tooltip.trtr.fluid_warm": "Lukewarm"
 }
