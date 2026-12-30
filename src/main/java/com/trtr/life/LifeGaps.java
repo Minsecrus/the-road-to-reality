@@ -611,11 +611,9 @@ public final class LifeGaps {
             () -> new LifeItems.GearItem(new Item.Properties().durability(300), EquipmentSlot.HEAD, Gear.FILTER_MASK));
     public static final DeferredItem<LifeItems.GearItem> WAXED_APRON = I.register("waxed_apron",
             () -> new LifeItems.GearItem(new Item.Properties().durability(80), EquipmentSlot.LEGS, Gear.WAXED_APRON));
-    /** 护目镜：戴在头上，进标签 trtr:protective/goggles（看炉火；现在还没有会晃眼的炉火）。 */
+    /** 护目镜：戴在头上，进标签 trtr:protective/goggles。挡炉火和电弧的强光、碎石屑和碱液（见 {@link EyeHazards}）。 */
     public static final DeferredItem<LifeItems.GearItem> GOGGLES = I.register("goggles",
-            () -> new LifeItems.GearItem(new Item.Properties().durability(120), EquipmentSlot.HEAD, Gear.HAT) {
-                @Override public Gear gear() { return null; }
-            });
+            () -> new LifeItems.GearItem(new Item.Properties().durability(120), EquipmentSlot.HEAD, Gear.GOGGLES));
 
     public static final DeferredItem<BlockItem> THRESHING_FLOOR_ITEM = I.registerSimpleBlockItem(THRESHING_FLOOR);
     public static final DeferredItem<BlockItem> FISH_WEIR_ITEM = I.registerSimpleBlockItem(FISH_WEIR);

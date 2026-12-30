@@ -935,10 +935,14 @@ GAP_TOOLTIPS = {
     'iron_sickle': ('收一株，周围两圈成熟的一起收', 'Reaping one plant reaps the ripe ones two blocks around'),
     'filter_mask': ('戴在头上。挡酸性气体和氯，滤罐会用完；对一氧化碳无效', 'Worn on the head. Stops acid gases and chlorine until the canister is spent; useless against carbon monoxide'),
     'waxed_apron': ('穿在腿甲位。挡酸液溅出', 'Worn in the leggings slot. Stops acid splashes'),
-    'goggles': ('戴在头上，看炉火用', 'Worn on the head, for looking into the fire'),
+    'goggles': ('戴在头上。看白热的炉火、电弧不晃瞎眼；打石头、加碱液时挡住溅起来的东西',
+                'Worn on the head. Look into white-hot fires and arcs without being dazzled; keeps chips and lye out of your eyes'),
 }
 for name, values in GAP_TOOLTIPS.items():
     t['tooltip.trtr.' + name] = values
+t['message.trtr.eye_glare'] = ('炉火刺得睁不开眼：戴护目镜再看', 'The glare blinds you: wear goggles to look into it')
+t['message.trtr.eye_chip'] = ('石屑迸进了眼里', 'A chip of stone flies into your eye')
+t['message.trtr.eye_lye'] = ('碱液溅进了眼里', 'Lye splashes into your eyes')
 t['message.trtr.asbestos_dust'] = ('石棉的粉尘呛进了肺里：下回戴上口罩', 'Asbestos dust in your lungs: wear a mask next time')
 assert set(GAP_TOOLTIPS) == {
     'rice', 'cotton_seeds', 'millet', 'rapeseed', 'sesame', 'sugar_beet', 'threshed_grain', 'flail', 'threshing_floor',

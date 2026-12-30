@@ -2849,7 +2849,7 @@
   "tooltip.trtr.iron_sickle": "Reaping one plant reaps the ripe ones two blocks around",
   "tooltip.trtr.filter_mask": "Worn on the head. Stops acid gases and chlorine until the canister is spent; useless against carbon monoxide",
   "tooltip.trtr.waxed_apron": "Worn in the leggings slot. Stops acid splashes",
-  "tooltip.trtr.goggles": "Worn on the head, for looking into the fire",
+  "tooltip.trtr.goggles": "Worn on the head. Look into white-hot fires and arcs without being dazzled; keeps chips and lye out of your eyes",
   "message.trtr.asbestos_dust": "Asbestos dust in your lungs: wear a mask next time",
   "block.trtr.dim_torch": "Dim Torch",
   "block.trtr.dim_wall_torch": "Dim Torch",
@@ -2965,5 +2965,8 @@
   "compat.trtr.cond.vanadium_precipitate": "Ladle the clear liquor of the clinker into a stoneware vat and add ammonium salt; filter the cloudy liquor or let it stand in a settling tank, then scrape out the precipitate",
   "compat.trtr.cond.vanadium_catalyst": "Fire the precipitate past %s K to vanadium pentoxide; every %s mol makes one",
   "block.trtr.diatomite": "Diatomite",
-  "compat.trtr.cond.vanadium_leach": "Fired in a kiln; steeped, the clinker gives its vanadium to the water and leaves iron red"
+  "compat.trtr.cond.vanadium_leach": "Fired in a kiln; steeped, the clinker gives its vanadium to the water and leaves iron red",
+  "message.trtr.eye_glare": "The glare blinds you: wear goggles to look into it",
+  "message.trtr.eye_chip": "A chip of stone flies into your eye",
+  "message.trtr.eye_lye": "Lye splashes into your eyes"
 }

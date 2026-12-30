@@ -34,6 +34,7 @@ public final class Protection {
             if (stack.is(com.trtr.compat.api.ProtectiveSlots.APRON)) worn.add(Gear.APRON);
             if (stack.is(com.trtr.compat.api.ProtectiveSlots.GLOVES)) worn.add(Gear.GLOVES);
             if (stack.is(com.trtr.compat.api.ProtectiveSlots.MASK)) worn.add(Gear.MASK);
+            if (stack.is(com.trtr.compat.api.ProtectiveSlots.GOGGLES)) worn.add(Gear.GOGGLES);
             if (worn.contains(Gear.FILTER_MASK)) worn.add(Gear.MASK); // 滤罐面具也挡粉尘
         }
         return worn;

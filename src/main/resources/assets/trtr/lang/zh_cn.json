@@ -2849,7 +2849,7 @@
   "tooltip.trtr.iron_sickle": "收一株，周围两圈成熟的一起收",
   "tooltip.trtr.filter_mask": "戴在头上。挡酸性气体和氯，滤罐会用完；对一氧化碳无效",
   "tooltip.trtr.waxed_apron": "穿在腿甲位。挡酸液溅出",
-  "tooltip.trtr.goggles": "戴在头上，看炉火用",
+  "tooltip.trtr.goggles": "戴在头上。看白热的炉火、电弧不晃瞎眼；打石头、加碱液时挡住溅起来的东西",
   "message.trtr.asbestos_dust": "石棉的粉尘呛进了肺里：下回戴上口罩",
   "block.trtr.dim_torch": "昏暗的火把",
   "block.trtr.dim_wall_torch": "昏暗的火把",
@@ -2965,5 +2965,8 @@
   "compat.trtr.cond.vanadium_precipitate": "熟料的清液舀进陶缸加铵盐，浑液过滤布架或倒进沉降槽，刮出沉淀",
   "compat.trtr.cond.vanadium_catalyst": "沉淀入窑 ≥%s K 烧成五氧化二钒，每 %s mol 出一份",
   "block.trtr.diatomite": "硅藻土",
-  "compat.trtr.cond.vanadium_leach": "在窑里烧；熟料水浸，钒进水，铁红沉底"
+  "compat.trtr.cond.vanadium_leach": "在窑里烧；熟料水浸，钒进水，铁红沉底",
+  "message.trtr.eye_glare": "炉火刺得睁不开眼：戴护目镜再看",
+  "message.trtr.eye_chip": "石屑迸进了眼里",
+  "message.trtr.eye_lye": "碱液溅进了眼里"
 }
