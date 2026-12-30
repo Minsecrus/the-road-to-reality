@@ -235,7 +235,7 @@
   "gamerule.trtrTorchBurnout": "火把会燃尽",
   "gamerule.trtrTorchBurnout.description": "关闭时火把永久燃烧（原版行为）。",
   "gamerule.trtrVanillaStructures": "原版结构内容",
-  "gamerule.trtrVanillaStructures.description": "开启后恢复原版战利品、怪物掉落与生成、矿井铁轨（破坏进程，仅供整合包）。村庄等结构另需停用数据包 mod/trtr:datapacks/wild_world。",
+  "gamerule.trtrVanillaStructures.description": "开启后恢复原版怪物掉落与生成、矿井铁轨（破坏进程，仅供整合包）。村庄等结构另需停用数据包 mod/trtr:datapacks/wild_world。",
   "gamerule.trtrCivTeamScope": "文明等级按队伍",
   "gamerule.trtrCivTeamScope.description": "开启后各队伍分别记文明等级；世界内容仍按全服最高。",
   "item.trtr.millstone_wheel": "磨石",

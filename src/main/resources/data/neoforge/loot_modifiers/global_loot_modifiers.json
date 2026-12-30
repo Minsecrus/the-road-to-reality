@@ -4,6 +4,16 @@
     "trtr:raw_hides",
     "trtr:relics",
     "trtr:banned_loot",
-    "trtr:zombie_crops"
+    "trtr:zombie_crops",
+    "trtr:chest_mineshaft",
+    "trtr:chest_desert",
+    "trtr:chest_jungle",
+    "trtr:chest_igloo",
+    "trtr:chest_stronghold",
+    "trtr:chest_library",
+    "trtr:chest_nether",
+    "trtr:chest_ancient_city",
+    "trtr:chest_trial_chambers",
+    "trtr:chest_end_city"
   ]
 }

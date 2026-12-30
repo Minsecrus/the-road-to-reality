@@ -235,7 +235,7 @@
   "gamerule.trtrTorchBurnout": "Torches burn out",
   "gamerule.trtrTorchBurnout.description": "When off, torches burn forever as in vanilla.",
   "gamerule.trtrVanillaStructures": "Vanilla structure contents",
-  "gamerule.trtrVanillaStructures.description": "Restores vanilla loot, mob drops and spawns, mineshaft rails (breaks progression). Villages also need the data pack mod/trtr:datapacks/wild_world disabled.",
+  "gamerule.trtrVanillaStructures.description": "Restores vanilla mob drops and spawns, mineshaft rails (breaks progression). Villages also need the data pack mod/trtr:datapacks/wild_world disabled.",
   "gamerule.trtrCivTeamScope": "Civilisation level per team",
   "gamerule.trtrCivTeamScope.description": "Teams keep separate levels; world content follows the highest.",
   "item.trtr.millstone_wheel": "Millstone Wheel",
