@@ -106,7 +106,8 @@ public final class GameProcesses {
     private static final Logger LOGGER = LoggerFactory.getLogger("trtr/compat");
     /** 找转变温度时扫描的范围（K）。上限高于任何一种窑能到的温度。 */
     private static final double SCAN_FROM_K = 400;
-    private static final double SCAN_TO_K = 1600;
+    /** 木炭鼓风时炉温的上限（FurnaceFuel.CHARCOAL）：瓷器 1650 K、镁砖 1700 K 都在里面。 */
+    private static final double SCAN_TO_K = 1750;
 
     private interface Section {
         List<ProcessEntry> build();
@@ -247,7 +248,8 @@ public final class GameProcesses {
             entries.add(kilnEntry(input, atFirst, first, entries.size()));
             // 更高的窑温下结果不同（先分解、后焙烧）：再列一条。
             ItemStack hottest = KilnRecipes.result(input, SCAN_TO_K);
-            if (hottest != null && !ItemStack.matches(hottest, atFirst)) {
+            // 测温锥越烧越弯，还是那只锥：不算另一个结果。
+            if (hottest != null && !ItemStack.matches(hottest, atFirst) && !hottest.is(input.getItem())) {
                 double second = Thresholds.lowest(t -> {
                     ItemStack result = KilnRecipes.result(input, t);
                     return result != null && ItemStack.matches(result, hottest);
