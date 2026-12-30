@@ -278,6 +278,7 @@ T.update({
     'casting.trtr.jaw_plate': ('颚板', 'Jaw plate'),
     'rolling.trtr.plate': ('板', 'plate'), 'rolling.trtr.angle': ('角钢', 'angle'), 'rolling.trtr.pipe': ('管', 'pipe'),
     'rolling.trtr.beam': ('工字梁', 'I-beam'), 'rolling.trtr.rail': ('钢轨', 'rail'),
+    'rolling.trtr.girder': ('大梁', 'girder'),
     'tooltip.trtr.cast_iron.grey': ('灰口铁：C %s%%，Si %s%%，可切削', 'Grey iron: C %s%%, Si %s%%, machinable'),
     'tooltip.trtr.cast_iron.white': ('白口铁：C %s%%，Si %s%%，硬脆，上不了机床', 'White iron: C %s%%, Si %s%%, hard and brittle, cannot be machined'),
     'tooltip.trtr.coal_tar_pitch': ('副产焦炉的焦油在桶底沉下来，空手刮出；压阳极、电极的黏结剂', 'Tar from the by-product oven settles in the barrel; scrape it out. Binder for anodes and electrodes'),

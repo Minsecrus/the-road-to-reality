@@ -1681,7 +1681,29 @@
       "min_level": 5
     },
     {
-      "id": "steel_rail_67",
+      "id": "iron_girder_67",
+      "output": "trtr:iron_girder",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 3
+      },
+      "hours": 0.3,
+      "fuel": {},
+      "min_level": 5
+    },
+    {
+      "id": "steel_girder_68",
+      "output": "trtr:steel_girder",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 3
+      },
+      "hours": 0.5,
+      "fuel": {},
+      "min_level": 6
+    },
+    {
+      "id": "steel_rail_69",
       "output": "trtr:steel_rail",
       "count": 1,
       "inputs": {
@@ -1692,7 +1714,7 @@
       "min_level": 5
     },
     {
-      "id": "overhead_wire_68",
+      "id": "overhead_wire_70",
       "output": "trtr:overhead_wire",
       "count": 4,
       "inputs": {
@@ -1703,7 +1725,7 @@
       "min_level": 8
     },
     {
-      "id": "busbar_69",
+      "id": "busbar_71",
       "output": "trtr:busbar",
       "count": 1,
       "inputs": {
@@ -1714,7 +1736,7 @@
       "min_level": 8
     },
     {
-      "id": "refractory_bricks_70",
+      "id": "refractory_bricks_72",
       "output": "trtr:refractory_bricks",
       "count": 1,
       "inputs": {
@@ -1725,7 +1747,7 @@
       "min_level": 1
     },
     {
-      "id": "mortared_bricks_71",
+      "id": "mortared_bricks_73",
       "output": "trtr:mortared_bricks",
       "count": 1,
       "inputs": {
@@ -1737,7 +1759,7 @@
       "min_level": 4
     },
     {
-      "id": "mortared_refractory_bricks_72",
+      "id": "mortared_refractory_bricks_74",
       "output": "trtr:mortared_refractory_bricks",
       "count": 1,
       "inputs": {
@@ -1749,7 +1771,7 @@
       "min_level": 4
     },
     {
-      "id": "cement_clinker_73",
+      "id": "cement_clinker_75",
       "output": "trtr:cement_clinker",
       "count": 1,
       "inputs": {
@@ -1762,7 +1784,7 @@
       "min_level": 5
     },
     {
-      "id": "ground_clinker_74",
+      "id": "ground_clinker_76",
       "output": "trtr:ground_clinker",
       "count": 1,
       "inputs": {
@@ -1773,7 +1795,7 @@
       "min_level": 5
     },
     {
-      "id": "slag_bricks_75",
+      "id": "slag_bricks_77",
       "output": "trtr:slag_bricks",
       "count": 1,
       "inputs": {
@@ -1784,7 +1806,7 @@
       "min_level": 5
     },
     {
-      "id": "slag_paving_76",
+      "id": "slag_paving_78",
       "output": "trtr:slag_paving",
       "count": 1,
       "inputs": {
@@ -1795,7 +1817,7 @@
       "min_level": 5
     },
     {
-      "id": "assay_reagent_77",
+      "id": "assay_reagent_79",
       "output": "trtr:assay_reagent",
       "count": 4,
       "inputs": {

@@ -3292,5 +3292,10 @@
   "message.trtr.jaw_plate.none": "Plain jaws",
   "message.trtr.jaw_plate.left": "Jaw plate good for %s chunks",
   "block.trtr.stainless_tank": "Stainless Steel Tank",
-  "tooltip.trtr.stainless_tank": "16000 mB for nitric acid, lye, ammonia and water; hydrochloric and hydrofluoric acid and wet chlorine still eat through, sulfuric acid wears it slowly"
+  "tooltip.trtr.stainless_tank": "16000 mB for nitric acid, lye, ammonia and water; hydrochloric and hydrofluoric acid and wet chlorine still eat through, sulfuric acid wears it slowly",
+  "block.trtr.iron_girder": "Wrought Iron Girder",
+  "block.trtr.steel_girder": "Steel Girder",
+  "tooltip.trtr.iron_girder": "A beam of up to 8 blocks with legs or rock at both ends",
+  "tooltip.trtr.steel_girder": "A beam of up to 10 blocks with legs or rock at both ends",
+  "rolling.trtr.girder": "girder"
 }

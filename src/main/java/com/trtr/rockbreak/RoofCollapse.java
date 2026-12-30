@@ -83,21 +83,29 @@ public final class RoofCollapse {
         return state.hasProperty(TimberSetBlock.AXIS) ? state.getValue(TimberSetBlock.AXIS) : Direction.Axis.X;
     }
 
-    /** 钢支架的横梁：最长 5 格，两头要有腿（实心方块、支柱）或顶着岩壁。 */
+    /** 这一格钢梁最长能跨几格：钢支架 5，大梁按材质 8 或 10；别的模组加进标签的按钢支架算。 */
+    private static int steelSpan(ServerLevel level, BlockPos pos) {
+        return level.getBlockState(pos).getBlock() instanceof SteelSupportBlock beam ? beam.span() : RoofStability.STEEL_SUPPORT_SPAN;
+    }
+
+    /** 钢支架、大梁的横梁：不超过它的跨度（混着接按最短的算），两头要有腿（实心方块、支柱）或顶着岩壁。 */
     static boolean steelBears(ServerLevel level, BlockPos pos, Direction.Axis axis) {
         Direction forward = Direction.get(Direction.AxisDirection.POSITIVE, axis);
         BlockPos first = pos;
         BlockPos last = pos;
         int length = 1;
-        while (isSteel(level, first.relative(forward.getOpposite()), axis)) {
+        int span = steelSpan(level, pos);
+        while (length <= span && isSteel(level, first.relative(forward.getOpposite()), axis)) {
             first = first.relative(forward.getOpposite());
-            if (++length > RoofStability.STEEL_SUPPORT_SPAN) return false;
+            span = Math.min(span, steelSpan(level, first));
+            length++;
         }
-        while (isSteel(level, last.relative(forward), axis)) {
+        while (length <= span && isSteel(level, last.relative(forward), axis)) {
             last = last.relative(forward);
-            if (++length > RoofStability.STEEL_SUPPORT_SPAN) return false;
+            span = Math.min(span, steelSpan(level, last));
+            length++;
         }
-        return endBears(level, first, forward.getOpposite()) && endBears(level, last, forward);
+        return length <= span && endBears(level, first, forward.getOpposite()) && endBears(level, last, forward);
     }
 
     private static boolean isArch(ServerLevel level, BlockPos pos) {

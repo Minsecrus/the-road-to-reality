@@ -256,6 +256,7 @@ BY_HAND = {
     'silica_brick': '{raw_silica_brick}入窑烧', 'dolomite_brick': '{raw_dolomite_brick}入窑烧', 'spiegeleisen': '高炉用含锰的矿，生铁含锰到 8% 就是它',
     'blast_furnace_slag': '高炉、转炉和平炉出的渣', 'sand_mold': '拿样件和{molding_sand}合成', 'cast_iron_pot': '生铁浇进锅的砂型',
     'fire_grate': '生铁浇进炉篦的砂型', 'gear_blank': '生铁浇进齿轮的砂型', 'mill_roll': '生铁浇进轧辊的砂型', 'rough_cylinder': '生铁浇进气缸的砂型',
+    'iron_girder': '{rolling_mill}换到大梁的孔型，喂三根烧热的熟铁条', 'steel_girder': '{rolling_mill}换到大梁的孔型，喂三根烧热的无渣钢条',
     'jaw_plate': '合金钢水化在{steel_ladle}里，拿颚板的砂型去浇；生铁也能在铸床上浇', 'machine_frame': '生铁浇进机架的砂型', 'washed_coal': '烟煤过一遍{ore_jig}', 'coal_refuse': '{ore_jig}洗煤时沉下来',
     'crude_lead_screw': '{treadle_lathe}车铁条', 'lead_screw': '{screw_lathe}装上{crude_lead_screw}车铁条', 'precision_lead_screw': '{screw_lathe}装上{lead_screw}车铁条',
     'steel_shaft': '{screw_lathe}装上{precision_lead_screw}车铁条', 'cut_gear': '{planer}刨{gear_blank}', 'machined_frame': '{planer}刨{machine_frame}',
@@ -385,7 +386,7 @@ MACHINE = re.compile(r'(furnace|kiln|hearth|oven|mill|engine|boiler|turbine|dyna
                      r'chamber$|compressor|scrubber|digester|producer|ladle|burner|press$|loom|lathe|planer|grinder|winch|windlass|winder|fan$|conveyor|feeder|liquefier|roaster|'
                      r'well$|pump|anvil|bench$|rack$|retort|pit$|bed$|pen$|heap$|tuyere|tap_hole|bell_jar|charging|mortar$|quern|sensor|plug$|stock_rod|insulator|electromagnet|lead_pan|cupel)')
 VESSEL = re.compile(r'(bucket|jar|vat$|barrel|tank|crock|pipe|valve|trough|flue|chimney|gas_holder|receiver|waterskin|gourd_|flask|bottle|still|pond|evaporating|box$|basket|pot$|channel|wheelbarrow|chute|weir)')
-BUILD = re.compile(r'(bricks|concrete|ashlar|tabby|stone_slab|_slab$|stairs|wall$|whitewashed|mortared|formwork|prop|timber|support|arch|rubble|squared_stone|tile|planks|beam$|threshing|bedroll|grass_bed|column)')
+BUILD = re.compile(r'(bricks|concrete|ashlar|tabby|stone_slab|_slab$|stairs|wall$|whitewashed|mortared|formwork|prop|timber|support|girder|arch|rubble|squared_stone|tile|planks|beam$|threshing|bedroll|grass_bed|column)')
 
 
 def group_of(item: str, info: dict, ores: set) -> str:

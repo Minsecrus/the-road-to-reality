@@ -46,6 +46,9 @@ public final class RoofStability {
     public static final int MASONRY_ARCH_SPAN = 5;
     /** 铁、钢支架：跨 5 格（019 支护表）。 */
     public static final int STEEL_SUPPORT_SPAN = 5;
+    /** 轧机轧的大梁（017 结构材料）：熟铁 8 格，钢 10 格；再宽就要钢筋混凝土（12 格）。 */
+    public static final int IRON_GIRDER_SPAN = 8;
+    public static final int STEEL_GIRDER_SPAN = 10;
 
     // —— 木支护腐朽（019：潮湿巷道里每 20 个游戏日有 5% 概率失效，涂煤焦油后不腐） ——
     public static final double ROT_CHANCE = 0.05;

@@ -83,6 +83,7 @@ icon: trtr:timber_set
 - <Item id="trtr:timber_set" />：横梁架在两根木支柱或两边岩壁上，最长 3 格，撑住梁上方和巷道前后各一格。
 - <Item id="trtr:masonry_arch" />：方石砌的拱，最长 5 格，两头要搭在实心方块上。
 - <Item id="trtr:steel_support" />：工字梁做的钢支架，最长 5 格。
+- <Item id="trtr:iron_girder" />、<Item id="trtr:steel_girder" />：轧机轧的大梁，熟铁的最长 8 格，钢的最长 10 格。
 
 木支护在潮湿的地方（见不到天，又低于海平面或者三格内有水）会朽，每 20 个游戏日约有 5% 的机会烂掉，它撑着的顶板随即重新判定。拿煤沥青右键支护涂一遍，就不再朽。挖空的地方也能用 <Item id="trtr:waste_rock" /> 回填，回填的地方撑住顶板，也不再渗水。
 

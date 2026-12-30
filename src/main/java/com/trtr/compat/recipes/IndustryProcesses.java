@@ -91,11 +91,14 @@ public final class IndustryProcesses {
                 case PIPE -> "trtr:cast_iron_pipe";
                 case BEAM -> "trtr:i_beam";
                 case RAIL -> "trtr:steel_rail";
+                case GIRDER -> "trtr:iron_girder";
             };
             entries.add(ProcessEntry.of(ProcessCategory.ROLLING, product.name().toLowerCase(java.util.Locale.ROOT))
                     .in(BAR, product.bars()).out(out, product.count())
                     .cond(product.needsCleanSteel() ? "rolling_clean" : "rolling_hot").temperature(1100).build());
         }
+        entries.add(ProcessEntry.of(ProcessCategory.ROLLING, "steel_girder").in(BAR, Rolling.Product.GIRDER.bars()).out("trtr:steel_girder", 1)
+                .cond("rolling_clean").temperature(1100).build());
     }
 
     private static void machineTools(List<ProcessEntry> entries) {

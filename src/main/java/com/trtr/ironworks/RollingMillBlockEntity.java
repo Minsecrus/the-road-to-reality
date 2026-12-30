@@ -9,6 +9,7 @@ import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.MechanicalPower;
 import com.trtr.process.Rolling;
 import com.trtr.process.Rolling.Product;
+import com.trtr.rockbreak.RockBreakModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -37,13 +38,16 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         super(IronworksModule.ROLLING_MILL_ENTITY.get(), pos, state);
     }
 
-    public static Item itemOf(Product product) {
+    /** 用这种坯料轧这样产品，得到哪件物品。大梁按材质分两种，其余只看孔型。 */
+    public static Item itemOf(Product product, ItemStack bar) {
         return switch (product) {
             case PLATE -> ForgeModule.IRON_PLATE.get();
             case PIPE -> ForgeModule.IRON_PIPE.get();
             case ANGLE -> IronworksModule.ANGLE_IRON.get();
             case BEAM -> IronworksModule.I_BEAM.get();
             case RAIL -> IronworksModule.STEEL_RAIL.get();
+            case GIRDER -> Rolling.steelGirder(Workpieces.carbon(bar).mean(), Workpieces.slag(bar))
+                    ? RockBreakModule.STEEL_GIRDER_ITEM.get() : RockBreakModule.IRON_GIRDER_ITEM.get();
         };
     }
 
@@ -77,7 +81,7 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
 
     private boolean canWork() {
         return level != null && refusal() == Rolling.Refusal.NONE
-                && (output.isEmpty() || output.is(itemOf(product)) && output.getCount() + product.count() <= output.getMaxStackSize());
+                && (output.isEmpty() || output.is(itemOf(product, input)) && output.getCount() + product.count() <= output.getMaxStackSize());
     }
 
     @Override
@@ -95,7 +99,10 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
             // the product carries the metal of all the bars that went into it
             ItemStack piece = bars.copyWithCount(1);
             Workpieces.setComposition(piece, Compositions.of(bars).scaled(product.bars()));
-            ItemStack rolled = Workpieces.convert(piece, itemOf(product), product.count());
+            // a girder is a block: once laid it is just iron or steel, so it carries no composition
+            Item made = itemOf(product, bars);
+            ItemStack rolled = product == Product.GIRDER ? new ItemStack(made, product.count())
+                    : Workpieces.convert(piece, made, product.count());
             if (output.isEmpty()) output = rolled; else output.grow(rolled.getCount());
             if (level instanceof ServerLevel server) {
                 Milestones.awardNear(server, worldPosition, 16, "steam/rolling");
@@ -109,7 +116,7 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
 
     /** 喂料；返回收下的根数。 */
     public int insert(ItemStack stack) {
-        if (!Workpieces.isBar(stack) || !output.isEmpty() && !output.is(itemOf(product))) return 0;
+        if (!Workpieces.isBar(stack) || !output.isEmpty() && !output.is(itemOf(product, stack))) return 0;
         if (!input.isEmpty() && !ItemStack.isSameItemSameComponents(input, stack)) return 0;
         int moved = Math.min(stack.getCount(), 64 - input.getCount());
         if (moved <= 0) return 0;
