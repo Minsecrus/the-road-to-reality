@@ -166,8 +166,12 @@ final class MidRigs {
             rig.vessel(6, 0, 1, "crystallising_pond", Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 5));
             rig.campfire(8, 0, 1);
             rig.vessel(8, 1, 1, "evaporating_pan", Solution.of(1000, FluidSubstances.SODIUM_CHLORIDE, 4));
-            // No fire under the lead pan: boiled past 78 % the acid eats the lead (that is the chemical works' own lesson).
+            // No fire under the lead pan and a roof over it: fire or sun concentrates the acid, and past 78 % it eats the lead
+            // (that is the chemical works' own lesson; the first version of this exhibit was eaten through in ten minutes).
             rig.set(9, 0, 1, "minecraft:stone_bricks");
+            rig.posts(10, 1, 3);
+            rig.set(10, 3, 1, "minecraft:spruce_planks");
+            rig.set(9, 3, 1, "minecraft:spruce_planks");
             rig.vessel(9, 1, 1, "lead_evaporating_pan", Solution.of(1000, FluidSubstances.SULFURIC_ACID, 3));
             rig.chain(3, 3, "wood_ash", "potash", "salt", "crystals", "unfired_glazed_jar", "glazed_jar");
             rig.supply("minecraft:water_bucket", 1);

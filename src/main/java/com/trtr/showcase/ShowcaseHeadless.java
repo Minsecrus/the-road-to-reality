@@ -73,7 +73,7 @@ public final class ShowcaseHeadless {
             com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, com.trtr.civ.Milestone.ELECTROLYSIS.level());
         }
         LOGGER.info("TRTR showcase: {} the exhibition at {}", fresh ? "building" : "updating", origin.toShortString());
-        Showcase.start(level, origin, fresh || REBUILD ? Showcase.Mode.BUILD : Showcase.Mode.UPDATE, null, SOAK_MINUTES > 0, report -> {
+        Showcase.start(level, origin, fresh || REBUILD ? Showcase.Mode.BUILD : Showcase.Mode.UPDATE, null, true, report -> {
             built = report;
             builtAt = level.getGameTime();
             soakUntil = level.getGameTime() + SOAK_MINUTES * 1200L;
