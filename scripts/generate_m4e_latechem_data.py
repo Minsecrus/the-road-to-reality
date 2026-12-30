@@ -1,6 +1,6 @@
 """Late-chemistry gap fillers (com.trtr.latechem): docs/014 M4e, docs/016."""
 from model_kit.fire import Model, Solid, facing_states, masonry
-from trtr_gen import block_item_model, drops_self, lang, shaped, tag, unlock, write
+from trtr_gen import block_item_model, drops_self, item_model, lang, shaped, shapeless, tag, unlock, write
 
 
 # ---- Deacon reactor: an iron retort tube bedded in firebrick; hydrogen chloride and air over cupric chloride.
@@ -122,6 +122,27 @@ lang({
     'message.trtr.hydrogen_explosion': ('屋里的氢气炸了', 'The hydrogen in the room has exploded'),
     'message.trtr.gas_nitrogen_dioxide': ('棕色的烟，呛了一下', 'Brown fumes; a moment of choking'),
     'message.trtr.lung_oedema': ('胸口发紧，喘不上气——是几个小时前吸进去的棕烟', 'Tight chest, short of breath - the brown fumes of hours ago'),
+})
+
+# ---- Hazards (com.trtr.latechem.HazardEvents)
+
+# A jar of plant oil, the only place where sodium is safe from the rain.
+shapeless('oil_jar', ['jar', 'plant_oil'])
+unlock('oil_jar', 'plant_oil')
+item_model('oil_jar')
+
+lang({
+    'item.trtr.oil_jar': ('油罐', 'Oil Jar'),
+    'tooltip.trtr.oil_jar': ('装钠用。拿在手里右键收进身上的钠，潜行右键取出；油里的钠不怕水',
+                             'For sodium. Use to pack the sodium you carry, sneak-use to take it out; under oil it is safe from water'),
+    'message.trtr.oil_jar_packed': ('收进了 %s 件钠', 'Packed %s pieces of sodium'),
+    'message.trtr.oil_jar_nothing': ('身上没有散放的钠，或者罐子满了', 'No loose sodium on you, or the jar is full'),
+    'message.trtr.sodium_fizzing': ('身上的钠嘶嘶冒泡：离开水，或者收进油罐', 'The sodium you carry is fizzing: get dry, or pack it in an oil jar'),
+    'message.trtr.hydrogen_halo': ('火苗外罩着一层淡蓝：屋里有氢气', 'A pale blue halo on the flame: there is hydrogen in here'),
+    'message.trtr.hydrogen_halo_lamp': ('安全灯里满是淡蓝的火：氢气已到爆炸浓度，别点明火', 'The safety lamp fills with pale blue fire: explosive hydrogen, no open flame here'),
+    'message.trtr.hydrogen_held_flame': ('火苗窜起蓝焰，屋里是爆鸣气：收起火，快出去', 'The flame shoots up blue, the air is explosive: put it away and get out'),
+    'message.trtr.gas_acid_mist': ('白色的酸雾，刺眼灼喉：离开塔边', 'White acid mist, it burns eyes and throat: get away from the tower'),
+    'message.trtr.sodium_flares': ('身上的钠着了', 'The sodium you carry has caught fire'),
 })
 
 lang({'message.trtr.bleached': ('漂白了 %s 件', 'Bleached %s')})

@@ -78,6 +78,9 @@ public final class BronzeModule {
 | 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
 | 皮风箱能吹的设备 | 方块实体实现 `forge.BlastTarget`（`boolean blast()`）；通用炉窑模型的炉子（`FurnaceBlockEntity`）已经实现（集成时统一） |
 | 沉淀里某种物质够整份时刮出一件有名字的物品（煤焦油 → 煤沥青） | `VesselBlockEntity.registerSolidForm(物质, 物品, 每件 mol)`（集成时新增） |
+| 整份沉淀是一种有名字的混合物时按件取出（赤泥） | `VesselBlockEntity.registerMixedForm(判断, 物品, 每件 mol, 标准成分)`（危险线追加） |
+| 倒进水里的汞；从含汞的水里来的吃喝 | `Pollution.addMercury(level, pos, mol)`；`MercuryTaint.fromWater(物品, level, pos)`，烤煮配方用 `trtr:tainted_cooking`、`trtr:tainted_mixing` 把汞带给成品（危险线追加） |
+| 任何活物的防护（居民也算） | `Protection.reduces(LivingEntity, Hazard)`（危险线追加） |
 | 别的模块的钢锭进锻炉时换成条料 | `Workpieces.registerStockSource(规则)`、`Workpieces.barOf(成分)`（集成时新增） |
 | 筛子淘河砂淘出什么 | `BronzeInteractions.setPlacerSampler`；现由 `integration.CrossModuleLinks.panPlacer` 接到地质的 `Prospecting.panSample`（集成时新增） |
 | 陶窑、石灰窑、柴堆反应表里加反应 | `KilnRules.registerReaction` + `BronzeSmelting.registerKilnReaction`、`LimeRules.registerKilnReaction`、`CharcoalHeap.registerReaction`（集成时新增；脚本用） |

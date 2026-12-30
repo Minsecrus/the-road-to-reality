@@ -545,4 +545,79 @@ public class EnvironmentGameTests {
         reset(helper);
         helper.succeed();
     }
+
+    /** 汞流进水里：那里的鱼和水带着汞，烤熟、澄清都去不掉，吃下去累积汞负荷；中和池里的硫磺把水里的汞沉下来。 */
+    @GameTest(template = "empty", batch = "env_mercury")
+    public static void mercuryInTheWaterReachesTheEaterUntilSulfurTakesItOut(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        reset(helper);
+        FakePlayer player = player(helper);
+        BlockPos pond = p(helper, 1, 1, 1);
+        BlockPos at = helper.absolutePos(pond);
+        double fishBefore = Pollution.fishFactor(level, at);
+        Pollution.addMercury(level, at, 4);
+        helper.assertTrue(Pollution.fishFactor(level, at) < fishBefore, "Fewer fish");
+        ItemStack cod = com.trtr.environment.MercuryTaint.fromWater(new ItemStack(net.minecraft.world.item.Items.COD), level, at);
+        var input = new net.minecraft.world.item.crafting.SingleRecipeInput(cod);
+        var recipe = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CAMPFIRE_COOKING, input, level);
+        ItemStack cooked = recipe.orElseThrow().value().assemble(input, level.registryAccess());
+        ItemStack foul = com.trtr.environment.MercuryTaint.fromWater(new ItemStack(com.trtr.life.Provisions.FOUL_WATER_BOTTLE.get()), level, at);
+        ItemStack clear = IntegrationGameTests.crafted(helper, net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(foul,
+                new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "alum"))))), "clarified water");
+        for (ItemStack taken : java.util.List.of(cooked, clear)) {
+            helper.assertTrue(taken.has(com.trtr.environment.MercuryTaint.MERCURY.get()), "The mercury is still in " + taken);
+            double load = com.trtr.leadsilver.Toxicity.load(player, com.trtr.process.ChronicLoad.Kind.MERCURY);
+            com.trtr.environment.MercuryTaint.onConsumed(new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(player, taken, 0, taken));
+            helper.assertTrue(com.trtr.leadsilver.Toxicity.load(player, com.trtr.process.ChronicLoad.Kind.MERCURY) > load, "and ends in the eater");
+        }
+        helper.setBlock(pond, EnvironmentModule.NEUTRALIZATION_POND.get());
+        PondBlockEntity basin = helper.getBlockEntity(pond);
+        helper.assertTrue(basin.addSulfur(), "Sulfur goes into the pond");
+        double before = Pollution.at(level, at).mercury();
+        for (int second = 0; second < 100; second++) basin.stepSecond();
+        near(helper, before - Pollution.at(level, at).mercury(), com.trtr.leadsilver.LeadSilverModule.SULFUR_MOL - basin.sulfur(), 1e-6, "Mole for mole");
+        helper.assertTrue(basin.sulfur() < com.trtr.leadsilver.LeadSilverModule.SULFUR_MOL, "and it is at work");
+        reset(helper);
+        helper.succeed();
+    }
+
+    /** 赤泥：坝挡着不动；坝太薄先渗后垮，泥一层不少地淌出来，盖掉田。 */
+    @GameTest(template = "empty", batch = "env_red_mud", timeoutTicks = 600)
+    public static void redMudSeepsThenBreaksItsDamAndDrownsTheField(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var mud = EnvironmentModule.RED_MUD.get();
+        for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 5, 8)) {
+            boolean rim = pos.getX() == 0 || pos.getX() == 8 || pos.getZ() == 0 || pos.getZ() == 8 || pos.getY() == 1;
+            helper.setBlock(pos, rim ? Blocks.OBSIDIAN : Blocks.AIR);
+        }
+        // A pond two wide and three deep in the corner, behind a wall of earth one block thick.
+        for (int y = 2; y <= 4; y++) {
+            for (int x = 1; x <= 3; x++) {
+                for (int z = 1; z <= 3; z++) {
+                    helper.setBlock(new BlockPos(x, y, z), x == 3 || z == 3 ? Blocks.DIRT.defaultBlockState()
+                            : mud.defaultBlockState().setValue(com.trtr.environment.RedMudBlock.LAYERS, 4));
+                }
+            }
+        }
+        BlockPos field = new BlockPos(5, 1, 2);
+        helper.setBlock(field, Blocks.FARMLAND);
+        helper.setBlock(field.above(), Blocks.WHEAT);
+        BlockPos bottom = helper.absolutePos(new BlockPos(2, 2, 1));
+        helper.runAtTickTime(40, () -> {
+            helper.assertTrue(helper.getBlockState(new BlockPos(1, 4, 1)).is(mud) && helper.getBlockState(field.above()).is(Blocks.WHEAT), "The dam holds");
+            helper.assertTrue(com.trtr.environment.RedMudBlock.inspect(level, bottom) > 0, "but earth one block thick seeps under three blocks of mud");
+            for (int look = 0; look < 4 && com.trtr.environment.RedMudBlock.inspect(level, bottom) > 0; look++) { }
+            helper.assertTrue(helper.getBlockState(new BlockPos(3, 2, 1)).isAir(), "Left alone, it breaks");
+        });
+        helper.runAtTickTime(500, () -> {
+            int layers = 0;
+            for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 8, 8, 8)) {
+                BlockState state = helper.getBlockState(pos);
+                if (state.is(mud)) layers += state.getValue(com.trtr.environment.RedMudBlock.LAYERS);
+            }
+            helper.assertTrue(layers == 48, "Every layer is still there: " + layers);
+            helper.assertTrue(helper.getBlockState(field.above()).is(mud) && helper.getBlockState(field).is(Blocks.DIRT), "The field is under the mud");
+            helper.succeed();
+        });
+    }
 }

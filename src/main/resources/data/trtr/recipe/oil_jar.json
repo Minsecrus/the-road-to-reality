@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:jar"
+    },
+    {
+      "item": "trtr:plant_oil"
+    }
+  ],
+  "result": {
+    "id": "trtr:oil_jar",
+    "count": 1
+  }
+}

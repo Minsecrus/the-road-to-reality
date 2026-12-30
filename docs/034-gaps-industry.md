@@ -42,7 +42,7 @@
 | 电池、电堆的进料口（规格的产线预期连续运转） | ●✅ | `BatteryBlockEntity` 实现 `ItemPort.Device`（投锌）+`LiquidPort`（进液），`DevicePorts` 登记 |
 | 发电机、电动机绕组成分（坩埚铜 34%，电解铜 85%） | ✅ | `MachineLosses`、`WoundMachineRecipe` |
 | 汞柱真空泵、碳丝灯（没抽气的通电即断） | ✅ | `VacuumPumpBlockEntity`、`LampBlock` |
-| 汞污染水体、硒 | ❌ | 014 状态列明未做（Se 不在元素表） |
+| 硒 | ❌ | 014 状态列明未做（Se 不在元素表） |
 
 ## docs/014 M4d 合成与轻金属（synthesis）
 
@@ -55,7 +55,7 @@
 | 管式炉、氨氧化炉的固体料口 | ●✅ | 两者实现 `ItemPort.Device`（投料舟料、换铂网），`DevicePorts` 登记 |
 | 氨冷器制冷功耗 | ✅ | `AmmoniaCondenserBlockEntity`，`SynthesisGameTests.compressorAndConverterMakeAmmonia` |
 | 铝热焊轨（直道快一倍） | ✅ | `WeldedRailBlock`，展区 `welded_rails` |
-| 湿法钨酸、镍/锰/铬/硅铁冶炼、钼、赤泥溃坝 | ❌ | 014 状态列明未做（铁合金冶炼电弧炉已通：`ElectricGameTests` 铬铁；其余保持未做） |
+| 湿法钨酸、镍/锰/铬/硅铁冶炼、钼 | ❌ | 014 状态列明未做 |
 
 ## docs/014 M4e 后期化学补缺（latechem）
 
@@ -66,7 +66,7 @@
 | 过氧化氢（缺过氧化钡来路） | ●✅ | 钡链五步（016 的 `barite_reduction`…`barium_peroxide_acid`），接线在 `LateChemModule.init`（电弧炉、窑、管式炉、容器水溶液表） |
 | 液态空气分馏（纯氧、纯氮） | ●✅ | `process.AirSeparation` + `AirLiquefierBlockEntity`（15 kW，氧正面、氮背面沿气路走）。氩不做：元素表没有 Ar |
 | 浮选回收贵金属 | ●✅ | `Dressing.flotation`：游离态 Ag/Au/Pt 按硫化物保留率（92%）进精矿 |
-| 钠在背包里遇水、手持火把引爆氢、居民吸 NO₂、酸雾伤塔边的人 | ❌ | 维持未做：前两条要逐刻扫背包/手持（开销与误伤面大），后两条分别缺居民剂量账与塔口判定；列为后续 |
+| 钠在背包里遇水、手持火把引爆氢、居民吸 NO₂、酸雾伤塔边的人 | ✅ | 后来补上（014「后来补上的危险」）：湿着才翻背包，每秒一次；居民和玩家同一笔迟发的账 |
 
 ## docs/018 机器、动力与物流
 

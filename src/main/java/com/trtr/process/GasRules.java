@@ -72,7 +72,12 @@ public final class GasRules {
         /** 咳嗽，轻微伤害。 */
         SULFUR_DIOXIDE("sulfur_dioxide", 0.004, 0.02, 1.0F),
         /** 腐蚀、窒息。 */
-        CHLORINE("chlorine", 0.001, 0.004, 2.0F);
+        CHLORINE("chlorine", 0.001, 0.004, 2.0F),
+        /** 酸雾：没收下的三氧化硫遇潮气成硫酸雾，从吸收塔顶冒出来；先刺眼呛人，再灼伤。粉尘口罩挡一部分。 */
+        ACID_MIST("sulfur_trioxide", 0.0005, 0.002, 1.0F);
+
+        /** 在够灼人的酸雾里待满这么多秒才开始掉血：先看见、先呛着，来得及走开。 */
+        public static final int MIST_GRACE_SECONDS = 4;
 
         private final String substanceId;
         private final double notice;

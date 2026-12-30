@@ -61,6 +61,8 @@ public final class EnvironmentEvents {
 
     private static final DustParticleOptions WITHERED = new DustParticleOptions(new Vector3f(0.78F, 0.66F, 0.22F), 1.0F);
     private static final DustParticleOptions ACID_WATER = new DustParticleOptions(new Vector3f(0.85F, 0.45F, 0.12F), 1.2F);
+    /** 水面上银亮的汞珠。 */
+    private static final DustParticleOptions QUICKSILVER = new DustParticleOptions(new Vector3f(0.86F, 0.89F, 0.93F), 0.7F);
     private static final DustParticleOptions ALGAE = new DustParticleOptions(new Vector3f(0.30F, 0.62F, 0.18F), 1.2F);
 
     @SubscribeEvent
@@ -105,7 +107,8 @@ public final class EnvironmentEvents {
         int foliage = PollutionRules.foliageStage(load);
         int tint = PollutionRules.waterTint(load);
         boolean stained = PollutionRules.dustSeverity(load) > 0;
-        if (foliage == 0 && tint == 0 && !stained) {
+        boolean mercury = PollutionRules.mercuryLevel(load) > 0;
+        if (foliage == 0 && tint == 0 && !stained && !mercury) {
             return;
         }
         RandomSource random = level.random;
@@ -118,7 +121,9 @@ public final class EnvironmentEvents {
             }
             int y = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z);
             BlockState top = level.getBlockState(cursor.set(x, y - 1, z));
-            if (tint != 0 && top.getFluidState().is(FluidTags.WATER)) {
+            if (mercury && i % 2 == 0 && top.getFluidState().is(FluidTags.WATER)) {
+                level.sendParticles(player, QUICKSILVER, false, x + 0.5, y + 0.05, z + 0.5, 4, 0.3, 0.02, 0.3, 0);
+            } else if (tint != 0 && top.getFluidState().is(FluidTags.WATER)) {
                 level.sendParticles(player, tint == 1 ? ACID_WATER : ALGAE, false, x + 0.5, y + 0.05, z + 0.5, 3, 0.3, 0.02, 0.3, 0);
             } else if (foliage > 0 && (top.is(BlockTags.LEAVES) || top.is(BlockTags.DIRT) || top.is(BlockTags.CROPS))) {
                 level.sendParticles(player, WITHERED, false, x + 0.5, y + 0.1, z + 0.5, foliage, 0.3, 0.1, 0.3, 0);
@@ -154,6 +159,9 @@ public final class EnvironmentEvents {
     public static void onLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START) {
             return;
+        }
+        if (!event.getLevel().isClientSide() && RedMudBlock.holdsBack(event.getLevel(), event.getPos())) {
+            event.getEntity().displayClientMessage(Component.translatable("message.trtr.red_mud_behind"), true);
         }
         ItemStack held = event.getItemStack();
         if (FluidItems.capacity(held) <= 0) {
@@ -218,7 +226,7 @@ public final class EnvironmentEvents {
     }
 
     private static final java.util.Set<String> HINTS = java.util.Set.of("neutralization_pond", "tailings_pond",
-            "sulfide_waste", "ground_slag", "iron_red_pigment");
+            "sulfide_waste", "ground_slag", "iron_red_pigment", "red_mud");
 
     @SubscribeEvent
     public static void onTooltip(net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) {

@@ -166,9 +166,8 @@ public final class Pollution {
         for (int i = 0; i < shares.length; i++) {
             double share = shares[i];
             if (share > 0) {
-                change(level, source.x + wind.dx * i, source.z + wind.dz * i, load -> new Load(load.acidGas() + acid * share,
-                        load.dust() + dust * share, load.wastewater(), load.solidWaste(), load.lead() + lead * share,
-                        load.arsenic() + arsenic * share, load.nutrients()));
+                change(level, source.x + wind.dx * i, source.z + wind.dz * i, load -> load.plusAirborne(acid * share, dust * share,
+                        lead * share, arsenic * share));
             }
         }
     }
@@ -196,24 +195,49 @@ public final class Pollution {
     public static double spill(ServerLevel level, BlockPos pos, Solution solution) {
         double units = wasteUnits(solution);
         addWastewater(level, pos, units);
+        addMercury(level, pos, mercuryIn(solution.solutes()) + mercuryIn(solution.suspended()));
         return units;
+    }
+
+    /** 一份东西里的汞原子数，mol。硫化汞（朱砂）不溶，不算。 */
+    private static double mercuryIn(Mixture mixture) {
+        double total = 0;
+        for (Map.Entry<Substance, Double> entry : mixture.asMap().entrySet()) {
+            if (!entry.getKey().id().equals("cinnabar")) total += entry.getKey().formula().atoms().getOrDefault(Element.HG, 0) * entry.getValue();
+        }
+        return total;
+    }
+
+    /** 汞进了水（汞槽的流失、倒掉的含汞废液）：顺水走，沉在底泥里很久不散，进鱼、进人（{@link MercuryTaint}）。 */
+    public static void addMercury(ServerLevel level, BlockPos pos, double mol) {
+        if (enabled(level) && mol > 0) {
+            downstream(level, pos, mol, Load::plusMercury);
+        }
+    }
+
+    /** 从 pos 所在区块的水里沉下最多 mol 的汞。返回实际沉下的量。 */
+    public static double removeMercury(ServerLevel level, BlockPos pos, double mol) {
+        ChunkPos chunk = new ChunkPos(pos);
+        double removed = Math.max(0, Math.min(mol, stored(level, chunk).mercury()));
+        if (removed > 0) change(level, chunk.x, chunk.z, load -> load.plusMercury(-removed));
+        return removed;
     }
 
     /** 加废水：留在本区块，有下游（邻区块地势更低）时分一部分给下游两个区块。 */
     public static void addWastewater(ServerLevel level, BlockPos pos, double units) {
         if (enabled(level) && units > 0) {
-            downstream(level, pos, units, false);
+            downstream(level, pos, units, Load::plusWastewater);
         }
     }
 
     /** 加肥分（化肥溢出）：同废水一样顺水走，多了就是藻华。 */
     public static void addNutrients(ServerLevel level, BlockPos pos, double amount) {
         if (enabled(level) && amount > 0) {
-            downstream(level, pos, amount, true);
+            downstream(level, pos, amount, Load::plusNutrients);
         }
     }
 
-    private static void downstream(ServerLevel level, BlockPos pos, double amount, boolean nutrients) {
+    private static void downstream(ServerLevel level, BlockPos pos, double amount, java.util.function.BiFunction<Load, Double, Load> add) {
         ChunkPos source = new ChunkPos(pos);
         Direction flow = downhill(level, source);
         double[] shares = PollutionRules.waterShares(flow != null);
@@ -221,11 +245,7 @@ public final class Pollution {
             double part = amount * shares[i];
             int x = source.x + (flow == null ? 0 : flow.getStepX() * i);
             int z = source.z + (flow == null ? 0 : flow.getStepZ() * i);
-            boolean landed = change(level, x, z, load -> nutrients
-                    ? new Load(load.acidGas(), load.dust(), load.wastewater(), load.solidWaste(), load.lead(), load.arsenic(),
-                            load.nutrients() + part)
-                    : new Load(load.acidGas(), load.dust(), load.wastewater() + part, load.solidWaste(), load.lead(),
-                            load.arsenic(), load.nutrients()));
+            boolean landed = change(level, x, z, load -> add.apply(load, part));
             if (!landed) {
                 break;
             }
@@ -259,8 +279,7 @@ public final class Pollution {
         double present = stored(level, chunk).wastewater();
         double removed = Math.max(0, Math.min(units, present));
         if (removed > 0) {
-            change(level, chunk.x, chunk.z, load -> new Load(load.acidGas(), load.dust(), load.wastewater() - removed,
-                    load.solidWaste(), load.lead(), load.arsenic(), load.nutrients()));
+            change(level, chunk.x, chunk.z, load -> load.plusWastewater(-removed));
         }
         return removed;
     }
@@ -331,8 +350,7 @@ public final class Pollution {
         int wet = acidRock ? wetAcidRock(level, chunk) : 0;
         int solid = counts[0] + counts[1];
         if (solid != (int) Math.round(stored(level, pos).solidWaste())) {
-            change(level, pos.x, pos.z, load -> new Load(load.acidGas(), load.dust(), load.wastewater(), solid, load.lead(),
-                    load.arsenic(), load.nutrients()));
+            change(level, pos.x, pos.z, load -> load.withSolidWaste(solid));
         }
         if (wet > 0) {
             addWastewater(level, pos.getMiddleBlockPosition(level.getSeaLevel()), PollutionRules.drainage(wet, seconds));

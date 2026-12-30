@@ -363,6 +363,8 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
                 caustic += step.causticMol();
                 dischargeCaustic();
                 mercury = Math.max(0, mercury - step.mercuryLost());
+                // It leaves with the caustic and the wash water, and ends in the stream.
+                if (level instanceof ServerLevel server) com.trtr.environment.Pollution.addMercury(server, worldPosition, step.mercuryLost());
                 vent(cathodeOutlet(), step.cathodeGas());
                 vent(anodeOutlet(), chlorine);
                 return true;

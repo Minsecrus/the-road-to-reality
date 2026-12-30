@@ -276,7 +276,7 @@ public final class IndustryProcesses {
                 .cond("haber", Arg.num(com.trtr.chem.SynthesisReactions.HABER_MIN_ATM), Arg.num(AmmoniaLoop.COMPRESSOR_WATTS / 1000))
                 .cond("haber_gas").reaction("haber").build());
         entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "bayer")
-                .in("trtr:bauxite", 1).in("trtr:caustic_soda", 1).out(crystals(SynthesisSubstances.GIBBSITE, 10))
+                .in("trtr:bauxite", 1).in("trtr:caustic_soda", 1).out(crystals(SynthesisSubstances.GIBBSITE, 10)).out("trtr:red_mud", 1)
                 .cond("bayer").reaction("bayer_digestion").build());
         entries.add(ProcessEntry.of(ProcessCategory.SYNTHESIS, "alumina")
                 .in(crystals(SynthesisSubstances.GIBBSITE, 10)).out(crystals(ElectricSubstances.ALUMINA, 5))

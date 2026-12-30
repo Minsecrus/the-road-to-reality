@@ -1,7 +1,12 @@
 package com.trtr.latechem;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 
 import com.trtr.TRTR;
 import com.trtr.chem.ElectricSubstances;
@@ -17,23 +22,29 @@ import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.life.Protection;
 import com.trtr.mineworks.MineAtmosphere;
+import com.trtr.mineworks.MineLighting;
+import com.trtr.mineworks.MineWorksModule;
+import com.trtr.process.GasRules;
 import com.trtr.process.LateHazards;
 import com.trtr.process.LateHazards.Lungs;
 import com.trtr.process.ProtectionRules;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -46,7 +57,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * 危险物的后果接进世界（docs/016 危险物；规则在 process.LateHazards）：
- * 氢气在密闭空间里积到 4%～75% 遇明火爆炸；钠掉进水里、淋了雨、投进盛水的容器就炸；
+ * 氢气在密闭空间里积到 4%～75% 遇明火（屋里的或人手里的）爆炸；钠掉进水里、淋了雨、投进盛水的容器就炸，带在身上弄湿了会着；
  * 二氧化氮吸进去记剂量，六个游戏小时后发作。都受游戏规则 trtrGasHazards 控制。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
@@ -54,6 +65,9 @@ public final class HazardEvents {
     private static final String NO2_LATENT = "trtr_no2_latent";
     private static final String NO2_DUE = "trtr_no2_due";
     private static final String NO2_ACTIVE = "trtr_no2_active";
+    /** 举着明火站在爆鸣气里的人各站了几秒；不存档。 */
+    private static final Map<UUID, Integer> HELD_FLAMES = new HashMap<>();
+    private static final String SODIUM_WET = "trtr_sodium_wet";
 
     private static boolean enabled(ServerLevel level) {
         return level.getGameRules().getBoolean(FluidModule.RULE_GAS_HAZARDS);
@@ -66,10 +80,13 @@ public final class HazardEvents {
         }
         if (Atmosphere.hasGas(level)) {
             igniteHydrogen(level);
+        } else {
+            HELD_FLAMES.clear();
         }
         for (ServerPlayer player : level.players()) {
             if (!player.isCreative() && !player.isSpectator()) {
                 breathe(level, player, level.getGameTime());
+                soakPack(level, player);
             }
         }
     }
@@ -92,16 +109,66 @@ public final class HazardEvents {
         return null;
     }
 
+    /** 手里、头上的明火：点着的火把、灯笼、电石灯、帽上蜡烛。矿用安全灯的铜网不让火焰出来，不算。 */
+    public static boolean carriesFlame(Player player) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            if (player.getItemInHand(hand).getItem() instanceof BlockItem item && MineAtmosphere.flame(item.getBlock().defaultBlockState()) == 1) return true;
+        }
+        return player instanceof ServerPlayer wearer && MineLighting.candleLit(wearer);
+    }
+
+    private static boolean carriesSafetyLamp(Player player) {
+        return player.getMainHandItem().is(MineWorksModule.SAFETY_LAMP.asItem()) || player.getOffhandItem().is(MineWorksModule.SAFETY_LAMP.asItem());
+    }
+
+    /**
+     * 举着火（或安全灯）的人在含氢的屋里：先看见淡蓝的焰晕；到了爆炸限里，明火再过几秒就把屋子点着，安全灯只示警。
+     * 返回该炸的那一格，没有返回 null。seen 收下这一轮数着秒的人。
+     */
+    private static BlockPos heldFlame(ServerLevel level, List<? extends Player> players, LongSet cells, double fraction, Set<UUID> seen) {
+        for (Player player : players) {
+            BlockPos head = BlockPos.containing(player.getEyePosition());
+            if (player.isSpectator() || !cells.contains(head.asLong()) && !cells.contains(player.blockPosition().asLong())) continue;
+            boolean flame = carriesFlame(player);
+            if (!flame && !carriesSafetyLamp(player)) continue;
+            boolean explosive = LateHazards.hydrogenExplosive(fraction);
+            if (!flame || !explosive) {
+                player.displayClientMessage(Component.translatable(explosive ? "message.trtr.hydrogen_halo_lamp" : "message.trtr.hydrogen_halo"), true);
+                continue;
+            }
+            seen.add(player.getUUID());
+            if (HELD_FLAMES.merge(player.getUUID(), 1, Integer::sum) >= LateHazards.HELD_FLAME_SECONDS) {
+                HELD_FLAMES.remove(player.getUUID());
+                return head;
+            }
+            player.displayClientMessage(Component.translatable("message.trtr.hydrogen_held_flame"), true);
+            level.playSound(null, head, SoundEvents.FIRE_AMBIENT, SoundSource.PLAYERS, 1.5F, 1.8F);
+            level.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, player.getX(), player.getEyeY(), player.getZ(), 12, 0.3, 0.3, 0.3, 0.01);
+        }
+        return null;
+    }
+
     /** 看一遍存着氢的密闭空间：在爆炸限里又有明火的就炸。返回炸了几处。 */
     public static int igniteHydrogen(ServerLevel level) {
+        return igniteHydrogen(level, level.players());
+    }
+
+    /** 同上，另看 players 手里的火。每秒一次。 */
+    public static int igniteHydrogen(ServerLevel level, List<? extends Player> players) {
         record Blast(BlockPos seed, BlockPos at, LongSet cells, double hydrogen) {}
         List<Blast> blasts = new ArrayList<>();
+        Set<UUID> seen = new HashSet<>();
         Atmosphere.forEachPocket(level, (seed, cells, gas) -> {
             double hydrogen = gas.amountOf(TRTRSubstances.HYDROGEN);
-            if (hydrogen <= 0 || !LateHazards.hydrogenExplosive(LateHazards.hydrogenFraction(hydrogen, cells.size()))) return;
-            BlockPos flame = flameIn(level, cells);
+            double fraction = LateHazards.hydrogenFraction(hydrogen, cells.size());
+            if (hydrogen <= 0 || fraction < LateHazards.HYDROGEN_HALO) return;
+            BlockPos flame = LateHazards.hydrogenExplosive(fraction) ? flameIn(level, cells) : null;
+            if (flame == null) flame = heldFlame(level, players, cells, fraction, seen);
             if (flame != null) blasts.add(new Blast(seed, flame, cells, hydrogen));
         });
+        for (Player player : players) {
+            if (!seen.contains(player.getUUID())) HELD_FLAMES.remove(player.getUUID());
+        }
         for (Blast blast : blasts) {
             int cells = blast.cells().size();
             double fraction = LateHazards.hydrogenFraction(blast.hydrogen(), cells);
@@ -170,6 +237,43 @@ public final class HazardEvents {
         }
     }
 
+    /**
+     * 每秒一次：身上湿着又带着散放的钠，先嘶嘶冒泡，泡够了就一件一件地着。装在油罐里的不算。
+     * 不湿的人只看一眼湿不湿，不翻背包。返回这一次着的那件里有多少钠。
+     */
+    public static double soakPack(ServerLevel level, Player player) {
+        CompoundTag data = player.getPersistentData();
+        if (!player.isInWaterOrRain()) {
+            data.remove(SODIUM_WET);
+            return 0;
+        }
+        ItemStack piece = ItemStack.EMPTY;
+        for (int slot = 0; slot < player.getInventory().getContainerSize() && piece.isEmpty(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (sodiumIn(stack.copyWithCount(1)) >= LateHazards.SODIUM_MIN_MOL) piece = stack;
+        }
+        if (piece.isEmpty()) {
+            data.remove(SODIUM_WET);
+            return 0;
+        }
+        int wet = data.getInt(SODIUM_WET) + LateHazards.packWetness(player.isInWater());
+        if (wet < LateHazards.PACK_WETNESS_FLARE) {
+            data.putInt(SODIUM_WET, wet);
+            player.displayClientMessage(Component.translatable("message.trtr.sodium_fizzing"), true);
+            level.playSound(null, player.blockPosition(), SoundEvents.FIRE_EXTINGUISH, SoundSource.PLAYERS, 0.4F, 1.8F);
+            return 0;
+        }
+        data.putInt(SODIUM_WET, wet - LateHazards.PACK_WETNESS_STEP);
+        double sodium = sodiumIn(piece.split(1));
+        level.playSound(null, player.blockPosition(), SoundEvents.GENERIC_EXTINGUISH_FIRE, SoundSource.PLAYERS, 1.0F, 1.6F);
+        level.sendParticles(ParticleTypes.FLAME, player.getX(), player.getY(0.5), player.getZ(), 20, 0.3, 0.3, 0.3, 0.05);
+        Atmosphere.release(level, player.blockPosition().above(), TRTRSubstances.HYDROGEN, LateHazards.sodiumHydrogen(sodium));
+        player.igniteForSeconds(4);
+        player.hurt(level.damageSources().onFire(), LateHazards.packBurn(sodium));
+        player.displayClientMessage(Component.translatable("message.trtr.sodium_flares"), true);
+        return sodium;
+    }
+
     /** 把钠投进盛着水的容器：一样炸；烧碱留在容器里。排在容器自己的交互之前。 */
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onUseOnVessel(PlayerInteractEvent.RightClickBlock event) {
@@ -194,13 +298,13 @@ public final class HazardEvents {
 
     // ---- nitrogen dioxide
 
-    public static Lungs lungs(Player player) {
-        CompoundTag data = player.getPersistentData();
+    public static Lungs lungs(LivingEntity victim) {
+        CompoundTag data = victim.getPersistentData();
         return new Lungs(data.getDouble(NO2_LATENT), data.getLong(NO2_DUE), data.getDouble(NO2_ACTIVE));
     }
 
-    private static void store(Player player, Lungs lungs) {
-        CompoundTag data = player.getPersistentData();
+    private static void store(LivingEntity victim, Lungs lungs) {
+        CompoundTag data = victim.getPersistentData();
         if (lungs.clear()) {
             data.remove(NO2_LATENT);
             data.remove(NO2_DUE);
@@ -215,14 +319,14 @@ public final class HazardEvents {
     /**
      * 每秒一次：头部的二氧化氮够浓就记剂量（当时只是呛一下）；潜伏期满了开始发作，每两秒结算一次伤害。
      * now 是当前游戏刻（测试用它跳过等待）。返回这一次结算的伤害。
+     * 居民走同一笔账，只是伤害留他一口气：他会病倒停工，不会夜里悄悄死掉（{@code SettlerEntity.hazardSecond}）。
      */
-    public static float breathe(ServerLevel level, Player player, long now) {
-        Lungs lungs = lungs(player);
-        double concentration = Atmosphere.hasGas(level)
-                ? Atmosphere.concentration(level, BlockPos.containing(player.getEyePosition()), LateChemSubstances.NITROGEN_DIOXIDE) : 0;
-        double dose = LateHazards.nitrousDose(concentration, Protection.reduces(player, ProtectionRules.Hazard.DUST));
+    public static float breathe(ServerLevel level, LivingEntity victim, long now) {
+        Player player = victim instanceof Player person ? person : null;
+        Lungs lungs = lungs(victim);
+        double dose = LateHazards.nitrousDose(brownFumes(level, BlockPos.containing(victim.getEyePosition())), Protection.reduces(victim, ProtectionRules.Hazard.DUST));
         if (dose > 0) {
-            if (lungs.clear()) player.displayClientMessage(Component.translatable("message.trtr.gas_nitrogen_dioxide"), true);
+            if (player != null && lungs.clear()) player.displayClientMessage(Component.translatable("message.trtr.gas_nitrogen_dioxide"), true);
             lungs = LateHazards.inhale(lungs, dose, now);
         } else if (lungs.clear()) {
             return 0;
@@ -232,13 +336,29 @@ public final class HazardEvents {
         if (lungs.active() > 0 && now / 20 % 2 == 0) {
             hit = LateHazards.nitrousHit(lungs);
             lungs = LateHazards.afterHit(lungs);
-            player.hurt(level.damageSources().magic(), hit);
-            player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1, true, false));
-            player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 100, 1, true, false));
-            player.displayClientMessage(Component.translatable("message.trtr.lung_oedema"), true);
+            float felt = player != null ? hit : Math.min(hit, victim.getHealth() - LateHazards.SETTLER_LAST_HEALTH);
+            if (felt > 0) victim.hurt(level.damageSources().magic(), felt);
+            victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100, 1, true, false));
+            victim.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 100, 1, true, false));
+            if (player != null) player.displayClientMessage(Component.translatable("message.trtr.lung_oedema"), true);
         }
-        store(player, lungs);
+        store(victim, lungs);
         return hit;
+    }
+
+    /** pos 处二氧化氮的浓度，mol/格。 */
+    private static double brownFumes(ServerLevel level, BlockPos pos) {
+        return Atmosphere.hasGas(level) ? Atmosphere.concentration(level, pos, LateChemSubstances.NITROGEN_DIOXIDE) : 0;
+    }
+
+    /**
+     * 居民看得见的坏空气：pos 处的棕烟（"fumes"）或吸收塔跑出来的酸雾（"mist"），没有返回 null。
+     * 他会躲开，工位在里面就停工。
+     */
+    public static String foulAir(ServerLevel level, BlockPos pos) {
+        if (!enabled(level) || !Atmosphere.hasGas(level)) return null;
+        if (brownFumes(level, pos) >= LateHazards.NO2_NOTICE) return "fumes";
+        return Atmosphere.concentration(level, pos, FluidSubstances.SULFUR_TRIOXIDE) >= GasRules.Hazard.ACID_MIST.notice() ? "mist" : null;
     }
 
     private HazardEvents() {}

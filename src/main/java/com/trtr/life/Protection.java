@@ -19,6 +19,12 @@ public final class Protection {
         return ProtectionRules.reduction(hazard, worn(player));
     }
 
+    /** 同上，对任何活物：居民按他穿着的防护算，别的活物没有防护。 */
+    public static double reduces(net.minecraft.world.entity.LivingEntity victim, Hazard hazard) {
+        if (victim instanceof Player player) return reduces(player, hazard);
+        return victim instanceof com.trtr.settler.SettlerEntity settler ? ProtectionRules.reduction(hazard, settler.gear()) : 0;
+    }
+
     /** 玩家能不能空手（或戴着手套）拿这个温度的工件。 */
     public static boolean canHandle(Player player, double temperatureK) {
         return ProtectionRules.canHandle(temperatureK, worn(player));

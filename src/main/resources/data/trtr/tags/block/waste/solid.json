@@ -10,6 +10,7 @@
     {
       "id": "trtr:waste_rock",
       "required": false
-    }
+    },
+    "trtr:red_mud"
   ]
 }

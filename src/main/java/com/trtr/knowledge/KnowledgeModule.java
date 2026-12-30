@@ -159,7 +159,8 @@ public final class KnowledgeModule {
         Notebook.registerReactions(com.trtr.process.geo.GeoReactions.all());
         Notebook.registerReactions(com.trtr.chem.MineSubstances.all());
         Notebook.registerReactions(com.trtr.mineworks.MineGearChemistry.all());
-        Notebook.registerReactions(java.util.List.of(com.trtr.chem.EnvironmentSubstances.SULFIDE_WASTE_WEATHERING));
+        Notebook.registerReactions(java.util.List.of(com.trtr.chem.EnvironmentSubstances.SULFIDE_WASTE_WEATHERING,
+                com.trtr.chem.EnvironmentSubstances.MERCURY_FIXATION));
         // 水溶液表是各模块追加的活表：取运行时的内容。
         Notebook.registerReactions(() -> com.trtr.chem.FluidReactions.AQUEOUS.all());
         // 设备步进时真的发生的反应记给 16 格内的玩家（ReactionWatch 已按设备和反应每 10 秒去重）。

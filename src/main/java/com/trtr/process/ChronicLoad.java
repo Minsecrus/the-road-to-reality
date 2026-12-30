@@ -45,6 +45,9 @@ public final class ChronicLoad {
     /** 每 mol 跑掉的汞蒸气给旁边的人增加的汞负荷。 */
     public static final double MERCURY_PER_MOL = 40;
 
+    /** 吃一条、喝一瓶带汞的，每档加多少汞负荷：满档的鱼两条就手抖，头一档的要五条。 */
+    public static final double MERCURY_PER_TAINT = 8;
+
     public static double add(Kind kind, double load, double amount) {
         return Math.max(0, Math.min(kind.max(), load + amount));
     }
