@@ -188,9 +188,18 @@ public class SettlerWorksGameTests {
         SettlerEntity dazed = settler(helper, settlement);
         dazed.setPos(inside.getX() + 0.5, inside.getY(), inside.getZ() + 0.5);
         float health = dazed.getHealth();
+        // The gas rule is server-wide and other tests switch it: this one needs it on.
+        level.getGameRules().getRule(com.trtr.fluid.FluidModule.RULE_GAS_HAZARDS).set(true, level.getServer());
+        // Torches starved of air also make carbon monoxide; how much is left where he stands varies with how they died.
+        double monoxide = com.trtr.fluid.Atmosphere.concentration(level, BlockPos.containing(dazed.getEyePosition()),
+                com.trtr.chem.TRTRSubstances.CARBON_MONOXIDE);
+        boolean poisonous = monoxide >= com.trtr.process.GasRules.Hazard.CARBON_MONOXIDE.harm();
         dazed.hazardSecond(level);
-        helper.assertTrue(dazed.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN) && dazed.getHealth() == health,
-                "A settler who is in it anyway is dazed and slow, as a player is; it does not yet choke him");
+        helper.assertTrue(dazed.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN),
+                "A settler who is in it anyway is dazed and slow, as a player is (oxygen " + oxygen + ")");
+        helper.assertTrue((dazed.getHealth() < health) == poisonous,
+                "Thin air alone does not choke him yet; the monoxide in it harms him exactly when it would a player: CO " + monoxide
+                + ", health " + dazed.getHealth() + " of " + health);
 
         // Falling rock: four points on a bare head, two under a straw hat (the life module's table).
         SettlerEntity bare = settler(helper, settlement);
