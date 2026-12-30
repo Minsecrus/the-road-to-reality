@@ -82,7 +82,7 @@ public final class EntryText {
         }
         if (arg instanceof Arg.Equation equation) {
             return InfoGate.get().equationKnown(view.player(), equation.reactionId())
-                    ? Component.literal(equation.text()) : Component.translatable(EQUATION_UNKNOWN);
+                    ? com.trtr.component.ChemText.equation(equation.text()) : Component.translatable(EQUATION_UNKNOWN);
         }
         Arg.Join join = (Arg.Join) arg;
         MutableComponent joined = Component.empty();

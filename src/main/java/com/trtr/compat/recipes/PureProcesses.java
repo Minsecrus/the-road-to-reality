@@ -385,17 +385,7 @@ public final class PureProcesses {
     }
 
     public static String equation(Reaction reaction) {
-        return side(reaction.reactants()) + " \u2192 " + side(reaction.products());
-    }
-
-    private static String side(Map<Substance, Integer> substances) {
-        StringBuilder text = new StringBuilder();
-        substances.forEach((substance, coefficient) -> {
-            if (text.length() > 0) text.append(" + ");
-            if (coefficient != 1) text.append(coefficient);
-            text.append(substance.formula());
-        });
-        return text.toString();
+        return com.trtr.chem.Notation.equation(reaction);
     }
 
     public static List<ProcessEntry> reactions() {
@@ -434,7 +424,7 @@ public final class PureProcesses {
                 entry.temperature(condition.minTempK());
             }
             if (condition.catalyst() != null) {
-                entry.cond("reaction_catalyst", Arg.lit(condition.catalyst().formula().toString()));
+                entry.cond("reaction_catalyst", Arg.lit(com.trtr.chem.Notation.formula(condition.catalyst().formula())));
             }
             List<Arg> where = new ArrayList<>();
             sites.forEach((site, list) -> {

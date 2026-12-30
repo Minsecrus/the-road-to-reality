@@ -924,8 +924,14 @@ public final class ClientCheck {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
             int count = 0;
             List<String> seen = new ArrayList<>();
-            for (var reaction : Notebook.catalog().values()) {
-                if (count++ >= 8) break;
+            // one of each reaction arrow first: catalysed and heated, precipitate, gas
+            List<com.trtr.chem.Reaction> reactions = new ArrayList<>();
+            for (String id : List.of("contact_oxidation", "causticizing_soda", "ammonia_recovery")) {
+                if (Notebook.reaction(id) != null) reactions.add(Notebook.reaction(id));
+            }
+            reactions.addAll(Notebook.catalog().values());
+            for (var reaction : reactions) {
+                if (count++ >= 10) break;
                 Notebook.causedReaction(player, reaction);
                 reaction.products().keySet().forEach(substance -> seen.add(substance.id()));
                 reaction.reactants().keySet().forEach(substance -> seen.add(substance.id()));

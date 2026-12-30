@@ -49,7 +49,7 @@ ARTIFACTS = REPO / 'build/moddev/artifacts'
 MOD = 'trtr'
 BUILTIN_PARENTS = {'minecraft:builtin/generated', 'minecraft:builtin/entity', 'minecraft:builtin/missing'}
 # Folders whose textures are not block/item sprites and therefore not 16x16.
-SIZE_FREE_FOLDERS = ('textures/entity/', 'textures/gui/', 'textures/models/', 'textures/painting/')
+SIZE_FREE_FOLDERS = ('textures/entity/', 'textures/gui/', 'textures/models/', 'textures/painting/', 'textures/font/')
 
 problems = defaultdict(list)   # category -> [(subject, message)]
 notes = defaultdict(list)      # informational, never fails

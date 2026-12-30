@@ -1,0 +1,17 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "trtr:font/chem.png",
+      "height": 10,
+      "ascent": 8,
+      "chars": [
+        "⟶⟿⟹"
+      ]
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
+    }
+  ]
+}

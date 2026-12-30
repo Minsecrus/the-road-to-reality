@@ -534,4 +534,10 @@ lang({
     'warning.trtr.low_oxygen': ('安全灯发暗：氧气只有 %s%%', 'The safety lamp burns dim: oxygen down to %s%%'),
     'warning.trtr.carbon_monoxide': ('笼里的鸟蔫了：有一氧化碳', 'The bird in the cage is drooping: carbon monoxide'),
 })
+
+# The font of chemical equations (chem.Notation, component.ChemText): reaction arrows that carry their condition,
+# painted by paint_font_textures.py; every other character comes from the default font.
+write('assets/trtr/font/chem.json', {'providers': [
+    {'type': 'bitmap', 'file': 'trtr:font/chem.png', 'height': 10, 'ascent': 8, 'chars': ['\u27f6\u27ff\u27f9']},
+    {'type': 'reference', 'id': 'minecraft:default'}]})
 print('Knowledge gaps generated.')

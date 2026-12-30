@@ -5,9 +5,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+import com.trtr.chem.Notation;
 import com.trtr.chem.Reaction;
 import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
+import com.trtr.component.ChemText;
 import com.trtr.component.Composition;
 import com.trtr.knowledge.Descriptor;
 import com.trtr.knowledge.Notebook;
@@ -104,7 +106,7 @@ public class NotebookScreen extends Screen {
                     MutableComponent line = Component.translatable("substance.trtr." + id).withStyle(ChatFormatting.WHITE);
                     Substance substance = TRTRSubstances.byId(id);
                     if (data.knowsFormula(id) && substance != null) {
-                        line.append(Component.literal("  " + substance.formula()).withStyle(ChatFormatting.AQUA));
+                        line.append(Component.literal("  " + Notation.formula(substance.formula())).withStyle(ChatFormatting.AQUA));
                     }
                     entries.add(line);
                     for (String property : data.propertiesOf(id)) {
@@ -118,7 +120,7 @@ public class NotebookScreen extends Screen {
                     entries.add(Component.translatableWithFallback("reaction.trtr." + id, id).withStyle(ChatFormatting.WHITE));
                     Reaction reaction = Notebook.reaction(id);
                     if (reaction != null && data.equationVisible(substanceIds(reaction))) {
-                        entries.add(Component.literal("  " + equation(reaction)).withStyle(ChatFormatting.AQUA));
+                        entries.add(ChemText.equation("  " + Notation.equation(reaction)).withStyle(ChatFormatting.AQUA));
                     }
                 }
             }
@@ -166,17 +168,6 @@ public class NotebookScreen extends Screen {
         reaction.reactants().keySet().forEach(substance -> ids.add(substance.id()));
         reaction.products().keySet().forEach(substance -> ids.add(substance.id()));
         return ids;
-    }
-
-    private static String side(Map<Substance, Integer> terms) {
-        List<String> parts = new ArrayList<>();
-        terms.forEach((substance, coefficient) ->
-                parts.add((coefficient == 1 ? "" : coefficient + " ") + substance.formula()));
-        return String.join(" + ", parts);
-    }
-
-    static String equation(Reaction reaction) {
-        return side(reaction.reactants()) + " → " + side(reaction.products());
     }
 
     @Override
