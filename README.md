@@ -1,24 +1,77 @@
 # The Road to Reality
 
-Minecraft NeoForge 模组：从石器开局逐步走向冶金和工业化学。
+Minecraft 1.21.1 的 NeoForge 模组：从打制燧石开始，照真实的矿物、化学反应和工艺，一步步走到电解铝和合成氨。
 
-当前已实现 **M0 石器时代的完整开局流程**：采集原料、燧石打制、捆绑工具、种植获取纤维、刮皮晾晒、钻木取火和篝火烹饪。M1 化学模型目前仍是独立 Java 原型；化学驱动的冶炼与机器属于后续里程碑。
+## 现在能玩到什么
 
-## 运行
+| 阶段 | 做得成的事 |
+|---|---|
+| 石器 | 打制燧石刀斧、搓绳、钻木取火、刮皮晾皮、火堆和陶窑烧陶 |
+| 铜与青铜 | 找露头和指示植物，烧木炭，坩埚炉炼铜、浇铸、冷锻，配锡青铜和砷青铜 |
+| 石灰与玻璃 | 石灰窑、砂浆、耐火砖、水泥，吹玻璃、退火、铅玻璃 |
+| 采矿 | 按岩层找矿，火爆法、木楔、钢钎和火药，支护、通风、排水、瓦斯，重选、磁选和浮选 |
+| 铁与钢 | 块炼铁、锻打、渗碳、淬火回火；高炉、搅炼、贝塞麦与托马斯转炉、平炉、轧机和机床 |
+| 铅银锌 | 炼铅、灰吹、熔析、蒸馏锌、黄铜 |
+| 动力 | 畜力、水轮、风车、传动轴；锅炉、瓦特机、高压机、汽轮机 |
+| 酸碱 | 硝田、铅室法和接触法硫酸、硝酸、路布兰法、索尔维法、氯和漂白粉 |
+| 电 | 发电机、导线、蓄电池；电解铜、锌、烧碱、钠、镁、铝；电阻炉和电弧炉 |
+| 合成 | 水煤气、合成氨、化肥、合金钢、液态空气 |
+| 生活 | 作物与地力、鞣皮、织布、腌熏保存；移民、行商、货币和聚落 |
+| 知识 | 笔记本、化验、天平、比重计、高温计；没有仪器时只能看见火色、气味这些现象 |
 
-- Minecraft **1.21.1**、NeoForge **21.1.248**、Java **21**。
-- 编译：`./gradlew build`（Windows：`./gradlew.bat build`）。成品位于 `build/libs/trtr-0.1.0.jar`，装入客户端和服务端的 `mods` 文件夹。
-- 开发客户端：`./gradlew runClient`。
-- 单元测试：`./gradlew test`；实际游戏逻辑测试：`./gradlew runGameTestServer`。
-- GameTest 使用独立的 `run/m0-gametest` 目录；测试类和空测试结构不进入发布 jar。
+污染、慢性中毒、塌方、井下空气、食物腐坏、耕地耗肥、移民等都能用 `trtr` 开头的游戏规则单独关掉。
 
-## 开局
+原版的钻石工具、下界合金升级、锻造台和打火石照旧；村庄、前哨站、沉船等结构默认不生成，其余结构的宝箱保留原版战利品，另加一些模组物品。
 
-1. 打草和蕨类获取植物纤维；采集地面散石，挖砂砾获取燧石片。木棍可以通过树叶掉落或原版木板配方获得。
-2. 手持燧石片或原版燧石，对空气右键打开打制界面。从边缘敲掉多余部分，保留描边的刃形，获得燧石刃。
-3. 三份纤维搓一根植物绳，用绳、木棍和燧石刃组装工具。配方都可以在背包的 2×2 合成栏完成，获得相关材料后会解锁配方书。
-4. 四份纤维合成干草束，配合原木制作未点燃的篝火。另一只手拿干草束，用钻木取火器对准篝火，持续按住右键四秒。
-5. 用篝火烤食物；拿木棍右键已点燃的篝火获得火把。开垦种小麦，收获成熟小麦可以额外获得两份植物纤维。
-6. 动物原本掉落的皮革改为兽皮。刮刀和兽皮分别放在两只手中，对空气右键刮制，再挂到晾皮架上。避雨晾干三十秒，右键收取原版皮革。
+## 安装
 
-详细配方、行为边界和验收记录见 [M0 试玩与验收](docs/010-m0-playtest.md)。设计主线见 [项目总览](docs/000-overview.md) 和 [内容规划](docs/002-content-plan.md)。
+1. 装好 Minecraft 1.21.1 和 NeoForge 21.1.248 或更新的 21.1 版本。
+2. 从 [Releases](https://github.com/Minsecrus/the-road-to-reality/releases) 下载模组 jar，放进 `mods` 文件夹；联机时服务端和客户端都要装。还没有发布的版本照下一节自己构建。
+3. 新建一个世界。矿床和岩层只出现在新生成的区块里。
+
+## 可以一起装的模组
+
+都不是必需的。
+
+| 模组 | 装上以后 |
+|---|---|
+| JEI、EMI | 查看烧窑、熔炼、选矿、制酸、电解等工序；反应要先在笔记本里记下才看得到 |
+| Jade | 准星对着机器就显示状态，手边有仪器时显示温度 |
+| Serene Seasons | 冬天水轮封冻，风力随季节变化 |
+| Curios API | 护目镜、口罩、手套、围裙可以戴在饰品栏 |
+| JourneyMap、Xaero's Minimap | 在地图上标出找到的矿点 |
+| KubeJS | 用脚本加物质、反应和配方，写法见 [docs/029](docs/029-integrations-world.md)，例子在 [docs/examples](docs/examples) |
+
+## 玩法说明
+
+[wiki](https://minsecrus.github.io/the-road-to-reality/) 有全部物品、反应、矿床的资料和按进度排的攻略。源文件在 [`wiki/`](wiki)，也可以在本地看：先跑一次 `runGameTestServer`（见下），再
+
+```
+cd wiki
+npm ci
+npm run data
+npm run dev
+```
+
+`npm run data` 要 Python 和 `scripts/requirements.txt` 里的包。
+
+## 构建
+
+需要 Java 21。Windows 用 `gradlew.bat`，其他系统用 `./gradlew`。
+
+| 命令 | 作用 |
+|---|---|
+| `./gradlew build` | 编译并跑单元测试，jar 在 `build/libs/` |
+| `./gradlew runClient` | 启动开发用的客户端 |
+| `./gradlew runGameTestServer` | 无窗口的游戏测试，日志出现 `All N required tests passed` 才算通过；同时导出 wiki 用的数据 |
+| `./gradlew runWorldgenCheck` | 在真实地形上检查岩层和矿床的生成 |
+| `./gradlew buildShowcaseWorld` | 生成摆着各种装置的展览存档，见 [docs/035](docs/035-showcase-world.md) |
+
+## 开发文档
+
+- [项目总览](docs/000-overview.md)、[已定的决策](docs/001-decisions.md)、[推进顺序](docs/011-progression-map.md)
+- 各阶段的规格和实现状态：[火与铜](docs/012-m2-fire-and-copper.md)、[铁器时代](docs/013-m3-iron-age.md)、[工业](docs/014-m4-industry.md)
+- [地质与矿床](docs/015-geology-and-deposits.md)、[物质与反应](docs/016-substances-and-reactions.md)、[机器、动力与物流](docs/018-machines-power-logistics.md)
+- [写一个模块](docs/024-module-guide.md)、[发版与 wiki 部署](docs/036-release.md)
+
+许可证：[MIT](LICENSE)
