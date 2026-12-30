@@ -76,11 +76,13 @@ final class ShowcaseHazards {
         return String.format(java.util.Locale.ROOT, "%.3f", value);
     }
 
-    private static void click(FakePlayer player, ServerLevel level, BlockPos pos, ItemStack held, Direction face) {
+    private static ItemStack click(FakePlayer player, ServerLevel level, BlockPos pos, ItemStack held, Direction face) {
         player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() - 1.5);
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
         player.gameMode.useItemOn(player, level, held, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false));
+        ItemStack left = player.getMainHandItem();
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        return left;
     }
 
     private static ItemEntity drop(ServerLevel level, BlockPos pos, ItemStack stack) {
@@ -150,9 +152,15 @@ final class ShowcaseHazards {
         hazard(level, Hall.MINEWORKS, "bad_air", o -> {
             BlockPos inside = o.offset(3, 1, 2);
             MineAtmosphere.spaceAt(level, inside);
+            gallery = inside.immutable();
             return () -> {
+                if (visitor != null) visitor.discard();
                 double methane = MineAtmosphere.methaneAt(level, inside);
-                return say(methane > 0, "firedamp " + number(methane * 100) + " %, oxygen " + number(MineAtmosphere.oxygenAt(level, inside) * 100)
+                var space = MineAtmosphere.existing(level, inside);
+                int bangs = space == null ? 0 : space.explosions();
+                return say(bangs > 0, bangs + " explosion(s); " + blast + "; now firedamp " + number(methane * 100) + " %, carbon monoxide "
+                        + number(Atmosphere.concentration(level, inside, TRTRSubstances.CARBON_MONOXIDE)) + " mol per cell, oxygen "
+                        + number(MineAtmosphere.oxygenAt(level, inside) * 100)
                         + " %, bird alive=" + value(level.getBlockState(o.offset(4, 1, 2)), "alive") + ", lamp flame="
                         + value(level.getBlockState(o.offset(2, 1, 2)), "flame"));
             };
@@ -232,7 +240,92 @@ final class ShowcaseHazards {
         return o != null && level.getBlockEntity(o.offset(4, 0, 4)) instanceof com.trtr.ironworks.BlastFurnaceBlockEntity found ? found : null;
     }
 
+    // ---- the firedamp gallery: a torch carried in once the gas is inside the explosive range
+
+    private static BlockPos gallery;
+    private static FakePlayer visitor;
+    private static String blast = "no torch brought in yet";
+
+    /** Every ten seconds of the run: the torch into the gallery when it is ripe, and the hand work at the steel furnaces. */
+    static void work(ServerLevel level) {
+        if (gallery != null) {
+            // Gas is only reckoned while somebody is in the heading: a stand-in for the visitor waits in it.
+            if (visitor == null) {
+                visitor = new FakePlayer(level, new com.mojang.authlib.GameProfile(java.util.UUID.nameUUIDFromBytes("showcase visitor".getBytes()), "[Visitor]"));
+                visitor.setGameMode(GameType.SURVIVAL);
+                visitor.setPos(gallery.getX() + 1.5, gallery.getY(), gallery.getZ() - 0.5);
+                level.addFreshEntity(visitor);
+            }
+            MineAtmosphere.spaceAt(level, gallery);
+            double methane = MineAtmosphere.methaneAt(level, gallery);
+            if (methane >= 0.055) {
+                level.setBlock(gallery, Blocks.TORCH.defaultBlockState(), 3);
+                blast = "torch brought in at " + number(methane * 100) + " % after " + (level.getGameTime() - lit) / 1200 + " minutes";
+                gallery = null;
+            }
+        }
+        steel(level);
+    }
+
+    // ---- the steel furnaces, worked the way their board says
+
+    private static long lit;
+    private static int balls, crucibleBars, openHearthBars;
+
+    private static void steel(ServerLevel level) {
+        BlockPos o = Showcase.rigOrigin(level, Hall.IRONWORKS, "steel_furnaces");
+        if (o == null) return;
+        FakePlayer player = FakePlayerFactory.getMinecraft(level);
+        boolean minute = level.getGameTime() % 1200 == 0;
+        if (level.getBlockEntity(o.offset(1, 0, 1)) instanceof com.trtr.ironworks.PuddlingFurnaceBlockEntity puddler) {
+            if (minute) for (int n = 0; n < 4; n++) click(player, level, o.offset(1, 0, 1), new ItemStack(Items.COAL), Direction.NORTH);
+            if (puddler.progress() >= 1 - 1e-6 && !puddler.bath().isEmpty()) {
+                for (ItemStack ball : puddler.takeBalls()) balls += ball.getCount();
+            } else {
+                click(player, level, o.offset(1, 0, 1), new ItemStack(item("rabble")), Direction.NORTH);
+            }
+        }
+        if (level.getBlockEntity(o.offset(4, 0, 1)) instanceof com.trtr.ironworks.OpenHearthBlockEntity hearth) {
+            if (minute) for (int n = 0; n < 4; n++) click(player, level, o.offset(4, 0, 1), new ItemStack(item("coke")), Direction.NORTH);
+            if (hearth.hot() && hearth.seconds() > 0 && hearth.carbonPercent() <= 0.4) for (ItemStack bar : hearth.tapSteel()) openHearthBars += bar.getCount();
+        }
+        if (level.getBlockEntity(o.offset(7, 0, 1)) instanceof com.trtr.ironworks.CrucibleSteelBlockEntity crucible) {
+            if (minute) for (int n = 0; n < 4; n++) click(player, level, o.offset(7, 0, 1), new ItemStack(item("coke")), Direction.NORTH);
+            if (crucible.melted()) for (ItemStack bar : crucible.takeSteel()) crucibleBars += bar.getCount();
+        }
+    }
+
+    /** Once, when the hazards are armed: a torch to each steel furnace, magnesium to the thermite. */
+    private static void start(ServerLevel level, FakePlayer player) {
+        BlockPos o = Showcase.rigOrigin(level, Hall.IRONWORKS, "steel_furnaces");
+        if (o != null) {
+            for (int x : new int[] {1, 4, 7}) click(player, level, o.offset(x, 0, 1), new ItemStack(Items.TORCH), Direction.NORTH);
+        }
+        BlockPos pot = Showcase.rigOrigin(level, Hall.SYNTHESIS, "thermite_and_ladle");
+        if (pot != null) {
+            click(player, level, pot.offset(1, 1, 1), com.trtr.fluid.FluidItems.crystals(Mixture.of(293, ElectricSubstances.MAGNESIUM, 0.1)), Direction.UP);
+            String ladle = level.getBlockEntity(pot.offset(1, 0, 1)) instanceof com.trtr.synthesis.LadleBlockEntity steel ? steel.status().getString() : "gone";
+            operated.add("thermite_and_ladle: magnesium put to the pot, the ladle says: " + ladle);
+        }
+        BlockPos life = Showcase.rigOrigin(level, Hall.LIFE, "weir_wheel_and_ice");
+        if (life != null) {
+            player.getInventory().clearContent();
+            ItemStack spun = click(player, level, life.offset(6, 0, 1), new ItemStack(item("cotton_fiber")), Direction.UP);
+            operated.add("spinning wheel: one cotton fibre gives " + spun);
+            player.getInventory().clearContent();
+        }
+        BlockPos wall = Showcase.rigOrigin(level, Hall.LIME, "shaft_kiln_and_whitewash");
+        if (wall != null) {
+            click(player, level, wall.offset(4, 0, 1), new ItemStack(item("limewash")), Direction.NORTH);
+            operated.add("limewash on the brick wall: it is now " + id(level.getBlockState(wall.offset(4, 0, 1))));
+        }
+    }
+
+    private static final List<String> operated = new ArrayList<>();
+
     static void light(ServerLevel level) {
+        lit = level.getGameTime();
+        start(level, FakePlayerFactory.getMinecraft(level));
         BlockPos o = Showcase.rigOrigin(level, Hall.IRONWORKS, "blast_furnace");
         if (o == null) return;
         FakePlayer player = FakePlayerFactory.getMinecraft(level);
@@ -263,6 +356,9 @@ final class ShowcaseHazards {
             }
             lines.add("HAZARD " + probe.name() + ": " + outcome);
         }
+        operated.forEach(line -> lines.add("OPERATED " + line));
+        lines.add("PLANT ironworks/steel_furnaces: lit with a torch, stirred, fed and tapped: " + balls + " balls of wrought iron, " + openHearthBars
+                + " bars from the open hearth, " + crucibleBars + " bars of crucible steel");
         com.trtr.ironworks.BlastFurnaceBlockEntity furnace = furnace(level);
         BlockPos o = Showcase.rigOrigin(level, Hall.IRONWORKS, "blast_furnace");
         if (furnace != null && o != null) {

@@ -144,7 +144,7 @@ final class NewRigs {
         });
         add(Hall.MINEWORKS, "wells", 13, 7, rig -> {
             // Percussion drill on top of a pile of strata (sneak with an empty hand reads the core). Brine well over rock
-            // salt, fed with water from a barrel, its brine running into a vat. Frasch well over native sulfur, cold,
+            // salt, fed with water from a barrel, its brine running into a vat. Frasch well over native sulfur
             // beside its boiler and air receiver. The flat world is four blocks deep: the beds lie right under the floor.
             rig.wheel(2, 4, 1, 1);
             rig.posts(2, 2, 4);
@@ -172,9 +172,24 @@ final class NewRigs {
             rig.set(1, 0, 4, "ceramic_pipe");
             rig.set(0, 0, 3, "ceramic_pipe");
             rig.vessel(0, 0, 2, "stoneware_vat", null);
+            // The boiler: valve, gauge and feed pump, water from the basin under it, coal from the hopper on top.
+            rig.water(7, -1, 2);
             rig.set(7, 0, 2, "steel_boiler");
+            for (int i = 0; i < 4; i++) rig.use(7, 0, 2, new ItemStack(Items.WATER_BUCKET), UP);
+            for (String part : new String[] {"safety_valve", "pressure_gauge", "water_gauge", "boiler_feed_pump"}) rig.use(7, 0, 2, rig.stack(part), UP);
+            for (int i = 0; i < 12; i++) rig.use(7, 0, 2, new ItemStack(Items.COAL), UP);
+            rig.use(7, 0, 2, new ItemStack(Items.TORCH), UP);
+            rig.hopper(7, 1, 2, "down", new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64),
+                    new ItemStack(Items.COAL, 64), new ItemStack(Items.COAL, 64));
             rig.set(7, 0, 4, "air_receiver");
+            // Full of air (200 mol, enough for 400 mol of sulfur); a compressor on it would keep it so.
+            rig.<com.trtr.mineworks.MineGearEntities.AirReceiverBlockEntity>be(7, 0, 4).charge(200);
             rig.set(8, 0, 3, "minecraft:chest");
+            // The wheel sinks this well too: a shaft in front of the strata to its west side.
+            rig.set(2, 0, 4, "gearbox");
+            for (int x = 3; x <= 5; x++) rig.set(x, 0, 4, "wooden_shaft[axis=x]");
+            rig.set(6, 0, 4, "gearbox");
+            rig.set(6, 0, 3, "gearbox");
             rig.supply("minecraft:coal", 64);
             rig.supply("minecraft:water_bucket", 1);
             rig.supply("safety_valve", 1);
@@ -187,12 +202,12 @@ final class NewRigs {
                 int x = 7 - step;
                 int y = 5 - step;
                 for (int fill = 0; fill < y; fill++) rig.set(x, fill, 3, "minecraft:stone_bricks");
-                if (y > 0) rig.set(x, y, 3, "minecraft:rail[shape=ascending_east]");
+                rig.set(x, y, 3, "minecraft:rail[shape=ascending_east]");
             }
             rig.set(1, 0, 3, "minecraft:rail[shape=east_west]");
             rig.set(0, 0, 3, "minecraft:rail[shape=east_west]");
-            for (int fill = 0; fill < 5; fill++) rig.set(8, fill, 3, "minecraft:stone_bricks");
-            rig.set(8, 5, 3, "minecraft:rail[shape=east_west]");
+            for (int fill = 0; fill < 6; fill++) rig.set(8, fill, 3, "minecraft:stone_bricks");
+            rig.set(8, 6, 3, "minecraft:rail[shape=east_west]");
             for (int fill = 0; fill < 6; fill++) rig.set(9, fill, 3, "minecraft:stone_bricks");
             rig.set(9, 6, 3, "incline_winder[facing=west]");
             for (int y = 0; y <= 5; y++) rig.set(9, y, 2, y == 5 ? "gearbox" : "wooden_shaft[axis=y]");
