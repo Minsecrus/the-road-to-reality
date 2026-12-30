@@ -350,4 +350,8 @@ from trtr_gen import tinted_item_model  # noqa: E402
 for name in ['glass_batch']:
     tinted_item_model(name)
 
+# One usage line (shown by integration.UsageTooltips); blown ware already says when it is unannealed (Glassware).
+lang({
+ 'tooltip.trtr.glass_lens': ('做放大镜的镜片必须退过火', 'A magnifier takes only an annealed lens'),
+})
 print('M3a lime data generated.')

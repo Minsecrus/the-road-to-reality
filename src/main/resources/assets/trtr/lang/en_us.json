@@ -3118,5 +3118,16 @@
   "tooltip.trtr.malachite_float": "Float from malachite: copper ore lies beneath",
   "tooltip.trtr.tennantite_ore": "Arsenical copper ore, hardness 4: roasting gives off garlic-smelling arsenic fume",
   "tooltip.trtr.raw_bell_mold": "Fire it in a kiln",
-  "tooltip.trtr.bell_mold": "Use on an open crucible furnace to cast: a bell takes four ingots of melt, and the mould serves once"
+  "tooltip.trtr.bell_mold": "Use on an open crucible furnace to cast: a bell takes four ingots of melt, and the mould serves once",
+  "tooltip.trtr.glass_lens": "A magnifier takes only an annealed lens",
+  "tooltip.trtr.iron_pickaxe": "Wrought iron is only hardness 4.5, slow and chipping on granite or quartzite; carburised and quenched steel reaches 7.5",
+  "tooltip.trtr.iron_chisel": "The chisel for the woodworking bench and for dressing stone in the crafting grid; its head is the cutter for machine tools",
+  "tooltip.trtr.hand_plane": "The plane the woodworking bench needs: hang it on the bench or carry it",
+  "tooltip.trtr.iron_catalyst": "Goes in the ammonia converter; each mol of sulfur dioxide in the gas kills a tenth of its activity, so scrub the gas first",
+  "tooltip.trtr.shift_catalyst": "Goes in the shift converter, works at 600-750 K; sulfur dioxide slowly poisons it",
+  "tooltip.trtr.platinum_gauze": "Goes in the ammonia burner; the platinum wears away and the gauze must be replaced",
+  "tooltip.trtr.alloy_steel_ingot": "Goes into the forge as bar stock; tools made from it take their hardness from the alloy",
+  "tooltip.trtr.stone_bead": "Left by older people; a trader will buy it",
+  "tooltip.trtr.potsherd": "Broken pottery left by older people; a trader will buy it",
+  "tooltip.trtr.metal_button": "Chromium, manganese or tungsten goes into the ladle for alloy steel; platinum is woven into gauze"
 }

@@ -172,6 +172,7 @@ t = {
  'tooltip.trtr.fuse_link': ('换熔断器里烧断的熔丝', 'Replaces a blown fuse'),
  'tooltip.trtr.green_electrode': ('在电阻炉里 2800 K 保持一分钟成石墨电极', 'A minute at 2800 K in the resistance furnace makes graphite'),
  'tooltip.trtr.graphite_electrode': ('电弧炉和电解槽用', 'For the arc furnace and the cells'),
+ 'tooltip.trtr.metal_button': ('炼合金钢的铬、锰、钨投进钢包；铂的编铂网', 'Chromium, manganese or tungsten goes into the ladle for alloy steel; platinum is woven into gauze'),
  'tooltip.trtr.anode_slime': ('电阻炉 1300 K 以上处理：银、金，偶尔有铂', 'Treat above 1300 K in the resistance furnace: silver, gold, now and then platinum'),
 }
 SUBSTANCES = {

@@ -640,4 +640,9 @@ for name, moving in {'gearbox': ['mech_gear_face', 'mech_iron_round'], 'saw': ['
                      'millstone': ['mech_millstone_top', 'mech_millstone_rim', 'mech_millstone_gap'], 'chain_pump': ['mech_water']}.items():
     running_states(name, moving)
 
+# One usage line each (shown by integration.UsageTooltips): power.WoodworkingRecipes (saw, plane and chisel), the
+# woodworking_tools tags.
+lang({
+ 'tooltip.trtr.hand_plane': ('木工台要的刨：挂在台上或带在身上', 'The plane the woodworking bench needs: hang it on the bench or carry it'),
+})
 print('M3c power data generated.')
