@@ -150,7 +150,7 @@ public class KnowledgeGameTests {
         ServerPlayer player = player(helper);
         helper.setBlock(POS, TRTRBlocks.KILN.get());
         KilnBlockEntity kiln = (KilnBlockEntity) helper.getBlockEntity(POS);
-        for (int i = 0; i < 6; i++) kiln.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 6; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         helper.assertTrue(kiln.ignite(), "Fuelled kiln must light");
         for (int i = 0; i < 200; i++) kiln.stepSecond();
         double kelvin = kiln.temperature();
@@ -298,7 +298,7 @@ public class KnowledgeGameTests {
         ItemStack cones = new ItemStack(KnowledgeModule.PYROMETRIC_CONE.get(), 2);
         helper.assertTrue(kiln.insert(cones) == 2 && cones.isEmpty(), "Cones go into the kiln");
         helper.assertTrue(PyrometricConeItem.peak(kiln.getItem(0)) == 0, "A fresh cone stands upright");
-        for (int i = 0; i < 3; i++) kiln.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 3; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         helper.assertTrue(kiln.ignite(), "Fuelled kiln must light");
         double hottest = 0;
         for (int second = 0; second < 600; second++) {
@@ -330,7 +330,7 @@ public class KnowledgeGameTests {
         helper.setBlock(POS, TRTRBlocks.CRUCIBLE_FURNACE.get());
         CrucibleFurnaceBlockEntity furnace = (CrucibleFurnaceBlockEntity) helper.getBlockEntity(POS);
         List<ServerPlayer> near = List.of(player);
-        for (int i = 0; i < 8; i++) furnace.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 8; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         furnace.charge(Compositions.with(TRTRItems.ORE_CONCENTRATE.get(),
                 Mixture.of(Heat.AMBIENT_K, TRTRSubstances.MALACHITE, 10).plus(TRTRSubstances.CARBON, 12)));
         helper.assertTrue(furnace.ignite(), "Fuelled furnace must light");
@@ -450,7 +450,7 @@ public class KnowledgeGameTests {
 
         helper.setBlock(POS, TRTRBlocks.KILN.get());
         KilnBlockEntity kiln = (KilnBlockEntity) helper.getBlockEntity(POS);
-        kiln.addFuel(Heat.Fuel.FIREWOOD);
+        kiln.addFuel(com.trtr.process.FurnaceFuel.FIREWOOD);
         Watchers.observe(helper.getLevel(), kiln, near);
         helper.assertTrue(!Milestones.has(player, Milestones.KILN), "An unlit kiln awards nothing");
         kiln.ignite();

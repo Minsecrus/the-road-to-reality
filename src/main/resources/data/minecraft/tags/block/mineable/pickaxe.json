@@ -161,6 +161,8 @@
     "trtr:hydrometer_switch",
     "trtr:pressure_switch",
     "trtr:cast_iron_pot",
+    "trtr:furnace_damper",
+    "trtr:clay_gun",
     "trtr:shale",
     "trtr:conglomerate",
     "trtr:dolomite",

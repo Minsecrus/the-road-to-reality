@@ -42,11 +42,13 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity {
                 ? BlastFurnaceBlockEntity.owning(level, pos) : null;
     }
 
+    /** 出风口前的转炉、风口或炉窑。早期的小炉用风箱，蒸汽鼓风机的风嘴接不上。 */
     private BlockEntity other() {
         BlockPos pos = targetPos();
         if (level == null || !level.isLoaded(pos)) return null;
         BlockEntity entity = level.getBlockEntity(pos);
-        return entity instanceof ConverterBlockEntity || entity instanceof BlastReceiver || entity instanceof FurnaceBlockEntity
+        return entity instanceof ConverterBlockEntity || entity instanceof BlastReceiver
+                || entity instanceof FurnaceBlockEntity && !(entity instanceof com.trtr.block.entity.SmallFurnaceBlockEntity)
                 ? entity : null;
     }
 

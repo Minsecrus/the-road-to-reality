@@ -9,7 +9,6 @@ import com.trtr.block.entity.KilnBlockEntity;
 import com.trtr.bronze.BronzeModule;
 import com.trtr.chem.FluidReactions;
 import com.trtr.chem.FluidSubstances;
-import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.SynthesisSubstances;
 import com.trtr.chem.TRTRSubstances;
@@ -70,7 +69,7 @@ public class FinalEarlyGameTests {
         CrucibleFurnaceBlockEntity furnace = helper.getBlockEntity(FURNACE);
         use(helper, player, FURNACE, ItemStack.EMPTY, Direction.UP);
         use(helper, player, FURNACE, new ItemStack(BronzeModule.TIN_INGOT.get()), Direction.UP);
-        furnace.addFuel(Heat.Fuel.CHARCOAL);
+        furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         furnace.ignite();
         for (int i = 0; i < 60; i++) furnace.stepSecond();
         double tin = furnace.crucible().metal().amountOf(TRTRSubstances.TIN);
@@ -83,7 +82,7 @@ public class FinalEarlyGameTests {
 
         // Heated and cooled time after time the crucible cracks, holding its frozen metal; a new one gives it back.
         for (int heat = 0; heat < CrucibleFurnaceBlockEntity.CRUCIBLE_HEATS; heat++) {
-            furnace.addFuel(Heat.Fuel.CHARCOAL);
+            furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
             furnace.ignite();
             do furnace.stepSecond(); while (furnace.isLit() || furnace.temperature() > CrucibleFurnaceBlockEntity.COLD_K);
         }
@@ -97,7 +96,7 @@ public class FinalEarlyGameTests {
         KilnBlockEntity kiln = helper.getBlockEntity(KILN);
         kiln.insert(Compositions.with(ChromeSalts.CHROME_CHARGE.get(), Mixture.of(293, SynthesisSubstances.CHROMITE, 5)
                 .plus(FluidSubstances.SODIUM_CARBONATE, 4)));
-        for (int i = 0; i < 3; i++) kiln.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 3; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         kiln.ignite();
         for (int i = 0; i < 200; i++) kiln.stepSecond();
         ItemStack clinker = kiln.takeOut();

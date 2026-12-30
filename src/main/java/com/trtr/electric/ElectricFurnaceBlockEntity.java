@@ -142,6 +142,12 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return kind() == Kind.ARC ? ElectricHeat.ARC : ElectricHeat.RESISTANCE;
     }
 
+    /** 电炉不烧东西，风门管不着。 */
+    @Override
+    public double air() {
+        return 1;
+    }
+
     @Override
     public FurnaceParams params() {
         double target = ElectricHeat.reachableK(fullK(), powered() ? powerRatio : 0);

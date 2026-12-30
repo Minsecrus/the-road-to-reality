@@ -60,7 +60,7 @@ public class BellowsBlock extends Block {
         Direction facing = state.getValue(FACING);
         BlockPos target = pos.relative(facing);
         level.playSound(null, pos, SoundEvents.PHANTOM_FLAP, SoundSource.BLOCKS, 0.6F, 0.6F);
-        if (level.getBlockEntity(target) instanceof BlastTarget furnace) {
+        if (level.getBlockEntity(target) instanceof BlastTarget furnace && furnace.takesBlast()) {
             if (furnace.blast()) {
                 player.causeFoodExhaustion(EXHAUSTION);
             }

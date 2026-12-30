@@ -35,6 +35,9 @@ public final class FurnaceModel {
     private final Map<FurnaceFuel, Integer> burnt = new LinkedHashMap<>();
     private FurnaceFuel burning;
     private int burnLeft;
+    /** 还没凑够一秒的那点燃烧：风门开大开小，一份燃料烧得快或慢。 */
+    private double burnShare;
+    private double air = 1;
     private boolean lit;
     private int blastSeconds;
     private Mixture contents = Mixture.empty(Heat.AMBIENT_K);
@@ -109,6 +112,16 @@ public final class FurnaceModel {
         return taken;
     }
 
+    /** 点着过的份数：烧完的加上正在烧的那一份（小炉的草木灰按这个算，木柴一着就算数）。 */
+    public int litCount(FurnaceFuel fuel) {
+        return burntCount(fuel) + (burning == fuel ? 1 : 0);
+    }
+
+    /** 从点着过的里结掉几份。正在烧的那一份可以先结，烧完时 {@link #burntCount} 从 −1 回到 0。 */
+    public void takeLit(FurnaceFuel fuel, int count) {
+        setBurnt(fuel, burntCount(fuel) - Math.min(count, litCount(fuel)));
+    }
+
     /** 风箱压一次：5 秒鼓风，最多积累 10 秒。 */
     public void pump() {
         blastSeconds = Math.min(BLAST_LIMIT, blastSeconds + BLAST_PER_PUMP);
@@ -116,6 +129,11 @@ public final class FurnaceModel {
 
     public int blastSeconds() {
         return blastSeconds;
+    }
+
+    /** 上一步供燃烧的风量（1 = 没有风门的平常风量）。 */
+    public double air() {
+        return air;
     }
 
     // ---- contents
@@ -222,20 +240,39 @@ public final class FurnaceModel {
             }
         }
         // 3 heat balance
+        air = params.air(blastSeconds > 0);
         double target = params.targetK(lit ? burning : null, blastSeconds > 0);
         double rate = target > temperature ? params.heatingRate() : params.coolingRate();
         temperature = temperature + (target - temperature) * rate;
-        if (burning != null && --burnLeft <= 0) {
-            burnt.merge(burning, 1, Integer::sum);
-            burning = null;
+        if (burning != null) {
+            burnShare += air;
+            int seconds = (int) (burnShare + 1e-9);
+            burnShare -= seconds;
+            burnLeft -= seconds;
+            if (burnLeft <= 0) {
+                burnt.merge(burning, 1, Integer::sum);
+                burning = null;
+            }
         }
         if (blastSeconds > 0) {
             blastSeconds--;
         }
         // 4-5 chemistry and phase separation
+        react(params, temperature, open);
+        // 6 lining
+        if (temperature > params.ratingK()) {
+            liningWear += temperature - params.ratingK();
+        }
+        if (temperature >= params.slagAttackK()) {
+            liningWear += params.slagWearPerMol() * SlagChemistry.attackMol(contents, params.lining());
+        }
+    }
+
+    /** 第 4、5 步单独做一次：给定温度下进空气、反应到稳态、排走气体。算例和配方查看器用它看"这个温度下一秒会怎样"。 */
+    public void react(FurnaceParams params, double temperature, boolean open) {
         double oxygen = params.chargeOxygenMol(open);
         atmosphere = oxygen > 0 ? Atmosphere.OXIDIZING
-                : contents.contains(TRTRSubstances.CARBON) || contents.contains(TRTRSubstances.CARBON_MONOXIDE)
+                : lit && params.smothered() || contents.contains(TRTRSubstances.CARBON) || contents.contains(TRTRSubstances.CARBON_MONOXIDE)
                         ? Atmosphere.REDUCING : Atmosphere.NEUTRAL;
         if (params.reactions() != null) {
             Mixture hot = contents.atTemperature(temperature);
@@ -252,13 +289,6 @@ public final class FurnaceModel {
                 offGas = spent.filter(substance -> substance.phaseAt(temperature) == Substance.Phase.GAS);
             }
         }
-        // 6 lining
-        if (temperature > params.ratingK()) {
-            liningWear += temperature - params.ratingK();
-        }
-        if (temperature >= params.slagAttackK()) {
-            liningWear += params.slagWearPerMol() * SlagChemistry.attackMol(contents, params.lining());
-        }
     }
 
     // ---- persistence (plain values; the block entity maps them to NBT)
@@ -273,7 +303,7 @@ public final class FurnaceModel {
     }
 
     public void setBurnt(FurnaceFuel fuel, int count) {
-        if (count <= 0) burnt.remove(fuel); else burnt.put(fuel, count);
+        if (count == 0) burnt.remove(fuel); else burnt.put(fuel, count);
     }
 
     public Map<FurnaceFuel, Integer> burntCounts() {

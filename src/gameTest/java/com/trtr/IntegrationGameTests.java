@@ -378,7 +378,7 @@ public class IntegrationGameTests {
         BlockPos pos = new BlockPos(3, 1, 3);
         helper.setBlock(pos, TRTRBlocks.CRUCIBLE_FURNACE.get());
         com.trtr.block.entity.CrucibleFurnaceBlockEntity furnace = helper.getBlockEntity(pos);
-        for (int i = 0; i < 8; i++) furnace.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 8; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         furnace.charge(Compositions.with(com.trtr.leadsilver.LeadSilverModule.LEAD_INGOT.get(), mix(com.trtr.chem.FluidSubstances.LEAD, 10)));
         helper.assertTrue(furnace.ignite(), "Lit");
         for (int second = 0; second < 120 && !furnace.crucible().molten(furnace.temperature()); second++) {

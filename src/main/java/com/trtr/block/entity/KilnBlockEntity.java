@@ -4,6 +4,7 @@ import com.trtr.TRTR;
 import com.trtr.TRTRBlockEntities;
 import com.trtr.chem.Heat;
 import com.trtr.crafting.KilnRecipes;
+import com.trtr.process.FurnaceParams;
 import com.trtr.process.KilnRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 陶窑（docs/012）：四个格位，每格最多 16 件；窑温够了并保温 30 秒后转变。 */
-public class KilnBlockEntity extends ThermalBlockEntity {
+public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     public static final int SLOTS = 4;
     public static final int SLOT_LIMIT = 16;
     /** 高过这个窑温用手掏砖，细泥砖急冷开裂（docs/017）。 */
@@ -47,14 +48,20 @@ public class KilnBlockEntity extends ThermalBlockEntity {
     }
 
     @Override
-    protected double targetTemperature(Heat.Fuel burning) {
-        return Heat.kilnTarget(burning, chimneyHeight());
+    public FurnaceParams params() {
+        return FurnaceParams.potteryKiln(chimneyHeight());
+    }
+
+    /** 陶窑靠烟囱抽风，没有进风口：风箱对着它等于没有炉子。 */
+    @Override
+    public boolean takesBlast() {
+        return false;
     }
 
     @Override
     protected void process() {
         for (int slot = 0; slot < SLOTS; slot++) {
-            ItemStack result = KilnRecipes.result(items.get(slot), temperature);
+            ItemStack result = result(items.get(slot), temperature());
             if (result == null) {
                 soak[slot] = 0;
             } else if (++soak[slot] >= KilnRules.SOAK_SECONDS) {
@@ -63,6 +70,15 @@ public class KilnBlockEntity extends ThermalBlockEntity {
                 soak[slot] = 0;
             }
         }
+    }
+
+    private ItemStack result(ItemStack stack, double temperatureK) {
+        return smothered() ? KilnRecipes.smotheredResult(stack, temperatureK) : KilnRecipes.result(stack, temperatureK);
+    }
+
+    /** 烧成了，可以取走。闷着烧的窑里，等着还原的矿还不算。 */
+    public boolean finished(ItemStack stack) {
+        return KilnRecipes.finished(stack) && !(smothered() && KilnRecipes.smotheredResult(stack, FINE_CLAY_SHOCK_K) != null);
     }
 
     /** 装入尽可能多的件数，返回装入了多少。 */
@@ -99,7 +115,7 @@ public class KilnBlockEntity extends ThermalBlockEntity {
         int chosen = -1;
         for (int slot = 0; slot < SLOTS; slot++) {
             if (items.get(slot).isEmpty()) continue;
-            if (KilnRecipes.finished(items.get(slot))) {
+            if (finished(items.get(slot))) {
                 chosen = slot;
                 break;
             }
@@ -141,6 +157,7 @@ public class KilnBlockEntity extends ThermalBlockEntity {
         return items.stream().allMatch(ItemStack::isEmpty);
     }
 
+    @Override
     public Component status() {
         int count = items.stream().mapToInt(ItemStack::getCount).sum();
         return Component.translatable("message.trtr.kiln_status", fireColorText(), fuelCount(), count);

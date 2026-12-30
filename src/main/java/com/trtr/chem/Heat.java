@@ -1,8 +1,8 @@
 package com.trtr.chem;
 
 /**
- * 炉窑热模型（docs/012）：每步温度向目标温度弛豫。
- * 目标 = 燃料火温 + 烟囱抽风 + 鼓风增量；熄火时为环境温度。
+ * 炉窑热模型的常数（docs/012）：早期两种燃料、火色分档、升降温速率、烟囱抽风。
+ * 目标温度由 {@code process.FurnaceParams.targetK} 算。
  */
 public final class Heat {
     public static final double AMBIENT_K = 293;
@@ -67,16 +67,6 @@ public final class Heat {
     public static double step(double temperatureK, double targetK) {
         double rate = targetK > temperatureK ? HEATING_RATE : COOLING_RATE;
         return temperatureK + (targetK - temperatureK) * rate;
-    }
-
-    /** 陶窑：烟囱每节 +40 K，最多三节。fuel 为 null 表示熄火。 */
-    public static double kilnTarget(Fuel fuel, int chimney) {
-        return fuel == null ? AMBIENT_K : fuel.flameK() + CHIMNEY_BONUS_K * Math.max(0, Math.min(MAX_CHIMNEY, chimney));
-    }
-
-    /** 坩埚炉：鼓风时加上燃料的鼓风增量。 */
-    public static double furnaceTarget(Fuel fuel, boolean blast) {
-        return fuel == null ? AMBIENT_K : fuel.flameK() + (blast ? fuel.blastBonusK() : 0);
     }
 
     private Heat() {}

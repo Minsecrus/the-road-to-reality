@@ -1,6 +1,5 @@
 package com.trtr.fluid;
 
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -35,7 +34,6 @@ public class ThermoPlugBlock extends SensorBlock {
     /** 被测方块的炉温；读不到返回 0。 */
     public static double temperatureAt(Level level, BlockPos pos) {
         var entity = level.getBlockEntity(pos);
-        if (entity instanceof ThermalBlockEntity thermal) return thermal.temperature();
         if (entity instanceof FurnaceBlockEntity furnace) return furnace.temperature();
         return 0;
     }

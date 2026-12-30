@@ -2,12 +2,12 @@ package com.trtr.block.entity;
 
 import com.trtr.TRTRBlockEntities;
 import com.trtr.TRTRItems;
-import com.trtr.chem.Heat;
 import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.component.MixtureNbt;
 import com.trtr.process.Crucible;
+import com.trtr.process.FurnaceParams;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -16,10 +16,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 
-/** 坩埚炉（docs/012）：保存坩埚内容物、炉温、鼓风余量。熔炼规则在 process.Crucible。 */
-public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements com.trtr.forge.BlastTarget {
-    public static final int BLAST_PER_PUMP = 5;
-    public static final int BLAST_LIMIT = 10;
+/** 坩埚炉（docs/012）：炉温、鼓风、炉料和反应在通用炉窑模型里，坩埚的分相与倒铜在 process.Crucible。 */
+public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
     public static final double RECYCLE_WEAR_LOSS = 0.2;
 
     private static final java.util.List<java.util.function.Predicate<ItemStack>> CHARGEABLE =
@@ -38,8 +36,7 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
         CAST_RESULTS.add(rule);
     }
 
-    private final Crucible crucible = new Crucible();
-    private int blast;
+    private final Crucible crucible = new Crucible(furnace);
 
     /**
      * docs/017 抗热震：夹砂坩埚受得住 20 次急冷急热。寿命记在炉子里的这只坩埚上（物品不带耐久，照旧能堆叠、能进配方）：
@@ -62,9 +59,9 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
     }
 
     private void wearCrucible() {
-        if (temperature > HOT_K) {
+        if (temperature() > HOT_K) {
             hot = true;
-        } else if (hot && temperature < COLD_K) {
+        } else if (hot && temperature() < COLD_K) {
             hot = false;
             if (!cracked() && ++heats >= CRUCIBLE_HEATS && level != null) {
                 level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.DECORATED_POT_SHATTER,
@@ -77,7 +74,7 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
     public ItemStack replaceCrucible() {
         Mixture rest = crucible.dump();
         heats = 0;
-        hot = temperature > HOT_K;
+        hot = temperature() > HOT_K;
         setChanged();
         return rest.isEmpty() ? ItemStack.EMPTY : Compositions.with(TRTRItems.SLAG.get(), rest);
     }
@@ -94,35 +91,25 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
         return getBlockState().getValue(com.trtr.block.CrucibleFurnaceBlock.OPEN);
     }
 
-    @Override
-    public boolean blast() {
-        pump();
-        return true;
-    }
-
-    /** 风箱压一次：5 秒鼓风，最多积累 10 秒。 */
-    public void pump() {
-        blast = Math.min(BLAST_LIMIT, blast + BLAST_PER_PUMP);
-        setChanged();
-    }
-
     public int blastSeconds() {
-        return blast;
+        return furnace.blastSeconds();
+    }
+
+    /** 裂了的坩埚兜不住东西：凝在里面的料不再反应，换了才能接着炼。 */
+    @Override
+    public FurnaceParams params() {
+        FurnaceParams params = FurnaceParams.crucibleFurnace();
+        return cracked() ? params.toBuilder().reactions(null).build() : params;
     }
 
     @Override
-    protected double targetTemperature(Heat.Fuel burning) {
-        return Heat.furnaceTarget(burning, blast > 0);
+    protected boolean isOpen() {
+        return lidOpen();
     }
 
     @Override
     protected void process() {
-        if (blast > 0) {
-            blast--;
-        }
         wearCrucible();
-        if (cracked()) return; // 裂了的坩埚兜不住东西，换了才能接着炼
-        crucible.step(temperature, lidOpen());
     }
 
     /** 这件物品能否从炉口装进坩埚。 */
@@ -159,7 +146,7 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
     }
 
     public boolean canCast(TRTRItems.CastShape shape) {
-        return !cracked() && crucible.canPour(temperature, shape.metalMol());
+        return !cracked() && crucible.canPour(temperature(), shape.metalMol());
     }
 
     /** 浇铸一件。锭范出铜锭（铜 ≥ 98%）或粗铜；其余出带成分的工具头。 */
@@ -180,7 +167,7 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
 
     /** 扒渣；没熔化时等于清空坩埚。没有东西可扒返回空。 */
     public ItemStack skim() {
-        Mixture removed = crucible.molten(temperature) ? crucible.skim() : crucible.dump();
+        Mixture removed = crucible.molten(temperature()) ? crucible.skim() : crucible.dump();
         setChanged();
         return removed.isEmpty() ? ItemStack.EMPTY : Compositions.with(TRTRItems.SLAG.get(), removed);
     }
@@ -208,13 +195,14 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
                 Component.translatable("substance.trtr." + main.id()), amount);
     }
 
+    @Override
     public Component status() {
         Component contents;
         if (cracked()) {
             contents = Component.translatable("message.trtr.crucible_cracked");
         } else if (crucible.isEmpty()) {
             contents = Component.translatable("message.trtr.crucible_empty");
-        } else if (crucible.molten(temperature)) {
+        } else if (crucible.molten(temperature())) {
             contents = moltenText(crucible.metal(), crucible.pourable() / Compositions.INGOT_MOL);
         } else {
             contents = Component.translatable("message.trtr.crucible_solid");
@@ -236,8 +224,6 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.put("crucible", MixtureNbt.write(crucible.contents()));
-        tag.putInt("blast", blast);
         tag.putInt("heats", heats);
         tag.putBoolean("hot", hot);
     }
@@ -245,8 +231,9 @@ public class CrucibleFurnaceBlockEntity extends ThermalBlockEntity implements co
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        crucible.setContents(MixtureNbt.read(tag.getCompound("crucible")));
-        blast = tag.getInt("blast");
+        if (tag.contains("crucible")) { // saved before the shared furnace model
+            crucible.setContents(MixtureNbt.read(tag.getCompound("crucible")));
+        }
         heats = tag.getInt("heats");
         hot = tag.getBoolean("hot");
     }

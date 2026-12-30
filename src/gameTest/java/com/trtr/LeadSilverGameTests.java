@@ -126,7 +126,7 @@ public class LeadSilverGameTests {
     private static KilnBlockEntity kiln(GameTestHelper helper, BlockPos pos, ItemStack stack) {
         helper.setBlock(pos, TRTRBlocks.KILN.get());
         KilnBlockEntity kiln = helper.getBlockEntity(pos);
-        for (int i = 0; i < 4; i++) kiln.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 4; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         helper.assertTrue(kiln.insert(stack) == 1, "The kiln takes " + stack);
         helper.assertTrue(kiln.ignite(), "The kiln lights");
         return kiln;
@@ -237,7 +237,7 @@ public class LeadSilverGameTests {
         helper.assertTrue(CrucibleFurnaceBlockEntity.chargeable(halfRoasted), "Roasted galena goes in the crucible");
         helper.assertTrue(!CrucibleFurnaceBlockEntity.chargeable(chunk(OreType.PYRITE)), "Other ore chunks still do not");
         helper.assertTrue(furnace.charge(halfRoasted), "Charged");
-        for (int i = 0; i < 4; i++) furnace.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 4; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         furnace.ignite();
         for (int i = 0; i < 120; i++) furnace.stepSecond();
         near(helper, 12, furnace.crucible().metal().amountOf(LEAD), EPS, "Self-reduction gives all the lead");

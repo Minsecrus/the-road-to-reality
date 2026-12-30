@@ -10,7 +10,6 @@ import com.trtr.block.FirewoodStackBlock;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.block.entity.FirewoodStackBlockEntity;
 import com.trtr.block.entity.KilnBlockEntity;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.compat.recipes.EntryText;
 import com.trtr.compat.recipes.InfoGate;
 import com.trtr.forge.ForgeHearthBlockEntity;

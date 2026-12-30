@@ -2,8 +2,7 @@ package com.trtr.forge;
 
 import com.trtr.block.FacingShapes;
 import com.trtr.block.FirewoodStackBlock;
-import com.trtr.block.entity.ThermalBlockEntity;
-import com.trtr.chem.Heat;
+import com.trtr.block.entity.SmallFurnaceBlockEntity;
 import com.trtr.crafting.KnappingMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -74,7 +73,7 @@ public class ForgeHearthBlock extends Block implements EntityBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide() || type != ForgeModule.FORGE_HEARTH_ENTITY.get() ? null
-                : (BlockEntityTicker<T>) (BlockEntityTicker<ForgeHearthBlockEntity>) ThermalBlockEntity::serverTick;
+                : (BlockEntityTicker<T>) (BlockEntityTicker<ForgeHearthBlockEntity>) com.trtr.multiblock.FurnaceBlockEntity::serverTick;
     }
 
     private static void say(Player player, String key) {
@@ -93,7 +92,7 @@ public class ForgeHearthBlock extends Block implements EntityBlock {
         if (!(level.getBlockEntity(pos) instanceof ForgeHearthBlockEntity hearth)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
-        Heat.Fuel fuel = ThermalBlockEntity.fuelOf(stack);
+        com.trtr.process.FurnaceFuel fuel = SmallFurnaceBlockEntity.smallFuelOf(stack);
         boolean torch = FirewoodStackBlock.isTorch(stack);
         boolean tongs = TongsItem.isTongs(stack);
         boolean piece = Workpieces.isPiece(stack);
@@ -113,7 +112,7 @@ public class ForgeHearthBlock extends Block implements EntityBlock {
                 return ItemInteractionResult.CONSUME;
             }
         } else if (fuel != null) {
-            if (fuel != Heat.Fuel.CHARCOAL) {
+            if (fuel != com.trtr.process.FurnaceFuel.CHARCOAL) {
                 say(player, "needs_charcoal");
                 return ItemInteractionResult.CONSUME;
             }

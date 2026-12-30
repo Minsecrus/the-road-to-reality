@@ -62,6 +62,8 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
     public static final double SLAG_ITEM_MOL = 20;
     /** 风断了多少刻算停风。 */
     private static final int BLAST_HOLD_TICKS = 30;
+    /** 出铁口敞着时还进得了炉膛的风。 */
+    private static final double OPEN_HOLE_BLAST = 0.5;
     private static final int CHANNEL_LIMIT = 64;
 
     private final List<Burden> column = new ArrayList<>();
@@ -75,6 +77,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
     private double blastRatio;
     private double blastK = Heat.AMBIENT_K;
     private long blastTick = Long.MIN_VALUE;
+    private long tapOpenTick = Long.MIN_VALUE / 2;
     private double stoveGas;
     private double stoveTaken;
     private Result last = BlastFurnaceRules.solve(Burden.empty(), Heat.AMBIENT_K, BlastFurnaceRules.MIN_HEIGHT, 0);
@@ -257,8 +260,10 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         blastTick = level == null ? 0 : level.getGameTime();
     }
 
+    /** 炉壁上的风门关小了，鼓风机的风就只进来一部分：慢风，炉料下得慢，铁也出得慢。开到全开不会多出风来。 */
     private double currentBlast() {
-        return level != null && level.getGameTime() - blastTick <= BLAST_HOLD_TICKS ? blastRatio : 0;
+        return level != null && level.getGameTime() - blastTick <= BLAST_HOLD_TICKS
+                ? blastRatio * Math.min(1, air()) * (level.getGameTime() - tapOpenTick <= BLAST_HOLD_TICKS ? OPEN_HOLE_BLAST : 1) : 0;
     }
 
     /** 热风炉来取炉顶煤气：要 wanted mol CO，返回给到的比例。只有盖了料钟才收得到煤气。 */
@@ -542,16 +547,36 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
 
     /** 出铁：捅开出铁口，铁水沿砂沟流进锭模、砂型和转炉。返回给玩家看的话。 */
     public Component tap(BlockPos tapHole) {
+        Component refusal = refusesTap(tapHole);
+        if (refusal != null) {
+            return refusal;
+        }
+        double poured = run(tapHole);
+        return Component.translatable("message.trtr.blast_furnace.tapped",
+                String.format(Locale.ROOT, "%.1f", poured / BlastFurnaceRules.INGOT_FE_MOL),
+                String.format(Locale.ROOT, "%.1f", hearthIronMol() / BlastFurnaceRules.INGOT_FE_MOL));
+    }
+
+    /** 此刻捅开出铁口流不流得出铁：流不出就说为什么，流得出返回 null。 */
+    public Component refusesTap(BlockPos tapHole) {
         if (frozen) {
             return Component.translatable("message.trtr.blast_furnace.frozen");
         }
         if (hearthIronMol() < BlastFurnaceRules.INGOT_FE_MOL) {
             return Component.translatable("message.trtr.blast_furnace.nothing_to_tap");
         }
+        return channel(tapHole).isEmpty() ? Component.translatable("message.trtr.blast_furnace.no_channel") : null;
+    }
+
+    /** 出铁口敞着（泥炮捅开、还没堵上）：风从那里漏掉一半。泥炮每秒报一次。 */
+    public void tapHoleOpen() {
+        tapOpenTick = level == null ? tapOpenTick : level.getGameTime();
+    }
+
+    /** 炉缸里的铁沿砂沟流下去，接得住多少流多少。返回流走的铁，mol。 */
+    public double run(BlockPos tapHole) {
+        if (refusesTap(tapHole) != null) return 0;
         List<BlockEntity> receivers = channel(tapHole);
-        if (receivers.isEmpty()) {
-            return Component.translatable("message.trtr.blast_furnace.no_channel");
-        }
         long now = level.getGameTime();
         double poured = 0;
         for (BlockEntity receiver : receivers) {
@@ -568,9 +593,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         if (poured > 0 && level instanceof ServerLevel server) {
             Milestones.awardNear(server, worldPosition, 16, "steam/continuous_iron");
         }
-        return Component.translatable("message.trtr.blast_furnace.tapped",
-                String.format(Locale.ROOT, "%.1f", poured / BlastFurnaceRules.INGOT_FE_MOL),
-                String.format(Locale.ROOT, "%.1f", hearthIronMol() / BlastFurnaceRules.INGOT_FE_MOL));
+        return poured;
     }
 
     /** 出渣：渣从出渣口流出来，凝成渣块掉在口外。 */

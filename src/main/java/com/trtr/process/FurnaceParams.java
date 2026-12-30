@@ -2,7 +2,6 @@ package com.trtr.process;
 
 import com.trtr.chem.Heat;
 import com.trtr.chem.ReactionRegistry;
-import com.trtr.chem.TRTRReactions;
 import com.trtr.multiblock.Cell;
 import com.trtr.multiblock.MasonryScan;
 
@@ -25,12 +24,19 @@ public final class FurnaceParams {
     /** 渣开始侵蚀炉衬的温度。 */
     public static final double SLAG_ATTACK_K = 1500;
 
+    /** 风门关到这个风量以下，烟气里就没有剩下的氧：炉料泡在 CO 里。 */
+    public static final double SMOTHER_BELOW = 0.5;
+    /** 炉温随风量变得比燃料消耗慢得多：风量减到三分之一，净温升还剩八成。 */
+    public static final double DAMPER_EXPONENT = 0.2;
+
+    private final double damper;
     private final double draughtPerCellK;
     private final int stackCells;
     private final int maxDraughtCells;
     private final double draughtFactor;
     private final double lossFactor;
     private final boolean blastAllowed;
+    private final double hardBlastK;
     private final double maxTargetK;
     private final double heatingRate;
     private final double coolingRate;
@@ -47,12 +53,14 @@ public final class FurnaceParams {
     private final double contentsCapacityMol;
 
     private FurnaceParams(Builder b) {
+        this.damper = b.damper;
         this.draughtPerCellK = b.draughtPerCellK;
         this.stackCells = b.stackCells;
         this.maxDraughtCells = b.maxDraughtCells;
         this.draughtFactor = b.draughtFactor;
         this.lossFactor = b.lossFactor;
         this.blastAllowed = b.blastAllowed;
+        this.hardBlastK = b.hardBlastK;
         this.maxTargetK = b.maxTargetK;
         this.heatingRate = b.heatingRate;
         this.coolingRate = b.coolingRate;
@@ -75,12 +83,14 @@ public final class FurnaceParams {
 
     public Builder toBuilder() {
         Builder b = new Builder();
+        b.damper = damper;
         b.draughtPerCellK = draughtPerCellK;
         b.stackCells = stackCells;
         b.maxDraughtCells = maxDraughtCells;
         b.draughtFactor = draughtFactor;
         b.lossFactor = lossFactor;
         b.blastAllowed = blastAllowed;
+        b.hardBlastK = hardBlastK;
         b.maxTargetK = maxTargetK;
         b.heatingRate = heatingRate;
         b.coolingRate = coolingRate;
@@ -98,16 +108,23 @@ public final class FurnaceParams {
         return b;
     }
 
-    /** M2 陶窑（docs/012）：烟囱每节 +40 K、最多三节，不鼓风，充足空气，炉体不损耗。 */
+    /**
+     * 陶窑（docs/012）：烟囱每节 +40 K、最多三节，不鼓风，充足空气，炉体不损耗。
+     * 窑里装的是一件件物品，转变由 {@link KilnRules} 按件算，所以模型这里没有反应表。
+     */
     public static FurnaceParams potteryKiln(int chimney) {
-        return builder().stack(chimney, Heat.MAX_CHIMNEY).air(EXCESS_AIR_MOL, EXCESS_AIR_MOL)
-                .reactions(TRTRReactions.kilnRegistry()).build();
+        return builder().stack(chimney, Heat.MAX_CHIMNEY).air(EXCESS_AIR_MOL, EXCESS_AIR_MOL).build();
     }
 
-    /** M2 坩埚炉（docs/012）：无烟囱，可鼓风，开盖每步进 0.15 mol O2，容量 160 mol。 */
+    /** 坩埚炉（docs/012）：无烟囱，可鼓风，开盖每步进 0.15 mol O2，容量 160 mol。 */
     public static FurnaceParams crucibleFurnace() {
         return builder().stack(0, 0).blast(true).air(Crucible.AIR_PER_STEP_MOL, 0)
                 .reactions(Crucible.reactions()).contentsCapacity(Crucible.CAPACITY_MOL).build();
+    }
+
+    /** 锻炉（docs/013）：无烟囱，可鼓风；猛吹再加 {@link ForgeHeat#HARD_BLAST_BONUS_K}。工件按件升温，模型里没有炉料。 */
+    public static FurnaceParams forgeHearth(boolean hardBlast) {
+        return builder().stack(0, 0).blast(true).hardBlast(hardBlast ? ForgeHeat.HARD_BLAST_BONUS_K : 0).build();
     }
 
     /**
@@ -130,7 +147,8 @@ public final class FurnaceParams {
 
     /**
      * 目标温度 = 环境 + 净热功率 ÷ 散热系数（docs/018）。净热功率以"参考散热下的温升"计量：
-     * 燃料火温 − 环境 + 抽风 + 鼓风。熄火（fuel == null）时为环境温度。上限为燃料的冷风极限和设备上限。
+     * 燃料火温 − 环境 + 抽风 + 鼓风。熄火（fuel == null）时为环境温度。上限为燃料的冷风极限和设备上限；
+     * 猛吹的那一截加在上限之后。风门改的是净热功率。
      */
     public double targetK(FurnaceFuel fuel, boolean blast) {
         if (fuel == null) {
@@ -138,12 +156,27 @@ public final class FurnaceParams {
         }
         double net = fuel.flameK() - Heat.AMBIENT_K + draughtPerCellK * draughtCells(fuel) * draughtFactor
                 + (blast && blastAllowed ? fuel.blastBonusK() : 0);
-        return Math.min(Heat.AMBIENT_K + net / lossFactor, Math.min(fuel.ceilingK(), maxTargetK));
+        double air = air(blast);
+        if (air != 1) {
+            net *= Math.pow(air, DAMPER_EXPONENT);
+        }
+        return Math.min(Heat.AMBIENT_K + net / lossFactor, Math.min(fuel.ceilingK(), maxTargetK))
+                + (blast && blastAllowed ? hardBlastK : 0);
     }
 
-    /** 每步到达炉料的 O2：open 表示炉盖或炉门开着。 */
+    /** 每步到达炉料的 O2：open 表示炉盖或炉门开着；闷着烧的炉子里没有。 */
     public double chargeOxygenMol(boolean open) {
-        return open ? openAirMol : closedAirMol;
+        return smothered() ? 0 : open ? openAirMol : closedAirMol;
+    }
+
+    /** 供燃烧的风量，以没装风门时为 1。鼓着风的时候风从风箱来，风门不起作用。 */
+    public double air(boolean blast) {
+        return blast && blastAllowed ? 1 : damper;
+    }
+
+    /** 风门关得太小，火闷着烧。 */
+    public boolean smothered() {
+        return damper < SMOTHER_BELOW;
     }
 
     public double draughtPerCellK() { return draughtPerCellK; }
@@ -166,12 +199,14 @@ public final class FurnaceParams {
     public double contentsCapacityMol() { return contentsCapacityMol; }
 
     public static final class Builder {
+        private double damper = 1;
         private double draughtPerCellK = Heat.CHIMNEY_BONUS_K;
         private int stackCells;
         private int maxDraughtCells = Integer.MAX_VALUE;
         private double draughtFactor = 1.0;
         private double lossFactor = 1.0;
         private boolean blastAllowed;
+        private double hardBlastK;
         private double maxTargetK = Double.POSITIVE_INFINITY;
         private double heatingRate = Heat.HEATING_RATE;
         private double coolingRate = Heat.COOLING_RATE;
@@ -186,6 +221,12 @@ public final class FurnaceParams {
         private ReactionRegistry reactions;
         private int fuelCapacity = 16;
         private double contentsCapacityMol = Double.POSITIVE_INFINITY;
+
+        /** 风门放进来的风量：1 是没装风门。 */
+        public Builder damper(double air) {
+            this.damper = air;
+            return this;
+        }
 
         /** 烟囱（或竖窑内膛）高度，以及设备允许计入的最大格数。 */
         public Builder stack(int cells, int maxCells) {
@@ -211,6 +252,12 @@ public final class FurnaceParams {
 
         public Builder blast(boolean allowed) {
             this.blastAllowed = allowed;
+            return this;
+        }
+
+        /** 猛吹时在鼓风之上再加的温度。 */
+        public Builder hardBlast(double extraK) {
+            this.hardBlastK = extraK;
             return this;
         }
 

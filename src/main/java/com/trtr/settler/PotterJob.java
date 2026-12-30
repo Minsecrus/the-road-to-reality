@@ -4,8 +4,7 @@ import java.util.function.Predicate;
 
 import com.trtr.TRTRBlocks;
 import com.trtr.block.entity.KilnBlockEntity;
-import com.trtr.block.entity.ThermalBlockEntity;
-import com.trtr.chem.Heat;
+import com.trtr.block.entity.SmallFurnaceBlockEntity;
 import com.trtr.civ.Milestone;
 import com.trtr.crafting.KilnRecipes;
 import net.minecraft.core.BlockPos;
@@ -24,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class PotterJob extends Profession {
     public static final int FUEL_PER_FIRING = 4;
     private static final Predicate<ItemStack> WARE = stack -> stack.is(SettlerModule.POTTER_WARE);
-    private static final Predicate<ItemStack> FUEL = stack -> ThermalBlockEntity.fuelOf(stack) != null;
+    private static final Predicate<ItemStack> FUEL = stack -> SmallFurnaceBlockEntity.smallFuelOf(stack) != null;
 
     PotterJob() {
         super("potter", Milestone.FIRED_POTTERY.level());
@@ -85,7 +84,7 @@ public final class PotterJob extends Profession {
     private static void stoke(SettlerEntity worker, KilnBlockEntity kiln) {
         while (kiln.fuelCount() < FUEL_PER_FIRING) {
             ItemStack fuel = worker.takeCarried(FUEL);
-            Heat.Fuel kind = ThermalBlockEntity.fuelOf(fuel);
+            com.trtr.process.FurnaceFuel kind = SmallFurnaceBlockEntity.smallFuelOf(fuel);
             if (kind == null || !kiln.addFuel(kind)) break;
         }
     }

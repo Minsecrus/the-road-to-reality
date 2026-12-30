@@ -4,7 +4,6 @@ import java.util.List;
 import java.util.Map;
 
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.chem.Mixture;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidModule;
@@ -63,8 +62,9 @@ final class DeviceCues {
         if (!entity.getBlockState().hasProperty(BlockStateProperties.LIT) || !entity.getBlockState().getValue(BlockStateProperties.LIT)) return;
         double temperature;
         boolean smothered = false;
-        if (entity instanceof ThermalBlockEntity thermal) {
-            temperature = thermal.temperature();
+        if (entity instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
+            temperature = small.temperature();
+            smothered = small.smothered();
         } else if (entity instanceof FurnaceBlockEntity furnace) {
             temperature = furnace.temperature();
             smothered = furnace.furnace().isLit() && furnace.furnace().atmosphere() == FurnaceModel.Atmosphere.REDUCING;

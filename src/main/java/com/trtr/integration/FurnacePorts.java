@@ -1,6 +1,6 @@
 package com.trtr.integration;
 
-import com.trtr.block.entity.ThermalBlockEntity;
+import com.trtr.block.entity.SmallFurnaceBlockEntity;
 import com.trtr.bloomery.BloomeryModule;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.fluid.ItemPort;
@@ -44,9 +44,9 @@ public final class FurnacePorts {
         port(event, com.trtr.TRTRBlockEntities.KILN.get(), kiln -> new ItemPort.Device() {
             @Override
             public boolean insertItem(ItemStack one, boolean simulate) {
-                var fuel = ThermalBlockEntity.fuelOf(one);
+                var fuel = SmallFurnaceBlockEntity.smallFuelOf(one);
                 if (fuel != null) {
-                    if (kiln.fuelCount() >= ThermalBlockEntity.FUEL_CAPACITY) return false;
+                    if (kiln.fuelCount() >= SmallFurnaceBlockEntity.FUEL_CAPACITY) return false;
                     if (!simulate) kiln.addFuel(fuel);
                     return true;
                 }
@@ -58,7 +58,7 @@ public final class FurnacePorts {
             public ItemStack extractItem(int max, boolean simulate) {
                 for (int slot = 0; slot < com.trtr.block.entity.KilnBlockEntity.SLOTS; slot++) {
                     ItemStack present = kiln.getItem(slot);
-                    if (!present.isEmpty() && KilnRecipes.finished(present)) {
+                    if (!present.isEmpty() && kiln.finished(present)) {
                         return simulate ? present.copyWithCount(Math.min(max, present.getCount())) : kiln.takeOut(slot, max);
                     }
                 }
@@ -67,9 +67,9 @@ public final class FurnacePorts {
         });
         // 坩埚炉：炉料和燃料进；浇铸留给手。
         port(event, com.trtr.TRTRBlockEntities.CRUCIBLE_FURNACE.get(), furnace -> (one, simulate) -> {
-            var fuel = ThermalBlockEntity.fuelOf(one);
+            var fuel = SmallFurnaceBlockEntity.smallFuelOf(one);
             if (fuel != null) {
-                if (furnace.fuelCount() >= ThermalBlockEntity.FUEL_CAPACITY) return false;
+                if (furnace.fuelCount() >= SmallFurnaceBlockEntity.FUEL_CAPACITY) return false;
                 if (!simulate) furnace.addFuel(fuel);
                 return true;
             }
@@ -89,8 +89,8 @@ public final class FurnacePorts {
         });
         // 锻炉：只收燃料（工件的位置与火候是锻造玩法）。
         port(event, com.trtr.forge.ForgeModule.FORGE_HEARTH_ENTITY.get(), hearth -> (one, simulate) -> {
-            var fuel = ThermalBlockEntity.fuelOf(one);
-            if (fuel == null || hearth.fuelCount() >= ThermalBlockEntity.FUEL_CAPACITY) return false;
+            var fuel = SmallFurnaceBlockEntity.smallFuelOf(one);
+            if (fuel == null || hearth.fuelCount() >= SmallFurnaceBlockEntity.FUEL_CAPACITY) return false;
             if (!simulate) hearth.addFuel(fuel);
             return true;
         });

@@ -1,7 +1,6 @@
 package com.trtr.life;
 
 import com.trtr.TRTR;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.ProtectionRules;
 import com.trtr.process.ProtectionRules.Hazard;
@@ -31,7 +30,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
  * <li>强光：盯着 {@link ProtectionRules#GLARE_K} 以上的炉子或通电的电弧炉看（准星落在上面，8 格内），每秒一次失明 3 秒。</li>
  * <li>溅眼：锤、钎打岩面迸出石屑（一锤一成），往碱液槽（pH ≥ 11.5）、灌了水的消化坑里加料溅起碱液（三成），给一次失明。</li>
  * </ul>
- * 别的模块的炉子、槽、坑不必改：炉子按 {@code ThermalBlockEntity}、{@code FurnaceBlockEntity} 的炉温算，溅眼在右键事件里先看一眼。
+ * 别的模块的炉子、槽、坑不必改：炉子按 {@code FurnaceBlockEntity} 的炉温算，溅眼在右键事件里先看一眼。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class EyeHazards {
@@ -54,7 +53,6 @@ public final class EyeHazards {
                 && arc.kind() == com.trtr.electric.ElectricFurnaceBlockEntity.Kind.ARC && arc.isLit()) {
             return true;
         }
-        if (entity instanceof ThermalBlockEntity thermal) return thermal.isLit() && thermal.temperature() >= ProtectionRules.GLARE_K;
         if (entity instanceof FurnaceBlockEntity furnace) return furnace.isLit() && furnace.temperature() >= ProtectionRules.GLARE_K;
         return false;
     }

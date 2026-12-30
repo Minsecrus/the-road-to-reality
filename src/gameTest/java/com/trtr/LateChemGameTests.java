@@ -235,12 +235,12 @@ public class LateChemGameTests {
         }
         double chargedCopper = furnace.crucible().contents().amountOf(TRTRSubstances.COPPER_OXIDE);
         for (int i = 0; i < 3; i++) helper.assertTrue(furnace.charge(new ItemStack(Items.CHARCOAL)), "Charcoal as the reductant");
-        for (int i = 0; i < 8; i++) furnace.addFuel(Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 8; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         furnace.ignite();
         for (int second = 0; second < 400 && !(furnace.crucible().molten(furnace.temperature())
                 && furnace.crucible().contents().amountOf(TRTRSubstances.COPPER_OXIDE) < 1e-6); second++) {
             if (second % 4 == 0) furnace.pump();
-            if (furnace.fuelCount() < 4) furnace.addFuel(Heat.Fuel.CHARCOAL);
+            if (furnace.fuelCount() < 4) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
             furnace.stepSecond();
         }
         Mixture melt = furnace.crucible().metal();
@@ -253,7 +253,7 @@ public class LateChemGameTests {
         helper.getLevel().setBlock(helper.absolutePos(furnacePos), helper.getBlockState(furnacePos).setValue(CrucibleFurnaceBlock.OPEN, true), 3);
         for (int second = 0; second < 600 && !MaterialProperties.isIngotGrade(furnace.crucible().metal()); second++) {
             if (second % 4 == 0) furnace.pump();
-            if (furnace.fuelCount() < 4) furnace.addFuel(Heat.Fuel.CHARCOAL);
+            if (furnace.fuelCount() < 4) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
             furnace.stepSecond();
         }
         melt = furnace.crucible().metal();

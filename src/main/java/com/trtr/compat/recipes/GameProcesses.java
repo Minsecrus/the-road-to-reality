@@ -211,6 +211,16 @@ public final class GameProcesses {
                 continue;
             }
             seen.add(input);
+            // 风门关死的窑：矿在 CO 里还原（赤铁矿变磁铁矿）。
+            ItemStack smothered = isOre(input) ? KilnRecipes.smotheredResult(input, com.trtr.process.Roasting.MAGNETISE_K) : null;
+            ItemStack aired = smothered == null ? null : KilnRecipes.result(input, com.trtr.process.Roasting.MAGNETISE_K);
+            if (smothered != null && (aired == null || !ItemStack.matches(smothered, aired))) {
+                ProcessEntry.Builder entry = ProcessEntry.of(ProcessCategory.KILN, path(input) + "_smothered_" + entries.size())
+                        .in(Stacks.slot(input)).out(Stacks.slot(smothered)).temperature(com.trtr.process.Roasting.MAGNETISE_K)
+                        .cond("kiln_smothered", Arg.temp(com.trtr.process.Roasting.MAGNETISE_K), Arg.num(KilnRules.SOAK_SECONDS));
+                kilnFuel(entry, com.trtr.process.Roasting.MAGNETISE_K);
+                entries.add(entry.build());
+            }
             double first = Thresholds.lowest(t -> KilnRecipes.result(input, t) != null, SCAN_FROM_K, SCAN_TO_K);
             if (Double.isNaN(first)) continue;
             ItemStack atFirst = KilnRecipes.result(input, first);
@@ -256,7 +266,7 @@ public final class GameProcesses {
         double bestTarget = Double.MAX_VALUE;
         for (Heat.Fuel fuel : Heat.Fuel.values()) {
             for (int chimney = 0; chimney <= Heat.MAX_CHIMNEY; chimney++) {
-                double target = Heat.kilnTarget(fuel, chimney);
+                double target = com.trtr.process.FurnaceParams.potteryKiln(chimney).targetK(com.trtr.process.FurnaceFuel.of(fuel), false);
                 if (target > temperature && target < bestTarget) {
                     bestTarget = target;
                     bestFuel = fuel;

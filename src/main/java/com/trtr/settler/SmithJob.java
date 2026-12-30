@@ -3,7 +3,6 @@ package com.trtr.settler;
 import java.util.function.Predicate;
 
 import com.trtr.TRTRItems;
-import com.trtr.chem.Heat;
 import com.trtr.forge.ForgeAnvilBlockEntity;
 import com.trtr.forge.ForgeHearthBlockEntity;
 import com.trtr.forge.ForgeModule;
@@ -134,7 +133,7 @@ public final class SmithJob extends Profession {
             if (worker.carried(CHARCOAL) > 0) {
                 return new Task(station, 10, () -> {
                     while (hearth.fuelCount() < FUEL && !worker.takeCarried(CHARCOAL).isEmpty()) {
-                        hearth.addFuel(Heat.Fuel.CHARCOAL);
+                        hearth.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
                     }
                 });
             }

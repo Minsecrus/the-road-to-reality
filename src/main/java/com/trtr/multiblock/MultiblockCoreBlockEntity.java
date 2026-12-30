@@ -25,6 +25,7 @@ public abstract class MultiblockCoreBlockEntity extends FurnaceBlockEntity {
     private FurnaceParams cachedParams;
     private boolean dirty = true;
     private int stepsSinceScan;
+    private final List<BlockPos> dampers = new ArrayList<>();
 
     protected MultiblockCoreBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -67,9 +68,23 @@ public abstract class MultiblockCoreBlockEntity extends FurnaceBlockEntity {
             dirty = false;
             stepsSinceScan = 0;
             StructureWatch.track(this);
+            dampers.clear();
+            for (Pos wall : scan.walls()) {
+                BlockPos pos = new BlockPos(wall.x(), wall.y(), wall.z());
+                if (level.getBlockState(pos).getBlock() instanceof com.trtr.furnacegear.DamperBlock) dampers.add(pos);
+            }
             onRescan(scan);
         }
         return scan;
+    }
+
+    /** 自由砌筑的炉子，风门砌在炉壁上。 */
+    @Override
+    public double air() {
+        scan();
+        double air = Double.NaN;
+        for (BlockPos damper : dampers) air = narrower(air, damper);
+        return Double.isNaN(air) ? 1 : air;
     }
 
     public boolean structureValid() {
@@ -116,7 +131,7 @@ public abstract class MultiblockCoreBlockEntity extends FurnaceBlockEntity {
         double rating = Double.POSITIVE_INFINITY;
         for (Pos wall : scan.walls()) {
             BlockPos pos = new BlockPos(wall.x(), wall.y(), wall.z());
-            if (pos.equals(worldPosition)) continue;
+            if (pos.equals(worldPosition) || dampers.contains(pos)) continue;
             RefractoryTier tier = MasonryTags.tierOf(level.getBlockState(pos));
             double value = tier == null ? 0 : tier.ratingK();
             if (value < rating) {

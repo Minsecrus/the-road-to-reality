@@ -3,7 +3,6 @@ package com.trtr.synthesis;
 import java.util.Locale;
 
 import com.trtr.block.RunningState;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
@@ -118,8 +117,8 @@ public abstract class SynthesisBlockEntity extends BlockEntity {
         }
         BlockPos below = pos.below();
         BlockState state = level.getBlockState(below);
-        if (level.getBlockEntity(below) instanceof ThermalBlockEntity thermal) {
-            return thermal.isLit() ? thermal.temperature() : Double.NaN;
+        if (level.getBlockEntity(below) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
+            return small.isLit() ? small.temperature() : Double.NaN;
         }
         if (state.is(BlockTags.FIRE) || state.getFluidState().is(FluidTags.LAVA)) {
             return CAMPFIRE_K;

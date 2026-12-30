@@ -295,7 +295,6 @@ public class ChemWorksGameTests {
         for (int i = 0; i < seconds; i++) {
             if (entity instanceof com.trtr.fluid.VesselBlockEntity vessel) vessel.stepSecond();
             else if (entity instanceof com.trtr.multiblock.FurnaceBlockEntity furnace) furnace.stepSecond();
-            else if (entity instanceof com.trtr.block.entity.ThermalBlockEntity thermal) thermal.stepSecond();
             else if (entity instanceof com.trtr.chemworks.DeviceBlock.Steppable device) device.stepSecond();
         }
     }
@@ -607,7 +606,7 @@ public class ChemWorksGameTests {
         helper.setBlock(kilnPos, com.trtr.TRTRBlocks.KILN.get());
         com.trtr.block.entity.KilnBlockEntity kiln = helper.getBlockEntity(kilnPos);
         kiln.insert(firstStage);
-        for (int i = 0; i < 2; i++) kiln.addFuel(com.trtr.chem.Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 2; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         kiln.ignite();
         for (int i = 0; i < 120; i++) { run(kiln, 1); run(second, 1); }
         ItemStack fired = kiln.takeOut();
@@ -643,7 +642,7 @@ public class ChemWorksGameTests {
         helper.setBlock(kilnPos, com.trtr.TRTRBlocks.KILN.get());
         com.trtr.block.entity.KilnBlockEntity kiln = helper.getBlockEntity(kilnPos);
         kiln.insert(charge);
-        for (int i = 0; i < 3; i++) kiln.addFuel(com.trtr.chem.Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 3; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         kiln.ignite();
         run(kiln, 150);
         ItemStack ash = kiln.takeOut();
@@ -700,7 +699,7 @@ public class ChemWorksGameTests {
         helper.setBlock(kilnPos, com.trtr.TRTRBlocks.KILN.get());
         com.trtr.block.entity.KilnBlockEntity kiln = helper.getBlockEntity(kilnPos);
         kiln.insert(charge);
-        for (int i = 0; i < 3; i++) kiln.addFuel(com.trtr.chem.Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 3; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         kiln.ignite();
         run(kiln, 150);
         ItemStack roasted = kiln.takeOut();
@@ -729,7 +728,7 @@ public class ChemWorksGameTests {
         helper.setBlock(kilnPos, com.trtr.TRTRBlocks.KILN.get());
         kiln = helper.getBlockEntity(kilnPos);
         kiln.insert(precipitate);
-        for (int i = 0; i < 2; i++) kiln.addFuel(com.trtr.chem.Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 2; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         kiln.ignite();
         run(kiln, 150);
         ItemStack catalyst = craftStacks(helper, 2, kiln.takeOut(), new ItemStack(com.trtr.lime.LimeModule.POTASH.get()),
@@ -764,7 +763,7 @@ public class ChemWorksGameTests {
         helper.assertTrue(tower.liquor().volumeMb() > 900, "The brine goes up the tower");
 
         kiln.insert(new ItemStack(com.trtr.lime.LimeModule.LIMESTONE_ITEM.get()));
-        for (int i = 0; i < 2; i++) kiln.addFuel(com.trtr.chem.Heat.Fuel.CHARCOAL);
+        for (int i = 0; i < 2; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
         kiln.ignite();
         run(kiln, 150);
         helper.assertTrue(kiln.takeOut().is(com.trtr.lime.LimeModule.QUICKLIME.get()), "The kiln burns the limestone");
@@ -792,7 +791,7 @@ public class ChemWorksGameTests {
         helper.setBlock(pipePos.above(), com.trtr.fluid.FluidModule.GAS_HOLDER.get());
         com.trtr.fluid.GasHolderBlockEntity holder = helper.getBlockEntity(pipePos.above());
         kiln.insert(bicarb);
-        kiln.addFuel(com.trtr.chem.Heat.Fuel.FIREWOOD);
+        kiln.addFuel(com.trtr.process.FurnaceFuel.FIREWOOD);
         kiln.ignite();
         run(kiln, 80);
         ItemStack calcined = kiln.takeOut();

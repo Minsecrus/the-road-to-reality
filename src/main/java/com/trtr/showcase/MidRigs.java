@@ -447,6 +447,13 @@ final class MidRigs {
             rig.set(c, 0, c - 3, "sand_bed");
             rig.set(c - 1, 0, c - 3, "sand_bed");
             rig.set(c + 1, 0, c - 3, "acid_converter");
+            // The clay gun over the runner, on the same turbine: empty hand (or the button) opens the hole.
+            rig.set(c, 1, c - 3, "clay_gun[facing=south]");
+            rig.use(c, 1, c - 3, new ItemStack(Items.CLAY_BALL, 8), UP);
+            for (int z = c - 1; z > c - 3; z--) rig.set(c + 5, 1, z, "wooden_shaft[axis=z]");
+            rig.set(c + 5, 1, c - 3, "gearbox");
+            for (int x = c + 4; x > c; x--) rig.set(x, 1, c - 3, "wooden_shaft[axis=x]");
+            rig.supply("minecraft:clay_ball", 16);
             rig.supply(chunk(OreType.HEMATITE).copyWithCount(32));
             rig.supply("coke", 64);
             rig.supply("coke", 64);

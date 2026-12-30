@@ -8,13 +8,13 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 
 import com.trtr.TRTRItems;
-import com.trtr.block.entity.ThermalBlockEntity;
 import com.trtr.chem.Heat;
 import com.trtr.component.MixtureNbt;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceModel;
 import com.trtr.process.FurnaceParams;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -55,7 +55,7 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
             FurnaceFuel fuel = rule.apply(stack);
             if (fuel != null) return fuel;
         }
-        return FurnaceFuel.of(ThermalBlockEntity.fuelOf(stack));
+        return com.trtr.block.entity.SmallFurnaceBlockEntity.smallFuelOf(stack);
     }
 
     protected final FurnaceModel furnace = new FurnaceModel();
@@ -73,6 +73,32 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
 
     /** 当前参数。固定设备返回常量；自由砌筑设备由扫描结果导出。 */
     public abstract FurnaceParams params();
+
+    /** 风门放进来的风量：没装是 1，装了几扇以关得最小的为准。 */
+    public double air() {
+        if (level == null) return 1;
+        double air = Double.NaN;
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            air = narrower(air, worldPosition.relative(side));
+        }
+        BlockPos flue = worldPosition.above();
+        for (int cell = 0; cell < Heat.MAX_CHIMNEY + 1 && level.getBlockState(flue).is(com.trtr.block.entity.KilnBlockEntity.CHIMNEY); cell++) {
+            air = narrower(air, flue);
+            flue = flue.above();
+        }
+        return Double.isNaN(air) ? 1 : air;
+    }
+
+    /** 这一格是风门的话，取它和 air 中较小的。 */
+    protected double narrower(double air, BlockPos pos) {
+        double here = level.isLoaded(pos) ? com.trtr.furnacegear.DamperBlock.air(level.getBlockState(pos)) : Double.NaN;
+        return Double.isNaN(air) ? here : Double.isNaN(here) ? air : Math.min(air, here);
+    }
+
+    /** 火着着，风门关得太小：炉子闷着烧，冒黑烟，炉料见不到氧。 */
+    public boolean smothered() {
+        return isLit() && air() < FurnaceParams.SMOTHER_BELOW;
+    }
 
     /** 炉门或炉盖是否开着（决定进入炉料的空气）。 */
     protected boolean isOpen() {
@@ -145,7 +171,8 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         if (!canRun() && furnace.isLit()) {
             furnace.extinguish();
         }
-        furnace.step(params(), isOpen());
+        double air = air();
+        furnace.step(air == 1 ? params() : params().toBuilder().damper(air).build(), isOpen());
         process();
         syncLit();
         setChanged();

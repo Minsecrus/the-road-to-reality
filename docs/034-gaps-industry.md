@@ -73,7 +73,7 @@
 | 规格条目 | 状态 | 证据 |
 |---|---|---|
 | 自由砌筑扫描、通用炉窑模型、炉窑谱系 | ✅ | `MasonryScanner`、`FurnaceModel`（025），`FurnaceModelTest` |
-| 陶窑、坩埚炉迁到 `FurnaceModel` 上 | ❌ | 等价性已证明（`FurnaceModelTest` 逐秒比对）但两个方块实体仍在 `ThermalBlockEntity` 旧实现上；迁移动 M2 全部存档字段与几十条测试的根基，本轮评估后不动（见 034 末尾"没做的"） |
+| 陶窑、坩埚炉迁到 `FurnaceModel` 上 | ✅ | 连同锻炉一起迁了，共用 `SmallFurnaceBlockEntity`；旧存档的炉温、燃料、炉料、进度读得回来，有测试 |
 | 机械网络、全部 M3 动力源与负载 | ✅ | 018 状态（power 模块） |
 | 水轮机、电动机（018 状态写"未实现"——已过时） | ✅ | `TurbineBlockEntity`、`MotorBlockEntity`，`ElectricGameTests.turbineUnderAPenstock…`、`motorTurnsElectricityBackIntoShaftPower`；018 状态本轮改正 |
 | 水轮机带发电机 | ✅ | `ElectricGameTests`（水轮机 → 铁轴 → 发电机） |
@@ -89,7 +89,8 @@
 | 电流继电器 | ●✅ | `ConductorBlockEntity.Kind.RELAY`：过设定档（10…600 A）输出红石 15 |
 | 接触器（红石通断电路） | ●✅ | `ConductorBlockEntity.Kind.CONTACTOR`：有红石信号合闸 |
 | 给料机 | ●✅ | `fluid.FeederBlock`：红石上升沿向面前的料口投一件 |
-| 风门、出铁口塞机械化 | ❌ | 风门要改通用炉窑的抽风算法（公共行为），出铁口塞是鼓风炉多方块的交互面；留待下一轮 |
+| 风门 | ✅ | `furnacegear` 模块 `furnace_damper`，风量进通用炉窑模型（025“风门”），高炉上是慢风，有测试 |
+| 出铁口塞机械化 | ✅ | `furnacegear` 模块 `clay_gun`（014“泥炮”），接轴，红石、空手、居民照配料单都能开口，有测试 |
 | 污染与环境 | ✅ | environment 模块（018 状态） |
 
 ## docs/021 移民与经济（settler）

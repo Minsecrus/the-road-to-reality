@@ -26,6 +26,23 @@ public final class KilnRecipes {
         ItemStack result(ItemStack stack, double temperatureK);
     }
 
+    /** 扩展点：风门关死、窑里闷着烧（全是 CO）时才有的转变，先于平常的规则。没有变化返回 null，不挡后面的。 */
+    private static final java.util.List<Rule> SMOTHERED = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void registerSmothered(Rule rule) {
+        SMOTHERED.add(rule);
+    }
+
+    /** 闷着烧的窑里会变成什么：要空气的转变（焙烧脱硫）不进行，还原性的转变照 {@link #registerSmothered}。 */
+    public static ItemStack smotheredResult(ItemStack stack, double temperatureK) {
+        for (Rule rule : SMOTHERED) {
+            ItemStack reduced = !stack.isEmpty() && rule.accepts(stack) ? rule.result(stack, temperatureK) : null;
+            if (reduced != null) return reduced;
+        }
+        ItemStack fired = result(stack, temperatureK);
+        return fired == null || KilnRules.needsAir(Compositions.of(stack), Compositions.of(fired)) ? null : fired;
+    }
+
     private static final java.util.List<Rule> RULES = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static void register(Rule rule) {
