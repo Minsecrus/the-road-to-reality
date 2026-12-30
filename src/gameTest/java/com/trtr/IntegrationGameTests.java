@@ -986,7 +986,10 @@ public class IntegrationGameTests {
         com.trtr.fluid.VesselBlockEntity vat = helper.getBlockEntity(vatPos);
         vat.setSolution(com.trtr.chem.Solution.of(1000, com.trtr.chem.LateChemSubstances.HYDROGEN_PEROXIDE, 2));
         ItemStack wool = new ItemStack(Items.RED_WOOL, 6);
-        use(helper, player, wool, vatPos);
+        player.setItemInHand(InteractionHand.MAIN_HAND, wool);
+        // The whole click, so that the right-click event runs before the vessel's own interaction.
+        player.gameMode.useItemOn(player, helper.getLevel(), wool, InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(vatPos)), Direction.NORTH, helper.absolutePos(vatPos), false));
         helper.assertTrue(player.getInventory().countItem(Items.WHITE_WOOL) == 4 && player.getInventory().countItem(Items.RED_WOOL) == 2,
                 "Two moles bleach four of the six");
         helper.assertTrue(near(vat.solution().solutes().amountOf(com.trtr.chem.LateChemSubstances.HYDROGEN_PEROXIDE), 0, 1e-6)

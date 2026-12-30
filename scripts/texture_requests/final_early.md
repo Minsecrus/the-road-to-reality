@@ -1,6 +1,6 @@
 # Texture requests: final round, early modules (docs/briefs/final_round.md, line A)
 
-Until painted, `scripts/paint_final_early_textures.py` writes stand-ins for the rows below (only where no PNG exists).
+Painted by `scripts/paint_final_early_textures.py`, which owns every row below; to change one, edit the script and run it again.
 All are 16x16.
 
 | Path | Used by | Description |

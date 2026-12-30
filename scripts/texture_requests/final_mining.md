@@ -1,7 +1,7 @@
 # Texture requests: final round, mining line (docs/briefs/final_round.md B)
 
-Sprites referenced by the models added in the final round of the mining line. A first version is painted by
-`scripts/paint_final_mining_textures.py`; replace it with better art if you like. All 16x16, under `assets/trtr/textures/`.
+Sprites referenced by the models added in the final round of the mining line. Painted by
+`scripts/paint_final_mining_textures.py`; to change one, edit the script and run it again. All 16x16, under `assets/trtr/textures/`.
 
 | Path | Used by | Description |
 |---|---|---|
