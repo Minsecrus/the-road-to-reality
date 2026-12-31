@@ -240,16 +240,10 @@ public class IntegrationGameTests {
         helper.succeed();
     }
 
-    /** 从 (x, z) 起向东找一处周围 700 格内没有天然砂矿来源的地方。 */
+    /** 从 (x, z) 起向东找一处：这里和东边 600 格的河砂里都没有天然的砂矿。下面的测试只在这两处淘。 */
     private static BlockPos quietGround(com.trtr.process.geo.DepositField field, int x, int z) {
         for (int step = 0; step < 200; step++, x += 700) {
-            boolean quiet = true;
-            for (int dx = -600; dx <= 600 && quiet; dx += 100) {
-                for (int dz = -600; dz <= 600 && quiet; dz += 100) {
-                    quiet = field.placerSources(x + dx, z + dz).isEmpty();
-                }
-            }
-            if (quiet) return new BlockPos(x, 0, z);
+            if (field.placerSources(x + 20, z).isEmpty() && field.placerSources(x + 30, z).isEmpty() && field.placerSources(x + 600, z).isEmpty()) return new BlockPos(x, 0, z);
         }
         throw new IllegalStateException("no ground without placer sources");
     }

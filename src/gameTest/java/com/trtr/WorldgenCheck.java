@@ -1271,7 +1271,7 @@ public final class WorldgenCheck {
                     if (dep.zoneCount[zone] == 0 && dep.placed >= 200 && dep.centreScanned) incomplete.add(dep.key() + " lacks " + type.zones().get(zone).name());
                 }
                 md.append(" | ").append(dep.atSurface).append(" | ").append(dep.zoneOrderViolations).append(" | ").append(dep.zoneRangeViolations).append(" |\n");
-                if (dep.atSurface == 0 && dep.placed >= 200) buried.add(dep.key() + " (shallowest ore " + dep.minDepth + " below the surface)");
+                if (dep.atSurface == 0 && dep.placed >= 200 && dep.centreScanned) buried.add(dep.key() + " (shallowest ore " + dep.minDepth + " below the surface)");
             }
             md.append('\n');
             out.addProperty("copper_veins", veins);

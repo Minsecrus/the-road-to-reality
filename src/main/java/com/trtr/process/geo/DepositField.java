@@ -34,7 +34,7 @@ public final class DepositField {
     /** 候选点与先放的矿床相撞时，格内另选位置的次数（第一个候选点决定这一格有没有矿）。 */
     public static final int ATTEMPTS = 12;
     /** 网格最多加密到名义频率的多少倍；通过率低于它的倒数的类型达不到名义频率。 */
-    public static final double MAX_BOOST = 32;
+    public static final double MAX_BOOST = 64;
     /** 估通过率的抽样：原点周围 SAMPLE_SIDE × SAMPLE_SIDE 个点，间距 SAMPLE_STEP 格。 */
     private static final int SAMPLE_SIDE = 64;
     private static final int SAMPLE_STEP = 256;
