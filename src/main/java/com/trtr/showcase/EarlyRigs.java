@@ -161,9 +161,10 @@ final class EarlyRigs {
         // ---- rock breaking
         add(Hall.ROCKBREAK, "fire_setting", 7, 3, rig -> {
             for (int x = 1; x <= 5; x++) {
-                for (int y = 0; y < 3; y++) rig.loose(x, y, 2, x % 2 == 0 ? "minecraft:granite" : "minecraft:stone");
+                // side by side: common stone, granite (its quartz spalls), quartzite, basalt (dark and tough), slate
+                for (int y = 0; y < 3; y++) rig.loose(x, y, 0, new String[] {"minecraft:stone", "minecraft:granite", "quartzite", "minecraft:basalt", "slate"}[x - 1]);
             }
-            rig.loose(3, 0, 1, "firewood_stack");
+            for (int x = 1; x <= 5; x += 2) rig.loose(x, 0, 1, "firewood_stack");
             rig.supply("minecraft:torch", 4);
             rig.supply("minecraft:water_bucket", 1);
             rig.supply("firewood_stack", 8);
@@ -446,6 +447,7 @@ final class EarlyRigs {
             rig.use(3, 0, 1, new ItemStack(Items.WHEAT, 32), UP);
             rig.supply("minecraft:wheat", 64);
             rig.supply("minecraft:bone", 16);
+            rig.supply("canvas", 4);
         });
         add(Hall.POWER, "animal_whim", 9, 5, rig -> {
             rig.set(2, 0, 2, "animal_whim");

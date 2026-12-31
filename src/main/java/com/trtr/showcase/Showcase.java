@@ -47,7 +47,7 @@ import org.slf4j.Logger;
  * cleared within its own plot and rebuilt, nothing outside the plots is touched.
  */
 public final class Showcase {
-    public static final int LAYOUT_VERSION = 1;
+    public static final int LAYOUT_VERSION = 2;
     /** Plot of a hall: along the street, away from it, and the height that is cleared. */
     public static final int WIDTH = 48;
     public static final int DEPTH = 96;
@@ -56,8 +56,10 @@ public final class Showcase {
     public static final int STREET_HALF = 3;
     /** Hall slots kept free at the end of the street, on both sides, for content that is registered later. */
     public static final int RESERVED_SLOTS = 3;
-    /** The rigs start this far from the street, or behind the gallery if that is deeper. */
-    public static final int RIG_ZONE = 34;
+    /** Free ground between the gallery and the first row of rigs. */
+    public static final int RIG_GAP = 2;
+    /** Half the width of the gate of a hall, between its pillars. */
+    private static final int GATE_HALF = 4;
     /** A block with more other appearances than this is shown as a field of samples, this many to a row. */
     private static final int FIELD_FROM = 16;
     private static final int FIELD_COLUMNS = 20;
@@ -347,7 +349,6 @@ public final class Showcase {
     // ---- the street
 
     private static final BlockState PAVING = Blocks.SMOOTH_STONE.defaultBlockState();
-    private static final BlockState FLOOR = Blocks.LIGHT_GRAY_CONCRETE.defaultBlockState();
     private static final BlockState WALL = Blocks.SMOOTH_QUARTZ.defaultBlockState();
     private static final BlockState AIR = Blocks.AIR.defaultBlockState();
     private static final String STREET_TAG = Stage.TAG + "_street";
@@ -400,11 +401,30 @@ public final class Showcase {
             BlockPos door = entrance(origin, hall);
             int side = side(hall);
             Contents contents = catalog.get(hall);
+            if (contents.blocks().isEmpty() && contents.items().isEmpty() && Rigs.of(hall).isEmpty()) {
+                street.label(door.getX() + 0.5, door.getY() + 3.0, door.getZ() + 0.5, 1.5F, 0x80101418, Component.translatable("showcase.trtr.reserved"));
+                continue;
+            }
             MutableComponent title = Component.literal((hall.ordinal() + 1) + " · ").append(Component.translatable("showcase.trtr.hall." + hall.key()))
                     .append("\n").append(Component.translatable("showcase.trtr.hall." + hall.key() + ".hint").withColor(0xFFE08A));
             street.label(door.getX() + 0.5, door.getY() + 5.0, door.getZ() + 0.5 + side * (STREET_HALF + 1.5), 2.2F, 0xC0101418, title);
             street.label(door.getX() + 0.5, door.getY() + 4.2, door.getZ() + 0.5 + side * (STREET_HALF + 1.5), 0.9F, 0x80101418,
                     Component.translatable("showcase.trtr.hall.counts", contents.blocks().size(), contents.items().size(), Rigs.of(hall).size()));
+        }
+        // Between the plots: a lamp on each kerb and a row of azaleas in the grass behind it.
+        for (int slot = 0; slot <= (Hall.values().length + 1) / 2; slot++) {
+            for (int z : new int[] {-STREET_HALF, STREET_HALF}) {
+                BlockPos post = origin.offset(4 + slot * (WIDTH + GAP), 0, z);
+                level.setBlock(post, Blocks.STONE_BRICK_WALL.defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(post.above(), Blocks.STONE_BRICK_WALL.defaultBlockState(), Block.UPDATE_ALL);
+                level.setBlock(post.above(2), Blocks.LANTERN.defaultBlockState(), Block.UPDATE_ALL);
+                for (int row = 1; row <= 6; row++) {
+                    BlockPos bush = post.offset(0, 0, Integer.signum(z) * (1 + 2 * row));
+                    if (level.getBlockState(bush.below()).is(net.minecraft.tags.BlockTags.DIRT)) {
+                        level.setBlock(bush, (row % 2 == 0 ? Blocks.AZALEA : Blocks.FLOWERING_AZALEA).defaultBlockState(), Stage.QUIET);
+                    }
+                }
+            }
         }
         for (int slot = 0; slot < RESERVED_SLOTS; slot++) {
             double x = origin.getX() + 6 + ((Hall.values().length + 1) / 2 + slot) * (WIDTH + GAP) + WIDTH / 2.0;
@@ -418,6 +438,8 @@ public final class Showcase {
         ServerLevel level = stage.level;
         AABB bounds = stage.bounds();
         discardEntities(level, bounds);
+        boolean empty = contents.blocks().isEmpty() && contents.items().isEmpty() && Rigs.of(stage.hall).isEmpty();
+        BlockState floor = empty ? Blocks.GRASS_BLOCK.defaultBlockState() : stage.hall.era().floor.defaultBlockState();
         for (int u = 0; u < stage.width; u++) {
             for (int v = 0; v < stage.depth; v++) {
                 for (int y = HEIGHT - 1; y >= 0; y--) {
@@ -429,7 +451,7 @@ public final class Showcase {
                 }
                 boolean edge = u == 0 || v == 0 || u == stage.width - 1 || v == stage.depth - 1;
                 level.removeBlockEntity(stage.at(u, -1, v));
-                level.setBlock(stage.at(u, -1, v), edge ? Blocks.POLISHED_ANDESITE.defaultBlockState() : FLOOR, Stage.QUIET | Block.UPDATE_SUPPRESS_DROPS);
+                level.setBlock(stage.at(u, -1, v), edge && !empty ? Blocks.POLISHED_ANDESITE.defaultBlockState() : floor, Stage.QUIET | Block.UPDATE_SUPPRESS_DROPS);
                 for (int y = -2; y >= -3; y--) {
                     BlockPos pos = stage.at(u, y, v);
                     if (!level.getBlockState(pos).is(Blocks.BEDROCK) && !level.getBlockState(pos).is(Blocks.STONE)) {
@@ -491,7 +513,9 @@ public final class Showcase {
         u = 2;
         boolean wallOpen = false;
         shown = 0;
+        int walkFrom = stage.width / 2 - 2, walkTo = stage.width / 2 + 2;
         for (Item item : contents.items()) {
+            if (u >= walkFrom && u <= walkTo) u = walkTo + 2; // the walk to the rigs passes through the wall
             if (u + 1 > stage.width - 2) {
                 u = 2;
                 v += 3;
@@ -499,8 +523,11 @@ public final class Showcase {
             }
             if (!wallOpen) {
                 wallOpen = true;
-                int end = Math.min(stage.width - 3, 2 + (contents.items().size() - shown) * 2 - 1);
+                int end = 2 + (contents.items().size() - shown) * 2 - 1;
+                if (end >= walkFrom) end += walkTo + 2 - walkFrom;
+                end = Math.min(stage.width - 3, end);
                 for (int wu = 1; wu <= end; wu++) {
+                    if (wu >= walkFrom && wu <= walkTo) continue;
                     stage.set(stage.at(wu, 0, v), Blocks.SMOOTH_STONE.defaultBlockState());
                     stage.set(stage.at(wu, 1, v), WALL);
                 }
@@ -519,7 +546,21 @@ public final class Showcase {
 
         // Rigs: packed in rows behind the gallery; a supply chest and a board in front of each.
         data.rigBlocks(stage.hall).clear();
-        int ru = 2, rv = Math.max(RIG_ZONE, galleryDepth + 2), rowDeep = 0;
+        int ru = 2, rv = galleryDepth + RIG_GAP, rowDeep = 0, used = galleryDepth;
+        if (!empty) {
+            // A paved walk from the gate to the rigs, and the gate itself on the edge of the plot.
+            for (int v0 = 0; v0 < rv - 1; v0++) {
+                for (int walk = stage.width / 2 - 1; walk <= stage.width / 2 + 1; walk++) stage.set(stage.at(walk, -1, v0), PAVING);
+            }
+            Hall.Era era = stage.hall.era();
+            for (int gate = -GATE_HALF; gate <= GATE_HALF; gate++) {
+                BlockPos foot = stage.at(stage.width / 2 + gate, 0, 0);
+                if (Math.abs(gate) == GATE_HALF) {
+                    for (int y = 0; y < 4; y++) stage.set(foot.above(y), era.pillar.defaultBlockState());
+                }
+                stage.set(foot.above(4), era.lintel.defaultBlockState());
+            }
+        }
         for (Rig.Spec spec : Rigs.of(stage.hall)) {
             int pad = spec.fenced() ? 1 : 0;
             int wide = spec.width() + 2 * pad, deep = spec.deep() + 2 * pad;
@@ -533,6 +574,7 @@ public final class Showcase {
                 continue;
             }
             BlockPos corner = stage.region(ru, rv + 2, deep);
+            used = Math.max(used, rv + 2 + deep);
             if (spec.fenced()) {
                 for (int x = 0; x < wide; x++) {
                     for (int z = 0; z < deep; z++) {
@@ -575,6 +617,12 @@ public final class Showcase {
             rowDeep = Math.max(rowDeep, deep + 2);
         }
         discardDrops(level, bounds);
+        // The hall ends behind its last rig; what is left of the plot is lawn, kept for later.
+        for (int back = used + 2; back < stage.depth && !empty; back++) {
+            for (int across = 0; across < stage.width; across++) {
+                stage.set(stage.at(across, -1, back), back == used + 2 ? Blocks.POLISHED_ANDESITE.defaultBlockState() : Blocks.GRASS_BLOCK.defaultBlockState());
+            }
+        }
 
         data.hallIds(stage.hall).clear();
         data.hallIds(stage.hall).addAll(idsOf(contents));

@@ -293,6 +293,7 @@ final class LateRigs {
         add(Hall.ENVIRONMENT, "ponds_and_waste", 10, 4, rig -> {
             rig.set(1, 0, 1, "tailings_pond");
             rig.use(1, 0, 1, rig.stack("tailings", 4), UP);
+            rig.set(3, -1, 1, "tabby"); // this one is laid on tabby and does not seep
             rig.set(3, 0, 1, "neutralization_pond");
             rig.use(3, 0, 1, rig.stack("agricultural_lime", 2), UP);
             rig.set(5, 0, 1, "slag_bricks");
@@ -317,35 +318,37 @@ final class LateRigs {
         });
 
         // ---- settlers and economy
-        add(Hall.SETTLER, "settlement", 30, 24, rig -> {
+        add(Hall.SETTLER, "settlement", 44, 24, rig -> {
             var level = rig.stage.level;
             BlockPos centre = rig.p(14, 0, 10);
             SettlementData data = SettlementData.get(level);
-            Settlement old = data.at(centre);
-            if (old != null) {
+            // Whatever settlement an earlier build, or an earlier layout, left on this plot goes first.
+            for (Settlement old : java.util.List.copyOf(data.all())) {
+                if (!rig.stage.bounds().contains(old.center().getCenter())) continue;
                 Settlements.residents(level, old).forEach(net.minecraft.world.entity.Entity::discard);
                 data.remove(old);
             }
             // Plaza: the fire, three roads out of it (earth, gravel, stone slab), the well and the stall.
             rig.campfire(14, 0, 10);
-            for (int x = 2; x <= 26; x++) {
+            for (int x = 2; x <= 42; x++) {
                 if (x < 13 || x > 15) rig.set(x, -1, 10, x < 10 ? "packed_earth_road" : x < 20 ? "gravel_road" : "stone_slab_road");
             }
             rig.set(12, 0, 8, "well");
             rig.set(16, 0, 8, "market_stall[facing=south]");
             rig.set(10, 0, 8, "infirmary_sign");
             rig.set(18, 0, 8, "school_sign");
-            // Six roofed beds in a longhouse walled with ashlar.
-            rig.shell(8, -1, 1, 20, 3, 5, rig.s("ashlar"), true);
+            // Nine roofed beds in a longhouse walled with ashlar.
+            rig.shell(2, -1, 1, 20, 3, 5, rig.s("ashlar"), true);
             rig.set(14, 0, 5, Blocks.AIR);
             rig.set(14, 1, 5, Blocks.AIR);
             rig.set(14, -1, 3, "minecraft:spruce_planks");
-            for (int bed = 0; bed < 6; bed++) {
-                int x = 9 + 2 * bed;
+            for (int bed = 0; bed < 9; bed++) {
+                int x = 3 + 2 * bed;
                 BlockState foot = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
                 rig.stage.set(rig.p(x, 0, 3), foot.setValue(BedBlock.PART, BedPart.FOOT));
                 rig.stage.set(rig.p(x, 0, 2), foot.setValue(BedBlock.PART, BedPart.HEAD));
             }
+            rig.set(5, 2, 4, "minecraft:torch");
             rig.set(11, 2, 4, "minecraft:torch");
             // Store: chest under the storage flag, stocked with food, salt and seed.
             rig.set(21, 0, 8, "storage_flag");
@@ -380,7 +383,7 @@ final class LateRigs {
             Settlement settlement = Settlements.found(level, centre, FOUNDER);
             // Settlers only do what the founder has done once by hand: the exhibition's founder has done all of it.
             for (Profession profession : Professions.all()) com.trtr.settler.Mastery.grant(level, FOUNDER, profession.id());
-            settlement.setRadius(16);
+            settlement.setRadius(30);
             settlement.addStorage(rig.p(21, 0, 8));
             Object[][] crew = {{Professions.FARMER, rig.p(5, 0, 15)}, {Professions.WOODCUTTER, rig.p(12, 0, 14)},
                     {Professions.CHARCOAL_BURNER, rig.p(17, 0, 15)}, {Professions.GATHERER, rig.p(21, 0, 15)}, {Professions.POTTER, rig.p(25, 0, 14)}};
@@ -390,6 +393,7 @@ final class LateRigs {
                 settler.setPersistenceRequired();
                 settler.assign((Profession) crew[index][0], (BlockPos) crew[index][1]);
             }
+            CraftRigs.craftQuarter(rig, settlement);
             SettlerEntity idle = Settlements.spawnSettler(level, settlement, rig.p(13, 0, 12));
             idle.setPersistenceRequired();
             SettlerEntity trader = Settlements.spawnTrader(level, settlement, rig.p(17, 0, 9));

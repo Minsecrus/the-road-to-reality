@@ -45,7 +45,7 @@ MESSAGES = {
     'showcase.trtr.hall.counts': ('方块 %s · 物品 %s · 装置 %s', '%s blocks · %s items · %s rigs'),
     'showcase.trtr.reserved': ('预留地块', 'Reserved plot'),
     'showcase.trtr.appearances': ('共 %s 种样子', '%s appearances'),
-    'showcase.trtr.failed': ('（这套装置没能从代码里搭起来，见 docs/035）', '(this rig could not be assembled from code, see docs/035)'),
+    'showcase.trtr.failed': ('（这套装置没能搭起来）', '(this rig could not be assembled)'),
     'showcase.trtr.supplies': ('补给箱', 'Supplies'),
     'commands.trtr.showcase.started': ('开始在 %s 布展……', 'Building the exhibition at %s...'),
     'commands.trtr.showcase.done': ('布展完成：重建 %s 个展厅；方块 %s，状态样品 %s，物品 %s，装置 %s；问题 %s 个',
