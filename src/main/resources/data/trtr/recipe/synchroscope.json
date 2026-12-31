@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L L",
+    "WNW",
+    "KKK"
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:incandescent_lamp"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "N": {
+      "item": "trtr:porcelain_insulator"
+    },
+    "K": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:synchroscope",
+    "count": 1
+  }
+}

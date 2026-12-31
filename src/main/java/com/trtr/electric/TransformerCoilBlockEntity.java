@@ -66,6 +66,20 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         return role;
     }
 
+    /** 这么多圈以上画成密密的细线，少了画成几匝粗线。 */
+    private static final int MANY_TURNS = 80;
+
+    /** 外观：0 光架子，1 粗粗几匝，2 密密的细线。 */
+    int windingLook() {
+        return wires == 0 ? 0 : turns() < MANY_TURNS ? 1 : 2;
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.Looks.refresh(this);
+    }
+
     private Direction core() {
         return getBlockState().getValue(ElectricBlock.FACING).getOpposite();
     }

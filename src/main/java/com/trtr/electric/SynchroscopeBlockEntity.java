@@ -29,6 +29,11 @@ public class SynchroscopeBlockEntity extends BlockEntity {
         return machines.isEmpty() ? null : machines.getFirst().root();
     }
 
+    /** 引线从哪两面伸出来。 */
+    boolean leadsTo(Direction side) {
+        return side.getAxis() == left().getAxis();
+    }
+
     private Direction left() {
         return getBlockState().getValue(ElectricBlock.FACING).getClockWise();
     }

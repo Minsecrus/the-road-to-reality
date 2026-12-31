@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,fill=0": {
+      "model": "trtr:block/transformer_coil"
+    },
+    "facing=east,fill=0": {
+      "model": "trtr:block/transformer_coil",
+      "y": 90
+    },
+    "facing=south,fill=0": {
+      "model": "trtr:block/transformer_coil",
+      "y": 180
+    },
+    "facing=west,fill=0": {
+      "model": "trtr:block/transformer_coil",
+      "y": 270
+    },
+    "facing=north,fill=1": {
+      "model": "trtr:block/transformer_coil_few"
+    },
+    "facing=east,fill=1": {
+      "model": "trtr:block/transformer_coil_few",
+      "y": 90
+    },
+    "facing=south,fill=1": {
+      "model": "trtr:block/transformer_coil_few",
+      "y": 180
+    },
+    "facing=west,fill=1": {
+      "model": "trtr:block/transformer_coil_few",
+      "y": 270
+    },
+    "facing=north,fill=2": {
+      "model": "trtr:block/transformer_coil_many"
+    },
+    "facing=east,fill=2": {
+      "model": "trtr:block/transformer_coil_many",
+      "y": 90
+    },
+    "facing=south,fill=2": {
+      "model": "trtr:block/transformer_coil_many",
+      "y": 180
+    },
+    "facing=west,fill=2": {
+      "model": "trtr:block/transformer_coil_many",
+      "y": 270
+    }
+  }
+}

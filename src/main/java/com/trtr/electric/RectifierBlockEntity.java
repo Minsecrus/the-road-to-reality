@@ -34,6 +34,12 @@ public class RectifierBlockEntity extends TransformerCoilBlockEntity {
         return out == null ? 0 : super.generationWatts() * out.volts() / (out.volts() + ARC_DROP);
     }
 
+    @Override
+    protected void work(com.trtr.network.ElectricSettlement.Result result, double ratio, double amperes) {
+        super.work(result, ratio, amperes);
+        com.trtr.block.RunningState.show(this, generationWatts() > 0); // the arc burns only while current passes
+    }
+
     /** 直流那一侧有别的电源也不会倒灌回去。 */
     @Override
     protected boolean takesPrimary() {

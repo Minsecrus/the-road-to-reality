@@ -140,7 +140,7 @@ public final class ElectricModule {
     public static final DeferredBlock<CoilBlock> TRANSFORMER_COIL = withItem("transformer_coil",
             () -> new CoilBlock(metal(), CapacitorBankBlockEntity.Kind.TRANSFORMER, FULL, TransformerCoilBlockEntity::new));
     public static final DeferredBlock<CoilBlock> MERCURY_RECTIFIER = withItem("mercury_rectifier",
-            () -> new CoilBlock(metal().lightLevel(state -> 6), CapacitorBankBlockEntity.Kind.RECTIFIER, FULL, RectifierBlockEntity::new));
+            () -> new RectifierBlock(metal(), CapacitorBankBlockEntity.Kind.RECTIFIER, FULL, RectifierBlockEntity::new));
     public static final DeferredBlock<ElectricBlock> CAPACITOR_BANK = electric("capacitor_bank", CapacitorBankBlockEntity.Kind.CAPACITOR, FULL, CapacitorBankBlockEntity::new);
     public static final DeferredBlock<SynchroscopeBlock> SYNCHROSCOPE = withItem("synchroscope", () -> new SynchroscopeBlock(metal()));
 

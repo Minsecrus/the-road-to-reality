@@ -224,6 +224,12 @@
     "trtr:cableway_tower",
     "trtr:ashlar",
     "trtr:stone_slab_road",
-    "trtr:well"
+    "trtr:well",
+    "trtr:alternator",
+    "trtr:induction_motor",
+    "trtr:transformer_coil",
+    "trtr:mercury_rectifier",
+    "trtr:capacitor_bank",
+    "trtr:synchroscope"
   ]
 }
