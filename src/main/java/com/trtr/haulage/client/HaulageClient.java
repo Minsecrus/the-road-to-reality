@@ -43,7 +43,7 @@ public final class HaulageClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(HaulageModule.OX_CART.get(), OxCartRenderer::new);
-        event.registerEntityRenderer(HaulageModule.STEAM_LOCOMOTIVE.get(), LocomotiveRenderer::new);
+        event.registerEntityRenderer(HaulageModule.STEAM_LOCOMOTIVE.get(), context -> new LocomotiveRenderer(context, BlockModels.STEAM_LOCOMOTIVE));
     }
 
     @SubscribeEvent

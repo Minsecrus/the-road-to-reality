@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CTC",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "T": {
+      "item": "trtr:turned_bushing"
+    }
+  },
+  "result": {
+    "id": "trtr:carburettor",
+    "count": 1
+  }
+}

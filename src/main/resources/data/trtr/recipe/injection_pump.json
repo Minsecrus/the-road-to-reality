@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VVV",
+    "BGB"
+  ],
+  "key": {
+    "V": {
+      "item": "trtr:valve_gear"
+    },
+    "B": {
+      "item": "trtr:bearing"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    }
+  },
+  "result": {
+    "id": "trtr:injection_pump",
+    "count": 1
+  }
+}

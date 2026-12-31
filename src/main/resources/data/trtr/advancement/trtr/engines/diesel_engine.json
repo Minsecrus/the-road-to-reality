@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/engines/petrol_engine",
+  "display": {
+    "icon": {
+      "id": "trtr:diesel_engine"
+    },
+    "title": {
+      "translate": "advancement.trtr.engines.diesel_engine"
+    },
+    "description": {
+      "translate": "advancement.trtr.engines.diesel_engine.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "engines/diesel_engine"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "REP",
+    "IGI",
+    "WSW"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:radiator"
+    },
+    "E": {
+      "item": "trtr:petrol_engine"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "I": {
+      "item": "trtr:i_beam"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    },
+    "W": {
+      "item": "trtr:wheel_spoke"
+    },
+    "S": {
+      "item": "trtr:steel_shaft"
+    }
+  },
+  "result": {
+    "id": "trtr:lorry",
+    "count": 1
+  }
+}

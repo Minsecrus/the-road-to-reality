@@ -21,6 +21,7 @@ public final class Rigs {
         ValveRigs.register();
         GridRigs.register();
         PowerLineRigs.register();
+        EngineRigs.register();
     }
 
     static void add(Hall hall, String name, int width, int deep, Rig.Recipe recipe) {
