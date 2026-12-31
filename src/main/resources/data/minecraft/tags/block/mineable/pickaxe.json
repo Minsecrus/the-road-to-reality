@@ -253,6 +253,10 @@
     "trtr:fuel_rack",
     "trtr:fuel_cask",
     "trtr:welded_rail",
+    "trtr:fractionating_column",
+    "trtr:wood_retort",
+    "trtr:moulding_press",
+    "trtr:tarmac",
     "trtr:oil_sandstone",
     "trtr:gas_sandstone",
     "trtr:asphalt_road",
@@ -294,10 +298,6 @@
     "trtr:fluoroscope",
     "trtr:tungsten_lamp",
     "trtr:gas_filled_lamp",
-    "trtr:fluorescent_lamp",
-    "trtr:fractionating_column",
-    "trtr:wood_retort",
-    "trtr:moulding_press",
-    "trtr:tarmac"
+    "trtr:fluorescent_lamp"
   ]
 }

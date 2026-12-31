@@ -349,7 +349,7 @@ TAGS = {
     'trtr:woodworking_tools/saw': ('锯', 'Saws'), 'trtr:woodworking_tools/chisel': ('凿子', 'Chisels'), 'trtr:woodworking_tools/plane': ('刨子', 'Planes'),
     'trtr:chisels': ('凿子', 'Chisels'), 'trtr:iron_wedges': ('铁楔', 'Iron Wedges'), 'trtr:rock_drills': ('钢钎', 'Drill Steels'),
     'trtr:pneumatic_drills': ('风钻', 'Pneumatic Drills'), 'trtr:engine_lubricants': ('机油', 'Engine Lubricants'),
-    'trtr:ore_chunks': ('矿块', 'Ore Chunks'), 'trtr:ore_lumps': ('矿石料', 'Ore Lumps'), 'trtr:circuit/crystal': ('检波矿石', 'Detector Crystals'), 'trtr:materials/board_base': ('电路板底板', 'Board Base'), 'trtr:timber_preservatives': ('木材防腐料', 'Timber Preservatives'),
+    'trtr:ore_chunks': ('矿块', 'Ore Chunks'), 'trtr:ore_lumps': ('矿石料', 'Ore Lumps'), 'trtr:circuit/crystal': ('检波矿石', 'Detector Crystals'), 'trtr:materials/board_base': ('电路板底板', 'Board Base'), 'trtr:insulators': ('绝缘子', 'Insulators'), 'trtr:timber_preservatives': ('木材防腐料', 'Timber Preservatives'),
 }
 
 

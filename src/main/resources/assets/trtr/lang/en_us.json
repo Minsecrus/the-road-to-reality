@@ -5283,5 +5283,6 @@
   "message.trtr.moulding_press.pressing": "pressing",
   "block.trtr.tarmac": "Tarmac",
   "tooltip.trtr.tarmac": "Pitch-bound crushed stone (1902): a paved road to the settlers, and it does not rot in the rain",
-  "message.trtr.gas_benzene": "A sweet smell and the head swims: benzene in the air"
+  "message.trtr.gas_benzene": "A sweet smell and the head swims: benzene in the air",
+  "tag.item.trtr.insulators": "Insulators"
 }

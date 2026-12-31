@@ -20,7 +20,7 @@ tag('item', 'circuit/plates', ['trtr:brass_ingot', 'minecraft:copper_ingot'])
 tag('item', 'circuit/binder', ['minecraft:clay_ball', 'trtr:resin'])
 tag('item', 'circuit/contact', ['trtr:brass_fitting'])
 # Bakelite when there is any; until then slate, what the switchboards of the day were made of.
-tag('item', 'materials/board_base', [{'id': 'trtr:bakelite', 'required': False}, 'trtr:slate'])
+tag('item', 'materials/board_base', ['trtr:bakelite'])
 
 # ---- recipes
 write('data/trtr/recipe/magnet_wire_winding.json', {'type': 'trtr:magnet_wire_winding', 'category': 'misc'})

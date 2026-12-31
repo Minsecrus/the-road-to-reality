@@ -5283,5 +5283,6 @@
   "message.trtr.moulding_press.pressing": "在压",
   "block.trtr.tarmac": "沥青路面",
   "tooltip.trtr.tarmac": "煤沥青拌碎石（1902）：居民认的硬化路，雨天也不烂",
-  "message.trtr.gas_benzene": "一股甜味，头开始晕：屋里是苯气"
+  "message.trtr.gas_benzene": "一股甜味，头开始晕：屋里是苯气",
+  "tag.item.trtr.insulators": "绝缘子"
 }
