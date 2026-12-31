@@ -118,6 +118,34 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         MIXED_FORMS.add(new MixedForm(test, item, molPerItem, standard));
     }
 
+    /** 甑上可以砌的精馏柱（有机模块；docs/038）。甑的蒸气从柱顶出去，柱越高馏分越纯（process.Fractionation）。 */
+    private static final java.util.List<java.util.function.Predicate<BlockState>> COLUMNS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：登记一种算作精馏柱节的方块。 */
+    public static void registerColumn(java.util.function.Predicate<BlockState> column) {
+        COLUMNS.add(column);
+    }
+
+    private static boolean isColumn(BlockState state) {
+        for (java.util.function.Predicate<BlockState> column : COLUMNS) {
+            if (column.test(state)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** 甑正上方连续的精馏柱节数。 */
+    public int columnSections() {
+        int sections = 0;
+        BlockPos.MutableBlockPos cursor = worldPosition.mutable().move(Direction.UP);
+        while (level != null && sections < com.trtr.process.Fractionation.MAX_SECTIONS && isColumn(level.getBlockState(cursor))) {
+            sections++;
+            cursor.move(Direction.UP);
+        }
+        return sections;
+    }
+
     private static MixedForm mixedForm(Mixture sediment) {
         for (MixedForm form : MIXED_FORMS) if (form.test().test(sediment)) return form;
         return null;
@@ -445,6 +473,17 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             solution = dissolved.solution();
             sediment = dissolved.solids();
         }
+        if (!sediment.isEmpty() && !metastable) {
+            // 凝固的油受热化回液里（萘、沥青在甑里重新化开；chem.Oils：液态的油是溶质）。
+            Mixture molten = sediment.filter(substance -> com.trtr.chem.Oils.isOil(substance)
+                    && substance.phaseAt(solution.temperatureK()) == Substance.Phase.LIQUID);
+            if (!molten.isEmpty()) {
+                solution = solution.withSolutes(solution.solutes().plusAll(molten));
+                for (var entry : molten.asMap().entrySet()) {
+                    sediment = sediment.plus(entry.getKey(), -entry.getValue());
+                }
+            }
+        }
         if (!solution.suspended().isEmpty()) {
             Solutions.Separation dissolved = Solutions.dissolve(
                     solution.withSuspended(Mixture.empty(solution.temperatureK())), solution.suspended());
@@ -467,7 +506,9 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             return;
         }
         if (role == VesselKind.Role.STILL && heated) {
-            Distillation.Step step = Distillation.step(solution, source, STILL_MOL);
+            // 混着油的料要靠柱子才分得开（docs/038）：裸甑的一步与 Distillation 完全相同。
+            com.trtr.process.Fractionation.Step step = com.trtr.process.Fractionation.step(
+                    solution, source, STILL_MOL, com.trtr.process.Fractionation.plates(columnSections()));
             solution = step.pot();
             if (!step.vapour().isEmpty()) {
                 sendVapour(step.vapour());
@@ -528,20 +569,25 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
     }
 
     private void sendVapour(Mixture vapour) {
+        // 砌了精馏柱的甑，蒸气从柱顶出去：冷凝器架在柱顶那一节的旁边。
+        BlockPos head = worldPosition;
+        while (isColumn(level.getBlockState(head.above()))) {
+            head = head.above();
+        }
         for (Direction direction : new Direction[] {Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST}) {
-            BlockPos condenser = worldPosition.relative(direction);
+            BlockPos condenser = head.relative(direction);
             if (level.getBlockState(condenser).is(FluidModule.CONDENSER.get())
                     && level.getBlockEntity(condenser.below()) instanceof VesselBlockEntity receiver && receiver != this) {
                 Solution condensed = Distillation.condense(vapour, CONDENSER_K);
                 double accepted = receiver.fill(condensed);
                 double volume = condensed.volumeMb();
                 if (volume > EPS && accepted < volume - EPS) {
-                    vent(vapour.scaled(1 - accepted / volume));
+                    vent(head, vapour.scaled(1 - accepted / volume));
                 }
                 return;
             }
         }
-        vent(vapour);
+        vent(head, vapour);
     }
 
     private void filter() {
@@ -663,11 +709,15 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
     }
 
     private void vent(Mixture released) {
+        vent(worldPosition, released);
+    }
+
+    private void vent(BlockPos at, Mixture released) {
         Mixture gases = released.filter(substance -> !substance.equals(TRTRSubstances.WATER));
         if (!gases.isEmpty() && level instanceof ServerLevel server) {
             Mixture moist = WetChlorine.moist(gases);
             solution = WetChlorine.after(solution, gases, moist);
-            Atmosphere.release(server, worldPosition, moist);
+            Atmosphere.release(server, at, moist);
         }
     }
 

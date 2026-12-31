@@ -95,7 +95,7 @@ public final class Solutions {
                 continue;
             }
             if (Oils.isOil(solute) && solute.phaseAt(temperature) == Substance.Phase.LIQUID) {
-                // 油（Oils 的约定）是液体，不析出；凝住的油（蜡、沥青）照常沉底。
+                // 液态的油是一层，不是晶体（chem.Oils）；冻到凝固点以下才析出（萘、蜡、沥青照常沉底）。
                 continue;
             }
             double amount = Math.min(excess, cropCap * entry.getValue());
