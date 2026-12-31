@@ -50,7 +50,7 @@ jobs:
             build/reports/tests/
           if-no-files-found: ignore
 
-      - name: Check reactions and resources
+      - name: Check reaction names and resources
         run: |
           pip install -r scripts/requirements.txt
           python scripts/check_reactions.py

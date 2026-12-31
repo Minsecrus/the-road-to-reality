@@ -23,7 +23,7 @@ TRTR.composition('minecraft:amethyst_shard', { 'trtr:silica': 1.0 })
 // (c) Kiln: held at or above the temperature (K), the input becomes the same number of outputs.
 TRTR.kiln('minecraft:cactus', 'minecraft:green_dye', 600)
 
-// (d) Hardness on the Mohs-like scale of docs/003. '#' means a tag.
+// (d) Hardness on the Mohs-like scale of docs/019. '#' means a tag.
 TRTR.rockHardness('minecraft:obsidian', 6.0)
 TRTR.rockHardness('#minecraft:terracotta', 3.5)
 TRTR.toolHardness('minecraft:golden_pickaxe', 2.8)

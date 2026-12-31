@@ -1,6 +1,8 @@
 # 模块开发约定
 
-011～023 的内容分模块实现。本文件是给实现者（人或代理）的规则，目的是让多条线并行而不互相冲突。
+给写模块的人（或代理）的规则，目的是让多条线并行而不互相冲突。分层的理由见 [023](023-architecture.md)。
+
+**代码和生成的数据是唯一的事实来源**：数值、配方、行为只在那里。玩家看的写进 `wiki/guide`。`docs/` 只写别处看不出的：为什么这样做，依据什么化学、物理或历史，以及怎么用接口。代码里已有的数不要抄进来。
 
 ## 一个模块包含什么
 
@@ -9,9 +11,10 @@
 | 规则 | `com.trtr.chem`、`com.trtr.process` 下的**新文件** | 纯 Java，不依赖 Minecraft；数值进、数值出 |
 | 内容登记 | `com.trtr.<模块名>` 包，入口类带 `@Module` | 物品、方块、方块实体、组件、事件 |
 | 数据生成 | `scripts/generate_<序号>_<模块名>_data.py` | 配方、模型、战利品、标签、世界生成、译文；用 `scripts/trtr_gen.py` 的助手 |
-| 单元测试 | `src/test/java/com/trtr/...` 新文件 | 设计文档里的每张参考值表对应断言 |
-| 游戏测试 | `src/gameTest/java/com/trtr/<模块名>GameTests.java` | 每台设备一条完整流程，加防复制、防丢料检查 |
-| 文档 | 对应规格文档末尾的"实现状态" | 只写已实现并有测试的部分 |
+| 单元测试 | `src/test/java/com/trtr/...` 新文件 | 守恒、失败模式、关键的边界 |
+| 游戏测试 | `src/gameTest/java/com/trtr/<模块名>GameTests.java` | 一条产线、一台设备至多一条端到端测试 |
+| 贴图清单 | `scripts/texture_requests/<模块名>.md` | 还没画的贴图，路径加一句外观 |
+| 理由 | 对应主题的文档（012～022） | 数值的真实依据、为什么简化、为什么不做某样 |
 
 ## 入口
 
@@ -32,8 +35,8 @@ public final class BronzeModule {
 
 | 需要 | 用 |
 |---|---|
-| 新物质 | `TRTRSubstances.define(id, 化学式, 熔, 沸, 颜色, 密度)`，写在模块自己的物质类里；同步加进 016 的物质表 |
-| 新反应 | 模块自己的类里 `Reaction.of(...)`；同步加进 016 的反应表并跑 `scripts/check_reactions.py` |
+| 新物质 | `TRTRSubstances.define(id, 化学式, 熔, 沸, 颜色, 密度)`，写在模块自己的物质类里 |
+| 新反应 | 模块自己的类里 `Reaction.of(...)`；在模块自己的 `*RulesTest` 里断言原子守恒；名字写进两种语言（`reaction.trtr.<id>`），`scripts/check_reactions.py` 会查；不在各炉反应表里的，在 `compat/recipes/ReactionDevices.java` 登记发生地 |
 | 工具硬度、岩石硬度、速度系数 | `RockHardness.registerTool / registerRock / registerSpeedFactor` |
 | 陶窑里的新转变 | `KilnRecipes.register(Rule)` |
 | 不带组件的物品的默认成分 | `Compositions.registerDefault` |
@@ -45,7 +48,7 @@ public final class BronzeModule {
 | 物品提示 | 模块自己订阅 `ItemTooltipEvent` |
 | 捣矿机、磨盘、锯的新配方；水力锻锤和捣矿机碎出的料出机前再加工（标粒度） | `PowerRecipes.registerStamping / registerMilling / registerSawing`、`PowerRecipes.registerCrushFinisher`（选矿模块） |
 | 多个模块都会用到的物质 | `TRTRSubstances.defineIfAbsent(...)`：已登记则返回已有的，不抛重复 id |
-| 新的炉窑（单方块或自由砌筑） | 继承 `FurnaceBlockEntity` 或 `MultiblockCoreBlockEntity`，见 025 |
+| 新的炉窑（单方块或自由砌筑） | 继承 `FurnaceBlockEntity` 或 `MultiblockCoreBlockEntity`，见 [025](025-furnace-api.md) |
 | 新燃料（焦炭、煤） | `FurnaceFuel.register` + `FurnaceBlockEntity.registerFuel(燃料, 物品)` |
 | 难着火的燃料（无烟煤）；燃料在锅炉里的热值 | `FurnaceFuel.registerKindling(燃料, 炉膛温度)`、`IronworksFuels.registerJoules(燃料, 焦耳)`；煤的档次查 `process.CoalGrades` |
 | 选矿设备收一种不按矿物粒度分选的料（洗煤） | `DressingMachineBlockEntity.registerSpecialFeed`（先于选矿自己的规则） |
@@ -57,12 +60,12 @@ public final class BronzeModule {
 | 肥料与土壤改良剂、肥力溢出的回调 | `Soils.registerFertilizer(物品, SoilRules.Fertilizer)`、`Soils.registerOverflowListener`（生活模块） |
 | 新作物的养分需求 | `CropNeeds.register(方块 id, SoilRules.needs(...))` |
 | 危害结算前查询玩家的防护 | `Protection.reduces(Player, Hazard)`、`Protection.canHandle(Player, 温度)`（生活模块） |
-| 从气管收气的设备 | 方块实体实现 `fluid.GasReceiver`（`Mixture receiveGas(Mixture)`，返回没收下的）；`Atmosphere.release` 沿气路经过时交给它。全模组只有这一个收气接口：chemworks 原来的 `Atmosphere.GasAcceptor` 已并入并删除，铅室、转化器、碳化塔、漂白粉室都改实现它 |
+| 从气管收气的设备 | 方块实体实现 `fluid.GasReceiver`（`Mixture receiveGas(Mixture)`，返回没收下的）；`Atmosphere.release` 沿气路经过时交给它。全模组只有这一个收气接口 |
 | 接液体管道的设备 | 方块实体实现 `fluid.LiquidPort`（`freeMb / fill` 进液，`outflowMb / peek / drain` 出液），要往外送的在自己的步进里调 `FluidTransport.push(this)`；方块 id 加进生成脚本里的方块标签 `trtr:liquid_ports`（管子朝它伸出一段）。架在容器上的设备要留住下面容器的液体：实现 `LiquidPort.Gate` |
 | 接漏斗的设备（投固体料、取固体成品） | 方块实体实现 `fluid.ItemPort.Device`，在 `integration.DevicePorts` 里登记一行 |
 | 存着气的设备往气路里送气、收不下的要留着 | `Atmosphere.offer(level, pos, gas)`：管路末端贴着收气设备时返回没收下的，不放空（储气柜用它） |
 | 往别的设备送气 | `synthesis.GasRouting.send(方块实体, 出口方向, 气体)`（合成模块） |
-| 容器里的新水溶液反应 | `FluidReactions.AQUEOUS.register(反应)`，在模块 `init` 里调用（合成模块的做法见 `SynthesisReactions.installAqueous`） |
+| 容器里的新水溶液反应 | `FluidReactions.append(反应)`，在模块 `init` 里调用 |
 | 把钢水交给钢包合金化、浇锭 | `synthesis.LadleBlockEntity.pour(金属, K)`；合金钢的性能查 `chem.AlloySteel` |
 | 气体散到露天时的回调（污染记账） | `Atmosphere.registerOpenAirListener`（流体模块） |
 | 蚀穿的容器漏液时的回调 | `VesselBlockEntity.registerLeakListener`（流体模块） |
@@ -72,27 +75,27 @@ public final class BronzeModule {
 | 陶窑里一格物品转变那一刻的通知（排烟） | `KilnRecipes.registerFiredListener(FiredListener)` |
 | 给玩家累加铅、汞、砷的慢性负荷 | `Toxicity.add(player, ChronicLoad.Kind, amount)`（铅银模块；受 `trtrChronicPoison` 控制） |
 | 自己的设备冒铅烟、汞蒸气 | 方块实体实现 `Fumes.Source`；正上方有烟囱、烟道或气管就不伤人（铅银模块） |
-| 接住本来要散到露天的气体、往浓度读数里加自己记的气体 | `Atmosphere.registerInterceptor`、`Atmosphere.registerSource`；`Atmosphere.take / amountIn / hasGas` 读写密闭空间（井巷模块追加） |
-| 岩石被损伤打碎时的回调 | `RockBreak.registerShatterListener`（井巷模块追加） |
+| 接住本来要散到露天的气体、往浓度读数里加自己记的气体 | `Atmosphere.registerInterceptor`、`Atmosphere.registerSource`；`Atmosphere.take / amountIn / hasGas` 读写密闭空间 |
+| 岩石被损伤打碎时的回调 | `RockBreak.registerShatterListener` |
 | 井下空气：查含氧、瓦斯比例，取所在的井下空间 | `MineAtmosphere.oxygenAt / methaneAt / spaceAt`；明火加进方块标签 `trtr:open_flames`（大火另加 `open_flames/large`），放瓦斯的方块加进 `trtr:firedamp_source` |
 | 登记会渗水的采空区、读渗水量 | `MineDrainage.registerWorking / inflowPerMinute / reading` |
-| 皮风箱能吹的设备 | 方块实体实现 `forge.BlastTarget`（`boolean blast()`）；通用炉窑模型的炉子（`FurnaceBlockEntity`）已经实现（集成时统一） |
-| 沉淀里某种物质够整份时刮出一件有名字的物品（煤焦油 → 煤沥青） | `VesselBlockEntity.registerSolidForm(物质, 物品, 每件 mol)`（集成时新增） |
-| 整份沉淀是一种有名字的混合物时按件取出（赤泥） | `VesselBlockEntity.registerMixedForm(判断, 物品, 每件 mol, 标准成分)`（危险线追加） |
-| 倒进水里的汞；从含汞的水里来的吃喝 | `Pollution.addMercury(level, pos, mol)`；`MercuryTaint.fromWater(物品, level, pos)`，烤煮配方用 `trtr:tainted_cooking`、`trtr:tainted_mixing` 把汞带给成品（危险线追加） |
-| 任何活物的防护（居民也算） | `Protection.reduces(LivingEntity, Hazard)`（危险线追加） |
-| 别的模块的钢锭进锻炉时换成条料 | `Workpieces.registerStockSource(规则)`、`Workpieces.barOf(成分)`（集成时新增） |
-| 筛子淘河砂淘出什么 | `BronzeInteractions.setPlacerSampler`；现由 `integration.CrossModuleLinks.panPlacer` 接到地质的 `Prospecting.panSample`（集成时新增） |
-| 陶窑、石灰窑、柴堆反应表里加反应 | `KilnRules.registerReaction` + `BronzeSmelting.registerKilnReaction`、`LimeRules.registerKilnReaction`、`CharcoalHeap.registerReaction`（集成时新增；脚本用） |
+| 皮风箱能吹的设备 | 方块实体实现 `forge.BlastTarget`（`boolean blast()`）；通用炉窑模型的炉子（`FurnaceBlockEntity`）已经实现 |
+| 沉淀里某种物质够整份时刮出一件有名字的物品（煤焦油 → 煤沥青） | `VesselBlockEntity.registerSolidForm(物质, 物品, 每件 mol)` |
+| 整份沉淀是一种有名字的混合物时按件取出（赤泥） | `VesselBlockEntity.registerMixedForm(判断, 物品, 每件 mol, 标准成分)` |
+| 倒进水里的汞；从含汞的水里来的吃喝 | `Pollution.addMercury(level, pos, mol)`；`MercuryTaint.fromWater(物品, level, pos)`，烤煮配方用 `trtr:tainted_cooking`、`trtr:tainted_mixing` 把汞带给成品 |
+| 任何活物的防护（居民也算） | `Protection.reduces(LivingEntity, Hazard)` |
+| 别的模块的钢锭进锻炉时换成条料 | `Workpieces.registerStockSource(规则)`、`Workpieces.barOf(成分)` |
+| 筛子淘河砂淘出什么 | `BronzeInteractions.setPlacerSampler`；现由 `integration.CrossModuleLinks.panPlacer` 接到地质的 `Prospecting.panSample` |
+| 陶窑、石灰窑、柴堆反应表里加反应 | `KilnRules.registerReaction` + `BronzeSmelting.registerKilnReaction`、`LimeRules.registerKilnReaction`、`CharcoalHeap.registerReaction` |
 | 风门关死、闷着烧的窑里才有的还原转变 | `KilnRecipes.registerSmothered(Rule)`；炉子此刻的风量 `FurnaceBlockEntity.air()`、是否闷着 `smothered()` |
 | 设备做成某件事时点亮进度树节点（页五～八） | `integration.ProgressLinks.near(level, pos, "页/节点")`；手里有某物就点亮的节点加在 `ProgressLinks.proves` |
 | 机床的刀具、切削速度 | 锻造模块的凿头装进机床（`MachineToolBlockEntity.installCutter`），倍数查 `chem.AlloySteel.cuttingSpeedFactor` |
 | 容器壁上的镀层 | 物品组件 `trtr:plating`（电气模块）；`VesselBlockEntity.plating / coatHolds` |
-| 让模型画出方块实体的状态（装了多少、有没有某个部件、在不在转） | 方块实现 `block.Looks.Source`，用 `Looks.FILL / LIQUID / FITTED / MOLTEN / RUNNING` 或自己的属性；方块实体在 `setChanged()` 里调 `Looks.refresh(this)`；模型用 `trtr_gen.py` 的 `overlay_states / split_states / running_states`；往复动作的机器另搭一个运转模型，残影用 `model.ghost()`（docs/033） |
-| 按邻居画连接臂的方块，旧存档读入后要补算连接 | 方块实现 `block.Reconnecting`，在 `tick` 里调 `Reconnecting.repair`（第二轮集成） |
-| 模型不是实心立方体、碰撞箱却是整块 | 覆写 `getShadeBrightness` 返回 `block.OpenModel.SHADE`，否则周围有整块方块的暗影；客户端自检会报（docs/032） |
-| 通用物品按成分染色 | 在 `integration.ProductTints` 加一行，生成脚本里用 `tinted_item_model(名)`（第二轮集成） |
-| 看一遍存着气体的密闭空间（格子、气体），按里面的东西做事（爆鸣） | `Atmosphere.forEachPocket(level, visitor)`；取走气体用 `Atmosphere.take`（latechem 模块追加） |
+| 让模型画出方块实体的状态（装了多少、有没有某个部件、在不在转） | 方块实现 `block.Looks.Source`，用 `Looks.FILL / LIQUID / FITTED / MOLTEN / RUNNING` 或自己的属性；方块实体在 `setChanged()` 里调 `Looks.refresh(this)`；模型用 `trtr_gen.py` 的 `overlay_states / split_states / running_states`；往复动作的机器另搭一个运转模型，残影用 `model.ghost()`，见下节 |
+| 按邻居画连接臂的方块，旧存档读入后要补算连接 | 方块实现 `block.Reconnecting`，在 `tick` 里调 `Reconnecting.repair` |
+| 模型不是实心立方体、碰撞箱却是整块 | 覆写 `getShadeBrightness` 返回 `block.OpenModel.SHADE`，否则周围有整块方块的暗影；客户端自检会报（[032](032-client-verification.md)） |
+| 通用物品按成分染色 | 在 `integration.ProductTints` 加一行，生成脚本里用 `tinted_item_model(名)` |
+| 看一遍存着气体的密闭空间（格子、气体），按里面的东西做事（爆鸣） | `Atmosphere.forEachPocket(level, visitor)`；取走气体用 `Atmosphere.take` |
 | 新职业 | 继承 `settler.Profession`，`Professions.register`；工位、最低等级、`plan` 返回下一步；"带徒弟"的凭据物覆写 `proof(ItemStack)`，或直接调 `Mastery.grant / grantNear`（移民模块） |
 | 工人操作只收 `Player` 的设备 | `settler.Hands.click / with`：借假玩家走玩家点击的同一段代码（移民模块） |
 | 自己的设备也能录配料单 | `settler.ChargeSheets.registerDevice(谓词)`；`FurnaceBlockEntity` 派生的炉窑和容器默认就能录（移民模块） |
@@ -103,15 +106,24 @@ public final class BronzeModule {
 | 鞣池的石灰、榨机的油料、打谷磨粉的谷物、铅釉与铅玻璃的铅、盐釉的盐 | 物品标签 `trtr:tanning_lime`、`trtr:oil_seeds`、`trtr:grain`、`trtr:glaze/lead_flux`、`trtr:glaze/salt`，各模块在自己的生成脚本里追加 |
 | 失蜡法的新形状 | `TRTRItems.CastShape` 加一项（`BELL` 是先例），`CrucibleFurnaceBlockEntity.registerCastResult` 决定浇出什么 |
 | 一桶清水、一桶奶 | 原版铁桶在这里做不出来。代码里用 `fluid.WaterPails.full / empty / emptied / filled` 和 `life.MilkPails.isMilk`，不要直接比 `Items.WATER_BUCKET`；配方里用 `trtr_gen.WATER_PAIL`、`MILK_PAIL` |
-| 电弧炉反应表里加反应 | `ElectricReactions.registerArcReaction`（gaps-industry 追加；latechem 的重晶石还原用） |
-| 管式炉料舟通别的气也能做的反应（Brin 法通氧） | `TubeFurnaceBlockEntity.registerGasReaction`（gaps-industry 追加） |
+| 电弧炉反应表里加反应 | `ElectricReactions.registerArcReaction` |
+| 管式炉料舟通别的气也能做的反应（Brin 法通氧） | `TubeFurnaceBlockEntity.registerGasReaction` |
 | 能倒在地上成堆的散料；堆里的粗细、怕水、自热 | 物品标签 `trtr:bulk`，`trtr:bulk/grains`、`bulk/powder`、`bulk/washes_away`、`bulk/self_heating`；颜色取物品成分或 `stockpile.PileLooks` 的表（堆场模块） |
 | 机器往空地上倒料 | `stockpile.Piles.tip(level, pos, stack)`，返回 false 就照旧抛掉落物（堆场模块） |
 | 问"这里冷不冷、是不是冬天、风大不大"；换掉气候实现（季节模组） | `compat.api.Climate.isFreezing / isWinter / windFactor`、`Climate.set(Service)` |
 | 玩家穿着什么、是否穿着某类防护；在玩家地图上记一个地点 | `ProtectiveSlots.worn / wearing`（标签 `trtr:protective/*`）；`Sites.mark(player, pos, kind[, label])` |
 | 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
+| wiki 里新矿床的名字；没有配方和工序的物品怎么来 | `scripts/export_wiki.py` 的 `DEPOSITS`、`BY_HAND` |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
+
+## 外观的做法
+
+- **看得出来的状态才写进方块状态**：空、半、满，冷、热，有没有某个部件，在不在转。方块实体在 `setChanged()` 里把自己的状态投影成这些属性，只在投影变了时写方块、只通知客户端。连续量（精确液位、转速）不同步：分几档就认得出，不值得为它写方块实体渲染器。
+- **不用原版的 `lit` 表示“在运转”**：下面的方块带 `lit` 会被上面的设备当成火。
+- **转动的件**运转时换成运动模糊的贴图。往复的件没有轮子可糊，画在行程另一头，原位留半透明残影。模型都是静止的，不做动画，省得每帧算。
+- **成分决定颜色**的物品，一张灰度的物体加一层不染色的描边，颜色取主要物质。金属块和散料再由成分决定是锭、块、罐还是晶体（`process.ProductForm`）。
+- 旧存档里没有的属性按默认值读入，下一次 `setChanged` 补上，所以新增属性的默认值要取“空、无、停”。
 
 ## 登记 id 之前
 
@@ -131,17 +143,24 @@ git grep -n '"<id>"' feat/full-chain -- 'src/main/java'
 - 不新增外部依赖。
 - 没有贴图时模型照常引用 `trtr:item/<id>`、`trtr:block/<id>`，贴图另行绘制；不复制原版贴图文件。
 
+## 测试
+
+- 写少写宽。只测会真坏掉的功能：流程走通、守恒、存档读回、随机生成可复现。
+- 不测：某个具体数值、配方逐条能合成、朝向和外形、贴图和排版，以及本来就随机的结果。为了让测试通过而改数值或挑种子，说明这条测试该删。
+- 规则先用 JUnit 跑通（几秒），再接方块。
+- 游戏测试参考 `M2GameTests`：用 `FakePlayer`，直接调用 `stepSecond()` 推进，不等真实时间。
+- **跑没跑通只看日志里的 `All N required tests passed`。**
+
 ## 完成标准
 
 ```
+./gradlew.bat build runGameTestServer --console=plain
 python scripts/check_reactions.py
-./gradlew.bat build runGameTestServer
+python scripts/check_resources.py
 ```
 
-两条都通过，且游戏测试日志里没有本模块资源的加载错误。报告时分别说明：已实现并有测试的、已实现但只有规则测试的、设计里有但没做的。
+三条都通过，且日志里没有本模块资源的加载错误。按这个次序跑：`check_resources.py` 要读游戏测试写出的登记表。改了文档再跑 `python scripts/check_doc_links.py`。
 
-## 验证手段
+不要直接启动游戏客户端：要看画面用 [032](032-client-verification.md) 的隐藏桌面。
 
-- NeoForge 与 Minecraft 源码：`build/moddev/artifacts/neoforge-21.1.248-sources.jar`（首次构建后生成）。接口签名以它为准，不凭记忆。
-- 规则先用 JUnit 跑通（几秒），再接方块。
-- 游戏测试参考 `M2GameTests`：用 `FakePlayer`，直接调用 `stepSecond()` 推进炉窑，不等真实时间。
+NeoForge 与 Minecraft 的签名查 `build/moddev/artifacts/neoforge-<版本>-sources.jar`（首次构建后生成），不凭记忆。
