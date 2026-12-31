@@ -5847,8 +5847,6 @@
   "message.trtr.control.empty_card": "卡上还没有步序",
   "message.trtr.control.card_steps": "卡上 %s 步",
   "message.trtr.control.at_step": "第 %s/%s 步：%s（已走 %s 秒）",
-  "message.trtr.control.rounds": "走完 %s 轮",
-  "message.trtr.control.reading": "%s %s",
   "message.trtr.control.step": "按住输出 %s，%s，然后去第 %s 步",
   "message.trtr.control.step_line": "%s. %s",
   "message.trtr.control.outputs": "%s",
