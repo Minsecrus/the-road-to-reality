@@ -6,8 +6,9 @@ import { data } from '../guides.data.js'
 
 const { frontmatter, site } = useData()
 const route = useRoute()
-const here = computed(() => data.findIndex((g) => g.url === plainPath(route, site.value.base)))
-const next = computed(() => (here.value >= 0 ? data[here.value + 1] : null))
+const guides = data.flatMap((chapter) => chapter.guides)
+const here = computed(() => guides.findIndex((g) => g.url === plainPath(route, site.value.base)))
+const next = computed(() => (here.value >= 0 ? guides[here.value + 1] : null))
 </script>
 
 <template>

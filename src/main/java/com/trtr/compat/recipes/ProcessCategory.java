@@ -50,6 +50,8 @@ public enum ProcessCategory {
     CIRCUITS("trtr:electrician_bench"),
     VACUUM("trtr:valve_bench", "trtr:exhaust_bench", "trtr:sintering_bottle", "trtr:swaging_machine", "trtr:rotary_vacuum_pump",
             "trtr:diffusion_pump", "trtr:mcleod_gauge", "trtr:mercury_vacuum_pump"),
+    ORGANIC("trtr:fractionating_column", "trtr:byproduct_oven", "trtr:absorption_tower", "trtr:retort", "trtr:stoneware_vat",
+            "trtr:settling_tank", "trtr:tube_furnace", "trtr:wood_retort", "trtr:moulding_press", "trtr:condenser"),
     PETROLEUM("trtr:oil_derrick", "trtr:oil_separator", "trtr:column_reboiler", "trtr:column_tray", "trtr:cracking_still",
             "trtr:hydrotreater", "trtr:oil_burner", "trtr:kerosene_lamp", "trtr:kerosene_heater", "trtr:oil_can"),
     ENGINES("trtr:petrol_engine", "trtr:gas_engine", "trtr:diesel_engine", "trtr:lorry", "trtr:tractor", "trtr:motor_locomotive"),

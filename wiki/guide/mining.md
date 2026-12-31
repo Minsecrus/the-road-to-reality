@@ -1,6 +1,6 @@
 ---
 title: 采矿与支护
-order: 70
+order: 105
 icon: trtr:timber_set
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: 钨、钼、硒
-order: 172
+order: 350
 icon: trtr:tube_furnace
 ---
 

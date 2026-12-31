@@ -1,6 +1,6 @@
 ---
 title: 架索道
-order: 132
+order: 135
 icon: trtr:cableway_tower
 ---
 

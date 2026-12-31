@@ -1,6 +1,6 @@
 ---
 title: 铀、镭与射线
-order: 190
+order: 600
 icon: trtr:geiger_counter
 ---
 

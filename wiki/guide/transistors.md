@@ -1,6 +1,6 @@
 ---
 title: 晶体管与芯片
-order: 191
+order: 520
 icon: trtr:planar_transistor
 ---
 

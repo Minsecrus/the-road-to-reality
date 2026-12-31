@@ -1,6 +1,6 @@
 ---
 title: 合成氨与化肥
-order: 170
+order: 330
 icon: trtr:ammonia_converter
 ---
 

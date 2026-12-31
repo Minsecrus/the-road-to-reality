@@ -1,6 +1,6 @@
 ---
 title: 钡与过氧化氢
-order: 169
+order: 325
 icon: trtr:barite_ore
 ---
 

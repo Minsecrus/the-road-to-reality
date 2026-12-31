@@ -1,6 +1,6 @@
 ---
 title: 高炉
-order: 120
+order: 210
 icon: trtr:blast_furnace_hearth
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: 锻造与钢
-order: 95
+order: 65
 icon: trtr:forging_hammer
 ---
 

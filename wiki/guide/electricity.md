@@ -1,6 +1,6 @@
 ---
 title: 电
-order: 150
+order: 400
 icon: trtr:dynamo
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: 找矿
-order: 60
+order: 100
 icon: trtr:copper_flower
 ---
 

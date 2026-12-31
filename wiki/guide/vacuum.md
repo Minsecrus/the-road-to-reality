@@ -1,6 +1,6 @@
 ---
 title: 灯丝、真空、电子管
-order: 180
+order: 500
 icon: trtr:triode
 ---
 

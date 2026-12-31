@@ -1,6 +1,6 @@
 ---
 title: 硝石与硫酸
-order: 140
+order: 300
 icon: trtr:lead_chamber
 ---
 
