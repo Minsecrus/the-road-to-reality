@@ -98,6 +98,10 @@ public final class GeologyModule {
             FEATURES.register("geology", () -> new GeologyFeature(NoneFeatureConfiguration.CODEC));
 
     private static volatile Map<Block, Double> hardnessByBlock;
+    /** 矿床伸得进深板岩层的矿石，各有一套深板岩底的贴图（scripts/paint_deepslate_ores.py）。 */
+    private static final java.util.Set<OreType> DEEP_ORES = java.util.EnumSet.of(OreType.CHALCOPYRITE, OreType.GALENA, OreType.SPHALERITE,
+            OreType.SILVER, OreType.PITCHBLENDE, OreType.MAGNETITE, OreType.CHROMITE, OreType.PYRITE, OreType.MOLYBDENITE, OreType.SCHEELITE,
+            OreType.PENTLANDITE);
 
     static {
         for (RockType rock : RockType.values()) {
@@ -111,9 +115,10 @@ public final class GeologyModule {
             String name = ore.block().substring(5);
             BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(MapColor.STONE)
                     .strength(1.5F).sound(SoundType.STONE).noLootTable();
+            boolean deep = DEEP_ORES.contains(ore);
             DeferredBlock<? extends Block> block = ore.graded()
-                    ? TRTRBlocks.BLOCKS.register(name, () -> new GradedOreBlock(ore, properties))
-                    : TRTRBlocks.BLOCKS.register(name, () -> new PlainOreBlock(ore, properties));
+                    ? TRTRBlocks.BLOCKS.register(name, () -> deep ? new DeepslateOre.Graded(ore, properties) : new GradedOreBlock(ore, properties))
+                    : TRTRBlocks.BLOCKS.register(name, () -> deep ? new DeepslateOre.Plain(ore, properties) : new PlainOreBlock(ore, properties));
             TRTRItems.ITEMS.registerSimpleBlockItem(block);
             ORES.put(ore, block);
         }

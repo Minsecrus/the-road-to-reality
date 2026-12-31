@@ -13,12 +13,13 @@
       1,
       2
     ],
-    "depth": 36,
+    "depth": 100,
     "dip": [
-      65,
+      70,
       90
     ]
   },
+  "richer_below": 0.3,
   "bodies": {
     "count": [
       1,

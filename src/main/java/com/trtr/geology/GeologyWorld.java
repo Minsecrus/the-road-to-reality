@@ -147,7 +147,9 @@ public final class GeologyWorld {
             block = DEEPSLATE_VARIANTS.get(block);
         }
         BlockState[] states = oreStates.computeIfAbsent(block, GeologyWorld::resolveOre).orElse(null);
-        return states == null ? null : states[grade.ordinal()];
+        if (states == null) return null;
+        BlockState state = states[grade.ordinal()];
+        return host.is(Blocks.DEEPSLATE) && state.hasProperty(DeepslateOre.DEEPSLATE) ? state.setValue(DeepslateOre.DEEPSLATE, true) : state;
     }
 
     /**

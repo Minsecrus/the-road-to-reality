@@ -69,7 +69,8 @@ public final class DepositLoader extends SimpleJsonResourceReloadListener {
                 .followSurface(GsonHelper.getAsBoolean(shape, "follow_surface", false))
                 .zonesFromSurface(GsonHelper.getAsString(json, "zones_from", "top").equals("surface"))
                 .fill(GsonHelper.getAsDouble(json, "fill", 1))
-                .gradeBias(GsonHelper.getAsDouble(json, "grade_bias", 0));
+                .gradeBias(GsonHelper.getAsDouble(json, "grade_bias", 0))
+                .richerBelow(GsonHelper.getAsDouble(json, "richer_below", 0));
         double[] range;
         if ((range = range(shape, "length")) != null) builder.length(range[0], range[1]);
         if ((range = range(shape, "thickness")) != null) builder.thickness(range[0], range[1]);
@@ -92,6 +93,13 @@ public final class DepositLoader extends SimpleJsonResourceReloadListener {
             JsonObject bodies = GsonHelper.getAsJsonObject(json, "bodies");
             double[] count = range(bodies, "count");
             builder.bodies(count == null ? 1 : count[0], count == null ? 1 : count[1], GsonHelper.getAsDouble(bodies, "spread", 0));
+        }
+        if (json.has("deep")) {
+            if (kind != DepositType.Kind.LENS) throw new IllegalArgumentException("only a lens has deep bodies");
+            JsonObject deep = GsonHelper.getAsJsonObject(json, "deep");
+            double[] top = range(deep, "top"), count = range(deep, "count");
+            builder.deep(new DepositType.Deep(new DepositType.Range(top[0], top[1]), new DepositType.Range(count[0], count[1]),
+                    GsonHelper.getAsDouble(deep, "scale", 1)));
         }
         if (json.has("replace")) {
             Set<String> replace = new HashSet<>();

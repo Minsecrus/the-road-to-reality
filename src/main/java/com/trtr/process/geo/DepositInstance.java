@@ -16,7 +16,7 @@ public final class DepositInstance {
     public record Sample(String block, Ores.Grade grade, int zone, double coreDistance, boolean accessory) {}
 
     private record Body(double cx, double cz, double topY, double sx, double sz, double half, double thickness,
-            double extent, double cot, double ratio, double tiltX, double tiltZ, long seed) {}
+            double extent, double cot, double ratio, double tiltX, double tiltZ, long seed, double wide, double low, double high) {}
 
     private record Hit(double n, double depthBelowTop) {}
 
@@ -38,6 +38,10 @@ public final class DepositInstance {
         Kind kind = shape.kind();
         int count = Math.max(1, (int) Math.round(type.bodies().pick(roll(0))));
         double strike = roll(1) * Math.PI;
+        // 深处的矿体排在浅的后面：浅处的骰子不变，浅矿体就是它的线索
+        DepositType.Deep deep = type.deep();
+        int shallow = count;
+        if (deep != null) count += (int) Math.round(deep.count().pick(roll(2)));
         this.bodies = new Body[count];
         double reach = 0;
         double low = Double.MAX_VALUE;
@@ -49,7 +53,8 @@ public final class DepositInstance {
             double sz = Math.sin(angle);
             double cx = x + 0.5;
             double cz = z + 0.5;
-            double topY = surfaceY - 1 - type.top().pick(roll(base + 1));
+            boolean below = index >= shallow;
+            double topY = surfaceY - 1 - (below ? deep.top() : type.top()).pick(roll(base + 1));
             if (index > 0) {
                 switch (kind) {
                     case VEIN -> {
@@ -68,16 +73,15 @@ public final class DepositInstance {
                     }
                 }
             }
-            double thickness = shape.thickness().pick(roll(base + 5));
-            double half = kind == Kind.VEIN ? shape.length().pick(roll(base + 6)) / 2 : shape.radius().pick(roll(base + 6));
+            double scale = below ? deep.scale() : 1;
+            double thickness = scale * shape.thickness().pick(roll(base + 5));
+            double half = kind == Kind.VEIN ? shape.length().pick(roll(base + 6)) / 2 : scale * shape.radius().pick(roll(base + 6));
             double extent = shape.depth().pick(roll(base + 7));
             double cot = 1.0 / Math.tan(Math.toRadians(shape.dip().pick(roll(base + 8))));
             if (roll(base + 9) < 0.5) cot = -cot;
             double ratio = 1.0 + 0.6 * roll(base + 10);
             double tiltX = (roll(base + 11) - 0.5) * 0.3;
             double tiltZ = (roll(base + 12) - 0.5) * 0.3;
-            bodies[index] = new Body(cx, cz, topY, sx, sz, half, thickness, extent, cot, ratio, tiltX, tiltZ,
-                    GeoNoise.hash(seed, 7, index));
             double horizontal = switch (kind) {
                 case VEIN -> half + extent * Math.abs(cot) + thickness + 4;
                 case LAYER, LENS -> half * ratio * 1.25 + 3;
@@ -94,6 +98,8 @@ public final class DepositInstance {
                 case LAYER -> topY + 4 + accessoryDepth(false);
                 case LENS, PIPE -> topY + 2;
             };
+            bodies[index] = new Body(cx, cz, topY, sx, sz, half, thickness, extent, cot, ratio, tiltX, tiltZ,
+                    GeoNoise.hash(seed, 7, index), horizontal, bottom, roof);
             low = Math.min(low, bottom);
             high = Math.max(high, roof);
         }
@@ -126,14 +132,46 @@ public final class DepositInstance {
     public int footprint() { return maxX - x; }
 
     /**
-     * 两处矿床的矿体是否可能占同一格：水平包围圆相交，并且各自按锚点地表算的垂向范围相交。
+     * 两处矿床的矿体是否可能占同一格：有两个矿体水平包围圆相交，按锚点地表算的垂向范围也相交。
+     * 一个一个矿体比：浅处一团、深处一团的矿床，中间那段空着的岩石不算它占的。
      * 偏保守（包围圆比矿体大），用来在放置时让后来者让开（{@link DepositField}）。
      */
     public boolean mayOverlap(DepositInstance other) {
         double reach = footprint() + other.footprint();
         double dx = x - other.x, dz = z - other.z;
         if (dx * dx + dz * dz >= reach * reach) return false;
-        return minY(surfaceY) <= other.maxY(other.surfaceY) && other.minY(other.surfaceY) <= maxY(surfaceY);
+        for (Body body : bodies) {
+            for (Body theirs : other.bodies) {
+                double tx = theirs.cx() - body.cx(), tz = theirs.cz() - body.cz();
+                if (Math.hypot(tx, tz) < wide(body, tx, tz) + other.wide(theirs, tx, tz)
+                        && low(body) <= other.high(theirs) && other.low(theirs) <= high(body)) return true;
+            }
+        }
+        return false;
+    }
+
+    /** 矿体朝 (tx, tz) 方向伸出多远：层和透镜体是椭圆，矿脉是沿走向长、横向窄的一条。 */
+    private double wide(Body body, double tx, double tz) {
+        double distance = Math.hypot(tx, tz);
+        if (distance < 1) return body.wide();
+        double u = Math.abs(tx * body.sx() + tz * body.sz()) / distance;
+        double v = Math.abs(-tx * body.sz() + tz * body.sx()) / distance;
+        return switch (type.shape().kind()) {
+            case LAYER, LENS -> 1.18 / Math.hypot(u / body.half(), v / (body.half() * body.ratio())) + 2;
+            case VEIN -> {
+                double across = Math.max(body.extent(), type.top().max() <= 0 ? RISE : 0) * Math.abs(body.cot()) + body.thickness() + 3;
+                yield Math.min((body.half() + 2) / Math.max(u, 1e-6), across / Math.max(v, 1e-6));
+            }
+            case PIPE -> body.wide();
+        };
+    }
+
+    private double low(Body body) {
+        return type.shape().followSurface() ? minY(surfaceY) : body.low();
+    }
+
+    private double high(Body body) {
+        return type.shape().followSurface() ? maxY(surfaceY) : Math.min(body.high(), surfaceY - 1);
     }
 
     /** 这一柱里矿体可能出现的最低、最高 y（含）。localSurface 是该柱地面以上第一格空气。 */
@@ -340,7 +378,8 @@ public final class DepositInstance {
 
     /** 矿体中心富、边缘贫（docs/015）。 */
     private Ores.Grade grade(double coreDistance, double entryBias, int px, int py, int pz) {
-        return gradeOf((1 - coreDistance) + type.gradeBias() + entryBias + (GeoNoise.unit(seed + 5, px, py, pz) - 0.5) * 0.3);
+        double deeper = type.richerBelow() * Math.max(0, surfaceY - py) / 100;
+        return gradeOf((1 - coreDistance) + type.gradeBias() + entryBias + deeper + (GeoNoise.unit(seed + 5, px, py, pz) - 0.5) * 0.3);
     }
 
     public static Ores.Grade gradeOf(double richness) {

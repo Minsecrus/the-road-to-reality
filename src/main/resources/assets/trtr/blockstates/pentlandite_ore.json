@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "deepslate=false": {
       "model": "trtr:block/pentlandite_ore"
+    },
+    "deepslate=true": {
+      "model": "trtr:block/deepslate_pentlandite_ore"
     }
   }
 }

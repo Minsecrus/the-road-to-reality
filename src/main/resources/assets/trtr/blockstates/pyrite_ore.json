@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "deepslate=false": {
       "model": "trtr:block/pyrite_ore"
+    },
+    "deepslate=true": {
+      "model": "trtr:block/deepslate_pyrite_ore"
     }
   }
 }

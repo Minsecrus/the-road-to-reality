@@ -24,6 +24,13 @@
     "minecraft:stone",
     "minecraft:deepslate",
     "trtr:soft_rock",
-    "#trtr:rocks/serpentinite"
+    "#trtr:rocks/serpentinite",
+    "minecraft:terracotta",
+    "minecraft:white_terracotta",
+    "minecraft:light_gray_terracotta",
+    "minecraft:yellow_terracotta",
+    "minecraft:orange_terracotta",
+    "minecraft:red_terracotta",
+    "minecraft:brown_terracotta"
   ]
 }

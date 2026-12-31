@@ -161,7 +161,8 @@ for rock, block in ROCK_BLOCKS.items():
     tag('block', f'rocks/{rock}', [block])
 # What an ore body may replace: every rock of the lithology model, plus vanilla stone (a province whose rock
 # block is not registered stays stone) and the deepslate basement.
-tag('block', 'deposit_replaceable', [f'#trtr:rocks/{rock}' for rock in ROCK_BLOCKS]
+BADLANDS = [f'minecraft:{colour}terracotta' for colour in ('', 'white_', 'light_gray_', 'yellow_', 'orange_', 'red_', 'brown_')]  # the baked clay of the badlands is rock too
+tag('block', 'deposit_replaceable', BADLANDS + [f'#trtr:rocks/{rock}' for rock in ROCK_BLOCKS]
     + ['minecraft:stone', 'minecraft:deepslate', 'trtr:soft_rock'])
 # Vanilla scatters blobs of dirt, gravel and clay through the rock. Six blocks or more below the ground they are not
 # soil, just holes in an ore body: every deposit replaces them there (GeologyWorld.BURIED_DEPTH). Soil at the surface
@@ -216,7 +217,7 @@ DEPOSITS = {
     # -- copper
     'copper_vein': {
         'frequency': 2.45, 'host': ['andesite', 'diorite'],
-        'shape': {'type': 'vein', 'length': [40, 80], 'thickness': [2, 4], 'depth': 60, 'dip': [70, 90]},
+        'shape': {'type': 'vein', 'length': [40, 80], 'thickness': [2, 4], 'depth': 110, 'dip': [70, 90]}, 'richer_below': 0.25,
         # the gossan cap is the outcrop: it shows through the soil instead of stopping under it
         'replace': SOIL, 'zones_from': 'surface', 'zones': [
             zone('gossan', 0, 6, ore('gossan')),
@@ -233,7 +234,7 @@ DEPOSITS = {
         'indicators': {'float': float_stones('malachite_float', 12, 0.02), 'plant': float_stones('copper_flower', 2, 0.02)}},
     'porphyry_copper': {
         'frequency': 0.77, 'host': ['diorite'],
-        'shape': {'type': 'pipe', 'radius': [30, 50], 'depth': 90}, 'top': [4, 10], 'fill': 0.3, 'grade_bias': -0.9,
+        'shape': {'type': 'pipe', 'radius': [30, 50], 'depth': 120}, 'top': [4, 10], 'fill': 0.3, 'grade_bias': -0.9,
         'zones_from': 'surface', 'zones': [
             zone('oxide', 0, 14, ore('malachite_ore', 3), ore('azurite_ore')),
             zone('primary', 14, None, ore('chalcopyrite_ore', 5), ore('molybdenite_ore'))],
@@ -273,7 +274,8 @@ DEPOSITS = {
     'skarn_magnetite': {
         'frequency': 1.26, 'host': ['granite'], 'near': {'rocks': ['limestone', 'dolomite', 'marble'], 'radius': 70},
         'shape': {'type': 'lens', 'radius': [10, 18], 'thickness': [10, 16]}, 'bodies': {'count': [1, 2], 'spread': 14},
-        'top': [6, 30], 'zones': [zone('skarn', 0, None, ore('magnetite_ore', 4), ore('chalcopyrite_ore'))],
+        'top': [6, 30], 'richer_below': 0.35, 'deep': {'top': [60, 105], 'count': [1, 2], 'scale': 1.6},
+        'zones': [zone('skarn', 0, None, ore('magnetite_ore', 4), ore('chalcopyrite_ore'))],
         'indicators': {'float': float_stones('magnetite_float', 14, 0.02)},
         'placer': {'mineral': 'magnetite', 'range': 150}},
     'siderite_bed': {
@@ -289,7 +291,7 @@ DEPOSITS = {
         'indicators': {'float': float_stones('galena_float', 16, 0.01), 'plant': float_stones('calamine_violet', 2, 0.02)}},
     'hydrothermal_lead_vein': {
         'frequency': 1.41, 'host': ['slate', 'andesite'],
-        'shape': {'type': 'vein', 'length': [30, 60], 'thickness': [1, 3], 'depth': 50, 'dip': [65, 90]},
+        'shape': {'type': 'vein', 'length': [30, 60], 'thickness': [1, 3], 'depth': 110, 'dip': [70, 90]}, 'richer_below': 0.3,
         'replace': SOIL, 'zones_from': 'surface', 'zones': [
             zone('gossan', 0, 5, ore('gossan')),
             zone('oxide', 5, 16, ore('smithsonite_ore'), ore('galena_ore')),
@@ -298,12 +300,12 @@ DEPOSITS = {
         'indicators': {'float': float_stones('galena_float', 24, 0.03), 'plant': float_stones('leadwort', 2, 0.04)}},
     'silver_vein': {
         'frequency': 0.63, 'host': ['slate', 'andesite'],
-        'shape': {'type': 'vein', 'length': [15, 30], 'thickness': [1, 2], 'depth': 40, 'dip': [65, 90]},
+        'shape': {'type': 'vein', 'length': [15, 30], 'thickness': [1, 2], 'depth': 70, 'dip': [70, 90]},
         'top': [30, 50], 'grade_bias': 0.3, 'zones': [zone('bonanza', 0, None, ore('silver_ore'))]},
     # -- gold
     'quartz_gold_vein': {
         'frequency': 1.1, 'host': ['schist', 'slate', 'quartzite', 'granite'],
-        'shape': {'type': 'vein', 'length': [20, 40], 'thickness': [1, 2], 'depth': 40, 'dip': [60, 90]},
+        'shape': {'type': 'vein', 'length': [20, 40], 'thickness': [1, 2], 'depth': 120, 'dip': [70, 90]}, 'richer_below': 0.35,
         'top': [0, 8], 'zones': [zone('reef', 0, None, ore('minecraft:gold_ore'))],
         'placer': {'mineral': 'gold', 'range': 200}},
     # -- fuel
@@ -318,13 +320,13 @@ DEPOSITS = {
         'accessories': [{'block': 'trtr:fireclay', 'side': 'below', 'thickness': 1}]},
     'bituminous_coalfield': {
         'frequency': 1.18, 'host': ['shale', 'sandstone'],
-        'shape': {'type': 'layer', 'radius': [90, 140], 'thickness': [1, 3]}, 'bodies': {'count': [2, 4], 'spread': 9},
+        'shape': {'type': 'layer', 'radius': [90, 140], 'thickness': [1, 3]}, 'bodies': {'count': [3, 6], 'spread': 14},
         'top': [12, 40], 'zones': [zone('seam', 0, None, ore('bituminous_coal_seam'))],
         'accessories': [{'block': 'trtr:fireclay', 'side': 'below', 'thickness': 2},
                         {'block': 'trtr:siderite_ore', 'side': 'above', 'thickness': 1, 'chance': 0.12}]},
     'anthracite_seam': {
         'frequency': 0.89, 'host': ['slate', 'schist', 'quartzite'],
-        'shape': {'type': 'layer', 'radius': [60, 90], 'thickness': [1, 3]}, 'bodies': {'count': [1, 3], 'spread': 9},
+        'shape': {'type': 'layer', 'radius': [60, 90], 'thickness': [1, 3]}, 'bodies': {'count': [2, 5], 'spread': 15},
         'top': [15, 45], 'zones': [zone('seam', 0, None, ore('anthracite_seam'))]},
     # -- chemical minerals
     'rock_salt_bed': {
@@ -336,7 +338,7 @@ DEPOSITS = {
         'indicators': {'float': float_stones('salt_spring', 0, 0.002), 'plant': float_stones('saltwort', 0, 0.006)}},
     'salt_dome': {
         'frequency': 0.57, 'host': ['sandstone', 'shale', 'limestone', 'dolomite'],
-        'shape': {'type': 'pipe', 'radius': [14, 22], 'depth': 80}, 'top': [10, 24],
+        'shape': {'type': 'pipe', 'radius': [14, 22], 'depth': 110}, 'top': [10, 24],
         'zones': [zone('cap', 0, 4, ore('sulfur_ore'), ore('gypsum_rock', 2)), zone('salt', 4, None, ore('rock_salt'))],
         'indicators': {'float': float_stones('salt_spring', 2, 0.01), 'plant': float_stones('saltwort', 2, 0.02)}},
     'salt_lake': {
@@ -380,7 +382,8 @@ DEPOSITS = {
     'chromite_pods': {
         'frequency': 0.57, 'host': ['gabbro', 'serpentinite'],
         'shape': {'type': 'lens', 'radius': [3, 5], 'thickness': [4, 6]}, 'bodies': {'count': [2, 4], 'spread': 14},
-        'top': [6, 40], 'zones': [zone('pod', 0, None, ore('chromite_ore'))],
+        'top': [6, 40], 'richer_below': 0.35, 'deep': {'top': [60, 105], 'count': [1, 2], 'scale': 1.6},
+        'zones': [zone('pod', 0, None, ore('chromite_ore'))],
         'placer': {'mineral': 'chromite', 'range': 150}},
     # -- the rest of the chemical-minerals table
     'nitre_cave_earth': {  # cave floors in limestone country: small patches, a few blocks each
@@ -403,7 +406,7 @@ DEPOSITS = {
     'skarn_scheelite': {
         'frequency': 0.77, 'host': ['granite'], 'near': {'rocks': ['limestone', 'dolomite', 'marble'], 'radius': 70},
         'shape': {'type': 'lens', 'radius': [5, 9], 'thickness': [5, 8]},
-        'bodies': {'count': [1, 2], 'spread': 12}, 'top': [8, 36],
+        'bodies': {'count': [1, 2], 'spread': 12}, 'top': [8, 36], 'richer_below': 0.35, 'deep': {'top': [60, 105], 'count': [1, 2], 'scale': 1.6},
         'zones': [zone('skarn', 0, None, ore('scheelite_ore', 3), ore('magnetite_ore', grade_bias=-0.5))]},
     'nickel_laterite': {
         'frequency': 1.55, 'biomes': ['#minecraft:is_jungle', '#minecraft:is_savanna'],
@@ -413,7 +416,8 @@ DEPOSITS = {
     'nickel_sulfide': {
         'frequency': 0.57, 'host': ['gabbro', 'serpentinite'],
         'shape': {'type': 'lens', 'radius': [5, 9], 'thickness': [4, 7]}, 'bodies': {'count': [1, 3], 'spread': 12},
-        'top': [10, 44], 'zones': [zone('massive', 0, None, ore('pentlandite_ore', 3), ore('pyrite_ore'), ore('chalcopyrite_ore', grade_bias=-0.3))]},
+        'top': [10, 44], 'richer_below': 0.35, 'deep': {'top': [60, 105], 'count': [1, 2], 'scale': 1.6},
+        'zones': [zone('massive', 0, None, ore('pentlandite_ore', 3), ore('pyrite_ore'), ore('chalcopyrite_ore', grade_bias=-0.3))]},
     # salt lakes differ from lake to lake: natron, borax and Glauber's salt each have their own
     'natron_lake': {
         'frequency': 1.1, 'biomes': ['#c:is_desert', '#c:is_badlands'],

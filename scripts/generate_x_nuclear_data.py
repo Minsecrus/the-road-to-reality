@@ -39,7 +39,7 @@ DEPOSITS = {
     # Erzgebirge, Cornwall: narrow veins in granite with pyrite, galena and silver; the silver mines threw pitchblende on the dump
     'uranium_vein': {
         'frequency': 1.18, 'host': ['granite'],
-        'shape': {'type': 'vein', 'length': [22, 36], 'thickness': [1, 2], 'depth': 36, 'dip': [65, 90]},
+        'shape': {'type': 'vein', 'length': [22, 36], 'thickness': [1, 2], 'depth': 100, 'dip': [70, 90]}, 'richer_below': 0.3,
         'bodies': {'count': [1, 3], 'spread': 9}, 'top': [2, 12],
         'zones': [{'name': 'lode', 'from': 0, 'ores': [{'block': 'trtr:pitchblende_ore', 'weight': 4}, {'block': 'trtr:pyrite_ore'},
                                                        {'block': 'trtr:galena_ore', 'weight': 0.5}, {'block': 'trtr:silver_ore', 'weight': 0.3}]}],

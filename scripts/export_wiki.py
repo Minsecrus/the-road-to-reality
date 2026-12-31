@@ -404,9 +404,18 @@ def deposits() -> list:
         if value.get('near'):
             facts.append(['附近', '、'.join(rock_name(rock) for rock in value['near']['rocks'])])
         if shape.get('follow_surface') or value.get('zones_from') == 'surface':
-            facts.append(['深度', '露在地面' if shape.get('follow_surface') else '从地面往下'])
+            facts.append(['深度', '露在地面' if shape.get('follow_surface') else f'从地面往下 {shape["depth"]} 格'])
         elif 'top' in value:
-            facts.append(['深度', f'地面下 {span(value["top"])} 格'])
+            depth = f'地面下 {span(value["top"])} 格'
+            if 'depth' in shape:
+                depth += f'，往下 {shape["depth"]} 格'
+            elif value.get('bodies') and shape['type'] == 'layer':
+                depth += f'，{span(value["bodies"]["count"])} 层，每层再深 {value["bodies"]["spread"]} 格'
+            if 'deep' in value:
+                depth += f'；正下方 {span(value["deep"]["top"])} 格另有更大的'
+            facts.append(['深度', depth])
+        if value.get('richer_below'):
+            facts.append(['品位', '越深越富'])
         facts.append(['形状', f'{SHAPES[shape["type"]]}，{"长" if "length" in shape else "宽"} {span(size)} 格' + (f'，厚 {span(shape["thickness"])} 格' if 'thickness' in shape else '')])
         # one every so many blocks: the frequency is the expected number in 1000 x 1000 blocks
         facts.append(['疏密', f'平均每 {round((1e6 / value["frequency"]) ** 0.5 / 50) * 50} 格见方一处'])

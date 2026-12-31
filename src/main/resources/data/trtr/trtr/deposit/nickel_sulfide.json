@@ -26,6 +26,18 @@
     10,
     44
   ],
+  "richer_below": 0.35,
+  "deep": {
+    "top": [
+      60,
+      105
+    ],
+    "count": [
+      1,
+      2
+    ],
+    "scale": 1.6
+  },
   "zones": [
     {
       "name": "massive",

@@ -1,7 +1,10 @@
 {
   "variants": {
-    "": {
+    "deepslate=false": {
       "model": "trtr:block/scheelite_ore"
+    },
+    "deepslate=true": {
+      "model": "trtr:block/deepslate_scheelite_ore"
     }
   }
 }

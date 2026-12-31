@@ -14,12 +14,13 @@
       2,
       4
     ],
-    "depth": 60,
+    "depth": 110,
     "dip": [
       70,
       90
     ]
   },
+  "richer_below": 0.25,
   "replace": [
     "minecraft:dirt",
     "minecraft:grass_block",

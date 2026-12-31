@@ -1,13 +1,22 @@
 {
   "variants": {
-    "grade=poor": {
+    "deepslate=false,grade=poor": {
       "model": "trtr:block/sphalerite_ore_poor"
     },
-    "grade=medium": {
+    "deepslate=true,grade=poor": {
+      "model": "trtr:block/deepslate_sphalerite_ore_poor"
+    },
+    "deepslate=false,grade=medium": {
       "model": "trtr:block/sphalerite_ore_medium"
     },
-    "grade=rich": {
+    "deepslate=true,grade=medium": {
+      "model": "trtr:block/deepslate_sphalerite_ore_medium"
+    },
+    "deepslate=false,grade=rich": {
       "model": "trtr:block/sphalerite_ore_rich"
+    },
+    "deepslate=true,grade=rich": {
+      "model": "trtr:block/deepslate_sphalerite_ore_rich"
     }
   }
 }

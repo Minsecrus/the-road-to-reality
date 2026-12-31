@@ -266,10 +266,10 @@ tag('item', 'insulating_oil', ['trtr:mineral_oil'])
 
 # ---------------------------------------------------------------- worldgen: the oil field
 # An anticline trap in sedimentary rock: a gas cap over the oil leg, deep, with asphalt and burning
-# seeps at the surface. Fields are deliberately far out and rich (docs/015: few and large).
+# seeps at the surface. Few and large (docs/015).
 write('data/trtr/trtr/deposit/oil_field.json', {
     'frequency': 0.69, 'host': ['sandstone', 'shale', 'limestone'],
-    'shape': {'type': 'lens', 'radius': [18, 30], 'thickness': [10, 16]}, 'top': [25, 45],
+    'shape': {'type': 'lens', 'radius': [18, 30], 'thickness': [10, 16]}, 'top': [50, 95],
     'zones': [
         {'name': 'gas_cap', 'from': 0, 'to': 4, 'ores': [{'block': 'trtr:gas_sandstone'}]},
         {'name': 'oil', 'from': 4, 'ores': [{'block': 'trtr:oil_sandstone'}]}],

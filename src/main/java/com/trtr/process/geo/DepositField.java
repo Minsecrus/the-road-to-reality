@@ -8,14 +8,14 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * 矿床在世界里的分布（docs/015 生成实现要点）：每类矿床一张网格，格内随机偏移取候选点，
- * 按围岩、接触带、群系、离原点距离过滤。结果只取决于种子，按格缓存，可从任意线程查询。
+ * 按围岩、接触带、群系过滤。结果只取决于种子，按格缓存，可从任意线程查询。
  *
  * <p><b>频率补偿。</b>候选点要落在围岩里、对的群系里、不在海里，大多数会被淘汰。每类矿床先在原点周围
  * 约 16 km 见方的范围里抽样，估出候选点的通过率 p，再把网格加密到 频率 ÷ p（至多 {@link #MAX_BOOST} 倍）：
  * 每格只有一个候选点决定这一格有没有矿，所以实得频率的期望就是 015 表里的频率，矿床集中在自己的围岩省、
  * 自己的群系里。
  *
- * <p><b>重叠。</b>类型按"少的先放"排了先后（频率小的优先，同频率按 id）。后放的类型选址时，若矿体与先放的
+ * <p><b>重叠。</b>类型按"大的先放"排了先后（矿体伸得远的优先，一样大按 id）：煤田占的地方大，让它去找空处是找不到的。后放的类型选址时，若矿体与先放的
  * 类型的矿床可能相交，就在格内另选一处（至多 {@link #ATTEMPTS} 次），都不行这一格就不放。还剩下的零星重叠
  * 按同一先后写进世界：先放的占位。
  */
@@ -65,7 +65,7 @@ public final class DepositField {
         Integer[] sorted = new Integer[this.types.size()];
         for (int index = 0; index < sorted.length; index++) sorted[index] = index;
         java.util.Arrays.sort(sorted, java.util.Comparator
-                .comparingDouble((Integer index) -> this.types.get(index).frequency())
+                .comparingDouble((Integer index) -> -this.types.get(index).size())
                 .thenComparing(index -> this.types.get(index).id()));
         this.order = new int[sorted.length];
         this.rank = new int[sorted.length];
@@ -114,7 +114,7 @@ public final class DepositField {
         return frequency / Math.max(acceptance(typeIndex), 1 / MAX_BOOST);
     }
 
-    /** 放置的先后：频率小的类型先放，重叠时它占位。 */
+    /** 放置的先后：矿体大的类型先放，重叠时它占位。 */
     public List<DepositType> placementOrder() {
         List<DepositType> ordered = new ArrayList<>(order.length);
         for (int index : order) ordered.add(types.get(index));

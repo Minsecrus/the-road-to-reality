@@ -19,7 +19,6 @@ public record DepositType(
         int nearRadius,
         /** 群系条件：{@code #标签} 或群系 id；null 不限。 */
         String biomes,
-        /** 离世界原点的最小距离，用来把稀缺资源推远。 */
         Shape shape,
         Range bodies,
         double spread,
@@ -32,6 +31,10 @@ public record DepositType(
         /** 矿体内成矿的比例，浸染状矿床小于 1。 */
         double fill,
         double gradeBias,
+        /** 每往下 100 格品位高出多少：热液从深处上来，根部最热最浓。 */
+        double richerBelow,
+        /** 浅处矿体正下方另有的大矿体；没有是 null。 */
+        Deep deep,
         List<Zone> zones,
         List<Accessory> accessories,
         Indicator floatStones,
@@ -58,6 +61,9 @@ public record DepositType(
      */
     public record Shape(Kind kind, Range length, Range thickness, Range depth, Range dip, Range radius, boolean followSurface) {}
 
+    /** 深处的矿体（只用于 LENS）：顶面的深度、个数，水平和垂向都放大 scale 倍。 */
+    public record Deep(Range top, Range count, double scale) {}
+
     public record OreEntry(String block, double weight, double gradeBias) {}
 
     /** 一个带：深度区间 [from, to)，to 为无穷大表示向下不封口。 */
@@ -78,14 +84,19 @@ public record DepositType(
 
     /** 水平方向上矿体与迹象可能伸出中心多远，用来决定一个区块要查哪些网格。 */
     public int reach() {
+        int indicator = Math.max(floatStones == null ? 0 : floatStones.radius(), plant == null ? 0 : plant.radius());
+        return (int) Math.ceil(size() + indicator);
+    }
+
+    /** 矿体自己伸出中心多远。大的先占位，小的见缝插针（{@link DepositField}）。 */
+    public double size() {
         double body = switch (shape.kind()) {
             case VEIN -> shape.length().max() / 2 + shape.depth().max() / Math.tan(Math.toRadians(Math.max(20, shape.dip().min()))) + 6;
             // 长短轴比至多 1.6，边缘再有两成起伏：与 DepositInstance 的包围半径（half × ratio × 1.25 + 3）取齐
-            case LAYER, LENS -> shape.radius().max() * 2.0 + 4;
+            case LAYER, LENS -> shape.radius().max() * (deep == null ? 1 : Math.max(1, deep.scale())) * 2.0 + 4;
             case PIPE -> shape.radius().max() * 1.35 + shape.depth().max() * 0.2 + 4;
         };
-        int indicator = Math.max(floatStones == null ? 0 : floatStones.radius(), plant == null ? 0 : plant.radius());
-        return (int) Math.ceil(body + spread + indicator);
+        return body + spread;
     }
 
     /** 网格边长：让每格期望个数约 0.5。 */
@@ -135,6 +146,8 @@ public record DepositType(
         private Set<String> extraReplace = Set.of();
         private double fill = 1;
         private double gradeBias;
+        private double richerBelow;
+        private Deep deep;
         private final List<Zone> zones = new ArrayList<>();
         private final List<Accessory> accessories = new ArrayList<>();
         private Indicator floatStones, plant;
@@ -162,6 +175,8 @@ public record DepositType(
         public Builder extraReplace(Set<String> value) { extraReplace = Set.copyOf(value); return this; }
         public Builder fill(double value) { fill = value; return this; }
         public Builder gradeBias(double value) { gradeBias = value; return this; }
+        public Builder richerBelow(double value) { richerBelow = value; return this; }
+        public Builder deep(Deep value) { deep = value; return this; }
         public Builder zone(String name, double from, double to, OreEntry... ores) { zones.add(new Zone(name, from, to, List.of(ores))); return this; }
         public Builder zone(Zone zone) { zones.add(zone); return this; }
         public Builder accessory(String block, boolean below, int thick, double chance) { accessories.add(new Accessory(block, below, thick, chance)); return this; }
@@ -175,7 +190,7 @@ public record DepositType(
             }
             return new DepositType(id, frequency, hosts, nearRocks, nearRadius, biomes,
                     new Shape(kind, length, thickness, depth, dip, radius, followSurface), bodies, spread, top,
-                    zonesFromSurface, extraReplace, fill, gradeBias, List.copyOf(zones), List.copyOf(accessories),
+                    zonesFromSurface, extraReplace, fill, gradeBias, richerBelow, deep, List.copyOf(zones), List.copyOf(accessories),
                     floatStones, plant, placerMineral, placerRange);
         }
     }

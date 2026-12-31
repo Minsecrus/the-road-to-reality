@@ -161,44 +161,6 @@ class DepositTest {
     }
 
     @Test
-    void laterTypesStepAsideAndTheOrderOfPlacementIsFixed() {
-        // 两类不挑围岩的大透镜，深度相同、密度高：不让开的话会大量重叠
-        DepositType rare = DepositType.builder("t:rare", Kind.LENS).frequency(6).radius(30, 30).thickness(10, 10).top(10, 10)
-                .zone("z", 0, Double.POSITIVE_INFINITY, new OreEntry("t:rare_ore", 1, 0)).build();
-        DepositType common = DepositType.builder("t:common", Kind.LENS).frequency(12).radius(30, 30).thickness(10, 10).top(10, 10)
-                .zone("z", 0, Double.POSITIVE_INFINITY, new OreEntry("t:common_ore", 1, 0)).build();
-        // 深度不相干的一类：它不必让
-        DepositType deep = DepositType.builder("t:deep", Kind.LENS).frequency(12).radius(30, 30).thickness(10, 10).top(60, 60)
-                .zone("z", 0, Double.POSITIVE_INFINITY, new OreEntry("t:deep_ore", 1, 0)).build();
-        DepositField field = new DepositField(SEED, List.of(common, deep, rare), new Lithology(SEED), FLAT);
-        assertEquals(List.of("t:rare", "t:common", "t:deep"), field.placementOrder().stream().map(DepositType::id).toList(),
-                "rarer types are placed first, ties by id");
-        List<DepositInstance> all = field.intersecting(-3000, -3000, 3000, 3000);
-        List<String> typeOrder = all.stream().map(deposit -> deposit.type().id()).distinct().toList();
-        assertEquals(List.of("t:rare", "t:common", "t:deep"), typeOrder, "the list comes in the order it is written into the world");
-        int rareCount = 0, commonCount = 0, deepOverRare = 0;
-        for (DepositInstance a : all) {
-            if (a.type() == rare) rareCount++;
-            if (a.type() != common) continue;
-            commonCount++;
-            for (DepositInstance b : all) {
-                if (b.type() == rare) assertFalse(a.mayOverlap(b), "a common body at " + a.x() + "," + a.z() + " overlaps a rare one at " + b.x() + "," + b.z());
-            }
-        }
-        for (DepositInstance a : all) {
-            if (a.type() != deep) continue;
-            for (DepositInstance b : all) {
-                if (b.type() == rare && Math.hypot(a.x() - b.x(), a.z() - b.z()) < 40) deepOverRare++;
-            }
-        }
-        assertTrue(rareCount > 150 && commonCount > 300, rareCount + " rare and " + commonCount + " common bodies in 36 km2");
-        assertTrue(deepOverRare > 0, "bodies at another depth need not step aside");
-        // 同一批矿床，换个查询窗口顺序不变
-        List<DepositInstance> again = new DepositField(SEED, List.of(common, deep, rare), new Lithology(SEED), FLAT).intersecting(-3000, -3000, 3000, 3000);
-        assertEquals(all.stream().map(d -> d.type().id() + d.x() + ":" + d.z()).toList(), again.stream().map(d -> d.type().id() + d.x() + ":" + d.z()).toList());
-    }
-
-    @Test
     void forcedDepositsJoinTheFieldLikeNaturalOnes() {
         DepositType outcrop = DepositType.builder("trtr:spawn_copper_outcrop", Kind.VEIN).frequency(0).length(22, 30).thickness(3, 4)
                 .depth(26, 26).dip(75, 90).zonesFromSurface(true)
