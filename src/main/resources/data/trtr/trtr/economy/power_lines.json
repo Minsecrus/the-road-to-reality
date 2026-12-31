@@ -1,0 +1,25 @@
+{
+  "routes": [
+    {
+      "id": "conductor_coil",
+      "output": "trtr:conductor_coil",
+      "count": 1,
+      "inputs": {
+        "minecraft:copper_ingot": 1
+      },
+      "hours": 0.3,
+      "min_level": 8
+    },
+    {
+      "id": "steel_cored_coil",
+      "output": "trtr:steel_cored_coil",
+      "count": 8,
+      "inputs": {
+        "trtr:conductor_coil": 8,
+        "trtr:wire_rope": 1
+      },
+      "hours": 0.5,
+      "min_level": 8
+    }
+  ]
+}

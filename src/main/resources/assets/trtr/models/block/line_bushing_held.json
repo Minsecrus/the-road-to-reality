@@ -1,0 +1,28 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/galvanised_steel",
+    "galvanised_steel": "trtr:block/galvanised_steel",
+    "trim": "trtr:block/fire/trim",
+    "fittings": "trtr:block/fire/fittings",
+    "overhead_wire_insulator": "trtr:block/overhead_wire_insulator",
+    "overhead_wire_insulator_top": "trtr:block/overhead_wire_insulator_top"
+  },
+  "elements": [
+    {"from": [4, 0, 4], "to": [12, 1, 12], "faces": {"north": {"texture": "#galvanised_steel"}, "south": {"texture": "#galvanised_steel"}, "east": {"texture": "#galvanised_steel"}, "west": {"texture": "#galvanised_steel"}, "up": {"texture": "#galvanised_steel"}, "down": {"texture": "#galvanised_steel", "cullface": "down"}}},
+    {"from": [5.5, 1, 5.5], "to": [10.5, 1.6, 10.5], "faces": {"north": {"texture": "#trim", "uv": [4, 0, 8, 0.6]}, "south": {"texture": "#trim", "uv": [4, 0, 8, 0.6]}, "east": {"texture": "#trim", "uv": [4, 0, 8, 0.6]}, "west": {"texture": "#trim", "uv": [4, 0, 8, 0.6]}, "up": {"texture": "#trim", "uv": [4, 0, 8, 4]}}},
+    {"from": [4.5, 1, 4.5], "to": [5.5, 1.5, 5.5], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}},
+    {"from": [4.5, 1, 10.5], "to": [5.5, 1.5, 11.5], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}},
+    {"from": [10.5, 1, 4.5], "to": [11.5, 1.5, 5.5], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}},
+    {"from": [10.5, 1, 10.5], "to": [11.5, 1.5, 11.5], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}},
+    {"from": [5.3, 1.5, 5.3], "to": [10.7, 2.27, 10.7], "faces": {"north": {"texture": "#overhead_wire_insulator"}, "south": {"texture": "#overhead_wire_insulator"}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top"}, "down": {"texture": "#overhead_wire_insulator_top"}}},
+    {"from": [6.4, 2.27, 6.4], "to": [9.6, 2.9, 9.6], "faces": {"north": {"texture": "#overhead_wire_insulator"}, "south": {"texture": "#overhead_wire_insulator"}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top"}}},
+    {"from": [5.3, 2.9, 5.3], "to": [10.7, 3.67, 10.7], "faces": {"north": {"texture": "#overhead_wire_insulator"}, "south": {"texture": "#overhead_wire_insulator"}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top"}, "down": {"texture": "#overhead_wire_insulator_top"}}},
+    {"from": [6.4, 3.67, 6.4], "to": [9.6, 4.3, 9.6], "faces": {"north": {"texture": "#overhead_wire_insulator"}, "south": {"texture": "#overhead_wire_insulator"}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top"}}},
+    {"from": [5.3, 4.3, 5.3], "to": [10.7, 5.07, 10.7], "faces": {"north": {"texture": "#overhead_wire_insulator"}, "south": {"texture": "#overhead_wire_insulator"}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top"}, "down": {"texture": "#overhead_wire_insulator_top"}}},
+    {"from": [6.4, 5.07, 6.4], "to": [9.6, 5.7, 9.6], "faces": {"north": {"texture": "#overhead_wire_insulator"}, "south": {"texture": "#overhead_wire_insulator"}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top"}}},
+    {"from": [6.8, 5.7, 6.8], "to": [9.2, 6.7, 9.2], "faces": {"north": {"texture": "#trim", "uv": [12, 0, 14.4, 1]}, "south": {"texture": "#trim", "uv": [12, 0, 14.4, 1]}, "east": {"texture": "#trim", "uv": [12, 0, 14.4, 1]}, "west": {"texture": "#trim", "uv": [12, 0, 14.4, 1]}, "up": {"texture": "#trim", "uv": [12, 0, 14.4, 2.4]}, "down": {"texture": "#trim", "uv": [12, 0, 14.4, 2.4]}}},
+    {"from": [5.8, 6.7, 5.8], "to": [10.2, 7.2, 10.2], "faces": {"north": {"texture": "#trim", "uv": [12, 0, 16, 0.5]}, "south": {"texture": "#trim", "uv": [12, 0, 16, 0.5]}, "east": {"texture": "#trim", "uv": [12, 0, 16, 0.5]}, "west": {"texture": "#trim", "uv": [12, 0, 16, 0.5]}, "up": {"texture": "#trim", "uv": [12, 0, 16, 4]}, "down": {"texture": "#trim", "uv": [12, 0, 16, 4]}}},
+    {"from": [7.3, 7.2, 7.3], "to": [8.7, 7.9, 8.7], "faces": {"north": {"texture": "#trim", "uv": [0, 4, 1.4, 4.7]}, "south": {"texture": "#trim", "uv": [0, 4, 1.4, 4.7]}, "east": {"texture": "#trim", "uv": [0, 4, 1.4, 4.7]}, "west": {"texture": "#trim", "uv": [0, 4, 1.4, 4.7]}, "up": {"texture": "#trim", "uv": [0, 4, 1.4, 5.4]}, "down": {"texture": "#trim", "uv": [0, 4, 1.4, 5.4]}}}
+  ]
+}

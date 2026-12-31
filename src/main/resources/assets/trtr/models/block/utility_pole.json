@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/utility_pole",
+    "utility_pole": "trtr:block/utility_pole",
+    "utility_pole_top": "trtr:block/utility_pole_top"
+  },
+  "elements": [
+    {"from": [5, 0, 6], "to": [11, 16, 10], "faces": {"north": {"texture": "#utility_pole"}, "south": {"texture": "#utility_pole"}, "east": {"texture": "#utility_pole"}, "west": {"texture": "#utility_pole"}, "up": {"texture": "#utility_pole_top", "cullface": "up"}, "down": {"texture": "#utility_pole_top", "cullface": "down"}}},
+    {"from": [6, 0.02, 5], "to": [10, 15.98, 11], "faces": {"north": {"texture": "#utility_pole"}, "south": {"texture": "#utility_pole"}, "east": {"texture": "#utility_pole"}, "west": {"texture": "#utility_pole"}, "up": {"texture": "#utility_pole_top"}, "down": {"texture": "#utility_pole_top"}}}
+  ]
+}

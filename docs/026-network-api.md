@@ -95,6 +95,7 @@ P供 − 线损 ≥ P需：ratio = 1，富余的给蓄电池充电，充电有�
 
 | 接口 | 用途 |
 |---|---|
+| `LineLink` | 自己有电阻的连接（一档架空线，[041](041-power-lines.md)）：线损和选路都算它，结算后告诉它流过多少电流。别的连接不损耗 |
 | `ElectricNode` | 通用：`supply()` 送的是什么电、`accepts(电)` 用不用得了（默认 110 V 上下两成，直流交流都行）、`reactiveVars()` 无功、`resistanceOhm()`、`generationWatts()`、`demandWatts()`、`battery()`、`settled(...)` |
 | `ElectricNode.Generator` | 发电机：`shaftWatts()` 乘机器自己的效率 |
 | `ElectricNode.Motor` | 电动机：`Motor.shaftWatts(电功率)` |
