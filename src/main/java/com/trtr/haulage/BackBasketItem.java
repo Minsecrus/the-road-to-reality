@@ -29,7 +29,7 @@ import net.minecraft.world.level.Level;
 
 /**
  * 背篓（docs/018 固体物流）：九格。穿在胸甲栏，装了 Curios 时也能戴在背部栏。背着时捡东西装不下的部分进背篓，
- * 按键（默认 B）打开；拿在手里右键打开，潜行右键背上。背着、或带着装了东西的背篓，每只移速 −10%。
+ * 按键（默认 B）打开；拿在手里右键打开，潜行右键背上。身上的背篓不管背着还是带着，每占一格移速 −0.5%，空的不减。
  */
 public final class BackBasketItem extends Item implements Equipable {
     public static final int SLOTS = 9;
@@ -66,17 +66,18 @@ public final class BackBasketItem extends Item implements Equipable {
         return left;
     }
 
-    /** 拖慢玩家的背篓数：背着的算一只，另外带着的只有装了东西才算。 */
+    private static int load(ItemStack basket) {
+        return (int) basket.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyStream().count();
+    }
+
+    /** 拖慢玩家的东西：背着的和另外带着的背篓一共占了几格。 */
     public static int burden(Player player) {
         ItemStack worn = worn(player);
-        int count = worn.isEmpty() ? 0 : 1;
+        int count = load(worn);
         Inventory inventory = player.getInventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
-            if (stack != worn && stack.getItem() instanceof BackBasketItem
-                    && stack.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).nonEmptyStream().findAny().isPresent()) {
-                count++;
-            }
+            if (stack != worn && stack.getItem() instanceof BackBasketItem) count += load(stack);
         }
         return count;
     }

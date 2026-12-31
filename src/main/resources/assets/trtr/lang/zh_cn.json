@@ -3447,7 +3447,7 @@
   "message.trtr.damper.3": "风门全开：炉温高几十度，多烧四分之一燃料",
   "item.trtr.back_basket": "背篓",
   "key.trtr.back_basket": "打开背着的背篓",
-  "tooltip.trtr.back_basket": "右键打开，潜行右键背上。背包满了，捡的东西落进背篓；背着走慢一成",
+  "tooltip.trtr.back_basket": "右键打开，潜行右键背上。背包满了，捡的东西落进背篓。每装一格走慢 0.5%%，空的不慢",
   "item.trtr.ox_cart": "牛车",
   "entity.trtr.ox_cart": "牛车",
   "tooltip.trtr.ox_cart": "牵着牛或马右键车套上；坐上去朝哪看就往哪走，在路上快得多。潜行右键装卸，手拿拴绳右键解套",

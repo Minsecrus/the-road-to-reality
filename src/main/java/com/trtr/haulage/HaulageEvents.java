@@ -19,7 +19,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class HaulageEvents {
     private static final ResourceLocation BURDEN = HaulageModule.id("back_basket");
-    private static final double SLOWDOWN = 0.1;
+    /** 背篓里每占一格慢这么多；装满九格是 4.5%。 */
+    private static final double SLOWDOWN = 1.0 / 200;
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {

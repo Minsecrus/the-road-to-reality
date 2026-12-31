@@ -133,8 +133,8 @@ unlock('steam_locomotive', 'iron_boiler')
 lang({
     'item.trtr.back_basket': ('背篓', 'Back Basket'),
     'key.trtr.back_basket': ('打开背着的背篓', 'Open Worn Back Basket'),
-    'tooltip.trtr.back_basket': ('右键打开，潜行右键背上。背包满了，捡的东西落进背篓；背着走慢一成',
-                                 'Use to open, sneak-use to put it on. When your pockets are full, pickups go into it; you walk a tenth slower'),
+    'tooltip.trtr.back_basket': ('右键打开，潜行右键背上。背包满了，捡的东西落进背篓。每装一格走慢 0.5%%，空的不慢',
+                                 'Use to open, sneak-use to put it on. When your pockets are full, pickups go into it. Each filled slot slows you by 0.5%%; an empty one does not'),
     'item.trtr.ox_cart': ('牛车', 'Ox Cart'),
     'entity.trtr.ox_cart': ('牛车', 'Ox Cart'),
     'tooltip.trtr.ox_cart': ('牵着牛或马右键车套上；坐上去朝哪看就往哪走，在路上快得多。潜行右键装卸，手拿拴绳右键解套',

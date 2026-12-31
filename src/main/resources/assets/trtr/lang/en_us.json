@@ -3447,7 +3447,7 @@
   "message.trtr.damper.3": "Damper wide open: some tens of degrees hotter, a quarter more fuel",
   "item.trtr.back_basket": "Back Basket",
   "key.trtr.back_basket": "Open Worn Back Basket",
-  "tooltip.trtr.back_basket": "Use to open, sneak-use to put it on. When your pockets are full, pickups go into it; you walk a tenth slower",
+  "tooltip.trtr.back_basket": "Use to open, sneak-use to put it on. When your pockets are full, pickups go into it. Each filled slot slows you by 0.5%%; an empty one does not",
   "item.trtr.ox_cart": "Ox Cart",
   "entity.trtr.ox_cart": "Ox Cart",
   "tooltip.trtr.ox_cart": "Lead a cow or a horse up and use the cart to hitch it; ride it and it goes where you look, much faster on a road. Sneak-use for the load, use a lead to unhitch",
