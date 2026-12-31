@@ -265,6 +265,10 @@ drops_self('ptfe_lined_tank')
 for name in ('plastic_pail', 'plastic_tank', 'ptfe_lined_tank'):
     block_item(name)
 
+# ---------------------------------------------------------------- loot of the works
+for name in ('vulcanising_pan', 'autoclave', 'soot_channel', 'extruder', 'calender'):
+    drops_self(name)
+
 # ---------------------------------------------------------------- tags
 tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name in [
     'vulcanising_pan', 'autoclave', 'soot_channel', 'extruder', 'calender', 'pvc_pipe',
