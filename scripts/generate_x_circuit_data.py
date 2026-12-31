@@ -362,7 +362,7 @@ T.update({f'menu.trtr.{key}': value for key, value in {
     'panel.key_hint': ('按住发，松开停：短是点，长是划', 'Hold to send, let go to stop: short for a dot, long for a dash'),
     'panel.empty': ('没有装板子。拿一块装好的电路板右键', 'No board. Use a finished circuit board on it'),
     'panel.bare_spark': ('没有装板子：火花直接打在天线和地之间，频率由天线长短定', 'No board: the spark jumps straight between aerial and earth, and the length of the aerial sets the frequency'),
-    'panel.no_log': ('还没抄到什么', 'Nothing copied yet'), 'panel.aerial': ('高 %s 米，长 %s 米', '%s m up, %s m long'),
+    'panel.no_log': ('还没抄到什么', 'Nothing copied yet'), 'panel.aerial': ('天线等效高 %s 米，长 %s 米', 'Aerial %s m high, %s m long'),
     'scope.base.0': ('看一个个周期', 'Single cycles'), 'scope.base.1': ('看长一点', 'Longer sweep'), 'scope.board': ('看板子', 'The board'), 'scope.line': ('看电线', 'The mains'),
     'scope.no_board': ('旁边没有装着板子的机器，只看接着的电线', 'No machine with a board beside it: only the wire it runs on'),
     'scope.hint': ('左键点一处看第一条线，右键点另一处看第二条', 'Left-click a point for the first beam, right-click another for the second'),

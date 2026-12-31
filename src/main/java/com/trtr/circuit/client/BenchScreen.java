@@ -374,20 +374,14 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
                 : Component.translatable("menu.trtr.bench.missing", missing.getHoverName(), Parts.describe(Part.of(missing)));
     }
 
-    /** 几段话按宽度折行，从 y 往下写，写到 bottom 为止。小号字。 */
+    /** 几段话按宽度折行，从 y 往下写，写到 bottom 为止。 */
     private void text(GuiGraphics g, List<Component> lines, int x, int y, int width, int bottom) {
-        float scale = 0.75F;
         for (Component line : lines) {
-            for (FormattedCharSequence row : font.split(line, (int) (width / scale))) {
-                if (y + 7 > bottom) return;
-                g.pose().pushPose();
-                g.pose().translate(x, y, 0);
-                g.pose().scale(scale, scale, 1);
-                g.drawString(font, row, 0, 0, CircuitClient.INK, false);
-                g.pose().popPose();
-                y += 8;
+            for (FormattedCharSequence row : font.split(line, width)) {
+                if (y + 8 > bottom) return;
+                g.drawString(font, row, x, y, CircuitClient.INK, false);
+                y += 10;
             }
-            y += 2;
         }
     }
 

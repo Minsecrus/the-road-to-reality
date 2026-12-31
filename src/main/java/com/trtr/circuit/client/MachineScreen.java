@@ -38,12 +38,16 @@ abstract class MachineScreen extends Screen {
     protected void init() {
         left = (width - WIDTH) / 2;
         top = (height - HEIGHT) / 2;
-        view = null;
-        update(data);
+        read();
     }
 
+    /** 服务端发来了新的数。 */
     void update(CompoundTag data) {
         this.data = data;
+        read();
+    }
+
+    private void read() {
         board = ItemStack.parseOptional(minecraft.level.registryAccess(), data.getCompound("board"));
         Board it = board.isEmpty() ? null : Board.of(board);
         view = it == null ? null : new BoardView(it, left + 7, top + 18);

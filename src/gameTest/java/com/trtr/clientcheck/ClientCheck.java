@@ -1147,6 +1147,7 @@ public final class ClientCheck {
                 var level = player.serverLevel();
                 level.setBlock(at, com.trtr.circuit.CircuitModule.RADIO_TRANSMITTER.get().defaultBlockState(), 3);
                 for (int up = 1; up <= 9; up++) level.setBlock(at.above(up), com.trtr.circuit.CircuitModule.AERIAL_WIRE.get().defaultBlockState(), 3);
+                for (int along = 1; along <= 12; along++) level.setBlock(at.above(9).west(along), com.trtr.circuit.CircuitModule.AERIAL_WIRE.get().defaultBlockState(), 3);
                 level.setBlock(at.east(), com.trtr.circuit.CircuitModule.OSCILLOSCOPE.get().defaultBlockState(), 3);
                 if (level.getBlockEntity(at) instanceof com.trtr.circuit.TransmitterBlockEntity sender) {
                     ItemStack board = new ItemStack(com.trtr.circuit.CircuitModule.CHASSIS_BOARD.get());

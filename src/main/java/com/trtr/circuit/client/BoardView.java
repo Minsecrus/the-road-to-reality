@@ -39,7 +39,7 @@ public final class BoardView {
 
     public float y(int point) {
         Board.Terminal terminal = board.terminal(point);
-        return terminal == null ? y0 + point / board.kind().columns * pitch : top + 13 + terminal.height * (HEIGHT - 22);
+        return terminal == null ? y0 + point / board.kind().columns * pitch : top + 16 + terminal.height * (HEIGHT - 23);
     }
 
     // ---- what the mouse is on
@@ -130,7 +130,7 @@ public final class BoardView {
             int point = board.point(terminal);
             dot(g, x(point), y(point), 9, 0xFF4A3A1A);
             dot(g, x(point), y(point), 7, trial == null ? 0xFFD8AE4A : voltageColor(trial, point));
-            small(g, font, Component.translatable("terminal.trtr." + terminal.key()).getString(), x(point), y(point) - 11, 0.75F, 0xFFF4EBD0, true);
+            small(g, font, Component.translatable("terminal.trtr." + terminal.key()).getString(), x(point), y(point) - 14, 1, 0xFFF4EBD0, true);
         }
         for (Board.Placed placed : board.parts()) leads(g, placed, 0xFF9FA4A8);
         for (int k = 0; k < board.parts().size(); k++) {

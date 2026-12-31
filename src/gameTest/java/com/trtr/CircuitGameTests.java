@@ -89,11 +89,13 @@ public class CircuitGameTests {
         ItemStack phones = new ItemStack(CircuitModule.HEADPHONES.get()), coherer = new ItemStack(CircuitModule.COHERER.get());
         ReceiverBlockEntity crystal = machine(helper, crystalAt, CircuitModule.CRYSTAL_RECEIVER.get(), phones);
         crystal.setBoard(stack(Examples.tuned(Examples.crystalSet(40), 1, buzz.hertz(), 0, aerial(helper, crystalAt), phones)));
+        crystal.receiver(); // wait for the board to be worked out
         ReceiverBlockEntity.Reception heard = crystal.reception(spark);
         helper.assertTrue(heard.clear() > 0.9, "The crystal set hears the spark across the yard: " + heard);
 
         ReceiverBlockEntity inker = machine(helper, cohererAt, CircuitModule.CRYSTAL_RECEIVER.get(), coherer);
         inker.setBoard(stack(Examples.tuned(Examples.cohererSet(40), 1, buzz.hertz(), 0, aerial(helper, cohererAt), coherer)));
+        inker.receiver();
         helper.assertTrue(inker.reception(spark).amperes() > 0, "Some voltage reaches the coherer: " + inker.reception(spark));
 
         // A second spark set in the same place on the same wavelength: neither can be read.
@@ -116,6 +118,7 @@ public class CircuitGameTests {
         helper.assertTrue(carrier != null && carrier.watts() > 1e-4, "The valve oscillates: " + sender.status().getString());
         ReceiverBlockEntity set = machine(helper, valveSetAt, CircuitModule.RADIO_RECEIVER.get(), phones);
         set.setBoard(stack(Examples.tuned(Examples.reactionSet(0.1), 3, carrier.hertz(), 90, aerial(helper, valveSetAt), phones)));
+        set.receiver();
         double dull = set.receiver().tuning().amperesPerSquareVolt();
         helper.assertTrue(set.reception(sender).clear() > 0.9, "The valve set hears it: " + set.reception(sender) + " " + set.status().getString());
         int reaction = 7;

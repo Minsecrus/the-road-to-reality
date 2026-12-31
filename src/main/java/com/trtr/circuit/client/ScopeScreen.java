@@ -38,6 +38,7 @@ public final class ScopeScreen extends MachineScreen {
     @Override
     protected void init() {
         super.init();
+        aim();
         addRenderableWidget(Button.builder(Component.translatable("menu.trtr.scope.base." + base), press -> {
             base = 1 - base;
             rebuildWidgets();
@@ -54,16 +55,16 @@ public final class ScopeScreen extends MachineScreen {
     void update(CompoundTag data) {
         boolean had = view != null;
         super.update(data);
-        if (view != null && probes[0] < 0) {
-            probes[0] = view.board.point(Board.Terminal.AERIAL);
-            probes[1] = view.board.point(Board.Terminal.OUTPUT_1);
-        }
-        for (int k = 0; view != null && k < 2; k++) if (probes[k] >= view.board.points()) probes[k] = view.board.point(Board.Terminal.AERIAL);
-        if (had != (view != null)) {
-            swept = "";
-            rebuildWidgets();
-        }
+        if (had != (view != null)) rebuildWidgets();
+        aim();
         sweep();
+    }
+
+    /** 探头落在板上：头一次搭在天线和输出上，换了小一号的板子也不能悬空。 */
+    private void aim() {
+        if (view == null) return;
+        Board.Terminal[] usual = {Board.Terminal.AERIAL, Board.Terminal.OUTPUT_1};
+        for (int k = 0; k < 2; k++) if (probes[k] < 0 || probes[k] >= view.board.points()) probes[k] = view.board.point(usual[k]);
     }
 
     private boolean line() {

@@ -3,12 +3,14 @@ package com.trtr.circuit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.CompletableFuture;
 
 import com.trtr.circuit.solve.Aerial;
 import com.trtr.circuit.solve.Airwave;
 import com.trtr.circuit.solve.Receiver;
 import com.trtr.integration.ProgressLinks;
 import net.minecraft.ChatFormatting;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -47,10 +49,15 @@ public class ReceiverBlockEntity extends BoardMachineBlockEntity {
     /** 一个台收到什么程度：听筒电流（A）和抄得下来的比例。 */
     public record Reception(double amperes, double clear) {}
 
-    private Receiver receiver;
-    private Receiver.Tuning tuning;
-    private Component fault;
-    private double idleWatts;
+    /** 求解的结果：能用的话 receiver 不为空；fault 是哪里不对；idleWatts 是没有信号时耗多少电。 */
+    private record Solved(Receiver receiver, Receiver.Tuning tuning, Component fault, double idleWatts) {
+        static Solved failed(Component why) {
+            return new Solved(null, null, why, 0);
+        }
+    }
+
+    private Solved solved = Solved.failed(null);
+    private CompletableFuture<Solved> solving;
     private boolean lit;
     private final StringBuilder line = new StringBuilder();
     private Ether.Station heard;
@@ -109,59 +116,60 @@ public class ReceiverBlockEntity extends BoardMachineBlockEntity {
     @Override
     protected void solve() {
         Ether.of(level).join(this); // onLoad comes a tick late
-        receiver = null;
-        tuning = null;
-        fault = null;
-        idleWatts = 0;
+        solving = null;
         Board it = board();
-        if (it == null) {
-            fault = Component.translatable("message.trtr.circuit.no_board");
-        } else if (!passive() && available() <= 0) {
-            fault = Component.translatable("message.trtr.circuit.no_power");
-        } else if (aerial.height() <= 0) {
-            fault = Component.translatable(aerial.exists() ? "message.trtr.circuit.indoors" : "message.trtr.circuit.no_aerial");
-        } else if (fitting.isEmpty()) {
-            fault = Component.translatable("message.trtr.circuit.no_phones");
-        } else {
-            Hookup hookup = Hookup.receiver(it, volts(), aerial, load(fitting));
-            if (hookup.net.tooBig()) {
-                fault = Component.translatable("message.trtr.circuit.too_big");
-                return;
-            }
-            Receiver made = cohering() ? hookup.cohere() : hookup.listen(switching());
-            if (!made.works()) {
-                fault = Component.translatable("message.trtr.circuit.no_answer");
-                return;
-            }
-            Hookup.Overload over = hookup.overload(made.solver(), 1);
-            if (over != null) {
-                fault = fault(board(), over);
-                return;
-            }
-            receiver = made;
-            idleWatts = it.filamentWatts() + (hookup.supply < 0 ? 0 : Math.max(0, volts() * made.solver().sourceCurrent(hookup.supply)));
-            if (made.howl() != null) fault = Component.translatable("message.trtr.circuit.howl", Parts.si(made.howl().hertz(), "Hz"));
+        String missing = it == null ? "no_board" : !passive() && available() <= 0 ? "no_power"
+                : aerial.height() <= 0 ? aerial.exists() ? "indoors" : "no_aerial" : fitting.isEmpty() ? "no_phones" : null;
+        if (missing != null) {
+            take(Solved.failed(Component.translatable("message.trtr.circuit." + missing)));
+            return;
         }
-        if (receiver == null || receiver.howl() != null) pull(false);
+        Aerial wire = aerial;
+        double volts = volts();
+        ItemStack output = fitting.copy();
+        // A big board takes a tenth of a second: off the server's thread.
+        solving = CompletableFuture.supplyAsync(() -> listen(it, volts, wire, output), Util.backgroundExecutor());
     }
 
-    public Receiver receiver() {
+    private static Solved listen(Board it, double volts, Aerial wire, ItemStack output) {
+        Hookup hookup = Hookup.receiver(it, volts, wire, load(output));
+        if (hookup.net.tooBig()) return Solved.failed(Component.translatable("message.trtr.circuit.too_big"));
+        Receiver made = output.is(CircuitModule.COHERER.get()) ? hookup.cohere() : hookup.listen(output.is(CircuitModule.RELAY.get()));
+        if (!made.works()) return Solved.failed(Component.translatable("message.trtr.circuit.no_answer"));
+        Hookup.Overload over = hookup.overload(made.solver(), 1);
+        if (over != null) return Solved.failed(fault(it, over));
+        double watts = it.filamentWatts() + (hookup.supply < 0 ? 0 : Math.max(0, volts * made.solver().sourceCurrent(hookup.supply)));
+        return new Solved(made, made.tuning(), made.howl() == null ? null : Component.translatable("message.trtr.circuit.howl", Parts.si(made.howl().hertz(), "Hz")), watts);
+    }
+
+    private void take(Solved made) {
+        solved = made;
+        solving = null;
+        if (made.receiver == null || made.receiver.howl() != null) pull(false);
+        else carrier(null);
+    }
+
+    /** 收下算好的结果。wait 为真时等它算完。 */
+    private void collect(boolean wait) {
         if (dirty) refresh();
-        return receiver;
+        if (solving != null && (wait || solving.isDone())) take(solving.join());
     }
 
-    private Receiver.Tuning tuning() {
-        if (tuning == null) tuning = receiver.tuning();
-        return tuning;
+    /** 板子当收音机用算出来的样子；还在算就等它算完。 */
+    public Receiver receiver() {
+        collect(true);
+        return solved.receiver;
     }
 
     @Override
     protected double wantsWatts() {
-        return idleWatts;
+        return solved.idleWatts;
     }
 
     @Override
     protected void second(boolean powered) {
+        collect(false);
+        Receiver receiver = solved.receiver;
         lit = powered && receiver != null;
         running(lit && !passive() && on);
         if (!lit) pull(false);
@@ -181,15 +189,15 @@ public class ReceiverBlockEntity extends BoardMachineBlockEntity {
     /** 一个台单独来时听筒里的电流。火花铺得宽，只有落进收音机那一段里的能量算数。 */
     private double strength(Ether.Station station, Ether.Signal signal) {
         double emf = Math.sqrt(2) * aerial.height() * Ether.of(level).field(station, signal, worldPosition);
-        double best = receiver.current(signal.hertz(), emf * share(signal, signal.hertz()));
-        if (signal.halfWidth() > 1000) best = Math.max(best, receiver.current(tuning().hertz(), emf * share(signal, tuning().hertz())));
+        double best = solved.receiver.current(signal.hertz(), emf * share(signal, signal.hertz()));
+        if (signal.halfWidth() > 1000) best = Math.max(best, solved.receiver.current(solved.tuning.hertz(), emf * share(signal, solved.tuning.hertz())));
         return best * signal.depth();
     }
 
     private double share(Ether.Signal signal, double hertz) {
         if (signal.halfWidth() <= 1000) return 1;
         double off = (hertz - signal.hertz()) / signal.halfWidth();
-        return Math.sqrt(Math.min(1, tuning().width() / 2 / signal.halfWidth()) / (1 + off * off));
+        return Math.sqrt(Math.min(1, solved.tuning.width() / 2 / signal.halfWidth()) / (1 + off * off));
     }
 
     /** 此刻收不收得到这个台。 */
@@ -198,12 +206,13 @@ public class ReceiverBlockEntity extends BoardMachineBlockEntity {
     }
 
     private Reception reception(Ether.Station station, Ether.Signal signal) {
-        if (dirty) refresh();
+        collect(false);
+        Receiver receiver = solved.receiver;
         if (signal == null || receiver == null || receiver.howl() != null || !passive() && !(on && available() > 0)) return new Reception(0, 0);
         double wanted = strength(station, signal);
         if (wanted <= 0) return new Reception(0, 0);
-        double noise = Airwave.noise(tuning().hertz(), Ether.sun(level), level.isThundering());
-        double against = receiver.current(tuning().hertz(), Math.sqrt(2) * aerial.height() * noise);
+        double noise = Airwave.noise(solved.tuning.hertz(), Ether.sun(level), level.isThundering());
+        double against = solved.receiver.current(solved.tuning.hertz(), Math.sqrt(2) * aerial.height() * noise);
         for (Ether.Station other : Ether.of(level).stations()) {
             Ether.Signal its = other == station ? null : other.onAir();
             if (its != null) against += strength(other, its);
@@ -213,14 +222,15 @@ public class ReceiverBlockEntity extends BoardMachineBlockEntity {
         return new Reception(wanted, Math.clamp((wanted / against - 1) / (CLEAR - 1), 0, 1));
     }
 
+    /** 有台开始或停下。station 为空：谁也没动，是收音机自己变了。 */
     void carrier(Ether.Station station) {
-        Ether.Signal signal = station.onAir();
         if (switching()) {
             double most = 0;
             for (Ether.Station any : Ether.of(level).stations()) most = Math.max(most, reception(any).amperes());
             pull(most >= threshold());
             return;
         }
+        Ether.Signal signal = station == null ? null : station.onAir();
         if (signal == null) return;
         Reception now = reception(station);
         if (now.amperes() < threshold()) return;
@@ -259,7 +269,7 @@ public class ReceiverBlockEntity extends BoardMachineBlockEntity {
 
     void silence(Ether.Station station) {
         if (heard == station) close(null);
-        carrier(station);
+        carrier(null);
     }
 
     /** 一份报抄完：记进簿子，念给旁边的人。 */
@@ -322,9 +332,14 @@ public class ReceiverBlockEntity extends BoardMachineBlockEntity {
 
     @Override
     protected void report(List<Component> lines) {
-        if (fault != null) lines.add(fault);
-        if (receiver == null || receiver.howl() != null) return;
-        Receiver.Tuning now = tuning();
+        collect(false);
+        if (solving != null) {
+            lines.add(Component.translatable("message.trtr.circuit.warming"));
+            return;
+        }
+        if (solved.fault != null) lines.add(solved.fault);
+        if (solved.receiver == null || solved.receiver.howl() != null) return;
+        Receiver.Tuning now = solved.tuning;
         if (now.amperesPerSquareVolt() <= 0) {
             lines.add(Component.translatable("message.trtr.circuit.deaf"));
             return;

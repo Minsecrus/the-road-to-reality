@@ -85,9 +85,8 @@ public final class PanelScreen extends MachineScreen {
     @Override
     void update(CompoundTag data) {
         String before = layout();
-        boolean fresh = data != this.data;
         super.update(data);
-        if (fresh && !layout().equals(before)) rebuildWidgets();
+        if (!layout().equals(before)) rebuildWidgets();
         else if (view != null) knobs.forEach(Knob::follow);
     }
 
@@ -224,9 +223,9 @@ public final class PanelScreen extends MachineScreen {
             g.renderItem(cell, x + 20, top + 129);
             g.renderItemDecorations(font, cell, x + 20, top + 129);
         }
-        if (data.getDouble("length") > 0) {
-            BoardView.small(g, font, Component.translatable("menu.trtr.panel.aerial", String.format(java.util.Locale.ROOT, "%.0f", data.getDouble("height")),
-                    String.format(java.util.Locale.ROOT, "%.0f", data.getDouble("length"))).getString(), x + 56, top + 133, 0.75F, CircuitClient.INK, false);
+        if (data.getDouble("length") > 0 && knobs.size() < 5) {
+            text(g, List.of(Component.translatable("menu.trtr.panel.aerial", String.format(java.util.Locale.ROOT, "%.0f", data.getDouble("height")),
+                    String.format(java.util.Locale.ROOT, "%.0f", data.getDouble("length")))), x, top + 106, 76, top + 128, CircuitClient.INK);
         }
     }
 }

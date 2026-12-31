@@ -4295,7 +4295,7 @@
   "menu.trtr.panel.empty": "没有装板子。拿一块装好的电路板右键",
   "menu.trtr.panel.bare_spark": "没有装板子：火花直接打在天线和地之间，频率由天线长短定",
   "menu.trtr.panel.no_log": "还没抄到什么",
-  "menu.trtr.panel.aerial": "高 %s 米，长 %s 米",
+  "menu.trtr.panel.aerial": "天线等效高 %s 米，长 %s 米",
   "menu.trtr.scope.base.0": "看一个个周期",
   "menu.trtr.scope.base.1": "看长一点",
   "menu.trtr.scope.board": "看板子",

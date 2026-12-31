@@ -112,7 +112,7 @@ public record Trial(double[] volts, double[] amperes, boolean[] pulled, int over
                     else if (over != null && !over.volts()) over = null; // it only burns while it does not swing
                     if (!report.stops()) lines.add(message("stuck"));
                     Transmitter.Report voice = Hookup.transmitter(board, board.volts(), BENCH_AERIAL).send(true);
-                    lines.add(message(voice.depth() < 0.1 ? "shallow" : "depth", String.format(Locale.ROOT, "%.0f", 100 * voice.depth())));
+                    if (voice.depth() >= 0.1) lines.add(message("depth", String.format(Locale.ROOT, "%.0f", 100 * voice.depth())));
                 }
             }
             case SPARK -> {

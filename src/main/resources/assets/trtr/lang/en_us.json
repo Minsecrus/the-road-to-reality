@@ -4295,7 +4295,7 @@
   "menu.trtr.panel.empty": "No board. Use a finished circuit board on it",
   "menu.trtr.panel.bare_spark": "No board: the spark jumps straight between aerial and earth, and the length of the aerial sets the frequency",
   "menu.trtr.panel.no_log": "Nothing copied yet",
-  "menu.trtr.panel.aerial": "%s m up, %s m long",
+  "menu.trtr.panel.aerial": "Aerial %s m high, %s m long",
   "menu.trtr.scope.base.0": "Single cycles",
   "menu.trtr.scope.base.1": "Longer sweep",
   "menu.trtr.scope.board": "The board",
