@@ -193,6 +193,9 @@ public final class PetroleumModule {
         VesselBlockEntity.registerSolidForm(PetroleumSubstances.PENTACOSANE, PARAFFIN_WAX, WAX_ITEM_MOL);
         VesselBlockEntity.registerSolidForm(PetroleumSubstances.BITUMEN, ASPHALT, ASPHALT_ITEM_MOL);
 
+        // 塔板也算甑上的精馏柱节（有机模块的接口）：批式的甑和连续的塔用同一种节
+        VesselBlockEntity.registerColumn(state -> state.is(COLUMN_TRAY.get()));
+
         // 油砂：石英砂裹着沥青和重油（阿萨巴斯卡油砂约 10% 沥青）
         com.trtr.component.Compositions.registerDefault(stack -> stack.is(OIL_SAND.get())
                 ? Mixture.empty(Heat.AMBIENT_K)

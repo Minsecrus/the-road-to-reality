@@ -231,6 +231,8 @@ BY_HAND = {
     'vanadium_charge': '{ground_vanadium_slag}和够量的{soda_ash}合成', 'roasted_vanadium_slag': '{vanadium_charge}入窑烧到 1000 K 以上',
     'vanadium_catalyst': '五氧化二钒{crystals}、{potash}和{diatomite}合成',
     'platinum_net': '铂丝拉成；用过的可以溶在王水里回收再做', 'platinum_gauze': '铂在合成格里织成',
+    'oil_sand': '挖开{oil_sandstone}得到', 'asphalt': '挖{natural_asphalt}，或让原油、塔底渣在容器里静置后刮罐底',
+    'paraffin_wax': '蜡段（二十五烷）在容器里凉下来凝在罐底，空手刮出',
     'hand_lodestone': '敲{magnetite_float}，四块里约出一块', 'waste_rock_dump': '{ore_sorting_table}旁边自己堆起来',
     'anode_slime': '{copper_refining_cell}精炼粗铜，沉在槽底', 'overhead_wire': '金属、{draw_plate}和{porcelain_insulator}放进合成格，一块出八段',
     'busbar': '三块金属和{porcelain_insulator}放进合成格，出两段', 'iron_red_pigment': '两份黄铁矿烧渣放进合成格研细',
@@ -301,7 +303,7 @@ DEPOSITS = {  # names and what to look for: docs/015; numbers come from the data
     'bituminous_coalfield': '烟煤田', 'anthracite_seam': '无烟煤层', 'lignite_seam': '褐煤层', 'peat_bog': '泥炭沼', 'alunite_zone': '明矾石',
     'cryolite_pegmatite': '冰晶石', 'nitre_cave_earth': '溶洞硝土', 'nitre_cliff_earth': '崖下硝土', 'nickel_laterite': '红土镍矿',
     'nickel_sulfide': '硫化镍矿', 'skarn_scheelite': '白钨矿', 'quartz_sand_beach': '石英砂', 'diatomite_bed': '硅藻土',
-    'serpentinite_asbestos': '石棉脉'}
+    'serpentinite_asbestos': '石棉脉', 'oil_field': '油气藏'}
 BIOMES = {'#c:is_desert': '沙漠', '#c:is_badlands': '恶地', '#minecraft:is_jungle': '丛林', '#minecraft:is_savanna': '热带草原', '#c:is_swamp': '沼泽',
           '#minecraft:is_beach': '海滩', '#minecraft:is_river': '河流'}
 SHAPES = {'vein': '陡脉', 'layer': '平铺的一层', 'lens': '一团', 'pipe': '竖直的筒'}
