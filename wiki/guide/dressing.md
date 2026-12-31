@@ -1,6 +1,6 @@
 ---
 title: 选矿
-order: 80
+order: 110
 icon: trtr:ore_sluice
 ---
 

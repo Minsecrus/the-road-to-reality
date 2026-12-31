@@ -1,6 +1,6 @@
 ---
 title: 纯碱、烧碱与漂白粉
-order: 145
+order: 305
 icon: trtr:soda_ash
 ---
 

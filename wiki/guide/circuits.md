@@ -1,6 +1,6 @@
 ---
 title: 电路
-order: 174
+order: 505
 icon: trtr:wooden_circuit_board
 ---
 

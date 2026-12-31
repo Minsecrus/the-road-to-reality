@@ -1,6 +1,6 @@
 ---
 title: 石油
-order: 171
+order: 335
 icon: trtr:oil_derrick
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: 卤水井与弗拉施井
-order: 135
+order: 115
 icon: trtr:brine_well
 ---
 

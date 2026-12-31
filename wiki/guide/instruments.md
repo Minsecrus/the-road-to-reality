@@ -1,6 +1,6 @@
 ---
 title: 仪器与笔记本
-order: 200
+order: 710
 icon: trtr:notebook
 ---
 

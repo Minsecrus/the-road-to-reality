@@ -1,6 +1,6 @@
 ---
 title: 锗与硅
-order: 190
+order: 515
 icon: trtr:silicon_crystal
 ---
 

@@ -1,6 +1,6 @@
 ---
 title: 铅、银与锌
-order: 100
+order: 70
 icon: trtr:silver_button
 ---
 

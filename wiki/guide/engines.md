@@ -1,6 +1,6 @@
 ---
 title: 内燃机
-order: 230
+order: 220
 icon: trtr:petrol_engine
 ---
 

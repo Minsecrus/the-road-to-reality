@@ -1,6 +1,6 @@
 ---
 title: 迪肯法制氯
-order: 147
+order: 310
 icon: trtr:deacon_reactor
 ---
 

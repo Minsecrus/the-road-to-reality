@@ -1,6 +1,6 @@
 ---
 title: 核电
-order: 191
+order: 605
 icon: trtr:pile_console
 ---
 

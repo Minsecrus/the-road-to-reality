@@ -1,6 +1,6 @@
 ---
 title: 块炼铁
-order: 90
+order: 60
 icon: trtr:iron_bloom
 ---
 

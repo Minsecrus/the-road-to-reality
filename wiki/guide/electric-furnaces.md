@@ -1,6 +1,6 @@
 ---
 title: 电弧炉与碳化硅
-order: 165
+order: 410
 icon: trtr:arc_furnace
 ---
 

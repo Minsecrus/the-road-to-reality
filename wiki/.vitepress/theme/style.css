@@ -165,6 +165,8 @@ dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 
 dt { color: var(--soft); }
 
 /* ---- guides */
+.chapter + .chapter { margin-top: 56px; }
+.chapter h2 { margin-bottom: 12px; }
 .guide { max-width: 720px; margin: 0 auto; padding-top: 24px; font-size: 17px; line-height: 1.85; }
 .guide h1 { margin-bottom: 28px; }
 .guide h2 { margin: 48px 0 14px; }

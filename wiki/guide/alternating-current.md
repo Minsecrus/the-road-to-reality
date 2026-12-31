@@ -1,6 +1,6 @@
 ---
 title: 交流电与变压器
-order: 155
+order: 415
 icon: trtr:transformer_coil
 ---
 
