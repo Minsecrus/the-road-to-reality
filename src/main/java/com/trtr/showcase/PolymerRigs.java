@@ -104,7 +104,6 @@ final class PolymerRigs {
             rig.set(6, 0, 6, "minecraft:chest");
             rig.supply("pvc_resin", 4);
             rig.supply("ptfe_sheet", 1);
-            rig.supply("ptfe_board", 1);
             rig.supply("coil_former", 2);
             rig.supply("film", 8);
         });

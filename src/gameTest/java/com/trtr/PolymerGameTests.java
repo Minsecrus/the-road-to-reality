@@ -1,0 +1,159 @@
+package com.trtr;
+
+import com.trtr.chem.FluidSubstances;
+import com.trtr.chem.Heat;
+import com.trtr.chem.IronworksChemistry;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.PetroleumSubstances;
+import com.trtr.chem.PolymerSubstances;
+import com.trtr.chem.Solution;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.component.Composition;
+import com.trtr.engine.Tyres;
+import com.trtr.fluid.FluidItems;
+import com.trtr.fluid.FluidModule;
+import com.trtr.fluid.VesselBlockEntity;
+import com.trtr.fluid.VesselKind;
+import com.trtr.network.PowerSettlement;
+import com.trtr.polymer.CalenderBlockEntity;
+import com.trtr.polymer.ExtruderBlockEntity;
+import com.trtr.polymer.PolymerEntities;
+import com.trtr.polymer.PolymerModule;
+import com.trtr.power.MachineBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+
+/**
+ * 聚合物链的两条端到端测试（docs/046）。数值由 PolymerRulesTest 盖住；这里只验流程走通：
+ * 胶乳—酸凝—压延—硫化—轮胎一条，聚合釜—挤出—电缆与薄膜、塑料罐装酸一条。设备直接 stepSecond / settled 推进。
+ */
+@GameTestHolder(TRTR.MODID)
+@PrefixGameTestTemplate(false)
+public class PolymerGameTests {
+    private static final PowerSettlement.Result FULL = new PowerSettlement.Result(10_000, 5_000, 5_000, 0, 1);
+
+    private static void steps(com.trtr.petroleum.PetroleumBlocks.Device device, int seconds) {
+        for (int i = 0; i < seconds; i++) device.stepSecond();
+    }
+
+    /**
+     * 天然橡胶的一生：胶乳滴了酸在沉降池里凝成生胶、刮出来；压延成片；
+     * 片和硫黄在夹层锅里硫化成软胶，加够炭黑就是胎面料；轮胎真的登记在车的轮胎表里。
+     */
+    @GameTest(template = "yard", timeoutTicks = 400)
+    public void rubberChain(GameTestHelper helper) {
+        // 1. 酸凝与沉降
+        BlockPos vatPos = new BlockPos(2, 2, 2);
+        helper.setBlock(vatPos, FluidModule.block(VesselKind.SETTLING_TANK));
+        VesselBlockEntity vat = helper.getBlockEntity(vatPos);
+        vat.fill(Solution.of(800, Mixture.of(Heat.AMBIENT_K, PolymerSubstances.LATEX_RUBBER, 6)
+                .plus(FluidSubstances.SULFURIC_ACID, 1), Heat.AMBIENT_K));
+        for (int i = 0; i < 120; i++) vat.stepSecond();
+        ItemStack scraped = vat.scrape();
+        helper.assertTrue(scraped.is(PolymerModule.RUBBER_COAGULUM.get()),
+                "acid must curdle the latex into coagulum, got " + scraped);
+
+        // 2. 压延成片，再贴布
+        BlockPos rolls = new BlockPos(4, 2, 2);
+        helper.setBlock(rolls, PolymerModule.CALENDER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        CalenderBlockEntity calender = helper.getBlockEntity(rolls);
+        helper.assertTrue(calender.insertItem(new ItemStack(PolymerModule.RUBBER_COAGULUM.get()), false), "the rolls take coagulum");
+        for (int i = 0; i < 8; i++) calender.settled(FULL);
+        ItemStack sheet = calender.extractItem(64, false);
+        helper.assertTrue(sheet.is(PolymerModule.RUBBER_SHEET.get()), "the rolls turn coagulum into sheet, got " + sheet);
+        helper.assertTrue(calender.insertItem(sheet.copyWithCount(1), false), "sheet goes back in");
+        helper.assertTrue(calender.insertItem(new ItemStack(com.trtr.life.LifeModule.CLOTH.get()), false), "with cloth");
+        for (int i = 0; i < 8; i++) calender.settled(FULL);
+        helper.assertTrue(calender.extractItem(64, false).is(PolymerModule.RUBBERISED_FABRIC.get()),
+                "sheet on cloth is rubberised fabric");
+
+        // 3. 硫化：2% 以下的硫怎么保温都不熟；配好硫和炭黑出胎面料
+        BlockPos panPos = new BlockPos(6, 3, 2);
+        helper.setBlock(panPos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(panPos, PolymerModule.VULCANISING_PAN.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        PolymerEntities.VulcanisingPanBlockEntity pan = helper.getBlockEntity(panPos);
+        pan.insertItem(new ItemStack(PolymerModule.RUBBER_SHEET.get()), false);
+        steps(pan, 80);
+        helper.assertTrue(pan.extractItem(64, false).isEmpty(), "without sulfur the pan cures nothing");
+        pan.insertItem(FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, IronworksChemistry.SULFUR, 0.13)), false);
+        pan.insertItem(new ItemStack(PolymerModule.CARBON_BLACK.get()), false);
+        pan.insertItem(new ItemStack(PolymerModule.CARBON_BLACK.get()), false);
+        steps(pan, 60);
+        ItemStack cured = pan.extractItem(64, false);
+        helper.assertTrue(cured.is(PolymerModule.REINFORCED_RUBBER.get()),
+                "sulfur and black at the cure window give tread stock, got " + cured);
+
+        // 4. 轮胎登记在案：充气胎比实心胎快
+        Tyres.Tyre solid = Tyres.of(new ItemStack(PolymerModule.SOLID_TYRE.get()));
+        Tyres.Tyre pneumatic = Tyres.of(new ItemStack(PolymerModule.PNEUMATIC_TYRE.get()));
+        helper.assertTrue(solid != null && pneumatic != null, "both tyres are registered");
+        helper.assertTrue(pneumatic.topSpeed() > solid.topSpeed(), "the pneumatic tyre is the fast one");
+        helper.succeed();
+    }
+
+    /**
+     * 塑料的一生：压缩机级别的乙烯和痕量氧在热釜里压成聚乙烯粉；氧配多了釜炸开。
+     * 树脂进挤出机吹膜、给裸线包皮成不电人的电缆；聚乙烯罐装稀硫酸一分钟不掉一点完好度。
+     */
+    @GameTest(template = "yard", timeoutTicks = 400)
+    public void plasticsChain(GameTestHelper helper) {
+        // 1. 高压聚合
+        BlockPos potPos = new BlockPos(2, 3, 2);
+        helper.setBlock(potPos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(potPos, PolymerModule.AUTOCLAVE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        PolymerEntities.AutoclaveBlockEntity pot = helper.getBlockEntity(potPos);
+        pot.inject(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.ETHYLENE, 120).plus(TRTRSubstances.OXYGEN, 3));
+        steps(pot, 80);
+        ItemStack resin = pot.extractItem(64, false);
+        helper.assertTrue(resin.is(PolymerModule.POLYETHYLENE.get()),
+                "ethylene under pressure with a trace of oxygen falls out as polythene, got " + resin);
+
+        // 2. 氧配多了：飞温爆釜
+        BlockPos burstPos = new BlockPos(6, 3, 6);
+        helper.setBlock(burstPos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(burstPos, PolymerModule.AUTOCLAVE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        PolymerEntities.AutoclaveBlockEntity doomed = helper.getBlockEntity(burstPos);
+        doomed.inject(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.ETHYLENE, 100).plus(TRTRSubstances.OXYGEN, 12));
+        for (int i = 0; i < 80 && helper.getBlockEntity(burstPos) instanceof PolymerEntities.AutoclaveBlockEntity alive; i++) {
+            alive.stepSecond();
+        }
+        helper.assertTrue(!(helper.getBlockState(burstPos).is(PolymerModule.AUTOCLAVE.get())),
+                "too much oxygen must burst the pot");
+
+        // 3. 挤出：薄膜，然后给裸线包皮
+        BlockPos screwPos = new BlockPos(4, 3, 2);
+        helper.setBlock(screwPos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(screwPos, PolymerModule.EXTRUDER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        ExtruderBlockEntity screw = helper.getBlockEntity(screwPos);
+        screw.setDie(ExtruderBlockEntity.Die.FILM);
+        helper.assertTrue(screw.insertItem(new ItemStack(PolymerModule.POLYETHYLENE.get()), false), "the screw takes resin");
+        for (int i = 0; i < 8; i++) screw.settled(FULL);
+        helper.assertTrue(screw.extractItem(64, false).is(PolymerModule.FILM.get()), "polythene blows into film");
+        screw.setDie(ExtruderBlockEntity.Die.CABLE);
+        ItemStack wire = new ItemStack(com.trtr.electric.ElectricModule.OVERHEAD_WIRE.asItem());
+        wire.set(TRTRComponents.COMPOSITION.get(), Composition.of(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 5)));
+        helper.assertTrue(screw.insertItem(wire, false), "the screw takes bare wire");
+        for (int i = 0; i < 8; i++) screw.settled(FULL);
+        ItemStack cable = screw.extractItem(64, false);
+        helper.assertTrue(cable.is(PolymerModule.INSULATED_CABLE.asItem()), "wire and resin make insulated cable, got " + cable);
+        helper.assertTrue("polyethylene".equals(cable.get(PolymerModule.INSULATION.get())), "the cable remembers its skin");
+        Composition metal = cable.get(TRTRComponents.COMPOSITION.get());
+        helper.assertTrue(metal != null && metal.toMixture().amountOf(TRTRSubstances.COPPER) > 0, "the copper travels with the cable");
+
+        // 4. 聚乙烯罐装稀硫酸：一分钟过去完好如初（铁罐这一分钟就掉完好度）
+        BlockPos tankPos = new BlockPos(6, 2, 2);
+        helper.setBlock(tankPos, FluidModule.block(VesselKind.PLASTIC_TANK));
+        VesselBlockEntity tank = helper.getBlockEntity(tankPos);
+        tank.fill(Solution.of(2000, Mixture.of(Heat.AMBIENT_K, FluidSubstances.SULFURIC_ACID, 8), Heat.AMBIENT_K));
+        for (int i = 0; i < 70; i++) tank.stepSecond();
+        helper.assertTrue(tank.integrity() == com.trtr.process.Corrosion.FULL_INTEGRITY,
+                "dilute acid must not touch polythene, integrity " + tank.integrity());
+        helper.succeed();
+    }
+}

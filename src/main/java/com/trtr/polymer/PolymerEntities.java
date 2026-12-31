@@ -147,21 +147,9 @@ public final class PolymerEntities {
         public void stepSecond() {
             if (!(level instanceof ServerLevel server)) return;
             double fire = fireBelowK(level, worldPosition);
-            temperature = Heat.step(temperature, Double.isNaN(fire) ? Heat.AMBIENT_K : fire);
+            // 蒸汽夹层把锅压在硫化窗口的顶上（和热压模一个做法）：夹层完好时烧不焦。
+            temperature = Math.min(PolymerRules.CURE_MAX_K, Heat.step(temperature, Double.isNaN(fire) ? Heat.AMBIENT_K : fire));
             if (rubberMol <= 0) return;
-            if (temperature >= PolymerRules.SCORCH_K) {
-                // 烧焦：整锅冒烟成渣，硫成二氧化硫散出去（空气里的氧，和锅炉一个记法）
-                Atmosphere.release(server, worldPosition, Mixture.empty(temperature)
-                        .plus(TRTRSubstances.CARBON_DIOXIDE, rubberMol * 5)
-                        .plus(TRTRSubstances.SULFUR_DIOXIDE, sulfurMol));
-                com.trtr.environment.Pollution.addAirborne(server, worldPosition, 0, sulfurMol * 0.01, 0, 0);
-                rubberMol = 0;
-                sulfurMol = 0;
-                blackMol = 0;
-                cureSeconds = 0;
-                setChanged();
-                return;
-            }
             if (temperature < PolymerRules.CURE_MIN_K || temperature > PolymerRules.CURE_MAX_K) {
                 cureSeconds = 0;
                 return;

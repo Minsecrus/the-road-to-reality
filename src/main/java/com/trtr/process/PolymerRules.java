@@ -25,11 +25,9 @@ public final class PolymerRules {
     public static final double COAGULUM_MOL = 2.0;
 
     // —— 硫化（Goodyear 1839）——
-    /** 硫化窗口：140～170 ℃。低了不交联，高了返原、烧焦。 */
+    /** 硫化窗口：140～170 ℃。低了不交联，高了返原烧焦——所以锅带蒸汽夹层，把温度压在窗口顶上。 */
     public static final double CURE_MIN_K = 410;
     public static final double CURE_MAX_K = 445;
-    /** 烧焦线：过了它橡胶冒烟变硬渣。 */
-    public static final double SCORCH_K = 470;
     /** 保温这么多秒算硫化完（真实几十分钟，按游戏节奏缩短）。 */
     public static final int CURE_SECONDS = 20;
     /** 软胶的硫：橡胶质量的 2%～8%；30% 以上成硬橡胶（埃博纳）。质量分数按链节 68.1、硫 32.1 折算。 */

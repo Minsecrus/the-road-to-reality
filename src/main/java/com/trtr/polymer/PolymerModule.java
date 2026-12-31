@@ -154,7 +154,6 @@ public final class PolymerModule {
     public static final DeferredItem<Item> FILM = item("film");
     public static final DeferredItem<Item> COIL_FORMER = item("coil_former");
     public static final DeferredItem<Item> PTFE_SHEET = item("ptfe_sheet");
-    public static final DeferredItem<Item> PTFE_BOARD = item("ptfe_board");
 
     // —— 方块实体 ——
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PolymerEntities.VulcanisingPanBlockEntity>> VULCANISING_PAN_ENTITY =
@@ -180,7 +179,7 @@ public final class PolymerModule {
             "rubber_coagulum", "rubber_sheet", "vulcanised_rubber", "reinforced_rubber", "ebonite", "carbon_black",
             "rubberised_fabric", "rubber_hose", "gasket", "rubber_belt", "solid_tyre", "pneumatic_tyre",
             "rubber_gloves", "rubber_boots", "rubber_apron", "green_tyre", "polyethylene", "pvc_resin", "ptfe_resin", "buna_rubber",
-            "film", "coil_former", "ptfe_sheet", "ptfe_board", "vulcanising_pan", "autoclave", "soot_channel",
+            "film", "coil_former", "ptfe_sheet", "vulcanising_pan", "autoclave", "soot_channel",
             "extruder", "calender", "insulated_cable", "film_sheet", "pvc_pipe", "plastic_pail", "plastic_tank",
             "ptfe_lined_tank");
 
