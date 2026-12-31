@@ -143,6 +143,8 @@ public final class BronzeModule {
 | 不生火、从外面给锅炉送热 | `SteamRules.Boiler.heat(焦耳)`，返回收下的 |
 | 锭子能纺（或冷拉）的新纤维 | `LifeItems.SpindleItem.registerSpun(纤维, 产物)`（聚合物模块的尼龙丝在用） |
 | 织机织的新纱 | `LifeBlocks.BatchBlock.registerWeave(纱, 布)`；一批只装一种，方块状态 `kind` 记着装的是哪种 |
+| 居民过夜时替他治病（医馆拿仓库里的药） | `settler.SettlerEntity.registerNightCare`：养好、记新伤之后结算，返回替他好掉的天数（移民模块） |
+| 自己的设备算冷源；发酵罐收的淀粉料 | 方块标签 `trtr:machines/cold_store`、物品标签 `trtr:fermenter_feed`（药品模块，[050](050-medicine.md)） |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 
