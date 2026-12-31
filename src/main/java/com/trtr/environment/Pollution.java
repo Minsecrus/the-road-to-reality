@@ -172,10 +172,22 @@ public final class Pollution {
         }
     }
 
-    /** 一份液体的废水当量：酸碱当量 + 溶着的重金属 + 悬浮物。清水是 0。 */
+    /** 弄脏水的有机物（酚、焦油）：物质 → 每 mol 折多少废水当量。有机模块登记（docs/038 后果）。 */
+    private static final Map<Substance, Double> WATER_FOULERS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** 扩展点：登记一种倒进水里按 unitsPerMol 记废水的物质。 */
+    public static void registerWaterFouler(Substance substance, double unitsPerMol) {
+        WATER_FOULERS.put(substance, unitsPerMol);
+    }
+
+    /** 一份液体的废水当量：酸碱当量 + 溶着的重金属 + 悬浮物 + 登记过的有机物。清水是 0。 */
     public static double wasteUnits(Solution solution) {
+        double fouled = 0;
+        for (Map.Entry<Substance, Double> entry : solution.solutes().asMap().entrySet()) {
+            fouled += WATER_FOULERS.getOrDefault(entry.getKey(), 0.0) * entry.getValue();
+        }
         return PollutionRules.wasteUnits(solution.acidEquivalents(), heavyMetals(solution.solutes()),
-                solution.suspended().totalMoles());
+                solution.suspended().totalMoles()) + fouled;
     }
 
     /** 一份固体里的重金属原子数（mol）。 */

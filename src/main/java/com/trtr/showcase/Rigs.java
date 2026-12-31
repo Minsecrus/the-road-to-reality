@@ -21,6 +21,7 @@ public final class Rigs {
         CraftRigs.register();
         CircuitRigs.register();
         ValveRigs.register();
+        OrganicRigs.register();
         GridRigs.register();
         PowerLineRigs.register();
         EngineRigs.register();

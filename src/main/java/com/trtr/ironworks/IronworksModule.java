@@ -114,8 +114,8 @@ public final class IronworksModule {
     public static final DeferredItem<Item> COKE = item("coke");
     /** 煤沥青：副产焦炉的焦油在容器里沉底，空手刮出来。碳阳极、电极的黏结剂（标签 trtr:materials/pitch）。 */
     public static final DeferredItem<Item> COAL_TAR_PITCH = item("coal_tar_pitch");
-    /** 一块煤沥青的焦油，mol（约 5.6 块煤的焦油）。 */
-    public static final double PITCH_TAR_MOL = 1.0;
+    /** 一块煤沥青的物质的量。coal_tar 改以 C18H12 记（docs/038）后减半，一炉焦的沥青块数大致不变。 */
+    public static final double PITCH_TAR_MOL = 0.5;
     public static final DeferredBlock<CoalHeapBlock> COAL_HEAP = block("coal_heap",
             () -> new CoalHeapBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0F)
                     .sound(SoundType.GRAVEL).noOcclusion().lightLevel(state -> state.getValue(BlockStateProperties.LIT) ? 7 : 0)));

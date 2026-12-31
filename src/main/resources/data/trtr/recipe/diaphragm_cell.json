@@ -17,7 +17,7 @@
       "item": "minecraft:iron_ingot"
     },
     "N": {
-      "item": "trtr:porcelain_insulator"
+      "tag": "trtr:insulators"
     }
   },
   "result": {

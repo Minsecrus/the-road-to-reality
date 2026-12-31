@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/organic/salicylic",
+  "display": {
+    "icon": {
+      "id": "trtr:bakelite"
+    },
+    "title": {
+      "translate": "advancement.trtr.organic.bakelite"
+    },
+    "description": {
+      "translate": "advancement.trtr.organic.bakelite.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "organic/bakelite"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}
