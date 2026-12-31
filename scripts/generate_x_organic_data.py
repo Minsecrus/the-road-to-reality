@@ -121,12 +121,9 @@ write('data/trtr/trtr/economy/organic.json', {'values': {
     'trtr:mauve_cloth': {'7': 30.0}, 'trtr:turkey_red_cloth': {'7': 30.0}, 'trtr:bakelite': {'7': 12.0},
     'trtr:tarmac': {'7': 0.5},
 }})
-# the dyed cloth and the medicine travel well
-write('data/trtr/trtr/trader_goods/organic.json', {'goods': [
-    {'item': 'trtr:mauve_cloth', 'min_level': 7, 'count': 4, 'freight': 0.5},
-    {'item': 'trtr:turkey_red_cloth', 'min_level': 7, 'count': 4, 'freight': 0.5},
-    {'item': 'trtr:salicylic_acid', 'min_level': 7, 'count': 8, 'freight': 0.2},
-]})
+# The dyed cloth and the medicine are things the player makes and sells; a settler stall or a visiting
+# trader buys them at the local economy price above (Prices.local). They are not trader_goods: that list is
+# what the trader imports and sells to the player, and freight there is a markup (>= 1), not a discount.
 
 # ---- the notebook's organic page (advancement tree; triggers are inventory items, bakelite fires from the press)
 ORGANIC_NODES = [
