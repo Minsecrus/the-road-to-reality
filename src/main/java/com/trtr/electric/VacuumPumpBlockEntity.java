@@ -22,6 +22,32 @@ public class VacuumPumpBlockEntity extends MechanicalBlockEntity implements Item
     public static final double SECONDS_PER_LAMP = 30;
     public static final int CAPACITY = 16;
 
+    /** 抽得了的毛坯 → 抽好封口以后的东西。 */
+    private static final java.util.Map<java.util.function.Supplier<? extends net.minecraft.world.item.Item>,
+            java.util.function.Supplier<? extends net.minecraft.world.item.Item>> BLANKS = new java.util.LinkedHashMap<>();
+
+    /** 扩展点：别的一抽一封就成的玻璃器（钨丝灯、杜瓦瓶，见 vacuum 模块）。 */
+    public static void registerBlank(java.util.function.Supplier<? extends net.minecraft.world.item.Item> blank,
+            java.util.function.Supplier<? extends net.minecraft.world.item.Item> product) {
+        BLANKS.put(blank, product);
+    }
+
+    static {
+        registerBlank(ElectricModule.AIR_FILLED_LAMP::asItem, ElectricModule.INCANDESCENT_LAMP::asItem);
+    }
+
+    private static net.minecraft.world.item.Item product(net.minecraft.world.item.Item blank) {
+        for (var entry : BLANKS.entrySet()) if (entry.getKey().get() == blank) return entry.getValue().get();
+        return null;
+    }
+
+    /** 这一批抽的是什么；一批只抽一样。 */
+    private net.minecraft.world.item.Item blank;
+
+    private net.minecraft.world.item.Item blank() {
+        return blank == null ? ElectricModule.AIR_FILLED_LAMP.asItem() : blank;
+    }
+
     private int waiting;
     private int done;
     private double progress;
@@ -55,8 +81,9 @@ public class VacuumPumpBlockEntity extends MechanicalBlockEntity implements Item
 
     @Override
     public boolean insertItem(ItemStack one, boolean simulate) {
-        if (!one.is(ElectricModule.AIR_FILLED_LAMP.asItem()) || waiting >= CAPACITY) return false;
+        if (product(one.getItem()) == null || waiting >= CAPACITY || waiting + done > 0 && !one.is(blank())) return false;
         if (!simulate) {
+            blank = one.getItem();
             waiting++;
             setChanged();
         }
@@ -70,12 +97,12 @@ public class VacuumPumpBlockEntity extends MechanicalBlockEntity implements Item
             done -= taken;
             setChanged();
         }
-        return taken <= 0 ? ItemStack.EMPTY : new ItemStack(ElectricModule.INCANDESCENT_LAMP.asItem(), taken);
+        return taken <= 0 ? ItemStack.EMPTY : new ItemStack(product(blank()), taken);
     }
 
     @Override
     public boolean wants(ItemStack held) {
-        return held.is(ElectricModule.AIR_FILLED_LAMP.asItem());
+        return product(held.getItem()) != null;
     }
 
     @Override
@@ -98,7 +125,7 @@ public class VacuumPumpBlockEntity extends MechanicalBlockEntity implements Item
 
     @Override
     public void dropContents() {
-        if (waiting > 0) drop(new ItemStack(ElectricModule.AIR_FILLED_LAMP.asItem(), waiting));
+        if (waiting > 0) drop(new ItemStack(blank(), waiting));
         drop(extractItem(CAPACITY, false));
         waiting = 0;
     }
@@ -107,6 +134,7 @@ public class VacuumPumpBlockEntity extends MechanicalBlockEntity implements Item
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("waiting", waiting);
+        tag.putString("blank", net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(blank()).toString());
         tag.putInt("done", done);
         tag.putDouble("progress", progress);
     }
@@ -115,6 +143,7 @@ public class VacuumPumpBlockEntity extends MechanicalBlockEntity implements Item
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         waiting = tag.getInt("waiting");
+        blank = tag.contains("blank") ? net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(tag.getString("blank"))) : null;
         done = tag.getInt("done");
         progress = tag.getDouble("progress");
     }

@@ -19,7 +19,6 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.Solubility;
 import com.trtr.chem.Substance;
 import com.trtr.chem.SynthesisReactions;
-import com.trtr.chem.SynthesisSubstances;
 import com.trtr.chem.Uranium;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
@@ -31,6 +30,8 @@ import com.trtr.module.Module;
 import com.trtr.process.ProtectionRules.Hazard;
 import com.trtr.process.RadiationRules;
 import com.trtr.process.SodaRules;
+import com.trtr.vacuum.XRayRules;
+import com.trtr.vacuum.XRays;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
@@ -92,13 +93,11 @@ public final class RadiationModule {
             "portioning", () -> new SimpleCraftingRecipeSerializer<>(PortioningRecipe::new));
 
     public static final DeferredItem<Item> YELLOWCAKE = item("yellowcake");
-    /** 一份硫化锌、硝酸银，和计数管里那根钨丝，各多少 mol。 */
+    /** 一份硫化锌、硝酸银各多少 mol。 */
     public static final double PHOSPHOR_MOL = 0.2;
     public static final double SILVER_NITRATE_MOL = 0.1;
-    public static final double WIRE_MOL = 0.25;
     public static final DeferredItem<Item> ZINC_SULFIDE = item("zinc_sulfide");
     public static final DeferredItem<Item> SILVER_NITRATE = item("silver_nitrate");
-    public static final DeferredItem<Item> COUNTER_WIRE = item("counter_wire");
     public static final DeferredItem<Item> RADIUM_BARIUM_CHLORIDE = item("radium_barium_chloride");
     public static final DeferredItem<Item> RADIUM_CONCENTRATE = item("radium_concentrate");
     public static final DeferredItem<Item> RADIUM_SALT = item("radium_salt");
@@ -147,6 +146,10 @@ public final class RadiationModule {
     public static void init(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
         chemistry();
+        // The X-ray tube reckons its own beam in grays a second at a metre and in the seconds of the player's clock, sped up by its own factor;
+        // here it becomes a source that lasts until the next second. For X rays a gray is a sievert.
+        XRays.registerBeamListener((level, beam) -> RadiationField.beam(level, beam.source(), beam.direction(),
+                beam.grayPerSecond() * beam.seconds() * 1000 * XRayRules.WORLD_CLOCK / RadiationRules.HOURS_PER_SECOND));
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class, event -> event.enqueueWork(RadiationModule::sources));
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, event -> {
             if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
@@ -200,7 +203,6 @@ public final class RadiationModule {
                 ? Mixture.of(Heat.AMBIENT_K, Uranium.RADIUM_BARIUM_CHLORIDE, BARIUM_CHLORIDE_MOL) : null);
         portion(LeadSilverSubstances.SPHALERITE, PHOSPHOR_MOL, ZINC_SULFIDE);
         portion(ElectricSubstances.SILVER_NITRATE, SILVER_NITRATE_MOL, SILVER_NITRATE);
-        portion(SynthesisSubstances.TUNGSTEN, WIRE_MOL, COUNTER_WIRE);
         KilnRecipes.register(new KilnRecipes.Rule() {
             @Override
             public boolean accepts(ItemStack stack) {

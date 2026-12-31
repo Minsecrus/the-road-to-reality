@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TGT",
+    "CMC",
+    "IWI"
+  ],
+  "key": {
+    "T": {
+      "item": "trtr:glass_tube"
+    },
+    "G": {
+      "item": "trtr:glass_flask"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "M": {
+      "item": "trtr:mercury_flask"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    }
+  },
+  "result": {
+    "id": "trtr:diffusion_pump",
+    "count": 1
+  }
+}

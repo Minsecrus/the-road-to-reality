@@ -50,6 +50,12 @@ public class AirLiquefierBlockEntity extends MechanicalBlockEntity {
         var facing = getBlockState().getValue(MachineBlock.FACING);
         GasRouting.send(this, facing, Mixture.of(Heat.AMBIENT_K, TRTRSubstances.OXYGEN, oxygen));
         GasRouting.send(this, facing.getOpposite(), Mixture.of(Heat.AMBIENT_K, FluidSubstances.NITROGEN, nitrogen));
+        // Argon is worth catching only where something stands on top to take it.
+        var above = level.getBlockEntity(worldPosition.above());
+        if (above instanceof com.trtr.fluid.GasReceiver || above instanceof com.trtr.fluid.GasHolderBlockEntity
+                || level.getBlockState(worldPosition.above()).is(com.trtr.fluid.FluidModule.GAS_PIPE.get())) {
+            GasRouting.send(this, net.minecraft.core.Direction.UP, Mixture.of(Heat.AMBIENT_K, com.trtr.vacuum.VacuumChemistry.ARGON, AirSeparation.argon(ratio)));
+        }
         setChanged();
     }
 

@@ -1,0 +1,27 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:holds",
+      "substance": "nickel",
+      "mol": 0.1,
+      "share": 0.9,
+      "form": "loose"
+    },
+    {
+      "type": "trtr:holds",
+      "substance": "barium_carbonate",
+      "mol": 0.1,
+      "share": 0.8,
+      "form": "loose"
+    },
+    {
+      "item": "trtr:draw_plate"
+    }
+  ],
+  "result": {
+    "id": "trtr:coated_cathode",
+    "count": 4
+  }
+}

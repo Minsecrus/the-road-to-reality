@@ -25,11 +25,12 @@ public final class Radioactivity {
         ITEMS.put(item, strength);
     }
 
-    /** 一叠的强弱：堆在一起互相挡着，按件数的平方根算。 */
+    /** 一叠的强弱。封好的源、燃料棒有几件算几件；矿这样的散料堆在一起自己挡着自己，按件数的平方根算。 */
     public static double of(ItemStack stack) {
         if (stack.isEmpty()) return 0;
         ToDoubleFunction<ItemStack> own = ITEMS.get(stack.getItem());
-        double one = own != null ? own.applyAsDouble(stack) : of(Compositions.of(stack));
+        if (own != null) return own.applyAsDouble(stack) * stack.getCount();
+        double one = of(Compositions.of(stack));
         return one <= 0 ? 0 : one * Math.sqrt(stack.getCount());
     }
 

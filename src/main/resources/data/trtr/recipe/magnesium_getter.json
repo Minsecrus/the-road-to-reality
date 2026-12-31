@@ -1,0 +1,24 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:holds",
+      "substance": "nickel",
+      "mol": 0.1,
+      "share": 0.9,
+      "form": "loose"
+    },
+    {
+      "type": "trtr:holds",
+      "substance": "magnesium",
+      "mol": 0.1,
+      "share": 0.9,
+      "form": "loose"
+    }
+  ],
+  "result": {
+    "id": "trtr:magnesium_getter",
+    "count": 8
+  }
+}

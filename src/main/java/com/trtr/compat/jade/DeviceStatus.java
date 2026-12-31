@@ -64,6 +64,10 @@ public final class DeviceStatus {
         } else if (entity instanceof AnnealingOvenBlockEntity oven) {
             lines.add(oven.status());
             temperature(lines, oven.temperature(), reach);
+        } else if (entity instanceof com.trtr.vacuum.ExhaustBenchBlockEntity bench) {
+            lines.add(bench.status());
+        } else if (entity instanceof com.trtr.vacuum.ValveBenchBlockEntity bench) {
+            lines.add(bench.status());
         } else if (entity instanceof SlakingPitBlockEntity pit && pit.getLevel() != null) {
             lines.add(pit.status(pit.getLevel().getGameTime()));
         } else if (entity instanceof MechanicalBlockEntity machine) {

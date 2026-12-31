@@ -46,7 +46,7 @@ import org.jetbrains.annotations.Nullable;
  * 两边频率一点不差，灯就永远不变，他去把没带负载的那台调速器拨一档。</li>
  * <li><b>电容器</b>：线上的电动机开了、停了，电容器组就该换档，换到剩下的无功最少那一档。</li>
  * </ul>
- * 发电机在本模组里没有电刷和油要管，白炽灯、弧光灯也不会烧坏（没抽气的碳丝灯一通电就碎，连灯座一起没了，无从更换），
+ * 烧断的灯换一只同样的（没抽气的碳丝灯一通电就碎，连灯座一起没了，无从更换）。发电机在本模组里没有电刷和油要管，
  * 所以派在发电机旁的电工管的是它那一片的熔断器和电池。"带徒弟"的门槛是文明等级 8（电解槽出过产品）——那一刻是槽子自己到的。
  */
 public final class ElectricianJob extends Profession {
@@ -107,6 +107,14 @@ public final class ElectricianJob extends Profession {
     /** 走一圈看看：先换熔丝，再管电池。都好返回 null。 */
     @Nullable
     private static Task round(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        // A lamp that has burnt out is swapped for one of its kind, as soon as the store has one.
+        BlockPos dark = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(), (pos, state) ->
+                level.getBlockEntity(pos) instanceof com.trtr.electric.LampBlock.Worn lamp && lamp.wornOut()
+                        && available(worker, level, new Need(stack -> stack.is(state.getBlock().asItem()), 1)));
+        if (dark != null) {
+            Predicate<ItemStack> bulb = stack -> stack.is(level.getBlockState(dark).getBlock().asItem());
+            return worker.carried(bulb) > 0 ? new Task(dark, 40, () -> Hands.click(worker, level, dark, bulb)) : fetch(worker, level, bulb, 1);
+        }
         BlockPos fuse = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(),
                 (pos, state) -> level.getBlockEntity(pos) instanceof ConductorBlockEntity wire && wire.isFuse() && wire.isOpen());
         if (fuse != null) {

@@ -120,13 +120,6 @@ def silver_nitrate() -> Image.Image:
     return pile(salt, (('.1111.', '112223', '122334', '.3344d'), 1, 4), (('.111.', '11223', '12234', '.34dd'), 9, 6), (('.11112.', '1122233', '1222334', '.33344d'), 3, 10))
 
 
-def counter_wire() -> Image.Image:
-    """A coil of fine grey wire tied with a thread."""
-    return sprite({'a': (226, 230, 238, 255), 'b': (172, 178, 190, 255), 'c': (118, 124, 138, 255), 'd': (72, 76, 90, 255), 'r': (196, 74, 58, 255)},
-                  '................', '....kkkkkkk.....', '...kaaabbbbk....', '..kabkkkkkcck...', '.kabkaabbckcck..', '.kakabkkkccdck..', 'kabkak...kbkck..', 'kabkak...kbkck..',
-                  'kabkbk...kckdk..', '.kakbbkkkccdck..', '.krrkbbcccdkdk..', '..krrkkkkkddkbk.', '...kbbbccddkkabk', '....kkkkkkk..kak', '..............k.', '................')
-
-
 VIAL = ('.....kkkkk......', '....kWXXYk......', '....kkXYkk......', '.....kabk.......', '.....kbck.......', '....kkbckk......', '...kabbbcek.....', '..kab....cek....',
         '..kb......ck....', '..kb......ck....', '..kb......ck....', '..kab....cck....', '..kccccccccek...', '...kkkkkkkkk....', '................', '................')
 
@@ -342,7 +335,7 @@ def main() -> None:
     blocks = {**ores(), 'pitchblende_float': pitchblende_float(), 'lead_bricks': lead_bricks(), 'luminous_plate': luminous_plate(),
               'graphite_block': machined(SOOT, (5,)), 'nuclear_graphite': machined(SLICK, (8,)), 'rod_channel_end': rod_channel_end(),
               **{f'fuel_channel_{fill}': holes(machined(SLICK, (8,)), FOUR, (0, 2, 4)[fill]) for fill in range(3)}, 'fuel_glow': fuel_glow(), 'fuel_cask': fuel_cask(), 'fuel_cask_label': fuel_cask_label()}
-    items = {'yellowcake': yellowcake(), 'zinc_sulfide': zinc_sulfide(), 'silver_nitrate': silver_nitrate(), 'counter_wire': counter_wire(), 'radium_barium_chloride': radium_barium_chloride(), 'radium_concentrate': radium_concentrate(), 'radium_salt': radium_salt(),
+    items = {'yellowcake': yellowcake(), 'zinc_sulfide': zinc_sulfide(), 'silver_nitrate': silver_nitrate(), 'radium_barium_chloride': radium_barium_chloride(), 'radium_concentrate': radium_concentrate(), 'radium_salt': radium_salt(),
              'luminous_paint': luminous_paint(), 'geiger_tube': geiger_tube(), 'photographic_plate': photographic_plate(), 'developed_plate': developed_plate(),
              'scintillation_screen': scintillation_screen(), 'film_badge': film_badge(), 'radium_tube': radium_tube(), 'geiger_counter': geiger_counter(False),
              'geiger_counter_on': geiger_counter(True), 'pitchblende_float': pitchblende_float_item(), 'luminous_plate': luminous_plate_item(),

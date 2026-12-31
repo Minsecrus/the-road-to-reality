@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NNN",
+    "CSC",
+    "PFP"
+  ],
+  "key": {
+    "N": {
+      "item": "trtr:porcelain_insulator"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "S": {
+      "item": "trtr:knife_switch"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:oil_circuit_breaker",
+    "count": 1
+  }
+}

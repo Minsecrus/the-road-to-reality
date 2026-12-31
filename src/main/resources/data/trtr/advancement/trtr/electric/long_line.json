@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/high_voltage",
+  "display": {
+    "icon": {
+      "id": "trtr:utility_pole"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.long_line"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.long_line.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/long_line"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

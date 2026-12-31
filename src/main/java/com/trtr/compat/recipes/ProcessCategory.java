@@ -47,6 +47,8 @@ public enum ProcessCategory {
     ELECTRIC_HEAT("trtr:resistance_furnace", "trtr:arc_furnace"),
     SYNTHESIS("trtr:ammonia_converter", "trtr:gas_producer", "trtr:shift_converter", "trtr:gas_compressor",
             "trtr:ammonia_burner", "trtr:bayer_digester", "trtr:rotary_kiln", "trtr:tube_furnace", "trtr:steel_ladle"),
+    VACUUM("trtr:valve_bench", "trtr:exhaust_bench", "trtr:sintering_bottle", "trtr:swaging_machine", "trtr:rotary_vacuum_pump",
+            "trtr:diffusion_pump", "trtr:mcleod_gauge", "trtr:mercury_vacuum_pump"),
     NUCLEAR("trtr:metal_fuel_slug", "trtr:pile_console", "trtr:tube_furnace", "trtr:heavy_water_cell"),
     REACTION("trtr:crucible");
 

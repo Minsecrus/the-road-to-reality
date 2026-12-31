@@ -79,7 +79,7 @@ public final class RadiationField {
      * 照到的人和居民自动记进剂量，底片、计数器也看得见，铅和墙照样挡。
      */
     public static void beam(ServerLevel level, BlockPos tube, Direction facing, double milliSieverts) {
-        put(level, new Source(tube.immutable(), milliSieverts, facing, level.getGameTime() + 25));
+        put(level, new Source(tube.immutable(), milliSieverts, facing, level.getGameTime() + 19)); // seen by one reckoning a second, never by two
     }
 
     private static void put(ServerLevel level, Source source) {
@@ -135,18 +135,19 @@ public final class RadiationField {
         return distance < 0.7 || point.subtract(from).dot(axis) >= CONE * distance;
     }
 
-    /** 从源到这一点，当中的方块让几成过去。源自己那一格不算。 */
+    /** 从源到这一点，当中的方块让几成过去。源和要量的那一格自己不算。 */
     private static double transmission(ServerLevel level, BlockPos source, Vec3 from, Vec3 to) {
         Vec3 way = to.subtract(from);
         double length = way.length();
         int steps = Math.max(1, (int) Math.ceil(length * 2));
         double each = length / steps;
         double left = 1;
+        BlockPos target = BlockPos.containing(to);
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (int step = 0; step < steps && left > 1e-9; step++) {
             double t = (step + 0.5) / steps;
             cursor.set(from.x + way.x * t, from.y + way.y * t, from.z + way.z * t);
-            if (cursor.equals(source) || !level.isLoaded(cursor)) continue;
+            if (cursor.equals(source) || cursor.equals(target) || !level.isLoaded(cursor)) continue;
             double density = density(level, cursor, level.getBlockState(cursor));
             if (density > 0) left *= RadiationRules.transmission(density, each);
         }

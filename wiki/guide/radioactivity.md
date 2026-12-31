@@ -52,7 +52,7 @@ icon: trtr:geiger_counter
 | <Item id="trtr:film_badge" /> | 带在身上，右键冲洗 | 这一片戴上以来一共受了多少 |
 | <Item id="trtr:radiation_monitor" /> | 接电网或装干电池，潜行空手换定值 | 正常时给红石信号，超限响铃、断信号 |
 
-干版的 <Item id="trtr:silver_nitrate" /> 由银溶在硝酸里蒸干得来。闪烁屏和夜光漆要 <Item id="trtr:zinc_sulfide" />：硫酸锌溶液里加硫化钠，沉出白粉。计数管的 <Item id="trtr:counter_wire" /> 用管式炉出的钨粉。这几样都是把刮下来的那一堆单独放进合成格，自动分成一份一份。
+干版的 <Item id="trtr:silver_nitrate" /> 由银溶在硝酸里蒸干得来。闪烁屏和夜光漆要 <Item id="trtr:zinc_sulfide" />：硫酸锌溶液里加硫化钠，沉出白粉。这两样都是把刮下来的那一堆单独放进合成格，自动分成一份一份。计数管正中间要一卷 <Item id="trtr:fine_wire" />。
 
 <Reaction id="zinc_sulfide_precipitation" />
 

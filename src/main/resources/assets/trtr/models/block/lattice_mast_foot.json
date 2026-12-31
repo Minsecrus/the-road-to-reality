@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/galvanised_steel",
+    "galvanised_steel": "trtr:block/galvanised_steel",
+    "lattice_bracing": "trtr:block/lattice_bracing",
+    "cast_concrete": "trtr:block/cast_concrete"
+  },
+  "elements": [
+    {"from": [2, 0, 2], "to": [3.4, 16, 3.4], "faces": {"north": {"texture": "#galvanised_steel"}, "south": {"texture": "#galvanised_steel"}, "east": {"texture": "#galvanised_steel"}, "west": {"texture": "#galvanised_steel"}, "up": {"texture": "#galvanised_steel", "cullface": "up"}, "down": {"texture": "#galvanised_steel", "cullface": "down"}}},
+    {"from": [2, 0, 12.6], "to": [3.4, 16, 14], "faces": {"north": {"texture": "#galvanised_steel"}, "south": {"texture": "#galvanised_steel"}, "east": {"texture": "#galvanised_steel"}, "west": {"texture": "#galvanised_steel"}, "up": {"texture": "#galvanised_steel", "cullface": "up"}, "down": {"texture": "#galvanised_steel", "cullface": "down"}}},
+    {"from": [12.6, 0, 2], "to": [14, 16, 3.4], "faces": {"north": {"texture": "#galvanised_steel"}, "south": {"texture": "#galvanised_steel"}, "east": {"texture": "#galvanised_steel"}, "west": {"texture": "#galvanised_steel"}, "up": {"texture": "#galvanised_steel", "cullface": "up"}, "down": {"texture": "#galvanised_steel", "cullface": "down"}}},
+    {"from": [12.6, 0, 12.6], "to": [14, 16, 14], "faces": {"north": {"texture": "#galvanised_steel"}, "south": {"texture": "#galvanised_steel"}, "east": {"texture": "#galvanised_steel"}, "west": {"texture": "#galvanised_steel"}, "up": {"texture": "#galvanised_steel", "cullface": "up"}, "down": {"texture": "#galvanised_steel", "cullface": "down"}}},
+    {"from": [2.3, 0, 2.3], "to": [13.7, 16, 2.3], "faces": {"north": {"texture": "#lattice_bracing", "uv": [0, 0, 16, 16]}, "south": {"texture": "#lattice_bracing", "uv": [0, 0, 16, 16]}}},
+    {"from": [2.3, 0, 13.7], "to": [13.7, 16, 13.7], "faces": {"north": {"texture": "#lattice_bracing", "uv": [0, 0, 16, 16]}, "south": {"texture": "#lattice_bracing", "uv": [0, 0, 16, 16]}}},
+    {"from": [2.3, 0, 2.3], "to": [2.3, 16, 13.7], "faces": {"east": {"texture": "#lattice_bracing", "uv": [0, 0, 16, 16]}, "west": {"texture": "#lattice_bracing", "uv": [0, 0, 16, 16]}}},
+    {"from": [13.7, 0, 2.3], "to": [13.7, 16, 13.7], "faces": {"east": {"texture": "#lattice_bracing", "uv": [0, 0, 16, 16]}, "west": {"texture": "#lattice_bracing", "uv": [0, 0, 16, 16]}}},
+    {"from": [0.5, 0.02, 0.5], "to": [5.5, 4, 5.5], "faces": {"north": {"texture": "#cast_concrete"}, "south": {"texture": "#cast_concrete"}, "east": {"texture": "#cast_concrete"}, "west": {"texture": "#cast_concrete"}, "up": {"texture": "#cast_concrete"}, "down": {"texture": "#cast_concrete"}}},
+    {"from": [0.5, 0.02, 10.5], "to": [5.5, 4, 15.5], "faces": {"north": {"texture": "#cast_concrete"}, "south": {"texture": "#cast_concrete"}, "east": {"texture": "#cast_concrete"}, "west": {"texture": "#cast_concrete"}, "up": {"texture": "#cast_concrete"}, "down": {"texture": "#cast_concrete"}}},
+    {"from": [10.5, 0.02, 0.5], "to": [15.5, 4, 5.5], "faces": {"north": {"texture": "#cast_concrete"}, "south": {"texture": "#cast_concrete"}, "east": {"texture": "#cast_concrete"}, "west": {"texture": "#cast_concrete"}, "up": {"texture": "#cast_concrete"}, "down": {"texture": "#cast_concrete"}}},
+    {"from": [10.5, 0.02, 10.5], "to": [15.5, 4, 15.5], "faces": {"north": {"texture": "#cast_concrete"}, "south": {"texture": "#cast_concrete"}, "east": {"texture": "#cast_concrete"}, "west": {"texture": "#cast_concrete"}, "up": {"texture": "#cast_concrete"}, "down": {"texture": "#cast_concrete"}}}
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "trtr:block/vacuum/enamel"},
+  "loader": "neoforge:composite",
+  "children": {
+    "solid": {
+      "render_type": "minecraft:solid",
+      "textures": {
+        "dark_oak": "trtr:block/part/dark_oak",
+        "scale": "trtr:block/vacuum/scale",
+        "board": "trtr:block/vacuum/board",
+        "steel": "trtr:block/part/steel",
+        "mercury": "trtr:block/part/mercury",
+        "particle": "trtr:block/vacuum/enamel"
+      },
+      "elements": [
+        {
+          "from": [2, 0, 6],
+          "to": [14, 1.6, 12],
+          "faces": {
+            "north": {"uv": [0, 1, 12, 3], "texture": "#dark_oak"},
+            "south": {"uv": [0, 1, 12, 3], "texture": "#dark_oak"},
+            "east": {"uv": [0, 1, 6, 3], "texture": "#dark_oak"},
+            "west": {"uv": [0, 1, 6, 3], "texture": "#dark_oak"},
+            "up": {"uv": [10, 10, 16, 16], "texture": "#dark_oak"},
+            "down": {"uv": [10, 10, 16, 16], "texture": "#dark_oak", "cullface": "down"}
+          }
+        },
+        {
+          "from": [2, 1.6, 10],
+          "to": [14, 16, 11],
+          "faces": {
+            "north": {"uv": [2, 0, 14, 14.4], "texture": "#scale"},
+            "south": {"uv": [2, 0, 14, 14.4], "texture": "#board"},
+            "east": {"uv": [5, 0, 6, 14.4], "texture": "#board"},
+            "west": {"uv": [10, 0, 11, 14.4], "texture": "#board"},
+            "up": {"uv": [2, 10, 14, 11], "texture": "#board", "cullface": "up"},
+            "down": {"uv": [2, 5, 14, 6], "texture": "#board"}
+          }
+        },
+        {
+          "from": [4.2, 1.6, 7.6],
+          "to": [5.8, 4, 9.2],
+          "faces": {
+            "north": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "south": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "east": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "west": {"uv": [1, 10, 3, 16], "texture": "#steel"},
+            "up": {"uv": [0, 1, 1.6, 3], "texture": "#steel"},
+            "down": {"uv": [0, 1, 1.6, 3], "texture": "#steel"}
+          }
+        },
+        {
+          "from": [4.7, 8.4, 8],
+          "to": [5.4, 9.42, 8.7],
+          "faces": {
+            "north": {"uv": [0, 10, 1, 16], "texture": "#mercury"},
+            "south": {"uv": [0, 10, 1, 16], "texture": "#mercury"},
+            "east": {"uv": [0, 10, 1, 16], "texture": "#mercury"},
+            "west": {"uv": [0, 10, 1, 16], "texture": "#mercury"},
+            "up": {"uv": [0, 0, 0.7, 1], "texture": "#mercury"},
+            "down": {"uv": [0, 0, 0.7, 1], "texture": "#mercury"}
+          }
+        },
+        {
+          "from": [9.2, 1.6, 8],
+          "to": [9.9, 5, 8.7],
+          "faces": {
+            "north": {"uv": [0, 10, 1, 16], "texture": "#mercury"},
+            "south": {"uv": [0, 10, 1, 16], "texture": "#mercury"},
+            "east": {"uv": [0, 10, 1, 16], "texture": "#mercury"},
+            "west": {"uv": [0, 10, 1, 16], "texture": "#mercury"},
+            "up": {"uv": [0, 0, 0.7, 1], "texture": "#mercury"},
+            "down": {"uv": [0, 0, 0.7, 1], "texture": "#mercury"}
+          }
+        },
+        {
+          "from": [11.4, 1.6, 7],
+          "to": [13.4, 4.6, 9.6],
+          "faces": {
+            "north": {"uv": [1, 10, 3, 16], "texture": "#mercury"},
+            "south": {"uv": [1, 10, 3, 16], "texture": "#mercury"},
+            "east": {"uv": [3, 10, 6, 16], "texture": "#mercury"},
+            "west": {"uv": [3, 10, 6, 16], "texture": "#mercury"},
+            "up": {"uv": [1, 10, 3, 16], "texture": "#mercury"},
+            "down": {"uv": [1, 10, 3, 16], "texture": "#mercury"}
+          }
+        }
+      ]
+    },
+    "translucent": {
+      "render_type": "minecraft:translucent",
+      "textures": {"glass": "trtr:block/vacuum/glass", "particle": "trtr:block/vacuum/enamel"},
+      "elements": [
+        {
+          "from": [3, 4, 6.6],
+          "to": [7, 8.4, 10],
+          "faces": {
+            "north": {"uv": [9, 7.6, 13, 12], "texture": "#glass"},
+            "south": {"uv": [3, 7.6, 7, 12], "texture": "#glass"},
+            "east": {"uv": [6, 7.6, 9.4, 12], "texture": "#glass"},
+            "west": {"uv": [6.6, 7.6, 10, 12], "texture": "#glass"},
+            "up": {"uv": [3, 6.6, 7, 10], "texture": "#glass"},
+            "down": {"uv": [3, 6, 7, 9.4], "texture": "#glass"}
+          }
+        },
+        {
+          "from": [4.5, 8.4, 7.8],
+          "to": [5.6, 15.4, 8.9],
+          "faces": {
+            "north": {"uv": [10.4, 0.6, 11.5, 7.6], "texture": "#glass"},
+            "south": {"uv": [4.5, 0.6, 5.6, 7.6], "texture": "#glass"},
+            "east": {"uv": [7.1, 0.6, 8.2, 7.6], "texture": "#glass"},
+            "west": {"uv": [7.8, 0.6, 8.9, 7.6], "texture": "#glass"},
+            "up": {"uv": [4.5, 7.8, 5.6, 8.9], "texture": "#glass"},
+            "down": {"uv": [4.5, 7.1, 5.6, 8.2], "texture": "#glass"}
+          }
+        },
+        {
+          "from": [9, 1.6, 7.8],
+          "to": [10.1, 15.4, 8.9],
+          "faces": {
+            "north": {"uv": [5.9, 0.6, 7, 14.4], "texture": "#glass"},
+            "south": {"uv": [9, 0.6, 10.1, 14.4], "texture": "#glass"},
+            "east": {"uv": [7.1, 0.6, 8.2, 14.4], "texture": "#glass"},
+            "west": {"uv": [7.8, 0.6, 8.9, 14.4], "texture": "#glass"},
+            "up": {"uv": [9, 7.8, 10.1, 8.9], "texture": "#glass"},
+            "down": {"uv": [9, 7.1, 10.1, 8.2], "texture": "#glass"}
+          }
+        }
+      ]
+    }
+  }
+}

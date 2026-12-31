@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/counter_wire"
+    "layer0": "trtr:item/tungsten_target"
   }
 }

@@ -1,0 +1,1114 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "up"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "0"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_0"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "1"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "1|2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_1"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "2"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_2"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "3"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_3"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "4"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_4"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "5"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_5"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "6"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_6"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "7"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_7"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "up",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_8"
+      }
+    },
+    {
+      "when": {
+        "facing": "down"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "0"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_0",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "1"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_1",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "1|2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_1",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "2"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_2",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_2",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "3"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_3",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_3",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "4"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_4",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_4",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "5"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_5",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_5",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "6"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_6",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_6",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "7"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_7",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_7",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_8",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "down",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_8",
+        "x": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "north"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "0"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_0",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "1"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_1",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "1|2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_1",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "2"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_2",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_2",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "3"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_3",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_3",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "4"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_4",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_4",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "5"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_5",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_5",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "6"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_6",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_6",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "7"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_7",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_7",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_8",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_8",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "0"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_0",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "1"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_1",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "1|2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_1",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "2"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_2",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_2",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "3"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_3",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_3",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "4"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_4",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_4",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "5"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_5",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_5",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "6"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_6",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_6",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "7"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_7",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_7",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_8",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_8",
+        "x": 90,
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "0"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_0",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "1"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_1",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "1|2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_1",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "2"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_2",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_2",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "3"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_3",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_3",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "4"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_4",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_4",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "5"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_5",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_5",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "6"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_6",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_6",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "7"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_7",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_7",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_8",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_8",
+        "x": 90,
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "west"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "0"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_0",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "1"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_1",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "1|2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_1",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "2"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_2",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "2|3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_2",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "3"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_3",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "3|4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_3",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "4"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_4",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "4|5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_4",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "5"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_5",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "5|6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_5",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "6"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_6",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "6|7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_6",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "7"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_7",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "7|8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_7",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_cap_8",
+        "x": 90,
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "insulators": "8"
+      },
+      "apply": {
+        "model": "trtr:block/line_bushing_shed_8",
+        "x": 90,
+        "y": 270
+      }
+    }
+  ]
+}

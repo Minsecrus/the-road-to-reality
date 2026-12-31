@@ -99,6 +99,7 @@ public final class BronzeModule {
 | 新职业 | 继承 `settler.Profession`，`Professions.register`；工位、最低等级、`plan` 返回下一步；"带徒弟"的凭据物覆写 `proof(ItemStack)`，或直接调 `Mastery.grant / grantNear`（移民模块） |
 | 工人操作只收 `Player` 的设备 | `settler.Hands.click / with`：借假玩家走玩家点击的同一段代码（移民模块） |
 | 自己的设备也能录配料单 | `settler.ChargeSheets.registerDevice(谓词)`；`FurnaceBlockEntity` 派生的炉窑和容器默认就能录（移民模块） |
+| 能灌油断路器的油（以后变压器也用） | 物品标签 `trtr:insulating_oil` |
 | 物品的价值 | 数据 `data/<ns>/trtr/economy/*.json`：`values` 里写物品、`#标签`、`~物质 id`（每 mol）、`~~元素符号`（每 mol 游离态）的种子，`routes` 里写工艺路线；合成配方自动成为路线；代码里 `Economy.registerRoute`。带成分的物品按成分定价，不用另写（移民模块） |
 | 行商货物 | 数据 `data/<ns>/trtr/trader_goods/*.json`（可带 `contents`：物质 id → mol），或 `TraderGoods.register`（移民模块）；行商牵来的牲畜写在同一个文件的 `animals`（`entity`、`min_level`、`count`、`freight`），价值种子的键是 `entity:<实体 id>` |
 | 居民在集市上买的日用品 | 物品标签 `trtr:settler/market/food`、`light`、`tools`、`medicine`，以及 `trtr:settler/clothing`、`pottery`、`salt` |
@@ -113,6 +114,10 @@ public final class BronzeModule {
 | 机器往空地上倒料 | `stockpile.Piles.tip(level, pos, stack)`，返回 false 就照旧抛掉落物（堆场模块） |
 | 问"这里冷不冷、是不是冬天、风大不大"；换掉气候实现（季节模组） | `compat.api.Climate.isFreezing / isWinter / windFactor`、`Climate.set(Service)` |
 | 玩家穿着什么、是否穿着某类防护；在玩家地图上记一个地点 | `ProtectiveSlots.worn / wearing`（标签 `trtr:protective/*`）；`Sites.mark(player, pos, kind[, label])` |
+| 一抽一封就成的玻璃器 | `VacuumPumpBlockEntity.registerBlank(毛坯, 成品)`（汞柱真空泵） |
+| X 射线的剂量 | `vacuum.XRays.registerBeamListener`；登记以后默认的烫伤就不再结算 |
+| 按成分取料、只用掉一份的合成 | 原料 `trtr:holds`（物质、mol、占比），配方类型 `trtr:portioned`（剩的退回来） |
+| 有寿命的灯 | 方块实体实现 `electric.LampBlock.Worn`，烧断后电工会换 |
 | 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
 | wiki 里新矿床的名字；没有配方和工序的物品怎么来 | `scripts/export_wiki.py` 的 `DEPOSITS`、`BY_HAND` |
 | 自己的东西有放射性；报一个源，或一束射线（X 光管）；某处的剂量率 | `radiation.Radioactivity.register(物品, 一米外 mSv/h)`；`RadiationField.report(level, pos, 强度, 刻)`，`RadiationField.beam(level, pos, 方向, 强度)` 每秒报一次；`RadiationField.at`。照到的人自动记剂量（[045](045-nuclear.md)） |

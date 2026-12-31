@@ -57,7 +57,7 @@ for name, value in DEPOSITS.items():
 FLAT = {
     'yellowcake': ('黄饼', 'Yellowcake'), 'radium_barium_chloride': ('含镭的氯化钡', 'Radium-bearing Barium Chloride'),
     'radium_concentrate': ('镭的富集晶体', 'Radium Concentrate'), 'radium_salt': ('镭盐', 'Radium Salt'),
-    'zinc_sulfide': ('荧光硫化锌', 'Phosphorescent Zinc Sulfide'), 'silver_nitrate': ('硝酸银', 'Silver Nitrate'), 'counter_wire': ('计数管钨丝', 'Tungsten Counter Wire'),
+    'zinc_sulfide': ('荧光硫化锌', 'Phosphorescent Zinc Sulfide'), 'silver_nitrate': ('硝酸银', 'Silver Nitrate'),
     'luminous_paint': ('夜光漆', 'Luminous Paint'), 'geiger_tube': ('计数管', 'Counter Tube'),
     'photographic_plate': ('照相干版', 'Photographic Plate'), 'developed_plate': ('冲洗过的干版', 'Developed Plate'),
     'scintillation_screen': ('闪烁屏', 'Scintillation Screen'), 'film_badge': ('胶片徽章', 'Film Badge'), 'radium_tube': ('镭管', 'Radium Tube'),
@@ -76,7 +76,7 @@ shapeless('photographic_plate', ['minecraft:glass_pane', 'minecraft:glass_pane',
 shapeless('film_badge', ['photographic_plate', 'lead_sheet', 'iron_nails'])
 shaped('electroscope', ['B', 'N', 'G'], {'B': 'brass_fitting', 'N': 'minecraft:gold_nugget', 'G': 'glass_flask'})
 shaped('scintillation_screen', ['L', 'Z', 'B'], {'L': 'glass_lens', 'Z': 'zinc_sulfide', 'B': 'brass_fitting'})
-shaped('geiger_tube', [' W ', 'BGB'], {'W': 'counter_wire', 'B': 'brass_fitting', 'G': 'glass_tube'}, count=2)
+shaped('geiger_tube', [' W ', 'BGB'], {'W': 'fine_wire', 'B': 'brass_fitting', 'G': 'glass_tube'}, count=2)
 shaped('geiger_counter', ['TI', 'SP'], {'T': 'geiger_tube', 'I': 'iron_plate', 'S': 'solenoid', 'P': '#minecraft:planks'})
 shaped('radiation_monitor', ['IGI', 'ITI', 'ISI'], {'I': 'iron_plate', 'G': 'minecraft:glass_pane', 'T': 'geiger_tube', 'S': 'solenoid'})
 shapeless('radium_concentrate', ['radium_barium_chloride'] * 4 + [WATER_PAIL])
@@ -196,8 +196,7 @@ T.update({
     'tooltip.trtr.scintillation_screen': ('在黑处右键，数一分钟闪几下；另一只手拿着样品就数样品', 'Use it in the dark and count the flashes a minute; with a sample in the other hand it counts the sample'),
     'tooltip.trtr.zinc_sulfide': ('射线打上去会闪光', 'It flashes where a ray strikes it'),
     'tooltip.trtr.silver_nitrate': ('见光、见射线都会变黑：做照相干版', 'Light and rays blacken it: for photographic plates'),
-    'tooltip.trtr.counter_wire': ('绷在计数管正中间', 'It is stretched down the middle of a counter tube'),
-    'tooltip.trtr.geiger_tube': ('管壁和中间的钨丝之间加上几百伏，一颗射线就放一次电', 'With a few hundred volts between the wall and the tungsten wire, one ray sets off one discharge'),
+    'tooltip.trtr.geiger_tube': ('管壁和正中间的细丝之间加上几百伏，一颗射线就放一次电', 'With a few hundred volts between the wall and the fine wire down the middle, one ray sets off one discharge'),
     'tooltip.trtr.geiger_counter': ('右键开关，蹲下右键换干电池；拿在手上报读数，低头对着地能找埋着的矿', 'Use to switch it, sneak-use to change the dry cell; it reads while you hold it, and pointed at the ground it finds buried ore'),
     'tooltip.trtr.film_badge': ('带在身上就开始记；右键冲洗，看这一片一共受了多少', 'It records from the moment you carry it; use it to develop the film and read the total'),
     'tooltip.trtr.film_badge.worn': ('戴着的人：%s', 'Worn by %s'),

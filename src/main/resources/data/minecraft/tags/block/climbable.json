@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:utility_pole",
+    "trtr:lattice_mast",
+    "trtr:tower_crossarm"
+  ]
+}

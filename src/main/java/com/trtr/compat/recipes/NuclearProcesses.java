@@ -5,7 +5,6 @@ import com.trtr.chem.Heat;
 import com.trtr.chem.LeadSilverSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
-import com.trtr.chem.SynthesisSubstances;
 import com.trtr.chem.Uranium;
 import com.trtr.process.PileRules;
 import com.trtr.radiation.RadiationModule;
@@ -28,7 +27,6 @@ final class NuclearProcesses {
         List<ProcessEntry> entries = new ArrayList<>();
         entries.add(portion("zinc_sulfide", heap(LeadSilverSubstances.SPHALERITE, 5 * RadiationModule.PHOSPHOR_MOL), "trtr:zinc_sulfide", 5));
         entries.add(portion("silver_nitrate", heap(ElectricSubstances.SILVER_NITRATE, 10 * RadiationModule.SILVER_NITRATE_MOL), "trtr:silver_nitrate", 10));
-        entries.add(portion("counter_wire", heap(SynthesisSubstances.TUNGSTEN, 4 * RadiationModule.WIRE_MOL), "trtr:counter_wire", 4));
         entries.add(portion("uranium_pellets", heap(Uranium.URANIUM_DIOXIDE, 4 * PileRules.SLUG_MOL), "trtr:uranium_pellets", 4));
         entries.add(portion("uranium_rod", Slot.of(StackRef.of("trtr:thermite_regulus", 1, Mixture.of(Heat.AMBIENT_K, Uranium.URANIUM, 4 * PileRules.SLUG_MOL))), "trtr:uranium_rod", 4));
         entries.add(portion("fuel_can", Slot.of(StackRef.of("trtr:metal_button", 1, Mixture.of(Heat.AMBIENT_K, ElectricSubstances.ALUMINUM, 10))), "trtr:fuel_can",
