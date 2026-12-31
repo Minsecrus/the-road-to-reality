@@ -99,5 +99,43 @@
       "count": 4,
       "freight": 1.5
     }
+  ],
+  "animals": [
+    {
+      "entity": "minecraft:sheep",
+      "min_level": 1,
+      "count": 2,
+      "freight": 1.2
+    },
+    {
+      "entity": "minecraft:pig",
+      "min_level": 1,
+      "count": 2,
+      "freight": 1.2
+    },
+    {
+      "entity": "minecraft:cow",
+      "min_level": 1,
+      "count": 2,
+      "freight": 1.2
+    },
+    {
+      "entity": "minecraft:chicken",
+      "min_level": 2,
+      "count": 3,
+      "freight": 1.2
+    },
+    {
+      "entity": "minecraft:donkey",
+      "min_level": 3,
+      "count": 1,
+      "freight": 1.2
+    },
+    {
+      "entity": "minecraft:mule",
+      "min_level": 4,
+      "count": 1,
+      "freight": 1.2
+    }
   ]
 }

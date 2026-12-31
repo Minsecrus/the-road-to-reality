@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:candles",
+    "minecraft:torch",
+    "minecraft:lantern",
+    "trtr:tallow_candle",
+    "trtr:oil_lamp",
+    "trtr:plant_oil",
+    "trtr:tallow"
+  ]
+}

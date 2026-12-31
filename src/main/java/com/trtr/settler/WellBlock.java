@@ -36,8 +36,10 @@ public class WellBlock extends Block {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (level instanceof ServerLevel server) {
             int depth = Facilities.wellDepth(server, pos);
-            player.displayClientMessage(depth < 0 ? Component.translatable("message.trtr.well_dry", Facilities.WELL_DEPTH)
-                    : Component.translatable("message.trtr.well_water", depth), true);
+            // The same signs as filling a bottle: foul water is plain to see and smell, mercury only glints at the bottom.
+            String look = depth < 0 ? "well_dry" : Facilities.foulWell(server, pos) ? "well_foul"
+                    : Facilities.mercuryInWell(server, pos) > 0 ? "well_mercury" : "well_water";
+            player.displayClientMessage(Component.translatable("message.trtr." + look, depth < 0 ? Facilities.WELL_DEPTH : depth), true);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
     }

@@ -46,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 牛车（docs/018 固体物流）：54 格，一头牛或马拉。车跟在牲口后面 {@link HaulageRules#SHAFT} 格，快慢看脚下的路
  * （{@link HaulageRules#cartSpeed}）。牵着牲口右键车套上；坐上车往前走就是赶车，朝看的方向去；拿拴绳右键解开。
- * 没人牵、没人赶时牲口站着不动。车停着就是一只 54 格的箱子，漏斗能装能卸。
+ * 没人牵、没人赶、也没有车夫领着时牲口站着不动。车停着就是一只 54 格的箱子，漏斗能装能卸。
  */
 public final class OxCart extends VehicleEntity implements ContainerEntity {
     public static final int SLOTS = 54;
@@ -61,6 +61,9 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
     private ResourceKey<LootTable> lootTable;
     private long lootTableSeed;
     private UUID animalId;
+    /** 走在牲口前面领路的车夫（居民），到 guideUntil 那一刻为止；不存档，他每走一步都会再说一次。 */
+    private Mob guide;
+    private int guideUntil;
 
     private int lerpSteps;
     private double lerpX;
@@ -102,6 +105,15 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
         if (mob != null) setPace(mob, 0);
         animalId = null;
         entityData.set(HITCHED, false);
+    }
+
+    /** 车夫走在前头领着：此后两秒里牲口跟着他走。拴在桩上的先解下来。 */
+    public void leadBy(Mob carter) {
+        Mob animal = animal();
+        if (animal == null) return;
+        if (animal.isLeashed() && !(animal.getLeashHolder() instanceof Player)) animal.dropLeash(true, true);
+        guide = carter;
+        guideUntil = tickCount + 40;
     }
 
     private static void setPace(Mob mob, double factor) {
@@ -216,6 +228,9 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
             } else {
                 animal.getNavigation().stop();
             }
+        } else if (!animal.isLeashed() && guide != null && guide.isAlive() && tickCount < guideUntil) {
+            if (animal.distanceTo(guide) <= HaulageRules.SHAFT) animal.getNavigation().stop();
+            else if (tickCount % 5 == 0) animal.getNavigation().moveTo(guide, 1.0);
         } else if (!animal.isLeashed()) {
             standInTheShafts(animal);
         }

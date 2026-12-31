@@ -374,6 +374,38 @@ public class SettlerEntity extends PathfinderMob {
         offWorkDays = Math.max(0, days);
     }
 
+    /**
+     * 喝了一天的井水（docs/021 水井）：foul 是这天轮到他喝脏水病倒；mercury 是水里的汞几档，按 {@link SettlerRules#DRINKS_PER_DAY}
+     * 瓶记进慢性负荷，过了线也病倒。补算许多天时 elapsed 为真，先让负荷消退一天。返回今天有没有病倒。
+     */
+    boolean drinkWell(ServerLevel server, boolean foul, int mercury, boolean elapsed) {
+        var kind = com.trtr.process.ChronicLoad.Kind.MERCURY;
+        var rule = com.trtr.civ.CivModule.chronicPoisonRule();
+        double load = otherLoads.getDouble(kind.name());
+        if (elapsed) {
+            load = Math.max(0, load - kind.decayPerSecond() * SettlerRules.SECONDS_PER_DAY);
+            var lead = com.trtr.process.ChronicLoad.Kind.LEAD;
+            leadLoad = Math.max(0, leadLoad - lead.decayPerSecond() * SettlerRules.SECONDS_PER_DAY);
+        }
+        boolean ill = foul;
+        if (mercury > 0 && (rule == null || server.getGameRules().getBoolean(rule))) {
+            load = com.trtr.process.ChronicLoad.add(kind, load,
+                    mercury * com.trtr.process.ChronicLoad.MERCURY_PER_TAINT * SettlerRules.DRINKS_PER_DAY);
+            ill |= com.trtr.process.ChronicLoad.symptomatic(kind, load);
+        }
+        otherLoads.putDouble(kind.name(), load);
+        poisonedToday |= ill;
+        return ill;
+    }
+
+    /** 主人不在的日子里没人走：断粮、不满都停在离开的前一天，等他回来过一个黎明再说。返回本来是不是该走了。 */
+    boolean holdOut() {
+        boolean leaving = SettlerRules.leaves(hungryDays, unhappyDays);
+        hungryDays = Math.min(hungryDays, SettlerRules.STARVE_DAYS - 1);
+        unhappyDays = Math.min(unhappyDays, SettlerRules.UNHAPPY_DAYS - 1);
+        return leaving;
+    }
+
     /** 一天结束：记下吃没吃上、满意度，熟练度加一天。返回是否该离开了。 */
     boolean endDay(int civLevel, SettlerRules.Needs needs, int moralePenalty, boolean paid) {
         return endDay(civLevel, needs, moralePenalty, paid, false);
@@ -629,8 +661,12 @@ public class SettlerEntity extends PathfinderMob {
             updateRoadSpeed(road);
         }
         if (tickCount % 100 != 0 || !(level() instanceof ServerLevel server)) return;
+        if (isTrader()) Livestock.tend(server, this);
         if (isTrader() && Settlements.day(server) > departDay) {
+            Livestock.depart(server, this);
             discard();
+        } else if (Village.stayHome(this)) {
+            return; // a villager of the neighbouring settlement
         } else if (!hasRestriction()) {
             // The home range is not saved with the entity: put it back after a reload.
             Settlement settlement = settlement();
@@ -873,6 +909,8 @@ public class SettlerEntity extends PathfinderMob {
         private int cooldown;
         private int wait;
         private int walking;
+        /** 这一趟走到过离目标多近：又近了一格就不算走不动。 */
+        private double closest;
 
         WorkGoal(SettlerEntity settler) {
             this.settler = settler;
@@ -901,6 +939,7 @@ public class SettlerEntity extends PathfinderMob {
             wait = SettlerRules.actionTicks(task.playerTicks(), settler.satisfaction, settler.workDays, settler.civLevel,
                     settler.paid);
             walking = 0;
+            closest = Double.MAX_VALUE;
             walk();
         }
 
@@ -927,9 +966,16 @@ public class SettlerEntity extends PathfinderMob {
             BlockPos target = task.target();
             settler.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
             if (!arrived()) {
+                double left = Math.sqrt(settler.distanceToSqr(target.getX() + 0.5, target.getY(), target.getZ() + 0.5));
+                if (left < closest - 1) {
+                    closest = left;
+                    walking = 0;
+                }
                 if (++walking > GIVE_UP_TICKS) {
                     task = null;
                     cooldown = 60;
+                } else if (settler.profession() instanceof CarterJob carter && carter.leading(settler)) {
+                    return; // the ox is behind: he waits for it
                 } else if (settler.getNavigation().isDone()) {
                     walk();
                 }

@@ -29,7 +29,8 @@ import org.jetbrains.annotations.Nullable;
  * 交易界面背后的菜单（docs/021 四"集市：价格显示、交易界面"；行商）。对手是一位行商，或者一个集市摊位背后的公共仓库。
  *
  * <ul>
- * <li>上面一排是对方的货（最多 {@value #OFFERS} 种，格子里的数量是存量）：点一下买一件，钱从账上扣。</li>
+ * <li>上面是对方的货（一页 {@value #OFFERS} 种，格子里的数量是存量）：点一下买一件，钱从账上扣。行商牵来的牲口也在里面，
+ * 买下就牵到手里（{@link Livestock}）。</li>
  * <li>把东西放进"卖出"格，按"卖出"：行商按本地价收下；集市上是放进公共仓库（放不下就不收），按本地价记账。</li>
  * <li>"找零"：把账上的余额换成小钱（盐、布、铜环，标签 {@code trtr:settler/small_change}）拿走，从值钱的找起，
  * 对方手头有多少找多少，找不开的零头留在账上（{@link TradeRules#change}）。</li>
@@ -39,13 +40,20 @@ import org.jetbrains.annotations.Nullable;
  */
 public class TradeMenu extends AbstractContainerMenu {
     public static final int OFFERS = 12;
-    /** 按钮号：0～11 买第几种货，{@value #SELL} 卖出，{@value #CHANGE} 找零。 */
+    /** 按钮号：0～11 买这一页的第几种货，{@value #SELL} 卖出，{@value #CHANGE} 找零。 */
     public static final int SELL = 100;
     public static final int CHANGE = 101;
-    private static final int DATA = 2 * OFFERS + 5;
+    /** 货不止 {@value #OFFERS} 种时翻页。 */
+    public static final int PREVIOUS = 102;
+    public static final int NEXT = 103;
+    /** 集市最多摆这么多种。 */
+    private static final int STALL_KINDS = 4 * OFFERS;
+    private static final int DATA = 2 * OFFERS + 7;
     private static final int BALANCE = 2 * OFFERS;
     private static final int SELL_VALUE = 2 * OFFERS + 2;
     private static final int OPEN = 2 * OFFERS + 4;
+    private static final int PAGE = 2 * OFFERS + 5;
+    private static final int PAGES = 2 * OFFERS + 6;
     private static final double REACH = 8.0;
 
     private final Container offers = new SimpleContainer(OFFERS);
@@ -157,6 +165,15 @@ public class TradeMenu extends AbstractContainerMenu {
         return data.get(OPEN) == 1;
     }
 
+    /** 第几页（从 0 起）、一共几页。 */
+    public int page() {
+        return data.get(PAGE);
+    }
+
+    public int pages() {
+        return Math.max(1, data.get(PAGES));
+    }
+
     public ItemStack offer(int index) {
         return offers.getItem(index);
     }
@@ -182,21 +199,8 @@ public class TradeMenu extends AbstractContainerMenu {
         if (settlement == null || player.level().isClientSide()) return;
         ServerLevel level = level();
         stallGoods.clear();
-        for (int index = 0; index < OFFERS; index++) {
-            ItemStack shown = ItemStack.EMPTY;
-            double price = 0;
-            if (trader != null) {
-                if (index < trader.offers().size() && !trader.offers().get(index).stack().isEmpty()) {
-                    SettlerEntity.Offer offer = trader.offers().get(index);
-                    shown = offer.stack().copy();
-                    price = Trading.price(level, settlement, offer);
-                }
-            }
-            offers.setItem(index, shown);
-            put(2 * index, price);
-        }
         if (trader == null) {
-            // The stall: the first twelve kinds of thing in the communal store that have a price.
+            // The stall: the kinds of thing in the communal store that have a price.
             Map<Item, ItemStack> kinds = new LinkedHashMap<>();
             for (var handler : Store.handlers(level, settlement)) {
                 for (int slot = 0; slot < handler.getSlots(); slot++) {
@@ -205,18 +209,33 @@ public class TradeMenu extends AbstractContainerMenu {
                     ItemStack seen = kinds.get(stack.getItem());
                     if (seen != null) {
                         seen.setCount(Math.min(seen.getMaxStackSize(), seen.getCount() + stack.getCount()));
-                    } else if (kinds.size() < OFFERS && Double.isFinite(Prices.local(level, settlement, stack))) {
+                    } else if (kinds.size() < STALL_KINDS && Double.isFinite(Prices.local(level, settlement, stack))) {
                         kinds.put(stack.getItem(), stack.copy());
                     }
                 }
             }
-            int index = 0;
-            for (ItemStack kind : kinds.values()) {
-                stallGoods.add(kind);
-                offers.setItem(index, kind.copy());
-                put(2 * index, Prices.local(level, settlement, kind));
-                index++;
+            stallGoods.addAll(kinds.values());
+        }
+        int pages = Math.max(1, ((trader != null ? trader.offers().size() : stallGoods.size()) + OFFERS - 1) / OFFERS);
+        int page = Math.min(data.get(PAGE), pages - 1);
+        data.set(PAGE, page);
+        data.set(PAGES, pages);
+        for (int slot = 0; slot < OFFERS; slot++) {
+            int index = page * OFFERS + slot;
+            ItemStack shown = ItemStack.EMPTY;
+            double price = 0;
+            if (trader != null) {
+                if (index < trader.offers().size() && !trader.offers().get(index).stack().isEmpty()) {
+                    SettlerEntity.Offer offer = trader.offers().get(index);
+                    shown = offer.stack().copy();
+                    price = Trading.price(level, settlement, offer);
+                }
+            } else if (index < stallGoods.size()) {
+                shown = stallGoods.get(index).copy();
+                price = Prices.local(level, settlement, shown);
             }
+            offers.setItem(slot, shown);
+            put(2 * slot, price);
         }
         put(BALANCE, settlement.balance(player.getUUID()));
         put(SELL_VALUE, valueOf(selling.getItem(0)));
@@ -241,10 +260,18 @@ public class TradeMenu extends AbstractContainerMenu {
     @Override
     public boolean clickMenuButton(Player who, int button) {
         if (who.level().isClientSide() || settlement == null || !stillValid(who) || !permitted()) return false;
-        boolean done = button == SELL ? sell() : button == CHANGE ? change() : button >= 0 && button < OFFERS && buy(button);
+        boolean done = button == SELL ? sell() : button == CHANGE ? change() : button == PREVIOUS || button == NEXT ? turn(button)
+                : button >= 0 && button < OFFERS && buy(page() * OFFERS + button);
         refresh();
         broadcastChanges();
         return done;
+    }
+
+    private boolean turn(int button) {
+        int page = page() + (button == NEXT ? 1 : -1);
+        if (page < 0 || page >= pages()) return false;
+        data.set(PAGE, page);
+        return true;
     }
 
     private boolean buy(int index) {
@@ -253,6 +280,7 @@ public class TradeMenu extends AbstractContainerMenu {
         if (trader != null) {
             if (index >= trader.offers().size()) return false;
             SettlerEntity.Offer offer = trader.offers().get(index);
+            if (Livestock.typeOf(offer.stack()) != null) return Trading.buyAnimal(level, settlement, trader, offer, player) != null;
             double price = Trading.price(level, settlement, offer);
             if (offer.stack().isEmpty() || !TradeRules.canAfford(balance, price)) return false;
             settlement.addBalance(player.getUUID(), -price);

@@ -42,6 +42,17 @@ public final class SettlerRules {
     /** 没有医馆每晚养好 1 天，有医馆 2 天。 */
     public static final int INFIRMARY_RECOVERY = 2;
 
+    /** 聚落没加载的日子，回来时最多补这么多天：再久的话人早就自己另想办法了，也免得一次算上几百天。 */
+    public static final int MAX_CATCH_UP_DAYS = 30;
+    /** 喝脏井水：每天六个人里病倒一个；一场病三天，长此以往约有一半人躺着。 */
+    public static final int FOUL_WATER_SHARE = 6;
+    /** 一个人一天喝的井水，按瓶算（汞的剂量每瓶每档 {@link ChronicLoad#MERCURY_PER_TAINT}）。 */
+    public static final int DRINKS_PER_DAY = 5;
+    /** 同一口坏井隔几天再提醒一次。 */
+    public static final int WATER_WARNING_DAYS = 3;
+    /** 游戏里的一天是多少秒：补算时慢性负荷按它消退。 */
+    public static final int SECONDS_PER_DAY = 1200;
+
     static final int BASE_SATISFACTION = 60;
 
     /**
@@ -90,6 +101,8 @@ public final class SettlerRules {
     public static final int SAFE_BONUS = 5;
     /** 集市上买得到东西（人口 ≥ 30）。 */
     public static final int MARKET_BONUS = 5;
+    /** 集市上货色齐全（{@link HouseholdRules#GOOD_CHOICE} 类以上）再加这么多。 */
+    public static final int CHOICE_BONUS = 5;
     /** 聚落成长（docs/021 聚落成长表）的人口门槛。 */
     public static final int SELF_HELP_POPULATION = 5;
     public static final int STEWARD_POPULATION = 20;
@@ -113,13 +126,14 @@ public final class SettlerRules {
      * @param water 居住区有出水的井
      * @param safe 夜间居住区有照明、有围墙
      * @param market 集市上买得到东西
+     * @param choice 而且货色齐全
      */
     public record Needs(boolean fed, boolean housed, boolean salt, int foodKinds, boolean clothing, boolean pottery,
-            boolean polluted, boolean attacked, boolean door, boolean water, boolean safe, boolean market) {}
+            boolean polluted, boolean attacked, boolean door, boolean water, boolean safe, boolean market, boolean choice) {}
 
     /**
      * 满意度 0～100。基准 60；断粮 −20（表里只写了"断粮 3 日离开"，这里另加当日的不满）；
-     * 没有住所 −30（有床有顶没有门 −10）；等级 ≥ 2 没有水井 −10、夜间有照明和围墙 +5；集市买得到东西 +5；等级 ≥ 2 缺盐 −10；食物 ≥ 3 种 +10；等级 ≥ 2 有衣物、陶器各 +5；污染 −20；被袭击 −15。
+     * 没有住所 −30（有床有顶没有门 −10）；等级 ≥ 2 没有水井 −10、夜间有照明和围墙 +5；集市买得到东西 +5，货色齐全再 +5；等级 ≥ 2 缺盐 −10；食物 ≥ 3 种 +10；等级 ≥ 2 有衣物、陶器各 +5；污染 −20；被袭击 −15。
      */
     public static int satisfaction(int civLevel, Needs needs, int moralePenalty) {
         int value = BASE_SATISFACTION;
@@ -128,7 +142,7 @@ public final class SettlerRules {
         else if (!needs.door()) value -= DOORLESS_PENALTY;
         if (civLevel >= WELL_MIN_LEVEL && !needs.water()) value -= NO_WELL_PENALTY;
         if (civLevel >= COMFORT_MIN_LEVEL && needs.safe()) value += SAFE_BONUS;
-        if (needs.market()) value += MARKET_BONUS;
+        if (needs.market()) value += needs.choice() ? MARKET_BONUS + CHOICE_BONUS : MARKET_BONUS;
         if (civLevel >= SALT_MIN_LEVEL && !needs.salt()) value -= 10;
         if (needs.foodKinds() >= 3) value += 10;
         if (civLevel >= COMFORT_MIN_LEVEL && needs.clothing()) value += 5;

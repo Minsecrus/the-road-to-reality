@@ -809,7 +809,15 @@ public class SettlerGameTests {
 
         civ(helper, 1);
         SettlerEntity early = Settlements.spawnTrader(level, settlement, spot);
-        helper.assertTrue(early.isTrader() && early.offers().size() == 5, "Level 1: salt and four kinds of seed: " + early.offers().size());
+        List<SettlerEntity.Offer> animals = early.offers().stream().filter(offer -> com.trtr.settler.Livestock.typeOf(offer.stack()) != null).toList();
+        helper.assertTrue(early.isTrader() && early.offers().size() == 5 + animals.size() && animals.size() == com.trtr.settler.Livestock.KINDS,
+                "Level 1: salt, four kinds of seed, two kinds of animal: " + early.offers().size());
+        settlement.addCredit(1000);
+        var beast = Trading.buyAnimal(level, settlement, early, animals.get(0), owner);
+        helper.assertTrue(beast != null && beast.isAlive() && settlement.credit() < 1000 && animals.get(0).stack().getCount() == 1,
+                "One of the pair he leads changes hands");
+        beast.discard();
+        settlement.addCredit(-settlement.credit());
         helper.assertTrue(early.offers().stream().anyMatch(offer -> offer.stack().is(LifeModule.SALT.get())), "Salt from level 1");
         helper.assertTrue(early.offers().stream().noneMatch(offer -> offer.stack().is(BronzeModule.TIN_CONCENTRATE.get())),
                 "No tin before the copper age");

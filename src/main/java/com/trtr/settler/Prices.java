@@ -212,23 +212,30 @@ public final class Prices {
             @Override
             protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager resources, ProfilerFiller profiler) {
                 List<TradeRules.Good> goods = new ArrayList<>();
+                List<TradeRules.Good> animals = new ArrayList<>();
                 for (Map.Entry<ResourceLocation, JsonElement> file : files.entrySet()) {
                     try {
                         JsonObject root = GsonHelper.convertToJsonObject(file.getValue(), "trader goods");
-                        for (JsonElement element : GsonHelper.getAsJsonArray(root, "goods")) {
-                            JsonObject good = GsonHelper.convertToJsonObject(element, "good");
-                            goods.add(new TradeRules.Good(GsonHelper.getAsString(good, "item"),
-                                    GsonHelper.getAsInt(good, "min_level", 0), GsonHelper.getAsInt(good, "count", 1),
-                                    GsonHelper.getAsDouble(good, "freight", TradeRules.DEFAULT_FREIGHT),
-                                    amounts(GsonHelper.getAsJsonObject(good, "contents", new JsonObject()))));
+                        for (JsonElement element : GsonHelper.getAsJsonArray(root, "goods", new com.google.gson.JsonArray())) {
+                            goods.add(good(GsonHelper.convertToJsonObject(element, "good"), "item"));
+                        }
+                        // 牲畜：{"entity", "min_level", "count", "freight"}，值多少写在价值表的 entity:<id> 里
+                        for (JsonElement element : GsonHelper.getAsJsonArray(root, "animals", new com.google.gson.JsonArray())) {
+                            animals.add(good(GsonHelper.convertToJsonObject(element, "animal"), "entity"));
                         }
                     } catch (RuntimeException error) {
                         LogUtils.getLogger().error("TRTR: bad trader goods file {}", file.getKey(), error);
                     }
                 }
-                TraderGoods.setData(goods);
+                TraderGoods.setData(goods, animals);
             }
         });
+    }
+
+    private static TradeRules.Good good(JsonObject good, String key) {
+        return new TradeRules.Good(GsonHelper.getAsString(good, key), GsonHelper.getAsInt(good, "min_level", 0),
+                GsonHelper.getAsInt(good, "count", 1), GsonHelper.getAsDouble(good, "freight", TradeRules.DEFAULT_FREIGHT),
+                amounts(GsonHelper.getAsJsonObject(good, "contents", new JsonObject())));
     }
 
     private static Map<String, Double> amounts(JsonObject object) {

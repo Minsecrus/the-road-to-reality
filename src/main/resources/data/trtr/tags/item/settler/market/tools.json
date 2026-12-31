@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:flint_knife",
+    "trtr:flint_axe",
+    "trtr:flint_hoe",
+    "trtr:copper_knife",
+    "trtr:copper_axe",
+    "trtr:copper_hoe",
+    "trtr:iron_knife",
+    "trtr:iron_axe",
+    "trtr:iron_hoe",
+    "trtr:flint_sickle",
+    "trtr:iron_sickle",
+    "trtr:bone_needle",
+    "trtr:cast_iron_pot",
+    "trtr:copper_pot",
+    "trtr:tinned_copper_pot"
+  ]
+}

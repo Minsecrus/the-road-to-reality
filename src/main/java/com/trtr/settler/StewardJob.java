@@ -82,7 +82,7 @@ public final class StewardJob extends Profession {
         for (SettlerEntity trader : level.getEntitiesOfClass(SettlerEntity.class, area, SettlerEntity::isTrader)) {
             for (int index = 0; index < trader.offers().size(); index++) {
                 SettlerEntity.Offer offer = trader.offers().get(index);
-                if (offer.stack().isEmpty()) continue;
+                if (offer.stack().isEmpty() || Livestock.typeOf(offer.stack()) != null) continue; // animals are the owner's to choose
                 int short_ = RESTOCK_LEVEL - Store.count(level, settlement, offer.stack().getItem());
                 if (short_ <= 0 || !com.trtr.process.TradeRules.canAfford(settlement.credit(), Trading.price(level, settlement, offer))) {
                     continue;

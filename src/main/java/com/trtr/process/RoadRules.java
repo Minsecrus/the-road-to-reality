@@ -51,6 +51,23 @@ public final class RoadRules {
         return (int) Math.ceil(distance * TICKS_PER_BLOCK / WATER_SPEED);
     }
 
+    /** 驳船空着、满着拖行的速度，格/刻（和 barge.BargeEntity 拖着走的速度一样）。 */
+    public static final double BARGE_EMPTY = 0.30;
+    public static final double BARGE_LADEN = 0.22;
+
+    /** 驳船走一趟的刻数；load 是装了几成，0～1。比空身坐小船慢，可是一趟装 108 格。 */
+    public static int bargeTicks(double distance, double load) {
+        double part = Math.max(0, Math.min(1, load));
+        return (int) Math.ceil(distance / (BARGE_EMPTY + (BARGE_LADEN - BARGE_EMPTY) * part));
+    }
+
+    /** 牛车走长路的刻数：野地里 {@link HaulageRules#OX_SPEED}，石板路全程快到 2.2 倍，中间按道路质量。 */
+    public static int cartTicks(double distance, double roadQuality) {
+        double quality = Math.max(0, Math.min(1, roadQuality));
+        double factor = 1 + (HaulageRules.roadFactor(Surface.PAVED) - 1) * quality;
+        return (int) Math.ceil(20 * distance / (HaulageRules.OX_SPEED * factor));
+    }
+
     /**
      * 行商的运费系数：没有路时是 base（≥ 1），道路质量每提高一分省一分，石板路省到头；有码头再打折；
      * 有铁路直接是 {@link #RAIL_FREIGHT}。永不低于 1。

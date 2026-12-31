@@ -26,7 +26,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * <li>照明：床位处的方块光照 ≥ {@value #LIT_LEVEL}（灯、火把照得到）。过半床位有照明算"居住区有照明"。</li>
  * <li>围墙：范围内的栅栏、墙、料石等（方块标签 {@code minecraft:fences}、{@code minecraft:walls}、
  * {@code trtr:settler/walls}）每张床不少于 {@value #WALL_PER_BED} 块。</li>
- * <li>水井：井口正下方 {@value #WELL_DEPTH} 格内一路无阻见到水。</li>
+ * <li>水井：井口正下方 {@value #WELL_DEPTH} 格内一路无阻见到水。水脏不脏、有没有汞看那里的水体（{@link #bad}）：
+ * 有别的清水井时没人去喝臭的那口；汞看不出来，照喝。</li>
  * <li>医馆、学堂：带顶的屋里挂着医馆牌、学堂牌。</li>
  * <li>码头：系船柱，水平 {@value #DOCK_REACH} 格内有水。</li>
  * <li>道路：从篝火往四个方向各看一条线，路面（三个等级的标签）的平均质量，取最好的一条。</li>
@@ -48,10 +49,14 @@ public final class Facilities {
      * @param homes 其中有门的（算住所）
      * @param litBeds 其中有照明的
      * @param enclosedBeds 其中被围合住的（从床位出发走不出聚落边界）
+     * @param badWell 大家在喝、水却不好的那口井；没有是 null
+     * @param foulWater 那口井的水又脏又臭
+     * @param mercury 那口井的水里有几档汞，0～3
      */
     public record Survey(int beds, int homes, int litBeds, int enclosedBeds, boolean well, boolean infirmary, boolean school,
-            boolean dock, boolean stall, double roadQuality) {
-        public static final Survey NONE = new Survey(0, 0, 0, 0, false, false, false, false, false, 0);
+            boolean dock, boolean stall, double roadQuality, @org.jetbrains.annotations.Nullable BlockPos badWell,
+            boolean foulWater, int mercury) {
+        public static final Survey NONE = new Survey(0, 0, 0, 0, false, false, false, false, false, 0, null, false, 0);
 
         /** 夜间居住区有照明，且过半床位真的被墙围住（docs/021：不是数围墙方块，是围合）。 */
         public boolean safe() {
@@ -111,6 +116,27 @@ public final class Facilities {
             if (!state.isAir()) return -1;
         }
         return -1;
+    }
+
+    /** 这口井打上来的水脏不脏（和玩家灌到脏水同一条线，life.Provisions.foul）。 */
+    public static boolean foulWell(ServerLevel level, BlockPos well) {
+        int depth = wellDepth(level, well);
+        return depth > 0 && com.trtr.life.Provisions.foul(level, well.below(depth));
+    }
+
+    /** 这口井的水里有几档汞（0～3）。 */
+    public static int mercuryInWell(ServerLevel level, BlockPos well) {
+        int depth = wellDepth(level, well);
+        return depth <= 0 ? 0 : com.trtr.process.PollutionRules.mercuryLevel(com.trtr.environment.Pollution.at(level, well.below(depth)));
+    }
+
+    /** 大家在喝的井里水不好的一口：有清亮的井就不喝臭的；剩下的挑汞最多的。都好返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    private static BlockPos bad(ServerLevel level, List<BlockPos> wells) {
+        List<BlockPos> clear = wells.stream().filter(well -> !foulWell(level, well)).toList();
+        if (clear.isEmpty()) return wells.isEmpty() ? null : wells.getFirst();
+        BlockPos worst = java.util.Collections.max(clear, java.util.Comparator.comparingInt(well -> mercuryInWell(level, well)));
+        return mercuryInWell(level, worst) > 0 ? worst : null;
     }
 
     private static boolean postAtWater(ServerLevel level, BlockPos post) {
@@ -203,7 +229,8 @@ public final class Facilities {
         int height = Math.min(radius, HEIGHT);
         List<BlockPos> beds = new ArrayList<>();
         List<BlockPos> doors = new ArrayList<>();
-        boolean well = false, infirmary = false, school = false, dock = false, stall = false;
+        List<BlockPos> wells = new ArrayList<>();
+        boolean infirmary = false, school = false, dock = false, stall = false;
         for (BlockPos pos : BlockPos.betweenClosed(center.offset(-radius, -height, -radius), center.offset(radius, height, radius))) {
             if (!level.isLoaded(pos)) continue;
             BlockState state = level.getBlockState(pos);
@@ -213,7 +240,7 @@ public final class Facilities {
             } else if (state.getBlock() instanceof DoorBlock) {
                 if (state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER) doors.add(pos.immutable());
             } else if (state.is(SettlerModule.WELL.get())) {
-                well |= wellDepth(level, pos) > 0;
+                if (wellDepth(level, pos) > 0) wells.add(pos.immutable());
             } else if (state.is(SettlerModule.INFIRMARY_SIGN.get())) {
                 infirmary |= roofed(level, pos);
             } else if (state.is(SettlerModule.SCHOOL_SIGN.get())) {
@@ -238,7 +265,9 @@ public final class Facilities {
             if (level.getBrightness(LightLayer.BLOCK, bed.above()) >= LIT_LEVEL) lit++;
             if (enclosed(level, bed, center, radius)) enclosedBeds++;
         }
-        Survey survey = new Survey(beds.size(), homes, lit, enclosedBeds, well, infirmary, school, dock, stall, roadQuality(level, settlement));
+        BlockPos bad = bad(level, wells);
+        Survey survey = new Survey(beds.size(), homes, lit, enclosedBeds, !wells.isEmpty(), infirmary, school, dock, stall,
+                roadQuality(level, settlement), bad, bad != null && foulWell(level, bad), bad == null ? 0 : mercuryInWell(level, bad));
         settlement.cacheSurvey(survey, level.getGameTime());
         return survey;
     }

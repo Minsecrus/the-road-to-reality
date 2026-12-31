@@ -14,14 +14,22 @@ import com.trtr.process.TradeRules.Good;
 public final class TraderGoods {
     private static final List<Good> REGISTERED = new CopyOnWriteArrayList<>();
     private static volatile List<Good> fromData = List.of();
+    private static volatile List<Good> animals = List.of();
 
     /** 扩展点：登记一种行商货物（原料）。运费系数 ≥ 1，默认用 {@link TradeRules#DEFAULT_FREIGHT}。 */
     public static void register(String item, int minLevel, int count, double freight) {
         REGISTERED.add(new Good(item, minLevel, count, freight));
     }
 
-    static void setData(List<Good> goods) {
+    /** animals 里的 item 是实体 id。 */
+    static void setData(List<Good> goods, List<Good> livestock) {
         fromData = List.copyOf(goods);
+        animals = List.copyOf(livestock);
+    }
+
+    /** 这个文明等级下行商可能牵来的牲畜（{@link Livestock}）；item 是实体 id。 */
+    static List<Good> animals(int civLevel) {
+        return TradeRules.stock(animals, civLevel);
     }
 
     public static List<Good> all() {

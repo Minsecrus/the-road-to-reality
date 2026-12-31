@@ -36,7 +36,9 @@ public final class Trading {
 
     /** 行商这种货的单价（含运费）。 */
     public static double price(ServerLevel level, Settlement settlement, SettlerEntity.Offer offer) {
-        return TradeRules.sellPrice(Prices.base(offer.stack(), Settlements.civLevel(level, settlement)), freight(level, settlement, offer));
+        int civ = Settlements.civLevel(level, settlement);
+        var animal = Livestock.typeOf(offer.stack());
+        return TradeRules.sellPrice(animal != null ? Livestock.value(animal, civ) : Prices.base(offer.stack(), civ), freight(level, settlement, offer));
     }
 
     /** 这种货到这个聚落的运费系数：货物表里的系数是没有路时的，道路和码头把它降下来（docs/021"修路、建码头降低运费"）。 */
@@ -45,12 +47,23 @@ public final class Trading {
         return com.trtr.process.RoadRules.freight(offer.freight(), survey.roadQuality(), survey.dock());
     }
 
-    /** 买一件第 index 种货。余额不够、卖完了返回空。 */
+    /** 买一头牲口，钱从这个玩家用的账上扣。钱不够、没有了返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public static net.minecraft.world.entity.Mob buyAnimal(ServerLevel level, Settlement settlement, SettlerEntity trader,
+            SettlerEntity.Offer offer, Player buyer) {
+        double price = price(level, settlement, offer);
+        if (offer.stack().isEmpty() || !TradeRules.canAfford(settlement.balance(buyer.getUUID()), price)) return null;
+        var animal = Livestock.hand(level, trader, offer, buyer);
+        if (animal != null) settlement.addBalance(buyer.getUUID(), -price);
+        return animal;
+    }
+
+    /** 买一件第 index 种货（牲口不归这里，见 {@link #buyAnimal}）。余额不够、卖完了返回空。 */
     public static ItemStack buy(ServerLevel level, Settlement settlement, SettlerEntity trader, int index) {
         if (index < 0 || index >= trader.offers().size()) return ItemStack.EMPTY;
         SettlerEntity.Offer offer = trader.offers().get(index);
         double price = price(level, settlement, offer);
-        if (offer.stack().isEmpty() || !TradeRules.canAfford(settlement.credit(), price)) {
+        if (offer.stack().isEmpty() || Livestock.typeOf(offer.stack()) != null || !TradeRules.canAfford(settlement.credit(), price)) {
             return ItemStack.EMPTY;
         }
         settlement.addCredit(-price);
@@ -58,18 +71,17 @@ public final class Trading {
     }
 
     /**
-     * 一趟商队在邻近聚落做的买卖（docs/021 邻近聚落）：工人身上的货按基准价值卖掉（没人知道值多少的原样带回），
+     * 一趟商队在邻近聚落做的买卖（docs/021 邻近聚落）：inventory（工人身上、牛车或驳船）里的货按基准价值卖掉（没人知道值多少的原样带回），
      * 没卖过的配料单按技术卖（{@link Neighbours#SHEET_VALUE}，并让对方产量上升、价格下降），
-     * 所得尽量换成对方的专长货带回，换不完的零头记在聚落账上。
+     * 所得尽量换成对方的出产带回，几样东西轮着各买一件，换不完的零头记在聚落账上。
      *
-     * @return 带回了多少件专长货
+     * @return 带回了多少件
      */
-    public static int caravan(ServerLevel level, Settlement settlement, SettlerEntity worker) {
+    public static int caravan(ServerLevel level, Settlement settlement, net.minecraft.world.Container inventory) {
         Settlement.Neighbour neighbour = settlement.neighbour();
         if (neighbour == null) return 0;
         int civ = Settlements.civLevel(level, settlement);
         double proceeds = 0;
-        var inventory = worker.inventory();
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (stack.isEmpty()) continue;
@@ -88,18 +100,23 @@ public final class Trading {
             proceeds += unit * stack.getCount();
             inventory.setItem(slot, ItemStack.EMPTY);
         }
-        double price = Neighbours.price(level, settlement);
+        var hold = new net.neoforged.neoforge.items.wrapper.InvWrapper(inventory);
+        java.util.Map<String, Integer> stock = new java.util.LinkedHashMap<>();
+        for (String good : neighbour.goods()) stock.put(good, Neighbours.stock(neighbour, good));
         int bought = 0;
-        if (Double.isFinite(price) && price > 0) {
-            ItemStack good = Neighbours.goodOf(neighbour);
-            int wanted = (int) Math.min(Neighbours.stock(neighbour.technology()), Math.floor(proceeds / price + 1e-9));
-            for (; bought < wanted; bought++) {
-                if (!inventory.canAddItem(good)) break;
-                inventory.addItem(good.copy());
+        for (boolean any = true; any;) {
+            any = false;
+            for (var good : stock.entrySet()) {
+                double price = Neighbours.price(level, settlement, good.getKey());
+                if (good.getValue() <= 0 || !(price > 0) || !TradeRules.canAfford(proceeds, price)) continue;
+                if (!net.neoforged.neoforge.items.ItemHandlerHelper.insertItemStacked(hold, Neighbours.stackOf(good.getKey()), false).isEmpty()) continue;
+                good.setValue(good.getValue() - 1);
+                proceeds -= price;
+                bought++;
+                any = true;
             }
-            proceeds -= bought * price;
         }
-        settlement.addCredit(proceeds);
+        settlement.addCredit(Math.max(0, proceeds));
         return bought;
     }
 
@@ -133,7 +150,9 @@ public final class Trading {
         double price = price(level, settlement, offer);
         Component name = offer.stack().getHoverName();
         ItemStack bought = buy(level, settlement, trader, index);
-        if (bought.isEmpty()) {
+        if (Livestock.typeOf(offer.stack()) != null && buyAnimal(level, settlement, trader, offer, player) != null) {
+            say(player, Component.translatable("message.trtr.trader_sold", name, number(price), number(settlement.credit())));
+        } else if (bought.isEmpty()) {
             say(player, offer.stack().isEmpty() ? Component.translatable("message.trtr.trader_sold_out")
                     : Component.translatable("message.trtr.trader_too_dear", number(settlement.credit()), number(price)));
         } else {

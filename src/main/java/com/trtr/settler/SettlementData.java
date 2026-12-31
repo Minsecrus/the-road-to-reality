@@ -21,7 +21,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 聚落的存档，每个维度一份（数据存储 {@code trtr_settlements}）。
- * 同一份里还记着每个玩家亲手做成过哪些工序（"带徒弟"的依据，见 {@link Mastery}）。
+ * 同一份里还记着每个玩家亲手做成过哪些工序（"带徒弟"的依据，见 {@link Mastery}），
+ * 以及正在录的配料单和正在照单重放的设备（{@link ChargeSheets}）：存盘重开接着来。
  */
 public final class SettlementData extends SavedData {
     public static final String NAME = "trtr_settlements";
@@ -29,6 +30,9 @@ public final class SettlementData extends SavedData {
 
     private final List<Settlement> settlements = new ArrayList<>();
     private final Map<UUID, Set<String>> mastered = new HashMap<>();
+    /** 设备 → 正在录它的那张配料单；设备 → 正在照单干它的工人。由 {@link ChargeSheets} 读写。 */
+    final Map<BlockPos, ChargeSheets.Recording> recordings = new HashMap<>();
+    final Map<BlockPos, ChargeSheets.Replay> replays = new HashMap<>();
     private int nextId = 1;
 
     public static SettlementData get(ServerLevel level) {
@@ -126,6 +130,7 @@ public final class SettlementData extends SavedData {
                 // Not a UUID: written by something else, skip.
             }
         }
+        ChargeSheets.load(tag, data);
         return data;
     }
 
@@ -141,6 +146,7 @@ public final class SettlementData extends SavedData {
             players.put(player.toString(), entries);
         });
         tag.put("mastered", players);
+        ChargeSheets.save(tag, this);
         return tag;
     }
 }

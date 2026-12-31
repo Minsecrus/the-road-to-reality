@@ -87,8 +87,19 @@ public class MarketStallBlock extends FacingBlock {
                     : Component.translatable("message.trtr.market_summary", settlement.population(),
                             Settlements.beds(server, settlement.center(), settlement.radius()).size(),
                             Trading.number(Store.rationDays(server, settlement)), Trading.number(settlement.credit())), true);
+            if (settlement != null && settlement.population() >= com.trtr.process.SettlerRules.MARKET_POPULATION) wanted(server, settlement, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());
+    }
+
+    /** 居民想买、集市上没有的几类东西，写在聊天栏里。 */
+    private static void wanted(ServerLevel level, Settlement settlement, Player player) {
+        net.minecraft.network.chat.MutableComponent list = Component.empty();
+        for (var want : Growth.missing(level, settlement)) {
+            if (!list.getSiblings().isEmpty()) list.append(Component.translatable("message.trtr.list_comma"));
+            list.append(Component.translatable("want.trtr." + want.key()));
+        }
+        if (!list.getSiblings().isEmpty()) player.sendSystemMessage(Component.translatable("message.trtr.market_wants", list));
     }
 
     /** 自己挂着单就先撤最近的一张、货拿回来；没有就买下最早一张别人挂的单。都没有返回 false（落到聚落概况）。 */

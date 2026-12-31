@@ -1,0 +1,27 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:honey_bottle",
+    "minecraft:cake",
+    "minecraft:pumpkin_pie",
+    "minecraft:cookie",
+    "minecraft:apple",
+    "minecraft:melon_slice",
+    "minecraft:sweet_berries",
+    "minecraft:cooked_cod",
+    "minecraft:cooked_salmon",
+    "minecraft:cooked_chicken",
+    "minecraft:cooked_mutton",
+    "minecraft:cooked_porkchop",
+    "minecraft:cooked_beef",
+    "trtr:cheese",
+    "trtr:butter",
+    "trtr:berry_preserve",
+    "trtr:canned_meat",
+    "trtr:potted_meat",
+    "trtr:smoked_meat",
+    "trtr:salted_meat",
+    "trtr:fried_meat",
+    "trtr:steamed_bun"
+  ]
+}
