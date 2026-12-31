@@ -390,7 +390,7 @@ TOOL = re.compile(r'(_axe$|_pickaxe$|_shovel$|_hoe$|_knife$|_saw$|_file$|_sickle
 MACHINE = re.compile(r'(furnace|kiln|hearth|oven|mill|engine|boiler|turbine|dynamo|motor|wheel|windmill|whim|crank|shaft|gearbox|belt|clutch|flywheel|camshaft|bellows|blower|'
                      r'crusher|jig$|table$|buddle|sluice|separator|flotation|cell$|bath$|pile$|battery|relay|contactor|switch|fuse|meter$|telegraph|wire$|busbar|converter|tower|'
                      r'chamber$|compressor|scrubber|digester|producer|ladle|burner|press$|loom|lathe|planer|grinder|winch|windlass|winder|fan$|conveyor|feeder|liquefier|roaster|'
-                     r'well$|pump|anvil|bench$|rack$|retort|pit$|bed$|pen$|heap$|tuyere|tap_hole|bell_jar|charging|mortar$|quern|sensor|plug$|stock_rod|insulator|electromagnet|lead_pan|cupel)')
+                     r'well$|pump|anvil|bench$|rack$|retort|pit$|bed$|pen$|heap$|tuyere|tap_hole|bell_jar|charging|slag_stopper|skip_|pig_caster|solenoid|clay_gun|mortar$|quern|sensor|plug$|stock_rod|insulator|electromagnet|lead_pan|cupel)')
 VESSEL = re.compile(r'(bucket|jar|vat$|barrel|tank|crock|pipe|valve|trough|flue|chimney|gas_holder|receiver|waterskin|gourd_|flask|bottle|still|pond|evaporating|box$|basket|pot$|channel|wheelbarrow|chute|weir)')
 BUILD = re.compile(r'(bricks|concrete|ashlar|tabby|stone_slab|_slab$|stairs|wall$|whitewashed|mortared|formwork|prop|timber|support|girder|arch|rubble|squared_stone|tile|planks|beam$|threshing|bedroll|grass_bed|column)')
 
