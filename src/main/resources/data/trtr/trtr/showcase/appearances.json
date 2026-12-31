@@ -1576,6 +1576,9 @@
   "trtr:formwork": [
     "trtr:formwork"
   ],
+  "trtr:fractionating_column": [
+    "trtr:fractionating_column"
+  ],
   "trtr:frasch_well": [
     "trtr:frasch_well[facing=north,running=true]",
     "trtr:frasch_well[facing=north,running=false]",
@@ -2669,6 +2672,16 @@
   "trtr:mortared_refractory_bricks": [
     "trtr:mortared_refractory_bricks[cured=true]",
     "trtr:mortared_refractory_bricks[cured=false]"
+  ],
+  "trtr:moulding_press": [
+    "trtr:moulding_press[facing=north,running=true]",
+    "trtr:moulding_press[facing=north,running=false]",
+    "trtr:moulding_press[facing=south,running=true]",
+    "trtr:moulding_press[facing=south,running=false]",
+    "trtr:moulding_press[facing=west,running=true]",
+    "trtr:moulding_press[facing=west,running=false]",
+    "trtr:moulding_press[facing=east,running=true]",
+    "trtr:moulding_press[facing=east,running=false]"
   ],
   "trtr:multiple_hearth_roaster": [
     "trtr:multiple_hearth_roaster[facing=north,running=true]",
@@ -3965,6 +3978,9 @@
     "trtr:tapped_spruce_log[facing=east,ready=true]",
     "trtr:tapped_spruce_log[facing=east,ready=false]"
   ],
+  "trtr:tarmac": [
+    "trtr:tarmac"
+  ],
   "trtr:telegraph": [
     "trtr:telegraph[facing=north]",
     "trtr:telegraph[facing=south]",
@@ -4386,6 +4402,16 @@
     "trtr:windmill[axis=x,running=false]",
     "trtr:windmill[axis=z,running=true]",
     "trtr:windmill[axis=z,running=false]"
+  ],
+  "trtr:wood_retort": [
+    "trtr:wood_retort[facing=north,running=true]",
+    "trtr:wood_retort[facing=north,running=false]",
+    "trtr:wood_retort[facing=south,running=true]",
+    "trtr:wood_retort[facing=south,running=false]",
+    "trtr:wood_retort[facing=west,running=true]",
+    "trtr:wood_retort[facing=west,running=false]",
+    "trtr:wood_retort[facing=east,running=true]",
+    "trtr:wood_retort[facing=east,running=false]"
   ],
   "trtr:wooden_bucket": [
     "trtr:wooden_bucket[fill=0,liquid=water]",
