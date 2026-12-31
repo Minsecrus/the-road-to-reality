@@ -16,9 +16,9 @@ def holds(substance, mol, share=0.9):
     return {'type': 'trtr:holds', 'substance': substance, 'mol': mol, 'share': share}
 
 
-def steel(item, grade):
-    """A forged piece of steel, or of one grade of alloy steel (com.trtr.arms.SteelStock)."""
-    return {'type': 'trtr:steel_stock', 'item': ident(item), 'grade': grade}
+def steel(item, grade, tempered=False):
+    """A forged piece of steel, or of one grade of alloy steel (com.trtr.arms.SteelStock); tempered: quenched and tempered as well."""
+    return {'type': 'trtr:steel_stock', 'item': ident(item), 'grade': grade, **({'tempered': True} if tempered else {})}
 
 
 def portioned(name, parts, output=None, count=1):
@@ -39,7 +39,7 @@ for kind in ('sword', 'spear'):
     shaped(f'iron_{kind}', ['H ', 'RK'], {'H': f'iron_{kind}_head', 'R': ROPE, 'K': STICK}, kind='trtr:iron_tool_assembly')
 shaped('iron_crossbow', ['SHS', ' NP', ' P '], {'S': 'minecraft:string', 'H': 'iron_crossbow_head', 'N': NAILS, 'P': PLANK}, kind='trtr:iron_tool_assembly')
 shaped('boarded_shield', ['PNP', 'PHP', ' P '], {'P': PLANK, 'N': NAILS, 'H': 'barrel_hoop'})
-shaped('compound_crossbow', ['BHB', 'WSW', ' K '], {'B': 'bearing', 'H': steel('iron_crossbow_head', 'spring'), 'W': 'wire_rope', 'S': 'iron_shaft', 'K': 'bakelite'})
+shaped('compound_crossbow', ['BHB', 'WSW', ' K '], {'B': 'bearing', 'H': steel('iron_crossbow_head', 'spring', True), 'W': 'wire_rope', 'S': 'iron_shaft', 'K': 'bakelite'})
 
 CLOTH, WOOL = 'cloth', '#minecraft:wool'
 shaped('quilted_cap', ['CWC', 'C C'], {'C': CLOTH, 'W': WOOL})
@@ -75,7 +75,7 @@ shaped('carbide_sword', ['TTT', 'BHF', ' K '], {'T': 'carbide_tip', 'H': steel('
 # Reaction-bonded silicon carbide: the resin and the soot give the carbon, the silicon melts into it.
 portioned('green_ceramic_plate', [holds('silicon_carbide', 5), holds('silicon', 1), 'carbon_black', 'bakelite_resin', 'pressing_mold'])
 shaped('chainsaw', ['SMC', 'PIH', ' NN'], {'S': 'spark_plug', 'M': 'magneto', 'C': 'carburettor', 'P': 'engine_piston', 'I': 'iron_plate',
-                                          'H': steel('iron_saw_head', 'high_speed'), 'N': 'iron_chain'})
+                                          'H': steel('iron_saw_head', 'high_speed', True), 'N': 'iron_chain'})
 write('data/trtr/recipe/dismantling.json', {'type': 'trtr:dismantling', 'category': 'misc'})
 for recipe, first in {'copper_sword': 'copper_sword_head', 'iron_sword': 'iron_sword_head', 'iron_spear': 'iron_spear_head', 'iron_crossbow': 'iron_crossbow_head',
                       'boarded_shield': 'barrel_hoop', 'compound_crossbow': 'iron_crossbow', 'iron_wire': 'draw_plate', 'dismantling': 'iron_sword',
@@ -128,7 +128,7 @@ def shield():
 
 
 HOLD = {'thirdperson_righthand': ([0, 90, 0], [10, 6, -4], 1), 'thirdperson_lefthand': ([0, 90, 0], [10, 6, 12], 1), 'firstperson_righthand': ([0, 180, 5], [-10, 2, -10], 1.25),
-        'firstperson_lefthand': ([0, 180, 5], [10, 0, -10], 1.25), 'gui': ([15, -25, -5], [8, 8, 0], 0.7), 'fixed': ([0, 180, 0], [-8, 8, -4], 0.75), 'ground': ([0, 0, 0], [4, 5, 2], 0.4)}
+        'firstperson_lefthand': ([0, 180, 5], [10, 0, -10], 1.25), 'gui': ([15, -25, -5], [3.6, 3.2, 0], 0.7), 'fixed': ([0, 180, 0], [-6, 6, -5], 0.75), 'ground': ([0, 0, 0], [3.2, 4.2, 2.6], 0.4)}
 BLOCKING = {**HOLD, 'thirdperson_righthand': ([45, 155, 0], [-3.49, 11, -2], 1), 'thirdperson_lefthand': ([45, 155, 0], [11.51, 7, 2.5], 1),
             'firstperson_righthand': ([0, 180, -5], [-15, 5, -11], 1.25), 'firstperson_lefthand': ([0, 180, -5], [5, 5, -11], 1.25)}
 for name, hold in (('boarded_shield', HOLD), ('boarded_shield_blocking', BLOCKING)):

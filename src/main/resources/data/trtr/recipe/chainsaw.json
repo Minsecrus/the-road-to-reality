@@ -25,7 +25,8 @@
     "H": {
       "type": "trtr:steel_stock",
       "item": "trtr:iron_saw_head",
-      "grade": "high_speed"
+      "grade": "high_speed",
+      "tempered": true
     },
     "N": {
       "item": "trtr:iron_chain"

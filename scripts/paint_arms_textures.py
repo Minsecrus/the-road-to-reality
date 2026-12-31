@@ -194,7 +194,7 @@ def works() -> Look:
 LINEN = ramp((236, 226, 200), (214, 200, 168), (184, 168, 134), (146, 130, 100), (108, 94, 72), s=(132, 116, 88), r=(150, 72, 52), R=(110, 48, 38))
 BRONZE_RAMP = ramp((255, 232, 160), (226, 178, 94), (190, 138, 62), (146, 98, 42), (100, 64, 30), r=(196, 52, 44), R=(138, 30, 34), b=(116, 78, 46), B=(80, 52, 32))
 COPPER_RAMP = ramp((250, 186, 140), (214, 140, 92), (172, 100, 62), (128, 70, 42), (86, 46, 30), r=(196, 52, 44), R=(138, 30, 34), b=(116, 78, 46), B=(80, 52, 32))
-MAIL_RAMP = ramp((222, 226, 232), (168, 174, 184), (120, 126, 138), (82, 88, 100), (52, 56, 66), b=(116, 78, 46), B=(80, 52, 32))
+MAIL_RAMP = ramp((222, 226, 232), (168, 174, 184), (120, 126, 138), (82, 88, 100), (52, 56, 66), v=(98, 104, 116), b=(116, 78, 46), B=(80, 52, 32))
 PLATE_RAMP = ramp((240, 246, 252), (190, 202, 218), (142, 156, 178), (98, 110, 134), (62, 70, 92), x=(28, 30, 38), b=(116, 78, 46), B=(80, 52, 32), g=(226, 186, 96))
 OLIVE = ramp((150, 152, 104), (122, 126, 82), (98, 102, 66), (74, 78, 52), (52, 55, 40), s=(176, 168, 122), x=(36, 37, 32), X=(62, 64, 56), c=(84, 92, 100), y=(214, 184, 92), Y=(178, 146, 66))
 NAVY = ramp((132, 144, 154), (100, 112, 124), (78, 88, 100), (58, 66, 78), (40, 46, 56), s=(160, 168, 172), x=(30, 33, 40))
@@ -280,14 +280,21 @@ def edged(inner, p: dict, light='1', dark='5', bottom=True):
 
 
 def quilt(p: dict):
+    """Stuffed channels running down, a stitched seam between them and a cross seam now and then."""
     def paint(face, x, y, w, h):
-        return p['s'] if (x + y) % 4 == 0 or (x - y) % 4 == 0 else p['2' if (x + y) % 4 < 2 else '3']
+        if face in 'tu':
+            return p['2' if x % 3 else '3']
+        if y in (0, h - 1):
+            return p['3']
+        return p['s'] if x % 3 == 2 else p['3' if y % 5 == 4 else '1' if x % 3 == 0 else '2']
     return paint
 
 
 def rings(p: dict):
+    """Rows of rings leaning left and right in turn; quiet, or it reads as a chessboard."""
     def paint(face, x, y, w, h):
-        return p['1' if (x + y) % 2 == 0 and y % 2 == 0 else '4' if (x + y) % 2 else '3']
+        dark = '5' if y == h - 1 and face in 'rflb' else '4'
+        return p[('2' if (x + 2 * y) % 8 == 1 else '3') if (x + y) % 2 else dark if y % 2 else 'v']
     return paint
 
 
@@ -388,7 +395,7 @@ def plate() -> tuple[Image.Image, Image.Image]:
     put(outer, *front(BODY, 3, 9), p['g'], 2)
     outer.box(*ARM, metal)
     for x in range(16):
-        for y, key in ((4, '5'), (5, '1'), (6, '5'), (9, '5'), (10, '1')):
+        for y, key in ((4, '5'), (5, '2'), (9, '5'), (10, '2')):
             put(outer, 40 + x, 20 + y, p[key])
     outer.box(*LEG, metal, rows=range(7, 12), top=False, bottom=True)
     for x in range(16):
@@ -396,7 +403,7 @@ def plate() -> tuple[Image.Image, Image.Image]:
     inner.box(*BODY, metal, rows=range(7, 12))
     inner.box(*LEG, metal)
     for x in range(16):
-        for y, key in ((4, '5'), (5, '1'), (6, '2'), (7, '5')):
+        for y, key in ((4, '5'), (5, '2'), (7, '5')):
             put(inner, x, 20 + y, p[key])
     # SuitModels: comb 1x2x8 at 0,32; shoulder plates 6x4x6 at 18,32; tassets 9x4x6 at 0,44
     steel = edged(shaded('1234', p, outer.random), p)
@@ -457,7 +464,7 @@ def nylon() -> tuple[Image.Image, Image.Image]:
         put(outer, *front(BODY, x, 6), p['5']), put(outer, *front(BODY, x, 9), p['5'])
     put(outer, *front(BODY, 1, 2), p['s'], 2)
     outer.box(18, 45, 9, 2, 5, lambda face, x, y, w, h: p['2' if y == 0 else '4'])
-    outer.box(18, 32, 5, 2, 5, lambda face, x, y, w, h: p['2' if face == 't' else '4' if y else '3'], bottom=True)
+    outer.box(18, 32, 4, 2, 5, lambda face, x, y, w, h: p['2' if face == 't' else '4' if y else '3'], bottom=True)
     return outer.img, Image.new('RGBA', (64, 32), CLEAR)
 
 

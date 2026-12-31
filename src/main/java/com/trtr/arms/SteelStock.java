@@ -20,11 +20,15 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.ICustomIngredient;
 import net.neoforged.neoforge.common.crafting.IngredientType;
 
-/** 合成原料 trtr:steel_stock：某种锻件，要是钢（grade = steel），或者要是某个牌号的合金钢（spring、high_speed、manganese）。 */
-public record SteelStock(Item item, String grade) implements ICustomIngredient {
+/**
+ * 合成原料 trtr:steel_stock：某种锻件，要是钢（grade = steel），或者要是某个牌号的合金钢（spring、high_speed、manganese）。
+ * tempered：还要淬过火、回过火，不脆。
+ */
+public record SteelStock(Item item, String grade, boolean tempered) implements ICustomIngredient {
     public static final MapCodec<SteelStock> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             BuiltInRegistries.ITEM.byNameCodec().fieldOf("item").forGetter(SteelStock::item),
-            Codec.STRING.fieldOf("grade").forGetter(SteelStock::grade)).apply(instance, SteelStock::new));
+            Codec.STRING.fieldOf("grade").forGetter(SteelStock::grade),
+            Codec.BOOL.optionalFieldOf("tempered", false).forGetter(SteelStock::tempered)).apply(instance, SteelStock::new));
 
     /** 照一个牌号做的、热处理合适的一件（展览、配方查看器、测试用）：碳钢、弹簧钢回火到紫，高速钢 560 ℃，高锰钢水韧。 */
     public static ItemStack treated(Item item, String grade, double ironMol) {
@@ -38,7 +42,7 @@ public record SteelStock(Item item, String grade) implements ICustomIngredient {
 
     @Override
     public boolean test(ItemStack stack) {
-        if (!stack.is(item)) return false;
+        if (!stack.is(item) || tempered && (!Workpieces.treatment(stack).hardened() || Workpieces.toughness(stack, false) < 0.7)) return false;
         AlloySteel.Grade found = Workpieces.grade(stack);
         return grade.equals("steel") ? Workpieces.family(stack) == IronProperties.Family.STEEL && !Workpieces.carbon(stack).blister()
                 : found != null && found.key().equals(grade);

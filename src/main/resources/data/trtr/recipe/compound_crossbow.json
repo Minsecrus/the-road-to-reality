@@ -13,7 +13,8 @@
     "H": {
       "type": "trtr:steel_stock",
       "item": "trtr:iron_crossbow_head",
-      "grade": "spring"
+      "grade": "spring",
+      "tempered": true
     },
     "W": {
       "item": "trtr:wire_rope"

@@ -76,8 +76,8 @@ final class ArmsRigs {
             stand(rig, 9, ArmsModule.NYLON, saw(), ItemStack.EMPTY);
             stand(rig, 11, ArmsModule.COMPOSITE, compound, ItemStack.EMPTY);
             rig.check(rig.stage.level.getEntitiesOfClass(ArmorStand.class, rig.stage.bounds()).size() >= 6, "the armour stands are missing");
-            // Softest to hardest edge; the numbers are on the items.
-            rig.chain(1, 1, bronze(CastShape.SWORD), forged(ToolKind.SWORD, "wrought"), forged(ToolKind.SWORD, "steel"), forged(ToolKind.SWORD, "spring"), forged(ToolKind.SWORD, "high_speed"),
+            // Softest to hardest edge, on the side the visitor comes from; the numbers are on the items.
+            rig.chain(1, rig.stage.side > 0 ? 1 : 5, bronze(CastShape.SWORD), forged(ToolKind.SWORD, "wrought"), forged(ToolKind.SWORD, "steel"), forged(ToolKind.SWORD, "spring"), forged(ToolKind.SWORD, "high_speed"),
                     new ItemStack(ArmsModule.CARBIDE_SWORD.get()), forged(ToolKind.AXE, "high_speed"), forged(ToolKind.SHOVEL, "manganese"), forged(ToolKind.HOE, "alloy"),
                     new ItemStack(ArmsModule.CARBIDE_PICKAXE.get()));
             rig.supply(forged(ToolKind.SWORD, "spring"), forged(ToolKind.SPEAR, "steel"), shield, compound, new ItemStack(net.minecraft.world.item.Items.ARROW, 64), saw(),

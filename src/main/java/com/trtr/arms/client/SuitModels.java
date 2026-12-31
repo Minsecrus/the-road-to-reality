@@ -70,8 +70,8 @@ final class SuitModels implements IClientItemExtensions {
             }
             default -> {
                 box(root, "body", "collar", 18, 45, false, 0.35F, -4.5, -1.5, -2.5, 9, 2, 5);
-                box(root, "right_arm", "shoulder", 18, 32, false, 0.4F, -3.6, -3.0, -2.5, 5, 2, 5);
-                box(root, "left_arm", "shoulder", 18, 32, true, 0.4F, -1.4, -3.0, -2.5, 5, 2, 5);
+                box(root, "right_arm", "shoulder", 18, 32, false, 0.45F, -2.9, -2.7, -2.5, 4, 2, 5);
+                box(root, "left_arm", "shoulder", 18, 32, true, 0.45F, -1.1, -2.7, -2.5, 4, 2, 5);
             }
         }
         return LayerDefinition.create(mesh, 64, 64);
