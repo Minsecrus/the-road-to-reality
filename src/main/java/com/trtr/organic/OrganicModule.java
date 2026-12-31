@@ -183,6 +183,9 @@ public final class OrganicModule {
         // 容器里走的反应；管式炉的料舟里通气走的反应。
         OrganicReactions.aqueous().forEach(FluidReactions::append);
         OrganicReactions.tubeFurnace().forEach(TubeFurnaceBlockEntity::registerGasReaction);
+        // 反应目录（笔记本、JEI/EMI）：水相的随 FluidReactions 进目录，管式炉的这里一并登记，
+        // 否则它们有发生地却没有条目（catalog 按 id 去重，水相的不会重复）。
+        com.trtr.knowledge.Notebook.registerReactions(OrganicReactions.all());
 
         // 甑上的精馏柱（process.Fractionation）。
         VesselBlockEntity.registerColumn(state -> state.is(FRACTIONATING_COLUMN.get()));
