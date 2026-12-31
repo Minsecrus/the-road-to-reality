@@ -93,11 +93,6 @@ public final class CementRules {
 
     // ---- 混凝土
 
-    /** 只存浇筑时刻，用到时再算（docs/023 惰性求值）。 */
-    public static boolean hardened(long pouredAt, long now) {
-        return now - pouredAt >= HARDEN_TICKS;
-    }
-
     public static long ticksLeft(long pouredAt, long now) {
         return Math.max(0, HARDEN_TICKS - (now - pouredAt));
     }

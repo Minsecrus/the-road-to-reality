@@ -21,8 +21,6 @@ import com.trtr.chem.Substance;
 public final class Electrolysis {
     /** 1 mol 电子的电量，库仑。 */
     public static final double COULOMBS_PER_MOL = 96_500;
-    /** 1 mol 电子在 1 V 下做的功，kJ。 */
-    public static final double KJ_PER_MOL_VOLT = 96.5;
     public static final double WATER_MB_PER_MOL = Solution.WATER_MOLAR_MASS;
 
     /** 电解水要的碱液浓度，mol/L。 */
@@ -92,26 +90,11 @@ public final class Electrolysis {
         public double electronsPerProduct() {
             return (double) electrons / coefficient;
         }
-
-        /** 每 mol 产品的耗电，kJ = n × 96.5 × E。 */
-        public double kilojoulesPerMol() {
-            return electronsPerProduct() * KJ_PER_MOL_VOLT * cellVolts;
-        }
-
-        /** docs/014 表的"每 10 mol 产品耗电"，MJ。 */
-        public double megajoulesPerTenMol() {
-            return kilojoulesPerMol() * 10 / 1000;
-        }
     }
 
     /** 电流 I 通过 seconds 秒送过去的电子，mol。 */
     public static double electronMol(double amperes, double seconds) {
         return amperes * seconds / COULOMBS_PER_MOL;
-    }
-
-    /** 耗电 = n × 96.5 kJ × E。 */
-    public static double kilojoules(double electronMol, double volts) {
-        return electronMol * KJ_PER_MOL_VOLT * volts;
     }
 
     // ---- generic: a reaction driven by charge

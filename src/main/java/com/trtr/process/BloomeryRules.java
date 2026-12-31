@@ -175,16 +175,6 @@ public final class BloomeryRules {
         return Mixture.of(Heat.AMBIENT_K, TRTRSubstances.HEMATITE, ORE_IRON_MOL / 2).plus(TRTRSubstances.SILICA, ORE_SILICA_MOL);
     }
 
-    /** 没焙烧的赤铁矿块（原版粗铁）：同上，带 0.4 mol 结合水。 */
-    public static Mixture rawHematite() {
-        return richHematite().plus(TRTRSubstances.WATER, 0.4);
-    }
-
-    /** 贫矿：同样的铁，三倍的脉石。 */
-    public static Mixture poorHematite() {
-        return Mixture.of(Heat.AMBIENT_K, TRTRSubstances.HEMATITE, ORE_IRON_MOL / 2).plus(TRTRSubstances.SILICA, 3 * ORE_SILICA_MOL);
-    }
-
     /** 洗过的沼铁矿一份：针铁矿 3.1、SiO2 0.4、磷 0.0116 mol P4（磷铁比同地质模块的沼铁矿，炼出的铁冷脆）。 */
     public static Mixture bogIron() {
         return Mixture.of(Heat.AMBIENT_K, IronChemistry.GOETHITE, ORE_IRON_MOL).plus(TRTRSubstances.SILICA, 0.4)

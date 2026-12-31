@@ -114,8 +114,6 @@ public final class SynthesisReactions {
     public static final ReactionRegistry HYDROGEN_REDUCTION = registry(TUNGSTEN_REDUCTION, WOLFRAMITE_REDUCTION);
     /** 溶出器：只有加压碱溶。 */
     public static final ReactionRegistry DIGESTER = registry(BAYER_DIGESTION);
-    /** 铅甑。 */
-    public static final ReactionRegistry FLUORITE_RETORT = registry(HYDROFLUORIC_FROM_FLUORITE);
     /** 本模块加进容器默认反应表（FluidReactions.AQUEOUS）的水溶液反应。 */
     public static final List<Reaction> AQUEOUS_ADDITIONS = List.of(CAUSTIC_CARBONATION, AMMONIUM_NITRATE_FORMATION,
             AMMONIUM_SULFATE_FORMATION, CRYOLITE_SYNTHESIS, BAYER_PRECIPITATION);

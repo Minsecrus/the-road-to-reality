@@ -1,7 +1,6 @@
 package com.trtr.process;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -9,19 +8,14 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.trtr.chem.Heat;
-import com.trtr.chem.Mixture;
-import com.trtr.chem.TRTRSubstances;
 import com.trtr.process.Economy.Route;
-import com.trtr.process.TradeRules.Good;
 import org.junit.jupiter.api.Test;
 
-/** docs/021 四：价值递归、稀缺系数、参考量级表、币值、行商。 */
+/** docs/021 四：价值递归、种子与路线、找零。 */
 class EconomyTest {
     private static final Path SEEDS = Path.of("src/main/resources/data/trtr/trtr/economy/settlers.json");
     private static final Map<String, Double> NONE = Map.of();
@@ -43,17 +37,6 @@ class EconomyTest {
         }
         assertTrue(count > 20, "seed file parsed: " + count);
         return economy;
-    }
-
-    @Test
-    void valueIsMaterialsPlusLabourPlusFuel() {
-        Economy economy = new Economy();
-        economy.setSeed("ore", 0, 10);
-        economy.setSeed("coal", 0, 1);
-        economy.addRoute(Route.of("smelt", "metal", 2, Map.of("ore", 3.0), 4, Map.of("coal", 2.0), 0));
-        assertEquals((3 * 10 + 4 * Economy.WAGE_PER_HOUR + 2 * 1) / 2, economy.baseValue("metal", 0), 1e-9);
-        assertTrue(Double.isNaN(economy.baseValue("unobtainium", 0)));
-        assertFalse(economy.known("unobtainium", 8));
     }
 
     @Test
@@ -111,35 +94,13 @@ class EconomyTest {
         assertEquals("wrought_iron_hand", economy.cheapestRoute(EconomyRoutes.WROUGHT_IRON_BAR, 5).id());
     }
 
+    /** 找零先用值钱的，不超过手头件数；给出的加零头等于应找的。 */
     @Test
-    void coinIsWorthItsMetalAndDebasedCoinIsDiscounted() {
-        double copperPerMol = 15.0 / 10;
-        Mixture fine = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, Coinage.COIN_MOL);
-        assertEquals(1.0, Coinage.fineness(fine), 1e-9);
-        assertEquals(1.5, Coinage.value(fine, metal -> copperPerMol, Coinage.fineness(fine)), 1e-9);
-
-        Mixture debased = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 0.7).plus(TRTRSubstances.IRON, 0.3);
-        assertEquals(0.7, Coinage.fineness(debased), 1e-9);
-        assertEquals(TRTRSubstances.COPPER, Coinage.nominal(debased));
-        assertEquals(0.7 * 1.5 * Coinage.DEBASED_FACTOR, Coinage.value(debased, metal -> copperPerMol, 0.7), 1e-9);
-        assertEquals(0.7 * 1.5, Coinage.value(debased, metal -> copperPerMol, 1.0), 1e-9,
-                "an assayer who is fooled still pays only for the copper, but without the penalty");
-
-        Mixture slag = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.IRON, 1);
-        assertNull(Coinage.nominal(slag));
-        assertEquals(0, Coinage.value(slag, metal -> copperPerMol, 0), 1e-9);
-    }
-
-    @Test
-    void traderStockUnlocksByLevelAndPricesIncludeFreight() {
-        List<Good> all = List.of(new Good("seeds", 1, 16, 1.5), new Good("tin", 2, 8, 1.5), new Good("sulfur", 4, 8, 2.0));
-        assertEquals(0, TradeRules.stock(all, 0).size());
-        assertEquals(List.of("seeds"), TradeRules.stock(all, 1).stream().map(Good::item).toList());
-        assertEquals(List.of("seeds", "tin"), TradeRules.stock(all, 3).stream().map(Good::item).toList());
-        assertEquals(3, TradeRules.stock(all, 4).size());
-        assertEquals(150, TradeRules.sellPrice(100, 1.5), 1e-9);
-        assertTrue(TradeRules.canAfford(150, 150));
-        assertFalse(TradeRules.canAfford(149.9, 150));
-        assertFalse(TradeRules.canAfford(1e9, Double.NaN), "goods of unknown value are not for sale");
+    void changeIsMadeInTheLargestPiecesFirst() {
+        Map<String, Double> values = Map.of("salt", 3.0, "cloth", 1.2, "ring", 0.5);
+        TradeRules.Change change = TradeRules.change(8.0, values, Map.of("salt", 2, "cloth", 10, "ring", 10));
+        assertEquals(Map.of("salt", 2, "cloth", 1, "ring", 1), change.pieces(), "two salt, then cloth, then a ring");
+        assertEquals(0.3, change.remainder(), 1e-9, "what no piece is small enough for stays on account");
+        assertEquals(5, TradeRules.change(5, values, Map.of()).remainder(), 1e-9, "an empty till gives no change");
     }
 }

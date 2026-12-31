@@ -27,11 +27,6 @@ public enum GrainSize {
         return ordinal() >= other.ordinal();
     }
 
-    /** 两者中较细的一个：破碎不会把料变粗。 */
-    public GrainSize finest(GrainSize other) {
-        return atOrFinerThan(other) ? this : other;
-    }
-
     /** 焙烧、浸出的相对速度：粗 1，中 1.5，细 2。 */
     public double reactionRate() {
         return reactionRate;

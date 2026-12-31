@@ -96,14 +96,6 @@ public final class CoalGrades {
         return total <= 0 || water == null ? 0 : coal.amountOf(water) * water.molarMass() / total;
     }
 
-    /** 挥发分（016 里折成 H₂）占干基质量的比例。 */
-    public static double volatiles(Mixture coal) {
-        Substance water = TRTRSubstances.byId("water");
-        Substance hydrogen = TRTRSubstances.byId("hydrogen");
-        double dry = coal.totalMass() - (water == null ? 0 : coal.amountOf(water) * water.molarMass());
-        return dry <= 0 || hydrogen == null ? 0 : coal.amountOf(hydrogen) * hydrogen.molarMass() / dry;
-    }
-
     /** 硫占质量的百分数。 */
     public static double sulfurPercent(Mixture coal) {
         double total = coal.totalMass();
@@ -119,11 +111,6 @@ public final class CoalGrades {
     /** 能不能炼焦：只有烟煤（洗没洗过都行）受热变软、结成焦块。褐煤碎成粉，无烟煤烧不软。 */
     public static boolean cakes(Grade grade) {
         return grade == Grade.BITUMINOUS || grade == Grade.WASHED;
-    }
-
-    /** 炉膛这个温度下，这种燃料接不接得上火。 */
-    public static boolean kindles(FurnaceFuel fuel, double hearthK) {
-        return hearthK >= FurnaceFuel.kindlingK(fuel);
     }
 
     private CoalGrades() {}

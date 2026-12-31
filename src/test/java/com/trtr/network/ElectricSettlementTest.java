@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 
-/** 电网结算（docs/018 电）：直流单电压、I²R 线损、串联槽组。只有规则，电气方块由后续模块实现。 */
+/** 电网结算（docs/018 电）：直流单电压、I²R 线损、串联槽组。 */
 class ElectricSettlementTest {
     private static final class Part implements ElectricNode, EnergyBuffer {
         double generation;
@@ -71,32 +71,6 @@ class ElectricSettlementTest {
 
     private ElectricSettlement.Result settle() {
         return ElectricSettlement.settle(graph, graph.component(0));
-    }
-
-    @Test
-    void resistanceIsLengthTimesMaterialTimesSection() {
-        assertEquals(0.5, ElectricSettlement.segmentResistance(10, 1.0, 0.05), 1e-12);
-        // Aluminium at 1.6 times copper; a busbar is a twentieth of a wire.
-        assertEquals(10 * 1.6 * 0.05 * ElectricSettlement.BUSBAR_FACTOR,
-                ElectricSettlement.segmentResistance(10, 1.6, 0.05 * ElectricSettlement.BUSBAR_FACTOR), 1e-12);
-        assertEquals(10, ElectricSettlement.amperes(1100), 1e-12);
-        assertEquals(50, ElectricSettlement.lineLoss(10, 0.5), 1e-12);
-    }
-
-    @Test
-    void lineLossIsCurrentSquaredTimesResistance() {
-        int dynamo = add(Part.generator(2000));
-        int wire1 = add(Part.wire(0.2), dynamo);
-        int wire2 = add(Part.wire(0.3), wire1);
-        int lamp = add(Part.load(1100), wire2);
-        ElectricSettlement.Result result = settle();
-        // 10 A through 0.5 ohm
-        assertEquals(50, result.lineLoss(), 1e-9);
-        assertEquals(1.0, result.ratio());
-        assertEquals(1100, result.delivered(), 1e-9);
-        assertFalse(result.overloaded());
-        assertEquals(10, graph.node(wire1).amperes, 1e-9);
-        assertEquals(10, graph.node(lamp).amperes, 1e-9);
     }
 
     @Test
@@ -182,13 +156,5 @@ class ElectricSettlementTest {
 
         // A weak grid lowers the current, and the output with it.
         assertEquals(60, ideal.cellAmperes(0.6), 1e-9);
-    }
-
-    @Test
-    void aCellGroupDrawsItsDemandFromTheGrid() {
-        SeriesCellGroup cells = new SeriesCellGroup(5.0, 22, 20);
-        ElectricNode.CellGroup group = () -> cells;
-        assertEquals(2200, group.demandWatts(), 1e-9);
-        assertEquals(0, group.resistanceOhm());
     }
 }

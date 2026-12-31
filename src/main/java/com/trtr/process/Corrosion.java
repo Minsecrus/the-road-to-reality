@@ -6,7 +6,6 @@ import com.trtr.chem.FluidReactions;
 import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
-import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.process.MaterialCompatibility.Content;
 import com.trtr.process.MaterialCompatibility.Material;
@@ -66,12 +65,6 @@ public final class Corrosion {
                 Solutions.Reacted reacted = Solutions.react(dirty, none, FluidReactions.AQUEOUS);
                 return new Result(rating, reacted.solution(), reacted.gas(), loss, 0);
         }
-    }
-
-    /** 杂质：溶液里某物质占全部溶质与悬浮物的摩尔比。 */
-    public static double impurityShare(Solution solution, Substance substance) {
-        double total = solution.solutes().totalMoles() + solution.suspended().totalMoles();
-        return total <= 0 ? 0 : (solution.solutes().amountOf(substance) + solution.suspended().amountOf(substance)) / total;
     }
 
     private Corrosion() {}

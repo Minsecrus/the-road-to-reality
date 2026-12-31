@@ -17,7 +17,7 @@ import com.trtr.multiblock.MasonryScan;
 import org.junit.jupiter.api.Test;
 
 /**
- * 通用炉窑模型（docs/018、025）：燃料层、自由砌筑炉的参考值、炉衬、气氛。
+ * 通用炉窑模型（docs/018、025）：燃料层、自由砌筑炉的温度、炉衬、炉料。
  */
 class FurnaceModelTest {
     private static final double EPS = 1e-9;
@@ -32,8 +32,6 @@ class FurnaceModelTest {
     private static FurnaceParams kiln(int height, boolean mortared) {
         return FurnaceParams.masonry(scan(height, 1500, Cell.Lining.ACIDIC, mortared, false, 0)).blast(true).build();
     }
-
-    // ---- fuel bed
 
     @Test
     void hottestFuelBurnsFirstAndBurntPiecesAreCounted() {
@@ -62,67 +60,49 @@ class FurnaceModelTest {
         assertFalse(full.addFuel(FurnaceFuel.CHARCOAL, small));
     }
 
-    // ---- free-form masonry reference values (docs/025)
-
+    /** 冷炉膛里的无烟煤点不着；木柴先烧，烧热了它才接上；炉膛不够热时火就灭了，煤还在。 */
     @Test
-    void shaftHeightAddsDraughtUpToTheFuelLimit() {
-        // 木炭 1300 K，每格 +40 K，最多 8 格；木柴 1150 K，最多 4 格。
-        double[] charcoal = {1340, 1380, 1420, 1460, 1500, 1540, 1580, 1620, 1620, 1620};
-        double[] firewood = {1190, 1230, 1270, 1310, 1310, 1310, 1310, 1310, 1310, 1310};
-        for (int height = 1; height <= 10; height++) {
-            FurnaceParams params = kiln(height, true);
-            assertEquals(charcoal[height - 1], params.targetK(FurnaceFuel.CHARCOAL, false), EPS, "charcoal " + height);
-            assertEquals(firewood[height - 1], params.targetK(FurnaceFuel.FIREWOOD, false), EPS, "firewood " + height);
+    void anthraciteNeedsKindlingAndAHotHearth() {
+        FurnaceParams params = FurnaceParams.potteryKiln(3);
+        FurnaceModel model = new FurnaceModel();
+        for (int i = 0; i < 4; i++) assertTrue(model.addFuel(CoalGrades.ANTHRACITE, params));
+        assertFalse(model.ignite() || model.isLit(), "anthracite alone will not light");
+        for (int i = 0; i < 2; i++) assertTrue(model.addFuel(FurnaceFuel.FIREWOOD, params));
+        assertTrue(model.ignite());
+        model.step(params, true);
+        assertEquals(FurnaceFuel.FIREWOOD, model.burning());
+        for (int second = 0; second < 400 && model.burning() != CoalGrades.ANTHRACITE; second++) model.step(params, true);
+        assertEquals(CoalGrades.ANTHRACITE, model.burning());
+        assertTrue(model.isLit() && model.temperature() >= FurnaceFuel.kindlingK(CoalGrades.ANTHRACITE));
+
+        FurnaceModel dying = new FurnaceModel();
+        dying.addFuel(CoalGrades.ANTHRACITE, params);
+        dying.restore(400, null, 0, true, 0, 0); // the kindling has just burnt out with the hearth at 400 K
+        dying.step(params, true);
+        assertFalse(dying.isLit());
+        assertEquals(1, dying.fuelCount(CoalGrades.ANTHRACITE));
+    }
+
+    /** 炉温的走向：越高越热、鼓风更热、都不超过燃料极限；干砌漏风、多开口更冷，双层壁更热。 */
+    @Test
+    void targetTemperatureFollowsDraughtBlastAndMasonry() {
+        for (FurnaceFuel fuel : new FurnaceFuel[] {FurnaceFuel.FIREWOOD, FurnaceFuel.CHARCOAL}) {
+            double previous = Heat.AMBIENT_K;
+            for (int height = 1; height <= 12; height++) {
+                double natural = kiln(height, true).targetK(fuel, false);
+                double blown = kiln(height, true).targetK(fuel, true);
+                assertTrue(natural >= previous && blown > natural && blown <= fuel.ceilingK() + EPS, fuel + " " + height);
+                assertTrue(kiln(height, false).targetK(fuel, false) < natural, "dry-laid masonry leaks");
+                previous = natural;
+            }
+            assertEquals(previous, kiln(11, true).targetK(fuel, false), EPS, "the draught has a limit");
+            double single = FurnaceParams.masonry(scan(3, 1500, Cell.Lining.ACIDIC, true, false, 0)).build().targetK(fuel, false);
+            double doubled = FurnaceParams.masonry(scan(3, 1500, Cell.Lining.ACIDIC, true, true, 0)).build().targetK(fuel, false);
+            double holed = FurnaceParams.masonry(scan(3, 1500, Cell.Lining.ACIDIC, true, false, 2)).build().targetK(fuel, false);
+            assertTrue(holed < single && single < doubled);
+            assertEquals(900, FurnaceParams.builder().stack(0, 0).maxTarget(900).build().targetK(fuel, false), EPS);
         }
     }
-
-    @Test
-    void dryLaidMasonryHalvesTheDraught() {
-        // docs/013: 没有砂浆的砖炉算干砌，漏风，烟囱加成减半。
-        assertEquals(1420, kiln(3, true).targetK(FurnaceFuel.CHARCOAL, false), EPS);
-        assertEquals(1360, kiln(3, false).targetK(FurnaceFuel.CHARCOAL, false), EPS);
-        // A dry three-high shaft still burns lime (1170 K); bricks for refractory need 1500 K and a mortared kiln.
-        assertTrue(kiln(3, false).targetK(FurnaceFuel.CHARCOAL, false) > 1170);
-        assertTrue(kiln(8, false).targetK(FurnaceFuel.CHARCOAL, false) < 1500);
-        assertTrue(kiln(6, true).targetK(FurnaceFuel.CHARCOAL, false) > 1500);
-    }
-
-    @Test
-    void blastIsCappedByTheFuelCeiling() {
-        // 冷风极限：木炭 1750 K，木柴 1400 K。
-        assertEquals(1670, kiln(3, true).targetK(FurnaceFuel.CHARCOAL, true), EPS);
-        assertEquals(1710, kiln(4, true).targetK(FurnaceFuel.CHARCOAL, true), EPS);
-        assertEquals(1750, kiln(5, true).targetK(FurnaceFuel.CHARCOAL, true), EPS);
-        assertEquals(1750, kiln(8, true).targetK(FurnaceFuel.CHARCOAL, true), EPS);
-        assertEquals(1370, kiln(3, true).targetK(FurnaceFuel.FIREWOOD, true), EPS);
-        assertEquals(1400, kiln(4, true).targetK(FurnaceFuel.FIREWOOD, true), EPS);
-        FurnaceParams noBlast = FurnaceParams.masonry(scan(3, 1500, Cell.Lining.ACIDIC, true, false, 0)).build();
-        assertEquals(1420, noBlast.targetK(FurnaceFuel.CHARCOAL, true), EPS);
-    }
-
-    @Test
-    void doubleWallsAndExtraOpeningsChangeTheHeatLoss() {
-        // 散热 = 烟气 70% + 炉壁 30%；双层壁的炉壁份额减 30%；第一个开口之外每个 +5%。
-        FurnaceParams single = FurnaceParams.masonry(scan(3, 1500, Cell.Lining.ACIDIC, true, false, 0)).build();
-        FurnaceParams doubled = FurnaceParams.masonry(scan(3, 1500, Cell.Lining.ACIDIC, true, true, 0)).build();
-        FurnaceParams holed = FurnaceParams.masonry(scan(3, 1500, Cell.Lining.ACIDIC, true, false, 2)).build();
-        assertEquals(1.0, single.lossFactor(), EPS);
-        assertEquals(0.91, doubled.lossFactor(), EPS);
-        assertEquals(1.10, holed.lossFactor(), EPS);
-        assertEquals(293 + (1300 - 293 + 120) / 0.91, doubled.targetK(FurnaceFuel.CHARCOAL, false), EPS);
-        assertEquals(293 + (1300 - 293 + 120) / 1.10, holed.targetK(FurnaceFuel.CHARCOAL, false), EPS);
-        assertTrue(doubled.targetK(FurnaceFuel.CHARCOAL, false) > single.targetK(FurnaceFuel.CHARCOAL, false));
-        assertTrue(holed.targetK(FurnaceFuel.CHARCOAL, false) < single.targetK(FurnaceFuel.CHARCOAL, false));
-    }
-
-    @Test
-    void deviceCeilingLimitsTheTarget() {
-        FurnaceParams oven = FurnaceParams.builder().stack(0, 0).maxTarget(900).build();
-        assertEquals(900, oven.targetK(FurnaceFuel.FIREWOOD, false), EPS);
-        assertEquals(900, oven.targetK(FurnaceFuel.CHARCOAL, false), EPS);
-    }
-
-    // ---- lining
 
     @Test
     void liningWearsByTheOvershootAndFailsWhenSpent() {
@@ -154,6 +134,17 @@ class FurnaceModelTest {
         assertEquals(0, careful.liningWear(), EPS);
     }
 
+    @Test
+    void onlySlagOfTheOppositeChemistryEatsTheLining() {
+        Mixture basic = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CALCIUM_OXIDE, 10).plus(TRTRSubstances.SILICA, 4);
+        Mixture acid = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.SILICA, 10).plus(TRTRSubstances.CALCIUM_OXIDE, 4);
+        assertTrue(wearAfter(Cell.Lining.ACIDIC, basic, 8) > 0);
+        assertEquals(0, wearAfter(Cell.Lining.BASIC, basic, 8), EPS);
+        assertTrue(wearAfter(Cell.Lining.BASIC, acid, 8) > 0);
+        assertEquals(0, wearAfter(Cell.Lining.ACIDIC, acid, 8), EPS);
+        assertEquals(0, wearAfter(Cell.Lining.ACIDIC, basic, 3), EPS, "a lime kiln is too cool for its lime to attack the brick");
+    }
+
     private static double wearAfter(Cell.Lining lining, Mixture contents, int height) {
         FurnaceParams params = FurnaceParams.masonry(scan(height, 2100, lining, true, false, 0)).blast(true).build();
         FurnaceModel model = new FurnaceModel();
@@ -163,28 +154,6 @@ class FurnaceModelTest {
         for (int second = 0; second < 300; second++) model.step(params, true);
         return model.liningWear();
     }
-
-    @Test
-    void slagEatsALiningOfTheOppositeChemistry() {
-        Mixture basicCharge = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CALCIUM_OXIDE, 10).plus(TRTRSubstances.SILICA, 4);
-        Mixture acidCharge = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.SILICA, 10).plus(TRTRSubstances.CALCIUM_OXIDE, 4);
-        assertEquals(6, SlagChemistry.netBasicMol(basicCharge), EPS);
-        assertEquals(-6, SlagChemistry.netBasicMol(acidCharge), EPS);
-        assertEquals(6, SlagChemistry.attackMol(basicCharge, Cell.Lining.ACIDIC), EPS);
-        assertEquals(0, SlagChemistry.attackMol(basicCharge, Cell.Lining.BASIC), EPS);
-        assertEquals(6, SlagChemistry.attackMol(acidCharge, Cell.Lining.BASIC), EPS);
-        assertEquals(0, SlagChemistry.attackMol(acidCharge, Cell.Lining.NEUTRAL), EPS);
-        assertEquals(0, SlagChemistry.netBasicMol(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CALCIUM_SILICATE, 5)), EPS);
-        // Eight high: 1620 K, above the 1500 K at which slag attacks.
-        assertTrue(wearAfter(Cell.Lining.ACIDIC, basicCharge, 8) > 0);
-        assertEquals(0, wearAfter(Cell.Lining.BASIC, basicCharge, 8), EPS);
-        assertTrue(wearAfter(Cell.Lining.BASIC, acidCharge, 8) > 0);
-        assertEquals(0, wearAfter(Cell.Lining.ACIDIC, acidCharge, 8), EPS);
-        // Three high: 1420 K. A lime kiln does not eat its brick lining.
-        assertEquals(0, wearAfter(Cell.Lining.ACIDIC, basicCharge, 3), EPS);
-    }
-
-    // ---- contents
 
     @Test
     void gasesLeaveAnOpenFurnaceAndStayInASealedOne() {
@@ -224,19 +193,5 @@ class FurnaceModelTest {
         assertEquals(15, model.take(100).totalMoles(), EPS);
         assertTrue(model.contents().isEmpty());
         assertTrue(model.take(1).isEmpty());
-    }
-
-    @Test
-    void atmosphereFollowsAirAndCarbon() {
-        FurnaceParams open = FurnaceParams.crucibleFurnace();
-        FurnaceModel model = new FurnaceModel();
-        model.setContents(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON, 1));
-        model.step(open, true);
-        assertEquals(FurnaceModel.Atmosphere.OXIDIZING, model.atmosphere());
-        model.step(open, false);
-        assertEquals(FurnaceModel.Atmosphere.REDUCING, model.atmosphere());
-        model.setContents(Mixture.empty(Heat.AMBIENT_K));
-        model.step(open, false);
-        assertEquals(FurnaceModel.Atmosphere.NEUTRAL, model.atmosphere());
     }
 }

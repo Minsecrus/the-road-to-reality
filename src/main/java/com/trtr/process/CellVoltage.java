@@ -113,16 +113,6 @@ public final class CellVoltage {
         return volts(process, amperes, carrier(process, electrolyte));
     }
 
-    /** 每 mol 产品的耗电，kJ = n × 96.5 × 槽压。 */
-    public static double kilojoulesPerMol(Process process, double amperes, double molPerL) {
-        return process.electronsPerProduct() * Electrolysis.KJ_PER_MOL_VOLT * volts(process, amperes, molPerL);
-    }
-
-    /** 一条 110 V 母线上最多串几只这样的槽。 */
-    public static int cellsOnBus(Process process, double amperes, double molPerL) {
-        return (int) Math.floor(com.trtr.network.ElectricSettlement.BUS_VOLTS / volts(process, amperes, molPerL) + 1e-9);
-    }
-
     /** 变成热的那部分功率，W = I²R。 */
     public static double heatWatts(Process process, double amperes, double molPerL) {
         return amperes * amperes * ohm(process, molPerL);

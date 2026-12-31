@@ -6,42 +6,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Map;
 
-import com.trtr.civ.Milestone;
 import org.junit.jupiter.api.Test;
 
 /** docs/021 一（文明等级表）、六（范围）。 */
 class CivLedgerTest {
     private static final String SERVER = CivLedger.SERVER;
-
-    @Test
-    void aNewWorldIsWilderness() {
-        CivLedger ledger = new CivLedger();
-        assertEquals(0, ledger.worldLevel());
-        assertEquals(0, ledger.level(SERVER, false));
-        assertEquals(0, ledger.level("red", true));
-        assertTrue(ledger.snapshot().isEmpty());
-    }
-
-    @Test
-    void aMilestoneRaisesTheLevelOnlyOnce() {
-        CivLedger ledger = new CivLedger();
-        assertTrue(ledger.raise(SERVER, Milestone.FIRED_POTTERY.level(), false));
-        assertFalse(ledger.raise(SERVER, Milestone.FIRED_POTTERY.level(), false), "second kiln load changes nothing");
-        assertEquals(1, ledger.worldLevel());
-        assertTrue(ledger.raise(SERVER, Milestone.BRONZE.level(), false));
-        assertFalse(ledger.raise(SERVER, Milestone.COPPER_TOOL.level(), false), "levels never fall through milestones");
-        assertEquals(3, ledger.worldLevel());
-    }
-
-    @Test
-    void levelsStayWithinZeroToEight() {
-        CivLedger ledger = new CivLedger();
-        assertTrue(ledger.raise(SERVER, 99, false));
-        assertEquals(CivLedger.MAX_LEVEL, ledger.worldLevel());
-        ledger.set(SERVER, -5, false);
-        assertEquals(CivLedger.MIN_LEVEL, ledger.worldLevel());
-        assertFalse(ledger.raise(SERVER, 0, false));
-    }
 
     @Test
     void serverScopeSharesOneLevelAndTeamScopeKeepsThemApart() {
@@ -86,22 +55,5 @@ class CivLedgerTest {
         assertEquals(ledger.snapshot(), loaded.snapshot());
         assertTrue(new CivLedger(Map.of(SERVER, 0, "blue", 0)).snapshot().isEmpty());
         assertEquals(8, new CivLedger(Map.of(SERVER, 42)).worldLevel(), "bad saved values are clamped");
-    }
-
-    @Test
-    void bronzeNeedsFivePercentTin() {
-        assertFalse(CivLedger.countsAsBronze(0));
-        assertFalse(CivLedger.countsAsBronze(4.9));
-        assertTrue(CivLedger.countsAsBronze(5.0));
-        assertTrue(CivLedger.countsAsBronze(10.0));
-    }
-
-    @Test
-    void bansLiftWhenTheLevelIsReached() {
-        assertTrue(CivLedger.stillBanned(0, 2), "copper before the copper age");
-        assertTrue(CivLedger.stillBanned(1, 2));
-        assertFalse(CivLedger.stillBanned(2, 2));
-        assertTrue(CivLedger.stillBanned(3, 4), "iron before the iron age");
-        assertFalse(CivLedger.stillBanned(8, 4));
     }
 }

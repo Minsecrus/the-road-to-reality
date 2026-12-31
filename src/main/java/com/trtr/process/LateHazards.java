@@ -104,11 +104,6 @@ public final class LateHazards {
         public boolean clear() {
             return latent <= 1e-9 && active <= 1e-9;
         }
-
-        /** 还没结算的伤害合计。 */
-        public double pendingDamage() {
-            return (latent + active) * NO2_DAMAGE_PER_DOSE;
-        }
     }
 
     /** 在这个浓度里待一秒记多少份剂量；protection 是防护减免的比例（0～1）。 */

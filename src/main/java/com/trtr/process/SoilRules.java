@@ -26,10 +26,6 @@ public final class SoilRules {
             k = clamp(k, 0, MAX_NUTRIENT);
             ph = clamp(ph, MIN_PH, MAX_PH);
         }
-
-        public Soil withFallowSince(long day) {
-            return new Soil(n, p, k, ph, leach, burned, day);
-        }
     }
 
     /** 作物的需求与带走量。带走量为负表示固氮。 */

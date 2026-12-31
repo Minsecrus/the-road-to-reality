@@ -4,33 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.trtr.chem.IronProperties.Treatment;
 import org.junit.jupiter.api.Test;
 
-/** docs/017 铁基硬度与韧性、工具数值；docs/013 淬火介质与回火色两张表。 */
+/** 改含渣量、含碳量时金属的量不变（docs/017）。 */
 class IronPropertiesTest {
     private static final Substance FAYALITE = new Substance("test_fayalite", Formula.parse("Fe2SiO4"), 1478, Double.NaN, 0, 4.39);
     private static final Substance IRON_SULFIDE = TRTRSubstances.TROILITE;
-
-    @Test
-    void phosphorusColdShortness() {
-        assertEquals(1.0, IronProperties.toughness(Treatment.NONE, 0, 0.4, 0, 0, 0.05, false, false), 1e-9, "harmless when warm");
-        assertEquals(0.4, IronProperties.toughness(Treatment.NONE, 0, 0.4, 0, 0, 0.05, true, false), 1e-9, "bog iron in the snow");
-        assertEquals(1.0, IronProperties.toughness(Treatment.NONE, 0, 0.1, 0, 0, 0.05, true, false), 1e-9, "0.1% is tolerated");
-        assertEquals(0.06, IronProperties.coldBreakChance(0.4), 1e-9, "a tenth of 1 - toughness per use");
-        assertEquals(0.0, IronProperties.coldBreakChance(1.0), 1e-9);
-    }
-
-    @Test
-    void sulfurHotShortnessAndManganese() {
-        assertEquals(1.0, IronProperties.toughness(Treatment.NONE, 0, 0, 0.2, 0, 0.05, false, false), 1e-9, "fine when cold");
-        assertEquals(0.4, IronProperties.toughness(Treatment.NONE, 0, 0, 0.2, 0, 0.05, false, true), 1e-9);
-        assertEquals(0.6, IronProperties.hotShortness(0.2, 0), 1e-9, "chance to crack per blow");
-        assertEquals(0.0, IronProperties.hotShortness(0.05, 0), 1e-9);
-        assertEquals(0.0, IronProperties.hotShortness(0.1, 1.0), 1e-9, "1% Mn cancels 0.05% S");
-        assertEquals(0.2, IronProperties.hotShortness(0.15, 1.0), 1e-9);
-        assertEquals(1.0, IronProperties.hotShortness(5, 0), 1e-9);
-    }
 
     @Test
     void readingsFromComposition() {

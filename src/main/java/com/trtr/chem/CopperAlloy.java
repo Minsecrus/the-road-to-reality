@@ -86,11 +86,6 @@ public final class CopperAlloy {
         return Math.max(0, limit);
     }
 
-    /** 冷锻到上限时的硬度。 */
-    public static double fullyWorkedHardness(Mixture metal) {
-        return hardness(metal, workLimit(metal));
-    }
-
     /** τ = 1 − 0.08 × max(0, Fe% − 1) − 0.25 × S% − 0.04 × max(0, Sn% − 10) − 0.05 × Pb%，最低 0.15。 */
     public static double toughness(Mixture metal) {
         double toughness = 1.0
