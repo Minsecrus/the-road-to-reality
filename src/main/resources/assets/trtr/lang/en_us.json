@@ -5484,7 +5484,7 @@
   "watch_stop.trtr.bed": "%s has no bed under a roof",
   "watch_stop.trtr.bunk": "the settlement is not wholly inside the square, so %s cannot go home, and there is no roofed bed for him within %s blocks of the clock",
   "watch_stop.trtr.sick": "%s is ill or hurt",
-  "watch_stop.trtr.gone": "%s is gone",
+  "watch_stop.trtr.gone": "the watchman is gone",
   "watch_stop.trtr.clock": "%s has not struck the clock for three hours: he cannot reach it, or the air there is foul",
   "block.trtr.watchman_clock": "Watchman's Clock"
 }

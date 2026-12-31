@@ -81,4 +81,4 @@ icon: trtr:utility_pole
 
 线路中间的区块没有加载，电照样送得到。只要有玩家在线路任何一处附近，整条线的每个终端（线接到机器或导线的地方）周围 3×3 个区块就一直运转，电厂不会因为离得远停下来。所以发电机、水池、锅炉和它们的漏斗要放在瓷套管旁边这几个区块里。
 
-线路附近没有人，两头就都停下。游戏规则 `trtrPowerLinesKeepLoaded` 设成 `false`，线路不再保持区块加载；`trtrMachineHazards` 设成 `false`，不打雷、不结冰、不伤人，过载和瓷瓶的限度还在。
+线路附近没有人，两头就都停下；想让它们接着开，两头各派人值班，见[移民与贸易](/guide/settlers)。游戏规则 `trtrPowerLinesKeepLoaded` 设成 `false`，线路不再保持区块加载；`trtrMachineHazards` 设成 `false`，不打雷、不结冰、不伤人，过载和瓷瓶的限度还在。

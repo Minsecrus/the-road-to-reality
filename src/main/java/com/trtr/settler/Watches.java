@@ -2,22 +2,31 @@ package com.trtr.settler;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import com.trtr.TRTR;
 import com.trtr.block.Looks;
 import com.trtr.process.SettlerRules;
 import com.trtr.process.WatchRules;
 import com.trtr.radiation.Exposure;
+import it.unimi.dsi.fastutil.longs.LongIterator;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongSet;
+import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
@@ -51,9 +60,37 @@ public final class Watches {
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof ServerLevel level && level.getGameTime() % INTERVAL == 0 && level.tickRateManager().runsNormally()) {
-            pass(level);
+        if (!(event.getLevel() instanceof ServerLevel level) || !level.tickRateManager().runsNormally()) return;
+        if (level.getGameTime() % INTERVAL == 0) pass(level);
+        grow(level);
+    }
+
+    /** 每个世界里此刻有人看着的区块；几片重叠的地方只记一次。 */
+    private static final Map<ServerLevel, LongSet> WATCHED = new WeakHashMap<>();
+    /** 原版只在离玩家这么多格以内的区块里走随机刻。 */
+    private static final double RANDOM_TICK_RANGE = 128;
+
+    /**
+     * 庄稼、树、晾着的东西靠随机刻，原版只给玩家近旁的区块。不补上的话，聚落里的农夫收完一茬就没有下一茬。
+     * NeoForge 能让加载票带随机刻，但那种票过期以后记录不清（DistanceManager.forcedTickets），所以自己来。
+     */
+    private static void grow(ServerLevel level) {
+        LongSet chunks = WATCHED.getOrDefault(level, LongSets.EMPTY_SET);
+        int speed = level.getGameRules().getInt(GameRules.RULE_RANDOMTICKING);
+        for (LongIterator each = chunks.iterator(); each.hasNext();) {
+            long at = each.nextLong();
+            if (!level.getChunkSource().isPositionTicking(at) || playerNear(level, new ChunkPos(at))) continue;
+            LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(at), ChunkPos.getZ(at));
+            if (chunk != null) level.tickChunk(chunk, speed);
         }
+    }
+
+    private static boolean playerNear(ServerLevel level, ChunkPos chunk) {
+        for (ServerPlayer player : level.players()) {
+            double dx = player.getX() - chunk.getMiddleBlockX(), dz = player.getZ() - chunk.getMiddleBlockZ();
+            if (!player.isSpectator() && dx * dx + dz * dz < RANDOM_TICK_RANGE * RANDOM_TICK_RANGE) return true;
+        }
+        return false;
     }
 
     /** 钟四周各管几个区块；0 是游戏规则关着。 */
@@ -63,6 +100,7 @@ public final class Watches {
 
     private static void pass(ServerLevel level) {
         int radius = radius(level);
+        WATCHED.remove(level);
         boolean someone = !level.getServer().getPlayerList().getPlayers().isEmpty();
         for (Settlement settlement : List.copyOf(SettlementData.get(level).all())) {
             if (settlement.watches().isEmpty()) continue;
@@ -97,6 +135,8 @@ public final class Watches {
                 level.resetEmptyTime(); // a level without players stops its block entities after fifteen seconds, whatever is loaded
                 ChunkPos at = new ChunkPos(watch.post);
                 level.getChunkSource().addRegionTicket(SQUARE, at, WatchRules.reach(radius), at);
+                LongSet watched = WATCHED.computeIfAbsent(level, key -> new LongOpenHashSet());
+                ChunkPos.rangeClosed(at, radius).forEach(chunk -> watched.add(chunk.toLong()));
             }
             if (watch.onDuty != null) attend(level, settlement, watch, radius, shift, day);
             show(level, watch);

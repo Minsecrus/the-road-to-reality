@@ -82,6 +82,7 @@ public class WatchGameTests {
             set(battery.below(), Blocks.STONE);
             set(battery, ElectricModule.LEAD_ACID_BATTERY.get());
             set(battery.east(), ElectricModule.INCANDESCENT_LAMP.get());
+            set(battery.above(3), Blocks.OAK_LEAVES);
             for (BlockPos pos : List.of(battery, battery.east())) ((ElectricEndpoint) level.getBlockEntity(pos)).ensureElectricJoined();
             battery().fill();
             battery().setStoredJoules(battery().capacityJoules());
@@ -173,6 +174,9 @@ public class WatchGameTests {
                 })
                 .thenIdle(100)
                 .thenWaitUntil(() -> helper.assertTrue(scene.battery().storedJoules() < scene.joules, "The battery in the corner goes on feeding its lamp"))
+                .thenExecute(() -> rules.getRule(GameRules.RULE_RANDOMTICKING).set(3, server)) // nought on the test server
+                .thenWaitUntil(() -> helper.assertTrue(level.isEmptyBlock(scene.battery.above(3)), "Leaves without a tree wither there, so crops grow too"))
+                .thenExecute(() -> rules.getRule(GameRules.RULE_RANDOMTICKING).set(0, server))
                 .thenExecute(() -> { // the server restarts
                     SettlementData saved = SettlementData.load(SettlementData.get(level).save(new CompoundTag(), level.registryAccess()), level.registryAccess());
                     level.getDataStorage().set(SettlementData.NAME, saved);

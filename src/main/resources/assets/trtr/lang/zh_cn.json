@@ -5484,7 +5484,7 @@
   "watch_stop.trtr.bed": "%s 没有带顶的床",
   "watch_stop.trtr.bunk": "聚落不全在这口钟管的那一片里，%s 回不去，钟旁边 %s 格以内又没有给他的带顶的床",
   "watch_stop.trtr.sick": "%s 的伤病还没养好",
-  "watch_stop.trtr.gone": "%s 不在了",
+  "watch_stop.trtr.gone": "值班的人不在了",
   "watch_stop.trtr.clock": "%s 三个小时没去打钟：走不到钟前，或者那里的空气坏了",
   "block.trtr.watchman_clock": "值班钟"
 }

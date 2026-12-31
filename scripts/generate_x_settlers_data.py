@@ -437,7 +437,7 @@ translations.update({
     'watch_stop.trtr.bunk': ('聚落不全在这口钟管的那一片里，%s 回不去，钟旁边 %s 格以内又没有给他的带顶的床',
                              'the settlement is not wholly inside the square, so %s cannot go home, and there is no roofed bed for him within %s blocks of the clock'),
     'watch_stop.trtr.sick': ('%s 的伤病还没养好', '%s is ill or hurt'),
-    'watch_stop.trtr.gone': ('%s 不在了', '%s is gone'),
+    'watch_stop.trtr.gone': ('值班的人不在了', 'the watchman is gone'),
     'watch_stop.trtr.clock': ('%s 三个小时没去打钟：走不到钟前，或者那里的空气坏了', '%s has not struck the clock for three hours: he cannot reach it, or the air there is foul'),
     'message.trtr.list_comma': ('、', ', '),
     'message.trtr.market_wants': ('居民还想买，集市上没有：%s', 'People would also buy, but the market has none: %s'),
