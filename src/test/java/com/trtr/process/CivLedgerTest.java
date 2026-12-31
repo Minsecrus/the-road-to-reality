@@ -54,6 +54,6 @@ class CivLedgerTest {
         assertEquals(4, loaded.level("red", true));
         assertEquals(ledger.snapshot(), loaded.snapshot());
         assertTrue(new CivLedger(Map.of(SERVER, 0, "blue", 0)).snapshot().isEmpty());
-        assertEquals(8, new CivLedger(Map.of(SERVER, 42)).worldLevel(), "bad saved values are clamped");
+        assertEquals(CivLedger.MAX_LEVEL, new CivLedger(Map.of(SERVER, 42)).worldLevel(), "bad saved values are clamped");
     }
 }
