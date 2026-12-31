@@ -140,4 +140,4 @@
 - 连续量的液位、流速显示：分档已经够认。
 - 压滤机、布袋除尘、钢瓶、风机：滤布架并排、储气柜和气路已经做到同样的事。
 
-参考：Ullmann《Encyclopedia of Industrial Chemistry》；Percy《Iron and Steel》；Lunge《Sulphuric Acid and Alkali》；ASM《Metals Handbook》。铜中杂质对电阻的影响取自 ASM 的表，凭记忆录入，未核原表。
+参考：Ullmann《Encyclopedia of Industrial Chemistry》；Percy《Iron and Steel》；Lunge《Sulphuric Acid and Alkali》；ASM《Metals Handbook》。铜中杂质对电阻的影响取自 ASM Specialty Handbook《Copper and Copper Alloys》表 3。

@@ -49,12 +49,17 @@ public final class Conductors {
     /** 纯铜 293 K 的电阻率，μΩ·cm。 */
     private static final double COPPER_RESISTIVITY = 1.68;
     /**
-     * 溶在铜里的杂质每 1% 质量让电阻率增加多少 μΩ·cm（ASM 铜合金手册“杂质对导电率的影响”表的数，凭记忆录入，未核原表）。
-     * 铁、磷最伤导电；银、锌、铅几乎不碍事。
+     * 溶在铜里的杂质每 1%（重量）让电阻率增加多少 μΩ·cm。铁、磷最伤导电；银、锌几乎不碍事。
+     *
+     * <p>每一行都核对过 ASM Specialty Handbook: Copper and Copper Alloys（2001）引言第 4 页表 3
+     * “Solubility limits and electrical resistivity effects of copper alloying elements”（按重量百分数，不是原子百分数）。
+     * 原表里的硫、硒、碲、氧没有录：它们在铜里几乎不溶（不到 0.003%），成了化合物夹在晶界，不按这个数添电阻。
      */
-    private static final java.util.Map<Element, Double> RESISTIVITY_PER_PERCENT = java.util.Map.of(
-            Element.FE, 10.6, Element.P, 14.0, Element.AS, 6.8, Element.SB, 2.9, Element.SN, 1.65,
-            Element.NI, 1.2, Element.PB, 1.02, Element.AG, 0.355, Element.ZN, 0.286);
+    private static final Map<Element, Double> RESISTIVITY_PER_PERCENT = Map.ofEntries(
+            Map.entry(Element.P, 14.3), Map.entry(Element.FE, 10.6), Map.entry(Element.CO, 7.3), Map.entry(Element.SI, 7.0),
+            Map.entry(Element.AS, 5.67), Map.entry(Element.MN, 3.37), Map.entry(Element.SB, 2.9), Map.entry(Element.AL, 2.22),
+            Map.entry(Element.SN, 1.65), Map.entry(Element.NI, 1.2), Map.entry(Element.PB, 1.02), Map.entry(Element.PT, 0.635),
+            Map.entry(Element.AG, 0.355), Map.entry(Element.ZN, 0.286), Map.entry(Element.AU, 0.185));
 
     /** 这份金属做成导线的相对电阻。 */
     public static double relativeResistance(Mixture metal) {
