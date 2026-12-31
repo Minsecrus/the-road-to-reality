@@ -41,6 +41,8 @@ for key, zh, en in [
     ('electrolysis', '电解', 'Electrolysis'),
     ('electric_heat', '电热与电弧', 'Electric Heat and Arc'),
     ('synthesis', '合成与轻金属', 'Synthesis and Light Metals'),
+    # after electricity
+    ('organic', '煤焦油：分馏、染料、药、电木', 'Coal Tar: Fractions, Dyes, Medicine, Bakelite'),
 ]:
     T[f'compat.trtr.category.{key}'] = (zh, en)
     # EMI looks its category names up under this key when a plugin does not override getName.
@@ -262,6 +264,35 @@ COND = {
     'tube_furnace': ('料舟通氢，1100 K 还原', 'Hydrogen over the boat at 1100 K'),
     'silvering': ('罐里装硝酸银的氨水，每面用银 0.1 mol；罐子留下', 'The jar holds silver nitrate in ammonia water, 0.1 mol of silver a mirror; you keep the jar'),
     'thermite': ('镁条引燃，一次反应到底', 'Lit with magnesium; it runs to the end in one go'),
+    # coal tar (docs/038)
+    'wash_oil': ('洗油吃进自身质量的 %s%%，洗的是沸点 %s K 以下的轻油（苯、甲苯）',
+                 'The wash oil takes up %s%% of its weight of the light oil (benzene, toluene) boiling below %s K'),
+    'tar_still': ('甑上砌 %s 节精馏柱：裸甑分不开 %s K 的沸点差，砌柱后缩到 %s K；中油凉到 %s K 以下，萘自己结晶沉底',
+                  'With %s column sections on the still: a bare pot cannot split boilers %s K apart, the column cuts that to %s K; cool the middle oil below %s K and its naphthalene crystallises out'),
+    'phenol_extraction': ('碱液把焦油酸洗成酚钠进水层，通二氧化碳又顶出来，细晶在沉降池落底刮成石炭酸',
+                          'Caustic washes the tar acid out as phenolate into the water layer; carbon dioxide springs it back, and the fine crystals settle in a tank to be scraped as carbolic acid'),
+    'salicylic_window': ('干酚钠在管式炉里烧热再退火，降温穿过 %s～%s K 的窗口吃下二氧化碳成水杨酸钠，加硫酸游离出水杨酸',
+                         'Dry phenolate heats then anneals in the tube furnace; falling back through the %s–%s K window it takes up carbon dioxide to sodium salicylate, and sulfuric acid frees the salicylic acid'),
+    'dye_nitration': ('常温混酸硝化，别让它热过 %s K（过热直奔二硝基苯）',
+                      'Mixed-acid nitration kept cold, below %s K (hotter runs on to dinitrobenzene)'),
+    'dye_reduction': ('铁屑加一点盐酸，煮开还原；铁屑多给些，先把剩的硫酸吃成绿矾再还原',
+                      'Iron filings and a little hydrochloric acid, reduced at the boil; give iron enough to first kill the spent sulfuric acid as copperas'),
+    'dye_oxidation': ('冷着（%s K 以下）用铬酸盐氧化苯胺，苯胺紫沉底，染羊毛和布',
+                      'Chromate oxidises the aniline cold (below %s K); the mauve drops and dyes wool and cloth'),
+    'madder_oxidation': ('铬酸氧化蒽成蒽醌；蒽不够时萘在 %s～%s K 过五氧化二钒成苯酐，再和苯闭环补上',
+                         'Chromate oxidises anthracene to anthraquinone; when anthracene is short, naphthalene over vanadia at %s–%s K gives phthalic anhydride, which closes with benzene to make up the rest'),
+    'madder_fusion': ('蒽醌和烧碱在管式炉里通氧熔融氧化成茜素，明矾媒染才咬得住毛和布',
+                      'Anthraquinone fuses with caustic under air in the tube furnace to alizarin, which bites wool and cloth only over an alum mordant'),
+    'wood_spirit': ('%s 根原木隔绝空气烧到 %s K、保温 %s 秒，每根出约 %s 份甲醇，木炭和木焦油留在釜里',
+                    '%s logs charred without air at %s K for %s s; each gives about %s mol of methanol, with charcoal and wood tar left in the retort'),
+    'formox': ('甲醇蒸气带空气过银网（%s K 以上）氧化脱氢成甲醛，从吸收塔收成福尔马林',
+               'Methanol vapour with air over a silver gauze (above %s K) dehydrogenates to formaldehyde, washed into water as formalin'),
+    'resin_condensation': ('酚和福尔马林酸催化缩成线型酚醛树脂，还会熔的中间体',
+                           'Phenol and formalin condense under acid to a linear phenolic resin, an intermediate that still melts'),
+    'press_cure': ('蒸汽夹层把平台压在 %s K，到 %s K 树脂交联固化，%s 块树脂一张，约 %s 秒一张；电木不再熔化',
+                   'The steam jacket holds the platen at %s K; from %s K the resin cures, %s lumps a sheet, about %s s a sheet — and bakelite will not melt again'),
+    'creosote_prop': ('一罐杂酚油对着支柱或棚梁倒出 %s 份，木头从此不腐',
+                      'A jar of creosote painted onto a prop or cap gives up %s mol; the wood no longer rots'),
 }
 for key, values in COND.items():
     T[f'compat.trtr.cond.{key}'] = values

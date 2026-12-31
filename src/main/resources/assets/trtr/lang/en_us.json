@@ -5284,5 +5284,21 @@
   "block.trtr.tarmac": "Tarmac",
   "tooltip.trtr.tarmac": "Pitch-bound crushed stone (1902): a paved road to the settlers, and it does not rot in the rain",
   "message.trtr.gas_benzene": "A sweet smell and the head swims: benzene in the air",
-  "tag.item.trtr.insulators": "Insulators"
+  "tag.item.trtr.insulators": "Insulators",
+  "compat.trtr.category.organic": "Coal Tar: Fractions, Dyes, Medicine, Bakelite",
+  "emi.category.trtr.organic": "Coal Tar: Fractions, Dyes, Medicine, Bakelite",
+  "compat.trtr.cond.wash_oil": "The wash oil takes up %s%% of its weight of the light oil (benzene, toluene) boiling below %s K",
+  "compat.trtr.cond.tar_still": "With %s column sections on the still: a bare pot cannot split boilers %s K apart, the column cuts that to %s K; cool the middle oil below %s K and its naphthalene crystallises out",
+  "compat.trtr.cond.phenol_extraction": "Caustic washes the tar acid out as phenolate into the water layer; carbon dioxide springs it back, and the fine crystals settle in a tank to be scraped as carbolic acid",
+  "compat.trtr.cond.salicylic_window": "Dry phenolate heats then anneals in the tube furnace; falling back through the %s–%s K window it takes up carbon dioxide to sodium salicylate, and sulfuric acid frees the salicylic acid",
+  "compat.trtr.cond.dye_nitration": "Mixed-acid nitration kept cold, below %s K (hotter runs on to dinitrobenzene)",
+  "compat.trtr.cond.dye_reduction": "Iron filings and a little hydrochloric acid, reduced at the boil; give iron enough to first kill the spent sulfuric acid as copperas",
+  "compat.trtr.cond.dye_oxidation": "Chromate oxidises the aniline cold (below %s K); the mauve drops and dyes wool and cloth",
+  "compat.trtr.cond.madder_oxidation": "Chromate oxidises anthracene to anthraquinone; when anthracene is short, naphthalene over vanadia at %s–%s K gives phthalic anhydride, which closes with benzene to make up the rest",
+  "compat.trtr.cond.madder_fusion": "Anthraquinone fuses with caustic under air in the tube furnace to alizarin, which bites wool and cloth only over an alum mordant",
+  "compat.trtr.cond.wood_spirit": "%s logs charred without air at %s K for %s s; each gives about %s mol of methanol, with charcoal and wood tar left in the retort",
+  "compat.trtr.cond.formox": "Methanol vapour with air over a silver gauze (above %s K) dehydrogenates to formaldehyde, washed into water as formalin",
+  "compat.trtr.cond.resin_condensation": "Phenol and formalin condense under acid to a linear phenolic resin, an intermediate that still melts",
+  "compat.trtr.cond.press_cure": "The steam jacket holds the platen at %s K; from %s K the resin cures, %s lumps a sheet, about %s s a sheet — and bakelite will not melt again",
+  "compat.trtr.cond.creosote_prop": "A jar of creosote painted onto a prop or cap gives up %s mol; the wood no longer rots"
 }

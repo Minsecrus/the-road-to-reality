@@ -5284,5 +5284,21 @@
   "block.trtr.tarmac": "沥青路面",
   "tooltip.trtr.tarmac": "煤沥青拌碎石（1902）：居民认的硬化路，雨天也不烂",
   "message.trtr.gas_benzene": "一股甜味，头开始晕：屋里是苯气",
-  "tag.item.trtr.insulators": "绝缘子"
+  "tag.item.trtr.insulators": "绝缘子",
+  "compat.trtr.category.organic": "煤焦油：分馏、染料、药、电木",
+  "emi.category.trtr.organic": "煤焦油：分馏、染料、药、电木",
+  "compat.trtr.cond.wash_oil": "洗油吃进自身质量的 %s%%，洗的是沸点 %s K 以下的轻油（苯、甲苯）",
+  "compat.trtr.cond.tar_still": "甑上砌 %s 节精馏柱：裸甑分不开 %s K 的沸点差，砌柱后缩到 %s K；中油凉到 %s K 以下，萘自己结晶沉底",
+  "compat.trtr.cond.phenol_extraction": "碱液把焦油酸洗成酚钠进水层，通二氧化碳又顶出来，细晶在沉降池落底刮成石炭酸",
+  "compat.trtr.cond.salicylic_window": "干酚钠在管式炉里烧热再退火，降温穿过 %s～%s K 的窗口吃下二氧化碳成水杨酸钠，加硫酸游离出水杨酸",
+  "compat.trtr.cond.dye_nitration": "常温混酸硝化，别让它热过 %s K（过热直奔二硝基苯）",
+  "compat.trtr.cond.dye_reduction": "铁屑加一点盐酸，煮开还原；铁屑多给些，先把剩的硫酸吃成绿矾再还原",
+  "compat.trtr.cond.dye_oxidation": "冷着（%s K 以下）用铬酸盐氧化苯胺，苯胺紫沉底，染羊毛和布",
+  "compat.trtr.cond.madder_oxidation": "铬酸氧化蒽成蒽醌；蒽不够时萘在 %s～%s K 过五氧化二钒成苯酐，再和苯闭环补上",
+  "compat.trtr.cond.madder_fusion": "蒽醌和烧碱在管式炉里通氧熔融氧化成茜素，明矾媒染才咬得住毛和布",
+  "compat.trtr.cond.wood_spirit": "%s 根原木隔绝空气烧到 %s K、保温 %s 秒，每根出约 %s 份甲醇，木炭和木焦油留在釜里",
+  "compat.trtr.cond.formox": "甲醇蒸气带空气过银网（%s K 以上）氧化脱氢成甲醛，从吸收塔收成福尔马林",
+  "compat.trtr.cond.resin_condensation": "酚和福尔马林酸催化缩成线型酚醛树脂，还会熔的中间体",
+  "compat.trtr.cond.press_cure": "蒸汽夹层把平台压在 %s K，到 %s K 树脂交联固化，%s 块树脂一张，约 %s 秒一张；电木不再熔化",
+  "compat.trtr.cond.creosote_prop": "一罐杂酚油对着支柱或棚梁倒出 %s 份，木头从此不腐"
 }
