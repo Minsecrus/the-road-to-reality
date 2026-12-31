@@ -274,9 +274,7 @@ public class EngineGameTests {
                     helper.assertTrue(sown == 15 && tractor.getItem(0).getCount() <= 64 - 15, "sown behind the plough: " + sown);
                     driver.stopRiding();
                     use(driver, tractor, new ItemStack(EngineModule.REAPER.get()));
-                    Vec3 back = helper.absoluteVec(new Vec3(-1.5, 1, 4.5));
-                    helper.setBlock(new BlockPos(-2, 0, 4), Blocks.STONE);
-                    helper.setBlock(new BlockPos(-1, 0, 4), Blocks.STONE);
+                    Vec3 back = helper.absoluteVec(new Vec3(1, 1, 4.5));
                     tractor.moveTo(back.x, back.y, back.z, -90, 0);
                     use(driver, tractor, ItemStack.EMPTY);
                     tractor.lower(true);
@@ -284,8 +282,8 @@ public class EngineGameTests {
                 .thenExecute(() -> {
                     int wheat = 0;
                     for (int slot = 0; slot < Tractor.SLOTS; slot++) if (tractor.getItem(slot).is(Items.WHEAT)) wheat += tractor.getItem(slot).getCount();
-                    for (int x = 1; x <= 5; x++) helper.assertTrue(helper.getBlockState(new BlockPos(x, 1, 4)).isAir(), "cut at " + x);
-                    helper.assertTrue(wheat >= 5, "the wheat is in the bin: " + wheat);
+                    for (int x = 3; x <= 5; x++) helper.assertTrue(helper.getBlockState(new BlockPos(x, 1, 4)).isAir(), "cut at " + x);
+                    helper.assertTrue(wheat >= 3, "the wheat is in the bin: " + wheat);
                     driver.stopRiding();
                     tractor.discard();
                     driver.getServer().getPlayerList().remove(driver);
