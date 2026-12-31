@@ -38,14 +38,16 @@ icon: trtr:lorry
 
 实际能跑多快还要看轮胎。四条一副，拿着对车右键换；胎的提示上写着限速和里程。
 
-| 胎 | 限速，公里/时 | 空车能走 | 满载、拖着农具 |
+| 胎 | 限速，公里/时 | 空车能走，公里 | 满载或拖农具能走，公里 |
 |---|---|---|---|
-| 光轮辋 | 13 | 不磨 | 照旧 |
-| <Item id="trtr:leather_tyre" /> | 25 | 8 公里 | 照旧 |
-| <Item id="trtr:solid_tyre" /> | 29 | 60 公里 | 照旧 |
-| <Item id="trtr:pneumatic_tyre" /> | 90 | 40 公里 | 照旧——天然胶跑不热，拉重货选它 |
-| <Item id="trtr:sbr_tyre" /> | 90 | 90 公里 | 磨得快 2.5 倍：空车快路最划算 |
-| <Item id="trtr:buna_tyre" /> | 50 | 6 公里 | 磨得快 2 倍 |
+| 光轮辋 | 13 | 不磨 | 不磨 |
+| <Item id="trtr:leather_tyre" /> | 25 | 8 | 8 |
+| <Item id="trtr:solid_tyre" /> | 29 | 60 | 60 |
+| <Item id="trtr:pneumatic_tyre" /> | 90 | 40 | 40 |
+| <Item id="trtr:sbr_tyre" /> | 90 | 90 | 36 |
+| <Item id="trtr:buna_tyre" /> | 50 | 6 | 3 |
+
+拉重货用天然橡胶胎，空车跑长路用丁苯胎。
 
 橡胶胎怎么做见[橡胶](/guide/rubber)。
 

@@ -7,6 +7,7 @@ scripts/_texture_inspect/atlas_polymer.png. Same input, same output.
 """
 from __future__ import annotations
 
+from math import atan2, hypot, tau
 from random import Random
 
 from PIL import Image
@@ -113,16 +114,45 @@ def solid_tyre() -> Image.Image:
                 '.23RS...SR32', '.23RSSSSSR32', '..33RRRRR33', '..2333333332', '...22233322')
 
 
+def ring(tones, tread=lambda turn, radius: 0, band=None, hole=3.2) -> Image.Image:
+    """A tyre seen from the side, lit from the upper left. `tones` run from light to dark; `tread` darkens or lightens a
+    pixel by its turn (0 to 1) and radius; `band` = (radius, colour) paints the sidewall."""
+    img = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            dx, dy = x - 7.5, y - 7.5
+            radius = hypot(dx, dy)
+            if not hole <= radius <= 7.6:
+                continue
+            light = 1.4 + (dx + dy) / 6 + (0.9 if radius < hole + 0.9 else 0)
+            colour = tones[max(0, min(len(tones) - 1, round(light + tread((atan2(dy, dx) / tau) % 1, radius))))]
+            if radius > 6.75 or radius < hole + 0.45:
+                colour = (14, 14, 18)
+            elif band and abs(radius - band[0]) < 0.55:
+                colour = band[1][0 if dx + dy < 2 else 1]
+            img.putpixel((x, y), (*colour, 255))
+    return img
+
+
+def lugs(count, depth=1.6, inner=5.2):
+    """Tread blocks round the crown."""
+    return lambda turn, radius: depth if radius > inner and int(turn * count * 2) % 2 else 0
+
+
+BLACK = [(112, 112, 122), (84, 84, 94), (62, 62, 70), (44, 44, 52), (30, 30, 36)]
+GREY = [(150, 146, 138), (124, 120, 114), (102, 98, 94), (82, 78, 76), (62, 60, 58)]
+GUM = [(238, 214, 160), (218, 184, 122), (196, 156, 94), (166, 124, 70), (132, 94, 52)]
+PALE_GUM = [(250, 248, 240), (232, 228, 214), (210, 206, 190), (184, 178, 162), (150, 146, 132)]
+
+
 def green_tyre() -> Image.Image:
     """A pale uncured carcass, the plies showing."""
-    return draw(RUBBER, '.....aaaaa', '...aaabbbaa', '..abbLbbLbba', '..bL.....Lba', '.abL......Lb', '.ab........b', '.ab........b',
-                '.ab........b', '.abL......Lb', '..bL.....Lbb', '..abbLbbLbb', '...aabbbaa')
+    return ring(GUM, lambda turn, radius: 1 if int(turn * 32 + radius) % 2 else 0)
 
 
 def pneumatic_tyre() -> Image.Image:
-    """A black cord tyre, diagonal tread across the crown."""
-    return draw(DARK, '.....22222', '...222k2k22', '..2k2222k222', '..222....2k2', '.2k2......22', '.222......k2', '.2k2......22',
-                '.22........2', '.2k2......k2', '..22.....222', '..2k2222k22', '...222k222')
+    """The natural-rubber tyre of lorries and tractors: coarse blocks round the crown."""
+    return ring(BLACK, lugs(9, 2.4))
 
 
 def gloves() -> Image.Image:
@@ -190,20 +220,17 @@ def buna_tread_block() -> Image.Image:
 
 def sbr_green_tyre() -> Image.Image:
     """The SBR carcass before the press: paler gum over the same plies."""
-    return draw(PALE, '.....11111', '...111222211', '..122L22L2221', '..2L.....L21', '.12L......L2', '.12........2',
-                '.12........2', '.12........2', '.12L......L2', '..2L.....L22', '..122L22L22', '...112221')
+    return ring(PALE_GUM, lambda turn, radius: 1 if int(turn * 32 + radius) % 2 else 0)
 
 
 def sbr_tyre() -> Image.Image:
-    """The SBR tyre: chevron tread right round the crown — the fast tyre for paved roads."""
-    return draw(DARK, '.....22222', '...22k22k22', '..2k22k22k22', '..2k2....22k', '.2k2......2k', '.22k......k2',
-                '.2k2......2k', '.22........2', '.2k2......k2', '..2k2....k22', '..2k22k22k2', '...22k22k2')
+    """The SBR tyre of motor cars: fine tread and a white wall."""
+    return ring(BLACK, lugs(20, 0.8, 6), band=(4.9, ((236, 234, 226), (196, 194, 188))))
 
 
 def buna_tyre() -> Image.Image:
-    """The stopgap tyre: grey, bald in patches already."""
-    return draw(DARK, '.....ggggg', '...gggkkkgg', '..gkgggggkgg', '..gkg....ggk', '.ggg......gk', '.gkg......gg',
-                '.ggg......gk', '.gk........g', '.ggg......gk', '..gkg....kgg', '..ggkgggkgg', '...gggkkgg')
+    """The stopgap tyre: grey, bald, and cracked already."""
+    return ring(GREY, lambda turn, radius: 3 if any(abs(turn - crack) * radius < 0.13 for crack in (0.07, 0.31, 0.46, 0.7, 0.9)) else 0)
 
 
 def film() -> Image.Image:
