@@ -19,6 +19,15 @@ import net.minecraft.world.level.block.state.BlockState;
  * 满功率每秒 0.75 mol，到 200 atm 打不进为止。没有对着合成塔、或者没有气，就不吃功率。
  */
 public class CompressorBlockEntity extends MechanicalBlockEntity implements GasReceiver {
+    /** 压缩机能往里打气的高压设备：合成塔是头一个，聚合釜（docs/046）是第二个。 */
+    public interface Target {
+        /** 压力上限之内还装得下多少 mol。 */
+        double roomMol();
+
+        /** 打进去，装不下的退回来。 */
+        Mixture inject(Mixture gas);
+    }
+
     private Mixture buffer = Mixture.empty(Heat.AMBIENT_K);
     private double delivered;
 
@@ -35,9 +44,9 @@ public class CompressorBlockEntity extends MechanicalBlockEntity implements GasR
         return delivered;
     }
 
-    private AmmoniaConverterBlockEntity target() {
+    private Target target() {
         BlockPos pos = worldPosition.relative(getBlockState().getValue(MachineBlock.FACING));
-        return level != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof AmmoniaConverterBlockEntity converter
+        return level != null && level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Target converter
                 ? converter : null;
     }
 
@@ -54,14 +63,14 @@ public class CompressorBlockEntity extends MechanicalBlockEntity implements GasR
 
     @Override
     public double demandWatts() {
-        AmmoniaConverterBlockEntity target = target();
-        return target == null || buffer.isEmpty() || AmmoniaLoop.room(target.loop(), target.temperatureK()) <= 1e-6
+        Target target = target();
+        return target == null || buffer.isEmpty() || target.roomMol() <= 1e-6
                 ? 0 : AmmoniaLoop.COMPRESSOR_WATTS;
     }
 
     @Override
     protected void work(double ratio) {
-        AmmoniaConverterBlockEntity target = target();
+        Target target = target();
         if (ratio <= 0 || target == null || buffer.isEmpty()) {
             return;
         }

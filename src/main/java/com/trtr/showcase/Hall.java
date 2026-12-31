@@ -61,6 +61,9 @@ public enum Hall {
     private static final Set<String> GRID_BLOCKS = Set.of("alternator", "induction_motor", "transformer_coil", "mercury_rectifier",
             "capacitor_bank", "synchroscope");
 
+    /** Polymer vessels registered by the fluid module (docs/046): shown with the plastics, not the vats. */
+    private static final Set<String> POLYMER_BLOCKS = Set.of("plastic_pail", "plastic_tank", "ptfe_lined_tank");
+
     private final List<String> modules;
 
     Hall(String... modules) {
@@ -82,6 +85,7 @@ public enum Hall {
     public static Hall of(String module, String path) {
         if (STONE_AGE.contains(path) && (module.equals("core") || module.equals("life"))) return STONE;
         if (GRID_BLOCKS.contains(path)) return GRID;
+        if (POLYMER_BLOCKS.contains(path)) return PETROLEUM;
         for (Hall hall : values()) {
             if (hall.modules.contains(module)) return hall;
         }

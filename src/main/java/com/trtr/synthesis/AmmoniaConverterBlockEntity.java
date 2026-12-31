@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 下面垫篝火开车。普通碳钢壳体在高压热氢里 20 分钟后爆裂；装了软铁内衬或含铬钢内筒就没事。
  * 潜行空手放空回路（CO、CO2 这些惰性气只能这样排掉）。
  */
-public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements CatalystBlock.Holder {
+public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements CatalystBlock.Holder, CompressorBlockEntity.Target {
     private Mixture loop = Mixture.empty(Heat.AMBIENT_K);
     private double temperature = Heat.AMBIENT_K;
     private ItemStack catalyst = ItemStack.EMPTY;
@@ -100,7 +100,13 @@ public class AmmoniaConverterBlockEntity extends SynthesisBlockEntity implements
         return true;
     }
 
+    @Override
+    public double roomMol() {
+        return AmmoniaLoop.room(loop, temperature);
+    }
+
     /** 压缩机往回路里打气：到 200 atm 为止，返回打不进去的。带进来的硫使触媒永久中毒。 */
+    @Override
     public Mixture inject(Mixture gas) {
         double total = gas.totalMoles();
         double room = AmmoniaLoop.room(loop, temperature);

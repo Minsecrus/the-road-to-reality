@@ -53,6 +53,7 @@ public enum ProcessCategory {
     SEMICONDUCTOR("trtr:crystal_puller", "trtr:chlorination_bed", "trtr:rectifying_column", "trtr:siemens_reactor", "trtr:zone_refiner",
             "trtr:wafer_saw", "trtr:diffusion_furnace", "trtr:etching_sink", "trtr:clean_bench", "trtr:mask_aligner"),
     NUCLEAR("trtr:metal_fuel_slug", "trtr:pile_console", "trtr:tube_furnace", "trtr:heavy_water_cell"),
+    POLYMER("trtr:autoclave", "trtr:extruder", "trtr:calender", "trtr:vulcanising_pan", "trtr:soot_channel"),
     REACTION("trtr:crucible");
 
     private final List<String> workstations;

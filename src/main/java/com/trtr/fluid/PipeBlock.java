@@ -48,6 +48,7 @@ public class PipeBlock extends ConnectedBlock {
         return gravityOnly ? Integer.MAX_VALUE : switch (material) {
             case LEAD -> 20;
             case CAST_IRON -> 50;
+            case PVC, POLYETHYLENE -> 40; // 硬 PVC 压力管按 PN4 一档折 4 atm
             default -> 10;
         };
     }

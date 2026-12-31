@@ -17,7 +17,9 @@ import com.trtr.chem.TRTRSubstances;
 public final class MaterialCompatibility {
     public enum Material {
         WOOD(370), EARTHENWARE(1300), GLAZED(1300), GLASS(800), BOROSILICATE(1050), COPPER(1300), LEAD(550),
-        IRON(1400), CAST_IRON(1400), STAINLESS(1300), PLATINUM(2000), GRAPHITE(3000), GALVANIZED(600);
+        IRON(1400), CAST_IRON(1400), STAINLESS(1300), PLATINUM(2000), GRAPHITE(3000), GALVANIZED(600),
+        // 聚合物（docs/046）：上限是软化点——聚乙烯 350 K、硬 PVC 330 K、聚四氟乙烯长期 530 K。
+        POLYETHYLENE(350), PVC(330), PTFE(530);
 
         private final double maxTemperatureK;
 
@@ -65,6 +67,12 @@ public final class MaterialCompatibility {
         ROWS.put(Material.PLATINUM,     "OOOOOOOOOOOS");
         ROWS.put(Material.GRAPHITE,     "OOOOOSOOOOOO");
         ROWS.put(Material.GALVANIZED,   "OSXXXXXXXOOX");
+        // 聚乙烯：盐酸、氢氟酸、碱都装得住；浓硫酸、硝酸这些氧化性酸慢慢啃它，氯也啃（耐蚀手册通值）。
+        ROWS.put(Material.POLYETHYLENE, "OOOSOSOOSSOX");
+        // 硬 PVC：氯碱厂的管道就是它——干氯、湿氯、盐酸、碱全行；硝酸慢，熔盐当然不行。
+        ROWS.put(Material.PVC,          "OOOOOSOOOOOX");
+        // 聚四氟乙烯：见什么都不理，氢氟酸也一样；只有熔盐那一格超了它的温度。
+        ROWS.put(Material.PTFE,         "OOOOOOOOOOOX");
     }
 
     /** 表里的一格，不看温度和浓度的附加条件（H、C 按最坏算）。 */

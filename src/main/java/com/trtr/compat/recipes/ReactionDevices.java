@@ -76,6 +76,14 @@ final class ReactionDevices {
         at("block.trtr.siemens_reactor", "siemens_deposition", "siemens_side");
         at("block.trtr.diffusion_furnace", "germanium_reduction");
         at("block.trtr.etching_sink", "silicon_etching", "germanium_etching", "silica_etching", "germanium_hydrolysis");
+        // 聚合物（docs/046）
+        at("compat.trtr.site.vessel", "latex_coagulation");
+        at("block.trtr.autoclave", "buna_polymerisation", "ethylene_polymerisation", "ethylene_runaway",
+                "vinyl_polymerisation", "tfe_polymerisation");
+        at("block.trtr.tube_furnace", "mercuric_chloride_synthesis", "vinyl_chloride_synthesis",
+                "methane_chlorination", "chloroform_fluorination", "r22_pyrolysis");
+        at("block.trtr.soot_channel", "channel_black");
+        at("block.trtr.extruder", "pvc_decomposition");
     }
 
     private static void at(String place, String... reactions) {

@@ -25,10 +25,12 @@ public final class ProtectionRules {
         /** 直视白热的炉火、电弧：护目镜。 */
         GLARE,
         /** 碎石屑、碱液溅进眼里：护目镜。 */
-        EYE_SPLASH
+        EYE_SPLASH,
+        /** 碰到带电裸线（低压）：橡胶手套。电压上限见 {@link PolymerRules#GLOVES_MAX_VOLTS}，由电气方查。 */
+        SHOCK
     }
 
-    public enum Gear { APRON, GLOVES, BOOTS, HAT, MASK, WAXED_APRON, FILTER_MASK, GOGGLES }
+    public enum Gear { APRON, GLOVES, BOOTS, HAT, MASK, WAXED_APRON, FILTER_MASK, GOGGLES, RUBBER_GLOVES }
 
     /** 看炉口伤眼的起点：橙黄火（docs/012 火色表第五档）。 */
     public static final double GLARE_K = 1300;
@@ -50,6 +52,7 @@ public final class ProtectionRules {
             case ACID_SPLASH -> worn.contains(Gear.WAXED_APRON) ? 1 : 0;
             case ACID_GAS -> worn.contains(Gear.FILTER_MASK) ? 1 : 0;
             case GLARE, EYE_SPLASH -> worn.contains(Gear.GOGGLES) ? 1 : 0;
+            case SHOCK -> worn.contains(Gear.RUBBER_GLOVES) ? 1 : 0;
         };
     }
 

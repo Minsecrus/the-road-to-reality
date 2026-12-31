@@ -51,6 +51,11 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         super(ElectricModule.CONDUCTOR_ENTITY.get(), pos, state);
     }
 
+    /** 给别的模块的导线派生用（聚合物模块的绝缘电缆）。 */
+    protected ConductorBlockEntity(net.minecraft.world.level.block.entity.BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
     public Kind kind() {
         return getBlockState().getBlock() instanceof ElectricBlock block ? block.kind() : Kind.WIRE;
     }
@@ -188,10 +193,17 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
 
     // ---- shock
 
-    /** 裸线带电：碰到就被电一下。 */
+    /** 裸线带电：碰到就被电一下。橡胶手套（聚合物模块）在 1000 V 以下挡住它。 */
     public void shock(Entity entity) {
         Kind kind = kind();
         if ((kind != Kind.WIRE && kind != Kind.BUSBAR) || !energised() || !(entity instanceof LivingEntity living)) return;
+        if (lineVolts() <= com.trtr.process.PolymerRules.GLOVES_MAX_VOLTS
+                && com.trtr.life.Protection.reduces(living, com.trtr.process.ProtectionRules.Hazard.SHOCK) >= 1) {
+            if (living instanceof net.minecraft.server.level.ServerPlayer player) {
+                com.trtr.life.Protection.wear(player, com.trtr.process.ProtectionRules.Hazard.SHOCK);
+            }
+            return;
+        }
         living.hurt(level.damageSources().lightningBolt(), Conductors.shock(lineVolts(), amperes()));
     }
 

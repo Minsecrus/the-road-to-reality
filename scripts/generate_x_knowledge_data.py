@@ -370,6 +370,11 @@ page('oil', '石油', 'Oil', '地底的油怎样变成光、路和动力。', 'H
      'Short of petrol, break the long chains: the barrel is not a fixed sum.', None),
     ('sweet_oil', 'kerosene_lamp', '脱了硫的灯', 'The Sweetened Lamp', '熏黑灯罩的那点硫，被氢领走了。',
      'The pinch of sulfur that blacked the chimney has been led away by hydrogen.', None),
+    # 聚合物（docs/046）
+    ('vulcanised', 'vulcanised_rubber', '定了性的橡胶', 'Rubber That Keeps Its Shape', '一点硫、一把火，夏天不化、冬天不脆了。',
+     'A pinch of sulfur and a fire: no longer soft in summer nor brittle in winter.', None),
+    ('polythene', 'polyethylene', '千斤的釜', 'The Thousand-Atmosphere Pot', '一千多个大气压把气体压成了蜡一样的粉。',
+     'Over a thousand atmospheres pressed a gas into a waxy powder.', None, {'parent': 'cracked'}),
 ])
 
 # ---- translations

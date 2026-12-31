@@ -26,7 +26,13 @@ public enum VesselKind {
     /** 铅锅（chemworks，docs/014 M4b）：室酸蒸到 78%；再浓腐蚀矩阵就把它蚀穿。 */
     LEAD_EVAPORATING_PAN(1000, Material.LEAD, Role.PAN, false),
     /** 铸铁锅（ironworks 的铸件，docs/014 盐饼："NaCl + H2SO4（铸铁锅，≥350 K）"）：架在火上熬盐饼的锅。 */
-    CAST_IRON_POT(1000, Material.CAST_IRON, Role.PAN, true);
+    CAST_IRON_POT(1000, Material.CAST_IRON, Role.PAN, true),
+    /** 塑料桶（聚合物模块，docs/046）：轻，拎着就走，酸碱不蚀；别架在火上。 */
+    PLASTIC_PAIL(1000, Material.POLYETHYLENE, Role.STORAGE, true),
+    /** 聚乙烯储罐：酸、碱、盐水都装得住的便宜罐子。 */
+    PLASTIC_TANK(8000, Material.POLYETHYLENE, Role.STORAGE, false),
+    /** 衬四氟乙烯的钢罐：装氢氟酸和热酸的那一只。 */
+    PTFE_LINED_TANK(4000, Material.PTFE, Role.STORAGE, false);
 
     public enum Role {
         /** 只储存。 */

@@ -16,7 +16,14 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** 皮带轮：记住皮带另一头的位置。皮带是一条不相邻的连接，损耗 5%，拉杆松开时断开。 */
 public class PulleyBlockEntity extends MechanicalBlockEntity {
+    /** 挂得上的皮带：皮的，和聚合物模块的橡胶帆布带（更耐用便宜，传动上一样）。 */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> BELTS =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "drive_belts"));
+
     private BlockPos partner;
+    /** 挂着的那条皮带的物品 id；旧存档里没有，按皮带算。 */
+    private String beltItem;
 
     public PulleyBlockEntity(BlockPos pos, BlockState state) {
         super(PowerModule.PULLEY_ENTITY.get(), pos, state);
@@ -114,7 +121,7 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public boolean wants(ItemStack held) {
-        return held.is(PowerModule.DRIVE_BELT.get());
+        return held.is(PowerModule.DRIVE_BELT.get()) || held.is(BELTS);
     }
 
     @Override
@@ -122,6 +129,11 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
         if (partner != null) {
             player.displayClientMessage(Component.translatable("message.trtr.belt_already"), true);
         } else if (hangBelt()) {
+            beltItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
+            if (partnerEntity() != null) {
+                partnerEntity().beltItem = beltItem;
+                partnerEntity().setChanged();
+            }
             held.consume(1, player);
             level.playSound(null, worldPosition, SoundEvents.LEASH_KNOT_PLACE, SoundSource.BLOCKS, 0.8F, 0.8F);
             player.displayClientMessage(Component.translatable("message.trtr.belt_hung"), true);
@@ -144,7 +156,9 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
     @Override
     public void dropContents() {
         if (unlink()) {
-            drop(new ItemStack(PowerModule.DRIVE_BELT.get()));
+            net.minecraft.world.item.Item item = beltItem == null ? null
+                    : net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.parse(beltItem));
+            drop(new ItemStack(item == null || item == net.minecraft.world.item.Items.AIR ? PowerModule.DRIVE_BELT.get() : item));
         }
     }
 
@@ -154,11 +168,15 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
         if (partner != null) {
             tag.putLong("partner", partner.asLong());
         }
+        if (beltItem != null) {
+            tag.putString("belt_item", beltItem);
+        }
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         partner = tag.contains("partner") ? BlockPos.of(tag.getLong("partner")) : null;
+        beltItem = tag.contains("belt_item") ? tag.getString("belt_item") : null;
     }
 }

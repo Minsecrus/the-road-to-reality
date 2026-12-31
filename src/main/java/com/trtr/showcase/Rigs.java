@@ -23,6 +23,7 @@ public final class Rigs {
         GridRigs.register();
         PowerLineRigs.register();
         EngineRigs.register();
+        PolymerRigs.register();
         SemiconductorRigs.register();
         NuclearRigs.register();
     }

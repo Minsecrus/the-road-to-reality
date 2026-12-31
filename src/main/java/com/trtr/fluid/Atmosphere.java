@@ -517,6 +517,14 @@ public final class Atmosphere {
                     level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
                     if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_acid_mist"), true);
                 }
+                case HYDROGEN_CHLORIDE -> {
+                    level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
+                    if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_hydrogen_chloride"), true);
+                }
+                case VINYL_CHLORIDE -> {
+                    victim.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, true, false));
+                    if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_vinyl_chloride"), true);
+                }
             }
             if (hazard == GasRules.Hazard.ACID_MIST) {
                 if (severity >= 2) burnInMist(level, victim);
