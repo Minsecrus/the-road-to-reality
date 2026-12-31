@@ -58,6 +58,9 @@
       "id": "trtr:lead_acid_battery",
       "required": false
     },
+    "trtr:gas_engine",
+    "trtr:petrol_engine",
+    "trtr:diesel_engine",
     "trtr:heavy_water_cell"
   ]
 }

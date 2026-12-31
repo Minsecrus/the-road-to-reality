@@ -119,6 +119,10 @@ public final class BronzeModule {
 | 按成分取料、只用掉一份的合成 | 原料 `trtr:holds`（物质、mol、占比），配方类型 `trtr:portioned`（剩的退回来） |
 | 有寿命的灯 | 方块实体实现 `electric.LampBlock.Worn`，烧断后电工会换 |
 | 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
+| 新轮胎；转速会漂的动力源（带着的交流发电机频率跟着它） | `engine.Tyres.register(物品, Tyre)`；方块实体实现 `power.Paced` |
+| 能当机油的物品；液体油按沸点和热值自动认作汽油、柴油、机油 | 物品标签 `trtr:engine_lubricants`；`process.EngineRules.isFuel / isLubricant / unsuited` |
+| 头顶排气、侧面进气的设备放废气 | `Atmosphere.releaseUp(level, pos, 气体)` |
+| 另一种机车 | 继承 `haulage.Locomotive` |
 | wiki 里新矿床的名字；没有配方和工序的物品怎么来 | `scripts/export_wiki.py` 的 `DEPOSITS`、`BY_HAND` |
 | 自己的东西有放射性；报一个源，或一束射线（X 光管）；某处的剂量率 | `radiation.Radioactivity.register(物品, 一米外 mSv/h)`；`RadiationField.report(level, pos, 强度, 刻)`，`RadiationField.beam(level, pos, 方向, 强度)` 每秒报一次；`RadiationField.at`。照到的人自动记剂量（[045](045-nuclear.md)） |
 | 射线照相看得出什么 | `radiation.Radiography.register(工件, 看见什么)`；X 光管直接调 `expose` |

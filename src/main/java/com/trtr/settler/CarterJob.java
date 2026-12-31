@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import com.trtr.barge.BargeEntity;
+import com.trtr.engine.Lorry;
 import com.trtr.haulage.OxCart;
 import com.trtr.mineworks.MineWorksModule;
 import com.trtr.process.RoadRules;
@@ -33,6 +34,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>有车有船就用（{@link Haul}）：旗边 {@value Haul#REACH} 格内停着一辆套好牲口的牛车，车夫把它装满（54 格），走在牲口前面领到另一头，
  * 卸完再把空车领回来；牲口慢，他走几步等一等。码头边泊着一条驳船，两头水面连得通，船工就装它（108 格），连船带货过去，空船回来，
  * 一趟的时间按驳船的速度算。卸不下的留在车船上等地方，不扔。没有车船照旧自己背。
+ * 旗边停着加了油的载货汽车（engine.Lorry），他就不用牛车：坐上去开过去，油从旁边的桶里自己加；没有两格宽的路开不过去，再换回牛车。
  * "带徒弟"：主人亲手连过一条路线（两头都自己走到过）。
  */
 public class CarterJob extends Profession {
@@ -91,7 +93,7 @@ public class CarterJob extends Profession {
     /** 一趟商队最多走这么久（游戏刻），再远也按这个算。 */
     public static final int MAX_CARAVAN_TICKS = 12000;
     private static final String RETURNING = "returning";
-    /** 牛车这一趟走到哪一步。 */
+    /** 牛车、汽车这一趟走到哪一步。 */
     private static final String TRIP = "trip";
     private static final int IDLE = 0;
     private static final int OUT = 1;
@@ -114,6 +116,7 @@ public class CarterJob extends Profession {
         Facilities.Survey survey = Facilities.recent(level, settlement);
         int oneWay = vehicle instanceof BargeEntity barge
                 ? RoadRules.bargeTicks(distance, Haul.stacks(barge.cargo()) / (double) barge.cargo().getContainerSize())
+                : vehicle instanceof Lorry lorry ? lorry.tripTicks(distance, survey.roadQuality())
                 : vehicle != null ? RoadRules.cartTicks(distance, survey.roadQuality())
                 : survey.dock() ? RoadRules.boatTicks(distance)
                 : RoadRules.tripTicks(distance, 1 + (RoadRules.Surface.PAVED.speed() - 1) * survey.roadQuality());
@@ -126,9 +129,12 @@ public class CarterJob extends Profession {
         Settlement settlement = worker.settlement();
         if (settlement == null || settlement.neighbour() == null || !byStall(level, station)) return null;
         Settlement.Neighbour neighbour = settlement.neighbour();
-        // The goods travel in the cart or barge that stands by the flag, or on his back.
-        Entity vehicle = boat ? Haul.barge(worker, level, station) : Haul.cart(worker, level, station);
-        Container hold = vehicle instanceof BargeEntity barge ? barge.cargo() : vehicle instanceof OxCart cart ? cart : worker.inventory();
+        // The goods travel in the lorry, cart or barge that stands by the flag, or on his back.
+        double there = 2 * Math.sqrt(settlement.center().distSqr(neighbour.pos()));
+        Entity found = boat ? Haul.barge(worker, level, station) : Haul.wagon(worker, level, station);
+        Entity vehicle = found instanceof Lorry lorry && lorry.isEmpty() && !lorry.fuelledFor(there, Facilities.recent(level, settlement).roadQuality())
+                ? Haul.cart(worker, level, station) : found;
+        Container hold = vehicle instanceof BargeEntity barge ? barge.cargo() : vehicle instanceof Container wagon ? wagon : worker.inventory();
         if (worker.jobData().getBoolean(RETURNING)) {
             return new Task(station, 20, () -> {
                 Haul.unload(worker.inventory(), Store.handlers(level, settlement), false);
@@ -140,6 +146,7 @@ public class CarterJob extends Profession {
         if (Haul.stacks(hold) > 0 && !(vehicle != null && Haul.load(containers(level, station), hold, exports(neighbour), true))) {
             // Out and back in one go: he is away for the length of the round trip, then stands here with the return load.
             return new Task(station, Math.max(20, caravanTicks(level, settlement, vehicle)), () -> {
+                if (vehicle instanceof Lorry lorry) lorry.burnTrip(there, Facilities.recent(level, settlement).roadQuality());
                 Trading.caravan(level, settlement, hold);
                 worker.jobData().putBoolean(RETURNING, true);
             });
@@ -165,7 +172,7 @@ public class CarterJob extends Profession {
         return stack -> theirs.stream().noneMatch(good -> ItemStack.isSameItemSameComponents(good, stack));
     }
 
-    // ---- 牛车和驳船
+    // ---- 牛车、汽车和驳船
 
     /** 另一头卸货的地方：在仓库旗范围里就是公共仓库，否则是旗边的容器。 */
     private static List<IItemHandler> landing(SettlerEntity worker, ServerLevel level, BlockPos end) {
@@ -173,9 +180,9 @@ public class CarterJob extends Profession {
         return communal(settlement, end) ? Store.handlers(level, settlement) : containers(level, end);
     }
 
-    /** 领着牛车走一趟：装满 → 领到那头 → 卸 → 领回来。 */
+    /** 领着牛车、开着汽车走一趟：装满 → 到那头 → 卸 → 空车回来。 */
     @Nullable
-    private Task withCart(SettlerEntity worker, ServerLevel level, BlockPos station, BlockPos end, OxCart cart) {
+    private <T extends Entity & Container> Task withWagon(SettlerEntity worker, ServerLevel level, BlockPos station, BlockPos end, T cart) {
         var data = worker.jobData();
         Haul.claim(cart, worker);
         if (data.getInt(TRIP) == OUT && cart.isEmpty()) data.putInt(TRIP, BACK);
@@ -195,16 +202,16 @@ public class CarterJob extends Profession {
         }
         if (cart.isEmpty()) return null;
         data.putInt(TRIP, OUT);
-        return withCart(worker, level, station, end, cart);
+        return withWagon(worker, level, station, end, cart);
     }
 
-    /** 他正走在路上时每刻调用：领着牛车的话让牲口跟上。返回 true 是这一刻要站着等它。 */
-    boolean leading(SettlerEntity worker) {
+    /** 他正往 target 去时每刻调用：领着牛车让牲口跟上，或者坐上汽车开过去。返回 true 是这一刻他自己不走路。 */
+    boolean leading(SettlerEntity worker, BlockPos target) {
         if (boat || worker.jobData().getInt(TRIP) == IDLE || !(worker.level() instanceof ServerLevel level) || worker.workstation() == null) {
             return false;
         }
-        OxCart cart = Haul.cart(worker, level, worker.workstation(), otherEnd(worker, level, worker.workstation()));
-        return cart != null && Haul.leadOn(worker, cart);
+        Entity wagon = Haul.wagon(worker, level, worker.workstation(), otherEnd(worker, level, worker.workstation()));
+        return wagon instanceof Lorry lorry ? Haul.driveOn(worker, lorry, target) : wagon instanceof OxCart cart && Haul.leadOn(worker, cart);
     }
 
     /** 驾着驳船走一趟；这条船去不了（没有泊位、水道不通）返回 null，照旧空手划小船。 */
@@ -260,8 +267,9 @@ public class CarterJob extends Profession {
                     return withBarge(worker, level, station, end, barge);
                 }
             } else {
-                OxCart cart = Haul.cart(worker, level, station, end);
-                if (cart != null) return withCart(worker, level, station, end, cart);
+                Entity wagon = Haul.wagon(worker, level, station, end);
+                if (wagon instanceof Lorry lorry) return withWagon(worker, level, station, end, lorry);
+                if (wagon instanceof OxCart cart) return withWagon(worker, level, station, end, cart);
                 worker.jobData().putInt(TRIP, IDLE);
             }
         }

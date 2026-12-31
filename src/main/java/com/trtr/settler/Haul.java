@@ -8,6 +8,8 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 import com.trtr.barge.BargeEntity;
+import com.trtr.engine.Chauffeur;
+import com.trtr.engine.Lorry;
 import com.trtr.haulage.OxCart;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -28,8 +30,8 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 车夫、船工用的车船（docs/021 职业表；docs/018 固体物流）：停在路线旗旁、套好牲口的牛车（haulage.OxCart，54 格），
- * 泊在码头边的驳船（barge.BargeEntity，108 格）。找车、认车、装卸和水路通不通都在这里；走哪一趟由 {@link CarterJob} 定。
+ * 车夫、船工用的车船（docs/021 职业表；docs/018 固体物流）：停在路线旗旁、套好牲口的牛车（haulage.OxCart，54 格）、
+ * 加了油的载货汽车（engine.Lorry，54 格），泊在码头边的驳船（barge.BargeEntity，108 格）。找车、认车、装卸和水路通不通都在这里；走哪一趟由 {@link CarterJob} 定。
  *
  * <p>一辆车一个车夫：谁先用上，车上就记着他，直到他不在了或改了行。玩家坐着、牵着的不碰。
  */
@@ -42,12 +44,26 @@ final class Haul {
     private static final double LOST_GAP = 10;
     /** 他那辆车离他这么远还认得；再远就当被人弄走了。 */
     private static final double STRAY = 64;
+    /** 走到离车这么近就上车。 */
+    private static final double BOARDING = 3.5;
     private static final String CREW = "trtr_crew";
     private static final String VEHICLE = "vehicle";
+    /** 汽车开不过去：到这一刻为止不再试。 */
+    private static final String NO_ROAD = "lorry_no_road_until";
+    private static final int NO_ROAD_TICKS = 6000;
     private static final int BERTH = 5;
     private static final int MAX_WATER_CELLS = 60000;
 
     // ---- 找车找船
+
+    /** 旗边能用的车：有开得了的汽车就不套牛。 */
+    @Nullable
+    static Entity wagon(SettlerEntity worker, ServerLevel level, BlockPos... stops) {
+        Entity mine = worker.jobData().hasUUID(VEHICLE) ? level.getEntity(worker.jobData().getUUID(VEHICLE)) : null;
+        if (mine instanceof OxCart loaded && !loaded.isEmpty()) return cart(worker, level, stops); // finish the trip he is on
+        Lorry lorry = level.getGameTime() < worker.jobData().getLong(NO_ROAD) ? null : vehicle(Lorry.class, worker, level, Lorry::roadworthy, stops);
+        return lorry != null ? lorry : cart(worker, level, stops);
+    }
 
     @Nullable
     static OxCart cart(SettlerEntity worker, ServerLevel level, BlockPos... stops) {
@@ -178,6 +194,30 @@ final class Haul {
         }
         worker.getNavigation().setSpeedModifier(gap > WAIT_GAP - 1.5 ? 0.6 : 0.9);
         return false;
+    }
+
+    // ---- 开车
+
+    /** 开汽车去 target 的一刻：走到车边，起动，坐上去，到了下车，剩下几步自己走。返回 true 时这一刻他不走路。 */
+    static boolean driveOn(SettlerEntity worker, Lorry lorry, BlockPos target) {
+        if (worker.getVehicle() == lorry) {
+            Chauffeur.Progress progress = lorry.driveTo(target);
+            if (progress == Chauffeur.Progress.DRIVING) {
+                lorry.startedBy(worker);
+                return true;
+            }
+            worker.stopRiding();
+            if (progress == Chauffeur.Progress.STUCK) worker.jobData().putLong(NO_ROAD, worker.level().getGameTime() + NO_ROAD_TICKS);
+            return false;
+        }
+        if (near(lorry, target)) return false; // it stands where he is going
+        if (worker.distanceTo(lorry) > BOARDING) {
+            if (worker.getNavigation().isDone() || worker.tickCount % 20 == 0) worker.getNavigation().moveTo(lorry, 1.0);
+            return true;
+        }
+        worker.getNavigation().stop();
+        if (lorry.startedBy(worker)) worker.startRiding(lorry);
+        return true;
     }
 
     // ---- 走船

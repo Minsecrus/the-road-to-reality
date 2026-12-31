@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 蒸汽机（docs/014 蒸汽、018 动力源）：机械网络的动力源。挨着一口够档次、有汽的锅炉就出额定功率，
  * 每秒按实际负荷从锅炉取 功率 ÷ 效率 的汽。瓦特机及以上要网络里有飞轮；汽轮机只带发电机。
  */
-public class SteamEngineBlockEntity extends MechanicalBlockEntity {
+public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com.trtr.power.Paced {
     private double output;
     private boolean milestone;
     private String stopped = "no_boiler";
@@ -73,6 +73,11 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
     /** 上次结算时的输出功率，W。 */
     public double output() {
         return output;
+    }
+
+    @Override
+    public double pace() {
+        return output <= 0 ? 0 : governed() ? 1 : speed.speed();
     }
 
     /** 不转的原因（语言键后缀）；在转时为 running。 */

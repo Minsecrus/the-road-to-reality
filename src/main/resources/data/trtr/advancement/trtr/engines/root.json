@@ -1,0 +1,35 @@
+{
+  "display": {
+    "icon": {
+      "id": "trtr:engine_piston"
+    },
+    "title": {
+      "translate": "advancement.trtr.engines.root"
+    },
+    "description": {
+      "translate": "advancement.trtr.engines.root.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/block/iron_block.png"
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "trtr:engine_piston"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}
