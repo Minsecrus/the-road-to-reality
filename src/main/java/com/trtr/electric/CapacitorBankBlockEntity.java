@@ -28,18 +28,34 @@ public class CapacitorBankBlockEntity extends ElectricBlockEntity {
         return supply.alternating() && super.accepts(supply);
     }
 
+    /** 此刻投入的，kvar。 */
+    public int kvar() {
+        return STEPS[step];
+    }
+
+    /** 哪一档最合适，kvar：补上以后剩下的无功最少。线上没有交流电就保持原样。 */
+    public int bestKvar() {
+        if (!accepts(lastResult().supply()) || lastResult().generation() <= 0) return kvar();
+        double load = lastResult().reactive() / 1000 + kvar();
+        int best = kvar();
+        for (int each : STEPS) if (Math.abs(load - each) < Math.abs(load - best)) best = each;
+        return best;
+    }
+
     @Override
     public double reactiveVars() {
         return -1000.0 * STEPS[step];
     }
 
+    public void nextStep() {
+        step = (step + 1) % STEPS.length;
+        setChanged();
+    }
+
     /** 空手右键看功率因数，蹲下换一档。 */
     @Override
     public void useEmpty(Player player) {
-        if (player.isShiftKeyDown()) {
-            step = (step + 1) % STEPS.length;
-            setChanged();
-        }
+        if (player.isShiftKeyDown()) nextStep();
         player.displayClientMessage(Component.translatable("message.trtr.capacitor", STEPS[step], number(lastResult().powerFactor())), true);
     }
 

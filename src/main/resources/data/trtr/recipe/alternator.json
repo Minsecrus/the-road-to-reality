@@ -1,0 +1,27 @@
+{
+  "type": "trtr:wound_machine",
+  "category": "misc",
+  "pattern": [
+    "PWP",
+    "WXW",
+    "PBP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "X": {
+      "tag": "trtr:precision/4"
+    },
+    "B": {
+      "tag": "c:ingots/brass"
+    }
+  },
+  "result": {
+    "id": "trtr:alternator",
+    "count": 1
+  }
+}

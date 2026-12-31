@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "facing=north,level=0": {
+      "model": "trtr:block/synchroscope"
+    },
+    "facing=east,level=0": {
+      "model": "trtr:block/synchroscope",
+      "y": 90
+    },
+    "facing=south,level=0": {
+      "model": "trtr:block/synchroscope",
+      "y": 180
+    },
+    "facing=west,level=0": {
+      "model": "trtr:block/synchroscope",
+      "y": 270
+    },
+    "facing=north,level=1": {
+      "model": "trtr:block/synchroscope_ember"
+    },
+    "facing=east,level=1": {
+      "model": "trtr:block/synchroscope_ember",
+      "y": 90
+    },
+    "facing=south,level=1": {
+      "model": "trtr:block/synchroscope_ember",
+      "y": 180
+    },
+    "facing=west,level=1": {
+      "model": "trtr:block/synchroscope_ember",
+      "y": 270
+    },
+    "facing=north,level=2": {
+      "model": "trtr:block/synchroscope_ember"
+    },
+    "facing=east,level=2": {
+      "model": "trtr:block/synchroscope_ember",
+      "y": 90
+    },
+    "facing=south,level=2": {
+      "model": "trtr:block/synchroscope_ember",
+      "y": 180
+    },
+    "facing=west,level=2": {
+      "model": "trtr:block/synchroscope_ember",
+      "y": 270
+    },
+    "facing=north,level=3": {
+      "model": "trtr:block/synchroscope_ember"
+    },
+    "facing=east,level=3": {
+      "model": "trtr:block/synchroscope_ember",
+      "y": 90
+    },
+    "facing=south,level=3": {
+      "model": "trtr:block/synchroscope_ember",
+      "y": 180
+    },
+    "facing=west,level=3": {
+      "model": "trtr:block/synchroscope_ember",
+      "y": 270
+    },
+    "facing=north,level=4": {
+      "model": "trtr:block/synchroscope_dim"
+    },
+    "facing=east,level=4": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 90
+    },
+    "facing=south,level=4": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 180
+    },
+    "facing=west,level=4": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 270
+    },
+    "facing=north,level=5": {
+      "model": "trtr:block/synchroscope_dim"
+    },
+    "facing=east,level=5": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 90
+    },
+    "facing=south,level=5": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 180
+    },
+    "facing=west,level=5": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 270
+    },
+    "facing=north,level=6": {
+      "model": "trtr:block/synchroscope_dim"
+    },
+    "facing=east,level=6": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 90
+    },
+    "facing=south,level=6": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 180
+    },
+    "facing=west,level=6": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 270
+    },
+    "facing=north,level=7": {
+      "model": "trtr:block/synchroscope_dim"
+    },
+    "facing=east,level=7": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 90
+    },
+    "facing=south,level=7": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 180
+    },
+    "facing=west,level=7": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 270
+    },
+    "facing=north,level=8": {
+      "model": "trtr:block/synchroscope_dim"
+    },
+    "facing=east,level=8": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 90
+    },
+    "facing=south,level=8": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 180
+    },
+    "facing=west,level=8": {
+      "model": "trtr:block/synchroscope_dim",
+      "y": 270
+    },
+    "facing=north,level=9": {
+      "model": "trtr:block/synchroscope_bright"
+    },
+    "facing=east,level=9": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 90
+    },
+    "facing=south,level=9": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 180
+    },
+    "facing=west,level=9": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 270
+    },
+    "facing=north,level=10": {
+      "model": "trtr:block/synchroscope_bright"
+    },
+    "facing=east,level=10": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 90
+    },
+    "facing=south,level=10": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 180
+    },
+    "facing=west,level=10": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 270
+    },
+    "facing=north,level=11": {
+      "model": "trtr:block/synchroscope_bright"
+    },
+    "facing=east,level=11": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 90
+    },
+    "facing=south,level=11": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 180
+    },
+    "facing=west,level=11": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 270
+    },
+    "facing=north,level=12": {
+      "model": "trtr:block/synchroscope_bright"
+    },
+    "facing=east,level=12": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 90
+    },
+    "facing=south,level=12": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 180
+    },
+    "facing=west,level=12": {
+      "model": "trtr:block/synchroscope_bright",
+      "y": 270
+    },
+    "facing=north,level=13": {
+      "model": "trtr:block/synchroscope_full"
+    },
+    "facing=east,level=13": {
+      "model": "trtr:block/synchroscope_full",
+      "y": 90
+    },
+    "facing=south,level=13": {
+      "model": "trtr:block/synchroscope_full",
+      "y": 180
+    },
+    "facing=west,level=13": {
+      "model": "trtr:block/synchroscope_full",
+      "y": 270
+    },
+    "facing=north,level=14": {
+      "model": "trtr:block/synchroscope_full"
+    },
+    "facing=east,level=14": {
+      "model": "trtr:block/synchroscope_full",
+      "y": 90
+    },
+    "facing=south,level=14": {
+      "model": "trtr:block/synchroscope_full",
+      "y": 180
+    },
+    "facing=west,level=14": {
+      "model": "trtr:block/synchroscope_full",
+      "y": 270
+    },
+    "facing=north,level=15": {
+      "model": "trtr:block/synchroscope_full"
+    },
+    "facing=east,level=15": {
+      "model": "trtr:block/synchroscope_full",
+      "y": 90
+    },
+    "facing=south,level=15": {
+      "model": "trtr:block/synchroscope_full",
+      "y": 180
+    },
+    "facing=west,level=15": {
+      "model": "trtr:block/synchroscope_full",
+      "y": 270
+    }
+  }
+}
