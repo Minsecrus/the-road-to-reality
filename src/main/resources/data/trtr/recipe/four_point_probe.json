@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "V",
+    "D",
+    "N"
+  ],
+  "key": {
+    "V": {
+      "item": "trtr:voltmeter"
+    },
+    "D": {
+      "item": "trtr:dry_cell"
+    },
+    "N": {
+      "item": "trtr:iron_nails"
+    }
+  },
+  "result": {
+    "id": "trtr:four_point_probe",
+    "count": 1
+  }
+}

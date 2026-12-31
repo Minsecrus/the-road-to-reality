@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WTW",
+    "BLB",
+    "SMS"
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "T": {
+      "item": "trtr:quartz_tube"
+    },
+    "B": {
+      "item": "trtr:brass_ingot"
+    },
+    "L": {
+      "item": "trtr:lead_screw"
+    },
+    "S": {
+      "item": "trtr:steel_plate"
+    },
+    "M": {
+      "item": "trtr:electric_motor"
+    }
+  },
+  "result": {
+    "id": "trtr:zone_refiner",
+    "count": 1
+  }
+}

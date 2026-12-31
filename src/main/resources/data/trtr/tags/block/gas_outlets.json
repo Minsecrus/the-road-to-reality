@@ -92,6 +92,10 @@
     {
       "id": "trtr:bell_jar",
       "required": false
-    }
+    },
+    "trtr:chlorination_bed",
+    "trtr:siemens_reactor",
+    "trtr:diffusion_furnace",
+    "trtr:etching_sink"
   ]
 }

@@ -57,6 +57,11 @@
     {
       "id": "trtr:lead_acid_battery",
       "required": false
-    }
+    },
+    "trtr:chlorination_bed",
+    "trtr:rectifying_column",
+    "trtr:siemens_reactor",
+    "trtr:diffusion_furnace",
+    "trtr:etching_sink"
   ]
 }

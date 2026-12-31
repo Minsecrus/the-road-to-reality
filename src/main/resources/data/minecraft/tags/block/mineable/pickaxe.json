@@ -230,6 +230,20 @@
     "trtr:cableway_tower",
     "trtr:ashlar",
     "trtr:stone_slab_road",
-    "trtr:well"
+    "trtr:well",
+    "trtr:chlorination_bed",
+    "trtr:rectifying_column",
+    "trtr:column_section",
+    "trtr:siemens_reactor",
+    "trtr:zone_refiner",
+    "trtr:crystal_puller",
+    "trtr:wafer_saw",
+    "trtr:diffusion_furnace",
+    "trtr:etching_sink",
+    "trtr:clean_bench",
+    "trtr:mask_aligner",
+    "trtr:air_filter",
+    "trtr:silicon_rectifier",
+    "trtr:solar_panel"
   ]
 }

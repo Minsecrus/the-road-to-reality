@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QQQ",
+    "QEQ",
+    "BSB"
+  ],
+  "key": {
+    "Q": {
+      "item": "trtr:fused_quartz"
+    },
+    "E": {
+      "item": "trtr:graphite_electrode"
+    },
+    "B": {
+      "item": "trtr:busbar"
+    },
+    "S": {
+      "item": "trtr:steel_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:siemens_reactor",
+    "count": 1
+  }
+}

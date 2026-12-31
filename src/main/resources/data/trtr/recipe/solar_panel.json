@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "PWP"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    }
+  },
+  "result": {
+    "id": "trtr:solar_panel",
+    "count": 1
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/semiconductor/alloy_transistor",
+  "display": {
+    "icon": {
+      "id": "trtr:chlorination_bed"
+    },
+    "title": {
+      "translate": "advancement.trtr.semiconductor.chlorosilane"
+    },
+    "description": {
+      "translate": "advancement.trtr.semiconductor.chlorosilane.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "semiconductor/chlorosilane"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

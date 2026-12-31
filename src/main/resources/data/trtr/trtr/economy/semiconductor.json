@@ -1,0 +1,117 @@
+{
+  "values": {
+    "~~ge": {
+      "0": 200.0,
+      "10": 60.0
+    },
+    "~~in": {
+      "0": 60.0,
+      "10": 20.0
+    },
+    "~~ga": {
+      "0": 80.0,
+      "10": 30.0
+    },
+    "~~si": {
+      "0": 1.0,
+      "8": 0.3
+    },
+    "~germanium_dioxide": {
+      "0": 160.0,
+      "10": 40.0
+    },
+    "~germanium_sulfide": {
+      "0": 1.0
+    },
+    "~indium_sulfide": {
+      "0": 1.0
+    },
+    "~gallium_sulfide": {
+      "0": 1.0
+    },
+    "trtr:fused_quartz": {
+      "0": 6,
+      "10": 2
+    },
+    "trtr:trichlorosilane_bottle": {
+      "0": 30,
+      "10": 10
+    },
+    "trtr:germanium_tetrachloride_bottle": {
+      "0": 120,
+      "10": 40
+    },
+    "trtr:pure_germanium_dioxide": {
+      "0": 130,
+      "10": 45
+    },
+    "trtr:germanium_bar": {
+      "0": 280,
+      "10": 90
+    },
+    "trtr:silicon_rod": {
+      "0": 200,
+      "10": 60
+    },
+    "trtr:germanium_crystal": {
+      "0": 400,
+      "10": 120
+    },
+    "trtr:silicon_crystal": {
+      "0": 400,
+      "10": 110
+    },
+    "trtr:germanium_seed": {
+      "0": 20,
+      "10": 6
+    },
+    "trtr:silicon_seed": {
+      "0": 20,
+      "10": 6
+    },
+    "trtr:germanium_wafer": {
+      "0": 10,
+      "10": 3
+    },
+    "trtr:silicon_wafer": {
+      "0": 12,
+      "10": 3
+    },
+    "trtr:doping_pellet": {
+      "0": 0.3,
+      "10": 0.1
+    },
+    "trtr:photoresist": {
+      "0": 1,
+      "10": 0.3
+    },
+    "trtr:crystal_diode": {
+      "0": 4,
+      "10": 0.8
+    },
+    "trtr:point_contact_transistor": {
+      "0": 12,
+      "10": 2
+    },
+    "trtr:alloy_transistor": {
+      "0": 10,
+      "10": 1.2
+    },
+    "trtr:planar_transistor": {
+      "0": 8,
+      "10": 0.5
+    },
+    "trtr:power_diode": {
+      "0": 20,
+      "10": 5
+    },
+    "trtr:solar_cell": {
+      "0": 40,
+      "10": 12
+    },
+    "trtr:integrated_circuit": {
+      "0": 60,
+      "10": 10
+    }
+  }
+}

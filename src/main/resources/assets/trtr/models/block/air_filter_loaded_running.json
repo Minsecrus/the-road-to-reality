@@ -1,0 +1,25 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "vent": "trtr:block/semi/vent",
+    "filter_running": "trtr:block/semi/filter_running",
+    "enamel": "trtr:block/semi/enamel",
+    "enamel_top": "trtr:block/semi/enamel_top",
+    "enamel_dark": "trtr:block/semi/enamel_dark",
+    "particle": "trtr:block/semi/enamel"
+  },
+  "elements": [
+    {
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#vent", "cullface": "north"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#filter_running", "cullface": "south"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#enamel", "cullface": "east"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#enamel", "cullface": "west"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#enamel_top", "cullface": "up"},
+        "down": {"uv": [0, 0, 16, 16], "texture": "#enamel_dark", "cullface": "down"}
+      }
+    }
+  ]
+}

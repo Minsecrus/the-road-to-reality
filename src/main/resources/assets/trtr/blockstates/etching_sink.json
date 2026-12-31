@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,fitted=false,running=false": {
+      "model": "trtr:block/etching_sink"
+    },
+    "facing=east,fitted=false,running=false": {
+      "model": "trtr:block/etching_sink",
+      "y": 90
+    },
+    "facing=south,fitted=false,running=false": {
+      "model": "trtr:block/etching_sink",
+      "y": 180
+    },
+    "facing=west,fitted=false,running=false": {
+      "model": "trtr:block/etching_sink",
+      "y": 270
+    },
+    "facing=north,fitted=false,running=true": {
+      "model": "trtr:block/etching_sink_running"
+    },
+    "facing=east,fitted=false,running=true": {
+      "model": "trtr:block/etching_sink_running",
+      "y": 90
+    },
+    "facing=south,fitted=false,running=true": {
+      "model": "trtr:block/etching_sink_running",
+      "y": 180
+    },
+    "facing=west,fitted=false,running=true": {
+      "model": "trtr:block/etching_sink_running",
+      "y": 270
+    },
+    "facing=north,fitted=true,running=false": {
+      "model": "trtr:block/etching_sink_loaded"
+    },
+    "facing=east,fitted=true,running=false": {
+      "model": "trtr:block/etching_sink_loaded",
+      "y": 90
+    },
+    "facing=south,fitted=true,running=false": {
+      "model": "trtr:block/etching_sink_loaded",
+      "y": 180
+    },
+    "facing=west,fitted=true,running=false": {
+      "model": "trtr:block/etching_sink_loaded",
+      "y": 270
+    },
+    "facing=north,fitted=true,running=true": {
+      "model": "trtr:block/etching_sink_loaded_running"
+    },
+    "facing=east,fitted=true,running=true": {
+      "model": "trtr:block/etching_sink_loaded_running",
+      "y": 90
+    },
+    "facing=south,fitted=true,running=true": {
+      "model": "trtr:block/etching_sink_loaded_running",
+      "y": 180
+    },
+    "facing=west,fitted=true,running=true": {
+      "model": "trtr:block/etching_sink_loaded_running",
+      "y": 270
+    }
+  }
+}

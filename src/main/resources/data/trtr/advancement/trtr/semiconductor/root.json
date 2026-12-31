@@ -1,0 +1,39 @@
+{
+  "display": {
+    "icon": {
+      "id": "trtr:fused_quartz"
+    },
+    "title": {
+      "translate": "advancement.trtr.semiconductor.root"
+    },
+    "description": {
+      "translate": "advancement.trtr.semiconductor.root.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false,
+    "background": "minecraft:textures/block/tuff_bricks.png"
+  },
+  "criteria": {
+    "has": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trtr:pure_germanium_dioxide",
+              "trtr:germanium_bar",
+              "trtr:fused_quartz"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has"
+    ]
+  ]
+}

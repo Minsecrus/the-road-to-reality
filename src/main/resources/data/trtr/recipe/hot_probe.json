@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:ammeter"
+    },
+    {
+      "item": "trtr:iron_nails"
+    },
+    {
+      "item": "trtr:overhead_wire"
+    }
+  ],
+  "result": {
+    "id": "trtr:hot_probe",
+    "count": 1
+  }
+}

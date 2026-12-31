@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " BB",
+    "B  ",
+    " BB"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:busbar"
+    }
+  },
+  "result": {
+    "id": "trtr:rf_coil",
+    "count": 1
+  }
+}

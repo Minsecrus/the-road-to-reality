@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "PTP",
+    " C "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "T": {
+      "item": "trtr:transformer_coil"
+    }
+  },
+  "result": {
+    "id": "trtr:silicon_rectifier",
+    "count": 1
+  }
+}
