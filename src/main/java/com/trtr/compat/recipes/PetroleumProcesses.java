@@ -29,10 +29,10 @@ public final class PetroleumProcesses {
                                 StackRef.of("trtr:crystals", 1,
                                         Mixture.of(Heat.AMBIENT_K, com.trtr.chem.LateChemSubstances.BARITE, 4))))
                         .out(jar(field.crude(jarMol(field), Heat.AMBIENT_K)))
-                        .cond("derrick", Arg.num(PetroleumRules.DERRICK_WATTS / 1000.0),
+                        .cond("derrick", Arg.num(PetroleumRules.DERRICK_WATTS / 1000.0, 1),
                                 Arg.num(PetroleumRules.SINK_SECONDS_PER_BLOCK))
-                        .cond("mud_holds", Arg.num(round2(PetroleumRules.holdingDensity(Character.PARAFFINIC))),
-                                Arg.num(round2(PetroleumRules.holdingDensity(Character.GAS_RICH))))
+                        .cond("mud_holds", Arg.num(PetroleumRules.holdingDensity(Character.PARAFFINIC), 2),
+                                Arg.num(PetroleumRules.holdingDensity(Character.GAS_RICH), 2))
                         .build(),
                 // 井口分离：气从顶上走，盐水沉底，油走管道。
                 ProcessEntry.of(ProcessCategory.PETROLEUM, "wellhead_separation")
@@ -48,7 +48,7 @@ public final class PetroleumProcesses {
                         .in(jar(field.crude(jarMol(field), Heat.AMBIENT_K)))
                         .out(cut(Oils.OCTANE)).out(cut(Oils.DODECANE))
                         .cond("batch_still", Arg.num(Fractionation.POT_SMEAR_K),
-                                Arg.num(round1(Fractionation.smearK(Fractionation.plates(3)))))
+                                Arg.num(Fractionation.smearK(Fractionation.plates(3)), 1))
                         .build(),
                 // 连续：塔一次出全部馏分，硫跟着煤油走。
                 ProcessEntry.of(ProcessCategory.PETROLEUM, "continuous_column")
@@ -106,7 +106,7 @@ public final class PetroleumProcesses {
                         .out(Slot.of(StackRef.of("trtr:kerosene_lamp", 1), StackRef.of("trtr:kerosene_heater", 1)))
                         .cond("kerosene", Arg.num(PetroleumRules.LAMP_MB_PER_MINUTE),
                                 Arg.num(PetroleumRules.HEATER_MB_PER_MINUTE),
-                                Arg.num(PetroleumRules.LAMP_SULFUR_LIMIT * 100))
+                                Arg.num(PetroleumRules.LAMP_SULFUR_LIMIT * 100, 1))
                         .build(),
                 // 油壶：润滑油进轴承。
                 ProcessEntry.of(ProcessCategory.PETROLEUM, "oiling")
@@ -157,13 +157,6 @@ public final class PetroleumProcesses {
         return Slot.of(StackRef.of("trtr:crystals", 1, Mixture.of(Heat.AMBIENT_K, substance, moles)));
     }
 
-    private static double round2(double value) {
-        return Math.round(value * 100) / 100.0;
-    }
-
-    private static double round1(double value) {
-        return Math.round(value * 10) / 10.0;
-    }
 
     private PetroleumProcesses() {}
 }
