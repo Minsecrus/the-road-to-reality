@@ -91,7 +91,10 @@ for name in ('dynamo', 'electric_motor'):
 write('data/trtr/trtr/economy/electric.json', {'routes': [
     {'id': 'carbon_filament', 'output': 'trtr:carbon_filament', 'count': 1, 'inputs': {'trtr:filament_pack': 1}, 'hours': 0.02,
      'fuel': {'minecraft:charcoal': 0.0625}, 'min_level': 5},
-    {'id': 'exhausted_lamp', 'output': 'trtr:incandescent_lamp', 'count': 1, 'inputs': {'trtr:air_filled_lamp': 1}, 'hours': 0.05, 'min_level': 5}]})
+    {'id': 'exhausted_lamp', 'output': 'trtr:incandescent_lamp', 'count': 1, 'inputs': {'trtr:air_filled_lamp': 1}, 'hours': 0.05, 'min_level': 5},
+    {'id': 'dry_cell', 'output': 'trtr:dry_cell', 'count': 4, 'inputs': {'trtr:zinc_ingot': 1, 'minecraft:charcoal': 1}, 'hours': 0.3, 'min_level': 7},
+    # worth the zinc a retort gets back from it
+    {'id': 'spent_dry_cell', 'output': 'trtr:spent_dry_cell', 'count': 5, 'inputs': {'trtr:zinc_ingot': 1}, 'hours': 0, 'min_level': 7}]})
 shapeless('green_electrode', ['#trtr:materials/carbon_filler', '#trtr:materials/carbon_filler', '#trtr:materials/pitch'])
 # Wire and busbar: the metal's composition goes into the conductor (ConductorRecipe).
 write('data/trtr/recipe/conductor_drawing.json', {'type': 'trtr:conductor_drawing', 'category': 'misc'})
