@@ -49,7 +49,7 @@ tag('item', 'banned_loot/diamond_netherite', mc(
     + ['netherite_ingot', 'netherite_scrap', 'netherite_block', 'ancient_debris']))
 tag('item', 'banned_loot/tools', mc(gear('wooden', TOOLS) + gear('stone', TOOLS) + ['trident']))
 tag('item', 'banned_loot/industrial', mc(
-    ['tnt', 'furnace', 'blast_furnace', 'smoker', 'stonecutter', 'brewing_stand', 'smithing_table', 'fire_charge',
+    ['tnt', 'furnace', 'blast_furnace', 'smoker', 'stonecutter', 'smithing_table', 'fire_charge',
      'lodestone']))
 tag('item', 'banned_loot/mob_crops', mc(['carrot', 'potato', 'baked_potato', 'poisonous_potato']))
 

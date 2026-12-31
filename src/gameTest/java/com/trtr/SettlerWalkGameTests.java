@@ -624,6 +624,22 @@ public class SettlerWalkGameTests {
             pass.accept(2);
             helper.assertTrue(one.offWorkDays() == 0, "The infirmary has him back a day sooner");
 
+            // 仓库里备上药（docs/050）：一包磺胺再少躺一天，躺得久的一支青霉素当晚就好。
+            barrel.setItem(21, new ItemStack(com.trtr.pharma.PharmaModule.SULFANILAMIDE.get(), 4));
+            rockfall.run();
+            pass.accept(1);
+            helper.assertTrue(one.offWorkDays() == 1, "A tin of sulfanilamide takes a day off the two: " + one.offWorkDays());
+            helper.assertTrue(stored(helper, settlement, stack -> stack.is(com.trtr.pharma.PharmaModule.SULFANILAMIDE.get())) == 3,
+                    "The infirmary used one tin");
+            barrel.setItem(22, new ItemStack(com.trtr.pharma.PharmaModule.PENICILLIN.get(), 2));
+            one.setOffWorkDays(5);
+            pass.accept(1);
+            helper.assertTrue(one.offWorkDays() == 0, "One vial of penicillin cures him outright: " + one.offWorkDays());
+            helper.assertTrue(stored(helper, settlement, stack -> stack.is(com.trtr.pharma.PharmaModule.PENICILLIN.get())) == 1,
+                    "One vial of penicillin, not two");
+            barrel.setItem(21, ItemStack.EMPTY); // 药用完了，下面看没有药的时候烟尘放倒多少人
+            barrel.setItem(22, ItemStack.EMPTY);
+
             com.trtr.environment.Pollution.addAirborne(level, helper.absolutePos(fire), 0, 400, 0, 0);
             pass.accept(1);
             long ill = all.stream().filter(settler -> settler.offWorkDays() > 0).count();
