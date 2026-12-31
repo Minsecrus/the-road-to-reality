@@ -719,6 +719,24 @@ REACTION_NAMES = {
     'wustite_roasting': ('铁皮在火里又烧红，成了赤铁矿', 'Wustite burns red again to hematite'),
     'zinc_electrowinning': ('硫酸锌液通电，锌沉在阴极上', 'Zinc comes down on the cathode from its liquor'),
     'zinc_reduction': ('炭把氧化锌还原，锌成了蒸气', 'Carbon reduces the oxide and zinc comes off as vapour'),
+    # what happens in the vessels (FluidReactions)
+    'causticizing_potash': ('熟石灰把钾碱换成了苛性钾', 'Slaked lime turned potash caustic'),
+    'causticizing_soda': ('熟石灰把纯碱换成了烧碱，沉下白垩', 'Slaked lime turned soda caustic and dropped chalk'),
+    'copper_cementation': ('铁在胆水里裹上了一层红铜', 'Iron in blue vitriol coated itself with copper'),
+    'copper_sulfate_from_oxide': ('氧化铜溶进硫酸，水变蓝了', 'Copper oxide dissolved in vitriol and turned it blue'),
+    'iron_in_acid': ('铁在酸里冒泡，慢慢溶掉', 'Iron fizzed and dissolved in the acid'),
+    'limestone_hydrochloric': ('石灰石在盐酸里冒泡，溶没了', 'Limestone fizzed away in hydrochloric acid'),
+    'limestone_sulfuric': ('石灰石在硫酸里冒泡，结出石膏', 'Limestone fizzed in vitriol and left gypsum'),
+    'neutralisation_lime_hydrochloric': ('熟石灰中和了盐酸', 'Slaked lime neutralised hydrochloric acid'),
+    'neutralisation_lime_nitric': ('熟石灰中和了硝酸', 'Slaked lime neutralised nitric acid'),
+    'neutralisation_lime_sulfuric': ('熟石灰中和了硫酸，沉下石膏', 'Slaked lime neutralised vitriol and dropped gypsum'),
+    'neutralisation_potash_nitric': ('苛性钾中和硝酸，成了硝石', 'Caustic potash and nitric acid made saltpetre'),
+    'neutralisation_soda_hydrochloric': ('烧碱中和盐酸，成了盐水', 'Caustic soda and hydrochloric acid made brine'),
+    'neutralisation_soda_sulfuric': ('烧碱中和硫酸，成了芒硝水', 'Caustic soda and vitriol made a sodium sulfate liquor'),
+    'nitre_conversion': ('硝土的水遇钾碱，沉下白垩，留下硝石', 'Potash dropped chalk from the nitre liquor and left saltpetre'),
+    'soda_ash_hydrochloric': ('纯碱在盐酸里冒泡，成了盐水', 'Soda fizzed in hydrochloric acid and left brine'),
+    'soda_ash_sulfuric': ('纯碱在硫酸里冒泡，成了芒硝水', 'Soda fizzed in vitriol and left a sodium sulfate liquor'),
+    'sulfur_trioxide_hydration': ('白雾溶进水里，成了硫酸', 'The white fumes dissolved to sulfuric acid'),
 }
 lang({f'reaction.trtr.{key}': values for key, values in REACTION_NAMES.items()})
 print('Lab instruments generated.')
