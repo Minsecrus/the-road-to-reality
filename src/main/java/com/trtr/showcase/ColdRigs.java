@@ -72,15 +72,18 @@ final class ColdRigs {
             rig.set(8, 0, 6, "refrigerator[facing=north]");
             stock(rig, 8, 0, 6, today(rig, Items.BEEF));
 
-            // ---- coil three: the ice plant on its posts, a hopper under it dropping the cans into the ice cellar
-            rig.posts(3, 8, 2);
-            rig.vessel(3, 2, 8, "iron_tank", Solution.water(16000));
-            rig.set(4, 2, 8, "cast_iron_pipe");
-            rig.set(5, 2, 8, "cast_iron_pipe");
+            // ---- coil three: the ice plant on its post, a pump keeping its cans full from a sunken pool, and a
+            // hopper under it dropping the frozen cans into the ice cellar. An iron tank would do no good here:
+            // its own rust hangs in the water and the plant will not freeze anything but clean water.
+            for (int[] cell : new int[][] {{1, 5}, {2, 5}, {1, 6}, {2, 6}}) rig.water(cell[0], -1, cell[1]);
+            rig.set(2, 0, 5, "pump[facing=up]"); // draws from the pool under it, delivers upward
+            for (int z = 5; z <= 8; z++) rig.set(2, 1, z, "cast_iron_pipe");
+            rig.set(3, 1, 8, "cast_iron_pipe");
+            rig.set(4, 1, 8, "cast_iron_pipe");
             rig.set(5, 1, 7, "evaporator_coil[facing=west]");
             rig.set(5, 1, 8, "ice_plant[facing=south]");
             IcePlantBlockEntity plant = rig.be(5, 1, 8);
-            plant.fill(Solution.water(25000));
+            plant.fill(Solution.water(com.trtr.process.Refrigeration.ICE_TANK_MB));
             rig.set(5, 0, 8, "minecraft:hopper[facing=north]");
             rig.set(5, 0, 7, "ice_box");
             line(rig, at(4, 1, 7), at(4, 2, 7), at(4, 3, 7),
