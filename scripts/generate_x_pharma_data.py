@@ -40,7 +40,7 @@ for name in ['acetanilide', 'aspirin', 'sulfanilamide', 'penicillin', 'mould_cul
 tag('item', 'fermenter_feed', ['trtr:flour'])
 # Cold for the fermenter. Refrigeration (ammonia compression, cold stores) is another worker's chapter; an ice
 # house does the job on its own, and their cold store joins the tag when it lands (docs/050).
-tag('block', 'machines/cold_store', ['minecraft:ice', 'minecraft:packed_ice', 'minecraft:blue_ice'])
+tag('block', 'machines/cold_store', ['minecraft:ice', 'minecraft:packed_ice', 'minecraft:blue_ice'])  # the cold module adds its coil
 # The fermenter takes water from a pipe and gives the finished broth back to one.
 tag('block', 'liquid_ports', ['trtr:fermenter'])
 # Medicine the settlers buy at the stall; the infirmary itself takes sulfanilamide and penicillin out of the store.

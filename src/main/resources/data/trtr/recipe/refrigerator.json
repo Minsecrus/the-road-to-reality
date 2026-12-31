@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "I I",
+    "IPI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "P": {
+      "item": "trtr:insulating_panel"
+    }
+  },
+  "result": {
+    "id": "trtr:refrigerator",
+    "count": 1
+  }
+}

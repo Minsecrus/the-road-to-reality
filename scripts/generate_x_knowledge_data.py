@@ -356,6 +356,10 @@ page('electric', '电与合成', 'Electricity and Synthesis', '怎样用电做�
      'Two machines must push the same way at the same instant; half a beat apart they fight.', None),
     ('long_line', 'utility_pole', '山里的水，城里的灯', 'Lamps from a Mountain Stream', '力气从此可以留在它生出来的地方，只把电送走。',
      'From now on power can be made where it is found, and only the current need travel.', None, {'parent': 'high_voltage'}),
+    ('cold_cycle', 'ammonia_compressor', '搬运热', 'Heat Carried', '冷不是做出来的。同一团气压缩、放热、节流、蒸发，回到起点，热就从冷处搬到了热处。',
+     'Cold is not made. The same vapour is squeezed, cooled, throttled and boiled, and comes back to where it began; the heat has moved from the cold place to the warm one.', None),
+    ('summer_ice', 'minecraft:ice', '夏天的冰', 'Ice in Summer', '不必等冬天，也不必去山上。',
+     'No need to wait for winter, nor to climb a mountain for it.', None, {'parent': 'cold_cycle'}),
 ])
 
 page('oil', '石油', 'Oil', '地底的油怎样变成光、路和动力。', 'How the oil underground becomes light, roads and power.',

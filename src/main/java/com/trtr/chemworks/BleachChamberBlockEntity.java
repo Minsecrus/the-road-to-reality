@@ -105,7 +105,7 @@ public class BleachChamberBlockEntity extends BlockEntity
             return;
         }
         double source = DeviceBlock.heatBelowK(level, worldPosition);
-        temperature = Heat.step(temperature, Double.isNaN(source) ? Heat.AMBIENT_K : source);
+        temperature = Heat.step(temperature, Double.isNaN(source) ? Atmosphere.ambientK(level, worldPosition) : source);
         double extent = Math.min(SodaRules.bleach(lime, chlorine, temperature), RATE_PER_SECOND);
         if (extent > 1e-9) {
             lime -= 2 * extent;

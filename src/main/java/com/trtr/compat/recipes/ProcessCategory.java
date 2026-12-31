@@ -62,6 +62,8 @@ public enum ProcessCategory {
     /** 药（docs/050）。 */
     MEDICINE("trtr:fermenter", "trtr:stoneware_vat", "trtr:tube_furnace", "trtr:absorption_tower", "trtr:retort",
             "trtr:settling_tank", "trtr:filter_rack", "trtr:evaporating_pan"),
+    REFRIGERATION("trtr:ammonia_compressor", "trtr:refrigerant_condenser", "trtr:expansion_valve", "trtr:evaporator_coil",
+            "trtr:ice_plant", "trtr:refrigerator"),
     /** 抄书人（docs/048）。 */
     SCRIBE("minecraft:lectern", "minecraft:bookshelf"),
     REACTION("trtr:crucible");

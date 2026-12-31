@@ -515,7 +515,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             }
             return;
         }
-        double next = Heat.step(solution.temperatureK(), heated ? source : Heat.AMBIENT_K);
+        double next = Heat.step(solution.temperatureK(), heated ? source : Atmosphere.ambientK(level, worldPosition));
         if (solution.waterMb() > 0) {
             next = Math.min(next, Solutions.BOILING_K);
         }
@@ -550,7 +550,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             if (cropTaken || solution.temperatureK() > POND_COLD_K) {
                 return;
             }
-            Solutions.Separation crop = Solutions.crystallise(solution, Heat.AMBIENT_K);
+            Solutions.Separation crop = Solutions.crystallise(solution, Math.min(Heat.AMBIENT_K, solution.temperatureK()));
             if (!crop.solids().isEmpty()) {
                 solution = crop.solution();
                 sediment = sediment.plusAll(crop.solids());

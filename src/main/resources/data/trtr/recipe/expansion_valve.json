@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "LXL"
+  ],
+  "key": {
+    "V": {
+      "item": "trtr:valve"
+    },
+    "L": {
+      "item": "trtr:refrigerant_line"
+    },
+    "X": {
+      "tag": "trtr:precision/3"
+    }
+  },
+  "result": {
+    "id": "trtr:expansion_valve",
+    "count": 1
+  }
+}

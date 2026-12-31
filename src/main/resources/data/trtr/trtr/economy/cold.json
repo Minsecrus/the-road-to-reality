@@ -1,0 +1,95 @@
+{
+  "values": {},
+  "routes": [
+    {
+      "id": "cold_refrigerant_line",
+      "output": "trtr:refrigerant_line",
+      "count": 4,
+      "inputs": {
+        "trtr:iron_plate": 3
+      },
+      "hours": 0.2,
+      "min_level": 5
+    },
+    {
+      "id": "cold_insulating_panel",
+      "output": "trtr:insulating_panel",
+      "count": 3,
+      "inputs": {
+        "minecraft:oak_planks": 6,
+        "minecraft:charcoal": 3
+      },
+      "hours": 0.3,
+      "min_level": 3
+    },
+    {
+      "id": "cold_ammonia_compressor",
+      "output": "trtr:ammonia_compressor",
+      "count": 1,
+      "inputs": {
+        "trtr:iron_plate": 6,
+        "trtr:iron_shaft": 1,
+        "trtr:bearing": 1
+      },
+      "hours": 6.0,
+      "min_level": 7
+    },
+    {
+      "id": "cold_refrigerant_condenser",
+      "output": "trtr:refrigerant_condenser",
+      "count": 1,
+      "inputs": {
+        "minecraft:copper_ingot": 4,
+        "trtr:refrigerant_line": 2,
+        "trtr:iron_plate": 1
+      },
+      "hours": 2.0,
+      "min_level": 7
+    },
+    {
+      "id": "cold_expansion_valve",
+      "output": "trtr:expansion_valve",
+      "count": 1,
+      "inputs": {
+        "trtr:valve": 1,
+        "trtr:refrigerant_line": 2
+      },
+      "hours": 1.5,
+      "min_level": 7
+    },
+    {
+      "id": "cold_evaporator_coil",
+      "output": "trtr:evaporator_coil",
+      "count": 2,
+      "inputs": {
+        "trtr:refrigerant_line": 6,
+        "minecraft:copper_ingot": 3
+      },
+      "hours": 1.5,
+      "min_level": 7
+    },
+    {
+      "id": "cold_refrigerator",
+      "output": "trtr:refrigerator",
+      "count": 1,
+      "inputs": {
+        "trtr:iron_plate": 6,
+        "trtr:insulating_panel": 2
+      },
+      "hours": 3.0,
+      "min_level": 7
+    },
+    {
+      "id": "cold_ice_plant",
+      "output": "trtr:ice_plant",
+      "count": 1,
+      "inputs": {
+        "trtr:iron_plate": 7,
+        "trtr:insulating_panel": 1,
+        "trtr:salt": 1
+      },
+      "hours": 3.0,
+      "min_level": 7
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/long_line",
+  "display": {
+    "icon": {
+      "id": "trtr:ammonia_compressor"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.cold_cycle"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.cold_cycle.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/cold_cycle"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

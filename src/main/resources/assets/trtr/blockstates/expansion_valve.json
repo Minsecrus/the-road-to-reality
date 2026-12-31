@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,setting=chill": {
+      "model": "trtr:block/expansion_valve_chill"
+    },
+    "facing=east,setting=chill": {
+      "model": "trtr:block/expansion_valve_chill",
+      "y": 90
+    },
+    "facing=south,setting=chill": {
+      "model": "trtr:block/expansion_valve_chill",
+      "y": 180
+    },
+    "facing=west,setting=chill": {
+      "model": "trtr:block/expansion_valve_chill",
+      "y": 270
+    },
+    "facing=north,setting=brine": {
+      "model": "trtr:block/expansion_valve_brine"
+    },
+    "facing=east,setting=brine": {
+      "model": "trtr:block/expansion_valve_brine",
+      "y": 90
+    },
+    "facing=south,setting=brine": {
+      "model": "trtr:block/expansion_valve_brine",
+      "y": 180
+    },
+    "facing=west,setting=brine": {
+      "model": "trtr:block/expansion_valve_brine",
+      "y": 270
+    },
+    "facing=north,setting=freeze": {
+      "model": "trtr:block/expansion_valve_freeze"
+    },
+    "facing=east,setting=freeze": {
+      "model": "trtr:block/expansion_valve_freeze",
+      "y": 90
+    },
+    "facing=south,setting=freeze": {
+      "model": "trtr:block/expansion_valve_freeze",
+      "y": 180
+    },
+    "facing=west,setting=freeze": {
+      "model": "trtr:block/expansion_valve_freeze",
+      "y": 270
+    }
+  }
+}

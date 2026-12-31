@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:crystallising_pond",
+    "trtr:evaporating_pan",
+    "trtr:lead_evaporating_pan",
+    "trtr:stoneware_vat",
+    "trtr:leaching_tank",
+    "trtr:settling_tank",
+    "trtr:retort",
+    "trtr:absorption_tower",
+    "trtr:large_barrel",
+    "trtr:iron_tank",
+    "trtr:stainless_tank",
+    "trtr:lead_tank",
+    "trtr:plastic_tank",
+    "trtr:hdpe_tank",
+    "trtr:ptfe_lined_tank",
+    "trtr:cast_iron_pot",
+    "trtr:filter_rack",
+    "trtr:carbonating_tower",
+    "trtr:bleach_chamber"
+  ]
+}
