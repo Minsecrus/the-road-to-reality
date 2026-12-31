@@ -138,6 +138,8 @@
     "trtr:refrigerant_line",
     "trtr:refrigerator",
     "trtr:ice_plant",
+    "trtr:process_controller",
+    "trtr:programmable_controller",
     "trtr:ore_mortar",
     "trtr:edge_runner_mill",
     "trtr:jaw_crusher",
@@ -318,8 +320,6 @@
     "trtr:fluoroscope",
     "trtr:tungsten_lamp",
     "trtr:gas_filled_lamp",
-    "trtr:fluorescent_lamp",
-    "trtr:process_controller",
-    "trtr:programmable_controller"
+    "trtr:fluorescent_lamp"
   ]
 }

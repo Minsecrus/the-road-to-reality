@@ -55,7 +55,6 @@
     "trtr:settler/priced_by_contents",
     "trtr:settler/salt",
     "trtr:settler/small_change",
-    "trtr:waste/fouls_water",
-    "trtr:machines/cold_store"
+    "trtr:waste/fouls_water"
   ]
 }
