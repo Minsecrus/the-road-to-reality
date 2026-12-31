@@ -114,6 +114,9 @@ public final class BronzeModule {
 | 问"这里冷不冷、是不是冬天、风大不大"；换掉气候实现（季节模组） | `compat.api.Climate.isFreezing / isWinter / windFactor`、`Climate.set(Service)` |
 | 玩家穿着什么、是否穿着某类防护；在玩家地图上记一个地点 | `ProtectiveSlots.worn / wearing`（标签 `trtr:protective/*`）；`Sites.mark(player, pos, kind[, label])` |
 | 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
+| 锅炉能烧的新气体（油田气、烯烃、油雾） | `IronworksFuels.registerGasFuel(物质, J/mol)`：碳硫按化学式变 CO₂、SO₂ |
+| 给传动件注润滑油（损耗减半一段时间） | `MechanicalBlockEntity.oil(到哪一刻)` / `oiled()`（石油模块的油壶在用） |
+| 甑上算精馏柱节的方块 | `VesselBlockEntity.registerColumn(谓词)`；分离度见 `process.Fractionation`，连续塔另见 `process.FractionatingTower` |
 | wiki 里新矿床的名字；没有配方和工序的物品怎么来 | `scripts/export_wiki.py` 的 `DEPOSITS`、`BY_HAND` |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
