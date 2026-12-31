@@ -5,12 +5,15 @@ import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
+import com.trtr.electric.AlternatorBlockEntity;
 import com.trtr.electric.ApplianceBlockEntity;
 import com.trtr.electric.BatteryBlockEntity;
+import com.trtr.electric.ElectricBlock;
 import com.trtr.electric.ElectricEndpoint;
 import com.trtr.electric.ElectricFurnaceBlockEntity;
 import com.trtr.electric.ElectricModule;
 import com.trtr.electric.ElectricNetwork;
+import com.trtr.electric.TransformerCoilBlockEntity;
 import com.trtr.grid.GridModule;
 import com.trtr.grid.LineData;
 import com.trtr.grid.LineSpan;
@@ -20,6 +23,7 @@ import com.trtr.grid.SupportBlock;
 import com.trtr.grid.SupportBlockEntity;
 import com.trtr.life.LifeModule;
 import com.trtr.network.ElectricSettlement;
+import com.trtr.network.PowerSettlement;
 import com.trtr.process.Conductors;
 import com.trtr.process.ElectricHeat;
 import com.trtr.process.PowerLines;
@@ -167,6 +171,45 @@ public class PowerLineGameTests {
         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(level);
         bolt.moveTo(Vec3.atBottomCenterOf(helper.absolutePos(head).offset(4, 0, 3)));
         level.addFreshEntity(bolt);
+    }
+
+    /** 2200 V 上只有一层瓷瓶：有断路器的那条跳闸，瓷瓶没事；没有保护的那条瓷瓶裂光，线掉下来。 */
+    @GameTest(template = "empty", timeoutTicks = 900)
+    public static void tooFewInsulatorsFlashOver(GameTestHelper helper) {
+        BlockPos alternatorPos = new BlockPos(1, 1, 1);
+        AlternatorBlockEntity alternator = place(helper, alternatorPos, ElectricModule.ALTERNATOR.get());
+        for (int x = 2; x <= 3; x++) {
+            BlockPos pos = new BlockPos(x, 1, 1);
+            helper.setBlock(pos, ElectricModule.TRANSFORMER_COIL.get().defaultBlockState().setValue(ElectricBlock.FACING, x == 2 ? Direction.WEST : Direction.EAST));
+            TransformerCoilBlockEntity coil = join(helper, pos);
+            coil.wind(x == 2 ? 2 : 40, COPPER.scaled(0.125));
+        }
+        OilBreakerBlockEntity breaker = place(helper, new BlockPos(4, 1, 1), GridModule.OIL_BREAKER.get());
+        breaker.use(new FakePlayer(helper.getLevel(), new GameProfile(java.util.UUID.randomUUID(), "line-test")), InteractionHand.MAIN_HAND,
+                new ItemStack(LifeModule.PLANT_OIL.get(), OilBreakerBlockEntity.OIL));
+        LineData data = LineData.get(helper.getLevel());
+        BlockPos[] ends = {new BlockPos(5, 1, 1), new BlockPos(5, 1, 7), new BlockPos(3, 2, 1), new BlockPos(3, 1, 7)};
+        for (BlockPos end : ends) {
+            helper.setBlock(end, GridModule.BUSHING.get().shown(GridModule.BUSHING.get().defaultBlockState(), 0, 1));
+            join(helper, end);
+        }
+        LineSupport guarded = data.support(helper.absolutePos(ends[0])), bare = data.support(helper.absolutePos(ends[2]));
+        for (int i = 0; i < 4; i += 2) {
+            var problem = SupportBlockEntity.string(data.support(helper.absolutePos(ends[i])), data.support(helper.absolutePos(ends[i + 1])),
+                    Compositions.with(GridModule.CONDUCTOR_COIL.get(), COPPER));
+            helper.assertTrue(problem == null, problem == null ? "" : problem.getString());
+        }
+        LineSpan safe = guarded.spans().getFirst(), lost = bare.spans().getFirst();
+        helper.assertTrue(breaker.command() == null, "The breaker closes");
+        helper.onEachTick(() -> {
+            double asked = alternator.demandWatts();
+            alternator.settled(new PowerSettlement.Result(100_000, asked, asked, 0, 1));
+        });
+        helper.succeedWhen(() -> {
+            helper.assertTrue(breaker.isOpen(), "The breaker clears the arc");
+            helper.assertTrue(safe.isUp() && guarded.layers() == 1, "and its line keeps insulators and wire");
+            helper.assertTrue(lost.down() == LineSpan.Down.FLASHOVER, "the unprotected one comes down: " + bare.volts() + " V, layers " + bare.layers());
+        });
     }
 
     /** 三档 150 米：中间两座塔的区块卸掉了，对面的电池还在供电，因为近处有人。 */
