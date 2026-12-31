@@ -476,8 +476,10 @@ block_item_model('fuel_cask')
 
 PILE = ['graphite_block', 'nuclear_graphite', 'rod_channel', 'fuel_channel', 'heavy_water_tank']
 MACHINES = ['rod_drive', 'pile_circulator', 'pile_console', 'heavy_water_cell', 'fuel_rack', 'fuel_cask']
-for name in PILE + MACHINES[:4]:
+for name in PILE + MACHINES[:5]:
     drops_self(name)
+write('data/trtr/loot_table/blocks/fuel_cask.json', {'type': 'minecraft:block', 'pools': [{'rolls': 1, 'entries': [{'type': 'minecraft:item', 'name': 'trtr:fuel_cask', 'functions': [
+    {'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:cask_load']}]}], 'conditions': [{'condition': 'minecraft:survives_explosion'}]}]})
 tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name in PILE + MACHINES], 'minecraft')
 tag('block', 'pile', [f'trtr:{name}' for name in PILE])
 tag('block', 'shielding/graphite', [f'trtr:{name}' for name in PILE])

@@ -33,6 +33,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.block.Block;
@@ -56,8 +57,8 @@ public final class ReactorModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Fuel>> FUEL = TRTRComponents.COMPONENTS.registerComponentType("fuel",
             builder -> builder.persistent(Fuel.CODEC).networkSynchronized(ByteBufCodecs.fromCodec(Fuel.CODEC)));
     /** 干罐连着里面的棒一起搬。 */
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<List<ItemStack>>> LOAD = TRTRComponents.COMPONENTS.registerComponentType("cask_load",
-            builder -> builder.persistent(ItemStack.CODEC.listOf()).networkSynchronized(ItemStack.LIST_STREAM_CODEC));
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> LOAD = TRTRComponents.COMPONENTS.registerComponentType("cask_load",
+            builder -> builder.persistent(ItemContainerContents.CODEC).networkSynchronized(ItemContainerContents.STREAM_CODEC));
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> MADE_AT = TRTRComponents.COMPONENTS.registerComponentType("isotope_made_at",
             builder -> builder.persistent(Codec.LONG).networkSynchronized(ByteBufCodecs.VAR_LONG));
 
@@ -158,7 +159,7 @@ public final class ReactorModule {
         });
         modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
             for (Item slug : List.of(METAL_SLUG.get(), OXIDE_SLUG.get())) Radioactivity.register(slug, stack -> Fuel.strength(stack, now()));
-            Radioactivity.register(FUEL_CASK.asItem(), stack -> stack.getOrDefault(LOAD.get(), List.<ItemStack>of()).stream()
+            Radioactivity.register(FUEL_CASK.asItem(), stack -> stack.getOrDefault(LOAD.get(), ItemContainerContents.EMPTY).nonEmptyStream()
                     .mapToDouble(slug -> Fuel.strength(slug, now())).sum() * PileRules.CASK_LEAK);
             Radioactivity.register(NEUTRON_SOURCE.get(), stack -> com.trtr.radiation.RadiationModule.RADIUM_TUBE_MG * com.trtr.process.RadiationRules.RADIUM_PER_MG);
             Radioactivity.register(PHOSPHORUS_TRACER.get(), stack -> IsotopeItem.STRENGTH * IsotopeItem.left(stack, now()));

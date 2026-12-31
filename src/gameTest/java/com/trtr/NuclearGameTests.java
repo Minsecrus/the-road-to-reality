@@ -37,6 +37,7 @@ import com.trtr.reactor.FuelRackBlock;
 import com.trtr.reactor.FuelRackBlockEntity;
 import com.trtr.reactor.PileConsoleBlockEntity;
 import com.trtr.reactor.ReactorModule;
+import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.SettlerModule;
 import java.util.ArrayList;
 import java.util.List;
@@ -219,6 +220,27 @@ public class NuclearGameTests {
         Fuel hot = Fuel.of(rack.slugs().getFirst());
         rack.slugs().set(0, new Fuel(hot.inspected(), hot.burned(), hot.since() - (long) (120 * RadiationRules.TICKS_PER_DAY), false).on(rack.slugs().getFirst().copy()));
         helper.assertTrue(rack.moveToCasks() == 1 && cask.slugs().size() == 1 && cask.strength() < 0.01, "A hundred days later it goes in, and next to nothing comes out");
+
+        // the two trades: the operator turns the pile down and pushes fresh fuel into a worn row, the health physicist washes the floor
+        SettlerEntity worker = SettlerModule.SETTLER.get().create(level);
+        worker.setPos(Vec3.atBottomCenterOf(at.north()));
+        worker.carry(slug.copyWithCount(4));
+        for (FuelChannelBlockEntity.Slug worn : ((FuelChannelBlockEntity) level.getBlockEntity(mouth.south(3))).slugs()) worn.wearOut();
+        if (console.tripped()) console.scram();
+        console.change(2);
+        ReactorModule.OPERATOR.plan(worker, level, at).action().run();
+        helper.assertTrue(console.target() == 0, "He shuts it down first");
+        for (int second = 0; second < 200; second++) second(level, console, machines, false, boiler, turbine);
+        var push = ReactorModule.OPERATOR.plan(worker, level, at);
+        helper.assertTrue(push != null && push.target().equals(mouth.north()), "Then he goes to the mouth of the worn row: " + push);
+        push.action().run();
+        helper.assertTrue(rack.slugs().size() == 1 && worker.carried(Fuel::isFresh) == 3, "One in, one out");
+        BlockPos monitor = helper.absolutePos(new BlockPos(2, 1, 2)), spill = helper.absolutePos(new BlockPos(3, 0, 2));
+        level.setBlock(monitor, RadiationModule.MONITOR.get().defaultBlockState(), 3);
+        Contamination.add(level, spill, 4);
+        ReactorModule.HEALTH_PHYSICIST.plan(worker, level, monitor).action().run();
+        helper.assertTrue(Contamination.at(level, spill) < 1.5, "He washes the spill away: " + Contamination.at(level, spill));
+        worker.discard();
         for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-2, 0, 0), corner.offset(10, 8, 9))) if (level.getBlockEntity(pos) instanceof FuelChannelBlockEntity channel) channel.slugs().clear();
         for (BlockPos pos : BlockPos.betweenClosed(corner.offset(-2, 0, 0), corner.offset(10, 8, 9))) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
         helper.succeed();

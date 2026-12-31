@@ -20,6 +20,7 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -153,7 +154,7 @@ public class FuelRackBlockEntity extends BlockEntity implements Device {
 
     @Override
     public void dropContents() {
-        if (level == null || cask()) return; // a cask keeps its load: FuelRackBlock.getDrops
+        if (level == null || cask()) return; // a cask is carried with its load: the loot table copies it
         for (ItemStack slug : slugs) Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), slug);
         slugs.clear();
     }
@@ -168,13 +169,18 @@ public class FuelRackBlockEntity extends BlockEntity implements Device {
     protected void applyImplicitComponents(DataComponentInput input) {
         super.applyImplicitComponents(input);
         slugs.clear();
-        slugs.addAll(input.getOrDefault(ReactorModule.LOAD.get(), List.<ItemStack>of()));
+        input.getOrDefault(ReactorModule.LOAD.get(), ItemContainerContents.EMPTY).nonEmptyStream().forEach(slugs::add);
     }
 
     @Override
     protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder components) {
         super.collectImplicitComponents(components);
-        if (cask() && !slugs.isEmpty()) components.set(ReactorModule.LOAD.get(), List.copyOf(slugs));
+        if (cask() && !slugs.isEmpty()) components.set(ReactorModule.LOAD.get(), ItemContainerContents.fromItems(slugs));
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        tag.remove("slugs");
     }
 
     @Override

@@ -43,6 +43,11 @@ public class FuelChannelBlockEntity extends BlockEntity {
             return item.is(ReactorModule.METAL_SLUG.get());
         }
 
+        /** 当它已经烧到头（测试用）。 */
+        public void wearOut() {
+            burned = PileRules.SLUG_LIFE;
+        }
+
         public double poison() {
             return PileRules.fuelPoison(Compositions.of(item));
         }

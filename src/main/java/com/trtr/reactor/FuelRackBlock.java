@@ -2,9 +2,7 @@ package com.trtr.reactor;
 
 import com.trtr.block.Looks;
 import com.trtr.ironworks.DeviceBlock;
-import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.LevelAccessor;
@@ -17,8 +15,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
-import net.minecraft.world.level.storage.loot.LootParams;
-import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** 燃料架和干式罐的方块：能泡在水里；GLOW：新出堆的棒在水里发蓝光（带电粒子跑得比水里的光快）。 */
@@ -55,14 +51,6 @@ public class FuelRackBlock extends DeviceBlock implements SimpleWaterloggedBlock
     @Override
     protected FluidState getFluidState(BlockState state) {
         return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
-    }
-
-    /** 罐连着里面的棒一起搬走。 */
-    @Override
-    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
-        ItemStack self = new ItemStack(this);
-        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof FuelRackBlockEntity rack && rack.cask()) self.applyComponents(rack.collectComponents());
-        return List.of(self);
     }
 
     @Override
