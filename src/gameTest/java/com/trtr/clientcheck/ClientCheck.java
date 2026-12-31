@@ -1067,6 +1067,7 @@ public final class ClientCheck {
         plan.add(act("close the trading screen", () -> {
             if (minecraft.player != null) minecraft.player.closeContainer();
         }));
+        planScribe(plan);
         plan.add(onServer("put the civilisation level back", server ->
                 com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, civBefore[0])));
         plan.add(waitTicks(5));
@@ -1100,6 +1101,43 @@ public final class ClientCheck {
             tabs.add(act("close the advancements", () -> minecraft.setScreen(HOLD)));
             plan(tabs);
         }));
+    }
+
+    /** 订书的界面（docs/048）：一间有十二架书的书房，抄到一半的一本，排着两本；看写得出的一本和还差两件事的一本。 */
+    private static void planScribe(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        plan.add(onServer("open the scribe's lectern", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            net.minecraft.server.level.ServerLevel level = player.serverLevel();
+            var settlement = com.trtr.settler.SettlementData.get(level).nearest(player.blockPosition(), 32);
+            BlockPos desk = player.blockPosition().offset(2, 0, 0);
+            level.setBlock(desk, net.minecraft.world.level.block.Blocks.LECTERN.defaultBlockState(), 3);
+            for (int shelf = 0; shelf < 12; shelf++) {
+                level.setBlock(desk.offset(2 + shelf / 9, shelf / 3 % 3, shelf % 3 - 1), net.minecraft.world.level.block.Blocks.BOOKSHELF.defaultBlockState(), 3);
+            }
+            for (String deed : new String[] {"temper", "lead", "repair", "river_power", "pitch", "nails"}) {
+                com.trtr.settler.Mastery.grant(level, player.getUUID(), "deed:" + deed);
+            }
+            SettlerEntity scribe = com.trtr.settler.Settlements.spawnSettler(level, settlement, player.blockPosition());
+            scribe.assign(com.trtr.settler.Professions.SCRIBE, desk);
+            var sharpness = net.minecraft.world.item.enchantment.Enchantments.SHARPNESS.location();
+            settlement.openDesk(desk).begin(new com.trtr.settler.Desk.Copy(sharpness, 3, true), 90);
+            com.trtr.settler.ScribeDesk.order(level, settlement, desk, net.minecraft.world.item.enchantment.Enchantments.DENSITY.location(), 2);
+            com.trtr.settler.ScribeDesk.order(level, settlement, desk, net.minecraft.world.item.enchantment.Enchantments.FLAME.location(), 1);
+            com.trtr.settler.ScribeDesk.open(player, settlement, desk);
+        }));
+        plan.add(await("the scribe's screen", () -> minecraft.screen instanceof com.trtr.settler.client.ScribeScreen, 20 * 20));
+        plan.add(waitTicks(10));
+        plan.addAll(shot("screen_scribe_1.png", "screen", "settler", array("ScribeScreen, a book that can be written, one being copied, two on order")));
+        plan.add(act("choose a book that cannot be written yet", () -> {
+            if (minecraft.screen instanceof com.trtr.settler.client.ScribeScreen screen) {
+                screen.choose(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY.location(), 4);
+            }
+        }));
+        plan.add(waitTicks(5));
+        plan.addAll(shot("screen_scribe_2.png", "screen", "settler", array("ScribeScreen, Efficiency IV: which deeds and how many shelves are lacking")));
+        plan.add(act("close the scribe's screen", () -> minecraft.setScreen(HOLD)));
+        plan.add(waitTicks(5));
     }
 
     /** 电工台上摆几块搭好的板子各拍一张（攻略里的图就是这几张），再拍做元件的一页、机器面板和示波器。 */
