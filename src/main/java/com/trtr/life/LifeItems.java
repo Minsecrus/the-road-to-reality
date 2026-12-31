@@ -533,12 +533,25 @@ public final class LifeItems {
             super(properties);
         }
 
+        /** 扩展点：别的模块的纤维（或要冷拉的丝）在锭子上出什么。 */
+        private static final java.util.List<java.util.Map.Entry<java.util.function.Supplier<? extends Item>,
+                java.util.function.Supplier<ItemStack>>> SPUN =
+                new java.util.concurrent.CopyOnWriteArrayList<>();
+
+        public static void registerSpun(java.util.function.Supplier<? extends Item> fiber,
+                java.util.function.Supplier<ItemStack> result) {
+            SPUN.add(java.util.Map.entry(fiber, result));
+        }
+
         /** 这种纤维纺出什么；不能纺返回空。 */
         public static ItemStack spun(ItemStack fiber) {
             if (fiber.is(LifeModule.FLAX_FIBER.get())) return new ItemStack(LifeModule.THREAD.get());
             if (fiber.is(ItemTags.WOOL)) return new ItemStack(LifeModule.THREAD.get(), 2);
             if (fiber.is(LifeModule.HEMP_FIBER.get())) return new ItemStack(TRTRItems.ROPE.get());
             if (fiber.is(LifeGaps.COTTON.get())) return new ItemStack(LifeModule.THREAD.get());
+            for (var entry : SPUN) {
+                if (fiber.is(entry.getKey().get())) return entry.getValue().get();
+            }
             return ItemStack.EMPTY;
         }
 

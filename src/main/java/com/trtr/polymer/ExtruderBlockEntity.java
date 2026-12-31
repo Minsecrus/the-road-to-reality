@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 聚四氟乙烯不熔流，这台机器吃不了它——去电阻炉里烧结。
  */
 public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPort.Device {
-    public enum Die { CABLE, PIPE, FILM, HOSE }
+    public enum Die { CABLE, PIPE, FILM, HOSE, SPINNERET }
 
     /** 机筒至多存的链节 mol。 */
     public static final double BUFFER_MOL = 8;
@@ -68,20 +68,45 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
                 || contents.amountOf(PolymerSubstances.HDPE) > 0
                 || contents.amountOf(PolymerSubstances.NATURAL_RUBBER) > 0
                 || contents.amountOf(PolymerSubstances.POLYBUTADIENE) > 0
-                || contents.amountOf(PolymerSubstances.SBR) > 0;
+                || contents.amountOf(PolymerSubstances.SBR) > 0
+                || contents.amountOf(PolymerSubstances.NYLON66) > 0
+                // PPTA 不熔，进机筒只为在里面配浓硫酸的纺丝原液（docs/046 纤维一节）
+                || contents.amountOf(PolymerSubstances.PPTA) > 0;
     }
 
     private static boolean isWire(ItemStack held) {
         return held.is(com.trtr.electric.ElectricModule.OVERHEAD_WIRE.asItem());
     }
 
+    /** 罐里的浓硫酸（湿纺芳纶的溶剂）：稀的不算——真实原液要近乎无水的酸。 */
+    private static double doseOf(ItemStack held) {
+        if (com.trtr.fluid.FluidItems.capacity(held) <= 0) return 0;
+        com.trtr.chem.Solution content = com.trtr.fluid.FluidItems.content(held);
+        return content.isConcentratedSulfuric()
+                ? content.solutes().amountOf(com.trtr.chem.FluidSubstances.SULFURIC_ACID) : 0;
+    }
+
     @Override
     public boolean wants(ItemStack held) {
-        return isPolymerStock(held) || isWire(held);
+        return isPolymerStock(held) || isWire(held) || doseOf(held) > 0;
     }
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
+        double acid = doseOf(held);
+        if (acid > 0) {
+            double room = Math.max(0, BUFFER_MOL - barrel.totalMoles());
+            double taken = Math.min(acid, room);
+            if (taken > 1e-9) {
+                barrel = barrel.plus(com.trtr.chem.FluidSubstances.SULFURIC_ACID, taken);
+                com.trtr.chem.Solution content = com.trtr.fluid.FluidItems.content(held);
+                com.trtr.fluid.FluidItems.setContent(held, taken >= acid - 1e-9 ? com.trtr.chem.Solution.EMPTY
+                        : content.scaled(1 - taken / acid));
+                setChanged();
+            }
+            player.displayClientMessage(status(), true);
+            return;
+        }
         if (!insertItem(held.copyWithCount(1), false)) {
             player.displayClientMessage(status(), true);
             return;
@@ -112,12 +137,19 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
         return true;
     }
 
-    /** 机筒认的料。低压聚乙烯（HDPE）太硬，只走管口模；包线和吹膜仍是软料的活。 */
+    /** 机筒认的料。低压聚乙烯（HDPE）太硬，只走管口模；包线和吹膜仍是软料的活；
+     * 尼龙和 PPTA 只走纺丝口模（尼龙熔纺，PPTA 配酸湿纺）。 */
     private static boolean isInsulation(Substance substance) {
         return substance == PolymerSubstances.POLYETHYLENE || substance == PolymerSubstances.PVC
                 || substance == PolymerSubstances.HDPE
                 || substance == PolymerSubstances.NATURAL_RUBBER || substance == PolymerSubstances.POLYBUTADIENE
-                || substance == PolymerSubstances.SBR;
+                || substance == PolymerSubstances.SBR
+                || substance == PolymerSubstances.NYLON66 || substance == PolymerSubstances.PPTA;
+    }
+
+    /** 纺不进别的口模的两种料：尼龙堵在包线和胶管口模外（它走纺丝），PPTA 根本不熔。 */
+    private static boolean fibreOnly(Substance substance) {
+        return substance == PolymerSubstances.NYLON66 || substance == PolymerSubstances.PPTA;
     }
 
     @Override
@@ -155,19 +187,28 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
                 : PolymerSubstances.PVC;
     }
 
+    /** 纺丝原液配好了吗：PPTA 和足量浓硫酸都在机筒里（湿纺不用火）。 */
+    private boolean dopeReady() {
+        return barrel.amountOf(PolymerSubstances.PPTA) >= PolymerRules.YARN_MOL
+                && barrel.amountOf(com.trtr.chem.FluidSubstances.SULFURIC_ACID) >= PolymerRules.DOPE_ACID_MOL;
+    }
+
     /** 这一刻做得出当前口模的东西吗（机筒料够、要线有线、出料口不堵）。 */
     private boolean canWork(double barrelK) {
-        if (Double.isNaN(barrelK) || barrelK < PolymerRules.BARREL_MIN_K) return false;
         Substance main = mainPolymer();
         if (main == null) return false;
         if (!out.isEmpty() && out.getCount() >= out.getMaxStackSize()) return false;
+        boolean hot = !Double.isNaN(barrelK) && barrelK >= PolymerRules.BARREL_MIN_K;
         return switch (die) {
             // 硬聚乙烯挤不成皮和膜：太硬（docs/046）——软料的活它不顶
-            case CABLE -> !wire.isEmpty() && main != PolymerSubstances.HDPE
+            case CABLE -> hot && !wire.isEmpty() && main != PolymerSubstances.HDPE && !fibreOnly(main)
                     && barrel.amountOf(main) >= PolymerRules.CABLE_POLYMER_MOL;
-            case PIPE -> barrel.amountOf(pipeStock()) >= PolymerRules.PIPE_POLYMER_MOL;
-            case FILM -> barrel.amountOf(PolymerSubstances.POLYETHYLENE) >= PolymerRules.FILM_POLYMER_MOL;
-            case HOSE -> rubberOnly(main) && barrel.amountOf(main) >= PolymerRules.HOSE_RUBBER_MOL;
+            case PIPE -> hot && barrel.amountOf(pipeStock()) >= PolymerRules.PIPE_POLYMER_MOL;
+            case FILM -> hot && barrel.amountOf(PolymerSubstances.POLYETHYLENE) >= PolymerRules.FILM_POLYMER_MOL;
+            case HOSE -> hot && rubberOnly(main) && barrel.amountOf(main) >= PolymerRules.HOSE_RUBBER_MOL;
+            // 纺丝：芳纶原液常温就纺；尼龙要机筒过熔点（537 K）
+            case SPINNERET -> dopeReady() || (!Double.isNaN(barrelK) && barrelK >= PolymerRules.NYLON_SPIN_K
+                    && barrel.amountOf(PolymerSubstances.NYLON66) >= PolymerRules.YARN_MOL);
         };
     }
 
@@ -230,6 +271,18 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
             case HOSE -> {
                 barrel = barrel.plus(main, -PolymerRules.HOSE_RUBBER_MOL);
                 give(new ItemStack(PolymerModule.RUBBER_HOSE.get()));
+            }
+            case SPINNERET -> {
+                if (dopeReady()) {
+                    // 湿纺：原液从孔板压进凝固浴；带走的酸随洗丝水走（真实厂收回大半，docs/046）
+                    barrel = barrel.plus(PolymerSubstances.PPTA, -PolymerRules.YARN_MOL)
+                            .plus(com.trtr.chem.FluidSubstances.SULFURIC_ACID, -PolymerRules.ACID_PER_YARN);
+                    give(new ItemStack(PolymerModule.ARAMID_YARN.get()));
+                } else {
+                    // 熔纺：出的是没拉伸的丝，冷拉过才结实
+                    barrel = barrel.plus(PolymerSubstances.NYLON66, -PolymerRules.YARN_MOL);
+                    give(new ItemStack(PolymerModule.NYLON_FILAMENT.get()));
+                }
             }
         }
         setChanged();

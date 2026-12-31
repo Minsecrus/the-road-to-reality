@@ -332,7 +332,8 @@ public final class PolymerEntities {
             com.trtr.chem.Solution content = com.trtr.fluid.FluidItems.content(held);
             if (!content.isEmpty() && content.solutes().isEmpty() && content.suspended().isEmpty()) return true;
             return com.trtr.component.Compositions.of(held).amountOf(com.trtr.chem.ElectricSubstances.SODIUM) > 0
-                    || com.trtr.component.Compositions.of(held).amountOf(com.trtr.chem.SynthesisSubstances.CHROMIA) > 0;
+                    || com.trtr.component.Compositions.of(held).amountOf(com.trtr.chem.SynthesisSubstances.CHROMIA) > 0
+                    || com.trtr.component.Compositions.of(held).amountOf(PolymerSubstances.ADIPIC_ACID) > 0;
         }
 
         @Override
@@ -345,12 +346,15 @@ public final class PolymerEntities {
                 waterMb += content.waterMb();
                 com.trtr.fluid.FluidItems.setContent(held, com.trtr.chem.Solution.EMPTY);
             } else {
-                // 两种"丢进釜里"的催化剂：金属钠（丁钠）和铬绿（Phillips 低压聚乙烯）
+                // 丢进釜里的固体：两种催化剂——金属钠（丁钠）和铬绿（Phillips 低压聚乙烯）——
+                // 和尼龙的己二酸（熔融缩聚的酸那一半，胺从气口进）
                 double sodium = com.trtr.component.Compositions.of(held).amountOf(com.trtr.chem.ElectricSubstances.SODIUM);
                 double chromia = com.trtr.component.Compositions.of(held).amountOf(com.trtr.chem.SynthesisSubstances.CHROMIA);
-                if (sodium <= 0 && chromia <= 0) return;
+                double adipic = com.trtr.component.Compositions.of(held).amountOf(PolymerSubstances.ADIPIC_ACID);
+                if (sodium <= 0 && chromia <= 0 && adipic <= 0) return;
                 if (sodium > 0) charge = charge.plus(com.trtr.chem.ElectricSubstances.SODIUM, sodium);
                 if (chromia > 0) charge = charge.plus(com.trtr.chem.SynthesisSubstances.CHROMIA, chromia);
+                if (adipic > 0) charge = charge.plus(PolymerSubstances.ADIPIC_ACID, adipic);
                 if (!player.hasInfiniteMaterials()) held.shrink(1);
             }
             setChanged();
@@ -386,6 +390,7 @@ public final class PolymerEntities {
             if (polymer == PolymerSubstances.PTFE) return PolymerModule.PTFE_RESIN.get();
             if (polymer == PolymerSubstances.POLYBUTADIENE) return PolymerModule.BUNA_RUBBER.get();
             if (polymer == PolymerSubstances.SBR) return PolymerModule.SBR_RUBBER.get();
+            if (polymer == PolymerSubstances.NYLON66) return PolymerModule.NYLON_CHIPS.get();
             return null;
         }
 
@@ -420,7 +425,9 @@ public final class PolymerEntities {
             for (Reaction reaction : new Reaction[] {PolymerReactions.ETHYLENE_POLYMERISATION,
                     PolymerReactions.PHILLIPS_POLYMERISATION, PolymerReactions.VINYL_POLYMERISATION,
                     PolymerReactions.TFE_POLYMERISATION, PolymerReactions.SBR_COPOLYMERISATION,
-                    PolymerReactions.BUNA_POLYMERISATION}) {
+                    PolymerReactions.BUNA_POLYMERISATION,
+                    // 尼龙的熔融缩聚：带水的釜恒温在 373，根本够不着 500 K 的窗口——干釜才是它的家
+                    PolymerReactions.NYLON_POLYCONDENSATION}) {
                 if (reaction == PolymerReactions.ETHYLENE_POLYMERISATION && pressureAtm() < PolymerRules.LDPE_MIN_ATM) continue;
                 if ((reaction == PolymerReactions.VINYL_POLYMERISATION || reaction == PolymerReactions.TFE_POLYMERISATION
                         || reaction == PolymerReactions.SBR_COPOLYMERISATION
@@ -439,7 +446,7 @@ public final class PolymerEntities {
                 // 链节是固体，沉到釜底的粉里
                 for (Substance made_ : new Substance[] {PolymerSubstances.POLYETHYLENE, PolymerSubstances.HDPE,
                         PolymerSubstances.PVC, PolymerSubstances.PTFE, PolymerSubstances.POLYBUTADIENE,
-                        PolymerSubstances.SBR}) {
+                        PolymerSubstances.SBR, PolymerSubstances.NYLON66}) {
                     double mol = charge.amountOf(made_);
                     if (mol <= 0) continue;
                     polymer = polymer.plus(made_, mol);

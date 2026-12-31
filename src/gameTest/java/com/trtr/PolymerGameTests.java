@@ -42,6 +42,34 @@ public class PolymerGameTests {
         for (int i = 0; i < seconds; i++) device.stepSecond();
     }
 
+    private static net.neoforged.neoforge.common.util.FakePlayer player(GameTestHelper helper) {
+        var player = new net.neoforged.neoforge.common.util.FakePlayer(helper.getLevel(),
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "polymer-test"));
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        player.getInventory().selected = 8;
+        var origin = net.minecraft.world.phys.Vec3.atCenterOf(helper.absolutePos(new BlockPos(4, 4, 4)));
+        player.setPos(origin.x, origin.y, origin.z);
+        return player;
+    }
+
+    /** 像玩家那样对方块用一下手里的东西（织机的装纱和取布）。 */
+    private static void use(GameTestHelper helper, net.neoforged.neoforge.common.util.FakePlayer player,
+            ItemStack held, BlockPos pos) {
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held);
+        BlockPos absolute = helper.absolutePos(pos);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
+        var state = helper.getBlockState(pos);
+        var result = state.useItemOn(held, helper.getLevel(), player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        if (result == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
+            state.useWithoutItem(helper.getLevel(), player, hit);
+        }
+    }
+
+    private static int count(net.neoforged.neoforge.common.util.FakePlayer player, net.minecraft.world.item.Item item) {
+        return player.getInventory().items.stream().filter(stack -> stack.is(item)).mapToInt(ItemStack::getCount).sum();
+    }
+
     /**
      * 天然橡胶的一生：胶乳滴了酸在沉降池里凝成生胶、刮出来；压延成片；
      * 片和硫黄在夹层锅里硫化成软胶，加够炭黑就是胎面料；轮胎真的登记在车的轮胎表里。
@@ -123,6 +151,12 @@ public class PolymerGameTests {
                 "laden, natural rubber runs cooler and outlasts SBR");
         helper.assertTrue(buna.lifeMetres() < pneumatic.lifeMetres() && buna.topSpeed() < pneumatic.topSpeed(),
                 "the sodium-rubber tyre is the stopgap");
+        // 尼龙帘布（1947）：同样的丁苯胎面换上尼龙帘线，满载跑不热——拉重货数它走得远
+        Tyres.Tyre nylon = Tyres.of(new ItemStack(PolymerModule.NYLON_TYRE.get()));
+        helper.assertTrue(nylon != null && nylon.heavyWear() < sbr.heavyWear(), "nylon cord runs cooler laden");
+        helper.assertTrue(nylon.lifeMetres() / nylon.heavyWear() > pneumatic.lifeMetres() / pneumatic.heavyWear()
+                && nylon.lifeMetres() / nylon.heavyWear() > sbr.lifeMetres() / sbr.heavyWear(),
+                "laden, the nylon-cord tyre outlasts both cotton-cord tyres");
         helper.succeed();
     }
 
@@ -217,6 +251,60 @@ public class PolymerGameTests {
         for (int i = 0; i < 70; i++) hot.stepSecond();
         helper.assertTrue(hot.integrity() == com.trtr.process.Corrosion.FULL_INTEGRITY,
                 "boiling brine must not soften the hard tank, integrity " + hot.integrity());
+
+        // 7. 两种纤维（docs/046）。尼龙：酸和胺在干釜里 540 K 缩聚，切片从纺丝口模熔纺，
+        //    锭子上冷拉成纱，织机四绞织一匹；芳纶：酰氯和二胺在冷缸里缩出 PPTA，
+        //    配浓硫酸的原液常温湿纺。两匹布都带 materials 标签（防弹衣是别的模块的事）。
+        BlockPos nylonPos = new BlockPos(4, 3, 6);
+        helper.setBlock(nylonPos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(nylonPos, PolymerModule.AUTOCLAVE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        PolymerEntities.AutoclaveBlockEntity nylonPot = helper.getBlockEntity(nylonPos);
+        nylonPot.inject(Mixture.of(Heat.AMBIENT_K, PolymerSubstances.ADIPIC_ACID, 1)
+                .plus(PolymerSubstances.HEXAMETHYLENEDIAMINE, 1));
+        steps(nylonPot, 80);
+        ItemStack chips = nylonPot.extractItem(64, false);
+        helper.assertTrue(chips.is(PolymerModule.NYLON_CHIPS.get()),
+                "the dry pot at its jacket heat condenses the salt pair to nylon, got " + chips);
+        screw.setDie(ExtruderBlockEntity.Die.SPINNERET);
+        helper.assertTrue(screw.insertItem(chips.copyWithCount(1), false), "the screw takes nylon chips");
+        for (int i = 0; i < 8; i++) screw.settled(FULL);
+        ItemStack filament = screw.extractItem(64, false);
+        helper.assertTrue(filament.is(PolymerModule.NYLON_FILAMENT.get()),
+                "the spinneret melt-spins undrawn filament, got " + filament);
+        ItemStack drawn = com.trtr.life.LifeItems.SpindleItem.spun(filament);
+        helper.assertTrue(drawn.is(PolymerModule.NYLON_YARN.get()), "the spindle cold-draws filament to yarn");
+
+        BlockPos coldPos = new BlockPos(2, 2, 4);
+        helper.setBlock(coldPos, FluidModule.block(VesselKind.SETTLING_TANK));
+        VesselBlockEntity cold = helper.getBlockEntity(coldPos);
+        cold.fill(Solution.of(500, Mixture.of(Heat.AMBIENT_K, PolymerSubstances.TEREPHTHALOYL_CHLORIDE, 1)
+                .plus(PolymerSubstances.PHENYLENEDIAMINE, 1), Heat.AMBIENT_K));
+        for (int i = 0; i < 120; i++) cold.stepSecond();
+        ItemStack ppta = cold.scrape();
+        helper.assertTrue(ppta.is(PolymerModule.PPTA_RESIN.get()),
+                "the cold vat condenses the pair to PPTA, got " + ppta);
+        var player = player(helper);
+        helper.assertTrue(screw.insertItem(ppta.copyWithCount(1), false), "the screw takes PPTA for the dope");
+        ItemStack jar = new ItemStack(FluidModule.item(VesselKind.GLAZED_JAR));
+        FluidItems.setContent(jar, Solution.of(20, Mixture.of(Heat.AMBIENT_K, FluidSubstances.SULFURIC_ACID, 3), Heat.AMBIENT_K));
+        screw.use(player, net.minecraft.world.InteractionHand.MAIN_HAND, jar);
+        for (int i = 0; i < 8; i++) screw.settled(FULL);
+        ItemStack aramidYarn = screw.extractItem(64, false);
+        helper.assertTrue(aramidYarn.is(PolymerModule.ARAMID_YARN.get()),
+                "PPTA in strong acid wet-spins to aramid yarn, got " + aramidYarn);
+
+        BlockPos loomPos = new BlockPos(4, 2, 4);
+        helper.setBlock(loomPos, com.trtr.life.LifeModule.HAND_LOOM.get().defaultBlockState());
+        for (int i = 0; i < 4; i++) use(helper, player, new ItemStack(PolymerModule.NYLON_YARN.get()), loomPos);
+        use(helper, player, ItemStack.EMPTY, loomPos);
+        helper.assertTrue(count(player, PolymerModule.NYLON_CLOTH.get()) == 1, "four drawn yarns weave one nylon cloth");
+        var nylonTag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "materials/nylon_cloth"));
+        var aramidTag = net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "materials/aramid_cloth"));
+        helper.assertTrue(new ItemStack(PolymerModule.NYLON_CLOTH.get()).is(nylonTag)
+                && new ItemStack(PolymerModule.ARAMID_CLOTH.get()).is(aramidTag),
+                "both cloths carry their materials tags for the armour maker");
         helper.succeed();
     }
 }

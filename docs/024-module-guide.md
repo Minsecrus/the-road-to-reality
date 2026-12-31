@@ -135,6 +135,8 @@ public final class BronzeModule {
 | 射线照相看得出什么 | `radiation.Radiography.register(工件, 看见什么)`；X 光管直接调 `expose` |
 | 一堆散料在合成格里分成一份一份有名字的物品 | `radiation.PortioningRecipe.register` |
 | 不生火、从外面给锅炉送热 | `SteamRules.Boiler.heat(焦耳)`，返回收下的 |
+| 锭子能纺（或冷拉）的新纤维 | `LifeItems.SpindleItem.registerSpun(纤维, 产物)`（聚合物模块的尼龙丝在用） |
+| 织机织的新纱 | `LifeBlocks.BatchBlock.registerWeave(纱, 布)`；一批只装一种，方块状态 `kind` 记着装的是哪种 |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

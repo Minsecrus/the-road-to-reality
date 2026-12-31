@@ -81,10 +81,14 @@ final class ReactionDevices {
         // 聚合物（docs/046）
         at("compat.trtr.site.vessel", "latex_coagulation");
         at("block.trtr.autoclave", "buna_polymerisation", "ethylene_polymerisation", "ethylene_runaway",
-                "vinyl_polymerisation", "tfe_polymerisation", "sbr_copolymerisation", "phillips_polymerisation");
+                "vinyl_polymerisation", "tfe_polymerisation", "sbr_copolymerisation", "phillips_polymerisation",
+                "nylon_polycondensation");
         at("block.trtr.tube_furnace", "mercuric_chloride_synthesis", "vinyl_chloride_synthesis",
                 "methane_chlorination", "chloroform_fluorination", "r22_pyrolysis",
-                "aluminum_chloride_synthesis", "ethylbenzene_synthesis", "styrene_dehydrogenation");
+                "aluminum_chloride_synthesis", "ethylbenzene_synthesis", "styrene_dehydrogenation",
+                "phenol_hydrogenation", "hmda_synthesis", "tpc_chlorination");
+        at("compat.trtr.site.vessel", "adipic_oxidation", "tpa_oxidation", "benzene_dinitration",
+                "ppd_reduction", "aramid_polycondensation");
         at("block.trtr.soot_channel", "channel_black");
         at("block.trtr.extruder", "pvc_decomposition");
     }

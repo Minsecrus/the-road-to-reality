@@ -52,7 +52,41 @@ public final class PolymerProcesses {
                         .cond("extrude", Arg.num(PolymerRules.BARREL_MIN_K)).build(),
                 ProcessEntry.of(ProcessCategory.POLYMER, "calendering")
                         .in("trtr:rubber_sheet", 1).in("trtr:cloth", 1).out("trtr:rubberised_fabric", 1)
-                        .cond("calender").build());
+                        .cond("calender").build(),
+                // —— 两种纤维（docs/046 纤维一节）——
+                ProcessEntry.of(ProcessCategory.POLYMER, "adipic")
+                        .in(Slot.of(StackRef.liquid(Solution.of(250, com.trtr.chem.FluidSubstances.NITRIC_ACID, 2))))
+                        .in(Slot.of(StackRef.of("trtr:crystals", 1,
+                                Mixture.of(Heat.AMBIENT_K, PolymerSubstances.CYCLOHEXANOL, 1))))
+                        .out("trtr:adipic_acid", 1)
+                        .cond("nitric_oxidation").reaction("adipic_oxidation").build(),
+                ProcessEntry.of(ProcessCategory.POLYMER, "hmda")
+                        .in("trtr:tube_furnace", 1).in("trtr:adipic_acid", 1)
+                        .out(Slot.of(StackRef.of("trtr:gas_pipe", 1)))
+                        .cond("hmda").reaction("hmda_synthesis").build(),
+                ProcessEntry.of(ProcessCategory.POLYMER, "nylon")
+                        .in("trtr:autoclave", 1).in("trtr:adipic_acid", 2).out("trtr:nylon_chips", 2)
+                        .cond("polycondense", Arg.num(PolymerRules.JACKET_K)).reaction("nylon_polycondensation").build(),
+                ProcessEntry.of(ProcessCategory.POLYMER, "melt_spinning")
+                        .in("trtr:extruder", 1).in("trtr:nylon_chips", 1).out("trtr:nylon_filament", 2)
+                        .cond("spin", Arg.num(PolymerRules.NYLON_SPIN_K)).build(),
+                ProcessEntry.of(ProcessCategory.POLYMER, "cold_drawing")
+                        .in("trtr:nylon_filament", 1).in("trtr:spindle", 1).out("trtr:nylon_yarn", 1)
+                        .cond("draw").build(),
+                ProcessEntry.of(ProcessCategory.POLYMER, "aramid")
+                        .in(Slot.of(StackRef.of("trtr:crystals", 1,
+                                Mixture.of(Heat.AMBIENT_K, PolymerSubstances.TEREPHTHALOYL_CHLORIDE, 2))))
+                        .in("trtr:phenylenediamine", 2).out("trtr:ppta_resin", 2)
+                        .cond("cold_condense").reaction("aramid_polycondensation").build(),
+                ProcessEntry.of(ProcessCategory.POLYMER, "solution_spinning")
+                        .in("trtr:extruder", 1).in("trtr:ppta_resin", 1)
+                        .in(Slot.of(StackRef.liquid(Solution.of(60,
+                                Mixture.of(Heat.AMBIENT_K, com.trtr.chem.FluidSubstances.SULFURIC_ACID, 4), Heat.AMBIENT_K))))
+                        .out("trtr:aramid_yarn", 4)
+                        .cond("spin_acid", Arg.num(PolymerRules.DOPE_ACID_MOL)).build(),
+                ProcessEntry.of(ProcessCategory.POLYMER, "weaving")
+                        .in("trtr:hand_loom", 1).in("trtr:nylon_yarn", 4).out("trtr:nylon_cloth", 1)
+                        .cond("weave").build());
     }
 
     private PolymerProcesses() {}

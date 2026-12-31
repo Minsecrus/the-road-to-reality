@@ -121,6 +121,18 @@ final class PolymerRigs {
             rig.vessel(13, 0, 2, "hdpe_tank", Solution.of(3000,
                     Mixture.of(370, com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE, 12), 370));
             rig.set(13, 1, 2, "hdpe_pipe");
+            // The fibre corner (docs/046): a second extruder wears the spinneret and melt-spins nylon
+            // over its fire; the cold vat beside it condenses the aramid that only sulfuric acid will spin;
+            // the loom stands half-woven with nylon yarn.
+            rig.campfire(1, -1, 3);
+            rig.set(1, 0, 3, "extruder[facing=south]");
+            com.trtr.polymer.ExtruderBlockEntity spinneret = rig.be(1, 0, 3);
+            spinneret.setDie(com.trtr.polymer.ExtruderBlockEntity.Die.SPINNERET);
+            for (int i = 0; i < 4; i++) spinneret.insertItem(rig.stack("nylon_chips"), false);
+            rig.vessel(8, 0, 7, "settling_tank", Solution.of(500,
+                    Mixture.of(Heat.AMBIENT_K, PolymerSubstances.TEREPHTHALOYL_CHLORIDE, 2)
+                            .plus(PolymerSubstances.PHENYLENEDIAMINE, 2), Heat.AMBIENT_K));
+            rig.set(10, 0, 7, "hand_loom[facing=north,fill=3,kind=1]");
             rig.set(6, 0, 6, "minecraft:chest");
             rig.supply("pvc_resin", 4);
             rig.supply("ptfe_sheet", 1);
@@ -128,6 +140,14 @@ final class PolymerRigs {
             rig.supply("film", 8);
             rig.supply("hdpe", 4);
             rig.supply("plastic_drum", 1);
+            rig.supply("nylon_yarn", 4);
+            rig.supply("nylon_cloth", 2);
+            rig.supply("aramid_yarn", 2);
+            rig.supply("aramid_cloth", 2);
+            rig.supply("nylon_rope", 2);
+            rig.supply("nylon_fishing_rod", 1);
+            rig.supply("nylon_belt", 1);
+            rig.supply("nylon_tyre", 2);
         });
 
         // Hazard: too much oxygen in the pot. The charge is over the runaway line; the fire under it
