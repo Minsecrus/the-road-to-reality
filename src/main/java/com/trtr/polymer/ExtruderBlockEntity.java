@@ -63,6 +63,7 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
     private static boolean isPolymerStock(ItemStack held) {
         Mixture contents = com.trtr.component.Compositions.of(held);
         if (contents.amountOf(PolymerSubstances.PTFE) > 0) return false; // 不熔流，烧结去
+        if (contents.amountOf(com.trtr.chem.IronworksChemistry.SULFUR) > 0) return false; // 硫化过的是热固的，熔不回去
         return contents.amountOf(PolymerSubstances.POLYETHYLENE) > 0 || contents.amountOf(PolymerSubstances.PVC) > 0
                 || contents.amountOf(PolymerSubstances.NATURAL_RUBBER) > 0
                 || contents.amountOf(PolymerSubstances.POLYBUTADIENE) > 0;

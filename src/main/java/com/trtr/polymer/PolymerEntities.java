@@ -359,9 +359,10 @@ public final class PolymerEntities {
                     : Math.min(fire, waterMb >= PolymerRules.AUTOCLAVE_WATER_MB ? 373 : PolymerRules.JACKET_K);
             temperature = Heat.step(temperature, target);
             charge = charge.atTemperature(temperature);
-            // 飞温：氧配多了，乙烯整釜分解，釜炸开。
+            // 飞温：氧配多了，聚合一起步整釜乙烯就分解，釜炸开。
             double ethylene = charge.amountOf(com.trtr.chem.PetroleumSubstances.ETHYLENE);
-            if (ethylene > 0.5 && temperature >= 520
+            if (ethylene > 0.5 && pressureAtm() >= PolymerRules.LDPE_MIN_ATM
+                    && temperature >= PolymerReactions.ETHYLENE_POLYMERISATION.condition().minTempK()
                     && charge.amountOf(TRTRSubstances.OXYGEN) > PolymerRules.RUNAWAY_OXYGEN * ethylene) {
                 burst(server);
                 return;
@@ -403,11 +404,14 @@ public final class PolymerEntities {
         }
 
         private void burst(ServerLevel server) {
+            // 整釜乙烯分解成炭黑和甲烷，随爆炸散出去；炭黑记一笔空气污染。
+            Mixture wrecked = PolymerReactions.ETHYLENE_RUNAWAY.solve(charge.atTemperature(PolymerRules.RUNAWAY_K)).output();
             server.removeBlock(worldPosition, false);
             server.explode(null, worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5,
                     PolymerRules.BURST_POWER, Level.ExplosionInteraction.BLOCK);
-            Atmosphere.release(server, worldPosition, Mixture.of(PolymerRules.RUNAWAY_K, PetroleumSubstances.METHANE,
-                    charge.amountOf(com.trtr.chem.PetroleumSubstances.ETHYLENE)));
+            Atmosphere.release(server, worldPosition, wrecked.filter(s -> s != TRTRSubstances.CARBON));
+            com.trtr.environment.Pollution.addAirborne(server, worldPosition, 0,
+                    0.01 * wrecked.amountOf(TRTRSubstances.CARBON), 0, 0);
         }
 
         @Override

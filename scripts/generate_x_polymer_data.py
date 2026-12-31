@@ -287,6 +287,11 @@ write('data/trtr/trtr/economy/polymer.json', {'values': {
     'minecraft:dandelion': {'0': 0.05, '9': 0.02},
     'trtr:kok_saghyz_seeds': {'0': 0.4, '9': 0.2},
     'trtr:coil_former': {'0': 1.2, '9': 0.6},
+    # 机器出的件没有合成路线，布和胶的贴合又拆不回成分：直接给种子价
+    'trtr:rubberised_fabric': {'0': 3.0, '9': 1.4},
+    'trtr:rubber_belt': {'0': 10.0, '9': 4.5},
+    'trtr:rubber_apron': {'0': 7.0, '9': 3.2},
+    'trtr:insulated_cable': {'0': 4.0, '9': 1.8},
     '~latex_rubber': {'0': 0.8, '9': 0.35},
     '~natural_rubber': {'0': 1.0, '9': 0.45},
     '~polybutadiene': {'0': 0.8, '9': 0.35},

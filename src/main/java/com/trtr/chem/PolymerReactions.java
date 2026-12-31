@@ -40,11 +40,11 @@ public final class PolymerReactions {
     public static final Reaction ETHYLENE_POLYMERISATION = add(Reaction.of("ethylene_polymerisation")
             .reactant(PetroleumSubstances.ETHYLENE, 1).product(POLYETHYLENE, 1)
             .condition(over(410, 560, TRTRSubstances.OXYGEN)).build());
-    /** 氧多了就飞温分解：乙烯炸成炭黑和甲烷，ICI 的高压釜炸过不止一次。 */
+    /** 氧多了，聚合一起步就飞温分解：乙烯炸成炭黑和甲烷，ICI 的高压釜炸过不止一次。窗口同聚合。 */
     public static final Reaction ETHYLENE_RUNAWAY = add(Reaction.of("ethylene_runaway")
             .reactant(PetroleumSubstances.ETHYLENE, 1)
             .product(TRTRSubstances.CARBON, 1).product(PetroleumSubstances.METHANE, 1)
-            .condition(window(520, MAX)).build());
+            .condition(window(410, MAX)).build());
 
     // —— 电石法氯乙烯（1912 起的工业路线）：乙炔加氯化氢，升汞触媒，380～480 K。
     public static final Reaction MERCURIC_CHLORIDE_SYNTHESIS = add(Reaction.of("mercuric_chloride_synthesis")
