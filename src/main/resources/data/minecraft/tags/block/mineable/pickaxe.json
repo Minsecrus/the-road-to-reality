@@ -228,9 +228,6 @@
     "trtr:welded_rail",
     "trtr:selenium_cell",
     "trtr:cableway_tower",
-    "trtr:ashlar",
-    "trtr:stone_slab_road",
-    "trtr:well",
     "trtr:chlorination_bed",
     "trtr:rectifying_column",
     "trtr:column_section",
@@ -244,6 +241,9 @@
     "trtr:mask_aligner",
     "trtr:air_filter",
     "trtr:silicon_rectifier",
-    "trtr:solar_panel"
+    "trtr:solar_panel",
+    "trtr:ashlar",
+    "trtr:stone_slab_road",
+    "trtr:well"
   ]
 }

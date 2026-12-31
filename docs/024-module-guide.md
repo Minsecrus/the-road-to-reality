@@ -108,6 +108,9 @@ public final class BronzeModule {
 | 失蜡法的新形状 | `TRTRItems.CastShape` 加一项（`BELL` 是先例），`CrucibleFurnaceBlockEntity.registerCastResult` 决定浇出什么 |
 | 一桶清水、一桶奶 | 原版铁桶在这里做不出来。代码里用 `fluid.WaterPails.full / empty / emptied / filled` 和 `life.MilkPails.isMilk`，不要直接比 `Items.WATER_BUCKET`；配方里用 `trtr_gen.WATER_PAIL`、`MILK_PAIL` |
 | 电弧炉反应表里加反应 | `ElectricReactions.registerArcReaction` |
+| 电阻炉里装齐了、烧到某个温度保温一分钟的活（石英玻璃） | `ElectricFurnaceBlockEntity.registerSoak` |
+| 窑和多膛炉里跟着一起烧的硫化物 | `Roasting.registerRoasting` |
+| 把一块接好线的电路板认成芯片的图纸 | `semiconductor.ChipDesign.registerSource`，见 [044](044-semiconductors.md) |
 | 管式炉料舟通别的气也能做的反应（Brin 法通氧） | `TubeFurnaceBlockEntity.registerGasReaction` |
 | 能倒在地上成堆的散料；堆里的粗细、怕水、自热 | 物品标签 `trtr:bulk`，`trtr:bulk/grains`、`bulk/powder`、`bulk/washes_away`、`bulk/self_heating`；颜色取物品成分或 `stockpile.PileLooks` 的表（堆场模块） |
 | 机器往空地上倒料 | `stockpile.Piles.tip(level, pos, stack)`，返回 false 就照旧抛掉落物（堆场模块） |

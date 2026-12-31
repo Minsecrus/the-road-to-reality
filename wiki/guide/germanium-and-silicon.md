@@ -8,7 +8,7 @@ icon: trtr:silicon_crystal
 
 ## 锗从哪来
 
-<Item id="trtr:sphalerite_ore" /> 里藏着一点锗、铟和镓。照常炼锌就行：矿焙烧，进 <Item id="trtr:zinc_retort" />。锗一半随白烟跑掉，一半留在渣里。所以蒸锌罐上面要接 <Item id="trtr:flue" />，空手清出来的烟尘和罐里的渣都留着。一根锗条要五十来块矿的量。
+<Item id="trtr:sphalerite_ore" /> 里藏着一点锗、铟和镓。照常炼锌就行：矿焙烧，进 <Item id="trtr:zinc_retort" />。锗一半随白烟跑掉，一半留在渣里。所以蒸锌罐上面要接几节 <Item id="trtr:flue" />，空手清出来的烟尘和罐里的渣都留着。两样都收干净，五十来块矿出一根锗条；只收渣就要一百块。
 
 拿到锗有两条路。
 
