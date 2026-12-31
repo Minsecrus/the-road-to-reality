@@ -308,6 +308,54 @@ public class VacuumGameTests {
         helper.succeed();
     }
 
+    /** 灯管匠照主人留下的样子装一只，再到排气台上看着真空计把它抽好，交进仓库。 */
+    @GameTest(template = "empty")
+    public static void theValveMakerCopiesThePatternAndExhaustsByTheGauge(GameTestHelper helper) {
+        SettlerGameTests.floor(helper, Blocks.STONE);
+        FakePlayer owner = SettlerGameTests.player(helper, "valve-owner");
+        var settlement = SettlerGameTests.settlement(helper, owner);
+        BlockPos benchAt = SettlerGameTests.CENTER, exhaustAt = benchAt.south(2);
+        ValveBenchBlockEntity bench = place(helper, benchAt, VacuumModule.VALVE_BENCH.get());
+        ExhaustBenchBlockEntity exhaust = place(helper, exhaustAt, VacuumModule.EXHAUST_BENCH.get());
+        RotaryPumpBlockEntity pump = place(helper, exhaustAt.east(), VacuumModule.ROTARY_PUMP.get());
+        SettlerEntity maker = SettlerGameTests.settler(helper, settlement);
+        SettlerGameTests.civ(helper, 8);
+        helper.assertTrue(SettlerGameTests.assign(helper, owner, maker, benchAt) != null, "Nobody has made a valve here yet");
+
+        // The owner's own triode, its grid wound one step wider than the bench sets it.
+        ItemStack stem = new ItemStack(VacuumModule.VALVE_STEM.get());
+        stem.set(VacuumModule.BUILD.get(), ValveBuild.stem("soda_lime", "platinum", ValveRules.PLATINUM_EXPANSION, true));
+        ItemStack[] parts = triodeParts(helper);
+        ItemStack getter = new ItemStack(VacuumModule.MAGNESIUM_GETTER.get()), bulb = new ItemStack(LimeModule.GLASS_FLASK.get());
+        bench.receiveGas(gas(TRTRSubstances.HYDROGEN, 5));
+        for (ItemStack part : new ItemStack[] {stem, parts[0], parts[1]}) use(helper, owner, benchAt, part.copy());
+        use(helper, owner, benchAt, ItemStack.EMPTY, true);
+        for (ItemStack part : new ItemStack[] {parts[2], getter, bulb}) use(helper, owner, benchAt, part.copy());
+        ItemStack sample = take(helper, owner, VacuumModule.VALVE_BLANK.get());
+        ItemStack triode = new ItemStack(VacuumModule.TRIODE.get());
+        triode.set(VacuumModule.BUILD.get(), sample.get(VacuumModule.BUILD.get()));
+        owner.getInventory().add(triode);
+        com.trtr.settler.Mastery.scan(helper.getLevel(), owner);
+        helper.assertTrue(SettlerGameTests.assign(helper, owner, maker, benchAt) == null, "Now he may learn it");
+        SettlerGameTests.stock(helper, stem.copy(), parts[0].copy(), parts[1].copy(), parts[2].copy(), getter.copy(), bulb.copy());
+        SettlerGameTests.work(helper, maker);
+        helper.assertTrue(SettlerGameTests.stored(helper, stack -> ItemStack.isSameItemSameComponents(stack, sample)) == 1,
+                "His valve is the owner's to the last turn of the grid: " + bench.draft() + ", " + com.trtr.settler.Profession.reported(maker));
+
+        helper.assertTrue(SettlerGameTests.assign(helper, owner, maker, exhaustAt) == null, "To the pump");
+        SettlerGameTests.work(helper, maker);
+        helper.assertTrue(exhaust.stage() == ExhaustBenchBlockEntity.Stage.IDLE && !exhaust.load().isEmpty(), "Without a gauge he will not start");
+        helper.setBlock(exhaustAt.west(), VacuumModule.MCLEOD_GAUGE.get());
+        for (int second = 0; second < 400 && SettlerGameTests.stored(helper, VacuumModule.TRIODE.get()) == 0; second++) {
+            SettlerGameTests.work(helper, maker);
+            pump.settled(new com.trtr.network.PowerSettlement.Result(500, 400, 400, 0, 1));
+            exhaust.settled(AC, 1, 0);
+        }
+        helper.assertTrue(SettlerGameTests.stored(helper, stack -> stack.is(VacuumModule.TRIODE.get()) && Part.of(stack) != null) == 1,
+                "A good triode in the store: " + exhaust.stage() + ", " + exhaust.gas().pa + " Pa, " + exhaust.done());
+        SettlerGameTests.finish(helper, settlement);
+    }
+
     private static String key(FluoroscopeBlockEntity screen) {
         return screen.lastImage().getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents text ? text.getKey() : "";
     }
