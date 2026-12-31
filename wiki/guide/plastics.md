@@ -18,6 +18,18 @@ icon: trtr:polyethylene
 
 聚乙烯耐酸、耐碱、耐盐水，又是极好的绝缘体。
 
+## 低压聚乙烯（1951）
+
+同样的乙烯，换一把催化剂就不用上千大气压：**铬绿**丢进**带水的**聚合釜，压缩机打到 **30 个大气压**以上，温热落出 <Item id="trtr:hdpe" />——链直料硬，是硬聚乙烯。**别放氧**：一点氧就把铬催化剂毒死，釜里只会干等；也正因为没有氧，这口釜没有高压那种飞温。
+
+硬料硬在用处上：
+
+- <Item id="trtr:hdpe_pipe" />：挤出机的管口模喂 <Item id="trtr:hdpe" /> 就出。承 **10 atm**，PVC 管顶不住的水头走它。
+- <Item id="trtr:plastic_drum" />：2000 mB 的大桶，连液体一起拎走。
+- <Item id="trtr:hdpe_tank" />：8000 mB，耐热到 390 K——软聚乙烯罐装不了的滚烫卤水、洗液它装得住。
+
+包线和吹膜仍是软聚乙烯的活，硬料太僵，进不了那两个口模。
+
 ## 聚氯乙烯
 
 电石入水放乙炔（装水的缸里丢电石即可），乙炔和盐酸气在管式炉里过**升汞**料舟（汞加氯先做 <Item id="trtr:crystals" /> 升汞），380～480 K 接成氯乙烯。氯乙烯进**带水的**聚合釜（倒进 250 mB 水，不用压缩机），温热聚成 <Item id="trtr:pvc_resin" />。
@@ -41,8 +53,9 @@ icon: trtr:polyethylene
 
 | 口模 | 进 | 出 |
 |---|---|---|
-| 包线 | 裸线 + 任一树脂或胶片 | <Item id="trtr:insulated_cable" /> |
+| 包线 | 裸线 + 软树脂或胶片 | <Item id="trtr:insulated_cable" /> |
 | 管 | PVC | <Item id="trtr:pvc_pipe" /> |
+| 管 | 低压聚乙烯 | <Item id="trtr:hdpe_pipe" /> |
 | 吹膜 | 聚乙烯 | <Item id="trtr:film" /> |
 | 胶管 | 生胶 | <Item id="trtr:rubber_hose" /> |
 

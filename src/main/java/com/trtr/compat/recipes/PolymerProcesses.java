@@ -38,6 +38,12 @@ public final class PolymerProcesses {
                 ProcessEntry.of(ProcessCategory.POLYMER, "buna")
                         .in("trtr:gas_holder", 1).out("trtr:buna_rubber", 1)
                         .cond("buna").reaction("buna_polymerisation").build(),
+                ProcessEntry.of(ProcessCategory.POLYMER, "sbr")
+                        .in("trtr:tube_furnace", 1).out("trtr:sbr_rubber", 1)
+                        .cond("sbr").reaction("sbr_copolymerisation").build(),
+                ProcessEntry.of(ProcessCategory.POLYMER, "hdpe")
+                        .in("trtr:gas_compressor", 1).out("trtr:hdpe", 1)
+                        .cond("phillips", Arg.num(PolymerRules.HDPE_MIN_ATM)).reaction("phillips_polymerisation").build(),
                 ProcessEntry.of(ProcessCategory.POLYMER, "ptfe")
                         .in("trtr:tube_furnace", 1).out("trtr:ptfe_resin", 1)
                         .cond("suspension").reaction("tfe_polymerisation").build(),

@@ -36,7 +36,18 @@ icon: trtr:lorry
 |---|---|---|---|---|
 | 汽车最快，公里/时 | 14 | 25 | 36 | 57 |
 
-实际能跑多快还要看轮胎：光轮辋每小时十来公里，换上 <Item id="trtr:leather_tyre" /> 能跑二十五公里，走八公里磨穿。<Item id="trtr:solid_tyre" /> 快一点，能走六十公里。<Item id="trtr:pneumatic_tyre" /> 跑得开，车能到表里的最快速度，走四十公里换一副。橡胶胎见[橡胶](/guide/rubber)。四条一副，拿着对车右键换。
+实际能跑多快还要看轮胎。四条一副，拿着对车右键换；胎的提示上写着限速和里程。
+
+| 胎 | 限速，公里/时 | 空车能走 | 满载、拖着农具 |
+|---|---|---|---|
+| 光轮辋 | 13 | 不磨 | 照旧 |
+| <Item id="trtr:leather_tyre" /> | 25 | 8 公里 | 照旧 |
+| <Item id="trtr:solid_tyre" /> | 29 | 60 公里 | 照旧 |
+| <Item id="trtr:pneumatic_tyre" /> | 90 | 40 公里 | 照旧——天然胶跑不热，拉重货选它 |
+| <Item id="trtr:sbr_tyre" /> | 90 | 90 公里 | 磨得快 2.5 倍：空车快路最划算 |
+| <Item id="trtr:buna_tyre" /> | 50 | 6 公里 | 磨得快 2 倍 |
+
+橡胶胎怎么做见[橡胶](/guide/rubber)。
 
 <Recipe id="trtr:leather_tyre" />
 

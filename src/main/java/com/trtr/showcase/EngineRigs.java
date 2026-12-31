@@ -157,7 +157,7 @@ final class EngineRigs {
             rig.fill(1, -1, 2, 11, -1, 3, "stone_slab_road");
             var lorry = park(rig, EngineModule.LORRY.get(), 4.5, 3, -90);
             lorry.motor().addFuel(litres(Oils.OCTANE, 6).solutes());
-            lorry.fitTyres(rig.stack("leather_tyre", 4));
+            lorry.fitTyres(rig.stack("sbr_tyre", 4)); // 丁苯胎：铺装路上的快胎（docs/046）
             for (int slot = 0; slot < 12; slot++) lorry.setItem(slot, new ItemStack(Items.IRON_ORE, 64));
             rig.vessel(9, 0, 1, "large_barrel", litres(Oils.OCTANE, 4));
             for (int x = 1; x <= 11; x++) {

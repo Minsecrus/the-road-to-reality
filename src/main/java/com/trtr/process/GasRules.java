@@ -75,7 +75,9 @@ public final class GasRules {
         /** 氯化氢气（烧 PVC、氟化尾气）：呛、灼。 */
         HYDROGEN_CHLORIDE("hydrochloric_acid", 0.002, 0.01, 1.0F),
         /** 氯乙烯单体：闻着发甜，高浓度麻醉；慢性的账（致癌）游戏不记，急性的记。 */
-        VINYL_CHLORIDE("vinyl_chloride", 0.01, 0.05, 0.5F);
+        VINYL_CHLORIDE("vinyl_chloride", 0.01, 0.05, 0.5F),
+        /** 苯乙烯蒸气（docs/046 丁苯一节）：也发甜，先晕（"苯乙烯病"），再伤害；接脱氢炉的管要严。 */
+        STYRENE("styrene", 0.008, 0.04, 0.5F);
 
         /** 在够灼人的酸雾里待满这么多秒才开始掉血：先看见、先呛着，来得及走开。 */
         public static final int MIST_GRACE_SECONDS = 4;

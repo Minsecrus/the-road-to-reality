@@ -14,8 +14,14 @@ public final class Tyres {
      * @param topSpeed   这种胎跑得到的车速，m/s：实心的颠散了架，充气的才跑得快
      * @param rolling    滚动阻力的倍数
      * @param lifeMetres 磨穿以前走多远，m
+     * @param heavyWear  满载时磨损的倍数。天然胶生热少、跑不热，取 1；丁苯胶载重下生热、掉块，大于 1——
+     *                   这正是载货汽车和拖拉机至今多用天然胶的原因
      */
-    public record Tyre(double topSpeed, double rolling, double lifeMetres) {}
+    public record Tyre(double topSpeed, double rolling, double lifeMetres, double heavyWear) {
+        public Tyre(double topSpeed, double rolling, double lifeMetres) {
+            this(topSpeed, rolling, lifeMetres, 1);
+        }
+    }
 
     private static final Map<Supplier<? extends Item>, Tyre> KINDS = new LinkedHashMap<>();
     /** 没有胎，铁轮辋直接压在路上：1896 年的头一辆载货汽车就是这样，每小时十来公里。 */

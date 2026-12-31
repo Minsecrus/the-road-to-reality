@@ -155,6 +155,57 @@ def buna() -> Image.Image:
                 '.gkkkkkkkk22', '.kk222222222', '..2222222222')
 
 
+def sbr_crumb() -> Image.Image:
+    """SBR as it leaves the pot: a heap of pale, knobbly crumb."""
+    return draw(PALE, '', '', '.....112', '....11122', '...1w11212', '..112122122', '..12212w212', '.122122122122',
+                '.1221w221221', '122212212222', '222222222222')
+
+
+def sbr_tread_block() -> Image.Image:
+    """SBR tread stock: the cured black block with a pale shoulder stripe where the batch was chalked."""
+    img = cured(DARK)
+    rng = Random('sbr tread')
+    for _ in range(10):
+        x, y = rng.randrange(2, 12), rng.randrange(2, 11)
+        if img.getpixel((x, y))[3] > 0:
+            img.putpixel((x, y), (70, 70, 78, 255))
+    for i in range(6):
+        x, y = 3 + i, 3 + i
+        if img.getpixel((x, y))[3] > 0:
+            img.putpixel((x, y), (214, 218, 208, 255))
+    return img
+
+
+def buna_tread_block() -> Image.Image:
+    """Buna tread: the dull slab, flecked where the black never quite mixed in."""
+    img = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+    img.paste(buna(), (0, 0))
+    rng = Random('buna tread')
+    for _ in range(9):
+        x, y = rng.randrange(2, 12), rng.randrange(2, 10)
+        if img.getpixel((x, y))[3] > 0:
+            img.putpixel((x, y), (16, 16, 20, 255))
+    return img
+
+
+def sbr_green_tyre() -> Image.Image:
+    """The SBR carcass before the press: paler gum over the same plies."""
+    return draw(PALE, '.....11111', '...111222211', '..122L22L2221', '..2L.....L21', '.12L......L2', '.12........2',
+                '.12........2', '.12........2', '.12L......L2', '..2L.....L22', '..122L22L22', '...112221')
+
+
+def sbr_tyre() -> Image.Image:
+    """The SBR tyre: chevron tread right round the crown — the fast tyre for paved roads."""
+    return draw(DARK, '.....22222', '...22k22k22', '..2k22k22k22', '..2k2....22k', '.2k2......2k', '.22k......k2',
+                '.2k2......2k', '.22........2', '.2k2......k2', '..2k2....k22', '..2k22k22k2', '...22k22k2')
+
+
+def buna_tyre() -> Image.Image:
+    """The stopgap tyre: grey, bald in patches already."""
+    return draw(DARK, '.....ggggg', '...gggkkkgg', '..gkgggggkgg', '..gkg....ggk', '.ggg......gk', '.gkg......gg',
+                '.ggg......gk', '.gk........g', '.ggg......gk', '..gkg....kgg', '..ggkgggkgg', '...gggkkgg')
+
+
 def film() -> Image.Image:
     """A rolled length of clear film, light catching the roll."""
     return draw(PALE, '', '..111112', '..1w11122', '..1111222', '..1w11222', '..111222233333', '..1112222.2222',
@@ -196,6 +247,27 @@ def plastic(tones, seed: str, streaks: int = 5) -> Image.Image:
 
 PAIL_TONES = ((132, 176, 206), (104, 150, 184), (82, 124, 158))
 PE_TONES = ((240, 242, 234), (222, 226, 216), (198, 202, 192))
+# Hard polythene: the classic blue blow-moulded drum, and the dark grey works tank.
+DRUM_TONES = ((96, 134, 192), (72, 106, 162), (54, 82, 130))
+HDPE_TONES = ((104, 110, 120), (82, 88, 98), (62, 68, 78))
+
+
+def drum_side() -> Image.Image:
+    """The blue drum: blow-moulded streaks with two rolling ribs."""
+    img = plastic(DRUM_TONES, 'drum side')
+    for x in range(16):
+        for y in (4, 11):
+            img.putpixel((x, y), (116, 152, 204, 255))
+            img.putpixel((x, y + 1), (46, 70, 112, 255))
+    return img
+
+
+def hdpe_tank_side() -> Image.Image:
+    """The works tank: dark grey, a fill-level sight stripe down one side."""
+    img = plastic(HDPE_TONES, 'hdpe side')
+    for y in range(16):
+        img.putpixel((13, y), (214, 218, 222, 255) if y % 4 else (150, 154, 160, 255))
+    return img
 
 
 def pail_top() -> Image.Image:
@@ -318,6 +390,19 @@ def pvc_pipe_sheet() -> Image.Image:
                       ('wabbbbbc', 'abddddcd', 'bdKKKKbd', 'bdKKKeac', 'bdKKeeac', 'bdKeeeac', 'bcaaaabd', 'cddccdde'))
 
 
+# The hard-polythene pressure pipe: black with the blue stripe water pipe carries to this day.
+HDPE_PAL = {'a': (64, 68, 76, 255), 'b': (52, 56, 64, 255), 'c': (42, 46, 54, 255), 'd': (34, 37, 44, 255),
+            'e': (26, 28, 34, 255), 'w': (84, 90, 100, 255), 's': (74, 122, 186, 255),
+            'K': (10, 10, 12, 255), 'k': (24, 24, 28, 255)}
+
+
+def hdpe_pipe_sheet() -> Image.Image:
+    # the second edge column is the continuous blue stripe along the barrel
+    return pipe_sheet(HDPE_PAL, 'bwabcd', 'wabbbcdd' 'ssssssss', 'hdpe_pipe', {'b': 'a'},
+                      ('wabbbbbc', 'abbwabcd', 'bbasbbcd', 'bwbbsbcd', 'bbbbsbdd', 'bsbbbccd', 'bccccdde', 'cddddeee'),
+                      ('wabbbbbc', 'abddddcd', 'bdKKKKbd', 'bdKKKeac', 'bdKKeeac', 'bdKeeeac', 'bcaaaabd', 'cddccdde'))
+
+
 def items() -> dict[str, Image.Image]:
     return {'kok_saghyz_seeds': seeds(), 'rubber_root': rubber_root(), 'crushed_rubber_root': crushed_root(),
             'rubber_coagulum': coagulum(), 'rubber_sheet': rubber_sheet_item(), 'vulcanised_rubber': cured(DARK),
@@ -327,7 +412,10 @@ def items() -> dict[str, Image.Image]:
             'rubber_gloves': gloves(), 'rubber_boots': boots(), 'rubber_apron': apron(),
             'polyethylene': resin(PALE, 'e'), 'pvc_resin': resin(PALE, 'V'), 'ptfe_resin': resin(PALE, 'P'),
             'buna_rubber': buna(), 'film': film(), 'coil_former': coil_former(), 'ptfe_sheet': ptfe_sheet(),
-            'insulated_cable': cable_item()}
+            'insulated_cable': cable_item(),
+            'sbr_rubber': sbr_crumb(), 'sbr_tread': sbr_tread_block(), 'buna_tread': buna_tread_block(),
+            'sbr_green_tyre': sbr_green_tyre(), 'sbr_tyre': sbr_tyre(), 'buna_tyre': buna_tyre(),
+            'hdpe': resin(PALE, 'f')}
 
 
 def pneumatic_tread_block() -> Image.Image:
@@ -349,7 +437,12 @@ def blocks() -> dict[str, Image.Image]:
            'plastic_tank_side': plastic(PE_TONES, 'tank side'), 'plastic_tank_top': tank_top(PE_TONES),
            'plastic_tank_inner': plastic(((222, 226, 216), (198, 202, 192), (170, 174, 166)), 'tank inner'),
            'ptfe_lined_tank_side': steel_side(), 'ptfe_lined_tank_top': tank_top(((226, 230, 236), (204, 210, 218), (180, 186, 196))),
-           'ptfe_lined_tank_inner': plastic(((250, 251, 252), (236, 238, 242), (218, 222, 228)), 'ptfe inner')}
+           'ptfe_lined_tank_inner': plastic(((250, 251, 252), (236, 238, 242), (218, 222, 228)), 'ptfe inner'),
+           'hdpe_pipe': hdpe_pipe_sheet(),
+           'plastic_drum_side': drum_side(), 'plastic_drum_top': tank_top(DRUM_TONES),
+           'plastic_drum_inner': plastic(((110, 140, 186), (88, 116, 160), (68, 92, 130)), 'drum inner'),
+           'hdpe_tank_side': hdpe_tank_side(), 'hdpe_tank_top': tank_top(HDPE_TONES),
+           'hdpe_tank_inner': plastic(((104, 110, 120), (84, 90, 100), (66, 72, 82)), 'hdpe inner')}
     for stage in range(4):
         out[f'kok_saghyz_stage{stage}'] = crop_stage(stage)
     return out

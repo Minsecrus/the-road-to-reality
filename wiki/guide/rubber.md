@@ -27,12 +27,26 @@ icon: trtr:vulcanised_rubber
 
 ## 橡胶做什么
 
-- **轮胎**：<Item id="trtr:solid_tyre" />（硫化胶直接拼）慢而结实；快车要 <Item id="trtr:green_tyre" />（胎面胶加胶布缠成生胎）进**热压模**定型硫化，出 <Item id="trtr:pneumatic_tyre" />。装上车，见 [发动机与车](/guide/motor-vehicles)。
+- **轮胎**：<Item id="trtr:solid_tyre" />（硫化胶直接拼）慢而结实；快车要 <Item id="trtr:green_tyre" />（胎面胶加胶布缠成生胎）进**热压模**定型硫化，出 <Item id="trtr:pneumatic_tyre" />。天然胶跑不热，拉重货、拖农具都是它的活。各种胎的限速和里程见 [汽车和拖拉机](/guide/motor-vehicles)。
 - **传动带**：<Item id="trtr:rubber_belt" /> 挂皮带轮，和皮带一样使；不怕潮，省下一张张牛皮。
 - **垫片与胶管**：<Item id="trtr:gasket" /> 垫在法兰间，蒸汽接头不再嘶嘶漏；<Item id="trtr:rubber_hose" /> 由挤出机出。
 - **护具**：<Item id="trtr:rubber_gloves" /> 戴着碰一千伏以下的带电裸线不伤人（高压线照样要命）；<Item id="trtr:rubber_boots" /> 踩热渣蹚碱水；<Item id="trtr:rubber_apron" /> 挡酸挡雨。
 - **绝缘电缆**：胶片喂进挤出机，裸线从另一头进去——见 [塑料](/guide/plastics)。
 
-## 丁钠橡胶
+## 合成橡胶
 
-树和草都没有的地方，储气柜里的丁二烯（裂化的副产）丢进装着金属钠的 <Item id="trtr:autoclave" />，温热就聚成 <Item id="trtr:buna_rubber" />（Buna，1929）——和天然胶一样进锅硫化。
+两种合成胶都和天然胶一样配硫进锅硫化；熟出来的件记着自己是哪种胶。
+
+- **丁钠橡胶**（Buna，1929）：储气柜里的丁二烯（裂化的副产）丢进装着金属钠的 <Item id="trtr:autoclave" />，温热就聚成 <Item id="trtr:buna_rubber" />。发黏、不耐磨，是树和草都没有的地方顶一阵的胶。
+- **丁苯橡胶**（1942 年起的合成胶大头）：三步。
+  1. **乙苯**：铝锭放进管式炉的料舟、通氯气（500 K 以上）得氯化铝；氯化铝装舟，苯的蒸气（甑里烧[煤焦油](/guide/coal-tar)的苯）和裂化的乙烯一起通过（360～500 K）。
+  2. **苯乙烯**：乙苯过装**铬绿**料舟的管式炉（850～950 K）脱氢。尾气一半是氢；苯乙烯的气**发甜、吸了发晕**，接气要严。
+  3. **共聚**：六份丁二烯配一份苯乙烯打进**带水的**聚合釜，放一点点氧，温热出 <Item id="trtr:sbr_rubber" />。不聚的氢攒过 50 atm 从釜顶的安全阀自己放。
+
+## 三种胶怎么选
+
+硫化时配两成炭黑，天然胶出 <Item id="trtr:reinforced_rubber" />，丁苯出 <Item id="trtr:sbr_tread" />，丁钠出 <Item id="trtr:buna_tread" />，各做各的胎：
+
+- **天然胶**跑不热：满载的车、拖农具的拖拉机、传动带和垫片，都选它。
+- **丁苯**不配炭黑不耐磨，只能当普通软胶使；配足两成炭黑是铺装路上最耐磨的胎面——<Item id="trtr:sbr_green_tyre" />（丁苯胎面料加胶布）进热压模出 <Item id="trtr:sbr_tyre" />。空车快路它最划算，拉重货发热掉块。
+- **丁钠**的 <Item id="trtr:buna_tyre" />（丁钠胎面料加胶布直接拼）又慢又短命，等胶来之前顶着用。

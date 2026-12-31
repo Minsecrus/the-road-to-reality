@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:sbr_tread"
+    },
+    {
+      "item": "trtr:sbr_tread"
+    },
+    {
+      "item": "trtr:rubberised_fabric"
+    },
+    {
+      "item": "trtr:rubberised_fabric"
+    }
+  ],
+  "result": {
+    "id": "trtr:sbr_green_tyre",
+    "count": 1
+  }
+}

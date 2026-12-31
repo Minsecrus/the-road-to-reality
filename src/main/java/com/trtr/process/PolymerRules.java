@@ -37,16 +37,36 @@ public final class PolymerRules {
     /** 炭黑补强：每份胶配到橡胶质量 20% 以上的炭黑才算胎面料（真实 40~50 phr 上下）。 */
     public static final double REINFORCED_BLACK = 0.20;
 
-    /** 这份硫占这份橡胶的质量分数。 */
+    /** 进硫化锅的三种胶。配比按质量算，所以链节大小不同的胶一个公式通用。 */
+    public static final java.util.List<Substance> RUBBERS = java.util.List.of(
+            PolymerSubstances.NATURAL_RUBBER, PolymerSubstances.POLYBUTADIENE, PolymerSubstances.SBR);
+
+    /** 一份混合物里的橡胶质量，g。 */
+    public static double rubberGrams(Mixture mixture) {
+        double grams = 0;
+        for (Substance rubber : RUBBERS) grams += mixture.amountOf(rubber) * rubber.molarMass();
+        return grams;
+    }
+
+    /** 这份硫占这份（天然）橡胶的质量分数。 */
     public static double sulfurFraction(double rubberMol, double sulfurMol) {
-        double rubber = rubberMol * PolymerSubstances.NATURAL_RUBBER.molarMass();
-        return rubber <= 0 ? 0 : sulfurMol * 32.06 / rubber;
+        return sulfurFractionOf(rubberMol * PolymerSubstances.NATURAL_RUBBER.molarMass(), sulfurMol);
     }
 
     /** 炭黑占橡胶的质量分数。 */
     public static double blackFraction(double rubberMol, double carbonMol) {
         double rubber = rubberMol * PolymerSubstances.NATURAL_RUBBER.molarMass();
         return rubber <= 0 ? 0 : carbonMol * 12.011 / rubber;
+    }
+
+    /** 硫的质量分数，按橡胶的实际克数（天然、丁钠、丁苯的链节轻重不同）。 */
+    public static double sulfurFractionOf(double rubberGrams, double sulfurMol) {
+        return rubberGrams <= 0 ? 0 : sulfurMol * 32.06 / rubberGrams;
+    }
+
+    /** 炭黑的质量分数，按橡胶的实际克数。 */
+    public static double blackFractionOf(double rubberGrams, double carbonMol) {
+        return rubberGrams <= 0 ? 0 : carbonMol * 12.011 / rubberGrams;
     }
 
     /** 硫化出什么：配比不对返回 null 的那档。 */
@@ -72,12 +92,23 @@ public final class PolymerRules {
     public static final float BURST_POWER = 3.0F;
     /** 悬浮聚合（PVC、PTFE）要的水相，mB；带水的釜被水相恒温在沸点上。 */
     public static final double AUTOCLAVE_WATER_MB = 250;
+    /** 低压聚乙烯（Phillips 1951）要的最低压力：真实 30～40 atm——压缩机一台就够，不要高压家当。 */
+    public static final double HDPE_MIN_ATM = 30;
+    /** 氧占乙烯超过这个摩尔比就毒死铬催化剂（真实限在 ppm；游戏的阀门没那么细，为玩法选的数）。 */
+    public static final double PHILLIPS_OXYGEN_POISON = 0.001;
+    /** 带水的釜是低压设备：顶上的安全阀在这个压力放气——顺带把不聚的氢（脱氢副产）吹出去。 */
+    public static final double WATER_POT_VENT_ATM = 50;
     /** 干釜被厚壁和夹套压住的温度：LDPE 的工作点（ICI 在 440～570 K 之间操作；为玩法取一个点）。 */
     public static final double JACKET_K = 540;
 
-    /** 一件树脂 / 胶的链节数：聚乙烯 2 mol（56 g）、PVC 1 mol（62.5 g）、PTFE 1 mol（100 g）、丁钠胶 2 mol（108 g）。 */
+    /**
+     * 一件树脂 / 胶的链节（链段）数：聚乙烯（高压、低压都是）2 mol（56 g）、PVC 1 mol（62.5 g）、
+     * PTFE 1 mol（100 g）、丁钠胶 2 mol（108 g）、丁苯胶 0.5 段（214 g——它的"段"按 6 丁二烯 + 1 苯乙烯记，大）。
+     */
     public static double resinMolPerItem(Substance polymer) {
-        if (polymer == PolymerSubstances.POLYETHYLENE || polymer == PolymerSubstances.POLYBUTADIENE) return 2.0;
+        if (polymer == PolymerSubstances.POLYETHYLENE || polymer == PolymerSubstances.HDPE
+                || polymer == PolymerSubstances.POLYBUTADIENE) return 2.0;
+        if (polymer == PolymerSubstances.SBR) return 0.5;
         return 1.0;
     }
 

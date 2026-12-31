@@ -20,9 +20,20 @@ public final class PolymerSubstances {
     public static final Substance POLYBUTADIENE =
             TRTRSubstances.defineIfAbsent("polybutadiene", "C4H6", 453, NA, 0x3c3c44, 0.91);
 
+    // —— 丁苯橡胶（GR-S，乳液法量产 1942）。链段按配方记：6 丁二烯 + 1 苯乙烯 = C32H44（428.7 g/mol），
+    // 苯乙烯质量分数 24.3%，正是胎面胶的 23.5/76.5 配方。和天然胶一样只分解不熔，分解起点当熔点。
+    public static final Substance SBR =
+            TRTRSubstances.defineIfAbsent("sbr", "C32H44", 453, NA, 0x46464e, 0.94);
+    /** 苯乙烯：熔 243 K 沸 418 K，密度 0.906，LHV 4.219 MJ/mol（CRC/NIST）。蒸气发甜，高浓度麻醉（见 GasRules）。 */
+    public static final Substance STYRENE = Oils.register(
+            TRTRSubstances.defineIfAbsent("styrene", "C8H8", 243, 418, 0xf0ead2, 0.906), 4.219e6);
+
     // —— 聚乙烯（ICI 1933–1939）。链节 C2H4；LDPE 熔 378～388 K（手册），取 383。
     public static final Substance POLYETHYLENE =
             TRTRSubstances.defineIfAbsent("polyethylene", "C2H4", 383, NA, 0xe9ece6, 0.92);
+    /** 低压（高密度）聚乙烯（Phillips 1951）：链节同 C2H4，链直所以结晶多——熔 403～413 K（手册）取 408，密度 0.95。 */
+    public static final Substance HDPE =
+            TRTRSubstances.defineIfAbsent("hdpe", "C2H4", 408, NA, 0xf2f4ee, 0.95);
 
     // —— 聚氯乙烯。氯乙烯 CH2=CHCl：熔 119 K，沸 260 K（CRC）；吸入有害，高浓度麻醉，致癌。
     public static final Substance VINYL_CHLORIDE =
@@ -52,6 +63,9 @@ public final class PolymerSubstances {
     // —— 催化剂。氯化汞（升汞）：熔 549 K 沸 577 K，密度 5.43（CRC）；电石法氯乙烯的触媒。
     public static final Substance MERCURIC_CHLORIDE =
             TRTRSubstances.defineIfAbsent("mercuric_chloride", "HgCl2", 549, 577, 0xe8e8ee, 5.43);
+    /** 无水氯化铝：Friedel–Crafts 烷基化的触媒。453 K 升华，加压下熔 466 K（CRC），密度 2.48；留在料舟里按熔点记。 */
+    public static final Substance ALUMINUM_CHLORIDE =
+            TRTRSubstances.defineIfAbsent("aluminum_chloride", "AlCl3", 466, NA, 0xf0ecda, 2.48);
 
     public static void bootstrap() {
         // 胶乳是稳定的胶体：按"可溶"记在溶质里，直到酸把它凝出来。数是胶体的替身，为玩法选的。
