@@ -33,13 +33,15 @@ public class CapacitorBankBlockEntity extends ElectricBlockEntity {
         return -1000.0 * STEPS[step];
     }
 
+    public void nextStep() {
+        step = (step + 1) % STEPS.length;
+        setChanged();
+    }
+
     /** 空手右键看功率因数，蹲下换一档。 */
     @Override
     public void useEmpty(Player player) {
-        if (player.isShiftKeyDown()) {
-            step = (step + 1) % STEPS.length;
-            setChanged();
-        }
+        if (player.isShiftKeyDown()) nextStep();
         player.displayClientMessage(Component.translatable("message.trtr.capacitor", STEPS[step], number(lastResult().powerFactor())), true);
     }
 
