@@ -1105,18 +1105,17 @@ public final class WorldgenCheck {
             int censusFoundTotal = 0;
             for (DepositType type : types) {
                 if (type.frequency() <= 0) continue;
-                // 有效面积：扣掉离原点太近的部分
                 // 主区域只有 1 km²，矿床又集中在自己的围岩和群系里：期望个数按主区域里实际合条件的面积算
                 long inArea = 0, allArea = 0, inCircle = 0;
                 for (int x = minX + 8; x <= maxX; x += 16) {
                     for (int z = minZ + 8; z <= maxZ; z += 16) {
                         allArea++;
-                        if (Math.hypot(x, z) >= type.minOriginDistance() && world.field().suits(type, x, z)) inArea++;
+                        if (world.field().suits(type, x, z)) inArea++;
                     }
                 }
                 for (int x = -CENSUS_RADIUS; x <= CENSUS_RADIUS; x += 32) {
                     for (int z = -CENSUS_RADIUS; z <= CENSUS_RADIUS; z += 32) {
-                        if (x * x + z * z <= CENSUS_RADIUS * CENSUS_RADIUS && Math.hypot(spawn.getX() + x, spawn.getZ() + z) >= type.minOriginDistance()) inCircle++;
+                        if (x * x + z * z <= CENSUS_RADIUS * CENSUS_RADIUS) inCircle++;
                     }
                 }
                 double expectedArea = world.field().candidateDensity(type) * areaKm2 * inArea / allArea;
@@ -1129,8 +1128,7 @@ public final class WorldgenCheck {
                 censusFoundTotal += found;
                 double ratio = expectedCensus <= 0 ? 0 : found / expectedCensus;
                 String restriction = type.biomes() != null ? "biome " + type.biomes() + " (" + pct(biomeShare(type.biomes()), 1) + " of the census area)"
-                        : (type.hosts().isEmpty() ? "" : "host " + type.hosts().size() + " rocks") + (type.nearRocks().isEmpty() ? "" : " + contact")
-                        + (type.minOriginDistance() > 0 ? ", >= " + type.minOriginDistance() + " from origin" : "");
+                        : (type.hosts().isEmpty() ? "" : "host " + type.hosts().size() + " rocks") + (type.nearRocks().isEmpty() ? "" : " + contact");
                 md.append("| ").append(type.id()).append(" | ").append(restriction).append(" | ").append(type.frequency()).append(" | ").append(f(expectedArea)).append(" | ")
                         .append(centreCount).append(" | ").append(intersecting.getOrDefault(type, 0)).append(" | ").append(f(expectedCensus))
                         .append(" | ").append(found).append(" | ").append(f(ratio)).append(" |\n");
@@ -1488,8 +1486,8 @@ public final class WorldgenCheck {
             check("limestone within 500 blocks of spawn", limeDistance <= SpawnCorrection.LIMESTONE_MAX && limeBlocks > 0,
                     "limestone near the surface recorded at " + limePos + ", " + Math.round(limeDistance) + " blocks from spawn, " + limeBlocks
                             + " limestone blocks within 10 of the surface there; nearest limestone-dominated province on land " + (limestone == Double.MAX_VALUE ? "none within 4000" : Math.round(limestone) + " blocks"));
-            check("tin lode (source of placer tin) within 1500 blocks of spawn", tin <= SpawnCorrection.FAR_MAX, Math.round(tin) + " blocks; recorded " + data.tin());
-            check("bituminous coalfield (coal on fireclay) within 1500 blocks of spawn", coal <= SpawnCorrection.FAR_MAX, Math.round(coal) + " blocks; recorded " + data.coal());
+            check("tin lode (source of placer tin) within 1500 blocks of spawn", tin <= SpawnCorrection.REACH, Math.round(tin) + " blocks; recorded " + data.tin());
+            check("bituminous coalfield (coal on fireclay) within 1500 blocks of spawn", coal <= SpawnCorrection.REACH, Math.round(coal) + " blocks; recorded " + data.coal());
         }
 
         /** 世界里 pos 周围水平 half 格、地面上下 depth 格内某种方块的个数（会加载那几个区块）。 */

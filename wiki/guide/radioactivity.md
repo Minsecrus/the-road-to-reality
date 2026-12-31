@@ -32,7 +32,7 @@ icon: trtr:geiger_counter
 
 ## 找铀矿
 
-两种矿，都在离出生点一千二百格以外：
+两种矿：
 
 - <Item id="trtr:pitchblende_ore" />：花岗岩里的窄脉，又黑又重，常和银、方铅矿在一起。地面上有 <Item id="trtr:pitchblende_float" />。
 - <Item id="trtr:carnotite_ore" />：砂岩里的黄粉，埋得浅，铀少，带着钒。地面上没有痕迹，只能靠仪器。

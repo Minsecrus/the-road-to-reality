@@ -3,7 +3,6 @@
   "host": [
     "granite"
   ],
-  "min_origin_distance": 2000,
   "shape": {
     "type": "lens",
     "radius": [

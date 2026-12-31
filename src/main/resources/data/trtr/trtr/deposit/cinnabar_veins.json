@@ -5,7 +5,6 @@
     "tuff",
     "basalt"
   ],
-  "min_origin_distance": 800,
   "shape": {
     "type": "vein",
     "length": [

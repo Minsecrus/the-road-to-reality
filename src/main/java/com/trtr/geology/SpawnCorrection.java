@@ -22,7 +22,7 @@ import org.slf4j.Logger;
 /**
  * 出生点校正（docs/015 分布与距离）：开局要用的几样东西按"分布与距离"表保证在出生点附近，避免死档——
  * 400 格内一处孔雀石露头和一条带黏土的河，150 格内的水下黏土和沼铁，200～500 格的石灰岩，
- * 800～1500 格的锡矿脉（砂锡的源头）和带耐火黏土底板的烟煤田。天然有的就用天然的，没有才补。
+ * 1500 格内的锡矿脉（砂锡的源头）和带耐火黏土底板的烟煤田。天然有的就用天然的，没有才补。
  * 新世界第一次启动时执行一次，结果记在 {@link GeologyData}。
  */
 public final class SpawnCorrection {
@@ -37,9 +37,8 @@ public final class SpawnCorrection {
     public static final int NEAR = 150;
     /** 石灰岩：200～500 格。 */
     public static final int LIMESTONE_MAX = 500;
-    /** 砂锡的源头、烟煤田：800～1500 格。 */
-    public static final int FAR_MIN = 800;
-    public static final int FAR_MAX = 1500;
+    /** 砂锡的源头、烟煤田：1500 格以内。 */
+    public static final int REACH = 1500;
     /** 在矿床中心周围多大范围里找露出地表的孔雀石。 */
     private static final int EXPOSURE_SEARCH = 20;
     private static final Logger LOGGER = LogUtils.getLogger();
@@ -161,14 +160,14 @@ public final class SpawnCorrection {
     }
 
     /**
-     * 800～1500 格处要有的矿床（锡矿脉、烟煤田）。1400 格内天然有就用它；没有就在 850～1400 格处登记一处，
-     * 优先选围岩合条件的陆地。那里的区块还没有生成，矿床由世界生成照常写进去，这里不去加载区块。
+     * 1500 格内要有的矿床（锡矿脉、烟煤田）。1400 格内天然有就用它；没有就在 450～1400 格处登记一处，
+     * 优先选围岩合条件的陆地。再近的区块上面几样已经生成过了；那里的还没有，矿床由世界生成照常写进去，这里不去加载区块。
      */
     public static BlockPos ensureDistant(ServerLevel level, BlockPos spawn, String typeId) {
         GeologyWorld world = GeologyWorld.of(level);
         DepositType type = world.field().type(typeId);
         if (type == null) return null;
-        DepositInstance natural = nearest(world, type, spawn, FAR_MAX - 100);
+        DepositInstance natural = nearest(world, type, spawn, REACH - 100);
         if (natural != null) return centre(natural);
         int sea = level.getChunkSource().getGenerator().getSeaLevel();
         int salt = typeId.hashCode();
@@ -176,10 +175,9 @@ public final class SpawnCorrection {
         int[] chosen = null;
         for (int attempt = 0; attempt < 400 && chosen == null; attempt++) {
             double angle = GeoNoise.unit(world.seed() ^ salt, attempt, 0x5d1) * Math.PI * 2;
-            double distance = FAR_MIN + 50 + (FAR_MAX - FAR_MIN - 150) * GeoNoise.unit(world.seed() ^ salt, attempt, 0x5d2);
+            double distance = RADIUS + 50 + (REACH - RADIUS - 150) * GeoNoise.unit(world.seed() ^ salt, attempt, 0x5d2);
             int x = spawn.getX() + (int) Math.round(Math.cos(angle) * distance);
             int z = spawn.getZ() + (int) Math.round(Math.sin(angle) * distance);
-            if (Math.hypot(x, z) < type.minOriginDistance()) continue;
             boolean suits = world.field().suits(type, x, z);
             if (!suits && fallback != null) continue;
             if (groundAt(level, x, z) <= sea) continue;
@@ -187,7 +185,7 @@ public final class SpawnCorrection {
             else fallback = new int[] {x, z};
         }
         if (chosen == null) chosen = fallback;
-        if (chosen == null) chosen = new int[] {spawn.getX() + FAR_MIN + 200, spawn.getZ()};
+        if (chosen == null) chosen = new int[] {spawn.getX() + RADIUS + 200, spawn.getZ()};
         DepositInstance deposit = registerDeposit(level, typeId, chosen[0], chosen[1]);
         return deposit == null ? null : centre(deposit);
     }

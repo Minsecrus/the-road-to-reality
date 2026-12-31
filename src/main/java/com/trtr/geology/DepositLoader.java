@@ -66,7 +66,6 @@ public final class DepositLoader extends SimpleJsonResourceReloadListener {
         DepositType.Builder builder = DepositType.builder(id, kind)
                 .frequency(GsonHelper.getAsDouble(json, "frequency", 0))
                 .hosts(rocks(json, "host"))
-                .minOriginDistance(GsonHelper.getAsInt(json, "min_origin_distance", 0))
                 .followSurface(GsonHelper.getAsBoolean(shape, "follow_surface", false))
                 .zonesFromSurface(GsonHelper.getAsString(json, "zones_from", "top").equals("surface"))
                 .fill(GsonHelper.getAsDouble(json, "fill", 1))

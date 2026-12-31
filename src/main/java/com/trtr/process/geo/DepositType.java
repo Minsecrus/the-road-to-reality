@@ -20,7 +20,6 @@ public record DepositType(
         /** 群系条件：{@code #标签} 或群系 id；null 不限。 */
         String biomes,
         /** 离世界原点的最小距离，用来把稀缺资源推远。 */
-        int minOriginDistance,
         Shape shape,
         Range bodies,
         double spread,
@@ -127,7 +126,6 @@ public record DepositType(
         private List<RockType> nearRocks = List.of();
         private int nearRadius;
         private String biomes;
-        private int minOriginDistance;
         private Range length = Range.of(0), thickness = Range.of(2), depth = Range.of(0), dip = Range.of(90), radius = Range.of(0);
         private boolean followSurface;
         private Range bodies = Range.of(1);
@@ -152,7 +150,6 @@ public record DepositType(
         public Builder hosts(List<RockType> value) { hosts = List.copyOf(value); return this; }
         public Builder near(List<RockType> rocks, int radius) { nearRocks = List.copyOf(rocks); nearRadius = radius; return this; }
         public Builder biomes(String value) { biomes = value; return this; }
-        public Builder minOriginDistance(int value) { minOriginDistance = value; return this; }
         public Builder length(double min, double max) { length = new Range(min, max); return this; }
         public Builder thickness(double min, double max) { thickness = new Range(min, max); return this; }
         public Builder depth(double min, double max) { depth = new Range(min, max); return this; }
@@ -176,7 +173,7 @@ public record DepositType(
             if (zones.isEmpty()) {
                 throw new IllegalStateException("矿床 " + id + " 没有分带");
             }
-            return new DepositType(id, frequency, hosts, nearRocks, nearRadius, biomes, minOriginDistance,
+            return new DepositType(id, frequency, hosts, nearRocks, nearRadius, biomes,
                     new Shape(kind, length, thickness, depth, dip, radius, followSurface), bodies, spread, top,
                     zonesFromSurface, extraReplace, fill, gradeBias, List.copyOf(zones), List.copyOf(accessories),
                     floatStones, plant, placerMineral, placerRange);

@@ -5,7 +5,6 @@
     "schist",
     "quartzite"
   ],
-  "min_origin_distance": 900,
   "shape": {
     "type": "layer",
     "radius": [

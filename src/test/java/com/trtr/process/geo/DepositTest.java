@@ -129,23 +129,20 @@ class DepositTest {
     }
 
     @Test
-    void frequencyHostRockBiomeAndDistanceFiltersHold() {
+    void frequencyHostRockAndBiomeFiltersHold() {
         DepositType any = DepositType.builder("t:any", Kind.LENS).frequency(2).radius(5, 5).thickness(6, 6)
-                .zone("z", 0, Double.POSITIVE_INFINITY, new OreEntry("t:ore", 1, 0)).build();
-        DepositType far = DepositType.builder("t:far", Kind.LENS).frequency(2).radius(5, 5).thickness(6, 6).minOriginDistance(3000)
                 .zone("z", 0, Double.POSITIVE_INFINITY, new OreEntry("t:ore", 1, 0)).build();
         DepositType swamp = DepositType.builder("t:swamp", Kind.LAYER).frequency(4).radius(8, 8).thickness(1, 1).biomes("#c:is_swamp")
                 .zone("z", 0, Double.POSITIVE_INFINITY, new OreEntry("t:ore", 1, 0)).build();
         DepositType vein = copperVein();
         Lithology lithology = new Lithology(SEED);
-        DepositField field = new DepositField(SEED, List.of(any, far, swamp, vein), lithology, FLAT);
+        DepositField field = new DepositField(SEED, List.of(any, swamp, vein), lithology, FLAT);
         int half = 10_000; // 20 km × 20 km = 400 个"每千格见方"
         Map<String, Integer> counts = new HashMap<>();
         for (DepositInstance deposit : field.intersecting(-half, -half, half, half)) {
             if (Math.abs(deposit.x()) > half || Math.abs(deposit.z()) > half) continue;
             counts.merge(deposit.type().id(), 1, Integer::sum);
             switch (deposit.type().id()) {
-                case "t:far" -> assertTrue(Math.hypot(deposit.x(), deposit.z()) >= 3000, "scarce resources keep away from the origin");
                 case "t:swamp" -> assertTrue(Math.floorMod(deposit.x(), 512) < 256, "bog deposits only in swamp biomes");
                 case "trtr:copper_vein" -> assertTrue(vein.hosts().contains(lithology.rockAt(deposit.x(), 63 - 8, deposit.z())),
                         "copper veins sit in andesite or diorite");
@@ -153,7 +150,6 @@ class DepositTest {
             }
         }
         assertEquals(800, counts.get("t:any"), 80, "2 per 1000x1000 over 400 squares");
-        assertTrue(counts.get("t:far") < counts.get("t:any") && counts.get("t:far") > 600);
         assertTrue(counts.get("t:swamp") > 1400 && counts.get("t:swamp") <= 1700, "swamp deposits " + counts.get("t:swamp"));
         // 围岩只占世界的一成多；网格按通过率加密，实得频率回到名义值（1.5 × 400 = 600）上下
         double share = field.acceptance(vein);

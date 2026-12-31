@@ -4,7 +4,6 @@
     "sandstone",
     "red_sandstone"
   ],
-  "min_origin_distance": 1200,
   "shape": {
     "type": "layer",
     "radius": [

@@ -408,8 +408,6 @@ def deposits() -> list:
         elif 'top' in value:
             facts.append(['深度', f'地面下 {span(value["top"])} 格'])
         facts.append(['形状', f'{SHAPES[shape["type"]]}，{"长" if "length" in shape else "宽"} {span(size)} 格' + (f'，厚 {span(shape["thickness"])} 格' if 'thickness' in shape else '')])
-        if value.get('min_origin_distance'):
-            facts.append(['距离', f'离出生点 {value["min_origin_distance"]} 格以外'])
         # one every so many blocks: the frequency is the expected number in 1000 x 1000 blocks
         facts.append(['疏密', f'平均每 {round((1e6 / value["frequency"]) ** 0.5 / 50) * 50} 格见方一处'])
         zones, seen = [], []

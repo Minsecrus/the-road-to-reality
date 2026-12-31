@@ -249,7 +249,7 @@ DEPOSITS = {
         'replace': SOIL, 'zones': [zone('pavement', 0, None, ore('limestone'))]},
     # -- tin
     'greisen_tin': {
-        'frequency': 0.5, 'host': ['granite'], 'min_origin_distance': 800,
+        'frequency': 0.5, 'host': ['granite'],
         'shape': {'type': 'vein', 'length': [20, 40], 'thickness': [1, 2], 'depth': 30, 'dip': [65, 90]},
         'bodies': {'count': [3, 5], 'spread': 10}, 'top': [0, 4],
         'zones': [zone('greisen', 0, None, ore('cassiterite_quartz_ore'))],
@@ -261,12 +261,12 @@ DEPOSITS = {
         'shape': {'type': 'layer', 'radius': [8, 14], 'thickness': 1, 'follow_surface': True}, 'top': [0, 1],
         'replace': SOIL, 'zones': [zone('crust', 0, None, ore('bog_iron'))]},
     'sedimentary_hematite': {
-        'frequency': 0.8, 'host': ['sandstone', 'shale'], 'min_origin_distance': 500,
+        'frequency': 0.8, 'host': ['sandstone', 'shale'],
         'shape': {'type': 'layer', 'radius': [35, 45], 'thickness': [2, 3]}, 'top': [10, 36],
         'zones': [zone('bed', 0, None, ore('minecraft:iron_ore'))],
         'indicators': {'float': float_stones('hematite_float', 16, 0.01), 'plant': float_stones('ironwort', 0, 0.01)}},
     'banded_iron_formation': {
-        'frequency': 0.2, 'host': ['slate', 'schist', 'quartzite', 'marble'], 'min_origin_distance': 500,
+        'frequency': 0.2, 'host': ['slate', 'schist', 'quartzite', 'marble'],
         'shape': {'type': 'layer', 'radius': [100, 130], 'thickness': [8, 15]}, 'top': [15, 50], 'grade_bias': -0.2,
         'zones': [zone('formation', 0, None, ore('banded_iron'))],
         'indicators': {'plant': float_stones('ironwort', 0, 0.004)}},
@@ -282,13 +282,13 @@ DEPOSITS = {
         'zones': [zone('bed', 0, None, ore('siderite_ore'))]},
     # -- lead, zinc, silver
     'mvt_lead_zinc': {
-        'frequency': 0.8, 'host': ['limestone', 'dolomite'], 'min_origin_distance': 500,
+        'frequency': 0.8, 'host': ['limestone', 'dolomite'],
         'shape': {'type': 'lens', 'radius': [4, 8], 'thickness': [5, 9]}, 'bodies': {'count': [4, 7], 'spread': 22},
         'top': [8, 40], 'zones': [zone('fill', 0, None, ore('galena_ore', 4), ore('sphalerite_ore', 3),
                                        ore('fluorite_ore', 1.5), ore('barite_ore', 1.5))],
         'indicators': {'float': float_stones('galena_float', 16, 0.01), 'plant': float_stones('calamine_violet', 2, 0.02)}},
     'hydrothermal_lead_vein': {
-        'frequency': 0.5, 'host': ['slate', 'andesite'], 'min_origin_distance': 500,
+        'frequency': 0.5, 'host': ['slate', 'andesite'],
         'shape': {'type': 'vein', 'length': [30, 60], 'thickness': [1, 3], 'depth': 50, 'dip': [65, 90]},
         'replace': SOIL, 'zones_from': 'surface', 'zones': [
             zone('gossan', 0, 5, ore('gossan')),
@@ -302,7 +302,7 @@ DEPOSITS = {
         'top': [30, 50], 'grade_bias': 0.3, 'zones': [zone('bonanza', 0, None, ore('silver_ore'))]},
     # -- gold
     'quartz_gold_vein': {
-        'frequency': 0.3, 'host': ['schist', 'slate', 'quartzite', 'granite'], 'min_origin_distance': 600,
+        'frequency': 0.3, 'host': ['schist', 'slate', 'quartzite', 'granite'],
         'shape': {'type': 'vein', 'length': [20, 40], 'thickness': [1, 2], 'depth': 40, 'dip': [60, 90]},
         'top': [0, 8], 'zones': [zone('reef', 0, None, ore('minecraft:gold_ore'))],
         'placer': {'mineral': 'gold', 'range': 200}},
@@ -317,30 +317,30 @@ DEPOSITS = {
         'zones': [zone('seam', 0, None, ore('lignite_seam'))],
         'accessories': [{'block': 'trtr:fireclay', 'side': 'below', 'thickness': 1}]},
     'bituminous_coalfield': {
-        'frequency': 0.35, 'host': ['shale', 'sandstone'], 'min_origin_distance': 800,
+        'frequency': 0.35, 'host': ['shale', 'sandstone'],
         'shape': {'type': 'layer', 'radius': [90, 140], 'thickness': [1, 3]}, 'bodies': {'count': [2, 4], 'spread': 9},
         'top': [12, 40], 'zones': [zone('seam', 0, None, ore('bituminous_coal_seam'))],
         'accessories': [{'block': 'trtr:fireclay', 'side': 'below', 'thickness': 2},
                         {'block': 'trtr:siderite_ore', 'side': 'above', 'thickness': 1, 'chance': 0.12}]},
     'anthracite_seam': {
-        'frequency': 0.2, 'host': ['slate', 'schist', 'quartzite'], 'min_origin_distance': 900,
+        'frequency': 0.2, 'host': ['slate', 'schist', 'quartzite'],
         'shape': {'type': 'layer', 'radius': [60, 90], 'thickness': [1, 3]}, 'bodies': {'count': [1, 3], 'spread': 9},
         'top': [15, 45], 'zones': [zone('seam', 0, None, ore('anthracite_seam'))]},
     # -- chemical minerals
     'rock_salt_bed': {
-        'frequency': 0.25, 'host': ['red_sandstone', 'sandstone', 'shale'], 'min_origin_distance': 1000,
+        'frequency': 0.25, 'host': ['red_sandstone', 'sandstone', 'shale'],
         'shape': {'type': 'layer', 'radius': [50, 80], 'thickness': [6, 12]}, 'top': [25, 50],
         'zones': [zone('potash', 0, 2, ore('sylvite_ore'), ore('rock_salt', 2)), zone('salt', 2, None, ore('rock_salt'))],
         'accessories': [{'block': 'trtr:gypsum_rock', 'side': 'above', 'thickness': 2, 'chance': 0.8}],
         # salt springs at the surface over the bed (docs/015: a brine spring is the surface sign of rock salt)
         'indicators': {'float': float_stones('salt_spring', 0, 0.002), 'plant': float_stones('saltwort', 0, 0.006)}},
     'salt_dome': {
-        'frequency': 0.08, 'host': ['sandstone', 'shale', 'limestone', 'dolomite'], 'min_origin_distance': 1000,
+        'frequency': 0.08, 'host': ['sandstone', 'shale', 'limestone', 'dolomite'],
         'shape': {'type': 'pipe', 'radius': [14, 22], 'depth': 80}, 'top': [10, 24],
         'zones': [zone('cap', 0, 4, ore('sulfur_ore'), ore('gypsum_rock', 2)), zone('salt', 4, None, ore('rock_salt'))],
         'indicators': {'float': float_stones('salt_spring', 2, 0.01), 'plant': float_stones('saltwort', 2, 0.02)}},
     'salt_lake': {
-        'frequency': 1.0, 'biomes': ['#c:is_desert', '#c:is_badlands'], 'min_origin_distance': 600,
+        'frequency': 1.0, 'biomes': ['#c:is_desert', '#c:is_badlands'],
         'shape': {'type': 'layer', 'radius': [8, 16], 'thickness': 1, 'follow_surface': True},
         'replace': SOIL + ['minecraft:terracotta'], 'zones': [zone('crust', 0, None, ore('rock_salt', 5), ore('gypsum_rock'))],
         'indicators': {'plant': float_stones('saltwort', 4, 0.03)}},
@@ -349,7 +349,7 @@ DEPOSITS = {
         'shape': {'type': 'layer', 'radius': [25, 40], 'thickness': [2, 5]}, 'top': [8, 35],
         'zones': [zone('bed', 0, None, ore('gypsum_rock'))]},
     'volcanic_sulfur': {
-        'frequency': 0.4, 'host': ['andesite', 'basalt', 'tuff'], 'min_origin_distance': 700,
+        'frequency': 0.4, 'host': ['andesite', 'basalt', 'tuff'],
         'shape': {'type': 'lens', 'radius': [5, 9], 'thickness': [4, 8]}, 'bodies': {'count': [1, 3], 'spread': 12},
         'top': [0, 6], 'zones': [zone('fumarole', 0, None, ore('sulfur_ore'))]},
     'pyrite_nodules': {
@@ -378,7 +378,7 @@ DEPOSITS = {
         'shape': {'type': 'layer', 'radius': [20, 30], 'thickness': [1, 2]}, 'top': [6, 30],
         'zones': [zone('bed', 0, None, ore('pyrolusite_ore'))]},
     'chromite_pods': {
-        'frequency': 0.08, 'host': ['gabbro', 'serpentinite'], 'min_origin_distance': 2000,
+        'frequency': 0.08, 'host': ['gabbro', 'serpentinite'],
         'shape': {'type': 'lens', 'radius': [3, 5], 'thickness': [4, 6]}, 'bodies': {'count': [2, 4], 'spread': 14},
         'top': [6, 40], 'zones': [zone('pod', 0, None, ore('chromite_ore'))],
         'placer': {'mineral': 'chromite', 'range': 150}},
@@ -389,44 +389,44 @@ DEPOSITS = {
         'top': [6, 30], 'replace': ['minecraft:dirt', 'minecraft:gravel', 'minecraft:clay'],
         'zones': [zone('earth', 0, None, ore('nitre_earth'))]},
     'nitre_cliff_earth': {  # under dry cliffs: a thin crust in deserts and badlands
-        'frequency': 0.8, 'biomes': ['#c:is_desert', '#c:is_badlands'], 'min_origin_distance': 400,
+        'frequency': 0.8, 'biomes': ['#c:is_desert', '#c:is_badlands'],
         'shape': {'type': 'layer', 'radius': [3, 6], 'thickness': 1, 'follow_surface': True}, 'top': [1, 2],
         'replace': SOIL + ['minecraft:terracotta'], 'zones': [zone('crust', 0, None, ore('nitre_earth'))]},
     'alunite_zone': {
-        'frequency': 0.3, 'host': ['andesite', 'tuff', 'basalt'], 'min_origin_distance': 600,
+        'frequency': 0.3, 'host': ['andesite', 'tuff', 'basalt'],
         'shape': {'type': 'lens', 'radius': [6, 10], 'thickness': [5, 9]}, 'top': [2, 14],
         'zones': [zone('alteration', 0, None, ore('alunite_ore', 3), ore('kaolin'))]},
     'cryolite_pegmatite': {
-        'frequency': 0.03, 'host': ['granite'], 'min_origin_distance': 2000,
+        'frequency': 0.03, 'host': ['granite'],
         'shape': {'type': 'lens', 'radius': [3, 5], 'thickness': [4, 6]}, 'top': [10, 40],
         'zones': [zone('pegmatite', 0, None, ore('cryolite_ore', 2), ore('fluorite_ore'), ore('siderite_ore', grade_bias=-0.5))]},
     'skarn_scheelite': {
         'frequency': 0.15, 'host': ['granite'], 'near': {'rocks': ['limestone', 'dolomite', 'marble'], 'radius': 70},
-        'min_origin_distance': 2000, 'shape': {'type': 'lens', 'radius': [5, 9], 'thickness': [5, 8]},
+        'shape': {'type': 'lens', 'radius': [5, 9], 'thickness': [5, 8]},
         'bodies': {'count': [1, 2], 'spread': 12}, 'top': [8, 36],
         'zones': [zone('skarn', 0, None, ore('scheelite_ore', 3), ore('magnetite_ore', grade_bias=-0.5))]},
     'nickel_laterite': {
-        'frequency': 0.6, 'biomes': ['#minecraft:is_jungle', '#minecraft:is_savanna'], 'min_origin_distance': 2000,
+        'frequency': 0.6, 'biomes': ['#minecraft:is_jungle', '#minecraft:is_savanna'],
         'shape': {'type': 'layer', 'radius': [14, 22], 'thickness': [2, 3], 'follow_surface': True}, 'top': [2, 3],
         'replace': SOIL, 'zones': [zone('saprolite', 0, None, ore('garnierite_ore', 2), ore('laterite'))],
         'accessories': [{'block': 'trtr:laterite', 'side': 'above', 'thickness': 2}]},
     'nickel_sulfide': {
-        'frequency': 0.08, 'host': ['gabbro', 'serpentinite'], 'min_origin_distance': 2000,
+        'frequency': 0.08, 'host': ['gabbro', 'serpentinite'],
         'shape': {'type': 'lens', 'radius': [5, 9], 'thickness': [4, 7]}, 'bodies': {'count': [1, 3], 'spread': 12},
         'top': [10, 44], 'zones': [zone('massive', 0, None, ore('pentlandite_ore', 3), ore('pyrite_ore'), ore('chalcopyrite_ore', grade_bias=-0.3))]},
     # salt lakes differ from lake to lake: natron, borax and Glauber's salt each have their own
     'natron_lake': {
-        'frequency': 0.3, 'biomes': ['#c:is_desert', '#c:is_badlands'], 'min_origin_distance': 1000,
+        'frequency': 0.3, 'biomes': ['#c:is_desert', '#c:is_badlands'],
         'shape': {'type': 'layer', 'radius': [8, 14], 'thickness': 1, 'follow_surface': True},
         'replace': SOIL + ['minecraft:terracotta'], 'zones': [zone('crust', 0, None, ore('natron_crust', 4), ore('rock_salt'))],
         'indicators': {'plant': float_stones('saltwort', 4, 0.03)}},
     'borax_lake': {
-        'frequency': 0.15, 'biomes': ['#c:is_desert', '#c:is_badlands'], 'min_origin_distance': 1500,
+        'frequency': 0.15, 'biomes': ['#c:is_desert', '#c:is_badlands'],
         'shape': {'type': 'layer', 'radius': [6, 12], 'thickness': 1, 'follow_surface': True},
         'replace': SOIL + ['minecraft:terracotta'], 'zones': [zone('crust', 0, None, ore('borax_crust', 3), ore('rock_salt'))],
         'indicators': {'plant': float_stones('saltwort', 4, 0.03)}},
     'mirabilite_lake': {
-        'frequency': 0.3, 'biomes': ['#c:is_desert', '#c:is_badlands'], 'min_origin_distance': 1000,
+        'frequency': 0.3, 'biomes': ['#c:is_desert', '#c:is_badlands'],
         'shape': {'type': 'layer', 'radius': [8, 14], 'thickness': 1, 'follow_surface': True},
         'replace': SOIL + ['minecraft:terracotta'], 'zones': [zone('crust', 0, None, ore('mirabilite_crust', 4), ore('gypsum_rock'))],
         'indicators': {'plant': float_stones('saltwort', 4, 0.03)}},
@@ -441,7 +441,7 @@ DEPOSITS = {
         'replace': SOIL + ['minecraft:sand', 'minecraft:gravel', 'minecraft:clay'],
         'zones': [zone('bed', 0, None, ore('diatomite'))]},
     'cinnabar_veins': {
-        'frequency': 0.25, 'host': ['andesite', 'tuff', 'basalt'], 'min_origin_distance': 800,
+        'frequency': 0.25, 'host': ['andesite', 'tuff', 'basalt'],
         'shape': {'type': 'vein', 'length': [12, 24], 'thickness': [1, 2], 'depth': 25, 'dip': [60, 90]},
         'bodies': {'count': [2, 3], 'spread': 6}, 'top': [0, 10],
         'zones': [zone('vein', 0, None, ore('cinnabar_ore'))],

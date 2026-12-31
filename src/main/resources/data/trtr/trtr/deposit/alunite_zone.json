@@ -5,7 +5,6 @@
     "tuff",
     "basalt"
   ],
-  "min_origin_distance": 600,
   "shape": {
     "type": "lens",
     "radius": [

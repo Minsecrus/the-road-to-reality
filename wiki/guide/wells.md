@@ -8,7 +8,7 @@ icon: trtr:brine_well
 
 ## 找地方
 
-盐层和盐丘都离出生点一千格以上。地面上有 <Item id="trtr:salt_spring" /> 和 <Item id="trtr:saltwort" /> 的地方，下面就有盐。
+地面上有 <Item id="trtr:salt_spring" /> 和 <Item id="trtr:saltwort" /> 的地方，下面就有盐。
 
 - **岩盐层**：平铺的一大片，在地下 25～50 格。打卤水井。
 - **盐丘**：竖着的一根盐柱，十几二十格深。顶上四格是石膏夹着 <Item id="trtr:sulfur_ore" />，下面全是盐。硫就在这个盖子里，打弗拉施井。

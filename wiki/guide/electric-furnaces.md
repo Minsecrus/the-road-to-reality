@@ -39,7 +39,7 @@ icon: trtr:arc_furnace
 | <Item id="trtr:lime_flux" /> 4 : 木炭 2 | 2400 K | 含电石的渣 |
 | 磷块岩矿块 1 : 沙子 3 : 木炭 3 | 2000 K | 白磷 |
 
-- **铬铁**：<Item id="trtr:chromite_ore" /> 在辉长岩里，离出生点两千格以外。铬铁投进装着钢水的钢包，炼出含铬的合金钢。铬在 2944 K 沸腾，别把温度调到头。
+- **铬铁**：<Item id="trtr:chromite_ore" /> 在辉长岩里。铬铁投进装着钢水的钢包，炼出含铬的合金钢。铬在 2944 K 沸腾，别把温度调到头。
 
   <Reaction id="chromite_reduction" />
 

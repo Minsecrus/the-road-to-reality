@@ -6,7 +6,6 @@
     "quartzite",
     "marble"
   ],
-  "min_origin_distance": 500,
   "shape": {
     "type": "layer",
     "radius": [

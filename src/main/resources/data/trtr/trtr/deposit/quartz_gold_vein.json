@@ -6,7 +6,6 @@
     "quartzite",
     "granite"
   ],
-  "min_origin_distance": 600,
   "shape": {
     "type": "vein",
     "length": [

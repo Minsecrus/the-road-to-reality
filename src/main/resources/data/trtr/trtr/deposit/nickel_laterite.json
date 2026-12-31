@@ -4,7 +4,6 @@
     "#minecraft:is_jungle",
     "#minecraft:is_savanna"
   ],
-  "min_origin_distance": 2000,
   "shape": {
     "type": "layer",
     "radius": [

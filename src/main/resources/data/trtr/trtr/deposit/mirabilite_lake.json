@@ -4,7 +4,6 @@
     "#c:is_desert",
     "#c:is_badlands"
   ],
-  "min_origin_distance": 1000,
   "shape": {
     "type": "layer",
     "radius": [

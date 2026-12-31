@@ -5,7 +5,6 @@
     "shale",
     "limestone"
   ],
-  "min_origin_distance": 900,
   "shape": {
     "type": "lens",
     "radius": [

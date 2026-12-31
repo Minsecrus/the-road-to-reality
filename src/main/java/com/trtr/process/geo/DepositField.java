@@ -267,7 +267,6 @@ public final class DepositField {
 
     /** 一个候选点过了全部条件就实例化，否则返回 null。 */
     private DepositInstance candidate(DepositType type, long cellSeed, int attempt, int x, int z) {
-        if (type.minOriginDistance() > 0 && Math.hypot(x, z) < type.minOriginDistance()) return null;
         // 岩性最便宜，群系其次，地表高度最贵：按这个顺序筛
         if (!hostMatches(type, x, z) || !biomeMatches(type, x, z)) return null;
         int surface = terrain.surfaceY(x, z);
