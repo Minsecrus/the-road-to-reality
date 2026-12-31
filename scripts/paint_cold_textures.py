@@ -303,14 +303,17 @@ def line() -> Image.Image:
 
 
 def panel_side() -> Image.Image:
-    """Double boarding with the charcoal packing showing at the joint."""
+    """Double boarding with the charcoal packing showing between the two skins."""
     img = planks(DARK_OAK, 8, 'insulating-panel')
-    rect(img, 0, 7, 15, 8, CHARCOAL['c'])
     rng = Random('packing')
+    rect(img, 0, 6, 15, 9, CHARCOAL['c'])
     for x in range(16):
-        dots(img, CHARCOAL['abd'[rng.randrange(3)]], (x, 7 + rng.randrange(2)))
-    rect(img, 0, 6, 15, 6, DARK_OAK['e'])
-    rect(img, 0, 9, 15, 9, DARK_OAK['a'])
+        for y in range(6, 10):
+            dots(img, CHARCOAL['abcd'[rng.randrange(4)]], (x, y))
+    rect(img, 0, 5, 15, 5, DARK_OAK['e'])   # the lower edge of the outer board, in shade
+    rect(img, 0, 10, 15, 10, DARK_OAK['a'])  # the lit top edge of the inner board
+    for x in range(1, 16, 5):                # the nails that hold the two skins together
+        dots(img, DARK_OAK['f'], (x, 3), (x + 2, 12))
     return img
 
 
