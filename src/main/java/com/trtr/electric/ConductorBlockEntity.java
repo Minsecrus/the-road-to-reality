@@ -169,11 +169,11 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
 
     // ---- shock
 
-    /** 裸线带电：碰到就被电一下，电压越高、电流越大越重；上千伏的线碰一下就要命。 */
+    /** 裸线带电：碰到就被电一下。 */
     public void shock(Entity entity) {
         Kind kind = kind();
         if ((kind != Kind.WIRE && kind != Kind.BUSBAR) || !energised() || !(entity instanceof LivingEntity living)) return;
-        living.hurt(level.damageSources().lightningBolt(), (float) (2 + Math.min(8, amperes() / 10) + Math.max(0, lineVolts() - 110) / 60));
+        living.hurt(level.damageSources().lightningBolt(), Conductors.shock(lineVolts(), amperes()));
     }
 
     // ---- interaction

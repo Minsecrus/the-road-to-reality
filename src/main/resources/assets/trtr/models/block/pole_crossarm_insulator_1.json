@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/overhead_wire_insulator",
+    "overhead_wire_insulator": "trtr:block/overhead_wire_insulator",
+    "overhead_wire_insulator_top": "trtr:block/overhead_wire_insulator_top"
+  },
+  "elements": [
+    {"from": [-9.5, 8, 5.5], "to": [-4.5, 9.65, 10.5], "faces": {"north": {"texture": "#overhead_wire_insulator", "uv": [4.5, 6.35, 9.5, 8]}, "south": {"texture": "#overhead_wire_insulator", "uv": [6.5, 6.35, 11.5, 8]}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top", "uv": [6.5, 5.5, 11.5, 10.5]}, "down": {"texture": "#overhead_wire_insulator_top", "uv": [6.5, 5.5, 11.5, 10.5]}}},
+    {"from": [-8.3, 9.65, 6.7], "to": [-5.7, 11, 9.3], "faces": {"north": {"texture": "#overhead_wire_insulator", "uv": [5.7, 5, 8.3, 6.35]}, "south": {"texture": "#overhead_wire_insulator", "uv": [7.7, 5, 10.3, 6.35]}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top", "uv": [7.7, 6.7, 10.3, 9.3]}}},
+    {"from": [20.5, 8, 5.5], "to": [25.5, 9.65, 10.5], "faces": {"north": {"texture": "#overhead_wire_insulator", "uv": [6.5, 6.35, 11.5, 8]}, "south": {"texture": "#overhead_wire_insulator", "uv": [4.5, 6.35, 9.5, 8]}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top", "uv": [4.5, 5.5, 9.5, 10.5]}, "down": {"texture": "#overhead_wire_insulator_top", "uv": [4.5, 5.5, 9.5, 10.5]}}},
+    {"from": [21.7, 9.65, 6.7], "to": [24.3, 11, 9.3], "faces": {"north": {"texture": "#overhead_wire_insulator", "uv": [7.7, 5, 10.3, 6.35]}, "south": {"texture": "#overhead_wire_insulator", "uv": [5.7, 5, 8.3, 6.35]}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top", "uv": [5.7, 6.7, 8.3, 9.3]}}}
+  ]
+}

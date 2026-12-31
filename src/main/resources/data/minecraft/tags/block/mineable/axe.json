@@ -80,6 +80,8 @@
     "trtr:market_stall",
     "trtr:mooring_post",
     "trtr:infirmary_sign",
-    "trtr:school_sign"
+    "trtr:school_sign",
+    "trtr:utility_pole",
+    "trtr:pole_crossarm"
   ]
 }

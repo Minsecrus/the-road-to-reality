@@ -224,6 +224,10 @@
     "trtr:cableway_tower",
     "trtr:ashlar",
     "trtr:stone_slab_road",
-    "trtr:well"
+    "trtr:well",
+    "trtr:lattice_mast",
+    "trtr:tower_crossarm",
+    "trtr:line_bushing",
+    "trtr:oil_circuit_breaker"
   ]
 }

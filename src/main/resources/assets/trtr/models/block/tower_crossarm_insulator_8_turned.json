@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/overhead_wire_insulator",
+    "overhead_wire_insulator": "trtr:block/overhead_wire_insulator",
+    "overhead_wire_insulator_top": "trtr:block/overhead_wire_insulator_top"
+  },
+  "elements": [
+    {"from": [-16.5, -13, 5.5], "to": [-11.5, -11.9, 10.5], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": -45}, "faces": {"north": {"texture": "#overhead_wire_insulator", "uv": [11, 11.9, 16, 13]}, "south": {"texture": "#overhead_wire_insulator", "uv": [11, 11.9, 16, 13]}, "east": {"texture": "#overhead_wire_insulator", "uv": [5.5, 11.9, 10.5, 13]}, "west": {"texture": "#overhead_wire_insulator", "uv": [5.5, 11.9, 10.5, 13]}, "up": {"texture": "#overhead_wire_insulator_top", "uv": [11, 5.5, 16, 10.5]}, "down": {"texture": "#overhead_wire_insulator_top", "uv": [11, 5.5, 16, 10.5]}}},
+    {"from": [-14.9, -11.9, 7.1], "to": [-13.1, -11, 8.9], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": -45}, "faces": {"north": {"texture": "#overhead_wire_insulator", "uv": [13.1, 11, 14.9, 11.9]}, "south": {"texture": "#overhead_wire_insulator", "uv": [1.1, 11, 2.9, 11.9]}, "east": {"texture": "#overhead_wire_insulator", "uv": [7.1, 11, 8.9, 11.9]}, "west": {"texture": "#overhead_wire_insulator", "uv": [7.1, 11, 8.9, 11.9]}, "up": {"texture": "#overhead_wire_insulator_top", "uv": [1.1, 7.1, 2.9, 8.9]}}},
+    {"from": [27.5, -13, 5.5], "to": [32.5, -11.9, 10.5], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": -45}, "faces": {"north": {"texture": "#overhead_wire_insulator", "uv": [11, 11.9, 16, 13]}, "south": {"texture": "#overhead_wire_insulator", "uv": [11, 11.9, 16, 13]}, "east": {"texture": "#overhead_wire_insulator", "uv": [5.5, 11.9, 10.5, 13]}, "west": {"texture": "#overhead_wire_insulator", "uv": [5.5, 11.9, 10.5, 13]}, "up": {"texture": "#overhead_wire_insulator_top", "uv": [11, 5.5, 16, 10.5]}, "down": {"texture": "#overhead_wire_insulator_top", "uv": [11, 5.5, 16, 10.5]}}},
+    {"from": [29.1, -11.9, 7.1], "to": [30.9, -11, 8.9], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": -45}, "faces": {"north": {"texture": "#overhead_wire_insulator", "uv": [1.1, 11, 2.9, 11.9]}, "south": {"texture": "#overhead_wire_insulator", "uv": [13.1, 11, 14.9, 11.9]}, "east": {"texture": "#overhead_wire_insulator", "uv": [7.1, 11, 8.9, 11.9]}, "west": {"texture": "#overhead_wire_insulator", "uv": [7.1, 11, 8.9, 11.9]}, "up": {"texture": "#overhead_wire_insulator_top", "uv": [13.1, 7.1, 14.9, 8.9]}}},
+    {"from": [18.5, 10, 5.5], "to": [23.5, 11.1, 10.5], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": -45}, "faces": {"north": {"texture": "#overhead_wire_insulator", "uv": [8.5, 4.9, 13.5, 6]}, "south": {"texture": "#overhead_wire_insulator", "uv": [2.5, 4.9, 7.5, 6]}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top", "uv": [2.5, 5.5, 7.5, 10.5]}, "down": {"texture": "#overhead_wire_insulator_top", "uv": [2.5, 5.5, 7.5, 10.5]}}},
+    {"from": [20.1, 11.1, 7.1], "to": [21.9, 12, 8.9], "rotation": {"origin": [8, 8, 8], "axis": "y", "angle": -45}, "faces": {"north": {"texture": "#overhead_wire_insulator", "uv": [10.1, 4, 11.9, 4.9]}, "south": {"texture": "#overhead_wire_insulator", "uv": [4.1, 4, 5.9, 4.9]}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top", "uv": [4.1, 7.1, 5.9, 8.9]}}}
+  ]
+}

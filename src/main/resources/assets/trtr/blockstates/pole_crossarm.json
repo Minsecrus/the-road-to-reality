@@ -1,0 +1,152 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "turn": "0"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm"
+      }
+    },
+    {
+      "when": {
+        "turn": "0",
+        "insulators": "1|2|3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_1"
+      }
+    },
+    {
+      "when": {
+        "turn": "0",
+        "insulators": "2|3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_2"
+      }
+    },
+    {
+      "when": {
+        "turn": "0",
+        "insulators": "3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_3"
+      }
+    },
+    {
+      "when": {
+        "turn": "1"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_turned"
+      }
+    },
+    {
+      "when": {
+        "turn": "1",
+        "insulators": "1|2|3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_1_turned"
+      }
+    },
+    {
+      "when": {
+        "turn": "1",
+        "insulators": "2|3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_2_turned"
+      }
+    },
+    {
+      "when": {
+        "turn": "1",
+        "insulators": "3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_3_turned"
+      }
+    },
+    {
+      "when": {
+        "turn": "2"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "turn": "2",
+        "insulators": "1|2|3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "turn": "2",
+        "insulators": "2|3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "turn": "2",
+        "insulators": "3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "turn": "3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_turned",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "turn": "3",
+        "insulators": "1|2|3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_1_turned",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "turn": "3",
+        "insulators": "2|3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_2_turned",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "turn": "3",
+        "insulators": "3"
+      },
+      "apply": {
+        "model": "trtr:block/pole_crossarm_insulator_3_turned",
+        "y": 90
+      }
+    }
+  ]
+}

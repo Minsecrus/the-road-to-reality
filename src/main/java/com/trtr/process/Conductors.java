@@ -97,5 +97,10 @@ public final class Conductors {
         return fuseOverCurrent ? Trip.FUSE : wireOverCurrent ? Trip.WIRE : Trip.NONE;
     }
 
+    /** 碰到带电裸线受的伤，半颗心：电压越高、电流越大越重；上千伏的线碰一下就要命。 */
+    public static float shock(double volts, double amperes) {
+        return (float) (2 + Math.min(8, amperes / 10) + Math.max(0, volts - 110) / 60);
+    }
+
     private Conductors() {}
 }

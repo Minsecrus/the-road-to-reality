@@ -1,0 +1,17 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/galvanised_steel",
+    "galvanised_steel": "trtr:block/galvanised_steel",
+    "trim": "trtr:block/fire/trim",
+    "fittings": "trtr:block/fire/fittings"
+  },
+  "elements": [
+    {"from": [4, 0, 4], "to": [12, 1, 12], "faces": {"north": {"texture": "#galvanised_steel"}, "south": {"texture": "#galvanised_steel"}, "east": {"texture": "#galvanised_steel"}, "west": {"texture": "#galvanised_steel"}, "up": {"texture": "#galvanised_steel"}, "down": {"texture": "#galvanised_steel", "cullface": "down"}}},
+    {"from": [5.5, 1, 5.5], "to": [10.5, 1.6, 10.5], "faces": {"north": {"texture": "#trim", "uv": [4, 0, 8, 0.6]}, "south": {"texture": "#trim", "uv": [4, 0, 8, 0.6]}, "east": {"texture": "#trim", "uv": [4, 0, 8, 0.6]}, "west": {"texture": "#trim", "uv": [4, 0, 8, 0.6]}, "up": {"texture": "#trim", "uv": [4, 0, 8, 4]}}},
+    {"from": [4.5, 1, 4.5], "to": [5.5, 1.5, 5.5], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}},
+    {"from": [4.5, 1, 10.5], "to": [5.5, 1.5, 11.5], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}},
+    {"from": [10.5, 1, 4.5], "to": [11.5, 1.5, 5.5], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}},
+    {"from": [10.5, 1, 10.5], "to": [11.5, 1.5, 11.5], "faces": {"north": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "south": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "east": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "west": {"texture": "#fittings", "uv": [8, 0, 12, 4]}, "up": {"texture": "#fittings", "uv": [8, 0, 12, 4]}}}
+  ]
+}
