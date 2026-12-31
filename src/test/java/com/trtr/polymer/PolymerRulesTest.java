@@ -61,9 +61,10 @@ class PolymerRulesTest {
      */
     @Test
     void autoclaveWindowIsReachable() {
-        double capAtAmbient = new com.trtr.chem.GasMixture(Mixture.empty(Heat.AMBIENT_K),
-                PolymerRules.AUTOCLAVE_VOLUME_BLOCKS, Heat.AMBIENT_K).room(PolymerRules.AUTOCLAVE_MAX_ATM);
-        Mixture charged = Mixture.of(PolymerRules.JACKET_K, com.trtr.chem.PetroleumSubstances.ETHYLENE, capAtAmbient * 0.8);
+        // 压缩机打到热釜里，room 按当下温度算：装到工作温度容积的九成
+        double capAtWork = new com.trtr.chem.GasMixture(Mixture.empty(PolymerRules.JACKET_K),
+                PolymerRules.AUTOCLAVE_VOLUME_BLOCKS, PolymerRules.JACKET_K).room(PolymerRules.AUTOCLAVE_MAX_ATM);
+        Mixture charged = Mixture.of(PolymerRules.JACKET_K, com.trtr.chem.PetroleumSubstances.ETHYLENE, capAtWork * 0.9);
         double hot = new com.trtr.chem.GasMixture(charged, PolymerRules.AUTOCLAVE_VOLUME_BLOCKS, PolymerRules.JACKET_K).pressureAtm();
         assertTrue(hot >= PolymerRules.LDPE_MIN_ATM, "工作点压力 " + hot);
         assertTrue(hot <= PolymerRules.AUTOCLAVE_MAX_ATM, "壳体受得住 " + hot);

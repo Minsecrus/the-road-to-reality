@@ -5410,5 +5410,11 @@
   "advancement.trtr.oil.vulcanised": "定了性的橡胶",
   "advancement.trtr.oil.vulcanised.desc": "一点硫、一把火，夏天不化、冬天不脆了。",
   "advancement.trtr.oil.polythene": "千斤的釜",
-  "advancement.trtr.oil.polythene.desc": "一千多个大气压把气体压成了蜡一样的粉。"
+  "advancement.trtr.oil.polythene.desc": "一千多个大气压把气体压成了蜡一样的粉。",
+  "showcase.trtr.rig.rubber_works": "橡胶场",
+  "showcase.trtr.rig.rubber_works.hint": "割口的丛林木和橡胶蒲公英出胶乳；沉降池里酸正把胶凝下来，空手刮生胶\n水轮带压延机轧片贴布；夹层锅架在火上，装着胶片和硫，保温出硫化胶；炭黑槽在第二堆火上析炭",
+  "showcase.trtr.rig.plastics_works": "塑料厂",
+  "showcase.trtr.rig.plastics_works.hint": "压缩机把乙烯和痕量氧打进火上的小釜，过一千二百大气压落出聚乙烯粉，潜行空手取\n挤出机在吹膜；田上盖着大棚膜；走道上躺着绝缘电缆；聚乙烯罐装着稀硫酸安然无恙",
+  "showcase.trtr.rig.runaway_pot": "飞温的釜（危险）",
+  "showcase.trtr.rig.runaway_pot.hint": "这口釜的氧配多了：火一到温度，整釜乙烯分解，釜就炸开——别靠着黑曜石墙站"
 }

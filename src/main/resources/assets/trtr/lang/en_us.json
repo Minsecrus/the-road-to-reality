@@ -5410,5 +5410,11 @@
   "advancement.trtr.oil.vulcanised": "Rubber That Keeps Its Shape",
   "advancement.trtr.oil.vulcanised.desc": "A pinch of sulfur and a fire: no longer soft in summer nor brittle in winter.",
   "advancement.trtr.oil.polythene": "The Thousand-Atmosphere Pot",
-  "advancement.trtr.oil.polythene.desc": "Over a thousand atmospheres pressed a gas into a waxy powder."
+  "advancement.trtr.oil.polythene.desc": "Over a thousand atmospheres pressed a gas into a waxy powder.",
+  "showcase.trtr.rig.rubber_works": "The rubber yard",
+  "showcase.trtr.rig.rubber_works.hint": "The tapped trunk and the rubber dandelions give latex; in the settling tank the acid is curdling it — scrape the coagulum by hand\nThe wheel turns the calender for sheet and fabric; the jacketed pan over its fire holds sheet and sulfur and cures them; the soot channel over the second fire cakes black",
+  "showcase.trtr.rig.plastics_works": "The plastics works",
+  "showcase.trtr.rig.plastics_works.hint": "The compressor drives ethylene and its trace of oxygen into the little pot on the fire; past 1200 atm the polythene powder falls out — sneak-use to take it\nThe extruder is blowing film; film roofs the crop plot; an insulated cable lies on the walk; the polythene tank holds dilute acid unharmed",
+  "showcase.trtr.rig.runaway_pot": "The runaway pot (hazard)",
+  "showcase.trtr.rig.runaway_pot.hint": "This pot has too much oxygen aboard: when the fire brings it to heat the whole charge lets go and the pot bursts — keep off the obsidian wall"
 }

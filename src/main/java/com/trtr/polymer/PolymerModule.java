@@ -211,6 +211,11 @@ public final class PolymerModule {
         // 根在捣矿机/磨里碾开，洗出胶乳
         PowerRecipes.registerMilling(stack -> stack.is(RUBBER_ROOT.get()) ? new ItemStack(CRUSHED_RUBBER_ROOT.get()) : null);
 
+        // 蒲公英科的直根作物：吃钾，耐碱土（中亚草原的原产地土壤偏碱）
+        com.trtr.process.CropNeeds.register("trtr:kok_saghyz", com.trtr.process.SoilRules.needs(
+                com.trtr.process.SoilRules.Level.MEDIUM, com.trtr.process.SoilRules.Level.LOW,
+                com.trtr.process.SoilRules.Level.HIGH, 6.0, 8.5));
+
         // 聚四氟乙烯不熔流：树脂在电阻炉里 650 K 烧结成板（1940 年代的实法）
         com.trtr.electric.ElectricFurnaceBlockEntity.registerSoak(new com.trtr.electric.ElectricFurnaceBlockEntity.Soak(
                 charge -> charge.amountOf(PolymerSubstances.PTFE) >= 0.99 * charge.totalMoles()

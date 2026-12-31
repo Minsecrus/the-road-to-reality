@@ -34,8 +34,8 @@ final class PolymerRigs {
             rig.water(5, -1, 2);
             rig.set(3, 0, 2, "kok_saghyz[age=7]");
             rig.set(4, 0, 2, "kok_saghyz[age=5]");
-            // the vat: latex already in, a dash of acid curdling it during the soak
-            rig.vessel(6, 0, 3, "stoneware_vat", Solution.of(800,
+            // the settling tank: latex already in, a dash of acid curdling it during the soak; the curd sinks
+            rig.vessel(6, 0, 3, "settling_tank", Solution.of(800,
                     Mixture.of(Heat.AMBIENT_K, PolymerSubstances.LATEX_RUBBER, 6)
                             .plus(com.trtr.chem.FluidSubstances.SULFURIC_ACID, 1), Heat.AMBIENT_K));
             // wheel and shaft to the calender

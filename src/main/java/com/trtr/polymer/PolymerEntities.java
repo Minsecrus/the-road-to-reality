@@ -366,6 +366,14 @@ public final class PolymerEntities {
                 burst(server);
                 return;
             }
+            // 冷釜装满再烧热会超压：爆破片先开，多出的气放掉（模型正面那只短管就是它）。
+            double over = pressureAtm() - PolymerRules.AUTOCLAVE_MAX_ATM;
+            if (over > 0) {
+                Mixture vented = new GasMixture(charge, PolymerRules.AUTOCLAVE_VOLUME_BLOCKS, temperature)
+                        .take(charge.totalMoles() * over / pressureAtm());
+                for (var entry : vented.asMap().entrySet()) charge = charge.plus(entry.getKey(), -entry.getValue());
+                Atmosphere.release(server, worldPosition, vented);
+            }
             boolean made = false;
             for (Reaction reaction : new Reaction[] {PolymerReactions.ETHYLENE_POLYMERISATION,
                     PolymerReactions.VINYL_POLYMERISATION, PolymerReactions.TFE_POLYMERISATION,

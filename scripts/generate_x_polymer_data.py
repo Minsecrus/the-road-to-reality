@@ -262,6 +262,8 @@ block_loot('plastic_pail', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
         'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:fluid']}]}]}])
 drops_self('plastic_tank')
 drops_self('ptfe_lined_tank')
+for name in ('plastic_pail', 'plastic_tank', 'ptfe_lined_tank'):
+    block_item(name)
 
 # ---------------------------------------------------------------- tags
 tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name in [
