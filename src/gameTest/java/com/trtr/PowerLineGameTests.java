@@ -202,6 +202,7 @@ public class PowerLineGameTests {
         LineSpan safe = guarded.spans().getFirst(), lost = bare.spans().getFirst();
         helper.assertTrue(breaker.command() == null, "The breaker closes");
         helper.onEachTick(() -> {
+            alternator.leaveNetwork(); // or its own shaft, with nothing on it, stops it once a second
             double asked = alternator.demandWatts();
             alternator.settled(new PowerSettlement.Result(100_000, asked, asked, 0, 1));
         });
