@@ -235,7 +235,7 @@ final class ShowcaseHazards {
             }
             well.boreBlocks(3); // through the cap into the gas sand, with nothing but water in the pit
             return () -> {
-                String phase = value(level.getBlockState(head), "well");
+                String phase = value(level.getBlockState(head), "well").toLowerCase(java.util.Locale.ROOT);
                 return say("blowing".equals(phase) || "burning".equals(phase),
                         "drilled into the gas cap on water mud; the well is now " + phase + ", mud in the pit "
                                 + number(well.mudMb()) + " mB");
