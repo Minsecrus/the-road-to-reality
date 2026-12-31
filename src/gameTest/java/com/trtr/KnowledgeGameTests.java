@@ -35,8 +35,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class KnowledgeGameTests {
     private static final BlockPos POS = new BlockPos(3, 2, 3);
-    /** Number of nodes scripts/generate_x_knowledge_data.py writes under data/trtr/advancement/trtr. */
-    private static final int ADVANCEMENT_NODES = 103;
 
     /** A real server player (advancements and attachments work), in survival, standing two blocks from POS. */
     @SuppressWarnings("removal")
@@ -128,8 +126,9 @@ public class KnowledgeGameTests {
         var manager = helper.getLevel().getServer().getAdvancements();
         List<AdvancementHolder> nodes = manager.getAllAdvancements().stream()
                 .filter(holder -> holder.id().getNamespace().equals(TRTR.MODID) && holder.id().getPath().startsWith("trtr/")).toList();
-        helper.assertTrue(nodes.size() == ADVANCEMENT_NODES,
-                "Every generated advancement must load: expected " + ADVANCEMENT_NODES + ", loaded " + nodes.size());
+        int files = helper.getLevel().getServer().getResourceManager().listResources("advancement/trtr",
+                file -> file.getNamespace().equals(TRTR.MODID) && file.getPath().endsWith(".json")).size();
+        helper.assertTrue(files > 0 && nodes.size() == files, "A node with a mistake in it is dropped silently: " + files + " files, " + nodes.size() + " loaded");
         int custom = 0;
         for (AdvancementHolder holder : nodes) {
             String id = holder.id().getPath().substring("trtr/".length());

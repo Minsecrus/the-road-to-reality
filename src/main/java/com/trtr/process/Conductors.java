@@ -77,6 +77,18 @@ public final class Conductors {
         return 1 + added / COPPER_RESISTIVITY;
     }
 
+    /**
+     * 过载发热，按额定电流的热量计、一秒一秒攒：超载时每秒多出（电流 ÷ 额定）² − 1，不超载就散掉。
+     * 攒到这么多就断。电动机起步那一两秒三倍的电流两样都扛得住，短路当场断；熔断器总比导线先到。
+     */
+    public static final double WIRE_HEAT = 6;
+    public static final double FUSE_HEAT = 14;
+
+    public static double heat(double before, double amperes, double rated) {
+        double load = amperes / rated;
+        return Math.max(0, before + load * load - 1);
+    }
+
     /** 一格导线的电阻，欧姆。 */
     public static double wireOhm(double relativeResistance) {
         return com.trtr.network.ElectricSettlement.segmentResistance(1, relativeResistance, WIRE_SECTION);
