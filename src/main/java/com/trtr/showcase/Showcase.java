@@ -611,7 +611,7 @@ public final class Showcase {
             BlockPos chest = stage.at(ru, 0, rv);
             if (!rig.supplies.isEmpty()) stage.chest(chest, rig.supplies);
             stage.label(chest.getX() + 0.5 + Math.min(2, wide / 2), chest.getY() + 1.6, chest.getZ() + 0.5, 0.7F,
-                    spec.fenced() ? 0xC0601010 : 0xC0101418, board);
+                    spec.fenced() ? 0xC0601010 : 0xC0101418, board, 340, "left");
             counts[3]++;
             ru += wide + 3;
             rowDeep = Math.max(rowDeep, deep + 2);

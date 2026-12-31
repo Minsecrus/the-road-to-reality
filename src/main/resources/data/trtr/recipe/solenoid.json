@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WIW",
+    "WIW",
+    " B "
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "I": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "B": {
+      "item": "trtr:porcelain_insulator"
+    }
+  },
+  "result": {
+    "id": "trtr:solenoid",
+    "count": 1
+  }
+}

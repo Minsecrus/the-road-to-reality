@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
  * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
  */
-public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort {
+public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver {
     private Boiler boiler;
     private boolean pressureGauge;
     private boolean waterGauge;
@@ -139,11 +139,30 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         return part.volumeMb() * addWater(part) / part.waterMb();
     }
 
+    // —— 气口：高炉、焦炉、发生炉的煤气从气管来，在炉膛里烧掉，省下煤 ——
+
+    /** 这一秒还能烧进多少煤气，J：不超过炉火上一秒的热量，煤气顶替多少煤就少烧多少煤。 */
+    private double gasRoom;
+
+    /** 只有点着的炉膛才收煤气。能烧的烧成二氧化碳，和不能烧的一起顺着烟道走。 */
+    @Override
+    public Mixture receiveGas(Mixture gas) {
+        if (!boiler.lit() || gasRoom <= 0) return gas;
+        double heat = IronworksFuels.gasJoules(gas);
+        if (heat <= 0) return gas;
+        double fraction = Math.min(1, gasRoom / heat);
+        gasRoom -= heat * fraction;
+        boiler.addFuel(heat * fraction);
+        setChanged();
+        return IronworksFuels.burnGas(gas, fraction);
+    }
+
     @Override
     public void stepSecond() {
         if (level == null) return;
         feed();
         SteamRules.Failure failure = boiler.step();
+        gasRoom = boiler.fireWatts();
         DeviceBlock.setLit(level, worldPosition, boiler.lit());
         setChanged();
         if (failure != SteamRules.Failure.NONE) {

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BPB",
+    "BPB"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "P": {
+      "item": "minecraft:oak_planks"
+    }
+  },
+  "result": {
+    "id": "trtr:skip_track",
+    "count": 4
+  }
+}

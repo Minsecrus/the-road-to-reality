@@ -543,7 +543,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         while (!queue.isEmpty() && receivers.size() < CHANNEL_LIMIT) {
             BlockPos pos = queue.poll();
             BlockEntity entity = level.getBlockEntity(pos);
-            if (entity instanceof ConverterBlockEntity) {
+            if (entity instanceof HotMetalReceiver) {
                 receivers.add(entity);
                 continue;
             }
@@ -596,7 +596,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
             double available = hearthIronMol();
             if (available < 1e-6) break;
             double taken = receiver instanceof SandBedBlockEntity bed ? bed.accept(iron, hearthK, now)
-                    : ((ConverterBlockEntity) receiver).accept(iron);
+                    : ((HotMetalReceiver) receiver).accept(iron);
             if (taken > 0) {
                 iron = taken >= available - 1e-9 ? Mixture.empty(Heat.AMBIENT_K) : iron.scaled(1 - taken / available);
                 poured += taken;
@@ -611,21 +611,33 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
 
     /** 出渣：渣从出渣口流出来，凝成渣块掉在口外。 */
     public Component tapSlag(BlockPos notch) {
-        int pieces = (int) Math.floor(slag.totalMoles() / SLAG_ITEM_MOL + 1e-9);
-        if (pieces <= 0 || frozen) {
+        int pieces = slagPieces();
+        if (pieces <= 0) {
             return Component.translatable("message.trtr.blast_furnace.no_slag");
         }
-        Mixture each = slag.scaled(SLAG_ITEM_MOL / slag.totalMoles()).atTemperature(Heat.AMBIENT_K);
-        slag = slag.scaled(1 - pieces * SLAG_ITEM_MOL / slag.totalMoles());
         BlockState state = level.getBlockState(notch);
         BlockPos out = state.getBlock() instanceof FurnacePartBlock ? notch.relative(state.getValue(FurnacePartBlock.FACING)) : notch;
-        for (int left = pieces; left > 0; left -= 64) {
-            ItemStack stack = Compositions.with(IronworksModule.BLAST_FURNACE_SLAG.get(), each);
-            stack.setCount(Math.min(64, left));
+        for (ItemStack stack = drawSlag(64); !stack.isEmpty(); stack = drawSlag(64)) {
             net.minecraft.world.Containers.dropItemStack(level, out.getX() + 0.5, out.getY() + 0.2, out.getZ() + 0.5, stack);
         }
-        setChanged();
         return Component.translatable("message.trtr.blast_furnace.slag_tapped", pieces);
+    }
+
+    /** 炉缸里的渣够凝成几块；冻住了一块也放不出来。 */
+    public int slagPieces() {
+        return frozen ? 0 : (int) Math.floor(slag.totalMoles() / SLAG_ITEM_MOL + 1e-9);
+    }
+
+    /** 从出渣口放走至多 max 块渣，凝成的渣块作为返回值；没有渣返回空。 */
+    public ItemStack drawSlag(int max) {
+        int pieces = Math.min(max, slagPieces());
+        if (pieces <= 0) return ItemStack.EMPTY;
+        ItemStack stack = Compositions.with(IronworksModule.BLAST_FURNACE_SLAG.get(),
+                slag.scaled(SLAG_ITEM_MOL / slag.totalMoles()).atTemperature(Heat.AMBIENT_K));
+        stack.setCount(pieces);
+        slag = slag.scaled(Math.max(0, 1 - pieces * SLAG_ITEM_MOL / slag.totalMoles()));
+        setChanged();
+        return stack;
     }
 
     // ---- station

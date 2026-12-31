@@ -120,12 +120,17 @@ public class Stage {
 
     /** A label that turns to face whoever looks at it. The position is the bottom centre of the text. */
     public void label(double x, double y, double z, float scale, int background, Component text) {
+        label(x, y, z, scale, background, text, 220, "center");
+    }
+
+    /** width in pixels of the font: a line of Chinese is nine to a sign. */
+    public void label(double x, double y, double z, float scale, int background, Component text, int width, String alignment) {
         CompoundTag nbt = new CompoundTag();
         nbt.putString("id", "minecraft:text_display");
         nbt.putString("text", Component.Serializer.toJson(text, level.registryAccess()));
         nbt.putString("billboard", "vertical");
-        nbt.putInt("line_width", 220);
-        nbt.putString("alignment", "center");
+        nbt.putInt("line_width", width);
+        nbt.putString("alignment", alignment);
         nbt.putInt("background", background);
         nbt.putFloat("view_range", scale >= 1 ? 1.5F : 0.45F);
         nbt.put("transformation", transformation(scale, 0, 0, 0));

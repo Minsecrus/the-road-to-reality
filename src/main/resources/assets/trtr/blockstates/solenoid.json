@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/solenoid"
+    },
+    "facing=east": {
+      "model": "trtr:block/solenoid",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/solenoid",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/solenoid",
+      "y": 270
+    }
+  }
+}

@@ -61,6 +61,11 @@ MESSAGES = {
 }
 
 
+def sentences(text, stop):
+    """A sign with one sentence to a line; the stops that end a line are not needed."""
+    return '\n'.join(part.strip() for part in text.split(stop) if part.strip())
+
+
 def main():
     try:
         from showcase_rigs import RIGS as rigs
@@ -72,7 +77,7 @@ def main():
         translations[f'showcase.trtr.hall.{key}.hint'] = (zh_hint, en_hint)
     for key, (zh, en, zh_hint, en_hint) in rigs.items():
         translations[f'showcase.trtr.rig.{key}'] = (zh, en)
-        translations[f'showcase.trtr.rig.{key}.hint'] = (zh_hint, en_hint)
+        translations[f'showcase.trtr.rig.{key}.hint'] = (sentences(zh_hint, '。'), sentences(en_hint, '. '))
     # Keep the line endings the translation files already have: this script must not rewrite every line of them.
     files = [ROOT / f'assets/trtr/lang/{locale}.json' for locale in ('zh_cn', 'en_us')]
     crlf = [path.exists() and b'\r\n' in path.read_bytes() for path in files]

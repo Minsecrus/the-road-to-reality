@@ -108,6 +108,11 @@ final class ShowcaseChecks {
             }
             return "weir " + id(weir) + " fish=" + value(weir, "fish") + "; ice box: " + box + "today is day " + level.getDayTime() / 24000;
         });
+        check(lines, level, Hall.IRONWORKS, "blast_furnace", o -> "pigs in the chest "
+                + (level.getBlockEntity(o.offset(6, 0, 1)) instanceof Container pigs ? count(pigs) : 0) + ", slag in the chest "
+                + (level.getBlockEntity(o.offset(1, 0, 4)) instanceof Container slag ? count(slag) : 0) + "; gun line " + level.getBlockState(o.offset(3, 1, 1))
+                + " " + level.getBlockState(o.offset(2, 1, 1)) + " " + level.getBlockState(o.offset(3, 1, 0)) + "; slag line " + level.getBlockState(o.offset(1, 1, 3))
+                + " " + level.getBlockState(o.offset(0, 1, 3)));
         check(lines, level, Hall.IRONWORKS, "automation", o -> "kiln lamp lit="
                 + level.getBlockState(o.offset(3, 0, 1)).getValue(BlockStateProperties.LIT));
         check(lines, level, Hall.SETTLER, "settlement", o -> {

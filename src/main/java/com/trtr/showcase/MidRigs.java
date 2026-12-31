@@ -401,8 +401,8 @@ final class MidRigs {
             rig.supply("minecraft:torch", 4);
         });
         add(Hall.IRONWORKS, "blast_furnace", 16, 9, rig -> {
-            // 3x3 inside, seven high, in mortared firebrick; hearth in the middle of the floor. Charged to the top, not lit:
-            // an untapped furnace burns its tuyere out, so the torch is left to the visitor.
+            // 3x3 inside, seven high, in mortared firebrick; hearth in the middle of the floor. It runs by itself:
+            // hoist, slag stopper, clay gun and pig machine on one shaft line, each worked by a solenoid.
             int c = 4;
             for (int dx = -1; dx <= 1; dx++) {
                 for (int dz = -1; dz <= 1; dz++) rig.set(c + dx, 0, c + dz, FIREBRICK);
@@ -445,14 +445,68 @@ final class MidRigs {
             rig.set(c + 5, 1, c, "gearbox");
             // Casting floor under the tap hole.
             rig.set(c, 0, c - 3, "sand_bed");
-            rig.set(c - 1, 0, c - 3, "sand_bed");
-            rig.set(c + 1, 0, c - 3, "acid_converter");
-            // The clay gun over the runner, on the same turbine: empty hand (or the button) opens the hole.
+            rig.water(c + 1, -1, c - 3);
+            rig.set(c + 1, 0, c - 3, "pig_caster[facing=east]");
+            rig.set(c + 2, 0, c - 3, "minecraft:chest");
+            // The clay gun over the runner, on the same turbine.
             rig.set(c, 1, c - 3, "clay_gun[facing=south]");
-            rig.use(c, 1, c - 3, new ItemStack(Items.CLAY_BALL, 8), UP);
+            rig.use(c, 1, c - 3, new ItemStack(Items.CLAY_BALL, 16), UP);
             for (int z = c - 1; z > c - 3; z--) rig.set(c + 5, 1, z, "wooden_shaft[axis=z]");
             rig.set(c + 5, 1, c - 3, "gearbox");
-            for (int x = c + 4; x > c; x--) rig.set(x, 1, c - 3, "wooden_shaft[axis=x]");
+            rig.set(c + 4, 1, c - 3, "gearbox");
+            for (int x = c + 2; x <= c + 3; x++) rig.set(x, 1, c - 3, "wooden_shaft[axis=x]");
+            rig.set(c + 1, 1, c - 3, "gearbox"); // down to the pig machine, up to the line that goes round the furnace
+            rig.set(c + 1, 2, c - 3, "gearbox");
+            for (int x = 2; x <= c; x++) rig.set(x, 2, 1, "wooden_shaft[axis=x]");
+            rig.set(1, 2, 1, "gearbox");
+            for (int z : new int[] {2, 3, 5, 6}) rig.set(1, 2, z, "wooden_shaft[axis=z]");
+            rig.set(1, 2, c, "gearbox");
+            rig.set(1, 2, 7, "gearbox");
+            rig.set(1, 1, 7, "wooden_shaft[axis=y]");
+            rig.set(1, 0, 7, "gearbox");
+            for (int x = 2; x <= 3; x++) rig.set(x, 0, 7, "wooden_shaft[axis=x]");
+            // Slag: the stopper at the notch, a chest under it.
+            rig.set(1, 0, c, "minecraft:chest");
+            rig.set(1, 1, c, "slag_stopper[facing=east]");
+            // Burden: the hoist against the back wall, its track up to the bell; the first skip loaded by hand.
+            rig.set(c, 0, 7, "skip_hoist[facing=north]");
+            for (int y = 1; y <= 8; y++) rig.set(c, y, 7, "skip_track[facing=north]");
+            rig.use(c, 0, 7, chunk(OreType.HEMATITE), UP);
+            rig.use(c, 0, 7, rig.stack("coke", 12), UP);
+            rig.use(c, 0, 7, rig.stack("limestone"), UP);
+            rig.hopper(c, 0, 8, "north");
+            rig.set(c, 1, 8, "minecraft:chest[facing=south,type=left]");
+            rig.set(c - 1, 1, 8, "minecraft:chest[facing=south,type=right]");
+            for (int x = c - 1; x <= c; x++) {
+                if (!(rig.stage.level.getBlockEntity(rig.p(x, 1, 8)) instanceof net.minecraft.world.Container chest)) continue;
+                // Five batches to every three slots, so that the hopper never fills with one thing.
+                for (int slot = 0; slot + 2 < chest.getContainerSize(); slot += 3) {
+                    chest.setItem(slot, chunk(OreType.HEMATITE).copyWithCount(5));
+                    chest.setItem(slot + 1, rig.stack("coke", 60));
+                    chest.setItem(slot + 2, rig.stack("limestone", 5));
+                }
+            }
+            // Current: a dynamo on the shaft line, wires over the heads of the visitors and down to the three solenoids.
+            rig.set(c + 4, 2, c - 3, "dynamo");
+            for (int x = c + 2; x <= c + 3; x++) rig.wire(x, 2, 1, "overhead_wire");
+            for (int x = 0; x <= c + 2; x++) rig.wire(x, 3, 1, "overhead_wire");
+            rig.wire(c, 3, 0, "overhead_wire");
+            rig.wire(c, 2, 0, "overhead_wire");
+            for (int z = 2; z <= 8; z++) rig.wire(0, 3, z, "overhead_wire");
+            rig.wire(0, 2, c, "overhead_wire");
+            for (int x = 1; x <= c + 1; x++) rig.wire(x, 3, 8, "overhead_wire");
+            for (int y = 3; y >= 1; y--) rig.wire(c + 1, y, 7, "overhead_wire");
+            // Orders: the comparator reads the hearth, and three steps of dust let a signal through from three up.
+            for (int[] base : new int[][] {{3, 1}, {2, 1}, {2, 0}, {3, 0}, {c, 0}, {1, 3}, {1, 2}, {0, 2}, {0, 3}, {0, c}}) rig.set(base[0], 0, base[1], "minecraft:stone_bricks");
+            rig.set(c, 1, 0, "solenoid[facing=south]");
+            rig.set(3, 1, 1, "minecraft:comparator[facing=east]");
+            for (int[] dust : new int[][] {{2, 1}, {2, 0}, {3, 0}, {1, 2}, {0, 2}, {0, 3}}) rig.set(dust[0], 1, dust[1], "minecraft:redstone_wire");
+            rig.set(0, 1, c, "solenoid[facing=east]");
+            rig.set(1, 1, 3, "minecraft:comparator[facing=south]");
+            rig.set(c + 1, 0, 7, "solenoid[facing=west]"); // the hoist waits for the stock line by itself: a steady signal will do
+            rig.set(c + 2, 0, 7, "minecraft:redstone_block");
+            rig.use(c, 0, c, new ItemStack(Items.TORCH), UP);
+            rig.check(furnace.isLit(), "the blast furnace did not light");
             rig.supply("minecraft:clay_ball", 16);
             rig.supply(chunk(OreType.HEMATITE).copyWithCount(32));
             rig.supply("coke", 64);

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPI",
+    " F "
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_pipe"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:slag_stopper",
+    "count": 1
+  }
+}

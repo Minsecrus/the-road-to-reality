@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,car=false": {
+      "model": "trtr:block/skip_track"
+    },
+    "facing=east,car=false": {
+      "model": "trtr:block/skip_track",
+      "y": 90
+    },
+    "facing=south,car=false": {
+      "model": "trtr:block/skip_track",
+      "y": 180
+    },
+    "facing=west,car=false": {
+      "model": "trtr:block/skip_track",
+      "y": 270
+    },
+    "facing=north,car=true": {
+      "model": "trtr:block/skip_track_car"
+    },
+    "facing=east,car=true": {
+      "model": "trtr:block/skip_track_car",
+      "y": 90
+    },
+    "facing=south,car=true": {
+      "model": "trtr:block/skip_track_car",
+      "y": 180
+    },
+    "facing=west,car=true": {
+      "model": "trtr:block/skip_track_car",
+      "y": 270
+    }
+  }
+}

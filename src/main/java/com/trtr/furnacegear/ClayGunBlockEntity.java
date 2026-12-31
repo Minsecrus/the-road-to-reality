@@ -22,11 +22,11 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 泥炮：接轴的出铁机器。得到命令（红石上升沿、空手右键、居民照配料单来点）就把出铁口钻开，铁水沿砂沟流；
+ * 泥炮：接轴的出铁机器。得到命令（空手右键、居民照配料单来点、贴着它的电磁开关）就把出铁口钻开，铁水沿砂沟流；
  * 流不动了，把一团黏土打进口里堵上。没有黏土不肯开口——开了就堵不上。
  * 流到一半断了动力，口就敞着：来一点铁流一点，风也从那里漏掉一半，等有了动力才堵。
  */
-public class ClayGunBlockEntity extends MechanicalBlockEntity implements ItemPort.Device {
+public class ClayGunBlockEntity extends MechanicalBlockEntity implements ItemPort.Device, Commanded {
     /** 钻开、打泥时要的功率；平时不耗功。 */
     public static final double WATTS = 1000;
     public static final int CLAY_LIMIT = 16;
@@ -41,7 +41,6 @@ public class ClayGunBlockEntity extends MechanicalBlockEntity implements ItemPor
     /** 这一阶段走过的秒数；流铁时是连着没有铁出来的秒数。 */
     private double seconds;
     private int clay;
-    private boolean powered;
     private int shownLevel;
 
     public ClayGunBlockEntity(BlockPos pos, BlockState state) {
@@ -78,8 +77,8 @@ public class ClayGunBlockEntity extends MechanicalBlockEntity implements ItemPor
 
     // ---- orders
 
-    /** 命令开口。开了返回 null，否则返回为什么不开。 */
-    public Component open() {
+    @Override
+    public Component command() {
         BlockPos hole = hole();
         BlastFurnaceBlockEntity furnace = furnace(hole);
         if (furnace == null) return Component.translatable("message.trtr.clay_gun.no_hole");
@@ -90,14 +89,6 @@ public class ClayGunBlockEntity extends MechanicalBlockEntity implements ItemPor
         if (refusal != null) return refusal;
         enter(Phase.DRILLING);
         return null;
-    }
-
-    void signal(boolean now) {
-        if (now && !powered) open();
-        if (now != powered) {
-            powered = now;
-            setChanged();
-        }
     }
 
     private void enter(Phase next) {
@@ -195,7 +186,7 @@ public class ClayGunBlockEntity extends MechanicalBlockEntity implements ItemPor
     /** 空手右键：开口；不能开就说为什么。 */
     @Override
     public void useEmpty(Player player) {
-        Component refusal = open();
+        Component refusal = command();
         player.displayClientMessage(refusal == null ? status() : refusal, true);
     }
 
@@ -218,7 +209,6 @@ public class ClayGunBlockEntity extends MechanicalBlockEntity implements ItemPor
         tag.putInt("phase", phase.ordinal());
         tag.putDouble("seconds", seconds);
         tag.putInt("clay", clay);
-        tag.putBoolean("powered", powered);
     }
 
     @Override
@@ -227,6 +217,5 @@ public class ClayGunBlockEntity extends MechanicalBlockEntity implements ItemPor
         phase = Phase.values()[Math.floorMod(tag.getInt("phase"), Phase.values().length)];
         seconds = tag.getDouble("seconds");
         clay = tag.getInt("clay");
-        powered = tag.getBoolean("powered");
     }
 }

@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,running=false": {
+      "model": "trtr:block/skip_hoist"
+    },
+    "facing=east,running=false": {
+      "model": "trtr:block/skip_hoist",
+      "y": 90
+    },
+    "facing=south,running=false": {
+      "model": "trtr:block/skip_hoist",
+      "y": 180
+    },
+    "facing=west,running=false": {
+      "model": "trtr:block/skip_hoist",
+      "y": 270
+    },
+    "facing=north,running=true": {
+      "model": "trtr:block/skip_hoist_running"
+    },
+    "facing=east,running=true": {
+      "model": "trtr:block/skip_hoist_running",
+      "y": 90
+    },
+    "facing=south,running=true": {
+      "model": "trtr:block/skip_hoist_running",
+      "y": 180
+    },
+    "facing=west,running=true": {
+      "model": "trtr:block/skip_hoist_running",
+      "y": 270
+    }
+  }
+}

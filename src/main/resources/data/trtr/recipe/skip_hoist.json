@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    " F "
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "C": {
+      "item": "minecraft:chain"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:skip_hoist",
+    "count": 1
+  }
+}

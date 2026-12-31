@@ -1,5 +1,10 @@
 package com.trtr.process;
 
+import com.trtr.chem.IronworksChemistry;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Substance;
+import com.trtr.chem.TRTRSubstances;
+
 /**
  * M4a 的燃料（docs/014 计量：焦炭 3.9 MJ/块，烟煤 3.3 MJ，木炭 3.9 MJ，木柴 2.6 MJ/份）。
  * 焦炭火温高、撑得住高料柱（抽风上限 12 格），冷风极限 1900 K；烟煤烟大火软，1700 K。
@@ -29,6 +34,30 @@ public final class IronworksFuels {
         if (fuel == COAL) return COAL_JOULES;
         if (fuel == FurnaceFuel.CHARCOAL) return CHARCOAL_JOULES;
         return FIREWOOD_JOULES;
+    }
+
+    // 煤气的低热值，J/mol：CO 283 kJ，H2 242 kJ，CH4 802 kJ（标准燃烧焓，水按蒸汽算）。
+    private static final java.util.Map<Substance, Double> GAS = java.util.Map.of(
+            TRTRSubstances.CARBON_MONOXIDE, 283e3, TRTRSubstances.HYDROGEN, 242e3, IronworksChemistry.METHANE, 802e3);
+
+    /** 一份煤气烧尽放的热，J。 */
+    public static double gasJoules(Mixture gas) {
+        double total = 0;
+        for (var entry : GAS.entrySet()) total += gas.amountOf(entry.getKey()) * entry.getValue();
+        return total;
+    }
+
+    /** 煤气里能烧的烧掉 fraction：碳变成二氧化碳，氢变成水汽散去，别的气体原样留下。 */
+    public static Mixture burnGas(Mixture gas, double fraction) {
+        Mixture left = gas;
+        double carbon = 0;
+        for (Substance fuel : GAS.keySet()) {
+            double burnt = gas.amountOf(fuel) * fraction;
+            if (burnt <= 0) continue;
+            left = left.plus(fuel, -burnt);
+            if (fuel != TRTRSubstances.HYDROGEN) carbon += burnt;
+        }
+        return carbon > 0 ? left.plus(TRTRSubstances.CARBON_DIOXIDE, carbon) : left;
     }
 
     public static void bootstrap() {}

@@ -324,6 +324,122 @@ public class IronworksGameTests {
         });
     }
 
+    private static final com.trtr.network.ElectricSettlement.Result LIVE = new com.trtr.network.ElectricSettlement.Result(100, 100, 0, 0, 1);
+
+    /** The solenoid against a machine, a redstone block against the solenoid; its second is given by hand like the shaft's. */
+    private static com.trtr.furnacegear.SolenoidBlockEntity solenoid(GameTestHelper helper, BlockPos pos, BlockPos signal) {
+        helper.setBlock(pos, com.trtr.furnacegear.FurnaceGearModule.SOLENOID.get());
+        helper.setBlock(signal, Blocks.REDSTONE_BLOCK);
+        return helper.getBlockEntity(pos);
+    }
+
+    /**
+     * The furnace without a man at it: the skip hoist repeats the batch loaded by hand, the slag stopper and the clay gun
+     * open and close by solenoid, the pig machine fills a chest, and a boiler burns the top gas instead of its coal.
+     */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void blastFurnaceRunsUnattendedOnSolenoids(GameTestHelper helper) {
+        clearAbove(helper);
+        BlastFurnaceBlockEntity furnace = blastFurnace(helper);
+        FakePlayer player = player(helper);
+        // hoist against the south wall, track up to the level of the bell
+        BlockPos hoistPos = CORE.south(3);
+        com.trtr.furnacegear.SkipHoistBlockEntity hoist = place(helper, hoistPos,
+                facing(com.trtr.furnacegear.FurnaceGearModule.SKIP_HOIST.get(), Direction.NORTH));
+        BlockState track = com.trtr.furnacegear.FurnaceGearModule.SKIP_TRACK.get().defaultBlockState();
+        for (int y = 1; y <= SHAFT + 1; y++) helper.setBlock(hoistPos.above(y), track);
+        hoist.settled(FULL);
+        helper.assertTrue(hoist.command() != null, "Nothing in the skip: it does not guess a batch");
+        helper.assertTrue(!hoist.insertItem(new ItemStack(IronworksModule.COKE.get()), true), "No batch yet, so the hopper has to wait");
+        use(helper, player, GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM), hoistPos);
+        use(helper, player, new ItemStack(IronworksModule.COKE.get(), 12), hoistPos);
+        use(helper, player, new ItemStack(LimeModule.LIMESTONE_ITEM.get()), hoistPos);
+        var pull = solenoid(helper, hoistPos.east(), hoistPos.east(2));
+        pull.settled(LIVE, 0, 0);
+        hoist.settled(FULL);
+        helper.assertTrue(furnace.column().isEmpty() && hoist.demandWatts() == 0, "A dead line pulls nothing");
+        // Six batches: the first from the skip, the rest from the bins, all alike.
+        int sent = 0;
+        for (int second = 0; second < 200; second++) {
+            for (ItemStack one : new ItemStack[] {GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM), new ItemStack(IronworksModule.COKE.get()),
+                    new ItemStack(LimeModule.LIMESTONE_ITEM.get())}) hoist.insertItem(one, false);
+            if (furnace.column().size() < 6) pull.settled(LIVE, 1, 1);
+            hoist.settled(FULL);
+            sent = furnace.column().size();
+        }
+        helper.assertTrue(sent >= 6, "Six skips went up: " + sent);
+        for (BlastFurnaceRules.Burden layer : furnace.column()) {
+            helper.assertTrue(Math.abs(layer.coke().totalMoles() - furnace.column().getFirst().coke().totalMoles()) < 1e-6
+                    && BlastFurnaceRules.ironMol(layer.ore()) > 10, "Every layer is the batch that was loaded by hand");
+        }
+
+        // a boiler on the gas main, lit with a little coal
+        helper.setBlock(BELL.north(), FluidModule.GAS_PIPE.get());
+        helper.setBlock(BELL.north(2), IronworksModule.COPPER_BOILER.get());
+        BoilerBlockEntity boiler = helper.getBlockEntity(BELL.north(2));
+        boiler.boiler().setSafetyValve(true);
+        boiler.boiler().addWater(SteamRules.WATER_CAPACITY_MB, true);
+        boiler.boiler().addFuel(3 * IronworksFuels.COAL_JOULES);
+        boiler.boiler().ignite();
+        use(helper, player, new ItemStack(Items.TORCH), CORE);
+        double coal = 0, burnt = 0;
+        for (int second = 0; second < BlastFurnaceRules.BLOW_IN_SECONDS + 260; second++) {
+            furnace.blast(1, 293);
+            furnace.stepSecond();
+            if (second == BlastFurnaceRules.BLOW_IN_SECONDS + 5) coal = boiler.boiler().fuelJoules();
+            boiler.stepSecond();
+            if (second > BlastFurnaceRules.BLOW_IN_SECONDS + 5) burnt += boiler.boiler().fireWatts();
+        }
+        double used = coal - boiler.boiler().fuelJoules();
+        helper.assertTrue(burnt > 0 && used < 0.1 * burnt, "Top gas keeps the boiler hot, the coal stays: burnt " + burnt + " J, of it coal " + used);
+
+        // slag: into the chest under the stopper
+        BlockPos stopperPos = NOTCH.west();
+        helper.setBlock(stopperPos.below(), Blocks.CHEST);
+        com.trtr.furnacegear.SlagStopperBlockEntity stopper = place(helper, stopperPos,
+                facing(com.trtr.furnacegear.FurnaceGearModule.SLAG_STOPPER.get(), Direction.EAST));
+        int pieces = furnace.slagPieces();
+        helper.assertTrue(pieces >= 3 && stopper.slagLevel() > 0, "Slag to run off: " + pieces);
+        var open = solenoid(helper, stopperPos.above(), stopperPos.above(2));
+        stopper.settled(FULL);
+        open.settled(LIVE, 1, 1);
+        for (int second = 0; second < 30; second++) stopper.settled(FULL);
+        net.minecraft.world.level.block.entity.ChestBlockEntity slagBox = helper.getBlockEntity(stopperPos.below());
+        helper.assertTrue(furnace.slagPieces() == 0 && slagBox.countItem(IronworksModule.BLAST_FURNACE_SLAG.get()) == pieces
+                && stopper.demandWatts() == 0, "All the slag is in the chest and the notch is closed: " + slagBox.countItem(IronworksModule.BLAST_FURNACE_SLAG.get()));
+
+        // iron: gun over one sand bed, the pig machine at the end of it
+        BlockPos bed = TAP.north().below();
+        helper.setBlock(bed, IronworksModule.SAND_BED.get());
+        com.trtr.furnacegear.ClayGunBlockEntity gun = place(helper, TAP.north(),
+                facing(com.trtr.furnacegear.FurnaceGearModule.CLAY_GUN.get(), Direction.SOUTH));
+        use(helper, player, new ItemStack(Items.CLAY_BALL, 4), TAP.north());
+        com.trtr.furnacegear.PigCasterBlockEntity caster = place(helper, bed.east(),
+                facing(com.trtr.furnacegear.FurnaceGearModule.PIG_CASTER.get(), Direction.EAST));
+        helper.setBlock(bed.east(2), Blocks.CHEST);
+        double iron = furnace.hearthIronMol();
+        helper.assertTrue(iron > 50 && gun.ironLevel() > 0, "Iron to tap: " + iron);
+        gun.settled(FULL);
+        caster.settled(FULL);
+        helper.assertTrue(caster.accept(furnace.hearthIron()) == 0, "No water, no casting");
+        helper.setBlock(bed.east().below(), Blocks.WATER);
+        var fire = solenoid(helper, TAP.north().above(), TAP.north().above(2));
+        fire.settled(LIVE, 1, 1);
+        for (int second = 0; second < 60; second++) {
+            gun.settled(FULL);
+            caster.settled(FULL);
+        }
+        net.minecraft.world.level.block.entity.ChestBlockEntity pigs = helper.getBlockEntity(bed.east(2));
+        int cast = pigs.countItem(com.trtr.bloomery.BloomeryModule.PIG_IRON.get());
+        helper.assertTrue(cast == (int) Math.floor((iron - 10) / 10 + 1e-6) && furnace.hearthIronMol() < 1e-6 && gun.demandWatts() == 0,
+                "One pig stays in the bed, the rest are in the chest, the hole is plugged: " + cast + " of " + iron / 10);
+
+        furnace.blowOut();
+        boiler.boiler().extinguish();
+        clearAbove(helper);
+        helper.succeed();
+    }
+
     // ---- puddling, crucible steel, open hearth
 
     @GameTest(template = "empty")
