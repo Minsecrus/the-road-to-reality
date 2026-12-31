@@ -76,7 +76,7 @@ icon: trtr:ore_sluice
 磁铁矿用磁铁吸：
 
 - <Item id="trtr:hand_lodestone" />：一只手拿磁石，另一只手拿碎矿，右键吸出磁铁矿，一次一份，收回八成。磁铁矿转石四块里有一块自带磁性。
-- <Item id="trtr:magnetic_separator" />：通电，或者给它一个红石信号，把磁性矿物吸走九成五。
+- <Item id="trtr:magnetic_separator" />：接上电（500 W），把磁性矿物吸走九成五。
 
 条带状铁矿的磁铁矿要先磨细再磁选。
 

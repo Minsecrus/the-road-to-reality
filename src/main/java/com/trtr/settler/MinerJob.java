@@ -49,7 +49,7 @@ import net.neoforged.neoforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 矿工（docs/021 职业表"矿旗（插在工作面）：沿标记挖掘、支护、运出"；docs/003、007、019）。
+ * 矿工（docs/021 职业表"矿旗（插在工作面）：沿标记挖掘、支护、运出"；docs/007、019）。
  *
  * <p>矿旗插在巷道口，旗面朝的方向就是掘进方向。巷道宽 {@value #WIDTH}、高 {@value #HEIGHT}，从旗前一格起掘
  * {@value #LENGTH} 格；旗上换成"下山""上山"（{@link MineFlagBlock}），就先在旗前凿一口 {@value #SHAFT} 格的井、
