@@ -142,6 +142,35 @@ public class ControlGameTests {
         helper.succeed();
     }
 
+    /** 攻略第一节说的那块板子：两路串成"与"，第三路用常闭触点做"非"。继电器逻辑不要新方块，控制柜就够。 */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void relayContactsMakeAnAndAndANot(GameTestHelper helper) {
+        BlockPos at = new BlockPos(4, 2, 4);
+        helper.setBlock(at, com.trtr.circuit.CircuitModule.CONTROL_CABINET.get());
+        com.trtr.circuit.CabinetBlockEntity cabinet = helper.getBlockEntity(at);
+        cabinet.ensureElectricJoined();
+        cabinet.setCell(new ItemStack(ElectricModule.DRY_CELL.get()));
+        ItemStack board = new ItemStack(com.trtr.circuit.CircuitModule.CHASSIS_BOARD.get());
+        board.set(com.trtr.circuit.CircuitModule.BOARD.get(), com.trtr.circuit.Examples.interlock());
+        cabinet.setBoard(board);
+        cabinet.refresh();
+        BlockPos first = at.relative(com.trtr.circuit.CabinetBlockEntity.side(helper.getBlockState(at), 0));
+        BlockPos second = at.relative(com.trtr.circuit.CabinetBlockEntity.side(helper.getBlockState(at), 1));
+        BlockPos third = at.relative(com.trtr.circuit.CabinetBlockEntity.side(helper.getBlockState(at), 2));
+        helper.runAfterDelay(5, () -> helper.assertTrue(cabinet.signal() == 0, "Nothing in, nothing out: " + cabinet.status().getString()));
+        helper.runAfterDelay(10, () -> helper.setBlock(first, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK));
+        helper.runAfterDelay(30, () -> helper.assertTrue(cabinet.signal() == 0, "One of the two is not enough: " + cabinet.status().getString()));
+        helper.runAfterDelay(35, () -> helper.setBlock(second, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK));
+        helper.runAfterDelay(60, () -> helper.assertTrue(cabinet.signal() > 0, "Both in, and it passes: " + cabinet.status().getString()));
+        helper.runAfterDelay(65, () -> helper.setBlock(third, net.minecraft.world.level.block.Blocks.REDSTONE_BLOCK));
+        helper.runAfterDelay(90, () -> helper.assertTrue(cabinet.signal() == 0, "The third one breaks it on a closed contact: " + cabinet.status().getString()));
+        helper.runAfterDelay(95, () -> helper.setBlock(third, net.minecraft.world.level.block.Blocks.AIR));
+        helper.runAfterDelay(120, () -> {
+            helper.assertTrue(cabinet.signal() > 0, "and letting go lets it pass again: " + cabinet.status().getString());
+            helper.succeed();
+        });
+    }
+
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void aSequencerRunsTheBatchByItself(GameTestHelper helper) {
         ElectricFurnaceBlockEntity furnace = plant(helper, ControlModule.PROGRAMMABLE_CONTROLLER.get());
