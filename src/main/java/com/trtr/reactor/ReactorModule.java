@@ -89,7 +89,7 @@ public final class ReactorModule {
     public static final DeferredBlock<Block> NUCLEAR_GRAPHITE = block("nuclear_graphite", () -> new Block(graphite()));
     public static final DeferredBlock<Block> ROD_CHANNEL = block("rod_channel", () -> new Block(graphite()));
     public static final DeferredBlock<FuelChannelBlock> FUEL_CHANNEL = block("fuel_channel", () -> new FuelChannelBlock(graphite()));
-    public static final DeferredBlock<Block> HEAVY_WATER_TANK = block("heavy_water_tank", () -> new Block(metal().noOcclusion()));
+    public static final DeferredBlock<Block> HEAVY_WATER_TANK = block("heavy_water_tank", () -> com.trtr.block.OpenModel.plain(metal().noOcclusion()));
 
     // —— 机器 ——
     public static final DeferredBlock<RodDriveBlock> ROD_DRIVE = block("rod_drive", () -> new RodDriveBlock(metal().noOcclusion()));
