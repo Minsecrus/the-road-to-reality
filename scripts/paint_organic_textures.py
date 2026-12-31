@@ -40,21 +40,22 @@ def naphthalene() -> Image.Image:
 
 def carbolic_acid() -> Image.Image:
     """A sheaf of long pale needles, faintly pink where the air has got at them, tied through the middle."""
-    tones = pal(w=(250, 246, 240), p=(240, 220, 216), r=(216, 178, 174), s=(196, 188, 180), t=(122, 96, 72))
+    tones = pal(w=(250, 246, 240), p=(240, 220, 216), r=(216, 178, 174), t=(122, 96, 72))
     img = draw(tones,
                '', '',
-               '..w.....p',
-               '..ww...pw...w',
-               '...wp..wp..wp',
-               '...wwp.wwp.ww',
-               '....wwpwwpww',
-               '.....twttwt',
-               '.....wwpwwp',
-               '....wwp.wwpw',
-               '...wwr..wp.ww',
-               '...wr...wr..wr',
-               '..wr....w....r',
-               '..r.....r')
+               '...........ww',
+               '..........wwp',
+               '........wwwpp',
+               '.......wwwpp.w',
+               '......wwwppww',
+               '.....wwtttwp',
+               '....wwpttwwp',
+               '....wppwwwp',
+               '...wppwwwr',
+               '..wppwwwrr',
+               '..ppwwwrr',
+               '..p.wwrr.r',
+               '.....rr')
     return img
 
 
@@ -86,21 +87,20 @@ def alizarin() -> Image.Image:
 
 def salicylic_acid() -> Image.Image:
     """A paper packet of white powder, folded at the ends, the druggist's band round it."""
-    tones = pal(p=(238, 230, 210), q=(214, 204, 180), r=(186, 174, 148), w=(252, 252, 250), b=(176, 88, 78))
+    tones = pal(p=(238, 230, 210), q=(214, 204, 180), r=(186, 174, 148), w=(252, 252, 250), b=(176, 88, 78), c=(146, 66, 58))
     img = draw(tones,
                '', '', '',
-               '...qppppppppq',
-               '..qppppppppppq',
-               '..ppwwwwwwwwpq',
-               '..pwwwwwwwwwpq',
-               '..pwwwwwwwwwpq',
+               '..qpqppppppqpq',
+               '..pqpppppppqpp',
+               '..pppwwwwwppp',
+               '..ppwwwwwwwpp',
                '..bbbbbbbbbbbb',
-               '..pwwwwwwwwwpq',
-               '..ppwwwwwwwwpq',
-               '..qpppppppppqr',
-               '...qqpppppqqr',
-               '....rrqqqrr')
-    dots(img, tones['q'], (5, 6), (9, 7))
+               '..cbcbbbbcbcbb',
+               '..ppwwwwwwwpp',
+               '..pppwwwwwppp',
+               '..pqpppppppqpp',
+               '..qpqppppppqpq',
+               '...rrqqqqqqrr')
     return img
 
 
@@ -170,8 +170,8 @@ def tarmac() -> Image.Image:
     px = img.load()
     for y in range(16):
         for x in range(16):
-            wave = (x * 7 + y * 13 + (x * y) % 5) % 9
-            px[x, y] = (*TAR[0 if wave < 4 else 1 if wave < 7 else 2], 255)
+            patch = (x // 3 * 5 + y // 3 * 3 + (x // 3) * (y // 3)) % 7  # coarse patches, not static
+            px[x, y] = (*TAR[0 if patch < 3 else 1 if patch < 6 else 2], 255)
     for spot in ((1, 2), (4, 1), (7, 3), (11, 1), (14, 4), (2, 6), (6, 7), (10, 6), (13, 9), (3, 10), (8, 11), (12, 13), (1, 13), (5, 14), (15, 11), (9, 15)):
         dots(img, (*TAR[3], 255), spot)
     for glint in ((5, 2), (12, 6), (2, 11), (9, 12), (14, 14)):
