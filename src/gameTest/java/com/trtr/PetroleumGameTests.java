@@ -152,9 +152,9 @@ public class PetroleumGameTests {
         helper.setBlock(new BlockPos(4, 2, 1), Blocks.CAMPFIRE.defaultBlockState());
         PetroleumEntities.CrackingStillBlockEntity still = place(helper, new BlockPos(4, 3, 1),
                 facing(PetroleumModule.CRACKING_STILL.get(), Direction.NORTH));
-        still.fill(Oils.of(Mixture.of(Heat.AMBIENT_K, Oils.HEXADECANE, 4)));
+        still.fill(Oils.of(Mixture.of(Heat.AMBIENT_K, Oils.HEXADECANE, 3))); // 879 mB：装得进 1000 mB 的釜
         for (int i = 0; i < 60; i++) still.stepSecond();
-        helper.assertTrue(still.charge().amountOf(Oils.OCTANE) > 3, "cracking must give petrol, got " + still.charge());
+        helper.assertTrue(still.charge().amountOf(Oils.OCTANE) > 2.5, "cracking must give petrol, got " + still.charge());
         helper.assertTrue(still.charge().amountOf(Oils.HEXADECANE) < 1e-6, "the gas oil must be gone");
         helper.assertTrue(still.charge().amountOf(PetroleumSubstances.ETHYLENE) < 1e-6, "the olefins leave as gas");
 
@@ -163,7 +163,7 @@ public class PetroleumGameTests {
         helper.setBlock(new BlockPos(7, 2, 1), Blocks.CAMPFIRE.defaultBlockState());
         PetroleumEntities.HydrotreaterBlockEntity treater = place(helper, new BlockPos(7, 3, 1),
                 facing(PetroleumModule.HYDROTREATER.get(), Direction.NORTH));
-        Mixture sour = Mixture.of(Heat.AMBIENT_K, Oils.DODECANE, 8).plus(PetroleumSubstances.BENZOTHIOPHENE, 0.4);
+        Mixture sour = Mixture.of(Heat.AMBIENT_K, Oils.DODECANE, 4).plus(PetroleumSubstances.BENZOTHIOPHENE, 0.4); // 957 mB
         helper.assertTrue(!PetroleumRules.lampKerosene(sour), "sour kerosene is no lamp oil");
         treater.fill(Oils.of(sour));
         treater.receiveGas(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.HYDROGEN, 10));
