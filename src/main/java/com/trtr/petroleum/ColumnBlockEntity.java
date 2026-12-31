@@ -112,7 +112,7 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
         Mixture overhead = split.overhead();
         // 塔还冷时什么都凝在底板上；塔热起来，板上比自己板温更轻的馏分重新汽化、爬到该去的那块板
         // ——这就是塔内回流干的事，不另算每一板的气液平衡。
-        double bottom = pot.temperatureK();
+        double bottom = fire; // 与 FractionatingTower 同一稳态剖面
         for (int index = 0; index < trays; index++) {
             ColumnBlockEntity tray = tray(index);
             if (tray == null) continue;
@@ -135,7 +135,7 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
             tray.setChanged();
         }
         if (!overhead.isEmpty()) {
-            Atmosphere.release(server, worldPosition.above(trays + 1), overhead);
+            Atmosphere.release(server, worldPosition.above(trays), overhead); // 塔顶那节是放气的设备
         }
         if (outflowMb() > 1e-6) FluidTransport.push(this);
         setChanged();

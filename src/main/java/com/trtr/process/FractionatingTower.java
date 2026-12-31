@@ -15,9 +15,12 @@ import com.trtr.chem.TRTRSubstances;
  * 一样走这里。塔是一只烧着的釜（再沸器）加若干层塔板：釜底最热，塔顶最冷，中间按高度线性递减——真实塔的
  * 温度剖面由各板上的组成自己定，这里反过来用高度定剖面，玩家加板就把一刀切成几刀，看得见摸得着。
  *
- * <p>一步的分配：釜温烧到哪，沸点不高于釜温的成分就全部汽化上行；蒸气在第一块比它沸点冷的板上冷凝，
+ * <p>一步的分配：釜液烧到哪，沸点不高于釜液温度的成分就汽化上行；蒸气在第一块比它沸点冷的板上冷凝，
  * 从那块板的侧口抽出。比塔顶还轻的（沸点低于顶温）从塔顶跑出去成气，比釜温重的留在釜底。
  * 所以第 i 块板收的是沸点落在 [T(i), T(i-1)) 里的那一段——一座塔一次出几个馏分，这正是它比甑强的地方。
+ *
+ * <p>剖面跟着火温走，不跟着釜液的即时温度：釜还在升温时蒸出来的轻组分也直接落在它稳态该去的那块板上。
+ * 不然冷塔的头几分钟什么都凝在底板，升温途中轻油在每块抽料板上各洒一点，馏分全串了味。
  */
 public final class FractionatingTower {
     /** 塔顶温度：风冷的塔顶，比常温略热。 */
@@ -45,6 +48,7 @@ public final class FractionatingTower {
     /** 蒸出的水算进哪块板：按水的沸点，和别的成分一个规矩。 */
     public static Split step(Solution pot, double fireK, int trays, double maxMol) {
         double next = Heat.step(pot.temperatureK(), fireK);
+        double profile = fireK; // 板温按火温的稳态剖面算，见类注释
         List<Mixture> condensed = new ArrayList<>();
         for (int i = 0; i < trays; i++) condensed.add(Mixture.empty(next));
         Mixture overhead = Mixture.empty(next);
@@ -80,7 +84,7 @@ public final class FractionatingTower {
                 bottoms = bottoms.plusSolute(lightest, -moles);
             }
             // 凝在哪块板看真实沸点：溶解的气体（330 K 才赶得出来）沸点仍远低于塔顶，从塔顶走。
-            int tray = trayFor(lightest.boilK(), next, trays);
+            int tray = trayFor(lightest.boilK(), profile, trays);
             if (tray < 0) {
                 overhead = overhead.plus(lightest, moles);
             } else {

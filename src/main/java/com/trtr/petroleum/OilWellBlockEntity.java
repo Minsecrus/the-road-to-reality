@@ -247,7 +247,7 @@ public final class OilWellBlockEntity extends MechanicalBlockEntity implements L
         extractedMol += oilMol;
         producedBacklog += oilMol;
         if (producedBacklog >= 1) {
-            Atmosphere.release(server, worldPosition.above(), field.gas(producedBacklog, Heat.AMBIENT_K));
+            Atmosphere.release(server, worldPosition, field.gas(producedBacklog, Heat.AMBIENT_K)); // 气路从井口正上方找起
             producedBacklog = 0;
         }
         deplete();
@@ -270,7 +270,7 @@ public final class OilWellBlockEntity extends MechanicalBlockEntity implements L
         } else {
             com.trtr.environment.Pollution.spill(server, worldPosition,
                     com.trtr.chem.Oils.of(field.crude(oilMol, Heat.AMBIENT_K)));
-            Atmosphere.release(server, worldPosition.above(), field.gas(oilMol, Heat.AMBIENT_K));
+            Atmosphere.release(server, worldPosition, field.gas(oilMol, Heat.AMBIENT_K));
             if (nearOpenFlame(server)) {
                 setPhase(WellPhase.BURNING);
             }

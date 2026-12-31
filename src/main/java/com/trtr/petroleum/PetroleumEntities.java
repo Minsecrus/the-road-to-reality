@@ -92,9 +92,10 @@ public final class PetroleumEntities {
             return taken;
         }
 
+        /** 油层：凝住的油（蜡、沥青）溶在轻油里一起走，只有气相不算。 */
         private Mixture oilLayer() {
             return Oils.layer(contents).filter(substance ->
-                    substance.phaseAt(Math.max(contents.temperatureK(), Heat.AMBIENT_K)) == Substance.Phase.LIQUID);
+                    substance.phaseAt(Math.max(contents.temperatureK(), Heat.AMBIENT_K)) != Substance.Phase.GAS);
         }
 
         @Override
@@ -130,7 +131,7 @@ public final class PetroleumEntities {
                 for (var entry : gas.asMap().entrySet()) {
                     contents = contents.plusSolute(entry.getKey(), -entry.getValue());
                 }
-                Atmosphere.release(server, worldPosition.above(), gas);
+                Atmosphere.release(server, worldPosition, gas); // 放气的格子是设备自己，气路从正上方找起
             }
             // 2. 盐水沉底，交给正下方的容器。
             if (level.getBlockEntity(worldPosition.below()) instanceof LiquidPort port && port != this) {
@@ -282,7 +283,7 @@ public final class PetroleumEntities {
             Mixture gas = charge.filter(substance -> substance.phaseAt(Heat.AMBIENT_K) == Substance.Phase.GAS);
             if (!gas.isEmpty()) {
                 for (var entry : gas.asMap().entrySet()) charge = charge.plus(entry.getKey(), -entry.getValue());
-                Atmosphere.release(server, worldPosition.above(), gas);
+                Atmosphere.release(server, worldPosition, gas);
             }
             setChanged();
         }
@@ -451,7 +452,7 @@ public final class PetroleumEntities {
                     double sour = working.amountOf(PetroleumSubstances.HYDROGEN_SULFIDE);
                     if (sour > 0) {
                         working = working.plus(PetroleumSubstances.HYDROGEN_SULFIDE, -sour);
-                        Atmosphere.release(server, worldPosition.above(),
+                        Atmosphere.release(server, worldPosition,
                                 Mixture.of(charge.temperatureK(), PetroleumSubstances.HYDROGEN_SULFIDE, sour));
                     }
                     charge = working;
@@ -663,7 +664,7 @@ public final class PetroleumEntities {
             if (sour && ++ticksLit % 60 == 0) {
                 // 硫超标的煤油：烟熏火燎，放二氧化硫（一分钟结一次账）
                 double mol = PetroleumRules.LAMP_MB_PER_MINUTE / 1000 * 0.75 * 0.035; // 一分钟的油里按硫计
-                Atmosphere.release(server, worldPosition.above(), TRTRSubstances.SULFUR_DIOXIDE, Math.max(0.02, mol));
+                Atmosphere.release(server, worldPosition, TRTRSubstances.SULFUR_DIOXIDE, Math.max(0.02, mol));
                 com.trtr.environment.Pollution.addAirborne(server, worldPosition, 0, 0.02, 0, 0);
             }
             if (fuelMb <= 1e-6) {

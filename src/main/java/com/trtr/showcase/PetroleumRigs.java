@@ -42,7 +42,11 @@ final class PetroleumRigs {
             rig.set(8, 0, 3, "cast_iron_pipe");
             rig.vessel(9, -1, 3, "iron_tank", null);
             rig.set(9, 0, 3, "cast_iron_pipe");
-            // the gas off the top of the separator
+            // the casing-head gas line up through the derrick, and the separator's own gas off its top,
+            // into one holder
+            rig.set(5, 1, 3, "gas_pipe");
+            rig.set(5, 2, 3, "gas_pipe");
+            rig.set(6, 2, 3, "gas_pipe");
             rig.set(7, 1, 3, "gas_pipe");
             rig.set(7, 2, 3, "gas_pipe");
             rig.set(8, 2, 3, "gas_holder");
