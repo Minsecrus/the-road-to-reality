@@ -31,6 +31,10 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BedPart;
 
 /** Ware that wants a hot kiln, coins, water from lead, a shaft hot enough to hurt; and the craft quarter of the settlement. */
 final class CraftRigs {
@@ -127,6 +131,18 @@ final class CraftRigs {
         }
         rig.set(39, 0, 17, SettlerModule.MINE_FLAG.get().defaultBlockState().setValue(FlagBlock.FACING, Direction.SOUTH));
         hire(rig, settlement, Professions.MINER, rig.p(39, 0, 17), 37);
+        // The watch: a clock before a lodge with three bunks, one man for the day and one for the night.
+        rig.shell(31, -1, 1, 37, 3, 5, rig.s("ashlar"), true);
+        rig.set(34, 0, 5, Blocks.AIR);
+        rig.set(34, 1, 5, Blocks.AIR);
+        rig.set(34, 2, 4, "minecraft:torch");
+        for (int x = 32; x <= 36; x += 2) {
+            BlockState bed = Blocks.RED_BED.defaultBlockState().setValue(BedBlock.FACING, Direction.NORTH);
+            rig.stage.set(rig.p(x, 0, 3), bed.setValue(BedBlock.PART, BedPart.FOOT));
+            rig.stage.set(rig.p(x, 0, 2), bed.setValue(BedBlock.PART, BedPart.HEAD));
+        }
+        rig.loose(36, 0, 6, "watchman_clock[facing=south]"); // its lamp goes on and off with the watch
+        for (int x = 34; x <= 35; x++) hire(rig, settlement, Professions.WATCHMAN, rig.p(36, 0, 6), x);
         // The depot at the far end of the road, and the cart that stands by it.
         rig.set(41, 0, 8, "route_flag");
         rig.set(42, 0, 8, "minecraft:barrel");

@@ -40,6 +40,7 @@
 | `trtr:block/infirmary_sign` | 医馆牌的牌面：旧木板，中间画一片草药叶和一只研钵 |
 | `trtr:block/school_sign` | 学堂牌的牌面：旧木板，中间画一块写着三道横线的小木板和一截炭条 |
 | `trtr:block/well_curb` | 井栏：粗凿的灰色石块砌成，石缝里有青苔，顶面磨圆（可平铺） |
+| `trtr:block/watchman_clock` | 值班钟：旧橡木匣子，正面一只黄铜表盘，盘沿插一圈小销子；顶上油灯的灭和亮两样玻璃、黄铜件。分区写在脚本里 |
 
 ## 实体 `assets/trtr/textures/entity/`
 

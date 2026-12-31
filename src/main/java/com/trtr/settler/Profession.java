@@ -68,6 +68,22 @@ public abstract class Profession {
         return false;
     }
 
+    /** 夜里、下雨也照样干活（值班的）。 */
+    public boolean roundTheClock() {
+        return false;
+    }
+
+    /** 一个工位要几个人才算不缺人。 */
+    public int crew() {
+        return 1;
+    }
+
+    /** 除了等级和手艺，还有什么理由不能把人派到这个工位；没有返回 null。 */
+    @Nullable
+    public Component objection(ServerLevel level, Settlement settlement, BlockPos station) {
+        return null;
+    }
+
     /** 下一步做什么；没事可做返回 null。 */
     @Nullable
     public abstract Task plan(SettlerEntity worker, ServerLevel level, BlockPos station);

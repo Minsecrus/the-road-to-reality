@@ -445,6 +445,37 @@ def sign_board(name: str, mark: tuple[str, ...]) -> Image.Image:
     return img
 
 
+CLOCK_FACE = pal(w=(236, 226, 200), W=(214, 202, 174), k=(48, 42, 40), h=(244, 214, 128), l=(214, 170, 78), d=(150, 108, 44), D=(98, 68, 32))
+# 0,0 10x10 the front with its dial, pins round the rim; 0,10 10x2 mouldings; 0,12 3x3 the lamp out, 3,12 3x3 alight; 6,12 4x4 brass
+CLOCK_SHEET = (
+    "FfffffffffE",
+    "fFlhlhlhDEE",
+    "flwwkwwwdEE",
+    "fhwwkwwWlEE",
+    "flwwkwwWdEE",
+    "fhwwkkkWlEE",
+    "flwwwwwWdEE",
+    "fhWwwwWWlEE",
+    "fDldldldDEE",
+    "EEEEEEEEEEE",
+    "mmmmmmmmmm",
+    "MMMMMMMMMM",
+    "gGgyYyhhhl",
+    "GgGYOYhlld",
+    "gGgyYyhlld",
+    "......ldddd",
+)
+
+
+def watchman_clock() -> Image.Image:
+    """A watchman's clock: an old oak case, a brass dial with a ring of pins, an oil lamp on top."""
+    wood = {"F": OLD_OAK["a"], "f": OLD_OAK["b"], "E": OLD_OAK["e"], "m": OLD_OAK["a"], "M": OLD_OAK["d"]}
+    lamp = pal(g=(118, 134, 138), G=(92, 106, 112), y=(255, 206, 104), Y=(255, 236, 170), O=(255, 252, 224))
+    img = planks(OLD_OAK, 6, "watchman_clock", vertical=True, shift=12)
+    stamp(img, {**CLOCK_FACE, **wood, **lamp}, tuple(row[:10] for row in CLOCK_SHEET), 0, 0)
+    return img
+
+
 CURB = pal(_1=(176, 172, 162), _2=(146, 142, 133), _3=(120, 116, 108), _4=(92, 88, 81), j=(62, 58, 52), m=(104, 128, 62), M=(76, 98, 48))
 
 
@@ -1155,6 +1186,7 @@ def build_settler_blocks() -> dict[str, Image.Image]:
         "infirmary_sign": sign_board("infirmary_sign", HERB_AND_MORTAR),
         "school_sign": sign_board("school_sign", WRITING_BOARD),
         "well_curb": well_curb(),
+        "watchman_clock": watchman_clock(),
     }
 
 

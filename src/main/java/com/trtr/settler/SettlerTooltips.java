@@ -8,14 +8,15 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
-/** 仓库旗和柴堆场旗的用法提示。 */
+/** 仓库旗、柴堆场旗和值班钟的用法提示。 */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class SettlerTooltips {
     @SubscribeEvent
     public static void tooltips(ItemTooltipEvent event) {
         ItemStack stack = event.getItemStack();
         String key = stack.is(SettlerModule.STORAGE_FLAG_ITEM.get()) ? "storage_flag"
-                : stack.is(SettlerModule.HEAP_FLAG_ITEM.get()) ? "heap_flag" : null;
+                : stack.is(SettlerModule.HEAP_FLAG_ITEM.get()) ? "heap_flag"
+                : stack.is(SettlerModule.WATCHMAN_CLOCK_ITEM.get()) ? "watchman_clock" : null;
         if (key != null) {
             event.getToolTip().add(Component.translatable("tooltip.trtr." + key).withStyle(ChatFormatting.GRAY));
         }

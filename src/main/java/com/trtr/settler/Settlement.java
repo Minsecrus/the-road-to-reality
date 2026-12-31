@@ -207,6 +207,48 @@ public final class Settlement {
         setDirty();
     }
 
+    // ---- 值班（Watches）
+
+    private final java.util.List<Watch> watches = new java.util.ArrayList<>();
+    /** 聚落停着的时候，在别处醒着的人吃掉的口粮、领走的工钱：下次补算时一起报给主人。 */
+    private int rationsApart;
+    private int wagesApart;
+
+    public java.util.List<Watch> watches() {
+        return java.util.Collections.unmodifiableList(watches);
+    }
+
+    @org.jetbrains.annotations.Nullable
+    public Watch watch(BlockPos post) {
+        for (Watch watch : watches) if (watch.post.equals(post)) return watch;
+        return null;
+    }
+
+    Watch addWatch(BlockPos post) {
+        Watch watch = new Watch(post);
+        watches.add(watch);
+        setDirty();
+        return watch;
+    }
+
+    void removeWatch(Watch watch) {
+        if (watches.remove(watch)) setDirty();
+    }
+
+    int rationsApart() {
+        return rationsApart;
+    }
+
+    int wagesApart() {
+        return wagesApart;
+    }
+
+    void setApart(int rations, int wages) {
+        rationsApart = rations;
+        wagesApart = wages;
+        setDirty();
+    }
+
     /** 设施清点的缓存：同一刻之内、或 {@code maxAge} 刻之内清点过就不重扫。 */
     Facilities.Survey cachedSurvey(long now, long maxAge) {
         return surveyTime != Long.MIN_VALUE && now - surveyTime <= maxAge && now >= surveyTime ? survey : null;
@@ -503,6 +545,11 @@ public final class Settlement {
             other.putBoolean("materialised", neighbour.materialised);
             tag.put("neighbour", other);
         }
+        ListTag clocks = new ListTag();
+        watches.forEach(watch -> clocks.add(watch.save()));
+        tag.put("watches", clocks);
+        tag.putInt("rations_apart", rationsApart);
+        tag.putInt("wages_apart", wagesApart);
         tag.putInt("radius", radius);
         tag.putLong("last_day", lastDay);
         tag.putLong("last_arrival", lastArrivalDay);
@@ -568,6 +615,9 @@ public final class Settlement {
             for (Tag good : other.getList("others", Tag.TAG_STRING)) neighbour.others.add(good.getAsString());
             settlement.neighbour = neighbour;
         }
+        for (Tag watch : tag.getList("watches", Tag.TAG_COMPOUND)) settlement.watches.add(Watch.load((CompoundTag) watch));
+        settlement.rationsApart = tag.getInt("rations_apart");
+        settlement.wagesApart = tag.getInt("wages_apart");
         settlement.radius = tag.contains("radius") ? tag.getInt("radius") : DEFAULT_RADIUS;
         settlement.lastArrivalDay = tag.getLong("last_arrival");
         settlement.lastTraderDay = tag.getLong("last_trader");

@@ -87,6 +87,7 @@ public class MarketStallBlock extends FacingBlock {
                     : Component.translatable("message.trtr.market_summary", settlement.population(),
                             Settlements.beds(server, settlement.center(), settlement.radius()).size(),
                             Trading.number(Store.rationDays(server, settlement)), Trading.number(settlement.credit())), true);
+            if (settlement != null) settlement.watches().forEach(watch -> player.sendSystemMessage(Watches.line(server, watch)));
             if (settlement != null && settlement.population() >= com.trtr.process.SettlerRules.MARKET_POPULATION) wanted(server, settlement, player);
         }
         return InteractionResult.sidedSuccess(level.isClientSide());

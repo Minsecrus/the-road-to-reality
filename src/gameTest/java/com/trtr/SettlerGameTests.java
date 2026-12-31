@@ -209,12 +209,13 @@ public class SettlerGameTests {
         stock(helper, new ItemStack(Items.BREAD, 2), new ItemStack(SettlerModule.COIN.get(), 3));
         settler.carry(new ItemStack(Items.COPPER_INGOT, 3));
         settler.giveSheet(new ItemStack(SettlerModule.CHARGE_SHEET.get()));
-        for (int day = 0; day < 3; day++) Settlements.dailyUpdate(level, settlement);
+        long day = Settlements.day(level);
+        for (int i = 0; i < 3; i++) Settlements.newDay(level, settlement, ++day);
         helper.assertTrue(stored(helper, Items.BREAD) == 0 && settler.hungryDays() == 1, "Two loaves are two days' rations");
         helper.assertTrue(stored(helper, SettlerModule.COIN.get()) == 1, "Three days' wages of one, out of two coins worth one and a half");
-        Settlements.dailyUpdate(level, settlement);
+        Settlements.newDay(level, settlement, ++day);
         helper.assertTrue(settler.isAlive() && settlement.population() == 1, "Two hungry days are borne");
-        Settlements.dailyUpdate(level, settlement);
+        Settlements.newDay(level, settlement, ++day);
         helper.assertTrue(settler.isRemoved() && settlement.population() == 0, "After three he leaves");
         var left = level.getEntitiesOfClass(ItemEntity.class, settler.getBoundingBox().inflate(2));
         helper.assertTrue(left.stream().filter(item -> item.getItem().is(Items.COPPER_INGOT)).mapToInt(item -> item.getItem().getCount()).sum() == 3
