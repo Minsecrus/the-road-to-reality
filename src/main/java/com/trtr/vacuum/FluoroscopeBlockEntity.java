@@ -56,8 +56,8 @@ public class FluoroscopeBlockEntity extends BlockEntity implements ElectricBlock
         } else if (!subject.isEmpty()) {
             XRayRules.View view = XRayRules.through(Compositions.of(subject), beam.kilovolts());
             last = Compositions.of(subject).isEmpty() ? Component.translatable("message.trtr.xray.faint", subject.getHoverName())
-                    : view.passed() < 0.002 ? Component.translatable("message.trtr.xray.black", subject.getHoverName())
-                    : Component.translatable(view.heavy() < 0.02 ? "message.trtr.xray.plain" : view.heavy() < 0.4 ? "message.trtr.xray.specks"
+                    : view.heavy() < 0.5 && view.passed() < 0.002 ? Component.translatable("message.trtr.xray.black", subject.getHoverName())
+                    : Component.translatable(view.heavy() < 0.005 ? "message.trtr.xray.plain" : view.heavy() < 0.5 ? "message.trtr.xray.specks"
                             : "message.trtr.xray.heavy", subject.getHoverName(), Math.round(100 * view.passed()), Math.round(100 * view.heavy()));
         } else {
             last = Component.translatable("message.trtr.xray.blank");

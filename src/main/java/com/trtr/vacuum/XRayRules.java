@@ -36,23 +36,29 @@ public final class XRayRules {
     }
 
     /**
-     * @param passed 透过去的几成
-     * @param heavy  挡掉的里面，重元素（碘、钡以上）占几成
+     * @param passed 石头、轻金属的底子透过去几成
+     * @param heavy  浓黑的地方占影子的几成：含碘、钡以上重元素的矿物颗粒，怎么照都是黑的
      */
     public record View(double passed, double heavy) {}
 
-    /** 一件东西的影子：质量按它的成分，横截面按一块矿石大小 100 cm² 摊开。 */
+    /** 一件东西的影子：轻的部分按质量在一块矿石大小的 100 cm² 上摊开，重矿物是夹在里面的颗粒，按体积占地方。 */
     public static View through(Mixture mixture, double kilovolts) {
-        double kev = effectiveKev(kilovolts), total = 0, heavy = 0;
+        double kev = effectiveKev(kilovolts), stopped = 0, heavy = 0, volume = 0;
         for (Map.Entry<Substance, Double> part : mixture.asMap().entrySet()) {
-            for (Map.Entry<Element, Integer> atom : part.getKey().formula().atoms().entrySet()) {
+            double grams = part.getKey().molarMass() * part.getValue();
+            double space = grams / (Double.isNaN(part.getKey().density()) ? 3 : part.getKey().density());
+            volume += space;
+            Map<Element, Integer> atoms = part.getKey().formula().atoms();
+            if (atoms.keySet().stream().anyMatch(element -> element.atomicMass() > HEAVY)) {
+                heavy += space;
+                continue;
+            }
+            for (Map.Entry<Element, Integer> atom : atoms.entrySet()) {
                 double mass = atom.getKey().atomicMass();
-                double stopped = attenuation(mass, kev) * mass * atom.getValue() * part.getValue() / 100;
-                total += stopped;
-                if (mass > HEAVY) heavy += stopped;
+                stopped += attenuation(mass, kev) * mass * atom.getValue() * part.getValue() / 100;
             }
         }
-        return new View(Math.exp(-total), total <= 0 ? 0 : heavy / total);
+        return new View(Math.exp(-stopped), volume <= 0 ? 0 : heavy / volume);
     }
 
     /**

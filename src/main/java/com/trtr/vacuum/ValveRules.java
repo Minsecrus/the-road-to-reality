@@ -208,8 +208,6 @@ public final class ValveRules {
 
     /** 玻璃和引线的膨胀系数差到这么多（1e-6/K）还封得住：冷下来时玻璃里的应力约 50 MPa，再多就裂。 */
     public static final double MAX_MISMATCH = 1.5;
-    /** 芯柱没退火，自带的应力把余地吃掉一大半。 */
-    public static final double UNANNEALED_MISMATCH = 0.5;
 
     /** 玻璃的膨胀系数，1e-6/K（Pyrex 3.3，铅玻璃 8.9，钠钙 9.0）。 */
     public static double glassExpansion(String type) {
@@ -241,8 +239,9 @@ public final class ValveRules {
         return (core * coreExpansion + copper * COPPER_EXPANSION) / (core + copper);
     }
 
+    /** 没退火的芯柱自己就带着压制时冻住的应力，配得再好也裂。 */
     public static boolean sealHolds(String glass, double leadExpansion, boolean annealed) {
-        return Math.abs(glassExpansion(glass) - leadExpansion) <= (annealed ? MAX_MISMATCH : UNANNEALED_MISMATCH) + 1e-9;
+        return annealed && Math.abs(glassExpansion(glass) - leadExpansion) <= MAX_MISMATCH + 1e-9;
     }
 
     private ValveRules() {}

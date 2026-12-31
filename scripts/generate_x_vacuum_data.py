@@ -75,27 +75,27 @@ for recipe, first in {'pressing_mold': 'iron_plate', 'diamond_die': 'sintered_me
                       'tungsten_lamp_blank': 'fine_wire', 'gas_lamp_blank': 'fine_wire', 'fluorescent_blank': 'coated_cathode', 'open_dewar': 'air_liquefier'}.items():
     unlock(recipe, first)
 
-# ---- prices: what the hands and machines above add. Thorium came to every town as the stuff of gas mantles.
+# ---- prices: what the hands and machines above add; '~~w' is a mol of tungsten. Thorium came to every town as the stuff of gas mantles.
 def route(output, count, inputs, hours, level=8):
-    return {'id': 'vacuum_' + output, 'output': f'trtr:{output}', 'count': count, 'inputs': {ident(key): value for key, value in inputs.items()}, 'hours': hours, 'min_level': level}
+    return {'id': 'vacuum_' + output, 'output': f'trtr:{output}', 'count': count, 'inputs': {key if key[0] == '~' else ident(key): value for key, value in inputs.items()}, 'hours': hours, 'min_level': level}
 
 
 STEM = {'glass_tube': 1, 'seal_wire': 1}
 write('data/trtr/trtr/economy/vacuum.json', {
     'values': {'~~th': {'0': 6.0}, '~~ar': {'0': 0.5}, '~thorium_nitrate': {'0': 5.0}},
     'routes': [
-        route('pressed_metal_bar', 1, {'~tungsten': 5}, 0.1), route('sintered_metal_bar', 1, {'pressed_metal_bar': 1}, 0.3),
-        route('fine_wire', 16, {'sintered_metal_bar': 1}, 0.5), route('seal_wire', 16, {'minecraft:copper_ingot': 1, '~platinum': 0.1}, 0.3),
-        route('coated_cathode', 4, {'~nickel': 0.1, '~barium_carbonate': 0.1}, 0.2), route('nickel_anode', 4, {'~nickel': 1}, 0.2),
-        route('molybdenum_anode', 4, {'~molybdenum': 5}, 0.5), route('tungsten_target', 2, {'sintered_metal_bar': 1, 'minecraft:copper_ingot': 2}, 0.5),
-        route('magnesium_getter', 8, {'~nickel': 0.1, '~magnesium': 0.1}, 0.2), route('barium_getter', 8, {'~nickel': 0.1, '~barium_oxide': 0.1, '~aluminum': 0.1}, 0.2),
-        route('screen_flask', 1, {'glass_flask': 1, '~scheelite': 0.05}, 0.1), route('open_dewar', 1, {'glass_flask': 2, '~silver_nitrate': 0.05}, 0.3),
+        route('pressed_metal_bar', 1, {'~~w': 5}, 0.1), route('sintered_metal_bar', 1, {'pressed_metal_bar': 1}, 0.3),
+        route('fine_wire', 16, {'sintered_metal_bar': 1}, 0.5), route('seal_wire', 16, {'minecraft:copper_ingot': 1, '~~pt': 0.1}, 0.3),
+        route('coated_cathode', 4, {'~~ni': 0.1, '~~ba': 0.1}, 0.2), route('nickel_anode', 4, {'~~ni': 1}, 0.2),
+        route('molybdenum_anode', 4, {'~~mo': 5}, 0.5), route('tungsten_target', 2, {'sintered_metal_bar': 1, 'minecraft:copper_ingot': 2}, 0.5),
+        route('magnesium_getter', 8, {'~~ni': 0.1, '~~mg': 0.1}, 0.2), route('barium_getter', 8, {'~~ni': 0.1, '~~ba': 0.1, '~~al': 0.1}, 0.2),
+        route('screen_flask', 1, {'glass_flask': 1, '~~w': 0.05}, 0.1), route('open_dewar', 1, {'glass_flask': 2, '~~ag': 0.05}, 0.3),
         route('dewar_flask', 1, {'open_dewar': 1}, 0.05), route('liquid_air_flask', 1, {'dewar_flask': 1}, 0.2),
         route('valve_stem', 1, STEM, 0.1), route('valve_blank', 1, {'valve_stem': 1, 'fine_wire': 2, 'nickel_anode': 1, 'magnesium_getter': 1, 'glass_flask': 1}, 0.4),
         route('tungsten_lamp_blank', 1, {'glass_flask': 1, 'fine_wire': 1, 'seal_wire': 2, 'porcelain_insulator': 1}, 0.1),
         route('gas_lamp_blank', 1, {'glass_flask': 1, 'fine_wire': 2, 'seal_wire': 2, 'porcelain_insulator': 1}, 0.1),
-        route('fluorescent_blank', 2, {'glass_tube': 2, 'coated_cathode': 2, 'seal_wire': 2, '~scheelite': 0.1, 'mercury_flask': 1}, 0.2),
-        route('fluoroscope', 1, {'~scheelite': 0.5, 'minecraft:paper': 2, 'minecraft:oak_planks': 2, 'minecraft:glass_pane': 1}, 0.3),
+        route('fluorescent_blank', 2, {'glass_tube': 2, 'coated_cathode': 2, 'seal_wire': 2, '~~w': 0.1, 'mercury_flask': 1}, 0.2),
+        route('fluoroscope', 1, {'~~w': 0.5, 'minecraft:paper': 2, 'minecraft:oak_planks': 2, 'minecraft:glass_pane': 1}, 0.3),
         route('tungsten_lamp', 1, {'tungsten_lamp_blank': 1}, 0.05), route('gas_filled_lamp', 1, {'gas_lamp_blank': 1}, 0.1),
         route('fluorescent_lamp', 1, {'fluorescent_blank': 1}, 0.1), route('vacuum_diode', 1, {'valve_blank': 1}, 0.2), route('triode', 1, {'valve_blank': 1}, 0.25),
         *[route(name, 1, {'valve_blank': 1, extra: 1}, 0.8) for name, extra in
@@ -236,8 +236,8 @@ T.update({
     'message.trtr.xray.blank': ('一片均匀的亮光', 'An even glow'), 'message.trtr.xray.faint': ('%s 只有淡淡的一层影子', '%s leaves only a faint shadow'),
     'message.trtr.xray.black': ('%s 一片漆黑，电压再高些', '%s is black all over: try a higher voltage'),
     'message.trtr.xray.plain': ('%s 透过 %s%%，影子均匀，没有重的东西', '%s lets %s%% through; the shadow is even, nothing heavy in it'),
-    'message.trtr.xray.specks': ('%s 透过 %s%%，影子里有浓黑的点子：重元素挡掉其中的 %s%%', '%s lets %s%% through; dark specks: heavy elements stop %s%% of what is stopped'),
-    'message.trtr.xray.heavy': ('%s 透过 %s%%，大块浓黑：重元素挡掉其中的 %s%%，多半是钨、金、铅、钡', '%s lets %s%% through; large black patches: heavy elements stop %s%% of what is stopped, most likely tungsten, gold, lead or barium'),
+    'message.trtr.xray.specks': ('%s 透过 %s%%，影子里夹着浓黑的颗粒，占 %s%%：钨、金、铅、钡一类的重矿物', '%s lets %s%% through; black grains in the shadow, %s%% of it: a mineral of tungsten, gold, lead, barium or the like'),
+    'message.trtr.xray.heavy': ('%s 几乎整块浓黑，电压再高也透不过：%3$s%% 是钨、金、铅、钡一类的重东西', '%s is black nearly all over at any voltage: %3$s%% of it is tungsten, gold, lead, barium or the like'),
     'message.trtr.xray.bones': ('%s 的骨头好好的', 'The bones of %s are whole'), 'message.trtr.xray.bone_broken': ('%s 的断骨接得正，还要歇 %s 天', 'The broken bone of %s is set; %s days of rest left'),
     'message.trtr.xray.bone_set': ('看清了 %s 断在哪，骨头对正了，再歇 %s 天就好', 'The break in %s is plain to see and set straight: %s more days'),
     'message.trtr.xray.burn': ('照过 X 射线的皮肤红肿溃烂了。离光束远些', 'The skin the X-rays fell on is red and breaking open. Keep out of the beam'),

@@ -103,7 +103,10 @@ def item_name(item: str) -> str:
 ALL_ITEMS = set(DUMP['all_items'])
 TAGS = WIKI['item_tags']
 EMPTY_PAILS = {'trtr:water_pail': ['trtr:wooden_bucket', 'minecraft:water_bucket'], 'trtr:milk_pail': ['trtr:wooden_milk_bucket', 'minecraft:milk_bucket'],
-               'trtr:stainless_steel': ['trtr:alloy_steel_ingot']}
+               'trtr:stainless_steel': ['trtr:alloy_steel_ingot'], 'trtr:soft_glass_seal_wire': ['trtr:seal_wire']}
+# trtr:holds, so much of a substance: what it comes as.
+HOLDS_AS = {'bar': 'trtr:sintered_metal_bar', 'wire': 'trtr:fine_wire'}
+LOOSE_METALS = {'nickel', 'magnesium', 'aluminum'}
 
 
 def options(ingredient) -> list[str]:
@@ -116,6 +119,9 @@ def options(ingredient) -> list[str]:
         found = [ident(ingredient['item'])]
     elif ingredient.get('type') in EMPTY_PAILS:
         found = list(EMPTY_PAILS[ingredient['type']])
+    elif ingredient.get('type') == 'trtr:holds':
+        loose = 'trtr:metal_button' if ingredient['substance'] in LOOSE_METALS else 'trtr:crystals'
+        found = [HOLDS_AS.get(ingredient.get('form'), loose)]
     elif 'items' in ingredient:
         found = [ident(item) for item in ([ingredient['items']] if isinstance(ingredient['items'], str) else ingredient['items'])]
     elif 'base' in ingredient:

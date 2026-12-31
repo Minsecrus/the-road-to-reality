@@ -105,6 +105,8 @@ icon: trtr:dynamo
 2. 碳丝、玻璃（或 <Item id="trtr:lamp_chimney" />）和瓷瓶合成 <Item id="trtr:air_filled_lamp" />。这时候别接电，接上闪一下就碎，只剩一个瓷瓶。
 3. <Item id="trtr:mercury_vacuum_pump" />接在轴上（60 W，曲柄就带得动），把灯放进去，半分钟抽好一只，空手取出 <Item id="trtr:incandescent_lamp" />，再接上电网。泵里的汞不消耗；漏斗能送灯进去、从下面接走。
 
+碳丝灯亮满 25 天就烧断，拿一只新的右键换上，瓷灯座退给你；空手右键看它还剩多少。钨丝灯更省也更耐（见“灯丝、真空、电子管”）。
+
 ## 自动控制和电报
 
 <Recipe id="trtr:current_relay" />

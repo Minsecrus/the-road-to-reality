@@ -290,7 +290,11 @@ public class VacuumGameTests {
         use(helper, player, screenAt, Compositions.with(com.trtr.geology.GeologyModule.ORE_CHUNK.get(), com.trtr.process.geo.OreType.SCHEELITE.composition(com.trtr.process.Ores.Grade.values()[0])));
         apparatus.expose();
         apparatus.settled(AC, 1, 0);
-        helper.assertTrue(key(screen).equals("message.trtr.xray.heavy") || key(screen).equals("message.trtr.xray.specks"), "The tungsten in the ore shows: " + key(screen));
+        helper.assertTrue(key(screen).equals("message.trtr.xray.black"), "Eighty kilovolts do not get through the lump: " + key(screen));
+        use(helper, player, tubeAt, ItemStack.EMPTY, true);
+        use(helper, player, tubeAt, ItemStack.EMPTY, true);
+        apparatus.settled(AC, 1, 0);
+        helper.assertTrue(key(screen).equals("message.trtr.xray.specks"), "At 140 the grains of tungsten show in the rock: " + key(screen));
         SettlerEntity patient = SettlerModule.SETTLER.get().create(helper.getLevel());
         Vec3 stand = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(3, 2, 5)));
         patient.moveTo(stand.x, stand.y, stand.z);
