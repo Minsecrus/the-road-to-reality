@@ -11,7 +11,7 @@
       "item": "trtr:rope"
     },
     "P": {
-      "item": "minecraft:oak_planks"
+      "tag": "minecraft:planks"
     },
     "L": {
       "item": "trtr:incandescent_lamp"

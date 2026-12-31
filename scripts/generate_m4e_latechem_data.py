@@ -82,7 +82,7 @@ facing_states('air_liquefier', {'running=false': 'air_liquefier', 'running=true'
 block_item_model('air_liquefier')
 tag('block', 'mineable/pickaxe', ['trtr:air_liquefier'], 'minecraft')
 drops_self('air_liquefier')
-shaped('air_liquefier', ['PGP', 'PBP'], {'P': 'iron_plate', 'G': 'gas_pipe', 'B': 'bearing'})
+shaped('air_liquefier', ['PXP', 'CGC', 'PBP'], {'P': 'iron_plate', 'X': 'gas_compressor', 'C': 'minecraft:copper_ingot', 'G': 'gas_pipe', 'B': 'bearing'})
 unlock('air_liquefier', 'bearing')
 
 # Platinum buttons, a tenth of a mole in all, drawn through the draw plate into the contact process's platinum net.

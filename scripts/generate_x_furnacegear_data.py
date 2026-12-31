@@ -106,7 +106,7 @@ running_pair('slag_stopper', slag_stopper)
 # ---- skip hoist: a winding drum in an iron frame with the skip standing in front of it; the track goes on top.
 shaped('skip_hoist', ['PCP', ' F '], {'P': 'iron_plate', 'C': 'minecraft:chain', 'F': 'machine_frame'})
 unlock('skip_hoist', 'machine_frame')
-shaped('skip_track', ['BPB', 'BPB'], {'B': 'wrought_iron_bar', 'P': 'minecraft:oak_planks'}, count=4)
+shaped('skip_track', ['BPB', 'BPB'], {'B': 'wrought_iron_bar', 'P': '#minecraft:planks'}, count=4)
 unlock('skip_track', 'wrought_iron_bar')
 
 

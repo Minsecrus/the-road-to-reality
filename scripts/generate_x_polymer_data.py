@@ -49,7 +49,7 @@ shapeless('nylon_green_tyre', ['sbr_tread', 'sbr_tread', 'nylon_cloth', 'nylon_c
 shaped('vulcanising_pan', ['IPI', 'III'], {'I': 'iron_plate', 'P': 'iron_pipe'})
 shaped('autoclave', ['IPI', 'IGI', 'III'], {'I': 'minecraft:iron_block', 'P': 'iron_pipe', 'G': 'gas_pipe'})
 shaped('soot_channel', ['III', 'P P'], {'I': 'iron_plate', 'P': 'iron_pipe'})
-shaped('extruder', ['IGI', 'PII'], {'I': 'iron_plate', 'G': 'gearbox', 'P': 'iron_pipe'})
+shaped('extruder', ['IGI', 'PSI'], {'I': 'iron_plate', 'G': 'gearbox', 'P': 'iron_pipe', 'S': 'lead_screw'})
 shaped('calender', ['RRI', 'RRI', 'GII'], {'R': 'mill_roll', 'I': 'iron_plate', 'G': 'gearbox'})
 for recipe, ingredient in {
         'kok_saghyz_seeds': 'minecraft:dandelion', 'solid_tyre': 'vulcanised_rubber', 'green_tyre': 'reinforced_rubber',

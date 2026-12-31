@@ -459,10 +459,10 @@ shaped('condenser', ['CCC', 'B B', 'CCC'], {'C': 'minecraft:copper_ingot', 'B': 
 shaped('absorption_tower', ['BKB', 'BKB', 'BKB'], {'B': 'minecraft:brick', 'K': 'minecraft:charcoal'})
 shaped('wooden_trough', ['P P', ' P '], {'P': '#minecraft:planks'}, count=4)
 shaped('raw_ceramic_pipe', ['TTT'], {'T': 'tempered_clay'}, count=2)
-shaped('lead_pipe', ['LLL', '   ', 'LLL'], {'L': LEAD}, count=4)
+shaped('lead_pipe', ['LLL', '   ', 'LLL'], {'L': LEAD}, count=6)
 shaped('cast_iron_pipe', ['III', '   ', 'III'], {'I': 'minecraft:iron_ingot'}, count=4)
-shaped('pump', ['ICI', 'PRP', 'ICI'],
-       {'I': 'minecraft:iron_ingot', 'C': 'minecraft:copper_ingot', 'P': 'cast_iron_pipe', 'R': 'minecraft:redstone'})
+shaped('pump', ['ICI', 'PWP', 'ICI'],  # turned by a shaft: a wheel inside, not redstone
+       {'I': 'minecraft:iron_ingot', 'C': 'minecraft:copper_ingot', 'P': 'cast_iron_pipe', 'W': 'wheel_paddle'})
 shaped('valve', ['S', 'I', 'B'], {'S': 'minecraft:stick', 'I': 'minecraft:iron_ingot', 'B': 'minecraft:brick'})
 shapeless('redstone_valve', ['valve', 'minecraft:redstone'])
 shaped('chimney', ['B B', 'B B'], {'B': 'minecraft:brick'}, count=2)

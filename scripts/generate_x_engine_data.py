@@ -35,9 +35,9 @@ RECIPES = {
     'leather_tyre': (['LRL', 'R R', 'LRL'], {'L': 'minecraft:leather', 'R': 'rope'}, 'rope', 2),
     'gas_engine': (['PGT', 'CKF'], {'P': 'iron_pipe', 'G': GEAR, 'T': 'turned_bushing', 'C': 'bored_cylinder', 'K': 'engine_piston', 'F': 'machined_frame'},
                    'engine_piston', 1),
-    'petrol_engine': (['MAS', 'KCK', 'BFB'], {'M': 'magneto', 'A': 'carburettor', 'S': 'spark_plug', 'K': 'engine_piston', 'C': 'bored_cylinder',
+    'petrol_engine': (['MAS', 'KBK', 'CFC'], {'M': 'magneto', 'A': 'carburettor', 'S': 'spark_plug', 'K': 'engine_piston', 'C': 'bored_cylinder',
                                               'B': 'bearing', 'F': 'machined_frame'}, 'carburettor', 1),
-    'diesel_engine': (['KJK', 'CKC', 'BFB'], {'J': 'injection_pump', 'K': 'engine_piston', 'C': 'bored_cylinder', 'B': 'bearing', 'F': 'machined_frame'},
+    'diesel_engine': (['KJK', 'CFC', 'B B'], {'J': 'injection_pump', 'K': 'engine_piston', 'C': 'bored_cylinder', 'B': 'bearing', 'F': 'machined_frame'},
                       'injection_pump', 1),
     # The three vehicles are laid out alike: radiator, engine and gear in front, a body between two beams, the running gear below.
     'lorry': (['REG', 'IPI', 'WSW'], {'R': 'radiator', 'E': 'petrol_engine', 'G': GEAR, 'I': 'i_beam', 'P': PLANKS, 'W': 'wheel_spoke', 'S': SHAFT},

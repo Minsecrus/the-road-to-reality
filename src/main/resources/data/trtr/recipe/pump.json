@@ -3,7 +3,7 @@
   "category": "misc",
   "pattern": [
     "ICI",
-    "PRP",
+    "PWP",
     "ICI"
   ],
   "key": {
@@ -16,8 +16,8 @@
     "P": {
       "item": "trtr:cast_iron_pipe"
     },
-    "R": {
-      "item": "minecraft:redstone"
+    "W": {
+      "item": "trtr:wheel_paddle"
     }
   },
   "result": {

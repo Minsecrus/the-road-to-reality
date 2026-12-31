@@ -2,12 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "PGP",
+    "PXP",
+    "CGC",
     "PBP"
   ],
   "key": {
     "P": {
       "item": "trtr:iron_plate"
+    },
+    "X": {
+      "item": "trtr:gas_compressor"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
     },
     "G": {
       "item": "trtr:gas_pipe"

@@ -10,7 +10,7 @@
       "item": "trtr:wrought_iron_bar"
     },
     "P": {
-      "item": "minecraft:oak_planks"
+      "tag": "minecraft:planks"
     }
   },
   "result": {

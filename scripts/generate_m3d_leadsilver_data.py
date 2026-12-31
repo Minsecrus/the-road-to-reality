@@ -35,7 +35,7 @@ shapeless('pressure_gauge_from_brass', ['brass_fitting', 'brass_fitting', 'glass
 shapeless('water_gauge_from_brass', ['brass_fitting', 'glass_tube'], output='water_gauge')
 shapeless('spyglass_from_brass', ['brass_fitting', 'glass_lens', 'glass_lens'], output='minecraft:spyglass')
 # Soldered joints: two sheets of lead and a stick of solder make four lengths of pipe (six ingots make four without).
-shaped('lead_pipe_soldered', ['LS', 'L '], {'L': 'lead_sheet', 'S': 'solder'}, output='lead_pipe', count=6)
+shaped('lead_pipe_soldered', ['LS', 'L '], {'L': 'lead_sheet', 'S': 'solder'}, output='lead_pipe', count=4)
 for recipe, ingredient in {'brass_fitting': 'brass_ingot', 'valve_from_brass': 'brass_fitting',
                            'pressure_gauge_from_brass': 'brass_fitting', 'water_gauge_from_brass': 'brass_fitting',
                            'spyglass_from_brass': 'brass_fitting', 'lead_pipe_soldered': 'solder'}.items():

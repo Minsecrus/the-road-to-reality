@@ -74,8 +74,8 @@ SHAPED = {
     'magnesium_cell': (['IEI', 'BEB', 'BBB'], {'I': I, 'E': E, 'B': B}, 1),
     'hall_heroult_cell': (['I I', 'IEI', 'III'], {'I': I, 'E': E}, 1),
     'plating_bath': (['C C', 'NPN'], {'C': C, 'N': N, 'P': P}, 1),
-    'resistance_furnace': (['BBB', 'BWB', 'BIB'], {'B': B, 'W': W, 'I': I}, 1),
-    'arc_furnace': (['BEB', 'B B', 'III'], {'B': B, 'E': E, 'I': I}, 1),
+    'resistance_furnace': (['BBB', 'BWB', 'BIB'], {'B': 'refractory_brick', 'W': W, 'I': I}, 1),
+    'arc_furnace': (['BEB', 'B B', 'III'], {'B': 'refractory_brick', 'E': E, 'I': I}, 1),
     'telegraph': ([' I ', 'WCW', 'PPP'], {'I': I, 'W': W, 'C': C, 'P': P}, 1),
     'air_filled_lamp': ([' G ', 'GKG', ' N '], {'G': G, 'K': 'carbon_filament', 'N': N}, 1),
     'mercury_vacuum_pump': (['TGT', 'PMP', 'PSP'], {'T': 'glass_tube', 'G': G, 'M': 'mercury_flask', 'P': P, 'S': 'iron_shaft'}, 1),
@@ -107,7 +107,7 @@ item_model('spent_dry_cell')
 write('assets/trtr/models/item/hand_lamp_on.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'trtr:item/hand_lamp_on'}})
 write('assets/trtr/models/item/hand_lamp.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'trtr:item/hand_lamp'},
       'overrides': [{'predicate': {'custom_model_data': 1}, 'model': 'trtr:item/hand_lamp_on'}]})
-shaped('hand_lamp', [' R ', 'PLP', 'PWP'], {'R': 'rope', 'P': 'minecraft:oak_planks', 'L': 'incandescent_lamp', 'W': 'overhead_wire'})
+shaped('hand_lamp', [' R ', 'PLP', 'PWP'], {'R': 'rope', 'P': '#minecraft:planks', 'L': 'incandescent_lamp', 'W': 'overhead_wire'})
 
 # ---- translations
 t = {

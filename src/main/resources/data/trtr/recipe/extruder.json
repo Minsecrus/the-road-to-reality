@@ -3,7 +3,7 @@
   "category": "misc",
   "pattern": [
     "IGI",
-    "PII"
+    "PSI"
   ],
   "key": {
     "I": {
@@ -14,6 +14,9 @@
     },
     "P": {
       "item": "trtr:iron_pipe"
+    },
+    "S": {
+      "item": "trtr:lead_screw"
     }
   },
   "result": {
