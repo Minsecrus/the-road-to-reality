@@ -315,6 +315,25 @@ BY_HAND = {
     'magnesium_hydroxide': '海水晒剩的苦卤里加{slaked_lime}，从槽底刮出', 'magnesia': '{magnesium_hydroxide}入窑烧',
     'magnesia_brick': '{raw_magnesia_brick}入窑烧到 1700 K', 'wild_root': '蹲下拿{digging_stick}或{bone_shovel}挖草地、泥土',
     'compost': '原版堆肥桶满了，空手掏',
+    # 橡胶与塑料（docs/046）
+    'rubber_coagulum': '胶乳加一点稀硫酸，凝块沉在{settling_tank}底，空手刮出',
+    'crushed_rubber_root': '{rubber_root}放进{millstone}或捣矿机碾开',
+    'rubber_sheet': '{rubber_coagulum}喂进轴带动的{calender}',
+    'rubberised_fabric': '{rubber_sheet}和{cloth}一起过{calender}',
+    'vulcanised_rubber': '{rubber_sheet}配橡胶质量 2%～8% 的硫，在火上的{vulcanising_pan}里保温二十秒',
+    'reinforced_rubber': '硫化时再配两成的{carbon_black}',
+    'ebonite': '硫配到四分之一以上再硫化',
+    'carbon_black': '{soot_channel}接气管、下点火，炭攒够了空手刮',
+    'polyethylene': '压缩机把乙烯和痕量氧打进火上的{autoclave}，过 1200 atm 落粉，潜行空手取',
+    'pvc_resin': '氯乙烯进带水的{autoclave}温热聚合',
+    'ptfe_resin': '四氟乙烯进带水的{autoclave}',
+    'buna_rubber': '丁二烯丢进装着金属钠的{autoclave}，温热聚合',
+    'film': '{extruder}换上吹膜口模，喂{polyethylene}',
+    'rubber_hose': '{extruder}换上胶管口模，喂生胶',
+    'insulated_cable': '{extruder}换上包线口模，{overhead_wire}和树脂一起进',
+    'pvc_pipe': '{extruder}换上管口模，喂{pvc_resin}',
+    'ptfe_sheet': '{ptfe_resin}在{resistance_furnace}里烧到 650 K 保温烧结',
+    'pneumatic_tyre': '{green_tyre}进火上的{moulding_press}定型硫化',
 }
 NOT_FOR_PLAYERS = {'creative_rock_drill'}  # given only by the creative menu
 FLOATS = {'malachite_float', 'cassiterite_float', 'galena_float', 'hematite_float', 'magnetite_float'}
