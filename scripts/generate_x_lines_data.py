@@ -5,7 +5,7 @@ Where the wires are tied to the models is worked out in LineEnd.java: the insula
 """
 from model_kit.fire import Model, facing_states
 from model_kit.states import apply, write_multipart
-from trtr_gen import block_item_model, drops_self, lang, shaped, tag, tinted_item_model, unlock, write
+from trtr_gen import block_item_model, drops_self, lang, layered_item_model, shaped, tag, unlock, write
 
 STEEL, WOOD, ARM = 'galvanised_steel', 'utility_pole', 'crossarm_timber'
 PORCELAIN, PORCELAIN_TOP = 'overhead_wire_insulator', 'overhead_wire_insulator_top'
@@ -246,7 +246,7 @@ facing_states('oil_circuit_breaker', {'open=false': 'oil_circuit_breaker', 'open
 block_item_model('oil_circuit_breaker')
 
 for name in ('conductor_coil', 'steel_cored_coil'):
-    tinted_item_model(name)
+    layered_item_model(name, name, f'{name}_ties')
 for name in ('utility_pole', 'pole_crossarm', 'lattice_mast', 'tower_crossarm', 'line_bushing', 'oil_circuit_breaker'):
     drops_self(name)
 tag('block', 'mineable/axe', ['trtr:utility_pole', 'trtr:pole_crossarm'], 'minecraft')

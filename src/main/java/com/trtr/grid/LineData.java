@@ -39,6 +39,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class LineData extends SavedData {
     private static final String NAME = "trtr_power_lines";
+    public static final Factory<LineData> FACTORY = new Factory<>(LineData::new, LineData::load);
     /** 到期自己失效：线路旁边没人了，几秒后两头也停下。 */
     private static final TicketType<ChunkPos> TICKET = TicketType.create("trtr_power_line", Comparator.comparingLong(ChunkPos::toLong), 100);
     /** 终端周围 3×3 区块照常运转。 */
@@ -48,7 +49,7 @@ public final class LineData extends SavedData {
     private final Map<BlockPos, LineSupport> supports = new LinkedHashMap<>();
 
     public static LineData get(ServerLevel level) {
-        LineData data = level.getDataStorage().computeIfAbsent(new Factory<>(LineData::new, LineData::load), NAME);
+        LineData data = level.getDataStorage().computeIfAbsent(FACTORY, NAME);
         data.level = level;
         return data;
     }
@@ -204,7 +205,7 @@ public final class LineData extends SavedData {
     }
 
     /** 线断了，掉在地上。落地就是短路，先让保护它的断路器、熔断器跳开。 */
-    void fall(LineSpan span, LineSpan.Down cause) {
+    public void fall(LineSpan span, LineSpan.Down cause) {
         if (!span.isUp()) return;
         LineHazards.shortCircuit(level, span.a);
         span.down = cause;
@@ -239,7 +240,7 @@ public final class LineData extends SavedData {
         }
         Set<LineSupport> reached = new HashSet<>();
         ArrayDeque<LineSupport> queue = new ArrayDeque<>();
-        int near = level.getServer().getPlayerList().getSimulationDistance();
+        int near = Math.max(2, level.getServer().getPlayerList().getSimulationDistance());
         for (var chunk : chunks.entrySet()) {
             ChunkPos at = new ChunkPos(chunk.getKey());
             boolean attended = level.getForcedChunks().contains(chunk.getKey().longValue());

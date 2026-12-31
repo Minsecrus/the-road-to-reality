@@ -10,7 +10,6 @@ import com.trtr.TRTRItems;
 import com.trtr.TRTRRecipes;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
-import com.trtr.electric.SwitchBlock;
 import com.trtr.module.Module;
 import com.trtr.process.Conductors;
 import com.trtr.process.PowerLines;
@@ -55,8 +54,8 @@ public final class GridModule {
             () -> new MastBlock(steel().noCollission(), Block.box(2, 0, 2, 14, 16, 14), TOWER_HEAD));
     public static final DeferredBlock<SupportBlock.Bushing> BUSHING = block("line_bushing",
             () -> new SupportBlock.Bushing(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(1.5F).sound(SoundType.DECORATED_POT).noOcclusion()));
-    public static final DeferredBlock<SwitchBlock> OIL_BREAKER = block("oil_circuit_breaker",
-            () -> new SwitchBlock(steel(), OilBreakerBlockEntity.Kind.OIL_BREAKER, Block.box(1, 0, 1, 15, 16, 15), OilBreakerBlockEntity::new));
+    public static final DeferredBlock<OilBreakerBlock> OIL_BREAKER = block("oil_circuit_breaker",
+            () -> new OilBreakerBlock(steel()));
 
     public static final DeferredItem<Item> CONDUCTOR_COIL = TRTRItems.ITEMS.registerItem("conductor_coil", Item::new);
     public static final DeferredItem<Item> STEEL_CORED_COIL = TRTRItems.ITEMS.registerItem("steel_cored_coil", Item::new);

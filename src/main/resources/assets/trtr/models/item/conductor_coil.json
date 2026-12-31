@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/tint/conductor_coil",
-    "layer1": "trtr:item/tint/conductor_coil_outline"
+    "layer0": "trtr:item/conductor_coil",
+    "layer1": "trtr:item/conductor_coil_ties"
   }
 }

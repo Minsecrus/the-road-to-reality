@@ -3,7 +3,7 @@
 
 Run:  python scripts/paint_lines_textures.py
 Writes 16x16 PNGs and the preview scripts/_texture_inspect/atlas_lines.png. The coils are grey bodies tinted by their metal
-(item/tint/) under an untinted outline with the rope ties.
+under an untinted layer with the outline and the rope ties.
 """
 from __future__ import annotations
 
@@ -183,12 +183,12 @@ def main() -> None:
               'oil_circuit_breaker_side': breaker_side(), 'oil_circuit_breaker_front': breaker_front()}
     items = {}
     for name, cored in (('conductor_coil', False), ('steel_cored_coil', True)):
-        items[f'tint/{name}'], items[f'tint/{name}_outline'] = coil(cored)
+        items[name], items[f'{name}_ties'] = coil(cored)
     for name, img in blocks.items():
         save(img, BLOCK / f'{name}.png')
     for name, img in items.items():
         save(img, ITEM / f'{name}.png')
-    sheets = list(blocks.items()) + [(name, Image.alpha_composite(items[f'tint/{name}'], items[f'tint/{name}_outline'])) for name in ('conductor_coil', 'steel_cored_coil')]
+    sheets = list(blocks.items()) + [(name, Image.alpha_composite(items[name], items[f'{name}_ties'])) for name in ('conductor_coil', 'steel_cored_coil')]
     atlas = Image.new('RGBA', (6 * 136, (len(sheets) + 5) // 6 * 136), (120, 140, 160, 255))
     for index, (_, img) in enumerate(sheets):
         atlas.alpha_composite(img.resize((128, 128), Image.NEAREST), (index % 6 * 136, index // 6 * 136))

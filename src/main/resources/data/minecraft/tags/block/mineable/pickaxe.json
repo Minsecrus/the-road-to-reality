@@ -217,6 +217,10 @@
     "trtr:synchroscope",
     "trtr:lined_irrigation_channel",
     "trtr:salt_lick",
+    "trtr:lattice_mast",
+    "trtr:tower_crossarm",
+    "trtr:line_bushing",
+    "trtr:oil_circuit_breaker",
     "trtr:ventilation_furnace",
     "trtr:safety_lamp",
     "trtr:carbide_lamp",
@@ -230,10 +234,6 @@
     "trtr:cableway_tower",
     "trtr:ashlar",
     "trtr:stone_slab_road",
-    "trtr:well",
-    "trtr:lattice_mast",
-    "trtr:tower_crossarm",
-    "trtr:line_bushing",
-    "trtr:oil_circuit_breaker"
+    "trtr:well"
   ]
 }

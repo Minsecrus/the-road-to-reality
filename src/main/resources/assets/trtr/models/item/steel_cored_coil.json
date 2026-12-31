@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:item/generated",
   "textures": {
-    "layer0": "trtr:item/tint/steel_cored_coil",
-    "layer1": "trtr:item/tint/steel_cored_coil_outline"
+    "layer0": "trtr:item/steel_cored_coil",
+    "layer1": "trtr:item/steel_cored_coil_ties"
   }
 }

@@ -13,6 +13,7 @@ import com.trtr.compat.api.Climate;
 import com.trtr.electric.ElectricLink;
 import com.trtr.electric.ElectricNetwork;
 import com.trtr.integration.MachineHazards;
+import com.trtr.integration.ProgressLinks;
 import com.trtr.network.ElectricNode;
 import com.trtr.network.NetworkGraph;
 import com.trtr.process.Conductors;
@@ -57,6 +58,8 @@ public final class LineHazards {
     /** 离两头这么远以内不查障碍：线总要接到房子和机器上去。 */
     private static final double CLEAR_OF_ENDS = 2;
     private static final double CLEARANCE = 0.65;
+    /** 这么多米的线路算得上“远”。 */
+    private static final double FAR = 100;
 
     @SubscribeEvent
     public static void onLevelLoad(LevelEvent.Load event) {
@@ -80,8 +83,28 @@ public final class LineHazards {
         if (time % 20 != 0) return;
         for (LineSpan span : live) weather(data, span, hazards);
         insulation(data);
+        if (time % 100 == 0) farLight(level, data);
         if (time % 100 == 0 && hazards) {
             for (LineSpan span : live) if (span.a.volts() > PowerLines.HIGH_VOLTS) touching(level, span);
+        }
+    }
+
+    /** 有人在旁边、正在用电的终端，隔着百米以上的线连着另一个终端：点亮进度树的节点。 */
+    private static void farLight(ServerLevel level, LineData data) {
+        for (LineSupport support : data.supports()) {
+            if (!support.terminal || support.amperes() <= 0 || !level.isLoaded(support.pos)) continue;
+            Map<LineSupport, Double> metres = new HashMap<>(Map.of(support, 0.0));
+            ArrayDeque<LineSupport> queue = new ArrayDeque<>(List.of(support));
+            while (!queue.isEmpty()) {
+                LineSupport at = queue.poll();
+                if (at.terminal && metres.get(at) >= FAR) {
+                    ProgressLinks.near(level, support.pos, "electric/long_line");
+                    break;
+                }
+                for (LineSpan span : at.spans()) {
+                    if (span.isUp() && metres.putIfAbsent(span.other(at), metres.get(at) + span.length) == null) queue.add(span.other(at));
+                }
+            }
         }
     }
 

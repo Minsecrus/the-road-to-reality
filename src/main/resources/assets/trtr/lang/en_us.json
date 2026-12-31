@@ -3898,5 +3898,11 @@
   "message.trtr.breaker.oil_left": "oil good for %s more breaks",
   "message.trtr.breaker.charred": "The oil is full of carbon and will not quench an arc: change it",
   "message.trtr.breaker.held_open": "A redstone signal holds the trip; it cannot close",
-  "message.trtr.breaker.open_first": "Open it before touching the oil"
+  "message.trtr.breaker.open_first": "Open it before touching the oil",
+  "advancement.trtr.electric.long_line": "Lamps from a Mountain Stream",
+  "advancement.trtr.electric.long_line.desc": "From now on power can be made where it is found, and only the current need travel.",
+  "showcase.trtr.rig.power_line": "Overhead power line",
+  "showcase.trtr.rig.power_line.hint": "A turbine drives an alternator on the left; 110 V goes up to 2200 V, through the oil breaker, bushing, pole and tower, and comes down again for the lamps\nOpen the breaker and the far end goes dark; keep off the live wires",
+  "showcase.trtr.rig.fallen_line": "Fallen line",
+  "showcase.trtr.rig.fallen_line.hint": "A span brought down by ice trails on the ground\nUse a coil from the chest on a pole to splice it and haul it up"
 }
