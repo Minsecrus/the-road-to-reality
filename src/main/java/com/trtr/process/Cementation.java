@@ -44,7 +44,7 @@ public final class Cementation {
         hot = LeadSilverReactions.ZINC_REDUCTION.solve(hot).output();
         double vapour = hot.amountOf(ZINC);
         double copperAtoms = hot.amountOf(TRTRSubstances.COPPER) + hot.amountOf(BETA_BRASS);
-        double room = MAX_ZINC_PERCENT / (100 - MAX_ZINC_PERCENT) * copperAtoms - hot.amountOf(BETA_BRASS);
+        double room = MAX_ZINC_PERCENT / (100 - MAX_ZINC_PERCENT) * copperAtoms * Element.CU.atomicMass() / Element.ZN.atomicMass() - hot.amountOf(BETA_BRASS);
         double absorbed = Math.max(0, Math.min(Math.min(vapour, room), hot.amountOf(TRTRSubstances.COPPER)));
         Mixture cooled = hot.plus(ZINC, -vapour).plus(TRTRSubstances.COPPER, -absorbed).plus(BETA_BRASS, absorbed)
                 .filter(substance -> substance != TRTRSubstances.CARBON_MONOXIDE
@@ -55,7 +55,7 @@ public final class Cementation {
     }
 
     public static double zincPercent(Mixture metal) {
-        return MaterialProperties.atomPercent(metal.filter(Cementation::isMetal), Element.ZN);
+        return MaterialProperties.weightPercent(metal.filter(Cementation::isMetal), Element.ZN);
     }
 
     private Cementation() {}

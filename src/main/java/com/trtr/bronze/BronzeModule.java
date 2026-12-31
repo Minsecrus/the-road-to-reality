@@ -78,7 +78,7 @@ public final class BronzeModule {
     public static final double BELL_MAX_TIN = 25;
 
     public static boolean isBellMetal(Mixture metal) {
-        double tin = MaterialProperties.atomPercent(metal, Element.SN);
+        double tin = MaterialProperties.weightPercent(metal, Element.SN);
         return CopperAlloy.isBronze(metal) && tin >= BELL_MIN_TIN && tin <= BELL_MAX_TIN;
     }
 
@@ -147,7 +147,7 @@ public final class BronzeModule {
                     : Compositions.with(DULL_BELL.get(), poured);
         }
         if (shape == TRTRItems.CastShape.INGOT) {
-            if (MaterialProperties.atomPercent(poured, Element.SN) >= BronzeSmelting.TIN_INGOT_GRADE_PERCENT - 1e-9) {
+            if (MaterialProperties.weightPercent(poured, Element.SN) >= BronzeSmelting.TIN_INGOT_GRADE_PERCENT - 1e-9) {
                 return new ItemStack(TIN_INGOT.get());
             }
             return CopperAlloy.isBronze(poured) ? Compositions.with(BRONZE_INGOT.get(), poured) : null;

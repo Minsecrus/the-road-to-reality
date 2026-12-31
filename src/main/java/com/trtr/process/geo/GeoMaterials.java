@@ -33,7 +33,7 @@ public final class GeoMaterials {
 
     /** 烟煤（016 非计量物料表）：C 8、挥发分折 H₂ 3、S 0.2（以黄铁矿 0.1 计）、灰分 SiO₂ 0.5。 */
     public static Mixture bituminous() {
-        return mix("carbon", 8, "hydrogen", 3, "pyrite", 0.1, "silica", 0.5);
+        return mix("carbon", 8, "hydrogen", 3, "pyrite", 0.04, "silica", 0.5); // sulfur a little under 2% by weight, a common steam coal
     }
 
     /** 无烟煤：几乎没有挥发分。 */

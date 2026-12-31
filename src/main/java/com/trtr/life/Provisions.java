@@ -61,7 +61,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 public final class Provisions {
     /** 蘸一次带走的锡，mol（一锭 10 mol，蘸 20 件）。 */
     public static final double TIN_PER_DIP = 0.5;
-    /** 锡液里锡的最低原子百分数：掺了铅的锡不能上食器。 */
+    /** 锡液里锡的最低重量百分数：掺了铅的锡不能上食器。 */
     public static final double MIN_TIN_PERCENT = 95;
 
     public static final DeferredItem<Item> TINPLATE = TRTRItems.ITEMS.registerItem("tinplate", Item::new);
@@ -210,7 +210,7 @@ public final class Provisions {
         String refusal = !level.getBlockState(pos).getValue(CrucibleFurnaceBlock.OPEN) ? "lid_closed"
                 : furnace.cracked() ? "crucible_cracked"
                 : !crucible.molten(furnace.temperature()) ? "not_molten"
-                : MaterialProperties.atomPercent(crucible.metal(), Element.SN) < MIN_TIN_PERCENT ? "needs_pure_tin"
+                : MaterialProperties.weightPercent(crucible.metal(), Element.SN) < MIN_TIN_PERCENT ? "needs_pure_tin"
                 : !crucible.canPour(furnace.temperature(), TIN_PER_DIP) ? "not_enough_metal" : null;
         if (refusal != null) {
             player.displayClientMessage(Component.translatable("message.trtr." + refusal), true);

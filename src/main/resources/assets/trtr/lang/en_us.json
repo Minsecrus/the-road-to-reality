@@ -3616,7 +3616,7 @@
   "reaction.trtr.smithsonite_decomposition": "Calamine loses carbon dioxide and turns to zinc oxide",
   "reaction.trtr.soda_glass": "Soda, lime and sand melt to glass",
   "reaction.trtr.sphalerite_roasting": "Zinc blende roasts to the oxide",
-  "reaction.trtr.sulfide_waste_weathering": "Sulfides in the waste heap bleed acid",
+  "reaction.trtr.sulfide_waste_weathering": "Damp alkali waste gives off hydrogen sulfide",
   "reaction.trtr.thermite_chromite": "Aluminium fires and chromite gives ferrochrome",
   "reaction.trtr.thermite_chromium": "Aluminium fires and chromium runs out free of carbon",
   "reaction.trtr.thermite_iron": "Aluminium fires and white-hot iron runs out",
@@ -3670,5 +3670,8 @@
   "message.trtr.on_hot_iron": "The iron underfoot has not set yet",
   "message.trtr.on_running_machine": "The machine is running: get off it",
   "gamerule.trtrMachineHazards": "Hot furnaces, molten iron and heavy machines hurt",
-  "gamerule.trtrMachineHazards.description": "Standing in a hot furnace shaft, on fresh iron or on a running crusher, stamp mill, trip hammer, saw or rolling mill hurts a little; sails left set in a thunderstorm tear."
+  "gamerule.trtrMachineHazards.description": "Standing in a hot furnace shaft, on fresh iron or on a running crusher, stamp mill, trip hammer, saw or rolling mill hurts a little; sails left set in a thunderstorm tear.",
+  "substance.trtr.manganic_oxide": "Manganic oxide",
+  "message.trtr.boiler.not_feed_water": "A boiler takes clean water, or water with soda, or with muriatic acid to clear the scale",
+  "reaction.trtr.manganic_decomposition": "Hotter still, manganic oxide gives off more oxygen and leaves manganous oxide"
 }

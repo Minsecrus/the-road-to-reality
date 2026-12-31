@@ -187,7 +187,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
             }
         }
         if (main == null || main == com.trtr.chem.TRTRSubstances.COPPER
-                || MaterialProperties.atomPercent(metal, com.trtr.chem.Element.CU) >= 50) {
+                || MaterialProperties.weightPercent(metal, com.trtr.chem.Element.CU) >= 50) {
             return Component.translatable("message.trtr.crucible_molten", amount,
                     Component.translatable("tooltip.trtr.copper." + com.trtr.chem.CopperAlloy.appearance(metal)));
         }

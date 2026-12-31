@@ -84,7 +84,7 @@ public final class ElectricReactions {
     public static ReactionRegistry arcFurnace() {
         ReactionRegistry registry = new ReactionRegistry();
         for (Reaction reaction : List.of(IronChemistry.GOETHITE_DEHYDRATION, IronChemistry.SIDERITE_DECOMPOSITION,
-                LimeChemistry.PYROLUSITE_DECOMPOSITION, com.trtr.process.geo.GeoReactions.GARNIERITE_ROASTING,
+                LimeChemistry.PYROLUSITE_DECOMPOSITION, LimeChemistry.MANGANIC_DECOMPOSITION, com.trtr.process.geo.GeoReactions.GARNIERITE_ROASTING,
                 com.trtr.process.geo.GeoReactions.NICKEL_REDUCTION, TRTRReactions.HEMATITE_CARBOTHERMAL, MAGNETITE_CARBON_REDUCTION,
                 IronChemistry.DIRECT_REDUCTION, IronworksChemistry.MANGANOUS_REDUCTION, CHROMITE_REDUCTION, PHOSPHORUS_FURNACE)) {
             registry.register(reaction);

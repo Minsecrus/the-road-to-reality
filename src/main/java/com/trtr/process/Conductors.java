@@ -10,7 +10,7 @@ import com.trtr.chem.Substance;
  * 导体的相对电阻（docs/017 电阻率，纯铜 = 1）与载流能力（docs/018 电：过载保护）。
  *
  * <pre>
- * 铜：ρ = 1 + 6 × Fe% + 5 × As% + 3 × P% + 0.3 × Sn% + 0.1 × Ag%      （质量百分数）
+ * 铜：每种杂质按重量百分数各加各的，见 RESISTIVITY_PER_PERCENT
  * 铝 1.6，铁 6，黄铜 4
  * </pre>
  */

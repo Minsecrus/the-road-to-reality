@@ -300,7 +300,7 @@ public final class Describing {
         return !NON_METALS.contains(elementSymbol);
     }
 
-    /** 样品条比较：样品相对标准条的差别，返回语言键后缀。两个量都是原子百分数之差（样品 − 标准）。 */
+    /** 样品条比较：样品相对标准条的差别，返回语言键后缀。两个量都是重量百分数之差（样品 − 标准）。 */
     public static String compareToStandard(double copperDelta, double tinDelta, double ironDelta) {
         if (ironDelta > 0.5) {
             return "greyer";

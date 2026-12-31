@@ -69,7 +69,7 @@ public final class ForgeEvents {
         }
         // 只有磷那一项算冷脆（docs/017）：不含磷的钢回火得再脆，也不会因为天冷断掉。
         double chance = IronProperties.coldBreakChance(IronProperties.coldShortFactor(
-                IronProperties.metalAtomPercent(Compositions.of(tool), com.trtr.chem.Element.P)));
+                IronProperties.metalWeightPercent(Compositions.of(tool), com.trtr.chem.Element.P)));
         if (chance > 0 && level.getRandom().nextDouble() < chance) {
             tool.hurtAndBreak(tool.getMaxDamage(), player, EquipmentSlot.MAINHAND);
             player.displayClientMessage(Component.translatable("message.trtr.forge.cold_short"), true);

@@ -339,6 +339,7 @@ T.update({
     'message.trtr.blast_furnace.nothing_to_tap': ('炉缸里的铁水还不够一锭', 'Less than one ingot of iron in the hearth'),
     'message.trtr.blast_furnace.no_channel': ('出铁口外面没有铸床', 'No casting bed outside the tap hole'),
     'message.trtr.blast_furnace.tapped': ('出铁 %s 锭，炉缸里还剩 %s 锭', 'Tapped %s ingots, %s left in the hearth'),
+    'message.trtr.boiler.not_feed_water': ('锅炉只喝清水，或者加了纯碱、盐酸洗垢的水', 'A boiler takes clean water, or water with soda, or with muriatic acid to clear the scale'),
     'message.trtr.blast_furnace.charcoal_crushed': ('木炭太脆，九格以上的炉子会把它压成粉；换焦炭', 'Charcoal is too weak for a shaft over nine blocks: it would be crushed. Use coke'),
     'message.trtr.blast_furnace.anthracite_cold': ('无烟煤要热风才烧得起来，先把热风烧到 550 K', 'Anthracite needs a hot blast: bring the blast to 550 K first'),
     'message.trtr.blast_furnace.no_slag': ('没有渣可放', 'No slag to run off'),

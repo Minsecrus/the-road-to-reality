@@ -1,11 +1,11 @@
 package com.trtr.chem;
 
-import static com.trtr.chem.IronProperties.metalAtomPercent;
+import static com.trtr.chem.IronProperties.metalWeightPercent;
 
 /**
  * 合金钢（docs/017 铁基合金元素表、工具数值表的"合金钢"行；docs/014 合金钢）。纯函数。
  * {@link IronProperties} 只有碳、锰抵硫和热处理；这里加上 Cr、Ni、W、V、Si 和高锰的各项。
- * 元素含量是金属部分的原子百分数（017 的约定）。含钼 0.2% 起、又含铬 1% 的是铬钼钢，抗氢脆。
+ * 元素含量是金属部分的重量百分数（017 的约定）。含钼 0.2% 起、又含铬 1% 的是铬钼钢，抗氢脆。
  */
 public final class AlloySteel {
     public static final double MN_HARDNESS = 0.2;
@@ -37,38 +37,38 @@ public final class AlloySteel {
     public static final double REFERENCE_HARDNESS = 7.5;
 
     public static double chromium(Mixture steel) {
-        return metalAtomPercent(steel, Element.CR);
+        return metalWeightPercent(steel, Element.CR);
     }
 
     public static double nickel(Mixture steel) {
-        return metalAtomPercent(steel, Element.NI);
+        return metalWeightPercent(steel, Element.NI);
     }
 
     public static double tungsten(Mixture steel) {
-        return metalAtomPercent(steel, Element.W);
+        return metalWeightPercent(steel, Element.W);
     }
 
     public static double molybdenum(Mixture steel) {
-        return metalAtomPercent(steel, Element.MO);
+        return metalWeightPercent(steel, Element.MO);
     }
 
     public static double vanadium(Mixture steel) {
-        return metalAtomPercent(steel, Element.V);
+        return metalWeightPercent(steel, Element.V);
     }
 
     public static double manganese(Mixture steel) {
-        return metalAtomPercent(steel, Element.MN);
+        return metalWeightPercent(steel, Element.MN);
     }
 
     public static double silicon(Mixture steel) {
-        return metalAtomPercent(steel, Element.SI);
+        return metalWeightPercent(steel, Element.SI);
     }
 
     private static double upTo(double percent, double full) {
         return Math.max(0, Math.min(1, percent / full));
     }
 
-    /** 合金元素合计的原子百分数。 */
+    /** 合金元素合计的重量百分数。 */
     public static double alloyPercent(Mixture steel) {
         return chromium(steel) + nickel(steel) + tungsten(steel) + molybdenum(steel) + vanadium(steel) + manganese(steel) + silicon(steel);
     }
@@ -117,7 +117,7 @@ public final class AlloySteel {
     /** 韧性：{@link IronProperties#toughness} 加镍的一项，仍限制在 0.15～1.2。 */
     public static double toughness(Mixture steel, IronProperties.Treatment treatment, boolean cold, boolean hot) {
         double base = IronProperties.toughness(treatment, IronProperties.slagPercent(steel),
-                metalAtomPercent(steel, Element.P), metalAtomPercent(steel, Element.S), manganese(steel),
+                metalWeightPercent(steel, Element.P), metalWeightPercent(steel, Element.S), manganese(steel),
                 IronProperties.carbonPercent(steel), cold, hot);
         return Math.max(IronProperties.MIN_TOUGHNESS, Math.min(IronProperties.MAX_TOUGHNESS, base + toughnessBonus(steel)));
     }
@@ -165,7 +165,7 @@ public final class AlloySteel {
     /** 液相线（017 熔点与液相线）：1811 K，C 每 1% −90 K，至 4.3% 共晶 1420 K；P 每 1% −30 K。 */
     public static double liquidusK(Mixture steel) {
         return Math.max(1420, 1811 - 90 * Math.min(4.3, IronProperties.carbonPercent(steel)))
-                - 30 * metalAtomPercent(steel, Element.P);
+                - 30 * metalWeightPercent(steel, Element.P);
     }
 
     private AlloySteel() {}

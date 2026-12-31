@@ -71,7 +71,7 @@ class CrucibleTest {
         Mixture ingot = crucible.pour(10);
         assertEquals(10, ingot.totalMoles(), 1e-9);
         assertEquals(pourable - 10, crucible.pourable(), 1e-6);
-        assertEquals(MaterialProperties.atomPercent(ingot, Element.FE),
-                MaterialProperties.atomPercent(crucible.metal(), Element.FE), 1e-6);
+        assertEquals(MaterialProperties.weightPercent(ingot, Element.FE),
+                MaterialProperties.weightPercent(crucible.metal(), Element.FE), 1e-6);
     }
 }

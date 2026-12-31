@@ -47,7 +47,7 @@ public final class LeadSilverTooltips {
                     number(LeadSmelting.silverPerHundredLead(mixture), 2)).withStyle(ChatFormatting.YELLOW));
         } else if (stack.is(LeadSilverModule.SOLDER.get())) {
             lines.add(at, Component.translatable("tooltip.trtr.solder_liquidus",
-                    number(MaterialProperties.atomPercent(mixture, Element.SN), 0), number(LeadAlloys.liquidus(mixture), 0))
+                    number(MaterialProperties.weightPercent(mixture, Element.SN), 0), number(LeadAlloys.liquidus(mixture), 0))
                     .withStyle(ChatFormatting.YELLOW));
         } else if (stack.is(LeadSilverModule.BRASS_INGOT.get())) {
             lines.add(at, Component.translatable("tooltip.trtr.brass_zinc", number(Cementation.zincPercent(mixture), 0))

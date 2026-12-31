@@ -235,7 +235,7 @@ public class InstrumentItem extends Item {
 
     // ---- 读数规则（静态，测试直接调用）
 
-    /** 各元素的原子百分数，从多到少。 */
+    /** 各元素的重量百分数，从多到少。 */
     static List<Map.Entry<Element, Double>> elements(Mixture mixture) {
         Map<Element, Double> atoms = new EnumMap<>(Element.class);
         double total = 0;
@@ -270,8 +270,8 @@ public class InstrumentItem extends Item {
             return new Reading(PREFIX + "sample.not_metal", List.of());
         }
         double tin = CopperAlloy.tin(sample);
-        double iron = MaterialProperties.atomPercent(sample, Element.FE);
-        double copper = MaterialProperties.atomPercent(sample, Element.CU);
+        double iron = MaterialProperties.weightPercent(sample, Element.FE);
+        double copper = MaterialProperties.weightPercent(sample, Element.CU);
         boolean bronze = tin >= 5;
         String verdict = bronze ? Describing.compareToStandard(copper - 90, tin - 10, iron)
                 : Describing.compareToStandard(copper - 100, tin, iron);
@@ -281,8 +281,8 @@ public class InstrumentItem extends Item {
 
     /** 试金石：金、银的成色，取整到 5%。 */
     public static Reading touchstone(Mixture sample) {
-        double gold = MaterialProperties.atomPercent(sample, Element.AU);
-        double silver = MaterialProperties.atomPercent(sample, Element.AG);
+        double gold = MaterialProperties.weightPercent(sample, Element.AU);
+        double silver = MaterialProperties.weightPercent(sample, Element.AG);
         if (gold <= 0 && silver <= 0) {
             return new Reading(PREFIX + "touchstone.none", List.of());
         }

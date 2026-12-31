@@ -3616,7 +3616,7 @@
   "reaction.trtr.smithsonite_decomposition": "炉甘石烧掉二氧化碳，成了氧化锌",
   "reaction.trtr.soda_glass": "纯碱、石灰和沙熔成了玻璃",
   "reaction.trtr.sphalerite_roasting": "闪锌矿焙烧成氧化锌",
-  "reaction.trtr.sulfide_waste_weathering": "废石堆里的硫化物淋出酸水",
+  "reaction.trtr.sulfide_waste_weathering": "碱渣受潮，冒出臭鸡蛋味的硫化氢",
   "reaction.trtr.thermite_chromite": "铝粉引燃，铬铁矿还原成铬铁",
   "reaction.trtr.thermite_chromium": "铝粉引燃，流出不含碳的铬",
   "reaction.trtr.thermite_iron": "铝粉引燃，流出白热的铁水",
@@ -3670,5 +3670,8 @@
   "message.trtr.on_hot_iron": "脚下是刚出的铁，还没凝",
   "message.trtr.on_running_machine": "机器转着，别站在上面",
   "gamerule.trtrMachineHazards": "热炉膛、铁水和重型机械伤人",
-  "gamerule.trtrMachineHazards.description": "站进热炉膛、踩上刚出的铁或转着的破碎机、捣矿机、锻锤、锯、轧机会受轻伤；雷雨里不收帆，风车的帆会破。"
+  "gamerule.trtrMachineHazards.description": "站进热炉膛、踩上刚出的铁或转着的破碎机、捣矿机、锻锤、锯、轧机会受轻伤；雷雨里不收帆，风车的帆会破。",
+  "substance.trtr.manganic_oxide": "三氧化二锰",
+  "message.trtr.boiler.not_feed_water": "锅炉只喝清水，或者加了纯碱、盐酸洗垢的水",
+  "reaction.trtr.manganic_decomposition": "烧得更热，三氧化二锰再放氧，成了氧化亚锰"
 }

@@ -1,7 +1,7 @@
 package com.trtr.chem;
 
 /**
- * 铅、锡、银、锌为主的金属液（docs/017 熔点表：铅 600 K，Sn 至 62% 共晶 456 K）。纯函数，百分数为原子百分数。
+ * 铅、锡、银、锌为主的金属液（docs/017 熔点表：铅 600 K，Sn 至 62% 共晶 456 K）。纯函数，百分数为重量百分数。
  * 铜为主的金属液仍交给 {@link CopperAlloy}，黄铜的锌项就在它的公式里。
  */
 public final class LeadAlloys {
@@ -24,7 +24,7 @@ public final class LeadAlloys {
     public enum Cast { LEAD, CRUDE_LEAD, SOLDER, SILVER, ZINC, BRASS, LIQUATION_CAKE, OTHER }
 
     private static double percent(Mixture metal, Element element) {
-        return MaterialProperties.atomPercent(metal, element);
+        return MaterialProperties.weightPercent(metal, element);
     }
 
     /** Pb-Sn 液相线：自纯铅 600 K 线性降到 62% Sn 的共晶 456 K，再线性升到纯锡 505 K。tinPercent 是锡占铅锡之和的百分数。 */

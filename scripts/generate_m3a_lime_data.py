@@ -342,6 +342,7 @@ t = {
  'substance.trtr.potassium_carbonate': ('钾碱', 'Potash'), 'substance.trtr.sodium_carbonate': ('纯碱', 'Soda ash'),
  'substance.trtr.potassium_silicate': ('硅酸钾', 'Potassium silicate'),
  'substance.trtr.sodium_silicate': ('硅酸钠', 'Sodium silicate'),
+ 'substance.trtr.manganic_oxide': ('三氧化二锰', 'Manganic oxide'),
  'substance.trtr.manganous_oxide': ('氧化亚锰', 'Manganous oxide'),
 }
 # ---- magnesia brick (com.trtr.lime.Magnesia; docs/034 final round): bittern + slaked lime -> Mg(OH)2 -> magnesia -> brick.

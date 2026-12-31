@@ -28,7 +28,7 @@ public final class NotebookData {
 
     public enum Chapter { SUBSTANCES, REACTIONS, CHARGES, SHEETS, SITES, READINGS }
 
-    /** 一炉：设备、装料（物质 id → mol）、最高火色、时长（秒）、产物成色、产物主金属的原子百分数。 */
+    /** 一炉：设备、装料（物质 id → mol）、最高火色、时长（秒）、产物成色、产物主金属的重量百分数。 */
     public record Charge(String device, Map<String, Double> charge, String peakColour, int seconds, String product,
             double purityPercent) {
         public Charge {

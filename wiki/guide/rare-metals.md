@@ -10,7 +10,7 @@ icon: trtr:tube_furnace
 
 高速钢含钨 18%，机床切削快三倍。钨来自锡石脉里夹的黑钨矿，炼锡之前先把它溶出来，锡一点不少。
 
-下面按两锭高速钢算：15 份含锡石的 <Item id="trtr:crushed_ore" />、5 份 <Item id="trtr:caustic_soda" />、10 mol 盐酸、15 mol 氢气。
+钨很重，按重量占 18%，用量并不多。下面这些料出五份钨，够炼七锭高速钢：15 份含锡石的 <Item id="trtr:crushed_ore" />、5 份 <Item id="trtr:caustic_soda" />、10 mol 盐酸、15 mol 氢气。
 
 ### 一、碱溶
 
@@ -38,7 +38,7 @@ icon: trtr:tube_furnace
 
 ### 四、炼钢
 
-1. <Item id="trtr:arc_furnace" /> 正下方放一只 <Item id="trtr:steel_ladle" />。炉里投两根钢条和全部钨粉，设 2000 K，断电出炉，钢水流进钢包。
+1. <Item id="trtr:arc_furnace" /> 正下方放一只 <Item id="trtr:steel_ladle" />。炉里投七根钢条和全部钨粉，设 2000 K，断电出炉，钢水流进钢包。
 2. 马上空手右键钢包，浇成 <Item id="trtr:alloy_steel_ingot" />。
 3. 锭进锻炉烧红，打成凿头，拿着右键 <Item id="trtr:screw_lathe" /> 装上当车刀。
 

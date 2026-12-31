@@ -137,7 +137,7 @@ public final class LeadSmelting {
     }
 
     static double percent(Mixture metal, Element element) {
-        return MaterialProperties.atomPercent(metal, element);
+        return MaterialProperties.weightPercent(metal, element);
     }
 
     private LeadSmelting() {}

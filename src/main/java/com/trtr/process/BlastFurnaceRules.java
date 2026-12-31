@@ -294,7 +294,7 @@ public final class BlastFurnaceRules {
      */
     public static Result solve(Burden burden, double blastK, int height, double ratio) {
         Mixture all = burden.all();
-        double ironIn = ironMol(all);
+        double ironIn = ironMol(all) + burden.coke().amountOf(TRTRSubstances.TROILITE); // the ash of coke holds iron sulfide
         double cokeCarbon = burden.coke().amountOf(TRTRSubstances.CARBON) + burden.ore().amountOf(TRTRSubstances.CARBON);
         double basicity = basicity(burden);
         double oxygenRate = blastOxygen(blastK, ratio);

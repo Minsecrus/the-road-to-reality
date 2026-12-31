@@ -69,7 +69,7 @@ public final class CivTriggers {
             return null;
         }
         if (stack.is(CivModule.BRONZE_CASTINGS)
-                && CivLedger.countsAsBronze(MaterialProperties.atomPercent(Compositions.of(stack), Element.SN))) {
+                && CivLedger.countsAsBronze(MaterialProperties.weightPercent(Compositions.of(stack), Element.SN))) {
             return Milestone.BRONZE;
         }
         if (stack.is(CivModule.COPPER_TOOLS)) {

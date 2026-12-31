@@ -201,7 +201,7 @@ public class IronworksGameTests {
 
     private static double ironInSystem(BlastFurnaceBlockEntity furnace) {
         double iron = IronProperties.ironMol(furnace.hearthIron()) + furnace.hearthSlag().amountOf(IronworksChemistry.WUSTITE);
-        for (BlastFurnaceRules.Burden layer : furnace.column()) iron += BlastFurnaceRules.ironMol(layer.all());
+        for (BlastFurnaceRules.Burden layer : furnace.column()) iron += BlastFurnaceRules.ironMol(layer.all()) + layer.coke().amountOf(TRTRSubstances.TROILITE);
         return iron;
     }
 
@@ -223,7 +223,8 @@ public class IronworksGameTests {
         helper.assertTrue(furnace.column().size() == rounds, "Each round is a layer, got " + furnace.column().size());
         use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
         helper.assertTrue(player.getMainHandItem().getCount() == 1, "Coke goes in at the bell, not at the hearth");
-        double charged = rounds * orePerRound;
+        double inCoke = furnace.column().stream().mapToDouble(layer -> layer.coke().amountOf(TRTRSubstances.TROILITE)).sum();
+        double charged = rounds * orePerRound + inCoke;
         helper.assertTrue(Math.abs(ironInSystem(furnace) - charged) < 1e-6, "All the iron is in the stack");
 
         use(helper, player, new ItemStack(Items.TORCH), CORE);

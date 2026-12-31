@@ -28,6 +28,7 @@ class IronPropertiesTest {
         assertTrue(IronProperties.isSlag(FAYALITE));
         assertFalse(IronProperties.isSlag(TRTRSubstances.IRON));
         Mixture sulfurous = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.IRON, 99).plus(IRON_SULFIDE, 1);
-        assertEquals(100.0 / 101.0, IronProperties.metalAtomPercent(sulfurous, Element.S), 1e-9);
+        assertEquals(100 * Element.S.atomicMass() / (100 * Element.FE.atomicMass() + Element.S.atomicMass()),
+                IronProperties.metalWeightPercent(sulfurous, Element.S), 1e-6, "alloys are reckoned by weight");
     }
 }

@@ -517,22 +517,22 @@ final class ProgressionSmoke {
         // ---- bronze: placer tin and seven of those ingots on what is left of the melt
         for (int i = 0; i < 4; i++) use(CRUCIBLE, charcoal(), Direction.EAST);
         double copperLeft = furnace.crucible().metal().amountOf(TRTRSubstances.COPPER);
-        for (int i = 0; i < 2; i++) check(use(CRUCIBLE, of(BronzeModule.TIN_CONCENTRATE.get()), Direction.UP).isEmpty(), "Placer tin is charged");
+        check(use(CRUCIBLE, of(BronzeModule.TIN_CONCENTRATE.get()), Direction.UP).isEmpty(), "Placer tin is charged");
         for (int i = 0; i < 2; i++) use(CRUCIBLE, charcoal(), Direction.UP);
         for (int i = 0; i < 7; i++) check(use(CRUCIBLE, copperIngots.removeLast(), Direction.UP).isEmpty(), "A cast copper ingot goes back into the crucible");
         check(near(furnace.crucible().contents().amountOf(TRTRSubstances.COPPER), copperLeft + 70, 1e-6)
-                && near(furnace.crucible().contents().amountOf(BronzeSubstances.CASSITERITE), 10, 1e-6), "Seventy mol of copper and ten of cassiterite");
+                && near(furnace.crucible().contents().amountOf(BronzeSubstances.CASSITERITE), 5, 1e-6), "Seventy mol of copper and five of cassiterite");
         use(CRUCIBLE, ItemStack.EMPTY, Direction.UP);
         for (int second = 0; second < 240 && (furnace.crucible().contents().contains(BronzeSubstances.CASSITERITE)
                 || !furnace.crucible().molten(furnace.temperature())); second += 4) blow(furnace, 4);
-        check(near(furnace.crucible().metal().amountOf(TRTRSubstances.TIN), 10, 1e-6) && furnace.crucible().molten(furnace.temperature()),
+        check(near(furnace.crucible().metal().amountOf(TRTRSubstances.TIN), 5, 1e-6) && furnace.crucible().molten(furnace.temperature()),
                 "The tin is reduced into the copper: " + furnace.crucible().contents().asMap());
         use(CRUCIBLE, ItemStack.EMPTY, Direction.UP);
         use(CRUCIBLE, axeMould, Direction.UP);
         use(CRUCIBLE, ingotMoulds.get(1), Direction.UP);
         ItemStack bronzeHead = need(TRTRItems.CastShape.AXE.head(), "The axe mould casts a bronze head");
         ItemStack bronzeIngot = need(BronzeModule.BRONZE_INGOT.get(), "The ingot mould casts a bronze ingot");
-        double tin = MaterialProperties.atomPercent(Compositions.of(bronzeHead), Element.SN);
+        double tin = MaterialProperties.weightPercent(Compositions.of(bronzeHead), Element.SN);
         check(tin > 8 && tin < 13, "About a tenth tin: " + tin);
         check(CivTriggers.proves(bronzeHead) == Milestone.BRONZE && CivTriggers.proves(bronzeIngot) == Milestone.BRONZE, "Bronze proves the bronze milestone");
         check(copperIngots.size() == 2, "Two clean copper ingots are carried on");

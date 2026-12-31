@@ -112,17 +112,17 @@ public class MetalsGameTests {
         Mixture ore = Compositions.of(GeoOres.chunk(OreType.PYROLUSITE, Ores.Grade.MEDIUM));
         Mixture alloy = Compositions.of(smelt(helper, player, arc, pos, GeoOres.chunk(OreType.PYROLUSITE, Ores.Grade.MEDIUM), new ItemStack(Items.CHARCOAL)));
         double manganese = ore.amountOf(ElectricSubstances.PYROLUSITE);
-        helper.assertTrue(Math.abs(alloy.amountOf(ElectricSubstances.MANGANESE) - manganese) < 0.01, "All the manganese of the ore, none boiled off: " + alloy);
+        helper.assertTrue(Math.abs(alloy.amountOf(ElectricSubstances.MANGANESE) - manganese) < 0.01, "All the manganese of the ore, none boiled off: " + manganese + " of " + alloy.asMap());
 
         ItemStack ferronickel = smelt(helper, player, arc, pos, GeoOres.chunk(OreType.GARNIERITE, Ores.Grade.MEDIUM), new ItemStack(Items.CHARCOAL));
         helper.assertTrue(Compositions.of(ferronickel).amountOf(ElectricSubstances.NICKEL) > 2, "Ferronickel: " + Compositions.of(ferronickel));
 
         LadleBlockEntity ladle = place(helper, pos.below(), SynthesisModule.STEEL_LADLE.get());
-        smelt(helper, player, arc, pos, new ItemStack(Items.IRON_INGOT, 10), new ItemStack(Items.SAND), new ItemStack(Items.CHARCOAL));
+        smelt(helper, player, arc, pos, new ItemStack(Items.IRON_INGOT, 10), new ItemStack(Items.SAND, 2), new ItemStack(Items.CHARCOAL, 2));
         helper.assertTrue(ladle.molten() && ladle.melt().amountOf(IronworksChemistry.SILICON) > 3, "The metal runs into the ladle: " + ladle.melt());
         ItemStack ingot = ladle.cast().getFirst();
         ItemStack sheet = Workpieces.convert(Workpieces.stockFrom(ingot), ForgeModule.IRON_PLATE.get(), 4);
-        helper.assertTrue(AlloySteel.coreLossFactor(Compositions.of(sheet)) < 0.51, "Three per cent silicon halves the core loss");
+        helper.assertTrue(AlloySteel.coreLossFactor(Compositions.of(sheet)) < 0.51, "Three per cent silicon halves the core loss: " + AlloySteel.silicon(Compositions.of(sheet)) + "%");
 
         ItemStack wire = new ItemStack(ElectricModule.OVERHEAD_WIRE.get());
         List<ItemStack> grid = List.of(sheet.copyWithCount(1), wire.copy(), sheet.copyWithCount(1), wire.copy(), sheet.copyWithCount(1),

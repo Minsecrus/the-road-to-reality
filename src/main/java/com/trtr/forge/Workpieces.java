@@ -258,8 +258,8 @@ public final class Workpieces {
         Mixture mixture = Compositions.of(stack);
         Profile profile = carbon(stack);
         double toughness = IronProperties.toughness(treatment(stack), slag(stack),
-                IronProperties.metalAtomPercent(mixture, Element.P), IronProperties.metalAtomPercent(mixture, Element.S),
-                IronProperties.metalAtomPercent(mixture, Element.MN), profile.blister() ? profile.surface() : profile.core(),
+                IronProperties.metalWeightPercent(mixture, Element.P), IronProperties.metalWeightPercent(mixture, Element.S),
+                IronProperties.metalWeightPercent(mixture, Element.MN), profile.blister() ? profile.surface() : profile.core(),
                 cold, false);
         if (com.trtr.chem.AlloySteel.isAlloySteel(mixture)) {
             toughness = Math.min(IronProperties.MAX_TOUGHNESS, toughness + com.trtr.chem.AlloySteel.toughnessBonus(mixture));
@@ -292,13 +292,13 @@ public final class Workpieces {
     /** 每一锤的热脆开裂概率。 */
     public static double hotShortness(ItemStack stack) {
         Mixture mixture = Compositions.of(stack);
-        return IronProperties.hotShortness(IronProperties.metalAtomPercent(mixture, Element.S),
-                IronProperties.metalAtomPercent(mixture, Element.MN));
+        return IronProperties.hotShortness(IronProperties.metalWeightPercent(mixture, Element.S),
+                IronProperties.metalWeightPercent(mixture, Element.MN));
     }
 
     public static String appearance(ItemStack stack) {
         return IronProperties.appearance(carbon(stack).surface(), treatment(stack), slag(stack),
-                IronProperties.metalAtomPercent(Compositions.of(stack), Element.P));
+                IronProperties.metalWeightPercent(Compositions.of(stack), Element.P));
     }
 
     /** 名字随材质变：泡钢、钢。 */

@@ -40,9 +40,9 @@ import net.minecraft.world.item.ItemStack;
  */
 public final class LabReadings {
     private static final String PREFIX = "message.trtr.knowledge.";
-    /** 吹管认得出的下限，原子百分数；再少要靠分光镜或分项化验。 */
+    /** 吹管认得出的下限，重量百分数；再少要靠分光镜或分项化验。 */
     public static final double BLOWPIPE_FLOOR_PERCENT = 0.5;
-    /** 分光镜里算作"微量"的上限，原子百分数。 */
+    /** 分光镜里算作"微量"的上限，重量百分数。 */
     public static final double TRACE_PERCENT = 1;
     /** 没退火的透镜条纹多：再弱的谱线就看不清了。 */
     private static final double CRUDE_FLOOR_PERCENT = 0.1;
@@ -78,13 +78,13 @@ public final class LabReadings {
         return new Reading(PREFIX + "spectrum.traces", List.of(String.join("|", main), String.join("|", traces)));
     }
 
-    /** 转炉火焰的谱线：碳、硅、锰还剩多少（质量或原子百分数，两位小数）。没有炉料时返回 null。 */
+    /** 转炉火焰的谱线：碳、硅、锰还剩多少（质量或重量百分数，两位小数）。没有炉料时返回 null。 */
     static Reading converterFlame(ConverterBlockEntity converter) {
         if (!converter.hasCharge() || converter.frozen()) return null;
         Mixture bath = converter.bath();
         return new Reading(PREFIX + "spectrum.converter", List.of(format("%.2f", IronProperties.carbonPercent(bath)),
-                format("%.2f", IronProperties.metalAtomPercent(bath, Element.SI)),
-                format("%.2f", IronProperties.metalAtomPercent(bath, Element.MN))));
+                format("%.2f", IronProperties.metalWeightPercent(bath, Element.SI)),
+                format("%.2f", IronProperties.metalWeightPercent(bath, Element.MN))));
     }
 
     // ---- 显微镜
@@ -103,13 +103,13 @@ public final class LabReadings {
     private static boolean mostlyIronMetal(Mixture sample) {
         Mixture metal = IronProperties.metalPart(sample);
         return IronProperties.ironMol(sample) > 0 && metal.totalMoles() > 0.5 * sample.totalMoles()
-                && IronProperties.metalAtomPercent(sample, Element.FE) > 50;
+                && IronProperties.metalWeightPercent(sample, Element.FE) > 50;
     }
 
     private static Reading metallography(ItemStack stack, Mixture sample, Describing.Quality quality) {
-        double sulfur = IronProperties.metalAtomPercent(sample, Element.S);
-        double phosphorus = IronProperties.metalAtomPercent(sample, Element.P);
-        double hot = IronProperties.hotShortness(sulfur, IronProperties.metalAtomPercent(sample, Element.MN));
+        double sulfur = IronProperties.metalWeightPercent(sample, Element.S);
+        double phosphorus = IronProperties.metalWeightPercent(sample, Element.P);
+        double hot = IronProperties.hotShortness(sulfur, IronProperties.metalWeightPercent(sample, Element.MN));
         String verdict = hot > 0.005 ? "hot_short" : IronProperties.coldShortFactor(phosphorus) < 1 ? "cold_short"
                 : IronProperties.slagPercent(sample) > 1 ? "slag" : "clean";
         return new Reading(PREFIX + "microscope.metal", List.of(

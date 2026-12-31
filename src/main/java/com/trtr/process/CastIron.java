@@ -88,9 +88,9 @@ public final class CastIron {
         return iron <= 1e-9 ? hotMetal.scaled(0) : hotMetal.scaled(Math.min(1, ironMol / iron));
     }
 
-    /** 原子百分数，给锻造模块的热脆、冷脆公式用。 */
-    public static double atomPercent(Mixture mixture, Element element) {
-        return MaterialProperties.atomPercent(IronProperties.metalPart(mixture), element);
+    /** 重量百分数，给锻造模块的热脆、冷脆公式用。 */
+    public static double weightPercent(Mixture mixture, Element element) {
+        return MaterialProperties.weightPercent(IronProperties.metalPart(mixture), element);
     }
 
     private CastIron() {}

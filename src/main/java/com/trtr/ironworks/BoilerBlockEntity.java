@@ -73,7 +73,7 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         if (wanted <= 1e-6) return;
         for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
             if (level.getBlockEntity(worldPosition.relative(side)) instanceof com.trtr.fluid.VesselBlockEntity vessel
-                    && vessel.solution().waterMb() > 1e-6) {
+                    && vessel.solution().waterMb() > 1e-6 && feedWater(vessel.solution())) {
                 Solution drawn = vessel.drain(wanted);
                 double taken = addWater(drawn);
                 boiler.bleed(taken * com.trtr.process.EngineGoverning.FEED_JOULES_PER_MB);
@@ -209,6 +209,10 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
             }
         } else if (FluidItems.capacity(held) > 0) {
             Solution content = FluidItems.content(held);
+            if (!content.isEmpty() && !feedWater(content)) {
+                player.displayClientMessage(Component.translatable("message.trtr.boiler.not_feed_water"), true);
+                return;
+            }
             if (!content.isEmpty()) {
                 double taken = addWater(content);
                 if (taken > 0) {

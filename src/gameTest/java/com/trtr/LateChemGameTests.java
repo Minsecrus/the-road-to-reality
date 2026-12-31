@@ -87,8 +87,8 @@ public class LateChemGameTests {
             helper.assertTrue(near(kept.amountOf(entry.getKey()), entry.getValue(), 1e-9), "The ingot keeps its " + entry.getKey().id());
         }
         helper.assertTrue(near(kept.totalMoles(), was.totalMoles(), 1e-9), "Nothing is added either");
-        helper.assertTrue(near(IronProperties.metalAtomPercent(kept, Element.P), IronProperties.metalAtomPercent(was, Element.P), 1e-9)
-                && IronProperties.metalAtomPercent(kept, Element.P) > 0.5, "The phosphorus is still in the ingot");
+        helper.assertTrue(near(IronProperties.metalWeightPercent(kept, Element.P), IronProperties.metalWeightPercent(was, Element.P), 1e-9)
+                && IronProperties.metalWeightPercent(kept, Element.P) > 0.25, "The phosphorus is still in the ingot");
         helper.assertTrue(near(IronProperties.slagPercent(kept), IronProperties.slagPercent(was), 1e-9)
                 && IronProperties.slagPercent(kept) > 1, "And so is the slag");
         // The wire drawn from it is that same dirty iron.

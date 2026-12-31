@@ -8,7 +8,8 @@ public final class IronworksFuels {
     public static final double COKE_JOULES = 3.9e6;
     public static final double COAL_JOULES = 3.3e6;
     public static final double CHARCOAL_JOULES = 3.9e6;
-    public static final double FIREWOOD_JOULES = 2.6e6;
+    /** 2 mol 纤维素单元完全燃烧 5.6 MJ，扣掉木柴里水分蒸发带走的。 */
+    public static final double FIREWOOD_JOULES = 4.8e6;
 
     public static final FurnaceFuel COKE = FurnaceFuel.register(new FurnaceFuel("coke", 100, 1400, 300, 12, 1900, 10));
     public static final FurnaceFuel COAL = FurnaceFuel.register(new FurnaceFuel("bituminous_coal", 80, 1250, 200, 10, 1700, 8));

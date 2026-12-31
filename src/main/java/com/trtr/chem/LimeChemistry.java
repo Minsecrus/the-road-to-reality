@@ -26,6 +26,9 @@ public final class LimeChemistry {
     public static final Substance PYROLUSITE =
             TRTRSubstances.defineIfAbsent("pyrolusite", "MnO2", Double.NaN, 808, 0x2b2b30, 5.03);
 
+    public static final Substance MANGANIC_OXIDE =
+            TRTRSubstances.defineIfAbsent("manganic_oxide", "Mn2O3", Double.NaN, Double.NaN, 0x3a2418, 4.5);
+
     public static final Substance MANGANOUS_OXIDE =
             TRTRSubstances.defineIfAbsent("manganous_oxide", "MnO", 2218, Double.NaN, 0x4a6a4a, 5.43);
 
@@ -82,9 +85,15 @@ public final class LimeChemistry {
 
     /** 2MnO2 → 2MnO + O2（软锰矿在玻璃液里放氧，把绿色的亚铁氧化掉；锰留在玻璃里）。 */
     public static final Reaction PYROLUSITE_DECOMPOSITION = Reaction.of("pyrolusite_decomposition")
-            .reactant(PYROLUSITE, 2)
-            .product(MANGANOUS_OXIDE, 2).product(TRTRSubstances.OXYGEN, 1)
+            .reactant(PYROLUSITE, 4)
+            .product(MANGANIC_OXIDE, 2).product(TRTRSubstances.OXYGEN, 1)
             .condition(above(808)).build();
+
+    /** 2Mn2O3 → 4MnO + O2：在炉渣、玻璃液的温度，锰以二价溶在里面最稳。 */
+    public static final Reaction MANGANIC_DECOMPOSITION = Reaction.of("manganic_decomposition")
+            .reactant(MANGANIC_OXIDE, 2)
+            .product(MANGANOUS_OXIDE, 4).product(TRTRSubstances.OXYGEN, 1)
+            .condition(above(1350)).build();
 
     /** 2NaCl + H2O + SiO2 → Na2SiO3 + 2HCl（盐釉：盐蒸气和窑气里的水汽在坯体表面成釉，放出氯化氢）。 */
     public static final Reaction SALT_GLAZING = Reaction.of("salt_glazing")
@@ -102,13 +111,13 @@ public final class LimeChemistry {
 
     /** 玻璃窑：碱先与石英化合，石灰石分解，氧化钙再进入硅酸盐。 */
     public static ReactionRegistry glassRegistry() {
-        return new ReactionRegistry().register(PYROLUSITE_DECOMPOSITION).register(POTASH_GLASS).register(SODA_GLASS).register(BORAX_GLASS)
+        return new ReactionRegistry().register(PYROLUSITE_DECOMPOSITION).register(MANGANIC_DECOMPOSITION).register(POTASH_GLASS).register(SODA_GLASS).register(BORAX_GLASS)
                 .register(TRTRReactions.LIME_CALCINATION).register(LIME_DEHYDRATION)
                 .register(TRTRReactions.SLAG_FORMATION);
     }
 
     public static List<Reaction> all() {
-        return List.of(LIME_SLAKING, LIME_CARBONATION, SODA_GLASS, POTASH_GLASS, LIME_DEHYDRATION, BORAX_GLASS, PYROLUSITE_DECOMPOSITION, SALT_GLAZING);
+        return List.of(LIME_SLAKING, LIME_CARBONATION, SODA_GLASS, POTASH_GLASS, LIME_DEHYDRATION, BORAX_GLASS, PYROLUSITE_DECOMPOSITION, MANGANIC_DECOMPOSITION, SALT_GLAZING);
     }
 
     private LimeChemistry() {}

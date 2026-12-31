@@ -4,7 +4,7 @@ import java.util.Map;
 
 /**
  * 铁基材料属性（docs/017 铁基、韧性、工具数值；docs/013 淬火与回火表）。纯函数。
- * C% 是碳占铁碳总量的质量百分数；P、S、Mn 是金属部分的原子百分数；渣% 是质量百分数。
+ * C% 是碳占铁碳总量的质量百分数；P、S、Mn 是金属部分的重量百分数；渣% 是质量百分数。
  */
 public final class IronProperties {
     public static final double BASE_HARDNESS = 4.5;
@@ -297,8 +297,8 @@ public final class IronProperties {
     }
 
     /** 某元素占金属部分全部原子的百分数。 */
-    public static double metalAtomPercent(Mixture mixture, Element element) {
-        return MaterialProperties.atomPercent(metalPart(mixture), element);
+    public static double metalWeightPercent(Mixture mixture, Element element) {
+        return MaterialProperties.weightPercent(metalPart(mixture), element);
     }
 
     private IronProperties() {}

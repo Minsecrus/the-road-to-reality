@@ -38,7 +38,7 @@ class IronworksRulesTest {
         return BlastFurnaceRules.burden(BlastFurnaceRules.standardOre(), Coking.coke(), cokeRate, blastK, basicity);
     }
 
-    /** 每种料、每种炉高和风量：铁、磷、硅、钙、锰、硫都在铁水和渣里。（焦炭硫化亚铁里的那点铁不算在炉料的铁里。） */
+    /** 每种料、每种炉高和风量：铁、磷、硅、钙、锰、硫都在铁水和渣里。 */
     @Test
     void blastFurnaceSolverConservesTheBurden() {
         Burden manganese = standard(2.2, 293, 1.15);
@@ -54,7 +54,7 @@ class IronworksRulesTest {
                         for (Element element : new Element[] {Element.P, Element.SI, Element.CA, Element.MN, Element.S}) {
                             assertEquals(in.get(element), out.get(element), 1e-9, element + " at basicity " + result.basicity());
                         }
-                        assertEquals(BlastFurnaceRules.ironMol(burden.all()) * result.fraction(), out.get(Element.FE), 1e-9);
+                        assertEquals(in.get(Element.FE), out.get(Element.FE), 1e-9);
                     }
                 }
             }
