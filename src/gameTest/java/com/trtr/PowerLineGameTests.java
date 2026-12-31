@@ -202,9 +202,11 @@ public class PowerLineGameTests {
         LineSpan safe = guarded.spans().getFirst(), lost = bare.spans().getFirst();
         helper.assertTrue(breaker.command() == null, "The breaker closes");
         helper.onEachTick(() -> {
-            alternator.leaveNetwork(); // or its own shaft, with nothing on it, stops it once a second
             double asked = alternator.demandWatts();
             alternator.settled(new PowerSettlement.Result(100_000, asked, asked, 0, 1));
+            // Last, because settling joins it to its shaft again: with nothing on it the shaft would stop it, and if both networks
+            // came due in the same tick the line would never see a volt.
+            alternator.leaveNetwork();
         });
         helper.succeedWhen(() -> {
             helper.assertTrue(breaker.isOpen(), "The breaker clears the arc");
