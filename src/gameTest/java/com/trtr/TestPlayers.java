@@ -19,14 +19,23 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
  */
 public final class TestPlayers {
     public static ServerPlayer mock(GameTestHelper helper) {
-        return mock(helper, "test-mock-player");
+        return mock(helper.getLevel(), "test-mock-player");
     }
 
     /** 名字不同的一个：一个世界里要放两个玩家时，报错的话里才分得清谁是谁。 */
     public static ServerPlayer mock(GameTestHelper helper, String name) {
+        return mock(helper.getLevel(), name);
+    }
+
+    /** 不经游戏测试：负载测量（{@link com.trtr.check.LoadCheck}）自己开服务器，手里没有 helper。 */
+    public static ServerPlayer mock(net.minecraft.server.level.ServerLevel level) {
+        return mock(level, "test-mock-player");
+    }
+
+    public static ServerPlayer mock(net.minecraft.server.level.ServerLevel level, String name) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(
                 new GameProfile(UUID.randomUUID(), name), false);
-        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
+        ServerPlayer player = new ServerPlayer(level.getServer(), level,
                 cookie.gameProfile(), cookie.clientInformation()) {
             @Override
             public boolean isSpectator() {
@@ -41,7 +50,7 @@ public final class TestPlayers {
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         NetworkRegistry.configureMockConnection(connection);
-        helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         return player;
     }
 

@@ -44,7 +44,9 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, MagneticSeparatorBlockEntity entity) {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), 20) == 0) {
+            long sample = com.trtr.integration.StepProbe.enter(); // docs/053
             entity.stepSecond();
+            com.trtr.integration.StepProbe.exit(entity, sample);
         }
     }
 

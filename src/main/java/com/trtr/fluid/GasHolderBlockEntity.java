@@ -34,7 +34,9 @@ public class GasHolderBlockEntity extends BlockEntity {
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, GasHolderBlockEntity entity) {
         if (Math.floorMod(level.getGameTime() + pos.hashCode(), VesselBlockEntity.STEP_TICKS) == 0) {
+            long sample = com.trtr.integration.StepProbe.enter(); // docs/053
             entity.stepSecond();
+            com.trtr.integration.StepProbe.exit(entity, sample);
         }
     }
 

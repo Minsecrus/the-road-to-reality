@@ -80,6 +80,6 @@ npm run dev
 - 工艺的依据：[火与铜](docs/012-m2-fire-and-copper.md)、[铁器时代](docs/013-m3-iron-age.md)、[工业](docs/014-m4-industry.md)、[材料](docs/017-materials.md)、[物质与反应](docs/016-substances-and-reactions.md)
 - 世界的依据：[地质与矿床](docs/015-geology-and-deposits.md)、[岩石破裂](docs/007-rock-fracture-physics.md)、[采矿与选矿](docs/019-mining-and-dressing.md)、[机器、动力与物流](docs/018-machines-power-logistics.md)、[生活与农业](docs/020-life-and-agriculture.md)、[移民与经济](docs/021-world-settlers-economy.md)、[抄书人](docs/048-scribe.md)、[知识与仪器](docs/022-knowledge-and-instruments.md)、[内燃机与车](docs/040-engines.md)
 - 写代码：[架构](docs/023-architecture.md)、[写一个模块](docs/024-module-guide.md)、[炉窑](docs/025-furnace-api.md)、[网络](docs/026-network-api.md)、[流体](docs/027-fluid-api.md)、[查看器接入](docs/028-integrations.md)、[其他模组接入](docs/029-integrations-world.md)
-- 检查和发布：[世界生成](docs/031-worldgen-verification.md)、[资源和画面](docs/032-client-verification.md)、[展览世界](docs/035-showcase-world.md)、[发版与 wiki](docs/036-release.md)
+- 检查和发布：[世界生成](docs/031-worldgen-verification.md)、[资源和画面](docs/032-client-verification.md)、[展览世界](docs/035-showcase-world.md)、[节奏与负载](docs/053-pacing-and-load.md)、[发版与 wiki](docs/036-release.md)
 
 许可证：[MIT](LICENSE)
