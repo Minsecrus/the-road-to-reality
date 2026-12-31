@@ -119,8 +119,8 @@ final class ShowcaseChecks {
         check(lines, level, Hall.GRID, "substation", o -> "high-voltage line " + line(level, o.offset(9, 4, 4)) + "; works " + line(level, o.offset(19, 0, 4))
                 + ", power factor " + number(((com.trtr.electric.ConductorBlockEntity) level.getBlockEntity(o.offset(19, 0, 4))).lastResult().powerFactor())
                 + "; cells " + line(level, o.offset(27, 1, 2)) + "; copper on a cathode "
-                + number(((com.trtr.electric.CellBlockEntity) level.getBlockEntity(o.offset(32, 1, 1))).deposit().totalMoles()) + " mol; planks "
-                + (level.getBlockEntity(o.offset(23, 0, 7)) instanceof Container planks ? count(planks) : 0));
+                + number(((com.trtr.electric.CellBlockEntity) level.getBlockEntity(o.offset(32, 1, 1))).deposit().totalMoles()) + " mol; ground clinker "
+                + (level.getBlockEntity(o.offset(21, 0, 7)) instanceof Container ground ? count(ground) : 0));
         check(lines, level, Hall.GRID, "in_step", o -> "lamps at " + value(level.getBlockState(o.offset(8, 0, 2)), "level") + ", left " + line(level, o.offset(3, 0, 3))
                 + ", right " + line(level, o.offset(12, 0, 3)));
         check(lines, level, Hall.SETTLER, "settlement", o -> {

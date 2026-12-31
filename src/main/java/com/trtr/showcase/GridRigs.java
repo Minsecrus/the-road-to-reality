@@ -14,7 +14,6 @@ import com.trtr.electric.CellBlockEntity;
 import com.trtr.electric.ConductorBlockEntity;
 import com.trtr.electric.TransformerCoilBlockEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 /** Alternating current: the same power down two lines, a whole small grid, two machines waiting to be brought into step. */
 final class GridRigs {
@@ -54,9 +53,9 @@ final class GridRigs {
             // One turbine turns two alternators. Both send 4 kW to eight arc lamps over the same length of the same iron wire
             // (2 ohm): the front line at 1100 V, the back line at 110 V as it comes. The meters stand at the foot of each line.
             rig.turbine(1, 8, 4);
-            rig.set(1, 0, 1, "alternator[facing=north]");
+            rig.set(1, 0, 1, "alternator[facing=south]");
             for (int z = 2; z <= 4; z++) rig.set(1, 0, z, "iron_shaft[axis=z]");
-            rig.set(1, 0, 5, "alternator[facing=north]");
+            rig.set(1, 0, 5, "alternator[facing=south]");
             for (int z = 6; z <= 7; z++) rig.set(1, 0, z, "iron_shaft[axis=z]");
             for (int z : new int[] {1, 5}) {
                 rig.wire(2, 0, z, "overhead_wire");
@@ -80,10 +79,10 @@ final class GridRigs {
 
         add(Hall.GRID, "substation", 37, 9, rig -> {
             // The turbine's alternator, up to 1100 V and down again, then a small works: an induction motor turns a line shaft with
-            // two saws and a fan, capacitors beside it, and a rectifier feeds eighteen copper refining cells in series.
+            // two cement mills and a fan, capacitors beside it, and a rectifier feeds eighteen copper refining cells in series.
             rig.turbine(1, 7, 4);
             for (int z = 5; z <= 6; z++) rig.set(1, 0, z, "iron_shaft[axis=z]");
-            rig.set(1, 0, 4, "alternator[facing=north]");
+            rig.set(1, 0, 4, "alternator[facing=south]");
             rig.wire(2, 0, 4, "fuse_box");
             transformer(rig, 3, 4, LOW, HIGH);
             rig.wire(4, 1, 4, "ammeter");
@@ -99,8 +98,8 @@ final class GridRigs {
             rig.set(18, 0, 3, "incandescent_lamp");
             rig.set(24, 0, 3, "incandescent_lamp");
 
-            // The works: motor, capacitors (two clicks: 4 kvar), and the line shaft at the height of the saws.
-            rig.set(20, 0, 5, "induction_motor[facing=north]");
+            // The works: motor, capacitors (two clicks: 4 kvar), and the line shaft at the height of the mills.
+            rig.set(20, 0, 5, "induction_motor[facing=south]");
             rig.set(21, 0, 5, "capacitor_bank");
             for (int click = 0; click < 2; click++) rig.sneakUse(21, 0, 5, ItemStack.EMPTY, UP);
             rig.set(20, 1, 5, "gearbox");
@@ -109,15 +108,15 @@ final class GridRigs {
             rig.set(25, 1, 6, "mine_fan[facing=east]");
             for (int x = 21; x <= 23; x += 2) rig.posts(x, 6, 1);
             for (int x = 22; x <= 24; x += 2) {
-                rig.set(x, 1, 7, "saw[facing=south]");
+                rig.set(x, 1, 7, "millstone[facing=south]");
                 rig.set(x, 2, 7, "minecraft:hopper[facing=down]");
                 rig.set(x, 3, 7, "minecraft:barrel[facing=up]");
-                if (rig.stage.level.getBlockEntity(rig.p(x, 3, 7)) instanceof net.minecraft.world.Container logs) {
-                    for (int slot = 0; slot < logs.getContainerSize(); slot++) logs.setItem(slot, new ItemStack(Items.OAK_LOG, 64));
+                if (rig.stage.level.getBlockEntity(rig.p(x, 3, 7)) instanceof net.minecraft.world.Container clinker) {
+                    for (int slot = 0; slot < clinker.getContainerSize(); slot++) clinker.setItem(slot, rig.stack("cement_clinker", 64));
                 }
-                rig.set(x, 0, 7, "minecraft:hopper[facing=" + (x == 22 ? "east" : "west") + "]");
+                rig.set(x, 0, 7, "minecraft:hopper[facing=" + (x == 22 ? "west" : "east") + "]");
+                rig.set(x == 22 ? 21 : 25, 0, 7, "minecraft:chest[facing=south]");
             }
-            rig.set(23, 0, 7, "minecraft:chest[facing=south]");
 
             // The cell room: the arc keeps 20 V, so the coil it stands on has six lengths more than the bus asks for.
             coil(rig, 26, 3, "south", "transformer_coil", HIGH);
@@ -135,7 +134,7 @@ final class GridRigs {
                     rig.<CellBlockEntity>be(x, 1, z).setRating(1);
                 }
             }
-            rig.supply("minecraft:oak_log", 64);
+            rig.supply("cement_clinker", 64);
             rig.supply(crude.copyWithCount(16));
             rig.supply("fuse_link", 8);
             rig.supply("capacitor_bank", 1);
@@ -148,7 +147,7 @@ final class GridRigs {
             for (int x : at) {
                 rig.wheel(x, 5, 4);
                 rig.set(x, 0, 4, "wooden_shaft[axis=z]");
-                rig.set(x, 0, 3, "alternator[facing=north]");
+                rig.set(x, 0, 3, "alternator[facing=south]");
             }
             for (int x : new int[] {3, 5, 7, 9, 11, 12}) rig.wire(x, 0, 3, "overhead_wire");
             rig.wire(4, 0, 3, "voltmeter");
