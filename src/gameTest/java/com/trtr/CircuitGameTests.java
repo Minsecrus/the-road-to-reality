@@ -255,4 +255,32 @@ public class CircuitGameTests {
         helper.assertTrue(made == 2, "Two boards like the drawing in the store, " + made + "; " + com.trtr.settler.Profession.reported(worker));
         SettlerGameTests.finish(helper, settlement);
     }
+
+    /** The same switch once laid out in single parts and once shrunk to a chip: a signal on input 1 draws the output coil in. */
+    @GameTest(template = "empty")
+    public static void aChipDoesWhatItsBoardDid(GameTestHelper helper) {
+        com.trtr.circuit.Part germanium = new com.trtr.circuit.Part(com.trtr.circuit.Part.Kind.TRANSISTOR, 40, 1e-6, 0.15);
+        com.trtr.circuit.Part planar = new com.trtr.circuit.Part(com.trtr.circuit.Part.Kind.TRANSISTOR, 120, 1e-14, 0.3);
+        Board parts = new Examples.Draft(Board.Kind.WOODEN).volts(9).part(Making.RESISTOR.stack(10000), 3, 2, 0)
+                .part(germanium.on(new ItemStack(com.trtr.semiconductor.SemiconductorModule.POINT_CONTACT_TRANSISTOR.get())), 6, 2, 0)
+                .wire(Board.Terminal.INPUT_1, 202).wire(204, 205).wire(306, Board.Terminal.GROUND).wire(106, Board.Terminal.OUTPUT_2)
+                .wire(Board.Terminal.OUTPUT_1, Board.Terminal.PLUS).board();
+        var design = com.trtr.semiconductor.ChipDesign.read(stack(parts));
+        helper.assertTrue(design != null && design.refusal() == null && design.count(com.trtr.circuit.Part.Kind.TRANSISTOR) == 1 && design.ohms() == 10000,
+                "The mask aligner can read the board: " + design);
+        ItemStack chip = new ItemStack(com.trtr.semiconductor.SemiconductorModule.INTEGRATED_CIRCUIT.get());
+        chip.set(com.trtr.semiconductor.Chip.CHIP.get(), new com.trtr.semiconductor.Chip(design, planar));
+        Board carrier = new Examples.Draft(Board.Kind.PRINTED).volts(9).part(chip, 8, 4, 0).wire(Board.Terminal.INPUT_1, 407)
+                .wire(Board.Terminal.PLUS, 309).wire(Board.Terminal.OUTPUT_1, 409).wire(Board.Terminal.OUTPUT_2, 509).wire(Board.Terminal.GROUND, 609).board();
+        for (Board board : List.of(parts, carrier)) {
+            for (double signal : new double[] {0, 9}) {
+                var hookup = com.trtr.circuit.Hookup.control(board, 9, new double[] {signal, 0, 0});
+                var solver = new com.trtr.circuit.solve.Solver(hookup.net);
+                helper.assertTrue(solver.operate(), "It settles");
+                double amperes = Math.abs(solver.coilCurrent(hookup.output));
+                helper.assertTrue(signal > 0 ? amperes > 4e-3 : amperes < 1e-3, board.kind() + " with " + signal + " V in: " + amperes);
+            }
+        }
+        helper.succeed();
+    }
 }

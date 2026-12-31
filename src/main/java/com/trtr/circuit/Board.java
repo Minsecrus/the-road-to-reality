@@ -83,7 +83,7 @@ public record Board(Kind kind, float volts, List<Placed> parts, List<Wire> wires
 
         /** 第 pin 只脚的位置。 */
         public int[] pin(int pin) {
-            return at(offset(Part.of(stack).kind(), pin));
+            return at(offset(Parts.of(stack).kind(), pin));
         }
 
         private int[] at(int[] offset) {
@@ -100,6 +100,7 @@ public record Board(Kind kind, float volts, List<Placed> parts, List<Wire> wires
         private static int[] offset(Part.Kind kind, int pin) {
             return switch (kind) {
                 case TRIODE, TRANSISTOR -> new int[][] {{0, -1}, {-1, 0}, {0, 1}}[pin];
+                case CHIP -> new int[][] {{-1, -1}, {-1, 0}, {-1, 1}, {-1, 2}, {1, -1}, {1, 0}, {1, 1}, {1, 2}}[pin];
                 case RELAY -> new int[][] {{-1, -1}, {-1, 1}, {1, 0}, {1, -1}, {1, 1}}[pin];
                 default -> new int[] {pin == 0 ? -1 : 1, 0};
             };
@@ -133,6 +134,9 @@ public record Board(Kind kind, float volts, List<Placed> parts, List<Wire> wires
     public static final float[] TAPS = {1.5F, 4.5F, 9, 22.5F, 45, 90, 110, 250, 500};
     public static final float DEFAULT_VOLTS = 45;
     private static final int MOST_WIRES = 160;
+    /** 集成电路的八只脚各是里面那块板子的哪个端子。 */
+    static final Terminal[] CHIP_PINS = {Terminal.AERIAL, Terminal.INPUT_1, Terminal.INPUT_2, Terminal.INPUT_3, Terminal.PLUS, Terminal.OUTPUT_1,
+            Terminal.OUTPUT_2, Terminal.EARTH};
 
     public static final Codec<Board> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             StringRepresentable.fromEnum(Kind::values).fieldOf("kind").forGetter(Board::kind),
@@ -181,14 +185,14 @@ public record Board(Kind kind, float volts, List<Placed> parts, List<Wire> wires
 
     /** 这个元件放在这里行不行：脚都在板上，身子不压着别人的身子和脚。 */
     public boolean fits(Placed placed) {
-        Part part = Part.of(placed.stack);
+        Part part = Parts.of(placed.stack);
         if (part == null || parts.size() >= kind.most) return false;
         int[] body = {placed.x, placed.y};
         if (!inside(body)) return false;
         for (int pin = 0; pin < part.kind().pins; pin++) if (!inside(placed.pin(pin))) return false;
         for (Placed other : parts) {
             if (other.x == placed.x && other.y == placed.y) return false;
-            for (int pin = 0; pin < Part.of(other.stack).kind().pins; pin++) {
+            for (int pin = 0; pin < Parts.of(other.stack).kind().pins; pin++) {
                 int[] at = other.pin(pin);
                 if (at[0] == body[0] && at[1] == body[1]) return false;
             }
@@ -245,8 +249,8 @@ public record Board(Kind kind, float volts, List<Placed> parts, List<Wire> wires
     /** 装着电子管或晶体管。 */
     public boolean amplifies() {
         for (Placed placed : parts) {
-            Part.Kind part = Part.of(placed.stack).kind();
-            if (part == Part.Kind.TRIODE || part == Part.Kind.TRANSISTOR || part == Part.Kind.VACUUM_DIODE) return true;
+            Part.Kind part = Parts.of(placed.stack).kind();
+            if (part == Part.Kind.TRIODE || part == Part.Kind.TRANSISTOR || part == Part.Kind.VACUUM_DIODE || part == Part.Kind.CHIP) return true;
         }
         return false;
     }
@@ -255,7 +259,7 @@ public record Board(Kind kind, float volts, List<Placed> parts, List<Wire> wires
     public double filamentWatts() {
         double watts = 0;
         for (Placed placed : parts) {
-            Part part = Part.of(placed.stack);
+            Part part = Parts.of(placed.stack);
             if (part.kind() == Part.Kind.TRIODE || part.kind() == Part.Kind.VACUUM_DIODE) watts += part.c();
         }
         return watts;

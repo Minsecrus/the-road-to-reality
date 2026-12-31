@@ -26,6 +26,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  * TRIODE          导流系数，A/V^1.5 放大系数 μ         灯丝功率，W
  * TRANSISTOR      电流放大系数 β   饱和电流，A        最大耗散，W      （NPN；PNP 的 a 取负）
  * RELAY           吸上的电流，A    线圈电阻，Ω        线圈电感，H
+ * CHIP            集成电路：没有这三个数，里面的板子和晶体管在组件 semiconductor.Chip 里
  * </pre>
  *
  * 脚的次序和电流怎么算（电压都对阴极或发射极，见 {@code circuit.solve.Device}）：
@@ -38,11 +39,12 @@ import net.neoforged.neoforge.registries.DeferredHolder;
  *                                  屏压 90 V、栅压 -4.5 V 时 2.5 mA
  * TRANSISTOR      集、基、发       Ebers–Moll，kT/e = 25.7 mV：Ic = b (e^(Vbe/kT) - 1)，Ib = Ic / β
  * RELAY           线圈、线圈、公共、常开、常闭；电流掉到 a 的一半以下才放开
+ * CHIP            板子的八个端子：天线、入1、入2、入3、电源、出1、出2、地
  * </pre>
  */
 public record Part(Kind kind, double a, double b, double c) {
     public enum Kind implements StringRepresentable {
-        RESISTOR(2), CAPACITOR(2), INDUCTOR(2), DIODE(2), VACUUM_DIODE(2), TRIODE(3), TRANSISTOR(3), RELAY(5);
+        RESISTOR(2), CAPACITOR(2), INDUCTOR(2), DIODE(2), VACUUM_DIODE(2), TRIODE(3), TRANSISTOR(3), RELAY(5), CHIP(8);
 
         /** 要接线的脚数；灯丝不算，由机器供电。 */
         public final int pins;

@@ -3,6 +3,7 @@ package com.trtr.circuit;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.trtr.semiconductor.Chip;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -52,10 +53,11 @@ public class BenchBlockEntity extends BlockEntity {
 
     /** 身上这件能不能顶图纸上的那一件：同一类元件，做法一样，或者数值相差不到两成半。 */
     public static boolean matches(ItemStack wanted, ItemStack held) {
-        Part a = Part.of(wanted), b = Part.of(held);
+        Part a = Parts.of(wanted), b = Parts.of(held);
         if (a == null || b == null || a.kind() != b.kind() || Parts.adjustable(wanted) != Parts.adjustable(held)) return false;
         Making.Recipe recipe = wanted.get(CircuitModule.MADE.get());
         if (recipe != null) return recipe.equals(held.get(CircuitModule.MADE.get()));
+        if (a.kind() == Part.Kind.CHIP) return wanted.get(Chip.CHIP.get()).design().equals(held.get(Chip.CHIP.get()).design());
         return near(a.a(), b.a()) && (a.kind() != Part.Kind.TRIODE || near(a.b(), b.b()));
     }
 

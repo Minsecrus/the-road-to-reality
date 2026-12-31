@@ -114,7 +114,7 @@ public class BenchMenu extends AbstractContainerMenu {
         switch (what) {
             case PLACE -> {
                 ItemStack held = getCarried();
-                if (boardStack().getCount() > 1 || Part.of(held) == null) return false;
+                if (boardStack().getCount() > 1 || Parts.of(held) == null) return false;
                 Board.Placed placed = new Board.Placed(held.copyWithCount(1), rest & 31, rest >> 5 & 15, rest >> 9 & 3, 0.5F);
                 if (!board.fits(placed)) return false;
                 if (!player.hasInfiniteMaterials()) held.shrink(1);

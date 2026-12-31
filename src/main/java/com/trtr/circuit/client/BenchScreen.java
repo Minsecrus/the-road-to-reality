@@ -211,7 +211,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     private Board.Placed carried(double mouseX, double mouseY) {
         ItemStack held = menu.getCarried();
         int[] cell = view.cellAt(mouseX, mouseY);
-        return cell == null || Part.of(held) == null ? null : new Board.Placed(held.copyWithCount(1), cell[0], cell[1], turn, 0.5F);
+        return cell == null || Parts.of(held) == null ? null : new Board.Placed(held.copyWithCount(1), cell[0], cell[1], turn, 0.5F);
     }
 
     // ---- mouse
@@ -220,7 +220,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (!onBoard(mouseX, mouseY)) return super.mouseClicked(mouseX, mouseY, button);
         Board board = view.board;
-        boolean holding = Part.of(menu.getCarried()) != null;
+        boolean holding = Parts.of(menu.getCarried()) != null;
         int part = view.partAt(mouseX, mouseY), point = view.pointAt(mouseX, mouseY);
         if (button == 1) {
             if (holding) {
@@ -282,7 +282,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
             if (part >= 0 && Parts.adjustable(view.board.parts().get(part).stack())) {
                 int now = Math.round(view.board.parts().get(part).setting() * 100), step = hasShiftDown() ? 1 : 5;
                 send(BenchMenu.knob(part, Math.clamp(now + (scrollY > 0 ? step : -step), 0, 100)));
-            } else if (Part.of(menu.getCarried()) != null) {
+            } else if (Parts.of(menu.getCarried()) != null) {
                 turn = turn + (scrollY > 0 ? 1 : 3) & 3;
             }
             return true;
@@ -292,7 +292,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
 
     @Override
     public boolean keyPressed(int key, int scan, int modifiers) {
-        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_R && Part.of(menu.getCarried()) != null) {
+        if (key == org.lwjgl.glfw.GLFW.GLFW_KEY_R && Parts.of(menu.getCarried()) != null) {
             turn = turn + 1 & 3;
             return true;
         }
@@ -371,7 +371,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         if (view.board.kind() == Board.Kind.COPPER_CLAD) return Component.translatable("menu.trtr.bench.traceable");
         ItemStack missing = minecraft.player.hasInfiniteMaterials() ? ItemStack.EMPTY : BenchBlockEntity.missing(design, minecraft.player.getInventory());
         return missing.isEmpty() ? Component.translatable("menu.trtr.bench.buildable")
-                : Component.translatable("menu.trtr.bench.missing", missing.getHoverName(), Parts.describe(Part.of(missing)));
+                : Component.translatable("menu.trtr.bench.missing", missing.getHoverName(), Parts.describe(Parts.of(missing)));
     }
 
     /** 几段话按宽度折行，从 y 往下写，写到 bottom 为止。 */
@@ -395,7 +395,7 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         g.renderItem(made, 0, 0);
         g.pose().popPose();
         g.drawString(font, made.getHoverName().copy().append(made.getCount() > 1 ? " ×" + made.getCount() : ""), x + 8, y + 104, CircuitClient.INK, false);
-        g.drawString(font, Parts.describe(Part.of(made)), x + 8, y + 115, 0xFF1F5E68, false);
+        g.drawString(font, Parts.describe(Parts.of(made)), x + 8, y + 115, 0xFF1F5E68, false);
         int row = topPos + 24;
         g.drawString(font, Component.translatable("menu.trtr.bench.cost"), leftPos + SIDE_X, row, CircuitClient.INK, false);
         for (Making.Cost cost : recipe.kind().cost(recipe)) {

@@ -182,7 +182,7 @@ public final class BoardView {
 
     private void leads(GuiGraphics g, Board.Placed placed, int color) {
         float cx = x0 + placed.x() * pitch, cy = y0 + placed.y() * pitch;
-        for (int pin = 0; pin < Part.of(placed.stack()).kind().pins; pin++) {
+        for (int pin = 0; pin < Parts.of(placed.stack()).kind().pins; pin++) {
             int[] at = placed.pin(pin);
             line(g, cx, cy, x0 + at[0] * pitch, y0 + at[1] * pitch, 1.2F, color);
             dot(g, x0 + at[0] * pitch, y0 + at[1] * pitch, 2.6F, 0xFFD6DBDF);
@@ -209,10 +209,11 @@ public final class BoardView {
 
     /** 三只脚以上的元件，每只脚旁边写它是什么。 */
     private void pins(GuiGraphics g, Font font, Board.Placed placed) {
-        String[] names = switch (Part.of(placed.stack()).kind()) {
+        String[] names = switch (Parts.of(placed.stack()).kind()) {
             case TRIODE -> new String[] {"A", "G", "K"};
             case TRANSISTOR -> new String[] {"C", "B", "E"};
             case RELAY -> new String[] {"~", "~", "C", "NO", "NC"};
+            case CHIP -> new String[] {"A", "1", "2", "3", "+", "O1", "O2", "E"};
             case DIODE, VACUUM_DIODE -> new String[] {"+", "-"};
             default -> new String[0];
         };

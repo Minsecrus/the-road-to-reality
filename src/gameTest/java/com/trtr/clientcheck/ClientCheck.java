@@ -1126,6 +1126,8 @@ public final class ClientCheck {
                 }
             }));
             plan.add(await("bench screen", () -> minecraft.screen instanceof com.trtr.circuit.client.BenchScreen, 20 * 20));
+            plan.add(waitTicks(5));
+            plan.addAll(shot("screen_bench_" + shown.name() + "_wiring.png", "screen", "circuit", array("BenchScreen, " + shown.name() + " board")));
             plan.add(act("try it", () -> {
                 if (minecraft.screen instanceof com.trtr.circuit.client.BenchScreen screen) screen.show(false, shown.use());
             }));

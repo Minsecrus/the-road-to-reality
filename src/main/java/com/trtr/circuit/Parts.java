@@ -3,6 +3,7 @@ package com.trtr.circuit;
 import java.util.List;
 import java.util.Locale;
 
+import com.trtr.semiconductor.Chip;
 import com.trtr.vacuum.VacuumModule;
 import com.trtr.vacuum.ValveBuild;
 import com.trtr.vacuum.ValveRules;
@@ -19,9 +20,17 @@ public final class Parts {
                 || stack.is(CircuitModule.VARIABLE_CAPACITOR.get()) || stack.is(CircuitModule.CRYSTAL_DETECTOR.get());
     }
 
+    private static final Part CHIP = new Part(Part.Kind.CHIP, 0, 0, 0);
+
+    /** 这件物品是什么元件；不是元件返回 null。集成电路没有 {@link Part} 组件，它的内容在 {@link Chip} 里。 */
+    public static Part of(ItemStack stack) {
+        Part part = Part.of(stack);
+        return part == null && stack.has(Chip.CHIP.get()) ? CHIP : part;
+    }
+
     /** 旋钮拧到 setting（0～1）时它相当于怎样一个元件。 */
     public static Part effective(ItemStack stack, float setting) {
-        Part part = Part.of(stack);
+        Part part = of(stack);
         if (part == null || !adjustable(stack)) return part;
         if (stack.is(CircuitModule.RHEOSTAT.get())) return new Part(part.kind(), part.a() * Math.max(0.005, setting), part.b(), part.c());
         if (stack.is(CircuitModule.VARIABLE_CAPACITOR.get())) return new Part(part.kind(), part.a() * (0.05 + 0.95 * setting), part.b(), part.c());
@@ -69,7 +78,7 @@ public final class Parts {
             }
             case TRANSISTOR -> part.c() > 0 ? part.c() : 0.15;
             case RELAY -> 4;
-            case CAPACITOR -> Double.MAX_VALUE;
+            case CAPACITOR, CHIP -> Double.MAX_VALUE;
         };
     }
 
@@ -100,6 +109,7 @@ public final class Parts {
             case TRANSISTOR -> Component.translatable(part.a() < 0 ? "part.trtr.transistor_pnp" : "part.trtr.transistor_npn",
                     String.format(Locale.ROOT, "%.0f", Math.abs(part.a())), si(part.c(), "W"));
             case RELAY -> Component.translatable("part.trtr.relay", si(part.a(), "A"), si(part.b(), "Ω"));
+            case CHIP -> Component.translatable("part.trtr.chip");
         };
     }
 
@@ -126,9 +136,9 @@ public final class Parts {
     }
 
     static void tooltip(ItemStack stack, List<Component> lines) {
-        Part part = Part.of(stack);
-        // A valve tells its own story, how it was built and what came of it.
-        if (part != null && !stack.has(VacuumModule.BUILD.get())) lines.add(describe(part).withStyle(ChatFormatting.DARK_AQUA));
+        // Valves, transistors and chips tell their own story, how they were built and what came of it.
+        Part part = stack.has(CircuitModule.MADE.get()) || stack.is(CircuitModule.CRYSTAL_DETECTOR.get()) ? of(stack) : null;
+        if (part != null) lines.add(describe(part).withStyle(ChatFormatting.DARK_AQUA));
         Making.Recipe recipe = stack.get(CircuitModule.MADE.get());
         if (recipe != null && recipe.kind().axes.length > 0 && !recipe.kind().axes[0].key().equals("ohms")) {
             lines.add(describe(recipe).copy().withStyle(ChatFormatting.GRAY));

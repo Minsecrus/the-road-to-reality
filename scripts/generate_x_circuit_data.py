@@ -316,6 +316,7 @@ T.update({
     'part.trtr.vacuum_diode': ('100 V 时 %s，灯丝 %s', '%s at 100 V, filament %s'), 'part.trtr.triode': ('放大 %s 倍，屏压 100 V 时 %s，灯丝 %s', 'Amplifies %s times, %s at 100 V, filament %s'),
     'part.trtr.transistor_npn': ('NPN，放大 %s 倍，最多散热 %s', 'NPN, gain %s, up to %s'), 'part.trtr.transistor_pnp': ('PNP，放大 %s 倍，最多散热 %s', 'PNP, gain %s, up to %s'),
     'part.trtr.relay': ('%s 吸合，线圈 %s', 'Pulls in at %s, coil %s'),
+    'part.trtr.chip': ('整块板子在里面，八只脚是它的端子', 'A whole board inside; its eight pins are the board\'s terminals'),
     'part.trtr.axis.ohms': ('阻值 %s', 'Resistance %s'), 'part.trtr.axis.turns': ('%s', '%s'), 'part.trtr.axis.former': ('筒子 %s', 'Former %s'), 'part.trtr.axis.core': ('%s', '%s'),
     'part.trtr.axis.area': ('箔片 %s', 'Foil %s'), 'part.trtr.axis.gap': ('纸厚 %s', 'Paper %s'), 'part.trtr.axis.plates': ('%s', '%s'),
     'part.trtr.axis.core.iron': ('铁芯', 'Iron core'), 'part.trtr.axis.core.air': ('空心', 'Air core'),

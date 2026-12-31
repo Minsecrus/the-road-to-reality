@@ -1,6 +1,8 @@
 package com.trtr.circuit;
 
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.Supplier;
 
 import com.mojang.serialization.Codec;
@@ -11,8 +13,11 @@ import com.trtr.TRTRItems;
 import com.trtr.TRTRMenus;
 import com.trtr.TRTRRecipes;
 import com.trtr.module.Module;
+import com.trtr.semiconductor.ChipDesign;
 import com.trtr.settler.Professions;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
@@ -129,11 +134,28 @@ public final class CircuitModule {
         Part.PART.getId(); // registers the component
         Etching.register();
         Professions.register(new AssemblerJob());
+        ChipDesign.registerSource(CircuitModule::design);
         modBus.addListener(RegisterPayloadHandlersEvent.class, CircuitPayloads::register);
         NeoForge.EVENT_BUS.addListener(ItemTooltipEvent.class, event -> Parts.tooltip(event.getItemStack(), event.getToolTip()));
         NeoForge.EVENT_BUS.addListener(PlayerInteractEvent.RightClickBlock.class, Etching::onRightClick);
         NeoForge.EVENT_BUS.addListener(ServerChatEvent.class, CircuitModule::spoken);
         NeoForge.EVENT_BUS.addListener(LevelEvent.Unload.class, Ether::forget);
+    }
+
+    /** 一块装好的板子就是一张芯片的图：掩模台照它刻。 */
+    private static ChipDesign design(ItemStack stack) {
+        Board board = Board.of(stack);
+        if (board == null || board.parts().isEmpty()) return null;
+        Map<Part.Kind, Integer> counts = new EnumMap<>(Part.Kind.class);
+        double ohms = 0, farads = 0;
+        for (Board.Placed placed : board.parts()) {
+            Part part = placed.part();
+            counts.merge(part.kind(), 1, Integer::sum);
+            if (part.kind() == Part.Kind.RESISTOR) ohms += part.a();
+            if (part.kind() == Part.Kind.CAPACITOR) farads += part.a();
+        }
+        return Board.CODEC.encodeStart(NbtOps.INSTANCE, board).result().orElse(null) instanceof CompoundTag tag
+                ? new ChipDesign(stack.getHoverName().getString(), counts, ohms, farads, tag) : null;
     }
 
     /** 站在开着的话筒跟前说的话，也从天线出去。 */
