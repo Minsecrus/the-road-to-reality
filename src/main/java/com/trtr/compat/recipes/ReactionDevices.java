@@ -58,6 +58,9 @@ final class ReactionDevices {
         at("block.trtr.bulk_pile", "lime_slaking", "carbon_combustion", "pyrite_roasting");
         at("block.trtr.kiln", "tungstic_calcination");
         at("compat.trtr.site.mine", "firedamp_combustion", "firedamp_afterdamp");
+        at("block.trtr.cracking_still", "cracking_hexadecane", "cracking_icosane", "cracking_pentacosane",
+                "cat_cracking_hexadecane", "cat_cracking_icosane", "coking_bitumen");
+        at("block.trtr.hydrotreater", "hydrodesulfurization");
         at("block.trtr.neutralization_pond", "mercury_fixation");
         at("compat.trtr.site.waste_heap", "sulfide_waste_weathering");
         at("compat.trtr.site.vessel", "caustic_carbonation", "nitric_absorption", "ammonium_nitrate_formation", "bayer_precipitation", "cryolite_synthesis",

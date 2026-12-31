@@ -24,6 +24,8 @@ import net.minecraft.world.level.block.state.BlockState;
 public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<MechanicalBlockEntity, MechLink>
         implements PowerNode {
     private PowerSettlement.Result last = PowerSettlement.Result.IDLE;
+    /** 注过润滑油的轴承到这一刻为止损耗减半（石油模块的油壶；{@link com.trtr.process.PetroleumRules#OILED_LOSS_FACTOR}）。 */
+    private long oiledUntil;
 
     protected MechanicalBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -74,7 +76,32 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
 
     @Override
     public double loss() {
-        return getBlockState().getBlock() instanceof MechBlock block ? block.loss() : 0;
+        double loss = getBlockState().getBlock() instanceof MechBlock block ? block.loss() : 0;
+        return oiled() ? loss * com.trtr.process.PetroleumRules.OILED_LOSS_FACTOR : loss;
+    }
+
+    /** 油还没干。 */
+    public boolean oiled() {
+        return level != null && level.getGameTime() < oiledUntil;
+    }
+
+    /** 注油（石油模块的油壶）：到 untilGameTime 为止损耗减半。 */
+    public void oil(long untilGameTime) {
+        oiledUntil = untilGameTime;
+        rejoinNetwork(); // 路径效率是按拓扑缓存的：损耗变了要重算
+        setChanged();
+    }
+
+    @Override
+    protected void saveAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (oiledUntil > 0) tag.putLong("oiled_until", oiledUntil);
+    }
+
+    @Override
+    protected void loadAdditional(net.minecraft.nbt.CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        oiledUntil = tag.getLong("oiled_until");
     }
 
     @Override
