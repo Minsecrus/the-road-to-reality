@@ -1,0 +1,13 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/overhead_wire_insulator",
+    "overhead_wire_insulator": "trtr:block/overhead_wire_insulator",
+    "overhead_wire_insulator_top": "trtr:block/overhead_wire_insulator_top"
+  },
+  "elements": [
+    {"from": [5.3, 4.3, 5.3], "to": [10.7, 5.07, 10.7], "faces": {"north": {"texture": "#overhead_wire_insulator"}, "south": {"texture": "#overhead_wire_insulator"}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top"}, "down": {"texture": "#overhead_wire_insulator_top"}}},
+    {"from": [6.4, 5.07, 6.4], "to": [9.6, 5.7, 9.6], "faces": {"north": {"texture": "#overhead_wire_insulator"}, "south": {"texture": "#overhead_wire_insulator"}, "east": {"texture": "#overhead_wire_insulator"}, "west": {"texture": "#overhead_wire_insulator"}, "up": {"texture": "#overhead_wire_insulator_top"}}}
+  ]
+}

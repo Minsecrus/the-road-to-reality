@@ -1,0 +1,24 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/utility_pole",
+    "utility_pole": "trtr:block/utility_pole",
+    "utility_pole_top": "trtr:block/utility_pole_top",
+    "galvanised_steel": "trtr:block/galvanised_steel",
+    "trim": "trtr:block/fire/trim",
+    "crossarm_timber": "trtr:block/crossarm_timber",
+    "crossarm_brace": "trtr:block/crossarm_brace"
+  },
+  "elements": [
+    {"from": [5, 0, 6], "to": [11, 15, 10], "faces": {"north": {"texture": "#utility_pole"}, "south": {"texture": "#utility_pole"}, "east": {"texture": "#utility_pole"}, "west": {"texture": "#utility_pole"}, "up": {"texture": "#utility_pole_top"}, "down": {"texture": "#utility_pole_top", "cullface": "down"}}},
+    {"from": [6, 0.02, 5], "to": [10, 15.02, 11], "faces": {"north": {"texture": "#utility_pole"}, "south": {"texture": "#utility_pole"}, "east": {"texture": "#utility_pole"}, "west": {"texture": "#utility_pole"}, "up": {"texture": "#utility_pole_top"}, "down": {"texture": "#utility_pole_top"}}},
+    {"from": [6.5, 15, 6.5], "to": [9.5, 16, 9.5], "faces": {"north": {"texture": "#utility_pole_top"}, "south": {"texture": "#utility_pole_top"}, "east": {"texture": "#utility_pole_top"}, "west": {"texture": "#utility_pole_top"}, "up": {"texture": "#utility_pole_top", "cullface": "up"}, "down": {"texture": "#utility_pole_top"}}},
+    {"from": [7.5, 16, 7.5], "to": [8.5, 25.5, 8.5], "faces": {"north": {"texture": "#galvanised_steel", "uv": [7.5, 6.5, 8.5, 16]}, "south": {"texture": "#galvanised_steel", "uv": [7.5, 6.5, 8.5, 16]}, "east": {"texture": "#galvanised_steel", "uv": [7.5, 6.5, 8.5, 16]}, "west": {"texture": "#galvanised_steel", "uv": [7.5, 6.5, 8.5, 16]}, "up": {"texture": "#galvanised_steel"}}},
+    {"from": [7, 25.5, 7], "to": [9, 27, 9], "faces": {"north": {"texture": "#trim", "uv": [4, 0, 6, 1.5]}, "south": {"texture": "#trim", "uv": [4, 0, 6, 1.5]}, "east": {"texture": "#trim", "uv": [4, 0, 6, 1.5]}, "west": {"texture": "#trim", "uv": [4, 0, 6, 1.5]}, "up": {"texture": "#trim", "uv": [4, 0, 6, 2]}, "down": {"texture": "#trim", "uv": [4, 0, 6, 2]}}},
+    {"from": [-10, 5, 6.5], "to": [26, 8, 9.5], "faces": {"north": {"texture": "#crossarm_timber", "uv": [0, 8, 16, 11]}, "south": {"texture": "#crossarm_timber", "uv": [0, 8, 16, 11]}, "east": {"texture": "#crossarm_timber"}, "west": {"texture": "#crossarm_timber"}, "up": {"texture": "#crossarm_timber", "uv": [0, 0, 16, 3]}, "down": {"texture": "#crossarm_timber", "uv": [0, 6.5, 16, 9.5]}}},
+    {"from": [4.5, 4.6, 4.5], "to": [11.5, 8.4, 11.5], "faces": {"north": {"texture": "#galvanised_steel"}, "south": {"texture": "#galvanised_steel"}, "east": {"texture": "#galvanised_steel"}, "west": {"texture": "#galvanised_steel"}, "up": {"texture": "#galvanised_steel"}, "down": {"texture": "#galvanised_steel"}}},
+    {"from": [-3, -2, 8], "to": [5, 5, 8], "faces": {"north": {"texture": "#crossarm_brace", "uv": [0, 0, 16, 16]}, "south": {"texture": "#crossarm_brace", "uv": [16, 0, 0, 16]}}},
+    {"from": [11, -2, 8], "to": [19, 5, 8], "faces": {"north": {"texture": "#crossarm_brace", "uv": [16, 0, 0, 16]}, "south": {"texture": "#crossarm_brace", "uv": [0, 0, 16, 16]}}}
+  ]
+}

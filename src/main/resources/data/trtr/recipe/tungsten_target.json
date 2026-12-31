@@ -1,0 +1,26 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:holds",
+      "substance": "tungsten",
+      "mol": 4,
+      "share": 0.9,
+      "form": "bar"
+    },
+    {
+      "item": "minecraft:copper_ingot"
+    },
+    {
+      "item": "minecraft:copper_ingot"
+    },
+    {
+      "item": "trtr:pressing_mold"
+    }
+  ],
+  "result": {
+    "id": "trtr:tungsten_target",
+    "count": 2
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:glass_flask"
+    },
+    {
+      "type": "trtr:holds",
+      "substance": "scheelite",
+      "mol": 0.05,
+      "share": 0.8,
+      "form": "loose"
+    }
+  ],
+  "result": {
+    "id": "trtr:screen_flask",
+    "count": 1
+  }
+}

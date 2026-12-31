@@ -47,8 +47,8 @@ public final class HaulageModule {
     public static final DeferredHolder<EntityType<?>, EntityType<SteamLocomotive>> STEAM_LOCOMOTIVE = ENTITIES.register("steam_locomotive",
             () -> EntityType.Builder.<SteamLocomotive>of(SteamLocomotive::new, MobCategory.MISC).sized(0.98F, 1.2F).clientTrackingRange(10)
                     .build("steam_locomotive"));
-    public static final DeferredItem<SteamLocomotive.LocomotiveItem> STEAM_LOCOMOTIVE_ITEM = TRTRItems.ITEMS.registerItem("steam_locomotive",
-            SteamLocomotive.LocomotiveItem::new, new Item.Properties().stacksTo(1));
+    public static final DeferredItem<Locomotive.LocomotiveItem> STEAM_LOCOMOTIVE_ITEM = TRTRItems.ITEMS.registerItem("steam_locomotive",
+            properties -> new Locomotive.LocomotiveItem(properties, SteamLocomotive::onRail), new Item.Properties().stacksTo(1));
 
     private static final java.util.Set<String> HINTS = java.util.Set.of("back_basket", "ox_cart", "steam_locomotive");
 

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "A A",
+    " M "
+  ],
+  "key": {
+    "A": {
+      "item": "trtr:angle_iron"
+    },
+    "M": {
+      "item": "trtr:lattice_mast"
+    }
+  },
+  "result": {
+    "id": "trtr:tower_crossarm",
+    "count": 1
+  }
+}

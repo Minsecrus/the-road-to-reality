@@ -177,6 +177,8 @@ public class AlternatingCurrentGameTests {
             settle(helper, at(4, 1));
             settle(helper, at(1, 3));
         }
+        ElectricSettlement.Result direct = settle(helper, at(4, 1));
+        helper.assertTrue(direct.generation() >= direct.demand() && direct.supply().near(110), "The arc's twenty volts are asked for too: " + direct);
         helper.assertTrue(battery.storedJoules() > 3000, "The rectifier charges the battery: " + battery.storedJoules());
 
         first.setPhase(0);

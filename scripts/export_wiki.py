@@ -103,7 +103,10 @@ def item_name(item: str) -> str:
 ALL_ITEMS = set(DUMP['all_items'])
 TAGS = WIKI['item_tags']
 EMPTY_PAILS = {'trtr:water_pail': ['trtr:wooden_bucket', 'minecraft:water_bucket'], 'trtr:milk_pail': ['trtr:wooden_milk_bucket', 'minecraft:milk_bucket'],
-               'trtr:stainless_steel': ['trtr:alloy_steel_ingot']}
+               'trtr:stainless_steel': ['trtr:alloy_steel_ingot'], 'trtr:soft_glass_seal_wire': ['trtr:seal_wire']}
+# trtr:holds, so much of a substance: what it comes as.
+HOLDS_AS = {'bar': 'trtr:sintered_metal_bar', 'wire': 'trtr:fine_wire'}
+LOOSE_METALS = {'nickel', 'magnesium', 'aluminum'}
 
 
 def options(ingredient) -> list[str]:
@@ -116,6 +119,9 @@ def options(ingredient) -> list[str]:
         found = [ident(ingredient['item'])]
     elif ingredient.get('type') in EMPTY_PAILS:
         found = list(EMPTY_PAILS[ingredient['type']])
+    elif ingredient.get('type') == 'trtr:holds':
+        loose = 'trtr:metal_button' if ingredient['substance'] in LOOSE_METALS else 'trtr:crystals'
+        found = [HOLDS_AS.get(ingredient.get('form'), loose)]
     elif 'items' in ingredient:
         found = [ident(item) for item in ([ingredient['items']] if isinstance(ingredient['items'], str) else ingredient['items'])]
     elif 'base' in ingredient:
@@ -216,6 +222,9 @@ def created_in_code() -> dict:
 
 # Where the items come from that no data file names, checked in the code. Words a player can act on; {id} is an item.
 BY_HAND = {
+    'seal_wire': '芯料（铂、镍铁合金或一卷钨{fine_wire}）、一块铜锭和{draw_plate}合成，出 16 根，拉丝板留下',
+    'valve_blank': '在{valve_bench}上从{valve_stem}装起，套上{glass_flask}封口', 'dud_valve': '没抽干净、封裂了、照得太久的管子',
+    'dewar_flask': '{open_dewar}放进{mercury_vacuum_pump}抽空夹层',
     'fused_quartz': '{resistance_furnace}里只装沙子，四份以上，自己烧到 2100 K，保温一分钟', 'trichlorosilane_bottle': '{rectifying_column}装上{reagent_bottle}蒸粗三氯氢硅',
     'germanium_tetrachloride_bottle': '{rectifying_column}装上{reagent_bottle}蒸粗四氯化锗', 'pure_germanium_dioxide': '{etching_sink}里倒清水，放进{germanium_tetrachloride_bottle}',
     'germanium_bar': '{diffusion_furnace}里通氢还原二氧化锗，再升温化成条', 'silicon_rod': '{siemens_reactor}里从{trichlorosilane_bottle}长出来',
@@ -243,6 +252,7 @@ BY_HAND = {
     'platinum_net': '铂丝拉成；用过的可以溶在王水里回收再做', 'platinum_gauze': '铂在合成格里织成',
     'hand_lodestone': '敲{magnetite_float}，四块里约出一块', 'waste_rock_dump': '{ore_sorting_table}旁边自己堆起来',
     'anode_slime': '{copper_refining_cell}精炼粗铜，沉在槽底', 'overhead_wire': '金属、{draw_plate}和{porcelain_insulator}放进合成格，一块出八段',
+    'conductor_coil': '一块金属和{draw_plate}放进合成格', 'steel_cored_coil': '八卷铝的{conductor_coil}和一卷{wire_rope}放进合成格',
     'busbar': '三块金属和{porcelain_insulator}放进合成格，出两段', 'iron_red_pigment': '两份黄铁矿烧渣放进合成格研细',
     'plant_fiber': '打草丛和蕨，四次约有三次；收成熟的小麦得两份，剪刀剪的没有',
     'sinew': '牛、马、疣猪兽、北极熊掉落', 'horn': '牛掉落，两头里约有一头', 'raw_fat': '牛、猪、羊、疣猪兽、北极熊掉落',
@@ -282,6 +292,7 @@ BY_HAND = {
     'liquation_cake': '含银粗铜和铅同炉熔化，浇锭', 'silver_button': '{crude_lead}放在{cupellation_hearth}的灰皿上吹，铅吹尽后留下', 'silver_ingot': '银扣进{crucible_furnace}浇锭',
     'zinc_ingot': '{zinc_retort}里用木炭还原炉甘石', 'brass_ingot': '铜和锌同炉熔化，或敲开烧好的{cementation_crucible}', 'bone_ash': '骨头入窑烧',
     'carbon_filament': '{filament_pack}入窑烧',
+    'dry_cell': '{zinc_ingot}、软锰矿、木炭和氯化铵晶体在合成格里配，一次最多四节', 'spent_dry_cell': '{dry_cell}用完了剩下的',
     'litharge': '灰吹时拿锹从灰皿边上耙', 'amalgam': '{mercury_flask}和含金银的{crushed_ore}合成', 'spent_cupel': '灰吹完一炉，换下来的灰皿',
     'mercury_flask': '{zinc_retort}里蒸朱砂', 'sulfur': '{zinc_retort}里蒸自然硫或黄铁矿', 'green_vitriol': '黄铁矿铺在{weathering_bed}上风化',
     'cementation_crucible': '铜锭、炉甘石、木炭和{crucible}合成，再入窑烧', 'wooden_milk_bucket': '拿空{wooden_bucket}对着成年的牛或山羊右键',

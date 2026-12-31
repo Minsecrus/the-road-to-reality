@@ -43,6 +43,22 @@ public class LampBlock extends ElectricBlock {
         }
     }
 
+    /** 有寿命的灯：烧断了只剩灯座，换一只新的右键装上（vacuum.LampRules）。 */
+    public interface Worn {
+        boolean wornOut();
+    }
+
+    /** 换下来的灯座。 */
+    public static void giveHolder(Player player) {
+        com.trtr.crafting.KnappingMenu.give(player, new ItemStack(ElectricModule.PORCELAIN_INSULATOR.get()));
+    }
+
+    @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        return params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY) instanceof Worn lamp && lamp.wornOut()
+                ? java.util.List.of(new ItemStack(ElectricModule.PORCELAIN_INSULATOR.get())) : super.getDrops(state, params);
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);

@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MAS",
+    "KCK",
+    "BFB"
+  ],
+  "key": {
+    "M": {
+      "item": "trtr:magneto"
+    },
+    "A": {
+      "item": "trtr:carburettor"
+    },
+    "S": {
+      "item": "trtr:spark_plug"
+    },
+    "K": {
+      "item": "trtr:engine_piston"
+    },
+    "C": {
+      "item": "trtr:bored_cylinder"
+    },
+    "B": {
+      "item": "trtr:bearing"
+    },
+    "F": {
+      "item": "trtr:machined_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:petrol_engine",
+    "count": 1
+  }
+}

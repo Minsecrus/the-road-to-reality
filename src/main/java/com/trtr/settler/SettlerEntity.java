@@ -969,7 +969,7 @@ public class SettlerEntity extends PathfinderMob {
             BlockPos target = task.target();
             settler.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
             if (!reach.arrived()) {
-                if (settler.profession() instanceof CarterJob carter && carter.leading(settler)) return; // the ox is behind: he waits for it
+                if (settler.profession() instanceof CarterJob carter && carter.leading(settler, target)) return; // the ox is behind: he waits for it
                 if (reach.step()) return;
                 if (reach.hopeless() && settler.level() instanceof ServerLevel server && settler.settlement() != null) {
                     Settlements.notify(server, settler.settlement(), Component.translatable("message.trtr.settler_cannot_reach",
