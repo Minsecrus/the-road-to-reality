@@ -1152,6 +1152,7 @@ public final class ClientCheck {
             net.minecraft.server.level.ServerLevel level = player.serverLevel();
             var settlement = com.trtr.settler.SettlementData.get(level).nearest(player.blockPosition(), 32);
             BlockPos desk = player.blockPosition().offset(2, 0, 0);
+            scribeDesk = desk;
             level.setBlock(desk, net.minecraft.world.level.block.Blocks.LECTERN.defaultBlockState(), 3);
             for (int shelf = 0; shelf < 12; shelf++) {
                 level.setBlock(desk.offset(2 + shelf / 9, shelf / 3 % 3, shelf % 3 - 1), net.minecraft.world.level.block.Blocks.BOOKSHELF.defaultBlockState(), 3);
@@ -1186,10 +1187,12 @@ public final class ClientCheck {
         plan.add(waitTicks(5));
     }
 
+    /** 记下来，不从玩家的位置推：居民会把人挤开。 */
+    private static BlockPos scribeDesk;
+
     private static int scribeOrders() {
-        MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
-        BlockPos desk = server.getPlayerList().getPlayers().getFirst().blockPosition().offset(2, 0, 0);
-        return com.trtr.settler.SettlementData.get(server.overworld()).at(desk).openDesk(desk).orders().size();
+        var level = Minecraft.getInstance().getSingleplayerServer().overworld();
+        return com.trtr.settler.SettlementData.get(level).at(scribeDesk).openDesk(scribeDesk).orders().size();
     }
 
     private static java.util.stream.Stream<net.minecraft.client.gui.components.Button> labelled(String part) {
