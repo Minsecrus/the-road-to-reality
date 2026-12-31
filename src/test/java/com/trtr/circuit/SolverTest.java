@@ -57,7 +57,7 @@ class SolverTest {
         net.resistor(emitter, 0, 1000);
         solver = solved(net);
         double[] pins = solver.deviceCurrents(0);
-        assertEquals(50, pins[0] / pins[1], 2); // the collector leaks a microampere or so of its own
+        assertEquals(50, (pins[0] - 1.5e-6) / (pins[1] + 0.5e-6), 0.1); // less what the reversed collector junction leaks: Is (1 + 1/2) and Is / 2
         assertEquals(1 - 1e4 * pins[1] - 0.0257 * Math.log(1 + pins[0] / 1e-6), solver.volts(emitter), 1e-4);
     }
 
