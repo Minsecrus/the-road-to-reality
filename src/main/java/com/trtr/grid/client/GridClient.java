@@ -138,7 +138,7 @@ public final class GridClient {
             for (int i = 0; i <= pieces; i++) {
                 double out = reach * i / pieces;
                 Vec3 at = from.add(along.scale(out));
-                double ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, Mth.floor(at.x), Mth.floor(at.z)) + 0.04;
+                double ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(at.x), Mth.floor(at.z)) + 0.04;
                 points[i] = new Vec3(at.x, i == 0 ? from.y : Math.max(Math.min(ground, from.y), from.y - 2.5 * out), at.z);
             }
             return points;

@@ -29,9 +29,9 @@ final class PowerLineRigs {
         for (int layer = 0; layer < layers; layer++) rig.use(x, height, z, rig.stack("porcelain_insulator", 3), UP);
     }
 
-    private static void bushing(Rig rig, int x, int z, int layers) {
-        rig.set(x, 0, z, "line_bushing[facing=up]");
-        for (int layer = 0; layer < layers; layer++) rig.use(x, 0, z, rig.stack("porcelain_insulator"), UP);
+    private static void bushing(Rig rig, int x, int y, int z, int layers) {
+        rig.set(x, y, z, "line_bushing[facing=up]");
+        for (int layer = 0; layer < layers; layer++) rig.use(x, y, z, rig.stack("porcelain_insulator"), UP);
     }
 
     private static void string(Rig rig, ItemStack line, int x0, int y0, int z0, int x1, int y1, int z1) {
@@ -39,38 +39,43 @@ final class PowerLineRigs {
     }
 
     /** Two coils side by side, cores together, the first at x: the west one with so many wires, the east one with so many. */
-    private static void transformer(Rig rig, int x, int z, int west, int east) {
-        rig.set(x, 0, z, "transformer_coil[facing=west]");
-        rig.set(x + 1, 0, z, "transformer_coil[facing=east]");
-        ((TransformerCoilBlockEntity) rig.be(x, 0, z)).wind(west, COPPER.scaled(0.125));
-        ((TransformerCoilBlockEntity) rig.be(x + 1, 0, z)).wind(east, COPPER.scaled(0.125));
+    private static void transformer(Rig rig, int x, int y, int z, int west, int east) {
+        rig.set(x, y, z, "transformer_coil[facing=west]");
+        rig.set(x + 1, y, z, "transformer_coil[facing=east]");
+        ((TransformerCoilBlockEntity) rig.be(x, y, z)).wind(west, COPPER.scaled(0.125));
+        ((TransformerCoilBlockEntity) rig.be(x + 1, y, z)).wind(east, COPPER.scaled(0.125));
     }
 
     static void register() {
         add(Hall.GRID, "power_line", 43, 10, rig -> {
             // Turbine and alternator at 110 V, up to 2200 V, breaker, bushing, pole, tower, bushing, down again, lamps.
+            // The high-voltage ends stand on plinths: nobody walks into them.
             rig.turbine(1, 8, 4);
             rig.set(1, 0, 7, "iron_shaft[axis=z]");
             rig.set(1, 0, 6, "alternator");
-            transformer(rig, 2, 6, 2, 40);
-            rig.set(4, 0, 6, "oil_circuit_breaker[facing=north]");
-            rig.use(4, 0, 6, rig.stack("plant_oil", OilBreakerBlockEntity.OIL), UP);
-            bushing(rig, 5, 6, 3);
+            for (int y = 1; y <= 3; y++) rig.wire(1, y, 6, "overhead_wire");
+            rig.fill(2, 0, 6, 5, 2, 6, "minecraft:stone_bricks");
+            transformer(rig, 2, 3, 6, 2, 40);
+            rig.set(4, 3, 6, "oil_circuit_breaker[facing=north]");
+            rig.use(4, 3, 6, rig.stack("plant_oil", OilBreakerBlockEntity.OIL), UP);
+            bushing(rig, 5, 3, 6, 3);
             support(rig, 12, 3, 5, "utility_pole", "pole_crossarm", 3);
             support(rig, 28, 3, 8, "lattice_mast", "tower_crossarm", 4);
-            bushing(rig, 36, 4, 3);
-            string(rig, coils(16), 5, 0, 6, 12, 5, 3);
+            rig.fill(36, 0, 4, 38, 2, 4, "minecraft:stone_bricks");
+            bushing(rig, 36, 3, 4, 3);
+            string(rig, coils(16), 5, 3, 6, 12, 5, 3);
             string(rig, coils(16), 12, 5, 3, 28, 8, 3);
-            string(rig, coils(16), 28, 8, 3, 36, 0, 4);
+            string(rig, coils(16), 28, 8, 3, 36, 3, 4);
             string(rig, rig.stack("wire_rope", 4), 12, 5, 3, 28, 8, 3);
-            transformer(rig, 37, 4, 40, 2);
+            transformer(rig, 37, 3, 4, 40, 2);
+            for (int y = 1; y <= 3; y++) rig.wire(39, y, 4, "overhead_wire");
             for (int x = 39; x <= 41; x++) {
                 rig.wire(x, 0, 4, "overhead_wire");
                 rig.set(x, 0, 5, "arc_lamp");
             }
-            rig.set(39, 0, 3, "voltmeter");
+            rig.wire(39, 0, 3, "voltmeter");
             rig.set(41, 0, 3, "incandescent_lamp");
-            OilBreakerBlockEntity breaker = rig.be(4, 0, 6);
+            OilBreakerBlockEntity breaker = rig.be(4, 3, 6);
             rig.check(breaker.command() == null, "the breaker does not close: " + breaker.status().getString());
             rig.supply("utility_pole", 16);
             rig.supply("pole_crossarm", 4);

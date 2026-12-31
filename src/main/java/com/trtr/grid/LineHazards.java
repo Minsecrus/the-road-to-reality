@@ -83,7 +83,10 @@ public final class LineHazards {
         if (time % 20 != 0) return;
         for (LineSpan span : live) weather(data, span, hazards);
         insulation(data);
-        if (time % 100 == 0) farLight(level, data);
+        if (time % 100 == 0) {
+            data.prune();
+            farLight(level, data);
+        }
         if (time % 100 == 0 && hazards) {
             for (LineSpan span : live) if (span.a.volts() > PowerLines.HIGH_VOLTS) touching(level, span);
         }

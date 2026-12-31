@@ -122,6 +122,13 @@ public final class LineData extends SavedData {
         setDirty();
     }
 
+    /** 方块不在了、却没人来销账的（区块重新生成过）：去掉。 */
+    void prune() {
+        for (LineSupport support : List.copyOf(supports.values())) {
+            if (level.isLoaded(support.pos) && !(level.getBlockState(support.pos).getBlock() instanceof SupportBlock)) remove(support);
+        }
+    }
+
     void setLayers(LineSupport support, int layers) {
         support.layers = Math.clamp(layers, 0, support.kind.maxLayers);
         changed(support);
