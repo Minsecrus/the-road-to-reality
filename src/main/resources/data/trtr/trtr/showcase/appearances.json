@@ -240,12 +240,6 @@
     "trtr:atmospheric_engine[facing=east,running=true]",
     "trtr:atmospheric_engine[facing=east,running=false]"
   ],
-  "trtr:autoclave": [
-    "trtr:autoclave[facing=north]",
-    "trtr:autoclave[facing=south]",
-    "trtr:autoclave[facing=west]",
-    "trtr:autoclave[facing=east]"
-  ],
   "trtr:azurite_ore": [
     "trtr:azurite_ore[grade=poor]",
     "trtr:azurite_ore[grade=medium]",
@@ -620,16 +614,6 @@
   ],
   "trtr:calamine_violet": [
     "trtr:calamine_violet"
-  ],
-  "trtr:calender": [
-    "trtr:calender[facing=north,running=true]",
-    "trtr:calender[facing=north,running=false]",
-    "trtr:calender[facing=south,running=true]",
-    "trtr:calender[facing=south,running=false]",
-    "trtr:calender[facing=west,running=true]",
-    "trtr:calender[facing=west,running=false]",
-    "trtr:calender[facing=east,running=true]",
-    "trtr:calender[facing=east,running=false]"
   ],
   "trtr:camshaft": [
     "trtr:camshaft[axis=x,running=true]",
@@ -1430,16 +1414,6 @@
     "trtr:exhaust_bench[facing=east,show=2]",
     "trtr:exhaust_bench[facing=east,show=3]"
   ],
-  "trtr:extruder": [
-    "trtr:extruder[facing=north,running=true]",
-    "trtr:extruder[facing=north,running=false]",
-    "trtr:extruder[facing=south,running=true]",
-    "trtr:extruder[facing=south,running=false]",
-    "trtr:extruder[facing=west,running=true]",
-    "trtr:extruder[facing=west,running=false]",
-    "trtr:extruder[facing=east,running=true]",
-    "trtr:extruder[facing=east,running=false]"
-  ],
   "trtr:feeder": [
     "trtr:feeder[facing=north,triggered=true]",
     "trtr:feeder[facing=north,triggered=false]",
@@ -1455,9 +1429,6 @@
     "trtr:field_flag[facing=south]",
     "trtr:field_flag[facing=west]",
     "trtr:field_flag[facing=east]"
-  ],
-  "trtr:film_sheet": [
-    "trtr:film_sheet"
   ],
   "trtr:filter_rack": [
     "trtr:filter_rack[fill=0,fitted=true,liquid=water]",
@@ -2099,72 +2070,6 @@
   "trtr:infirmary_sign": [
     "trtr:infirmary_sign"
   ],
-  "trtr:insulated_cable": [
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=true,south=true,up=true,west=true]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=true,south=true,up=true,west=false]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=true,south=true,up=false,west=true]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=true,south=true,up=false,west=false]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=true,south=false,up=true,west=true]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=true,south=false,up=true,west=false]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=true,south=false,up=false,west=true]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=true,south=false,up=false,west=false]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=false,south=true,up=true,west=true]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=false,south=true,up=true,west=false]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=false,south=true,up=false,west=true]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=false,south=true,up=false,west=false]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=false,south=false,up=true,west=true]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=false,south=false,up=true,west=false]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=false,south=false,up=false,west=true]",
-    "trtr:insulated_cable[down=true,east=true,facing=north,north=false,south=false,up=false,west=false]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=true,south=true,up=true,west=true]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=true,south=true,up=true,west=false]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=true,south=true,up=false,west=true]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=true,south=true,up=false,west=false]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=true,south=false,up=true,west=true]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=true,south=false,up=true,west=false]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=true,south=false,up=false,west=true]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=true,south=false,up=false,west=false]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=false,south=true,up=true,west=true]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=false,south=true,up=true,west=false]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=false,south=true,up=false,west=true]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=false,south=true,up=false,west=false]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=false,south=false,up=true,west=true]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=false,south=false,up=true,west=false]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=false,south=false,up=false,west=true]",
-    "trtr:insulated_cable[down=true,east=false,facing=north,north=false,south=false,up=false,west=false]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=true,south=true,up=true,west=true]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=true,south=true,up=true,west=false]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=true,south=true,up=false,west=true]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=true,south=true,up=false,west=false]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=true,south=false,up=true,west=true]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=true,south=false,up=true,west=false]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=true,south=false,up=false,west=true]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=true,south=false,up=false,west=false]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=false,south=true,up=true,west=true]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=false,south=true,up=true,west=false]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=false,south=true,up=false,west=true]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=false,south=true,up=false,west=false]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=false,south=false,up=true,west=true]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=false,south=false,up=true,west=false]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=false,south=false,up=false,west=true]",
-    "trtr:insulated_cable[down=false,east=true,facing=north,north=false,south=false,up=false,west=false]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=true,south=true,up=true,west=true]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=true,south=true,up=true,west=false]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=true,south=true,up=false,west=true]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=true,south=true,up=false,west=false]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=true,south=false,up=true,west=true]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=true,south=false,up=true,west=false]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=true,south=false,up=false,west=true]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=true,south=false,up=false,west=false]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=false,south=true,up=true,west=true]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=false,south=true,up=true,west=false]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=false,south=true,up=false,west=true]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=false,south=true,up=false,west=false]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=false,south=false,up=true,west=true]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=false,south=false,up=true,west=false]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=false,south=false,up=false,west=true]",
-    "trtr:insulated_cable[down=false,east=false,facing=north,north=false,south=false,up=false,west=false]"
-  ],
   "trtr:iron_anvil": [
     "trtr:iron_anvil[facing=north,occupied=true]",
     "trtr:iron_anvil[facing=north,occupied=false]",
@@ -2301,12 +2206,6 @@
     "trtr:knife_switch[facing=west,open=false]",
     "trtr:knife_switch[facing=east,open=true]",
     "trtr:knife_switch[facing=east,open=false]"
-  ],
-  "trtr:kok_saghyz": [
-    "trtr:kok_saghyz[age=0]",
-    "trtr:kok_saghyz[age=2]",
-    "trtr:kok_saghyz[age=4]",
-    "trtr:kok_saghyz[age=7]"
   ],
   "trtr:large_barrel": [
     "trtr:large_barrel[fill=0,liquid=water]",
@@ -3131,30 +3030,6 @@
     "trtr:planer[facing=east,running=true]",
     "trtr:planer[facing=east,running=false]"
   ],
-  "trtr:plastic_pail": [
-    "trtr:plastic_pail[fill=0,liquid=water]",
-    "trtr:plastic_pail[fill=1,liquid=water]",
-    "trtr:plastic_pail[fill=1,liquid=brine]",
-    "trtr:plastic_pail[fill=1,liquid=acid]",
-    "trtr:plastic_pail[fill=1,liquid=lye]",
-    "trtr:plastic_pail[fill=1,liquid=oil]",
-    "trtr:plastic_pail[fill=1,liquid=crude]",
-    "trtr:plastic_pail[fill=2,liquid=water]",
-    "trtr:plastic_pail[fill=2,liquid=brine]",
-    "trtr:plastic_pail[fill=2,liquid=acid]",
-    "trtr:plastic_pail[fill=2,liquid=lye]",
-    "trtr:plastic_pail[fill=2,liquid=oil]",
-    "trtr:plastic_pail[fill=2,liquid=crude]"
-  ],
-  "trtr:plastic_tank": [
-    "trtr:plastic_tank[fill=0,liquid=water]",
-    "trtr:plastic_tank[fill=2,liquid=water]",
-    "trtr:plastic_tank[fill=2,liquid=brine]",
-    "trtr:plastic_tank[fill=2,liquid=acid]",
-    "trtr:plastic_tank[fill=2,liquid=lye]",
-    "trtr:plastic_tank[fill=2,liquid=oil]",
-    "trtr:plastic_tank[fill=2,liquid=crude]"
-  ],
   "trtr:plating_bath": [
     "trtr:plating_bath[facing=north]",
     "trtr:plating_bath[facing=south]",
@@ -3209,15 +3084,6 @@
     "trtr:pressure_switch[facing=down,power=1]",
     "trtr:pressure_switch[facing=down,power=8]"
   ],
-  "trtr:ptfe_lined_tank": [
-    "trtr:ptfe_lined_tank[fill=0,liquid=water]",
-    "trtr:ptfe_lined_tank[fill=2,liquid=water]",
-    "trtr:ptfe_lined_tank[fill=2,liquid=brine]",
-    "trtr:ptfe_lined_tank[fill=2,liquid=acid]",
-    "trtr:ptfe_lined_tank[fill=2,liquid=lye]",
-    "trtr:ptfe_lined_tank[fill=2,liquid=oil]",
-    "trtr:ptfe_lined_tank[fill=2,liquid=crude]"
-  ],
   "trtr:puddling_furnace": [
     "trtr:puddling_furnace[facing=north,glow=0,lit=true]",
     "trtr:puddling_furnace[facing=north,glow=0,lit=false]",
@@ -3255,71 +3121,6 @@
     "trtr:pump[facing=up,running=false]",
     "trtr:pump[facing=down,running=true]",
     "trtr:pump[facing=down,running=false]"
-  ],
-  "trtr:pvc_pipe": [
-    "trtr:pvc_pipe[down=true,east=true,north=true,south=true,up=true,west=true]",
-    "trtr:pvc_pipe[down=true,east=true,north=true,south=true,up=true,west=false]",
-    "trtr:pvc_pipe[down=true,east=true,north=true,south=true,up=false,west=true]",
-    "trtr:pvc_pipe[down=true,east=true,north=true,south=true,up=false,west=false]",
-    "trtr:pvc_pipe[down=true,east=true,north=true,south=false,up=true,west=true]",
-    "trtr:pvc_pipe[down=true,east=true,north=true,south=false,up=true,west=false]",
-    "trtr:pvc_pipe[down=true,east=true,north=true,south=false,up=false,west=true]",
-    "trtr:pvc_pipe[down=true,east=true,north=true,south=false,up=false,west=false]",
-    "trtr:pvc_pipe[down=true,east=true,north=false,south=true,up=true,west=true]",
-    "trtr:pvc_pipe[down=true,east=true,north=false,south=true,up=true,west=false]",
-    "trtr:pvc_pipe[down=true,east=true,north=false,south=true,up=false,west=true]",
-    "trtr:pvc_pipe[down=true,east=true,north=false,south=true,up=false,west=false]",
-    "trtr:pvc_pipe[down=true,east=true,north=false,south=false,up=true,west=true]",
-    "trtr:pvc_pipe[down=true,east=true,north=false,south=false,up=true,west=false]",
-    "trtr:pvc_pipe[down=true,east=true,north=false,south=false,up=false,west=true]",
-    "trtr:pvc_pipe[down=true,east=true,north=false,south=false,up=false,west=false]",
-    "trtr:pvc_pipe[down=true,east=false,north=true,south=true,up=true,west=true]",
-    "trtr:pvc_pipe[down=true,east=false,north=true,south=true,up=true,west=false]",
-    "trtr:pvc_pipe[down=true,east=false,north=true,south=true,up=false,west=true]",
-    "trtr:pvc_pipe[down=true,east=false,north=true,south=true,up=false,west=false]",
-    "trtr:pvc_pipe[down=true,east=false,north=true,south=false,up=true,west=true]",
-    "trtr:pvc_pipe[down=true,east=false,north=true,south=false,up=true,west=false]",
-    "trtr:pvc_pipe[down=true,east=false,north=true,south=false,up=false,west=true]",
-    "trtr:pvc_pipe[down=true,east=false,north=true,south=false,up=false,west=false]",
-    "trtr:pvc_pipe[down=true,east=false,north=false,south=true,up=true,west=true]",
-    "trtr:pvc_pipe[down=true,east=false,north=false,south=true,up=true,west=false]",
-    "trtr:pvc_pipe[down=true,east=false,north=false,south=true,up=false,west=true]",
-    "trtr:pvc_pipe[down=true,east=false,north=false,south=true,up=false,west=false]",
-    "trtr:pvc_pipe[down=true,east=false,north=false,south=false,up=true,west=true]",
-    "trtr:pvc_pipe[down=true,east=false,north=false,south=false,up=true,west=false]",
-    "trtr:pvc_pipe[down=true,east=false,north=false,south=false,up=false,west=true]",
-    "trtr:pvc_pipe[down=true,east=false,north=false,south=false,up=false,west=false]",
-    "trtr:pvc_pipe[down=false,east=true,north=true,south=true,up=true,west=true]",
-    "trtr:pvc_pipe[down=false,east=true,north=true,south=true,up=true,west=false]",
-    "trtr:pvc_pipe[down=false,east=true,north=true,south=true,up=false,west=true]",
-    "trtr:pvc_pipe[down=false,east=true,north=true,south=true,up=false,west=false]",
-    "trtr:pvc_pipe[down=false,east=true,north=true,south=false,up=true,west=true]",
-    "trtr:pvc_pipe[down=false,east=true,north=true,south=false,up=true,west=false]",
-    "trtr:pvc_pipe[down=false,east=true,north=true,south=false,up=false,west=true]",
-    "trtr:pvc_pipe[down=false,east=true,north=true,south=false,up=false,west=false]",
-    "trtr:pvc_pipe[down=false,east=true,north=false,south=true,up=true,west=true]",
-    "trtr:pvc_pipe[down=false,east=true,north=false,south=true,up=true,west=false]",
-    "trtr:pvc_pipe[down=false,east=true,north=false,south=true,up=false,west=true]",
-    "trtr:pvc_pipe[down=false,east=true,north=false,south=true,up=false,west=false]",
-    "trtr:pvc_pipe[down=false,east=true,north=false,south=false,up=true,west=true]",
-    "trtr:pvc_pipe[down=false,east=true,north=false,south=false,up=true,west=false]",
-    "trtr:pvc_pipe[down=false,east=true,north=false,south=false,up=false,west=true]",
-    "trtr:pvc_pipe[down=false,east=true,north=false,south=false,up=false,west=false]",
-    "trtr:pvc_pipe[down=false,east=false,north=true,south=true,up=true,west=true]",
-    "trtr:pvc_pipe[down=false,east=false,north=true,south=true,up=true,west=false]",
-    "trtr:pvc_pipe[down=false,east=false,north=true,south=true,up=false,west=true]",
-    "trtr:pvc_pipe[down=false,east=false,north=true,south=true,up=false,west=false]",
-    "trtr:pvc_pipe[down=false,east=false,north=true,south=false,up=true,west=true]",
-    "trtr:pvc_pipe[down=false,east=false,north=true,south=false,up=true,west=false]",
-    "trtr:pvc_pipe[down=false,east=false,north=true,south=false,up=false,west=true]",
-    "trtr:pvc_pipe[down=false,east=false,north=true,south=false,up=false,west=false]",
-    "trtr:pvc_pipe[down=false,east=false,north=false,south=true,up=true,west=true]",
-    "trtr:pvc_pipe[down=false,east=false,north=false,south=true,up=true,west=false]",
-    "trtr:pvc_pipe[down=false,east=false,north=false,south=true,up=false,west=true]",
-    "trtr:pvc_pipe[down=false,east=false,north=false,south=true,up=false,west=false]",
-    "trtr:pvc_pipe[down=false,east=false,north=false,south=false,up=true,west=true]",
-    "trtr:pvc_pipe[down=false,east=false,north=false,south=false,up=true,west=false]",
-    "trtr:pvc_pipe[down=false,east=false,north=false,south=false,up=false,west=true]"
   ],
   "trtr:pyrite_ore": [
     "trtr:pyrite_ore"
@@ -3919,12 +3720,6 @@
     "trtr:solenoid[facing=west]",
     "trtr:solenoid[facing=east]"
   ],
-  "trtr:soot_channel": [
-    "trtr:soot_channel[facing=north]",
-    "trtr:soot_channel[facing=south]",
-    "trtr:soot_channel[facing=west]",
-    "trtr:soot_channel[facing=east]"
-  ],
   "trtr:spark_transmitter": [
     "trtr:spark_transmitter[facing=north,running=true]",
     "trtr:spark_transmitter[facing=north,running=false]",
@@ -4172,16 +3967,6 @@
     "trtr:tanning_pit[hides=false,liquor=bark]",
     "trtr:tanning_pit[hides=false,liquor=alum]",
     "trtr:tanning_pit[hides=false,liquor=chrome]"
-  ],
-  "trtr:tapped_jungle_log": [
-    "trtr:tapped_jungle_log[facing=north,ready=true]",
-    "trtr:tapped_jungle_log[facing=north,ready=false]",
-    "trtr:tapped_jungle_log[facing=south,ready=true]",
-    "trtr:tapped_jungle_log[facing=south,ready=false]",
-    "trtr:tapped_jungle_log[facing=west,ready=true]",
-    "trtr:tapped_jungle_log[facing=west,ready=false]",
-    "trtr:tapped_jungle_log[facing=east,ready=true]",
-    "trtr:tapped_jungle_log[facing=east,ready=false]"
   ],
   "trtr:tapped_spruce_log": [
     "trtr:tapped_spruce_log[facing=north,ready=true]",
@@ -4508,12 +4293,6 @@
     "trtr:voltmeter[down=true,east=true,facing=south,north=true,south=true,up=true,west=true]",
     "trtr:voltmeter[down=true,east=true,facing=west,north=true,south=true,up=true,west=true]",
     "trtr:voltmeter[down=true,east=true,facing=east,north=true,south=true,up=true,west=true]"
-  ],
-  "trtr:vulcanising_pan": [
-    "trtr:vulcanising_pan[facing=north]",
-    "trtr:vulcanising_pan[facing=south]",
-    "trtr:vulcanising_pan[facing=west]",
-    "trtr:vulcanising_pan[facing=east]"
   ],
   "trtr:wafer_saw": [
     "trtr:wafer_saw[facing=north,running=true]",
