@@ -178,7 +178,7 @@ public class ArmsGameTests {
         ItemStack coil = wire.copyWithCount(1), mail = craft(helper, 3, coil, nails, coil, coil, ItemStack.EMPTY, coil);
         helper.assertTrue(attribute(mail, Attributes.ARMOR, EquipmentSlot.HEAD, 0) == 2, "Cold-drawn iron mail is full mail");
 
-        ItemStack[] suit = new ItemStack[4], iron = new ItemStack[2];
+        ItemStack[] iron = new ItemStack[2];
         String[] grades = {"steel", "wrought"};
         for (int i = 0; i < 2; i++) {
             ItemStack plate = SteelStock.treated(ArmsModule.BREASTPLATE.get(), grades[i], 20);
@@ -194,7 +194,6 @@ public class ArmsGameTests {
         var blow = helper.getLevel().damageSources().generic();
         var hit = helper.getLevel().damageSources().mobAttack(husk);
         var blast = helper.getLevel().damageSources().explosion(null, null);
-        for (int i = 0; i < 4; i++) suit[i] = new ItemStack(ArmsModule.PLATE.get(i).get());
         float[] taken = new float[4];
         double[] speed = new double[2];
         for (int round = 0; round < 2; round++) {
