@@ -29,6 +29,10 @@ import net.minecraft.world.level.Level;
  * 金属是任何成分以铜、铝或铁为主的物品（铜锭、粗铜、电解铜、铝、铁）。
  */
 public class ConductorRecipe extends CustomRecipe {
+    /** 架线用的绝缘子：瓷的，或不再熔化的电木（docs/038）。 */
+    public static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> INSULATORS =
+            net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "insulators"));
     public static final int WIRES = 8;
     public static final int BUSBARS = 2;
     public static final int BUSBAR_METAL = 3;
@@ -116,7 +120,7 @@ public class ConductorRecipe extends CustomRecipe {
             if (stack.isEmpty()) continue;
             if (stack.is(ElectricModule.DRAW_PLATE.get())) {
                 plates++;
-            } else if (stack.is(ElectricModule.PORCELAIN_INSULATOR.get())) {
+            } else if (stack.is(INSULATORS)) {
                 insulators++;
             } else if (isConductorStock(stack) && (stock.isEmpty() || ItemStack.isSameItemSameComponents(stock, stack))) {
                 stock = stack;

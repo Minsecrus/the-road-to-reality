@@ -215,6 +215,8 @@ public final class Solutions {
                 }
             } else if (substance.phaseAt(temperature) == Substance.Phase.GAS) {
                 gas = gas.plus(substance, amount);
+            } else if (Oils.isOil(substance)) {
+                solutes = solutes.plus(substance, amount); // 反应生出的油是一层（chem.Oils）；凝固的由下面的 precipitate 沉底
             } else {
                 suspended = suspended.plus(substance, amount);
             }
