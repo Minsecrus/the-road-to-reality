@@ -4,7 +4,7 @@ order: 176
 icon: trtr:headphones
 ---
 
-不拉线，把电报和话送到远处。先会做[电路板](circuits.md)。
+不拉线，把电报和话送到远处。先会做[电路板](/guide/circuits)。
 
 ## 天线
 
@@ -59,7 +59,7 @@ icon: trtr:headphones
 
 ## 电子管
 
-一只 <Item id="trtr:triode" />（[怎么做](vacuum.md)）又检波又放大，灵敏几十倍。
+一只 <Item id="trtr:triode" />（[怎么做](/guide/vacuum)）又检波又放大，灵敏几十倍。
 
 <Recipe id="trtr:radio_receiver" />
 
@@ -112,4 +112,4 @@ icon: trtr:headphones
 
 ## 用无线电开关东西
 
-远处的发射机接红石信号，信号一直给，就一直发。这边的收音机装继电器或金属屑检波器，收到就输出红石，接[控制柜](circuits.md)或电磁开关。要收得够强，所以离得近些、天线高些。
+远处的发射机接红石信号，信号一直给，就一直发。这边的收音机装继电器或金属屑检波器，收到就输出红石，接[控制柜](/guide/circuits)或电磁开关。要收得够强，所以离得近些、天线高些。
