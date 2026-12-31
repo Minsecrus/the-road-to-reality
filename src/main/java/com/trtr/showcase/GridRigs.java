@@ -124,7 +124,7 @@ final class GridRigs {
             coil(rig, 26, 2, "north", "mercury_rectifier", FOR_ARC);
             rig.wire(27, 0, 2, "ammeter");
             rig.wire(27, 1, 2, "voltmeter");
-            ItemStack crude = Compositions.with(rig.i("crude_copper"), Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 9.8).plus(TRTRSubstances.SILVER, 0.02)
+            ItemStack crude = Compositions.with(rig.i("crude_copper"), Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 9.8).plus(com.trtr.chem.ElectricSubstances.SILVER, 0.02)
                     .plus(TRTRSubstances.IRON, 0.18));
             for (int z = 1; z <= 2; z++) {
                 for (int x = 28; x <= 36; x++) {
