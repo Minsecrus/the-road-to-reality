@@ -174,7 +174,7 @@ public class EngineGameTests {
     }
 
     /** 车夫用旗边的桶给汽车加满油，摇着，装上二十叠石头，穿过两格宽的门洞、翻过两格高的坎开到仓库，卸空开回来。没有牛。 */
-    @GameTest(template = "plant", batch = "engine_lorry", timeoutTicks = 4000)
+    @GameTest(template = "plant", batch = "engine_lorry", timeoutTicks = 1000)
     public static void theCarterDrivesTheLorry(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         level.setDayTime(1000);
