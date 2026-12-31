@@ -52,6 +52,12 @@ public class OrganicGameTests {
                 + vessel.sediment().amountOf(OrganicSubstances.PHENOL);
     }
 
+    /** 氧化出的苯胺紫，氧化后是悬浮的细晶，沉下去之前先计这一股。 */
+    private static double mauveineMade(VesselBlockEntity vessel) {
+        return vessel.solution().suspended().amountOf(OrganicSubstances.MAUVEINE)
+                + vessel.sediment().amountOf(OrganicSubstances.MAUVEINE);
+    }
+
     /** 焦油入甑：柱上分馏，萘冷却结晶，酚碱洗再用二氧化碳顶出，苯一路硝化、还原、氧化成苯胺紫。 */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void tarIsCutApartAndEachPieceGetsAName(GameTestHelper helper) {
@@ -84,7 +90,9 @@ public class OrganicGameTests {
         // 碱洗：中油里的酚进碱液成酚钠；通二氧化碳把酚顶出来，析出石炭酸。
         VesselBlockEntity vat = vessel(helper, new BlockPos(5, 2, 2), VesselKind.STONEWARE_VAT);
         vat.fill(Oils.of(Mixture.of(320, OrganicSubstances.CREOSOTE, 5).plus(OrganicSubstances.PHENOL, 3)));
-        vat.fill(Solution.of(250, Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_HYDROXIDE, 4), Heat.AMBIENT_K));
+        // Enough caustic liquor that the three moles of phenolate stay in the water layer (docs/038: the water
+        // layer is what goes to the tower); a cold quarter-bucket would saturate and drop some back as a solid.
+        vat.fill(Solution.of(600, Mixture.of(Heat.AMBIENT_K, FluidSubstances.SODIUM_HYDROXIDE, 4), Heat.AMBIENT_K));
         run(vat, 30);
         helper.assertTrue(vat.solution().solutes().amountOf(OrganicSubstances.SODIUM_PHENOLATE) > 2.5,
                 "Caustic pulls the phenol out of the oil: " + vat.solution().solutes().asMap());
@@ -112,18 +120,27 @@ public class OrganicGameTests {
         helper.assertTrue(dye.solution().solutes().amountOf(OrganicSubstances.NITROBENZENE) > 11,
                 "Mixed acid nitrates the benzene: " + dye.solution().solutes().asMap());
         helper.setBlock(new BlockPos(5, 1, 5), Blocks.CAMPFIRE);
-        dye.addSolids(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.IRON, 27));
+        // Just enough iron to kill the spent mixed acid (to copperas) and reduce every nitrobenzene, with none to
+        // spare: leftover iron would attack the oxidation's acid and heat the liquor back out of the cold window.
+        dye.addSolids(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.IRON, 48));
         dye.fill(Solution.of(50, Mixture.of(Heat.AMBIENT_K, FluidSubstances.HYDROCHLORIC_ACID, 1), Heat.AMBIENT_K));
-        for (int i = 0; i < 200 && dye.solution().solutes().amountOf(OrganicSubstances.ANILINE) < 11; i++) dye.stepSecond();
+        for (int i = 0; i < 300 && dye.solution().solutes().amountOf(OrganicSubstances.ANILINE) < 11; i++) dye.stepSecond();
         helper.assertTrue(dye.solution().solutes().amountOf(OrganicSubstances.ANILINE) > 11,
                 "Iron filings reduce it to aniline at the boil: " + dye.solution().solutes().asMap());
+        // The nitration's acid went into the copperas, so the oxidation gets its own. Off the fire the liquor cools
+        // through the cold window (278-310 K) — concentrated acid warms it as it dilutes — and Perkin's purple drops.
         helper.setBlock(new BlockPos(5, 1, 5), Blocks.AIR);
-        for (int i = 0; i < 400 && dye.solution().temperatureK() > 310; i++) dye.stepSecond();
+        dye.fill(Solution.of(80, Mixture.of(Heat.AMBIENT_K, FluidSubstances.SULFURIC_ACID, 24), Heat.AMBIENT_K));
         dye.addSolids(Mixture.of(Heat.AMBIENT_K, OrganicSubstances.SODIUM_CHROMATE, 8));
-        run(dye, 10);
-        helper.assertTrue(dye.sediment().amountOf(OrganicSubstances.MAUVEINE) > 2,
-                "Perkin's oxidation drops the purple: " + dye.sediment());
-        helper.assertTrue(dye.scrape().is(OrganicModule.MAUVEINE.get()), "Mauveine by name");
+        for (int i = 0; i < 400 && mauveineMade(dye) < 2.5; i++) dye.stepSecond();
+        helper.assertTrue(mauveineMade(dye) > 2, "Perkin's oxidation drops the purple: " + mauveineMade(dye)
+                + " [susp=" + dye.solution().suspended().asMap() + " sed=" + dye.sediment().asMap() + "]");
+        // The purple comes down as a fine precipitate; like the carbolic acid it goes to a settling tank and is scraped.
+        VesselBlockEntity dyeTank = vessel(helper, new BlockPos(7, 2, 6), VesselKind.SETTLING_TANK);
+        dyeTank.fill(dye.drain(3000));
+        for (int i = 0; i < 160 && dyeTank.sediment().amountOf(OrganicSubstances.MAUVEINE) < 2; i++) dyeTank.stepSecond();
+        helper.assertTrue(dyeTank.sediment().amountOf(OrganicSubstances.MAUVEINE) > 2, "The purple settles: " + dyeTank.sediment());
+        helper.assertTrue(dyeTank.scrape().is(OrganicModule.MAUVEINE.get()), "Mauveine by name");
         helper.succeed();
     }
 
@@ -164,12 +181,18 @@ public class OrganicGameTests {
         // 酚 + 福尔马林在火上缩合成树脂；热压模里固化成电木板。
         VesselBlockEntity resinVat = vessel(helper, new BlockPos(5, 2, 5), VesselKind.STONEWARE_VAT);
         helper.setBlock(new BlockPos(5, 1, 5), Blocks.CAMPFIRE);
-        resinVat.fill(formalin.drain(400));
+        resinVat.fill(formalin.drain(2000)); // all the formalin, so formaldehyde is not short of the phenol
         resinVat.addSolids(Mixture.of(Heat.AMBIENT_K, OrganicSubstances.PHENOL, 3));
         resinVat.fill(Solution.of(20, Mixture.of(Heat.AMBIENT_K, FluidSubstances.HYDROCHLORIC_ACID, 0.5), Heat.AMBIENT_K));
-        for (int i = 0; i < 300 && resinVat.sediment().amountOf(OrganicSubstances.PHENOLIC_RESIN) < 2; i++) resinVat.stepSecond();
+        // Hot and acid, phenol and formaldehyde condense to resin, a dense oil while the vat is on the fire.
+        for (int i = 0; i < 300 && resinVat.solution().solutes().amountOf(OrganicSubstances.PHENOLIC_RESIN) < 2; i++) resinVat.stepSecond();
+        helper.assertTrue(resinVat.solution().solutes().amountOf(OrganicSubstances.PHENOLIC_RESIN) > 2,
+                "Resin condenses: " + resinVat.solution().solutes().asMap());
+        // Off the fire it sets: below its melting point the resin settles out to be scraped as lumps.
+        helper.setBlock(new BlockPos(5, 1, 5), Blocks.AIR);
+        for (int i = 0; i < 400 && resinVat.sediment().amountOf(OrganicSubstances.PHENOLIC_RESIN) < 2; i++) resinVat.stepSecond();
         helper.assertTrue(resinVat.sediment().amountOf(OrganicSubstances.PHENOLIC_RESIN) > 2,
-                "Resin condenses and settles: " + resinVat.sediment());
+                "and settles on cooling: " + resinVat.sediment());
         ItemStack resin = resinVat.scrape();
         helper.assertTrue(resin.is(OrganicModule.BAKELITE_RESIN.get()) && resin.getCount() >= 2, "Resin lumps: " + resin);
 
