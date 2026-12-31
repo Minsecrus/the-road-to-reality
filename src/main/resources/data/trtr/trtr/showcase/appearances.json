@@ -155,6 +155,9 @@
   "trtr:ashlar": [
     "trtr:ashlar"
   ],
+  "trtr:asphalt_road": [
+    "trtr:asphalt_road"
+  ],
   "trtr:assay_bench": [
     "trtr:assay_bench[facing=north]",
     "trtr:assay_bench[facing=south]",
@@ -657,10 +660,14 @@
     "trtr:cast_iron_pot[fill=1,liquid=brine]",
     "trtr:cast_iron_pot[fill=1,liquid=acid]",
     "trtr:cast_iron_pot[fill=1,liquid=lye]",
+    "trtr:cast_iron_pot[fill=1,liquid=oil]",
+    "trtr:cast_iron_pot[fill=1,liquid=crude]",
     "trtr:cast_iron_pot[fill=2,liquid=water]",
     "trtr:cast_iron_pot[fill=2,liquid=brine]",
     "trtr:cast_iron_pot[fill=2,liquid=acid]",
-    "trtr:cast_iron_pot[fill=2,liquid=lye]"
+    "trtr:cast_iron_pot[fill=2,liquid=lye]",
+    "trtr:cast_iron_pot[fill=2,liquid=oil]",
+    "trtr:cast_iron_pot[fill=2,liquid=crude]"
   ],
   "trtr:cement_kiln": [
     "trtr:cement_kiln[facing=north,running=true]",
@@ -855,8 +862,20 @@
   "trtr:coked_heap": [
     "trtr:coked_heap"
   ],
+  "trtr:column_reboiler": [
+    "trtr:column_reboiler[facing=north]",
+    "trtr:column_reboiler[facing=south]",
+    "trtr:column_reboiler[facing=west]",
+    "trtr:column_reboiler[facing=east]"
+  ],
   "trtr:column_section": [
     "trtr:column_section"
+  ],
+  "trtr:column_tray": [
+    "trtr:column_tray[facing=north]",
+    "trtr:column_tray[facing=south]",
+    "trtr:column_tray[facing=west]",
+    "trtr:column_tray[facing=east]"
   ],
   "trtr:compound_engine": [
     "trtr:compound_engine[facing=north,running=true]",
@@ -945,6 +964,12 @@
     "trtr:cotton[age=4]",
     "trtr:cotton[age=7]"
   ],
+  "trtr:cracking_still": [
+    "trtr:cracking_still[facing=north]",
+    "trtr:cracking_still[facing=south]",
+    "trtr:cracking_still[facing=west]",
+    "trtr:cracking_still[facing=east]"
+  ],
   "trtr:crucible_furnace": [
     "trtr:crucible_furnace[facing=north,glow=0,lit=true,open=true]",
     "trtr:crucible_furnace[facing=north,glow=0,lit=true,open=false]",
@@ -1000,10 +1025,14 @@
     "trtr:crystallising_pond[fill=1,liquid=brine]",
     "trtr:crystallising_pond[fill=1,liquid=acid]",
     "trtr:crystallising_pond[fill=1,liquid=lye]",
+    "trtr:crystallising_pond[fill=1,liquid=oil]",
+    "trtr:crystallising_pond[fill=1,liquid=crude]",
     "trtr:crystallising_pond[fill=2,liquid=water]",
     "trtr:crystallising_pond[fill=2,liquid=brine]",
     "trtr:crystallising_pond[fill=2,liquid=acid]",
-    "trtr:crystallising_pond[fill=2,liquid=lye]"
+    "trtr:crystallising_pond[fill=2,liquid=lye]",
+    "trtr:crystallising_pond[fill=2,liquid=oil]",
+    "trtr:crystallising_pond[fill=2,liquid=crude]"
   ],
   "trtr:cupellation_hearth": [
     "trtr:cupellation_hearth[facing=north,fitted=true,flash=true,glow=0,lit=true]",
@@ -1195,10 +1224,14 @@
     "trtr:earthen_jar[fill=1,liquid=brine]",
     "trtr:earthen_jar[fill=1,liquid=acid]",
     "trtr:earthen_jar[fill=1,liquid=lye]",
+    "trtr:earthen_jar[fill=1,liquid=oil]",
+    "trtr:earthen_jar[fill=1,liquid=crude]",
     "trtr:earthen_jar[fill=2,liquid=water]",
     "trtr:earthen_jar[fill=2,liquid=brine]",
     "trtr:earthen_jar[fill=2,liquid=acid]",
-    "trtr:earthen_jar[fill=2,liquid=lye]"
+    "trtr:earthen_jar[fill=2,liquid=lye]",
+    "trtr:earthen_jar[fill=2,liquid=oil]",
+    "trtr:earthen_jar[fill=2,liquid=crude]"
   ],
   "trtr:edge_runner_mill": [
     "trtr:edge_runner_mill[facing=north,running=true]",
@@ -1262,10 +1295,14 @@
     "trtr:evaporating_pan[fill=1,liquid=brine]",
     "trtr:evaporating_pan[fill=1,liquid=acid]",
     "trtr:evaporating_pan[fill=1,liquid=lye]",
+    "trtr:evaporating_pan[fill=1,liquid=oil]",
+    "trtr:evaporating_pan[fill=1,liquid=crude]",
     "trtr:evaporating_pan[fill=2,liquid=water]",
     "trtr:evaporating_pan[fill=2,liquid=brine]",
     "trtr:evaporating_pan[fill=2,liquid=acid]",
-    "trtr:evaporating_pan[fill=2,liquid=lye]"
+    "trtr:evaporating_pan[fill=2,liquid=lye]",
+    "trtr:evaporating_pan[fill=2,liquid=oil]",
+    "trtr:evaporating_pan[fill=2,liquid=crude]"
   ],
   "trtr:exhaust_bench": [
     "trtr:exhaust_bench[facing=north,show=0]",
@@ -1308,18 +1345,26 @@
     "trtr:filter_rack[fill=1,fitted=true,liquid=brine]",
     "trtr:filter_rack[fill=1,fitted=true,liquid=acid]",
     "trtr:filter_rack[fill=1,fitted=true,liquid=lye]",
+    "trtr:filter_rack[fill=1,fitted=true,liquid=oil]",
+    "trtr:filter_rack[fill=1,fitted=true,liquid=crude]",
     "trtr:filter_rack[fill=1,fitted=false,liquid=water]",
     "trtr:filter_rack[fill=1,fitted=false,liquid=brine]",
     "trtr:filter_rack[fill=1,fitted=false,liquid=acid]",
     "trtr:filter_rack[fill=1,fitted=false,liquid=lye]",
+    "trtr:filter_rack[fill=1,fitted=false,liquid=oil]",
+    "trtr:filter_rack[fill=1,fitted=false,liquid=crude]",
     "trtr:filter_rack[fill=2,fitted=true,liquid=water]",
     "trtr:filter_rack[fill=2,fitted=true,liquid=brine]",
     "trtr:filter_rack[fill=2,fitted=true,liquid=acid]",
     "trtr:filter_rack[fill=2,fitted=true,liquid=lye]",
+    "trtr:filter_rack[fill=2,fitted=true,liquid=oil]",
+    "trtr:filter_rack[fill=2,fitted=true,liquid=crude]",
     "trtr:filter_rack[fill=2,fitted=false,liquid=water]",
     "trtr:filter_rack[fill=2,fitted=false,liquid=brine]",
     "trtr:filter_rack[fill=2,fitted=false,liquid=acid]",
-    "trtr:filter_rack[fill=2,fitted=false,liquid=lye]"
+    "trtr:filter_rack[fill=2,fitted=false,liquid=lye]",
+    "trtr:filter_rack[fill=2,fitted=false,liquid=oil]",
+    "trtr:filter_rack[fill=2,fitted=false,liquid=crude]"
   ],
   "trtr:fireclay": [
     "trtr:fireclay"
@@ -1659,11 +1704,18 @@
     "trtr:gas_producer[facing=east,running=true]",
     "trtr:gas_producer[facing=east,running=false]"
   ],
+  "trtr:gas_sandstone": [
+    "trtr:gas_sandstone"
+  ],
   "trtr:gas_scrubber": [
     "trtr:gas_scrubber[facing=north]",
     "trtr:gas_scrubber[facing=south]",
     "trtr:gas_scrubber[facing=west]",
     "trtr:gas_scrubber[facing=east]"
+  ],
+  "trtr:gas_seep": [
+    "trtr:gas_seep[lit=true]",
+    "trtr:gas_seep[lit=false]"
   ],
   "trtr:gather_flag": [
     "trtr:gather_flag[facing=north]",
@@ -1697,10 +1749,14 @@
     "trtr:glazed_jar[fill=1,liquid=brine]",
     "trtr:glazed_jar[fill=1,liquid=acid]",
     "trtr:glazed_jar[fill=1,liquid=lye]",
+    "trtr:glazed_jar[fill=1,liquid=oil]",
+    "trtr:glazed_jar[fill=1,liquid=crude]",
     "trtr:glazed_jar[fill=2,liquid=water]",
     "trtr:glazed_jar[fill=2,liquid=brine]",
     "trtr:glazed_jar[fill=2,liquid=acid]",
-    "trtr:glazed_jar[fill=2,liquid=lye]"
+    "trtr:glazed_jar[fill=2,liquid=lye]",
+    "trtr:glazed_jar[fill=2,liquid=oil]",
+    "trtr:glazed_jar[fill=2,liquid=crude]"
   ],
   "trtr:glover_tower": [
     "trtr:glover_tower[facing=north]",
@@ -1873,6 +1929,12 @@
     "trtr:hydrometer_switch[facing=down,power=1]",
     "trtr:hydrometer_switch[facing=down,power=8]"
   ],
+  "trtr:hydrotreater": [
+    "trtr:hydrotreater[facing=north]",
+    "trtr:hydrotreater[facing=south]",
+    "trtr:hydrotreater[facing=west]",
+    "trtr:hydrotreater[facing=east]"
+  ],
   "trtr:ice_box": [
     "trtr:ice_box"
   ],
@@ -1966,7 +2028,9 @@
     "trtr:iron_tank[fill=2,liquid=water]",
     "trtr:iron_tank[fill=2,liquid=brine]",
     "trtr:iron_tank[fill=2,liquid=acid]",
-    "trtr:iron_tank[fill=2,liquid=lye]"
+    "trtr:iron_tank[fill=2,liquid=lye]",
+    "trtr:iron_tank[fill=2,liquid=oil]",
+    "trtr:iron_tank[fill=2,liquid=crude]"
   ],
   "trtr:iron_tap_hole": [
     "trtr:iron_tap_hole[facing=north,lit=true]",
@@ -1997,6 +2061,26 @@
   ],
   "trtr:kaolin": [
     "trtr:kaolin"
+  ],
+  "trtr:kerosene_heater": [
+    "trtr:kerosene_heater[facing=north,lit=true]",
+    "trtr:kerosene_heater[facing=north,lit=false]",
+    "trtr:kerosene_heater[facing=south,lit=true]",
+    "trtr:kerosene_heater[facing=south,lit=false]",
+    "trtr:kerosene_heater[facing=west,lit=true]",
+    "trtr:kerosene_heater[facing=west,lit=false]",
+    "trtr:kerosene_heater[facing=east,lit=true]",
+    "trtr:kerosene_heater[facing=east,lit=false]"
+  ],
+  "trtr:kerosene_lamp": [
+    "trtr:kerosene_lamp[facing=north,lit=true]",
+    "trtr:kerosene_lamp[facing=north,lit=false]",
+    "trtr:kerosene_lamp[facing=south,lit=true]",
+    "trtr:kerosene_lamp[facing=south,lit=false]",
+    "trtr:kerosene_lamp[facing=west,lit=true]",
+    "trtr:kerosene_lamp[facing=west,lit=false]",
+    "trtr:kerosene_lamp[facing=east,lit=true]",
+    "trtr:kerosene_lamp[facing=east,lit=false]"
   ],
   "trtr:kiln": [
     "trtr:kiln[facing=north,glow=0,lit=true]",
@@ -2034,10 +2118,14 @@
     "trtr:large_barrel[fill=1,liquid=brine]",
     "trtr:large_barrel[fill=1,liquid=acid]",
     "trtr:large_barrel[fill=1,liquid=lye]",
+    "trtr:large_barrel[fill=1,liquid=oil]",
+    "trtr:large_barrel[fill=1,liquid=crude]",
     "trtr:large_barrel[fill=2,liquid=water]",
     "trtr:large_barrel[fill=2,liquid=brine]",
     "trtr:large_barrel[fill=2,liquid=acid]",
-    "trtr:large_barrel[fill=2,liquid=lye]"
+    "trtr:large_barrel[fill=2,liquid=lye]",
+    "trtr:large_barrel[fill=2,liquid=oil]",
+    "trtr:large_barrel[fill=2,liquid=crude]"
   ],
   "trtr:laterite": [
     "trtr:laterite"
@@ -2052,10 +2140,14 @@
     "trtr:leaching_tank[fill=1,liquid=brine]",
     "trtr:leaching_tank[fill=1,liquid=acid]",
     "trtr:leaching_tank[fill=1,liquid=lye]",
+    "trtr:leaching_tank[fill=1,liquid=oil]",
+    "trtr:leaching_tank[fill=1,liquid=crude]",
     "trtr:leaching_tank[fill=2,liquid=water]",
     "trtr:leaching_tank[fill=2,liquid=brine]",
     "trtr:leaching_tank[fill=2,liquid=acid]",
-    "trtr:leaching_tank[fill=2,liquid=lye]"
+    "trtr:leaching_tank[fill=2,liquid=lye]",
+    "trtr:leaching_tank[fill=2,liquid=oil]",
+    "trtr:leaching_tank[fill=2,liquid=crude]"
   ],
   "trtr:lead_acid_battery": [
     "trtr:lead_acid_battery[facing=north]",
@@ -2078,10 +2170,14 @@
     "trtr:lead_evaporating_pan[fill=1,liquid=brine]",
     "trtr:lead_evaporating_pan[fill=1,liquid=acid]",
     "trtr:lead_evaporating_pan[fill=1,liquid=lye]",
+    "trtr:lead_evaporating_pan[fill=1,liquid=oil]",
+    "trtr:lead_evaporating_pan[fill=1,liquid=crude]",
     "trtr:lead_evaporating_pan[fill=2,liquid=water]",
     "trtr:lead_evaporating_pan[fill=2,liquid=brine]",
     "trtr:lead_evaporating_pan[fill=2,liquid=acid]",
-    "trtr:lead_evaporating_pan[fill=2,liquid=lye]"
+    "trtr:lead_evaporating_pan[fill=2,liquid=lye]",
+    "trtr:lead_evaporating_pan[fill=2,liquid=oil]",
+    "trtr:lead_evaporating_pan[fill=2,liquid=crude]"
   ],
   "trtr:lead_pan": [
     "trtr:lead_pan[fill=0,molten=true]",
@@ -2173,10 +2269,14 @@
     "trtr:lead_tank[fill=1,liquid=brine]",
     "trtr:lead_tank[fill=1,liquid=acid]",
     "trtr:lead_tank[fill=1,liquid=lye]",
+    "trtr:lead_tank[fill=1,liquid=oil]",
+    "trtr:lead_tank[fill=1,liquid=crude]",
     "trtr:lead_tank[fill=2,liquid=water]",
     "trtr:lead_tank[fill=2,liquid=brine]",
     "trtr:lead_tank[fill=2,liquid=acid]",
-    "trtr:lead_tank[fill=2,liquid=lye]"
+    "trtr:lead_tank[fill=2,liquid=lye]",
+    "trtr:lead_tank[fill=2,liquid=oil]",
+    "trtr:lead_tank[fill=2,liquid=crude]"
   ],
   "trtr:leadwort": [
     "trtr:leadwort"
@@ -2491,6 +2591,9 @@
   "trtr:natron_crust": [
     "trtr:natron_crust"
   ],
+  "trtr:natural_asphalt": [
+    "trtr:natural_asphalt"
+  ],
   "trtr:neutralization_pond": [
     "trtr:neutralization_pond[fill=0]",
     "trtr:neutralization_pond[fill=1]",
@@ -2507,6 +2610,12 @@
   "trtr:nuclear_graphite": [
     "trtr:nuclear_graphite"
   ],
+  "trtr:oil_burner": [
+    "trtr:oil_burner[facing=north]",
+    "trtr:oil_burner[facing=south]",
+    "trtr:oil_burner[facing=west]",
+    "trtr:oil_burner[facing=east]"
+  ],
   "trtr:oil_circuit_breaker": [
     "trtr:oil_circuit_breaker[facing=north,open=true]",
     "trtr:oil_circuit_breaker[facing=north,open=false]",
@@ -2516,6 +2625,36 @@
     "trtr:oil_circuit_breaker[facing=west,open=false]",
     "trtr:oil_circuit_breaker[facing=east,open=true]",
     "trtr:oil_circuit_breaker[facing=east,open=false]"
+  ],
+  "trtr:oil_derrick": [
+    "trtr:oil_derrick[facing=north,running=true,well=drilling]",
+    "trtr:oil_derrick[facing=north,running=true,well=flowing]",
+    "trtr:oil_derrick[facing=north,running=true,well=dead]",
+    "trtr:oil_derrick[facing=north,running=true,well=jacked]",
+    "trtr:oil_derrick[facing=north,running=true,well=blowing]",
+    "trtr:oil_derrick[facing=north,running=true,well=burning]",
+    "trtr:oil_derrick[facing=north,running=false,well=jacked]",
+    "trtr:oil_derrick[facing=south,running=true,well=drilling]",
+    "trtr:oil_derrick[facing=south,running=true,well=flowing]",
+    "trtr:oil_derrick[facing=south,running=true,well=dead]",
+    "trtr:oil_derrick[facing=south,running=true,well=jacked]",
+    "trtr:oil_derrick[facing=south,running=true,well=blowing]",
+    "trtr:oil_derrick[facing=south,running=true,well=burning]",
+    "trtr:oil_derrick[facing=south,running=false,well=jacked]",
+    "trtr:oil_derrick[facing=west,running=true,well=drilling]",
+    "trtr:oil_derrick[facing=west,running=true,well=flowing]",
+    "trtr:oil_derrick[facing=west,running=true,well=dead]",
+    "trtr:oil_derrick[facing=west,running=true,well=jacked]",
+    "trtr:oil_derrick[facing=west,running=true,well=blowing]",
+    "trtr:oil_derrick[facing=west,running=true,well=burning]",
+    "trtr:oil_derrick[facing=west,running=false,well=jacked]",
+    "trtr:oil_derrick[facing=east,running=true,well=drilling]",
+    "trtr:oil_derrick[facing=east,running=true,well=flowing]",
+    "trtr:oil_derrick[facing=east,running=true,well=dead]",
+    "trtr:oil_derrick[facing=east,running=true,well=jacked]",
+    "trtr:oil_derrick[facing=east,running=true,well=blowing]",
+    "trtr:oil_derrick[facing=east,running=true,well=burning]",
+    "trtr:oil_derrick[facing=east,running=false,well=jacked]"
   ],
   "trtr:oil_lamp": [
     "trtr:oil_lamp[lit=true]",
@@ -2542,6 +2681,15 @@
     "trtr:oil_press[facing=east,fill=2]",
     "trtr:oil_press[facing=east,fill=3]",
     "trtr:oil_press[facing=east,fill=4]"
+  ],
+  "trtr:oil_sandstone": [
+    "trtr:oil_sandstone"
+  ],
+  "trtr:oil_separator": [
+    "trtr:oil_separator[facing=north]",
+    "trtr:oil_separator[facing=south]",
+    "trtr:oil_separator[facing=west]",
+    "trtr:oil_separator[facing=east]"
   ],
   "trtr:open_hearth": [
     "trtr:open_hearth[facing=north,glow=0,lit=true]",
@@ -3254,10 +3402,14 @@
     "trtr:settling_tank[fill=1,liquid=brine]",
     "trtr:settling_tank[fill=1,liquid=acid]",
     "trtr:settling_tank[fill=1,liquid=lye]",
+    "trtr:settling_tank[fill=1,liquid=oil]",
+    "trtr:settling_tank[fill=1,liquid=crude]",
     "trtr:settling_tank[fill=2,liquid=water]",
     "trtr:settling_tank[fill=2,liquid=brine]",
     "trtr:settling_tank[fill=2,liquid=acid]",
-    "trtr:settling_tank[fill=2,liquid=lye]"
+    "trtr:settling_tank[fill=2,liquid=lye]",
+    "trtr:settling_tank[fill=2,liquid=oil]",
+    "trtr:settling_tank[fill=2,liquid=crude]"
   ],
   "trtr:shaking_table": [
     "trtr:shaking_table[facing=north,running=true]",
@@ -3458,7 +3610,9 @@
     "trtr:stainless_tank[fill=2,liquid=water]",
     "trtr:stainless_tank[fill=2,liquid=brine]",
     "trtr:stainless_tank[fill=2,liquid=acid]",
-    "trtr:stainless_tank[fill=2,liquid=lye]"
+    "trtr:stainless_tank[fill=2,liquid=lye]",
+    "trtr:stainless_tank[fill=2,liquid=oil]",
+    "trtr:stainless_tank[fill=2,liquid=crude]"
   ],
   "trtr:stamp_mill": [
     "trtr:stamp_mill[facing=north,running=true]",
@@ -3569,10 +3723,14 @@
     "trtr:stoneware_vat[fill=1,liquid=brine]",
     "trtr:stoneware_vat[fill=1,liquid=acid]",
     "trtr:stoneware_vat[fill=1,liquid=lye]",
+    "trtr:stoneware_vat[fill=1,liquid=oil]",
+    "trtr:stoneware_vat[fill=1,liquid=crude]",
     "trtr:stoneware_vat[fill=2,liquid=water]",
     "trtr:stoneware_vat[fill=2,liquid=brine]",
     "trtr:stoneware_vat[fill=2,liquid=acid]",
-    "trtr:stoneware_vat[fill=2,liquid=lye]"
+    "trtr:stoneware_vat[fill=2,liquid=lye]",
+    "trtr:stoneware_vat[fill=2,liquid=oil]",
+    "trtr:stoneware_vat[fill=2,liquid=crude]"
   ],
   "trtr:storage_flag": [
     "trtr:storage_flag[facing=north]",
@@ -4103,10 +4261,14 @@
     "trtr:wooden_bucket[fill=1,liquid=brine]",
     "trtr:wooden_bucket[fill=1,liquid=acid]",
     "trtr:wooden_bucket[fill=1,liquid=lye]",
+    "trtr:wooden_bucket[fill=1,liquid=oil]",
+    "trtr:wooden_bucket[fill=1,liquid=crude]",
     "trtr:wooden_bucket[fill=2,liquid=water]",
     "trtr:wooden_bucket[fill=2,liquid=brine]",
     "trtr:wooden_bucket[fill=2,liquid=acid]",
-    "trtr:wooden_bucket[fill=2,liquid=lye]"
+    "trtr:wooden_bucket[fill=2,liquid=lye]",
+    "trtr:wooden_bucket[fill=2,liquid=oil]",
+    "trtr:wooden_bucket[fill=2,liquid=crude]"
   ],
   "trtr:wooden_rail": [
     "trtr:wooden_rail[shape=north_south,waterlogged=false]",
