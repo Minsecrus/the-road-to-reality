@@ -203,12 +203,20 @@ def panel():
 
 
 def hood():
-    img = grain(STEEL, 9, base=2, rough=0.12)
+    """Sheet iron, brushed along its length, with two seams of rivets."""
+    img = canvas(STEEL[2])
+    for y in range(16):
+        streak = noise(0, y, 9)
+        for x in range(16):
+            tone = STEEL[2]
+            shade = -6 if streak < 0.35 else 7 if streak > 0.7 else 0
+            px(img, tuple(c + shade for c in tone), (x, y))
     for x in range(16):
         px(img, STEEL[1], (x, 0))
-        px(img, STEEL[4], (x, 15))
+        px(img, STEEL[3], (x, 15))
         if x % 4 == 1:
-            px(img, STEEL[4], (x, 5), (x, 10))
+            px(img, STEEL[3], (x, 4), (x, 11))
+            px(img, STEEL[1], (x, 3), (x, 10))
     return img
 
 
