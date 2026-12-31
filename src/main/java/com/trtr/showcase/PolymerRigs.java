@@ -37,11 +37,11 @@ final class PolymerRigs {
             rig.vessel(6, 0, 3, "settling_tank", Solution.of(800,
                     Mixture.of(Heat.AMBIENT_K, PolymerSubstances.LATEX_RUBBER, 6)
                             .plus(com.trtr.chem.FluidSubstances.SULFURIC_ACID, 1), Heat.AMBIENT_K));
-            // wheel and shaft to the calender
-            rig.wheel(9, 1, 5);
-            rig.set(9, 0, 4, "gearbox");
-            rig.set(9, 0, 3, "calender[facing=north]");
-            com.trtr.polymer.CalenderBlockEntity calender = rig.be(9, 0, 3);
+            // wheel and shaft to the calender (the wheel column stands at z = 1; its race runs east)
+            rig.wheel(5, 1, 4);
+            rig.set(5, 0, 2, "wooden_shaft[axis=z]");
+            rig.set(5, 0, 3, "calender[facing=north]");
+            com.trtr.polymer.CalenderBlockEntity calender = rig.be(5, 0, 3);
             calender.insertItem(rig.stack("rubber_coagulum"), false);
             calender.insertItem(rig.stack("rubber_coagulum"), false);
             calender.insertItem(rig.stack("cloth"), false);
@@ -71,29 +71,28 @@ final class PolymerRigs {
         // The extruder beside it blows film for the greenhouse corner; an insulated cable lies on the
         // ground where a bare wire could not; the plastic tank keeps acid that eats iron.
         add(Hall.PETROLEUM, "plastics_works", 14, 9, rig -> {
-            rig.wheel(2, 1, 5);
-            rig.set(2, 0, 4, "gearbox");
-            rig.set(3, 0, 4, "wooden_shaft[axis=x]");
-            rig.set(4, 0, 4, "gas_compressor[facing=east]");
-            rig.campfire(5, -1, 4); // the pot sits one lower, over its own fire
-            rig.set(5, 0, 4, "autoclave[facing=north]");
-            PolymerEntities.AutoclaveBlockEntity autoclave = rig.be(5, 0, 4);
-            autoclave.inject(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.ETHYLENE, 120)
-                    .plus(TRTRSubstances.OXYGEN, 3));
-            com.trtr.synthesis.CompressorBlockEntity compressor = rig.be(4, 0, 4);
-            compressor.receiveGas(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.ETHYLENE, 40));
-            // the extruder, blowing film over its own fire, driven off the same gearbox
-            rig.set(2, 0, 3, "wooden_shaft[axis=z]");
-            rig.campfire(2, -1, 2);
-            rig.set(2, 0, 2, "extruder[facing=south]");
-            com.trtr.polymer.ExtruderBlockEntity extruder = rig.be(2, 0, 2);
+            // a turbine under six blocks of head: the compressor alone wants 15 kW
+            rig.turbine(2, 1, 6);
+            rig.set(2, 0, 2, "gearbox");
+            rig.campfire(3, -1, 2);
+            rig.set(3, 0, 2, "extruder[facing=south]");
+            com.trtr.polymer.ExtruderBlockEntity extruder = rig.be(3, 0, 2);
             extruder.setDie(com.trtr.polymer.ExtruderBlockEntity.Die.FILM);
             for (int i = 0; i < 4; i++) extruder.insertItem(rig.stack("polyethylene"), false);
-            // the greenhouse corner: film over a crop
-            rig.set(9, -1, 2, "minecraft:farmland[moisture=7]");
-            rig.water(10, -1, 2);
-            rig.set(9, 0, 2, "minecraft:wheat[age=5]");
-            for (int x = 9; x <= 10; x++) for (int z = 1; z <= 3; z++) rig.set(x, 1, z, "film_sheet");
+            rig.set(2, 0, 3, "gearbox");
+            rig.set(3, 0, 3, "gas_compressor[facing=east]");
+            rig.campfire(4, -1, 3); // the pot sits over its own fire
+            rig.set(4, 0, 3, "autoclave[facing=north]");
+            PolymerEntities.AutoclaveBlockEntity autoclave = rig.be(4, 0, 3);
+            autoclave.inject(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.ETHYLENE, 120)
+                    .plus(TRTRSubstances.OXYGEN, 3));
+            com.trtr.synthesis.CompressorBlockEntity compressor = rig.be(3, 0, 3);
+            compressor.receiveGas(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.ETHYLENE, 40));
+            // the greenhouse corner: film over a crop (clear of the turbine's tail post at x = 9)
+            rig.set(10, -1, 2, "minecraft:farmland[moisture=7]");
+            rig.water(11, -1, 2);
+            rig.set(10, 0, 2, "minecraft:wheat[age=5]");
+            for (int x = 10; x <= 11; x++) for (int z = 1; z <= 3; z++) rig.set(x, 1, z, "film_sheet");
             // a cable lying on the walk, live wire overhead for contrast
             for (int x = 10; x <= 12; x++) rig.set(x, 0, 5, "insulated_cable");
             // the acid stays where iron fails: a plastic tank of dilute sulfuric, PVC pipe reaching in
