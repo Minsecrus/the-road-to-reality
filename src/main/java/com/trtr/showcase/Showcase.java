@@ -275,6 +275,12 @@ public final class Showcase {
             data.exhibited().clear();
             for (Hall hall : Hall.values()) data.exhibited().addAll(data.hallIds(hall));
             data.setDirty();
+            Map<net.minecraft.world.phys.Vec3, Integer> signs = new java.util.HashMap<>();
+            for (var sign : level.getEntitiesOfClass(net.minecraft.world.entity.Display.TextDisplay.class, bounds(origin))) {
+                signs.merge(sign.position(), 1, Integer::sum);
+            }
+            long piled = signs.values().stream().filter(count -> count > 1).count();
+            if (piled > 0) report.problems.add("signs: more than one in the same place, " + piled + " place(s)");
             if (!keepLoaded) release();
             LOGGER.info("TRTR showcase: {} at {} rebuilt {} hall(s): {} blocks, {} state samples, {} items, {} rigs, {} problem(s)",
                     mode, origin.toShortString(), report.rebuilt.size(), report.blocks, report.samples, report.items, report.rigs,
@@ -358,8 +364,10 @@ public final class Showcase {
             @Override public String hallTag() { return STREET_TAG; }
         };
         int length = streetLength();
-        AABB area = new AABB(origin.getX() - 8, origin.getY() - 2, origin.getZ() - STREET_HALF - 1, origin.getX() + length + 1,
-                origin.getY() + HEIGHT, origin.getZ() + STREET_HALF + 2);
+        // Wide enough to hold the signs over the gates, which stand behind the kerb: a sign has no size, so one on the very
+        // edge of the box would be missed and a new one put over it.
+        AABB area = new AABB(origin.getX() - 8, origin.getY() - 2, origin.getZ() - STREET_HALF - 4, origin.getX() + length + 1,
+                origin.getY() + HEIGHT, origin.getZ() + STREET_HALF + 5);
         for (Entity entity : level.getEntities((Entity) null, area, entity -> entity.getTags().contains(STREET_TAG))) entity.discard();
         for (int x = -6; x <= length; x++) {
             for (int z = -STREET_HALF; z <= STREET_HALF; z++) {
