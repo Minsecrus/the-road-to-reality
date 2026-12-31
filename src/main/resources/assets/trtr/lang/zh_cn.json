@@ -3761,5 +3761,6 @@
   "message.trtr.solenoid.no_machine": "旁边没有它能拨的机器",
   "message.trtr.solenoid.waiting": "等红石信号",
   "message.trtr.solenoid.pulled": "铁芯吸着",
-  "message.trtr.solenoid.no_current": "有信号，但线圈没有电"
+  "message.trtr.solenoid.no_current": "有信号，但线圈没有电",
+  "message.trtr.machinist_no_stock": "%s 停工：仓库里没有这张订单要的毛坯，或者没有车得出它的丝杠"
 }

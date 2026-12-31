@@ -77,6 +77,7 @@ public final class MachinistJob extends Profession {
             });
         }
         if (worker.carried(blank) > 0) {
+            settled(worker);
             return new Task(station, 20, () -> {
                 ItemStack stock = worker.findCarried(blank);
                 if (!stock.isEmpty()) tool.insert(stock);
@@ -86,7 +87,9 @@ public final class MachinistJob extends Profession {
             Task deposit = deposit(worker, level, stack -> false);
             if (deposit != null) return deposit;
         }
-        return fetch(worker, level, blank, 4);
+        Task stock = fetch(worker, level, blank, 4);
+        if (stock == null && ordered != null) report(worker, level, "message.trtr.machinist_no_stock");
+        return stock;
     }
 
     /** 开工前换丝杠、换刀。不用换返回 null。 */

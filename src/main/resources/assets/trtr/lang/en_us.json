@@ -3761,5 +3761,6 @@
   "message.trtr.solenoid.no_machine": "Nothing beside it that it can work",
   "message.trtr.solenoid.waiting": "Waiting for a redstone signal",
   "message.trtr.solenoid.pulled": "Plunger pulled in",
-  "message.trtr.solenoid.no_current": "Signal, but no current in the coil"
+  "message.trtr.solenoid.no_current": "Signal, but no current in the coil",
+  "message.trtr.machinist_no_stock": "%s has stopped: the store has no blank for this order, or no lead screw that will cut it"
 }
