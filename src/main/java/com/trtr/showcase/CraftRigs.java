@@ -115,7 +115,9 @@ final class CraftRigs {
         SettlerEntity smith = hire(rig, settlement, Professions.SMITH, rig.p(32, 0, 13), 30);
         smith.giveSheet(WorkOrderItem.of("forge/hoe_head"));
         // The quarry: bedded sandstone beside the flag that stands there already.
-        rig.fill(24, 0, 18, 28, 2, 20, rig.s("minecraft:sandstone"));
+        for (BlockPos stone : BlockPos.betweenClosed(24, 0, 18, 28, 2, 20)) { // quarried away in time: not on the list of what must stay
+            rig.loose(stone.getX(), stone.getY(), stone.getZ(), "minecraft:sandstone");
+        }
         hire(rig, settlement, Professions.MASON, rig.p(26, 0, 17), 27);
         // A heading into a rock of its own. The rock is meant to go: it is not on the list of what must stay.
         for (int x = 35; x <= 43; x++) {
