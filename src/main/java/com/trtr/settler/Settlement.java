@@ -49,16 +49,23 @@ public final class Settlement {
     /** 集市：欠着的日用品份数、上一次有没有买到。 */
     private double marketDebt;
     private boolean marketSupplied;
+    /** 集市：下一件轮到买哪一类（process.HouseholdRules.ROUND 的下标）。 */
+    private int marketTurn;
     /** 邻近的 AI 聚落；还没有时为 null。 */
     @org.jetbrains.annotations.Nullable
     private Neighbour neighbour;
     /** 上次清点设施的结果和时刻（不存档）。 */
     private Facilities.Survey survey = Facilities.Survey.NONE;
     private long surveyTime = Long.MIN_VALUE;
+    /** 上一次说井水不好是哪一天（不存档）。 */
+    long waterWarnedDay = Long.MIN_VALUE / 2;
+    /** 补算许多天时仓库的容器只找一遍；平时为 null（不存档）。 */
+    @org.jetbrains.annotations.Nullable
+    java.util.List<net.neoforged.neoforge.items.IItemHandler> openStore;
     private Runnable dirty = () -> { };
 
     /**
-     * 邻近聚落（docs/021 邻近聚落）：位置、专长（它出产的那种物品的 id）、买过几张配料单、买过哪些（按内容的哈希）。
+     * 邻近聚落（docs/021 邻近聚落）：位置、出产（物品的 id，主业在前）、买过几张配料单、买过哪些（按内容的哈希）。
      */
     /** 玩家之间的挂单（docs/021 六"玩家之间可在集市挂单"）：卖家押上的货和要价。货押在单上，跟聚落一起存盘。 */
     public static final class Order {
@@ -95,6 +102,10 @@ public final class Settlement {
     public static final class Neighbour {
         private final BlockPos pos;
         private final String good;
+        /** 另外还出产的几样（当地别的矿、水土养出来的东西）。 */
+        private final java.util.List<String> others = new java.util.ArrayList<>();
+        /** 另外几样已经查过了；旧存档里的邻居还没有。 */
+        private boolean surveyed = true;
         private final Set<Integer> sheets = new LinkedHashSet<>();
         /** 玩家走近过、房子已经立起来了。 */
         private boolean materialised;
@@ -110,6 +121,23 @@ public final class Settlement {
 
         public String good() {
             return good;
+        }
+
+        /** 它出产的全部东西，主业在前。 */
+        public java.util.List<String> goods() {
+            java.util.List<String> all = new java.util.ArrayList<>(others);
+            all.add(0, good);
+            return all;
+        }
+
+        boolean surveyed() {
+            return surveyed;
+        }
+
+        void setOthers(java.util.List<String> goods) {
+            others.clear();
+            for (String other : goods) if (!other.equals(good)) others.add(other);
+            surveyed = true;
         }
 
         public boolean materialised() {
@@ -158,6 +186,15 @@ public final class Settlement {
 
     double marketDebt() {
         return marketDebt;
+    }
+
+    int marketTurn() {
+        return marketTurn;
+    }
+
+    void setMarketTurn(int turn) {
+        marketTurn = Math.floorMod(turn, com.trtr.process.HouseholdRules.ROUND.size());
+        setDirty();
     }
 
     boolean marketSupplied() {
@@ -452,10 +489,16 @@ public final class Settlement {
         tag.put("orders", posted);
         tag.putDouble("market_debt", marketDebt);
         tag.putBoolean("market_supplied", marketSupplied);
+        tag.putInt("market_turn", marketTurn);
         if (neighbour != null) {
             CompoundTag other = new CompoundTag();
             other.put("pos", NbtUtils.writeBlockPos(neighbour.pos));
             other.putString("good", neighbour.good);
+            if (neighbour.surveyed) {
+                ListTag goods = new ListTag();
+                neighbour.others.forEach(good -> goods.add(net.minecraft.nbt.StringTag.valueOf(good)));
+                other.put("others", goods);
+            }
             other.putIntArray("sheets", neighbour.sheets.stream().mapToInt(Integer::intValue).toArray());
             other.putBoolean("materialised", neighbour.materialised);
             tag.put("neighbour", other);
@@ -515,11 +558,14 @@ public final class Settlement {
         }
         settlement.marketDebt = tag.getDouble("market_debt");
         settlement.marketSupplied = tag.getBoolean("market_supplied");
+        settlement.marketTurn = tag.getInt("market_turn");
         if (tag.contains("neighbour")) {
             CompoundTag other = tag.getCompound("neighbour");
             Neighbour neighbour = new Neighbour(NbtUtils.readBlockPos(other, "pos").orElse(BlockPos.ZERO), other.getString("good"));
             for (int hash : other.getIntArray("sheets")) neighbour.sheets.add(hash);
             neighbour.materialised = other.getBoolean("materialised");
+            neighbour.surveyed = other.contains("others");
+            for (Tag good : other.getList("others", Tag.TAG_STRING)) neighbour.others.add(good.getAsString());
             settlement.neighbour = neighbour;
         }
         settlement.radius = tag.contains("radius") ? tag.getInt("radius") : DEFAULT_RADIUS;

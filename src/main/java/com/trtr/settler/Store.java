@@ -37,6 +37,7 @@ public final class Store {
 
     /** 这个聚落的全部仓库容器。顺手清掉已经被拆掉的旗。 */
     public static List<IItemHandler> handlers(ServerLevel level, Settlement settlement) {
+        if (settlement.openStore != null) return settlement.openStore;
         List<IItemHandler> handlers = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         for (BlockPos flag : List.copyOf(settlement.storageFlags())) {

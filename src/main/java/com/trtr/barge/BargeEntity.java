@@ -39,8 +39,8 @@ import net.minecraft.world.phys.Vec3;
 public class BargeEntity extends Boat implements HasCustomInventoryScreen {
     public static final int HOLD_SLOTS = 54;
     /** 拖着走的速度（格/刻）：空船、满船。玩家步行是 0.216，满船也跟得上。 */
-    private static final double EMPTY_SPEED = 0.30;
-    private static final double LADEN_SPEED = 0.22;
+    private static final double EMPTY_SPEED = com.trtr.process.RoadRules.BARGE_EMPTY;
+    private static final double LADEN_SPEED = com.trtr.process.RoadRules.BARGE_LADEN;
     /** 水里每刻剩下的速度（Boat.floatBoat）：匀速时每刻要补上速度的九分之一。 */
     private static final double WATER_DRAG = 0.9;
     /** 纤绳比牵牲口的绳长：拉开这么远才脱。 */

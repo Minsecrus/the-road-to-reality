@@ -554,6 +554,25 @@ public class SettlerWorksGameTests {
                 "The empty boat comes back and waits for the next load");
         double distance = Math.sqrt(helper.absolutePos(here).distSqr(helper.absolutePos(there)));
         helper.assertTrue(RoadRules.boatTicks(distance) < RoadRules.tripTicks(distance, 1.5), "Water beats even a paved road");
+
+        // A barge moored by the near dock, and a channel two blocks wide between the docks: twenty stacks go in one trip.
+        for (int x = 0; x < 9; x++) {
+            for (int z = 3; z <= 4; z++) {
+                helper.setBlock(new BlockPos(x, 0, z), Blocks.DIRT);
+                helper.setBlock(new BlockPos(x, 1, z), Blocks.WATER);
+            }
+        }
+        var barge = new com.trtr.barge.BargeEntity(com.trtr.barge.BargeModule.BARGE.get(), level);
+        Vec3 berth = helper.absoluteVec(new Vec3(7, 1.55, 4));
+        barge.moveTo(berth.x, berth.y, berth.z, 90, 0);
+        level.addFreshEntity(barge);
+        barge.tick();
+        landing.clearContent();
+        for (int slot = 0; slot < 20; slot++) cargo.setItem(slot, new ItemStack(Items.COBBLESTONE, 64));
+        work(helper, boatman);
+        helper.assertTrue(cargo.isEmpty() && landing.countItem(Items.COBBLESTONE) == 20 * 64 && barge.cargo().isEmpty()
+                && barge.distanceToSqr(berth) < 9, "One trip there and back with the barge: " + helper.relativeVec(barge.position()));
+        barge.discard();
         finish(helper, settlement);
     }
 }

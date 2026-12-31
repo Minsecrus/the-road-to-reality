@@ -736,10 +736,18 @@ public final class MineAtmosphere {
         for (ServerPlayer player : level.players()) {
             if (!player.isCreative() && !player.isSpectator()
                     && space.cells.contains(BlockPos.containing(player.getEyePosition()).asLong())) {
-                player.hurt(level.damageSources().explosion(null, null), 12.0F);
+                player.hurt(level.damageSources().explosion(null, null), FLASH_DAMAGE);
             }
         }
+        // 居民也是人：同一团火，同样的伤。
+        for (var settler : level.getEntities(com.trtr.settler.SettlerModule.SETTLER.get(),
+                settler -> settler.isAlive() && space.cells.contains(BlockPos.containing(settler.getEyePosition()).asLong()))) {
+            settler.hurt(level.damageSources().explosion(null, null), FLASH_DAMAGE);
+        }
     }
+
+    /** 瓦斯烧遍整个空间，里面的人除了冲击波还挨这么多。 */
+    private static final float FLASH_DAMAGE = 12.0F;
 
     /** 井下的一次爆炸（放炮）：炮烟进空间，瓦斯在爆炸限内就跟着炸。 */
     public static void onExplosion(ServerLevel level, BlockPos center, float radius) {

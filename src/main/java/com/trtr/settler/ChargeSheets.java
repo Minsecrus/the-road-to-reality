@@ -1,7 +1,6 @@
 package com.trtr.settler;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -16,8 +15,11 @@ import com.trtr.process.ChargeSheetRules.Kind;
 import com.trtr.process.ChargeSheetRules.Op;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.GlobalPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
@@ -30,8 +32,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
-import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import org.jetbrains.annotations.Nullable;
 
@@ -47,14 +51,18 @@ import org.jetbrains.annotations.Nullable;
  * <p><b>计时</b>：记录和重放都按"炉子走过的秒数"计时，不按游戏刻。平时每一刻看哪座炉子刚走了一步
  * （和 {@code FurnaceBlockEntity.serverTick} 同一个错开公式），测试里在手动 {@code stepSecond()} 之后调
  * {@link #furnaceSecond}。这样同样的投料、同样的秒数得到同样的炉况。
+ *
+ * <p><b>存盘</b>：录了一半的单子和重放到一半的炉子都跟着聚落的存档走（{@link SettlementData}），重开世界接着录、接着干。
+ * 停服前先把最后一下比对掉；比对不了的那一下不存。重开时设备可能比工人早加载几秒，这几秒记着，他一到就补上，
+ * 后面的操作仍按原来的秒数做。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class ChargeSheets {
     /** 记录最长这么多秒，超过就作废。 */
     public static final int MAX_SECONDS = 1800;
 
-    private static final Map<GlobalPos, Recording> RECORDINGS = new HashMap<>();
-    private static final Map<GlobalPos, UUID> REPLAYS = new HashMap<>();
+    /** 设备在走、照单子干活的工人却没加载：最多替他记这么多秒，再久这一批就算了。 */
+    private static final int MAX_BEHIND = 120;
 
     private record Snapshot(int second, ItemStack held, int fuel, double moles, boolean lit, boolean open) {}
 
@@ -62,7 +70,7 @@ public final class ChargeSheets {
     private record Click(int second, Player player, InteractionHand hand, ItemStack held, Direction face, boolean sneak,
             CompoundTag saved, BlockState state) {}
 
-    private static final class Recording {
+    static final class Recording {
         final UUID player;
         /** 录的是哪种设备；空串 = 坩埚炉（按炉况比对出加料、鼓风、浇铸）。 */
         final String device;
@@ -76,6 +84,89 @@ public final class ChargeSheets {
         Recording(UUID player, String device) {
             this.player = player;
             this.device = device;
+        }
+    }
+
+    /** 一座照单子干着的设备：谁在干，他不在的时候设备走了几秒。 */
+    static final class Replay {
+        final UUID worker;
+        int behind;
+
+        Replay(UUID worker) {
+            this.worker = worker;
+        }
+    }
+
+    // ---- 存盘
+
+    static void save(CompoundTag tag, SettlementData data) {
+        ListTag recordings = new ListTag();
+        data.recordings.forEach((pos, recording) -> ChargeSheet.CODEC
+                .encodeStart(NbtOps.INSTANCE, new ChargeSheet(recording.ops, recording.second, recording.device)).result()
+                .ifPresent(sheet -> {
+                    CompoundTag entry = new CompoundTag();
+                    entry.put("pos", NbtUtils.writeBlockPos(pos));
+                    entry.putUUID("player", recording.player);
+                    entry.put("sheet", sheet);
+                    recordings.add(entry);
+                }));
+        tag.put("recordings", recordings);
+        ListTag replays = new ListTag();
+        data.replays.forEach((pos, replay) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.put("pos", NbtUtils.writeBlockPos(pos));
+            entry.putUUID("worker", replay.worker);
+            entry.putInt("behind", replay.behind);
+            replays.add(entry);
+        });
+        tag.put("replays", replays);
+    }
+
+    static void load(CompoundTag tag, SettlementData data) {
+        for (Tag element : tag.getList("recordings", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) element;
+            BlockPos pos = NbtUtils.readBlockPos(entry, "pos").orElse(null);
+            ChargeSheet sheet = ChargeSheet.CODEC.parse(NbtOps.INSTANCE, entry.getCompound("sheet")).result().orElse(null);
+            if (pos == null || sheet == null || !entry.hasUUID("player")) continue;
+            Recording recording = new Recording(entry.getUUID("player"), sheet.device());
+            recording.ops.addAll(sheet.ops());
+            recording.second = sheet.seconds();
+            data.recordings.put(pos, recording);
+        }
+        for (Tag element : tag.getList("replays", Tag.TAG_COMPOUND)) {
+            CompoundTag entry = (CompoundTag) element;
+            BlockPos pos = NbtUtils.readBlockPos(entry, "pos").orElse(null);
+            if (pos == null || !entry.hasUUID("worker")) continue;
+            Replay replay = new Replay(entry.getUUID("worker"));
+            replay.behind = entry.getInt("behind");
+            data.replays.put(pos, replay);
+        }
+    }
+
+    /** 停服前把最后一下操作比对掉，录进单子再存。 */
+    @SubscribeEvent
+    public static void onServerStopping(ServerStoppingEvent event) {
+        for (ServerLevel level : event.getServer().getAllLevels()) resolvePending(level);
+    }
+
+    /** 上线时提醒他还有单子录到一半。 */
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
+        if (!(event.getEntity().level() instanceof ServerLevel level)) return;
+        SettlementData.get(level).recordings.forEach((pos, recording) -> {
+            if (recording.player.equals(event.getEntity().getUUID())) {
+                event.getEntity().sendSystemMessage(Component.translatable("message.trtr.sheet_still_recording",
+                        pos.getX(), pos.getY(), pos.getZ(), recording.second));
+            }
+        });
+    }
+
+    /** 工人从存档里回来，手上的一批还没干完：接着干。 */
+    @SubscribeEvent
+    public static void onSettlerLoaded(EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof SettlerEntity settler
+                && settler.workstation() != null && settler.profession() instanceof Replayer replayer && replayer.replaying(settler)) {
+            registerReplay(level, settler.workstation(), settler);
         }
     }
 
@@ -121,12 +212,17 @@ public final class ChargeSheets {
         return net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).toString();
     }
 
-    private static GlobalPos key(ServerLevel level, BlockPos pos) {
-        return GlobalPos.of(level.dimension(), pos.immutable());
+    private static Map<BlockPos, Recording> recordings(ServerLevel level) {
+        return SettlementData.get(level).recordings;
     }
 
     public static boolean recording(ServerLevel level, BlockPos furnace) {
-        return RECORDINGS.containsKey(key(level, furnace));
+        return recordings(level).containsKey(furnace);
+    }
+
+    private static void begin(ServerLevel level, BlockPos pos, Recording recording) {
+        recordings(level).put(pos.immutable(), recording);
+        SettlementData.get(level).setDirty();
     }
 
     /**
@@ -137,7 +233,7 @@ public final class ChargeSheets {
     public static boolean arm(ServerLevel level, BlockPos pos, Player player) {
         if (isDevice(level.getBlockEntity(pos))) {
             // Any other device: no conditions, the batch is whatever the player does from here on.
-            RECORDINGS.put(key(level, pos), new Recording(player.getUUID(), deviceId(level, pos)));
+            begin(level, pos, new Recording(player.getUUID(), deviceId(level, pos)));
             return true;
         }
         if (!(level.getBlockEntity(pos) instanceof CrucibleFurnaceBlockEntity furnace) || furnace.isLit()
@@ -148,15 +244,16 @@ public final class ChargeSheets {
         if (state.getValue(CrucibleFurnaceBlock.OPEN)) {
             level.setBlock(pos, state.setValue(CrucibleFurnaceBlock.OPEN, false), 3);
         }
-        RECORDINGS.put(key(level, pos), new Recording(player.getUUID(), ""));
+        begin(level, pos, new Recording(player.getUUID(), ""));
         return true;
     }
 
     /** 结束记录，返回写好的配料单内容；没浇出东西返回 null。 */
     @Nullable
     public static ChargeSheet finish(ServerLevel level, BlockPos pos) {
-        Recording recording = RECORDINGS.remove(key(level, pos));
+        Recording recording = recordings(level).remove(pos);
         if (recording == null) return null;
+        SettlementData.get(level).setDirty();
         resolve(level, pos, recording);
         return ChargeSheetRules.valid(recording.ops) ? new ChargeSheet(recording.ops, recording.second, recording.device) : null;
     }
@@ -189,43 +286,53 @@ public final class ChargeSheets {
 
     /** 冶工开炉时登记，之后这座炉子每走一秒通知他。 */
     static void registerReplay(ServerLevel level, BlockPos pos, SettlerEntity worker) {
-        REPLAYS.put(key(level, pos), worker.getUUID());
+        SettlementData data = SettlementData.get(level);
+        Replay present = data.replays.get(pos);
+        if (present != null && present.worker.equals(worker.getUUID())) return; // keep the seconds he still owes
+        data.replays.put(pos.immutable(), new Replay(worker.getUUID()));
+        data.setDirty();
     }
 
     /**
      * 这座炉子刚走完一步（一秒）。平时由每刻的检查调用；手动推进炉子的测试在每次 {@code stepSecond()} 之后调用。
      */
     public static void furnaceSecond(ServerLevel level, BlockPos pos) {
-        GlobalPos key = key(level, pos);
-        Recording recording = RECORDINGS.get(key);
+        SettlementData data = SettlementData.get(level);
+        Recording recording = data.recordings.get(pos);
         if (recording != null) {
             resolve(level, pos, recording);
-            if (++recording.second > MAX_SECONDS) RECORDINGS.remove(key);
+            if (++recording.second > MAX_SECONDS) data.recordings.remove(pos);
+            data.setDirty();
         }
-        UUID worker = REPLAYS.get(key);
-        if (worker != null) {
-            if (level.getEntity(worker) instanceof SettlerEntity settler && settler.isAlive()
+        Replay replay = data.replays.get(pos);
+        if (replay != null) {
+            var worker = level.getEntity(replay.worker);
+            if (worker == null && replay.behind < MAX_BEHIND) {
+                replay.behind++; // his chunk is not in yet: he makes these seconds up when he comes
+            } else if (worker instanceof SettlerEntity settler && settler.isAlive()
                     && settler.profession() instanceof Replayer replayer && replayer.replaying(settler)
                     && pos.equals(settler.workstation())) {
-                replayer.deviceSecond(settler, level, pos);
+                for (; replay.behind >= 0 && replayer.replaying(settler); replay.behind--) replayer.deviceSecond(settler, level, pos);
+                replay.behind = 0;
             } else {
-                REPLAYS.remove(key);
+                data.replays.remove(pos);
             }
+            data.setDirty();
         }
     }
 
     @SubscribeEvent
     public static void onLevelTick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || (RECORDINGS.isEmpty() && REPLAYS.isEmpty())) return;
-        List<GlobalPos> keys = new ArrayList<>(RECORDINGS.keySet());
-        for (GlobalPos key : REPLAYS.keySet()) {
-            if (!keys.contains(key)) keys.add(key);
-        }
-        for (GlobalPos key : keys) {
-            // The same stagger as FurnaceBlockEntity.serverTick: this furnace stepped during this tick.
-            if (key.dimension() == level.dimension() && level.isLoaded(key.pos())
-                    && Math.floorMod(level.getGameTime() + key.pos().hashCode(), com.trtr.multiblock.FurnaceBlockEntity.STEP_TICKS) == 0) {
-                furnaceSecond(level, key.pos());
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        SettlementData data = SettlementData.get(level);
+        if (data.recordings.isEmpty() && data.replays.isEmpty()) return;
+        java.util.Set<BlockPos> devices = new java.util.LinkedHashSet<>(data.recordings.keySet());
+        devices.addAll(data.replays.keySet());
+        for (BlockPos pos : devices) {
+            // The same stagger as FurnaceBlockEntity.serverTick, and only where block entities tick: this device stepped just now.
+            if (level.isLoaded(pos) && level.shouldTickBlocksAt(pos)
+                    && Math.floorMod(level.getGameTime() + pos.hashCode(), com.trtr.multiblock.FurnaceBlockEntity.STEP_TICKS) == 0) {
+                furnaceSecond(level, pos);
             }
         }
     }
@@ -235,34 +342,28 @@ public final class ChargeSheets {
      * 手动推进炉子的测试在每次模拟点击之后调用。
      */
     public static void resolvePending(ServerLevel level) {
-        for (Map.Entry<GlobalPos, Recording> entry : RECORDINGS.entrySet()) {
-            if (entry.getKey().dimension() == level.dimension()
-                    && (entry.getValue().pending != null || entry.getValue().click != null)) {
-                resolve(level, entry.getKey().pos(), entry.getValue());
+        for (Map.Entry<BlockPos, Recording> entry : recordings(level).entrySet()) {
+            if ((entry.getValue().pending != null || entry.getValue().click != null) && level.isLoaded(entry.getKey())) {
+                resolve(level, entry.getKey(), entry.getValue());
             }
         }
     }
 
     @SubscribeEvent
     public static void onLevelTickStart(LevelTickEvent.Pre event) {
-        if (event.getLevel() instanceof ServerLevel level && !RECORDINGS.isEmpty()) {
+        if (event.getLevel() instanceof ServerLevel level) {
             resolvePending(level);
         }
     }
 
     /** 不经过坩埚炉方块自己的交互做成的操作（铸币）直接记一笔。 */
     static void note(ServerLevel level, BlockPos pos, Player player, Kind kind, String item) {
-        Recording recording = RECORDINGS.get(key(level, pos));
+        Recording recording = recordings(level).get(pos);
         if (recording != null && recording.player.equals(player.getUUID())) {
             resolve(level, pos, recording);
             recording.ops.add(new Op(recording.second, kind, item));
+            SettlementData.get(level).setDirty();
         }
-    }
-
-    @SubscribeEvent
-    public static void onServerStopped(ServerStoppedEvent event) {
-        RECORDINGS.clear();
-        REPLAYS.clear();
     }
 
     /** 配料单右键炉子：开始或结束记录。 */
@@ -277,7 +378,7 @@ public final class ChargeSheets {
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide()));
         if (!(event.getLevel() instanceof ServerLevel level)) return;
         Player player = event.getEntity();
-        Recording recording = RECORDINGS.get(key(level, event.getPos()));
+        Recording recording = recordings(level).get(event.getPos());
         if (recording != null && recording.player.equals(player.getUUID())) {
             ChargeSheet sheet = finish(level, event.getPos());
             if (sheet == null) {
@@ -297,20 +398,21 @@ public final class ChargeSheets {
     /** 记录中的玩家对炉子或风箱的操作。在方块处理之前触发，所以只拍下炉况，稍后比对。 */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onUseFurnace(PlayerInteractEvent.RightClickBlock event) {
-        if (RECORDINGS.isEmpty() || !(event.getLevel() instanceof ServerLevel level)) return;
+        if (!(event.getLevel() instanceof ServerLevel level) || recordings(level).isEmpty()) return;
         BlockPos pos = event.getPos();
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof BellowsBlock) {
             BlockPos target = pos.relative(state.getValue(BellowsBlock.FACING));
-            Recording recording = RECORDINGS.get(key(level, target));
+            Recording recording = recordings(level).get(target);
             if (recording != null && recording.player.equals(event.getEntity().getUUID())
                     && (!recording.device.isEmpty() || level.getBlockEntity(target) instanceof CrucibleFurnaceBlockEntity)) {
                 resolve(level, target, recording);
                 recording.ops.add(new Op(recording.second, Kind.PUMP, ""));
+                SettlementData.get(level).setDirty();
             }
             return;
         }
-        Recording recording = RECORDINGS.get(key(level, pos));
+        Recording recording = recordings(level).get(pos);
         if (recording == null || !recording.player.equals(event.getEntity().getUUID())) {
             return;
         }
@@ -333,6 +435,8 @@ public final class ChargeSheets {
 
     /** 把上一次拍下的炉况和现在比，记下那一下做成了什么。 */
     private static void resolve(ServerLevel level, BlockPos pos, Recording recording) {
+        if (recording.click == null && recording.pending == null) return;
+        SettlementData.get(level).setDirty();
         Click click = recording.click;
         recording.click = null;
         if (click != null) {

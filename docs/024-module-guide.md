@@ -97,7 +97,8 @@ public final class BronzeModule {
 | 工人操作只收 `Player` 的设备 | `settler.Hands.click / with`：借假玩家走玩家点击的同一段代码（移民模块） |
 | 自己的设备也能录配料单 | `settler.ChargeSheets.registerDevice(谓词)`；`FurnaceBlockEntity` 派生的炉窑和容器默认就能录（移民模块） |
 | 物品的价值 | 数据 `data/<ns>/trtr/economy/*.json`：`values` 里写物品、`#标签`、`~物质 id`（每 mol）、`~~元素符号`（每 mol 游离态）的种子，`routes` 里写工艺路线；合成配方自动成为路线；代码里 `Economy.registerRoute`。带成分的物品按成分定价，不用另写（移民模块） |
-| 行商货物 | 数据 `data/<ns>/trtr/trader_goods/*.json`（可带 `contents`：物质 id → mol），或 `TraderGoods.register`（移民模块） |
+| 行商货物 | 数据 `data/<ns>/trtr/trader_goods/*.json`（可带 `contents`：物质 id → mol），或 `TraderGoods.register`（移民模块）；行商牵来的牲畜写在同一个文件的 `animals`（`entity`、`min_level`、`count`、`freight`），价值种子的键是 `entity:<实体 id>` |
+| 居民在集市上买的日用品 | 物品标签 `trtr:settler/market/food`、`light`、`tools`、`medicine`，以及 `trtr:settler/clothing`、`pottery`、`salt` |
 | 道路、围墙、找零、防护 | 方块标签 `trtr:settler/road/earth\|gravel\|paved`、`trtr:settler/walls`；物品标签 `trtr:settler/small_change`、`trtr:settler/priced_by_contents`、`trtr:settler/not_tradeable`；居民认 `trtr:protective/apron\|gloves\|mask`（移民模块） |
 | 水力锻锤能锤的东西 | 方块实体实现 `power.HammerTarget`（锻造模块的砧已实现）；水力风箱吹任何 `forge.BlastTarget` |
 | 鞣池的石灰、榨机的油料、打谷磨粉的谷物、铅釉与铅玻璃的铅、盐釉的盐 | 物品标签 `trtr:tanning_lime`、`trtr:oil_seeds`、`trtr:grain`、`trtr:glaze/lead_flux`、`trtr:glaze/salt`，各模块在自己的生成脚本里追加 |

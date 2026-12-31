@@ -3,24 +3,26 @@ package com.trtr.settler;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.trtr.barge.BargeEntity;
+import com.trtr.haulage.OxCart;
 import com.trtr.mineworks.MineWorksModule;
 import com.trtr.process.RoadRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.wrapper.InvWrapper;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * 车夫与船工（docs/021 职业表"路线旗：在两个仓库之间运货"）。工位是一面连好线的路线旗（{@link RouteFlagBlock}）：
  * 他把这面旗旁边 {@value #REACH} 格内容器（箱、桶、筐、独轮车）里的东西装上，运到另一面旗旁边的容器里卸下；
- * 那一头要是在聚落的仓库旗范围里，就直接入公共仓库。一趟最多带一身（九叠）。
+ * 那一头要是在聚落的仓库旗范围里，就直接入公共仓库。空身一趟最多背一身（九叠）。
  *
  * <ul>
  * <li>车夫（陆路）：平时真的走过去。居民在路面上走得快（夯土 ×1.15、碎石 ×1.3、石板 ×1.5，见
@@ -28,6 +30,9 @@ import org.jetbrains.annotations.Nullable;
  * <li>船工（水路）：两头都是码头（旗旁有立在水边的系船柱）时这条线走水路。他不寻路：装好货等够一趟船的时间
  * （{@link RoadRules#boatTicks}），人和货就到了另一头；空船回来也一样。水路可以比陆路远得多。</li>
  * </ul>
+ * <p>有车有船就用（{@link Haul}）：旗边 {@value Haul#REACH} 格内停着一辆套好牲口的牛车，车夫把它装满（54 格），走在牲口前面领到另一头，
+ * 卸完再把空车领回来；牲口慢，他走几步等一等。码头边泊着一条驳船，两头水面连得通，船工就装它（108 格），连船带货过去，空船回来，
+ * 一趟的时间按驳船的速度算。卸不下的留在车船上等地方，不扔。没有车船照旧自己背。
  * "带徒弟"：主人亲手连过一条路线（两头都自己走到过）。
  */
 public class CarterJob extends Profession {
@@ -86,6 +91,11 @@ public class CarterJob extends Profession {
     /** 一趟商队最多走这么久（游戏刻），再远也按这个算。 */
     public static final int MAX_CARAVAN_TICKS = 12000;
     private static final String RETURNING = "returning";
+    /** 牛车这一趟走到哪一步。 */
+    private static final String TRIP = "trip";
+    private static final int IDLE = 0;
+    private static final int OUT = 1;
+    private static final int BACK = 2;
 
     private static boolean byStall(ServerLevel level, BlockPos flag) {
         return Work.nearest(level, flag, 3, 1, flag, (pos, state) -> state.is(SettlerModule.MARKET_STALL.get())) != null;
@@ -93,11 +103,19 @@ public class CarterJob extends Profession {
 
     /** 到邻近聚落往返一趟的刻数：陆路按本聚落道路的质量折算速度，有码头走水路，有铁路再减半。 */
     public static int caravanTicks(ServerLevel level, Settlement settlement) {
+        return caravanTicks(level, settlement, null);
+    }
+
+    /** 同上；vehicle 是带去的牛车或驳船（null 是空身），它们走得慢些。 */
+    static int caravanTicks(ServerLevel level, Settlement settlement, @Nullable Entity vehicle) {
         Settlement.Neighbour neighbour = settlement.neighbour();
         if (neighbour == null) return 0;
         double distance = Math.sqrt(settlement.center().distSqr(neighbour.pos()));
         Facilities.Survey survey = Facilities.recent(level, settlement);
-        int oneWay = survey.dock() ? RoadRules.boatTicks(distance)
+        int oneWay = vehicle instanceof BargeEntity barge
+                ? RoadRules.bargeTicks(distance, Haul.stacks(barge.cargo()) / (double) barge.cargo().getContainerSize())
+                : vehicle != null ? RoadRules.cartTicks(distance, survey.roadQuality())
+                : survey.dock() ? RoadRules.boatTicks(distance)
                 : RoadRules.tripTicks(distance, 1 + (RoadRules.Surface.PAVED.speed() - 1) * survey.roadQuality());
         if (Facilities.railLink(level, settlement)) oneWay = (int) (oneWay * RoadRules.RAIL_TIME_FACTOR);
         return Math.min(MAX_CARAVAN_TICKS, 2 * oneWay);
@@ -108,40 +126,145 @@ public class CarterJob extends Profession {
         Settlement settlement = worker.settlement();
         if (settlement == null || settlement.neighbour() == null || !byStall(level, station)) return null;
         Settlement.Neighbour neighbour = settlement.neighbour();
+        // The goods travel in the cart or barge that stands by the flag, or on his back.
+        Entity vehicle = boat ? Haul.barge(worker, level, station) : Haul.cart(worker, level, station);
+        Container hold = vehicle instanceof BargeEntity barge ? barge.cargo() : vehicle instanceof OxCart cart ? cart : worker.inventory();
         if (worker.jobData().getBoolean(RETURNING)) {
             return new Task(station, 20, () -> {
-                for (int slot = 0; slot < worker.inventory().getContainerSize(); slot++) {
-                    worker.inventory().setItem(slot, Store.insert(level, settlement, worker.inventory().getItem(slot)));
-                }
+                Haul.unload(worker.inventory(), Store.handlers(level, settlement), false);
+                Haul.unload(hold, Store.handlers(level, settlement), false);
                 net.minecraft.world.Containers.dropContents(level, station, worker.inventory());
                 worker.jobData().putBoolean(RETURNING, false);
             });
         }
-        if (worker.carriedCount() > 0) {
+        if (Haul.stacks(hold) > 0 && !(vehicle != null && Haul.load(containers(level, station), hold, exports(neighbour), true))) {
             // Out and back in one go: he is away for the length of the round trip, then stands here with the return load.
-            return new Task(station, Math.max(20, caravanTicks(level, settlement)), () -> {
-                Trading.caravan(level, settlement, worker);
+            return new Task(station, Math.max(20, caravanTicks(level, settlement, vehicle)), () -> {
+                Trading.caravan(level, settlement, hold);
                 worker.jobData().putBoolean(RETURNING, true);
             });
         }
-        // Exports: whatever stands by the flag, except the neighbour's own goods (they have just come from there).
-        String theirs = neighbour.good();
-        java.util.function.Predicate<ItemStack> export = stack -> !Store.id(stack).equals(theirs);
+        java.util.function.Predicate<ItemStack> export = exports(neighbour);
         for (IItemHandler handler : containers(level, station)) {
             for (int slot = 0; slot < handler.getSlots(); slot++) {
                 ItemStack present = handler.getStackInSlot(slot);
                 if (!present.isEmpty() && export.test(present)) {
-                    return new Task(station, 20, () -> load(worker, level, station, export));
+                    return new Task(station, 20, () -> {
+                        if (vehicle != null) Haul.claim(vehicle, worker);
+                        Haul.load(containers(level, station), hold, export, false);
+                    });
                 }
             }
         }
         return null;
     }
 
+    /** 运出去卖的：旗边的任何东西，除了邻居自己出产的（刚从那边拉回来）。 */
+    private static java.util.function.Predicate<ItemStack> exports(Settlement.Neighbour neighbour) {
+        List<ItemStack> theirs = neighbour.goods().stream().map(Neighbours::stackOf).toList();
+        return stack -> theirs.stream().noneMatch(good -> ItemStack.isSameItemSameComponents(good, stack));
+    }
+
+    // ---- 牛车和驳船
+
+    /** 另一头卸货的地方：在仓库旗范围里就是公共仓库，否则是旗边的容器。 */
+    private static List<IItemHandler> landing(SettlerEntity worker, ServerLevel level, BlockPos end) {
+        Settlement settlement = worker.settlement();
+        return communal(settlement, end) ? Store.handlers(level, settlement) : containers(level, end);
+    }
+
+    /** 领着牛车走一趟：装满 → 领到那头 → 卸 → 领回来。 */
+    @Nullable
+    private Task withCart(SettlerEntity worker, ServerLevel level, BlockPos station, BlockPos end, OxCart cart) {
+        var data = worker.jobData();
+        Haul.claim(cart, worker);
+        if (data.getInt(TRIP) == OUT && cart.isEmpty()) data.putInt(TRIP, BACK);
+        if (data.getInt(TRIP) == OUT) {
+            if (Haul.near(cart, end) && !Haul.unload(cart, landing(worker, level, end), true)) return null; // no room there: wait
+            return new Task(end, 20 + 2 * Haul.stacks(cart), () -> {
+                if (Haul.near(cart, end)) Haul.unload(cart, landing(worker, level, end), false);
+            });
+        }
+        if (data.getInt(TRIP) == BACK || !Haul.near(cart, station)) {
+            data.putInt(TRIP, BACK);
+            if (Haul.near(cart, station)) data.putInt(TRIP, IDLE);
+            else return new Task(station, 1, () -> { });
+        }
+        if (Haul.load(containers(level, station), cart, stack -> true, true)) {
+            return new Task(station, 40, () -> Haul.load(containers(level, station), cart, stack -> true, false));
+        }
+        if (cart.isEmpty()) return null;
+        data.putInt(TRIP, OUT);
+        return withCart(worker, level, station, end, cart);
+    }
+
+    /** 他正走在路上时每刻调用：领着牛车的话让牲口跟上。返回 true 是这一刻要站着等它。 */
+    boolean leading(SettlerEntity worker) {
+        if (boat || worker.jobData().getInt(TRIP) == IDLE || !(worker.level() instanceof ServerLevel level) || worker.workstation() == null) {
+            return false;
+        }
+        OxCart cart = Haul.cart(worker, level, worker.workstation(), otherEnd(worker, level, worker.workstation()));
+        return cart != null && Haul.leadOn(worker, cart);
+    }
+
+    /** 驾着驳船走一趟；这条船去不了（没有泊位、水道不通）返回 null，照旧空手划小船。 */
+    @Nullable
+    private static Task withBarge(SettlerEntity worker, ServerLevel level, BlockPos station, BlockPos end, BargeEntity barge) {
+        boolean far = Haul.distance(barge, end) < Haul.distance(barge, station);
+        double distance = Math.sqrt(station.distSqr(end));
+        int sail = RoadRules.bargeTicks(distance, Haul.stacks(barge.cargo()) / (double) barge.cargo().getContainerSize());
+        if (far) {
+            if (barge.cargo().isEmpty()) {
+                return new Task(end, sail, () -> {
+                    Haul.sail(level, barge, station);
+                    arrive(worker, station);
+                });
+            }
+            List<IItemHandler> landing = landing(worker, level, end);
+            return Haul.unload(barge.cargo(), landing, true)
+                    ? new Task(end, 20 + 2 * Haul.stacks(barge.cargo()), () -> Haul.unload(barge.cargo(), landing(worker, level, end), false)) : null;
+        }
+        if (Haul.load(containers(level, station), barge.cargo(), stack -> true, true)) {
+            return new Task(station, 40, () -> {
+                Haul.claim(barge, worker);
+                Haul.load(containers(level, station), barge.cargo(), stack -> true, false);
+            });
+        }
+        return barge.cargo().isEmpty() ? null : new Task(station, sail, () -> {
+            Haul.sail(level, barge, end);
+            arrive(worker, end);
+        });
+    }
+
+    private static final String CHANNEL = "channel_open_until";
+
+    /** 驳船到不到得了：两边都有泊位、水道连着。看过通的，一分钟内不再看。 */
+    private static boolean passable(SettlerEntity worker, ServerLevel level, BargeEntity barge, BlockPos station, BlockPos end) {
+        if (level.getGameTime() < worker.jobData().getLong(CHANNEL)) return true;
+        var here = Haul.berth(level, barge, station);
+        var there = Haul.berth(level, barge, end);
+        if (here == null || there == null || !Haul.connected(level, here, there)) return false;
+        worker.jobData().putLong(CHANNEL, level.getGameTime() + 1200);
+        return true;
+    }
+
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
         BlockPos end = otherEnd(worker, level, station);
         if (end == null) return caravan(worker, level, station);
+        if (worker.carriedCount() == 0) {
+            if (boat) {
+                BargeEntity barge = Haul.barge(worker, level, station, end);
+                if (barge != null && (!barge.cargo().isEmpty() || anything(containers(level, station)) || Haul.distance(barge, end) < Haul.distance(barge, station))
+                        && passable(worker, level, barge, station, end)) {
+                    return withBarge(worker, level, station, end, barge);
+                }
+            } else {
+                OxCart cart = Haul.cart(worker, level, station, end);
+                if (cart != null) return withCart(worker, level, station, end, cart);
+                worker.jobData().putInt(TRIP, IDLE);
+            }
+        }
         int sail = RoadRules.boatTicks(Math.sqrt(station.distSqr(end)));
         if (worker.carriedCount() > 0) {
             // 船工先真的走到码头旗再开船（docs/021"船工不寻路"已补）：Task 的位置是旗，WorkGoal 会带他走过去。
@@ -154,7 +277,7 @@ public class CarterJob extends Profession {
             return new Task(end, sail, () -> arrive(worker, station)); // the empty boat comes back from the far dock
         }
         if (!anything(containers(level, station))) return null;
-        return new Task(station, 20, () -> load(worker, level, station, stack -> true));
+        return new Task(station, 20, () -> Haul.load(containers(level, station), worker.inventory(), stack -> true, false));
     }
 
     private static void arrive(SettlerEntity worker, BlockPos flag) {
@@ -162,37 +285,14 @@ public class CarterJob extends Profession {
         worker.teleportTo(flag.getX() + 0.5, flag.getY(), flag.getZ() + 0.5);
     }
 
-    private static void load(SettlerEntity worker, ServerLevel level, BlockPos station, java.util.function.Predicate<ItemStack> what) {
-        for (IItemHandler handler : containers(level, station)) {
-            for (int slot = 0; slot < handler.getSlots(); slot++) {
-                ItemStack present = handler.getStackInSlot(slot);
-                if (present.isEmpty() || !what.test(present) || !worker.inventory().canAddItem(present)) continue;
-                ItemStack taken = handler.extractItem(slot, present.getCount(), false);
-                ItemStack rest = worker.inventory().addItem(taken);
-                if (!rest.isEmpty()) handler.insertItem(slot, rest, false);
-            }
-        }
+    private static boolean communal(@Nullable Settlement settlement, BlockPos end) {
+        BlockPos storage = settlement == null ? null : Store.nearestFlag(settlement, end);
+        return storage != null && Math.abs(storage.getX() - end.getX()) <= Store.RADIUS
+                && Math.abs(storage.getZ() - end.getZ()) <= Store.RADIUS && Math.abs(storage.getY() - end.getY()) <= 2;
     }
 
     private static void unload(SettlerEntity worker, ServerLevel level, BlockPos end) {
-        Settlement settlement = worker.settlement();
-        BlockPos storage = settlement == null ? null : Store.nearestFlag(settlement, end);
-        boolean communal = storage != null && Math.abs(storage.getX() - end.getX()) <= Store.RADIUS
-                && Math.abs(storage.getZ() - end.getZ()) <= Store.RADIUS && Math.abs(storage.getY() - end.getY()) <= 2;
-        List<IItemHandler> handlers = containers(level, end);
-        for (int slot = 0; slot < worker.inventory().getContainerSize(); slot++) {
-            ItemStack rest = worker.inventory().getItem(slot);
-            if (rest.isEmpty()) continue;
-            if (communal) {
-                rest = Store.insert(level, settlement, rest);
-            } else {
-                for (IItemHandler handler : handlers) {
-                    if (rest.isEmpty()) break;
-                    rest = ItemHandlerHelper.insertItemStacked(handler, rest, false);
-                }
-            }
-            worker.inventory().setItem(slot, rest);
-        }
+        Haul.unload(worker.inventory(), landing(worker, level, end), false);
         // Whatever does not fit is set down by the flag rather than carried back and forth for ever.
         net.minecraft.world.Containers.dropContents(level, end, worker.inventory());
     }

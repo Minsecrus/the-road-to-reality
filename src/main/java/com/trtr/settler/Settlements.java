@@ -35,8 +35,9 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
  * 聚落的运转（docs/021 三）：营火广场的识别、每日结算（口粮、需求、满意度、离开）、
  * 每 5 日一次的移民判定、行商到访。移民和行商都受规则 {@code trtrSettlers} 管。
  *
- * <p>污染一项还没有来源（污染系统未实现），吸引力和满意度里按 0 算。"带顶、有门、有床"的住所只检查顶和床。
- * 聚落所在区块没加载时不结算，重新加载后也不补算。
+ * <p><b>没加载的日子</b>：聚落所在区块没加载时不结算；重新加载、居民也都进了世界以后，把落下的每一天补上
+ * （{@link #catchUp}，最多 {@link SettlerRules#MAX_CATCH_UP_DAYS} 天）。没人能干活，所以什么也不产出，仓库照吃照用；
+ * 东西用完了大家只是过得差，没有人在主人不在时离开。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class Settlements {
@@ -137,8 +138,28 @@ public final class Settlements {
      * 一天的结算：每个（已加载的）居民吃一份口粮，按需求表算满意度，该走的走。
      */
     public static void dailyUpdate(ServerLevel level, Settlement settlement) {
+        settleResidents(level, settlement, Facilities.survey(level, settlement), day(level), null);
+        Growth.daily(level, settlement);
+        Neighbours.check(level, settlement);
+        settlement.endDay();
+    }
+
+    /** 主人不在的那些天里发生的事，回来时用一条消息告诉他。 */
+    private static final class Absence {
+        int rations;
+        int hungryDays;
+        int unsaltedDays;
+        int wages;
+        int arrived;
+        int ill;
+        boolean wouldLeave;
+        boolean trader;
+    }
+
+    /** 居民过的一天。away 不为空是在补主人不在的一天：没有人离开，事情记进 away，不一件件说。 */
+    private static void settleResidents(ServerLevel level, Settlement settlement, Facilities.Survey survey, long day,
+            @org.jetbrains.annotations.Nullable Absence away) {
         int civ = civLevel(level, settlement);
-        Facilities.Survey survey = Facilities.survey(level, settlement);
         int bedCount = survey.beds();
         List<SettlerEntity> present = residents(level, settlement);
         boolean infirmary = survey.infirmary() && civ >= SettlerRules.INFIRMARY_MIN_LEVEL;
@@ -149,22 +170,138 @@ public final class Settlements {
         // 污染（docs/021 需求表，−20）：聚落中心所在区块的污染量过了任何一项的起点（环境模块 Pollution.at）。
         boolean polluted = com.trtr.environment.Pollution.enabled(level)
                 && !com.trtr.environment.Pollution.at(level, settlement.center()).clean();
+        boolean choice = market && Growth.missing(level, settlement).size()
+                <= com.trtr.process.HouseholdRules.Want.values().length - com.trtr.process.HouseholdRules.GOOD_CHOICE;
         int index = 0;
+        int ill = 0;
+        int hungry = 0;
+        boolean unsalted = false;
+        if (away != null) away.wouldLeave = false; // only how things stand on the last day counts
         for (SettlerEntity resident : present) {
+            // 井水（docs/021 水井）：脏水每天放倒一部分人，汞一天天攒着。
+            boolean sick = resident.drinkWell(level, survey.foulWater() && (index + day) % SettlerRules.FOUL_WATER_SHARE == 0,
+                    survey.mercury(), away != null);
+            if (sick) ill++;
             boolean fed = Store.eatRation(level, settlement);
+            if (!fed) hungry++;
             boolean door = index < survey.homes();
             boolean housed = index++ < bedCount;
             boolean salt = civ < SettlerRules.SALT_MIN_LEVEL || takeSalt(level, settlement);
             boolean paid = civ < SettlerRules.WAGE_MIN_LEVEL || Coins.payWage(level, settlement, civ);
             SettlerRules.Needs needs = new SettlerRules.Needs(fed, housed, salt, foodKinds, clothing, pottery,
-                    polluted || resident.poisonedToday(), resident.attackedToday(), door, survey.well(), survey.safe(), market);
-            if (resident.endDay(civ, needs, settlement.moralePenalty(), paid, infirmary)) {
+                    polluted || resident.poisonedToday(), resident.attackedToday(), door, survey.well() && survey.badWell() == null,
+                    survey.safe(), market, choice);
+            boolean leaving = resident.endDay(civ, needs, settlement.moralePenalty(), paid, infirmary);
+            if (away != null) {
+                away.wouldLeave |= resident.holdOut();
+                unsalted |= !salt;
+                if (paid && civ >= SettlerRules.WAGE_MIN_LEVEL) away.wages++;
+            } else if (leaving) {
                 leave(level, settlement, resident);
             }
         }
+        if (away != null) {
+            away.rations += present.size() - hungry;
+            away.ill += ill;
+            if (hungry > 0) away.hungryDays++;
+            if (unsalted) away.unsaltedDays++;
+        } else if (ill > 0 && day - settlement.waterWarnedDay >= SettlerRules.WATER_WARNING_DAYS) {
+            settlement.waterWarnedDay = day;
+            BlockPos well = survey.badWell();
+            notify(level, settlement, Component.translatable(survey.foulWater() ? "message.trtr.water_foul" : "message.trtr.water_mercury",
+                    well.getX(), well.getZ(), ill));
+        }
+    }
+
+    // ---- 补上没加载的日子
+
+    /**
+     * 聚落的地面、仓库和住在上面的人都加载好了没有：居民是实体，比篝火那个区块晚到；只加载了一角就结算，粮仓会当成空的。
+     * 没加载全就先欠着，等有人真的走进来再一起补。
+     */
+    private static boolean everythingHere(ServerLevel level, Settlement settlement) {
+        BlockPos center = settlement.center();
+        int radius = settlement.radius();
+        for (int x = (center.getX() - radius) >> 4; x <= (center.getX() + radius) >> 4; x++) {
+            for (int z = (center.getZ() - radius) >> 4; z <= (center.getZ() + radius) >> 4; z++) {
+                if (!level.hasChunk(x, z) || !level.areEntitiesLoaded(ChunkPos.asLong(x, z))) return false;
+            }
+        }
+        return true;
+    }
+
+    /**
+     * 到了新的一天（day）：平常结算一天；落下好几天（区块没加载，或一次跳过了几天）就都补上。平时由 {@link #onLevelTick} 调用。
+     */
+    public static void newDay(ServerLevel level, Settlement settlement, long day) {
+        long missed = day - settlement.lastDay();
+        if (missed <= 0) return;
+        if (missed > 1) {
+            catchUp(level, settlement, day);
+            return;
+        }
+        settlement.setLastDay(day);
+        dailyUpdate(level, settlement);
+        if (day - settlement.lastArrivalDay() >= SettlerRules.ARRIVAL_INTERVAL_DAYS) {
+            settlement.setLastArrivalDay(day);
+            arrivalCheck(level, settlement);
+        }
+        if (traderCalls(level, settlement, day)) {
+            notify(level, settlement, Component.translatable("message.trtr.trader_arrived"));
+        }
+    }
+
+    private static boolean traderCalls(ServerLevel level, Settlement settlement, long day) {
+        if (!traderDue(level, settlement, day)) return false;
+        settlement.setLastTraderDay(day);
+        spawnTrader(level, settlement, edge(level, settlement));
+        return true;
+    }
+
+    /**
+     * 一天一天补上：吃口粮、用盐、发工钱、集市买卖、养伤、满意度，每 {@link SettlerRules#ARRIVAL_INTERVAL_DAYS} 天看一次有没有人来
+     * （前一天有人饿着就没人来）；行商只留最近的一位。没有产出：田里、窑里那些天都没走，白给东西不公道；
+     * 反过来断粮也不是居民的错，所以谁也不走，只停在差一天离开的地方，主人回来还有一个白天可以补救。
+     * 超过 {@link SettlerRules#MAX_CATCH_UP_DAYS} 天的不补。最后用一条消息告诉主人。
+     */
+    private static void catchUp(ServerLevel level, Settlement settlement, long day) {
+        long missed = day - settlement.lastDay();
+        int days = (int) Math.min(missed, SettlerRules.MAX_CATCH_UP_DAYS);
+        Absence away = new Absence();
+        boolean anyone = settlement.population() > 0;
+        Facilities.Survey survey = Facilities.survey(level, settlement); // nothing was built while nobody was there
+        settlement.openStore = Store.handlers(level, settlement);
+        try {
+            for (long at = day - days + 1; at <= day; at++) {
+                settlement.setLastDay(at);
+                int hungryBefore = away.hungryDays;
+                settleResidents(level, settlement, survey, at, away);
+                settlement.endDay();
+                if (at - settlement.lastArrivalDay() >= SettlerRules.ARRIVAL_INTERVAL_DAYS) {
+                    settlement.setLastArrivalDay(at);
+                    if (away.hungryDays == hungryBefore) away.arrived += arrive(level, settlement);
+                }
+            }
+        } finally {
+            settlement.openStore = null;
+        }
         Growth.daily(level, settlement);
         Neighbours.check(level, settlement);
-        settlement.endDay();
+        away.trader = traderCalls(level, settlement, day);
+        if (anyone || away.arrived > 0) notify(level, settlement, report(missed, days, away));
+    }
+
+    private static Component report(long missed, int days, Absence away) {
+        var text = Component.translatable("message.trtr.away", missed, away.rations);
+        if (missed > days) text.append(Component.translatable("message.trtr.away.capped", days));
+        if (away.wages > 0) text.append(Component.translatable("message.trtr.away.paid", away.wages));
+        if (away.arrived > 0) text.append(Component.translatable("message.trtr.away.arrived", away.arrived));
+        if (away.ill > 0) text.append(Component.translatable("message.trtr.away.ill", away.ill));
+        if (away.unsaltedDays > 0) text.append(Component.translatable("message.trtr.away.unsalted", away.unsaltedDays));
+        if (away.hungryDays > 0) text.append(Component.translatable("message.trtr.away.hungry", away.hungryDays));
+        if (away.wouldLeave) text.append(Component.translatable("message.trtr.away.leaving"));
+        if (away.trader) text.append(Component.translatable("message.trtr.away.trader"));
+        return text;
     }
 
     /** 每 10 人·日一份盐：欠到一份时去仓库取，取不到就算缺盐。 */
@@ -211,6 +348,14 @@ public final class Settlements {
      * @return 来了几个
      */
     public static int arrivalCheck(ServerLevel level, Settlement settlement) {
+        int count = arrive(level, settlement);
+        if (count > 0) {
+            notify(level, settlement, Component.translatable("message.trtr.settler_arrived", count));
+        }
+        return count;
+    }
+
+    private static int arrive(ServerLevel level, Settlement settlement) {
         if (!enabled(level)) {
             return 0;
         }
@@ -222,9 +367,6 @@ public final class Settlements {
         for (int i = 0; i < count; i++) {
             SettlerEntity settler = spawnSettler(level, settlement, edge(level, settlement));
             if (school) settler.setWorkDays(SettlerRules.SCHOOL_START_DAYS);
-        }
-        if (count > 0) {
-            notify(level, settlement, Component.translatable("message.trtr.settler_arrived", count));
         }
         return count;
     }
@@ -271,7 +413,7 @@ public final class Settlements {
     /** 在 pos 生成一位行商，货物按聚落的文明等级。他待到第二天。 */
     public static SettlerEntity spawnTrader(ServerLevel level, Settlement settlement, BlockPos pos) {
         SettlerEntity trader = create(level, settlement, pos);
-        List<SettlerEntity.Offer> offers = new ArrayList<>();
+        List<SettlerEntity.Offer> offers = new ArrayList<>(Livestock.offers(level, civLevel(level, settlement)));
         for (TradeRules.Good good : TraderGoods.stock(civLevel(level, settlement))) {
             ResourceLocation id = ResourceLocation.tryParse(good.item());
             Item item = id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id);
@@ -291,6 +433,7 @@ public final class Settlements {
         }
         trader.becomeTrader(offers, day(level) + 1);
         level.addFreshEntity(trader);
+        Livestock.bring(level, trader);
         trader.getNavigation().moveTo(settlement.center().getX() + 0.5, settlement.center().getY(),
                 settlement.center().getZ() + 0.5, 1.0);
         return trader;
@@ -315,18 +458,7 @@ public final class Settlements {
         long day = day(level);
         for (Settlement settlement : List.copyOf(data.all())) {
             Neighbours.materialiseNearPlayers(level, settlement);
-            if (day <= settlement.lastDay() || !level.isLoaded(settlement.center())) continue;
-            settlement.setLastDay(day);
-            dailyUpdate(level, settlement);
-            if (day - settlement.lastArrivalDay() >= SettlerRules.ARRIVAL_INTERVAL_DAYS) {
-                settlement.setLastArrivalDay(day);
-                arrivalCheck(level, settlement);
-            }
-            if (traderDue(level, settlement, day)) {
-                settlement.setLastTraderDay(day);
-                spawnTrader(level, settlement, edge(level, settlement));
-                notify(level, settlement, Component.translatable("message.trtr.trader_arrived"));
-            }
+            if (day > settlement.lastDay() && everythingHere(level, settlement)) newDay(level, settlement, day);
         }
     }
 

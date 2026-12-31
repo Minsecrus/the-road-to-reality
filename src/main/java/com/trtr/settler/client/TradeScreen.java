@@ -35,6 +35,8 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
 
     private Button sell;
     private Button change;
+    private Button previous;
+    private Button next;
 
     public TradeScreen(TradeMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -52,7 +54,25 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
         change = addRenderableWidget(Button.builder(Component.translatable("menu.trtr.trade.change"),
                 button -> minecraft.gameMode.handleInventoryButtonClick(menu.containerId, TradeMenu.CHANGE))
                 .bounds(leftPos + 118, topPos + 104, 51, 16).tooltip(Tooltip.create(Component.translatable("menu.trtr.trade.change_hint"))).build());
+        // More than twelve kinds of goods: turn the page with the two small buttons at the top, or the wheel.
+        previous = addRenderableWidget(Button.builder(Component.literal("<"), button -> turn(TradeMenu.PREVIOUS))
+                .bounds(leftPos + 118, topPos + 4, 12, 12).tooltip(Tooltip.create(Component.translatable("menu.trtr.trade.page_hint"))).build());
+        next = addRenderableWidget(Button.builder(Component.literal(">"), button -> turn(TradeMenu.NEXT))
+                .bounds(leftPos + 157, topPos + 4, 12, 12).tooltip(Tooltip.create(Component.translatable("menu.trtr.trade.page_hint"))).build());
         enableButtons();
+    }
+
+    private void turn(int button) {
+        minecraft.gameMode.handleInventoryButtonClick(menu.containerId, button);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (menu.pages() > 1 && scrollY != 0) {
+            turn(scrollY > 0 ? TradeMenu.PREVIOUS : TradeMenu.NEXT);
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
     }
 
     @Override
@@ -64,6 +84,9 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
     private void enableButtons() {
         sell.active = menu.open() && menu.sellValue() > 0;
         change.active = menu.open() && menu.balance() > 0;
+        previous.visible = next.visible = menu.pages() > 1;
+        previous.active = menu.page() > 0;
+        next.active = menu.page() < menu.pages() - 1;
     }
 
     private static String money(double value) {
@@ -90,6 +113,10 @@ public final class TradeScreen extends AbstractContainerScreen<TradeMenu> {
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
         super.renderLabels(graphics, mouseX, mouseY);
+        if (menu.pages() > 1) {
+            String page = (menu.page() + 1) + "/" + menu.pages();
+            graphics.drawString(font, page, 144 - font.width(page) / 2, 6, TEXT, false);
+        }
         for (int index = 0; index < TradeMenu.OFFERS; index++) {
             Slot slot = menu.getSlot(index);
             if (!slot.hasItem()) continue;

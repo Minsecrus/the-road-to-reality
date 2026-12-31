@@ -1,0 +1,286 @@
+package com.trtr.settler;
+
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.Predicate;
+
+import com.trtr.barge.BargeEntity;
+import com.trtr.haulage.OxCart;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.Container;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.Leashable;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.decoration.LeashFenceKnotEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * 车夫、船工用的车船（docs/021 职业表；docs/018 固体物流）：停在路线旗旁、套好牲口的牛车（haulage.OxCart，54 格），
+ * 泊在码头边的驳船（barge.BargeEntity，108 格）。找车、认车、装卸和水路通不通都在这里；走哪一趟由 {@link CarterJob} 定。
+ *
+ * <p>一辆车一个车夫：谁先用上，车上就记着他，直到他不在了或改了行。玩家坐着、牵着的不碰。
+ */
+final class Haul {
+    /** 车船离旗这么近算停在旗边，够得着装卸。 */
+    static final int REACH = 9;
+    /** 牲口落后这么远，车夫停下来等。 */
+    private static final double WAIT_GAP = 5;
+    /** 落后这么远，他回头去找。 */
+    private static final double LOST_GAP = 10;
+    /** 他那辆车离他这么远还认得；再远就当被人弄走了。 */
+    private static final double STRAY = 64;
+    private static final String CREW = "trtr_crew";
+    private static final String VEHICLE = "vehicle";
+    private static final int BERTH = 5;
+    private static final int MAX_WATER_CELLS = 60000;
+
+    // ---- 找车找船
+
+    @Nullable
+    static OxCart cart(SettlerEntity worker, ServerLevel level, BlockPos... stops) {
+        return vehicle(OxCart.class, worker, level, cart -> cart.animal() != null && !heldByPlayer(cart.animal())
+                && !(cart.animal().getControllingPassenger() instanceof Player), stops);
+    }
+
+    @Nullable
+    static BargeEntity barge(SettlerEntity worker, ServerLevel level, BlockPos... stops) {
+        return vehicle(BargeEntity.class, worker, level, barge -> barge.isInWater()
+                && (barge.getLeashHolder() == null || barge.getLeashHolder() instanceof LeashFenceKnotEntity), stops);
+    }
+
+    /** 已经在用的那辆优先（走在半路上时离哪面旗都远），否则是旗边没人用的最近一辆。 */
+    @Nullable
+    private static <T extends Entity> T vehicle(Class<T> kind, SettlerEntity worker, ServerLevel level, Predicate<T> usable, BlockPos... stops) {
+        Predicate<T> free = vehicle -> vehicle.isAlive() && vehicle.getPassengers().stream().noneMatch(Player.class::isInstance)
+                && usable.test(vehicle) && !takenByOther(level, vehicle, worker);
+        if (worker.jobData().hasUUID(VEHICLE)) {
+            Entity mine = level.getEntity(worker.jobData().getUUID(VEHICLE));
+            if (kind.isInstance(mine) && mine.distanceToSqr(worker) <= STRAY * STRAY && free.test(kind.cast(mine))) return kind.cast(mine);
+        }
+        for (BlockPos stop : stops) {
+            if (stop == null) continue;
+            T best = null;
+            for (T vehicle : level.getEntitiesOfClass(kind, new AABB(stop).inflate(REACH, 4, REACH), free)) {
+                if (near(vehicle, stop) && (best == null || distance(vehicle, stop) < distance(best, stop))) best = vehicle;
+            }
+            if (best != null) return best;
+        }
+        return null;
+    }
+
+    private static boolean heldByPlayer(Mob animal) {
+        return animal.getLeashHolder() instanceof Player;
+    }
+
+    @Nullable
+    private static UUID crew(Entity vehicle) {
+        return vehicle.getPersistentData().hasUUID(CREW) ? vehicle.getPersistentData().getUUID(CREW) : null;
+    }
+
+    private static boolean takenByOther(ServerLevel level, Entity vehicle, SettlerEntity worker) {
+        UUID crew = crew(vehicle);
+        return crew != null && !crew.equals(worker.getUUID()) && level.getEntity(crew) instanceof SettlerEntity other
+                && other.isAlive() && other.profession() instanceof CarterJob;
+    }
+
+    static void claim(Entity vehicle, SettlerEntity worker) {
+        vehicle.getPersistentData().putUUID(CREW, worker.getUUID());
+        worker.jobData().putUUID(VEHICLE, vehicle.getUUID());
+    }
+
+    static double distance(Entity vehicle, BlockPos flag) {
+        return Math.hypot(vehicle.getX() - flag.getX() - 0.5, vehicle.getZ() - flag.getZ() - 0.5);
+    }
+
+    static boolean near(Entity vehicle, BlockPos flag) {
+        return distance(vehicle, flag) <= REACH && Math.abs(vehicle.getY() - flag.getY()) <= 4;
+    }
+
+    // ---- 装卸
+
+    static int stacks(Container hold) {
+        int used = 0;
+        for (int slot = 0; slot < hold.getContainerSize(); slot++) {
+            if (!hold.getItem(slot).isEmpty()) used++;
+        }
+        return used;
+    }
+
+    /** 旗边容器里符合条件的东西尽量往货舱里装。simulate 只问装不装得进一件。返回装了（装得进）没有。 */
+    static boolean load(List<IItemHandler> from, Container hold, Predicate<ItemStack> what, boolean simulate) {
+        IItemHandler into = new net.neoforged.neoforge.items.wrapper.InvWrapper(hold);
+        boolean any = false;
+        for (IItemHandler handler : from) {
+            for (int slot = 0; slot < handler.getSlots(); slot++) {
+                ItemStack present = handler.getStackInSlot(slot);
+                if (present.isEmpty() || !what.test(present)) continue;
+                int room = present.getCount() - ItemHandlerHelper.insertItemStacked(into, present.copy(), true).getCount();
+                ItemStack taken = room <= 0 ? ItemStack.EMPTY : handler.extractItem(slot, room, simulate);
+                if (taken.isEmpty()) continue;
+                any = true;
+                if (simulate) return true;
+                ItemHandlerHelper.insertItemStacked(into, taken, false);
+            }
+        }
+        return any;
+    }
+
+    /** 货舱里的东西尽量卸进容器，卸不下的留在车上。simulate 只问卸不卸得下一件。 */
+    static boolean unload(Container hold, List<IItemHandler> to, boolean simulate) {
+        boolean any = false;
+        for (int slot = 0; slot < hold.getContainerSize(); slot++) {
+            ItemStack present = hold.getItem(slot);
+            if (present.isEmpty()) continue;
+            ItemStack rest = present.copy();
+            for (IItemHandler handler : to) {
+                if (rest.isEmpty()) break;
+                rest = ItemHandlerHelper.insertItemStacked(handler, rest, simulate);
+            }
+            if (rest.getCount() == present.getCount()) continue;
+            any = true;
+            if (simulate) return true;
+            hold.setItem(slot, rest);
+        }
+        return any;
+    }
+
+    // ---- 牵车
+
+    /**
+     * 走一刻：牲口跟着他，落得远了他就慢下来、停下来等，再远就回头去牵。返回 true 时这一刻他不往前走。
+     * 由 WorkGoal 在他走路时每刻调用。
+     */
+    static boolean leadOn(SettlerEntity worker, OxCart cart) {
+        cart.leadBy(worker);
+        Mob animal = cart.animal();
+        if (animal == null) return false;
+        double gap = worker.distanceTo(animal);
+        if (gap > LOST_GAP) {
+            if (worker.getNavigation().isDone() || worker.tickCount % 20 == 0) worker.getNavigation().moveTo(animal, 1.0);
+            return true;
+        }
+        if (gap > WAIT_GAP) {
+            worker.getNavigation().stop();
+            return true;
+        }
+        worker.getNavigation().setSpeedModifier(gap > WAIT_GAP - 1.5 ? 0.6 : 0.9);
+        return false;
+    }
+
+    // ---- 走船
+
+    /** 旗边停得下这条船的水面，离旗最近的一处；没有返回 null。 */
+    @Nullable
+    static Vec3 berth(ServerLevel level, BargeEntity barge, BlockPos flag) {
+        Vec3 best = null;
+        var size = barge.getDimensions(Pose.STANDING);
+        for (BlockPos pos : BlockPos.betweenClosed(flag.offset(-BERTH, -3, -BERTH), flag.offset(BERTH, 0, BERTH))) {
+            if (!surface(level, pos)) continue;
+            for (double dx : new double[] {0, 0.5}) {
+                for (double dz : new double[] {0, 0.5}) {
+                    Vec3 at = new Vec3(pos.getX() + dx, pos.getY() + 0.55, pos.getZ() + dz);
+                    double distance = at.distanceToSqr(Vec3.atBottomCenterOf(flag));
+                    if (best != null && distance >= best.distanceToSqr(Vec3.atBottomCenterOf(flag))) continue;
+                    AABB hull = size.makeBoundingBox(at);
+                    if (level.noCollision(barge, hull) && afloat(level, hull, pos.getY())) best = at;
+                }
+            }
+        }
+        return best;
+    }
+
+    private static boolean afloat(ServerLevel level, AABB hull, int y) {
+        for (BlockPos pos : BlockPos.betweenClosed(BlockPos.containing(hull.minX + 0.05, y, hull.minZ + 0.05),
+                BlockPos.containing(hull.maxX - 0.05, y, hull.maxZ - 0.05))) {
+            if (!surface(level, pos)) return false;
+        }
+        return true;
+    }
+
+    private static boolean surface(ServerLevel level, BlockPos pos) {
+        return level.getFluidState(pos).is(FluidTags.WATER) && !level.getFluidState(pos.above()).is(FluidTags.WATER);
+    }
+
+    /**
+     * 两处水面之间有没有一条驳船走得过的水道：同一水位（船不会上坡）、处处至少两格宽。没加载的那一段看不见，当它通。
+     * 只在两面旗围成的方框外扩 48 格里找。
+     */
+    static boolean connected(ServerLevel level, Vec3 from, Vec3 to) {
+        BlockPos start = BlockPos.containing(from);
+        BlockPos goal = BlockPos.containing(to);
+        if (start.getY() != goal.getY()) return false;
+        int minX = Math.min(start.getX(), goal.getX()) - 48, maxX = Math.max(start.getX(), goal.getX()) + 48;
+        int minZ = Math.min(start.getZ(), goal.getZ()) - 48, maxZ = Math.max(start.getZ(), goal.getZ()) + 48;
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>(List.of(start));
+        Set<BlockPos> seen = new HashSet<>(queue);
+        while (!queue.isEmpty() && seen.size() < MAX_WATER_CELLS) {
+            BlockPos at = queue.poll();
+            if (at.distManhattan(goal) <= 2) return true;
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos next = at.relative(side);
+                if (next.getX() < minX || next.getX() > maxX || next.getZ() < minZ || next.getZ() > maxZ || seen.contains(next)
+                        || !wide(level, next)) {
+                    continue;
+                }
+                seen.add(next);
+                queue.add(next);
+            }
+        }
+        return false;
+    }
+
+    /** 这一格在某个 2×2 的水面里。 */
+    private static boolean wide(ServerLevel level, BlockPos pos) {
+        for (int dx = -1; dx <= 0; dx++) {
+            for (int dz = -1; dz <= 0; dz++) {
+                if (water(level, pos.offset(dx, 0, dz)) && water(level, pos.offset(dx + 1, 0, dz))
+                        && water(level, pos.offset(dx, 0, dz + 1)) && water(level, pos.offset(dx + 1, 0, dz + 1))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean water(ServerLevel level, BlockPos pos) {
+        return !level.isLoaded(pos) || level.getFluidState(pos).is(FluidTags.WATER);
+    }
+
+    /** 船和货到了另一头的泊位；原来拴着的，到了照样拴在那边的系船柱上。 */
+    static void sail(ServerLevel level, BargeEntity barge, BlockPos flag) {
+        Vec3 berth = berth(level, barge, flag);
+        if (berth == null) return;
+        boolean moored = castOff(level, barge);
+        barge.setDeltaMovement(Vec3.ZERO);
+        barge.teleportTo(berth.x, berth.y, berth.z);
+        if (!moored) return;
+        BlockPos post = Work.nearest(level, flag, Facilities.DOCK_REACH, 1, flag, (pos, state) -> state.is(SettlerModule.MOORING_POST.get()));
+        if (post != null) barge.setLeashedTo(LeashFenceKnotEntity.getOrCreateKnot(level, post), true);
+    }
+
+    /** 解缆：绳子船工收着，柱子上没拴别的就把绳结去掉。返回原来拴没拴着。 */
+    private static boolean castOff(ServerLevel level, BargeEntity barge) {
+        if (!(barge.getLeashHolder() instanceof LeashFenceKnotEntity knot)) return false;
+        barge.dropLeash(true, false);
+        if (level.getEntities(knot, knot.getBoundingBox().inflate(16),
+                other -> other instanceof Leashable tied && tied.getLeashHolder() == knot).isEmpty()) {
+            knot.discard();
+        }
+        return true;
+    }
+
+    private Haul() {}
+}

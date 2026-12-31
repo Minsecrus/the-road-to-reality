@@ -887,6 +887,24 @@
     },
     "#minecraft:coals": {
       "0": 0.3
+    },
+    "entity:minecraft:chicken": {
+      "0": 2.0
+    },
+    "entity:minecraft:sheep": {
+      "0": 12.0
+    },
+    "entity:minecraft:pig": {
+      "0": 15.0
+    },
+    "entity:minecraft:cow": {
+      "0": 50.0
+    },
+    "entity:minecraft:donkey": {
+      "0": 45.0
+    },
+    "entity:minecraft:mule": {
+      "0": 80.0
     }
   },
   "routes": [
