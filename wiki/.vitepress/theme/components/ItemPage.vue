@@ -40,6 +40,15 @@ const gained = computed(() => v.value.hand || v.value.drops.length || v.value.tr
       </div>
     </header>
 
+    <section v-if="v.stats">
+      <h2>数值</h2>
+      <p v-if="v.stats.note">{{ v.stats.note }}</p>
+      <table>
+        <thead><tr><th v-if="v.stats.rows.length > 1"></th><th v-for="c in v.stats.columns" :key="c">{{ c }}</th></tr></thead>
+        <tbody><tr v-for="row in v.stats.rows" :key="row[0]"><td v-for="(cell, n) in v.stats.rows.length > 1 ? row : row.slice(1)" :key="n">{{ cell }}</td></tr></tbody>
+      </table>
+    </section>
+
     <section v-if="v.recipes.length">
       <h2>合成</h2>
       <div class="recipes"><RecipeGrid v-for="r in v.recipes" :key="r.id" :recipe="r" :items="items" /></div>

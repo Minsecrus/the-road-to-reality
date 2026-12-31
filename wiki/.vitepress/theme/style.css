@@ -127,6 +127,7 @@ a.card:hover .face { background: var(--face-over); }
 h1 { font-size: 40px; line-height: 1.2; font-weight: 750; letter-spacing: -.02em; }
 .top p { margin-top: 14px; font-size: 17px; }
 .item section { margin-top: 56px; }
+.item section table { margin-top: 12px; }
 h2 { font-size: 24px; line-height: 1.3; font-weight: 700; letter-spacing: -.01em; margin-bottom: 18px; }
 .item section p a, .guide :is(p, li, td) > a:not(.word), dd a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; text-decoration-thickness: 2px; }
 .item section p a:hover, .guide a:not(.word):hover, dd a:hover { text-decoration-color: currentcolor; }
@@ -176,9 +177,9 @@ dt { color: var(--soft); }
 .guide ul { list-style: disc; padding-left: 1.3em; }
 .guide li { margin-bottom: 8px; }
 .guide li::marker { color: var(--soft); }
-.guide table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; }
-.guide :is(th, td) { padding: 10px 12px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-.guide th { color: var(--soft); font-weight: 600; }
+:is(.guide, .item) table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; }
+:is(.guide, .item) :is(th, td) { padding: 10px 12px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+:is(.guide, .item) th { color: var(--soft); font-weight: 600; }
 .guide code { font-family: inherit; font-weight: 600; }
 .guide .recipe { width: fit-content; max-width: 100%; line-height: 1.5; }
 .word { font-weight: 600; white-space: nowrap; }
@@ -221,5 +222,5 @@ a.word:hover { text-decoration: underline; text-decoration-thickness: 2px; text-
   .guide { font-size: 16px; }
   .eq { font-size: 18px; }
   .sheet { max-height: calc(100% - 8px); }
-  .guide table { display: block; overflow-x: auto; }
+  :is(.guide, .item) table { display: block; overflow-x: auto; }
 }

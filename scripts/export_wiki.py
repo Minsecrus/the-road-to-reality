@@ -515,6 +515,27 @@ def group_of(item: str, info: dict, ores: set) -> str:
 BLOCK_SCALE = 3
 
 
+STATS = {'damage': '伤害', 'rate': '每秒几下', 'bolt': '平均伤害', 'span': '上弦几秒', 'reach': '多够几格', 'hardness': '硬度', 'dig': '挖掘速度', 'armour': '护甲',
+         'toughness': '韧性', 'slowing': '走路慢', 'absorbs': '另挡近战伤害', 'absorbs_blast': '另挡箭和爆炸', 'life': '耐久'}
+
+
+def stats(item: str) -> dict | None:
+    """The numbers of a tool, a weapon or a piece of armour: one row for each metal it is commonly made of (WikiDump.stats)."""
+    rows = WIKI['stats'].get(item)
+    if not rows:
+        return None
+    keys = [key for key in STATS if any(row.get(key) for row in rows)]
+    show = lambda key, value: '' if value is None else f'{round(value, 2):g}' + ('%' if key in ('slowing', 'absorbs', 'absorbs_blast') else '') if key != 'life' else str(value)
+    note = ''
+    if len(rows) > 1:
+        note = '冷锻锻满时的数，青铜含锡一成。' if 'copper_' in item else '热处理都做对时的数。'
+    return {'note': note, 'columns': [STATS[key] for key in keys], 'rows': [[text(row['name'])] + [show(key, row.get(key)) for key in keys] for row in rows]}
+
+
+# Pictures for the guides beside those of the items: what an item looks like when it is made of another metal.
+LOOKS = ('bronze_sword', 'steel_sword', 'steel_shovel', 'steel_pickaxe')
+
+
 def item_picture(item: str) -> Image.Image | None:
     """The item as the inventory shows it: flat layers at 16 px, blocks drawn from the front."""
     space, path = item.split(':')
@@ -631,6 +652,9 @@ def main() -> None:
                 'used': [step['n'] for step in steps if any(item in slot['items'] for slot in step['in'])],
                 'does': [key for key, value in stations.items() if item in value and key != 'reaction'],
                 'signs': [place['id'] for place in places if any(sign['item'] == item for sign in place['signs'])]}
+        numbers = stats(item)
+        if numbers:
+            page['stats'] = numbers
         if path in BY_HAND:
             page['hand'] = rich(BY_HAND[path])
         elif path in ROCKS:
@@ -672,6 +696,8 @@ def main() -> None:
         shutil.rmtree(PICTURES)
     PICTURES.mkdir(parents=True)
     items, missing = {}, []
+    for look in LOOKS:
+        Image.open(REPO / f'src/main/resources/assets/trtr/textures/item/{look}.png').convert('RGBA').save(PICTURES / f'look-{look}.png', optimize=True)
     for item in sorted(shown):
         picture = item_picture(item)
         if picture is None:

@@ -209,7 +209,11 @@ public final class WikiDump {
             Mixture bronze = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 18.9).plus(TRTRSubstances.TIN, 1.1);
             return java.util.stream.Stream.of(copper, bronze).map(metal -> ToolAssemblyRecipe.finish(new ItemStack(item), metal, 5)).toList();
         }
-        return List.of(new ItemStack(item));
+        ItemStack one = new ItemStack(item);
+        if (item instanceof com.trtr.arms.ChainsawItem) { // without petrol it cuts nothing
+            com.trtr.arms.ChainsawItem.setFuel(one, Mixture.of(Heat.AMBIENT_K, com.trtr.chem.Oils.OCTANE, 100 * com.trtr.chem.Oils.OCTANE.density() / com.trtr.chem.Oils.OCTANE.molarMass()));
+        }
+        return List.of(one);
     }
 
     private static JsonObject stats(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
