@@ -179,7 +179,7 @@ dt { color: var(--soft); }
 .guide li::marker { color: var(--soft); }
 :is(.guide, .item) table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.6; }
 :is(.guide, .item) :is(th, td) { padding: 10px 12px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-:is(.guide, .item) th { color: var(--soft); font-weight: 600; }
+:is(.guide, .item) th { color: var(--soft); font-weight: 600; white-space: nowrap; }
 .guide code { font-family: inherit; font-weight: 600; }
 .guide .recipe { width: fit-content; max-width: 100%; line-height: 1.5; }
 .word { font-weight: 600; white-space: nowrap; }
