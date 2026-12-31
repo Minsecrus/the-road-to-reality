@@ -3,6 +3,9 @@ package com.trtr.circuit;
 import java.util.List;
 import java.util.Locale;
 
+import com.trtr.vacuum.VacuumModule;
+import com.trtr.vacuum.ValveBuild;
+import com.trtr.vacuum.ValveRules;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -51,7 +54,7 @@ public final class Parts {
         return best;
     }
 
-    /** 屏极散得掉的热按灯丝功率的几倍算：1920 年代的玻璃管在两到四倍之间（UV-202：灯丝 18 W，屏极 12～50 W）。 */
+    /** 不知道屏极多大的管子，按灯丝功率的几倍算：1920 年代的玻璃管在两到四倍之间。自己做的管子知道，不用猜。 */
     private static final double PLATE_PER_FILAMENT = 3;
 
     /** 这个元件最多受得住多少功率，W。 */
@@ -60,7 +63,10 @@ public final class Parts {
             case RESISTOR -> stack.is(CircuitModule.RHEOSTAT.get()) ? 10 : 3;
             case INDUCTOR -> 10;
             case DIODE -> stack.is(CircuitModule.CRYSTAL_DETECTOR.get()) ? 0.05 : part.c() > 0 && part.a() > 1e-7 ? 0.5 : 5;
-            case VACUUM_DIODE, TRIODE -> Math.max(0.5, PLATE_PER_FILAMENT * part.c());
+            case VACUUM_DIODE, TRIODE -> {
+                ValveBuild build = stack.get(VacuumModule.BUILD.get());
+                yield build != null && build.anode() != null ? ValveRules.anodeWatts(build.anode(), build.gap()) : Math.max(0.5, PLATE_PER_FILAMENT * part.c());
+            }
             case TRANSISTOR -> part.c() > 0 ? part.c() : 0.15;
             case RELAY -> 4;
             case CAPACITOR -> Double.MAX_VALUE;
@@ -121,7 +127,8 @@ public final class Parts {
 
     static void tooltip(ItemStack stack, List<Component> lines) {
         Part part = Part.of(stack);
-        if (part != null) lines.add(describe(part).withStyle(ChatFormatting.DARK_AQUA));
+        // A valve tells its own story, how it was built and what came of it.
+        if (part != null && !stack.has(VacuumModule.BUILD.get())) lines.add(describe(part).withStyle(ChatFormatting.DARK_AQUA));
         Making.Recipe recipe = stack.get(CircuitModule.MADE.get());
         if (recipe != null && recipe.kind().axes.length > 0 && !recipe.kind().axes[0].key().equals("ohms")) {
             lines.add(describe(recipe).copy().withStyle(ChatFormatting.GRAY));

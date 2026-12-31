@@ -42,8 +42,7 @@ shaped('radio_receiver', ['PCP', 'PBP', 'PPP'], {'C': 'porcelain_insulator', 'B'
 shaped('spark_transmitter', ['BCB', 'WIW', 'PPP'], {'B': 'brass_fitting', 'C': 'porcelain_insulator', 'W': 'magnet_wire', 'I': 'wrought_iron_bar', 'P': '#minecraft:planks'})
 shaped('radio_transmitter', ['ICI', 'BAB', 'IFI'], {'I': 'iron_plate', 'C': 'porcelain_insulator', 'B': 'brass_fitting', 'A': 'ammeter', 'F': 'machine_frame'})
 shaped('control_cabinet', ['IRI', 'WBW', 'IFI'], {'I': 'iron_plate', 'R': 'relay', 'W': 'overhead_wire', 'B': 'brass_fitting', 'F': 'machine_frame'})
-# The tube: a flask blown flat at the end, exhausted like a lamp, with a lamp's filament in its neck.
-shaped('oscilloscope', ['IGI', 'WLW', 'IFI'], {'I': 'iron_plate', 'G': 'glass_flask', 'W': 'magnet_wire', 'L': 'incandescent_lamp', 'F': 'machine_frame'})
+shaped('oscilloscope', ['ITI', 'WRW', 'IFI'], {'I': 'iron_plate', 'T': 'cathode_ray_tube', 'W': 'magnet_wire', 'R': 'rectifier_valve', 'F': 'machine_frame'})
 shapeless('aerial_wire', ['overhead_wire', 'porcelain_insulator'], count=8)
 for recipe, ingredient in {
         'magnet_wire_winding': 'overhead_wire', 'tin_foil': 'tin_ingot', 'copper_foil': 'magnet_wire', 'crystal_detector': 'magnet_wire', 'headphones': 'magnet_wire',

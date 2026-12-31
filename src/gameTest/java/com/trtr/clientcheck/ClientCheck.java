@@ -1108,8 +1108,8 @@ public final class ClientCheck {
         record Shown(String name, java.util.function.Supplier<com.trtr.circuit.Board> board, com.trtr.circuit.Trial.Use use) {}
         for (Shown shown : List.of(
                 new Shown("crystal", () -> com.trtr.circuit.Examples.crystalSet(50), com.trtr.circuit.Trial.Use.RECEIVER),
-                new Shown("reaction", () -> com.trtr.circuit.Examples.reactionSet(0.3), com.trtr.circuit.Trial.Use.RECEIVER),
-                new Shown("sender", () -> com.trtr.circuit.Examples.sender(com.trtr.circuit.Examples.RECEIVING_VALVE, 90), com.trtr.circuit.Trial.Use.TRANSMITTER),
+                new Shown("reaction", () -> com.trtr.circuit.Examples.reactionSet(0.2), com.trtr.circuit.Trial.Use.RECEIVER),
+                new Shown("sender", () -> com.trtr.circuit.Examples.sender(com.trtr.circuit.Examples.receivingValve(), 90), com.trtr.circuit.Trial.Use.TRANSMITTER),
                 new Shown("latch", com.trtr.circuit.Examples::latch, com.trtr.circuit.Trial.Use.CONTROL),
                 new Shown("flasher", com.trtr.circuit.Examples::flasher, com.trtr.circuit.Trial.Use.CONTROL))) {
             plan.add(onServer("lay out the " + shown.name() + " board", server -> {
@@ -1150,7 +1150,7 @@ public final class ClientCheck {
                 level.setBlock(at.east(), com.trtr.circuit.CircuitModule.OSCILLOSCOPE.get().defaultBlockState(), 3);
                 if (level.getBlockEntity(at) instanceof com.trtr.circuit.TransmitterBlockEntity sender) {
                     ItemStack board = new ItemStack(com.trtr.circuit.CircuitModule.CHASSIS_BOARD.get());
-                    board.set(com.trtr.circuit.CircuitModule.BOARD.get(), com.trtr.circuit.Examples.sender(com.trtr.circuit.Examples.RECEIVING_VALVE, 90));
+                    board.set(com.trtr.circuit.CircuitModule.BOARD.get(), com.trtr.circuit.Examples.sender(com.trtr.circuit.Examples.receivingValve(), 90));
                     sender.setBoard(board);
                     sender.setFitting(new ItemStack(com.trtr.circuit.CircuitModule.MORSE_KEY.get()));
                     sender.setCell(new ItemStack(com.trtr.electric.ElectricModule.DRY_CELL.get()));

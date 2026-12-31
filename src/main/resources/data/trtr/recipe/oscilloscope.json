@@ -2,22 +2,22 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "IGI",
-    "WLW",
+    "ITI",
+    "WRW",
     "IFI"
   ],
   "key": {
     "I": {
       "item": "trtr:iron_plate"
     },
-    "G": {
-      "item": "trtr:glass_flask"
+    "T": {
+      "item": "trtr:cathode_ray_tube"
     },
     "W": {
       "item": "trtr:magnet_wire"
     },
-    "L": {
-      "item": "trtr:incandescent_lamp"
+    "R": {
+      "item": "trtr:rectifier_valve"
     },
     "F": {
       "item": "trtr:machine_frame"

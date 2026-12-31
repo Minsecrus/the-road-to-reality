@@ -107,7 +107,7 @@ public class CircuitGameTests {
 
         // The valve sender keeps to its own frequency; the reaction set is turned to it and hears it, the crystal set hears next to nothing.
         TransmitterBlockEntity sender = machine(helper, valveAt, CircuitModule.RADIO_TRANSMITTER.get(), key);
-        sender.setBoard(stack(Examples.sender(Examples.RECEIVING_VALVE, 90)));
+        sender.setBoard(stack(Examples.sender(Examples.receivingValve(), 90)));
         sender.collect(true);
         ElectricNetwork.settle(helper.getLevel(), helper.absolutePos(valveAt));
         sender.collect(true);

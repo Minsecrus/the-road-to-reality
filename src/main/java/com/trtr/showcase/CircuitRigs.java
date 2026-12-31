@@ -50,14 +50,14 @@ final class CircuitRigs {
             rig.set(1, 0, 2, "electrician_bench");
             BlockEntity bench = rig.stage.level.getBlockEntity(rig.p(1, 0, 2));
             if (bench instanceof com.trtr.circuit.BenchBlockEntity table) {
-                table.items.setItem(com.trtr.circuit.BenchBlockEntity.BOARD, board(Examples.reactionSet(0.3)));
+                table.items.setItem(com.trtr.circuit.BenchBlockEntity.BOARD, board(Examples.reactionSet(0.2)));
                 table.items.setItem(com.trtr.circuit.BenchBlockEntity.BLUEPRINT, CircuitBlueprintItem.of(Examples.crystalSet(50)));
             }
             Board design = Examples.crystalSet(50), sheet = Board.empty(Board.Kind.COPPER_CLAD);
             Board traced = new Board(Board.Kind.COPPER_CLAD, design.volts(), java.util.List.of(), com.trtr.circuit.BenchBlockEntity.wires(design, sheet));
             rig.vessel(3, 0, 2, "stoneware_vat", Solution.of(1000, Mixture.of(Heat.AMBIENT_K, Etching.FERRIC_CHLORIDE, 2.5), Heat.AMBIENT_K));
             rig.chain(5, 2, board(design), CircuitBlueprintItem.of(design), board(traced),
-                    board(new Board(Board.Kind.PRINTED, design.volts(), java.util.List.of(), traced.wires())), board(Examples.sender(Examples.RECEIVING_VALVE, 90)),
+                    board(new Board(Board.Kind.PRINTED, design.volts(), java.util.List.of(), traced.wires())), board(Examples.sender(Examples.receivingValve(), 90)),
                     board(Examples.flasher()));
             rig.supply(board(traced).copyWithCount(4), new ItemStack(CircuitModule.WOODEN_BOARD.get(), 4), new ItemStack(CircuitModule.CHASSIS_BOARD.get(), 4),
                     new ItemStack(CircuitModule.MAGNET_WIRE.get(), 32), new ItemStack(net.minecraft.world.item.Items.PAPER, 32));
@@ -81,7 +81,7 @@ final class CircuitRigs {
             fit(rig, 8, 4, board(Examples.flasher()));
             rig.set(9, 0, 4, "radio_transmitter");
             Aerial valveWire = aerial(rig, 9, 4, 1, 0, 5);
-            Board sender = Examples.sender(Examples.RECEIVING_VALVE, 90);
+            Board sender = Examples.sender(Examples.receivingValve(), 90);
             fit(rig, 9, 4, board(sender), key);
             double valveHertz = Hookup.transmitter(sender, 90, valveWire).send(false).swing().hertz();
             rig.set(10, 0, 4, "oscilloscope");

@@ -5,25 +5,29 @@ import java.util.List;
 
 import com.trtr.circuit.solve.Aerial;
 import com.trtr.circuit.solve.Receiver;
-import com.trtr.lime.LimeModule;
-import net.minecraft.core.registries.BuiltInRegistries;
+import com.trtr.vacuum.VacuumModule;
+import com.trtr.vacuum.ValveBuild;
+import com.trtr.vacuum.ValveRules;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** 几块搭得通的板子：展览、测试、说明书里的都是这几块。游戏里不发给玩家，机器也不认它们——只认接出来的结果。 */
 public final class Examples {
-    /** 1920 年代的收信管 UV-201A。 */
-    public static final Part RECEIVING_VALVE = new Part(Part.Kind.TRIODE, 6.3e-6, 8, 1.25);
-    /** 同一族里的小发射管 UV-202：导流系数、放大系数从它 350 V、100 mA 的特性反推，灯丝 7.5 V、2.35 A。 */
-    public static final Part SENDING_VALVE = new Part(Part.Kind.TRIODE, 1.5e-5, 8, 17.6);
+    /** 中间一档的氧化物阴极收信管：玩家头一只多半就是它。 */
+    public static ItemStack receivingValve() {
+        return valve(VacuumModule.TRIODE.get(), "soda_lime", "platinum", ValveRules.PLATINUM_EXPANSION, ValveRules.Cathode.OXIDE, ValveRules.Anode.NICKEL);
+    }
 
-    /** 装着这样一只管子的物品：有真的三极管就借它的样子，否则是一段玻璃管。 */
-    public static ItemStack valve(Part part) {
-        Item body = BuiltInRegistries.ITEM.stream().filter(item -> {
-            Part its = item.components().get(Part.PART.get());
-            return its != null && its.kind() == Part.Kind.TRIODE;
-        }).findFirst().orElse(LimeModule.GLASS_TUBE.get());
-        return part.on(new ItemStack(body));
+    /** 敷钍钨丝、钼阳极的大功率管。 */
+    public static ItemStack sendingValve() {
+        return valve(VacuumModule.POWER_TRIODE.get(), "borosilicate", "tungsten", ValveRules.TUNGSTEN_EXPANSION, ValveRules.Cathode.THORIATED, ValveRules.Anode.MOLYBDENUM);
+    }
+
+    private static ItemStack valve(Item item, String glass, String lead, double expansion, ValveRules.Cathode cathode, ValveRules.Anode anode) {
+        ValveBuild build = ValveBuild.stem(glass, lead, expansion, true).withCathode(cathode, 1).withPitch(2).withAnode(anode, 1);
+        ItemStack stack = build.part(1).on(new ItemStack(item));
+        stack.set(VacuumModule.BUILD.get(), build);
+        return stack;
     }
 
     /** 一块板子的草稿：按格子坐标放元件，按坐标或端子连线。 */
@@ -117,8 +121,8 @@ public final class Examples {
                 .part(Making.COIL.stack(20, 8), 2, 2, 1).part(Making.COIL.stack(50, 8), 3, 2, 1).part(Making.COIL.stack(10, 8), 5, 2, 3)
                 .part(Making.VARIABLE_CAPACITOR.stack(13), 7, 2, 1, 0.45)
                 .part(Making.CAPACITOR.stack(5, 0.05), 9, 1, 0).part(Making.RESISTOR.stack(2.2e6), 10, 3, 1)
-                .part(valve(RECEIVING_VALVE), 11, 5, 0)
-                .part(Making.RHEOSTAT.stack(100), 5, 5, 0, reaction)
+                .part(receivingValve(), 11, 5, 0)
+                .part(Making.RHEOSTAT.stack(300), 5, 5, 0, reaction)
                 .part(Making.CAPACITOR.stack(10, 0.05), 8, 6, 1)
                 .wire(A, 102).wire(E, 302, 303, 307, 410).wire(103, 107, 108).wire(110, 210).wire(210, 510)
                 .wire(411, 504, 305).wire(105, 506).wire(506, 508).wire(506, OUT1).wire(OUT2, PLUS).wire(611, 708, G).board();
@@ -127,10 +131,10 @@ public final class Examples {
     /**
      * 电子管发射机：线圈接在屏极和栅极之间，天线自己的电容和一只可变电容把它两头搭到地（Colpitts 1918）。电键断开阴极。
      */
-    public static Board sender(Part valve, float volts) {
+    public static Board sender(ItemStack valve, float volts) {
         return new Draft(Board.Kind.CHASSIS).volts(volts)
                 .part(Making.COIL.stack(300, 5), 10, 1, 0)
-                .part(valve(valve), 9, 4, 0)
+                .part(valve, 9, 4, 0)
                 .part(Making.CAPACITOR.stack(100, 0.2), 6, 1, 0)
                 .part(Making.COIL.stack(40, 8), 3, 2, 1)
                 .part(Making.VARIABLE_CAPACITOR.stack(23), 3, 5, 1, 0.4)
@@ -160,7 +164,7 @@ public final class Examples {
      */
     public static Board flasher() {
         return new Draft(Board.Kind.CHASSIS).volts(90)
-                .part(valve(RECEIVING_VALVE), 5, 3, 0).part(Making.RELAY.stack(5000), 9, 3, 0).part(Making.RELAY.stack(5000), 9, 6, 0)
+                .part(receivingValve(), 5, 3, 0).part(Making.RELAY.stack(5000), 9, 3, 0).part(Making.RELAY.stack(5000), 9, 6, 0)
                 .part(Making.RESISTOR.stack(3.3e6), 2, 3, 1).part(Making.CAPACITOR.stack(1e5, 0.2), 3, 5, 1)
                 .part(Making.RESISTOR.stack(22000), 7, 6, 0).part(Making.RESISTOR.stack(3300), 5, 6, 1)
                 .wire(PLUS, 208).wire(408, 508).wire(708, 205)
