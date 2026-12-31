@@ -36,8 +36,10 @@ public final class SemiconductorProcesses {
 
     public static List<ProcessEntry> all() {
         List<ProcessEntry> list = new ArrayList<>();
-        list.add(entry("germanium_tetrachloride").in(crystals(SemiconductorSubstances.GERMANIUM_DIOXIDE, 0.5)).in(jar(Solution.of(250, FluidSubstances.HYDROCHLORIC_ACID, 2)))
-                .out(jar(Solution.of(0, SemiconductorSubstances.GERMANIUM_TETRACHLORIDE, 0.5))).cond("ge_still").reaction("germanium_chlorination").build());
+        list.add(entry("crude_germanium").in(crystals(SemiconductorSubstances.GERMANIUM_DIOXIDE, 0.5)).in(jar(Solution.of(250, FluidSubstances.HYDROCHLORIC_ACID, 2)))
+                .out(crystals(SemiconductorSubstances.GERMANIUM_DIOXIDE, 0.5)).cond("ge_still").reaction("germanium_chlorination").build());
+        list.add(entry("germanium_tetrachloride").in(crystals(SemiconductorSubstances.GERMANIUM_DIOXIDE, 0.5))
+                .out(jar(Solution.of(0, SemiconductorSubstances.GERMANIUM_TETRACHLORIDE, 0.5))).cond("ge_bed").reaction("germanium_chlorination").build());
         list.add(entry("fractionation").in(jar(Solution.of(0, SemiconductorSubstances.TRICHLOROSILANE, 2))).in("trtr:reagent_bottle", 1)
                 .out("trtr:trichlorosilane_bottle", 1).out("trtr:germanium_tetrachloride_bottle", 1).cond("fractionation").build());
         list.add(entry("hydrolysis").in("trtr:germanium_tetrachloride_bottle", 1).out("trtr:pure_germanium_dioxide", 1).out("trtr:reagent_bottle", 1)

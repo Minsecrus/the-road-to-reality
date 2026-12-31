@@ -36,7 +36,6 @@ public final class SemiconductorSubstances {
     public static final Substance GERMANIUM_TETRACHLORIDE = chloride("germanium_tetrachloride", "GeCl4", 222, 357, 1.88);
     public static final Substance TRICHLOROSILANE = chloride("trichlorosilane", "SiHCl3", 145, 305, 1.34);
     public static final Substance SILICON_TETRACHLORIDE = chloride("silicon_tetrachloride", "SiCl4", 204, 331, 1.48);
-    public static final Substance ARSENIC_TRICHLORIDE = chloride("arsenic_trichloride", "AsCl3", 257, 403, 2.15);
 
     public static final Substance INDIUM_CHLORIDE = defineIfAbsent("indium_chloride", "InCl3", 856, NA, 0xf4f0e0, 3.46);
     public static final Substance GALLIUM_CHLORIDE = defineIfAbsent("gallium_chloride", "GaCl3", 351, NA, 0xf4f4f0, 2.47);
@@ -53,7 +52,7 @@ public final class SemiconductorSubstances {
     /** 溶解度，g/100 g 水，293 K 与 373 K。 */
     static void bootstrap() {
         double any = Double.POSITIVE_INFINITY;
-        for (Substance liquid : List.of(GERMANIUM_TETRACHLORIDE, TRICHLOROSILANE, SILICON_TETRACHLORIDE, ARSENIC_TRICHLORIDE,
+        for (Substance liquid : List.of(GERMANIUM_TETRACHLORIDE, TRICHLOROSILANE, SILICON_TETRACHLORIDE,
                 FLUOROSILICIC_ACID, FLUOROGERMANIC_ACID)) {
             soluble(liquid, any, any);
         }

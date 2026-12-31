@@ -32,7 +32,7 @@ import net.minecraft.world.phys.BlockHitResult;
  * 硅片 + 氧或水汽  1100 K 以上长氧化层
  * 硅片 + 掺杂丸    1100 K 以上杂质扩散进去；丸子烧完了接着烧，杂质只往深处走
  * </pre>
- * 气门三档：关、氧、水汽。水汽要管里有水。取片子用空手；漏斗只在有红石信号时取。
+ * 气门三档：关、氧、水汽。水汽要管里有水。取片子用空手；漏斗只在有红石信号时取。有电就一直热着，不用时拉闸。
  */
 public class DiffusionFurnaceBlockEntity extends LabBlockEntity implements GasReceiver, LiquidPort {
     public static final double WATTS = 5000;
@@ -77,13 +77,10 @@ public class DiffusionFurnaceBlockEntity extends LabBlockEntity implements GasRe
         setChanged();
     }
 
-    private boolean loaded() {
-        return !wafers.isEmpty() || oxide > 1e-6 || metal > 1e-6;
-    }
-
+    /** 有电就一直热着：石英管炉整年不熄火，升温降温都慢，等不起。片子推进去的那一刻钟才开始走。 */
     @Override
     protected double watts() {
-        return loaded() ? WATTS * Math.max(0.1, (setpoint - Heat.AMBIENT_K) / (MAX_K - Heat.AMBIENT_K)) : 0;
+        return WATTS * (setpoint - Heat.AMBIENT_K) / (MAX_K - Heat.AMBIENT_K);
     }
 
     @Override
@@ -132,7 +129,7 @@ public class DiffusionFurnaceBlockEntity extends LabBlockEntity implements GasRe
                 dopant = sourceKind;
             }
             next = Planar.second(wafer, temperature, ambient(), dopant);
-            if (!next.layers().isEmpty() && wafer.layers().isEmpty()) SemiconductorModule.milestone(this, "junction");
+            if (!next.layers().isEmpty() && wafer.layers().isEmpty()) SemiconductorModule.milestone(this, "semiconductor/junction");
         }
         if (next != wafer) Samples.put(wafers, next);
     }

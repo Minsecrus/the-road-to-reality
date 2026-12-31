@@ -123,7 +123,7 @@ public class EtchingSinkBlockEntity extends LabBlockEntity implements LiquidPort
             if (!silicon) return Planar.rinsed(wafer);
             if (wafer.surface().oxide() > 0) consume(SemiconductorReactions.SILICA_ETCHING, Mixture.of(Heat.AMBIENT_K, TRTRSubstances.SILICA, OXIDE_MOL * count));
             Wafer after = Planar.stripped(wafer);
-            if (after.surface().window() && !wafer.surface().window()) SemiconductorModule.milestone(this, "window");
+            if (after.surface().window() && !wafer.surface().window()) SemiconductorModule.milestone(this, "semiconductor/window");
             return after;
         }
         return tank.waterMb() >= 100 && tank.solutes().totalMoles() < 1e-3 * tank.waterMb() / 18 ? Planar.rinsed(wafer) : null;

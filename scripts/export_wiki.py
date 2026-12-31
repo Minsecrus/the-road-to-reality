@@ -216,6 +216,16 @@ def created_in_code() -> dict:
 
 # Where the items come from that no data file names, checked in the code. Words a player can act on; {id} is an item.
 BY_HAND = {
+    'fused_quartz': '{resistance_furnace}里只装沙子，四份以上，自己烧到 2100 K，保温一分钟', 'trichlorosilane_bottle': '{rectifying_column}装上{reagent_bottle}蒸粗三氯氢硅',
+    'germanium_tetrachloride_bottle': '{rectifying_column}装上{reagent_bottle}蒸粗四氯化锗', 'pure_germanium_dioxide': '{etching_sink}里倒清水，放进{germanium_tetrachloride_bottle}',
+    'germanium_bar': '{diffusion_furnace}里通氢还原二氧化锗，再升温化成条', 'silicon_rod': '{siemens_reactor}里从{trichlorosilane_bottle}长出来',
+    'germanium_crystal': '{crystal_puller}里从{germanium_bar}拉出来', 'silicon_crystal': '{crystal_puller}里从{silicon_rod}拉出来，或在装了{rf_coil}的{zone_refiner}里走一遍',
+    'germanium_seed': '蹲下拿{wire_saw}锯单晶，或锯慢速区熔过的{germanium_bar}', 'silicon_seed': '蹲下拿{wire_saw}锯单晶，或锯慢速区熔过的{silicon_rod}',
+    'germanium_wafer': '{wafer_saw}切{germanium_crystal}或{germanium_bar}', 'silicon_wafer': '{wafer_saw}切{silicon_crystal}',
+    'doping_pellet': '磷、硼酸、砒霜、铟或镓的{crystals}和一份沙子合成，一次十六粒', 'photoresist': '一根骨头和铬酸钠{crystals}合成，一次十六份',
+    'crystal_diode': '{clean_bench}上用{germanium_wafer}装', 'point_contact_transistor': '{clean_bench}上用单晶{germanium_wafer}装', 'alloy_transistor': '{clean_bench}上摆铟珠，{diffusion_furnace}里烧结，再装',
+    'planar_transistor': '三次光刻、两次扩散做完的{silicon_wafer}，在{clean_bench}上装', 'power_diode': '{clean_bench}上用深扩散硼的{silicon_wafer}装', 'solar_cell': '{clean_bench}上用浅扩散磷的{silicon_wafer}装',
+    'integrated_circuit': '按电路板刻的{photomask}做完的{silicon_wafer}，在{clean_bench}上装',
     'red_mud': '{bauxite}在{bayer_digester}里溶出后，沉在{settling_tank}或滤架底下，漏斗或空手取出，一块铝土矿剩一件',
     'guano': '洞里倒挂的蝙蝠不时掉在地上', 'chrome_charge': '含铬铁矿的{crushed_ore}或精矿和{soda_ash}合成', 'chrome_clinker': '{chrome_charge}入窑烧到 1300 K 以上',
     'chrome_salt': '{chrome_clinker}水浸，黄液里加硫酸和二氧化硫水转绿，蒸干后刮出',

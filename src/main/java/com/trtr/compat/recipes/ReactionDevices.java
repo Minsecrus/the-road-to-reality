@@ -63,6 +63,13 @@ final class ReactionDevices {
         at("compat.trtr.site.vessel", "caustic_carbonation", "nitric_absorption", "ammonium_nitrate_formation", "bayer_precipitation", "cryolite_synthesis",
                 "gold_in_aqua_regia", "platinum_in_aqua_regia", "chloroplatinate_precipitation", "cupric_chloride_from_oxide",
                 "barium_carbonate_metathesis", "barium_peroxide_acid", "silver_in_nitric");
+        at("compat.trtr.site.vessel", "germanium_chlorination", "germanium_hydrolysis", "indium_leaching", "gallium_leaching", "zinc_oxide_chlorination",
+                "indium_cementation", "gallium_cementation", "boric_acid_formation", "trichlorosilane_hydrolysis", "tetrachloride_hydrolysis");
+        at("block.trtr.multiple_hearth_roaster", "germanium_roasting", "indium_roasting", "gallium_roasting");
+        at("block.trtr.chlorination_bed", "germanium_chlorination", "zinc_oxide_chlorination", "trichlorosilane_synthesis", "tetrachloride_synthesis", "tetrachloride_hydrogenation");
+        at("block.trtr.siemens_reactor", "siemens_deposition", "siemens_side");
+        at("block.trtr.diffusion_furnace", "germanium_reduction");
+        at("block.trtr.etching_sink", "silicon_etching", "germanium_etching", "silica_etching", "germanium_hydrolysis");
     }
 
     private static void at(String place, String... reactions) {

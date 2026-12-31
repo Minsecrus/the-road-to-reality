@@ -18,7 +18,6 @@ import java.util.List;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.LimeChemistry;
 import com.trtr.chem.Reaction;
-import com.trtr.process.Roasting;
 
 /** 半导体的反应。理由见 docs/044-semiconductors.md。 */
 public final class SemiconductorReactions {
@@ -36,17 +35,14 @@ public final class SemiconductorReactions {
     public static final Reaction GALLIUM_ROASTING = Reaction.of("gallium_roasting").condition(window(1000, MAX))
             .reactant(GALLIUM_SULFIDE, 2).reactant(OXYGEN, 9).product(GALLIUM_OXIDE, 2).product(SULFUR_DIOXIDE, 6).build();
 
-    // —— 氯化：浓盐酸里热着才成四氯化锗；冷了、稀了就倒回去水解。325 K 以上氯化，320 K 以下水解 ——
+    // —— 氯化：热的浓盐酸里成四氯化锗，冷了、稀了就倒回去水解。325 K 以上氯化，320 K 以下水解。
+    // 所以甑里蒸出来的一碰到接收器里的水就是一层白粉（粗二氧化锗）；要拿到四氯化锗本身，得在氯化床里用干的氯化氢做 ——
     public static final double CHLORINATION_K = 325;
     public static final double HYDROLYSIS_K = 320;
     public static final Reaction GERMANIUM_CHLORINATION = Reaction.of("germanium_chlorination").condition(window(CHLORINATION_K, MAX))
             .reactant(GERMANIUM_DIOXIDE, 1).reactant(HYDROCHLORIC_ACID, 4).product(GERMANIUM_TETRACHLORIDE, 1).product(WATER, 2).build();
-    public static final Reaction ARSENIC_CHLORINATION = Reaction.of("arsenic_chlorination").condition(window(CHLORINATION_K, MAX))
-            .reactant(Roasting.ARSENIC_TRIOXIDE, 1).reactant(HYDROCHLORIC_ACID, 6).product(ARSENIC_TRICHLORIDE, 2).product(WATER, 3).build();
     public static final Reaction GERMANIUM_HYDROLYSIS = Reaction.of("germanium_hydrolysis").condition(window(0, HYDROLYSIS_K))
             .reactant(GERMANIUM_TETRACHLORIDE, 1).reactant(WATER, 2).product(GERMANIUM_DIOXIDE, 1).product(HYDROCHLORIC_ACID, 4).build();
-    public static final Reaction ARSENIC_HYDROLYSIS = Reaction.of("arsenic_hydrolysis").condition(window(0, HYDROLYSIS_K))
-            .reactant(ARSENIC_TRICHLORIDE, 2).reactant(WATER, 3).product(Roasting.ARSENIC_TRIOXIDE, 1).product(HYDROCHLORIC_ACID, 6).build();
     public static final Reaction INDIUM_LEACHING = Reaction.of("indium_leaching").condition(window(273, MAX))
             .reactant(INDIUM_OXIDE, 1).reactant(HYDROCHLORIC_ACID, 6).product(INDIUM_CHLORIDE, 2).product(WATER, 3).build();
     public static final Reaction GALLIUM_LEACHING = Reaction.of("gallium_leaching").condition(window(273, MAX))
@@ -96,14 +92,12 @@ public final class SemiconductorReactions {
     public static final Reaction SILICA_ETCHING = Reaction.of("silica_etching")
             .reactant(SILICA, 1).reactant(HYDROFLUORIC_ACID, 6).product(FLUOROSILICIC_ACID, 1).product(WATER, 2).build();
 
-    /** 容器里自己会发生的，登记进水溶液反应表。硅、锗的腐蚀和硅胶遇氢氟酸也在里面：废料投进酸里一样溶。 */
-    static final List<Reaction> AQUEOUS = List.of(ZINC_OXIDE_CHLORINATION, GERMANIUM_CHLORINATION, ARSENIC_CHLORINATION, GERMANIUM_HYDROLYSIS, ARSENIC_HYDROLYSIS,
-            INDIUM_LEACHING, GALLIUM_LEACHING, INDIUM_CEMENTATION, GALLIUM_CEMENTATION, BORIC_ACID_FORMATION,
-            TRICHLOROSILANE_HYDROLYSIS, TETRACHLORIDE_HYDROLYSIS, SILICON_ETCHING, GERMANIUM_ETCHING, SILICA_ETCHING);
+    /** 容器里自己会发生的，登记进水溶液反应表。硅、锗的废料投进混酸里一样溶。 */
+    static final List<Reaction> AQUEOUS = List.of(ZINC_OXIDE_CHLORINATION, GERMANIUM_CHLORINATION, GERMANIUM_HYDROLYSIS, INDIUM_LEACHING, GALLIUM_LEACHING, INDIUM_CEMENTATION, GALLIUM_CEMENTATION, BORIC_ACID_FORMATION,
+            TRICHLOROSILANE_HYDROLYSIS, TETRACHLORIDE_HYDROLYSIS, SILICON_ETCHING, GERMANIUM_ETCHING);
 
     public static List<Reaction> all() {
-        return List.of(GERMANIUM_ROASTING, INDIUM_ROASTING, GALLIUM_ROASTING, GERMANIUM_CHLORINATION, ARSENIC_CHLORINATION,
-                GERMANIUM_HYDROLYSIS, ARSENIC_HYDROLYSIS, INDIUM_LEACHING, GALLIUM_LEACHING, INDIUM_CEMENTATION, GALLIUM_CEMENTATION,
+        return List.of(GERMANIUM_ROASTING, INDIUM_ROASTING, GALLIUM_ROASTING, GERMANIUM_CHLORINATION, GERMANIUM_HYDROLYSIS, INDIUM_LEACHING, GALLIUM_LEACHING, INDIUM_CEMENTATION, GALLIUM_CEMENTATION,
                 BORIC_ACID_FORMATION, TRICHLOROSILANE_HYDROLYSIS, TETRACHLORIDE_HYDROLYSIS, GERMANIUM_REDUCTION, TRICHLOROSILANE_SYNTHESIS,
                 TETRACHLORIDE_SYNTHESIS, TETRACHLORIDE_HYDROGENATION, SIEMENS_DEPOSITION, SIEMENS_SIDE, SILICON_ETCHING, GERMANIUM_ETCHING,
                 SILICA_ETCHING, ZINC_OXIDE_CHLORINATION);

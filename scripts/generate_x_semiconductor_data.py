@@ -7,8 +7,8 @@ T = {}
 semiconductor_models.emit()
 
 BLOCKS = {
-    'chlorination_bed': ('氯化床', 'Chlorination Bed', '硅粒里通干氯化氢，出三氯氢硅和四氯化硅。蹲着空手点换床温：低了出三氯氢硅多，800 K 能把四氯化硅变回来',
-                         'Dry hydrogen chloride through grains of silicon gives trichlorosilane and silicon tetrachloride. Sneak-use to change the heat: cooler makes more trichlorosilane, 800 K turns tetrachloride back into it'),
+    'chlorination_bed': ('氯化床', 'Chlorination Bed', '放硅，或者放锌厂的渣和烟尘，通干氯化氢：硅成三氯氢硅，锗成四氯化锗。蹲着空手点换床温：低了出三氯氢硅多，800 K 能把四氯化硅变回来',
+                         'Dry hydrogen chloride turns silicon into trichlorosilane, and the germanium in zinc-works residue and flue dust into its tetrachloride. Sneak-use to change the heat: cooler makes more trichlorosilane, 800 K turns silicon tetrachloride back into it'),
     'rectifying_column': ('精馏釜', 'Rectifying Still', '上面叠柱节，放空试剂瓶，倒进粗氯硅烷或四氯化锗。蹲着空手点换回流比：越大越干净，也越慢',
                           'Stack column sections on it, give it empty bottles, pour in crude chlorides. Sneak-use to change the reflux: more is purer, and slower'),
     'column_section': ('精馏柱节', 'Column Section', '玻璃管里填着碎玻璃圈，一节抵六块塔板。叠在精馏釜上，至多六节', 'A glass tube packed with glass rings, worth six plates. Stack up to six on the still'),
@@ -86,7 +86,7 @@ for name, (zh, en, hint_zh, hint_en) in ITEMS.items():
         item_model(name)
 
 # ---- recipes
-Q, G, W, P, S, M = 'fused_quartz', 'minecraft:glass', 'overhead_wire', 'iron_plate', 'steel_plate', 'electric_motor'
+Q, G, W, P, S, M = 'fused_quartz', 'minecraft:glass', 'overhead_wire', 'iron_plate', 'iron_plate', 'electric_motor'
 RECIPES = {
     'quartz_tube': (['Q', 'Q', 'Q'], {'Q': Q}, 2, 'fused_quartz'),
     'quartz_crucible': (['Q Q', 'QQQ'], {'Q': Q}, 2, 'fused_quartz'),
@@ -141,7 +141,7 @@ SUBSTANCES = {
     'germanium_dioxide': ('二氧化锗', 'Germanium dioxide'), 'indium_oxide': ('氧化铟', 'Indium oxide'), 'gallium_oxide': ('氧化镓', 'Gallium oxide'),
     'germanium': ('锗', 'Germanium'), 'silicon': ('硅', 'Silicon'), 'indium': ('铟', 'Indium'), 'gallium': ('镓', 'Gallium'),
     'germanium_tetrachloride': ('四氯化锗', 'Germanium tetrachloride'), 'trichlorosilane': ('三氯氢硅', 'Trichlorosilane'),
-    'silicon_tetrachloride': ('四氯化硅', 'Silicon tetrachloride'), 'arsenic_trichloride': ('三氯化砷', 'Arsenic trichloride'),
+    'silicon_tetrachloride': ('四氯化硅', 'Silicon tetrachloride'),
     'indium_chloride': ('氯化铟', 'Indium chloride'), 'gallium_chloride': ('氯化镓', 'Gallium chloride'), 'zinc_chloride': ('氯化锌', 'Zinc chloride'),
     'aluminum_chloride': ('氯化铝', 'Aluminium chloride'), 'fluorosilicic_acid': ('氟硅酸', 'Fluorosilicic acid'),
     'fluorogermanic_acid': ('氟锗酸', 'Fluorogermanic acid'), 'boric_acid': ('硼酸', 'Boric acid'),
@@ -153,9 +153,7 @@ REACTIONS = {
     'indium_roasting': ('闪锌矿里的铟烧成了氧化物', 'The indium in the blende burned to its oxide'),
     'gallium_roasting': ('闪锌矿里的镓烧成了氧化物', 'The gallium in the blende burned to its oxide'),
     'germanium_chlorination': ('热的浓盐酸把锗变成了能蒸出来的液体', 'Hot strong hydrochloric acid turned the germanium into a liquid that distils'),
-    'arsenic_chlorination': ('砷也跟着变成了能蒸的液体', 'The arsenic, too, became a liquid that distils'),
     'germanium_hydrolysis': ('四氯化锗一见水就化成白粉和盐酸', 'Germanium tetrachloride met water and fell to a white powder and acid'),
-    'arsenic_hydrolysis': ('三氯化砷遇水又成了砒霜', 'Arsenic trichloride met water and was white arsenic again'),
     'indium_leaching': ('盐酸把铟溶了出来', 'Hydrochloric acid took the indium into solution'),
     'gallium_leaching': ('盐酸把镓溶了出来', 'Hydrochloric acid took the gallium into solution'),
     'zinc_oxide_chlorination': ('盐酸先把氧化锌吃了', 'The hydrochloric acid ate the zinc oxide first'),
@@ -283,7 +281,8 @@ T.update({
 # ---- recipe viewer
 T['compat.trtr.category.semiconductor'] = T['emi.category.trtr.semiconductor'] = ('半导体', 'Semiconductors')
 T.update({f'compat.trtr.cond.{name}': words for name, words in {
-    'ge_still': ('锌厂的渣或烟尘加浓盐酸，在甑里蒸：四氯化锗 357 K 先出来，接它的容器要干', 'Zinc-works residue or flue dust with strong hydrochloric acid in a retort: the tetrachloride comes over at 357 K. The receiver must be dry'),
+    'ge_still': ('锌厂的渣或烟尘加浓盐酸，在甑里蒸，接在凉水里：滤出来的白粉是粗二氧化锗', 'Zinc-works residue or flue dust distilled with strong hydrochloric acid into cold water: the white powder that falls is crude germanium dioxide'),
+    'ge_bed': ('锌厂的渣或烟尘放进氯化床，通干氯化氢；剩下的灰里还有铟和镓', 'Zinc-works residue or flue dust in the chlorination bed under dry hydrogen chloride; indium and gallium stay in the ash'),
     'fractionation': ('柱越高、回流越大越干净；只收中间八成', 'The taller the column and the higher the reflux, the purer; only the middle four fifths are kept'),
     'ge_hydrolysis': ('通风柜里倒进清水', 'Poured into clean water in the fume cupboard'),
     'ge_reduction': ('通氢，%s K 以上还原，别过 %s K；还原完升到 %s K 以上化成条', 'Under hydrogen above %s K, not over %s K; when all is reduced, melt it into a bar above %s K'),

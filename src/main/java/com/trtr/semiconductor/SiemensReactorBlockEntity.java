@@ -122,7 +122,7 @@ public class SiemensReactorBlockEntity extends LabBlockEntity implements GasRece
                     // The quartz bell and the steel plate give the rod back a little of what the still took out.
                     Trace trace = Trace.of(mean).plus(Trace.of(Dopant.BORON, 1e12, Dopant.PHOSPHORUS, 3e12, Dopant.METAL, 1e12));
                     stow(out, SemiconductorModule.stack(Crystal.even(Semiconductor.SILICON, trace, Crystal.LENGTH)));
-                    SemiconductorModule.milestone(this, "pure_silicon");
+                    SemiconductorModule.milestone(this, "semiconductor/pure_silicon");
                 }
             }
         }

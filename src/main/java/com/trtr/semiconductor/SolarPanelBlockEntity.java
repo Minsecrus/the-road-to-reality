@@ -56,7 +56,7 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity {
     @Override
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
         watts = SUN_WATTS * efficiency() * sun();
-        if (watts > 1 && result.demand() > 0) SemiconductorModule.milestone(this, "solar_power");
+        if (watts > 1 && result.demand() > 0) SemiconductorModule.milestone(this, "semiconductor/solar_power");
     }
 
     @Override

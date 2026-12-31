@@ -131,7 +131,7 @@ public class CleanBenchBlockEntity extends LabBlockEntity {
             if (count(whisker) < 2 * dice || count(header) < dice) return false;
             Part part = transistor(Devices.alloyTransistor(wafer));
             finish(held, whisker, 2 * dice, header, dice, part.on(new ItemStack(SemiconductorModule.ALLOY_TRANSISTOR.get(), dice)));
-            SemiconductorModule.milestone(this, "alloy_transistor");
+            SemiconductorModule.milestone(this, "semiconductor/alloy_transistor");
             return true;
         }
         if (wafer.work().bead() == 0 && indium >= INDIUM_PER_WAFER) {
@@ -144,7 +144,7 @@ public class CleanBenchBlockEntity extends LabBlockEntity {
         if (count(whisker) >= 2 * dice && count(header) >= dice) {
             Part part = transistor(Devices.pointTransistor(wafer));
             finish(held, whisker, 2 * dice, header, dice, part.on(new ItemStack(SemiconductorModule.POINT_CONTACT_TRANSISTOR.get(), dice)));
-            SemiconductorModule.milestone(this, "point_contact");
+            SemiconductorModule.milestone(this, "semiconductor/point_contact");
             return true;
         }
         Item tube = com.trtr.lime.LimeModule.GLASS_TUBE.get();
@@ -188,7 +188,7 @@ public class CleanBenchBlockEntity extends LabBlockEntity {
             held.shrink(1);
             spend(header, good);
             stow(out, made);
-            SemiconductorModule.milestone(this, chip ? "integrated_circuit" : "planar_transistor");
+            SemiconductorModule.milestone(this, chip ? "semiconductor/integrated_circuit" : "semiconductor/planar_transistor");
             return true;
         }
         if (work.masks() >= Devices.MASKS && wafer.surface().window() && aluminum >= ALUMINUM_PER_WAFER) {
@@ -220,7 +220,7 @@ public class CleanBenchBlockEntity extends LabBlockEntity {
                 held.shrink(1);
                 spend(SemiconductorModule.CAT_WHISKER.get(), 4);
                 stow(out, made);
-                SemiconductorModule.milestone(this, "solar_cell");
+                SemiconductorModule.milestone(this, "semiconductor/solar_cell");
                 return true;
             }
         }

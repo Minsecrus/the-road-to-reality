@@ -129,7 +129,7 @@ public class CrystalPullerBlockEntity extends LabBlockEntity {
         Crystal rest = pull.scrap();
         scrap = rest == null ? ItemStack.EMPTY : SemiconductorModule.stack(rest);
         if (crystal != null && crystal.single() && crystal.length() >= Crystal.LENGTH / 2) {
-            SemiconductorModule.milestone(this, "single_crystal");
+            SemiconductorModule.milestone(this, "semiconductor/single_crystal");
             if (level instanceof net.minecraft.server.level.ServerLevel server) com.trtr.settler.Mastery.grantNear(server, worldPosition, 16, "crystal_grower");
         }
         pull = null;

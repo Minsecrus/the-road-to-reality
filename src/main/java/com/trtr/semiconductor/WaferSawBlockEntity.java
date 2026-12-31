@@ -70,6 +70,11 @@ public class WaferSawBlockEntity extends MechanicalBlockEntity implements ItemPo
         setChanged();
     }
 
+    /** 干一秒的活（测试用：不接轴）。 */
+    public void saw(double ratio) {
+        work(ratio);
+    }
+
     private static double gritIn(ItemStack stack) {
         Mixture mixture = Compositions.of(stack);
         double amount = mixture.amountOf(LateChemSubstances.SILICON_CARBIDE);

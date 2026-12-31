@@ -1,6 +1,5 @@
 package com.trtr.semiconductor;
 
-import static com.trtr.semiconductor.SemiconductorSubstances.ARSENIC_TRICHLORIDE;
 import static com.trtr.semiconductor.SemiconductorSubstances.GERMANIUM_TETRACHLORIDE;
 import static com.trtr.semiconductor.SemiconductorSubstances.TRICHLOROSILANE;
 
@@ -53,7 +52,7 @@ public class RectifyingColumnBlockEntity extends LabBlockEntity implements Liqui
     static boolean dryChlorides(Solution liquid) {
         return liquid.waterMb() <= 0 && liquid.suspended().isEmpty() && !liquid.solutes().isEmpty()
                 && liquid.solutes().components().stream().allMatch(substance -> substance == TRICHLOROSILANE || substance == GERMANIUM_TETRACHLORIDE
-                || substance == ARSENIC_TRICHLORIDE || substance == SemiconductorSubstances.SILICON_TETRACHLORIDE);
+                || substance == SemiconductorSubstances.SILICON_TETRACHLORIDE);
     }
 
     /** 釜里要蒸的是哪一种；都没有返回 null。 */
@@ -102,8 +101,6 @@ public class RectifyingColumnBlockEntity extends LabBlockEntity implements Liqui
         if (product == null) return Trace.NONE;
         boolean germanium = product == GERMANIUM_TETRACHLORIDE;
         Trace crude = germanium ? Chlorosilanes.CRUDE_GERMANE : Chlorosilanes.CRUDE_SILANE;
-        double arsenic = pot.amountOf(ARSENIC_TRICHLORIDE) / Math.max(1e-6, pot.amountOf(product));
-        if (arsenic > 0) crude = crude.plus(Trace.of(Dopant.ARSENIC, arsenic * (germanium ? 4.41e22 : 5.0e22)));
         return Chlorosilanes.distilled(crude, product.boilK(), sections(), Chlorosilanes.REFLUX[reflux]);
     }
 
@@ -131,7 +128,7 @@ public class RectifyingColumnBlockEntity extends LabBlockEntity implements Liqui
                             : SemiconductorModule.GERMANIUM_TETRACHLORIDE_BOTTLE.get());
                     out.set(SemiconductorModule.TRACE.get(), made);
                     stow(filled, out);
-                    SemiconductorModule.milestone(this, "fractionated");
+                    SemiconductorModule.milestone(this, "semiconductor/fractionated");
                 }
             }
         }

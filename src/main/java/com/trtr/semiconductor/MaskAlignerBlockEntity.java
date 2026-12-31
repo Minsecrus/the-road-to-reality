@@ -59,7 +59,7 @@ public class MaskAlignerBlockEntity extends LabBlockEntity {
         stow(out, done);
         wafers = ItemStack.EMPTY;
         sound(net.minecraft.sounds.SoundEvents.SPYGLASS_USE, 1.2F);
-        SemiconductorModule.milestone(this, "photolithography");
+        SemiconductorModule.milestone(this, "semiconductor/photolithography");
         setChanged();
     }
 

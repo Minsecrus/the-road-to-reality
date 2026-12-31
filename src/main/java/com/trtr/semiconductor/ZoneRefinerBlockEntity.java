@@ -93,7 +93,7 @@ public class ZoneRefinerBlockEntity extends LabBlockEntity {
             seed = ItemStack.EMPTY;
         }
         bar = SemiconductorModule.stack(after);
-        if (passes >= 3) SemiconductorModule.milestone(this, "zone_refined");
+        if (passes >= 3) SemiconductorModule.milestone(this, "semiconductor/zone_refined");
         setChanged();
     }
 

@@ -1,5 +1,7 @@
 package com.trtr.semiconductor;
 
+import static com.trtr.semiconductor.SemiconductorSubstances.GERMANIUM_DIOXIDE;
+import static com.trtr.semiconductor.SemiconductorSubstances.GERMANIUM_TETRACHLORIDE;
 import static com.trtr.semiconductor.SemiconductorSubstances.SILICON;
 import static com.trtr.semiconductor.SemiconductorSubstances.SILICON_TETRACHLORIDE;
 import static com.trtr.semiconductor.SemiconductorSubstances.TRICHLOROSILANE;
@@ -27,7 +29,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
- * 氯化床：碾碎的冶金硅铺在炉算上，下面通干的氯化氢，三百来度就着，出三氯氢硅和四氯化硅，冷凝在自带的罐里，
+ * 氯化床。锌厂的渣和烟尘放进去，氯化氢只带走里面的锗：GeO₂ + 4HCl → GeCl₄ + 2H₂O（先要把混着的氧化锌喂饱），
+ * 剩下的灰倒出来，铟和镓还在里面。
+ *
+ * <p>硅：碾碎的冶金硅铺在炉算上，下面通干的氯化氢，三百来度就着，出三氯氢硅和四氯化硅，冷凝在自带的罐里，
  * 沿管道往低处流；氢和没用完的氯化氢从出气口走。冷凝下来的四氯化硅、西门子炉的尾液可以从管道倒回来，
  * 床烧到 800 K、有氢就再变回三氯氢硅。
  */
@@ -39,6 +44,9 @@ public class ChlorinationBedBlockEntity extends LabBlockEntity implements GasRec
     private static final double TETRACHLORIDE_PER_SECOND = 0.15;
 
     private double silicon;
+    /** 含锗的下脚：连渣带土，反应完剩下的是灰。 */
+    private Mixture residue = Mixture.empty(Heat.AMBIENT_K);
+    private ItemStack ash = ItemStack.EMPTY;
     private int level_ = 0;
     private Mixture gas = Mixture.empty(Heat.AMBIENT_K);
     /** 冷凝下来、等着流走的。 */
@@ -61,17 +69,17 @@ public class ChlorinationBedBlockEntity extends LabBlockEntity implements GasRec
 
     @Override
     protected double watts() {
-        return silicon > 0 ? WATTS : 0;
+        return silicon > 0 || !residue.isEmpty() ? WATTS : 0;
     }
 
     @Override
     protected boolean fitted() {
-        return silicon > 0;
+        return silicon > 0 || !residue.isEmpty();
     }
 
     @Override
     protected boolean takes(ItemStack held) {
-        return isContainer(held) || siliconIn(held) > 0;
+        return isContainer(held) || siliconIn(held) > 0 || solidsOf(held).contains(GERMANIUM_DIOXIDE);
     }
 
     private static double siliconIn(ItemStack stack) {
@@ -83,7 +91,16 @@ public class ChlorinationBedBlockEntity extends LabBlockEntity implements GasRec
     @Override
     public boolean insertItem(ItemStack one, boolean simulate) {
         double added = siliconIn(one);
-        if (added <= 0 || silicon + added > SILICON_CAPACITY + 1e-6) return false;
+        Mixture dirt = added > 0 ? Mixture.empty(Heat.AMBIENT_K) : solidsOf(one);
+        if (dirt.contains(GERMANIUM_DIOXIDE)) {
+            if (silicon > 0 || !ash.isEmpty() || residue.totalMoles() + dirt.totalMoles() > SILICON_CAPACITY + 1e-6) return false;
+            if (!simulate) {
+                residue = residue.plusAll(dirt);
+                setChanged();
+            }
+            return true;
+        }
+        if (added <= 0 || !residue.isEmpty() || silicon + added > SILICON_CAPACITY + 1e-6) return false;
         if (!simulate) {
             silicon += added;
             setChanged();
@@ -132,10 +149,43 @@ public class ChlorinationBedBlockEntity extends LabBlockEntity implements GasRec
                 run(SemiconductorReactions.TETRACHLORIDE_HYDROGENATION, hot, Math.min(recycled, TETRACHLORIDE_PER_SECOND) / 3);
             }
         }
-        if (product.totalMoles() > before + 1e-9 && before <= 1e-9) SemiconductorModule.milestone(this, "chlorosilane");
+        if (hot >= SemiconductorReactions.CHLORINATION_K && !residue.isEmpty() && Oils.volumeMb(product) < TANK_MB) chlorinate(hot);
+        if (product.amountOf(TRICHLOROSILANE) > 1e-9 && before <= 1e-9) SemiconductorModule.milestone(this, "semiconductor/chlorosilane");
         send(gas.scaled(0.2));
         gas = gas.scaled(0.8);
         FluidTransport.push(this);
+    }
+
+    /** 下脚过一秒：氧化锌先吃氯化氢，吃饱了才轮到锗；水汽随气走。锗拿完了，剩下的就是灰。 */
+    private void chlorinate(double kelvin) {
+        double chloride = Math.min(gas.amountOf(FluidSubstances.HYDROCHLORIC_ACID), HYDROGEN_CHLORIDE_PER_SECOND);
+        if (chloride > 1e-9) {
+            Mixture charge = residue.plus(FluidSubstances.HYDROCHLORIC_ACID, chloride).atTemperature(kelvin);
+            Mixture made = SemiconductorReactions.GERMANIUM_CHLORINATION.solve(SemiconductorReactions.ZINC_OXIDE_CHLORINATION.solve(charge).output()).output();
+            gas = gas.plus(FluidSubstances.HYDROCHLORIC_ACID, made.amountOf(FluidSubstances.HYDROCHLORIC_ACID) - chloride);
+            product = product.plus(GERMANIUM_TETRACHLORIDE, made.amountOf(GERMANIUM_TETRACHLORIDE));
+            residue = made.filter(substance -> substance != GERMANIUM_TETRACHLORIDE && substance != FluidSubstances.HYDROCHLORIC_ACID
+                    && substance != TRTRSubstances.WATER).atTemperature(Heat.AMBIENT_K);
+        }
+        if (residue.amountOf(GERMANIUM_DIOXIDE) <= 1e-6) {
+            ash = residue.totalMoles() < 0.01 ? ItemStack.EMPTY : com.trtr.fluid.FluidItems.crystals(residue);
+            residue = Mixture.empty(Heat.AMBIENT_K);
+        }
+    }
+
+    @Override
+    public ItemStack extractItem(int max, boolean simulate) {
+        ItemStack taken = max > 0 ? ash : ItemStack.EMPTY;
+        if (simulate) return taken.copy();
+        ash = max > 0 ? ItemStack.EMPTY : ash;
+        setChanged();
+        return taken;
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        give(player, extractItem(1, false));
+        super.useEmpty(player);
     }
 
     /** 按程度推进一条反应：原料从床里、气里扣，产物进罐或进气。 */
@@ -204,12 +254,14 @@ public class ChlorinationBedBlockEntity extends LabBlockEntity implements GasRec
     @Override
     public Component status() {
         return top(Component.translatable("message.trtr.chlorination_bed", kelvin(temperature), kelvin(setpoint()), number(silicon),
-                Math.round(Oils.volumeMb(product))), product.plus(SILICON_TETRACHLORIDE, recycled));
+                Math.round(Oils.volumeMb(product))), product.plus(SILICON_TETRACHLORIDE, recycled).plus(GERMANIUM_DIOXIDE, residue.amountOf(GERMANIUM_DIOXIDE)));
     }
 
     @Override
     public void dropContents() {
         if (silicon >= 0.01) drop(com.trtr.electric.ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, SILICON, silicon)));
+        drop(ash);
+        if (residue.totalMoles() >= 0.01) drop(com.trtr.fluid.FluidItems.crystals(residue));
         spillChlorides(product.totalMoles() + recycled);
     }
 
@@ -221,6 +273,8 @@ public class ChlorinationBedBlockEntity extends LabBlockEntity implements GasRec
         tag.putDouble("recycled", recycled);
         tag.put("gas", MixtureNbt.write(gas));
         tag.put("product", MixtureNbt.write(product));
+        tag.put("residue", MixtureNbt.write(residue));
+        writeStack(tag, "ash", ash, registries);
     }
 
     @Override
@@ -231,5 +285,7 @@ public class ChlorinationBedBlockEntity extends LabBlockEntity implements GasRec
         recycled = tag.getDouble("recycled");
         gas = MixtureNbt.read(tag.getCompound("gas"));
         product = MixtureNbt.read(tag.getCompound("product"));
+        residue = MixtureNbt.read(tag.getCompound("residue"));
+        ash = readStack(tag, "ash", registries);
     }
 }

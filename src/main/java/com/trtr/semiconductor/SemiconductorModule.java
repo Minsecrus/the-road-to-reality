@@ -10,6 +10,8 @@ import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
 import com.trtr.TRTRRecipes;
 import com.trtr.chem.FluidReactions;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.electric.CapacitorBankBlockEntity;
@@ -184,6 +186,7 @@ public final class SemiconductorModule {
         }
         Notebook.registerReactions(SemiconductorReactions.all());
         Compositions.registerDefault(stack -> {
+            if (stack.is(PURE_GERMANIUM_DIOXIDE.get())) return Mixture.of(Heat.AMBIENT_K, SemiconductorSubstances.GERMANIUM_DIOXIDE, Lab.GERMANE_BOTTLE_MOL);
             Crystal crystal = stack.get(Samples.CRYSTAL.get());
             return crystal == null ? null : crystal.mixture();
         });
@@ -238,9 +241,9 @@ public final class SemiconductorModule {
         return stack;
     }
 
-    /** 设备做成了某件事：点亮进度树的一个节点。 */
+    /** 设备做成了某件事：点亮进度树的一个节点。node 写全：页/节点。 */
     static void milestone(BlockEntity device, String node) {
-        ProgressLinks.near(device.getLevel(), device.getBlockPos(), "semiconductor/" + node);
+        ProgressLinks.near(device.getLevel(), device.getBlockPos(), node);
     }
 
     // —— 登记的助手 ——

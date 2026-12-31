@@ -60,7 +60,7 @@ public final class Chlorosilanes {
 
     /** 没有精馏过的三氯氢硅：重金属多半留在床里，硼、磷的氯化物跟着跑出来。折成做出来的硅里每立方厘米几个。 */
     static final Trace CRUDE_SILANE = Trace.of(Dopant.BORON, 4e17, Dopant.PHOSPHORUS, 8e17, Dopant.METAL, 1e17);
-    /** 从盐酸里蒸出来的四氯化锗：砷的氯化物沸点不远，带过来一些。 */
+    /** 从下脚里氯化出来的四氯化锗：砷的氯化物沸点不远，带过来一些。 */
     static final Trace CRUDE_GERMANE = Trace.of(Dopant.ARSENIC, 5e17, Dopant.BORON, 1e14, Dopant.METAL, 1e17);
 
     // —— 西门子炉：1953 年起 ——
