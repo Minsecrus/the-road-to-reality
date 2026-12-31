@@ -131,6 +131,8 @@
     "trtr:radio_transmitter",
     "trtr:control_cabinet",
     "trtr:oscilloscope",
+    "trtr:process_controller",
+    "trtr:programmable_controller",
     "trtr:ore_mortar",
     "trtr:edge_runner_mill",
     "trtr:jaw_crusher",
