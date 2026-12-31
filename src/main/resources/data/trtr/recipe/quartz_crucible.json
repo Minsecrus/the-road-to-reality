@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "Q Q",
+    "QQQ"
+  ],
+  "key": {
+    "Q": {
+      "item": "trtr:fused_quartz"
+    }
+  },
+  "result": {
+    "id": "trtr:quartz_crucible",
+    "count": 2
+  }
+}

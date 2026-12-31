@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:radium_salt"
+    },
+    {
+      "item": "trtr:zinc_sulfide"
+    },
+    {
+      "item": "trtr:pitch_glue"
+    }
+  ],
+  "result": {
+    "id": "trtr:luminous_paint",
+    "count": 8
+  }
+}

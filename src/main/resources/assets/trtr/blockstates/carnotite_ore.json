@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "grade=poor": {
+      "model": "trtr:block/carnotite_ore_poor"
+    },
+    "grade=medium": {
+      "model": "trtr:block/carnotite_ore_medium"
+    },
+    "grade=rich": {
+      "model": "trtr:block/carnotite_ore_rich"
+    }
+  }
+}

@@ -47,10 +47,21 @@ jobs:
             code=0
             timeout 15m ./gradlew runGameTestServer --console=plain || code=$?
             if [ $code -ne 124 ]; then exit $code; fi
-            echo "::warning::The game test server stood still (try $try)"
+            echo "::warning::The game test server stood still (try $try), see the artifact standstill"
+            mkdir -p standstill
+            for pid in $(pgrep java); do jstack $pid > standstill/$try-threads-$pid.txt 2>&1 || true; done
+            grep -A40 "the same .* chunks for two minutes" run/m0-gametest/logs/latest.log | head -200 > standstill/$try-chunks.txt || true
             pkill -9 java || true
           done
           exit 1
+
+      - name: Keep what a standstill looked like
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: standstill
+          path: standstill/
+          if-no-files-found: ignore
 
       - name: Keep the logs of a failed run
         if: failure()

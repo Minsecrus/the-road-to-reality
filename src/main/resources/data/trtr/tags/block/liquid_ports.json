@@ -57,6 +57,15 @@
     {
       "id": "trtr:lead_acid_battery",
       "required": false
-    }
+    },
+    "trtr:gas_engine",
+    "trtr:petrol_engine",
+    "trtr:diesel_engine",
+    "trtr:chlorination_bed",
+    "trtr:rectifying_column",
+    "trtr:siemens_reactor",
+    "trtr:diffusion_furnace",
+    "trtr:etching_sink",
+    "trtr:heavy_water_cell"
   ]
 }

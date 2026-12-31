@@ -223,6 +223,13 @@ final class ShowcaseHazards {
             return () -> say(!pig.isAlive() || pig.getHealth() < before, "a pig standing in the wire: health " + before + " -> "
                     + (pig.isAlive() ? String.valueOf(pig.getHealth()) : "dead"));
         });
+        hazard(level, Hall.PETROLEUM, "shut_garage", o -> {
+            ((com.trtr.engine.EngineBlockEntity) level.getBlockEntity(o.offset(3, 1, 3))).electricStart();
+            return () -> {
+                double air = com.trtr.fluid.Atmosphere.concentration(level, o.offset(2, 2, 3), com.trtr.chem.TRTRSubstances.CARBON_MONOXIDE);
+                return say(air > 0.08, "carbon monoxide in the shut room " + number(air) + " mol a block");
+            };
+        });
         hazard(level, Hall.LEADSILVER, "lead_fume", o -> () -> {
             double exposure = Fumes.exposure(level, o.offset(0, 0, 0), ChronicLoad.Kind.LEAD);
             double far = Fumes.exposure(level, o.offset(1, 0, -8), ChronicLoad.Kind.LEAD);

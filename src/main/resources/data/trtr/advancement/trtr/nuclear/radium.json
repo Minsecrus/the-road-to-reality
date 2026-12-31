@@ -1,0 +1,37 @@
+{
+  "parent": "trtr:trtr/nuclear/becquerel",
+  "display": {
+    "icon": {
+      "id": "trtr:radium_salt"
+    },
+    "title": {
+      "translate": "advancement.trtr.nuclear.radium"
+    },
+    "description": {
+      "translate": "advancement.trtr.nuclear.radium.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trtr:radium_salt"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

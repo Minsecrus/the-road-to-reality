@@ -82,6 +82,17 @@ final class ShowcaseChecks {
             for (var cart : level.getEntitiesOfClass(com.trtr.haulage.OxCart.class, yard)) seen.append("; ox cart hitched=").append(cart.animal() != null);
             return seen.toString();
         });
+        check(lines, level, Hall.PETROLEUM, "motor_pool", o -> {
+            StringBuilder seen = new StringBuilder();
+            for (var vehicle : level.getEntitiesOfClass(com.trtr.engine.MotorVehicle.class, AABB.encapsulatingFullBlocks(o, o.offset(13, 3, 9)).inflate(1))) {
+                seen.append(vehicle.getName().getString()).append(": ").append(vehicle.status().getString()).append("; ");
+            }
+            for (var engine : level.getEntitiesOfClass(com.trtr.engine.MotorLocomotive.class, AABB.encapsulatingFullBlocks(o, o.offset(13, 3, 9)).inflate(1))) {
+                seen.append("locomotive ").append(number(engine.getX() - o.getX())).append(" along at ").append(number(engine.speed())).append(" m/s, ")
+                        .append(engine.trainLength()).append(" carts, ").append(engine.status().getString());
+            }
+            return seen.toString();
+        });
         check(lines, level, Hall.ROCKBREAK, "steel_supports", o -> {
             int roof = 0;
             for (BlockPos pos : BlockPos.betweenClosed(o.offset(0, 3, 0), o.offset(8, 3, 4))) {

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PFP",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "F": {
+      "item": "trtr:heavy_water_flask"
+    }
+  },
+  "result": {
+    "id": "trtr:heavy_water_tank",
+    "count": 1
+  }
+}

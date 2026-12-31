@@ -2,24 +2,28 @@ package com.trtr.haulage.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import com.trtr.haulage.SteamLocomotive;
+import com.trtr.haulage.Locomotive;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.phys.Vec3;
 
-/** 蒸汽机车：像原版矿车那样贴着轨道的弯和坡，车头朝同步过来的方向。 */
-final class LocomotiveRenderer extends EntityRenderer<SteamLocomotive> {
-    LocomotiveRenderer(EntityRendererProvider.Context context) {
+/** 机车：像原版矿车那样贴着轨道的弯和坡，车头朝同步过来的方向。 */
+public final class LocomotiveRenderer extends EntityRenderer<Locomotive> {
+    private final ModelResourceLocation model;
+
+    public LocomotiveRenderer(EntityRendererProvider.Context context, ModelResourceLocation model) {
         super(context);
+        this.model = model;
         shadowRadius = 0.8F;
     }
 
     @Override
-    public void render(SteamLocomotive engine, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
+    public void render(Locomotive engine, float yaw, float partialTick, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
         Vec3 way = Vec3.directionFromRotation(0, engine.frontYaw());
         double x = Mth.lerp(partialTick, engine.xOld, engine.getX());
@@ -43,13 +47,13 @@ final class LocomotiveRenderer extends EntityRenderer<SteamLocomotive> {
             pose.mulPose(Axis.ZP.rotationDegrees(Mth.sin(hurt) * hurt * damage / 60 * engine.getHurtDir()));
         }
         pose.translate(-0.5, 0, -0.5);
-        BlockModels.draw(BlockModels.STEAM_LOCOMOTIVE, pose, buffers, light);
+        BlockModels.draw(model, pose, buffers, light);
         pose.popPose();
         super.render(engine, yaw, partialTick, pose, buffers, light);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(SteamLocomotive engine) {
+    public ResourceLocation getTextureLocation(Locomotive engine) {
         return InventoryMenu.BLOCK_ATLAS;
     }
 }

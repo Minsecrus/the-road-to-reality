@@ -50,7 +50,7 @@ public final class Showcase {
     public static final int LAYOUT_VERSION = 3;
     /** Plot of a hall: along the street, away from it, and the height that is cleared. */
     public static final int WIDTH = 48;
-    public static final int DEPTH = 96;
+    public static final int DEPTH = 128;
     public static final int HEIGHT = 24;
     public static final int GAP = 4;
     public static final int STREET_HALF = 3;

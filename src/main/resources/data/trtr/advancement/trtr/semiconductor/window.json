@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/semiconductor/photolithography",
+  "display": {
+    "icon": {
+      "id": "trtr:etching_sink"
+    },
+    "title": {
+      "translate": "advancement.trtr.semiconductor.window"
+    },
+    "description": {
+      "translate": "advancement.trtr.semiconductor.window.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "semiconductor/window"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

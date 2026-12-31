@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G",
+    "P",
+    "G"
+  ],
+  "key": {
+    "G": {
+      "item": "trtr:nuclear_graphite"
+    },
+    "P": {
+      "item": "trtr:iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:rod_channel",
+    "count": 2
+  }
+}

@@ -233,6 +233,7 @@ public class SettlerEntity extends PathfinderMob {
      * 铅烟按 leadsilver.Fumes 的暴露量累积，过阈值就迟缓。各自受原来的游戏规则控制。测试直接调用。
      */
     public void hazardSecond(ServerLevel server) {
+        if (com.trtr.radiation.Exposure.settlerSecond(server, this)) poisonedToday = true;
         if (server.getGameRules().getBoolean(com.trtr.fluid.FluidModule.RULE_GAS_HAZARDS)) {
             if (com.trtr.fluid.Atmosphere.hasGas(server) && com.trtr.fluid.Atmosphere.afflict(server, this) > 0) {
                 poisonedToday = true;
@@ -539,7 +540,7 @@ public class SettlerEntity extends PathfinderMob {
     Profession.Task planTask() {
         Profession profession = profession();
         if (isTrader() || profession == null || workstation == null || !(level() instanceof ServerLevel server)
-                || offWorkDays > 0 || avoidingFumes() || settlement() == null || !server.isLoaded(workstation)) {
+                || offWorkDays > 0 || avoidingFumes() || com.trtr.radiation.Exposure.stoodDown(this) || settlement() == null || !server.isLoaded(workstation)) {
             return null;
         }
         if (!profession.isWorkstation(server, workstation, server.getBlockState(workstation))) {
@@ -969,7 +970,7 @@ public class SettlerEntity extends PathfinderMob {
             BlockPos target = task.target();
             settler.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
             if (!reach.arrived()) {
-                if (settler.profession() instanceof CarterJob carter && carter.leading(settler)) return; // the ox is behind: he waits for it
+                if (settler.profession() instanceof CarterJob carter && carter.leading(settler, target)) return; // the ox is behind: he waits for it
                 if (reach.step()) return;
                 if (reach.hopeless() && settler.level() instanceof ServerLevel server && settler.settlement() != null) {
                     Settlements.notify(server, settler.settlement(), Component.translatable("message.trtr.settler_cannot_reach",

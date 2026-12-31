@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "G G",
+    "LLL",
+    "PMP"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "L": {
+      "item": "trtr:lead_sheet"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "M": {
+      "item": "trtr:electric_motor"
+    }
+  },
+  "result": {
+    "id": "trtr:etching_sink",
+    "count": 1
+  }
+}

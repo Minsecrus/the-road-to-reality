@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,raised=0": {
+      "model": "trtr:block/rod_drive_0"
+    },
+    "facing=east,raised=0": {
+      "model": "trtr:block/rod_drive_0",
+      "y": 90
+    },
+    "facing=south,raised=0": {
+      "model": "trtr:block/rod_drive_0",
+      "y": 180
+    },
+    "facing=west,raised=0": {
+      "model": "trtr:block/rod_drive_0",
+      "y": 270
+    },
+    "facing=north,raised=1": {
+      "model": "trtr:block/rod_drive_1"
+    },
+    "facing=east,raised=1": {
+      "model": "trtr:block/rod_drive_1",
+      "y": 90
+    },
+    "facing=south,raised=1": {
+      "model": "trtr:block/rod_drive_1",
+      "y": 180
+    },
+    "facing=west,raised=1": {
+      "model": "trtr:block/rod_drive_1",
+      "y": 270
+    },
+    "facing=north,raised=2": {
+      "model": "trtr:block/rod_drive_2"
+    },
+    "facing=east,raised=2": {
+      "model": "trtr:block/rod_drive_2",
+      "y": 90
+    },
+    "facing=south,raised=2": {
+      "model": "trtr:block/rod_drive_2",
+      "y": 180
+    },
+    "facing=west,raised=2": {
+      "model": "trtr:block/rod_drive_2",
+      "y": 270
+    },
+    "facing=north,raised=3": {
+      "model": "trtr:block/rod_drive_3"
+    },
+    "facing=east,raised=3": {
+      "model": "trtr:block/rod_drive_3",
+      "y": 90
+    },
+    "facing=south,raised=3": {
+      "model": "trtr:block/rod_drive_3",
+      "y": 180
+    },
+    "facing=west,raised=3": {
+      "model": "trtr:block/rod_drive_3",
+      "y": 270
+    }
+  }
+}

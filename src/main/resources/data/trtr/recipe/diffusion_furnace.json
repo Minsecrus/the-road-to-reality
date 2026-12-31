@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "RTR",
+    "RVR"
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "R": {
+      "item": "trtr:refractory_brick"
+    },
+    "T": {
+      "item": "trtr:quartz_tube"
+    },
+    "V": {
+      "item": "trtr:voltmeter"
+    }
+  },
+  "result": {
+    "id": "trtr:diffusion_furnace",
+    "count": 1
+  }
+}

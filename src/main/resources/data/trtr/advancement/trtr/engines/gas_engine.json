@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/engines/root",
+  "display": {
+    "icon": {
+      "id": "trtr:gas_engine"
+    },
+    "title": {
+      "translate": "advancement.trtr.engines.gas_engine"
+    },
+    "description": {
+      "translate": "advancement.trtr.engines.gas_engine.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "engines/gas_engine"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

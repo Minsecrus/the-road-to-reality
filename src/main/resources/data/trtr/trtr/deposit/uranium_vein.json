@@ -1,0 +1,64 @@
+{
+  "frequency": 0.35,
+  "host": [
+    "granite"
+  ],
+  "min_origin_distance": 1200,
+  "shape": {
+    "type": "vein",
+    "length": [
+      22,
+      36
+    ],
+    "thickness": [
+      1,
+      2
+    ],
+    "depth": 36,
+    "dip": [
+      65,
+      90
+    ]
+  },
+  "bodies": {
+    "count": [
+      1,
+      3
+    ],
+    "spread": 9
+  },
+  "top": [
+    2,
+    12
+  ],
+  "zones": [
+    {
+      "name": "lode",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:pitchblende_ore",
+          "weight": 4
+        },
+        {
+          "block": "trtr:pyrite_ore"
+        },
+        {
+          "block": "trtr:galena_ore",
+          "weight": 0.5
+        },
+        {
+          "block": "trtr:silver_ore",
+          "weight": 0.3
+        }
+      ]
+    }
+  ],
+  "indicators": {
+    "float": {
+      "block": "trtr:pitchblende_float",
+      "radius": 18,
+      "density": 0.02
+    }
+  }
+}

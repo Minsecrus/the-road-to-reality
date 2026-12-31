@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,fitted=false,running=false": {
+      "model": "trtr:block/siemens_reactor"
+    },
+    "facing=east,fitted=false,running=false": {
+      "model": "trtr:block/siemens_reactor",
+      "y": 90
+    },
+    "facing=south,fitted=false,running=false": {
+      "model": "trtr:block/siemens_reactor",
+      "y": 180
+    },
+    "facing=west,fitted=false,running=false": {
+      "model": "trtr:block/siemens_reactor",
+      "y": 270
+    },
+    "facing=north,fitted=false,running=true": {
+      "model": "trtr:block/siemens_reactor_running"
+    },
+    "facing=east,fitted=false,running=true": {
+      "model": "trtr:block/siemens_reactor_running",
+      "y": 90
+    },
+    "facing=south,fitted=false,running=true": {
+      "model": "trtr:block/siemens_reactor_running",
+      "y": 180
+    },
+    "facing=west,fitted=false,running=true": {
+      "model": "trtr:block/siemens_reactor_running",
+      "y": 270
+    },
+    "facing=north,fitted=true,running=false": {
+      "model": "trtr:block/siemens_reactor_loaded"
+    },
+    "facing=east,fitted=true,running=false": {
+      "model": "trtr:block/siemens_reactor_loaded",
+      "y": 90
+    },
+    "facing=south,fitted=true,running=false": {
+      "model": "trtr:block/siemens_reactor_loaded",
+      "y": 180
+    },
+    "facing=west,fitted=true,running=false": {
+      "model": "trtr:block/siemens_reactor_loaded",
+      "y": 270
+    },
+    "facing=north,fitted=true,running=true": {
+      "model": "trtr:block/siemens_reactor_loaded_running"
+    },
+    "facing=east,fitted=true,running=true": {
+      "model": "trtr:block/siemens_reactor_loaded_running",
+      "y": 90
+    },
+    "facing=south,fitted=true,running=true": {
+      "model": "trtr:block/siemens_reactor_loaded_running",
+      "y": 180
+    },
+    "facing=west,fitted=true,running=true": {
+      "model": "trtr:block/siemens_reactor_loaded_running",
+      "y": 270
+    }
+  }
+}

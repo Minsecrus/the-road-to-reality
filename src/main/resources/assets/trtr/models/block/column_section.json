@@ -1,0 +1,73 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {"particle": "trtr:block/semi/rings"},
+  "loader": "neoforge:composite",
+  "children": {
+    "solid": {
+      "render_type": "minecraft:solid",
+      "textures": {"brass": "trtr:block/part/brass", "particle": "trtr:block/semi/rings"},
+      "elements": [
+        {
+          "from": [4.5, 0.02, 4.5],
+          "to": [11.5, 1, 11.5],
+          "faces": {
+            "north": {"uv": [0, 0, 7, 1], "texture": "#brass"},
+            "south": {"uv": [0, 0, 7, 1], "texture": "#brass"},
+            "east": {"uv": [0, 0, 7, 1], "texture": "#brass"},
+            "west": {"uv": [0, 0, 7, 1], "texture": "#brass"},
+            "up": {"uv": [10, 10, 16, 16], "texture": "#brass"},
+            "down": {"uv": [10, 10, 16, 16], "texture": "#brass", "cullface": "down"}
+          }
+        },
+        {
+          "from": [4.5, 15, 4.5],
+          "to": [11.5, 15.98, 11.5],
+          "faces": {
+            "north": {"uv": [0, 0, 7, 1], "texture": "#brass"},
+            "south": {"uv": [0, 0, 7, 1], "texture": "#brass"},
+            "east": {"uv": [0, 0, 7, 1], "texture": "#brass"},
+            "west": {"uv": [0, 0, 7, 1], "texture": "#brass"},
+            "up": {"uv": [10, 10, 16, 16], "texture": "#brass", "cullface": "up"},
+            "down": {"uv": [10, 10, 16, 16], "texture": "#brass"}
+          }
+        }
+      ]
+    },
+    "cutout": {
+      "render_type": "minecraft:cutout",
+      "textures": {"rings": "trtr:block/semi/rings", "particle": "trtr:block/semi/rings"},
+      "elements": [
+        {
+          "from": [6, 0, 6],
+          "to": [10, 16, 10],
+          "faces": {
+            "north": {"uv": [6, 0, 10, 16], "texture": "#rings"},
+            "south": {"uv": [6, 0, 10, 16], "texture": "#rings"},
+            "east": {"uv": [6, 0, 10, 16], "texture": "#rings"},
+            "west": {"uv": [6, 0, 10, 16], "texture": "#rings"},
+            "up": {"uv": [6, 6, 10, 10], "texture": "#rings", "cullface": "up"},
+            "down": {"uv": [6, 6, 10, 10], "texture": "#rings", "cullface": "down"}
+          }
+        }
+      ]
+    },
+    "translucent": {
+      "render_type": "minecraft:translucent",
+      "textures": {"quartz": "trtr:block/semi/quartz", "quartz_top": "trtr:block/semi/quartz_top", "particle": "trtr:block/semi/rings"},
+      "elements": [
+        {
+          "from": [5, 1, 5],
+          "to": [11, 15, 11],
+          "faces": {
+            "north": {"uv": [5, 1, 11, 15], "texture": "#quartz"},
+            "south": {"uv": [5, 1, 11, 15], "texture": "#quartz"},
+            "east": {"uv": [5, 1, 11, 15], "texture": "#quartz"},
+            "west": {"uv": [5, 1, 11, 15], "texture": "#quartz"},
+            "up": {"uv": [5, 5, 11, 11], "texture": "#quartz_top"},
+            "down": {"uv": [5, 5, 11, 11], "texture": "#quartz_top"}
+          }
+        }
+      ]
+    }
+  }
+}

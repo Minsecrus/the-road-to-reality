@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,status=0": {
+      "model": "trtr:block/radiation_monitor_0"
+    },
+    "facing=east,status=0": {
+      "model": "trtr:block/radiation_monitor_0",
+      "y": 90
+    },
+    "facing=south,status=0": {
+      "model": "trtr:block/radiation_monitor_0",
+      "y": 180
+    },
+    "facing=west,status=0": {
+      "model": "trtr:block/radiation_monitor_0",
+      "y": 270
+    },
+    "facing=north,status=1": {
+      "model": "trtr:block/radiation_monitor_1"
+    },
+    "facing=east,status=1": {
+      "model": "trtr:block/radiation_monitor_1",
+      "y": 90
+    },
+    "facing=south,status=1": {
+      "model": "trtr:block/radiation_monitor_1",
+      "y": 180
+    },
+    "facing=west,status=1": {
+      "model": "trtr:block/radiation_monitor_1",
+      "y": 270
+    },
+    "facing=north,status=2": {
+      "model": "trtr:block/radiation_monitor_2"
+    },
+    "facing=east,status=2": {
+      "model": "trtr:block/radiation_monitor_2",
+      "y": 90
+    },
+    "facing=south,status=2": {
+      "model": "trtr:block/radiation_monitor_2",
+      "y": 180
+    },
+    "facing=west,status=2": {
+      "model": "trtr:block/radiation_monitor_2",
+      "y": 270
+    }
+  }
+}

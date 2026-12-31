@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " L ",
+    "RBR",
+    "RGR"
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:lead_sheet"
+    },
+    "R": {
+      "item": "trtr:radium_salt"
+    },
+    "B": {
+      "item": "trtr:borax"
+    },
+    "G": {
+      "item": "trtr:glass_tube"
+    }
+  },
+  "result": {
+    "id": "trtr:neutron_source",
+    "count": 1
+  }
+}

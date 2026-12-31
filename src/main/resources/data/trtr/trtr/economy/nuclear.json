@@ -1,0 +1,25 @@
+{
+  "values": {
+    "~~U": {
+      "0": 0.15
+    },
+    "~radium_barium_chloride": {
+      "0": 40
+    },
+    "trtr:pitchblende_float": {
+      "0": 0.6
+    },
+    "trtr:developed_plate": {
+      "0": 0.5
+    },
+    "trtr:heavy_water_flask": {
+      "0": 30
+    },
+    "trtr:phosphorus_tracer": {
+      "0": 12
+    },
+    "trtr:uranium_rod": {
+      "0": 2
+    }
+  }
+}

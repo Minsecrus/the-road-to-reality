@@ -25,6 +25,9 @@ public final class ProcessCatalog {
         entries.addAll(IndustryProcesses.all());
         entries.addAll(CircuitProcesses.all());
         entries.addAll(VacuumProcesses.all());
+        entries.addAll(EngineProcesses.all());
+        entries.addAll(com.trtr.semiconductor.SemiconductorProcesses.all());
+        entries.addAll(NuclearProcesses.all());
         entries.sort(java.util.Comparator.comparing(ProcessEntry::category));
         return entries;
     }

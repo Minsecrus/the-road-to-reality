@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "MLS",
+    "STS",
+    "EBE"
+  ],
+  "key": {
+    "M": {
+      "item": "trtr:electric_motor"
+    },
+    "L": {
+      "item": "trtr:precision_lead_screw"
+    },
+    "S": {
+      "item": "trtr:iron_plate"
+    },
+    "T": {
+      "item": "trtr:quartz_tube"
+    },
+    "E": {
+      "item": "trtr:graphite_electrode"
+    },
+    "B": {
+      "item": "trtr:busbar"
+    }
+  },
+  "result": {
+    "id": "trtr:crystal_puller",
+    "count": 1
+  }
+}

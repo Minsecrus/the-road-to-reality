@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "LRT",
+    " I "
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:lead_sheet"
+    },
+    "R": {
+      "tag": "trtr:sealed_sources"
+    },
+    "T": {
+      "item": "trtr:geiger_tube"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:gamma_gauge",
+    "count": 1
+  }
+}

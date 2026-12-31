@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "trtr:block/rod_channel_end",
+    "side": "trtr:block/nuclear_graphite"
+  }
+}

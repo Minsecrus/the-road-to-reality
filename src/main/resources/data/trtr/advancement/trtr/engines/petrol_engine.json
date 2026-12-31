@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/engines/gas_engine",
+  "display": {
+    "icon": {
+      "id": "trtr:petrol_engine"
+    },
+    "title": {
+      "translate": "advancement.trtr.engines.petrol_engine"
+    },
+    "description": {
+      "translate": "advancement.trtr.engines.petrol_engine.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "engines/petrol_engine"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "Q",
+    "Q",
+    "Q"
+  ],
+  "key": {
+    "Q": {
+      "item": "trtr:fused_quartz"
+    }
+  },
+  "result": {
+    "id": "trtr:quartz_tube",
+    "count": 2
+  }
+}

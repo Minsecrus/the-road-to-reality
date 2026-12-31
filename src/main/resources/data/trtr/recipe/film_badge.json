@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:photographic_plate"
+    },
+    {
+      "item": "trtr:lead_sheet"
+    },
+    {
+      "item": "trtr:iron_nails"
+    }
+  ],
+  "result": {
+    "id": "trtr:film_badge",
+    "count": 1
+  }
+}

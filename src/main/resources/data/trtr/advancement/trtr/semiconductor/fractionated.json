@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/semiconductor/chlorosilane",
+  "display": {
+    "icon": {
+      "id": "trtr:rectifying_column"
+    },
+    "title": {
+      "translate": "advancement.trtr.semiconductor.fractionated"
+    },
+    "description": {
+      "translate": "advancement.trtr.semiconductor.fractionated.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "semiconductor/fractionated"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/nuclear/critical",
+  "display": {
+    "icon": {
+      "id": "trtr:pile_console"
+    },
+    "title": {
+      "translate": "advancement.trtr.nuclear.electricity"
+    },
+    "description": {
+      "translate": "advancement.trtr.nuclear.electricity.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "nuclear/electricity"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

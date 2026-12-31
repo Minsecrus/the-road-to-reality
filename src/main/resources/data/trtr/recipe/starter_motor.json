@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IWI",
+    "WSW",
+    "IGI"
+  ],
+  "key": {
+    "I": {
+      "tag": "trtr:machine_core"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "S": {
+      "item": "trtr:steel_shaft"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    }
+  },
+  "result": {
+    "id": "trtr:starter_motor",
+    "count": 1
+  }
+}
