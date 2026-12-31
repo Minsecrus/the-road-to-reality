@@ -69,6 +69,7 @@
     "trtr:incline_winder",
     "trtr:percussion_drill",
     "trtr:gun_carriage",
+    "trtr:oil_derrick",
     "trtr:storage_flag",
     "trtr:gather_flag",
     "trtr:field_flag",
@@ -80,7 +81,6 @@
     "trtr:market_stall",
     "trtr:mooring_post",
     "trtr:infirmary_sign",
-    "trtr:school_sign",
-    "trtr:oil_derrick"
+    "trtr:school_sign"
   ]
 }

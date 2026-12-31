@@ -3907,5 +3907,15 @@
   "tooltip.trtr.asphalt": "Mix with gravel for road metal; waterproof",
   "tooltip.trtr.oil_sand": "Sand bound with bitumen: retort it in the cracking still",
   "tooltip.trtr.gas_seep": "Light it and it burns for good; the surface sign of an oil trap",
-  "tooltip.trtr.natural_asphalt": "Asphalt left where oil seeped and weathered; follow it to the field"
+  "tooltip.trtr.natural_asphalt": "Asphalt left where oil seeped and weathered; follow it to the field",
+  "showcase.trtr.rig.oil_well": "The well and its head",
+  "showcase.trtr.rig.oil_well.hint": "The wheel sinks the derrick into the pay (mud is in); on the strike it flows: the stream parts in the separator, gas to the holder, brine to the vat, oil to the tank\nWhen the flow dies, fit the pump jack from the chest",
+  "showcase.trtr.rig.refinery": "The column",
+  "showcase.trtr.rig.refinery.hint": "A campfire under the reboiler, four trays each drawing a cut: petrol south, kerosene west, gas oil east; the overhead gas into the holder, the residue into the tank\nA still gives one cut at a time, the column gives them all at once",
+  "showcase.trtr.rig.cracking": "Cracking and sweetening",
+  "showcase.trtr.rig.cracking.hint": "Left: the still charged with gas oil and burnt clay breaks it into petrol over the fire; the olefin gas goes to the holder — the stuff of the polymers to come\nRight: the hydrotreater holds sour kerosene and hydrogen; the sulfur leaves as hydrogen sulfide into its holder, the sweet oil runs to the tank",
+  "showcase.trtr.rig.oil_uses": "What the oil is for",
+  "showcase.trtr.rig.oil_uses.hint": "The lamp and the heater burn (the pan on the heater is boiling); the burner feeds the boiler; oil a gearbox from the can and read its status line; asphalt road underfoot, wax candles on the shelf",
+  "showcase.trtr.rig.blowout": "Blowout (hazard)",
+  "showcase.trtr.rig.blowout.hint": "Under the derrick lies an overpressured gas cap, nothing but water in the pit, and a lantern burning at its foot\nDrill in and it blows out; the flame lights it\nSnuff the fire with a charge set off beside the well, then kill it with weighted mud"
 }

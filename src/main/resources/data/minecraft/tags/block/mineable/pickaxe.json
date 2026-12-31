@@ -226,11 +226,6 @@
     "trtr:brine_well",
     "trtr:frasch_well",
     "trtr:welded_rail",
-    "trtr:selenium_cell",
-    "trtr:cableway_tower",
-    "trtr:ashlar",
-    "trtr:stone_slab_road",
-    "trtr:well",
     "trtr:oil_sandstone",
     "trtr:gas_sandstone",
     "trtr:asphalt_road",
@@ -241,6 +236,11 @@
     "trtr:column_tray",
     "trtr:oil_burner",
     "trtr:kerosene_heater",
-    "trtr:kerosene_lamp"
+    "trtr:kerosene_lamp",
+    "trtr:selenium_cell",
+    "trtr:cableway_tower",
+    "trtr:ashlar",
+    "trtr:stone_slab_road",
+    "trtr:well"
   ]
 }

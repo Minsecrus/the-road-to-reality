@@ -3907,5 +3907,15 @@
   "tooltip.trtr.asphalt": "和砾石拌成沥青路面；防水",
   "tooltip.trtr.oil_sand": "裹着沥青的砂：丢进裂化釜干馏",
   "tooltip.trtr.gas_seep": "打火石点着就一直烧；油气藏的地表标志",
-  "tooltip.trtr.natural_asphalt": "油苗风化剩下的沥青；跟着它找油田"
+  "tooltip.trtr.natural_asphalt": "油苗风化剩下的沥青；跟着它找油田",
+  "showcase.trtr.rig.oil_well": "钻井与井口",
+  "showcase.trtr.rig.oil_well.hint": "水轮带着井架往油层里钻（泥浆已灌好），钻穿就自喷：采出液进分离器，气进储气柜，盐水沉进缸，油进铁罐\n自喷停了装补给箱里的磕头机",
+  "showcase.trtr.rig.refinery": "分馏塔",
+  "showcase.trtr.rig.refinery.hint": "篝火烧着塔釜，四节塔板各出自己那段：汽油朝南、煤油朝西、柴油朝东，塔顶的气进储气柜，釜底的渣进铁罐\n甑一次只出一种，塔一次全出",
+  "showcase.trtr.rig.cracking": "裂化与脱硫",
+  "showcase.trtr.rig.cracking.hint": "左：裂化釜装着柴油段和熟料，火上断链出汽油，烯烃气进储气柜——那是将来聚合物的料\n右：加氢精制器装着含硫煤油和氢，硫成硫化氢进储气柜，脱净的油进铁罐",
+  "showcase.trtr.rig.oil_uses": "油的用处",
+  "showcase.trtr.rig.oil_uses.hint": "煤油灯和煤油炉点着（炉上的锅在熬水）；燃油喷嘴喂着锅炉；拿油壶给齿轮箱注油再看状态行；脚下是沥青路，架上是石蜡烛",
+  "showcase.trtr.rig.blowout": "井喷（危险）",
+  "showcase.trtr.rig.blowout.hint": "井架下面是超压的气顶，池子里只有清水，脚边还点着一盏灯\n一钻穿就井喷，见火就烧\n先在井边放一炮把火炸灭，再灌黏土加重的泥浆压死它"
 }
