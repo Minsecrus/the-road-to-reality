@@ -228,12 +228,12 @@ lang({
     'message.trtr.pig_caster.casting': ('正在铸锭', 'Casting'),
     'message.trtr.pig_caster.waiting': ('等铁水', 'Waiting for metal'),
     'block.trtr.solenoid': ('电磁开关', 'Solenoid'),
-    'tooltip.trtr.solenoid': ('20 W；贴着泥炮、堵渣机或上料机放，接上电；有红石信号就拨动它，信号不断就一直拨',
-                              '20 W; against a clay gun, slag stopper or skip hoist, on a live line; a redstone signal works the machine, over and over while it lasts'),
+    'tooltip.trtr.solenoid': ('贴着泥炮、堵渣机或上料机放；拿干电池右键装上，或者接电线，20 W；有红石信号就拨动它，信号不断就一直拨',
+                              'Against a clay gun, slag stopper or skip hoist; fit a dry cell or run a wire to it, 20 W; a redstone signal works the machine, over and over while it lasts'),
     'message.trtr.solenoid.no_machine': ('旁边没有它能拨的机器', 'Nothing beside it that it can work'),
     'message.trtr.solenoid.waiting': ('等红石信号', 'Waiting for a redstone signal'),
     'message.trtr.solenoid.pulled': ('铁芯吸着', 'Plunger pulled in'),
-    'message.trtr.solenoid.no_current': ('有信号，但线圈没有电', 'Signal, but no current in the coil'),
+    'message.trtr.solenoid.no_current': ('有信号，但线圈没有电：装一节干电池，或者接电线', 'Signal, but no current in the coil: fit a dry cell or run a wire to it'),
 })
 
 lang({

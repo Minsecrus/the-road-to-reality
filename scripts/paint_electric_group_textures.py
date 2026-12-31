@@ -637,6 +637,70 @@ PITCH_LUMP = art(
 # Output
 # ---------------------------------------------------------------------------
 
+# A big telephone dry cell: zinc can in a paper sleeve, pitch seal on top, carbon rod with its brass cap.
+CELL = {"k": K, **pal(w=(236, 240, 244), z=(190, 198, 206), m=(150, 160, 170), d=(106, 116, 128), x=(66, 74, 86),
+                      a=(214, 92, 60), b=(182, 66, 42), c=(138, 44, 32), y=(240, 214, 150), n=(48, 44, 46), g=(236, 196, 96), h=(176, 128, 48))}
+DRY_CELL = art(
+    "................",
+    ".......gh.......",
+    ".....nngGnn.....".replace("G", "h"),
+    "....nnnnnnnn....",
+    "....wzzzmmdx....",
+    "....aaabbbcc....",
+    "....aaabbbcc....",
+    "....ayyyyybc....",
+    "....aybbbybc....",
+    "....ayyyyybc....",
+    "....aaabbbcc....",
+    "....aaabbbcc....",
+    "....aaabbbcc....",
+    "....wzzzmmdx....",
+    ".....zzmmdx.....",
+    "................",
+)
+# The same cell run down: the sleeve stained and split where the can has been eaten through.
+SPENT = {**CELL, **pal(a=(150, 104, 84), b=(122, 82, 66), c=(92, 60, 50), y=(176, 160, 126), o=(226, 232, 224), p=(120, 170, 150))}
+SPENT_CELL = art(
+    "................",
+    ".......gh.......",
+    ".....nnghnn.....",
+    "....nnnnnnnn....",
+    "....wzzdmmdx....",
+    "....aaabbbcc....",
+    "....aanbbbcc....",
+    "....aonyyybc....",
+    "...poonobybc....",
+    "...oponyyybc....",
+    "....oonbbbcc....",
+    "....aoabbbcc....",
+    "....aaabbncc....",
+    "....wzpzmndx....",
+    "...oozpmmdx.....",
+    "................",
+)
+LAMP_BOX = {"k": K, **pal(a=(176, 118, 70), b=(146, 92, 52), c=(116, 70, 40), d=(82, 48, 30), s=(206, 212, 220), t=(146, 154, 166), u=(92, 100, 114),
+                          l=(96, 108, 122), L=(62, 72, 86), i=(214, 224, 232), r=(66, 52, 46))}
+LAMP_LIT = {**LAMP_BOX, **pal(l=(255, 226, 132), L=(250, 178, 70), i=(255, 252, 226))}
+HAND_LAMP = art(
+    "................",
+    "....rrrrrrrr....",
+    "...rr......rr...",
+    "...ut......ut...",
+    "..aaaaaaaaaaab..",
+    "..abbbbbbbbbbc..",
+    "..abbbsssstbbc..",
+    "..abbslliLltbc..",
+    "..abbslillLubc..",
+    "..abbsllllLubc..",
+    "..abbslllLLubc..",
+    "..abbbtuuuubbc..",
+    "..abbbbbbbbbbc..",
+    "..acccccccccdd..",
+    "..dddddddddddd..",
+    "................",
+)
+
+
 def build_items() -> dict[str, Image.Image]:
     steel_body, steel_outline = form(STEEL_INGOT)
     regulus_body, regulus_crust = form(
@@ -647,6 +711,10 @@ def build_items() -> dict[str, Image.Image]:
         "raw_porcelain_insulator": item(RAW_INSULATOR, PORCELAIN_INSULATOR),
         "draw_plate": item(IRON, DRAW_PLATE),
         "fuse_link": item(SOFT_WIRE, FUSE_LINK),
+        "dry_cell": item(CELL, DRY_CELL),
+        "spent_dry_cell": item(SPENT, SPENT_CELL),
+        "hand_lamp": item(LAMP_BOX, HAND_LAMP),
+        "hand_lamp_on": item(LAMP_LIT, HAND_LAMP),
         "green_electrode": diagonal(CARBON, green_rod),
         "graphite_electrode": diagonal(GRAPHITE, graphite_rod),
         "ground_bearing": paint_ground_bearing(),

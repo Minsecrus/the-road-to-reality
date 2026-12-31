@@ -169,7 +169,7 @@ public final class MineLighting {
         ServerLevel level = player.serverLevel();
         BlockPos head = BlockPos.containing(player.getEyePosition());
         GlobalPos old = LIGHTS.get(player.getUUID());
-        if (!candleLit(player)) {
+        if (!candleLit(player) && com.trtr.electric.HandLampItem.lit(player).isEmpty()) {
             if (old != null) dropLight(player);
             return;
         }

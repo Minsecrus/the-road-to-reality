@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "PLP",
+    "PWP"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:rope"
+    },
+    "P": {
+      "item": "minecraft:oak_planks"
+    },
+    "L": {
+      "item": "trtr:incandescent_lamp"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    }
+  },
+  "result": {
+    "id": "trtr:hand_lamp",
+    "count": 1
+  }
+}

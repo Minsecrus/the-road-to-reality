@@ -56,6 +56,17 @@ icon: trtr:dynamo
 | <Item id="trtr:daniell_cell" /> | 装锌，再倒硫酸铜溶液 | 稳定 30 W，锌慢慢消耗，铜析出来 |
 | <Item id="trtr:lead_acid_battery" /> | 灌一次 250 mB、浓度三成以上的硫酸 | 存 200 kJ，可充可放 |
 
+### 干电池
+
+上面几种都摆在外面。<Item id="trtr:dry_cell" /> 装在机器里：一只 <Item id="trtr:zinc_ingot" />、一块软锰矿、一份木炭（煤、焦炭也行）和氯化铵晶体，在工作台上随便摆，氯化铵够 6 mol 就出四节，少了就少出几节。
+
+<Recipe id="trtr:hand_lamp" />
+
+- 拿着右键 <Item id="trtr:solenoid" /> 装上，蹲下空手取出。
+- <Item id="trtr:hand_lamp" />：右键开关，蹲下右键从身上拿一节换上，一节能亮九个多小时。没有明火，有瓦斯的巷道里也能用。
+
+用完不能再充，剩下 <Item id="trtr:spent_dry_cell" />。四节放进 <Item id="trtr:zinc_retort" />，配上木炭，能收回一锭锌。
+
 蓄电池接在发电机的电网上，电有富余时自己充电（存进去四分之三），发电机停了它接着供电。空手右键看存了多少。
 
 ## 用电、开关和保护
@@ -104,5 +115,5 @@ icon: trtr:dynamo
 
 - <Item id="trtr:current_relay" />：串在线上，这一段电流超过设定值就输出红石信号。潜行空手右键换档（10、30、60、100、300、600 A）。
 - <Item id="trtr:contactor" />：串在线上，有红石信号就合上，没有就断开。和电流继电器配着用，就能做过载自动跳闸、按需开机。
-- <Item id="trtr:solenoid" />：贴着高炉的上料机、堵渣机、泥炮放，有红石信号就替你按一下（见高炉那篇）。只要 20 W。
+- <Item id="trtr:solenoid" />：贴着高炉的上料机、堵渣机、泥炮放，有红石信号就替你按一下（见高炉那篇）。用干电池或电网，20 W。
 - <Item id="trtr:telegraph" />：同一个电网上的电报机互相收到电键信号，不论多远。空手右键按下或松开电键，或者在它下面接红石输入；收报的那台发出红石信号、咔哒响。线路上没电时提示“线路上没有电”。

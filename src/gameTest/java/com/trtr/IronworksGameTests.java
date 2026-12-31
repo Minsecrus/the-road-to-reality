@@ -358,6 +358,20 @@ public class IronworksGameTests {
         pull.settled(LIVE, 0, 0);
         hoist.settled(FULL);
         helper.assertTrue(furnace.column().isEmpty() && hoist.demandWatts() == 0, "A dead line pulls nothing");
+        // Off the grid a dry cell does it: four from a zinc ingot, pyrolusite, sal ammoniac and charcoal, used up in the end.
+        ItemStack salt = com.trtr.fluid.FluidItems.crystals(com.trtr.chem.Mixture.of(293, TRTRSubstances.byId("ammonium_chloride"), 6));
+        var grid = net.minecraft.world.item.crafting.CraftingInput.of(2, 2, List.of(new ItemStack(com.trtr.leadsilver.LeadSilverModule.ZINC_INGOT.get()),
+                GeoOres.chunk(OreType.PYROLUSITE, Ores.Grade.MEDIUM), salt, new ItemStack(Items.CHARCOAL)));
+        ItemStack cells = helper.getLevel().getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CRAFTING, grid, helper.getLevel())
+                .map(recipe -> recipe.value().assemble(grid, helper.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
+        helper.assertTrue(cells.is(com.trtr.electric.ElectricModule.DRY_CELL.get()) && cells.getCount() == 4, "Four dry cells: " + cells);
+        use(helper, player, cells.copyWithCount(1), hoistPos.east());
+        pull.settled(LIVE, 0, 0);
+        helper.assertTrue(hoist.demandWatts() > 0, "The cell in the solenoid sends the skip up without a wire");
+        for (int second = 0; second < com.trtr.electric.DryCells.JOULES / 20 + 20; second++) com.trtr.electric.DryCells.draw(pull, 20);
+        ItemStack dead = pull.cell();
+        helper.assertTrue(dead.is(com.trtr.electric.ElectricModule.SPENT_DRY_CELL.get())
+                && com.trtr.process.RetortRules.distillable(Compositions.of(dead)), "Run down, it is good only for the zinc retort: " + dead);
         // Six batches: the first from the skip, the rest from the bins, all alike.
         int sent = 0;
         for (int second = 0; second < 200; second++) {

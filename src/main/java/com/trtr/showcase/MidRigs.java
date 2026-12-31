@@ -486,16 +486,6 @@ final class MidRigs {
                     chest.setItem(slot + 2, rig.stack("limestone", 5));
                 }
             }
-            // Current: a dynamo on the shaft line, wires over the heads of the visitors and down to the three solenoids.
-            rig.set(c + 4, 2, c - 3, "dynamo");
-            for (int x = c + 2; x <= c + 3; x++) rig.wire(x, 2, 1, "overhead_wire");
-            for (int x = 0; x <= c + 2; x++) rig.wire(x, 3, 1, "overhead_wire");
-            rig.wire(c, 3, 0, "overhead_wire");
-            rig.wire(c, 2, 0, "overhead_wire");
-            for (int z = 2; z <= 8; z++) rig.wire(0, 3, z, "overhead_wire");
-            rig.wire(0, 2, c, "overhead_wire");
-            for (int x = 1; x <= c + 1; x++) rig.wire(x, 3, 8, "overhead_wire");
-            for (int y = 3; y >= 1; y--) rig.wire(c + 1, y, 7, "overhead_wire");
             // Orders: the comparator reads the hearth, and three steps of dust let a signal through from three up.
             for (int[] base : new int[][] {{3, 1}, {2, 1}, {2, 0}, {3, 0}, {c, 0}, {1, 3}, {1, 2}, {0, 2}, {0, 3}, {0, c}}) rig.set(base[0], 0, base[1], "minecraft:stone_bricks");
             rig.set(c, 1, 0, "solenoid[facing=south]");
@@ -505,6 +495,8 @@ final class MidRigs {
             rig.set(1, 1, 3, "minecraft:comparator[facing=south]");
             rig.set(c + 1, 0, 7, "solenoid[facing=west]"); // the hoist waits for the stock line by itself: a steady signal will do
             rig.set(c + 2, 0, 7, "minecraft:redstone_block");
+            for (int[] coil : new int[][] {{c, 1, 0}, {0, 1, c}, {c + 1, 0, 7}}) rig.use(coil[0], coil[1], coil[2], rig.stack("dry_cell"), UP);
+            rig.supply("dry_cell", 1);
             rig.use(c, 0, c, new ItemStack(Items.TORCH), UP);
             rig.check(furnace.isLit(), "the blast furnace did not light");
             rig.supply("minecraft:clay_ball", 16);

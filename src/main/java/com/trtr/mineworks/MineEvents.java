@@ -123,11 +123,13 @@ public final class MineEvents {
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
-        if (player.tickCount % 5 == 0 && (MineLighting.wearsCap(player) || MineLighting.lightOf(player) != null)) {
+        if (player.tickCount % 5 == 0 && (MineLighting.wearsCap(player) || MineLighting.lightOf(player) != null
+                || !com.trtr.electric.HandLampItem.lit(player).isEmpty())) {
             MineLighting.carryLight(player);
         }
         if (player.tickCount % 20 != 0) return;
         MineLighting.burnCandle(player);
+        com.trtr.electric.HandLampItem.burn(player);
         if (loaded(player.getMainHandItem()) || loaded(player.getOffhandItem())) {
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 1, true, false));
         }

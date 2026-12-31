@@ -95,6 +95,14 @@ write('data/trtr/trtr/economy/electric.json', {'routes': [
 shapeless('green_electrode', ['#trtr:materials/carbon_filler', '#trtr:materials/carbon_filler', '#trtr:materials/pitch'])
 # Wire and busbar: the metal's composition goes into the conductor (ConductorRecipe).
 write('data/trtr/recipe/conductor_drawing.json', {'type': 'trtr:conductor_drawing', 'category': 'misc'})
+# Dry cells: zinc, pyrolusite, sal ammoniac and carbon, counted by what is in them (DryCells.Making).
+write('data/trtr/recipe/dry_cell_making.json', {'type': 'trtr:dry_cell_making', 'category': 'misc'})
+item_model('dry_cell')
+item_model('spent_dry_cell')
+write('assets/trtr/models/item/hand_lamp_on.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'trtr:item/hand_lamp_on'}})
+write('assets/trtr/models/item/hand_lamp.json', {'parent': 'minecraft:item/generated', 'textures': {'layer0': 'trtr:item/hand_lamp'},
+      'overrides': [{'predicate': {'custom_model_data': 1}, 'model': 'trtr:item/hand_lamp_on'}]})
+shaped('hand_lamp', [' R ', 'PLP', 'PWP'], {'R': 'rope', 'P': 'minecraft:oak_planks', 'L': 'incandescent_lamp', 'W': 'overhead_wire'})
 
 # ---- translations
 t = {
@@ -111,6 +119,16 @@ t = {
  'block.trtr.downs_cell': ('钠电解槽', 'Sodium Cell'), 'block.trtr.magnesium_cell': ('镁电解槽', 'Magnesium Cell'),
  'block.trtr.hall_heroult_cell': ('铝电解槽', 'Aluminium Pot'), 'block.trtr.plating_bath': ('电镀槽', 'Plating Bath'),
  'block.trtr.resistance_furnace': ('电阻炉', 'Resistance Furnace'), 'block.trtr.arc_furnace': ('电弧炉', 'Arc Furnace'),
+ 'item.trtr.dry_cell': ('干电池', 'Dry Cell'),
+ 'tooltip.trtr.dry_cell': ('装在机器里用：电磁开关、手提电灯。用完不能再充', 'Goes inside a device: solenoid, hand lamp. It cannot be charged again'),
+ 'item.trtr.spent_dry_cell': ('废干电池', 'Spent Dry Cell'),
+ 'tooltip.trtr.spent_dry_cell': ('锌筒蚀穿了。放进下行蒸馏罐能蒸出剩下的锌', 'The zinc can is eaten through. A zinc retort gets back the zinc that is left'),
+ 'item.trtr.hand_lamp': ('手提电灯', 'Electric Hand Lamp'),
+ 'tooltip.trtr.hand_lamp': ('右键开关，蹲下右键换干电池；拿在手上照亮，瓦斯里也能用', 'Use to switch it, sneak-use to change the dry cell; lights the way in the hand, safe in firedamp'),
+ 'message.trtr.hand_lamp.empty': ('没有电：身上带着干电池，蹲下右键换', 'No current: carry a dry cell and sneak-use to fit it'),
+ 'message.trtr.hand_lamp.no_cell': ('身上没有干电池', 'You carry no dry cell'),
+ 'message.trtr.dry_cell.fitted': ('装上了，电量 %s%%', 'Fitted, %s%% left'),
+ 'message.trtr.dry_cell.left': (' · 干电池 %s%%', ' · dry cell %s%%'),
  'block.trtr.telegraph': ('电报机', 'Telegraph'), 'block.trtr.incandescent_lamp': ('碳丝灯', 'Carbon Filament Lamp'),
  'block.trtr.arc_lamp': ('弧光灯', 'Arc Lamp'),
  'block.trtr.air_filled_lamp': ('没抽气的碳丝灯', 'Unexhausted Carbon Lamp'),

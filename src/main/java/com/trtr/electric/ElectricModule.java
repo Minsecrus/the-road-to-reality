@@ -96,6 +96,16 @@ public final class ElectricModule {
     public static final DeferredItem<Item> DRAW_PLATE = TRTRItems.ITEMS.registerItem("draw_plate", Item::new,
             new Item.Properties().stacksTo(1));
     public static final DeferredItem<Item> FUSE_LINK = TRTRItems.ITEMS.registerItem("fuse_link", Item::new);
+    /** 干电池、用完的干电池，和拿它点的手提电灯。 */
+    public static final DeferredItem<Item> DRY_CELL = TRTRItems.ITEMS.registerItem("dry_cell", Item::new,
+            new Item.Properties().durability(DryCells.STEPS).setNoRepair());
+    public static final DeferredItem<Item> SPENT_DRY_CELL = TRTRItems.ITEMS.registerItem("spent_dry_cell", Item::new);
+    public static final DeferredItem<HandLampItem> HAND_LAMP = TRTRItems.ITEMS.registerItem("hand_lamp", HandLampItem::new,
+            new Item.Properties().durability(DryCells.STEPS).component(net.minecraft.core.component.DataComponents.DAMAGE, DryCells.STEPS).setNoRepair());
+    /** 灯盒里有没有电池（用完的也算）。 */
+    public static final DeferredHolder<net.minecraft.core.component.DataComponentType<?>, net.minecraft.core.component.DataComponentType<Boolean>> LOADED =
+            com.trtr.TRTRComponents.COMPONENTS.registerComponentType("dry_cell_loaded", builder -> builder
+                    .persistent(com.mojang.serialization.Codec.BOOL).networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.BOOL));
     public static final DeferredItem<Item> GREEN_ELECTRODE = TRTRItems.ITEMS.registerItem("green_electrode", Item::new);
     public static final DeferredItem<Item> GRAPHITE_ELECTRODE = TRTRItems.ITEMS.registerItem("graphite_electrode", Item::new);
 
@@ -188,12 +198,13 @@ public final class ElectricModule {
             "copper_refining_cell", "zinc_electrowinning_cell", "water_electrolyser", "diaphragm_cell", "mercury_cell",
             "downs_cell", "magnesium_cell", "hall_heroult_cell", "plating_bath", "resistance_furnace", "arc_furnace",
             "telegraph", "incandescent_lamp", "arc_lamp", "draw_plate", "fuse_link", "green_electrode", "graphite_electrode",
-            "anode_slime", "air_filled_lamp", "mercury_vacuum_pump", "filament_pack");
+            "anode_slime", "air_filled_lamp", "mercury_vacuum_pump", "filament_pack", "dry_cell", "spent_dry_cell");
 
     public static void init(IEventBus modBus) {
         ElectricSubstances.all();
         ElectricReactions.all();
         ElectricHeat.ARC.id();
+        DryCells.bootstrap();
         KilnRecipes.register(new KilnRecipes.Rule() {
             @Override
             public boolean accepts(ItemStack stack) {

@@ -3757,10 +3757,20 @@
   "message.trtr.pig_caster.casting": "正在铸锭",
   "message.trtr.pig_caster.waiting": "等铁水",
   "block.trtr.solenoid": "电磁开关",
-  "tooltip.trtr.solenoid": "20 W；贴着泥炮、堵渣机或上料机放，接上电；有红石信号就拨动它，信号不断就一直拨",
+  "tooltip.trtr.solenoid": "贴着泥炮、堵渣机或上料机放；拿干电池右键装上，或者接电线，20 W；有红石信号就拨动它，信号不断就一直拨",
   "message.trtr.solenoid.no_machine": "旁边没有它能拨的机器",
   "message.trtr.solenoid.waiting": "等红石信号",
   "message.trtr.solenoid.pulled": "铁芯吸着",
-  "message.trtr.solenoid.no_current": "有信号，但线圈没有电",
-  "message.trtr.machinist_no_stock": "%s 停工：仓库里没有这张订单要的毛坯，或者没有车得出它的丝杠"
+  "message.trtr.solenoid.no_current": "有信号，但线圈没有电：装一节干电池，或者接电线",
+  "message.trtr.machinist_no_stock": "%s 停工：仓库里没有这张订单要的毛坯，或者没有车得出它的丝杠",
+  "item.trtr.dry_cell": "干电池",
+  "tooltip.trtr.dry_cell": "装在机器里用：电磁开关、手提电灯。用完不能再充",
+  "item.trtr.spent_dry_cell": "废干电池",
+  "tooltip.trtr.spent_dry_cell": "锌筒蚀穿了。放进下行蒸馏罐能蒸出剩下的锌",
+  "item.trtr.hand_lamp": "手提电灯",
+  "tooltip.trtr.hand_lamp": "右键开关，蹲下右键换干电池；拿在手上照亮，瓦斯里也能用",
+  "message.trtr.hand_lamp.empty": "没有电：身上带着干电池，蹲下右键换",
+  "message.trtr.hand_lamp.no_cell": "身上没有干电池",
+  "message.trtr.dry_cell.fitted": "装上了，电量 %s%%",
+  "message.trtr.dry_cell.left": " · 干电池 %s%%"
 }

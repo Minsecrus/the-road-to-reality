@@ -3757,10 +3757,20 @@
   "message.trtr.pig_caster.casting": "Casting",
   "message.trtr.pig_caster.waiting": "Waiting for metal",
   "block.trtr.solenoid": "Solenoid",
-  "tooltip.trtr.solenoid": "20 W; against a clay gun, slag stopper or skip hoist, on a live line; a redstone signal works the machine, over and over while it lasts",
+  "tooltip.trtr.solenoid": "Against a clay gun, slag stopper or skip hoist; fit a dry cell or run a wire to it, 20 W; a redstone signal works the machine, over and over while it lasts",
   "message.trtr.solenoid.no_machine": "Nothing beside it that it can work",
   "message.trtr.solenoid.waiting": "Waiting for a redstone signal",
   "message.trtr.solenoid.pulled": "Plunger pulled in",
-  "message.trtr.solenoid.no_current": "Signal, but no current in the coil",
-  "message.trtr.machinist_no_stock": "%s has stopped: the store has no blank for this order, or no lead screw that will cut it"
+  "message.trtr.solenoid.no_current": "Signal, but no current in the coil: fit a dry cell or run a wire to it",
+  "message.trtr.machinist_no_stock": "%s has stopped: the store has no blank for this order, or no lead screw that will cut it",
+  "item.trtr.dry_cell": "Dry Cell",
+  "tooltip.trtr.dry_cell": "Goes inside a device: solenoid, hand lamp. It cannot be charged again",
+  "item.trtr.spent_dry_cell": "Spent Dry Cell",
+  "tooltip.trtr.spent_dry_cell": "The zinc can is eaten through. A zinc retort gets back the zinc that is left",
+  "item.trtr.hand_lamp": "Electric Hand Lamp",
+  "tooltip.trtr.hand_lamp": "Use to switch it, sneak-use to change the dry cell; lights the way in the hand, safe in firedamp",
+  "message.trtr.hand_lamp.empty": "No current: carry a dry cell and sneak-use to fit it",
+  "message.trtr.hand_lamp.no_cell": "You carry no dry cell",
+  "message.trtr.dry_cell.fitted": "Fitted, %s%% left",
+  "message.trtr.dry_cell.left": " · dry cell %s%%"
 }
