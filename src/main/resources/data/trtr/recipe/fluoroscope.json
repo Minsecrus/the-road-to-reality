@@ -1,0 +1,32 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:holds",
+      "substance": "scheelite",
+      "mol": 0.5,
+      "share": 0.8,
+      "form": "loose"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "item": "minecraft:paper"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "item": "minecraft:glass_pane"
+    }
+  ],
+  "result": {
+    "id": "trtr:fluoroscope",
+    "count": 1
+  }
+}

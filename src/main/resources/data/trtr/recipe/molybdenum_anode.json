@@ -1,0 +1,20 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:holds",
+      "substance": "molybdenum",
+      "mol": 4,
+      "share": 0.9,
+      "form": "bar"
+    },
+    {
+      "item": "trtr:pressing_mold"
+    }
+  ],
+  "result": {
+    "id": "trtr:molybdenum_anode",
+    "count": 4
+  }
+}

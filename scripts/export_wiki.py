@@ -103,7 +103,10 @@ def item_name(item: str) -> str:
 ALL_ITEMS = set(DUMP['all_items'])
 TAGS = WIKI['item_tags']
 EMPTY_PAILS = {'trtr:water_pail': ['trtr:wooden_bucket', 'minecraft:water_bucket'], 'trtr:milk_pail': ['trtr:wooden_milk_bucket', 'minecraft:milk_bucket'],
-               'trtr:stainless_steel': ['trtr:alloy_steel_ingot']}
+               'trtr:stainless_steel': ['trtr:alloy_steel_ingot'], 'trtr:soft_glass_seal_wire': ['trtr:seal_wire']}
+# trtr:holds, so much of a substance: what it comes as.
+HOLDS_AS = {'bar': 'trtr:sintered_metal_bar', 'wire': 'trtr:fine_wire'}
+LOOSE_METALS = {'nickel', 'magnesium', 'aluminum'}
 
 
 def options(ingredient) -> list[str]:
@@ -116,6 +119,9 @@ def options(ingredient) -> list[str]:
         found = [ident(ingredient['item'])]
     elif ingredient.get('type') in EMPTY_PAILS:
         found = list(EMPTY_PAILS[ingredient['type']])
+    elif ingredient.get('type') == 'trtr:holds':
+        loose = 'trtr:metal_button' if ingredient['substance'] in LOOSE_METALS else 'trtr:crystals'
+        found = [HOLDS_AS.get(ingredient.get('form'), loose)]
     elif 'items' in ingredient:
         found = [ident(item) for item in ([ingredient['items']] if isinstance(ingredient['items'], str) else ingredient['items'])]
     elif 'base' in ingredient:
@@ -216,6 +222,9 @@ def created_in_code() -> dict:
 
 # Where the items come from that no data file names, checked in the code. Words a player can act on; {id} is an item.
 BY_HAND = {
+    'seal_wire': '芯料（铂、镍铁合金或一卷钨{fine_wire}）、一块铜锭和{draw_plate}合成，出 16 根，拉丝板留下',
+    'valve_blank': '在{valve_bench}上从{valve_stem}装起，套上{glass_flask}封口', 'dud_valve': '没抽干净、封裂了、照得太久的管子',
+    'dewar_flask': '{open_dewar}放进{mercury_vacuum_pump}抽空夹层',
     'red_mud': '{bauxite}在{bayer_digester}里溶出后，沉在{settling_tank}或滤架底下，漏斗或空手取出，一块铝土矿剩一件',
     'guano': '洞里倒挂的蝙蝠不时掉在地上', 'chrome_charge': '含铬铁矿的{crushed_ore}或精矿和{soda_ash}合成', 'chrome_clinker': '{chrome_charge}入窑烧到 1300 K 以上',
     'chrome_salt': '{chrome_clinker}水浸，黄液里加硫酸和二氧化硫水转绿，蒸干后刮出',

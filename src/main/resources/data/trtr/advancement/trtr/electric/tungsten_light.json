@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/root",
+  "display": {
+    "icon": {
+      "id": "minecraft:glowstone"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.tungsten_light"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.tungsten_light.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/tungsten_light"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

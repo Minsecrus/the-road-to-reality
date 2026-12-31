@@ -1,0 +1,13 @@
+{
+  "goods": [
+    {
+      "item": "trtr:crystals",
+      "contents": {
+        "thorium_nitrate": 0.5
+      },
+      "min_level": 8,
+      "count": 4,
+      "freight": 1.5
+    }
+  ]
+}

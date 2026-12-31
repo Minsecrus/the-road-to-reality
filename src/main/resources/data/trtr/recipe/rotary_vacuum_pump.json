@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BOI",
+    "SXI",
+    "III"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:brass_ingot"
+    },
+    "O": {
+      "item": "trtr:quench_oil"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "trtr:iron_shaft"
+    },
+    "X": {
+      "tag": "trtr:precision/4"
+    }
+  },
+  "result": {
+    "id": "trtr:rotary_vacuum_pump",
+    "count": 1
+  }
+}

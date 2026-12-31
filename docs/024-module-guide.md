@@ -114,6 +114,10 @@ public final class BronzeModule {
 | 机器往空地上倒料 | `stockpile.Piles.tip(level, pos, stack)`，返回 false 就照旧抛掉落物（堆场模块） |
 | 问"这里冷不冷、是不是冬天、风大不大"；换掉气候实现（季节模组） | `compat.api.Climate.isFreezing / isWinter / windFactor`、`Climate.set(Service)` |
 | 玩家穿着什么、是否穿着某类防护；在玩家地图上记一个地点 | `ProtectiveSlots.worn / wearing`（标签 `trtr:protective/*`）；`Sites.mark(player, pos, kind[, label])` |
+| 一抽一封就成的玻璃器 | `VacuumPumpBlockEntity.registerBlank(毛坯, 成品)`（汞柱真空泵） |
+| X 射线的剂量 | `vacuum.XRays.registerBeamListener`；登记以后默认的烫伤就不再结算 |
+| 按成分取料、只用掉一份的合成 | 原料 `trtr:holds`（物质、mol、占比），配方类型 `trtr:portioned`（剩的退回来） |
+| 有寿命的灯 | 方块实体实现 `electric.LampBlock.Worn`，烧断后电工会换 |
 | 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
 | wiki 里新矿床的名字；没有配方和工序的物品怎么来 | `scripts/export_wiki.py` 的 `DEPOSITS`、`BY_HAND` |
 

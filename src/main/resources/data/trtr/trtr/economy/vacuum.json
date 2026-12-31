@@ -1,0 +1,345 @@
+{
+  "values": {
+    "~~th": {
+      "0": 6.0
+    },
+    "~~ar": {
+      "0": 0.5
+    },
+    "~thorium_nitrate": {
+      "0": 5.0
+    }
+  },
+  "routes": [
+    {
+      "id": "vacuum_pressed_metal_bar",
+      "output": "trtr:pressed_metal_bar",
+      "count": 1,
+      "inputs": {
+        "~~w": 5
+      },
+      "hours": 0.1,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_sintered_metal_bar",
+      "output": "trtr:sintered_metal_bar",
+      "count": 1,
+      "inputs": {
+        "trtr:pressed_metal_bar": 1
+      },
+      "hours": 0.3,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_fine_wire",
+      "output": "trtr:fine_wire",
+      "count": 16,
+      "inputs": {
+        "trtr:sintered_metal_bar": 1
+      },
+      "hours": 0.5,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_seal_wire",
+      "output": "trtr:seal_wire",
+      "count": 16,
+      "inputs": {
+        "minecraft:copper_ingot": 1,
+        "~~pt": 0.1
+      },
+      "hours": 0.3,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_coated_cathode",
+      "output": "trtr:coated_cathode",
+      "count": 4,
+      "inputs": {
+        "~~ni": 0.1,
+        "~~ba": 0.1
+      },
+      "hours": 0.2,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_nickel_anode",
+      "output": "trtr:nickel_anode",
+      "count": 4,
+      "inputs": {
+        "~~ni": 1
+      },
+      "hours": 0.2,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_molybdenum_anode",
+      "output": "trtr:molybdenum_anode",
+      "count": 4,
+      "inputs": {
+        "~~mo": 5
+      },
+      "hours": 0.5,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_tungsten_target",
+      "output": "trtr:tungsten_target",
+      "count": 2,
+      "inputs": {
+        "trtr:sintered_metal_bar": 1,
+        "minecraft:copper_ingot": 2
+      },
+      "hours": 0.5,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_magnesium_getter",
+      "output": "trtr:magnesium_getter",
+      "count": 8,
+      "inputs": {
+        "~~ni": 0.1,
+        "~~mg": 0.1
+      },
+      "hours": 0.2,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_barium_getter",
+      "output": "trtr:barium_getter",
+      "count": 8,
+      "inputs": {
+        "~~ni": 0.1,
+        "~~ba": 0.1,
+        "~~al": 0.1
+      },
+      "hours": 0.2,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_screen_flask",
+      "output": "trtr:screen_flask",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_flask": 1,
+        "~~w": 0.05
+      },
+      "hours": 0.1,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_open_dewar",
+      "output": "trtr:open_dewar",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_flask": 2,
+        "~~ag": 0.05
+      },
+      "hours": 0.3,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_dewar_flask",
+      "output": "trtr:dewar_flask",
+      "count": 1,
+      "inputs": {
+        "trtr:open_dewar": 1
+      },
+      "hours": 0.05,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_liquid_air_flask",
+      "output": "trtr:liquid_air_flask",
+      "count": 1,
+      "inputs": {
+        "trtr:dewar_flask": 1
+      },
+      "hours": 0.2,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_valve_stem",
+      "output": "trtr:valve_stem",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_tube": 1,
+        "trtr:seal_wire": 1
+      },
+      "hours": 0.1,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_valve_blank",
+      "output": "trtr:valve_blank",
+      "count": 1,
+      "inputs": {
+        "trtr:valve_stem": 1,
+        "trtr:fine_wire": 2,
+        "trtr:nickel_anode": 1,
+        "trtr:magnesium_getter": 1,
+        "trtr:glass_flask": 1
+      },
+      "hours": 0.4,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_tungsten_lamp_blank",
+      "output": "trtr:tungsten_lamp_blank",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_flask": 1,
+        "trtr:fine_wire": 1,
+        "trtr:seal_wire": 2,
+        "trtr:porcelain_insulator": 1
+      },
+      "hours": 0.1,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_gas_lamp_blank",
+      "output": "trtr:gas_lamp_blank",
+      "count": 1,
+      "inputs": {
+        "trtr:glass_flask": 1,
+        "trtr:fine_wire": 2,
+        "trtr:seal_wire": 2,
+        "trtr:porcelain_insulator": 1
+      },
+      "hours": 0.1,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_fluorescent_blank",
+      "output": "trtr:fluorescent_blank",
+      "count": 2,
+      "inputs": {
+        "trtr:glass_tube": 2,
+        "trtr:coated_cathode": 2,
+        "trtr:seal_wire": 2,
+        "~~w": 0.1,
+        "trtr:mercury_flask": 1
+      },
+      "hours": 0.2,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_fluoroscope",
+      "output": "trtr:fluoroscope",
+      "count": 1,
+      "inputs": {
+        "~~w": 0.5,
+        "minecraft:paper": 2,
+        "minecraft:oak_planks": 2,
+        "minecraft:glass_pane": 1
+      },
+      "hours": 0.3,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_tungsten_lamp",
+      "output": "trtr:tungsten_lamp",
+      "count": 1,
+      "inputs": {
+        "trtr:tungsten_lamp_blank": 1
+      },
+      "hours": 0.05,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_gas_filled_lamp",
+      "output": "trtr:gas_filled_lamp",
+      "count": 1,
+      "inputs": {
+        "trtr:gas_lamp_blank": 1
+      },
+      "hours": 0.1,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_fluorescent_lamp",
+      "output": "trtr:fluorescent_lamp",
+      "count": 1,
+      "inputs": {
+        "trtr:fluorescent_blank": 1
+      },
+      "hours": 0.1,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_vacuum_diode",
+      "output": "trtr:vacuum_diode",
+      "count": 1,
+      "inputs": {
+        "trtr:valve_blank": 1
+      },
+      "hours": 0.2,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_triode",
+      "output": "trtr:triode",
+      "count": 1,
+      "inputs": {
+        "trtr:valve_blank": 1
+      },
+      "hours": 0.25,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_rectifier_valve",
+      "output": "trtr:rectifier_valve",
+      "count": 1,
+      "inputs": {
+        "trtr:valve_blank": 1,
+        "trtr:molybdenum_anode": 1
+      },
+      "hours": 0.8,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_power_triode",
+      "output": "trtr:power_triode",
+      "count": 1,
+      "inputs": {
+        "trtr:valve_blank": 1,
+        "trtr:molybdenum_anode": 1
+      },
+      "hours": 0.8,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_xray_tube",
+      "output": "trtr:xray_tube",
+      "count": 1,
+      "inputs": {
+        "trtr:valve_blank": 1,
+        "trtr:tungsten_target": 1
+      },
+      "hours": 0.8,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_cathode_ray_tube",
+      "output": "trtr:cathode_ray_tube",
+      "count": 1,
+      "inputs": {
+        "trtr:valve_blank": 1,
+        "trtr:screen_flask": 1
+      },
+      "hours": 0.8,
+      "min_level": 8
+    },
+    {
+      "id": "vacuum_dud_valve",
+      "output": "trtr:dud_valve",
+      "count": 4,
+      "inputs": {
+        "trtr:nickel_anode": 1
+      },
+      "hours": 0,
+      "min_level": 8
+    }
+  ]
+}

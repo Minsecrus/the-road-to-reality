@@ -36,8 +36,21 @@ jobs:
           cache-dependency-path: wiki/package-lock.json
 
       # createClientCheckLaunchScript starts nothing: it is what downloads the vanilla assets (Chinese names) for the wiki.
-      - name: Build and test the mod
-        run: ./gradlew build runGameTestServer createClientCheckLaunchScript --console=plain
+      - name: Build the mod
+        run: ./gradlew build createClientCheckLaunchScript --console=plain
+
+      # On the runners the game test server has stood still between two batches, waiting for a chunk that never came. Only
+      # that is tried again; a run that ends, green or red, counts.
+      - name: Run the game tests
+        run: |
+          for try in 1 2 3; do
+            code=0
+            timeout 15m ./gradlew runGameTestServer --console=plain || code=$?
+            if [ $code -ne 124 ]; then exit $code; fi
+            echo "::warning::The game test server stood still (try $try)"
+            pkill -9 java || true
+          done
+          exit 1
 
       - name: Keep the logs of a failed run
         if: failure()
