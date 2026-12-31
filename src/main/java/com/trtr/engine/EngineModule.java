@@ -6,7 +6,10 @@ import com.trtr.TRTRBlockEntities;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
+import com.trtr.civ.Civilization;
+import com.trtr.civ.Milestone;
 import com.trtr.haulage.Locomotive;
+import com.trtr.integration.ProgressLinks;
 import com.trtr.ironworks.FacingMachineBlock;
 import com.trtr.module.Module;
 import com.trtr.power.MachineBlock;
@@ -22,6 +25,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -95,6 +99,20 @@ public final class EngineModule {
 
     static Model modelOf(Block block) {
         return block == GAS_ENGINE.get() ? Model.GAS_ENGINE : block == DIESEL_ENGINE.get() ? Model.DIESEL_ENGINE : Model.PETROL_ENGINE;
+    }
+
+    /** 一台发动机带动了负荷：附近的人点亮它的节点；烧的是炼出来的油，就进了石油时代。 */
+    static void prove(ServerLevel level, BlockPos pos, Model model) {
+        String node = switch (model) {
+            case GAS_ENGINE -> "engines/gas_engine";
+            case PETROL_ENGINE -> "engines/petrol_engine";
+            case DIESEL_ENGINE -> "engines/diesel_engine";
+            case LORRY -> "engines/lorry";
+            case TRACTOR -> "engines/tractor";
+            case LOCOMOTIVE -> null;
+        };
+        if (node != null) ProgressLinks.near(level, pos, node);
+        if (model != Model.GAS_ENGINE) Civilization.reach(level, Milestone.PETROLEUM);
     }
 
     // ---- 车

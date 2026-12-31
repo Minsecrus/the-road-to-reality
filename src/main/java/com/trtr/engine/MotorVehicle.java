@@ -313,8 +313,7 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
             playSound(motor.stopped().equals("seized") ? SoundEvents.ANVIL_LAND : SoundEvents.FIRE_EXTINGUISH, 0.8F, 0.6F);
         }
         if (getFirstPassenger() instanceof Player driver) driver.displayClientMessage(dashboard(), true);
-        if (loaded && proves()) com.trtr.civ.Civilization.reach(level, com.trtr.civ.Milestone.PETROLEUM);
-        if (loaded) com.trtr.integration.ProgressLinks.near(level, blockPosition(), "engines/" + motor.model.key());
+        if (loaded && proves()) EngineModule.prove(level, blockPosition(), motor.model);
     }
 
     /** 车上有活（拉着货、拖着犁）才算带动了负荷。 */

@@ -98,6 +98,7 @@ public final class MotorLocomotive extends Locomotive {
         if (alone > LEFT_ALONE_SECONDS && motor.running()) motor.stop("switched_off");
         boolean turning = motor.running();
         Mixture gas = motor.step(workJoules / motor.model.watts, Heat.AMBIENT_K);
+        if (turning && workJoules > 0 && trainLength() > 0 && level() instanceof ServerLevel level) EngineModule.prove(level, blockPosition(), motor.model);
         workJoules = 0;
         if (turning && level() instanceof ServerLevel level) Atmosphere.releaseUp(level, blockPosition(), gas);
         if (motor.running()) playSound(SoundEvents.PISTON_EXTEND, motor.knocking() ? 0.6F : 0.3F, 0.55F);

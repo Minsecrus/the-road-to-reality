@@ -2,11 +2,8 @@ package com.trtr.engine;
 
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
-import com.trtr.civ.Civilization;
-import com.trtr.civ.Milestone;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.LiquidPort;
-import com.trtr.integration.ProgressLinks;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.network.PowerSettlement;
 import com.trtr.power.FlywheelBlockEntity;
@@ -195,12 +192,10 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         }
     }
 
-    /** 带动负荷了：烧炼出来的油的，是石油时代。 */
     private void prove(ServerLevel server) {
         if (proved) return;
         proved = true;
-        ProgressLinks.near(level, worldPosition, "engines/" + motor.model.key());
-        if (motor.model.cycle != Cycle.GAS) Civilization.reach(server, Milestone.PETROLEUM);
+        EngineModule.prove(server, worldPosition, motor.model);
     }
 
     @Override
