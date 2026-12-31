@@ -10,7 +10,6 @@ import com.trtr.chem.PetroleumSubstances;
 import com.trtr.chem.PolymerSubstances;
 import com.trtr.chem.Solution;
 import com.trtr.chem.TRTRSubstances;
-import com.trtr.polymer.PolymerBlocks;
 import com.trtr.polymer.PolymerEntities;
 import com.trtr.process.PolymerRules;
 import net.minecraft.core.Direction;

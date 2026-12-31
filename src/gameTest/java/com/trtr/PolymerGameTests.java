@@ -120,8 +120,12 @@ public class PolymerGameTests {
         helper.setBlock(burstPos, PolymerModule.AUTOCLAVE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
         PolymerEntities.AutoclaveBlockEntity doomed = helper.getBlockEntity(burstPos);
         doomed.inject(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.ETHYLENE, 100).plus(TRTRSubstances.OXYGEN, 12));
-        for (int i = 0; i < 80 && helper.getBlockEntity(burstPos) instanceof PolymerEntities.AutoclaveBlockEntity alive; i++) {
-            alive.stepSecond();
+        for (int i = 0; i < 80 && helper.getBlockState(burstPos).is(PolymerModule.AUTOCLAVE.get()); i++) {
+            // helper.getBlockEntity 在方块炸没以后会直接判失败，这里自己查
+            if (helper.getLevel().getBlockEntity(helper.absolutePos(burstPos))
+                    instanceof PolymerEntities.AutoclaveBlockEntity alive) {
+                alive.stepSecond();
+            }
         }
         helper.assertTrue(!(helper.getBlockState(burstPos).is(PolymerModule.AUTOCLAVE.get())),
                 "too much oxygen must burst the pot");
