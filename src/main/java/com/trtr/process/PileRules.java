@@ -189,10 +189,10 @@ public final class PileRules {
     private static final double[] HEAT_SHARE = {0.022, 0.020, 0.014, 0.009};
     private static final double[] HEAT_RATE = {1 / 15.0, 1 / 300.0, 1 / 4000.0, 1 / 60000.0};
 
-    /** 燃料每根的热容，J/K（为玩而定：断了冷却又不落棒，十来秒过热；落了棒，衰变热也要六七分钟才烧坏它，来得及接上）。 */
-    static final double SLUG_HEAT = 700;
+    /** 燃料每根的热容，J/K（为玩而定：满功率时断了冷却，几秒就跳停堆，接着衰变热还会把它烧坏；落棒时还冷着，要十几分钟才过热，来得及接上风机）。 */
+    static final double SLUG_HEAT = 400;
     /** 石墨外壳自己散掉的热，每格 W/K。 */
-    static final double SHELL_LOSS = 0.15;
+    static final double SHELL_LOSS = 0.04;
     /** 超过它包壳就开始烂，K：铀的相变和铝壳的熔点都在这上下。 */
     public static final double DAMAGE_K = 930;
     /** 自动停堆的定值，K。 */

@@ -50,9 +50,9 @@ public class CirculatorBlockEntity extends ElectricBlockEntity {
         return null;
     }
 
-    /** 此刻每 K 温差带走多少 W；风机停着时自然对流还有一点。 */
+    /** 此刻每 K 温差带走多少 W；风机停了，气就不走。 */
     double wattsPerK() {
-        return WATTS_PER_K * Math.max(speed, 0.01) * taken;
+        return WATTS_PER_K * speed * taken;
     }
 
     double coldK() {
