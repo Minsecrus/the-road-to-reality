@@ -173,7 +173,7 @@ public class ChemWorksGameTests {
 
         helper.startSequence()
                 .thenExecuteAfter(5, () -> {
-                    // Plain concrete may corbel one diagonal step off each pier (docs/034 arches); the flat middle falls.
+                    // Plain concrete may corbel one diagonal step off each pier; the flat middle falls.
                     for (int x = 3; x <= 5; x++) helper.assertBlockNotPresent(plain, new BlockPos(x, 3, 5));
                     helper.assertBlockPresent(plain, new BlockPos(1, 3, 5));
                     helper.assertBlockPresent(plain, new BlockPos(2, 3, 5));

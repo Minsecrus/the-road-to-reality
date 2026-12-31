@@ -12,7 +12,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
 /**
- * 锯和锉的用途（docs/013 熟铁工具；规格没有写明，数值见 docs/034）：工具留在合成格里，只磨损。
+ * 锯和锉的用途（docs/013 熟铁工具）：工具留在合成格里，只磨损。
  * 锯：一根原木 → 5 块板（徒手 4 块，水力锯 6 块）。锉：把磨钝的铁、钢工具锉利，补回耐久上限的四分之一。
  */
 public abstract class ToolUseRecipe extends CustomRecipe {

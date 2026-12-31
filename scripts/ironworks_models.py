@@ -635,7 +635,7 @@ def build():
             make(lit).write(name + ('_lit' if lit else ''))
         facing_states(name, {'lit=false': name, 'lit=true': f'{name}_lit'})
     for name, make in MACHINES.items():
-        # Every machine has a second model (docs/033): wheels and gears blurred, and what moves to and fro drawn at the
+        # Every machine has a second model: wheels and gears blurred, and what moves to and fro drawn at the
         # other end of its stroke with after-images behind it.
         make().write(name)
         Model.spinning = True

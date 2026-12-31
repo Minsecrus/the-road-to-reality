@@ -106,7 +106,7 @@ public class WeatheringBedBlock extends Block implements EntityBlock, com.trtr.b
         builder.add(com.trtr.block.Looks.FILL);
     }
 
-    /** 外观（docs/033）。 */
+    /** 外观。 */
     @Override
     public net.minecraft.world.level.block.state.BlockState look(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.block.entity.BlockEntity entity) {
         return entity instanceof WeatheringBedBlockEntity bed ? state.setValue(com.trtr.block.Looks.FILL,

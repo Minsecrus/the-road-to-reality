@@ -52,7 +52,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.items.ItemStackHandler;
 
-/** 井巷后期装备的方块实体（docs/034）。数值在 process.MineWater。 */
+/** 井巷后期装备的方块实体。数值在 process.MineWater。 */
 public final class MineGearEntities {
     private static String number(double value) {
         return String.format(Locale.ROOT, "%.0f", value);

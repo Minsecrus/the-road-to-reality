@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paint the textures of what docs/034 added to mining, geology, dressing, power and knowledge (scripts/texture_requests/gaps_mining.md).
+"""Paint the textures of later additions to mining, geology, dressing, power and knowledge (scripts/texture_requests/gaps_mining.md).
 
 Run:  python scripts/paint_gaps_mining_textures.py        (before paint_looks_textures.py)
 Writes 16x16 RGBA PNGs under src/main/resources/assets/trtr/textures/ and preview sheets at

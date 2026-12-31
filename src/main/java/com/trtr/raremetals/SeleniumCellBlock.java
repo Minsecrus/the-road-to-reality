@@ -101,7 +101,7 @@ public class SeleniumCellBlock extends DirectionalBlock {
         if (!state.is(newState.getBlock())) level.updateNeighborsAt(pos.relative(state.getValue(FACING).getOpposite()), this);
     }
 
-    /** 模型不是实心立方体：不按整块给邻面压环境光暗影（docs/033）。 */
+    /** 模型不是实心立方体：不按整块给邻面压环境光暗影。 */
     @Override
     protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
         return com.trtr.block.OpenModel.SHADE;

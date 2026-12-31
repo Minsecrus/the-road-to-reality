@@ -77,7 +77,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * docs/020 里"设计里有、没有做的"那一批（见 docs/034）：捕鱼、新作物与水田、打谷、水磨、灌渠、毡与帆布、石棉布、纺车、
+ * docs/020 里"设计里有、没有做的"那一批：捕鱼、新作物与水田、打谷、水磨、灌渠、毡与帆布、石棉布、纺车、
  * 奶制品、皮褥、冰窖、封存与煎炒、防护装备、金属犁镰。每样都取最简单而合乎正文数值的做法；正文没给的数写在 034。
  */
 @Module
@@ -389,7 +389,7 @@ public final class LifeGaps {
 
     public static final DeferredItem<Item> FELT = item("felt");
     public static final DeferredItem<Item> CANVAS = item("canvas");
-    /** 石棉：没有矿点，行商带来（标签 trtr:materials/asbestos 的替身，见 docs/034）。 */
+    /** 石棉：没有矿点，行商带来（标签 trtr:materials/asbestos 的替身）。 */
     public static final DeferredItem<Item> ASBESTOS_FIBRE = item("asbestos_fibre");
     public static final DeferredItem<Item> ASBESTOS_CLOTH = item("asbestos_cloth");
 

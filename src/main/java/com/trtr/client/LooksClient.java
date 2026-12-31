@@ -12,7 +12,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 
 /**
- * 客户端：敞口容器里的液面按方块状态的颜色类别染色（docs/033）。
+ * 客户端：敞口容器里的液面按方块状态的颜色类别染色。
  * 液面模型的 tintindex 是 0；颜色只看方块状态，不读方块实体，所以不需要另外同步。
  */
 @EventBusSubscriber(modid = TRTR.MODID, value = Dist.CLIENT)

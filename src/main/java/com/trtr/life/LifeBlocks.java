@@ -445,7 +445,7 @@ public final class LifeBlocks {
      */
     public static final class PotBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
         public static final int COOK_TICKS = 600;
-        /** 外观（docs/033）：0 空，1 清水，2 有料（在煮或煮好了）。 */
+        /** 外观：0 空，1 清水，2 有料（在煮或煮好了）。 */
         public static final IntegerProperty CONTENTS = IntegerProperty.create("contents", 0, 2);
         public static final BooleanProperty STEAMER = BooleanProperty.create("steamer");
         private static final VoxelShape SHAPE = Shapes.or(Block.box(3, 0, 3, 13, 8, 13), Block.box(4, 8, 4, 12, 11, 12));
@@ -661,7 +661,7 @@ public final class LifeBlocks {
             super.onRemove(state, level, pos, newState, moved);
         }
 
-        /** 模型不是实心立方体：不按整块给邻面压环境光暗影（docs/033，见 {@link com.trtr.block.OpenModel}）。 */
+        /** 模型不是实心立方体：不按整块给邻面压环境光暗影（见 {@link com.trtr.block.OpenModel}）。 */
         @Override
         protected float getShadeBrightness(net.minecraft.world.level.block.state.BlockState state,
                 net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {
@@ -701,7 +701,7 @@ public final class LifeBlocks {
             builder.add(com.trtr.block.Looks.FILL);
         }
 
-        /** 槽里攒了多少粪（docs/033）。量是按时间和牲畜数算出来的，所以靠随机刻隔一阵对一次，收取时再对一次。 */
+        /** 槽里攒了多少粪。量是按时间和牲畜数算出来的，所以靠随机刻隔一阵对一次，收取时再对一次。 */
         @Override
         public BlockState look(BlockState state, BlockEntity entity) {
             if (!(entity instanceof VatBlockEntity vat) || entity.getLevel() == null) {
@@ -767,7 +767,7 @@ public final class LifeBlocks {
      * 泡皮，够天数后空手取。清水池用来脱灰。方块实体：mode 液体，items[0] 泡着的皮，start 下池的时刻。
      */
     public static final class TanningPitBlock extends Block implements EntityBlock, com.trtr.block.Looks.Source {
-        /** 外观（docs/033）：池里是什么液，有没有泡着皮。 */
+        /** 外观：池里是什么液，有没有泡着皮。 */
         public enum Bath implements net.minecraft.util.StringRepresentable {
             NONE, WATER, LIME, BARK, ALUM, CHROME;
 

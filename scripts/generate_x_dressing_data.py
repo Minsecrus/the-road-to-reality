@@ -402,7 +402,7 @@ t = {
  'message.trtr.roast_heap_status': ('垛里有 %s 份木柴，还没有矿', 'The heap holds %s firewood and no ore yet'),
 }
 lang({**t, **SUBSTANCES}, keep_existing=SUBSTANCES)
-# ---- running (docs/033): the moving parts of each machine are drawn blurred while its network turns (the magnet: on).
+# ---- running: the moving parts of each machine are drawn blurred while its network turns (the magnet: on).
 from trtr_gen import running_states  # noqa: E402
 
 for name, moving in {'ball_mill': ['mech_drum_end', 'mech_cast_round'], 'edge_runner_mill': ['mech_runner_face', 'mech_dark_round'],
@@ -413,7 +413,7 @@ for name, moving in {'ball_mill': ['mech_drum_end', 'mech_cast_round'], 'edge_ru
 print('Dressing data generated.')
 
 
-# ================================================================ gaps (docs/034): waste dump, hearth roaster, balls, reagent
+# ================================================================ gaps: waste dump, hearth roaster, balls, reagent
 from trtr_gen import block_loot, pool, state_is  # noqa: E402
 
 # The waste-rock dump beside a sorting table is a layered heap like rubble (same models), counted as solid waste.

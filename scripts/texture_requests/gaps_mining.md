@@ -1,4 +1,4 @@
-# Texture requests: mining gaps (docs/034)
+# Texture requests: mining gaps
 
 Sprites referenced by the models added while closing the gaps of docs/015, 019, 022 and 018. Painted by `scripts/paint_gaps_mining_textures.py`. All 16x16, under `assets/trtr/textures/`.
 

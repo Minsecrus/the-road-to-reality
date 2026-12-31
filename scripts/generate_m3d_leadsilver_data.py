@@ -48,7 +48,7 @@ for name in ITEMS:
 # ---- block models
 def cupellation_hearth(lit, flash, cupel=True):
     """Brick furnace with a stoke arch; in the bed on top sits the cupel, and in it the lead or, at the flash, the silver.
-    cupel=False: the bed is empty (docs/033, `fitted`)."""
+    cupel=False: the bed is empty (`fitted`)."""
     name = 'cupellation_hearth'
     picture = f'{name}_top' + ('_flash' if flash else '')
     brick = masonry(f'{name}_front' + ('_lit' if lit else ''), f'{name}_side', f'{name}_top', 'fire/hot_brick' if lit else 'fire/soot_brick',
@@ -103,7 +103,7 @@ for x in (0, 14.5):  # drop handles on two sides
     pan.box(x, 3, 6, x + 1.5, 4, 10, 'trim:wrought').box(x, 4, 6, x + 1.5, 5, 7, 'trim:wrought').box(x, 4, 9, x + 1.5, 5, 10, 'trim:wrought')
 pan.write('lead_pan')
 plain_states('lead_pan', {'': 'lead_pan'})
-# What lies in the pan (docs/033): `fill` sets the height, `molten` whether it is a cold charge or bright liquid lead.
+# What lies in the pan: `fill` sets the height, `molten` whether it is a cold charge or bright liquid lead.
 # A cross of two sheets keeps inside the octagon of the wall.
 for fill, y in ((1, 2.75), (2, 4)):
     for molten, texture in ((False, 'look/lead_charge'), (True, 'lead_pan_melt')):
@@ -113,7 +113,7 @@ overlay_states('lead_pan', [({'fill': str(fill), 'molten': str(molten).lower()},
                             for fill in (1, 2) for molten in (False, True)])
 
 # A boarded frame on the ground, corner posts outside, the weathering ore heaped above the boards.
-# How much ore lies on it follows `fill` (docs/033): bare boards, a low layer, the full heap.
+# How much ore lies on it follows `fill`: bare boards, a low layer, the full heap.
 for fill in (0, 1, 2):
     bed = Model('weathering_bed_frame')
     heap = Solid(ore={'*': 'weathering_bed_heap', 'in': 'weathering_bed_heap'})
@@ -247,7 +247,7 @@ for name, values in SUBSTANCES.items():
     if 'substance.trtr.' + name not in known:
         t['substance.trtr.' + name] = values
 lang(t)
-# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+# ---- coloured by composition: one grey sprite tinted by what the stack holds, instead of one fixed picture.
 from trtr_gen import tinted_item_model  # noqa: E402
 
 for name in ['liquation_cake']:

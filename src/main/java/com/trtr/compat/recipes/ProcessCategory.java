@@ -31,7 +31,7 @@ public enum ProcessCategory {
     /** 拿着东西对着设备点一下、或在合成格里做的零活。 */
     HANDWORK("trtr:cast_iron_pot", "trtr:copper_pot", "trtr:tinned_copper_pot", "trtr:crucible_furnace", "trtr:stoneware_vat"),
     ROCK_BREAKING("trtr:rubble", "trtr:stone_hammer", "trtr:wooden_wedge", "trtr:black_powder"),
-    // —— M4（docs/034：028 写成时还没有这些设备）——
+    // —— M4（028 写成时还没有这些设备）——
     COKING("trtr:coke", "trtr:coal_heap", "trtr:beehive_oven", "trtr:byproduct_oven"),
     BLAST_FURNACE("trtr:blast_furnace_hearth", "trtr:blast_tuyere", "trtr:charging_bell"),
     STEELMAKING("trtr:puddling_furnace", "trtr:crucible_steel_furnace", "trtr:acid_converter", "trtr:basic_converter",

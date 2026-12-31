@@ -20,7 +20,7 @@ def cube(name, textures=None):
 # Ponds are brick basins: the liquor stands 3 px below the rim (the *_top textures carry both).
 BASIN = ring(0, 0, 16, 16, 0, 16, 2)
 SURFACE = cuboid([2, 0, 2], [14, 13, 14], {'up': 'top', 'down': 'bottom'})
-# How much lime, how much mud, follows `fill` (docs/033): none, some, full. The unsuffixed model is the full one.
+# How much lime, how much mud, follows `fill`: none, some, full. The unsuffixed model is the full one.
 LIME = [([8, 12, 8], [14, 14, 14]), ([10, 14, 9.5], [14, 15, 14]), ([11.5, 15, 11], [14, 15.7, 14])]  # lime tipped into a corner
 BEACH = [([2, 12, 2], [9, 14, 14]), ([9, 12, 2], [12, 13.2, 9]), ([2, 14, 2], [6, 14.8, 8])]  # a beach of settled mud
 SHOWN = {0: 0, 1: 1, 2: 3}

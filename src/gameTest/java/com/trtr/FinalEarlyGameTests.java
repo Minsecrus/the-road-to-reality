@@ -34,7 +34,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** What wears out, overflows or spoils must give back what it held (docs/034). */
+/** What wears out, overflows or spoils must give back what it held. */
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class FinalEarlyGameTests {

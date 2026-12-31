@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 
 /**
- * 只管外观的方块状态属性（docs/033）：装了多少、装的是哪一类液体、某个部件在不在。
+ * 只管外观的方块状态属性：装了多少、装的是哪一类液体、某个部件在不在。
  * 设备的真实状态仍在方块实体里；这些属性是它的一个粗略投影，让模型能画出来。
  * <p>
  * 用法：方块实现 {@link Source}，在 {@code createBlockStateDefinition} 里加属性；

@@ -109,7 +109,7 @@ t = {
  'substance.trtr.phosphorus_pentoxide': ('五氧化二磷', 'Phosphorus pentoxide'),
 }
 lang(t)
-# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+# ---- coloured by composition: one grey sprite tinted by what the stack holds, instead of one fixed picture.
 from trtr_gen import tinted_item_model  # noqa: E402
 
 for name in ['roasted_iron_ore', 'pig_iron']:

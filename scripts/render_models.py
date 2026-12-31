@@ -16,7 +16,7 @@ A module sheet shows every block in its resting state and once more for each val
 change its look (lit, running, fill, fitted ...). Sheets land in scripts/_texture_inspect/ (not committed).
 
 This replaces the five renderers the art groups wrote for themselves (render_models.py, the old
-render_models.py, render_models.py, render_models.py, render_models.py); docs/033.
+render_models.py, render_models.py, render_models.py, render_models.py).
 """
 from __future__ import annotations
 

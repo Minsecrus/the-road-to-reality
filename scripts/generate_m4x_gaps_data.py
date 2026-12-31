@@ -1,4 +1,4 @@
-"""Industry gap fillers (docs/034): conveyor belt, automation elements, settler additions.
+"""Industry gap fillers: conveyor belt, automation elements, settler additions.
 Data for blocks and items added across com.trtr.ironworks / electric / fluid / settler by the
 gaps-industry work line. Texture requests: scripts/texture_requests/gaps_industry.md.
 """
@@ -237,7 +237,7 @@ lang({
 
 # ---- texture requests
 request = Path(__file__).resolve().parent / 'texture_requests' / 'gaps_industry.md'
-lines = ['# Texture requests: industry gap fillers (docs/034)', '',
+lines = ['# Texture requests: industry gap fillers', '',
          'From `scripts/generate_m4x_gaps_data.py`, painted by `scripts/paint_second_pass_textures.py`.',
          'All 16x16 under `assets/trtr/textures/`.', '',
          '| Path | Description |', '|---|---|']

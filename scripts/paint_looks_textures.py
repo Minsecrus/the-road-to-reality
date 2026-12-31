@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paint the textures of the look states (docs/033): what a block shows of its block entity's state.
+"""Paint the textures of the look states: what a block shows of its block entity's state.
 
 Run:  python scripts/paint_looks_textures.py        (after the other paint scripts: some sheets are derived from theirs)
 Writes PNGs under src/main/resources/assets/trtr/textures/block/look/ and a labelled atlas at

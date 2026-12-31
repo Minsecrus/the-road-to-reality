@@ -30,7 +30,7 @@ import com.trtr.process.Steelmaking;
 import com.trtr.process.VanadiumRules;
 
 /**
- * M4 设备的查看器条目（docs/034：028 写成时还没有这些设备）。每台设备一条代表性条目，
+ * M4 设备的查看器条目（028 写成时还没有这些设备）。每台设备一条代表性条目，
  * 数值从各规则类的常量取；晶体、金属、酸碱都带着成分或装在罐里，看得出是什么。
  */
 public final class IndustryProcesses {

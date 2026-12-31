@@ -1,6 +1,6 @@
 """The model kit: everything the data generators use to build block models and block states.
 
-One package instead of the three (in the end four) tool sets the art groups wrote side by side (docs/033):
+One package instead of the three (in the end four) tool sets the art groups wrote side by side:
 
   states   block state files (variants, multipart, the four facings) and the turn tables: shared by all of the below
   fire     `Model` of boxes, octagonal cylinders, tubes and wheels, and `Solid`, a carved voxel block, for masonry

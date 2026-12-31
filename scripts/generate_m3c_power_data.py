@@ -21,7 +21,7 @@ def axis_states(name, models=None, item=None):
     item_from_block(name, next(iter(models.values())))
 
 
-# Machines that work in strokes have nothing to blur, so their running model (docs/033) is built, not derived: the
+# Machines that work in strokes have nothing to blur, so their running model is built, not derived: the
 # moving part at the other end of its stroke, see-through after-images (Shape.ghost) of where it has just been.
 STROKE = {(('running', False),): '', (('running', True),): '_running'}
 
@@ -640,7 +640,7 @@ t = {
  'tooltip.trtr.barrel': ('桶板加铁箍，容量 8000 mB', 'Staves and hoops; holds 8000 mB'),
 }
 lang(t)
-# ---- running (docs/033): every part of the mechanical network has a `running` state. What turns as a whole (shafts,
+# ---- running: every part of the mechanical network has a `running` state. What turns as a whole (shafts,
 # wheels, sails) is drawn blurred all over; machines blur only the sheets of their moving parts. Machines whose work
 # is a stroke rather than a turn (hammer, stamps, bellows, crank, whim) build their second model above.
 from trtr_gen import running_states  # noqa: E402

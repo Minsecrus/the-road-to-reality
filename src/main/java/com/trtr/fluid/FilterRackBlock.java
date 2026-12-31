@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 
-/** 滤布架：多一个“铺了滤布”的外观属性（docs/033）；滤布用尽或取走后架子是空的。 */
+/** 滤布架：多一个“铺了滤布”的外观属性；滤布用尽或取走后架子是空的。 */
 public class FilterRackBlock extends VesselBlock {
     public FilterRackBlock(Properties properties) {
         super(VesselKind.FILTER_RACK, properties);

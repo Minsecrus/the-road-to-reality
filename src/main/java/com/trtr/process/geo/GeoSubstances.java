@@ -44,7 +44,7 @@ public final class GeoSubstances {
             Map.entry("chromite", new Def("FeCr2O4", 2450, NA, 0x2a2a2e, 4.8)),
             Map.entry("coulsonite", new Def("FeV2O4", 2020, NA, 0x3a3230, 5.2)),
             Map.entry("wolframite", new Def("FeWO4", NA, NA, 0x3a3030, 7.4)),
-            // docs/034：后补的矿物。与别的模块同名的（冰晶石、盐类）数值相同，谁先用到谁登记。
+            // 后补的矿物。与别的模块同名的（冰晶石、盐类）数值相同，谁先用到谁登记。
             Map.entry("alunite", new Def("KAl3(SO4)2(OH)6", NA, NA, 0xe8dcd0, 2.75)),
             Map.entry("copper_selenide", new Def("Cu2Se", 1386, NA, 0x3c3a4a, 6.84)),
             Map.entry("molybdenite", new Def("MoS2", NA, NA, 0x8a94a8, 4.8)),
@@ -66,7 +66,7 @@ public final class GeoSubstances {
             Map.entry("tungsten_trioxide", new Def("WO3", 1746, NA, 0xd8d040, 7.16)),
             Map.entry("calcium_chloride", new Def("CaCl2", 1045, NA, 0xf6f6f6, 2.15)),
             Map.entry("hydrochloric_acid", new Def("HCl", 159, 188, 0xe8f0d8, NA)),
-            // 收尾轮（docs/034）：蛇纹岩的蛇纹石、氧化带的蓝铜矿
+            // 收尾轮：蛇纹岩的蛇纹石、氧化带的蓝铜矿
             Map.entry("serpentine", new Def("Mg3Si2O5(OH)4", NA, NA, 0x5e8a5a, 2.55)),
             Map.entry("azurite", new Def("Cu3(CO3)2(OH)2", NA, NA, 0x2a52be, 3.8)));
 

@@ -116,7 +116,7 @@ public class SlakingPitBlock extends Block implements EntityBlock, com.trtr.bloc
         builder.add(com.trtr.block.Looks.FILL);
     }
 
-    /** 外观（docs/033）。 */
+    /** 外观。 */
     @Override
     public net.minecraft.world.level.block.state.BlockState look(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.block.entity.BlockEntity entity) {
         if (!(entity instanceof SlakingPitBlockEntity pit)) {

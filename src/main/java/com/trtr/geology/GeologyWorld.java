@@ -174,7 +174,7 @@ public final class GeologyWorld {
     public Ores.Grade gradeAt(BlockPos pos, String block) {
         String id = block.replace("minecraft:deepslate_", "minecraft:");
         // 指定位置生成的矿床（命令、测试）先问：它和一处天然矿床重叠时，这一格的矿石是它摆下的。
-        // 不这样的话，结果取决于附近恰好有没有同种矿石的天然矿床（docs/033 里偶发失败的那个测试）。
+        // 不这样的话，结果取决于附近恰好有没有同种矿石的天然矿床。
         List<DepositInstance> near = field.intersecting(pos.getX(), pos.getZ(), pos.getX(), pos.getZ());
         for (boolean forced : new boolean[] {true, false}) {
             for (DepositInstance deposit : near) {

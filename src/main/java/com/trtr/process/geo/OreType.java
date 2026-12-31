@@ -45,7 +45,7 @@ public enum OreType {
     BAUXITE("trtr:bauxite", false, ore("gibbsite", 12), minor("hematite", 2), minor("kaolinite", 1), gangue("silica", 2)),
     PHOSPHORITE("trtr:phosphorite", false, ore("tricalcium_phosphate", 5), gangue("calcium_carbonate", 5), gangue("silica", 4)),
     GRAPHITE("trtr:graphite_ore", false, ore("graphite", 12), gangue("silica", 10)),
-    // —— docs/015 化工矿物表里后补的几种（docs/034）——
+    // —— docs/015 化工矿物表里后补的几种——
     /** 硝土：溶洞地面、干旱区崖壁下的天然硝，量少；主要是硝酸钙，带一点现成的硝石。 */
     NITRE_EARTH("trtr:nitre_earth", false, ore("calcium_nitrate", 2), minor("potassium_nitrate", 0.5), gangue("silica", 12)),
     /** 明矾石：火山岩蚀变带；焙烧后水浸出明矾。 */

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paint the textures of what docs/034 added to the early modules (scripts/texture_requests/gaps_early.md, and the
+"""Paint the textures of later additions to the early modules (scripts/texture_requests/gaps_early.md, and the
 docs/020 gaps at the end of each table of life.md).
 
 Run:  python scripts/paint_gaps_early_textures.py        (before paint_looks_textures.py)

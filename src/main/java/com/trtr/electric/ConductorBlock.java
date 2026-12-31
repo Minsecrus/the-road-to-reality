@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 导线、母线：每一面一个布尔属性，只朝真正连着的邻居（{@link ElectricNetwork#links} 认的那些）伸出一段（docs/033）。
+ * 导线、母线：每一面一个布尔属性，只朝真正连着的邻居（{@link ElectricNetwork#links} 认的那些）伸出一段。
  * 只管外观：电网怎么连仍由方块实体决定。FACING 保留给旧存档，不再影响模型。
  */
 public class ConductorBlock extends ElectricBlock implements Reconnecting {

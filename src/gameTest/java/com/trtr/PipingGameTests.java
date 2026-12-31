@@ -40,7 +40,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * 管道化的整厂测试（docs/030「流体管道接入设备」）：每座厂在测试世界里用方块搭出来，原料只经管道、泵和漏斗进厂，
+ * 管道化的整厂测试：每座厂在测试世界里用方块搭出来，原料只经管道、泵和漏斗进厂，
  * 连续跑几分钟的游戏时间（直接调各设备的 stepSecond，漏斗每秒走 20 刻），断言持续出产并按元素核对物料守恒。
  * 散到露天的气体由 {@link Atmosphere#registerOpenAirListener} 记下来，算进守恒里。
  */

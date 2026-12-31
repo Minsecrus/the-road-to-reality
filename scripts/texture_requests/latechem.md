@@ -1,4 +1,4 @@
-# Texture requests: late chemistry (docs/034)
+# Texture requests: late chemistry
 
 From `scripts/generate_m4e_latechem_data.py`. Painted by `scripts/paint_second_pass_textures.py`. All 16x16.
 

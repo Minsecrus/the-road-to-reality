@@ -15,7 +15,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * 进度树全覆盖（docs/022 五、docs/030 接线）：生成脚本写下的每个节点，要么判据是原版触发器（背包里有某物、
+ * 进度树全覆盖（docs/022 五）：生成脚本写下的每个节点，要么判据是原版触发器（背包里有某物、
  * 对方块用物品，达成由原版结算），要么是 trtr:milestone 且它的 id 出现在主代码里（设备或背包扫描调用
  * {@code Milestones.award}），要么在 {@code ProgressLinks.UNREACHABLE} 里挂了名。页根节点由
  * {@code Milestones.onEarned} 点亮，不单独数。单元测试的类路径上没有 Minecraft，所以 UNREACHABLE

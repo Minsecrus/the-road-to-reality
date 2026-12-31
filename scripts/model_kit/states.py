@@ -35,7 +35,7 @@ def texture_key(path):
 
 @contextmanager
 def ghosting(model, faint=False):
-    """What the running look of a machine that works in strokes is made of (docs/033): everything built inside the
+    """What the running look of a machine that works in strokes is made of: everything built inside the
     `with` is a see-through after-image, block/look/ghost/<sheet> (faint: block/look/trace/<sheet>, further back in time),
     kept apart from the solid elements because it needs the translucent render layer."""
     kept = model.elements, model.textures, model.ghost_sheet

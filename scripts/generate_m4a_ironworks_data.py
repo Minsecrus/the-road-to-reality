@@ -68,7 +68,7 @@ BLOCKS = {
 
 ironworks_models.build()
 
-# ---- looks (docs/033): parts laid over the models above by extra block-state properties.
+# ---- looks: parts laid over the models above by extra block-state properties.
 from model_kit.fire import Model  # noqa: E402
 from trtr_gen import overlay_states, surface_model  # noqa: E402
 

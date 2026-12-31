@@ -140,7 +140,7 @@ public final class GeologyModule {
             return hardness == null ? OptionalDouble.empty() : OptionalDouble.of(hardness);
         });
         Compositions.registerDefault(GeologyModule::defaultComposition);
-        // 后补矿物的冶炼与化工路线（docs/034）：窑里焙烧、容器里水浸与酸分解、坩埚里炭还原出镍
+        // 后补矿物的冶炼与化工路线：窑里焙烧、容器里水浸与酸分解、坩埚里炭还原出镍
         com.trtr.process.KilnRules.registerReaction(com.trtr.process.geo.GeoReactions.ALUNITE_ROASTING);
         com.trtr.process.KilnRules.registerReaction(com.trtr.process.geo.GeoReactions.GARNIERITE_ROASTING);
         com.trtr.process.KilnRules.registerReaction(com.trtr.process.geo.GeoReactions.PENTLANDITE_ROASTING);

@@ -63,7 +63,7 @@ public class VesselBlock extends Block implements EntityBlock, com.trtr.block.Lo
         builder.add(com.trtr.block.Looks.FILL, com.trtr.block.Looks.LIQUID);
     }
 
-    /** 外观（docs/033）：液位三档、液体的颜色类别；空的时候颜色类别归回清水，免得留下看不出差别的状态。 */
+    /** 外观：液位三档、液体的颜色类别；空的时候颜色类别归回清水，免得留下看不出差别的状态。 */
     @Override
     public BlockState look(BlockState state, BlockEntity entity) {
         if (!(entity instanceof VesselBlockEntity vessel)) {
@@ -221,7 +221,7 @@ public class VesselBlock extends Block implements EntityBlock, com.trtr.block.Lo
         return super.getCloneItemStack(level, pos, state);
     }
 
-    /** 模型不是实心立方体：不按整块给邻面压环境光暗影（docs/033，见 {@link com.trtr.block.OpenModel}）。 */
+    /** 模型不是实心立方体：不按整块给邻面压环境光暗影（见 {@link com.trtr.block.OpenModel}）。 */
     @Override
     protected float getShadeBrightness(net.minecraft.world.level.block.state.BlockState state,
             net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {

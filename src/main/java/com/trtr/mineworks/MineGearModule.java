@@ -35,7 +35,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * 井巷的后期装备（docs/019 一、二、四里 M3c～M4 的部分，docs/034）：变暗的火把、电石灯、压缩空气与风钻、
+ * 井巷的后期装备（docs/019 一、二、四里 M3c～M4 的部分）：变暗的火把、电石灯、压缩空气与风钻、
  * 螺旋泵与活塞泵组、斜井绞车、钻探与"不下井的采矿"（岩盐溶采、弗拉施法）。
  * 数值在 process.MineWater、process.RockDamage；马拉矿车在 {@link MineGearEvents}。
  */

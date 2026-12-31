@@ -15,7 +15,7 @@ ROCKS = {  # id: (zh, en, tool)
     'slate': ('板岩', 'Slate', 'pickaxe'), 'schist': ('片岩', 'Schist', 'pickaxe'),
     'marble': ('大理岩', 'Marble', 'pickaxe'), 'quartzite': ('石英岩', 'Quartzite', 'pickaxe'),
     'laterite': ('红土', 'Laterite', 'shovel'), 'kaolin': ('高岭土', 'Kaolin', 'shovel'),
-    # final round (docs/034): the host of chromite and placer platinum, and of the asbestos veins
+    # final round: the host of chromite and placer platinum, and of the asbestos veins
     'serpentinite': ('蛇纹岩', 'Serpentinite', 'pickaxe'),
 }
 # Rock types of the lithology model -> block (vanilla blocks are reused; limestone belongs to the lime module).
@@ -40,7 +40,7 @@ PLAIN_ORES = {
     'sulfur_ore': ('自然硫', 'Native Sulfur'), 'fluorite_ore': ('萤石', 'Fluorite Ore'), 'barite_ore': ('重晶石', 'Barite Ore'),
     'sylvite_ore': ('钾盐', 'Sylvite'), 'bauxite': ('铝土矿', 'Bauxite'), 'phosphorite': ('磷块岩', 'Phosphorite'),
     'graphite_ore': ('石墨矿', 'Graphite Ore'),
-    # docs/034: the chemical minerals of docs/015 that had no block yet
+    # the chemical minerals of docs/015 that had no block yet
     'nitre_earth': ('硝土', 'Nitre Earth'), 'alunite_ore': ('明矾石', 'Alunite'), 'cryolite_ore': ('冰晶石', 'Cryolite'),
     'scheelite_ore': ('白钨矿', 'Scheelite Ore'), 'molybdenite_ore': ('辉钼矿', 'Molybdenite Ore'), 'garnierite_ore': ('硅镁镍矿', 'Garnierite Ore'),
     'pentlandite_ore': ('镍黄铁矿', 'Pentlandite Ore'), 'natron_crust': ('天然碱结壳', 'Natron Crust'),
@@ -116,7 +116,7 @@ write('assets/trtr/models/block/diatomite.json', {'parent': 'minecraft:block/cub
 write('assets/trtr/blockstates/diatomite.json', {'variants': {'': {'model': 'trtr:block/diatomite'}}})
 block_item_model('diatomite')
 drops_self('diatomite')
-# Asbestos veins (final round, docs/034): serpentinite cut by silky pale green fibre veins; drops the fibre itself.
+# Asbestos veins (final round): serpentinite cut by silky pale green fibre veins; drops the fibre itself.
 write('assets/trtr/models/block/asbestos_vein.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'trtr:block/asbestos_vein'}})
 write('assets/trtr/blockstates/asbestos_vein.json', {'variants': {'': {'model': 'trtr:block/asbestos_vein'}}})
 block_item_model('asbestos_vein')
@@ -382,7 +382,7 @@ DEPOSITS = {
         'shape': {'type': 'lens', 'radius': [3, 5], 'thickness': [4, 6]}, 'bodies': {'count': [2, 4], 'spread': 14},
         'top': [6, 40], 'zones': [zone('pod', 0, None, ore('chromite_ore'))],
         'placer': {'mineral': 'chromite', 'range': 150}},
-    # -- docs/034: the rest of the chemical-minerals table
+    # -- the rest of the chemical-minerals table
     'nitre_cave_earth': {  # cave floors in limestone country: small patches, a few blocks each
         'frequency': 0.6, 'host': ['limestone', 'dolomite'],
         'shape': {'type': 'lens', 'radius': [2, 4], 'thickness': [1, 2]}, 'bodies': {'count': [2, 4], 'spread': 10},
@@ -446,7 +446,7 @@ DEPOSITS = {
         'bodies': {'count': [2, 3], 'spread': 6}, 'top': [0, 10],
         'zones': [zone('vein', 0, None, ore('cinnabar_ore'))],
         'placer': {'mineral': 'cinnabar', 'range': 120}},
-    # final round (docs/034): chrysotile asbestos in serpentinite, a stockwork of thin veins near the surface
+    # final round: chrysotile asbestos in serpentinite, a stockwork of thin veins near the surface
     'serpentinite_asbestos': {
         'frequency': 0.6, 'host': ['serpentinite'],
         'shape': {'type': 'lens', 'radius': [6, 10], 'thickness': [4, 7]}, 'top': [1, 10], 'fill': 0.45,

@@ -181,7 +181,7 @@ public enum ProductForm {
         return blend(STEEL, toward, Math.min(0.8, most / 15));
     }
 
-    /** 铂网、触媒：活性 1 是铂的亮白，中毒到 0 变成灰褐（docs/033）。 */
+    /** 铂网、触媒：活性 1 是铂的亮白，中毒到 0 变成灰褐。 */
     public static int tintOfCatalyst(double activity) {
         return blend(POISONED, FRESH_PLATINUM, Math.max(0, Math.min(1, activity)));
     }

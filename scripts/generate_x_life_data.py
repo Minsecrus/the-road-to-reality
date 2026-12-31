@@ -91,7 +91,7 @@ ITEMS = {
     'plant_oil': ('植物油', 'Plant Oil', 'A small clay cup of golden-yellow oil.'),
     'raw_oil_lamp': ('油灯坯', 'Unfired Oil Lamp', 'A shallow clay saucer with a pinched spout, damp grey-brown.'),
 }
-# ---- docs/020 gaps (com.trtr.life.LifeGaps; docs/034)
+# ---- docs/020 gaps (com.trtr.life.LifeGaps)
 ITEMS.update({
     'rice': ('稻谷', 'Rice', 'A small heap of pale golden unhusked rice grains.'),
     'cotton_seeds': ('棉籽', 'Cotton Seeds', 'A few dark seeds with wisps of white lint clinging to them.'),
@@ -295,7 +295,7 @@ variants('brick_oven', {f'facing={facing},loaves={load},lit={str(lit).lower()},b
                         for facing, turn in FACING_FLAT.items() for load in range(9) for lit in (False, True) for baked in (False, True)})
 
 # manure trough, tanning vat
-# The trough shows how much has gathered (docs/033, `fill`): bare boards, a layer, a heap.
+# The trough shows how much has gathered (`fill`): bare boards, a layer, a heap.
 PEN = [*ring(1, 1, 15, 15, 0, 6, 1, inner='side', top='side', bottom='side'),
        *[cuboid([x, 0, z], [x + 2, 7, z + 2], 'side') for x in (0, 14) for z in (0, 14)]]
 PEN_FILL = {0: [cuboid([2, 0, 2], [14, 1, 14], {'up': 'side', 'down': 'side'})],
@@ -366,7 +366,7 @@ for name in ['quern', 'bark_box', 'wicker_basket', 'clay_pot', 'tanning_pit', 't
     one_state(name)
 variants('manure_pen', {'fill=0': ('manure_pen_0', {}), 'fill=1': ('manure_pen_1', {}), 'fill=2': ('manure_pen', {})})
 
-# What the pot and the pit hold (docs/033). The pit's liquor is tinted by the block colour handler from `liquor`.
+# What the pot and the pit hold. The pit's liquor is tinted by the block colour handler from `liquor`.
 surface_model('clay_pot_water', [5, 10.2, 5], [11, 10.2, 11], 'look/water')
 surface_model('clay_pot_food', [5, 10.5, 5], [11, 10.5, 11], 'look/stew')
 block_model('clay_pot_steamer', [*round_ring(4, 12, 11, 15, 1, 2, bottom='side'), cuboid([5, 14, 5], [11, 14.5, 11], {'up': 'lid', 'down': 'lid'})],
@@ -825,7 +825,7 @@ t.update({
     'message.trtr.pen_nothing_yet': ('还没攒下粪肥', 'No manure has built up yet'),
     'message.trtr.pit_needs_bark': ('一池树皮液要 %s 块树皮', 'A bath of bark liquor takes %s pieces of bark'),
     'message.trtr.pit_needs_salt': ('明矾要配盐：另一只手拿盐', 'Alum needs salt: hold salt in the other hand'),
-    # The tanning pit's own keys: `message.trtr.pit_water` belongs to the lime module's slaking pit (docs/033).
+    # The tanning pit's own keys: `message.trtr.pit_water` belongs to the lime module's slaking pit.
     'message.trtr.tanning_pit_none': ('空池。先灌水', 'Empty. Fill it with water first'),
     'message.trtr.tanning_pit_water': ('清水。可脱灰；加石灰、树皮、明矾或铬盐配成鞣液',
                                'Clean water. Delimes hides; add lime, bark, alum or chrome salt to make a liquor'),
@@ -953,7 +953,7 @@ assert set(GAP_TOOLTIPS) == {
     'keep GAP_TOOLTIPS in step with com.trtr.life.LifeGaps.DESCRIBED'
 for name, values in TOOLTIPS.items():
     t['tooltip.trtr.' + name] = values
-# ---- docs/020 final round (com.trtr.life.LifeFinal; docs/034 "仍然没做"). Textures: texture_requests/final_early.md.
+# ---- docs/020 final round (com.trtr.life.LifeFinal). Textures: texture_requests/final_early.md.
 FINAL_ITEMS = {
     'bone_awl': ('骨锥', 'Bone Awl', 'A tapering splinter of ivory bone with a sharp point and a knuckle end, drawn diagonally.'),
     'bone_shovel': ('骨铲', 'Bone Shovel', 'A flat shoulder-blade bone lashed with cord to a short wooden handle, drawn diagonally.'),

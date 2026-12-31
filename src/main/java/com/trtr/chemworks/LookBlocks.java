@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** 本模块里多带一个外观属性的方块（docs/033）：硝田堆了多少、转化器里有没有触媒。 */
+/** 本模块里多带一个外观属性的方块：硝田堆了多少、转化器里有没有触媒。 */
 public final class LookBlocks {
     /** 硝田：0 空，1 在装料，2 料齐了在沤（或已经熟了）。 */
     public static final class NitreBed extends DeviceBlock implements Looks.Source {

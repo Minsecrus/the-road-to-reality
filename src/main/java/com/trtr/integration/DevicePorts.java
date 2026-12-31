@@ -10,7 +10,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 
 /**
- * 管道化（docs/030「流体管道接入设备」）里与漏斗有关的一半：给各模块实现了 {@link ItemPort.Device} 的设备登记物品口，
+ * 管道化里与漏斗有关的一半：给各模块实现了 {@link ItemPort.Device} 的设备登记物品口，
  * 漏斗就能往里添固体料、从下面接走固体成品。液体和气体的口不在这里——它们是方块实体自己实现的
  * {@code fluid.LiquidPort} 与 {@code fluid.GasReceiver}。
  */

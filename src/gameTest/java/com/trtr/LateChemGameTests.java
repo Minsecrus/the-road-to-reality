@@ -120,7 +120,7 @@ public class LateChemGameTests {
         return player.getItemInHand(InteractionHand.MAIN_HAND);
     }
 
-    /** 满满一桶浆液倒进同样大的空滤布架：倒得干干净净，桶是空桶，下一次右键是舀（docs/030 的 0.01 mB 残液）。 */
+    /** 满满一桶浆液倒进同样大的空滤布架：倒得干干净净，桶是空桶，下一次右键是舀。 */
     @GameTest(template = "empty")
     public static void aPouredOutBucketIsEmpty(GameTestHelper helper) {
         FakePlayer player = player(helper);
@@ -154,7 +154,7 @@ public class LateChemGameTests {
     }
 
     /**
-     * 铜矿里的贵金属痕量一路跟到阳极泥（docs/030「铂的来源」）：地质掉的黄铜矿块和原版粗铜，敲碎、淘洗、入窑焙烧、
+     * 铜矿里的贵金属痕量一路跟到阳极泥：地质掉的黄铜矿块和原版粗铜，敲碎、淘洗、入窑焙烧、
      * 坩埚熔炼吹净、浇锭、挂进精炼槽，阳极泥进电阻炉，得到一粒铂。每一步用上一步真正给出的物品。
      */
     @GameTest(template = "empty")

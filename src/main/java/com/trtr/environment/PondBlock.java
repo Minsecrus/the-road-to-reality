@@ -136,7 +136,7 @@ public class PondBlock extends Block implements EntityBlock, com.trtr.block.Look
         builder.add(com.trtr.block.Looks.FILL);
     }
 
-    /** 外观（docs/033）。 */
+    /** 外观。 */
     @Override
     public net.minecraft.world.level.block.state.BlockState look(net.minecraft.world.level.block.state.BlockState state, net.minecraft.world.level.block.entity.BlockEntity entity) {
         if (!(entity instanceof PondBlockEntity pond)) {

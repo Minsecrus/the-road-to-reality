@@ -154,7 +154,7 @@ for name in FURNACES:
     block_item_model(name)
 
 # An open pit: a brick rim round a hole, lime at the bottom.
-# The pit shows what is in it (docs/033, `fill`): bare limed brick, lime at the bottom, lime nearly to the rim.
+# The pit shows what is in it (`fill`): bare limed brick, lime at the bottom, lime nearly to the rim.
 for fill, (depth, floor) in {0: (5, 'dry'), 1: (5, 'lime'), 2: (2, 'lime')}.items():
     pit = Solid(wall={'u': 'slaking_pit_top', 'd': 'slaking_pit_bottom', '*': 'slaking_pit_side', 'in': 'slaking_pit_side'},
                 limed={'u': 'slaking_pit_top', 'd': 'slaking_pit_bottom', '*': 'slaking_pit_side', 'in': 'fire/limed_brick'},
@@ -345,7 +345,7 @@ t = {
  'substance.trtr.manganic_oxide': ('三氧化二锰', 'Manganic oxide'),
  'substance.trtr.manganous_oxide': ('氧化亚锰', 'Manganous oxide'),
 }
-# ---- magnesia brick (com.trtr.lime.Magnesia; docs/034 final round): bittern + slaked lime -> Mg(OH)2 -> magnesia -> brick.
+# ---- magnesia brick (com.trtr.lime.Magnesia): bittern + slaked lime -> Mg(OH)2 -> magnesia -> brick.
 for name in ['magnesium_hydroxide', 'magnesia', 'raw_magnesia_brick', 'magnesia_brick']:
     item_model(name)
 write('assets/trtr/models/block/magnesia_bricks.json', {'parent': 'minecraft:block/cube_all', 'textures': {'all': 'trtr:block/magnesia_bricks'}})
@@ -372,7 +372,7 @@ lang({
     'tooltip.trtr.magnesia_bricks': ('2100 K 的碱性炉衬，和白云石砖同级；怕酸性渣', 'A basic lining good to 2100 K, like dolomite brick; acid slag eats it'),
 })
 lang(t)
-# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+# ---- coloured by composition: one grey sprite tinted by what the stack holds, instead of one fixed picture.
 from trtr_gen import tinted_item_model  # noqa: E402
 
 for name in ['glass_batch']:

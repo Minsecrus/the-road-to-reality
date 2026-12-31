@@ -15,7 +15,7 @@ import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
 /**
- * 铁条修成铁锭（docs/030）：一根铁条 10 mol 铁，修成一块铁锭；几根叠成的坯料出几块。
+ * 铁条修成铁锭：一根铁条 10 mol 铁，修成一块铁锭；几根叠成的坯料出几块。
  * 铁锭带着铁条的成分（碳、磷、硫、夹渣原样），所以铁锭进任何按成分收料的设备都和那根铁条一样，
  * 修一刀洗不掉磷和渣。
  */

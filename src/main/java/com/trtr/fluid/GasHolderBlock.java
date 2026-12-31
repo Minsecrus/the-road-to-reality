@@ -27,7 +27,7 @@ public class GasHolderBlock extends Block implements EntityBlock, com.trtr.block
         builder.add(com.trtr.block.Looks.FILL);
     }
 
-    /** 钟罩的高度：空、半、满（docs/033）。 */
+    /** 钟罩的高度：空、半、满。 */
     @Override
     public BlockState look(BlockState state, BlockEntity entity) {
         return entity instanceof GasHolderBlockEntity holder ? state.setValue(com.trtr.block.Looks.FILL,
@@ -54,7 +54,7 @@ public class GasHolderBlock extends Block implements EntityBlock, com.trtr.block
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    /** 模型不是实心立方体：不按整块给邻面压环境光暗影（docs/033，见 {@link com.trtr.block.OpenModel}）。 */
+    /** 模型不是实心立方体：不按整块给邻面压环境光暗影（见 {@link com.trtr.block.OpenModel}）。 */
     @Override
     protected float getShadeBrightness(net.minecraft.world.level.block.state.BlockState state,
             net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos) {

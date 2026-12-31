@@ -493,7 +493,7 @@ lang(T)
 print(f'Knowledge data generated: {ADVANCEMENTS} advancements.')
 
 
-# ================================================================ gaps (docs/034): recipes of the remaining instruments,
+# ================================================================ gaps: recipes of the remaining instruments,
 # blue glass, barometer, instrument quality, action-bar warnings, floating status over a furnace core
 shapeless('touchstone', ['minecraft:flint', 'minecraft:flint', 'squared_stone'])
 shapeless('litmus_paper', ['minecraft:paper', 'minecraft:glow_lichen'], count=4)
@@ -541,7 +541,7 @@ write('assets/trtr/font/chem.json', {'providers': [
 print('Knowledge gaps generated.')
 
 
-# ================================================================ final round (docs/034): burette, spectroscope, microscope,
+# ================================================================ final round: burette, spectroscope, microscope,
 # itemised assays (knowledge.LabReadings). Assembled like the other instruments (InstrumentRecipe).
 for name in ['burette', 'spectroscope', 'microscope']:
     item_model(name)

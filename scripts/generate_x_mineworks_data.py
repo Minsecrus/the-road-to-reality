@@ -347,13 +347,13 @@ lang({
     'tooltip.trtr.waste_rock': ('回填采空区：撑住顶板，也不再渗水', 'Backfill: holds the roof and stops the seepage'),
 })
 
-# ---- running (docs/033): the fan's blades blur while its shaft turns.
+# ---- running: the fan's blades blur while its shaft turns.
 from trtr_gen import running_states  # noqa: E402
 
 running_states('mine_fan', ['mech_fan_blade', 'mech_oak_round'])
 
 
-# ================================================================ later gear (docs/034): compressed air, pumps, wells
+# ================================================================ later gear: compressed air, pumps, wells
 def _opt(*names):
     return [{'id': name if ':' in name else f'trtr:{name}', 'required': False} for name in names]
 

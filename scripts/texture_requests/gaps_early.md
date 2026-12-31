@@ -1,4 +1,4 @@
-# Texture requests: gaps of the early modules (docs/034)
+# Texture requests: gaps of the early modules
 
 Textures referenced by the models added while closing the gaps of docs/012, 013, 017 and 020. Painted by
 `scripts/paint_gaps_early_textures.py`. 16x16.

@@ -361,7 +361,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         showParts();
     }
 
-    /** 风口、出铁口、出渣口跟着炉缸亮灭（docs/033）；只在变化时写，只通知客户端。料钟的火另由煤气去向决定。 */
+    /** 风口、出铁口、出渣口跟着炉缸亮灭；只在变化时写，只通知客户端。料钟的火另由煤气去向决定。 */
     private void showParts() {
         if (level == null || level.isClientSide()) {
             return;

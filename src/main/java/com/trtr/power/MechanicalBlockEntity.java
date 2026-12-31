@@ -86,7 +86,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         }
     }
 
-    /** 外观上算不算在转（docs/033 的 running 属性）：默认网络转着就算。 */
+    /** 外观上算不算在转：默认网络转着就算。 */
     protected boolean showsRunning(double ratio) {
         return ratio > 0;
     }

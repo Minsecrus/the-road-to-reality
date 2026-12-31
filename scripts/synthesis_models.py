@@ -144,7 +144,7 @@ def vessels():
     m.bar((14, 9, 7), (16, 11, 9), 'copper')  # feed water
     outlet(m, 2)
     m.write()
-    # The catalyst seen through the sight port (docs/033, `fitted`): laid over the port, behind its glass.
+    # The catalyst seen through the sight port (`fitted`): laid over the port, behind its glass.
     m = Model('shift_converter_catalyst', base='shift_converter', particle='side')
     m.box((6, 9, 15.02), (10, 12, 15.03), ('look/catalyst', (0, 0, 4, 3)), only='s')
     m.write()

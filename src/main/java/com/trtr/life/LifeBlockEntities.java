@@ -99,7 +99,7 @@ public final class LifeBlockEntities {
         public int c() { return c; }
         public String mode() { return mode; }
 
-        /** 状态变了就把外观属性对上（docs/033）；只在档位变化时写方块。 */
+        /** 状态变了就把外观属性对上；只在档位变化时写方块。 */
         @Override
         public void setChanged() {
             super.setChanged();

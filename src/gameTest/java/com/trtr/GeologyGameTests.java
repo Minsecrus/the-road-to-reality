@@ -487,7 +487,7 @@ public class GeologyGameTests {
     }
 
     /**
-     * docs/033：copperVeinGeneratesZoned… 偶发失败的原因——测试落在一处天然铜矿床里时，原版铜矿石的品位被天然矿床抢先定了。
+     * copperVeinGeneratesZoned… 偶发失败的原因——测试落在一处天然铜矿床里时，原版铜矿石的品位被天然矿床抢先定了。
      * 这里专找这样的地方：在一处天然矿床的矿体里再放一处指定矿床，品位必须听指定的那处。
      */
     @GameTest(template = "empty")

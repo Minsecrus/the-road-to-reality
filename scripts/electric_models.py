@@ -26,7 +26,7 @@ def switchgear():
         bar.box(a, b, {'*': 'insulator', 'u': 'insulator_top', 'd': 'insulator_top'})
     bar.write()
 
-    # In the world both are put together from a core and one arm per connected side (docs/033): a wire reaches only
+    # In the world both are put together from a core and one arm per connected side: a wire reaches only
     # for what it is linked to. The whole models above stay as the item models.
     core = Model('overhead_wire_core', base='overhead_wire', particle='insulator')
     core.box((7, 7, 7), (9, 9, 9), 'strand', tint=0)

@@ -187,7 +187,7 @@ public final class ScriptApi {
 
     // ---- (d) 硬度
 
-    /** 岩石硬度（docs/003 的莫氏式标尺）。 */
+    /** 岩石硬度。 */
     public void rockHardness(String block, double hardness) {
         Predicate<BlockState> matches = blockMatcher(block);
         RockHardness.registerRock(state -> matches.test(state) ? OptionalDouble.of(hardness) : OptionalDouble.empty());
@@ -205,7 +205,7 @@ public final class ScriptApi {
         RockHardness.registerSpeedFactor(stack -> matches.test(stack) ? factor : 1.0);
     }
 
-    // ---- (e2) 后来的登记器（docs/034：KubeJS 绑定补缺）
+    // ---- (e2) 后来的登记器（KubeJS 绑定补缺）
 
     /** 把反应追加进容器的默认水溶液反应表（docs/027 FluidReactions.append）。 */
     public void addToAqueous(com.trtr.chem.Reaction reaction) {

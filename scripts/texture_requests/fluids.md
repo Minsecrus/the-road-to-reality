@@ -12,5 +12,5 @@ valves, pump, gas holder and sensors have several textures or packed regions eac
 | `assets/trtr/textures/item/form/<form>.png` | item `crystals` (salt, potash, saltpetre, filter cake, flue dust: one item, composition varies) | Grey shapes picked and tinted by composition; see electric.md. |
 | `assets/trtr/textures/item/unfired_glazed_jar.png` | item `unfired_glazed_jar` | The `raw_jar` shape dusted with a grey ash slurry. |
 
-Liquid surfaces share one grey sheet, `trtr:block/look/liquid`, tinted by the class of the liquid (docs/033); it is painted by
+Liquid surfaces share one grey sheet, `trtr:block/look/liquid`, tinted by the class of the liquid; it is painted by
 `scripts/paint_looks_textures.py`.

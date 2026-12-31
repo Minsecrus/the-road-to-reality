@@ -27,7 +27,7 @@ for key, zh, en in [
     ('handwork', '零活：蘸锡、熬酱、漂白', 'Handwork: Tinning, Preserving, Bleaching'),
     ('rock_breaking', '破岩', 'Rock Breaking'),
     ('reaction', '反应', 'Reactions'),
-    # M4 (docs/034)
+    # M4
     ('coking', '炼焦', 'Coking'),
     ('blast_furnace', '鼓风炉', 'Blast Furnace'),
     ('steelmaking', '炼钢', 'Steelmaking'),
@@ -212,7 +212,7 @@ COND = {
     'reaction_any_temperature': ('任何温度都发生', 'Proceeds at any temperature'),
     'reaction_catalyst': ('催化剂：%s', 'Catalyst: %s'),
     'reaction_site': ('发生地：%s', 'Where: %s'),
-    # M4 (docs/034): one line per device
+    # M4: one line per device
     'coking_covered': ('点着后上面和四周盖严，没盖严就烧光', 'Light it, then cover top and sides; uncovered it burns away'),
     'coking_byproducts': ('每块煤另出煤气 %s mol、焦油 %s mB、氨 %s mol（要挨着冷凝器）',
                           'Each coal also gives %s mol gas, %s mB tar and %s mol ammonia (set a condenser beside it)'),

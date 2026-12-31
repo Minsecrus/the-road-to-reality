@@ -3,7 +3,7 @@ package com.trtr.block;
 import net.minecraft.world.level.block.Block;
 
 /**
- * 模型没有把立方体铺满的方块的环境光遮蔽（docs/033 缺陷）。
+ * 模型没有把立方体铺满的方块的环境光遮蔽。
  * 原版按“碰撞箱是不是整块”决定方块对邻面环境光的贡献：碰撞箱是整块、模型却是罐、架、机器的方块，
  * 会在周围的地面和墙上压出一圈整块方块才有的暗影。这类方块在自己的 {@code getShadeBrightness} 里返回 {@link #SHADE}。
  * 哪些方块属于这一类由客户端自检（docs/032，open_model_lit_as_full_cube）查出来。

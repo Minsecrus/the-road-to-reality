@@ -163,7 +163,7 @@ public final class LimeModule {
             TRTRItems.ITEMS.registerItem("raw_lime_mortar", properties -> new MortarItem(properties, false, true));
     /** 碱灰：烧盐角草得的灰，三份淋洗出一份纯碱（天然碱的早期来源）。 */
     public static final DeferredItem<Item> BARILLA = item("barilla");
-    /** 硼砂：行商带来的（没有矿点，见 docs/034）。 */
+    /** 硼砂：行商带来的（没有矿点）。 */
     public static final DeferredItem<Item> BORAX = item("borax");
     /** 玻璃匠的肥皂：拣净的软锰矿，一份 0.5 mol MnO2。 */
     public static final DeferredItem<Item> GLASSMAKERS_SOAP = item("glassmakers_soap");

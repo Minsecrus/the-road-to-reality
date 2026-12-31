@@ -12,7 +12,7 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.neoforged.neoforge.network.registration.NetworkRegistry;
 
 /**
- * 测试用的模拟玩家（docs/030 验证缺口：装着 Jade 跑时，原版 makeMockServerPlayerInLevel 的连接没有协商过
+ * 测试用的模拟玩家（装着 Jade 跑时，原版 makeMockServerPlayerInLevel 的连接没有协商过
  * 任何自定义通道，Jade 在登录事件里发 jade:server_ping_v1 就抛"Payload ... may not be sent"）。
  * 这里在放进玩家列表之前用 NeoForge 的 {@link NetworkRegistry#configureMockConnection} 把连接配置成
  * "两端完全兼容"：登录事件里发什么包都收得下。

@@ -37,7 +37,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 
 /**
- * docs/020 收尾轮（docs/034 "仍然没做"里的石器时代各项）：骨锥、骨铲、树皮绳、石矛远距、挖根茎、陶罐火种罐、合股成缆、
+ * docs/020 收尾轮：骨锥、骨铲、树皮绳、石矛远距、挖根茎、陶罐火种罐、合股成缆、
  * 堆肥、木屐；树皮盒只装干货在 {@link LifeBlockEntities.StorageBlockEntity}。正文没给的数写在 034。
  */
 @Module

@@ -54,7 +54,7 @@ public class DeviceBlock extends Block implements EntityBlock {
         looks(builder);
     }
 
-    /** 子类在这里加只管外观的属性（docs/033）。 */
+    /** 子类在这里加只管外观的属性。 */
     protected void looks(StateDefinition.Builder<Block, BlockState> builder) {
     }
 

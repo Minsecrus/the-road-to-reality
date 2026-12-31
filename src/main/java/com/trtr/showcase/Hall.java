@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
-/** The halls of the exhibition street, in progression order (docs/011). One slot of the street each. */
+/** The halls of the exhibition street, in progression order. One slot of the street each. */
 public enum Hall {
     STONE, FIRE("core"), BRONZE("bronze"), ROCKBREAK("rockbreak"), LIME("lime"), FORGE("forge"), BLOOMERY("bloomery"),
     LEADSILVER("leadsilver"), POWER("power"), DRESSING("dressing"), MINEWORKS("mineworks", "haulage", "ropeway"), FLUID("fluid"), LIFE("life"),

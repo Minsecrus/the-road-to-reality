@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** 本模块里多带一个外观属性的方块（docs/033）：锅炉的水位、砂床上的模子、焦炉里装的料。 */
+/** 本模块里多带一个外观属性的方块：锅炉的水位、砂床上的模子、焦炉里装的料。 */
 public final class LookBlocks {
     /** 锅炉：水位表上看得见的三档水位。 */
     public static final class Boiler extends DeviceBlock implements Looks.Source {

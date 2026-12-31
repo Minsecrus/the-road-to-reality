@@ -228,7 +228,7 @@ for index, locale in enumerate(['zh_cn', 'en_us']):
     text = json.dumps(content, ensure_ascii=False, indent=2) + '\n'
     newline = b'\r\n' if b'\r\n' in raw else b'\n'
     target.write_bytes(text.encode('utf-8').replace(b'\n', newline))
-# ---- running (docs/033): armature, commutator and runner blur while the machine turns.
+# ---- running: armature, commutator and runner blur while the machine turns.
 from trtr_gen import running_states  # noqa: E402
 
 for name, moving in {'dynamo': ['dynamo_armature', 'dynamo_armature_end', 'dynamo_armature_top', 'dynamo_commutator', 'dynamo_commutator_end',
@@ -237,7 +237,7 @@ for name, moving in {'dynamo': ['dynamo_armature', 'dynamo_armature_end', 'dynam
                      'water_turbine': ['water_turbine_hub'], 'mercury_vacuum_pump': ['mercury_vacuum_pump_fall']}.items():
     running_states(name, moving)
 
-# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+# ---- coloured by composition: one grey sprite tinted by what the stack holds, instead of one fixed picture.
 from trtr_gen import tinted_item_model  # noqa: E402
 
 for name in ['anode_slime']:

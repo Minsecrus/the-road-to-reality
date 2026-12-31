@@ -203,7 +203,7 @@ SUBSTANCES = {
 existing = json.loads((ROOT / 'assets/trtr/lang/en_us.json').read_text(encoding='utf-8'))
 NAMES.update({f'substance.trtr.{key}': value for key, value in SUBSTANCES.items() if f'substance.trtr.{key}' not in existing})
 lang(NAMES)
-# ---- coloured by composition (docs/033): one grey sprite tinted by what the stack holds, instead of one fixed picture.
+# ---- coloured by composition: one grey sprite tinted by what the stack holds, instead of one fixed picture.
 from trtr_gen import tinted_item_model  # noqa: E402
 
 for name in ['platinum_gauze']:

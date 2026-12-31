@@ -20,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 
-/** Rigs for the content of the second round (docs/034): conveyors and automation, mine gear, new farming, late chemistry. */
+/** Rigs for the content of the second round: conveyors and automation, mine gear, new farming, late chemistry. */
 final class NewRigs {
     private static ItemStack chunk(OreType type) {
         return GeoOres.chunk(type, Ores.Grade.MEDIUM);

@@ -24,7 +24,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
- * 木工台（docs/013 木工与机械件；docs/008 工序台谱系的第一台）。
+ * 木工台（docs/013 木工与机械件）。
  * 空手右键翻样板（潜行往回翻），手里拿着任意材料右键按当前样板做一件，材料从背包里扣。
  */
 public class WoodworkingBenchBlock extends Block implements EntityBlock {

@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** 旧存档里的管道、导线载入后补上连接（docs/033）。 */
+/** 旧存档里的管道、导线载入后补上连接。 */
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class LooksGameTests {
@@ -26,7 +26,7 @@ public class LooksGameTests {
         helper.assertTrue(state.getValue(property).equals(value), what + ": expected " + property.getName() + "=" + value + ", got " + state);
     }
 
-    /** 旧存档里的管道和导线没算过连接：区块载入时排一刻，自己补上（docs/033 缺陷）。 */
+    /** 旧存档里的管道和导线没算过连接：区块载入时排一刻，自己补上。 */
     @GameTest(template = "empty")
     public static void connectionsFromOldSavesAreRepairedWhenTheChunkLoads(GameTestHelper helper) {
         int silent = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE; // as read from disk: no shape updates

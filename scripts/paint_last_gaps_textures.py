@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Paint the textures of the last gaps (docs/034): jaw plates, the stainless tank, the steel beam, the silvered mirror.
+"""Paint the textures of the last gaps: jaw plates, the stainless tank, the steel beam, the silvered mirror.
 
 Run:  python scripts/paint_last_gaps_textures.py        (before paint_looks_textures.py)
 Writes 16x16 RGBA PNGs under src/main/resources/assets/trtr/textures/ and a preview sheet at

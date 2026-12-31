@@ -38,7 +38,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * 跨模块接线测试（docs/030 集成待办）。每条测试证明一处交接：上一个模块的产物，下一个模块真的收。
+ * 跨模块接线测试。每条测试证明一处交接：上一个模块的产物，下一个模块真的收。
  * 只用各模块的公共接口和真实方块；炉窑用 stepSecond 推进。
  */
 @GameTestHolder(TRTR.MODID)

@@ -137,7 +137,7 @@ def lang(translations):
 FACING_ROTATION = {'north': 0, 'east': 90, 'south': 180, 'west': 270}
 
 
-# ---- looks (docs/033): block states that only change what a block shows. Called by the module generators after
+# ---- looks: block states that only change what a block shows. Called by the module generators after
 # their kit has written the ordinary block state.
 
 def _when(key):
@@ -239,7 +239,7 @@ def running_states(name, textures=None, models=None):
 
 
 def tinted_item_model(name):
-    """Item coloured by what it is made of (docs/033, com.trtr.integration.ProductTints): layer 0 is the grey body the
+    """Item coloured by what it is made of (com.trtr.integration.ProductTints): layer 0 is the grey body the
     item colour handler tints, layer 1 the outline; paint_looks_textures.py makes both, from its own PRODUCTS maps or, for
     an item not listed there, by splitting textures/item/<name>.png."""
     layered_item_model(name, f'tint/{name}', f'tint/{name}_outline')

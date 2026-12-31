@@ -46,7 +46,7 @@ public final class ProductClient {
         event.register(tinted(ProductForm::tintOfLoose), FluidModule.CRYSTALS.get());
         event.register(tinted(ProductForm::tintOfSteel), SynthesisModule.ALLOY_STEEL_INGOT.get());
         event.register(tinted(ProductClient::conductor), ElectricModule.OVERHEAD_WIRE.get(), ElectricModule.BUSBAR.get());
-        // 原来各只有一张固定图的通用物品（docs/033）：碎矿、精矿、炉渣、粗铜……按成分或活性染第 0 层。
+        // 原来各只有一张固定图的通用物品：碎矿、精矿、炉渣、粗铜……按成分或活性染第 0 层。
         com.trtr.integration.ProductTints.all().forEach((item, tint) ->
                 event.register((stack, layer) -> layer == 0 ? 0xFF000000 | tint.applyAsInt(stack) : -1, item.get()));
     }

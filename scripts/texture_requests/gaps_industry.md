@@ -1,4 +1,4 @@
-# Texture requests: industry gap fillers (docs/034)
+# Texture requests: industry gap fillers
 
 From `scripts/generate_m4x_gaps_data.py`, painted by `scripts/paint_second_pass_textures.py`.
 All 16x16 under `assets/trtr/textures/`.

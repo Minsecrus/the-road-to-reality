@@ -237,7 +237,7 @@ class Model:
         """Rim, arms and hub; the arms sit in the middle of the width."""
         mid, half = (a + b) / 2, min(0.5, (b - a) / 3)
         self.tube(axis, c1, c2, r, rim, a, b, tex)
-        if Model.spinning and n > 4:  # a turning wheel: the arms run together into a disc (docs/033, `running`)
+        if Model.spinning and n > 4:  # a turning wheel: the arms run together into a disc (`running`)
             self.cyl(axis, c1, c2, r - rim + 0.2, mid - half / 2, mid + half / 2, 'look/spin_arms', fit=True)
         else:
             self.spokes(axis, c1, c2, r - rim + 0.2, arm, mid - half, mid + half, tex, n)

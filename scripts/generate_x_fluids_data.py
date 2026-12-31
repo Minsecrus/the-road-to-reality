@@ -89,7 +89,7 @@ RACK = {'wood': 'filter_rack', 'cloth': 'filter_rack_cloth'}
 block_model('filter_rack', [
     *[cuboid([x, 0, z], [x + 2, 16, z + 2], 'wood', uv={'side': [1, 0, 3, 16], 'end': [1, 1, 3, 3]}) for x in (0, 14) for z in (0, 14)],
     *RAILS], RACK)
-# The cloth is its own model: the rack shows it only while one is fitted (docs/033).
+# The cloth is its own model: the rack shows it only while one is fitted.
 block_model('filter_rack_cloth', [
     *ring(1.5, 1.5, 14.5, 14.5, 13, 14, 1.5, **CLOTH), *ring(2.5, 2.5, 13.5, 13.5, 11, 13, 1, **CLOTH),
     *ring(3.5, 3.5, 12.5, 12.5, 9, 11, 1, **CLOTH), cuboid([4.5, 8, 4.5], [11.5, 9, 11.5], 'cloth')], RACK, particle='filter_rack')
@@ -312,7 +312,7 @@ def gas_holder(rise):
         *[cuboid([1, 15, z], [15, 16, z + 1], 'tank', uv={'all': [1, 9, 15, 10]}) for z in (0, 15)],
         *[cuboid([x, 15, 1], [x + 1, 16, 15], 'tank', uv={'side': [1, 9, 15, 10], 'end': [1, 9, 15, 10]}, turn={'end': 90}) for x in (0, 15)]]
 
-# ---- what the vessels hold (docs/033): a liquid surface at two heights, tinted by the block colour handler from the
+# ---- what the vessels hold: a liquid surface at two heights, tinted by the block colour handler from the
 # `liquid` property. (x0, z0, x1, z1, y) of the surface when part full and when full; closed vessels show nothing.
 LEVELS = {
     'earthen_jar': ((6, 6, 10, 10, 9.2), (6, 6, 10, 10, 9.8)), 'glazed_jar': ((6, 6, 10, 10, 9.2), (6, 6, 10, 10, 9.8)),
