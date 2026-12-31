@@ -63,7 +63,7 @@ final class ControllerScreen extends ControlScreen {
         g.drawString(font, Component.translatable("menu.trtr.control.output_is", (int) Math.round(100 * data.getDouble("output"))),
                 x + CHART_W + 10, top + 22, data.getBoolean("contact") ? 0xFF2C7A3F : ControlClient.INK, false);
         g.drawString(font, Component.translatable("menu.trtr.control.contact_life", data.getInt("life")),
-                x + CHART_W + 10, top + CHART_Y + CHART_H - 10, data.getInt("life") < 25 ? 0xFFB04A3A : 0xFF6A6355, false);
+                x + CHART_W + 10, top + CHART_Y + CHART_H + 8, data.getInt("life") < 25 ? 0xFFB04A3A : 0xFF6A6355, false);
 
         // 趋势图。
         g.fill(x, y, x + CHART_W, y + CHART_H, ControlClient.DARK);
@@ -87,7 +87,9 @@ final class ControllerScreen extends ControlScreen {
         g.drawString(font, Component.translatable(data.getBoolean("reverse") ? "menu.trtr.control.reverse" : "menu.trtr.control.direct"),
                 px, py + 100, ControlClient.INK, false);
 
-        text(g, ControlPayloads.texts(data, minecraft.level.registryAccess()), left + 8, top + CHART_Y + CHART_H + 8, WIDTH - 16,
+        // The first line of the report is what the head of the panel already says; the rest is the tuning and the faults.
+        java.util.List<Component> lines = ControlPayloads.texts(data, minecraft.level.registryAccess());
+        text(g, lines.subList(Math.min(1, lines.size()), lines.size()), left + 8, top + CHART_Y + CHART_H + 8, WIDTH - 16,
                 top + HEIGHT - 6, ControlClient.INK);
     }
 

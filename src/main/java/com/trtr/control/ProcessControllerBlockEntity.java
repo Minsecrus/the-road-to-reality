@@ -205,13 +205,14 @@ public class ProcessControllerBlockEntity extends ControllerBlockEntity {
 
     @Override
     protected void report(List<Component> lines) {
-        if (burnt()) lines.add(Component.translatable("message.trtr.control.contacts_burnt"));
+        // 第一行是读数，面板的抬头写的就是它；后面才是旋钮和毛病。
         if (Double.isNaN(reading)) {
             lines.add(Component.translatable("message.trtr.control.no_reading", measure.label()));
         } else {
             lines.add(Component.translatable("message.trtr.control.holding", measure.label(), measure.show(reading),
                     measure.show(setpoint), (int) Math.round(100 * state.output())));
         }
+        if (burnt()) lines.add(Component.translatable("message.trtr.control.contacts_burnt"));
         if (!isOn()) lines.add(Component.translatable("message.trtr.control.switched_off"));
         lines.add(Component.translatable("message.trtr.control.tuning", String.format(java.util.Locale.ROOT, "%.0f", band),
                 reset <= 0 ? Component.translatable("message.trtr.control.no_reset") : Component.literal((int) reset + " s"), cycle));

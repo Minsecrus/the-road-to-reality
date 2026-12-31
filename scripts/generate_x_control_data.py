@@ -137,8 +137,6 @@ lang({
     'message.trtr.control.empty_card': ('卡上还没有步序', 'Nothing written on the card yet'),
     'message.trtr.control.card_steps': ('卡上 %s 步', '%s steps on the card'),
     'message.trtr.control.at_step': ('第 %s/%s 步：%s（已走 %s 秒）', 'Step %s of %s: %s (%s s in)'),
-    'message.trtr.control.rounds': ('走完 %s 轮', 'Finished %s rounds'),
-    'message.trtr.control.reading': ('%s %s', '%s %s'),
     'message.trtr.control.step': ('按住输出 %s，%s，然后去第 %s 步', 'Hold %s, %s, then go to step %s'),
     'message.trtr.control.step_line': ('%s. %s', '%s. %s'),
     'message.trtr.control.outputs': ('%s', '%s'),

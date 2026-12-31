@@ -162,8 +162,7 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
         Program.Step step = program.step(Math.min(at, program.steps().size() - 1));
         lines.add(Component.translatable("message.trtr.control.at_step", at + 1, program.steps().size(),
                 ControlModule.describe(step, measure), seconds));
-        lines.add(Component.translatable("message.trtr.control.rounds", rounds));
-        if (!Double.isNaN(reading)) lines.add(Component.translatable("message.trtr.control.reading", measure.label(), measure.show(reading)));
+        if (!isOn()) lines.add(Component.translatable("message.trtr.control.switched_off"));
     }
 
     @Override

@@ -14,7 +14,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 /** 一台仪表的面板：没有格子，服务端发来什么画什么，每秒要一次新的。 */
 abstract class ControlScreen extends Screen {
-    static final int WIDTH = 300, HEIGHT = 222;
+    static final int WIDTH = 340, HEIGHT = 222;
 
     final BlockPos pos;
     CompoundTag data;
