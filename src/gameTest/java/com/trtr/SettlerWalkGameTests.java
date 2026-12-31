@@ -91,20 +91,20 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class SettlerWalkGameTests {
-    static final int GROUND = 8;
-    static final BlockPos FLAG = at(3, 2);
-    static final BlockPos BARREL = at(2, 2);
+    private static final int GROUND = 8;
+    private static final BlockPos FLAG = at(3, 2);
+    private static final BlockPos BARREL = at(2, 2);
 
-    static BlockPos at(int x, int z) {
+    private static BlockPos at(int x, int z) {
         return new BlockPos(x, GROUND, z);
     }
 
-    static void fill(GameTestHelper helper, BlockPos from, BlockPos to, Block block) {
+    private static void fill(GameTestHelper helper, BlockPos from, BlockPos to, Block block) {
         for (BlockPos pos : BlockPos.betweenClosed(from, to)) helper.setBlock(pos, block);
     }
 
     /** Ground, a hut round the store with a wooden door in it, and a settlement over the whole yard. */
-    static Settlement yard(GameTestHelper helper, FakePlayer owner, ItemStack... goods) {
+    private static Settlement yard(GameTestHelper helper, FakePlayer owner, ItemStack... goods) {
         ServerLevel level = helper.getLevel();
         level.setDayTime(1000);
         fill(helper, new BlockPos(0, 0, 0), new BlockPos(25, GROUND - 2, 25), Blocks.STONE);
@@ -130,11 +130,11 @@ public class SettlerWalkGameTests {
         return settlement;
     }
 
-    static int stored(GameTestHelper helper, Settlement settlement, java.util.function.Predicate<ItemStack> what) {
+    private static int stored(GameTestHelper helper, Settlement settlement, java.util.function.Predicate<ItemStack> what) {
         return Store.count(helper.getLevel(), settlement, what);
     }
 
-    static SettlerEntity hire(GameTestHelper helper, FakePlayer owner, Settlement settlement, Profession trade, BlockPos station) {
+    private static SettlerEntity hire(GameTestHelper helper, FakePlayer owner, Settlement settlement, Profession trade, BlockPos station) {
         SettlerEntity settler = Settlements.spawnSettler(helper.getLevel(), settlement, helper.absolutePos(at(10, 6)));
         Mastery.grant(helper.getLevel(), owner.getUUID(), trade.id());
         owner.setPos(helper.absolutePos(station).getCenter());
@@ -144,7 +144,7 @@ public class SettlerWalkGameTests {
         return settler;
     }
 
-    static String where(GameTestHelper helper, SettlerEntity... settlers) {
+    private static String where(GameTestHelper helper, SettlerEntity... settlers) {
         StringBuilder text = new StringBuilder();
         for (SettlerEntity settler : settlers) {
             text.append(settler.profession() == null ? "idle" : settler.profession().id()).append(" at ")

@@ -86,11 +86,6 @@ public class SettlerGameTests {
         Civilization.set(server, CivLedger.SERVER, level);
     }
 
-    static void settlersRule(GameTestHelper helper, boolean value) {
-        MinecraftServer server = helper.getLevel().getServer();
-        server.getGameRules().getRule(CivModule.settlersRule()).set(value, server);
-    }
-
     static void floor(GameTestHelper helper, Block block) {
         for (int x = 0; x < 9; x++) {
             for (int z = 0; z < 9; z++) {
@@ -124,7 +119,6 @@ public class SettlerGameTests {
         Settlements.residents(level, settlement).forEach(SettlerEntity::discard);
         SettlementData.get(level).remove(settlement);
         civ(helper, 0);
-        settlersRule(helper, true);
         helper.succeed();
     }
 

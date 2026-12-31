@@ -1,5 +1,6 @@
 package com.trtr.haulage;
 
+import java.util.ArrayDeque;
 import java.util.UUID;
 
 import com.trtr.mineworks.MineGearEvents;
@@ -41,6 +42,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -97,6 +99,7 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
     public void hitch(Mob mob) {
         unhitch();
         animalId = mob.getUUID();
+        trail.clear();
         entityData.set(HITCHED, true);
     }
 
@@ -247,19 +250,68 @@ public final class OxCart extends VehicleEntity implements ContainerEntity {
         animal.setYHeadRot(Mth.rotateIfNecessary(animal.getYHeadRot(), getYRot(), 40));
     }
 
+    /** 牲口走过的地方，从旧到新；不存档。 */
+    private final ArrayDeque<Vec3> trail = new ArrayDeque<>();
+    private static final int TRAIL = 40;
+
+    /** 这个车身停在 at（或高一级台阶）碰不碰墙。 */
+    private boolean fits(Vec3 at) {
+        AABB hull = getDimensions(getPose()).makeBoundingBox(at).deflate(0.01);
+        return level().noCollision(this, hull) || level().noCollision(this, hull.move(0, 1, 0));
+    }
+
+    /** 牲口贴着墙走得过去，车比它宽：让开半格。 */
+    private Vec3 room(Vec3 at) {
+        if (fits(at)) return at;
+        for (double off : new double[] {0.3, 0.6}) {
+            for (int side = 0; side < 8; side++) {
+                Vec3 beside = at.add(off * Math.signum(Math.round(Math.cos(side * Math.PI / 4))), 0, off * Math.signum(Math.round(Math.sin(side * Math.PI / 4))));
+                if (fits(beside)) return beside;
+            }
+        }
+        return at;
+    }
+
+    private boolean straight(Vec3 to) {
+        int steps = (int) Math.ceil(position().distanceTo(to) / 0.4);
+        for (int i = 1; i <= steps; i++) {
+            if (!fits(position().lerp(to, i / (double) steps))) return false;
+        }
+        return true;
+    }
+
+    /** 车往哪儿走：走得直就直奔牲口；中间隔着墙角、门垛就循着它走过的路，不然车会卡在墙后头。 */
+    private Vec3 aim(Mob animal) {
+        Vec3 at = animal.position();
+        if (trail.isEmpty() || trail.getLast().distanceToSqr(at) > 0.16) trail.addLast(room(at));
+        if (trail.size() > TRAIL) trail.removeFirst();
+        if (straight(at)) {
+            trail.clear();
+            return at;
+        }
+        while (trail.size() > 1 && trail.getFirst().subtract(position()).horizontalDistance() < 0.2) trail.removeFirst();
+        for (var newest = trail.descendingIterator(); newest.hasNext();) {
+            Vec3 point = newest.next();
+            if (point.subtract(position()).horizontalDistance() < 0.2 || !straight(point)) continue;
+            while (trail.getFirst() != point) trail.removeFirst();
+            return point;
+        }
+        return trail.getFirst();
+    }
+
     /** 车辕拉着车头朝向牲口，超出辕长的部分这一刻补上，但快不过该有的车速；牲口冲得太前就被车拽住。 */
     private Vec3 follow(Mob animal, double pace) {
-        Vec3 gap = animal.position().subtract(position());
+        double excess = animal.position().subtract(position()).horizontalDistance() - HaulageRules.SHAFT;
+        Vec3 gap = aim(animal).subtract(position());
         double distance = gap.horizontalDistance();
         if (distance < 0.1) return Vec3.ZERO;
-        double excess = distance - HaulageRules.SHAFT;
         if (excess > 0.02) {
             setYRot(Mth.approachDegrees(getYRot(), (float) (Mth.atan2(gap.z, gap.x) * Mth.RAD_TO_DEG) - 90, 8));
         }
         setXRot(Mth.approachDegrees(getXRot(), (float) Mth.clamp(-Mth.atan2(gap.y, distance) * Mth.RAD_TO_DEG, -30, 30), 3));
         if (excess <= 0) return Vec3.ZERO;
         if (excess > 1) animal.setDeltaMovement(animal.getDeltaMovement().multiply(0.4, 1, 0.4));
-        double step = Math.min(excess, pace / 20 * 1.25);
+        double step = Math.min(distance, Math.min(excess, pace / 20 * 1.25));
         return new Vec3(gap.x / distance * step, 0, gap.z / distance * step);
     }
 

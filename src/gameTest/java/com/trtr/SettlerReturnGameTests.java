@@ -167,7 +167,7 @@ public class SettlerReturnGameTests {
             for (int z = 5; z <= 8; z++) {
                 for (int y = 2; y <= (z == 6 || z == 7 ? 3 : 2); y++) helper.setBlock(new BlockPos(x, y, z), SettlerModule.PACKED_EARTH_ROAD.get());
             }
-            for (int y = 2; y <= 3 && x != 7 && x != 8; y++) helper.setBlock(new BlockPos(x, y, 9), Blocks.STONE_BRICKS);
+            for (int y = 2; y <= 3 && x != 12 && x != 13; y++) helper.setBlock(new BlockPos(x, y, 9), Blocks.STONE_BRICKS);
         }
         Settlement settlement = settlement(helper, player(helper, "cart-owner"));
         settlement.setRadius(16);
@@ -190,11 +190,11 @@ public class SettlerReturnGameTests {
         carter.assign(Professions.CARTER, helper.absolutePos(depot));
 
         boolean[] away = {false};
-        helper.onEachTick(() -> away[0] |= helper.relativeVec(cart.position()).z < 7);
+        helper.onEachTick(() -> away[0] |= helper.relativeVec(cart.position()).y > 2.9);
         helper.succeedWhen(() -> {
             helper.assertTrue(stored(helper, Items.COBBLESTONE) == 20 * 64, "All twenty stacks are in the store: " + stored(helper, Items.COBBLESTONE)
                     + "; cart " + helper.relativeVec(cart.position()) + ", ox " + helper.relativeVec(ox.position()) + ", carter " + helper.relativeVec(carter.position()));
-            helper.assertTrue(away[0] && cart.isEmpty() && cart.hitched(), "The cart went over the ridge itself");
+            helper.assertTrue(away[0] && cart.isEmpty() && cart.hitched(), "The cart itself went through the gate and up the ridge");
             helper.assertTrue(cart.distanceToSqr(Vec3.atCenterOf(helper.absolutePos(depot))) < 81, "and is back at the depot: " + helper.relativeVec(cart.position()));
             cart.unhitch();
             cart.discard();
