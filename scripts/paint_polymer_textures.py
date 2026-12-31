@@ -397,7 +397,8 @@ HDPE_PAL = {'a': (64, 68, 76, 255), 'b': (52, 56, 64, 255), 'c': (42, 46, 54, 25
 
 
 def hdpe_pipe_sheet() -> Image.Image:
-    return pipe_sheet(HDPE_PAL, 'bwabcd', 'wabbbcdd' 'abbcccde', 'hdpe_pipe', {'b': 'a', 'c': 's'},
+    # the second edge column is the continuous blue stripe along the barrel
+    return pipe_sheet(HDPE_PAL, 'bwabcd', 'wabbbcdd' 'ssssssss', 'hdpe_pipe', {'b': 'a'},
                       ('wabbbbbc', 'abbwabcd', 'bbasbbcd', 'bwbbsbcd', 'bbbbsbdd', 'bsbbbccd', 'bccccdde', 'cddddeee'),
                       ('wabbbbbc', 'abddddcd', 'bdKKKKbd', 'bdKKKeac', 'bdKKeeac', 'bdKeeeac', 'bcaaaabd', 'cddccdde'))
 
