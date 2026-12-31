@@ -27,7 +27,8 @@ public final class Distillation {
         return Double.isNaN(substance.boilK()) ? Double.NaN : Math.max(DEGAS_K, substance.boilK());
     }
 
-    private static Optional<Substance> lowestBoiler(Solution pot) {
+    /** 下一个蒸出的成分：沸点最低的挥发性溶质，或轮到它时的水；都没有返回空（Fractionation 也用）。 */
+    static Optional<Substance> lowestBoiler(Solution pot) {
         Optional<Substance> solute = pot.solutes().components().stream()
                 .filter(substance -> !Double.isNaN(boilingPoint(substance)))
                 .min(Comparator.comparingDouble(Distillation::boilingPoint));

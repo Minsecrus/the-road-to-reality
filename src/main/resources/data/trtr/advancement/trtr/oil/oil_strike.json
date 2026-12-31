@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/oil/root",
+  "display": {
+    "icon": {
+      "id": "trtr:oil_derrick"
+    },
+    "title": {
+      "translate": "advancement.trtr.oil.oil_strike"
+    },
+    "description": {
+      "translate": "advancement.trtr.oil.oil_strike.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "oil/oil_strike"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

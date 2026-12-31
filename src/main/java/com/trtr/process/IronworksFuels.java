@@ -40,24 +40,42 @@ public final class IronworksFuels {
     private static final java.util.Map<Substance, Double> GAS = java.util.Map.of(
             TRTRSubstances.CARBON_MONOXIDE, 283e3, TRTRSubstances.HYDROGEN, 242e3, IronworksChemistry.METHANE, 802e3);
 
+    /** 扩展点：别的模块登记一种可烧的气（油田气、烯烃、油雾）。碳按化学式变 CO2，硫变 SO2，氢成水汽散去。 */
+    private static final java.util.Map<Substance, Double> MORE_GAS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public static void registerGasFuel(Substance gas, double joulesPerMol) {
+        MORE_GAS.put(gas, joulesPerMol);
+    }
+
+    private static double joulesOf(Substance gas) {
+        Double base = GAS.get(gas);
+        return base != null ? base : MORE_GAS.getOrDefault(gas, 0.0);
+    }
+
     /** 一份煤气烧尽放的热，J。 */
     public static double gasJoules(Mixture gas) {
         double total = 0;
-        for (var entry : GAS.entrySet()) total += gas.amountOf(entry.getKey()) * entry.getValue();
+        for (var entry : gas.asMap().entrySet()) total += entry.getValue() * joulesOf(entry.getKey());
         return total;
     }
 
-    /** 煤气里能烧的烧掉 fraction：碳变成二氧化碳，氢变成水汽散去，别的气体原样留下。 */
+    /** 煤气里能烧的烧掉 fraction：碳变成二氧化碳，硫变成二氧化硫，氢变成水汽散去，别的气体原样留下。 */
     public static Mixture burnGas(Mixture gas, double fraction) {
         Mixture left = gas;
         double carbon = 0;
-        for (Substance fuel : GAS.keySet()) {
-            double burnt = gas.amountOf(fuel) * fraction;
+        double sulfur = 0;
+        for (var entry : gas.asMap().entrySet()) {
+            Substance fuel = entry.getKey();
+            if (joulesOf(fuel) <= 0) continue;
+            double burnt = entry.getValue() * fraction;
             if (burnt <= 0) continue;
             left = left.plus(fuel, -burnt);
-            if (fuel != TRTRSubstances.HYDROGEN) carbon += burnt;
+            carbon += burnt * fuel.formula().atoms().getOrDefault(com.trtr.chem.Element.C, 0);
+            sulfur += burnt * fuel.formula().atoms().getOrDefault(com.trtr.chem.Element.S, 0);
         }
-        return carbon > 0 ? left.plus(TRTRSubstances.CARBON_DIOXIDE, carbon) : left;
+        if (carbon > 0) left = left.plus(TRTRSubstances.CARBON_DIOXIDE, carbon);
+        if (sulfur > 0) left = left.plus(TRTRSubstances.SULFUR_DIOXIDE, sulfur);
+        return left;
     }
 
     public static void bootstrap() {}

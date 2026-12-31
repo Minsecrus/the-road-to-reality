@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LIL",
+    " U "
+  ],
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "I": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "U": {
+      "item": "trtr:pump"
+    }
+  },
+  "result": {
+    "id": "trtr:pump_jack",
+    "count": 1
+  }
+}

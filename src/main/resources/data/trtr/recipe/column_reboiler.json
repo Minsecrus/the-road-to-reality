@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "IBI",
+    "FFF"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "P": {
+      "item": "trtr:cast_iron_pipe"
+    },
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "F": {
+      "item": "trtr:refractory_brick"
+    }
+  },
+  "result": {
+    "id": "trtr:column_reboiler",
+    "count": 1
+  }
+}

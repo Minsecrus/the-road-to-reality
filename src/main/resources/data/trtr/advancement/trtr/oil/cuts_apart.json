@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/oil/well_killed",
+  "display": {
+    "icon": {
+      "id": "trtr:column_tray"
+    },
+    "title": {
+      "translate": "advancement.trtr.oil.cuts_apart"
+    },
+    "description": {
+      "translate": "advancement.trtr.oil.cuts_apart.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "oil/cuts_apart"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

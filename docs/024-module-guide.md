@@ -122,6 +122,9 @@ public final class BronzeModule {
 | 按成分取料、只用掉一份的合成 | 原料 `trtr:holds`（物质、mol、占比），配方类型 `trtr:portioned`（剩的退回来） |
 | 有寿命的灯 | 方块实体实现 `electric.LampBlock.Worn`，烧断后电工会换 |
 | 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
+| 锅炉能烧的新气体（油田气、烯烃、油雾） | `IronworksFuels.registerGasFuel(物质, J/mol)`：碳硫按化学式变 CO₂、SO₂ |
+| 给传动件注润滑油（损耗减半一段时间） | `MechanicalBlockEntity.oil(到哪一刻)` / `oiled()`（石油模块的油壶在用） |
+| 甑上算精馏柱节的方块 | `VesselBlockEntity.registerColumn(谓词)`；分离度见 `process.Fractionation`，连续塔另见 `process.FractionatingTower` |
 | 新轮胎；转速会漂的动力源（带着的交流发电机频率跟着它） | `engine.Tyres.register(物品, Tyre)`；方块实体实现 `power.Paced` |
 | 能当机油的物品；液体油按沸点和热值自动认作汽油、柴油、机油 | 物品标签 `trtr:engine_lubricants`；`process.EngineRules.isFuel / isLubricant / unsuited` |
 | 头顶排气、侧面进气的设备放废气 | `Atmosphere.releaseUp(level, pos, 气体)` |

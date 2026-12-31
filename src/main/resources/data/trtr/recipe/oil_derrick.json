@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LRL",
+    "LPL",
+    "GUL"
+  ],
+  "key": {
+    "L": {
+      "tag": "minecraft:logs"
+    },
+    "R": {
+      "item": "trtr:rope"
+    },
+    "P": {
+      "item": "trtr:drill_pipe"
+    },
+    "G": {
+      "item": "trtr:gearbox"
+    },
+    "U": {
+      "item": "trtr:pump"
+    }
+  },
+  "result": {
+    "id": "trtr:oil_derrick",
+    "count": 1
+  }
+}

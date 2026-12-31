@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "I",
+    "K",
+    "I"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "K": {
+      "item": "trtr:kerosene_lamp"
+    }
+  },
+  "result": {
+    "id": "trtr:kerosene_heater",
+    "count": 1
+  }
+}

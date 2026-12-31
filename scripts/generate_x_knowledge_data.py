@@ -358,6 +358,20 @@ page('electric', '电与合成', 'Electricity and Synthesis', '怎样用电做�
      'From now on power can be made where it is found, and only the current need travel.', None, {'parent': 'high_voltage'}),
 ])
 
+page('oil', '石油', 'Oil', '地底的油怎样变成光、路和动力。', 'How the oil underground becomes light, roads and power.',
+     'oil_derrick', 'polished_basalt', [
+    ('oil_strike', 'oil_derrick', '黑色的喷泉', 'The Black Fountain', '钻穿的那一刻，是泥浆的比重在说话。',
+     'At the moment of the strike, it is the weight of the mud that speaks.', None),
+    ('well_killed', 'minecraft:clay_ball', '压井', 'Killing the Well', '喷上天的东西，被更重的泥浆按了回去。',
+     'What roared into the sky was pushed back down by heavier mud.', None),
+    ('cuts_apart', 'column_tray', '一塔几刀', 'One Tower, Several Cuts', '甑守着换一天罐，塔每一节同时出自己那段。',
+     'A still wants its receiver changed all day; every tray of the tower draws its own cut at once.', None),
+    ('cracked', 'cracking_still', '断链', 'Broken Chains', '汽油不够就把长链打断——油不是定数。',
+     'Short of petrol, break the long chains: the barrel is not a fixed sum.', None),
+    ('sweet_oil', 'kerosene_lamp', '脱了硫的灯', 'The Sweetened Lamp', '熏黑灯罩的那点硫，被氢领走了。',
+     'The pinch of sulfur that blacked the chimney has been led away by hydrogen.', None),
+])
+
 # ---- translations
 ELEMENTS = {
     'h': ('氢', 'hydrogen'), 'li': ('锂', 'lithium'), 'b': ('硼', 'boron'), 'c': ('碳', 'carbon'), 'n': ('氮', 'nitrogen'),

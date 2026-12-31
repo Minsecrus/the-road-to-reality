@@ -1,0 +1,89 @@
+package com.trtr.petroleum;
+
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Oils;
+import com.trtr.fluid.FluidContent;
+import com.trtr.fluid.FluidModule;
+import com.trtr.fluid.LiquidPort;
+import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.process.PetroleumRules;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+/**
+ * 油壶（docs/039）：从容器里灌满润滑油（250 mB），往轴承、齿轮箱上注油。注过油的传动件损耗减半，
+ * 管一个游戏日——不点油的作坊，轴承是要烧的。一壶注 {@link PetroleumRules#OIL_CAN_USES} 次。
+ */
+public final class OilCanItem extends Item {
+    /** 每次注油用掉的油。 */
+    public static final double MB_PER_USE = PetroleumRules.LAMP_TANK_MB / PetroleumRules.OIL_CAN_USES;
+
+    public OilCanItem(Properties properties) {
+        super(properties.stacksTo(1));
+    }
+
+    private static Mixture oilInside(ItemStack stack) {
+        FluidContent content = stack.get(FluidModule.FLUID.get());
+        return content == null ? Mixture.empty(com.trtr.chem.Heat.AMBIENT_K) : Oils.layer(content.toSolution());
+    }
+
+    public static double oilMb(ItemStack stack) {
+        return Oils.volumeMb(oilInside(stack));
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        if (context.getLevel().isClientSide()) return InteractionResult.SUCCESS;
+        Player player = context.getPlayer();
+        ItemStack stack = context.getItemInHand();
+        BlockEntity target = context.getLevel().getBlockEntity(context.getClickedPos());
+        if (target instanceof MechanicalBlockEntity machine) {
+            if (oilMb(stack) < MB_PER_USE - 1e-6) {
+                if (player != null) player.displayClientMessage(Component.translatable("message.trtr.oil_can_empty"), true);
+                return InteractionResult.CONSUME;
+            }
+            machine.oil(context.getLevel().getGameTime() + PetroleumRules.OILED_TICKS);
+            Mixture oil = oilInside(stack);
+            Mixture left = oil.scaled((Oils.volumeMb(oil) - MB_PER_USE) / Oils.volumeMb(oil));
+            stack.set(FluidModule.FLUID.get(), FluidContent.of(Oils.of(left)));
+            context.getLevel().playSound(null, context.getClickedPos(), net.minecraft.sounds.SoundEvents.HONEY_DRINK,
+                    net.minecraft.sounds.SoundSource.BLOCKS, 0.6F, 1.4F);
+            if (player != null) player.displayClientMessage(Component.translatable("message.trtr.oiled",
+                    String.format(java.util.Locale.ROOT, "%.0f", oilMb(stack))), true);
+            return InteractionResult.CONSUME;
+        }
+        if (target instanceof LiquidPort port && !(target instanceof MechanicalBlockEntity)) {
+            double room = PetroleumRules.LAMP_TANK_MB - oilMb(stack);
+            if (room < 1) return InteractionResult.PASS;
+            Mixture offered = Oils.layer(port.peek(room));
+            if (!PetroleumRules.lubricant(offered)) {
+                if (player != null) player.displayClientMessage(Component.translatable("message.trtr.oil_can_not_lube"), true);
+                return InteractionResult.CONSUME;
+            }
+            double volume = Math.min(room, Oils.volumeMb(offered));
+            Mixture drained = Oils.layer(port.drain(volume));
+            Mixture filled = oilInside(stack).plusAll(drained);
+            stack.set(FluidModule.FLUID.get(), FluidContent.of(Oils.of(filled)));
+            if (player != null) player.displayClientMessage(Component.translatable("message.trtr.oil_can_filled",
+                    String.format(java.util.Locale.ROOT, "%.0f", oilMb(stack))), true);
+            return InteractionResult.CONSUME;
+        }
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    public void appendHoverText(ItemStack stack, TooltipContext context, java.util.List<Component> lines,
+            net.minecraft.world.item.TooltipFlag flag) {
+        lines.add(Component.translatable("tooltip.trtr.oil_can").withStyle(net.minecraft.ChatFormatting.GRAY));
+        double mb = oilMb(stack);
+        if (mb > 0) {
+            lines.add(Component.translatable("tooltip.trtr.oil_can_level",
+                    String.format(java.util.Locale.ROOT, "%.0f", mb)).withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
+        }
+    }
+}

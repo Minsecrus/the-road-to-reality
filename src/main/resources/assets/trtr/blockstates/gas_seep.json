@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "trtr:block/gas_seep"
+    },
+    "lit=true": {
+      "model": "trtr:block/gas_seep_lit"
+    }
+  }
+}

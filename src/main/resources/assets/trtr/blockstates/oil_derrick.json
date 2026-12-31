@@ -1,0 +1,184 @@
+{
+  "variants": {
+    "facing=north,running=false,well=drilling": {
+      "model": "trtr:block/oil_derrick"
+    },
+    "facing=east,running=false,well=drilling": {
+      "model": "trtr:block/oil_derrick",
+      "y": 90
+    },
+    "facing=south,running=false,well=drilling": {
+      "model": "trtr:block/oil_derrick",
+      "y": 180
+    },
+    "facing=west,running=false,well=drilling": {
+      "model": "trtr:block/oil_derrick",
+      "y": 270
+    },
+    "facing=north,running=true,well=drilling": {
+      "model": "trtr:block/oil_derrick_running"
+    },
+    "facing=east,running=true,well=drilling": {
+      "model": "trtr:block/oil_derrick_running",
+      "y": 90
+    },
+    "facing=south,running=true,well=drilling": {
+      "model": "trtr:block/oil_derrick_running",
+      "y": 180
+    },
+    "facing=west,running=true,well=drilling": {
+      "model": "trtr:block/oil_derrick_running",
+      "y": 270
+    },
+    "facing=north,running=false,well=flowing": {
+      "model": "trtr:block/oil_derrick_flowing"
+    },
+    "facing=east,running=false,well=flowing": {
+      "model": "trtr:block/oil_derrick_flowing",
+      "y": 90
+    },
+    "facing=south,running=false,well=flowing": {
+      "model": "trtr:block/oil_derrick_flowing",
+      "y": 180
+    },
+    "facing=west,running=false,well=flowing": {
+      "model": "trtr:block/oil_derrick_flowing",
+      "y": 270
+    },
+    "facing=north,running=true,well=flowing": {
+      "model": "trtr:block/oil_derrick_flowing"
+    },
+    "facing=east,running=true,well=flowing": {
+      "model": "trtr:block/oil_derrick_flowing",
+      "y": 90
+    },
+    "facing=south,running=true,well=flowing": {
+      "model": "trtr:block/oil_derrick_flowing",
+      "y": 180
+    },
+    "facing=west,running=true,well=flowing": {
+      "model": "trtr:block/oil_derrick_flowing",
+      "y": 270
+    },
+    "facing=north,running=false,well=dead": {
+      "model": "trtr:block/oil_derrick"
+    },
+    "facing=east,running=false,well=dead": {
+      "model": "trtr:block/oil_derrick",
+      "y": 90
+    },
+    "facing=south,running=false,well=dead": {
+      "model": "trtr:block/oil_derrick",
+      "y": 180
+    },
+    "facing=west,running=false,well=dead": {
+      "model": "trtr:block/oil_derrick",
+      "y": 270
+    },
+    "facing=north,running=true,well=dead": {
+      "model": "trtr:block/oil_derrick"
+    },
+    "facing=east,running=true,well=dead": {
+      "model": "trtr:block/oil_derrick",
+      "y": 90
+    },
+    "facing=south,running=true,well=dead": {
+      "model": "trtr:block/oil_derrick",
+      "y": 180
+    },
+    "facing=west,running=true,well=dead": {
+      "model": "trtr:block/oil_derrick",
+      "y": 270
+    },
+    "facing=north,running=false,well=jacked": {
+      "model": "trtr:block/oil_derrick_jacked"
+    },
+    "facing=east,running=false,well=jacked": {
+      "model": "trtr:block/oil_derrick_jacked",
+      "y": 90
+    },
+    "facing=south,running=false,well=jacked": {
+      "model": "trtr:block/oil_derrick_jacked",
+      "y": 180
+    },
+    "facing=west,running=false,well=jacked": {
+      "model": "trtr:block/oil_derrick_jacked",
+      "y": 270
+    },
+    "facing=north,running=true,well=jacked": {
+      "model": "trtr:block/oil_derrick_jacked_running"
+    },
+    "facing=east,running=true,well=jacked": {
+      "model": "trtr:block/oil_derrick_jacked_running",
+      "y": 90
+    },
+    "facing=south,running=true,well=jacked": {
+      "model": "trtr:block/oil_derrick_jacked_running",
+      "y": 180
+    },
+    "facing=west,running=true,well=jacked": {
+      "model": "trtr:block/oil_derrick_jacked_running",
+      "y": 270
+    },
+    "facing=north,running=false,well=blowing": {
+      "model": "trtr:block/oil_derrick_blowing"
+    },
+    "facing=east,running=false,well=blowing": {
+      "model": "trtr:block/oil_derrick_blowing",
+      "y": 90
+    },
+    "facing=south,running=false,well=blowing": {
+      "model": "trtr:block/oil_derrick_blowing",
+      "y": 180
+    },
+    "facing=west,running=false,well=blowing": {
+      "model": "trtr:block/oil_derrick_blowing",
+      "y": 270
+    },
+    "facing=north,running=true,well=blowing": {
+      "model": "trtr:block/oil_derrick_blowing"
+    },
+    "facing=east,running=true,well=blowing": {
+      "model": "trtr:block/oil_derrick_blowing",
+      "y": 90
+    },
+    "facing=south,running=true,well=blowing": {
+      "model": "trtr:block/oil_derrick_blowing",
+      "y": 180
+    },
+    "facing=west,running=true,well=blowing": {
+      "model": "trtr:block/oil_derrick_blowing",
+      "y": 270
+    },
+    "facing=north,running=false,well=burning": {
+      "model": "trtr:block/oil_derrick_burning"
+    },
+    "facing=east,running=false,well=burning": {
+      "model": "trtr:block/oil_derrick_burning",
+      "y": 90
+    },
+    "facing=south,running=false,well=burning": {
+      "model": "trtr:block/oil_derrick_burning",
+      "y": 180
+    },
+    "facing=west,running=false,well=burning": {
+      "model": "trtr:block/oil_derrick_burning",
+      "y": 270
+    },
+    "facing=north,running=true,well=burning": {
+      "model": "trtr:block/oil_derrick_burning"
+    },
+    "facing=east,running=true,well=burning": {
+      "model": "trtr:block/oil_derrick_burning",
+      "y": 90
+    },
+    "facing=south,running=true,well=burning": {
+      "model": "trtr:block/oil_derrick_burning",
+      "y": 180
+    },
+    "facing=west,running=true,well=burning": {
+      "model": "trtr:block/oil_derrick_burning",
+      "y": 270
+    }
+  }
+}

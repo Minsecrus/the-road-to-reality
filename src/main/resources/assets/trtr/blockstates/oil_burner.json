@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/oil_burner"
+    },
+    "facing=east": {
+      "model": "trtr:block/oil_burner",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/oil_burner",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/oil_burner",
+      "y": 270
+    }
+  }
+}

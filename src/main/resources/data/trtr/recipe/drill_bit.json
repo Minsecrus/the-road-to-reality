@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:drill_steel"
+    },
+    {
+      "item": "trtr:drill_steel"
+    },
+    {
+      "item": "trtr:drill_steel"
+    },
+    {
+      "item": "trtr:iron_plate"
+    }
+  ],
+  "result": {
+    "id": "trtr:drill_bit",
+    "count": 1
+  }
+}

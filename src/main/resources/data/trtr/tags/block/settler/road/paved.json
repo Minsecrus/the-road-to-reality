@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "trtr:stone_slab_road"
+    "trtr:stone_slab_road",
+    "trtr:asphalt_road"
   ]
 }

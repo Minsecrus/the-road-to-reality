@@ -14,6 +14,7 @@ public final class Rigs {
         MidRigs.register();
         LateRigs.register();
         NewRigs.register();
+        PetroleumRigs.register();
         FinalRigs.register();
         WorksRigs.register();
         TailRigs.register();

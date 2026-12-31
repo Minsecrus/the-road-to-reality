@@ -32,24 +32,6 @@
     "trtr:air_filled_lamp[facing=east,level=0]",
     "trtr:air_filled_lamp[facing=east,level=1]"
   ],
-  "trtr:air_filter": [
-    "trtr:air_filter[facing=north,fitted=true,running=true]",
-    "trtr:air_filter[facing=north,fitted=true,running=false]",
-    "trtr:air_filter[facing=north,fitted=false,running=true]",
-    "trtr:air_filter[facing=north,fitted=false,running=false]",
-    "trtr:air_filter[facing=south,fitted=true,running=true]",
-    "trtr:air_filter[facing=south,fitted=true,running=false]",
-    "trtr:air_filter[facing=south,fitted=false,running=true]",
-    "trtr:air_filter[facing=south,fitted=false,running=false]",
-    "trtr:air_filter[facing=west,fitted=true,running=true]",
-    "trtr:air_filter[facing=west,fitted=true,running=false]",
-    "trtr:air_filter[facing=west,fitted=false,running=true]",
-    "trtr:air_filter[facing=west,fitted=false,running=false]",
-    "trtr:air_filter[facing=east,fitted=true,running=true]",
-    "trtr:air_filter[facing=east,fitted=true,running=false]",
-    "trtr:air_filter[facing=east,fitted=false,running=true]",
-    "trtr:air_filter[facing=east,fitted=false,running=false]"
-  ],
   "trtr:air_liquefier": [
     "trtr:air_liquefier[facing=north,running=true]",
     "trtr:air_liquefier[facing=north,running=false]",
@@ -154,6 +136,9 @@
   ],
   "trtr:ashlar": [
     "trtr:ashlar"
+  ],
+  "trtr:asphalt_road": [
+    "trtr:asphalt_road"
   ],
   "trtr:assay_bench": [
     "trtr:assay_bench[facing=north]",
@@ -765,24 +750,6 @@
   "trtr:chimney": [
     "trtr:chimney"
   ],
-  "trtr:chlorination_bed": [
-    "trtr:chlorination_bed[facing=north,fitted=true,running=true]",
-    "trtr:chlorination_bed[facing=north,fitted=true,running=false]",
-    "trtr:chlorination_bed[facing=north,fitted=false,running=true]",
-    "trtr:chlorination_bed[facing=north,fitted=false,running=false]",
-    "trtr:chlorination_bed[facing=south,fitted=true,running=true]",
-    "trtr:chlorination_bed[facing=south,fitted=true,running=false]",
-    "trtr:chlorination_bed[facing=south,fitted=false,running=true]",
-    "trtr:chlorination_bed[facing=south,fitted=false,running=false]",
-    "trtr:chlorination_bed[facing=west,fitted=true,running=true]",
-    "trtr:chlorination_bed[facing=west,fitted=true,running=false]",
-    "trtr:chlorination_bed[facing=west,fitted=false,running=true]",
-    "trtr:chlorination_bed[facing=west,fitted=false,running=false]",
-    "trtr:chlorination_bed[facing=east,fitted=true,running=true]",
-    "trtr:chlorination_bed[facing=east,fitted=true,running=false]",
-    "trtr:chlorination_bed[facing=east,fitted=false,running=true]",
-    "trtr:chlorination_bed[facing=east,fitted=false,running=false]"
-  ],
   "trtr:chromite_ore": [
     "trtr:chromite_ore[grade=poor]",
     "trtr:chromite_ore[grade=medium]",
@@ -811,24 +778,6 @@
     "trtr:clay_pot[contents=2,steamer=true]",
     "trtr:clay_pot[contents=2,steamer=false]"
   ],
-  "trtr:clean_bench": [
-    "trtr:clean_bench[facing=north,fitted=true,running=true]",
-    "trtr:clean_bench[facing=north,fitted=true,running=false]",
-    "trtr:clean_bench[facing=north,fitted=false,running=true]",
-    "trtr:clean_bench[facing=north,fitted=false,running=false]",
-    "trtr:clean_bench[facing=south,fitted=true,running=true]",
-    "trtr:clean_bench[facing=south,fitted=true,running=false]",
-    "trtr:clean_bench[facing=south,fitted=false,running=true]",
-    "trtr:clean_bench[facing=south,fitted=false,running=false]",
-    "trtr:clean_bench[facing=west,fitted=true,running=true]",
-    "trtr:clean_bench[facing=west,fitted=true,running=false]",
-    "trtr:clean_bench[facing=west,fitted=false,running=true]",
-    "trtr:clean_bench[facing=west,fitted=false,running=false]",
-    "trtr:clean_bench[facing=east,fitted=true,running=true]",
-    "trtr:clean_bench[facing=east,fitted=true,running=false]",
-    "trtr:clean_bench[facing=east,fitted=false,running=true]",
-    "trtr:clean_bench[facing=east,fitted=false,running=false]"
-  ],
   "trtr:clutch": [
     "trtr:clutch[axis=x,powered=true,running=true]",
     "trtr:clutch[axis=x,powered=true,running=false]",
@@ -850,8 +799,17 @@
   "trtr:coked_heap": [
     "trtr:coked_heap"
   ],
-  "trtr:column_section": [
-    "trtr:column_section"
+  "trtr:column_reboiler": [
+    "trtr:column_reboiler[facing=north]",
+    "trtr:column_reboiler[facing=south]",
+    "trtr:column_reboiler[facing=west]",
+    "trtr:column_reboiler[facing=east]"
+  ],
+  "trtr:column_tray": [
+    "trtr:column_tray[facing=north]",
+    "trtr:column_tray[facing=south]",
+    "trtr:column_tray[facing=west]",
+    "trtr:column_tray[facing=east]"
   ],
   "trtr:compound_engine": [
     "trtr:compound_engine[facing=north,running=true]",
@@ -940,6 +898,12 @@
     "trtr:cotton[age=4]",
     "trtr:cotton[age=7]"
   ],
+  "trtr:cracking_still": [
+    "trtr:cracking_still[facing=north]",
+    "trtr:cracking_still[facing=south]",
+    "trtr:cracking_still[facing=west]",
+    "trtr:cracking_still[facing=east]"
+  ],
   "trtr:crucible_furnace": [
     "trtr:crucible_furnace[facing=north,glow=0,lit=true,open=true]",
     "trtr:crucible_furnace[facing=north,glow=0,lit=true,open=false]",
@@ -970,24 +934,6 @@
   ],
   "trtr:cryolite_ore": [
     "trtr:cryolite_ore"
-  ],
-  "trtr:crystal_puller": [
-    "trtr:crystal_puller[facing=north,fitted=true,running=true]",
-    "trtr:crystal_puller[facing=north,fitted=true,running=false]",
-    "trtr:crystal_puller[facing=north,fitted=false,running=true]",
-    "trtr:crystal_puller[facing=north,fitted=false,running=false]",
-    "trtr:crystal_puller[facing=south,fitted=true,running=true]",
-    "trtr:crystal_puller[facing=south,fitted=true,running=false]",
-    "trtr:crystal_puller[facing=south,fitted=false,running=true]",
-    "trtr:crystal_puller[facing=south,fitted=false,running=false]",
-    "trtr:crystal_puller[facing=west,fitted=true,running=true]",
-    "trtr:crystal_puller[facing=west,fitted=true,running=false]",
-    "trtr:crystal_puller[facing=west,fitted=false,running=true]",
-    "trtr:crystal_puller[facing=west,fitted=false,running=false]",
-    "trtr:crystal_puller[facing=east,fitted=true,running=true]",
-    "trtr:crystal_puller[facing=east,fitted=true,running=false]",
-    "trtr:crystal_puller[facing=east,fitted=false,running=true]",
-    "trtr:crystal_puller[facing=east,fitted=false,running=false]"
   ],
   "trtr:crystallising_pond": [
     "trtr:crystallising_pond[fill=0,liquid=water]",
@@ -1064,52 +1010,6 @@
   ],
   "trtr:diatomite": [
     "trtr:diatomite"
-  ],
-  "trtr:diesel_engine": [
-    "trtr:diesel_engine[facing=north,running=true]",
-    "trtr:diesel_engine[facing=north,running=false]",
-    "trtr:diesel_engine[facing=south,running=true]",
-    "trtr:diesel_engine[facing=south,running=false]",
-    "trtr:diesel_engine[facing=west,running=true]",
-    "trtr:diesel_engine[facing=west,running=false]",
-    "trtr:diesel_engine[facing=east,running=true]",
-    "trtr:diesel_engine[facing=east,running=false]"
-  ],
-  "trtr:diffusion_furnace": [
-    "trtr:diffusion_furnace[facing=north,fitted=true,running=true]",
-    "trtr:diffusion_furnace[facing=north,fitted=true,running=false]",
-    "trtr:diffusion_furnace[facing=north,fitted=false,running=true]",
-    "trtr:diffusion_furnace[facing=north,fitted=false,running=false]",
-    "trtr:diffusion_furnace[facing=south,fitted=true,running=true]",
-    "trtr:diffusion_furnace[facing=south,fitted=true,running=false]",
-    "trtr:diffusion_furnace[facing=south,fitted=false,running=true]",
-    "trtr:diffusion_furnace[facing=south,fitted=false,running=false]",
-    "trtr:diffusion_furnace[facing=west,fitted=true,running=true]",
-    "trtr:diffusion_furnace[facing=west,fitted=true,running=false]",
-    "trtr:diffusion_furnace[facing=west,fitted=false,running=true]",
-    "trtr:diffusion_furnace[facing=west,fitted=false,running=false]",
-    "trtr:diffusion_furnace[facing=east,fitted=true,running=true]",
-    "trtr:diffusion_furnace[facing=east,fitted=true,running=false]",
-    "trtr:diffusion_furnace[facing=east,fitted=false,running=true]",
-    "trtr:diffusion_furnace[facing=east,fitted=false,running=false]"
-  ],
-  "trtr:diffusion_pump": [
-    "trtr:diffusion_pump[facing=north,show=0]",
-    "trtr:diffusion_pump[facing=north,show=1]",
-    "trtr:diffusion_pump[facing=north,show=2]",
-    "trtr:diffusion_pump[facing=north,show=3]",
-    "trtr:diffusion_pump[facing=south,show=0]",
-    "trtr:diffusion_pump[facing=south,show=1]",
-    "trtr:diffusion_pump[facing=south,show=2]",
-    "trtr:diffusion_pump[facing=south,show=3]",
-    "trtr:diffusion_pump[facing=west,show=0]",
-    "trtr:diffusion_pump[facing=west,show=1]",
-    "trtr:diffusion_pump[facing=west,show=2]",
-    "trtr:diffusion_pump[facing=west,show=3]",
-    "trtr:diffusion_pump[facing=east,show=0]",
-    "trtr:diffusion_pump[facing=east,show=1]",
-    "trtr:diffusion_pump[facing=east,show=2]",
-    "trtr:diffusion_pump[facing=east,show=3]"
   ],
   "trtr:dim_torch": [
     "trtr:dim_torch"
@@ -1215,24 +1115,6 @@
     "trtr:electric_motor[facing=east,running=true]",
     "trtr:electric_motor[facing=east,running=false]"
   ],
-  "trtr:etching_sink": [
-    "trtr:etching_sink[facing=north,fitted=true,running=true]",
-    "trtr:etching_sink[facing=north,fitted=true,running=false]",
-    "trtr:etching_sink[facing=north,fitted=false,running=true]",
-    "trtr:etching_sink[facing=north,fitted=false,running=false]",
-    "trtr:etching_sink[facing=south,fitted=true,running=true]",
-    "trtr:etching_sink[facing=south,fitted=true,running=false]",
-    "trtr:etching_sink[facing=south,fitted=false,running=true]",
-    "trtr:etching_sink[facing=south,fitted=false,running=false]",
-    "trtr:etching_sink[facing=west,fitted=true,running=true]",
-    "trtr:etching_sink[facing=west,fitted=true,running=false]",
-    "trtr:etching_sink[facing=west,fitted=false,running=true]",
-    "trtr:etching_sink[facing=west,fitted=false,running=false]",
-    "trtr:etching_sink[facing=east,fitted=true,running=true]",
-    "trtr:etching_sink[facing=east,fitted=true,running=false]",
-    "trtr:etching_sink[facing=east,fitted=false,running=true]",
-    "trtr:etching_sink[facing=east,fitted=false,running=false]"
-  ],
   "trtr:evaporating_pan": [
     "trtr:evaporating_pan[fill=0,liquid=water]",
     "trtr:evaporating_pan[fill=1,liquid=water]",
@@ -1243,24 +1125,6 @@
     "trtr:evaporating_pan[fill=2,liquid=brine]",
     "trtr:evaporating_pan[fill=2,liquid=acid]",
     "trtr:evaporating_pan[fill=2,liquid=lye]"
-  ],
-  "trtr:exhaust_bench": [
-    "trtr:exhaust_bench[facing=north,show=0]",
-    "trtr:exhaust_bench[facing=north,show=1]",
-    "trtr:exhaust_bench[facing=north,show=2]",
-    "trtr:exhaust_bench[facing=north,show=3]",
-    "trtr:exhaust_bench[facing=south,show=0]",
-    "trtr:exhaust_bench[facing=south,show=1]",
-    "trtr:exhaust_bench[facing=south,show=2]",
-    "trtr:exhaust_bench[facing=south,show=3]",
-    "trtr:exhaust_bench[facing=west,show=0]",
-    "trtr:exhaust_bench[facing=west,show=1]",
-    "trtr:exhaust_bench[facing=west,show=2]",
-    "trtr:exhaust_bench[facing=west,show=3]",
-    "trtr:exhaust_bench[facing=east,show=0]",
-    "trtr:exhaust_bench[facing=east,show=1]",
-    "trtr:exhaust_bench[facing=east,show=2]",
-    "trtr:exhaust_bench[facing=east,show=3]"
   ],
   "trtr:feeder": [
     "trtr:feeder[facing=north,triggered=true]",
@@ -1366,28 +1230,8 @@
     "trtr:flue[facing=west]",
     "trtr:flue[facing=east]"
   ],
-  "trtr:fluorescent_lamp": [
-    "trtr:fluorescent_lamp[facing=north,level=0]",
-    "trtr:fluorescent_lamp[facing=north,level=1]",
-    "trtr:fluorescent_lamp[facing=south,level=0]",
-    "trtr:fluorescent_lamp[facing=south,level=1]",
-    "trtr:fluorescent_lamp[facing=west,level=0]",
-    "trtr:fluorescent_lamp[facing=west,level=1]",
-    "trtr:fluorescent_lamp[facing=east,level=0]",
-    "trtr:fluorescent_lamp[facing=east,level=1]"
-  ],
   "trtr:fluorite_ore": [
     "trtr:fluorite_ore"
-  ],
-  "trtr:fluoroscope": [
-    "trtr:fluoroscope[facing=north,show=0]",
-    "trtr:fluoroscope[facing=north,show=1]",
-    "trtr:fluoroscope[facing=south,show=0]",
-    "trtr:fluoroscope[facing=south,show=1]",
-    "trtr:fluoroscope[facing=west,show=0]",
-    "trtr:fluoroscope[facing=west,show=1]",
-    "trtr:fluoroscope[facing=east,show=0]",
-    "trtr:fluoroscope[facing=east,show=1]"
   ],
   "trtr:flywheel": [
     "trtr:flywheel[axis=x,running=true]",
@@ -1484,30 +1328,6 @@
     "trtr:gas_compressor[facing=east,running=true]",
     "trtr:gas_compressor[facing=east,running=false]"
   ],
-  "trtr:gas_engine": [
-    "trtr:gas_engine[facing=north,running=true]",
-    "trtr:gas_engine[facing=north,running=false]",
-    "trtr:gas_engine[facing=south,running=true]",
-    "trtr:gas_engine[facing=south,running=false]",
-    "trtr:gas_engine[facing=west,running=true]",
-    "trtr:gas_engine[facing=west,running=false]",
-    "trtr:gas_engine[facing=east,running=true]",
-    "trtr:gas_engine[facing=east,running=false]"
-  ],
-  "trtr:gas_filled_lamp": [
-    "trtr:gas_filled_lamp[facing=north,level=0]",
-    "trtr:gas_filled_lamp[facing=north,level=1]",
-    "trtr:gas_filled_lamp[facing=north,level=8]",
-    "trtr:gas_filled_lamp[facing=south,level=0]",
-    "trtr:gas_filled_lamp[facing=south,level=1]",
-    "trtr:gas_filled_lamp[facing=south,level=8]",
-    "trtr:gas_filled_lamp[facing=west,level=0]",
-    "trtr:gas_filled_lamp[facing=west,level=1]",
-    "trtr:gas_filled_lamp[facing=west,level=8]",
-    "trtr:gas_filled_lamp[facing=east,level=0]",
-    "trtr:gas_filled_lamp[facing=east,level=1]",
-    "trtr:gas_filled_lamp[facing=east,level=8]"
-  ],
   "trtr:gas_holder": [
     "trtr:gas_holder[fill=0]",
     "trtr:gas_holder[fill=1]",
@@ -1588,11 +1408,18 @@
     "trtr:gas_producer[facing=east,running=true]",
     "trtr:gas_producer[facing=east,running=false]"
   ],
+  "trtr:gas_sandstone": [
+    "trtr:gas_sandstone"
+  ],
   "trtr:gas_scrubber": [
     "trtr:gas_scrubber[facing=north]",
     "trtr:gas_scrubber[facing=south]",
     "trtr:gas_scrubber[facing=west]",
     "trtr:gas_scrubber[facing=east]"
+  ],
+  "trtr:gas_seep": [
+    "trtr:gas_seep[lit=true]",
+    "trtr:gas_seep[lit=false]"
   ],
   "trtr:gather_flag": [
     "trtr:gather_flag[facing=north]",
@@ -1786,6 +1613,12 @@
     "trtr:hydrometer_switch[facing=down,power=1]",
     "trtr:hydrometer_switch[facing=down,power=8]"
   ],
+  "trtr:hydrotreater": [
+    "trtr:hydrotreater[facing=north]",
+    "trtr:hydrotreater[facing=south]",
+    "trtr:hydrotreater[facing=west]",
+    "trtr:hydrotreater[facing=east]"
+  ],
   "trtr:ice_box": [
     "trtr:ice_box"
   ],
@@ -1911,6 +1744,26 @@
   "trtr:kaolin": [
     "trtr:kaolin"
   ],
+  "trtr:kerosene_heater": [
+    "trtr:kerosene_heater[facing=north,lit=true]",
+    "trtr:kerosene_heater[facing=north,lit=false]",
+    "trtr:kerosene_heater[facing=south,lit=true]",
+    "trtr:kerosene_heater[facing=south,lit=false]",
+    "trtr:kerosene_heater[facing=west,lit=true]",
+    "trtr:kerosene_heater[facing=west,lit=false]",
+    "trtr:kerosene_heater[facing=east,lit=true]",
+    "trtr:kerosene_heater[facing=east,lit=false]"
+  ],
+  "trtr:kerosene_lamp": [
+    "trtr:kerosene_lamp[facing=north,lit=true]",
+    "trtr:kerosene_lamp[facing=north,lit=false]",
+    "trtr:kerosene_lamp[facing=south,lit=true]",
+    "trtr:kerosene_lamp[facing=south,lit=false]",
+    "trtr:kerosene_lamp[facing=west,lit=true]",
+    "trtr:kerosene_lamp[facing=west,lit=false]",
+    "trtr:kerosene_lamp[facing=east,lit=true]",
+    "trtr:kerosene_lamp[facing=east,lit=false]"
+  ],
   "trtr:kiln": [
     "trtr:kiln[facing=north,glow=0,lit=true]",
     "trtr:kiln[facing=north,glow=0,lit=false]",
@@ -1954,10 +1807,6 @@
   ],
   "trtr:laterite": [
     "trtr:laterite"
-  ],
-  "trtr:lattice_mast": [
-    "trtr:lattice_mast[foot=true]",
-    "trtr:lattice_mast[foot=false]"
   ],
   "trtr:leaching_tank": [
     "trtr:leaching_tank[fill=0,liquid=water]",
@@ -2103,62 +1952,6 @@
   "trtr:limestone": [
     "trtr:limestone"
   ],
-  "trtr:line_bushing": [
-    "trtr:line_bushing[facing=north,insulators=0]",
-    "trtr:line_bushing[facing=north,insulators=1]",
-    "trtr:line_bushing[facing=north,insulators=2]",
-    "trtr:line_bushing[facing=north,insulators=3]",
-    "trtr:line_bushing[facing=north,insulators=4]",
-    "trtr:line_bushing[facing=north,insulators=5]",
-    "trtr:line_bushing[facing=north,insulators=6]",
-    "trtr:line_bushing[facing=north,insulators=7]",
-    "trtr:line_bushing[facing=north,insulators=8]",
-    "trtr:line_bushing[facing=east,insulators=0]",
-    "trtr:line_bushing[facing=east,insulators=1]",
-    "trtr:line_bushing[facing=east,insulators=2]",
-    "trtr:line_bushing[facing=east,insulators=3]",
-    "trtr:line_bushing[facing=east,insulators=4]",
-    "trtr:line_bushing[facing=east,insulators=5]",
-    "trtr:line_bushing[facing=east,insulators=6]",
-    "trtr:line_bushing[facing=east,insulators=7]",
-    "trtr:line_bushing[facing=east,insulators=8]",
-    "trtr:line_bushing[facing=south,insulators=0]",
-    "trtr:line_bushing[facing=south,insulators=1]",
-    "trtr:line_bushing[facing=south,insulators=2]",
-    "trtr:line_bushing[facing=south,insulators=3]",
-    "trtr:line_bushing[facing=south,insulators=4]",
-    "trtr:line_bushing[facing=south,insulators=5]",
-    "trtr:line_bushing[facing=south,insulators=6]",
-    "trtr:line_bushing[facing=south,insulators=7]",
-    "trtr:line_bushing[facing=south,insulators=8]",
-    "trtr:line_bushing[facing=west,insulators=0]",
-    "trtr:line_bushing[facing=west,insulators=1]",
-    "trtr:line_bushing[facing=west,insulators=2]",
-    "trtr:line_bushing[facing=west,insulators=3]",
-    "trtr:line_bushing[facing=west,insulators=4]",
-    "trtr:line_bushing[facing=west,insulators=5]",
-    "trtr:line_bushing[facing=west,insulators=6]",
-    "trtr:line_bushing[facing=west,insulators=7]",
-    "trtr:line_bushing[facing=west,insulators=8]",
-    "trtr:line_bushing[facing=up,insulators=0]",
-    "trtr:line_bushing[facing=up,insulators=1]",
-    "trtr:line_bushing[facing=up,insulators=2]",
-    "trtr:line_bushing[facing=up,insulators=3]",
-    "trtr:line_bushing[facing=up,insulators=4]",
-    "trtr:line_bushing[facing=up,insulators=5]",
-    "trtr:line_bushing[facing=up,insulators=6]",
-    "trtr:line_bushing[facing=up,insulators=7]",
-    "trtr:line_bushing[facing=up,insulators=8]",
-    "trtr:line_bushing[facing=down,insulators=0]",
-    "trtr:line_bushing[facing=down,insulators=1]",
-    "trtr:line_bushing[facing=down,insulators=2]",
-    "trtr:line_bushing[facing=down,insulators=3]",
-    "trtr:line_bushing[facing=down,insulators=4]",
-    "trtr:line_bushing[facing=down,insulators=5]",
-    "trtr:line_bushing[facing=down,insulators=6]",
-    "trtr:line_bushing[facing=down,insulators=7]",
-    "trtr:line_bushing[facing=down,insulators=8]"
-  ],
   "trtr:lined_irrigation_channel": [
     "trtr:lined_irrigation_channel[reach=0]",
     "trtr:lined_irrigation_channel[reach=1]"
@@ -2222,44 +2015,8 @@
   "trtr:marly_limestone": [
     "trtr:marly_limestone"
   ],
-  "trtr:mask_aligner": [
-    "trtr:mask_aligner[facing=north,fitted=true,running=true]",
-    "trtr:mask_aligner[facing=north,fitted=true,running=false]",
-    "trtr:mask_aligner[facing=north,fitted=false,running=true]",
-    "trtr:mask_aligner[facing=north,fitted=false,running=false]",
-    "trtr:mask_aligner[facing=south,fitted=true,running=true]",
-    "trtr:mask_aligner[facing=south,fitted=true,running=false]",
-    "trtr:mask_aligner[facing=south,fitted=false,running=true]",
-    "trtr:mask_aligner[facing=south,fitted=false,running=false]",
-    "trtr:mask_aligner[facing=west,fitted=true,running=true]",
-    "trtr:mask_aligner[facing=west,fitted=true,running=false]",
-    "trtr:mask_aligner[facing=west,fitted=false,running=true]",
-    "trtr:mask_aligner[facing=west,fitted=false,running=false]",
-    "trtr:mask_aligner[facing=east,fitted=true,running=true]",
-    "trtr:mask_aligner[facing=east,fitted=true,running=false]",
-    "trtr:mask_aligner[facing=east,fitted=false,running=true]",
-    "trtr:mask_aligner[facing=east,fitted=false,running=false]"
-  ],
   "trtr:masonry_arch": [
     "trtr:masonry_arch"
-  ],
-  "trtr:mcleod_gauge": [
-    "trtr:mcleod_gauge[facing=north,show=0]",
-    "trtr:mcleod_gauge[facing=north,show=1]",
-    "trtr:mcleod_gauge[facing=north,show=2]",
-    "trtr:mcleod_gauge[facing=north,show=3]",
-    "trtr:mcleod_gauge[facing=south,show=0]",
-    "trtr:mcleod_gauge[facing=south,show=1]",
-    "trtr:mcleod_gauge[facing=south,show=2]",
-    "trtr:mcleod_gauge[facing=south,show=3]",
-    "trtr:mcleod_gauge[facing=west,show=0]",
-    "trtr:mcleod_gauge[facing=west,show=1]",
-    "trtr:mcleod_gauge[facing=west,show=2]",
-    "trtr:mcleod_gauge[facing=west,show=3]",
-    "trtr:mcleod_gauge[facing=east,show=0]",
-    "trtr:mcleod_gauge[facing=east,show=1]",
-    "trtr:mcleod_gauge[facing=east,show=2]",
-    "trtr:mcleod_gauge[facing=east,show=3]"
   ],
   "trtr:meat_rack": [
     "trtr:meat_rack[facing=north,smoked=true,stage=0]",
@@ -2387,6 +2144,9 @@
   "trtr:natron_crust": [
     "trtr:natron_crust"
   ],
+  "trtr:natural_asphalt": [
+    "trtr:natural_asphalt"
+  ],
   "trtr:neutralization_pond": [
     "trtr:neutralization_pond[fill=0]",
     "trtr:neutralization_pond[fill=1]",
@@ -2400,15 +2160,41 @@
   "trtr:nitre_earth": [
     "trtr:nitre_earth"
   ],
-  "trtr:oil_circuit_breaker": [
-    "trtr:oil_circuit_breaker[facing=north,open=true]",
-    "trtr:oil_circuit_breaker[facing=north,open=false]",
-    "trtr:oil_circuit_breaker[facing=south,open=true]",
-    "trtr:oil_circuit_breaker[facing=south,open=false]",
-    "trtr:oil_circuit_breaker[facing=west,open=true]",
-    "trtr:oil_circuit_breaker[facing=west,open=false]",
-    "trtr:oil_circuit_breaker[facing=east,open=true]",
-    "trtr:oil_circuit_breaker[facing=east,open=false]"
+  "trtr:oil_burner": [
+    "trtr:oil_burner[facing=north]",
+    "trtr:oil_burner[facing=south]",
+    "trtr:oil_burner[facing=west]",
+    "trtr:oil_burner[facing=east]"
+  ],
+  "trtr:oil_derrick": [
+    "trtr:oil_derrick[facing=north,running=true,well=drilling]",
+    "trtr:oil_derrick[facing=north,running=true,well=flowing]",
+    "trtr:oil_derrick[facing=north,running=true,well=dead]",
+    "trtr:oil_derrick[facing=north,running=true,well=jacked]",
+    "trtr:oil_derrick[facing=north,running=true,well=blowing]",
+    "trtr:oil_derrick[facing=north,running=true,well=burning]",
+    "trtr:oil_derrick[facing=north,running=false,well=jacked]",
+    "trtr:oil_derrick[facing=south,running=true,well=drilling]",
+    "trtr:oil_derrick[facing=south,running=true,well=flowing]",
+    "trtr:oil_derrick[facing=south,running=true,well=dead]",
+    "trtr:oil_derrick[facing=south,running=true,well=jacked]",
+    "trtr:oil_derrick[facing=south,running=true,well=blowing]",
+    "trtr:oil_derrick[facing=south,running=true,well=burning]",
+    "trtr:oil_derrick[facing=south,running=false,well=jacked]",
+    "trtr:oil_derrick[facing=west,running=true,well=drilling]",
+    "trtr:oil_derrick[facing=west,running=true,well=flowing]",
+    "trtr:oil_derrick[facing=west,running=true,well=dead]",
+    "trtr:oil_derrick[facing=west,running=true,well=jacked]",
+    "trtr:oil_derrick[facing=west,running=true,well=blowing]",
+    "trtr:oil_derrick[facing=west,running=true,well=burning]",
+    "trtr:oil_derrick[facing=west,running=false,well=jacked]",
+    "trtr:oil_derrick[facing=east,running=true,well=drilling]",
+    "trtr:oil_derrick[facing=east,running=true,well=flowing]",
+    "trtr:oil_derrick[facing=east,running=true,well=dead]",
+    "trtr:oil_derrick[facing=east,running=true,well=jacked]",
+    "trtr:oil_derrick[facing=east,running=true,well=blowing]",
+    "trtr:oil_derrick[facing=east,running=true,well=burning]",
+    "trtr:oil_derrick[facing=east,running=false,well=jacked]"
   ],
   "trtr:oil_lamp": [
     "trtr:oil_lamp[lit=true]",
@@ -2435,6 +2221,15 @@
     "trtr:oil_press[facing=east,fill=2]",
     "trtr:oil_press[facing=east,fill=3]",
     "trtr:oil_press[facing=east,fill=4]"
+  ],
+  "trtr:oil_sandstone": [
+    "trtr:oil_sandstone"
+  ],
+  "trtr:oil_separator": [
+    "trtr:oil_separator[facing=north]",
+    "trtr:oil_separator[facing=south]",
+    "trtr:oil_separator[facing=west]",
+    "trtr:oil_separator[facing=east]"
   ],
   "trtr:open_hearth": [
     "trtr:open_hearth[facing=north,glow=0,lit=true]",
@@ -2579,16 +2374,6 @@
     "trtr:percussion_drill[facing=east,running=true]",
     "trtr:percussion_drill[facing=east,running=false]"
   ],
-  "trtr:petrol_engine": [
-    "trtr:petrol_engine[facing=north,running=true]",
-    "trtr:petrol_engine[facing=north,running=false]",
-    "trtr:petrol_engine[facing=south,running=true]",
-    "trtr:petrol_engine[facing=south,running=false]",
-    "trtr:petrol_engine[facing=west,running=true]",
-    "trtr:petrol_engine[facing=west,running=false]",
-    "trtr:petrol_engine[facing=east,running=true]",
-    "trtr:petrol_engine[facing=east,running=false]"
-  ],
   "trtr:phosphorite": [
     "trtr:phosphorite"
   ],
@@ -2637,24 +2422,6 @@
     "trtr:plating_bath[facing=south]",
     "trtr:plating_bath[facing=west]",
     "trtr:plating_bath[facing=east]"
-  ],
-  "trtr:pole_crossarm": [
-    "trtr:pole_crossarm[insulators=0,turn=0]",
-    "trtr:pole_crossarm[insulators=0,turn=1]",
-    "trtr:pole_crossarm[insulators=0,turn=2]",
-    "trtr:pole_crossarm[insulators=0,turn=3]",
-    "trtr:pole_crossarm[insulators=1,turn=0]",
-    "trtr:pole_crossarm[insulators=1,turn=1]",
-    "trtr:pole_crossarm[insulators=1,turn=2]",
-    "trtr:pole_crossarm[insulators=1,turn=3]",
-    "trtr:pole_crossarm[insulators=2,turn=0]",
-    "trtr:pole_crossarm[insulators=2,turn=1]",
-    "trtr:pole_crossarm[insulators=2,turn=2]",
-    "trtr:pole_crossarm[insulators=2,turn=3]",
-    "trtr:pole_crossarm[insulators=3,turn=0]",
-    "trtr:pole_crossarm[insulators=3,turn=1]",
-    "trtr:pole_crossarm[insulators=3,turn=2]",
-    "trtr:pole_crossarm[insulators=3,turn=3]"
   ],
   "trtr:powered_bellows": [
     "trtr:powered_bellows[facing=north,running=true]",
@@ -2755,24 +2522,6 @@
     "trtr:rapeseed[age=2]",
     "trtr:rapeseed[age=4]",
     "trtr:rapeseed[age=7]"
-  ],
-  "trtr:rectifying_column": [
-    "trtr:rectifying_column[facing=north,fitted=true,running=true]",
-    "trtr:rectifying_column[facing=north,fitted=true,running=false]",
-    "trtr:rectifying_column[facing=north,fitted=false,running=true]",
-    "trtr:rectifying_column[facing=north,fitted=false,running=false]",
-    "trtr:rectifying_column[facing=south,fitted=true,running=true]",
-    "trtr:rectifying_column[facing=south,fitted=true,running=false]",
-    "trtr:rectifying_column[facing=south,fitted=false,running=true]",
-    "trtr:rectifying_column[facing=south,fitted=false,running=false]",
-    "trtr:rectifying_column[facing=west,fitted=true,running=true]",
-    "trtr:rectifying_column[facing=west,fitted=true,running=false]",
-    "trtr:rectifying_column[facing=west,fitted=false,running=true]",
-    "trtr:rectifying_column[facing=west,fitted=false,running=false]",
-    "trtr:rectifying_column[facing=east,fitted=true,running=true]",
-    "trtr:rectifying_column[facing=east,fitted=true,running=false]",
-    "trtr:rectifying_column[facing=east,fitted=false,running=true]",
-    "trtr:rectifying_column[facing=east,fitted=false,running=false]"
   ],
   "trtr:red_mud": [
     "trtr:red_mud[layers=1,seep=0]",
@@ -2962,16 +2711,6 @@
     "trtr:rotary_kiln[facing=east,running=true]",
     "trtr:rotary_kiln[facing=east,running=false]"
   ],
-  "trtr:rotary_vacuum_pump": [
-    "trtr:rotary_vacuum_pump[facing=north,running=true]",
-    "trtr:rotary_vacuum_pump[facing=north,running=false]",
-    "trtr:rotary_vacuum_pump[facing=south,running=true]",
-    "trtr:rotary_vacuum_pump[facing=south,running=false]",
-    "trtr:rotary_vacuum_pump[facing=west,running=true]",
-    "trtr:rotary_vacuum_pump[facing=west,running=false]",
-    "trtr:rotary_vacuum_pump[facing=east,running=true]",
-    "trtr:rotary_vacuum_pump[facing=east,running=false]"
-  ],
   "trtr:route_flag": [
     "trtr:route_flag[facing=north]",
     "trtr:route_flag[facing=south]",
@@ -3117,40 +2856,8 @@
     "trtr:siderite_ore[grade=medium]",
     "trtr:siderite_ore[grade=rich]"
   ],
-  "trtr:siemens_reactor": [
-    "trtr:siemens_reactor[facing=north,fitted=true,running=true]",
-    "trtr:siemens_reactor[facing=north,fitted=true,running=false]",
-    "trtr:siemens_reactor[facing=north,fitted=false,running=true]",
-    "trtr:siemens_reactor[facing=north,fitted=false,running=false]",
-    "trtr:siemens_reactor[facing=south,fitted=true,running=true]",
-    "trtr:siemens_reactor[facing=south,fitted=true,running=false]",
-    "trtr:siemens_reactor[facing=south,fitted=false,running=true]",
-    "trtr:siemens_reactor[facing=south,fitted=false,running=false]",
-    "trtr:siemens_reactor[facing=west,fitted=true,running=true]",
-    "trtr:siemens_reactor[facing=west,fitted=true,running=false]",
-    "trtr:siemens_reactor[facing=west,fitted=false,running=true]",
-    "trtr:siemens_reactor[facing=west,fitted=false,running=false]",
-    "trtr:siemens_reactor[facing=east,fitted=true,running=true]",
-    "trtr:siemens_reactor[facing=east,fitted=true,running=false]",
-    "trtr:siemens_reactor[facing=east,fitted=false,running=true]",
-    "trtr:siemens_reactor[facing=east,fitted=false,running=false]"
-  ],
   "trtr:silica_bricks": [
     "trtr:silica_bricks"
-  ],
-  "trtr:silicon_rectifier": [
-    "trtr:silicon_rectifier[facing=north,fill=0,running=true]",
-    "trtr:silicon_rectifier[facing=north,fill=1,running=true]",
-    "trtr:silicon_rectifier[facing=north,fill=2,running=true]",
-    "trtr:silicon_rectifier[facing=south,fill=0,running=true]",
-    "trtr:silicon_rectifier[facing=south,fill=1,running=true]",
-    "trtr:silicon_rectifier[facing=south,fill=2,running=true]",
-    "trtr:silicon_rectifier[facing=west,fill=0,running=true]",
-    "trtr:silicon_rectifier[facing=west,fill=1,running=true]",
-    "trtr:silicon_rectifier[facing=west,fill=2,running=true]",
-    "trtr:silicon_rectifier[facing=east,fill=0,running=true]",
-    "trtr:silicon_rectifier[facing=east,fill=1,running=true]",
-    "trtr:silicon_rectifier[facing=east,fill=2,running=true]"
   ],
   "trtr:silver_ore": [
     "trtr:silver_ore[grade=poor]",
@@ -3170,20 +2877,6 @@
     "trtr:silvered_mirror[beam=1,facing=west]",
     "trtr:silvered_mirror[beam=1,facing=up]",
     "trtr:silvered_mirror[beam=1,facing=down]"
-  ],
-  "trtr:sintering_bottle": [
-    "trtr:sintering_bottle[facing=north,show=0]",
-    "trtr:sintering_bottle[facing=north,show=1]",
-    "trtr:sintering_bottle[facing=north,show=2]",
-    "trtr:sintering_bottle[facing=south,show=0]",
-    "trtr:sintering_bottle[facing=south,show=1]",
-    "trtr:sintering_bottle[facing=south,show=2]",
-    "trtr:sintering_bottle[facing=west,show=0]",
-    "trtr:sintering_bottle[facing=west,show=1]",
-    "trtr:sintering_bottle[facing=west,show=2]",
-    "trtr:sintering_bottle[facing=east,show=0]",
-    "trtr:sintering_bottle[facing=east,show=1]",
-    "trtr:sintering_bottle[facing=east,show=2]"
   ],
   "trtr:skip_hoist": [
     "trtr:skip_hoist[facing=north,running=true]",
@@ -3246,16 +2939,6 @@
   ],
   "trtr:soft_rock": [
     "trtr:soft_rock"
-  ],
-  "trtr:solar_panel": [
-    "trtr:solar_panel[facing=north,fitted=true]",
-    "trtr:solar_panel[facing=north,fitted=false]",
-    "trtr:solar_panel[facing=south,fitted=true]",
-    "trtr:solar_panel[facing=south,fitted=false]",
-    "trtr:solar_panel[facing=west,fitted=true]",
-    "trtr:solar_panel[facing=west,fitted=false]",
-    "trtr:solar_panel[facing=east,fitted=true]",
-    "trtr:solar_panel[facing=east,fitted=false]"
   ],
   "trtr:solenoid": [
     "trtr:solenoid[facing=north]",
@@ -3435,16 +3118,6 @@
   "trtr:sump_gauge": [
     "trtr:sump_gauge"
   ],
-  "trtr:swaging_machine": [
-    "trtr:swaging_machine[facing=north,running=true]",
-    "trtr:swaging_machine[facing=north,running=false]",
-    "trtr:swaging_machine[facing=south,running=true]",
-    "trtr:swaging_machine[facing=south,running=false]",
-    "trtr:swaging_machine[facing=west,running=true]",
-    "trtr:swaging_machine[facing=west,running=false]",
-    "trtr:swaging_machine[facing=east,running=true]",
-    "trtr:swaging_machine[facing=east,running=false]"
-  ],
   "trtr:sylvite_ore": [
     "trtr:sylvite_ore"
   ],
@@ -3549,44 +3222,6 @@
     "trtr:timber_set[axis=z,propped=true,tarred=true]",
     "trtr:timber_set[axis=z,propped=false,tarred=true]"
   ],
-  "trtr:tower_crossarm": [
-    "trtr:tower_crossarm[insulators=0,turn=0]",
-    "trtr:tower_crossarm[insulators=0,turn=1]",
-    "trtr:tower_crossarm[insulators=0,turn=2]",
-    "trtr:tower_crossarm[insulators=0,turn=3]",
-    "trtr:tower_crossarm[insulators=1,turn=0]",
-    "trtr:tower_crossarm[insulators=1,turn=1]",
-    "trtr:tower_crossarm[insulators=1,turn=2]",
-    "trtr:tower_crossarm[insulators=1,turn=3]",
-    "trtr:tower_crossarm[insulators=2,turn=0]",
-    "trtr:tower_crossarm[insulators=2,turn=1]",
-    "trtr:tower_crossarm[insulators=2,turn=2]",
-    "trtr:tower_crossarm[insulators=2,turn=3]",
-    "trtr:tower_crossarm[insulators=3,turn=0]",
-    "trtr:tower_crossarm[insulators=3,turn=1]",
-    "trtr:tower_crossarm[insulators=3,turn=2]",
-    "trtr:tower_crossarm[insulators=3,turn=3]",
-    "trtr:tower_crossarm[insulators=4,turn=0]",
-    "trtr:tower_crossarm[insulators=4,turn=1]",
-    "trtr:tower_crossarm[insulators=4,turn=2]",
-    "trtr:tower_crossarm[insulators=4,turn=3]",
-    "trtr:tower_crossarm[insulators=5,turn=0]",
-    "trtr:tower_crossarm[insulators=5,turn=1]",
-    "trtr:tower_crossarm[insulators=5,turn=2]",
-    "trtr:tower_crossarm[insulators=5,turn=3]",
-    "trtr:tower_crossarm[insulators=6,turn=0]",
-    "trtr:tower_crossarm[insulators=6,turn=1]",
-    "trtr:tower_crossarm[insulators=6,turn=2]",
-    "trtr:tower_crossarm[insulators=6,turn=3]",
-    "trtr:tower_crossarm[insulators=7,turn=0]",
-    "trtr:tower_crossarm[insulators=7,turn=1]",
-    "trtr:tower_crossarm[insulators=7,turn=2]",
-    "trtr:tower_crossarm[insulators=7,turn=3]",
-    "trtr:tower_crossarm[insulators=8,turn=0]",
-    "trtr:tower_crossarm[insulators=8,turn=1]",
-    "trtr:tower_crossarm[insulators=8,turn=2]",
-    "trtr:tower_crossarm[insulators=8,turn=3]"
-  ],
   "trtr:transformer_coil": [
     "trtr:transformer_coil[facing=north,fill=0]",
     "trtr:transformer_coil[facing=north,fill=1]",
@@ -3627,29 +3262,11 @@
     "trtr:tube_furnace[facing=west]",
     "trtr:tube_furnace[facing=east]"
   ],
-  "trtr:tungsten_lamp": [
-    "trtr:tungsten_lamp[facing=north,level=0]",
-    "trtr:tungsten_lamp[facing=north,level=1]",
-    "trtr:tungsten_lamp[facing=north,level=8]",
-    "trtr:tungsten_lamp[facing=south,level=0]",
-    "trtr:tungsten_lamp[facing=south,level=1]",
-    "trtr:tungsten_lamp[facing=south,level=8]",
-    "trtr:tungsten_lamp[facing=west,level=0]",
-    "trtr:tungsten_lamp[facing=west,level=1]",
-    "trtr:tungsten_lamp[facing=west,level=8]",
-    "trtr:tungsten_lamp[facing=east,level=0]",
-    "trtr:tungsten_lamp[facing=east,level=1]",
-    "trtr:tungsten_lamp[facing=east,level=8]"
-  ],
   "trtr:undershot_wheel": [
     "trtr:undershot_wheel[axis=x,running=true]",
     "trtr:undershot_wheel[axis=x,running=false]",
     "trtr:undershot_wheel[axis=z,running=true]",
     "trtr:undershot_wheel[axis=z,running=false]"
-  ],
-  "trtr:utility_pole": [
-    "trtr:utility_pole[foot=true]",
-    "trtr:utility_pole[foot=false]"
   ],
   "trtr:valve": [
     "trtr:valve[down=true,east=true,north=true,open=true,south=true,up=true,west=true]",
@@ -3778,24 +3395,6 @@
     "trtr:valve[down=false,east=false,north=false,open=false,south=false,up=true,west=false]",
     "trtr:valve[down=false,east=false,north=false,open=false,south=false,up=false,west=true]"
   ],
-  "trtr:valve_bench": [
-    "trtr:valve_bench[facing=north,show=0]",
-    "trtr:valve_bench[facing=north,show=1]",
-    "trtr:valve_bench[facing=north,show=2]",
-    "trtr:valve_bench[facing=north,show=3]",
-    "trtr:valve_bench[facing=south,show=0]",
-    "trtr:valve_bench[facing=south,show=1]",
-    "trtr:valve_bench[facing=south,show=2]",
-    "trtr:valve_bench[facing=south,show=3]",
-    "trtr:valve_bench[facing=west,show=0]",
-    "trtr:valve_bench[facing=west,show=1]",
-    "trtr:valve_bench[facing=west,show=2]",
-    "trtr:valve_bench[facing=west,show=3]",
-    "trtr:valve_bench[facing=east,show=0]",
-    "trtr:valve_bench[facing=east,show=1]",
-    "trtr:valve_bench[facing=east,show=2]",
-    "trtr:valve_bench[facing=east,show=3]"
-  ],
   "trtr:ventilation_furnace": [
     "trtr:ventilation_furnace[facing=north,lit=true]",
     "trtr:ventilation_furnace[facing=north,lit=false]",
@@ -3817,16 +3416,6 @@
     "trtr:voltmeter[down=true,east=true,facing=south,north=true,south=true,up=true,west=true]",
     "trtr:voltmeter[down=true,east=true,facing=west,north=true,south=true,up=true,west=true]",
     "trtr:voltmeter[down=true,east=true,facing=east,north=true,south=true,up=true,west=true]"
-  ],
-  "trtr:wafer_saw": [
-    "trtr:wafer_saw[facing=north,running=true]",
-    "trtr:wafer_saw[facing=north,running=false]",
-    "trtr:wafer_saw[facing=south,running=true]",
-    "trtr:wafer_saw[facing=south,running=false]",
-    "trtr:wafer_saw[facing=west,running=true]",
-    "trtr:wafer_saw[facing=west,running=false]",
-    "trtr:wafer_saw[facing=east,running=true]",
-    "trtr:wafer_saw[facing=east,running=false]"
   ],
   "trtr:waste_rock": [
     "trtr:waste_rock"
@@ -3998,20 +3587,6 @@
     "trtr:woodworking_bench[facing=west]",
     "trtr:woodworking_bench[facing=east]"
   ],
-  "trtr:xray_apparatus": [
-    "trtr:xray_apparatus[facing=north,show=0]",
-    "trtr:xray_apparatus[facing=north,show=1]",
-    "trtr:xray_apparatus[facing=north,show=2]",
-    "trtr:xray_apparatus[facing=south,show=0]",
-    "trtr:xray_apparatus[facing=south,show=1]",
-    "trtr:xray_apparatus[facing=south,show=2]",
-    "trtr:xray_apparatus[facing=west,show=0]",
-    "trtr:xray_apparatus[facing=west,show=1]",
-    "trtr:xray_apparatus[facing=west,show=2]",
-    "trtr:xray_apparatus[facing=east,show=0]",
-    "trtr:xray_apparatus[facing=east,show=1]",
-    "trtr:xray_apparatus[facing=east,show=2]"
-  ],
   "trtr:zinc_electrowinning_cell": [
     "trtr:zinc_electrowinning_cell[facing=north]",
     "trtr:zinc_electrowinning_cell[facing=south]",
@@ -4027,23 +3602,5 @@
     "trtr:zinc_retort[facing=west,glow=0,lit=false]",
     "trtr:zinc_retort[facing=east,glow=0,lit=true]",
     "trtr:zinc_retort[facing=east,glow=0,lit=false]"
-  ],
-  "trtr:zone_refiner": [
-    "trtr:zone_refiner[facing=north,fitted=true,running=true]",
-    "trtr:zone_refiner[facing=north,fitted=true,running=false]",
-    "trtr:zone_refiner[facing=north,fitted=false,running=true]",
-    "trtr:zone_refiner[facing=north,fitted=false,running=false]",
-    "trtr:zone_refiner[facing=south,fitted=true,running=true]",
-    "trtr:zone_refiner[facing=south,fitted=true,running=false]",
-    "trtr:zone_refiner[facing=south,fitted=false,running=true]",
-    "trtr:zone_refiner[facing=south,fitted=false,running=false]",
-    "trtr:zone_refiner[facing=west,fitted=true,running=true]",
-    "trtr:zone_refiner[facing=west,fitted=true,running=false]",
-    "trtr:zone_refiner[facing=west,fitted=false,running=true]",
-    "trtr:zone_refiner[facing=west,fitted=false,running=false]",
-    "trtr:zone_refiner[facing=east,fitted=true,running=true]",
-    "trtr:zone_refiner[facing=east,fitted=true,running=false]",
-    "trtr:zone_refiner[facing=east,fitted=false,running=true]",
-    "trtr:zone_refiner[facing=east,fitted=false,running=false]"
   ]
 }

@@ -93,6 +93,11 @@
       "id": "trtr:bell_jar",
       "required": false
     },
+    "trtr:oil_derrick",
+    "trtr:oil_separator",
+    "trtr:cracking_still",
+    "trtr:hydrotreater",
+    "trtr:column_tray",
     "trtr:chlorination_bed",
     "trtr:siemens_reactor",
     "trtr:diffusion_furnace",
