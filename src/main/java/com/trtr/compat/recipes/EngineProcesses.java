@@ -15,7 +15,8 @@ public final class EngineProcesses {
                 oil(Model.PETROL_ENGINE, "trtr:petrol_engine", Oils.OCTANE),
                 oil(Model.DIESEL_ENGINE, "trtr:diesel_engine", Oils.HEXADECANE, Oils.DODECANE),
                 oil(Model.LORRY, "trtr:lorry", Oils.OCTANE),
-                oil(Model.TRACTOR, "trtr:tractor", Oils.HEXADECANE, Oils.DODECANE));
+                oil(Model.TRACTOR, "trtr:tractor", Oils.HEXADECANE, Oils.DODECANE),
+                oil(Model.LOCOMOTIVE, "trtr:motor_locomotive", Oils.HEXADECANE, Oils.DODECANE));
     }
 
     private static ProcessEntry.Builder entry(Model model, String machine) {

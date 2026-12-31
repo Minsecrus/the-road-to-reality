@@ -16,6 +16,7 @@ for name in ITEMS:
     item_model(name)
 item_view('lorry', 'engine_lorry_item', gui_scale=0.4, gui_shift=(0, -2.2, 0), hand=0.3, ground=0.3)
 item_view('tractor', 'engine_tractor_item', gui_scale=0.42, gui_shift=(0, -2.6, 0), hand=0.3, ground=0.3)
+item_view('motor_locomotive', 'engine_locomotive', gui_scale=0.36, gui_shift=(0.4, -1.4, 0), hand=0.28, ground=0.28)
 tag('item', 'engine_lubricants', ['trtr:plant_oil', 'trtr:tallow'])
 
 # ---- recipes. What a part must be made on decides which engine can be built: the gas engine takes planed and screw-cut
@@ -42,6 +43,8 @@ RECIPES = {
               'petrol_engine', 1),
     'tractor': (['RJG', 'KCK', 'WFW'], {'R': 'radiator', 'J': 'injection_pump', 'G': GEAR, 'K': 'engine_piston', 'C': 'bored_cylinder',
                                         'W': 'wheel_spoke', 'F': 'machined_frame'}, 'injection_pump', 1),
+    'motor_locomotive': (['RJG', 'KCK', ' M '], {'R': 'radiator', 'J': 'injection_pump', 'G': GEAR, 'K': 'engine_piston', 'C': 'bored_cylinder',
+                                                 'M': 'minecraft:minecart'}, 'injection_pump', 1),
     'tractor_plough': (['III', 'PPP', 'BBB'], {'I': 'angle_iron', 'P': PLATE, 'B': BAR}, 'angle_iron', 1),
     'tractor_reaper': (['KKK', 'PGP', 'III'], {'K': 'iron_sickle', 'P': PLANKS, 'G': GEAR, 'I': 'angle_iron'}, 'iron_sickle', 1),
 }
@@ -91,9 +94,10 @@ for name, zh, en in [
     ('engine_piston', '活塞', 'Piston'), ('magneto', '磁电机', 'Magneto'), ('spark_plug', '火花塞', 'Spark Plug'), ('carburettor', '化油器', 'Carburettor'),
     ('injection_pump', '喷油泵', 'Injection Pump'), ('radiator', '散热器', 'Radiator'), ('starter_motor', '起动电动机', 'Starter Motor'),
     ('starter_battery', '起动电池', 'Starter Battery'), ('starting_handle', '摇把', 'Starting Handle'), ('leather_tyre', '皮轮胎', 'Leather Tyre'),
-    ('tractor_plough', '拖拉机犁', 'Tractor Plough'), ('tractor_reaper', '收割机', 'Reaper'), ('lorry', '载货汽车', 'Lorry'), ('tractor', '拖拉机', 'Tractor')]:
+    ('tractor_plough', '拖拉机犁', 'Tractor Plough'), ('tractor_reaper', '收割机', 'Reaper'), ('lorry', '载货汽车', 'Lorry'), ('tractor', '拖拉机', 'Tractor'),
+    ('motor_locomotive', '内燃机车', 'Diesel Locomotive')]:
     T[f'item.trtr.{name}'] = (zh, en)
-for name in ('lorry', 'tractor'):
+for name in ('lorry', 'tractor', 'motor_locomotive'):
     T[f'entity.trtr.{name}'] = T[f'item.trtr.{name}']
 
 T.update({
@@ -115,6 +119,8 @@ T.update({
     'tooltip.trtr.tractor_reaper': ('挂在拖拉机前面，一趟割三格宽，割下来的进斗', "Ahead of the tractor: cuts three blocks wide into the tractor's bin"),
     'tooltip.trtr.lorry': ('54 格，烧汽油；坐上去按前后左右开，潜行右键开货厢。车夫也会开', '54 slots, burns petrol; ride it and steer with the movement keys, sneak-use for the load. Carters drive it too'),
     'tooltip.trtr.tractor': ('27 格的斗，烧柴油；挂上犁或收割机，坐上去按键放下农具', 'A bin of 27 slots, burns diesel oil; hitch a plough or reaper and lower it with a key from the seat'),
+    'tooltip.trtr.motor_locomotive': ('放在轨道上，拖得和蒸汽机车一样多，烧柴油，不用等汽。坐上按前后推拉油门；潜行空手右键挂车、摘车', 'Set it on rails: it hauls what the steam locomotive does on diesel oil, with no steam to raise. Ride it, forward and back work the throttle; sneak-use empty-handed to couple the carts or let them go'),
+    'message.trtr.motor_locomotive.status': ('%s · 油门：%s', '%s · throttle: %s'),
     'tooltip.trtr.starter_battery.dry': ('还没灌酸：拿着对盛稀硫酸（三成以上）的容器右键', 'Dry: use it on a vessel of dilute sulfuric acid (30% or more)'),
     'tooltip.trtr.starter_battery.charge': ('电量 %s%%；装在发动机上由它充电', 'Charge %s%%; an engine it is fitted to charges it'),
     'message.trtr.starter_battery.dry': ('电池还没灌酸', 'The battery has no acid in it yet'),

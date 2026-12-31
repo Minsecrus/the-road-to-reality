@@ -12,6 +12,7 @@ import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.engine.EngineBlockEntity;
 import com.trtr.engine.EngineModule;
+import com.trtr.engine.MotorLocomotive;
 import com.trtr.engine.MotorVehicle;
 import com.trtr.engine.StarterBatteryItem;
 import com.trtr.engine.Tractor;
@@ -19,10 +20,9 @@ import com.trtr.process.EngineRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.vehicle.AbstractMinecart;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.phys.AABB;
 
 /** 内燃机的装置：煤气机带着自己的发生炉，汽油机和柴油机的发电机组，车场，关着门的机房。 */
@@ -55,7 +55,7 @@ final class EngineRigs {
 
     private static <T extends MotorVehicle> T park(Rig rig, EntityType<T> type, double x, double z, float yaw) {
         BlockPos at = rig.p(0, 0, 0);
-        for (MotorVehicle old : rig.stage.level.getEntitiesOfClass(MotorVehicle.class, new AABB(at).move(x, 0, z).inflate(3))) old.discard();
+        for (MotorVehicle old : rig.stage.level.getEntitiesOfClass(MotorVehicle.class, new AABB(at).move(x, 0, z).inflate(8), old -> old.getType() == type)) old.discard();
         T vehicle = type.create(rig.stage.level);
         vehicle.moveTo(at.getX() + x, at.getY() + 0.01, at.getZ() + z, yaw, 0);
         vehicle.motor().addWater(2000);
@@ -113,13 +113,14 @@ final class EngineRigs {
             rig.set(4, 0, 5, "alternator[facing=north]");
             for (int x = 5; x <= 7; x++) rig.wire(x, 0, 5, "overhead_wire");
             rig.set(8, 0, 5, "induction_motor[facing=north]");
-            rig.set(9, 0, 5, "iron_shaft[axis=x]");
-            rig.set(10, 0, 5, "millstone");
+            rig.set(9, 0, 5, "gearbox");
+            rig.set(9, 1, 5, "gearbox");
             rig.set(6, 0, 4, "incandescent_lamp");
-            rig.set(10, 1, 5, "minecraft:hopper[facing=down]");
-            if (rig.stage.level.getBlockEntity(rig.p(10, 1, 5)) instanceof HopperBlockEntity hopper) {
-                for (int slot = 0; slot < 5; slot++) hopper.setItem(slot, new ItemStack(Items.WHEAT, 64));
-            }
+            rig.set(11, 0, 5, "minecraft:chest");
+            rig.hopper(10, 0, 5, "east");
+            rig.set(10, 1, 5, "millstone");
+            ItemStack wheat = new ItemStack(Items.WHEAT, 64);
+            rig.hopper(10, 2, 5, "down", wheat, wheat, wheat, wheat, wheat);
             tank(rig, 0, 5, Oils.HEXADECANE);
             rig.set(1, 0, 5, "ceramic_pipe");
             start(rig, fuelled(fitOut(rig, 2, 0, 5), Oils.HEXADECANE));
@@ -130,7 +131,29 @@ final class EngineRigs {
             rig.supply("engine_piston", 2);
         });
         add(Hall.PETROLEUM, "motor_pool", 13, 9, rig -> {
-            // A lorry on a slab road beside its pump, a tractor at the edge of a field with the plough down behind it.
+            // In front a diesel locomotive shuttles a cart between live activator rails; a lorry on a slab road beside its pump;
+            // a tractor at the edge of a field with the plough down behind it.
+            for (int x = 1; x <= 11; x++) rig.set(x, 0, 0, "minecraft:rail[shape=east_west]");
+            for (int x : new int[] {0, 12}) {
+                rig.set(x, 0, 1, "minecraft:redstone_block");
+                rig.set(x, 0, 0, "minecraft:activator_rail[shape=east_west,powered=true]");
+            }
+            var level = rig.stage.level;
+            for (var old : level.getEntitiesOfClass(AbstractMinecart.class, new AABB(rig.p(0, 0, 0)).inflate(1).expandTowards(12, 0, 0))) old.discard();
+            MotorLocomotive engine = MotorLocomotive.onRail(level, rig.p(6, 0, 0), -90);
+            engine.motor().addFuel(litres(Oils.HEXADECANE, 8).solutes());
+            engine.motor().addWater(2000);
+            engine.motor().addOil(1000);
+            engine.motor().setStarter(true);
+            engine.motor().setCharge(EngineRules.BATTERY_JOULES);
+            level.addFreshEntity(engine);
+            var cart = EntityType.CHEST_MINECART.create(level);
+            BlockPos line = rig.p(0, 0, 0);
+            cart.moveTo(line.getX() + 4.7, line.getY() + 0.0625, line.getZ() + 0.5);
+            cart.setItem(0, new ItemStack(Items.IRON_ORE, 64));
+            level.addFreshEntity(cart);
+            engine.couple();
+            engine.setRegulator(1);
             rig.fill(1, -1, 2, 11, -1, 3, "stone_slab_road");
             var lorry = park(rig, EngineModule.LORRY.get(), 4.5, 3, -90);
             lorry.motor().addFuel(litres(Oils.OCTANE, 6).solutes());
@@ -150,6 +173,7 @@ final class EngineRigs {
             rig.supply("tractor_reaper", 1);
             rig.supply("starting_handle", 1);
             rig.supply("leather_tyre", 8);
+            rig.supply("motor_locomotive", 1);
             rig.supply(jar(rig, Oils.OCTANE), jar(rig, Oils.HEXADECANE));
             rig.supply("minecraft:wheat_seeds", 64);
         });
@@ -174,7 +198,7 @@ final class EngineRigs {
 
     /** A tank on posts, its pipe coming down beside the engine at (2, 0, z). */
     private static void tank(Rig rig, int x, int z, Substance oil) {
-        rig.vessel(x, 2, z, "large_barrel", litres(oil, 4));
+        rig.vessel(x, 2, z, "large_barrel", litres(oil, 7));
         rig.set(x, 1, z, "ceramic_pipe");
         rig.set(x, 0, z, "ceramic_pipe");
     }

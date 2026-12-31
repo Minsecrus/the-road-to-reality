@@ -204,6 +204,34 @@ def tractor():
     return m.box(7, 7, 20.5, 9, 9, 24, WROUGHT)
 
 
+def locomotive():
+    """A four-wheeled narrow-gauge locomotive: bonnet with side doors ahead, the driver's cab behind. Drawn like the steam locomotive:
+    centre of the wheelbase is (8, 8), rail tops one texel up."""
+    m = Model(GREEN, render='cutout')
+    for z in (0, 13):
+        for x in (2, 12):
+            m.cyl('x', 5, z, 4, x, x + 2, STEEL, cap='fire/steel_disc', fit=True)
+        m.box(4, 4, z - 1, 12, 6, z + 1, ROD)
+    m.box(1, 5.5, -9, 15, 9, 27, DARK).box(0, 5, -10.5, 16, 9.5, -9, RED).box(0, 5, 27, 16, 9.5, 28.5, RED)  # frame and buffer beams
+    for z in (-12.2, 28.5):
+        m.box(6.75, 6.25, z, 9.25, 8.25, z + 1.7, WROUGHT)
+    m.box(3, 9, -8, 13, 19, 9, GREEN).box(4, 19, -8, 12, 20.25, 9, GREEN, hide='d')
+    m.box(3.75, 10, -8.5, 12.25, 18.5, -8, DARK, n='engine_honeycomb', hide='s').cyl('y', 8, -6.5, 0.9, 20.25, 21.4, BRASS)
+    for x in (2.75, 12.75):  # engine doors with louvres
+        for z in (-7, 1):
+            m.box(x, 10, z, x + 0.5, 17.5, z + 7, GREEN)
+            for i in range(3):
+                m.box(x - 0.1, 11.25 + 2 * i, z + 1.25, x + 0.6, 12 + 2 * i, z + 5.75, 'trim:black', only='ew')
+    m.cyl('y', 10.5, -3, 1, 20, 26, DARK).cyl('y', 10.5, -3, 1.4, 25, 26.5, DARK)
+    m.cyl('z', 8, 22, 1.5, -8.75, -7, BRASS, cap='trim:glass', ends='a')
+    m.box(1.5, 9, 9, 14.5, 10, 26.5, OAK).box(1.5, 10, 9, 14.5, 21, 9.75, GREEN)
+    for x in (1.5, 13.75):
+        m.box(x, 10, 9.75, x + 0.75, 17, 26.5, GREEN).box(x, 17, 25.5, x + 0.75, 29.5, 26.5, GREEN).box(x, 17, 9, x + 0.75, 29.5, 10, GREEN)
+    m.box(1.5, 10, 25.75, 14.5, 19, 26.5, GREEN).box(0.5, 29.5, 7.5, 15.5, 30.5, 28, DARK)
+    m.box(4, 10, 21, 12, 15, 25.75, OAK).box(9.5, 10, 11, 10.25, 17.5, 11.75, ROD).cyl('y', 9.9, 11.4, 0.7, 17.5, 18.5, BRASS)
+    return m.wheel('z', 5.5, 17, 2.2, 10.2, 11, BRASS, rim=0.7, hub=0.6, arm=0.5, n=4)
+
+
 def plough():
     """Three shares in echelon under a beam. Drawn at (-8, 0, 20) behind the tractor: x = 8 is its middle, z = 0 the hitch side."""
     m = Model(GREY, render='cutout')
@@ -274,7 +302,7 @@ def build():
     parts = {
         'wheel': lambda: road_wheel(7, 3.6, True), 'wheel_bare': lambda: road_wheel(7, 3, False),
         'drive_wheel': lambda: road_wheel(12, 4.5, True, lugs=True), 'drive_wheel_bare': lambda: road_wheel(11, 4.5, False, lugs=True),
-        'lorry_cab': lorry_cab, 'lorry_bed': lorry_bed, 'tractor': tractor, 'plough': plough, 'reaper': reaper}
+        'lorry_cab': lorry_cab, 'lorry_bed': lorry_bed, 'tractor': tractor, 'plough': plough, 'reaper': reaper, 'locomotive': locomotive}
     for name, make in parts.items():
         make().write('engine_' + name)
 

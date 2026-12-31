@@ -10,6 +10,7 @@ import com.trtr.process.EngineRules.Motor;
 import com.trtr.process.RoadRules;
 import com.trtr.settler.Facilities;
 import java.util.Locale;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
@@ -34,6 +35,7 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.vehicle.ContainerEntity;
+import net.minecraft.world.entity.vehicle.DismountHelper;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
@@ -75,6 +77,7 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
     protected MotorVehicle(EntityType<? extends MotorVehicle> type, Level level, Model model, int slots) {
         super(type, level);
         motor = new Motor(model);
+        motor.setRadiator(true);
         items = NonNullList.withSize(slots, ItemStack.EMPTY);
     }
 
@@ -387,6 +390,22 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
         return !isRemoved();
     }
 
+    /** 从旁边下车，不是从车顶。 */
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        for (float turn : new float[] {90, -90, 180, 0}) {
+            Vec3 off = getCollisionHorizontalEscapeVector(getBbWidth() * Mth.SQRT_OF_TWO, passenger.getBbWidth(), getYRot() + turn);
+            for (int up = 1; up >= -1; up--) {
+                BlockPos ground = BlockPos.containing(getX() + off.x, getY() + up, getZ() + off.z);
+                double floor = level().getBlockFloorHeight(ground);
+                if (!DismountHelper.isBlockFloorValid(floor)) continue;
+                Vec3 at = new Vec3(getX() + off.x, ground.getY() + floor, getZ() + off.z);
+                if (DismountHelper.canDismountTo(level(), at, passenger, passenger.getPose())) return at;
+            }
+        }
+        return super.getDismountLocationForPassenger(passenger);
+    }
+
     /** 停着的车是实心的，人和牲口穿不过去。 */
     @Override
     public boolean canBeCollidedWith() {
@@ -426,6 +445,7 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
     public void remove(RemovalReason reason) {
         if (!level().isClientSide() && reason.shouldDestroy()) {
             Containers.dropContents(level(), this, this);
+            motor.setRadiator(false); // part of the vehicle itself
             Servicing.dropFittings(motor, level(), blockPosition());
             Containers.dropItemStack(level(), getX(), getY(), getZ(), tyres().copy());
         }

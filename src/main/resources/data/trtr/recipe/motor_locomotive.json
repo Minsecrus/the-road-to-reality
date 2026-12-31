@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RJG",
+    "KCK",
+    " M "
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:radiator"
+    },
+    "J": {
+      "item": "trtr:injection_pump"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    },
+    "K": {
+      "item": "trtr:engine_piston"
+    },
+    "C": {
+      "item": "trtr:bored_cylinder"
+    },
+    "M": {
+      "item": "minecraft:minecart"
+    }
+  },
+  "result": {
+    "id": "trtr:motor_locomotive",
+    "count": 1
+  }
+}

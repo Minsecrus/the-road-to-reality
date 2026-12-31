@@ -6,6 +6,7 @@ import com.trtr.TRTRBlockEntities;
 import com.trtr.TRTRBlocks;
 import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
+import com.trtr.haulage.Locomotive;
 import com.trtr.ironworks.FacingMachineBlock;
 import com.trtr.module.Module;
 import com.trtr.power.MachineBlock;
@@ -48,7 +49,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 内燃机和它带的车（docs/040）：煤气机、汽油机、柴油机，起动电池，载货汽车和拖拉机。
+ * 内燃机和它带的车（docs/040）：煤气机、汽油机、柴油机，起动电池，载货汽车、拖拉机和内燃机车。
  * 规则在 process.EngineRules，调速沿用 process.EngineGoverning；燃料只认 chem.Oils 登记的油，谁炼的都行。
  */
 @Module
@@ -105,14 +106,19 @@ public final class EngineModule {
     public static final DeferredHolder<EntityType<?>, EntityType<Tractor>> TRACTOR = ENTITIES.register("tractor",
             () -> EntityType.Builder.<Tractor>of(Tractor::new, MobCategory.MISC).sized(1.6F, 1.7F).clientTrackingRange(10).updateInterval(1)
                     .passengerAttachments(new Vec3(0, 1.05, -0.75), new Vec3(0.55, 0.95, -0.75)).build("tractor"));
+    public static final DeferredHolder<EntityType<?>, EntityType<MotorLocomotive>> MOTOR_LOCOMOTIVE = ENTITIES.register("motor_locomotive",
+            () -> EntityType.Builder.<MotorLocomotive>of(MotorLocomotive::new, MobCategory.MISC).sized(0.98F, 1.2F).clientTrackingRange(10).build("motor_locomotive"));
     public static final DeferredItem<MotorVehicle.VehicleItem> LORRY_ITEM = TRTRItems.ITEMS.registerItem("lorry",
             properties -> new MotorVehicle.VehicleItem(properties, LORRY), new Item.Properties().stacksTo(1));
     public static final DeferredItem<MotorVehicle.VehicleItem> TRACTOR_ITEM = TRTRItems.ITEMS.registerItem("tractor",
             properties -> new MotorVehicle.VehicleItem(properties, TRACTOR), new Item.Properties().stacksTo(1));
 
+    public static final DeferredItem<Locomotive.LocomotiveItem> MOTOR_LOCOMOTIVE_ITEM = TRTRItems.ITEMS.registerItem("motor_locomotive",
+            properties -> new Locomotive.LocomotiveItem(properties, MotorLocomotive::onRail), new Item.Properties().stacksTo(1));
+
     /** 有一行用法提示的物品（tooltip.trtr.&lt;id&gt;）。 */
     private static final Set<String> HINTS = Set.of("gas_engine", "petrol_engine", "diesel_engine", "engine_piston", "magneto", "carburettor", "injection_pump",
-            "radiator", "starter_motor", "starting_handle", "leather_tyre", "tractor_plough", "tractor_reaper", "lorry", "tractor");
+            "radiator", "starter_motor", "starting_handle", "leather_tyre", "tractor_plough", "tractor_reaper", "lorry", "tractor", "motor_locomotive");
 
     public static void init(IEventBus modBus) {
         ENTITIES.register(modBus);

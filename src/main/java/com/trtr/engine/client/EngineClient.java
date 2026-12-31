@@ -4,6 +4,7 @@ import com.trtr.TRTR;
 import com.trtr.engine.EngineModule;
 import com.trtr.engine.EnginePayloads;
 import com.trtr.engine.Tractor;
+import com.trtr.haulage.client.LocomotiveRenderer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
@@ -43,6 +44,7 @@ public final class EngineClient {
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(EngineModule.LORRY.get(), VehicleRenderer.LorryRenderer::new);
         event.registerEntityRenderer(EngineModule.TRACTOR.get(), VehicleRenderer.TractorRenderer::new);
+        event.registerEntityRenderer(EngineModule.MOTOR_LOCOMOTIVE.get(), context -> new LocomotiveRenderer(context, VehicleRenderer.LOCOMOTIVE));
     }
 
     private EngineClient() {}

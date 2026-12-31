@@ -27,7 +27,8 @@ abstract class VehicleRenderer<T extends MotorVehicle> extends EntityRenderer<T>
     private static final ModelResourceLocation LORRY_CAB = part("lorry_cab"), LORRY_BED = part("lorry_bed"),
             WHEEL = part("wheel"), WHEEL_BARE = part("wheel_bare"), TRACTOR = part("tractor"),
             DRIVE_WHEEL = part("drive_wheel"), DRIVE_WHEEL_BARE = part("drive_wheel_bare"), PLOUGH = part("plough"), REAPER = part("reaper");
-    static final ModelResourceLocation[] PARTS = {LORRY_CAB, LORRY_BED, WHEEL, WHEEL_BARE, TRACTOR, DRIVE_WHEEL, DRIVE_WHEEL_BARE, PLOUGH, REAPER};
+    static final ModelResourceLocation LOCOMOTIVE = part("locomotive");
+    static final ModelResourceLocation[] PARTS = {LORRY_CAB, LORRY_BED, WHEEL, WHEEL_BARE, TRACTOR, DRIVE_WHEEL, DRIVE_WHEEL_BARE, PLOUGH, REAPER, LOCOMOTIVE};
 
     private static ModelResourceLocation part(String name) {
         return ModelResourceLocation.standalone(ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "block/engine_" + name));

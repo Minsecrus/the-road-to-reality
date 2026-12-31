@@ -3921,7 +3921,11 @@
   "showcase.trtr.rig.generating_sets": "发电机组",
   "showcase.trtr.rig.generating_sets.hint": "前面汽油机带直流发电机点灯；后面柴油机带飞轮、交流发电机，电动机磨麦\n油从高处的桶流下来\n空手右键看状态，潜行空手关车，再空手起动",
   "showcase.trtr.rig.motor_pool": "车场",
-  "showcase.trtr.rig.motor_pool.hint": "汽车和拖拉机都加好了油，右键坐上去就走\n拖拉机按 G 放下、提起犁，斗里有麦种；收割机在箱子里",
+  "showcase.trtr.rig.motor_pool.hint": "最前面内燃机车挂着矿车来回跑\n汽车和拖拉机都加好了油，右键坐上去就走\n拖拉机按 G 放下、提起犁，斗里有麦种；收割机在箱子里",
   "showcase.trtr.rig.shut_garage": "关着门的机房（危险）",
-  "showcase.trtr.rig.shut_garage.hint": "开门进去把汽油机起动，再关上门：尾气里的一氧化碳半分钟就让人眼前发黑\n箱子里的烟道接到机器头顶、通出屋顶就没事"
+  "showcase.trtr.rig.shut_garage.hint": "开门进去把汽油机起动，再关上门：尾气里的一氧化碳半分钟就让人眼前发黑\n箱子里的烟道接到机器头顶、通出屋顶就没事",
+  "item.trtr.motor_locomotive": "内燃机车",
+  "entity.trtr.motor_locomotive": "内燃机车",
+  "tooltip.trtr.motor_locomotive": "放在轨道上，拖得和蒸汽机车一样多，烧柴油，不用等汽。坐上按前后推拉油门；潜行空手右键挂车、摘车",
+  "message.trtr.motor_locomotive.status": "%s · 油门：%s"
 }

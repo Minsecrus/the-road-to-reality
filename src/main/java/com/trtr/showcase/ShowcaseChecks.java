@@ -87,6 +87,10 @@ final class ShowcaseChecks {
             for (var vehicle : level.getEntitiesOfClass(com.trtr.engine.MotorVehicle.class, AABB.encapsulatingFullBlocks(o, o.offset(13, 3, 9)).inflate(1))) {
                 seen.append(vehicle.getName().getString()).append(": ").append(vehicle.status().getString()).append("; ");
             }
+            for (var engine : level.getEntitiesOfClass(com.trtr.engine.MotorLocomotive.class, AABB.encapsulatingFullBlocks(o, o.offset(13, 3, 9)).inflate(1))) {
+                seen.append("locomotive ").append(number(engine.getX() - o.getX())).append(" along at ").append(number(engine.speed())).append(" m/s, ")
+                        .append(engine.trainLength()).append(" carts, ").append(engine.status().getString());
+            }
             return seen.toString();
         });
         check(lines, level, Hall.ROCKBREAK, "steel_supports", o -> {

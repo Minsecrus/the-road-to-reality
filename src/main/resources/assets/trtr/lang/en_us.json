@@ -3921,7 +3921,11 @@
   "showcase.trtr.rig.generating_sets": "Generating sets",
   "showcase.trtr.rig.generating_sets.hint": "In front petrol and a dynamo for the lamps; behind diesel, flywheel and alternator, with a motor grinding wheat\nThe oil runs down from the barrels\nEmpty hand: status; sneak: stop; empty hand again: start",
   "showcase.trtr.rig.motor_pool": "Motor pool",
-  "showcase.trtr.rig.motor_pool.hint": "Both are fuelled: get in and go\nOn the tractor G lowers and raises the plough, there is seed in its bin; the reaper is in the chest",
+  "showcase.trtr.rig.motor_pool.hint": "In front a diesel locomotive shuttles a cart\nLorry and tractor are fuelled: get in and go\nOn the tractor G lowers and raises the plough, there is seed in its bin; the reaper is in the chest",
   "showcase.trtr.rig.shut_garage": "Shut engine room (hazard)",
-  "showcase.trtr.rig.shut_garage.hint": "Go in, start the petrol engine and shut the door: the carbon monoxide darkens your eyes within half a minute\nRun the flue from the chest up through the roof and it is safe"
+  "showcase.trtr.rig.shut_garage.hint": "Go in, start the petrol engine and shut the door: the carbon monoxide darkens your eyes within half a minute\nRun the flue from the chest up through the roof and it is safe",
+  "item.trtr.motor_locomotive": "Diesel Locomotive",
+  "entity.trtr.motor_locomotive": "Diesel Locomotive",
+  "tooltip.trtr.motor_locomotive": "Set it on rails: it hauls what the steam locomotive does on diesel oil, with no steam to raise. Ride it, forward and back work the throttle; sneak-use empty-handed to couple the carts or let them go",
+  "message.trtr.motor_locomotive.status": "%s · throttle: %s"
 }
