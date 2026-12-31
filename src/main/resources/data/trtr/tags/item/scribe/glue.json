@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:bone",
+    "trtr:sinew",
+    "trtr:hide",
+    "trtr:horn",
+    "minecraft:rabbit_hide"
+  ]
+}

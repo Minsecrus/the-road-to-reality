@@ -16,7 +16,8 @@ public final class SettlerTooltips {
         ItemStack stack = event.getItemStack();
         String key = stack.is(SettlerModule.STORAGE_FLAG_ITEM.get()) ? "storage_flag"
                 : stack.is(SettlerModule.HEAP_FLAG_ITEM.get()) ? "heap_flag"
-                : stack.is(SettlerModule.WATCHMAN_CLOCK_ITEM.get()) ? "watchman_clock" : null;
+                : stack.is(SettlerModule.WATCHMAN_CLOCK_ITEM.get()) ? "watchman_clock"
+                : stack.is(SettlerModule.INK_STICK.get()) ? "ink_stick" : null;
         if (key != null) {
             event.getToolTip().add(Component.translatable("tooltip.trtr." + key).withStyle(ChatFormatting.GRAY));
         }

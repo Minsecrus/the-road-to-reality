@@ -249,6 +249,28 @@ public final class Settlement {
         setDirty();
     }
 
+    // ---- 抄书的讲台（ScribeJob）
+
+    private final Map<BlockPos, Desk> desks = new java.util.LinkedHashMap<>();
+
+    /** 这张讲台的记录；没人用过返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public Desk desk(BlockPos pos) {
+        return desks.get(pos);
+    }
+
+    public java.util.Collection<Desk> desks() {
+        return java.util.Collections.unmodifiableCollection(desks.values());
+    }
+
+    public Desk openDesk(BlockPos pos) {
+        return desks.computeIfAbsent(pos.immutable(), Desk::new);
+    }
+
+    void removeDesk(BlockPos pos) {
+        if (desks.remove(pos) != null) setDirty();
+    }
+
     /** 设施清点的缓存：同一刻之内、或 {@code maxAge} 刻之内清点过就不重扫。 */
     Facilities.Survey cachedSurvey(long now, long maxAge) {
         return surveyTime != Long.MIN_VALUE && now - surveyTime <= maxAge && now >= surveyTime ? survey : null;
@@ -548,6 +570,9 @@ public final class Settlement {
         ListTag clocks = new ListTag();
         watches.forEach(watch -> clocks.add(watch.save()));
         tag.put("watches", clocks);
+        ListTag lecterns = new ListTag();
+        desks.values().forEach(desk -> lecterns.add(desk.save()));
+        tag.put("desks", lecterns);
         tag.putInt("rations_apart", rationsApart);
         tag.putInt("wages_apart", wagesApart);
         tag.putInt("radius", radius);
@@ -616,6 +641,10 @@ public final class Settlement {
             settlement.neighbour = neighbour;
         }
         for (Tag watch : tag.getList("watches", Tag.TAG_COMPOUND)) settlement.watches.add(Watch.load((CompoundTag) watch));
+        for (Tag each : tag.getList("desks", Tag.TAG_COMPOUND)) {
+            Desk desk = Desk.load((CompoundTag) each);
+            settlement.desks.put(desk.pos(), desk);
+        }
         settlement.rationsApart = tag.getInt("rations_apart");
         settlement.wagesApart = tag.getInt("wages_apart");
         settlement.radius = tag.contains("radius") ? tag.getInt("radius") : DEFAULT_RADIUS;

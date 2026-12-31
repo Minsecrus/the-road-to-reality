@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:leather",
+    "trtr:tanned_leather",
+    "trtr:tawed_leather"
+  ]
+}

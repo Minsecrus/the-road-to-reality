@@ -1,0 +1,612 @@
+{
+  "deeds": {
+    "temper": {
+      "text": "deed.trtr.temper",
+      "any": [
+        {
+          "milestone": "iron/temper_colour"
+        }
+      ]
+    },
+    "alloy_steel": {
+      "text": "deed.trtr.alloy_steel",
+      "any": [
+        {
+          "item": "trtr:alloy_steel_ingot"
+        }
+      ]
+    },
+    "machine_tools": {
+      "text": "deed.trtr.machine_tools",
+      "any": [
+        {
+          "trade": "machinist"
+        }
+      ]
+    },
+    "pneumatic_drill": {
+      "text": "deed.trtr.pneumatic_drill",
+      "any": [
+        {
+          "item": "trtr:pneumatic_drill"
+        }
+      ]
+    },
+    "assaying": {
+      "text": "deed.trtr.assaying",
+      "any": [
+        {
+          "trade": "assayer"
+        }
+      ]
+    },
+    "ore_dressing": {
+      "text": "deed.trtr.ore_dressing",
+      "any": [
+        {
+          "trade": "ore_dresser"
+        },
+        {
+          "milestone": "copper/crush_and_wash"
+        }
+      ]
+    },
+    "heat_proof": {
+      "text": "deed.trtr.heat_proof",
+      "any": [
+        {
+          "milestone": "iron/refractory"
+        },
+        {
+          "item": "trtr:refractory_brick"
+        },
+        {
+          "item": "trtr:asbestos_fibre"
+        },
+        {
+          "item": "trtr:asbestos_cloth"
+        }
+      ]
+    },
+    "ventilation": {
+      "text": "deed.trtr.ventilation",
+      "any": [
+        {
+          "item": "trtr:ventilation_furnace"
+        },
+        {
+          "item": "trtr:mine_fan"
+        }
+      ]
+    },
+    "plate": {
+      "text": "deed.trtr.plate",
+      "any": [
+        {
+          "milestone": "forge/plate"
+        }
+      ]
+    },
+    "repair": {
+      "text": "deed.trtr.repair",
+      "any": [
+        {
+          "trade": "repair"
+        }
+      ]
+    },
+    "padding": {
+      "text": "deed.trtr.padding",
+      "any": [
+        {
+          "item": "trtr:felt"
+        },
+        {
+          "item": "trtr:vulcanised_rubber"
+        }
+      ]
+    },
+    "safety_lamp": {
+      "text": "deed.trtr.safety_lamp",
+      "any": [
+        {
+          "item": "trtr:safety_lamp"
+        }
+      ]
+    },
+    "rolling": {
+      "text": "deed.trtr.rolling",
+      "any": [
+        {
+          "milestone": "steam/rolling"
+        }
+      ]
+    },
+    "hydraulic_lime": {
+      "text": "deed.trtr.hydraulic_lime",
+      "any": [
+        {
+          "item": "trtr:hydraulic_lime"
+        }
+      ]
+    },
+    "nails": {
+      "text": "deed.trtr.nails",
+      "any": [
+        {
+          "item": "trtr:iron_nails"
+        }
+      ]
+    },
+    "waders": {
+      "text": "deed.trtr.waders",
+      "any": [
+        {
+          "item": "trtr:rubber_boots"
+        }
+      ]
+    },
+    "liquid_air": {
+      "text": "deed.trtr.liquid_air",
+      "any": [
+        {
+          "item": "trtr:liquid_air_flask"
+        }
+      ]
+    },
+    "silver": {
+      "text": "deed.trtr.silver",
+      "any": [
+        {
+          "milestone": "iron/cupellation"
+        }
+      ]
+    },
+    "arsenic": {
+      "text": "deed.trtr.arsenic",
+      "any": [
+        {
+          "milestone": "bronze/garlic_smell"
+        }
+      ]
+    },
+    "river_power": {
+      "text": "deed.trtr.river_power",
+      "any": [
+        {
+          "milestone": "iron/river_power"
+        }
+      ]
+    },
+    "black_powder": {
+      "text": "deed.trtr.black_powder",
+      "any": [
+        {
+          "milestone": "iron/black_powder"
+        }
+      ]
+    },
+    "tanning": {
+      "text": "deed.trtr.tanning",
+      "any": [
+        {
+          "item": "trtr:tanned_leather"
+        },
+        {
+          "item": "trtr:tawed_leather"
+        }
+      ]
+    },
+    "sickle": {
+      "text": "deed.trtr.sickle",
+      "any": [
+        {
+          "item": "trtr:iron_sickle"
+        }
+      ]
+    },
+    "split_stone": {
+      "text": "deed.trtr.split_stone",
+      "any": [
+        {
+          "item": "trtr:plug_and_feathers"
+        }
+      ]
+    },
+    "cannon": {
+      "text": "deed.trtr.cannon",
+      "any": [
+        {
+          "item": "trtr:cannon_barrel"
+        }
+      ]
+    },
+    "compressed_air": {
+      "text": "deed.trtr.compressed_air",
+      "any": [
+        {
+          "item": "trtr:air_compressor"
+        }
+      ]
+    },
+    "pitch": {
+      "text": "deed.trtr.pitch",
+      "any": [
+        {
+          "item": "trtr:wood_tar"
+        },
+        {
+          "item": "trtr:coal_tar_pitch"
+        }
+      ]
+    },
+    "barge": {
+      "text": "deed.trtr.barge",
+      "any": [
+        {
+          "item": "trtr:barge"
+        }
+      ]
+    },
+    "fish_weir": {
+      "text": "deed.trtr.fish_weir",
+      "any": [
+        {
+          "item": "trtr:fish_weir"
+        }
+      ]
+    },
+    "wire_rope": {
+      "text": "deed.trtr.wire_rope",
+      "any": [
+        {
+          "item": "trtr:wire_rope"
+        }
+      ]
+    },
+    "case_hardening": {
+      "text": "deed.trtr.case_hardening",
+      "any": [
+        {
+          "milestone": "iron/carbon_depth"
+        }
+      ]
+    },
+    "turbine": {
+      "text": "deed.trtr.turbine",
+      "any": [
+        {
+          "item": "trtr:water_turbine"
+        }
+      ]
+    },
+    "high_voltage": {
+      "text": "deed.trtr.high_voltage",
+      "any": [
+        {
+          "milestone": "electric/high_voltage"
+        }
+      ]
+    },
+    "camshaft": {
+      "text": "deed.trtr.camshaft",
+      "any": [
+        {
+          "item": "trtr:camshaft"
+        }
+      ]
+    },
+    "gearbox": {
+      "text": "deed.trtr.gearbox",
+      "any": [
+        {
+          "item": "trtr:gearbox"
+        }
+      ]
+    },
+    "sintering": {
+      "text": "deed.trtr.sintering",
+      "any": [
+        {
+          "item": "trtr:sintered_metal_bar"
+        },
+        {
+          "milestone": "electric/tungsten_light"
+        }
+      ]
+    },
+    "lead": {
+      "text": "deed.trtr.lead",
+      "any": [
+        {
+          "item": "trtr:lead_ingot"
+        },
+        {
+          "item": "trtr:crude_lead"
+        }
+      ]
+    },
+    "thermite": {
+      "text": "deed.trtr.thermite",
+      "any": [
+        {
+          "item": "trtr:thermite_regulus"
+        }
+      ]
+    }
+  },
+  "books": {
+    "minecraft:sharpness": {
+      "needs": [
+        "temper"
+      ],
+      "read_by": [
+        "smith"
+      ]
+    },
+    "minecraft:unbreaking": {
+      "needs": [
+        "alloy_steel"
+      ],
+      "read_by": [
+        "smith",
+        "machinist"
+      ]
+    },
+    "minecraft:efficiency": {
+      "needs": [
+        "machine_tools",
+        "pneumatic_drill"
+      ],
+      "read_by": [
+        "miner",
+        "machinist"
+      ]
+    },
+    "minecraft:fortune": {
+      "needs": [
+        "assaying",
+        "ore_dressing"
+      ],
+      "read_by": [
+        "ore_dresser",
+        "assayer"
+      ]
+    },
+    "minecraft:fire_protection": {
+      "needs": [
+        "heat_proof"
+      ],
+      "read_by": [
+        "potter",
+        "glassmaker",
+        "lime_burner",
+        "smelter"
+      ]
+    },
+    "minecraft:respiration": {
+      "needs": [
+        "ventilation"
+      ],
+      "read_by": [
+        "miner"
+      ]
+    },
+    "minecraft:protection": {
+      "needs": [
+        "plate"
+      ],
+      "read_by": [
+        "smith"
+      ]
+    },
+    "minecraft:mending": {
+      "needs": [
+        "repair"
+      ],
+      "read_by": [
+        "carpenter",
+        "smith"
+      ]
+    },
+    "minecraft:silk_touch": {
+      "needs": [
+        "split_stone"
+      ],
+      "read_by": [
+        "mason"
+      ]
+    },
+    "minecraft:looting": {
+      "needs": [
+        "tanning"
+      ],
+      "read_by": [
+        "tanner",
+        "herder"
+      ]
+    },
+    "minecraft:blast_protection": {
+      "needs": [
+        "safety_lamp"
+      ],
+      "read_by": [
+        "miner"
+      ]
+    },
+    "minecraft:projectile_protection": {
+      "needs": [
+        "rolling"
+      ],
+      "read_by": [
+        "smith"
+      ]
+    },
+    "minecraft:feather_falling": {
+      "needs": [
+        "padding"
+      ],
+      "read_by": [
+        "weaver"
+      ]
+    },
+    "minecraft:aqua_affinity": {
+      "needs": [
+        "hydraulic_lime"
+      ],
+      "read_by": [
+        "mason"
+      ]
+    },
+    "minecraft:depth_strider": {
+      "needs": [
+        "waders"
+      ],
+      "read_by": []
+    },
+    "minecraft:frost_walker": {
+      "needs": [
+        "liquid_air"
+      ],
+      "read_by": [
+        "chemist"
+      ]
+    },
+    "minecraft:thorns": {
+      "needs": [
+        "nails"
+      ],
+      "read_by": []
+    },
+    "minecraft:smite": {
+      "needs": [
+        "silver"
+      ],
+      "read_by": [
+        "smelter"
+      ]
+    },
+    "minecraft:bane_of_arthropods": {
+      "needs": [
+        "arsenic"
+      ],
+      "read_by": [
+        "farmer"
+      ]
+    },
+    "minecraft:knockback": {
+      "needs": [
+        "river_power"
+      ],
+      "read_by": []
+    },
+    "minecraft:sweeping_edge": {
+      "needs": [
+        "sickle"
+      ],
+      "read_by": [
+        "farmer"
+      ]
+    },
+    "minecraft:fire_aspect": {
+      "needs": [
+        "black_powder"
+      ],
+      "read_by": []
+    },
+    "minecraft:power": {
+      "needs": [
+        "cannon"
+      ],
+      "read_by": []
+    },
+    "minecraft:punch": {
+      "needs": [
+        "compressed_air"
+      ],
+      "read_by": []
+    },
+    "minecraft:flame": {
+      "needs": [
+        "pitch"
+      ],
+      "read_by": [
+        "charcoal_burner"
+      ]
+    },
+    "minecraft:luck_of_the_sea": {
+      "needs": [
+        "barge"
+      ],
+      "read_by": [
+        "boatman"
+      ]
+    },
+    "minecraft:lure": {
+      "needs": [
+        "fish_weir"
+      ],
+      "read_by": []
+    },
+    "minecraft:loyalty": {
+      "needs": [
+        "wire_rope"
+      ],
+      "read_by": []
+    },
+    "minecraft:impaling": {
+      "needs": [
+        "case_hardening"
+      ],
+      "read_by": [
+        "smith"
+      ]
+    },
+    "minecraft:riptide": {
+      "needs": [
+        "turbine"
+      ],
+      "read_by": []
+    },
+    "minecraft:channeling": {
+      "needs": [
+        "high_voltage"
+      ],
+      "read_by": [
+        "electrician"
+      ]
+    },
+    "minecraft:multishot": {
+      "needs": [
+        "camshaft"
+      ],
+      "read_by": []
+    },
+    "minecraft:quick_charge": {
+      "needs": [
+        "gearbox"
+      ],
+      "read_by": []
+    },
+    "minecraft:piercing": {
+      "needs": [
+        "sintering"
+      ],
+      "read_by": []
+    },
+    "minecraft:density": {
+      "needs": [
+        "lead"
+      ],
+      "read_by": [
+        "smelter"
+      ]
+    },
+    "minecraft:breach": {
+      "needs": [
+        "thermite"
+      ],
+      "read_by": []
+    }
+  }
+}

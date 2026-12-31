@@ -221,6 +221,11 @@ public class SettlerEntity extends PathfinderMob {
         workDays = Math.max(0, days);
     }
 
+    /** 学堂里有讲他这一行的书（{@link ScribeBooks#taught}）：今天干的活多顶一天，直到熟练。每天结算前调用一次。 */
+    void study() {
+        if (workedToday && workDays < SettlerRules.SKILL_FULL_DAYS) workDays++;
+    }
+
     /** 这个工人相对玩家的产出率（效率 × 操作速度 × 工资系数）。 */
     public double output() {
         return SettlerRules.output(satisfaction, workDays, civLevel, paid);

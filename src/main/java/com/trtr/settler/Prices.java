@@ -42,6 +42,7 @@ public final class Prices {
         ensureRecipeRoutes();
         Economy economy = Economy.global();
         if (stack.is(SettlerModule.COIN.get())) return Coins.value(stack, civLevel);
+        if (stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK)) return ScribeBooks.value(stack, civLevel);
         // 靠成分区分的通用物品（矿块、金属粒、晶体、粉末……）没有自己的价：值多少看里面是什么。
         if (stack.has(com.trtr.TRTRComponents.COMPOSITION.get())
                 && (!economy.hasSeed(Store.id(stack)) || DERIVED.contains(Store.id(stack)))) {
