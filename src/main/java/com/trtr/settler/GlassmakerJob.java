@@ -10,8 +10,11 @@ import com.trtr.lime.LimeModule;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.GlassRules;
+import com.trtr.process.SettlerRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,7 +26,9 @@ import org.jetbrains.annotations.Nullable;
  * <ol>
  * <li>装 {@value #BATCHES} 份玻璃配合料、{@value #FUEL_PER_FIRING} 份燃料，点火；烧着的时候守着压风箱
  * （鼓风快用完才压一次，钾钙玻璃不鼓风化不开）。</li>
- * <li>澄清好了就挑料吹制：器形看手里的订单（{@code glass/…}），没有订单吹瓶子；壁厚总是均匀的——工人不失手。</li>
+ * <li>澄清好了就挑料吹制：器形看手里的订单（{@code glass/…}），没有订单吹瓶子。
+ * 手生的会吹坏（{@link #spoilChance}）：一半吹得太厚或太薄（只少用几次），一半吹破了，碎玻璃扔回坩埚重化；
+ * 干满 {@code SettlerRules.SKILL_FULL_DAYS} 天就不再失手。</li>
  * <li>吹成的制品送进 {@value #OVEN_RANGE} 格内的退火窑，加柴点火，退完火取出交货；没有退火窑就把未退火的制品直接交仓库。</li>
  * </ol>
  * "带徒弟"的凭据：主人背包里有过退了火的玻璃制品。
@@ -42,6 +47,12 @@ public final class GlassmakerJob extends Profession {
         super("glassmaker", 4);
     }
 
+    /** 鼓风一断窑就凉。 */
+    @Override
+    public int pause() {
+        return 20;
+    }
+
     @Override
     public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
         return state.is(LimeModule.GLASS_FURNACE.get());
@@ -57,6 +68,27 @@ public final class GlassmakerJob extends Profession {
         BlockPos pos = Work.nearest(level, station, OVEN_RANGE, 2, station,
                 (at, state) -> state.is(LimeModule.ANNEALING_OVEN.get()));
         return pos != null && level.getBlockEntity(pos) instanceof AnnealingOvenBlockEntity oven ? oven : null;
+    }
+
+    /** 新手十件里坏三件，随熟练度降到零。 */
+    public static double spoilChance(int workDays) {
+        return 0.3 * (1 - SettlerRules.skill(workDays));
+    }
+
+    private static void blow(SettlerEntity worker, ServerLevel level, GlassFurnaceBlockEntity furnace) {
+        Mixture gather = furnace.gather();
+        Glassware.Shape shape = WorkOrderItem.glass(worker.sheet());
+        GlassRules.Wall wall = GlassRules.Wall.EVEN;
+        double chance = spoilChance(worker.workDays());
+        double roll = level.getRandom().nextDouble();
+        if (roll < chance) wall = roll < chance / 4 ? GlassRules.Wall.THIN : GlassRules.Wall.THICK;
+        ItemStack ware = Glassware.blown(shape == null ? Glassware.Shape.BOTTLE : shape, gather, wall);
+        if (roll < chance && roll >= chance / 2) {
+            // It burst on the pipe: the cullet goes back into the pot.
+            level.playSound(null, furnace.getBlockPos(), SoundEvents.GLASS_BREAK, SoundSource.BLOCKS, 0.7F, 1.0F);
+            if (furnace.charge(ware)) return;
+        }
+        worker.carry(ware);
     }
 
     private static boolean stoke(SettlerEntity worker, FurnaceBlockEntity furnace, int upTo) {
@@ -102,11 +134,7 @@ public final class GlassmakerJob extends Profession {
         }
         // ---- gather and blow
         if (furnace.ready()) {
-            return new Task(station, 40, () -> {
-                Mixture gather = furnace.gather();
-                Glassware.Shape shape = WorkOrderItem.glass(worker.sheet());
-                worker.carry(Glassware.blown(shape == null ? Glassware.Shape.BOTTLE : shape, gather, GlassRules.Wall.EVEN));
-            });
+            return new Task(station, 40, () -> blow(worker, level, furnace));
         }
         Predicate<ItemStack> keep = BATCH.or(FUEL).or(oven != null ? HOT_WARE : stack -> false);
         if (worker.carried(keep.negate()) > 0) {

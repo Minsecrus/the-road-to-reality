@@ -312,6 +312,17 @@ public class SettlerPlantGameTests {
         pot.electrolyse(3 * faraday, 1);
         helper.assertTrue(!pot.anodeEffect() && pot.deposit().amountOf(ElectricSubstances.ALUMINUM) > 0.99, "Fed again, it makes metal again");
         helper.assertTrue(!electrician.workStep() && electrician.carriedCount() == 0, "And he stands by");
+        // On his round: a blown fuse gets a new link, an empty pile gets zinc.
+        BlockPos fusePos = new BlockPos(7, 2, 7);
+        BlockPos pilePos = new BlockPos(7, 2, 1);
+        helper.setBlock(fusePos, ElectricModule.FUSE_BOX.get());
+        helper.setBlock(pilePos, ElectricModule.VOLTAIC_PILE.get());
+        var fuse = (com.trtr.electric.ConductorBlockEntity) helper.getBlockEntity(fusePos);
+        var pile = (BatteryBlockEntity) helper.getBlockEntity(pilePos);
+        fuse.trip();
+        stock(helper, new ItemStack(ElectricModule.FUSE_LINK.get()), ElectricModule.metal(mix(ElectricSubstances.ZINC, 5)));
+        work(helper, electrician);
+        helper.assertTrue(!fuse.isOpen() && pile.zincMol() == 5, "Fuse replaced, pile recharged: " + fuse.isOpen() + ", " + pile.zincMol());
         finish(helper, settlement);
     }
 }

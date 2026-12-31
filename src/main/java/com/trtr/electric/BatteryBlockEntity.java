@@ -48,6 +48,16 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
         super(ElectricModule.BATTERY_ENTITY.get(), pos, state);
     }
 
+    /** 还剩的锌，mol。 */
+    public double zincMol() {
+        return zinc;
+    }
+
+    /** 丹尼尔电池铜极上沉积的铜，mol。 */
+    public double copperMol() {
+        return copper;
+    }
+
     public Kind kind() {
         return getBlockState().getBlock() instanceof ElectricBlock block ? block.kind() : Kind.PILE;
     }

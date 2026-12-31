@@ -97,7 +97,9 @@ public class SettlerWorksGameTests {
         helper.assertTrue(owner.gameMode.destroyBlock(helper.absolutePos(spot)), "The owner breaks rock himself");
         helper.assertTrue(assign(helper, owner, miner, flagPos) == null && miner.profession() == Professions.MINER, "Now he can train a miner");
 
-        stock(helper, new ItemStack(RockBreakModule.TIMBER_PROP_ITEM.get(), 6));
+        helper.assertTrue(!miner.workStep(), "He brings no tools of his own: no pick and no hammer in the store, no digging");
+        stock(helper, new ItemStack(RockBreakModule.TIMBER_PROP_ITEM.get(), 6), new ItemStack(TRTRItems.STONE_HAMMER.get()),
+                new ItemStack(TRTRItems.STONE_HAMMER.get()));
         work(helper, miner);
         // The whole heading is out. A prop carries the roof block over it and that block's four neighbours, so inside
         // the rock he timbers every other slice (one and three); the fourth, next to the open chamber, needs its own.
@@ -156,7 +158,8 @@ public class SettlerWorksGameTests {
         helper.assertTrue(!miner.workStep(), "He refuses to go in");
         helper.assertBlockPresent(Blocks.STONE, flagPos.east());
         Atmosphere.clear(level);
-        helper.assertTrue(miner.workStep(), "With the air cleared he starts on the face");
+        stock(helper, new ItemStack(TRTRItems.STONE_HAMMER.get()));
+        helper.assertTrue(miner.workStep() && miner.workStep(), "With the air cleared he takes a hammer and starts on the face");
         helper.assertBlockPresent(RockBreakModule.RUBBLE.get(), flagPos.east().above());
         finish(helper, settlement);
     }
@@ -252,14 +255,16 @@ public class SettlerWorksGameTests {
         owner.getInventory().clearContent();
         helper.assertTrue(assign(helper, owner, mason, flagPos) == null && mason.profession() == Professions.MASON, "A mason");
 
-        helper.assertTrue(mason.workStep() && !mason.workStep(), "He cracks the sandstone with the hammer, then wants a wedge");
+        stock(helper, new ItemStack(TRTRItems.STONE_HAMMER.get()));
+        helper.assertTrue(work(helper, mason) >= 2, "He cracks the sandstone with the hammer, then wants a wedge");
         helper.assertBlockPresent(Blocks.SANDSTONE, rock);
-        stock(helper, new ItemStack(RockBreakModule.WOODEN_WEDGE.get(), 2));
+        stock(helper, new ItemStack(RockBreakModule.WOODEN_WEDGE.get(), 2), com.trtr.fluid.WaterPails.fullWooden(),
+                new ItemStack(RockBreakModule.COPPER_CHISEL.get()));
         work(helper, mason);
         helper.assertBlockPresent(Blocks.AIR, rock);
         helper.assertTrue(stored(helper, RockBreakModule.SQUARED_STONE.get()) == 1 && stored(helper, RockBreakModule.STONE_BLANK.get()) == 0,
                 "The split-off blank is squared and delivered");
-        helper.assertTrue(mason.carried(stack -> stack.is(RockBreakModule.WOODEN_WEDGE.get())) == 1, "One wedge did it; he keeps the other");
+        helper.assertTrue(stored(helper, RockBreakModule.WOODEN_WEDGE.get()) == 1, "One wedge did it; the other is back in the store");
 
         // The wall: marked with the plan on the ground the way a player does it, four long and two high.
         ItemStack plan = new ItemStack(SettlerModule.BLUEPRINT.get());
@@ -288,6 +293,10 @@ public class SettlerWorksGameTests {
                 && !helper.getBlockState(new BlockPos(5, 3, 7)).is(SettlerModule.ASHLAR.get()),
                 "Seven squared stones lay seven blocks, bottom course first: " + laid);
         helper.assertTrue(stored(helper, RockBreakModule.SQUARED_STONE.get()) == 0, "One stone a block");
+        // No squared stone left: a brick finishes the wall, and mortar from the store points it.
+        stock(helper, new ItemStack(Items.BRICKS), new ItemStack(com.trtr.lime.LimeModule.HYDRAULIC_MORTAR.get()));
+        work(helper, mason);
+        helper.assertBlockPresent(com.trtr.lime.LimeModule.MORTARED_BRICKS.get(), new BlockPos(5, 3, 7));
         finish(helper, settlement);
     }
 
@@ -312,7 +321,12 @@ public class SettlerWorksGameTests {
         owner.getInventory().clearContent();
         helper.assertTrue(assign(helper, owner, smith, hearthPos) == null && smith.profession() == Professions.SMITH, "A smith");
 
-        stock(helper, new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), 4), new ItemStack(Items.CHARCOAL, 32),
+        // Two bars of tool steel and two of wrought iron; a cauldron beside the hearth to quench in.
+        ItemStack steel = new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), 2);
+        Workpieces.setCarbon(steel, com.trtr.process.Carburising.Profile.uniform(0.8));
+        helper.setBlock(new BlockPos(4, 2, 6), Blocks.WATER_CAULDRON.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.LayeredCauldronBlock.LEVEL, 3));
+        stock(helper, new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), 2), steel, new ItemStack(Items.CHARCOAL, 32),
                 new ItemStack(ToolKind.HAMMER.tool()), new ItemStack(ForgeModule.WOODEN_TONGS.get()));
         helper.assertTrue(!smith.workStep(), "No order, no work");
         smith.giveSheet(WorkOrderItem.of("forge/hoe_head"));
@@ -320,6 +334,8 @@ public class SettlerWorksGameTests {
         float health = smith.getHealth();
         forge(helper, smith, hearth, anvil, hoeHead, 1);
         helper.assertTrue(stored(helper, hoeHead) == 1, "A hoe head: two bars welded, drawn, bent and finished");
+        helper.assertTrue(stored(helper, stack -> stack.is(hoeHead) && Workpieces.treatment(stack).temper() == com.trtr.chem.IronProperties.Temper.BROWN) == 1,
+                "Steel first for a tool, quenched in the cauldron and tempered to brown");
         helper.assertTrue(smith.getHealth() < health && smith.injuredToday(),
                 "Four blows on hot iron without an apron: the sparks burnt him (" + smith.getHealth() + ")");
 

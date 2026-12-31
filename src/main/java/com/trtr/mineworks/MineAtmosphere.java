@@ -114,6 +114,11 @@ public final class MineAtmosphere {
             return swept;
         }
 
+        /** 冒瓦斯的煤面数。 */
+        public int firedampFaces() {
+            return firedampFaces;
+        }
+
         /** 扫到的明火数（火把、灯、营火、通风炉）。 */
         public int flames() {
             return flames.size() + largeFlames.size();

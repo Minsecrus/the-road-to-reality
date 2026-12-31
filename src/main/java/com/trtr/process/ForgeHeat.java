@@ -6,6 +6,8 @@ import com.trtr.chem.Heat;
  * 热工件的温度规则（docs/013 锻打·工件温度）：离火冷却、在火里升温、按含碳量划分的温区、锻炉火温。
  */
 public final class ForgeHeat {
+    /** 锻炉每一步（一秒）的刻数。 */
+    public static final int STEP_TICKS = 20;
     /** 离火后每秒向环境冷却 3%。 */
     public static final double COOLING_PER_SECOND = 0.03;
     /**

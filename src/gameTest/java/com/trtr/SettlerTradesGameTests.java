@@ -338,6 +338,7 @@ public class SettlerTradesGameTests {
         apprentice(helper, owner, glassmaker, CORE,
                 Glassware.annealed(Glassware.blown(Glassware.Shape.BOTTLE, glass, GlassRules.Wall.EVEN)), Professions.GLASSMAKER);
         glassmaker.giveSheet(WorkOrderItem.of("glass/flask"));
+        glassmaker.setWorkDays(com.trtr.process.SettlerRules.SKILL_FULL_DAYS); // an old hand does not spoil a piece
 
         ItemStack batch = Compositions.with(LimeModule.GLASS_BATCH.get(), GlassRules.potashBatch(false));
         batch.setCount(3);
@@ -414,8 +415,9 @@ public class SettlerTradesGameTests {
         civ(helper, 6);
         helper.assertTrue(assign(helper, owner, stoker, CENTER) == null && stoker.profession() == Professions.STOKER, "A stoker");
 
-        stock(helper, new ItemStack(Items.CHARCOAL, 12));
+        stock(helper, new ItemStack(Items.CHARCOAL, 12), new ItemStack(IronworksModule.WATER_GAUGE.get()), new ItemStack(IronworksModule.SAFETY_VALVE.get()));
         work(helper, stoker);
+        helper.assertTrue(boiler.hasWaterGauge() && boiler.boiler().safetyValve(), "He fits the gauge and the valve the store has");
         helper.assertTrue(boiler.boiler().fuelJoules() > 0 && !boiler.boiler().lit(), "Fuel on the grate, but he will not light a dry boiler");
         ItemStack[] buckets = {new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.WATER_BUCKET)};
         stock(helper, buckets);
@@ -456,6 +458,16 @@ public class SettlerTradesGameTests {
         helper.assertTrue(stored(helper, IronworksModule.TURNED_BUSHING.get()) == 2 && lathe.input().isEmpty() && machinist.carriedCount() == 0,
                 "Two bushings in the store: " + stored(helper, IronworksModule.TURNED_BUSHING.get()));
         helper.assertTrue(stored(helper, Items.BREAD) == 1, "Bread is not a blank");
+
+        // A screw lathe with the wrong screw in it: he changes the lead screw for the one the order needs.
+        helper.setBlock(CENTER, IronworksModule.SCREW_LATHE.get());
+        MachineToolBlockEntity screwLathe = (MachineToolBlockEntity) helper.getBlockEntity(CENTER);
+        screwLathe.installScrew(new ItemStack(IronworksModule.LEAD_SCREW.get()));
+        machinist.giveSheet(WorkOrderItem.of("machine/lead_screw"));
+        stock(helper, new ItemStack(IronworksModule.CRUDE_LEAD_SCREW.get()), new ItemStack(com.trtr.forge.ForgeModule.WROUGHT_IRON_BAR.get()));
+        work(helper, machinist);
+        helper.assertTrue(screwLathe.screwPrecision() == 1 && !screwLathe.input().isEmpty() && stored(helper, IronworksModule.LEAD_SCREW.get()) == 1,
+                "The crude screw is in, the better one in the store, and a bar on the lathe");
         finish(helper, settlement);
     }
 }

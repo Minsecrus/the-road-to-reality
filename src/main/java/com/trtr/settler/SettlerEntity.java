@@ -31,7 +31,6 @@ import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MoveTowardsRestrictionGoal;
-import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
@@ -48,7 +47,7 @@ import org.jetbrains.annotations.Nullable;
  * 测试里直接调 {@link #workStep()}。行商是同一种实体，带货不带床位。
  *
  * <p>危害：居民是普通生物，火、爆炸、塌方落石、怪物、窒息、摔落对他们和对玩家一样。
- * 一氧化碳、铅烟等还没有可调用的接口，暂时不受影响。
+ * 毒气、铅烟、缺氧见 {@link #hazardSecond}；光手拿热活见 {@link HotHands}。
  */
 public class SettlerEntity extends PathfinderMob {
     private static final EntityDataAccessor<Integer> TINT = SynchedEntityData.defineId(SettlerEntity.class, EntityDataSerializers.INT);
@@ -119,6 +118,7 @@ public class SettlerEntity extends PathfinderMob {
     public SettlerEntity(EntityType<? extends SettlerEntity> type, Level level) {
         super(type, level);
         setPersistenceRequired();
+        moveControl = new SettlerNavigation.Climber(this);
         if (getNavigation() instanceof GroundPathNavigation ground) {
             ground.setCanOpenDoors(true);
         }
@@ -140,13 +140,18 @@ public class SettlerEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         goalSelector.addGoal(0, new FloatGoal(this));
-        goalSelector.addGoal(1, new OpenDoorGoal(this, true));
+        goalSelector.addGoal(1, new SettlerNavigation.Door(this));
         goalSelector.addGoal(1, new LeaveFumesGoal(this));
         goalSelector.addGoal(2, new WorkGoal(this));
         goalSelector.addGoal(3, new MoveTowardsRestrictionGoal(this, 1.0));
         goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.8));
         goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 6.0F));
         goalSelector.addGoal(6, new RandomLookAroundGoal(this));
+    }
+
+    @Override
+    protected net.minecraft.world.entity.ai.navigation.PathNavigation createNavigation(Level level) {
+        return new SettlerNavigation(this, level);
     }
 
     @Override
@@ -353,6 +358,11 @@ public class SettlerEntity extends PathfinderMob {
      */
     public boolean canHandle(double temperatureK) {
         return com.trtr.process.ProtectionRules.canHandle(temperatureK, gear());
+    }
+
+    /** 手被热工件烫了一下，记工伤。 */
+    boolean scald(float amount) {
+        return burn(amount);
     }
 
     private boolean burn(float amount) {
@@ -656,6 +666,7 @@ public class SettlerEntity extends PathfinderMob {
         super.customServerAiStep();
         if (tickCount % 20 == 0 && level() instanceof ServerLevel air && !isTrader()) {
             hazardSecond(air);
+            HotHands.second(this, air);
         }
         if (tickCount % 10 == 0 && level() instanceof ServerLevel road) {
             updateRoadSpeed(road);
@@ -851,7 +862,7 @@ public class SettlerEntity extends PathfinderMob {
         departDay = tag.contains("depart_day") ? tag.getLong("depart_day") : Long.MAX_VALUE;
     }
 
-    /** 头在棕烟里就跑：先往营火跑，营火也在烟里就随便找一处干净的地方。 */
+    /** 头在棕烟里（矿工还看井下的坏空气）就跑：先往营火跑，营火也在烟里就随便找一处干净的地方。 */
     static final class LeaveFumesGoal extends Goal {
         private final SettlerEntity settler;
 
@@ -861,7 +872,8 @@ public class SettlerEntity extends PathfinderMob {
         }
 
         private static boolean foul(SettlerEntity settler, BlockPos pos) {
-            return settler.level() instanceof ServerLevel server && com.trtr.latechem.HazardEvents.foulAir(server, pos) != null;
+            return settler.level() instanceof ServerLevel server && (com.trtr.latechem.HazardEvents.foulAir(server, pos) != null
+                    || settler.profession() instanceof MinerJob && MinerJob.badAir(server, pos));
         }
 
         @Override
@@ -897,34 +909,33 @@ public class SettlerEntity extends PathfinderMob {
     }
 
     /**
-     * 平时的工作循环：问职业下一步做什么，寻路走到目标旁边，按工人的效率等够时间，再执行。
-     * 夜里不干活；走不到（两百刻没靠近）就放弃这一步，过一会儿重新计划。
+     * 平时的工作循环：问职业下一步做什么，寻路走到目标旁边（{@link Reach} 判断到没到），按工人的效率等够时间，再执行。
+     * 夜里不干活；走不到（{@link Reach#GIVE_UP_TICKS} 刻没靠近）就放弃这一步，过一会儿重新计划；同一处接连走不到就告诉主人。
      */
     static final class WorkGoal extends Goal {
-        private static final double REACH = 3.0;
-        private static final int GIVE_UP_TICKS = 200;
         private final SettlerEntity settler;
+        private final Reach reach;
         @Nullable
         private Profession.Task task;
-        private int cooldown;
+        /** 到这一刻（实体的刻数）再计划下一步。 */
+        private int idleUntil;
         private int wait;
-        private int walking;
-        /** 这一趟走到过离目标多近：又近了一格就不算走不动。 */
-        private double closest;
 
         WorkGoal(SettlerEntity settler) {
             this.settler = settler;
+            reach = new Reach(settler);
             setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
         @Override
         public boolean canUse() {
-            if (settler.isTrader() || settler.profession() == null || !settler.level().isDay() || --cooldown > 0) {
+            if (settler.isTrader() || settler.profession() == null || !settler.level().isDay() || settler.tickCount < idleUntil) {
                 return false;
             }
             task = settler.planTask();
             if (task == null) {
-                cooldown = 100;
+                Profession profession = settler.profession();
+                idleUntil = settler.tickCount + (profession == null ? 100 : profession.pause());
             }
             return task != null;
         }
@@ -938,21 +949,7 @@ public class SettlerEntity extends PathfinderMob {
         public void start() {
             wait = SettlerRules.actionTicks(task.playerTicks(), settler.satisfaction, settler.workDays, settler.civLevel,
                     settler.paid);
-            walking = 0;
-            closest = Double.MAX_VALUE;
-            walk();
-        }
-
-        private void walk() {
-            BlockPos target = task.target();
-            settler.getNavigation().moveTo(target.getX() + 0.5, target.getY(), target.getZ() + 0.5, 1.0);
-        }
-
-        private boolean arrived() {
-            BlockPos target = task.target();
-            double dx = settler.getX() - (target.getX() + 0.5);
-            double dz = settler.getZ() - (target.getZ() + 0.5);
-            return dx * dx + dz * dz <= REACH * REACH && Math.abs(settler.getY() - target.getY()) <= 8;
+            reach.start(task.target());
         }
 
         @Override
@@ -965,20 +962,15 @@ public class SettlerEntity extends PathfinderMob {
             if (task == null) return;
             BlockPos target = task.target();
             settler.getLookControl().setLookAt(target.getX() + 0.5, target.getY() + 0.5, target.getZ() + 0.5);
-            if (!arrived()) {
-                double left = Math.sqrt(settler.distanceToSqr(target.getX() + 0.5, target.getY(), target.getZ() + 0.5));
-                if (left < closest - 1) {
-                    closest = left;
-                    walking = 0;
+            if (!reach.arrived()) {
+                if (settler.profession() instanceof CarterJob carter && carter.leading(settler)) return; // the ox is behind: he waits for it
+                if (reach.step()) return;
+                if (reach.hopeless() && settler.level() instanceof ServerLevel server && settler.settlement() != null) {
+                    Settlements.notify(server, settler.settlement(), Component.translatable("message.trtr.settler_cannot_reach",
+                            settler.getName(), target.getX(), target.getY(), target.getZ()));
                 }
-                if (++walking > GIVE_UP_TICKS) {
-                    task = null;
-                    cooldown = 60;
-                } else if (settler.profession() instanceof CarterJob carter && carter.leading(settler)) {
-                    return; // the ox is behind: he waits for it
-                } else if (settler.getNavigation().isDone()) {
-                    walk();
-                }
+                task = null;
+                idleUntil = settler.tickCount + 60;
                 return;
             }
             settler.getNavigation().stop();
