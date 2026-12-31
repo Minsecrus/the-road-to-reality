@@ -38,7 +38,7 @@ T['block.trtr.pitchblende_float'] = ('沥青铀矿转石', 'Pitchblende Float')
 DEPOSITS = {
     # Erzgebirge, Cornwall: narrow veins in granite with pyrite, galena and silver; the silver mines threw pitchblende on the dump
     'uranium_vein': {
-        'frequency': 0.35, 'host': ['granite'],
+        'frequency': 1.18, 'host': ['granite'],
         'shape': {'type': 'vein', 'length': [22, 36], 'thickness': [1, 2], 'depth': 36, 'dip': [65, 90]},
         'bodies': {'count': [1, 3], 'spread': 9}, 'top': [2, 12],
         'zones': [{'name': 'lode', 'from': 0, 'ores': [{'block': 'trtr:pitchblende_ore', 'weight': 4}, {'block': 'trtr:pyrite_ore'},
@@ -46,7 +46,7 @@ DEPOSITS = {
         'indicators': {'float': {'block': 'trtr:pitchblende_float', 'radius': 18, 'density': 0.02}}},
     # Colorado Plateau: yellow carnotite soaked into sandstone where old plants had lain
     'sandstone_uranium': {
-        'frequency': 0.4, 'host': ['sandstone', 'red_sandstone'],
+        'frequency': 1.26, 'host': ['sandstone', 'red_sandstone'],
         'shape': {'type': 'layer', 'radius': [12, 22], 'thickness': [1, 3]}, 'top': [3, 18], 'grade_bias': -0.2,
         'zones': [{'name': 'roll', 'from': 0, 'ores': [{'block': 'trtr:carnotite_ore'}]}]},
 }
