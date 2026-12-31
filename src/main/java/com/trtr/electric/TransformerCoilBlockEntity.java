@@ -39,7 +39,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     /** 满载时绕组损耗和铁损，电解铜绕组。 */
     private static final double COPPER_LOSS = 0.012, IRON_LOSS = 0.008;
 
-    protected enum Role { IDLE, PRIMARY, SECONDARY }
+    public enum Role { IDLE, PRIMARY, SECONDARY }
 
     protected Role role = Role.IDLE;
     private int wires;
@@ -105,7 +105,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
 
     @Override
     public boolean accepts(ElectricSupply supply) {
-        return true; // what it cannot use it simply does not pass on
+        return supply.alternating(); // direct current makes no changing field: nothing gets across, nothing is drawn
     }
 
     /** 铁芯吃不吃得消这个电压。 */
@@ -181,7 +181,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
             role = others > 0 && takesPrimary() ? Role.PRIMARY : Role.IDLE;
         }
         received = role == Role.PRIMARY ? demandWatts() * ratio : 0;
-        wantedVars = role == Role.SECONDARY ? result.reactive() : 0;
+        wantedVars = role == Role.SECONDARY ? result.reactive() * result.ratio() : 0; // a dead line draws none
         if (role != Role.SECONDARY) wanted = 0;
         ElectricSupply out = supply();
         if (out != null && out.volts() > 2 * ElectricSupply.LOW_VOLTS && generationWatts() > 0) {

@@ -1,6 +1,7 @@
 package com.trtr.civ;
 
 import com.mojang.serialization.MapCodec;
+import com.trtr.process.CivLedger;
 import com.trtr.TRTR;
 import com.trtr.TRTRItems;
 import com.trtr.TRTRLootModifiers;
@@ -48,7 +49,7 @@ public final class CivModule {
     public static final TagKey<Item> BANNED_ALWAYS = itemTag("banned_loot/always");
     /** 僵尸一族的作物掉落（胡萝卜、土豆）：作物只来自遗迹和野生植株。 */
     public static final TagKey<Item> BANNED_MOB_CROPS = itemTag("banned_loot/mob_crops");
-    /** 文明等级低于 {@code level} 时从战利品里剔除的物品；level 取 1～8。 */
+    /** 文明等级低于 {@code level} 时从战利品里剔除的物品；level 从 1 起。 */
     public static TagKey<Item> bannedUntil(int level) {
         return BANNED_UNTIL[level - 1];
     }
@@ -133,7 +134,7 @@ public final class CivModule {
 
     @SuppressWarnings("unchecked")
     private static TagKey<Item>[] bannedUntilTags() {
-        TagKey<Item>[] tags = new TagKey[com.trtr.process.CivLedger.MAX_LEVEL];
+        TagKey<Item>[] tags = new TagKey[CivLedger.MAX_LEVEL];
         for (int level = 1; level <= tags.length; level++) {
             tags[level - 1] = itemTag("banned_loot/until_level_" + level);
         }

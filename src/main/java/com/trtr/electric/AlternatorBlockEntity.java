@@ -96,6 +96,16 @@ public class AlternatorBlockEntity extends DynamoBlockEntity {
         return new Rotor();
     }
 
+    /** 把转子拨到一周的某处（测试和展览用）。 */
+    public void setPhase(double cycles) {
+        phase = cycles;
+        phaseTick = level.getGameTime();
+    }
+
+    public boolean thrown() {
+        return thrown > 0;
+    }
+
     public double hertz() {
         return pulled > 0 ? pulled : Synchronism.RATED_HERTZ * Math.max(0, ratio()) + TRIMS[trim];
     }
