@@ -225,12 +225,6 @@
     "trtr:piston_pump",
     "trtr:brine_well",
     "trtr:frasch_well",
-    "trtr:welded_rail",
-    "trtr:selenium_cell",
-    "trtr:cableway_tower",
-    "trtr:ashlar",
-    "trtr:stone_slab_road",
-    "trtr:well",
     "trtr:pitchblende_ore",
     "trtr:carnotite_ore",
     "trtr:radiation_monitor",
@@ -247,6 +241,12 @@
     "trtr:pile_console",
     "trtr:heavy_water_cell",
     "trtr:fuel_rack",
-    "trtr:fuel_cask"
+    "trtr:fuel_cask",
+    "trtr:welded_rail",
+    "trtr:selenium_cell",
+    "trtr:cableway_tower",
+    "trtr:ashlar",
+    "trtr:stone_slab_road",
+    "trtr:well"
   ]
 }
