@@ -3642,5 +3642,22 @@
   "item.trtr.raw_ceramic_pipe": "陶管坯",
   "message.trtr.skim_from_top": "渣浮在上面，从炉口扒",
   "message.trtr.blast_furnace.charcoal_crushed": "木炭太脆，九格以上的炉子会把它压成粉；换焦炭",
-  "message.trtr.blast_furnace.anthracite_cold": "无烟煤要热风才烧得起来，先把热风烧到 550 K"
+  "message.trtr.blast_furnace.anthracite_cold": "无烟煤要热风才烧得起来，先把热风烧到 550 K",
+  "reaction.trtr.causticizing_potash": "熟石灰把钾碱换成了苛性钾",
+  "reaction.trtr.causticizing_soda": "熟石灰把纯碱换成了烧碱，沉下白垩",
+  "reaction.trtr.copper_cementation": "铁在胆水里裹上了一层红铜",
+  "reaction.trtr.copper_sulfate_from_oxide": "氧化铜溶进硫酸，水变蓝了",
+  "reaction.trtr.iron_in_acid": "铁在酸里冒泡，慢慢溶掉",
+  "reaction.trtr.limestone_hydrochloric": "石灰石在盐酸里冒泡，溶没了",
+  "reaction.trtr.limestone_sulfuric": "石灰石在硫酸里冒泡，结出石膏",
+  "reaction.trtr.neutralisation_lime_hydrochloric": "熟石灰中和了盐酸",
+  "reaction.trtr.neutralisation_lime_nitric": "熟石灰中和了硝酸",
+  "reaction.trtr.neutralisation_lime_sulfuric": "熟石灰中和了硫酸，沉下石膏",
+  "reaction.trtr.neutralisation_potash_nitric": "苛性钾中和硝酸，成了硝石",
+  "reaction.trtr.neutralisation_soda_hydrochloric": "烧碱中和盐酸，成了盐水",
+  "reaction.trtr.neutralisation_soda_sulfuric": "烧碱中和硫酸，成了芒硝水",
+  "reaction.trtr.nitre_conversion": "硝土的水遇钾碱，沉下白垩，留下硝石",
+  "reaction.trtr.soda_ash_hydrochloric": "纯碱在盐酸里冒泡，成了盐水",
+  "reaction.trtr.soda_ash_sulfuric": "纯碱在硫酸里冒泡，成了芒硝水",
+  "reaction.trtr.sulfur_trioxide_hydration": "白雾溶进水里，成了硫酸"
 }
