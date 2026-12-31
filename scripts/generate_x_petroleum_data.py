@@ -398,6 +398,7 @@ lang({
     'tooltip.trtr.drill_bit': ('牙轮钻头，磨 40 格', 'A roller bit, good for 40 blocks'),
     'tooltip.trtr.pump_jack': ('装在不再自喷的井上，接轴抽油', 'Fit it on a dead well and drive it by shaft'),
     'tooltip.trtr.oil_can': ('装润滑油，往轴承和齿轮箱上注：损耗减半，管一天', 'Lubricating oil for bearings and gearboxes: half the loss, for a day'),
+    'tooltip.trtr.oil_can_level': ('壶里还有 %s mB', '%s mB left in the can'),
     'tooltip.trtr.paraffin_wax': ('和线捻在一起就是蜡烛', 'Twist it round a string for candles'),
     'tooltip.trtr.asphalt': ('和砾石拌成沥青路面；防水', 'Mix with gravel for road metal; waterproof'),
     'tooltip.trtr.oil_sand': ('裹着沥青的砂：丢进裂化釜干馏', 'Sand bound with bitumen: retort it in the cracking still'),

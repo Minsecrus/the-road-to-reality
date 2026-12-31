@@ -3929,5 +3929,6 @@
   "advancement.trtr.oil.cracked": "断链",
   "advancement.trtr.oil.cracked.desc": "汽油不够就把长链打断——油不是定数。",
   "advancement.trtr.oil.sweet_oil": "脱了硫的灯",
-  "advancement.trtr.oil.sweet_oil.desc": "熏黑灯罩的那点硫，被氢领走了。"
+  "advancement.trtr.oil.sweet_oil.desc": "熏黑灯罩的那点硫，被氢领走了。",
+  "tooltip.trtr.oil_can_level": "壶里还有 %s mB"
 }
