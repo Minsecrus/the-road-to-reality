@@ -48,6 +48,9 @@ import net.minecraft.world.phys.Vec3;
 /**
  * 装着内燃机的车（docs/040）：发动机和机座上的同一套规则（{@link Motor}），走多快由功率、重量、路面和轮胎算。
  * 坐上去按前后左右开；停着时发动机没有起动机就得拿摇把摇。潜行右键打开货厢。没人在车上半分钟，发动机自己停。
+ *
+ * <p>车不是实心的（不覆写 canBeCollidedWith），和牛车一样：寻路只看方块，看不见实体，实心的车是一堵走不过去又绕不开的墙，
+ * 下了车的车夫、牵着的牛都会顶在上面。
  */
 public abstract class MotorVehicle extends VehicleEntity implements ContainerEntity {
     private static final EntityDataAccessor<Boolean> RUNNING = SynchedEntityData.defineId(MotorVehicle.class, EntityDataSerializers.BOOLEAN);
@@ -403,17 +406,6 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
             }
         }
         return super.getDismountLocationForPassenger(passenger);
-    }
-
-    /** 停着的车是实心的，人和牲口穿不过去。 */
-    @Override
-    public boolean canBeCollidedWith() {
-        return !isRemoved();
-    }
-
-    @Override
-    public boolean canCollideWith(Entity other) {
-        return other.canBeCollidedWith() && !isPassengerOfSameVehicle(other);
     }
 
     @Override
