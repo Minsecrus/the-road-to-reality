@@ -41,7 +41,7 @@ public record LineEnd(BlockPos pos, SupportKind kind, int turn, int layers) {
     private Vec3 grip(int index, Vec3 toward) {
         return switch (kind) {
             case POLE -> pixel(index == 0 ? -15 : 15, 7.5 + 3 * layers);
-            case TOWER -> index == 2 ? pixel(13, 26 - 2 * layers) : pixel(index == 0 ? -22 : 22, 3 - 2 * layers);
+            case TOWER -> index == 2 ? pixel(13, 26 - 2 * layers) : pixel(index == 0 ? -21 : 21, 3 - 2 * layers);
             case BUSHING -> {
                 Direction out = Direction.from3DDataValue(turn);
                 Vec3 tip = centre().add(Vec3.atLowerCornerOf(out.getNormal()).scale((-4.5 + 1.4 * layers) / 16));

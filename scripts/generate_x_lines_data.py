@@ -134,7 +134,7 @@ def tower_head(turned):
         m.box(-16, 3.9, z, 32, 6.1, z, 'lattice_truss', only='ns', n=('lattice_truss', [0, 0, 16, 4]), s=('lattice_truss', [0, 0, 16, 4]))
     for x in (-16, 31):
         m.box(x, 3, 6.4, x + 1, 7, 9.6, STEEL)
-    for x in (-15, 29):
+    for x in (-14, 28):
         m.box(x, 2.9, 7, x + 2, 3.9, 9, 'trim:cast')
     m.box(8, 26, 6.6, 23, 27.2, 9.4, STEEL).box(20, 25.9, 7, 22, 26.4, 9, 'trim:cast')  # the short arm on top
     return m
@@ -142,7 +142,7 @@ def tower_head(turned):
 
 def tower_layer(turned, layer):
     m = new(turned, PORCELAIN)
-    for x, y in ((-14, 3), (30, 3), (21, 26)):
+    for x, y in ((-13, 3), (29, 3), (21, 26)):
         shed(m, x, y - 2 * layer, 8, 5, 2, 1.8)
     return m
 

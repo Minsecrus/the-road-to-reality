@@ -178,9 +178,7 @@ public final class LineData extends SavedData {
     }
 
     private void connect(LineSpan span) {
-        if (!ensureJoined(span.a) || !ensureJoined(span.b) || !graph().connect(span.a.pos, span.b.pos, span)) {
-            join(span.a); // the merged network would be too large: the span hangs there unconnected
-        }
+        if (ensureJoined(span.a) && ensureJoined(span.b)) graph().connect(span.a.pos, span.b.pos, span);
     }
 
     /** 横担转过来对着线。 */
