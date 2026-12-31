@@ -216,6 +216,12 @@ def created_in_code() -> dict:
 
 # Where the items come from that no data file names, checked in the code. Words a player can act on; {id} is an item.
 BY_HAND = {
+    'yellowcake': '铀浸出液里加氨水或过氧化氢，沉底后空手刮出', 'radium_barium_chloride': '铀矿浸出剩的渣用热纯碱液换过、盐酸溶开、蒸干后刮出',
+    'zinc_sulfide': '硫酸锌溶液里加硫化钠沉出白粉，整堆放进合成格分份', 'silver_nitrate': '银溶在硝酸里蒸干，整堆放进合成格分份',
+    'counter_wire': '管式炉出的钨粉整堆放进合成格分份', 'uranium_pellets': '二氧化铀整堆放进合成格分份', 'uranium_rod': '{thermite_pot}里用镁还原出的铀放进合成格分份',
+    'fuel_can': '铝块放进合成格分份', 'nuclear_graphite': '{graphite_block}在{tube_furnace}里通氯气提纯，取出后放进合成格分份',
+    'metal_fuel_slug': '{uranium_rod}和{fuel_can}合成', 'oxide_fuel_slug': '{uranium_pellets}和{fuel_can}合成',
+    'heavy_water_flask': '从{heavy_water_cell}里空手取', 'phosphorus_tracer': '{sulfur_capsule}在运转着的{pile_console}里照够以后弹出', 'developed_plate': '{photographic_plate}压过样品后右键冲洗',
     'red_mud': '{bauxite}在{bayer_digester}里溶出后，沉在{settling_tank}或滤架底下，漏斗或空手取出，一块铝土矿剩一件',
     'guano': '洞里倒挂的蝙蝠不时掉在地上', 'chrome_charge': '含铬铁矿的{crushed_ore}或精矿和{soda_ash}合成', 'chrome_clinker': '{chrome_charge}入窑烧到 1300 K 以上',
     'chrome_salt': '{chrome_clinker}水浸，黄液里加硫酸和二氧化硫水转绿，蒸干后刮出',

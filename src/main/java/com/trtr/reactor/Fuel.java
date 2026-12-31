@@ -16,15 +16,18 @@ import net.minecraft.world.item.TooltipFlag;
  *
  * @param inspected 照过相，罐封得严
  * @param burned    烧了多少 MWd
- * @param since     哪一刻出的堆（游戏刻），在堆里和没进过堆是 -1
+ * @param since     哪一刻出的堆（游戏刻），在堆里和没进过堆是 {@link #NEVER}
  * @param burst     包壳破了
  */
 public record Fuel(boolean inspected, double burned, long since, boolean burst) {
-    public static final Fuel FRESH = new Fuel(false, 0, -1, false);
+    public static final long NEVER = Long.MIN_VALUE;
+    public static final Fuel FRESH = new Fuel(false, 0, NEVER, false);
+    /** 照过相的新棒。 */
+    public static final Fuel INSPECTED = new Fuel(true, 0, NEVER, false);
     public static final Codec<Fuel> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             Codec.BOOL.optionalFieldOf("inspected", false).forGetter(Fuel::inspected),
             Codec.DOUBLE.optionalFieldOf("burned", 0.0).forGetter(Fuel::burned),
-            Codec.LONG.optionalFieldOf("since", -1L).forGetter(Fuel::since),
+            Codec.LONG.optionalFieldOf("since", NEVER).forGetter(Fuel::since),
             Codec.BOOL.optionalFieldOf("burst", false).forGetter(Fuel::burst)).apply(instance, Fuel::new));
 
     /** 没照过相的棒，每一根有这么大的机会封得不严（汉福德头几批退回去的约这个数）。 */
@@ -50,7 +53,7 @@ public record Fuel(boolean inspected, double burned, long since, boolean burst) 
     /** 出堆多少天了（游戏分钟）。 */
     public static double days(ItemStack stack, long now) {
         Fuel fuel = of(stack);
-        return fuel.since < 0 ? 0 : RadiationRules.days(now - fuel.since);
+        return fuel.since == NEVER ? 0 : RadiationRules.days(now - fuel.since);
     }
 
     /** 一米外 mSv/h。 */

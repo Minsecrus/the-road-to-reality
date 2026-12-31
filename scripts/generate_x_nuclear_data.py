@@ -274,7 +274,9 @@ T.update({f'reaction.trtr.{name}': words for name, words in REACTIONS.items()})
 
 # ---- prices: uranium was a glass colour worth little; radium was the dearest thing there was
 write('data/trtr/trtr/economy/nuclear.json', {'values': {
-    '~~U': {'0': 0.15}, '~radium_barium_chloride': {'8': 40}, 'trtr:pitchblende_float': {'0': 0.6}, 'trtr:developed_plate': {'0': 0.5}}})
+    '~~U': {'0': 0.15}, '~radium_barium_chloride': {'0': 40}, 'trtr:pitchblende_float': {'0': 0.6}, 'trtr:developed_plate': {'0': 0.5},
+    # what comes out of the cells and the pile: an hour of 60 kW, a minute of a reactor
+    'trtr:heavy_water_flask': {'0': 30}, 'trtr:phosphorus_tracer': {'0': 12}, 'trtr:uranium_rod': {'0': 2}}})
 
 # ---- advancements: a page of their own
 def node(name, icon, parent, words, text, criteria=None):
@@ -548,6 +550,14 @@ T.update({
     'message.trtr.operator_trip': ('%s：反应堆自己停了，等它凉下来我再开', '%s: the pile has tripped. I will start it again when it has cooled'),
     'message.trtr.operator_no_fuel': ('%s：有燃料烧到头了，仓库里没有新的燃料棒', '%s: some of the fuel is spent and there are no fresh slugs in the store'),
     'profession.trtr.reactor_operator': ('反应堆值班员', 'Reactor Operator'), 'profession.trtr.health_physicist': ('剂量员', 'Health Physicist'),
+})
+T.update({
+    'compat.trtr.category.nuclear': ('放射性与核燃料', 'Radioactivity and Nuclear Fuel'),
+    'compat.trtr.cond.portioning': ('整堆单独放进合成格，有多少料分多少份', 'Put the whole heap in the grid by itself; it is shared out into as many as it holds'),
+    'compat.trtr.cond.graphite_purification': ('管式炉里通氯气，带走硼', 'Chlorine over it in the tube furnace carries off the boron'),
+    'compat.trtr.cond.canning': ('合成格里装罐，料里的杂质一起封进去', 'Canned in the grid; whatever impurity the uranium holds goes in with it'),
+    'compat.trtr.cond.irradiation': ('放进运转着的反应堆控制台：一兆瓦的堆照一分钟', 'In the console of a running pile: a minute at one megawatt'),
+    'compat.trtr.cond.heavy_water': ('重水电解槽，直流 60 kW 一刻钟', 'In the heavy water cell, a quarter of an hour at 60 kW of direct current'),
 })
 node('critical', 'fuel_channel', 'geiger', ('自己烧下去', 'It Goes On by Itself'), ('让一座石墨堆临界', 'Bring a pile to criticality'))
 node('electricity', 'pile_console', 'critical', ('核电', 'Nuclear Electricity'), ('让反应堆的热带动发电机', 'Drive a generator with the heat of the pile'))

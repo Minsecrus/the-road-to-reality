@@ -4053,5 +4053,19 @@
   "advancement.trtr.nuclear.electricity": "Nuclear Electricity",
   "advancement.trtr.nuclear.electricity.desc": "Drive a generator with the heat of the pile",
   "advancement.trtr.nuclear.storage": "Given to the Rock",
-  "advancement.trtr.nuclear.storage.desc": "Load cooled fuel into a dry cask"
+  "advancement.trtr.nuclear.storage.desc": "Load cooled fuel into a dry cask",
+  "compat.trtr.category.nuclear": "Radioactivity and Nuclear Fuel",
+  "compat.trtr.cond.portioning": "Put the whole heap in the grid by itself; it is shared out into as many as it holds",
+  "compat.trtr.cond.graphite_purification": "Chlorine over it in the tube furnace carries off the boron",
+  "compat.trtr.cond.canning": "Canned in the grid; whatever impurity the uranium holds goes in with it",
+  "compat.trtr.cond.irradiation": "In the console of a running pile: a minute at one megawatt",
+  "compat.trtr.cond.heavy_water": "In the heavy water cell, a quarter of an hour at 60 kW of direct current",
+  "showcase.trtr.rig.yellowcake": "From uranium ore to yellowcake",
+  "showcase.trtr.rig.yellowcake.hint": "Rich ore, sulfuric acid and pyrolusite in the leaching tank; in the settling tank ammonia brings the uranium down as yellowcake and a hopper lifts it out; the kiln fires yellowcake to the trioxide",
+  "showcase.trtr.rig.radium_and_counters": "Radium and the instruments",
+  "showcase.trtr.rig.radium_and_counters.hint": "Sixteen radium tubes in the chest: the left monitor sees them through air and drops its signal, the right one stands behind lead and keeps its lamp lit\nCharge the electroscope with an empty hand and watch the leaves\nThe gamma gauge reads the barrel through its side\nA luminous plate hangs in the dark box",
+  "showcase.trtr.rig.graphite_pile": "Graphite pile (hazard)",
+  "showcase.trtr.rig.graphite_pile.hint": "Seven metres a side, 252 slugs of metal, six rods, set at 1.8 MW\nTwo fans carry the heat to two water-tube boilers and two turbines, each with a generator and an arc lamp; the water turbine beside it supplies the station\nClick the middle of the console for details, the knobs for power, sneak-use to shut down\nThe spent fuel in the pond on the right shines blue\nStay outside the lead wall",
+  "showcase.trtr.rig.heavy_water": "Heavy water",
+  "showcase.trtr.rig.heavy_water.hint": "A water turbine and dynamo work the cells: the water left behind grows heavier, the hydrogen goes to the holder\nTake full flasks with an empty hand\nA moderator tank stands beside it"
 }

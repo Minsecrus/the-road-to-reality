@@ -152,7 +152,7 @@ public final class ReactorModule {
             ItemStack cores = new ItemStack(stack.is(METAL_SLUG.get()) ? URANIUM_ROD.get() : URANIUM_PELLETS.get(), Math.max(1, leaky));
             if (stack.has(TRTRComponents.COMPOSITION.get())) cores.set(TRTRComponents.COMPOSITION.get(), stack.get(TRTRComponents.COMPOSITION.get()));
             stack.shrink(leaky);
-            if (!stack.isEmpty()) new Fuel(true, 0, -1, false).on(stack);
+            if (!stack.isEmpty()) Fuel.INSPECTED.on(stack);
             if (leaky > 0) KnappingMenu.give(player, cores);
             return leaky == 0 ? Component.translatable("message.trtr.radiograph.slugs_sound") : Component.translatable("message.trtr.radiograph.slugs", leaky);
         });

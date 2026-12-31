@@ -47,6 +47,7 @@ public enum ProcessCategory {
     ELECTRIC_HEAT("trtr:resistance_furnace", "trtr:arc_furnace"),
     SYNTHESIS("trtr:ammonia_converter", "trtr:gas_producer", "trtr:shift_converter", "trtr:gas_compressor",
             "trtr:ammonia_burner", "trtr:bayer_digester", "trtr:rotary_kiln", "trtr:tube_furnace", "trtr:steel_ladle"),
+    NUCLEAR("trtr:metal_fuel_slug", "trtr:pile_console", "trtr:tube_furnace", "trtr:heavy_water_cell"),
     REACTION("trtr:crucible");
 
     private final List<String> workstations;
