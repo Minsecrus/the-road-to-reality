@@ -533,6 +533,10 @@ public final class Atmosphere {
                     victim.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 120, 0, true, false));
                     if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_styrene"), true);
                 }
+                case HEXAMETHYLENEDIAMINE -> {
+                    level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
+                    if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_hexamethylenediamine"), true);
+                }
             }
             if (hazard == GasRules.Hazard.ACID_MIST) {
                 if (severity >= 2) burnInMist(level, victim);

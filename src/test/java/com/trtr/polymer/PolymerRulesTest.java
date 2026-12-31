@@ -100,6 +100,21 @@ class PolymerRulesTest {
         assertTrue(PolymerRules.HDPE_MIN_ATM < PolymerRules.WATER_POT_VENT_ATM);
     }
 
+    /** 纤维的窗口自洽（docs/046）：干釜的夹套温度在尼龙缩聚窗口里；芳纶的缩聚窗口冷得够着常温、
+     * 热不过水解线；熔纺的门槛在尼龙 66 的熔点之上。 */
+    @Test
+    void fibreWindowsAreReachable() {
+        Reaction.Condition nylon = PolymerReactions.NYLON_POLYCONDENSATION.condition();
+        assertTrue(nylon.minTempK() <= PolymerRules.JACKET_K && PolymerRules.JACKET_K <= nylon.maxTempK(),
+                "干釜的 540 K 必须落在缩聚窗口里");
+        Reaction.Condition aramid = PolymerReactions.ARAMID_POLYCONDENSATION.condition();
+        assertTrue(aramid.minTempK() <= Heat.AMBIENT_K && Heat.AMBIENT_K <= aramid.maxTempK(), "冷缸常温就走");
+        assertTrue(aramid.maxTempK() < 373, "热了酰氯先被水解，窗口必须冷");
+        assertTrue(PolymerRules.NYLON_SPIN_K > PolymerSubstances.NYLON66.meltK(), "纺位在熔点之上");
+        // 带水的釜恒温在 373：尼龙的窗口够不着——干釜才是它的家
+        assertTrue(nylon.minTempK() > 373);
+    }
+
     /** 耐蚀表的聚合物行说到做到：聚乙烯装碱和盐酸、PTFE 装氢氟酸都完好，铁装那几样会坏。 */
     @Test
     void polymerRowsHoldWhatIronCannot() {

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:nylon_rope"
+    }
+  ],
+  "result": {
+    "id": "trtr:rope",
+    "count": 3
+  }
+}

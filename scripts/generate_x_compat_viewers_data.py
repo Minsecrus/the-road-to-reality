@@ -375,6 +375,7 @@ TAGS = {
     'trtr:materials/asbestos': ('石棉', 'Asbestos'), 'trtr:materials/borax': ('硼砂', 'Borax'), 'trtr:materials/carbon_filler': ('碳粉料', 'Carbon Filler'),
     'trtr:materials/coke': ('焦炭', 'Coke'), 'trtr:materials/copper_gauze': ('铜网', 'Copper Gauze'), 'trtr:materials/pig_iron': ('生铁', 'Pig Iron'),
     'trtr:materials/pitch': ('沥青', 'Pitch'), 'trtr:sealed_sources': ('放射源', 'Sealed Sources'),
+    'trtr:materials/nylon_cloth': ('尼龙布', 'Nylon Cloth'), 'trtr:materials/aramid_cloth': ('芳纶布', 'Aramid Cloth'),
     'trtr:precision/1': ('一级以上精度的零件', 'Parts of Precision 1 or Better'), 'trtr:precision/2': ('二级以上精度的零件', 'Parts of Precision 2 or Better'),
     'trtr:precision/3': ('三级以上精度的零件', 'Parts of Precision 3 or Better'), 'trtr:precision/4': ('四级精度的零件', 'Parts of Precision 4'),
     'trtr:woodworking_tools/saw': ('锯', 'Saws'), 'trtr:woodworking_tools/chisel': ('凿子', 'Chisels'), 'trtr:woodworking_tools/plane': ('刨子', 'Planes'),

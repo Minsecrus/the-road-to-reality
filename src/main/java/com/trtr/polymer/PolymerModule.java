@@ -162,6 +162,30 @@ public final class PolymerModule {
     public static final DeferredItem<Item> BUNA_TYRE = item("buna_tyre");
 
     // —— 物品：塑料 ——
+    // —— 物品：两种纤维（docs/046 纤维一节）——
+    /** 己二酸：硝酸氧化环己醇，凉了从缸底刮出。 */
+    public static final DeferredItem<Item> ADIPIC_ACID = item("adipic_acid");
+    /** 尼龙 66 切片：干釜里熔融缩聚出的料，一件 0.5 mol 链节。 */
+    public static final DeferredItem<Item> NYLON_CHIPS = item("nylon_chips");
+    /** 没拉伸的尼龙丝：熔纺刚出孔板的样子，软而无力——冷拉过才结实。 */
+    public static final DeferredItem<Item> NYLON_FILAMENT = item("nylon_filament");
+    /** 冷拉过的尼龙纱：分子链顺着丝排齐，这一步才是尼龙结实的来历。 */
+    public static final DeferredItem<Item> NYLON_YARN = item("nylon_yarn");
+    public static final DeferredItem<Item> NYLON_CLOTH = item("nylon_cloth");
+    public static final DeferredItem<Item> NYLON_ROPE = item("nylon_rope");
+    public static final DeferredItem<Item> NYLON_BELT = item("nylon_belt");
+    public static final DeferredItem<net.minecraft.world.item.FishingRodItem> NYLON_FISHING_ROD = I("nylon_fishing_rod",
+            () -> new net.minecraft.world.item.FishingRodItem(new Item.Properties().durability(256)));
+    /** 尼龙帘布的充气胎（1947 起的载重胎）：帘线不霉不沤，满载跑不热。 */
+    public static final DeferredItem<Item> NYLON_GREEN_TYRE = item("nylon_green_tyre");
+    public static final DeferredItem<Item> NYLON_TYRE = item("nylon_tyre");
+    public static final DeferredItem<Item> TEREPHTHALIC_ACID = item("terephthalic_acid");
+    public static final DeferredItem<Item> PHENYLENEDIAMINE = item("phenylenediamine");
+    /** PPTA 树脂：冷缸里缩聚沉出的黄粉。不熔，只认浓硫酸。 */
+    public static final DeferredItem<Item> PPTA_RESIN = item("ppta_resin");
+    public static final DeferredItem<Item> ARAMID_YARN = item("aramid_yarn");
+    public static final DeferredItem<Item> ARAMID_CLOTH = item("aramid_cloth");
+
     public static final DeferredItem<Item> POLYETHYLENE = item("polyethylene");
     /** 低压（高密度）聚乙烯：Phillips 1951——同一种链节，链直料硬。 */
     public static final DeferredItem<Item> HDPE = item("hdpe");
@@ -206,7 +230,10 @@ public final class PolymerModule {
             "film", "coil_former", "ptfe_sheet", "vulcanising_pan", "autoclave", "soot_channel",
             "extruder", "calender", "insulated_cable", "film_sheet", "pvc_pipe", "plastic_pail", "plastic_tank",
             "ptfe_lined_tank", "sbr_rubber", "sbr_tread", "buna_tread", "sbr_green_tyre", "sbr_tyre", "buna_tyre",
-            "hdpe", "hdpe_pipe", "plastic_drum", "hdpe_tank");
+            "hdpe", "hdpe_pipe", "plastic_drum", "hdpe_tank",
+            "adipic_acid", "nylon_chips", "nylon_filament", "nylon_yarn", "nylon_cloth", "nylon_rope", "nylon_belt",
+            "nylon_fishing_rod", "nylon_green_tyre", "nylon_tyre",
+            "terephthalic_acid", "phenylenediamine", "ppta_resin", "aramid_yarn", "aramid_cloth");
 
     public static void init(IEventBus modBus) {
         PolymerSubstances.bootstrap();
@@ -223,6 +250,16 @@ public final class PolymerModule {
         TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.METHANE_CHLORINATION);
         TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.CHLOROFORM_FLUORINATION);
         TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.R22_PYROLYSIS);
+        // 尼龙与芳纶的管式炉步（docs/046 纤维一节）：苯酚过镍加氢，己二酸舟通氨和氢，二甲苯配对苯二甲酸通氯
+        TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.PHENOL_HYDROGENATION);
+        TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.HMDA_SYNTHESIS);
+        TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.TPC_CHLORINATION);
+        // 缸里的步：硝酸氧化（己二酸、对苯二甲酸）、再硝化与铁屑还原（苯二胺）、冷缩聚（PPTA）
+        FluidReactions.append(PolymerReactions.ADIPIC_OXIDATION);
+        FluidReactions.append(PolymerReactions.TPA_OXIDATION);
+        FluidReactions.append(PolymerReactions.DINITRATION);
+        FluidReactions.append(PolymerReactions.PPD_REDUCTION);
+        FluidReactions.append(PolymerReactions.ARAMID_POLYCONDENSATION);
         // 丁苯的三步前两步也在管式炉：铝上通氯得氯化铝，氯化铝舟上苯加乙烯成乙苯，铬绿舟上乙苯脱氢出苯乙烯
         TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.ALUMINUM_CHLORIDE_SYNTHESIS);
         TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.ETHYLBENZENE_SYNTHESIS);
@@ -232,6 +269,17 @@ public final class PolymerModule {
 
         // 凝出来的生胶从沉淀里刮成块
         VesselBlockEntity.registerSolidForm(PolymerSubstances.NATURAL_RUBBER, RUBBER_COAGULUM, PolymerRules.COAGULUM_MOL);
+        // 纤维一章从缸底刮出的四样：己二酸、对苯二甲酸、苯二胺、PPTA
+        VesselBlockEntity.registerSolidForm(PolymerSubstances.ADIPIC_ACID, ADIPIC_ACID, 1);
+        VesselBlockEntity.registerSolidForm(PolymerSubstances.TEREPHTHALIC_ACID, TEREPHTHALIC_ACID, 1);
+        VesselBlockEntity.registerSolidForm(PolymerSubstances.PHENYLENEDIAMINE, PHENYLENEDIAMINE, 1);
+        VesselBlockEntity.registerSolidForm(PolymerSubstances.PPTA, PPTA_RESIN, 1);
+
+        // 冷拉：纺出的尼龙丝在锭子上拉到四五倍长，分子链排齐才结实（卡罗瑟斯实验室里就是用手拉的）
+        LifeItems.SpindleItem.registerSpun(NYLON_FILAMENT, () -> new ItemStack(NYLON_YARN.get()));
+        // 织机也织两种新纱：四绞一匹
+        com.trtr.life.LifeBlocks.BatchBlock.registerWeave(NYLON_YARN, () -> new ItemStack(NYLON_CLOTH.get()));
+        com.trtr.life.LifeBlocks.BatchBlock.registerWeave(ARAMID_YARN, () -> new ItemStack(ARAMID_CLOTH.get()));
 
         // 有机模块的热压模也压聚合物的活：生胎在模里定型硫化（真实轮胎就在硫化模里出来），PVC 压成线圈骨架
         com.trtr.organic.MouldingPressBlockEntity.registerMoulding(new com.trtr.organic.MouldingPressBlockEntity.Moulding(
@@ -239,10 +287,16 @@ public final class PolymerModule {
         com.trtr.organic.MouldingPressBlockEntity.registerMoulding(new com.trtr.organic.MouldingPressBlockEntity.Moulding(
                 SBR_GREEN_TYRE, SBR_TYRE, 1, null));
         com.trtr.organic.MouldingPressBlockEntity.registerMoulding(new com.trtr.organic.MouldingPressBlockEntity.Moulding(
+                NYLON_GREEN_TYRE, NYLON_TYRE, 1, null));
+        com.trtr.organic.MouldingPressBlockEntity.registerMoulding(new com.trtr.organic.MouldingPressBlockEntity.Moulding(
                 PVC_RESIN, COIL_FORMER, 1, null));
 
         // 根在捣矿机/磨里碾开，洗出胶乳
         PowerRecipes.registerMilling(stack -> stack.is(RUBBER_ROOT.get()) ? new ItemStack(CRUSHED_RUBBER_ROOT.get()) : null);
+
+        // 倒进河里的芳烃毒鱼，和有机模块的苯、甲苯一个记法
+        com.trtr.environment.Pollution.registerWaterFouler(PolymerSubstances.XYLENE, 2);
+        com.trtr.environment.Pollution.registerWaterFouler(PolymerSubstances.DINITROBENZENE, 4);
 
         // 蒲公英科的直根作物：吃钾，耐碱土（中亚草原的原产地土壤偏碱）
         com.trtr.process.CropNeeds.register("trtr:kok_saghyz", com.trtr.process.SoilRules.needs(
@@ -266,6 +320,9 @@ public final class PolymerModule {
         Tyres.register(SBR_TYRE, new Tyres.Tyre(25, 0.65, 90_000, 2.5));
         // 丁钠胶（苏联 SK、德国数字 Buna）发黏、掉块：树和草都没有时的权宜，几千公里就磨穿。
         Tyres.register(BUNA_TYRE, new Tyres.Tyre(14, 0.8, 6_000, 2.0));
+        // 尼龙帘布（1947 年起先上卡车和飞机）：帘线不沤不疲劳、跑不热——同样的丁苯胎面，
+        // 满载的折磨从 2.5 倍落到 1.2 倍，这正是"尼龙胎拉得动重货"的来历。寿命数为玩法选的。
+        Tyres.register(NYLON_TYRE, new Tyres.Tyre(25, 0.65, 90_000, 1.2));
 
         // 缺省成分：机器和定价按它记账
         Compositions.registerDefault(stack -> {
@@ -312,6 +369,28 @@ public final class PolymerModule {
                 return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.POLYBUTADIENE, 2 * PolymerRules.COAGULUM_MOL)
                         .plus(IronworksChemistry.SULFUR, 2 * BUNA_SULFUR_MOL).plus(TRTRSubstances.CARBON, 2 * BUNA_BLACK_MOL)
                         .plus(TRTRSubstances.CELLULOSE, 0.5);
+            }
+            // 纤维一章（docs/046）：中间体一件 1 mol，纱一绞 0.25 mol，布一匹四绞
+            if (stack.is(ADIPIC_ACID.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.ADIPIC_ACID, 1);
+            if (stack.is(TEREPHTHALIC_ACID.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.TEREPHTHALIC_ACID, 1);
+            if (stack.is(PHENYLENEDIAMINE.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.PHENYLENEDIAMINE, 1);
+            if (stack.is(PPTA_RESIN.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.PPTA, 1);
+            if (stack.is(NYLON_CHIPS.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.NYLON66, 0.5);
+            if (stack.is(NYLON_FILAMENT.get()) || stack.is(NYLON_YARN.get())) {
+                return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.NYLON66, PolymerRules.YARN_MOL);
+            }
+            if (stack.is(NYLON_CLOTH.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.NYLON66, 1);
+            if (stack.is(ARAMID_YARN.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.PPTA, PolymerRules.YARN_MOL);
+            if (stack.is(ARAMID_CLOTH.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.PPTA, 1);
+            if (stack.is(NYLON_ROPE.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.NYLON66, 0.75);
+            if (stack.is(NYLON_BELT.get())) {
+                return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.NYLON66, 2)
+                        .plus(PolymerSubstances.NATURAL_RUBBER, PolymerRules.COAGULUM_MOL);
+            }
+            if (stack.is(NYLON_GREEN_TYRE.get()) || stack.is(NYLON_TYRE.get())) {
+                return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.SBR, 2 * SBR_ITEM_MOL)
+                        .plus(IronworksChemistry.SULFUR, 2 * SBR_SULFUR_MOL).plus(TRTRSubstances.CARBON, 2 * SBR_BLACK_MOL)
+                        .plus(PolymerSubstances.NYLON66, 2);
             }
             if (stack.is(CARBON_BLACK.get())) return Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON, PolymerRules.BLACK_MOL_PER_ITEM);
             if (stack.is(POLYETHYLENE.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.POLYETHYLENE, 2);

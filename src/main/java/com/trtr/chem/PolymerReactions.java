@@ -107,6 +107,59 @@ public final class PolymerReactions {
             .reactant(TETRAFLUOROETHYLENE, 1).product(PTFE, 1)
             .condition(over(280, 378, TRTRSubstances.OXYGEN)).build());
 
+    // —— 尼龙 66（卡罗瑟斯 1935）。杜邦最初的工业路线从苯酚起：苯酚加氢成环己醇（气相过镍，1930 年代即有），
+    // 硝酸氧化成己二酸（至今的实法，副产一氧化二氮——己二酸厂是 N2O 最大的工业来源），
+    // 己二酸加氨脱水、再加氢成己二胺。脱水（磷酸盐上成己二腈）和加氢（镍上）两步都是"料舟装催化剂、
+    // 通气、看温度窗"，玩家在本章已做过两回，按模组的并步规矩并成一步记总账，写在 docs/046。
+    public static final Reaction PHENOL_HYDROGENATION = add(Reaction.of("phenol_hydrogenation")
+            .reactant(OrganicSubstances.PHENOL, 1).reactant(TRTRSubstances.HYDROGEN, 3)
+            .product(CYCLOHEXANOL, 1)
+            .condition(over(400, 480, SynthesisSubstances.NICKEL)).build());
+    /** 硝酸氧化（60～80 ℃，工业自 1940 年代）：2 mol 硝酸对 1 mol 环己醇，副产笑气放空。 */
+    public static final Reaction ADIPIC_OXIDATION = add(Reaction.of("adipic_oxidation")
+            .reactant(CYCLOHEXANOL, 1).reactant(FluidSubstances.NITRIC_ACID, 2)
+            .product(ADIPIC_ACID, 1).product(NITROUS_OXIDE, 1).product(TRTRSubstances.WATER, 2)
+            .condition(window(330, 373)).build());
+    /** 并步的总账：己二酸（舟里的熔液）通氨和氢过镍。真实分两步（570～620 K 成己二腈，再 400 K 镍上加氢）。 */
+    public static final Reaction HMDA_SYNTHESIS = add(Reaction.of("hmda_synthesis")
+            .reactant(ADIPIC_ACID, 1).reactant(FluidSubstances.AMMONIA, 2).reactant(TRTRSubstances.HYDROGEN, 4)
+            .product(HEXAMETHYLENEDIAMINE, 1).product(TRTRSubstances.WATER, 4)
+            .condition(over(570, 610, SynthesisSubstances.NICKEL)).build());
+    /** 熔融缩聚（杜邦的高压釜，543～558 K）：等摩尔的酸和胺，脱两份水。干釜的夹套（540 K）正好压在窗口里。 */
+    public static final Reaction NYLON_POLYCONDENSATION = add(Reaction.of("nylon_polycondensation")
+            .reactant(ADIPIC_ACID, 1).reactant(HEXAMETHYLENEDIAMINE, 1)
+            .product(NYLON66, 1).product(TRTRSubstances.WATER, 2)
+            .condition(window(500, 560)).build());
+
+    // —— 芳纶（PPTA，1965）。对苯二甲酸走杜邦 Amoco 之前的稀硝酸氧化路线（1949 起），和己二酸同一口缸、
+    // 同一种氧化剂；酰氯走苯三氯甲基化的归中法（侧链氯化到六氯对二甲苯，再与对苯二甲酸归中，
+    // 两步同炉同舟，按并步规矩记一条总账）；二胺照苯胺紫的老办法——热混酸再硝化一步、铁屑还原。
+    public static final Reaction TPA_OXIDATION = add(Reaction.of("tpa_oxidation")
+            .reactant(XYLENE, 2).reactant(FluidSubstances.NITRIC_ACID, 6)
+            .product(TEREPHTHALIC_ACID, 2).product(NITROUS_OXIDE, 3).product(TRTRSubstances.WATER, 7)
+            .condition(window(340, 373)).build());
+    /** 侧链氯化 + 归中（370～410 K，二甲苯沸点之下免得蒸走）：一份二甲苯配一份对苯二甲酸，氯化氢从管口出去。 */
+    public static final Reaction TPC_CHLORINATION = add(Reaction.of("tpc_chlorination")
+            .reactant(XYLENE, 1).reactant(TEREPHTHALIC_ACID, 1).reactant(FluidSubstances.CHLORINE, 6)
+            .product(TEREPHTHALOYL_CHLORIDE, 2).product(FluidSubstances.HYDROCHLORIC_ACID, 8)
+            .condition(window(370, 410)).build());
+    /** 热混酸再硝化一步（333 K 之上——苯胺紫那一章特意不让它热过的正是这一步）。 */
+    public static final Reaction DINITRATION = add(Reaction.of("benzene_dinitration")
+            .reactant(OrganicSubstances.NITROBENZENE, 1).reactant(FluidSubstances.NITRIC_ACID, 1)
+            .product(DINITROBENZENE, 1).product(TRTRSubstances.WATER, 1)
+            .condition(over(333, 373, FluidSubstances.SULFURIC_ACID)).build());
+    /** 贝尚还原的翻版：两个硝基要 12 个电子，铁屑给足。 */
+    public static final Reaction PPD_REDUCTION = add(Reaction.of("ppd_reduction")
+            .reactant(DINITROBENZENE, 2).reactant(TRTRSubstances.IRON, 9).reactant(TRTRSubstances.WATER, 4)
+            .product(PHENYLENEDIAMINE, 2).product(TRTRSubstances.MAGNETITE, 3)
+            .condition(over(340, 373, FluidSubstances.HYDROCHLORIC_ACID)).build());
+    /** 低温缩聚（杜邦 1965 的实法在酰胺溶剂里、5～25 ℃）：缸里的水顶替溶剂（注明），冷是真的闸——
+     * 热了酰氯先被水解掉。氯化氢留在缸里成盐酸。 */
+    public static final Reaction ARAMID_POLYCONDENSATION = add(Reaction.of("aramid_polycondensation")
+            .reactant(TEREPHTHALOYL_CHLORIDE, 1).reactant(PHENYLENEDIAMINE, 1)
+            .product(PPTA, 1).product(FluidSubstances.HYDROCHLORIC_ACID, 2)
+            .condition(window(273, 310)).build());
+
     // —— 槽法炭黑：天然气的小火舔着铁槽，缺氧的火心把碳析在槽底上。配平按火心一份计。
     public static final Reaction CHANNEL_BLACK = add(Reaction.of("channel_black")
             .reactant(PetroleumSubstances.METHANE, 1).reactant(TRTRSubstances.OXYGEN, 1)

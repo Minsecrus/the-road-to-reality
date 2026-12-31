@@ -935,6 +935,20 @@ public final class LifeBlocks {
     public static final class BatchBlock extends FacingBlock {
         public static final int BATCH = 4;
         public static final IntegerProperty FILL = IntegerProperty.create("fill", 0, BATCH);
+        /** 这一批装的是哪种料：0 是老料（线、油籽），其余按登记次序。旧存档读入按 0。 */
+        public static final IntegerProperty KIND = IntegerProperty.create("kind", 0, 2);
+        /** 扩展点：织机也织别的纱（聚合物模块的尼龙纱、芳纶纱）。一批只装一种。 */
+        private static final java.util.List<Weave> WEAVES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+        public record Weave(Supplier<? extends Item> input, Supplier<ItemStack> output) {}
+
+        public static void registerWeave(Supplier<? extends Item> input, Supplier<ItemStack> output) {
+            if (WEAVES.size() >= KIND.getPossibleValues().size() - 1) {
+                throw new IllegalStateException("the loom's kind property has no room left");
+            }
+            WEAVES.add(new Weave(input, output));
+        }
+
         private final Supplier<? extends Item> input;
         private final Supplier<ItemStack> output;
 
@@ -942,21 +956,33 @@ public final class LifeBlocks {
             super(properties, north);
             this.input = input;
             this.output = output;
-            registerDefaultState(defaultBlockState().setValue(FILL, 0));
+            registerDefaultState(defaultBlockState().setValue(FILL, 0).setValue(KIND, 0));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             super.createBlockStateDefinition(builder);
-            builder.add(FILL);
+            builder.add(FILL, KIND);
+        }
+
+        /** 手里的东西算第几种料；装不进返回 -1。登记的纱只有织机认。 */
+        private int kindOf(ItemStack stack) {
+            if (stack.is(input.get()) || (this == LifeModule.OIL_PRESS.get() && stack.is(LifeGaps.OIL_SEEDS))) return 0;
+            if (this == LifeModule.HAND_LOOM.get()) {
+                for (int i = 0; i < WEAVES.size(); i++) {
+                    if (stack.is(WEAVES.get(i).input().get())) return i + 1;
+                }
+            }
+            return -1;
         }
 
         @Override
         protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                 Player player, InteractionHand hand, BlockHitResult hit) {
             int fill = state.getValue(FILL);
-            boolean takes = stack.is(input.get()) || (this == LifeModule.OIL_PRESS.get() && stack.is(LifeGaps.OIL_SEEDS));
-            if (fill >= BATCH || !takes) {
+            int kind = kindOf(stack);
+            // 开了头就得用同一种料织完
+            if (fill >= BATCH || kind < 0 || (fill > 0 && kind != state.getValue(KIND))) {
                 return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             }
             if (!allowed(player, level, pos)) {
@@ -964,7 +990,7 @@ public final class LifeBlocks {
             }
             if (!level.isClientSide()) {
                 stack.consume(1, player);
-                level.setBlock(pos, state.setValue(FILL, fill + 1), 3);
+                level.setBlock(pos, state.setValue(FILL, fill + 1).setValue(KIND, kind), 3);
                 level.playSound(null, pos, SoundEvents.WOOD_HIT, SoundSource.BLOCKS, 0.5F, 1.2F);
             }
             return itemDone(level);
@@ -976,8 +1002,9 @@ public final class LifeBlocks {
                 return InteractionResult.PASS;
             }
             if (!level.isClientSide()) {
-                level.setBlock(pos, state.setValue(FILL, 0), 3);
-                KnappingMenu.give(player, output.get());
+                int kind = state.getValue(KIND);
+                level.setBlock(pos, state.setValue(FILL, 0).setValue(KIND, 0), 3);
+                KnappingMenu.give(player, kind == 0 ? output.get() : WEAVES.get(kind - 1).output().get());
             }
             return done(level);
         }
@@ -985,7 +1012,9 @@ public final class LifeBlocks {
         @Override
         protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
             if (!state.is(newState.getBlock()) && state.getValue(FILL) > 0) {
-                Block.popResource(level, pos, new ItemStack(input.get(), state.getValue(FILL)));
+                int kind = state.getValue(KIND);
+                Item loaded = kind == 0 ? input.get() : WEAVES.get(kind - 1).input().get();
+                Block.popResource(level, pos, new ItemStack(loaded, state.getValue(FILL)));
             }
             super.onRemove(state, level, pos, newState, moved);
         }

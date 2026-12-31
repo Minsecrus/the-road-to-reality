@@ -344,6 +344,18 @@ BY_HAND = {
     'pvc_pipe': '{extruder}换上管口模，喂{pvc_resin}',
     'ptfe_sheet': '{ptfe_resin}在{resistance_furnace}里烧到 650 K 保温烧结',
     'pneumatic_tyre': '{green_tyre}进火上的{moulding_press}定型硫化',
+    # 两种纤维（docs/046）
+    'adipic_acid': '环己醇加硝酸在缸里煮热（别过沸），凉了白晶沉底刮出',
+    'terephthalic_acid': '二甲苯加硝酸在缸里煮热，白粉沉底刮出',
+    'phenylenediamine': '苯在热混酸里再硝化一步，投铁屑加盐酸煮还原，晶体沉底刮出',
+    'ppta_resin': '对苯二甲酰氯{crystals}和{phenylenediamine}投进**冷**缸，黄粉沉底刮出',
+    'nylon_chips': '{adipic_acid}丢进干的{autoclave}、己二胺蒸气接进气口，架火保温，潜行空手取',
+    'nylon_filament': '{extruder}换上纺丝口模、机筒烧过 543 K，喂{nylon_chips}',
+    'nylon_yarn': '手持{spindle}，另一只手拿{nylon_filament}冷拉',
+    'nylon_cloth': '{hand_loom}上用四绞{nylon_yarn}织',
+    'aramid_yarn': '{ppta_resin}进装上纺丝口模的{extruder}，倒进一罐浓硫酸，不用火',
+    'aramid_cloth': '{hand_loom}上用四绞{aramid_yarn}织',
+    'nylon_tyre': '{nylon_green_tyre}进火上的{moulding_press}定型硫化',
 }
 NOT_FOR_PLAYERS = {'creative_rock_drill'}  # given only by the creative menu
 FLOATS = {'malachite_float', 'cassiterite_float', 'galena_float', 'hematite_float', 'magnetite_float'}

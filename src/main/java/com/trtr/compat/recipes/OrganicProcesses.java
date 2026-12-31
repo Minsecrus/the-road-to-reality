@@ -32,7 +32,9 @@ public final class OrganicProcesses {
                         .in("trtr:gas_holder", 1).in(oil(OrganicSubstances.CREOSOTE, 1))
                         .out(oils(Mixture.of(Heat.AMBIENT_K, OrganicSubstances.CREOSOTE, 1)
                                 .plus(OrganicSubstances.BENZENE, Coking.gasPerCoal().amountOf(OrganicSubstances.BENZENE))
-                                .plus(OrganicSubstances.TOLUENE, Coking.gasPerCoal().amountOf(OrganicSubstances.TOLUENE))))
+                                .plus(OrganicSubstances.TOLUENE, Coking.gasPerCoal().amountOf(OrganicSubstances.TOLUENE))
+                                .plus(com.trtr.chem.PolymerSubstances.XYLENE,
+                                        Coking.gasPerCoal().amountOf(com.trtr.chem.PolymerSubstances.XYLENE))))
                         .cond("wash_oil", Arg.num(Absorption.WASH_OIL_PICKUP * 100), Arg.num(Absorption.LIGHT_OIL_K))
                         .build(),
                 // 甑加精馏柱分馏：轻油、酚和萘的中油、杂酚油、蒽油各切一段，沥青留在釜底。

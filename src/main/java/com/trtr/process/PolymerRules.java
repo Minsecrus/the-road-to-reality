@@ -109,6 +109,7 @@ public final class PolymerRules {
         if (polymer == PolymerSubstances.POLYETHYLENE || polymer == PolymerSubstances.HDPE
                 || polymer == PolymerSubstances.POLYBUTADIENE) return 2.0;
         if (polymer == PolymerSubstances.SBR) return 0.5;
+        if (polymer == PolymerSubstances.NYLON66) return 0.5; // 一件切片 113 g
         return 1.0;
     }
 
@@ -129,6 +130,16 @@ public final class PolymerRules {
     public static final double PIPE_POLYMER_MOL = 2.0;
     public static final double FILM_POLYMER_MOL = 0.25;
     public static final double HOSE_RUBBER_MOL = 1.0;
+
+    // —— 纺丝口模（docs/046 纤维一节）——
+    /** 熔纺尼龙要的机筒温度：尼龙 66 熔 537 K，纺位比熔点高几度。 */
+    public static final double NYLON_SPIN_K = 543;
+    /** 一绞丝 0.25 mol 链节（尼龙 57 g、芳纶 60 g）；四绞织一匹布。 */
+    public static final double YARN_MOL = 0.25;
+    /** 湿纺芳纶：机筒里至少这么多浓硫酸当纺丝原液的溶剂（真实原液八成是酸）。 */
+    public static final double DOPE_ACID_MOL = 2.0;
+    /** 每绞芳纶丝随洗丝水带走的酸，mol（真实厂把酸收回大半；为玩法选的数）。 */
+    public static final double ACID_PER_YARN = 0.25;
 
     // —— 槽法炭黑 ——
     /** 每秒舔槽的天然气，mol；真实槽法收率不到 5%，这里取 20%（为玩法选的数），其余烧成烟放走。 */
