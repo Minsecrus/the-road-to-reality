@@ -2,11 +2,13 @@ package com.trtr.electric;
 
 import com.trtr.network.ElectricNode;
 import com.trtr.network.ElectricSettlement;
+import com.trtr.network.ElectricSupply;
 import com.trtr.network.PowerSettlement;
 import com.trtr.process.ElectricSources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -15,10 +17,16 @@ import net.minecraft.world.level.block.state.BlockState;
  * 轴上的负载要多少它就向电网要多少；电网吃紧时按比例降速。
  */
 public class MotorBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint {
-    private final class Node implements ElectricNode.Motor {
+    protected class Node implements ElectricNode.Motor {
         @Override
         public double demandWatts() {
             return wantedElectric;
+        }
+
+        /** 有换向器的直流电动机：接到交流上不转。 */
+        @Override
+        public boolean accepts(ElectricSupply supply) {
+            return !supply.alternating() && supply.near(ElectricSupply.LOW_VOLTS);
         }
 
         @Override
@@ -28,15 +36,23 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
         }
     }
 
-    private final Node node = new Node();
+    private final Node node = createNode();
     private final ElectricPort port = new ElectricPort(this, node);
     private ElectricSettlement.Result electric = new ElectricSettlement.Result(0, 0, 0, 0, 0);
-    private double wantedElectric;
+    protected double wantedElectric;
     private double electricWatts;
     private double output;
 
     public MotorBlockEntity(BlockPos pos, BlockState state) {
-        super(ElectricModule.MOTOR_ENTITY.get(), pos, state);
+        this(ElectricModule.MOTOR_ENTITY.get(), pos, state);
+    }
+
+    protected MotorBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    protected Node createNode() {
+        return new Node();
     }
 
     /** 上一秒得到的电功率，W。 */

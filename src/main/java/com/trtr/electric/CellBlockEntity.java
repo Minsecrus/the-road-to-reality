@@ -174,6 +174,12 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
      * 管道化（docs/027 LiquidPort.Gate）：还有料可电解时，下面的容器不往管道里放液；
      * 电解完了（隔膜槽转化到一半、电积锌的锌出尽……）废液才放走，新液随之进来。
      */
+    /** 电解要电流一直朝一个方向走：交流来回倒，析出的又溶回去。 */
+    @Override
+    public boolean accepts(com.trtr.network.ElectricSupply supply) {
+        return !supply.alternating() && super.accepts(supply);
+    }
+
     @Override
     public boolean holdsLiquor(VesselBlockEntity vessel) {
         return !kind().molten() && ready();

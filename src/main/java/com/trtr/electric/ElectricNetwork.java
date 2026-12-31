@@ -28,6 +28,16 @@ public final class ElectricNetwork {
     /** 发电机：结算后被告知电网希望它发多少电（需求 + 线损 + 蓄电池充电）。 */
     public interface GridAware {
         void gridWants(double watts);
+
+        /** 此刻是不是在往这张网送电；变压器的一次侧在取电，不算。 */
+        default boolean generating() {
+            return true;
+        }
+
+        /** 电是不是从转着的机器来的（隔着变压器、整流器也算）。 */
+        default boolean fromMachine() {
+            return false;
+        }
     }
 
     /** 会过载的导体：导线、母线、熔断器。 */
@@ -73,12 +83,13 @@ public final class ElectricNetwork {
      */
     public static Map<BlockPos, ElectricLink> links(Level level, BlockPos pos, boolean adopt) {
         Map<BlockPos, ElectricLink> links = new HashMap<>();
+        ElectricEndpoint self = level.getBlockEntity(pos) instanceof ElectricEndpoint endpoint ? endpoint : null;
         for (Direction side : Direction.values()) {
             BlockPos next = pos.relative(side);
-            if (!level.isLoaded(next)) continue;
+            if (!level.isLoaded(next) || self != null && !self.connects(side)) continue;
             BlockEntity entity = level.getBlockEntity(next);
             if (entity instanceof ElectricEndpoint endpoint) {
-                if (endpoint.conducts()) links.put(next, ElectricLink.DIRECT);
+                if (endpoint.conducts() && endpoint.connects(side.getOpposite())) links.put(next, ElectricLink.DIRECT);
             } else if (adopt && entity instanceof ElectricNode foreign) {
                 NetworkGraph<BlockPos, ElectricNode, ElectricLink> graph = TYPE.graph(level);
                 if (graph.node(next) != foreign) graph.add(next, foreign, links(level, next, false));
@@ -129,7 +140,10 @@ public final class ElectricNetwork {
         for (BlockPos key : keys) {
             ElectricNode node = graph.node(key);
             if (node instanceof ElectricNode.Generator generator && generator.shaftWatts() > 0) dynamoFed = true;
-            if (node instanceof GridAware aware) generators.add(aware);
+            if (node instanceof GridAware aware && aware.generating()) {
+                generators.add(aware);
+                dynamoFed |= aware.fromMachine();
+            }
             EnergyBuffer battery = node.battery();
             if (battery != null) {
                 chargeWanted += Math.min(ElectricSources.LEAD_ACID_CHARGE_WATTS,
@@ -145,13 +159,14 @@ public final class ElectricNetwork {
             double wanted = (result.demand() + lossAtFull) * 1.05 + chargeWanted;
             for (GridAware generator : generators) generator.gridWants(wanted / generators.size());
         }
-        // Overload: a fuse acts before any wire burns.
+        boolean clash = result.fault() | Synchronism.check(level, graph, keys);
+        // Overload: a fuse acts before any wire burns. Two supplies that do not go together blow every fuse between them.
         List<Protective> fuses = new ArrayList<>();
         List<Protective> wires = new ArrayList<>();
         List<Telegraph> telegraphs = new ArrayList<>();
         for (BlockPos key : keys) {
             ElectricNode node = graph.node(key);
-            if (node instanceof Protective protective && protective.overCurrent()) {
+            if (node instanceof Protective protective && (protective.overCurrent() || clash && protective.isFuse())) {
                 (protective.isFuse() ? fuses : wires).add(protective);
             }
             if (node instanceof Telegraph telegraph) telegraphs.add(telegraph);

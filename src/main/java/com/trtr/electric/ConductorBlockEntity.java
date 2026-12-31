@@ -80,6 +80,12 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         return !open;
     }
 
+    /** 导线什么电都走，多高的电压也行。 */
+    @Override
+    public boolean accepts(com.trtr.network.ElectricSupply supply) {
+        return true;
+    }
+
     @Override
     public double resistanceOhm() {
         return switch (kind()) {
@@ -163,11 +169,11 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
 
     // ---- shock
 
-    /** 裸线带电：碰到就被电一下，电流越大越重。 */
+    /** 裸线带电：碰到就被电一下，电压越高、电流越大越重；上千伏的线碰一下就要命。 */
     public void shock(Entity entity) {
         Kind kind = kind();
         if ((kind != Kind.WIRE && kind != Kind.BUSBAR) || !energised() || !(entity instanceof LivingEntity living)) return;
-        living.hurt(level.damageSources().lightningBolt(), (float) (2 + Math.min(8, amperes() / 10)));
+        living.hurt(level.damageSources().lightningBolt(), (float) (2 + Math.min(8, amperes() / 10) + Math.max(0, lineVolts() - 110) / 60));
     }
 
     // ---- interaction
@@ -210,22 +216,35 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
             case FUSE -> player.displayClientMessage(open ? Component.translatable("message.trtr.fuse_blown")
                     : Component.translatable("message.trtr.fuse_ok", number(amperes()), number(Conductors.FUSE_AMPERES)), true);
             case AMMETER -> player.displayClientMessage(Component.translatable("message.trtr.ammeter", number(amperes())), true);
-            case VOLTMETER -> player.displayClientMessage(Component.translatable("message.trtr.voltmeter", number(volts())), true);
+            case VOLTMETER -> player.displayClientMessage(voltage(), true);
             default -> player.displayClientMessage(Component.translatable("message.trtr.wire_status", number(relative),
                     number(amperes()), number(ElectricSettlement.lineLoss(amperes(), resistanceOhm()))).append(" · ").append(status()), true);
         }
     }
 
+    /** 电压表：直流只有电压；交流还看得到频率和功率因数。 */
+    private Component voltage() {
+        ElectricSettlement.Result result = lastResult();
+        if (result.fault()) return Component.translatable("message.trtr.supply_clash");
+        if (!result.supply().alternating()) return Component.translatable("message.trtr.voltmeter", number(volts()));
+        return Component.translatable("message.trtr.voltmeter_ac", number(volts()),
+                String.format(java.util.Locale.ROOT, "%.2f", result.supply().hertz()), number(result.powerFactor()));
+    }
+
     /** 母线电压：供电不足时按比例下垂。 */
     public double volts() {
-        return energised() ? ElectricSettlement.BUS_VOLTS * (lastResult().demand() > 0 ? ratio() : 1) : 0;
+        return energised() ? lineVolts() * (lastResult().demand() > 0 ? ratio() : 1) : 0;
+    }
+
+    private double lineVolts() {
+        return lastResult().supply().volts();
     }
 
     @Override
     public int analogSignal() {
         return switch (kind()) {
             case AMMETER -> (int) Math.min(15, Math.ceil(amperes() * 15 / Conductors.WIRE_AMPACITY));
-            case VOLTMETER -> (int) Math.round(15 * volts() / ElectricSettlement.BUS_VOLTS);
+            case VOLTMETER -> (int) Math.round(15 * volts() / lineVolts());
             default -> 0;
         };
     }

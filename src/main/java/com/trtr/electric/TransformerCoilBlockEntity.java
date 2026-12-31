@@ -1,0 +1,332 @@
+package com.trtr.electric;
+
+import com.trtr.component.Composition;
+import com.trtr.chem.Mixture;
+import com.trtr.component.Compositions;
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.network.ElectricSettlement;
+import com.trtr.network.ElectricSupply;
+import com.trtr.process.Conductors;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 变压器线圈：两只面对面放，铁芯对上，就是一台变压器（1885）。两边不通电，只靠铁芯里的磁场来回变传过去，
+ * 所以两边是两张网，电压比等于圈数比，功率两边一样。直流的磁场不变，传不过去。
+ *
+ * <p>哪边是一次侧由哪边有电决定。一次侧像用电器一样取电，二次侧像发电机一样送电；和发电机一样，下一秒照对面这一秒的要数取。
+ */
+public class TransformerCoilBlockEntity extends ElectricBlockEntity implements ElectricNetwork.GridAware, Synchronism.Machine {
+    /** 一段导线绕几圈。 */
+    public static final int TURNS_PER_WIRE = 10;
+    public static final int MAX_WIRES = 64;
+    /**
+     * 每圈最多扛得住的电压，V，50 Hz 时：4.44 × 频率 × 磁通密度 × 铁芯截面，1.2 T、0.04 m²。
+     * 圈数太少，铁芯磁饱和，电流只剩导线的电阻挡着，变不了压。频率低了，这个数跟着低。
+     */
+    public static final double VOLTS_PER_TURN = 4.44 * Synchronism.RATED_HERTZ * 1.2 * 0.04;
+    public static final double MAX_WATTS = 100_000;
+    /** 满载时绕组损耗和铁损，电解铜绕组。 */
+    private static final double COPPER_LOSS = 0.012, IRON_LOSS = 0.008;
+
+    protected enum Role { IDLE, PRIMARY, SECONDARY }
+
+    protected Role role = Role.IDLE;
+    private int wires;
+    private Composition winding = Composition.EMPTY;
+    /** 这一侧的网要对面送来多少，W；连同它的无功。 */
+    private double wanted;
+    private double wantedVars;
+    /** 一次侧上一秒收到的，W。 */
+    private double received;
+
+    public TransformerCoilBlockEntity(BlockPos pos, BlockState state) {
+        this(ElectricModule.TRANSFORMER_ENTITY.get(), pos, state);
+    }
+
+    protected TransformerCoilBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    public int turns() {
+        return wires * TURNS_PER_WIRE;
+    }
+
+    public Role role() {
+        return role;
+    }
+
+    private Direction core() {
+        return getBlockState().getValue(ElectricBlock.FACING).getOpposite();
+    }
+
+    /** 铁芯对着的那只线圈；没有对上返回 null。 */
+    protected TransformerCoilBlockEntity partner() {
+        if (level == null) return null;
+        BlockPos next = worldPosition.relative(core());
+        return level.isLoaded(next) && level.getBlockEntity(next) instanceof TransformerCoilBlockEntity other
+                && other.core() == core().getOpposite() ? other : null;
+    }
+
+    private double efficiency() {
+        return Math.max(0.1, 1 - COPPER_LOSS * Conductors.relativeResistance(winding.toMixture()) - IRON_LOSS);
+    }
+
+    // ---- electric side
+
+    @Override
+    public boolean connects(Direction side) {
+        return side != core();
+    }
+
+    @Override
+    public boolean accepts(ElectricSupply supply) {
+        return true; // what it cannot use it simply does not pass on
+    }
+
+    /** 铁芯吃不吃得消这个电压。 */
+    private boolean saturated(ElectricSupply supply) {
+        return turns() <= 0 || supply.volts() / turns() > VOLTS_PER_TURN * supply.hertz() / Synchronism.RATED_HERTZ;
+    }
+
+    /** 传到对面去的电；传不过去返回 null。 */
+    private ElectricSupply passedOn(TransformerCoilBlockEntity to) {
+        ElectricSupply mine = lastResult().supply();
+        if (role != Role.PRIMARY || !mine.alternating() || lastResult().fault() || saturated(mine) || to.turns() <= 0) return null;
+        return to.shaped(new ElectricSupply(mine.volts() * to.turns() / turns(), mine.hertz()));
+    }
+
+    /** 从铁芯接过来的电，送出去之前还怎么变。整流器在这里把它变成直流。 */
+    protected ElectricSupply shaped(ElectricSupply coupled) {
+        return coupled;
+    }
+
+    protected boolean takesPrimary() {
+        return true;
+    }
+
+    @Override
+    public ElectricSupply supply() {
+        TransformerCoilBlockEntity partner = role == Role.SECONDARY ? partner() : null;
+        return partner == null ? null : partner.passedOn(this);
+    }
+
+    @Override
+    public double generationWatts() {
+        TransformerCoilBlockEntity partner = role == Role.SECONDARY ? partner() : null;
+        return partner == null || partner.passedOn(this) == null ? 0 : partner.received * partner.efficiency() * efficiency();
+    }
+
+    @Override
+    public double demandWatts() {
+        TransformerCoilBlockEntity partner = role == Role.PRIMARY ? partner() : null;
+        return partner == null || passedOn(partner) == null ? 0 : Math.min(MAX_WATTS, partner.wanted / (partner.efficiency() * efficiency()));
+    }
+
+    @Override
+    public double reactiveVars() {
+        TransformerCoilBlockEntity partner = role == Role.PRIMARY ? partner() : null;
+        return partner == null || passedOn(partner) == null ? 0 : partner.wantedVars;
+    }
+
+    @Override
+    public boolean generating() {
+        return role == Role.SECONDARY;
+    }
+
+    @Override
+    public boolean fromMachine() {
+        return generationWatts() > 0;
+    }
+
+    @Override
+    public void gridWants(double watts) {
+        wanted = watts;
+    }
+
+    @Override
+    protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
+        // Another source on this side makes it the primary, unless the far side is feeding it already.
+        int others = result.sources() - (supply() != null ? 1 : 0);
+        TransformerCoilBlockEntity partner = partner();
+        if (partner == null) {
+            role = Role.IDLE;
+        } else if (partner.role == Role.PRIMARY) {
+            role = Role.SECONDARY;
+        } else {
+            role = others > 0 && takesPrimary() ? Role.PRIMARY : Role.IDLE;
+        }
+        received = role == Role.PRIMARY ? demandWatts() * ratio : 0;
+        wantedVars = role == Role.SECONDARY ? result.reactive() : 0;
+        if (role != Role.SECONDARY) wanted = 0;
+    }
+
+    // ---- in step: the secondary stands for the machine that drives the far side
+
+    private BlockPos leader;
+
+    private Synchronism.Machine source(int depth) {
+        TransformerCoilBlockEntity partner = role == Role.SECONDARY && depth > 0 ? partner() : null;
+        if (partner == null || partner.networkComponent() == null) return null;
+        var graph = ElectricNetwork.TYPE.graph(level);
+        for (BlockPos key : partner.networkComponent().nodes()) {
+            if (graph.node(key) instanceof TransformerCoilBlockEntity coil) {
+                Synchronism.Machine far = coil == partner ? null : coil.source(depth - 1);
+                if (far != null) return far;
+            } else if (graph.node(key) instanceof Synchronism.Machine machine && machine.turning()) {
+                return machine;
+            }
+        }
+        return null;
+    }
+
+    /** 串着的变压器最多往回找这么多级。 */
+    private static final int CHAIN = 6;
+
+    @Override
+    public BlockPos pos() {
+        return worldPosition;
+    }
+
+    @Override
+    public boolean turning() {
+        ElectricSupply supply = supply();
+        return supply != null && supply.alternating() && source(CHAIN) != null;
+    }
+
+    @Override
+    public Synchronism.Machine root() {
+        Synchronism.Machine source = source(CHAIN);
+        return source == null ? this : source;
+    }
+
+    @Override
+    public double hertz() {
+        Synchronism.Machine source = source(CHAIN);
+        return source == null ? 0 : source.hertz();
+    }
+
+    @Override
+    public double phase() {
+        Synchronism.Machine source = source(CHAIN);
+        return source == null ? 0 : source.phase();
+    }
+
+    @Override
+    public BlockPos leader() {
+        return leader;
+    }
+
+    @Override
+    public void follow(Synchronism.Machine other) {
+        leader = other.pos();
+        Synchronism.Machine source = source(CHAIN);
+        if (source != null && other != this && !other.root().pos().equals(source.pos())) source.follow(other.root());
+    }
+
+    @Override
+    public boolean sameShaft(Synchronism.Machine other) {
+        return false; // asked of the machines themselves, see root()
+    }
+
+    @Override
+    public void thrownOut() {
+        leader = null;
+        Synchronism.Machine source = source(CHAIN);
+        if (source != null) source.thrownOut();
+    }
+
+    // ---- winding
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return held.is(ElectricModule.OVERHEAD_WIRE.asItem());
+    }
+
+    /** 拿导线右键：绕上去，一段十圈，手里有多少绕多少；蹲着只绕一段。 */
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        int added = Math.min(player.isShiftKeyDown() ? 1 : held.getCount(), MAX_WIRES - wires);
+        if (added > 0) {
+            Mixture metal = winding.toMixture();
+            for (var part : Compositions.of(held).asMap().entrySet()) metal = metal.plus(part.getKey(), part.getValue() * added);
+            winding = Composition.of(metal);
+            wires += added;
+            held.consume(added, player);
+            level.playSound(null, worldPosition, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 0.7F, 1.2F);
+            setChanged();
+        }
+        player.displayClientMessage(status(), true);
+    }
+
+    /** 空手看状态；蹲下拆下全部导线，重新绕。 */
+    @Override
+    public void useEmpty(Player player) {
+        if (player.isShiftKeyDown() && wires > 0) {
+            KnappingMenu.give(player, unwind());
+            setChanged();
+        }
+        player.displayClientMessage(status(), true);
+    }
+
+    private ItemStack unwind() {
+        ItemStack wire = Compositions.with(ElectricModule.OVERHEAD_WIRE.asItem(), winding.toMixture().scaled(1.0 / wires));
+        wire.setCount(wires);
+        wires = 0;
+        winding = Composition.EMPTY;
+        return wire;
+    }
+
+    /** 装配好的线圈（展览和测试用）。 */
+    public void wind(int count, Mixture metalPerWire) {
+        wires = Math.min(MAX_WIRES, count);
+        winding = Composition.of(metalPerWire.scaled(wires));
+        setChanged();
+    }
+
+    @Override
+    public Component status() {
+        TransformerCoilBlockEntity partner = partner();
+        var text = Component.translatable("message.trtr.transformer.turns", turns());
+        if (partner == null) return text.append(" · ").append(Component.translatable("message.trtr.transformer.no_partner"));
+        ElectricSupply mine = lastResult().supply();
+        String state = turns() <= 0 || partner.turns() <= 0 ? "no_turns" : role == Role.PRIMARY && !mine.alternating() ? "direct_current"
+                : role == Role.PRIMARY && saturated(mine) ? "saturated" : role == Role.IDLE ? "idle" : null;
+        if (state != null) return text.append(" · ").append(Component.translatable("message.trtr.transformer." + state));
+        return text.append(" · ").append(Component.translatable(role == Role.PRIMARY ? "message.trtr.transformer.primary" : "message.trtr.transformer.secondary",
+                number(mine.volts()), number(role == Role.PRIMARY ? received : generationWatts())));
+    }
+
+    @Override
+    public void dropContents() {
+        if (wires > 0 && level != null) {
+            net.minecraft.world.Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), unwind());
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putInt("wires", wires);
+        tag.put("winding", com.trtr.component.MixtureNbt.write(winding.toMixture()));
+        tag.putInt("role", role.ordinal());
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        wires = Math.min(MAX_WIRES, Math.max(0, tag.getInt("wires")));
+        winding = Composition.of(com.trtr.component.MixtureNbt.read(tag.getCompound("winding")));
+        role = Role.values()[Math.floorMod(tag.getInt("role"), Role.values().length)];
+    }
+}

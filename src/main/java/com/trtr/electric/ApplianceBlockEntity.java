@@ -54,6 +54,12 @@ public class ApplianceBlockEntity extends ElectricBlockEntity implements Electri
         return kind().watts();
     }
 
+    /** 灯不挑直流交流；电报机靠电流的有无传信号，只认直流。 */
+    @Override
+    public boolean accepts(com.trtr.network.ElectricSupply supply) {
+        return super.accepts(supply) && !(kind() == Kind.TELEGRAPH && supply.alternating());
+    }
+
     @Override
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
         powered = ratio > 0;

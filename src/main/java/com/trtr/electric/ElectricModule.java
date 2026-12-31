@@ -134,6 +134,16 @@ public final class ElectricModule {
     public static final DeferredBlock<MachineBlock> ELECTRIC_MOTOR = machine("electric_motor", MotorBlockEntity::new);
     public static final DeferredBlock<MachineBlock> WATER_TURBINE = machine("water_turbine", TurbineBlockEntity::new);
 
+    // —— 交流 ——
+    public static final DeferredBlock<MachineBlock> ALTERNATOR = machine("alternator", AlternatorBlockEntity::new);
+    public static final DeferredBlock<MachineBlock> INDUCTION_MOTOR = machine("induction_motor", InductionMotorBlockEntity::new);
+    public static final DeferredBlock<CoilBlock> TRANSFORMER_COIL = withItem("transformer_coil",
+            () -> new CoilBlock(metal(), CapacitorBankBlockEntity.Kind.TRANSFORMER, FULL, TransformerCoilBlockEntity::new));
+    public static final DeferredBlock<CoilBlock> MERCURY_RECTIFIER = withItem("mercury_rectifier",
+            () -> new CoilBlock(metal().lightLevel(state -> 6), CapacitorBankBlockEntity.Kind.RECTIFIER, FULL, RectifierBlockEntity::new));
+    public static final DeferredBlock<ElectricBlock> CAPACITOR_BANK = electric("capacitor_bank", CapacitorBankBlockEntity.Kind.CAPACITOR, FULL, CapacitorBankBlockEntity::new);
+    public static final DeferredBlock<SynchroscopeBlock> SYNCHROSCOPE = withItem("synchroscope", () -> new SynchroscopeBlock(metal()));
+
     // —— 电解槽 ——
     public static final DeferredBlock<ElectricBlock> COPPER_REFINING_CELL = cell("copper_refining_cell", CellBlockEntity.Kind.COPPER_REFINING);
     public static final DeferredBlock<ElectricBlock> ZINC_ELECTROWINNING_CELL = cell("zinc_electrowinning_cell", CellBlockEntity.Kind.ZINC_WINNING);
@@ -174,6 +184,18 @@ public final class ElectricModule {
             entity("dynamo", DynamoBlockEntity::new, DYNAMO);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MotorBlockEntity>> MOTOR_ENTITY =
             entity("electric_motor", MotorBlockEntity::new, ELECTRIC_MOTOR);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AlternatorBlockEntity>> ALTERNATOR_ENTITY =
+            entity("alternator", AlternatorBlockEntity::new, ALTERNATOR);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InductionMotorBlockEntity>> INDUCTION_MOTOR_ENTITY =
+            entity("induction_motor", InductionMotorBlockEntity::new, INDUCTION_MOTOR);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TransformerCoilBlockEntity>> TRANSFORMER_ENTITY =
+            entity("transformer_coil", TransformerCoilBlockEntity::new, TRANSFORMER_COIL);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RectifierBlockEntity>> RECTIFIER_ENTITY =
+            entity("mercury_rectifier", RectifierBlockEntity::new, MERCURY_RECTIFIER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CapacitorBankBlockEntity>> CAPACITOR_ENTITY =
+            entity("capacitor_bank", CapacitorBankBlockEntity::new, CAPACITOR_BANK);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SynchroscopeBlockEntity>> SYNCHROSCOPE_ENTITY =
+            entity("synchroscope", SynchroscopeBlockEntity::new, SYNCHROSCOPE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TurbineBlockEntity>> TURBINE_ENTITY =
             entity("water_turbine", TurbineBlockEntity::new, WATER_TURBINE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CellBlockEntity>> CELL_ENTITY =
@@ -198,7 +220,8 @@ public final class ElectricModule {
             "copper_refining_cell", "zinc_electrowinning_cell", "water_electrolyser", "diaphragm_cell", "mercury_cell",
             "downs_cell", "magnesium_cell", "hall_heroult_cell", "plating_bath", "resistance_furnace", "arc_furnace",
             "telegraph", "incandescent_lamp", "arc_lamp", "draw_plate", "fuse_link", "green_electrode", "graphite_electrode",
-            "anode_slime", "air_filled_lamp", "mercury_vacuum_pump", "filament_pack", "dry_cell", "spent_dry_cell");
+            "anode_slime", "air_filled_lamp", "mercury_vacuum_pump", "filament_pack", "dry_cell", "spent_dry_cell",
+            "alternator", "induction_motor", "transformer_coil", "mercury_rectifier", "capacitor_bank", "synchroscope");
 
     public static void init(IEventBus modBus) {
         ElectricSubstances.all();
@@ -252,7 +275,7 @@ public final class ElectricModule {
             event.getToolTip().add(Component.translatable("tooltip.trtr.conductor_resistance", String.format(java.util.Locale.ROOT,
                     "%.1f", Conductors.relativeResistance(Compositions.of(stack)))).withStyle(ChatFormatting.DARK_AQUA));
         }
-        if (stack.is(DYNAMO.asItem()) || stack.is(ELECTRIC_MOTOR.asItem())) {
+        if (stack.is(DYNAMO.asItem()) || stack.is(ELECTRIC_MOTOR.asItem()) || stack.is(ALTERNATOR.asItem()) || stack.is(INDUCTION_MOTOR.asItem())) {
             double resistance = MachineLosses.windingResistance(stack.getOrDefault(WINDING.get(), Composition.EMPTY).toMixture());
             event.getToolTip().add(Component.translatable("tooltip.trtr.winding",
                     String.format(java.util.Locale.ROOT, "%.1f", resistance),

@@ -2,11 +2,13 @@ package com.trtr.electric;
 
 import com.trtr.network.ElectricNode;
 import com.trtr.network.ElectricSettlement;
+import com.trtr.network.ElectricSupply;
 import com.trtr.network.PowerSettlement;
 import com.trtr.process.ElectricSources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -20,7 +22,12 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     /** 轴上的余量留一点，免得刚好压在供需相等的线上。 */
     private static final double MARGIN = 0.97;
 
-    private final class Node implements ElectricNode.Generator, ElectricNetwork.GridAware {
+    protected class Node implements ElectricNode.Generator, ElectricNetwork.GridAware {
+        @Override
+        public ElectricSupply supply() {
+            return output();
+        }
+
         @Override
         public double shaftWatts() {
             return shaftWatts;
@@ -45,7 +52,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
         }
     }
 
-    private final Node node = new Node();
+    private final Node node = createNode();
     private final ElectricPort port = new ElectricPort(this, node);
     private ElectricSettlement.Result electric = new ElectricSettlement.Result(0, 0, 0, 0, 0);
     private double shaftWatts;
@@ -54,7 +61,20 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     private double asked;
 
     public DynamoBlockEntity(BlockPos pos, BlockState state) {
-        super(ElectricModule.DYNAMO_ENTITY.get(), pos, state);
+        this(ElectricModule.DYNAMO_ENTITY.get(), pos, state);
+    }
+
+    protected DynamoBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    protected Node createNode() {
+        return new Node();
+    }
+
+    /** 发的是什么电；没转起来返回 null。直流发电机总是报直流，还没负载时也一样。 */
+    protected ElectricSupply output() {
+        return ElectricSupply.DC;
     }
 
     /** 上一秒从轴上得到的功率，W。 */

@@ -5,6 +5,26 @@ package com.trtr.network;
  * 发电机给出功率，用电器给出需求。电气方块由后续模块实现，这里只有接口和结算规则。
  */
 public interface ElectricNode {
+    /**
+     * 这个节点往网上送的是什么电；不是电源返回 null。电源没在出力也要报：变压器和用电器靠它知道线上是什么电。
+     */
+    default ElectricSupply supply() {
+        return battery() != null ? ElectricSupply.DC : null;
+    }
+
+    /** 这种电它用不用得了。默认按 110 V 的用电器：直流交流都行，电压差两成以内。 */
+    default boolean accepts(ElectricSupply supply) {
+        return supply.near(ElectricSupply.LOW_VOLTS);
+    }
+
+    /**
+     * 无功功率，var：线圈占着电流建磁场，不做功（正）；电容器正相反（负）。只在交流里有。
+     * 它不耗电，但电流照样流过导线，线更热。
+     */
+    default double reactiveVars() {
+        return 0;
+    }
+
     /** 这一段的电阻，欧姆。导线用 {@link ElectricSettlement#segmentResistance}；设备本身通常为 0。 */
     default double resistanceOhm() {
         return 0;
@@ -38,6 +58,11 @@ public interface ElectricNode {
     interface Generator extends ElectricNode {
         /** 输入的机械功率，W。 */
         double shaftWatts();
+
+        @Override
+        default ElectricSupply supply() {
+            return ElectricSupply.DC;
+        }
 
         @Override
         default double generationWatts() {

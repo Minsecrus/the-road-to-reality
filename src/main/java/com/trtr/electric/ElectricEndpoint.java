@@ -15,6 +15,11 @@ public interface ElectricEndpoint {
         return true;
     }
 
+    /** 这一面接不接线。变压器线圈的铁芯那一面不接。 */
+    default boolean connects(net.minecraft.core.Direction side) {
+        return true;
+    }
+
     /** 立即加入电网（onLoad 晚一刻才来）。 */
     boolean ensureElectricJoined();
 
