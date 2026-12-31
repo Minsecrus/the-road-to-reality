@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,show=0": {
+      "model": "trtr:block/mcleod_gauge"
+    },
+    "facing=east,show=0": {
+      "model": "trtr:block/mcleod_gauge",
+      "y": 90
+    },
+    "facing=south,show=0": {
+      "model": "trtr:block/mcleod_gauge",
+      "y": 180
+    },
+    "facing=west,show=0": {
+      "model": "trtr:block/mcleod_gauge",
+      "y": 270
+    },
+    "facing=north,show=1": {
+      "model": "trtr:block/mcleod_gauge_1"
+    },
+    "facing=east,show=1": {
+      "model": "trtr:block/mcleod_gauge_1",
+      "y": 90
+    },
+    "facing=south,show=1": {
+      "model": "trtr:block/mcleod_gauge_1",
+      "y": 180
+    },
+    "facing=west,show=1": {
+      "model": "trtr:block/mcleod_gauge_1",
+      "y": 270
+    },
+    "facing=north,show=2": {
+      "model": "trtr:block/mcleod_gauge_2"
+    },
+    "facing=east,show=2": {
+      "model": "trtr:block/mcleod_gauge_2",
+      "y": 90
+    },
+    "facing=south,show=2": {
+      "model": "trtr:block/mcleod_gauge_2",
+      "y": 180
+    },
+    "facing=west,show=2": {
+      "model": "trtr:block/mcleod_gauge_2",
+      "y": 270
+    },
+    "facing=north,show=3": {
+      "model": "trtr:block/mcleod_gauge_3"
+    },
+    "facing=east,show=3": {
+      "model": "trtr:block/mcleod_gauge_3",
+      "y": 90
+    },
+    "facing=south,show=3": {
+      "model": "trtr:block/mcleod_gauge_3",
+      "y": 180
+    },
+    "facing=west,show=3": {
+      "model": "trtr:block/mcleod_gauge_3",
+      "y": 270
+    }
+  }
+}

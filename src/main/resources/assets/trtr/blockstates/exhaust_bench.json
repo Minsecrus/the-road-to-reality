@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,show=0": {
+      "model": "trtr:block/exhaust_bench"
+    },
+    "facing=east,show=0": {
+      "model": "trtr:block/exhaust_bench",
+      "y": 90
+    },
+    "facing=south,show=0": {
+      "model": "trtr:block/exhaust_bench",
+      "y": 180
+    },
+    "facing=west,show=0": {
+      "model": "trtr:block/exhaust_bench",
+      "y": 270
+    },
+    "facing=north,show=1": {
+      "model": "trtr:block/exhaust_bench_loaded"
+    },
+    "facing=east,show=1": {
+      "model": "trtr:block/exhaust_bench_loaded",
+      "y": 90
+    },
+    "facing=south,show=1": {
+      "model": "trtr:block/exhaust_bench_loaded",
+      "y": 180
+    },
+    "facing=west,show=1": {
+      "model": "trtr:block/exhaust_bench_loaded",
+      "y": 270
+    },
+    "facing=north,show=2": {
+      "model": "trtr:block/exhaust_bench_hot"
+    },
+    "facing=east,show=2": {
+      "model": "trtr:block/exhaust_bench_hot",
+      "y": 90
+    },
+    "facing=south,show=2": {
+      "model": "trtr:block/exhaust_bench_hot",
+      "y": 180
+    },
+    "facing=west,show=2": {
+      "model": "trtr:block/exhaust_bench_hot",
+      "y": 270
+    },
+    "facing=north,show=3": {
+      "model": "trtr:block/exhaust_bench_blue"
+    },
+    "facing=east,show=3": {
+      "model": "trtr:block/exhaust_bench_blue",
+      "y": 90
+    },
+    "facing=south,show=3": {
+      "model": "trtr:block/exhaust_bench_blue",
+      "y": 180
+    },
+    "facing=west,show=3": {
+      "model": "trtr:block/exhaust_bench_blue",
+      "y": 270
+    }
+  }
+}

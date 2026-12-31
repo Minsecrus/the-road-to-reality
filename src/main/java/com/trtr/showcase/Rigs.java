@@ -19,6 +19,9 @@ public final class Rigs {
         TailRigs.register();
         CraftRigs.register();
         CircuitRigs.register();
+        ValveRigs.register();
+        GridRigs.register();
+        PowerLineRigs.register();
     }
 
     static void add(Hall hall, String name, int width, int deep, Rig.Recipe recipe) {

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    "BRB",
+    "PPP"
+  ],
+  "key": {
+    "T": {
+      "item": "trtr:glass_tube"
+    },
+    "B": {
+      "item": "trtr:brass_ingot"
+    },
+    "R": {
+      "item": "trtr:resistance_furnace"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:exhaust_bench",
+    "count": 1
+  }
+}

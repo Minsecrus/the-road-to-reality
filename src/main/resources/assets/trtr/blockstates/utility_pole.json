@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "foot=false": {
+      "model": "trtr:block/utility_pole"
+    },
+    "foot=true": {
+      "model": "trtr:block/utility_pole_foot"
+    }
+  }
+}

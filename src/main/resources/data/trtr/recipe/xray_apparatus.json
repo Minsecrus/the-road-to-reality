@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "N N",
+    "CTC",
+    "LLL"
+  ],
+  "key": {
+    "N": {
+      "item": "trtr:porcelain_insulator"
+    },
+    "C": {
+      "item": "trtr:iron_plate"
+    },
+    "T": {
+      "item": "trtr:transformer_coil"
+    },
+    "L": {
+      "item": "trtr:lead_sheet"
+    }
+  },
+  "result": {
+    "id": "trtr:xray_apparatus",
+    "count": 1
+  }
+}

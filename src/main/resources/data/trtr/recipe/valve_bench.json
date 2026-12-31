@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TBT",
+    "PPP",
+    "I I"
+  ],
+  "key": {
+    "T": {
+      "item": "trtr:glass_tube"
+    },
+    "B": {
+      "item": "trtr:brass_ingot"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "trtr:valve_bench",
+    "count": 1
+  }
+}

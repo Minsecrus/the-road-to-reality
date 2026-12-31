@@ -30,6 +30,10 @@
     "trtr:treadle_lathe",
     "trtr:formwork",
     "trtr:nitre_bed",
+    "trtr:electrician_bench",
+    "trtr:crystal_receiver",
+    "trtr:radio_receiver",
+    "trtr:spark_transmitter",
     "trtr:ore_sorting_table",
     "trtr:ore_sluice",
     "trtr:buddle",
@@ -57,6 +61,8 @@
     "trtr:spinning_wheel",
     "trtr:ice_box",
     "trtr:firewood_pile",
+    "trtr:utility_pole",
+    "trtr:pole_crossarm",
     "trtr:mine_fan",
     "trtr:brattice",
     "trtr:caged_bird",
@@ -80,10 +86,6 @@
     "trtr:market_stall",
     "trtr:mooring_post",
     "trtr:infirmary_sign",
-    "trtr:school_sign",
-    "trtr:electrician_bench",
-    "trtr:crystal_receiver",
-    "trtr:radio_receiver",
-    "trtr:spark_transmitter"
+    "trtr:school_sign"
   ]
 }

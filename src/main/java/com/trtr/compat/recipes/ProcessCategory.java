@@ -48,6 +48,8 @@ public enum ProcessCategory {
     SYNTHESIS("trtr:ammonia_converter", "trtr:gas_producer", "trtr:shift_converter", "trtr:gas_compressor",
             "trtr:ammonia_burner", "trtr:bayer_digester", "trtr:rotary_kiln", "trtr:tube_furnace", "trtr:steel_ladle"),
     CIRCUITS("trtr:electrician_bench"),
+    VACUUM("trtr:valve_bench", "trtr:exhaust_bench", "trtr:sintering_bottle", "trtr:swaging_machine", "trtr:rotary_vacuum_pump",
+            "trtr:diffusion_pump", "trtr:mcleod_gauge", "trtr:mercury_vacuum_pump"),
     REACTION("trtr:crucible");
 
     private final List<String> workstations;

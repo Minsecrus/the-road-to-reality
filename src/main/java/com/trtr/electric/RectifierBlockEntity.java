@@ -40,6 +40,13 @@ public class RectifierBlockEntity extends TransformerCoilBlockEntity {
         com.trtr.block.RunningState.show(this, generationWatts() > 0); // the arc burns only while current passes
     }
 
+    /** 直流网要多少，对面就得多送电弧上掉的那一截。 */
+    @Override
+    public void gridWants(double watts) {
+        ElectricSupply out = supply();
+        super.gridWants(out == null ? watts : watts * (out.volts() + ARC_DROP) / out.volts());
+    }
+
     /** 直流那一侧有别的电源也不会倒灌回去。 */
     @Override
     protected boolean takesPrimary() {

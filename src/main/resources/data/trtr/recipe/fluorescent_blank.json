@@ -1,0 +1,38 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:glass_tube"
+    },
+    {
+      "item": "trtr:glass_tube"
+    },
+    {
+      "item": "trtr:coated_cathode"
+    },
+    {
+      "item": "trtr:coated_cathode"
+    },
+    {
+      "type": "trtr:soft_glass_seal_wire"
+    },
+    {
+      "type": "trtr:soft_glass_seal_wire"
+    },
+    {
+      "type": "trtr:holds",
+      "substance": "scheelite",
+      "mol": 0.1,
+      "share": 0.8,
+      "form": "loose"
+    },
+    {
+      "item": "trtr:mercury_flask"
+    }
+  ],
+  "result": {
+    "id": "trtr:fluorescent_blank",
+    "count": 2
+  }
+}

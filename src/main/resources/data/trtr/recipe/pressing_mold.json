@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:iron_shaft"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:pressing_mold",
+    "count": 1
+  }
+}

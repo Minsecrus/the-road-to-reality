@@ -954,6 +954,15 @@ public final class GameProcesses {
                 .out(Stacks.slot(new ItemStack(white)))
                 .cond("peroxide_bleach", Arg.num(Bleaching.PEROXIDE_PER_PIECE, 1))
                 .build()));
+        // Coils of overhead conductor: made in the grid, but the metal goes along with the coil (CoilRecipe).
+        List<ItemStack> metals = List.of(new ItemStack(Items.COPPER_INGOT),
+                ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, com.trtr.chem.ElectricSubstances.ALUMINUM, Compositions.INGOT_MOL)));
+        entries.add(ProcessEntry.of(ProcessCategory.HANDWORK, "conductor_coil").in(Stacks.slot(metals)).in(Stacks.slot(new ItemStack(ElectricModule.DRAW_PLATE.get())))
+                .out(Stacks.slot(metals.stream().map(com.trtr.grid.CoilRecipe::coil).toList())).cond("coil_drawing").build());
+        ItemStack aluminium = com.trtr.grid.CoilRecipe.coil(metals.get(1));
+        entries.add(ProcessEntry.of(ProcessCategory.HANDWORK, "steel_cored_coil").in(Stacks.slot(aluminium.copyWithCount(com.trtr.grid.CoilRecipe.CORED)))
+                .in(Stacks.slot(new ItemStack(com.trtr.ropeway.RopewayModule.WIRE_ROPE.get()))).out(Stacks.slot(com.trtr.grid.CoilRecipe.cored(aluminium)))
+                .cond("coil_stranding").build());
         return entries;
     }
 

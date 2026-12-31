@@ -24,6 +24,7 @@ public final class ProcessCatalog {
         // M4 设备：每台一条代表性条目。
         entries.addAll(IndustryProcesses.all());
         entries.addAll(CircuitProcesses.all());
+        entries.addAll(VacuumProcesses.all());
         entries.sort(java.util.Comparator.comparing(ProcessEntry::category));
         return entries;
     }

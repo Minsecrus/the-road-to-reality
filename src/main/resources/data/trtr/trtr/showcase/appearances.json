@@ -12,6 +12,72 @@
     "trtr:acid_converter[facing=east,lit=true]",
     "trtr:acid_converter[facing=east,lit=false]"
   ],
+  "trtr:aerial_wire": [
+    "trtr:aerial_wire[down=true,east=true,north=true,south=true,up=true,west=true]",
+    "trtr:aerial_wire[down=true,east=true,north=true,south=true,up=true,west=false]",
+    "trtr:aerial_wire[down=true,east=true,north=true,south=true,up=false,west=true]",
+    "trtr:aerial_wire[down=true,east=true,north=true,south=true,up=false,west=false]",
+    "trtr:aerial_wire[down=true,east=true,north=true,south=false,up=true,west=true]",
+    "trtr:aerial_wire[down=true,east=true,north=true,south=false,up=true,west=false]",
+    "trtr:aerial_wire[down=true,east=true,north=true,south=false,up=false,west=true]",
+    "trtr:aerial_wire[down=true,east=true,north=true,south=false,up=false,west=false]",
+    "trtr:aerial_wire[down=true,east=true,north=false,south=true,up=true,west=true]",
+    "trtr:aerial_wire[down=true,east=true,north=false,south=true,up=true,west=false]",
+    "trtr:aerial_wire[down=true,east=true,north=false,south=true,up=false,west=true]",
+    "trtr:aerial_wire[down=true,east=true,north=false,south=true,up=false,west=false]",
+    "trtr:aerial_wire[down=true,east=true,north=false,south=false,up=true,west=true]",
+    "trtr:aerial_wire[down=true,east=true,north=false,south=false,up=true,west=false]",
+    "trtr:aerial_wire[down=true,east=true,north=false,south=false,up=false,west=true]",
+    "trtr:aerial_wire[down=true,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:aerial_wire[down=true,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:aerial_wire[down=true,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:aerial_wire[down=true,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:aerial_wire[down=true,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:aerial_wire[down=true,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:aerial_wire[down=true,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:aerial_wire[down=true,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:aerial_wire[down=true,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:aerial_wire[down=true,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:aerial_wire[down=true,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:aerial_wire[down=true,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:aerial_wire[down=true,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:aerial_wire[down=true,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:aerial_wire[down=true,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:aerial_wire[down=true,east=false,north=false,south=false,up=false,west=true]",
+    "trtr:aerial_wire[down=true,east=false,north=false,south=false,up=false,west=false]",
+    "trtr:aerial_wire[down=false,east=true,north=true,south=true,up=true,west=true]",
+    "trtr:aerial_wire[down=false,east=true,north=true,south=true,up=true,west=false]",
+    "trtr:aerial_wire[down=false,east=true,north=true,south=true,up=false,west=true]",
+    "trtr:aerial_wire[down=false,east=true,north=true,south=true,up=false,west=false]",
+    "trtr:aerial_wire[down=false,east=true,north=true,south=false,up=true,west=true]",
+    "trtr:aerial_wire[down=false,east=true,north=true,south=false,up=true,west=false]",
+    "trtr:aerial_wire[down=false,east=true,north=true,south=false,up=false,west=true]",
+    "trtr:aerial_wire[down=false,east=true,north=true,south=false,up=false,west=false]",
+    "trtr:aerial_wire[down=false,east=true,north=false,south=true,up=true,west=true]",
+    "trtr:aerial_wire[down=false,east=true,north=false,south=true,up=true,west=false]",
+    "trtr:aerial_wire[down=false,east=true,north=false,south=true,up=false,west=true]",
+    "trtr:aerial_wire[down=false,east=true,north=false,south=true,up=false,west=false]",
+    "trtr:aerial_wire[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "trtr:aerial_wire[down=false,east=true,north=false,south=false,up=true,west=false]",
+    "trtr:aerial_wire[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "trtr:aerial_wire[down=false,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:aerial_wire[down=false,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:aerial_wire[down=false,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:aerial_wire[down=false,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:aerial_wire[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:aerial_wire[down=false,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:aerial_wire[down=false,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:aerial_wire[down=false,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:aerial_wire[down=false,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:aerial_wire[down=false,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:aerial_wire[down=false,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:aerial_wire[down=false,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:aerial_wire[down=false,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:aerial_wire[down=false,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:aerial_wire[down=false,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:aerial_wire[down=false,east=false,north=false,south=false,up=false,west=true]",
+    "trtr:aerial_wire[down=false,east=false,north=false,south=false,up=false,west=false]"
+  ],
   "trtr:air_compressor": [
     "trtr:air_compressor[facing=north,running=true]",
     "trtr:air_compressor[facing=north,running=false]",
@@ -832,6 +898,16 @@
     "trtr:contactor[facing=east,open=true]",
     "trtr:contactor[facing=east,open=false]"
   ],
+  "trtr:control_cabinet": [
+    "trtr:control_cabinet[facing=north,running=true]",
+    "trtr:control_cabinet[facing=north,running=false]",
+    "trtr:control_cabinet[facing=south,running=true]",
+    "trtr:control_cabinet[facing=south,running=false]",
+    "trtr:control_cabinet[facing=west,running=true]",
+    "trtr:control_cabinet[facing=west,running=false]",
+    "trtr:control_cabinet[facing=east,running=true]",
+    "trtr:control_cabinet[facing=east,running=false]"
+  ],
   "trtr:conveyor_belt": [
     "trtr:conveyor_belt[facing=north,running=true]",
     "trtr:conveyor_belt[facing=north,running=false]",
@@ -913,6 +989,16 @@
   ],
   "trtr:cryolite_ore": [
     "trtr:cryolite_ore"
+  ],
+  "trtr:crystal_receiver": [
+    "trtr:crystal_receiver[facing=north,running=true]",
+    "trtr:crystal_receiver[facing=north,running=false]",
+    "trtr:crystal_receiver[facing=south,running=true]",
+    "trtr:crystal_receiver[facing=south,running=false]",
+    "trtr:crystal_receiver[facing=west,running=true]",
+    "trtr:crystal_receiver[facing=west,running=false]",
+    "trtr:crystal_receiver[facing=east,running=true]",
+    "trtr:crystal_receiver[facing=east,running=false]"
   ],
   "trtr:crystallising_pond": [
     "trtr:crystallising_pond[fill=0,liquid=water]",
@@ -1093,6 +1179,12 @@
     "trtr:electric_motor[facing=west,running=false]",
     "trtr:electric_motor[facing=east,running=true]",
     "trtr:electric_motor[facing=east,running=false]"
+  ],
+  "trtr:electrician_bench": [
+    "trtr:electrician_bench[facing=north]",
+    "trtr:electrician_bench[facing=south]",
+    "trtr:electrician_bench[facing=west]",
+    "trtr:electrician_bench[facing=east]"
   ],
   "trtr:evaporating_pan": [
     "trtr:evaporating_pan[fill=0,liquid=water]",
@@ -1993,7 +2085,30 @@
     "trtr:mercury_cell[facing=east]"
   ],
   "trtr:mercury_rectifier": [
-    "trtr:mercury_rectifier[facing=north]"
+    "trtr:mercury_rectifier[facing=north,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=north,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=north,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=north,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=north,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=north,fill=2,running=false]",
+    "trtr:mercury_rectifier[facing=south,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=south,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=south,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=south,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=south,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=south,fill=2,running=false]",
+    "trtr:mercury_rectifier[facing=west,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=west,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=west,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=west,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=west,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=west,fill=2,running=false]",
+    "trtr:mercury_rectifier[facing=east,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=east,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=east,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=east,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=east,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=east,fill=2,running=false]"
   ],
   "trtr:mercury_vacuum_pump": [
     "trtr:mercury_vacuum_pump[facing=north,running=true]",
@@ -2145,6 +2260,16 @@
     "trtr:ore_sorting_table[waste=0]",
     "trtr:ore_sorting_table[waste=1]",
     "trtr:ore_sorting_table[waste=2]"
+  ],
+  "trtr:oscilloscope": [
+    "trtr:oscilloscope[facing=north,running=true]",
+    "trtr:oscilloscope[facing=north,running=false]",
+    "trtr:oscilloscope[facing=south,running=true]",
+    "trtr:oscilloscope[facing=south,running=false]",
+    "trtr:oscilloscope[facing=west,running=true]",
+    "trtr:oscilloscope[facing=west,running=false]",
+    "trtr:oscilloscope[facing=east,running=true]",
+    "trtr:oscilloscope[facing=east,running=false]"
   ],
   "trtr:overhead_wire": [
     "trtr:overhead_wire[down=true,east=true,facing=north,north=true,south=true,up=true,west=true]",
@@ -2391,6 +2516,26 @@
   ],
   "trtr:quern": [
     "trtr:quern"
+  ],
+  "trtr:radio_receiver": [
+    "trtr:radio_receiver[facing=north,running=true]",
+    "trtr:radio_receiver[facing=north,running=false]",
+    "trtr:radio_receiver[facing=south,running=true]",
+    "trtr:radio_receiver[facing=south,running=false]",
+    "trtr:radio_receiver[facing=west,running=true]",
+    "trtr:radio_receiver[facing=west,running=false]",
+    "trtr:radio_receiver[facing=east,running=true]",
+    "trtr:radio_receiver[facing=east,running=false]"
+  ],
+  "trtr:radio_transmitter": [
+    "trtr:radio_transmitter[facing=north,running=true]",
+    "trtr:radio_transmitter[facing=north,running=false]",
+    "trtr:radio_transmitter[facing=south,running=true]",
+    "trtr:radio_transmitter[facing=south,running=false]",
+    "trtr:radio_transmitter[facing=west,running=true]",
+    "trtr:radio_transmitter[facing=west,running=false]",
+    "trtr:radio_transmitter[facing=east,running=true]",
+    "trtr:radio_transmitter[facing=east,running=false]"
   ],
   "trtr:rapeseed": [
     "trtr:rapeseed[age=0]",
@@ -2821,6 +2966,16 @@
     "trtr:solenoid[facing=west]",
     "trtr:solenoid[facing=east]"
   ],
+  "trtr:spark_transmitter": [
+    "trtr:spark_transmitter[facing=north,running=true]",
+    "trtr:spark_transmitter[facing=north,running=false]",
+    "trtr:spark_transmitter[facing=south,running=true]",
+    "trtr:spark_transmitter[facing=south,running=false]",
+    "trtr:spark_transmitter[facing=west,running=true]",
+    "trtr:spark_transmitter[facing=west,running=false]",
+    "trtr:spark_transmitter[facing=east,running=true]",
+    "trtr:spark_transmitter[facing=east,running=false]"
+  ],
   "trtr:spent_torch": [
     "trtr:spent_torch"
   ],
@@ -3098,7 +3253,18 @@
     "trtr:timber_set[axis=z,propped=false,tarred=true]"
   ],
   "trtr:transformer_coil": [
-    "trtr:transformer_coil[facing=north]"
+    "trtr:transformer_coil[facing=north,fill=0]",
+    "trtr:transformer_coil[facing=north,fill=1]",
+    "trtr:transformer_coil[facing=north,fill=2]",
+    "trtr:transformer_coil[facing=south,fill=0]",
+    "trtr:transformer_coil[facing=south,fill=1]",
+    "trtr:transformer_coil[facing=south,fill=2]",
+    "trtr:transformer_coil[facing=west,fill=0]",
+    "trtr:transformer_coil[facing=west,fill=1]",
+    "trtr:transformer_coil[facing=west,fill=2]",
+    "trtr:transformer_coil[facing=east,fill=0]",
+    "trtr:transformer_coil[facing=east,fill=1]",
+    "trtr:transformer_coil[facing=east,fill=2]"
   ],
   "trtr:treadle_lathe": [
     "trtr:treadle_lathe[facing=north,running=true]",

@@ -149,9 +149,10 @@ public final class ElectricSettlement {
         }
         // Currents add up towards the sources along the least-resistance tree, watts and vars each on their own.
         double lossAtFull = 0;
+        Map<LineLink, Double> lines = new HashMap<>();
         NetworkPaths<K> paths = null;
         if (!sources.isEmpty() && (demand > 0 || vars != 0)) {
-            paths = component.cached(sources, () -> NetworkPaths.from(graph, sources, ElectricNode::resistanceOhm, link -> 0));
+            paths = component.cached(sources, () -> NetworkPaths.from(graph, sources, ElectricNode::resistanceOhm, link -> link instanceof LineLink line ? line.resistanceOhm() : 0));
             List<K> order = paths.order();
             for (int i = order.size() - 1; i >= 0; i--) {
                 K key = order.get(i);
@@ -163,6 +164,10 @@ public final class ElectricSettlement {
                 lossAtFull += lineLoss(amperes, graph.node(key).resistanceOhm());
                 K parent = paths.parent(key);
                 if (parent != null) {
+                    if (graph.links(key).get(parent) instanceof LineLink line) {
+                        lossAtFull += lineLoss(amperes, line.resistanceOhm());
+                        lines.put(line, amperes);
+                    }
                     active.merge(parent, watts, Double::sum);
                     reactive.merge(parent, lagging, Double::sum);
                 }
@@ -195,6 +200,7 @@ public final class ElectricSettlement {
         }
         Result result = new Result(generation, demand, lossAtFull * ratio * ratio, fromBattery, ratio,
                 supply, declared[0], vars, fault[0]);
+        lines.forEach((line, amperes) -> line.carried(amperes * ratio));
         for (K key : keys) {
             N node = graph.node(key);
             if (node != null) node.settled(result, node.accepts(supply) ? ratio : 0, current.getOrDefault(key, 0.0) * ratio);
