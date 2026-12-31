@@ -839,7 +839,10 @@
   "trtr:chalcopyrite_ore": [
     "trtr:chalcopyrite_ore[deepslate=true,grade=poor]",
     "trtr:chalcopyrite_ore[deepslate=true,grade=medium]",
-    "trtr:chalcopyrite_ore[deepslate=true,grade=rich]"
+    "trtr:chalcopyrite_ore[deepslate=true,grade=rich]",
+    "trtr:chalcopyrite_ore[deepslate=false,grade=poor]",
+    "trtr:chalcopyrite_ore[deepslate=false,grade=medium]",
+    "trtr:chalcopyrite_ore[deepslate=false,grade=rich]"
   ],
   "trtr:charcoal_heap": [
     "trtr:charcoal_heap[count=1]",
@@ -880,7 +883,10 @@
   "trtr:chromite_ore": [
     "trtr:chromite_ore[deepslate=true,grade=poor]",
     "trtr:chromite_ore[deepslate=true,grade=medium]",
-    "trtr:chromite_ore[deepslate=true,grade=rich]"
+    "trtr:chromite_ore[deepslate=true,grade=rich]",
+    "trtr:chromite_ore[deepslate=false,grade=poor]",
+    "trtr:chromite_ore[deepslate=false,grade=medium]",
+    "trtr:chromite_ore[deepslate=false,grade=rich]"
   ],
   "trtr:cinnabar_ore": [
     "trtr:cinnabar_ore[grade=poor]",
@@ -1701,7 +1707,10 @@
   "trtr:galena_ore": [
     "trtr:galena_ore[deepslate=true,grade=poor]",
     "trtr:galena_ore[deepslate=true,grade=medium]",
-    "trtr:galena_ore[deepslate=true,grade=rich]"
+    "trtr:galena_ore[deepslate=true,grade=rich]",
+    "trtr:galena_ore[deepslate=false,grade=poor]",
+    "trtr:galena_ore[deepslate=false,grade=medium]",
+    "trtr:galena_ore[deepslate=false,grade=rich]"
   ],
   "trtr:gamma_gauge": [
     "trtr:gamma_gauge[facing=north,power=0]",
@@ -2669,7 +2678,10 @@
   "trtr:magnetite_ore": [
     "trtr:magnetite_ore[deepslate=true,grade=poor]",
     "trtr:magnetite_ore[deepslate=true,grade=medium]",
-    "trtr:magnetite_ore[deepslate=true,grade=rich]"
+    "trtr:magnetite_ore[deepslate=true,grade=rich]",
+    "trtr:magnetite_ore[deepslate=false,grade=poor]",
+    "trtr:magnetite_ore[deepslate=false,grade=medium]",
+    "trtr:magnetite_ore[deepslate=false,grade=rich]"
   ],
   "trtr:malachite_float": [
     "trtr:malachite_float"
@@ -2835,7 +2847,8 @@
     "trtr:mirabilite_crust"
   ],
   "trtr:molybdenite_ore": [
-    "trtr:molybdenite_ore[deepslate=true]"
+    "trtr:molybdenite_ore[deepslate=true]",
+    "trtr:molybdenite_ore[deepslate=false]"
   ],
   "trtr:mooring_post": [
     "trtr:mooring_post"
@@ -3112,7 +3125,8 @@
     "trtr:peat"
   ],
   "trtr:pentlandite_ore": [
-    "trtr:pentlandite_ore[deepslate=true]"
+    "trtr:pentlandite_ore[deepslate=true]",
+    "trtr:pentlandite_ore[deepslate=false]"
   ],
   "trtr:percussion_drill": [
     "trtr:percussion_drill[facing=north,running=true]",
@@ -3193,7 +3207,10 @@
   "trtr:pitchblende_ore": [
     "trtr:pitchblende_ore[deepslate=true,grade=poor]",
     "trtr:pitchblende_ore[deepslate=true,grade=medium]",
-    "trtr:pitchblende_ore[deepslate=true,grade=rich]"
+    "trtr:pitchblende_ore[deepslate=true,grade=rich]",
+    "trtr:pitchblende_ore[deepslate=false,grade=poor]",
+    "trtr:pitchblende_ore[deepslate=false,grade=medium]",
+    "trtr:pitchblende_ore[deepslate=false,grade=rich]"
   ],
   "trtr:planer": [
     "trtr:planer[facing=north,running=true]",
@@ -3297,6 +3314,26 @@
     "trtr:pressure_switch[facing=down,power=0]",
     "trtr:pressure_switch[facing=down,power=1]",
     "trtr:pressure_switch[facing=down,power=8]"
+  ],
+  "trtr:process_controller": [
+    "trtr:process_controller[facing=north,running=true]",
+    "trtr:process_controller[facing=north,running=false]",
+    "trtr:process_controller[facing=south,running=true]",
+    "trtr:process_controller[facing=south,running=false]",
+    "trtr:process_controller[facing=west,running=true]",
+    "trtr:process_controller[facing=west,running=false]",
+    "trtr:process_controller[facing=east,running=true]",
+    "trtr:process_controller[facing=east,running=false]"
+  ],
+  "trtr:programmable_controller": [
+    "trtr:programmable_controller[facing=north,running=true]",
+    "trtr:programmable_controller[facing=north,running=false]",
+    "trtr:programmable_controller[facing=south,running=true]",
+    "trtr:programmable_controller[facing=south,running=false]",
+    "trtr:programmable_controller[facing=west,running=true]",
+    "trtr:programmable_controller[facing=west,running=false]",
+    "trtr:programmable_controller[facing=east,running=true]",
+    "trtr:programmable_controller[facing=east,running=false]"
   ],
   "trtr:ptfe_lined_tank": [
     "trtr:ptfe_lined_tank[fill=0,liquid=water]",
@@ -3411,7 +3448,8 @@
     "trtr:pvc_pipe[down=false,east=false,north=false,south=false,up=false,west=true]"
   ],
   "trtr:pyrite_ore": [
-    "trtr:pyrite_ore[deepslate=true]"
+    "trtr:pyrite_ore[deepslate=true]",
+    "trtr:pyrite_ore[deepslate=false]"
   ],
   "trtr:pyrolusite_ore": [
     "trtr:pyrolusite_ore[grade=poor]",
@@ -3774,7 +3812,8 @@
     "trtr:saw[facing=east,running=false]"
   ],
   "trtr:scheelite_ore": [
-    "trtr:scheelite_ore[deepslate=true]"
+    "trtr:scheelite_ore[deepslate=true]",
+    "trtr:scheelite_ore[deepslate=false]"
   ],
   "trtr:schist": [
     "trtr:schist"
@@ -3900,7 +3939,10 @@
   "trtr:silver_ore": [
     "trtr:silver_ore[deepslate=true,grade=poor]",
     "trtr:silver_ore[deepslate=true,grade=medium]",
-    "trtr:silver_ore[deepslate=true,grade=rich]"
+    "trtr:silver_ore[deepslate=true,grade=rich]",
+    "trtr:silver_ore[deepslate=false,grade=poor]",
+    "trtr:silver_ore[deepslate=false,grade=medium]",
+    "trtr:silver_ore[deepslate=false,grade=rich]"
   ],
   "trtr:silvered_mirror": [
     "trtr:silvered_mirror[beam=0,facing=north]",
@@ -4036,7 +4078,10 @@
   "trtr:sphalerite_ore": [
     "trtr:sphalerite_ore[deepslate=true,grade=poor]",
     "trtr:sphalerite_ore[deepslate=true,grade=medium]",
-    "trtr:sphalerite_ore[deepslate=true,grade=rich]"
+    "trtr:sphalerite_ore[deepslate=true,grade=rich]",
+    "trtr:sphalerite_ore[deepslate=false,grade=poor]",
+    "trtr:sphalerite_ore[deepslate=false,grade=medium]",
+    "trtr:sphalerite_ore[deepslate=false,grade=rich]"
   ],
   "trtr:spinning_wheel": [
     "trtr:spinning_wheel[facing=north]",

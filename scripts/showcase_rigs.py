@@ -107,6 +107,14 @@ RIGS = {
     'vanadium_line': ('钒渣到触媒', 'Vanadium slag to catalyst', '石磨把转炉倒出的钒渣磨成粉；粉配纯碱（手工）入窑焙烧，熟料掉进浸出槽，液体进加了硫酸铵的陶缸，沉淀在下一只池子沉底，泵把液体送回；沉淀入窑烧成五氧化二钒进箱子。五氧化二钒加钾碱和硅藻土合成钒触媒', 'The millstone grinds converter slag; the powder mixed with soda by hand is roasted, the clinker drops into the leaching tank, the liquor meets ammonium sulfate in the vat, the precipitate settles in the next tank and the pump returns the liquor; a second kiln fires it to vanadium pentoxide into the chest. Pentoxide, potash and diatomite make the catalyst'),
     'circuit_bench': ('电工台与电路板', 'Bench and boards', '台上是一块再生式收音机的板子和矿石机的图纸；拿着描好线的覆铜板右键缸里的三氯化铁，就蚀成印刷板', 'On the bench a reaction receiver and the drawing of a crystal set; use the traced copper-clad board on the vat of ferric chloride to etch it'),
     'wireless': ('无线电', 'Wireless', '左边两台发射机由闪光器替人按键：近的是火花，远的是电子管，示波器贴着它。右边依次是会亮灯的收报机、矿石机、电子管收音机。空手右键开面板，发一句试试', 'On the left two senders, keyed by flashers: spark, then valve with an oscilloscope beside it. On the right a coherer set that lights a lamp, a crystal set, a valve set. Use an empty hand for the panel and send something'),
+    'held_temperature': ('守住炉温', 'A held temperature',
+                         '调节器背面贴着电阻炉，正面挨着接触器，柜底进线。空手右键看趋势图：绿线是炉温，红虚线是 1350 K 的设定值，黄线是开度',
+                         'The controller has its back to the furnace, the contactor at its face and its supply in at the bottom. '
+                         'An empty hand shows the chart: the furnace in green, the 1350 K setpoint in red, the opening in yellow'),
+    'unattended_batch': ('无人值守的一炉', 'A batch nobody watches',
+                         '可编程控制器照卡上四步走：进料、升温、保温、冷却，再来一遍。空手右键看步序表，蹲下右键把卡抽出来',
+                         'The programmable controller walks the four steps on its card: charge, heat, hold, cool, and again. '
+                         'An empty hand shows the list, sneak to take the card out'),
     'relay_memory': ('会记事的继电器', 'Relays that remember', '按柜子左手边的按钮，灯亮了不灭；按后面的才灭。空手右键看里面的板子', 'Press the button on the left of the cabinet and the lamp stays lit; the one behind puts it out. An empty hand shows the board'),
     'power_line': ('架空输电线', 'Overhead power line', '左边水轮机带交流发电机，110 V 升到 2200 V，过油断路器、瓷套管、木杆、铁塔，再降回 110 V 点灯。拉开断路器，对面全黑；带电的线别碰', 'A turbine drives an alternator on the left; 110 V goes up to 2200 V, through the oil breaker, bushing, pole and tower, and comes down again for the lamps. Open the breaker and the far end goes dark; keep off the live wires'),
     'fallen_line': ('断线', 'Fallen line', '被冰压断的一档线拖在地上。拿补给箱里的线卷右键电杆，接上拉起来', 'A span brought down by ice trails on the ground. Use a coil from the chest on a pole to splice it and haul it up'),

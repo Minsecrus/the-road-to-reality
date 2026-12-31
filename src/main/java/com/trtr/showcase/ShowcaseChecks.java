@@ -145,6 +145,22 @@ final class ShowcaseChecks {
             }
             return heard.toString();
         });
+        check(lines, level, Hall.ELECTRONICS, "held_temperature", o -> {
+            var controller = (com.trtr.control.ProcessControllerBlockEntity) level.getBlockEntity(o.offset(6, 1, 4));
+            var furnace = (com.trtr.electric.ElectricFurnaceBlockEntity) level.getBlockEntity(o.offset(5, 1, 4));
+            return "furnace " + Math.round(furnace.temperature()) + " K, setpoint " + Math.round(controller.setpoint())
+                    + " K, opening " + Math.round(100 * controller.output()) + "%, contactor open="
+                    + value(level.getBlockState(o.offset(7, 1, 4)), "open") + "; silver and gold in the chest "
+                    + (level.getBlockEntity(o.offset(5, 0, 5)) instanceof Container won ? count(won) : 0);
+        });
+        check(lines, level, Hall.ELECTRONICS, "unattended_batch", o -> {
+            var sequencer = (com.trtr.control.SequencerBlockEntity) level.getBlockEntity(o.offset(6, 1, 4));
+            var furnace = (com.trtr.electric.ElectricFurnaceBlockEntity) level.getBlockEntity(o.offset(5, 1, 4));
+            return "step " + (sequencer.at() + 1) + " of " + sequencer.program().steps().size() + ", " + sequencer.rounds()
+                    + " batches done, furnace " + Math.round(furnace.temperature()) + " K; out of it "
+                    + (level.getBlockEntity(o.offset(5, 0, 5)) instanceof Container won ? count(won) : 0) + " item(s), feed left "
+                    + (level.getBlockEntity(o.offset(6, 3, 4)) instanceof Container feed ? count(feed) : 0);
+        });
         check(lines, level, Hall.SETTLER, "settlement", o -> {
             StringBuilder heading = new StringBuilder();
             for (int z = 18; z <= 23; z++) {

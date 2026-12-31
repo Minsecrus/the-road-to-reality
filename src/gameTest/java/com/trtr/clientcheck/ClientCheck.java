@@ -1278,6 +1278,51 @@ public final class ClientCheck {
             plan.addAll(shot(scope ? "screen_scope.png" : "screen_panel.png", "screen", "circuit", array(scope ? "ScopeScreen on a valve sender" : "PanelScreen of a valve sender")));
             plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
         }
+        planControl(plan);
+    }
+
+    /** 自动控制的两块面板：调节器的趋势图（守着一炉 1300 K），和程序卡上的步序表。 */
+    private static void planControl(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        for (boolean program : new boolean[] {false, true}) {
+            plan.add(onServer(program ? "open a program card" : "open a controller", server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos at = player.blockPosition().above(3);
+                var level = player.serverLevel();
+                BlockPos furnaceAt = at.west();
+                level.setBlock(furnaceAt, com.trtr.electric.ElectricModule.RESISTANCE_FURNACE.get().defaultBlockState(), 3);
+                level.setBlock(at, (program ? com.trtr.control.ControlModule.PROGRAMMABLE_CONTROLLER.get()
+                        : com.trtr.control.ControlModule.PROCESS_CONTROLLER.get()).defaultBlockState()
+                        .setValue(com.trtr.control.ControlBlock.FACING, net.minecraft.core.Direction.EAST), 3);
+                if (level.getBlockEntity(furnaceAt) instanceof com.trtr.electric.ElectricFurnaceBlockEntity furnace) {
+                    furnace.setSetpoint(com.trtr.process.ElectricHeat.RESISTANCE_MAX_K);
+                    furnace.setOn(true);
+                    furnace.supply(1);
+                    for (int second = 0; second < 90; second++) furnace.stepSecond();
+                }
+                if (level.getBlockEntity(at) instanceof com.trtr.control.ProcessControllerBlockEntity controller) {
+                    controller.settings(com.trtr.control.Measure.TEMPERATURE, 1300, 20, 60, 10, false);
+                    for (int second = 0; second < 200; second++) controller.settled(
+                            new com.trtr.network.ElectricSettlement.Result(400, 25, 0, 0, 1), 1, 1);
+                    com.trtr.control.ControlPayloads.open(player, controller);
+                }
+                if (level.getBlockEntity(at) instanceof com.trtr.control.SequencerBlockEntity sequencer) {
+                    sequencer.setMeasure(com.trtr.control.Measure.TEMPERATURE);
+                    sequencer.load(new com.trtr.control.Program(List.of(
+                            new com.trtr.control.Program.Step(0, com.trtr.process.ControlRules.Test.WAIT, 8, 1),
+                            new com.trtr.control.Program.Step(0b011, com.trtr.process.ControlRules.Test.ABOVE, 1350, 2),
+                            new com.trtr.control.Program.Step(0b011, com.trtr.process.ControlRules.Test.WAIT, 45, 3),
+                            new com.trtr.control.Program.Step(0b010, com.trtr.process.ControlRules.Test.BELOW, 1000, 0)))
+                            .on(new ItemStack(com.trtr.control.ControlModule.PROGRAM_CARD.get())));
+                    sequencer.settled(new com.trtr.network.ElectricSettlement.Result(400, 40, 0, 0, 1), 1, 1);
+                    com.trtr.control.ControlPayloads.open(player, sequencer);
+                }
+            }));
+            plan.add(waitTicks(40));
+            plan.addAll(shot(program ? "screen_program.png" : "screen_controller.png", "screen", "control",
+                    array(program ? "ProgramScreen, a four-step batch on a card" : "ControllerScreen holding a furnace at 1300 K")));
+            plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
+        }
     }
 
     private ClientCheck() {}

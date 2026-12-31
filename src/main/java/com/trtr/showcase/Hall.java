@@ -14,7 +14,7 @@ public enum Hall {
     GEOLOGY("geology"), IRONWORKS("ironworks", "ordnance"), CHEMWORKS("chemworks", "latechem"), ELECTRIC("electric"),
     SYNTHESIS("synthesis", "raremetals"),
     /** Alternating current: its machines are registered by the electric module, see {@link #GRID_BLOCKS}. */
-    GRID("grid"), ORGANIC("organic"), PETROLEUM("petroleum", "polymer", "engine"), ELECTRONICS("circuit", "vacuum", "semiconductor"),
+    GRID("grid"), ORGANIC("organic"), PETROLEUM("petroleum", "polymer", "engine"), ELECTRONICS("circuit", "vacuum", "semiconductor", "control"),
     NUCLEAR("radiation", "reactor"),
     ENVIRONMENT("environment"), SETTLER("settler", "civ", "barge"), KNOWLEDGE("knowledge", "arms"),
     /** Whatever belongs to a module no hall claims: content added after this layout was written. */
