@@ -5203,5 +5203,7 @@
   "showcase.trtr.rig.wireless.hint": "On the left two senders, keyed by flashers: spark, then valve with an oscilloscope beside it\nOn the right a coherer set that lights a lamp, a crystal set, a valve set\nUse an empty hand for the panel and send something",
   "showcase.trtr.rig.relay_memory": "Relays that remember",
   "showcase.trtr.rig.relay_memory.hint": "Press the button on the left of the cabinet and the lamp stays lit; the one behind puts it out\nAn empty hand shows the board",
-  "part.trtr.chip": "A whole board inside; its eight pins are the board's terminals"
+  "part.trtr.chip": "A whole board inside; its eight pins are the board's terminals",
+  "tag.item.trtr.circuit.crystal": "Detector Crystals",
+  "tag.item.trtr.materials.board_base": "Board Base"
 }

@@ -5203,5 +5203,7 @@
   "showcase.trtr.rig.wireless.hint": "左边两台发射机由闪光器替人按键：近的是火花，远的是电子管，示波器贴着它\n右边依次是会亮灯的收报机、矿石机、电子管收音机\n空手右键开面板，发一句试试",
   "showcase.trtr.rig.relay_memory": "会记事的继电器",
   "showcase.trtr.rig.relay_memory.hint": "按柜子左手边的按钮，灯亮了不灭；按后面的才灭\n空手右键看里面的板子",
-  "part.trtr.chip": "整块板子在里面，八只脚是它的端子"
+  "part.trtr.chip": "整块板子在里面，八只脚是它的端子",
+  "tag.item.trtr.circuit.crystal": "检波矿石",
+  "tag.item.trtr.materials.board_base": "电路板底板"
 }
