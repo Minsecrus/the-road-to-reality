@@ -569,7 +569,7 @@
   "tooltip.trtr.animal_whim": "400 W：附近拴一头牛或马，并喂小麦或干草块",
   "tooltip.trtr.undershot_wheel": "400 W：轮底浸在流水里",
   "tooltip.trtr.overshot_wheel": "每格落差 400 W：可上下叠 4 格，顶上引水；功率随上游水源数（至多 8）",
-  "tooltip.trtr.windmill": "0～1200 W：要开阔、要高，风雨天更有力",
+  "tooltip.trtr.windmill": "0～1200 W：要开阔、要高，风雨天更有力。蹲下空手右键收帆，打雷时收起来",
   "tooltip.trtr.powered_bellows": "150 W：接在凸轮轴侧面，风嘴对着炉子，等于连续手拉",
   "tooltip.trtr.trip_hammer": "300 W：接在凸轮轴侧面，每秒一锤；把矿块放在锤下敲碎",
   "tooltip.trtr.stamp_mill": "400 W：接在凸轮轴侧面，4 秒碎一块矿",
@@ -3642,5 +3642,16 @@
   "item.trtr.raw_ceramic_pipe": "陶管坯",
   "message.trtr.skim_from_top": "渣浮在上面，从炉口扒",
   "message.trtr.blast_furnace.charcoal_crushed": "木炭太脆，九格以上的炉子会把它压成粉；换焦炭",
-  "message.trtr.blast_furnace.anthracite_cold": "无烟煤要热风才烧得起来，先把热风烧到 550 K"
+  "message.trtr.blast_furnace.anthracite_cold": "无烟煤要热风才烧得起来，先把热风烧到 550 K",
+  "message.trtr.windmill_creaks": "风车吱嘎作响，帆快撑不住了：蹲下空手右键收帆",
+  "message.trtr.windmill_torn": "风车的帆扯破了，拿一块帆布右键补上",
+  "message.trtr.windmill_mended": "帆补好了",
+  "message.trtr.windmill_furled": "帆收起来了，风车停着",
+  "message.trtr.windmill_set": "帆张开了",
+  "message.trtr.in_hot_shaft": "炉膛正热，快出来",
+  "message.trtr.hot_shaft_below": "下面炉膛正热，别掉进去",
+  "message.trtr.on_hot_iron": "脚下是刚出的铁，还没凝",
+  "message.trtr.on_running_machine": "机器转着，别站在上面",
+  "gamerule.trtrMachineHazards": "热炉膛、铁水和重型机械伤人",
+  "gamerule.trtrMachineHazards.description": "站进热炉膛、踩上刚出的铁或转着的破碎机、捣矿机、锻锤、锯、轧机会受轻伤；雷雨里不收帆，风车的帆会破。"
 }

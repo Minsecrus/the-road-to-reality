@@ -45,6 +45,11 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
     private boolean flowKnown;
     private long flowCheckedAt;
     private double output;
+    /** 风车的帆：收着、破了；这场雷雨从什么时候开始扯着张开的帆。 */
+    private boolean furled;
+    private boolean torn;
+    private long stormSince = -1;
+    private long stormWarnedAt;
 
     public SourceBlockEntity(BlockPos pos, BlockState state) {
         super(PowerModule.SOURCE_ENTITY.get(), pos, state);
@@ -82,8 +87,9 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
             case WHIM -> fodder > 0 && hasDraughtAnimal() ? MechanicalPower.WHIM_WATTS : 0;
             case UNDERSHOT -> MechanicalPower.undershot(inFlowingWater(), frozen());
             case OVERSHOT -> overshotWatts();
-            case WINDMILL -> windmillWatts();
+            case WINDMILL -> furled || torn ? 0 : windmillWatts();
         };
+        if (kind() == Kind.WINDMILL) storm();
         return output;
     }
 
@@ -235,15 +241,81 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
                 * windFactor.applyAsDouble(level, worldPosition);
     }
 
+    /** 雷雨里帆还张着，扯满这么久就破。 */
+    public static final int STORM_TICKS = 90 * 20;
+    private static final int STORM_WARN_TICKS = 30 * 20;
+    private static final double STORM_HEARD = 48;
+
+    /**
+     * 雷雨里不收帆，帆布会扯破：先吱嘎响、提醒附近的人，够久了才破。附近没有人就不算，免得出门一趟回来帆没了。
+     * 历史上风大时磨坊主也是收帆，不是脱开传动：没有负载的风车转得更快。
+     */
+    private void storm() {
+        if (!(level instanceof ServerLevel server)) return;
+        boolean strained = output > 0 && server.isThundering() && com.trtr.integration.MachineHazards.enabled(server)
+                && server.getNearestPlayer(worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), STORM_HEARD, false) != null;
+        strain(server, server.getGameTime(), strained);
+    }
+
+    /** 帆在 now 这一刻是不是正被扯着；测试直接调用，不用真等一场雷雨。 */
+    public void strain(ServerLevel server, long now, boolean strained) {
+        if (!strained) {
+            stormSince = -1;
+            return;
+        }
+        if (stormSince < 0 || now < stormSince) {
+            stormSince = now;
+            stormWarnedAt = now - STORM_WARN_TICKS;
+        }
+        if (now - stormSince >= STORM_TICKS) {
+            torn = true;
+            output = 0;
+            stormSince = -1;
+            setChanged();
+            server.playSound(null, worldPosition, SoundEvents.WOOL_BREAK, SoundSource.BLOCKS, 2.0F, 0.6F);
+            tellNear(server, "message.trtr.windmill_torn");
+        } else if (now - stormWarnedAt >= STORM_WARN_TICKS) {
+            stormWarnedAt = now;
+            server.playSound(null, worldPosition, SoundEvents.WOODEN_DOOR_OPEN, SoundSource.BLOCKS, 2.0F, 0.5F);
+            tellNear(server, "message.trtr.windmill_creaks");
+        }
+    }
+
+    private void tellNear(ServerLevel server, String key) {
+        for (var player : server.players()) {
+            if (player.distanceToSqr(worldPosition.getCenter()) <= STORM_HEARD * STORM_HEARD) player.displayClientMessage(Component.translatable(key), true);
+        }
+    }
+
+    private static net.minecraft.world.item.Item canvas() {
+        return net.minecraft.core.registries.BuiltInRegistries.ITEM.get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "canvas"));
+    }
+
+    public boolean torn() {
+        return torn;
+    }
+
+    public boolean furled() {
+        return furled;
+    }
+
     // —— 交互 ——
 
     @Override
     public boolean wants(ItemStack held) {
-        return kind() == Kind.WHIM && fodderOf(held) > 0;
+        return kind() == Kind.WHIM && fodderOf(held) > 0 || torn && held.is(canvas());
     }
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (torn) {
+            torn = false;
+            held.consume(1, player);
+            setChanged();
+            level.playSound(null, worldPosition, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
+            player.displayClientMessage(Component.translatable("message.trtr.windmill_mended"), true);
+            return;
+        }
         if (feed(fodderOf(held))) {
             held.consume(1, player);
             level.playSound(null, worldPosition, SoundEvents.GRASS_PLACE, SoundSource.BLOCKS, 0.6F, 1.0F);
@@ -258,6 +330,17 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
             case WHIM -> player.displayClientMessage(Component.translatable(
                     hasDraughtAnimal() ? "message.trtr.whim_fodder" : "message.trtr.whim_no_animal", fodder / 60), true);
             default -> {
+                if (torn) {
+                    player.displayClientMessage(Component.translatable("message.trtr.windmill_torn"), true);
+                    return;
+                }
+                if (kind() == Kind.WINDMILL && player.isShiftKeyDown()) {
+                    furled = !furled;
+                    setChanged();
+                    level.playSound(null, worldPosition, SoundEvents.WOOL_PLACE, SoundSource.BLOCKS, 1.0F, 0.8F);
+                    player.displayClientMessage(Component.translatable(furled ? "message.trtr.windmill_furled" : "message.trtr.windmill_set"), true);
+                    return;
+                }
                 recheckWater();
                 player.displayClientMessage(Component.translatable("message.trtr.source_status", watts(supplyWatts()), status()), true);
             }
@@ -268,12 +351,16 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("fodder", fodder);
+        if (furled) tag.putBoolean("furled", true);
+        if (torn) tag.putBoolean("torn", true);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         fodder = tag.getInt("fodder");
+        furled = tag.getBoolean("furled");
+        torn = tag.getBoolean("torn");
     }
 
     // —— 气候接缝（compat-world）：默认只看群系，季节模组接入时由 com.trtr.compat 换掉 ——

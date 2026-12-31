@@ -117,6 +117,9 @@ public abstract class MultiblockCoreBlockEntity extends FurnaceBlockEntity {
             dirty = true;
         }
         super.stepSecond();
+        if (level instanceof net.minecraft.server.level.ServerLevel server && scan() != null) {
+            com.trtr.integration.MachineHazards.hotShaft(server, scan(), temperature());
+        }
         if (structureValid() && furnace.liningFailed(params())) {
             breach();
         }
