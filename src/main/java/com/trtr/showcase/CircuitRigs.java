@@ -96,7 +96,7 @@ final class CircuitRigs {
             fit(rig, 20, 4, board(Examples.tuned(Examples.crystalSet(30), 1, sparkHertz, 0, crystal, phones)), phones);
             rig.set(23, 0, 4, "radio_receiver[facing=south]");
             Aerial set = aerial(rig, 23, 4, 0, -1, 4);
-            fit(rig, 23, 4, board(Examples.tuned(Examples.reactionSet(0.2), 3, valveHertz, 90, set, phones)), horn, new ItemStack(ElectricModule.DRY_CELL.get()));
+            fit(rig, 23, 4, board(Examples.tuned(Examples.reactionSet(0.2), 3, valveHertz, 90, set, phones)), phones, new ItemStack(ElectricModule.DRY_CELL.get()));
             rig.supply(new ItemStack(ElectricModule.DRY_CELL.get(), 1), phones, horn, coherer, key, new ItemStack(CircuitModule.MICROPHONE.get()),
                     new ItemStack(CircuitModule.AERIAL_WIRE.get(), 32));
         });
