@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "IRI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "P": {
+      "item": "trtr:cast_iron_pipe"
+    },
+    "R": {
+      "item": "trtr:wrought_iron_bar"
+    }
+  },
+  "result": {
+    "id": "trtr:cracking_still",
+    "count": 1
+  }
+}

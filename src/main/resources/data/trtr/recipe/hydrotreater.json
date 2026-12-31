@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "PIP",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "P": {
+      "item": "trtr:iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:hydrotreater",
+    "count": 1
+  }
+}

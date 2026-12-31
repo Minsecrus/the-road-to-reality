@@ -6,6 +6,7 @@
     "trtr:anthracite_seam",
     "minecraft:coal_ore",
     "minecraft:deepslate_coal_ore",
-    "minecraft:coal_block"
+    "minecraft:coal_block",
+    "trtr:gas_sandstone"
   ]
 }

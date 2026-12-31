@@ -228,6 +228,19 @@ final class ShowcaseHazards {
             double far = Fumes.exposure(level, o.offset(1, 0, -8), ChronicLoad.Kind.LEAD);
             return say(exposure > 0, "lead exposure two blocks from the pan " + number(exposure) + ", nine blocks away " + number(far));
         });
+        hazard(level, Hall.PETROLEUM, "blowout", o -> {
+            BlockPos head = o.offset(4, 0, 3);
+            if (!(level.getBlockEntity(head) instanceof com.trtr.petroleum.OilWellBlockEntity well)) {
+                return () -> "NOT TRIGGERED - no well at " + head;
+            }
+            well.boreBlocks(3); // through the cap into the gas sand, with nothing but water in the pit
+            return () -> {
+                String phase = value(level.getBlockState(head), "well");
+                return say("blowing".equals(phase) || "burning".equals(phase),
+                        "drilled into the gas cap on water mud; the well is now " + phase + ", mud in the pit "
+                                + number(well.mudMb()) + " mB");
+            };
+        });
     }
 
     // ---- the blast furnace, tended: lit when the hazards are armed, tapped whenever iron stands in the hearth

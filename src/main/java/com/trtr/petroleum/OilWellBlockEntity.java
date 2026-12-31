@@ -81,6 +81,20 @@ public final class OilWellBlockEntity extends MechanicalBlockEntity implements L
         }
     }
 
+    /** 展览和测试用：一次装好钻杆、钻头和泥浆（玩家是逐件右键装的）。 */
+    public void charge(int pipeJoints, double bitBlocksLeft, double mudMilliBuckets, Mixture solids) {
+        pipes = pipeJoints;
+        bitBlocks = bitBlocksLeft;
+        mudMb = mudMilliBuckets;
+        mudSolids = solids;
+        setChanged();
+    }
+
+    /** 展览和测试用：立刻钻进 blocks 格（动力钻进走 work）。 */
+    public void boreBlocks(int blocks) {
+        for (int i = 0; i < blocks; i++) bore(1);
+    }
+
     public PetroleumRules.Field field() {
         return PetroleumRules.field(level instanceof ServerLevel server ? server.getSeed() : 0,
                 worldPosition.getX(), worldPosition.getZ());
@@ -305,7 +319,7 @@ public final class OilWellBlockEntity extends MechanicalBlockEntity implements L
 
     @Override
     public double fill(Solution incoming) {
-        if (incoming.isEmpty()) return 0;
+        if (incoming.isEmpty() || !com.trtr.chem.Oils.layer(incoming).isEmpty()) return 0; // 泥浆池不收油
         double volume = incoming.volumeMb();
         double taken = Math.min(volume, freeMb());
         if (taken <= 0) return 0;

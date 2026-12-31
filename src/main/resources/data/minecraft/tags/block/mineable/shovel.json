@@ -32,6 +32,8 @@
     "trtr:irrigation_channel",
     "trtr:diatomite",
     "trtr:red_mud",
-    "trtr:bulk_pile"
+    "trtr:bulk_pile",
+    "trtr:natural_asphalt",
+    "trtr:gas_seep"
   ]
 }

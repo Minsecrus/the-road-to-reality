@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "trtr:block/fire/cast_iron",
+    "cast_iron": "trtr:block/fire/cast_iron",
+    "cast_iron_ribbed": "trtr:block/fire/cast_iron_ribbed",
+    "trim": "trtr:block/fire/trim",
+    "embers": "trtr:block/fire/embers"
+  },
+  "elements": [
+    {"from": [2, 0, 2], "to": [14, 1, 14], "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "east": {"texture": "#cast_iron"}, "west": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron", "cullface": "down"}}},
+    {"from": [5.929, 1, 3], "to": [10.071, 9.5, 13], "faces": {"north": {"texture": "#cast_iron_ribbed"}, "south": {"texture": "#cast_iron_ribbed"}, "up": {"texture": "#cast_iron_ribbed"}, "down": {"texture": "#cast_iron_ribbed"}}},
+    {"from": [3, 1.02, 5.929], "to": [13, 9.48, 10.071], "faces": {"east": {"texture": "#cast_iron_ribbed"}, "west": {"texture": "#cast_iron_ribbed"}, "up": {"texture": "#cast_iron_ribbed"}, "down": {"texture": "#cast_iron_ribbed"}}},
+    {"from": [5.929, 1.04, 3], "to": [10.071, 9.46, 13], "rotation": {"origin": [8, 5.25, 8], "axis": "y", "angle": 45}, "faces": {"north": {"texture": "#cast_iron_ribbed"}, "south": {"texture": "#cast_iron_ribbed"}, "up": {"texture": "#cast_iron_ribbed"}, "down": {"texture": "#cast_iron_ribbed"}}},
+    {"from": [3, 1.06, 5.929], "to": [13, 9.44, 10.071], "rotation": {"origin": [8, 5.25, 8], "axis": "y", "angle": 45}, "faces": {"east": {"texture": "#cast_iron_ribbed"}, "west": {"texture": "#cast_iron_ribbed"}, "up": {"texture": "#cast_iron_ribbed"}, "down": {"texture": "#cast_iron_ribbed"}}},
+    {"from": [6.26, 9.5, 3.8], "to": [9.74, 10.5, 12.2], "faces": {"north": {"texture": "#trim", "uv": [12, 0, 15.479, 1]}, "south": {"texture": "#trim", "uv": [12, 0, 15.479, 1]}, "up": {"texture": "#trim", "uv": [12, 0, 15.479, 4]}, "down": {"texture": "#trim", "uv": [12, 0, 15.479, 4]}}},
+    {"from": [3.8, 9.52, 6.26], "to": [12.2, 10.48, 9.74], "faces": {"east": {"texture": "#trim", "uv": [12, 0, 15.479, 0.96]}, "west": {"texture": "#trim", "uv": [12, 0, 15.479, 0.96]}, "up": {"texture": "#trim", "uv": [12, 0, 16, 3.479]}, "down": {"texture": "#trim", "uv": [12, 0, 16, 3.479]}}},
+    {"from": [6.26, 9.54, 3.8], "to": [9.74, 10.46, 12.2], "rotation": {"origin": [8, 10, 8], "axis": "y", "angle": 45}, "faces": {"north": {"texture": "#trim", "uv": [12, 0, 15.479, 0.92]}, "south": {"texture": "#trim", "uv": [12, 0, 15.479, 0.92]}, "up": {"texture": "#trim", "uv": [12, 0, 15.479, 4]}, "down": {"texture": "#trim", "uv": [12, 0, 15.479, 4]}}},
+    {"from": [3.8, 9.56, 6.26], "to": [12.2, 10.44, 9.74], "rotation": {"origin": [8, 10, 8], "axis": "y", "angle": 45}, "faces": {"east": {"texture": "#trim", "uv": [12, 0, 15.479, 0.88]}, "west": {"texture": "#trim", "uv": [12, 0, 15.479, 0.88]}, "up": {"texture": "#trim", "uv": [12, 0, 16, 3.479]}, "down": {"texture": "#trim", "uv": [12, 0, 16, 3.479]}}},
+    {"from": [6.592, 10.5, 4.6], "to": [9.408, 11, 11.4], "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron"}}},
+    {"from": [4.6, 10.52, 6.592], "to": [11.4, 10.98, 9.408], "faces": {"east": {"texture": "#cast_iron"}, "west": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron"}}},
+    {"from": [6.592, 10.54, 4.6], "to": [9.408, 10.96, 11.4], "rotation": {"origin": [8, 10.75, 8], "axis": "y", "angle": 45}, "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron"}}},
+    {"from": [4.6, 10.56, 6.592], "to": [11.4, 10.94, 9.408], "rotation": {"origin": [8, 10.75, 8], "axis": "y", "angle": 45}, "faces": {"east": {"texture": "#cast_iron"}, "west": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron"}}},
+    {"from": [5.5, 2.5, 2.4], "to": [10.5, 7, 3.2], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#embers"}, "south": {"texture": "#embers"}, "east": {"texture": "#embers"}, "west": {"texture": "#embers"}, "up": {"texture": "#embers"}, "down": {"texture": "#embers"}}}
+  ]
+}

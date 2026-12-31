@@ -57,6 +57,13 @@
     {
       "id": "trtr:lead_acid_battery",
       "required": false
-    }
+    },
+    "trtr:oil_derrick",
+    "trtr:oil_separator",
+    "trtr:cracking_still",
+    "trtr:hydrotreater",
+    "trtr:oil_burner",
+    "trtr:column_reboiler",
+    "trtr:column_tray"
   ]
 }

@@ -230,6 +230,17 @@
     "trtr:cableway_tower",
     "trtr:ashlar",
     "trtr:stone_slab_road",
-    "trtr:well"
+    "trtr:well",
+    "trtr:oil_sandstone",
+    "trtr:gas_sandstone",
+    "trtr:asphalt_road",
+    "trtr:oil_separator",
+    "trtr:cracking_still",
+    "trtr:hydrotreater",
+    "trtr:column_reboiler",
+    "trtr:column_tray",
+    "trtr:oil_burner",
+    "trtr:kerosene_heater",
+    "trtr:kerosene_lamp"
   ]
 }

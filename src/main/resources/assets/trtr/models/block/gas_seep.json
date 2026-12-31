@@ -1,0 +1,33 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "surface": "trtr:block/gas_seep",
+    "particle": "trtr:block/gas_seep"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        0.6,
+        1
+      ],
+      "to": [
+        15,
+        0.6,
+        15
+      ],
+      "shade": true,
+      "faces": {
+        "up": {
+          "uv": [
+            1,
+            1,
+            15,
+            15
+          ],
+          "texture": "#surface"
+        }
+      }
+    }
+  ]
+}

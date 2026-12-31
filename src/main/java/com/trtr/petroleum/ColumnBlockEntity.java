@@ -11,7 +11,7 @@ import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidTransport;
 import com.trtr.fluid.LiquidPort;
 import com.trtr.process.Distillation;
-import com.trtr.process.Fractionation;
+import com.trtr.process.FractionatingTower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 分馏塔（docs/039）：底下一只烧火的再沸器，上面摞 1～8 节塔板。甑一次只出一种东西，还要人换接收罐；
- * 塔一次把进料切成几段，各从自己那节的侧口下来，塔顶走气，釜底剩渣。规则在 {@link Fractionation}，
+ * 塔一次把进料切成几段，各从自己那节的侧口下来，塔顶走气，釜底剩渣。规则在 {@link FractionatingTower}，
  * 按沸点对任何混合物成立——煤焦油、石油都走这一座。再沸器和塔板共用这个方块实体，相由方块区分。
  */
 public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, PetroleumBlocks.Device {
@@ -54,7 +54,7 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
     /** 这节再沸器上面连着几节塔板。 */
     public int trays() {
         int count = 0;
-        while (count < Fractionation.MAX_TRAYS
+        while (count < FractionatingTower.MAX_TRAYS
                 && level.getBlockState(worldPosition.above(count + 1)).is(PetroleumModule.COLUMN_TRAY.get())) {
             count++;
         }
@@ -88,7 +88,7 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
             setChanged();
             return;
         }
-        Fractionation.Split split = Fractionation.step(pot, fire, trays, Fractionation.STEP_MOL);
+        FractionatingTower.Split split = FractionatingTower.step(pot, fire, trays, FractionatingTower.STEP_MOL);
         pot = split.bottoms();
         for (int index = 0; index < trays; index++) {
             Mixture cut = split.trays().get(index);

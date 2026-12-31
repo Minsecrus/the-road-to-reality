@@ -201,6 +201,10 @@ public final class PetroleumModule {
                         .plus(Oils.HEXADECANE, 0.5)
                 : null);
 
+        // 熟料（烧过的黏土碎块）是催化裂化的催化剂：给它一个成分，裂化釜按偏高岭土认
+        com.trtr.component.Compositions.registerDefault(stack -> stack.is(com.trtr.lime.LimeModule.GROG.get())
+                ? Mixture.of(Heat.AMBIENT_K, TRTRSubstances.METAKAOLIN, 2) : null);
+
         // 井喷着火：旁边放一炮，火被炸灭（1913 年就这么干）
         NeoForge.EVENT_BUS.addListener(ExplosionEvent.Detonate.class, event -> {
             if (!(event.getLevel() instanceof net.minecraft.server.level.ServerLevel server)) return;
