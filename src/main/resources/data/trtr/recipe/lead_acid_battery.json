@@ -11,7 +11,7 @@
       "tag": "c:ingots/lead"
     },
     "N": {
-      "item": "trtr:porcelain_insulator"
+      "tag": "trtr:insulators"
     },
     "G": {
       "item": "minecraft:glass"

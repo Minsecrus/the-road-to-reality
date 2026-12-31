@@ -1,0 +1,35 @@
+{
+  "parent": "trtr:trtr/organic/naphthalene",
+  "display": {
+    "icon": {
+      "id": "trtr:carbolic_acid"
+    },
+    "title": {
+      "translate": "advancement.trtr.organic.carbolic"
+    },
+    "description": {
+      "translate": "advancement.trtr.organic.carbolic.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "trtr:carbolic_acid"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

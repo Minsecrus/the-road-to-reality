@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IRI",
+    "WBW",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "R": {
+      "item": "trtr:relay"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:control_cabinet",
+    "count": 1
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PBP",
+    "PIP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "B": {
+      "item": "trtr:bearing"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "trtr:moulding_press",
+    "count": 1
+  }
+}

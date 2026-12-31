@@ -31,7 +31,7 @@ for recipe, ingredient in {
     unlock(recipe, ingredient)
 
 # ---------------------------------------------------------------- item models
-for name in ['drill_pipe', 'drill_bit', 'pump_jack', 'oil_can', 'paraffin_wax', 'asphalt', 'oil_sand']:
+for name in ['drill_pipe', 'drill_bit', 'pump_jack', 'oil_can', 'paraffin_wax', 'asphalt', 'oil_sand', 'mineral_oil']:
     item_model(name)
 
 # ---------------------------------------------------------------- plain blocks
@@ -261,6 +261,8 @@ tag('block', 'gas_outlets', [f'trtr:{name}' for name in [
 tag('block', 'firedamp_source', ['trtr:gas_sandstone'])
 tag('block', 'open_flames', ['trtr:kerosene_lamp', 'trtr:kerosene_heater', 'trtr:gas_seep'])
 tag('block', 'settler/road/paved', ['trtr:asphalt_road'])
+# 油断路器的绝缘油：轻润滑油段凝成的矿物油（com.trtr.grid 的开关认这个标签）
+tag('item', 'insulating_oil', ['trtr:mineral_oil'])
 
 # ---------------------------------------------------------------- worldgen: the oil field
 # An anticline trap in sedimentary rock: a gas cap over the oil leg, deep, with asphalt and burning
@@ -285,6 +287,7 @@ write('data/trtr/trtr/economy/petroleum.json', {'values': {
     'trtr:gas_seep': {'0': 1.0, '9': 0.5},
     'trtr:asphalt': {'0': 1.2, '9': 0.5},
     'trtr:paraffin_wax': {'0': 2.0, '9': 0.9},
+    'trtr:mineral_oil': {'0': 2.0, '9': 0.9},
     '~octane': {'0': 0.30, '9': 0.12},
     '~dodecane': {'0': 0.40, '9': 0.16},
     '~hexadecane': {'0': 0.40, '9': 0.16},
@@ -320,6 +323,7 @@ lang({
     'item.trtr.pump_jack': ('磕头机', 'Pump Jack'),
     'item.trtr.oil_can': ('油壶', 'Oil Can'),
     'item.trtr.paraffin_wax': ('石蜡', 'Paraffin Wax'),
+    'item.trtr.mineral_oil': ('矿物油', 'Mineral Oil'),
     'item.trtr.asphalt': ('沥青', 'Asphalt'),
     'item.trtr.oil_sand': ('油砂', 'Oil Sand'),
     # substances
@@ -400,9 +404,39 @@ lang({
     'tooltip.trtr.oil_can': ('装润滑油，往轴承和齿轮箱上注：损耗减半，管一天', 'Lubricating oil for bearings and gearboxes: half the loss, for a day'),
     'tooltip.trtr.oil_can_level': ('壶里还有 %s mB', '%s mB left in the can'),
     'tooltip.trtr.paraffin_wax': ('和线捻在一起就是蜡烛', 'Twist it round a string for candles'),
+    'tooltip.trtr.mineral_oil': ('润滑油段在罐底凝成的膏：灌进油断路器当绝缘油', 'The lube cut set in the tank bottom: fills the oil breaker as insulating oil'),
     'tooltip.trtr.asphalt': ('和砾石拌成沥青路面；防水', 'Mix with gravel for road metal; waterproof'),
     'tooltip.trtr.oil_sand': ('裹着沥青的砂：丢进裂化釜干馏', 'Sand bound with bitumen: retort it in the cracking still'),
     'tooltip.trtr.gas_seep': ('打火石点着就一直烧；油气藏的地表标志', 'Light it and it burns for good; the surface sign of an oil trap'),
     'tooltip.trtr.natural_asphalt': ('油苗风化剩下的沥青；跟着它找油田', 'Asphalt left where oil seeped and weathered; follow it to the field'),
+})
+lang({
+    'compat.trtr.category.petroleum': ('石油', 'Petroleum'),
+    'compat.trtr.cond.derrick': ('钻机 %s kW，满功率每格 %s 秒；钻杆一支接 8 格，钻头磨 40 格',
+                                 '%s kW at the rotary table, %s seconds a block at full power; a pipe joint per 8 blocks, a bit lasts 40'),
+    'compat.trtr.cond.mud_holds': ('泥浆比重：普通油藏要 ≥ %s，超压气顶要 ≥ %s（加重晶石粉）——压不住就井喷',
+                                   'Mud weight: s.g. %s for a normal trap, %s over a gas cap (add barite) — lighter mud means a blowout'),
+    'compat.trtr.cond.separator': ('静置分层，每秒 %s mB：气走顶上的管，盐水沉进正下方的容器，油走侧面',
+                                   'Settling at %s mB a second: gas off the top, brine into the vessel below, oil out at the side'),
+    'compat.trtr.cond.batch_still': ('甑按沸点一种种出来；沸点差 %s K 以内的分不开，砌三节柱缩到 %s K',
+                                     'The still boils one cut after another; boilers within %s K come over together, three column sections cut that to %s K'),
+    'compat.trtr.cond.column': ('塔釜加至多 %s 节塔板，顶温 %s K：每节收自己温度带里的那段，一次全出',
+                                'Up to %s trays on the reboiler, %s K at the top: each tray draws its own range, all cuts at once'),
+    'compat.trtr.cond.column_sulfur': ('硫（苯并噻吩，沸点 %s K）紧挨着煤油（%s K）：塔分不走它，要加氢',
+                                       'The sulfur (benzothiophene, boiling at %s K) rides beside kerosene (%s K): no tower parts them, only hydrogen'),
+    'compat.trtr.cond.cracking': ('%s K 以上长链断成汽油和烯烃气；烯烃接储气柜留给聚合物',
+                                  'Above %s K the long chains break into petrol and olefin gas; hold the olefins for the polymers to come'),
+    'compat.trtr.cond.cat_coke': ('焦炭糊在黏土上，到催化剂的 %s 倍就失效：蹲下空手掏出来',
+                                  'Coke fouls the clay; at %s times the catalyst it is done — sneak-use to rake it out'),
+    'compat.trtr.cond.hydrotreat': ('%s K 下通氢，每份硫用 %s 份氢；硫化氢从顶上送酸厂',
+                                    'Hydrogen at %s K, %s parts to one of sulfur; the hydrogen sulfide goes off the top to the acid works'),
+    'compat.trtr.cond.tank_bottoms': ('矿物油（熔点 %s K）和蜡（%s K）常温下凝在罐底，连同沥青空手刮出',
+                                      'Mineral oil (melting at %s K) and wax (%s K) set in the tank bottom; scrape them out with the asphalt'),
+    'compat.trtr.cond.burner': ('每秒 %s mB 油雾喷进旁边点着的锅炉；含硫的油烧出二氧化硫',
+                                '%s mB of oil mist a second into the lit boiler beside it; sour oil burns to sulfur dioxide'),
+    'compat.trtr.cond.kerosene': ('灯每分钟 %s mB、炉 %s mB；硫超过 %s%% 就冒黑烟放二氧化硫',
+                                  'The lamp takes %s mB a minute, the heater %s; over %s%% sulfur it smokes and gives off sulfur dioxide'),
+    'compat.trtr.cond.oiled': ('注过油的轴承和齿轮损耗少 %s%%，管一个游戏日；一壶注 %s 次',
+                               'An oiled bearing or gear loses %s%% less for a game day; one can gives %s oilings'),
 })
 print('Petroleum data generated.')

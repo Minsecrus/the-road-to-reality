@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:overhead_wire"
+    },
+    {
+      "item": "trtr:porcelain_insulator"
+    }
+  ],
+  "result": {
+    "id": "trtr:aerial_wire",
+    "count": 8
+  }
+}

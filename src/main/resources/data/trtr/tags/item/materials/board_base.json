@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "trtr:bakelite",
+      "required": false
+    },
+    "trtr:slate",
+    "trtr:bakelite"
+  ]
+}

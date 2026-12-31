@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "RPR",
+    "RRR"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "R": {
+      "item": "trtr:refractory_brick"
+    }
+  },
+  "result": {
+    "id": "trtr:wood_retort",
+    "count": 1
+  }
+}

@@ -3,6 +3,7 @@ package com.trtr.process;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronworksChemistry;
 import com.trtr.chem.Mixture;
+import com.trtr.chem.OrganicSubstances;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.process.geo.GeoMaterials;
 
@@ -60,8 +61,8 @@ public final class Coking {
     /** 冷凝氨水时每 mol NH3 带下来的水，mB。 */
     public static final double LIQUOR_WATER_MB_PER_MOL = 100;
 
-    /** 一炉的产物。coke 是整块数；余下不足一块的碎焦计入 breeze（丢弃）。 */
-    public record Batch(int coke, double breeze, Mixture gas, double tarMol, double ammoniaMol, double sulfurToAirMol) {}
+    /** 一炉的产物。coke 是整块数；余下不足一块的碎焦计入 breeze（丢弃）；tar 是按馏分记的焦油（docs/038）。 */
+    public record Batch(int coke, double breeze, Mixture gas, Mixture tar, double ammoniaMol, double sulfurToAirMol) {}
 
     public static Mixture coal() {
         return GeoMaterials.bituminous();
@@ -86,17 +87,26 @@ public final class Coking {
         return coke(coal(), Method.BEEHIVE);
     }
 
-    /** 每块煤的焦炉煤气（016 焦炉煤气：H2 0.5、燃料气 0.3、CO 0.1，余为 N2），共 3 mol。 */
+    /** 每块煤的焦炉煤气（016 焦炉煤气：H2 0.5、燃料气 0.3、CO 0.1，余为 N2），共 3 mol；
+     * 另带苯族蒸气约 0.1 mol——苯大半在煤气里而不在焦油里（每吨煤约 10 kg 粗苯，洗油洗出来，docs/038）。 */
     public static Mixture gasPerCoal() {
         return Mixture.of(Heat.AMBIENT_K, TRTRSubstances.HYDROGEN, GAS_MOL_PER_COAL * 0.5)
                 .plus(IronworksChemistry.METHANE, GAS_MOL_PER_COAL * 0.3)
                 .plus(TRTRSubstances.CARBON_MONOXIDE, GAS_MOL_PER_COAL * 0.1)
-                .plus(IronworksChemistry.NITROGEN, GAS_MOL_PER_COAL * 0.1);
+                .plus(IronworksChemistry.NITROGEN, GAS_MOL_PER_COAL * 0.1)
+                .plus(OrganicSubstances.BENZENE, 0.08)
+                .plus(OrganicSubstances.TOLUENE, 0.02);
     }
 
-    /** 20 mB 焦油折成的物质的量。 */
-    public static double tarMolPerCoal() {
-        return TAR_MB_PER_COAL * IronworksChemistry.COAL_TAR.density() / IronworksChemistry.COAL_TAR.molarMass();
+    /** 每块煤 {@value #TAR_MB_PER_COAL} mB 焦油的组成（docs/038 表）：质量分数按高温焦油的手册值取整——
+     * 沥青约 55%、杂酚油（并入全部中、重、蒽油）约 30%、萘 10%、蒽 1.5%、酚 0.8%，焦油里的轻油只剩一点甲苯。 */
+    public static Mixture tarPerCoal() {
+        return Mixture.of(Heat.AMBIENT_K, IronworksChemistry.COAL_TAR, 0.060)
+                .plus(OrganicSubstances.CREOSOTE, 0.050)
+                .plus(OrganicSubstances.NAPHTHALENE, 0.020)
+                .plus(OrganicSubstances.ANTHRACENE, 0.002)
+                .plus(OrganicSubstances.PHENOL, 0.002)
+                .plus(OrganicSubstances.TOLUENE, 0.001);
     }
 
     public static Batch batch(int coalBlocks, Method method) {
@@ -108,9 +118,9 @@ public final class Coking {
         int coke = (int) Math.floor(exact + 1e-9);
         double lostSulfur = coalBlocks * sulfurMol(coal) * (1 - SULFUR_RETAINED);
         if (!method.recovers()) {
-            return new Batch(coke, exact - coke, Mixture.empty(Heat.AMBIENT_K), 0, 0, lostSulfur);
+            return new Batch(coke, exact - coke, Mixture.empty(Heat.AMBIENT_K), Mixture.empty(Heat.AMBIENT_K), 0, lostSulfur);
         }
-        return new Batch(coke, exact - coke, gasPerCoal().scaled(coalBlocks), tarMolPerCoal() * coalBlocks,
+        return new Batch(coke, exact - coke, gasPerCoal().scaled(coalBlocks), tarPerCoal().scaled(coalBlocks),
                 AMMONIA_MOL_PER_COAL * coalBlocks, lostSulfur);
     }
 

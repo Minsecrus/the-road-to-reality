@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "BAB",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "C": {
+      "item": "trtr:porcelain_insulator"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "A": {
+      "item": "trtr:ammeter"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:radio_transmitter",
+    "count": 1
+  }
+}

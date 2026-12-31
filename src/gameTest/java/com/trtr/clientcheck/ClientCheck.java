@@ -1071,6 +1071,8 @@ public final class ClientCheck {
                 com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, civBefore[0])));
         plan.add(waitTicks(5));
 
+        planCircuits(plan);
+
         // 进度树：把模组的进度全部授予，每个标签页一张。
         plan.add(onServer("grant the advancements", server -> {
             ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
@@ -1098,6 +1100,74 @@ public final class ClientCheck {
             tabs.add(act("close the advancements", () -> minecraft.setScreen(HOLD)));
             plan(tabs);
         }));
+    }
+
+    /** 电工台上摆几块搭好的板子各拍一张（攻略里的图就是这几张），再拍做元件的一页、机器面板和示波器。 */
+    private static void planCircuits(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        record Shown(String name, java.util.function.Supplier<com.trtr.circuit.Board> board, com.trtr.circuit.Trial.Use use) {}
+        for (Shown shown : List.of(
+                new Shown("crystal", () -> com.trtr.circuit.Examples.crystalSet(50), com.trtr.circuit.Trial.Use.RECEIVER),
+                new Shown("reaction", () -> com.trtr.circuit.Examples.reactionSet(0.2), com.trtr.circuit.Trial.Use.RECEIVER),
+                new Shown("sender", () -> com.trtr.circuit.Examples.sender(com.trtr.circuit.Examples.receivingValve(), 90), com.trtr.circuit.Trial.Use.TRANSMITTER),
+                new Shown("latch", com.trtr.circuit.Examples::latch, com.trtr.circuit.Trial.Use.CONTROL),
+                new Shown("flasher", com.trtr.circuit.Examples::flasher, com.trtr.circuit.Trial.Use.CONTROL))) {
+            plan.add(onServer("lay out the " + shown.name() + " board", server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos at = player.blockPosition().above(3);
+                player.serverLevel().setBlock(at, com.trtr.circuit.CircuitModule.ELECTRICIAN_BENCH.get().defaultBlockState(), 3);
+                if (player.serverLevel().getBlockEntity(at) instanceof com.trtr.circuit.BenchBlockEntity bench) {
+                    ItemStack board = new ItemStack(shown.board().get().kind() == com.trtr.circuit.Board.Kind.WOODEN
+                            ? com.trtr.circuit.CircuitModule.WOODEN_BOARD.get() : com.trtr.circuit.CircuitModule.CHASSIS_BOARD.get());
+                    board.set(com.trtr.circuit.CircuitModule.BOARD.get(), shown.board().get());
+                    bench.items.setItem(0, board);
+                    player.openMenu(new net.minecraft.world.SimpleMenuProvider((id, inventory, who) -> new com.trtr.circuit.BenchMenu(id, inventory, bench),
+                            net.minecraft.network.chat.Component.translatable("block.trtr.electrician_bench")));
+                }
+            }));
+            plan.add(await("bench screen", () -> minecraft.screen instanceof com.trtr.circuit.client.BenchScreen, 20 * 20));
+            plan.add(waitTicks(5));
+            plan.addAll(shot("screen_bench_" + shown.name() + "_wiring.png", "screen", "circuit", array("BenchScreen, " + shown.name() + " board")));
+            plan.add(act("try it", () -> {
+                if (minecraft.screen instanceof com.trtr.circuit.client.BenchScreen screen) screen.show(false, shown.use());
+            }));
+            plan.add(waitTicks(40));
+            plan.addAll(shot("screen_bench_" + shown.name() + ".png", "screen", "circuit", array("BenchScreen, " + shown.name() + " board on trial")));
+        }
+        plan.add(act("the page for making parts", () -> {
+            if (minecraft.screen instanceof com.trtr.circuit.client.BenchScreen screen) screen.show(true, null);
+        }));
+        plan.add(waitTicks(5));
+        plan.addAll(shot("screen_bench_parts.png", "screen", "circuit", array("BenchScreen, making a coil")));
+        plan.add(act("close the bench", () -> {
+            if (minecraft.player != null) minecraft.player.closeContainer();
+        }));
+        for (boolean scope : new boolean[] {false, true}) {
+            plan.add(onServer(scope ? "open the oscilloscope" : "open a sender's panel", server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                BlockPos at = player.blockPosition().above(3);
+                var level = player.serverLevel();
+                level.setBlock(at, com.trtr.circuit.CircuitModule.RADIO_TRANSMITTER.get().defaultBlockState(), 3);
+                for (int up = 1; up <= 9; up++) level.setBlock(at.above(up), com.trtr.circuit.CircuitModule.AERIAL_WIRE.get().defaultBlockState(), 3);
+                for (int along = 1; along <= 12; along++) level.setBlock(at.above(9).west(along), com.trtr.circuit.CircuitModule.AERIAL_WIRE.get().defaultBlockState(), 3);
+                level.setBlock(at.east(), com.trtr.circuit.CircuitModule.OSCILLOSCOPE.get().defaultBlockState(), 3);
+                if (level.getBlockEntity(at) instanceof com.trtr.circuit.TransmitterBlockEntity sender) {
+                    ItemStack board = new ItemStack(com.trtr.circuit.CircuitModule.CHASSIS_BOARD.get());
+                    board.set(com.trtr.circuit.CircuitModule.BOARD.get(), com.trtr.circuit.Examples.sender(com.trtr.circuit.Examples.receivingValve(), 90));
+                    sender.setBoard(board);
+                    sender.setFitting(new ItemStack(com.trtr.circuit.CircuitModule.MORSE_KEY.get()));
+                    sender.setCell(new ItemStack(com.trtr.electric.ElectricModule.DRY_CELL.get()));
+                    sender.collect(true);
+                    if (!scope) com.trtr.circuit.CircuitPayloads.open(player, sender);
+                }
+                if (scope && level.getBlockEntity(at.east()) instanceof com.trtr.circuit.ScopeBlockEntity tube) {
+                    com.trtr.circuit.CircuitPayloads.show(player, at.east(), tube.panel(level.registryAccess()), true);
+                }
+            }));
+            plan.add(waitTicks(60));
+            plan.addAll(shot(scope ? "screen_scope.png" : "screen_panel.png", "screen", "circuit", array(scope ? "ScopeScreen on a valve sender" : "PanelScreen of a valve sender")));
+            plan.add(act("close it", () -> minecraft.setScreen(HOLD)));
+        }
     }
 
     private ClientCheck() {}

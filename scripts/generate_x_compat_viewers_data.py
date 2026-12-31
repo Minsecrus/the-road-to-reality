@@ -1,6 +1,8 @@
 """Optional integrations (docs/028): translations for the JEI/EMI process categories, their condition lines,
 and the Jade tooltips. No recipes, models or tags: the integrations only display what other modules register."""
-from trtr_gen import lang
+import json
+
+from trtr_gen import ROOT, lang, write
 
 T = {}
 
@@ -328,3 +330,41 @@ T.update({
 })
 
 lang(T)
+
+# ---- item tags in the recipe viewers: the ones a player meets in a recipe have names, the mod's own bookkeeping is left out
+# of EMI's list of tags (it shows the bare id of a tag without a name).
+TAGS = {
+    'c:ingots/brass': ('黄铜锭', 'Brass Ingots'), 'c:ingots/lead': ('铅锭', 'Lead Ingots'), 'c:ingots/silver': ('银锭', 'Silver Ingots'),
+    'c:ingots/zinc': ('锌锭', 'Zinc Ingots'), 'c:dusts/sulfur': ('硫黄', 'Sulfur'),
+    'trtr:cooked_meat': ('熟肉', 'Cooked Meat'), 'trtr:raw_meat': ('生肉', 'Raw Meat'), 'trtr:grain': ('粮食', 'Grain'),
+    'trtr:oil_seeds': ('油籽', 'Oil Seeds'), 'trtr:dyed_wool': ('染色羊毛', 'Dyed Wool'),
+    'trtr:glass_lime': ('配玻璃的石灰', 'Lime for Glass'), 'trtr:neutralizing_lime': ('中和用的石灰', 'Lime for Neutralising'),
+    'trtr:tanning_lime': ('脱毛用的石灰', 'Lime for Tanning'), 'trtr:glaze/lead_flux': ('铅釉料', 'Lead Glaze'), 'trtr:glaze/salt': ('盐釉料', 'Salt Glaze'),
+    'trtr:porcelain_clays': ('瓷土', 'Porcelain Clays'), 'trtr:machine_core': ('电机铁芯', 'Machine Cores'),
+    'trtr:materials/asbestos': ('石棉', 'Asbestos'), 'trtr:materials/borax': ('硼砂', 'Borax'), 'trtr:materials/carbon_filler': ('碳粉料', 'Carbon Filler'),
+    'trtr:materials/coke': ('焦炭', 'Coke'), 'trtr:materials/copper_gauze': ('铜网', 'Copper Gauze'), 'trtr:materials/pig_iron': ('生铁', 'Pig Iron'),
+    'trtr:materials/pitch': ('沥青', 'Pitch'), 'trtr:sealed_sources': ('放射源', 'Sealed Sources'),
+    'trtr:precision/1': ('一级以上精度的零件', 'Parts of Precision 1 or Better'), 'trtr:precision/2': ('二级以上精度的零件', 'Parts of Precision 2 or Better'),
+    'trtr:precision/3': ('三级以上精度的零件', 'Parts of Precision 3 or Better'), 'trtr:precision/4': ('四级精度的零件', 'Parts of Precision 4'),
+    'trtr:woodworking_tools/saw': ('锯', 'Saws'), 'trtr:woodworking_tools/chisel': ('凿子', 'Chisels'), 'trtr:woodworking_tools/plane': ('刨子', 'Planes'),
+    'trtr:chisels': ('凿子', 'Chisels'), 'trtr:iron_wedges': ('铁楔', 'Iron Wedges'), 'trtr:rock_drills': ('钢钎', 'Drill Steels'),
+    'trtr:pneumatic_drills': ('风钻', 'Pneumatic Drills'), 'trtr:engine_lubricants': ('机油', 'Engine Lubricants'),
+    'trtr:ore_chunks': ('矿块', 'Ore Chunks'), 'trtr:ore_lumps': ('矿石料', 'Ore Lumps'), 'trtr:circuit/crystal': ('检波矿石', 'Detector Crystals'), 'trtr:materials/board_base': ('电路板底板', 'Board Base'), 'trtr:insulators': ('绝缘子', 'Insulators'), 'trtr:timber_preservatives': ('木材防腐料', 'Timber Preservatives'),
+}
+
+
+def tag_key(tag):
+    space, path = tag.split(':')
+    return f"tag.item.{space}.{path.replace('/', '.')}"
+
+
+lang({tag_key(tag): names for tag, names in TAGS.items()})
+translated = json.loads((ROOT / 'assets/trtr/lang/zh_cn.json').read_text(encoding='utf-8'))
+folder = ROOT / 'data/trtr/tags/item'
+every = sorted('trtr:' + file.relative_to(folder).with_suffix('').as_posix() for file in folder.rglob('*.json'))
+nameless = [tag for tag in every if tag_key(tag) not in translated]
+write('assets/emi/tag/exclusions/trtr.json', {'item': nameless})
+recipes = ''.join(file.read_text(encoding='utf-8') for file in (ROOT / 'data/trtr/recipe').rglob('*.json'))
+for tag in nameless:
+    if f'"{tag}"' in recipes:
+        print(f'{tag} is in a recipe and has no name: add it to TAGS in generate_x_compat_viewers_data.py')

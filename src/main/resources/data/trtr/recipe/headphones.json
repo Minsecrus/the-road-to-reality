@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "WLW",
+    "I I"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "W": {
+      "item": "trtr:magnet_wire"
+    },
+    "L": {
+      "item": "trtr:hand_lodestone"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:headphones",
+    "count": 1
+  }
+}

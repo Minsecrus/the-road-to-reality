@@ -51,14 +51,30 @@ public final class TimberRot {
         if (RoofCollapse.enabled(level)) RoofCollapse.queueScan(level, pos);
     }
 
-    /** 拿着焦油、沥青右键：涂上，从此不腐。 */
+    /** 一种涂在支护上的防腐剂：test 认出物品，consume 扣掉用去的那一份（罐装的杂酚油只倒出一股，罐子留下）。 */
+    public record Preservative(java.util.function.Predicate<ItemStack> test,
+            java.util.function.BiConsumer<ItemStack, Player> consume) {}
+
+    private static final java.util.List<Preservative> PRESERVATIVES = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：登记一种不走物品标签的防腐剂（有机模块的杂酚油，docs/038）。 */
+    public static void registerPreservative(Preservative preservative) {
+        PRESERVATIVES.add(preservative);
+    }
+
+    /** 拿着焦油、沥青或登记过的防腐剂右键：涂上，从此不腐。 */
     public static ItemInteractionResult tar(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player) {
-        if (state.getValue(TARRED) || !stack.is(RockBreakModule.TIMBER_PRESERVATIVES)) {
+        Preservative poured = PRESERVATIVES.stream().filter(entry -> entry.test().test(stack)).findFirst().orElse(null);
+        if (state.getValue(TARRED) || (poured == null && !stack.is(RockBreakModule.TIMBER_PRESERVATIVES))) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide()) {
             level.setBlock(pos, state.setValue(TARRED, true), 3);
-            stack.consume(1, player);
+            if (poured == null) {
+                stack.consume(1, player);
+            } else {
+                poured.consume().accept(stack, player);
+            }
             level.playSound(null, pos, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 0.8F, 0.8F);
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide());

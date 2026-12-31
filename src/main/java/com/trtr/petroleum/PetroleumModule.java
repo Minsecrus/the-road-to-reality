@@ -140,6 +140,8 @@ public final class PetroleumModule {
     public static final DeferredItem<OilCanItem> OIL_CAN = TRTRItems.ITEMS.register("oil_can",
             () -> new OilCanItem(new Item.Properties()));
     public static final DeferredItem<Item> PARAFFIN_WAX = TRTRItems.ITEMS.registerItem("paraffin_wax", Item::new);
+    /** 矿物油（润滑油段在罐底凝成的膏）：绝缘油、also 凡士林。 */
+    public static final DeferredItem<Item> MINERAL_OIL = TRTRItems.ITEMS.registerItem("mineral_oil", Item::new);
     public static final DeferredItem<Item> ASPHALT = TRTRItems.ITEMS.registerItem("asphalt", Item::new);
     public static final DeferredItem<Item> OIL_SAND = TRTRItems.ITEMS.registerItem("oil_sand", Item::new);
 
@@ -159,13 +161,15 @@ public final class PetroleumModule {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PetroleumEntities.KeroseneBurnerBlockEntity>> KEROSENE_BURNER_ENTITY =
             entity("kerosene_burner", PetroleumEntities.KeroseneBurnerBlockEntity::new, KEROSENE_LAMP, KEROSENE_HEATER);
 
-    /** 一块石蜡 0.5 mol（约 176 g）；一块沥青 0.5 mol（约 331 g）。 */
+    /** 一块石蜡 0.5 mol（约 176 g）；一块沥青 0.5 mol（约 331 g）；一罐矿物油 0.7 mol（约 198 g）。 */
     public static final double WAX_ITEM_MOL = 0.5;
     public static final double ASPHALT_ITEM_MOL = 0.5;
+    public static final double MINERAL_OIL_ITEM_MOL = 0.7;
 
     private static final java.util.Set<String> HINTS = java.util.Set.of("oil_derrick", "oil_separator", "cracking_still",
             "hydrotreater", "oil_burner", "column_reboiler", "column_tray", "kerosene_lamp", "kerosene_heater",
-            "drill_pipe", "drill_bit", "pump_jack", "paraffin_wax", "asphalt", "oil_sand", "gas_seep", "natural_asphalt");
+            "drill_pipe", "drill_bit", "pump_jack", "paraffin_wax", "asphalt", "oil_sand", "gas_seep", "natural_asphalt",
+            "mineral_oil");
 
     public static void init(IEventBus modBus) {
         PetroleumSubstances.bootstrap();
@@ -192,6 +196,7 @@ public final class PetroleumModule {
         // 蜡和沥青在罐底凝住，刮出来成件
         VesselBlockEntity.registerSolidForm(PetroleumSubstances.PENTACOSANE, PARAFFIN_WAX, WAX_ITEM_MOL);
         VesselBlockEntity.registerSolidForm(PetroleumSubstances.BITUMEN, ASPHALT, ASPHALT_ITEM_MOL);
+        VesselBlockEntity.registerSolidForm(PetroleumSubstances.ICOSANE, MINERAL_OIL, MINERAL_OIL_ITEM_MOL);
 
         // 塔板也算甑上的精馏柱节（有机模块的接口）：批式的甑和连续的塔用同一种节
         VesselBlockEntity.registerColumn(state -> state.is(COLUMN_TRAY.get()));

@@ -811,7 +811,7 @@ final class ProgressionSmoke {
             for (ItemStack drawn = take(IronworksModule.COKE.get()); !drawn.isEmpty(); drawn = take(IronworksModule.COKE.get())) coke += drawn.getCount();
         }
         check(coke == 7 * charges, "Seven coke from every ten coal: " + coke);
-        double tar = 10 * charges * Coking.tarMolPerCoal();
+        double tar = 10 * charges * Coking.tarPerCoal().amountOf(IronworksChemistry.COAL_TAR); // 沉底的只是沥青；馏分留在液里（docs/038）
         for (int i = 0; i < 600 && barrel.sediment().amountOf(IronworksChemistry.COAL_TAR) < tar - 0.01; i++) barrel.stepSecond();
         check(near(barrel.sediment().amountOf(IronworksChemistry.COAL_TAR), tar, 0.01), "The tar settles under the liquor: " + barrel.sediment());
         use(condenser.below(), ItemStack.EMPTY);

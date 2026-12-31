@@ -1,0 +1,35 @@
+{
+  "parent": "trtr:trtr/organic/mauve",
+  "display": {
+    "icon": {
+      "id": "trtr:alizarin"
+    },
+    "title": {
+      "translate": "advancement.trtr.organic.alizarin"
+    },
+    "description": {
+      "translate": "advancement.trtr.organic.alizarin.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "trtr:alizarin"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

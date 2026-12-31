@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  K",
+    "BBB",
+    "PPP"
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:stick"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:morse_key",
+    "count": 1
+  }
+}

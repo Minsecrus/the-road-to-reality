@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:iron_plate"
+    },
+    {
+      "tag": "trtr:materials/carbon_filler"
+    },
+    {
+      "item": "trtr:brass_fitting"
+    },
+    {
+      "item": "trtr:cloth"
+    }
+  ],
+  "result": {
+    "id": "trtr:carbon_microphone",
+    "count": 1
+  }
+}

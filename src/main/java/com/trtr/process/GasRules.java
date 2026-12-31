@@ -70,6 +70,8 @@ public final class GasRules {
         CHLORINE("chlorine", 0.001, 0.004, 2.0F),
         /** 酸雾：没收下的三氧化硫遇潮气成硫酸雾，从吸收塔顶冒出来；先刺眼呛人，再灼伤。粉尘口罩挡一部分。 */
         ACID_MIST("sulfur_trioxide", 0.0005, 0.002, 1.0F),
+        /** 苯蒸气（docs/038 后果）：甜味，先头晕，再伤害。接苯的甑要配冷凝器或气管。 */
+        BENZENE("benzene", 0.004, 0.02, 1.0F),
         /** 氯化氢气（烧 PVC、氟化尾气）：呛、灼。 */
         HYDROGEN_CHLORIDE("hydrochloric_acid", 0.002, 0.01, 1.0F),
         /** 氯乙烯单体：闻着发甜，高浓度麻醉；慢性的账（致癌）游戏不记，急性的记。 */

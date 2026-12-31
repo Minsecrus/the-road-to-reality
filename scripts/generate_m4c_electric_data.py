@@ -47,9 +47,11 @@ product_item_model('metal_button', 'button')
 tag('item', 'porcelain_clays', ['trtr:fireclay_ball', 'trtr:kaolin'])
 tag('item', 'machine_core', ['minecraft:iron_ingot', 'trtr:iron_plate'])
 tag('item', 'materials/carbon_filler', ['minecraft:charcoal', 'minecraft:coal'])
+tag('item', 'insulators', ['trtr:porcelain_insulator'])
 
 # ---- recipes: all three wide or three tall, so none can be made in (or collide with) the 2x2 grid
-C, I, P, N, G, B = 'minecraft:copper_ingot', 'minecraft:iron_ingot', '#minecraft:planks', 'porcelain_insulator', 'minecraft:glass', 'minecraft:brick'
+# The insulator slot takes the tag: porcelain, or bakelite once the organic module makes it (docs/038).
+C, I, P, N, G, B = 'minecraft:copper_ingot', 'minecraft:iron_ingot', '#minecraft:planks', '#trtr:insulators', 'minecraft:glass', 'minecraft:brick'
 L, E, W, CLOTH = '#c:ingots/lead', 'graphite_electrode', 'overhead_wire', '#minecraft:wool'
 SHAPED = {
     'raw_porcelain_insulator': (['K', 'F', 'K'], {'K': '#trtr:porcelain_clays', 'F': 'minecraft:flint'}, 4),

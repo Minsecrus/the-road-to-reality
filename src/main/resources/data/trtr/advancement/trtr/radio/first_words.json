@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/radio/root",
+  "display": {
+    "icon": {
+      "id": "trtr:spark_transmitter"
+    },
+    "title": {
+      "translate": "advancement.trtr.radio.first_words"
+    },
+    "description": {
+      "translate": "advancement.trtr.radio.first_words.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "radio/first_words"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

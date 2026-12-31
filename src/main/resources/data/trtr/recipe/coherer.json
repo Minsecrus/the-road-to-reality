@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:glass_tube"
+    },
+    {
+      "item": "trtr:silver_button"
+    },
+    {
+      "item": "trtr:iron_scrap"
+    },
+    {
+      "item": "trtr:relay"
+    },
+    {
+      "item": "trtr:dry_cell"
+    }
+  ],
+  "result": {
+    "id": "trtr:coherer",
+    "count": 1
+  }
+}

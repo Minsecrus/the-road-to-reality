@@ -227,7 +227,7 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
         } else {
             Solution liquor = Solution.of(batch.ammoniaMol() * Coking.LIQUOR_WATER_MB_PER_MOL,
                     Mixture.of(Heat.AMBIENT_K, IronworksChemistry.AMMONIA, batch.ammoniaMol())
-                            .plus(IronworksChemistry.COAL_TAR, batch.tarMol()), Heat.AMBIENT_K);
+                            .plusAll(batch.tar()), Heat.AMBIENT_K);
             Mixture uncondensed = batch.gas().plusAll(sulfur);
             if (level.getBlockEntity(condenser.below()) instanceof VesselBlockEntity vessel) {
                 vessel.fill(liquor);

@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/radio/no_battery",
+  "display": {
+    "icon": {
+      "id": "trtr:radio_receiver"
+    },
+    "title": {
+      "translate": "advancement.trtr.radio.amplifier"
+    },
+    "description": {
+      "translate": "advancement.trtr.radio.amplifier.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "radio/amplifier"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WB",
+    "GB",
+    "PP"
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:magnet_wire"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "G": {
+      "tag": "trtr:circuit/crystal"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:crystal_detector",
+    "count": 1
+  }
+}

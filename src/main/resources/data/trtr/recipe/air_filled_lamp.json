@@ -14,7 +14,7 @@
       "item": "trtr:carbon_filament"
     },
     "N": {
-      "item": "trtr:porcelain_insulator"
+      "tag": "trtr:insulators"
     }
   },
   "result": {

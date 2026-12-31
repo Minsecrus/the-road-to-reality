@@ -201,6 +201,24 @@ OIL_CAN = [
     '...kkkkkkkk.....',
     '................']
 
+MINERAL_OIL = [
+    '................',
+    '................',
+    '.....kkkkkk.....',
+    '....ksshhssk....',
+    '....kkkkkkkk....',
+    '...kshhhhhlsk...',
+    '...kshhhhllsk...',
+    '...kshhhlllsk...',
+    '...kshhllllsk...',
+    '...kshlllllsk...',
+    '...ksllllllsk...',
+    '...kslllllmsk...',
+    '....ksmmmmsk....',
+    '.....kkkkkk.....',
+    '................',
+    '................']
+
 PARAFFIN_WAX = [
     '................',
     '................',
@@ -292,6 +310,8 @@ def main():
         'pump_jack': grid(PUMP_JACK, {**WOOD, 's': STEEL['l'], 'k': K}),
         'oil_can': grid(OIL_CAN, {**COPPER, 'k': K}),
         'paraffin_wax': grid(PARAFFIN_WAX, {**WAX, 'k': K}),
+        'mineral_oil': grid(MINERAL_OIL, {'h': (240, 220, 160, 255), 'l': (216, 188, 116, 255), 'm': (178, 146, 80, 255),
+                                          's': STEEL['l'], 'k': K}),
         'asphalt': asphalt_item(),
         'oil_sand': oil_sand_item(),
     }

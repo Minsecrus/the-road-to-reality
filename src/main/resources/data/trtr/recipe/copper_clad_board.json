@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C",
+    "R",
+    "B"
+  ],
+  "key": {
+    "C": {
+      "item": "trtr:copper_foil"
+    },
+    "R": {
+      "item": "trtr:resin"
+    },
+    "B": {
+      "tag": "trtr:materials/board_base"
+    }
+  },
+  "result": {
+    "id": "trtr:copper_clad_board",
+    "count": 2
+  }
+}

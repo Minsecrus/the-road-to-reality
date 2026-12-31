@@ -2,6 +2,8 @@ package com.trtr.block;
 
 import java.util.Locale;
 
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Oils;
 import com.trtr.chem.Solution;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.Level;
@@ -35,7 +37,7 @@ public final class Looks {
 
     /** 液体的颜色类别。颜色给客户端的方块着色器用（tintindex 0）。 */
     public enum Liquid implements StringRepresentable {
-        WATER(0x3F76E4), BRINE(0x9FC4C0), ACID(0xC9D36A), LYE(0xB9A98C);
+        WATER(0x3F76E4), BRINE(0x9FC4C0), ACID(0xC9D36A), LYE(0xB9A98C), OIL(0xD2A84A), CRUDE(0x2C1D13);
 
         private final int color;
 
@@ -52,8 +54,13 @@ public final class Looks {
             return name().toLowerCase(Locale.ROOT);
         }
 
-        /** 水溶液归哪一类：强酸、强碱优先，其次看溶质多少。 */
+        /** 液面上看见的是什么：有油先看油（浮着的盖住水面，沉底的要占到一半）；水溶液强酸、强碱优先，其次看溶质多少。 */
         public static Liquid of(Solution solution) {
+            Mixture oil = Oils.layer(solution);
+            if (!oil.isEmpty()) {
+                double share = Oils.volumeMb(oil) / solution.volumeMb();
+                if (share > (Oils.floats(oil) ? 0.02 : 0.5)) return dark(oil) ? CRUDE : OIL;
+            }
             if (solution.isEmpty() || solution.waterMb() <= 0) {
                 return WATER;
             }
@@ -66,6 +73,16 @@ public final class Looks {
             }
             return solution.solutes().totalMoles() / (solution.waterMb() / 1000.0) > 0.5 ? BRINE : WATER;
         }
+    }
+
+    /** 深色的油：沥青、焦油只要有一成就把整份染黑。 */
+    private static boolean dark(Mixture oil) {
+        double mass = 0;
+        for (var part : oil.asMap().entrySet()) {
+            int color = part.getKey().colorTint();
+            if ((color >> 16 & 255) + (color >> 8 & 255) + (color & 255) < 240) mass += part.getKey().molarMass() * part.getValue();
+        }
+        return mass > 0.1 * oil.totalMass();
     }
 
     /** 方块把方块实体的状态投影成方块状态。 */

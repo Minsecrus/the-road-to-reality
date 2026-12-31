@@ -1,0 +1,70 @@
+{
+  "values": {
+    "~benzene": {
+      "7": 1.5
+    },
+    "~toluene": {
+      "7": 1.2
+    },
+    "~phenol": {
+      "7": 3.0
+    },
+    "~naphthalene": {
+      "7": 1.0
+    },
+    "~creosote_oil": {
+      "7": 0.8
+    },
+    "~anthracene": {
+      "7": 4.0
+    },
+    "~methanol": {
+      "6": 1.0
+    },
+    "~formaldehyde": {
+      "7": 1.5
+    },
+    "~nitrobenzene": {
+      "7": 2.0
+    },
+    "~aniline": {
+      "7": 4.0
+    },
+    "~mauveine": {
+      "7": 40.0
+    },
+    "~alizarin": {
+      "7": 25.0
+    },
+    "~anthraquinone": {
+      "7": 6.0
+    },
+    "~phthalic_anhydride": {
+      "7": 3.0
+    },
+    "~sodium_phenolate": {
+      "7": 2.0
+    },
+    "~sodium_salicylate": {
+      "7": 8.0
+    },
+    "~salicylic_acid": {
+      "7": 20.0
+    },
+    "~phenolic_resin": {
+      "7": 5.0
+    },
+    "trtr:mauve_cloth": {
+      "7": 30.0
+    },
+    "trtr:turkey_red_cloth": {
+      "7": 30.0
+    },
+    "trtr:bakelite": {
+      "7": 12.0
+    },
+    "trtr:tarmac": {
+      "7": 0.5
+    }
+  }
+}

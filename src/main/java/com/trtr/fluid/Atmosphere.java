@@ -517,6 +517,10 @@ public final class Atmosphere {
                     level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
                     if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_acid_mist"), true);
                 }
+                case BENZENE -> {
+                    victim.addEffect(new MobEffectInstance(MobEffects.CONFUSION, 160, 0, true, false));
+                    if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_benzene"), true);
+                }
                 case HYDROGEN_CHLORIDE -> {
                     level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
                     if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_hydrogen_chloride"), true);

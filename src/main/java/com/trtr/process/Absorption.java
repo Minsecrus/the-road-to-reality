@@ -30,13 +30,41 @@ public final class Absorption {
                 || (Solubility.isSoluble(gas) && gas.phaseAt(Solubility.COLD_K) == Substance.Phase.GAS);
     }
 
+    /** 洗油最多吃进自身质量这么多的轻油（粗苯洗涤，docs/038；真实洗油带走约 2～3%，这里放宽到玩得动）。 */
+    public static final double WASH_OIL_PICKUP = 0.05;
+    /** 沸点在这之下的油算轻油（苯、甲苯）；之上的是洗油本身。 */
+    public static final double LIGHT_OIL_K = 420;
+
+    private static boolean lightOil(Substance substance) {
+        return com.trtr.chem.Oils.isOil(substance) && substance.boilK() < LIGHT_OIL_K;
+    }
+
+    /** 淋液里洗油还装得下多少 mol 的这种轻油。 */
+    private static double washRoom(Substance light, Solution liquid) {
+        double washGrams = 0;
+        double lightGrams = 0;
+        for (Map.Entry<Substance, Double> entry : oilLayer(liquid).asMap().entrySet()) {
+            double grams = entry.getValue() * entry.getKey().molarMass();
+            if (lightOil(entry.getKey())) {
+                lightGrams += grams;
+            } else {
+                washGrams += grams;
+            }
+        }
+        return Math.max(0, (washGrams * WASH_OIL_PICKUP - lightGrams) / light.molarMass());
+    }
+
+    private static Mixture oilLayer(Solution liquid) {
+        return com.trtr.chem.Oils.layer(liquid);
+    }
+
     /**
      * 一批气体穿过塔。exhaust 是塔顶排出的尾气；escaped 是液相反应放出的气体，同样从塔顶走。
      * 没有淋液就什么也吸收不了。
      */
     public static Pass pass(Mixture gas, Solution liquid, int segments, ReactionRegistry registry) {
         Mixture none = Mixture.empty(gas.temperatureK());
-        if (liquid.waterMb() <= 0 || segments <= 0) {
+        if ((liquid.waterMb() <= 0 && oilLayer(liquid).isEmpty()) || segments <= 0) {
             return new Pass(liquid, gas, none);
         }
         double fraction = fraction(segments);
@@ -48,6 +76,15 @@ public final class Absorption {
                 double dried = entry.getValue() * fraction; // 浓硫酸干燥气体
                 exhaust = exhaust.plus(substance, -dried);
                 result = result.withWater(result.waterMb() + dried * Solution.WATER_MOLAR_MASS);
+                continue;
+            }
+            if (lightOil(substance)) {
+                // 洗油洗粗苯（docs/038）：轻油蒸气溶进淋下来的洗油层，到 WASH_OIL_PICKUP 为止。
+                double washed = Math.min(entry.getValue() * fraction, washRoom(substance, result));
+                if (washed > 0) {
+                    exhaust = exhaust.plus(substance, -washed);
+                    result = result.plusSolute(substance, washed);
+                }
                 continue;
             }
             if (!absorbable(substance) || substance.equals(FluidSubstances.CHLORINE) && liquid.isConcentratedSulfuric()) { // 氯不溶于浓硫酸

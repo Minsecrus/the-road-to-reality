@@ -134,6 +134,17 @@ final class ShowcaseChecks {
                 + (level.getBlockEntity(o.offset(21, 0, 7)) instanceof Container ground ? count(ground) : 0));
         check(lines, level, Hall.GRID, "in_step", o -> "lamps at " + value(level.getBlockState(o.offset(8, 0, 2)), "level") + ", left " + line(level, o.offset(3, 0, 3))
                 + ", right " + line(level, o.offset(12, 0, 3)));
+        check(lines, level, Hall.ELECTRONICS, "wireless", o -> {
+            StringBuilder heard = new StringBuilder("lamp of the coherer set lit=" + level.getBlockState(o.offset(16, 0, 4)).getValue(BlockStateProperties.LIT));
+            var senders = List.copyOf(com.trtr.circuit.Ether.of(level).stations());
+            for (int x : new int[] {17, 20, 23}) {
+                if (!(level.getBlockEntity(o.offset(x, 0, 4)) instanceof com.trtr.circuit.ReceiverBlockEntity set)) continue;
+                heard.append("; set at ").append(x).append(':');
+                for (var sender : senders) heard.append(' ').append(set.reception(sender));
+                heard.append(" book ").append(set.log());
+            }
+            return heard.toString();
+        });
         check(lines, level, Hall.SETTLER, "settlement", o -> {
             StringBuilder heading = new StringBuilder();
             for (int z = 18; z <= 23; z++) {

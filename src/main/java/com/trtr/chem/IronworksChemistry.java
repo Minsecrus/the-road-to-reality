@@ -31,8 +31,9 @@ public final class IronworksChemistry {
     public static final Substance FAYALITE = TRTRSubstances.defineIfAbsent("fayalite", "Fe2SiO4", 1478, NA, 0x3b3a36, 4.39);
     /** 焦炉煤气里的甲烷，只记热值，不展开有机化学（016 混合物表「燃料气」）。 */
     public static final Substance METHANE = TRTRSubstances.defineIfAbsent("methane", "CH4", 91, 112, 0xd0d8e0, NA);
-    /** 煤焦油：以萘计的计量替身。 */
-    public static final Substance COAL_TAR = TRTRSubstances.defineIfAbsent("coal_tar", "C10H8", 353, 491, 0x1c1814, 1.15);
+    /** 煤沥青：焦油的釜底（docs/038）。挥发的馏分如今各记各的（chem.OrganicSubstances），这个 id 留给
+     * 不挥发的那一半，旧存档里的煤焦油读进来就是它。以 C18H12（屈）计；软化点 373 K 取拿来铺路的中温沥青。 */
+    public static final Substance COAL_TAR = TRTRSubstances.defineIfAbsent("coal_tar", "C18H12", 373, NA, 0x16130f, 1.30);
 
     public static final Substance VANADIUM = TRTRSubstances.defineIfAbsent("vanadium", "V", 2183, 3680, 0x8c9cb4, 6.11);
     /** 钒尖晶石：磁铁矿里的伴生钒，也是转炉钒渣里钒的存在形式。 */
