@@ -99,6 +99,7 @@ public final class BronzeModule {
 | 新职业 | 继承 `settler.Profession`，`Professions.register`；工位、最低等级、`plan` 返回下一步；"带徒弟"的凭据物覆写 `proof(ItemStack)`，或直接调 `Mastery.grant / grantNear`（移民模块） |
 | 工人操作只收 `Player` 的设备 | `settler.Hands.click / with`：借假玩家走玩家点击的同一段代码（移民模块） |
 | 自己的设备也能录配料单 | `settler.ChargeSheets.registerDevice(谓词)`；`FurnaceBlockEntity` 派生的炉窑和容器默认就能录（移民模块） |
+| 能灌油断路器的油（以后变压器也用） | 物品标签 `trtr:insulating_oil` |
 | 物品的价值 | 数据 `data/<ns>/trtr/economy/*.json`：`values` 里写物品、`#标签`、`~物质 id`（每 mol）、`~~元素符号`（每 mol 游离态）的种子，`routes` 里写工艺路线；合成配方自动成为路线；代码里 `Economy.registerRoute`。带成分的物品按成分定价，不用另写（移民模块） |
 | 行商货物 | 数据 `data/<ns>/trtr/trader_goods/*.json`（可带 `contents`：物质 id → mol），或 `TraderGoods.register`（移民模块）；行商牵来的牲畜写在同一个文件的 `animals`（`entity`、`min_level`、`count`、`freight`），价值种子的键是 `entity:<实体 id>` |
 | 居民在集市上买的日用品 | 物品标签 `trtr:settler/market/food`、`light`、`tools`、`medicine`，以及 `trtr:settler/clothing`、`pottery`、`salt` |

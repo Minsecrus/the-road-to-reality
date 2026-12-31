@@ -63,7 +63,7 @@ public class ConductorRecipe extends CustomRecipe {
      * 拉线时一块料的成分。坩埚浇出的铜锭不记成分（好堆叠），拉成线就按坩埚铜算：含铁 1%（docs/017），相对电阻 7；
      * 电解槽出的锭记着成分。
      */
-    static Mixture stockMetal(ItemStack stack) {
+    public static Mixture stockMetal(ItemStack stack) {
         return stack.is(Items.COPPER_INGOT) && !stack.has(TRTRComponents.COMPOSITION.get()) ? CRUCIBLE_COPPER : Compositions.of(stack);
     }
 

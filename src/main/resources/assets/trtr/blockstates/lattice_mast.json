@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "foot=false": {
+      "model": "trtr:block/lattice_mast"
+    },
+    "foot=true": {
+      "model": "trtr:block/lattice_mast_foot"
+    }
+  }
+}
