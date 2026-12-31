@@ -233,6 +233,7 @@ public class SettlerEntity extends PathfinderMob {
      * 铅烟按 leadsilver.Fumes 的暴露量累积，过阈值就迟缓。各自受原来的游戏规则控制。测试直接调用。
      */
     public void hazardSecond(ServerLevel server) {
+        if (com.trtr.radiation.Exposure.settlerSecond(server, this)) poisonedToday = true;
         if (server.getGameRules().getBoolean(com.trtr.fluid.FluidModule.RULE_GAS_HAZARDS)) {
             if (com.trtr.fluid.Atmosphere.hasGas(server) && com.trtr.fluid.Atmosphere.afflict(server, this) > 0) {
                 poisonedToday = true;

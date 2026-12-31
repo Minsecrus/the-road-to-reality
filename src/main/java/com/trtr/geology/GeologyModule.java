@@ -66,7 +66,7 @@ public final class GeologyModule {
             Map.entry("scheelite_ore", 4.75), Map.entry("molybdenite_ore", 4.0), Map.entry("garnierite_ore", 2.5), Map.entry("pentlandite_ore", 3.75),
             Map.entry("natron_crust", 1.0), Map.entry("borax_crust", 2.0), Map.entry("mirabilite_crust", 1.75),
             Map.entry("quartz_sand", 1.0), Map.entry("diatomite", 1.0), Map.entry("asbestos_vein", 3.0),
-            Map.entry("azurite_ore", 3.75));
+            Map.entry("azurite_ore", 3.75), Map.entry("pitchblende_ore", 5.5), Map.entry("carnotite_ore", 2.0));
 
     public static final DeferredItem<OreChunkItem> ORE_CHUNK = TRTRItems.ITEMS.registerItem("ore_chunk", OreChunkItem::new);
     public static final DeferredItem<Item> LIGNITE = TRTRItems.ITEMS.registerItem("lignite", Item::new);
@@ -117,7 +117,7 @@ public final class GeologyModule {
             TRTRItems.ITEMS.registerSimpleBlockItem(block);
             ORES.put(ore, block);
         }
-        for (OreType ore : new OreType[] {OreType.CASSITERITE_QUARTZ, OreType.GALENA, OreType.HEMATITE, OreType.MAGNETITE}) {
+        for (OreType ore : new OreType[] {OreType.CASSITERITE_QUARTZ, OreType.GALENA, OreType.HEMATITE, OreType.MAGNETITE, OreType.PITCHBLENDE}) {
             String name = ore.mineral() + "_float";
             DeferredBlock<OreFloatBlock> block = TRTRBlocks.BLOCKS.register(name, () -> new OreFloatBlock(ore,
                     BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(0.4F).sound(SoundType.GRAVEL)
