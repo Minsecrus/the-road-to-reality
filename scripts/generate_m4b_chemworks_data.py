@@ -365,6 +365,7 @@ shapeless('black_powder', ['saltpeter'] * 6 + ['sulfur', 'charcoal_powder'], cou
 shapeless('fuse', ['minecraft:string', 'black_powder'], count=2)
 shapeless('nitre_fertilizer', ['saltpeter'])
 shapeless('potash_fertilizer', ['potash'])
+shapeless('potash_fertilizer_from_sylvite', ['sylvite_ore'], output='potash_fertilizer', count=2)
 # 晶体整理与化验试剂：分支逻辑在代码里（CrystalsRecipe、AssayReagentRecipe）
 write('data/trtr/recipe/chem_crystals.json', {'type': 'trtr:chem_crystals', 'category': 'misc'})
 for name in ['vanadium_charge_mixing', 'vanadium_catalyst_mixing']:
@@ -376,7 +377,7 @@ for recipe, ingredient in [('nitre_bed', 'manure'), ('bell_jar', 'glass_flask'),
                            ('carbonating_tower', 'ceramic_pipe'), ('bleach_chamber', 'bleaching_powder'),
                            ('lead_evaporating_pan', 'lead_sheet'), ('black_ash_charge', 'salt_cake'),
                            ('black_powder', 'saltpeter'), ('fuse', 'black_powder'),
-                           ('nitre_fertilizer', 'saltpeter'), ('potash_fertilizer', 'potash')]:
+                           ('nitre_fertilizer', 'saltpeter'), ('potash_fertilizer', 'potash'), ('potash_fertilizer_from_sylvite', 'sylvite_ore')]:
     unlock(recipe, ingredient)
 
 # ---- chrome tanning (com.trtr.chemworks.ChromeSalts; docs/020, docs/034 final round)

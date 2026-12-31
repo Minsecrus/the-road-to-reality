@@ -69,6 +69,8 @@ public final class RockBreakModule {
     public static final TagKey<Block> STEEL_SUPPORTS = blockTag("roof_supports/steel");
     /** 火烧法烧不裂、只会烧成生石灰的岩石（石灰岩）。 */
     public static final TagKey<Block> CALCINING_ROCK = blockTag("rocks/limestone");
+    public static final TagKey<Block> QUARTZ_ROCK = blockTag("rocks/quartz_rich");
+    public static final TagKey<Block> MAFIC_ROCK = blockTag("rocks/mafic");
     /** 凿子。由金属工具模块填入。 */
     public static final TagKey<Item> CHISELS = itemTag("chisels");
 

@@ -2,8 +2,9 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "QL",
-    "QQ"
+    "QQQ",
+    "QLQ",
+    "QQQ"
   ],
   "key": {
     "Q": {
@@ -15,6 +16,6 @@
   },
   "result": {
     "id": "trtr:raw_silica_brick",
-    "count": 4
+    "count": 10
   }
 }

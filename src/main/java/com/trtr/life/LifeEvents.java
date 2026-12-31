@@ -245,13 +245,17 @@ public final class LifeEvents {
                 new ItemStack(item, count)));
     }
 
+    /** 赭石的正经出处：铁帽和红土。 */
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.level.block.Block> OCHRE_EARTH = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.BLOCK, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "ochre_earth"));
+
     @SubscribeEvent
     public static void onPlantDrops(BlockDropsEvent event) {
         if (!(event.getBreaker() instanceof Player player) || player.isCreative()) return;
         ServerLevel level = event.getLevel();
         BlockState state = event.getState();
         var random = level.random;
-        if ((state.is(Blocks.RED_SAND) || state.is(Blocks.TERRACOTTA)) && random.nextFloat() < 0.25F) {
+        if ((state.is(Blocks.RED_SAND) || state.is(Blocks.TERRACOTTA) || state.is(OCHRE_EARTH)) && random.nextFloat() < 0.25F) {
             add(event, LifeModule.OCHRE.get());
         }
         if (event.getTool().getItem() instanceof ShearsItem) return;

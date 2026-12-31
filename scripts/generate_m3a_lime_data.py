@@ -29,7 +29,7 @@ shaped('glass_furnace', ['RR', 'RC'], {'R': 'refractory_brick', 'C': 'crucible'}
 shaped('refractory_bricks', ['RR', 'RR'], {'R': 'refractory_brick'})
 shaped('raw_refractory_brick', ['FG', 'GF'], {'F': 'fireclay_ball', 'G': 'grog'}, count=4)
 shaped('raw_crock', ['TT', 'T '], {'T': 'tempered_clay'})
-shaped('blowpipe', ['C', 'C'], {'C': 'minecraft:copper_ingot'})
+shapeless('blowpipe', ['ceramic_pipe', 'tempered_clay'])
 shapeless('lime_mortar', ['lime_putty'] + ['#minecraft:sand'] * 3, count=4)
 shapeless('hydraulic_mortar', ['hydraulic_lime'] + ['#minecraft:sand'] * 3, count=4)
 shapeless('tabby', ['lime_putty', 'minecraft:clay_ball'] + ['#minecraft:sand'] * 2, count=4)
@@ -55,7 +55,7 @@ shapeless_with('glass_batch_borosilicate', ['minecraft:quartz', '#trtr:materials
 shapeless('soda_ash_from_barilla', ['barilla'] * 3 + [WATER_PAIL], output='soda_ash')
 # Mortar from putty that was not aged: it can be laid, and pops a few minutes later.
 shapeless('raw_lime_mortar', ['fresh_lime_putty'] + ['#minecraft:sand'] * 3, count=4)
-# The blowpipe is an iron pipe (the copper one stays for the first glass before iron).
+# The blowpipe is an iron pipe; the first glass was blown on tubes of fired clay. Copper would carry the heat to the hands.
 shapeless('blowpipe_from_iron_pipe', ['iron_pipe', 'tempered_clay'], output='blowpipe')
 # Glassware that had no use: lenses make the spyglass (the vanilla recipe is removed by LimeRecipes) and the magnifier,
 # the glass retort heads the fluid module's retort, the lamp chimney is the bulb of the incandescent lamp.

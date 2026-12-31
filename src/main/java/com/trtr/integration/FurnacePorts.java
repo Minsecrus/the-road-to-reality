@@ -82,7 +82,7 @@ public final class FurnacePorts {
         });
         // 鼓风炉（炉缸核心）：矿、焦、石灰石按 chargeKind 入料柱；出铁出渣留给手。
         port(event, IronworksModule.BLAST_FURNACE_ENTITY.get(), furnace -> (one, simulate) -> {
-            int kind = BlastFurnaceBlockEntity.chargeKind(one);
+            int kind = furnace.refusedFuel(one) == null ? BlastFurnaceBlockEntity.chargeKind(one) : -1;
             if (kind < 0) return false;
             var piece = com.trtr.component.Compositions.of(one);
             return simulate ? furnace.wouldCharge(piece, kind) : furnace.charge(piece, kind);

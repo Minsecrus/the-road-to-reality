@@ -208,7 +208,8 @@ def recipe(name, pattern, key, unlock_by, output=None, count=1):
 recipe('coal_heap', ['CCC', 'CC '], {'C': 'minecraft:coal'}, 'minecraft:coal')
 recipe('beehive_oven', ['BB', 'BC'], {'B': BRICK, 'C': 'minecraft:coal'}, 'minecraft:coal')
 recipe('byproduct_oven', ['RR', 'RP'], {'R': FIREBRICK, 'P': PIPE}, 'coke')
-recipe('raw_silica_brick', ['QL', 'QQ'], {'Q': 'minecraft:quartz', 'L': 'lime_putty'}, 'minecraft:quartz', count=4)
+# Lime is only the bond, a couple of parts in a hundred: as little as a crafting grid can say.
+recipe('raw_silica_brick', ['QQQ', 'QLQ', 'QQQ'], {'Q': 'minecraft:quartz', 'L': 'lime_putty'}, 'minecraft:quartz', count=10)
 recipe('silica_bricks', ['SS', 'SS'], {'S': 'silica_brick'}, 'silica_brick')
 recipe('raw_dolomite_brick', ['DD', 'DC'], {'D': 'dolomite', 'C': 'minecraft:clay_ball'}, 'dolomite', count=4)
 recipe('dolomite_bricks', ['DD', 'DD'], {'D': 'dolomite_brick'}, 'dolomite_brick')
@@ -338,6 +339,8 @@ T.update({
     'message.trtr.blast_furnace.nothing_to_tap': ('炉缸里的铁水还不够一锭', 'Less than one ingot of iron in the hearth'),
     'message.trtr.blast_furnace.no_channel': ('出铁口外面没有铸床', 'No casting bed outside the tap hole'),
     'message.trtr.blast_furnace.tapped': ('出铁 %s 锭，炉缸里还剩 %s 锭', 'Tapped %s ingots, %s left in the hearth'),
+    'message.trtr.blast_furnace.charcoal_crushed': ('木炭太脆，九格以上的炉子会把它压成粉；换焦炭', 'Charcoal is too weak for a shaft over nine blocks: it would be crushed. Use coke'),
+    'message.trtr.blast_furnace.anthracite_cold': ('无烟煤要热风才烧得起来，先把热风烧到 550 K', 'Anthracite needs a hot blast: bring the blast to 550 K first'),
     'message.trtr.blast_furnace.no_slag': ('没有渣可放', 'No slag to run off'),
     'message.trtr.blast_furnace.slag_tapped': ('放出 %s 块渣', 'Ran off %s pieces of slag'),
     'message.trtr.hot_blast_stove': ('格子砖 %s K', 'Chequerwork at %s K'),

@@ -50,6 +50,13 @@ class IronworksRulesTest {
     void pigIronCompositionComesFromOreCokeAndFlux() {
         Result cold = BlastFurnaceRules.solve(standard(2.0, 293, 1.15), 293, 7, 1);
         Result hot = BlastFurnaceRules.solve(standard(1.1, 700, 1.15), 700, 7, 1);
+        // Charcoal and, on a hot blast, anthracite make iron too; charcoal brings no sulfur with it.
+        Mixture charcoal = Mixture.of(293, com.trtr.chem.TRTRSubstances.CARBON, CharcoalHeap.CHARCOAL_PIECE_MOL);
+        Result onCharcoal = BlastFurnaceRules.solve(BlastFurnaceRules.burden(BlastFurnaceRules.standardOre(), charcoal, 2.0, 293, 1.15), 293, 9, 1);
+        Result onAnthracite = BlastFurnaceRules.solve(BlastFurnaceRules.burden(BlastFurnaceRules.standardOre(),
+                com.trtr.process.geo.GeoMaterials.anthracite(), 1.3, 700, 1.15), 700, 9, 1);
+        assertEquals(BlastFurnaceRules.State.RUNNING, onCharcoal.state());
+        assertEquals(BlastFurnaceRules.State.RUNNING, onAnthracite.state());
         Mixture pig = cold.hotMetal();
         double carbon = IronProperties.carbonPercent(pig);
         assertTrue(carbon >= 3.5 && carbon <= 4.5, "C " + carbon);

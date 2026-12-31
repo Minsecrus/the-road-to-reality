@@ -25,6 +25,10 @@ import com.trtr.chem.TRTRSubstances;
 public final class BlastFurnaceRules {
     public static final int MIN_HEIGHT = 7;
     public static final int MAX_HEIGHT = 11;
+    /** 木炭脆：料柱再高，底下的炭就压成粉，风透不过去。烧木炭的高炉因此都不高，换了焦炭才越造越高。 */
+    public static final int CHARCOAL_MAX_HEIGHT = 9;
+    /** 无烟煤密实、着火难，冷风烧不起来；热风送到这个温度才能顶焦炭用。 */
+    public static final double ANTHRACITE_BLAST_K = 550;
     public static final int BORE = 3;
     public static final double INGOT_FE_MOL = 10;
     public static final int DAY_SECONDS = 1200;

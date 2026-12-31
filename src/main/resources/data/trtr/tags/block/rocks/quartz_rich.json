@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:granite",
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "trtr:quartzite",
+    "trtr:conglomerate"
+  ]
+}

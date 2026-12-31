@@ -270,7 +270,7 @@ public final class GameProcesses {
         boolean annealing = ItemStack.isSameItem(input, output) && Compositions.workHardening(input) > 0
                 && Compositions.workHardening(output) == 0;
         entry.cond(isOre(input) ? "kiln_roast" : annealing ? "kiln_anneal" : "kiln_fire",
-                Arg.temp(temperature), Arg.num(KilnRules.SOAK_SECONDS));
+                Arg.temp(temperature), Arg.num(com.trtr.lime.KilnHearthBlockEntity.soakSeconds(input)));
         kilnFuel(entry, temperature);
         if (isOre(input)) {
             double fume = BronzeSmelting.arsenicFume(Compositions.of(input), temperature);

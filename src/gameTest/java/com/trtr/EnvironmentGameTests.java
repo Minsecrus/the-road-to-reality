@@ -502,8 +502,11 @@ public class EnvironmentGameTests {
         helper.setBlock(farmland, Blocks.FARMLAND);
         Soils.set(level, here, new SoilRules.Soil(95, 50, 50, 6.8, 1, false, SoilRules.NOT_FALLOW));
         Soils.fertilize(level, here, Fertilizer.SYNTHETIC_NITROGEN);
-        near(helper, 55, total(level, home).nutrients(), 1e-6, "What the soil cannot hold runs off");
+        near(helper, 0, total(level, home).nutrients(), 1e-6, "What the soil cannot hold lies there until it rains");
+        for (int i = 0; i < 60; i++) com.trtr.environment.Runoff.wash(level, here);
+        near(helper, 55, total(level, home).nutrients(), 1e-6, "and the rain takes all of it to the water");
         for (int i = 0; i < 5; i++) Soils.fertilize(level, here, Fertilizer.SYNTHETIC_NITROGEN);
+        for (int i = 0; i < 60; i++) com.trtr.environment.Runoff.wash(level, here);
         near(helper, 355, total(level, home).nutrients(), 1e-6, "Six doses on full ground");
         Load bloom = Pollution.stored(level, home);
         helper.assertTrue(bloom.nutrients() > PollutionRules.ALGAE_ONSET && PollutionRules.waterTint(bloom) == 2

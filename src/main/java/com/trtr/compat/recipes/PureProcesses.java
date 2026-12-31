@@ -330,7 +330,7 @@ public final class PureProcesses {
                 .out("trtr:rubble", 1)
                 .temperature(heated)
                 .cond("rock_fire_heat", Arg.num(secondsToShockHeat()), Arg.temp(FireSetting.MIN_SHOCK_K, "compat.trtr.word.scalding"))
-                .cond("rock_fire_quench", Arg.num(FIRE_SETTING_SECONDS), Arg.num(FireSetting.quenchesToBreak(heated, hardness)))
+                .cond("rock_fire_quench", Arg.num(FIRE_SETTING_SECONDS), Arg.num(FireSetting.quenchesToBreak(heated, hardness, 1)))
                 .cond("rock_fire_air")
                 .cond("rock_fire_steam", Arg.num(FireSetting.STEAM_RADIUS))
                 .build());

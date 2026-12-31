@@ -47,6 +47,8 @@ icon: trtr:blowpipe
 
 <Recipe id="trtr:blowpipe" />
 
+<Recipe id="trtr:blowpipe_from_iron_pipe" />
+
 1. 吹管拿在手里蹲下右键，换器形：瓶、烧瓶、<Item id="trtr:glass_retort" />、<Item id="trtr:glass_tube" />、<Item id="trtr:glass_lens" />、<Item id="trtr:lamp_chimney" />、圆筒。动作栏显示当前的器形。
 2. 拿吹管右键窑口挑一团料，一团料吹一件。
 3. 对着空中按住右键吹，松手定形。按住大约一秒到两秒之间（15 到 40 刻）松手，壁厚均匀；松得太早偏厚，吹得太久偏薄。

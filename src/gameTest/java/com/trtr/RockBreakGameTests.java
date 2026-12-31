@@ -92,12 +92,13 @@ public class RockBreakGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void fireSettingAndQuenchBreakStoneInTwoCyclesAndGraniteInThree(GameTestHelper helper) {
+    public static void fireSettingAndQuenchBreakStoneInTwoCyclesAndDeepslateInThree(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         floor(helper, 1);
-        BlockPos fire = POS, stone = POS.west(), granite = POS.east();
-        helper.setBlock(stone, Blocks.STONE);
+        BlockPos fire = POS, stone = POS.west(), deepslate = POS.east(), granite = POS.north();
         helper.setBlock(granite, Blocks.GRANITE);
+        helper.setBlock(stone, Blocks.STONE);
+        helper.setBlock(deepslate, Blocks.DEEPSLATE);
         helper.setBlock(fire, TRTRBlocks.FIREWOOD_STACK.get());
         FirewoodStackBlock.ignite(level, helper.absolutePos(fire), helper.getBlockState(fire));
         helper.assertTrue(near(RockBreak.temperatureAt(level, helper.absolutePos(stone)), FireSetting.AMBIENT_K), "Cold to begin with");
@@ -109,28 +110,31 @@ public class RockBreakGameTests {
 
         // First quench, through the public entry point the water jar will use.
         helper.assertTrue(RockBreak.quench(level, helper.absolutePos(stone)), "Quench acts on hot rock");
+        helper.assertTrue(RockBreak.quench(level, helper.absolutePos(deepslate)), "Quench acts on hot deepslate");
         helper.assertTrue(RockBreak.quench(level, helper.absolutePos(granite)), "Quench acts on hot granite");
         helper.assertFalse(RockBreak.quench(level, helper.absolutePos(stone)), "A cold rock has nothing to give");
         helper.assertTrue(near(damage(helper, stone), FireSetting.MAX_PULSE_DAMAGE), "Stone is half broken, got " + damage(helper, stone));
         helper.assertTrue(RockDamage.stage(damage(helper, stone)) == 2, "Visible cracks");
         helper.assertTrue(near(RockBreak.temperatureAt(level, helper.absolutePos(stone)), FireSetting.AMBIENT_K), "Back to ambient");
-        float graniteOnce = damage(helper, granite);
-        helper.assertTrue(graniteOnce > 40 && graniteOnce < 50, "Granite takes under half, got " + graniteOnce);
+        float deepslateOnce = damage(helper, deepslate);
+        helper.assertTrue(deepslateOnce > 40 && deepslateOnce < 50, "Deepslate takes under half, got " + deepslateOnce);
         helper.assertBlockPresent(Blocks.STONE, stone);
 
         // Second cycle: this time let real water reach the rock.
         for (int second = 0; second < 60; second++) RockBreak.stepSecond(level);
         helper.setBlock(stone.above(), Blocks.WATER);
         helper.setBlock(stone.above(), Blocks.AIR);
+        helper.assertTrue(RockBreak.quench(level, helper.absolutePos(granite)), "Second granite quench");
+        assertRubble(helper, granite, 8, "Granite is as hard as deepslate, but its quartz spalls: two");
         assertRubble(helper, stone, 8, "Stone breaks into rubble on the second quench");
         helper.assertTrue(damage(helper, stone) == 0, "Record is gone with the rock");
 
-        helper.assertTrue(RockBreak.quench(level, helper.absolutePos(granite)), "Second granite quench");
-        helper.assertBlockPresent(Blocks.GRANITE, granite);
-        helper.assertTrue(RockDamage.stage(damage(helper, granite)) == 3, "Granite is badly cracked after two");
+        helper.assertTrue(RockBreak.quench(level, helper.absolutePos(deepslate)), "Second deepslate quench");
+        helper.assertBlockPresent(Blocks.DEEPSLATE, deepslate);
+        helper.assertTrue(RockDamage.stage(damage(helper, deepslate)) == 3, "Deepslate is badly cracked after two");
         for (int second = 0; second < 60; second++) RockBreak.stepSecond(level);
-        helper.assertTrue(RockBreak.quench(level, helper.absolutePos(granite)), "Third granite quench");
-        assertRubble(helper, granite, 8, "Granite breaks on the third quench");
+        helper.assertTrue(RockBreak.quench(level, helper.absolutePos(deepslate)), "Third deepslate quench");
+        assertRubble(helper, deepslate, 8, "Deepslate breaks on the third quench");
         helper.succeed();
     }
 
@@ -139,7 +143,7 @@ public class RockBreakGameTests {
         ServerLevel level = helper.getLevel();
         floor(helper, 1);
         BlockPos fire = POS, dry = POS.west(), wet = POS.east();
-        helper.setBlock(dry, Blocks.GRANITE);
+        helper.setBlock(dry, Blocks.DEEPSLATE);
         helper.setBlock(wet, Blocks.STONE);
         // A pocket of water on top of the wet rock, walled in so nothing flows during the test.
         for (BlockPos wall : new BlockPos[] {wet.above().north(), wet.above().south(), wet.above().east(), wet.above().west(),

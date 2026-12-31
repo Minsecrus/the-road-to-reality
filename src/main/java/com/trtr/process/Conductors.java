@@ -46,6 +46,16 @@ public final class Conductors {
         return 100 * mass / total;
     }
 
+    /** 纯铜 293 K 的电阻率，μΩ·cm。 */
+    private static final double COPPER_RESISTIVITY = 1.68;
+    /**
+     * 溶在铜里的杂质每 1% 质量让电阻率增加多少 μΩ·cm（ASM 铜合金手册“杂质对导电率的影响”表的数，凭记忆录入，未核原表）。
+     * 铁、磷最伤导电；银、锌、铅几乎不碍事。
+     */
+    private static final java.util.Map<Element, Double> RESISTIVITY_PER_PERCENT = java.util.Map.of(
+            Element.FE, 10.6, Element.P, 14.0, Element.AS, 6.8, Element.SB, 2.9, Element.SN, 1.65,
+            Element.NI, 1.2, Element.PB, 1.02, Element.AG, 0.355, Element.ZN, 0.286);
+
     /** 这份金属做成导线的相对电阻。 */
     public static double relativeResistance(Mixture metal) {
         if (metal.isEmpty()) return UNKNOWN;
@@ -57,8 +67,9 @@ public final class Conductors {
         if (copper < 50) return UNKNOWN;
         if (massPercent(metal, Element.ZN) >= BRASS_ZINC_PERCENT) return BRASS;
         if (100 - copper <= ELECTROLYTIC_IMPURITY_PERCENT) return 1;
-        return 1 + 6 * iron + 5 * massPercent(metal, Element.AS) + 3 * massPercent(metal, Element.P)
-                + 0.3 * massPercent(metal, Element.SN) + 0.1 * massPercent(metal, Element.AG);
+        double added = 0;
+        for (var impurity : RESISTIVITY_PER_PERCENT.entrySet()) added += impurity.getValue() * massPercent(metal, impurity.getKey());
+        return 1 + added / COPPER_RESISTIVITY;
     }
 
     /** 一格导线的电阻，欧姆。 */

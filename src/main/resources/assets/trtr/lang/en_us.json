@@ -3639,5 +3639,8 @@
   "tooltip.trtr.lead_taint": "It has stood in lead; drunk every day it poisons",
   "message.trtr.pond_lined": "; tabby underneath, no seepage",
   "item.trtr.raw_stoneware_vat": "Unfired Stoneware Vat",
-  "item.trtr.raw_ceramic_pipe": "Unfired Ceramic Pipe"
+  "item.trtr.raw_ceramic_pipe": "Unfired Ceramic Pipe",
+  "message.trtr.skim_from_top": "The slag floats: rake it off through the mouth",
+  "message.trtr.blast_furnace.charcoal_crushed": "Charcoal is too weak for a shaft over nine blocks: it would be crushed. Use coke",
+  "message.trtr.blast_furnace.anthracite_cold": "Anthracite needs a hot blast: bring the blast to 550 K first"
 }

@@ -202,7 +202,7 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
 
     /** 这件物品算哪一类炉料：0 矿，1 焦，2 熔剂；不能入炉返回 -1。 */
     public static int chargeKind(ItemStack stack) {
-        if (IronworksModule.isCoke(stack)) return 1;
+        if (IronworksModule.isCoke(stack) || stack.is(net.minecraft.world.item.Items.CHARCOAL) || stack.is(com.trtr.geology.GeologyModule.ANTHRACITE.get())) return 1;
         if (IronworksModule.isPig(stack) || stack.isEmpty()) return -1;
         Mixture mixture = Compositions.of(stack);
         if (BlastFurnaceRules.ironMol(mixture) > 0 || BlastFurnaceRules.manganeseMol(mixture) > 0) return 0;
@@ -236,10 +236,23 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         return ready() && kind >= 0 && amount > 0 && columnMol() + amount <= capacityMol() + 1e-6;
     }
 
+    /** 这座炉子现在烧不了这种燃料：返回提示的语言键，烧得了返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public String refusedFuel(ItemStack stack) {
+        if (stack.is(net.minecraft.world.item.Items.CHARCOAL) && height() > BlastFurnaceRules.CHARCOAL_MAX_HEIGHT) return "charcoal_crushed";
+        if (stack.is(com.trtr.geology.GeologyModule.ANTHRACITE.get()) && blastK < BlastFurnaceRules.ANTHRACITE_BLAST_K) return "anthracite_cold";
+        return null;
+    }
+
     /** 从料钟加料：手里这一摞能装多少装多少。返回装进去的件数。 */
     public int charge(ItemStack stack, Player player) {
         int kind = chargeKind(stack);
         if (kind < 0) {
+            return 0;
+        }
+        String refused = refusedFuel(stack);
+        if (refused != null) {
+            if (player != null) player.displayClientMessage(net.minecraft.network.chat.Component.translatable("message.trtr.blast_furnace." + refused), true);
             return 0;
         }
         Mixture each = Compositions.of(stack);

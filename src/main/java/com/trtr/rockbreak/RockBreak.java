@@ -398,6 +398,11 @@ public final class RockBreak {
         }
     }
 
+    /** 岩性怎么影响火烧法：看含石英多还是暗色矿物多，不只看硬度。 */
+    private static double spall(BlockState rock) {
+        return rock.is(RockBreakModule.QUARTZ_ROCK) ? FireSetting.QUARTZ_SPALL : rock.is(RockBreakModule.MAFIC_ROCK) ? FireSetting.MAFIC_SPALL : 1;
+    }
+
     /** 自然冷透：按烧到过的最高温度结算三分之一的强度。石灰岩只是烧成了一层生石灰，不裂。 */
     private static void settle(ServerLevel level, BlockPos pos, BlockState rock, RockData data, RockData.Cell cell) {
         double strength = rock.is(RockBreakModule.CALCINING_ROCK) ? 0 : FireSetting.airCooledStrength(cell.peak);
@@ -408,7 +413,7 @@ public final class RockBreak {
         data.prune(pos.asLong());
         level.getChunkAt(pos).setUnsaved(true);
         if (strength > 0) {
-            addDamage(level, pos, rock, FireSetting.pulseDamage(strength, RockHardness.of(rock, level, pos)), Cause.THERMAL);
+            addDamage(level, pos, rock, FireSetting.pulseDamage(strength * spall(rock), RockHardness.of(rock, level, pos)), Cause.THERMAL);
         }
     }
 
@@ -457,7 +462,7 @@ public final class RockBreak {
             acted = true;
             if (temperature >= FireSetting.STEAM_K) steam(level, pos, temperature >= FireSetting.MIN_SHOCK_K);
             if (strength > 0 && addDamage(level, pos, rock,
-                    FireSetting.pulseDamage(strength, RockHardness.of(rock, level, pos)), Cause.THERMAL)) {
+                    FireSetting.pulseDamage(strength * spall(rock), RockHardness.of(rock, level, pos)), Cause.THERMAL)) {
                 return true;
             }
         }

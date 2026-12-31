@@ -18,9 +18,9 @@ public final class BloomeryRules {
     public static final int LAYERS_PER_CELL = 4;
     /** 有鼓风时每 20 秒下行一层。 */
     public static final int DESCENT_SECONDS = 20;
-    /** 内膛 1×1，高度至多 6 格。 */
+    /** 内膛 1×1，高度至多 5 格：历史上最高的块炼炉（高炉的前身）三到五米。 */
     public static final int MAX_WIDTH = 1;
-    public static final int MAX_HEIGHT = 6;
+    public static final int MAX_HEIGHT = 5;
     /** 一层最多 2 份炭、2 份矿、2 份熔剂；多出来的另起一层。 */
     public static final int LAYER_FUEL_PIECES = 2;
     public static final int LAYER_ORE_PIECES = 2;

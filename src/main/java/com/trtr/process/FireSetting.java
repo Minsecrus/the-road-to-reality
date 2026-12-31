@@ -22,7 +22,7 @@ public final class FireSetting {
     public static final double STEAM_RADIUS = 2.0;
     /**
      * 一次热震最多加的损伤。热应力只裂到烧透的那一层，所以软岩也不会一次烧碎：
-     * 石头两次、花岗岩三次（019 的参考值）。
+     * 寻常石头两次。
      */
     public static final double MAX_PULSE_DAMAGE = 50.0;
 
@@ -70,9 +70,14 @@ public final class FireSetting {
         return Math.min(MAX_PULSE_DAMAGE, RockDamage.increment(strength, hardness));
     }
 
-    /** 每轮都烧到同一温度再泼水，几轮碎裂。 */
-    public static int quenchesToBreak(double temperature, double hardness) {
-        double step = pulseDamage(quenchStrength(temperature), hardness);
+    /** 石英多的岩石受热胀得多、又不匀，成片崩落：花岗岩、石英岩、砂岩。 */
+    public static final double QUARTZ_SPALL = 1.3;
+    /** 暗色矿物和云母多的韧，烧了不大崩：玄武岩、辉长岩、片岩、板岩、蛇纹岩。 */
+    public static final double MAFIC_SPALL = 0.75;
+
+    /** 每轮都烧到同一温度再泼水，几轮碎裂。spall 是岩性的系数，寻常岩石为 1。 */
+    public static int quenchesToBreak(double temperature, double hardness, double spall) {
+        double step = pulseDamage(quenchStrength(temperature) * spall, hardness);
         if (step <= 0) return Integer.MAX_VALUE;
         return (int) Math.ceil(RockDamage.BROKEN / step - 1e-9);
     }

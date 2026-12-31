@@ -156,6 +156,10 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock {
             level.playSound(null, pos, SoundEvents.BUCKET_EMPTY_LAVA, SoundSource.BLOCKS, 0.7F, 1.2F);
             com.trtr.life.Protection.hotWork(player);
         } else if (shovel) {
+            if (!top) {
+                say(player, "skim_from_top");
+                return ItemInteractionResult.CONSUME;
+            }
             if (!open) {
                 say(player, "lid_closed");
                 return ItemInteractionResult.CONSUME;

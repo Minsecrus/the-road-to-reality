@@ -64,7 +64,7 @@ BENCH = {
     'animal_whim': (1, [('wooden_gear', 1), (LOGS, 2), ('rope', 2)], FITTING),
     'undershot_wheel': (1, [('wooden_shaft', 1), ('wheel_spoke', 8), ('wheel_paddle', 8)], FITTING),
     'overshot_wheel': (1, [('wooden_shaft', 1), ('wheel_spoke', 8), ('wheel_paddle', 8), (PLANKS, 4)], FITTING),
-    'windmill': (1, [('wooden_shaft', 1), ('wheel_spoke', 4), (WOOL, 4)], FITTING),
+    'windmill': (1, [('wooden_shaft', 1), ('wheel_spoke', 4), ('canvas', 4)], FITTING),
     'powered_bellows': (1, [('bellows', 1), (PLANKS, 2), ('minecraft:stick', 1)], FITTING),
     'trip_hammer': (1, [(LOGS, 2), ('minecraft:iron_ingot', 2), ('wooden_shaft', 1)], FITTING),
     'stamp_mill': (1, [(LOGS, 3), ('minecraft:iron_ingot', 3), (PLANKS, 4)], FITTING),

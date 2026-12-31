@@ -234,6 +234,7 @@ t = {
  'message.trtr.forge_cracked': ('锻过头，开裂了。回炉重铸吧。', 'Overworked: it cracked. Back to the crucible.'),
  'tooltip.trtr.firewood': ('陶窑和坩埚炉的燃料；四份码成柴堆可烧炭', 'Fuel for kiln and furnace; stack four to burn charcoal'),
  'tooltip.trtr.firewood_stack': ('用火把点燃，再用土石盖住六面，两分钟后成炭', 'Light with a torch, cover all six sides with earth or stone; charcoal in two minutes'),
+ 'message.trtr.skim_from_top': ('渣浮在上面，从炉口扒', 'The slag floats: rake it off through the mouth'),
  'tooltip.trtr.tempered_clay': ('掺了砂的陶泥，烧制时不易开裂', 'Clay tempered with sand so it survives firing'),
  'tooltip.trtr.mold_blank': ('另一只手拿样板（石器、铜器或砖），右键压出型腔', 'Hold a pattern (a tool or a brick) in the other hand and use to press a cavity'),
  'tooltip.trtr.raw_mold': ('放进陶窑烧成陶范', 'Fire in a kiln'),

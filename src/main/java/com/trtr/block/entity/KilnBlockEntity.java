@@ -64,7 +64,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
             ItemStack result = result(items.get(slot), temperature());
             if (result == null) {
                 soak[slot] = 0;
-            } else if (++soak[slot] >= KilnRules.SOAK_SECONDS) {
+            } else if (++soak[slot] >= com.trtr.lime.KilnHearthBlockEntity.soakSeconds(items.get(slot))) {
                 KilnRecipes.notifyFired(level, worldPosition, items.get(slot), result);
                 items.set(slot, result);
                 soak[slot] = 0;

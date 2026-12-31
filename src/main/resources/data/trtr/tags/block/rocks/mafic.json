@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:basalt",
+    "trtr:gabbro",
+    "trtr:schist",
+    "trtr:slate",
+    "trtr:serpentinite"
+  ]
+}
