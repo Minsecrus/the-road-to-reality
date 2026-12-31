@@ -2223,6 +2223,16 @@
   "trtr:phosphorite": [
     "trtr:phosphorite"
   ],
+  "trtr:pig_caster": [
+    "trtr:pig_caster[facing=north,running=true]",
+    "trtr:pig_caster[facing=north,running=false]",
+    "trtr:pig_caster[facing=south,running=true]",
+    "trtr:pig_caster[facing=south,running=false]",
+    "trtr:pig_caster[facing=west,running=true]",
+    "trtr:pig_caster[facing=west,running=false]",
+    "trtr:pig_caster[facing=east,running=true]",
+    "trtr:pig_caster[facing=east,running=false]"
+  ],
   "trtr:piston_blower": [
     "trtr:piston_blower[facing=north,running=true]",
     "trtr:piston_blower[facing=north,running=false]",
@@ -2714,6 +2724,26 @@
     "trtr:silvered_mirror[beam=1,facing=up]",
     "trtr:silvered_mirror[beam=1,facing=down]"
   ],
+  "trtr:skip_hoist": [
+    "trtr:skip_hoist[facing=north,running=true]",
+    "trtr:skip_hoist[facing=north,running=false]",
+    "trtr:skip_hoist[facing=south,running=true]",
+    "trtr:skip_hoist[facing=south,running=false]",
+    "trtr:skip_hoist[facing=west,running=true]",
+    "trtr:skip_hoist[facing=west,running=false]",
+    "trtr:skip_hoist[facing=east,running=true]",
+    "trtr:skip_hoist[facing=east,running=false]"
+  ],
+  "trtr:skip_track": [
+    "trtr:skip_track[car=true,facing=north]",
+    "trtr:skip_track[car=true,facing=south]",
+    "trtr:skip_track[car=true,facing=west]",
+    "trtr:skip_track[car=true,facing=east]",
+    "trtr:skip_track[car=false,facing=north]",
+    "trtr:skip_track[car=false,facing=south]",
+    "trtr:skip_track[car=false,facing=west]",
+    "trtr:skip_track[car=false,facing=east]"
+  ],
   "trtr:slag_bricks": [
     "trtr:slag_bricks"
   ],
@@ -2730,6 +2760,16 @@
   "trtr:slag_paving": [
     "trtr:slag_paving"
   ],
+  "trtr:slag_stopper": [
+    "trtr:slag_stopper[facing=north,running=true]",
+    "trtr:slag_stopper[facing=north,running=false]",
+    "trtr:slag_stopper[facing=south,running=true]",
+    "trtr:slag_stopper[facing=south,running=false]",
+    "trtr:slag_stopper[facing=west,running=true]",
+    "trtr:slag_stopper[facing=west,running=false]",
+    "trtr:slag_stopper[facing=east,running=true]",
+    "trtr:slag_stopper[facing=east,running=false]"
+  ],
   "trtr:slaking_pit": [
     "trtr:slaking_pit[fill=0]",
     "trtr:slaking_pit[fill=1]",
@@ -2745,6 +2785,12 @@
   ],
   "trtr:soft_rock": [
     "trtr:soft_rock"
+  ],
+  "trtr:solenoid": [
+    "trtr:solenoid[facing=north]",
+    "trtr:solenoid[facing=south]",
+    "trtr:solenoid[facing=west]",
+    "trtr:solenoid[facing=east]"
   ],
   "trtr:spent_torch": [
     "trtr:spent_torch"

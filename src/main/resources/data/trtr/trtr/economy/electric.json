@@ -22,6 +22,27 @@
       },
       "hours": 0.05,
       "min_level": 5
+    },
+    {
+      "id": "dry_cell",
+      "output": "trtr:dry_cell",
+      "count": 4,
+      "inputs": {
+        "trtr:zinc_ingot": 1,
+        "minecraft:charcoal": 1
+      },
+      "hours": 0.3,
+      "min_level": 7
+    },
+    {
+      "id": "spent_dry_cell",
+      "output": "trtr:spent_dry_cell",
+      "count": 5,
+      "inputs": {
+        "trtr:zinc_ingot": 1
+      },
+      "hours": 0,
+      "min_level": 7
     }
   ]
 }
