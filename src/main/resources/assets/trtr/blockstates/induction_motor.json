@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,running=false": {
+      "model": "trtr:block/induction_motor"
+    },
+    "facing=north,running=true": {
+      "model": "trtr:block/induction_motor_running"
+    },
+    "facing=east,running=false": {
+      "model": "trtr:block/induction_motor",
+      "y": 90
+    },
+    "facing=east,running=true": {
+      "model": "trtr:block/induction_motor_running",
+      "y": 90
+    },
+    "facing=south,running=false": {
+      "model": "trtr:block/induction_motor",
+      "y": 180
+    },
+    "facing=south,running=true": {
+      "model": "trtr:block/induction_motor_running",
+      "y": 180
+    },
+    "facing=west,running=false": {
+      "model": "trtr:block/induction_motor",
+      "y": 270
+    },
+    "facing=west,running=true": {
+      "model": "trtr:block/induction_motor_running",
+      "y": 270
+    }
+  }
+}

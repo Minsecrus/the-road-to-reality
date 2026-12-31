@@ -90,6 +90,10 @@ public final class Synchronism {
             if (leader.pos().equals(machine.leader())) {
                 machine.follow(leader);
             } else if (inStep(machine, leader)) {
+                Machine joining = machine.root(), running = leader.root();
+                if (!joining.pos().equals(running.pos()) && !joining.sameShaft(running)) {
+                    com.trtr.integration.ProgressLinks.near(level, machine.pos(), "electric/in_step");
+                }
                 machine.follow(leader);
             } else {
                 machine.thrownOut();
