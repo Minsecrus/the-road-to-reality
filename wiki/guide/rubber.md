@@ -48,5 +48,5 @@ icon: trtr:vulcanised_rubber
 硫化时配两成炭黑，天然胶出 <Item id="trtr:reinforced_rubber" />，丁苯出 <Item id="trtr:sbr_tread" />，丁钠出 <Item id="trtr:buna_tread" />，各做各的胎：
 
 - **天然胶**跑不热：满载的车、拖农具的拖拉机、传动带和垫片，都选它。
-- **丁苯**不配炭黑比生胶还不如；配足了是铺装路上最耐磨的胎面——<Item id="trtr:sbr_green_tyre" />（丁苯胎面料加胶布）进热压模出 <Item id="trtr:sbr_tyre" />。空车快路它最划算，拉重货发热掉块。
+- **丁苯**不配炭黑不耐磨，只能当普通软胶使；配足两成炭黑是铺装路上最耐磨的胎面——<Item id="trtr:sbr_green_tyre" />（丁苯胎面料加胶布）进热压模出 <Item id="trtr:sbr_tyre" />。空车快路它最划算，拉重货发热掉块。
 - **丁钠**的 <Item id="trtr:buna_tyre" />（丁钠胎面料加胶布直接拼）又慢又短命，等胶来之前顶着用。
