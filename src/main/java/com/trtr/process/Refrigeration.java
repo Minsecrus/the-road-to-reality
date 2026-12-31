@@ -138,6 +138,8 @@ public final class Refrigeration {
     public static final double ICE_PLANT_WATTS = 12_000;
     public static final double CABINET_WATTS = 600;
     public static final double JACKET_WATTS = 1_500;
+    /** 已经冷到位的设备只要这一成的冷量压着（为玩而定：稳态的漏热本来就小，不逐台算）。 */
+    public static final double HOLDING_SHARE = 0.1;
     /** 冷库还没降到位时，每格除了抵消漏热以外多要的那一份（为玩而定：机器跟得上时，降 19 K 要一百秒上下）。 */
     public static final double PULLDOWN_WATTS_PER_CELL = 1_500;
 

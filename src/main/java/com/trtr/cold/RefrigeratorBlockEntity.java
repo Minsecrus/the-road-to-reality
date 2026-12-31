@@ -56,7 +56,7 @@ public class RefrigeratorBlockEntity extends BaseContainerBlockEntity {
         if (!(level instanceof ServerLevel server)) {
             return;
         }
-        boolean fed = level.getGameTime() - fedAt <= 40;
+        boolean fed = fedAt != Long.MIN_VALUE && level.getGameTime() <= fedAt + 40;
         double joules = lastJoules;
         lastJoules = 0;
         double leak = Refrigeration.leakWatts(FACES, 0, insideK, Heat.AMBIENT_K);

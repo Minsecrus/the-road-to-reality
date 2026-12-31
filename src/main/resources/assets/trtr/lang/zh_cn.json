@@ -5799,7 +5799,7 @@
   "block.trtr.refrigerator": "冷藏柜",
   "block.trtr.ice_plant": "制冰机",
   "block.trtr.insulating_panel": "保温板",
-  "tooltip.trtr.ammonia_compressor": "接轴的 10 kW 负载（电动机带轴也一样）。用制冷管接成压缩机 → 冷凝器 → 膨胀阀 → 蒸发器 → 压缩机的闭合回路，再从气管灌进氨、二氧化硫或二氧化碳。出多少冷由投进去的功和要抬的温差算；回路破了，整装冷媒喷出来",
+  "tooltip.trtr.ammonia_compressor": "接轴的 10 kW 负载（电动机带轴也一样）。用制冷管接成压缩机 → 冷凝器 → 膨胀阀 → 蒸发器 → 压缩机的闭合回路，再从气管灌进氨、二氧化硫或二氧化碳。出多少冷由投进去的功和要抬的温差算。潜行空手右键抽空，冷媒沿气路送回储气柜；回路装着冷媒却被拆开，整装冷媒喷出来",
   "tooltip.trtr.refrigerant_condenser": "回路的热端：贴着水 30 ℃，露天靠空气 45 ℃，封在不通风的屋里 60 ℃。热端越凉，同样的功出的冷越多；二氧化碳的临界温度只有 31 ℃，热端一过就压不成液体",
   "tooltip.trtr.expansion_valve": "空手右键换挡：冷藏 268 K、制冰盐水 263 K、冷冻 245 K。调得越冷，同样的功出的冷越少",
   "tooltip.trtr.evaporator_coil": "回路的冷端。贴着制冰机就冻冰；贴着冷藏柜就冷柜子；贴着容器、碳化塔、漂白粉室当盐水夹套用；什么都不贴、自己站在一间围起来的屋子里，这间屋子就是冷库",
@@ -5847,5 +5847,6 @@
   "advancement.trtr.electric.summer_ice": "夏天的冰",
   "advancement.trtr.electric.summer_ice.desc": "不必等冬天，也不必去山上。",
   "showcase.trtr.rig.cold_works": "冷冻厂",
-  "showcase.trtr.rig.cold_works.hint": "水轮带着氨压缩机组，一台机器转四条盘管：结晶池的盐水夹套（热明矾母液正在冷却析晶）、冷藏柜、保温板砌的冷库（里面筐里的牛肉和库外同一天的牛肉比着看）、制冰机（冰经漏斗落进冰窖）\n空手右键机组看制冷系数，右键膨胀阀换挡——越冷，同样的功出的冷越少"
+  "showcase.trtr.rig.cold_works.hint": "水轮带着氨压缩机组，一台机器转四条盘管：结晶池的盐水夹套（热明矾母液正在冷却析晶）、冷藏柜、保温板砌的冷库（里面筐里的牛肉和库外同一天的牛肉比着看）、制冰机（冰经漏斗落进冰窖）\n空手右键机组看制冷系数，右键膨胀阀换挡——越冷，同样的功出的冷越少",
+  "message.trtr.cold_pumped_down": "抽空：%s 收回 %s mol，跑掉 %s mol"
 }

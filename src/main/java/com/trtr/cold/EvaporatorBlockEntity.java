@@ -75,7 +75,7 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
 
     /** 这一秒还有冷来。 */
     public boolean fed() {
-        return level != null && level.getGameTime() - fedAt <= DRY_TICKS;
+        return level != null && fedAt != Long.MIN_VALUE && level.getGameTime() <= fedAt + DRY_TICKS;
     }
 
     /** 夹套贴着的设备能被冷到的温度。 */
@@ -124,7 +124,7 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
     }
 
     private ColdRooms.Room room(ServerLevel level) {
-        if (room == null || level.getGameTime() - scanned >= SCAN_TICKS) {
+        if (room == null || level.getGameTime() >= scanned + SCAN_TICKS) {
             scanned = level.getGameTime();
             room = ColdRooms.scan(level, worldPosition);
         }
@@ -149,7 +149,13 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
                 yield plant != null && plant.wantsCold() ? Refrigeration.ICE_PLANT_WATTS : 0;
             }
             case CABINET -> Refrigeration.CABINET_WATTS;
-            case JACKET -> Refrigeration.JACKET_WATTS;
+            case JACKET -> {
+                // 稳态下夹套只要抵消那台设备向屋里漏的热；还烫着的时候才要满冷量。
+                com.trtr.fluid.VesselBlockEntity vessel = neighbour(com.trtr.fluid.VesselBlockEntity.class);
+                yield vessel == null || vessel.solution().isEmpty()
+                        || vessel.solution().temperatureK() > jacketK() + 1
+                        ? Refrigeration.JACKET_WATTS : Refrigeration.JACKET_WATTS * Refrigeration.HOLDING_SHARE;
+            }
             case ROOM -> {
                 ColdRooms.Room here = level instanceof ServerLevel server ? room(server) : null;
                 if (here == null) {

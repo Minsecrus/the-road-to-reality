@@ -77,10 +77,12 @@ lang({
 
     'tooltip.trtr.ammonia_compressor': (
         '接轴的 10 kW 负载（电动机带轴也一样）。用制冷管接成压缩机 → 冷凝器 → 膨胀阀 → 蒸发器 → 压缩机的闭合回路，'
-        '再从气管灌进氨、二氧化硫或二氧化碳。出多少冷由投进去的功和要抬的温差算；回路破了，整装冷媒喷出来',
+        '再从气管灌进氨、二氧化硫或二氧化碳。出多少冷由投进去的功和要抬的温差算。'
+        '潜行空手右键抽空，冷媒沿气路送回储气柜；回路装着冷媒却被拆开，整装冷媒喷出来',
         'A 10 kW load on the shaft (a motor on the shaft serves as well). Join compressor, condenser, expansion valve and '
         'evaporator into a closed loop of refrigerant line, then charge it with ammonia, sulfur dioxide or carbon dioxide '
-        'through a gas pipe. The cold it makes follows from the work put in and the lift asked of it; break the loop and the '
+        'through a gas pipe. The cold it makes follows from the work put in and the lift asked of it. Sneak-right-click it '
+        'empty-handed to pump down, sending the charge back along the gas path into a holder; break a charged loop and the '
         'whole charge blows out'),
     'tooltip.trtr.refrigerant_condenser': (
         '回路的热端：贴着水 30 ℃，露天靠空气 45 ℃，封在不通风的屋里 60 ℃。热端越凉，同样的功出的冷越多；'
@@ -118,6 +120,7 @@ lang({
                                'Water %s / %s mB · this can %s%% frozen · %s blocks at the outlet · %s made in all'),
     'message.trtr.expansion_valve': ('膨胀阀：%s（蒸发 %s K）', 'Expansion valve: %s (evaporating at %s K)'),
     'message.trtr.cold_blow_out': ('回路破了！%s 喷了出来', 'The circuit is broken! The %s has blown out'),
+    'message.trtr.cold_pumped_down': ('抽空：%s 收回 %s mol，跑掉 %s mol', 'Pumped down: %s — %s mol recovered, %s mol lost'),
     'message.trtr.cold_uncharged': ('没装冷媒', 'not charged'),
     'message.trtr.cold_circuit.no_condenser': ('回路不通：排气口接不到冷凝器', 'Loop open: the discharge reaches no condenser'),
     'message.trtr.cold_circuit.no_valve': ('回路不通：冷凝器之后没有膨胀阀', 'Loop open: no expansion valve after the condenser'),

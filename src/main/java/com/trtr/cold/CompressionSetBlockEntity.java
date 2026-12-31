@@ -108,7 +108,8 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
         if (!(level instanceof ServerLevel server)) {
             return Refrigeration.AIR_COOLED_K;
         }
-        if (level.getGameTime() - condenserChecked < SEAL_CHECK_TICKS) {
+        // 比较写成"到时间了没有"，不写成减法：没查过时的哨兵值一减就溢出，那样它永远不会再查。
+        if (level.getGameTime() < condenserChecked + SEAL_CHECK_TICKS) {
             return condenserK;
         }
         condenserChecked = level.getGameTime();
@@ -203,6 +204,31 @@ public class CompressionSetBlockEntity extends MechanicalBlockEntity implements 
         movedJoules += lastDuty;
         // 进度树（页七"搬运热"）：一条真的闭合回路，真的在搬热。
         com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/cold_cycle");
+        setChanged();
+    }
+
+    /**
+     * 潜行空手右键：抽空。冷媒沿气路送回去——气管那头有储气柜就收得回来，末端敞着就散到空气里，
+     * 这正是"拆机器之前先把冷媒收回罐里"这件事。
+     */
+    @Override
+    public void useEmpty(Player player) {
+        if (!player.isShiftKeyDown() || refrigerant == null || charge <= 1e-9 || !(level instanceof ServerLevel server)) {
+            super.useEmpty(player);
+            return;
+        }
+        Substance substance = TRTRSubstances.byId(refrigerant.substanceId());
+        Mixture left = Atmosphere.offer(server, worldPosition, Mixture.of(Heat.AMBIENT_K, substance, charge));
+        double lost = left.totalMoles();
+        if (lost > 1e-9) {
+            Atmosphere.release(server, worldPosition, left);
+        }
+        player.displayClientMessage(Component.translatable("message.trtr.cold_pumped_down",
+                Component.translatable("message.trtr.refrigerant." + refrigerant.key()),
+                String.format(Locale.ROOT, "%.1f", charge - lost), String.format(Locale.ROOT, "%.1f", lost)), true);
+        charge = 0;
+        refrigerant = null;
+        closed = false;
         setChanged();
     }
 

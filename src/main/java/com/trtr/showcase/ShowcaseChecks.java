@@ -145,6 +145,21 @@ final class ShowcaseChecks {
             }
             return heard.toString();
         });
+        check(lines, level, Hall.CHEMWORKS, "cold_works", o -> {
+            var set = (com.trtr.cold.CompressionSetBlockEntity) level.getBlockEntity(o.offset(2, 0, 4));
+            var jacket = (com.trtr.cold.EvaporatorBlockEntity) level.getBlockEntity(o.offset(8, 0, 3));
+            var store = (com.trtr.cold.EvaporatorBlockEntity) level.getBlockEntity(o.offset(11, 0, 7));
+            var cabinet = (com.trtr.cold.RefrigeratorBlockEntity) level.getBlockEntity(o.offset(8, 0, 6));
+            var plant = (com.trtr.cold.IcePlantBlockEntity) level.getBlockEntity(o.offset(5, 1, 8));
+            var pond = (VesselBlockEntity) level.getBlockEntity(o.offset(8, 0, 2));
+            int cellar = level.getBlockEntity(o.offset(5, 0, 7)) instanceof Container box ? box.countItem(net.minecraft.world.item.Items.ICE) : -1;
+            return set.status().getString() + "; moved " + Math.round(set.movedJoules() / 1e6) + " MJ in all"
+                    + "; jacket " + jacket.status().getString() + "; store " + store.status().getString()
+                    + "; cabinet " + Math.round(cabinet.insideK()) + " K"
+                    + "; plant " + plant.status().getString() + ", ice in the cellar " + cellar
+                    + "; pond " + Math.round(pond.solution().temperatureK()) + " K, crop "
+                    + number(pond.sediment().totalMoles()) + " mol";
+        });
         check(lines, level, Hall.SETTLER, "settlement", o -> {
             StringBuilder heading = new StringBuilder();
             for (int z = 18; z <= 23; z++) {

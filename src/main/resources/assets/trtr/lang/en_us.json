@@ -5799,7 +5799,7 @@
   "block.trtr.refrigerator": "Refrigerator",
   "block.trtr.ice_plant": "Ice Plant",
   "block.trtr.insulating_panel": "Insulating Panel",
-  "tooltip.trtr.ammonia_compressor": "A 10 kW load on the shaft (a motor on the shaft serves as well). Join compressor, condenser, expansion valve and evaporator into a closed loop of refrigerant line, then charge it with ammonia, sulfur dioxide or carbon dioxide through a gas pipe. The cold it makes follows from the work put in and the lift asked of it; break the loop and the whole charge blows out",
+  "tooltip.trtr.ammonia_compressor": "A 10 kW load on the shaft (a motor on the shaft serves as well). Join compressor, condenser, expansion valve and evaporator into a closed loop of refrigerant line, then charge it with ammonia, sulfur dioxide or carbon dioxide through a gas pipe. The cold it makes follows from the work put in and the lift asked of it. Sneak-right-click it empty-handed to pump down, sending the charge back along the gas path into a holder; break a charged loop and the whole charge blows out",
   "tooltip.trtr.refrigerant_condenser": "The hot end: 30 °C against water, 45 °C in open air, 60 °C sealed in a room with no draught. The cooler it runs, the more cold the same work buys; carbon dioxide has a critical point at 31 °C and will not liquefy above it",
   "tooltip.trtr.expansion_valve": "Right-click empty-handed to change the setting: chill 268 K, ice brine 263 K, freeze 245 K. The colder the setting, the less cold the same work buys",
   "tooltip.trtr.evaporator_coil": "The cold end. Against an ice plant it freezes ice; against a refrigerator it chills the cabinet; against a vessel, a carbonating tower or a bleach chamber it works as a brine jacket; standing alone in a sealed room, it makes that room a cold store",
@@ -5847,5 +5847,6 @@
   "advancement.trtr.electric.summer_ice": "Ice in Summer",
   "advancement.trtr.electric.summer_ice.desc": "No need to wait for winter, nor to climb a mountain for it.",
   "showcase.trtr.rig.cold_works": "The cold works",
-  "showcase.trtr.rig.cold_works.hint": "A turbine drives the ammonia set, and one machine turns four coils: the brine jacket on the crystallising pond (hot alum liquor coming down as crystals), the kitchen cabinet, a cold store walled in insulating panel (compare the beef in the basket inside with the beef of the same day outside), and the ice plant, whose cans drop through a hopper into the ice cellar\nEmpty-hand the set for its coefficient of performance; right-click the expansion valve to change the setting — the colder it is set, the less cold the same work buys"
+  "showcase.trtr.rig.cold_works.hint": "A turbine drives the ammonia set, and one machine turns four coils: the brine jacket on the crystallising pond (hot alum liquor coming down as crystals), the kitchen cabinet, a cold store walled in insulating panel (compare the beef in the basket inside with the beef of the same day outside), and the ice plant, whose cans drop through a hopper into the ice cellar\nEmpty-hand the set for its coefficient of performance; right-click the expansion valve to change the setting — the colder it is set, the less cold the same work buys",
+  "message.trtr.cold_pumped_down": "Pumped down: %s — %s mol recovered, %s mol lost"
 }
