@@ -7,17 +7,26 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.civ.Milestone;
 import com.trtr.component.Compositions;
+import com.trtr.chem.FluidSubstances;
+import com.trtr.chem.Substance;
+import com.trtr.electric.BatteryBlockEntity;
 import com.trtr.electric.CellBlockEntity;
+import com.trtr.electric.ConductorBlockEntity;
+import com.trtr.electric.DynamoBlockEntity;
+import com.trtr.electric.ElectricModule;
+import com.trtr.fluid.FluidItems;
+import com.trtr.process.ElectricSources;
 import com.trtr.synthesis.SynthesisModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 电工（docs/021 职业表"发电机、电解槽：换阳极、出槽、打壳"；docs/014 电解）。工位是一座电解槽。他看着槽子做三件事，
- * 每一件都是他的"手"去点电解槽，和玩家同一段代码：
+ * 电工（docs/021 职业表"发电机、电解槽：换阳极、出槽、打壳"；docs/014 电解）。工位是一座电解槽、一台发电机或一组电池。
+ * 每一件都是他的"手"去点那台设备，和玩家同一段代码：
  *
  * <ul>
  * <li><b>换阳极</b>：铝电解槽的碳阳极烧到不足 {@value #LOW_ANODE_MOL} mol 碳，就从仓库取碳阳极块挂上
@@ -25,8 +34,11 @@ import org.jetbrains.annotations.Nullable;
  * <li><b>打壳加料</b>：铝电解槽缺氧化铝、进了阳极效应（槽压跳到 30 V，比较器输出满格），他取一份氧化铝投进去。
  * 平时不加：他只认阳极效应这个信号，所以一份氧化铝吃完才有下一份。</li>
  * <li><b>出槽</b>：阴极上攒下的产物到 {@value #TAP_MOL} mol 就出一次槽，连同阳极泥交回仓库。</li>
+ * <li><b>巡线</b>：工位周围 {@value #ROUND} 格内，烧断的熔断器换熔丝；电堆、丹尼尔电池的锌快用完了补锌，
+ * 丹尼尔电池添硫酸铜溶液、取下铜极上沉的铜；没灌酸的铅酸电池灌 30% 硫酸。</li>
  * </ul>
- * 他不管电：没电的槽子他只是守着。"带徒弟"的门槛是文明等级 8（电解槽出过产品）——那一刻是槽子自己到的。
+ * 发电机在本模组里没有电刷和油要管，白炽灯、弧光灯也不会烧坏（没抽气的碳丝灯一通电就碎，连灯座一起没了，无从更换），
+ * 所以派在发电机旁的电工管的是它那一片的熔断器和电池。"带徒弟"的门槛是文明等级 8（电解槽出过产品）——那一刻是槽子自己到的。
  */
 public final class ElectricianJob extends Profession {
     public static final double LOW_ANODE_MOL = 15;
@@ -41,7 +53,62 @@ public final class ElectricianJob extends Profession {
 
     @Override
     public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
-        return level.getBlockEntity(pos) instanceof CellBlockEntity;
+        BlockEntity entity = level.getBlockEntity(pos);
+        return entity instanceof CellBlockEntity || entity instanceof DynamoBlockEntity || entity instanceof BatteryBlockEntity;
+    }
+
+    // ---- 巡线
+
+    /** 电工照看工位周围这么多格。 */
+    public static final int ROUND = 8;
+    private static final int ROUND_HEIGHT = 4;
+    /** 锌剩不到这么多 mol 就补。 */
+    public static final double LOW_ZINC_MOL = 3;
+    /** 铜极上沉了这么多铜就取下来。 */
+    private static final double COPPER_PLATE_MOL = 5;
+    private static final Predicate<ItemStack> FUSE_LINK = stack -> stack.is(ElectricModule.FUSE_LINK.get());
+
+    private static double solute(ItemStack stack, Substance substance) {
+        return FluidItems.capacity(stack) <= 0 ? 0 : FluidItems.content(stack).solutes().amountOf(substance);
+    }
+
+    /** 这组电池此刻要添的东西；不缺返回 null。 */
+    @Nullable
+    private static Predicate<ItemStack> batteryWants(BatteryBlockEntity battery) {
+        return switch (battery.kind()) {
+            case PILE -> battery.zincMol() < LOW_ZINC_MOL ? stack -> battery.insertItem(stack.copyWithCount(1), true) : null;
+            case DANIELL -> battery.zincMol() < LOW_ZINC_MOL ? stack -> battery.insertItem(stack.copyWithCount(1), true)
+                    : battery.freeMb() >= 100 ? stack -> solute(stack, FluidSubstances.COPPER_SULFATE) > 0 : null;
+            case LEAD_ACID -> battery.isFilled() ? null : stack -> FluidItems.capacity(stack) > 0
+                    && FluidItems.content(stack).massFraction(FluidSubstances.SULFURIC_ACID) >= ElectricSources.LEAD_ACID_MIN_ACID
+                    && FluidItems.content(stack).volumeMb() >= ElectricSources.LEAD_ACID_FILL_MB;
+        };
+    }
+
+    /** 走一圈看看：先换熔丝，再管电池。都好返回 null。 */
+    @Nullable
+    private static Task round(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        BlockPos fuse = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(),
+                (pos, state) -> level.getBlockEntity(pos) instanceof ConductorBlockEntity wire && wire.isFuse() && wire.isOpen());
+        if (fuse != null) {
+            if (worker.carried(FUSE_LINK) > 0) {
+                settled(worker);
+                return new Task(fuse, 40, () -> Hands.click(worker, level, fuse, FUSE_LINK));
+            }
+            Task link = fetch(worker, level, FUSE_LINK, 1);
+            if (link != null) return link;
+            report(worker, level, "message.trtr.electrician_no_fuse");
+        }
+        BlockPos plated = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(),
+                (pos, state) -> level.getBlockEntity(pos) instanceof BatteryBlockEntity battery && battery.copperMol() >= COPPER_PLATE_MOL);
+        if (plated != null) return new Task(plated, 40, () -> Hands.click(worker, level, plated, null));
+        BlockPos hungry = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(), (pos, state) -> {
+            Predicate<ItemStack> wants = level.getBlockEntity(pos) instanceof BatteryBlockEntity battery ? batteryWants(battery) : null;
+            return wants != null && available(worker, level, new Need(wants, 1));
+        });
+        if (hungry == null) return null;
+        Predicate<ItemStack> wants = batteryWants((BatteryBlockEntity) level.getBlockEntity(hungry));
+        return worker.carried(wants) > 0 ? new Task(hungry, 40, () -> Hands.click(worker, level, hungry, wants)) : fetch(worker, level, wants, 1);
     }
 
     @Override
@@ -78,7 +145,14 @@ public final class ElectricianJob extends Profession {
 
     @Override
     public Task plan(SettlerEntity worker, ServerLevel level, BlockPos station) {
-        if (!(level.getBlockEntity(station) instanceof CellBlockEntity cell)) return null;
+        Task task = level.getBlockEntity(station) instanceof CellBlockEntity cell ? tend(worker, level, station, cell) : null;
+        if (task != null) return task;
+        task = round(worker, level, station);
+        return task != null ? task : deposit(worker, level, stack -> false);
+    }
+
+    @Nullable
+    private static Task tend(SettlerEntity worker, ServerLevel level, BlockPos station, CellBlockEntity cell) {
         if (cell.deposit().totalMoles() >= TAP_MOL) {
             return new Task(station, 40, () -> Hands.click(worker, level, station, null));
         }
@@ -90,11 +164,6 @@ public final class ElectricianJob extends Profession {
                 ? stack -> mostly(stack, ElectricSubstances.ALUMINA) : null;
         Predicate<ItemStack> salts = chargeWanted(cell);
         Predicate<ItemStack> feed = alumina != null ? alumina : salts;
-        Predicate<ItemStack> keep = stack -> anode != null && anode.test(stack) || feed != null && feed.test(stack);
-        if (worker.carried(keep.negate()) > 0) {
-            Task deposit = deposit(worker, level, keep);
-            if (deposit != null) return deposit;
-        }
         if (anode != null) {
             if (worker.carried(anode) > 0) {
                 return new Task(station, 40, () -> Hands.click(worker, level, station, anode));

@@ -317,7 +317,7 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 
 ### 移民与经济（settlers 模块）
 
-`com.trtr.settler`，规则在 `process.SettlerRules`、`Economy`、`EconomyRoutes`、`Coinage`、`TradeRules`、`ChargeSheetRules`、`RoadRules`，数据由 `scripts/generate_x_settlers_data.py` 生成。三（移民）、四（经济）、五（聚落设施）、六（归属）里下面列出的部分已实现；没做的在本节末尾。游戏测试 48 条，分在 `SettlerGameTests`（聚落核心与最早的六个职业，15 条）、`SettlerTradesGameTests`（9）、`SettlerWorksGameTests`（10）、`SettlerPlantGameTests`（3）、`SettlerGrowthGameTests`（7）、`SettlerEconomyGameTests`（4）；规则测试在 `SettlerRulesTest`、`SettlerGrowthRulesTest`、`EconomyTest`、`ChargeSheetRulesTest`。工作循环一律用 `SettlerEntity.workStep()` 推进，设备用各自的 `stepSecond()`；平时由 `WorkGoal` 真实寻路。**真实寻路下的整轮工作没有自动测试**，也没有人在游戏里玩过。
+`com.trtr.settler`，规则在 `process.SettlerRules`、`Economy`、`EconomyRoutes`、`Coinage`、`TradeRules`、`ChargeSheetRules`、`RoadRules`，数据由 `scripts/generate_x_settlers_data.py` 生成。三（移民）、四（经济）、五（聚落设施）、六（归属）里下面列出的部分已实现；没做的在本节末尾。游戏测试 50 条，分在 `SettlerGameTests`（聚落核心与最早的六个职业，15 条）、`SettlerTradesGameTests`（9）、`SettlerWorksGameTests`（10）、`SettlerPlantGameTests`（3）、`SettlerGrowthGameTests`（7）、`SettlerEconomyGameTests`（4）、`SettlerWalkGameTests`（2，真实寻路）；规则测试在 `SettlerRulesTest`、`SettlerGrowthRulesTest`、`EconomyTest`、`ChargeSheetRulesTest`。工作循环一律用 `SettlerEntity.workStep()` 推进，设备用各自的 `stepSecond()`；平时由 `WorkGoal` 真实寻路，寻路是 `SettlerNavigation`（会爬梯子、绕开不满一格的机器、走到实心方块旁边而不是它头顶），到没到由 `Reach` 判断（够得着还要看得见，隔着墙不算）。真实寻路下的整轮工作有三条测试（采集工、五个行当、放炮与撤火），没有人在游戏里玩过。
 
 客户端：交易界面（`settler.client.TradeScreen`）经隐藏桌面的客户端检查（`scripts/run_client_check.ps1`，docs/032）打开并截图两张（`screen_trade_1.png`、`screen_trade_2.png`：行商的货架、价签、提示框与余额；卖出格里放着铜锭时的报价），启动器退出码 0、看门狗无违规。居民的渲染没有护甲层：穿在身上的围裙、手套、草帽不显示。
 
@@ -374,20 +374,20 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 | 牧人（1） | 粪槽 | 起粪；剪长好毛的羊（不要剪刀）；栏里成年牲畜不到 8 头时每天喂一对小麦让它们繁殖 | `carpenterWorksTheBenchPatternAndHerderTendsThePen` |
 | 皮匠（1） | 晾架，或鞣池 | 晾架：刮皮、上架、收皮革。鞣池：配水（旁边有水就舀，否则用仓库里盛水的容器）→ 石灰水 3 日 → 清水脱灰 → 树皮鞣液 10 日（或明矾配盐 1 日），不提前起皮 | `tannerDriesHides…` |
 | 织工（2） | 手织机 | 线上机，四线一布；没有线就把亚麻纤维、羊毛按纺锤的规则纺成线 | `weaverSpinsFibre…` |
-| 矿工（2） | 矿旗（新） | 沿旗面朝向掘一条宽 3 高 2、长 16 的平巷，一排一排做：看空气 → 清碎石 → 支护 → 掘进。天然岩石走破岩的累积损伤（和石锤同一入口，碎成碎石堆），矿石直接采；每打掉一格登记顶板巡查和渗水。顶板不稳先在中线从底到顶立坑木，仓库里没有坑木就不在悬顶下干活。碎石旁有独轮车或筐就铲进去，否则自己背回仓库。**含氧低于 17%、瓦斯到爆炸下限、或一氧化碳有征兆，他不进去** | `minerDrivesAHeading…`、`minerWillNotEnterBadAir`、`settlersObeyMineAir…` |
+| 矿工（2） | 矿旗（空手右键换平巷、下山、上山） | 沿旗面朝向掘宽 3 高 2 长 16 的巷道；下山、上山先凿一口 6 格的井、挂梯子，再在井的那一头往前掘。一排一排做：看空气 → 治水 → 清碎石 → 支护 → 破岩。破岩按仓库里有什么定：整面硬石头（硬度 ≥ 4）而火药、引线、黏土、火把、钢钎齐，就打眼放炮（一眼 1～4 份药，够崩开紧挨着的一圈），5 格内有人不点火，点了火躲到 9 格外，等炮烟散、过了哑炮的 30 秒再回去；否则用啃得动的镐；啃不动的，层状岩用木楔加水，硬度 ≥ 6 的用火烧水激；再不行用石锤。一样都没有就停工。工具照常磨损。**含氧低于 17%、瓦斯到爆炸下限、一氧化碳有征兆，他不进去，人在里头就跑出来；煤面露着而没有点着的安全灯，他也不进去；瓦斯显在灯焰上就不放炮**。水上了巷道用空桶提，附近有水泵就等泵抽，多过两格就停工报告；地下水位以下先在巷道口掏一格水仓 | `minerDrivesAHeading…`、`minerWillNotEnterBadAir`、`settlersObeyMineAir…`；真实寻路：`fiveTradesWalk…`（下山）、`minerBlastsGranite…`（放炮） |
 | 选矿工（2） | 分拣台，或溜槽 | 分拣台：手选矿块；3 格内有捣矿机就送去捣（出中碎）并清出料，否则按锤子的规则砸成粗碎；3 格内有水而没有溜槽时再按筛子的规则淘成精矿。溜槽：有水流才干，投碎矿、清横档 | `oreDresserPicksCrushesAndWashesOnTheSluice`、`oreDresserFeedsTheStampMillAndSievesAtWater` |
 | 冶工（2） | 坩埚炉；铅银、钢铁、块炼模块的任何炉子 | 坩埚炉：原有的配料单重放。别的炉子：照"设备通用"的配料单重放（见下），连对着炉子的风箱一起 | `chargeSheetRecordsABatch…`、`smelterRunsACupellationFromADeviceSheetBellowsAndAll` |
-| 石匠（2） | 采石旗（新） | 旗周围 3 格的层状岩：锤敲到楔子吃得住，打一个木楔裂出石坯（和浇水胀楔同一入口，木楔消耗）；石坯修成方石；手里有图纸时把方石砌成料石墙，自下而上，一石一格，只砌在本聚落范围内的空处 | `masonSplitsSquaresAndBuildsTheMarkedWall` |
-| 锻工（4） | 锻炉，3 格内要有砧 | 按订单把熟铁条锻成成品表里的任何一件：生火、码摞、鼓风到焊合温度、焊合、按"还差哪一锤"拔长/镦粗/冲孔/折弯、定形；工件凉了夹回炉里。要锤和钳（从仓库取来留着用，锤照常磨损）。不淬火、不渗碳、不装柄、不把海绵铁打成条 | `smithForgesTheOrderAndIsBurntWithoutAnApron`（两条铁条 → 锄头，做两件） |
+| 石匠（2） | 采石旗 | 旗周围 3 格露着一面的岩石：层状岩石锤敲出裂纹、打木楔、泼水胀开；没有层理的（花岗岩这些）用钢钎打眼、铁楔羽楔劈。石坯用凿子修成方石，软石铜凿就行，硬石要钢凿，凿子磨损。有图纸就砌墙：先用方石砌料石墙，没有方石用砖；墙上的砖有石灰砂浆或水硬砂浆就勾缝成砂浆砌砖（料石没有勾缝的方块，所以是干砌） | `masonSplitsSquaresAndBuildsTheMarkedWall`、`fiveTradesWalk…` |
+| 锻工（4） | 锻炉，3 格内要有砧 | 按订单锻成品表里的任何一件：选料（工具先用钢条、坩埚钢锭、合金钢锭，别的先用熟铁；没有条料就把铁坯锤成条）、生火、码摞、鼓风焊合、按"还差哪一锤"拔长/镦粗/冲孔/折弯、定形。钢打的工具头，4 格内有水、水锅或淬火油罐就淬火（含碳高的走油），再回火到淡黄或棕黄。没有铁活时把刚浇的铜、青铜工具头用石锤冷锻到硬。锤、钳、冲子从仓库取，照常磨损。生铁锻不了，渗碳和装柄不做 | `smithForgesTheOrderAndIsBurntWithoutAnApron`、`fiveTradesWalk…` |
 | 木匠（4） | 木工台 | 台上选的样板就是订单：取齐一件的料做一件，直到料不够 | `carpenterWorksTheBenchPattern…` |
 | 石灰工（4） | 石灰窑窑膛 | 装石灰石（或泥灰岩）、加 4 份燃料、点火；火灭、**窑凉到手拿得了**再出窑 | `limeBurnerChargesFiresAndDrawsTheKiln` |
-| 玻璃匠（4） | 玻璃窑窑膛 | 装 3 份配合料、6 份燃料、点火，守着压风箱；澄清后挑料吹制（器形看订单，没有订单吹瓶子，壁厚总是均匀）；送进 4 格内的退火窑退火后交货 | `glassmakerMeltsBlowsToOrderAndAnneals` |
+| 玻璃匠（4） | 玻璃窑窑膛 | 装 3 份配合料、6 份燃料、点火，守着压风箱；澄清后挑料吹制（器形看订单，没有订单吹瓶子）；送进 4 格内的退火窑退火后交货。手生的会吹坏：第一天三成，一半吹得太厚太薄、一半吹破了把碎玻璃扔回坩埚，干满 20 天不再失手 | `glassmakerMeltsBlowsToOrderAndAnneals`（吹坏没有测试） |
 | 车夫（4）、船工（4） | 路线旗（新） | 把这面旗 2 格内容器里的东西运到路线另一头，那一头在仓库旗范围内就入公共仓库。陆路真的走过去（最长 48 格）；两头都是码头时走水路：等够一趟船的时间，人和货到另一头（最长 256 格）。没连线、立在集市摊位旁的路线旗是去邻近聚落的商路 | `carterHaulsAlongALinkedRoute…`、`boatmanCarriesBetweenTwoDocks`、`neighbourSettlement…` |
 | 化验员（5） | 化验台 | 把仓库里带成分、没化验过的物料一叠叠取来，每叠用一份试剂、标记整叠（此后提示直接显示成分数字），化验单和物料一起交回 | `assayerWritesSlipsForTheStore…` |
-| 司炉（6） | 锅炉 | 水位低于一半就上水（仓库里的水桶，或 4 格内的水），燃料不足添燃料，有水有燃料就点火；**没水不点火，烧着而快干又上不了水就撤火** | `stokerWatersFuelsAndLightsTheBoilerButNeverDry` |
-| 机工（6） | 任何一台机床 | 装这台机床加工得了的毛坯，取下零件；脚踏车床他自己踩；有 `machine/…` 订单时只做订单上的零件 | `machinistLoadsTreadlesAndCollectsOnlyWhatIsOrdered` |
+| 司炉（6） | 锅炉 | 仓库里有水位计、安全阀、压力表就装上；水位低于一半就上水（仓库里的水桶，或 4 格内的水；没有水位计就每次灌到倒不进为止）；硬水投纯碱、钾碱软化；水垢过一成而有稀盐酸就熄火酸洗；燃料不足添燃料。**水快干了又没水、没有安全阀而压力过了额定 1.25 倍、水垢到四成就撤火并告诉主人；安全阀和压力表都没有就不点火** | `stokerWatersFuelsAndLightsTheBoilerButNeverDry`、`fiveTradesWalk…`、`minerBlastsGranite…StokerDrawsTheFireAtLowWater` |
+| 机工（6） | 任何一台机床 | 装这台机床加工得了的毛坯，取下零件；脚踏车床他自己踩；有 `machine/…` 订单时只做订单上的零件。开工前按订单换丝杠（没有订单装最准的一根），仓库里有切得更快的刀具、砂轮就换上 | `machinistLoadsTreadlesAndCollectsOnlyWhatIsOrdered`、`fiveTradesWalk…` |
 | 化工（7） | 化工、合成模块的任何设备，任何容器 | 照在同一种设备上录的配料单重放 | `chargeSheetsRecordAnyDeviceAndTheChemistReplaysThem`（硫磺炉、大木桶） |
-| 电工（8） | 电解槽 | 铝电解槽的碳阳极、铜精炼槽的粗铜阳极少于 15 mol 就换；铝槽进了阳极效应投一份氧化铝；阴极产物到 10 mol 出槽 | `electricianHangsAnodesFeedsAluminaAndTapsThePot` |
+| 电工（8） | 电解槽、直流发电机或电池 | 铝电解槽的碳阳极、铜精炼槽的粗铜阳极少于 15 mol 就换；铝槽进了阳极效应投一份氧化铝；熔盐槽缺料投料；阴极产物到 10 mol 出槽。然后巡线：周围 8 格内烧断的熔断器换熔丝，电堆、丹尼尔电池补锌、添硫酸铜溶液、取下沉的铜，空的铅酸电池灌 30% 硫酸 | `electricianHangsAnodesFeedsAluminaAndTapsThePot`（丹尼尔、铅酸电池没有测试） |
 | 管事 | 仓库旗，人口 ≥ 20 | 见"聚落成长" | `stewardFillsVacancies…` |
 
 **订单**（`work_order`，新物品）：对空右键换产品，交给锻工、玻璃匠、机工。产品 id：`forge/<锻件>`、`glass/<器形>`、`machine/<零件>`。**图纸**（`blueprint`，新物品）：右键两处方块面标出一道直墙的两端（同高、同线、最长 16），潜行对空右键改墙高（1～4），交给石匠。订单、图纸、配料单占居民的同一只手，一次只能拿一样。
@@ -405,7 +405,7 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 | 井下空气 | 含氧低于 12% 窒息（原有）；低于 17% 迟缓；矿工不进坏空气 | `settlersObeyMineAir…`、`minerWillNotEnterBadAir` |
 | 塌方 | 落下的碎石是原版下落方块，照样砸他；矿工先支护再掘进 | `minerDrivesAHeading…`；落石伤害见下一行 |
 | 防护 | 生活模块的同一张表（`ProtectionRules`）：草帽落石减半，厚底靴挡热地面，皮围裙挡火星，皮手套拿 600 K 以下的东西。拿着防护用品右键居民给他穿上，死了掉落 | `settlersObeyMineAir…`、`smithForges…`、`limeBurner…` |
-| 热活的烫伤 | 锤打红铁、从坩埚浇铸，每 4 下溅一次火星：没系围裙烫 1 点、记工伤。石灰窑烫手时不出窑：光手等到 330 K，戴手套 600 K | `smithForges…`、`limeBurner…` |
+| 热活的烫伤 | 锤打红铁、从坩埚浇铸，每 4 下溅一次火星：没系围裙烫 1 点、记工伤。烫手的铁件要用火钳夹，夹一次耗钳子一点耐久；身上带着烫手的铁件而没有钳子，每秒烫 1 点（`HotHands`，手套只管到 600 K）。石灰窑烫手时不出窑：光手等到 330 K，戴手套 600 K | `smithForges…`、`limeBurner…`；光手拿热铁没有测试 |
 | 伤亡 | 工伤停工 2 日；死亡全体 −20 | `sickAndInjured…`、`settlersObeyMineAir…` |
 
 #### 聚落成长（三）
@@ -436,18 +436,19 @@ CivModule.settlersRule() / pollutionRule() / chronicPoisonRule() / torchBurnoutR
 
 #### 没有做的，和做得粗的（gaps-industry docs/034 补过一轮后）
 
-- 职业的逻辑用 `workStep()` 逐步验过；真实寻路有一条测试：采集工自己绕过一道墙拾散石再送回仓库（`SettlerGrowthGameTests.aGathererWalksRoundAWallAndBringsTheStonesHome`），其余职业没有逐个跑。船工现在先寻路走到码头旗再开船。
+- 职业的逻辑用 `workStep()` 逐步验过；真实寻路跑过六个行当：采集工（`SettlerGrowthGameTests.aGathererWalksRoundAWallAndBringsTheStonesHome`），锻工、司炉、机工、矿工、石匠（`SettlerWalkGameTests.fiveTradesWalkToTheirStationsWorkARoundAndBringItHome`：开门、绕墙、爬梯子上台、下竖井），其余职业没有逐个跑。船工现在先寻路走到码头旗再开船。
 - 牧人会挤奶了（栏里有成年奶牛、仓库有空桶，一天一桶牛奶入库）。工棚做了：下雨时露天工位歇工，设备上方有顶照常干（`SettlerEntity.planTask`）。
-- 矿工可以沿一串矿旗接力（巷道尽头 4 格内的下一面旗，可拐弯）；仍只用坑木、不爆破、不排水、不搭梯子。
-- 石匠会砌矩形围圈（图纸标两只斜对的角）；修石仍不要凿子，不用灰浆，取石只认层状岩。
-- 锻工只做熟铁条起头的锻件。玻璃匠不失手。司炉不管水垢和安全阀。机工不换丝杠和刀具。
-- 电工管全部电解槽：铝槽、铜槽换阳极，熔盐槽（钠、镁）缺料投料，所有槽阴极产物满 10 mol 出槽；仍不管发电机。
+- 矿工可以沿一串矿旗接力（巷道尽头 4 格内的下一面旗，可拐弯）；支护只用木支柱；一次只打一个炮眼；不用风钻，不点灯照明，不装水泵（有泵就等它抽）。井固定 6 格深、一格见方，不能用绞车提升。火烧法、提水、上山跑过一遍，没有留测试。
+- 石匠会砌矩形围圈（图纸标两只斜对的角）；墙料只认方石和普通砖。
+- 锻工不渗碳、不装柄；铸铁、铜件的浇铸归冶工。
+- 设备上本来就没有、所以工人也不做的：锅炉没有排污口，安全阀没有可试的手柄（只看装没装）；机床的刀具、丝杠不磨损；发电机没有电刷和油；白炽灯、弧光灯不会坏，没抽气的碳丝灯碎了连灯座一起没了。
+- 司炉夜里和别人一样歇工，不排夜班。
 - 设备通用的配料单只记**对那一个方块**的右键和对着它的风箱；几台设备之间倒料要各录各的。记录在内存里，重启即丢（原有）。
 - 车夫一趟最多背九叠；他不用牛车和驳船。道路缩短一趟时间是通过移动速度修饰实现的。
 - 邻近聚落现在是真实的地方：玩家走到 128 格内时就地生成小村（篝火广场、三间带床的屋、仓库旗 + 装着专长货的箱子、摊位、三个居民实体）；铁路连接做了（从篝火向四个方向扫连续铁轨，运费系数压到 1.05、往返时间减半）。小村只有一种专长货，房子是定式。
 - 集市：居民仍只"买"衣物和陶器；玩家之间的**挂单**做了（拿着货潜行右键摊位挂单，别的玩家潜行空手右键买走；单子和押的货跟聚落一起存盘；自己潜行空手右键先撤回自己最近的一张）。
 - 安全按围合判定：从床位沿地面洪泛，被墙、栅栏、门挡住、走不出聚落半径才算围住（上限 400 格，大院子不罚）；水井不看水质。
-- 不受影响的危害：瓦斯爆炸对玩家的额外伤害（爆炸本身照伤）。工人取出的热工件放在身上不烫他（视为用钳子夹着）。
+- 不受影响的危害：瓦斯爆炸对玩家的额外伤害（爆炸本身照伤）。
 - 行商不卖牲畜。原版物品只给常见的原料写了种子，没有遍历。
 - 原料的种子价值除参考表里的几行外都是同量级的估计。
 - 聚落所在区块没加载时不结算，重新加载后不补算（原有）。

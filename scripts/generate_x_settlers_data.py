@@ -484,9 +484,10 @@ translations.update({
     'tooltip.trtr.gather_flag': ('采集工位：周围 24 格内捡散石、割草、挖黏土，送回仓库', 'Gatherer\'s station: picks stones, grass and clay within 24 blocks for the store'),
     'tooltip.trtr.field_flag': ('农夫工位：旗周围 9×9、与旗同高的一块田', 'Farmer\'s station: a 9 by 9 field level with the flag'),
     'tooltip.trtr.forest_flag': ('樵夫工位：周围 12 格内砍树、补种、劈柴', 'Woodcutter\'s station: fells, replants and splits within 12 blocks'),
-    'tooltip.trtr.mine_flag': ('矿工工位：插在巷道口，沿旗面朝的方向掘 3 宽 2 高 16 格；空气不好他不进去',
-                               'Miner\'s station: set it at the drift mouth; he drives 3 wide, 2 high and 16 long the way it faces, and will not go into bad air'),
-    'tooltip.trtr.quarry_flag': ('石匠工位：周围 3 格内劈层状岩修石，照图纸砌墙', 'Mason\'s station: splits bedded rock within 3 blocks, dresses it, and builds walls from a blueprint'),
+    'tooltip.trtr.mine_flag': ('矿工工位：插在巷道口，沿旗面朝的方向掘 3 宽 2 高 16 格。空手右键换平巷、下山、上山（井深 6 格，要梯子）；空气不好他不进去',
+                               'Miner\'s station: set it at the drift mouth; he drives 3 wide, 2 high and 16 long the way it faces. Empty hand: level, sink or raise (a 6-block shaft; needs ladders). He will not go into bad air'),
+    'tooltip.trtr.quarry_flag': ('石匠工位：周围 3 格内劈石头、修方石，照图纸砌墙；锤、楔、凿子从仓库拿',
+                                 'Mason\'s station: splits rock within 3 blocks, dresses it, and builds walls from a blueprint; hammer, wedges and chisels come from the store'),
     'tooltip.trtr.route_flag': ('拿着它右键已插好的一面路线旗记下那头，再插到别处连成路线；陆路至多 48 格，水路 256 格',
                                 'Use it on a placed route flag to remember that end, then plant it elsewhere; 48 blocks by land, 256 by water'),
     'tooltip.trtr.mooring_post': ('放在水边 2 格内算码头：路线旗走水路，行商的运费更低；也能拴船', 'Within two blocks of water it is a dock: route flags go by water and traders charge less freight. Boats can be made fast to it'),
@@ -502,6 +503,28 @@ translations.update({
     'tooltip.trtr.gravel_road': ('居民走在上面快 30%，从聚落篝火往一个正方向铺到边，行商的运费就降', 'Settlers walk 30% faster on it; laid straight from the settlement campfire to the edge, it cuts the traders\' freight'),
     'tooltip.trtr.stone_slab_road': ('居民走在上面快一半，从聚落篝火往一个正方向铺到边，行商的运费就降', 'Settlers walk half as fast again on it; laid straight from the settlement campfire to the edge, it cuts the traders\' freight'),
     'tooltip.trtr.coin_mold': ('文明 4 级起，对着开盖、金属已熔的坩埚炉顶面右键，一次浇 10 枚：铜、银、金都行', 'From level 4, use on the open top of a crucible furnace with molten copper: ten coins a pour'),
+})
+# Why a craftsman has stopped, told to the owner once (settler.Profession.report); %s is the settler's name.
+translations.update({
+    'message.trtr.mine_flag.level': ('平巷：从旗前一直往前掘', 'Level: drive straight ahead from the flag'),
+    'message.trtr.mine_flag.sink': ('下山：先往下凿 6 格竖井，再往前掘', 'Sink: a shaft 6 blocks down, then ahead'),
+    'message.trtr.mine_flag.raise': ('上山：先往上凿 6 格天井，再往前掘', 'Raise: a shaft 6 blocks up, then ahead'),
+    'message.trtr.settler_cannot_reach': ('%s 走不到 %s, %s, %s，看看路是不是堵了', '%s cannot get to %s, %s, %s: is the way blocked?'),
+    'message.trtr.miner_flooded': ('%s 停工：巷道淹了，要水泵，或者在仓库放空桶', '%s has stopped: the drift is flooded. Set up a pump, or put empty buckets in the store'),
+    'message.trtr.miner_no_lamp': ('%s 停工：这里有煤，要安全灯和油脂才敢下去', '%s has stopped: there is coal here, and he wants a safety lamp and oil or tallow'),
+    'message.trtr.miner_no_timber': ('%s 停工：顶板不稳，仓库里没有木支柱', '%s has stopped: the roof is unsafe and there are no props in the store'),
+    'message.trtr.miner_no_ladder': ('%s 停工：凿井要梯子', '%s has stopped: the shaft needs ladders'),
+    'message.trtr.miner_no_tools': ('%s 停工：仓库里没有啃得动这岩石的镐，也没有石锤', '%s has stopped: no pick in the store will cut this rock, and there is no stone hammer'),
+    'message.trtr.mason_no_chisel': ('%s 停工：没有修得动这石坯的凿子', '%s has no chisel that will cut this stone blank'),
+    'message.trtr.mason_no_water': ('%s 停工：木楔要泼水才胀，仓库里放一桶水', '%s needs water to swell the wedge: put a bucket of it in the store'),
+    'message.trtr.mason_no_tools': ('%s 停工：取石要石锤和木楔', '%s has stopped: quarrying needs a stone hammer and wooden wedges'),
+    'message.trtr.smith_no_tools': ('%s 停工：打铁要锤子，冲孔还要冲子', '%s has stopped: forging needs a hammer, and a punch for holes'),
+    'message.trtr.smith_no_tongs': ('%s 停工：没有火钳，拿不了红热的铁', '%s has stopped: no tongs to hold hot iron with'),
+    'message.trtr.stoker_no_water': ('%s 撤了火：锅炉快干了，又没有水可添', '%s has drawn the fire: the boiler is nearly dry and there is no water to feed it'),
+    'message.trtr.stoker_pressure': ('%s 撤了火：没有安全阀，压力太高', '%s has drawn the fire: no safety valve, and the pressure is too high'),
+    'message.trtr.stoker_no_valve': ('%s 不点火：锅炉没有安全阀，也没有压力表', '%s will not light it: the boiler has neither a safety valve nor a pressure gauge'),
+    'message.trtr.stoker_scale': ('%s 撤了火：水垢太厚，要稀盐酸来洗', '%s has drawn the fire: the scale is too thick and needs dilute hydrochloric acid'),
+    'message.trtr.electrician_no_fuse': ('%s：熔断器烧断了，仓库里没有熔丝', '%s: a fuse has blown and there is no fuse link in the store'),
 })
 lang(translations)
 

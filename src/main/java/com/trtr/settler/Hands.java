@@ -31,6 +31,11 @@ public final class Hands {
     private static final GameProfile PROFILE = new GameProfile(UUID.fromString("5e771e12-7a1d-4c0f-9d3b-0a5e771e1200"),
             "[trtr-settler]");
 
+    /** 这个玩家是不是工人借来的手。 */
+    public static boolean isBorrowed(net.minecraft.world.entity.player.Player player) {
+        return PROFILE.getId().equals(player.getUUID());
+    }
+
     /** 站在工人位置上的假玩家，背包是空的。 */
     public static FakePlayer of(SettlerEntity worker, ServerLevel level) {
         FakePlayer player = FakePlayerFactory.get(level, PROFILE);

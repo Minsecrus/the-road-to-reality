@@ -59,7 +59,9 @@ public final class SettlerModule {
     public static final DeferredBlock<FlagBlock> FOREST_FLAG = flag("forest_flag");
     public static final DeferredBlock<FlagBlock> HEAP_FLAG = flag("heap_flag");
     /** 矿旗：插在工作面前，矿工沿旗面朝的方向掘进。 */
-    public static final DeferredBlock<FlagBlock> MINE_FLAG = flag("mine_flag");
+    public static final DeferredBlock<MineFlagBlock> MINE_FLAG = TRTRBlocks.BLOCKS.register("mine_flag",
+            () -> new MineFlagBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(0.5F).sound(SoundType.WOOD)
+                    .noOcclusion().noCollission().pushReaction(PushReaction.DESTROY)));
     /** 采石旗：石匠在旗周围劈层状岩、修石，并照图纸砌墙。 */
     public static final DeferredBlock<FlagBlock> QUARRY_FLAG = flag("quarry_flag");
     /** 路线旗：两面连成一条路线，车夫（旁边有系船柱则是船工）从一头运到另一头。 */

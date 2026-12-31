@@ -72,6 +72,11 @@ public abstract class Profession {
     @Nullable
     public abstract Task plan(SettlerEntity worker, ServerLevel level, BlockPos station);
 
+    /** 没事可做时隔多久（刻）再看一眼。守着火、踩着踏板的行当要看得勤。 */
+    public int pause() {
+        return 100;
+    }
+
     /** 工人离开这个工位时清理（默认不用）。 */
     public void release(SettlerEntity worker) {}
 
@@ -93,5 +98,59 @@ public abstract class Profession {
         if (settlement == null || count <= 0 || Store.count(level, settlement, filter) == 0) return null;
         BlockPos flag = Store.nearestFlag(settlement, worker.blockPosition());
         return flag == null ? null : new Task(flag, 20, () -> worker.fetch(level, settlement, filter, count));
+    }
+
+    /** 一趟要带齐的一样东西：身上凑到 count 件为止。 */
+    protected record Need(Predicate<ItemStack> what, int count) {
+        boolean met(SettlerEntity worker) {
+            return worker.carried(what) >= count;
+        }
+    }
+
+    /** 身上加仓库里凑不凑得齐。 */
+    protected static boolean available(SettlerEntity worker, ServerLevel level, Need... needs) {
+        Settlement settlement = worker.settlement();
+        for (Need need : needs) {
+            int left = need.count() - worker.carried(need.what());
+            if (left > 0 && (settlement == null || Store.count(level, settlement, need.what()) < left)) return false;
+        }
+        return true;
+    }
+
+    /** 去仓库一趟：先交掉不属于 keep 的，再把 needs 里还差的带齐。已经齐了返回 null。 */
+    @Nullable
+    protected static Task equip(SettlerEntity worker, ServerLevel level, Predicate<ItemStack> keep, Need... needs) {
+        Settlement settlement = worker.settlement();
+        boolean met = true;
+        for (Need need : needs) met &= need.met(worker);
+        BlockPos flag = met || settlement == null ? null : Store.nearestFlag(settlement, worker.blockPosition());
+        if (flag == null) return null;
+        return new Task(flag, 20, () -> {
+            worker.deposit(level, settlement, keep);
+            for (Need need : needs) {
+                if (!need.met(worker)) worker.fetch(level, settlement, need.what(), need.count() - worker.carried(need.what()));
+            }
+        });
+    }
+
+    // ---- 告诉主人为什么停了工
+
+    private static final String TOLD = "told";
+
+    /** 停工的原因（译文键，参数是他的名字）：同一个原因只说一次，直到 {@link #settled}。 */
+    protected static void report(SettlerEntity worker, ServerLevel level, String key) {
+        if (key.equals(worker.jobData().getString(TOLD))) return;
+        worker.jobData().putString(TOLD, key);
+        Settlement settlement = worker.settlement();
+        if (settlement != null) Settlements.notify(level, settlement, Component.translatable(key, worker.getName()));
+    }
+
+    /** 上次报过的停工原因；没有返回空串。 */
+    public static String reported(SettlerEntity worker) {
+        return worker.jobData().getString(TOLD);
+    }
+
+    protected static void settled(SettlerEntity worker) {
+        worker.jobData().remove(TOLD);
     }
 }

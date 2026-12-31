@@ -80,6 +80,7 @@ public final class Mastery {
         if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel level)) return;
         BlockState state = event.getState();
         UUID player = event.getPlayer().getUUID();
+        if (Hands.isBorrowed(event.getPlayer())) return; // a settler's own digging teaches nobody
         if (state.is(SettlerModule.GATHERABLE) || state.is(SettlerModule.FIBRE_PLANTS)) {
             grant(level, player, Professions.GATHERER.id());
         } else if (state.getBlock() instanceof CropBlock crop && crop.isMaxAge(state)) {

@@ -331,7 +331,9 @@ public final class Workpieces {
      * 重新烧到奥氏体化温度则淬火作废；过烧则钢报废、熟铁烧损 5%。返回留在炉里的物品。
      */
     public static ItemStack heatStep(ItemStack piece, double fireK, long gameTime) {
-        double temperature = ForgeHeat.inFire(temperature(piece, gameTime), fireK);
+        // The clock on the piece cools it in the open; during the second it has just spent in the fire it does not cool.
+        // (Counting both, a piece in a 1550 K fire stalled near 1090 K and never reached a welding heat.)
+        double temperature = ForgeHeat.inFire(temperature(piece, gameTime - ForgeHeat.STEP_TICKS), fireK);
         setTemperature(piece, temperature, gameTime);
         if (temperature >= ForgeHeat.ANNEAL_K) {
             setWorkHardening(piece, 0);
