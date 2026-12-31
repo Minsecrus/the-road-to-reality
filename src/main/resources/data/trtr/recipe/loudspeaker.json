@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    "THT",
+    " P "
+  ],
+  "key": {
+    "T": {
+      "item": "trtr:tinplate"
+    },
+    "H": {
+      "item": "trtr:headphones"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:loudspeaker",
+    "count": 1
+  }
+}

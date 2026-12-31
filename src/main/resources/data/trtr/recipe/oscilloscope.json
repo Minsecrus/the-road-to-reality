@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "WLW",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "G": {
+      "item": "trtr:glass_flask"
+    },
+    "W": {
+      "item": "trtr:magnet_wire"
+    },
+    "L": {
+      "item": "trtr:incandescent_lamp"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:oscilloscope",
+    "count": 1
+  }
+}

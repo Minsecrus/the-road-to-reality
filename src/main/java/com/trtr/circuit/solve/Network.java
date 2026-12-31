@@ -206,7 +206,11 @@ public final class Network {
         return relays.get(relay).pulled;
     }
 
-    void setPulled(int relay, boolean pulled) {
+    public int relays() {
+        return relays.size();
+    }
+
+    public void setPulled(int relay, boolean pulled) {
         Relay it = relays.get(relay);
         it.pulled = pulled;
         setResistance(it.make, pulled ? CLOSED : OPEN);

@@ -230,6 +230,9 @@
     "trtr:cableway_tower",
     "trtr:ashlar",
     "trtr:stone_slab_road",
-    "trtr:well"
+    "trtr:well",
+    "trtr:radio_transmitter",
+    "trtr:control_cabinet",
+    "trtr:oscilloscope"
   ]
 }

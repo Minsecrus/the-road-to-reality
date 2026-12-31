@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/electrician_bench"
+    },
+    "facing=east": {
+      "model": "trtr:block/electrician_bench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/electrician_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/electrician_bench",
+      "y": 270
+    }
+  }
+}

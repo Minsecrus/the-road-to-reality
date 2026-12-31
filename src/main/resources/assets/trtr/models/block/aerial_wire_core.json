@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/circuit/aerial_wire",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [7, 7, 7], "to": [9, 9, 9], "faces": {"north": {"texture": "#trim", "uv": [8, 12, 10, 14]}, "south": {"texture": "#trim", "uv": [8, 12, 10, 14]}, "east": {"texture": "#trim", "uv": [8, 12, 10, 14]}, "west": {"texture": "#trim", "uv": [8, 12, 10, 14]}, "up": {"texture": "#trim", "uv": [8, 12, 10, 14]}, "down": {"texture": "#trim", "uv": [8, 12, 10, 14]}}}
+  ]
+}

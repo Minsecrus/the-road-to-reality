@@ -21,10 +21,17 @@ public final class Receiver {
     private final int output;
     private final Solver.Growth howl;
     private final double audio;
+    /** 输出件是金属屑检波器：它认高频电压的高低，不用先检波。大于零时是它的电阻，Ω。 */
+    private final double coherer;
     private DoubleUnaryOperator sensitivity;
 
-    /** net 上天线、听筒、电源都已接好。audio 是输出件跟得上的角频率。 */
     public Receiver(Network net, Aerial aerial, Aerial.Port port, int output, double audio) {
+        this(net, aerial, port, output, audio, 0);
+    }
+
+    /** net 上天线、听筒、电源都已接好。audio 是输出件跟得上的角频率。 */
+    public Receiver(Network net, Aerial aerial, Aerial.Port port, int output, double audio, double coherer) {
+        this.coherer = coherer;
         this.solver = new Solver(net);
         this.aerial = aerial;
         this.port = port;
@@ -53,18 +60,28 @@ public final class Receiver {
         solver.network().setSignal(port.source(), emf);
     }
 
-    /** 一个频率上弱信号的灵敏度，A/V²。 */
+    private double volts(double hertz) {
+        return coherer * solver.coilAmplitude(solver.respond(2 * Math.PI * hertz), output);
+    }
+
+    /** 一个频率上弱信号的灵敏度，A/V²；金属屑检波器是电压放大倍数的平方。 */
     public double sensitivity(double hertz) {
         if (!works()) return 0;
+        if (coherer > 0) {
+            tune(hertz, 1);
+            double gain = volts(hertz);
+            return gain * gain;
+        }
         if (sensitivity == null) sensitivity = solver.sensitivity(audio, output);
         tune(hertz, FAINT);
         return sensitivity.applyAsDouble(2 * Math.PI * hertz) / (FAINT * FAINT);
     }
 
-    /** 来波在天线里感应出 emf 伏（峰值）时，听筒里跟着起伏的电流，A。 */
+    /** 来波在天线里感应出 emf 伏（峰值）时，听筒里跟着起伏的电流，A；金属屑检波器两端是多少伏。 */
     public double current(double hertz, double emf) {
         if (!works() || howl != null || emf <= 0) return 0;
         tune(hertz, emf);
+        if (coherer > 0) return volts(hertz);
         return solver.detected(2 * Math.PI * hertz, audio, output);
     }
 

@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "III",
+    "CBC"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "C": {
+      "item": "trtr:porcelain_insulator"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    }
+  },
+  "result": {
+    "id": "trtr:chassis_circuit_board",
+    "count": 1
+  }
+}

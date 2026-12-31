@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BCB",
+    "WIW",
+    "PPP"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "C": {
+      "item": "trtr:porcelain_insulator"
+    },
+    "W": {
+      "item": "trtr:magnet_wire"
+    },
+    "I": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:spark_transmitter",
+    "count": 1
+  }
+}

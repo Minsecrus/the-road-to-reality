@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SWB",
+    "PPP",
+    "P P"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:solder"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:electrician_bench",
+    "count": 1
+  }
+}

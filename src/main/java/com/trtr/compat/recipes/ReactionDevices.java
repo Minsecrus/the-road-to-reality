@@ -62,7 +62,8 @@ final class ReactionDevices {
         at("compat.trtr.site.waste_heap", "sulfide_waste_weathering");
         at("compat.trtr.site.vessel", "caustic_carbonation", "nitric_absorption", "ammonium_nitrate_formation", "bayer_precipitation", "cryolite_synthesis",
                 "gold_in_aqua_regia", "platinum_in_aqua_regia", "chloroplatinate_precipitation", "cupric_chloride_from_oxide",
-                "barium_carbonate_metathesis", "barium_peroxide_acid", "silver_in_nitric");
+                "barium_carbonate_metathesis", "barium_peroxide_acid", "silver_in_nitric",
+                "copper_etching", "rust_in_hydrochloric", "etchant_revived", "etchant_stripped");
     }
 
     private static void at(String place, String... reactions) {

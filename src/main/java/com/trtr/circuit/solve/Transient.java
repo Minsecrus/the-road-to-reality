@@ -66,6 +66,10 @@ public final class Transient {
         return x[net.currentOf(coil)];
     }
 
+    public double sourceCurrent(int source) {
+        return net.sourceCurrent(x, source);
+    }
+
     /** 各电容上的电压、各线圈里的电流：存起来，下次从这里接着算。 */
     public double[] memory() {
         double[] memory = new double[charge.length + coilVolts.length];

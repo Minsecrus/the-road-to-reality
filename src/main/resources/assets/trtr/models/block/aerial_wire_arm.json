@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/circuit/aerial_wire",
+    "aerial_wire": "trtr:block/circuit/aerial_wire"
+  },
+  "elements": [
+    {"from": [7.6, 7.6, 0], "to": [8.4, 8.4, 7], "faces": {"north": {"texture": "#aerial_wire", "cullface": "north"}, "east": {"texture": "#aerial_wire"}, "west": {"texture": "#aerial_wire"}, "up": {"texture": "#aerial_wire"}, "down": {"texture": "#aerial_wire"}}}
+  ]
+}
