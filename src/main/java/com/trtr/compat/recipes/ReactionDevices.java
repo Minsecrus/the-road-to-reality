@@ -68,7 +68,8 @@ final class ReactionDevices {
         at("compat.trtr.site.waste_heap", "sulfide_waste_weathering");
         at("compat.trtr.site.vessel", "caustic_carbonation", "nitric_absorption", "ammonium_nitrate_formation", "bayer_precipitation", "cryolite_synthesis",
                 "gold_in_aqua_regia", "platinum_in_aqua_regia", "chloroplatinate_precipitation", "cupric_chloride_from_oxide",
-                "barium_carbonate_metathesis", "barium_peroxide_acid", "silver_in_nitric", "tungstate_liquor", "calcium_tungstate_precipitation");
+                "barium_carbonate_metathesis", "barium_peroxide_acid", "silver_in_nitric", "tungstate_liquor", "calcium_tungstate_precipitation",
+                "copper_etching", "rust_in_hydrochloric", "etchant_revived", "etchant_stripped");
         at("compat.trtr.site.vessel", "germanium_chlorination", "germanium_hydrolysis", "indium_leaching", "gallium_leaching", "zinc_oxide_chlorination",
                 "indium_cementation", "gallium_cementation", "boric_acid_formation", "trichlorosilane_hydrolysis", "tetrachloride_hydrolysis");
         at("block.trtr.multiple_hearth_roaster", "germanium_roasting", "indium_roasting", "gallium_roasting");

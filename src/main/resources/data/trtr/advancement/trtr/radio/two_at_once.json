@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/radio/first_words",
+  "display": {
+    "icon": {
+      "id": "trtr:loudspeaker"
+    },
+    "title": {
+      "translate": "advancement.trtr.radio.two_at_once"
+    },
+    "description": {
+      "translate": "advancement.trtr.radio.two_at_once.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "radio/two_at_once"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

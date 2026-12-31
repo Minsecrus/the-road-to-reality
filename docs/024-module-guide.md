@@ -121,6 +121,7 @@ public final class BronzeModule {
 | X 射线的剂量 | `vacuum.XRays.registerBeamListener`；登记以后默认的烫伤就不再结算 |
 | 按成分取料、只用掉一份的合成 | 原料 `trtr:holds`（物质、mol、占比），配方类型 `trtr:portioned`（剩的退回来） |
 | 有寿命的灯 | 方块实体实现 `electric.LampBlock.Worn`，烧断后电工会换 |
+| 新的电路元件 | 物品带 `circuit.Part` 组件，电工台、机器、图纸都认；屏极散热按 `Parts.ratedWatts` |
 | 读完数据包后再增删禁用配方 | `DisabledRecipes.registerAdjuster` |
 | 锅炉能烧的新气体（油田气、烯烃、油雾） | `IronworksFuels.registerGasFuel(物质, J/mol)`：碳硫按化学式变 CO₂、SO₂ |
 | 给传动件注润滑油（损耗减半一段时间） | `MechanicalBlockEntity.oil(到哪一刻)` / `oiled()`（石油模块的油壶在用） |

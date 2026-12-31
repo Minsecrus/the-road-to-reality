@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ITI",
+    "WRW",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "T": {
+      "item": "trtr:cathode_ray_tube"
+    },
+    "W": {
+      "item": "trtr:magnet_wire"
+    },
+    "R": {
+      "item": "trtr:rectifier_valve"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:oscilloscope",
+    "count": 1
+  }
+}

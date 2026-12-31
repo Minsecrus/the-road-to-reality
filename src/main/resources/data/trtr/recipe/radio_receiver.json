@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "PBP",
+    "PPP"
+  ],
+  "key": {
+    "C": {
+      "item": "trtr:porcelain_insulator"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:radio_receiver",
+    "count": 1
+  }
+}
