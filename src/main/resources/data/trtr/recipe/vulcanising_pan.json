@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "P": {
+      "item": "trtr:iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:vulcanising_pan",
+    "count": 1
+  }
+}

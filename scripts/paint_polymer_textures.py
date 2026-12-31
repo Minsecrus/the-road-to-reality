@@ -1,0 +1,368 @@
+#!/usr/bin/env python3
+"""Paint the textures of the rubber and plastics module (docs/046).
+
+Run:  python scripts/paint_polymer_textures.py        (before paint_looks_textures.py)
+Writes 16x16 RGBA PNGs under src/main/resources/assets/trtr/textures/ and a preview sheet at
+scripts/_texture_inspect/atlas_polymer.png. Same input, same output.
+"""
+from __future__ import annotations
+
+from random import Random
+
+from PIL import Image
+
+from paint_gaps_early_textures import draw
+from paint_life_textures import ramp
+from paint_m2_textures import atlas, paint
+from paint_textures import BLOCK, ITEM, PREVIEW, save
+from paint_upgrade_world_textures import pipe_sheet
+
+# Smoked sheet amber a-d, raw latex white w-u, black rubber K k g, red R S, PE ivory e f h,
+# PVC bone v V, PTFE white P p, steel i j, cloth L M N, leaf greens G H I, brass B C.
+KIT = dict(a=(205, 158, 92), b=(172, 124, 62), c=(132, 90, 44), d=(92, 60, 30),
+           w=(246, 243, 232), v=(226, 221, 204), u=(196, 190, 172),
+           K=(28, 28, 32), k=(52, 52, 58), g=(78, 78, 86),
+           R=(206, 76, 54), S=(150, 46, 38),
+           e=(238, 240, 232), f=(214, 218, 208), h=(184, 188, 178),
+           V=(206, 200, 178), P=(250, 251, 252), p=(222, 226, 230),
+           i=(176, 184, 198), j=(112, 120, 136),
+           L=(206, 198, 176), M=(170, 160, 136), N=(128, 118, 96),
+           G=(96, 158, 70), H=(64, 118, 48), I=(40, 82, 34),
+           B=(238, 204, 112), C=(180, 140, 62), Y=(244, 216, 90), O=(120, 86, 48), Q=(84, 58, 34), q=(216, 136, 88))
+RUBBER = ramp((205, 158, 92), (172, 124, 62), (132, 90, 44), (92, 60, 30), (56, 36, 20), **KIT)
+DARK = ramp((78, 78, 86), (52, 52, 58), (38, 38, 44), (28, 28, 32), (16, 16, 20), **KIT)
+PALE = ramp((238, 240, 232), (214, 218, 208), (184, 188, 178), (150, 154, 146), (112, 116, 110), **KIT)
+
+
+def seeds() -> Image.Image:
+    """A pinch of thin dandelion achenes, each with its little pappus."""
+    return draw(PALE, '', '....w..O...w', '...OwO.w.OwO', '....O..O..O', '.O..............', '..O..w.O.w', '.w.O.O.wO.O',
+                '..O.w.O..w', '....O....O', '..O....O....w', '.OwO..OwO..OwO', '..O....O....O')
+
+
+def rubber_root() -> Image.Image:
+    """A forked tan root, milky beads where it is snapped."""
+    return draw(RUBBER, '', '......GH', '.....GHI', '......QI', '.....OQ', '.....OQQ', '....OQQQb', '....OQQw', '...OQQQ',
+                '...OQw.Q', '..OQQ..QQ', '..OQ...OQ', '.OQw....Qw', '.OQ.....Q', '.Ow')
+
+
+def crushed_root() -> Image.Image:
+    """The same root through the rolls: shredded fibre, wet with latex."""
+    return draw(RUBBER, '', '..QOQ.wQO.QQ', '.OQwQOQQOQQw', '..QQOQwQQOQ', '.wOQQQOQQQQO', '..QOwQQOQwQ', '.OQQQQwQQOQQ',
+                '..wQOQQQQQw', '.QQOQwOQOQQ', '..OQQQQwQQO')
+
+
+def coagulum() -> Image.Image:
+    """A curdled lump of raw rubber, pale and knobbly."""
+    return draw(RUBBER, '', '.....aab', '...aawaabb', '..awaaabbab', '..aabawabbab', '.aabbaabbabb', '.abwabbaabbc',
+                '.aabbabbwbbc', '.abbbaabbbcc', '..bbwbbabcc', '...bbbbccc', '.....bcc')
+
+
+def rubber_sheet_item() -> Image.Image:
+    """A ribbed crepe sheet, folded over once."""
+    return draw(RUBBER, '', '..aaaaaaaaab', '.awawawawaab', '.aabababbbbc', '.abbbbbbbbbc', '..bbbbbbbbc', '.babababbbc',
+                '.bwbwbwbwbbc', '.bbbbbbbbbbc', '.bcbcbcbccc', '..cccccccc')
+
+
+def cured(tone) -> Image.Image:
+    """A clean-cut block of cured rubber."""
+    key = tone
+    return draw(key, '', '...11111112', '..1111111223', '.11111111233', '.12222222233', '.12222222234', '.12222222234',
+                '.12222222334', '.22333333344', '.23333333444', '..344444444')
+
+
+def ebonite() -> Image.Image:
+    """A hard black slab, one corner polished to a shine."""
+    return draw(DARK, '', '...11111112', '..11w111.223', '.11111111233', '.12222222233', '.12222222234', '.122i2222234',
+                '.12222222334', '.22333333344', '.23333333444', '..344444444')
+
+
+def carbon_black() -> Image.Image:
+    """A soft heap of soot, blacker than charcoal."""
+    return draw(DARK, '', '', '', '......34', '....33343', '...3334433', '..334443343', '.33444344433', '.34444444443',
+                '344444444444', '444444444444')
+
+
+def rubberised_fabric() -> Image.Image:
+    """Cloth with its rubbered face turned back at one corner."""
+    return draw(RUBBER, '', '.LMLMLMLMLM', '.MLMLMLMLML', '.LMLMLMLMLM', '.MLMLbbbbbb', '.LMLMbaabbc', '.MLMLbabbbc',
+                '.LMLMbbbbbc', '.MLMLbbbbcc', '.LMLMbccccc', '.MLMLM')
+
+
+def hose() -> Image.Image:
+    """A coiled black hose with brass unions."""
+    return draw(DARK, '', '...2222223', '..2333333323', '.23.......23', '.23........23', '.B3........2B', '.C2........3C',
+                '.23........23', '..23......23', '...23333332', '....222222')
+
+
+def gasket() -> Image.Image:
+    """A flat ring with four bolt holes."""
+    return draw(DARK, '', '....22222', '..222333222', '..23..w..32', '.23.......32', '.2w..222..w2', '.23..2.3..32',
+                '.23..233..32', '.2w...3...w2', '..23.....32', '..223...322', '....22333')
+
+
+def belt() -> Image.Image:
+    """An endless band folded flat, canvas plies showing at the cut edge."""
+    return draw(DARK, '', '..2222222223', '.23333333332', '.2LMLMLMLML3', '.23333333323', '.32.......23', '.23.......32',
+                '.2333333333', '.3LMLMLMLM2', '.2333333332', '..322222223')
+
+
+def solid_tyre() -> Image.Image:
+    """A thick black band on a red steel rim."""
+    return draw(DARK, '.....22222', '...222333222', '..2333333333', '..33RRRRRR33', '.23RRSSSSR32', '.23RS...SR32', '.23RS...SR32',
+                '.23RS...SR32', '.23RSSSSSR32', '..33RRRRR33', '..2333333332', '...22233322')
+
+
+def green_tyre() -> Image.Image:
+    """A pale uncured carcass, the plies showing."""
+    return draw(RUBBER, '.....aaaaa', '...aaabbbaa', '..abbLbbLbba', '..bL.....Lba', '.abL......Lb', '.ab........b', '.ab........b',
+                '.ab........b', '.abL......Lb', '..bL.....Lbb', '..abbLbbLbb', '...aabbbaa')
+
+
+def pneumatic_tyre() -> Image.Image:
+    """A black cord tyre, diagonal tread across the crown."""
+    return draw(DARK, '.....22222', '...222k2k22', '..2k2222k222', '..222....2k2', '.2k2......22', '.222......k2', '.2k2......22',
+                '.22........2', '.2k2......k2', '..22.....222', '..2k2222k22', '...222k222')
+
+
+def gloves() -> Image.Image:
+    """A pair of long amber gauntlets."""
+    return draw(RUBBER, '', '..ab....ab', '..aab..baa', '..aab..baa', '..abb..bba', '..abb..bba', '.aabb..bbaa',
+                '.babab.babab', '.babab.babab', '.aabbb.bbbaa', '..abb...bba', '...bb...bb')
+
+
+def boots() -> Image.Image:
+    """Two black wellingtons."""
+    return draw(DARK, '', '..22...22', '..k2...k2', '..22...22', '..k2...k2', '..22...22', '..22...22', '..222..222',
+                '..2222.2222', '..2232.2232', '..3333.3333')
+
+
+def apron() -> Image.Image:
+    """A rubbered cloth apron on its neck loop."""
+    return draw(DARK, '', '.....333', '....3...3', '....22222', '....2k2k2', '..2222222222', '.2a22222222a', '.2.22k2k22.2',
+                '...2222222', '...22k2k22', '...2222222', '...2222222', '....22222')
+
+
+def resin(key, letter) -> Image.Image:
+    """A heap of pale polymer powder."""
+    return draw(key, '', '', '', '......' + letter * 2, '....' + letter * 5, '...' + letter * 8, '..' + letter * 10,
+                '.' + letter * 12, '.' + letter * 12, letter * 14, letter * 14)
+
+
+def buna() -> Image.Image:
+    """A dark synthetic slab, duller than ebonite."""
+    return draw(DARK, '', '...gggggggk', '..ggggggggkk', '.gggggggggkk', '.gkkkkkkkkkk', '.gkkkkkkkkk2', '.gkkkkkkkkk2',
+                '.gkkkkkkkk22', '.kk222222222', '..2222222222')
+
+
+def film() -> Image.Image:
+    """A rolled length of clear film, light catching the roll."""
+    return draw(PALE, '', '..111112', '..1w11122', '..1111222', '..1w11222', '..111222233333', '..1112222.2222',
+                '..1w1122', '..1111222', '..111222', '..11222', '...122')
+
+
+def coil_former() -> Image.Image:
+    """A ribbed bobbin standing on end."""
+    return draw(PALE, '', '...v1111v', '...1vvvv1', '....1111', '....1vv1', '....1111', '....1vv1', '....1111',
+                '....1vv1', '....1111', '...1vvvv1', '...v1111v')
+
+
+def ptfe_sheet() -> Image.Image:
+    """A dead-white sintered slab."""
+    return draw(PALE, '', '...PPPPPPPp', '..PPPPPPPppp', '.PPPPPPPpppp', '.PppppppppppP', '.Pppppppppppp', '.Pppppppppppp',
+                '.ppppppppppp2', '.pp222222222', '..2222222222')
+
+
+def cable_item() -> Image.Image:
+    """A coil of black cable, copper showing at the cut ends."""
+    return draw(DARK, '', '...222222', '..22333322', '.223....322', '.23......23', '.23......23', '.23......23',
+                '.223....322', '..22333322', '...22222q2', '.........q')
+
+
+# ---------------------------------------------------------------- blocks
+
+def plastic(tones, seed: str, streaks: int = 5) -> Image.Image:
+    """A blow-moulded surface: one tone, faint vertical streaks."""
+    light, base, dark = tones
+    rng = Random(seed)
+    img = Image.new('RGBA', (16, 16), (*base, 255))
+    for tone, count in ((light, streaks), (dark, streaks + 1)):
+        for _ in range(count):
+            x, y, h = rng.randrange(16), rng.randrange(16), rng.randrange(3, 8)
+            for i in range(h):
+                img.putpixel((x, (y + i) % 16), (*tone, 255))
+    return img
+
+
+PAIL_TONES = ((132, 176, 206), (104, 150, 184), (82, 124, 158))
+PE_TONES = ((240, 242, 234), (222, 226, 216), (198, 202, 192))
+
+
+def pail_top() -> Image.Image:
+    img = plastic(PAIL_TONES, 'pail top')
+    for x in range(16):
+        for y in range(16):
+            if 3 <= x <= 12 and 3 <= y <= 12:
+                img.putpixel((x, y), (46, 60, 72, 255))
+    return img
+
+
+def tank_top(rim) -> Image.Image:
+    img = plastic(rim, 'tank top')
+    for x in range(5, 11):
+        for y in range(5, 11):
+            img.putpixel((x, y), (40, 44, 50, 255))
+    return img
+
+
+def steel_side() -> Image.Image:
+    """The lined tank's shell: riveted grey plate with a white band naming the lining."""
+    rng = Random('ptfe shell')
+    img = Image.new('RGBA', (16, 16), (150, 158, 170, 255))
+    for y in range(16):
+        for x in range(16):
+            if rng.random() < 0.1:
+                img.putpixel((x, y), (128, 136, 150, 255))
+    for x in range(16):
+        img.putpixel((x, 4), (112, 120, 134, 255))
+        img.putpixel((x, 11), (112, 120, 134, 255))
+        if x % 4 == 1:
+            img.putpixel((x, 3), (90, 96, 108, 255))
+            img.putpixel((x, 12), (90, 96, 108, 255))
+        img.putpixel((x, 7), (244, 246, 248, 255))
+        img.putpixel((x, 8), (244, 246, 248, 255))
+    return img
+
+
+def film_block() -> Image.Image:
+    """Translucent sheeting: mostly thin alpha, brighter creases."""
+    rng = Random('film sheet')
+    img = Image.new('RGBA', (16, 16), (236, 240, 236, 88))
+    for _ in range(7):
+        x, y, h = rng.randrange(16), rng.randrange(16), rng.randrange(4, 10)
+        for i in range(h):
+            img.putpixel((x, (y + i) % 16), (250, 252, 250, 150))
+    for _ in range(4):
+        x, y = rng.randrange(16), rng.randrange(16)
+        img.putpixel((x, y), (210, 216, 212, 60))
+    return img
+
+
+def cable_block() -> Image.Image:
+    """The sheath: near-black with a dull sheen line."""
+    rng = Random('cable')
+    img = Image.new('RGBA', (16, 16), (34, 33, 38, 255))
+    for y in range(16):
+        for x in range(16):
+            if rng.random() < 0.12:
+                img.putpixel((x, y), (44, 44, 50, 255))
+    for x in range(16):
+        img.putpixel((x, 5), (58, 58, 66, 255))
+    return img
+
+
+def tapped_log(ready: bool) -> Image.Image:
+    """Jungle bark with a herring-bone cut and the cup under it; full of white latex when ready."""
+    bark = ramp((110, 84, 50), (92, 68, 40), (74, 54, 32), (58, 42, 26), (40, 28, 18), **KIT)
+    rng = Random('jungle bark')
+    img = Image.new('RGBA', (16, 16), (92, 68, 40, 255))
+    for y in range(16):
+        for x in range(16):
+            r = rng.random()
+            if r < 0.18:
+                img.putpixel((x, y), (74, 54, 32, 255))
+            elif r < 0.26:
+                img.putpixel((x, y), (110, 84, 50, 255))
+    # the cuts: pale sapwood chevrons bleeding latex
+    for i in range(6):
+        for dx in (0, 1):
+            img.putpixel((2 + i + dx, 3 + i), (196, 176, 136, 255))
+            img.putpixel((13 - i - dx, 3 + i), (196, 176, 136, 255))
+        img.putpixel((2 + i, 4 + i), (246, 243, 232, 255))
+        img.putpixel((13 - i, 4 + i), (246, 243, 232, 255))
+    # the spout and cup
+    img.putpixel((8, 9), (246, 243, 232, 255))
+    img.putpixel((7, 9), (246, 243, 232, 255))
+    for x in range(5, 11):
+        for y in range(11, 15):
+            img.putpixel((x, y), (120, 76, 40, 255))
+    for x in range(6, 10):
+        for y in range(12, 14):
+            img.putpixel((x, y), (246, 243, 232, 255) if ready else (60, 38, 22, 255))
+    return img
+
+
+def crop_stage(stage: int) -> Image.Image:
+    """The rubber dandelion: a rosette, then buds, then yellow bloom, then the pale seed head over a fat root."""
+    rows = [
+        ('', '', '', '', '', '', '', '', '', '', '', '', '..G..G', '...GG.G', '..G.GG', '...GG'),
+        ('', '', '', '', '', '', '', '', '..H...G', '...G.G', '...GG.H', '..G.GG', '..H.GG.G', '...GGG', '..GGGG', '...GG'),
+        ('', '', '', '..Y..', '..YY....Y', '...Y...YY', '..GG...Y', '...G..G', '...GG.G', '..G.GGH', '...GGG.G',
+         '..H.GG', '..GGGG', '...GG', '...GG'),
+        ('', '..ww....w', '.wwww..ww', '..ww...www', '...G...ww', '..GG..G', '...G..G', '...GGGG', '..G.GG',
+         '...GGG', '..GGGGG', '...GG', '...ww', '..wOw', '...O'),
+    ][stage]
+    return draw(ramp((96, 158, 70), (64, 118, 48), (40, 82, 34), (28, 60, 26), (18, 40, 18), **KIT), *rows)
+
+
+PVC_PAL = {'a': (236, 232, 214, 255), 'b': (222, 217, 196, 255), 'c': (206, 200, 178, 255), 'd': (182, 175, 152, 255),
+           'e': (150, 143, 122, 255), 'w': (246, 243, 230, 255), 's': (164, 158, 138, 255),
+           'K': (14, 14, 16, 255), 'k': (30, 30, 34, 255)}
+
+
+def pvc_pipe_sheet() -> Image.Image:
+    return pipe_sheet(PVC_PAL, 'bwabcd', 'wabbbcdd' 'abbcccde', 'pvc_pipe', {'b': 'a', 'c': 's'},
+                      ('wabbbbbc', 'abbwabcd', 'bbabbbcd', 'bwbbsbcd', 'bbbbbcdd', 'bsbbbccd', 'bccccdde', 'cddddeee'),
+                      ('wabbbbbc', 'abddddcd', 'bdKKKKbd', 'bdKKKeac', 'bdKKeeac', 'bdKeeeac', 'bcaaaabd', 'cddccdde'))
+
+
+def items() -> dict[str, Image.Image]:
+    return {'kok_saghyz_seeds': seeds(), 'rubber_root': rubber_root(), 'crushed_rubber_root': crushed_root(),
+            'rubber_coagulum': coagulum(), 'rubber_sheet': rubber_sheet_item(), 'vulcanised_rubber': cured(DARK),
+            'reinforced_rubber': pneumatic_tread_block(), 'ebonite': ebonite(), 'carbon_black': carbon_black(),
+            'rubberised_fabric': rubberised_fabric(), 'rubber_hose': hose(), 'gasket': gasket(), 'rubber_belt': belt(),
+            'solid_tyre': solid_tyre(), 'green_tyre': green_tyre(), 'pneumatic_tyre': pneumatic_tyre(),
+            'rubber_gloves': gloves(), 'rubber_boots': boots(), 'rubber_apron': apron(),
+            'polyethylene': resin(PALE, 'e'), 'pvc_resin': resin(PALE, 'V'), 'ptfe_resin': resin(PALE, 'P'),
+            'buna_rubber': buna(), 'film': film(), 'coil_former': coil_former(), 'ptfe_sheet': ptfe_sheet(),
+            'insulated_cable': cable_item()}
+
+
+def pneumatic_tread_block() -> Image.Image:
+    """Tread stock: a black block flecked with grey where the filler shows."""
+    img = cured(DARK)
+    rng = Random('tread stock')
+    for _ in range(10):
+        x, y = rng.randrange(2, 12), rng.randrange(2, 11)
+        if img.getpixel((x, y))[3] > 0:
+            img.putpixel((x, y), (70, 70, 78, 255))
+    return img
+
+
+def blocks() -> dict[str, Image.Image]:
+    out = {'tapped_jungle_log': tapped_log(False), 'tapped_jungle_log_ready': tapped_log(True),
+           'film_sheet': film_block(), 'insulated_cable': cable_block(), 'pvc_pipe': pvc_pipe_sheet(),
+           'plastic_pail_side': plastic(PAIL_TONES, 'pail side'), 'plastic_pail_inner': plastic(
+               ((104, 150, 184), (82, 124, 158), (64, 100, 130)), 'pail inner'), 'plastic_pail_top': pail_top(),
+           'plastic_tank_side': plastic(PE_TONES, 'tank side'), 'plastic_tank_top': tank_top(PE_TONES),
+           'plastic_tank_inner': plastic(((222, 226, 216), (198, 202, 192), (170, 174, 166)), 'tank inner'),
+           'ptfe_lined_tank_side': steel_side(), 'ptfe_lined_tank_top': tank_top(((226, 230, 236), (204, 210, 218), (180, 186, 196))),
+           'ptfe_lined_tank_inner': plastic(((250, 251, 252), (236, 238, 242), (218, 222, 228)), 'ptfe inner')}
+    for stage in range(4):
+        out[f'kok_saghyz_stage{stage}'] = crop_stage(stage)
+    return out
+
+
+def main() -> None:
+    painted_items, painted_blocks = items(), blocks()
+    for table, folder in ((painted_items, ITEM), (painted_blocks, BLOCK)):
+        for name, img in table.items():
+            if img.size != (16, 16) or img.mode != 'RGBA':
+                raise ValueError(f'{name}: not a 16x16 RGBA texture')
+            save(img, folder / f'{name}.png')
+    save(atlas(list(painted_items.items()) + list(painted_blocks.items()), scale=12), PREVIEW / 'atlas_polymer.png')
+    print(f'{len(painted_items) + len(painted_blocks)} polymer textures painted')
+
+
+if __name__ == '__main__':
+    main()

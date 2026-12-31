@@ -1,0 +1,27 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/fire/cast_iron",
+    "cast_iron": "trtr:block/fire/cast_iron",
+    "soot_brick": "trtr:block/fire/soot_brick",
+    "wrought_iron": "trtr:block/fire/wrought_iron",
+    "embers": "trtr:block/fire/embers"
+  },
+  "elements": [
+    {"from": [0, 8, 2.5], "to": [16, 10, 13.5], "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "east": {"texture": "#cast_iron", "cullface": "east"}, "west": {"texture": "#cast_iron", "cullface": "west"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#soot_brick"}}},
+    {"from": [0, 10, 7], "to": [16, 11.4, 9], "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "east": {"texture": "#cast_iron", "cullface": "east"}, "west": {"texture": "#cast_iron", "cullface": "west"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron"}}},
+    {"from": [1, 0, 3.5], "to": [3, 8, 5.5], "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "east": {"texture": "#cast_iron"}, "west": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron", "cullface": "down"}}},
+    {"from": [1, 0, 10.5], "to": [3, 8, 12.5], "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "east": {"texture": "#cast_iron"}, "west": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron", "cullface": "down"}}},
+    {"from": [13, 0, 3.5], "to": [15, 8, 5.5], "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "east": {"texture": "#cast_iron"}, "west": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron", "cullface": "down"}}},
+    {"from": [13, 0, 10.5], "to": [15, 8, 12.5], "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "east": {"texture": "#cast_iron"}, "west": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron", "cullface": "down"}}},
+    {"from": [0, 3.544, 6.9], "to": [16, 4.456, 9.1], "faces": {"north": {"texture": "#wrought_iron"}, "south": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron", "cullface": "east"}, "west": {"texture": "#wrought_iron", "cullface": "west"}}},
+    {"from": [0.02, 2.9, 7.544], "to": [15.98, 5.1, 8.456], "faces": {"east": {"texture": "#wrought_iron"}, "west": {"texture": "#wrought_iron"}, "up": {"texture": "#wrought_iron"}, "down": {"texture": "#wrought_iron"}}},
+    {"from": [0.04, 3.544, 6.9], "to": [15.96, 4.456, 9.1], "rotation": {"origin": [8, 4, 8], "axis": "x", "angle": 45}, "faces": {"north": {"texture": "#wrought_iron"}, "south": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron"}, "west": {"texture": "#wrought_iron"}}},
+    {"from": [0.06, 2.9, 7.544], "to": [15.94, 5.1, 8.456], "rotation": {"origin": [8, 4, 8], "axis": "x", "angle": 45}, "faces": {"east": {"texture": "#wrought_iron"}, "west": {"texture": "#wrought_iron"}, "up": {"texture": "#wrought_iron"}, "down": {"texture": "#wrought_iron"}}},
+    {"from": [2.1, 4.8, 7.6], "to": [2.9, 6.8, 8.4], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#embers"}, "south": {"texture": "#embers"}, "east": {"texture": "#embers"}, "west": {"texture": "#embers"}, "up": {"texture": "#embers"}, "down": {"texture": "#embers"}}},
+    {"from": [5.1, 4.8, 7.6], "to": [5.9, 6.8, 8.4], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#embers"}, "south": {"texture": "#embers"}, "east": {"texture": "#embers"}, "west": {"texture": "#embers"}, "up": {"texture": "#embers"}, "down": {"texture": "#embers"}}},
+    {"from": [8.1, 4.8, 7.6], "to": [8.9, 6.8, 8.4], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#embers"}, "south": {"texture": "#embers"}, "east": {"texture": "#embers"}, "west": {"texture": "#embers"}, "up": {"texture": "#embers"}, "down": {"texture": "#embers"}}},
+    {"from": [11.1, 4.8, 7.6], "to": [11.9, 6.8, 8.4], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#embers"}, "south": {"texture": "#embers"}, "east": {"texture": "#embers"}, "west": {"texture": "#embers"}, "up": {"texture": "#embers"}, "down": {"texture": "#embers"}}},
+    {"from": [14.1, 4.8, 7.6], "to": [14.9, 6.8, 8.4], "shade": false, "neoforge_data": {"block_light": 15, "sky_light": 15, "ambient_occlusion": false}, "faces": {"north": {"texture": "#embers"}, "south": {"texture": "#embers"}, "east": {"texture": "#embers"}, "west": {"texture": "#embers"}, "up": {"texture": "#embers"}, "down": {"texture": "#embers"}}}
+  ]
+}

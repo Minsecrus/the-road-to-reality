@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/soot_channel"
+    },
+    "facing=east": {
+      "model": "trtr:block/soot_channel",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/soot_channel",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/soot_channel",
+      "y": 270
+    }
+  }
+}

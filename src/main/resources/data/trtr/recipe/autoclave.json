@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "IGI",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_block"
+    },
+    "P": {
+      "item": "trtr:iron_pipe"
+    },
+    "G": {
+      "item": "trtr:gas_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:autoclave",
+    "count": 1
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P P",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:polyethylene"
+    }
+  },
+  "result": {
+    "id": "trtr:plastic_pail",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:rubberised_fabric"
+    },
+    {
+      "item": "trtr:rubberised_fabric"
+    }
+  ],
+  "result": {
+    "id": "trtr:rubber_apron",
+    "count": 1
+  }
+}

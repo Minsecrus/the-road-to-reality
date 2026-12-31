@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RRI",
+    "RRI",
+    "GII"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:mill_roll"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "G": {
+      "item": "trtr:gearbox"
+    }
+  },
+  "result": {
+    "id": "trtr:calender",
+    "count": 1
+  }
+}

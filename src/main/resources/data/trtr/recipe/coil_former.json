@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:ebonite"
+    }
+  ],
+  "result": {
+    "id": "trtr:coil_former",
+    "count": 2
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/oil/cracked",
+  "display": {
+    "icon": {
+      "id": "trtr:polyethylene"
+    },
+    "title": {
+      "translate": "advancement.trtr.oil.polythene"
+    },
+    "description": {
+      "translate": "advancement.trtr.oil.polythene.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "oil/polythene"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

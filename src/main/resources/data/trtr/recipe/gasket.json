@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:vulcanised_rubber"
+    }
+  ],
+  "result": {
+    "id": "trtr:gasket",
+    "count": 4
+  }
+}

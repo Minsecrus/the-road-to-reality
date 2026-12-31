@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:iron_tank"
+    },
+    {
+      "item": "trtr:ptfe_sheet"
+    },
+    {
+      "item": "trtr:ptfe_sheet"
+    }
+  ],
+  "result": {
+    "id": "trtr:ptfe_lined_tank",
+    "count": 1
+  }
+}

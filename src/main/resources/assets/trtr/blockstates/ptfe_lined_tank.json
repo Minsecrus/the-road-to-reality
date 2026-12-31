@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/ptfe_lined_tank"
+      }
+    },
+    {
+      "when": {
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/ptfe_lined_tank_liquid_2"
+      }
+    }
+  ]
+}

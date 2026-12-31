@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/fire/cast_iron",
+    "cast_iron": "trtr:block/fire/cast_iron",
+    "wrought_iron": "trtr:block/fire/wrought_iron",
+    "boiler_plate": "trtr:block/fire/boiler_plate",
+    "soot_brick": "trtr:block/fire/soot_brick",
+    "mech_iron_round": "trtr:block/mech_iron_round"
+  },
+  "elements": [
+    {"from": [1, 0, 3], "to": [5, 9, 13], "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "east": {"texture": "#cast_iron"}, "west": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron", "cullface": "down"}}},
+    {"from": [6.592, 1.6, 2], "to": [9.408, 8.4, 14], "faces": {"south": {"texture": "#wrought_iron"}, "up": {"texture": "#boiler_plate"}, "down": {"texture": "#boiler_plate"}}},
+    {"from": [4.6, 3.592, 2.02], "to": [11.4, 6.408, 13.98], "faces": {"south": {"texture": "#wrought_iron"}, "east": {"texture": "#boiler_plate"}, "west": {"texture": "#boiler_plate"}}},
+    {"from": [6.592, 1.6, 2.04], "to": [9.408, 8.4, 13.96], "rotation": {"origin": [8, 5, 8], "axis": "z", "angle": 45}, "faces": {"south": {"texture": "#wrought_iron"}, "up": {"texture": "#boiler_plate"}, "down": {"texture": "#boiler_plate"}}},
+    {"from": [4.6, 3.592, 2.06], "to": [11.4, 6.408, 13.94], "rotation": {"origin": [8, 5, 8], "axis": "z", "angle": 45}, "faces": {"south": {"texture": "#wrought_iron"}, "east": {"texture": "#boiler_plate"}, "west": {"texture": "#boiler_plate"}}},
+    {"from": [6.509, 1.4, 3.5], "to": [9.491, 8.6, 4.4], "faces": {"north": {"texture": "#wrought_iron"}, "south": {"texture": "#wrought_iron"}, "up": {"texture": "#wrought_iron"}, "down": {"texture": "#wrought_iron"}}},
+    {"from": [4.4, 3.509, 3.52], "to": [11.6, 6.491, 4.38], "faces": {"north": {"texture": "#wrought_iron"}, "south": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron"}, "west": {"texture": "#wrought_iron"}}},
+    {"from": [6.509, 1.4, 3.54], "to": [9.491, 8.6, 4.36], "rotation": {"origin": [8, 5, 3.95], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#wrought_iron"}, "south": {"texture": "#wrought_iron"}, "up": {"texture": "#wrought_iron"}, "down": {"texture": "#wrought_iron"}}},
+    {"from": [4.4, 3.509, 3.56], "to": [11.6, 6.491, 4.34], "rotation": {"origin": [8, 5, 3.95], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#wrought_iron"}, "south": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron"}, "west": {"texture": "#wrought_iron"}}},
+    {"from": [6.509, 1.4, 8], "to": [9.491, 8.6, 8.9], "faces": {"north": {"texture": "#wrought_iron"}, "south": {"texture": "#wrought_iron"}, "up": {"texture": "#wrought_iron"}, "down": {"texture": "#wrought_iron"}}},
+    {"from": [4.4, 3.509, 8.02], "to": [11.6, 6.491, 8.88], "faces": {"north": {"texture": "#wrought_iron"}, "south": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron"}, "west": {"texture": "#wrought_iron"}}},
+    {"from": [6.509, 1.4, 8.04], "to": [9.491, 8.6, 8.86], "rotation": {"origin": [8, 5, 8.45], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#wrought_iron"}, "south": {"texture": "#wrought_iron"}, "up": {"texture": "#wrought_iron"}, "down": {"texture": "#wrought_iron"}}},
+    {"from": [4.4, 3.509, 8.06], "to": [11.6, 6.491, 8.84], "rotation": {"origin": [8, 5, 8.45], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#wrought_iron"}, "south": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron"}, "west": {"texture": "#wrought_iron"}}},
+    {"from": [7.337, 3.4, 0], "to": [8.663, 6.6, 2], "faces": {"north": {"texture": "#cast_iron", "cullface": "north"}, "south": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron"}}},
+    {"from": [6.4, 4.337, 0.02], "to": [9.6, 5.663, 1.98], "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "east": {"texture": "#cast_iron"}, "west": {"texture": "#cast_iron"}}},
+    {"from": [7.337, 3.4, 0.04], "to": [8.663, 6.6, 1.96], "rotation": {"origin": [8, 5, 1], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron"}}},
+    {"from": [6.4, 4.337, 0.06], "to": [9.6, 5.663, 1.94], "rotation": {"origin": [8, 5, 1], "axis": "z", "angle": 45}, "faces": {"north": {"texture": "#cast_iron"}, "south": {"texture": "#cast_iron"}, "east": {"texture": "#cast_iron"}, "west": {"texture": "#cast_iron"}}},
+    {"from": [6, 9, 7], "to": [10, 14, 11], "faces": {"north": {"texture": "#wrought_iron"}, "south": {"texture": "#wrought_iron"}, "east": {"texture": "#wrought_iron"}, "west": {"texture": "#wrought_iron"}, "up": {"texture": "#soot_brick"}, "down": {"texture": "#wrought_iron"}}},
+    {"from": [0, 2.503, 6.8], "to": [1, 3.497, 9.2], "faces": {"north": {"texture": "#mech_iron_round"}, "south": {"texture": "#mech_iron_round"}, "east": {"texture": "#mech_iron_round"}, "west": {"texture": "#mech_iron_round", "cullface": "west"}}},
+    {"from": [0.02, 1.8, 7.503], "to": [0.98, 4.2, 8.497], "faces": {"east": {"texture": "#mech_iron_round"}, "west": {"texture": "#mech_iron_round"}, "up": {"texture": "#mech_iron_round"}, "down": {"texture": "#mech_iron_round"}}},
+    {"from": [0.04, 2.503, 6.8], "to": [0.96, 3.497, 9.2], "rotation": {"origin": [0.5, 3, 8], "axis": "x", "angle": 45}, "faces": {"north": {"texture": "#mech_iron_round"}, "south": {"texture": "#mech_iron_round"}, "east": {"texture": "#mech_iron_round"}, "west": {"texture": "#mech_iron_round"}}},
+    {"from": [0.06, 1.8, 7.503], "to": [0.94, 4.2, 8.497], "rotation": {"origin": [0.5, 3, 8], "axis": "x", "angle": 45}, "faces": {"east": {"texture": "#mech_iron_round"}, "west": {"texture": "#mech_iron_round"}, "up": {"texture": "#mech_iron_round"}, "down": {"texture": "#mech_iron_round"}}}
+  ]
+}

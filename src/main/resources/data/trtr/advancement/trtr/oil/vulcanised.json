@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/oil/sweet_oil",
+  "display": {
+    "icon": {
+      "id": "trtr:vulcanised_rubber"
+    },
+    "title": {
+      "translate": "advancement.trtr.oil.vulcanised"
+    },
+    "description": {
+      "translate": "advancement.trtr.oil.vulcanised.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "oil/vulcanised"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:vulcanised_rubber"
+    },
+    {
+      "item": "trtr:cloth"
+    }
+  ],
+  "result": {
+    "id": "trtr:rubber_gloves",
+    "count": 1
+  }
+}

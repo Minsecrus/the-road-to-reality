@@ -6,6 +6,7 @@
       "required": false
     },
     "trtr:slate",
-    "trtr:bakelite"
+    "trtr:bakelite",
+    "trtr:ptfe_sheet"
   ]
 }

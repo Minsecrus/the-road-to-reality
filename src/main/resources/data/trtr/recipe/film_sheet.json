@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "FF",
+    "FF"
+  ],
+  "key": {
+    "F": {
+      "item": "trtr:film"
+    }
+  },
+  "result": {
+    "id": "trtr:film_sheet",
+    "count": 4
+  }
+}

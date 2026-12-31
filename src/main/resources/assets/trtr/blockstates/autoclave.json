@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/autoclave"
+    },
+    "facing=east": {
+      "model": "trtr:block/autoclave",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/autoclave",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/autoclave",
+      "y": 270
+    }
+  }
+}
