@@ -60,6 +60,44 @@ public final class PolymerSubstances {
     public static final Substance ACETYLENE =
             TRTRSubstances.defineIfAbsent("acetylene", "C2H2", 192, 189, 0xf0f0f0, 0.0011);
 
+    // —— 尼龙 66（卡罗瑟斯 1935；杜邦最初的苯酚路线）。
+    /** 环己醇：苯酚加氢而来。熔 298 K 沸 434 K，密度 0.962（CRC）。 */
+    public static final Substance CYCLOHEXANOL = Oils.register(
+            TRTRSubstances.defineIfAbsent("cyclohexanol", "C6H12O", 298, 434, 0xf0eee0, 0.962));
+    /** 己二酸：环己醇被硝酸氧化而来。熔 425 K 沸 610 K（分解），密度 1.36（CRC）。难溶，凉了析出。 */
+    public static final Substance ADIPIC_ACID =
+            TRTRSubstances.defineIfAbsent("adipic_acid", "C6H10O4", 425, 610, 0xf6f4ec, 1.36);
+    /** 己二胺：熔 315 K 沸 478 K（CRC），密度 0.85。蒸气是苛性的碱雾（见 GasRules）。 */
+    public static final Substance HEXAMETHYLENEDIAMINE =
+            TRTRSubstances.defineIfAbsent("hexamethylenediamine", "C6H16N2", 315, 478, 0xf0f2e8, 0.85);
+    /** 尼龙 66 链节（一个酰胺重复单元，226.3 g/mol）：真熔——537 K（手册 528～542），正是能熔纺的本钱；密度 1.14。 */
+    public static final Substance NYLON66 =
+            TRTRSubstances.defineIfAbsent("nylon66", "C12H22N2O2", 537, NA, 0xf2f0e6, 1.14);
+    /** 一氧化二氮（笑气）：硝酸氧化的副产——己二酸厂至今是它最大的工业来源。熔 182 K 沸 185 K（CRC）。 */
+    public static final Substance NITROUS_OXIDE =
+            TRTRSubstances.defineIfAbsent("nitrous_oxide", "N2O", 182, 185, 0xe6ecf2, NA);
+
+    // —— 芳纶（1965）。模组不记异构体：二甲苯、苯二胺、对苯二甲酸各按一种记，取对位的物性。
+    /** 二甲苯：焦炉煤气的轻油里和甲苯作伴（轻油的百分之几）。熔 286 K 沸 411 K，密度 0.861，LHV 4.333 MJ/mol（CRC/NIST，对二甲苯）。 */
+    public static final Substance XYLENE = Oils.register(
+            TRTRSubstances.defineIfAbsent("xylene", "C8H10", 286, 411, 0xf0ecd2, 0.861), 4.333e6);
+    /** 对苯二甲酸：不熔，约 700 K 升华（手册），按熔点记；密度 1.52。几乎不溶于水，凉了析出。 */
+    public static final Substance TEREPHTHALIC_ACID =
+            TRTRSubstances.defineIfAbsent("terephthalic_acid", "C8H6O4", 700, NA, 0xf8f6f2, 1.52);
+    /** 对苯二甲酰氯：熔 357 K 沸 532 K（CRC），密度 1.37。见水就水解，所以缩聚的缸要冷。 */
+    public static final Substance TEREPHTHALOYL_CHLORIDE =
+            TRTRSubstances.defineIfAbsent("terephthaloyl_chloride", "C8H4Cl2O2", 357, 532, 0xf2eedd, 1.37);
+    /** 二硝基苯：热混酸再硝化一步而来。熔 363 K 沸 576 K（间位，CRC），密度 1.58。 */
+    public static final Substance DINITROBENZENE =
+            TRTRSubstances.defineIfAbsent("dinitrobenzene", "C6H4N2O4", 363, 576, 0xe8d898, 1.58);
+    /** 苯二胺：熔 413 K 沸 540 K（对位，CRC），密度 1.14。难溶的白晶，见空气慢慢发褐。 */
+    public static final Substance PHENYLENEDIAMINE =
+            TRTRSubstances.defineIfAbsent("phenylenediamine", "C6H8N2", 413, 540, 0xe8e0d0, 1.14);
+    /** PPTA 链节（聚对苯二甲酰对苯二胺，238.2 g/mol）：不熔，约 800 K 才分解，按熔点记；密度 1.44。
+     * 不熔正是它要从浓硫酸里湿纺的原因。 */
+    public static final Substance PPTA =
+            TRTRSubstances.defineIfAbsent("ppta", "C14H10N2O2", 800, NA, 0xf4ecd8, 1.44);
+
     // —— 催化剂。氯化汞（升汞）：熔 549 K 沸 577 K，密度 5.43（CRC）；电石法氯乙烯的触媒。
     public static final Substance MERCURIC_CHLORIDE =
             TRTRSubstances.defineIfAbsent("mercuric_chloride", "HgCl2", 549, 577, 0xe8e8ee, 5.43);

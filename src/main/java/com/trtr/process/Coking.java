@@ -4,6 +4,7 @@ import com.trtr.chem.Heat;
 import com.trtr.chem.IronworksChemistry;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.OrganicSubstances;
+import com.trtr.chem.PolymerSubstances;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.process.geo.GeoMaterials;
 
@@ -95,7 +96,9 @@ public final class Coking {
                 .plus(TRTRSubstances.CARBON_MONOXIDE, GAS_MOL_PER_COAL * 0.1)
                 .plus(IronworksChemistry.NITROGEN, GAS_MOL_PER_COAL * 0.1)
                 .plus(OrganicSubstances.BENZENE, 0.08)
-                .plus(OrganicSubstances.TOLUENE, 0.02);
+                .plus(OrganicSubstances.TOLUENE, 0.02)
+                // 轻油的第三个成员（粗苯手册：二甲苯占轻油百分之几）；芳纶一章（docs/046）从这里起步
+                .plus(PolymerSubstances.XYLENE, 0.005);
     }
 
     /** 每块煤 {@value #TAR_MB_PER_COAL} mB 焦油的组成（docs/038 表）：质量分数按高温焦油的手册值取整——
