@@ -63,8 +63,19 @@ public final class Desk {
         orders.add(copy);
     }
 
-    void cancel(int index) {
-        if (index >= 0 && index < orders.size()) orders.remove(index);
+    /**
+     * 撤掉单子上的一本，说的是哪一本书，不是单子上的第几行。同一张讲台前站着两个玩家时，
+     * 一个人撤过一本以后另一个人屏幕上的行号就错位了（界面每两秒才来问一次），按行撤会撤掉另一本。
+     * 同样的一本订了两回，撤哪一回都一样。
+     */
+    void cancel(ResourceLocation enchantment, int level) {
+        for (int i = 0; i < orders.size(); i++) {
+            Copy copy = orders.get(i);
+            if (copy.enchantment().equals(enchantment) && copy.level() == level) {
+                orders.remove(i);
+                return;
+            }
+        }
     }
 
     /** 正在抄的；没有是 null。 */

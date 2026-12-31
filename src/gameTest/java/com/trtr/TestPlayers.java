@@ -19,8 +19,13 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
  */
 public final class TestPlayers {
     public static ServerPlayer mock(GameTestHelper helper) {
+        return mock(helper, "test-mock-player");
+    }
+
+    /** 名字不同的一个：一个世界里要放两个玩家时，报错的话里才分得清谁是谁。 */
+    public static ServerPlayer mock(GameTestHelper helper, String name) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(
-                new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
+                new GameProfile(UUID.randomUUID(), name), false);
         ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
                 cookie.gameProfile(), cookie.clientInformation()) {
             @Override

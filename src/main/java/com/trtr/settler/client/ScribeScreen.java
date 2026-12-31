@@ -170,7 +170,8 @@ public final class ScribeScreen extends Screen {
                 y += 15;
             }
             int number = index;
-            Button button = Button.builder(label, pressed -> ask(Request.Act.CANCEL, contents.orders().get(number).enchantment(), number))
+            Button button = Button.builder(label, pressed -> ask(Request.Act.CANCEL,
+                            contents.orders().get(number).enchantment(), contents.orders().get(number).level()))
                     .bounds(x, y, size, 14).tooltip(Tooltip.create(Component.translatable("screen.trtr.scribe.cancel"))).build();
             addRenderableWidget(button);
             x += size + 2;

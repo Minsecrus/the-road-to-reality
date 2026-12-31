@@ -97,7 +97,7 @@ public final class ScribeDesk {
         }
     }
 
-    /** 客户端 → 服务端：看一眼、订一本、撤掉第 number 本。 */
+    /** 客户端 → 服务端：看一眼、订一本、撤一本。订和撤的 number 都是第几级，说的是哪一本书，不是单子上的第几行。 */
     public record Request(BlockPos desk, Act act, ResourceLocation enchantment, int number) implements CustomPacketPayload {
         public enum Act { LOOK, ORDER, CANCEL }
 
@@ -136,13 +136,16 @@ public final class ScribeDesk {
         if (settlement == null) return;
         switch (request.act()) {
             case ORDER -> order(player.serverLevel(), settlement, request.desk(), request.enchantment(), request.number());
-            case CANCEL -> {
-                settlement.openDesk(request.desk()).cancel(request.number());
-                settlement.setDirty();
-            }
+            case CANCEL -> cancel(settlement, request.desk(), request.enchantment(), request.number());
             case LOOK -> { }
         }
         PacketDistributor.sendToPlayer(player, contents(player.serverLevel(), settlement, request.desk(), false));
+    }
+
+    /** 撤一本：客户端说的是哪一本书（{@link Desk#cancel}），不是单子上的第几行。 */
+    public static void cancel(Settlement settlement, BlockPos station, ResourceLocation enchantment, int level) {
+        settlement.openDesk(station).cancel(enchantment, level);
+        settlement.setDirty();
     }
 
     /** 订一本。写不出、单子满了返回 false。 */
