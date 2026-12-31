@@ -115,6 +115,14 @@ final class ShowcaseChecks {
                 + " " + level.getBlockState(o.offset(0, 1, 3)));
         check(lines, level, Hall.IRONWORKS, "automation", o -> "kiln lamp lit="
                 + level.getBlockState(o.offset(3, 0, 1)).getValue(BlockStateProperties.LIT));
+        check(lines, level, Hall.GRID, "two_lines", o -> "front line " + line(level, o.offset(20, 4, 1)) + "; back line " + line(level, o.offset(20, 4, 5)));
+        check(lines, level, Hall.GRID, "substation", o -> "high-voltage line " + line(level, o.offset(9, 4, 4)) + "; works " + line(level, o.offset(19, 0, 4))
+                + ", power factor " + number(((com.trtr.electric.ConductorBlockEntity) level.getBlockEntity(o.offset(19, 0, 4))).lastResult().powerFactor())
+                + "; cells " + line(level, o.offset(27, 1, 2)) + "; copper on a cathode "
+                + number(((com.trtr.electric.CellBlockEntity) level.getBlockEntity(o.offset(32, 1, 1))).deposit().totalMoles()) + " mol; planks "
+                + (level.getBlockEntity(o.offset(23, 0, 7)) instanceof Container planks ? count(planks) : 0));
+        check(lines, level, Hall.GRID, "in_step", o -> "lamps at " + value(level.getBlockState(o.offset(8, 0, 2)), "level") + ", left " + line(level, o.offset(3, 0, 3))
+                + ", right " + line(level, o.offset(12, 0, 3)));
         check(lines, level, Hall.SETTLER, "settlement", o -> {
             StringBuilder heading = new StringBuilder();
             for (int z = 18; z <= 23; z++) {
@@ -131,6 +139,13 @@ final class ShowcaseChecks {
             return "miner's heading:" + heading + "; chests: " + tools;
         });
         return lines;
+    }
+
+    private static String line(ServerLevel level, BlockPos pos) {
+        var wire = (com.trtr.electric.ConductorBlockEntity) level.getBlockEntity(pos);
+        var grid = wire.lastResult();
+        return number(grid.supply().volts()) + " V " + number(grid.supply().hertz()) + " Hz " + number(wire.amperes()) + " A, delivers "
+                + Math.round(grid.delivered()) + " W, loses " + Math.round(grid.lineLoss()) + " W";
     }
 
     private static String water(ServerLevel level, BlockPos pos) {

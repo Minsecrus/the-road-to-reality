@@ -1993,7 +1993,30 @@
     "trtr:mercury_cell[facing=east]"
   ],
   "trtr:mercury_rectifier": [
-    "trtr:mercury_rectifier[facing=north]"
+    "trtr:mercury_rectifier[facing=north,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=north,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=north,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=north,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=north,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=north,fill=2,running=false]",
+    "trtr:mercury_rectifier[facing=south,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=south,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=south,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=south,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=south,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=south,fill=2,running=false]",
+    "trtr:mercury_rectifier[facing=west,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=west,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=west,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=west,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=west,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=west,fill=2,running=false]",
+    "trtr:mercury_rectifier[facing=east,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=east,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=east,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=east,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=east,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=east,fill=2,running=false]"
   ],
   "trtr:mercury_vacuum_pump": [
     "trtr:mercury_vacuum_pump[facing=north,running=true]",
@@ -3098,7 +3121,18 @@
     "trtr:timber_set[axis=z,propped=false,tarred=true]"
   ],
   "trtr:transformer_coil": [
-    "trtr:transformer_coil[facing=north]"
+    "trtr:transformer_coil[facing=north,fill=0]",
+    "trtr:transformer_coil[facing=north,fill=1]",
+    "trtr:transformer_coil[facing=north,fill=2]",
+    "trtr:transformer_coil[facing=south,fill=0]",
+    "trtr:transformer_coil[facing=south,fill=1]",
+    "trtr:transformer_coil[facing=south,fill=2]",
+    "trtr:transformer_coil[facing=west,fill=0]",
+    "trtr:transformer_coil[facing=west,fill=1]",
+    "trtr:transformer_coil[facing=west,fill=2]",
+    "trtr:transformer_coil[facing=east,fill=0]",
+    "trtr:transformer_coil[facing=east,fill=1]",
+    "trtr:transformer_coil[facing=east,fill=2]"
   ],
   "trtr:treadle_lathe": [
     "trtr:treadle_lathe[facing=north,running=true]",

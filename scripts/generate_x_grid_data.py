@@ -267,10 +267,10 @@ lang({
     'showcase.trtr.rig.two_lines': ('同样的功率，两条线', 'The Same Power down Two Lines'),
     'showcase.trtr.rig.two_lines.hint': (
         '一台水轮机带两台交流发电机，各送 4 kW 给八盏弧光灯\n两条线一样长，都是铁线，2 欧姆，合两百格铜线\n前面一条升到 1100 V 再送，后面一条就按 110 V 送\n'
-        '空手右键架空线脚下的电流表和电压表\n再右键线那一头的灯，看状态行里的线损：前面二十几瓦，后面两千多瓦',
+        '空手右键架空线脚下的电流表和电压表\n再右键线那一头垂下来的导线，末尾是整条线的线损：前面三十几瓦，后面将近三千瓦',
         'One turbine turns two alternators, each sending 4 kW to eight arc lamps\nBoth lines are the same iron wire, as long as each other: 2 ohm, as much as 200 blocks of copper\n'
         'The front one is stepped up to 1100 V first, the back one runs at 110 V\nRight-click the ammeter and voltmeter at the foot of each line\n'
-        'Then the lamps at the far end, for the line loss: under 30 W in front, over 2 kW behind'),
+        'Then the wire that comes down at the far end, for the loss of the whole line: some 35 W in front, close to 3 kW behind'),
     'showcase.trtr.rig.substation': ('小电网', 'A Small Grid'),
     'showcase.trtr.rig.substation.hint': (
         '110 V 发电，升到 1100 V 送过去，再降回 110 V\n感应电动机带一根天轴：两台锯、一台风扇\n旁边的电容器组供它的磁场电流：蹲下空手右键换档，看电压表上的功率因数和电流表怎么变\n'
