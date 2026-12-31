@@ -4913,5 +4913,21 @@
   "showcase.trtr.rig.graphite_pile.hint": "Seven metres a side, 252 slugs of metal, six rods, set at 1.8 MW\nTwo fans carry the heat to two water-tube boilers and two turbines: one makes alternating current for an arc lamp, the other direct current for two heavy water cells; the water turbine beside it supplies the station\nWhen little is drawn it makes less heat by itself\nClick the middle of the console for details, the knobs for power, sneak-use to shut down\nThe spent fuel in the pond on the right shines blue\nStay outside the lead wall",
   "showcase.trtr.rig.heavy_water": "Heavy water",
   "showcase.trtr.rig.heavy_water.hint": "A water turbine and dynamo work the cells: the water left behind grows heavier, the hydrogen goes to the holder\nTake full flasks with an empty hand\nA moderator tank stands beside it",
-  "gamerule.trtrRadiation.description": "When off, nobody takes a dose; instruments and reactors work as before."
+  "gamerule.trtrRadiation.description": "When off, nobody takes a dose; instruments and reactors work as before.",
+  "item.trtr.mineral_oil": "Mineral Oil",
+  "tooltip.trtr.mineral_oil": "The lube cut set in the tank bottom: fills the oil breaker as insulating oil",
+  "compat.trtr.category.petroleum": "Petroleum",
+  "compat.trtr.cond.derrick": "%s kW at the rotary table, %s seconds a block at full power; a pipe joint per 8 blocks, a bit lasts 40",
+  "compat.trtr.cond.mud_holds": "Mud weight: s.g. %s for a normal trap, %s over a gas cap (add barite) — lighter mud means a blowout",
+  "compat.trtr.cond.separator": "Settling at %s mB a second: gas off the top, brine into the vessel below, oil out at the side",
+  "compat.trtr.cond.batch_still": "The still boils one cut after another; boilers within %s K come over together, three column sections cut that to %s K",
+  "compat.trtr.cond.column": "Up to %s trays on the reboiler, %s K at the top: each tray draws its own range, all cuts at once",
+  "compat.trtr.cond.column_sulfur": "The sulfur (benzothiophene, boiling at %s K) rides beside kerosene (%s K): no tower parts them, only hydrogen",
+  "compat.trtr.cond.cracking": "Above %s K the long chains break into petrol and olefin gas; hold the olefins for the polymers to come",
+  "compat.trtr.cond.cat_coke": "Coke fouls the clay; at %s times the catalyst it is done — sneak-use to rake it out",
+  "compat.trtr.cond.hydrotreat": "Hydrogen at %s K, %s parts to one of sulfur; the hydrogen sulfide goes off the top to the acid works",
+  "compat.trtr.cond.tank_bottoms": "Mineral oil (melting at %s K) and wax (%s K) set in the tank bottom; scrape them out with the asphalt",
+  "compat.trtr.cond.burner": "%s mB of oil mist a second into the lit boiler beside it; sour oil burns to sulfur dioxide",
+  "compat.trtr.cond.kerosene": "The lamp takes %s mB a minute, the heater %s; over %s%% sulfur it smokes and gives off sulfur dioxide",
+  "compat.trtr.cond.oiled": "An oiled bearing or gear loses %s%% less for a game day; one can gives %s oilings"
 }

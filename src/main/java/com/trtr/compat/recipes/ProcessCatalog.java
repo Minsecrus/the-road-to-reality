@@ -24,6 +24,7 @@ public final class ProcessCatalog {
         // M4 设备：每台一条代表性条目。
         entries.addAll(IndustryProcesses.all());
         entries.addAll(VacuumProcesses.all());
+        entries.addAll(PetroleumProcesses.all());
         entries.addAll(EngineProcesses.all());
         entries.addAll(com.trtr.semiconductor.SemiconductorProcesses.all());
         entries.addAll(NuclearProcesses.all());

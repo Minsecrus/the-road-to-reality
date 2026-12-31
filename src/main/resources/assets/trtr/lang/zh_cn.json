@@ -4913,5 +4913,21 @@
   "showcase.trtr.rig.graphite_pile.hint": "七米见方，252 根金属铀燃料，六根控制棒，定值 1.8 MW\n两台风机把热送进两口水管锅炉，两台汽轮机，一台发交流点弧光灯，一台发直流电解重水；厂用电来自旁边的水轮机\n用电少，它自己就少出力\n点控制台中间看详情，两边的钮调功率，潜行右键停堆\n右边水池里的旧燃料发着蓝光\n没穿防护别走到铅墙里面",
   "showcase.trtr.rig.heavy_water": "重水",
   "showcase.trtr.rig.heavy_water.hint": "水轮机带直流发电机，电解槽把水越解越重，氢进储气柜；空手取满的瓶子\n旁边是一格重水箱",
-  "gamerule.trtrRadiation.description": "关闭后没有人受剂量，仪器和反应堆照常。"
+  "gamerule.trtrRadiation.description": "关闭后没有人受剂量，仪器和反应堆照常。",
+  "item.trtr.mineral_oil": "矿物油",
+  "tooltip.trtr.mineral_oil": "润滑油段在罐底凝成的膏：灌进油断路器当绝缘油",
+  "compat.trtr.category.petroleum": "石油",
+  "compat.trtr.cond.derrick": "钻机 %s kW，满功率每格 %s 秒；钻杆一支接 8 格，钻头磨 40 格",
+  "compat.trtr.cond.mud_holds": "泥浆比重：普通油藏要 ≥ %s，超压气顶要 ≥ %s（加重晶石粉）——压不住就井喷",
+  "compat.trtr.cond.separator": "静置分层，每秒 %s mB：气走顶上的管，盐水沉进正下方的容器，油走侧面",
+  "compat.trtr.cond.batch_still": "甑按沸点一种种出来；沸点差 %s K 以内的分不开，砌三节柱缩到 %s K",
+  "compat.trtr.cond.column": "塔釜加至多 %s 节塔板，顶温 %s K：每节收自己温度带里的那段，一次全出",
+  "compat.trtr.cond.column_sulfur": "硫（苯并噻吩，沸点 %s K）紧挨着煤油（%s K）：塔分不走它，要加氢",
+  "compat.trtr.cond.cracking": "%s K 以上长链断成汽油和烯烃气；烯烃接储气柜留给聚合物",
+  "compat.trtr.cond.cat_coke": "焦炭糊在黏土上，到催化剂的 %s 倍就失效：蹲下空手掏出来",
+  "compat.trtr.cond.hydrotreat": "%s K 下通氢，每份硫用 %s 份氢；硫化氢从顶上送酸厂",
+  "compat.trtr.cond.tank_bottoms": "矿物油（熔点 %s K）和蜡（%s K）常温下凝在罐底，连同沥青空手刮出",
+  "compat.trtr.cond.burner": "每秒 %s mB 油雾喷进旁边点着的锅炉；含硫的油烧出二氧化硫",
+  "compat.trtr.cond.kerosene": "灯每分钟 %s mB、炉 %s mB；硫超过 %s%% 就冒黑烟放二氧化硫",
+  "compat.trtr.cond.oiled": "注过油的轴承和齿轮损耗少 %s%%，管一个游戏日；一壶注 %s 次"
 }
