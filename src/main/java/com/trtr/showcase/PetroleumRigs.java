@@ -54,7 +54,7 @@ final class PetroleumRigs {
             rig.supply("minecraft:water_bucket", 1);
         });
 
-        // The column: a campfire under the reboiler, four trays, each cut piped to its own vat; the overhead
+        // The column: a campfire under the reboiler, eight trays, three cuts piped to their own vats; the overhead
         // gas caught in a holder. Charged with one field's crude, brine and gas already taken out.
         add(Hall.PETROLEUM, "refinery", 12, 8, rig -> {
             rig.campfire(3, 0, 3);
