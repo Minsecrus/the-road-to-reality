@@ -42,10 +42,11 @@ public class ConductorBlock extends ElectricBlock implements Reconnecting {
         SIDES.values().forEach(builder::add);
     }
 
-    /** 这一面的邻居是不是电网会连上的东西。 */
-    static boolean links(LevelAccessor level, BlockPos neighbourPos) {
+    /** 这一面的邻居是不是电网会连上的东西；同步灯不连网，但两根引线搭在左右的线上，也画出来。 */
+    static boolean links(LevelAccessor level, BlockPos neighbourPos, Direction side) {
         BlockEntity entity = level.getBlockEntity(neighbourPos);
-        return entity instanceof ElectricEndpoint endpoint ? endpoint.conducts() : entity instanceof ElectricNode;
+        if (entity instanceof SynchroscopeBlockEntity lamps) return lamps.leadsTo(side.getOpposite());
+        return entity instanceof ElectricEndpoint endpoint ? endpoint.conducts() && endpoint.connects(side.getOpposite()) : entity instanceof ElectricNode;
     }
 
     @Override
@@ -55,7 +56,7 @@ public class ConductorBlock extends ElectricBlock implements Reconnecting {
 
     @Override
     protected BlockState updateShape(BlockState state, Direction side, BlockState neighbour, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
-        return state.setValue(SIDES.get(side), links(level, neighbourPos));
+        return state.setValue(SIDES.get(side), links(level, neighbourPos, side));
     }
 
     @Override
@@ -66,7 +67,7 @@ public class ConductorBlock extends ElectricBlock implements Reconnecting {
     @Override
     public BlockState reconnected(BlockState state, LevelAccessor level, BlockPos pos) {
         for (Direction side : Direction.values()) {
-            state = state.setValue(SIDES.get(side), links(level, pos.relative(side)));
+            state = state.setValue(SIDES.get(side), links(level, pos.relative(side), side));
         }
         return state;
     }

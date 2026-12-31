@@ -15,7 +15,7 @@ public class InductionMotorBlockEntity extends MotorBlockEntity {
     /** 漏磁的无功，占有功的几成。加上撑磁场的，满载功率因数约 0.85。 */
     private static final double LEAKAGE = 0.32;
     /** 起步时的无功是有功的几倍。 */
-    private static final double STARTING = 3;
+    private static final double STARTING = 2.5;
     private static final int STARTING_SECONDS = 2;
 
     private int running;

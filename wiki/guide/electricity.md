@@ -20,7 +20,7 @@ icon: trtr:dynamo
 - 铝的电阻是纯铜的 1.6 倍，铁 6 倍。
 - 空手右键一段导线，第一项就是它的“相对电阻”，后面是流过的电流和这一段发热的瓦数。
 
-**一段导线最多走 100 A**（110 V 下约 11 kW），过了就熔断；旁边有木头之类会着火。大电流的地方用母线：电阻只有导线的二十分之一，能走 2000 A。
+**一段导线最多走 100 A**（110 V 下约 11 kW）。超了先冒烟，超一点能撑几分钟，超三倍只有几秒，然后烧断；旁边有木头之类会着火。大电流的地方用母线：电阻只有导线的二十分之一，能走 2000 A。
 
 **导线是裸的**：带电时走进去会挨电，电流越大越疼。导线架高，别铺在走道上。
 
@@ -80,7 +80,7 @@ icon: trtr:dynamo
 <Recipe id="trtr:electric_motor" />
 
 - <Item id="trtr:knife_switch" />：串在线上，空手右键开合。
-- <Item id="trtr:fuse_box" />：串在线上，超过 60 A 就熔断，保住后面的导线。断了以后拿 <Item id="trtr:fuse_link" /> 右键换一根。
+- <Item id="trtr:fuse_box" />：串在线上，额定 60 A，过载时总比导线先断，保住后面的线。电动机起步那一下它扛得住。断了以后拿 <Item id="trtr:fuse_link" /> 右键换一根。
 - <Item id="trtr:ammeter" />、<Item id="trtr:voltmeter" />：右键读电流、电压；比较器读得出它们的信号，可以做自动控制。
 - <Item id="trtr:incandescent_lamp" /> 60 W，电不够就变暗。<Item id="trtr:arc_lamp" /> 500 W，更亮，电压不到一半点不着。
 - <Item id="trtr:electric_motor" />：把电变回轴功率，电解铜绕的 85%，最多 10 kW。在远处用电带一台锯或泵，比拉一条长轴省事。

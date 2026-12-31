@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "N N",
+    "TLT",
+    "POP"
+  ],
+  "key": {
+    "N": {
+      "item": "trtr:porcelain_insulator"
+    },
+    "T": {
+      "item": "trtr:tin_ingot"
+    },
+    "L": {
+      "item": "minecraft:paper"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "O": {
+      "item": "trtr:plant_oil"
+    }
+  },
+  "result": {
+    "id": "trtr:capacitor_bank",
+    "count": 1
+  }
+}

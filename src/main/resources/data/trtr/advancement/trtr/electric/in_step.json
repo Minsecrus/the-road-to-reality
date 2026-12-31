@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/electric/high_voltage",
+  "display": {
+    "icon": {
+      "id": "trtr:synchroscope"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.in_step"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.in_step.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "electric/in_step"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}
