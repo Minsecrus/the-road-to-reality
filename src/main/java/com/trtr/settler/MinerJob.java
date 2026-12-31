@@ -111,6 +111,8 @@ public final class MinerJob extends Profession {
     private static final String SHOT_UNTIL = "shot_until";
     private static final String SHOT_CLEAR = "shot_clear";
     private static final String LAMP_UNTIL = "lamp_until";
+    /** 身上那桶水是从巷道里舀的，回去之前要倒掉。 */
+    private static final String BAILING = "bailing";
 
     /** 眼下干不了：收拾东西回去。 */
     private static final Task STOP = new Task(BlockPos.ZERO, 0, () -> {});
@@ -227,6 +229,9 @@ public final class MinerJob extends Profession {
 
     @Nullable
     private Task finish(SettlerEntity worker, ServerLevel level) {
+        if (worker.jobData().getBoolean(BAILING) && worker.carried(RockWork.PAIL) > 0 && worker.workstation() != null) {
+            return empty(worker, worker.workstation(), level.getBlockState(worker.workstation()).getValue(FlagBlock.FACING));
+        }
         return deposit(worker, level, stack -> false);
     }
 
@@ -260,8 +265,9 @@ public final class MinerJob extends Profession {
         if (lamp != null) return lamp;
         if (water != null) return bail(worker, level, station, heading, water, pools(level, base, heading));
         if (sump != null) {
+            if (level.getBlockState(sump).is(RockBreakModule.RUBBLE.get())) return muck(worker, level, sump);
             if (!pool(level.getBlockState(sump))) return dig(worker, level, sump);
-            Task bail = available(worker, level, new Need(EMPTY_PAIL.or(RockWork.PAIL), 1)) && !pumped(level, sump)
+            Task bail = (worker.carried(RockWork.PAIL) > 0 || available(worker, level, new Need(EMPTY_PAIL, 1))) && !pumped(level, sump)
                     ? bail(worker, level, station, heading, sump, 1) : null;
             if (bail != null) return bail;
             if (rubble == null && rock == null && !roof) return null;
@@ -350,12 +356,12 @@ public final class MinerJob extends Profession {
 
     // ---- 水
 
-    /** 水仓：巷道口边上、比底板低一格。还没掏（而这里会渗水）或已经满了就返回它。 */
+    /** 水仓：巷道口边上、比底板低一格。还没掏（而这里会渗水）、掏下来的碎石还堵着，或已经满了就返回它。 */
     @Nullable
     private static BlockPos sump(ServerLevel level, BlockPos base, Direction heading) {
         BlockPos sump = base.relative(heading).relative(heading.getClockWise()).below();
         BlockState state = level.getBlockState(sump);
-        if (pool(state)) return sump;
+        if (pool(state) || state.is(RockBreakModule.RUBBLE.get())) return sump;
         return RockBreak.isNaturalRock(state) && MineDrainage.enabled(level) && MineDrainage.wet(level, sump) ? sump : null;
     }
 
@@ -376,12 +382,7 @@ public final class MinerJob extends Profession {
 
     /** 提一桶水出去倒掉。水太多、没有桶就停工报告；旁边有泵就等泵抽。 */
     private Task bail(SettlerEntity worker, ServerLevel level, BlockPos station, Direction heading, BlockPos water, int pools) {
-        if (pools <= FLOODED && worker.carried(RockWork.PAIL) > 0) {
-            return new Task(station.relative(heading.getOpposite(), 2), 10, () -> {
-                ItemStack pail = worker.takeCarried(RockWork.PAIL);
-                if (!pail.isEmpty()) worker.carry(WaterPails.emptied(pail));
-            });
-        }
+        if (pools <= FLOODED && worker.carried(RockWork.PAIL) > 0) return empty(worker, station, heading);
         if (pools > FLOODED || worker.carried(EMPTY_PAIL) == 0 && !available(worker, level, new Need(EMPTY_PAIL, 1))) {
             if (!pumped(level, water) || pools > 4 * FLOODED) report(worker, level, "message.trtr.miner_flooded");
             return STOP;
@@ -395,6 +396,16 @@ public final class MinerJob extends Profession {
             if (empty.isEmpty()) return;
             level.setBlock(water, Blocks.AIR.defaultBlockState(), 3);
             worker.carry(WaterPails.filled(empty));
+            worker.jobData().putBoolean(BAILING, true);
+        });
+    }
+
+    /** 到巷道外面把桶里的水倒掉。 */
+    private static Task empty(SettlerEntity worker, BlockPos station, Direction heading) {
+        return new Task(station.relative(heading.getOpposite(), 2), 10, () -> {
+            ItemStack pail = worker.takeCarried(RockWork.PAIL);
+            if (!pail.isEmpty()) worker.carry(WaterPails.emptied(pail));
+            worker.jobData().remove(BAILING);
         });
     }
 

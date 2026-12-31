@@ -141,10 +141,6 @@ public final class GlassmakerJob extends Profession {
             Task deposit = deposit(worker, level, keep);
             if (deposit != null) return deposit;
         }
-        if (furnace.isLit()) {
-            // Tend the bellows: one stroke when the last is nearly spent.
-            return furnace.furnace().blastSeconds() <= 1 ? new Task(station, 10, furnace::pump) : null;
-        }
         boolean melt = furnace.glass().totalMoles() + 1e-6 >= GlassRules.GATHER_MOL;
         if (!melt) {
             if (worker.carried(BATCH) > 0) {
@@ -156,7 +152,13 @@ public final class GlassmakerJob extends Profession {
                     }
                 });
             }
-            return fetch(worker, level, BATCH, BATCHES);
+            // An empty pot is filled again while the furnace is still hot.
+            Task batch = fetch(worker, level, BATCH, BATCHES);
+            if (batch != null || !furnace.isLit()) return batch;
+        }
+        if (furnace.isLit()) {
+            // Tend the bellows: one stroke when the last is nearly spent.
+            return melt && furnace.furnace().blastSeconds() <= 1 ? new Task(station, 10, furnace::pump) : null;
         }
         if (furnace.fuelCount() >= FUEL_PER_FIRING) {
             return new Task(station, 10, furnace::ignite);

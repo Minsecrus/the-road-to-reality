@@ -178,6 +178,20 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
             level.playSound(null, worldPosition, SoundEvents.COPPER_PLACE, SoundSource.BLOCKS, 0.6F, 1.2F);
         } else if (kind() == Kind.DANIELL) {
             Solution carried = FluidItems.content(held);
+            if (carried.isEmpty() && !solution.isEmpty()) {
+                // An empty vessel dips the liquor out: spent zinc sulfate has to go before fresh copper sulfate fits in.
+                ItemStack vessel = held.split(1);
+                Solution drawn = solution.portion(Math.min(FluidItems.capacity(vessel), solution.volumeMb()));
+                double left = solution.volumeMb() - drawn.volumeMb();
+                solution = left < 1 ? Solution.EMPTY : solution.portion(left);
+                FluidItems.setContent(vessel, drawn);
+                if (held.isEmpty()) player.setItemInHand(hand, vessel);
+                else com.trtr.crafting.KnappingMenu.give(player, vessel);
+                level.playSound(null, worldPosition, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.6F, 1.0F);
+                setChanged();
+                player.displayClientMessage(status(), true);
+                return;
+            }
             double room = ElectricSources.DANIELL_CAPACITY_MB - solution.volumeMb();
             if (carried.isEmpty() || room < 1) {
                 player.displayClientMessage(status(), true);
@@ -190,8 +204,7 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
             level.playSound(null, worldPosition, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.6F, 1.0F);
         } else if (kind() == Kind.LEAD_ACID) {
             Solution carried = FluidItems.content(held);
-            if (carried.massFraction(FluidSubstances.SULFURIC_ACID) < ElectricSources.LEAD_ACID_MIN_ACID
-                    || carried.volumeMb() < ElectricSources.LEAD_ACID_FILL_MB - 1e-6) {
+            if (!ElectricSources.fillsLeadAcid(carried.volumeMb(), carried.massFraction(FluidSubstances.SULFURIC_ACID))) {
                 player.displayClientMessage(Component.translatable("message.trtr.battery_needs_acid"), true);
                 return;
             }
@@ -238,10 +251,9 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
         if (incoming.isEmpty()) return 0;
         if (kind() == Kind.DANIELL) return pour(incoming);
         if (kind() == Kind.LEAD_ACID && !filled
-                && incoming.massFraction(FluidSubstances.SULFURIC_ACID) >= ElectricSources.LEAD_ACID_MIN_ACID
-                && incoming.volumeMb() >= ElectricSources.LEAD_ACID_FILL_MB - 1e-6) {
+                && ElectricSources.fillsLeadAcid(incoming.volumeMb(), incoming.massFraction(FluidSubstances.SULFURIC_ACID))) {
             fill();
-            return ElectricSources.LEAD_ACID_FILL_MB;
+            return Math.min(incoming.volumeMb(), ElectricSources.LEAD_ACID_FILL_MB);
         }
         return 0;
     }

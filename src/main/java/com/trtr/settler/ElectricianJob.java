@@ -35,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
  * 平时不加：他只认阳极效应这个信号，所以一份氧化铝吃完才有下一份。</li>
  * <li><b>出槽</b>：阴极上攒下的产物到 {@value #TAP_MOL} mol 就出一次槽，连同阳极泥交回仓库。</li>
  * <li><b>巡线</b>：工位周围 {@value #ROUND} 格内，烧断的熔断器换熔丝；电堆、丹尼尔电池的锌快用完了补锌，
- * 丹尼尔电池添硫酸铜溶液、取下铜极上沉的铜；没灌酸的铅酸电池灌 30% 硫酸。</li>
+ * 丹尼尔电池添硫酸铜溶液（用乏了先拿空罐舀出一罐硫酸锌）、取下铜极上沉的铜；没灌酸的铅酸电池灌 30% 硫酸。</li>
  * </ul>
  * 发电机在本模组里没有电刷和油要管，白炽灯、弧光灯也不会烧坏（没抽气的碳丝灯一通电就碎，连灯座一起没了，无从更换），
  * 所以派在发电机旁的电工管的是它那一片的熔断器和电池。"带徒弟"的门槛是文明等级 8（电解槽出过产品）——那一刻是槽子自己到的。
@@ -66,6 +66,10 @@ public final class ElectricianJob extends Profession {
     public static final double LOW_ZINC_MOL = 3;
     /** 铜极上沉了这么多铜就取下来。 */
     private static final double COPPER_PLATE_MOL = 5;
+    /** 丹尼尔电池里硫酸铜剩不到这么多 mol 就是用乏了。 */
+    private static final double SPENT_SULFATE_MOL = 0.05;
+    private static final Predicate<ItemStack> COPPER_LIQUOR = stack -> solute(stack, FluidSubstances.COPPER_SULFATE) > 0;
+    private static final Predicate<ItemStack> EMPTY_VESSEL = stack -> FluidItems.capacity(stack) > 0 && FluidItems.content(stack).isEmpty();
     private static final Predicate<ItemStack> FUSE_LINK = stack -> stack.is(ElectricModule.FUSE_LINK.get());
 
     private static double solute(ItemStack stack, Substance substance) {
@@ -78,11 +82,16 @@ public final class ElectricianJob extends Profession {
         return switch (battery.kind()) {
             case PILE -> battery.zincMol() < LOW_ZINC_MOL ? stack -> battery.insertItem(stack.copyWithCount(1), true) : null;
             case DANIELL -> battery.zincMol() < LOW_ZINC_MOL ? stack -> battery.insertItem(stack.copyWithCount(1), true)
-                    : battery.freeMb() >= 100 ? stack -> solute(stack, FluidSubstances.COPPER_SULFATE) > 0 : null;
-            case LEAD_ACID -> battery.isFilled() ? null : stack -> FluidItems.capacity(stack) > 0
-                    && FluidItems.content(stack).massFraction(FluidSubstances.SULFURIC_ACID) >= ElectricSources.LEAD_ACID_MIN_ACID
-                    && FluidItems.content(stack).volumeMb() >= ElectricSources.LEAD_ACID_FILL_MB;
+                    : battery.freeMb() >= 100 ? COPPER_LIQUOR : null;
+            case LEAD_ACID -> battery.isFilled() ? null : stack -> FluidItems.capacity(stack) > 0 && ElectricSources.fillsLeadAcid(
+                    FluidItems.content(stack).volumeMb(), FluidItems.content(stack).massFraction(FluidSubstances.SULFURIC_ACID));
         };
+    }
+
+    /** 丹尼尔电池满是硫酸锌，新的硫酸铜倒不进去。 */
+    private static boolean spent(BatteryBlockEntity battery) {
+        return battery.kind() == BatteryBlockEntity.Kind.DANIELL && battery.freeMb() < 100
+                && battery.solution().solutes().amountOf(FluidSubstances.COPPER_SULFATE) < SPENT_SULFATE_MOL;
     }
 
     /** 走一圈看看：先换熔丝，再管电池。都好返回 null。 */
@@ -102,6 +111,12 @@ public final class ElectricianJob extends Profession {
         BlockPos plated = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(),
                 (pos, state) -> level.getBlockEntity(pos) instanceof BatteryBlockEntity battery && battery.copperMol() >= COPPER_PLATE_MOL);
         if (plated != null) return new Task(plated, 40, () -> Hands.click(worker, level, plated, null));
+        BlockPos spent = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(),
+                (pos, state) -> level.getBlockEntity(pos) instanceof BatteryBlockEntity battery && spent(battery));
+        if (spent != null && available(worker, level, new Need(EMPTY_VESSEL, 1), new Need(COPPER_LIQUOR, 1))) {
+            return worker.carried(EMPTY_VESSEL) > 0 ? new Task(spent, 40, () -> Hands.click(worker, level, spent, EMPTY_VESSEL))
+                    : fetch(worker, level, EMPTY_VESSEL, 1);
+        }
         BlockPos hungry = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(), (pos, state) -> {
             Predicate<ItemStack> wants = level.getBlockEntity(pos) instanceof BatteryBlockEntity battery ? batteryWants(battery) : null;
             return wants != null && available(worker, level, new Need(wants, 1));

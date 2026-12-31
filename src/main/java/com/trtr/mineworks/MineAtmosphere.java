@@ -743,7 +743,7 @@ public final class MineAtmosphere {
         }
     }
 
-    /** 瓦斯烧遍整个空间，里面的人除了冲击波还挨这么多。 */
+    /** 瓦斯烧遍整个空间：离得远、冲击波够不着的人至少也挨这么多。 */
     private static final float FLASH_DAMAGE = 12.0F;
 
     /** 井下的一次爆炸（放炮）：炮烟进空间，瓦斯在爆炸限内就跟着炸。 */

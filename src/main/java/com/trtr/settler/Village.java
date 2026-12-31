@@ -8,6 +8,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BiomeTags;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
@@ -33,7 +35,8 @@ import net.neoforged.neoforge.common.Tags;
  * 山里石墙，针叶林原木屋，沙漠砂岩平顶，草原泥砖平顶；四到六间屋，大小、朝向各不相同，围着篝火，或沿一条路排开。
  * 靠什么过活看得出来：种粮的有一块麦田，养牲口的有一圈羊，伐木的堆着原木；每样出产都在仓库旗旁的箱子里。
  *
- * <p>同一个世界、同一处地方盖出来总是一样（随机数由世界种子和位置定）。每间屋落在自己脚下的地面上，水里和高差太大的地方不盖。
+ * <p>同一个世界、同一处地方盖出来总是一样（随机数由世界种子和位置定）。每间屋落在自己脚下的地面上，水里和高差太大的地方不盖；
+ * 门前到篝火修一条走得上去的路：高的地方挖低，低的地方垫高，每走一格最多上下一格。
  */
 final class Village {
     private static final String HOME = "village_home";
@@ -65,7 +68,8 @@ final class Village {
             Blocks.CYAN_BED, Blocks.OAK_DOOR, List.of("trtr:salt", "minecraft:cod", "minecraft:clay_ball"));
 
     private static Style style(ServerLevel level, BlockPos pos) {
-        Holder<Biome> biome = level.getBiome(pos); // read from the generator: the chunk need not be there
+        // Read from the generator: the chunk need not be there. At the top of the sky, so that no cave biome is taken for the country.
+        Holder<Biome> biome = level.getBiome(pos.atY(level.getMaxBuildHeight() - 1));
         if (biome.is(Tags.Biomes.IS_DESERT) || biome.is(BiomeTags.IS_BADLANDS)) return DESERT;
         if (biome.is(Tags.Biomes.IS_SWAMP)) return SWAMP;
         if (biome.is(BiomeTags.IS_SAVANNA)) return SAVANNA;
@@ -114,7 +118,9 @@ final class Village {
             int depth = 5 + random.nextInt(2);
             BoundingBox plot = BoundingBox.fromCorners(at.relative(door).relative(door.getClockWise(), half + 1),
                     at.relative(door, -depth).relative(door.getClockWise(), -half - 1));
-            if (free(taken, plot) && house(level, plaza, at, door, half, depth, style, random)) {
+            BlockPos front = free(taken, plot) ? house(level, plaza, at, door, half, depth, style, random) : null;
+            if (front != null) {
+                path(level, front.relative(door), door, plaza, taken);
                 taken.add(plot);
                 built++;
             }
@@ -122,13 +128,13 @@ final class Village {
 
         // The store by the fire: one chest a trade, a market stall, and the well a little way off.
         BlockPos store = ground(level, plaza.offset(-4, 0, 0));
-        clear(level, store);
+        clear(level, store, 2);
         level.setBlock(store, SettlerModule.STORAGE_FLAG.get().defaultBlockState(), 3);
         int shelf = 0;
         for (String good : neighbour.goods()) {
             BlockPos chest = store.offset(-1, 0, 2 * shelf++ - 1);
-            clear(level, chest);
-            fill(level, chest.below(), 3);
+            clear(level, chest, 2);
+            fill(level, chest.below());
             level.setBlock(chest, Blocks.BARREL.defaultBlockState(), 3);
             if (level.getBlockEntity(chest) instanceof BaseContainerBlockEntity barrel) {
                 ItemStack stack = Neighbours.stackOf(good);
@@ -137,7 +143,7 @@ final class Village {
             }
         }
         BlockPos stall = ground(level, plaza.offset(-2, 0, -3));
-        clear(level, stall);
+        clear(level, stall, 2);
         level.setBlock(stall, SettlerModule.MARKET_STALL.get().defaultBlockState(), 3);
         well(level, ground(level, plaza.offset(3, 0, 3)));
         livelihood(level, plaza, neighbour.goods(), taken, random);
@@ -145,7 +151,8 @@ final class Village {
         for (int i = 0; i < Math.max(3, built); i++) {
             SettlerEntity villager = SettlerModule.SETTLER.get().create(level);
             if (villager == null) continue;
-            villager.moveTo(plaza.getX() + 1.5 + i % 3, plaza.getY() + 1, plaza.getZ() - 0.5 - i / 3, random.nextFloat() * 360, 0);
+            BlockPos spot = ground(level, plaza.offset(1 + i % 3, 0, -1 - i / 3));
+            villager.moveTo(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, random.nextFloat() * 360, 0);
             villager.randomiseTint();
             villager.jobData().putLong(HOME, plaza.asLong());
             level.addFreshEntity(villager);
@@ -171,19 +178,24 @@ final class Village {
     /** 这一处地面之上的第一格：树冠不算地面。 */
     private static BlockPos ground(ServerLevel level, BlockPos pos) {
         BlockPos.MutableBlockPos at = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, new BlockPos(pos.getX(), 0, pos.getZ())).mutable();
-        while (level.getBlockState(at.below()).is(net.minecraft.tags.BlockTags.LOGS)) at.move(Direction.DOWN);
+        while (level.getBlockState(at.below()).is(BlockTags.LOGS)) at.move(Direction.DOWN);
         return at.immutable();
     }
 
-    private static void clear(ServerLevel level, BlockPos pos) {
-        for (int y = 0; y <= 2; y++) {
-            if (!level.getBlockState(pos.above(y)).isAir()) level.setBlock(pos.above(y), Blocks.AIR.defaultBlockState(), 3);
+    /** 清空这一格和往上 height 格；埋在坡里的一直挖到露天，不在头顶上留一块悬着的土。 */
+    private static void clear(ServerLevel level, BlockPos pos, int height) {
+        int top = Math.max(pos.getY() + height, level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) - 1);
+        for (BlockPos at = pos; at.getY() <= top; at = at.above()) {
+            if (!level.getBlockState(at).isAir()) level.setBlock(at, Blocks.AIR.defaultBlockState(), 3);
         }
     }
 
+    /** 垫石头最多垫这么深。 */
+    private static final int FOOTING = 16;
+
     /** 从 top 往下垫石头，直到踩实。 */
-    private static void fill(ServerLevel level, BlockPos top, int depth) {
-        for (int y = 0; y < depth; y++) {
+    private static void fill(ServerLevel level, BlockPos top) {
+        for (int y = 0; y < FOOTING; y++) {
             BlockPos at = top.below(y);
             if (level.getBlockState(at).isCollisionShapeFullBlock(level, at)) return;
             level.setBlock(at, Blocks.COBBLESTONE.defaultBlockState(), 3);
@@ -192,22 +204,19 @@ final class Village {
 
     /**
      * 一间屋：门开在朝 door 的那面墙正中，往里 depth 格，左右各 half 格；墙高三格，两侧开窗，人字顶或平顶，里面一两张床。
-     * 水面上、高差太大的地方不盖，返回 false。
+     * 返回门口那一格；水面上、高差太大的地方不盖，返回 null。
      */
-    private static boolean house(ServerLevel level, BlockPos plaza, BlockPos site, Direction door, int half, int depth, Style style, RandomSource random) {
+    private static BlockPos house(ServerLevel level, BlockPos plaza, BlockPos site, Direction door, int half, int depth, Style style, RandomSource random) {
         BlockPos front = ground(level, site);
-        if (Math.abs(front.getY() - plaza.getY()) > MAX_STEP || !level.getFluidState(front.below()).isEmpty()) return false;
+        if (Math.abs(front.getY() - plaza.getY()) > MAX_STEP || !level.getFluidState(front.below()).isEmpty()) return null;
         Direction back = door.getOpposite();
         Direction right = door.getClockWise();
-        int ridge = style.stairs() == null ? 1 : half + 1;
         for (int in = -1; in <= depth; in++) {
             for (int side = -half - 1; side <= half + 1; side++) {
                 BlockPos floor = front.relative(back, in).relative(right, side);
-                for (int y = 0; y <= 3 + ridge; y++) {
-                    if (!level.getBlockState(floor.above(y)).isAir()) level.setBlock(floor.above(y), Blocks.AIR.defaultBlockState(), 3);
-                }
+                clear(level, floor, style.stairs() == null ? 4 : half + 4);
                 if (in < 0 || in >= depth || Math.abs(side) > half) continue;
-                fill(level, floor.below(), 5);
+                fill(level, floor.below());
                 level.setBlock(floor.below(), Blocks.COBBLESTONE.defaultBlockState(), 3);
                 boolean end = in == 0 || in == depth - 1;
                 boolean edge = Math.abs(side) == half;
@@ -234,8 +243,7 @@ final class Village {
             level.setBlock(head, state.setValue(BedBlock.PART, BedPart.HEAD), 3);
         }
         level.setBlock(front.relative(back, 1).relative(right, half - 1), Blocks.TORCH.defaultBlockState(), 3);
-        path(level, front.relative(door), plaza);
-        return true;
+        return front;
     }
 
     private static void roof(ServerLevel level, BlockPos front, Direction back, Direction right, int half, int depth, Style style) {
@@ -262,26 +270,46 @@ final class Village {
         }
     }
 
-    /** 从门口到篝火踩出来的一条路。 */
-    private static void path(ServerLevel level, BlockPos from, BlockPos plaza) {
-        int steps = Math.max(1, Math.max(Math.abs(plaza.getX() - from.getX()), Math.abs(plaza.getZ() - from.getZ())));
-        for (int i = 0; i < steps - 1; i++) {
-            BlockPos at = ground(level, new BlockPos(from.getX() + Math.round((plaza.getX() - from.getX()) * (float) i / steps), 0,
-                    from.getZ() + Math.round((plaza.getZ() - from.getZ()) * (float) i / steps))).below();
-            if (level.getBlockState(at).is(net.minecraft.tags.BlockTags.DIRT) || level.getBlockState(at).is(net.minecraft.tags.BlockTags.SAND)) {
-                level.setBlock(at, SettlerModule.PACKED_EARTH_ROAD.get().defaultBlockState(), 3);
+    /**
+     * 从门口到篝火的一条路：先顺着门的朝向走到和篝火平齐，再拐过去。坡陡的地方挖低、垫高，每一格最多上下一格；
+     * 别人家门前的院子已经平好了，只从上面过，不动土。
+     */
+    private static void path(ServerLevel level, BlockPos from, Direction door, BlockPos plaza, List<BoundingBox> taken) {
+        BlockPos at = from;
+        while (true) {
+            int left = Math.abs(plaza.getX() - at.getX()) + Math.abs(plaza.getZ() - at.getZ());
+            if (left <= 1) return;
+            BlockPos column = at;
+            if (level.getFluidState(ground(level, at).below()).isEmpty()
+                    && taken.stream().skip(1).noneMatch(plot -> plot.isInside(new BlockPos(column.getX(), 0, column.getZ())))) {
+                clear(level, at, 2);
+                fill(level, at.below());
+                BlockState under = level.getBlockState(at.below());
+                if (under.is(BlockTags.DIRT) || under.is(BlockTags.SAND) || under.is(Blocks.COBBLESTONE)) {
+                    level.setBlock(at.below(), SettlerModule.PACKED_EARTH_ROAD.get().defaultBlockState(), 3);
+                }
             }
+            boolean ahead = door.getAxis() == Direction.Axis.X ? at.getX() != plaza.getX() : at.getZ() != plaza.getZ();
+            Direction next = ahead ? door : door.getAxis() == Direction.Axis.X
+                    ? (plaza.getZ() > at.getZ() ? Direction.SOUTH : Direction.NORTH) : plaza.getX() > at.getX() ? Direction.EAST : Direction.WEST;
+            int y = Mth.clamp(ground(level, at.relative(next)).getY(), at.getY() - 1, at.getY() + 1);
+            at = at.relative(next).atY(Mth.clamp(y, plaza.getY() - left + 1, plaza.getY() + left - 1));
         }
+    }
+
+    /** 这一格不实就换成石头。 */
+    private static void shore(ServerLevel level, BlockPos at) {
+        if (!level.getBlockState(at).isCollisionShapeFullBlock(level, at)) level.setBlock(at, Blocks.COBBLESTONE.defaultBlockState(), 3);
     }
 
     private static void well(ServerLevel level, BlockPos mouth) {
         if (!level.getFluidState(mouth.below()).isEmpty()) return; // standing in water already
-        clear(level, mouth);
+        clear(level, mouth, 2);
         for (int depth = 1; depth <= 4; depth++) {
-            for (Direction side : Direction.Plane.HORIZONTAL) fill(level, mouth.below(depth).relative(side), 1);
+            for (Direction side : Direction.Plane.HORIZONTAL) shore(level, mouth.below(depth).relative(side));
             level.setBlock(mouth.below(depth), (depth < 3 ? Blocks.AIR : Blocks.WATER).defaultBlockState(), 3);
         }
-        fill(level, mouth.below(5), 1);
+        shore(level, mouth.below(5));
         level.setBlock(mouth, SettlerModule.WELL.get().defaultBlockState(), 3);
     }
 
@@ -305,10 +333,12 @@ final class Village {
                 : goods.contains("minecraft:oak_log") || goods.contains("minecraft:charcoal") ? Blocks.OAK_LOG : null;
         if (log != null && next < corners.size()) {
             for (int x = 0; x < 3; x++) {
-                BlockPos at = ground(level, corners.get(next).offset(x, 0, 0));
+                BlockPos at = ground(level, corners.get(next).offset(x, 0, 1)).north();
                 if (!level.getFluidState(at.below()).isEmpty()) continue;
                 BlockState lying = log.defaultBlockState().setValue(RotatedPillarBlock.AXIS, Direction.Axis.Z);
                 for (int z = 0; z < 3; z++) {
+                    clear(level, at.offset(0, 0, z), 1);
+                    fill(level, at.offset(0, -1, z));
                     for (int y = 0; y <= (x == 1 ? 1 : 0); y++) level.setBlock(at.offset(0, y, z), lying, 3);
                 }
             }
@@ -321,20 +351,27 @@ final class Village {
         for (int x = -4; x <= 4; x++) {
             for (int z = -2; z <= 2; z++) {
                 BlockPos at = middle.offset(x, 0, z);
-                fill(level, at.below(2), 4);
-                clear(level, at);
+                fill(level, at.below(2));
+                clear(level, at, 2);
                 if (z == 0) {
                     level.setBlock(at.below(), Blocks.WATER.defaultBlockState(), 3);
                     continue;
                 }
                 level.setBlock(at.below(), Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 7), 3);
-                level.setBlock(at, ((net.minecraft.world.level.block.CropBlock) Blocks.WHEAT).getStateForAge(3 + random.nextInt(5)), 3);
+            }
+        }
+        // The crop goes in last and quietly: in ground just dug out of a slope the daylight is a tick behind, and in the dark it would pop off.
+        for (int x = -4; x <= 4; x++) {
+            for (int z = -2; z <= 2; z++) {
+                if (z == 0) continue;
+                level.setBlock(middle.offset(x, 0, z), ((net.minecraft.world.level.block.CropBlock) Blocks.WHEAT).getStateForAge(3 + random.nextInt(5)),
+                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }
         // a bank round it, so that the ditch does not run out over lower ground
         for (int x = -5; x <= 5; x++) {
             for (int z = -3; z <= 3; z++) {
-                if (Math.abs(x) == 5 || Math.abs(z) == 3) fill(level, middle.offset(x, -1, z), 5);
+                if (Math.abs(x) == 5 || Math.abs(z) == 3) fill(level, middle.offset(x, -1, z));
             }
         }
     }
@@ -345,8 +382,8 @@ final class Village {
         for (int x = -3; x <= 3; x++) {
             for (int z = -3; z <= 3; z++) {
                 BlockPos at = middle.offset(x, 0, z);
-                clear(level, at);
-                fill(level, at.below(), 5);
+                clear(level, at, 2);
+                fill(level, at.below());
             }
         }
         for (int x = -3; x <= 3; x++) {

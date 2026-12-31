@@ -43,6 +43,11 @@ public final class ElectricSources {
     public static final double LEAD_ACID_ELECTROLYTE = 0.37;
     public static final double LEAD_ACID_MIN_ACID = 0.30;
     public static final double LEAD_ACID_FILL_MB = 250;
+
+    /** 这么多、这么浓的硫酸够不够灌一格。一只 250 mB 的陶罐装满，取整之后会差百分之几 mB，差不到 1 mB 的也算满。 */
+    public static boolean fillsLeadAcid(double volumeMb, double acidFraction) {
+        return acidFraction >= LEAD_ACID_MIN_ACID && volumeMb > LEAD_ACID_FILL_MB - 1;
+    }
     /** 充电时每块蓄电池最多吃的功率，W；发电机按它估计要多发多少。 */
     public static final double LEAD_ACID_CHARGE_WATTS = 2000;
 

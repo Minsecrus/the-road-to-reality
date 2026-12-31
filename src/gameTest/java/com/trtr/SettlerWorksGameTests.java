@@ -12,8 +12,18 @@ import static com.trtr.SettlerGameTests.stock;
 import static com.trtr.SettlerGameTests.stored;
 import static com.trtr.SettlerGameTests.work;
 
+import com.trtr.chem.ElectricSubstances;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
-import com.trtr.fluid.Atmosphere;
+import com.trtr.component.Compositions;
+import com.trtr.electric.BatteryBlockEntity;
+import com.trtr.electric.CellBlockEntity;
+import com.trtr.electric.ElectricEndpoint;
+import com.trtr.electric.ElectricModule;
+import com.trtr.electric.ElectricNetwork;
+import com.trtr.fluid.FluidItems;
 import com.trtr.forge.ForgeAnvilBlockEntity;
 import com.trtr.forge.ForgeHearthBlockEntity;
 import com.trtr.forge.ForgeModule;
@@ -22,13 +32,12 @@ import com.trtr.forge.Workpieces;
 import com.trtr.life.LifeModule;
 import com.trtr.mineworks.MineBlockEntities;
 import com.trtr.mineworks.MineWorksModule;
+import com.trtr.process.Electrolysis;
 import com.trtr.process.ForgeHeat;
 import com.trtr.process.Forging;
 import com.trtr.process.RoadRules;
 import com.trtr.rockbreak.RockBreakModule;
 import com.trtr.rockbreak.RoofCollapse;
-import com.trtr.settler.BlueprintItem;
-import com.trtr.settler.CarterJob;
 import com.trtr.settler.FlagBlock;
 import com.trtr.settler.Mastery;
 import com.trtr.settler.MinerJob;
@@ -39,6 +48,7 @@ import com.trtr.settler.SettlerEntity;
 import com.trtr.settler.SettlerModule;
 import com.trtr.settler.SmithJob;
 import com.trtr.settler.WorkOrderItem;
+import com.trtr.synthesis.SynthesisModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -58,8 +68,8 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * 移民模块里要动土、动火、跑腿的几个职业（docs/021 职业表）：矿工、石匠、锻工、车夫、船工。
- * 搭法同 {@link SettlerGameTests}；工作循环用 {@code workStep()} 推进。
+ * 真走路的场景（{@link SettlerWalkGameTests}）顾不到的几条：顶板支护和碎石的账、井下的空气和落石、淬火回火、船和驳船、
+ * 铝电解槽、别人的聚落。工作循环用 {@code workStep()} 推进，设备用各自的 {@code stepSecond()} 推进。
  */
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
@@ -134,37 +144,6 @@ public class SettlerWorksGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void minerWillNotEnterBadAir(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        floor(helper, Blocks.DIRT);
-        FakePlayer owner = player(helper, "gas-owner");
-        Settlement settlement = settlement(helper, owner);
-        civ(helper, 2);
-        // A closed stone cell around the flag: the end of a blind heading.
-        BlockPos flagPos = new BlockPos(5, 2, 5);
-        for (BlockPos pos : BlockPos.betweenClosed(flagPos.offset(-1, -1, -1), flagPos.offset(1, 2, 1))) {
-            boolean inside = pos.getX() == flagPos.getX() && pos.getZ() == flagPos.getZ() && pos.getY() >= flagPos.getY() && pos.getY() <= flagPos.getY() + 1;
-            helper.setBlock(pos, inside ? Blocks.AIR : Blocks.STONE);
-        }
-        helper.setBlock(flagPos, flag(SettlerModule.MINE_FLAG.get(), Direction.EAST));
-        Mastery.grant(level, owner.getUUID(), Professions.MINER.id());
-        SettlerEntity miner = settler(helper, settlement);
-        helper.assertTrue(assign(helper, owner, miner, flagPos) == null, "A miner");
-        BlockPos head = helper.absolutePos(flagPos.above());
-        helper.assertTrue(!MinerJob.badAir(level, head), "Clean air to begin with");
-        Atmosphere.release(level, head, TRTRSubstances.CARBON_MONOXIDE, 1.0);
-        helper.assertTrue(MinerJob.badAir(level, head), "Carbon monoxide in the heading: "
-                + Atmosphere.concentration(level, head, TRTRSubstances.CARBON_MONOXIDE));
-        helper.assertTrue(!miner.workStep(), "He refuses to go in");
-        helper.assertBlockPresent(Blocks.STONE, flagPos.east());
-        Atmosphere.clear(level);
-        stock(helper, new ItemStack(TRTRItems.STONE_HAMMER.get()));
-        helper.assertTrue(miner.workStep() && miner.workStep(), "With the air cleared he takes a hammer and starts on the face");
-        helper.assertBlockPresent(RockBreakModule.RUBBLE.get(), flagPos.east().above());
-        finish(helper, settlement);
-    }
-
-    @GameTest(template = "empty")
     public static void settlersObeyMineAirAndFallingRockAndTheSameGearProtectsThem(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         FakePlayer owner = player(helper, "hazard-owner");
@@ -208,21 +187,12 @@ public class SettlerWorksGameTests {
         SettlerEntity hatted = settler(helper, settlement);
         owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(LifeModule.STRAW_HAT.get()));
         hatted.interact(owner, InteractionHand.MAIN_HAND);
-        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(LifeModule.THICK_BOOTS.get()));
-        hatted.interact(owner, InteractionHand.MAIN_HAND);
-        helper.assertTrue(hatted.gear().contains(com.trtr.process.ProtectionRules.Gear.HAT)
-                && hatted.gear().contains(com.trtr.process.ProtectionRules.Gear.BOOTS) && owner.getMainHandItem().isEmpty(), "Hat and boots on");
         bare.hurt(level.damageSources().fallingBlock(null), 4.0F);
         hatted.hurt(level.damageSources().fallingBlock(null), 4.0F);
         float lost = hatted.getMaxHealth() - hatted.getHealth();
         helper.assertTrue(bare.getHealth() == bare.getMaxHealth() - 4 && lost > 0 && lost <= 2,
                 "The hat takes half the blow (and what he wears a little more): " + bare.getHealth() + " / " + hatted.getHealth());
         helper.assertTrue(bare.injuredToday() && hatted.injuredToday(), "Both are hurt at work");
-        hatted.invulnerableTime = 0;
-        bare.invulnerableTime = 0;
-        float before = hatted.getHealth();
-        helper.assertTrue(!hatted.hurt(level.damageSources().hotFloor(), 2.0F) && hatted.getHealth() == before
-                && bare.hurt(level.damageSources().hotFloor(), 2.0F), "Thick boots take hot ground; bare feet do not");
         // A death at work is mourned by everyone (docs/021 hazards: -20 for all).
         bare.invulnerableTime = 0;
         bare.hurt(level.damageSources().fallingBlock(null), 100.0F);
@@ -239,69 +209,7 @@ public class SettlerWorksGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void masonSplitsSquaresAndBuildsTheMarkedWall(GameTestHelper helper) {
-        floor(helper, Blocks.DIRT);
-        FakePlayer owner = player(helper, "mason-owner");
-        Settlement settlement = settlement(helper, owner);
-        civ(helper, 2);
-        BlockPos flagPos = CENTER;
-        BlockPos rock = new BlockPos(6, 2, 4);
-        helper.setBlock(flagPos, flag(SettlerModule.QUARRY_FLAG.get(), Direction.NORTH));
-        helper.setBlock(rock, Blocks.SANDSTONE);
-        SettlerEntity mason = settler(helper, settlement);
-        helper.assertTrue(assign(helper, owner, mason, flagPos) != null, "The owner has never squared a stone");
-        owner.getInventory().add(new ItemStack(RockBreakModule.SQUARED_STONE.get()));
-        Mastery.scan(helper.getLevel(), owner);
-        owner.getInventory().clearContent();
-        helper.assertTrue(assign(helper, owner, mason, flagPos) == null && mason.profession() == Professions.MASON, "A mason");
-
-        stock(helper, new ItemStack(TRTRItems.STONE_HAMMER.get()));
-        helper.assertTrue(work(helper, mason) >= 2, "He cracks the sandstone with the hammer, then wants a wedge");
-        helper.assertBlockPresent(Blocks.SANDSTONE, rock);
-        stock(helper, new ItemStack(RockBreakModule.WOODEN_WEDGE.get(), 2), com.trtr.fluid.WaterPails.fullWooden(),
-                new ItemStack(RockBreakModule.COPPER_CHISEL.get()));
-        work(helper, mason);
-        helper.assertBlockPresent(Blocks.AIR, rock);
-        helper.assertTrue(stored(helper, RockBreakModule.SQUARED_STONE.get()) == 1 && stored(helper, RockBreakModule.STONE_BLANK.get()) == 0,
-                "The split-off blank is squared and delivered");
-        helper.assertTrue(stored(helper, RockBreakModule.WOODEN_WEDGE.get()) == 1, "One wedge did it; the other is back in the store");
-
-        // The wall: marked with the plan on the ground the way a player does it, four long and two high.
-        ItemStack plan = new ItemStack(SettlerModule.BLUEPRINT.get());
-        use(helper, owner, plan, new BlockPos(2, 1, 7), Direction.UP);
-        use(helper, owner, plan, new BlockPos(5, 1, 6), Direction.UP);
-        // Two corners on a diagonal now mark a rectangular enclosure: 4x2 ring, two high.
-        BlueprintItem.Wall ring = plan.get(SettlerModule.WALL_PLAN.get());
-        helper.assertTrue(ring.complete() && ring.cells().size() == 2 * (4 + 4), "A diagonal second mark rings the yard: " + ring.cells().size());
-        // Start over and mark the straight wall.
-        use(helper, owner, plan, new BlockPos(2, 1, 7), Direction.UP);
-        use(helper, owner, plan, new BlockPos(5, 1, 7), Direction.UP);
-        BlueprintItem.Wall wall = plan.get(SettlerModule.WALL_PLAN.get());
-        helper.assertTrue(wall.complete() && wall.cells().size() == 8, "Four long, two high: " + wall.cells().size());
-        owner.setItemInHand(InteractionHand.MAIN_HAND, plan);
-        mason.interact(owner, InteractionHand.MAIN_HAND);
-        helper.assertTrue(mason.sheet().has(SettlerModule.WALL_PLAN.get()), "He takes the plan");
-        stock(helper, new ItemStack(RockBreakModule.SQUARED_STONE.get(), 6));
-        work(helper, mason);
-        int laid = 0;
-        for (int x = 2; x <= 5; x++) {
-            for (int y = 2; y <= 3; y++) {
-                if (helper.getBlockState(new BlockPos(x, y, 7)).is(SettlerModule.ASHLAR.get())) laid++;
-            }
-        }
-        helper.assertTrue(laid == 7 && helper.getBlockState(new BlockPos(2, 2, 7)).is(SettlerModule.ASHLAR.get())
-                && !helper.getBlockState(new BlockPos(5, 3, 7)).is(SettlerModule.ASHLAR.get()),
-                "Seven squared stones lay seven blocks, bottom course first: " + laid);
-        helper.assertTrue(stored(helper, RockBreakModule.SQUARED_STONE.get()) == 0, "One stone a block");
-        // No squared stone left: a brick finishes the wall, and mortar from the store points it.
-        stock(helper, new ItemStack(Items.BRICKS), new ItemStack(com.trtr.lime.LimeModule.HYDRAULIC_MORTAR.get()));
-        work(helper, mason);
-        helper.assertBlockPresent(com.trtr.lime.LimeModule.MORTARED_BRICKS.get(), new BlockPos(5, 3, 7));
-        finish(helper, settlement);
-    }
-
-    @GameTest(template = "empty")
-    public static void smithForgesTheOrderAndIsBurntWithoutAnApron(GameTestHelper helper) {
+    public static void aSteelToolIsQuenchedAndTemperedAndTheSmithBurntWithoutAnApron(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         floor(helper, Blocks.DIRT);
         FakePlayer owner = player(helper, "smith-owner");
@@ -339,17 +247,12 @@ public class SettlerWorksGameTests {
         helper.assertTrue(smith.getHealth() < health && smith.injuredToday(),
                 "Four blows on hot iron without an apron: the sparks burnt him (" + smith.getHealth() + ")");
 
-        // With a leather apron on (handed over like any gear) the second head costs him nothing.
-        owner.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(LifeModule.LEATHER_APRON.get()));
-        smith.interact(owner, InteractionHand.MAIN_HAND);
-        helper.assertTrue(smith.gear().contains(com.trtr.process.ProtectionRules.Gear.APRON), "He wears the apron");
-        smith.invulnerableTime = 0;
-        health = smith.getHealth();
-        forge(helper, smith, hearth, anvil, hoeHead, 2);
-        helper.assertTrue(stored(helper, hoeHead) == 2 && smith.getHealth() == health, "The second head, and no burn");
-        helper.assertTrue(stored(helper, ForgeModule.WROUGHT_IRON_BAR.get()) == 0 && smith.carried(Workpieces::isBar) == 0
-                && anvil.piece().isEmpty() && hearth.isEmpty(), "Two bars a head: four bars, two heads, nothing left over");
-        helper.assertTrue(smith.carried(stack -> stack.is(ToolKind.HAMMER.tool())) == 1, "He keeps his hammer");
+        int bars = stored(helper, ForgeModule.WROUGHT_IRON_BAR.get()) + smith.carried(Workpieces::isBar) + (Workpieces.isBar(anvil.piece()) ? Workpieces.stock(anvil.piece()).bars() : 0);
+        for (ItemStack piece = hearth.isEmpty() ? ItemStack.EMPTY : hearth.take(hearth.hottestSlot()); !piece.isEmpty();
+                piece = hearth.isEmpty() ? ItemStack.EMPTY : hearth.take(hearth.hottestSlot())) {
+            if (Workpieces.isBar(piece)) bars += Workpieces.stock(piece).bars();
+        }
+        helper.assertTrue(bars == 2, "Two bars of the four went into it: " + bars + " left");
         finish(helper, settlement);
     }
 
@@ -374,86 +277,13 @@ public class SettlerWorksGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void carpenterWorksTheBenchPatternAndHerderTendsThePen(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        floor(helper, Blocks.DIRT);
-        FakePlayer owner = player(helper, "wood-owner");
-        Settlement settlement = settlement(helper, owner);
-        civ(helper, 4);
-        BlockPos benchPos = new BlockPos(6, 2, 2);
-        helper.setBlock(benchPos, com.trtr.power.PowerModule.WOODWORKING_BENCH.get());
-        // the bench now needs its saw, plane and chisel (docs/013): the settlement's bench has them hanging on it
-        var bench = (com.trtr.power.WoodworkingBenchBlockEntity) helper.getBlockEntity(benchPos);
-        for (String tool : new String[] {"iron_saw", "hand_plane", "iron_chisel"}) {
-            bench.hang(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
-                    net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(TRTR.MODID, tool))));
-        }
-        Item gear = com.trtr.power.PowerModule.WOODEN_GEAR.get();
-        SettlerEntity carpenter = settler(helper, settlement);
-        helper.assertTrue(assign(helper, owner, carpenter, benchPos) != null, "The owner has made nothing at a bench yet");
-        owner.getInventory().add(new ItemStack(gear));
-        Mastery.scan(level, owner);
-        owner.getInventory().clearContent();
-        helper.assertTrue(assign(helper, owner, carpenter, benchPos) == null && carpenter.profession() == Professions.CARPENTER, "A carpenter");
-        // The bench's pattern is his order: wooden gears, four planks and a stick each.
-        stock(helper, new ItemStack(Items.OAK_PLANKS, 9), new ItemStack(Items.STICK, 3));
-        work(helper, carpenter);
-        helper.assertTrue(stored(helper, gear) == 2 && stored(helper, Items.OAK_PLANKS) == 1 && stored(helper, Items.STICK) == 1
-                && carpenter.carriedCount() == 0, "Two gears from eight planks and two sticks; the odd plank stays: " + stored(helper, gear));
-
-        // The herder: manure from the pen, wool off the sheep, and wheat to a pair of cows while the herd is small.
-        BlockPos penPos = new BlockPos(4, 2, 6);
-        helper.setBlock(penPos, LifeModule.MANURE_PEN.get());
-        var pen = (com.trtr.life.LifeBlockEntities.VatBlockEntity) helper.getBlockEntity(penPos);
-        var cowA = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.COW, penPos.east());
-        var cowB = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.COW, penPos.west());
-        var sheep = helper.spawnWithNoFreeWill(net.minecraft.world.entity.EntityType.SHEEP, penPos.north());
-        SettlerEntity herder = settler(helper, settlement);
-        helper.assertTrue(assign(helper, owner, herder, penPos) != null, "The owner has never kept animals");
-        owner.getInventory().add(new ItemStack(LifeModule.MANURE.get()));
-        Mastery.scan(level, owner);
-        owner.getInventory().clearContent();
-        helper.assertTrue(assign(helper, owner, herder, penPos) == null && herder.profession() == Professions.HERDER, "A herder");
-        pen.setStart(level.getGameTime());
-        pen.advance(24000);
-        stock(helper, new ItemStack(Items.WHEAT, 6));
-        work(helper, herder);
-        helper.assertTrue(stored(helper, LifeModule.MANURE.get()) == 3, "A day of three animals: three manure, got " + stored(helper, LifeModule.MANURE.get()));
-        helper.assertTrue(sheep.isSheared() && stored(helper, stack -> stack.is(net.minecraft.tags.ItemTags.WOOL)) == 1, "The sheep is shorn, its wool in the store");
-        helper.assertTrue(cowA.isInLove() && cowB.isInLove() && stored(helper, Items.WHEAT) == 4 && herder.carriedCount() == 0,
-                "One pair fed a day, two wheat: " + stored(helper, Items.WHEAT));
-        cowA.discard();
-        cowB.discard();
-        sheep.discard();
-        finish(helper, settlement);
-    }
-
-    @GameTest(template = "empty")
-    public static void farmerManuresHungrySoilAndNobodyWorksInAnotherSettlement(GameTestHelper helper) {
+    public static void nobodyWorksOrLaysARouteInAnotherSettlement(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         floor(helper, Blocks.DIRT);
         FakePlayer owner = player(helper, "soil-owner");
         FakePlayer stranger = player(helper, "soil-stranger");
         Settlement settlement = settlement(helper, owner);
         civ(helper, 4);
-        BlockPos flagPos = new BlockPos(4, 2, 4);
-        BlockPos plot = new BlockPos(5, 1, 4);
-        helper.setBlock(flagPos, SettlerModule.FIELD_FLAG.get());
-        helper.setBlock(plot, Blocks.FARMLAND);
-        BlockPos soilPos = helper.absolutePos(plot);
-        var worn = com.trtr.life.Soils.get(level, soilPos);
-        com.trtr.life.Soils.set(level, soilPos, new com.trtr.process.SoilRules.Soil(10, 10, 10, worn.ph(), worn.leach(), worn.burned(), worn.fallowSince()));
-        Mastery.grant(level, owner.getUUID(), Professions.FARMER.id());
-        SettlerEntity farmer = settler(helper, settlement);
-        helper.assertTrue(assign(helper, owner, farmer, flagPos) == null, "A farmer");
-        farmer.setWorkRadius(2);
-        stock(helper, new ItemStack(LifeModule.MANURE.get(), 2), new ItemStack(LifeModule.AGRICULTURAL_LIME.get(), 2));
-        work(helper, farmer);
-        var fed = com.trtr.life.Soils.get(level, soilPos);
-        helper.assertTrue(fed.n() > 10 && stored(helper, LifeModule.MANURE.get()) < 2, "Manure from the store went on the worn plot: N " + fed.n());
-        helper.assertTrue(stored(helper, LifeModule.AGRICULTURAL_LIME.get()) == 2, "Lime changes the soil's reaction: he leaves that to the owner");
-        com.trtr.life.Soils.set(level, soilPos, worn);
-
         // docs/021 六: a workstation or a route end inside somebody else's settlement is not his to use.
         BlockPos theirs = new BlockPos(8, 2, 8);
         Settlement other = com.trtr.settler.SettlementData.get(level).create(helper.absolutePos(theirs), stranger.getUUID(), 0);
@@ -490,50 +320,6 @@ public class SettlerWorksGameTests {
         BlockState state = flag(SettlerModule.ROUTE_FLAG.get(), Direction.NORTH);
         helper.setBlock(far, state);
         state.getBlock().setPlacedBy(helper.getLevel(), helper.absolutePos(far), state, player, held);
-    }
-
-    @GameTest(template = "empty")
-    public static void carterHaulsAlongALinkedRouteAndRoadsShortenTheTrip(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        floor(helper, Blocks.DIRT);
-        FakePlayer owner = player(helper, "carter-owner");
-        FakePlayer stranger = player(helper, "carter-stranger");
-        Settlement settlement = settlement(helper, owner);
-        civ(helper, 4);
-        BlockPos depot = new BlockPos(7, 2, 6); // by the mine: a barrel of ore
-        BlockPos home = new BlockPos(2, 2, 1); // inside the reach of the storage flag
-        BarrelBlockEntity barrel = barrel(helper, new BlockPos(7, 2, 7), new ItemStack(TRTRItems.MALACHITE_CHUNK.get(), 40),
-                new ItemStack(TRTRItems.LOOSE_STONE.get(), 12));
-        helper.setBlock(depot, flag(SettlerModule.ROUTE_FLAG.get(), Direction.NORTH));
-        SettlerEntity carter = settler(helper, settlement);
-        helper.assertTrue(assign(helper, owner, carter, depot) != null, "Nobody has laid out a route yet");
-        plant(helper, stranger, depot, home);
-        helper.assertTrue(settlement.routeEnd(helper.absolutePos(depot)) == null, "A stranger cannot link a route in this settlement");
-        plant(helper, owner, depot, home);
-        helper.assertTrue(helper.absolutePos(home).equals(settlement.routeEnd(helper.absolutePos(depot)))
-                && helper.absolutePos(depot).equals(settlement.routeEnd(helper.absolutePos(home))), "Linked both ways");
-        helper.assertTrue(assign(helper, owner, carter, depot) == null && carter.profession() == Professions.CARTER, "A carter");
-
-        work(helper, carter);
-        helper.assertTrue(barrel.isEmpty() && stored(helper, TRTRItems.MALACHITE_CHUNK.get()) == 40
-                && stored(helper, TRTRItems.LOOSE_STONE.get()) == 12 && carter.carriedCount() == 0,
-                "Everything at the depot is in the communal store");
-
-        // Roads: the same trip over stone slabs takes two thirds of the time, and he walks faster on them.
-        BlockPos from = helper.absolutePos(depot);
-        BlockPos to = helper.absolutePos(home);
-        int rough = CarterJob.tripTicks(level, from, to);
-        helper.assertTrue(carter.updateRoadSpeed(level) == 1.0, "Bare earth");
-        floor(helper, SettlerModule.STONE_SLAB_ROAD.get());
-        int paved = CarterJob.tripTicks(level, from, to);
-        helper.assertTrue(paved == RoadRules.tripTicks(Math.sqrt(from.distSqr(to)), 1.5) && paved < rough * 0.7,
-                "Paved: " + paved + " ticks against " + rough);
-        helper.assertTrue(carter.updateRoadSpeed(level) == 1.5, "He walks half as fast again on slabs");
-        floor(helper, SettlerModule.PACKED_EARTH_ROAD.get());
-        helper.assertTrue(CarterJob.tripTicks(level, from, to) > paved && CarterJob.tripTicks(level, from, to) < rough, "Packed earth lies between");
-        helper.setBlock(depot, Blocks.AIR);
-        helper.assertTrue(settlement.routeEnd(to) == null, "Pulling up a flag breaks the route");
-        finish(helper, settlement);
     }
 
     @GameTest(template = "empty")
@@ -589,6 +375,74 @@ public class SettlerWorksGameTests {
         helper.assertTrue(cargo.isEmpty() && landing.countItem(Items.COBBLESTONE) == 20 * 64 && barge.cargo().isEmpty()
                 && barge.distanceToSqr(berth) < 9, "One trip there and back with the barge: " + helper.relativeVec(barge.position()));
         barge.discard();
+        finish(helper, settlement);
+    }
+
+    private static Mixture mix(Object... parts) {
+        Mixture mixture = Mixture.empty(Heat.AMBIENT_K);
+        for (int i = 0; i < parts.length; i += 2) {
+            mixture = mixture.plus((Substance) parts[i], ((Number) parts[i + 1]).doubleValue());
+        }
+        return mixture;
+    }
+
+    @GameTest(template = "empty")
+    public static void electricianHangsAnodesFeedsAluminaAndTapsThePot(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        floor(helper, Blocks.DIRT);
+        FakePlayer owner = player(helper, "electrician-owner");
+        Settlement settlement = settlement(helper, owner);
+        BlockPos potPos = CENTER;
+        helper.setBlock(potPos, ElectricModule.HALL_HEROULT_CELL.get());
+        helper.setBlock(potPos.south(), ElectricModule.LEAD_ACID_BATTERY.get());
+        CellBlockEntity pot = (CellBlockEntity) helper.getBlockEntity(potPos);
+        BatteryBlockEntity battery = (BatteryBlockEntity) helper.getBlockEntity(potPos.south());
+        battery.fill();
+        battery.setStoredJoules(com.trtr.process.ElectricSources.LEAD_ACID_JOULES);
+        for (BlockPos pos : new BlockPos[] {potPos, potPos.south()}) {
+            ElectricEndpoint endpoint = (ElectricEndpoint) helper.getBlockEntity(pos);
+            endpoint.ensureElectricJoined();
+            endpoint.refreshElectricLinks();
+        }
+        helper.assertTrue(pot.charge(mix(ElectricSubstances.CRYOLITE, 10, ElectricSubstances.ALUMINA, 6)), "The owner makes up the bath");
+
+        SettlerEntity electrician = settler(helper, settlement);
+        civ(helper, 7);
+        helper.assertTrue(assign(helper, owner, electrician, potPos) != null, "No cell has made anything yet: no electricians");
+        civ(helper, 8);
+        helper.assertTrue(assign(helper, owner, electrician, potPos) == null && electrician.profession() == Professions.ELECTRICIAN, "An electrician");
+
+        ItemStack alumina = FluidItems.crystals(mix(ElectricSubstances.ALUMINA, 3));
+        alumina.setCount(2);
+        stock(helper, new ItemStack(SynthesisModule.CARBON_ANODE.get(), 2), new ItemStack(Items.CHARCOAL, 4), alumina);
+        work(helper, electrician);
+        double anode = pot.anode().amountOf(TRTRSubstances.CARBON);
+        helper.assertTrue(anode >= 15 && pot.ready() && stored(helper, SynthesisModule.CARBON_ANODE.get()) == 1 && stored(helper, Items.CHARCOAL) == 4,
+                "He hangs one anode block, not the charcoal: " + anode);
+        helper.assertTrue(stored(helper, stack -> stack.is(alumina.getItem())) == 2, "No alumina while the pot is content");
+
+        for (int second = 0; second < 200 && pot.temperature() < 1230; second++) {
+            helper.assertTrue(ElectricNetwork.settle(level, helper.absolutePos(potPos)) != null, "The pot is on the grid");
+        }
+        helper.assertTrue(pot.temperature() >= 1230, "Its own current melts the bath: " + pot.temperature());
+        double faraday = Electrolysis.COULOMBS_PER_MOL;
+        for (int second = 0; second < 40 && !pot.anodeEffect(); second++) pot.electrolyse(3 * faraday, 1);
+        helper.assertTrue(pot.anodeEffect(), "Unfed, the pot starves into anode effect");
+        double starved = pot.deposit().amountOf(ElectricSubstances.ALUMINUM);
+        work(helper, electrician);
+        helper.assertTrue(stored(helper, stack -> stack.is(alumina.getItem())) == 1, "He breaks the crust and feeds one measure of alumina");
+        // The metal already made is tapped in the same visit: more than ten mol had collected.
+        ItemStack metal = ItemStack.EMPTY;
+        var chest = SettlerGameTests.chest(helper);
+        for (int slot = 0; slot < chest.getContainerSize(); slot++) {
+            if (chest.getItem(slot).is(ElectricModule.METAL_BUTTON.get())) metal = chest.getItem(slot);
+        }
+        helper.assertTrue(starved >= 10 && Math.abs(Compositions.of(metal).amountOf(ElectricSubstances.ALUMINUM) - starved) < 0.01
+                && pot.deposit().isEmpty(), "Tapped aluminium is in the store: " + starved + " mol, got "
+                + Compositions.of(metal).amountOf(ElectricSubstances.ALUMINUM));
+        pot.electrolyse(3 * faraday, 1);
+        helper.assertTrue(!pot.anodeEffect() && pot.deposit().amountOf(ElectricSubstances.ALUMINUM) > 0.99, "Fed again, it makes metal again");
+        helper.assertTrue(!electrician.workStep() && electrician.carriedCount() == 0, "And he stands by");
         finish(helper, settlement);
     }
 }

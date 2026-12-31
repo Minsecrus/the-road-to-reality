@@ -11,16 +11,18 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * 热工件（docs/013 火钳）：烫手的铁件要用钳子夹，和玩家一样——夹一次耗一点钳子的耐久，钳子烧坏就夹不起来；
- * 身上带着烫手的工件又没有钳子，每秒烫一下（手套只管到 600 K）。
+ * 身上带着烫手的工件又没有钳子，烫一下就松手，工件掉在脚边（手套只管到 600 K）。
  */
 public final class HotHands {
     public static final Predicate<ItemStack> TONGS = stack -> stack.getItem() instanceof TongsItem;
 
-    /** 每秒看一眼他身上有没有拿不得的热工件。返回这一秒有没有烫着。 */
+    /** 每秒看一眼他身上有没有拿不得的热工件：有就烫一下、扔掉它。返回这一秒有没有烫着。 */
     public static boolean second(SettlerEntity worker, ServerLevel level) {
         if (worker.carried(TONGS) > 0) return false;
         ItemStack hot = worker.findCarried(stack -> tooHot(worker, stack, level.getGameTime()));
-        return !hot.isEmpty() && worker.scald(1.0F);
+        if (hot.isEmpty() || !worker.scald(1.0F)) return false;
+        worker.spawnAtLocation(hot.copyAndClear());
+        return true;
     }
 
     private static boolean tooHot(SettlerEntity worker, ItemStack stack, long now) {

@@ -126,7 +126,8 @@ public class SettlerEntity extends PathfinderMob {
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes().add(Attributes.MAX_HEALTH, 20.0).add(Attributes.MOVEMENT_SPEED, 0.3)
-                .add(Attributes.FOLLOW_RANGE, 48.0);
+                .add(Attributes.FOLLOW_RANGE, 48.0)
+                .add(Attributes.WATER_MOVEMENT_EFFICIENCY, 0.5); // he can wade up a running ditch; without it a trickle carries him off
     }
 
     @Override

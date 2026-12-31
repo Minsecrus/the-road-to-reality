@@ -154,12 +154,20 @@ public class SettlerReturnGameTests {
         }
     }
 
-    /** Twenty stacks stand by the far flag, more than a man can carry. He loads the ox cart, leads it home, unloads and brings it back. */
+    /** Twenty stacks stand by the far flag, more than a man can carry. He loads the ox cart, leads it home through a gate two blocks wide and
+     *  over a ridge two blocks high, unloads and brings it back. */
     @GameTest(template = "plant", batch = "settler_haul", timeoutTicks = 4000)
     public static void theCarterLeadsAnOxCartHomeAndBack(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) helper.setBlock(new BlockPos(x, 1, z), SettlerModule.PACKED_EARTH_ROAD.get());
+        }
+        level.setDayTime(1000); // nobody sets out at night, and other tests have let the day run on
+        for (int x = 0; x < 16; x++) {
+            for (int z = 5; z <= 8; z++) {
+                for (int y = 2; y <= (z == 6 || z == 7 ? 3 : 2); y++) helper.setBlock(new BlockPos(x, y, z), SettlerModule.PACKED_EARTH_ROAD.get());
+            }
+            for (int y = 2; y <= 3 && x != 7 && x != 8; y++) helper.setBlock(new BlockPos(x, y, 9), Blocks.STONE_BRICKS);
         }
         Settlement settlement = settlement(helper, player(helper, "cart-owner"));
         settlement.setRadius(16);
@@ -178,14 +186,15 @@ public class SettlerReturnGameTests {
         Cow ox = helper.spawn(EntityType.COW, new Vec3(10.5, 2, 11.3));
         cart.hitch(ox);
         SettlerEntity carter = settler(helper, settlement);
+        carter.setPos(Vec3.atBottomCenterOf(helper.absolutePos(depot.west())));
         carter.assign(Professions.CARTER, helper.absolutePos(depot));
 
         boolean[] away = {false};
-        helper.onEachTick(() -> away[0] |= cart.distanceToSqr(at) > 25);
+        helper.onEachTick(() -> away[0] |= helper.relativeVec(cart.position()).z < 7);
         helper.succeedWhen(() -> {
             helper.assertTrue(stored(helper, Items.COBBLESTONE) == 20 * 64, "All twenty stacks are in the store: " + stored(helper, Items.COBBLESTONE)
                     + "; cart " + helper.relativeVec(cart.position()) + ", ox " + helper.relativeVec(ox.position()) + ", carter " + helper.relativeVec(carter.position()));
-            helper.assertTrue(away[0] && cart.isEmpty() && cart.hitched(), "The cart went there itself");
+            helper.assertTrue(away[0] && cart.isEmpty() && cart.hitched(), "The cart went over the ridge itself");
             helper.assertTrue(cart.distanceToSqr(Vec3.atCenterOf(helper.absolutePos(depot))) < 81, "and is back at the depot: " + helper.relativeVec(cart.position()));
             cart.unhitch();
             cart.discard();

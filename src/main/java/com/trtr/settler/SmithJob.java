@@ -56,8 +56,9 @@ import org.jetbrains.annotations.Nullable;
 public final class SmithJob extends Profession {
     public static final int ANVIL_RANGE = 3;
     public static final int FUEL = 8;
-    private static final Predicate<ItemStack> HAMMER =
-            stack -> stack.is(ToolKind.HAMMER.tool()) || stack.is(TRTRItems.STONE_HAMMER.get());
+    private static final Predicate<ItemStack> FORGING_HAMMER = stack -> stack.is(ToolKind.HAMMER.tool());
+    /** 打铁有锻锤就用锻锤；石锤也打得动，坏得快。 */
+    private static final Predicate<ItemStack> HAMMER = FORGING_HAMMER.or(stack -> stack.is(TRTRItems.STONE_HAMMER.get()));
     /** 淬火的水、油要在锻炉这么近。 */
     public static final int QUENCH_RANGE = 4;
     /** 烧到这么热才夹去淬：离奥氏体化温度留了走几步路的余地。 */
@@ -242,7 +243,8 @@ public final class SmithJob extends Profession {
             return null;
         }
         Predicate<ItemStack> keep = TOOLS.or(CHARCOAL).or(stock).or(GLASS_HARD).or(shingle ? BLOOM : stack -> false);
-        for (Predicate<ItemStack> tool : List.of(HAMMER, TONGS, product.target().holes() > 0 ? PUNCH : HAMMER)) {
+        Predicate<ItemStack> hammer = available(worker, level, new Need(FORGING_HAMMER, 1)) ? FORGING_HAMMER : HAMMER;
+        for (Predicate<ItemStack> tool : List.of(hammer, TONGS, product.target().holes() > 0 ? PUNCH : hammer)) {
             if (worker.carried(tool) > 0) continue;
             Task fetch = fetch(worker, level, tool, 1);
             if (fetch == null) report(worker, level, tool == TONGS ? "message.trtr.smith_no_tongs" : "message.trtr.smith_no_tools");
@@ -328,6 +330,8 @@ public final class SmithJob extends Profession {
                             || zone == ForgeHeat.Zone.WELD && next != Strike.BEND;
             if (ready || next == null && !bloom && !loosePile(heating)) {
                 return new Task(station, 10, () -> {
+                    // Half a second has gone by since he looked: if it has dropped below a welding heat the blow would be wasted.
+                    if (ready && weld && Workpieces.zone(heating, level.getGameTime()) != ForgeHeat.Zone.WELD) return;
                     if (!HotHands.grip(worker, level, heating)) return;
                     ItemStack taken = hearth.take(slot);
                     if (!anvil.place(taken)) {
@@ -338,7 +342,9 @@ public final class SmithJob extends Profession {
                     }
                 });
             }
-            return weld && hearth.blastSeconds() <= BLAST_LEFT ? new Task(station, 10, hearth::pump) : null;
+            if (!weld) return null;
+            // At the bellows until it is white-hot: a smith who wanders off lets the fire drop and has to begin again.
+            return hearth.blastSeconds() <= BLAST_LEFT ? new Task(station, 10, hearth::pump) : new Task(station, 20, () -> {});
         }
         if (worker.carried(GLASS_HARD) > 0) {
             return new Task(station, 5, () -> {
@@ -381,11 +387,15 @@ public final class SmithJob extends Profession {
     }
 
     private static Task strike(SettlerEntity worker, ServerLevel level, ForgeAnvilBlockEntity anvil, Strike strike) {
-        return new Task(anvil.getBlockPos(), ForgeAnvilBlock.STRIKE_COOLDOWN, () -> blow(worker, level, anvil, strike));
+        return new Task(anvil.getBlockPos(), ForgeAnvilBlock.STRIKE_COOLDOWN, () -> {
+            ItemStack piece = anvil.piece();
+            boolean weld = Workpieces.isBloom(piece) || loosePile(piece);
+            if (!weld || Workpieces.zone(piece, level.getGameTime()) == ForgeHeat.Zone.WELD) blow(worker, level, anvil, strike);
+        });
     }
 
     private static void blow(SettlerEntity worker, ServerLevel level, ForgeAnvilBlockEntity anvil, Strike strike) {
-        ItemStack hammer = worker.findCarried(HAMMER);
+        ItemStack hammer = worker.findCarried(worker.carried(FORGING_HAMMER) > 0 ? FORGING_HAMMER : HAMMER);
         if (hammer.isEmpty()) return;
         ForgeAnvilBlockEntity.Blow[] blow = new ForgeAnvilBlockEntity.Blow[1];
         Hands.with(worker, level, player -> blow[0] = anvil.strike(player, hammer, InteractionHand.MAIN_HAND, strike));
