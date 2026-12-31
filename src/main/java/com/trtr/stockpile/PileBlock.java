@@ -113,7 +113,11 @@ public class PileBlock extends BaseEntityBlock {
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         if (level.isClientSide()) return null;
         return createTickerHelper(type, StockpileModule.PILE_ENTITY.get(), (world, pos, at, pile) -> {
-            if ((world.getGameTime() + pos.asLong()) % 20 == 0) pile.stepSecond();
+            if ((world.getGameTime() + pos.asLong()) % 20 == 0) {
+                long sample = com.trtr.integration.StepProbe.enter(); // docs/053
+                pile.stepSecond();
+                com.trtr.integration.StepProbe.exit(pile, sample);
+            }
         });
     }
 

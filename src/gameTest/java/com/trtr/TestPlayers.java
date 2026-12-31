@@ -19,9 +19,14 @@ import net.neoforged.neoforge.network.registration.NetworkRegistry;
  */
 public final class TestPlayers {
     public static ServerPlayer mock(GameTestHelper helper) {
+        return mock(helper.getLevel());
+    }
+
+    /** 同上，不经游戏测试：负载测量（{@link com.trtr.check.LoadCheck}）自己开服务器，手里没有 helper。 */
+    public static ServerPlayer mock(net.minecraft.server.level.ServerLevel level) {
         CommonListenerCookie cookie = CommonListenerCookie.createInitial(
                 new GameProfile(UUID.randomUUID(), "test-mock-player"), false);
-        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(),
+        ServerPlayer player = new ServerPlayer(level.getServer(), level,
                 cookie.gameProfile(), cookie.clientInformation()) {
             @Override
             public boolean isSpectator() {
@@ -36,7 +41,7 @@ public final class TestPlayers {
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
         NetworkRegistry.configureMockConnection(connection);
-        helper.getLevel().getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
+        level.getServer().getPlayerList().placeNewPlayer(connection, player, cookie);
         return player;
     }
 

@@ -42,7 +42,11 @@ public class VacuumDeviceBlock extends ElectricBlock {
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
         return level.isClientSide() ? null : (world, pos, at, entity) -> {
-            if (entity instanceof Stepper stepper && Math.floorMod(world.getGameTime() + pos.hashCode(), 20) == 0) stepper.stepSecond();
+            if (entity instanceof Stepper stepper && Math.floorMod(world.getGameTime() + pos.hashCode(), 20) == 0) {
+                long sample = com.trtr.integration.StepProbe.enter(); // docs/053
+                stepper.stepSecond();
+                com.trtr.integration.StepProbe.exit(entity, sample);
+            }
         };
     }
 

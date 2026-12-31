@@ -83,6 +83,20 @@ neoForge {
             systemProperty 'trtr.showcase.rebuild', (project.findProperty('showcaseRebuild') ?: 'false').toString()
             systemProperty 'trtr.showcase.clock', (project.findProperty('showcaseClock') ?: '').toString()
             systemProperty 'trtr.showcase.soakMinutes', (project.findProperty('showcaseSoakMinutes') ?: '0').toString()
+            //   -PshowcaseSampler=true (time every tick, device step and network settlement; writes run/showcase/load-report.txt)
+            systemProperty 'trtr.sampler', (project.findProperty('showcaseSampler') ?: 'false').toString()
+        }
+        // Headless measurement of what a factory costs the server (docs/053): ./gradlew runLoadCheck
+        //   -PloadScenario=watch|lines   -PloadMinutes=N (how many game minutes each step is measured for)
+        // run/load-check is wiped every time; it never touches the exhibition save.
+        loadCheck {
+            server()
+            gameDirectory = file('run/load-check')
+            programArgument '--nogui'
+            jvmArgument '-Xmx4G'
+            systemProperty 'trtr.sampler', 'true'
+            systemProperty 'trtr.loadCheck', (project.findProperty('loadScenario') ?: 'watch').toString()
+            systemProperty 'trtr.loadCheck.minutes', (project.findProperty('loadMinutes') ?: '3').toString()
         }
         // Throwaway world in which every hazard exhibit is set off and its outcome reported (docs/035):
         // ./gradlew proveShowcaseHazards   (run/showcase-hazards is wiped every time; the saved exhibition is not touched)
@@ -291,6 +305,30 @@ tasks.matching { it.name == 'runShowcaseHazards' }.configureEach {
                 'online-mode=false', 'server-port=0', 'server-ip=127.0.0.1', 'enable-rcon=false', 'enable-query=false',
                 'max-tick-time=-1', 'sync-chunk-writes=false', 'view-distance=6', 'simulation-distance=6',
                 'spawn-monsters=false', 'spawn-animals=true', 'spawn-npcs=true', 'motd=TRTR showcase hazards', ''].join('\n')
+    }
+}
+
+// The load check (docs/053) builds its own world from scratch every time, so that one run never inherits
+// another's chunks. A real overworld, not the flat one the exhibition uses: chunk upkeep is what is being measured.
+tasks.matching { it.name == 'runLoadCheck' }.configureEach {
+    doFirst {
+        def dir = file('run/load-check')
+        delete new File(dir, 'world')
+        delete new File(dir, 'logs/latest.log')
+        delete new File(dir, 'load-report.txt')
+        dir.mkdirs()
+        new File(dir, 'eula.txt').text = 'eula=true\n'
+        new File(dir, 'server.properties').text = [
+                'level-seed=20241229', 'level-name=world', 'generate-structures=true',
+                'gamemode=creative', 'difficulty=peaceful', 'enable-command-block=false', 'spawn-protection=0',
+                'online-mode=false', 'server-port=0', 'server-ip=127.0.0.1', 'enable-rcon=false', 'enable-query=false',
+                'max-tick-time=-1', 'sync-chunk-writes=false', 'view-distance=6', 'simulation-distance=6',
+                'spawn-monsters=false', 'spawn-animals=true', 'spawn-npcs=true', 'motd=TRTR load check', ''].join('\n')
+    }
+    doLast {
+        def report = file('run/load-check/load-report.txt')
+        if (!report.exists()) throw new GradleException("The load check left no report (see run/load-check/logs/latest.log).")
+        println report.text
     }
 }
 

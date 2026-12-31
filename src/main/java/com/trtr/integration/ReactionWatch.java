@@ -41,8 +41,17 @@ public final class ReactionWatch {
         }
     }
 
-    /** 跑设备的一步；把这一步里发生的反应报给记录器。 */
+    /** 跑设备的一步；把这一步里发生的反应报给记录器。设备步进的计时也在这里（{@link StepProbe}，docs/053）。 */
     public static void step(BlockEntity device, Runnable work) {
+        long sample = StepProbe.enter();
+        try {
+            stepped(device, work);
+        } finally {
+            StepProbe.exit(device, sample);
+        }
+    }
+
+    private static void stepped(BlockEntity device, Runnable work) {
         BiConsumer<ServerLevel, RecordedBatch> sink = recorder;
         Level level = device.getLevel();
         if (sink == null || !(level instanceof ServerLevel server) || server.players().isEmpty()) {
