@@ -570,6 +570,7 @@ translations.update({
     'message.trtr.mason_no_tools': ('%s 停工：取石要石锤和木楔', '%s has stopped: quarrying needs a stone hammer and wooden wedges'),
     'message.trtr.smith_no_tools': ('%s 停工：打铁要锤子，冲孔还要冲子', '%s has stopped: forging needs a hammer, and a punch for holes'),
     'message.trtr.smith_no_tongs': ('%s 停工：没有火钳，拿不了红热的铁', '%s has stopped: no tongs to hold hot iron with'),
+    'message.trtr.machinist_no_stock': ('%s 停工：仓库里没有这张订单要的毛坯，或者没有车得出它的丝杠', '%s has stopped: the store has no blank for this order, or no lead screw that will cut it'),
     'message.trtr.stoker_no_water': ('%s 撤了火：锅炉快干了，又没有水可添', '%s has drawn the fire: the boiler is nearly dry and there is no water to feed it'),
     'message.trtr.stoker_pressure': ('%s 撤了火：没有安全阀，压力太高', '%s has drawn the fire: no safety valve, and the pressure is too high'),
     'message.trtr.stoker_no_valve': ('%s 不点火：锅炉没有安全阀，也没有压力表', '%s will not light it: the boiler has neither a safety valve nor a pressure gauge'),

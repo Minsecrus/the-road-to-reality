@@ -23,7 +23,8 @@ import org.jetbrains.annotations.Nullable;
  * <li>分拣台：从仓库取没选过的矿块，在台上一块块手选（工人的"手"点分拣台，废石照样每三块掉一块）；
  * 选过的矿块送进 {@value #REACH} 格内的捣矿机（有的话，出中碎），否则用锤子的规则砸成粗碎
  * （{@code Grains.crushed}）。旁边 {@value #REACH} 格内有水而没有溜槽时，再用筛子的规则把碎矿淘成精矿。</li>
- * <li>溜槽：有水流时把仓库里的碎矿、尾矿投进槽头，横档里攒下精矿就清出来交货。没有水流不干活。</li>
+ * <li>溜槽：有水流时把仓库里的碎矿投进槽头，一次不超过横档拦得住的份数，再多就全冲走了；料走完就清横档，精矿交货。
+ * 没有水流不干活。</li>
  * </ul>
  * "带徒弟"的凭据：主人背包里有过精矿。
  */
@@ -121,12 +122,21 @@ public final class OreDresserJob extends Profession {
         if (!head.hasFlow()) return null;
         if (worker.carried(FEED) > 0) {
             ItemStack feed = worker.findCarried(FEED);
-            if (head.insertItem(0, feed, true).getCount() == feed.getCount()) return null; // the head box is full
+            int load = Math.min(feed.getCount(), room(head));
+            if (load <= 0 || !head.insertItem(0, feed.copyWithCount(load), true).isEmpty()) return null; // washing the last lot
             return new Task(at, 10, () -> {
                 ItemStack ore = worker.findCarried(FEED);
-                if (!ore.isEmpty()) ore.setCount(head.insertItem(0, ore.copy(), false).getCount());
+                if (ore.isEmpty()) return;
+                ItemStack lot = ore.split(Math.min(ore.getCount(), room(head)));
+                ItemStack rest = head.insertItem(0, lot, false);
+                if (!rest.isEmpty()) worker.carry(rest);
             });
         }
-        return head.input().isEmpty() ? fetch(worker, level, FEED, BATCH) : null;
+        return head.input().isEmpty() ? fetch(worker, level, FEED, Math.min(BATCH, room(head))) : null;
+    }
+
+    /** 横档还拦得住几份：满了以后再过的矿一点也留不下。 */
+    private static int room(SluiceBlockEntity head) {
+        return SluiceBlockEntity.RIFFLE_CAPACITY * head.run().size() - head.riffleLoad() - head.input().getCount();
     }
 }

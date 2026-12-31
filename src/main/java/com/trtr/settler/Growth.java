@@ -21,7 +21,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
  * 每天结算时做一轮，不占任何人的工位，材料都从公共仓库出：
  *
  * <ul>
- * <li><b>修补住所</b>：一张床头顶上漏了天，就取一块木板补上（床头上方第二格）；一天补一处。</li>
+ * <li><b>修补住所</b>：一张床头顶上漏了天，就取一块木板，照着旁边屋顶的高度补上；一天补一处。</li>
  * <li><b>小菜地</b>：每五口人一畦，开在床位 {@value #GARDEN_RANGE} 格内露天的泥土上：翻成耕地，
  * 种下仓库里的一粒种子。菜地里熟了的作物当天收进仓库，原地用收下的种子补种。菜地不耗谁的工，也就那么几畦——
  * 它不顶替农夫。</li>
@@ -33,6 +33,7 @@ import net.minecraft.world.level.levelgen.Heightmap;
 public final class Growth {
     public static final int GARDEN_RANGE = 3;
     public static final int PEOPLE_PER_PLOT = 5;
+    private static final int HIGHEST_CEILING = 5;
 
     /** 一天的自助：返回修补了几处、新开了几畦、收了几畦（测试看）。 */
     public record Chores(int repaired, int planted, int reaped) {}
@@ -65,7 +66,7 @@ public final class Growth {
     private static int repair(ServerLevel level, Settlement settlement, List<BlockPos> beds) {
         for (BlockPos bed : beds) {
             if (level.getHeight(Heightmap.Types.MOTION_BLOCKING, bed.getX(), bed.getZ()) > bed.getY() + 1) continue;
-            BlockPos roof = bed.above(2);
+            BlockPos roof = hole(level, bed);
             if (!level.getBlockState(roof).canBeReplaced()) continue;
             List<ItemStack> plank = Store.take(level, settlement, stack -> stack.is(ItemTags.PLANKS) && stack.getItem() instanceof BlockItem, 1);
             if (plank.isEmpty()) return 0;
@@ -73,6 +74,24 @@ public final class Growth {
             return 1;
         }
         return 0;
+    }
+
+    /** 床头上方屋顶破口的那一格：周围最封得严的一层；什么屋顶都没有就在床头上方第二格搭一块。 */
+    private static BlockPos hole(ServerLevel level, BlockPos bed) {
+        BlockPos best = bed.above(2);
+        int most = 0;
+        for (int up = 2; up <= HIGHEST_CEILING; up++) {
+            BlockPos cell = bed.above(up);
+            int solid = 0;
+            for (BlockPos near : BlockPos.betweenClosed(cell.offset(-1, 0, -1), cell.offset(1, 0, 1))) {
+                if (level.getBlockState(near).blocksMotion()) solid++;
+            }
+            if (solid > most) {
+                most = solid;
+                best = cell;
+            }
+        }
+        return best;
     }
 
     private static boolean isSeed(ItemStack stack) {

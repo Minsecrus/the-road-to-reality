@@ -46,6 +46,7 @@ import com.trtr.power.WoodworkingBenchBlockEntity;
 import com.trtr.process.Blasting;
 import com.trtr.process.CharcoalHeap;
 import com.trtr.process.GlassRules;
+import com.trtr.process.SettlerRules;
 import com.trtr.process.SteamRules;
 import com.trtr.rockbreak.DrillHoleBlockEntity;
 import com.trtr.rockbreak.RockBreakModule;
@@ -517,6 +518,245 @@ public class SettlerWalkGameTests {
                     + limeKiln.temperature() + " K; " + now);
             helper.assertTrue(furnace.glass().isEmpty() && stored(helper, settlement, stack -> stack.is(LimeModule.GLASS_FLASK.get()) && !Glassware.unannealed(stack)) == 3,
                     "Three gathers in the pot, three flasks annealed, however many burst: " + furnace.glass().totalMoles() + " mol; " + now);
+        }).thenExecute(() -> finish(helper, settlement));
+    }
+
+    private static BlockPos lodging(GameTestHelper helper, int x, int z) {
+        SettlerGameTests.bed(helper, at(x, z), true);
+        return at(x + 1, z);
+    }
+
+    /**
+     * 一个聚落从没人到住满：篝火灭着、床不够都没人来，来了的走到篝火旁；人口停在上限；五个人起补屋顶、种菜园；
+     * 缺盐、没井不高兴；医馆让伤好得快一倍，烟尘只放倒一部分人，学堂教过的新人带着熟练来。
+     */
+    @GameTest(template = "yard", batch = "settler_home", skyAccess = true, timeoutTicks = 2400)
+    public static void driftersFillTheVillageUpToItsCapAndKeepHouseThere(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer owner = SettlerGameTests.player(helper, "home-owner");
+        civ(helper, 1);
+        ItemStack[] goods = new ItemStack[10];
+        java.util.Arrays.fill(goods, new ItemStack(Items.BREAD, 64));
+        for (int i = 0; i < goods.length; i++) goods[i] = goods[i].copy();
+        goods[8] = new ItemStack(Items.OAK_PLANKS, 2);
+        goods[9] = new ItemStack(Items.WHEAT_SEEDS, 2);
+        Settlement settlement = yard(helper, owner, goods);
+        settlement.setRadius(11);
+        BlockPos fire = at(12, 12);
+        long[] day = {Settlements.day(level)};
+        java.util.function.IntConsumer pass = days -> {
+            for (int i = 0; i < days; i++) Settlements.newDay(level, settlement, ++day[0]);
+        };
+        for (int z : new int[] {8, 11, 14}) lodging(helper, 8, z);
+        BlockPos leaking = at(9, 14).above(2);
+
+        helper.setBlock(fire, Blocks.CAMPFIRE.defaultBlockState().setValue(net.minecraft.world.level.block.CampfireBlock.LIT, false));
+        pass.accept(1);
+        helper.assertTrue(settlement.population() == 0, "A dead fire draws nobody");
+        helper.setBlock(fire, Blocks.CAMPFIRE);
+        helper.setBlock(leaking, Blocks.AIR);
+        pass.accept(SettlerRules.ARRIVAL_INTERVAL_DAYS);
+        helper.assertTrue(settlement.population() == 0, "Two roofed beds draw nobody");
+        helper.setBlock(leaking, Blocks.OAK_PLANKS);
+        pass.accept(SettlerRules.ARRIVAL_INTERVAL_DAYS);
+        helper.assertTrue(settlement.population() == 3, "Food for a year and three beds under a roof: " + settlement.population());
+
+        List<SettlerEntity> first = Settlements.residents(level, settlement);
+        java.util.Set<SettlerEntity> home = new java.util.HashSet<>();
+        helper.onEachTick(() -> first.stream().filter(settler -> settler.distanceToSqr(helper.absolutePos(fire).getCenter()) < 25).forEach(home::add));
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(home.size() == 3, "Not at the fire yet: " + where(helper, first.toArray(SettlerEntity[]::new))))
+                .thenExecute(() -> {
+            civ(helper, 1);
+            for (int z = 8; z <= 18; z += 2) {
+                lodging(helper, 14, z);
+                lodging(helper, 19, z);
+            }
+            // The last bed stands in a room three high, with a hole in its ceiling.
+            BlockPos bed = at(20, 18);
+            BlockPos hole = bed.above(3);
+            fill(helper, hole.offset(-1, 0, -1), hole.offset(1, 0, 1), Blocks.SPRUCE_PLANKS);
+            helper.setBlock(hole, Blocks.AIR);
+            helper.setBlock(bed.above(2), Blocks.AIR);
+            pass.accept(4 * SettlerRules.ARRIVAL_INTERVAL_DAYS);
+            helper.assertTrue(settlement.population() == SettlerRules.populationCap(1) && Settlements.emptyBeds(level, settlement) > 0,
+                    "Beds to spare, but no more than the cap: " + settlement.population());
+            helper.assertBlockPresent(Blocks.OAK_PLANKS, hole);
+            List<BlockPos> plots = new ArrayList<>();
+            for (BlockPos pos : BlockPos.betweenClosed(at(0, 0), at(25, 25))) {
+                if (helper.getBlockState(pos).is(Blocks.WHEAT)) plots.add(pos.immutable());
+            }
+            helper.assertTrue(plots.size() == 2, "Ten people keep two garden plots: " + plots);
+            for (BlockPos plot : plots) helper.setBlock(plot, Blocks.WHEAT.defaultBlockState().setValue(CropBlock.AGE, CropBlock.MAX_AGE));
+            pass.accept(1);
+            helper.assertTrue(stored(helper, settlement, stack -> stack.is(Items.WHEAT)) == 2, "The ripe wheat is in the store");
+
+            List<SettlerEntity> all = Settlements.residents(level, settlement);
+            SettlerEntity one = all.getFirst();
+            helper.assertTrue(one.satisfaction() == 60, "Fed and housed: " + one.satisfaction());
+            civ(helper, 2);
+            BlockPos well = at(12, 20);
+            SettlerGameTests.well(helper, well);
+            BarrelBlockEntity barrel = helper.getBlockEntity(BARREL.south(2));
+            barrel.setItem(20, new ItemStack(LifeModule.SALT.get()));
+            pass.accept(1);
+            helper.assertTrue(one.satisfaction() == 60, "A well, and the one portion of salt ten people eat in a day: " + one.satisfaction());
+            pass.accept(1);
+            SettlerEntity last = all.getLast();
+            helper.assertTrue(last.satisfaction() == 50, "No salt left: " + last.satisfaction());
+            helper.setBlock(well, Blocks.AIR);
+            pass.accept(1);
+            helper.assertTrue(last.satisfaction() == 40, "nor a well: " + last.satisfaction());
+
+            civ(helper, 5);
+            Runnable rockfall = () -> {
+                one.invulnerableTime = 0;
+                one.hurt(level.damageSources().fallingBlock(null), 4.0F);
+            };
+            rockfall.run();
+            pass.accept(2);
+            helper.assertTrue(one.offWorkDays() == 1, "Hurt: two days off, one of them over: " + one.offWorkDays());
+            BlockPos infirmary = at(9, 20);
+            BlockPos school = at(6, 20);
+            helper.setBlock(infirmary, SettlerModule.INFIRMARY_SIGN.get());
+            helper.setBlock(infirmary.above(2), Blocks.OAK_PLANKS);
+            pass.accept(1);
+            rockfall.run();
+            pass.accept(2);
+            helper.assertTrue(one.offWorkDays() == 0, "The infirmary has him back a day sooner");
+
+            com.trtr.environment.Pollution.addAirborne(level, helper.absolutePos(fire), 0, 400, 0, 0);
+            pass.accept(1);
+            long ill = all.stream().filter(settler -> settler.offWorkDays() > 0).count();
+            var chunk = new net.minecraft.world.level.ChunkPos(helper.absolutePos(fire));
+            for (int dx = -6; dx <= 6; dx++) {
+                for (int dz = -6; dz <= 6; dz++) com.trtr.environment.Pollution.clear(level, new net.minecraft.world.level.ChunkPos(chunk.x + dx, chunk.z + dz));
+            }
+            helper.assertTrue(ill > 0 && ill < all.size() / 2, "Smoke over the fire lays some of them up, not everybody: " + ill);
+
+            helper.setBlock(school, SettlerModule.SCHOOL_SIGN.get());
+            helper.setBlock(school.above(2), Blocks.OAK_PLANKS);
+            List<SettlerEntity> before = Settlements.residents(level, settlement);
+            for (SettlerEntity gone : first) {
+                settlement.removeResident(gone.getUUID());
+                gone.discard();
+            }
+            pass.accept(SettlerRules.ARRIVAL_INTERVAL_DAYS);
+            List<SettlerEntity> taught = Settlements.residents(level, settlement).stream().filter(settler -> !before.contains(settler)).toList();
+            helper.assertTrue(!taught.isEmpty() && taught.stream().allMatch(settler -> settler.workDays() == SettlerRules.SCHOOL_START_DAYS),
+                    "The newcomers have been to school: " + taught.size());
+            finish(helper, settlement);
+        });
+    }
+
+    /**
+     * 五个行当走着干：手选台的矿进捣矿机，碎矿上一节溜槽，一份也不冲走；机工换上订单要的丝杠；农夫只上地里缺的那样肥；
+     * 玻璃匠趁窑还热着再装一锅。锻工没有火钳：手套拿得住五百来度的铁，拿不住红的，松手掉在脚边，人受了伤。
+     */
+    @GameTest(template = "yard", batch = "settler_mill", timeoutTicks = 14000)
+    public static void oreIsStampedAndWashedAScrewChangedAHungryPlotManuredAHotPotRefilledAndHotIronDropped(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer owner = SettlerGameTests.player(helper, "mill-owner");
+        civ(helper, 6);
+        ItemStack chunks = Compositions.with(TRTRItems.MALACHITE_CHUNK.get(),
+                Mixture.of(Heat.AMBIENT_K, DressingSubstances.CHALCOPYRITE, 6).plus(TRTRSubstances.SILICA, 14));
+        ItemStack crushed = com.trtr.dressing.Grains.crushed(chunks, com.trtr.process.GrainSize.COARSE);
+        crushed.setCount(12);
+        chunks.setCount(4);
+        ItemStack batch = Compositions.with(LimeModule.GLASS_BATCH.get(), GlassRules.potashBatch(false));
+        batch.setCount(6);
+        Settlement settlement = yard(helper, owner, chunks, crushed, batch, new ItemStack(Items.CHARCOAL, 64), new ItemStack(ToolKind.HAMMER.tool()),
+                new ItemStack(IronworksModule.CRUDE_LEAD_SCREW.get()), new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get()),
+                new ItemStack(LifeModule.MANURE.get(), 6), new ItemStack(Items.BONE_MEAL, 4));
+
+        // A sorting table with a stamp mill beside it; a sluice of one box under a walled race.
+        BlockPos table = at(8, 20);
+        helper.setBlock(table, DressingModule.SORTING_TABLE.get());
+        helper.setBlock(table.east(), PowerModule.STAMP_MILL.get());
+        com.trtr.power.ProcessorBlockEntity mill = helper.getBlockEntity(table.east());
+        BlockPos sluice = at(14, 19);
+        fill(helper, sluice.north(3).west(), sluice.north().east(), Blocks.OAK_PLANKS);
+        helper.setBlock(sluice.north(), Blocks.AIR);
+        helper.setBlock(sluice, DressingModule.SLUICE.get().defaultBlockState().setValue(com.trtr.dressing.SluiceBlock.FACING, Direction.SOUTH));
+        helper.setBlock(sluice.north(2), Blocks.WATER);
+        // A screw lathe with the better screw in it, and an order that needs the crude one.
+        BlockPos lathePos = at(14, 3);
+        helper.setBlock(lathePos, IronworksModule.SCREW_LATHE.get());
+        com.trtr.ironworks.MachineToolBlockEntity lathe = helper.getBlockEntity(lathePos);
+        lathe.installScrew(new ItemStack(IronworksModule.LEAD_SCREW.get()));
+        // A plot short of nitrogen only.
+        BlockPos field = at(10, 3);
+        helper.setBlock(field, SettlerModule.FIELD_FLAG.get());
+        BlockPos plot = helper.absolutePos(at(11, 3).below());
+        helper.setBlock(at(11, 3).below(), Blocks.FARMLAND);
+        helper.setBlock(at(11, 3), Blocks.WHEAT);
+        var soil = com.trtr.life.Soils.get(level, plot);
+        com.trtr.life.Soils.set(level, plot, new com.trtr.process.SoilRules.Soil(10, 60, 60, soil.ph(), soil.leach(), soil.burned(), soil.fallowSince()));
+        BlockPos glass = at(21, 12).below();
+        helper.setBlock(glass, LimeModule.GLASS_FURNACE.get());
+        shaft(helper, glass, LimeModule.MORTARED_REFRACTORY_BRICKS.get().defaultBlockState().setValue(MasonryTags.CURED, true));
+        GlassFurnaceBlockEntity furnace = helper.getBlockEntity(glass);
+        BlockPos ovenPos = at(21, 15);
+        helper.setBlock(ovenPos, LimeModule.ANNEALING_OVEN.get());
+        AnnealingOvenBlockEntity oven = helper.getBlockEntity(ovenPos);
+        BlockPos hearth = at(20, 3);
+        helper.setBlock(hearth, ForgeModule.FORGE_HEARTH.get());
+        helper.setBlock(at(22, 3), ForgeModule.IRON_ANVIL.get());
+
+        SettlerEntity glassmaker = hire(helper, owner, settlement, Professions.GLASSMAKER, glass);
+        glassmaker.giveSheet(WorkOrderItem.of("glass/flask"));
+        SettlerEntity machinist = hire(helper, owner, settlement, Professions.MACHINIST, lathePos);
+        machinist.giveSheet(WorkOrderItem.of("machine/lead_screw"));
+        SettlerEntity farmer = hire(helper, owner, settlement, Professions.FARMER, field);
+        farmer.setWorkRadius(2);
+        SettlerEntity smith = hire(helper, owner, settlement, Professions.SMITH, hearth);
+        SettlerEntity[] all = {glassmaker, machinist, farmer, smith, hire(helper, owner, settlement, Professions.ORE_DRESSER, table),
+                hire(helper, owner, settlement, Professions.ORE_DRESSER, sluice)};
+        boolean[] refilled = {false, false};
+        var turning = new com.trtr.network.PowerSettlement.Result(1000, 400, 400, 0, 1);
+        helper.onEachTick(() -> {
+            for (int second = 0; second < 10; second++) oven.stepSecond();
+            if (level.getGameTime() % 20 == 0) {
+                mill.settled(turning);
+                lathe.settled(turning);
+            }
+            if (!refilled[0] && stored(helper, settlement, stack -> stack.is(LimeModule.GLASS_BATCH.get())) == 0
+                    && glassmaker.carried(stack -> stack.is(LimeModule.GLASS_BATCH.get())) == 0) {
+                refilled[0] = true;
+                refilled[1] = furnace.isLit();
+            }
+        });
+
+        for (ItemStack gear : new ItemStack[] {new ItemStack(LifeModule.LEATHER_GLOVES.get()), new ItemStack(LifeModule.THICK_BOOTS.get())}) {
+            owner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, gear);
+            smith.interact(owner, net.minecraft.world.InteractionHand.MAIN_HAND);
+        }
+        helper.assertTrue(!smith.hurt(level.damageSources().hotFloor(), 2.0F), "Thick boots on hot ground");
+        ItemStack bar = new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get());
+        Workpieces.setTemperature(bar, 550, level.getGameTime());
+        smith.carry(bar);
+        helper.startSequence().thenIdle(45).thenExecute(() -> {
+            helper.assertTrue(smith.carried(Workpieces::isBar) == 1 && smith.getHealth() == smith.getMaxHealth(), "Gloves hold black-hot iron: " + where(helper, smith));
+            smith.takeCarried(Workpieces::isBar);
+            ItemStack red = new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get());
+            Workpieces.setTemperature(red, 1300, level.getGameTime());
+            smith.carry(red);
+        }).thenIdle(25).thenExecute(() -> {
+            helper.assertTrue(smith.carried(Workpieces::isBar) == 0 && smith.injuredToday() && smith.getHealth() == smith.getMaxHealth() - 1,
+                    "Red-hot iron burns through them, once: " + where(helper, smith));
+            var dropped = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, smith.getBoundingBox().inflate(4), item -> Workpieces.isBar(item.getItem()));
+            helper.assertTrue(dropped.size() == 1, "It lies at his feet: " + dropped);
+        }).thenWaitUntil(() -> {
+            String now = where(helper, all);
+            int washed = stored(helper, settlement, stack -> stack.is(TRTRItems.ORE_CONCENTRATE.get()));
+            helper.assertTrue(washed == 16, "Sixteen portions of ore, sixteen of concentrate: " + washed + "; " + now);
+            helper.assertTrue(lathe.screwPrecision() == 1 && stored(helper, settlement, stack -> stack.is(IronworksModule.LEAD_SCREW.get())) == 2
+                    && Profession.reported(machinist).equals("message.trtr.machinist_no_stock"),
+                    "The screw he took out and the one he cut, and then he says he wants iron: " + now);
+            helper.assertTrue(com.trtr.life.Soils.get(level, plot).n() >= 50 && stored(helper, settlement, stack -> stack.is(Items.BONE_MEAL)) == 4
+                    && stored(helper, settlement, stack -> stack.is(LifeModule.MANURE.get())) == 2, "Four loads of dung, no bone meal: " + now);
+            helper.assertTrue(furnace.glass().isEmpty() && stored(helper, settlement, stack -> stack.is(LimeModule.GLASS_FLASK.get()) && !Glassware.unannealed(stack)) == 6,
+                    "Six gathers, six flasks: " + furnace.glass().totalMoles() + " mol, " + furnace.temperature() + " K; " + now);
+            helper.assertTrue(refilled[1], "The pot was filled again before the fire went out");
         }).thenExecute(() -> finish(helper, settlement));
     }
 

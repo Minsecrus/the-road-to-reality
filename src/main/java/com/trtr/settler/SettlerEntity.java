@@ -409,6 +409,11 @@ public class SettlerEntity extends PathfinderMob {
         return ill;
     }
 
+    /** 今天病倒了：当晚起停工养病。 */
+    void fallIll() {
+        poisonedToday = true;
+    }
+
     /** 主人不在的日子里没人走：断粮、不满都停在离开的前一天，等他回来过一个黎明再说。返回本来是不是该走了。 */
     boolean holdOut() {
         boolean leaving = SettlerRules.leaves(hungryDays, unhappyDays);
@@ -427,7 +432,7 @@ public class SettlerEntity extends PathfinderMob {
      * 再把今天新添的伤（{@link SettlerRules#INJURY_DAYS}）和病（{@link SettlerRules#SICK_DAYS}）记上。
      */
     boolean endDay(int civLevel, SettlerRules.Needs needs, int moralePenalty, boolean paid, boolean infirmary) {
-        offWorkDays = SettlerRules.offWorkAfterNight(offWorkDays, infirmary, injuredToday, poisonedToday || needs.polluted());
+        offWorkDays = SettlerRules.offWorkAfterNight(offWorkDays, infirmary, injuredToday, poisonedToday);
         injuredToday = false;
         heal(infirmary ? 10 : 4); // a night's rest: the lungs and the burns mend slowly, faster under the infirmary sign
         this.civLevel = civLevel;

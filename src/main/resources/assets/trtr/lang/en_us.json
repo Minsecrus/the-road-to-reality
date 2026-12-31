@@ -3724,5 +3724,6 @@
   "showcase.trtr.rig.lead_water": "Water from lead",
   "showcase.trtr.rig.lead_water.hint": "Fill a glass bottle: the lead tank and the vat on a lead pipe give leaded water, the one on a ceramic pipe is clean",
   "showcase.trtr.rig.hot_shaft": "Hot shaft (hazard)",
-  "showcase.trtr.rig.hot_shaft.hint": "The kiln is burning: step up to its mouth for the warning, fall in and it hurts. Break a brick to get out"
+  "showcase.trtr.rig.hot_shaft.hint": "The kiln is burning: step up to its mouth for the warning, fall in and it hurts. Break a brick to get out",
+  "message.trtr.machinist_no_stock": "%s has stopped: the store has no blank for this order, or no lead screw that will cut it"
 }

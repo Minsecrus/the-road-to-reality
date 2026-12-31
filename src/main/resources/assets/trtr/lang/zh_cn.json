@@ -3724,5 +3724,6 @@
   "showcase.trtr.rig.lead_water": "铅管里的水",
   "showcase.trtr.rig.lead_water.hint": "拿玻璃瓶右键灌水：左边铅槽和接着铅管的缸，水里有铅；右边接陶管的干净",
   "showcase.trtr.rig.hot_shaft": "热炉膛（危险）",
-  "showcase.trtr.rig.hot_shaft.hint": "窑正烧着，从台阶走上窑口会有提醒，掉进去持续受伤；爬不出来就拆一块砖"
+  "showcase.trtr.rig.hot_shaft.hint": "窑正烧着，从台阶走上窑口会有提醒，掉进去持续受伤；爬不出来就拆一块砖",
+  "message.trtr.machinist_no_stock": "%s 停工：仓库里没有这张订单要的毛坯，或者没有车得出它的丝杠"
 }

@@ -46,6 +46,8 @@ public final class SettlerRules {
     public static final int MAX_CATCH_UP_DAYS = 30;
     /** 喝脏井水：每天六个人里病倒一个；一场病三天，长此以往约有一半人躺着。 */
     public static final int FOUL_WATER_SHARE = 6;
+    /** 聚落中心的区块脏了（环境模块的任何一项过了起点）：每天也是六个人里病倒一个。 */
+    public static final int FOUL_AIR_SHARE = 6;
     /** 一个人一天喝的井水，按瓶算（汞的剂量每瓶每档 {@link ChronicLoad#MERCURY_PER_TAINT}）。 */
     public static final int DRINKS_PER_DAY = 5;
     /** 同一口坏井隔几天再提醒一次。 */
