@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "trtr:plant_oil"
+    "trtr:plant_oil",
+    "trtr:mineral_oil"
   ]
 }

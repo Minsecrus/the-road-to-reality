@@ -4953,5 +4953,21 @@
   "tag.item.trtr.engine_lubricants": "Engine Lubricants",
   "tag.item.trtr.ore_chunks": "Ore Chunks",
   "tag.item.trtr.ore_lumps": "Ore Lumps",
-  "tag.item.trtr.timber_preservatives": "Timber Preservatives"
+  "tag.item.trtr.timber_preservatives": "Timber Preservatives",
+  "item.trtr.mineral_oil": "Mineral Oil",
+  "tooltip.trtr.mineral_oil": "The lube cut set in the tank bottom: fills the oil breaker as insulating oil",
+  "compat.trtr.category.petroleum": "Petroleum",
+  "compat.trtr.cond.derrick": "%s kW at the rotary table, %s seconds a block at full power; a pipe joint per 8 blocks, a bit lasts 40",
+  "compat.trtr.cond.mud_holds": "Mud weight: s.g. %s for a normal trap, %s over a gas cap (add barite) — lighter mud means a blowout",
+  "compat.trtr.cond.separator": "Settling at %s mB a second: gas off the top, brine into the vessel below, oil out at the side",
+  "compat.trtr.cond.batch_still": "The still boils one cut after another; boilers within %s K come over together, three column sections cut that to %s K",
+  "compat.trtr.cond.column": "Up to %s trays on the reboiler, %s K at the top: each tray draws its own range, all cuts at once",
+  "compat.trtr.cond.column_sulfur": "The sulfur (benzothiophene, boiling at %s K) rides beside kerosene (%s K): no tower parts them, only hydrogen",
+  "compat.trtr.cond.cracking": "Above %s K the long chains break into petrol and olefin gas; hold the olefins for the polymers to come",
+  "compat.trtr.cond.cat_coke": "Coke fouls the clay; at %s times the catalyst it is done — sneak-use to rake it out",
+  "compat.trtr.cond.hydrotreat": "Hydrogen at %s K, %s parts to one of sulfur; the hydrogen sulfide goes off the top to the acid works",
+  "compat.trtr.cond.tank_bottoms": "Mineral oil (melting at %s K) and wax (%s K) set in the tank bottom; scrape them out with the asphalt",
+  "compat.trtr.cond.burner": "%s mB of oil mist a second into the lit boiler beside it; sour oil burns to sulfur dioxide",
+  "compat.trtr.cond.kerosene": "The lamp takes %s mB a minute, the heater %s; over %s%% sulfur it smokes and gives off sulfur dioxide",
+  "compat.trtr.cond.oiled": "An oiled bearing or gear loses %s%% less for a game day; one can gives %s oilings"
 }

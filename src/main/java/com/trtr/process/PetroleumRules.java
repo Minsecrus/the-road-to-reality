@@ -130,6 +130,21 @@ public final class PetroleumRules {
         }
     }
 
+    // 三种性子的地层压力梯度，atm/格（供 field 和查看器条目共用，不抄两遍）
+    public static final double PARAFFINIC_GRADIENT = 0.105;
+    public static final double SOUR_GRADIENT = 0.100;
+    public static final double GAS_GRADIENT = 0.130;
+
+    /** 这种性子的井要压住的泥浆比重。 */
+    public static double holdingDensity(Character character) {
+        double gradient = switch (character) {
+            case PARAFFINIC -> PARAFFINIC_GRADIENT;
+            case SOUR_HEAVY -> SOUR_GRADIENT;
+            case GAS_RICH -> GAS_GRADIENT;
+        };
+        return gradient / MUD_ATM_PER_BLOCK;
+    }
+
     /** 油田按 256 格一片定性子：同一片里的井见到同一种油。确定性：只看种子和片的坐标。 */
     public static Field field(long worldSeed, int blockX, int blockZ) {
         Random random = new Random(worldSeed ^ (long) Math.floorDiv(blockX, 256) * 341873128712L
@@ -137,11 +152,11 @@ public final class PetroleumRules {
         Character character = Character.values()[random.nextInt(Character.values().length)];
         return switch (character) {
             // 正常压力略超静水；清黏土浆（比重 ~1.15）压得住。
-            case PARAFFINIC -> new Field(character, 0.105, 0.5, 0.004, 0.15 + 0.1 * random.nextDouble());
+            case PARAFFINIC -> new Field(character, PARAFFINIC_GRADIENT, 0.5, 0.004, 0.15 + 0.1 * random.nextDouble());
             // 重质含硫：压力正常，但硫高、沥青多。
-            case SOUR_HEAVY -> new Field(character, 0.100, 0.3, 0.030, 0.25 + 0.1 * random.nextDouble());
+            case SOUR_HEAVY -> new Field(character, SOUR_GRADIENT, 0.3, 0.030, 0.25 + 0.1 * random.nextDouble());
             // 气顶超压：要加重晶石的重泥浆（比重 ≥ 1.35）。
-            case GAS_RICH -> new Field(character, 0.130, 1.2, 0.004, 0.10 + 0.1 * random.nextDouble());
+            case GAS_RICH -> new Field(character, GAS_GRADIENT, 1.2, 0.004, 0.10 + 0.1 * random.nextDouble());
         };
     }
 
