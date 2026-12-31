@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "L",
+    "Z",
+    "B"
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:glass_lens"
+    },
+    "Z": {
+      "item": "trtr:zinc_sulfide"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    }
+  },
+  "result": {
+    "id": "trtr:scintillation_screen",
+    "count": 1
+  }
+}

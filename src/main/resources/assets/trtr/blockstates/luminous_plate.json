@@ -1,0 +1,57 @@
+{
+  "variants": {
+    "face=floor,facing=north": {
+      "model": "trtr:block/luminous_plate"
+    },
+    "face=wall,facing=north": {
+      "model": "trtr:block/luminous_plate",
+      "x": 90
+    },
+    "face=ceiling,facing=north": {
+      "model": "trtr:block/luminous_plate",
+      "x": 180
+    },
+    "face=floor,facing=east": {
+      "model": "trtr:block/luminous_plate",
+      "y": 90
+    },
+    "face=wall,facing=east": {
+      "model": "trtr:block/luminous_plate",
+      "x": 90,
+      "y": 90
+    },
+    "face=ceiling,facing=east": {
+      "model": "trtr:block/luminous_plate",
+      "x": 180,
+      "y": 90
+    },
+    "face=floor,facing=south": {
+      "model": "trtr:block/luminous_plate",
+      "y": 180
+    },
+    "face=wall,facing=south": {
+      "model": "trtr:block/luminous_plate",
+      "x": 90,
+      "y": 180
+    },
+    "face=ceiling,facing=south": {
+      "model": "trtr:block/luminous_plate",
+      "x": 180,
+      "y": 180
+    },
+    "face=floor,facing=west": {
+      "model": "trtr:block/luminous_plate",
+      "y": 270
+    },
+    "face=wall,facing=west": {
+      "model": "trtr:block/luminous_plate",
+      "x": 90,
+      "y": 270
+    },
+    "face=ceiling,facing=west": {
+      "model": "trtr:block/luminous_plate",
+      "x": 180,
+      "y": 270
+    }
+  }
+}

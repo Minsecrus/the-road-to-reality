@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:sulfur"
+    },
+    {
+      "item": "trtr:fuel_can"
+    }
+  ],
+  "result": {
+    "id": "trtr:sulfur_capsule",
+    "count": 1
+  }
+}

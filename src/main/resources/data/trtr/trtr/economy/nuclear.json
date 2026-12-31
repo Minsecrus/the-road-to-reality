@@ -1,0 +1,16 @@
+{
+  "values": {
+    "~~U": {
+      "0": 0.15
+    },
+    "~radium_barium_chloride": {
+      "8": 40
+    },
+    "trtr:pitchblende_float": {
+      "0": 0.6
+    },
+    "trtr:developed_plate": {
+      "0": 0.5
+    }
+  }
+}

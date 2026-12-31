@@ -230,6 +230,23 @@
     "trtr:cableway_tower",
     "trtr:ashlar",
     "trtr:stone_slab_road",
-    "trtr:well"
+    "trtr:well",
+    "trtr:pitchblende_ore",
+    "trtr:carnotite_ore",
+    "trtr:radiation_monitor",
+    "trtr:gamma_gauge",
+    "trtr:luminous_plate",
+    "trtr:lead_bricks",
+    "trtr:graphite_block",
+    "trtr:nuclear_graphite",
+    "trtr:rod_channel",
+    "trtr:fuel_channel",
+    "trtr:heavy_water_tank",
+    "trtr:rod_drive",
+    "trtr:pile_circulator",
+    "trtr:pile_console",
+    "trtr:heavy_water_cell",
+    "trtr:fuel_rack",
+    "trtr:fuel_cask"
   ]
 }

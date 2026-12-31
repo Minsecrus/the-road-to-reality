@@ -2,7 +2,9 @@ package com.trtr.radiation;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiFunction;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 import com.trtr.component.Compositions;
 import com.trtr.ordnance.OrdnanceModule;
@@ -16,12 +18,17 @@ import net.minecraft.world.item.ItemStack;
  * X 光管也可以直接调 {@link #expose}。
  */
 public final class Radiography {
-    private record Subject(java.util.function.Predicate<ItemStack> piece, Function<ItemStack, Component> finding) {}
+    private record Subject(Predicate<ItemStack> piece, BiFunction<Player, ItemStack, Component> finding) {}
 
     private static final List<Subject> SUBJECTS = new ArrayList<>();
 
     /** 扩展点：这种工件照出来看得见什么。 */
-    public static synchronized void register(java.util.function.Predicate<ItemStack> piece, Function<ItemStack, Component> finding) {
+    public static synchronized void register(Predicate<ItemStack> piece, Function<ItemStack, Component> finding) {
+        SUBJECTS.add(new Subject(piece, (player, stack) -> finding.apply(stack)));
+    }
+
+    /** 扩展点：一次照一整叠，把坏的挑出来（燃料棒的焊口）。finding 可以改这一叠。 */
+    public static synchronized void registerSorting(Predicate<ItemStack> piece, BiFunction<Player, ItemStack, Component> finding) {
         SUBJECTS.add(new Subject(piece, finding));
     }
 
@@ -46,7 +53,7 @@ public final class Radiography {
                 ItemStack plate = player.getInventory().getItem(slot);
                 if (!plate.is(RadiationModule.PHOTOGRAPHIC_PLATE.get()) || plate.has(RadiationModule.LAID.get())) continue;
                 plate.consume(1, player);
-                player.displayClientMessage(subject.finding.apply(piece), false);
+                player.displayClientMessage(subject.finding.apply(player, piece), false);
                 return true;
             }
             player.displayClientMessage(Component.translatable("message.trtr.radiograph.no_plate"), true);

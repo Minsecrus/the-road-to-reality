@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "axis=z,fill=0": {
+      "model": "trtr:block/fuel_channel_0"
+    },
+    "axis=z,fill=1": {
+      "model": "trtr:block/fuel_channel_1"
+    },
+    "axis=z,fill=2": {
+      "model": "trtr:block/fuel_channel_2"
+    },
+    "axis=x,fill=0": {
+      "model": "trtr:block/fuel_channel_0",
+      "y": 90
+    },
+    "axis=x,fill=1": {
+      "model": "trtr:block/fuel_channel_1",
+      "y": 90
+    },
+    "axis=x,fill=2": {
+      "model": "trtr:block/fuel_channel_2",
+      "y": 90
+    }
+  }
+}

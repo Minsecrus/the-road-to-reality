@@ -540,7 +540,7 @@ public class SettlerEntity extends PathfinderMob {
     Profession.Task planTask() {
         Profession profession = profession();
         if (isTrader() || profession == null || workstation == null || !(level() instanceof ServerLevel server)
-                || offWorkDays > 0 || avoidingFumes() || settlement() == null || !server.isLoaded(workstation)) {
+                || offWorkDays > 0 || avoidingFumes() || com.trtr.radiation.Exposure.stoodDown(this) || settlement() == null || !server.isLoaded(workstation)) {
             return null;
         }
         if (!profession.isWorkstation(server, workstation, server.getBlockState(workstation))) {

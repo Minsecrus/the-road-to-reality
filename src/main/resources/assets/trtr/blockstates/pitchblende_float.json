@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "trtr:block/pitchblende_float"
+      },
+      {
+        "model": "trtr:block/pitchblende_float",
+        "y": 90
+      },
+      {
+        "model": "trtr:block/pitchblende_float",
+        "y": 180
+      },
+      {
+        "model": "trtr:block/pitchblende_float",
+        "y": 270
+      }
+    ]
+  }
+}

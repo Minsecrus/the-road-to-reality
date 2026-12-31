@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/nuclear/geiger",
+  "display": {
+    "icon": {
+      "id": "trtr:fuel_channel"
+    },
+    "title": {
+      "translate": "advancement.trtr.nuclear.critical"
+    },
+    "description": {
+      "translate": "advancement.trtr.nuclear.critical.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "done": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "nuclear/critical"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "done"
+    ]
+  ]
+}

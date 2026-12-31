@@ -169,6 +169,25 @@ public final class Exposure {
                 pos -> level.isLoaded(pos) && level.getBlockState(pos).is(SettlerModule.INFIRMARY_SIGN.get())).isPresent();
     }
 
+    // ---- 剂量限值（剂量员发的徽章）
+
+    private static final String BADGE = "trtr_badge_day";
+
+    /** 今天领了徽章。 */
+    public static boolean badged(LivingEntity settler) {
+        return settler.getPersistentData().getLong(BADGE) == settler.level().getDayTime() / 24000 + 1;
+    }
+
+    public static void badge(LivingEntity settler) {
+        settler.getPersistentData().putLong(BADGE, settler.level().getDayTime() / 24000 + 1);
+    }
+
+    /** 戴着徽章，今天的限值用完了：下工，明天再来。 */
+    public static boolean stoodDown(LivingEntity settler) {
+        State state = of(settler);
+        return state.today >= RadiationRules.DAILY_LIMIT && state.day == settler.level().getDayTime() / 24000 && badged(settler);
+    }
+
     /** 居民的一秒（SettlerEntity.hazardSecond 调）：今天是不是照病了。 */
     public static boolean settlerSecond(ServerLevel level, LivingEntity settler) {
         return second(level, settler).ordinal() >= Stage.TIRED.ordinal();

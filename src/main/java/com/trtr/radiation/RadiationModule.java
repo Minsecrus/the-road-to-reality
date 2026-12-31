@@ -11,11 +11,15 @@ import com.trtr.TRTRBlocks;
 import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
 import com.trtr.bronze.JarItem;
+import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.FluidReactions;
 import com.trtr.chem.Heat;
+import com.trtr.chem.LeadSilverSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solubility;
+import com.trtr.chem.Substance;
 import com.trtr.chem.SynthesisReactions;
+import com.trtr.chem.SynthesisSubstances;
 import com.trtr.chem.Uranium;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
@@ -34,6 +38,8 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
@@ -82,7 +88,17 @@ public final class RadiationModule {
     public static final double RADIUM_SALT_MG = 0.3;
     public static final double RADIUM_TUBE_MG = 1;
 
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<PortioningRecipe>> PORTIONING = com.trtr.TRTRRecipes.SERIALIZERS.register(
+            "portioning", () -> new SimpleCraftingRecipeSerializer<>(PortioningRecipe::new));
+
     public static final DeferredItem<Item> YELLOWCAKE = item("yellowcake");
+    /** 一份硫化锌、硝酸银，和计数管里那根钨丝，各多少 mol。 */
+    public static final double PHOSPHOR_MOL = 0.2;
+    public static final double SILVER_NITRATE_MOL = 0.1;
+    public static final double WIRE_MOL = 0.25;
+    public static final DeferredItem<Item> ZINC_SULFIDE = item("zinc_sulfide");
+    public static final DeferredItem<Item> SILVER_NITRATE = item("silver_nitrate");
+    public static final DeferredItem<Item> COUNTER_WIRE = item("counter_wire");
     public static final DeferredItem<Item> RADIUM_BARIUM_CHLORIDE = item("radium_barium_chloride");
     public static final DeferredItem<Item> RADIUM_CONCENTRATE = item("radium_concentrate");
     public static final DeferredItem<Item> RADIUM_SALT = item("radium_salt");
@@ -130,7 +146,6 @@ public final class RadiationModule {
 
     public static void init(IEventBus modBus) {
         ATTACHMENTS.register(modBus);
-        SubstanceIngredient.init();
         chemistry();
         modBus.addListener(net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent.class, event -> event.enqueueWork(RadiationModule::sources));
         NeoForge.EVENT_BUS.addListener(PlayerTickEvent.Post.class, event -> {
@@ -183,6 +198,9 @@ public final class RadiationModule {
         VesselBlockEntity.registerSolidForm(Uranium.RADIUM_BARIUM_CHLORIDE, RADIUM_BARIUM_CHLORIDE, BARIUM_CHLORIDE_MOL);
         Compositions.registerDefault(stack -> stack.is(YELLOWCAKE.get()) ? cake : stack.is(RADIUM_BARIUM_CHLORIDE.get())
                 ? Mixture.of(Heat.AMBIENT_K, Uranium.RADIUM_BARIUM_CHLORIDE, BARIUM_CHLORIDE_MOL) : null);
+        portion(LeadSilverSubstances.SPHALERITE, PHOSPHOR_MOL, ZINC_SULFIDE);
+        portion(ElectricSubstances.SILVER_NITRATE, SILVER_NITRATE_MOL, SILVER_NITRATE);
+        portion(SynthesisSubstances.TUNGSTEN, WIRE_MOL, COUNTER_WIRE);
         KilnRecipes.register(new KilnRecipes.Rule() {
             @Override
             public boolean accepts(ItemStack stack) {
@@ -198,6 +216,13 @@ public final class RadiationModule {
             }
         });
         Radiography.init();
+        com.trtr.knowledge.Notebook.registerReactions(Uranium.all());
+    }
+
+    /** 九成以上是这种物质的一堆料，分成一份一份的；从此成分是定的，不再另记。 */
+    private static void portion(Substance substance, double mol, DeferredItem<Item> item) {
+        PortioningRecipe.register(heap -> heap.amountOf(substance) >= 0.9 * heap.totalMoles() ? heap.amountOf(substance) : 0, mol, one -> new ItemStack(item.get()));
+        Compositions.registerDefault(stack -> stack.is(item.get()) ? Mixture.of(Heat.AMBIENT_K, substance, mol) : null);
     }
 
     private static boolean isYellowcake(Mixture solids) {

@@ -292,7 +292,7 @@ ROCKS = {'shale': '沉积岩地带', 'conglomerate': '沉积岩地带', 'dolomit
 # ---------------------------------------------------------------------------------------------------- deposits
 
 DEPOSITS = {  # names and what to look for: docs/015; numbers come from the data
-    'copper_vein': '脉状铜矿', 'sandstone_copper': '砂岩铜矿', 'porphyry_copper': '斑岩铜矿', 'greisen_tin': '锡石脉', 'bog_iron': '沼铁矿',
+    'uranium_vein': '沥青铀矿脉', 'sandstone_uranium': '砂岩铀矿', 'copper_vein': '脉状铜矿', 'sandstone_copper': '砂岩铜矿', 'porphyry_copper': '斑岩铜矿', 'greisen_tin': '锡石脉', 'bog_iron': '沼铁矿',
     'sedimentary_hematite': '沉积赤铁矿', 'banded_iron_formation': '条带状铁矿', 'skarn_magnetite': '磁铁矿体', 'siderite_bed': '菱铁矿层',
     'mvt_lead_zinc': '石灰岩铅锌矿', 'hydrothermal_lead_vein': '热液铅脉', 'silver_vein': '银脉', 'quartz_gold_vein': '含金石英脉',
     'cinnabar_veins': '朱砂脉', 'volcanic_sulfur': '火山硫', 'pyrite_nodules': '黄铁矿结核', 'manganese_bed': '软锰矿层', 'chromite_pods': '铬铁矿体',

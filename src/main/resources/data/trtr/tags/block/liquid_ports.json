@@ -57,6 +57,7 @@
     {
       "id": "trtr:lead_acid_battery",
       "required": false
-    }
+    },
+    "trtr:heavy_water_cell"
   ]
 }

@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:glass_pane"
+    },
+    {
+      "item": "minecraft:glass_pane"
+    },
+    {
+      "item": "trtr:silver_nitrate"
+    },
+    {
+      "item": "trtr:salt"
+    },
+    {
+      "item": "trtr:scraped_hide"
+    },
+    {
+      "item": "minecraft:paper"
+    }
+  ],
+  "result": {
+    "id": "trtr:photographic_plate",
+    "count": 4
+  }
+}

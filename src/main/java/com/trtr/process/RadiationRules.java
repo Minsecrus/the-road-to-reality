@@ -126,7 +126,7 @@ public final class RadiationRules {
     /** 养一秒之后还剩多少没修好的剂量。 */
     public static double repaired(double dose, boolean nursed) {
         double left = dose * Math.pow(0.5, (nursed ? NURSED : 1) / (REPAIR_DAYS * SECONDS_PER_DAY));
-        return left < 0.05 ? 0 : left;
+        return left < 1e-4 ? 0 : left;
     }
 
     // ---- 沾染：单位取 MBq，铀矿尘、镭、裂变产物都折成它

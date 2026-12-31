@@ -99,6 +99,30 @@ public final class Contamination {
         }
     }
 
+    /** radius 格内最脏的一格，不到 least 的不算；没有返回 null。 */
+    @Nullable
+    public static BlockPos dirtiest(ServerLevel level, BlockPos center, int radius, double least) {
+        BlockPos worst = null;
+        double most = least;
+        long now = level.getGameTime();
+        for (int x = SectionPos.blockToSectionCoord(center.getX() - radius); x <= SectionPos.blockToSectionCoord(center.getX() + radius); x++) {
+            for (int z = SectionPos.blockToSectionCoord(center.getZ() - radius); z <= SectionPos.blockToSectionCoord(center.getZ() + radius); z++) {
+                LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+                Data data = chunk == null ? null : chunk.getExistingData(RadiationModule.CONTAMINATION).orElse(null);
+                if (data == null) continue;
+                for (Long2ObjectMap.Entry<Spot> entry : data.spots.long2ObjectEntrySet()) {
+                    BlockPos at = BlockPos.of(entry.getLongKey());
+                    double here = entry.getValue().now(now);
+                    if (here > most && at.closerThan(center, radius)) {
+                        most = here;
+                        worst = at;
+                    }
+                }
+            }
+        }
+        return worst;
+    }
+
     /** 泼一次水：这一格和四邻各冲掉一大半，水带着它散进土里。 */
     static void pour(ServerLevel level, BlockPos pos) {
         for (BlockPos near : BlockPos.betweenClosed(pos.offset(-1, -1, -1), pos.offset(1, 0, 1))) {
