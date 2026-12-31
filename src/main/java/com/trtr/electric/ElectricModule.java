@@ -225,6 +225,7 @@ public final class ElectricModule {
 
     public static void init(IEventBus modBus) {
         ElectricSubstances.all();
+        com.trtr.chem.Oils.bootstrap();
         ElectricReactions.all();
         ElectricHeat.ARC.id();
         DryCells.bootstrap();

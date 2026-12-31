@@ -8,7 +8,6 @@ import com.trtr.component.Compositions;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.knowledge.Milestones;
-import com.trtr.process.CivLedger;
 import com.trtr.process.PollutionRules;
 import com.trtr.process.PollutionRules.Load;
 import net.minecraft.core.BlockPos;
@@ -90,9 +89,9 @@ public final class EnvironmentEvents {
         }
     }
 
-    /** 隐藏成就"无烟城"的钩子：文明等级到顶，而周围 5×5 个区块四个量都在起点以下。返回是否授予。 */
+    /** 隐藏成就"无烟城"的钩子：到了电气时代，而周围 5×5 个区块四个量都在起点以下。返回是否授予。 */
     public static boolean checkSmokelessCity(ServerPlayer player) {
-        if (Civilization.level(player) < CivLedger.MAX_LEVEL || !Pollution.smokeless(player.serverLevel(), player.blockPosition())) {
+        if (Civilization.level(player) < com.trtr.civ.Milestone.ELECTROLYSIS.level() || !Pollution.smokeless(player.serverLevel(), player.blockPosition())) {
             return false;
         }
         Milestones.award(player, SMOKELESS_CITY);

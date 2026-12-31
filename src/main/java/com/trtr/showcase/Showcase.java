@@ -47,7 +47,7 @@ import org.slf4j.Logger;
  * cleared within its own plot and rebuilt, nothing outside the plots is touched.
  */
 public final class Showcase {
-    public static final int LAYOUT_VERSION = 2;
+    public static final int LAYOUT_VERSION = 3;
     /** Plot of a hall: along the street, away from it, and the height that is cleared. */
     public static final int WIDTH = 48;
     public static final int DEPTH = 96;

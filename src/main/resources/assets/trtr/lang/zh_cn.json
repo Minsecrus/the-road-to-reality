@@ -3772,5 +3772,18 @@
   "message.trtr.hand_lamp.empty": "没有电：身上带着干电池，蹲下右键换",
   "message.trtr.hand_lamp.no_cell": "身上没有干电池",
   "message.trtr.dry_cell.fitted": "装上了，电量 %s%%",
-  "message.trtr.dry_cell.left": " · 干电池 %s%%"
+  "message.trtr.dry_cell.left": " · 干电池 %s%%",
+  "civ.trtr.level.9": "石油",
+  "civ.trtr.level.10": "电子",
+  "civ.trtr.level.11": "核能",
+  "showcase.trtr.hall.grid": "交流电网",
+  "showcase.trtr.hall.grid.hint": "交流发电机、变压器、高压线、并网",
+  "showcase.trtr.hall.organic": "煤焦油",
+  "showcase.trtr.hall.organic.hint": "焦油蒸馏、染料、药、电木",
+  "showcase.trtr.hall.petroleum": "石油与内燃机",
+  "showcase.trtr.hall.petroleum.hint": "钻井、炼油、塑料橡胶、内燃机",
+  "showcase.trtr.hall.electronics": "电子",
+  "showcase.trtr.hall.electronics.hint": "电路板、电子管、收音机、晶体管",
+  "showcase.trtr.hall.nuclear": "放射性与核能",
+  "showcase.trtr.hall.nuclear.hint": "铀矿、计数器、反应堆、废料"
 }

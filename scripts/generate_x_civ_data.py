@@ -162,7 +162,7 @@ write('data/trtr/trtr/disabled_recipes/vanilla_metal.json', {'replace': False, '
 # ---- translations
 LEVELS = [('荒野', 'Wilderness'), ('定居', 'Settled'), ('铜器', 'Copper Age'), ('青铜', 'Bronze Age'),
           ('铁器', 'Iron Age'), ('钢与水力', 'Steel and Water Power'), ('蒸汽', 'Steam'), ('化工', 'Chemical Industry'),
-          ('电气', 'Electricity')]
+          ('电气', 'Electricity'), ('石油', 'Petroleum'), ('电子', 'Electronics'), ('核能', 'Nuclear Power')]
 translations = {f'civ.trtr.level.{level}': names for level, names in enumerate(LEVELS)}
 translations.update({
     'item.trtr.stone_bead': ('石珠', 'Stone Bead'),

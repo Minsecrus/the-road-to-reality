@@ -3772,5 +3772,18 @@
   "message.trtr.hand_lamp.empty": "No current: carry a dry cell and sneak-use to fit it",
   "message.trtr.hand_lamp.no_cell": "You carry no dry cell",
   "message.trtr.dry_cell.fitted": "Fitted, %s%% left",
-  "message.trtr.dry_cell.left": " · dry cell %s%%"
+  "message.trtr.dry_cell.left": " · dry cell %s%%",
+  "civ.trtr.level.9": "Petroleum",
+  "civ.trtr.level.10": "Electronics",
+  "civ.trtr.level.11": "Nuclear Power",
+  "showcase.trtr.hall.grid": "Alternating current",
+  "showcase.trtr.hall.grid.hint": "Alternators, transformers, high-voltage lines, bringing machines into step",
+  "showcase.trtr.hall.organic": "Coal tar",
+  "showcase.trtr.hall.organic.hint": "Tar distillation, dyes, medicine, Bakelite",
+  "showcase.trtr.hall.petroleum": "Petroleum and engines",
+  "showcase.trtr.hall.petroleum.hint": "Drilling, refining, plastics and rubber, engines",
+  "showcase.trtr.hall.electronics": "Electronics",
+  "showcase.trtr.hall.electronics.hint": "Circuit boards, valves, radio, transistors",
+  "showcase.trtr.hall.nuclear": "Radioactivity and nuclear power",
+  "showcase.trtr.hall.nuclear.hint": "Uranium ore, counters, reactors, waste"
 }

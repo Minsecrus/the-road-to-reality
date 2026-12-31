@@ -12,7 +12,11 @@ public enum Hall {
     STONE, FIRE("core"), BRONZE("bronze"), ROCKBREAK("rockbreak"), LIME("lime", "furnacegear"), FORGE("forge"), BLOOMERY("bloomery"),
     LEADSILVER("leadsilver"), POWER("power"), DRESSING("dressing"), MINEWORKS("mineworks", "haulage", "ropeway", "stockpile"), FLUID("fluid"), LIFE("life"),
     GEOLOGY("geology"), IRONWORKS("ironworks", "ordnance"), CHEMWORKS("chemworks", "latechem"), ELECTRIC("electric"),
-    SYNTHESIS("synthesis", "raremetals"), ENVIRONMENT("environment"), SETTLER("settler", "civ", "barge"), KNOWLEDGE("knowledge"),
+    SYNTHESIS("synthesis", "raremetals"),
+    /** Alternating current: its machines are registered by the electric module, see {@link #GRID_BLOCKS}. */
+    GRID("grid"), ORGANIC("organic"), PETROLEUM("petroleum", "polymer", "engine"), ELECTRONICS("circuit", "vacuum", "semiconductor"),
+    NUCLEAR("radiation", "reactor"),
+    ENVIRONMENT("environment"), SETTLER("settler", "civ", "barge"), KNOWLEDGE("knowledge"),
     /** Whatever belongs to a module no hall claims: content added after this layout was written. */
     ANNEX;
 
@@ -31,6 +35,7 @@ public enum Hall {
         KILN_AND_IRON(Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.BRICKS, Blocks.BRICKS),
         POWER_AND_MINE(Blocks.LIGHT_GRAY_CONCRETE, Blocks.STONE_BRICKS, Blocks.CHISELED_STONE_BRICKS),
         INDUSTRY(Blocks.WHITE_CONCRETE, Blocks.POLISHED_DEEPSLATE, Blocks.WAXED_CUT_COPPER),
+        MODERN(Blocks.CYAN_TERRACOTTA, Blocks.WHITE_CONCRETE, Blocks.LIGHT_BLUE_CONCRETE),
         LAND_AND_PEOPLE(Blocks.MOSS_BLOCK, Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS);
 
         public final Block floor, pillar, lintel;
@@ -47,10 +52,14 @@ public enum Hall {
             case STONE, FIRE, BRONZE, ROCKBREAK -> Era.STONE_AND_FIRE;
             case LIME, FORGE, BLOOMERY, LEADSILVER -> Era.KILN_AND_IRON;
             case POWER, DRESSING, MINEWORKS, FLUID -> Era.POWER_AND_MINE;
-            case IRONWORKS, CHEMWORKS, ELECTRIC, SYNTHESIS -> Era.INDUSTRY;
+            case IRONWORKS, CHEMWORKS, ELECTRIC, SYNTHESIS, GRID, ORGANIC -> Era.INDUSTRY;
+            case PETROLEUM, ELECTRONICS, NUCLEAR -> Era.MODERN;
             case LIFE, GEOLOGY, ENVIRONMENT, SETTLER, KNOWLEDGE, ANNEX -> Era.LAND_AND_PEOPLE;
         };
     }
+
+    private static final Set<String> GRID_BLOCKS = Set.of("alternator", "induction_motor", "transformer_coil", "mercury_rectifier",
+            "capacitor_bank", "synchroscope");
 
     private final List<String> modules;
 
@@ -72,6 +81,7 @@ public enum Hall {
     /** The hall that shows a registry entry of the given module. */
     public static Hall of(String module, String path) {
         if (STONE_AGE.contains(path) && (module.equals("core") || module.equals("life"))) return STONE;
+        if (GRID_BLOCKS.contains(path)) return GRID;
         for (Hall hall : values()) {
             if (hall.modules.contains(module)) return hall;
         }

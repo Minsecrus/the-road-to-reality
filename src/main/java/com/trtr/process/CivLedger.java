@@ -5,12 +5,12 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * 文明等级的账本（docs/021 一、六）。纯数值规则：每个范围（全服，或一支队伍）一个 0～8 的等级，只升不降，
+ * 文明等级的账本（docs/021 一、六）。纯数值规则：每个范围（全服，或一支队伍）一个 0～11 的等级，只升不降，
  * 降级只能由管理员显式设置。世界内容（战利品、生物掉落）始终按全部范围里的最高等级。
  */
 public final class CivLedger {
     public static final int MIN_LEVEL = 0;
-    public static final int MAX_LEVEL = 8;
+    public static final int MAX_LEVEL = 11;
     /** 全服范围，也是没有队伍的玩家所属的范围。 */
     public static final String SERVER = "";
     /** 青铜里程碑要求的最低锡含量，原子百分比。 */

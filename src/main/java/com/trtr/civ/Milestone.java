@@ -21,7 +21,13 @@ public enum Milestone {
     /** 铅室或接触法产出硫酸。 */
     SULFURIC_ACID(7),
     /** 发电机供电的电解槽产出产品。 */
-    ELECTROLYSIS(8);
+    ELECTROLYSIS(8),
+    /** 自己炼的油带动了内燃机。 */
+    PETROLEUM(9),
+    /** 装着电子管或晶体管的板子让一台机器干成了活。 */
+    ELECTRONICS(10),
+    /** 反应堆的热带动了发电机。 */
+    NUCLEAR(11);
 
     private final int level;
 
