@@ -203,6 +203,10 @@ for name in BLOCKS:
         block_loot(name, [{'rolls': 1, 'conditions': [{'condition': 'minecraft:survives_explosion'}], 'entries': [{
             'type': 'minecraft:item', 'name': f'trtr:{name}', 'functions': [{
                 'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:winding', 'trtr:core_loss']}]}]}])
+    elif name == 'transformer_coil':
+        block_loot(name, [{'rolls': 1, 'conditions': [{'condition': 'minecraft:survives_explosion'}], 'entries': [{
+            'type': 'minecraft:item', 'name': f'trtr:{name}', 'functions': [{
+                'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:core_loss']}]}]}])
     else:
         drops_self(name)
 tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name in BLOCKS], 'minecraft')
@@ -213,7 +217,7 @@ shaped('alternator', ['PWP', 'WXW', 'PBP'], {'P': P, 'W': W, 'X': '#trtr:precisi
 shaped('induction_motor', ['PWP', 'WSW', 'PCP'], {'P': P, 'W': W, 'S': 'iron_shaft', 'C': C}, kind='trtr:wound_machine')
 for name in WOUND:
     shaped(f'{name}_rewinding', ['WWW', ' M '], {'W': W, 'M': name}, output=name, kind='trtr:wound_machine')
-shaped('transformer_coil', ['PPP', 'L N', 'PPP'], {'P': P, 'L': '#minecraft:planks', 'N': N})
+shaped('transformer_coil', ['PPP', 'L N', 'PPP'], {'P': P, 'L': '#minecraft:planks', 'N': N}, kind='trtr:wound_machine')  # plates of silicon steel lose half as much
 shaped('mercury_rectifier', ['GGG', 'EME', ' T '], {'G': G, 'E': 'graphite_electrode', 'M': 'mercury_flask', 'T': 'transformer_coil'})
 shaped('capacitor_bank', ['N N', 'TLT', 'POP'], {'N': N, 'T': 'tin_ingot', 'L': 'minecraft:paper', 'P': P, 'O': 'plant_oil'})
 shaped('synchroscope', ['L L', 'WNW', 'KKK'], {'L': 'incandescent_lamp', 'W': W, 'N': N, 'K': '#minecraft:planks'})
