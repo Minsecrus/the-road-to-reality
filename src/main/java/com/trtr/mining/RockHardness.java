@@ -34,6 +34,8 @@ public final class RockHardness {
     public static final double H_FLINT = 6.5;
     public static final double H_CRUDE_STONE = 5.0;
     public static final double H_OBSIDIAN = 5.0;
+    /** 深板岩和里面的矿：比浅处的板岩（3.5）、片岩（4.5）致密，但不是花岗岩。好钢挖得动，青铜很慢，下深井是钢的时代的事。 */
+    public static final double H_DEEPSLATE = 5.5;
     /** 孔雀石是软的碳酸盐矿物，粗石镐和冷锻铜镐都切得动。 */
     public static final double H_MALACHITE = 3.0;
 
@@ -50,17 +52,13 @@ public final class RockHardness {
     private static final Map<ResourceLocation, Double> OVERRIDES = Map.ofEntries(
             Map.entry(loc("granite"), 7.0),
             Map.entry(loc("polished_granite"), 7.0),
-            Map.entry(loc("deepslate"), 7.0),
             Map.entry(loc("iron_ore"), 5.5),
-            Map.entry(loc("deepslate_iron_ore"), 5.5),
+            Map.entry(loc("lapis_ore"), 5.5),
+            Map.entry(loc("redstone_ore"), 5.5),
             Map.entry(loc("copper_ore"), 5.5),
-            Map.entry(loc("deepslate_copper_ore"), 5.5),
             Map.entry(loc("gold_ore"), 5.5),
-            Map.entry(loc("deepslate_gold_ore"), 5.5),
             Map.entry(loc("diamond_ore"), 5.5),
-            Map.entry(loc("deepslate_diamond_ore"), 5.5),
             Map.entry(loc("emerald_ore"), 5.5),
-            Map.entry(loc("deepslate_emerald_ore"), 5.5),
             // 黑曜石是火山玻璃，莫氏 5～5.5：韧性差，好钢 10 秒左右一块。按默认规则会算成 101，什么镐都挖不动。
             Map.entry(loc("obsidian"), H_OBSIDIAN),
             Map.entry(loc("crying_obsidian"), H_OBSIDIAN),
@@ -111,9 +109,13 @@ public final class RockHardness {
         if (state.is(TRTRBlocks.MALACHITE_ORE.get())) {
             return H_MALACHITE;
         }
-        Double override = OVERRIDES.get(BuiltInRegistries.BLOCK.getKey(state.getBlock()));
+        ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        Double override = OVERRIDES.get(id);
         if (override != null) {
             return override;
+        }
+        if (id.getNamespace().equals("minecraft") && id.getPath().contains("deepslate")) {
+            return H_DEEPSLATE;
         }
         if (state.is(BlockTags.MINEABLE_WITH_PICKAXE)) {
             return 1.0 + 2.0 * state.getDestroySpeed(level, pos);

@@ -146,7 +146,7 @@ tag('block', 'mineable/shovel', [f'trtr:{name}' for name, value in ROCKS.items()
     + [f'trtr:{name}' for name, value in FUEL_BLOCKS.items() if value[2] == 'shovel'], 'minecraft')
 # How a rock takes fire-setting (process.FireSetting): quartz-rich ones spall, dark and micaceous ones hold.
 tag('block', 'rocks/quartz_rich', ['minecraft:granite', 'minecraft:sandstone', 'minecraft:red_sandstone', 'trtr:quartzite', 'trtr:conglomerate'])
-tag('block', 'rocks/mafic', ['minecraft:basalt', 'trtr:gabbro', 'trtr:schist', 'trtr:slate', 'trtr:serpentinite'])
+tag('block', 'rocks/mafic', ['minecraft:basalt', 'minecraft:deepslate', 'trtr:gabbro', 'trtr:schist', 'trtr:slate', 'trtr:serpentinite'])
 tag('block', 'ochre_earth', ['trtr:gossan', 'trtr:laterite'])
 tag('block', 'base_stone_overworld', [f'trtr:{name}' for name in HARD_ROCKS], 'minecraft')
 tag('block', 'mineable/shovel', ['trtr:quartz_sand', 'trtr:diatomite', 'trtr:salt_spring'], 'minecraft')
