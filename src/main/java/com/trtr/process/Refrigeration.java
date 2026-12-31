@@ -134,9 +134,9 @@ public final class Refrigeration {
 
     /** 盘管贴着液体时的温差：夹套比空气传得好，3 K。 */
     public static final double JACKET_APPROACH_K = 3;
-    /** 各种用冷设备的设计冷量 W。制冰机按"一桶冰十五分钟冻透"定，冷藏柜按家用机组，夹套按 2000 L 容器的盘管。 */
+    /** 各种用冷设备的设计冷量 W。制冰机按一桶冰七分多钟冻透定（真实制冰池一桶要几小时，这里按游戏的节奏压短），冷藏柜按 1920 年代家用机组（1/4 马力，约 0.6 kW 冷量），夹套按 2000 L 容器的盘管。 */
     public static final double ICE_PLANT_WATTS = 12_000;
-    public static final double CABINET_WATTS = 300;
+    public static final double CABINET_WATTS = 600;
     public static final double JACKET_WATTS = 1_500;
     /** 冷库还没降到位时，每格除了抵消漏热以外多要的那一份（为玩而定：机器跟得上时，降 19 K 要一百秒上下）。 */
     public static final double PULLDOWN_WATTS_PER_CELL = 1_500;

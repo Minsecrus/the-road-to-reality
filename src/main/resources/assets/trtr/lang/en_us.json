@@ -5845,5 +5845,7 @@
   "advancement.trtr.electric.cold_cycle": "Heat Carried",
   "advancement.trtr.electric.cold_cycle.desc": "Cold is not made. The same vapour is squeezed, cooled, throttled and boiled, and comes back to where it began; the heat has moved from the cold place to the warm one.",
   "advancement.trtr.electric.summer_ice": "Ice in Summer",
-  "advancement.trtr.electric.summer_ice.desc": "No need to wait for winter, nor to climb a mountain for it."
+  "advancement.trtr.electric.summer_ice.desc": "No need to wait for winter, nor to climb a mountain for it.",
+  "showcase.trtr.rig.cold_works": "The cold works",
+  "showcase.trtr.rig.cold_works.hint": "A turbine drives the ammonia set, and one machine turns four coils: the brine jacket on the crystallising pond (hot alum liquor coming down as crystals), the kitchen cabinet, a cold store walled in insulating panel (compare the beef in the basket inside with the beef of the same day outside), and the ice plant, whose cans drop through a hopper into the ice cellar\nEmpty-hand the set for its coefficient of performance; right-click the expansion valve to change the setting — the colder it is set, the less cold the same work buys"
 }

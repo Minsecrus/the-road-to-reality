@@ -69,7 +69,7 @@ final class ColdRigs {
 
             // ---- coil two: the kitchen cabinet
             rig.set(8, 0, 5, "evaporator_coil[facing=east]");
-            rig.set(8, 0, 6, "refrigerator[facing=south]");
+            rig.set(8, 0, 6, "refrigerator[facing=north]");
             stock(rig, 8, 0, 6, today(rig, Items.BEEF));
 
             // ---- coil three: the ice plant on its posts, a hopper under it dropping the cans into the ice cellar

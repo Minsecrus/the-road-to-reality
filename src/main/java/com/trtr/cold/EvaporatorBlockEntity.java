@@ -191,7 +191,8 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
             }
             case CABINET -> {
                 RefrigeratorBlockEntity cabinet = neighbour(RefrigeratorBlockEntity.class);
-                if (cabinet != null) cabinet.addCold(fed ? jacketK() : Heat.AMBIENT_K, joules);
+                // 柜子靠空气，和冷库一样要留传热温差；夹套贴着液体才用更小的那个。
+                if (cabinet != null) cabinet.addCold(fed ? coldK + Refrigeration.APPROACH_K : Heat.AMBIENT_K, joules);
             }
             case ROOM -> {
                 ColdRooms.Room here = room(server);

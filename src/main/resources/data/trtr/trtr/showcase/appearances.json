@@ -158,6 +158,16 @@
     "trtr:ammonia_burner[facing=east,running=true]",
     "trtr:ammonia_burner[facing=east,running=false]"
   ],
+  "trtr:ammonia_compressor": [
+    "trtr:ammonia_compressor[facing=north,running=true]",
+    "trtr:ammonia_compressor[facing=north,running=false]",
+    "trtr:ammonia_compressor[facing=south,running=true]",
+    "trtr:ammonia_compressor[facing=south,running=false]",
+    "trtr:ammonia_compressor[facing=west,running=true]",
+    "trtr:ammonia_compressor[facing=west,running=false]",
+    "trtr:ammonia_compressor[facing=east,running=true]",
+    "trtr:ammonia_compressor[facing=east,running=false]"
+  ],
   "trtr:ammonia_condenser": [
     "trtr:ammonia_condenser[running=true]",
     "trtr:ammonia_condenser[running=false]"
@@ -1412,6 +1422,16 @@
     "trtr:evaporating_pan[fill=2,liquid=oil]",
     "trtr:evaporating_pan[fill=2,liquid=crude]"
   ],
+  "trtr:evaporator_coil": [
+    "trtr:evaporator_coil[facing=north,running=true]",
+    "trtr:evaporator_coil[facing=north,running=false]",
+    "trtr:evaporator_coil[facing=south,running=true]",
+    "trtr:evaporator_coil[facing=south,running=false]",
+    "trtr:evaporator_coil[facing=west,running=true]",
+    "trtr:evaporator_coil[facing=west,running=false]",
+    "trtr:evaporator_coil[facing=east,running=true]",
+    "trtr:evaporator_coil[facing=east,running=false]"
+  ],
   "trtr:exhaust_bench": [
     "trtr:exhaust_bench[facing=north,show=0]",
     "trtr:exhaust_bench[facing=north,show=1]",
@@ -1429,6 +1449,20 @@
     "trtr:exhaust_bench[facing=east,show=1]",
     "trtr:exhaust_bench[facing=east,show=2]",
     "trtr:exhaust_bench[facing=east,show=3]"
+  ],
+  "trtr:expansion_valve": [
+    "trtr:expansion_valve[facing=north,setting=chill]",
+    "trtr:expansion_valve[facing=north,setting=brine]",
+    "trtr:expansion_valve[facing=north,setting=freeze]",
+    "trtr:expansion_valve[facing=south,setting=chill]",
+    "trtr:expansion_valve[facing=south,setting=brine]",
+    "trtr:expansion_valve[facing=south,setting=freeze]",
+    "trtr:expansion_valve[facing=west,setting=chill]",
+    "trtr:expansion_valve[facing=west,setting=brine]",
+    "trtr:expansion_valve[facing=west,setting=freeze]",
+    "trtr:expansion_valve[facing=east,setting=chill]",
+    "trtr:expansion_valve[facing=east,setting=brine]",
+    "trtr:expansion_valve[facing=east,setting=freeze]"
   ],
   "trtr:extruder": [
     "trtr:extruder[facing=north,running=true]",
@@ -2136,6 +2170,16 @@
   "trtr:ice_box": [
     "trtr:ice_box"
   ],
+  "trtr:ice_plant": [
+    "trtr:ice_plant[facing=north,running=true]",
+    "trtr:ice_plant[facing=north,running=false]",
+    "trtr:ice_plant[facing=south,running=true]",
+    "trtr:ice_plant[facing=south,running=false]",
+    "trtr:ice_plant[facing=west,running=true]",
+    "trtr:ice_plant[facing=west,running=false]",
+    "trtr:ice_plant[facing=east,running=true]",
+    "trtr:ice_plant[facing=east,running=false]"
+  ],
   "trtr:incandescent_lamp": [
     "trtr:incandescent_lamp[facing=north,level=0]",
     "trtr:incandescent_lamp[facing=north,level=1]",
@@ -2238,6 +2282,9 @@
     "trtr:insulated_cable[down=false,east=false,facing=north,north=false,south=false,up=true,west=false]",
     "trtr:insulated_cable[down=false,east=false,facing=north,north=false,south=false,up=false,west=true]",
     "trtr:insulated_cable[down=false,east=false,facing=north,north=false,south=false,up=false,west=false]"
+  ],
+  "trtr:insulating_panel": [
+    "trtr:insulating_panel"
   ],
   "trtr:iron_anvil": [
     "trtr:iron_anvil[facing=north,occupied=true]",
@@ -3629,6 +3676,87 @@
   ],
   "trtr:refractory_bricks": [
     "trtr:refractory_bricks"
+  ],
+  "trtr:refrigerant_condenser": [
+    "trtr:refrigerant_condenser[facing=north]",
+    "trtr:refrigerant_condenser[facing=south]",
+    "trtr:refrigerant_condenser[facing=west]",
+    "trtr:refrigerant_condenser[facing=east]"
+  ],
+  "trtr:refrigerant_line": [
+    "trtr:refrigerant_line[down=true,east=true,north=true,south=true,up=true,west=true]",
+    "trtr:refrigerant_line[down=true,east=true,north=true,south=true,up=true,west=false]",
+    "trtr:refrigerant_line[down=true,east=true,north=true,south=true,up=false,west=true]",
+    "trtr:refrigerant_line[down=true,east=true,north=true,south=true,up=false,west=false]",
+    "trtr:refrigerant_line[down=true,east=true,north=true,south=false,up=true,west=true]",
+    "trtr:refrigerant_line[down=true,east=true,north=true,south=false,up=true,west=false]",
+    "trtr:refrigerant_line[down=true,east=true,north=true,south=false,up=false,west=true]",
+    "trtr:refrigerant_line[down=true,east=true,north=true,south=false,up=false,west=false]",
+    "trtr:refrigerant_line[down=true,east=true,north=false,south=true,up=true,west=true]",
+    "trtr:refrigerant_line[down=true,east=true,north=false,south=true,up=true,west=false]",
+    "trtr:refrigerant_line[down=true,east=true,north=false,south=true,up=false,west=true]",
+    "trtr:refrigerant_line[down=true,east=true,north=false,south=true,up=false,west=false]",
+    "trtr:refrigerant_line[down=true,east=true,north=false,south=false,up=true,west=true]",
+    "trtr:refrigerant_line[down=true,east=true,north=false,south=false,up=true,west=false]",
+    "trtr:refrigerant_line[down=true,east=true,north=false,south=false,up=false,west=true]",
+    "trtr:refrigerant_line[down=true,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:refrigerant_line[down=true,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:refrigerant_line[down=true,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:refrigerant_line[down=true,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:refrigerant_line[down=true,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:refrigerant_line[down=true,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:refrigerant_line[down=true,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:refrigerant_line[down=true,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:refrigerant_line[down=true,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:refrigerant_line[down=true,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:refrigerant_line[down=true,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:refrigerant_line[down=true,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:refrigerant_line[down=true,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:refrigerant_line[down=true,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:refrigerant_line[down=true,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:refrigerant_line[down=true,east=false,north=false,south=false,up=false,west=true]",
+    "trtr:refrigerant_line[down=true,east=false,north=false,south=false,up=false,west=false]",
+    "trtr:refrigerant_line[down=false,east=true,north=true,south=true,up=true,west=true]",
+    "trtr:refrigerant_line[down=false,east=true,north=true,south=true,up=true,west=false]",
+    "trtr:refrigerant_line[down=false,east=true,north=true,south=true,up=false,west=true]",
+    "trtr:refrigerant_line[down=false,east=true,north=true,south=true,up=false,west=false]",
+    "trtr:refrigerant_line[down=false,east=true,north=true,south=false,up=true,west=true]",
+    "trtr:refrigerant_line[down=false,east=true,north=true,south=false,up=true,west=false]",
+    "trtr:refrigerant_line[down=false,east=true,north=true,south=false,up=false,west=true]",
+    "trtr:refrigerant_line[down=false,east=true,north=true,south=false,up=false,west=false]",
+    "trtr:refrigerant_line[down=false,east=true,north=false,south=true,up=true,west=true]",
+    "trtr:refrigerant_line[down=false,east=true,north=false,south=true,up=true,west=false]",
+    "trtr:refrigerant_line[down=false,east=true,north=false,south=true,up=false,west=true]",
+    "trtr:refrigerant_line[down=false,east=true,north=false,south=true,up=false,west=false]",
+    "trtr:refrigerant_line[down=false,east=true,north=false,south=false,up=true,west=true]",
+    "trtr:refrigerant_line[down=false,east=true,north=false,south=false,up=true,west=false]",
+    "trtr:refrigerant_line[down=false,east=true,north=false,south=false,up=false,west=true]",
+    "trtr:refrigerant_line[down=false,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:refrigerant_line[down=false,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:refrigerant_line[down=false,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:refrigerant_line[down=false,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:refrigerant_line[down=false,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:refrigerant_line[down=false,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:refrigerant_line[down=false,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:refrigerant_line[down=false,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:refrigerant_line[down=false,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:refrigerant_line[down=false,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:refrigerant_line[down=false,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:refrigerant_line[down=false,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:refrigerant_line[down=false,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:refrigerant_line[down=false,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:refrigerant_line[down=false,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:refrigerant_line[down=false,east=false,north=false,south=false,up=false,west=true]"
+  ],
+  "trtr:refrigerator": [
+    "trtr:refrigerator[facing=north,running=true]",
+    "trtr:refrigerator[facing=north,running=false]",
+    "trtr:refrigerator[facing=south,running=true]",
+    "trtr:refrigerator[facing=south,running=false]",
+    "trtr:refrigerator[facing=west,running=true]",
+    "trtr:refrigerator[facing=west,running=false]",
+    "trtr:refrigerator[facing=east,running=true]",
+    "trtr:refrigerator[facing=east,running=false]"
   ],
   "trtr:reinforced_concrete": [
     "trtr:reinforced_concrete"

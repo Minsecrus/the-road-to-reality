@@ -22,7 +22,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** 冷藏柜（冰箱）：一只九格的柜子，侧面或背面贴一台蒸发器盘管就凉。门朝放置时玩家面对的方向。 */
+/** 冷藏柜（冰箱）：一只九格的柜子，侧面或背面贴一台蒸发器盘管就凉。门朝着放下它的人，和模组里别的设备一个规矩。 */
 public class RefrigeratorBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape SHAPE = Block.box(1, 0, 1, 15, 16, 15);
@@ -39,7 +39,7 @@ public class RefrigeratorBlock extends Block implements EntityBlock {
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
     }
 
     @Override

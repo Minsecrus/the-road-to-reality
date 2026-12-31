@@ -5845,5 +5845,7 @@
   "advancement.trtr.electric.cold_cycle": "搬运热",
   "advancement.trtr.electric.cold_cycle.desc": "冷不是做出来的。同一团气压缩、放热、节流、蒸发，回到起点，热就从冷处搬到了热处。",
   "advancement.trtr.electric.summer_ice": "夏天的冰",
-  "advancement.trtr.electric.summer_ice.desc": "不必等冬天，也不必去山上。"
+  "advancement.trtr.electric.summer_ice.desc": "不必等冬天，也不必去山上。",
+  "showcase.trtr.rig.cold_works": "冷冻厂",
+  "showcase.trtr.rig.cold_works.hint": "水轮带着氨压缩机组，一台机器转四条盘管：结晶池的盐水夹套（热明矾母液正在冷却析晶）、冷藏柜、保温板砌的冷库（里面筐里的牛肉和库外同一天的牛肉比着看）、制冰机（冰经漏斗落进冰窖）\n空手右键机组看制冷系数，右键膨胀阀换挡——越冷，同样的功出的冷越少"
 }
