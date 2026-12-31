@@ -133,7 +133,7 @@ public final class CivModule {
 
     @SuppressWarnings("unchecked")
     private static TagKey<Item>[] bannedUntilTags() {
-        TagKey<Item>[] tags = new TagKey[8];
+        TagKey<Item>[] tags = new TagKey[com.trtr.process.CivLedger.MAX_LEVEL];
         for (int level = 1; level <= tags.length; level++) {
             tags[level - 1] = itemTag("banned_loot/until_level_" + level);
         }
