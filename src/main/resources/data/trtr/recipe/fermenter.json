@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SBS",
+    "SPS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "type": "trtr:stainless_steel"
+    },
+    "B": {
+      "item": "trtr:bearing"
+    },
+    "P": {
+      "item": "trtr:gas_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:fermenter",
+    "count": 1
+  }
+}

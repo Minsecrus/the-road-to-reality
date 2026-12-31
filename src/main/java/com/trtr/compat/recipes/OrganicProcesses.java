@@ -100,7 +100,10 @@ public final class OrganicProcesses {
                         .out("minecraft:charcoal", WoodRetortBlockEntity.CAPACITY_LOGS * WoodRetortBlockEntity.CHARCOAL_PER_LOG)
                         .out(aqueous(com.trtr.chem.Solution.of(WoodRetortBlockEntity.CAPACITY_LOGS * WoodRetortBlockEntity.LIQUOR_WATER_MB_PER_LOG,
                                 Mixture.of(Heat.AMBIENT_K, OrganicSubstances.METHANOL,
-                                        WoodRetortBlockEntity.CAPACITY_LOGS * WoodRetortBlockEntity.METHANOL_MOL_PER_LOG), Heat.AMBIENT_K)))
+                                        WoodRetortBlockEntity.CAPACITY_LOGS * WoodRetortBlockEntity.METHANOL_MOL_PER_LOG)
+                                        .plus(com.trtr.chem.PharmaSubstances.ACETIC_ACID,
+                                                WoodRetortBlockEntity.CAPACITY_LOGS * WoodRetortBlockEntity.ACETIC_ACID_MOL_PER_LOG),
+                                Heat.AMBIENT_K)))
                         .cond("wood_spirit", Arg.num(WoodRetortBlockEntity.CAPACITY_LOGS), Arg.num(WoodRetortBlockEntity.MIN_K),
                                 Arg.num(WoodRetortBlockEntity.SECONDS), Arg.num(WoodRetortBlockEntity.METHANOL_MOL_PER_LOG, 1))
                         .build(),

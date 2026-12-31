@@ -5,6 +5,9 @@
     "trtr:alum",
     "trtr:borax",
     "trtr:bleaching_powder",
-    "trtr:salicylic_acid"
+    "trtr:salicylic_acid",
+    "trtr:aspirin",
+    "trtr:sulfanilamide",
+    "trtr:penicillin"
   ]
 }

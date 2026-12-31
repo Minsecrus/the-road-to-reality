@@ -1,0 +1,404 @@
+package com.trtr.pharma;
+
+import java.util.Locale;
+
+import com.trtr.chem.ChemWorksSubstances;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.PharmaReactions;
+import com.trtr.chem.PharmaSubstances;
+import com.trtr.chem.Solution;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.fluid.FluidItems;
+import com.trtr.fluid.LiquidPort;
+import com.trtr.life.Perishables;
+import com.trtr.process.MedicineRules;
+import com.trtr.synthesis.SynthesisBlockEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 发酵罐（docs/050）：青霉素不是合成出来的，是霉长出来的。一炉分四步，缺一不可——
+ * <ol>
+ * <li><b>配料</b>：倒水，投 {@link MedicineRules#FEED_PER_BATCH} 份淀粉料（标签 trtr:fermenter_feed）和一份硫酸铵，
+ *     顶上装一块滤布当空气滤筒（不装就没法通气）。</li>
+ * <li><b>灭菌</b>：下面生火把料液烧开，保 {@link MedicineRules#STERILISE_SECONDS} 秒；别的菌先死掉，霉才长得过来。</li>
+ * <li><b>放凉接种</b>：撤火，凉到 {@link MedicineRules#SEED_K} 以下，拿霉种（或一块长了霉的坏食物）右键。</li>
+ * <li><b>长菌</b>：全程要冷。旁边两格内有冷库（方块标签 {@code trtr:machines/cold_store}，一间冰窖就算）跑得最快；
+ *     只有贴着罐身的水当夹套，慢一倍；两样都没有，代谢的热把自己烧熟，一炉就废了。底下再生火同样是煮熟。</li>
+ * </ol>
+ * 成了以后罐里是培养液：滤掉菌丝，在蒸发锅里晾着浓缩，青霉素结晶出来刮成一支一支。加热浓缩只会把它水解掉
+ * （{@link PharmaReactions#PENICILLIN_HYDROLYSIS}，40 ℃ 以上）。
+ */
+public class FermenterBlockEntity extends SynthesisBlockEntity implements LiquidPort {
+    /** 一炉走到哪一步。 */
+    public enum Phase {
+        /** 空罐、或者料还没配齐。 */
+        CHARGING,
+        /** 灭过菌，正在放凉；凉透了就能接种。 */
+        STERILE,
+        /** 接了种，正在长。 */
+        GROWING,
+        /** 长好了，罐里是培养液。 */
+        DONE,
+        /** 这一炉废了：倒掉重来。 */
+        SPOILED;
+
+        public String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    private Solution broth = Solution.EMPTY;
+    private int feed;
+    private int salt;
+    private boolean filter;
+    private Phase phase = Phase.CHARGING;
+    private int seconds;
+    private int warmSeconds;
+
+    public FermenterBlockEntity(BlockPos pos, BlockState state) {
+        super(PharmaModule.FERMENTER_ENTITY.get(), pos, state);
+    }
+
+    public Solution broth() {
+        return broth;
+    }
+
+    public Phase phase() {
+        return phase;
+    }
+
+    public boolean filterFitted() {
+        return filter;
+    }
+
+    /** 料配齐了：水满、料够、滤布装上。 */
+    public boolean charged() {
+        return broth.waterMb() >= MedicineRules.BROTH_MB - 1e-6 && feed >= MedicineRules.FEED_PER_BATCH
+                && salt >= MedicineRules.NUTRIENT_SALT_PER_BATCH && filter;
+    }
+
+    @Override
+    protected boolean showsRunning() {
+        return phase == Phase.GROWING;
+    }
+
+    // ---- 冷源
+
+    /** 两格内有冷库方块（标签 trtr:machines/cold_store）。 */
+    public boolean coldStore() {
+        if (level == null) return false;
+        int range = MedicineRules.COLD_RANGE;
+        for (BlockPos pos : BlockPos.betweenClosed(worldPosition.offset(-range, -range, -range),
+                worldPosition.offset(range, range, range))) {
+            if (level.isLoaded(pos) && level.getBlockState(pos).is(PharmaModule.COLD_STORE)) return true;
+        }
+        return false;
+    }
+
+    /** 贴着罐身的水，当冷却夹套用。 */
+    public boolean waterJacket() {
+        if (level == null) return false;
+        for (Direction side : Direction.values()) {
+            if (level.getFluidState(worldPosition.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) return true;
+        }
+        return false;
+    }
+
+    // ---- 一秒
+
+    @Override
+    public void stepSecond() {
+        double fire = fireBelowK();
+        switch (phase) {
+            case CHARGING -> {
+                if (!charged() || Double.isNaN(fire) || fire < MedicineRules.STERILISE_K) {
+                    seconds = 0;
+                    if (Double.isNaN(fire)) cool();
+                    return;
+                }
+                broth = broth.atTemperature(MedicineRules.STERILISE_K);
+                if (++seconds >= MedicineRules.STERILISE_SECONDS) {
+                    phase = Phase.STERILE;
+                    seconds = 0;
+                    sound(SoundEvents.FIRE_EXTINGUISH, 0.8F);
+                }
+            }
+            case STERILE -> {
+                if (!Double.isNaN(fire) && fire >= MedicineRules.STERILISE_K) {
+                    broth = broth.atTemperature(MedicineRules.STERILISE_K);
+                } else {
+                    cool();
+                }
+            }
+            case GROWING -> grow(fire);
+            default -> {
+            }
+        }
+    }
+
+    private void cool() {
+        double cool = MedicineRules.COOL_K_PER_SECOND * (coldStore() ? MedicineRules.COLD_STORE_FACTOR : 1);
+        broth = broth.atTemperature(Math.max(Heat.AMBIENT_K, broth.temperatureK() - cool));
+    }
+
+    private void grow(double fire) {
+        if (!Double.isNaN(fire)) {
+            spoil();
+            return;
+        }
+        boolean cold = coldStore();
+        if (!cold && !waterJacket()) {
+            broth = broth.atTemperature(MedicineRules.warmedK(++warmSeconds));
+            if (warmSeconds >= MedicineRules.SPOIL_SECONDS) spoil();
+            return;
+        }
+        warmSeconds = 0;
+        broth = broth.atTemperature(MedicineRules.GROW_K);
+        if (++seconds >= MedicineRules.growSeconds(cold)) finish();
+    }
+
+    /** 烧熟了：霉死了，长出来的也水解掉，只剩一罐酸汤。 */
+    private void spoil() {
+        phase = Phase.SPOILED;
+        seconds = 0;
+        warmSeconds = 0;
+        broth = broth.withSolutes(broth.solutes().filter(substance -> !substance.equals(PharmaSubstances.PENICILLIN)));
+        sound(SoundEvents.BREWING_STAND_BREW, 0.6F);
+    }
+
+    /**
+     * 一炉长完：按 {@link PharmaReactions#PENICILLIN_FERMENTATION} 把该进药的那份淀粉变成青霉素，
+     * 其余的按 {@link PharmaReactions#STARCH_RESPIRATION} 被霉自己烧掉。二氧化碳从罐顶排走。
+     */
+    private void finish() {
+        double temperature = MedicineRules.GROW_K;
+        Mixture solutes = broth.solutes();
+        double starch = solutes.amountOf(PharmaSubstances.STARCH);
+        double fermented = starch * MedicineRules.PENICILLIN_SHARE;
+        double nitrogen = Math.min(solutes.amountOf(ChemWorksSubstances.AMMONIUM_SULFATE), fermented / 4);
+        fermented = Math.min(fermented, nitrogen * 4);
+        Mixture brew = Mixture.of(temperature, PharmaSubstances.STARCH, fermented)
+                .plus(ChemWorksSubstances.AMMONIUM_SULFATE, nitrogen)
+                .plus(TRTRSubstances.OXYGEN, fermented * 11 / 8);
+        brew = PharmaReactions.PENICILLIN_FERMENTATION.solve(brew).output();
+        double burnt = starch - fermented;
+        Mixture respired = Mixture.of(temperature, PharmaSubstances.STARCH, burnt)
+                .plus(TRTRSubstances.OXYGEN, burnt * 6);
+        respired = PharmaReactions.STARCH_RESPIRATION.solve(respired).output();
+        Mixture made = solutes.plus(PharmaSubstances.STARCH, -starch)
+                .plus(ChemWorksSubstances.AMMONIUM_SULFATE, -nitrogen).plusAll(brew).plusAll(respired);
+        double water = made.amountOf(TRTRSubstances.WATER) * Solution.WATER_MOLAR_MASS;
+        double carbonDioxide = made.amountOf(TRTRSubstances.CARBON_DIOXIDE);
+        made = made.filter(substance -> !substance.equals(TRTRSubstances.WATER)
+                && !substance.equals(TRTRSubstances.CARBON_DIOXIDE) && !substance.equals(TRTRSubstances.OXYGEN));
+        broth = Solution.of(broth.waterMb() + water, made, temperature);
+        if (level instanceof ServerLevel server && carbonDioxide > 0) {
+            Atmosphere.releaseUp(server, worldPosition, Mixture.of(temperature, TRTRSubstances.CARBON_DIOXIDE, carbonDioxide));
+        }
+        phase = Phase.DONE;
+        seconds = 0;
+        filter = false; // 滤筒一炉一换
+        sound(SoundEvents.BREWING_STAND_BREW, 1.3F);
+    }
+
+    // ---- 右键
+
+    /** 能当霉种的：霉种本身，或者长了霉的坏食物。 */
+    public static boolean seedStock(ItemStack stack, net.minecraft.world.level.Level level) {
+        return stack.is(PharmaModule.MOULD_CULTURE.get()) || Perishables.spoiled(stack, level);
+    }
+
+    @Override
+    public boolean wants(ItemStack held) {
+        if (level == null || held.isEmpty()) return false;
+        if (held.is(PharmaModule.FEED) && phase == Phase.CHARGING && feed < MedicineRules.FEED_PER_BATCH) return true;
+        if (held.is(com.trtr.life.LifeModule.AMMONIUM_SULFATE.get()) && phase == Phase.CHARGING
+                && salt < MedicineRules.NUTRIENT_SALT_PER_BATCH) return true;
+        if (held.is(com.trtr.fluid.FluidModule.FILTER_CLOTH.get()) && !filter) return true;
+        if (seedStock(held, level) && phase == Phase.STERILE && broth.temperatureK() <= MedicineRules.SEED_K) return true;
+        if (isContainer(held) && phase == Phase.CHARGING && held(held).waterMb() > 0) return true;
+        return isContainer(held) && held(held).isEmpty() && broth.waterMb() > 0;
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (level == null) return;
+        if (held.is(com.trtr.fluid.FluidModule.FILTER_CLOTH.get()) && !filter) {
+            filter = true;
+            held.consume(1, player);
+            sound(SoundEvents.WOOL_PLACE, 1.0F);
+            return;
+        }
+        if (phase == Phase.CHARGING && held.is(PharmaModule.FEED) && feed < MedicineRules.FEED_PER_BATCH) {
+            int taken = Math.min(MedicineRules.FEED_PER_BATCH - feed, held.getCount());
+            feed += taken;
+            held.consume(taken, player);
+            broth = broth.plusSolute(PharmaSubstances.STARCH, taken * MedicineRules.STARCH_MOL_PER_FEED);
+            sound(SoundEvents.SAND_PLACE, 1.1F);
+            return;
+        }
+        if (phase == Phase.CHARGING && held.is(com.trtr.life.LifeModule.AMMONIUM_SULFATE.get())
+                && salt < MedicineRules.NUTRIENT_SALT_PER_BATCH) {
+            Mixture one = solidsOf(held.copyWithCount(1));
+            salt++;
+            held.consume(1, player);
+            broth = broth.withSolutes(broth.solutes().plusAll(one));
+            sound(SoundEvents.SAND_PLACE, 1.3F);
+            return;
+        }
+        if (seedStock(held, level) && phase == Phase.STERILE && broth.temperatureK() <= MedicineRules.SEED_K) {
+            phase = Phase.GROWING;
+            seconds = 0;
+            warmSeconds = 0;
+            held.consume(1, player);
+            sound(SoundEvents.COMPOSTER_FILL_SUCCESS, 1.2F);
+            return;
+        }
+        if (!isContainer(held)) return;
+        Solution content = held(held);
+        if (phase == Phase.CHARGING && content.waterMb() > 0) {
+            double room = Math.max(0, MedicineRules.BROTH_MB - broth.waterMb());
+            double poured = Math.min(room, content.waterMb());
+            if (poured <= 0) return;
+            broth = broth.withWater(broth.waterMb() + poured).atTemperature(Heat.AMBIENT_K);
+            afterPouring(player, hand, held, content, poured);
+            sound(SoundEvents.BUCKET_EMPTY, 1.0F);
+            return;
+        }
+        if (content.isEmpty() && broth.waterMb() > 0) {
+            double capacity = FluidItems.capacity(held.copyWithCount(1));
+            Solution scooped = broth.portion(capacity > 0 ? capacity : 1000);
+            broth = broth.portion(Math.max(0, broth.volumeMb() - scooped.volumeMb()));
+            afterScooping(player, hand, held, scooped);
+            if (broth.waterMb() <= 0) reset();
+        }
+    }
+
+    @Override
+    public void useEmpty(Player player) {
+        if (phase == Phase.DONE && level != null) {
+            // 长好了的罐里挂着菌丝：刮一碟下来当下一炉的霉种。
+            give(player, new ItemStack(PharmaModule.MOULD_CULTURE.get()));
+            phase = Phase.CHARGING;
+            sound(SoundEvents.COMPOSTER_FILL_SUCCESS, 0.9F);
+            return;
+        }
+        player.displayClientMessage(status(), true);
+    }
+
+    private void reset() {
+        broth = Solution.EMPTY;
+        feed = 0;
+        salt = 0;
+        phase = Phase.CHARGING;
+        seconds = 0;
+        warmSeconds = 0;
+    }
+
+    // ---- 管路：水从管子进来，长好的培养液从管子出去
+
+    @Override
+    public double freeMb() {
+        return phase == Phase.CHARGING ? Math.max(0, MedicineRules.BROTH_MB - broth.waterMb()) : 0;
+    }
+
+    @Override
+    public double fill(Solution incoming) {
+        if (phase != Phase.CHARGING || incoming.waterMb() <= 0 || !incoming.solutes().isEmpty()) return 0;
+        double poured = Math.min(freeMb(), incoming.waterMb());
+        if (poured <= 0) return 0;
+        broth = broth.withWater(broth.waterMb() + poured).atTemperature(Heat.AMBIENT_K);
+        setChanged();
+        return poured;
+    }
+
+    @Override
+    public double outflowMb() {
+        return phase == Phase.DONE ? broth.volumeMb() : 0;
+    }
+
+    @Override
+    public Solution peek(double milliBuckets) {
+        double volume = broth.volumeMb();
+        if (phase != Phase.DONE || volume <= 0) return Solution.EMPTY;
+        return broth.scaled(Math.min(1, milliBuckets / volume));
+    }
+
+    @Override
+    public Solution drain(double milliBuckets) {
+        Solution taken = peek(milliBuckets);
+        if (taken.isEmpty()) return Solution.EMPTY;
+        broth = broth.portion(Math.max(0, broth.volumeMb() - taken.volumeMb()));
+        if (broth.waterMb() <= 0) reset();
+        setChanged();
+        return taken;
+    }
+
+    @Override
+    public Component status() {
+        int left = switch (phase) {
+            case CHARGING -> charged() ? MedicineRules.STERILISE_SECONDS - seconds : 0;
+            case GROWING -> MedicineRules.growSeconds(coldStore()) - seconds;
+            default -> 0;
+        };
+        return Component.translatable("message.trtr.fermenter.status",
+                Component.translatable("message.trtr.fermenter." + phase.key()),
+                String.format(Locale.ROOT, "%.0f", broth.waterMb()),
+                String.format(Locale.ROOT, "%.0f", broth.temperatureK()),
+                Component.translatable("message.trtr.fermenter.cooling." + cooling()),
+                feed + "/" + MedicineRules.FEED_PER_BATCH, salt + "/" + MedicineRules.NUTRIENT_SALT_PER_BATCH,
+                Component.translatable("message.trtr.fermenter." + (filter ? "filter_on" : "filter_off")), left);
+    }
+
+    private String cooling() {
+        return coldStore() ? "cold_store" : waterJacket() ? "water" : "none";
+    }
+
+    @Override
+    public void dropContents() {
+        // 拆罐子，一罐料液就泼了；料和滤布还拿得回来。
+        for (int left = feed; left > 0; left -= 64) {
+            drop(new ItemStack(com.trtr.life.LifeModule.FLOUR.get(), Math.min(64, left)));
+        }
+        for (int left = salt; left > 0; left -= 64) {
+            drop(new ItemStack(com.trtr.life.LifeModule.AMMONIUM_SULFATE.get(), Math.min(64, left)));
+        }
+        if (filter) drop(new ItemStack(com.trtr.fluid.FluidModule.FILTER_CLOTH.get()));
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("broth", writeSolution(broth));
+        tag.putInt("feed", feed);
+        tag.putInt("salt", salt);
+        tag.putBoolean("filter", filter);
+        tag.putString("phase", phase.name());
+        tag.putInt("seconds", seconds);
+        tag.putInt("warm", warmSeconds);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        broth = readSolution(tag.getCompound("broth"));
+        feed = tag.getInt("feed");
+        salt = tag.getInt("salt");
+        filter = tag.getBoolean("filter");
+        phase = tag.contains("phase") ? Phase.valueOf(tag.getString("phase")) : Phase.CHARGING;
+        seconds = tag.getInt("seconds");
+        warmSeconds = tag.getInt("warm");
+    }
+}

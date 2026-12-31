@@ -21,7 +21,7 @@ public final class RecipeTakeover {
     private static final Set<ResourceLocation> DISABLED = Set.of(
             "wooden_pickaxe", "wooden_axe", "wooden_shovel", "wooden_hoe", "wooden_sword",
             "stone_pickaxe", "stone_axe", "stone_shovel", "stone_hoe", "stone_sword",
-            "campfire", "furnace", "blast_furnace", "smoker", "stonecutter", "brewing_stand", "tnt")
+            "campfire", "furnace", "blast_furnace", "smoker", "stonecutter", "tnt")
             .stream().map(ResourceLocation::withDefaultNamespace).collect(Collectors.toUnmodifiableSet());
 
     @SubscribeEvent

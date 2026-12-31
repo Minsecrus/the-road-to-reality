@@ -1,0 +1,46 @@
+{
+  "values": {
+    "~acetic_acid": {
+      "7": 0.5
+    },
+    "~ketene": {
+      "7": 2.0
+    },
+    "~acetic_anhydride": {
+      "7": 2.5
+    },
+    "~starch": {
+      "7": 0.3
+    },
+    "~aspirin": {
+      "7": 30.0
+    },
+    "~acetanilide": {
+      "7": 6.0
+    },
+    "~chlorosulfonic_acid": {
+      "7": 4.0
+    },
+    "~acetsulfanilyl_chloride": {
+      "7": 10.0
+    },
+    "~acetsulfanilamide": {
+      "7": 14.0
+    },
+    "~sulfanilamide": {
+      "7": 60.0
+    },
+    "~penicillin": {
+      "7": 10000.0
+    },
+    "~penicilloic_acid": {
+      "7": 0.1
+    },
+    "trtr:mould_culture": {
+      "7": 5.0
+    },
+    "trtr:fermenter": {
+      "7": 60.0
+    }
+  }
+}

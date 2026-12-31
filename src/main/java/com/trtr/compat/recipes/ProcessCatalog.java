@@ -26,6 +26,7 @@ public final class ProcessCatalog {
         entries.addAll(CircuitProcesses.all());
         entries.addAll(VacuumProcesses.all());
         entries.addAll(OrganicProcesses.all());
+        entries.addAll(PharmaProcesses.all());
         entries.addAll(PetroleumProcesses.all());
         entries.addAll(EngineProcesses.all());
         entries.addAll(com.trtr.semiconductor.SemiconductorProcesses.all());
