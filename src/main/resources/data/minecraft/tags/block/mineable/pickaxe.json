@@ -230,6 +230,18 @@
     "trtr:cableway_tower",
     "trtr:ashlar",
     "trtr:stone_slab_road",
-    "trtr:well"
+    "trtr:well",
+    "trtr:sintering_bottle",
+    "trtr:swaging_machine",
+    "trtr:valve_bench",
+    "trtr:exhaust_bench",
+    "trtr:rotary_vacuum_pump",
+    "trtr:diffusion_pump",
+    "trtr:mcleod_gauge",
+    "trtr:xray_apparatus",
+    "trtr:fluoroscope",
+    "trtr:tungsten_lamp",
+    "trtr:gas_filled_lamp",
+    "trtr:fluorescent_lamp"
   ]
 }

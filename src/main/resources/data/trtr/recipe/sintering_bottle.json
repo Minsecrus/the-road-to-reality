@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "CGC",
+    "ITI"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "T": {
+      "item": "trtr:transformer_coil"
+    }
+  },
+  "result": {
+    "id": "trtr:sintering_bottle",
+    "count": 1
+  }
+}

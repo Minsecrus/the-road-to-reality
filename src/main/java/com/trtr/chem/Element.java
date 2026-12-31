@@ -32,6 +32,7 @@ public enum Element {
     ZN(65.38),
     AS(74.922),
     SE(78.971),
+    AR(39.948),
     BR(79.904),
     MO(95.95),
     AG(107.87),
@@ -45,6 +46,7 @@ public enum Element {
     HG(200.59),
     PB(207.2),
     BI(208.98),
+    TH(232.04),
     U(238.03);
 
     private final double atomicMass;

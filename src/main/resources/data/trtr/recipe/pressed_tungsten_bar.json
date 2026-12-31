@@ -1,0 +1,21 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:holds",
+      "substance": "tungsten",
+      "mol": 5,
+      "share": 0.9,
+      "form": "loose"
+    },
+    {
+      "item": "trtr:pressing_mold"
+    }
+  ],
+  "result": {
+    "id": "trtr:pressed_metal_bar",
+    "count": 1
+  },
+  "carry": true
+}

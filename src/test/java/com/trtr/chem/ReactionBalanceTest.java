@@ -19,7 +19,7 @@ class ReactionBalanceTest {
     private static final List<Reaction> ALL = Stream.of(TRTRReactions.all(), BronzeReactions.all(), LimeChemistry.all(),
             IronChemistry.all(), IronworksChemistry.all(), LeadSilverReactions.all(), FluidReactions.all(),
             ChemWorksReactions.all(), ElectricReactions.all(), SynthesisReactions.all(), LateChemReactions.all(),
-            MineSubstances.all(), RareMetals.all(), MineGearChemistry.all(), CementRules.all(), Roasting.all(),
+            MineSubstances.all(), RareMetals.all(), com.trtr.vacuum.VacuumChemistry.all(), MineGearChemistry.all(), CementRules.all(), Roasting.all(),
             GeoReactions.all()).flatMap(List::stream).distinct().toList();
 
     @Test
