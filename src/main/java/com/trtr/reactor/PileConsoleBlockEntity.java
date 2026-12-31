@@ -50,6 +50,8 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity {
     public static final double[] SETTINGS = {0, 1, 1_000, 50_000, 500_000, 900_000, 1_800_000, 2_700_000, 3_600_000, 5_000_000, 7_500_000};
     /** 升得比每 e 倍这么多秒还快就停堆；平时按这么多秒往上提。 */
     private static final double TRIP_PERIOD = 8, EASY_PERIOD = 30;
+    /** 燃料热到离这里一百度，就开始按比例少要功率；到了这里一点也不要，K。 */
+    private static final double EASE_K = 800;
 
     private final PileRules.Core core = new PileRules.Core();
     private int setting;
@@ -252,11 +254,13 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity {
     /** 控制棒：停堆、没电就放手，否则按定值提放。返回插在堆里的格数。 */
     private double rods(ServerLevel server) {
         double total = 0;
-        double full = Math.max(1, target());
+        // The load decides how much heat is wanted: as the coolant comes back hotter the regulator asks for less than the set power.
+        double full = Math.max(1, target() * Math.max(0, Math.min(1, (EASE_K - core.fuelK) / 100)));
         // The regulator sees only what the counters show: below that it goes on pulling blind.
         double period = core.watts < PileRules.VISIBLE_WATTS ? Double.POSITIVE_INFINITY : core.period();
         double change;
-        if (target() <= 0 || core.watts > 1.05 * full || core.fuelK > PileRules.TRIP_K - 20) change = -0.01;
+        if (target() <= 0) change = -0.01;
+        else if (core.watts > 1.05 * full) change = -Math.min(0.01, 0.004 * (core.watts / full - 1));
         else if (period < 15) change = -0.004;
         else if (core.watts < 0.97 * full && period > EASY_PERIOD) change = period > 200 ? 0.003 : 0.001;
         else change = 0;

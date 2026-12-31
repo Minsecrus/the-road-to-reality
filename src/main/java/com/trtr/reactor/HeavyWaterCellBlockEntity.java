@@ -1,12 +1,15 @@
 package com.trtr.reactor;
 
 import com.trtr.block.Looks;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.electric.ElectricBlock;
 import com.trtr.electric.ElectricBlockEntity;
 import com.trtr.fluid.Atmosphere;
+import com.trtr.fluid.GasHolderBlockEntity;
 import com.trtr.fluid.LiquidPort;
 import com.trtr.fluid.WaterPails;
 import com.trtr.network.ElectricSettlement;
@@ -62,10 +65,16 @@ public class HeavyWaterCellBlockEntity extends ElectricBlockEntity implements Li
         double mol = mb / 18.015;
         if (level instanceof ServerLevel server) {
             Direction left = getBlockState().getValue(ElectricBlock.FACING).getClockWise(); // the cathode, as on every cell
-            Atmosphere.release(server, worldPosition.relative(left), TRTRSubstances.HYDROGEN, mol);
-            Atmosphere.release(server, worldPosition.relative(left.getOpposite()), TRTRSubstances.OXYGEN, mol / 2);
+            vent(server, worldPosition.relative(left), Mixture.of(Heat.AMBIENT_K, TRTRSubstances.HYDROGEN, mol));
+            vent(server, worldPosition.relative(left.getOpposite()), Mixture.of(Heat.AMBIENT_K, TRTRSubstances.OXYGEN, mol / 2));
         }
         setChanged();
+    }
+
+    /** 出口是储气柜就先装它，装不下的沿气路走，或散到空气里。 */
+    private static void vent(ServerLevel level, BlockPos outlet, Mixture gas) {
+        Mixture rest = level.getBlockEntity(outlet) instanceof GasHolderBlockEntity holder && !holder.isDischarging() ? holder.accept(gas) : gas;
+        if (!rest.isEmpty()) Atmosphere.release(level, outlet, rest);
     }
 
     public int flasks() {

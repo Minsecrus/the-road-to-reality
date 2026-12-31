@@ -124,6 +124,14 @@ public class NuclearGameTests {
         helper.assertTrue(Math.abs(dose - 30 * close * RadiationRules.HOURS_PER_SECOND) < 0.2 * dose, "Thirty seconds of it are reckoned up: " + dose);
         for (int y = 0; y < 3; y++) for (int z = 3; z <= 5; z++) helper.setBlock(new BlockPos(2, 1 + y, z), RadiationModule.LEAD_BRICKS.get());
         helper.assertTrue(Exposure.around(level, settler) < 0.01 * close, "A lead wall stops it");
+        for (int y = 0; y < 3; y++) for (int z = 3; z <= 5; z++) helper.setBlock(new BlockPos(2, 1 + y, z), Blocks.AIR);
+        level.setBlock(chest, Blocks.AIR.defaultBlockState(), 3);
+        double film = Exposure.of(settler).external();
+        RadiationField.beam(level, chest.above(), Direction.EAST, 100);
+        double inBeam = RadiationField.at(level, Vec3.atCenterOf(near.above())), beside = RadiationField.at(level, Vec3.atCenterOf(chest.offset(0, 1, -2)));
+        helper.assertTrue(inBeam > 20 && beside < 0.05 * inBeam, "An X-ray tube shines one way: " + inBeam + " in the beam, " + beside + " beside it");
+        Exposure.second(level, settler);
+        helper.assertTrue(Exposure.of(settler).external() > film + 5, "And the film badge of whoever stands in it shows it");
         settler.discard();
 
         BlockPos ground = helper.absolutePos(new BlockPos(6, 0, 1));

@@ -58,6 +58,8 @@ final class NuclearRigs {
             rig.set(2, 0, 3, "lead_bricks");
             monitor(rig, 3, 0, 3);
             rig.set(4, 0, 3, "minecraft:redstone_lamp");
+            for (int turn = 0; turn < 4; turn++) rig.sneakUse(1, 0, 3, ItemStack.EMPTY, Direction.NORTH); // down to ten microsieverts an hour
+            for (int turn = 0; turn < 4; turn++) rig.sneakUse(3, 0, 3, ItemStack.EMPTY, Direction.NORTH);
             rig.tub(6, 0, 1);
             rig.set(7, 0, 1, "gamma_gauge[facing=west]");
             rig.set(8, 0, 1, "minecraft:redstone_lamp");
@@ -139,10 +141,17 @@ final class NuclearRigs {
             rig.tub(x == 11 ? 10 : 14, 0, 12);
             rig.set(x, 0, 13, "steam_turbine[facing=south]");
             rig.use(x, 0, 13, rig.stack("centrifugal_governor"), Direction.SOUTH); // a lamp is a light load: without it the turbine races and trips
-            rig.set(x, 0, 14, "alternator[facing=south]");
-            rig.wire(x, 0, 15, "overhead_wire");
-            rig.set(x, 1, 15, "arc_lamp");
         }
+        rig.set(11, 0, 14, "alternator[facing=south]");
+        rig.wire(11, 0, 15, "overhead_wire");
+        rig.set(11, 1, 15, "arc_lamp");
+        rig.set(13, 0, 14, "dynamo[facing=south]");
+        rig.wire(13, 0, 15, "busbar");
+        // clear of the lamp's wire: one line carries alternating current, the other direct
+        rig.set(14, 0, 15, "heavy_water_cell[facing=south]");
+        rig.set(13, 0, 16, "heavy_water_cell[facing=south]");
+        rig.use(4, 14, 0, 15, "minecraft:water_bucket", Direction.UP);
+        rig.use(4, 13, 0, 16, "minecraft:water_bucket", Direction.UP);
         for (int y = 1; y <= 5; y += 2) for (int z = 5; z <= 9; z += 2) for (int i = 0; i < 7 * PileRules.SLUGS_PER_CHANNEL; i++) {
             FuelChannelBlock.push(rig.stage.level, rig.p(7, y, z), Direction.EAST, Fuel.INSPECTED.on(rig.stack("metal_fuel_slug")));
         }

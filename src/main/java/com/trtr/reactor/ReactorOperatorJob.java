@@ -22,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class ReactorOperatorJob extends Profession {
     /** 过了这么多就降一档，K。 */
-    public static final double HOT_K = 780;
+    public static final double HOT_K = 820;
     private static final String WANTED = "pile_setting";
     private static final Predicate<ItemStack> FRESH = Fuel::isFresh;
 
@@ -95,7 +95,7 @@ public final class ReactorOperatorJob extends Profession {
             });
         }
         int wanted = data.getInt(WANTED);
-        if (console.setting() < wanted && core.fuelK < HOT_K - 60 && core.watts > 0.8 * console.target()) {
+        if (console.setting() < wanted && core.fuelK < 700 && core.watts > 0.8 * console.target()) {
             return new Task(station, 20, () -> {
                 console.change(1);
                 settled(worker);
