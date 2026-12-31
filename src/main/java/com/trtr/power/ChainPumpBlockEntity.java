@@ -33,11 +33,6 @@ public class ChainPumpBlockEntity extends MechanicalBlockEntity {
         return super.connects(side, other) && !other.isReciprocating();
     }
 
-    /** 已经提上来、还没凑满一格的水，mB。 */
-    public double collectedMb() {
-        return collected;
-    }
-
     /** 下方最近的水源格；被挡住或太深返回 null。 */
     public BlockPos intake() {
         if (level == null) return null;

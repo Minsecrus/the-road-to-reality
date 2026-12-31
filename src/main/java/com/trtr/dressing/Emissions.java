@@ -1,7 +1,5 @@
 package com.trtr.dressing;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 
@@ -16,7 +14,6 @@ public final class Emissions {
 
     private static final Sink NONE = (level, pos, substanceId, mol) -> { };
     private static volatile Sink sink = NONE;
-    private static final Map<String, Double> TOTALS = new ConcurrentHashMap<>();
 
     /** 污染模块接管排放。传 null 恢复为不处理。 */
     public static void setSink(Sink next) {
@@ -28,7 +25,6 @@ public final class Emissions {
         if (mol <= 0 || level == null || level.isClientSide()) {
             return;
         }
-        TOTALS.merge(substanceId, mol, Double::sum);
         sink.release(level, pos, substanceId, mol);
     }
 
@@ -46,11 +42,6 @@ public final class Emissions {
     /** pos 处的水脏了 units 个废水当量。 */
     public static void foul(Level level, BlockPos pos, double units) {
         if (units > 0 && level != null && !level.isClientSide()) waterSink.foul(level, pos, units);
-    }
-
-    /** 开服以来某种物质的累计排放量（mol）。调试和测试用。 */
-    public static double total(String substanceId) {
-        return TOTALS.getOrDefault(substanceId, 0.0);
     }
 
     private Emissions() {}

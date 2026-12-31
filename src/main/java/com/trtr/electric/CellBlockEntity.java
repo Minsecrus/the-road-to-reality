@@ -136,8 +136,6 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     public double temperature() { return temperature; }
     public double causticMol() { return caustic; }
     public double mercuryMol() { return mercury; }
-    public ItemStack workpiece() { return workpiece; }
-    public double platedMol() { return plated; }
     public boolean anodeEffect() { return anodeEffect; }
     /** 上次结算时每只小槽里的电流，A。 */
     public double cellAmperes() { return cellAmperes; }

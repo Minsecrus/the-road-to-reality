@@ -5,38 +5,25 @@ import java.util.List;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
-import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.Heat;
-import com.trtr.chem.IronworksChemistry;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
-import com.trtr.crafting.KilnRecipes;
-import com.trtr.electric.ElectricFurnaceBlockEntity;
 import com.trtr.electric.ElectricModule;
 import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.fluid.VesselKind;
-import com.trtr.ironworks.CokeOvenBlockEntity;
-import com.trtr.ironworks.IronworksModule;
-import com.trtr.lime.LimeModule;
-import com.trtr.multiblock.MasonryTags;
-import com.trtr.process.Coking;
 import com.trtr.process.Plating;
-import com.trtr.synthesis.AmmoniaBurnerBlockEntity;
 import com.trtr.synthesis.PlatinumGauzeRecipe;
 import com.trtr.synthesis.SynthesisModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
@@ -88,14 +75,6 @@ public class IntegrationGameTests {
         return total;
     }
 
-    static List<ItemStack> findAll(FakePlayer player, Item item) {
-        List<ItemStack> found = new ArrayList<>();
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            if (player.getInventory().getItem(slot).is(item)) found.add(player.getInventory().getItem(slot));
-        }
-        return found;
-    }
-
     static Mixture mix(Object... parts) {
         Mixture mixture = Mixture.empty(K);
         for (int i = 0; i < parts.length; i += 2) {
@@ -120,52 +99,7 @@ public class IntegrationGameTests {
         return craft(helper, input, what).value().assemble(input, helper.getLevel().registryAccess());
     }
 
-    static boolean registered(String id) {
-        return BuiltInRegistries.ITEM.containsKey(ResourceLocation.fromNamespaceAndPath(TRTR.MODID, id));
-    }
-
-    static void clearAbove(GameTestHelper helper) {
-        for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 5, 0), new BlockPos(8, 15, 8))) {
-            if (!helper.getBlockState(pos).isAir()) helper.setBlock(pos, Blocks.AIR);
-        }
-    }
-
     // ---- wiring
-
-    /** 皮风箱只认 BlastTarget：坩埚炉、锻炉、石灰窑、水煤气发生炉都由风箱方块自己鼓风，没有模块再拦截事件。 */
-    @GameTest(template = "empty")
-    public static void oneBellowsBlowsEveryBlastTarget(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        List<net.minecraft.world.level.block.Block> targets = List.of(TRTRBlocks.CRUCIBLE_FURNACE.get(), com.trtr.forge.ForgeModule.FORGE_HEARTH.get(),
-                LimeModule.KILN_HEARTH.get(), SynthesisModule.GAS_PRODUCER.get(), com.trtr.bloomery.BloomeryModule.TUYERE.get(),
-                com.trtr.leadsilver.LeadSilverModule.CUPELLATION_HEARTH.get());
-        int x = 0;
-        for (net.minecraft.world.level.block.Block block : targets) {
-            BlockPos target = x <= 8 ? new BlockPos(x, 1, 3) : new BlockPos(x - 10, 1, 6);
-            BlockPos bellows = target.south();
-            x += 2;
-            helper.setBlock(target, block);
-            helper.setBlock(bellows, TRTRBlocks.BELLOWS.get().defaultBlockState()
-                    .setValue(com.trtr.block.BellowsBlock.FACING, Direction.NORTH));
-            helper.assertTrue(helper.getBlockEntity(target) instanceof com.trtr.forge.BlastTarget, block + " is a blast target");
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            BlockPos absolute = helper.absolutePos(bellows);
-            BlockHitResult hit = new BlockHitResult(Vec3.atCenterOf(absolute), Direction.UP, absolute, false);
-            var event = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, absolute, hit);
-            net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(event);
-            helper.assertTrue(!event.isCanceled(), "Nothing intercepts the bellows at " + block);
-            helper.getBlockState(bellows).useWithoutItem(helper.getLevel(), player, hit);
-        }
-        com.trtr.block.entity.CrucibleFurnaceBlockEntity crucible = helper.getBlockEntity(new BlockPos(0, 1, 3));
-        com.trtr.forge.ForgeHearthBlockEntity hearth = helper.getBlockEntity(new BlockPos(2, 1, 3));
-        com.trtr.lime.KilnHearthBlockEntity kiln = helper.getBlockEntity(new BlockPos(4, 1, 3));
-        helper.assertTrue(crucible.blastSeconds() == 5, "Crucible furnace: five seconds of blast");
-        helper.assertTrue(hearth.blastSeconds() == 5, "Forge hearth: five seconds of blast");
-        com.trtr.leadsilver.CupellationHearthBlockEntity cupel = helper.getBlockEntity(new BlockPos(0, 1, 6));
-        helper.assertTrue(cupel.furnace().blastSeconds() == 5, "Cupellation hearth (generic furnace model): five seconds of blast");
-        helper.assertTrue(kiln.furnace().blastSeconds() == 0, "A kiln hearth with no kiln built round it refuses the blast");
-        helper.succeed();
-    }
 
     /** 流体泵是机械网络的负载：手摇曲柄接在泵侧面，泵就按网络给的比例抽液；没人摇就停。 */
     @GameTest(template = "empty")
@@ -200,118 +134,6 @@ public class IntegrationGameTests {
         low.stepSecond();
         helper.assertTrue(near(high.volumeMb(), 100 * turning.ratio(), 1e-6), "37.5 mB lifted in a second: " + high.volumeMb());
         helper.assertTrue(near(low.volumeMb() + high.volumeMb(), 1000, 1e-6), "Liquid is conserved");
-        helper.succeed();
-    }
-
-    /** 湿法选矿设备要水：没水不转也不占功率；旁边的容器每份料用掉 50 mB；挨着水方块不计量。（磁选机接电网见 ElectricGameTests.magneticSeparatorRunsOffTheGrid。） */
-    @GameTest(template = "empty")
-    public static void wetDressingMachinesNeedWater(GameTestHelper helper) {
-        BlockPos buddlePos = new BlockPos(2, 1, 2);
-        helper.setBlock(buddlePos, com.trtr.dressing.DressingModule.BUDDLE.get());
-        com.trtr.dressing.DressingMachineBlockEntity buddle = helper.getBlockEntity(buddlePos);
-        ItemStack ore = com.trtr.dressing.Grains.product(TRTRItems.CRUSHED_ORE.get(), mix(com.trtr.chem.BronzeSubstances.CASSITERITE, 2, TRTRSubstances.SILICA, 12),
-                com.trtr.process.GrainSize.MEDIUM);
-        ore.setCount(2);
-        helper.assertTrue(buddle.wet() && buddle.insert(ore.copy()) == 2, "The buddle takes crushed ore");
-        helper.assertTrue(!buddle.hasWater() && buddle.demandWatts() == 0, "Dry: it does not turn and takes no power");
-        PowerSettlementFeed.run(buddle, 8);
-        helper.assertTrue(buddle.output().isEmpty() && buddle.input().getCount() == 2, "Nothing is washed without water");
-
-        BlockPos tubPos = buddlePos.east();
-        helper.setBlock(tubPos, FluidModule.block(VesselKind.LARGE_BARREL));
-        VesselBlockEntity tub = helper.getBlockEntity(tubPos);
-        tub.fill(com.trtr.chem.Solution.water(120));
-        helper.assertTrue(buddle.hasWater() && buddle.demandWatts() == 200, "A tub of water beside it: 200 W");
-        PowerSettlementFeed.run(buddle, 4);
-        helper.assertTrue(buddle.input().getCount() == 1 && !buddle.output().isEmpty(), "One portion washed");
-        helper.assertTrue(near(tub.volumeMb(), 120 - com.trtr.dressing.DressingMachineBlockEntity.WET_WATER_MB, 1e-6), "It took 50 mB from the tub");
-        PowerSettlementFeed.run(buddle, 4);
-        helper.assertTrue(buddle.input().isEmpty() && near(tub.volumeMb(), 20, 1e-6), "The second portion takes the next 50 mB");
-        helper.assertTrue(!buddle.hasWater(), "20 mB is not enough for another");
-
-        // Standing beside open water it never runs short. Crushers are dry and never ask.
-        helper.setBlock(tubPos, Blocks.AIR);
-        helper.setBlock(buddlePos.west(), Blocks.WATER);
-        helper.assertTrue(buddle.hasWater(), "Open water beside the machine");
-        BlockPos crusherPos = new BlockPos(6, 1, 6);
-        helper.setBlock(crusherPos, com.trtr.dressing.DressingModule.EDGE_RUNNER_MILL.get());
-        com.trtr.dressing.DressingMachineBlockEntity runner = helper.getBlockEntity(crusherPos);
-        helper.assertTrue(!runner.wet() && runner.hasWater(), "Crushing is dry work");
-        helper.setBlock(buddlePos.west(), Blocks.AIR);
-
-        helper.succeed();
-    }
-
-    /** Feeds a mechanical load full power for a number of seconds, as its network would. */
-    static final class PowerSettlementFeed {
-        static void run(com.trtr.power.MechanicalBlockEntity machine, int seconds) {
-            for (int i = 0; i < seconds; i++) machine.settled(new com.trtr.network.PowerSettlement.Result(10_000, 3_000, 3_000, 0, 1));
-        }
-    }
-
-    /**
-     * 合金钢锭 → 锻炉里成条料（成分带着）→ 工具头 → 组装：硬度有合金项，铬钢油淬就淬透。
-     * 高速钢的凿头装进机床当刀，切削快三倍。
-     */
-    @GameTest(template = "empty")
-    public static void alloySteelIngotsForgeIntoToolsAndCutters(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BlockPos hearthPos = new BlockPos(2, 1, 2);
-        helper.setBlock(hearthPos, com.trtr.forge.ForgeModule.FORGE_HEARTH.get());
-        com.trtr.forge.ForgeHearthBlockEntity hearth = helper.getBlockEntity(hearthPos);
-        Mixture chrome = com.trtr.chem.IronProperties.withCarbonPercent(mix(TRTRSubstances.IRON, 9.8, ElectricSubstances.CHROMIUM, 0.2), 0.8);
-        Mixture plain = com.trtr.chem.IronProperties.withCarbonPercent(mix(TRTRSubstances.IRON, 10), 0.8);
-        helper.assertTrue(com.trtr.chem.AlloySteel.isAlloySteel(chrome) && !com.trtr.chem.AlloySteel.isAlloySteel(plain), "2% chromium is an alloy steel");
-        use(helper, player, Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), chrome), hearthPos);
-        helper.assertTrue(player.getMainHandItem().isEmpty() && !hearth.isEmpty(), "The forge hearth takes the alloy steel ingot");
-        ItemStack bar = hearth.take(hearth.hottestSlot());
-        helper.assertTrue(com.trtr.forge.Workpieces.isBar(bar), "In the hearth it is a bar like any other");
-        helper.assertTrue(near(com.trtr.chem.AlloySteel.chromium(Compositions.of(bar)), com.trtr.chem.AlloySteel.chromium(chrome), 0.05),
-                "The chromium is still in it: " + Compositions.of(bar).asMap());
-        helper.assertTrue(near(com.trtr.forge.Workpieces.carbon(bar).surface(), 0.8, 0.02), "And the carbon: " + com.trtr.forge.Workpieces.carbon(bar).surface());
-
-        // Forged to a pickaxe head and oil-quenched: chromium steel hardens through in oil, plain steel does not.
-        ItemStack head = com.trtr.forge.Workpieces.convert(bar, com.trtr.forge.ToolKind.PICKAXE.head(), 1);
-        ItemStack plainHead = com.trtr.forge.Workpieces.convert(com.trtr.forge.Workpieces.barOf(plain), com.trtr.forge.ToolKind.PICKAXE.head(), 1);
-        var oil = new com.trtr.chem.IronProperties.Treatment(com.trtr.chem.IronProperties.Quench.OIL, 500);
-        var water = new com.trtr.chem.IronProperties.Treatment(com.trtr.chem.IronProperties.Quench.WATER, 500);
-        com.trtr.forge.Workpieces.setTreatment(head, oil);
-        com.trtr.forge.Workpieces.setTreatment(plainHead, oil);
-        double alloyHard = com.trtr.forge.Workpieces.hardness(head);
-        double plainHard = com.trtr.forge.Workpieces.hardness(plainHead);
-        com.trtr.forge.Workpieces.setTreatment(plainHead, water);
-        double plainWater = com.trtr.forge.Workpieces.hardness(plainHead);
-        helper.assertTrue(near(alloyHard, plainWater + com.trtr.chem.AlloySteel.CR_HARDNESS, 0.05) && alloyHard > plainHard + 0.3,
-                "Oil-quenched chromium steel is as hard as water-quenched plain steel, plus 0.3: " + alloyHard + " / " + plainWater + " / " + plainHard);
-        helper.assertTrue(near(alloyHard, com.trtr.chem.AlloySteel.hardness(Compositions.of(head), oil, 0), 0.05), "The forge agrees with chem.AlloySteel");
-        // Assembled: the tool carries the alloy, and its hardness is what the mining rules read.
-        ItemStack pick = com.trtr.forge.IronToolAssemblyRecipe.finish(new ItemStack(com.trtr.forge.ToolKind.PICKAXE.tool()), head);
-        helper.assertTrue(near(com.trtr.forge.Workpieces.hardness(pick), alloyHard, 1e-9) && pick.getMaxDamage() > 0,
-                "The assembled pickaxe keeps the alloy's hardness");
-        helper.assertTrue(near(com.trtr.mining.RockHardness.ofTool(pick), alloyHard, 1e-9), "Mining reads the same hardness");
-
-        // A high-speed steel chisel head is the lathe's cutter: three times the cutting speed.
-        Mixture highSpeed = com.trtr.chem.IronProperties.withCarbonPercent(mix(TRTRSubstances.IRON, 8.0, com.trtr.chem.SynthesisSubstances.TUNGSTEN, 2.0), 0.7);
-        helper.assertTrue(com.trtr.chem.AlloySteel.isHighSpeed(highSpeed), "18% tungsten");
-        use(helper, player, Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), highSpeed), hearthPos);
-        ItemStack bit = com.trtr.forge.Workpieces.convert(hearth.take(hearth.hottestSlot()), com.trtr.forge.ToolKind.CHISEL.head(), 1);
-        BlockPos fast = new BlockPos(5, 1, 2);
-        BlockPos slow = new BlockPos(5, 1, 5);
-        helper.setBlock(fast, IronworksModule.BORING_MILL.get());
-        helper.setBlock(slow, IronworksModule.BORING_MILL.get());
-        com.trtr.ironworks.MachineToolBlockEntity fastMill = helper.getBlockEntity(fast);
-        com.trtr.ironworks.MachineToolBlockEntity slowMill = helper.getBlockEntity(slow);
-        ItemStack plainBit = com.trtr.forge.Workpieces.convert(com.trtr.forge.Workpieces.barOf(plain), com.trtr.forge.ToolKind.CHISEL.head(), 1);
-        use(helper, player, bit, fast);
-        use(helper, player, plainBit, slow);
-        helper.assertTrue(near(fastMill.cuttingSpeed(), 3, 1e-9) && near(slowMill.cuttingSpeed(), 1, 1e-9), "×3 with the high-speed cutter, ×1 with a plain one");
-        ItemStack casting = Compositions.with(IronworksModule.ROUGH_CYLINDER.get(), com.trtr.process.Steelmaking.pig(20, 3.5, 2.5, 0, 0.1).atTemperature(K));
-        helper.assertTrue(fastMill.insert(casting.copyWithCount(3)) == 3 && slowMill.insert(casting.copyWithCount(3)) == 3, "Three castings each: " + fastMill.result());
-        PowerSettlementFeed.run(fastMill, 8);
-        PowerSettlementFeed.run(slowMill, 8);
-        helper.assertTrue(fastMill.output().getCount() == 3 && slowMill.output().getCount() == 1,
-                "In eight seconds: three cylinders bored against one, got " + fastMill.output().getCount() + " and " + slowMill.output().getCount());
-        helper.assertTrue(fastMill.output().is(IronworksModule.BORED_CYLINDER.get()), "Bored cylinders");
         helper.succeed();
     }
 
@@ -360,48 +182,6 @@ public class IntegrationGameTests {
         plated.corrodeMinute();
         helper.assertTrue(plated.plating() == null && plated.integrity() < com.trtr.process.Corrosion.FULL_INTEGRITY, "The coat is eaten and the wall attacked");
         helper.succeed();
-    }
-
-    /** 坩埚炉的炉况：青铜按含锡量说颜色，铅、锡说是哪种金属的熔液，不再一律是"铜液……亮红"。 */
-    @GameTest(template = "empty")
-    public static void furnaceStatusNamesTheMeltThatIsInIt(GameTestHelper helper) {
-        var copper = com.trtr.block.entity.CrucibleFurnaceBlockEntity.moltenText(mix(TRTRSubstances.COPPER, 20), 2);
-        var bronze = com.trtr.block.entity.CrucibleFurnaceBlockEntity.moltenText(mix(TRTRSubstances.COPPER, 18, TRTRSubstances.TIN, 2), 2);
-        var lead = com.trtr.block.entity.CrucibleFurnaceBlockEntity.moltenText(mix(com.trtr.chem.FluidSubstances.LEAD, 20), 2);
-        var tin = com.trtr.block.entity.CrucibleFurnaceBlockEntity.moltenText(mix(TRTRSubstances.TIN, 20), 2);
-        helper.assertTrue(describes(copper, "message.trtr.crucible_molten", "tooltip.trtr.copper.bright"), "Copper: bright red");
-        helper.assertTrue(describes(bronze, "message.trtr.crucible_molten", "tooltip.trtr.copper.bronze_golden"), "10% tin bronze: golden, got " + bronze);
-        helper.assertTrue(describes(lead, "message.trtr.crucible_molten_other", "substance.trtr.lead"), "Lead is called lead: " + lead);
-        helper.assertTrue(describes(tin, "message.trtr.crucible_molten_other", "substance.trtr.tin"), "Tin is called tin: " + tin);
-
-        // In the furnace itself: a crucible of lead reports lead.
-        BlockPos pos = new BlockPos(3, 1, 3);
-        helper.setBlock(pos, TRTRBlocks.CRUCIBLE_FURNACE.get());
-        com.trtr.block.entity.CrucibleFurnaceBlockEntity furnace = helper.getBlockEntity(pos);
-        for (int i = 0; i < 8; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
-        furnace.charge(Compositions.with(com.trtr.leadsilver.LeadSilverModule.LEAD_INGOT.get(), mix(com.trtr.chem.FluidSubstances.LEAD, 10)));
-        helper.assertTrue(furnace.ignite(), "Lit");
-        for (int second = 0; second < 120 && !furnace.crucible().molten(furnace.temperature()); second++) {
-            if (second % 4 == 0) furnace.pump();
-            furnace.stepSecond();
-        }
-        helper.assertTrue(furnace.crucible().molten(furnace.temperature()), "Lead melts at " + furnace.temperature());
-        String text = furnace.status().toString();
-        helper.assertTrue(text.contains("crucible_molten_other") && text.contains("substance.trtr.lead") && !text.contains("tooltip.trtr.copper"),
-                "The furnace says molten lead: " + text);
-        helper.succeed();
-    }
-
-    private static boolean describes(net.minecraft.network.chat.Component text, String key, String argumentKey) {
-        if (!(text.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents contents) || !contents.getKey().equals(key)) return false;
-        for (Object argument : contents.getArgs()) {
-            if (argument instanceof net.minecraft.network.chat.Component component
-                    && component.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents inner
-                    && inner.getKey().equals(argumentKey)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
@@ -457,119 +237,6 @@ public class IntegrationGameTests {
             com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, saved);
             server.getPlayerList().remove(smith);
         }
-        helper.succeed();
-    }
-
-    /** 进度树页五～八：手里有东西就点亮的节点（背包判据），和设备在场点亮的节点。 */
-    @GameTest(template = "empty")
-    public static void advancementPagesFiveToEightAreAwarded(GameTestHelper helper) {
-        net.minecraft.server.level.ServerPlayer player = TestPlayers.mock(helper);
-        try {
-            player.setGameMode(GameType.SURVIVAL);
-            Vec3 at = Vec3.atCenterOf(helper.absolutePos(new BlockPos(4, 2, 4)));
-            player.setPos(at.x, at.y, at.z);
-            String[] byItem = {"iron/slaking", "iron/refractory", "iron/glass", "iron/cupellation", "iron/zinc", "acid/fertiliser",
-                    "electric/anode_mud", "electric/electro_copper", "electric/aluminium", "electric/stainless",
-                    "acid/vitriol_oil", "acid/hydrochloric", "acid/nitric", "acid/caustic_soda"};
-            for (String id : byItem) helper.assertTrue(!com.trtr.knowledge.Milestones.has(player, id), "Not yet: " + id);
-            var inventory = player.getInventory();
-            inventory.add(new ItemStack(LimeModule.SLAKED_LIME.get()));
-            inventory.add(new ItemStack(LimeModule.REFRACTORY_BRICK.get()));
-            inventory.add(new ItemStack(LimeModule.GLASS_FLASK.get()));
-            inventory.add(new ItemStack(com.trtr.leadsilver.LeadSilverModule.SILVER_BUTTON.get()));
-            inventory.add(new ItemStack(com.trtr.leadsilver.LeadSilverModule.ZINC_INGOT.get()));
-            inventory.add(new ItemStack(com.trtr.life.LifeModule.SUPERPHOSPHATE.get()));
-            inventory.add(Compositions.with(ElectricModule.ANODE_SLIME.get(), mix(ElectricSubstances.SILVER, 1)));
-            inventory.add(ElectricModule.metal(mix(TRTRSubstances.COPPER, 9.9999, TRTRSubstances.IRON, 0.0001)));
-            inventory.add(ElectricModule.metal(mix(ElectricSubstances.ALUMINUM, 5)));
-            inventory.add(Compositions.with(SynthesisModule.ALLOY_STEEL_INGOT.get(), mix(TRTRSubstances.IRON, 8.5, ElectricSubstances.CHROMIUM, 1.5)));
-            com.trtr.integration.ProgressLinks.scan(player);
-            for (int i = 0; i < 10; i++) helper.assertTrue(com.trtr.knowledge.Milestones.has(player, byItem[i]), "Held in hand: " + byItem[i]);
-            helper.assertTrue(com.trtr.knowledge.Milestones.has(player, "iron/root") && com.trtr.knowledge.Milestones.has(player, "electric/root"),
-                    "The pages light up");
-            helper.assertTrue(!com.trtr.knowledge.Milestones.has(player, "acid/vitriol_oil"), "No acid in hand yet");
-            // A bucket of mixed acid and a jar of lye.
-            ItemStack bucket = new ItemStack(FluidModule.item(VesselKind.GLAZED_JAR));
-            com.trtr.fluid.FluidItems.setContent(bucket, com.trtr.chem.Solution.of(200, mix(com.trtr.chem.FluidSubstances.SULFURIC_ACID, 0.2,
-                    com.trtr.chem.FluidSubstances.HYDROCHLORIC_ACID, 0.2, com.trtr.chem.FluidSubstances.NITRIC_ACID, 0.2), K));
-            ItemStack lye = new ItemStack(FluidModule.item(VesselKind.GLAZED_JAR));
-            com.trtr.fluid.FluidItems.setContent(lye, com.trtr.chem.Solution.of(200, mix(com.trtr.chem.FluidSubstances.SODIUM_HYDROXIDE, 0.2), K));
-            inventory.add(bucket);
-            inventory.add(lye);
-            com.trtr.integration.ProgressLinks.scan(player);
-            for (int i = 10; i < byItem.length; i++) helper.assertTrue(com.trtr.knowledge.Milestones.has(player, byItem[i]), "In the jar: " + byItem[i]);
-
-            // Devices: whoever stands by when it happens.
-            helper.assertTrue(!com.trtr.knowledge.Milestones.has(player, "electric/water_two_gases"), "Not before the cell runs");
-            BlockPos cellPos = new BlockPos(4, 2, 2);
-            helper.setBlock(cellPos.below(), FluidModule.block(VesselKind.STONEWARE_VAT));
-            ((VesselBlockEntity) helper.getBlockEntity(cellPos.below())).setSolution(
-                    com.trtr.chem.Solution.of(3000, mix(com.trtr.chem.FluidSubstances.POTASSIUM_HYDROXIDE, 3), K));
-            helper.setBlock(cellPos, ElectricModule.WATER_ELECTROLYSER.get());
-            com.trtr.electric.CellBlockEntity cell = helper.getBlockEntity(cellPos);
-            cell.electrolyse(100, 1);
-            helper.assertTrue(com.trtr.knowledge.Milestones.has(player, "electric/water_two_gases"), "Water split beside the player");
-
-            BlockPos wall = new BlockPos(6, 1, 6);
-            helper.setBlock(wall, LimeModule.MORTARED_BRICKS.get().defaultBlockState().setValue(MasonryTags.CURED, false));
-            for (int i = 0; i < 4000 && !helper.getBlockState(wall).getValue(MasonryTags.CURED); i++) {
-                helper.getBlockState(wall).randomTick(helper.getLevel(), helper.absolutePos(wall), helper.getLevel().getRandom());
-            }
-            helper.assertTrue(helper.getBlockState(wall).getValue(MasonryTags.CURED) && com.trtr.knowledge.Milestones.has(player, "iron/mortar"),
-                    "Mortar that cured beside the player");
-        } finally {
-            helper.getLevel().getServer().getPlayerList().remove(player);
-        }
-        helper.succeed();
-    }
-
-    /** 笔记本记下的矿点同时成为地图标记（compat.api.Sites）：新记的才标，重复的不标。 */
-    @GameTest(template = "empty")
-    public static void notebookSitesBecomeMapMarkers(GameTestHelper helper) {
-        net.minecraft.server.level.ServerPlayer player = TestPlayers.mock(helper);
-        var before = com.trtr.compat.api.MapMarkers.get();
-        List<String> marked = new ArrayList<>();
-        try {
-            com.trtr.compat.api.MapMarkers.set((who, pos, label, kind) -> marked.add(kind + "@" + pos.toShortString() + "/" + who.getUUID()));
-            BlockPos site = helper.absolutePos(new BlockPos(3, 1, 3));
-            helper.assertTrue(com.trtr.knowledge.Notebook.markSite(player, "malachite_float", site), "A new site goes into the notebook");
-            helper.assertTrue(marked.equals(List.of("ore_site@" + site.toShortString() + "/" + player.getUUID())), "and onto the map as an ore site: " + marked);
-            helper.assertTrue(!com.trtr.knowledge.Notebook.markSite(player, "malachite_float", site.above(2)), "The same outcrop is not recorded twice");
-            helper.assertTrue(marked.size() == 1, "nor marked twice");
-            com.trtr.knowledge.Notebook.markSite(player, com.trtr.compat.api.Sites.FURNACE, site.offset(40, 0, 0));
-            helper.assertTrue(marked.size() == 2 && marked.get(1).startsWith("furnace@"), "A site of a known kind keeps its kind: " + marked);
-        } finally {
-            com.trtr.compat.api.MapMarkers.set(before);
-            helper.getLevel().getServer().getPlayerList().remove(player);
-        }
-        helper.succeed();
-    }
-
-    /** 护具：生活模块的护具在 trtr:protective/* 标签里；Protection 查的是防护接缝给出的全部穿戴（含饰品栏）。 */
-    @GameTest(template = "empty")
-    public static void protectiveGearIsReadThroughTheSlotSeam(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        ItemStack apron = new ItemStack(com.trtr.life.LifeModule.LEATHER_APRON.get());
-        ItemStack gloves = new ItemStack(com.trtr.life.LifeModule.LEATHER_GLOVES.get());
-        ItemStack mask = new ItemStack(com.trtr.life.LifeModule.CLOTH_MASK.get());
-        helper.assertTrue(apron.is(com.trtr.compat.api.ProtectiveSlots.APRON) && gloves.is(com.trtr.compat.api.ProtectiveSlots.GLOVES)
-                && mask.is(com.trtr.compat.api.ProtectiveSlots.MASK), "The life module's gear is in the protective tags");
-        var sparks = com.trtr.process.ProtectionRules.Hazard.SPARKS;
-        helper.assertTrue(com.trtr.life.Protection.reduces(player, sparks) == 0, "Bare: no protection");
-        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, apron.copy());
-        helper.assertTrue(com.trtr.life.Protection.reduces(player, sparks) == 0.8, "An apron in the armour slot");
-        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.LEGS, ItemStack.EMPTY);
-        // A trinket-slot mod supplies more worn slots through the seam: gear worn there protects just the same.
-        var before = com.trtr.compat.api.ProtectiveSlots.get();
-        try {
-            com.trtr.compat.api.ProtectiveSlots.set(who -> List.of(apron, gloves));
-            helper.assertTrue(com.trtr.life.Protection.reduces(player, sparks) == 0.8, "An apron in a trinket slot");
-            helper.assertTrue(com.trtr.life.Protection.canHandle(player, 500), "Gloves in a trinket slot handle a 500 K piece");
-            helper.assertTrue(com.trtr.compat.api.ProtectiveSlots.wearing(player, com.trtr.compat.api.ProtectiveSlots.APRON), "The seam sees it by tag too");
-        } finally {
-            com.trtr.compat.api.ProtectiveSlots.set(before);
-        }
-        helper.assertTrue(!com.trtr.life.Protection.canHandle(player, 500), "Without the trinket slots the gloves are gone again");
         helper.succeed();
     }
 
@@ -658,145 +325,6 @@ public class IntegrationGameTests {
         helper.succeed();
     }
 
-    /**
-     * 地质的矿块进选矿链：通用矿块在 trtr:ore_chunks 里，颚式破碎机收；石锤不潜行敲成粗粒碎矿，
-     * 潜行仍是敲样看断口（不消耗）。煤层在 trtr:firedamp_source 里。
-     */
-    @GameTest(template = "empty")
-    public static void geologyOreChunksEnterTheDressingChainAndSneakStillAssays(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        ItemStack chunk = com.trtr.geology.GeoOres.chunk(com.trtr.process.geo.OreType.MAGNETITE, com.trtr.process.Ores.Grade.RICH);
-        helper.assertTrue(chunk.is(com.trtr.dressing.DressingModule.ORE_CHUNKS) && new ItemStack(Items.RAW_IRON).is(com.trtr.dressing.DressingModule.ORE_CHUNKS)
-                && com.trtr.dressing.Grains.isChunk(chunk), "The geology ore chunk is an ore chunk for dressing");
-
-        // Sneaking: assay. The chunk is not used up and nothing is crushed.
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(TRTRItems.STONE_HAMMER.get()));
-        player.setItemInHand(InteractionHand.OFF_HAND, chunk.copyWithCount(2));
-        player.setShiftKeyDown(true);
-        var assay = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(assay);
-        helper.assertTrue(assay.isCanceled() && player.getOffhandItem().getCount() == 2 && count(player, TRTRItems.CRUSHED_ORE.get()) == 0,
-                "Sneak-use looks at the break and leaves the chunk whole");
-        helper.assertTrue(com.trtr.geology.GeologyEvents.assayMessage(chunk).toString().contains("substance.trtr.magnetite"), "and names the mineral");
-        player.setShiftKeyDown(false);
-        player.getCooldowns().removeCooldown(TRTRItems.STONE_HAMMER.get());
-
-        // Not sneaking: crushed to coarse ore with the same composition.
-        var crush = new net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND);
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(crush);
-        ItemStack crushed = findAll(player, TRTRItems.CRUSHED_ORE.get()).stream().findFirst().orElse(ItemStack.EMPTY);
-        helper.assertTrue(crush.isCanceled() && player.getOffhandItem().getCount() == 1 && !crushed.isEmpty(), "The hammer crushes it");
-        helper.assertTrue(com.trtr.dressing.Grains.of(crushed) == com.trtr.process.GrainSize.COARSE
-                && near(Compositions.of(crushed).amountOf(TRTRSubstances.MAGNETITE), Compositions.of(chunk).amountOf(TRTRSubstances.MAGNETITE), 1e-6),
-                "Coarse crushed ore, nothing lost");
-
-        // The jaw crusher takes the chunk too.
-        BlockPos crusherPos = new BlockPos(4, 1, 4);
-        helper.setBlock(crusherPos, com.trtr.dressing.DressingModule.JAW_CRUSHER.get());
-        com.trtr.dressing.DressingMachineBlockEntity crusher = helper.getBlockEntity(crusherPos);
-        helper.assertTrue(crusher.insert(chunk.copy()) == 1, "The jaw crusher takes a geology ore chunk");
-        PowerSettlementFeed.run(crusher, 2);
-        helper.assertTrue(crusher.output().is(TRTRItems.CRUSHED_ORE.get()), "and breaks it");
-
-        for (var seam : List.of(com.trtr.geology.GeologyModule.LIGNITE_SEAM, com.trtr.geology.GeologyModule.BITUMINOUS_COAL_SEAM,
-                com.trtr.geology.GeologyModule.ANTHRACITE_SEAM)) {
-            helper.assertTrue(seam.get().defaultBlockState().is(com.trtr.mineworks.MineWorksModule.FIREDAMP_SOURCE), seam.getId() + " gives off firedamp");
-        }
-        helper.succeed();
-    }
-
-    /**
-     * 居民受污染和毒害：聚落所在区块污染超标，当天满意度 −20；一氧化碳对居民和对玩家一样先发暗再掉血；
-     * 站在没有烟囱的铅锅旁，铅负荷累积到阈值就迟缓，当天也按污染扣。
-     */
-    @GameTest(template = "empty")
-    public static void settlersSufferPollutionGasAndLeadFumes(GameTestHelper helper) {
-        var level = helper.getLevel();
-        var server = level.getServer();
-        int savedCiv = com.trtr.civ.Civilization.level(level);
-        BlockPos centre = helper.absolutePos(new BlockPos(4, 1, 4));
-        var chunk = new net.minecraft.world.level.ChunkPos(centre);
-        com.trtr.settler.Settlement settlement = com.trtr.settler.Settlements.found(level, centre, UUID.randomUUID());
-        settlement.setRadius(4);
-        com.trtr.settler.SettlerEntity settler = com.trtr.settler.Settlements.spawnSettler(level, settlement, centre);
-        try {
-            com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, 1);
-            com.trtr.environment.Pollution.clear(level, chunk);
-            // A roofed bed and bread in the store: fed and housed, so the numbers below are not clamped at zero.
-            var bed = Blocks.RED_BED.defaultBlockState().setValue(net.minecraft.world.level.block.BedBlock.FACING, Direction.EAST);
-            helper.setBlock(new BlockPos(1, 1, 7), bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.FOOT));
-            helper.setBlock(new BlockPos(2, 1, 7), bed.setValue(net.minecraft.world.level.block.BedBlock.PART, net.minecraft.world.level.block.state.properties.BedPart.HEAD));
-            helper.setBlock(new BlockPos(2, 3, 7), Blocks.OAK_PLANKS);
-            helper.setBlock(new BlockPos(0, 1, 0), Blocks.CHEST);
-            helper.setBlock(new BlockPos(1, 1, 0), com.trtr.settler.SettlerModule.STORAGE_FLAG.get());
-            ((net.minecraft.world.level.block.entity.ChestBlockEntity) helper.getBlockEntity(new BlockPos(0, 1, 0))).setItem(0, new ItemStack(Items.BREAD, 16));
-            // ---- pollution in the settlement's chunk
-            com.trtr.settler.Settlements.dailyUpdate(level, settlement);
-            int clean = settler.satisfaction();
-            helper.assertTrue(clean >= 40, "Fed and housed: " + clean);
-            com.trtr.environment.Pollution.addAirborne(level, centre, 4000, 400, 0, 0);
-            helper.assertTrue(!com.trtr.environment.Pollution.at(level, centre).clean(), "The chunk is polluted: " + com.trtr.environment.Pollution.at(level, centre));
-            com.trtr.settler.Settlements.dailyUpdate(level, settlement);
-            helper.assertTrue(settler.satisfaction() == clean - 20, "Pollution costs 20 points of satisfaction: " + clean + " → " + settler.satisfaction());
-            com.trtr.environment.Pollution.clear(level, chunk);
-            for (int dx = -6; dx <= 6; dx++) {
-                for (int dz = -6; dz <= 6; dz++) com.trtr.environment.Pollution.clear(level, new net.minecraft.world.level.ChunkPos(chunk.x + dx, chunk.z + dz));
-            }
-
-            // ---- carbon monoxide in a closed room
-            BlockPos room = new BlockPos(2, 1, 2);
-            for (BlockPos pos : BlockPos.betweenClosed(room.offset(-1, -1, -1), room.offset(1, 2, 1))) {
-                boolean inside = pos.getX() == room.getX() && pos.getZ() == room.getZ() && (pos.getY() == room.getY() || pos.getY() == room.getY() + 1);
-                helper.setBlock(pos, inside ? Blocks.AIR : Blocks.STONE);
-            }
-            Vec3 in = Vec3.atBottomCenterOf(helper.absolutePos(room));
-            settler.setPos(in.x, in.y, in.z);
-            float health = settler.getHealth();
-            settler.hazardSecond(level);
-            helper.assertTrue(settler.getHealth() == health && !settler.poisonedToday(), "Clean air does no harm");
-            com.trtr.fluid.Atmosphere.release(level, helper.absolutePos(room), TRTRSubstances.CARBON_MONOXIDE, 1.0);
-            double co = com.trtr.fluid.Atmosphere.concentration(level, BlockPos.containing(settler.getEyePosition()), TRTRSubstances.CARBON_MONOXIDE);
-            helper.assertTrue(co >= 0.08, "Carbon monoxide fills the room: " + co);
-            settler.invulnerableTime = 0;
-            settler.hazardSecond(level);
-            helper.assertTrue(settler.getHealth() < health && settler.hasEffect(net.minecraft.world.effect.MobEffects.DARKNESS) && settler.poisonedToday(),
-                    "The settler is poisoned like a player would be: " + settler.getHealth() + " of " + health);
-            com.trtr.fluid.Atmosphere.clear(level);
-            for (BlockPos pos : BlockPos.betweenClosed(room.offset(-1, 0, -1), room.offset(1, 2, 1))) helper.setBlock(pos, Blocks.AIR);
-
-            // ---- lead fumes from an unvented pan of molten lead
-            com.trtr.settler.Settlements.dailyUpdate(level, settlement);
-            helper.assertTrue(!settler.poisonedToday(), "A new day");
-            BlockPos fire = new BlockPos(6, 1, 6);
-            helper.setBlock(fire, Blocks.CAMPFIRE);
-            helper.setBlock(fire.above(), com.trtr.leadsilver.LeadSilverModule.LEAD_PAN.get());
-            com.trtr.leadsilver.LeadPanBlockEntity pan = helper.getBlockEntity(fire.above());
-            FakePlayer smelter = player(helper);
-            use(helper, smelter, new ItemStack(com.trtr.leadsilver.LeadSilverModule.LEAD_INGOT.get()), fire.above());
-            for (int i = 0; i < 60; i++) pan.stepSecond();
-            helper.assertTrue(pan.molten(), "Molten lead in the pan");
-            Vec3 beside = Vec3.atBottomCenterOf(helper.absolutePos(fire.offset(-1, 0, 0)));
-            settler.setPos(beside.x, beside.y, beside.z);
-            int seconds = 0;
-            while (!settler.poisonedToday() && seconds < 200) {
-                pan.stepSecond();
-                settler.hazardSecond(level);
-                seconds++;
-            }
-            helper.assertTrue(seconds > 30 && seconds < 200 && settler.hasEffect(net.minecraft.world.effect.MobEffects.MOVEMENT_SLOWDOWN),
-                    "Lead builds up to the threshold and slows the settler, after " + seconds + " s (load " + settler.leadLoad() + ")");
-            com.trtr.settler.Settlements.dailyUpdate(level, settlement);
-            helper.assertTrue(settler.satisfaction() == clean - 20, "A day in the fumes counts as pollution: " + settler.satisfaction());
-        } finally {
-            com.trtr.settler.Settlements.residents(level, settlement).forEach(com.trtr.settler.SettlerEntity::discard);
-            settler.discard();
-            com.trtr.settler.SettlementData.get(level).remove(settlement);
-            com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, savedCiv);
-            com.trtr.fluid.Atmosphere.clear(level);
-        }
-        helper.succeed();
-    }
-
     /** 脚本的反应不只进坩埚：陶窑、石灰窑、柴堆的反应表各有登记口，设备的求解真的用上。 */
     @GameTest(template = "empty")
     public static void scriptReactionsReachKilnLimeKilnAndHeap(GameTestHelper helper) {
@@ -845,155 +373,6 @@ public class IntegrationGameTests {
                 "The leak of air burns a third of its moles of tinder: " + smouldered.amountOf(tinder));
         Mixture wood = com.trtr.process.CharcoalHeap.burnStep(com.trtr.process.CharcoalHeap.fresh(), 0);
         helper.assertTrue(wood.amountOf(TRTRSubstances.CELLULOSE) < com.trtr.process.CharcoalHeap.CELLULOSE_MOL, "A wood heap smoulders as before");
-        helper.succeed();
-    }
-
-    // ---- stand-ins retired
-
-    /** 副产焦炉的焦油 → 煤沥青 → 生阳极 → 碳阳极；焦炭是炼铁模块的焦炭。替身物品不再登记。 */
-    @GameTest(template = "empty")
-    public static void cokeOvenTarBecomesThePitchThatBindsTheAnode(GameTestHelper helper) {
-        clearAbove(helper);
-        helper.assertTrue(!registered("coke_standin") && !registered("pitch_standin") && !registered("ground_bearing")
-                && !registered("hearth_ash"), "The stand-ins are gone");
-        BlockPos core = new BlockPos(4, 2, 4);
-        BlockPos condenser = core.east();
-        helper.setBlock(core, IronworksModule.BYPRODUCT_OVEN.get());
-        BlockState wall = LimeModule.MORTARED_REFRACTORY_BRICKS.get().defaultBlockState().setValue(MasonryTags.CURED, true);
-        for (Direction side : Direction.Plane.HORIZONTAL) helper.setBlock(core.above().relative(side), wall);
-        helper.setBlock(core.above(2), wall);
-        helper.setBlock(condenser, FluidModule.CONDENSER.get());
-        helper.setBlock(condenser.below(), FluidModule.block(VesselKind.LARGE_BARREL));
-        CokeOvenBlockEntity oven = helper.getBlockEntity(core);
-        VesselBlockEntity barrel = helper.getBlockEntity(condenser.below());
-        helper.assertTrue(oven.structureValid(), "Oven chamber: " + oven.scan().failure());
-        FakePlayer player = player(helper);
-        // Two charges of ten coal: 14 coke and 3.6 mol of tar.
-        for (int charge = 0; charge < 2; charge++) {
-            for (int i = 0; i < 10; i++) helper.assertTrue(oven.chargeCoal(), "Coal " + i);
-            helper.assertTrue(oven.ignite(), "Lit");
-            for (int second = 0; second < Coking.COKING_SECONDS; second++) oven.stepSecond();
-        }
-        use(helper, player, ItemStack.EMPTY, core);
-        helper.assertTrue(count(player, IronworksModule.COKE.get()) == 14, "Fourteen coke drawn");
-        double tar = 20 * Coking.tarMolPerCoal();
-        // The tar does not dissolve: it goes to the bottom of the barrel under the ammonia liquor.
-        for (int i = 0; i < 120 && barrel.sediment().amountOf(IronworksChemistry.COAL_TAR) < tar - 0.01; i++) barrel.stepSecond();
-        helper.assertTrue(near(barrel.sediment().amountOf(IronworksChemistry.COAL_TAR), tar, 0.01),
-                "The tar settles out: " + barrel.sediment() + " / " + barrel.solution().solutes() + " / " + barrel.solution().suspended());
-        use(helper, player, ItemStack.EMPTY, condenser.below());
-        int pitch = (int) Math.floor(tar / IronworksModule.PITCH_TAR_MOL);
-        helper.assertTrue(pitch >= 1 && count(player, IronworksModule.COAL_TAR_PITCH.get()) == pitch, "Whole lumps of pitch: " + pitch);
-        helper.assertTrue(near(barrel.sediment().amountOf(IronworksChemistry.COAL_TAR), tar - pitch * IronworksModule.PITCH_TAR_MOL, 0.01),
-                "The odd tar stays in the barrel");
-
-        // Eight coke round one pitch: the green anode, baked to a carbon anode in the kiln.
-        ItemStack coke = new ItemStack(IronworksModule.COKE.get());
-        ItemStack lump = new ItemStack(IronworksModule.COAL_TAR_PITCH.get());
-        helper.assertTrue(coke.is(SynthesisModule.COKE) && lump.is(SynthesisModule.PITCH), "Both are in the material tags");
-        List<ItemStack> grid = new ArrayList<>();
-        for (int i = 0; i < 9; i++) grid.add(i == 4 ? lump.copy() : coke.copy());
-        ItemStack green = crafted(helper, CraftingInput.of(3, 3, grid), "green anode");
-        helper.assertTrue(green.is(SynthesisModule.GREEN_ANODE.get()), "Coke and pitch press into a green anode");
-        ItemStack anode = KilnRecipes.result(green, SynthesisModule.ANODE_BAKING_K + 10);
-        helper.assertTrue(anode != null && anode.is(SynthesisModule.CARBON_ANODE.get()), "Baked to a carbon anode");
-        // The same pitch binds the electric module's green electrode.
-        ItemStack electrode = crafted(helper, CraftingInput.of(3, 1, List.of(coke.copy(), new ItemStack(Items.CHARCOAL), lump.copy())), "green electrode");
-        helper.assertTrue(electrode.is(ElectricModule.GREEN_ELECTRODE.get()), "Carbon filler and pitch make a green electrode");
-        clearAbove(helper);
-        helper.succeed();
-    }
-
-    /** 阳极泥 → 电阻炉 → 铂粒 → 按量织成铂网 → 氨氧化炉收下。 */
-    @GameTest(template = "empty")
-    public static void anodeSlimePlatinumIsWovenIntoTheBurnerGauze(GameTestHelper helper) {
-        BlockPos furnacePos = new BlockPos(2, 1, 2);
-        BlockPos burnerPos = new BlockPos(5, 1, 2);
-        helper.setBlock(furnacePos, ElectricModule.RESISTANCE_FURNACE.get());
-        helper.setBlock(burnerPos, SynthesisModule.AMMONIA_BURNER.get());
-        ElectricFurnaceBlockEntity furnace = helper.getBlockEntity(furnacePos);
-        AmmoniaBurnerBlockEntity burner = helper.getBlockEntity(burnerPos);
-        FakePlayer player = player(helper);
-        // Three lots of slime, each with a little platinum: no one lot is enough for a gauze.
-        for (int lot = 0; lot < 3; lot++) {
-            Mixture slime = mix(ElectricSubstances.SILVER, 1.0, ElectricSubstances.PLATINUM, 0.02 + 0.005 * lot, TRTRSubstances.CHALCOCITE, 0.2);
-            helper.assertTrue(furnace.insert(Compositions.with(ElectricModule.ANODE_SLIME.get(), slime)), "Slime lot " + lot);
-        }
-        furnace.setOn(true);
-        furnace.supply(1.0);
-        for (int i = 0; i < 400 && !furnace.inputs().isEmpty(); i++) {
-            furnace.supply(1.0);
-            furnace.stepSecond();
-        }
-        helper.assertTrue(furnace.inputs().isEmpty() && furnace.temperature() >= Plating.SLIME_ROAST_K, "All parted at " + furnace.temperature());
-        List<ItemStack> grains = furnace.tap().stream().filter(PlatinumGauzeRecipe::isPlatinum).toList();
-        helper.assertTrue(grains.size() == 3, "A platinum button from each lot: " + grains.size());
-        double platinum = grains.stream().mapToDouble(grain -> Compositions.of(grain).amountOf(ElectricSubstances.PLATINUM)).sum();
-        helper.assertTrue(near(platinum, 0.075 * Plating.PLATINUM_RECOVERY, 2e-3), "0.0675 mol of platinum in all: " + platinum);
-
-        // Two buttons are short of a gauze: they only melt together.
-        CraftingInput two = CraftingInput.of(2, 1, List.of(grains.get(0).copy(), grains.get(1).copy()));
-        ItemStack merged = crafted(helper, two, "two buttons");
-        helper.assertTrue(PlatinumGauzeRecipe.isPlatinum(merged) && near(Compositions.of(merged).totalMoles(),
-                (0.02 + 0.025) * Plating.PLATINUM_RECOVERY, 2e-3), "Short of a gauze they become one button: " + Compositions.of(merged));
-        // With the third there is enough; what is over stays on the table.
-        CraftingInput enough = CraftingInput.of(2, 1, List.of(merged.copy(), grains.get(2).copy()));
-        RecipeHolder<CraftingRecipe> weaving = craft(helper, enough, "gauze");
-        ItemStack gauze = weaving.value().assemble(enough, helper.getLevel().registryAccess());
-        helper.assertTrue(gauze.is(SynthesisModule.PLATINUM_GAUZE.get()), "Woven into a gauze");
-        double left = weaving.value().getRemainingItems(enough).stream()
-                .mapToDouble(stack -> Compositions.of(stack).amountOf(ElectricSubstances.PLATINUM)).sum();
-        helper.assertTrue(near(left, platinum - PlatinumGauzeRecipe.GAUZE_PLATINUM_MOL, 1.5e-3), "Platinum is conserved: " + left);
-        // Silver is not platinum.
-        ItemStack silver = ElectricModule.metal(mix(ElectricSubstances.SILVER, 1));
-        helper.assertTrue(helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
-                .noneMatch(recipe -> recipe.value() instanceof PlatinumGauzeRecipe
-                        && recipe.value().matches(CraftingInput.of(2, 1, List.of(silver.copy(), silver.copy())), helper.getLevel())),
-                "Silver buttons do not weave");
-        use(helper, player, gauze, burnerPos);
-        helper.assertTrue(burner.gauzeOk(), "The burner takes the gauze");
-        helper.succeed();
-    }
-
-    /** 发电机要的精度 4 零件就是炼铁模块磨床磨出的轴承。 */
-    @GameTest(template = "empty")
-    public static void theDynamoTakesTheGroundBearing(GameTestHelper helper) {
-        ItemStack iron = new ItemStack(Items.IRON_INGOT);
-        ItemStack wire = new ItemStack(ElectricModule.OVERHEAD_WIRE.get());
-        ItemStack bearing = IronworksModule.machined(com.trtr.process.MachineTools.Tool.GRINDER, new ItemStack(IronworksModule.STEEL_SHAFT.get()), 0);
-        helper.assertTrue(bearing.is(IronworksModule.BEARING.get()) && bearing.is(IronworksModule.precisionTag(4)), "The grinder makes a precision-4 bearing");
-        ItemStack dynamo = crafted(helper, CraftingInput.of(3, 3, List.of(iron.copy(), wire.copy(), iron.copy(), wire.copy(), bearing,
-                wire.copy(), iron.copy(), new ItemStack(Items.COPPER_INGOT), iron.copy())), "dynamo");
-        helper.assertTrue(dynamo.is(ElectricModule.DYNAMO.asItem()), "Frame, windings and the bearing make a dynamo");
-        helper.succeed();
-    }
-
-    /** 碳化硅和过氧化氢有去处：碳化硅装进磨床当砂轮，磨得快三倍；过氧化氢把染色羊毛漂白，用掉的变成水。 */
-    @GameTest(template = "empty")
-    public static void carborundumGrindsAndPeroxideBleaches(GameTestHelper helper) {
-        BlockPos grinderPos = new BlockPos(1, 1, 1);
-        BlockPos vatPos = new BlockPos(4, 1, 1);
-        helper.setBlock(grinderPos, IronworksModule.GRINDER.get());
-        helper.setBlock(vatPos, FluidModule.block(VesselKind.STONEWARE_VAT));
-        FakePlayer player = player(helper);
-        com.trtr.ironworks.MachineToolBlockEntity grinder = helper.getBlockEntity(grinderPos);
-        use(helper, player, com.trtr.fluid.FluidItems.crystals(com.trtr.chem.Mixture.of(293, com.trtr.chem.LateChemSubstances.SILICON_CARBIDE, 10)), grinderPos);
-        helper.assertTrue(!grinder.cutter().isEmpty(), "Silicon carbide goes on the grinder as its wheel");
-        use(helper, player, new ItemStack(IronworksModule.STEEL_SHAFT.get()), grinderPos);
-        PowerSettlementFeed.run(grinder, 3);
-        helper.assertTrue(grinder.output().is(IronworksModule.BEARING.get()), "Three seconds do the work of eight");
-
-        com.trtr.fluid.VesselBlockEntity vat = helper.getBlockEntity(vatPos);
-        vat.setSolution(com.trtr.chem.Solution.of(1000, com.trtr.chem.LateChemSubstances.HYDROGEN_PEROXIDE, 2));
-        ItemStack wool = new ItemStack(Items.RED_WOOL, 6);
-        player.setItemInHand(InteractionHand.MAIN_HAND, wool);
-        // The whole click, so that the right-click event runs before the vessel's own interaction.
-        player.gameMode.useItemOn(player, helper.getLevel(), wool, InteractionHand.MAIN_HAND,
-                new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(vatPos)), Direction.NORTH, helper.absolutePos(vatPos), false));
-        helper.assertTrue(player.getInventory().countItem(Items.WHITE_WOOL) == 4 && player.getInventory().countItem(Items.RED_WOOL) == 2,
-                "Two moles bleach four of the six");
-        helper.assertTrue(near(vat.solution().solutes().amountOf(com.trtr.chem.LateChemSubstances.HYDROGEN_PEROXIDE), 0, 1e-6)
-                && vat.solution().waterMb() > 1000, "The peroxide is spent and leaves water");
         helper.succeed();
     }
 

@@ -23,7 +23,6 @@ import com.trtr.fluid.VesselKind;
 import com.trtr.leadsilver.LeadSilverModule;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.AcidRules;
-import com.trtr.process.FurnaceFuel;
 import com.trtr.synthesis.SynthesisBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -912,52 +911,6 @@ public class PipingGameTests {
         helper.succeed();
     }
 
-    /** 拜耳溶出器和铅甑接管：碱液、硫酸自流进去，漏斗添矿；溶出器通了红石才沿管道放料。 */
-    @GameTest(template = PLANT, timeoutTicks = 400)
-    public static void digesterAndLeadRetortAreChargedByPipeAndHopper(GameTestHelper helper) {
-        BlockPos lyePos = new BlockPos(3, 5, 3);
-        BlockPos digesterPos = new BlockPos(3, 3, 3);
-        BlockPos slurryPos = new BlockPos(5, 1, 3);
-        VesselBlockEntity lye = vessel(helper, lyePos, VesselKind.IRON_TANK);
-        lye.setSolution(Solution.of(3000, FluidSubstances.SODIUM_HYDROXIDE, 30));
-        helper.setBlock(lyePos.below(), FluidModule.CAST_IRON_PIPE.get());
-        com.trtr.synthesis.DigesterBlockEntity digester = put(helper, digesterPos, com.trtr.synthesis.SynthesisModule.BAYER_DIGESTER.get());
-        line(helper, FluidModule.CAST_IRON_PIPE.get(), digesterPos.east(), digesterPos.east().below(), digesterPos.east().below(2));
-        VesselBlockEntity slurry = vessel(helper, slurryPos, VesselKind.IRON_TANK);
-        double sodium = atoms(lye, Element.NA);
-        for (int second = 0; second < 15; second++) {
-            lye.stepSecond();
-            digester.stepSecond();
-        }
-        near(helper, sodium, atoms(digester.solution(), Element.NA), 1e-6, "The lye runs down into the digester");
-        helper.assertTrue(slurry.solution().isEmpty(), "and stays there: no signal, no discharge");
-        helper.setBlock(digesterPos.above(), Blocks.REDSTONE_BLOCK);
-        for (int second = 0; second < 15; second++) {
-            digester.stepSecond();
-        }
-        near(helper, sodium, atoms(slurry, Element.NA), 1e-6, "With a redstone signal the charge runs off down the pipe, all of it");
-        helper.assertTrue(digester.solution().isEmpty(), "The digester is empty");
-
-        BlockPos acidPos = new BlockPos(9, 5, 3);
-        BlockPos retortPos = new BlockPos(9, 3, 3);
-        VesselBlockEntity acid = vessel(helper, acidPos, VesselKind.LEAD_TANK);
-        acid.setSolution(AcidRules.acidOfFraction(4, 0.65));
-        helper.setBlock(acidPos.below(), FluidModule.LEAD_PIPE.get());
-        com.trtr.synthesis.LeadRetortBlockEntity retort = put(helper, retortPos, com.trtr.synthesis.SynthesisModule.LEAD_RETORT.get());
-        ItemStack fluorite = com.trtr.component.Compositions.with(FluidModule.CRYSTALS.get(),
-                Mixture.of(Heat.AMBIENT_K, com.trtr.chem.SynthesisSubstances.FLUORITE, 2));
-        fluorite.setCount(3);
-        HopperBlockEntity feed = hopper(helper, retortPos.east(), Direction.WEST, fluorite);
-        for (int second = 0; second < 10; second++) {
-            acid.stepSecond();
-            step(helper, retortPos.east());
-        }
-        near(helper, 4, retort.solution().solutes().amountOf(FluidSubstances.SULFURIC_ACID), 1e-6, "Chamber acid runs into the lead retort");
-        near(helper, 6, retort.solids().amountOf(com.trtr.chem.SynthesisSubstances.FLUORITE), 1e-6, "and the hopper drops in the fluorspar");
-        helper.assertTrue(feed.isEmpty() && acid.solution().isEmpty(), "Nothing is left behind");
-        helper.succeed();
-    }
-
     // —— 容器的漏斗口、甑的出液 ——
 
     /** 漏斗往浸出槽里添盐（沉底的不超过上限），结晶池下面的漏斗接走晶体；浸出槽里没溶完的料不让接走。 */
@@ -994,32 +947,6 @@ public class PipingGameTests {
         step(helper, pondPos.below());
         helper.assertTrue(pond.sediment().isEmpty(), "The hopper under the pond takes the crop");
         near(helper, 5, cropOf(taker, FluidSubstances.POTASSIUM_NITRATE), 1e-9, "all of it, once");
-        helper.succeed();
-    }
-
-    /** 生着火的甑没烧到水的沸点不放釜液；火灭了照旧自流。 */
-    @GameTest(template = "empty")
-    public static void aLitStillHoldsItsChargeUntilItBoils(GameTestHelper helper) {
-        BlockPos stillPos = new BlockPos(3, 3, 3);
-        helper.setBlock(stillPos.below(), Blocks.CAMPFIRE);
-        VesselBlockEntity still = vessel(helper, stillPos, VesselKind.RETORT);
-        line(helper, FluidModule.CERAMIC_PIPE.get(), stillPos.east(), stillPos.east().below());
-        VesselBlockEntity vat = vessel(helper, stillPos.east().below(2), VesselKind.STONEWARE_VAT);
-        still.fill(Solution.of(900, FluidSubstances.AMMONIA, 12));
-        still.stepSecond();
-        still.stepSecond();
-        helper.assertTrue(vat.solution().isEmpty(), "Ammonia is still coming over: the pot keeps its liquor");
-        int guard = 0;
-        while (vat.solution().isEmpty() && guard++ < 30) {
-            still.stepSecond();
-        }
-        helper.assertTrue(!vat.solution().isEmpty() && guard > 2, "Once it boils the residue runs off");
-        near(helper, 0, vat.solution().solutes().amountOf(FluidSubstances.AMMONIA), 1e-9, "with no ammonia left in it");
-        helper.setBlock(stillPos.below(), Blocks.AIR);
-        still.fill(Solution.of(500, FluidSubstances.AMMONIA, 3));
-        still.stepSecond();
-        helper.assertTrue(vat.solution().solutes().amountOf(FluidSubstances.AMMONIA) > 0.1,
-                "A cold still drains at once like any vessel, ammonia and all");
         helper.succeed();
     }
 

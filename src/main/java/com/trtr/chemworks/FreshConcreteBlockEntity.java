@@ -25,12 +25,6 @@ public class FreshConcreteBlockEntity extends BlockEntity {
         return pouredAt;
     }
 
-    /** 命令、测试用：当作早就浇好了这么久。 */
-    public void advance(long ticks) {
-        pouredAt = pouredAt() - ticks;
-        setChanged();
-    }
-
     /** 区块重新加载：离开期间也在硬化，按时间戳重排计划刻。 */
     @Override
     public void onLoad() {

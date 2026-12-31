@@ -312,12 +312,7 @@ public class InstrumentItem extends Item {
                 : new Reading(PREFIX + "blowpipe_signs", List.of(String.join("|", metals), String.join("|", signs)));
     }
 
-    /** 焰色丝：样品里会显色的元素各是什么颜色。 */
-    public static Reading flameTest(Mixture sample) {
-        return flameTest(sample, false);
-    }
-
-    /** 同上；blueGlass：隔着蓝玻璃片看（滤去钠黄，看得见钾紫）。 */
+    /** 焰色丝：样品里会显色的元素各是什么颜色；blueGlass：隔着蓝玻璃片看（滤去钠黄，看得见钾紫）。 */
     public static Reading flameTest(Mixture sample, boolean blueGlass) {
         List<String> symbols = new ArrayList<>();
         for (Map.Entry<Element, Double> entry : elements(sample)) symbols.add(entry.getKey().name());

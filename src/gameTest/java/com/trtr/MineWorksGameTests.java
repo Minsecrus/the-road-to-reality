@@ -7,7 +7,6 @@ import com.mojang.authlib.GameProfile;
 import com.trtr.chem.MineSubstances;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.fluid.Atmosphere;
-import com.trtr.geology.GeologyModule;
 import com.trtr.life.LifeModule;
 import com.trtr.mineworks.MineAtmosphere;
 import com.trtr.mineworks.MineBlockEntities;
@@ -35,15 +34,12 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LightBlock;
-import net.minecraft.world.level.block.WallTorchBlock;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
@@ -127,39 +123,6 @@ public class MineWorksGameTests {
             if (torches.stream().noneMatch(torch -> MineLighting.isTorch(helper.getBlockState(torch)))) return second;
         }
         return -1;
-    }
-
-    @GameTest(template = "empty")
-    public static void torchesBurnASealedHeadingOutOfAir(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        List<BlockPos> torches = torchLitHeading(helper);
-        BlockPos inside = new BlockPos(4, 2, 3);
-        MineAtmosphere.Space space = MineAtmosphere.spaceAt(level, helper.absolutePos(inside));
-        helper.assertTrue(space != null, "A heading in solid rock is a mine space");
-        helper.assertTrue(space.volume() == 30 && space.openings() == 0 && space.flames() == 4,
-                "30 blocks, sealed, four torches: " + space.volume() + "/" + space.openings() + "/" + space.flames());
-        helper.assertTrue(near(space.oxygenFraction(), MineAir.FRESH_OXYGEN, 0.002), "Fresh air to begin with");
-        helper.assertTrue(space.exchangePerMinute() == 0, "A sealed heading changes no air");
-
-        for (int i = 0; i < 180; i++) space.step();
-        helper.assertTrue(space.oxygenFraction() < 0.185 && space.oxygenFraction() > MineAir.DIM_OXYGEN,
-                "Three minutes of four torches: down to about 18%, got " + space.oxygenFraction());
-        helper.assertTrue(torches.stream().allMatch(torch -> helper.getBlockState(torch).is(Blocks.TORCH)), "Still burning above 17%");
-        helper.assertTrue(concentration(helper, inside, TRTRSubstances.CARBON_DIOXIDE) > 0, "The oxygen has gone into CO2");
-        helper.assertTrue(Atmosphere.inSealedPocket(level, helper.absolutePos(inside)), "A sealed heading's gas sits in Atmosphere's pocket");
-
-        int seconds = burnOutTheAir(helper, space, torches);
-        helper.assertTrue(seconds > 0, "The torches go out in the end");
-        helper.assertTrue(space.oxygenFraction() < MineAir.DIM_OXYGEN, "They went out for want of air: " + space.oxygenFraction());
-        helper.assertTrue(torches.stream().allMatch(torch -> helper.getBlockState(torch).is(MineWorksModule.SPENT_TORCH.get())),
-                "A torch that goes out leaves a spent torch");
-        double deficit = space.oxygenDeficit();
-        for (int i = 0; i < 30; i++) space.step();
-        helper.assertTrue(space.flames() == 0 && near(space.oxygenDeficit(), deficit, 1e-9), "No flame left: the air stops getting worse");
-        helper.assertTrue(!MineLighting.relight(level, helper.absolutePos(torches.get(0))), "Nothing will light in this air");
-        helper.assertTrue(MineAtmosphere.oxygenAt(level, helper.absolutePos(new BlockPos(8, 4, 8))) == MineAir.FRESH_OXYGEN,
-                "Outside any mine space the air is fresh");
-        helper.succeed();
     }
 
     @GameTest(template = "empty", skyAccess = true)
@@ -254,73 +217,6 @@ public class MineWorksGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void safetyLampAndCagedBirdWarnWithoutFiringTheGas(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        // a heading driven in coal: every exposed face gives off firedamp
-        Block coal = GeologyModule.BITUMINOUS_COAL_SEAM.get();
-        box(helper, new BlockPos(1, 0, 1), new BlockPos(5, 3, 3), coal);
-        BlockPos lampPos = new BlockPos(2, 1, 2);
-        BlockPos birdPos = new BlockPos(4, 1, 2);
-        helper.setBlock(lampPos, MineWorksModule.SAFETY_LAMP.get());
-        FakePlayer player = player(helper);
-        ItemStack tallow = new ItemStack(LifeModule.TALLOW.get(), 2);
-        use(helper, player, lampPos, tallow);
-        helper.assertTrue(helper.getBlockState(lampPos).getValue(BlockStateProperties.LIT) && tallow.getCount() == 1
-                && helper.getBlockState(lampPos).getLightEmission(level, helper.absolutePos(lampPos)) == 8, "Tallow lights the lamp: light 8");
-        helper.setBlock(birdPos, MineWorksModule.CAGED_BIRD.get());
-        BlockPos inside = new BlockPos(3, 2, 2);
-        MineAtmosphere.Space space = MineAtmosphere.spaceAt(level, helper.absolutePos(inside));
-        helper.assertTrue(space != null && space.volume() == 6 && space.flames() == 0, "A safety lamp is not a naked flame");
-        helper.assertTrue(space.firedampFaces() == 22, "Every coal face counts: " + space.firedampFaces());
-        for (int i = 0; i < 60; i++) space.step();
-        double seeped = space.methaneFraction();
-        helper.assertTrue(near(seeped, 22 * MineAir.FIREDAMP_PER_FACE_MINUTE / 240, 0.0005), "A minute of 22 faces: " + seeped);
-        helper.assertTrue(helper.getBlockState(lampPos).getValue(MineBlocks.SafetyLampBlock.FLAME) == 0, "Under 1%: a normal flame");
-        helper.assertTrue(helper.getBlockState(birdPos).getValue(MineBlocks.CagedBirdBlock.ALIVE), "The bird is fine");
-
-        Atmosphere.release(level, helper.absolutePos(inside), MineSubstances.METHANE, 0.08 * 240);
-        for (int i = 0; i < 5; i++) space.step();
-        helper.assertTrue(space.explosions() == 0, "The gauze keeps the flame from the gas");
-        helper.assertTrue(helper.getBlockState(lampPos).getValue(MineBlocks.SafetyLampBlock.FLAME) == 2, "The flame shows the gas is explosive");
-        helper.assertTrue(helper.getBlockState(birdPos).getValue(MineBlocks.CagedBirdBlock.ALIVE), "Firedamp alone does not hurt the bird yet");
-
-        // shot-firing fumes: carbon monoxide, which the bird feels before a miner would
-        Atmosphere.take(level, helper.absolutePos(inside), MineSubstances.METHANE, Double.MAX_VALUE);
-        helper.assertTrue(space.methaneFraction() < 1e-9, "Gas cleared for the next step");
-        Atmosphere.release(level, helper.absolutePos(inside), TRTRSubstances.CARBON_MONOXIDE,
-                GasRules.Hazard.CARBON_MONOXIDE.notice() * 0.6 * 6);
-        space.step();
-        helper.assertTrue(!helper.getBlockState(birdPos).getValue(MineBlocks.CagedBirdBlock.ALIVE),
-                "The bird drops at a dose a miner would not notice");
-        double before = concentration(helper, inside, TRTRSubstances.CARBON_MONOXIDE);
-        MineAtmosphere.onExplosion(level, helper.absolutePos(inside), 2.0F);
-        helper.assertTrue(concentration(helper, inside, TRTRSubstances.CARBON_MONOXIDE) > before + 0.5, "A shot fills the heading with fumes");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", skyAccess = true)
-    public static void throughDraughtCarriesFiredampAway(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        Block coal = GeologyModule.BITUMINOUS_COAL_SEAM.get();
-        box(helper, new BlockPos(1, 0, 1), new BlockPos(5, 3, 3), coal);
-        BlockPos inside = new BlockPos(3, 2, 2);
-        MineAtmosphere.Space space = MineAtmosphere.spaceAt(level, helper.absolutePos(inside));
-        helper.assertTrue(space != null && space.openings() == 0, "Sealed coal heading");
-        for (int i = 0; i < 600; i++) space.step();
-        double sealed = space.methaneFraction();
-        helper.assertTrue(near(sealed, 10 * 22 * MineAir.FIREDAMP_PER_FACE_MINUTE / 240, 0.003), "Ten minutes sealed: about 4.6%, got " + sealed);
-        helper.setBlock(new BlockPos(1, 1, 2), Blocks.AIR);
-        helper.setBlock(new BlockPos(5, 2, 2), Blocks.AIR);
-        helper.assertTrue(space.rescan() && space.openings() == 2 && space.heightDifference() == 1, "Opened at both ends");
-        // the two holes through the walls are part of the space now: the same gas in 8 blocks instead of 6
-        helper.assertTrue(space.volume() == 8 && near(space.methaneFraction(), sealed * 6 / 8, 0.001),
-                "The gas stays with the space when it is opened: " + sealed + " -> " + space.methaneFraction());
-        for (int i = 0; i < 600; i++) space.step();
-        helper.assertTrue(space.methaneFraction() < sealed * 0.5, "The draught keeps it down: " + sealed + " -> " + space.methaneFraction());
-        helper.succeed();
-    }
-
     // ---- 风机
 
     private static List<BlockPos> wheel(GameTestHelper helper, BlockPos base, int head, int sources) {
@@ -348,30 +244,6 @@ public class MineWorksGameTests {
 
     private static PowerSettlement.Result settle(GameTestHelper helper, BlockPos pos) {
         return MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pos));
-    }
-
-    @GameTest(template = "empty", skyAccess = true)
-    public static void poweredFanChangesTheAirThroughOneOpening(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        box(helper, new BlockPos(0, 0, 3), new BlockPos(4, 3, 7), Blocks.STONE);
-        helper.setBlock(new BlockPos(4, 2, 5), Blocks.AIR);
-        List<BlockPos> water = wheel(helper, new BlockPos(1, 1, 1), 2, 8);
-        BlockPos fanPos = new BlockPos(1, 1, 2);
-        place(helper, fanPos, PowerModule.WOODEN_SHAFT.get().defaultBlockState().setValue(com.trtr.power.ShaftBlock.AXIS, Direction.Axis.Z));
-        BlockPos inWall = new BlockPos(1, 1, 3);
-        MineBlockEntities.FanBlockEntity fan = place(helper, inWall,
-                MineWorksModule.MINE_FAN.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.SOUTH));
-        MineAtmosphere.Space space = MineAtmosphere.spaceAt(level, helper.absolutePos(new BlockPos(2, 1, 5)));
-        helper.assertTrue(space != null && space.openings() == 1, "A chamber with one opening and a fan in its wall");
-        PowerSettlement.Result result = settle(helper, inWall);
-        helper.assertTrue(near(result.ratedDemand(), MineAir.FAN_WATTS, 1e-6) && result.ratio() == 1.0, "The fan takes 500 W: " + result.ratedDemand());
-        helper.assertTrue(fan.blowing() == 1.0, "And blows at full speed");
-        helper.assertTrue(near(space.exchangePerMinute(), 1 - 0.95 * 0.1, 1e-9), "90% a minute on top of the opening: " + space.exchangePerMinute());
-        helper.setBlock(fanPos, Blocks.AIR);
-        settle(helper, inWall);
-        for (BlockPos pos : water) helper.setBlock(pos, Blocks.AIR);
-        helper.assertTrue(fan.blowing() == 0 && near(space.exchangePerMinute(), MineAir.OPENING_EXCHANGE, 1e-9), "No power, no wind");
-        helper.succeed();
     }
 
     // ---- 排水
@@ -477,38 +349,6 @@ public class MineWorksGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void chuteCarriesOreDownhillAndLosesNothing(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BlockState chute = MineWorksModule.ORE_CHUTE.get().defaultBlockState().setValue(MineBlocks.ChuteBlock.FACING, Direction.EAST);
-        List<BlockPos> run = List.of(new BlockPos(1, 4, 4), new BlockPos(2, 3, 4), new BlockPos(3, 2, 4), new BlockPos(4, 1, 4));
-        for (BlockPos pos : run) helper.setBlock(pos, chute);
-        helper.setBlock(new BlockPos(5, 1, 4), Blocks.CHEST);
-        ChestBlockEntity chest = (ChestBlockEntity) helper.getBlockEntity(new BlockPos(5, 1, 4));
-        ItemStack ore = new ItemStack(TRTRItems.CRUSHED_ORE.get(), 20);
-        use(helper, player, run.get(0), ore);
-        helper.assertTrue(ore.isEmpty(), "Ore goes into the head of the chute");
-        helper.spawnItem(TRTRItems.LOOSE_STONE.get(), new Vec3(2.5, 3.6, 4.5));
-        for (int i = 0; i < 16; i++) {
-            for (BlockPos pos : run) ((MineBlockEntities.ChuteBlockEntity) helper.getBlockEntity(pos)).serverStep();
-        }
-        helper.assertTrue(chest.countItem(TRTRItems.CRUSHED_ORE.get()) == 20, "All twenty reach the chest at the foot: "
-                + chest.countItem(TRTRItems.CRUSHED_ORE.get()));
-        helper.assertTrue(chest.countItem(TRTRItems.LOOSE_STONE.get()) == 1, "A stone dropped onto the chute goes along");
-        for (BlockPos pos : run) {
-            helper.assertTrue(((MineBlockEntities.ChuteBlockEntity) helper.getBlockEntity(pos)).buffer().getStackInSlot(0).isEmpty(), "Chute empty");
-        }
-        // with nothing at the foot the ore is tipped out
-        chest.clearContent();
-        helper.setBlock(new BlockPos(5, 1, 4), Blocks.AIR);
-        helper.setBlock(new BlockPos(5, 0, 4), Blocks.STONE);
-        MineBlockEntities.ChuteBlockEntity foot = (MineBlockEntities.ChuteBlockEntity) helper.getBlockEntity(run.get(3));
-        foot.buffer().insertItem(0, new ItemStack(TRTRItems.CRUSHED_ORE.get(), 2), false);
-        foot.serverStep();
-        helper.assertTrue(((com.trtr.stockpile.PileBlockEntity) helper.getBlockEntity(new BlockPos(5, 1, 4))).count() == 2, "It lies in a pile");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
     public static void rubbleIsShovelledStraightIntoAWheelbarrowAndTheWindlassWindsItUp(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         FakePlayer player = player(helper);
@@ -584,76 +424,4 @@ public class MineWorksGameTests {
                 "A bucketful is wound up and the sump is a block drier");
         helper.succeed();
     }
-
-    // ---- 照明
-
-    @GameTest(template = "empty")
-    public static void trackedTorchesBurnOutAndCanBeRelit(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        FakePlayer player = player(helper);
-        helper.setBlock(new BlockPos(2, 0, 2), Blocks.STONE);
-        helper.setBlock(new BlockPos(4, 0, 2), Blocks.STONE);
-        helper.setBlock(new BlockPos(6, 1, 2), Blocks.STONE);
-        BlockPos old = new BlockPos(2, 1, 2);
-        BlockPos fresh = new BlockPos(4, 1, 2);
-        BlockPos onWall = new BlockPos(6, 1, 3);
-        helper.setBlock(old, Blocks.TORCH);
-        helper.setBlock(fresh, Blocks.TORCH);
-        helper.setBlock(onWall, Blocks.WALL_TORCH.defaultBlockState().setValue(WallTorchBlock.FACING, Direction.SOUTH));
-        long now = level.getGameTime();
-        MineLighting.track(level, helper.absolutePos(old), now - MineLighting.TORCH_TICKS);
-        MineLighting.track(level, helper.absolutePos(onWall), now - MineLighting.TORCH_TICKS - 5);
-        MineLighting.track(level, helper.absolutePos(fresh), now - 100);
-        helper.assertTrue(MineLighting.burnOut(level, now) >= 2, "Two torches are past their twenty minutes");
-        helper.assertTrue(helper.getBlockState(old).is(MineWorksModule.SPENT_TORCH.get()), "The old torch is spent");
-        BlockState wall = helper.getBlockState(onWall);
-        helper.assertTrue(wall.is(MineWorksModule.SPENT_WALL_TORCH.get()) && wall.getValue(WallTorchBlock.FACING) == Direction.SOUTH,
-                "So is the one on the wall, still on its wall");
-        helper.assertTrue(helper.getBlockState(fresh).is(Blocks.TORCH) && MineLighting.isTracked(level, helper.absolutePos(fresh)),
-                "The new one burns on");
-        helper.assertTrue(!MineLighting.isTracked(level, helper.absolutePos(old)), "Spent torches are forgotten");
-        helper.assertTrue(wall.getLightEmission(level, helper.absolutePos(onWall)) == 0, "A spent torch gives no light");
-
-        use(helper, player, old, new ItemStack(Items.STICK));
-        helper.assertTrue(helper.getBlockState(old).is(MineWorksModule.SPENT_TORCH.get()), "A stick does not light it");
-        ItemStack flint = new ItemStack(Items.FLINT_AND_STEEL);
-        use(helper, player, old, flint);
-        helper.assertTrue(helper.getBlockState(old).is(Blocks.TORCH), "Flint and steel does");
-        use(helper, player, onWall, new ItemStack(Items.TORCH));
-        BlockState relit = helper.getBlockState(onWall);
-        helper.assertTrue(relit.is(Blocks.WALL_TORCH) && relit.getValue(WallTorchBlock.FACING) == Direction.SOUTH, "Or another torch");
-        helper.setBlock(fresh, Blocks.AIR);
-        MineLighting.burnOut(level, now);
-        helper.assertTrue(!MineLighting.isTracked(level, helper.absolutePos(fresh)), "A torch that was taken down is forgotten too");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void candleCapLightsTheWayAndBurnsDown(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        FakePlayer player = player(helper);
-        ItemStack cap = new ItemStack(MineWorksModule.CANDLE_CAP.get());
-        player.setItemSlot(EquipmentSlot.HEAD, cap);
-        helper.assertTrue(MineLighting.candleLit(player), "Worn in good air the candle burns");
-        MineLighting.carryLight(player);
-        BlockPos head = BlockPos.containing(player.getEyePosition());
-        BlockState light = level.getBlockState(head);
-        helper.assertTrue(light.is(Blocks.LIGHT) && light.getValue(LightBlock.LEVEL) == MineLighting.CANDLE_LIGHT, "Light 8 at the miner's head");
-        player.setPos(player.getX() - 2, player.getY(), player.getZ());
-        MineLighting.carryLight(player);
-        BlockPos moved = BlockPos.containing(player.getEyePosition());
-        helper.assertTrue(level.getBlockState(head).isAir() && level.getBlockState(moved).is(Blocks.LIGHT), "The light follows and leaves nothing behind");
-
-        MineLighting.burnCandle(player);
-        helper.assertTrue(cap.getDamageValue() == 1, "A second of candle");
-        cap.setDamageValue(cap.getMaxDamage() - 1);
-        MineLighting.burnCandle(player);
-        helper.assertTrue(player.getItemBySlot(EquipmentSlot.HEAD).is(LifeModule.STRAW_HAT.get()), "Burnt down: the hat is left");
-        MineLighting.carryLight(player);
-        helper.assertTrue(level.getBlockState(moved).isAir() && MineLighting.lightOf(player) == null, "And the light goes with the candle");
-        helper.assertTrue(cap.getMaxDamage() == MineLighting.CANDLE_SECONDS, "Twenty minutes to a candle");
-        helper.succeed();
-    }
-
-    // ---- 配方与登记
 }

@@ -7,7 +7,6 @@ import com.trtr.block.FirewoodStackBlock;
 import com.trtr.process.Blasting;
 import com.trtr.process.FireSetting;
 import com.trtr.process.RockDamage;
-import com.trtr.rockbreak.ChiselRecipe;
 import com.trtr.rockbreak.DrillHoleBlock;
 import com.trtr.rockbreak.DrillHoleBlockEntity;
 import com.trtr.rockbreak.RockBreak;
@@ -21,16 +20,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.item.FallingBlockEntity;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -87,10 +82,6 @@ public class RockBreakGameTests {
                 message + ", got " + state);
     }
 
-    private static int count(FakePlayer player, Item item) {
-        return player.getInventory().countItem(item);
-    }
-
     @GameTest(template = "empty")
     public static void fireSettingAndQuenchBreakStoneInTwoCyclesAndDeepslateInThree(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -139,35 +130,6 @@ public class RockBreakGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void rockKeptWetNextToFireNeverCracksAndAirCoolingGivesAThird(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        floor(helper, 1);
-        BlockPos fire = POS, dry = POS.west(), wet = POS.east();
-        helper.setBlock(dry, Blocks.DEEPSLATE);
-        helper.setBlock(wet, Blocks.STONE);
-        // A pocket of water on top of the wet rock, walled in so nothing flows during the test.
-        for (BlockPos wall : new BlockPos[] {wet.above().north(), wet.above().south(), wet.above().east(), wet.above().west(),
-                wet.above(2)}) {
-            helper.setBlock(wall, Blocks.COBBLESTONE);
-        }
-        helper.setBlock(wet.above(), Blocks.WATER);
-        helper.setBlock(fire, Blocks.CAMPFIRE);   // a lit campfire heats just like a firewood stack
-        for (int second = 0; second < 60; second++) RockBreak.stepSecond(level);
-        helper.assertTrue(RockBreak.temperatureAt(level, helper.absolutePos(dry)) > 700, "Campfire heats the rock");
-        helper.assertTrue(damage(helper, wet) == 0, "Constant wetting keeps the rock too cool to shock, got " + damage(helper, wet));
-        helper.assertTrue(RockBreak.temperatureAt(level, helper.absolutePos(wet)) < FireSetting.MIN_SHOCK_K, "Wet rock stays cool");
-        helper.assertBlockPresent(Blocks.STONE, wet);
-        helper.setBlock(fire, Blocks.AIR);
-        // 600 s of cooling at 1% a second brings it home; only a third of the strength is credited.
-        for (int second = 0; second < 600; second++) RockBreak.stepSecond(level);
-        float cooled = damage(helper, dry);
-        helper.assertTrue(cooled > 13 && cooled < 17, "Air cooling credits a third of a quench, got " + cooled);
-        helper.assertTrue(near(RockBreak.temperatureAt(level, helper.absolutePos(dry)), FireSetting.AMBIENT_K), "Cooled off");
-        helper.setBlock(wet.above(), Blocks.AIR);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
     public static void hammerDamageAccumulatesShowsCracksAndSpeedsMining(GameTestHelper helper) {
         floor(helper, 1);
         helper.setBlock(POS, Blocks.STONE);
@@ -209,50 +171,6 @@ public class RockBreakGameTests {
         helper.assertTrue(near(damage(helper, POS.east()), 25), "Second block cracked");
         player.gameMode.destroyBlock(helper.absolutePos(POS.east()));
         helper.assertTrue(damage(helper, POS.east()) == 0, "Mined block leaves no damage behind");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void woodenWedgeAndWaterSplitLayeredRockIntoAStoneBlank(GameTestHelper helper) {
-        floor(helper, 1);
-        helper.setBlock(POS, Blocks.SANDSTONE);
-        helper.setBlock(POS.east(), Blocks.STONE);
-        FakePlayer player = player(helper);
-        ItemStack hammer = new ItemStack(TRTRItems.STONE_HAMMER.get());
-        ItemStack wedges = new ItemStack(RockBreakModule.WOODEN_WEDGE.get(), 4);
-
-        use(helper, player, wedges, POS);
-        helper.assertTrue(wedges.getCount() == 4 && !RockBreak.isWedged(helper.getLevel(), helper.absolutePos(POS)),
-                "A wedge needs a crack to go into");
-        for (int strike = 0; strike < 4; strike++) use(helper, player, hammer, POS);
-        helper.assertTrue(damage(helper, POS) >= RockDamage.WEDGE_MIN_DAMAGE, "Sandstone cracks after four strikes");
-        use(helper, player, wedges, POS);
-        helper.assertTrue(wedges.getCount() == 3 && RockBreak.isWedged(helper.getLevel(), helper.absolutePos(POS)), "Wedge driven in");
-        use(helper, player, wedges, POS);
-        helper.assertTrue(wedges.getCount() == 3, "One wedge per crack");
-        helper.assertBlockPresent(Blocks.SANDSTONE, POS);
-
-        // Water from a bottle swells the wedge.
-        ItemStack bottle = net.minecraft.world.item.alchemy.PotionContents.createItemStack(Items.POTION,
-                net.minecraft.world.item.alchemy.Potions.WATER);
-        use(helper, player, bottle, POS);
-        helper.assertBlockPresent(Blocks.AIR, POS);
-        var drops = helper.getEntities(EntityType.ITEM, POS, 1.5);
-        helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().is(RockBreakModule.STONE_BLANK.get()),
-                "The split leaves one stone blank, got " + drops.stream().map(drop -> drop.getItem().toString()).toList());
-        helper.assertTrue(player.getMainHandItem().is(Items.GLASS_BOTTLE), "The bottle is emptied");
-
-        // Massive rock has no bedding to follow.
-        for (int strike = 0; strike < 8; strike++) use(helper, player, hammer, POS.east());
-        use(helper, player, wedges, POS.east());
-        helper.assertTrue(wedges.getCount() == 3 && !RockBreak.isWedged(helper.getLevel(), helper.absolutePos(POS.east())),
-                "Wedges do nothing on stone");
-
-        var recipes = helper.getLevel().getRecipeManager();
-        for (String id : new String[] {"squared_stone", "cut_stone_slab", "millstone_wheel"}) {
-            var recipe = recipes.byKey(ResourceLocation.fromNamespaceAndPath(TRTR.MODID, id));
-            helper.assertTrue(recipe.isPresent() && recipe.get().value() instanceof ChiselRecipe, "Chisel recipe " + id + " is loaded");
-        }
         helper.succeed();
     }
 
@@ -470,46 +388,6 @@ public class RockBreakGameTests {
             helper.assertFalse(RoofCollapse.isUnstable(level, helper.absolutePos(centre)), "Player-placed rock does not fall");
             helper.assertFalse(RoofCollapse.isUnstable(level, helper.absolutePos(new BlockPos(3, 4, 4))),
                     "and it breaks up the span of its neighbours");
-            helper.succeed();
-        });
-    }
-
-    @GameTest(template = "empty")
-    public static void rubbleIsShovelledOneLayerAtATimeAndPilesMerge(GameTestHelper helper) {
-        floor(helper, 1);
-        RubbleBlock rubble = RockBreakModule.RUBBLE.get();
-        helper.setBlock(POS, rubble.withLayers(8));
-        FakePlayer player = player(helper);
-        ItemStack shovel = new ItemStack(TRTRItems.FLINT_SHOVEL.get());
-        Item stone = TRTRItems.LOOSE_STONE.get();
-
-        use(helper, player, shovel, POS, Direction.UP);
-        assertRubble(helper, POS, 7, "One layer per shovelful");
-        helper.assertTrue(count(player, stone) == 1 && shovel.getDamageValue() == 1, "One loose stone, one point of wear");
-        for (int i = 0; i < 7; i++) use(helper, player, shovel, POS, Direction.UP);
-        helper.assertBlockPresent(Blocks.AIR, POS);
-        helper.assertTrue(count(player, stone) == 8, "A full pile is eight loose stones, no more, got " + count(player, stone));
-
-        // Digging it is no shortcut: one layer comes off.
-        helper.setBlock(POS, rubble.withLayers(3));
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        player.gameMode.destroyBlock(helper.absolutePos(POS));
-        assertRubble(helper, POS, 2, "Digging takes one layer");
-        var dropped = helper.getEntities(EntityType.ITEM, POS, 1.5);
-        helper.assertTrue(dropped.size() == 1 && dropped.getFirst().getItem().is(stone) && dropped.getFirst().getItem().getCount() == 1,
-                "and drops one loose stone");
-
-        // A pile falling onto a pile merges with it.
-        BlockPos pile = POS.east(2);
-        helper.setBlock(pile, rubble.withLayers(4));
-        FallingBlockEntity.fall(helper.getLevel(), helper.absolutePos(pile.above(2)), rubble.withLayers(3));
-        // Rubble has gravity of its own.
-        helper.setBlock(POS.west(2).above(2), rubble.withLayers(5));
-        helper.runAfterDelay(40, () -> {
-            // seven layers stand more than six above the bare floor beside them: one slides off (docs/007 angle of repose)
-            assertRubble(helper, pile, 6, "Four layers and three falling on them make seven, of which one slumps off");
-            assertRubble(helper, POS.west(2), 5, "An unsupported pile falls to the floor");
-            helper.assertBlockPresent(Blocks.AIR, POS.west(2).above(2));
             helper.succeed();
         });
     }

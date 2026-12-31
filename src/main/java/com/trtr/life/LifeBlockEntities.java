@@ -94,7 +94,6 @@ public final class LifeBlockEntities {
         }
 
         public NonNullList<ItemStack> items() { return items; }
-        public long start() { return start; }
         public int a() { return a; }
         public int b() { return b; }
         public int c() { return c; }

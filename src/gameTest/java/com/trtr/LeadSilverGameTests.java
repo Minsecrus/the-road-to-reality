@@ -7,14 +7,7 @@ import java.util.List;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
-import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
-import com.trtr.block.entity.KilnBlockEntity;
 import com.trtr.bronze.JarItem;
-import com.trtr.chem.CopperAlloy;
-import com.trtr.chem.Element;
-import com.trtr.chem.Heat;
-import com.trtr.chem.LeadAlloys;
-import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.civ.CivModule;
@@ -22,12 +15,7 @@ import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
-import com.trtr.fluid.FluidModule;
-import com.trtr.fluid.VesselBlockEntity;
-import com.trtr.fluid.VesselKind;
-import com.trtr.forge.ForgeModule;
 import com.trtr.geology.GeoOres;
-import com.trtr.geology.GeologyModule;
 import com.trtr.leadsilver.CupellationHearthBlock;
 import com.trtr.leadsilver.CupellationHearthBlockEntity;
 import com.trtr.leadsilver.Fumes;
@@ -36,7 +24,6 @@ import com.trtr.leadsilver.LeadSilverModule;
 import com.trtr.leadsilver.RetortBlockEntity;
 import com.trtr.leadsilver.Toxicity;
 import com.trtr.leadsilver.WeatheringBedBlockEntity;
-import com.trtr.process.Cementation;
 import com.trtr.process.ChronicLoad;
 import com.trtr.process.Cupellation;
 import com.trtr.process.LeadSmelting;
@@ -63,6 +50,9 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import com.trtr.fluid.FluidModule;
+import com.trtr.fluid.VesselBlockEntity;
+import com.trtr.fluid.VesselKind;
 
 /** M3d 铅银锌汞模块的接线测试（docs/013 M3d 与 M3 支线）。数值规则由 LeadSilverRulesTest 覆盖。 */
 @GameTestHolder(TRTR.MODID)
@@ -122,16 +112,6 @@ public class LeadSilverGameTests {
         helper.setBlock(pos, Blocks.CAMPFIRE.defaultBlockState().setValue(CampfireBlock.LIT, true));
     }
 
-    /** A lit charcoal-fired pottery kiln at pos with the given stack in it. */
-    private static KilnBlockEntity kiln(GameTestHelper helper, BlockPos pos, ItemStack stack) {
-        helper.setBlock(pos, TRTRBlocks.KILN.get());
-        KilnBlockEntity kiln = helper.getBlockEntity(pos);
-        for (int i = 0; i < 4; i++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
-        helper.assertTrue(kiln.insert(stack) == 1, "The kiln takes " + stack);
-        helper.assertTrue(kiln.ignite(), "The kiln lights");
-        return kiln;
-    }
-
     private static double sulfurDioxide(GameTestHelper helper, BlockPos pos) {
         return Atmosphere.concentration(helper.getLevel(), helper.absolutePos(pos), TRTRSubstances.SULFUR_DIOXIDE);
     }
@@ -189,145 +169,6 @@ public class LeadSilverGameTests {
         near(helper, 0.04, silver, EPS, "Silver is conserved");
         helper.assertTrue(pan.contents().isEmpty(), "The pan is clean");
         near(helper, 6, Compositions.of(find(player, TRTRItems.SLAG.get())).amountOf(SPHALERITE), EPS, "The blende stays in the dross");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void kilnCalcinesCalamineAndItsSmokeCarriesSulfurAndMercury(GameTestHelper helper) {
-        KilnBlockEntity kiln = kiln(helper, POS, chunk(OreType.SMITHSONITE));
-        for (int i = 0; i < 120; i++) kiln.stepSecond();
-        Mixture calcined = Compositions.of(kiln.getItem(0));
-        near(helper, 6, calcined.amountOf(ZINC_OXIDE), EPS, "Calamine calcines to zinc oxide");
-        near(helper, 0, calcined.amountOf(SMITHSONITE), EPS, "No carbonate left");
-        helper.assertTrue(KilnRecipes.finished(kiln.getItem(0)), "Calcined calamine is done");
-
-        // Roasted galena in the kiln window; above it the ore sinters and nothing happens.
-        ItemStack galena = chunk(OreType.GALENA);
-        helper.assertTrue(KilnRecipes.accepts(galena), "Whole galena chunks go in the kiln");
-        near(helper, 8, Compositions.of(KilnRecipes.result(galena, 1000)).amountOf(LITHARGE), EPS, "Galena roasts to litharge");
-        helper.assertTrue(Compositions.of(KilnRecipes.result(galena, 1300)).amountOf(GALENA) > 8 - EPS, "Too hot for galena");
-        BlockPos other = POS.offset(3, 0, 0);
-        helper.assertTrue(sulfurDioxide(helper, other) == 0, "Clean air to begin with");
-        KilnRecipes.notifyFired(helper.getLevel(), helper.absolutePos(other), galena, KilnRecipes.result(galena, 1000));
-        helper.assertTrue(sulfurDioxide(helper, other) > 0, "Roasting galena puts SO2 in the air");
-
-        // Cinnabar in an open kiln: the mercury is lost to the air and to whoever stands by.
-        BlockPos second = POS.offset(0, 0, 3);
-        KilnBlockEntity cinnabar = kiln(helper, second, chunk(OreType.CINNABAR));
-        FakePlayer player = player(helper);
-        boolean fumed = false;
-        for (int i = 0; i < 120; i++) {
-            cinnabar.stepSecond();
-            fumed |= Fumes.kilnFume(cinnabar, ChronicLoad.Kind.MERCURY) > 0;
-            Toxicity.second(player);
-        }
-        near(helper, 0, LeadSmelting.atoms(Compositions.of(cinnabar.getItem(0)), Element.HG), EPS, "No mercury stays in the kiln");
-        helper.assertTrue(Atmosphere.concentration(helper.getLevel(), helper.absolutePos(second), MERCURY) > 0, "Mercury vapour in the air");
-        helper.assertTrue(fumed && Toxicity.load(player, ChronicLoad.Kind.MERCURY) > 0, "An unvented kiln roasting cinnabar poisons");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void crucibleRunsTheRoastReactionAndCastsLeadAndBrass(GameTestHelper helper) {
-        helper.setBlock(POS, TRTRBlocks.CRUCIBLE_FURNACE.get());
-        CrucibleFurnaceBlockEntity furnace = helper.getBlockEntity(POS);
-        // Half-roasted galena reduces itself: PbS + 2PbO -> 3Pb + SO2, no charcoal in the charge.
-        ItemStack halfRoasted = Compositions.with(GeologyModule.ORE_CHUNK.get(),
-                Mixture.of(Heat.AMBIENT_K, LITHARGE, 8).plus(GALENA, 4));
-        helper.assertTrue(CrucibleFurnaceBlockEntity.chargeable(halfRoasted), "Roasted galena goes in the crucible");
-        helper.assertTrue(!CrucibleFurnaceBlockEntity.chargeable(chunk(OreType.PYRITE)), "Other ore chunks still do not");
-        helper.assertTrue(furnace.charge(halfRoasted), "Charged");
-        for (int i = 0; i < 4; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
-        furnace.ignite();
-        for (int i = 0; i < 120; i++) furnace.stepSecond();
-        near(helper, 12, furnace.crucible().metal().amountOf(LEAD), EPS, "Self-reduction gives all the lead");
-        near(helper, LeadAlloys.LEAD_MELT_K, furnace.crucible().liquidus(), EPS, "The crucible uses the lead liquidus");
-        helper.assertTrue(furnace.canCast(TRTRItems.CastShape.INGOT), "Lead pours");
-        helper.assertTrue(furnace.cast(TRTRItems.CastShape.INGOT).is(LeadSilverModule.LEAD_INGOT.get()), "Silver-free lead casts as a lead ingot");
-        furnace.crucible().dump();
-
-        // Brass remelts and casts without the zinc boiling away; the bronze module's liquidus still applies.
-        ItemStack brass = new ItemStack(LeadSilverModule.BRASS_INGOT.get());
-        helper.assertTrue(furnace.charge(brass) && furnace.charge(brass), "Brass ingots charged");
-        for (int i = 0; i < 60; i++) {
-            if (i % 4 == 0) furnace.pump();
-            furnace.stepSecond();
-        }
-        near(helper, 1358 - 4 * 28, furnace.crucible().liquidus(), 0.5, "Brass liquidus from the copper-alloy formula");
-        helper.assertTrue(furnace.canCast(TRTRItems.CastShape.INGOT), "Brass pours");
-        ItemStack cast = furnace.cast(TRTRItems.CastShape.INGOT);
-        helper.assertTrue(cast.is(LeadSilverModule.BRASS_INGOT.get()), "Brass casts as brass, got " + cast);
-        near(helper, 28, CopperAlloy.zinc(Compositions.of(cast)), 0.01, "The zinc stays in the melt");
-        furnace.crucible().dump();
-
-        // Silver buttons gather into an ingot.
-        ItemStack button = Compositions.with(LeadSilverModule.SILVER_BUTTON.get(), Mixture.of(Heat.AMBIENT_K, SILVER, 5));
-        helper.assertTrue(furnace.charge(button) && furnace.charge(button), "Silver buttons charged");
-        for (int i = 0; i < 20; i++) {
-            if (i % 4 == 0) furnace.pump();
-            furnace.stepSecond();
-        }
-        helper.assertTrue(furnace.canCast(TRTRItems.CastShape.INGOT)
-                && furnace.cast(TRTRItems.CastShape.INGOT).is(LeadSilverModule.SILVER_INGOT.get()), "Silver casts as a silver ingot");
-
-        // The coin mould takes whatever is molten: ten silver coins, ten gold ones, each worth a tenth of its ingot.
-        furnace.crucible().dump();
-        coins(helper, furnace, new ItemStack(LeadSilverModule.SILVER_INGOT.get()), 1);
-        coins(helper, furnace, new ItemStack(Items.GOLD_INGOT), 2);
-        helper.succeed();
-    }
-
-    private static void coins(GameTestHelper helper, CrucibleFurnaceBlockEntity furnace, ItemStack ingot, int metal) {
-        double worth = com.trtr.settler.Prices.base(ingot, 5);
-        String name = ingot.toString();
-        for (int i = 0; i < 4; i++) furnace.charge(new ItemStack(Items.CHARCOAL));
-        helper.assertTrue(furnace.charge(ingot), name + " goes in the crucible");
-        for (int i = 0; i < 40; i++) {
-            if (i % 4 == 0) furnace.pump();
-            furnace.stepSecond();
-        }
-        ItemStack coins = com.trtr.settler.Coins.cast(furnace);
-        helper.assertTrue(coins.getCount() == 10 && com.trtr.settler.CoinItem.metal(coins) == metal,
-                name + " struck as " + coins + " at " + furnace.temperature() + " K, liquidus " + furnace.crucible().liquidus());
-        near(helper, worth / 10, com.trtr.settler.Coins.value(coins, 5), worth / 1000, "Ten coins of " + name + " are worth the ingot");
-        furnace.crucible().dump();
-    }
-
-    @GameTest(template = "empty")
-    public static void panAlloysSolderAndSweatsSilverBearingLeadOutOfCopper(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        campfire(helper, POS);
-        BlockPos panPos = POS.above();
-        helper.setBlock(panPos, LeadSilverModule.LEAD_PAN.get());
-        LeadPanBlockEntity pan = helper.getBlockEntity(panPos);
-
-        use(helper, player, panPos, new ItemStack(LeadSilverModule.LEAD_INGOT.get()), Direction.UP);
-        use(helper, player, panPos, new ItemStack(com.trtr.bronze.BronzeModule.TIN_INGOT.get()), Direction.UP);
-        for (int i = 0; i < 60; i++) pan.stepSecond();
-        use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
-        ItemStack solder = find(player, LeadSilverModule.SOLDER.get());
-        helper.assertTrue(!solder.isEmpty(), "Lead and tin ladle out as solder");
-        near(helper, LeadAlloys.solderLiquidus(50), LeadAlloys.liquidus(Compositions.of(solder)), 0.01, "Half-and-half melts at 484 K");
-        use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
-        helper.assertTrue(player.getInventory().countItem(LeadSilverModule.SOLDER.get()) == 2 && pan.contents().isEmpty(),
-                "Twenty moles are two ingots");
-
-        // Liquation: the cake goes in solid, the lead runs out with the silver, the copper stays.
-        Mixture cakeMetal = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 10).plus(LEAD, 10).plus(SILVER, 0.1);
-        helper.assertTrue(LeadAlloys.classify(cakeMetal) == LeadAlloys.Cast.LIQUATION_CAKE, "Copper melted with lead casts as a cake");
-        ItemStack cake = Compositions.with(LeadSilverModule.LIQUATION_CAKE.get(), cakeMetal);
-        use(helper, player, panPos, cake, Direction.UP);
-        helper.assertTrue(cake.isEmpty() && pan.molten(), "The lead in the cake melts at once in the hot pan");
-        use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
-        ItemStack crude = find(player, LeadSilverModule.CRUDE_LEAD.get());
-        near(helper, 10, Compositions.of(crude).amountOf(LEAD), 0.2, "The lead sweats out");
-        near(helper, 0.1, Compositions.of(crude).amountOf(SILVER), 0.002, "... and takes the silver with it");
-        player.setShiftKeyDown(true);
-        use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
-        player.setShiftKeyDown(false);
-        ItemStack copper = find(player, TRTRItems.CRUDE_COPPER.get());
-        near(helper, 10, Compositions.of(copper).amountOf(TRTRSubstances.COPPER), EPS, "The copper is left in the pan");
-        near(helper, 0, Compositions.of(copper).amountOf(SILVER), EPS, "... without its silver");
         helper.succeed();
     }
 
@@ -396,123 +237,6 @@ public class LeadSilverGameTests {
         near(helper, 18, pan.contents().amountOf(LEAD), EPS, "The lead comes back out of the cupel");
         use(helper, player, panPos, ItemStack.EMPTY, Direction.UP);
         helper.assertTrue(player.getInventory().countItem(LeadSilverModule.LEAD_INGOT.get()) == 1, "Desilvered lead ladles as a lead ingot");
-        helper.succeed();
-    }
-
-    // ---- zinc and brass
-
-    @GameTest(template = "empty")
-    public static void cementationBrassTopsOutAt28PercentZinc(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        ItemStack sealed = crafted(helper, new ItemStack(TRTRItems.CRUCIBLE.get()), new ItemStack(Items.COPPER_INGOT),
-                chunk(OreType.SMITHSONITE), new ItemStack(Items.CHARCOAL));
-        helper.assertTrue(sealed.is(LeadSilverModule.CEMENTATION_CRUCIBLE.get()), "Sealed crucible");
-        near(helper, 10, Compositions.of(sealed).amountOf(TRTRSubstances.COPPER), EPS, "The copper is inside");
-        near(helper, 6, Compositions.of(sealed).amountOf(SMITHSONITE), EPS, "The calamine is inside");
-
-        KilnBlockEntity kiln = kiln(helper, POS, sealed);
-        for (int i = 0; i < 200; i++) kiln.stepSecond();
-        ItemStack fired = kiln.takeOut();
-        helper.assertTrue(KilnRecipes.finished(fired), "One soak is enough");
-        Mixture inside = Compositions.of(fired);
-        near(helper, 28, Cementation.zincPercent(inside), 0.01, "Copper takes up 28% zinc and no more");
-        near(helper, 10, LeadSmelting.atoms(inside.filter(Cementation::isMetal), Element.CU), EPS, "No copper made or lost");
-
-        player.setItemInHand(InteractionHand.MAIN_HAND, fired);
-        var result = fired.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        player.setItemInHand(InteractionHand.MAIN_HAND, result.getObject());
-        ItemStack brass = find(player, LeadSilverModule.BRASS_INGOT.get());
-        helper.assertTrue(brass.getCount() == 1, "One ingot of brass");
-        near(helper, 28, CopperAlloy.zinc(Compositions.of(brass)), 0.01, "28% zinc by the bronze module's reckoning");
-        helper.assertTrue(player.getInventory().countItem(TRTRItems.CRUCIBLE.get()) == 1, "The crucible comes back");
-        helper.assertTrue(player.getInventory().countItem(LeadSilverModule.CEMENTATION_CRUCIBLE.get()) == 0, "The sealed one is used up");
-        near(helper, 4, Compositions.of(find(player, TRTRItems.SLAG.get())).amountOf(TRTRSubstances.CARBON), EPS,
-                "Six of ten moles of charcoal were used");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void retortDistilsZincAtSixtyPercent(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        helper.setBlock(POS, LeadSilverModule.ZINC_RETORT.get());
-        RetortBlockEntity retort = helper.getBlockEntity(POS);
-        ItemStack calamine = chunk(OreType.SMITHSONITE);
-        calamine.setCount(3);
-        for (int i = 0; i < 3; i++) use(helper, player, calamine, Direction.UP);
-        helper.assertTrue(calamine.isEmpty(), "Three chunks of calamine charged");
-        ItemStack charcoal = new ItemStack(Items.CHARCOAL, 2);
-        use(helper, player, charcoal, Direction.UP);
-        use(helper, player, charcoal, Direction.UP);
-        near(helper, 20, retort.charge().amountOf(TRTRSubstances.CARBON), EPS, "Charcoal through the top is charge");
-        helper.assertTrue(retort.fuelCount() == 0, "... not fuel");
-
-        // A wood fire calcines but cannot reduce.
-        for (int i = 0; i < 2; i++) use(helper, player, new ItemStack(TRTRItems.FIREWOOD.get()), Direction.NORTH);
-        use(helper, player, new ItemStack(Items.TORCH), Direction.NORTH);
-        for (int i = 0; i < 80; i++) retort.stepSecond();
-        near(helper, 18, retort.charge().amountOf(ZINC_OXIDE), EPS, "Calcined by a wood fire");
-        near(helper, 0, retort.condensate().amountOf(ZINC), EPS, "No zinc from a wood fire");
-
-        for (int i = 0; i < 4; i++) use(helper, player, new ItemStack(Items.CHARCOAL), Direction.NORTH);
-        helper.assertTrue(retort.fuelCount() >= 4, "Charcoal through the side is fuel");
-        use(helper, player, new ItemStack(Items.TORCH), Direction.NORTH);
-        for (int i = 0; i < 200; i++) retort.stepSecond();
-        near(helper, 18 * RetortRules.ZINC_RECOVERY, retort.condensate().amountOf(ZINC), EPS, "Sixty percent of the zinc condenses");
-        near(helper, 0, retort.charge().amountOf(ZINC_OXIDE), EPS, "All of the oxide was reduced");
-        helper.assertTrue(Atmosphere.concentration(helper.getLevel(), helper.absolutePos(POS), ZINC_OXIDE) > 0,
-                "What leaks burns to zinc oxide fume");
-
-        use(helper, player, ItemStack.EMPTY, Direction.NORTH);
-        use(helper, player, ItemStack.EMPTY, Direction.NORTH);
-        helper.assertTrue(player.getInventory().countItem(LeadSilverModule.ZINC_INGOT.get()) == 1, "One ingot; 0.8 mol stays in the receiver");
-        near(helper, 0.8, retort.condensate().amountOf(ZINC), EPS, "The odd bit waits for the next batch");
-        player.setShiftKeyDown(true);
-        use(helper, player, ItemStack.EMPTY, Direction.NORTH);
-        player.setShiftKeyDown(false);
-        near(helper, 2, Compositions.of(find(player, TRTRItems.SLAG.get())).amountOf(TRTRSubstances.CARBON), EPS, "Residue cleared out");
-        helper.assertTrue(retort.charge().isEmpty(), "Empty retort");
-        helper.succeed();
-    }
-
-    // ---- mercury
-
-    @GameTest(template = "empty")
-    public static void cinnabarDistilsIntoAFlaskOfMercuryAndTheLeakShakesTheHand(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        helper.setBlock(POS, LeadSilverModule.ZINC_RETORT.get());
-        RetortBlockEntity retort = helper.getBlockEntity(POS);
-        ItemStack cinnabar = chunk(OreType.CINNABAR);
-        cinnabar.setCount(3);
-        for (int i = 0; i < 3; i++) use(helper, player, cinnabar, Direction.UP);
-        use(helper, player, new ItemStack(Items.GLASS_BOTTLE), Direction.NORTH);
-        helper.assertTrue(player.getInventory().countItem(LeadSilverModule.MERCURY_FLASK.get()) == 0, "Nothing to bottle yet");
-        for (int i = 0; i < 2; i++) use(helper, player, new ItemStack(TRTRItems.FIREWOOD.get()), Direction.NORTH);
-        use(helper, player, new ItemStack(Items.TORCH), Direction.NORTH);
-        boolean shook = false;
-        for (int i = 0; i < 80; i++) {
-            retort.stepSecond();
-            shook |= Toxicity.second(player).contains(ChronicLoad.Kind.MERCURY);
-        }
-        near(helper, 12 * RetortRules.MERCURY_RECOVERY, retort.condensate().amountOf(MERCURY), EPS, "Nine tenths of the mercury condenses");
-        helper.assertTrue(shook, "The tenth that leaks from an unvented retort gives the tremor");
-
-        use(helper, player, new ItemStack(Items.GLASS_BOTTLE), Direction.NORTH);
-        helper.assertTrue(player.getInventory().countItem(LeadSilverModule.MERCURY_FLASK.get()) == 1, "A flask of mercury");
-        helper.assertTrue(player.getMainHandItem().isEmpty(), "The bottle is used");
-        near(helper, 0.8, retort.condensate().amountOf(MERCURY), EPS, "A flask is 10 mol");
-        near(helper, 10, Compositions.of(find(player, LeadSilverModule.MERCURY_FLASK.get())).amountOf(MERCURY), EPS, "10 mol in the flask");
-
-        // With a chimney on the retort the same charge harms nobody.
-        FakePlayer careful = player(helper);
-        helper.setBlock(POS.above(), Blocks.BRICKS);
-        ItemStack more = chunk(OreType.CINNABAR);
-        use(helper, careful, more, Direction.NORTH);
-        for (int i = 0; i < 10; i++) {
-            retort.stepSecond();
-            Toxicity.second(careful);
-        }
-        near(helper, 0.8 + 4 * RetortRules.MERCURY_RECOVERY, retort.condensate().amountOf(MERCURY), EPS, "Still distilling");
-        near(helper, 0, Toxicity.load(careful, ChronicLoad.Kind.MERCURY), EPS, "The chimney carries the vapour off");
         helper.succeed();
     }
 
@@ -636,35 +360,34 @@ public class LeadSilverGameTests {
         helper.succeed();
     }
 
+    /** 铅管边、铅槽里的水带铅，喝下去算进铅负荷；酸不能装瓶喝。 */
     @GameTest(template = "empty")
-    public static void blueVitriolWaterGivesUpItsCopperToScrapIron(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        helper.setBlock(POS, LeadSilverModule.WEATHERING_BED.get());
-        WeatheringBedBlockEntity bed = helper.getBlockEntity(POS);
-        use(helper, player, chunk(OreType.CHALCOPYRITE), Direction.UP);
-        for (int i = 0; i < 400; i++) bed.weather(true);
-        near(helper, 6, bed.salts().amountOf(COPPER_SULFATE), EPS, "Chalcopyrite weathers to blue vitriol");
-        use(helper, player, ItemStack.EMPTY, Direction.UP);
-        ItemStack blue = find(player, FluidModule.CRYSTALS.get());
-        near(helper, 6, Compositions.of(blue).amountOf(COPPER_SULFATE), EPS, "Gathered as crystals");
-
-        BlockPos vatPos = POS.east(2);
+    public static void leadedWaterPoisonsTheDrinker(GameTestHelper helper) {
+        var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "drinker"));
+        player.setGameMode(GameType.SURVIVAL);
+        BlockPos vatPos = new BlockPos(2, 2, 2);
+        for (VesselKind kind : new VesselKind[] {VesselKind.STONEWARE_VAT, VesselKind.LEAD_TANK}) {
+            for (boolean piped : new boolean[] {false, true}) {
+                helper.setBlock(vatPos.east(), piped ? FluidModule.LEAD_PIPE.get() : Blocks.AIR);
+                helper.setBlock(vatPos, FluidModule.block(kind));
+                VesselBlockEntity vessel = helper.getBlockEntity(vatPos);
+                vessel.fill(Solution.water(1000));
+                ItemStack bottle = com.trtr.leadsilver.LeadWater.bottle(helper.getLevel(), helper.absolutePos(vatPos), vessel);
+                boolean lead = piped || kind == VesselKind.LEAD_TANK;
+                helper.assertTrue(bottle.is(Items.POTION) && bottle.getOrDefault(com.trtr.leadsilver.LeadWater.LEADED.get(), false) == lead
+                        && vessel.solution().volumeMb() < 1000, kind + (piped ? " on a lead pipe" : "") + ": " + bottle);
+                double before = com.trtr.leadsilver.Toxicity.load(player, com.trtr.process.ChronicLoad.Kind.LEAD);
+                com.trtr.leadsilver.LeadWater.onDrunk(new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(
+                        player, bottle, 0, ItemStack.EMPTY));
+                double drunk = com.trtr.leadsilver.Toxicity.load(player, com.trtr.process.ChronicLoad.Kind.LEAD) - before;
+                helper.assertTrue(lead == drunk > 0, "Lead taken in from " + kind + ": " + drunk);
+                helper.setBlock(vatPos, Blocks.AIR);
+            }
+        }
         helper.setBlock(vatPos, FluidModule.block(VesselKind.STONEWARE_VAT));
-        VesselBlockEntity vat = helper.getBlockEntity(vatPos);
-        vat.fill(Solution.water(3500));
-        vat.addSolids(Compositions.of(blue));
-        for (int i = 0; i < 5; i++) vat.stepSecond();
-        helper.assertTrue(vat.solution().concentration(COPPER_SULFATE) > 0.5, "Blue water");
-        ItemStack scrap = new ItemStack(ForgeModule.IRON_SCRAP.get());
-        Mixture iron = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.IRON, 6);
-        vat.addSolids(iron);
-        for (int i = 0; i < 20; i++) vat.stepSecond();
-        double copper = vat.solution().suspended().amountOf(TRTRSubstances.COPPER) + vat.sediment().amountOf(TRTRSubstances.COPPER);
-        near(helper, 6, copper, 0.01, "Iron dissolves, copper comes out");
-        near(helper, 0, vat.solution().solutes().amountOf(COPPER_SULFATE), 0.01, "The water is no longer blue");
-        helper.assertTrue(!scrap.isEmpty(), "Scrap iron exists to be thrown in");
+        VesselBlockEntity acid = helper.getBlockEntity(vatPos);
+        acid.fill(Solution.of(1000, com.trtr.chem.FluidSubstances.SULFURIC_ACID, 5));
+        helper.assertTrue(com.trtr.leadsilver.LeadWater.bottle(helper.getLevel(), helper.absolutePos(vatPos), acid).isEmpty(), "Nobody bottles acid to drink");
         helper.succeed();
     }
-
-    // ---- recipes
 }

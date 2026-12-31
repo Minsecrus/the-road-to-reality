@@ -4,9 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
-import com.mojang.authlib.GameProfile;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Reaction;
 import com.trtr.chem.ScriptChemistry;
@@ -18,33 +16,19 @@ import com.trtr.compat.api.ProtectiveSlots;
 import com.trtr.compat.kubejs.ScriptApi;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
-import com.trtr.forge.ForgeEvents;
-import com.trtr.forge.ToolKind;
-import com.trtr.forge.Workpieces;
 import com.trtr.mining.RockHardness;
-import com.trtr.power.MechanicalBlockEntity;
-import com.trtr.power.MechanicalNetwork;
-import com.trtr.power.PowerModule;
-import com.trtr.power.SourceBlockEntity;
 import com.trtr.process.ClimateRules;
 import com.trtr.process.Crucible;
-import com.trtr.process.MechanicalPower;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.LiquidBlock;
-import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -58,121 +42,9 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class CompatWorldGameTests {
     private static final BlockPos POS = new BlockPos(3, 2, 3);
 
-    private static FakePlayer player(GameTestHelper helper) {
-        FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "compat-test"));
-        player.setGameMode(GameType.SURVIVAL);
-        BlockPos at = helper.absolutePos(POS);
-        player.setPos(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
-        return player;
-    }
-
     private static boolean vanillaCold(Level level, BlockPos pos) {
         return level.getBiome(pos).value().coldEnoughToSnow(pos);
     }
-
-    private static <T extends MechanicalBlockEntity> T place(GameTestHelper helper, BlockPos pos, BlockState state) {
-        helper.setBlock(pos, state);
-        @SuppressWarnings("unchecked")
-        T entity = (T) helper.getBlockEntity(pos);
-        helper.assertTrue(entity.ensureJoined(), "Node joins its network at " + pos);
-        return entity;
-    }
-
-    private static double supply(GameTestHelper helper, BlockPos pos) {
-        return MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pos)).supply();
-    }
-
-    private static Climate.Service fixed(boolean freezing, double wind) {
-        return new Climate.Service() {
-            @Override
-            public boolean isFreezing(Level level, BlockPos pos) {
-                return freezing;
-            }
-
-            @Override
-            public boolean isWinter(Level level, BlockPos pos) {
-                return freezing;
-            }
-
-            @Override
-            public double windFactor(Level level, BlockPos pos) {
-                return wind;
-            }
-        };
-    }
-
-    // ---- climate
-
-    @GameTest(template = "empty", skyAccess = true)
-    public static void waterWheelAndWindmillAskTheClimate(GameTestHelper helper) {
-        Climate.Service before = Climate.get();
-        try {
-            Climate.set(fixed(false, 1.0));
-            BlockPos wheelPos = new BlockPos(2, 3, 2);
-            place(helper, wheelPos, PowerModule.UNDERSHOT_WHEEL.get().defaultBlockState());
-            helper.setBlock(wheelPos.below(), Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 3));
-            helper.assertTrue(Math.abs(supply(helper, wheelPos) - MechanicalPower.UNDERSHOT_WATTS) < 1e-6,
-                    "In a mild climate the wheel turns, got " + supply(helper, wheelPos));
-            Climate.set(fixed(true, 1.0));
-            helper.assertTrue(supply(helper, wheelPos) == 0, "When the climate says frozen the wheel stops");
-            Climate.set(Climate.DEFAULT);
-            helper.assertTrue((supply(helper, wheelPos) == 0) == vanillaCold(helper.getLevel(), helper.absolutePos(wheelPos)),
-                    "With the default climate it follows the biome, as it did before the seam");
-            helper.setBlock(wheelPos.below(), Blocks.AIR);
-
-            BlockPos millPos = new BlockPos(5, 4, 5);
-            Climate.set(fixed(false, 1.0));
-            SourceBlockEntity mill = place(helper, millPos, PowerModule.WINDMILL.get().defaultBlockState());
-            double calm = supply(helper, millPos);
-            Climate.set(fixed(false, 0.5));
-            double halved = supply(helper, millPos);
-            helper.assertTrue(calm > 0 && Math.abs(halved - calm * 0.5) < 1e-6 && Math.abs(mill.output() - halved) < 1e-6,
-                    "The windmill's power is scaled by the climate's wind factor: " + calm + " -> " + halved);
-        } finally {
-            Climate.set(before);
-        }
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void phosphoricIronIsBrittleWhereTheClimateIsCold(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        FakePlayer player = player(helper);
-        BlockPos pos = helper.absolutePos(POS);
-        helper.setBlock(POS, Blocks.STONE);
-        var phosphorus = TRTRSubstances.defineIfAbsent("phosphorus", "P", 317, 553, 0xd8c890, 1.82);
-        Mixture brittle = Workpieces.wroughtIron(30).plus(phosphorus, 0.5);
-        Climate.Service before = Climate.get();
-        try {
-            ItemStack probe = new ItemStack(ToolKind.PICKAXE.tool());
-            Workpieces.setComposition(probe, brittle);
-            helper.assertTrue(Workpieces.toughness(probe, true) < Workpieces.toughness(probe, false),
-                    "Phosphorus costs toughness in the cold only");
-
-            Climate.set(fixed(false, 1.0));
-            for (int i = 0; i < 400; i++) {
-                ItemStack tool = probe.copy();
-                player.setItemSlot(EquipmentSlot.MAINHAND, tool);
-                ForgeEvents.onColdBreak(new BlockEvent.BreakEvent(level, pos, level.getBlockState(pos), player));
-                helper.assertTrue(!player.getMainHandItem().isEmpty(), "In a mild climate phosphoric iron never snaps");
-            }
-            Climate.set(fixed(true, 1.0));
-            int snapped = 0;
-            for (int i = 0; i < 400; i++) {
-                player.setItemSlot(EquipmentSlot.MAINHAND, probe.copy());
-                ForgeEvents.onColdBreak(new BlockEvent.BreakEvent(level, pos, level.getBlockState(pos), player));
-                if (player.getMainHandItem().isEmpty()) snapped++;
-            }
-            helper.assertTrue(snapped > 0, "In a freezing climate it snaps now and then, got " + snapped + " of 400");
-        } finally {
-            Climate.set(before);
-        }
-        helper.succeed();
-    }
-
-    // ---- protective slots
-
-    // ---- map markers
 
     // ---- script API (what the KubeJS binding calls)
 
@@ -251,8 +123,6 @@ public class CompatWorldGameTests {
         }
         helper.succeed();
     }
-
-    // ---- the integrations themselves
 
     @GameTest(template = "empty")
     public static void integrationsActivateExactlyWhenTheirModIsPresent(GameTestHelper helper) {

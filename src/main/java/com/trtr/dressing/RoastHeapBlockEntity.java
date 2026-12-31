@@ -58,20 +58,8 @@ public class RoastHeapBlockEntity extends BlockEntity {
         return getBlockState().getValue(RoastHeapBlock.LIT);
     }
 
-    public List<ItemStack> ore() {
-        return ore;
-    }
-
     public int oreCount() {
         return ore.stream().mapToInt(ItemStack::getCount).sum();
-    }
-
-    public int firewood() {
-        return firewood;
-    }
-
-    public int secondsLeft() {
-        return secondsLeft;
     }
 
     public boolean openToSky() {

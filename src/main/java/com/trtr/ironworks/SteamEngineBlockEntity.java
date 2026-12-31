@@ -52,28 +52,14 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
         return null;
     }
 
-    public boolean hasGovernor() {
-        return governor;
-    }
-
     /** 汽门是不是自己跟着负荷走：装了调速器，或者是用不着调速器的大气式。 */
     public boolean governed() {
         return governor || !EngineGoverning.needsGovernor(engine());
     }
 
-    /** 手定的汽门开度，0～1；装了调速器就不看它。 */
-    public double throttle() {
-        return throttle;
-    }
-
     public void setThrottle(double value) {
         throttle = Math.max(0.25, Math.min(1, value));
         setChanged();
-    }
-
-    /** 转速（额定 = 1）、连续超速的秒数、是否超速脱扣。 */
-    public EngineGoverning.Speed speed() {
-        return speed;
     }
 
     /** 装上调速器。 */

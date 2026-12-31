@@ -26,7 +26,6 @@ import net.minecraft.world.phys.Vec3;
  */
 public class TripHammerBlockEntity extends MechanicalBlockEntity {
     private double progress;
-    private int blows;
 
     public TripHammerBlockEntity(BlockPos pos, BlockState state) {
         super(PowerModule.TRIP_HAMMER_ENTITY.get(), pos, state);
@@ -40,11 +39,6 @@ public class TripHammerBlockEntity extends MechanicalBlockEntity {
     @Override
     public boolean connects(Direction side, MechanicalBlockEntity other) {
         return other.isCamshaft();
-    }
-
-    /** 落过的锤数。 */
-    public int blows() {
-        return blows;
     }
 
     private HammerTarget anvil() {
@@ -85,7 +79,6 @@ public class TripHammerBlockEntity extends MechanicalBlockEntity {
     }
 
     private void strike() {
-        blows++;
         HammerTarget anvil = anvil();
         if (anvil != null) {
             if (anvil.wantsBlows()) anvil.strike(MechanicalPower.TRIP_HAMMER_FORCE);

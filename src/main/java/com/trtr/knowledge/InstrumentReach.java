@@ -60,11 +60,6 @@ public final class InstrumentReach {
         return fresh;
     }
 
-    /** 丢掉缓存，下次查询立即重算（测试，以及刚拿到仪器时）。 */
-    public static void invalidate(Player player) {
-        CACHE.remove(player);
-    }
-
     public static Set<Instrument> compute(Player player) {
         EnumSet<Instrument> found = EnumSet.noneOf(Instrument.class);
         Inventory inventory = player.getInventory();

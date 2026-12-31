@@ -334,11 +334,6 @@ public final class Watchers {
         }
     }
 
-    /** 这堆柴此刻该冒什么烟（测试用）。 */
-    public static SensoryCues.Smoke heapSmoke(FirewoodStackBlockEntity stack) {
-        return SensoryCues.heapSmoke(stack.steps(), CharcoalHeap.STEPS);
-    }
-
     // ---- 水轮
 
     private static Set<Block> loads() {
