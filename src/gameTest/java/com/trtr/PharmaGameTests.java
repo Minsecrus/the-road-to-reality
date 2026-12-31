@@ -121,36 +121,44 @@ public class PharmaGameTests {
         helper.assertTrue(made(acetVat, PharmaSubstances.ACETANILIDE) > 1.5,
                 "Acetanilide: " + made(acetVat, PharmaSubstances.ACETANILIDE));
 
-        // 氯磺酸见水就水解：湿缸里什么也做不成。
+        // 氯磺化：乙酰苯胺和一块炭装进料舟，底下不生火；三氧化硫和干氯化氢进来，
+        // 氯磺酸就地成、就地把它磺上氯。粗磺酰氯留在舟里。
+        BlockPos coldTube = new BlockPos(5, 2, 7);
+        helper.setBlock(coldTube, SynthesisModule.TUBE_FURNACE.get());
+        TubeFurnaceBlockEntity cold = helper.getBlockEntity(coldTube);
+        cold.add(mix(com.trtr.chem.TRTRSubstances.CARBON, 2).plus(PharmaSubstances.ACETANILIDE, 2));
+        // 气只通够用的量：多通的氯磺酸留在舟里，一碰水就是一舟硫酸，下一步的氨全被它吃掉。
+        for (int i = 0; i < 5; i++) {
+            cold.receiveGas(mix(FluidSubstances.SULFUR_TRIOXIDE, 1).plus(FluidSubstances.HYDROCHLORIC_ACID, 1));
+            cold.stepSecond();
+        }
+        double sulfonyl = cold.charge().amountOf(PharmaSubstances.ACETSULFANILYL_CHLORIDE);
+        helper.assertTrue(sulfonyl > 1.5, "A cold packed tube chlorosulfonates: " + cold.charge().asMap()
+                + " at " + Math.round(cold.temperatureK()) + " K");
+
+        // 同样一份料沾了水就全完：氯磺酸先水解回硫酸。
         VesselBlockEntity wet = vessel(helper, new BlockPos(5, 2, 5), VesselKind.STONEWARE_VAT);
         wet.fill(Solution.of(500, mix(PharmaSubstances.ACETANILIDE, 2)
                 .plus(PharmaSubstances.CHLOROSULFONIC_ACID, 4), Heat.AMBIENT_K));
         run(wet, 20);
-        helper.assertTrue(made(wet, PharmaSubstances.ACETSULFANILYL_CHLORIDE) < 1e-6,
-                "A wet vat hydrolyses the acid away: " + wet.solution().solutes().asMap());
+        helper.assertTrue(made(wet, PharmaSubstances.CHLOROSULFONIC_ACID) < 1e-6
+                && made(wet, PharmaSubstances.ACETSULFANILYL_CHLORIDE) < 1e-6,
+                "Water hydrolyses the acid away: " + wet.solution().solutes().asMap());
 
-        // 干缸里就成了：氯磺化 → 冷氨水氨解 → 稀酸里回流水解，磺胺结晶。
-        VesselBlockEntity dry = vessel(helper, new BlockPos(7, 2, 5), VesselKind.STONEWARE_VAT);
-        dry.fill(Solution.of(0, mix(PharmaSubstances.ACETANILIDE, 2)
-                .plus(PharmaSubstances.CHLOROSULFONIC_ACID, 4), Heat.AMBIENT_K));
-        run(dry, 20);
-        double sulfonyl = made(dry, PharmaSubstances.ACETSULFANILYL_CHLORIDE);
-        helper.assertTrue(sulfonyl > 1.5, "A dry vat chlorosulfonates: " + sulfonyl);
-
-        // 干锅里粗磺酰氯是固体，刮出来一包晶体，投进另一口装着冷氨水的缸。
-        ItemStack crude = dry.scrape();
-        helper.assertTrue(crude.is(FluidModule.CRYSTALS.get()), "Scraped out as crystals: " + crude);
+        // 舟里的那包刮出来，投进装着冷氨水的缸：氨解 → 稀酸里回流水解，磺胺结晶。
+        Mixture crude = cold.charge();
         BlockPos amideAt = new BlockPos(9, 2, 5);
         VesselBlockEntity amide = vessel(helper, amideAt, VesselKind.STONEWARE_VAT);
-        amide.fill(Solution.of(1000, mix(FluidSubstances.AMMONIA, 8), Heat.AMBIENT_K));
-        amide.addSolids(com.trtr.component.Compositions.of(crude).scaled(crude.getCount()));
+        // 氨水给足：舟里带过来的酸先吃掉一截，剩下的才轮到磺酰氯。
+        amide.fill(Solution.of(1500, mix(FluidSubstances.AMMONIA, 20), Heat.AMBIENT_K));
+        amide.addSolids(crude);
         run(amide, 20);
         helper.assertTrue(made(amide, PharmaSubstances.ACETSULFANILAMIDE) > 1.0,
                 "Cold ammonia gives the amide: " + amide.solution().solutes().asMap() + " / " + amide.sediment().asMap());
 
         // 稀盐酸要给足：先中和掉剩下的氨，多出来的才是水解的催化剂。
         helper.setBlock(amideAt.below(), Blocks.CAMPFIRE);
-        amide.fill(Solution.of(1000, mix(FluidSubstances.HYDROCHLORIC_ACID, 10), Heat.AMBIENT_K));
+        amide.fill(Solution.of(1000, mix(FluidSubstances.HYDROCHLORIC_ACID, 18), Heat.AMBIENT_K));
         run(amide, 180);
         double sulfa = made(amide, PharmaSubstances.SULFANILAMIDE);
         helper.assertTrue(sulfa > 1.0, "Refluxed in dilute acid it is sulfanilamide: " + sulfa

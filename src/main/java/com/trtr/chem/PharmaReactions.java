@@ -75,11 +75,15 @@ public final class PharmaReactions {
             .product(ACETANILIDE, 1).product(TRTRSubstances.WATER, 1)
             .condition(at(363, 423)).build();
 
-    /** 干氯化氢通进发烟硫酸（吸收塔里的发烟硫酸就是溶着三氧化硫的硫酸）：冷着成氯磺酸。 */
+    /**
+     * 三氧化硫和干氯化氢两股气在填着炭的管里一碰就成氯磺酸（工业上就是这么做的，放热，所以要冷着）。
+     * 必须冷：管子底下一生火就过了窗口。成品沸点 424 K，在管里是液体，留在料舟里，空手取出来。
+     * 不走水相：一碰水它就水解回去（{@link #CHLOROSULFONIC_HYDROLYSIS}）。
+     */
     public static final Reaction CHLOROSULFONIC_FORMATION = Reaction.of("chlorosulfonic_formation")
             .reactant(FluidSubstances.SULFUR_TRIOXIDE, 1).reactant(FluidSubstances.HYDROCHLORIC_ACID, 1)
             .product(CHLOROSULFONIC_ACID, 1)
-            .condition(at(273, 333)).build();
+            .condition(at(273, 333, TRTRSubstances.CARBON)).build();
 
     /** 氯磺酸见水就水解回硫酸和氯化氢：凡是要用它的缸，先把水赶干净。 */
     public static final Reaction CHLOROSULFONIC_HYDROLYSIS = Reaction.of("chlorosulfonic_hydrolysis")
@@ -88,8 +92,9 @@ public final class PharmaReactions {
             .condition(at(273, 500)).build();
 
     /**
-     * 氯磺化：氯磺酸把乙酰苯胺的对位磺上氯。加料要冷，再保到 60～70 ℃；
-     * C8H9NO + 2 HSO3Cl → C8H8ClNO3S + H2SO4 + HCl。缸里有水的话氯磺酸先水解光，什么也做不成。
+     * 氯磺化：氯磺酸把乙酰苯胺的对位磺上氯，C8H9NO + 2 HSO3Cl → C8H8ClNO3S + H2SO4 + HCl。
+     * 和上一条在同一只料舟里接着走：乙酰苯胺和炭一起装进管子，两股气进来，酸一成就把它磺上。
+     * 工业上也是粗品不分离直接往下做。沾一点水，氯磺酸先水解光，什么也做不成。
      */
     public static final Reaction SULFANILAMIDE_CHLOROSULFONATION = Reaction.of("sulfanilamide_chlorosulfonation")
             .reactant(ACETANILIDE, 1).reactant(CHLOROSULFONIC_ACID, 2)
@@ -137,14 +142,15 @@ public final class PharmaReactions {
      * 所以带水的缸里氯磺酸先水解光、热液里的青霉素先毁掉，玩家因此非把水和热管住不可。
      */
     public static List<Reaction> aqueous() {
-        return List.of(CHLOROSULFONIC_HYDROLYSIS, PENICILLIN_HYDROLYSIS, CHLOROSULFONIC_FORMATION,
+        return List.of(CHLOROSULFONIC_HYDROLYSIS, PENICILLIN_HYDROLYSIS,
                 ACETIC_ANHYDRIDE_FORMATION, ASPIRIN_ACETYLATION, ACETANILIDE_ACETYLATION,
-                SULFANILAMIDE_CHLOROSULFONATION, SULFANILAMIDE_AMIDATION, SULFANILAMIDE_HYDROLYSIS);
+                SULFANILAMIDE_AMIDATION, SULFANILAMIDE_HYDROLYSIS);
     }
 
-    /** 管式炉的料舟里通气走的反应。 */
+    /** 管式炉的料舟里通气走的反应。氯磺酸一成就磺上，所以两条挨着登记。 */
     public static List<Reaction> tubeFurnace() {
-        return List.of(ACETIC_CRACKING, ACETIC_DECARBOXYLATION);
+        return List.of(ACETIC_CRACKING, ACETIC_DECARBOXYLATION, CHLOROSULFONIC_FORMATION,
+                SULFANILAMIDE_CHLOROSULFONATION);
     }
 
     /** 发酵罐自己推进的（不进水相反应表，否则随便哪只缸里都会走）。 */

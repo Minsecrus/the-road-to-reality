@@ -5809,7 +5809,7 @@
   "compat.trtr.cond.ketene": "醋酸蒸气过 %s～%s K 的管式炉裂解成乙烯酮，通进 %s K 以下的醋酸里一步成酐",
   "compat.trtr.cond.acetylation": "水杨酸和乙酸酐加一滴硫酸，%s～%s K；凉下来结晶，一包 %s mol",
   "compat.trtr.cond.acetanilide": "苯胺和醋酸烧开回流（%s K 以上）成乙酰苯胺：氨基护住了，磺化才磺在对位",
-  "compat.trtr.cond.chlorosulfonation": "干缸里用氯磺酸把乙酰苯胺磺上氯，%s K 以下；缸里有一点水，氯磺酸就先水解光",
+  "compat.trtr.cond.chlorosulfonation": "乙酰苯胺和一块木炭装进管式炉的料舟，底下**不**生火：三氧化硫和干氯化氢两股气进来，%s K 以下就地成氯磺酸，%s K 以下就地把乙酰苯胺磺上氯。粗磺酰氯留在舟里，空手取出一包。沾一点水，氯磺酸先水解光，什么也做不成",
   "compat.trtr.cond.sulfanilamide": "倒进 %s K 以下的氨水氨解，再在稀盐酸里 %s K 回流水解掉乙酰基；一盒 %s mol",
   "compat.trtr.cond.ferment": "料液烧到 %s K 保 %s 秒灭菌，撤火凉到 %s K 以下接种；冷库边上 %s 秒一炉，只有水套 %s 秒，两样都没有 %s 秒就烧坏",
   "compat.trtr.cond.penicillin_recovery": "滤掉菌丝，在蒸发锅里不生火地晾着浓缩：%s K 以上就水解成废物。结晶刮成一支 %s mol",
@@ -5876,9 +5876,9 @@
   "message.trtr.penicillin.settler.not_infirmary": "把%s带到有顶、挂着医馆牌的屋里",
   "message.trtr.penicillin.settler.again": "%s 今天已经打过一针了",
   "message.trtr.penicillin.settler.done": "%s 好了，明天就能上工",
-  "compat.trtr.cond.chlorosulfonic_acid": "干氯化氢通进吸收塔里的发烟硫酸，%s K 以下成氯磺酸。塔里不能有水：有水它就水解回硫酸",
+  "compat.trtr.cond.chlorosulfonic_acid": "管式炉料舟里填一块木炭，底下**不**生火（%s K 以下），三氧化硫和干氯化氢两股气碰成氯磺酸，留在舟里，空手取出。沾水就水解回硫酸",
   "substance.trtr.chlorosulfonic_acid": "氯磺酸",
   "reaction.trtr.acetic_decarboxylation": "管子烧过头，醋酸脱羧成甲烷和二氧化碳",
-  "reaction.trtr.chlorosulfonic_formation": "干氯化氢通进发烟硫酸成氯磺酸",
+  "reaction.trtr.chlorosulfonic_formation": "三氧化硫和干氯化氢在冷管里碰成氯磺酸",
   "reaction.trtr.chlorosulfonic_hydrolysis": "氯磺酸见水水解回硫酸和氯化氢"
 }

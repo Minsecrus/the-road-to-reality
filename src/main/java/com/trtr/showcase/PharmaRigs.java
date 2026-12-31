@@ -50,17 +50,16 @@ final class PharmaRigs {
                     Mixture.of(Heat.AMBIENT_K, OrganicSubstances.ANILINE, 3)
                             .plus(PharmaSubstances.ACETIC_ACID, 3),
                     Heat.AMBIENT_K));
-            // 干缸：一滴水也没有，氯磺酸才留得住（有水它先水解回硫酸）。
-            rig.vessel(3, 1, 1, "stoneware_vat", Solution.of(0,
-                    Mixture.of(Heat.AMBIENT_K, PharmaSubstances.ACETANILIDE, 2)
-                            .plus(PharmaSubstances.CHLOROSULFONIC_ACID, 4),
-                    Heat.AMBIENT_K));
-            // 吸收塔里的发烟硫酸，氯磺酸就是从这里来的。
-            rig.vessel(5, 2, 1, "absorption_tower", Solution.of(0,
-                    Mixture.of(Heat.AMBIENT_K, FluidSubstances.SULFURIC_ACID, 4)
-                            .plus(FluidSubstances.SULFUR_TRIOXIDE, 4),
-                    Heat.AMBIENT_K));
-            rig.set(5, 1, 1, "gas_pipe");
+            // 氯磺化：料舟里乙酰苯胺和一块炭，底下不生火；三氧化硫和干氯化氢进来，
+            // 氯磺酸就地成、就地磺上氯，粗磺酰氯留在舟里。沾一点水就全完。
+            base(rig, 4, 1);
+            rig.set(4, 1, 1, "tube_furnace");
+            com.trtr.synthesis.TubeFurnaceBlockEntity tube = rig.be(4, 1, 1);
+            if (tube != null) {
+                tube.add(Mixture.of(Heat.AMBIENT_K, com.trtr.chem.TRTRSubstances.CARBON, 2)
+                        .plus(PharmaSubstances.ACETSULFANILYL_CHLORIDE, 2));
+            }
+            rig.set(4, 2, 1, "gas_pipe");
             rig.vessel(7, 1, 1, "crystallising_pond", Solution.of(900,
                     Mixture.of(Heat.AMBIENT_K, PharmaSubstances.ACETSULFANILYL_CHLORIDE, 2)
                             .plus(FluidSubstances.AMMONIA, 4),

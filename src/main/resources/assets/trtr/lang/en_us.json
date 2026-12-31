@@ -5809,7 +5809,7 @@
   "compat.trtr.cond.ketene": "Acetic-acid vapour cracks to ketene in a tube furnace at %s–%s K; led into acetic acid below %s K it closes to the anhydride",
   "compat.trtr.cond.acetylation": "Salicylic acid and the anhydride with a drop of sulfuric acid, %s–%s K; it crystallises on cooling, %s mol a packet",
   "compat.trtr.cond.acetanilide": "Aniline and acetic acid refluxed (%s K and up) give acetanilide: with the amine protected the sulfonation lands para",
-  "compat.trtr.cond.chlorosulfonation": "Chlorosulfonic acid chlorosulfonates acetanilide in a dry vat below %s K; a trace of water and the acid hydrolyses away first",
+  "compat.trtr.cond.chlorosulfonation": "Charge the boat of a tube furnace with acetanilide and a lump of charcoal and light **no** fire: sulfur trioxide and dry hydrogen chloride make chlorosulfonic acid in place below %s K and it chlorosulfonates the acetanilide below %s K. The crude chloride stays in the boat; take it out by hand. A trace of water and the acid hydrolyses away first",
   "compat.trtr.cond.sulfanilamide": "Amidated in ammonia below %s K, then refluxed at %s K in dilute acid to strip the acetyl; %s mol a tin",
   "compat.trtr.cond.ferment": "Sterilise the broth at %s K for %s s, draw the fire and cool below %s K to seed; beside a cold store a batch takes %s s, on a water jacket %s s, and with neither it cooks itself in %s s",
   "compat.trtr.cond.penicillin_recovery": "Filter off the mycelium and concentrate in an open pan with no fire: above %s K it hydrolyses to nothing. %s mol a vial",
@@ -5876,9 +5876,9 @@
   "message.trtr.penicillin.settler.not_infirmary": "Take %s to a roofed room with an infirmary sign",
   "message.trtr.penicillin.settler.again": "%s has had a shot today",
   "message.trtr.penicillin.settler.done": "%s is well; he is back at work tomorrow",
-  "compat.trtr.cond.chlorosulfonic_acid": "Dry hydrogen chloride into the oleum in an absorption tower, below %s K, gives chlorosulfonic acid. No water in the tower: water hydrolyses it straight back",
+  "compat.trtr.cond.chlorosulfonic_acid": "Pack the boat of a tube furnace with charcoal and light **no** fire under it (below %s K): sulfur trioxide and dry hydrogen chloride combine to chlorosulfonic acid, which stays in the boat. Any water hydrolyses it straight back",
   "substance.trtr.chlorosulfonic_acid": "Chlorosulfonic Acid",
   "reaction.trtr.acetic_decarboxylation": "Too hot a tube and the acid decarboxylates to methane and carbon dioxide",
-  "reaction.trtr.chlorosulfonic_formation": "Dry hydrogen chloride into oleum gives chlorosulfonic acid",
+  "reaction.trtr.chlorosulfonic_formation": "Sulfur trioxide and dry hydrogen chloride combine in a cold tube to chlorosulfonic acid",
   "reaction.trtr.chlorosulfonic_hydrolysis": "Water hydrolyses chlorosulfonic acid straight back"
 }

@@ -55,24 +55,16 @@ public final class PharmaProcesses {
                         .out("trtr:acetanilide", 1)
                         .cond("acetanilide", Arg.num(PharmaReactions.ACETANILIDE_ACETYLATION.condition().minTempK()))
                         .build(),
-                // 氯磺酸：干氯化氢通进吸收塔里的发烟硫酸。
-                reaction("chlorosulfonic_acid", PharmaReactions.CHLOROSULFONIC_FORMATION)
-                        .in(aqueous(Solution.of(0, Mixture.of(Heat.AMBIENT_K, com.trtr.chem.FluidSubstances.SULFURIC_ACID, 2)
-                                .plus(com.trtr.chem.FluidSubstances.SULFUR_TRIOXIDE, 2), Heat.AMBIENT_K)))
-                        .in("trtr:gas_pipe", 1)
-                        .out(aqueous(Solution.of(0, Mixture.of(Heat.AMBIENT_K, PharmaSubstances.CHLOROSULFONIC_ACID, 2)
-                                .plus(com.trtr.chem.FluidSubstances.SULFURIC_ACID, 2), Heat.AMBIENT_K)))
-                        .cond("chlorosulfonic_acid", Arg.num(PharmaReactions.CHLOROSULFONIC_FORMATION.condition().maxTempK()))
-                        .reaction(PharmaReactions.CHLOROSULFONIC_HYDROLYSIS.id())
-                        .build(),
-                // 氯磺化：氯磺酸把乙酰苯胺磺上氯。缸必须是干的。
-                reaction("chlorosulfonation", PharmaReactions.SULFANILAMIDE_CHLOROSULFONATION)
-                        .in("trtr:acetanilide", 1)
-                        .in(aqueous(Solution.of(0, Mixture.of(Heat.AMBIENT_K, PharmaSubstances.CHLOROSULFONIC_ACID, 2), Heat.AMBIENT_K)))
+                // 氯磺化：乙酰苯胺和一块炭装进料舟，三氧化硫和干氯化氢两股气进来，
+                // 氯磺酸就地成、就地把它磺上氯。管子底下不生火。
+                ProcessEntry.of(ProcessCategory.MEDICINE, "chlorosulfonation")
+                        .in("trtr:acetanilide", 1).in("minecraft:charcoal", 1).in("trtr:gas_pipe", 1)
                         .out(Slot.of(StackRef.of("trtr:crystals", 1,
                                 Mixture.of(Heat.AMBIENT_K, PharmaSubstances.ACETSULFANILYL_CHLORIDE, 1))))
                         .cond("chlorosulfonation",
+                                Arg.num(PharmaReactions.CHLOROSULFONIC_FORMATION.condition().maxTempK()),
                                 Arg.num(PharmaReactions.SULFANILAMIDE_CHLOROSULFONATION.condition().maxTempK()))
+                        .reaction(PharmaReactions.CHLOROSULFONIC_FORMATION.id())
                         .build(),
                 // 磺胺：冷氨水氨解，再在稀盐酸里回流水解掉乙酰基。
                 reaction("sulfanilamide", PharmaReactions.SULFANILAMIDE_HYDROLYSIS)
