@@ -39,7 +39,11 @@ import net.minecraft.world.item.Items;
 final class SemiconductorRigs {
     /** A turbine and dynamo in the back corner and a busbar along z = 3 from x = 2 to the given end. */
     private static void power(Rig rig, int to) {
-        rig.turbine(1, 1, 4);
+        power(rig, to, 4);
+    }
+
+    private static void power(Rig rig, int to, int head) {
+        rig.turbine(1, 1, head);
         rig.set(1, 0, 2, "gearbox");
         rig.set(1, 0, 3, "dynamo[facing=north]");
         for (int x = 2; x <= to; x++) rig.wire(x, 0, 3, "busbar");
@@ -119,7 +123,7 @@ final class SemiconductorRigs {
         });
         add(Hall.ELECTRONICS, "silicon_works", 14, 6, rig -> {
             // Hydrogen chloride over ground silicon, the column, and the rods: three bottles of distilled trichlorosilane make one rod.
-            power(rig, 12);
+            power(rig, 12, 6);
             rig.set(4, 0, 4, "chlorination_bed[facing=north]");
             rig.use(4, 0, 4, ElectricModule.metal(Mixture.of(Heat.AMBIENT_K, SemiconductorSubstances.SILICON, 40)), UP);
             gas(rig, 2, 4, 4, FluidSubstances.HYDROCHLORIC_ACID);

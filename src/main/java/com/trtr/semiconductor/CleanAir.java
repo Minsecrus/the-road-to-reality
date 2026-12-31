@@ -34,8 +34,8 @@ public final class CleanAir {
     private static final double PERSON = 8e4;
     private static final double GOWNED = 8e2;
     private static final double FLAME = 1e7;
-    /** 围墙总有缝，每秒漏进来的外面的空气，m³。风机开着屋里是正压，漏的是往外。 */
-    private static final double LEAK = 0.01;
+    /** 围墙总有缝。风机开着屋里是正压，缝里往外漏；只有开门那一下带进来一点，摊成每秒 m³。 */
+    private static final double LEAK = 5e-4;
     /** 屋子最大多少格。 */
     private static final int ROOM_LIMIT = 1500;
     /** 灰落到片子上的速度，cm/s；每次操作片子敞着放多少秒。 */

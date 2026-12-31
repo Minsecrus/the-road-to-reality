@@ -522,7 +522,7 @@ def main() -> None:
         'dials': dials(), 'sight': sight('cold'), 'sight_running': sight('warm'), 'melt': sight('melt'), 'mantle': mantle(False), 'mantle_running': mantle(True),
         'chloride': chloride(), 'rings': rings(), 'silicon': crystal(SI, 'si'), 'germanium': crystal(GE, 'ge'), 'rod_hot': glowing('Y', 'y'), 'coil_hot': glowing('o', 'r'),
         'vent': vent(), 'filter': filter_face('still'), 'filter_running': filter_face('running'), 'filter_empty': filter_face('empty'), 'lamp': lamp(False),
-        'lamp_running': lamp(True), 'table': table(), 'lead': lead_liner(), 'bath': bath(), 'granite': granite()}
+        'lamp_running': lamp(True), 'table': table(), 'liner': lead_liner(), 'bath': bath(), 'granite': granite()}
     single = {
         'diffusion_furnace_front': furnace_front(), 'diffusion_furnace_collar': collar(), 'diffusion_furnace_mouth': mouth(False), 'diffusion_furnace_mouth_running': mouth(True),
         'etching_sink_front': cupboard(False), 'clean_bench_front': cupboard(True), 'mask_aligner_plate': mask_plate(), 'mask_aligner_beam': beam(),

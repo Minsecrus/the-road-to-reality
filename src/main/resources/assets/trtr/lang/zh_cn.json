@@ -3964,7 +3964,7 @@
   "message.trtr.crystal_puller.thick": "偏粗：快一点，或热一点",
   "message.trtr.crystal_puller.spread": "沿着坩埚壁结了一片",
   "message.trtr.crystal_puller.poly": "已经不是单晶",
-  "message.trtr.crystal_puller.done": "拉完了，点顶面取下来",
+  "message.trtr.crystal_puller.done": "拉完了，%s 段，%s。点顶面取下来",
   "message.trtr.crystal_puller.loading": "料 %s / %s 段 · 掺杂丸 %s 粒 · %s K",
   "message.trtr.crystal_puller.needs_charge": "料不够",
   "message.trtr.crystal_puller.needs_crucible": "缺石英坩埚",
@@ -4139,5 +4139,6 @@
   "showcase.trtr.rig.clean_room": "洁净室",
   "showcase.trtr.rig.clean_room.hint": "西墙的滤风机往里送干净空气\n洁净台在装点接触晶体管，对准机在曝光，管炉在做功率二极管的深结，通风柜能抛光\n进门先穿洁净服",
   "showcase.trtr.rig.silicon_power": "硅整流与太阳电池",
-  "showcase.trtr.rig.silicon_power.hint": "交流发电机经变压器线圈和硅整流器点亮直流灯；前排八块太阳电池板各自供两盏灯"
+  "showcase.trtr.rig.silicon_power.hint": "交流发电机经变压器线圈和硅整流器点亮直流灯；前排八块太阳电池板各自供两盏灯",
+  "message.trtr.crystal_puller.single": "单晶"
 }

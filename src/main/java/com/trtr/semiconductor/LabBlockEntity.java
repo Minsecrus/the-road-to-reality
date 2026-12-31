@@ -122,6 +122,18 @@ public abstract class LabBlockEntity extends SynthesisBlockEntity implements Ele
         acidFumes("message.trtr.chlorosilane_fumes");
     }
 
+    /** 气流穿过去：kept 里的气留住半缸等着用，多出来的和别的气从出口走；返回留下的。 */
+    protected com.trtr.chem.Mixture passing(com.trtr.chem.Mixture gas, Substance... kept) {
+        com.trtr.chem.Mixture leaving = com.trtr.chem.Mixture.empty(Heat.AMBIENT_K);
+        for (var part : gas.asMap().entrySet()) {
+            boolean wanted = java.util.Arrays.asList(kept).contains(part.getKey());
+            leaving = leaving.plus(part.getKey(), wanted ? Math.max(0, part.getValue() - BUFFER_MOL / 2 / kept.length) : 0.2 * part.getValue());
+        }
+        for (var part : leaving.asMap().entrySet()) gas = gas.plus(part.getKey(), -part.getValue());
+        send(leaving);
+        return gas;
+    }
+
     // —— 电网 ——
 
     @Override

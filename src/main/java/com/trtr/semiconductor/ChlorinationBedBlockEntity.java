@@ -151,8 +151,9 @@ public class ChlorinationBedBlockEntity extends LabBlockEntity implements GasRec
         }
         if (hot >= SemiconductorReactions.CHLORINATION_K && !residue.isEmpty() && Oils.volumeMb(product) < TANK_MB) chlorinate(hot);
         if (product.amountOf(TRICHLOROSILANE) > 1e-9 && before <= 1e-9) SemiconductorModule.milestone(this, "semiconductor/chlorosilane");
-        send(gas.scaled(0.2));
-        gas = gas.scaled(0.8);
+        // The hydrogen goes on; the hydrogen chloride waits in the plenum until the bed takes it.
+        gas = recycled > 0 && setpoint() >= Chlorosilanes.HYDROGENATION_K ? passing(gas, FluidSubstances.HYDROCHLORIC_ACID, TRTRSubstances.HYDROGEN)
+                : passing(gas, FluidSubstances.HYDROCHLORIC_ACID);
         FluidTransport.push(this);
     }
 

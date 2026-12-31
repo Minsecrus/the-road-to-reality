@@ -11,6 +11,7 @@
         "enamel_top": "trtr:block/semi/enamel_top",
         "enamel_dark": "trtr:block/semi/enamel_dark",
         "lead": "trtr:block/part/lead",
+        "liner": "trtr:block/semi/liner",
         "steel": "trtr:block/part/steel",
         "brass": "trtr:block/part/brass",
         "lamp_running": "trtr:block/semi/lamp_running",
@@ -34,7 +35,7 @@
           "to": [16, 8.5, 1.5],
           "faces": {
             "north": {"uv": [0, 1, 16, 3], "texture": "#lead", "cullface": "north"},
-            "south": {"uv": [0, 7.5, 16, 10], "texture": "#lead"},
+            "south": {"uv": [0, 7.5, 16, 10], "texture": "#liner"},
             "east": {"uv": [1, 10, 3, 16], "texture": "#lead", "cullface": "east"},
             "west": {"uv": [1, 10, 3, 16], "texture": "#lead", "cullface": "west"},
             "up": {"uv": [0, 1, 16, 3], "texture": "#lead"},
@@ -45,7 +46,7 @@
           "from": [0, 6, 13.5],
           "to": [16, 8.5, 15],
           "faces": {
-            "north": {"uv": [0, 7.5, 16, 10], "texture": "#lead"},
+            "north": {"uv": [0, 7.5, 16, 10], "texture": "#liner"},
             "south": {"uv": [0, 1, 16, 3], "texture": "#lead"},
             "east": {"uv": [1, 10, 3, 16], "texture": "#lead", "cullface": "east"},
             "west": {"uv": [1, 10, 3, 16], "texture": "#lead", "cullface": "west"},
@@ -57,7 +58,7 @@
           "from": [0, 6, 1.5],
           "to": [1.5, 8.5, 13.5],
           "faces": {
-            "east": {"uv": [2.5, 7.5, 14.5, 10], "texture": "#lead"},
+            "east": {"uv": [2.5, 7.5, 14.5, 10], "texture": "#liner"},
             "west": {"uv": [0, 1, 12, 3], "texture": "#lead", "cullface": "west"},
             "up": {"uv": [1, 10, 3, 16], "texture": "#lead"},
             "down": {"uv": [1, 10, 3, 16], "texture": "#lead"}
@@ -68,7 +69,7 @@
           "to": [16, 8.5, 13.5],
           "faces": {
             "east": {"uv": [0, 1, 12, 3], "texture": "#lead", "cullface": "east"},
-            "west": {"uv": [1.5, 7.5, 13.5, 10], "texture": "#lead"},
+            "west": {"uv": [1.5, 7.5, 13.5, 10], "texture": "#liner"},
             "up": {"uv": [1, 10, 3, 16], "texture": "#lead"},
             "down": {"uv": [1, 10, 3, 16], "texture": "#lead"}
           }
@@ -76,7 +77,7 @@
         {
           "from": [1.5, 6, 1.5],
           "to": [14.5, 6.5, 13.5],
-          "faces": {"up": {"uv": [1.5, 1.5, 14.5, 13.5], "texture": "#lead"}, "down": {"uv": [10, 10, 16, 16], "texture": "#lead"}}
+          "faces": {"up": {"uv": [1.5, 1.5, 14.5, 13.5], "texture": "#liner"}, "down": {"uv": [10, 10, 16, 16], "texture": "#lead"}}
         },
         {
           "from": [0, 8.5, 0],

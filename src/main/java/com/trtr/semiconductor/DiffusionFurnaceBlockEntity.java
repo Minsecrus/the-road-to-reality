@@ -93,9 +93,7 @@ public class DiffusionFurnaceBlockEntity extends LabBlockEntity implements GasRe
         heat(setpoint);
         if (!wafers.isEmpty()) bake();
         if (oxide > 1e-6 || metal > 1e-6) reduce();
-        // The tube is open at the far end: whatever is not used passes through.
-        send(gas.scaled(0.2));
-        gas = gas.scaled(0.8);
+        gas = passing(gas, TRTRSubstances.HYDROGEN, TRTRSubstances.OXYGEN);
     }
 
     /** 此刻管里是什么气：档位开着而气没来，就当没开。 */

@@ -3964,7 +3964,7 @@
   "message.trtr.crystal_puller.thick": "too thick: faster, or hotter",
   "message.trtr.crystal_puller.spread": "freezing out to the wall of the crucible",
   "message.trtr.crystal_puller.poly": "no longer a single crystal",
-  "message.trtr.crystal_puller.done": "Done: use the top to take it off",
+  "message.trtr.crystal_puller.done": "Done: %s cells, %s. Use the top to take it off",
   "message.trtr.crystal_puller.loading": "charge %s of %s cells · %s pellets · %s K",
   "message.trtr.crystal_puller.needs_charge": "not enough charge",
   "message.trtr.crystal_puller.needs_crucible": "needs a quartz crucible",
@@ -4139,5 +4139,6 @@
   "showcase.trtr.rig.clean_room": "Clean room",
   "showcase.trtr.rig.clean_room.hint": "Fan filter units in the west wall blow clean air in\nThe bench is mounting point-contact transistors, the aligner printing, the furnace driving a deep junction, the cupboard ready to polish\nPut on the suit before you go in",
   "showcase.trtr.rig.silicon_power": "Silicon rectifier and solar cells",
-  "showcase.trtr.rig.silicon_power.hint": "An alternator lights direct-current lamps through a transformer coil and a silicon rectifier; in front eight solar panels feed two lamps of their own"
+  "showcase.trtr.rig.silicon_power.hint": "An alternator lights direct-current lamps through a transformer coil and a silicon rectifier; in front eight solar panels feed two lamps of their own",
+  "message.trtr.crystal_puller.single": "a single crystal"
 }

@@ -193,7 +193,7 @@ def furnace(m, fitted, running):
 def sink(m, fitted, running):
     # A fume cupboard: lead-lined basin, back and sides of enamel, a sash half drawn, and a duct up out of the roof.
     m.box((0, 0, 0), (16, 6, 15), {**ENAMEL, 's': 'front'})
-    m.tank((0, 6, 0), (16, 8.5, 15), 1.5, {'*': '~lead'}, 'semi/lead', '~lead', floor=0.5)
+    m.tank((0, 6, 0), (16, 8.5, 15), 1.5, {'*': '~lead'}, 'semi/liner', '~lead', floor=0.5)
     if fitted:
         m.box((1.5, 7.4, 1.5), (14.5, 7.6, 13.5), {'u': 'semi/bath'}, only='u', layer='translucent')
     m.box((0, 8.5, 0), (16, 15, 1), ENAMEL)
