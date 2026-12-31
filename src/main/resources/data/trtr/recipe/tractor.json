@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RJG",
+    "KCK",
+    "WFW"
+  ],
+  "key": {
+    "R": {
+      "item": "trtr:radiator"
+    },
+    "J": {
+      "item": "trtr:injection_pump"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    },
+    "K": {
+      "item": "trtr:engine_piston"
+    },
+    "C": {
+      "item": "trtr:bored_cylinder"
+    },
+    "W": {
+      "item": "trtr:wheel_spoke"
+    },
+    "F": {
+      "item": "trtr:machined_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:tractor",
+    "count": 1
+  }
+}

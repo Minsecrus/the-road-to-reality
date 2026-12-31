@@ -30,11 +30,15 @@ public enum Element {
     NI(58.693),
     CU(63.546),
     ZN(65.38),
+    GA(69.723),
+    GE(72.630),
     AS(74.922),
     SE(78.971),
+    AR(39.948),
     BR(79.904),
     MO(95.95),
     AG(107.87),
+    IN(114.82),
     SN(118.71),
     SB(121.76),
     I(126.90),
@@ -45,6 +49,7 @@ public enum Element {
     HG(200.59),
     PB(207.2),
     BI(208.98),
+    TH(232.04),
     U(238.03);
 
     private final double atomicMass;

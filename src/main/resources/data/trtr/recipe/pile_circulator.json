@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PVP",
+    "VMV",
+    "PFP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "V": {
+      "item": "trtr:iron_pipe"
+    },
+    "M": {
+      "item": "trtr:electric_motor"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:pile_circulator",
+    "count": 1
+  }
+}

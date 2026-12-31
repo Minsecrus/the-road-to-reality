@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "XSX",
+    "IBI",
+    "PPP"
+  ],
+  "key": {
+    "X": {
+      "tag": "trtr:precision/4"
+    },
+    "S": {
+      "item": "trtr:iron_shaft"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "B": {
+      "item": "trtr:brass_ingot"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:swaging_machine",
+    "count": 1
+  }
+}

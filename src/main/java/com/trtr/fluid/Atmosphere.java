@@ -130,6 +130,13 @@ public final class Atmosphere {
         conduct(level, pos, gas, false);
     }
 
+    /** 只从头顶走的废气（内燃机）：正上方有烟囱、烟道、气管就进去，没有就散在头顶；不找侧面的气路，那边接的是它的进气管。 */
+    public static void releaseUp(ServerLevel level, BlockPos pos, Mixture gas) {
+        BlockState up = level.getBlockState(pos.above());
+        if (up.is(CHIMNEY) || isDuct(up)) release(level, pos, gas);
+        else if (!gas.isEmpty()) emit(level, exitOf(level, pos.above()), gas, 0);
+    }
+
     /**
      * 存着气的设备（储气柜）往气路里送气：管路的末端贴着收气的设备（{@link GasReceiver}、储气柜）时，
      * 这是一条封闭的管线——对方收不下的退回来（返回值），不放空。末端敞着，或者根本没有气路，

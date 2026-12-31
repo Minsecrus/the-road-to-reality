@@ -53,6 +53,12 @@ public final class Roasting {
             .register(com.trtr.process.geo.GeoReactions.PENTLANDITE_ROASTING)
             .register(com.trtr.chem.RareMetals.MOLYBDENITE_ROASTING);
 
+    /** 扩展点：窑和多膛炉里都要跟着烧的硫化物（闪锌矿里的锗、铟、镓）。 */
+    public static void registerRoasting(Reaction reaction) {
+        REGISTRY.register(reaction);
+        HEARTH.register(reaction);
+    }
+
     // —— 多膛炉（019 焙烧：M4，尾气够浓可制酸） ——
     /** 耙臂的驱动功率与每份料走完各层炉膛的秒数。 */
     public static final double HEARTH_WATTS = 500;

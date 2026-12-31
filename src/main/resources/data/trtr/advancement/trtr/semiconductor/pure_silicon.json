@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/semiconductor/fractionated",
+  "display": {
+    "icon": {
+      "id": "trtr:silicon_rod"
+    },
+    "title": {
+      "translate": "advancement.trtr.semiconductor.pure_silicon"
+    },
+    "description": {
+      "translate": "advancement.trtr.semiconductor.pure_silicon.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "semiconductor/pure_silicon"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

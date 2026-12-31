@@ -1,0 +1,31 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:holds",
+      "substance": "nickel",
+      "mol": 0.1,
+      "share": 0.9,
+      "form": "loose"
+    },
+    {
+      "type": "trtr:holds",
+      "substance": "barium_oxide",
+      "mol": 0.1,
+      "share": 0.8,
+      "form": "loose"
+    },
+    {
+      "type": "trtr:holds",
+      "substance": "aluminum",
+      "mol": 0.1,
+      "share": 0.9,
+      "form": "loose"
+    }
+  ],
+  "result": {
+    "id": "trtr:barium_getter",
+    "count": 8
+  }
+}

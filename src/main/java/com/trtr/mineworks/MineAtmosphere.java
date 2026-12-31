@@ -81,6 +81,9 @@ public final class MineAtmosphere {
         private List<BlockPos> fans = List.of();
         private boolean furnace;
         private int firedampFaces;
+        private int uraniumFaces;
+        /** 氡，kBq/m³；NaN：刚建的空间，按攒了很久算。 */
+        private double radon = Double.NaN;
         private int openings;
         private int heightDifference;
         private double swept = 1;
@@ -221,6 +224,12 @@ public final class MineAtmosphere {
         return MineAir.fraction(Atmosphere.concentration(level, pos, MineSubstances.METHANE));
     }
 
+    /** pos 处空气里的氡，kBq/m³（com.trtr.radiation 按它算吸进去的剂量）。 */
+    public static double radonAt(ServerLevel level, BlockPos pos) {
+        Space space = existing(level, pos);
+        return space == null || Double.isNaN(space.radon) ? 0 : space.radon;
+    }
+
     /** 明火的大小：0 不是，1 小火焰（火把、灯、蜡烛），2 大火（营火、柴堆、通风炉）。 */
     public static int flame(BlockState state) {
         if (state.hasProperty(BlockStateProperties.LIT) && !state.getValue(BlockStateProperties.LIT)) return 0;
@@ -303,6 +312,7 @@ public final class MineAtmosphere {
         int boundary = 0;
         int earth = 0;
         int faces = 0;
+        int uranium = 0;
         boolean furnace = false;
         seed = seed.immutable();
         cells.add(seed.asLong());
@@ -328,6 +338,7 @@ public final class MineAtmosphere {
                     boundary++;
                     if (ground(state)) earth++;
                     if (state.is(MineWorksModule.FIREDAMP_SOURCE)) faces++;
+                    if (state.is(com.trtr.radiation.RadiationField.URANIUM_ORES)) uranium++;
                     int flame = flame(state);
                     if (flame == 2) {
                         large.add(next);
@@ -361,6 +372,7 @@ public final class MineAtmosphere {
         space.fans = List.copyOf(fans);
         space.furnace = furnace;
         space.firedampFaces = faces;
+        space.uraniumFaces = uranium;
         measureOpenings(level, space, mouths);
         space.animals = cells.size() < 8 ? 0 : level.getEntitiesOfClass(Animal.class,
                 new AABB(seed).inflate(48), animal -> cells.contains(animal.blockPosition().asLong())).size();
@@ -615,6 +627,9 @@ public final class MineAtmosphere {
         release(level, space, MineSubstances.METHANE, space.firedampFaces * MineAir.FIREDAMP_PER_FACE_MINUTE / 60);
         // 换气
         double exchange = space.exchangePerMinute();
+        for (int past = Double.isNaN(space.radon) ? 1200 : 1; past > 0; past--) {
+            space.radon = com.trtr.process.RadiationRules.radonStep(Double.isNaN(space.radon) ? 0 : space.radon, space.uraniumFaces, cells, exchange);
+        }
         if (exchange > 0) {
             double keep = MineAir.keepPerSecond(exchange);
             space.deficit *= keep;

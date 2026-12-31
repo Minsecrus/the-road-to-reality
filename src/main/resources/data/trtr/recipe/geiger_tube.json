@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " W ",
+    "BGB"
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:fine_wire"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "G": {
+      "item": "trtr:glass_tube"
+    }
+  },
+  "result": {
+    "id": "trtr:geiger_tube",
+    "count": 2
+  }
+}

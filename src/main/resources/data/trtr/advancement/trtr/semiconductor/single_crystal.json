@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/semiconductor/point_contact",
+  "display": {
+    "icon": {
+      "id": "trtr:germanium_crystal"
+    },
+    "title": {
+      "translate": "advancement.trtr.semiconductor.single_crystal"
+    },
+    "description": {
+      "translate": "advancement.trtr.semiconductor.single_crystal.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "semiconductor/single_crystal"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

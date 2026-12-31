@@ -66,9 +66,17 @@ public final class GeoSubstances {
             Map.entry("tungsten_trioxide", new Def("WO3", 1746, NA, 0xd8d040, 7.16)),
             Map.entry("calcium_chloride", new Def("CaCl2", 1045, NA, 0xf6f6f6, 2.15)),
             Map.entry("hydrochloric_acid", new Def("HCl", 159, 188, 0xe8f0d8, NA)),
+            // 占着闪锌矿晶格的锗、铟、镓：没有自己的矿，按闪锌矿的密度跟着走（semiconductor 模块）
+            Map.entry("germanium_sulfide", new Def("GeS2", NA, NA, 0x8a8070, 4.1)),
+            Map.entry("indium_sulfide", new Def("In2S3", NA, NA, 0x9a5a3a, 4.1)),
+            Map.entry("gallium_sulfide", new Def("Ga2S3", NA, NA, 0xc8c090, 4.1)),
             // 收尾轮：蛇纹岩的蛇纹石、氧化带的蓝铜矿
             Map.entry("serpentine", new Def("Mg3Si2O5(OH)4", NA, NA, 0x5e8a5a, 2.55)),
-            Map.entry("azurite", new Def("Cu3(CO3)2(OH)2", NA, NA, 0x2a52be, 3.8)));
+            Map.entry("azurite", new Def("Cu3(CO3)2(OH)2", NA, NA, 0x2a52be, 3.8)),
+            // 铀矿，数值同 chem.Uranium
+            Map.entry("pitchblende", new Def("U3O8", NA, NA, 0x2a2c30, 8.4)),
+            Map.entry("carnotite", new Def("K2(UO2)2(VO4)2(H2O)3", NA, NA, 0xe6c832, 4.7)),
+            Map.entry("radium_barite", new Def("BaSO4", 1853, NA, 0xe4dcc8, 4.5)));
 
     /** 016 表里的物质；本模块之外没人登记时由这里登记。 */
     public static synchronized Substance get(String id) {

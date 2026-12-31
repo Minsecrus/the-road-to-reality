@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:luminous_paint"
+    },
+    {
+      "item": "trtr:iron_plate"
+    }
+  ],
+  "result": {
+    "id": "trtr:luminous_plate",
+    "count": 4
+  }
+}

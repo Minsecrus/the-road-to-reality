@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "ITI",
+    "ISI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "T": {
+      "item": "trtr:geiger_tube"
+    },
+    "S": {
+      "item": "trtr:solenoid"
+    }
+  },
+  "result": {
+    "id": "trtr:radiation_monitor",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "A A",
+    "AAA",
+    "A A"
+  ],
+  "key": {
+    "A": {
+      "item": "trtr:angle_iron"
+    }
+  },
+  "result": {
+    "id": "trtr:fuel_rack",
+    "count": 1
+  }
+}

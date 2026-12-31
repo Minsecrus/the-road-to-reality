@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "KKK",
+    "PGP",
+    "III"
+  ],
+  "key": {
+    "K": {
+      "item": "trtr:iron_sickle"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    },
+    "I": {
+      "item": "trtr:angle_iron"
+    }
+  },
+  "result": {
+    "id": "trtr:tractor_reaper",
+    "count": 1
+  }
+}

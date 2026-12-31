@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PLP",
+    "PEP",
+    "SWS"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "L": {
+      "item": "trtr:gas_pipe"
+    },
+    "E": {
+      "item": "trtr:graphite_electrode"
+    },
+    "S": {
+      "item": "trtr:iron_plate"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    }
+  },
+  "result": {
+    "id": "trtr:chlorination_bed",
+    "count": 1
+  }
+}

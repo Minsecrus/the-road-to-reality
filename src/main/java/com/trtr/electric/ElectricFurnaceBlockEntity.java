@@ -117,6 +117,22 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return all.amountOf(TRTRSubstances.SILICA) > 1e-9 && all.amountOf(TRTRSubstances.CARBON) > 1e-9;
     }
 
+    /** 扩展点：电阻炉里又一种"装齐了烧到某个温度、保温一分钟"的活（石英砂化成石英玻璃）。先登记的先认。 */
+    public record Soak(java.util.function.Predicate<Mixture> charge, double kelvin, java.util.function.Function<Mixture, ItemStack> product) {}
+
+    private static final List<Soak> SOAKS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void registerSoak(Soak soak) {
+        SOAKS.add(soak);
+    }
+
+    private Soak registered() {
+        if (kind() != Kind.RESISTANCE || SOAKS.isEmpty() || inputs.isEmpty() || graphitising() || acheson()) return null;
+        Mixture all = chargeMixture();
+        for (Soak soak : SOAKS) if (soak.charge().test(all)) return soak;
+        return null;
+    }
+
     private Mixture chargeMixture() {
         Mixture all = Mixture.empty(Heat.AMBIENT_K);
         for (ItemStack stack : inputs) all = all.plusAll(Compositions.of(stack).scaled(stack.getCount()));
@@ -125,13 +141,14 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
 
     private double fullK() {
         if (graphitising()) return ElectricHeat.GRAPHITISING_K;
-        return acheson() ? ElectricHeat.CARBORUNDUM_K : setpoint();
+        Soak soaking = registered();
+        return acheson() ? ElectricHeat.CARBORUNDUM_K : soaking != null ? soaking.kelvin() : setpoint();
     }
 
     private double wantedWatts() {
         if (!on) return 0;
         if (kind() == Kind.ARC) return electrodeSeconds > 0 ? ElectricHeat.arcWatts(setpoint()) : 0;
-        return graphitising() || acheson() ? ElectricHeat.GRAPHITISING_WATTS : ElectricHeat.resistanceWatts(setpoint());
+        return graphitising() || acheson() || registered() != null ? ElectricHeat.GRAPHITISING_WATTS : ElectricHeat.resistanceWatts(setpoint());
     }
 
     private boolean powered() {
@@ -214,6 +231,16 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
                 if (!gas.isEmpty() && level instanceof ServerLevel server) {
                     Atmosphere.release(server, worldPosition, gas.atTemperature(Heat.AMBIENT_K));
                 }
+                inputs.clear();
+                soak = 0;
+            }
+            return;
+        }
+        Soak soaking = registered();
+        if (soaking != null) {
+            soak = temperature() >= soaking.kelvin() - 50 ? soak + 1 : 0;
+            if (soak >= ElectricHeat.GRAPHITISING_SECONDS) {
+                outputs.add(soaking.product().apply(chargeMixture()));
                 inputs.clear();
                 soak = 0;
             }

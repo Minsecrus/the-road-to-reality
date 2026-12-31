@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PFP",
+    "PMP",
+    "SSS"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "F": {
+      "item": "trtr:filter_pack"
+    },
+    "M": {
+      "item": "trtr:electric_motor"
+    },
+    "S": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:clean_bench",
+    "count": 1
+  }
+}

@@ -354,6 +354,8 @@ page('electric', '电与合成', 'Electricity and Synthesis', '怎样用电做�
      'Ten times the voltage carries the same power with a tenth of the current, and the wire loses a hundredth of the heat.', None, {'parent': 'induction'}),
     ('in_step', 'synchroscope', '同拍', 'In Step', '两台机器要在同一刻朝同一边使劲，差半拍就是对着干。',
      'Two machines must push the same way at the same instant; half a beat apart they fight.', None),
+    ('long_line', 'utility_pole', '山里的水，城里的灯', 'Lamps from a Mountain Stream', '力气从此可以留在它生出来的地方，只把电送走。',
+     'From now on power can be made where it is found, and only the current need travel.', None, {'parent': 'high_voltage'}),
 ])
 
 page('oil', '石油', 'Oil', '地底的油怎样变成光、路和动力。', 'How the oil underground becomes light, roads and power.',

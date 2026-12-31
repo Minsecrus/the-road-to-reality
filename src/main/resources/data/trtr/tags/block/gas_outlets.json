@@ -97,6 +97,10 @@
     "trtr:oil_separator",
     "trtr:cracking_still",
     "trtr:hydrotreater",
-    "trtr:column_tray"
+    "trtr:column_tray",
+    "trtr:chlorination_bed",
+    "trtr:siemens_reactor",
+    "trtr:diffusion_furnace",
+    "trtr:etching_sink"
   ]
 }

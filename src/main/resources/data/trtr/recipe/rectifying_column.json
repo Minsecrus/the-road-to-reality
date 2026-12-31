@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "GBG",
+    "CWC"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "B": {
+      "item": "trtr:reagent_bottle"
+    },
+    "C": {
+      "item": "trtr:cloth"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    }
+  },
+  "result": {
+    "id": "trtr:rectifying_column",
+    "count": 1
+  }
+}

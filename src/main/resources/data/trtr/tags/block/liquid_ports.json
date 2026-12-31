@@ -64,6 +64,15 @@
     "trtr:hydrotreater",
     "trtr:oil_burner",
     "trtr:column_reboiler",
-    "trtr:column_tray"
+    "trtr:column_tray",
+    "trtr:gas_engine",
+    "trtr:petrol_engine",
+    "trtr:diesel_engine",
+    "trtr:chlorination_bed",
+    "trtr:rectifying_column",
+    "trtr:siemens_reactor",
+    "trtr:diffusion_furnace",
+    "trtr:etching_sink",
+    "trtr:heavy_water_cell"
   ]
 }

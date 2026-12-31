@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,show=0": {
+      "model": "trtr:block/valve_bench"
+    },
+    "facing=east,show=0": {
+      "model": "trtr:block/valve_bench",
+      "y": 90
+    },
+    "facing=south,show=0": {
+      "model": "trtr:block/valve_bench",
+      "y": 180
+    },
+    "facing=west,show=0": {
+      "model": "trtr:block/valve_bench",
+      "y": 270
+    },
+    "facing=north,show=1": {
+      "model": "trtr:block/valve_bench_stem"
+    },
+    "facing=east,show=1": {
+      "model": "trtr:block/valve_bench_stem",
+      "y": 90
+    },
+    "facing=south,show=1": {
+      "model": "trtr:block/valve_bench_stem",
+      "y": 180
+    },
+    "facing=west,show=1": {
+      "model": "trtr:block/valve_bench_stem",
+      "y": 270
+    },
+    "facing=north,show=2": {
+      "model": "trtr:block/valve_bench_grid"
+    },
+    "facing=east,show=2": {
+      "model": "trtr:block/valve_bench_grid",
+      "y": 90
+    },
+    "facing=south,show=2": {
+      "model": "trtr:block/valve_bench_grid",
+      "y": 180
+    },
+    "facing=west,show=2": {
+      "model": "trtr:block/valve_bench_grid",
+      "y": 270
+    },
+    "facing=north,show=3": {
+      "model": "trtr:block/valve_bench_anode"
+    },
+    "facing=east,show=3": {
+      "model": "trtr:block/valve_bench_anode",
+      "y": 90
+    },
+    "facing=south,show=3": {
+      "model": "trtr:block/valve_bench_anode",
+      "y": 180
+    },
+    "facing=west,show=3": {
+      "model": "trtr:block/valve_bench_anode",
+      "y": 270
+    }
+  }
+}

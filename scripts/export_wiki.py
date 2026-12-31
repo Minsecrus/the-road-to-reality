@@ -103,7 +103,10 @@ def item_name(item: str) -> str:
 ALL_ITEMS = set(DUMP['all_items'])
 TAGS = WIKI['item_tags']
 EMPTY_PAILS = {'trtr:water_pail': ['trtr:wooden_bucket', 'minecraft:water_bucket'], 'trtr:milk_pail': ['trtr:wooden_milk_bucket', 'minecraft:milk_bucket'],
-               'trtr:stainless_steel': ['trtr:alloy_steel_ingot']}
+               'trtr:stainless_steel': ['trtr:alloy_steel_ingot'], 'trtr:soft_glass_seal_wire': ['trtr:seal_wire']}
+# trtr:holds, so much of a substance: what it comes as.
+HOLDS_AS = {'bar': 'trtr:sintered_metal_bar', 'wire': 'trtr:fine_wire'}
+LOOSE_METALS = {'nickel', 'magnesium', 'aluminum'}
 
 
 def options(ingredient) -> list[str]:
@@ -116,6 +119,9 @@ def options(ingredient) -> list[str]:
         found = [ident(ingredient['item'])]
     elif ingredient.get('type') in EMPTY_PAILS:
         found = list(EMPTY_PAILS[ingredient['type']])
+    elif ingredient.get('type') == 'trtr:holds':
+        loose = 'trtr:metal_button' if ingredient['substance'] in LOOSE_METALS else 'trtr:crystals'
+        found = [HOLDS_AS.get(ingredient.get('form'), loose)]
     elif 'items' in ingredient:
         found = [ident(item) for item in ([ingredient['items']] if isinstance(ingredient['items'], str) else ingredient['items'])]
     elif 'base' in ingredient:
@@ -216,6 +222,25 @@ def created_in_code() -> dict:
 
 # Where the items come from that no data file names, checked in the code. Words a player can act on; {id} is an item.
 BY_HAND = {
+    'seal_wire': '芯料（铂、镍铁合金或一卷钨{fine_wire}）、一块铜锭和{draw_plate}合成，出 16 根，拉丝板留下',
+    'valve_blank': '在{valve_bench}上从{valve_stem}装起，套上{glass_flask}封口', 'dud_valve': '没抽干净、封裂了、照得太久的管子',
+    'dewar_flask': '{open_dewar}放进{mercury_vacuum_pump}抽空夹层',
+    'fused_quartz': '{resistance_furnace}里只装沙子，四份以上，自己烧到 2100 K，保温一分钟', 'trichlorosilane_bottle': '{rectifying_column}装上{reagent_bottle}蒸粗三氯氢硅',
+    'germanium_tetrachloride_bottle': '{rectifying_column}装上{reagent_bottle}蒸粗四氯化锗', 'pure_germanium_dioxide': '{etching_sink}里倒清水，放进{germanium_tetrachloride_bottle}',
+    'germanium_bar': '{diffusion_furnace}里通氢还原二氧化锗，再升温化成条', 'silicon_rod': '{siemens_reactor}里从{trichlorosilane_bottle}长出来',
+    'germanium_crystal': '{crystal_puller}里从{germanium_bar}拉出来', 'silicon_crystal': '{crystal_puller}里从{silicon_rod}拉出来，或在装了{rf_coil}的{zone_refiner}里走一遍',
+    'germanium_seed': '蹲下拿{wire_saw}锯单晶，或锯慢速区熔过的{germanium_bar}', 'silicon_seed': '蹲下拿{wire_saw}锯单晶，或锯慢速区熔过的{silicon_rod}',
+    'germanium_wafer': '{wafer_saw}切{germanium_crystal}或{germanium_bar}', 'silicon_wafer': '{wafer_saw}切{silicon_crystal}',
+    'doping_pellet': '磷、硼酸、砒霜、铟或镓的{crystals}和一份沙子合成，一次十六粒', 'photoresist': '一根骨头和铬酸钠{crystals}合成，一次十六份',
+    'crystal_diode': '{clean_bench}上用{germanium_wafer}装', 'point_contact_transistor': '{clean_bench}上用单晶{germanium_wafer}装', 'alloy_transistor': '{clean_bench}上摆铟珠，{diffusion_furnace}里烧结，再装',
+    'planar_transistor': '三次光刻、两次扩散做完的{silicon_wafer}，在{clean_bench}上装', 'power_diode': '{clean_bench}上用深扩散硼的{silicon_wafer}装', 'solar_cell': '{clean_bench}上用浅扩散磷的{silicon_wafer}装',
+    'integrated_circuit': '按电路板刻的{photomask}做完的{silicon_wafer}，在{clean_bench}上装',
+    'yellowcake': '铀浸出液里加氨水或过氧化氢，沉底后空手刮出', 'radium_barium_chloride': '铀矿浸出剩的渣用热纯碱液换过、盐酸溶开、蒸干后刮出',
+    'zinc_sulfide': '硫酸锌溶液里加硫化钠沉出白粉，整堆放进合成格分份', 'silver_nitrate': '银溶在硝酸里蒸干，整堆放进合成格分份',
+    'uranium_pellets': '二氧化铀整堆放进合成格分份', 'uranium_rod': '{thermite_pot}里用镁还原出的铀放进合成格分份',
+    'fuel_can': '铝块放进合成格分份', 'nuclear_graphite': '{graphite_block}在{tube_furnace}里通氯气提纯，取出后放进合成格分份',
+    'metal_fuel_slug': '{uranium_rod}和{fuel_can}合成', 'oxide_fuel_slug': '{uranium_pellets}和{fuel_can}合成',
+    'heavy_water_flask': '从{heavy_water_cell}里空手取', 'phosphorus_tracer': '{sulfur_capsule}在运转着的{pile_console}里照够以后弹出', 'developed_plate': '{photographic_plate}压过样品后右键冲洗',
     'red_mud': '{bauxite}在{bayer_digester}里溶出后，沉在{settling_tank}或滤架底下，漏斗或空手取出，一块铝土矿剩一件',
     'guano': '洞里倒挂的蝙蝠不时掉在地上', 'chrome_charge': '含铬铁矿的{crushed_ore}或精矿和{soda_ash}合成', 'chrome_clinker': '{chrome_charge}入窑烧到 1300 K 以上',
     'chrome_salt': '{chrome_clinker}水浸，黄液里加硫酸和二氧化硫水转绿，蒸干后刮出',
@@ -235,6 +260,7 @@ BY_HAND = {
     'paraffin_wax': '蜡段（二十五烷）在容器里凉下来凝在罐底，空手刮出',
     'hand_lodestone': '敲{magnetite_float}，四块里约出一块', 'waste_rock_dump': '{ore_sorting_table}旁边自己堆起来',
     'anode_slime': '{copper_refining_cell}精炼粗铜，沉在槽底', 'overhead_wire': '金属、{draw_plate}和{porcelain_insulator}放进合成格，一块出八段',
+    'conductor_coil': '一块金属和{draw_plate}放进合成格', 'steel_cored_coil': '八卷铝的{conductor_coil}和一卷{wire_rope}放进合成格',
     'busbar': '三块金属和{porcelain_insulator}放进合成格，出两段', 'iron_red_pigment': '两份黄铁矿烧渣放进合成格研细',
     'plant_fiber': '打草丛和蕨，四次约有三次；收成熟的小麦得两份，剪刀剪的没有',
     'sinew': '牛、马、疣猪兽、北极熊掉落', 'horn': '牛掉落，两头里约有一头', 'raw_fat': '牛、猪、羊、疣猪兽、北极熊掉落',
@@ -274,6 +300,7 @@ BY_HAND = {
     'liquation_cake': '含银粗铜和铅同炉熔化，浇锭', 'silver_button': '{crude_lead}放在{cupellation_hearth}的灰皿上吹，铅吹尽后留下', 'silver_ingot': '银扣进{crucible_furnace}浇锭',
     'zinc_ingot': '{zinc_retort}里用木炭还原炉甘石', 'brass_ingot': '铜和锌同炉熔化，或敲开烧好的{cementation_crucible}', 'bone_ash': '骨头入窑烧',
     'carbon_filament': '{filament_pack}入窑烧',
+    'dry_cell': '{zinc_ingot}、软锰矿、木炭和氯化铵晶体在合成格里配，一次最多四节', 'spent_dry_cell': '{dry_cell}用完了剩下的',
     'litharge': '灰吹时拿锹从灰皿边上耙', 'amalgam': '{mercury_flask}和含金银的{crushed_ore}合成', 'spent_cupel': '灰吹完一炉，换下来的灰皿',
     'mercury_flask': '{zinc_retort}里蒸朱砂', 'sulfur': '{zinc_retort}里蒸自然硫或黄铁矿', 'green_vitriol': '黄铁矿铺在{weathering_bed}上风化',
     'cementation_crucible': '铜锭、炉甘石、木炭和{crucible}合成，再入窑烧', 'wooden_milk_bucket': '拿空{wooden_bucket}对着成年的牛或山羊右键',
@@ -294,7 +321,7 @@ ROCKS = {'shale': '沉积岩地带', 'conglomerate': '沉积岩地带', 'dolomit
 # ---------------------------------------------------------------------------------------------------- deposits
 
 DEPOSITS = {  # names and what to look for: docs/015; numbers come from the data
-    'copper_vein': '脉状铜矿', 'sandstone_copper': '砂岩铜矿', 'porphyry_copper': '斑岩铜矿', 'greisen_tin': '锡石脉', 'bog_iron': '沼铁矿',
+    'uranium_vein': '沥青铀矿脉', 'sandstone_uranium': '砂岩铀矿', 'copper_vein': '脉状铜矿', 'sandstone_copper': '砂岩铜矿', 'porphyry_copper': '斑岩铜矿', 'greisen_tin': '锡石脉', 'bog_iron': '沼铁矿',
     'sedimentary_hematite': '沉积赤铁矿', 'banded_iron_formation': '条带状铁矿', 'skarn_magnetite': '磁铁矿体', 'siderite_bed': '菱铁矿层',
     'mvt_lead_zinc': '石灰岩铅锌矿', 'hydrothermal_lead_vein': '热液铅脉', 'silver_vein': '银脉', 'quartz_gold_vein': '含金石英脉',
     'cinnabar_veins': '朱砂脉', 'volcanic_sulfur': '火山硫', 'pyrite_nodules': '黄铁矿结核', 'manganese_bed': '软锰矿层', 'chromite_pods': '铬铁矿体',

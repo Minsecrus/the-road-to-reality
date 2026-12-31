@@ -1,0 +1,20 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:holds",
+      "substance": "nickel",
+      "mol": 1,
+      "share": 0.9,
+      "form": "loose"
+    },
+    {
+      "item": "trtr:pressing_mold"
+    }
+  ],
+  "result": {
+    "id": "trtr:nickel_anode",
+    "count": 4
+  }
+}

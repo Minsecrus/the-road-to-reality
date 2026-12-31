@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "NMN",
+    " F "
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "S": {
+      "item": "trtr:solenoid"
+    },
+    "N": {
+      "item": "trtr:cut_gear"
+    },
+    "M": {
+      "item": "trtr:steel_shaft"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:rod_drive",
+    "count": 1
+  }
+}

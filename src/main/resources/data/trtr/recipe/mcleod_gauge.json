@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TGT",
+    "TMT",
+    "PPP"
+  ],
+  "key": {
+    "T": {
+      "item": "trtr:glass_tube"
+    },
+    "G": {
+      "item": "trtr:glass_flask"
+    },
+    "M": {
+      "item": "trtr:mercury_flask"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:mcleod_gauge",
+    "count": 1
+  }
+}

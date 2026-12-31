@@ -1,0 +1,64 @@
+{
+  "variants": {
+    "facing=north,leaves=0": {
+      "model": "trtr:block/electroscope_0"
+    },
+    "facing=east,leaves=0": {
+      "model": "trtr:block/electroscope_0",
+      "y": 90
+    },
+    "facing=south,leaves=0": {
+      "model": "trtr:block/electroscope_0",
+      "y": 180
+    },
+    "facing=west,leaves=0": {
+      "model": "trtr:block/electroscope_0",
+      "y": 270
+    },
+    "facing=north,leaves=1": {
+      "model": "trtr:block/electroscope_1"
+    },
+    "facing=east,leaves=1": {
+      "model": "trtr:block/electroscope_1",
+      "y": 90
+    },
+    "facing=south,leaves=1": {
+      "model": "trtr:block/electroscope_1",
+      "y": 180
+    },
+    "facing=west,leaves=1": {
+      "model": "trtr:block/electroscope_1",
+      "y": 270
+    },
+    "facing=north,leaves=2": {
+      "model": "trtr:block/electroscope_2"
+    },
+    "facing=east,leaves=2": {
+      "model": "trtr:block/electroscope_2",
+      "y": 90
+    },
+    "facing=south,leaves=2": {
+      "model": "trtr:block/electroscope_2",
+      "y": 180
+    },
+    "facing=west,leaves=2": {
+      "model": "trtr:block/electroscope_2",
+      "y": 270
+    },
+    "facing=north,leaves=3": {
+      "model": "trtr:block/electroscope_3"
+    },
+    "facing=east,leaves=3": {
+      "model": "trtr:block/electroscope_3",
+      "y": 90
+    },
+    "facing=south,leaves=3": {
+      "model": "trtr:block/electroscope_3",
+      "y": 180
+    },
+    "facing=west,leaves=3": {
+      "model": "trtr:block/electroscope_3",
+      "y": 270
+    }
+  }
+}

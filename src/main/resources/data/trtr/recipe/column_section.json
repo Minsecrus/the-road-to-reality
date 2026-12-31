@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GBG",
+    "GTG",
+    "GBG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "T": {
+      "item": "trtr:glass_tube"
+    }
+  },
+  "result": {
+    "id": "trtr:column_section",
+    "count": 2
+  }
+}

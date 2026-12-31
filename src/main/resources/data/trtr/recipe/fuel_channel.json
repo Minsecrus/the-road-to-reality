@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "GPG"
+  ],
+  "key": {
+    "G": {
+      "item": "trtr:nuclear_graphite"
+    },
+    "P": {
+      "item": "trtr:iron_pipe"
+    }
+  },
+  "result": {
+    "id": "trtr:fuel_channel",
+    "count": 3
+  }
+}

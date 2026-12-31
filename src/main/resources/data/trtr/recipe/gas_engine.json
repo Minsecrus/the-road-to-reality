@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGT",
+    "CKF"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_pipe"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    },
+    "T": {
+      "item": "trtr:turned_bushing"
+    },
+    "C": {
+      "item": "trtr:bored_cylinder"
+    },
+    "K": {
+      "item": "trtr:engine_piston"
+    },
+    "F": {
+      "item": "trtr:machined_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:gas_engine",
+    "count": 1
+  }
+}

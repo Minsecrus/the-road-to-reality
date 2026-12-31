@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,fitted=false": {
+      "model": "trtr:block/solar_panel"
+    },
+    "facing=east,fitted=false": {
+      "model": "trtr:block/solar_panel",
+      "y": 90
+    },
+    "facing=south,fitted=false": {
+      "model": "trtr:block/solar_panel",
+      "y": 180
+    },
+    "facing=west,fitted=false": {
+      "model": "trtr:block/solar_panel",
+      "y": 270
+    },
+    "facing=north,fitted=true": {
+      "model": "trtr:block/solar_panel_loaded"
+    },
+    "facing=east,fitted=true": {
+      "model": "trtr:block/solar_panel_loaded",
+      "y": 90
+    },
+    "facing=south,fitted=true": {
+      "model": "trtr:block/solar_panel_loaded",
+      "y": 180
+    },
+    "facing=west,fitted=true": {
+      "model": "trtr:block/solar_panel_loaded",
+      "y": 270
+    }
+  }
+}

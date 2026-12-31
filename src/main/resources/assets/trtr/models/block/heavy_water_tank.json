@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/fire/boiler_plate",
+    "cast_iron": "trtr:block/fire/cast_iron",
+    "boiler_plate": "trtr:block/fire/boiler_plate",
+    "trim": "trtr:block/fire/trim",
+    "fittings": "trtr:block/fire/fittings"
+  },
+  "elements": [
+    {"from": [0, 0, 0], "to": [16, 1, 16], "faces": {"north": {"texture": "#cast_iron", "cullface": "north"}, "south": {"texture": "#cast_iron", "cullface": "south"}, "east": {"texture": "#cast_iron", "cullface": "east"}, "west": {"texture": "#cast_iron", "cullface": "west"}, "up": {"texture": "#cast_iron"}, "down": {"texture": "#cast_iron", "cullface": "down"}}},
+    {"from": [0, 15, 0], "to": [16, 16, 16], "faces": {"north": {"texture": "#cast_iron", "cullface": "north"}, "south": {"texture": "#cast_iron", "cullface": "south"}, "east": {"texture": "#cast_iron", "cullface": "east"}, "west": {"texture": "#cast_iron", "cullface": "west"}, "up": {"texture": "#cast_iron", "cullface": "up"}, "down": {"texture": "#cast_iron"}}},
+    {"from": [1, 1, 1], "to": [15, 15, 15], "faces": {"north": {"texture": "#boiler_plate"}, "south": {"texture": "#boiler_plate"}, "east": {"texture": "#boiler_plate"}, "west": {"texture": "#boiler_plate"}}},
+    {"from": [0, 1, 0], "to": [1.5, 15, 1.5], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 1.5, 4], "cullface": "north"}, "south": {"texture": "#trim", "uv": [0, 0, 1.5, 4]}, "east": {"texture": "#trim", "uv": [0, 0, 1.5, 4]}, "west": {"texture": "#trim", "uv": [0, 0, 1.5, 4], "cullface": "west"}}},
+    {"from": [0, 1, 14.5], "to": [1.5, 15, 16], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 1.5, 4]}, "south": {"texture": "#trim", "uv": [0, 0, 1.5, 4], "cullface": "south"}, "east": {"texture": "#trim", "uv": [0, 0, 1.5, 4]}, "west": {"texture": "#trim", "uv": [0, 0, 1.5, 4], "cullface": "west"}}},
+    {"from": [14.5, 1, 0], "to": [16, 15, 1.5], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 1.5, 4], "cullface": "north"}, "south": {"texture": "#trim", "uv": [0, 0, 1.5, 4]}, "east": {"texture": "#trim", "uv": [0, 0, 1.5, 4], "cullface": "east"}, "west": {"texture": "#trim", "uv": [0, 0, 1.5, 4]}}},
+    {"from": [14.5, 1, 14.5], "to": [16, 15, 16], "faces": {"north": {"texture": "#trim", "uv": [0, 0, 1.5, 4]}, "south": {"texture": "#trim", "uv": [0, 0, 1.5, 4], "cullface": "south"}, "east": {"texture": "#trim", "uv": [0, 0, 1.5, 4], "cullface": "east"}, "west": {"texture": "#trim", "uv": [0, 0, 1.5, 4]}}},
+    {"from": [0.5, 4.5, 0.5], "to": [15.5, 5.5, 15.5], "faces": {"north": {"texture": "#trim", "uv": [12, 0, 16, 1]}, "south": {"texture": "#trim", "uv": [12, 0, 16, 1]}, "east": {"texture": "#trim", "uv": [12, 0, 16, 1]}, "west": {"texture": "#trim", "uv": [12, 0, 16, 1]}}},
+    {"from": [0.5, 10.5, 0.5], "to": [15.5, 11.5, 15.5], "faces": {"north": {"texture": "#trim", "uv": [12, 0, 16, 1]}, "south": {"texture": "#trim", "uv": [12, 0, 16, 1]}, "east": {"texture": "#trim", "uv": [12, 0, 16, 1]}, "west": {"texture": "#trim", "uv": [12, 0, 16, 1]}}},
+    {"from": [6, 6, 0.6], "to": [10, 9.5, 1], "faces": {"north": {"texture": "#fittings", "uv": [12, 0, 16, 4]}, "east": {"texture": "#trim", "uv": [8, 12, 8.5, 15.5]}, "west": {"texture": "#trim", "uv": [8, 12, 8.5, 15.5]}, "up": {"texture": "#trim", "uv": [8, 12, 12, 12.5]}, "down": {"texture": "#trim", "uv": [8, 12, 12, 12.5]}}}
+  ]
+}

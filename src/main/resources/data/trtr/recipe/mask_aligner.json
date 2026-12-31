@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "LML",
+    "SSS"
+  ],
+  "key": {
+    "A": {
+      "item": "trtr:arc_lamp"
+    },
+    "L": {
+      "item": "trtr:precision_lead_screw"
+    },
+    "M": {
+      "item": "trtr:microscope"
+    },
+    "S": {
+      "item": "minecraft:polished_granite"
+    }
+  },
+  "result": {
+    "id": "trtr:mask_aligner",
+    "count": 1
+  }
+}

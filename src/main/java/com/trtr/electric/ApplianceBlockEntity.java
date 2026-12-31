@@ -22,7 +22,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 弧光灯    500 W，亮度 15；电压不到一半起不了弧
  * </pre>
  */
-public class ApplianceBlockEntity extends ElectricBlockEntity implements ElectricNetwork.Telegraph {
+public class ApplianceBlockEntity extends ElectricBlockEntity implements ElectricNetwork.Telegraph, LampBlock.Worn {
     public enum Kind {
         TELEGRAPH(5), INCANDESCENT_LAMP(60), ARC_LAMP(500), AIR_FILLED_LAMP(60);
 
@@ -40,6 +40,8 @@ public class ApplianceBlockEntity extends ElectricBlockEntity implements Electri
     private boolean keyDown;
     private boolean receiving;
     private boolean powered;
+    /** 碳丝灯用掉的寿命，0～1。 */
+    private double worn;
 
     public ApplianceBlockEntity(BlockPos pos, BlockState state) {
         super(ElectricModule.APPLIANCE_ENTITY.get(), pos, state);
@@ -51,7 +53,26 @@ public class ApplianceBlockEntity extends ElectricBlockEntity implements Electri
 
     @Override
     public double demandWatts() {
-        return kind().watts();
+        return wornOut() ? 0 : kind().watts();
+    }
+
+    @Override
+    public boolean wornOut() {
+        return worn >= 1;
+    }
+
+    @Override
+    public boolean wants(net.minecraft.world.item.ItemStack held) {
+        return wornOut() && held.is(getBlockState().getBlock().asItem());
+    }
+
+    /** 换灯泡。 */
+    @Override
+    public void use(Player player, net.minecraft.world.InteractionHand hand, net.minecraft.world.item.ItemStack held) {
+        worn = 0;
+        held.consume(1, player);
+        LampBlock.giveHolder(player);
+        setChanged();
     }
 
     /** 灯不挑直流交流；电报机靠电流的有无传信号，只认直流。 */
@@ -65,7 +86,11 @@ public class ApplianceBlockEntity extends ElectricBlockEntity implements Electri
         powered = ratio > 0;
         Kind kind = kind();
         if (kind == Kind.TELEGRAPH) return;
-        int light = kind == Kind.ARC_LAMP ? (ratio >= ARC_STRIKE_RATIO ? 15 : 0) : (int) Math.ceil(15 * Math.min(1, ratio));
+        if (kind == Kind.INCANDESCENT_LAMP && ratio > 0 && !wornOut()) {
+            worn += com.trtr.vacuum.LampRules.wear(com.trtr.vacuum.LampRules.Lamp.CARBON, ratio);
+            setChanged();
+        }
+        int light = wornOut() ? 0 : kind == Kind.ARC_LAMP ? (ratio >= ARC_STRIKE_RATIO ? 15 : 0) : (int) Math.ceil(15 * Math.min(1, ratio));
         BlockState state = getBlockState();
         if (kind == Kind.AIR_FILLED_LAMP && light > 0) {
             light = 15; // a last flash; the block breaks when the tick comes
@@ -126,7 +151,8 @@ public class ApplianceBlockEntity extends ElectricBlockEntity implements Electri
     @Override
     public void useEmpty(Player player) {
         if (kind() != Kind.TELEGRAPH || player.isShiftKeyDown()) {
-            player.displayClientMessage(status(), true);
+            player.displayClientMessage(kind() != Kind.INCANDESCENT_LAMP ? status() : Component.translatable(wornOut() ? "message.trtr.lamp.worn"
+                    : "message.trtr.lamp.life", Math.round(100 * (1 - worn))).append(" · ").append(status()), true);
             return;
         }
         setKey(!keyDown);
@@ -139,11 +165,13 @@ public class ApplianceBlockEntity extends ElectricBlockEntity implements Electri
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putBoolean("key", keyDown);
+        tag.putDouble("worn", worn);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         keyDown = tag.getBoolean("key");
+        worn = tag.getDouble("worn");
     }
 }

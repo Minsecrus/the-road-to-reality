@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:graphite_electrode"
+    }
+  ],
+  "result": {
+    "id": "trtr:graphite_block",
+    "count": 1
+  }
+}

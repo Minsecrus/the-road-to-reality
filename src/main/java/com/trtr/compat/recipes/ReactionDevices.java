@@ -38,8 +38,8 @@ final class ReactionDevices {
         at("block.trtr.ammonia_burner", "ammonia_oxidation");
         at("block.trtr.bayer_digester", "bayer_digestion");
         at("block.trtr.rotary_kiln", "alumina_calcination");
-        at("block.trtr.tube_furnace", "tungsten_reduction", "wolframite_reduction", "molybdenum_reduction", "brin_process");
-        at("block.trtr.thermite_pot", "thermite_iron", "thermite_chromium", "thermite_manganese", "thermite_chromite", "thermite_vanadium");
+        at("block.trtr.tube_furnace", "tungsten_reduction", "wolframite_reduction", "molybdenum_reduction", "brin_process", "uranium_trioxide_reduction", "graphite_purification");
+        at("block.trtr.thermite_pot", "thermite_iron", "thermite_chromium", "thermite_manganese", "thermite_chromite", "thermite_vanadium", "uranium_metal_reduction");
         at("block.trtr.water_electrolyser", "water_electrolysis");
         at("block.trtr.diaphragm_cell", "chlor_alkali");
         at("block.trtr.mercury_cell", "chlor_alkali");
@@ -57,6 +57,9 @@ final class ReactionDevices {
         at("compat.trtr.site.silvering", "silver_mirror");
         at("block.trtr.bulk_pile", "lime_slaking", "carbon_combustion", "pyrite_roasting");
         at("block.trtr.kiln", "tungstic_calcination");
+        at("block.trtr.tube_furnace", "thorium_nitrate_calcination");
+        at("block.trtr.sintering_bottle", "tungsten_burning", "molybdenum_burning");
+        at("block.trtr.kiln", "diuranate_calcination", "uranium_peroxide_calcination");
         at("compat.trtr.site.mine", "firedamp_combustion", "firedamp_afterdamp");
         at("block.trtr.cracking_still", "cracking_hexadecane", "cracking_icosane", "cracking_pentacosane",
                 "cat_cracking_hexadecane", "cat_cracking_icosane", "coking_bitumen");
@@ -65,7 +68,14 @@ final class ReactionDevices {
         at("compat.trtr.site.waste_heap", "sulfide_waste_weathering");
         at("compat.trtr.site.vessel", "caustic_carbonation", "nitric_absorption", "ammonium_nitrate_formation", "bayer_precipitation", "cryolite_synthesis",
                 "gold_in_aqua_regia", "platinum_in_aqua_regia", "chloroplatinate_precipitation", "cupric_chloride_from_oxide",
-                "barium_carbonate_metathesis", "barium_peroxide_acid", "silver_in_nitric");
+                "barium_carbonate_metathesis", "barium_peroxide_acid", "silver_in_nitric", "tungstate_liquor", "calcium_tungstate_precipitation");
+        at("compat.trtr.site.vessel", "germanium_chlorination", "germanium_hydrolysis", "indium_leaching", "gallium_leaching", "zinc_oxide_chlorination",
+                "indium_cementation", "gallium_cementation", "boric_acid_formation", "trichlorosilane_hydrolysis", "tetrachloride_hydrolysis");
+        at("block.trtr.multiple_hearth_roaster", "germanium_roasting", "indium_roasting", "gallium_roasting");
+        at("block.trtr.chlorination_bed", "germanium_chlorination", "zinc_oxide_chlorination", "trichlorosilane_synthesis", "tetrachloride_synthesis", "tetrachloride_hydrogenation");
+        at("block.trtr.siemens_reactor", "siemens_deposition", "siemens_side");
+        at("block.trtr.diffusion_furnace", "germanium_reduction");
+        at("block.trtr.etching_sink", "silicon_etching", "germanium_etching", "silica_etching", "germanium_hydrolysis");
     }
 
     private static void at(String place, String... reactions) {

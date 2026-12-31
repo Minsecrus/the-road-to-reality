@@ -1,0 +1,180 @@
+package com.trtr.engine;
+
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Oils;
+import com.trtr.chem.Solution;
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.fluid.FluidItems;
+import com.trtr.fluid.WaterPails;
+import com.trtr.process.EngineRules;
+import com.trtr.process.EngineRules.Cycle;
+import com.trtr.process.EngineRules.Motor;
+import java.util.Locale;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+/** 伺候一台发动机：加油加水加机油，装电瓶、起动机、散热器，换活塞，摇车。机座上的和车上的是同一套手续。 */
+final class Servicing {
+    /** 一件润滑油（植物油、动物脂）顶多少机油，mB。 */
+    static final double OIL_ITEM_MB = 250;
+    /** 人摇一把做的功，J：两秒里能使出一百五十瓦上下，摇得再急也只算这么多。 */
+    static final double PULL_JOULES = 150;
+    static final int PULL_TICKS = 8;
+
+    /** 这件东西用不用得到发动机上。客户端也调用。 */
+    static boolean wants(ItemStack held) {
+        return WaterPails.full(held) || FluidItems.capacity(held) > 0 || held.is(EngineModule.LUBRICANTS) || held.is(EngineModule.STARTER_BATTERY.get())
+                || held.is(EngineModule.STARTER_MOTOR.get()) || held.is(EngineModule.RADIATOR.get()) || held.is(EngineModule.PISTON.get());
+    }
+
+    /** 服务端：把手里的东西用上去。返回要对玩家说的话。 */
+    static Component apply(Motor motor, Player player, InteractionHand hand, ItemStack held) {
+        Level level = player.level();
+        if (held.is(EngineModule.STARTER_BATTERY.get())) {
+            double charge = StarterBatteryItem.charge(held);
+            if (charge < 0) return Component.translatable("message.trtr.starter_battery.dry");
+            ItemStack old = motor.hasBattery() ? StarterBatteryItem.charged(motor.charge()) : ItemStack.EMPTY;
+            held.consume(1, player);
+            motor.setCharge(charge);
+            if (!old.isEmpty()) KnappingMenu.give(player, old);
+            sound(level, player, SoundEvents.COPPER_PLACE);
+        } else if (held.is(EngineModule.STARTER_MOTOR.get()) || held.is(EngineModule.RADIATOR.get())) {
+            boolean starter = held.is(EngineModule.STARTER_MOTOR.get());
+            if (starter ? motor.starter() : motor.radiator()) return Component.translatable("message.trtr.engine.already_fitted", held.getHoverName());
+            Component name = held.getHoverName();
+            if (starter) motor.setStarter(true);
+            else motor.setRadiator(true);
+            held.consume(1, player);
+            sound(level, player, SoundEvents.SMITHING_TABLE_USE);
+            return Component.translatable("message.trtr.engine.fitted", name);
+        } else if (held.is(EngineModule.PISTON.get())) {
+            if (motor.running()) return Component.translatable("message.trtr.engine.stop_first");
+            if (motor.wear() < 0.1) return Component.translatable("message.trtr.engine.sound");
+            motor.repair();
+            held.consume(1, player);
+            sound(level, player, SoundEvents.SMITHING_TABLE_USE);
+        } else if (held.is(EngineModule.LUBRICANTS)) {
+            if (motor.freeOilMb() < OIL_ITEM_MB / 2) return Component.translatable("message.trtr.engine.oil_full");
+            motor.addOil(OIL_ITEM_MB);
+            held.consume(1, player);
+            sound(level, player, SoundEvents.BOTTLE_EMPTY);
+        } else if (WaterPails.full(held)) {
+            if (motor.freeWaterMb() < 100) return Component.translatable("message.trtr.engine.water_full");
+            motor.addWater(WaterPails.BUCKET_MB);
+            if (!player.hasInfiniteMaterials()) player.setItemInHand(hand, WaterPails.emptied(held));
+            sound(level, player, SoundEvents.BUCKET_EMPTY);
+        } else if (FluidItems.capacity(held) > 0) {
+            Solution carried = FluidItems.content(held);
+            if (carried.isEmpty()) {
+                if (!siphon(motor, player, hand, held)) return status(motor);
+                sound(level, player, SoundEvents.BOTTLE_FILL);
+            } else {
+                double taken = pour(motor, carried);
+                if (taken <= 0) return refusal(motor, carried);
+                if (!player.hasInfiniteMaterials()) {
+                    FluidItems.setContent(held, taken >= carried.volumeMb() - 1 ? Solution.EMPTY : carried.scaled(1 - taken / carried.volumeMb()));
+                }
+                sound(level, player, SoundEvents.BOTTLE_EMPTY);
+            }
+        }
+        return status(motor);
+    }
+
+    /** 空罐子从油箱里抽一罐出来：加错了油就这样倒掉。 */
+    private static boolean siphon(Motor motor, Player player, InteractionHand hand, ItemStack held) {
+        if (motor.model.cycle == Cycle.GAS || motor.fuel().isEmpty()) return false;
+        Mixture all = motor.drainFuel();
+        double part = Math.min(1, FluidItems.capacity(held) / Oils.volumeMb(all));
+        motor.addFuel(all.scaled(1 - part));
+        ItemStack filled = held.copyWithCount(1);
+        FluidItems.setContent(filled, Oils.of(all.scaled(part)));
+        held.shrink(1);
+        if (held.isEmpty()) player.setItemInHand(hand, filled);
+        else KnappingMenu.give(player, filled);
+        return true;
+    }
+
+    private static boolean all(Mixture mixture, java.util.function.Predicate<com.trtr.chem.Substance> kind) {
+        return !mixture.isEmpty() && mixture.components().stream().allMatch(kind);
+    }
+
+    /** 倒进去：清水进水套，燃料进油箱，润滑油进油底壳。返回收下的体积，mB；掺着水的油、别的溶液不收。 */
+    static double pour(Motor motor, Solution liquid) {
+        double volume = liquid.volumeMb();
+        if (volume <= 1e-6 || !liquid.suspended().isEmpty()) return 0;
+        Mixture solutes = liquid.solutes();
+        if (solutes.isEmpty()) {
+            double taken = Math.min(volume, motor.freeWaterMb());
+            motor.addWater(taken);
+            return taken;
+        }
+        if (liquid.waterMb() > 0.01 * volume) return 0;
+        if (all(solutes, EngineRules::isLubricant)) {
+            double taken = Math.min(volume, motor.freeOilMb());
+            motor.addOil(taken);
+            return taken;
+        }
+        if (motor.model.cycle == Cycle.GAS || !all(solutes, EngineRules::isFuel)) return 0;
+        double taken = Math.min(volume, motor.freeFuelMb());
+        motor.addFuel(solutes.scaled(taken / volume));
+        return taken;
+    }
+
+    private static Component refusal(Motor motor, Solution liquid) {
+        boolean oil = !Oils.layer(liquid).isEmpty();
+        String why = oil && liquid.waterMb() > 0.01 * liquid.volumeMb() ? "water_in_fuel"
+                : motor.model.cycle == Cycle.GAS && oil ? "burns_gas"
+                : all(liquid.solutes(), EngineRules::isFuel) ? "tank_full"
+                : liquid.solutes().isEmpty() ? "water_full" : all(liquid.solutes(), EngineRules::isLubricant) ? "oil_full" : "not_for_engine";
+        return Component.translatable("message.trtr.engine." + why);
+    }
+
+    /** 一行状态：转没转、为什么不转，油、水、机油、电瓶。 */
+    static MutableComponent status(Motor motor) {
+        MutableComponent line = Component.translatable(motor.running() ? motor.knocking() ? "message.trtr.engine.knocking" : "message.trtr.engine.running"
+                : "message.trtr.engine." + motor.stopped());
+        line.append(" · ").append(Component.translatable(motor.model.cycle == Cycle.GAS ? "message.trtr.engine.bag" : "message.trtr.engine.tank",
+                percent(motor.fuelFraction())));
+        line.append(" · ").append(Component.translatable("message.trtr.engine.water", percent(motor.water() / motor.model.waterMb),
+                String.format(Locale.ROOT, "%.0f", motor.kelvin() - 273)));
+        line.append(" · ").append(motor.oil() > 0 ? Component.translatable("message.trtr.engine.oil", percent(motor.oil() / EngineRules.SUMP_MB))
+                : Component.translatable("message.trtr.engine.no_oil"));
+        if (motor.hasBattery()) {
+            line.append(" · ").append(Component.translatable("message.trtr.engine.battery", percent(motor.charge() / EngineRules.BATTERY_JOULES)));
+        }
+        return line;
+    }
+
+    private static String percent(double fraction) {
+        return String.format(Locale.ROOT, "%.0f", 100 * fraction);
+    }
+
+    static void sound(Level level, Player player, SoundEvent sound) {
+        level.playSound(null, player.blockPosition(), sound, SoundSource.BLOCKS, 0.6F, 1.0F);
+    }
+
+    /** 拆掉时掉出来的附件；油水洒了。 */
+    static void dropFittings(Motor motor, Level level, BlockPos pos) {
+        if (motor.hasBattery()) drop(level, pos, StarterBatteryItem.charged(motor.charge()));
+        if (motor.starter()) drop(level, pos, new ItemStack(EngineModule.STARTER_MOTOR.get()));
+        if (motor.radiator()) drop(level, pos, new ItemStack(EngineModule.RADIATOR.get()));
+        motor.setCharge(-1);
+        motor.setStarter(false);
+        motor.setRadiator(false);
+    }
+
+    private static void drop(Level level, BlockPos pos, ItemStack stack) {
+        Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+    }
+
+    private Servicing() {}
+}

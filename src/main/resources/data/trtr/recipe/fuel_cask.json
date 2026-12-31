@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PLP",
+    "LCL",
+    "PLP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "L": {
+      "item": "trtr:lead_sheet"
+    },
+    "C": {
+      "item": "trtr:reinforced_concrete"
+    }
+  },
+  "result": {
+    "id": "trtr:fuel_cask",
+    "count": 1
+  }
+}

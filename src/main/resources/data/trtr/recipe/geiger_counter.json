@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TI",
+    "SP"
+  ],
+  "key": {
+    "T": {
+      "item": "trtr:geiger_tube"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "S": {
+      "item": "trtr:solenoid"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:geiger_counter",
+    "count": 1
+  }
+}

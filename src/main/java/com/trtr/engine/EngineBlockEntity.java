@@ -1,0 +1,302 @@
+package com.trtr.engine;
+
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Solution;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.fluid.LiquidPort;
+import com.trtr.ironworks.IronworksModule;
+import com.trtr.network.PowerSettlement;
+import com.trtr.power.FlywheelBlockEntity;
+import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.power.Paced;
+import com.trtr.process.EngineGoverning;
+import com.trtr.process.EngineRules;
+import com.trtr.process.EngineRules.Cycle;
+import com.trtr.process.EngineRules.Motor;
+import java.util.Locale;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 固定式内燃机（docs/040）：机械网络的动力源。空手右键盘车，装了起动机和电瓶就自己转起来，红石信号也能叫它起停；
+ * 调速和蒸汽机一样（{@link EngineGoverning}）：装了离心调速器油门跟着负荷走，没装就是手定的油门。
+ * 废气只从头顶走，要接烟囱、烟道；水、油从管子来，煤气从气管来（{@link Gas}）。
+ */
+public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPort, Paced {
+    private final Motor motor;
+    private final EngineGoverning.Speed speed = new EngineGoverning.Speed();
+    private boolean governor;
+    private double throttle = 1;
+    private double output;
+    private boolean powered;
+    private boolean proved;
+    private long pulled;
+
+    public EngineBlockEntity(BlockPos pos, BlockState state) {
+        this(EngineModule.ENGINE_ENTITY.get(), pos, state);
+    }
+
+    protected EngineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+        motor = new Motor(EngineModule.modelOf(state.getBlock()));
+    }
+
+    /** 煤气机：气管接到它身上，气先进气囊。 */
+    public static final class Gas extends EngineBlockEntity implements com.trtr.fluid.GasReceiver {
+        public Gas(BlockPos pos, BlockState state) {
+            super(EngineModule.GAS_ENGINE_ENTITY.get(), pos, state);
+        }
+
+        @Override
+        public Mixture receiveGas(Mixture gas) {
+            if (com.trtr.process.IronworksFuels.gasJoules(gas) <= 0) return gas;
+            Mixture left = motor().takeGas(gas);
+            setChanged();
+            return left;
+        }
+    }
+
+    public Motor motor() {
+        return motor;
+    }
+
+    /** 上次结算时轴上给得出的功率，W。 */
+    public double output() {
+        return output;
+    }
+
+    public boolean governed() {
+        return governor;
+    }
+
+    public boolean fitGovernor() {
+        if (governor) return false;
+        governor = true;
+        setChanged();
+        return true;
+    }
+
+    @Override
+    public double pace() {
+        return !motor.running() ? 0 : governor ? 1 : speed.speed();
+    }
+
+    @Override
+    public boolean connects(Direction side, MechanicalBlockEntity other) {
+        return super.connects(side, other) && !other.isReciprocating();
+    }
+
+    private boolean hasFlywheel() {
+        var component = networkComponent();
+        if (component == null || level == null) return false;
+        return component.cached("trtr:flywheel", () -> {
+            for (BlockPos pos : component.nodes()) {
+                if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof FlywheelBlockEntity) return true;
+            }
+            return false;
+        });
+    }
+
+    // ---- 起动
+
+    /** 盘一把车；着了返回 true。 */
+    public boolean pull(double joules) {
+        if (!ready() || !motor.crank(joules)) return false;
+        started();
+        return true;
+    }
+
+    /** 按一下起动钮。 */
+    public boolean electricStart() {
+        if (!ready() || motor.running() || !motor.electricStart()) return false;
+        started();
+        return true;
+    }
+
+    private boolean ready() {
+        if (motor.model.needsFlywheel && !hasFlywheel()) {
+            motor.stop("no_flywheel");
+            return false;
+        }
+        speed.reset();
+        return true;
+    }
+
+    private void started() {
+        level.playSound(null, worldPosition, SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.BLOCKS, 0.6F, 0.6F);
+        com.trtr.block.RunningState.show(this, true);
+        setChanged();
+    }
+
+    // ---- 每秒
+
+    @Override
+    public double supplyWatts() {
+        boolean signal = level.hasNeighborSignal(worldPosition);
+        if (signal != powered) {
+            powered = signal;
+            if (signal) electricStart();
+            else if (motor.running() && motor.canStartItself()) motor.stop("switched_off");
+        }
+        if (motor.running() && motor.model.needsFlywheel && !hasFlywheel()) motor.stop("no_flywheel");
+        output = motor.model.watts * motor.strength() * EngineGoverning.powerFraction(governor, throttle);
+        return output;
+    }
+
+    @Override
+    protected void work(double ratio) {
+        if (!(level instanceof ServerLevel server)) return;
+        PowerSettlement.Result result = lastResult();
+        double asked = result.supply() <= 0 ? 0 : (result.grossDemand() + Math.max(0, result.bufferWatts())) / result.supply();
+        double given = result.supply() <= 0 ? 0 : Math.min(1, (result.grossDemand() * result.ratio() + Math.max(0, result.bufferWatts())) / result.supply());
+        double share = EngineGoverning.powerFraction(governor, throttle);
+        boolean turning = motor.running();
+        double load = EngineGoverning.steamFraction(governor, throttle, given * share) * motor.strength();
+        Mixture exhaust = motor.step(load, com.trtr.chem.Heat.AMBIENT_K);
+        if (!turning) {
+            speed.stop();
+            return;
+        }
+        Atmosphere.releaseUp(server, worldPosition, exhaust);
+        if (!motor.running()) {
+            level.playSound(null, worldPosition, motor.stopped().equals("seized") ? SoundEvents.ANVIL_LAND : SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 0.6F);
+        } else if (speed.step(governor, throttle, asked * share)) {
+            motor.stop("tripped");
+        } else {
+            run(server);
+        }
+        if (motor.running() && ratio > 0 && result.ratedDemand() > 0 && output > 0) prove(server);
+        setChanged();
+    }
+
+    private void run(ServerLevel server) {
+        boolean diesel = motor.model.cycle == Cycle.DIESEL;
+        level.playSound(null, worldPosition, SoundEvents.PISTON_EXTEND, SoundSource.BLOCKS, motor.knocking() || motor.oil() <= 0 ? 0.6F : 0.25F, diesel ? 0.55F : motor.knocking() ? 1.7F : 0.9F);
+        server.sendParticles(diesel || motor.knocking() ? ParticleTypes.LARGE_SMOKE : ParticleTypes.SMOKE,
+                worldPosition.getX() + 0.5, worldPosition.getY() + 1.15, worldPosition.getZ() + 0.5, 2, 0.1, 0.05, 0.1, 0.01);
+        if (motor.kelvin() > EngineRules.BOIL_K - 1) {
+            server.sendParticles(ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, 3, 0.3, 0.1, 0.3, 0.01);
+        }
+    }
+
+    private void prove(ServerLevel server) {
+        if (proved) return;
+        proved = true;
+        EngineModule.prove(server, worldPosition, motor.model);
+    }
+
+    @Override
+    protected boolean showsRunning(double ratio) {
+        return motor.running();
+    }
+
+    // ---- 液口：水、燃料、润滑油
+
+    @Override
+    public double freeMb() {
+        return Math.max(motor.freeWaterMb(), Math.max(motor.freeFuelMb(), motor.freeOilMb()));
+    }
+
+    @Override
+    public double fill(Solution incoming) {
+        double taken = Servicing.pour(motor, incoming);
+        if (taken > 0) setChanged();
+        return taken;
+    }
+
+    // ---- 玩家
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return Servicing.wants(held) || held.is(EngineModule.STARTING_HANDLE.get()) || held.is(IronworksModule.CENTRIFUGAL_GOVERNOR.get()) && !governor;
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (held.is(IronworksModule.CENTRIFUGAL_GOVERNOR.get())) {
+            if (fitGovernor()) held.consume(1, player);
+            player.displayClientMessage(status(), true);
+        } else if (held.is(EngineModule.STARTING_HANDLE.get())) {
+            useEmpty(player);
+        } else {
+            player.displayClientMessage(Servicing.apply(motor, player, hand, held), true);
+            setChanged();
+        }
+    }
+
+    /** 停着：起动；转着：看状态，潜行空手换一档油门，最后一档是关车。 */
+    @Override
+    public void useEmpty(Player player) {
+        if (motor.running()) {
+            if (player.isShiftKeyDown()) {
+                boolean last = governor || throttle <= 0.25;
+                throttle = last ? 1 : EngineGoverning.nextThrottle(throttle);
+                if (last) motor.stop("switched_off");
+                setChanged();
+            }
+        } else if (!player.isShiftKeyDown() && !electricStart() && level.getGameTime() - pulled >= Servicing.PULL_TICKS) {
+            pulled = level.getGameTime();
+            player.causeFoodExhaustion(0.2F);
+            level.playSound(null, worldPosition, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.4F, 0.7F);
+            pull(Servicing.PULL_JOULES);
+            setChanged();
+        }
+        player.displayClientMessage(status(), true);
+    }
+
+    @Override
+    public Component status() {
+        if (networkRefused()) return super.status();
+        MutableComponent line = Servicing.status(motor);
+        if (motor.running()) {
+            line.append(" · ").append(governor ? Component.translatable("message.trtr.engine.governed", watts(output))
+                    : Component.translatable("message.trtr.engine.hand_throttle", watts(output), percent(throttle), percent(speed.speed())));
+        }
+        return line;
+    }
+
+    private static String percent(double fraction) {
+        return String.format(Locale.ROOT, "%.0f", fraction * 100);
+    }
+
+    @Override
+    public void dropContents() {
+        if (governor) drop(new ItemStack(IronworksModule.CENTRIFUGAL_GOVERNOR.get()));
+        governor = false;
+        if (level != null) Servicing.dropFittings(motor, level, worldPosition);
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("motor", MotorTag.write(motor));
+        tag.putBoolean("governor", governor);
+        tag.putDouble("throttle", throttle);
+        tag.putDouble("speed", speed.speed());
+        tag.putInt("racing", speed.racingSeconds());
+        tag.putBoolean("powered", powered);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        MotorTag.read(motor, tag.getCompound("motor"));
+        governor = tag.getBoolean("governor");
+        throttle = tag.contains("throttle") ? Math.max(0.25, Math.min(1, tag.getDouble("throttle"))) : 1;
+        speed.restore(tag.getDouble("speed"), tag.getInt("racing"), false);
+        powered = tag.getBoolean("powered");
+    }
+}

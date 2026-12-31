@@ -102,6 +102,8 @@ public abstract class Profession {
 
     /** 一趟要带齐的一样东西：身上凑到 count 件为止。 */
     protected record Need(Predicate<ItemStack> what, int count) {
+        public Need {} // jobs of other modules make them too
+
         boolean met(SettlerEntity worker) {
             return worker.carried(what) >= count;
         }

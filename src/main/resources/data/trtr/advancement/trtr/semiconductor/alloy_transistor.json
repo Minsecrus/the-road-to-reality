@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/semiconductor/single_crystal",
+  "display": {
+    "icon": {
+      "id": "trtr:alloy_transistor"
+    },
+    "title": {
+      "translate": "advancement.trtr.semiconductor.alloy_transistor"
+    },
+    "description": {
+      "translate": "advancement.trtr.semiconductor.alloy_transistor.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "semiconductor/alloy_transistor"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

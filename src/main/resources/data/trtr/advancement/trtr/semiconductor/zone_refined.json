@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/semiconductor/root",
+  "display": {
+    "icon": {
+      "id": "trtr:zone_refiner"
+    },
+    "title": {
+      "translate": "advancement.trtr.semiconductor.zone_refined"
+    },
+    "description": {
+      "translate": "advancement.trtr.semiconductor.zone_refined.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "semiconductor/zone_refined"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

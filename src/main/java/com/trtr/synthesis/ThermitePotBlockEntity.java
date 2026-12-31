@@ -93,7 +93,8 @@ public class ThermitePotBlockEntity extends SynthesisBlockEntity {
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
         Mixture solids = solidsOf(held);
-        if (Thermite.ignites(solids)) {
+        // Magnesium lights the pot, except where it is itself the reducer and there is not yet enough of it (uranium).
+        if (Thermite.ignites(solids) && !com.trtr.chem.Uranium.wantsMagnesium(charge)) {
             if (ignite()) {
                 held.consume(1, player);
                 if (welded > 0) player.displayClientMessage(Component.translatable("message.trtr.rails_welded", welded), true);

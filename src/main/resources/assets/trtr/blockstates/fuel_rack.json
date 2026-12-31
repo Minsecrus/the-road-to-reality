@@ -1,0 +1,364 @@
+{
+  "variants": {
+    "facing=north,fill=0,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0"
+    },
+    "facing=east,fill=0,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 90
+    },
+    "facing=south,fill=0,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 180
+    },
+    "facing=west,fill=0,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 270
+    },
+    "facing=north,fill=0,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0"
+    },
+    "facing=east,fill=0,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 90
+    },
+    "facing=south,fill=0,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 180
+    },
+    "facing=west,fill=0,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 270
+    },
+    "facing=north,fill=0,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0"
+    },
+    "facing=east,fill=0,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 90
+    },
+    "facing=south,fill=0,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 180
+    },
+    "facing=west,fill=0,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 270
+    },
+    "facing=north,fill=0,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0"
+    },
+    "facing=east,fill=0,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 90
+    },
+    "facing=south,fill=0,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 180
+    },
+    "facing=west,fill=0,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0",
+      "y": 270
+    },
+    "facing=north,fill=0,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0_glow"
+    },
+    "facing=east,fill=0,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 90
+    },
+    "facing=south,fill=0,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 180
+    },
+    "facing=west,fill=0,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 270
+    },
+    "facing=north,fill=0,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0_glow"
+    },
+    "facing=east,fill=0,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 90
+    },
+    "facing=south,fill=0,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 180
+    },
+    "facing=west,fill=0,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 270
+    },
+    "facing=north,fill=0,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0_glow"
+    },
+    "facing=east,fill=0,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 90
+    },
+    "facing=south,fill=0,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 180
+    },
+    "facing=west,fill=0,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 270
+    },
+    "facing=north,fill=0,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0_glow"
+    },
+    "facing=east,fill=0,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 90
+    },
+    "facing=south,fill=0,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 180
+    },
+    "facing=west,fill=0,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_0_glow",
+      "y": 270
+    },
+    "facing=north,fill=1,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1"
+    },
+    "facing=east,fill=1,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 90
+    },
+    "facing=south,fill=1,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 180
+    },
+    "facing=west,fill=1,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 270
+    },
+    "facing=north,fill=1,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1"
+    },
+    "facing=east,fill=1,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 90
+    },
+    "facing=south,fill=1,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 180
+    },
+    "facing=west,fill=1,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 270
+    },
+    "facing=north,fill=1,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1"
+    },
+    "facing=east,fill=1,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 90
+    },
+    "facing=south,fill=1,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 180
+    },
+    "facing=west,fill=1,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 270
+    },
+    "facing=north,fill=1,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1"
+    },
+    "facing=east,fill=1,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 90
+    },
+    "facing=south,fill=1,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 180
+    },
+    "facing=west,fill=1,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1",
+      "y": 270
+    },
+    "facing=north,fill=1,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1_glow"
+    },
+    "facing=east,fill=1,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 90
+    },
+    "facing=south,fill=1,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 180
+    },
+    "facing=west,fill=1,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 270
+    },
+    "facing=north,fill=1,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1_glow"
+    },
+    "facing=east,fill=1,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 90
+    },
+    "facing=south,fill=1,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 180
+    },
+    "facing=west,fill=1,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 270
+    },
+    "facing=north,fill=1,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1_glow"
+    },
+    "facing=east,fill=1,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 90
+    },
+    "facing=south,fill=1,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 180
+    },
+    "facing=west,fill=1,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 270
+    },
+    "facing=north,fill=1,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1_glow"
+    },
+    "facing=east,fill=1,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 90
+    },
+    "facing=south,fill=1,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 180
+    },
+    "facing=west,fill=1,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_1_glow",
+      "y": 270
+    },
+    "facing=north,fill=2,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2"
+    },
+    "facing=east,fill=2,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 90
+    },
+    "facing=south,fill=2,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 180
+    },
+    "facing=west,fill=2,glow=false,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 270
+    },
+    "facing=north,fill=2,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2"
+    },
+    "facing=east,fill=2,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 90
+    },
+    "facing=south,fill=2,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 180
+    },
+    "facing=west,fill=2,glow=false,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 270
+    },
+    "facing=north,fill=2,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2"
+    },
+    "facing=east,fill=2,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 90
+    },
+    "facing=south,fill=2,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 180
+    },
+    "facing=west,fill=2,glow=false,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 270
+    },
+    "facing=north,fill=2,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2"
+    },
+    "facing=east,fill=2,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 90
+    },
+    "facing=south,fill=2,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 180
+    },
+    "facing=west,fill=2,glow=false,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2",
+      "y": 270
+    },
+    "facing=north,fill=2,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2_glow"
+    },
+    "facing=east,fill=2,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 90
+    },
+    "facing=south,fill=2,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 180
+    },
+    "facing=west,fill=2,glow=true,lit=false,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 270
+    },
+    "facing=north,fill=2,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2_glow"
+    },
+    "facing=east,fill=2,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 90
+    },
+    "facing=south,fill=2,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 180
+    },
+    "facing=west,fill=2,glow=true,lit=false,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 270
+    },
+    "facing=north,fill=2,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2_glow"
+    },
+    "facing=east,fill=2,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 90
+    },
+    "facing=south,fill=2,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 180
+    },
+    "facing=west,fill=2,glow=true,lit=true,waterlogged=false": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 270
+    },
+    "facing=north,fill=2,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2_glow"
+    },
+    "facing=east,fill=2,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 90
+    },
+    "facing=south,fill=2,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 180
+    },
+    "facing=west,fill=2,glow=true,lit=true,waterlogged=true": {
+      "model": "trtr:block/fuel_rack_2_glow",
+      "y": 270
+    }
+  }
+}

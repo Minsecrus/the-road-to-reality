@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IPI",
+    "EEE",
+    "BFB"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "P": {
+      "item": "trtr:iron_pipe"
+    },
+    "E": {
+      "item": "trtr:water_electrolyser"
+    },
+    "B": {
+      "item": "trtr:busbar"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:heavy_water_cell",
+    "count": 1
+  }
+}

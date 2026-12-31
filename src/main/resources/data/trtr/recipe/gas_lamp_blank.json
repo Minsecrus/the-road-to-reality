@@ -1,0 +1,36 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:glass_flask"
+    },
+    {
+      "type": "trtr:holds",
+      "substance": "tungsten",
+      "mol": 0.25,
+      "share": 0.9,
+      "form": "wire"
+    },
+    {
+      "type": "trtr:holds",
+      "substance": "tungsten",
+      "mol": 0.25,
+      "share": 0.9,
+      "form": "wire"
+    },
+    {
+      "type": "trtr:soft_glass_seal_wire"
+    },
+    {
+      "type": "trtr:soft_glass_seal_wire"
+    },
+    {
+      "item": "trtr:porcelain_insulator"
+    }
+  ],
+  "result": {
+    "id": "trtr:gas_lamp_blank",
+    "count": 1
+  }
+}

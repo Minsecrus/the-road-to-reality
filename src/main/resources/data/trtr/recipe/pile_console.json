@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GTG",
+    "SRS",
+    "PFP"
+  ],
+  "key": {
+    "G": {
+      "item": "trtr:pressure_gauge"
+    },
+    "T": {
+      "item": "trtr:geiger_tube"
+    },
+    "S": {
+      "item": "trtr:solenoid"
+    },
+    "R": {
+      "item": "trtr:current_relay"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:pile_console",
+    "count": 1
+  }
+}
