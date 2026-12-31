@@ -837,9 +837,9 @@
     "trtr:chain_pump[facing=east,running=false]"
   ],
   "trtr:chalcopyrite_ore": [
-    "trtr:chalcopyrite_ore[grade=poor]",
-    "trtr:chalcopyrite_ore[grade=medium]",
-    "trtr:chalcopyrite_ore[grade=rich]"
+    "trtr:chalcopyrite_ore[deepslate=true,grade=poor]",
+    "trtr:chalcopyrite_ore[deepslate=true,grade=medium]",
+    "trtr:chalcopyrite_ore[deepslate=true,grade=rich]"
   ],
   "trtr:charcoal_heap": [
     "trtr:charcoal_heap[count=1]",
@@ -878,9 +878,9 @@
     "trtr:chlorination_bed[facing=east,fitted=false,running=false]"
   ],
   "trtr:chromite_ore": [
-    "trtr:chromite_ore[grade=poor]",
-    "trtr:chromite_ore[grade=medium]",
-    "trtr:chromite_ore[grade=rich]"
+    "trtr:chromite_ore[deepslate=true,grade=poor]",
+    "trtr:chromite_ore[deepslate=true,grade=medium]",
+    "trtr:chromite_ore[deepslate=true,grade=rich]"
   ],
   "trtr:cinnabar_ore": [
     "trtr:cinnabar_ore[grade=poor]",
@@ -1699,9 +1699,9 @@
     "trtr:galena_float"
   ],
   "trtr:galena_ore": [
-    "trtr:galena_ore[grade=poor]",
-    "trtr:galena_ore[grade=medium]",
-    "trtr:galena_ore[grade=rich]"
+    "trtr:galena_ore[deepslate=true,grade=poor]",
+    "trtr:galena_ore[deepslate=true,grade=medium]",
+    "trtr:galena_ore[deepslate=true,grade=rich]"
   ],
   "trtr:gamma_gauge": [
     "trtr:gamma_gauge[facing=north,power=0]",
@@ -2667,9 +2667,9 @@
     "trtr:magnetite_float"
   ],
   "trtr:magnetite_ore": [
-    "trtr:magnetite_ore[grade=poor]",
-    "trtr:magnetite_ore[grade=medium]",
-    "trtr:magnetite_ore[grade=rich]"
+    "trtr:magnetite_ore[deepslate=true,grade=poor]",
+    "trtr:magnetite_ore[deepslate=true,grade=medium]",
+    "trtr:magnetite_ore[deepslate=true,grade=rich]"
   ],
   "trtr:malachite_float": [
     "trtr:malachite_float"
@@ -2835,7 +2835,7 @@
     "trtr:mirabilite_crust"
   ],
   "trtr:molybdenite_ore": [
-    "trtr:molybdenite_ore"
+    "trtr:molybdenite_ore[deepslate=true]"
   ],
   "trtr:mooring_post": [
     "trtr:mooring_post"
@@ -3112,7 +3112,7 @@
     "trtr:peat"
   ],
   "trtr:pentlandite_ore": [
-    "trtr:pentlandite_ore"
+    "trtr:pentlandite_ore[deepslate=true]"
   ],
   "trtr:percussion_drill": [
     "trtr:percussion_drill[facing=north,running=true]",
@@ -3191,9 +3191,9 @@
     "trtr:pitchblende_float"
   ],
   "trtr:pitchblende_ore": [
-    "trtr:pitchblende_ore[grade=poor]",
-    "trtr:pitchblende_ore[grade=medium]",
-    "trtr:pitchblende_ore[grade=rich]"
+    "trtr:pitchblende_ore[deepslate=true,grade=poor]",
+    "trtr:pitchblende_ore[deepslate=true,grade=medium]",
+    "trtr:pitchblende_ore[deepslate=true,grade=rich]"
   ],
   "trtr:planer": [
     "trtr:planer[facing=north,running=true]",
@@ -3411,7 +3411,7 @@
     "trtr:pvc_pipe[down=false,east=false,north=false,south=false,up=false,west=true]"
   ],
   "trtr:pyrite_ore": [
-    "trtr:pyrite_ore"
+    "trtr:pyrite_ore[deepslate=true]"
   ],
   "trtr:pyrolusite_ore": [
     "trtr:pyrolusite_ore[grade=poor]",
@@ -3774,7 +3774,7 @@
     "trtr:saw[facing=east,running=false]"
   ],
   "trtr:scheelite_ore": [
-    "trtr:scheelite_ore"
+    "trtr:scheelite_ore[deepslate=true]"
   ],
   "trtr:schist": [
     "trtr:schist"
@@ -3898,9 +3898,9 @@
     "trtr:silicon_rectifier[facing=east,fill=2,running=true]"
   ],
   "trtr:silver_ore": [
-    "trtr:silver_ore[grade=poor]",
-    "trtr:silver_ore[grade=medium]",
-    "trtr:silver_ore[grade=rich]"
+    "trtr:silver_ore[deepslate=true,grade=poor]",
+    "trtr:silver_ore[deepslate=true,grade=medium]",
+    "trtr:silver_ore[deepslate=true,grade=rich]"
   ],
   "trtr:silvered_mirror": [
     "trtr:silvered_mirror[beam=0,facing=north]",
@@ -4034,9 +4034,9 @@
     "trtr:spent_wall_torch[facing=east]"
   ],
   "trtr:sphalerite_ore": [
-    "trtr:sphalerite_ore[grade=poor]",
-    "trtr:sphalerite_ore[grade=medium]",
-    "trtr:sphalerite_ore[grade=rich]"
+    "trtr:sphalerite_ore[deepslate=true,grade=poor]",
+    "trtr:sphalerite_ore[deepslate=true,grade=medium]",
+    "trtr:sphalerite_ore[deepslate=true,grade=rich]"
   ],
   "trtr:spinning_wheel": [
     "trtr:spinning_wheel[facing=north]",
