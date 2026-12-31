@@ -39,6 +39,8 @@
     "trtr:civ/copper_tools",
     "trtr:civ/fired_pottery",
     "trtr:drive_belts",
+    "trtr:materials/aramid_cloth",
+    "trtr:materials/nylon_cloth",
     "trtr:protective/apron",
     "trtr:protective/gloves",
     "trtr:protective/goggles",

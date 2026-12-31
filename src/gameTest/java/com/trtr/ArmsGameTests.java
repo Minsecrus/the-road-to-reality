@@ -173,8 +173,8 @@ public class ArmsGameTests {
         helper.assertTrue(full == 5 && attribute(dented, Attributes.ARMOR, EquipmentSlot.CHEST, 0) < full, "Bronze: " + full + ", as good as its softest plate");
 
         ItemStack drawPlate = new ItemStack(com.trtr.electric.ElectricModule.DRAW_PLATE.get());
-        ItemStack wire = craft(helper, 2, new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get()), drawPlate);
-        helper.assertTrue(wire.getCount() == 3, "A bar draws three coils");
+        ItemStack wire = craft(helper, 2, new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get()), new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get()), new ItemStack(com.trtr.life.LifeModule.TALLOW.get()), drawPlate);
+        helper.assertTrue(wire.getCount() == 6, "Two bars draw six coils");
         ItemStack coil = wire.copyWithCount(1), mail = craft(helper, 3, coil, nails, coil, coil, ItemStack.EMPTY, coil);
         helper.assertTrue(attribute(mail, Attributes.ARMOR, EquipmentSlot.HEAD, 0) == 2, "Cold-drawn iron mail is full mail");
 

@@ -5628,7 +5628,7 @@
   "message.trtr.chainsaw.fuel": "Petrol %s/%s mB",
   "message.trtr.chainsaw.not_petrol": "That is not petrol: it will not fire",
   "message.trtr.chainsaw.empty": "Out of petrol: the rest still stands",
-  "tooltip.trtr.iron_wire": "Three coils from a bar and a draw plate; woven into mail, with nails for rivets",
+  "tooltip.trtr.iron_wire": "Two bars, tallow and a draw plate make six coils; woven into mail, with nails for rivets",
   "tooltip.trtr.copper_plate_head": "Hammer it cold with a stone hammer in the other hand, then join it with leather",
   "tooltip.trtr.iron_helmet_bowl": "Quench and temper it, then join with tanned leather and nails",
   "tooltip.trtr.iron_breastplate": "One for the breast, one for the back; quench and temper both",
@@ -5654,5 +5654,6 @@
   "showcase.trtr.rig.armoury": "Arms and armour",
   "showcase.trtr.rig.armoury.hint": "Six stands in quilt, bronze, mail, plate, nylon and the ceramic suit\nThe front row runs from the softest edge to the hardest: swords of bronze, iron, steel, spring steel, high-speed steel and carbide, then axe, shovel, hoe and pick\nTheir numbers are on the items",
   "showcase.trtr.rig.carbide_shop": "Carbide and ceramic plates",
-  "showcase.trtr.rig.carbide_shop.hint": "A turbine and an alternator: under hydrogen the bottle sinters a pair of carbide tips, and the resistance furnace takes eight silicon carbide plates to 1750 K\nTake them out with an empty hand"
+  "showcase.trtr.rig.carbide_shop.hint": "A turbine and an alternator: under hydrogen the bottle sinters a pair of carbide tips, and the resistance furnace takes eight silicon carbide plates to 1750 K\nTake them out with an empty hand",
+  "compat.trtr.cond.carbide_powder": "Under hydrogen over a blown fire, above %s K; one of carbon to one of tungsten"
 }

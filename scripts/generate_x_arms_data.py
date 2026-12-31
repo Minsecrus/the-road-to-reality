@@ -52,7 +52,8 @@ assembled('bronze_helmet', ['P', 'L'], P)
 assembled('bronze_cuirass', ['PP', 'LL'], P)
 assembled('bronze_greaves', ['LPL'], P)
 assembled('bronze_boots', ['L ', 'PL'], P)
-assembled('iron_wire', ['BD'], {'B': 'wrought_iron_bar', 'D': 'draw_plate'}, count=3)
+# Drawn with tallow, as wire is; without it the two would make a conductor instead.
+assembled('iron_wire', ['BB', 'TD'], {'B': 'wrought_iron_bar', 'T': 'tallow', 'D': 'draw_plate'}, count=6)
 W = {'W': 'iron_wire', 'N': NAILS}
 assembled('mail_coif', ['WNW', 'W W'], W)
 assembled('mail_hauberk', ['W W', 'WNW', 'WWW'], W)
@@ -174,7 +175,9 @@ def route(output, count, inputs, hours, fuel=0.0, level=4):
 
 BARS = {'iron_sword_head': 2, 'iron_spear_head': 1, 'iron_crossbow_head': 2}
 write('data/trtr/trtr/economy/arms.json', {
-    'values': {f'trtr:raw_{name}_mold': {'0': 0.15} for name in ('sword', 'plate')},
+    # The suits of nylon and aramid are priced here, because their cloth may not be there to price them by.
+    'values': {**{f'trtr:raw_{name}_mold': {'0': 0.15} for name in ('sword', 'plate')},
+               **{f'trtr:{name}': {'0': value} for name, value in {'nylon_vest': 12, 'combat_helmet': 10, 'plate_vest': 45, 'aramid_leggings': 28, 'aramid_boots': 16}.items()}},
     'routes': [*[route(f'{name}_mold', 1, {f'raw_{name}_mold': 1}, 0.02, 0.0625, 2) for name in ('sword', 'plate')],
                *[route(f'copper_{name}_head', 1, {'minecraft:copper_ingot': 2, f'{name}_mold': 0.125}, 0.3, 1, 2) for name in ('sword', 'plate')],
                *[route(name, 1, {'wrought_iron_bar': bars}, 0.5, 2) for name, bars in BARS.items()],
@@ -258,7 +261,7 @@ T.update({
     'message.trtr.chainsaw.fuel': ('汽油 %s/%s mB', 'Petrol %s/%s mB'), 'message.trtr.chainsaw.not_petrol': ('这不是汽油，点不着', 'That is not petrol: it will not fire'),
     'message.trtr.chainsaw.empty': ('油尽了，剩下的还挂着', 'Out of petrol: the rest still stands'),
     # one usage line each (integration.UsageTooltips)
-    'tooltip.trtr.iron_wire': ('一根条和拉丝板拉三卷；编锁子甲，铁钉当铆钉', 'Three coils from a bar and a draw plate; woven into mail, with nails for rivets'),
+    'tooltip.trtr.iron_wire': ('两根条、动物脂和拉丝板拉六卷；编锁子甲，铁钉当铆钉', 'Two bars, tallow and a draw plate make six coils; woven into mail, with nails for rivets'),
     'tooltip.trtr.copper_plate_head': ('另一只手拿石锤冷锻，锻到头再配皮革拼甲', 'Hammer it cold with a stone hammer in the other hand, then join it with leather'),
     'tooltip.trtr.iron_helmet_bowl': ('淬火、回火后配鞣制革和铁钉拼成盔', 'Quench and temper it, then join with tanned leather and nails'),
     'tooltip.trtr.iron_breastplate': ('前后各一片，淬火、回火后拼成胸甲', 'One for the breast, one for the back; quench and temper both'),
@@ -275,6 +278,7 @@ T.update({
     **{f'showcase.trtr.suit.{key}': names for key, names in {'quilted': ('棉甲', 'Quilt'), 'bronze': ('青铜甲', 'Bronze'), 'mail': ('锁子甲', 'Mail'), 'plate': ('板甲', 'Plate'),
                                                           'nylon': ('尼龙背心', 'Nylon vest'), 'composite': ('锰钢盔、插板背心、芳纶', 'Manganese steel, ceramic, aramid')}.items()},
     # viewer
+    'compat.trtr.cond.carbide_powder': ('通氢，下面是鼓风的炉火，%s K 以上；钨和炭一比一', 'Under hydrogen over a blown fire, above %s K; one of carbon to one of tungsten'),
     'compat.trtr.cond.carbide_sinter': ('通氢，自己通电烧到 %s K，镍化开把粉粒粘住', 'Under hydrogen it heats itself to %s K: the nickel melts and binds the grains'),
     'compat.trtr.cond.ceramic_fire': ('电阻炉自己烧到 %s K 保温：硅化开，和炭生成碳化硅，把颗粒粘牢', 'The furnace goes to %s K by itself: the silicon melts and turns the carbon into more carbide, which binds the grains'),
     'compat.trtr.cond.reforge': ('锤子和旧的放进合成格，拆出锻件；烧红，砧上锤一下，再淬火、回火、装柄', 'Hammer and worn piece in the grid give the forging back; heat it, strike it once, quench, temper, haft'),

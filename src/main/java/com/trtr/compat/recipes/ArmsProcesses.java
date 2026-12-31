@@ -32,7 +32,7 @@ public final class ArmsProcesses {
                 ProcessEntry.of(ProcessCategory.SYNTHESIS, "tungsten_carbide")
                         .in(Stacks.slot(FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, SynthesisSubstances.TUNGSTEN, 5)))).in("trtr:carbon_black", 1)
                         .out(Stacks.slot(FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, ArmsChemistry.TUNGSTEN_CARBIDE, 5))))
-                        .temperature(ArmsChemistry.CARBURISATION_K).reaction(ArmsChemistry.TUNGSTEN_CARBURISATION.id()).build(),
+                        .temperature(ArmsChemistry.CARBURISATION_K).cond("carbide_powder", Arg.num(ArmsChemistry.CARBURISATION_K)).reaction(ArmsChemistry.TUNGSTEN_CARBURISATION.id()).build(),
                 ProcessEntry.of(ProcessCategory.VACUUM, "carbide_tip").in("trtr:carbide_blank", 1).out("trtr:carbide_tip", 1)
                         .cond("carbide_sinter", Arg.num(ArmsModule.CARBIDE_SINTER_K)).build(),
                 ProcessEntry.of(ProcessCategory.ELECTRIC_HEAT, "ceramic_plate").in("trtr:green_ceramic_plate", 1).out("trtr:ceramic_plate", 1)

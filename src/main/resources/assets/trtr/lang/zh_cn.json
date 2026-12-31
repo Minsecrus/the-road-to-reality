@@ -5628,7 +5628,7 @@
   "message.trtr.chainsaw.fuel": "汽油 %s/%s mB",
   "message.trtr.chainsaw.not_petrol": "这不是汽油，点不着",
   "message.trtr.chainsaw.empty": "油尽了，剩下的还挂着",
-  "tooltip.trtr.iron_wire": "一根条和拉丝板拉三卷；编锁子甲，铁钉当铆钉",
+  "tooltip.trtr.iron_wire": "两根条、动物脂和拉丝板拉六卷；编锁子甲，铁钉当铆钉",
   "tooltip.trtr.copper_plate_head": "另一只手拿石锤冷锻，锻到头再配皮革拼甲",
   "tooltip.trtr.iron_helmet_bowl": "淬火、回火后配鞣制革和铁钉拼成盔",
   "tooltip.trtr.iron_breastplate": "前后各一片，淬火、回火后拼成胸甲",
@@ -5654,5 +5654,6 @@
   "showcase.trtr.rig.armoury": "兵器与盔甲",
   "showcase.trtr.rig.armoury.hint": "六个架子各穿一套：棉甲、青铜甲、锁子甲、板甲、尼龙背心、插板背心一套\n前排按刃口软硬排：青铜剑、铁剑、钢剑、弹簧钢剑、高速钢剑、硬质合金刃剑，后面是斧、锹、锄、镐；把鼠标放在物品上看数",
   "showcase.trtr.rig.carbide_shop": "硬质合金与陶瓷插板",
-  "showcase.trtr.rig.carbide_shop.hint": "水轮机带交流发电机：烧结瓶通着氢，正烧一对碳化钨刀头；电阻炉里八块碳化硅板坯烧到 1750 K\n空手取成品"
+  "showcase.trtr.rig.carbide_shop.hint": "水轮机带交流发电机：烧结瓶通着氢，正烧一对碳化钨刀头；电阻炉里八块碳化硅板坯烧到 1750 K\n空手取成品",
+  "compat.trtr.cond.carbide_powder": "通氢，下面是鼓风的炉火，%s K 以上；钨和炭一比一"
 }

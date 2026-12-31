@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 
 const read = (name) => JSON.parse(readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'))
-const GROUPS = ['工具', '机器', '零件', '容器与管道', '矿石与岩石', '材料', '建材', '种植与食物', '聚落', '植物与地貌']
+const GROUPS = ['工具', '武器与盔甲', '机器', '零件', '容器与管道', '矿石与岩石', '材料', '建材', '种植与食物', '聚落', '植物与地貌']
 
 /** The cards of the front page: names, pictures and groups, nothing else. */
 export default {

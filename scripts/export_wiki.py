@@ -119,6 +119,8 @@ def options(ingredient) -> list[str]:
         found = [ident(ingredient['item'])]
     elif ingredient.get('type') in EMPTY_PAILS:
         found = list(EMPTY_PAILS[ingredient['type']])
+    elif ingredient.get('type') == 'trtr:steel_stock':
+        found = [ident(ingredient['item'])]
     elif ingredient.get('type') == 'trtr:holds':
         loose = 'trtr:metal_button' if ingredient['substance'] in LOOSE_METALS else 'trtr:crystals'
         found = [HOLDS_AS.get(ingredient.get('form'), loose)]
@@ -344,6 +346,11 @@ BY_HAND = {
     'pvc_pipe': '{extruder}换上管口模，喂{pvc_resin}',
     'ptfe_sheet': '{ptfe_resin}在{resistance_furnace}里烧到 650 K 保温烧结',
     'pneumatic_tyre': '{green_tyre}进火上的{moulding_press}定型硫化',
+    # 武器与盔甲（docs/047）
+    'raw_sword_mold': '拿木剑往{mold_blank}上压', 'raw_plate_mold': '拿木碗往{mold_blank}上压',
+    'copper_sword_head': '铜液或青铜液浇进{sword_mold}', 'copper_plate_head': '铜液或青铜液浇进{plate_mold}',
+    'carbide_tip': '{carbide_blank}在通氢的{sintering_bottle}里自己通电烧到 1720 K',
+    'ceramic_plate': '{green_ceramic_plate}在{resistance_furnace}里烧到 1750 K 保温',
 }
 NOT_FOR_PLAYERS = {'creative_rock_drill'}  # given only by the creative menu
 FLOATS = {'malachite_float', 'cassiterite_float', 'galena_float', 'hematite_float', 'magnetite_float'}
@@ -437,13 +444,13 @@ def deposits() -> list:
 
 # ---------------------------------------------------------------------------------------------------- sorting for players
 
-GROUPS = ['工具', '机器', '零件', '容器与管道', '矿石与岩石', '材料', '建材', '种植与食物', '聚落', '植物与地貌']
+GROUPS = ['工具', '武器与盔甲', '机器', '零件', '容器与管道', '矿石与岩石', '材料', '建材', '种植与食物', '聚落', '植物与地貌']
 EXACT = {  # what the patterns below would sort wrongly
     '机器': 'ammonia_condenser ventilation_door deacon_reactor regenerator firewood_stack pulley percussion_drill saw trip_hammer water_electrolyser barrel_bellows '
             'caged_bird fuse_box gearbox bell_jar quench_oil thermite_pot carburising_box dross_hole slag_notch water_level_gauge',
     '植物与地貌': 'calamine_violet copper_flower ironwort leadwort thrift saltwort salt_spring loose_stone waste_rock_dump rubble soft_rock sulfide_waste',
     '建材': 'gravel_road packed_road rammed_road slag_road slag_paving wooden_track lean_to gob_fill',
-    '工具': 'saw_blade notebook wheelbarrow back_basket ox_cart steam_locomotive barge',
+    '工具': 'chainsaw saw_blade notebook wheelbarrow back_basket ox_cart steam_locomotive barge',
     '零件': 'gauge pressure_gauge water_gauge safety_valve valve_gear barrel_hoop barrel_stave gear_blank cut_gear',
     '材料': 'mercury_flask brine_pot flask_glass red_mud'}
 EXACT = {name: group for group, names in EXACT.items() for name in names.split()}
@@ -455,6 +462,7 @@ FOOD = re.compile(r'(meat|stew|porridge|bun|bread|cheese|butter|flour|seeds|rice
 TOOL = re.compile(r'(_axe$|_pickaxe$|_shovel$|_hoe$|_knife$|_saw$|_file$|_sickle$|_hammer$|_spear|_tongs$|_chisel|_plough$|hammer$|chisel|needle|spindle$|sieve|pan$|drill$|'
                   r'punch|flail|thrower|scraper|digging_stick|hook|tongs|wedge|plug_and|plane$|bow|blowpipe|fire_drill|spyglass|magnifier|lodestone|cone|bar_kit|balance|'
                   r'hydrometer$|burette|spectroscope|microscope|thermometer|pyrometer|barometer|litmus|touchstone|flame|color_card|colour|notebook|slip|blue_glass|mask|apron|goggles|gloves|flag|blueprint|charge_sheet|deed|lamp$|candle|torch)')
+ARMS = re.compile(r'(_sword$|_spear$|_crossbow$|_shield$|_helmet$|^quilted_|^bronze_(cuirass|greaves|boots)$|^mail_|^plate_(cuirass|leggings|boots|vest)$|^aramid_(leggings|boots)$|nylon_vest$)')
 MACHINE = re.compile(r'(furnace|kiln|hearth|oven|mill|engine|boiler|turbine|dynamo|motor|wheel|windmill|whim|crank|shaft|gearbox|belt|clutch|flywheel|camshaft|bellows|blower|'
                      r'crusher|jig$|table$|buddle|sluice|separator|flotation|cell$|bath$|pile$|battery|relay|contactor|switch|fuse|meter$|telegraph|wire$|busbar|converter|tower|'
                      r'chamber$|compressor|scrubber|digester|producer|ladle|burner|press$|loom|lathe|planer|grinder|winch|windlass|winder|fan$|conveyor|feeder|liquefier|roaster|'
@@ -467,6 +475,8 @@ def group_of(item: str, info: dict, ores: set) -> str:
     path = item.split(':')[1]
     if path in EXACT:
         return EXACT[path]
+    if ARMS.search(path):
+        return '武器与盔甲'
     if SETTLE.search(path):
         return '聚落'
     if item in ores or path in ROCKS or path in FLOATS or re.search(r'(_ore$|_seam$|_crust$|_float$|ore_chunk|gossan|bauxite|nitre_earth|crushed_ore|concentrate|kaolin|peat|lignite|anthracite|_rock$|limestone)', path):

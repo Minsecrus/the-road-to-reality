@@ -5,6 +5,21 @@
     },
     "trtr:raw_plate_mold": {
       "0": 0.15
+    },
+    "trtr:nylon_vest": {
+      "0": 12
+    },
+    "trtr:combat_helmet": {
+      "0": 10
+    },
+    "trtr:plate_vest": {
+      "0": 45
+    },
+    "trtr:aramid_leggings": {
+      "0": 28
+    },
+    "trtr:aramid_boots": {
+      "0": 16
     }
   },
   "routes": [
