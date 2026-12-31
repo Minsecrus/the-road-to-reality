@@ -1,0 +1,31 @@
+{
+  "parent": "trtr:trtr/oil/oil_strike",
+  "display": {
+    "icon": {
+      "id": "minecraft:clay_ball"
+    },
+    "title": {
+      "translate": "advancement.trtr.oil.well_killed"
+    },
+    "description": {
+      "translate": "advancement.trtr.oil.well_killed.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "milestone": {
+      "trigger": "trtr:milestone",
+      "conditions": {
+        "id": "oil/well_killed"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "milestone"
+    ]
+  ]
+}

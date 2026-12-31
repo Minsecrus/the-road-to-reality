@@ -72,7 +72,7 @@ public class PetroleumGameTests {
      * 油进铁罐。旁边第二口井拿清水当泥浆，一钻穿就井喷，火把一照就烧；snuff（等价于井边放炮）灭火后
      * 灌重泥浆压死，井回到受控。
      */
-    @GameTest(template = "empty", timeoutTicks = 600)
+    @GameTest(template = "yard", timeoutTicks = 600)
     public void oilWell(GameTestHelper helper) {
         // —— 受控的井
         BlockPos head = new BlockPos(4, 5, 4);
@@ -90,6 +90,7 @@ public class PetroleumGameTests {
         PetroleumEntities.SeparatorBlockEntity separator = place(helper, new BlockPos(6, 5, 4),
                 facing(PetroleumModule.SEPARATOR.get(), Direction.NORTH));
         helper.setBlock(new BlockPos(7, 5, 4), FluidModule.CAST_IRON_PIPE.get().defaultBlockState());
+        helper.setBlock(new BlockPos(8, 5, 4), FluidModule.CAST_IRON_PIPE.get().defaultBlockState());
         VesselBlockEntity tank = place(helper, new BlockPos(8, 4, 4), FluidModule.block(VesselKind.IRON_TANK).defaultBlockState());
         for (int i = 0; i < 30; i++) {
             well.settled(FULL);
@@ -102,13 +103,13 @@ public class PetroleumGameTests {
         helper.assertTrue(Oils.layer(brineVat.solution()).isEmpty(), "no oil may leave with the water leg");
 
         // —— 井喷
-        BlockPos wild = new BlockPos(4, 5, 0);
+        BlockPos wild = new BlockPos(4, 5, 12);
         bury(helper, wild);
         OilWellBlockEntity gusher = place(helper, wild, facing(PetroleumModule.OIL_DERRICK.get(), Direction.NORTH));
         gusher.charge(1, PetroleumRules.BLOCKS_PER_BIT, 2000, Mixture.empty(Heat.AMBIENT_K)); // 清水压不住
         for (int i = 0; i < 40 && !gusher.struck(); i++) gusher.settled(FULL);
         helper.assertTrue(gusher.phase() == PetroleumBlocks.WellPhase.BLOWING, "water for mud means a blowout, got " + gusher.phase());
-        helper.setBlock(new BlockPos(6, 5, 0), Blocks.TORCH.defaultBlockState());
+        helper.setBlock(new BlockPos(6, 5, 12), Blocks.TORCH.defaultBlockState());
         gusher.settled(FULL);
         helper.assertTrue(gusher.phase() == PetroleumBlocks.WellPhase.BURNING, "a torch by the gusher must light it");
         // 泥浆灌不进着火的井：先灭火（测试直接调 snuff，世界里由井边的爆炸触发）
@@ -124,14 +125,14 @@ public class PetroleumGameTests {
      * 炼制：塔一次切出几段（蜡、柴油与润滑油、煤油带着硫、汽油），沥青留在釜底；柴油段在裂化釜里断成
      * 汽油和烯烃气；含硫的煤油点灯冒烟，加氢脱硫后点得干净；燃油喷嘴把油雾喂进点着的锅炉。
      */
-    @GameTest(template = "empty", timeoutTicks = 600)
+    @GameTest(template = "yard", timeoutTicks = 600)
     public void refining(GameTestHelper helper) {
         // —— 分馏塔：釜 + 六节板，篝火在下
         helper.setBlock(new BlockPos(1, 1, 1), Blocks.SMOOTH_STONE.defaultBlockState());
         helper.setBlock(new BlockPos(1, 2, 1), Blocks.CAMPFIRE.defaultBlockState());
         ColumnBlockEntity reboiler = place(helper, new BlockPos(1, 3, 1), facing(PetroleumModule.COLUMN_REBOILER.get(), Direction.NORTH));
-        ColumnBlockEntity[] trays = new ColumnBlockEntity[6];
-        for (int i = 0; i < 6; i++) {
+        ColumnBlockEntity[] trays = new ColumnBlockEntity[8];
+        for (int i = 0; i < 8; i++) {
             trays[i] = place(helper, new BlockPos(1, 4 + i, 1), facing(PetroleumModule.COLUMN_TRAY.get(), Direction.NORTH));
         }
         PetroleumRules.Field field = new PetroleumRules.Field(PetroleumRules.Character.PARAFFINIC, 0.105, 0, 0.02, 0);

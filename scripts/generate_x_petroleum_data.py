@@ -279,6 +279,10 @@ write('data/trtr/trtr/deposit/oil_field.json', {
 # Seed values: what has no recipe comes from the ground or the still. Substances per mol.
 write('data/trtr/trtr/economy/petroleum.json', {'values': {
     'trtr:oil_sand': {'0': 0.6, '9': 0.25},
+    'trtr:oil_sandstone': {'0': 0.8, '9': 0.35},
+    'trtr:gas_sandstone': {'0': 0.5, '9': 0.2},
+    'trtr:natural_asphalt': {'0': 3.0, '9': 1.4},
+    'trtr:gas_seep': {'0': 1.0, '9': 0.5},
     'trtr:asphalt': {'0': 1.2, '9': 0.5},
     'trtr:paraffin_wax': {'0': 2.0, '9': 0.9},
     '~octane': {'0': 0.30, '9': 0.12},

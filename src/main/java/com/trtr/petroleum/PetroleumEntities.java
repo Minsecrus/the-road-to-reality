@@ -262,10 +262,15 @@ public final class PetroleumEntities {
             boolean catalysed = catalystMol > 0 && cokeMol < catalystMol * COKE_LIMIT;
             Mixture working = charge;
             if (catalysed) working = working.plus(TRTRSubstances.METAKAOLIN, catalystMol);
+            boolean broke = false;
             for (Reaction reaction : catalysed ? PetroleumReactions.CATALYTIC_CRACKING : PetroleumReactions.THERMAL_CRACKING) {
                 Reaction.Result result = reaction.solve(working);
-                if (result.occurred()) working = result.output();
+                if (result.occurred()) {
+                    working = result.output();
+                    broke = true;
+                }
             }
+            if (broke) com.trtr.integration.ProgressLinks.near(server, worldPosition, "oil/cracked");
             if (catalysed) working = working.plus(TRTRSubstances.METAKAOLIN, -catalystMol);
             charge = working;
             // 焦炭记在催化剂账上；氢和气态烯烃从顶上走
@@ -450,6 +455,7 @@ public final class PetroleumEntities {
                                 Mixture.of(charge.temperatureK(), PetroleumSubstances.HYDROGEN_SULFIDE, sour));
                     }
                     charge = working;
+                    if (sweet()) com.trtr.integration.ProgressLinks.near(server, worldPosition, "oil/sweet_oil");
                 }
             } else if (charge.temperatureK() > Heat.AMBIENT_K) {
                 charge = charge.atTemperature(Heat.step(charge.temperatureK(), Heat.AMBIENT_K));

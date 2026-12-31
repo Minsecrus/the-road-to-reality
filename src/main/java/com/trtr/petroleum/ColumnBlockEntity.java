@@ -97,6 +97,7 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
             if (tray != null && tray.holdupMb() < TRAY_CAPACITY_MB) {
                 tray.holdup = tray.holdup.plusAll(cut);
                 tray.setChanged();
+                if (trays >= 4) com.trtr.integration.ProgressLinks.near(server, worldPosition, "oil/cuts_apart");
             } else {
                 // 没有塔板实体（刚放上还没加载）或板上积满：蒸气回流到釜里
                 for (var entry : cut.asMap().entrySet()) {
@@ -108,8 +109,33 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
                 }
             }
         }
-        if (!split.overhead().isEmpty()) {
-            Atmosphere.release(server, worldPosition.above(trays + 1), split.overhead());
+        Mixture overhead = split.overhead();
+        // 塔还冷时什么都凝在底板上；塔热起来，板上比自己板温更轻的馏分重新汽化、爬到该去的那块板
+        // ——这就是塔内回流干的事，不另算每一板的气液平衡。
+        double bottom = pot.temperatureK();
+        for (int index = 0; index < trays; index++) {
+            ColumnBlockEntity tray = tray(index);
+            if (tray == null) continue;
+            double here = FractionatingTower.trayK(bottom, trays, index + 1);
+            Mixture risen = tray.holdup.filter(substance ->
+                    !Double.isNaN(substance.boilK()) && substance.boilK() < here);
+            if (risen.isEmpty()) continue;
+            for (var entry : risen.asMap().entrySet()) {
+                int target = FractionatingTower.trayFor(entry.getKey().boilK(), bottom, trays);
+                if (target < 0) {
+                    tray.holdup = tray.holdup.plus(entry.getKey(), -entry.getValue());
+                    overhead = overhead.plus(entry.getKey(), entry.getValue());
+                } else if (target > index && tray(target) != null) {
+                    tray.holdup = tray.holdup.plus(entry.getKey(), -entry.getValue());
+                    ColumnBlockEntity above = tray(target);
+                    above.holdup = above.holdup.plus(entry.getKey(), entry.getValue());
+                    above.setChanged();
+                }
+            }
+            tray.setChanged();
+        }
+        if (!overhead.isEmpty()) {
+            Atmosphere.release(server, worldPosition.above(trays + 1), overhead);
         }
         if (outflowMb() > 1e-6) FluidTransport.push(this);
         setChanged();

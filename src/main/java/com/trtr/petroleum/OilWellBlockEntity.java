@@ -153,6 +153,9 @@ public final class OilWellBlockEntity extends MechanicalBlockEntity implements L
         } else {
             setPhase(WellPhase.BLOWING);
         }
+        if (level instanceof ServerLevel server) {
+            com.trtr.integration.ProgressLinks.near(server, worldPosition, "oil/oil_strike");
+        }
     }
 
     private int countReservoir() {
@@ -299,6 +302,9 @@ public final class OilWellBlockEntity extends MechanicalBlockEntity implements L
             mudMb = 0; // 压井的泥浆留在井筒里
             mudSolids = Mixture.empty(Heat.AMBIENT_K);
             setPhase(PetroleumRules.flowMbPerSecond(extractedFraction()) > 0 ? WellPhase.FLOWING : WellPhase.DEAD);
+            if (level instanceof ServerLevel server) {
+                com.trtr.integration.ProgressLinks.near(server, worldPosition, "oil/well_killed");
+            }
         }
     }
 

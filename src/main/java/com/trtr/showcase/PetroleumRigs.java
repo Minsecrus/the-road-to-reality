@@ -59,32 +59,32 @@ final class PetroleumRigs {
         add(Hall.PETROLEUM, "refinery", 12, 8, rig -> {
             rig.campfire(3, 0, 3);
             rig.set(3, 1, 3, "column_reboiler[facing=north]");
-            for (int y = 2; y <= 7; y++) rig.set(3, y, 3, "column_tray[facing=north]");
+            for (int y = 2; y <= 9; y++) rig.set(3, y, 3, "column_tray[facing=north]");
             ColumnBlockEntity reboiler = rig.be(3, 1, 3);
             PetroleumRules.Field field = new PetroleumRules.Field(PetroleumRules.Character.PARAFFINIC, 0.105, 0, 0.004, 0);
             reboiler.fill(Oils.of(field.crude(30, Heat.AMBIENT_K)));
-            // over a campfire (900 K) the cuts land so: wax on the third tray, gas oil and lube on the fourth,
-            // kerosene on the fifth, petrol on the sixth. Each run steps one block clear of the column
-            // before it drops, or every tray would feed every vat through the shared pipework.
-            rig.set(4, 4, 3, "cast_iron_pipe");
-            rig.set(5, 4, 3, "cast_iron_pipe");
-            for (int y = 1; y <= 3; y++) rig.set(5, y, 3, "cast_iron_pipe");
+            // over a campfire (900 K) the cuts land so: wax on the fourth tray, lube on the fifth, gas oil
+            // on the sixth, kerosene (and its sulfur) on the seventh, petrol on the eighth. Each run steps one
+            // block clear of the column before it drops, or every tray would feed every vat through the pipework.
+            rig.set(4, 7, 3, "cast_iron_pipe");
+            rig.set(5, 7, 3, "cast_iron_pipe");
+            for (int y = 1; y <= 6; y++) rig.set(5, y, 3, "cast_iron_pipe");
             rig.vessel(5, 0, 3, "stoneware_vat", null);
-            rig.set(2, 5, 3, "cast_iron_pipe");
-            rig.set(1, 5, 3, "cast_iron_pipe");
-            for (int y = 1; y <= 4; y++) rig.set(1, y, 3, "cast_iron_pipe");
+            rig.set(2, 8, 3, "cast_iron_pipe");
+            rig.set(1, 8, 3, "cast_iron_pipe");
+            for (int y = 1; y <= 7; y++) rig.set(1, y, 3, "cast_iron_pipe");
             rig.vessel(1, 0, 3, "stoneware_vat", null);
-            rig.set(3, 6, 4, "cast_iron_pipe");
-            rig.set(3, 6, 5, "cast_iron_pipe");
-            for (int y = 1; y <= 5; y++) rig.set(3, y, 5, "cast_iron_pipe");
+            rig.set(3, 9, 4, "cast_iron_pipe");
+            rig.set(3, 9, 5, "cast_iron_pipe");
+            for (int y = 1; y <= 8; y++) rig.set(3, y, 5, "cast_iron_pipe");
             rig.vessel(3, 0, 5, "stoneware_vat", null);
             // the residue line out of the reboiler's foot
             rig.set(3, 1, 2, "cast_iron_pipe");
             rig.vessel(3, 0, 2, "iron_tank", null);
             // overhead gas
-            rig.set(3, 8, 3, "gas_pipe");
-            rig.set(4, 8, 3, "gas_pipe");
-            rig.set(4, 7, 3, "gas_holder");
+            rig.set(3, 10, 3, "gas_pipe");
+            rig.set(4, 10, 3, "gas_pipe");
+            rig.set(4, 9, 3, "gas_holder");
             rig.supply("minecraft:campfire", 1);
         });
 
