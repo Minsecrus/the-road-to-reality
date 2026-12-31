@@ -485,6 +485,11 @@ public final class ClientCheck {
                 plan.add(onServer("camera at rig " + name, server -> camera(server, centreX, eyeY, near - side * (span * 0.25 + 1.5), yaw, 56)));
                 plan.add(waitTicks(20));
                 plan.addAll(shot(prefix + "_" + name + ".png", "exhibition", hall.key(), array("rig " + rig.getKey())));
+                if (name.equals("settlement")) { // its library is a corner of a big plot, under a roof
+                    plan.add(onServer("camera at the library", server -> camera(server, box[0] + 41.0, o.getY() + 2.4, box[2] - 3.5, 0, 14)));
+                    plan.add(waitTicks(20));
+                    plan.addAll(shot(prefix + "_library.png", "exhibition", hall.key(), array("the settlement's library with the scribe at the lectern")));
+                }
             }
         }
         plan.add(onServer("audit the rigs", server -> {
@@ -986,6 +991,8 @@ public final class ClientCheck {
                     sheetStep(97, "CAST", "ingot", 1)), 97, "trtr:crucible_furnace")));
             Notebook.markSite(player, "malachite_float", new BlockPos(120, 64, -48));
             Notebook.reading(player, "assay_bench", "message.trtr.knowledge.assayed", "#" + TRTRItems.FLINT.get().getDescriptionId());
+            Notebook.wroteDown(player, "temper", "deed.trtr.temper", List.of("#enchantment.minecraft.sharpness"));
+            Notebook.wroteDown(player, "machine_tools", "deed.trtr.machine_tools", List.of("#enchantment.minecraft.efficiency"));
             Notebook.open(player);
         }));
         plan.add(await("notebook screen", () -> minecraft.screen instanceof NotebookScreen, 20 * 20));

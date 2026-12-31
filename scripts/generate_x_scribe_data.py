@@ -21,6 +21,10 @@ tag('item', 'scribe/binding', [MC + 'leather', 'trtr:tanned_leather', 'trtr:tawe
 # ---- sugar cane for those who live far from the water (paper has no other source)
 write('data/trtr/trtr/trader_goods/scribe.json', {'goods': [{'item': MC + 'sugar_cane', 'min_level': 1, 'count': 8, 'freight': 1.5}]})
 
+# ---- what ink is worth: charcoal, a bone and a few minutes (the grid recipe is written with tags, which have no price)
+write('data/trtr/trtr/economy/scribe.json', {'routes': [
+    {'id': 'ink_stick', 'output': 'trtr:ink_stick', 'count': 4, 'inputs': {'trtr:charcoal_powder': 2, MC + 'bone': 1}, 'hours': 0.1, 'min_level': 0}]})
+
 # ---- the deeds: id -> (Chinese, English, proofs). "What the player has done", in words that say what to do.
 DEEDS = {
     'temper': ('把钢淬火再回火', 'quench a piece of steel and temper it', [{'milestone': 'iron/temper_colour'}]),
@@ -132,10 +136,10 @@ lang({
     'screen.trtr.scribe.shelves': ('书架 %s（%s 架到顶）', '%s shelves (%s is full)'),
     'screen.trtr.scribe.need_shelves': ('要 %s 架书，现有 %s', 'Takes %s shelves; there are %s'),
     'screen.trtr.scribe.cost': ('用料：纸 %s、墨 %s、皮革 %s', 'Uses paper %s, ink %s, leather %s'),
-    'screen.trtr.scribe.stock': ('仓库里有：纸 %s、墨 %s、皮革 %s', 'In store: paper %s, ink %s, leather %s'),
+    'screen.trtr.scribe.stock': ('仓库里有：纸 %s、墨 %s、皮革 %s', 'Stored: paper %s, ink %s, leather %s'),
     'screen.trtr.scribe.days': ('大约 %s 天', 'About %s days'),
-    'screen.trtr.scribe.read_by': ('学堂里照着学得快：%s', 'Teaches at a school: %s'),
-    'screen.trtr.scribe.missing': ('还没做成过：%s', 'You have not yet: %s'),
+    'screen.trtr.scribe.read_by': ('学堂里照着学得快：%s', 'School: %s'),
+    'screen.trtr.scribe.missing': ('还没做成过：%s', 'Not done yet: %s'),
     'screen.trtr.scribe.and': ('；', '; '),
     'screen.trtr.scribe.order': ('订一本', 'Order a Copy'),
     'screen.trtr.scribe.cancel': ('点一下撤掉这一本', 'Click to take this off the list'),
