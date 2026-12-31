@@ -3828,7 +3828,7 @@
   "advancement.trtr.electric.xray": "看见骨头",
   "advancement.trtr.electric.xray.desc": "照得久了，手会在好些天以后才疼起来。",
   "block.trtr.sintering_bottle": "自热烧结瓶",
-  "tooltip.trtr.sintering_bottle": "接交流电，通氢气；压制条自己当电阻丝烧到快化",
+  "tooltip.trtr.sintering_bottle": "接交流电，11 kW，用母线接；通氢气，压制条自己当电阻丝烧到快化",
   "block.trtr.swaging_machine": "旋锻拉丝机",
   "tooltip.trtr.swaging_machine": "接轴，3 kW，通煤气；装一只钻石拉模，放烧结条",
   "block.trtr.valve_bench": "制管台",

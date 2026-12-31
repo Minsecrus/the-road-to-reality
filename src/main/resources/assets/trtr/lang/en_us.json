@@ -3828,7 +3828,7 @@
   "advancement.trtr.electric.xray": "Bones on a Screen",
   "advancement.trtr.electric.xray.desc": "Stay in it too long, and the hand begins to hurt only days later.",
   "block.trtr.sintering_bottle": "Sintering Bottle",
-  "tooltip.trtr.sintering_bottle": "Alternating current and hydrogen: the pressed bar heats itself almost to melting",
+  "tooltip.trtr.sintering_bottle": "Alternating current, 11 kW, so give it a busbar, and hydrogen: the pressed bar heats itself almost to melting",
   "block.trtr.swaging_machine": "Swaging and Drawing Machine",
   "tooltip.trtr.swaging_machine": "On a shaft, 3 kW, with fuel gas; fit a diamond die and feed it sintered bars",
   "block.trtr.valve_bench": "Valve Bench",

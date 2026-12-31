@@ -46,13 +46,14 @@ final class ValveRigs {
 
     static void register() {
         add(Hall.ELECTRONICS, "vacuum_works", 14, 8, rig -> {
-            // One turbine turns the alternator, the fore pump and the drawing machine; the cable runs in a trench under the devices.
+            // One turbine turns the alternator, the fore pump and the drawing machine; the busbar runs in a trench under the devices:
+            // the sintering bottle alone takes as much as a wire will carry.
             rig.turbine(1, 1, 5);
             rig.set(1, 0, 2, "gearbox");
             for (int x = 2; x <= 9; x++) rig.set(x, 0, 2, x == 6 || x == 9 ? "gearbox" : "wooden_shaft[axis=x]");
             rig.set(1, 0, 3, "alternator[facing=north]");
-            rig.wire(1, -1, 3, "overhead_wire");
-            for (int x = 1; x <= 8; x++) rig.wire(x, -1, 4, "overhead_wire");
+            rig.wire(1, -1, 3, "busbar");
+            for (int x = 1; x <= 8; x++) rig.wire(x, -1, 4, "busbar");
             rig.set(6, 0, 3, "rotary_vacuum_pump[facing=north]");
             rig.set(9, 0, 3, "swaging_machine[facing=north]");
             rig.set(2, 0, 4, "tungsten_lamp[facing=south]");

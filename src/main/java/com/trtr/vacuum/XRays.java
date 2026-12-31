@@ -20,7 +20,7 @@ import net.minecraft.world.phys.AABB;
  * X 射线出管子以后：沿朝向走一条直线，碰到整格的方块为止；路上的活物和荧光屏前挂的东西照出影子。
  *
  * <p><b>剂量的接口</b>：{@link #registerBeamListener}。机器每出一秒束就报一次 {@link Beam}。
- * 有人登记，剂量就归他算；没人登记时这里自己按皮肤红斑的门槛烫伤照久了的人。
+ * 荧光屏挡不住束，屏后面的人也在里面。有人登记，剂量就归他算；没人登记时这里自己按皮肤红斑的门槛烫伤照久了的人。
  */
 public final class XRays {
     /** 光束能走多远，格。 */
@@ -67,7 +67,13 @@ public final class XRays {
             screen.image(level, beam, hit.isEmpty() ? null : hit.get(0));
         }
         for (BeamListener listener : LISTENERS) listener.beam(level, beam);
-        if (LISTENERS.isEmpty()) hit.forEach(living -> redden(living, beam));
+        if (!LISTENERS.isEmpty()) return;
+        // The screen does not stop the beam: whoever looks at it from straight behind is in it too.
+        if (level.getBlockEntity(end) instanceof FluoroscopeBlockEntity) {
+            AABB behind = AABB.encapsulatingFullBlocks(end.relative(beam.direction()), end.relative(beam.direction(), 3)).deflate(0.2);
+            hit.addAll(level.getEntitiesOfClass(LivingEntity.class, behind));
+        }
+        hit.forEach(living -> redden(living, beam));
     }
 
     private static final String SKIN = "trtr_xray_skin", SKIN_AT = "trtr_xray_skin_at", SEEN = "trtr_xray_seen";

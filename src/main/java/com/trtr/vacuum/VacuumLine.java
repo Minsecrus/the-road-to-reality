@@ -9,7 +9,6 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * 真空管路：排气台、扩散泵、油泵、真空计一台挨一台就通着，不另拉管子——高真空的管子本来就要又短又粗。
@@ -68,12 +67,6 @@ public final class VacuumLine {
     public double pressure() {
         for (VacuumPart part : parts) if (part instanceof ExhaustBenchBlockEntity bench && bench.pumping()) return bench.gas().pa;
         return Double.NaN;
-    }
-
-    @Nullable
-    public ExhaustBenchBlockEntity bench() {
-        for (VacuumPart part : parts) if (part instanceof ExhaustBenchBlockEntity bench) return bench;
-        return null;
     }
 
     private VacuumLine() {}

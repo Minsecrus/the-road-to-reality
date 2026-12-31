@@ -122,7 +122,7 @@ for name, (icon, zh, en, zh_text, en_text) in NODES.items():
 
 # ---- texts
 NAMES = {
-    'sintering_bottle': ('自热烧结瓶', 'Sintering Bottle', '接交流电，通氢气；压制条自己当电阻丝烧到快化', 'Alternating current and hydrogen: the pressed bar heats itself almost to melting'),
+    'sintering_bottle': ('自热烧结瓶', 'Sintering Bottle', '接交流电，11 kW，用母线接；通氢气，压制条自己当电阻丝烧到快化', 'Alternating current, 11 kW, so give it a busbar, and hydrogen: the pressed bar heats itself almost to melting'),
     'swaging_machine': ('旋锻拉丝机', 'Swaging and Drawing Machine', '接轴，3 kW，通煤气；装一只钻石拉模，放烧结条', 'On a shaft, 3 kW, with fuel gas; fit a diamond die and feed it sintered bars'),
     'valve_bench': ('制管台', 'Valve Bench', '通煤气；从芯柱到封壳一件一件装。潜行空手右键调刚装上那件的尺寸', 'Needs fuel gas. Build a valve piece by piece; sneak-click with an empty hand to set the size of the last piece'),
     'exhaust_bench': ('排气台', 'Exhaust Bench', '挨着真空泵、接电；空手右键走一步：抽气、烘烤、烧电极、封口', 'Beside a vacuum pump, on the grid; each empty-handed click is the next step: pump, bake, heat the electrodes, seal'),
