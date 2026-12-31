@@ -47,9 +47,13 @@ public final class RetortRules {
         double mercury = temperatureK >= MERCURY.boilK() ? hot.amountOf(MERCURY) : 0;
         double sulfur = temperatureK >= SULFUR.boilK() ? hot.amountOf(SULFUR) : 0;
         double trioxide = hot.amountOf(SULFUR_TRIOXIDE);
+        double germanium = 0;
         if (zinc > 0) {
             condensate = condensate.plus(ZINC, zinc * ZINC_RECOVERY);
             lost = lost.plus(ZINC_OXIDE, zinc * (1 - ZINC_RECOVERY));
+            // 锗的低价氧化物也挥发：一半随锌烟跑进烟道，一半留在罐里的渣中。锗就是从这两样下脚里收的。
+            germanium = hot.amountOf(com.trtr.semiconductor.SemiconductorSubstances.GERMANIUM_DIOXIDE) / 2;
+            lost = lost.plus(com.trtr.semiconductor.SemiconductorSubstances.GERMANIUM_DIOXIDE, germanium);
         }
         if (mercury > 0) {
             condensate = condensate.plus(MERCURY, mercury * MERCURY_RECOVERY);
@@ -63,7 +67,7 @@ public final class RetortRules {
             condensate = condensate.plus(SULFUR_TRIOXIDE, trioxide * TRIOXIDE_RECOVERY);
             lost = lost.plus(SULFUR_TRIOXIDE, trioxide * (1 - TRIOXIDE_RECOVERY));
         }
-        Mixture residue = hot.plus(ZINC, -zinc).plus(MERCURY, -mercury).plus(SULFUR, -sulfur)
+        Mixture residue = hot.plus(com.trtr.semiconductor.SemiconductorSubstances.GERMANIUM_DIOXIDE, -germanium).plus(ZINC, -zinc).plus(MERCURY, -mercury).plus(SULFUR, -sulfur)
                 .plus(SULFUR_TRIOXIDE, -trioxide);
         Mixture solids = residue.withoutGases();
         lost = lost.plusAll(residue.filter(substance -> !solids.contains(substance)).atTemperature(Heat.AMBIENT_K));

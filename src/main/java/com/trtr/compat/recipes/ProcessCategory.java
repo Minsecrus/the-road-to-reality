@@ -47,6 +47,8 @@ public enum ProcessCategory {
     ELECTRIC_HEAT("trtr:resistance_furnace", "trtr:arc_furnace"),
     SYNTHESIS("trtr:ammonia_converter", "trtr:gas_producer", "trtr:shift_converter", "trtr:gas_compressor",
             "trtr:ammonia_burner", "trtr:bayer_digester", "trtr:rotary_kiln", "trtr:tube_furnace", "trtr:steel_ladle"),
+    SEMICONDUCTOR("trtr:crystal_puller", "trtr:chlorination_bed", "trtr:rectifying_column", "trtr:siemens_reactor", "trtr:zone_refiner",
+            "trtr:wafer_saw", "trtr:diffusion_furnace", "trtr:etching_sink", "trtr:clean_bench", "trtr:mask_aligner"),
     REACTION("trtr:crucible");
 
     private final List<String> workstations;

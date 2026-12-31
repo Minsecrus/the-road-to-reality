@@ -30,7 +30,9 @@ public enum OreType {
     BANDED_IRON("trtr:banded_iron", true, ore("hematite", 4.5), ore("magnetite", 1), gangue("silica", 14)),
     SIDERITE("trtr:siderite_ore", true, ore("siderite", 8), minor("pyrolusite", 0.3), gangue("silica", 5)),
     GALENA("trtr:galena_ore", true, ore("galena", 8), minor("sphalerite", 3), minor("silver", 0.02), gangue("calcium_carbonate", 6)),
-    SPHALERITE("trtr:sphalerite_ore", true, ore("sphalerite", 7), minor("galena", 1), gangue("calcium_carbonate", 6)),
+    /** 闪锌矿的晶格里顶着锌的位置，藏着锗、铟、镓：真实的精矿里锗最多到千分之三，这里取这个上限，铟、镓按成分表记得住的最小量级。 */
+    SPHALERITE("trtr:sphalerite_ore", true, ore("sphalerite", 7), minor("galena", 1), minor("germanium_sulfide", 0.02),
+            minor("indium_sulfide", 0.004), minor("gallium_sulfide", 0.004), gangue("calcium_carbonate", 6)),
     SMITHSONITE("trtr:smithsonite_ore", true, ore("smithsonite", 6), minor("goethite", 1), gangue("calcium_carbonate", 6)),
     SILVER("trtr:silver_ore", true, ore("acanthite", 0.8), ore("silver", 0.4), minor("galena", 1), gangue("silica", 14)),
     GOLD_QUARTZ("minecraft:gold_ore", true, ore("gold", 0.05), minor("pyrite", 0.5), gangue("silica", 22)),
