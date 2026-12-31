@@ -98,6 +98,7 @@ public final class BronzeModule {
 | 看一遍存着气体的密闭空间（格子、气体），按里面的东西做事（爆鸣） | `Atmosphere.forEachPocket(level, visitor)`；取走气体用 `Atmosphere.take` |
 | 新职业 | 继承 `settler.Profession`，`Professions.register`；工位、最低等级、`plan` 返回下一步；夜里也干活、一个工位要几个人、别的不能指派的理由各有一个方法；"带徒弟"的凭据物覆写 `proof(ItemStack)`，或直接调 `Mastery.grant / grantNear`（移民模块） |
 | 工人操作只收 `Player` 的设备 | `settler.Hands.click / with`：借假玩家走玩家点击的同一段代码（移民模块） |
+| 抄书人写得出的书：附魔、要做成过的事、学堂里谁照着学 | 数据 `data/<ns>/trtr/scribe/*.json`，格式见 `settler.ScribeBooks`；没有物品可以作证的事，做成时调 `Mastery.grant(level, player, "<名字>")`，数据里写 `{"trade": "<名字>"}`。他用的纸、墨、皮革是物品标签 `trtr:scribe/sheets`、`ink`、`binding`（[048](048-scribe.md)） |
 | 自己的设备也能录配料单 | `settler.ChargeSheets.registerDevice(谓词)`；`FurnaceBlockEntity` 派生的炉窑和容器默认就能录（移民模块） |
 | 能灌油断路器的油（以后变压器也用） | 物品标签 `trtr:insulating_oil` |
 | 物品的价值 | 数据 `data/<ns>/trtr/economy/*.json`：`values` 里写物品、`#标签`、`~物质 id`（每 mol）、`~~元素符号`（每 mol 游离态）的种子，`routes` 里写工艺路线；合成配方自动成为路线；代码里 `Economy.registerRoute`。带成分的物品按成分定价，不用另写（移民模块） |

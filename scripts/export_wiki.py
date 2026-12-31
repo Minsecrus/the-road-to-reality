@@ -445,7 +445,7 @@ EXACT = {  # what the patterns below would sort wrongly
     '建材': 'gravel_road packed_road rammed_road slag_road slag_paving wooden_track lean_to gob_fill',
     '工具': 'saw_blade notebook wheelbarrow back_basket ox_cart steam_locomotive barge',
     '零件': 'gauge pressure_gauge water_gauge safety_valve valve_gear barrel_hoop barrel_stave gear_blank cut_gear',
-    '材料': 'mercury_flask brine_pot flask_glass red_mud'}
+    '材料': 'mercury_flask brine_pot flask_glass red_mud ink_stick'}
 EXACT = {name: group for group, names in EXACT.items() for name in names.split()}
 PART = re.compile(r'(_head$|_mold$|mold_blank|gear|shaft$|bearing|bushing|cylinder|frame$|lead_screw|roll$|spoke|paddle|stave|hoop|nail|electrode|anode|governor|feed_pump|insulator|'
                   r'fittings|gauge|liner|catalyst|gauze|_net$|cupel$|millstone_blank|grinding_balls|drive_belt|arrowhead|spearhead|stirring_rod|sample|grate|chain|draw_plate|crucible$)')
@@ -676,6 +676,8 @@ def main() -> None:
     save('categories', categories)
     save('deposits', places)
     save('reactions', reactions)
+    save('books', [{'name': text(book['name']), 'deeds': [text(deed) for deed in book['deeds']], 'shelves': book['shelves'],
+                    'days': round(book['days'], 1), 'readBy': [text(trade) for trade in book['read_by']]} for book in WIKI['books']])
     count = defaultdict(int)
     for page in pages.values():
         count[page['group']] += 1
