@@ -77,8 +77,8 @@ public final class OrganicModule {
 
     /** 木干馏釜。 */
     public static final DeferredBlock<SynthesisBlock> WOOD_RETORT = block("wood_retort",
-            () -> new SynthesisBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE)
-                    .strength(2.5F).sound(SoundType.STONE).noOcclusion(), WoodRetortBlockEntity::new) {
+            () -> new com.trtr.synthesis.RunningSynthesisBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_ORANGE)
+                    .strength(2.5F).sound(SoundType.STONE).noOcclusion(), WoodRetortBlockEntity::new, 7) {
                 @Override
                 protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState state,
                         net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,
@@ -95,8 +95,8 @@ public final class OrganicModule {
 
     /** 热压模。 */
     public static final DeferredBlock<SynthesisBlock> MOULDING_PRESS = block("moulding_press",
-            () -> new SynthesisBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
-                    .strength(2.5F).sound(SoundType.METAL).noOcclusion(), MouldingPressBlockEntity::new) {
+            () -> new com.trtr.synthesis.RunningSynthesisBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL)
+                    .strength(2.5F).sound(SoundType.METAL).noOcclusion(), MouldingPressBlockEntity::new, 0) {
                 @Override
                 protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState state,
                         net.minecraft.world.level.BlockGetter level, net.minecraft.core.BlockPos pos,

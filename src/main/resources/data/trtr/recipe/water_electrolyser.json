@@ -14,7 +14,7 @@
       "tag": "minecraft:planks"
     },
     "N": {
-      "item": "trtr:porcelain_insulator"
+      "tag": "trtr:insulators"
     }
   },
   "result": {

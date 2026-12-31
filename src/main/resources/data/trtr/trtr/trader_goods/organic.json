@@ -1,0 +1,22 @@
+{
+  "goods": [
+    {
+      "item": "trtr:mauve_cloth",
+      "min_level": 7,
+      "count": 4,
+      "freight": 0.5
+    },
+    {
+      "item": "trtr:turkey_red_cloth",
+      "min_level": 7,
+      "count": 4,
+      "freight": 0.5
+    },
+    {
+      "item": "trtr:salicylic_acid",
+      "min_level": 7,
+      "count": 8,
+      "freight": 0.2
+    }
+  ]
+}

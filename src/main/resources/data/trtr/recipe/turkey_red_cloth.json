@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:alizarin"
+    },
+    {
+      "item": "trtr:alum"
+    },
+    {
+      "item": "trtr:cloth"
+    }
+  ],
+  "result": {
+    "id": "trtr:turkey_red_cloth",
+    "count": 1
+  }
+}
