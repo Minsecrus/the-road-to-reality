@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 
 /**
  * 机械网络的每秒结算（docs/018 机械动力 模型）。只算功率，不算转速和扭矩。
@@ -69,13 +70,20 @@ public final class PowerSettlement {
     /** 结算一个网络并把结果写回它的每个节点。 */
     public static <K, N extends PowerNode, E extends PowerLink> Result settle(NetworkGraph<K, N, E> graph,
             NetworkGraph.Component<K> component) {
+        return settle(graph, component, key -> true);
+    }
+
+    /** @param awake 这个节点能不能干活；不能的只传动，不出力、不耗功，也不知道结果 */
+    public static <K, N extends PowerNode, E extends PowerLink> Result settle(NetworkGraph<K, N, E> graph,
+            NetworkGraph.Component<K> component, Predicate<K> awake) {
         double supply = 0;
         double rated = 0;
         Set<K> sources = new HashSet<>();
         List<Load<K>> loads = new ArrayList<>();
         List<EnergyBuffer> buffers = new ArrayList<>();
         // Endpoints may change the world (and so the graph) while they work: iterate over a copy.
-        List<K> keys = new ArrayList<>(component.nodes());
+        List<K> keys = component.nodes().stream().filter(awake).toList();
+        if (keys.isEmpty()) return Result.IDLE;
         for (K key : keys) {
             N node = graph.node(key);
             double provides = node.supplyWatts();

@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
 /**
@@ -22,6 +24,16 @@ public final class NetworkType<N, E> {
     @FunctionalInterface
     public interface Settler<N, E> {
         void settle(Level level, NetworkGraph<BlockPos, N, E> graph, NetworkGraph.Component<BlockPos> component);
+    }
+
+    /**
+     * pos 处的设备此刻能不能干活：和原版的方块实体同一条线，区块在运转才算。
+     * <p>
+     * 区块离开运转范围以后还会在内存里留一阵，里面的设备也还在图上。这时去看它的方块，会把区块重新拉进来，过后又卸，下一秒再来一遍，
+     * 于是永远卸不掉。所以停着的节点只当一段轴、一段导线，不问它要什么、给什么，也不告诉它结果。
+     */
+    public static boolean awake(Level level, BlockPos pos) {
+        return !(level instanceof ServerLevel server) || server.shouldTickBlocksAt(ChunkPos.asLong(pos));
     }
 
     private static final List<NetworkType<?, ?>> ALL = new CopyOnWriteArrayList<>();

@@ -133,6 +133,8 @@ public final class ElectricNetwork {
             }
         }
         if (pruned) return;
+        keys.removeIf(key -> !graph.node(key).alwaysAwake() && !NetworkType.awake(level, key));
+        if (keys.isEmpty()) return;
         epoch++;
         dynamoFed = false;
         List<GridAware> generators = new ArrayList<>();
@@ -150,7 +152,7 @@ public final class ElectricNetwork {
                         (battery.capacityJoules() - battery.storedJoules()) / ElectricSettlement.BATTERY_EFFICIENCY);
             }
         }
-        ElectricSettlement.Result result = ElectricSettlement.settle(graph, component);
+        ElectricSettlement.Result result = ElectricSettlement.settle(graph, component, keys);
         lastResult = result;
         dynamoFed = false;
         // What the generators should aim for next second.

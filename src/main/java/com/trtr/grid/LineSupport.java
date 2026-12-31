@@ -88,6 +88,11 @@ public final class LineSupport implements ElectricNode, ElectricNetwork.Protecti
     }
 
     @Override
+    public boolean alwaysAwake() {
+        return true;
+    }
+
+    @Override
     public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
         // An alternating supply that is there but not drawn on is live all the same; a dynamo says nothing about whether it turns.
         boolean live = result.generation() > 0 || result.battery() > 0 || result.supply().alternating() && result.sources() > 0;

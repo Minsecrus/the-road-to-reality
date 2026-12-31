@@ -25,6 +25,11 @@ public interface ElectricNode {
         return 0;
     }
 
+    /** 不靠方块活着：架空线的支点记在世界数据里，区块停了照样带电。其余的见 {@link NetworkType#awake}。 */
+    default boolean alwaysAwake() {
+        return false;
+    }
+
     /** 这一段的电阻，欧姆。导线用 {@link ElectricSettlement#segmentResistance}；设备本身通常为 0。 */
     default double resistanceOhm() {
         return 0;

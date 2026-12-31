@@ -1,5 +1,8 @@
 package com.trtr;
 
+import net.minecraft.world.level.ChunkPos;
+import java.util.List;
+import java.util.ArrayList;
 import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Oils;
@@ -171,6 +174,29 @@ public class EngineGameTests {
                     || pos.getZ() == from.getZ() || pos.getZ() == to.getZ();
             if (wall && helper.getBlockState(pos).isAir()) helper.setBlock(pos, Blocks.GLASS);
         }
+    }
+
+    /**
+     * 人走了，厂房要卸得掉。区块停下以后设备还在网络上留一阵；结算去看它们的方块，就会把区块拉回来。二十几张网错开着每刻都有一张在看，
+     * 区块便永远进进出出，慢机器上连新区块都生成不出来。
+     */
+    @GameTest(template = "empty", batch = "engine_left", timeoutTicks = 1500)
+    public static void anEngineHouseLeftAloneIsUnloaded(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ChunkPos chunk = new ChunkPos(helper.absolutePos(new BlockPos(3200, 1, 0)));
+        level.setChunkForced(chunk.x, chunk.z, true);
+        List<BlockPos> engines = new ArrayList<>();
+        for (int i = 0; i < 28; i++) {
+            BlockPos pos = chunk.getBlockAt(3 + i % 4 * 4, helper.absolutePos(BlockPos.ZERO).getY() + 1, 1 + i / 4 * 2);
+            level.setBlockAndUpdate(pos, EngineModule.PETROL_ENGINE.get().defaultBlockState());
+            engines.add(pos);
+        }
+        var graph = MechanicalNetwork.TYPE.graph(level);
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(engines.stream().allMatch(graph::contains), "The engines are on their networks");
+            level.setChunkForced(chunk.x, chunk.z, false);
+            helper.succeedWhen(() -> helper.assertTrue(engines.stream().noneMatch(graph::contains), "Their chunk goes away"));
+        });
     }
 
     /** 车夫用旗边的桶给汽车加满油，摇着，装上二十叠石头，穿过两格宽的门洞、翻过两格高的坎开到仓库，卸空开回来。没有牛。 */

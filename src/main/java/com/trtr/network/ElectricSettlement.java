@@ -107,7 +107,12 @@ public final class ElectricSettlement {
     /** 结算一个电网并把结果写回它的每个节点。 */
     public static <K, N extends ElectricNode, E> Result settle(NetworkGraph<K, N, E> graph,
             NetworkGraph.Component<K> component) {
-        List<K> keys = new ArrayList<>(component.nodes());
+        return settle(graph, component, new ArrayList<>(component.nodes()));
+    }
+
+    /** @param keys 能干活的节点；其余的只导电，不供电、不用电，也不知道结果 */
+    public static <K, N extends ElectricNode, E> Result settle(NetworkGraph<K, N, E> graph,
+            NetworkGraph.Component<K> component, List<K> keys) {
         double generation = 0;
         double demand = 0;
         int[] declared = new int[1];

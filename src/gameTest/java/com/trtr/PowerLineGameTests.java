@@ -213,7 +213,7 @@ public class PowerLineGameTests {
         });
     }
 
-    /** 三档 150 米：中间两座塔的区块卸掉了，对面的电池还在供电，因为近处有人。 */
+    /** 三档 150 米：中间那座塔的区块卸掉了，对面的电池还在供电，因为近处有人。 */
     @GameTest(template = "empty", timeoutTicks = 600)
     public static void aLongLineCrossesUnloadedChunks(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -242,7 +242,7 @@ public class PowerLineGameTests {
         player.teleportTo(level, helper.absolutePos(near).getX() + 0.5, helper.absolutePos(near).getY() + 2, helper.absolutePos(near).getZ() + 0.5, 0, 0);
         player.setNoGravity(true);
         helper.runAfterDelay(400, () -> {
-            boolean middle = level.isLoaded(helper.absolutePos(towers[1])) || level.isLoaded(helper.absolutePos(towers[2]));
+            boolean middle = level.isLoaded(helper.absolutePos(towers[2])); // the player still sees the first one, 150 m off
             boolean far = level.isLoaded(helper.absolutePos(towers[3]));
             ElectricSettlement.Result result = settle(helper, near);
             level.getServer().getPlayerList().remove(player);
