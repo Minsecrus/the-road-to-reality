@@ -2,6 +2,8 @@ package com.trtr.electric;
 
 import com.trtr.network.ElectricSupply;
 import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.power.Paced;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -85,6 +87,7 @@ public class AlternatorBlockEntity extends DynamoBlockEntity {
     private double pulled;
     private BlockPos leader;
     private int thrown;
+    private double pace = 1;
 
     public AlternatorBlockEntity(BlockPos pos, BlockState state) {
         super(ElectricModule.ALTERNATOR_ENTITY.get(), pos, state);
@@ -97,7 +100,18 @@ public class AlternatorBlockEntity extends DynamoBlockEntity {
     }
 
     public double hertz() {
-        return pulled > 0 ? pulled : Synchronism.RATED_HERTZ * Math.max(0, ratio()) + TRIMS[trim];
+        return pulled > 0 ? pulled : Synchronism.RATED_HERTZ * Math.max(0, ratio()) * pace + TRIMS[trim];
+    }
+
+    /** 带着这根轴的机器转得比额定快多少慢多少：没装调速器的蒸汽机、内燃机随负荷漂，频率跟着漂。水轮一类不管转速的按 1。 */
+    private double shaftPace() {
+        var component = networkComponent();
+        if (component == null) return 1;
+        List<BlockPos> drivers = component.cached("trtr:paced", () -> component.nodes().stream()
+                .filter(pos -> level.isLoaded(pos) && level.getBlockEntity(pos) instanceof Paced).toList());
+        double fastest = 0;
+        for (BlockPos pos : drivers) if (level.getBlockEntity(pos) instanceof Paced paced) fastest = Math.max(fastest, paced.pace());
+        return fastest > 0 ? fastest : 1;
     }
 
     @Override
@@ -114,6 +128,7 @@ public class AlternatorBlockEntity extends DynamoBlockEntity {
     protected void work(double ratio) {
         phase = ((Rotor) electricNode()).phase();
         phaseTick = level.getGameTime();
+        pace = shaftPace();
         super.work(ratio);
         if (thrown > 0) thrown--;
         if (ratio <= 0) {
