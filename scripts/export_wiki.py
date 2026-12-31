@@ -281,6 +281,7 @@ BY_HAND = {
     'liquation_cake': '含银粗铜和铅同炉熔化，浇锭', 'silver_button': '{crude_lead}放在{cupellation_hearth}的灰皿上吹，铅吹尽后留下', 'silver_ingot': '银扣进{crucible_furnace}浇锭',
     'zinc_ingot': '{zinc_retort}里用木炭还原炉甘石', 'brass_ingot': '铜和锌同炉熔化，或敲开烧好的{cementation_crucible}', 'bone_ash': '骨头入窑烧',
     'carbon_filament': '{filament_pack}入窑烧',
+    'dry_cell': '{zinc_ingot}、软锰矿、木炭和氯化铵晶体在合成格里配，一次最多四节', 'spent_dry_cell': '{dry_cell}用完了剩下的',
     'litharge': '灰吹时拿锹从灰皿边上耙', 'amalgam': '{mercury_flask}和含金银的{crushed_ore}合成', 'spent_cupel': '灰吹完一炉，换下来的灰皿',
     'mercury_flask': '{zinc_retort}里蒸朱砂', 'sulfur': '{zinc_retort}里蒸自然硫或黄铁矿', 'green_vitriol': '黄铁矿铺在{weathering_bed}上风化',
     'cementation_crucible': '铜锭、炉甘石、木炭和{crucible}合成，再入窑烧', 'wooden_milk_bucket': '拿空{wooden_bucket}对着成年的牛或山羊右键',

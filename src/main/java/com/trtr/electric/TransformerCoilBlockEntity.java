@@ -44,6 +44,8 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     protected Role role = Role.IDLE;
     private int wires;
     private Composition winding = Composition.EMPTY;
+    /** 铁芯的铁损，软铁片是 1；硅钢片减半（和发电机的铁芯一样）。 */
+    private double coreLoss = 1;
     /** 这一侧的网要对面送来多少，W；连同它的无功。 */
     private double wanted;
     private double wantedVars;
@@ -93,7 +95,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     }
 
     private double efficiency() {
-        return Math.max(0.1, 1 - COPPER_LOSS * Conductors.relativeResistance(winding.toMixture()) - IRON_LOSS);
+        return Math.max(0.1, 1 - COPPER_LOSS * Conductors.relativeResistance(winding.toMixture()) - IRON_LOSS * coreLoss);
     }
 
     // ---- electric side
@@ -338,12 +340,31 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         tag.putInt("wires", wires);
         tag.put("winding", com.trtr.component.MixtureNbt.write(winding.toMixture()));
         tag.putInt("role", role.ordinal());
+        if (coreLoss != 1) tag.putDouble("core_loss", coreLoss);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        coreLoss = input.getOrDefault(ElectricModule.CORE_LOSS.get(), 1.0);
+    }
+
+    @Override
+    protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        if (coreLoss != 1) builder.set(ElectricModule.CORE_LOSS.get(), coreLoss);
+    }
+
+    @Override
+    public void removeComponentsFromTag(CompoundTag tag) {
+        tag.remove("core_loss");
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         wires = Math.min(MAX_WIRES, Math.max(0, tag.getInt("wires")));
+        coreLoss = tag.contains("core_loss") ? tag.getDouble("core_loss") : 1;
         winding = Composition.of(com.trtr.component.MixtureNbt.read(tag.getCompound("winding")));
         role = Role.values()[Math.floorMod(tag.getInt("role"), Role.values().length)];
     }

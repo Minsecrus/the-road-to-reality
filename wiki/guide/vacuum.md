@@ -6,7 +6,7 @@ icon: trtr:triode
 
 钨丝灯比碳丝灯省一半多的电，电子管让一点点电压管住大电流，X 射线管看得穿皮肉。三样都靠同两件事：一根熔点最高的丝，和一个抽得干净的玻璃壳。
 
-要先有交流电（见“电”）、氢气、煤气、<Item id="trtr:tube_furnace" />、玻璃窑和退火窑。大管子还要 <Item id="trtr:air_liquefier" />。
+要先有交流电（见“交流电与变压器”）、氢气、煤气、<Item id="trtr:tube_furnace" />、玻璃窑和退火窑。大管子还要 <Item id="trtr:air_liquefier" />。
 
 下面几台设备的气都这样接：储气柜和设备之间放一节 <Item id="trtr:gas_pipe" />，给储气柜一个红石信号，它就往外送；设备装满了，剩下的留在柜里。
 
