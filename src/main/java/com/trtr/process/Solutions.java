@@ -4,6 +4,7 @@ import java.util.Map;
 
 import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Mixture;
+import com.trtr.chem.Oils;
 import com.trtr.chem.ReactionRegistry;
 import com.trtr.chem.Solubility;
 import com.trtr.chem.Solution;
@@ -91,6 +92,10 @@ public final class Solutions {
             if (excess <= EPS || (keepDeliquescent && Solubility.isDeliquescent(solute))
                     || solute.phaseAt(temperature) == Substance.Phase.GAS) {
                 // 溶解的气体（HCl、NH3、Cl2）不结晶：过饱和的部分留在液里，由加热赶出。
+                continue;
+            }
+            if (Oils.isOil(solute) && solute.phaseAt(temperature) == Substance.Phase.LIQUID) {
+                // 液态的油是一层，不是晶体（chem.Oils）；冻到凝固点以下才析出（萘、沥青）。
                 continue;
             }
             double amount = Math.min(excess, cropCap * entry.getValue());
