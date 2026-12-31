@@ -136,6 +136,8 @@ public final class PolymerModule {
     public static final DeferredItem<Item> GASKET = item("gasket");
     public static final DeferredItem<Item> RUBBER_BELT = item("rubber_belt");
     public static final DeferredItem<Item> SOLID_TYRE = item("solid_tyre");
+    /** 生胎：帘布缠好、胎面贴好还没硫化的胎坯，进热压模定型硫化。 */
+    public static final DeferredItem<Item> GREEN_TYRE = item("green_tyre");
     public static final DeferredItem<Item> PNEUMATIC_TYRE = item("pneumatic_tyre");
     public static final DeferredItem<LifeItems.GearItem> RUBBER_GLOVES = I("rubber_gloves",
             () -> new LifeItems.GearItem(new Item.Properties().durability(80), EquipmentSlot.CHEST, Gear.RUBBER_GLOVES));
@@ -177,7 +179,7 @@ public final class PolymerModule {
     private static final java.util.Set<String> HINTS = java.util.Set.of("kok_saghyz_seeds", "rubber_root",
             "rubber_coagulum", "rubber_sheet", "vulcanised_rubber", "reinforced_rubber", "ebonite", "carbon_black",
             "rubberised_fabric", "rubber_hose", "gasket", "rubber_belt", "solid_tyre", "pneumatic_tyre",
-            "rubber_gloves", "rubber_boots", "rubber_apron", "polyethylene", "pvc_resin", "ptfe_resin", "buna_rubber",
+            "rubber_gloves", "rubber_boots", "rubber_apron", "green_tyre", "polyethylene", "pvc_resin", "ptfe_resin", "buna_rubber",
             "film", "coil_former", "ptfe_sheet", "ptfe_board", "vulcanising_pan", "autoclave", "soot_channel",
             "extruder", "calender", "insulated_cable", "film_sheet", "pvc_pipe", "plastic_pail", "plastic_tank",
             "ptfe_lined_tank");
@@ -200,6 +202,12 @@ public final class PolymerModule {
 
         // 凝出来的生胶从沉淀里刮成块
         VesselBlockEntity.registerSolidForm(PolymerSubstances.NATURAL_RUBBER, RUBBER_COAGULUM, PolymerRules.COAGULUM_MOL);
+
+        // 有机模块的热压模也压聚合物的活：生胎在模里定型硫化（真实轮胎就在硫化模里出来），PVC 压成线圈骨架
+        com.trtr.organic.MouldingPressBlockEntity.registerMoulding(new com.trtr.organic.MouldingPressBlockEntity.Moulding(
+                GREEN_TYRE, PNEUMATIC_TYRE, 1, null));
+        com.trtr.organic.MouldingPressBlockEntity.registerMoulding(new com.trtr.organic.MouldingPressBlockEntity.Moulding(
+                PVC_RESIN, COIL_FORMER, 1, null));
 
         // 根在捣矿机/磨里碾开，洗出胶乳
         PowerRecipes.registerMilling(stack -> stack.is(RUBBER_ROOT.get()) ? new ItemStack(CRUSHED_RUBBER_ROOT.get()) : null);
@@ -233,6 +241,11 @@ public final class PolymerModule {
             if (stack.is(REINFORCED_RUBBER.get())) {
                 return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.NATURAL_RUBBER, PolymerRules.COAGULUM_MOL)
                         .plus(IronworksChemistry.SULFUR, CURED_SULFUR_MOL).plus(TRTRSubstances.CARBON, TREAD_BLACK_MOL);
+            }
+            if (stack.is(GREEN_TYRE.get()) || stack.is(PNEUMATIC_TYRE.get())) {
+                return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.NATURAL_RUBBER, 2 * PolymerRules.COAGULUM_MOL)
+                        .plus(IronworksChemistry.SULFUR, 2 * CURED_SULFUR_MOL).plus(TRTRSubstances.CARBON, 2 * TREAD_BLACK_MOL)
+                        .plus(TRTRSubstances.CELLULOSE, 1);
             }
             if (stack.is(EBONITE.get())) {
                 return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.NATURAL_RUBBER, PolymerRules.COAGULUM_MOL)

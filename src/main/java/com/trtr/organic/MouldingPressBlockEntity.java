@@ -28,10 +28,29 @@ public class MouldingPressBlockEntity extends SynthesisBlockEntity {
     public static final int RESIN_PER_SHEET = 2;
     public static final int CAPACITY_RESIN = 16;
 
+    /** 模里压的一种活：perPressing 份料出一件 product。milestone 可空。 */
+    public record Moulding(java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> stock,
+            java.util.function.Supplier<? extends net.minecraft.world.level.ItemLike> product, int perPressing,
+            String milestone) {}
+
+    private static final java.util.List<Moulding> MOULDINGS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：压模还能压什么（聚合物模块的生胎、PVC）。电木是头一条。 */
+    public static void registerMoulding(Moulding moulding) {
+        MOULDINGS.add(moulding);
+    }
+
+    static {
+        registerMoulding(new Moulding(() -> OrganicModule.BAKELITE_RESIN.get(), () -> OrganicModule.BAKELITE.get(),
+                RESIN_PER_SHEET, "organic/bakelite"));
+    }
+
     private int resin;
     private int sheets;
     private int seconds;
     private double temperature = Heat.AMBIENT_K;
+    /** 装着哪种料（物品 id）；空串就是还没装。旧存档没有这个字段，按电木读。 */
+    private String charge = "";
 
     public MouldingPressBlockEntity(BlockPos pos, BlockState state) {
         super(OrganicModule.MOULDING_PRESS_ENTITY.get(), pos, state);
@@ -41,43 +60,64 @@ public class MouldingPressBlockEntity extends SynthesisBlockEntity {
         return sheets;
     }
 
+    /** 此刻装着的活：没装料时是电木那条。 */
+    private Moulding moulding() {
+        for (Moulding moulding : MOULDINGS) {
+            if (charge.isEmpty() ? moulding.stock().get().asItem() == OrganicModule.BAKELITE_RESIN.get()
+                    : net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(moulding.stock().get().asItem()).toString().equals(charge)) {
+                return moulding;
+            }
+        }
+        return MOULDINGS.get(0);
+    }
+
     public double temperatureK() {
         return temperature;
     }
 
     @Override
     protected boolean showsRunning() {
-        return resin >= RESIN_PER_SHEET && temperature >= MIN_K;
+        return resin >= moulding().perPressing() && temperature >= MIN_K;
     }
 
     @Override
     public void stepSecond() {
         double fire = fireBelowK();
         temperature = Math.min(JACKET_K, Heat.step(temperature, Double.isNaN(fire) ? Heat.AMBIENT_K : fire));
-        if (resin < RESIN_PER_SHEET || temperature < MIN_K) {
+        Moulding moulding = moulding();
+        if (resin < moulding.perPressing() || temperature < MIN_K) {
             seconds = 0;
             return;
         }
         if (++seconds >= SECONDS) {
             seconds = 0;
-            resin -= RESIN_PER_SHEET;
+            resin -= moulding.perPressing();
             sheets++;
             sound(SoundEvents.ANVIL_USE, 1.4F);
-            if (level instanceof net.minecraft.server.level.ServerLevel server) {
-                com.trtr.knowledge.Milestones.awardNear(server, worldPosition, 16, "organic/bakelite");
+            if (moulding.milestone() != null && level instanceof net.minecraft.server.level.ServerLevel server) {
+                com.trtr.knowledge.Milestones.awardNear(server, worldPosition, 16, moulding.milestone());
             }
         }
     }
 
     @Override
     public boolean wants(ItemStack held) {
-        return held.is(OrganicModule.BAKELITE_RESIN.get()) && resin < CAPACITY_RESIN;
+        if (resin >= CAPACITY_RESIN) return false;
+        for (Moulding moulding : MOULDINGS) {
+            if (!held.is(moulding.stock().get().asItem())) continue;
+            // 一次只压一种料：模里有别的料或还没取走的件就不收
+            return (resin == 0 && sheets == 0) || moulding() == moulding;
+        }
+        return false;
     }
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
         int taken = Math.min(CAPACITY_RESIN - resin, held.getCount());
         if (taken > 0) {
+            if (resin == 0 && sheets == 0) {
+                charge = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
+            }
             resin += taken;
             held.consume(taken, player);
             sound(SoundEvents.SAND_PLACE, 1.0F);
@@ -89,7 +129,7 @@ public class MouldingPressBlockEntity extends SynthesisBlockEntity {
         if (sheets > 0) {
             int taken = Math.min(64, sheets);
             sheets -= taken;
-            com.trtr.crafting.KnappingMenu.give(player, new ItemStack(OrganicModule.BAKELITE.get(), taken));
+            com.trtr.crafting.KnappingMenu.give(player, new ItemStack(moulding().product().get(), taken));
         } else {
             player.displayClientMessage(status(), true);
         }
@@ -97,15 +137,16 @@ public class MouldingPressBlockEntity extends SynthesisBlockEntity {
 
     @Override
     public Component status() {
-        String state = resin < RESIN_PER_SHEET ? "empty" : temperature < MIN_K ? "cold" : "pressing";
+        String state = resin < moulding().perPressing() ? "empty" : temperature < MIN_K ? "cold" : "pressing";
         return Component.translatable("message.trtr.moulding_press.status", Math.round(temperature), resin, sheets,
                 Component.translatable("message.trtr.moulding_press." + state));
     }
 
     @Override
     public void dropContents() {
-        for (int left = resin; left > 0; left -= 64) drop(new ItemStack(OrganicModule.BAKELITE_RESIN.get(), Math.min(64, left)));
-        for (int left = sheets; left > 0; left -= 64) drop(new ItemStack(OrganicModule.BAKELITE.get(), Math.min(64, left)));
+        Moulding moulding = moulding();
+        for (int left = resin; left > 0; left -= 64) drop(new ItemStack(moulding.stock().get(), Math.min(64, left)));
+        for (int left = sheets; left > 0; left -= 64) drop(new ItemStack(moulding.product().get(), Math.min(64, left)));
     }
 
     @Override
@@ -115,6 +156,7 @@ public class MouldingPressBlockEntity extends SynthesisBlockEntity {
         tag.putInt("sheets", sheets);
         tag.putInt("seconds", seconds);
         tag.putDouble("temperature", temperature);
+        if (!charge.isEmpty()) tag.putString("charge", charge);
     }
 
     @Override
@@ -124,5 +166,6 @@ public class MouldingPressBlockEntity extends SynthesisBlockEntity {
         sheets = tag.getInt("sheets");
         seconds = tag.getInt("seconds");
         temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
+        charge = tag.contains("charge") ? tag.getString("charge") : "";
     }
 }
