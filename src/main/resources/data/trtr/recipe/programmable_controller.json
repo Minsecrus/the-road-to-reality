@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "CPC",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "C": {
+      "item": "trtr:integrated_circuit"
+    },
+    "P": {
+      "item": "trtr:printed_circuit_board"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:programmable_controller",
+    "count": 1
+  }
+}

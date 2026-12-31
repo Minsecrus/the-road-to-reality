@@ -1,0 +1,297 @@
+package com.trtr.control;
+
+import java.util.List;
+
+import com.trtr.crafting.KnappingMenu;
+import com.trtr.process.ControlRules;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 可编程控制器（Modicon 084，1969）：插一张程序卡，照卡上的步序表一步一步走。
+ * 背后读设备的数，左右两面收信号，正面、上面、下面各送一路输出。
+ *
+ * <p>一秒钟看一遍（扫描），所以每一步至少占一秒：这是它的扫描周期，和真机一样是写程序时要算进去的。
+ * 停电以后回到第一步重新开始——真的早期可编程控制器没有后备电池，停电就冷启动，所以产线得设计成从头来也不出事。
+ */
+public class SequencerBlockEntity extends ControllerBlockEntity {
+    /** 一台装着集成电路的控制器耗的功率，W。 */
+    public static final double WATTS = 40;
+
+    private ItemStack card = ItemStack.EMPTY;
+    private int at;
+    private int seconds;
+    private int outputs;
+    private double reading = Double.NaN;
+    private Measure measure = Measure.TEMPERATURE;
+    private final int[] inputs = new int[Program.INPUTS];
+    /** 走完一整圈的次数：看得出它真在跑。 */
+    private int rounds;
+
+    public SequencerBlockEntity(BlockPos pos, BlockState state) {
+        super(ControlModule.SEQUENCER_ENTITY.get(), pos, state);
+    }
+
+    @Override
+    protected double watts() {
+        return WATTS;
+    }
+
+    public Program program() {
+        return Program.of(card);
+    }
+
+    public ItemStack cardStack() {
+        return card;
+    }
+
+    public int at() {
+        return at;
+    }
+
+    public int rounds() {
+        return rounds;
+    }
+
+    public Measure measure() {
+        return measure;
+    }
+
+    /** 摆鸡架和游戏测试用：插一张写好的卡。 */
+    public void load(ItemStack card) {
+        this.card = card.copyWithCount(1);
+        at = 0;
+        seconds = 0;
+        rounds = 0;
+        setChanged();
+    }
+
+    public void setMeasure(Measure measure) {
+        this.measure = measure;
+        setChanged();
+    }
+
+    /** 放下去的时候看一眼背后是什么。 */
+    public void pickMeasure() {
+        for (Measure option : Measure.values()) {
+            if (!Double.isNaN(option.read(level, measuredPos()))) {
+                measure = option;
+                setChanged();
+                return;
+            }
+        }
+    }
+
+    @Override
+    protected void second(boolean powered) {
+        reading = measure.read(level, measuredPos());
+        for (int k = 0; k < inputs.length; k++) inputs[k] = readInput(k);
+        Program program = program();
+        if (!powered || program.isEmpty()) {
+            // 停电：输出全落下来，下次来电从第一步重新开始。
+            at = 0;
+            seconds = 0;
+            hold(0);
+            return;
+        }
+        if (at >= program.steps().size()) at = 0;
+        Program.Step step = program.step(at);
+        hold(step.outputs());
+        seconds++;
+        if (!ControlRules.satisfied(step.test(), step.value(), reading, inputs, seconds)) return;
+        int next = step.next() >= 0 && step.next() < program.steps().size() ? step.next() : 0;
+        if (next <= at) rounds++;
+        at = next;
+        seconds = 0;
+        setChanged();
+    }
+
+    private void hold(int now) {
+        if (now == outputs) return;
+        outputs = now;
+        flipped(true);
+    }
+
+    /** 哪一面是第几路输出：正面出 1，上面出 2，右面出 3。左面收信号，背面贴着设备，底下进线。 */
+    private int outputIndex(Direction side) {
+        if (side == facing()) return 0;
+        if (side == Direction.UP) return 1;
+        if (side == side(1)) return 2;
+        return -1;
+    }
+
+    @Override
+    public int signalOn(Direction side) {
+        int index = outputIndex(side);
+        return index >= 0 && (outputs & 1 << index) != 0 ? 15 : 0;
+    }
+
+    @Override
+    public int signal() {
+        return outputs != 0 ? 15 : 0;
+    }
+
+    /** 比较器读的是走到第几步。 */
+    @Override
+    public int analogSignal() {
+        return program().isEmpty() ? 0 : Math.min(15, at + 1);
+    }
+
+    @Override
+    protected void report(List<Component> lines) {
+        Program program = program();
+        if (card.isEmpty()) {
+            lines.add(Component.translatable("message.trtr.control.no_card"));
+            return;
+        }
+        if (program.isEmpty()) {
+            lines.add(Component.translatable("message.trtr.control.empty_card"));
+            return;
+        }
+        Program.Step step = program.step(Math.min(at, program.steps().size() - 1));
+        lines.add(Component.translatable("message.trtr.control.at_step", at + 1, program.steps().size(),
+                ControlModule.describe(step, measure), seconds));
+        if (!isOn()) lines.add(Component.translatable("message.trtr.control.switched_off"));
+    }
+
+    @Override
+    public CompoundTag panel(HolderLookup.Provider registries) {
+        CompoundTag tag = common(registries);
+        tag.putString("screen", "sequencer");
+        tag.put("card", card.saveOptional(registries));
+        tag.putString("measure", measure.getSerializedName());
+        tag.putString("unit", measure.unit);
+        tag.putDouble("reading", reading);
+        tag.putInt("at", at);
+        tag.putInt("seconds", seconds);
+        tag.putInt("outputs", outputs);
+        tag.putInt("rounds", rounds);
+        tag.putIntArray("inputs", inputs.clone());
+        return tag;
+    }
+
+    @Override
+    public void act(ServerPlayer player, ControlPayloads.Action action) {
+        Program program = program();
+        Program.Step step = program.step(action.index());
+        Program changed = switch (action.what()) {
+            case ControlPayloads.STEP_ADD -> program.added();
+            case ControlPayloads.STEP_REMOVE -> program.removed(action.index());
+            case ControlPayloads.STEP_TEST -> step == null ? program : program.with(action.index(), new Program.Step(step.outputs(),
+                    ControlRules.Test.values()[Math.floorMod(step.test().ordinal() + action.value(), ControlRules.Test.values().length)],
+                    step.value(), step.next()));
+            case ControlPayloads.STEP_VALUE -> step == null ? program : program.with(action.index(),
+                    new Program.Step(step.outputs(), step.test(), Math.clamp(step.value() + action.value() * stepBy(step), 0, 2000), step.next()));
+            case ControlPayloads.STEP_OUTPUT -> step == null ? program : program.with(action.index(), step.toggle(Math.clamp(action.value(), 0, Program.OUTPUTS - 1)));
+            case ControlPayloads.STEP_NEXT -> step == null ? program : program.with(action.index(), new Program.Step(step.outputs(), step.test(),
+                    step.value(), Math.floorMod(step.next() + action.value(), Math.max(1, program.steps().size()))));
+            default -> null;
+        };
+        if (changed != null) {
+            if (card.isEmpty()) return;
+            changed.on(card);
+            at = 0;
+            seconds = 0;
+            setChanged();
+            return;
+        }
+        switch (action.what()) {
+            case ControlPayloads.SWITCH -> switchOn(action.value() > 0);
+            case ControlPayloads.REWIND -> {
+                at = 0;
+                seconds = 0;
+                rounds = 0;
+            }
+            case ControlPayloads.MEASURE -> measure = Measure.values()[Math.floorMod(measure.ordinal() + 1, Measure.values().length)];
+            default -> {
+                return;
+            }
+        }
+        setChanged();
+    }
+
+    /** 拨一下这一步的那个数走多少：秒数和红石强度走 1，读数走量程的一档。 */
+    private int stepBy(Program.Step step) {
+        return switch (step.test()) {
+            case ABOVE, BELOW -> measure.stepBy;
+            default -> 1;
+        };
+    }
+
+    // ---- 手
+
+    @Override
+    public boolean wants(ItemStack held) {
+        return held.getItem() instanceof ProgramCardItem;
+    }
+
+    @Override
+    public void use(Player player, InteractionHand hand, ItemStack held) {
+        ItemStack old = card;
+        card = held.copyWithCount(1);
+        held.consume(1, player);
+        if (!old.isEmpty()) KnappingMenu.give(player, old);
+        at = 0;
+        seconds = 0;
+        rounds = 0;
+        setChanged();
+        level.playSound(null, worldPosition, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.5F, 1.4F);
+        player.displayClientMessage(status(), true);
+    }
+
+    /** 蹲下空手右键：把卡抽出来。 */
+    @Override
+    public void useEmpty(Player player) {
+        if (player.isShiftKeyDown() && !card.isEmpty()) {
+            KnappingMenu.give(player, card);
+            card = ItemStack.EMPTY;
+            hold(0);
+            setChanged();
+            return;
+        }
+        super.useEmpty(player);
+    }
+
+    @Override
+    public void dropContents() {
+        if (level != null && !card.isEmpty()) {
+            Containers.dropItemStack(level, worldPosition.getX(), worldPosition.getY(), worldPosition.getZ(), card);
+        }
+        card = ItemStack.EMPTY;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.put("card", card.saveOptional(registries));
+        tag.putString("measure", measure.getSerializedName());
+        tag.putInt("at", at);
+        tag.putInt("seconds", seconds);
+        tag.putInt("outputs", outputs);
+        tag.putInt("rounds", rounds);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        card = ItemStack.parseOptional(registries, tag.getCompound("card"));
+        for (Measure option : Measure.values()) {
+            if (option.getSerializedName().equals(tag.getString("measure"))) measure = option;
+        }
+        at = tag.getInt("at");
+        seconds = tag.getInt("seconds");
+        outputs = tag.getInt("outputs");
+        rounds = tag.getInt("rounds");
+    }
+}

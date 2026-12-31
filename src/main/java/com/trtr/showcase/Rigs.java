@@ -31,6 +31,7 @@ public final class Rigs {
         NuclearRigs.register();
         ArmsRigs.register();
         ColdRigs.register();
+        ControlRigs.register();
     }
 
     static void add(Hall hall, String name, int width, int deep, Rig.Recipe recipe) {

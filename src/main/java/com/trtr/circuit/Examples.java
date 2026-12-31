@@ -149,6 +149,20 @@ public final class Examples {
         return new Draft(Board.Kind.WOODEN).part(Making.COIL.stack(turns, 8), 4, 1, 0).wire(IN1, 103).wire(105, A).wire(IN2, E).board();
     }
 
+    /**
+     * 与：两只继电器的常开触点串在一起，两路输入都来电才通；第三只用常闭触点，第三路一来反而断开（非）。
+     * 继电器逻辑就是这样搭的，1920 年代起的继电器盘整厂整厂地这么跑。
+     */
+    public static Board interlock() {
+        return new Draft(Board.Kind.CHASSIS).volts(9)
+                .part(Making.RELAY.stack(3000), 3, 2, 0).part(Making.RELAY.stack(3000), 7, 2, 0).part(Making.RELAY.stack(3000), 11, 2, 0)
+                .wire(IN1, 102).wire(302, E)
+                .wire(IN2, 106).wire(306, E)
+                .wire(Board.Terminal.INPUT_3, 110).wire(310, E)
+                .wire(PLUS, 204).wire(104, 208).wire(108, 212)
+                .wire(312, OUT1).wire(OUT2, G).board();
+    }
+
     /** 自锁：输入 1 一到就吸合，松了也不放；输入 2 一到才放开。三只继电器，电报局的老办法。 */
     public static Board latch() {
         return new Draft(Board.Kind.CHASSIS).volts(9)

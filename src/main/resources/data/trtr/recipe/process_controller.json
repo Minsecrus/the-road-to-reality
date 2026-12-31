@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IAI",
+    "TVT",
+    "IFI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "A": {
+      "item": "trtr:ammeter"
+    },
+    "T": {
+      "item": "trtr:triode"
+    },
+    "V": {
+      "item": "trtr:relay"
+    },
+    "F": {
+      "item": "trtr:machine_frame"
+    }
+  },
+  "result": {
+    "id": "trtr:process_controller",
+    "count": 1
+  }
+}

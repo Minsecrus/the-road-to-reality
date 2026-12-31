@@ -1,0 +1,100 @@
+package com.trtr.control;
+
+import java.util.function.Supplier;
+
+import com.trtr.TRTRBlockEntities;
+import com.trtr.TRTRBlocks;
+import com.trtr.TRTRItems;
+import com.trtr.TRTRRecipes;
+import com.trtr.module.Module;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+
+/**
+ * 自动控制（docs/052）：守住一个数的过程调节器，和照步序表走的可编程控制器。
+ * 传感器、接触器、电磁阀、继电器逻辑都是现成的，这里只补"中间那一层"。
+ */
+@Module
+public final class ControlModule {
+    public static final DeferredItem<ProgramCardItem> PROGRAM_CARD =
+            TRTRItems.ITEMS.registerItem("program_card", ProgramCardItem::new);
+
+    public static final DeferredBlock<ControlBlock> PROCESS_CONTROLLER = block("process_controller",
+            () -> new ControlBlock(metal(), ControlBlock.Kind.CONTROLLER, Block.box(0, 0, 0, 16, 16, 16), ProcessControllerBlockEntity::new));
+    public static final DeferredBlock<ControlBlock> PROGRAMMABLE_CONTROLLER = block("programmable_controller",
+            () -> new ControlBlock(metal(), ControlBlock.Kind.SEQUENCER, Block.box(0, 0, 0, 16, 16, 16), SequencerBlockEntity::new));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ProcessControllerBlockEntity>> CONTROLLER_ENTITY =
+            entity("process_controller", ProcessControllerBlockEntity::new, PROCESS_CONTROLLER);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SequencerBlockEntity>> SEQUENCER_ENTITY =
+            entity("programmable_controller", SequencerBlockEntity::new, PROGRAMMABLE_CONTROLLER);
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<CardCopyRecipe>> CARD_COPY =
+            TRTRRecipes.SERIALIZERS.register("program_card_copy", () -> new SimpleCraftingRecipeSerializer<>(CardCopyRecipe::new));
+
+    public static void init(IEventBus modBus) {
+        Program.PROGRAM.getId(); // registers the component
+        modBus.addListener(RegisterPayloadHandlersEvent.class, ControlPayloads::register);
+    }
+
+    /** 一步写成一句话：按住的输出、走完的条件。measure 为 null 时读数不带单位（卡上的提示框）。 */
+    public static Component describe(Program.Step step, Measure measure) {
+        Component held = step.outputs() == 0 ? Component.translatable("message.trtr.control.outputs_none")
+                : Component.translatable("message.trtr.control.outputs", outputs(step));
+        Component test = switch (step.test()) {
+            case WAIT -> Component.translatable("message.trtr.control.test.wait", step.value());
+            case ABOVE -> Component.translatable("message.trtr.control.test.above", reading(step.value(), measure));
+            case BELOW -> Component.translatable("message.trtr.control.test.below", reading(step.value(), measure));
+            case INPUT -> Component.translatable("message.trtr.control.test.input", step.value());
+            case ALWAYS -> Component.translatable("message.trtr.control.test.always");
+        };
+        return Component.translatable("message.trtr.control.step", held, test, step.next() + 1);
+    }
+
+    private static Component reading(int value, Measure measure) {
+        return measure == null ? Component.literal(String.valueOf(value)) : measure.show(value);
+    }
+
+    private static String outputs(Program.Step step) {
+        StringBuilder text = new StringBuilder();
+        for (int k = 0; k < Program.OUTPUTS; k++) {
+            if (step.holds(k)) text.append(text.isEmpty() ? "" : " ").append(k + 1);
+        }
+        return text.toString();
+    }
+
+    // —— 登记的助手 ——
+    private static <B extends Block> DeferredBlock<B> block(String name, Supplier<B> supplier) {
+        DeferredBlock<B> block = TRTRBlocks.BLOCKS.register(name, supplier);
+        TRTRItems.ITEMS.registerSimpleBlockItem(block);
+        return block;
+    }
+
+    private static BlockBehaviour.Properties metal() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.5F).sound(SoundType.METAL).noOcclusion();
+    }
+
+    @SafeVarargs
+    private static <E extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<E>> entity(String name,
+            BlockEntityType.BlockEntitySupplier<E> factory, Supplier<? extends Block>... blocks) {
+        return TRTRBlockEntities.TYPES.register(name, () -> {
+            Block[] valid = new Block[blocks.length];
+            for (int i = 0; i < blocks.length; i++) valid[i] = blocks[i].get();
+            return BlockEntityType.Builder.of(factory, valid).build(null);
+        });
+    }
+
+    private ControlModule() {}
+}

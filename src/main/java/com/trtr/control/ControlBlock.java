@@ -1,0 +1,62 @@
+package com.trtr.control;
+
+import java.util.function.BiFunction;
+
+import com.trtr.block.RunningState;
+import com.trtr.electric.ElectricBlock;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * 仪表柜的方块：正面是表盘，背面贴着被测的设备，左右两面收信号，另外几面送红石。
+ * 接线和控制柜一个规矩，省得玩家记两套。
+ */
+public class ControlBlock extends ElectricBlock {
+    public enum Kind { CONTROLLER, SEQUENCER }
+
+    public ControlBlock(Properties properties, Kind kind, VoxelShape shape, BiFunction<BlockPos, BlockState, ? extends BlockEntity> factory) {
+        super(properties.lightLevel(state -> RunningState.light(state, 3)), kind, shape, factory);
+        registerDefaultState(defaultBlockState().setValue(RunningState.RUNNING, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(RunningState.RUNNING);
+    }
+
+    @Override
+    public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
+        return direction != null;
+    }
+
+    @Override
+    protected boolean isSignalSource(BlockState state) {
+        return true;
+    }
+
+    @Override
+    protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction) {
+        // direction 是问的人所在的方向；换算成本方块朝那一面。
+        return level.getBlockEntity(pos) instanceof ControllerBlockEntity controller ? controller.signalOn(direction.getOpposite()) : 0;
+    }
+
+    /** 放下去就看一眼背后贴着什么，量得了什么就量什么。 */
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (level.isClientSide()) return;
+        if (level.getBlockEntity(pos) instanceof ProcessControllerBlockEntity controller) controller.pickMeasure();
+        if (level.getBlockEntity(pos) instanceof SequencerBlockEntity sequencer) sequencer.pickMeasure();
+    }
+}
