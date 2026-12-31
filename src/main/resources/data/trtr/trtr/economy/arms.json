@@ -1,0 +1,177 @@
+{
+  "values": {
+    "trtr:raw_sword_mold": {
+      "0": 0.15
+    },
+    "trtr:raw_plate_mold": {
+      "0": 0.15
+    }
+  },
+  "routes": [
+    {
+      "id": "arms_sword_mold",
+      "output": "trtr:sword_mold",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_sword_mold": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 2
+    },
+    {
+      "id": "arms_plate_mold",
+      "output": "trtr:plate_mold",
+      "count": 1,
+      "inputs": {
+        "trtr:raw_plate_mold": 1
+      },
+      "hours": 0.02,
+      "fuel": {
+        "minecraft:charcoal": 0.0625
+      },
+      "min_level": 2
+    },
+    {
+      "id": "arms_copper_sword_head",
+      "output": "trtr:copper_sword_head",
+      "count": 1,
+      "inputs": {
+        "minecraft:copper_ingot": 2,
+        "trtr:sword_mold": 0.125
+      },
+      "hours": 0.3,
+      "fuel": {
+        "minecraft:charcoal": 1
+      },
+      "min_level": 2
+    },
+    {
+      "id": "arms_copper_plate_head",
+      "output": "trtr:copper_plate_head",
+      "count": 1,
+      "inputs": {
+        "minecraft:copper_ingot": 2,
+        "trtr:plate_mold": 0.125
+      },
+      "hours": 0.3,
+      "fuel": {
+        "minecraft:charcoal": 1
+      },
+      "min_level": 2
+    },
+    {
+      "id": "arms_iron_sword_head",
+      "output": "trtr:iron_sword_head",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 2
+      },
+      "hours": 0.5,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "arms_iron_spear_head",
+      "output": "trtr:iron_spear_head",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 1
+      },
+      "hours": 0.5,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "arms_iron_crossbow_head",
+      "output": "trtr:iron_crossbow_head",
+      "count": 1,
+      "inputs": {
+        "trtr:wrought_iron_bar": 2
+      },
+      "hours": 0.5,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "arms_iron_helmet_bowl",
+      "output": "trtr:iron_helmet_bowl",
+      "count": 1,
+      "inputs": {
+        "trtr:iron_plate": 1
+      },
+      "hours": 0.7,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "arms_iron_breastplate",
+      "output": "trtr:iron_breastplate",
+      "count": 1,
+      "inputs": {
+        "trtr:iron_plate": 1
+      },
+      "hours": 0.7,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "arms_iron_cuisses",
+      "output": "trtr:iron_cuisses",
+      "count": 1,
+      "inputs": {
+        "trtr:iron_plate": 1
+      },
+      "hours": 0.7,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "arms_iron_sabatons",
+      "output": "trtr:iron_sabatons",
+      "count": 1,
+      "inputs": {
+        "trtr:iron_plate": 1
+      },
+      "hours": 0.7,
+      "fuel": {
+        "minecraft:charcoal": 2
+      },
+      "min_level": 4
+    },
+    {
+      "id": "arms_carbide_tip",
+      "output": "trtr:carbide_tip",
+      "count": 1,
+      "inputs": {
+        "trtr:carbide_blank": 1
+      },
+      "hours": 0.2,
+      "min_level": 8
+    },
+    {
+      "id": "arms_ceramic_plate",
+      "output": "trtr:ceramic_plate",
+      "count": 1,
+      "inputs": {
+        "trtr:green_ceramic_plate": 1
+      },
+      "hours": 0.5,
+      "min_level": 8
+    }
+  ]
+}

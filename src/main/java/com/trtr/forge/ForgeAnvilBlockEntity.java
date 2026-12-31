@@ -247,6 +247,13 @@ public class ForgeAnvilBlockEntity extends BlockEntity implements com.trtr.power
             piece = Workpieces.scrap(piece);
             return new Blow("hot_short", true);
         }
+        if (hot && piece.has(ForgeComponents.WEAR.get())) {
+            // A worn edge or a dented plate drawn out again: as good as new, but soft until it is quenched.
+            piece.remove(ForgeComponents.WEAR.get());
+            Workpieces.setTreatment(piece, Treatment.NONE);
+            Workpieces.setWorkHardening(piece, 0);
+            return new Blow("reforged", true);
+        }
         boolean shapeable = Workpieces.isStock(piece);
         double slag = Workpieces.slag(piece);
         Outcome outcome = Forging.strike(zone, shapeable ? Workpieces.state(piece) : State.ZERO, slag,

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "A A",
+    "APA",
+    "APA"
+  ],
+  "key": {
+    "A": {
+      "tag": "trtr:materials/aramid_cloth"
+    },
+    "P": {
+      "item": "trtr:ceramic_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:plate_vest",
+    "count": 1
+  }
+}

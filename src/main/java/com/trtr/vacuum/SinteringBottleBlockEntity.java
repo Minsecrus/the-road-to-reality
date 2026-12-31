@@ -43,6 +43,22 @@ public class SinteringBottleBlockEntity extends ElectricBlockEntity implements G
     private static final double HYDROGEN_MOL = 10;
     private static final double OXIDISES_K = 700;
 
+    /** 扩展点：别的导电的压坯也在这里通电烧结（硬质合金刀头）。烧成的样子、要烧到多热、那时要多少瓦。 */
+    public record Blank(java.util.function.Supplier<? extends net.minecraft.world.item.Item> green, java.util.function.Supplier<? extends net.minecraft.world.item.Item> fired,
+            double kelvin, double watts) {}
+
+    private static final java.util.List<Blank> BLANKS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public static void registerBlank(Blank blank) {
+        BLANKS.add(blank);
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static Blank blank(ItemStack stack) {
+        for (Blank blank : BLANKS) if (stack.is(blank.green().get())) return blank;
+        return null;
+    }
+
     private ItemStack bar = ItemStack.EMPTY;
     private ItemStack done = ItemStack.EMPTY;
     private double hydrogen;
@@ -63,7 +79,13 @@ public class SinteringBottleBlockEntity extends ElectricBlockEntity implements G
     public ItemStack done() { return done; }
 
     private double fullK() {
-        return tungsten() ? TUNGSTEN_K : MOLYBDENUM_K;
+        Blank blank = blank(bar);
+        return blank != null ? blank.kelvin() : tungsten() ? TUNGSTEN_K : MOLYBDENUM_K;
+    }
+
+    private double fullWatts() {
+        Blank blank = blank(bar);
+        return blank != null ? blank.watts() : tungsten() ? TUNGSTEN_WATTS : MOLYBDENUM_WATTS;
     }
 
     /** 几伏、上千安的电只有变压器给得出，所以只吃交流。 */
@@ -75,7 +97,7 @@ public class SinteringBottleBlockEntity extends ElectricBlockEntity implements G
     /** 没有氢气不通电：操作的人先看出口的氢气火头着没着。 */
     @Override
     public double demandWatts() {
-        return bar.isEmpty() || hydrogen < HYDROGEN_MOL_PER_SECOND ? 0 : tungsten() ? TUNGSTEN_WATTS : MOLYBDENUM_WATTS;
+        return bar.isEmpty() || hydrogen < HYDROGEN_MOL_PER_SECOND ? 0 : fullWatts();
     }
 
     @Override
@@ -89,17 +111,19 @@ public class SinteringBottleBlockEntity extends ElectricBlockEntity implements G
                 hydrogen -= HYDROGEN_MOL_PER_SECOND; // it burns off as a small flame at the outlet
                 soak = temperature >= DENSE * fullK() ? soak + 1 : soak;
             } else {
-                if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                Blank blank = blank(bar);
+                if (blank == null && level instanceof net.minecraft.server.level.ServerLevel server) {
                     com.trtr.integration.ReactionWatch.near(server, worldPosition, tungsten() ? VacuumChemistry.TUNGSTEN_BURNING : VacuumChemistry.MOLYBDENUM_BURNING);
                 }
-                done = FluidItems.crystals(VacuumChemistry.burnt(Compositions.of(bar)));
+                done = FluidItems.crystals(blank != null ? Compositions.of(bar) : VacuumChemistry.burnt(Compositions.of(bar))); // a blank falls apart into its powder
                 bar = ItemStack.EMPTY;
                 soak = 0;
                 level.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.8F, 1.0F);
             }
         }
         if (soak >= SECONDS && !bar.isEmpty()) {
-            done = Compositions.with(VacuumModule.SINTERED_BAR.get(), Compositions.of(bar));
+            Blank blank = blank(bar);
+            done = blank != null ? new ItemStack(blank.fired().get()) : Compositions.with(VacuumModule.SINTERED_BAR.get(), Compositions.of(bar));
             bar = ItemStack.EMPTY;
             soak = 0;
         }
@@ -124,7 +148,7 @@ public class SinteringBottleBlockEntity extends ElectricBlockEntity implements G
 
     @Override
     public boolean insertItem(ItemStack one, boolean simulate) {
-        if (!one.is(VacuumModule.PRESSED_BAR.get()) || !bar.isEmpty() || !done.isEmpty()) return false;
+        if (!wants(one) || !bar.isEmpty() || !done.isEmpty()) return false;
         if (!simulate) {
             bar = one.copyWithCount(1);
             soak = 0;
@@ -147,7 +171,7 @@ public class SinteringBottleBlockEntity extends ElectricBlockEntity implements G
 
     @Override
     public boolean wants(ItemStack held) {
-        return held.is(VacuumModule.PRESSED_BAR.get());
+        return held.is(VacuumModule.PRESSED_BAR.get()) || blank(held) != null;
     }
 
     @Override

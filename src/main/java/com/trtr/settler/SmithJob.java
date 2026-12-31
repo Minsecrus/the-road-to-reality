@@ -158,6 +158,7 @@ public final class SmithJob extends Profession {
     private static Temper temperFor(ItemStack head) {
         return switch (ToolKind.ofHead(head)) {
             case KNIFE, FILE, SAW -> Temper.PALE_YELLOW;
+            case SWORD, SPEAR, CROSSBOW -> Temper.PURPLE;
             default -> Temper.BROWN;
         };
     }

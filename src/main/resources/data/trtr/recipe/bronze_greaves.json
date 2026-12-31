@@ -1,0 +1,19 @@
+{
+  "type": "trtr:arms_assembly",
+  "category": "misc",
+  "pattern": [
+    "LPL"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:copper_plate_head"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "trtr:bronze_greaves",
+    "count": 1
+  }
+}

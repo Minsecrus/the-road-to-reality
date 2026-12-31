@@ -28,7 +28,7 @@ import org.jetbrains.annotations.Nullable;
  * 原木就地劈开：一段 4 份木柴外加剥下的 2 根木棍，和玩家用刀剥皮再用斧劈一样。
  */
 public final class WoodcutterJob extends Profession {
-    private static final int TREE_LIMIT = 128;
+    private static final int TREE_LIMIT = 256;
     private static final int HEIGHT = 3;
     public static final int STICKS_PER_LOG = 2;
     private static final String FELLING = "felling";
@@ -77,7 +77,7 @@ public final class WoodcutterJob extends Profession {
 
     /** 从树根出发连在一起的原木，按离树根由近到远；needLeaves 时周围没有树叶（不是树）返回 null。 */
     @Nullable
-    private static List<BlockPos> tree(ServerLevel level, BlockPos base, boolean needLeaves) {
+    public static List<BlockPos> tree(ServerLevel level, BlockPos base, boolean needLeaves) {
         List<BlockPos> logs = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();

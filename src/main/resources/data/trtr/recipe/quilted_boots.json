@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C C",
+    "W W"
+  ],
+  "key": {
+    "C": {
+      "item": "trtr:cloth"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "result": {
+    "id": "trtr:quilted_boots",
+    "count": 1
+  }
+}

@@ -69,6 +69,6 @@ public class HammerItem extends Item {
         return InteractionResultHolder.consume(player.getItemInHand(hand));
     }
 
-    @Override public boolean isEnchantable(ItemStack stack) { return false; }
-    @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+    @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+    @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
 }

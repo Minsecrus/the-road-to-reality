@@ -1,0 +1,23 @@
+{
+  "type": "trtr:arms_assembly",
+  "category": "misc",
+  "pattern": [
+    "PP",
+    "LN"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_breastplate"
+    },
+    "L": {
+      "item": "trtr:tanned_leather"
+    },
+    "N": {
+      "item": "trtr:iron_nails"
+    }
+  },
+  "result": {
+    "id": "trtr:plate_cuirass",
+    "count": 1
+  }
+}

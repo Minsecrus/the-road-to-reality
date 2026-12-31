@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trtr:item/iron_sword_head"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:steel": 0.5
+      },
+      "model": "trtr:item/steel_sword_head"
+    }
+  ]
+}

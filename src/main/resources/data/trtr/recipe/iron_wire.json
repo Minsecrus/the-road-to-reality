@@ -1,0 +1,19 @@
+{
+  "type": "trtr:arms_assembly",
+  "category": "misc",
+  "pattern": [
+    "BD"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "D": {
+      "item": "trtr:draw_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:iron_wire",
+    "count": 3
+  }
+}

@@ -58,7 +58,7 @@ final class ReactionDevices {
         at("compat.trtr.site.silvering", "silver_mirror");
         at("block.trtr.bulk_pile", "lime_slaking", "carbon_combustion", "pyrite_roasting");
         at("block.trtr.kiln", "tungstic_calcination");
-        at("block.trtr.tube_furnace", "thorium_nitrate_calcination");
+        at("block.trtr.tube_furnace", "thorium_nitrate_calcination", "tungsten_carburisation");
         at("block.trtr.sintering_bottle", "tungsten_burning", "molybdenum_burning");
         at("block.trtr.kiln", "diuranate_calcination", "uranium_peroxide_calcination");
         at("compat.trtr.site.mine", "firedamp_combustion", "firedamp_afterdamp");

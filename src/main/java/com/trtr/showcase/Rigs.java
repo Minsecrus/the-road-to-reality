@@ -28,6 +28,7 @@ public final class Rigs {
         PolymerRigs.register();
         SemiconductorRigs.register();
         NuclearRigs.register();
+        ArmsRigs.register();
     }
 
     static void add(Hall hall, String name, int width, int deep, Rig.Recipe recipe) {

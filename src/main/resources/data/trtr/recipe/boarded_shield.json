@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PNP",
+    "PHP",
+    " P "
+  ],
+  "key": {
+    "P": {
+      "tag": "minecraft:planks"
+    },
+    "N": {
+      "item": "trtr:iron_nails"
+    },
+    "H": {
+      "item": "trtr:barrel_hoop"
+    }
+  },
+  "result": {
+    "id": "trtr:boarded_shield",
+    "count": 1
+  }
+}

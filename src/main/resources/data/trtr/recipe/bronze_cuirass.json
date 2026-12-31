@@ -1,0 +1,20 @@
+{
+  "type": "trtr:arms_assembly",
+  "category": "misc",
+  "pattern": [
+    "PP",
+    "LL"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:copper_plate_head"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    }
+  },
+  "result": {
+    "id": "trtr:bronze_cuirass",
+    "count": 1
+  }
+}

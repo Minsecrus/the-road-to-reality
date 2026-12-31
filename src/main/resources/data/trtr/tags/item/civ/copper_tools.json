@@ -10,6 +10,9 @@
     "trtr:copper_axe",
     "trtr:copper_shovel",
     "trtr:copper_hoe",
-    "trtr:copper_knife"
+    "trtr:copper_knife",
+    "trtr:copper_sword",
+    "trtr:copper_sword_head",
+    "trtr:copper_plate_head"
   ]
 }

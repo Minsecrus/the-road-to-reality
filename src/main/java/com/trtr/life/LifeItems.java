@@ -49,7 +49,7 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
-/** 生活模块的物品行为（docs/020）。trtr 工具一律不可附魔（ADR-008）。 */
+/** 生活模块的物品行为（docs/020）。 */
 public final class LifeItems {
     // TieredItem takes its durability from the tier, whatever Properties.durability says: one tier per tool.
     private static Tier tier(net.minecraft.tags.TagKey<Block> incorrect, int uses, float speed) {
@@ -75,14 +75,14 @@ public final class LifeItems {
         return state.is(BlockTags.CAMPFIRES) && state.hasProperty(CampfireBlock.LIT) && state.getValue(CampfireBlock.LIT);
     }
 
-    /** 不可附魔的耐久物品：刮削器。 */
+    /** 只有耐久的工具：刮削器。 */
     public static class PlainTool extends Item {
         public PlainTool(Properties properties) {
             super(properties);
         }
 
-        @Override public boolean isEnchantable(ItemStack stack) { return false; }
-        @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+        @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+        @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
     }
 
     /** 手斧：不需柄的万用工具，砍、挖、割都行但都慢。 */
@@ -100,8 +100,8 @@ public final class LifeItems {
 
         @Override public float getDestroySpeed(ItemStack stack, BlockState state) { return works(state) ? SPEED : 1.0F; }
         @Override public boolean isCorrectToolForDrops(ItemStack stack, BlockState state) { return works(state); }
-        @Override public boolean isEnchantable(ItemStack stack) { return false; }
-        @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+        @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+        @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
     }
 
     /** 石斧（粗、磨制共用）：耐久和砍伐速度由各自的 Tier 定。 */
@@ -110,8 +110,8 @@ public final class LifeItems {
             super(tier, properties);
         }
 
-        @Override public boolean isEnchantable(ItemStack stack) { return false; }
-        @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+        @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+        @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
     }
 
     /** 粗石斧：在砂岩上加水打磨（按住右键）两分钟，成磨制石斧。进度记在物品上，可以分几次磨。 */
@@ -225,8 +225,8 @@ public final class LifeItems {
             return InteractionResultHolder.sidedSuccess(spear, level.isClientSide());
         }
 
-        @Override public boolean isEnchantable(ItemStack stack) { return false; }
-        @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+        @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+        @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
     }
 
     /** 骨针：缝制配方里不消耗，只掉一点耐久。 */
@@ -278,8 +278,8 @@ public final class LifeItems {
             return InteractionResult.sidedSuccess(level.isClientSide());
         }
 
-        @Override public boolean isEnchantable(ItemStack stack) { return false; }
-        @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+        @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+        @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
     }
 
     /** 木犁：一次耕一行（朝玩家面对的方向 5 格）。 */
@@ -357,8 +357,8 @@ public final class LifeItems {
         }
 
         @Override public InteractionResult useOn(UseOnContext context) { return InteractionResult.PASS; }
-        @Override public boolean isEnchantable(ItemStack stack) { return false; }
-        @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+        @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+        @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
     }
 
     /** 皮囊、葫芦：对着水右键灌满，对着方块右键泼出一罐的量。不耐热，不能上火。 */

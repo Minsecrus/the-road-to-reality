@@ -121,6 +121,11 @@ public final class ForgeComponents {
             TRTRComponents.COMPONENTS.registerComponentType("carburising",
                     builder -> builder.persistent(BoxState.CODEC).networkSynchronized(BoxState.STREAM_CODEC));
 
+    /** 拆下来的旧工具头、旧甲片用掉了几成寿命；烧红了重锻一锤就补平。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Float>> WEAR =
+            TRTRComponents.COMPONENTS.registerComponentType("wear",
+                    builder -> builder.persistent(Codec.floatRange(0, 1)).networkSynchronized(ByteBufCodecs.FLOAT));
+
     static void bootstrap() {}
 
     private ForgeComponents() {}

@@ -1,0 +1,31 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:holds",
+      "substance": "silicon_carbide",
+      "mol": 5,
+      "share": 0.9
+    },
+    {
+      "type": "trtr:holds",
+      "substance": "silicon",
+      "mol": 1,
+      "share": 0.9
+    },
+    {
+      "item": "trtr:carbon_black"
+    },
+    {
+      "item": "trtr:bakelite_resin"
+    },
+    {
+      "item": "trtr:pressing_mold"
+    }
+  ],
+  "result": {
+    "id": "trtr:green_ceramic_plate",
+    "count": 1
+  }
+}

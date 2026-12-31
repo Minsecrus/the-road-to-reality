@@ -19,9 +19,6 @@ public final class ForgeHeat {
     public static final double AUSTENITE_K = 1050;
     /** 失磁：铁烧到奥氏体化温度就不吸磁石了（docs/013："可用磁铁试：失磁即到温"）。 */
     public static final double CURIE_K = AUSTENITE_K;
-    /** 红硬性：高速钢（W ≥ 18%）在这个温度以下重新受热不回火、不变软。 */
-    public static final double RED_HARD_K = 850;
-
     public static boolean magnetic(double temperatureK) {
         return temperatureK < CURIE_K;
     }
