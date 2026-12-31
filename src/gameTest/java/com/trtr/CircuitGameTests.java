@@ -160,6 +160,13 @@ public class CircuitGameTests {
         helper.runAfterDelay(10, () -> helper.assertTrue(latch.signal() == 0, "Open to begin with: " + latch.status().getString()));
         helper.runAfterDelay(20, () -> helper.setBlock(set, Blocks.REDSTONE_BLOCK));
         helper.runAfterDelay(30, () -> helper.setBlock(set, Blocks.AIR));
+        // Off the cell and onto a line, which then sags for a second: another machine was switched on. The memory outlives it.
+        helper.runAfterDelay(50, () -> {
+            latch.settled(new com.trtr.network.ElectricSettlement.Result(200, 100, 0, 0, 1), 1, 1);
+            latch.setCell(ItemStack.EMPTY);
+            latch.settled(new com.trtr.network.ElectricSettlement.Result(80, 180, 0, 0, 0.45), 0.45, 1);
+        });
+        helper.runAfterDelay(62, () -> latch.setCell(new ItemStack(ElectricModule.DRY_CELL.get())));
         BlockPos front = at.relative(helper.getBlockState(at).getValue(com.trtr.circuit.CircuitBlock.FACING));
         helper.runAfterDelay(60, () -> {
             helper.assertTrue(latch.signal() > 0, "It holds after the pulse is gone: " + latch.status().getString());

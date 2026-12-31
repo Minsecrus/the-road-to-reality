@@ -34,6 +34,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * 接交流电的机器自己带变压器和整流管，能给到 500 V。板子一换、旋钮一动才重新求解，平时不算。
  */
 public abstract class BoardMachineBlockEntity extends ElectricBlockEntity implements DryCells.Holder {
+    /**
+     * 电网电压塌下去这么多秒才算断电。发电机跟着负载走，总慢一拍：电键一按，网上多出一百瓦，那一秒谁都不够吃。
+     * 灯丝凉得慢，滤波电容里还有电，机器撑得过去；不然控制柜一眨眼就把记着的事全忘了。
+     */
+    private static final int CARRIES_OVER = 3;
     /** 电池盒的最高电压，和接直流、交流电网时的最高电压。 */
     public static final double CELL_VOLTS = 90, MAINS_VOLTS = 500;
 
@@ -46,6 +51,8 @@ public abstract class BoardMachineBlockEntity extends ElectricBlockEntity implem
     protected boolean dirty = true;
     protected Aerial aerial = Aerial.NONE;
     private double available;
+    /** 电网连着几秒供不上了。 */
+    private int starved = CARRIES_OVER;
 
     protected BoardMachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -87,7 +94,7 @@ public abstract class BoardMachineBlockEntity extends ElectricBlockEntity implem
 
     /** 接着能用的电网：有电，而且是 110 V。 */
     private boolean onGrid() {
-        return energised() && accepts(lastResult().supply()) && ratio() > 0.5;
+        return starved < CARRIES_OVER;
     }
 
     /** 板子要的电压和电源给得出的，取小的。 */
@@ -114,6 +121,7 @@ public abstract class BoardMachineBlockEntity extends ElectricBlockEntity implem
 
     @Override
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
+        starved = energised() && accepts(result.supply()) && ratio > 0.5 ? 0 : Math.min(starved + 1, CARRIES_OVER);
         double now = supplyVolts();
         if (now != available) {
             available = now;
