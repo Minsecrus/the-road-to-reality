@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:hdpe"
+    }
+  },
+  "result": {
+    "id": "trtr:hdpe_tank",
+    "count": 1
+  }
+}

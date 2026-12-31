@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:buna_tread"
+    },
+    {
+      "item": "trtr:buna_tread"
+    },
+    {
+      "item": "trtr:rubberised_fabric"
+    },
+    {
+      "item": "trtr:iron_plate"
+    }
+  ],
+  "result": {
+    "id": "trtr:buna_tyre",
+    "count": 1
+  }
+}

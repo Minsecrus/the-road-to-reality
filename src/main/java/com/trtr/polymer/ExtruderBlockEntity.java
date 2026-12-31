@@ -65,8 +65,10 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
         if (contents.amountOf(PolymerSubstances.PTFE) > 0) return false; // 不熔流，烧结去
         if (contents.amountOf(com.trtr.chem.IronworksChemistry.SULFUR) > 0) return false; // 硫化过的是热固的，熔不回去
         return contents.amountOf(PolymerSubstances.POLYETHYLENE) > 0 || contents.amountOf(PolymerSubstances.PVC) > 0
+                || contents.amountOf(PolymerSubstances.HDPE) > 0
                 || contents.amountOf(PolymerSubstances.NATURAL_RUBBER) > 0
-                || contents.amountOf(PolymerSubstances.POLYBUTADIENE) > 0;
+                || contents.amountOf(PolymerSubstances.POLYBUTADIENE) > 0
+                || contents.amountOf(PolymerSubstances.SBR) > 0;
     }
 
     private static boolean isWire(ItemStack held) {
@@ -110,9 +112,12 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
         return true;
     }
 
+    /** 机筒认的料。低压聚乙烯（HDPE）太硬，只走管口模；包线和吹膜仍是软料的活。 */
     private static boolean isInsulation(Substance substance) {
         return substance == PolymerSubstances.POLYETHYLENE || substance == PolymerSubstances.PVC
-                || substance == PolymerSubstances.NATURAL_RUBBER || substance == PolymerSubstances.POLYBUTADIENE;
+                || substance == PolymerSubstances.HDPE
+                || substance == PolymerSubstances.NATURAL_RUBBER || substance == PolymerSubstances.POLYBUTADIENE
+                || substance == PolymerSubstances.SBR;
     }
 
     @Override
@@ -140,7 +145,14 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
     }
 
     private boolean rubberOnly(Substance main) {
-        return main == PolymerSubstances.NATURAL_RUBBER || main == PolymerSubstances.POLYBUTADIENE;
+        return main == PolymerSubstances.NATURAL_RUBBER || main == PolymerSubstances.POLYBUTADIENE
+                || main == PolymerSubstances.SBR;
+    }
+
+    /** 管口模吃的料：低压聚乙烯的管承十个大气压，PVC 的四个；有硬料先出硬管。 */
+    private Substance pipeStock() {
+        return barrel.amountOf(PolymerSubstances.HDPE) >= PolymerRules.PIPE_POLYMER_MOL ? PolymerSubstances.HDPE
+                : PolymerSubstances.PVC;
     }
 
     /** 这一刻做得出当前口模的东西吗（机筒料够、要线有线、出料口不堵）。 */
@@ -150,8 +162,10 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
         if (main == null) return false;
         if (!out.isEmpty() && out.getCount() >= out.getMaxStackSize()) return false;
         return switch (die) {
-            case CABLE -> !wire.isEmpty() && barrel.amountOf(main) >= PolymerRules.CABLE_POLYMER_MOL;
-            case PIPE -> barrel.amountOf(PolymerSubstances.PVC) >= PolymerRules.PIPE_POLYMER_MOL;
+            // 硬聚乙烯挤不成皮和膜：太硬（docs/046）——软料的活它不顶
+            case CABLE -> !wire.isEmpty() && main != PolymerSubstances.HDPE
+                    && barrel.amountOf(main) >= PolymerRules.CABLE_POLYMER_MOL;
+            case PIPE -> barrel.amountOf(pipeStock()) >= PolymerRules.PIPE_POLYMER_MOL;
             case FILM -> barrel.amountOf(PolymerSubstances.POLYETHYLENE) >= PolymerRules.FILM_POLYMER_MOL;
             case HOSE -> rubberOnly(main) && barrel.amountOf(main) >= PolymerRules.HOSE_RUBBER_MOL;
         };
@@ -205,8 +219,9 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
                 give(cable);
             }
             case PIPE -> {
-                barrel = barrel.plus(PolymerSubstances.PVC, -PolymerRules.PIPE_POLYMER_MOL);
-                give(new ItemStack(PolymerModule.PVC_PIPE.get()));
+                Substance stock = pipeStock();
+                barrel = barrel.plus(stock, -PolymerRules.PIPE_POLYMER_MOL);
+                give(new ItemStack(stock == PolymerSubstances.HDPE ? PolymerModule.HDPE_PIPE.get() : PolymerModule.PVC_PIPE.get()));
             }
             case FILM -> {
                 barrel = barrel.plus(PolymerSubstances.POLYETHYLENE, -PolymerRules.FILM_POLYMER_MOL);

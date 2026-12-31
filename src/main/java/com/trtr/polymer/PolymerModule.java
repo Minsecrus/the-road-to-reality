@@ -117,6 +117,10 @@ public final class PolymerModule {
     public static final DeferredBlock<PipeBlock> PVC_PIPE = block("pvc_pipe",
             () -> new PipeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.8F)
                     .sound(SoundType.BAMBOO_WOOD).noOcclusion(), 100, Material.PVC, false));
+    /** 低压聚乙烯压力管：承十个大气压（PN10），PVC 管承不住的水头走它。 */
+    public static final DeferredBlock<PipeBlock> HDPE_PIPE = block("hdpe_pipe",
+            () -> new PipeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0F)
+                    .sound(SoundType.BAMBOO_WOOD).noOcclusion(), 100, Material.HDPE, false));
 
     // —— 物品：天然橡胶一路 ——
     public static final DeferredItem<Item> KOK_SAGHYZ_SEEDS = I("kok_saghyz_seeds",
@@ -146,8 +150,21 @@ public final class PolymerModule {
     public static final DeferredItem<LifeItems.GearItem> RUBBER_APRON = I("rubber_apron",
             () -> new LifeItems.GearItem(new Item.Properties().durability(120), EquipmentSlot.LEGS, Gear.WAXED_APRON));
 
+    // —— 物品：合成橡胶与三种胎 ——
+    /** 丁苯胶（GR-S）：带水的釜里丁二烯和苯乙烯共聚出的碎胶。 */
+    public static final DeferredItem<Item> SBR_RUBBER = item("sbr_rubber");
+    /** 丁苯胎面料：配足炭黑才像样——不配炭黑的丁苯胶比天然的还不如。 */
+    public static final DeferredItem<Item> SBR_TREAD = item("sbr_tread");
+    /** 丁钠胎面料：凑合着用的战备胶。 */
+    public static final DeferredItem<Item> BUNA_TREAD = item("buna_tread");
+    public static final DeferredItem<Item> SBR_GREEN_TYRE = item("sbr_green_tyre");
+    public static final DeferredItem<Item> SBR_TYRE = item("sbr_tyre");
+    public static final DeferredItem<Item> BUNA_TYRE = item("buna_tyre");
+
     // —— 物品：塑料 ——
     public static final DeferredItem<Item> POLYETHYLENE = item("polyethylene");
+    /** 低压（高密度）聚乙烯：Phillips 1951——同一种链节，链直料硬。 */
+    public static final DeferredItem<Item> HDPE = item("hdpe");
     public static final DeferredItem<Item> PVC_RESIN = item("pvc_resin");
     public static final DeferredItem<Item> PTFE_RESIN = item("ptfe_resin");
     public static final DeferredItem<Item> BUNA_RUBBER = item("buna_rubber");
@@ -174,6 +191,13 @@ public final class PolymerModule {
     public static final double TREAD_BLACK_MOL = 2.3;
     /** 埃博纳（硬橡胶）：硫到 30% 质量。 */
     public static final double EBONITE_SULFUR_MOL = 1.3;
+    /** 丁苯件的缺省配比：半个 C32H44 链段（214 g），硫 3%、炭黑 20% 质量折 mol。 */
+    public static final double SBR_ITEM_MOL = 0.5;
+    public static final double SBR_SULFUR_MOL = 0.20;
+    public static final double SBR_BLACK_MOL = 3.6;
+    /** 丁钠件的缺省配比：2 mol 链节（108 g），同样的质量分数。 */
+    public static final double BUNA_SULFUR_MOL = 0.10;
+    public static final double BUNA_BLACK_MOL = 1.8;
 
     private static final java.util.Set<String> HINTS = java.util.Set.of("kok_saghyz_seeds", "rubber_root",
             "rubber_coagulum", "rubber_sheet", "vulcanised_rubber", "reinforced_rubber", "ebonite", "carbon_black",
@@ -181,7 +205,8 @@ public final class PolymerModule {
             "rubber_gloves", "rubber_boots", "rubber_apron", "green_tyre", "polyethylene", "pvc_resin", "ptfe_resin", "buna_rubber",
             "film", "coil_former", "ptfe_sheet", "vulcanising_pan", "autoclave", "soot_channel",
             "extruder", "calender", "insulated_cable", "film_sheet", "pvc_pipe", "plastic_pail", "plastic_tank",
-            "ptfe_lined_tank");
+            "ptfe_lined_tank", "sbr_rubber", "sbr_tread", "buna_tread", "sbr_green_tyre", "sbr_tyre", "buna_tyre",
+            "hdpe", "hdpe_pipe", "plastic_drum", "hdpe_tank");
 
     public static void init(IEventBus modBus) {
         PolymerSubstances.bootstrap();
@@ -198,6 +223,12 @@ public final class PolymerModule {
         TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.METHANE_CHLORINATION);
         TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.CHLOROFORM_FLUORINATION);
         TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.R22_PYROLYSIS);
+        // 丁苯的三步前两步也在管式炉：铝上通氯得氯化铝，氯化铝舟上苯加乙烯成乙苯，铬绿舟上乙苯脱氢出苯乙烯
+        TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.ALUMINUM_CHLORIDE_SYNTHESIS);
+        TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.ETHYLBENZENE_SYNTHESIS);
+        TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.STYRENE_DEHYDROGENATION);
+        // 脱氢的尾气一半是氢，带出的苯乙烯当锅炉气烧掉也是去处（真实的火炬）
+        com.trtr.process.IronworksFuels.registerGasFuel(PolymerSubstances.STYRENE, 4.219e6);
 
         // 凝出来的生胶从沉淀里刮成块
         VesselBlockEntity.registerSolidForm(PolymerSubstances.NATURAL_RUBBER, RUBBER_COAGULUM, PolymerRules.COAGULUM_MOL);
@@ -205,6 +236,8 @@ public final class PolymerModule {
         // 有机模块的热压模也压聚合物的活：生胎在模里定型硫化（真实轮胎就在硫化模里出来），PVC 压成线圈骨架
         com.trtr.organic.MouldingPressBlockEntity.registerMoulding(new com.trtr.organic.MouldingPressBlockEntity.Moulding(
                 GREEN_TYRE, PNEUMATIC_TYRE, 1, null));
+        com.trtr.organic.MouldingPressBlockEntity.registerMoulding(new com.trtr.organic.MouldingPressBlockEntity.Moulding(
+                SBR_GREEN_TYRE, SBR_TYRE, 1, null));
         com.trtr.organic.MouldingPressBlockEntity.registerMoulding(new com.trtr.organic.MouldingPressBlockEntity.Moulding(
                 PVC_RESIN, COIL_FORMER, 1, null));
 
@@ -222,11 +255,17 @@ public final class PolymerModule {
                         && charge.amountOf(PolymerSubstances.PTFE) >= 2,
                 650, charge -> new ItemStack(PTFE_SHEET.get(), (int) (charge.amountOf(PolymerSubstances.PTFE) / 2))));
 
-        // 轮胎：实心胶胎慢而结实，炭黑帘布的充气胎才跑得快。
-        // 实心胎 1920 年代限 25 km/h（取 8 m/s），寿命长；充气帘布胎 1930 年代 90 km/h（25 m/s），
-        // 滚阻约为实心的三分之二，寿命 4 万（游戏米，为玩法选的数——炭黑把早年几千公里的胎命翻了几倍）。
+        // 轮胎：实心胶胎慢而结实，炭黑帘布的充气胎才跑得快。寿命全是游戏米，为玩法选的数；
+        // 三种胶的高下按真实分：实心胎 1920 年代限 25 km/h（取 8 m/s），寿命长。
         Tyres.register(SOLID_TYRE, new Tyres.Tyre(8, 1.0, 60_000));
-        Tyres.register(PNEUMATIC_TYRE, new Tyres.Tyre(25, 0.65, 40_000));
+        // 天然胶帘布胎 1930 年代 90 km/h（25 m/s）、滚阻约为实心的三分之二；生热少，满载也照原样磨
+        // ——载货汽车和拖拉机的胎至今多是天然胶，正为这个。
+        Tyres.register(PNEUMATIC_TYRE, new Tyres.Tyre(25, 0.65, 40_000, 1.0));
+        // 丁苯配炭黑是耐磨最好的胎面（1950 年代起轿车胎的大头）：空车铺装路上寿命翻一倍多；
+        // 但它生热，满载磨损按 2.5 倍计——拉重货反而不如天然胶。
+        Tyres.register(SBR_TYRE, new Tyres.Tyre(25, 0.65, 90_000, 2.5));
+        // 丁钠胶（苏联 SK、德国数字 Buna）发黏、掉块：树和草都没有时的权宜，几千公里就磨穿。
+        Tyres.register(BUNA_TYRE, new Tyres.Tyre(14, 0.8, 6_000, 2.0));
 
         // 缺省成分：机器和定价按它记账
         Compositions.registerDefault(stack -> {
@@ -255,8 +294,29 @@ public final class PolymerModule {
                 return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.NATURAL_RUBBER, PolymerRules.COAGULUM_MOL)
                         .plus(IronworksChemistry.SULFUR, EBONITE_SULFUR_MOL);
             }
+            if (stack.is(SBR_RUBBER.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.SBR, SBR_ITEM_MOL);
+            if (stack.is(SBR_TREAD.get())) {
+                return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.SBR, SBR_ITEM_MOL)
+                        .plus(IronworksChemistry.SULFUR, SBR_SULFUR_MOL).plus(TRTRSubstances.CARBON, SBR_BLACK_MOL);
+            }
+            if (stack.is(BUNA_TREAD.get())) {
+                return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.POLYBUTADIENE, PolymerRules.COAGULUM_MOL)
+                        .plus(IronworksChemistry.SULFUR, BUNA_SULFUR_MOL).plus(TRTRSubstances.CARBON, BUNA_BLACK_MOL);
+            }
+            if (stack.is(SBR_GREEN_TYRE.get()) || stack.is(SBR_TYRE.get())) {
+                return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.SBR, 2 * SBR_ITEM_MOL)
+                        .plus(IronworksChemistry.SULFUR, 2 * SBR_SULFUR_MOL).plus(TRTRSubstances.CARBON, 2 * SBR_BLACK_MOL)
+                        .plus(TRTRSubstances.CELLULOSE, 1);
+            }
+            if (stack.is(BUNA_TYRE.get())) {
+                return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.POLYBUTADIENE, 2 * PolymerRules.COAGULUM_MOL)
+                        .plus(IronworksChemistry.SULFUR, 2 * BUNA_SULFUR_MOL).plus(TRTRSubstances.CARBON, 2 * BUNA_BLACK_MOL)
+                        .plus(TRTRSubstances.CELLULOSE, 0.5);
+            }
             if (stack.is(CARBON_BLACK.get())) return Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON, PolymerRules.BLACK_MOL_PER_ITEM);
             if (stack.is(POLYETHYLENE.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.POLYETHYLENE, 2);
+            if (stack.is(HDPE.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.HDPE, 2);
+            if (stack.is(HDPE_PIPE.asItem())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.HDPE, PolymerRules.PIPE_POLYMER_MOL);
             if (stack.is(PVC_RESIN.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.PVC, 1);
             if (stack.is(PTFE_RESIN.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.PTFE, 1);
             if (stack.is(BUNA_RUBBER.get())) return Mixture.of(Heat.AMBIENT_K, PolymerSubstances.POLYBUTADIENE, 2);

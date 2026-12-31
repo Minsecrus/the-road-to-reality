@@ -89,11 +89,40 @@ public class PolymerGameTests {
         helper.assertTrue(cured.is(PolymerModule.REINFORCED_RUBBER.get()),
                 "sulfur and black at the cure window give tread stock, got " + cured);
 
-        // 4. 轮胎登记在案：充气胎比实心胎快
+        // 4. 丁苯：带水的釜里丁二烯配苯乙烯共聚出碎胶；同一口锅配硫加炭黑，熟出记着自己胶种的胎面料
+        BlockPos sbrPos = new BlockPos(2, 3, 6);
+        helper.setBlock(sbrPos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(sbrPos, PolymerModule.AUTOCLAVE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        PolymerEntities.AutoclaveBlockEntity sbrPot = helper.getBlockEntity(sbrPos);
+        sbrPot.fillWater(com.trtr.process.PolymerRules.AUTOCLAVE_WATER_MB);
+        sbrPot.inject(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.BUTADIENE, 6)
+                .plus(PolymerSubstances.STYRENE, 1).plus(TRTRSubstances.OXYGEN, 0.05));
+        steps(sbrPot, 80);
+        ItemStack crumb = sbrPot.extractItem(64, false);
+        helper.assertTrue(crumb.is(PolymerModule.SBR_RUBBER.get()),
+                "butadiene and styrene in the water pot make SBR crumb, got " + crumb);
+        pan.insertItem(crumb.copyWithCount(1), false);
+        pan.insertItem(FluidItems.crystals(Mixture.of(Heat.AMBIENT_K, IronworksChemistry.SULFUR, 0.3)), false);
+        pan.insertItem(new ItemStack(PolymerModule.CARBON_BLACK.get()), false);
+        pan.insertItem(new ItemStack(PolymerModule.CARBON_BLACK.get()), false);
+        steps(pan, 60);
+        ItemStack tread = pan.extractItem(64, false);
+        helper.assertTrue(tread.is(PolymerModule.SBR_TREAD.get()), "SBR with black cures to SBR tread, got " + tread);
+        helper.assertTrue(com.trtr.component.Compositions.of(tread).amountOf(PolymerSubstances.SBR) > 0,
+                "the tread remembers its rubber");
+
+        // 5. 轮胎登记在案，三种胶各有脾气：充气胎快过实心；丁苯空车命长、满载磨得快；丁钠胎又慢又短命
         Tyres.Tyre solid = Tyres.of(new ItemStack(PolymerModule.SOLID_TYRE.get()));
         Tyres.Tyre pneumatic = Tyres.of(new ItemStack(PolymerModule.PNEUMATIC_TYRE.get()));
-        helper.assertTrue(solid != null && pneumatic != null, "both tyres are registered");
+        Tyres.Tyre sbr = Tyres.of(new ItemStack(PolymerModule.SBR_TYRE.get()));
+        Tyres.Tyre buna = Tyres.of(new ItemStack(PolymerModule.BUNA_TYRE.get()));
+        helper.assertTrue(solid != null && pneumatic != null && sbr != null && buna != null, "all four tyres are registered");
         helper.assertTrue(pneumatic.topSpeed() > solid.topSpeed(), "the pneumatic tyre is the fast one");
+        helper.assertTrue(sbr.lifeMetres() > pneumatic.lifeMetres(), "unladen, SBR tread outwears natural");
+        helper.assertTrue(sbr.lifeMetres() / sbr.heavyWear() < pneumatic.lifeMetres() / pneumatic.heavyWear(),
+                "laden, natural rubber runs cooler and outlasts SBR");
+        helper.assertTrue(buna.lifeMetres() < pneumatic.lifeMetres() && buna.topSpeed() < pneumatic.topSpeed(),
+                "the sodium-rubber tyre is the stopgap");
         helper.succeed();
     }
 
@@ -158,6 +187,36 @@ public class PolymerGameTests {
         for (int i = 0; i < 70; i++) tank.stepSecond();
         helper.assertTrue(tank.integrity() == com.trtr.process.Corrosion.FULL_INTEGRITY,
                 "dilute acid must not touch polythene, integrity " + tank.integrity());
+
+        // 5. 低压聚乙烯（Phillips）：铬绿入带水的釜、几十个大气压、不放氧；硬料从管口模出压力管
+        BlockPos phillipsPos = new BlockPos(2, 3, 6);
+        helper.setBlock(phillipsPos.below(), Blocks.CAMPFIRE.defaultBlockState());
+        helper.setBlock(phillipsPos, PolymerModule.AUTOCLAVE.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
+        PolymerEntities.AutoclaveBlockEntity phillips = helper.getBlockEntity(phillipsPos);
+        phillips.fillWater(com.trtr.process.PolymerRules.AUTOCLAVE_WATER_MB);
+        phillips.inject(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.ETHYLENE, 8)
+                .plus(com.trtr.chem.SynthesisSubstances.CHROMIA, 0.2));
+        steps(phillips, 80);
+        ItemStack hard = phillips.extractItem(64, false);
+        helper.assertTrue(hard.is(PolymerModule.HDPE.get()),
+                "ethylene over chromia at tens of atmospheres falls out as hard polythene, got " + hard);
+        screw.setDie(ExtruderBlockEntity.Die.PIPE);
+        helper.assertTrue(screw.insertItem(new ItemStack(PolymerModule.HDPE.get()), false), "the screw takes the hard resin");
+        for (int i = 0; i < 8; i++) screw.settled(FULL);
+        helper.assertTrue(screw.extractItem(64, false).is(PolymerModule.HDPE_PIPE.asItem()),
+                "the pipe die turns hard polythene into pressure pipe");
+        helper.assertTrue(((com.trtr.fluid.PipeBlock) PolymerModule.HDPE_PIPE.get()).maxHead()
+                > ((com.trtr.fluid.PipeBlock) PolymerModule.PVC_PIPE.get()).maxHead(),
+                "the hard pipe holds more head than PVC");
+
+        // 6. 硬罐装滚烫的卤水：软罐 350 K 就软了，这只完好
+        BlockPos hotPos = new BlockPos(6, 2, 6);
+        helper.setBlock(hotPos, FluidModule.block(VesselKind.HDPE_TANK));
+        VesselBlockEntity hot = helper.getBlockEntity(hotPos);
+        hot.fill(Solution.of(3000, Mixture.of(370, FluidSubstances.SODIUM_CHLORIDE, 12), 370));
+        for (int i = 0; i < 70; i++) hot.stepSecond();
+        helper.assertTrue(hot.integrity() == com.trtr.process.Corrosion.FULL_INTEGRITY,
+                "boiling brine must not soften the hard tank, integrity " + hot.integrity());
         helper.succeed();
     }
 }

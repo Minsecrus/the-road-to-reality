@@ -42,6 +42,7 @@ public final class Corrosion {
                     ? Mixture.of(t, TRTRSubstances.HEMATITE, wallMoles / 2) : Mixture.of(t, TRTRSubstances.IRON, wallMoles);
             case GRAPHITE -> Mixture.of(t, TRTRSubstances.CARBON, wallMoles);
             case POLYETHYLENE -> Mixture.of(t, com.trtr.chem.PolymerSubstances.POLYETHYLENE, wallMoles);
+            case HDPE -> Mixture.of(t, com.trtr.chem.PolymerSubstances.HDPE, wallMoles);
             case PVC -> Mixture.of(t, com.trtr.chem.PolymerSubstances.PVC, wallMoles);
             case PTFE -> Mixture.of(t, com.trtr.chem.PolymerSubstances.PTFE, wallMoles);
             case PLATINUM -> Mixture.empty(t);

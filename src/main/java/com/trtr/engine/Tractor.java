@@ -55,6 +55,12 @@ public final class Tractor extends MotorVehicle {
 
     public ItemStack implement() { return entityData.get(IMPLEMENT); }
     public boolean lowered() { return entityData.get(LOWERED); }
+
+    /** 拖着放下的农具就是重活：满算（拖拉机的胎吃的就是牵引的热）。 */
+    @Override
+    protected double ladenFraction() {
+        return lowered() && !implement().isEmpty() ? 1 : 0;
+    }
     private boolean ploughing() { return lowered() && implement().is(EngineModule.TRACTOR_PLOUGH.get()); }
     private boolean reaping() { return lowered() && implement().is(EngineModule.REAPER.get()); }
 

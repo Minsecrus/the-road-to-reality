@@ -1,0 +1,17 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "trtr:block/hdpe_tank"
+      }
+    },
+    {
+      "when": {
+        "fill": "2"
+      },
+      "apply": {
+        "model": "trtr:block/hdpe_tank_liquid_2"
+      }
+    }
+  ]
+}

@@ -58,11 +58,21 @@ final class PolymerRigs {
             rig.set(12, 1, 6, "soot_channel[facing=north]");
             PolymerEntities.SootChannelBlockEntity channel = rig.be(12, 1, 6);
             channel.receiveGas(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.METHANE, 18));
+            // the synthetic corner: the water-filled pot copolymerising butadiene and styrene (GR-S)
+            rig.campfire(9, 0, 6);
+            rig.set(9, 1, 6, "autoclave[facing=north]");
+            PolymerEntities.AutoclaveBlockEntity sbrPot = rig.be(9, 1, 6);
+            sbrPot.fillWater(PolymerRules.AUTOCLAVE_WATER_MB);
+            sbrPot.inject(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.BUTADIENE, 4)
+                    .plus(PolymerSubstances.STYRENE, 0.7).plus(TRTRSubstances.OXYGEN, 0.05));
             rig.set(6, 0, 6, "minecraft:chest");
             rig.supply("rubber_gloves", 1);
             rig.supply("rubber_boots", 1);
             rig.supply("solid_tyre", 2);
             rig.supply("pneumatic_tyre", 2);
+            rig.supply("sbr_tyre", 2);
+            rig.supply("buna_tyre", 1);
+            rig.supply("sbr_tread", 2);
             rig.supply("rubber_belt", 1);
             rig.supply("gasket", 4);
         });
@@ -100,11 +110,24 @@ final class PolymerRigs {
             rig.vessel(12, 0, 2, "plastic_tank", Solution.of(2000,
                     Mixture.of(Heat.AMBIENT_K, com.trtr.chem.FluidSubstances.SULFURIC_ACID, 8), Heat.AMBIENT_K));
             rig.set(12, 1, 2, "pvc_pipe");
+            // the Phillips pot (1951): chrome green in the water-filled pot, ethylene at tens of atmospheres —
+            // hard polythene falls out; the hot-liquor tank beside it is what the powder is for
+            rig.campfire(6, -1, 3);
+            rig.set(6, 0, 3, "autoclave[facing=north]");
+            PolymerEntities.AutoclaveBlockEntity phillips = rig.be(6, 0, 3);
+            phillips.fillWater(PolymerRules.AUTOCLAVE_WATER_MB);
+            phillips.inject(Mixture.of(Heat.AMBIENT_K, PetroleumSubstances.ETHYLENE, 8)
+                    .plus(com.trtr.chem.SynthesisSubstances.CHROMIA, 0.2));
+            rig.vessel(13, 0, 2, "hdpe_tank", Solution.of(3000,
+                    Mixture.of(370, com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE, 12), 370));
+            rig.set(13, 1, 2, "hdpe_pipe");
             rig.set(6, 0, 6, "minecraft:chest");
             rig.supply("pvc_resin", 4);
             rig.supply("ptfe_sheet", 1);
             rig.supply("coil_former", 2);
             rig.supply("film", 8);
+            rig.supply("hdpe", 4);
+            rig.supply("plastic_drum", 1);
         });
 
         // Hazard: too much oxygen in the pot. The charge is over the runaway line; the fire under it

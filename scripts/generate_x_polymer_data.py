@@ -16,6 +16,10 @@ shapeless('kok_saghyz_seeds', ['minecraft:dandelion'] * 4)
 # Goods cut and stitched from cured stock; shaping before the cure is the hand version of moulding.
 shapeless('solid_tyre', ['vulcanised_rubber', 'vulcanised_rubber', 'vulcanised_rubber', 'iron_plate'])
 shapeless('green_tyre', ['reinforced_rubber', 'reinforced_rubber', 'rubberised_fabric', 'rubberised_fabric'])
+# The synthetic tyres: SBR carcass goes through the press like the natural one; the stopgap sodium-rubber
+# tyre is built by hand like the solid tyre — nobody tooled a press line for a rubber this poor.
+shapeless('sbr_green_tyre', ['sbr_tread', 'sbr_tread', 'rubberised_fabric', 'rubberised_fabric'])
+shapeless('buna_tyre', ['buna_tread', 'buna_tread', 'rubberised_fabric', 'iron_plate'])
 shapeless('gasket', ['vulcanised_rubber'], count=4)
 shapeless('rubber_belt', ['rubberised_fabric', 'rubberised_fabric', 'rubberised_fabric'])
 shapeless('rubber_gloves', ['vulcanised_rubber', 'cloth'])
@@ -25,6 +29,9 @@ shapeless('coil_former', ['ebonite'], count=2)
 shaped('film_sheet', ['FF', 'FF'], {'F': 'film'}, count=4)
 shaped('plastic_pail', ['P P', ' P '], {'P': 'polyethylene'})
 shaped('plastic_tank', ['PPP', 'P P', 'PPP'], {'P': 'polyethylene'})
+# Hard polythene: the blow-moulded drum's ancestor and the tank that takes hot liquor (soft PE softens at 350 K).
+shaped('plastic_drum', ['P P', 'P P', 'PPP'], {'P': 'hdpe'})
+shaped('hdpe_tank', ['PPP', 'P P', 'PPP'], {'P': 'hdpe'})
 shapeless('ptfe_lined_tank', ['iron_tank', 'ptfe_sheet', 'ptfe_sheet'])
 # The works themselves: iron, pipes and rolls of the steam age; the autoclave's thick shell is iron blocks,
 # like the ammonia converter it borrows its compressor from.
@@ -39,7 +46,9 @@ for recipe, ingredient in {
         'rubber_boots': 'vulcanised_rubber', 'rubber_apron': 'rubberised_fabric', 'coil_former': 'ebonite',
         'film_sheet': 'film', 'plastic_pail': 'polyethylene', 'plastic_tank': 'polyethylene',
         'ptfe_lined_tank': 'ptfe_sheet', 'vulcanising_pan': 'iron_plate', 'autoclave': 'gas_pipe',
-        'soot_channel': 'iron_pipe', 'extruder': 'gearbox', 'calender': 'mill_roll'}.items():
+        'soot_channel': 'iron_pipe', 'extruder': 'gearbox', 'calender': 'mill_roll',
+        'sbr_green_tyre': 'sbr_tread', 'buna_tyre': 'buna_tread',
+        'plastic_drum': 'hdpe', 'hdpe_tank': 'hdpe'}.items():
     unlock(recipe, ingredient)
 
 # ---------------------------------------------------------------- item models
@@ -47,7 +56,7 @@ for name in ['kok_saghyz_seeds', 'rubber_root', 'crushed_rubber_root', 'rubber_c
              'vulcanised_rubber', 'reinforced_rubber', 'ebonite', 'carbon_black', 'rubberised_fabric', 'rubber_hose',
              'gasket', 'rubber_belt', 'solid_tyre', 'green_tyre', 'pneumatic_tyre', 'rubber_gloves', 'rubber_boots',
              'rubber_apron', 'polyethylene', 'pvc_resin', 'ptfe_resin', 'buna_rubber', 'film', 'coil_former',
-             'ptfe_sheet']:
+             'ptfe_sheet', 'sbr_rubber', 'sbr_tread', 'buna_tread', 'sbr_green_tyre', 'sbr_tyre', 'buna_tyre', 'hdpe']:
     item_model(name)
 
 # ---------------------------------------------------------------- the tapped trunk and the crop
@@ -222,16 +231,17 @@ def when_arm(side):
     return {'OR': [{side: 'true', opposite: 'false'}] + [{side: 'true', other: 'true'} for other in SIDES if other not in (side, opposite)]}
 
 
-block_model('pvc_pipe_straight', [tube(0, 16, 2.5), collar(0, 2, 3), collar(14, 16, 3)], {'pipe': 'pvc_pipe'})
-block_model('pvc_pipe_arm', [tube(0, 5, 2.5), collar(0, 2, 3)], {'pipe': 'pvc_pipe'})
-block_model('pvc_pipe_fitting', [cuboid([8 - 3] * 3, [8 + 3] * 3, 'pipe', uv={'all': [8, 0, 16, 8]})], {'pipe': 'pvc_pipe'})
-multipart('pvc_pipe', [('pvc_pipe_straight', {}, when_straight('north', 'south', lone=True)),
-                       ('pvc_pipe_straight', {'y': 90}, when_straight('east', 'west')),
-                       ('pvc_pipe_straight', {'x': 90}, when_straight('up', 'down')),
-                       ('pvc_pipe_fitting', {}, when_fitting())]
-          + [('pvc_pipe_arm', FACING_ANY[side], when_arm(side)) for side in SIDES])
-block_item('pvc_pipe', 'pvc_pipe_straight')
-drops_self('pvc_pipe')
+for pipe_name in ('pvc_pipe', 'hdpe_pipe'):
+    block_model(f'{pipe_name}_straight', [tube(0, 16, 2.5), collar(0, 2, 3), collar(14, 16, 3)], {'pipe': pipe_name})
+    block_model(f'{pipe_name}_arm', [tube(0, 5, 2.5), collar(0, 2, 3)], {'pipe': pipe_name})
+    block_model(f'{pipe_name}_fitting', [cuboid([8 - 3] * 3, [8 + 3] * 3, 'pipe', uv={'all': [8, 0, 16, 8]})], {'pipe': pipe_name})
+    multipart(pipe_name, [(f'{pipe_name}_straight', {}, when_straight('north', 'south', lone=True)),
+                          (f'{pipe_name}_straight', {'y': 90}, when_straight('east', 'west')),
+                          (f'{pipe_name}_straight', {'x': 90}, when_straight('up', 'down')),
+                          (f'{pipe_name}_fitting', {}, when_fitting())]
+              + [(f'{pipe_name}_arm', FACING_ANY[side], when_arm(side)) for side in SIDES])
+    block_item(pipe_name, f'{pipe_name}_straight')
+    drops_self(pipe_name)
 
 # ---------------------------------------------------------------- the polymer vessels
 WHOLE = {'side': 'side', 'up': 'top', 'down': 'side'}
@@ -247,22 +257,28 @@ vessel('plastic_pail', [*round_ring(3, 13, 0, 2, 1, bottom='side'), *[cuboid([4,
                         *round_ring(3, 13, 2, 11, 1, bottom='side'),
                         cuboid([7.5, 10, 2.5], [8.5, 11, 13.5], 'side', turn={'east': 90, 'west': 90},
                                uv={'up': [0, 0, 2, 11], 'down': [0, 0, 2, 11], 'side': [0, 0, 2, 11]})])
-for tank in ('plastic_tank', 'ptfe_lined_tank'):
+for tank in ('plastic_tank', 'ptfe_lined_tank', 'hdpe_tank'):
     vessel(tank, [*round_solid(1, 15, 0, 1, 'side'), *round_solid(0, 16, 1, 14, {'side': 'side', 'end': 'top'}),
                   *ring(5, 5, 11, 11, 14, 16, 1, inner='inner', bottom=None)])
+# The drum: a ribbed cylinder with a narrow bung mouth, carried off with its contents like the pail.
+vessel('plastic_drum', [*round_solid(3, 13, 0, 13, {'side': 'side', 'end': 'top'}),
+                        *ring(6, 6, 10, 10, 13, 14, 1, inner='inner', bottom=None)])
 
 LEVELS = {'plastic_pail': ((4, 4, 12, 12, 5), (4, 4, 12, 12, 10.5)), 'plastic_tank': (None, (6, 6, 10, 10, 15)),
-          'ptfe_lined_tank': (None, (6, 6, 10, 10, 15))}
+          'ptfe_lined_tank': (None, (6, 6, 10, 10, 15)), 'hdpe_tank': (None, (6, 6, 10, 10, 15)),
+          'plastic_drum': ((5, 5, 11, 11, 6), (7, 7, 9, 9, 13.5))}
 for name, (half, full) in LEVELS.items():
     overlays = liquid_levels(name, half, full)
     if overlays:
         overlay_states(name, overlays)
-block_loot('plastic_pail', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
-    'type': 'minecraft:item', 'name': 'trtr:plastic_pail', 'functions': [{
-        'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:fluid']}]}]}])
+for carried in ('plastic_pail', 'plastic_drum'):
+    block_loot(carried, [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
+        'type': 'minecraft:item', 'name': f'trtr:{carried}', 'functions': [{
+            'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:fluid']}]}]}])
 drops_self('plastic_tank')
 drops_self('ptfe_lined_tank')
-for name in ('plastic_pail', 'plastic_tank', 'ptfe_lined_tank'):
+drops_self('hdpe_tank')
+for name in ('plastic_pail', 'plastic_tank', 'ptfe_lined_tank', 'plastic_drum', 'hdpe_tank'):
     block_item(name)
 
 # ---------------------------------------------------------------- loot of the works
@@ -271,8 +287,8 @@ for name in ('vulcanising_pan', 'autoclave', 'soot_channel', 'extruder', 'calend
 
 # ---------------------------------------------------------------- tags
 tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name in [
-    'vulcanising_pan', 'autoclave', 'soot_channel', 'extruder', 'calender', 'pvc_pipe',
-    'plastic_pail', 'plastic_tank', 'ptfe_lined_tank']], 'minecraft')
+    'vulcanising_pan', 'autoclave', 'soot_channel', 'extruder', 'calender', 'pvc_pipe', 'hdpe_pipe',
+    'plastic_pail', 'plastic_tank', 'ptfe_lined_tank', 'plastic_drum', 'hdpe_tank']], 'minecraft')
 tag('block', 'mineable/axe', ['trtr:tapped_jungle_log', 'trtr:film_sheet', 'trtr:insulated_cable'], 'minecraft')
 # The pulley hangs either belt; the rubber one is the plantation's answer to a tannery's prices.
 tag('item', 'drive_belts', ['trtr:drive_belt', 'trtr:rubber_belt'])
@@ -299,7 +315,12 @@ write('data/trtr/trtr/economy/polymer.json', {'values': {
     '~latex_rubber': {'0': 0.8, '9': 0.35},
     '~natural_rubber': {'0': 1.0, '9': 0.45},
     '~polybutadiene': {'0': 0.8, '9': 0.35},
+    # 丁苯的链段大（428.7 g/mol），每 mol 的价按质量和天然胶相当
+    '~sbr': {'0': 5.5, '9': 2.5},
+    '~styrene': {'0': 0.5, '9': 0.22},
     '~polyethylene': {'0': 0.5, '9': 0.22},
+    '~hdpe': {'0': 0.5, '9': 0.22},
+    '~aluminum_chloride': {'0': 1.0, '9': 0.45},
     '~pvc': {'0': 0.45, '9': 0.2},
     '~ptfe': {'0': 4.0, '9': 1.8},
     '~vinyl_chloride': {'0': 0.25, '9': 0.1},
@@ -326,9 +347,12 @@ lang({
     'block.trtr.insulated_cable': ('绝缘电缆', 'Insulated Cable'),
     'block.trtr.film_sheet': ('大棚膜', 'Greenhouse Film'),
     'block.trtr.pvc_pipe': ('PVC 管', 'PVC Pipe'),
+    'block.trtr.hdpe_pipe': ('聚乙烯压力管', 'Polythene Pressure Pipe'),
     'block.trtr.plastic_pail': ('塑料桶', 'Plastic Pail'),
     'block.trtr.plastic_tank': ('聚乙烯储罐', 'Polythene Tank'),
     'block.trtr.ptfe_lined_tank': ('衬氟钢罐', 'PTFE-lined Tank'),
+    'block.trtr.plastic_drum': ('硬聚乙烯大桶', 'Polythene Drum'),
+    'block.trtr.hdpe_tank': ('硬聚乙烯储罐', 'Hard Polythene Tank'),
     'item.trtr.kok_saghyz_seeds': ('橡胶蒲公英种子', 'Rubber Dandelion Seeds'),
     'item.trtr.rubber_root': ('橡胶草根', 'Rubber Dandelion Root'),
     'item.trtr.crushed_rubber_root': ('碾开的草根', 'Crushed Rubber Root'),
@@ -349,9 +373,16 @@ lang({
     'item.trtr.rubber_boots': ('胶靴', 'Rubber Boots'),
     'item.trtr.rubber_apron': ('胶布围裙', 'Rubberised Apron'),
     'item.trtr.polyethylene': ('聚乙烯', 'Polythene'),
+    'item.trtr.hdpe': ('低压聚乙烯', 'Hard Polythene'),
     'item.trtr.pvc_resin': ('聚氯乙烯树脂', 'PVC Resin'),
     'item.trtr.ptfe_resin': ('聚四氟乙烯树脂', 'PTFE Resin'),
     'item.trtr.buna_rubber': ('丁钠橡胶', 'Buna Rubber'),
+    'item.trtr.sbr_rubber': ('丁苯橡胶', 'SBR Rubber'),
+    'item.trtr.sbr_tread': ('丁苯胎面料', 'SBR Tread Stock'),
+    'item.trtr.buna_tread': ('丁钠胎面料', 'Buna Tread Stock'),
+    'item.trtr.sbr_green_tyre': ('丁苯生胎', 'SBR Green Tyre'),
+    'item.trtr.sbr_tyre': ('丁苯充气胎', 'SBR Pneumatic Tyre'),
+    'item.trtr.buna_tyre': ('丁钠胎', 'Buna Tyre'),
     'item.trtr.film': ('聚乙烯薄膜', 'Polythene Film'),
     'item.trtr.coil_former': ('线圈骨架', 'Coil Former'),
     'item.trtr.ptfe_sheet': ('聚四氟乙烯板', 'PTFE Sheet'),
@@ -359,7 +390,11 @@ lang({
     'substance.trtr.latex_rubber': ('胶乳（悬浮橡胶）', 'Latex Rubber'),
     'substance.trtr.natural_rubber': ('天然橡胶', 'Natural Rubber'),
     'substance.trtr.polybutadiene': ('聚丁二烯', 'Polybutadiene'),
+    'substance.trtr.sbr': ('丁苯橡胶', 'Styrene-butadiene Rubber'),
+    'substance.trtr.styrene': ('苯乙烯', 'Styrene'),
     'substance.trtr.polyethylene': ('聚乙烯', 'Polyethylene'),
+    'substance.trtr.hdpe': ('低压聚乙烯', 'High-density Polyethylene'),
+    'substance.trtr.aluminum_chloride': ('氯化铝', 'Aluminium Chloride'),
     'substance.trtr.vinyl_chloride': ('氯乙烯', 'Vinyl Chloride'),
     'substance.trtr.pvc': ('聚氯乙烯', 'PVC'),
     'substance.trtr.chloroform': ('氯仿', 'Chloroform'),
@@ -370,6 +405,11 @@ lang({
     # reactions
     'reaction.trtr.latex_coagulation': ('胶乳酸凝', 'Acid coagulation of latex'),
     'reaction.trtr.buna_polymerisation': ('丁二烯钠催化聚合', 'Sodium polymerisation of butadiene'),
+    'reaction.trtr.aluminum_chloride_synthesis': ('铝的氯化', 'Chlorination of aluminium'),
+    'reaction.trtr.ethylbenzene_synthesis': ('苯加乙烯成乙苯', 'Alkylation of benzene to ethylbenzene'),
+    'reaction.trtr.styrene_dehydrogenation': ('乙苯脱氢', 'Dehydrogenation of ethylbenzene'),
+    'reaction.trtr.sbr_copolymerisation': ('丁二烯苯乙烯乳液共聚', 'Emulsion copolymerisation of butadiene and styrene'),
+    'reaction.trtr.phillips_polymerisation': ('乙烯低压聚合（菲利普斯）', 'Low-pressure polymerisation of ethylene (Phillips)'),
     'reaction.trtr.ethylene_polymerisation': ('乙烯高压聚合', 'High-pressure polymerisation of ethylene'),
     'reaction.trtr.ethylene_runaway': ('乙烯飞温分解', 'Ethylene decomposition (runaway)'),
     'reaction.trtr.mercuric_chloride_synthesis': ('汞的氯化', 'Chlorination of mercury'),
@@ -397,6 +437,7 @@ lang({
                               'Coagulum %s · sheets %s · cloth %s · rolled %s s'),
     'message.trtr.gas_hydrogen_chloride': ('一股呛人的酸气烧着喉咙', 'A choking acid gas burns your throat'),
     'message.trtr.gas_vinyl_chloride': ('一股发甜的气味，头开始发沉', 'A sweetish smell; your head grows heavy'),
+    'message.trtr.gas_styrene': ('甜腻的气味，人开始发晕', 'A cloying sweet smell; you begin to feel dizzy'),
     # conds (recipe viewers)
     'compat.trtr.category.polymer': ('橡胶与塑料', 'Rubber and Plastics'),
     'compat.trtr.cond.coagulate': ('胶乳里滴酸，橡胶凝成块沉下来', 'Acid in the latex curdles the rubber out'),
@@ -406,6 +447,10 @@ lang({
     'compat.trtr.cond.ldpe': ('压缩机打到 %s atm 以上，痕量氧引发；氧多了飞温', 'Compressed past %s atm with a trace of oxygen; too much runs away'),
     'compat.trtr.cond.suspension': ('带水的釜，痕量氧引发', 'A water-filled pot with a trace of oxygen'),
     'compat.trtr.cond.buna': ('丁二烯丢进金属钠，温热聚合', 'Butadiene over sodium metal, gently warmed'),
+    'compat.trtr.cond.sbr': ('带水的釜，六份丁二烯配一份苯乙烯，痕量氧引发',
+                             'A water-filled pot, six butadiene to one styrene, a trace of oxygen'),
+    'compat.trtr.cond.phillips': ('铬绿丢进带水的釜，压缩机打到 %s atm；见氧就停',
+                                  'Chrome green in the water-filled pot, compressed past %s atm; oxygen kills it'),
     'compat.trtr.cond.extrude': ('机筒烧到 %s K 以上，轴带动螺杆', 'Barrel above %s K, the screw on shaft power'),
     'compat.trtr.cond.calender': ('轴带动的辊子', 'Rolls on shaft power'),
     # tooltips
@@ -431,6 +476,16 @@ lang({
     'tooltip.trtr.pvc_resin': ('电石的气和盐酸的气接出来的树脂；别烧它', 'Resin from carbide gas and muriatic gas; do not burn it'),
     'tooltip.trtr.ptfe_resin': ('萤石一路换来的白粉：什么都蚀不动它。不熔流，去电阻炉烧结', 'The white powder fluorspar buys: nothing eats it. It will not flow — sinter it'),
     'tooltip.trtr.buna_rubber': ('储气柜里的丁二烯在钠上聚成的胶', 'Rubber grown on sodium from the gas-holder butadiene'),
+    'tooltip.trtr.sbr_rubber': ('丁二烯和苯乙烯共聚的碎胶：不配炭黑不成器', 'Butadiene-styrene crumb: nothing without its carbon black'),
+    'tooltip.trtr.sbr_tread': ('配足炭黑的丁苯料：铺装路上最耐磨的胎面', 'SBR with its fifth of black: the longest-wearing tread on paved roads'),
+    'tooltip.trtr.buna_tread': ('丁钠胶配炭黑：也就凑合', 'Buna with black: it will have to do'),
+    'tooltip.trtr.sbr_green_tyre': ('丁苯胎坯：进热压模', 'The built SBR carcass: into the hot press'),
+    'tooltip.trtr.sbr_tyre': ('空车快路的胎；拉重货发热掉块，不如天然胶', 'The tyre for fast, light running; laden it heats and chunks where natural rubber would not'),
+    'tooltip.trtr.buna_tyre': ('树和草都没有时的权宜胎：慢，几千米就磨穿', 'The stopgap where neither tree nor dandelion grows: slow, worn through in a few thousand metres'),
+    'tooltip.trtr.hdpe': ('铬催化、几十个大气压聚出的硬料：管、桶、热罐', 'The stiff powder a chromium pot makes at tens of atmospheres: pipe, drums, hot tanks'),
+    'tooltip.trtr.hdpe_pipe': ('承 10 atm 的压力管；PVC 管装不下的水头走它', 'Pressure pipe to 10 atm, for head that PVC will not hold'),
+    'tooltip.trtr.plastic_drum': ('2000 mB 的硬聚乙烯大桶，拎着就走；耐热到 390 K', '2000 mB of hard polythene that carries off full; stands 390 K'),
+    'tooltip.trtr.hdpe_tank': ('8000 mB；软聚乙烯罐 350 K 就软，这只装得住滚烫的卤水洗液', '8000 mB; where soft polythene sags at 350 K, this keeps boiling liquor'),
     'tooltip.trtr.film': ('吹出来的薄膜：盖棚、包物', 'Blown film: roofs and wrappings'),
     'tooltip.trtr.coil_former': ('不吸潮的线圈骨架：绕出来的线圈雨天不跑调', 'A former that takes no damp: coils wound on it hold their tune in rain'),
     'tooltip.trtr.ptfe_sheet': ('耐 530 K、耐氢氟酸的板；覆铜可作高频电路板', 'Stands 530 K and hydrofluoric acid; copper-clad it carries high-frequency circuits'),

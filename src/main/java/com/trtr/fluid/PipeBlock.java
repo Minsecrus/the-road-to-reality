@@ -49,6 +49,7 @@ public class PipeBlock extends ConnectedBlock {
             case LEAD -> 20;
             case CAST_IRON -> 50;
             case PVC, POLYETHYLENE -> 40; // 硬 PVC 压力管按 PN4 一档折 4 atm
+            case HDPE -> 100; // 低压聚乙烯压力管按 PN10 折 10 atm：装得下 PVC 管装不下的水头
             default -> 10;
         };
     }

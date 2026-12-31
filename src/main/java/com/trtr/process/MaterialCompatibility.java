@@ -18,8 +18,9 @@ public final class MaterialCompatibility {
     public enum Material {
         WOOD(370), EARTHENWARE(1300), GLAZED(1300), GLASS(800), BOROSILICATE(1050), COPPER(1300), LEAD(550),
         IRON(1400), CAST_IRON(1400), STAINLESS(1300), PLATINUM(2000), GRAPHITE(3000), GALVANIZED(600),
-        // 聚合物（docs/046）：上限是软化点——聚乙烯 350 K、硬 PVC 330 K、聚四氟乙烯长期 530 K。
-        POLYETHYLENE(350), PVC(330), PTFE(530);
+        // 聚合物（docs/046）：上限是软化点——软聚乙烯 350 K、硬 PVC 330 K、聚四氟乙烯长期 530 K、
+        // 低压（高密度）聚乙烯 390 K（HDPE 长期使用温度约 110 ℃，耐蚀手册通值）。
+        POLYETHYLENE(350), PVC(330), PTFE(530), HDPE(390);
 
         private final double maxTemperatureK;
 
@@ -73,6 +74,8 @@ public final class MaterialCompatibility {
         ROWS.put(Material.PVC,          "OOOOOSOOOOOX");
         // 聚四氟乙烯：见什么都不理，氢氟酸也一样；只有熔盐那一格超了它的温度。
         ROWS.put(Material.PTFE,         "OOOOOOOOOOOX");
+        // 低压聚乙烯：化学上和软聚乙烯同一行，赢在更硬、更耐热（见枚举常数的温度）。
+        ROWS.put(Material.HDPE,         "OOOSOSOOSSOX");
     }
 
     /** 表里的一格，不看温度和浓度的附加条件（H、C 按最坏算）。 */

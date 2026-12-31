@@ -47,6 +47,11 @@ public final class Lorry extends MotorVehicle {
     }
 
     @Override
+    protected double ladenFraction() {
+        return (double) cargoStacks() / SLOTS;
+    }
+
+    @Override
     protected Tyres.Tyre bareWheels() {
         return Tyres.RIMS;
     }

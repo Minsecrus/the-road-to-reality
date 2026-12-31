@@ -36,10 +36,35 @@ public final class PolymerReactions {
             .reactant(PetroleumSubstances.BUTADIENE, 1).product(POLYBUTADIENE, 1)
             .condition(over(300, 380, ElectricSubstances.SODIUM)).build());
 
+    // —— 丁苯橡胶（GR-S，1942 年起顶替天然胶）。三步：苯和乙烯在氯化铝上烷基化成乙苯（Friedel–Crafts，
+    // 1930 年代的工业路线，液相 360～400 K，这里按管式炉的气相窗口放宽到 500）；乙苯高温脱氢出苯乙烯
+    //（真实主流是铁系触媒加水汽，模组已有的铬绿正是 Houdry 法脱氢用的铬系，取它）；
+    // 丁二烯和苯乙烯按 6:1（质量 76:24，胎面胶的通配方）在带水的釜里乳液共聚，痕量氧顶替过硫酸盐引发剂。
+    public static final Reaction ALUMINUM_CHLORIDE_SYNTHESIS = add(Reaction.of("aluminum_chloride_synthesis")
+            .reactant(SynthesisSubstances.ALUMINUM, 2).reactant(FluidSubstances.CHLORINE, 3)
+            .product(ALUMINUM_CHLORIDE, 2).condition(window(500, 1100)).build());
+    public static final Reaction ETHYLBENZENE_SYNTHESIS = add(Reaction.of("ethylbenzene_synthesis")
+            .reactant(OrganicSubstances.BENZENE, 1).reactant(PetroleumSubstances.ETHYLENE, 1)
+            .product(PetroleumSubstances.ETHYLBENZENE, 1)
+            .condition(over(360, 500, ALUMINUM_CHLORIDE)).build());
+    public static final Reaction STYRENE_DEHYDROGENATION = add(Reaction.of("styrene_dehydrogenation")
+            .reactant(PetroleumSubstances.ETHYLBENZENE, 1)
+            .product(STYRENE, 1).product(TRTRSubstances.HYDROGEN, 1)
+            .condition(over(850, 950, SynthesisSubstances.CHROMIA)).build());
+    public static final Reaction SBR_COPOLYMERISATION = add(Reaction.of("sbr_copolymerisation")
+            .reactant(PetroleumSubstances.BUTADIENE, 6).reactant(STYRENE, 1).product(SBR, 1)
+            .condition(over(300, 378, TRTRSubstances.OXYGEN)).build());
+
     // —— 高压聚乙烯（ICI）：440～560 K、≥ 1200 atm（压力由聚合釜把关），痕量氧做引发剂。
     public static final Reaction ETHYLENE_POLYMERISATION = add(Reaction.of("ethylene_polymerisation")
             .reactant(PetroleumSubstances.ETHYLENE, 1).product(POLYETHYLENE, 1)
             .condition(over(410, 560, TRTRSubstances.OXYGEN)).build());
+    // —— 低压聚乙烯（Phillips 1951）：铬氧化物催化，30～40 atm、340～450 K（压力和"见氧中毒"由聚合釜把关）。
+    // 真实载体是硅胶上的 CrO3，模组记到铬绿一种；淤浆的轻烃溶剂用釜里的水相顶替，注明在 docs/046。
+    public static final Reaction PHILLIPS_POLYMERISATION = add(Reaction.of("phillips_polymerisation")
+            .reactant(PetroleumSubstances.ETHYLENE, 1).product(HDPE, 1)
+            .condition(over(340, 450, SynthesisSubstances.CHROMIA)).build());
+
     /** 氧多了，聚合一起步就飞温分解：乙烯炸成炭黑和甲烷，ICI 的高压釜炸过不止一次。窗口同聚合。 */
     public static final Reaction ETHYLENE_RUNAWAY = add(Reaction.of("ethylene_runaway")
             .reactant(PetroleumSubstances.ETHYLENE, 1)

@@ -76,6 +76,30 @@ class PolymerRulesTest {
         assertTrue(PolymerReactions.ETHYLENE_RUNAWAY.solve(runaway).occurred());
     }
 
+    /**
+     * 丁苯的链段配方对得上胎面胶的通值（苯乙烯 23.5% 质量上下），质量法的配比对三种胶都落在同一档；
+     * Phillips 的窗口在带水的釜（373 K、30～50 atm）里真的够得着。
+     */
+    @Test
+    void sbrAndPhillipsWindows() {
+        double styreneShare = 104.15 / PolymerSubstances.SBR.molarMass();
+        assertTrue(styreneShare > 0.22 && styreneShare < 0.26, "苯乙烯质量分数 " + styreneShare);
+        // 半段丁苯（214 g）配 0.3 mol 硫是 4.5%：软胶档，和天然胶同一把尺
+        double grams = 0.5 * PolymerSubstances.SBR.molarMass();
+        assertEquals(PolymerRules.Cure.SOFT, PolymerRules.cure(PolymerRules.sulfurFractionOf(grams, 0.3)));
+        assertEquals(PolymerRules.Cure.UNDER, PolymerRules.cure(PolymerRules.sulfurFractionOf(grams, 0.05)));
+        // 带水的釜恒温在沸点上：373 K 在共聚和 Phillips 的窗口里
+        Reaction.Condition sbr = PolymerReactions.SBR_COPOLYMERISATION.condition();
+        Reaction.Condition phillips = PolymerReactions.PHILLIPS_POLYMERISATION.condition();
+        assertTrue(sbr.minTempK() <= 373 && 373 <= sbr.maxTempK());
+        assertTrue(phillips.minTempK() <= 373 && 373 <= phillips.maxTempK());
+        // 8 mol 乙烯在 0.004 格、373 K 下过 30 atm、安全阀（50 atm）放掉的那部分仍留在窗口里
+        double atm = new com.trtr.chem.GasMixture(Mixture.of(373, com.trtr.chem.PetroleumSubstances.ETHYLENE, 8),
+                PolymerRules.AUTOCLAVE_VOLUME_BLOCKS, 373).pressureAtm();
+        assertTrue(atm >= PolymerRules.HDPE_MIN_ATM, "压力 " + atm);
+        assertTrue(PolymerRules.HDPE_MIN_ATM < PolymerRules.WATER_POT_VENT_ATM);
+    }
+
     /** 耐蚀表的聚合物行说到做到：聚乙烯装碱和盐酸、PTFE 装氢氟酸都完好，铁装那几样会坏。 */
     @Test
     void polymerRowsHoldWhatIronCannot() {
