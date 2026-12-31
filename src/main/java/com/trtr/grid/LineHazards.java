@@ -107,7 +107,7 @@ public final class LineHazards {
             data.fall(span, LineSpan.Down.ICE);
             return;
         }
-        boolean strained = span.iceMm > 0.7 * limit || PowerLines.heatStep(span.heat) == 3;
+        boolean strained = span.iceMm > 0.7 * limit || PowerLines.heatStep(span.heat, span.amperes()) == 3;
         if (strained && !span.warned) {
             tell(data.level(), span.a.pos, span.b.pos, Component.translatable("message.trtr.line." + (span.iceMm > 0.7 * limit ? "ice_warning" : "heat_warning")));
         }
@@ -117,7 +117,7 @@ public final class LineHazards {
 
     /** 冰和热各分几级，级数变了客户端才重画。 */
     static void settleLooks(LineData data, LineSpan span) {
-        int ice = PowerLines.iceStep(span.iceMm), heat = PowerLines.heatStep(span.heat);
+        int ice = PowerLines.iceStep(span.iceMm), heat = PowerLines.heatStep(span.heat, span.amperes());
         if (ice == span.shownIce && heat == span.shownHeat) return;
         span.shownIce = ice;
         span.shownHeat = heat;

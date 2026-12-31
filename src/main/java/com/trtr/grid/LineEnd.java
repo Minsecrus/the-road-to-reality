@@ -37,7 +37,7 @@ public record LineEnd(BlockPos pos, SupportKind kind, int turn, int layers) {
         return Vec3.atBottomCenterOf(pos).add(arm().scale(along / 16)).add(0, up / 16, 0);
     }
 
-    /** 第 index 根线挂在哪里。模型在 generate_x_grid_data.py 里，尺寸要一致。 */
+    /** 第 index 根线挂在哪里。模型在 generate_x_lines_data.py 里，尺寸要一致。 */
     private Vec3 grip(int index, Vec3 toward) {
         return switch (kind) {
             case POLE -> pixel(index == 0 ? -15 : 15, 7.5 + 3 * layers);

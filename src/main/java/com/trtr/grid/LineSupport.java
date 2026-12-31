@@ -110,7 +110,7 @@ public final class LineSupport implements ElectricNode, ElectricNetwork.Protecti
 
     @Override
     public void trip() {
-        for (LineSpan span : List.copyOf(spans)) if (span.a == this && span.parting()) data.fall(span, LineSpan.Down.OVERLOAD);
+        for (LineSpan span : List.copyOf(spans)) if (span.a == this && span.parting()) data.burnThrough(span);
     }
 
     CompoundTag save() {

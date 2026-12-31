@@ -4,8 +4,8 @@ import com.trtr.chem.Element;
 import com.trtr.chem.Mixture;
 
 /**
- * 架空线的规则：导线拉得动多长、冰压断它要多厚、瓷瓶扛多少伏、过了载多久断（docs/041）。纯数值，不依赖 Minecraft。
- * 电阻和载流量不在这里：和导线方块是同一根线，见 {@link Conductors}。
+ * 架空线的规则：导线拉得动多长、冰压断它要多厚、瓷瓶扛多少伏（docs/041）。纯数值，不依赖 Minecraft。
+ * 电阻、载流量、过载烧断不在这里：和导线方块是同一根线，见 {@link Conductors}。
  */
 public final class PowerLines {
     /**
@@ -92,21 +92,11 @@ public final class PowerLines {
         return iceMm < 2 ? 0 : iceMm < 8 ? 1 : iceMm < 16 ? 2 : 3;
     }
 
-    // ---- 过载
+    // ---- 过载：什么时候断和导线方块同一条规矩（Conductors.heat），这里只管看得出几级热
 
-    /** 线热起来的时间常数，秒。真的 70 mm² 裸线约五分钟，这里取一分钟，等得到也来得及拉闸。 */
-    public static final double HEATING_SECONDS = 60;
-    /** 温升到额定的这么多倍，硬拉的线退火变软，被自己的重量拉断。 */
-    public static final double PARTING_HEAT = 1.3;
-
-    /** 过一秒的温升；1 是在载流量下长久运行的温升。发热按电流的平方，散热按温升。 */
-    public static double heat(double heat, double amperes) {
-        double load = amperes / Conductors.WIRE_AMPACITY;
-        return heat + (load * load - heat) / HEATING_SECONDS;
-    }
-
-    public static int heatStep(double heat) {
-        return heat < 0.5 ? 0 : heat < 0.8 ? 1 : heat < 1.05 ? 2 : 3;
+    /** 0 凉，1 温热、垂得低些，2 过了载流量，3 快断了。 */
+    public static int heatStep(double heat, double amperes) {
+        return heat >= Conductors.WIRE_HEAT / 2 ? 3 : heat > 0 ? 2 : amperes > 0.7 * Conductors.WIRE_AMPACITY ? 1 : 0;
     }
 
     // ---- 绝缘

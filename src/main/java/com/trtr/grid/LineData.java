@@ -194,6 +194,15 @@ public final class LineData extends SavedData {
         changed(span.b);
     }
 
+    private long partedAt = -1;
+
+    /** 过载：一串线电流一样大，一起热到头，但头一档一断电流就没了，别的留着。 */
+    void burnThrough(LineSpan span) {
+        if (partedAt == level.getGameTime()) return;
+        partedAt = level.getGameTime();
+        fall(span, LineSpan.Down.OVERLOAD);
+    }
+
     /** 线断了，掉在地上。落地就是短路，先让保护它的断路器、熔断器跳开。 */
     void fall(LineSpan span, LineSpan.Down cause) {
         if (!span.isUp()) return;

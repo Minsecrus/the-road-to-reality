@@ -288,7 +288,7 @@ public class SettlerWalkGameTests {
      * 出了毛病的矿井、锅炉和电池：矿工接手一个刚哑的炮眼，等它凉了再点，掏水仓，把涌进来的水一桶桶提出去，空桶带回来；
      * 司炉撤火、用酸洗掉四成厚的水垢、软化硬水、再升火；电工换熔丝，给铅酸电池灌一陶罐酸，丹尼尔电池用乏了舀掉废液换新的。
      */
-    @GameTest(template = "yard", batch = "settler_trouble", timeoutTicks = 9000)
+    @GameTest(template = "yard", batch = "settler_trouble", timeoutTicks = 13500)
     public static void aDudAFloodedDriveAScaledBoilerAndSpentCellsAreAllPutRight(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         FakePlayer owner = SettlerGameTests.player(helper, "trouble-owner");

@@ -4,7 +4,9 @@ import com.trtr.electric.ElectricBlockEntity;
 import com.trtr.electric.ElectricNetwork;
 import com.trtr.electric.SwitchBlock;
 import com.trtr.furnacegear.Commanded;
+import com.trtr.network.ElectricSettlement;
 import com.trtr.network.ElectricSupply;
+import com.trtr.process.Conductors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
@@ -18,7 +20,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -39,6 +40,7 @@ public class OilBreakerBlockEntity extends ElectricBlockEntity implements Electr
     private int setting;
     private int oil;
     private int breaks;
+    private double heat;
 
     public OilBreakerBlockEntity(BlockPos pos, BlockState state) {
         super(GridModule.OIL_BREAKER_ENTITY.get(), pos, state);
@@ -74,7 +76,13 @@ public class OilBreakerBlockEntity extends ElectricBlockEntity implements Electr
 
     @Override
     public boolean overCurrent() {
-        return !open && amperes() > setting();
+        return !open && heat >= Conductors.WIRE_HEAT;
+    }
+
+    /** 和导线按同一条规矩攒热，额定换成整定的电流；整定都低于导线，所以总是它先跳。 */
+    @Override
+    protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
+        heat = Conductors.heat(heat, amperes, setting());
     }
 
     @Override
@@ -91,6 +99,7 @@ public class OilBreakerBlockEntity extends ElectricBlockEntity implements Electr
 
     private void move(boolean value) {
         open = value;
+        heat = 0;
         setChanged();
         rejoinNetwork();
         level.playSound(null, worldPosition, value ? SoundEvents.IRON_TRAPDOOR_OPEN : SoundEvents.IRON_TRAPDOOR_CLOSE, SoundSource.BLOCKS, 1.0F, 0.7F);

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "EME",
+    " T "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "E": {
+      "item": "trtr:graphite_electrode"
+    },
+    "M": {
+      "item": "trtr:mercury_flask"
+    },
+    "T": {
+      "item": "trtr:transformer_coil"
+    }
+  },
+  "result": {
+    "id": "trtr:mercury_rectifier",
+    "count": 1
+  }
+}

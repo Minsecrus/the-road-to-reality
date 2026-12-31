@@ -78,15 +78,15 @@ public final class LineSpan implements ElectricLink, LineLink {
         carried = amperes;
     }
 
-    /** 每次结算以后走一秒：线热起来或凉下去。 */
+    /** 每次结算以后走一秒。 */
     void second() {
         amperes = carried;
         carried = 0;
-        heat = PowerLines.heat(heat, amperes);
+        heat = Conductors.heat(heat, amperes, Conductors.WIRE_AMPACITY);
     }
 
     boolean parting() {
-        return isUp() && heat > PowerLines.PARTING_HEAT;
+        return isUp() && heat >= Conductors.WIRE_HEAT;
     }
 
     ItemStack coil(int count) {
@@ -142,7 +142,7 @@ public final class LineSpan implements ElectricLink, LineLink {
         span.iceMm = tag.getDouble("ice");
         span.heat = tag.getDouble("heat");
         span.shownIce = PowerLines.iceStep(span.iceMm);
-        span.shownHeat = PowerLines.heatStep(span.heat);
+        span.shownHeat = PowerLines.heatStep(span.heat, 0);
         return span;
     }
 }

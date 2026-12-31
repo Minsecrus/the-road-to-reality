@@ -350,6 +350,10 @@ page('electric', '电与合成', 'Electricity and Synthesis', '怎样用电做�
      'Everything can be made here, and the sky is still blue.', None, HIDDEN),
     ('full_table', 'minecraft:writable_book', '全表', 'The Whole Table', '笔记本里记满了每一个反应。',
      'Every reaction there is, written in the notebook.', None, HIDDEN),
+    ('high_voltage', 'transformer_coil', '高压', 'High Voltage', '电压升十倍，同样的功率只要十分之一的电流，路上少热九十九分。',
+     'Ten times the voltage carries the same power with a tenth of the current, and the wire loses a hundredth of the heat.', None, {'parent': 'induction'}),
+    ('in_step', 'synchroscope', '同拍', 'In Step', '两台机器要在同一刻朝同一边使劲，差半拍就是对着干。',
+     'Two machines must push the same way at the same instant; half a beat apart they fight.', None),
 ])
 
 # ---- translations

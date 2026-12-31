@@ -104,12 +104,24 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
 
     @Override
     public boolean overCurrent() {
-        return switch (kind()) {
-            case WIRE -> amperes() > Conductors.WIRE_AMPACITY;
-            case BUSBAR -> amperes() > Conductors.BUSBAR_AMPACITY;
-            case FUSE -> amperes() > Conductors.FUSE_AMPERES;
-            default -> false;
+        return heat >= (kind() == Kind.FUSE ? Conductors.FUSE_HEAT : Conductors.WIRE_HEAT);
+    }
+
+    /** 过载攒下的热，见 {@link Conductors#heat}。 */
+    private double heat;
+
+    private void warm(double amperes) {
+        double rated = switch (kind()) {
+            case WIRE -> Conductors.WIRE_AMPACITY;
+            case BUSBAR -> Conductors.BUSBAR_AMPACITY;
+            case FUSE -> Conductors.FUSE_AMPERES;
+            default -> Double.POSITIVE_INFINITY;
         };
+        heat = Conductors.heat(heat, amperes, rated);
+        if (heat > 0 && level instanceof net.minecraft.server.level.ServerLevel server) {
+            server.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE, worldPosition.getX() + 0.5, worldPosition.getY() + 0.6,
+                    worldPosition.getZ() + 0.5, 3, 0.2, 0.1, 0.2, 0.01);
+        }
     }
 
     @Override
@@ -132,9 +144,15 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
         if (kindling) level.setBlockAndUpdate(pos, BaseFireBlock.getState(level, pos));
     }
 
+    /** 扳一下闸刀（测试和居民用）。 */
+    public void toggle() {
+        if (kind() == Kind.SWITCH) setOpen(!open);
+    }
+
     private void setOpen(boolean value) {
         if (open == value) return;
         open = value;
+        heat = 0;
         setChanged();
         rejoinNetwork();
         showOpen();
@@ -153,6 +171,7 @@ public class ConductorBlockEntity extends ElectricBlockEntity implements Electri
     @Override
     protected void work(ElectricSettlement.Result result, double ratio, double amperes) {
         showOpen();
+        warm(amperes);
         if (kind() == Kind.RELAY) {
             boolean over = amperes > RELAY_STEPS[relayStep];
             if (over != tripped) {
