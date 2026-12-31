@@ -183,6 +183,10 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         received = role == Role.PRIMARY ? demandWatts() * ratio : 0;
         wantedVars = role == Role.SECONDARY ? result.reactive() : 0;
         if (role != Role.SECONDARY) wanted = 0;
+        ElectricSupply out = supply();
+        if (out != null && out.volts() > 2 * ElectricSupply.LOW_VOLTS && generationWatts() > 0) {
+            com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/high_voltage");
+        }
     }
 
     // ---- in step: the secondary stands for the machine that drives the far side

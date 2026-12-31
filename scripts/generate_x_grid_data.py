@@ -258,6 +258,8 @@ lang({
     'message.trtr.synchroscope.now': ('同拍，合闸', 'in step: close the switch'),
     'message.trtr.synchroscope.wait': ('不同拍，等灯暗', 'out of step: wait for the lamps to go dark'),
     'message.trtr.synchroscope.joined': ('两边已经连在一起', 'both sides are already joined'),
+    'message.trtr.electrician_off_speed': ('%s：两台发电机转速差得太多，并不到一起，先看看是哪一根轴带不动了',
+                                           '%s: the two alternators run at speeds too far apart to be joined; see which shaft is overloaded'),
     'message.trtr.synchroscope.one_side': ('左右两边要各有一台在转的交流发电机', 'needs a running alternator on the line to its left and on the line to its right'),
 })
 print('Alternating current data generated.')

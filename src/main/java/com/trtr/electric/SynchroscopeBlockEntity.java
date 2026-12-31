@@ -1,5 +1,7 @@
 package com.trtr.electric;
 
+import java.util.List;
+
 import com.trtr.network.ElectricNode;
 import com.trtr.network.NetworkGraph;
 import net.minecraft.core.BlockPos;
@@ -21,12 +23,41 @@ public class SynchroscopeBlockEntity extends BlockEntity {
     }
 
     private Synchronism.Machine machine(Direction side) {
-        BlockPos line = worldPosition.relative(side);
-        NetworkGraph<BlockPos, ElectricNode, ElectricLink> graph = ElectricNetwork.TYPE.graph(level);
-        NetworkGraph.Component<BlockPos> component = graph.contains(line) ? graph.component(line) : null;
+        NetworkGraph.Component<BlockPos> component = line(side);
         if (component == null) return null;
-        var machines = Synchronism.machines(graph, component.nodes());
+        var machines = Synchronism.machines(ElectricNetwork.TYPE.graph(level), component.nodes());
         return machines.isEmpty() ? null : machines.getFirst().root();
+    }
+
+    private NetworkGraph.Component<BlockPos> line(Direction side) {
+        NetworkGraph<BlockPos, ElectricNode, ElectricLink> graph = ElectricNetwork.TYPE.graph(level);
+        BlockPos line = worldPosition.relative(side);
+        return graph.contains(line) ? graph.component(line) : null;
+    }
+
+    /** 左右两台等着并网的发电机；有一边没有，或者两边已经连着，是空的。 */
+    public List<Synchronism.Machine> pair() {
+        Synchronism.Machine a = machine(left()), b = machine(left().getOpposite());
+        return a == null || b == null || a.pos().equals(b.pos()) ? List.of() : List.of(a, b);
+    }
+
+    /** 隔开左右两条线的那只拉开的闸刀；附近没有返回 null。 */
+    public BlockPos openSwitch() {
+        NetworkGraph<BlockPos, ElectricNode, ElectricLink> graph = ElectricNetwork.TYPE.graph(level);
+        NetworkGraph.Component<BlockPos> a = line(left()), b = line(left().getOpposite());
+        if (a == null || b == null || a == b) return null;
+        for (BlockPos pos : BlockPos.betweenClosed(worldPosition.offset(-2, -1, -2), worldPosition.offset(2, 1, 2))) {
+            if (!(level.getBlockEntity(pos) instanceof ConductorBlockEntity knife) || knife.kind() != ConductorBlockEntity.Kind.SWITCH || !knife.isOpen()) continue;
+            boolean toA = false, toB = false;
+            for (Direction side : Direction.values()) {
+                BlockPos next = pos.relative(side);
+                if (!graph.contains(next)) continue;
+                toA |= graph.component(next) == a;
+                toB |= graph.component(next) == b;
+            }
+            if (toA && toB) return pos.immutable();
+        }
+        return null;
     }
 
     /** 引线从哪两面伸出来。 */
