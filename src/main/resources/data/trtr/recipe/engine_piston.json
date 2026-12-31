@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "TST"
+  ],
+  "key": {
+    "G": {
+      "item": "trtr:gear_blank"
+    },
+    "T": {
+      "item": "trtr:turned_bushing"
+    },
+    "S": {
+      "item": "trtr:steel_shaft"
+    }
+  },
+  "result": {
+    "id": "trtr:engine_piston",
+    "count": 1
+  }
+}

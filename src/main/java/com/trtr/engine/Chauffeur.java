@@ -65,7 +65,7 @@ public final class Chauffeur {
 
     void tick(ServerLevel level, Mob driver) {
         if (goal == null || progress != Progress.DRIVING) {
-            lorry.follow(lorry.position(), 0);
+            lorry.stand();
             return;
         }
         still = lorry.position().distanceTo(last) < 0.02 ? still + 1 : 0;
@@ -79,7 +79,7 @@ public final class Chauffeur {
                 return;
             }
         }
-        while (!path.isDone() && centre(path.getNextNode()).subtract(lorry.position()).horizontalDistance() < 0.5) path.advance();
+        while (!path.isDone() && centre(path.getNextNode()).subtract(lorry.position()).horizontalDistance() < 0.1) path.advance();
         if (distance() <= CLOSE) {
             progress = Progress.ARRIVED;
         } else if (path.isDone()) {

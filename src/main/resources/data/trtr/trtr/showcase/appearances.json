@@ -990,6 +990,16 @@
   "trtr:diatomite": [
     "trtr:diatomite"
   ],
+  "trtr:diesel_engine": [
+    "trtr:diesel_engine[facing=north,running=true]",
+    "trtr:diesel_engine[facing=north,running=false]",
+    "trtr:diesel_engine[facing=south,running=true]",
+    "trtr:diesel_engine[facing=south,running=false]",
+    "trtr:diesel_engine[facing=west,running=true]",
+    "trtr:diesel_engine[facing=west,running=false]",
+    "trtr:diesel_engine[facing=east,running=true]",
+    "trtr:diesel_engine[facing=east,running=false]"
+  ],
   "trtr:dim_torch": [
     "trtr:dim_torch"
   ],
@@ -1306,6 +1316,16 @@
     "trtr:gas_compressor[facing=west,running=false]",
     "trtr:gas_compressor[facing=east,running=true]",
     "trtr:gas_compressor[facing=east,running=false]"
+  ],
+  "trtr:gas_engine": [
+    "trtr:gas_engine[facing=north,running=true]",
+    "trtr:gas_engine[facing=north,running=false]",
+    "trtr:gas_engine[facing=south,running=true]",
+    "trtr:gas_engine[facing=south,running=false]",
+    "trtr:gas_engine[facing=west,running=true]",
+    "trtr:gas_engine[facing=west,running=false]",
+    "trtr:gas_engine[facing=east,running=true]",
+    "trtr:gas_engine[facing=east,running=false]"
   ],
   "trtr:gas_holder": [
     "trtr:gas_holder[fill=0]",
@@ -1993,7 +2013,30 @@
     "trtr:mercury_cell[facing=east]"
   ],
   "trtr:mercury_rectifier": [
-    "trtr:mercury_rectifier[facing=north]"
+    "trtr:mercury_rectifier[facing=north,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=north,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=north,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=north,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=north,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=north,fill=2,running=false]",
+    "trtr:mercury_rectifier[facing=south,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=south,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=south,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=south,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=south,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=south,fill=2,running=false]",
+    "trtr:mercury_rectifier[facing=west,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=west,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=west,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=west,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=west,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=west,fill=2,running=false]",
+    "trtr:mercury_rectifier[facing=east,fill=0,running=true]",
+    "trtr:mercury_rectifier[facing=east,fill=0,running=false]",
+    "trtr:mercury_rectifier[facing=east,fill=1,running=true]",
+    "trtr:mercury_rectifier[facing=east,fill=1,running=false]",
+    "trtr:mercury_rectifier[facing=east,fill=2,running=true]",
+    "trtr:mercury_rectifier[facing=east,fill=2,running=false]"
   ],
   "trtr:mercury_vacuum_pump": [
     "trtr:mercury_vacuum_pump[facing=north,running=true]",
@@ -2248,6 +2291,16 @@
     "trtr:percussion_drill[facing=west,running=false]",
     "trtr:percussion_drill[facing=east,running=true]",
     "trtr:percussion_drill[facing=east,running=false]"
+  ],
+  "trtr:petrol_engine": [
+    "trtr:petrol_engine[facing=north,running=true]",
+    "trtr:petrol_engine[facing=north,running=false]",
+    "trtr:petrol_engine[facing=south,running=true]",
+    "trtr:petrol_engine[facing=south,running=false]",
+    "trtr:petrol_engine[facing=west,running=true]",
+    "trtr:petrol_engine[facing=west,running=false]",
+    "trtr:petrol_engine[facing=east,running=true]",
+    "trtr:petrol_engine[facing=east,running=false]"
   ],
   "trtr:phosphorite": [
     "trtr:phosphorite"
@@ -3098,7 +3151,18 @@
     "trtr:timber_set[axis=z,propped=false,tarred=true]"
   ],
   "trtr:transformer_coil": [
-    "trtr:transformer_coil[facing=north]"
+    "trtr:transformer_coil[facing=north,fill=0]",
+    "trtr:transformer_coil[facing=north,fill=1]",
+    "trtr:transformer_coil[facing=north,fill=2]",
+    "trtr:transformer_coil[facing=south,fill=0]",
+    "trtr:transformer_coil[facing=south,fill=1]",
+    "trtr:transformer_coil[facing=south,fill=2]",
+    "trtr:transformer_coil[facing=west,fill=0]",
+    "trtr:transformer_coil[facing=west,fill=1]",
+    "trtr:transformer_coil[facing=west,fill=2]",
+    "trtr:transformer_coil[facing=east,fill=0]",
+    "trtr:transformer_coil[facing=east,fill=1]",
+    "trtr:transformer_coil[facing=east,fill=2]"
   ],
   "trtr:treadle_lathe": [
     "trtr:treadle_lathe[facing=north,running=true]",

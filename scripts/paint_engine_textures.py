@@ -117,9 +117,9 @@ def panel(tones, seed: str) -> Image.Image:
 
 def honeycomb() -> Image.Image:
     """The face of a radiator: hexagonal tubes, brass webs between dark holes."""
-    key = ramp((226, 186, 104), (176, 134, 66), (118, 86, 44), (34, 28, 30), (16, 14, 20))
-    rows = ('1244124412441244', '2455245524552455', '2455245524552455', '4132413241324132')
-    return paint(key, tuple((rows[y % 4] if y // 4 % 2 == 0 else rows[y % 4][2:] + rows[y % 4][:2]) for y in range(16)))
+    key = ramp((206, 166, 92), (150, 114, 60), (88, 68, 46), (44, 38, 38), (18, 16, 22))
+    rows = ('5445544554455445', '4334433443344334', '4224422442244224', '5445544554455445', '4334433443344334', '2442244224422442')
+    return paint(key, tuple(rows[y % 6] for y in range(16)))
 
 
 def tread() -> Image.Image:

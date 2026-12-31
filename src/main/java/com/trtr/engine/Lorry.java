@@ -69,6 +69,13 @@ public final class Lorry extends MotorVehicle {
         return chauffeur.goal(goal);
     }
 
+    /** 刚上车，还没说去哪儿：先等他说。 */
+    @Override
+    protected void addPassenger(net.minecraft.world.entity.Entity passenger) {
+        super.addPassenger(passenger);
+        orderedUntil = tickCount;
+    }
+
     /** 车夫开得了：没坏，有油有机油有水，油不够先找旁边的桶加。 */
     public boolean roadworthy() {
         if (motor.fuelFraction() < 0.5) refuel();
@@ -139,7 +146,7 @@ public final class Lorry extends MotorVehicle {
         if (tickCount > orderedUntil + 100) {
             ejectPassengers();
         } else if (tickCount > orderedUntil || !motor.running()) {
-            super.drive(0, 0);
+            stand();
         } else {
             chauffeur.tick((ServerLevel) level(), driver);
         }

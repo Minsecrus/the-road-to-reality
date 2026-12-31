@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BNB",
+    "WGW",
+    "BTB"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "N": {
+      "item": "minecraft:string"
+    },
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "G": {
+      "item": "trtr:cut_gear"
+    },
+    "T": {
+      "item": "trtr:turned_bushing"
+    }
+  },
+  "result": {
+    "id": "trtr:magneto",
+    "count": 1
+  }
+}

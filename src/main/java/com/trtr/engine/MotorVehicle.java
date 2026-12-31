@@ -226,9 +226,17 @@ public abstract class MotorVehicle extends VehicleEntity implements ContainerEnt
         alone = controls == null ? alone + 1 : 0;
         if (alone > LEFT_ALONE_TICKS && motor.running()) motor.stop("switched_off");
         if (getFluidHeight(FluidTags.WATER) > 0.7 && motor.running()) motor.stop("drowned");
-        drive(controls == null ? 0 : controls[0], controls == null ? 0 : controls[1]);
+        if (controls == null) stand();
+        else drive(controls[0], controls[1]);
         if (tickCount % 20 == 0) second(level);
         entityData.set(RUNNING, motor.running());
+    }
+
+    /** 没人开，或者停在那儿等：拉着手刹。 */
+    protected final void stand() {
+        speed = Mth.approach((float) speed, 0, (float) (EngineRules.BRAKE / 20));
+        entityData.set(STEERING, Mth.approach(steering(), 0, 6));
+        roll(Vec3.directionFromRotation(0, getYRot()).scale(speed / 20));
     }
 
     protected void drive(double pedal, double wheel) {
