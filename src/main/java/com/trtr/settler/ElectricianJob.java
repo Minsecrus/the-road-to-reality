@@ -1,5 +1,6 @@
 package com.trtr.settler;
 
+import java.util.List;
 import java.util.function.Predicate;
 
 import com.trtr.chem.ElectricSubstances;
@@ -9,15 +10,20 @@ import com.trtr.civ.Milestone;
 import com.trtr.component.Compositions;
 import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Substance;
+import com.trtr.electric.AlternatorBlockEntity;
 import com.trtr.electric.BatteryBlockEntity;
+import com.trtr.electric.CapacitorBankBlockEntity;
 import com.trtr.electric.CellBlockEntity;
 import com.trtr.electric.ConductorBlockEntity;
 import com.trtr.electric.DynamoBlockEntity;
 import com.trtr.electric.ElectricModule;
+import com.trtr.electric.Synchronism;
+import com.trtr.electric.SynchroscopeBlockEntity;
 import com.trtr.fluid.FluidItems;
 import com.trtr.process.ElectricSources;
 import com.trtr.synthesis.SynthesisModule;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -36,6 +42,9 @@ import org.jetbrains.annotations.Nullable;
  * <li><b>出槽</b>：阴极上攒下的产物到 {@value #TAP_MOL} mol 就出一次槽，连同阳极泥交回仓库。</li>
  * <li><b>巡线</b>：工位周围 {@value #ROUND} 格内，烧断的熔断器换熔丝；电堆、丹尼尔电池的锌快用完了补锌，
  * 丹尼尔电池添硫酸铜溶液（用乏了先拿空罐舀出一罐硫酸锌）、取下铜极上沉的铜；没灌酸的铅酸电池灌 30% 硫酸。</li>
+ * <li><b>并网</b>：同步灯左右两边都有交流发电机在转、中间的闸刀拉开着，他守在闸刀旁，灯全暗的那一刻合上。
+ * 两边频率一点不差，灯就永远不变，他去把没带负载的那台调速器拨一档。</li>
+ * <li><b>电容器</b>：线上的电动机开了、停了，电容器组就该换档，换到剩下的无功最少那一档。</li>
  * </ul>
  * 发电机在本模组里没有电刷和油要管，白炽灯、弧光灯也不会烧坏（没抽气的碳丝灯一通电就碎，连灯座一起没了，无从更换），
  * 所以派在发电机旁的电工管的是它那一片的熔断器和电池。"带徒弟"的门槛是文明等级 8（电解槽出过产品）——那一刻是槽子自己到的。
@@ -54,7 +63,8 @@ public final class ElectricianJob extends Profession {
     @Override
     public boolean isWorkstation(ServerLevel level, BlockPos pos, BlockState state) {
         BlockEntity entity = level.getBlockEntity(pos);
-        return entity instanceof CellBlockEntity || entity instanceof DynamoBlockEntity || entity instanceof BatteryBlockEntity;
+        return entity instanceof CellBlockEntity || entity instanceof DynamoBlockEntity || entity instanceof BatteryBlockEntity
+                || entity instanceof CapacitorBankBlockEntity || entity instanceof SynchroscopeBlockEntity;
     }
 
     // ---- 巡线
@@ -126,6 +136,76 @@ public final class ElectricianJob extends Profession {
         return worker.carried(wants) > 0 ? new Task(hungry, 40, () -> Hands.click(worker, level, hungry, wants)) : fetch(worker, level, wants, 1);
     }
 
+    // ---- 交流
+
+    /** 频率差不到这么多，拍子差多少就一直差多少，等不到灯暗，Hz。 */
+    private static final double SAME_HERTZ = 0.01;
+    /** 剩下的无功能少这么多才去动电容器，kvar：电动机一开一停不值得跟着跑。 */
+    private static final double WORTH_A_WALK_KVAR = 1;
+
+    /** 附近的同步灯两边都有电、闸刀拉开着：等灯暗了合闸；灯不变就调一台的转速。没有这种事返回 null。 */
+    @Nullable
+    private static Task bringIntoStep(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        BlockPos lamps = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(), (pos, state) ->
+                level.getBlockEntity(pos) instanceof SynchroscopeBlockEntity scope && !scope.pair().isEmpty() && scope.openSwitch() != null);
+        if (lamps == null) return null;
+        SynchroscopeBlockEntity scope = (SynchroscopeBlockEntity) level.getBlockEntity(lamps);
+        List<Synchronism.Machine> pair = scope.pair();
+        double slip = Math.abs(pair.get(0).hertz() - pair.get(1).hertz());
+        if (slip > Synchronism.HERTZ_WINDOW) {
+            report(worker, level, "message.trtr.electrician_off_speed");
+            return null;
+        }
+        if (slip < SAME_HERTZ && !Synchronism.inStep(pair.get(0), pair.get(1))) {
+            BlockPos governor = incoming(level, station, pair);
+            return governor == null ? null : new Task(governor, 20, () -> Hands.click(worker, level, governor, Direction.UP, null, true));
+        }
+        BlockPos knife = scope.openSwitch();
+        return new Task(knife, 5, () -> {
+            // He looks once more before he throws it over: the lamps may have lit up again while he raised his hand.
+            List<Synchronism.Machine> now = scope.pair();
+            if (now.isEmpty() || !Synchronism.inStep(now.get(0), now.get(1)) || !knife.equals(scope.openSwitch())) return;
+            settled(worker);
+            Hands.click(worker, level, knife, null);
+        });
+    }
+
+    /** 两台里等着并进去的那台：带的负载少的；够不着返回 null。 */
+    @Nullable
+    private static BlockPos incoming(ServerLevel level, BlockPos station, List<Synchronism.Machine> pair) {
+        BlockPos best = null;
+        double least = Double.POSITIVE_INFINITY;
+        for (Synchronism.Machine machine : pair) {
+            BlockPos governor = machine.leader() != null && level.getBlockEntity(machine.leader()) instanceof AlternatorBlockEntity ? machine.leader() : machine.pos();
+            if (governor.distManhattan(station) > 3 * ROUND || !(level.getBlockEntity(governor) instanceof AlternatorBlockEntity alternator)) continue;
+            if (alternator.electricResult().demand() < least) {
+                least = alternator.electricResult().demand();
+                best = governor;
+            }
+        }
+        return best;
+    }
+
+    /** 附近有一组电容器的档不对：拨到最合适的一档。 */
+    @Nullable
+    private static Task matchCapacitors(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        BlockPos bank = Work.nearest(level, station, ROUND, ROUND_HEIGHT, worker.blockPosition(), (pos, state) ->
+                level.getBlockEntity(pos) instanceof CapacitorBankBlockEntity each && worthSwitching(each));
+        if (bank == null) return null;
+        return new Task(bank, 20, () -> {
+            if (!(level.getBlockEntity(bank) instanceof CapacitorBankBlockEntity each)) return;
+            int wanted = each.bestKvar();
+            for (int clicks = 0; clicks < CapacitorBankBlockEntity.STEPS.length && each.kvar() != wanted; clicks++) {
+                Hands.click(worker, level, bank, Direction.UP, null, true);
+            }
+        });
+    }
+
+    private static boolean worthSwitching(CapacitorBankBlockEntity bank) {
+        double left = bank.lastResult().reactive() / 1000;
+        return Math.abs(left) - Math.abs(left + bank.kvar() - bank.bestKvar()) >= WORTH_A_WALK_KVAR;
+    }
+
     @Override
     public boolean mastered(ServerLevel level, Settlement settlement) {
         return Settlements.civLevel(level, settlement) >= minLevel();
@@ -163,6 +243,8 @@ public final class ElectricianJob extends Profession {
         Task task = level.getBlockEntity(station) instanceof CellBlockEntity cell ? tend(worker, level, station, cell) : null;
         if (task != null) return task;
         task = round(worker, level, station);
+        if (task == null) task = bringIntoStep(worker, level, station);
+        if (task == null) task = matchCapacitors(worker, level, station);
         return task != null ? task : deposit(worker, level, stack -> false);
     }
 

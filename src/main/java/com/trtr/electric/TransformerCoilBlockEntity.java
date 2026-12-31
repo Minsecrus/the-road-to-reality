@@ -39,7 +39,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     /** 满载时绕组损耗和铁损，电解铜绕组。 */
     private static final double COPPER_LOSS = 0.012, IRON_LOSS = 0.008;
 
-    protected enum Role { IDLE, PRIMARY, SECONDARY }
+    public enum Role { IDLE, PRIMARY, SECONDARY }
 
     protected Role role = Role.IDLE;
     private int wires;
@@ -64,6 +64,20 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
 
     public Role role() {
         return role;
+    }
+
+    /** 这么多圈以上画成密密的细线，少了画成几匝粗线。 */
+    private static final int MANY_TURNS = 80;
+
+    /** 外观：0 光架子，1 粗粗几匝，2 密密的细线。 */
+    int windingLook() {
+        return wires == 0 ? 0 : turns() < MANY_TURNS ? 1 : 2;
+    }
+
+    @Override
+    public void setChanged() {
+        super.setChanged();
+        com.trtr.block.Looks.refresh(this);
     }
 
     private Direction core() {
@@ -91,7 +105,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
 
     @Override
     public boolean accepts(ElectricSupply supply) {
-        return true; // what it cannot use it simply does not pass on
+        return supply.alternating(); // direct current makes no changing field: nothing gets across, nothing is drawn
     }
 
     /** 铁芯吃不吃得消这个电压。 */
@@ -167,8 +181,12 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
             role = others > 0 && takesPrimary() ? Role.PRIMARY : Role.IDLE;
         }
         received = role == Role.PRIMARY ? demandWatts() * ratio : 0;
-        wantedVars = role == Role.SECONDARY ? result.reactive() : 0;
+        wantedVars = role == Role.SECONDARY ? result.reactive() * result.ratio() : 0; // a dead line draws none
         if (role != Role.SECONDARY) wanted = 0;
+        ElectricSupply out = supply();
+        if (out != null && out.volts() > 2 * ElectricSupply.LOW_VOLTS && generationWatts() > 0) {
+            com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/high_voltage");
+        }
     }
 
     // ---- in step: the secondary stands for the machine that drives the far side

@@ -47,7 +47,7 @@ import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 /**
- * 世界模块接线测试（docs/021 一、二、六、七）。等级规则由 JUnit 覆盖（CivLedgerTest）。
+ * 世界模块接线测试（docs/021 一、二、六、七）。
  * 文明等级和游戏规则是全服状态：每个测试在一刻之内同步跑完，开头和结尾都复位，不与别的测试交错。
  */
 @GameTestHolder(TRTR.MODID)

@@ -45,6 +45,16 @@
   "trtr:air_receiver": [
     "trtr:air_receiver"
   ],
+  "trtr:alternator": [
+    "trtr:alternator[facing=north,running=true]",
+    "trtr:alternator[facing=north,running=false]",
+    "trtr:alternator[facing=south,running=true]",
+    "trtr:alternator[facing=south,running=false]",
+    "trtr:alternator[facing=west,running=true]",
+    "trtr:alternator[facing=west,running=false]",
+    "trtr:alternator[facing=east,running=true]",
+    "trtr:alternator[facing=east,running=false]"
+  ],
   "trtr:alunite_ore": [
     "trtr:alunite_ore"
   ],
@@ -525,6 +535,12 @@
     "trtr:camshaft[axis=y,running=false]",
     "trtr:camshaft[axis=z,running=true]",
     "trtr:camshaft[axis=z,running=false]"
+  ],
+  "trtr:capacitor_bank": [
+    "trtr:capacitor_bank[facing=north]",
+    "trtr:capacitor_bank[facing=south]",
+    "trtr:capacitor_bank[facing=west]",
+    "trtr:capacitor_bank[facing=east]"
   ],
   "trtr:carbide_lamp": [
     "trtr:carbide_lamp[lit=true]",
@@ -1596,6 +1612,16 @@
     "trtr:incline_winder[facing=east,running=true]",
     "trtr:incline_winder[facing=east,running=false]"
   ],
+  "trtr:induction_motor": [
+    "trtr:induction_motor[facing=north,running=true]",
+    "trtr:induction_motor[facing=north,running=false]",
+    "trtr:induction_motor[facing=south,running=true]",
+    "trtr:induction_motor[facing=south,running=false]",
+    "trtr:induction_motor[facing=west,running=true]",
+    "trtr:induction_motor[facing=west,running=false]",
+    "trtr:induction_motor[facing=east,running=true]",
+    "trtr:induction_motor[facing=east,running=false]"
+  ],
   "trtr:infirmary_sign": [
     "trtr:infirmary_sign"
   ],
@@ -1965,6 +1991,9 @@
     "trtr:mercury_cell[facing=south]",
     "trtr:mercury_cell[facing=west]",
     "trtr:mercury_cell[facing=east]"
+  ],
+  "trtr:mercury_rectifier": [
+    "trtr:mercury_rectifier[facing=north]"
   ],
   "trtr:mercury_vacuum_pump": [
     "trtr:mercury_vacuum_pump[facing=north,running=true]",
@@ -2967,6 +2996,28 @@
   "trtr:sylvite_ore": [
     "trtr:sylvite_ore"
   ],
+  "trtr:synchroscope": [
+    "trtr:synchroscope[facing=north,level=0]",
+    "trtr:synchroscope[facing=north,level=1]",
+    "trtr:synchroscope[facing=north,level=4]",
+    "trtr:synchroscope[facing=north,level=9]",
+    "trtr:synchroscope[facing=north,level=13]",
+    "trtr:synchroscope[facing=south,level=0]",
+    "trtr:synchroscope[facing=south,level=1]",
+    "trtr:synchroscope[facing=south,level=4]",
+    "trtr:synchroscope[facing=south,level=9]",
+    "trtr:synchroscope[facing=south,level=13]",
+    "trtr:synchroscope[facing=west,level=0]",
+    "trtr:synchroscope[facing=west,level=1]",
+    "trtr:synchroscope[facing=west,level=4]",
+    "trtr:synchroscope[facing=west,level=9]",
+    "trtr:synchroscope[facing=west,level=13]",
+    "trtr:synchroscope[facing=east,level=0]",
+    "trtr:synchroscope[facing=east,level=1]",
+    "trtr:synchroscope[facing=east,level=4]",
+    "trtr:synchroscope[facing=east,level=9]",
+    "trtr:synchroscope[facing=east,level=13]"
+  ],
   "trtr:tabby": [
     "trtr:tabby"
   ],
@@ -3045,6 +3096,9 @@
     "trtr:timber_set[axis=x,propped=false,tarred=true]",
     "trtr:timber_set[axis=z,propped=true,tarred=true]",
     "trtr:timber_set[axis=z,propped=false,tarred=true]"
+  ],
+  "trtr:transformer_coil": [
+    "trtr:transformer_coil[facing=north]"
   ],
   "trtr:treadle_lathe": [
     "trtr:treadle_lathe[facing=north,running=true]",

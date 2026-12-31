@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "L N",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "L": {
+      "tag": "minecraft:planks"
+    },
+    "N": {
+      "item": "trtr:porcelain_insulator"
+    }
+  },
+  "result": {
+    "id": "trtr:transformer_coil",
+    "count": 1
+  }
+}
