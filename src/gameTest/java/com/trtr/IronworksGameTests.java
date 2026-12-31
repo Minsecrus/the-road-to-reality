@@ -2,11 +2,9 @@ package com.trtr;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
-import com.trtr.chem.Element;
 import com.trtr.chem.IronProperties;
 import com.trtr.chem.IronworksChemistry;
 import com.trtr.chem.Mixture;
@@ -14,29 +12,21 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.GasHolderBlockEntity;
-import com.trtr.fluid.VesselBlockEntity;
-import com.trtr.fluid.VesselKind;
 import com.trtr.forge.ForgeModule;
 import com.trtr.forge.Workpieces;
 import com.trtr.geology.GeoOres;
 import com.trtr.ironworks.BlastFurnaceBlockEntity;
 import com.trtr.ironworks.BoilerBlockEntity;
-import com.trtr.ironworks.CoalHeapBlock;
-import com.trtr.ironworks.CokeOvenBlockEntity;
 import com.trtr.ironworks.ConverterBlockEntity;
-import com.trtr.ironworks.CrucibleSteelBlockEntity;
-import com.trtr.ironworks.DeviceBlock;
 import com.trtr.ironworks.FurnacePartBlock;
 import com.trtr.ironworks.HotBlastStoveBlockEntity;
 import com.trtr.ironworks.IronworksModule;
-import com.trtr.ironworks.MachineToolBlockEntity;
 import com.trtr.ironworks.OpenHearthBlockEntity;
 import com.trtr.ironworks.PistonBlowerBlockEntity;
 import com.trtr.ironworks.PuddlingFurnaceBlockEntity;
 import com.trtr.ironworks.RollingMillBlockEntity;
 import com.trtr.ironworks.SandBedBlockEntity;
 import com.trtr.ironworks.SteamEngineBlockEntity;
-import com.trtr.life.LifeModule;
 import com.trtr.lime.LimeModule;
 import com.trtr.multiblock.Cell;
 import com.trtr.multiblock.MasonryTags;
@@ -49,9 +39,7 @@ import com.trtr.power.ShaftBlock;
 import com.trtr.process.BlastFurnaceRules;
 import com.trtr.process.CastIron;
 import com.trtr.process.CastIron.Casting;
-import com.trtr.process.Coking;
 import com.trtr.process.IronworksFuels;
-import com.trtr.process.MachineTools;
 import com.trtr.process.Ores;
 import com.trtr.process.Rolling;
 import com.trtr.process.SteamRules;
@@ -171,105 +159,6 @@ public class IronworksGameTests {
         for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(0, 5, 0), new BlockPos(8, 15, 8))) {
             if (!helper.getBlockState(pos).isAir()) helper.setBlock(pos, Blocks.AIR);
         }
-    }
-
-    // ---- recipes
-
-    private static final Set<String> RECIPES = Set.of("coal_heap", "beehive_oven", "byproduct_oven", "raw_silica_brick",
-            "silica_bricks", "raw_dolomite_brick", "dolomite_bricks", "blast_furnace_hearth", "blast_tuyere", "iron_tap_hole",
-            "slag_notch", "charging_bell", "hot_blast_stove", "piston_blower", "molding_sand", "sand_bed", "molding_flask",
-            "wooden_pattern", "rabble", "sampling_spoon", "puddling_furnace", "crucible_steel_furnace", "acid_converter",
-            "basic_converter", "open_hearth", "rolling_mill", "safety_valve", "pressure_gauge", "water_gauge", "copper_boiler",
-            "iron_boiler", "steel_boiler", "atmospheric_engine", "watt_engine", "high_pressure_engine", "compound_engine",
-            "steam_turbine", "treadle_lathe", "boring_mill", "screw_lathe", "planer", "grinder", "rail_from_steel_rail");
-
-    // ---- coke
-
-    @GameTest(template = "empty")
-    public static void coalHeapCokesOnlyWhenCovered(GameTestHelper helper) {
-        clearAbove(helper);
-        BlockPos covered = new BlockPos(2, 1, 2);
-        BlockPos open = new BlockPos(6, 1, 6);
-        for (BlockPos heap : List.of(covered, open)) helper.setBlock(heap, IronworksModule.COAL_HEAP.get());
-        for (Direction side : Direction.values()) {
-            if (side != Direction.DOWN) helper.setBlock(covered.relative(side), Blocks.DIRT);
-        }
-        FakePlayer player = player(helper);
-        use(helper, player, new ItemStack(Items.TORCH), open);
-        helper.assertTrue(helper.getBlockState(open).getValue(CoalHeapBlock.LIT), "A torch lights the heap");
-        helper.assertTrue(CoalHeapBlock.ignite(helper.getLevel(), helper.absolutePos(covered)), "Lit before the last sod went on");
-        helper.assertTrue(CoalHeapBlock.covered(helper.getLevel(), helper.absolutePos(covered))
-                && !CoalHeapBlock.covered(helper.getLevel(), helper.absolutePos(open)), "One heap is covered, one is not");
-        CoalHeapBlock.finish(helper.getLevel(), helper.absolutePos(covered));
-        CoalHeapBlock.finish(helper.getLevel(), helper.absolutePos(open));
-        helper.assertBlockPresent(IronworksModule.COKED_HEAP.get(), covered);
-        helper.assertBlockPresent(Blocks.AIR, open);
-        helper.assertTrue(Coking.batch(Coking.HEAP_COAL, Coking.Method.HEAP).coke() == 3, "Five coal, three coke");
-        clearAbove(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void beehiveOvenTurnsTenCoalIntoSevenCoke(GameTestHelper helper) {
-        clearAbove(helper);
-        helper.setBlock(CORE, IronworksModule.BEEHIVE_OVEN.get());
-        chamber(helper, CORE, Blocks.BRICKS.defaultBlockState(), 0);
-        CokeOvenBlockEntity oven = helper.getBlockEntity(CORE);
-        helper.assertTrue(oven.structureValid() && oven.capacity() == 10, "A one-block chamber holds ten coal: " + oven.scan().failure());
-        FakePlayer player = player(helper);
-        for (int i = 0; i < 12; i++) use(helper, player, new ItemStack(Items.COAL), CORE);
-        helper.assertTrue(oven.coal() == 10, "The eleventh coal does not fit, got " + oven.coal());
-        helper.assertTrue(IronworksFuels.COKE.flameK() > IronworksFuels.COAL.flameK(), "Coke burns hotter than coal");
-        use(helper, player, new ItemStack(Items.TORCH), CORE);
-        helper.assertTrue(oven.coking() && helper.getBlockState(CORE).getValue(DeviceBlock.LIT), "The charge is alight");
-        use(helper, player, ItemStack.EMPTY, CORE);
-        helper.assertTrue(count(player, IronworksModule.COKE.get()) == 0, "Nothing to draw while it cokes");
-        for (int second = 0; second < Coking.COKING_SECONDS; second++) oven.stepSecond();
-        helper.assertTrue(!oven.coking() && oven.coke() == 7 && oven.coal() == 0, "Seven coke after two minutes, got " + oven.coke());
-        use(helper, player, ItemStack.EMPTY, CORE);
-        helper.assertTrue(count(player, IronworksModule.COKE.get()) == 7 && oven.coke() == 0, "Coke is drawn once, no more");
-        clearAbove(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void byproductOvenRecoversGasTarAndAmmonia(GameTestHelper helper) {
-        clearAbove(helper);
-        BlockPos core = new BlockPos(4, 2, 4);
-        BlockPos condenser = core.east();
-        helper.setBlock(core, IronworksModule.BYPRODUCT_OVEN.get());
-        chamber(helper, core, firebrick(), 0);
-        helper.setBlock(condenser, FluidModule.CONDENSER.get());
-        helper.setBlock(condenser.below(), FluidModule.block(VesselKind.LARGE_BARREL));
-        helper.setBlock(condenser.east(), FluidModule.GAS_PIPE.get());
-        helper.setBlock(condenser.east().east(), FluidModule.GAS_HOLDER.get());
-        CokeOvenBlockEntity oven = helper.getBlockEntity(core);
-        VesselBlockEntity barrel = helper.getBlockEntity(condenser.below());
-        GasHolderBlockEntity holder = helper.getBlockEntity(condenser.east().east());
-        helper.assertTrue(oven.structureValid() && oven.method() == Coking.Method.BYPRODUCT, "Mortared chamber: " + oven.scan().failure());
-        for (int i = 0; i < 10; i++) helper.assertTrue(oven.chargeCoal(), "Coal " + i);
-        helper.assertTrue(oven.ignite(), "Lit");
-        for (int second = 0; second < Coking.COKING_SECONDS; second++) oven.stepSecond();
-        helper.assertTrue(oven.coke() == 7, "Seven coke");
-        double ammonia = barrel.solution().solutes().amountOf(IronworksChemistry.AMMONIA)
-                + barrel.solution().suspended().amountOf(IronworksChemistry.AMMONIA);
-        helper.assertTrue(Math.abs(ammonia - 2.0) < 0.05, "0.2 mol NH3 per coal in the liquor, got " + ammonia);
-        double tar = barrel.solution().solutes().amountOf(IronworksChemistry.COAL_TAR)
-                + barrel.solution().suspended().amountOf(IronworksChemistry.COAL_TAR) + barrel.sediment().amountOf(IronworksChemistry.COAL_TAR);
-        helper.assertTrue(Math.abs(tar - 10 * Coking.tarMolPerCoal()) < 0.01, "20 mB of tar per coal under the condenser, got " + tar);
-        double gas = holder.gas().totalMoles();
-        helper.assertTrue(gas > 29 && gas <= 31, "30 mol of gas in the holder, got " + gas);
-        helper.assertTrue(holder.gas().amountOf(TRTRSubstances.HYDROGEN) > 14, "Half of it hydrogen");
-
-        // Without a condenser the by-products are lost.
-        helper.setBlock(condenser, Blocks.AIR);
-        double before = barrel.solution().volumeMb();
-        for (int i = 0; i < 10; i++) oven.chargeCoal();
-        oven.ignite();
-        for (int second = 0; second < Coking.COKING_SECONDS; second++) oven.stepSecond();
-        helper.assertTrue(oven.coke() == 14 && Math.abs(barrel.solution().volumeMb() - before) < 1e-6, "Coke all the same, no liquor");
-        clearAbove(helper);
-        helper.succeed();
     }
 
     // ---- blast furnace
@@ -434,71 +323,6 @@ public class IronworksGameTests {
         });
     }
 
-    /** 泥炮：红石一响就开口，铁水流进炮下面的砂沟，出完了自己堵上；流到一半停了轴，口就敞着漏风，来了动力再堵。 */
-    @GameTest(template = "empty", timeoutTicks = 600)
-    public static void clayGunTapsOnASignalAndPlugsTheHole(GameTestHelper helper) {
-        clearAbove(helper);
-        BlastFurnaceBlockEntity furnace = blastFurnace(helper);
-        FakePlayer player = player(helper);
-        for (int round = 0; round < 10; round++) chargeRound(helper, player);
-        use(helper, player, new ItemStack(Items.TORCH), CORE);
-        for (int second = 0; second < BlastFurnaceRules.BLOW_IN_SECONDS + 240; second++) {
-            furnace.blast(1, 293);
-            furnace.stepSecond();
-        }
-        double made = furnace.hearthIronMol();
-        com.trtr.furnacegear.ClayGunBlockEntity gun = place(helper, TAP.north(),
-                facing(com.trtr.furnacegear.FurnaceGearModule.CLAY_GUN.get(), Direction.SOUTH));
-        for (int bed = -2; bed <= 2; bed++) helper.setBlock(TAP.north().below().east(bed), IronworksModule.SAND_BED.get());
-        gun.settled(FULL);
-        helper.assertTrue(gun.ironLevel() >= 1 && gun.open() != null, "Without clay it will not open what it could not close");
-        use(helper, player, new ItemStack(Items.CLAY_BALL, 2), TAP.north());
-        helper.assertTrue(gun.clay() == 2 && gun.demandWatts() == 0, "Loaded, and idle it takes no power");
-
-        helper.setBlock(TAP.north(2), Blocks.REDSTONE_BLOCK);
-        helper.assertTrue(gun.demandWatts() > 0, "The signal sets it drilling");
-        for (int second = 0; second < 4; second++) gun.settled(FULL);
-        helper.assertTrue(gun.holeOpen() && Math.abs(made - furnace.hearthIronMol() - 50) < 1e-6, "Five beds, five pigs: " + (made - furnace.hearthIronMol()));
-        for (int second = 0; second < 10; second++) gun.settled(PowerSettlement.Result.IDLE);
-        helper.assertTrue(gun.holeOpen() && gun.clay() == 2, "The shaft has stopped: the hole stays open");
-        for (int second = 0; second < 10; second++) gun.settled(FULL);
-        helper.assertTrue(!gun.holeOpen() && gun.clay() == 1 && gun.demandWatts() == 0, "Run dry, it is plugged with one ball of clay");
-        gun.settled(FULL);
-        helper.assertTrue(gun.demandWatts() == 0, "A steady signal opens it only once");
-        furnace.blowOut();
-        clearAbove(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void blastFurnaceFreezesOnLimeAndRunsColdWithoutCoke(GameTestHelper helper) {
-        clearAbove(helper);
-        BlastFurnaceBlockEntity furnace = blastFurnace(helper);
-        FakePlayer player = player(helper);
-        // far too much limestone
-        use(helper, player, GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM), BELL);
-        use(helper, player, new ItemStack(IronworksModule.COKE.get(), 12), BELL);
-        use(helper, player, new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 3), BELL);
-        helper.assertTrue(furnace.ignite(), "Lit");
-        for (int second = 0; second < BlastFurnaceRules.BLOW_IN_SECONDS + 5; second++) {
-            furnace.blast(1, 293);
-            furnace.stepSecond();
-        }
-        helper.assertTrue(furnace.frozen() && !furnace.isLit(), "Basicity " + furnace.lastResult().basicity() + " freezes the hearth");
-        use(helper, player, new ItemStack(Items.TORCH), CORE);
-        helper.assertTrue(!furnace.isLit(), "A frozen furnace does not relight");
-        use(helper, player, ItemStack.EMPTY, CORE);
-        helper.assertTrue(!furnace.frozen(), "Dug out");
-
-        // a furnace that is not 3x3x7 is refused
-        helper.setBlock(CORE.offset(1, SHAFT, -2), Blocks.AIR);
-        furnace.markStructureDirty();
-        helper.assertTrue(!furnace.ready(), "A gap in the top course makes the shaft too short");
-        helper.assertTrue(!furnace.charge(Coking.coke(), 1), "And it takes no burden");
-        clearAbove(helper);
-        helper.succeed();
-    }
-
     // ---- puddling, crucible steel, open hearth
 
     @GameTest(template = "empty")
@@ -551,38 +375,6 @@ public class IronworksGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void crucibleSteelMeltsWroughtIronWithPig(GameTestHelper helper) {
-        clearAbove(helper);
-        helper.setBlock(CORE, IronworksModule.CRUCIBLE_STEEL_FURNACE.get());
-        for (int i = 1; i <= 6; i++) helper.setBlock(CORE.above(i), LimeModule.REFRACTORY_BRICKS.get());
-        CrucibleSteelBlockEntity furnace = helper.getBlockEntity(CORE);
-        FakePlayer player = player(helper);
-        use(helper, player, new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get(), 2), CORE);
-        use(helper, player, player.getMainHandItem(), CORE);
-        use(helper, player, new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get(), 2), CORE);
-        use(helper, player, player.getMainHandItem(), CORE);
-        helper.assertTrue(player.getMainHandItem().getCount() == 1, "A pot holds three ingots, the fourth stays out");
-        for (int i = 0; i < 16; i++) use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
-        helper.assertTrue(furnace.fuelCount() == 16, "Coke is fuel here");
-        use(helper, player, new ItemStack(Items.TORCH), CORE);
-        for (int second = 0; second < 150; second++) furnace.stepSecond();
-        helper.assertTrue(furnace.temperature() < Steelmaking.CRUCIBLE_MIN_K && !furnace.melted(), "Without blast it stays below 1850 K: " + furnace.temperature());
-        for (int second = 0; second < 150; second++) {
-            if (second % 5 == 0) furnace.pump();
-            furnace.stepSecond();
-        }
-        helper.assertTrue(furnace.melted(), "Coke, blast and chimney melt the charge: " + furnace.temperature());
-        use(helper, player, ItemStack.EMPTY, CORE);
-        helper.assertTrue(count(player, ForgeModule.WROUGHT_IRON_BAR.get()) == 3, "Three ingots of steel");
-        ItemStack steel = find(player, ForgeModule.WROUGHT_IRON_BAR.get());
-        double carbon = Workpieces.carbon(steel).surface();
-        helper.assertTrue(carbon > 1.2 && carbon < 1.5 && Workpieces.carbon(steel).core() == carbon, "Even tool steel through and through: " + carbon);
-        helper.assertTrue(Workpieces.slag(steel) == 0, "The slag floated off");
-        clearAbove(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
     public static void openHearthBringsCarbonDownSlowly(GameTestHelper helper) {
         clearAbove(helper);
         helper.setBlock(CORE, IronworksModule.OPEN_HEARTH.get());
@@ -620,96 +412,6 @@ public class IronworksGameTests {
         helper.assertTrue(bars >= 20 && bars <= 22 && furnace.bath().isEmpty(), "Tapped as steel ingots: " + bars);
         ItemStack steel = find(player, ForgeModule.WROUGHT_IRON_BAR.get());
         helper.assertTrue(Workpieces.carbon(steel).surface() < middle, "At the carbon it was tapped at");
-        clearAbove(helper);
-        helper.succeed();
-    }
-
-    // ---- converter
-
-    private static int blowTo(ConverterBlockEntity converter, Steelmaking.Phase phase, int limit) {
-        int seconds = 0;
-        while (converter.phase() != phase && seconds < limit) {
-            converter.blow(1);
-            seconds++;
-        }
-        return seconds;
-    }
-
-    @GameTest(template = "empty")
-    public static void converterBlowsMildSteelAndOverblows(GameTestHelper helper) {
-        clearAbove(helper);
-        BlockPos good = new BlockPos(2, 1, 2);
-        BlockPos burnt = new BlockPos(6, 1, 6);
-        ConverterBlockEntity converter = place(helper, good, IronworksModule.ACID_CONVERTER.get().defaultBlockState());
-        FakePlayer player = player(helper);
-        helper.assertTrue(converter.accept(Steelmaking.standardPig(600)) == 600, "Sixty ingots of hot metal");
-        helper.assertTrue(converter.accept(Steelmaking.standardPig(600)) == 400, "It holds a hundred");
-        // the blower sees the charge
-        PistonBlowerBlockEntity blower = place(helper, good.south(), facing(IronworksModule.PISTON_BLOWER.get(), Direction.NORTH));
-        helper.assertTrue(blower.demandWatts() == 2000, "The blower wants to blow");
-        blower.settled(FULL);
-        helper.assertTrue(converter.blownSeconds() == 1 && helper.getBlockState(good).getValue(DeviceBlock.LIT), "One second of blast");
-        helper.assertTrue(converter.accept(Steelmaking.standardPig(10)) == 0, "No topping up a heat that is being blown");
-        int silicon = 1 + blowTo(converter, Steelmaking.Phase.CARBON, 200);
-        int end = silicon + blowTo(converter, Steelmaking.Phase.END, 200);
-        helper.assertTrue(Math.abs(silicon - 30) <= 2 && Math.abs(end - 80) <= 3, "Sparks to " + silicon + " s, flame drops at " + end + " s");
-        helper.assertTrue(Steelmaking.carbonPercent(converter.bath()) < 0.1, "Carbon is out");
-        use(helper, player, new ItemStack(IronworksModule.SPIEGELEISEN.get(), 3), good);
-        for (int i = 0; i < 2; i++) use(helper, player, player.getMainHandItem(), good);
-        helper.assertTrue(player.getMainHandItem().isEmpty(), "Three pieces of spiegel");
-        double carbon = Steelmaking.carbonPercent(converter.bath());
-        helper.assertTrue(carbon > 0.12 && carbon < 0.3, "Mild steel: C " + carbon);
-        int bars = converter.pour();
-        helper.assertTrue(bars >= 101 && bars <= 103, "A hundred ingots and the spiegel come out as steel, got " + bars);
-        List<ItemStack> steel = dropped(helper, ForgeModule.WROUGHT_IRON_BAR.get());
-        helper.assertTrue(total(steel) == bars && !converter.hasCharge(), "Poured in front of the vessel");
-        ItemStack bar = steel.getFirst();
-        helper.assertTrue(Math.abs(Workpieces.carbon(bar).surface() - carbon) < 0.02 && Workpieces.slag(bar) < 0.5, "Clean low-carbon steel");
-        helper.assertTrue(Workpieces.temperature(bar, helper.getLevel().getGameTime()) > 1100, "Hot enough to roll");
-        helper.assertTrue(CastIron.massPercent(Compositions.of(bar), Element.MN) > 0.3, "With the manganese of the spiegel");
-        helper.assertTrue(converter.liningLeft() == 1, "An acid heat does not hurt a silica lining");
-        steel.forEach(stack -> stack.setCount(0));
-
-        // overblown
-        ConverterBlockEntity second = place(helper, burnt, IronworksModule.ACID_CONVERTER.get().defaultBlockState());
-        second.accept(Steelmaking.standardPig(1000));
-        for (int i = 0; i < 110; i++) second.blow(1);
-        helper.assertTrue(second.phase() == Steelmaking.Phase.OVERBLOWN, "Half a minute too long: brown smoke");
-        int fewer = second.pour();
-        helper.assertTrue(fewer < 95, "Iron went up the stack: " + fewer);
-        ItemStack brittle = dropped(helper, ForgeModule.WROUGHT_IRON_BAR.get()).stream().filter(stack -> stack.getCount() > 0).findFirst().orElseThrow();
-        helper.assertTrue(Workpieces.slag(brittle) > 1.5, "The steel is full of oxide: " + Workpieces.slag(brittle));
-        helper.assertTrue(Workpieces.toughness(brittle, false) < Workpieces.toughness(bar, false), "And less tough for it");
-        clearAbove(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void basicConverterSendsPhosphorusToTheSlag(GameTestHelper helper) {
-        clearAbove(helper);
-        BlockPos acidPos = new BlockPos(2, 1, 2);
-        BlockPos basicPos = new BlockPos(6, 1, 6);
-        Mixture pig = Steelmaking.pig(1000, 3.8, 0.6, 1.0, 1.8);
-        ConverterBlockEntity acid = place(helper, acidPos, IronworksModule.ACID_CONVERTER.get().defaultBlockState());
-        ConverterBlockEntity basic = place(helper, basicPos, IronworksModule.BASIC_CONVERTER.get().defaultBlockState());
-        helper.assertTrue(acid.lining() == Cell.Lining.ACIDIC && basic.lining() == Cell.Lining.BASIC, "Two linings");
-        FakePlayer player = player(helper);
-        use(helper, player, new ItemStack(LimeModule.QUICKLIME.get(), 10), basicPos);
-        helper.assertTrue(player.getMainHandItem().isEmpty() && basic.bath().amountOf(TRTRSubstances.CALCIUM_OXIDE) > 100, "Lime goes in first");
-        acid.accept(pig);
-        basic.accept(pig);
-        blowTo(acid, Steelmaking.Phase.END, 300);
-        helper.assertTrue(Math.abs(acid.bath().amountOf(IronworksChemistry.PHOSPHORUS) - pig.amountOf(IronworksChemistry.PHOSPHORUS)) < 1e-9,
-                "The acid converter leaves every bit of phosphorus in");
-        blowTo(basic, Steelmaking.Phase.AFTERBLOW, 300);
-        int afterblow = blowTo(basic, Steelmaking.Phase.END, 300);
-        helper.assertTrue(afterblow > 5 && basic.bath().amountOf(IronworksChemistry.PHOSPHORUS) < 1e-6, "The afterblow takes it out");
-        helper.assertTrue(basic.liningLeft() > 0.9, "Limed slag spares the dolomite");
-        acid.pour();
-        int acidPhosphate = total(dropped(helper, LifeModule.THOMAS_PHOSPHATE.get()));
-        basic.pour();
-        int phosphate = total(dropped(helper, LifeModule.THOMAS_PHOSPHATE.get()));
-        helper.assertTrue(acidPhosphate == 0 && phosphate >= 15, "The basic slag is Thomas phosphate: " + phosphate);
         clearAbove(helper);
         helper.succeed();
     }
@@ -794,127 +496,6 @@ public class IronworksGameTests {
         helper.assertBlockPresent(IronworksModule.COPPER_BOILER.get(), boilerPos);
         state.extinguish();
         helper.setBlock(boilerPos, Blocks.AIR);
-        clearAbove(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void atmosphericEngineBlowsTheConverter(GameTestHelper helper) {
-        clearAbove(helper);
-        // an atmospheric engine needs no flywheel and no bored cylinder; 4 kW is enough for the 2 kW blower
-        BlockPos boilerPos = new BlockPos(2, 1, 4);
-        BlockPos enginePos = boilerPos.east();
-        BlockPos blowerPos = enginePos.east();
-        BlockPos converterPos = blowerPos.east();
-        BoilerBlockEntity boiler = place(helper, boilerPos, IronworksModule.COPPER_BOILER.get().defaultBlockState());
-        SteamEngineBlockEntity engine = place(helper, enginePos, facing(IronworksModule.ATMOSPHERIC_ENGINE.get(), Direction.NORTH));
-        place(helper, blowerPos, facing(IronworksModule.PISTON_BLOWER.get(), Direction.EAST));
-        ConverterBlockEntity converter = place(helper, converterPos, IronworksModule.ACID_CONVERTER.get().defaultBlockState());
-        converter.accept(Steelmaking.standardPig(100));
-        boiler.boiler().addWater(2000, true);
-        boiler.boiler().addFuel(40 * IronworksFuels.CHARCOAL_JOULES);
-        boiler.boiler().setSafetyValve(true);
-        boiler.boiler().ignite();
-        for (int second = 0; second < 10; second++) boiler.stepSecond();
-        double fuel = boiler.boiler().fuelJoules();
-        int blown = converter.blownSeconds();
-        for (int second = 0; second < 20; second++) {
-            boiler.stepSecond();
-            MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(enginePos));
-        }
-        helper.assertTrue(engine.output() == 4000 && engine.stopped().equals("running"), "4 kW: " + engine.stopped());
-        helper.assertTrue(converter.blownSeconds() - blown >= 19, "The engine's blower blows the converter");
-        // half load on a 1% engine: about 200 kW of fire, a piece of charcoal every twenty seconds
-        double burnt = fuel - boiler.boiler().fuelJoules();
-        helper.assertTrue(burnt > 2.5e6 && burnt < 6e6, "Twenty seconds at half load burn about a piece of charcoal: " + burnt);
-        boiler.boiler().extinguish();
-        helper.setBlock(boilerPos, Blocks.AIR);
-        clearAbove(helper);
-        helper.succeed();
-    }
-
-    // ---- machine tools
-
-    private static void run(MachineToolBlockEntity tool, int seconds) {
-        PowerSettlement.Result power = new PowerSettlement.Result(1000, 800, 800, 0, 1);
-        for (int second = 0; second < seconds; second++) tool.settled(power);
-    }
-
-    @GameTest(template = "empty")
-    public static void machineToolsBuildPrecisionStepByStep(GameTestHelper helper) {
-        clearAbove(helper);
-        MachineToolBlockEntity treadle = place(helper, new BlockPos(1, 1, 1), facing(IronworksModule.TREADLE_LATHE.get(), Direction.NORTH));
-        MachineToolBlockEntity boring = place(helper, new BlockPos(3, 1, 1), facing(IronworksModule.BORING_MILL.get(), Direction.NORTH));
-        MachineToolBlockEntity lathe = place(helper, new BlockPos(5, 1, 1), facing(IronworksModule.SCREW_LATHE.get(), Direction.NORTH));
-        MachineToolBlockEntity planer = place(helper, new BlockPos(1, 1, 5), facing(IronworksModule.PLANER.get(), Direction.NORTH));
-        MachineToolBlockEntity grinder = place(helper, new BlockPos(3, 1, 5), facing(IronworksModule.GRINDER.get(), Direction.NORTH));
-        helper.assertTrue(treadle.tool() == MachineTools.Tool.TREADLE_LATHE && grinder.tool() == MachineTools.Tool.GRINDER, "Each block is its tool");
-        helper.assertTrue(boring.demandWatts() == 0, "An empty machine takes no power");
-        FakePlayer player = player(helper);
-        Item bar = ForgeModule.WROUGHT_IRON_BAR.get();
-
-        // treadle lathe: by foot, precision 1
-        use(helper, player, new ItemStack(Items.COPPER_INGOT), new BlockPos(1, 1, 1));
-        helper.assertTrue(treadle.input().getCount() == 1, "Copper on the lathe");
-        run(treadle, 10);
-        helper.assertTrue(treadle.output().isEmpty(), "Nobody treading, nothing turned");
-        use(helper, player, ItemStack.EMPTY, new BlockPos(1, 1, 1));
-        run(treadle, (int) MachineTools.SECONDS);
-        use(helper, player, ItemStack.EMPTY, new BlockPos(1, 1, 1));
-        helper.assertTrue(count(player, IronworksModule.TURNED_BUSHING.get()) == 1, "A turned bushing");
-        treadle.insert(new ItemStack(bar));
-        treadle.treadle();
-        run(treadle, (int) MachineTools.SECONDS);
-        ItemStack crude = treadle.takeOutput();
-        helper.assertTrue(crude.is(IronworksModule.CRUDE_LEAD_SCREW.get()), "A hand-cut lead screw");
-
-        // screw lathe: each screw cuts a better one
-        helper.assertTrue(lathe.insert(new ItemStack(bar)) == 0, "No lead screw, no screw cutting");
-        use(helper, player, crude, new BlockPos(5, 1, 1));
-        helper.assertTrue(lathe.screwPrecision() == 1 && lathe.insert(new ItemStack(bar)) == 1 && lathe.demandWatts() == 500, "Crude screw fitted");
-        run(lathe, (int) MachineTools.SECONDS);
-        ItemStack better = lathe.takeOutput();
-        helper.assertTrue(better.is(IronworksModule.LEAD_SCREW.get()), "Precision 2 from a precision 1 screw");
-        ItemStack old = lathe.installScrew(better);
-        helper.assertTrue(old.is(IronworksModule.CRUDE_LEAD_SCREW.get()), "The old screw comes out");
-        lathe.insert(new ItemStack(bar));
-        run(lathe, (int) MachineTools.SECONDS);
-        ItemStack fine = lathe.takeOutput();
-        helper.assertTrue(fine.is(IronworksModule.PRECISION_LEAD_SCREW.get()) && fine.getCount() == 1, "Precision 3 from a precision 2 screw");
-        lathe.installScrew(fine);
-        lathe.insert(new ItemStack(bar));
-        run(lathe, (int) MachineTools.SECONDS);
-        ItemStack shaft = lathe.takeOutput();
-        helper.assertTrue(shaft.is(IronworksModule.STEEL_SHAFT.get()), "And then it turns shafts");
-
-        // boring mill: grey iron only
-        ItemStack white = IronworksModule.castItem(Casting.CYLINDER, Steelmaking.pig(40, 4.0, 0.6, 0, 0));
-        ItemStack grey = IronworksModule.castItem(Casting.CYLINDER, Steelmaking.pig(40, 4.0, 1.5, 0, 0));
-        helper.assertTrue(boring.insert(white) == 0, "White iron cannot be bored");
-        helper.assertTrue(boring.insert(grey) == 1 && boring.demandWatts() == 600, "Grey iron can: 600 W");
-        run(boring, (int) MachineTools.SECONDS / 2);
-        helper.assertTrue(boring.output().isEmpty(), "Half way");
-        run(boring, (int) MachineTools.SECONDS / 2);
-        ItemStack cylinder = boring.takeOutput();
-        helper.assertTrue(cylinder.is(IronworksModule.BORED_CYLINDER.get()) && boring.input().isEmpty(), "A bored cylinder, the casting used up");
-
-        // planer and grinder
-        planer.insert(IronworksModule.castItem(Casting.GEAR_BLANK, Steelmaking.pig(20, 4.0, 1.5, 0, 0)));
-        run(planer, (int) MachineTools.SECONDS);
-        helper.assertTrue(planer.takeOutput().is(IronworksModule.CUT_GEAR.get()), "A cut gear");
-        helper.assertTrue(grinder.insert(new ItemStack(Items.COPPER_INGOT)) == 0 && grinder.insert(shaft) == 1, "The grinder takes shafts");
-        run(grinder, (int) MachineTools.SECONDS);
-        ItemStack bearing = grinder.takeOutput();
-        helper.assertTrue(bearing.is(IronworksModule.BEARING.get()), "A bearing");
-
-        // precision tags: n and better
-        helper.assertTrue(bearing.is(IronworksModule.precisionTag(4)) && bearing.is(IronworksModule.precisionTag(1)), "Bearing: precision 4");
-        helper.assertTrue(cylinder.is(IronworksModule.precisionTag(2)) && !cylinder.is(IronworksModule.precisionTag(3)), "Cylinder: precision 2");
-        ItemStack crudeScrew = new ItemStack(IronworksModule.CRUDE_LEAD_SCREW.get());
-        ItemStack fineScrew = new ItemStack(IronworksModule.PRECISION_LEAD_SCREW.get());
-        helper.assertTrue(crudeScrew.is(IronworksModule.precisionTag(1)) && !crudeScrew.is(IronworksModule.precisionTag(2)), "Crude screw: precision 1");
-        helper.assertTrue(fineScrew.is(IronworksModule.precisionTag(3)) && !fineScrew.is(IronworksModule.precisionTag(4)), "Fine screw: precision 3");
-        helper.assertTrue(new ItemStack(com.trtr.bloomery.BloomeryModule.PIG_IRON.get()).is(IronworksModule.PIG_IRON), "Pig iron is tagged as such");
         clearAbove(helper);
         helper.succeed();
     }

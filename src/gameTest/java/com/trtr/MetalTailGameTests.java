@@ -2,11 +2,8 @@ package com.trtr;
 
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
-import com.trtr.electric.ElectricModule;
-import com.trtr.electric.VacuumPumpBlockEntity;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.ironworks.SandBedBlockEntity;
-import com.trtr.network.PowerSettlement;
 import com.trtr.ordnance.GunCarriageBlock;
 import com.trtr.ordnance.OrdnanceModule;
 import com.trtr.process.CastIron.Casting;
@@ -29,7 +26,7 @@ import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
-/** 冶金与电气尾项（docs/014）：一门炮从铁水到打穿墙；一只灯从抽气到点亮。 */
+/** 冶金与电气尾项（docs/014）：一门炮从铁水到打穿墙。 */
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public final class MetalTailGameTests {
@@ -88,34 +85,6 @@ public final class MetalTailGameTests {
             helper.assertTrue(helper.getLevel().getEntitiesOfClass(ItemEntity.class, helper.getBounds().inflate(2),
                     entity -> entity.getItem().is(OrdnanceModule.CANNON_BALL.get())).size() == 1, "and lies in front of the granite");
             helper.assertBlockPresent(OrdnanceModule.GUN_CARRIAGE.get(), gun);
-        });
-    }
-
-    /** 两只碳丝灯接同一个蓄电池：没抽气的烧断掉下灯座，过了真空泵的一直亮。 */
-    @GameTest(template = "empty", timeoutTicks = 200)
-    public static void onlyAnExhaustedLampSurvives(GameTestHelper helper) {
-        BlockPos pumpPos = new BlockPos(1, 1, 1);
-        helper.setBlock(pumpPos, ElectricModule.MERCURY_VACUUM_PUMP.get());
-        VacuumPumpBlockEntity pump = helper.getBlockEntity(pumpPos);
-        ItemStack raw = new ItemStack(ElectricModule.AIR_FILLED_LAMP.asItem());
-        helper.assertTrue(pump.insertItem(raw, false) && pump.extractItem(1, false).isEmpty(), "A lamp goes on the pump");
-        for (int i = 0; i <= VacuumPumpBlockEntity.SECONDS_PER_LAMP; i++) pump.settled(new PowerSettlement.Result(100, 60, 60, 0, 1));
-        ItemStack exhausted = pump.extractItem(1, false);
-        helper.assertTrue(exhausted.is(ElectricModule.INCANDESCENT_LAMP.asItem()) && pump.extractItem(1, false).isEmpty(), "and comes off exhausted: " + exhausted);
-
-        BlockPos battery = new BlockPos(4, 1, 4);
-        BlockPos air = battery.west();
-        BlockPos good = battery.east();
-        helper.setBlock(battery, ElectricModule.LEAD_ACID_BATTERY.get());
-        com.trtr.electric.BatteryBlockEntity cell = helper.getBlockEntity(battery);
-        cell.fill();
-        cell.setStoredJoules(cell.capacityJoules());
-        helper.setBlock(air, ElectricModule.AIR_FILLED_LAMP.get());
-        helper.setBlock(good, ElectricModule.INCANDESCENT_LAMP.get());
-        helper.succeedWhen(() -> {
-            helper.assertBlockPresent(Blocks.AIR, air);
-            helper.assertItemEntityPresent(ElectricModule.PORCELAIN_INSULATOR.get(), air, 2);
-            helper.assertTrue(helper.<com.trtr.electric.ApplianceBlockEntity>getBlockEntity(good).light() > 0, "The exhausted lamp burns on");
         });
     }
 

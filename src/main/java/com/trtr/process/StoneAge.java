@@ -10,11 +10,6 @@ public final class StoneAge {
     public static final float ROUGH_AXE_SPEED = 2.0F;
     public static final float GROUND_AXE_SPEED = ROUGH_AXE_SPEED * 1.5F;
 
-    /** 筋腱绑的工具耐久 +20%。 */
-    public static int sinewDurability(int base) {
-        return (int) Math.round(base * 1.2);
-    }
-
     /** 投矛初速；射程与初速平方成正比，投矛器让距离 ×2。 */
     public static final float SPEAR_VELOCITY = 1.5F;
 

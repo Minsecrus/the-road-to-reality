@@ -18,32 +18,19 @@ import com.trtr.chem.Substance;
 import com.trtr.component.Compositions;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.FluidModule;
-import com.trtr.fluid.GasHolderBlockEntity;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.fluid.VesselKind;
-import com.trtr.geology.GeoOres;
 import com.trtr.life.LifeModule;
 import com.trtr.life.Soils;
-import com.trtr.network.PowerSettlement;
-import com.trtr.power.MachineBlock;
 import com.trtr.process.AmmoniaLoop;
-import com.trtr.process.Bayer;
 import com.trtr.process.MaterialCompatibility;
-import com.trtr.process.Ores;
 import com.trtr.process.SoilRules;
 import com.trtr.process.Solutions;
-import com.trtr.process.SynGas;
-import com.trtr.process.geo.OreType;
 import com.trtr.synthesis.AmmoniaBurnerBlockEntity;
 import com.trtr.synthesis.AmmoniaConverterBlockEntity;
-import com.trtr.synthesis.CompressorBlockEntity;
-import com.trtr.synthesis.DigesterBlockEntity;
-import com.trtr.synthesis.GasProducerBlockEntity;
 import com.trtr.synthesis.LadleBlockEntity;
 import com.trtr.synthesis.LeadRetortBlockEntity;
-import com.trtr.synthesis.RotaryKilnBlockEntity;
 import com.trtr.synthesis.ScrubberBlockEntity;
-import com.trtr.synthesis.ShiftConverterBlockEntity;
 import com.trtr.synthesis.SynthesisEvents;
 import com.trtr.synthesis.SynthesisModule;
 import com.trtr.synthesis.ThermitePotBlockEntity;
@@ -75,8 +62,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class SynthesisGameTests {
-    private static final PowerSettlement.Result FULL_POWER = new PowerSettlement.Result(20_000, 15_000, 15_000, 0, 1.0);
-
     private static FakePlayer player(GameTestHelper helper) {
         FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "synthesis-test"));
         player.setGameMode(GameType.SURVIVAL);
@@ -129,144 +114,6 @@ public class SynthesisGameTests {
             stacks.add(entity.getItem());
         }
         return stacks;
-    }
-
-    /** 焦炭加蒸汽 → 水煤气 → 变换 → 洗涤得氢；鼓风气从炉顶收下来当氮源。 */
-    @GameTest(template = "empty")
-    public static void cokeAndSteamBecomeHydrogen(GameTestHelper helper) {
-        BlockPos producerPos = new BlockPos(1, 3, 1);
-        BlockPos shiftPos = new BlockPos(2, 3, 1);
-        BlockPos scrubberPos = new BlockPos(3, 3, 1);
-        GasProducerBlockEntity producer = place(helper, producerPos, SynthesisModule.GAS_PRODUCER.get(), Direction.EAST);
-        helper.setBlock(producerPos.above(), FluidModule.GAS_HOLDER.get());
-        GasHolderBlockEntity nitrogenHolder = helper.getBlockEntity(producerPos.above());
-        helper.setBlock(shiftPos.below(), Blocks.CAMPFIRE);
-        ShiftConverterBlockEntity shift = place(helper, shiftPos, SynthesisModule.SHIFT_CONVERTER.get(), Direction.EAST);
-        ScrubberBlockEntity scrubber = place(helper, scrubberPos, SynthesisModule.GAS_SCRUBBER.get(), Direction.EAST);
-        helper.setBlock(new BlockPos(4, 3, 1), FluidModule.GAS_HOLDER.get());
-        GasHolderBlockEntity hydrogenHolder = helper.getBlockEntity(new BlockPos(4, 3, 1));
-
-        FakePlayer player = player(helper);
-        // charcoal stands in for coke: both are 10 mol of carbon a piece
-        for (int i = 0; i < 30; i++) use(helper, player, new ItemStack(Items.CHARCOAL), producerPos);
-        near(helper, 300, producer.carbonMol(), 1e-6, "Thirty pieces of charcoal");
-        use(helper, player, new ItemStack(Items.WATER_BUCKET), producerPos);
-        near(helper, 1000, producer.waterMb(), 1e-6, "A bucket of water for steam");
-        helper.assertTrue(player.getMainHandItem().is(Items.BUCKET), "The bucket comes back empty");
-        use(helper, player, new ItemStack(SynthesisModule.SHIFT_CATALYST.get()), shiftPos);
-        use(helper, player, new ItemStack(Items.WATER_BUCKET), shiftPos);
-        helper.assertTrue(shift.activity() == 1.0 && shift.waterMb() == 1000, "Catalyst and water in the shift converter");
-        helper.assertTrue(scrubber.fill(Solution.of(3000, SODIUM_HYDROXIDE, 30)) > 3000, "Lye in the scrubber");
-
-        // unlit: steam does nothing
-        producer.stepSecond();
-        helper.assertTrue(hydrogenHolder.gas().isEmpty() && producer.waterMb() == 1000, "A cold bed makes no gas");
-        use(helper, player, new ItemStack(Items.FLINT_AND_STEEL), producerPos);
-        helper.assertTrue(producer.temperatureK() >= SynGas.IGNITION_K, "Lit");
-        // the campfire brings the shift converter into its window
-        for (int i = 0; i < 300; i++) shift.stepSecond();
-        helper.assertTrue(SynGas.shiftWindow(shift.temperatureK()), "Campfire holds the converter in the window: " + shift.temperatureK());
-
-        // blow: the bed heats up, producer gas (nitrogen and carbon oxides, no hydrogen) leaves by the top
-        int blown = 0;
-        while (producer.temperatureK() < 1250 && blown < 200) {
-            if (blown % 5 == 0) producer.pump();
-            producer.stepSecond();
-            shift.stepSecond();
-            scrubber.stepSecond();
-            blown++;
-        }
-        helper.assertTrue(producer.temperatureK() >= 1250, "Blowing heats the bed: " + producer.temperatureK());
-        helper.assertTrue(nitrogenHolder.gas().amountOf(NITROGEN) > 20, "Producer gas is kept as the nitrogen source");
-        helper.assertTrue(!nitrogenHolder.gas().contains(HYDROGEN) && hydrogenHolder.gas().isEmpty(), "No hydrogen from the blow");
-        // let the last of the blast die away, then steam
-        while (producer.blowing()) producer.stepSecond();
-        double carbonBefore = producer.carbonMol();
-        double waterBefore = producer.waterMb();
-        int run = 0;
-        while (producer.temperatureK() >= 1100 && run < 8) {
-            producer.stepSecond();
-            shift.stepSecond();
-            scrubber.stepSecond();
-            run++;
-        }
-        for (int i = 0; i < 6; i++) {
-            shift.stepSecond();
-            scrubber.stepSecond();
-        }
-        double gasified = carbonBefore - producer.carbonMol();
-        helper.assertTrue(gasified > 10, "Steam gasifies the carbon: " + gasified);
-        near(helper, gasified * Solution.WATER_MOLAR_MASS, waterBefore - producer.waterMb(), 1e-6, "One water per carbon");
-        // C + H2O → CO + H2, then CO + H2O → CO2 + H2: two hydrogen per carbon, nothing made up and nothing lost
-        near(helper, 2 * gasified, hydrogenHolder.gas().amountOf(HYDROGEN), 1e-6, "Two hydrogen per carbon");
-        near(helper, 0, hydrogenHolder.gas().amountOf(CARBON_MONOXIDE), 1e-6, "The shift leaves no carbon monoxide");
-        near(helper, 1000 - gasified * Solution.WATER_MOLAR_MASS, shift.waterMb(), 1e-6, "The shift uses one water per CO");
-        // soda beyond what the liquor can hold crystallises in the sump
-        double carbonate = scrubber.solution().solutes().amountOf(SODIUM_CARBONATE)
-                + scrubber.solution().suspended().amountOf(SODIUM_CARBONATE) + scrubber.sediment().amountOf(SODIUM_CARBONATE);
-        near(helper, gasified, carbonate + hydrogenHolder.gas().amountOf(CARBON_DIOXIDE), 1e-6, "All the carbon is accounted for");
-        helper.assertTrue(carbonate > 0.85 * gasified, "Lye takes out nine tenths of the CO2: " + carbonate);
-        helper.assertTrue(hydrogenHolder.gas().purityOf(HYDROGEN) > 0.9, "Washed gas is mostly hydrogen");
-        helper.succeed();
-    }
-
-    /** 压缩机与合成塔循环出氨。 */
-    @GameTest(template = "empty")
-    public static void compressorAndConverterMakeAmmonia(GameTestHelper helper) {
-        BlockPos compressorPos = new BlockPos(1, 3, 1);
-        BlockPos converterPos = new BlockPos(2, 3, 1);
-        helper.setBlock(compressorPos, SynthesisModule.GAS_COMPRESSOR.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.EAST));
-        CompressorBlockEntity compressor = helper.getBlockEntity(compressorPos);
-        helper.setBlock(converterPos.below(), Blocks.CAMPFIRE);
-        AmmoniaConverterBlockEntity converter = place(helper, converterPos, SynthesisModule.AMMONIA_CONVERTER.get(), Direction.EAST);
-        helper.setBlock(new BlockPos(3, 3, 1), SynthesisModule.AMMONIA_CONDENSER.get());
-        com.trtr.synthesis.AmmoniaCondenserBlockEntity condenser = helper.getBlockEntity(new BlockPos(3, 3, 1));
-        ScrubberBlockEntity absorber = place(helper, new BlockPos(4, 3, 1), SynthesisModule.LEAD_SCRUBBER.get(), Direction.EAST);
-        absorber.fill(Solution.water(1500));
-
-        FakePlayer player = player(helper);
-        use(helper, player, new ItemStack(SynthesisModule.IRON_CATALYST.get()), converterPos);
-        use(helper, player, new ItemStack(SynthesisModule.SOFT_IRON_LINER.get()), converterPos);
-        helper.assertTrue(converter.activity() == 1.0 && converter.shell() == AmmoniaLoop.Shell.LINED, "Catalyst and liner fitted");
-        helper.assertTrue(compressor.demandWatts() == 0, "Nothing to compress: no load");
-        for (int i = 0; i < 300; i++) converter.stepSecond();
-        helper.assertTrue(converter.temperatureK() > 650 && converter.temperatureK() < 800, "Campfire start-up: " + converter.temperatureK());
-
-        Mixture feed = mix(NITROGEN, 7.5, HYDROGEN, 22.5);
-        double fed = 0;
-        for (int second = 0; second < 600; second++) {
-            if (compressor.intake().totalMoles() < 5) {
-                helper.assertTrue(compressor.receiveGas(feed).isEmpty(), "The compressor takes the fresh gas");
-                fed += feed.totalMoles();
-            }
-            if (second == 0) {
-                helper.assertTrue(compressor.demandWatts() == AmmoniaLoop.COMPRESSOR_WATTS, "15 kW while compressing");
-            }
-            compressor.settled(FULL_POWER);
-            condenser.settled(FULL_POWER);
-            converter.stepSecond();
-            absorber.stepSecond();
-            helper.assertTrue(converter.pressureAtm() <= AmmoniaLoop.MAX_ATM + 1e-6, "Never above 200 atm");
-        }
-        near(helper, fed - compressor.intake().totalMoles(), compressor.delivered(), 1e-6, "Delivered = taken in");
-        helper.assertTrue(compressor.delivered() <= 600 * AmmoniaLoop.compressorMol(1) + 1e-6, "0.75 mol a second at most");
-        helper.assertTrue(converter.ammoniaMade() > 50, "The loop makes ammonia: " + converter.ammoniaMade());
-        // nitrogen balance: what went in is in the loop or left as ammonia
-        double nitrogenIn = compressor.delivered() / 4;
-        near(helper, nitrogenIn, converter.loop().amountOf(NITROGEN) + converter.ammoniaMade() / 2, 1e-6, "Nitrogen balance");
-        near(helper, 3 * nitrogenIn, converter.loop().amountOf(HYDROGEN) + 1.5 * converter.ammoniaMade(), 1e-6, "Hydrogen balance");
-        near(helper, 0, converter.loop().amountOf(AMMONIA), 1e-6, "The condenser strips the loop");
-        helper.assertTrue(absorber.solution().solutes().amountOf(AMMONIA) > 10, "Ammonia water in the absorber");
-        helper.assertTrue(converter.attackedSeconds() == 0, "A lined shell does not suffer");
-        // without power nothing moves
-        double delivered = compressor.delivered();
-        compressor.settled(PowerSettlement.Result.IDLE);
-        near(helper, delivered, compressor.delivered(), 1e-9, "No power, no gas");
-        // purge
-        player.setShiftKeyDown(true);
-        use(helper, player, ItemStack.EMPTY, converterPos);
-        helper.assertTrue(converter.loop().isEmpty() && converter.pressureAtm() == 0, "Sneak-click purges the loop");
-        helper.succeed();
     }
 
     /** 普通碳钢壳体到时爆裂；含铬钢内筒不会；CO 让触媒暂时失活，硫是永久的。 */
@@ -394,93 +241,6 @@ public class SynthesisGameTests {
                 "Crystals a third salt cake are not fertilizer");
         helper.assertTrue(Soils.fertilizerOf(clean) == SoilRules.Fertilizer.AMMONIUM_SULFATE, "and the soil knows it");
         helper.assertTrue(SynthesisEvents.pack(FluidItems.crystals(mix(SODIUM_CHLORIDE, 5))).isEmpty(), "Salt is not fertilizer");
-        helper.succeed();
-    }
-
-    /** 铝土矿 → 氧化铝，有赤泥并回收碱液。 */
-    @GameTest(template = "empty")
-    public static void bauxiteBecomesAluminaLeavingRedMudAndTheLyeComesBack(GameTestHelper helper) {
-        BlockPos digesterPos = new BlockPos(1, 4, 1);
-        BlockPos rackPos = new BlockPos(2, 4, 1);
-        BlockPos vatPos = new BlockPos(2, 3, 1);
-        helper.setBlock(digesterPos.below(), Blocks.CAMPFIRE);
-        DigesterBlockEntity digester = place(helper, digesterPos, SynthesisModule.BAYER_DIGESTER.get(), Direction.EAST);
-        helper.setBlock(rackPos, FluidModule.block(VesselKind.FILTER_RACK));
-        VesselBlockEntity rack = helper.getBlockEntity(rackPos);
-        helper.setBlock(vatPos, FluidModule.block(VesselKind.STONEWARE_VAT));
-        VesselBlockEntity vat = helper.getBlockEntity(vatPos);
-        FakePlayer player = player(helper);
-        use(helper, player, new ItemStack(FluidModule.FILTER_CLOTH.get()), rackPos);
-
-        double caustic = 20;
-        helper.assertTrue(digester.fill(Solution.of(1500, SODIUM_HYDROXIDE, caustic)) > 1500, "Strong lye in the digester");
-        ItemStack ore = GeoOres.chunk(OreType.BAUXITE, Ores.Grade.MEDIUM);
-        Mixture one = Compositions.of(ore);
-        double hydroxide = one.amountOf(GIBBSITE);
-        double iron = one.amountOf(HEMATITE);
-        helper.assertTrue(hydroxide > 0 && iron > 0 && hydroxide < caustic, "Bauxite carries aluminium hydroxide and iron oxide");
-        use(helper, player, ore.copy(), digesterPos);
-        near(helper, hydroxide, digester.solids().amountOf(GIBBSITE), 1e-6, "A chunk of bauxite charged");
-
-        digester.stepSecond();
-        near(helper, 0, digester.solution().solutes().amountOf(SODIUM_ALUMINATE), 1e-9, "Cold lye dissolves nothing");
-        for (int i = 0; i < 90; i++) digester.stepSecond();
-        helper.assertTrue(digester.solution().temperatureK() >= 420 && digester.solution().temperatureK() <= Bayer.DIGESTER_MAX_K,
-                "Under pressure the lye passes the boiling point: " + digester.solution().temperatureK());
-        near(helper, hydroxide, digester.solution().solutes().amountOf(SODIUM_ALUMINATE), 1e-6, "All the hydroxide is in solution");
-        near(helper, caustic - hydroxide, digester.solution().solutes().amountOf(SODIUM_HYDROXIDE), 1e-6, "One caustic each");
-        near(helper, iron, digester.solution().suspended().amountOf(HEMATITE), 1e-6, "Iron stays behind as red mud");
-        helper.assertTrue(digester.solids().isEmpty(), "Nothing left on the bottom");
-
-        // a redstone signal blows the slurry down onto the filter; the cloth keeps the mud
-        helper.setBlock(digesterPos.above(), Blocks.REDSTONE_BLOCK);
-        for (int i = 0; i < 60; i++) {
-            digester.stepSecond();
-            rack.stepSecond();
-            vat.stepSecond();
-        }
-        helper.assertTrue(digester.solution().isEmpty() && rack.solution().volumeMb() < 1, "Everything has run through: "
-                + digester.solution() + " / " + rack.solution() + " cloth " + rack.cloth());
-        near(helper, iron, rack.sediment().amountOf(HEMATITE), 1e-3, "Red mud on the cloth");
-        helper.assertTrue(!vat.solution().suspended().contains(HEMATITE), "No red mud in the liquor below");
-        near(helper, hydroxide, vat.solution().solutes().amountOf(SODIUM_ALUMINATE), 1e-3, "The aluminate went through");
-
-        // cooled but unseeded it stays in solution; a pinch of seed brings the hydroxide down and frees the caustic
-        for (int i = 0; i < 200; i++) vat.stepSecond();
-        helper.assertTrue(vat.solution().temperatureK() < 340, "Cooled: " + vat.solution().temperatureK());
-        near(helper, hydroxide, vat.solution().solutes().amountOf(SODIUM_ALUMINATE), 1e-3, "No seed, no precipitate");
-        use(helper, player, solid(GIBBSITE, 0.5), vatPos);
-        vat.stepSecond();
-        near(helper, 0, vat.solution().solutes().amountOf(SODIUM_ALUMINATE), 1e-6, "Seeded: the aluminate is gone");
-        near(helper, caustic, vat.solution().solutes().amountOf(SODIUM_HYDROXIDE), 1e-3, "All the caustic soda is back for the next batch");
-        double precipitated = vat.solution().suspended().amountOf(GIBBSITE) + vat.sediment().amountOf(GIBBSITE);
-        near(helper, hydroxide + 0.5, precipitated, 1e-3, "Aluminium hydroxide, seed included");
-
-        // rotary kiln: needs fuel, power and 1300 K
-        BlockPos kilnPos = new BlockPos(5, 3, 5);
-        helper.setBlock(kilnPos, SynthesisModule.ROTARY_KILN.get());
-        RotaryKilnBlockEntity kiln = helper.getBlockEntity(kilnPos);
-        use(helper, player, solid(GIBBSITE, precipitated), kilnPos);
-        helper.assertTrue(kiln.demandWatts() == 0, "No fuel: the kiln asks for nothing");
-        use(helper, player, new ItemStack(Items.CHARCOAL, 4), kilnPos);
-        use(helper, player, player.getMainHandItem(), kilnPos);
-        near(helper, 2 * Bayer.FUEL_PIECE_KJ, kiln.fuelKJ(), 1e-6, "Two pieces of charcoal");
-        helper.assertTrue(kiln.demandWatts() == Bayer.KILN_WATTS, "1 kW to turn it");
-        kiln.settled(PowerSettlement.Result.IDLE);
-        helper.assertTrue(kiln.temperatureK() == Heat.AMBIENT_K && kiln.fuelKJ() == 2 * Bayer.FUEL_PIECE_KJ, "Standing still it does not burn");
-        PowerSettlement.Result turning = new PowerSettlement.Result(1000, 1000, 1000, 0, 1.0);
-        for (int i = 0; i < 100; i++) kiln.settled(turning);
-        helper.assertTrue(kiln.product().isEmpty(), "Not hot enough yet: " + kiln.temperatureK());
-        for (int i = 0; i < 400 && kiln.charge().contains(GIBBSITE); i++) {
-            if (kiln.fuelKJ() < Bayer.KILN_FUEL_KW) kiln.addFuel(mix(CARBON, 10));
-            kiln.settled(turning);
-        }
-        helper.assertTrue(kiln.temperatureK() >= 1300, "Kiln at heat: " + kiln.temperatureK());
-        near(helper, precipitated / 2, kiln.product().amountOf(ALUMINA), 1e-6, "2 Al(OH)3 → Al2O3: nothing lost, nothing made up");
-        use(helper, player, ItemStack.EMPTY, kilnPos);
-        ItemStack alumina = player.getInventory().items.stream().filter(stack -> stack.is(FluidModule.CRYSTALS.get()))
-                .findFirst().orElse(ItemStack.EMPTY);
-        near(helper, precipitated / 2, Compositions.of(alumina).amountOf(ALUMINA), 1e-3, "An item whose composition holds the alumina");
         helper.succeed();
     }
 

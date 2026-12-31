@@ -145,10 +145,6 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         return input;
     }
 
-    public ItemStack plate() {
-        return plate;
-    }
-
     private static boolean isPlate(ItemStack stack) {
         return stack.is(com.trtr.ironworks.IronworksModule.JAW_PLATE.get());
     }
@@ -189,11 +185,6 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
     public void setCut(double value) {
         cut = Dressing.clampCut(value);
         setChanged();
-    }
-
-    /** 浮选槽里剩下的药剂份数。 */
-    public int reagentDoses() {
-        return reagent;
     }
 
     /** 别的模块接进来的给料（洗煤）：这台机器收这件物品就返回产物，不收返回 null。 */

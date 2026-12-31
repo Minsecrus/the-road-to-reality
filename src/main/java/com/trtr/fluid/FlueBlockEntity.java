@@ -19,10 +19,6 @@ public class FlueBlockEntity extends BlockEntity {
         super(FluidModule.FLUE_ENTITY.get(), pos, state);
     }
 
-    public Mixture deposit() {
-        return deposit;
-    }
-
     /** 烟气经过：截下 25% 的粉尘和升华物，返回剩下的烟气。 */
     public Mixture pass(Mixture smoke) {
         Mixture rest = smoke;

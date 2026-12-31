@@ -36,10 +36,6 @@ public class BellJarBlockEntity extends BlockEntity implements FurnaceStation, D
         super(ChemWorksModule.BELL_JAR_ENTITY.get(), pos, state);
     }
 
-    public double sulfurMol() {
-        return sulfurMol;
-    }
-
     private VesselBlockEntity seal() {
         return level != null && level.getBlockEntity(worldPosition.below()) instanceof VesselBlockEntity vessel
                 ? vessel : null;

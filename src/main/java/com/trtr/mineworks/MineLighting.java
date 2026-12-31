@@ -60,10 +60,6 @@ public final class MineLighting {
         MineData.get(level).setDirty();
     }
 
-    public static boolean isTracked(ServerLevel level, BlockPos pos) {
-        return MineData.get(level).torches().containsKey(pos.asLong());
-    }
-
     /** 把到点的火把换成燃尽的火把；只看已加载的。返回燃尽的支数。 */
     public static int burnOut(ServerLevel level, long now) {
         MineData data = MineData.get(level);

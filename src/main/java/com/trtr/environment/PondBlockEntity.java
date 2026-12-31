@@ -96,11 +96,6 @@ public class PondBlockEntity extends BlockEntity {
         return true;
     }
 
-    /** 池里还剩的硫磺，mol。 */
-    public double sulfur() {
-        return sulfur;
-    }
-
     /** 把一份废液倒进中和池。返回溢出去的废水当量（已经记到区块上）。 */
     public double pour(Solution solution) {
         double units = Pollution.wasteUnits(solution);

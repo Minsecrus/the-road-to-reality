@@ -41,11 +41,6 @@ public final class ColdCharge {
     /** 泡在铁水里的一秒：化进去的铁和新的炉温亏欠。 */
     public record Dissolve(double ironMelted, double chillK) {}
 
-    /** 每 mol 焦炭的碳能化多少 mol 铁。 */
-    public static double ironPerCarbon() {
-        return CARBON_KJ * CUPOLA_EFFICIENCY / MELT_KJ_PER_FE;
-    }
-
     /** 熔池的凝固点，K：碳越低越高。 */
     public static double freezingK(Mixture bath) {
         return Math.max(FREEZING_FLOOR_K, FREEZING_PURE_K - FREEZING_PER_CARBON_PERCENT * IronProperties.carbonPercent(bath));

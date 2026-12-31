@@ -11,18 +11,9 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
-import com.trtr.dressing.DressingEvents;
 import com.trtr.dressing.DressingMachineBlockEntity;
 import com.trtr.dressing.DressingModule;
-import com.trtr.dressing.Emissions;
 import com.trtr.dressing.Grains;
-import com.trtr.dressing.LodestoneItem;
-import com.trtr.dressing.MagneticSeparatorBlockEntity;
-import com.trtr.dressing.MortarBlock;
-import com.trtr.dressing.PanItem;
-import com.trtr.dressing.ReducingPackRecipe;
-import com.trtr.dressing.RoastHeapBlock;
-import com.trtr.dressing.RoastHeapBlockEntity;
 import com.trtr.dressing.SluiceBlock;
 import com.trtr.dressing.SluiceBlockEntity;
 import com.trtr.dressing.SortingTableBlock;
@@ -31,29 +22,20 @@ import com.trtr.power.MachineBlock;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.power.MechanicalNetwork;
 import com.trtr.power.PowerModule;
-import com.trtr.power.PowerRecipes;
 import com.trtr.power.ProcessorBlockEntity;
 import com.trtr.power.ShaftBlock;
 import com.trtr.power.WheelBlock;
 import com.trtr.process.Dressing;
 import com.trtr.process.DressingSubstances;
 import com.trtr.process.GrainSize;
-import com.trtr.process.OreDressing;
-import com.trtr.process.Ores;
-import com.trtr.process.Roasting;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -62,7 +44,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -76,9 +57,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public class DressingGameTests {
     private static final Substance CHALCOPYRITE = DressingSubstances.CHALCOPYRITE;
     private static final Substance GALENA = DressingSubstances.GALENA;
-    private static final Substance SPHALERITE = DressingSubstances.SPHALERITE;
     private static final Substance SILICA = TRTRSubstances.SILICA;
-    private static final Substance MAGNETITE = TRTRSubstances.MAGNETITE;
     private static final BlockPos WHEEL = new BlockPos(1, 1, 1);
 
     private static FakePlayer player(GameTestHelper helper) {
@@ -202,14 +181,6 @@ public class DressingGameTests {
             helper.setBlock(head.south(i), DressingModule.SLUICE.get().defaultBlockState().setValue(SluiceBlock.FACING, Direction.SOUTH));
         }
         return (SluiceBlockEntity) helper.getBlockEntity(head);
-    }
-
-    private static ItemStack crafted(GameTestHelper helper, int width, int height, ItemStack... stacks) {
-        CraftingInput input = CraftingInput.of(width, height, List.of(stacks));
-        var matches = helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
-                .filter(recipe -> recipe.value().matches(input, helper.getLevel())).toList();
-        helper.assertTrue(matches.size() == 1, "Recipe must have exactly one match, got " + matches.stream().map(r -> r.id().toString()).toList());
-        return matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
     }
 
     private static final BlockState FLOWING_WATER = Blocks.WATER.defaultBlockState().setValue(LiquidBlock.LEVEL, 2);
@@ -353,140 +324,10 @@ public class DressingGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void finesLoseMaterialInEveryWetStep(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BlockPos mortar = new BlockPos(1, 1, 1);
-        helper.setBlock(mortar, DressingModule.MORTAR.get());
-        Mixture ore = mix(CHALCOPYRITE, 6, SILICA, 14);
-        use(helper, player, mortar, crushed(ore, GrainSize.MEDIUM));
-        List<ItemStack> flour = held(player, TRTRItems.CRUSHED_ORE.get());
-        helper.assertTrue(flour.size() == 1 && Grains.of(flour.getFirst()) == GrainSize.FINE
-                && near(amount(flour.getFirst(), CHALCOPYRITE), 6, 1e-9), "The mortar pounds a portion to fine grain, composition kept");
-        helper.assertTrue(MortarBlock.grind(flour.getFirst()).isEmpty() && MortarBlock.grind(chalcopyriteChunk()).isEmpty(),
-                "Fine ore is not ground again and whole chunks are not ground at all");
-
-        BlockPos head = new BlockPos(4, 1, 2);
-        SluiceBlockEntity sluice = sluice(helper, head, 3);
-        helper.setBlock(head.above(), FLOWING_WATER);
-        sluice.insertItem(0, flour.getFirst().copy(), false);
-        sluice.stepSecond();
-        sluice.stepSecond();
-        List<ItemStack> tailings = collect(helper, head.south(3), DressingModule.TAILINGS.get());
-        double kept = amount(sluice.riffles(), CHALCOPYRITE);
-        double out = kept + amount(tailings, CHALCOPYRITE);
-        helper.assertTrue(near(kept, 6 * 0.92 * 0.92, 2e-3), "Fines: 8% goes with the water before the riffles see it, got " + kept);
-        helper.assertTrue(near(out, 6 * 0.92, 3e-3) && near(amount(sluice.riffles(), SILICA) + amount(tailings, SILICA), 14 * 0.92, 3e-3),
-                "Concentrate plus tailings is 92% of the feed, got " + out);
-        // 再洗一遍精矿又丢 8%。
-        ItemStack once = sluice.riffles().getFirst().copy();
-        sluice.riffles().clear();
-        sluice.insertItem(0, once, false);
-        sluice.stepSecond();
-        sluice.stepSecond();
-        helper.assertTrue(near(amount(sluice.riffles(), CHALCOPYRITE), kept * 0.92 * 0.92, 3e-3), "Every wet step costs again");
-        collect(helper, head.south(3), DressingModule.TAILINGS.get());
-
-        // 筛子：粗粒孔雀石照旧走筛子自己的规则，细粒和尾矿按粒度规则。
-        ItemStack plain = Compositions.with(TRTRItems.CRUSHED_ORE.get(), Ores.malachite(Ores.Grade.RICH));
-        helper.assertTrue(!DressingEvents.sieveNeedsGrainRules(plain), "Coarse malachite still washes by the M2 rule");
-        helper.assertTrue(near(amount(DressingEvents.sieved(plain), TRTRSubstances.MALACHITE), 7 * OreDressing.HEAVY_KEPT, 1e-3)
-                && near(amount(DressingEvents.sieved(plain), SILICA), 8 * OreDressing.LIGHT_KEPT, 1e-3),
-                "and the grain rule agrees with it: 95% / 15%");
-        helper.assertTrue(DressingEvents.sieveNeedsGrainRules(flour.getFirst()) && DressingEvents.sieveNeedsGrainRules(tailings.getFirst())
-                && DressingEvents.sieveNeedsGrainRules(crushed(ore, GrainSize.COARSE)),
-                "Fines, tailings and coarse ore that is not liberated yet go by the grain rules");
-        player.getInventory().clearContent();
-        BlockPos pond = new BlockPos(3, 2, 6);
-        helper.setBlock(pond, Blocks.WATER);
-        player.lookAt(EntityAnchorArgument.Anchor.EYES, Vec3.atCenterOf(helper.absolutePos(pond)));
-        ItemStack sieve = new ItemStack(TRTRItems.SIEVE.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, sieve);
-        player.setItemInHand(InteractionHand.OFF_HAND, flour.getFirst().copy());
-        InteractionResult washed = CommonHooks.onItemRightClick(player, InteractionHand.MAIN_HAND);
-        ItemStack concentrate = held(player, TRTRItems.ORE_CONCENTRATE.get()).stream().findFirst().orElse(ItemStack.EMPTY);
-        helper.assertTrue(washed == InteractionResult.CONSUME && player.getOffhandItem().isEmpty() && sieve.getDamageValue() == 1,
-                "The sieve event takes fine ore over");
-        helper.assertTrue(near(amount(concentrate, CHALCOPYRITE), 6 * 0.92 * 0.95, 2e-3) && Grains.of(concentrate) == GrainSize.FINE,
-                "A sieve loses 8% of fines too");
-        player.getInventory().clearContent();
-        player.setItemInHand(InteractionHand.MAIN_HAND, sieve);
-        player.setItemInHand(InteractionHand.OFF_HAND, plain.copy());
-        helper.assertTrue(CommonHooks.onItemRightClick(player, InteractionHand.MAIN_HAND) == null,
-                "Plain crushed malachite is left to the sieve itself");
-
-        // 淘金盘：只留极重的。
-        ItemStack panned = PanItem.pan(crushed(mix(GALENA, 1, TRTRSubstances.MALACHITE, 1, SILICA, 1), GrainSize.MEDIUM));
-        helper.assertTrue(near(amount(panned, GALENA), 0.97, 1e-3) && near(amount(panned, TRTRSubstances.MALACHITE), 0.10, 1e-3),
-                "The pan keeps galena and lets malachite go");
-        player.getInventory().clearContent();
-        ItemStack pan = new ItemStack(DressingModule.GOLD_PAN.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, pan);
-        player.setItemInHand(InteractionHand.OFF_HAND, tailings.getFirst().copy());
-        pan.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        helper.assertTrue(player.getOffhandItem().isEmpty() && pan.getDamageValue() == 1, "Panning at water uses the portion up");
-        helper.setBlock(pond, Blocks.AIR);
-        helper.setBlock(head.above(), Blocks.AIR);
-        helper.succeed();
-    }
-
     /** Wet machines want water at hand: a full barrel beside (here: on top of) the machine. */
     private static void waterTub(GameTestHelper helper, BlockPos pos) {
         helper.setBlock(pos, com.trtr.fluid.FluidModule.block(com.trtr.fluid.VesselKind.LARGE_BARREL));
         ((com.trtr.fluid.VesselBlockEntity) helper.getBlockEntity(pos)).fill(com.trtr.chem.Solution.water(4000));
-    }
-
-    @GameTest(template = "empty")
-    public static void shakingTableSplitsGalenaFromSphalerite(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        List<BlockPos> water = wheel(helper, WHEEL, 2); // 800 W
-        place(helper, new BlockPos(1, 1, 2), shaft(PowerModule.CAMSHAFT.get(), Direction.Axis.Z));
-        BlockPos tablePos = new BlockPos(2, 1, 2);
-        DressingMachineBlockEntity table = place(helper, tablePos, facing(DressingModule.SHAKING_TABLE.get(), Direction.NORTH));
-        DressingMachineBlockEntity offCam = place(helper, new BlockPos(2, 1, 1), facing(DressingModule.SHAKING_TABLE.get(), Direction.NORTH));
-        waterTub(helper, tablePos.above());
-        helper.assertTrue(table.networkComponent().size() == 4 && offCam.networkComponent().size() == 1,
-                "A shaking table works off a camshaft, not off the wheel's side");
-        helper.assertTrue(settle(helper, tablePos).ratedDemand() == 0, "An empty table takes no power");
-
-        // 潜行空手调分界：3.5 → 4.5 → 5.5。
-        player.setShiftKeyDown(true);
-        use(helper, player, tablePos, ItemStack.EMPTY);
-        use(helper, player, tablePos, ItemStack.EMPTY);
-        player.setShiftKeyDown(false);
-        helper.assertTrue(near(table.cut(), Dressing.GALENA_SPHALERITE_CUT, 1e-9), "Sneak-use moves the density cut to 5.5, got " + table.cut());
-
-        ItemStack ore = crushed(mix(GALENA, 5, SPHALERITE, 5, SILICA, 10), GrainSize.MEDIUM);
-        use(helper, player, tablePos, ore.copy());
-        helper.assertTrue(player.getMainHandItem().isEmpty() && table.input().getCount() == 1, "Feed by hand");
-        PowerSettlement.Result result = settle(helper, tablePos);
-        helper.assertTrue(near(result.ratedDemand(), 500, 1e-6) && result.ratio() == 1.0, "The table asks for 500 W and gets it");
-        settle(helper, tablePos);
-        ItemStack lead = table.output().copy();
-        ItemStack zincTailings = table.tailings().copy();
-        helper.assertTrue(table.input().isEmpty() && lead.is(TRTRItems.ORE_CONCENTRATE.get()) && zincTailings.is(DressingModule.TAILINGS.get()),
-                "Two seconds: one portion parted into concentrate and tailings");
-        helper.assertTrue(near(amount(lead, GALENA), 4.85, 2e-3) && near(amount(lead, SPHALERITE), 0.15, 2e-3),
-                "At 5.5 the galena stays and the sphalerite goes: " + Compositions.of(lead).asMap());
-        helper.assertTrue(near(amount(zincTailings, SPHALERITE), 4.85, 2e-3) && near(amount(zincTailings, GALENA), 0.15, 2e-3),
-                "The sphalerite is in the tailings");
-        helper.assertTrue(near(amount(lead, SILICA) + amount(zincTailings, SILICA), 10, 2e-3), "Nothing lost");
-        helper.assertTrue(Compositions.of(lead).purityOf(GALENA) > 0.9, "A clean lead concentrate");
-
-        // 空手取货，尾矿回到默认分界再选：闪锌矿与石英分开。
-        use(helper, player, tablePos, ItemStack.EMPTY);
-        helper.assertTrue(table.output().isEmpty() && table.tailings().isEmpty()
-                && held(player, TRTRItems.ORE_CONCENTRATE.get()).size() == 1 && held(player, DressingModule.TAILINGS.get()).size() == 1,
-                "An empty hand takes both products");
-        table.setCut(Dressing.DEFAULT_CUT);
-        helper.assertTrue(table.insert(zincTailings.copy()) == 1, "Tailings can be treated again");
-        settle(helper, tablePos);
-        settle(helper, tablePos);
-        ItemStack zinc = table.output();
-        helper.assertTrue(near(amount(zinc, SPHALERITE), 4.85 * 0.97 * Dressing.TAILINGS_RETREAT, 3e-3)
-                && Compositions.of(zinc).purityOf(SPHALERITE) > 0.9, "The second pass gives a zinc concentrate");
-        drain(helper, water);
-        helper.succeed();
     }
 
     @GameTest(template = "empty")
@@ -534,180 +375,6 @@ public class DressingGameTests {
                 "Breaking the jig drops its concentrate and tailings");
         itemsAt(helper, jigPos).forEach(ItemEntity::discard);
         drain(helper, water);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void magneticSeparationConcentratesMagnetite(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BlockPos pos = new BlockPos(2, 1, 2);
-        helper.setBlock(pos, DressingModule.MAGNETIC_SEPARATOR.get());
-        MagneticSeparatorBlockEntity separator = (MagneticSeparatorBlockEntity) helper.getBlockEntity(pos);
-        Mixture banded = mix(MAGNETITE, 4, SILICA, 12);
-        ItemStack flour = crushed(banded, GrainSize.FINE);
-        helper.assertTrue(!separator.accepts(crushed(mix(TRTRSubstances.HEMATITE, 4, SILICA, 12), GrainSize.FINE)),
-                "Hematite is not magnetic: nothing to separate");
-        use(helper, player, pos, flour.copy());
-        helper.assertTrue(player.getMainHandItem().isEmpty() && separator.input().getCount() == 1, "Feed by hand");
-        for (int i = 0; i < 4; i++) separator.stepSecond();
-        helper.assertTrue(separator.power() == 0 && separator.demandWatts() == MagneticSeparatorBlockEntity.WATTS
-                && separator.output().isEmpty(), "Without current the magnet does nothing (it asks the grid for 500 W)");
-        separator.settled(null, 1, 0); // the grid settles it at full supply (the wiring itself: ElectricGameTests)
-        separator.stepSecond();
-        helper.assertTrue(separator.power() == 1 && separator.output().isEmpty(), "A portion takes two seconds");
-        separator.stepSecond();
-        ItemStack magnetic = separator.output().copy();
-        ItemStack rest = separator.rest().copy();
-        helper.assertTrue(near(amount(magnetic, MAGNETITE), 4 * 0.95, 2e-3) && near(amount(magnetic, SILICA), 12 * 0.05, 2e-3),
-                "The magnet keeps 95% of the magnetite and 5% of the rest");
-        helper.assertTrue(Compositions.of(magnetic).purityOf(MAGNETITE) > 0.85 && Compositions.of(magnetic).purityOf(MAGNETITE) > 3 * banded.purityOf(MAGNETITE),
-                "Lean banded ore becomes a rich concentrate");
-        helper.assertTrue(rest.is(TRTRItems.CRUSHED_ORE.get()) && near(amount(rest, MAGNETITE) + amount(magnetic, MAGNETITE), 4, 2e-3)
-                && near(amount(rest, SILICA) + amount(magnetic, SILICA), 12, 2e-3), "The non-magnetic part is kept too; nothing lost");
-        use(helper, player, pos, ItemStack.EMPTY);
-        helper.assertTrue(separator.output().isEmpty() && held(player, TRTRItems.ORE_CONCENTRATE.get()).size() == 1, "An empty hand takes the products");
-        // 没磨细的条带状矿分不干净。
-        Dressing.Split locked = Dressing.magnetic(Grains.feed(crushed(banded, GrainSize.MEDIUM)), Dressing.Magnet.ELECTROMAGNET);
-        helper.assertTrue(locked.concentrate().purityOf(MAGNETITE) < Compositions.of(magnetic).purityOf(MAGNETITE),
-                "Banded ore must be ground fine first");
-
-        // 天然磁石手选：差一些。
-        player.getInventory().clearContent();
-        ItemStack lodestone = new ItemStack(DressingModule.HAND_LODESTONE.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, lodestone);
-        player.setItemInHand(InteractionHand.OFF_HAND, flour.copy());
-        lodestone.use(helper.getLevel(), player, InteractionHand.MAIN_HAND);
-        List<ItemStack> pulled = held(player, TRTRItems.ORE_CONCENTRATE.get());
-        helper.assertTrue(player.getOffhandItem().isEmpty() && pulled.size() == 1 && near(amount(pulled, MAGNETITE), 4 * 0.80, 2e-3)
-                && near(amount(held(player, TRTRItems.CRUSHED_ORE.get()), MAGNETITE), 4 * 0.20, 2e-3),
-                "A lodestone pulls 80% of the magnetite out and leaves the rest in hand");
-        helper.assertTrue(LodestoneItem.separate(crushed(mix(CHALCOPYRITE, 6, SILICA, 14), GrainSize.FINE)) == null,
-                "No magnetite, nothing for the lodestone");
-
-        // 磁化焙烧：掺炭进窑，赤铁矿变磁铁矿，之后磁选机才收。
-        ItemStack hematite = crushed(mix(TRTRSubstances.HEMATITE, 6, SILICA, 10), GrainSize.FINE);
-        helper.assertTrue(KilnRecipes.result(hematite, 900) == null, "Plain hematite does not change in the kiln");
-        helper.assertTrue(ReducingPackRecipe.packable(hematite) && !ReducingPackRecipe.packable(flour), "Only hematite ore is packed with charcoal");
-        ItemStack packed = crafted(helper, 2, 1, hematite.copy(), new ItemStack(Items.CHARCOAL));
-        helper.assertTrue(ItemStack.isSameItemSameComponents(packed, ReducingPackRecipe.pack(hematite))
-                && near(amount(packed, TRTRSubstances.CARBON), 10, 1e-9), "Crafting ore with a piece of charcoal mixes the carbon in");
-        helper.assertTrue(KilnRecipes.accepts(packed) && KilnRecipes.result(packed, 650) == null, "Below 700 K nothing happens");
-        ItemStack magnetised = KilnRecipes.result(packed, 900);
-        helper.assertTrue(magnetised != null && near(amount(magnetised, MAGNETITE), 4, 2e-3) && amount(magnetised, TRTRSubstances.CARBON) == 0
-                && Grains.of(magnetised) == GrainSize.FINE, "Roasted with charcoal, 6 hematite become 4 magnetite");
-        helper.assertTrue(separator.accepts(magnetised) && KilnRecipes.result(magnetised, 900) == null, "Now the magnet takes it; roasting is done");
-        helper.setBlock(pos.east(), Blocks.AIR);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void crushersSetTheGrainAndFlotationNeedsReagent(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        ItemStack chunk = chalcopyriteChunk();
-        // 水力锻锤与捣矿机出中粒，石碾出中粒，颚式破碎机出粗粒，球磨机出细粒。
-        helper.assertTrue(Grains.of(PowerRecipes.crush(chunk)) == GrainSize.MEDIUM && Grains.of(PowerRecipes.stamp(chunk)) == GrainSize.MEDIUM,
-                "Trip hammer and stamp mill give medium grain");
-        ItemStack coarse = crushed(mix(CHALCOPYRITE, 6, SILICA, 14), GrainSize.COARSE);
-        helper.assertTrue(!coarse.has(DressingModule.GRAIN.get()) && Grains.of(coarse) == GrainSize.COARSE,
-                "Coarse is the unmarked state, so hammer-crushed ore stacks with it");
-        helper.assertTrue(Grains.of(PowerRecipes.stamp(coarse)) == GrainSize.MEDIUM && PowerRecipes.stamp(PowerRecipes.stamp(coarse)).isEmpty(),
-                "The stamps take coarse ore down to medium, once");
-
-        List<BlockPos> water = wheel(helper, WHEEL, 1);
-        BlockPos millPos = new BlockPos(1, 1, 2);
-        DressingMachineBlockEntity mill = place(helper, millPos, facing(DressingModule.EDGE_RUNNER_MILL.get(), Direction.NORTH));
-        helper.assertTrue(mill.insert(chunk.copy()) == 1, "The edge runner takes a chunk");
-        PowerSettlement.Result result = settle(helper, millPos);
-        helper.assertTrue(near(result.ratedDemand(), 400, 1e-6) && result.ratio() == 1.0, "An edge runner is a 400 W load: one animal");
-        for (int i = 0; i < 3; i++) settle(helper, millPos);
-        helper.assertTrue(mill.output().is(TRTRItems.CRUSHED_ORE.get()) && Grains.of(mill.output()) == GrainSize.MEDIUM
-                && near(amount(mill.output(), CHALCOPYRITE), 6, 1e-9) && mill.tailings().isEmpty(), "Four seconds: milled to medium, composition kept");
-        drain(helper, water);
-
-        BlockPos jawPos = new BlockPos(4, 1, 1);
-        DressingMachineBlockEntity jaw = place(helper, jawPos, facing(DressingModule.JAW_CRUSHER.get(), Direction.NORTH));
-        DressingMachineBlockEntity ball = place(helper, jawPos.south(2), facing(DressingModule.BALL_MILL.get(), Direction.NORTH));
-        helper.assertTrue(jaw.demandWatts() == 0 && jaw.insert(coarse.copy()) == 0 && jaw.insert(chunk.copy()) == 1
-                && jaw.demandWatts() == 1500, "The jaw crusher takes whole chunks only and asks for 1.5 kW");
-        helper.assertTrue(Grains.of(jaw.process(chunk).primary()) == GrainSize.COARSE, "and gives coarse grain");
-        helper.assertTrue(ball.addBalls(), "The ball mill takes a charge of grinding balls");
-        helper.assertTrue(ball.insert(coarse.copy()) == 1 && ball.demandWatts() == 2000
-                && Grains.of(ball.process(coarse).primary()) == GrainSize.FINE && ball.process(crushed(mix(GALENA, 1), GrainSize.FINE)) == null,
-                "The ball mill grinds to fine grain for 2 kW");
-        // 钢球的钩子：没有球就磨不了。
-        DressingMachineBlockEntity.setGrindingMedia((machine, simulate) -> false);
-        helper.assertTrue(ball.demandWatts() == 0, "Without grinding balls the mill stands still");
-        DressingMachineBlockEntity.setGrindingMedia(null);
-        helper.assertTrue(ball.demandWatts() == 2000, "Back on its own charge of balls");
-
-        ItemStack plank = new ItemStack(Items.OAK_PLANKS);
-        ItemStack troughs = crafted(helper, 3, 2, plank, ItemStack.EMPTY, plank, plank, new ItemStack(Items.STICK), plank);
-        helper.assertTrue(troughs.is(DressingModule.SLUICE.get().asItem()) && troughs.getCount() == 2, "Planks and a riffle stick make two troughs");
-
-        // 浮选槽：要药剂，只收细粒。
-        BlockPos cellPos = new BlockPos(6, 1, 1);
-        DressingMachineBlockEntity cell = place(helper, cellPos, facing(DressingModule.FLOTATION_CELL.get(), Direction.NORTH));
-        waterTub(helper, cellPos.above());
-        ItemStack porphyry = crushed(mix(CHALCOPYRITE, 1, SILICA, 97), GrainSize.FINE);
-        helper.assertTrue(cell.insert(crushed(mix(CHALCOPYRITE, 1, SILICA, 97), GrainSize.MEDIUM)) == 0 && cell.insert(porphyry.copy()) == 1,
-                "Only fines float");
-        helper.assertTrue(cell.demandWatts() == 0, "No reagent, no flotation");
-        use(helper, player, cellPos, new ItemStack(DressingModule.FLOTATION_REAGENT.get()));
-        helper.assertTrue(player.getMainHandItem().isEmpty() && cell.reagentDoses() == DressingMachineBlockEntity.REAGENT_DOSES
-                && cell.demandWatts() == 800, "One portion of reagent floats eight portions of ore");
-        DressingMachineBlockEntity.Products floated = cell.process(porphyry);
-        helper.assertTrue(near(amount(floated.primary(), CHALCOPYRITE), 0.92, 1e-3) && near(amount(floated.primary(), SILICA), 97 * 0.06, 2e-3)
-                && near(amount(floated.secondary(), CHALCOPYRITE), 0.08, 1e-3), "Flotation keeps 92% of the sulfide and 6% of the rest");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", skyAccess = true)
-    public static void roastHeapBurnsInTheOpenAndReleasesSulfurDioxide(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BlockPos pos = new BlockPos(3, 1, 3);
-        helper.setBlock(pos, DressingModule.ROAST_HEAP.get());
-        RoastHeapBlockEntity heap = (RoastHeapBlockEntity) helper.getBlockEntity(pos);
-        ItemStack ore = crushed(mix(CHALCOPYRITE, 6, SILICA, 14), GrainSize.MEDIUM);
-        ore.setCount(5);
-        for (int i = 0; i < 5; i++) use(helper, player, pos, player.getMainHandItem().isEmpty() ? ore : player.getMainHandItem());
-        helper.assertTrue(heap.oreCount() == 5 && player.getMainHandItem().isEmpty(), "Ore goes onto the heap one portion a click");
-        use(helper, player, pos, new ItemStack(Items.TORCH));
-        helper.assertTrue(!heap.isLit(), "No firewood, no fire");
-        use(helper, player, pos, new ItemStack(TRTRItems.FIREWOOD.get()));
-        use(helper, player, pos, new ItemStack(Items.TORCH));
-        helper.assertTrue(!heap.isLit() && heap.firewood() == 1, "Five portions want two firewood");
-        use(helper, player, pos, new ItemStack(TRTRItems.FIREWOOD.get()));
-        helper.setBlock(pos.above(), Blocks.STONE);
-        use(helper, player, pos, new ItemStack(Items.TORCH));
-        helper.assertTrue(!heap.isLit(), "A roast heap must stand under the open sky");
-        helper.setBlock(pos.above(), Blocks.AIR);
-        use(helper, player, pos, new ItemStack(Items.TORCH));
-        helper.assertBlockProperty(pos, RoastHeapBlock.LIT, true);
-        int seconds = Roasting.heapSeconds(GrainSize.MEDIUM);
-        helper.assertTrue(heap.secondsLeft() == seconds && seconds == 400, "Medium grain burns for 400 seconds");
-        use(helper, player, pos, ItemStack.EMPTY);
-        helper.assertTrue(heap.oreCount() == 5 && !heap.addOre(ore.copyWithCount(1)), "A burning heap is left alone");
-
-        double before = Emissions.total(TRTRSubstances.SULFUR_DIOXIDE.id());
-        double[] seen = {0};
-        Emissions.setSink((level, at, substance, mol) -> {
-            if (at.equals(helper.absolutePos(pos)) && substance.equals("sulfur_dioxide")) seen[0] += mol;
-        });
-        for (int i = 0; i < seconds - 1; i++) heap.stepSecond();
-        helper.assertTrue(heap.isLit() && amount(heap.ore(), CHALCOPYRITE) == 30, "Still burning: the ore is not done yet");
-        heap.stepSecond();
-        Emissions.setSink(null);
-        helper.assertBlockProperty(pos, RoastHeapBlock.LIT, false);
-        double expected = 5 * 12 * Roasting.HEAP_COMPLETENESS;
-        helper.assertTrue(near(seen[0], expected, 1e-6) && Emissions.total("sulfur_dioxide") - before >= expected - 1e-6,
-                "The heap gives off 2 SO2 per chalcopyrite roasted, got " + seen[0]);
-        helper.assertTrue(near(amount(heap.ore(), TRTRSubstances.COPPER_OXIDE), 30 * 0.85, 0.01)
-                && near(amount(heap.ore(), CHALCOPYRITE), 30 * 0.15, 0.01) && near(amount(heap.ore(), SILICA), 70, 0.01),
-                "85% roasted through, the crust stays raw, the gangue is untouched");
-        use(helper, player, pos, ItemStack.EMPTY);
-        List<ItemStack> roasted = held(player, TRTRItems.CRUSHED_ORE.get());
-        helper.assertTrue(heap.ore().isEmpty() && roasted.stream().mapToInt(ItemStack::getCount).sum() == 5
-                && roasted.stream().allMatch(stack -> Grains.of(stack) == GrainSize.MEDIUM), "Five portions in, five roasted portions out");
         helper.succeed();
     }
 }

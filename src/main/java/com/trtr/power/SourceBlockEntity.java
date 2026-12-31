@@ -61,15 +61,6 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         return Kind.CRANK;
     }
 
-    /** 上次结算时的输出功率，W。 */
-    public double output() {
-        return output;
-    }
-
-    public int fodderSeconds() {
-        return fodder;
-    }
-
     @Override
     public boolean connects(Direction side, MechanicalBlockEntity other) {
         if (kind() == Kind.OVERSHOT && side.getAxis() == Direction.Axis.Y) {

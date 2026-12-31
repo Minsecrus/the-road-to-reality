@@ -51,10 +51,6 @@ public class ForgeAnvilBlockEntity extends BlockEntity implements com.trtr.power
         return piece;
     }
 
-    public int strikes() {
-        return strikes;
-    }
-
     public boolean isStone() {
         return getBlockState().getBlock() instanceof ForgeAnvilBlock anvil && anvil.isStone();
     }

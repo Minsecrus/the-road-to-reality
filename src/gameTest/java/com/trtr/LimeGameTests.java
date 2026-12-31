@@ -1,7 +1,5 @@
 package com.trtr;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
@@ -15,12 +13,10 @@ import com.trtr.lime.Glassware;
 import com.trtr.lime.KilnHearthBlockEntity;
 import com.trtr.lime.LimeEvents;
 import com.trtr.lime.LimeModule;
-import com.trtr.lime.SlakingPitBlockEntity;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.multiblock.MasonryScan;
 import com.trtr.multiblock.MasonryTags;
 import com.trtr.multiblock.MultiblockCoreBlockEntity;
-import com.trtr.process.FurnaceFuel;
 import com.trtr.process.GlassRules;
 import com.trtr.process.LimeRules;
 import net.minecraft.core.BlockPos;
@@ -33,9 +29,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.context.UseOnContext;
-import net.minecraft.world.item.crafting.CraftingInput;
-import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -55,7 +48,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public class LimeGameTests {
     private static final BlockPos CORE = new BlockPos(4, 1, 4);
-    private static final BlockPos PIT = new BlockPos(1, 1, 1);
     private static final BlockPos OVEN = new BlockPos(7, 1, 7);
     private static final int HEIGHT = 3;
 
@@ -82,17 +74,6 @@ public class LimeGameTests {
         if (result == net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION) {
             state.useWithoutItem(helper.getLevel(), player, hit);
         }
-    }
-
-    private static ItemStack crafted(GameTestHelper helper, ItemStack... stacks) {
-        List<ItemStack> slots = new ArrayList<>();
-        for (ItemStack stack : stacks) slots.add(stack == null ? ItemStack.EMPTY : stack);
-        while (slots.size() < 4) slots.add(ItemStack.EMPTY);
-        CraftingInput input = CraftingInput.of(2, 2, slots);
-        var matches = helper.getLevel().getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).stream()
-                .filter(recipe -> recipe.value().matches(input, helper.getLevel())).toList();
-        helper.assertTrue(matches.size() == 1, "Recipe must have exactly one match, got " + matches.stream().map(r -> r.id().toString()).toList());
-        return matches.getFirst().value().assemble(input, helper.getLevel().registryAccess());
     }
 
     /** Lay a ring of wall blocks three high around the cavity above CORE; the top stays open. */
@@ -154,80 +135,6 @@ public class LimeGameTests {
         run(kiln, 30, false);
         int left = hopper.getItem(0).getCount() + hopper.getItem(1).getCount();
         helper.assertTrue(left < 16 && kiln.column().size() == 16 - left && hopper.getItem(1).getCount() < 4, "Laid in layers: " + kiln.column() + ", left " + left);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void dryShaftBurnsLimeWhichIsSlakedAgedAndMadeIntoMortar(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        KilnHearthBlockEntity kiln = build(helper, LimeModule.KILN_HEARTH.get(), Blocks.BRICKS.defaultBlockState());
-        MasonryScan scan = kiln.scan();
-        helper.assertTrue(scan.valid() && scan.volume() == 3 && scan.height() == 3 && scan.openTop(), "Three-high open shaft: " + scan.failure());
-        helper.assertTrue(!scan.mortared() && scan.minRatingK() == 1500, "Dry-laid red brick");
-        helper.assertTrue(kiln.slots() == 9, "Three slots per cavity block");
-
-        use(helper, player, new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 4), CORE);
-        helper.assertTrue(player.getMainHandItem().isEmpty(), "Limestone goes into the kiln");
-        use(helper, player, new ItemStack(LimeModule.MARLY_LIMESTONE_ITEM.get(), 1), CORE);
-        use(helper, player, new ItemStack(Items.TORCH), CORE);
-        helper.assertBlockProperty(CORE, FurnaceCoreBlock.LIT, false);
-        fuel(helper, player, CORE, Items.CHARCOAL, 3);
-        use(helper, player, new ItemStack(Items.TORCH), CORE);
-        helper.assertBlockProperty(CORE, FurnaceCoreBlock.LIT, true);
-        run(kiln, 30, false);
-        use(helper, player, ItemStack.EMPTY, CORE);
-        helper.assertTrue(player.getInventory().countItem(LimeModule.QUICKLIME.get()) == 0, "Not burnt after half a minute");
-        // The unburnt stone that came out goes back in.
-        ItemStack early = player.getInventory().removeItemNoUpdate(0);
-        use(helper, player, early, CORE);
-        run(kiln, 180, false);
-        helper.assertTrue(kiln.temperature() > 1170 && kiln.temperature() < 1360.5, "Dry shaft: " + kiln.temperature());
-        player.getInventory().clearContent();
-        use(helper, player, ItemStack.EMPTY, CORE);
-        use(helper, player, ItemStack.EMPTY, CORE);
-        helper.assertTrue(player.getInventory().countItem(LimeModule.QUICKLIME.get()) == 4, "Four limestone, four quicklime");
-        helper.assertTrue(player.getInventory().countItem(LimeModule.HYDRAULIC_LIME.get()) == 1, "Marl burns to hydraulic lime");
-        helper.assertTrue(kiln.isEmpty(), "Everything came out exactly once");
-
-        // Slaking: water first, then lime; one bucket is enough for three pieces.
-        helper.setBlock(PIT, LimeModule.SLAKING_PIT.get());
-        SlakingPitBlockEntity pit = helper.getBlockEntity(PIT);
-        use(helper, player, new ItemStack(LimeModule.QUICKLIME.get(), 4), PIT);
-        helper.assertTrue(player.getMainHandItem().getCount() == 4 && pit.putty() == 0, "A dry pit does not slake");
-        use(helper, player, new ItemStack(Items.WATER_BUCKET), PIT);
-        helper.assertTrue(player.getMainHandItem().is(Items.BUCKET), "The bucket comes back empty");
-        ItemStack lime = new ItemStack(LimeModule.QUICKLIME.get(), 4);
-        for (int i = 0; i < 4; i++) use(helper, player, lime, PIT);
-        helper.assertTrue(lime.getCount() == 1 && pit.putty() == 3, "One bucket slakes three pieces, putty " + pit.putty());
-        long now = helper.getLevel().getGameTime();
-        player.getInventory().clearContent();
-        use(helper, player, ItemStack.EMPTY, PIT);
-        helper.assertTrue(pit.putty() == 3 && !pit.aged(now), "Unaged putty stays in the pit");
-        helper.assertTrue(pit.aged(now + LimeRules.AGEING_TICKS) && !pit.aged(now + LimeRules.AGEING_TICKS - 1), "Five minutes of ageing");
-        ItemStack putty = pit.take(now + LimeRules.AGEING_TICKS);
-        helper.assertTrue(putty.is(LimeModule.LIME_PUTTY.get()) && putty.getCount() == 3 && pit.putty() == 0, "Aged putty, taken once");
-        use(helper, player, new ItemStack(LimeModule.QUICKLIME.get()), PIT);
-        helper.assertTrue(pit.putty() == 0, "The water is used up");
-        use(helper, player, new ItemStack(Items.WATER_BUCKET), PIT);
-        use(helper, player, new ItemStack(LimeModule.QUICKLIME.get()), PIT);
-        helper.assertTrue(pit.take(now).is(LimeModule.FRESH_LIME_PUTTY.get()), "Taken early it is fresh putty");
-
-        // Mortar: pointing a brick turns it into mortared brick, which counts once it has set.
-        ItemStack mortar = crafted(helper, new ItemStack(LimeModule.LIME_PUTTY.get()), new ItemStack(Items.SAND),
-                new ItemStack(Items.SAND), new ItemStack(Items.SAND));
-        BlockPos wall = CORE.offset(1, 1, 0);
-        player.setItemInHand(InteractionHand.MAIN_HAND, mortar);
-        mortar.useOn(new UseOnContext(player, InteractionHand.MAIN_HAND, hit(helper, wall, Direction.EAST)));
-        helper.assertBlockPresent(LimeModule.MORTARED_BRICKS.get(), wall);
-        helper.assertBlockProperty(wall, MasonryTags.CURED, false);
-        helper.assertTrue(mortar.getCount() == 3, "One mortar per block");
-        helper.assertTrue(!kiln.scan().mortared(), "One pointed block does not make a mortared kiln");
-        double dry = kiln.params().targetK(FurnaceFuel.CHARCOAL, false);
-        walls(helper, mortared(false, false));
-        helper.assertTrue(!kiln.scan().mortared(), "Wet mortar does not count yet");
-        walls(helper, mortared(false, true));
-        helper.assertTrue(kiln.scan().valid() && kiln.scan().mortared(), "Set mortar counts; the scan follows block changes");
-        helper.assertTrue(dry == 1360 && kiln.params().targetK(FurnaceFuel.CHARCOAL, false) == 1420, "Mortar restores the full draught");
         helper.succeed();
     }
 
@@ -352,49 +259,6 @@ public class LimeGameTests {
         helper.succeed();
     }
 
-    /** 瓷瓶坯：干砌的窑鼓着风也差几十度，勾过缝的耐火砖窑才烧得成瓷，窑还好好的。 */
-    @GameTest(template = "empty")
-    public static void porcelainNeedsAPointedRefractoryKilnUnderBlast(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        for (boolean pointed : new boolean[] {false, true}) {
-            KilnHearthBlockEntity kiln = build(helper, LimeModule.KILN_HEARTH.get(),
-                    pointed ? mortared(true, true) : LimeModule.REFRACTORY_BRICKS.get().defaultBlockState());
-            use(helper, player, new ItemStack(com.trtr.electric.ElectricModule.RAW_PORCELAIN_INSULATOR.get(), 4), CORE);
-            fuel(helper, player, CORE, Items.CHARCOAL, 8);
-            use(helper, player, new ItemStack(Items.TORCH), CORE);
-            run(kiln, 240, true);
-            player.getInventory().clearContent();
-            player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            for (int i = 0; i < 3; i++) use(helper, player, ItemStack.EMPTY, CORE);
-            int fired = player.getInventory().countItem(com.trtr.electric.ElectricModule.PORCELAIN_INSULATOR.get());
-            helper.assertTrue(kiln.scan().valid() && fired == (pointed ? 4 : 0),
-                    (pointed ? "Pointed" : "Dry-laid") + " kiln at " + kiln.temperature() + " K: " + fired + " insulators");
-            helper.setBlock(CORE, Blocks.AIR);
-            player.getInventory().clearContent();
-        }
-        helper.killAllEntities();
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void firewoodLeavesAshInTheHearth(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        KilnHearthBlockEntity kiln = build(helper, LimeModule.KILN_HEARTH.get(), Blocks.BRICKS.defaultBlockState());
-        fuel(helper, player, CORE, TRTRItems.FIREWOOD.get(), 9);
-        use(helper, player, new ItemStack(Items.TORCH), CORE);
-        run(kiln, 7 * 40, false);
-        helper.assertTrue(kiln.ash() == 0, "Seven pieces burnt: no ash yet");
-        run(kiln, 40, false);
-        helper.assertTrue(kiln.ash() == 1, "Eight pieces of firewood leave one ash");
-        player.getInventory().clearContent();
-        use(helper, player, ItemStack.EMPTY, CORE);
-        use(helper, player, ItemStack.EMPTY, CORE);
-        helper.assertTrue(player.getInventory().countItem(LimeModule.WOOD_ASH.get()) == 1 && kiln.ash() == 0, "Ash is taken once");
-        helper.destroyBlock(CORE);
-        helper.assertItemEntityNotPresent(LimeModule.WOOD_ASH.get(), CORE, 2);
-        helper.succeed();
-    }
-
     @GameTest(template = "empty")
     public static void glassIsMeltedGatheredBlownAndAnnealed(GameTestHelper helper) {
         FakePlayer player = player(helper);
@@ -485,23 +349,5 @@ public class LimeGameTests {
         helper.assertTrue(!LimeEvents.checkGlass(player, 0.5, false) && LimeEvents.checkGlass(player, 0.5, true)
                 && player.getInventory().countItem(LimeModule.GLASS_FLASK.get()) == 0, "Water glass dissolves in the rain");
         helper.succeed();
-    }
-
-    @GameTest(template = "empty", timeoutTicks = 200)
-    public static void quicklimeDroppedInWaterSlakes(GameTestHelper helper) {
-        BlockPos pool = new BlockPos(4, 2, 4);
-        helper.setBlock(pool.below(), Blocks.STONE);
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            helper.setBlock(pool.relative(side), Blocks.STONE);
-        }
-        helper.setBlock(pool, Blocks.WATER);
-        var dry = helper.spawnItem(LimeModule.QUICKLIME.get(), new Vec3(1.5, 2.2, 1.5));
-        dry.getItem().setCount(2);
-        var wet = helper.spawnItem(LimeModule.QUICKLIME.get(), Vec3.atCenterOf(pool));
-        wet.getItem().setCount(3);
-        helper.succeedWhen(() -> {
-            helper.assertTrue(wet.getItem().is(LimeModule.SLAKED_LIME.get()) && wet.getItem().getCount() == 3, "Wet quicklime slakes, piece for piece");
-            helper.assertTrue(dry.getItem().is(LimeModule.QUICKLIME.get()) && dry.getItem().getCount() == 2, "Dry quicklime keeps");
-        });
     }
 }

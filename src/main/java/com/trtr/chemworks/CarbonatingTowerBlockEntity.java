@@ -56,11 +56,6 @@ public class CarbonatingTowerBlockEntity extends BlockEntity
         return co2;
     }
 
-    public void setLiquor(Solution liquor) {
-        this.liquor = liquor;
-        setChanged();
-    }
-
     @Override
     public Mixture receiveGas(Mixture gas) {
         double taken = Math.min(gas.amountOf(TRTRSubstances.CARBON_DIOXIDE), Math.max(0, CO2_CAP_MOL - co2));

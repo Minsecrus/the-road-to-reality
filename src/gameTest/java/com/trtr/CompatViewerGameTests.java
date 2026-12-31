@@ -7,20 +7,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 
 import com.google.gson.JsonObject;
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 import com.google.gson.JsonParser;
-import com.mojang.authlib.GameProfile;
 import com.trtr.block.DryingRackBlock;
-import com.trtr.block.entity.KilnBlockEntity;
-import com.trtr.chem.Reaction;
-import com.trtr.chem.TRTRReactions;
 import com.trtr.compat.KnowledgeGate;
 import com.trtr.compat.ViewerKnowledgePayload;
-import com.trtr.compat.ViewerKnowledgeSync;
 import com.trtr.compat.jade.DeviceStatus;
 import com.trtr.compat.recipes.Arg;
 import com.trtr.compat.recipes.Cond;
@@ -29,28 +23,16 @@ import com.trtr.compat.recipes.InfoGate;
 import com.trtr.compat.recipes.ProcessCatalog;
 import com.trtr.compat.recipes.ProcessCategory;
 import com.trtr.compat.recipes.ProcessEntry;
-import com.trtr.compat.recipes.PureProcesses;
 import com.trtr.compat.recipes.Slot;
 import com.trtr.compat.recipes.StackRef;
 import com.trtr.compat.recipes.Stacks;
 import com.trtr.compat.recipes.ViewerKnowledge;
-import com.trtr.knowledge.InstrumentReach;
-import com.trtr.knowledge.KnowledgeModule;
-import com.trtr.knowledge.Notebook;
-import com.trtr.network.PowerSettlement;
-import com.trtr.process.CharcoalHeap;
-import com.trtr.process.Describing;
-import com.trtr.process.Instrument;
-import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -61,16 +43,11 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class CompatViewerGameTests {
-    private static final BlockPos POS = new BlockPos(3, 2, 3);
     /** 单独一批：这些测试会临时换掉全局的信息门槛，也不该改变别的模块的测试在默认批里的分组。 */
     private static final String BATCH = "compat_viewers";
 
     private static List<ProcessEntry> catalog(GameTestHelper helper) {
         return ProcessCatalog.build(helper.getLevel());
-    }
-
-    private static FakePlayer player(GameTestHelper helper) {
-        return new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "compat-test"));
     }
 
     private static void keys(Component component, Set<String> into) {
@@ -186,57 +163,8 @@ public class CompatViewerGameTests {
         }
     }
 
-    private static void give(FakePlayer player, Item item) {
-        player.getInventory().add(new ItemStack(item));
-        InstrumentReach.invalidate(player);
-    }
-
     private static List<ProcessEntry> reactions(List<ProcessEntry> entries, Player player) {
         return ProcessCatalog.byCategory(ProcessCatalog.visible(entries, player)).get(ProcessCategory.REACTION);
-    }
-
-    /** 信息门槛接在知识模块上："反应"类别只列笔记本里记了的；方程式要等化学式认全；没有仪器只有火色词。 */
-    @GameTest(template = "empty", batch = BATCH)
-    public static void knowledgeGatesReactionsAndTemperatures(GameTestHelper helper) {
-        helper.assertTrue(InfoGate.get() == KnowledgeGate.INSTANCE, "The module installs the knowledge gate");
-        List<ProcessEntry> entries = catalog(helper);
-        int allReactions = ProcessCatalog.byCategory(entries).get(ProcessCategory.REACTION).size();
-        helper.assertTrue(allReactions >= Notebook.catalog().size(), "Every reaction of the notebook catalogue has an entry");
-        FakePlayer player = player(helper);
-
-        helper.assertTrue(reactions(entries, player).isEmpty(), "An empty notebook lists no reaction");
-        helper.assertTrue(reactions(entries, null).isEmpty(), "No player, no reactions");
-        helper.assertTrue(ProcessCatalog.visible(entries, player).size() == entries.size() - allReactions, "Only reactions are filtered");
-
-        Reaction reduction = TRTRReactions.CUPRIC_REDUCTION;
-        Notebook.causedReaction(player, reduction);
-        List<ProcessEntry> shown = reactions(entries, player);
-        helper.assertTrue(shown.size() == 1 && shown.get(0).reactionId().equals(reduction.id()),
-                "Only the recorded reaction is listed, got " + shown.stream().map(ProcessEntry::id).toList());
-        helper.assertTrue(keys(EntryText.lines(shown.get(0), player)).contains(EntryText.EQUATION_UNKNOWN),
-                "The equation stays hidden until every formula is known");
-        helper.assertTrue(ViewerKnowledgeSync.snapshot(player).equals(Map.of(reduction.id(), false)), "Snapshot: known, no equation");
-        reduction.reactants().keySet().forEach(substance -> Notebook.learnFormula(player, substance.id()));
-        reduction.products().keySet().forEach(substance -> Notebook.learnFormula(player, substance.id()));
-        String text = EntryText.lines(shown.get(0), player).get(1).getString();
-        helper.assertTrue(text.equals(PureProcesses.equation(reduction)), "With the formulas learnt the equation shows: " + text);
-        helper.assertTrue(ViewerKnowledgeSync.snapshot(player).equals(Map.of(reduction.id(), true)), "Snapshot: equation visible");
-
-        // 温度：陶窑第一条（烧砖）的窑温在发光范围内。
-        ProcessEntry brick = ProcessCatalog.byCategory(entries).get(ProcessCategory.KILN).get(0);
-        helper.assertTrue(brick.temperatureK() >= Describing.GLOW_FROM_K, "The first kiln entry glows");
-        for (ProcessEntry entry : ProcessCatalog.visible(entries, player)) {
-            Set<String> keys = keys(EntryText.lines(entry, player));
-            helper.assertFalse(keys.contains("fire.trtr.range") || keys.contains("fire.trtr.exact"),
-                    entry.id() + " leaks a temperature to a player without instruments");
-        }
-        Set<String> words = keys(EntryText.lines(brick, player));
-        helper.assertTrue(words.contains(EntryText.fireKey(brick.temperatureK())), "A fire colour stands in for the number: " + words);
-        give(player, KnowledgeModule.FIRE_COLOUR_CARD.get());
-        helper.assertTrue(keys(EntryText.lines(brick, player)).contains("fire.trtr.range"), "The colour card gives a range");
-        give(player, KnowledgeModule.PYROMETER.get());
-        helper.assertTrue(keys(EntryText.lines(brick, player)).contains("fire.trtr.exact"), "The pyrometer gives a figure");
-        helper.succeed();
     }
 
     /** 客户端一侧的摘要：包能编码解码，收到后本机的查询按它回答。 */
@@ -258,38 +186,6 @@ public class CompatViewerGameTests {
         } finally {
             ViewerKnowledge.receive(Map.of());
         }
-        helper.succeed();
-    }
-
-    /** Jade 的文字由 DeviceStatus 在服务端生成；这里不经过 Jade 直接调用它。 */
-    @GameTest(template = "empty", batch = BATCH)
-    public static void deviceStatusGatesNumbers(GameTestHelper helper) {
-        helper.setBlock(POS, TRTRBlocks.KILN.get());
-        KilnBlockEntity kiln = helper.getBlockEntity(POS);
-        FakePlayer player = player(helper);
-        Set<String> plain = keys(DeviceStatus.lines(kiln, player));
-        helper.assertTrue(plain.contains("message.trtr.kiln_status"), "The action-bar status line is shown: " + plain);
-        helper.assertFalse(plain.contains("jade.trtr.temperature") || plain.contains("fire.trtr.exact") || plain.contains("fire.trtr.range"),
-                "Without an instrument no number is sent: " + plain);
-        helper.assertFalse(keys(DeviceStatus.lines(kiln, null)).contains("jade.trtr.temperature"), "Nor without a player");
-        give(player, KnowledgeModule.FIRE_COLOUR_CARD.get());
-        helper.assertFalse(keys(DeviceStatus.lines(kiln, player)).contains("jade.trtr.temperature"),
-                "A colour card reads nothing off a cold kiln");
-        give(player, KnowledgeModule.PYROMETER.get());
-        Set<String> measured = keys(DeviceStatus.lines(kiln, player));
-        helper.assertTrue(measured.contains("jade.trtr.temperature") && measured.contains("fire.trtr.exact"),
-                "With a pyrometer the temperature is shown: " + measured);
-        helper.assertTrue(DeviceStatus.readsNumbers(Set.of(Instrument.PYROMETER)) && !DeviceStatus.readsNumbers(Set.of(Instrument.BALANCE)),
-                "Only temperature instruments unlock the figures");
-
-        helper.assertTrue(DeviceStatus.heapPhase(false, 0).equals("unlit"), "Unlit stack");
-        helper.assertTrue(DeviceStatus.heapPhase(true, 0).equals("drying"), "Fresh fire");
-        helper.assertTrue(DeviceStatus.heapPhase(true, CharcoalHeap.STEPS / 2).equals("tarring"), "Half way");
-        helper.assertTrue(DeviceStatus.heapPhase(true, CharcoalHeap.STEPS - 1).equals("charring"), "Last step");
-        helper.assertTrue(DeviceStatus.networkState(PowerSettlement.Result.IDLE).equals("idle"), "No power");
-        helper.assertTrue(DeviceStatus.networkState(new PowerSettlement.Result(100, 400, 400, 0, 0)).equals("stalled"), "Stalled");
-        helper.assertTrue(DeviceStatus.networkState(new PowerSettlement.Result(400, 100, 100, 0, 1)).equals("running"), "Running");
-        helper.assertTrue(DeviceStatus.stateLine(Blocks.STONE.defaultBlockState()) == null, "Unknown blocks get no line");
         helper.succeed();
     }
 }

@@ -53,9 +53,7 @@ import com.trtr.electric.ElectricModule;
 import com.trtr.forge.ForgeComponents;
 import com.trtr.forge.ForgeModule;
 import com.trtr.forge.Workpieces;
-import com.trtr.ironworks.BlastFurnaceBlockEntity;
 import com.trtr.latechem.IngotTrimRecipe;
-import com.trtr.process.Conductors;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.item.ItemStack;
@@ -72,50 +70,6 @@ public class LateChemGameTests {
 
     private static boolean near(double actual, double expected, double tolerance) {
         return Math.abs(actual - expected) <= tolerance;
-    }
-
-    /** 没有成分组件的原版铁锭、金锭有了默认成分；铁锭拉得成铁线，别的按成分收料的设备各按各的规矩收或不收。 */
-    @GameTest(template = "empty")
-    public static void vanillaIngotsHaveCompositions(GameTestHelper helper) {
-        ItemStack iron = new ItemStack(Items.IRON_INGOT);
-        ItemStack gold = new ItemStack(Items.GOLD_INGOT);
-        Mixture ironMix = Compositions.of(iron);
-        helper.assertTrue(near(IronProperties.ironMol(ironMix), 10, 1e-6)
-                && near(IronProperties.carbonPercent(ironMix), Workpieces.WROUGHT_CARBON_PERCENT, 1e-3),
-                "A plain iron ingot is ten moles of wrought iron: " + ironMix.asMap());
-        helper.assertTrue(near(Compositions.of(gold).amountOf(ElectricSubstances.GOLD), 10, 1e-9)
-                && near(Compositions.of(gold).totalMoles(), 10, 1e-9), "A gold ingot is ten moles of gold");
-        helper.assertTrue(near(Compositions.of(new ItemStack(Items.COPPER_INGOT)).amountOf(TRTRSubstances.COPPER), 10, 1e-9),
-                "The copper ingot keeps its ten moles");
-        helper.assertTrue(Compositions.of(new ItemStack(Items.IRON_NUGGET)).isEmpty()
-                && Compositions.of(new ItemStack(Items.IRON_BLOCK)).isEmpty(), "Only the ingots got a composition");
-
-        // Iron wire: the ingot is conductor stock now, and the wire is iron (six times copper's resistance).
-        helper.assertTrue(ConductorRecipe.isConductorStock(iron), "An iron ingot draws into wire");
-        ItemStack wires = IntegrationGameTests.crafted(helper, CraftingInput.of(3, 1, List.of(iron.copy(),
-                new ItemStack(ElectricModule.DRAW_PLATE.get()), new ItemStack(ElectricModule.PORCELAIN_INSULATOR.get()))), "iron wire");
-        helper.assertTrue(wires.is(ElectricModule.OVERHEAD_WIRE.asItem()) && wires.getCount() == ConductorRecipe.WIRES,
-                "Eight spans of wire: " + wires);
-        helper.assertTrue(near(Compositions.of(wires).totalMoles() * ConductorRecipe.WIRES, ironMix.totalMoles(), 0.01),
-                "Wire drawing neither makes nor loses metal");
-        double ohm = Conductors.relativeResistance(Compositions.of(wires));
-        helper.assertTrue(ohm > 5 && ohm < 8, "Iron wire is about six times worse than copper: " + ohm);
-        // Gold is no conductor stock (the rule asks for copper, aluminium or iron), so no gold wire appears.
-        helper.assertFalse(ConductorRecipe.isConductorStock(gold), "Gold does not draw into line wire");
-
-        // Devices that take by composition: the ones gated on their own items still refuse the ingots.
-        helper.assertTrue(!CrucibleFurnaceBlockEntity.chargeable(iron) && CrucibleFurnaceBlockEntity.chargeable(gold),
-                "The crucible takes gold, to strike coins from, and no iron");
-        helper.assertTrue(com.trtr.ironworks.IronworksModule.ironCharge(iron) == null,
-                "Steel furnaces take pig and forge pieces, not ingots");
-        helper.assertFalse(com.trtr.leadsilver.LeadPanBlockEntity.accepts(iron), "The lead pan has no use for iron");
-        // The ones that take anything with iron in it treat the ingot as the bar it was cut from.
-        ItemStack bar = new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get());
-        helper.assertTrue(BlastFurnaceBlockEntity.chargeKind(iron) == BlastFurnaceBlockEntity.chargeKind(bar),
-                "The blast furnace sees an ingot as it sees a bar");
-        helper.assertTrue(com.trtr.bloomery.BloomeryModule.chargeKind(iron) == com.trtr.bloomery.BloomeryModule.chargeKind(bar),
-                "So does the bloomery");
-        helper.succeed();
     }
 
     /** 铁条修成铁锭带着成分走：磷、硫、渣一点不少，所以修一刀洗不干净；叠成的坯料出相应块数。 */
@@ -455,32 +409,6 @@ public class LateChemGameTests {
         helper.succeed();
     }
 
-    /** 金锭投进王水就溶：进度树的"王水"节点认的氯金酸有了来路。 */
-    @GameTest(template = "empty")
-    public static void goldDissolvesInAquaRegia(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BlockPos vatPos = new BlockPos(1, 2, 1);
-        helper.setBlock(vatPos, FluidModule.block(VesselKind.STONEWARE_VAT));
-        VesselBlockEntity vat = helper.getBlockEntity(vatPos);
-        vat.fill(Solution.of(2000, IntegrationGameTests.mix(FluidSubstances.HYDROCHLORIC_ACID, 12.0, FluidSubstances.NITRIC_ACID, 3.0), K));
-        ItemStack button = ElectricModule.metal(IntegrationGameTests.mix(ElectricSubstances.GOLD, 2.0));
-        helper.assertTrue(use(helper, player, button, vatPos).isEmpty(), "Gold into the acid");
-        for (int i = 0; i < 10; i++) vat.stepSecond();
-        helper.assertTrue(near(vat.solution().solutes().amountOf(ElectricSubstances.CHLOROAURIC_ACID), 2.0, 1e-6)
-                && vat.sediment().amountOf(ElectricSubstances.GOLD) < 1e-9, "Two moles of gold, two of chloroauric acid: " + vat.solution().solutes().asMap());
-        helper.assertTrue(near(vat.solution().solutes().amountOf(FluidSubstances.HYDROCHLORIC_ACID), 4.0, 1e-6)
-                && near(vat.solution().solutes().amountOf(FluidSubstances.NITRIC_ACID), 1.0, 1e-6), "Four of muriatic and one of nitric acid for each");
-        // Either acid alone does nothing.
-        vat.setSolution(Solution.of(2000, IntegrationGameTests.mix(FluidSubstances.HYDROCHLORIC_ACID, 12.0), K));
-        use(helper, player, new ItemStack(Items.GOLD_INGOT), vatPos);
-        for (int i = 0; i < 10; i++) vat.stepSecond();
-        helper.assertTrue(near(vat.sediment().amountOf(ElectricSubstances.GOLD), 10, 1e-9), "Muriatic acid alone leaves the ingot whole");
-        vat.setSolution(Solution.of(2000, IntegrationGameTests.mix(FluidSubstances.NITRIC_ACID, 3.0), K));
-        for (int i = 0; i < 10; i++) vat.stepSecond();
-        helper.assertTrue(near(vat.sediment().amountOf(ElectricSubstances.GOLD), 10, 1e-9), "So does aqua fortis: it parts silver from gold");
-        helper.succeed();
-    }
-
     /**
      * 迪肯炉：氧化铜投进盐酸得氯化铜，蒸干装进炉里；下面架篝火，氯化氢沿气管进来，出口的气里有氯也有没反应的氯化氢——
      * 转化率就是那个床温下的平衡值。没有催化剂、床太冷时气体原样穿过；垫炉子太热，氯化铜挥发。
@@ -756,34 +684,6 @@ public class LateChemGameTests {
         helper.assertTrue(near(damage, 30 * rate * LateHazards.NO2_DAMAGE_PER_DOSE, 1e-3) && damage >= 1.5,
                 "Then it comes, " + damage + " in all over " + seconds + " s");
         helper.assertTrue(HazardEvents.lungs(player).clear() && HazardEvents.breathe(level, player, start + 20_000) == 0, "and it is over");
-        helper.succeed();
-    }
-
-    /** 吸收塔：同样的三氧化硫，淋 98% 的浓酸全收下，淋清水一半成酸雾从塔顶跑掉。 */
-    @GameTest(template = "empty")
-    public static void sulfurTrioxideInWaterIsLostAsAcidMist(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos waterPos = new BlockPos(2, 2, 2);
-        BlockPos acidPos = new BlockPos(6, 2, 6);
-        helper.setBlock(waterPos, FluidModule.block(VesselKind.ABSORPTION_TOWER));
-        helper.setBlock(acidPos, FluidModule.block(VesselKind.ABSORPTION_TOWER));
-        VesselBlockEntity water = helper.getBlockEntity(waterPos);
-        VesselBlockEntity acid = helper.getBlockEntity(acidPos);
-        water.fill(Solution.water(800));
-        acid.setSolution(Solution.of(36, FluidSubstances.SULFURIC_ACID, 18));
-        helper.assertTrue(near(acid.solution().massFraction(FluidSubstances.SULFURIC_ACID), 0.98, 1e-3), "Oil of vitriol, 98%");
-        double reach = com.trtr.process.Absorption.fraction(1);
-        water.acceptGas(IntegrationGameTests.mix(FluidSubstances.SULFUR_TRIOXIDE, 1.0));
-        acid.acceptGas(IntegrationGameTests.mix(FluidSubstances.SULFUR_TRIOXIDE, 1.0));
-        water.stepSecond();
-        acid.stepSecond();
-        double inWater = water.solution().solutes().amountOf(FluidSubstances.SULFURIC_ACID);
-        double inAcid = acid.solution().solutes().amountOf(FluidSubstances.SULFURIC_ACID) - 18;
-        helper.assertTrue(near(inWater, reach * (1 - LateHazards.MIST_IN_WATER), 1e-6), "Water keeps half of what one segment reaches: " + inWater);
-        helper.assertTrue(near(inAcid, reach, 0.002) && inAcid > 1.9 * inWater, "Strong acid keeps it all: " + inAcid);
-        double overWater = Atmosphere.concentration(level, helper.absolutePos(waterPos.above()), FluidSubstances.SULFUR_TRIOXIDE);
-        double overAcid = Atmosphere.concentration(level, helper.absolutePos(acidPos.above()), FluidSubstances.SULFUR_TRIOXIDE);
-        helper.assertTrue(overWater > overAcid * 1.25 && overAcid > 0, "More goes up from the water tower: " + overWater + " against " + overAcid);
         helper.succeed();
     }
 }

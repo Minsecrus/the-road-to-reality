@@ -57,11 +57,6 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
         return magnetic;
     }
 
-    /** 非磁性产物。 */
-    public ItemStack rest() {
-        return rest;
-    }
-
     public boolean accepts(ItemStack stack) {
         return Grains.isMaterial(stack) && Dressing.hasMagnetic(com.trtr.component.Compositions.of(stack));
     }

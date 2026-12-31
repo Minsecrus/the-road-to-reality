@@ -339,10 +339,6 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         }
     }
 
-    public int ash() {
-        return ash;
-    }
-
     public boolean isEmpty() {
         return ware.isEmpty();
     }

@@ -90,9 +90,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         return getBlockState().getBlock() instanceof ElectricBlock block ? block.kind() : Kind.RESISTANCE;
     }
 
-    public boolean isOn() { return on; }
     public double setpoint() { return setpoint > 0 ? setpoint : kind() == Kind.ARC ? ElectricHeat.ARC_DEFAULT_K : ElectricHeat.SLIME_HOLD_K; }
-    public int electrodeSeconds() { return electrodeSeconds; }
     public List<ItemStack> inputs() { return inputs; }
     public List<ItemStack> outputs() { return outputs; }
 

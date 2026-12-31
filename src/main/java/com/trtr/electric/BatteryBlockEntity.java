@@ -52,10 +52,6 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
         return getBlockState().getBlock() instanceof ElectricBlock block ? block.kind() : Kind.PILE;
     }
 
-    public double zincMol() {
-        return zinc;
-    }
-
     /** 电堆此刻的输出比例：1 是新的，极化后趋近 0。 */
     public double pileFactor() {
         return factor;
@@ -63,11 +59,6 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
 
     public Solution solution() {
         return solution;
-    }
-
-    /** 丹尼尔电池铜极上沉积的铜，mol。 */
-    public double copperMol() {
-        return copper;
     }
 
     public boolean isFilled() {

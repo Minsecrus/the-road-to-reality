@@ -221,10 +221,6 @@ public class SettlerEntity extends PathfinderMob {
         return poisonedToday;
     }
 
-    public double leadLoad() {
-        return leadLoad;
-    }
-
     /**
      * 一秒的毒害（docs/021 污染；docs/016 危险物）：居民和玩家吸的是同一口气。
      * 毒气走 fluid.Atmosphere 的毒性结算（CO 发暗、掉血，SO₂、Cl₂ 同理），井下缺氧按 mineworks.MineAtmosphere 的含氧量；

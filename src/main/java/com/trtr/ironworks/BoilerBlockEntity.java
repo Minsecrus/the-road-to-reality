@@ -40,7 +40,6 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
     /** 给水泵（docs/014 自动给水）：浮子管开停，从挨着的水里抽。规则在 process.EngineGoverning。 */
     private boolean feedPump;
     private boolean pumping;
-    private double fedMb;
 
     public BoilerBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.BOILER_ENTITY.get(), pos, state);
@@ -57,20 +56,6 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
 
     public boolean hasWaterGauge() {
         return waterGauge;
-    }
-
-    public boolean hasFeedPump() {
-        return feedPump;
-    }
-
-    /** 给水泵这会儿是不是开着。 */
-    public boolean pumping() {
-        return pumping;
-    }
-
-    /** 给水泵累计打进去的水，mB。 */
-    public double fedMb() {
-        return fedMb;
     }
 
     public boolean fitFeedPump() {
@@ -92,13 +77,12 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
                 Solution drawn = vessel.drain(wanted);
                 double taken = addWater(drawn);
                 boiler.bleed(taken * com.trtr.process.EngineGoverning.FEED_JOULES_PER_MB);
-                fedMb += taken;
                 return;
             }
         }
         for (net.minecraft.core.Direction side : net.minecraft.core.Direction.values()) {
             if (level.getFluidState(worldPosition.relative(side)).is(net.minecraft.tags.FluidTags.WATER)) {
-                fedMb += com.trtr.process.EngineGoverning.feed(boiler, wanted, false);
+                com.trtr.process.EngineGoverning.feed(boiler, wanted, false);
                 return;
             }
         }

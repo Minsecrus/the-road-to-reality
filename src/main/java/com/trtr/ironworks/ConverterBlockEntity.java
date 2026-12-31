@@ -47,7 +47,6 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
     private Mixture coke = Mixture.empty(Heat.AMBIENT_K);
     private double chillK;
     private boolean frozen;
-    private int meltSeconds;
 
     public ConverterBlockEntity(BlockPos pos, BlockState state) {
         super(IronworksModule.CONVERTER_ENTITY.get(), pos, state);
@@ -100,18 +99,9 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
         return coke.amountOf(TRTRSubstances.CARBON);
     }
 
-    /** 熔池为化冷料亏欠的温度，K。 */
-    public double chillK() {
-        return chillK;
-    }
-
     /** 冷料加多了，整炉凝死：吹不动，凉透后空手凿出来。 */
     public boolean frozen() {
         return frozen;
-    }
-
-    public int meltSeconds() {
-        return meltSeconds;
     }
 
     /** 装一份冷生铁（成分已把渗碳体拆开）：返回收下的铁量，mol。凝死的炉子不收；铁水加冷料不超过容量。 */
@@ -162,7 +152,6 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
         bath = bath.plusAll(ash);
         charged = charged.plusAll(ash);
         chillK = ColdCharge.reheated(chillK, Steelmaking.ironMol(bath), melt.spareKj());
-        meltSeconds++;
         blastTick = level.getGameTime();
         DeviceBlock.setLit(level, worldPosition, true);
         setChanged();
@@ -207,7 +196,6 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
         chillK = 0;
         frozen = false;
         blownSeconds = 0;
-        meltSeconds = 0;
         liningWear += ColdCharge.SKULL_LINING_DAMAGE * Steelmaking.CONVERTER_LINING_MOL;
         setChanged();
         if (liningWear >= Steelmaking.CONVERTER_LINING_MOL) {
@@ -302,7 +290,6 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
         solid = skull > 0 ? IronProperties.metalPart(whole).scaled(skull).atTemperature(Heat.AMBIENT_K) : Mixture.empty(Heat.AMBIENT_K);
         blownSeconds = 0;
         chillK = 0;
-        meltSeconds = 0;
         DeviceBlock.setLit(level, worldPosition, false);
         setChanged();
         return bars;
@@ -440,7 +427,6 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
         tag.put("coke", MixtureNbt.write(coke));
         tag.putDouble("chill", chillK);
         tag.putBoolean("frozen", frozen);
-        tag.putInt("melted", meltSeconds);
     }
 
     @Override
@@ -454,6 +440,5 @@ public class ConverterBlockEntity extends BlockEntity implements Device {
         coke = MixtureNbt.read(tag.getCompound("coke")).atTemperature(Heat.AMBIENT_K);
         chillK = tag.getDouble("chill");
         frozen = tag.getBoolean("frozen");
-        meltSeconds = tag.getInt("melted");
     }
 }

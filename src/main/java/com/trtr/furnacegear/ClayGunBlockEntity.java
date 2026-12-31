@@ -171,14 +171,6 @@ public class ClayGunBlockEntity extends MechanicalBlockEntity implements ItemPor
 
     // ---- hands
 
-    public int clay() {
-        return clay;
-    }
-
-    public boolean holeOpen() {
-        return phase == Phase.RUNNING || phase == Phase.PLUGGING;
-    }
-
     @Override
     public boolean insertItem(ItemStack one, boolean simulate) {
         if (!one.is(Items.CLAY_BALL) || clay >= CLAY_LIMIT) return false;

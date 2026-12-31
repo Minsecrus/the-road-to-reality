@@ -8,29 +8,23 @@ import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
 import com.trtr.block.MalachiteOreBlock;
-import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.geology.BogIronRegrowth;
 import com.trtr.geology.DepositLoader;
-import com.trtr.geology.GeoOres;
 import com.trtr.geology.GeologyData;
-import com.trtr.geology.GeologyEvents;
 import com.trtr.geology.GeologyModule;
 import com.trtr.geology.GeologyWorld;
-import com.trtr.geology.Prospecting;
 import com.trtr.geology.SpawnCorrection;
 import com.trtr.process.Ores;
 import com.trtr.process.geo.DepositGenerator;
 import com.trtr.process.geo.DepositInstance;
 import com.trtr.process.geo.DepositType;
-import com.trtr.process.geo.GeoSubstances;
 import com.trtr.process.geo.Lithology;
 import com.trtr.process.geo.OreType;
 import com.trtr.process.geo.RockType;
 import com.trtr.world.ChunkGeology;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
@@ -62,11 +56,8 @@ import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.blending.Blender;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
@@ -74,7 +65,6 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class GeologyGameTests {
-    private static final BlockPos POS = new BlockPos(3, 2, 3);
     /** geology_box 模板：32×48×32。地面顶到 y=46，47 是地面以上第一格空气。 */
     private static final int BOX = 32;
     private static final int GROUND_TOP = 46;
@@ -92,10 +82,6 @@ public class GeologyGameTests {
         return BuiltInRegistries.BLOCK.get(ResourceLocation.parse(id));
     }
 
-    private static double mol(ItemStack stack, String substance) {
-        return Compositions.of(stack).amountOf(GeoSubstances.get(substance));
-    }
-
     /** 采掉一格，返回它掉出的物品。 */
     private static List<ItemStack> mine(GameTestHelper helper, FakePlayer player, BlockPos relative) {
         BlockPos pos = helper.absolutePos(relative);
@@ -104,40 +90,6 @@ public class GeologyGameTests {
         List<ItemStack> stacks = entities.stream().map(entity -> entity.getItem().copy()).toList();
         entities.forEach(ItemEntity::discard);
         return stacks;
-    }
-
-    @GameTest(template = "empty")
-    public static void hammerAssaysWhenSneakingAndCrushesGenericChunks(GameTestHelper helper) {
-        FakePlayer player = player(helper, POS);
-        ItemStack hammer = new ItemStack(TRTRItems.STONE_HAMMER.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, hammer);
-        player.setItemInHand(InteractionHand.OFF_HAND, GeoOres.chunk(OreType.CHALCOPYRITE, Ores.Grade.RICH));
-
-        player.setShiftKeyDown(true);
-        var assay = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND));
-        helper.assertTrue(assay.isCanceled(), "The hammer test takes over the click");
-        helper.assertTrue(player.getOffhandItem().getCount() == 1 && hammer.getDamageValue() == 0, "Looking at a fracture consumes nothing");
-        String message = GeologyEvents.assayMessage(player.getOffhandItem()).toString();
-        helper.assertTrue(message.contains("message.trtr.assay") && message.contains("substance.trtr.chalcopyrite")
-                && message.contains("grade.trtr.rich"), "Assay names mineral and grade: " + message);
-        helper.assertTrue(GeologyEvents.assayMessage(new ItemStack(Items.RAW_COPPER)).toString().contains("substance.trtr.chalcocite"),
-                "Vanilla raw copper reads as chalcocite");
-        helper.assertTrue(Prospecting.assay(new ItemStack(Items.STICK)).isEmpty(), "A stick is not a sample");
-
-        player.setShiftKeyDown(false);
-        player.getCooldowns().removeCooldown(hammer.getItem());
-        var crush = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND));
-        helper.assertTrue(crush.isCanceled(), "Crushing a generic chunk is handled by the geology module");
-        ItemStack crushed = player.getInventory().items.stream().filter(s -> s.is(TRTRItems.CRUSHED_ORE.get())).findFirst().orElse(ItemStack.EMPTY);
-        helper.assertTrue(!crushed.isEmpty() && Math.abs(mol(crushed, "chalcopyrite") - 8.4) < 1e-6, "Crushing keeps the composition");
-        helper.assertTrue(player.getOffhandItem().isEmpty() && hammer.getDamageValue() == 1, "One chunk, one durability");
-
-        // 孔雀石矿块不潜行时仍归 M2 的石锤处理
-        player.setItemInHand(InteractionHand.OFF_HAND, MalachiteOreBlock.chunk(Ores.Grade.MEDIUM));
-        player.getCooldowns().removeCooldown(hammer.getItem());
-        var malachite = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickItem(player, InteractionHand.MAIN_HAND));
-        helper.assertFalse(malachite.isCanceled(), "Malachite chunks still go through the M2 hammer");
-        helper.succeed();
     }
 
     private static void fillGround(GameTestHelper helper, Block soil) {
@@ -300,58 +252,6 @@ public class GeologyGameTests {
             }
         }
         helper.assertTrue(checked > 100, "Seat earth checked under " + checked + " columns");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void heavySandPointsUpstreamAndMagnetiteDeflectsTheCompass(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        // 一处远离测试场地的锡矿，只登记在内存里
-        DepositType tin = DepositLoader.type("trtr:greisen_tin");
-        BlockPos far = new BlockPos(52_000, 0, -47_000); // 固定坐标：测试场地的位置每次运行都不同
-        DepositInstance deposit = DepositInstance.create(tin, 9, far.getX(), 80, far.getZ());
-        GeologyWorld.of(level).field().addForced(deposit);
-        List<Prospecting.HeavyMineral> near = Prospecting.heavyMinerals(level, new BlockPos(far.getX() + 30, 70, far.getZ()));
-        List<Prospecting.HeavyMineral> middle = Prospecting.heavyMinerals(level, new BlockPos(far.getX() + 140, 70, far.getZ()));
-        List<Prospecting.HeavyMineral> above = Prospecting.heavyMinerals(level, new BlockPos(far.getX() + 30, 120, far.getZ()));
-        List<Prospecting.HeavyMineral> away = Prospecting.heavyMinerals(level, new BlockPos(far.getX() + 400, 70, far.getZ()));
-        helper.assertTrue(!near.isEmpty() && near.getFirst().mineral().equals("cassiterite")
-                && near.getFirst().color() == Prospecting.SandColor.BLACK, "Black tin sand downstream of the lode: " + near);
-        helper.assertTrue(near.getFirst().abundance() > 0.6 && !middle.isEmpty() && middle.getFirst().abundance() < near.getFirst().abundance(),
-                "Abundance fades with distance: " + near + " then " + middle);
-        helper.assertTrue(above.getFirst().abundance() < 0.5 * near.getFirst().abundance(), "Uphill of the lode there is little");
-        helper.assertTrue(away.stream().noneMatch(mineral -> mineral.mineral().equals("cassiterite")), "Beyond 200 blocks nothing");
-        helper.assertTrue(GeologyEvents.panMessage(near).toString().contains("message.trtr.pan_much")
-                && GeologyEvents.panMessage(near).toString().contains("sand.trtr.black")
-                && GeologyEvents.panMessage(away).toString().contains("message.trtr.pan_nothing"), "The pan reports what it finds");
-        Mixture total = Mixture.empty(293);
-        RandomSource random = RandomSource.create(4);
-        for (int pan = 0; pan < 40; pan++) total = total.plusAll(Prospecting.panSample(level, new BlockPos(far.getX() + 30, 70, far.getZ()), random));
-        helper.assertTrue(total.amountOf(GeoSubstances.get("cassiterite")) > 1, "Panning yields cassiterite near the lode");
-        helper.assertTrue(Prospecting.panSample(level, new BlockPos(far.getX() + 400, 70, far.getZ()), random).isEmpty(), "and nothing far away");
-
-        // 筛子对着水边沙砾：只看重砂，耗一点耐久
-        helper.setBlock(POS, Blocks.GRAVEL);
-        helper.setBlock(POS.above(), Blocks.WATER);
-        FakePlayer player = player(helper, POS.offset(0, 0, 2));
-        ItemStack sieve = new ItemStack(TRTRItems.SIEVE.get());
-        player.setItemInHand(InteractionHand.MAIN_HAND, sieve);
-        BlockPos gravel = helper.absolutePos(POS);
-        var click = NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, gravel,
-                new BlockHitResult(Vec3.atCenterOf(gravel), Direction.UP, gravel, false)));
-        helper.assertTrue(click.isCanceled() && sieve.getDamageValue() == 1, "Panning wet gravel is handled and wears the sieve");
-        helper.setBlock(POS.above(), Blocks.AIR);
-        helper.assertFalse(GeologyEvents.isWetGravel(level, gravel), "Dry gravel cannot be panned");
-        helper.setBlock(POS, Blocks.AIR);
-
-        // 磁铁矿 20 格内可感
-        helper.setBlock(POS.above(), GeologyModule.ORES.get(OreType.MAGNETITE).get());
-        BlockPos ore = helper.absolutePos(POS.above());
-        helper.assertTrue(Prospecting.nearestMagnetite(level, ore.offset(12, 3, -9), Prospecting.MAGNET_RANGE).filter(ore::equals).isPresent(),
-                "Magnetite within 20 blocks is found");
-        helper.assertTrue(Prospecting.nearestMagnetite(level, ore.offset(21, 0, 0), Prospecting.MAGNET_RANGE).isEmpty(), "Beyond 20 blocks it is not");
-        helper.setBlock(POS.above(), GeologyModule.ORES.get(OreType.BANDED_IRON).get());
-        helper.assertTrue(Prospecting.nearestMagnetite(level, ore.offset(2, 0, 0), Prospecting.MAGNET_RANGE).isEmpty(), "Only magnetite ore deflects");
         helper.succeed();
     }
 

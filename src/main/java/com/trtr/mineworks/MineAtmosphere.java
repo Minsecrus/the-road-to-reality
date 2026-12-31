@@ -114,10 +114,6 @@ public final class MineAtmosphere {
             return swept;
         }
 
-        public int firedampFaces() {
-            return firedampFaces;
-        }
-
         /** 扫到的明火数（火把、灯、营火、通风炉）。 */
         public int flames() {
             return flames.size() + largeFlames.size();
@@ -125,10 +121,6 @@ public final class MineAtmosphere {
 
         public int explosions() {
             return explosions;
-        }
-
-        public double oxygenDeficit() {
-            return deficit;
         }
 
         public double methaneFraction() {

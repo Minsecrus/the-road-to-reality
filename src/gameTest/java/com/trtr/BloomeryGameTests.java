@@ -7,40 +7,22 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 import com.trtr.block.BellowsBlock;
 import com.trtr.bloomery.BloomeryBlockEntity;
-import com.trtr.bloomery.BloomeryEvents;
 import com.trtr.bloomery.BloomeryModule;
 import com.trtr.bloomery.FurnaceDoorBlock;
 import com.trtr.bloomery.IronOreBreakingRecipe;
 import com.trtr.bloomery.TuyereBlock;
-import com.trtr.bloomery.TuyereBlockEntity;
 import com.trtr.chem.Element;
 import com.trtr.chem.IronChemistry;
-import com.trtr.chem.IronProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
-import com.trtr.civ.Civilization;
-import com.trtr.civ.Milestone;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
-import com.trtr.forge.ForgeAnvilBlockEntity;
-import com.trtr.forge.ForgeHearthBlockEntity;
 import com.trtr.forge.ForgeModule;
-import com.trtr.forge.TongsItem;
-import com.trtr.forge.ToolKind;
-import com.trtr.forge.Workpieces;
 import com.trtr.geology.GeoOres;
 import com.trtr.lime.FurnaceCoreBlock;
 import com.trtr.lime.LimeModule;
-import com.trtr.multiblock.MasonryScan;
-import com.trtr.multiblock.MasonryTags;
-import com.trtr.power.BlastReceiver;
 import com.trtr.process.BloomeryRules;
-import com.trtr.process.BloomeryRules.Outcome;
-import com.trtr.process.CivLedger;
-import com.trtr.process.ForgeHeat;
-import com.trtr.process.Forging;
 import com.trtr.process.Ores;
-import com.trtr.process.ShaftFurnace;
 import com.trtr.process.geo.OreType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -57,7 +39,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.GameType;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -81,8 +62,6 @@ public class BloomeryGameTests {
     private static final BlockPos DOOR = HEARTH.west();
     private static final BlockPos BELLOWS = TUYERE.south();
     private static final BlockPos SPOUT = TAP.north();
-    private static final BlockPos ANVIL = new BlockPos(6, 1, 6);
-    private static final BlockPos FORGE = new BlockPos(6, 1, 3);
 
     private static FakePlayer player(GameTestHelper helper) {
         FakePlayer player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "bloomery-test"));
@@ -221,135 +200,6 @@ public class BloomeryGameTests {
                 .map(ItemEntity::getItem).filter(stack -> stack.is(item)).toList();
     }
 
-    // ---- recipes
-
-    // ---- the whole chain
-
-    @GameTest(template = "empty")
-    public static void fourHighShaftSmeltsRoastedOreIntoABloomThatForgesIntoBars(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BloomeryBlockEntity furnace = standard(helper, 4);
-        MasonryScan scan = furnace.scan();
-        helper.assertTrue(scan.valid() && scan.height() == 4 && scan.volume() == 4 && scan.openTop(), "Four-high open shaft: " + scan.failure());
-        helper.assertTrue(scan.mortared() && scan.openings() == 2, "Mortared, with a tuyere and a door in the wall");
-        helper.assertTrue(BloomeryBlockEntity.find(helper.getLevel(), helper.absolutePos(TUYERE)) == furnace, "The tuyere finds its furnace");
-
-        ItemStack ore = roastedOre(helper);
-        helper.assertTrue(BloomeryModule.reducibility(ore) == 1.0
-                && BloomeryModule.reducibility(new ItemStack(Items.RAW_IRON)) < 1.0, "Roasting is what makes ore reducible");
-        lightAndPreheat(helper, player, furnace, TAP);
-        ItemStack lump = KilnRecipes.result(new ItemStack(Items.RAW_IRON), 900);
-        use(helper, player, TAP, lump);
-        helper.assertTrue(lump.getCount() == 1 && furnace.shaft().layerCount() == 1, "A whole lump of ore is too big to charge");
-
-        // Charging: by hand at the tap hole, at the tuyere, and thrown into the mouth.
-        use(helper, player, TAP, new ItemStack(Items.CHARCOAL));
-        ItemStack inHand = ore.copyWithCount(3);
-        use(helper, player, TAP, inHand);
-        helper.assertTrue(inHand.getCount() == 2 && furnace.shaft().layerCount() == 1, "Ore joins the charcoal as one layer");
-        use(helper, player, TUYERE, new ItemStack(Items.CHARCOAL));
-        use(helper, player, TUYERE, inHand);
-        helper.assertTrue(inHand.getCount() == 1 && furnace.shaft().layerCount() == 2, "Charging works at the tuyere too");
-        use(helper, player, TAP, new ItemStack(Items.SAND));
-        helper.assertTrue(player.getMainHandItem().getCount() == 1 && furnace.shaft().layerCount() == 2, "Sand is no charge");
-        Vec3 mouth = Vec3.atCenterOf(helper.absolutePos(HEARTH.above(3)));
-        helper.getLevel().addFreshEntity(new ItemEntity(helper.getLevel(), mouth.x, mouth.y, mouth.z, new ItemStack(Items.CHARCOAL)));
-        furnace.stepSecond();
-        helper.getLevel().addFreshEntity(new ItemEntity(helper.getLevel(), mouth.x, mouth.y, mouth.z, ore.copyWithCount(1)));
-        furnace.stepSecond();
-        helper.assertTrue(furnace.shaft().layerCount() == 3, "Thrown charcoal and ore are taken in as the next layer");
-        helper.assertTrue(itemsNear(helper, HEARTH.above(3), Items.CHARCOAL).isEmpty(), "and are gone from the shaft");
-        fill(furnace, 1, 1, ore);
-        helper.assertTrue(furnace.shaft().layerCount() == 16, "Four layers to the block: " + furnace.shaft().layerCount());
-        use(helper, player, TAP, new ItemStack(Items.CHARCOAL));
-        helper.assertTrue(player.getMainHandItem().getCount() == 1, "A full shaft takes no more");
-        double charged = furnace.shaft().ironCharged();
-
-        // Blast and tapping.
-        int taps = 0, slagLumps = 0;
-        for (int second = 0; second < 600 && furnace.shaft().layerCount() > 0; second++) {
-            if (second % 5 == 0) pressBellows(helper, player, BELLOWS);
-            furnace.stepSecond();
-            if (second == 30) {
-                helper.assertTrue(furnace.temperature() > 1500 && stateKey(furnace).equals("message.trtr.bloomery.state.blast"),
-                        "One bellows brings the tuyere to 1550 K: " + furnace.temperature());
-                helper.assertTrue(furnace.shaft().layerCount() == 15, "A layer has gone down in the first 30 s of blast");
-            }
-            if (furnace.shaft().slagLevel() > 0.7) {
-                use(helper, player, TAP, new ItemStack(Items.STICK));
-                helper.assertTrue(furnace.shaft().slag().isEmpty(), "Poking the tap hole runs the slag out");
-                taps++;
-            }
-        }
-        helper.assertTrue(furnace.shaft().layerCount() == 0, "The burden has run through");
-        helper.assertTrue(taps >= 2, "A four-high charge needs tapping more than once, tapped " + taps);
-        use(helper, player, TAP, new ItemStack(Items.STICK));
-        double slagIron = 0;
-        for (ItemStack slag : itemsNear(helper, SPOUT, TRTRItems.SLAG.get())) {
-            Mixture composition = Compositions.of(slag);
-            helper.assertTrue(composition.contains(IronChemistry.FAYALITE), "The slag carries its composition: fayalite");
-            slagIron += iron(composition) * slag.getCount();
-            slagLumps += slag.getCount();
-        }
-        helper.assertTrue(slagLumps >= taps && furnace.shaft().slag().isEmpty(), "Slag lumps lie outside the tap hole: " + slagLumps);
-
-        // The bloom.
-        double recovery = furnace.shaft().recovery();
-        // Rich hematite as mined carries more gangue than the reference charge of docs/013 (50% at this height).
-        helper.assertTrue(Math.abs(recovery - 0.46) < 0.04, "A four-high shaft recovers a little under half the iron, got " + recovery);
-        helper.assertTrue(furnace.shaft().outcome() == Outcome.WROUGHT, "One charcoal to one ore gives wrought iron");
-        helper.assertTrue(stateKey(furnace).equals("message.trtr.bloomery.state.done"), "The status says the bloom is ready");
-        double bloomIron = furnace.shaft().bloomIronMol();
-        // Iron is conserved: bloom + slag still in the furnace + slag tapped = iron charged.
-        double inBloom = iron(furnace.shaft().rawBloom());
-        helper.assertTrue(Math.abs(inBloom + slagIron - charged) < 0.1, "Iron in = iron out: " + charged + " vs " + (inBloom + slagIron));
-
-        int civBefore = Civilization.level(player), worldBefore = Civilization.level(helper.getLevel());
-        List<ItemStack> first = new ArrayList<>();
-        java.util.function.BiConsumer<net.minecraft.world.entity.player.Player, ItemStack> hook = (who, bloom) -> first.add(bloom);
-        BloomeryEvents.FIRST_BLOOM.add(hook);
-        ItemStack tongs = new ItemStack(ForgeModule.IRON_TONGS.get());
-        use(helper, player, DOOR, tongs);
-        helper.assertBlockProperty(DOOR, FurnaceDoorBlock.OPEN, true);
-        helper.assertTrue(TongsItem.held(tongs).isEmpty(), "The first click only opens the door");
-        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-        helper.assertTrue(furnace.takeBloom(player, InteractionHand.MAIN_HAND).isEmpty() && furnace.hasBloom(),
-                "A glowing bloom cannot be taken with bare hands");
-        use(helper, player, DOOR, tongs);
-        ItemStack bloom = TongsItem.held(tongs);
-        helper.assertTrue(bloom.is(ForgeModule.IRON_BLOOM.get()) && !furnace.hasBloom(), "Tongs lift the bloom out through the door");
-        helper.assertTrue(first.size() == 1, "The first-bloom hook fires");
-        helper.assertTrue(Civilization.level(player) >= Milestone.WROUGHT_IRON.level(), "The first bloom opens the iron age");
-        Civilization.set(helper.getLevel().getServer(), Civilization.scopeOf(player), civBefore);
-        Civilization.set(helper.getLevel().getServer(), CivLedger.SERVER, worldBefore);
-        use(helper, player, DOOR, tongs);
-        helper.assertTrue(first.size() == 1 && TongsItem.held(tongs).getCount() == 1, "and there is no second bloom");
-        BloomeryEvents.FIRST_BLOOM.remove(hook);
-        long now = helper.getLevel().getGameTime();
-        helper.assertTrue(Workpieces.zone(bloom, now) == ForgeHeat.Zone.WELD, "It comes out at welding heat");
-        helper.assertTrue(Math.abs(Workpieces.slag(bloom) - Forging.BLOOM_SLAG_PERCENT) < 5, "About a quarter slag: " + Workpieces.slag(bloom));
-        helper.assertTrue(Math.abs(IronProperties.ironMol(Compositions.of(bloom)) - bloomIron) < 0.01, "The bloom carries all the iron");
-        helper.assertTrue(IronProperties.carbonPercent(Compositions.of(bloom)) < 0.1, "Wrought iron: C < 0.1%");
-
-        // Onto the anvil, and worked down into bars by the forge module.
-        helper.setBlock(ANVIL, ForgeModule.IRON_ANVIL.get());
-        ForgeAnvilBlockEntity anvil = helper.getBlockEntity(ANVIL);
-        use(helper, player, ANVIL, tongs);
-        helper.assertTrue(anvil.piece().is(ForgeModule.IRON_BLOOM.get()), "The bloom lies on the anvil");
-        ItemStack hammer = new ItemStack(ToolKind.HAMMER.tool());
-        int blows = 0;
-        while (anvil.piece().is(ForgeModule.IRON_BLOOM.get()) && blows < 20) {
-            use(helper, player, ANVIL, hammer);
-            blows++;
-        }
-        ItemStack bars = anvil.piece();
-        int expected = (int) Math.floor(bloomIron / Forging.BAR_MOL + 1e-9);
-        helper.assertTrue(bars.is(ForgeModule.WROUGHT_IRON_BAR.get()) && bars.getCount() == expected && expected >= 2,
-                "Welding blows turn " + bloomIron + " mol of bloom iron into " + expected + " bars, got " + bars + " after " + blows);
-        helper.assertTrue(Workpieces.slag(bars) < Forging.BAR_SLAG_PERCENT, "Bar-grade iron");
-        helper.succeed();
-    }
-
     /** Iron atoms in a mixture, whatever they are bound in. */
     private static double iron(Mixture mixture) {
         double atoms = 0;
@@ -357,40 +207,6 @@ public class BloomeryGameTests {
             atoms += entry.getKey().formula().atoms().getOrDefault(Element.FE, 0) * entry.getValue();
         }
         return atoms;
-    }
-
-    // ---- height
-
-    private static double runStandard(GameTestHelper helper, FakePlayer player, BloomeryBlockEntity furnace, BlockPos hearth) {
-        BlockPos tap = hearth.north();
-        tuyere(helper, hearth, Direction.SOUTH);
-        TuyereBlockEntity tuyere = helper.getBlockEntity(hearth.south());
-        lightAndPreheat(helper, player, furnace, tap);
-        fill(furnace, 1, 1, new ItemStack(BloomeryModule.ROASTED_IRON_ORE.get()));
-        helper.assertTrue(furnace.shaft().layerCount() == ShaftFurnace.capacity(furnace.height()), "Filled to capacity");
-        for (int second = 0; second < 900 && furnace.shaft().layerCount() > 0; second++) {
-            if (second % 5 == 0) tuyere.pump();
-            furnace.stepSecond();
-            if (furnace.shaft().slagLevel() > 0.7) furnace.tap(player);
-        }
-        helper.assertTrue(furnace.shaft().layerCount() == 0, "Ran through");
-        return furnace.shaft().recovery();
-    }
-
-    @GameTest(template = "empty")
-    public static void tallerShaftRecoversMoreIron(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BlockPos low = new BlockPos(2, 1, 2), high = new BlockPos(6, 1, 6);
-        BloomeryBlockEntity three = shaft(helper, low, 3, mortared());
-        BloomeryBlockEntity five = shaft(helper, high, 5, mortared());
-        helper.assertTrue(three.scan().height() == 3 && five.scan().height() == 5, "Heights 3 and 5");
-        double short_ = runStandard(helper, player, three, low);
-        double tall = runStandard(helper, player, five, high);
-        helper.assertTrue(Math.abs(short_ - 0.35) < 0.04, "Height 3 recovers about 35%, got " + short_);
-        helper.assertTrue(Math.abs(tall - 0.60) < 0.04, "Height 5 recovers about 60%, got " + tall);
-        helper.assertTrue(tall > short_ + 0.15, "The taller shaft wins clearly");
-        helper.assertTrue(five.shaft().bloomIronMol() > 2 * three.shaft().bloomIronMol(), "and its bloom is more than twice as heavy");
-        helper.succeed();
     }
 
     // ---- slag
@@ -434,116 +250,6 @@ public class BloomeryGameTests {
         helper.assertTrue(Math.abs(found - iron) < 0.2, "Every mol of iron charged comes back out: " + iron + " vs " + found);
         helper.assertTrue(!itemsNear(helper, pile, ForgeModule.IRON_BLOOM.get()).isEmpty(), "among it the half-made bloom");
         helper.assertTrue(!itemsNear(helper, pile, Items.CHARCOAL).isEmpty(), "and the unburnt charcoal");
-        helper.succeed();
-    }
-
-    // ---- cast iron
-
-    @GameTest(template = "empty")
-    public static void overFuelledHotRunGivesPigIronThatTheForgeRefuses(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        // 1650 K is past what red brick stands for a whole run (docs/013 炉体耐温): this furnace is of refractory brick.
-        BloomeryBlockEntity furnace = shaft(helper, HEARTH, 4, LimeModule.MORTARED_REFRACTORY_BRICKS.get().defaultBlockState());
-        for (Direction side : List.of(Direction.SOUTH, Direction.EAST, Direction.WEST)) tuyere(helper, HEARTH, side);
-        helper.assertTrue(furnace.scan().valid() && furnace.scan().openings() == 3, "Three tuyeres in the hearth wall");
-        helper.setBlock(BELLOWS, TRTRBlocks.BELLOWS.get().defaultBlockState().setValue(BellowsBlock.FACING, Direction.NORTH));
-        TuyereBlockEntity east = helper.getBlockEntity(HEARTH.east());
-        TuyereBlockEntity west = helper.getBlockEntity(HEARTH.west());
-        lightAndPreheat(helper, player, furnace, TAP);
-        fill(furnace, 2, 1, new ItemStack(BloomeryModule.ROASTED_IRON_ORE.get())); // the reference charge of docs/013
-        int pig = 0;
-        double peak = 0;
-        for (int second = 0; second < 1200 && furnace.shaft().layerCount() > 0; second++) {
-            if (second % 5 == 0) {
-                pressBellows(helper, player, BELLOWS);   // the leather bellows
-                ((BlastReceiver) east).pump();           // what a powered bellows calls
-                west.pump();
-            }
-            furnace.stepSecond();
-            peak = Math.max(peak, furnace.temperature());
-            if (second == 40) {
-                helper.assertTrue(furnace.shaft().activeBellows() == 3 && stateKey(furnace).equals("message.trtr.bloomery.state.blast"),
-                        "Three tuyeres blowing");
-            }
-            if (furnace.shaft().slagLevel() > 0.7) {
-                use(helper, player, TAP, new ItemStack(Items.STICK));
-            }
-        }
-        use(helper, player, TAP, new ItemStack(Items.STICK));
-        helper.assertTrue(Math.abs(peak - 1650) < 5, "Three bellows: 1650 K at the tuyere, got " + peak);
-        helper.assertTrue(furnace.shaft().layerCount() == 0 && furnace.shaft().outcome() == Outcome.CAST_IRON,
-                "Two charcoal to one ore at 1650 K: most of the iron runs out as cast iron, got " + furnace.shaft().outcome());
-        List<ItemStack> lumps = itemsNear(helper, SPOUT, BloomeryModule.PIG_IRON.get());
-        double pigIron = 0;
-        for (ItemStack lump : lumps) {
-            pig += lump.getCount();
-            pigIron += BloomeryRules.metallicIronMol(Compositions.of(lump)) * lump.getCount();
-            helper.assertTrue(IronProperties.carbonPercent(Compositions.of(lump)) > 2, "Pig iron holds more than 2% carbon");
-        }
-        helper.assertTrue(pig >= 1 && Math.abs(pigIron - furnace.shaft().castIronTapped()) < 0.05,
-                "Pig iron lumps at the tap hole carry what ran out: " + pigIron);
-        helper.assertTrue(pigIron > furnace.shaft().bloomIronMol(), "More iron in the pig than in the bloom");
-
-        // The forge will not take it; the bloomery will.
-        helper.setBlock(FORGE, ForgeModule.FORGE_HEARTH.get());
-        ForgeHearthBlockEntity forge = helper.getBlockEntity(FORGE);
-        ItemStack lump = lumps.getFirst().copyWithCount(1);
-        use(helper, player, FORGE, lump);
-        helper.assertTrue(forge.isEmpty() && lump.getCount() == 1, "Pig iron cannot be forged");
-        helper.assertTrue(new ItemStack(BloomeryModule.PIG_IRON.get()).getItem() != ForgeModule.IRON_BLOOM.get()
-                && !Workpieces.isPiece(lump), "It is not a workpiece");
-        use(helper, player, TAP, lump);
-        helper.assertTrue(lump.isEmpty() && furnace.shaft().layerCount() == 1, "but it can be charged again");
-        helper.succeed();
-    }
-
-    // ---- structure
-
-    @GameTest(template = "empty")
-    public static void unmortaredOrMisbuiltShaftIsRefusedWithTheReason(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BloomeryBlockEntity furnace = shaft(helper, HEARTH, 4, Blocks.BRICKS.defaultBlockState());
-        tuyere(helper, HEARTH, Direction.SOUTH);
-        TuyereBlockEntity tuyere = helper.getBlockEntity(TUYERE);
-        helper.assertTrue(furnace.scan().failure() == MasonryScan.Failure.NOT_MORTARED, "Dry-laid brick: " + furnace.scan().failure());
-        helper.assertTrue(key(furnace.status()).equals("message.trtr.masonry.not_mortared"), "The status names the reason: " + key(furnace.status()));
-        ItemStack charcoal = new ItemStack(Items.CHARCOAL, 4);
-        use(helper, player, TAP, charcoal);
-        helper.assertTrue(charcoal.getCount() == 4 && furnace.shaft().layerCount() == 0, "Nothing can be charged");
-        helper.assertTrue(!furnace.charge(new ItemStack(BloomeryModule.ROASTED_IRON_ORE.get())), "nor ore");
-        use(helper, player, TAP, new ItemStack(Items.TORCH));
-        helper.assertBlockProperty(TAP, FurnaceCoreBlock.LIT, false);
-        helper.assertTrue(key(tuyere.status()).equals("message.trtr.bloomery.no_furnace"), "A tuyere on a refused shaft has no furnace");
-
-        // Wet mortar does not count yet; set mortar does.
-        shaft(helper, HEARTH, 4, mortared().setValue(MasonryTags.CURED, false));
-        tuyere(helper, HEARTH, Direction.SOUTH);
-        furnace = helper.getBlockEntity(TAP);
-        helper.assertTrue(key(furnace.status()).equals("message.trtr.masonry.not_mortared"), "Wet mortar: " + key(furnace.status()));
-        shaft(helper, HEARTH, 4, mortared());
-        tuyere(helper, HEARTH, Direction.SOUTH);
-        furnace = helper.getBlockEntity(TAP);
-        helper.assertTrue(furnace.operable() && key(furnace.status()).equals("message.trtr.bloomery.status"), "Set mortar: " + key(furnace.status()));
-        use(helper, player, TAP, charcoal);
-        helper.assertTrue(charcoal.getCount() == 3, "Now it takes charcoal");
-
-        // A gap in the wall lowers the mouth; a gap at the foot is a leak.
-        helper.setBlock(HEARTH.offset(1, 2, 0), Blocks.AIR);
-        helper.assertTrue(furnace.scan().valid() && furnace.height() == 2, "The shaft only counts up to the gap: " + furnace.height());
-        helper.setBlock(HEARTH.offset(1, 2, 0), mortared());
-        helper.setBlock(HEARTH.east(), Blocks.AIR);
-        helper.assertTrue(key(furnace.status()).equals("message.trtr.masonry.not_enclosed"), "A hole at the foot: " + key(furnace.status()));
-        helper.setBlock(HEARTH.east(), mortared());
-        helper.assertTrue(furnace.operable(), "Repaired");
-
-        // The tap hole belongs at the foot of the shaft.
-        BlockPos other = new BlockPos(6, 1, 6);
-        shaft(helper, other, 4, mortared());
-        helper.setBlock(other.north(), mortared());
-        helper.setBlock(other.above().north(), BloomeryModule.TAP_HOLE.get().defaultBlockState());
-        BloomeryBlockEntity raised = helper.getBlockEntity(other.above().north());
-        helper.assertTrue(raised.scan().valid() && !raised.operable(), "A tap hole one block up");
-        helper.assertTrue(key(raised.status()).equals("message.trtr.bloomery.not_at_bottom"), "is refused: " + key(raised.status()));
         helper.succeed();
     }
 

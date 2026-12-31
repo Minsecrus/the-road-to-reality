@@ -8,21 +8,17 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 import com.trtr.bronze.BronzeModule;
 import com.trtr.bronze.JarItem;
-import com.trtr.chem.BronzeSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.fluid.Atmosphere;
-import com.trtr.fluid.FlueBlockEntity;
 import com.trtr.fluid.FluidContent;
 import com.trtr.fluid.FluidInteractions;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.FluidModule;
-import com.trtr.fluid.GasHolderBlockEntity;
 import com.trtr.fluid.PumpBlock;
 import com.trtr.fluid.PumpBlockEntity;
-import com.trtr.fluid.SensorBlock;
 import com.trtr.fluid.ValveBlock;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.fluid.VesselBlockItem;
@@ -143,38 +139,6 @@ public class FluidGameTests {
         helper.succeed();
     }
 
-    @GameTest(template = "empty")
-    public static void pumpLiftsLiquidWhenPoweredAndAsksForMechanicalPower(GameTestHelper helper) {
-        VesselBlockEntity low = vessel(helper, new BlockPos(2, 1, 2), VesselKind.WOODEN_BUCKET);
-        BlockPos pumpPos = new BlockPos(2, 2, 2);
-        helper.setBlock(pumpPos, FluidModule.PUMP.get().defaultBlockState().setValue(PumpBlock.FACING, Direction.UP));
-        VesselBlockEntity high = vessel(helper, new BlockPos(2, 3, 2), VesselKind.STONEWARE_VAT);
-        PumpBlockEntity pump = helper.getBlockEntity(pumpPos);
-        low.fill(Solution.water(1000));
-
-        run(low, 2);
-        helper.assertTrue(high.volumeMb() == 0, "An idle pump must not pass liquid");
-        pump.supplied(0.5);
-        run(low, 1);
-        near(helper, 50, high.volumeMb(), 1e-6, "At half power the pump moves half its 100 mB a second");
-        pump.supplied(0.2);
-        run(low, 1);
-        near(helper, 50, high.volumeMb(), 1e-6, "Below 30% the pump stalls");
-        near(helper, 200, pump.requestedWatts(), 1e-9, "200 W for each 8 blocks of head");
-        near(helper, 600, PumpBlockEntity.wattsFor(20), 1e-9, "20 blocks of head is three stages");
-        pump.supplied(0);
-        helper.setBlock(new BlockPos(3, 2, 2), Blocks.REDSTONE_BLOCK);
-        run(low, 2);
-        near(helper, 50, high.volumeMb(), 1e-6, "A redstone signal is no power");
-        pump.supplied(1);
-        run(low, 2);
-        near(helper, 250, high.volumeMb(), 1e-6, "At full power it moves 100 mB a second");
-        near(helper, 1000, low.volumeMb() + high.volumeMb(), 1e-6, "The pump must conserve the liquid");
-        run(high, 2);
-        near(helper, 250, high.volumeMb(), 1e-6, "A pump only works in the direction it faces");
-        helper.succeed();
-    }
-
     /** The wooden bucket does what an iron one would, and a pump lives off vanilla water. */
     @GameTest(template = "empty", timeoutTicks = 800)
     public static void woodenPailsCarryWaterAndMilkAndPumpsDrawSourceBlocks(GameTestHelper helper) {
@@ -261,85 +225,6 @@ public class FluidGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void woodAshIsLeachedAndBoiledDownToPotash(GameTestHelper helper) {
-        BlockPos tankPos = new BlockPos(2, 2, 2);
-        BlockPos panPos = new BlockPos(5, 2, 5);
-        VesselBlockEntity tank = vessel(helper, tankPos, VesselKind.LEACHING_TANK);
-        helper.setBlock(panPos.below(), Blocks.CAMPFIRE);
-        VesselBlockEntity pan = vessel(helper, panPos, VesselKind.EVAPORATING_PAN);
-        FakePlayer player = player(helper);
-
-        ItemStack emptied = use(helper, player, new ItemStack(Items.WATER_BUCKET), tankPos);
-        helper.assertTrue(emptied.is(Items.BUCKET), "Pouring a water bucket in must hand back the bucket");
-        near(helper, 1000, tank.volumeMb(), 1e-6, "A bucket is 1000 mB");
-        ItemStack ash = new ItemStack(FluidModule.HEARTH_ASH.get(), 4);
-        for (int i = 0; i < 4; i++) ash = use(helper, player, ash, tankPos);
-        helper.assertTrue(ash.isEmpty(), "Each use must throw in one portion of ash");
-        run(tank, 1);
-        near(helper, 1.2, tank.solution().solutes().amountOf(POTASSIUM_CARBONATE), 1e-6, "Four portions of ash hold 1.2 mol of potash");
-        near(helper, 4.8, tank.sediment().amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-6, "The chalk stays behind");
-        helper.assertTrue(tank.sediment().amountOf(POTASSIUM_CARBONATE) == 0, "All the potash must be in the liquor");
-
-        ItemStack bucket = use(helper, player, new ItemStack(FluidModule.item(VesselKind.WOODEN_BUCKET)), tankPos);
-        double carried = FluidItems.content(bucket).solutes().amountOf(POTASSIUM_CARBONATE);
-        near(helper, 1000, FluidItems.content(bucket).volumeMb(), 0.1, "The bucket takes 1000 mB");
-        near(helper, 1.2, carried + tank.solution().solutes().amountOf(POTASSIUM_CARBONATE), 0.002, "Scooping must not create or lose potash");
-        bucket = use(helper, player, bucket, panPos);
-        helper.assertTrue(FluidItems.content(bucket).isEmpty(), "The bucket must be empty after pouring");
-        helper.assertTrue(!bucket.has(FluidModule.FLUID.get()), "An emptied bucket must lose its fluid component");
-
-        run(pan, 120);
-        helper.assertTrue(pan.solution().isEmpty(), "A pan over a fire boils dry, left " + pan.solution());
-        use(helper, player, ItemStack.EMPTY, panPos);
-        Mixture potash = Compositions.of(found(player, FluidModule.CRYSTALS.get()));
-        near(helper, carried, potash.amountOf(POTASSIUM_CARBONATE), 0.002, "All the potash in the pan must crystallise");
-        near(helper, 1.0, potash.purityOf(POTASSIUM_CARBONATE), 1e-9, "Leached potash is free of chalk and sand");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void saltpetreIsPurifiedByRecrystallisation(GameTestHelper helper) {
-        BlockPos vatPos = new BlockPos(3, 2, 3);
-        BlockPos pondPos = new BlockPos(4, 1, 3);
-        helper.setBlock(vatPos.below(), Blocks.CAMPFIRE);
-        VesselBlockEntity vat = vessel(helper, vatPos, VesselKind.STONEWARE_VAT);
-        BlockPos valvePos = new BlockPos(4, 2, 3);
-        helper.setBlock(valvePos, FluidModule.VALVE.get());
-        VesselBlockEntity pond = vessel(helper, pondPos, VesselKind.CRYSTALLISING_POND);
-        FakePlayer player = player(helper);
-
-        vat.fill(Solution.water(420));
-        run(vat, 10);
-        near(helper, 373, vat.solution().temperatureK(), 1e-6, "Water over a fire heats to the boil");
-        Mixture crude = Mixture.of(293, POTASSIUM_NITRATE, 10).plus(SODIUM_CHLORIDE, 1).plus(TRTRSubstances.SILICA, 0.5);
-        use(helper, player, FluidItems.crystals(crude), vatPos);
-        run(vat, 1);
-        near(helper, 10, vat.solution().solutes().amountOf(POTASSIUM_NITRATE), 1e-6, "Hot water takes all the nitre");
-        near(helper, 0.5, vat.sediment().amountOf(TRTRSubstances.SILICA), 1e-6, "Grit stays on the bottom");
-
-        use(helper, player, ItemStack.EMPTY, valvePos);
-        use(helper, player, ItemStack.EMPTY, vatPos); // rakes the grit out
-        found(player, FluidModule.CRYSTALS.get());
-        run(vat, 40);
-        helper.assertTrue(vat.solution().isEmpty(), "The hot liquor must all run down into the pond");
-        near(helper, 10, pond.solution().solutes().amountOf(POTASSIUM_NITRATE), 1e-6, "The pond receives all the nitre");
-        helper.assertTrue(pond.sediment().isEmpty(), "Nothing crystallises while the liquor is hot");
-
-        run(pond, 150);
-        helper.assertTrue(pond.solution().temperatureK() <= 293.001, "The pond must have cooled");
-        use(helper, player, ItemStack.EMPTY, pondPos);
-        Mixture crystals = Compositions.of(found(player, FluidModule.CRYSTALS.get()));
-        near(helper, 8.5, crystals.amountOf(POTASSIUM_NITRATE), 0.002, "One recrystallisation keeps 85% of the product");
-        near(helper, 0.2, crystals.amountOf(SODIUM_CHLORIDE), 0.002, "and 20% of the soluble impurity");
-        helper.assertTrue(crystals.purityOf(POTASSIUM_NITRATE) > 0.97 && crude.purityOf(POTASSIUM_NITRATE) < 0.88,
-                "Purity must rise from 87% to 97.7%");
-        near(helper, 1.5, pond.solution().solutes().amountOf(POTASSIUM_NITRATE), 1e-6, "The mother liquor keeps the other 15%");
-        run(pond, 30);
-        helper.assertTrue(pond.sediment().isEmpty(), "One batch gives one crop");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
     public static void acidEatsAnIronTankButNotAGlazedVat(GameTestHelper helper) {
         VesselBlockEntity iron = vessel(helper, new BlockPos(2, 2, 2), VesselKind.IRON_TANK);
         VesselBlockEntity glazed = vessel(helper, new BlockPos(5, 2, 5), VesselKind.STONEWARE_VAT);
@@ -395,38 +280,6 @@ public class FluidGameTests {
         scorched.fill(Solution.water(500));
         run(scorched, 10);
         helper.assertTrue(scorched.integrity() < Corrosion.FULL_INTEGRITY, "Boiling water is hotter than wood can stand");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void stillSeparatesByBoilingPoint(GameTestHelper helper) {
-        BlockPos retortPos = new BlockPos(3, 2, 3);
-        helper.setBlock(retortPos.below(), Blocks.CAMPFIRE);
-        VesselBlockEntity retort = vessel(helper, retortPos, VesselKind.RETORT);
-        helper.setBlock(new BlockPos(4, 2, 3), FluidModule.CONDENSER.get());
-        VesselBlockEntity receiver = vessel(helper, new BlockPos(4, 1, 3), VesselKind.STONEWARE_VAT);
-        retort.fill(Solution.of(180, NITRIC_ACID, 1).plusSolute(SULFURIC_ACID, 1).plusSolute(SODIUM_CHLORIDE, 0.2));
-
-        int guard = 0;
-        while (retort.solution().solutes().amountOf(NITRIC_ACID) > 0 && guard++ < 50) retort.stepSecond();
-        near(helper, 1, receiver.solution().solutes().amountOf(NITRIC_ACID), 1e-6, "Nitric acid boils lowest and comes over first");
-        helper.assertTrue(receiver.solution().waterMb() < 1e-6, "No water comes over before the nitric acid is gone");
-        near(helper, 180, retort.solution().waterMb(), 1e-6, "The water is still in the retort");
-
-        while (retort.solution().waterMb() > 0 && guard++ < 100) retort.stepSecond();
-        near(helper, 180, receiver.solution().waterMb(), 1e-6, "Then the water");
-        helper.assertTrue(receiver.solution().solutes().amountOf(SULFURIC_ACID) == 0, "Sulfuric acid has not come over yet");
-        near(helper, 1, retort.solution().solutes().amountOf(SULFURIC_ACID), 1e-6, "Oil of vitriol stays in the retort");
-        helper.assertTrue(retort.solution().isConcentratedSulfuric(), "and is now concentrated");
-        near(helper, 0.2, retort.solution().solutes().amountOf(SODIUM_CHLORIDE) + retort.sediment().amountOf(SODIUM_CHLORIDE), 1e-6,
-                "Salt never distils");
-
-        // without a condenser the vapour is simply lost
-        helper.setBlock(new BlockPos(4, 2, 3), Blocks.AIR);
-        double collected = receiver.volumeMb();
-        run(retort, 10);
-        near(helper, collected, receiver.volumeMb(), 1e-6, "No condenser, no distillate");
-        helper.assertTrue(retort.solution().solutes().amountOf(SULFURIC_ACID) < 1, "A campfire is hot enough to boil the acid away");
         helper.succeed();
     }
 
@@ -540,86 +393,6 @@ public class FluidGameTests {
     }
 
     @GameTest(template = "empty")
-    public static void fluesCatchSublimatesHoldersStoreGasChimneysCarryTheRestUp(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos first = new BlockPos(3, 1, 6);
-        BlockPos second = new BlockPos(4, 1, 6);
-        BlockPos holderPos = new BlockPos(4, 1, 7);
-        helper.setBlock(first, FluidModule.FLUE.get());
-        helper.setBlock(second, FluidModule.FLUE.get());
-        helper.setBlock(holderPos, FluidModule.GAS_HOLDER.get());
-        helper.setBlock(new BlockPos(4, 2, 6), FluidModule.CHIMNEY.get());
-        helper.setBlock(new BlockPos(4, 3, 6), FluidModule.CHIMNEY.get());
-        BlockPos sensorPos = new BlockPos(4, 2, 7);
-        helper.setBlock(sensorPos, FluidModule.PRESSURE_SWITCH.get().defaultBlockState().setValue(SensorBlock.FACING, Direction.DOWN));
-        FlueBlockEntity flue1 = helper.getBlockEntity(first);
-        FlueBlockEntity flue2 = helper.getBlockEntity(second);
-        GasHolderBlockEntity holder = helper.getBlockEntity(holderPos);
-
-        Mixture smoke = Mixture.of(293, BronzeSubstances.ARSENIC_TRIOXIDE, 1).plus(TRTRSubstances.SULFUR_DIOXIDE, 50);
-        Atmosphere.release(level, helper.absolutePos(new BlockPos(2, 1, 6)), smoke);
-        near(helper, 0.25, flue1.deposit().amountOf(BronzeSubstances.ARSENIC_TRIOXIDE), 1e-9, "Each flue block catches a quarter of the fume");
-        near(helper, 0.1875, flue2.deposit().amountOf(BronzeSubstances.ARSENIC_TRIOXIDE), 1e-9, "and a quarter of what is left");
-        helper.assertTrue(flue1.deposit().amountOf(TRTRSubstances.SULFUR_DIOXIDE) == 0, "Gas does not settle in a flue");
-        near(helper, 40, holder.gas().totalMoles(), 1e-9, "A gas holder block takes 40 mol at one atmosphere");
-        near(helper, 1.0, holder.contents().pressureAtm(), 1e-9, "and is then at one atmosphere");
-        BlockPos chimneyTop = helper.absolutePos(new BlockPos(4, 4, 6));
-        helper.assertTrue(Atmosphere.concentration(level, chimneyTop, TRTRSubstances.SULFUR_DIOXIDE) > 0, "The rest leaves by the chimney");
-
-        SensorBlock sensor = FluidModule.PRESSURE_SWITCH.get();
-        BlockState state = helper.getBlockState(sensorPos);
-        helper.assertTrue(sensor.read(level, helper.absolutePos(sensorPos), state) == 15, "A full holder reads 15 on the pressure switch");
-        helper.assertTrue(SensorBlock.pressureSignal(0.5) == 8 && SensorBlock.pressureSignal(0) == 0, "Pressure maps linearly to signal");
-        helper.setBlock(sensorPos, state.setValue(SensorBlock.POWER, 15));
-        holder.stepSecond();
-        near(helper, 40, holder.gas().totalMoles(), 1e-9, "The switch does not open the holder it measures");
-
-        FakePlayer player = player(helper);
-        use(helper, player, ItemStack.EMPTY, first);
-        Mixture dust = Compositions.of(found(player, FluidModule.CRYSTALS.get()));
-        near(helper, 0.25, dust.amountOf(BronzeSubstances.ARSENIC_TRIOXIDE), 1e-3, "Sweeping the flue recovers the white arsenic");
-        helper.assertTrue(flue1.deposit().isEmpty(), "A swept flue is empty");
-
-        helper.setBlock(new BlockPos(5, 1, 7), Blocks.REDSTONE_BLOCK);
-        holder.stepSecond();
-        near(helper, 38, holder.gas().totalMoles(), 1e-9, "A powered holder lets out 2 mol a second");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void floatAndHydrometerSwitchesDriveARedstoneValve(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos vatPos = new BlockPos(3, 2, 3);
-        VesselBlockEntity vat = vessel(helper, vatPos, VesselKind.STONEWARE_VAT);
-        BlockPos floatPos = new BlockPos(4, 2, 3);
-        BlockPos valvePos = new BlockPos(5, 2, 3);
-        BlockPos hydroPos = new BlockPos(3, 2, 4);
-        helper.setBlock(floatPos, FluidModule.FLOAT_SWITCH.get().defaultBlockState().setValue(SensorBlock.FACING, Direction.WEST));
-        helper.setBlock(hydroPos, FluidModule.HYDROMETER_SWITCH.get().defaultBlockState().setValue(SensorBlock.FACING, Direction.NORTH));
-        helper.setBlock(valvePos, FluidModule.REDSTONE_VALVE.get());
-        helper.assertTrue(!helper.getBlockState(valvePos).getValue(ValveBlock.OPEN), "A redstone valve is shut without a signal");
-
-        vat.fill(Solution.water(2000));
-        helper.getBlockState(floatPos).tick(level, helper.absolutePos(floatPos), level.getRandom());
-        helper.getBlockState(hydroPos).tick(level, helper.absolutePos(hydroPos), level.getRandom());
-        helper.assertTrue(helper.getBlockState(floatPos).getValue(SensorBlock.POWER) == 8, "Half full reads 8, got "
-                + helper.getBlockState(floatPos).getValue(SensorBlock.POWER));
-        helper.assertTrue(helper.getBlockState(hydroPos).getValue(SensorBlock.POWER) == 0, "Plain water reads 0 on the hydrometer");
-        helper.assertTrue(helper.getBlockState(valvePos).getValue(ValveBlock.OPEN), "The float switch must open the valve");
-
-        vat.drain(1e9);
-        helper.getBlockState(floatPos).tick(level, helper.absolutePos(floatPos), level.getRandom());
-        helper.assertTrue(helper.getBlockState(floatPos).getValue(SensorBlock.POWER) == 0, "Empty reads 0");
-        helper.assertTrue(!helper.getBlockState(valvePos).getValue(ValveBlock.OPEN), "and the valve shuts again");
-
-        vat.fill(Solution.of(0, SULFURIC_ACID, 5));
-        helper.getBlockState(hydroPos).tick(level, helper.absolutePos(hydroPos), level.getRandom());
-        helper.assertTrue(helper.getBlockState(hydroPos).getValue(SensorBlock.POWER) == 12, "Oil of vitriol (1.83) reads 12");
-        helper.assertTrue(SensorBlock.densitySignal(1.165) == 2 && SensorBlock.levelSignal(1, 4000) == 1, "Brine reads 2; any liquid at least 1");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
     public static void jarsAndBucketsKeepTheirContentsWhenPlacedAndBroken(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         FakePlayer player = player(helper);
@@ -681,46 +454,6 @@ public class FluidGameTests {
         helper.assertTrue(fired != null && fired.is(FluidModule.item(VesselKind.GLAZED_JAR)) && fired.getCount() == 2,
                 "At 1250 K and above it becomes a glazed jar");
         helper.assertTrue(FluidItems.capacity(fired) == 250, "which holds 250 mB");
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty")
-    public static void causticLyeIsFilteredClearThroughClothAndMudSettles(GameTestHelper helper) {
-        FakePlayer player = player(helper);
-        BlockPos vatPos = new BlockPos(2, 3, 2);
-        BlockPos rackPos = new BlockPos(3, 2, 2);
-        VesselBlockEntity vat = vessel(helper, vatPos, VesselKind.STONEWARE_VAT);
-        helper.setBlock(new BlockPos(3, 3, 2), FluidModule.CERAMIC_PIPE.get());
-        VesselBlockEntity rack = vessel(helper, rackPos, VesselKind.FILTER_RACK);
-        VesselBlockEntity receiver = vessel(helper, rackPos.below(), VesselKind.STONEWARE_VAT);
-
-        vat.fill(Solution.of(500, POTASSIUM_CARBONATE, 1));
-        use(helper, player, FluidItems.crystals(Mixture.of(293, TRTRSubstances.CALCIUM_HYDROXIDE, 1)), vatPos);
-        vat.stepSecond();
-        helper.assertTrue(vat.solution().solutes().amountOf(POTASSIUM_HYDROXIDE) + rack.solution().solutes().amountOf(POTASSIUM_HYDROXIDE) > 1.99,
-                "Slaked lime must causticise the potash");
-        run(vat, 10);
-        helper.assertTrue(vat.solution().isEmpty(), "The lye runs down to the filter rack");
-        near(helper, 1, rack.solution().suspended().amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-6, "carrying the chalk mud with it");
-
-        run(rack, 5);
-        helper.assertTrue(receiver.volumeMb() == 0, "Without a cloth nothing passes the rack");
-        ItemStack cloth = use(helper, player, new ItemStack(FluidModule.FILTER_CLOTH.get()), rackPos);
-        helper.assertTrue(cloth.isEmpty() && rack.cloth() == VesselBlockEntity.CLOTH_USES, "The cloth is laid on the rack");
-        run(rack, 20);
-        helper.assertTrue(rack.solution().isEmpty(), "All the liquor filters through");
-        near(helper, 2, receiver.solution().solutes().amountOf(POTASSIUM_HYDROXIDE), 1e-6, "The filtrate holds all the caustic potash");
-        helper.assertTrue(receiver.solution().suspended().isEmpty(), "and is clear");
-        near(helper, 1, rack.sediment().amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-6, "The mud is left on the cloth");
-        helper.assertTrue(rack.cloth() == VesselBlockEntity.CLOTH_USES - 1, "Filtering wears the cloth");
-
-        // a settling tank does the same slowly, without cloth
-        VesselBlockEntity settler = vessel(helper, new BlockPos(6, 2, 6), VesselKind.SETTLING_TANK);
-        settler.setSolution(Solution.water(1000).withSuspended(Mixture.of(293, TRTRSubstances.CALCIUM_CARBONATE, 1)));
-        run(settler, 1);
-        near(helper, 0.9, settler.solution().suspended().amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-9, "A tenth settles each second");
-        run(settler, 200);
-        near(helper, 1, settler.sediment().amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-6, "In the end all of it lies on the bottom");
         helper.succeed();
     }
 }

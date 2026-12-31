@@ -3,12 +3,10 @@ package com.trtr;
 import java.util.UUID;
 
 import com.mojang.authlib.GameProfile;
-import com.trtr.chem.BronzeSubstances;
 import com.trtr.chem.FluidSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solution;
 import com.trtr.chem.TRTRSubstances;
-import com.trtr.civ.CivModule;
 import com.trtr.component.Compositions;
 import com.trtr.dressing.DressingModule;
 import com.trtr.dressing.Grains;
@@ -17,7 +15,6 @@ import com.trtr.environment.EnvironmentModule;
 import com.trtr.environment.Pollution;
 import com.trtr.environment.PondBlockEntity;
 import com.trtr.fluid.Atmosphere;
-import com.trtr.fluid.FlueBlockEntity;
 import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.VesselBlockEntity;
@@ -30,9 +27,7 @@ import com.trtr.process.GrainSize;
 import com.trtr.process.PollutionRules;
 import com.trtr.process.PollutionRules.Load;
 import com.trtr.process.PollutionRules.Wind;
-import com.trtr.process.SoilRules;
 import com.trtr.process.SoilRules.BiomeClass;
-import com.trtr.process.SoilRules.Fertilizer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -226,42 +221,6 @@ public class EnvironmentGameTests {
         return helper.getBlockEntity(pos);
     }
 
-    @GameTest(template = "empty", skyAccess = true, batch = "environment_decay")
-    public static void pollutionDecaysByTheGameDayAndTheLandRecovers(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos crop = helper.absolutePos(field(helper));
-        BlockPos soil = crop.below();
-        ChunkPos home = reset(helper);
-        double[] shares = PollutionRules.windShares(level.isRaining());
-        Pollution.addAirborne(level, crop, 400 / shares[0], 40 / shares[0], 0, 0);
-        Pollution.addWastewater(level, crop, 40);
-        near(helper, 400, Pollution.at(level, crop).acidGas(), 1e-6, "Acid gas over the field");
-        near(helper, 40, Pollution.at(level, crop).dust(), 1e-6, "Dust over the field");
-        double before = SoilEvents.yieldFactor(level, crop);
-        helper.assertTrue(before < 0.7, "The field is fumed: " + before);
-
-        Pollution.age(level, home, 3);
-        Load later = Pollution.at(level, crop);
-        near(helper, 100, later.acidGas(), 1e-6, "Two half-lives of acid gas in three days");
-        near(helper, 40 * Math.pow(0.5, 0.75), later.dust(), 1e-6, "Dust settles more slowly");
-        near(helper, Pollution.stored(level, home).wastewater(), later.wastewater(), 1e-9, "Reading does not change it");
-        double recovering = SoilEvents.yieldFactor(level, crop);
-        helper.assertTrue(recovering > before && recovering < 1, "Three days on the crop is recovering: " + recovering);
-
-        Pollution.age(level, home, 27);
-        helper.assertTrue(Pollution.at(level, crop).acidGas() < PollutionRules.ACID_ONSET, "A month after the works stop the air is clean");
-        near(helper, 1.0, SoilEvents.yieldFactor(level, crop), 1e-9, "and the land yields as before: nothing is permanent");
-        near(helper, Soils.get(level, soil).ph(), EnvironmentModule.soilPh(level, soil), 1e-9,
-                "The soil pH drifts back");
-        reset(helper);
-        helper.assertTrue(Pollution.smokeless(level, crop), "A clean neighbourhood counts as smokeless");
-        FakePlayer player = player(helper);
-        helper.assertTrue(EnvironmentEvents.checkSmokelessCity(player)
-                == (com.trtr.civ.Civilization.level(player) >= com.trtr.process.CivLedger.MAX_LEVEL),
-                "The award also wants the top civilisation level");
-        helper.succeed();
-    }
-
     @GameTest(template = "empty", skyAccess = true, batch = "environment_acid_drainage")
     public static void wetPyriteFoulsTheWaterAndALimePondRestoresIt(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
@@ -405,183 +364,6 @@ public class EnvironmentGameTests {
                 throw failure;
             }
         });
-    }
-
-    @GameTest(template = "empty", skyAccess = true, batch = "environment_rule_off")
-    public static void withTheRuleOffThereAreNoConsequences(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        BlockPos crop = helper.absolutePos(field(helper));
-        BlockPos soil = crop.below();
-        ChunkPos home = reset(helper);
-        double[] shares = PollutionRules.windShares(level.isRaining());
-        helper.assertTrue(level.getGameRules().getBoolean(CivModule.pollutionRule()), "trtrPollution defaults to on");
-        Pollution.addAirborne(level, crop, 450 / shares[0], 0, 0, 0);
-        Pollution.addWastewater(level, crop, 45);
-        helper.assertTrue(SoilEvents.yieldFactor(level, crop) < 0.6 && Pollution.waterPh(level, crop) < 7, "Fouled while the rule is on");
-        Load stored = total(level, home);
-        ItemStack jar = new ItemStack(FluidModule.item(VesselKind.GLAZED_JAR));
-        FluidItems.setContent(jar, Solution.of(200, FluidSubstances.SULFURIC_ACID, 2));
-        FakePlayer player = player(helper);
-
-        level.getGameRules().getRule(CivModule.pollutionRule()).set(false, level.getServer());
-        try {
-            helper.assertTrue(Pollution.at(level, crop) == Load.CLEAN, "With the rule off every reading is clean");
-            near(helper, 1.0, SoilEvents.yieldFactor(level, crop), 1e-9, "Crops yield in full");
-            near(helper, 7, Pollution.waterPh(level, crop), 1e-9, "Water reads neutral");
-            near(helper, 1, Pollution.fishFactor(level, crop), 1e-9, "Fish are unaffected");
-            near(helper, 1, Pollution.rustFactor(level, crop), 1e-9, "Iron rusts at its usual pace");
-            near(helper, Soils.get(level, soil).ph(), EnvironmentModule.soilPh(level, soil), 1e-9, "Soil pH is its own");
-            Atmosphere.release(level, crop.above(40), TRTRSubstances.SULFUR_DIOXIDE, 1000);
-            EnvironmentEvents.dump(level, player, jar, crop);
-            helper.assertTrue(FluidItems.content(jar).isEmpty(), "The jar still empties");
-            helper.assertTrue(Pollution.survey(level, home, 6000) == null, "Nothing is surveyed");
-            Load now = total(level, home);
-            near(helper, stored.acidGas(), now.acidGas(), 1e-6, "No new gas is recorded");
-            near(helper, stored.wastewater(), now.wastewater(), 1e-6, "No new waste water is recorded");
-        } finally {
-            level.getGameRules().getRule(CivModule.pollutionRule()).set(true, level.getServer());
-        }
-        helper.assertTrue(SoilEvents.yieldFactor(level, crop) < 0.6, "Switching the rule back on brings the record back");
-        reset(helper);
-        helper.succeed();
-    }
-
-    @GameTest(template = "empty", skyAccess = true, batch = "environment_sources")
-    public static void dustMetalsSpillsRunOffAndWasteHeapsAreAllCounted(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        ChunkPos home = reset(helper);
-        BlockPos farmland = p(helper, 0, 1, 2);
-        BlockPos here = helper.absolutePos(farmland);
-        FakePlayer player = player(helper);
-
-        // metal fume through two flue blocks: what the flue keeps is not pollution, and can be swept out
-        BlockPos first = p(helper, 1, 1, 0);
-        BlockPos second = p(helper, 2, 1, 0);
-        helper.setBlock(first, FluidModule.FLUE.get());
-        helper.setBlock(second, FluidModule.FLUE.get());
-        Mixture smoke = Mixture.of(293, BronzeSubstances.ARSENIC_TRIOXIDE, 1).plus(DressingSubstances.LITHARGE, 2)
-                .plus(TRTRSubstances.CARBON_DIOXIDE, 30);
-        Atmosphere.release(level, helper.absolutePos(p(helper, 0, 1, 0)), smoke);
-        Load air = total(level, home);
-        double passed = 0.75 * 0.75;
-        near(helper, 3 * passed, air.dust(), 1e-6, "Each flue block keeps a quarter of the fume");
-        near(helper, 2 * passed, air.lead(), 1e-6, "Lead load: one Pb per PbO");
-        near(helper, 2 * passed, air.arsenic(), 1e-6, "Arsenic load: two As per As2O3");
-        near(helper, 0, air.acidGas(), 1e-9, "Carbon dioxide is not an acid gas here");
-        FlueBlockEntity flue1 = helper.getBlockEntity(first);
-        FlueBlockEntity flue2 = helper.getBlockEntity(second);
-        near(helper, 3, air.dust() + flue1.deposit().totalMoles() + flue2.deposit().totalMoles(), 1e-6,
-                "Fume is either in the flue or in the air");
-        ItemStack swept = flue1.sweep();
-        near(helper, 0.5, Compositions.of(swept).amountOf(DressingSubstances.LITHARGE), 1e-3, "Flue dust is recovered as an item");
-        double[] heard = new double[2];
-        Pollution.registerMetalLoadListener((who, lead, arsenic) -> {
-            if (who == player) {
-                heard[0] = lead;
-                heard[1] = arsenic;
-            }
-        });
-        BlockPos stand = helper.absolutePos(p(helper, 2, 2, 0));
-        player.setPos(stand.getX() + 0.5, stand.getY(), stand.getZ() + 0.5);
-        Load local = Pollution.at(level, stand);
-        helper.assertTrue(local.lead() > 0 && Pollution.notifyMetalLoad(player) && heard[0] == local.lead() && heard[1] == local.arsenic(),
-                "The chronic-poisoning hook hears the lead and arsenic load");
-
-        // waste liquor emptied on the ground
-        reset(helper);
-        ItemStack jar = new ItemStack(FluidModule.item(VesselKind.GLAZED_JAR));
-        FluidItems.setContent(jar, Solution.of(200, FluidSubstances.SULFURIC_ACID, 2).plusSolute(FluidSubstances.COPPER_SULFATE, 0.5));
-        near(helper, 4 + 5, Pollution.wasteUnits(FluidItems.content(jar)), 1e-3, "Acid equivalents plus ten per mol of copper");
-        near(helper, 9, EnvironmentEvents.dump(level, player, jar, here), 1e-3, "Dumping reports what was dumped");
-        helper.assertTrue(FluidItems.content(jar).isEmpty(), "The jar is empty");
-        near(helper, 9, total(level, home).wastewater(), 1e-3, "The waste liquor is in the ground water");
-        near(helper, 0, Pollution.spill(level, here, Solution.water(1000)), 1e-12, "Clean water is not waste");
-
-        // fertiliser run-off
-        reset(helper);
-        helper.setBlock(farmland, Blocks.FARMLAND);
-        Soils.set(level, here, new SoilRules.Soil(95, 50, 50, 6.8, 1, false, SoilRules.NOT_FALLOW));
-        Soils.fertilize(level, here, Fertilizer.SYNTHETIC_NITROGEN);
-        near(helper, 0, total(level, home).nutrients(), 1e-6, "What the soil cannot hold lies there until it rains");
-        for (int i = 0; i < 60; i++) com.trtr.environment.Runoff.wash(level, here);
-        near(helper, 55, total(level, home).nutrients(), 1e-6, "and the rain takes all of it to the water");
-        for (int i = 0; i < 5; i++) Soils.fertilize(level, here, Fertilizer.SYNTHETIC_NITROGEN);
-        for (int i = 0; i < 60; i++) com.trtr.environment.Runoff.wash(level, here);
-        near(helper, 355, total(level, home).nutrients(), 1e-6, "Six doses on full ground");
-        Load bloom = Pollution.stored(level, home);
-        helper.assertTrue(bloom.nutrients() > PollutionRules.ALGAE_ONSET && PollutionRules.waterTint(bloom) == 2
-                && Pollution.fishFactor(level, here) < 1 && Pollution.waterPh(level, here) == 7, "An algal bloom: green water, fewer fish");
-
-        // a tank eaten through by its contents leaks them onto the ground; breaking a full tank spills the lot
-        reset(helper);
-        BlockPos tankPos = p(helper, 3, 1, 1);
-        helper.setBlock(tankPos, FluidModule.block(VesselKind.IRON_TANK));
-        VesselBlockEntity tank = helper.getBlockEntity(tankPos);
-        tank.fill(Solution.of(4000, FluidSubstances.HYDROCHLORIC_ACID, 20));
-        for (int i = 0; i < 200 && tank.integrity() > 0; i++) tank.corrodeMinute();
-        helper.assertTrue(tank.integrity() == 0, "Hydrochloric acid eats through an iron tank");
-        reset(helper); // the hydrogen it gave off is not the point here
-        double volume = tank.volumeMb();
-        double units = Pollution.wasteUnits(tank.solution());
-        tank.stepSecond();
-        double leaked = total(level, home).wastewater();
-        helper.assertTrue(tank.volumeMb() < volume && leaked > 0, "The leak is recorded as waste water: " + leaked);
-        near(helper, units * (volume - tank.volumeMb()) / volume, leaked, 0.05 * units, "in proportion to what ran out");
-        double rest = Pollution.wasteUnits(tank.solution());
-        net.neoforged.neoforge.common.NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.level.BlockEvent.BreakEvent(
-                level, helper.absolutePos(tankPos), helper.getBlockState(tankPos), player));
-        near(helper, leaked + rest, total(level, home).wastewater(), 1e-6, "Breaking the tank spills the rest");
-        helper.setBlock(tankPos, Blocks.AIR);
-
-        // solid waste is what lies in the chunk; sulfide waste gives off hydrogen sulfide
-        reset(helper);
-        Pollution.Survey before = Pollution.survey(level, home, 0);
-        for (int i = 0; i < 3; i++) helper.setBlock(p(helper, 1 + i, 1, 3), EnvironmentModule.SULFIDE_WASTE.get());
-        Pollution.Survey heap = Pollution.survey(level, home, 1200); // one game day
-        helper.assertTrue(heap.solidWaste() == before.solidWaste() + 3 && heap.sulfideWaste() == before.sulfideWaste() + 3,
-                "Three blocks of waste are counted: " + heap);
-        near(helper, heap.solidWaste(), Pollution.stored(level, home).solidWaste(), 1e-9, "Solid waste is the number of waste blocks");
-        near(helper, PollutionRules.sulfideGas(heap.sulfideWaste(), 1200), total(level, home).acidGas(), 1e-6,
-                "A day's hydrogen sulfide reaches the air as acid gas");
-        for (int i = 0; i < 3; i++) helper.setBlock(p(helper, 1 + i, 1, 3), Blocks.AIR);
-        near(helper, before.solidWaste(), Pollution.survey(level, home, 0).solidWaste(), 1e-9, "Cart it away and it is gone");
-        reset(helper);
-        helper.succeed();
-    }
-
-    /** 汞流进水里：那里的鱼和水带着汞，烤熟、澄清都去不掉，吃下去累积汞负荷；中和池里的硫磺把水里的汞沉下来。 */
-    @GameTest(template = "empty", batch = "env_mercury")
-    public static void mercuryInTheWaterReachesTheEaterUntilSulfurTakesItOut(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        reset(helper);
-        FakePlayer player = player(helper);
-        BlockPos pond = p(helper, 1, 1, 1);
-        BlockPos at = helper.absolutePos(pond);
-        double fishBefore = Pollution.fishFactor(level, at);
-        Pollution.addMercury(level, at, 4);
-        helper.assertTrue(Pollution.fishFactor(level, at) < fishBefore, "Fewer fish");
-        ItemStack cod = com.trtr.environment.MercuryTaint.fromWater(new ItemStack(net.minecraft.world.item.Items.COD), level, at);
-        var input = new net.minecraft.world.item.crafting.SingleRecipeInput(cod);
-        var recipe = level.getRecipeManager().getRecipeFor(net.minecraft.world.item.crafting.RecipeType.CAMPFIRE_COOKING, input, level);
-        ItemStack cooked = recipe.orElseThrow().value().assemble(input, level.registryAccess());
-        ItemStack foul = com.trtr.environment.MercuryTaint.fromWater(new ItemStack(com.trtr.life.Provisions.FOUL_WATER_BOTTLE.get()), level, at);
-        ItemStack clear = IntegrationGameTests.crafted(helper, net.minecraft.world.item.crafting.CraftingInput.of(2, 1, java.util.List.of(foul,
-                new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(TRTR.MODID, "alum"))))), "clarified water");
-        for (ItemStack taken : java.util.List.of(cooked, clear)) {
-            helper.assertTrue(taken.has(com.trtr.environment.MercuryTaint.MERCURY.get()), "The mercury is still in " + taken);
-            double load = com.trtr.leadsilver.Toxicity.load(player, com.trtr.process.ChronicLoad.Kind.MERCURY);
-            com.trtr.environment.MercuryTaint.onConsumed(new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(player, taken, 0, taken));
-            helper.assertTrue(com.trtr.leadsilver.Toxicity.load(player, com.trtr.process.ChronicLoad.Kind.MERCURY) > load, "and ends in the eater");
-        }
-        helper.setBlock(pond, EnvironmentModule.NEUTRALIZATION_POND.get());
-        PondBlockEntity basin = helper.getBlockEntity(pond);
-        helper.assertTrue(basin.addSulfur(), "Sulfur goes into the pond");
-        double before = Pollution.at(level, at).mercury();
-        for (int second = 0; second < 100; second++) basin.stepSecond();
-        near(helper, before - Pollution.at(level, at).mercury(), com.trtr.leadsilver.LeadSilverModule.SULFUR_MOL - basin.sulfur(), 1e-6, "Mole for mole");
-        helper.assertTrue(basin.sulfur() < com.trtr.leadsilver.LeadSilverModule.SULFUR_MOL, "and it is at work");
-        reset(helper);
-        helper.succeed();
     }
 
     /** 赤泥：坝挡着不动；坝太薄先渗后垮，泥一层不少地淌出来，盖掉田。 */

@@ -81,11 +81,6 @@ public final class FoodEvents {
         applyDiet(player, DietRules.varied(history), true);
     }
 
-    public static boolean hasDietBonus(Player player) {
-        AttributeInstance health = player.getAttribute(Attributes.MAX_HEALTH);
-        return health != null && health.hasModifier(DIET_BONUS);
-    }
-
     private static void applyDiet(Player player, boolean varied, boolean justAte) {
         AttributeInstance health = player.getAttribute(Attributes.MAX_HEALTH);
         if (health == null) return;
