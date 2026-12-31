@@ -1,0 +1,37 @@
+{
+  "parent": "trtr:trtr/electric/cemented_carbide",
+  "display": {
+    "icon": {
+      "id": "trtr:plate_vest"
+    },
+    "title": {
+      "translate": "advancement.trtr.electric.ceramic_armour"
+    },
+    "description": {
+      "translate": "advancement.trtr.electric.ceramic_armour.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trtr:plate_vest"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

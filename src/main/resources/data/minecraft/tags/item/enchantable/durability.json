@@ -1,0 +1,29 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:boarded_shield",
+    "trtr:iron_crossbow",
+    "trtr:compound_crossbow",
+    "trtr:flint_axe",
+    "trtr:flint_shovel",
+    "trtr:flint_hoe",
+    "trtr:crude_stone_pickaxe",
+    "trtr:flint_knife",
+    "trtr:iron_saw",
+    "trtr:iron_file",
+    "trtr:iron_chisel",
+    "trtr:forging_hammer",
+    "trtr:iron_tongs",
+    "trtr:wooden_tongs",
+    "trtr:stone_hammer",
+    "trtr:sieve",
+    "trtr:gold_pan",
+    "trtr:fire_drill",
+    "trtr:flint_scraper",
+    "trtr:bone_needle",
+    "trtr:bone_awl",
+    "trtr:wooden_plough",
+    "trtr:copper_plough",
+    "trtr:iron_plough"
+  ]
+}

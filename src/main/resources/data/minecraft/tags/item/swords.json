@@ -3,6 +3,10 @@
   "values": [
     "trtr:copper_knife",
     "trtr:flint_spear",
-    "trtr:iron_knife"
+    "trtr:iron_knife",
+    "trtr:copper_sword",
+    "trtr:iron_sword",
+    "trtr:iron_spear",
+    "trtr:carbide_sword"
   ]
 }

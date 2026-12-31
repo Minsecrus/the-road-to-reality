@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ALA",
+    "R R"
+  ],
+  "key": {
+    "A": {
+      "tag": "trtr:materials/aramid_cloth"
+    },
+    "L": {
+      "item": "trtr:tanned_leather"
+    },
+    "R": {
+      "item": "trtr:vulcanised_rubber"
+    }
+  },
+  "result": {
+    "id": "trtr:aramid_boots",
+    "count": 1
+  }
+}

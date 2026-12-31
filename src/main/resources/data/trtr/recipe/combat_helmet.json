@@ -1,0 +1,24 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:steel_stock",
+      "item": "trtr:iron_plate",
+      "grade": "manganese"
+    },
+    {
+      "item": "trtr:pressing_mold"
+    },
+    {
+      "item": "trtr:tanned_leather"
+    },
+    {
+      "tag": "trtr:materials/aramid_cloth"
+    }
+  ],
+  "result": {
+    "id": "trtr:combat_helmet",
+    "count": 1
+  }
+}

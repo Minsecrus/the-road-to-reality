@@ -1,0 +1,21 @@
+{
+  "type": "trtr:arms_assembly",
+  "category": "misc",
+  "pattern": [
+    "WNW",
+    "W W",
+    "W W"
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:iron_wire"
+    },
+    "N": {
+      "item": "trtr:iron_nails"
+    }
+  },
+  "result": {
+    "id": "trtr:mail_leggings",
+    "count": 1
+  }
+}

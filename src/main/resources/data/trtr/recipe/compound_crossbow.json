@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "BHB",
+    "WSW",
+    " K "
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:bearing"
+    },
+    "H": {
+      "type": "trtr:steel_stock",
+      "item": "trtr:iron_crossbow_head",
+      "grade": "spring",
+      "tempered": true
+    },
+    "W": {
+      "item": "trtr:wire_rope"
+    },
+    "S": {
+      "item": "trtr:iron_shaft"
+    },
+    "K": {
+      "item": "trtr:bakelite"
+    }
+  },
+  "result": {
+    "id": "trtr:compound_crossbow",
+    "count": 1
+  }
+}

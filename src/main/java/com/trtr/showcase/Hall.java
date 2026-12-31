@@ -16,7 +16,7 @@ public enum Hall {
     /** Alternating current: its machines are registered by the electric module, see {@link #GRID_BLOCKS}. */
     GRID("grid"), ORGANIC("organic"), PETROLEUM("petroleum", "polymer", "engine"), ELECTRONICS("circuit", "vacuum", "semiconductor"),
     NUCLEAR("radiation", "reactor"),
-    ENVIRONMENT("environment"), SETTLER("settler", "civ", "barge"), KNOWLEDGE("knowledge"),
+    ENVIRONMENT("environment"), SETTLER("settler", "civ", "barge"), KNOWLEDGE("knowledge", "arms"),
     /** Whatever belongs to a module no hall claims: content added after this layout was written. */
     ANNEX;
 

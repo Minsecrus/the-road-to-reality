@@ -98,7 +98,7 @@ public abstract class ToolUseRecipe extends CustomRecipe {
 
         @Override
         protected boolean isWork(ItemStack stack) {
-            return Workpieces.isIronTool(stack) && !stack.is(ToolKind.FILE.tool()) && stack.getDamageValue() > 0;
+            return Workpieces.isIronTool(stack) && !stack.is(ToolKind.FILE.tool()) && !stack.is(ToolKind.CROSSBOW.tool()) && stack.getDamageValue() > 0;
         }
 
         @Override protected int wear() { return FILE_WEAR; }
@@ -113,5 +113,52 @@ public abstract class ToolUseRecipe extends CustomRecipe {
         }
 
         @Override public RecipeSerializer<?> getSerializer() { return ForgeModule.FILING.get(); }
+    }
+
+    /**
+     * 拆：锤子把锻件从柄上敲下来，旧甲敲散成甲片，回炉重锻（docs/047）。磨掉的寿命和附魔跟着锻件走；绳、皮、木柄不要了。
+     */
+    public static final class Dismantling extends ToolUseRecipe {
+        public Dismantling(CraftingBookCategory category) {
+            super(category);
+        }
+
+        @Override protected boolean isTool(ItemStack stack) { return ForgeAnvilBlock.isHammer(stack); }
+
+        /** 拆出来是什么；拆不得返回空。 */
+        private static ItemStack part(ItemStack worn) {
+            ToolKind kind = ToolKind.ofTool(worn);
+            return kind != null ? new ItemStack(kind.head()) : com.trtr.arms.SuitItem.parts(worn);
+        }
+
+        @Override protected boolean isWork(ItemStack stack) { return stack.getDamageValue() > 0 && !part(stack).isEmpty(); }
+        @Override protected int wear() { return 1; }
+
+        /** 磨损的锤子既是工具也能是活计：两把锤子放一起，拆的是磨损的那把，所以先认活计。 */
+        @Override
+        protected ItemStack[] parts(CraftingInput input) {
+            ItemStack hammer = ItemStack.EMPTY, worn = ItemStack.EMPTY;
+            for (ItemStack stack : input.items()) {
+                if (stack.isEmpty()) continue;
+                if (isWork(stack) && worn.isEmpty() && !(isTool(stack) && hammer.isEmpty())) worn = stack;
+                else if (isTool(stack) && hammer.isEmpty()) hammer = stack;
+                else return null;
+            }
+            return hammer.isEmpty() || worn.isEmpty() ? null : new ItemStack[] {hammer, worn};
+        }
+
+        @Override
+        public ItemStack assemble(CraftingInput input, HolderLookup.Provider registries) {
+            ItemStack[] parts = parts(input);
+            if (parts == null) return ItemStack.EMPTY;
+            ItemStack worn = parts[1], loose = part(worn);
+            Workpieces.setComposition(loose, com.trtr.component.Compositions.of(worn).scaled(1.0 / loose.getCount()));
+            for (var type : new net.minecraft.core.component.DataComponentType<?>[] {ForgeComponents.CARBON.get(), ForgeComponents.SLAG.get(), ForgeComponents.TREATMENT.get(),
+                    com.trtr.TRTRComponents.WORK_HARDENING.get(), net.minecraft.core.component.DataComponents.ENCHANTMENTS}) Workpieces.copy(worn, loose, type);
+            loose.set(ForgeComponents.WEAR.get(), (float) worn.getDamageValue() / worn.getMaxDamage());
+            return loose;
+        }
+
+        @Override public RecipeSerializer<?> getSerializer() { return ForgeModule.DISMANTLING.get(); }
     }
 }

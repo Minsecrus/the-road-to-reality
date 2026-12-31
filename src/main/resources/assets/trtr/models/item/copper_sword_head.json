@@ -1,0 +1,26 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trtr:item/copper_sword_head"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:alloy": 0.25
+      },
+      "model": "trtr:item/arsenical_sword_head"
+    },
+    {
+      "predicate": {
+        "trtr:alloy": 0.5
+      },
+      "model": "trtr:item/bronze_sword_head"
+    },
+    {
+      "predicate": {
+        "trtr:alloy": 0.75
+      },
+      "model": "trtr:item/white_bronze_sword_head"
+    }
+  ]
+}

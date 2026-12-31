@@ -1,0 +1,23 @@
+{
+  "type": "trtr:arms_assembly",
+  "category": "misc",
+  "pattern": [
+    "BB",
+    "TD"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:wrought_iron_bar"
+    },
+    "T": {
+      "item": "trtr:tallow"
+    },
+    "D": {
+      "item": "trtr:draw_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:iron_wire",
+    "count": 6
+  }
+}

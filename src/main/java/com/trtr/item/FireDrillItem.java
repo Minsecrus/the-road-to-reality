@@ -126,6 +126,6 @@ public final class FireDrillItem extends Item {
 
     @Override public int getUseDuration(ItemStack stack, LivingEntity entity) { return IGNITION_TICKS; }
     @Override public UseAnim getUseAnimation(ItemStack stack) { return UseAnim.BRUSH; }
-    @Override public boolean isEnchantable(ItemStack stack) { return false; }
-    @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+    @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+    @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
 }

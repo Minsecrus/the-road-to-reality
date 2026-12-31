@@ -1,0 +1,39 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SMC",
+    "PIH",
+    " NN"
+  ],
+  "key": {
+    "S": {
+      "item": "trtr:spark_plug"
+    },
+    "M": {
+      "item": "trtr:magneto"
+    },
+    "C": {
+      "item": "trtr:carburettor"
+    },
+    "P": {
+      "item": "trtr:engine_piston"
+    },
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "H": {
+      "type": "trtr:steel_stock",
+      "item": "trtr:iron_saw_head",
+      "grade": "high_speed",
+      "tempered": true
+    },
+    "N": {
+      "item": "trtr:iron_chain"
+    }
+  },
+  "result": {
+    "id": "trtr:chainsaw",
+    "count": 1
+  }
+}

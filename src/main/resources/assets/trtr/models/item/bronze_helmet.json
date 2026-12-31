@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trtr:item/bronze_helmet"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:copper": 1
+      },
+      "model": "trtr:item/copper_helmet"
+    }
+  ]
+}

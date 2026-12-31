@@ -1,0 +1,23 @@
+{
+  "type": "trtr:arms_assembly",
+  "category": "misc",
+  "pattern": [
+    "P ",
+    "LN"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_helmet_bowl"
+    },
+    "L": {
+      "item": "trtr:tanned_leather"
+    },
+    "N": {
+      "item": "trtr:iron_nails"
+    }
+  },
+  "result": {
+    "id": "trtr:plate_helmet",
+    "count": 1
+  }
+}

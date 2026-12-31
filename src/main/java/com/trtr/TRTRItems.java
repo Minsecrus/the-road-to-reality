@@ -30,7 +30,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * 物品。M0：燧石器无镐（采掘走散石→粗石路线，003）。M2：炭、陶、铜（012）。
- * trtr 工具一律不可附魔（ADR-008：魔法线与 trtr 线互不渗透）。
+ * 工具照原版附魔、上铁砧（ADR-008）。
  */
 public final class TRTRItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(TRTR.MODID);
@@ -50,8 +50,8 @@ public final class TRTRItems {
     public static final DeferredItem<Item> FLINT_AXE = ITEMS.register("flint_axe",
             () -> new AxeItem(Tiers.WOOD, new Item.Properties().durability(55)
                     .attributes(DiggerItem.createAttributes(Tiers.WOOD, 5.0F, -3.2F))) {
-                @Override public boolean isEnchantable(ItemStack stack) { return false; }
-                @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+                @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+                @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
             });
     public static final DeferredItem<Item> FLINT_KNIFE = ITEMS.register("flint_knife",
             () -> new SwordItem(Tiers.WOOD, new Item.Properties().durability(45)
@@ -59,28 +59,28 @@ public final class TRTRItems {
                 @Override public boolean canPerformAction(ItemStack stack, ItemAbility ability) {
                     return ability == ItemAbilities.AXE_STRIP || super.canPerformAction(stack, ability);
                 }
-                @Override public boolean isEnchantable(ItemStack stack) { return false; }
-                @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+                @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+                @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
             });
     public static final DeferredItem<Item> FLINT_SHOVEL = ITEMS.register("flint_shovel",
             () -> new ShovelItem(Tiers.WOOD, new Item.Properties().durability(55)
                     .attributes(DiggerItem.createAttributes(Tiers.WOOD, 1.5F, -3.0F))) {
-                @Override public boolean isEnchantable(ItemStack stack) { return false; }
-                @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+                @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+                @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
             });
     public static final DeferredItem<Item> FLINT_HOE = ITEMS.register("flint_hoe",
             () -> new HoeItem(Tiers.WOOD, new Item.Properties().durability(45)
                     .attributes(DiggerItem.createAttributes(Tiers.WOOD, 0.0F, -2.0F))) {
-                @Override public boolean isEnchantable(ItemStack stack) { return false; }
-                @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+                @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+                @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
             });
 
     // —— 粗石器 ——
     public static final DeferredItem<Item> CRUDE_STONE_PICKAXE = ITEMS.register("crude_stone_pickaxe",
             () -> new PickaxeItem(Tiers.STONE, new Item.Properties().durability(100)
                     .attributes(DiggerItem.createAttributes(Tiers.STONE, 1.0F, -2.8F))) {
-                @Override public boolean isEnchantable(ItemStack stack) { return false; }
-                @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+                @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+                @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
             });
 
     // —— M2a 炭与陶 ——
@@ -108,26 +108,26 @@ public final class TRTRItems {
     public static final DeferredItem<Item> COPPER_PICKAXE = ITEMS.register("copper_pickaxe",
             () -> new PickaxeItem(COPPER_TIER, new Item.Properties()
                     .attributes(DiggerItem.createAttributes(COPPER_TIER, 1.0F, -2.8F))) {
-                @Override public boolean isEnchantable(ItemStack stack) { return false; }
-                @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+                @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+                @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
             });
     public static final DeferredItem<Item> COPPER_AXE = ITEMS.register("copper_axe",
             () -> new AxeItem(COPPER_TIER, new Item.Properties()
                     .attributes(DiggerItem.createAttributes(COPPER_TIER, 6.0F, -3.1F))) {
-                @Override public boolean isEnchantable(ItemStack stack) { return false; }
-                @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+                @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+                @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
             });
     public static final DeferredItem<Item> COPPER_SHOVEL = ITEMS.register("copper_shovel",
             () -> new ShovelItem(COPPER_TIER, new Item.Properties()
                     .attributes(DiggerItem.createAttributes(COPPER_TIER, 1.5F, -3.0F))) {
-                @Override public boolean isEnchantable(ItemStack stack) { return false; }
-                @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+                @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+                @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
             });
     public static final DeferredItem<Item> COPPER_HOE = ITEMS.register("copper_hoe",
             () -> new HoeItem(COPPER_TIER, new Item.Properties()
                     .attributes(DiggerItem.createAttributes(COPPER_TIER, -1.0F, -1.5F))) {
-                @Override public boolean isEnchantable(ItemStack stack) { return false; }
-                @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+                @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+                @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
             });
     public static final DeferredItem<Item> COPPER_KNIFE = ITEMS.register("copper_knife",
             () -> new SwordItem(COPPER_TIER, new Item.Properties()
@@ -135,8 +135,16 @@ public final class TRTRItems {
                 @Override public boolean canPerformAction(ItemStack stack, ItemAbility ability) {
                     return ability == ItemAbilities.AXE_STRIP || super.canPerformAction(stack, ability);
                 }
-                @Override public boolean isEnchantable(ItemStack stack) { return false; }
-                @Override public boolean isBookEnchantable(ItemStack stack, ItemStack book) { return false; }
+                @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+                @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
+            });
+
+    /** 铜剑：浇青铜就是青铜剑（docs/047）。攻击力按硬度另写。 */
+    public static final DeferredItem<Item> COPPER_SWORD = ITEMS.register("copper_sword",
+            () -> new SwordItem(COPPER_TIER, new Item.Properties()
+                    .attributes(SwordItem.createAttributes(COPPER_TIER, 0, -2.4F))) {
+                @Override public int getEnchantmentValue(ItemStack stack) { return com.trtr.arms.Upkeep.enchantability(stack); }
+                @Override public boolean isValidRepairItem(ItemStack stack, ItemStack material) { return com.trtr.arms.Upkeep.repairs(stack, material); }
             });
 
     /**
@@ -151,7 +159,10 @@ public final class TRTRItems {
         HOE(20, 0.8, COPPER_HOE),
         KNIFE(10, 0.8, COPPER_KNIFE),
         /** 失蜡法的钟范（docs/012 青铜、020 失蜡法）：蜡模裹泥烧成，只浇一次；压范压不出来。 */
-        BELL(40, 1.0, null, 1);
+        BELL(40, 1.0, null, 1),
+        SWORD(20, 1.0, COPPER_SWORD),
+        /** 甲片：浇成微拱的薄片，冷锻够了再拼成甲（docs/047）。没有成品工具，只有这一片。 */
+        PLATE(20, 1.0, null, 8, true);
 
         public static final int MOLD_USES = 8;
 
@@ -167,13 +178,17 @@ public final class TRTRItems {
         }
 
         CastShape(double metalMol, double toolFactor, Supplier<? extends Item> tool, int uses) {
+            this(metalMol, toolFactor, tool, uses, tool != null);
+        }
+
+        CastShape(double metalMol, double toolFactor, Supplier<? extends Item> tool, int uses, boolean hasHead) {
             this.metalMol = metalMol;
             this.toolFactor = toolFactor;
             this.tool = tool;
             String name = name().toLowerCase(java.util.Locale.ROOT);
             this.rawMold = ITEMS.registerItem("raw_" + name + "_mold", Item::new, new Item.Properties().stacksTo(16));
             this.mold = ITEMS.registerItem(name + "_mold", Item::new, new Item.Properties().durability(uses));
-            this.head = tool == null ? null
+            this.head = !hasHead ? null
                     : ITEMS.registerItem("copper_" + name + "_head", Item::new, new Item.Properties().stacksTo(1));
         }
 
@@ -241,7 +256,7 @@ public final class TRTRItems {
             return shape != null ? shape : ofTool(stack);
         }
 
-        /** 压范用的样板：石器或铜器都行，砖压出锭范。 */
+        /** 压范用的样板：石器或铜器都行，砖压出锭范，木剑压出剑范，碗底压出甲片范。 */
         public static CastShape ofPattern(ItemStack stack) {
             if (stack.is(Items.BRICK)) return INGOT;
             if (stack.is(CRUDE_STONE_PICKAXE.get())) return PICKAXE;
@@ -249,6 +264,8 @@ public final class TRTRItems {
             if (stack.is(FLINT_SHOVEL.get())) return SHOVEL;
             if (stack.is(FLINT_HOE.get())) return HOE;
             if (stack.is(FLINT_KNIFE.get())) return KNIFE;
+            if (stack.is(Items.WOODEN_SWORD)) return SWORD;
+            if (stack.is(Items.BOWL)) return PLATE;
             return ofTool(stack);
         }
     }

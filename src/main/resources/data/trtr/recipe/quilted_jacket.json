@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "C C",
+    "CWC",
+    "CWC"
+  ],
+  "key": {
+    "C": {
+      "item": "trtr:cloth"
+    },
+    "W": {
+      "tag": "minecraft:wool"
+    }
+  },
+  "result": {
+    "id": "trtr:quilted_jacket",
+    "count": 1
+  }
+}

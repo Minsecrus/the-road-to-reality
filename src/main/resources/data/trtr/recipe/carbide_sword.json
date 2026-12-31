@@ -1,0 +1,32 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    "BHF",
+    " K "
+  ],
+  "key": {
+    "T": {
+      "item": "trtr:carbide_tip"
+    },
+    "H": {
+      "type": "trtr:steel_stock",
+      "item": "trtr:iron_sword_head",
+      "grade": "steel"
+    },
+    "B": {
+      "item": "trtr:brass_ingot"
+    },
+    "F": {
+      "item": "trtr:borax"
+    },
+    "K": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:carbide_sword",
+    "count": 1
+  }
+}

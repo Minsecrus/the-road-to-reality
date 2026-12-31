@@ -6,7 +6,6 @@ import com.trtr.TRTR;
 import com.trtr.block.BellowsBlock;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronProperties;
-import com.trtr.chem.IronProperties.Temper;
 import com.trtr.chem.IronProperties.Treatment;
 import com.trtr.component.Compositions;
 import com.trtr.forge.ForgeComponents.BoxState;
@@ -127,6 +126,11 @@ public final class ForgeEvents {
         };
     }
 
+    /** 别的模块的铁件（板甲、锁子甲）也给同样的几行。 */
+    public static void describe(ItemTooltipEvent event) {
+        describe(event.getItemStack(), event.getToolTip(), event.getEntity() == null ? 0 : event.getEntity().level().getGameTime(), event.getFlags().hasShiftDown());
+    }
+
     /** 一件铁件的提示：火色与温区、淬火回火、断口描述、锻打状态；按住 Shift 给数值。 */
     private static void describe(ItemStack stack, List<Component> lines, long now, boolean shift) {
         double temperature = Workpieces.temperature(stack, now);
@@ -140,10 +144,12 @@ public final class ForgeEvents {
         }
         Treatment treatment = Workpieces.treatment(stack);
         if (treatment.hardened()) {
-            Temper temper = treatment.temper();
+            var steel = Compositions.of(stack);
+            String temper = com.trtr.chem.AlloySteel.isManganese(steel) ? com.trtr.chem.AlloySteel.waterToughened(steel, treatment) ? "toughened" : "embrittled"
+                    : com.trtr.chem.AlloySteel.secondaryHardened(steel, treatment) ? "secondary" : com.trtr.chem.AlloySteel.effective(steel, treatment).temper().key();
             lines.add(Component.translatable("tooltip.trtr.forge.quenched",
                     Component.translatable("quench.trtr." + treatment.quench().key()),
-                    Component.translatable("temper.trtr." + temper.key())).withStyle(ChatFormatting.AQUA));
+                    Component.translatable("temper.trtr." + temper)).withStyle(ChatFormatting.AQUA));
         }
         lines.add(Component.translatable("tooltip.trtr.iron." + Workpieces.appearance(stack)).withStyle(ChatFormatting.GOLD));
         Profile profile = Workpieces.carbon(stack);

@@ -37,8 +37,11 @@ public class IronToolAssemblyRecipe extends ToolAssemblyRecipe {
         Workpieces.copy(head, tool, ForgeComponents.SLAG.get());
         Workpieces.copy(head, tool, ForgeComponents.TREATMENT.get());
         Workpieces.copy(head, tool, TRTRComponents.WORK_HARDENING.get());
+        Workpieces.copy(head, tool, DataComponents.ENCHANTMENTS);
         ToolKind kind = ToolKind.ofTool(tool);
         tool.set(DataComponents.MAX_DAMAGE, Workpieces.durability(tool, kind == null ? 1.0 : kind.toolFactor()));
+        float wear = head.getOrDefault(ForgeComponents.WEAR.get(), 0F);
+        if (wear > 0) tool.setDamageValue((int) (tool.getMaxDamage() * Math.min(0.99F, wear)));
         return tool;
     }
 

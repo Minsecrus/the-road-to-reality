@@ -194,7 +194,9 @@ public class ForgeAnvilBlock extends Block implements EntityBlock {
             return InteractionResult.SUCCESS;
         }
         if (level.getBlockEntity(pos) instanceof ForgeAnvilBlockEntity anvil) {
-            if (anvil.piece().isEmpty()) {
+            if (anvil.piece().isEmpty() && !stone) {
+                com.trtr.arms.RepairMenu.open(player, level, pos);
+            } else if (anvil.piece().isEmpty()) {
                 say(player, "anvil_empty");
             } else if (Workpieces.tooHotToTouch(Workpieces.temperature(anvil.piece(), level.getGameTime()))) {
                 player.displayClientMessage(anvil.describe(), true);

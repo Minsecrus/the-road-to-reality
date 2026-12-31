@@ -99,6 +99,10 @@ public final class ForgeModule {
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ToolUseRecipe.Filing>> FILING =
             TRTRRecipes.SERIALIZERS.register("filing", () -> new SimpleCraftingRecipeSerializer<>(ToolUseRecipe.Filing::new));
 
+    /** 拆：锤子敲散旧工具、旧板甲，得到带着磨损的工具头、甲片，好回炉重锻。 */
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<ToolUseRecipe.Dismantling>> DISMANTLING =
+            TRTRRecipes.SERIALIZERS.register("dismantling", () -> new SimpleCraftingRecipeSerializer<>(ToolUseRecipe.Dismantling::new));
+
     private static DeferredItem<Item> hot(String name, int stackSize) {
         return TRTRItems.ITEMS.register(name, () -> new HotItem(new Item.Properties().stacksTo(stackSize)));
     }

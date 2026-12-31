@@ -1,0 +1,27 @@
+{
+  "type": "trtr:iron_tool_assembly",
+  "category": "misc",
+  "pattern": [
+    "SHS",
+    " NP",
+    " P "
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:string"
+    },
+    "H": {
+      "item": "trtr:iron_crossbow_head"
+    },
+    "N": {
+      "item": "trtr:iron_nails"
+    },
+    "P": {
+      "tag": "minecraft:planks"
+    }
+  },
+  "result": {
+    "id": "trtr:iron_crossbow",
+    "count": 1
+  }
+}

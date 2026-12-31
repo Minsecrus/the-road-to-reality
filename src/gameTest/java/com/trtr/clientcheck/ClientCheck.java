@@ -729,6 +729,19 @@ public final class ClientCheck {
             camera(server, 8, floorY + 6, 12, 180, 40);
         }));
 
+        // 盔甲穿在玩家身上（docs/047）：客户端自己造几个假玩家，前后各一张。
+        plan.add(act("dress the players", ClientCheck::dressPlayers));
+        plan.add(onServer("camera in front of the suits", server -> camera(server, 8.5, floorY + 2.4, 8.5 + 5.2, 180, 4)));
+        plan.add(waitTicks(15));
+        plan.addAll(shot("arms_worn_1.png", "entity", "arms", array("quilt, bronze, mail, plate, the ceramic suit, the nylon vest, on players from the front")));
+        plan.add(onServer("camera behind the suits", server -> camera(server, 8.5, floorY + 2.4, 8.5 - 5.2, 0, 4)));
+        plan.add(waitTicks(15));
+        plan.addAll(shot("arms_worn_2.png", "entity", "arms", array("the same from behind")));
+        plan.add(act("undress the players", () -> {
+            for (int i = 0; i < com.trtr.arms.ArmsModule.SUITS.size(); i++) minecraft.level.removeEntity(FIRST_MODEL - i, Entity.RemovalReason.DISCARDED);
+        }));
+        plan.add(onServer("camera back", server -> camera(server, 8, floorY + 6, 12, 180, 40)));
+
         // 物品表
         for (var entry : itemsByModule.entrySet()) {
             List<Cell> all = entry.getValue();
@@ -913,6 +926,27 @@ public final class ClientCheck {
             labels.add(new Label(new Vec3(pos.getX() + 0.5, pos.getY() - 0.02, pos.getZ() + 1.45), lines));
         }
         return labels;
+    }
+
+    /** 假玩家的实体号，客户端自己的，取负数免得撞上服务端的。 */
+    private static final int FIRST_MODEL = -7000;
+
+    private static void dressPlayers() {
+        var level = Minecraft.getInstance().level;
+        ItemStack[] held = {com.trtr.forge.ToolKind.SPEAR.tool().getDefaultInstance(), new ItemStack(com.trtr.TRTRItems.COPPER_SWORD.get()), com.trtr.forge.ToolKind.CROSSBOW.tool().getDefaultInstance(),
+                com.trtr.forge.ToolKind.SWORD.tool().getDefaultInstance(), new ItemStack(com.trtr.arms.ArmsModule.COMPOUND_CROSSBOW.get()), new ItemStack(com.trtr.arms.ArmsModule.CHAINSAW.get())};
+        int index = 0;
+        for (var suit : com.trtr.arms.ArmsModule.SUITS) {
+            var model = new net.minecraft.client.player.RemotePlayer(level, new com.mojang.authlib.GameProfile(new java.util.UUID(7, index), "suit" + index));
+            model.setId(FIRST_MODEL - index);
+            model.moveTo(4.5 + index * 1.6, floorY + 1, 8.5, 0, 0);
+            model.setOldPosAndRot();
+            for (var piece : suit) model.setItemSlot(piece.get().getEquipmentSlot(), new ItemStack(piece.get()));
+            model.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, held[index]);
+            if (index == 3) model.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new ItemStack(com.trtr.arms.ArmsModule.SHIELD.get()));
+            level.addEntity(model);
+            index++;
+        }
     }
 
     private static void spawnSettlers(MinecraftServer server) {

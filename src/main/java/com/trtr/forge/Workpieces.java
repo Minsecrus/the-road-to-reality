@@ -1,6 +1,7 @@
 package com.trtr.forge;
 
 import com.trtr.TRTRComponents;
+import com.trtr.chem.AlloySteel;
 import com.trtr.chem.Element;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronProperties;
@@ -97,8 +98,18 @@ public final class Workpieces {
             case PIPE -> ForgeModule.IRON_PIPE.get();
             case CHAIN -> ForgeModule.IRON_CHAIN.get();
             case ANVIL -> ForgeModule.IRON_ANVIL_ITEM.get();
-            default -> throw new IllegalStateException("No item for " + product);
+            default -> {
+                if (!PRODUCT_ITEMS.containsKey(product)) throw new IllegalStateException("No item for " + product);
+                yield PRODUCT_ITEMS.get(product).get();
+            }
         };
+    }
+
+    private static final java.util.Map<Product, java.util.function.Supplier<? extends Item>> PRODUCT_ITEMS = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** 扩展点：别的模块的锻件（甲片）用哪件物品。物品要是 {@link HotItem}。 */
+    public static void registerProduct(Product product, java.util.function.Supplier<? extends Item> item) {
+        PRODUCT_ITEMS.put(product, item);
     }
 
     /** 这件物品是哪种锻打成品；不是则返回 null。 */
@@ -111,6 +122,9 @@ public final class Workpieces {
         if (stack.is(ForgeModule.IRON_PIPE.get())) return Product.PIPE;
         if (stack.is(ForgeModule.IRON_CHAIN.get())) return Product.CHAIN;
         if (stack.is(ForgeModule.IRON_ANVIL_ITEM.get())) return Product.ANVIL;
+        for (var entry : PRODUCT_ITEMS.entrySet()) {
+            if (stack.is(entry.getValue().get())) return entry.getKey();
+        }
         return null;
     }
 
@@ -245,24 +259,23 @@ public final class Workpieces {
     public static double hardness(ItemStack stack) {
         Mixture mixture = Compositions.of(stack);
         Treatment treatment = treatment(stack);
-        // 合金元素的硬度项按含量比例加（017）：块炼铁里那点锰也算；铬钢油淬就淬透。
-        if (treatment != null && treatment.quench() == Quench.OIL && com.trtr.chem.AlloySteel.oilHardening(mixture)) {
-            treatment = new Treatment(Quench.WATER, treatment.temperK());
-        }
-        return IronProperties.hardness(carbon(stack).surface(), treatment, Compositions.workHardening(stack))
-                + com.trtr.chem.AlloySteel.hardnessBonus(mixture);
+        // 合金元素的硬度项按含量比例加（017）：块炼铁里那点锰也算；铬钢油淬就淬透，高速钢、高锰钢各有各的热处理。
+        double hardness = IronProperties.hardness(carbon(stack).surface(), AlloySteel.effective(mixture, treatment), Compositions.workHardening(stack))
+                + AlloySteel.hardnessBonus(mixture);
+        // 高锰钢挨了砸才硬：锹每一下都往石子里砸，刀剑的刃口碰不出这层硬皮。
+        return ToolKind.ofTool(stack) == ToolKind.SHOVEL && AlloySteel.isManganese(mixture) ? hardness + AlloySteel.IMPACT_HARDENING : hardness;
     }
 
     /** 韧性按芯部含碳算；泡钢未均匀化时按表面算并打折。cold：是否在寒冷处（冷脆）。 */
     public static double toughness(ItemStack stack, boolean cold) {
         Mixture mixture = Compositions.of(stack);
         Profile profile = carbon(stack);
-        double toughness = IronProperties.toughness(treatment(stack), slag(stack),
+        double toughness = IronProperties.toughness(AlloySteel.effectiveToughness(mixture, treatment(stack)), slag(stack),
                 IronProperties.metalWeightPercent(mixture, Element.P), IronProperties.metalWeightPercent(mixture, Element.S),
                 IronProperties.metalWeightPercent(mixture, Element.MN), profile.blister() ? profile.surface() : profile.core(),
                 cold, false);
-        if (com.trtr.chem.AlloySteel.isAlloySteel(mixture)) {
-            toughness = Math.min(IronProperties.MAX_TOUGHNESS, toughness + com.trtr.chem.AlloySteel.toughnessBonus(mixture));
+        if (AlloySteel.isAlloySteel(mixture)) {
+            toughness = Math.min(IronProperties.MAX_TOUGHNESS, toughness + AlloySteel.toughnessBonus(mixture));
         }
         return profile.blister() ? Math.max(IronProperties.MIN_TOUGHNESS, toughness * Carburising.BLISTER_TOUGHNESS) : toughness;
     }
@@ -273,19 +286,26 @@ public final class Workpieces {
 
     /** 合金钢族（017 工具数值表）：是钢（表面含碳 ≥ 0.3%），合金元素合计 ≥ 1%。 */
     public static boolean isAlloySteel(ItemStack stack) {
-        return family(stack) == Family.STEEL && com.trtr.chem.AlloySteel.isAlloySteel(Compositions.of(stack));
+        return family(stack) == Family.STEEL && AlloySteel.isAlloySteel(Compositions.of(stack));
+    }
+
+    /** 合金钢的牌号；熟铁、碳钢返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public static AlloySteel.Grade grade(ItemStack stack) {
+        return family(stack) == Family.STEEL ? AlloySteel.grade(Compositions.of(stack)) : null;
     }
 
     public static int durability(ItemStack stack, double toolFactor) {
         if (isAlloySteel(stack)) {
-            return com.trtr.chem.AlloySteel.durability(toughness(stack, false), toolFactor);
+            return AlloySteel.durability(Compositions.of(stack), toughness(stack, false), toolFactor);
         }
         return IronProperties.durability(family(stack), toughness(stack, false), toolFactor);
     }
 
-    /** 挖掘速度：族基础速度 × (1 + 0.1 × (H − 族基准))；合金钢取 8.0 / 7.5。 */
+    /** 挖掘速度：族基础速度 × (1 + 0.1 × (H − 族基准))；合金钢取 8.0 / 7.5，高锰钢的锹 12。 */
     public static double miningSpeed(ItemStack stack) {
-        return isAlloySteel(stack) ? com.trtr.chem.AlloySteel.miningSpeed(hardness(stack))
+        if (ToolKind.ofTool(stack) == ToolKind.SHOVEL && AlloySteel.isManganese(Compositions.of(stack))) return AlloySteel.MANGANESE_SPEED;
+        return isAlloySteel(stack) ? AlloySteel.miningSpeed(hardness(stack))
                 : IronProperties.miningSpeed(family(stack), hardness(stack));
     }
 
@@ -301,8 +321,12 @@ public final class Workpieces {
                 IronProperties.metalWeightPercent(Compositions.of(stack), Element.P));
     }
 
-    /** 名字随材质变：泡钢、钢。 */
+    /** 名字随材质变：泡钢、钢、合金钢的牌号。 */
     public static Component name(ItemStack stack, String descriptionId) {
+        AlloySteel.Grade grade = grade(stack);
+        if (grade != null && !isBloom(stack) && !stack.is(ForgeModule.IRON_SCRAP.get())) {
+            return Component.translatable(descriptionId + ".alloy", Component.translatable("steel.trtr." + grade.key()));
+        }
         Profile profile = carbon(stack);
         if (isBloom(stack) || stack.is(ForgeModule.IRON_SCRAP.get())) {
             return Component.translatable(descriptionId);
@@ -339,8 +363,7 @@ public final class Workpieces {
             setWorkHardening(piece, 0);
         }
         Treatment treatment = treatment(piece);
-        boolean redHard = temperature < ForgeHeat.RED_HARD_K && com.trtr.chem.AlloySteel.isHighSpeed(Compositions.of(piece));
-        if (treatment.hardened() && !redHard) {
+        if (treatment.hardened()) {
             setTreatment(piece, temperature >= ForgeHeat.AUSTENITE_K ? Treatment.NONE : treatment.heatedTo(temperature));
         }
         ForgeHeat.Windows windows = ForgeHeat.windows(carbon(piece).mean());
@@ -369,7 +392,7 @@ public final class Workpieces {
         if (temperature < ForgeHeat.AUSTENITE_K || !medium.hardens()) {
             return new Quenched(cooled, QuenchResult.TOO_COLD);
         }
-        if (random.nextDouble() < medium.crackChance(carbon(piece).surface())) {
+        if (random.nextDouble() < AlloySteel.crackChance(Compositions.of(piece), carbon(piece).surface(), medium)) {
             return new Quenched(scrap(cooled), QuenchResult.CRACKED);
         }
         setTreatment(cooled, new Treatment(medium, 0));

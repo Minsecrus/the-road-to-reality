@@ -37,7 +37,7 @@ DEEDS = {
                    [{'milestone': 'iron/refractory'}, {'item': 'trtr:refractory_brick'}, {'item': 'trtr:asbestos_fibre'}, {'item': 'trtr:asbestos_cloth'}]),
     'ventilation': ('造出给矿井通风的通风炉或风机', 'build a ventilation furnace or a mine fan', [{'item': 'trtr:ventilation_furnace'}, {'item': 'trtr:mine_fan'}]),
     # The armour worker's node; until it is there nobody has done this, and Protection stays with the enchanting table.
-    'plate': ('锻出一副板甲的胸甲', 'forge a plate cuirass', [{'milestone': 'forge/plate'}]),
+    'plate': ('锻出一副板甲的胸甲', 'forge a plate cuirass', [{'item': 'trtr:plate_cuirass'}]),
     'repair': ('修好一件用旧的工具', 'repair a worn tool', [{'trade': 'repair'}]),
     'padding': ('擀出毡，或硫化出橡胶', 'make felt, or vulcanise rubber', [{'item': 'trtr:felt'}, {'item': 'trtr:vulcanised_rubber'}]),
     'safety_lamp': ('造出安全灯', 'make a safety lamp', [{'item': 'trtr:safety_lamp'}]),

@@ -1,0 +1,37 @@
+{
+  "parent": "trtr:trtr/iron/sword",
+  "display": {
+    "icon": {
+      "id": "trtr:plate_cuirass"
+    },
+    "title": {
+      "translate": "advancement.trtr.iron.plate_armour"
+    },
+    "description": {
+      "translate": "advancement.trtr.iron.plate_armour.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trtr:plate_cuirass"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

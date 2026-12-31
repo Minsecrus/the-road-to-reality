@@ -1,0 +1,37 @@
+{
+  "parent": "trtr:trtr/iron/quench",
+  "display": {
+    "icon": {
+      "id": "trtr:iron_sword"
+    },
+    "title": {
+      "translate": "advancement.trtr.iron.sword"
+    },
+    "description": {
+      "translate": "advancement.trtr.iron.sword.desc"
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": false
+  },
+  "criteria": {
+    "has_item": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "trtr:iron_sword"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_item"
+    ]
+  ]
+}

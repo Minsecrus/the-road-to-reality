@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "N N",
+    "NNN",
+    "NNN"
+  ],
+  "key": {
+    "N": {
+      "tag": "trtr:materials/nylon_cloth"
+    }
+  },
+  "result": {
+    "id": "trtr:nylon_vest",
+    "count": 1
+  }
+}

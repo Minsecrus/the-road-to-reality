@@ -158,8 +158,14 @@ public final class SmithJob extends Profession {
     private static Temper temperFor(ItemStack head) {
         return switch (ToolKind.ofHead(head)) {
             case KNIFE, FILE, SAW -> Temper.PALE_YELLOW;
+            case SWORD, SPEAR, CROSSBOW -> Temper.PURPLE;
             default -> Temper.BROWN;
         };
+    }
+
+    /** 回火要烧到多热：高速钢到刚发暗红才算数，别的看回火色。 */
+    private static double temperTo(ItemStack head) {
+        return com.trtr.chem.AlloySteel.isHighSpeed(Compositions.of(head)) ? com.trtr.chem.AlloySteel.SECONDARY_FROM_K + 10 : temperFor(head).fromK();
     }
 
     /** 夹着烧红的工具头浸进水或油里；水锅里的水烧掉一层。 */
@@ -306,7 +312,7 @@ public final class SmithJob extends Profession {
             ItemStack heating = hearth.getPiece(slot);
             if (Workpieces.treatment(heating).hardened()) {
                 // Tempering: he stands over it and takes it out when the colour comes; a few seconds too long and it is soft.
-                boolean done = Workpieces.temperature(heating, now) >= temperFor(heating).fromK();
+                boolean done = Workpieces.temperature(heating, now) >= temperTo(heating);
                 return new Task(station, 1, () -> {
                     if (done && HotHands.grip(worker, level, heating)) worker.carry(hearth.take(slot));
                 });

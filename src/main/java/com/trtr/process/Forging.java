@@ -84,7 +84,7 @@ public final class Forging {
     public enum Stock { BAR, PLATE }
 
     /**
-     * 成品（docs/013 成品表）。前九行出自表；锄、锯、锉、锤头、铁砧是表外补充。
+     * 成品（docs/013 成品表）。前九行出自表；锄、锯、锉、锤头、铁砧、兵器、甲片是表外补充。
      * 刀与凿同一目标状态：定形先得刀，再定形一次改成凿。
      */
     public enum Product {
@@ -101,7 +101,16 @@ public final class Forging {
         SAW_HEAD(Stock.BAR, 2, State.of(2, 0, 0, 0), false, 1),
         FILE_HEAD(Stock.BAR, 1, State.of(0, 1, 0, 0), false, 1),
         HAMMER_HEAD(Stock.BAR, 2, State.of(0, 1, 0, 1), false, 1),
-        ANVIL(Stock.BAR, 6, State.of(0, 2, 0, 0), true, 1);
+        ANVIL(Stock.BAR, 6, State.of(0, 2, 0, 0), true, 1),
+        /** 兵器（docs/047）：剑条拔到最长；矛头带一个卷出来的銎；弩弓臂又长又弯。 */
+        SWORD_BLADE(Stock.BAR, 2, State.of(3, 0, 0, 0), false, 1),
+        SPEAR_HEAD(Stock.BAR, 1, State.of(2, 0, 1, 0), false, 1),
+        CROSSBOW_PROD(Stock.BAR, 2, State.of(3, 0, 1, 0), false, 1),
+        /** 板甲的甲片，都从一块板敲起。 */
+        HELMET_BOWL(Stock.PLATE, 1, State.of(1, 0, 1, 0), false, 1),
+        BREASTPLATE(Stock.PLATE, 1, State.of(1, 0, 2, 0), false, 1),
+        CUISSES(Stock.PLATE, 1, State.of(2, 0, 1, 0), false, 1),
+        SABATONS(Stock.PLATE, 1, State.of(0, 1, 1, 0), false, 1);
 
         private final Stock stock;
         private final int bars;

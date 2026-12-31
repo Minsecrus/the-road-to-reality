@@ -126,8 +126,31 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         SOAKS.add(soak);
     }
 
+    private record Firing(java.util.function.Supplier<? extends net.minecraft.world.item.Item> green, double kelvin,
+            java.util.function.Supplier<? extends net.minecraft.world.item.Item> fired) {}
+
+    private static final List<Firing> FIRINGS = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：压好的坯在电阻炉里烧成，一件换一件（碳化硅插板）。炉里只能装这一种。 */
+    public static void registerFiring(java.util.function.Supplier<? extends net.minecraft.world.item.Item> green, double kelvin,
+            java.util.function.Supplier<? extends net.minecraft.world.item.Item> fired) {
+        FIRINGS.add(new Firing(green, kelvin, fired));
+    }
+
+    /** 单独装一整叠这种料，会不会是登记过的活（聚四氟乙烯树脂、压好的坯）。 */
+    private static boolean forSoak(ItemStack held) {
+        if (FIRINGS.stream().anyMatch(firing -> held.is(firing.green().get()))) return true;
+        Mixture stack = Compositions.of(held).scaled(64);
+        return !stack.isEmpty() && SOAKS.stream().anyMatch(soak -> soak.charge().test(stack));
+    }
+
     private Soak registered() {
-        if (kind() != Kind.RESISTANCE || SOAKS.isEmpty() || inputs.isEmpty() || graphitising() || acheson()) return null;
+        if (kind() != Kind.RESISTANCE || inputs.isEmpty() || graphitising() || acheson()) return null;
+        for (Firing firing : FIRINGS) {
+            if (inputs.stream().allMatch(stack -> stack.is(firing.green().get()))) {
+                return new Soak(charge -> true, firing.kelvin(), charge -> new ItemStack(firing.fired().get(), inputs.stream().mapToInt(ItemStack::getCount).sum()));
+            }
+        }
         Mixture all = chargeMixture();
         for (Soak soak : SOAKS) if (soak.charge().test(all)) return soak;
         return null;
@@ -296,7 +319,7 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
             if (mixture.isEmpty() || held.isDamageableItem() || com.trtr.fluid.FluidItems.capacity(held) > 0) return false;
             double silica = mixture.amountOf(TRTRSubstances.SILICA);
             double carbon = mixture.amountOf(TRTRSubstances.CARBON);
-            return silica >= 0.5 * mixture.totalMoles() || carbon >= 0.5 * mixture.totalMoles();
+            return silica >= 0.5 * mixture.totalMoles() || carbon >= 0.5 * mixture.totalMoles() || forSoak(held);
         }
         return held.is(ElectricModule.GRAPHITE_ELECTRODE.get()) || !Compositions.of(held).isEmpty();
     }

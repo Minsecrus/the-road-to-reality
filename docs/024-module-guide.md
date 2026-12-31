@@ -135,6 +135,11 @@ public final class BronzeModule {
 | 自己的东西有放射性；报一个源，或一束射线（X 光管）；某处的剂量率 | `radiation.Radioactivity.register(物品, 一米外 mSv/h)`；`RadiationField.report(level, pos, 强度, 刻)`，`RadiationField.beam(level, pos, 方向, 强度)` 每秒报一次；`RadiationField.at`。照到的人自动记剂量（[045](045-nuclear.md)） |
 | 射线照相看得出什么 | `radiation.Radiography.register(工件, 看见什么)`；X 光管直接调 `expose` |
 | 一堆散料在合成格里分成一份一份有名字的物品 | `radiation.PortioningRecipe.register` |
+| 自己的带耐久的物品能附魔、能修 | 覆写 `getEnchantmentValue(ItemStack)`、`isValidRepairItem`，都交给 `arms.Upkeep`；再把物品加进原版的 `minecraft:enchantable/*` 或 `minecraft:swords` 一类标签（ADR-008） |
+| 新的锻件（甲片一类，不是工具头） | `process.Forging.Product` 加一行，`Workpieces.registerProduct(成品, 物品)`；物品用 `forge.HotItem` |
+| 合成里要某个牌号的合金钢锻件 | 原料 `trtr:steel_stock`（`item`、`grade`：steel、alloy、spring、high_speed、manganese；`tempered`：要淬火、回火过） |
+| 拼起来的成品按最软的那片料定好坏 | 配方类型 `trtr:arms_assembly` |
+| 自热烧结瓶里烧别的压坯；电阻炉里一件换一件地烧成 | `SinteringBottleBlockEntity.registerBlank`；`ElectricFurnaceBlockEntity.registerFiring(坯, 温度, 成品)` |
 | 不生火、从外面给锅炉送热 | `SteamRules.Boiler.heat(焦耳)`，返回收下的 |
 | 锭子能纺（或冷拉）的新纤维 | `LifeItems.SpindleItem.registerSpun(纤维, 产物)`（聚合物模块的尼龙丝在用） |
 | 织机织的新纱 | `LifeBlocks.BatchBlock.registerWeave(纱, 布)`；一批只装一种，方块状态 `kind` 记着装的是哪种 |

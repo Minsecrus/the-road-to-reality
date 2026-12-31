@@ -1,0 +1,25 @@
+{
+  "type": "trtr:portioned",
+  "category": "misc",
+  "ingredients": [
+    {
+      "type": "trtr:holds",
+      "substance": "tungsten_carbide",
+      "mol": 1,
+      "share": 0.9
+    },
+    {
+      "type": "trtr:holds",
+      "substance": "nickel",
+      "mol": 0.2,
+      "share": 0.9
+    },
+    {
+      "item": "trtr:pressing_mold"
+    }
+  ],
+  "result": {
+    "id": "trtr:carbide_blank",
+    "count": 2
+  }
+}

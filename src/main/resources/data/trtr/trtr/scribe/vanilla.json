@@ -83,7 +83,7 @@
       "text": "deed.trtr.plate",
       "any": [
         {
-          "milestone": "forge/plate"
+          "item": "trtr:plate_cuirass"
         }
       ]
     },
