@@ -14,8 +14,6 @@ public final class ElectricSources {
     public static final double PILE_POLARISE = Math.pow(0.5, 1.0 / 10);
     /** 歇着时每秒恢复的比例。 */
     public static final double PILE_RECOVER = 0.05;
-    /** 低于这个比例算"已经极化"。 */
-    public static final double PILE_SPENT = 0.05;
     /** 一座电堆里装得下的锌，mol：一锭。 */
     public static final double PILE_ZINC_MOL = 10;
 
@@ -47,11 +45,6 @@ public final class ElectricSources {
     public static final double LEAD_ACID_FILL_MB = 250;
     /** 充电时每块蓄电池最多吃的功率，W；发电机按它估计要多发多少。 */
     public static final double LEAD_ACID_CHARGE_WATTS = 2000;
-
-    /** 往返效率：充进去 joules，能放出来多少。 */
-    public static double roundTrip(double joules) {
-        return joules * com.trtr.network.ElectricSettlement.BATTERY_EFFICIENCY;
-    }
 
     // ---- water turbine: 20–100 kW by head and flow
 

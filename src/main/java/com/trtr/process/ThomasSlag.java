@@ -2,7 +2,6 @@ package com.trtr.process;
 
 import com.trtr.chem.IronworksChemistry;
 import com.trtr.chem.Mixture;
-import com.trtr.chem.TRTRSubstances;
 
 /**
  * 托马斯磷肥（docs/014 肥料与火药、020 恢复肥力）：碱性转炉后吹把生铁里的磷烧进石灰渣，
@@ -33,11 +32,6 @@ public final class ThomasSlag {
     public static double phosphateFrom(Mixture pig, double limeMol) {
         double held = Math.min(pig.amountOf(IronworksChemistry.PHOSPHORUS), Math.max(0, limeMol) / LIME_PER_P4);
         return PHOSPHATE_PER_P4 * held / Steelmaking.PHOSPHATE_PER_FERTILIZER;
-    }
-
-    /** 渣里有没有游离石灰剩下：有才说明磷都留住了。 */
-    public static boolean limeToSpare(Mixture bath) {
-        return bath.amountOf(TRTRSubstances.CALCIUM_OXIDE) > 1e-9;
     }
 
     /** 磷肥里的磷，mol P（每份 Ca3(PO4)2 两个）。 */

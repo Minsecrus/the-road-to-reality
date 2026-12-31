@@ -183,14 +183,4 @@ public final class TRTRReactions {
                 CHALCOCITE_ROASTING, TROILITE_ROASTING, CUPRIC_REDUCTION, CUPROUS_REDUCTION, HEMATITE_CARBOTHERMAL,
                 REFINING_CARBON, REFINING_IRON, REFINING_COPPER);
     }
-
-    public static ReactionRegistry seedRegistry() {
-        ReactionRegistry registry = new ReactionRegistry();
-        registry.register(CARBON_COMBUSTION);
-        registry.register(CO_FORMATION);
-        registry.register(LIME_CALCINATION);
-        registry.register(SLAG_FORMATION);
-        registry.register(IRON_REDUCTION);
-        return registry;
-    }
 }

@@ -28,11 +28,6 @@ public final class GasRules {
         return Math.pow(CHIMNEY_KEEP, Math.max(0, height));
     }
 
-    /** 经过 length 格烟道之后还留在烟气里的升华物比例。 */
-    public static double flueRemaining(int length) {
-        return Math.pow(1 - FLUE_CAPTURE, Math.max(0, length));
-    }
-
     /** 常温下是固体的东西到了烟气里就是粉尘、升华物，会在烟道里沉下来。 */
     public static boolean isFume(Substance substance) {
         return substance.phaseAt(Heat.AMBIENT_K) == Substance.Phase.SOLID;

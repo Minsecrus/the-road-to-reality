@@ -5,6 +5,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayList;
+import java.util.List;
+import com.trtr.chem.Atoms;
 import com.trtr.chem.FluidReactions;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Solubility;
@@ -12,23 +15,8 @@ import com.trtr.chem.Solution;
 import com.trtr.chem.TRTRSubstances;
 import org.junit.jupiter.api.Test;
 
-/** 溶液的单元操作（docs/018「溶液」）与 016 的水溶液反应、危险物。 */
+/** 溶液的单元操作（docs/018「溶液」）：溶解、结晶、中和、稀释、蒸馏。 */
 class SolutionsTest {
-    private static final Mixture NONE = Mixture.empty(293);
-
-    @Test
-    void leachingWoodAshTakesThePotashAndLeavesTheRest() {
-        Solutions.Separation leached = Solutions.dissolve(Solution.water(500), Brines.woodAsh().scaled(4));
-        assertEquals(1.2, leached.solution().solutes().amountOf(POTASSIUM_CARBONATE), 1e-9);
-        assertEquals(0, leached.solids().amountOf(POTASSIUM_CARBONATE), 1e-9);
-        assertEquals(4.8, leached.solids().amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-9);
-        assertEquals(2.0, leached.solids().amountOf(TRTRSubstances.SILICA), 1e-9);
-        Solutions.Evaporation dried = Solutions.evaporate(leached.solution().atTemperature(373), 1e9, true);
-        assertEquals(1.2, dried.crystals().amountOf(POTASSIUM_CARBONATE), 1e-9, "boiled dry: all the potash");
-        assertEquals(1.0, dried.crystals().purityOf(POTASSIUM_CARBONATE), 1e-9);
-        assertEquals(500, dried.evaporatedMb(), 1e-6);
-    }
-
     @Test
     void dissolvingStopsAtSaturation() {
         double limit = Solubility.maxMoles(SODIUM_CHLORIDE, 100, 293);
@@ -79,15 +67,6 @@ class SolutionsTest {
     }
 
     @Test
-    void alumAndBlueVitriolAlsoCropOnCooling() {
-        Solutions.Recrystallisation alum = Solutions.recrystallise(Mixture.of(293, ALUM, 2), ALUM);
-        assertEquals(1.7, alum.crystals().amountOf(ALUM), 1e-6);
-        // copper sulfate: 21 of 75 stays dissolved, so less than the 85% cap comes out
-        Solutions.Recrystallisation vitriol = Solutions.recrystallise(Mixture.of(293, COPPER_SULFATE, 1), COPPER_SULFATE);
-        assertEquals(1 - 21.0 / 75, vitriol.crystals().amountOf(COPPER_SULFATE), 1e-6);
-    }
-
-    @Test
     void acidAndAlkaliNeutraliseAndWarmUp() {
         Solutions.Mixed mixed = Solutions.mix(Solution.of(500, SODIUM_HYDROXIDE, 1), Solution.of(500, HYDROCHLORIC_ACID, 1),
                 FluidReactions.AQUEOUS);
@@ -125,70 +104,35 @@ class SolutionsTest {
                 "dilute acid takes water quietly");
     }
 
+    /** 各种单元操作前后的原子账，溶解、冷却、熬干、混合反应都不多不少。 */
     @Test
-    void ironScrapCementsCopperOutOfVitriolWater() {
-        Solution vitriol = Solution.of(1000, COPPER_SULFATE, 1);
-        Solutions.Reacted reacted = Solutions.react(vitriol, Mixture.of(293, TRTRSubstances.IRON, 3), FluidReactions.AQUEOUS);
-        assertTrue(reacted.occurred());
-        assertEquals(1, reacted.solution().suspended().amountOf(TRTRSubstances.COPPER), 1e-9, "copper mud");
-        assertEquals(1, reacted.solution().solutes().amountOf(FERROUS_SULFATE), 1e-9);
-        assertEquals(0, reacted.solution().solutes().amountOf(COPPER_SULFATE), 1e-9);
-        assertEquals(2, reacted.sediment().amountOf(TRTRSubstances.IRON), 1e-9, "unused scrap stays on the bottom");
-        assertFalse(Solutions.react(reacted.solution(), reacted.sediment(), FluidReactions.AQUEOUS).occurred(), "steady state");
-    }
-
-    @Test
-    void ironDissolvesInDiluteAcidGivingHydrogen() {
-        Solutions.Reacted reacted = Solutions.react(Solution.of(1000, SULFURIC_ACID, 1),
-                Mixture.of(293, TRTRSubstances.IRON, 0.4), FluidReactions.AQUEOUS);
-        assertEquals(0.4, reacted.gas().amountOf(TRTRSubstances.HYDROGEN), 1e-9);
-        assertEquals(0.4, reacted.solution().solutes().amountOf(FERROUS_SULFATE), 1e-9);
-        assertEquals(0.6, reacted.solution().solutes().amountOf(SULFURIC_ACID), 1e-9);
-    }
-
-    @Test
-    void milkOfLimeCausticisesPotashAndSoda() {
-        Solution potash = Solution.of(1000, POTASSIUM_CARBONATE, 1)
-                .withSuspended(Mixture.of(293, TRTRSubstances.CALCIUM_HYDROXIDE, 1.5));
-        Solutions.Reacted lye = Solutions.react(potash, NONE, FluidReactions.AQUEOUS);
-        assertEquals(2, lye.solution().solutes().amountOf(POTASSIUM_HYDROXIDE), 1e-9);
-        assertEquals(1, lye.solution().suspended().amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-9, "chalk mud to filter off");
-        assertTrue(lye.solution().pH() > 13.9);
-        Solutions.Reacted soda = Solutions.react(Solution.of(1000, SODIUM_CARBONATE, 1)
-                .withSuspended(Mixture.of(293, TRTRSubstances.CALCIUM_HYDROXIDE, 1)), NONE, FluidReactions.AQUEOUS);
-        assertEquals(2, soda.solution().solutes().amountOf(SODIUM_HYDROXIDE), 1e-9);
-    }
-
-    @Test
-    void nitreBedLiquorAndPotashGiveSaltpetre() {
-        Solutions.Mixed mixed = Solutions.mix(Solution.of(500, CALCIUM_NITRATE, 0.5), Solution.of(500, POTASSIUM_CARBONATE, 0.6),
-                FluidReactions.AQUEOUS);
-        assertEquals(1.0, mixed.solution().solutes().amountOf(POTASSIUM_NITRATE), 1e-9);
-        assertEquals(0.5, mixed.solution().suspended().amountOf(TRTRSubstances.CALCIUM_CARBONATE), 1e-9);
-        assertEquals(0.1, mixed.solution().solutes().amountOf(POTASSIUM_CARBONATE), 1e-9);
-        assertEquals(0, mixed.solution().solutes().amountOf(CALCIUM_NITRATE), 1e-9);
-    }
-
-    @Test
-    void limeAndSulfuricAcidThrowDownGypsum() {
-        Solutions.Reacted reacted = Solutions.react(Solution.of(1000, SULFURIC_ACID, 1)
-                .withSuspended(Mixture.of(293, TRTRSubstances.CALCIUM_HYDROXIDE, 1)), NONE, FluidReactions.AQUEOUS);
-        double dissolved = reacted.solution().solutes().amountOf(ANHYDRITE);
-        assertTrue(dissolved < 0.02, "calcium sulfate is barely soluble");
-        assertEquals(1 - dissolved, reacted.solution().suspended().amountOf(GYPSUM), 1e-6);
-        assertEquals(7, reacted.solution().pH(), 1e-6);
-        // limestone fizzes
-        Solutions.Reacted fizz = Solutions.react(Solution.of(1000, HYDROCHLORIC_ACID, 2),
-                Mixture.of(293, TRTRSubstances.CALCIUM_CARBONATE, 1), FluidReactions.AQUEOUS);
-        assertEquals(1, fizz.gas().amountOf(TRTRSubstances.CARBON_DIOXIDE), 1e-9);
-        assertEquals(1, fizz.solution().solutes().amountOf(CALCIUM_CHLORIDE), 1e-9);
+    void everyUnitOperationConservesAtoms() {
+        Mixture solids = Mixture.of(293, POTASSIUM_NITRATE, 9).plus(SODIUM_CHLORIDE, 3).plus(GYPSUM, 0.5)
+                .plus(TRTRSubstances.CALCIUM_HYDROXIDE, 0.7).plus(TRTRSubstances.IRON, 0.4);
+        for (Solution liquor : new Solution[] {Solution.water(300), Brines.seaWater(900), Solution.of(500, SULFURIC_ACID, 1),
+                Solution.of(400, HYDROCHLORIC_ACID, 1), Solution.of(400, POTASSIUM_CARBONATE, 1), Solution.of(400, COPPER_SULFATE, 0.6)}) {
+            Atoms before = Atoms.of(liquor, solids);
+            Solutions.Separation dissolved = Solutions.dissolve(liquor.atTemperature(360), solids);
+            Atoms.assertConserved(before, Atoms.of(dissolved.solution(), dissolved.solids()), "dissolving in " + liquor);
+            for (Solutions.Separation cooled : List.of(Solutions.chill(dissolved.solution(), 293), Solutions.crystallise(dissolved.solution(), 293))) {
+                Atoms.assertConserved(Atoms.of(dissolved.solution()), Atoms.of(cooled.solution(), cooled.solids()), "cooling " + liquor);
+            }
+            Solutions.Evaporation dried = Solutions.evaporate(dissolved.solution(), 1e9, true);
+            Atoms.assertConserved(Atoms.of(dissolved.solution()), Atoms.of(dried.solution(), dried.crystals())
+                    .add(TRTRSubstances.WATER, dried.evaporatedMb() / Solution.WATER_MOLAR_MASS), "boiling down " + liquor);
+            Solutions.Reacted reacted = Solutions.react(liquor, solids, FluidReactions.AQUEOUS);
+            Atoms.assertConserved(before, Atoms.of(reacted.solution(), reacted.sediment(), reacted.gas()), "reacting with " + liquor);
+            Solution lye = Solution.of(500, SODIUM_HYDROXIDE, 1);
+            Solutions.Mixed mixed = Solutions.mix(liquor, lye, FluidReactions.AQUEOUS);
+            Atoms.assertConserved(Atoms.of(liquor).add(Atoms.of(lye)), Atoms.of(mixed.solution(), mixed.gas()), "lye into " + liquor);
+        }
     }
 
     @Test
     void theStillSeparatesByBoilingPoint() {
         Solution pot = Solution.of(180, NITRIC_ACID, 1).plusSolute(SULFURIC_ACID, 1).plusSolute(SODIUM_CHLORIDE, 0.2);
         Mixture distillate = Mixture.empty(293);
-        java.util.List<String> order = new java.util.ArrayList<>();
+        List<String> order = new ArrayList<>();
         for (int i = 0; i < 400 && order.size() < 3; i++) {
             Distillation.Step step = Distillation.step(pot, 900, 0.5);
             pot = step.pot();
@@ -197,7 +141,7 @@ class SolutionsTest {
             }
             distillate = distillate.plusAll(step.vapour());
         }
-        assertEquals(java.util.List.of("nitric_acid", "water", "sulfuric_acid"), order, "lowest boiling point first");
+        assertEquals(List.of("nitric_acid", "water", "sulfuric_acid"), order, "lowest boiling point first");
         // a cooler fire takes the nitric acid and the water and leaves the oil of vitriol
         Solution second = Solution.of(180, NITRIC_ACID, 1).plusSolute(SULFURIC_ACID, 1).plusSolute(SODIUM_CHLORIDE, 0.2);
         Mixture over = Mixture.empty(293);

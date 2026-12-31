@@ -127,7 +127,6 @@ public final class PollutionRules {
     private static final double[] RAIN_SHARES = {0.70, 0.20, 0.10, 0.0};
     /** 废水：进水的区块和下游两个区块。 */
     private static final double[] WATER_SHARES = {0.60, 0.25, 0.15};
-    public static final int MAX_DOWNWIND_CHUNKS = 3;
 
     /** 盛行风向（风吹去的方向），每个世界一个，由种子决定。 */
     public enum Wind {

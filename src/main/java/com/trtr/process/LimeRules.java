@@ -4,7 +4,6 @@ import com.trtr.chem.Heat;
 import com.trtr.chem.LimeChemistry;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.ReactionRegistry;
-import com.trtr.chem.TRTRReactions;
 import com.trtr.chem.TRTRSubstances;
 
 /**
@@ -23,8 +22,6 @@ public final class LimeRules {
     /** 水硬石灰：黏土占 10～20%（摩尔）。 */
     public static final double HYDRAULIC_MIN_CLAY = 0.10;
     public static final double HYDRAULIC_MAX_CLAY = 0.20;
-    /** 砂浆硬化约 10 分钟。方块靠随机刻推进：每次随机刻 1/9 的概率硬化。 */
-    public static final int MORTAR_SET_SECONDS = 600;
     public static final int MORTAR_CURE_ODDS = 9;
     /** 默认随机刻速度 3 时，一个方块平均每 4096 ÷ 3 刻被抽中一次。 */
     public static final double RANDOM_TICK_INTERVAL_SECONDS = 4096.0 / 3.0 / 20.0;
@@ -132,12 +129,6 @@ public final class LimeRules {
         return Math.max(0, AGEING_TICKS - (nowTick - slakedAtTick));
     }
 
-    /** 砂浆硬化：熟石灰吸收 CO2 变回方解石。 */
-    public static Mixture carbonate(Mixture putty, double carbonDioxideMol) {
-        Mixture exposed = putty.atTemperature(Heat.AMBIENT_K).plus(TRTRSubstances.CARBON_DIOXIDE, carbonDioxideMol);
-        return LimeChemistry.LIME_CARBONATION.solve(exposed).output().withoutGases();
-    }
-
     /** 砂浆方块硬化的期望时间（秒）。 */
     public static double expectedCureSeconds() {
         return RANDOM_TICK_INTERVAL_SECONDS * MORTAR_CURE_ODDS;
@@ -160,10 +151,6 @@ public final class LimeRules {
     public static Mixture woodAsh() {
         return Mixture.of(Heat.AMBIENT_K, LimeChemistry.POTASSIUM_CARBONATE, 0.3)
                 .plus(TRTRSubstances.CALCIUM_CARBONATE, 1.2).plus(TRTRSubstances.SILICA, 0.5);
-    }
-
-    public static int ashFrom(int firewoodBurnt) {
-        return firewoodBurnt / FIREWOOD_PER_ASH;
     }
 
     /** 淋洗：可溶的碱进溶液，蒸干得到；其余留作灰渣。 */

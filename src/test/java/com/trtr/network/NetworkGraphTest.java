@@ -1,14 +1,17 @@
 package com.trtr.network;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.ArrayDeque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Random;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /** 网络图（docs/023 网络、docs/026）：连通分量的增量维护、上限、缺席节点。 */
@@ -28,122 +31,97 @@ class NetworkGraphTest {
         return graph;
     }
 
+    /** 随机加、删、换、断、连几千步，每一步增量维护的分量都要等于从头洪水填充的结果。 */
     @Test
-    void adjacentNodesFormOneNetwork() {
-        NetworkGraph<Integer, String, String> graph = chain(5, 100);
-        assertEquals(1, graph.components().size());
-        assertEquals(5, graph.component(0).size());
-        assertSame(graph.component(0), graph.component(4));
-        assertEquals("node3", graph.node(3));
-        assertEquals("shaft", graph.links(2).get(3));
-        assertEquals(2, graph.links(2).size());
+    void componentsAlwaysMatchAFloodFill() {
+        Random random = new Random(11);
+        for (int cap : new int[] {1000, 6}) {
+            NetworkGraph<Integer, String, String> graph = new NetworkGraph<>(cap);
+            Map<Integer, Set<Integer>> expected = new HashMap<>();
+            for (int step = 0; step < 4000; step++) {
+                int key = random.nextInt(30);
+                int other = random.nextInt(30);
+                switch (random.nextInt(5)) {
+                    case 0, 1 -> { // also names neighbours the graph does not hold (unloaded chunks)
+                        int[] named = random.ints(random.nextInt(4), 0, 30).filter(n -> n != key).toArray();
+                        Map<Integer, Set<Integer>> after = copyWithout(expected, key);
+                        after.put(key, new HashSet<>());
+                        for (int n : named) if (after.containsKey(n)) connect(after, key, n);
+                        if (flood(after, key).size() <= cap) {
+                            assertEquals(NetworkGraph.AddResult.ADDED, graph.add(key, "n" + step, links(named)));
+                            expected = after;
+                        } else {
+                            assertEquals(NetworkGraph.AddResult.TOO_LARGE, graph.add(key, "n" + step, links(named)));
+                            expected = copyWithout(expected, key); // a node added again is taken out first
+                        }
+                    }
+                    case 2 -> {
+                        graph.remove(key);
+                        expected = copyWithout(expected, key);
+                    }
+                    case 3 -> {
+                        graph.disconnect(key, other);
+                        if (expected.containsKey(key) && expected.containsKey(other)) {
+                            expected.get(key).remove(other);
+                            expected.get(other).remove(key);
+                        }
+                    }
+                    default -> {
+                        if (graph.connect(key, other, "belt")) connect(expected, key, other);
+                        else if (key != other && expected.containsKey(key) && expected.containsKey(other)) {
+                            assertTrue(flood(expected, key).size() + flood(expected, other).size() > cap);
+                        }
+                    }
+                }
+                Set<Set<Integer>> pieces = new HashSet<>();
+                for (int node : expected.keySet()) {
+                    Set<Integer> piece = flood(expected, node);
+                    pieces.add(piece);
+                    assertEquals(piece.size(), graph.component(node).size());
+                    assertEquals(expected.get(node), graph.links(node).keySet());
+                    for (int member : piece) assertSame(graph.component(node), graph.component(member));
+                    assertTrue(piece.size() <= cap);
+                }
+                assertEquals(pieces.size(), graph.components().size());
+                assertEquals(expected.size(), graph.size());
+            }
+        }
+    }
+
+    private static void connect(Map<Integer, Set<Integer>> graph, int a, int b) {
+        graph.get(a).add(b);
+        graph.get(b).add(a);
+    }
+
+    private static Map<Integer, Set<Integer>> copyWithout(Map<Integer, Set<Integer>> graph, int key) {
+        Map<Integer, Set<Integer>> copy = new HashMap<>();
+        graph.forEach((node, links) -> {
+            if (node == key) return;
+            Set<Integer> kept = new HashSet<>(links);
+            kept.remove(key);
+            copy.put(node, kept);
+        });
+        return copy;
+    }
+
+    private static Set<Integer> flood(Map<Integer, Set<Integer>> graph, int start) {
+        Set<Integer> seen = new HashSet<>(Set.of(start));
+        ArrayDeque<Integer> open = new ArrayDeque<>(seen);
+        while (!open.isEmpty()) {
+            for (int next : graph.get(open.pop())) if (seen.add(next)) open.add(next);
+        }
+        return seen;
     }
 
     @Test
-    void removingAMiddleNodeSplitsTheNetwork() {
+    void theLargerPieceKeepsItsIdentityWhenANetworkSplits() {
         NetworkGraph<Integer, String, String> graph = chain(7, 100);
         NetworkGraph.Component<Integer> before = graph.component(0);
         graph.remove(2);
         assertEquals(2, graph.components().size());
-        assertEquals(2, graph.component(0).size());
-        assertEquals(4, graph.component(6).size());
         assertNotSame(graph.component(0), graph.component(6));
-        assertNull(graph.component(2));
-        assertFalse(graph.contains(2));
         // The larger piece keeps the identity (and so its settlement phase).
         assertSame(before, graph.component(6));
-        assertTrue(graph.links(1).keySet().equals(java.util.Set.of(0)));
-    }
-
-    @Test
-    void removingAnEndOrALoopMemberDoesNotSplit() {
-        NetworkGraph<Integer, String, String> graph = chain(4, 100);
-        graph.add(4, "closing", links(3, 0)); // ring 0-1-2-3-4-0
-        NetworkGraph.Component<Integer> ring = graph.component(0);
-        graph.remove(2);
-        assertEquals(1, graph.components().size());
-        assertSame(ring, graph.component(1));
-        assertEquals(4, ring.size());
-        graph.remove(0);
-        graph.remove(1);
-        assertEquals(1, graph.components().size());
-        assertEquals(2, graph.component(3).size());
-    }
-
-    @Test
-    void aNewNodeMergesTheNetworksItTouches() {
-        NetworkGraph<Integer, String, String> graph = new NetworkGraph<>(100);
-        graph.add(1, "a", links());
-        graph.add(3, "b", links());
-        graph.add(5, "c", links());
-        assertEquals(3, graph.components().size());
-        graph.add(2, "bridge", links(1, 3));
-        assertEquals(2, graph.components().size());
-        assertSame(graph.component(1), graph.component(3));
-        assertEquals(3, graph.component(2).size());
-        assertEquals(1, graph.component(5).size());
-    }
-
-    @Test
-    void absentNeighboursAreIgnoredUntilTheyJoin() {
-        NetworkGraph<Integer, String, String> graph = new NetworkGraph<>(100);
-        // 2 is in an unloaded chunk: 1 names it, the graph does not know it.
-        graph.add(1, "loaded", links(2));
-        assertEquals(1, graph.component(1).size());
-        assertTrue(graph.links(1).isEmpty());
-        // The chunk loads; the newcomer brings the link with it.
-        graph.add(2, "arrives", links(1));
-        assertEquals(2, graph.component(1).size());
-        assertEquals("shaft", graph.links(1).get(2));
-        // And unloads again.
-        graph.remove(2);
-        assertEquals(1, graph.component(1).size());
-    }
-
-    @Test
-    void theCapRefusesTheNodeThatWouldExceedIt() {
-        assertEquals(4096, NetworkGraph.MAX_NODES);
-        NetworkGraph<Integer, String, String> graph = new NetworkGraph<>();
-        for (int i = 0; i < NetworkGraph.MAX_NODES; i++) {
-            assertEquals(NetworkGraph.AddResult.ADDED, graph.add(i, "n", i == 0 ? links() : links(i - 1)));
-        }
-        assertEquals(NetworkGraph.AddResult.TOO_LARGE, graph.add(NetworkGraph.MAX_NODES, "n", links(NetworkGraph.MAX_NODES - 1)));
-        assertFalse(graph.contains(NetworkGraph.MAX_NODES));
-        assertEquals(NetworkGraph.MAX_NODES, graph.component(0).size());
-        assertEquals(1, graph.components().size());
-        // Unconnected it is welcome: the cap is per network.
-        assertEquals(NetworkGraph.AddResult.ADDED, graph.add(NetworkGraph.MAX_NODES, "n", links()));
-    }
-
-    @Test
-    void aBridgeBetweenTwoNetworksIsRefusedWhenTheSumIsTooLarge() {
-        NetworkGraph<Integer, String, String> graph = new NetworkGraph<>(5);
-        for (int i = 0; i < 3; i++) graph.add(i, "left", i == 0 ? links() : links(i - 1));
-        for (int i = 10; i < 13; i++) graph.add(i, "right", i == 10 ? links() : links(i - 1));
-        assertEquals(NetworkGraph.AddResult.TOO_LARGE, graph.add(5, "bridge", links(2, 10)));
-        assertEquals(2, graph.components().size());
-        assertEquals(3, graph.component(0).size());
-        assertFalse(graph.connect(2, 10, "belt"));
-        graph.remove(12);
-        assertTrue(graph.connect(2, 10, "belt"));
-        assertEquals(1, graph.components().size());
-        assertEquals("belt", graph.links(2).get(10));
-    }
-
-    @Test
-    void disconnectingALinkSplitsAndReplacingANodeRelinksIt() {
-        NetworkGraph<Integer, String, String> graph = chain(4, 100);
-        graph.disconnect(1, 2);
-        assertEquals(2, graph.components().size());
-        assertEquals(2, graph.component(0).size());
-        // A clutch re-engaging: the same key is added again with its links.
-        graph.add(2, "clutch", links(1, 3));
-        assertEquals(1, graph.components().size());
-        assertEquals("clutch", graph.node(2));
-        // ... and opening: same key, no links.
-        graph.add(2, "clutch", links());
-        assertEquals(3, graph.components().size());
-        assertEquals(4, graph.size());
     }
 
     @Test

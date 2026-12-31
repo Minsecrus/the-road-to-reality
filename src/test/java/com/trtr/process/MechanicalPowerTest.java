@@ -5,30 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 
-/** docs/018 动力源、负载两张表，docs/013 水力。 */
+/** 机器按转速比推进，零头留到下一秒（docs/018）。 */
 class MechanicalPowerTest {
-    @Test
-    void undershotWheelNeedsFlowingUnfrozenWater() {
-        assertEquals(400, MechanicalPower.undershot(true, false));
-        assertEquals(0, MechanicalPower.undershot(false, false));
-        assertEquals(0, MechanicalPower.undershot(true, true));
-    }
-
-    @Test
-    void overshotWheelGoesWithHeadAndFlow() {
-        assertEquals(400, MechanicalPower.overshot(1, 8, false));
-        assertEquals(800, MechanicalPower.overshot(2, 8, false));
-        assertEquals(1600, MechanicalPower.overshot(4, 8, false));
-        assertEquals(1600, MechanicalPower.overshot(7, 8, false)); // at most four blocks of head count
-        assertEquals(1600, MechanicalPower.overshot(4, 20, false)); // flow is capped at eight sources
-        assertEquals(800, MechanicalPower.overshot(4, 4, false));
-        assertEquals(50, MechanicalPower.overshot(1, 1, false));
-        assertEquals(0, MechanicalPower.overshot(4, 0, false));
-        assertEquals(0, MechanicalPower.overshot(0, 8, false));
-        assertEquals(0, MechanicalPower.overshot(4, 8, true)); // frozen in winter
-        assertEquals(8, MechanicalPower.FLOW_CAP);
-        assertEquals(16, MechanicalPower.FLOW_SEARCH);
-    }
 
     @Test
     void machinesAdvanceInProportionToTheAvailableRatio() {

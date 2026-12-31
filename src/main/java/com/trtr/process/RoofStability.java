@@ -77,16 +77,6 @@ public final class RoofStability {
         return shortSide(runX, runZ) > rock.span();
     }
 
-    /** 超跨后这一分钟是否塌落；roll 是 [0,1) 的随机数。 */
-    public static boolean collapses(RockClass rock, int runX, int runZ, double roll) {
-        return exceeds(rock, runX, runZ) && roll < rock.collapseChancePerMinute();
-    }
-
-    /** 超跨状态下撑过 minutes 分钟的概率。 */
-    public static double survival(RockClass rock, int minutes) {
-        return Math.pow(1.0 - rock.collapseChancePerMinute(), minutes);
-    }
-
     /**
      * 在一张"无支撑顶板"平面图上量 (x, z) 处的连续长度。axisX 为真沿 x 量。
      * 图外视为有支撑。

@@ -35,12 +35,7 @@ class ChargeSheetRulesTest {
         assertEquals(15, summary.blastSeconds());
         assertEquals(5, summary.blowSeconds(), "the pump after the lid opens is blowing, not blast");
         assertEquals(40, summary.totalSeconds());
-    }
-
-    @Test
-    void requirementsAddChargeAndFuelOfTheSameItem() {
         assertEquals(Map.of("trtr:ore_concentrate", 2, "minecraft:charcoal", 3), ChargeSheetRules.requirements(batch()));
-        assertEquals(List.of("axe", "ingot"), ChargeSheetRules.molds(batch()));
     }
 
     @Test

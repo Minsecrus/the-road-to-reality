@@ -115,17 +115,7 @@ public final class SettlerRules {
      * @param market 集市上买得到东西
      */
     public record Needs(boolean fed, boolean housed, boolean salt, int foodKinds, boolean clothing, boolean pottery,
-            boolean polluted, boolean attacked, boolean door, boolean water, boolean safe, boolean market) {
-        /** 只给前八项：住处有门、有井，没有额外的舒适。 */
-        public Needs(boolean fed, boolean housed, boolean salt, int foodKinds, boolean clothing, boolean pottery,
-                boolean polluted, boolean attacked) {
-            this(fed, housed, salt, foodKinds, clothing, pottery, polluted, attacked, true, true, false, false);
-        }
-
-        public static Needs comfortable() {
-            return new Needs(true, true, true, 1, false, false, false, false);
-        }
-    }
+            boolean polluted, boolean attacked, boolean door, boolean water, boolean safe, boolean market) {}
 
     /**
      * 满意度 0～100。基准 60；断粮 −20（表里只写了"断粮 3 日离开"，这里另加当日的不满）；

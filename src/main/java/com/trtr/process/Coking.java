@@ -114,11 +114,5 @@ public final class Coking {
                 AMMONIA_MOL_PER_COAL * coalBlocks, lostSulfur);
     }
 
-    /** 焦炭里的碳不能多于煤里的碳。 */
-    public static boolean carbonConserved(int coalBlocks, Method method) {
-        return batch(coalBlocks, method).coke() * COKE_CARBON_MOL
-                <= coalBlocks * coal().amountOf(TRTRSubstances.CARBON) + 1e-9;
-    }
-
     private Coking() {}
 }

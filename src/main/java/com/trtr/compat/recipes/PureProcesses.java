@@ -17,7 +17,6 @@ import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Reaction;
 import com.trtr.chem.ReactionRegistry;
-import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRReactions;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.process.Blasting;
@@ -61,12 +60,6 @@ public final class PureProcesses {
         entries.addAll(rockBreaking());
         entries.addAll(reactions(extraReactions));
         return entries;
-    }
-
-    /** 本类覆盖的类别；其余类别要有物品注册表，由 GameProcesses 给出。 */
-    public static Set<ProcessCategory> categories() {
-        return Set.of(ProcessCategory.CHARCOAL_HEAP, ProcessCategory.DRESSING, ProcessCategory.CRUCIBLE,
-                ProcessCategory.BRONZE, ProcessCategory.ROCK_BREAKING, ProcessCategory.REACTION);
     }
 
     // ---- 柴堆烧炭

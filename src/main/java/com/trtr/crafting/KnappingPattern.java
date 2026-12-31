@@ -42,20 +42,5 @@ public final class KnappingPattern {
     /** 敲掉的格数：边角料的多少。 */
     public static int offcuts(int target) { return SIZE * SIZE - Integer.bitCount(target & FULL); }
 
-    /** 从整块燧石出发，只敲目标之外、且已经露出边缘的格子，能否敲出目标形状。 */
-    public static boolean reachable(int target) {
-        int mask = FULL;
-        boolean progress = true;
-        while (progress && mask != target) {
-            progress = false;
-            for (int cell = 0; cell < SIZE * SIZE; cell++) {
-                if ((target & (1 << cell)) == 0 && canChip(mask, cell)) {
-                    mask &= ~(1 << cell);
-                    progress = true;
-                }
-            }
-        }
-        return mask == target;
-    }
     private KnappingPattern() {}
 }

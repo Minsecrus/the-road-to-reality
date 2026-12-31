@@ -39,11 +39,6 @@ public final class RockDamage {
         return strength / resistance(hardness) * 100.0;
     }
 
-    /** 作用之后的 D，封顶 100。 */
-    public static double apply(double damage, double strength, double hardness) {
-        return Math.min(BROKEN, damage + increment(strength, hardness));
-    }
-
     public static boolean broken(double damage) {
         return damage >= BROKEN - 1e-6;
     }

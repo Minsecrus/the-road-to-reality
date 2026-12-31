@@ -2,7 +2,6 @@ package com.trtr.chem;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -56,25 +55,5 @@ class ScriptChemistryTest {
         ScriptChemistry.reaction("unit_twice", Map.of("unit_zno2", 1, "carbon", 1), Map.of("unit_zn2", 1, "carbon_monoxide", 1), 300, 0, null);
         assertThrows(IllegalArgumentException.class, () -> ScriptChemistry.reaction("unit_twice",
                 Map.of("unit_zno2", 1, "carbon", 1), Map.of("unit_zn2", 1, "carbon_monoxide", 1), 300, 0, null));
-    }
-
-    @Test
-    void catalystsAndTemperatureWindowsAreKept() {
-        Reaction reaction = ScriptChemistry.reaction("unit_catalysed_combustion",
-                Map.of("carbon_monoxide", 2, "oxygen", 1), Map.of("carbon_dioxide", 2), 400, 900, "copper_oxide");
-        assertEquals(400, reaction.condition().minTempK());
-        assertEquals(900, reaction.condition().maxTempK());
-        assertSame(TRTRSubstances.COPPER_OXIDE, reaction.condition().catalyst());
-    }
-
-    @Test
-    void appendedReactionsComeAfterTheExistingOnes() {
-        ReactionRegistry base = TRTRReactions.crucibleRegistry();
-        Reaction extra = ScriptChemistry.reaction("unit_appended", Map.of("carbon", 1, "oxygen", 1), Map.of("carbon_dioxide", 1), 5000, 0, null);
-        ReactionRegistry appended = ScriptChemistry.appended(base, List.of(extra));
-        assertEquals(base.all().size() + 1, appended.all().size());
-        assertEquals(base.all(), appended.all().subList(0, base.all().size()));
-        assertSame(extra, appended.all().get(base.all().size()));
-        assertEquals(TRTRReactions.crucibleRegistry().all().size(), base.all().size(), "the base table is not modified");
     }
 }

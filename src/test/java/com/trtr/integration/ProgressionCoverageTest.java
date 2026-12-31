@@ -51,6 +51,9 @@ class ProgressionCoverageTest {
             code = all.toString();
         }
         Set<String> unreachable = unreachable();
+        for (String id : unreachable) {
+            assertTrue(Files.exists(NODES.resolve(id + ".json")), "Unknown node in UNREACHABLE: " + id);
+        }
         List<String> milestones = new ArrayList<>();
         List<String> unawarded = new ArrayList<>();
         try (Stream<Path> nodes = Files.walk(NODES)) {
@@ -71,13 +74,5 @@ class ProgressionCoverageTest {
         assertTrue(milestones.size() > 60, "Most nodes use the milestone trigger, found " + milestones.size());
         assertTrue(unawarded.isEmpty(),
                 unawarded.size() + " node(s) that nothing awards and that are not declared unreachable: " + unawarded);
-    }
-
-    /** UNREACHABLE 只许列真实存在的节点 id，防止拼错后白挂名。 */
-    @Test
-    void theUnreachableListNamesRealNodes() throws IOException {
-        for (String id : unreachable()) {
-            assertTrue(Files.exists(NODES.resolve(id + ".json")), "Unknown node in UNREACHABLE: " + id);
-        }
     }
 }

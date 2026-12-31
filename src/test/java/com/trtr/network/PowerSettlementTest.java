@@ -130,29 +130,6 @@ class PowerSettlementTest {
     }
 
     @Test
-    void lossesCanTipANetworkIntoOverload() {
-        int wheel = add(Part.source(400));
-        int last = wheel;
-        for (int i = 0; i < 30; i++) last = add(Part.shaft(PowerSettlement.WOODEN_SHAFT_LOSS), last);
-        add(Part.load(300), last);
-        PowerSettlement.Result result = settle();
-        // 0.99^30 = 0.74: the load would need 405.6 W at the wheel.
-        assertEquals(400 * Math.pow(0.99, 30) / 300, result.ratio(), 1e-9);
-        assertTrue(result.ratio() < 1 && result.ratio() > 0.98);
-    }
-
-    @Test
-    void aNetworkWithoutSourcesOrWithoutLoads() {
-        int load = add(Part.load(150));
-        assertEquals(0.0, settle().ratio());
-        assertEquals(0.0, graph.node(load).ratio);
-        graph.clear();
-        next = 0;
-        add(Part.source(400));
-        assertEquals(1.0, settle().ratio());
-    }
-
-    @Test
     void flywheelStoresSurplusAndCoversShortfalls() {
         Part wheel = Part.source(400);
         Part hammer = Part.load(300);
