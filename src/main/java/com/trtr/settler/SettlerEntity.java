@@ -398,6 +398,18 @@ public class SettlerEntity extends PathfinderMob {
         offWorkDays = Math.max(0, days);
     }
 
+    /** 过夜时别人替病人做的事（药品模块的医馆用仓库里的药治病）：返回替他好掉的天数。 */
+    public interface NightCare {
+        int treat(ServerLevel level, SettlerEntity settler, boolean infirmary);
+    }
+
+    private static final java.util.List<NightCare> NIGHT_CARE = new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    /** 扩展点：登记一种过夜时的治疗，在养好、记新伤之后结算。 */
+    public static void registerNightCare(NightCare care) {
+        NIGHT_CARE.add(care);
+    }
+
     /**
      * 喝了一天的井水（docs/021 水井）：foul 是这天轮到他喝脏水病倒；mercury 是水里的汞几档，按 {@link SettlerRules#DRINKS_PER_DAY}
      * 瓶记进慢性负荷，过了线也病倒。补算许多天时 elapsed 为真，先让负荷消退一天。返回今天有没有病倒。
@@ -476,6 +488,10 @@ public class SettlerEntity extends PathfinderMob {
     boolean endDay(int civLevel, SettlerRules.Needs needs, int moralePenalty, boolean paid, boolean infirmary) {
         offWorkDays = SettlerRules.offWorkAfterNight(offWorkDays, infirmary, injuredToday, poisonedToday);
         injuredToday = false;
+        // 医馆里有药就真的治（药品模块的 Clinic），没有就还是只能躺着养。
+        if (offWorkDays > 0 && level() instanceof ServerLevel server) {
+            for (NightCare care : NIGHT_CARE) care.treat(server, this, infirmary);
+        }
         heal(infirmary ? 10 : 4); // a night's rest: the lungs and the burns mend slowly, faster under the infirmary sign
         this.civLevel = civLevel;
         this.paid = paid;

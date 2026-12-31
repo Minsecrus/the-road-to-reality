@@ -26,9 +26,9 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 木干馏釜（docs/038 甲醇）：铸铁釜砌在砖里，装原木，下面生火隔绝空气加热。
- * 旁边架冷凝器、冷凝器下放容器，木醋液（甲醇和水）凝进去；木炭和木焦油留在釜里，空手取出。
- * 没有冷凝器就都散掉。产率按硬木干馏的手册值取整：100 份木头出 25 份炭、1.6 份甲醇、10 份焦油
- * （木醋液里的醋酸这一级从简，docs/038）。
+ * 旁边架冷凝器、冷凝器下放容器，木醋液（醋酸、甲醇和水）凝进去；木炭和木焦油留在釜里，空手取出。
+ * 没有冷凝器就都散掉。产率按硬木干馏的手册值取整：100 份木头出 25 份炭、1.6 份甲醇、6 份醋酸、10 份焦油
+ * （醋酸是药一章的起点，docs/050）。
  */
 public class WoodRetortBlockEntity extends SynthesisBlockEntity {
     public static final int CAPACITY_LOGS = 8;
@@ -39,6 +39,8 @@ public class WoodRetortBlockEntity extends SynthesisBlockEntity {
     /** 每根原木的产出。 */
     public static final int CHARCOAL_PER_LOG = 1;
     public static final double METHANOL_MOL_PER_LOG = 0.4;
+    /** 醋酸：按质量是甲醇的四倍上下（100 份木头 1.6 份甲醇、6 份醋酸），摩尔数约两倍。 */
+    public static final double ACETIC_ACID_MOL_PER_LOG = 0.8;
     public static final double LIQUOR_WATER_MB_PER_LOG = 25;
     public static final int LOGS_PER_TAR = 4;
     /** 每根原木的不凝木煤气（CO、CH4、CO2 按发生炉的习惯并记）。 */
@@ -103,11 +105,14 @@ public class WoodRetortBlockEntity extends SynthesisBlockEntity {
         BlockPos condenser = condenser();
         if (condenser != null && level.getBlockEntity(condenser.below()) instanceof VesselBlockEntity vessel) {
             vessel.fill(Solution.of(batch * LIQUOR_WATER_MB_PER_LOG,
-                    Mixture.of(Heat.AMBIENT_K, OrganicSubstances.METHANOL, batch * METHANOL_MOL_PER_LOG), Heat.AMBIENT_K));
+                    Mixture.of(Heat.AMBIENT_K, OrganicSubstances.METHANOL, batch * METHANOL_MOL_PER_LOG)
+                            .plus(com.trtr.chem.PharmaSubstances.ACETIC_ACID, batch * ACETIC_ACID_MOL_PER_LOG),
+                    Heat.AMBIENT_K));
             Atmosphere.release(server, condenser, woodGas);
         } else {
             Atmosphere.release(server, worldPosition.above(), woodGas
-                    .plus(OrganicSubstances.METHANOL, batch * METHANOL_MOL_PER_LOG));
+                    .plus(OrganicSubstances.METHANOL, batch * METHANOL_MOL_PER_LOG)
+                    .plus(com.trtr.chem.PharmaSubstances.ACETIC_ACID, batch * ACETIC_ACID_MOL_PER_LOG));
         }
         sound(SoundEvents.FIRE_EXTINGUISH, 0.8F);
     }
