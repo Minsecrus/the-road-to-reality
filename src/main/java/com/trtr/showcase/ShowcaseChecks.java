@@ -110,6 +110,21 @@ final class ShowcaseChecks {
         });
         check(lines, level, Hall.IRONWORKS, "automation", o -> "kiln lamp lit="
                 + level.getBlockState(o.offset(3, 0, 1)).getValue(BlockStateProperties.LIT));
+        check(lines, level, Hall.SETTLER, "settlement", o -> {
+            StringBuilder heading = new StringBuilder();
+            for (int z = 18; z <= 23; z++) {
+                heading.append(" [");
+                for (int x = 38; x <= 40; x++) heading.append(id(level.getBlockState(o.offset(x, 0, z)))).append(x < 40 ? "," : "]");
+            }
+            StringBuilder tools = new StringBuilder();
+            for (BlockPos chest : new BlockPos[] {o.offset(22, 0, 8), o.offset(23, 0, 8), o.offset(23, 0, 9)}) {
+                if (level.getBlockEntity(chest) instanceof Container box) {
+                    for (int slot = 0; slot < box.getContainerSize(); slot++) if (!box.getItem(slot).isEmpty()) tools.append(box.getItem(slot)).append(", ");
+                }
+                tools.append("| ");
+            }
+            return "miner's heading:" + heading + "; chests: " + tools;
+        });
         return lines;
     }
 

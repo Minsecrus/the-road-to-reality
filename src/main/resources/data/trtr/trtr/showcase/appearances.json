@@ -2003,10 +2003,10 @@
     "trtr:mine_fan[facing=east,running=false]"
   ],
   "trtr:mine_flag": [
-    "trtr:mine_flag[facing=north]",
-    "trtr:mine_flag[facing=south]",
-    "trtr:mine_flag[facing=west]",
-    "trtr:mine_flag[facing=east]"
+    "trtr:mine_flag[facing=north,way=level]",
+    "trtr:mine_flag[facing=south,way=level]",
+    "trtr:mine_flag[facing=west,way=level]",
+    "trtr:mine_flag[facing=east,way=level]"
   ],
   "trtr:mirabilite_crust": [
     "trtr:mirabilite_crust"

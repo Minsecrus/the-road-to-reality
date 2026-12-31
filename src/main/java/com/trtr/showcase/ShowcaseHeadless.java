@@ -141,7 +141,8 @@ public final class ShowcaseHeadless {
             for (int slot = 0; slot < settler.inventory().getContainerSize(); slot++) carried += settler.inventory().getItem(slot).getCount();
             lines.add("SETTLER " + (settler.isTrader() ? "trader" : settler.profession() == null ? "idle" : settler.profession().id())
                     + " at " + settler.blockPosition().toShortString()
-                    + (settler.workstation() == null ? "" : ", station " + settler.workstation().toShortString()) + ", carrying " + carried);
+                    + (settler.workstation() == null ? "" : ", station " + settler.workstation().toShortString()) + ", carrying " + carried
+                    + (com.trtr.settler.Profession.reported(settler).isEmpty() ? "" : ", says: " + net.minecraft.network.chat.Component.translatable(com.trtr.settler.Profession.reported(settler)).getString()));
         }
         try {
             Files.write(Path.of("showcase-report.txt"), lines, StandardCharsets.UTF_8);

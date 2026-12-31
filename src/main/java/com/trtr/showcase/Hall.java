@@ -1,5 +1,7 @@
 package com.trtr.showcase;
 
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -7,8 +9,8 @@ import java.util.Set;
 
 /** The halls of the exhibition street, in progression order. One slot of the street each. */
 public enum Hall {
-    STONE, FIRE("core"), BRONZE("bronze"), ROCKBREAK("rockbreak"), LIME("lime"), FORGE("forge"), BLOOMERY("bloomery"),
-    LEADSILVER("leadsilver"), POWER("power"), DRESSING("dressing"), MINEWORKS("mineworks", "haulage", "ropeway"), FLUID("fluid"), LIFE("life"),
+    STONE, FIRE("core"), BRONZE("bronze"), ROCKBREAK("rockbreak"), LIME("lime", "furnacegear"), FORGE("forge"), BLOOMERY("bloomery"),
+    LEADSILVER("leadsilver"), POWER("power"), DRESSING("dressing"), MINEWORKS("mineworks", "haulage", "ropeway", "stockpile"), FLUID("fluid"), LIFE("life"),
     GEOLOGY("geology"), IRONWORKS("ironworks", "ordnance"), CHEMWORKS("chemworks", "latechem"), ELECTRIC("electric"),
     SYNTHESIS("synthesis", "raremetals"), ENVIRONMENT("environment"), SETTLER("settler", "civ", "barge"), KNOWLEDGE("knowledge"),
     /** Whatever belongs to a module no hall claims: content added after this layout was written. */
@@ -22,6 +24,33 @@ public enum Hall {
             "spear_point", "spear_thrower", "arrowhead", "digging_stick", "bone_needle", "sinew", "horn", "withe", "bark",
             "resin", "pitch_glue", "hot_stone", "ember_jar", "raw_fat", "water_skin", "grass_bed", "lean_to", "wicker_basket",
             "bark_box", "meat_rack", "boiling_pit", "tapped_spruce_log");
+
+    /** The stretches of the street, each with its own ground and gates, so that a visitor sees where one age ends. */
+    public enum Era {
+        STONE_AND_FIRE(Blocks.WHITE_TERRACOTTA, Blocks.STRIPPED_OAK_WOOD, Blocks.OAK_PLANKS),
+        KILN_AND_IRON(Blocks.LIGHT_GRAY_TERRACOTTA, Blocks.BRICKS, Blocks.BRICKS),
+        POWER_AND_MINE(Blocks.LIGHT_GRAY_CONCRETE, Blocks.STONE_BRICKS, Blocks.CHISELED_STONE_BRICKS),
+        INDUSTRY(Blocks.WHITE_CONCRETE, Blocks.POLISHED_DEEPSLATE, Blocks.WAXED_CUT_COPPER),
+        LAND_AND_PEOPLE(Blocks.MOSS_BLOCK, Blocks.MOSSY_STONE_BRICKS, Blocks.MOSSY_STONE_BRICKS);
+
+        public final Block floor, pillar, lintel;
+
+        Era(Block floor, Block pillar, Block lintel) {
+            this.floor = floor;
+            this.pillar = pillar;
+            this.lintel = lintel;
+        }
+    }
+
+    public Era era() {
+        return switch (this) {
+            case STONE, FIRE, BRONZE, ROCKBREAK -> Era.STONE_AND_FIRE;
+            case LIME, FORGE, BLOOMERY, LEADSILVER -> Era.KILN_AND_IRON;
+            case POWER, DRESSING, MINEWORKS, FLUID -> Era.POWER_AND_MINE;
+            case IRONWORKS, CHEMWORKS, ELECTRIC, SYNTHESIS -> Era.INDUSTRY;
+            case LIFE, GEOLOGY, ENVIRONMENT, SETTLER, KNOWLEDGE, ANNEX -> Era.LAND_AND_PEOPLE;
+        };
+    }
 
     private final List<String> modules;
 
