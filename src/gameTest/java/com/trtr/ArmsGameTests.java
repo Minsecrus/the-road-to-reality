@@ -238,6 +238,18 @@ public class ArmsGameTests {
             furnace.stepSecond();
         }
         helper.assertTrue(!furnace.outputs().isEmpty() && furnace.outputs().getFirst().is(ArmsModule.CERAMIC_PLATE.get()) && furnace.outputs().getFirst().getCount() == 2, "Two plates fired: " + furnace.outputs());
+        // and the same furnace sinters PTFE resin into sheet, two of resin to one
+        helper.setBlock(AT.east(), Blocks.AIR);
+        helper.setBlock(AT.east(), com.trtr.electric.ElectricModule.RESISTANCE_FURNACE.get());
+        ElectricFurnaceBlockEntity sinter = (ElectricFurnaceBlockEntity) helper.getBlockEntity(AT.east());
+        for (int n = 0; n < 6; n++) helper.assertTrue(sinter.insert(new ItemStack(com.trtr.polymer.PolymerModule.PTFE_RESIN.get())), "It takes PTFE resin, piece " + n);
+        sinter.setOn(true);
+        for (int second = 0; second < 900 && sinter.outputs().isEmpty(); second++) {
+            sinter.supply(1);
+            sinter.stepSecond();
+        }
+        helper.assertTrue(!sinter.outputs().isEmpty() && sinter.outputs().getFirst().is(com.trtr.polymer.PolymerModule.PTFE_SHEET.get())
+                && sinter.outputs().getFirst().getCount() == 3, "Six of resin sinter to three sheets: " + sinter.outputs());
 
         ItemStack tip = new ItemStack(ArmsModule.CARBIDE_TIP.get()), brass = new ItemStack(com.trtr.leadsilver.LeadSilverModule.BRASS_INGOT.get());
         ItemStack head = SteelStock.treated(ToolKind.PICKAXE.head(), "steel", 30), none = ItemStack.EMPTY;

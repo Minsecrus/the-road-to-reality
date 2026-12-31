@@ -8,30 +8,30 @@ icon: trtr:iron_sword
 
 ## 一张表看完
 
-热处理都做对时的数。攻击速度：剑和矛 1.6，斧 0.9，刀 2.2。
+热处理都做对时的数。攻击速度：剑和矛 1.6，斧 0.9，刀 2.2。铁剑、钢剑、弹簧钢剑、高速钢剑是同一种剑条用不同的料锻的，做出来名字会变；斧、矛、刀、镐、锹也一样。
 
 | | 伤害 | 护甲 | 韧性 | 减速 | 耐久 |
 |---|---|---|---|---|---|
-| 青铜剑（锡一成，锻满） | 6 | | | | 320 |
-| 铁剑 | 6 | | | | 350 |
-| 钢剑（紫回火） | 10 | | | | 600 |
-| 弹簧钢剑 | 11 | | | | 4000 |
-| 高速钢剑 | 15 | | | | 5000 |
+| <Item id="trtr:copper_sword" name="青铜剑" look="bronze_sword" />（锡一成，锻满） | 6 | | | | 320 |
+| <Item id="trtr:iron_sword" /> | 6 | | | | 350 |
+| <Item id="trtr:iron_sword" name="钢剑" look="steel_sword" />（紫回火） | 10 | | | | 600 |
+| <Item id="trtr:iron_sword" name="弹簧钢剑" look="steel_sword" /> | 11 | | | | 4000 |
+| <Item id="trtr:iron_sword" name="高速钢剑" look="steel_sword" /> | 15 | | | | 5000 |
 | <Item id="trtr:carbide_sword" /> | 18 | | | | 8000 |
-| 斧 | 剑的 1.3 倍，铁的 9 | | | | 同剑 |
-| 矛（多够 1.5 格，不能横扫） | 剑的 0.9 倍，铁的 5.5 | | | | 剑的九成 |
-| 刀 | 剑的 0.6 倍，铁的 5 | | | | 剑的八成 |
-| 钢弩（紫回火，张弦 1.8 秒） | 平均 14 | | | | 480 |
+| <Item id="trtr:iron_axe" name="斧" /> | 剑的 1.3 倍，铁的 9 | | | | 同剑 |
+| <Item id="trtr:iron_spear" name="矛" />（多够 1.5 格，不能横扫） | 剑的 0.9 倍，铁的 5.5 | | | | 剑的九成 |
+| <Item id="trtr:iron_knife" name="刀" /> | 剑的 0.6 倍，铁的 5 | | | | 剑的八成 |
+| <Item id="trtr:iron_crossbow" name="钢弩" />（紫回火，张弦 1.8 秒） | 平均 14 | | | | 480 |
 | <Item id="trtr:compound_crossbow" />（张弦 1.25 秒） | 平均 22 | | | | 3200 |
-| 棉甲一套 | | 8 | 0 | | 90～130 |
-| 青铜甲一套 | | 13 | 0 | 4% | 150～220 |
-| 锁子甲一套 | | 15 | 1 | 3% | 熟铁丝 130～190，钢丝翻倍 |
-| 板甲一套 | | 19 | 6 | 8% | 360～530，合金钢翻倍 |
-| 尼龙背心 | | 6 | 2 | | 1000 |
-| 插板背心一套 | | 20 | 16 | 3% | 1300～1800 |
+| <Item id="trtr:quilted_jacket" name="棉甲" />一套 | | 8 | 0 | | 90～130 |
+| <Item id="trtr:bronze_cuirass" name="青铜甲" />一套 | | 13 | 0 | 4% | 150～220 |
+| <Item id="trtr:mail_hauberk" name="锁子甲" />一套 | | 15 | 1 | 3% | 熟铁丝 130～190，钢丝翻倍 |
+| <Item id="trtr:plate_cuirass" name="板甲" />一套 | | 19 | 6 | 8% | 360～530，合金钢翻倍 |
+| <Item id="trtr:nylon_vest" /> | | 6 | 2 | | 1000 |
+| <Item id="trtr:plate_vest" />一套 | | 20 | 16 | 3% | 1300～1800 |
 | <Item id="trtr:carbide_pickaxe" />（硬度 9.5，速度 12） | | | | | 8000 |
-| 高锰钢锹（速度 12） | | | | | 8000 |
-| 铬钢工具 / 高速钢工具 | | | | | 1800 / 5000 |
+| <Item id="trtr:iron_shovel" name="高锰钢锹" look="steel_shovel" />（速度 12） | | | | | 8000 |
+| <Item id="trtr:iron_pickaxe" name="铬钢、高速钢工具" look="steel_pickaxe" /> | | | | | 1800 / 5000 |
 
 插板背心一套在护甲以外再挡掉物理伤害的 35%、箭和爆炸的 60%，四件各担一份，少穿一件少一份。尼龙背心另外挡掉箭和爆炸的 40%。
 

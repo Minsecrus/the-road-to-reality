@@ -1170,6 +1170,11 @@ public final class ClientCheck {
         plan.add(await("the scribe's screen", () -> minecraft.screen instanceof com.trtr.settler.client.ScribeScreen, 20 * 20));
         plan.add(waitTicks(10));
         plan.addAll(shot("screen_scribe_1.png", "screen", "settler", array("ScribeScreen, a book that can be written, one being copied, two on order")));
+        // With the mouse, as a player does it: order what is chosen, then strike the first off the list.
+        plan.add(act("click Order", () -> click(Component.translatable("screen.trtr.scribe.order").getString())));
+        plan.add(await("the order to reach the lectern and come back", () -> scribeOrders() == 3 && buttons(" ×") == 3, 20 * 10));
+        plan.add(act("click the first order away", () -> click(" ×")));
+        plan.add(await("the order to be struck off", () -> scribeOrders() == 2 && buttons(" ×") == 2, 20 * 10));
         plan.add(act("choose a book that cannot be written yet", () -> {
             if (minecraft.screen instanceof com.trtr.settler.client.ScribeScreen screen) {
                 screen.choose(net.minecraft.world.item.enchantment.Enchantments.EFFICIENCY.location(), 4);
@@ -1179,6 +1184,29 @@ public final class ClientCheck {
         plan.addAll(shot("screen_scribe_2.png", "screen", "settler", array("ScribeScreen, Efficiency IV: which deeds and how many shelves are lacking")));
         plan.add(act("close the scribe's screen", () -> minecraft.setScreen(HOLD)));
         plan.add(waitTicks(5));
+    }
+
+    private static int scribeOrders() {
+        MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
+        BlockPos desk = server.getPlayerList().getPlayers().getFirst().blockPosition().offset(2, 0, 0);
+        return com.trtr.settler.SettlementData.get(server.overworld()).at(desk).openDesk(desk).orders().size();
+    }
+
+    private static java.util.stream.Stream<net.minecraft.client.gui.components.Button> labelled(String part) {
+        return Minecraft.getInstance().screen.children().stream().filter(net.minecraft.client.gui.components.Button.class::isInstance)
+                .map(net.minecraft.client.gui.components.Button.class::cast).filter(button -> button.getMessage().getString().contains(part));
+    }
+
+    private static int buttons(String part) {
+        return (int) labelled(part).count();
+    }
+
+    /** 在写着这几个字的第一个按钮正中按一下鼠标左键：走界面自己的点击，不直接调按钮。 */
+    private static void click(String part) {
+        var button = labelled(part).findFirst().orElseThrow(() -> new IllegalStateException("no button " + part));
+        double x = button.getX() + button.getWidth() / 2.0, y = button.getY() + button.getHeight() / 2.0;
+        if (!Minecraft.getInstance().screen.mouseClicked(x, y, 0)) throw new IllegalStateException("the click on " + part + " did nothing");
+        Minecraft.getInstance().screen.mouseReleased(x, y, 0);
     }
 
     /** 电工台上摆几块搭好的板子各拍一张（攻略里的图就是这几张），再拍做元件的一页、机器面板和示波器。 */

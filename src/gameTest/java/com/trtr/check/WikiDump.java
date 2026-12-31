@@ -12,7 +12,15 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
 import com.trtr.TRTR;
+import com.trtr.TRTRItems;
+import com.trtr.arms.SteelCrossbowItem;
+import com.trtr.arms.SteelStock;
+import com.trtr.arms.SuitItem;
+import com.trtr.chem.Heat;
+import com.trtr.chem.MaterialProperties;
+import com.trtr.chem.Mixture;
 import com.trtr.chem.Notation;
+import com.trtr.chem.TRTRSubstances;
 import com.trtr.compat.recipes.EntryText;
 import com.trtr.compat.recipes.InfoGate;
 import com.trtr.compat.recipes.ProcessCatalog;
@@ -21,7 +29,14 @@ import com.trtr.compat.recipes.ProcessEntry;
 import com.trtr.compat.recipes.PureProcesses;
 import com.trtr.compat.recipes.Slot;
 import com.trtr.compat.recipes.Stacks;
+import com.trtr.component.Compositions;
+import com.trtr.crafting.ToolAssemblyRecipe;
+import com.trtr.forge.IronToolAssemblyRecipe;
+import com.trtr.forge.ToolKind;
 import com.trtr.knowledge.Notebook;
+import com.trtr.mining.RockHardness;
+import com.trtr.process.ArmsRules;
+import com.trtr.process.Forging;
 import com.trtr.process.ScribeRules;
 import com.trtr.settler.ScribeBooks;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -29,9 +44,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.PlainTextContents;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * 给玩家 wiki（docs/briefs/wiki.md）导出要在游戏里才能求值的东西：物品的名字和提示、全部工艺条目、反应的方程式、
@@ -52,6 +69,7 @@ public final class WikiDump {
         }
         root.add("reactions", reactions());
         root.add("books", books(server));
+        root.add("stats", stats(server));
         root.add("item_tags", tags());
         Files.writeString(folder.resolve(FILE_NAME), new GsonBuilder().disableHtmlEscaping().create().toJson(root), StandardCharsets.UTF_8);
     }
@@ -151,6 +169,84 @@ public final class WikiDump {
             list.add(json);
         }
         return list;
+    }
+
+    /**
+     * 工具、兵器、盔甲的数（docs/047）：真做出一件来，读它身上的。铁家伙按常用的几种料各做一件，热处理都做对；
+     * 铜的按锻满算。只有一种做法的就一行。
+     */
+    private static JsonObject stats(MinecraftServer server) {
+        var user = net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(server.overworld());
+        JsonObject all = new JsonObject();
+        for (Item item : BuiltInRegistries.ITEM) {
+            if (!BuiltInRegistries.ITEM.getKey(item).getNamespace().equals(TRTR.MODID)) continue;
+            boolean counts = item instanceof net.minecraft.world.item.TieredItem || item instanceof net.minecraft.world.item.ArmorItem
+                    || item instanceof net.minecraft.world.item.ProjectileWeaponItem || item instanceof net.minecraft.world.item.ShieldItem
+                    || ToolKind.ofTool(new ItemStack(item)) != null;
+            if (!counts) continue;
+            JsonArray rows = new JsonArray();
+            for (ItemStack stack : finished(item)) rows.add(stats(stack, user));
+            all.add(BuiltInRegistries.ITEM.getKey(item).toString(), rows);
+        }
+        return all;
+    }
+
+    private static List<ItemStack> finished(Item item) {
+        ToolKind kind = ToolKind.ofTool(new ItemStack(item));
+        if (kind != null) {
+            List<String> grades = switch (kind) {
+                case SWORD, KNIFE -> List.of("wrought", "steel", "spring", "high_speed");
+                case SPEAR, CROSSBOW -> List.of("wrought", "steel", "spring");
+                case PICKAXE, AXE -> List.of("wrought", "steel", "alloy", "high_speed");
+                case SHOVEL -> List.of("wrought", "steel", "alloy", "manganese");
+                case HOE -> List.of("wrought", "steel", "alloy");
+                default -> List.of("wrought", "steel");
+            };
+            return grades.stream().map(grade -> IronToolAssemblyRecipe.finish(new ItemStack(item), SteelStock.treated(kind.head(), grade, 2 * Forging.BAR_MOL))).toList();
+        }
+        if (TRTRItems.isCopperTool(new ItemStack(item))) {
+            Mixture copper = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 20);
+            Mixture bronze = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 18.9).plus(TRTRSubstances.TIN, 1.1);
+            return java.util.stream.Stream.of(copper, bronze).map(metal -> ToolAssemblyRecipe.finish(new ItemStack(item), metal, 5)).toList();
+        }
+        return List.of(new ItemStack(item));
+    }
+
+    private static JsonObject stats(ItemStack stack, net.minecraft.world.entity.LivingEntity user) {
+        JsonObject row = new JsonObject();
+        row.add("name", text(stack.getHoverName()));
+        java.util.Map<Object, Double> held = new java.util.HashMap<>();
+        var slot = stack.getItem() instanceof net.minecraft.world.item.ArmorItem armour ? armour.getEquipmentSlot() : net.minecraft.world.entity.EquipmentSlot.MAINHAND;
+        stack.forEachModifier(slot, (attribute, modifier) -> held.merge(attribute.value(), modifier.amount(), Double::sum));
+        if (stack.getItem() instanceof SteelCrossbowItem bow) {
+            row.addProperty("bolt", (double) Math.round(bow.averageDamage(stack)));
+            row.addProperty("span", bow.spanTicks(stack, user) / 20.0);
+        } else if (held.containsKey(Attributes.ATTACK_DAMAGE.value())) {
+            row.addProperty("damage", 1 + held.get(Attributes.ATTACK_DAMAGE.value()));
+            row.addProperty("rate", 4 + held.getOrDefault(Attributes.ATTACK_SPEED.value(), 0.0));
+        }
+        if (held.containsKey(Attributes.ENTITY_INTERACTION_RANGE.value())) row.addProperty("reach", held.get(Attributes.ENTITY_INTERACTION_RANGE.value()));
+        var works = stack.getItem() instanceof net.minecraft.world.item.PickaxeItem ? Blocks.STONE : stack.getItem() instanceof net.minecraft.world.item.AxeItem ? Blocks.OAK_LOG
+                : stack.getItem() instanceof net.minecraft.world.item.ShovelItem ? Blocks.DIRT : null;
+        if (works != null) {
+            if (works == Blocks.STONE) row.addProperty("hardness", RockHardness.ofTool(stack));
+            double speed = stack.getDestroySpeed(works.defaultBlockState()) * RockHardness.speedFactor(stack);
+            if (TRTRItems.isCopperTool(stack)) speed *= MaterialProperties.copperSpeedFactor(Compositions.of(stack), Compositions.workHardening(stack));
+            row.addProperty("dig", speed);
+        }
+        if (held.containsKey(Attributes.ARMOR.value())) {
+            row.addProperty("armour", held.get(Attributes.ARMOR.value()));
+            row.addProperty("toughness", held.getOrDefault(Attributes.ARMOR_TOUGHNESS.value(), 0.0));
+            row.addProperty("slowing", -100 * held.getOrDefault(Attributes.MOVEMENT_SPEED.value(), 0.0));
+        }
+        if (stack.getItem() instanceof SuitItem suit) {
+            ArmsRules.Suit[] alone = new ArmsRules.Suit[4];
+            alone[suit.piece()] = suit.suit();
+            row.addProperty("absorbs", 100 * ArmsRules.absorbed(alone, false));
+            row.addProperty("absorbs_blast", 100 * ArmsRules.absorbed(alone, true));
+        }
+        row.addProperty("life", stack.getMaxDamage());
+        return row;
     }
 
     private static JsonObject tags() {
