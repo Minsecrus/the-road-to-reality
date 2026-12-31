@@ -251,6 +251,70 @@ def ptfe_sheet() -> Image.Image:
                 '.ppppppppppp2', '.pp222222222', '..2222222222')
 
 
+# ---------------------------------------------------------------- the fibres (docs/046)
+GOLD = ramp((244, 216, 120), (222, 186, 84), (192, 152, 56), (156, 118, 40), (118, 86, 28), **KIT)
+
+
+def crystal_heap(key, letter, sparkle='w') -> Image.Image:
+    """A heap of crystals, a few facets catching the light."""
+    return draw(key, '', '', '', '......' + letter * 2, '....' + letter + sparkle + letter * 3,
+                '...' + letter * 3 + sparkle + letter * 4, '..' + letter * 6 + sparkle + letter * 3,
+                '.' + letter * 4 + sparkle + letter * 7, '.' + letter * 12,
+                letter * 6 + sparkle + letter * 7, letter * 14)
+
+
+def nylon_chips_item() -> Image.Image:
+    """Little ivory pellets, each with its shadowed edge."""
+    return draw(PALE, '', '', '..11.2.11', '..11..11.2', '.2..11..11', '..11.211..1', '.11..11..11',
+                '..2.11.2.1', '.11..11..2', '..11..11.11', '.2.11..11')
+
+
+def filament() -> Image.Image:
+    """A flanged bobbin of fresh-spun filament, a limp tail hanging off it."""
+    return draw(PALE, '', '...jjjjjjj', '...j11111j', '...j1w111j', '...j11111j', '...j111w1j', '...j11111j',
+                '...jjjjjjj', '......1', '.....1', '.....1...1', '......111')
+
+
+def hank(key) -> Image.Image:
+    """A wound hank of yarn, the skein tied at the waist."""
+    return draw(key, '', '..1111222', '.112211222', '.121121122', '.211212212', '.121121221', '..3333333',
+                '.112211222', '.122112122', '.211221212', '.122112212', '..2221222', '...22222')
+
+
+def cloth_bolt(key) -> Image.Image:
+    """A folded bolt of cloth, the weave showing along the top."""
+    return draw(key, '', '.1212121212', '.2121212121', '.1111111112', '.1222222223', '.1222222223', '.2111111112',
+                '.2222222233', '.1111111122', '.2222222233', '..333333333')
+
+
+def nylon_rope_item() -> Image.Image:
+    """A coiled pale rope, the lay of the strands showing."""
+    return draw(PALE, '', '...222222', '..21121122', '.221....212', '.12......21', '.21......12', '.12......21',
+                '.221....122', '..21211212', '...222122', '.....2..2', '.....22.22')
+
+
+def nylon_belt_item() -> Image.Image:
+    """The cord belt folded flat: black rubber, pale nylon plies at the cut."""
+    return draw(DARK, '', '..2222222223', '.23333333332', '.2eeefeeefe3', '.23333333323', '.32.......23', '.23.......32',
+                '.2333333333', '.3eeefeeef2', '.2333333332', '..322222223')
+
+
+def nylon_rod() -> Image.Image:
+    """A slim rod over its shoulder, the pale line down to the hook."""
+    return draw(RUBBER, '', '..........Qw', '.........Q.w', '........Q..w', '.......Q...w', '......Q....w',
+                '.....Q.....w', '....Q......w', '...Q.......w', '..Q......ww', '.Q', 'Q')
+
+
+def nylon_green_tyre_item() -> Image.Image:
+    """The nylon-cord carcass: pale gum, the cord plies pitched wider than cotton."""
+    return ring(PALE_GUM, lambda turn, radius: 1 if int(turn * 20 + radius) % 2 else 0)
+
+
+def nylon_tyre_item() -> Image.Image:
+    """The heavy hauler's tyre: coarse lugs and a tan sidewall ring where cotton walls were white."""
+    return ring(BLACK, lugs(12, 2.0), band=(4.9, ((222, 186, 84), (156, 118, 40))))
+
+
 def cable_item() -> Image.Image:
     """A coil of black cable, copper showing at the cut ends."""
     return draw(DARK, '', '...222222', '..22333322', '.223....322', '.23......23', '.23......23', '.23......23',
@@ -442,7 +506,13 @@ def items() -> dict[str, Image.Image]:
             'insulated_cable': cable_item(),
             'sbr_rubber': sbr_crumb(), 'sbr_tread': sbr_tread_block(), 'buna_tread': buna_tread_block(),
             'sbr_green_tyre': sbr_green_tyre(), 'sbr_tyre': sbr_tyre(), 'buna_tyre': buna_tyre(),
-            'hdpe': resin(PALE, 'f')}
+            'hdpe': resin(PALE, 'f'),
+            'adipic_acid': crystal_heap(PALE, 'v'), 'terephthalic_acid': resin(PALE, 'P'),
+            'phenylenediamine': crystal_heap(RUBBER, 'v', sparkle='a'), 'ppta_resin': resin(GOLD, '2'),
+            'nylon_chips': nylon_chips_item(), 'nylon_filament': filament(), 'nylon_yarn': hank(PALE),
+            'nylon_cloth': cloth_bolt(PALE), 'aramid_yarn': hank(GOLD), 'aramid_cloth': cloth_bolt(GOLD),
+            'nylon_rope': nylon_rope_item(), 'nylon_belt': nylon_belt_item(), 'nylon_fishing_rod': nylon_rod(),
+            'nylon_green_tyre': nylon_green_tyre_item(), 'nylon_tyre': nylon_tyre_item()}
 
 
 def pneumatic_tread_block() -> Image.Image:

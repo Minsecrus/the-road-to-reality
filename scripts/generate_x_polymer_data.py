@@ -35,6 +35,17 @@ shaped('hdpe_tank', ['PPP', 'P P', 'PPP'], {'P': 'hdpe'})
 shapeless('ptfe_lined_tank', ['iron_tank', 'ptfe_sheet', 'ptfe_sheet'])
 # The works themselves: iron, pipes and rolls of the steam age; the autoclave's thick shell is iron blocks,
 # like the ammonia converter it borrows its compressor from.
+# The fibres (docs/046): rope, line and belting are cut and laid up from drawn yarn and woven cloth.
+shapeless('nylon_rope', ['nylon_yarn', 'nylon_yarn', 'nylon_yarn'])
+# One nylon line replaces three hemp lines: the strength ratio is real; cutting it down is how you spend it.
+shapeless('rope_from_nylon', ['nylon_rope'], output='rope', count=3)
+shaped('nylon_fishing_rod', ['  S', ' SY', 'S Y'], {'S': 'minecraft:stick', 'Y': 'nylon_yarn'})
+# Belting: plies of nylon cloth in raw rubber, cured in use like the real cord belt.
+shapeless('nylon_belt', ['nylon_cloth', 'nylon_cloth', 'rubber_sheet'])
+shaped('conveyor_belt_from_nylon', ['LLL', 'IRI'], {'L': 'nylon_cloth', 'I': 'iron_plate', 'R': 'wooden_gear'},
+       output='conveyor_belt')
+# The nylon-cord carcass under the SBR tread: the heavy-duty tyre of 1947 on.
+shapeless('nylon_green_tyre', ['sbr_tread', 'sbr_tread', 'nylon_cloth', 'nylon_cloth'])
 shaped('vulcanising_pan', ['IPI', 'III'], {'I': 'iron_plate', 'P': 'iron_pipe'})
 shaped('autoclave', ['IPI', 'IGI', 'III'], {'I': 'minecraft:iron_block', 'P': 'iron_pipe', 'G': 'gas_pipe'})
 shaped('soot_channel', ['III', 'P P'], {'I': 'iron_plate', 'P': 'iron_pipe'})
@@ -48,7 +59,10 @@ for recipe, ingredient in {
         'ptfe_lined_tank': 'ptfe_sheet', 'vulcanising_pan': 'iron_plate', 'autoclave': 'gas_pipe',
         'soot_channel': 'iron_pipe', 'extruder': 'gearbox', 'calender': 'mill_roll',
         'sbr_green_tyre': 'sbr_tread', 'buna_tyre': 'buna_tread',
-        'plastic_drum': 'hdpe', 'hdpe_tank': 'hdpe'}.items():
+        'plastic_drum': 'hdpe', 'hdpe_tank': 'hdpe',
+        'nylon_rope': 'nylon_yarn', 'rope_from_nylon': 'nylon_rope', 'nylon_fishing_rod': 'nylon_yarn',
+        'nylon_belt': 'nylon_cloth', 'conveyor_belt_from_nylon': 'nylon_cloth',
+        'nylon_green_tyre': 'nylon_cloth'}.items():
     unlock(recipe, ingredient)
 
 # ---------------------------------------------------------------- item models
@@ -56,8 +70,12 @@ for name in ['kok_saghyz_seeds', 'rubber_root', 'crushed_rubber_root', 'rubber_c
              'vulcanised_rubber', 'reinforced_rubber', 'ebonite', 'carbon_black', 'rubberised_fabric', 'rubber_hose',
              'gasket', 'rubber_belt', 'solid_tyre', 'green_tyre', 'pneumatic_tyre', 'rubber_gloves', 'rubber_boots',
              'rubber_apron', 'polyethylene', 'pvc_resin', 'ptfe_resin', 'buna_rubber', 'film', 'coil_former',
-             'ptfe_sheet', 'sbr_rubber', 'sbr_tread', 'buna_tread', 'sbr_green_tyre', 'sbr_tyre', 'buna_tyre', 'hdpe']:
+             'ptfe_sheet', 'sbr_rubber', 'sbr_tread', 'buna_tread', 'sbr_green_tyre', 'sbr_tyre', 'buna_tyre', 'hdpe',
+             'adipic_acid', 'nylon_chips', 'nylon_filament', 'nylon_yarn', 'nylon_cloth', 'nylon_rope', 'nylon_belt',
+             'nylon_green_tyre', 'nylon_tyre', 'terephthalic_acid', 'phenylenediamine', 'ppta_resin',
+             'aramid_yarn', 'aramid_cloth']:
     item_model(name)
+item_model('nylon_fishing_rod', parent='minecraft:item/handheld_rod')
 
 # ---------------------------------------------------------------- the tapped trunk and the crop
 for suffix, description in (('', 'cut, empty cup'), ('_ready', 'cut, cup full of white latex')):
@@ -290,8 +308,12 @@ tag('block', 'mineable/pickaxe', [f'trtr:{name}' for name in [
     'vulcanising_pan', 'autoclave', 'soot_channel', 'extruder', 'calender', 'pvc_pipe', 'hdpe_pipe',
     'plastic_pail', 'plastic_tank', 'ptfe_lined_tank', 'plastic_drum', 'hdpe_tank']], 'minecraft')
 tag('block', 'mineable/axe', ['trtr:tapped_jungle_log', 'trtr:film_sheet', 'trtr:insulated_cable'], 'minecraft')
-# The pulley hangs either belt; the rubber one is the plantation's answer to a tannery's prices.
-tag('item', 'drive_belts', ['trtr:drive_belt', 'trtr:rubber_belt'])
+# The pulley hangs any of the three belts; the rubber one is the plantation's answer to a tannery's
+# prices, the nylon-cord one shrugs off damp and shock loads alike.
+tag('item', 'drive_belts', ['trtr:drive_belt', 'trtr:rubber_belt', 'trtr:nylon_belt'])
+# The two fibre cloths, tagged for the armour maker (flak vest and plate carrier live in another module).
+tag('item', 'materials/nylon_cloth', ['trtr:nylon_cloth'])
+tag('item', 'materials/aramid_cloth', ['trtr:aramid_cloth'])
 # PTFE sheet took copper cladding for the first high-frequency boards (1940s radar sets).
 tag('item', 'materials/board_base', ['trtr:ptfe_sheet'])
 # A moulded former neither drifts with damp nor burns like paper and bark.
@@ -327,7 +349,21 @@ write('data/trtr/trtr/economy/polymer.json', {'values': {
     '~chloroform': {'0': 0.5, '9': 0.22},
     '~chlorodifluoromethane': {'0': 1.2, '9': 0.55},
     '~tetrafluoroethylene': {'0': 2.0, '9': 0.9},
-    '~mercuric_chloride': {'0': 3.0, '9': 1.4}}})
+    '~mercuric_chloride': {'0': 3.0, '9': 1.4},
+    # the fibres: per-mol seeds; items with compositions price themselves from these
+    '~cyclohexanol': {'0': 0.6, '9': 0.28},
+    '~adipic_acid': {'0': 1.2, '9': 0.55},
+    '~hexamethylenediamine': {'0': 2.0, '9': 0.9},
+    '~nylon66': {'0': 4.0, '9': 1.8},
+    '~xylene': {'0': 0.4, '9': 0.18},
+    '~terephthalic_acid': {'0': 1.4, '9': 0.65},
+    '~terephthaloyl_chloride': {'0': 2.5, '9': 1.1},
+    '~dinitrobenzene': {'0': 0.8, '9': 0.35},
+    '~phenylenediamine': {'0': 1.6, '9': 0.75},
+    '~ppta': {'0': 8.0, '9': 3.6},
+    '~nitrous_oxide': {'0': 0.0, '9': 0.0},
+    # the rod is a finished tool; the belt and rope price themselves from their compositions
+    'trtr:nylon_fishing_rod': {'0': 6.0, '9': 2.8}}})
 
 # The wild-rubber trade: before the plantations, every ounce came from tappers selling cured lumps.
 write('data/trtr/trtr/trader_goods/polymer.json', {'goods': [
@@ -386,6 +422,21 @@ lang({
     'item.trtr.film': ('聚乙烯薄膜', 'Polythene Film'),
     'item.trtr.coil_former': ('线圈骨架', 'Coil Former'),
     'item.trtr.ptfe_sheet': ('聚四氟乙烯板', 'PTFE Sheet'),
+    'item.trtr.adipic_acid': ('己二酸', 'Adipic Acid'),
+    'item.trtr.nylon_chips': ('尼龙切片', 'Nylon Chips'),
+    'item.trtr.nylon_filament': ('未拉伸尼龙丝', 'Undrawn Nylon Filament'),
+    'item.trtr.nylon_yarn': ('尼龙纱', 'Nylon Yarn'),
+    'item.trtr.nylon_cloth': ('尼龙布', 'Nylon Cloth'),
+    'item.trtr.nylon_rope': ('尼龙绳', 'Nylon Rope'),
+    'item.trtr.nylon_belt': ('尼龙芯传动带', 'Nylon-cord Belt'),
+    'item.trtr.nylon_fishing_rod': ('尼龙线钓竿', 'Nylon-line Fishing Rod'),
+    'item.trtr.nylon_green_tyre': ('尼龙帘布生胎', 'Nylon-cord Green Tyre'),
+    'item.trtr.nylon_tyre': ('尼龙帘布胎', 'Nylon-cord Tyre'),
+    'item.trtr.terephthalic_acid': ('对苯二甲酸', 'Terephthalic Acid'),
+    'item.trtr.phenylenediamine': ('苯二胺', 'Phenylenediamine'),
+    'item.trtr.ppta_resin': ('芳纶树脂', 'PPTA Resin'),
+    'item.trtr.aramid_yarn': ('芳纶纱', 'Aramid Yarn'),
+    'item.trtr.aramid_cloth': ('芳纶布', 'Aramid Cloth'),
     # substances
     'substance.trtr.latex_rubber': ('胶乳（悬浮橡胶）', 'Latex Rubber'),
     'substance.trtr.natural_rubber': ('天然橡胶', 'Natural Rubber'),
@@ -402,6 +453,17 @@ lang({
     'substance.trtr.tetrafluoroethylene': ('四氟乙烯', 'Tetrafluoroethylene'),
     'substance.trtr.ptfe': ('聚四氟乙烯', 'PTFE'),
     'substance.trtr.mercuric_chloride': ('氯化汞（升汞）', 'Mercuric Chloride'),
+    'substance.trtr.cyclohexanol': ('环己醇', 'Cyclohexanol'),
+    'substance.trtr.adipic_acid': ('己二酸', 'Adipic Acid'),
+    'substance.trtr.hexamethylenediamine': ('己二胺', 'Hexamethylenediamine'),
+    'substance.trtr.nylon66': ('尼龙 66', 'Nylon 6,6'),
+    'substance.trtr.nitrous_oxide': ('一氧化二氮（笑气）', 'Nitrous Oxide'),
+    'substance.trtr.xylene': ('二甲苯', 'Xylene'),
+    'substance.trtr.terephthalic_acid': ('对苯二甲酸', 'Terephthalic Acid'),
+    'substance.trtr.terephthaloyl_chloride': ('对苯二甲酰氯', 'Terephthaloyl Chloride'),
+    'substance.trtr.dinitrobenzene': ('二硝基苯', 'Dinitrobenzene'),
+    'substance.trtr.phenylenediamine': ('苯二胺', 'Phenylenediamine'),
+    'substance.trtr.ppta': ('聚对苯二甲酰对苯二胺（芳纶）', 'PPTA (Aramid)'),
     # reactions
     'reaction.trtr.latex_coagulation': ('胶乳酸凝', 'Acid coagulation of latex'),
     'reaction.trtr.buna_polymerisation': ('丁二烯钠催化聚合', 'Sodium polymerisation of butadiene'),
@@ -421,6 +483,15 @@ lang({
     'reaction.trtr.r22_pyrolysis': ('一氯二氟甲烷裂解', 'Pyrolysis of chlorodifluoromethane'),
     'reaction.trtr.tfe_polymerisation': ('四氟乙烯聚合', 'Polymerisation of tetrafluoroethylene'),
     'reaction.trtr.channel_black': ('槽法炭黑', 'Channel black'),
+    'reaction.trtr.phenol_hydrogenation': ('苯酚加氢成环己醇', 'Hydrogenation of phenol to cyclohexanol'),
+    'reaction.trtr.adipic_oxidation': ('环己醇硝酸氧化成己二酸', 'Nitric oxidation of cyclohexanol to adipic acid'),
+    'reaction.trtr.hmda_synthesis': ('己二酸氨化加氢成己二胺', 'Amination and hydrogenation of adipic acid to the diamine'),
+    'reaction.trtr.nylon_polycondensation': ('尼龙 66 熔融缩聚', 'Melt polycondensation of nylon 6,6'),
+    'reaction.trtr.tpa_oxidation': ('二甲苯硝酸氧化成对苯二甲酸', 'Nitric oxidation of xylene to terephthalic acid'),
+    'reaction.trtr.tpc_chlorination': ('侧链氯化归中成对苯二甲酰氯', 'Side-chain chlorination to terephthaloyl chloride'),
+    'reaction.trtr.benzene_dinitration': ('热混酸再硝化一步', 'Second nitration in hot mixed acid'),
+    'reaction.trtr.ppd_reduction': ('二硝基苯铁屑还原', 'Iron reduction of dinitrobenzene'),
+    'reaction.trtr.aramid_polycondensation': ('芳纶低温缩聚', 'Low-temperature polycondensation of PPTA'),
     # messages
     'message.trtr.vulcanising_pan': ('胶 %s mol · 硫 %s%% · 炭黑 %s mol · %s K · 保温 %s 秒',
                                      'Rubber %s mol · sulfur %s%% · black %s mol · %s K · held %s s'),
@@ -433,6 +504,8 @@ lang({
     'message.trtr.die.pipe': ('管', 'pipe'),
     'message.trtr.die.film': ('吹膜', 'film'),
     'message.trtr.die.hose': ('胶管', 'hose'),
+    'message.trtr.die.spinneret': ('纺丝', 'spinneret'),
+    'message.trtr.gas_hexamethylenediamine': ('一股呛鼻的碱雾灼着眼睛和喉咙', 'A caustic amine mist scalds your eyes and throat'),
     'message.trtr.calender': ('生胶 %s 块 · 胶片 %s 张 · 布 %s 幅 · 已轧 %s 秒',
                               'Coagulum %s · sheets %s · cloth %s · rolled %s s'),
     'message.trtr.gas_hydrogen_chloride': ('一股呛人的酸气烧着喉咙', 'A choking acid gas burns your throat'),
@@ -453,6 +526,15 @@ lang({
                                   'Chrome green in the water-filled pot, compressed past %s atm; oxygen kills it'),
     'compat.trtr.cond.extrude': ('机筒烧到 %s K 以上，轴带动螺杆', 'Barrel above %s K, the screw on shaft power'),
     'compat.trtr.cond.calender': ('轴带动的辊子', 'Rolls on shaft power'),
+    'compat.trtr.cond.nitric_oxidation': ('缸里加硝酸煮热（别过沸）；笑气放空', 'Boiled up with nitric acid in the vat; the laughing gas vents'),
+    'compat.trtr.cond.hmda': ('己二酸装舟配镍，通氨和氢烧到 570～610 K；胺的蒸气从出口进釜',
+                              'Adipic acid and nickel aboard, ammonia and hydrogen through at 570–610 K; the diamine vapour pipes on to the pot'),
+    'compat.trtr.cond.polycondense': ('干釜架在火上（夹套压在 %s K），酸等摩尔配胺', 'The dry pot over its fire (jacket at %s K), acid and diamine mole for mole'),
+    'compat.trtr.cond.spin': ('换上纺丝口模，机筒烧过 %s K 熔纺；出的丝要冷拉', 'The spinneret fitted, the barrel past %s K; the filament still wants drawing'),
+    'compat.trtr.cond.draw': ('拿锭子把丝冷拉到四五倍长——这一步才叫它结实', 'Cold-drawn on the spindle to several times its length — this is what makes it strong'),
+    'compat.trtr.cond.cold_condense': ('冷缸（310 K 以下）：热了酰氯先被水解', 'A cold vat (under 310 K): heat hydrolyses the chloride first'),
+    'compat.trtr.cond.spin_acid': ('纺丝口模，机筒里配至少 %s mol 浓硫酸的原液；不用火', 'The spinneret, with at least %s mol of strong sulfuric in the barrel; no fire wanted'),
+    'compat.trtr.cond.weave': ('织机上四绞一匹', 'Four hanks to the cloth on the loom'),
     # tooltips
     'tooltip.trtr.kok_saghyz_seeds': ('四棵蒲公英里挑出一棵乳汁多的；种在凉快的地方', 'One milky plant picked from four dandelions; sow it somewhere cool'),
     'tooltip.trtr.rubber_root': ('干根含一成橡胶：碾开、泡水、滴酸', 'A tenth of the dry root is rubber: crush, soak, acid'),
@@ -504,5 +586,20 @@ lang({
     'tooltip.trtr.plastic_pail': ('轻得多的提桶，酸碱不蚀；别架在火上', 'A far lighter pail that no acid touches; keep it off the fire'),
     'tooltip.trtr.plastic_tank': ('8000 mB，稀酸、碱、盐水都装得住的便宜罐', '8000 mB of cheap room for dilute acid, lye and brine'),
     'tooltip.trtr.ptfe_lined_tank': ('衬了聚四氟乙烯的钢罐：氢氟酸也存得住', 'Steel lined with PTFE: even hydrofluoric acid keeps'),
+    'tooltip.trtr.adipic_acid': ('硝酸煮环己醇氧化出的白晶：尼龙的酸那一半', 'White crystals from the nitric boil: the acid half of nylon'),
+    'tooltip.trtr.nylon_chips': ('干釜里缩聚出的料，真能熔——熔了从纺丝口模出丝', 'Condensed in the dry pot and truly melts — spin it through the spinneret'),
+    'tooltip.trtr.nylon_filament': ('刚出孔板的丝，软而无力：还没拉', 'Fresh off the spinneret, limp: not yet drawn'),
+    'tooltip.trtr.nylon_yarn': ('冷拉过的纱，分子排齐了才结实（1935）', 'Cold-drawn yarn: the chains lie straight, and that is its strength (1935)'),
+    'tooltip.trtr.nylon_cloth': ('不霉不沤、湿了也不松的布', 'Cloth that neither rots nor mildews, nor slackens wet'),
+    'tooltip.trtr.nylon_rope': ('顶三根麻绳，淋雨泡水不烂', 'Worth three hemp lines, and water never rots it'),
+    'tooltip.trtr.nylon_belt': ('尼龙帘布夹胶的传动带：潮、震都不怕', 'Nylon plies in rubber: careless of damp and shock alike'),
+    'tooltip.trtr.nylon_fishing_rod': ('尼龙线不朽不断，竿子用得久得多', 'Nylon line neither rots nor snaps; the rod lasts times longer'),
+    'tooltip.trtr.nylon_green_tyre': ('尼龙帘布缠的胎坯：进热压模', 'The nylon-cord carcass: into the hot press'),
+    'tooltip.trtr.nylon_tyre': ('帘线跑不热：满载也照常磨——拉重货的胎（1947）', 'Cord that runs cool: laden wear stays honest — the heavy hauler’s tyre (1947)'),
+    'tooltip.trtr.terephthalic_acid': ('硝酸煮二甲苯氧化出的白粉：既不熔也不溶', 'White powder from the nitric boil of xylene: neither melts nor dissolves'),
+    'tooltip.trtr.phenylenediamine': ('二硝基苯用铁屑还原出的晶体：见空气慢慢发褐', 'Crystals from the iron reduction; air browns them slowly'),
+    'tooltip.trtr.ppta_resin': ('冷缸里缩出的黄粉：不熔，只认浓硫酸（1965）', 'The yellow powder of the cold vat: it will not melt, and owns no solvent but strong sulfuric (1965)'),
+    'tooltip.trtr.aramid_yarn': ('从酸里纺出的金黄纱：论斤比钢丝还结实', 'Golden yarn spun out of acid: weight for weight it beats steel wire'),
+    'tooltip.trtr.aramid_cloth': ('接得住弹片的布——做甲是别的行当', 'Cloth that catches splinters — armoury is another trade'),
 })
 print('Polymer data generated.')

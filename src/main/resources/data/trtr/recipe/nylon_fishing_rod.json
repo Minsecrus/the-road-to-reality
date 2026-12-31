@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "  S",
+    " SY",
+    "S Y"
+  ],
+  "key": {
+    "S": {
+      "item": "minecraft:stick"
+    },
+    "Y": {
+      "item": "trtr:nylon_yarn"
+    }
+  },
+  "result": {
+    "id": "trtr:nylon_fishing_rod",
+    "count": 1
+  }
+}
