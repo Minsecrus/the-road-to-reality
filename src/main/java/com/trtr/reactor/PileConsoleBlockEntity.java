@@ -387,8 +387,8 @@ public class PileConsoleBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    public void useEmpty(Player player) {
-        player.displayClientMessage(reading(), true);
+    public Component status() {
+        return reading();
     }
 
     /** 比较器：功率占满功率的几成。 */

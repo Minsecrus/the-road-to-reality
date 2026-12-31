@@ -58,7 +58,7 @@ icon: trtr:geiger_counter
 
 ## 从矿到黄饼
 
-1. **浸出**：<Item id="trtr:leaching_tank" /> 里倒硫酸，投碎铀矿和 <Item id="trtr:pyrolusite_ore" />。一块沥青铀矿要 1.5 份软锰矿里的二氧化锰、6 mol 硫酸。液体变黄绿，渣留在底下，**别扔，镭在渣里**。钾钒铀矿不用软锰矿，渣里是五氧化二钒。
+1. **浸出**：<Item id="trtr:stoneware_vat" /> 里倒硫酸（木槽会被酸蚀穿），投碎铀矿和 <Item id="trtr:pyrolusite_ore" />。一块沥青铀矿要 1.5 份软锰矿里的二氧化锰、6 mol 硫酸。液体变黄绿，渣留在底下，**别扔，镭在渣里**。钾钒铀矿不用软锰矿，渣里是五氧化二钒。
 
 <Reaction id="pitchblende_leaching" />
 

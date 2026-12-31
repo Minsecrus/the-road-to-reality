@@ -7,7 +7,6 @@ import com.trtr.network.ElectricSettlement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -75,8 +74,7 @@ public class CirculatorBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    public void useEmpty(Player player) {
-        player.displayClientMessage(Component.translatable(boiler() == null ? "message.trtr.circulator.open" : "message.trtr.circulator",
-                Math.round(speed * 100), Math.round(delivered / 1000)), true);
+    public Component status() {
+        return Component.translatable(boiler() == null ? "message.trtr.circulator.open" : "message.trtr.circulator", Math.round(speed * 100), Math.round(delivered / 1000));
     }
 }

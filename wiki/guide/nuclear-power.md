@@ -53,7 +53,7 @@ icon: trtr:pile_console
 
 ## 冷却
 
-<Item id="trtr:pile_circulator" /> 一面贴着堆，另一面贴着 <Item id="trtr:steel_boiler" />，锅炉挨着 <Item id="trtr:steam_turbine" />，再接 <Item id="trtr:alternator" />。一台风机配一口锅炉、一台汽轮机，出 150 kW，风机自己吃 12 kW。这座堆带得动四套。锅炉照样要水、要安全阀，看[蒸汽](/guide/steam)。
+<Item id="trtr:pile_circulator" /> 一面贴着堆，另一面贴着 <Item id="trtr:steel_boiler" />，锅炉挨着 <Item id="trtr:steam_turbine" />，再接 <Item id="trtr:alternator" />。一台风机配一口锅炉、一台汽轮机，出 150 kW，风机自己吃 12 kW。这座堆带得动四套。锅炉照样要水、要安全阀，汽轮机要装 <Item id="trtr:centrifugal_governor" />，不然负荷一轻就飞车跳闸，看[蒸汽](/guide/steam)。
 
 风机、控制台、控制棒传动的电要另找来源：水轮机，或者蓄电池。**不要只靠这座堆自己的发电机**，它一停，风机也停了。
 

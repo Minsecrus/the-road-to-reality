@@ -4061,11 +4061,12 @@
   "compat.trtr.cond.irradiation": "放进运转着的反应堆控制台：一兆瓦的堆照一分钟",
   "compat.trtr.cond.heavy_water": "重水电解槽，直流 60 kW 一刻钟",
   "showcase.trtr.rig.yellowcake": "从铀矿到黄饼",
-  "showcase.trtr.rig.yellowcake.hint": "浸出槽里是富矿、硫酸和软锰矿；沉降池里氨水正把铀沉成黄饼，漏斗送进箱子；陶窑把黄饼烧成三氧化铀",
+  "showcase.trtr.rig.yellowcake.hint": "陶缸里是富矿、硫酸和软锰矿；沉降池里氨水正把铀沉成黄饼，漏斗送进箱子；陶窑把黄饼烧成三氧化铀",
   "showcase.trtr.rig.radium_and_counters": "镭与仪器",
   "showcase.trtr.rig.radium_and_counters.hint": "箱子里是十六支镭管：左边的监测仪隔着空气，报警断信号；右边的隔着铅砖，灯亮着\n验电器空手充电，看金箔合拢\n伽马料位计隔着桶壁量水\n黑屋里挂着夜光牌",
   "showcase.trtr.rig.graphite_pile": "石墨堆（危险）",
   "showcase.trtr.rig.graphite_pile.hint": "七米见方，252 根金属铀燃料，六根控制棒，定值 1.8 MW\n两台风机把热送进两口水管锅炉，两台汽轮机各带一台发电机点弧光灯；厂用电来自旁边的水轮机\n点控制台中间看详情，两边的钮调功率，潜行右键停堆\n右边水池里的旧燃料发着蓝光\n没穿防护别走到铅墙里面",
   "showcase.trtr.rig.heavy_water": "重水",
-  "showcase.trtr.rig.heavy_water.hint": "水轮机带直流发电机，电解槽把水越解越重，氢进储气柜；空手取满的瓶子\n旁边是一格重水箱"
+  "showcase.trtr.rig.heavy_water.hint": "水轮机带直流发电机，电解槽把水越解越重，氢进储气柜；空手取满的瓶子\n旁边是一格重水箱",
+  "gamerule.trtrRadiation.description": "关闭后没有人受剂量，仪器和反应堆照常。"
 }

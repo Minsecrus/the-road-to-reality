@@ -94,7 +94,12 @@ public class HeavyWaterCellBlockEntity extends ElectricBlockEntity implements Li
             KnappingMenu.give(player, new ItemStack(ReactorModule.HEAVY_WATER_FLASK.get()));
             setChanged();
         }
-        player.displayClientMessage(Component.translatable("message.trtr.heavy_water_cell", Math.round(100 * split / PER_FLASK), Math.round(water)), true);
+        super.useEmpty(player);
+    }
+
+    @Override
+    public Component status() {
+        return Component.translatable("message.trtr.heavy_water_cell", Math.round(100 * split / PER_FLASK), Math.round(water));
     }
 
     @Override

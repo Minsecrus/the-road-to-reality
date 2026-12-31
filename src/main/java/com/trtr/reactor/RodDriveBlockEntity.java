@@ -9,7 +9,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -82,9 +81,9 @@ public class RodDriveBlockEntity extends ElectricBlockEntity {
     }
 
     @Override
-    public void useEmpty(Player player) {
-        player.displayClientMessage(Component.translatable(reach() == 0 ? "message.trtr.rod_drive.no_channel" : permitted ? "message.trtr.rod_drive"
-                : "message.trtr.rod_drive.dropped", Math.round(withdrawn * 100), reach()), true);
+    public Component status() {
+        return Component.translatable(reach() == 0 ? "message.trtr.rod_drive.no_channel" : permitted ? "message.trtr.rod_drive"
+                : "message.trtr.rod_drive.dropped", Math.round(withdrawn * 100), reach());
     }
 
     @Override

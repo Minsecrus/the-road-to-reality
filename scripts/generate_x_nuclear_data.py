@@ -180,6 +180,7 @@ T.update({
     'unit.trtr.off_scale': ('超出量程', 'off the scale'), 'unit.trtr.microsievert_per_hour': ('%s μSv/h', '%s μSv/h'),
     'unit.trtr.millisievert_per_hour': ('%s mSv/h', '%s mSv/h'), 'unit.trtr.microsievert': ('%s μSv', '%s μSv'), 'unit.trtr.millisievert': ('%s mSv', '%s mSv'),
     'gamerule.trtrRadiation': ('放射性伤人', 'Radiation harms people'),
+    'gamerule.trtrRadiation.description': ('关闭后没有人受剂量，仪器和反应堆照常。', 'When off, nobody takes a dose; instruments and reactors work as before.'),
     'tooltip.trtr.pitchblende_ore': ('花岗岩里又黑又重的矿，隔着黑纸能让照相干版感光；坑道不通风会攒氡', 'Black and heavy, in granite; it fogs a photographic plate through black paper, and radon gathers in an unventilated heading'),
     'tooltip.trtr.carnotite_ore': ('砂岩里的黄粉：铀少，带着钒', 'Yellow powder in sandstone: little uranium, some vanadium'),
     'tooltip.trtr.pitchblende_float': ('从矿脉上滚下来的，脉就在附近', 'It rolled off a vein that is not far away'),

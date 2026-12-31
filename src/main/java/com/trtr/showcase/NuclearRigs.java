@@ -31,7 +31,7 @@ final class NuclearRigs {
         add(Hall.NUCLEAR, "yellowcake", 11, 5, rig -> {
             // Leach, precipitate and settle, fire: each step is already charged. The hopper under the tank lifts the yellowcake out.
             Mixture ore = GeoOres.composition(OreType.PITCHBLENDE, Ores.Grade.RICH);
-            rig.vessel(1, 0, 1, "leaching_tank", Solution.of(3000, FluidSubstances.SULFURIC_ACID, 10));
+            rig.vessel(1, 0, 1, "stoneware_vat", Solution.of(2200, FluidSubstances.SULFURIC_ACID, 10));
             ((VesselBlockEntity) rig.be(1, 0, 1)).addSolids(ore.plus(ElectricSubstances.PYROLUSITE, 2.5));
             rig.set(4, 0, 1, "minecraft:chest");
             rig.set(4, 1, 1, "minecraft:hopper[facing=down]");
@@ -138,6 +138,7 @@ final class NuclearRigs {
             rig.use(4, x, 0, 12, "minecraft:water_bucket", Direction.UP);
             rig.tub(x == 11 ? 10 : 14, 0, 12);
             rig.set(x, 0, 13, "steam_turbine[facing=south]");
+            rig.use(x, 0, 13, rig.stack("centrifugal_governor"), Direction.SOUTH); // a lamp is a light load: without it the turbine races and trips
             rig.set(x, 0, 14, "alternator[facing=south]");
             rig.wire(x, 0, 15, "overhead_wire");
             rig.set(x, 1, 15, "arc_lamp");

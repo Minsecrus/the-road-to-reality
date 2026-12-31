@@ -112,8 +112,12 @@ public class MonitorBlockEntity extends ElectricBlockEntity implements DryCells.
             setting = (setting + 1) % SET_POINTS.length;
             setChanged();
         }
-        player.displayClientMessage(Component.translatable("message.trtr.monitor." + statusLook(), RadiationModule.rate(rate),
-                RadiationModule.rate(SET_POINTS[setting])), true);
+        super.useEmpty(player);
+    }
+
+    @Override
+    public Component status() {
+        return Component.translatable("message.trtr.monitor." + statusLook(), RadiationModule.rate(rate), RadiationModule.rate(SET_POINTS[setting]));
     }
 
     @Override
