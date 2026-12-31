@@ -44,6 +44,7 @@ final class PolymerRigs {
             com.trtr.polymer.CalenderBlockEntity calender = rig.be(5, 0, 3);
             calender.insertItem(rig.stack("rubber_coagulum"), false);
             calender.insertItem(rig.stack("rubber_coagulum"), false);
+            calender.insertItem(rig.stack("rubber_sheet"), false);
             calender.insertItem(rig.stack("cloth"), false);
             // the curing pan over its fire, charged to the soft-rubber recipe
             rig.campfire(11, 0, 3);
