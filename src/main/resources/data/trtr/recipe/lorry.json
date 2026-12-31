@@ -2,8 +2,8 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "REP",
-    "IGI",
+    "REG",
+    "IPI",
     "WSW"
   ],
   "key": {
@@ -13,14 +13,14 @@
     "E": {
       "item": "trtr:petrol_engine"
     },
-    "P": {
-      "tag": "minecraft:planks"
+    "G": {
+      "item": "trtr:cut_gear"
     },
     "I": {
       "item": "trtr:i_beam"
     },
-    "G": {
-      "item": "trtr:cut_gear"
+    "P": {
+      "tag": "minecraft:planks"
     },
     "W": {
       "item": "trtr:wheel_spoke"

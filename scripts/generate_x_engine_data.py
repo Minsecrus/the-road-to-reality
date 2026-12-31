@@ -39,12 +39,13 @@ RECIPES = {
                                               'B': 'bearing', 'F': 'machined_frame'}, 'carburettor', 1),
     'diesel_engine': (['KJK', 'CKC', 'BFB'], {'J': 'injection_pump', 'K': 'engine_piston', 'C': 'bored_cylinder', 'B': 'bearing', 'F': 'machined_frame'},
                       'injection_pump', 1),
-    'lorry': (['REP', 'IGI', 'WSW'], {'R': 'radiator', 'E': 'petrol_engine', 'P': PLANKS, 'I': 'i_beam', 'G': GEAR, 'W': 'wheel_spoke', 'S': SHAFT},
+    # The three vehicles are laid out alike: radiator, engine and gear in front, a body between two beams, the running gear below.
+    'lorry': (['REG', 'IPI', 'WSW'], {'R': 'radiator', 'E': 'petrol_engine', 'G': GEAR, 'I': 'i_beam', 'P': PLANKS, 'W': 'wheel_spoke', 'S': SHAFT},
               'petrol_engine', 1),
-    'tractor': (['RJG', 'KCK', 'WFW'], {'R': 'radiator', 'J': 'injection_pump', 'G': GEAR, 'K': 'engine_piston', 'C': 'bored_cylinder',
-                                        'W': 'wheel_spoke', 'F': 'machined_frame'}, 'injection_pump', 1),
-    'motor_locomotive': (['RJG', 'KCK', ' M '], {'R': 'radiator', 'J': 'injection_pump', 'G': GEAR, 'K': 'engine_piston', 'C': 'bored_cylinder',
-                                                 'M': 'minecraft:minecart'}, 'injection_pump', 1),
+    'tractor': (['REG', 'IFI', 'WSW'], {'R': 'radiator', 'E': 'diesel_engine', 'G': GEAR, 'I': 'i_beam', 'F': 'machined_frame', 'W': 'wheel_spoke', 'S': SHAFT},
+                'diesel_engine', 1),
+    'motor_locomotive': (['REG', 'IPI', ' M '], {'R': 'radiator', 'E': 'diesel_engine', 'G': GEAR, 'I': 'i_beam', 'P': PLANKS, 'M': 'minecraft:minecart'},
+                         'diesel_engine', 1),
     'tractor_plough': (['III', 'PPP', 'BBB'], {'I': 'angle_iron', 'P': PLATE, 'B': BAR}, 'angle_iron', 1),
     'tractor_reaper': (['KKK', 'PGP', 'III'], {'K': 'iron_sickle', 'P': PLANKS, 'G': GEAR, 'I': 'angle_iron'}, 'iron_sickle', 1),
 }

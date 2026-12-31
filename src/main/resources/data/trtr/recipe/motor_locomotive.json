@@ -2,25 +2,25 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "RJG",
-    "KCK",
+    "REG",
+    "IPI",
     " M "
   ],
   "key": {
     "R": {
       "item": "trtr:radiator"
     },
-    "J": {
-      "item": "trtr:injection_pump"
+    "E": {
+      "item": "trtr:diesel_engine"
     },
     "G": {
       "item": "trtr:cut_gear"
     },
-    "K": {
-      "item": "trtr:engine_piston"
+    "I": {
+      "item": "trtr:i_beam"
     },
-    "C": {
-      "item": "trtr:bored_cylinder"
+    "P": {
+      "tag": "minecraft:planks"
     },
     "M": {
       "item": "minecraft:minecart"

@@ -2,31 +2,31 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "RJG",
-    "KCK",
-    "WFW"
+    "REG",
+    "IFI",
+    "WSW"
   ],
   "key": {
     "R": {
       "item": "trtr:radiator"
     },
-    "J": {
-      "item": "trtr:injection_pump"
+    "E": {
+      "item": "trtr:diesel_engine"
     },
     "G": {
       "item": "trtr:cut_gear"
     },
-    "K": {
-      "item": "trtr:engine_piston"
+    "I": {
+      "item": "trtr:i_beam"
     },
-    "C": {
-      "item": "trtr:bored_cylinder"
+    "F": {
+      "item": "trtr:machined_frame"
     },
     "W": {
       "item": "trtr:wheel_spoke"
     },
-    "F": {
-      "item": "trtr:machined_frame"
+    "S": {
+      "item": "trtr:steel_shaft"
     }
   },
   "result": {
