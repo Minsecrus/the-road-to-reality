@@ -31,7 +31,8 @@ final class OrganicRigs {
             // A barrel of the oven's liquor, pitch already settling, and the paved yard it all pays for.
             rig.vessel(4, 1, 1, "large_barrel", Solution.of(2000,
                     Mixture.of(Heat.AMBIENT_K, FluidSubstances.AMMONIA, 4).plusAll(Coking.tarPerCoal().scaled(60)), Heat.AMBIENT_K));
-            for (int x = 3; x <= 6; x++) rig.set(x, 0, 3, "tarmac");
+            // The yard sits one row in front of the chain (z=3), which paves its own slabs where the steps stand.
+            for (int x = 3; x <= 6; x++) rig.set(x, 0, 2, "tarmac");
             rig.set(6, 1, 1, "timber_prop[tarred=true]");
             rig.chain(0, 3, "coal_tar_pitch", "naphthalene", "carbolic_acid", "salicylic_acid", "bakelite");
             rig.supply("coal_tar_pitch", 8);
