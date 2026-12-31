@@ -20,7 +20,7 @@ final class PetroleumRigs {
         // A derrick over a buried pay zone: the wheel sinks it during the soak, the strike turns it into a flowing
         // well, the separator parts the stream, oil gathers in the tank, gas in the holder.
         add(Hall.PETROLEUM, "oil_well", 14, 8, rig -> {
-            rig.wheel(2, 1, 2);
+            rig.wheel(2, 1, 4);
             rig.set(2, 0, 2, "wooden_shaft[axis=z]");
             rig.set(2, 0, 3, "gearbox");
             rig.set(3, 0, 3, "wooden_shaft[axis=x]");

@@ -18,8 +18,9 @@ import com.trtr.chem.TRTRSubstances;
  */
 public final class PetroleumRules {
     // —— 钻进 ——
-    /** 旋转钻机的功率。1900 年代蒸汽旋转钻机约 100~300 马力；这里取 2 kW 配得上展览里的一台蒸汽机。 */
-    public static final double DERRICK_WATTS = 2000;
+    /** 旋转钻机的功率。1900 年代蒸汽旋转钻机是一两百马力；这里取 1.2 kW（为玩法选的数：
+     * 四格水头的水轮带得动，蒸汽机带起来绰绰有余）。 */
+    public static final double DERRICK_WATTS = 1200;
     /** 满功率钻一格要的秒数（Spindletop 打 300 m 用了几个月；按游戏节奏缩成几分钟一口井）。 */
     public static final double SINK_SECONDS_PER_BLOCK = 8;
     /** 没循环泥浆时岩屑堵钻：这个深度以内只是慢四倍，再深就卡死。 */
