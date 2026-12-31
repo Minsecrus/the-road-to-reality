@@ -294,6 +294,7 @@ def tapped_log(ready: bool) -> Image.Image:
 
 def crop_stage(stage: int) -> Image.Image:
     """The rubber dandelion: a rosette, then buds, then yellow bloom, then the pale seed head over a fat root."""
+    pad = '....'
     rows = [
         ('', '', '', '', '', '', '', '', '', '', '', '', '..G..G', '...GG.G', '..G.GG', '...GG'),
         ('', '', '', '', '', '', '', '', '..H...G', '...G.G', '...GG.H', '..G.GG', '..H.GG.G', '...GGG', '..GGGG', '...GG'),
@@ -302,6 +303,7 @@ def crop_stage(stage: int) -> Image.Image:
         ('', '..ww....w', '.wwww..ww', '..ww...www', '...G...ww', '..GG..G', '...G..G', '...GGGG', '..G.GG',
          '...GGG', '..GGGGG', '...GG', '...ww', '..wOw', '...O'),
     ][stage]
+    rows = tuple(pad + row if row else row for row in rows)
     return draw(ramp((96, 158, 70), (64, 118, 48), (40, 82, 34), (28, 60, 26), (18, 40, 18), **KIT), *rows)
 
 
