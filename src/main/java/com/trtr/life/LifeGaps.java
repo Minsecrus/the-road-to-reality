@@ -535,7 +535,12 @@ public final class LifeGaps {
      * 按上次结算到现在过了多少游戏时间算，所以睡觉跳过的夜、走远没加载的日子都算数。每个随机刻和每次打开时结算。
      */
     public static final class IceBoxBlock extends LifeBlocks.StorageBlock {
-        public static final double SLOWDOWN = 10;
+        /**
+         * 冰窖里是冰水共存，略低于 0 ℃（{@code Refrigeration.ICE_CELLAR_K}）；倍数就是保质期标尺在那一点的值，
+         * 取整数。冷库、冷藏柜用的是同一条标尺（docs/051），冰窖因此落在它最温的那一端。
+         */
+        public static final double SLOWDOWN =
+                Math.round(com.trtr.process.Refrigeration.spoilageFactor(com.trtr.process.Refrigeration.ICE_CELLAR_K));
         private static final String SETTLED = "trtrIceSettled";
 
         public IceBoxBlock(Properties properties) {

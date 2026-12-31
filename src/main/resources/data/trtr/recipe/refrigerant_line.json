@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:refrigerant_line",
+    "count": 4
+  }
+}

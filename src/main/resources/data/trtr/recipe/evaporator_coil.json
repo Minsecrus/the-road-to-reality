@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "CCC",
+    "LLL"
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:refrigerant_line"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    }
+  },
+  "result": {
+    "id": "trtr:evaporator_coil",
+    "count": 2
+  }
+}

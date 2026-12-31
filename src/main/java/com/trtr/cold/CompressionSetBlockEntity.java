@@ -1,0 +1,266 @@
+package com.trtr.cold;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.chem.Substance;
+import com.trtr.chem.TRTRSubstances;
+import com.trtr.fluid.Atmosphere;
+import com.trtr.fluid.GasReceiver;
+import com.trtr.power.MechanicalBlockEntity;
+import com.trtr.process.Refrigeration;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 氨压缩机组（docs/051）：回路里唯一出力的那一台，接机械网络的轴——电动机带轴，所以接电也一样。
+ *
+ * <p>每秒做三件事：顺着制冷管把回路走一遍（{@link Circuit}）；按冷凝温度和膨胀阀的挡位算出这一秒的制冷系数；
+ * 把轴上得到的功乘上它，分给各台蒸发器。回路缺一样、或者次序不对就不吃功率，右键说哪里不通。
+ *
+ * <p>装冷媒：接一根气管把氨（或二氧化硫、二氧化碳）送进来，回路闭合时才收。
+ * 回路装着冷媒却被拆开，整装冷媒从机组喷出来——氨和二氧化硫在模组里都是有毒气体，照 {@link Atmosphere} 结算。
+ */
+public class CompressionSetBlockEntity extends MechanicalBlockEntity implements GasReceiver {
+    /** 冷凝器通不通风十秒看一次就够了。 */
+    private static final int SEAL_CHECK_TICKS = 200;
+
+    private Refrigeration.Refrigerant refrigerant;
+    private double charge;
+    private boolean closed;
+    private double lastDemand;
+    private double lastDuty;
+    private double movedJoules;
+    private Circuit.Trace trace = new Circuit.Trace(Circuit.Fault.NO_CONDENSER, null, null, List.of());
+    private double condenserK = Refrigeration.AIR_COOLED_K;
+    private long condenserChecked = Long.MIN_VALUE;
+
+    public CompressionSetBlockEntity(BlockPos pos, BlockState state) {
+        super(ColdModule.COMPRESSOR_ENTITY.get(), pos, state);
+    }
+
+    public Refrigeration.Refrigerant refrigerant() {
+        return refrigerant;
+    }
+
+    public double charge() {
+        return charge;
+    }
+
+    /** 累计搬走的热，J。 */
+    public double movedJoules() {
+        return movedJoules;
+    }
+
+    public Circuit.Trace trace() {
+        return trace;
+    }
+
+    public double condenserK() {
+        return condenserK;
+    }
+
+    /** 这一秒在往回路里出力。 */
+    public boolean running() {
+        return lastDuty > 0;
+    }
+
+    // —— 装冷媒 ——
+
+    @Override
+    public Mixture receiveGas(Mixture gas) {
+        double total = gas.totalMoles();
+        if (level == null || total <= 1e-9 || charge >= Refrigeration.CHARGE_MOL - 1e-9) {
+            return gas;
+        }
+        Refrigeration.Refrigerant kind = null;
+        for (Substance substance : gas.components()) {
+            Refrigeration.Refrigerant match = Refrigeration.Refrigerant.byId(substance.id());
+            if (match != null && gas.amountOf(substance) >= total * Refrigeration.CHARGE_PURITY) kind = match;
+        }
+        if (kind == null || (refrigerant != null && refrigerant != kind) || !Circuit.trace(level, worldPosition).ok()) {
+            return gas;
+        }
+        Substance substance = TRTRSubstances.byId(kind.substanceId());
+        double taken = Math.min(gas.amountOf(substance), Refrigeration.CHARGE_MOL - charge);
+        if (taken <= 1e-9) {
+            return gas;
+        }
+        refrigerant = kind;
+        charge += taken;
+        closed = true;
+        setChanged();
+        return gas.plus(substance, -taken);
+    }
+
+    /** 冷凝温度：贴着水 30 ℃，露天靠空气 45 ℃，封在不通风的屋里热排不出去，60 ℃。 */
+    private double condenserTemperature(BlockPos condenser) {
+        if (!(level instanceof ServerLevel server)) {
+            return Refrigeration.AIR_COOLED_K;
+        }
+        if (level.getGameTime() - condenserChecked < SEAL_CHECK_TICKS) {
+            return condenserK;
+        }
+        condenserChecked = level.getGameTime();
+        BlockPos vent = null;
+        for (Direction side : Direction.values()) {
+            BlockPos next = condenser.relative(side);
+            if (!level.isLoaded(next)) {
+                continue;
+            }
+            if (level.getFluidState(next).is(FluidTags.WATER)) {
+                condenserK = Refrigeration.WATER_COOLED_K;
+                return condenserK;
+            }
+            if (vent == null && Atmosphere.passable(server, next)) vent = next;
+        }
+        condenserK = vent == null || Atmosphere.isEnclosed(server, vent) ? Refrigeration.SEALED_K : Refrigeration.AIR_COOLED_K;
+        return condenserK;
+    }
+
+    private List<EvaporatorBlockEntity> coils() {
+        List<EvaporatorBlockEntity> found = new ArrayList<>();
+        for (BlockPos pos : trace.evaporators()) {
+            if (level != null && level.getBlockEntity(pos) instanceof EvaporatorBlockEntity coil) found.add(coil);
+        }
+        return found;
+    }
+
+    private double evaporatingK() {
+        return level == null || trace.valve() == null ? Heat.AMBIENT_K
+                : ExpansionValveBlock.setting(level.getBlockState(trace.valve())).evaporatingK();
+    }
+
+    @Override
+    public double demandWatts() {
+        if (level == null) {
+            return 0;
+        }
+        trace = Circuit.trace(level, worldPosition);
+        if (!trace.ok() || refrigerant == null || charge <= 1e-9) {
+            lastDemand = 0;
+            return 0;
+        }
+        double cold = evaporatingK();
+        double hot = condenserTemperature(trace.condenser());
+        double wanted = 0;
+        for (EvaporatorBlockEntity coil : coils()) {
+            wanted += coil.wantedWatts(cold);
+        }
+        lastDemand = wanted <= 0 ? 0
+                : Math.min(Refrigeration.COMPRESSOR_WATTS, Refrigeration.workWatts(refrigerant, wanted, cold, hot));
+        return lastDemand;
+    }
+
+    @Override
+    protected boolean showsRunning(double ratio) {
+        return ratio > 0 && lastDemand > 0;
+    }
+
+    @Override
+    protected void work(double ratio) {
+        if (level == null) {
+            return;
+        }
+        if (!trace.ok()) {
+            if (closed && charge > 1e-9) {
+                blowOut();
+            }
+            lastDuty = 0;
+            return;
+        }
+        closed = true;
+        if (ratio <= 0 || lastDemand <= 0) {
+            lastDuty = 0;
+            return;
+        }
+        double cold = evaporatingK();
+        double hot = condenserTemperature(trace.condenser());
+        double joules = Refrigeration.dutyJoules(refrigerant, lastDemand * ratio, cold, hot, charge);
+        List<EvaporatorBlockEntity> coils = coils();
+        double wanted = 0;
+        for (EvaporatorBlockEntity coil : coils) {
+            wanted += coil.wantedWatts(cold);
+        }
+        lastDuty = Math.min(joules, wanted);
+        if (wanted <= 0 || lastDuty <= 0) {
+            lastDuty = 0;
+            return;
+        }
+        for (EvaporatorBlockEntity coil : coils) {
+            coil.accept(cold, lastDuty * coil.wantedWatts(cold) / wanted);
+        }
+        movedJoules += lastDuty;
+        // 进度树（页七"搬运热"）：一条真的闭合回路，真的在搬热。
+        com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/cold_cycle");
+        setChanged();
+    }
+
+    /** 回路破了：整装冷媒喷出来。 */
+    private void blowOut() {
+        Substance substance = refrigerant == null ? null : TRTRSubstances.byId(refrigerant.substanceId());
+        if (level instanceof ServerLevel server && substance != null && charge > 1e-9) {
+            Atmosphere.release(server, worldPosition, substance, charge);
+            server.players().stream()
+                    .filter(player -> player.blockPosition().closerThan(worldPosition, 16))
+                    .forEach(player -> player.displayClientMessage(Component.translatable("message.trtr.cold_blow_out",
+                            Component.translatable("message.trtr.refrigerant." + refrigerant.key())), true));
+        }
+        charge = 0;
+        refrigerant = null;
+        closed = false;
+        setChanged();
+    }
+
+    @Override
+    public void dropContents() {
+        blowOut();
+    }
+
+    @Override
+    public Component status() {
+        Component charged = refrigerant == null
+                ? Component.translatable("message.trtr.cold_uncharged")
+                : Component.translatable("message.trtr.refrigerant." + refrigerant.key());
+        if (!trace.ok()) {
+            return Component.translatable("message.trtr.cold_circuit." + trace.fault().key()).append(" · ").append(charged);
+        }
+        double cold = evaporatingK();
+        double cop = Refrigeration.cop(refrigerant, cold, condenserK);
+        return Component.translatable("message.trtr.ammonia_compressor", charged,
+                        String.format(Locale.ROOT, "%.1f", charge), Math.round(cold), Math.round(condenserK),
+                        String.format(Locale.ROOT, "%.2f", cop), String.format(Locale.ROOT, "%.1f", lastDuty / 1000))
+                .append(" · ").append(super.status());
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (refrigerant != null) tag.putString("refrigerant", refrigerant.name());
+        tag.putDouble("charge", charge);
+        tag.putBoolean("closed", closed);
+        tag.putDouble("moved", movedJoules);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        refrigerant = tag.contains("refrigerant")
+                ? java.util.Arrays.stream(Refrigeration.Refrigerant.values())
+                        .filter(each -> each.name().equals(tag.getString("refrigerant"))).findFirst().orElse(null)
+                : null;
+        charge = tag.getDouble("charge");
+        closed = tag.getBoolean("closed");
+        movedJoules = tag.getDouble("moved");
+    }
+}

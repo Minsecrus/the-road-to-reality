@@ -143,6 +143,9 @@ public final class BronzeModule {
 | 不生火、从外面给锅炉送热 | `SteamRules.Boiler.heat(焦耳)`，返回收下的 |
 | 锭子能纺（或冷拉）的新纤维 | `LifeItems.SpindleItem.registerSpun(纤维, 产物)`（聚合物模块的尼龙丝在用） |
 | 织机织的新纱 | `LifeBlocks.BatchBlock.registerWeave(纱, 布)`；一批只装一种，方块状态 `kind` 记着装的是哪种 |
+| 设备该向哪个温度趋近（不再写死常温） | `Atmosphere.ambientK(level, pos)`；制冷模块用 `Atmosphere.setCoolant` 装上实现（[051](051-refrigeration.md)） |
+| 自己的设备能让蒸发器盘管当夹套冷；自己的材料算保温墙 | 方块标签 `trtr:cold/jacketed`、`trtr:cold/insulation` |
+| 问一个地方算不算在开着的冷库里、库温多少 | `cold.ColdRooms.coldStore(level, pos)`、`ColdRooms.temperatureK`；物品标签 `trtr:machines/cold_store` 是认得出的那件机器 |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "WWW",
+    "KKK",
+    "WWW"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:planks"
+    },
+    "K": {
+      "item": "minecraft:charcoal"
+    }
+  },
+  "result": {
+    "id": "trtr:insulating_panel",
+    "count": 3
+  }
+}

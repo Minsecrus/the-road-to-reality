@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CLC",
+    "CPC",
+    "CLC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "L": {
+      "item": "trtr:refrigerant_line"
+    },
+    "P": {
+      "item": "trtr:iron_plate"
+    }
+  },
+  "result": {
+    "id": "trtr:refrigerant_condenser",
+    "count": 1
+  }
+}

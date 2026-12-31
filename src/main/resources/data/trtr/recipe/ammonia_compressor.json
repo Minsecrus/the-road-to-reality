@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PSP",
+    "XBX",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:iron_plate"
+    },
+    "S": {
+      "item": "trtr:iron_shaft"
+    },
+    "X": {
+      "tag": "trtr:precision/4"
+    },
+    "B": {
+      "item": "trtr:bearing"
+    }
+  },
+  "result": {
+    "id": "trtr:ammonia_compressor",
+    "count": 1
+  }
+}

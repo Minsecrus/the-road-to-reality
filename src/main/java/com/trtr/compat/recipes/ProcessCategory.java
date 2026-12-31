@@ -59,6 +59,8 @@ public enum ProcessCategory {
             "trtr:wafer_saw", "trtr:diffusion_furnace", "trtr:etching_sink", "trtr:clean_bench", "trtr:mask_aligner"),
     NUCLEAR("trtr:metal_fuel_slug", "trtr:pile_console", "trtr:tube_furnace", "trtr:heavy_water_cell"),
     POLYMER("trtr:autoclave", "trtr:extruder", "trtr:calender", "trtr:vulcanising_pan", "trtr:soot_channel"),
+    REFRIGERATION("trtr:ammonia_compressor", "trtr:refrigerant_condenser", "trtr:expansion_valve", "trtr:evaporator_coil",
+            "trtr:ice_plant", "trtr:refrigerator"),
     /** 抄书人（docs/048）。 */
     SCRIBE("minecraft:lectern", "minecraft:bookshelf"),
     REACTION("trtr:crucible");

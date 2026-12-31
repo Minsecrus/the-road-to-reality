@@ -42,6 +42,8 @@ public final class DevicePorts {
         port(event, com.trtr.electric.ElectricModule.CELL_ENTITY.get());
         port(event, com.trtr.electric.ElectricModule.FURNACE_ENTITY.get());
         port(event, com.trtr.electric.ElectricModule.VACUUM_PUMP_ENTITY.get());
+        // 追加（docs/051 制冷）：制冰机，冻好的冰让漏斗接去冰窖
+        port(event, com.trtr.cold.ColdModule.ICE_PLANT_ENTITY.get());
     }
 
     private static <T extends BlockEntity & ItemPort.Device> void port(RegisterCapabilitiesEvent event, BlockEntityType<T> type) {

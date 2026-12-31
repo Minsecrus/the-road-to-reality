@@ -22,7 +22,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * 碳化塔（docs/014 M4b 索尔维循环）：氨盐水吸收气路送来的 CO2，低于 310 K 析出碳酸氢钠，
- * 母液（氯化铵）舀去蒸氨塔。液温高了什么也不析出——塔要晾凉。
+ * 母液（氯化铵）舀去蒸氨塔。液温高了什么也不析出——塔要晾凉，
+ * 贴一台蒸发器盘管（docs/051）就不必等它自己凉。
  */
 public class CarbonatingTowerBlockEntity extends BlockEntity
         implements FurnaceStation, DeviceBlock.Steppable, com.trtr.fluid.GasReceiver,
@@ -136,7 +137,7 @@ public class CarbonatingTowerBlockEntity extends BlockEntity
     public void stepSecond() {
         com.trtr.fluid.FluidTransport.push(this);
         if (!liquor.isEmpty()) {
-            liquor = liquor.atTemperature(Heat.step(liquor.temperatureK(), Heat.AMBIENT_K));
+            liquor = liquor.atTemperature(Heat.step(liquor.temperatureK(), Atmosphere.ambientK(level, worldPosition)));
         }
         if (co2 > 1e-9 && !liquor.isEmpty()) {
             SodaRules.Carbonation step = SodaRules.carbonate(liquor, co2);

@@ -1,0 +1,151 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "line": "trtr:block/refrigerant_line",
+    "particle": "trtr:block/refrigerant_line"
+  },
+  "elements": [
+    {
+      "from": [
+        6.5,
+        6.5,
+        0
+      ],
+      "to": [
+        9.5,
+        9.5,
+        5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#line",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            16,
+            16
+          ],
+          "texture": "#line"
+        },
+        "east": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            5
+          ],
+          "texture": "#line",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            5
+          ],
+          "texture": "#line",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            5
+          ],
+          "texture": "#line"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            3.0,
+            5
+          ],
+          "texture": "#line"
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        6,
+        0.02
+      ],
+      "to": [
+        10,
+        10,
+        2
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            8,
+            12,
+            12
+          ],
+          "texture": "#line",
+          "cullface": "north"
+        },
+        "south": {
+          "uv": [
+            8,
+            8,
+            12,
+            12
+          ],
+          "texture": "#line"
+        },
+        "east": {
+          "uv": [
+            6,
+            0,
+            8,
+            8
+          ],
+          "texture": "#line"
+        },
+        "west": {
+          "uv": [
+            6,
+            0,
+            8,
+            8
+          ],
+          "texture": "#line"
+        },
+        "up": {
+          "uv": [
+            6,
+            0,
+            8,
+            8
+          ],
+          "texture": "#line",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            6,
+            0,
+            8,
+            8
+          ],
+          "texture": "#line",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

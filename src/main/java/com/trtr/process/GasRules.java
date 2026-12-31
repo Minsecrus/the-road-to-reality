@@ -79,7 +79,13 @@ public final class GasRules {
         /** 苯乙烯蒸气（docs/046 丁苯一节）：也发甜，先晕（"苯乙烯病"），再伤害；接脱氢炉的管要严。 */
         STYRENE("styrene", 0.008, 0.04, 0.5F),
         /** 己二胺蒸气（docs/046 尼龙一节）：苛性的碱雾，呛鼻灼眼——接胺那根管要通到釜，不是通到屋里。 */
-        HEXAMETHYLENEDIAMINE("hexamethylenediamine", 0.004, 0.02, 1.0F);
+        HEXAMETHYLENEDIAMINE("hexamethylenediamine", 0.004, 0.02, 1.0F),
+        /**
+         * 氨（docs/051 制冷）：冲鼻子，呛得睁不开眼。阈值照实测的接触限值折算——
+         * 一格常压纯气 40 mol，所以 0.01 mol/格 ≈ 250 ppm（立即危险的量级），0.04 ≈ 1000 ppm（真伤人）。
+         * 冷冻机组漏一整装冷媒就是这个数量级。
+         */
+        AMMONIA("ammonia", 0.01, 0.04, 1.0F);
 
         /** 在够灼人的酸雾里待满这么多秒才开始掉血：先看见、先呛着，来得及走开。 */
         public static final int MIST_GRACE_SECONDS = 4;

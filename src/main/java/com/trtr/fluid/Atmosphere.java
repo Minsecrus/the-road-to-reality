@@ -402,6 +402,29 @@ public final class Atmosphere {
         return flood(level, pos) != null;
     }
 
+    // —— 扩展点（制冷模块）：设备周围的冷源 ——
+
+    /** 一个地方的环境温度：没有冷源就是常温，贴着蒸发器盘管或者站在冷库里就更低。 */
+    public interface Coolant {
+        double ambientK(ServerLevel level, BlockPos pos);
+    }
+
+    private static volatile Coolant coolant;
+
+    /** 制冷模块在 init 里装上自己的实现。 */
+    public static void setCoolant(Coolant service) {
+        coolant = service;
+    }
+
+    /**
+     * 设备该向哪个温度趋近。容器、碳化塔、漂白粉室每秒问一次，代替写死的 {@link Heat#AMBIENT_K}：
+     * 没有制冷就还是常温，旁边有盐水盘管或者整间库是冷的，就凉得更快、也停得更低。
+     */
+    public static double ambientK(net.minecraft.world.level.Level level, BlockPos pos) {
+        Coolant service = coolant;
+        return service != null && level instanceof ServerLevel server ? service.ambientK(server, pos) : Heat.AMBIENT_K;
+    }
+
     /** 每秒一步：露天的散掉，密闭空间到时重新洪泛，对玩家结算毒性。 */
     public static void step(ServerLevel level) {
         Air air = AIR.get(level);
@@ -536,6 +559,10 @@ public final class Atmosphere {
                 case HEXAMETHYLENEDIAMINE -> {
                     level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
                     if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_hexamethylenediamine"), true);
+                }
+                case AMMONIA -> {
+                    level.playSound(null, victim.blockPosition(), SoundEvents.PLAYER_BREATH, SoundSource.PLAYERS, 0.8F, 0.6F);
+                    if (player != null) player.displayClientMessage(Component.translatable("message.trtr.gas_ammonia"), true);
                 }
             }
             if (hazard == GasRules.Hazard.ACID_MIST) {

@@ -1,0 +1,249 @@
+package com.trtr.cold;
+
+import java.util.Locale;
+
+import com.trtr.chem.Heat;
+import com.trtr.process.Refrigeration;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.level.block.state.BlockState;
+
+/**
+ * 蒸发器盘管（docs/051）：回路的冷端，也是冷到了什么的唯一出口。压缩机每秒把算好的冷量交给它，
+ * 它按贴着什么办事——
+ *
+ * <ul>
+ * <li>贴着制冰机：把水冻成冰。</li>
+ * <li>贴着冷藏柜：把柜里的温度压下去。</li>
+ * <li>贴着容器、碳化塔、漂白粉室（标签 {@code trtr:cold/jacketed}）：当盐水夹套用，那台设备向盘管的温度趋近。</li>
+ * <li>什么都不贴，自己站在一间围起来的屋子里：这间屋子就是冷库，库温由制冷量和漏热的差额算出来。</li>
+ * </ul>
+ *
+ * <p>贴着好几样时按上面的次序只认一样，状态行里说的就是它认的那一样。一间库里摆一台盘管；
+ * 摆两台各算各的，不叠加。
+ */
+public class EvaporatorBlockEntity extends ColdBlockEntity {
+    /** 一间库的轮廓十秒重扫一次就够了。 */
+    private static final int SCAN_TICKS = 200;
+    /** 超过两秒没来冷量就算停了。 */
+    private static final int DRY_TICKS = 40;
+
+    /** 这台盘管在冷什么。 */
+    public enum Serves {
+        NOTHING, ICE_PLANT, CABINET, JACKET, ROOM;
+
+        public String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    private double coldK = Heat.AMBIENT_K;
+    private double pendingJoules;
+    private double lastJoules;
+    private long fedAt = Long.MIN_VALUE;
+    private double roomK = Heat.AMBIENT_K;
+
+    private ColdRooms.Room room;
+    private long scanned = Long.MIN_VALUE;
+
+    public EvaporatorBlockEntity(BlockPos pos, BlockState state) {
+        super(ColdModule.EVAPORATOR_ENTITY.get(), pos, state);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level instanceof ServerLevel server) ColdRooms.join(server, worldPosition);
+    }
+
+    @Override
+    public void setRemoved() {
+        if (level instanceof ServerLevel server) ColdRooms.leave(server, worldPosition);
+        super.setRemoved();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        if (level instanceof ServerLevel server) ColdRooms.leave(server, worldPosition);
+        super.onChunkUnloaded();
+    }
+
+    /** 这一秒还有冷来。 */
+    public boolean fed() {
+        return level != null && level.getGameTime() - fedAt <= DRY_TICKS;
+    }
+
+    /** 夹套贴着的设备能被冷到的温度。 */
+    public double jacketK() {
+        return coldK + Refrigeration.JACKET_APPROACH_K;
+    }
+
+    public double roomK() {
+        return roomK;
+    }
+
+    /** 这台盘管此刻在冷什么。六个邻居看一遍就知道，不缓存：拆一台、搭一台当场改口。 */
+    public Serves serves() {
+        return lookAround();
+    }
+
+    /** pos 在这台盘管管着的那间库里。 */
+    public boolean holds(BlockPos pos) {
+        return serves() == Serves.ROOM && room != null && room.cells().contains(pos);
+    }
+
+    private Serves lookAround() {
+        if (level == null) {
+            return Serves.NOTHING;
+        }
+        Serves found = Serves.NOTHING;
+        for (Direction side : Direction.values()) {
+            BlockPos next = worldPosition.relative(side);
+            if (!level.isLoaded(next)) {
+                continue;
+            }
+            BlockState state = level.getBlockState(next);
+            if (state.is(ColdModule.ICE_PLANT.get())) {
+                return Serves.ICE_PLANT;
+            }
+            if (state.is(ColdModule.REFRIGERATOR.get())) {
+                found = Serves.CABINET;
+            } else if (found == Serves.NOTHING && state.is(ColdRooms.JACKETED)) {
+                found = Serves.JACKET;
+            }
+        }
+        if (found != Serves.NOTHING) {
+            return found;
+        }
+        return level instanceof ServerLevel server && room(server) != null ? Serves.ROOM : Serves.NOTHING;
+    }
+
+    private ColdRooms.Room room(ServerLevel level) {
+        if (room == null || level.getGameTime() - scanned >= SCAN_TICKS) {
+            scanned = level.getGameTime();
+            room = ColdRooms.scan(level, worldPosition);
+        }
+        return room;
+    }
+
+    private <T> T neighbour(Class<T> type) {
+        for (Direction side : Direction.values()) {
+            BlockPos next = worldPosition.relative(side);
+            if (level != null && level.isLoaded(next) && type.isInstance(level.getBlockEntity(next))) {
+                return type.cast(level.getBlockEntity(next));
+            }
+        }
+        return null;
+    }
+
+    /** 压缩机问：这一秒你用得了多少冷量 W。 */
+    public double wantedWatts(double evaporatingK) {
+        return switch (serves()) {
+            case ICE_PLANT -> {
+                IcePlantBlockEntity plant = neighbour(IcePlantBlockEntity.class);
+                yield plant != null && plant.wantsCold() ? Refrigeration.ICE_PLANT_WATTS : 0;
+            }
+            case CABINET -> Refrigeration.CABINET_WATTS;
+            case JACKET -> Refrigeration.JACKET_WATTS;
+            case ROOM -> {
+                ColdRooms.Room here = level instanceof ServerLevel server ? room(server) : null;
+                if (here == null) {
+                    yield 0;
+                }
+                double leak = Refrigeration.leakWatts(here.insulatedFaces(), here.plainFaces(), roomK, Heat.AMBIENT_K);
+                yield leak + (roomK > evaporatingK + Refrigeration.APPROACH_K + 0.5
+                        ? here.size() * Refrigeration.PULLDOWN_WATTS_PER_CELL : 0);
+            }
+            case NOTHING -> 0;
+        };
+    }
+
+    /** 压缩机给冷：记下蒸发温度和这一秒的冷量，自己那一步里再用。 */
+    public void accept(double evaporatingK, double joules) {
+        coldK = evaporatingK;
+        pendingJoules += joules;
+        if (level != null) fedAt = level.getGameTime();
+        setChanged();
+    }
+
+    @Override
+    public void stepSecond() {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        ColdRooms.join(server, worldPosition); // onLoad may not have run yet (a coil placed this tick)
+        double joules = pendingJoules;
+        pendingJoules = 0;
+        lastJoules = joules;
+        boolean fed = fed();
+        if (!fed) {
+            coldK = Heat.AMBIENT_K;
+        }
+        switch (serves()) {
+            case ICE_PLANT -> {
+                IcePlantBlockEntity plant = neighbour(IcePlantBlockEntity.class);
+                if (plant != null) plant.addCold(joules);
+            }
+            case CABINET -> {
+                RefrigeratorBlockEntity cabinet = neighbour(RefrigeratorBlockEntity.class);
+                if (cabinet != null) cabinet.addCold(fed ? jacketK() : Heat.AMBIENT_K, joules);
+            }
+            case ROOM -> {
+                ColdRooms.Room here = room(server);
+                if (here == null) {
+                    roomK = Heat.AMBIENT_K;
+                    break;
+                }
+                double leak = Refrigeration.leakWatts(here.insulatedFaces(), here.plainFaces(), roomK, Heat.AMBIENT_K);
+                roomK = Refrigeration.roomStep(roomK, joules, leak, here.size(), coldK + Refrigeration.APPROACH_K);
+                double factor = Refrigeration.spoilageFactor(roomK);
+                for (BlockPos pos : here.containers()) {
+                    var holder = server.getBlockEntity(pos);
+                    if (holder instanceof Container box) ColdStorage.chill(server, holder, box, factor, 1);
+                }
+            }
+            default -> {
+                if (!fed) roomK = Heat.AMBIENT_K;
+            }
+        }
+    }
+
+    @Override
+    protected boolean showsRunning() {
+        return fed() && lastJoules > 0;
+    }
+
+    @Override
+    public Component status() {
+        Serves what = serves();
+        Component served = Component.translatable("message.trtr.cold_serves." + what.key());
+        if (what == Serves.ROOM) {
+            ColdRooms.Room here = level instanceof ServerLevel server ? room(server) : null;
+            return Component.translatable("message.trtr.cold_store_status", served, Math.round(roomK),
+                    String.format(Locale.ROOT, "%.1f", Refrigeration.spoilageFactor(roomK)),
+                    here == null ? 0 : here.size(), Math.round(here == null ? 0 : here.insulatedFaces()),
+                    Math.round(here == null ? 0 : here.plainFaces()), String.format(Locale.ROOT, "%.1f", lastJoules / 1000));
+        }
+        return Component.translatable("message.trtr.evaporator_coil", served, Math.round(fed() ? coldK : Heat.AMBIENT_K),
+                String.format(Locale.ROOT, "%.1f", lastJoules / 1000));
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        tag.putDouble("room", roomK);
+        tag.putDouble("cold", coldK);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        roomK = tag.contains("room") ? tag.getDouble("room") : Heat.AMBIENT_K;
+        coldK = tag.contains("cold") ? tag.getDouble("cold") : Heat.AMBIENT_K;
+    }
+}
