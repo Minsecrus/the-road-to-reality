@@ -52,6 +52,7 @@ public enum ProcessCategory {
     ENGINES("trtr:petrol_engine", "trtr:gas_engine", "trtr:diesel_engine", "trtr:lorry", "trtr:tractor", "trtr:motor_locomotive"),
     SEMICONDUCTOR("trtr:crystal_puller", "trtr:chlorination_bed", "trtr:rectifying_column", "trtr:siemens_reactor", "trtr:zone_refiner",
             "trtr:wafer_saw", "trtr:diffusion_furnace", "trtr:etching_sink", "trtr:clean_bench", "trtr:mask_aligner"),
+    NUCLEAR("trtr:metal_fuel_slug", "trtr:pile_console", "trtr:tube_furnace", "trtr:heavy_water_cell"),
     REACTION("trtr:crucible");
 
     private final List<String> workstations;

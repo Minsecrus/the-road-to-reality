@@ -70,7 +70,11 @@ public enum OreType {
      * 蓝铜矿（docs/015 铜脉氧化带）：和孔雀石同是碱式碳酸铜，含铜更高（每 mol 三个铜）、一块里带点孔雀石。
      * 窑里同样烧黑成氧化铜，坩埚里同样被炭还原。
      */
-    AZURITE("trtr:azurite_ore", true, ore("azurite", 3.5), minor("malachite", 0.5), minor("hematite", 0.3), gangue("silica", 12));
+    AZURITE("trtr:azurite_ore", true, ore("azurite", 3.5), minor("malachite", 0.5), minor("hematite", 0.3), gangue("silica", 12)),
+    /** 沥青铀矿：花岗岩里的热液脉，跟着黄铁矿、方铅矿（铅有一部分就是铀变的）。镭随钡留着，见 process.RadiationRules。 */
+    PITCHBLENDE("trtr:pitchblende_ore", true, ore("pitchblende", 1.5), ore("radium_barite", 0.1), minor("pyrite", 1), minor("galena", 0.3), gangue("silica", 16)),
+    /** 钾钒铀矿：砂岩里氧化带的黄粉，铀少，带着钒。 */
+    CARNOTITE("trtr:carnotite_ore", true, ore("carnotite", 0.75), ore("radium_barite", 0.033), minor("goethite", 1), gangue("silica", 18));
 
     public enum Role { ORE, MINOR, GANGUE }
 

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LL",
+    "LL"
+  ],
+  "key": {
+    "L": {
+      "item": "trtr:lead_ingot"
+    }
+  },
+  "result": {
+    "id": "trtr:lead_bricks",
+    "count": 1
+  }
+}

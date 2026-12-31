@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B",
+    "N",
+    "G"
+  ],
+  "key": {
+    "B": {
+      "item": "trtr:brass_fitting"
+    },
+    "N": {
+      "item": "minecraft:gold_nugget"
+    },
+    "G": {
+      "item": "trtr:glass_flask"
+    }
+  },
+  "result": {
+    "id": "trtr:electroscope",
+    "count": 1
+  }
+}

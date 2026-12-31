@@ -163,6 +163,7 @@ public final class SteamRules {
         private boolean lit;
         private int drySeconds;
         private double vented;
+        private boolean heated;
 
         public Boiler(BoilerTier tier) {
             this.tier = tier;
@@ -235,6 +236,24 @@ public final class SteamRules {
             followWatts = 0;
         }
 
+        /** 从外面送进来的热（反应堆的冷却气），不经炉火直接成汽。锅里没水、汽满了就不收。返回收下的，J。 */
+        public double heat(double joules) {
+            double room = drumJoules() - steamJoules;
+            if (joules <= 0 || room <= 0 || waterMb <= 1e-6) return 0;
+            double made = Math.min(Math.min(joules * (1 - scale), room), waterMb * 1e6 / WATER_MB_PER_MJ);
+            waterMb = Math.max(0, waterMb - made / 1e6 * WATER_MB_PER_MJ);
+            steamJoules += made;
+            heated = true;
+            if (hardWater) scale = Math.min(SCALE_LIMIT, scale + SCALE_PER_SECOND);
+            return made / (1 - scale);
+        }
+
+        /** 锅里水的温度，K：有了半鼓汽就到额定表压下的沸点。 */
+        public double waterK() {
+            double boiling = tier == BoilerTier.STEEL ? 474 : tier == BoilerTier.WROUGHT_IRON ? 432 : 385;
+            return 293 + (boiling - 293) * Math.min(1, 2 * steamJoules / drumJoules());
+        }
+
         /** 烧一秒。返回这一步是否出事。 */
         public Failure step() {
             vented = 0;
@@ -245,7 +264,8 @@ public final class SteamRules {
                 fireWatts = 0;
                 followWatts = 0;
                 lastDraw = 0;
-                steamJoules *= 0.98; // 熄火后汽慢慢凉下去
+                if (!heated) steamJoules *= 0.98; // 熄火后汽慢慢凉下去
+                heated = false;
                 drySeconds = 0;
                 return Failure.NONE;
             }

@@ -96,6 +96,11 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity implements com
         });
     }
 
+    /** 正在转，轴上带着发电机。 */
+    public boolean drivesGenerator() {
+        return output > 0 && networkHas(DynamoBlockEntity.class, "trtr:generator");
+    }
+
     @Override
     public boolean connects(Direction side, MechanicalBlockEntity other) {
         return super.connects(side, other) && !other.isReciprocating();

@@ -1,0 +1,35 @@
+{
+  "frequency": 0.4,
+  "host": [
+    "sandstone",
+    "red_sandstone"
+  ],
+  "min_origin_distance": 1200,
+  "shape": {
+    "type": "layer",
+    "radius": [
+      12,
+      22
+    ],
+    "thickness": [
+      1,
+      3
+    ]
+  },
+  "top": [
+    3,
+    18
+  ],
+  "grade_bias": -0.2,
+  "zones": [
+    {
+      "name": "roll",
+      "from": 0,
+      "ores": [
+        {
+          "block": "trtr:carnotite_ore"
+        }
+      ]
+    }
+  ]
+}

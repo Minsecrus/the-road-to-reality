@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:radium_barium_chloride"
+    },
+    {
+      "item": "trtr:radium_barium_chloride"
+    },
+    {
+      "item": "trtr:radium_barium_chloride"
+    },
+    {
+      "item": "trtr:radium_barium_chloride"
+    },
+    {
+      "type": "trtr:water_pail"
+    }
+  ],
+  "result": {
+    "id": "trtr:radium_concentrate",
+    "count": 1
+  }
+}

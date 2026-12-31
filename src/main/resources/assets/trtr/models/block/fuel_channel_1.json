@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "up": "trtr:block/nuclear_graphite",
+    "down": "trtr:block/nuclear_graphite",
+    "east": "trtr:block/nuclear_graphite",
+    "west": "trtr:block/nuclear_graphite",
+    "particle": "trtr:block/nuclear_graphite",
+    "north": "trtr:block/fuel_channel_1",
+    "south": "trtr:block/fuel_channel_1"
+  }
+}

@@ -38,8 +38,8 @@ final class ReactionDevices {
         at("block.trtr.ammonia_burner", "ammonia_oxidation");
         at("block.trtr.bayer_digester", "bayer_digestion");
         at("block.trtr.rotary_kiln", "alumina_calcination");
-        at("block.trtr.tube_furnace", "tungsten_reduction", "wolframite_reduction", "molybdenum_reduction", "brin_process");
-        at("block.trtr.thermite_pot", "thermite_iron", "thermite_chromium", "thermite_manganese", "thermite_chromite", "thermite_vanadium");
+        at("block.trtr.tube_furnace", "tungsten_reduction", "wolframite_reduction", "molybdenum_reduction", "brin_process", "uranium_trioxide_reduction", "graphite_purification");
+        at("block.trtr.thermite_pot", "thermite_iron", "thermite_chromium", "thermite_manganese", "thermite_chromite", "thermite_vanadium", "uranium_metal_reduction");
         at("block.trtr.water_electrolyser", "water_electrolysis");
         at("block.trtr.diaphragm_cell", "chlor_alkali");
         at("block.trtr.mercury_cell", "chlor_alkali");
@@ -59,6 +59,7 @@ final class ReactionDevices {
         at("block.trtr.kiln", "tungstic_calcination");
         at("block.trtr.tube_furnace", "thorium_nitrate_calcination");
         at("block.trtr.sintering_bottle", "tungsten_burning", "molybdenum_burning");
+        at("block.trtr.kiln", "diuranate_calcination", "uranium_peroxide_calcination");
         at("compat.trtr.site.mine", "firedamp_combustion", "firedamp_afterdamp");
         at("block.trtr.neutralization_pond", "mercury_fixation");
         at("compat.trtr.site.waste_heap", "sulfide_waste_weathering");

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "minecraft:iron_block",
+    "trtr:iron_tank",
+    "trtr:steel_support",
+    "trtr:iron_girder",
+    "trtr:steel_girder",
+    "minecraft:gold_block",
+    "minecraft:copper_block",
+    "minecraft:iron_door",
+    "minecraft:iron_trapdoor"
+  ]
+}

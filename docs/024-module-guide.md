@@ -127,6 +127,10 @@ public final class BronzeModule {
 | 头顶排气、侧面进气的设备放废气 | `Atmosphere.releaseUp(level, pos, 气体)` |
 | 另一种机车 | 继承 `haulage.Locomotive` |
 | wiki 里新矿床的名字；没有配方和工序的物品怎么来 | `scripts/export_wiki.py` 的 `DEPOSITS`、`BY_HAND` |
+| 自己的东西有放射性；报一个源，或一束射线（X 光管）；某处的剂量率 | `radiation.Radioactivity.register(物品, 一米外 mSv/h)`；`RadiationField.report(level, pos, 强度, 刻)`，`RadiationField.beam(level, pos, 方向, 强度)` 每秒报一次；`RadiationField.at`。照到的人自动记剂量（[045](045-nuclear.md)） |
+| 射线照相看得出什么 | `radiation.Radiography.register(工件, 看见什么)`；X 光管直接调 `expose` |
+| 一堆散料在合成格里分成一份一份有名字的物品 | `radiation.PortioningRecipe.register` |
+| 不生火、从外面给锅炉送热 | `SteamRules.Boiler.heat(焦耳)`，返回收下的 |
 
 缺扩展点时，在公共类里**加一个新的登记方法**（追加，不改已有行为），并在本表补一行。
 

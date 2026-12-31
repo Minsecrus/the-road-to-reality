@@ -65,6 +65,7 @@
     "trtr:rectifying_column",
     "trtr:siemens_reactor",
     "trtr:diffusion_furnace",
-    "trtr:etching_sink"
+    "trtr:etching_sink",
+    "trtr:heavy_water_cell"
   ]
 }

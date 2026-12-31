@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:radium_concentrate"
+    },
+    {
+      "type": "trtr:water_pail"
+    },
+    {
+      "item": "trtr:glass_flask"
+    }
+  ],
+  "result": {
+    "id": "trtr:radium_salt",
+    "count": 4
+  }
+}

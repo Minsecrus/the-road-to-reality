@@ -72,7 +72,11 @@ public final class GeoSubstances {
             Map.entry("gallium_sulfide", new Def("Ga2S3", NA, NA, 0xc8c090, 4.1)),
             // 收尾轮：蛇纹岩的蛇纹石、氧化带的蓝铜矿
             Map.entry("serpentine", new Def("Mg3Si2O5(OH)4", NA, NA, 0x5e8a5a, 2.55)),
-            Map.entry("azurite", new Def("Cu3(CO3)2(OH)2", NA, NA, 0x2a52be, 3.8)));
+            Map.entry("azurite", new Def("Cu3(CO3)2(OH)2", NA, NA, 0x2a52be, 3.8)),
+            // 铀矿，数值同 chem.Uranium
+            Map.entry("pitchblende", new Def("U3O8", NA, NA, 0x2a2c30, 8.4)),
+            Map.entry("carnotite", new Def("K2(UO2)2(VO4)2(H2O)3", NA, NA, 0xe6c832, 4.7)),
+            Map.entry("radium_barite", new Def("BaSO4", 1853, NA, 0xe4dcc8, 4.5)));
 
     /** 016 表里的物质；本模块之外没人登记时由这里登记。 */
     public static synchronized Substance get(String id) {

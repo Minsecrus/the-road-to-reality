@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "trtr:graphite_block",
+    "trtr:nuclear_graphite",
+    "trtr:rod_channel",
+    "trtr:fuel_channel",
+    "trtr:heavy_water_tank"
+  ]
+}
