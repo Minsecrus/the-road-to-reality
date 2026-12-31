@@ -157,7 +157,12 @@ public class CircuitGameTests {
         helper.runAfterDelay(10, () -> helper.assertTrue(latch.signal() == 0, "Open to begin with: " + latch.status().getString()));
         helper.runAfterDelay(20, () -> helper.setBlock(set, Blocks.REDSTONE_BLOCK));
         helper.runAfterDelay(30, () -> helper.setBlock(set, Blocks.AIR));
-        helper.runAfterDelay(60, () -> helper.assertTrue(latch.signal() > 0, "It holds after the pulse is gone: " + latch.status().getString()));
+        BlockPos front = at.relative(helper.getBlockState(at).getValue(com.trtr.circuit.CircuitBlock.FACING));
+        helper.runAfterDelay(60, () -> {
+            helper.assertTrue(latch.signal() > 0, "It holds after the pulse is gone: " + latch.status().getString());
+            helper.assertTrue(helper.getLevel().hasNeighborSignal(helper.absolutePos(front)) && !helper.getLevel().hasNeighborSignal(helper.absolutePos(set)),
+                    "A solenoid in front of it would pull, the input side hears nothing");
+        });
         helper.runAfterDelay(70, () -> helper.setBlock(reset, Blocks.REDSTONE_BLOCK));
         helper.runAfterDelay(80, () -> helper.setBlock(reset, Blocks.AIR));
         helper.runAfterDelay(100, () -> helper.assertTrue(latch.signal() == 0, "The second pulse lets go: " + latch.status().getString()));
@@ -221,5 +226,30 @@ public class CircuitGameTests {
         Making.Recipe coil = Making.COIL.nearest(50, 8, 0);
         helper.assertTrue(coil.kind().make(player, coil).isEmpty(), "No wire, no coil");
         helper.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void theAssemblerWorksFromTheDrawing(GameTestHelper helper) {
+        SettlerGameTests.floor(helper, Blocks.STONE);
+        var owner = SettlerGameTests.player(helper, "circuit-owner");
+        var settlement = SettlerGameTests.settlement(helper, owner);
+        BlockPos at = SettlerGameTests.CENTER;
+        helper.setBlock(at, CircuitModule.ELECTRICIAN_BENCH.get());
+        BenchBlockEntity bench = helper.getBlockEntity(at);
+        Board design = Examples.crystalSet(50);
+        bench.items.setItem(BenchBlockEntity.BLUEPRINT, CircuitBlueprintItem.of(design));
+        var worker = SettlerGameTests.settler(helper, settlement);
+        SettlerGameTests.civ(helper, 8);
+        helper.assertTrue(SettlerGameTests.assign(helper, owner, worker, at) != null, "Nobody has laid out a board here yet");
+        owner.getInventory().add(stack(design));
+        com.trtr.settler.Mastery.scan(helper.getLevel(), owner);
+        helper.assertTrue(SettlerGameTests.assign(helper, owner, worker, at) == null, "Now he may learn it");
+        // Blanks for three, parts for two.
+        SettlerGameTests.stock(helper, new ItemStack(CircuitModule.WOODEN_BOARD.get(), 3));
+        for (Board.Placed placed : design.parts()) SettlerGameTests.stock(helper, placed.stack().copyWithCount(2));
+        SettlerGameTests.work(helper, worker);
+        int made = SettlerGameTests.stored(helper, stack -> Board.of(stack) != null && Board.of(stack).equals(design));
+        helper.assertTrue(made == 2, "Two boards like the drawing in the store, " + made + "; " + com.trtr.settler.Profession.reported(worker));
+        SettlerGameTests.finish(helper, settlement);
     }
 }

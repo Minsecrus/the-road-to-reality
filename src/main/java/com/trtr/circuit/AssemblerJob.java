@@ -60,24 +60,22 @@ public final class AssemblerJob extends Profession {
         }
         Settlement settlement = worker.settlement();
         if (settlement == null) return null;
-        if (worker.carried(blank) == 0) {
-            if (Store.count(level, settlement, blank) == 0) {
-                report(worker, level, "message.trtr.assembler_no_board");
-                return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
-            }
-            return fetch(worker, level, blank, 1);
-        }
+        // Everything for one board has to be there before he takes the first piece.
+        String lacking = worker.carried(blank) + Store.count(level, settlement, blank) == 0 ? "message.trtr.assembler_no_board" : null;
+        Task fetch = worker.carried(blank) == 0 ? fetch(worker, level, blank, 1) : null;
         for (Board.Placed placed : design.parts()) {
             Predicate<ItemStack> same = stack -> BenchBlockEntity.matches(placed.stack(), stack);
             int needed = (int) design.parts().stream().filter(other -> BenchBlockEntity.matches(placed.stack(), other.stack())).count();
-            int short_ = needed - worker.carried(same);
-            if (short_ <= 0) continue;
-            if (Store.count(level, settlement, same) < short_) {
-                report(worker, level, "message.trtr.assembler_no_part");
-                return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
-            }
-            return fetch(worker, level, same, short_);
+            int missing = needed - worker.carried(same);
+            if (missing <= 0) continue;
+            if (Store.count(level, settlement, same) < missing) lacking = "message.trtr.assembler_no_part";
+            if (fetch == null) fetch = fetch(worker, level, same, missing);
         }
+        if (lacking != null) {
+            report(worker, level, lacking);
+            return worker.carriedCount() > 0 ? deposit(worker, level, stack -> false) : null;
+        }
+        if (fetch != null) return fetch;
         settled(worker);
         return new Task(station, TICKS, () -> Hands.with(worker, level, hands -> {
             for (int slot = 0; slot < worker.inventory().getContainerSize(); slot++) {

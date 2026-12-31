@@ -222,6 +222,9 @@ def created_in_code() -> dict:
 
 # Where the items come from that no data file names, checked in the code. Words a player can act on; {id} is an item.
 BY_HAND = {
+    **{part: '在{electrician_bench}的“做元件”一页上做，尺寸自己定' for part in ('resistor', 'rheostat', 'coil', 'slider_coil', 'paper_capacitor', 'variable_capacitor', 'relay')},
+    'magnet_wire': '一段铜的{overhead_wire}和一根{thread}合成，出四卷', 'circuit_blueprint': '纸放在{electrician_bench}上，照台上的板子描',
+    'printed_circuit_board': '画好线的{copper_clad_board}右键一只装着三氯化铁溶液的容器',
     'seal_wire': '芯料（铂、镍铁合金或一卷钨{fine_wire}）、一块铜锭和{draw_plate}合成，出 16 根，拉丝板留下',
     'valve_blank': '在{valve_bench}上从{valve_stem}装起，套上{glass_flask}封口', 'dud_valve': '没抽干净、封裂了、照得太久的管子',
     'dewar_flask': '{open_dewar}放进{mercury_vacuum_pump}抽空夹层',

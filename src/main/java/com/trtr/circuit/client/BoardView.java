@@ -106,7 +106,7 @@ public final class BoardView {
 
     static void small(GuiGraphics g, Font font, String text, float x, float y, float scale, int color, boolean shadow) {
         g.pose().pushPose();
-        g.pose().translate(x - font.width(text) * scale / 2, y, 0);
+        g.pose().translate(x - font.width(text) * scale / 2, y, 210); // over the item pictures
         g.pose().scale(scale, scale, 1);
         g.drawString(font, text, 0, 0, color, shadow);
         g.pose().popPose();

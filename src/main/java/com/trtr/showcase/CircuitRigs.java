@@ -89,11 +89,11 @@ final class CircuitRigs {
             ItemStack phones = new ItemStack(CircuitModule.HEADPHONES.get()), coherer = new ItemStack(CircuitModule.COHERER.get()), horn = new ItemStack(CircuitModule.LOUDSPEAKER.get());
             rig.set(17, 0, 4, "crystal_receiver");
             Aerial inker = aerial(rig, 17, 4, 0, -1, 4);
-            fit(rig, 17, 4, board(Examples.tuned(Examples.cohererSet(40), 1, sparkHertz, 0, inker, coherer)), coherer);
+            fit(rig, 17, 4, board(Examples.tuned(Examples.cohererSet(30), 1, sparkHertz, 0, inker, coherer)), coherer);
             rig.set(16, 0, 4, "minecraft:redstone_lamp");
             rig.set(20, 0, 4, "crystal_receiver");
             Aerial crystal = aerial(rig, 20, 4, 0, -1, 4);
-            fit(rig, 20, 4, board(Examples.tuned(Examples.crystalSet(40), 1, sparkHertz, 0, crystal, phones)), phones);
+            fit(rig, 20, 4, board(Examples.tuned(Examples.crystalSet(30), 1, sparkHertz, 0, crystal, phones)), phones);
             rig.set(23, 0, 4, "radio_receiver");
             Aerial set = aerial(rig, 23, 4, 0, -1, 4);
             fit(rig, 23, 4, board(Examples.tuned(Examples.reactionSet(0.2), 3, valveHertz, 90, set, phones)), horn, new ItemStack(ElectricModule.DRY_CELL.get()));

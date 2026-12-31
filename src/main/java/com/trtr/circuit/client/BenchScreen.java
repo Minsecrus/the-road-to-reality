@@ -307,7 +307,10 @@ public final class BenchScreen extends AbstractContainerScreen<BenchMenu> {
         for (Slot slot : menu.slots) CircuitClient.slot(g, leftPos + slot.x, topPos + slot.y);
         if (menu.getSlot(1).getItem().isEmpty()) {
             g.renderFakeItem(new ItemStack(Items.PAPER), leftPos + 178, topPos + 174);
-            g.fill(leftPos + 178, topPos + 174, leftPos + 194, topPos + 190, 0xA09F9786);
+            g.pose().pushPose();
+            g.pose().translate(0, 0, 200);
+            g.fill(leftPos + 178, topPos + 174, leftPos + 194, topPos + 190, 0xB09F9786);
+            g.pose().popPose();
         }
         if (making) {
             renderMaking(g);
