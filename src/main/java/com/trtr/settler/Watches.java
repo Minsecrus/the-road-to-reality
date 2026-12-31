@@ -107,6 +107,7 @@ public final class Watches {
             if (radius == 0) {
                 for (Watch watch : settlement.watches()) {
                     watch.onDuty = null;
+                    for (Watch.Man man : watch.men) follow(level, settlement, watch, man, 0);
                     show(level, watch);
                 }
             } else if (someone) {

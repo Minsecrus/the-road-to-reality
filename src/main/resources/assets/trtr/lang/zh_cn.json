@@ -2580,7 +2580,7 @@
   "showcase.trtr.rig.acid_drainage": "酸性矿水（危险）",
   "showcase.trtr.rig.acid_drainage.hint": "淋湿的硫化物废石让旁边的水变酸，作物减产",
   "showcase.trtr.rig.settlement": "聚落",
-  "showcase.trtr.rig.settlement.hint": "营火广场、九张床的长屋、水井、货摊、码头\n西边种田、砍树、烧炭、采集、制陶；东边铁匠打锄头、石匠劈石、矿工掘进、车夫赶牛车运石头，铁匠铺北边两个人日夜轮着守一口值班钟\n工具和料都从仓库拿\n行商牵着牲畜\n用 /trtr showcase claim 拿到指派权",
+  "showcase.trtr.rig.settlement.hint": "营火广场、九张床的长屋、水井、货摊、码头\n西边种田、砍树、烧炭、采集、制陶；东边铁匠打锄头、石匠劈石、矿工掘进、车夫赶牛车运石头，码头旁两个人日夜轮着守一口值班钟\n工具和料都从仓库拿\n行商牵着牲畜\n用 /trtr showcase claim 拿到指派权",
   "showcase.trtr.rig.assay_office": "化验室",
   "showcase.trtr.rig.assay_office.hint": "化验台已加试剂；陶窑里放着测温锥；全部仪器在补给箱里",
   "commands.trtr.showcase.claimed": "已把你加入 %s 个展览聚落的授权名单，可以指派工人了",
