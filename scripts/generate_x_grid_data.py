@@ -262,4 +262,28 @@ lang({
                                            '%s: the two alternators run at speeds too far apart to be joined; see which shaft is overloaded'),
     'message.trtr.synchroscope.one_side': ('左右两边要各有一台在转的交流发电机', 'needs a running alternator on the line to its left and on the line to its right'),
 })
+# ---- the exhibition (com.trtr.showcase.GridRigs): name and board of each rig, a sentence to a line
+lang({
+    'showcase.trtr.rig.two_lines': ('同样的功率，两条线', 'The Same Power down Two Lines'),
+    'showcase.trtr.rig.two_lines.hint': (
+        '一台水轮机带两台交流发电机，各送 4 kW 给八盏弧光灯\n两条线一样长，都是铁线，2 欧姆，合两百格铜线\n前面一条升到 1100 V 再送，后面一条就按 110 V 送\n'
+        '空手右键架空线脚下的电流表和电压表\n再右键线那一头的灯，看状态行里的线损：前面二十几瓦，后面两千多瓦',
+        'One turbine turns two alternators, each sending 4 kW to eight arc lamps\nBoth lines are the same iron wire, as long as each other: 2 ohm, as much as 200 blocks of copper\n'
+        'The front one is stepped up to 1100 V first, the back one runs at 110 V\nRight-click the ammeter and voltmeter at the foot of each line\n'
+        'Then the lamps at the far end, for the line loss: under 30 W in front, over 2 kW behind'),
+    'showcase.trtr.rig.substation': ('小电网', 'A Small Grid'),
+    'showcase.trtr.rig.substation.hint': (
+        '110 V 发电，升到 1100 V 送过去，再降回 110 V\n感应电动机带一根天轴：两台锯、一台风扇\n旁边的电容器组供它的磁场电流：蹲下空手右键换档，看电压表上的功率因数和电流表怎么变\n'
+        '汞弧整流器把交流变成直流，供十八只铜精炼槽，电解只能用直流',
+        'Generated at 110 V, sent at 1100 V, brought down to 110 V again\nAn induction motor turns a line shaft: two saws and a fan\n'
+        'The capacitors beside it supply the current of its field: sneak-use them with an empty hand and watch the power factor on the voltmeter and the current on the ammeter\n'
+        'The mercury arc rectifier gives direct current to eighteen copper cells, which can use no other'),
+    'showcase.trtr.rig.in_step': ('并网', 'Bringing Two Machines into Step'),
+    'showcase.trtr.rig.in_step.hint': (
+        '两台发电机各转各的，中间的闸刀拉开着\n看两盏同步灯：二十秒一明一暗，全暗的那一刻合上闸刀，两台就并成一组\n亮的时候合闸等于短路：两边熔丝全断，后来的那台被甩出来\n'
+        '补给箱里有熔丝：先拉开闸刀，换上熔丝，再来一次\n蹲下空手右键发电机可以微调转速，灯明暗得就快些、慢些',
+        'Two machines, each at its own pace, with an open switch between them\nWatch the lamps swell and fade once in twenty seconds: close the switch when both are dark, and the two run as one\n'
+        'Closed while they burn it is a short circuit: every fuse blows and the second machine is thrown out\nThere are fuse links in the chest: open the switch, fit them, and try again\n'
+        'Sneak-use an alternator with an empty hand to trim its speed, and the lamps beat faster or slower'),
+})
 print('Alternating current data generated.')

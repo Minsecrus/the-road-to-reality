@@ -3815,5 +3815,12 @@
   "message.trtr.synchroscope.now": "in step: close the switch",
   "message.trtr.synchroscope.wait": "out of step: wait for the lamps to go dark",
   "message.trtr.synchroscope.joined": "both sides are already joined",
-  "message.trtr.synchroscope.one_side": "needs a running alternator on the line to its left and on the line to its right"
+  "message.trtr.synchroscope.one_side": "needs a running alternator on the line to its left and on the line to its right",
+  "message.trtr.electrician_off_speed": "%s: the two alternators run at speeds too far apart to be joined; see which shaft is overloaded",
+  "showcase.trtr.rig.two_lines": "The Same Power down Two Lines",
+  "showcase.trtr.rig.two_lines.hint": "One turbine turns two alternators, each sending 4 kW to eight arc lamps\nBoth lines are the same iron wire, as long as each other: 2 ohm, as much as 200 blocks of copper\nThe front one is stepped up to 1100 V first, the back one runs at 110 V\nRight-click the ammeter and voltmeter at the foot of each line\nThen the lamps at the far end, for the line loss: under 30 W in front, over 2 kW behind",
+  "showcase.trtr.rig.substation": "A Small Grid",
+  "showcase.trtr.rig.substation.hint": "Generated at 110 V, sent at 1100 V, brought down to 110 V again\nAn induction motor turns a line shaft: two saws and a fan\nThe capacitors beside it supply the current of its field: sneak-use them with an empty hand and watch the power factor on the voltmeter and the current on the ammeter\nThe mercury arc rectifier gives direct current to eighteen copper cells, which can use no other",
+  "showcase.trtr.rig.in_step": "Bringing Two Machines into Step",
+  "showcase.trtr.rig.in_step.hint": "Two machines, each at its own pace, with an open switch between them\nWatch the lamps swell and fade once in twenty seconds: close the switch when both are dark, and the two run as one\nClosed while they burn it is a short circuit: every fuse blows and the second machine is thrown out\nThere are fuse links in the chest: open the switch, fit them, and try again\nSneak-use an alternator with an empty hand to trim its speed, and the lamps beat faster or slower"
 }
