@@ -306,8 +306,8 @@ def nylon_rod() -> Image.Image:
 
 
 def nylon_green_tyre_item() -> Image.Image:
-    """The nylon-cord carcass: pale gum, the cord plies pitched wider than cotton."""
-    return ring(PALE_GUM, lambda turn, radius: 1 if int(turn * 20 + radius) % 2 else 0)
+    """The nylon-cord carcass: pale gum with the golden cord of the finished tyre showing."""
+    return ring(PALE_GUM, lambda turn, radius: 1 if int(turn * 20 + radius) % 2 else 0, band=(4.9, ((222, 186, 84), (156, 118, 40))))
 
 
 def nylon_tyre_item() -> Image.Image:
