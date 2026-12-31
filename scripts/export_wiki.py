@@ -449,7 +449,7 @@ EXACT = {  # what the patterns below would sort wrongly
 EXACT = {name: group for group, names in EXACT.items() for name in names.split()}
 PART = re.compile(r'(_head$|_mold$|mold_blank|gear|shaft$|bearing|bushing|cylinder|frame$|lead_screw|roll$|spoke|paddle|stave|hoop|nail|electrode|anode|governor|feed_pump|insulator|'
                   r'fittings|gauge|liner|catalyst|gauze|_net$|cupel$|millstone_blank|grinding_balls|drive_belt|arrowhead|spearhead|stirring_rod|sample|grate|chain|draw_plate|crucible$)')
-SETTLE = re.compile(r'(_flag$|_flag_|_sign$|deed|badge|market_stall|tile_board|route|dock|bollard|coin$|coin_|work_order|charge_sheet|school|infirmary)')
+SETTLE = re.compile(r'(_flag$|_flag_|_sign$|deed|badge|market_stall|tile_board|route|dock|bollard|coin$|coin_|work_order|charge_sheet|school|infirmary|watchman)')
 FOOD = re.compile(r'(meat|stew|porridge|bun|bread|cheese|butter|flour|seeds|rice|millet|barley|bean|flax$|hemp$|beet|sesame|rapeseed|gourd|grain|fertili|manure|'
                   r'superphosphate|ammonium|agricultural|thomas|river_mud|milk|cotton|saltwort|clay_pot|steamer|meat_rack|salt_lick|farm)')
 TOOL = re.compile(r'(_axe$|_pickaxe$|_shovel$|_hoe$|_knife$|_saw$|_file$|_sickle$|_hammer$|_spear|_tongs$|_chisel|_plough$|hammer$|chisel|needle|spindle$|sieve|pan$|drill$|'

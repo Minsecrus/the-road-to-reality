@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "trtr:work_tag"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "tag": "minecraft:planks"
+    },
+    {
+      "item": "trtr:brass_fitting"
+    },
+    {
+      "item": "trtr:brass_fitting"
+    },
+    {
+      "item": "trtr:oil_lamp"
+    }
+  ],
+  "result": {
+    "id": "trtr:watchman_clock",
+    "count": 1
+  }
+}

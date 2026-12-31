@@ -1,0 +1,377 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "clock": "trtr:block/watchman_clock",
+    "particle": "trtr:block/watchman_clock"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0,
+        8
+      ],
+      "to": [
+        14,
+        1,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            10,
+            10,
+            11
+          ],
+          "texture": "#clock"
+        },
+        "south": {
+          "uv": [
+            0,
+            10,
+            10,
+            11
+          ],
+          "texture": "#clock",
+          "cullface": "south"
+        },
+        "east": {
+          "uv": [
+            0,
+            10,
+            10,
+            11
+          ],
+          "texture": "#clock"
+        },
+        "west": {
+          "uv": [
+            0,
+            10,
+            10,
+            11
+          ],
+          "texture": "#clock"
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            16,
+            10
+          ],
+          "texture": "#clock"
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            16,
+            10
+          ],
+          "texture": "#clock",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        1,
+        9
+      ],
+      "to": [
+        13,
+        11,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            10,
+            10
+          ],
+          "texture": "#clock"
+        },
+        "south": {
+          "uv": [
+            10,
+            0,
+            16,
+            10
+          ],
+          "texture": "#clock"
+        },
+        "east": {
+          "uv": [
+            10,
+            0,
+            16,
+            10
+          ],
+          "texture": "#clock"
+        },
+        "west": {
+          "uv": [
+            10,
+            0,
+            16,
+            10
+          ],
+          "texture": "#clock"
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        11,
+        8
+      ],
+      "to": [
+        14,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            11,
+            10,
+            12
+          ],
+          "texture": "#clock"
+        },
+        "south": {
+          "uv": [
+            0,
+            11,
+            10,
+            12
+          ],
+          "texture": "#clock",
+          "cullface": "south"
+        },
+        "east": {
+          "uv": [
+            0,
+            11,
+            10,
+            12
+          ],
+          "texture": "#clock"
+        },
+        "west": {
+          "uv": [
+            0,
+            11,
+            10,
+            12
+          ],
+          "texture": "#clock"
+        },
+        "up": {
+          "uv": [
+            10,
+            0,
+            16,
+            10
+          ],
+          "texture": "#clock"
+        },
+        "down": {
+          "uv": [
+            10,
+            0,
+            16,
+            10
+          ],
+          "texture": "#clock"
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        5,
+        11
+      ],
+      "to": [
+        14,
+        9,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            12,
+            8,
+            16
+          ],
+          "texture": "#clock"
+        },
+        "south": {
+          "uv": [
+            6,
+            12,
+            8,
+            16
+          ],
+          "texture": "#clock"
+        },
+        "east": {
+          "uv": [
+            6,
+            12,
+            8,
+            16
+          ],
+          "texture": "#clock"
+        },
+        "up": {
+          "uv": [
+            6,
+            12,
+            8,
+            16
+          ],
+          "texture": "#clock"
+        },
+        "down": {
+          "uv": [
+            6,
+            12,
+            8,
+            16
+          ],
+          "texture": "#clock"
+        }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        12,
+        10.5
+      ],
+      "to": [
+        9.5,
+        15,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3,
+            12,
+            6,
+            15
+          ],
+          "texture": "#clock"
+        },
+        "south": {
+          "uv": [
+            3,
+            12,
+            6,
+            15
+          ],
+          "texture": "#clock"
+        },
+        "east": {
+          "uv": [
+            3,
+            12,
+            6,
+            15
+          ],
+          "texture": "#clock"
+        },
+        "west": {
+          "uv": [
+            3,
+            12,
+            6,
+            15
+          ],
+          "texture": "#clock"
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        6,
+        15,
+        10
+      ],
+      "to": [
+        10,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6,
+            12,
+            10,
+            13
+          ],
+          "texture": "#clock"
+        },
+        "south": {
+          "uv": [
+            6,
+            12,
+            10,
+            13
+          ],
+          "texture": "#clock"
+        },
+        "east": {
+          "uv": [
+            6,
+            12,
+            10,
+            13
+          ],
+          "texture": "#clock"
+        },
+        "west": {
+          "uv": [
+            6,
+            12,
+            10,
+            13
+          ],
+          "texture": "#clock"
+        },
+        "up": {
+          "uv": [
+            6,
+            12,
+            10,
+            16
+          ],
+          "texture": "#clock",
+          "cullface": "up"
+        },
+        "down": {
+          "uv": [
+            6,
+            12,
+            10,
+            16
+          ],
+          "texture": "#clock"
+        }
+      }
+    }
+  ]
+}

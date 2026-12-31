@@ -39,7 +39,7 @@ public final class StewardJob extends Profession {
         return settlement.population() >= SettlerRules.STEWARD_POPULATION;
     }
 
-    /** 缺人的工位：记得的工位里，还认得出职业、而没有一个居民在岗的第一个。认不出的顺手忘掉。 */
+    /** 缺人的工位：记得的工位里，还认得出职业、而在岗的居民不够（{@link Profession#crew}）的第一个。认不出的顺手忘掉。 */
     @Nullable
     static BlockPos vacancy(ServerLevel level, Settlement settlement, List<SettlerEntity> residents) {
         for (BlockPos station : List.copyOf(settlement.stations())) {
@@ -50,14 +50,14 @@ public final class StewardJob extends Profession {
                 continue;
             }
             if (profession instanceof StewardJob || Settlements.civLevel(level, settlement) < profession.minLevel()
-                    || !profession.mastered(level, settlement)) {
+                    || !profession.mastered(level, settlement) || profession.objection(level, settlement, station) != null) {
                 continue;
             }
-            boolean manned = false;
+            int hands = 0;
             for (SettlerEntity resident : residents) {
-                manned |= station.equals(resident.workstation());
+                if (station.equals(resident.workstation())) hands++;
             }
-            if (!manned) return station;
+            if (hands < profession.crew()) return station;
         }
         return null;
     }

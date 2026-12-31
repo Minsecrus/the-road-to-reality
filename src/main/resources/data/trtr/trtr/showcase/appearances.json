@@ -4627,6 +4627,16 @@
     "trtr:waste_rock_dump[layers=7]",
     "trtr:waste_rock_dump[layers=8]"
   ],
+  "trtr:watchman_clock": [
+    "trtr:watchman_clock[facing=north,running=true]",
+    "trtr:watchman_clock[facing=north,running=false]",
+    "trtr:watchman_clock[facing=south,running=true]",
+    "trtr:watchman_clock[facing=south,running=false]",
+    "trtr:watchman_clock[facing=west,running=true]",
+    "trtr:watchman_clock[facing=west,running=false]",
+    "trtr:watchman_clock[facing=east,running=true]",
+    "trtr:watchman_clock[facing=east,running=false]"
+  ],
   "trtr:water_electrolyser": [
     "trtr:water_electrolyser[facing=north]",
     "trtr:water_electrolyser[facing=south]",

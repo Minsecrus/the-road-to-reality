@@ -26,6 +26,7 @@ import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -94,6 +95,13 @@ public final class SettlerModule {
             () -> new MarketStallBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.5F)
                     .sound(SoundType.WOOD).noOcclusion()));
 
+    /** 值班钟：有人按时来打，钟四周的一大片区块就照常运转（{@link Watches}）。 */
+    public static final DeferredBlock<WatchClockBlock> WATCHMAN_CLOCK = TRTRBlocks.BLOCKS.register("watchman_clock",
+            () -> new WatchClockBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion()));
+    /** 值班钟四周各管几个区块；0 关掉。 */
+    public static final GameRules.Key<GameRules.IntegerValue> RULE_WATCH_RADIUS =
+            GameRules.register("trtrWatchRadius", GameRules.Category.MISC, GameRules.IntegerValue.create(com.trtr.process.WatchRules.DEFAULT_RADIUS));
+
     public static final DeferredItem<BlockItem> STORAGE_FLAG_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(STORAGE_FLAG);
     public static final DeferredItem<BlockItem> GATHER_FLAG_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(GATHER_FLAG);
     public static final DeferredItem<BlockItem> FIELD_FLAG_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(FIELD_FLAG);
@@ -111,6 +119,7 @@ public final class SettlerModule {
     public static final DeferredItem<BlockItem> WELL_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(WELL);
     public static final DeferredItem<BlockItem> INFIRMARY_SIGN_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(INFIRMARY_SIGN);
     public static final DeferredItem<BlockItem> SCHOOL_SIGN_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(SCHOOL_SIGN);
+    public static final DeferredItem<BlockItem> WATCHMAN_CLOCK_ITEM = TRTRItems.ITEMS.registerSimpleBlockItem(WATCHMAN_CLOCK);
 
     /** 交易界面（行商、集市摊位）。 */
     public static final DeferredHolder<net.minecraft.world.inventory.MenuType<?>, net.minecraft.world.inventory.MenuType<TradeMenu>> TRADE_MENU =

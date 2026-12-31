@@ -81,6 +81,8 @@ public class WorkTagItem extends Item {
         if (!profession.mastered(level, settlement)) {
             return Component.translatable("message.trtr.profession_not_mastered", profession.name());
         }
+        Component objection = profession.objection(level, settlement, pos);
+        if (objection != null) return objection;
         settler.assign(profession, pos);
         settlement.rememberStation(pos);
         tag.remove(SettlerModule.SETTLER_REF.get());

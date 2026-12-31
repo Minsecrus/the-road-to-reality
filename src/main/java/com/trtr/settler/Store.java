@@ -16,6 +16,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -41,7 +42,7 @@ public final class Store {
         List<IItemHandler> handlers = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         for (BlockPos flag : List.copyOf(settlement.storageFlags())) {
-            if (!level.isLoaded(flag)) continue;
+            if (!level.isAreaLoaded(flag, RADIUS)) continue; // reading a chest across the edge would pull a stopped chunk in
             if (!level.getBlockState(flag).is(SettlerModule.STORAGE_FLAG.get())) {
                 settlement.removeStorage(flag);
                 continue;
@@ -66,6 +67,20 @@ public final class Store {
             }
         }
         return handlers;
+    }
+
+    /** 仓库旗够得着的那几个区块。 */
+    static Set<ChunkPos> chunks(Settlement settlement) {
+        Set<ChunkPos> chunks = new HashSet<>();
+        for (BlockPos flag : settlement.storageFlags()) {
+            ChunkPos.rangeClosed(new ChunkPos(flag.offset(-RADIUS, 0, -RADIUS)), new ChunkPos(flag.offset(RADIUS, 0, RADIUS))).forEach(chunks::add);
+        }
+        return chunks;
+    }
+
+    /** 整个仓库都加载着，现在去看不会漏了哪只箱子。 */
+    static boolean loaded(ServerLevel level, Settlement settlement) {
+        return chunks(settlement).stream().allMatch(chunk -> level.hasChunk(chunk.x, chunk.z));
     }
 
     public static boolean exists(ServerLevel level, Settlement settlement) {

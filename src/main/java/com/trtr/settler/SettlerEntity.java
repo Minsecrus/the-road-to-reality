@@ -107,6 +107,13 @@ public class SettlerEntity extends PathfinderMob {
     /** 热活做了几下：每 {@link #HOT_WORK_INTERVAL} 下溅一次火星。 */
     private int hotWork;
     private boolean paid = true;
+    /** 吃住工钱算到了哪一天：不管是跟着聚落算的还是值班时单独算的，一天只算一次。 */
+    private long settledDay = UNSETTLED;
+    private static final long UNSETTLED = Long.MIN_VALUE / 2;
+    /** 上次算的时候有带顶的床。 */
+    private boolean housed = true;
+    /** 活动范围眼下围着厂里，不是聚落；不存档。 */
+    private boolean camping;
     private int civLevel = 1;
     private int selectedOffer;
     private long departDay = Long.MAX_VALUE;
@@ -410,6 +417,35 @@ public class SettlerEntity extends PathfinderMob {
         return ill;
     }
 
+    /** 吃住工钱算到了哪一天；还没算过的跟着聚落走，返回很早以前。 */
+    long settledDay() {
+        return settledDay;
+    }
+
+    boolean neverSettled() {
+        return settledDay == UNSETTLED;
+    }
+
+    void settled(long day, boolean housed) {
+        settledDay = day;
+        this.housed = housed;
+    }
+
+    boolean housed() {
+        return housed;
+    }
+
+    /** 今天吃上了饭，该发工钱的也发了。 */
+    boolean kept(int civLevel) {
+        return hungryDays == 0 && (paid || civLevel < SettlerRules.WAGE_MIN_LEVEL);
+    }
+
+    /** 早上没吃上、没领到的，仓库里又有了：补上，不用等到明天。 */
+    void makeGood(ServerLevel server, Settlement settlement, int civLevel) {
+        if (hungryDays > 0 && Store.eatRation(server, settlement)) hungryDays = 0;
+        if (!paid && (civLevel < SettlerRules.WAGE_MIN_LEVEL || Coins.payWage(server, settlement, civLevel))) paid = true;
+    }
+
     /** 今天病倒了：当晚起停工养病。 */
     void fallIll() {
         poisonedToday = true;
@@ -548,7 +584,7 @@ public class SettlerEntity extends PathfinderMob {
             return null;
         }
         // 工棚（docs/021 设施表）：下雨时露天的工位歇工；设备上方有顶（canSeeSky 为假）照常干。
-        if (server.isRaining() && server.canSeeSky(workstation.above())
+        if (server.isRaining() && !profession.roundTheClock() && server.canSeeSky(workstation.above())
                 && server.getBiome(workstation).value().getPrecipitationAt(workstation) == net.minecraft.world.level.biome.Biome.Precipitation.RAIN) {
             return null;
         }
@@ -685,10 +721,16 @@ public class SettlerEntity extends PathfinderMob {
             discard();
         } else if (Village.stayHome(this)) {
             return; // a villager of the neighbouring settlement
-        } else if (!hasRestriction()) {
-            // The home range is not saved with the entity: put it back after a reload.
-            Settlement settlement = settlement();
-            if (settlement != null) join(settlement);
+        } else if (settlement() instanceof Settlement settlement) {
+            BlockPos camp = Watches.camp(server, settlement, this);
+            if (camp != null) {
+                restrictTo(camp, Watches.BUNK_RANGE);
+                camping = true;
+            } else if (camping || !hasRestriction()) {
+                // The home range is not saved with the entity: put it back after a reload.
+                join(settlement);
+                camping = false;
+            }
         }
     }
 
@@ -780,6 +822,7 @@ public class SettlerEntity extends PathfinderMob {
         Component status = Component.translatable("message.trtr.settler_status", getName(),
                 profession == null ? Component.translatable("message.trtr.settler_idle") : profession.name(),
                 satisfaction, hungryDays, workDays);
+        if (level() instanceof ServerLevel server) status = Watches.status(server, this, status);
         if (offWorkDays <= 0 && avoidingFumes()) return Component.translatable("message.trtr.settler_avoiding", status);
         return offWorkDays <= 0 ? status
                 : Component.translatable("message.trtr.settler_off_work", status, offWorkDays);
@@ -816,6 +859,8 @@ public class SettlerEntity extends PathfinderMob {
         tag.putInt("off_work_days", offWorkDays);
         tag.putInt("hot_work", hotWork);
         tag.putBoolean("paid", paid);
+        tag.putLong("settled_day", settledDay);
+        tag.putBoolean("housed", housed);
         tag.putInt("civ_level", civLevel);
         if (isTrader()) {
             ListTag goods = new ListTag();
@@ -857,6 +902,8 @@ public class SettlerEntity extends PathfinderMob {
         offWorkDays = tag.getInt("off_work_days");
         hotWork = tag.getInt("hot_work");
         paid = !tag.contains("paid") || tag.getBoolean("paid");
+        settledDay = tag.contains("settled_day") ? tag.getLong("settled_day") : UNSETTLED;
+        housed = !tag.contains("housed") || tag.getBoolean("housed");
         civLevel = tag.contains("civ_level") ? tag.getInt("civ_level") : 1;
         offers.clear();
         ListTag goods = tag.getList("offers", Tag.TAG_COMPOUND);
@@ -917,7 +964,7 @@ public class SettlerEntity extends PathfinderMob {
 
     /**
      * 平时的工作循环：问职业下一步做什么，寻路走到目标旁边（{@link Reach} 判断到没到），按工人的效率等够时间，再执行。
-     * 夜里不干活；走不到（{@link Reach#GIVE_UP_TICKS} 刻没靠近）就放弃这一步，过一会儿重新计划；同一处接连走不到就告诉主人。
+     * 夜里不干活（值班的除外）；走不到（{@link Reach#GIVE_UP_TICKS} 刻没靠近）就放弃这一步，过一会儿重新计划；同一处接连走不到就告诉主人。
      */
     static final class WorkGoal extends Goal {
         private final SettlerEntity settler;
@@ -936,7 +983,8 @@ public class SettlerEntity extends PathfinderMob {
 
         @Override
         public boolean canUse() {
-            if (settler.isTrader() || settler.profession() == null || !settler.level().isDay() || settler.tickCount < idleUntil) {
+            if (settler.isTrader() || settler.profession() == null || settler.tickCount < idleUntil
+                    || !settler.level().isDay() && !settler.profession().roundTheClock()) {
                 return false;
             }
             task = settler.planTask();

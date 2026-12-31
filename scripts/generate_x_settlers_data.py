@@ -1,6 +1,6 @@
 """Settlers module (docs/021 sections 3-5; ADR-015): flags, work tag, charge sheet, coins, market stall,
 value seeds, trader goods, tags, recipes, translations."""
-from trtr_gen import drops_self, item_model, lang, shapeless, tag, unlock, write
+from trtr_gen import drops_self, item_model, lang, shapeless, split_states, tag, unlock, write
 from model_kit.world import CUTOUT, block_item, block_model, cuboid, facing_state, one_state, plane, ring, round_solid
 
 MC = 'minecraft:'
@@ -72,6 +72,24 @@ for name in ['mooring_post', 'infirmary_sign', 'school_sign']:
     block_item(name)
     drops_self(name)
 
+# ---- watchman's clock: a case with a dial to the front, a striking lever on its side, a lamp on top that burns while somebody is on watch
+def clock(lamp):
+    brass = {'all': [6, 12, 10, 16]}
+    return [cuboid([2, 0, 8], [14, 1, 16], 'clock', uv={'side': [0, 10, 10, 11], 'end': [10, 0, 16, 10]}),
+            cuboid([3, 1, 9], [13, 11, 15], 'clock', uv={'north': [0, 0, 10, 10], 'south': [10, 0, 16, 10], 'side': [10, 0, 16, 10]}),
+            cuboid([2, 11, 8], [14, 12, 16], 'clock', uv={'side': [0, 11, 10, 12], 'end': [10, 0, 16, 10]}),
+            cuboid([13, 5, 11], [14, 9, 13], 'clock', uv={'all': [6, 12, 8, 16]}),
+            cuboid([6.5, 12, 10.5], [9.5, 15, 13.5], 'clock', uv={'all': [lamp, 12, lamp + 3, 15]}, shade=lamp == 0),
+            cuboid([6, 15, 10], [10, 16, 14], 'clock', uv={**brass, 'side': [6, 12, 10, 13]})]
+
+
+block_model('watchman_clock', clock(0), {'clock': 'watchman_clock'})
+block_model('watchman_clock_running', clock(3), {'clock': 'watchman_clock'})
+facing_state('watchman_clock')
+split_states('watchman_clock', 'running', {'false': '', 'true': '_running'})
+block_item('watchman_clock')
+drops_self('watchman_clock')
+
 # ---- well head: a low stone curb around an open shaft, two posts and a windlass bar over it
 block_model('well', [*ring(0, 0, 16, 16, 0, 12, 3, side='curb', inner='curb', top='curb', bottom='curb'),
                      cuboid([0, 12, 7], [2, 16, 9], 'post'), cuboid([14, 12, 7], [16, 16, 9], 'post')],
@@ -100,6 +118,8 @@ shapeless('blueprint', ['work_tag', MC + 'charcoal', 'squared_stone'])
 shapeless('well', ['work_tag', 'squared_stone', 'squared_stone', 'rope'])
 shapeless('infirmary_sign', ['work_tag', '#minecraft:planks', 'cloth'])
 shapeless('school_sign', ['work_tag', '#minecraft:planks', MC + 'charcoal'])
+shapeless('watchman_clock', ['work_tag', '#minecraft:planks', '#minecraft:planks', 'brass_fitting', 'brass_fitting', 'oil_lamp'])
+unlock('watchman_clock', 'brass_fitting')
 shapeless('ashlar', ['squared_stone', 'squared_stone', 'lime_mortar'], count=2)
 shapeless('packed_earth_road', [MC + 'dirt', MC + 'dirt', MC + 'dirt', MC + 'clay_ball'], count=4)
 shapeless('gravel_road', [MC + 'gravel', MC + 'gravel', 'loose_stone', MC + 'clay_ball'], count=4)
@@ -136,7 +156,7 @@ tag('item', 'settler/potter_ware', [MC + 'clay_ball', 'trtr:raw_crucible', 'trtr
     + [f'trtr:raw_{kind}_mold' for kind in ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']])
 tag('block', 'settler/gatherable', ['trtr:loose_stone', MC + 'clay'])
 tag('block', 'settler/fibre_plants', [MC + 'short_grass', MC + 'tall_grass', MC + 'fern', MC + 'large_fern'])
-tag('block', 'mineable/axe', [f'trtr:{name}' for name in FLAGS + ['market_stall', 'mooring_post', 'infirmary_sign', 'school_sign']],
+tag('block', 'mineable/axe', [f'trtr:{name}' for name in FLAGS + ['market_stall', 'mooring_post', 'infirmary_sign', 'school_sign', 'watchman_clock']],
     namespace='minecraft')
 tag('block', 'mineable/pickaxe', ['trtr:ashlar', 'trtr:stone_slab_road', 'trtr:well'], namespace='minecraft')
 tag('block', 'mineable/shovel', ['trtr:packed_earth_road', 'trtr:gravel_road'], namespace='minecraft')
@@ -369,7 +389,7 @@ PROFESSIONS = {'gatherer': ('采集者', 'Gatherer'), 'farmer': ('农夫', 'Farm
                'machinist': ('机工', 'Machinist'), 'miner': ('矿工', 'Miner'), 'mason': ('石匠', 'Mason'),
                'smith': ('锻工', 'Smith'), 'carter': ('车夫', 'Carter'), 'boatman': ('船工', 'Boatman'),
                'chemist': ('化工', 'Chemist'), 'electrician': ('电工', 'Electrician'), 'carpenter': ('木匠', 'Carpenter'),
-               'herder': ('牧人', 'Herder')}
+               'herder': ('牧人', 'Herder'), 'watchman': ('值班工', 'Watchman')}
 translations = {f'profession.trtr.{key}': names for key, names in PROFESSIONS.items()}
 translations.update({
     'entity.trtr.settler': ('居民', 'Settler'),
@@ -394,6 +414,31 @@ translations.update({
     'menu.trtr.trade.closed': ('集市还没开张（要 30 人）', 'The market opens at 30 people'),
     'menu.trtr.trade.price': ('每件 %s', '%s each'),
     'menu.trtr.trade.page_hint': ('翻页，滚轮也行', 'Turn the page; the wheel does it too'),
+    'gamerule.trtrWatchRadius': ('值班钟管多大一片', 'How far a watch reaches'),
+    'gamerule.trtrWatchRadius.description': ('有人值班时，钟所在的区块四周各这么多个区块照常运转，哪怕没有玩家在旁边。9 是 19×19 个区块；0 关掉值班',
+                                             'While a watchman is on duty this many chunks on every side of his clock keep running with nobody near. 9 makes 19x19 chunks; 0 switches watches off'),
+    'tooltip.trtr.watchman_clock': ('放在厂里，派两个居民来，日夜各一班：你走远了，周围一大片照常运转。空手右键看谁在值、管到哪里',
+                                    'Set it down in the works and post two settlers to it, one for the day and one for the night: a wide square round it keeps running while you are away. Use it empty-handed to see who is on duty and how far it reaches'),
+    'message.trtr.watch_on': ('%s 在 %s, %s 值班，到 %s。周围 %s×%s 格照常运转', '%s is on watch at %s, %s until %s. The %s×%s blocks round it keep running'),
+    'message.trtr.watch_ended': ('%s, %s 的值班断了，那一片停了工：%s', 'The watch at %s, %s has ended and the works there stopped: %s'),
+    'message.trtr.watch_line': ('%s, %s 的值班钟：%s 在值，到 %s', 'Watch at %s, %s: %s is on duty until %s'),
+    'message.trtr.watch_line.changing': ('%s, %s 的值班钟：正在换班', 'Watch at %s, %s: changing over'),
+    'message.trtr.watch_line.stopped': ('%s, %s 的值班钟：没有人在值。%s', 'Watch at %s, %s: nobody on duty. %s'),
+    'message.trtr.watch_empty': ('这口钟还没有人值。拿工牌右键一位居民，再右键钟；日夜各一班，要两个人',
+                                 'Nobody is posted here. Use a work tag on a settler, then on the clock; day and night need one person each'),
+    'message.trtr.watch_square': ('它管周围 %s×%s 格：x 从 %s 到 %s，z 从 %s 到 %s', 'It covers the %s×%s blocks round it: x from %s to %s, z from %s to %s'),
+    'message.trtr.watch_rule': ('游戏规则 trtrWatchRadius 是 0，这里不设值班', 'The game rule trtrWatchRadius is 0: no watches here'),
+    'message.trtr.settler_on_watch': ('%s；正在值班，到 %s', '%s; on watch until %s'),
+    'message.trtr.settler_off_watch': ('%s；歇班', '%s; off duty'),
+    'watch_stop.trtr.relief': ('%s 值满十二小时，要去睡觉，没有人接班', '%s has done twelve hours and must sleep, and there is no relief'),
+    'watch_stop.trtr.food': ('仓库里没有吃的，%s 饿着肚子', 'the store has no food and %s goes hungry'),
+    'watch_stop.trtr.pay': ('仓库里没有钱币，%s 没领到工钱', 'the store has no coins and %s was not paid'),
+    'watch_stop.trtr.bed': ('%s 没有带顶的床', '%s has no bed under a roof'),
+    'watch_stop.trtr.bunk': ('聚落不全在这口钟管的那一片里，%s 回不去，钟旁边 %s 格以内又没有给他的带顶的床',
+                             'the settlement is not wholly inside the square, so %s cannot go home, and there is no roofed bed for him within %s blocks of the clock'),
+    'watch_stop.trtr.sick': ('%s 的伤病还没养好', '%s is ill or hurt'),
+    'watch_stop.trtr.gone': ('值班的人不在了', 'the watchman is gone'),
+    'watch_stop.trtr.clock': ('%s 三个小时没去打钟：走不到钟前，或者那里的空气坏了', '%s has not struck the clock for three hours: he cannot reach it, or the air there is foul'),
     'message.trtr.list_comma': ('、', ', '),
     'message.trtr.market_wants': ('居民还想买，集市上没有：%s', 'People would also buy, but the market has none: %s'),
     'want.trtr.food': ('好吃的（奶酪、果酱、熟肉、蜂蜜）', 'good food (cheese, preserves, cooked meat, honey)'),
@@ -437,6 +482,7 @@ translations.update({
     'block.trtr.well': ('水井', 'Well'),
     'block.trtr.infirmary_sign': ('医馆牌', 'Infirmary Sign'),
     'block.trtr.school_sign': ('学堂牌', 'School Sign'),
+    'block.trtr.watchman_clock': ('值班钟', "Watchman's Clock"),
     'tooltip.trtr.blueprint.blank': ('空白。右键方块的一面标出墙的一端，再标另一端', 'Blank. Use on a block face to mark one end of a wall, then the other'),
     'tooltip.trtr.blueprint.half': ('只标了一端', 'One end marked'),
     'tooltip.trtr.blueprint': ('一道墙：长 %s，高 %s。右键石匠交给他', 'A wall %s long and %s high. Use on a mason to hand it over'),
