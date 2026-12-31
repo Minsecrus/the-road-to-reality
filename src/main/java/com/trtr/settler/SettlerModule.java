@@ -142,6 +142,8 @@ public final class SettlerModule {
     public static final DeferredItem<Item> COPPER_RING = TRTRItems.ITEMS.registerItem("copper_ring", Item::new);
     /** 币：带成分，一枚 1 mol。 */
     public static final DeferredItem<CoinItem> COIN = TRTRItems.ITEMS.registerItem("coin", CoinItem::new);
+    /** 墨锭：烟炱和骨胶捏成，抄书人用（docs/048）。 */
+    public static final DeferredItem<Item> INK_STICK = TRTRItems.ITEMS.registerItem("ink_stick", Item::new);
     public static final DeferredItem<Item> RAW_COIN_MOLD = TRTRItems.ITEMS.registerItem("raw_coin_mold", Item::new,
             new Item.Properties().stacksTo(16));
     public static final DeferredItem<Item> COIN_MOLD = TRTRItems.ITEMS.registerItem("coin_mold", Item::new,
@@ -200,6 +202,7 @@ public final class SettlerModule {
         ENTITIES.register(modBus);
         modBus.addListener(EntityAttributeCreationEvent.class,
                 event -> event.put(SETTLER.get(), SettlerEntity.createAttributes().build()));
+        modBus.addListener(net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent.class, ScribeDesk::register);
         EconomyRoutes.registerDefaults(Economy.global());
         Professions.bootstrap();
         Compositions.registerDefault(SettlerModule::defaultComposition);

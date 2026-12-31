@@ -65,9 +65,11 @@ public class NotebookScreen extends Screen {
         lines = chapter == null ? List.of() : wrap(entries(chapter));
         page = Math.min(page, pages() - 1);
         int x = left() + 8;
+        int natural = chapters.stream().mapToInt(each -> font.width(chapterName(each)) + 8).sum();
+        double shrink = Math.min(1, (WIDTH - 16.0) / natural); // too long for the page in some languages: the names scroll in their buttons
         for (Chapter each : chapters) {
-            Component label = Component.translatable("screen.trtr.notebook.chapter." + each.name().toLowerCase(Locale.ROOT));
-            int buttonWidth = font.width(label) + 6;
+            Component label = chapterName(each);
+            int buttonWidth = (int) ((font.width(label) + 8) * shrink) - 2;
             Button button = Button.builder(label, pressed -> {
                 chapter = each;
                 page = 0;
@@ -89,6 +91,10 @@ public class NotebookScreen extends Screen {
         next.active = page < pages() - 1;
         addRenderableWidget(previous);
         addRenderableWidget(next);
+    }
+
+    private static Component chapterName(Chapter chapter) {
+        return Component.translatable("screen.trtr.notebook.chapter." + chapter.name().toLowerCase(Locale.ROOT));
     }
 
     private List<FormattedCharSequence> wrap(List<Component> entries) {
@@ -167,6 +173,15 @@ public class NotebookScreen extends Screen {
                     entries.add(Component.translatable("screen.trtr.notebook.reading",
                             Component.translatable("instrument.trtr." + reading.instrument()),
                             Notebook.render(reading.key(), reading.args())).withStyle(ChatFormatting.WHITE));
+                }
+            }
+            case CRAFTS -> {
+                for (NotebookData.Craft craft : data.crafts()) {
+                    entries.add(Component.translatableWithFallback(craft.text(), craft.text()).withStyle(ChatFormatting.WHITE));
+                    if (!craft.books().isEmpty()) {
+                        entries.add(Component.literal("  ").append(Notebook.render("screen.trtr.notebook.craft",
+                                List.of(String.join("|", craft.books())))).withStyle(ChatFormatting.GRAY));
+                    }
                 }
             }
         }

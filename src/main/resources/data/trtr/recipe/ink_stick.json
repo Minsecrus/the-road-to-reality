@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "tag": "trtr:scribe/soot"
+    },
+    {
+      "tag": "trtr:scribe/soot"
+    },
+    {
+      "tag": "trtr:scribe/glue"
+    },
+    {
+      "type": "trtr:water_pail"
+    }
+  ],
+  "result": {
+    "id": "trtr:ink_stick",
+    "count": 4
+  }
+}

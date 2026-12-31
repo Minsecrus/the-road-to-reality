@@ -1,0 +1,15 @@
+{
+  "routes": [
+    {
+      "id": "ink_stick",
+      "output": "trtr:ink_stick",
+      "count": 4,
+      "inputs": {
+        "trtr:charcoal_powder": 2,
+        "minecraft:bone": 1
+      },
+      "hours": 0.1,
+      "min_level": 0
+    }
+  ]
+}

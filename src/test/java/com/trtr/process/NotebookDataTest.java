@@ -32,6 +32,7 @@ class NotebookDataTest {
         data.logSheet(new NotebookData.Sheet("block.trtr.kiln", 90, List.of(new Reading("", "key", List.of("1")))));
         data.markSite(new Site("malachite_float", "minecraft:overworld", 1, 2, 3));
         data.addReading(new Reading("balance", "key", List.of("a", "#b")));
+        data.wroteDown(new NotebookData.Craft("trtr:temper", "deed.trtr.temper", List.of("#enchantment.minecraft.sharpness")));
         NotebookData copy = data.copy();
         assertEquals(data, copy);
         assertEquals(List.of(Chapter.values()), copy.chapters());

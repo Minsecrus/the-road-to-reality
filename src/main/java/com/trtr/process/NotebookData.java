@@ -26,7 +26,7 @@ public final class NotebookData {
     public static final int MAX_SHEETS = 10;
     public static final int MAX_SHEET_STEPS = 60;
 
-    public enum Chapter { SUBSTANCES, REACTIONS, CHARGES, SHEETS, SITES, READINGS }
+    public enum Chapter { SUBSTANCES, REACTIONS, CHARGES, SHEETS, SITES, READINGS, CRAFTS }
 
     /** 一炉：设备、装料（物质 id → mol）、最高火色、时长（秒）、产物成色、产物主金属的重量百分数。 */
     public record Charge(String device, Map<String, Double> charge, String peakColour, int seconds, String product,
@@ -58,6 +58,13 @@ public final class NotebookData {
         }
     }
 
+    /** 做成过的一门手艺：id、说法（语言键）、它让抄书人写得出哪些书（# 开头的是语言键）。 */
+    public record Craft(String id, String text, List<String> books) {
+        public Craft {
+            books = List.copyOf(books);
+        }
+    }
+
     private final Map<String, Boolean> substances = new LinkedHashMap<>();
     private final Map<String, Set<String>> properties = new LinkedHashMap<>();
     private final Set<String> reactions = new LinkedHashSet<>();
@@ -65,6 +72,7 @@ public final class NotebookData {
     private final Deque<Sheet> sheets = new ArrayDeque<>();
     private final List<Site> sites = new ArrayList<>();
     private final Deque<Reading> readings = new ArrayDeque<>();
+    private final Map<String, Craft> crafts = new LinkedHashMap<>();
 
     /** 见到一种物质。返回是否是新条目。 */
     public boolean sawSubstance(String id) {
@@ -150,6 +158,15 @@ public final class NotebookData {
         }
     }
 
+    /** 记下一门手艺；记过的换成新的说法。 */
+    public void wroteDown(Craft craft) {
+        crafts.put(craft.id(), craft);
+    }
+
+    public List<Craft> crafts() {
+        return List.copyOf(crafts.values());
+    }
+
     public List<String> substances() {
         return List.copyOf(substances.keySet());
     }
@@ -182,6 +199,7 @@ public final class NotebookData {
             case SHEETS -> sheets.size();
             case SITES -> sites.size();
             case READINGS -> readings.size();
+            case CRAFTS -> crafts.size();
         };
     }
 
@@ -221,6 +239,8 @@ public final class NotebookData {
         sites.addAll(other.sites);
         readings.clear();
         readings.addAll(other.readings);
+        crafts.clear();
+        crafts.putAll(other.crafts);
     }
 
     public NotebookData copy() {
@@ -251,7 +271,8 @@ public final class NotebookData {
         return other instanceof NotebookData data && substances.equals(data.substances)
                 && new ArrayList<>(substances.keySet()).equals(new ArrayList<>(data.substances.keySet()))
                 && properties.equals(data.properties) && reactions.equals(data.reactions)
-                && charges().equals(data.charges()) && sheets().equals(data.sheets()) && sites.equals(data.sites) && readings().equals(data.readings());
+                && charges().equals(data.charges()) && sheets().equals(data.sheets()) && sites.equals(data.sites) && readings().equals(data.readings())
+                && crafts().equals(data.crafts());
     }
 
     @Override

@@ -128,6 +128,11 @@ public final class Notebook {
         of(player).addReading(new NotebookData.Reading(instrument, key, List.of(args)));
     }
 
+    /** 记下一门做成过的手艺（docs/048）：写在本子上的，抄书人才抄得出。 */
+    public static void wroteDown(ServerPlayer player, String deed, String text, List<String> books) {
+        of(player).wroteDown(new NotebookData.Craft(deed, text, books));
+    }
+
     // ---- 反应目录（显示方程式、"全表"进度用）
 
     /**
@@ -267,6 +272,15 @@ public final class Notebook {
             readings.add(entry);
         }
         tag.put("readings", readings);
+        ListTag crafts = new ListTag();
+        for (NotebookData.Craft craft : data.crafts()) {
+            CompoundTag entry = new CompoundTag();
+            entry.putString("id", craft.id());
+            entry.putString("text", craft.text());
+            entry.put("books", strings(craft.books()));
+            crafts.add(entry);
+        }
+        tag.put("crafts", crafts);
         return tag;
     }
 
@@ -314,6 +328,11 @@ public final class Notebook {
             CompoundTag entry = readings.getCompound(index);
             data.restoreReading(new NotebookData.Reading(entry.getString("instrument"), entry.getString("key"),
                     strings(entry, "args")));
+        }
+        ListTag crafts = tag.getList("crafts", Tag.TAG_COMPOUND);
+        for (int index = 0; index < crafts.size(); index++) {
+            CompoundTag entry = crafts.getCompound(index);
+            data.wroteDown(new NotebookData.Craft(entry.getString("id"), entry.getString("text"), strings(entry, "books")));
         }
         return data;
     }

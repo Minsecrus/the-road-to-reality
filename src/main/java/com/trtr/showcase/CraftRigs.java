@@ -163,7 +163,7 @@ final class CraftRigs {
         hire(rig, settlement, Professions.CARTER, rig.p(41, 0, 8), 36);
     }
 
-    private static SettlerEntity hire(Rig rig, Settlement settlement, Profession profession, BlockPos station, int x) {
+    static SettlerEntity hire(Rig rig, Settlement settlement, Profession profession, BlockPos station, int x) {
         SettlerEntity settler = Settlements.spawnSettler(rig.stage.level, settlement, rig.p(x, 0, 11));
         settler.addTag(Stage.TAG);
         settler.setPersistenceRequired();

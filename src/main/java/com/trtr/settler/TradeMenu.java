@@ -201,16 +201,18 @@ public class TradeMenu extends AbstractContainerMenu {
         stallGoods.clear();
         if (trader == null) {
             // The stall: the kinds of thing in the communal store that have a price.
-            Map<Item, ItemStack> kinds = new LinkedHashMap<>();
+            Map<Object, ItemStack> kinds = new LinkedHashMap<>();
             for (var handler : Store.handlers(level, settlement)) {
                 for (int slot = 0; slot < handler.getSlots(); slot++) {
                     ItemStack stack = handler.getStackInSlot(slot);
                     if (stack.isEmpty() || stack.is(SettlerModule.COIN.get())) continue;
-                    ItemStack seen = kinds.get(stack.getItem());
+                    // Books are told apart by what is written in them.
+                    Object kind = stack.is(net.minecraft.world.item.Items.ENCHANTED_BOOK) ? stack.getComponentsPatch() : stack.getItem();
+                    ItemStack seen = kinds.get(kind);
                     if (seen != null) {
                         seen.setCount(Math.min(seen.getMaxStackSize(), seen.getCount() + stack.getCount()));
                     } else if (kinds.size() < STALL_KINDS && Double.isFinite(Prices.local(level, settlement, stack))) {
-                        kinds.put(stack.getItem(), stack.copy());
+                        kinds.put(kind, stack.copy());
                     }
                 }
             }

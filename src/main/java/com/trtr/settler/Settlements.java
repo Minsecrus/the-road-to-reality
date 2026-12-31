@@ -182,6 +182,8 @@ public final class Settlements {
         int settled = 0;
         boolean unsalted = false;
         boolean attended = attended(level, settlement);
+        java.util.Set<String> taught = away == null && civ >= SettlerRules.SCHOOL_MIN_LEVEL && survey.school()
+                ? ScribeBooks.taught(level, settlement) : java.util.Set.of();
         if (away != null) away.wouldLeave = false; // only how things stand on the last day counts
         for (SettlerEntity resident : present) {
             boolean out = Watches.bunkedOut(settlement, resident);
@@ -205,6 +207,7 @@ public final class Settlements {
             SettlerRules.Needs needs = new SettlerRules.Needs(fed, housed, salt, foodKinds, clothing, pottery,
                     polluted || resident.poisonedToday(), resident.attackedToday(), door, survey.well() && survey.badWell() == null,
                     survey.safe(), market, choice);
+            if (resident.profession() != null && taught.contains(resident.profession().id())) resident.study();
             boolean leaving = resident.endDay(civ, needs, settlement.moralePenalty(), paid, infirmary);
             resident.settled(day, housed);
             if (away != null) {

@@ -22,6 +22,8 @@ import com.trtr.compat.recipes.PureProcesses;
 import com.trtr.compat.recipes.Slot;
 import com.trtr.compat.recipes.Stacks;
 import com.trtr.knowledge.Notebook;
+import com.trtr.process.ScribeRules;
+import com.trtr.settler.ScribeBooks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.PlainTextContents;
@@ -49,6 +51,7 @@ public final class WikiDump {
             InfoGate.set(before);
         }
         root.add("reactions", reactions());
+        root.add("books", books(server));
         root.add("item_tags", tags());
         Files.writeString(folder.resolve(FILE_NAME), new GsonBuilder().disableHtmlEscaping().create().toJson(root), StandardCharsets.UTF_8);
     }
@@ -124,6 +127,30 @@ public final class WikiDump {
         PureProcesses.allReactions().forEach(reaction -> found.putIfAbsent(reaction.id(), reaction));
         found.forEach((id, reaction) -> all.addProperty(id, Notation.equation(reaction)));
         return all;
+    }
+
+    /** 抄书人写得出的书（docs/048）：附魔的名字，要做成过的事，每一级要几架书，书架满了抄最高一级要几天，学堂里谁照着学。 */
+    private static JsonArray books(MinecraftServer server) {
+        JsonArray list = new JsonArray();
+        for (ScribeBooks.Book book : ScribeBooks.books().values()) {
+            var enchantment = ScribeBooks.enchantment(server.registryAccess(), book.enchantment());
+            if (enchantment == null) continue;
+            JsonObject json = new JsonObject();
+            json.add("name", text(enchantment.value().description()));
+            JsonArray deeds = new JsonArray();
+            book.needs().forEach(need -> deeds.add(text(ScribeBooks.deeds().get(need).name())));
+            json.add("deeds", deeds);
+            JsonArray shelves = new JsonArray();
+            int[] costs = ScribeBooks.costs(enchantment);
+            for (int cost : costs) shelves.add(ScribeRules.shelves(cost));
+            json.add("shelves", shelves);
+            json.addProperty("days", ScribeRules.days(costs[costs.length - 1]) / ScribeRules.speed(ScribeRules.FULL_LIBRARY));
+            JsonArray readers = new JsonArray();
+            book.readBy().forEach(trade -> readers.add(text(Component.translatable("profession.trtr." + trade))));
+            json.add("read_by", readers);
+            list.add(json);
+        }
+        return list;
     }
 
     private static JsonObject tags() {

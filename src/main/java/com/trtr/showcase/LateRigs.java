@@ -394,6 +394,7 @@ final class LateRigs {
                 settler.assign((Profession) crew[index][0], (BlockPos) crew[index][1]);
             }
             CraftRigs.craftQuarter(rig, settlement);
+            ScribeRigs.library(rig, settlement);
             SettlerEntity idle = Settlements.spawnSettler(level, settlement, rig.p(13, 0, 12));
             idle.setPersistenceRequired();
             SettlerEntity trader = Settlements.spawnTrader(level, settlement, rig.p(17, 0, 9));

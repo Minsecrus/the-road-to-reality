@@ -152,13 +152,15 @@ final class ShowcaseChecks {
                 for (int x = 38; x <= 40; x++) heading.append(id(level.getBlockState(o.offset(x, 0, z)))).append(x < 40 ? "," : "]");
             }
             StringBuilder tools = new StringBuilder();
-            for (BlockPos chest : new BlockPos[] {o.offset(22, 0, 8), o.offset(23, 0, 8), o.offset(23, 0, 9)}) {
+            for (BlockPos chest : new BlockPos[] {o.offset(22, 0, 8), o.offset(23, 0, 8), o.offset(23, 0, 9), o.offset(24, 0, 8)}) {
                 if (level.getBlockEntity(chest) instanceof Container box) {
                     for (int slot = 0; slot < box.getContainerSize(); slot++) if (!box.getItem(slot).isEmpty()) tools.append(box.getItem(slot)).append(", ");
                 }
                 tools.append("| ");
             }
-            return "miner's heading:" + heading + "; chests: " + tools;
+            String copying = com.trtr.settler.SettlementData.get(level).all().stream().map(place -> place.desk(o.offset(41, 0, 3))).filter(java.util.Objects::nonNull)
+                    .map(desk -> desk.current() + " at page " + Math.round(desk.pages()) + ", ordered " + desk.orders()).findFirst().orElse("no desk");
+            return "miner's heading:" + heading + "; chests: " + tools + "; scribe: " + copying;
         });
         return lines;
     }
