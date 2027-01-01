@@ -42,6 +42,20 @@ public final class BoilerTrial {
         return new Plan(dry, out, steam, -1, Failure.NONE);
     }
 
+    /**
+     * 再添几件燃料，火就不会比水先完；手里只有 most 件，不够就是全添。只有火、没有机器取汽时，是够把水烧开、守住汽压那么多。
+     */
+    public static int fuelFor(Boiler now, double ambientK, boolean fed, FurnaceFuel fuel, int most) {
+        java.util.function.IntPredicate lasts = extra -> {
+            Boiler boiler = now.copy();
+            for (int i = 0; i < extra; i++) boiler.addFuel(fuel);
+            if (!boiler.lit() && !boiler.ignite()) return false;
+            Plan plan = plan(boiler, ambientK, fed, true);
+            return plan.out < 0 || plan.dry >= 0 && plan.dry <= plan.out;
+        };
+        return most <= 1 || lasts.test(0) ? Math.min(1, most) : !lasts.test(most) ? most : FurnaceTrial.least(most, lasts);
+    }
+
     /** 点火前：照此刻的水和煤点起来会怎样。 */
     public static Plan lit(Boiler now, double ambientK) {
         Boiler boiler = now.copy();

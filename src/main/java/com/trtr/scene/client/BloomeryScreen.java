@@ -121,7 +121,7 @@ public final class BloomeryScreen extends SceneScreen<BloomeryMenu> {
     protected void overlay(GuiGraphics graphics, double t) {
         BloomeryState state = menu.bloomery();
         BloomeryTrial.Plan plan = plan();
-        int top = (int) (BloomeryScene.FLOOR - 5.0 * state.shaft().layerCount());
+        int top = (int) (BloomeryScene.FLOOR - BloomeryScene.LAYER * state.shaft().layerCount());
         if (plan.charcoal() > 0 && offered() == 0) count(graphics, plan.charcoal(), BloomeryScene.RIGHT - 2, top - 2, true);
         int ingots = ingots(plan);
         if (ingots > 0) count(graphics, ingots, BloomeryScene.PROMISE_X + BloomeryScene.PROMISE_W - 4, BloomeryScene.PROMISE_Y + BloomeryScene.PROMISE_H - 3, false);

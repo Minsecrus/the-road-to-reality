@@ -224,7 +224,14 @@ public final class SteamRules {
             if (joules > 0) addWater(condensateMb * taken / joules, !hardWater, CONDENSATE_K);
         }
 
-        double returnedMb() { return returnedMb; }
+        /** 上一秒送回来多少冷凝水，mB。 */
+        public double returnedMb() { return returnedMb; }
+
+        /** 界面里读回来的那一份：机器上一秒取了多少汽、还了多少水，存档里没有这两项。 */
+        public void recallDraw(double joules, double condensateMb) {
+            drawnJoules = joules;
+            returnedMb = condensateMb;
+        }
 
         public BoilerTier tier() { return tier; }
         public double waterMb() { return waterMb; }

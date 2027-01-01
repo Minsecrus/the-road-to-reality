@@ -227,8 +227,16 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
 
     /** 加一份炉料（成分是一件物品的）；装不下返回 false。 */
     public boolean charge(Mixture mixture, int kind) {
-        double amount = mixture.totalMoles();
-        if (!ready() || kind < 0 || amount <= 0 || columnMol() + amount > capacityMol() + 1e-6) {
+        if (!ready() || !stack(column, mixture, kind, capacityMol())) return false;
+        setChanged();
+        return true;
+    }
+
+    /** 料怎么码成一批一批的：真装料、界面里预看都走这里。装不下返回 false。 */
+    public static boolean stack(List<Burden> column, Mixture mixture, int kind, double capacityMol) {
+        double amount = mixture.totalMoles(), present = 0;
+        for (Burden layer : column) present += layer.all().totalMoles();
+        if (kind < 0 || amount <= 0 || present + amount > capacityMol + 1e-6) {
             return false;
         }
         Mixture none = Mixture.empty(Heat.AMBIENT_K);
@@ -241,7 +249,6 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
         } else {
             column.set(column.size() - 1, column.getLast().plus(added));
         }
-        setChanged();
         return true;
     }
 
@@ -354,6 +361,32 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
 
     public Result lastResult() {
         return last;
+    }
+
+    /** 此刻进炉的风，1 是鼓风机满转；风门、敞着的出铁口都算在内。 */
+    public double blastNow() {
+        return currentBlast();
+    }
+
+    public double blastK() {
+        return blastK;
+    }
+
+    /** 这一种部件砌在哪里；没砌是 null。 */
+    public BlockPos part(FurnacePartBlock.Part part) {
+        scan();
+        return switch (part) {
+            case BELL -> bell;
+            case TUYERE -> tuyeres.isEmpty() ? null : tuyeres.iterator().next();
+            case TAP_HOLE -> tapHoles.isEmpty() ? null : tapHoles.iterator().next();
+            case SLAG_NOTCH -> notches.isEmpty() ? null : notches.iterator().next();
+        };
+    }
+
+    /** 砌好的炉子，空手点炉缸打开界面；冻住的炉子点炉缸还是掏。 */
+    @Override
+    public boolean open(Player player) {
+        return !(frozen && !lit) && com.trtr.scene.BlastMenu.open(player, this, worldPosition);
     }
 
     public Mixture hearthIron() {

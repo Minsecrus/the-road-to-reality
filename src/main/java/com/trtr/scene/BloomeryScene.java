@@ -17,7 +17,7 @@ public final class BloomeryScene {
     public static final int SCALE_X = 268, SCALE_TOP = 10, SCALE_BOTTOM = 138;
     /** 竖井的左右壁，料柱的底，一格内膛画多高。 */
     public static final int LEFT = 140, RIGHT = 206, FLOOR = 113, CELL = 20;
-    private static final double LAYER = (double) CELL / BloomeryRules.LAYERS_PER_CELL;
+    public static final double LAYER = (double) CELL / BloomeryRules.LAYERS_PER_CELL;
     private static final int BED = 139, FLOODED = 121;
     private static final int[] RUST = {0x3d1713, 0x74291b, 0xa8452a, 0xd4744a}, REDUCED = {0x14131a, 0x28262e, 0x45414b, 0x706a74}, LIME = {0x6f6459, 0xa89c8c, 0xd6ccb9, 0xf6efdd};
     private static final int[][] WALL = {{0x512928, 0x925039, 0xbf7451, 0xa85b3a}, {0x5e302a, 0x874031, 0xbf6443, 0x9e4b35}, {0x6c322a, 0xa94c32, 0xcd6c3e, 0xa45c37}};

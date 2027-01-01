@@ -125,7 +125,10 @@ public abstract class SceneMenu extends AbstractContainerMenu {
         } finally {
             ItemStack left = inventory.items.get(inventory.selected);
             inventory.items.set(inventory.selected, inHand);
-            if (left != stack) give(player, left); // something handed back landed where the used-up stack had been
+            if (left != stack) { // the hand holds something else now: the stack was used up, or changed for it (a pail emptied)
+                stack.setCount(0);
+                give(player, left);
+            }
         }
     }
 
