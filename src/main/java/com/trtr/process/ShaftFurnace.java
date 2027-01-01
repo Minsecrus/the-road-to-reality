@@ -111,6 +111,36 @@ public final class ShaftFurnace {
         return carbon;
     }
 
+    /** 抄一份，接着往下推不动真的：试算（{@link BloomeryTrial}）用。 */
+    public ShaftFurnace copy() {
+        ShaftFurnace out = new ShaftFurnace();
+        for (Layer layer : layers) out.layers.add(new Layer(layer.solids, layer.reducibility, layer.temperatureK, layer.fuel, layer.ore, layer.flux));
+        out.blast.putAll(blast);
+        out.bloom = bloom;
+        out.melt = melt;
+        out.slag = slag;
+        out.progress = progress;
+        out.wind = wind.copy();
+        out.ironCharged = ironCharged;
+        out.ironTaken = ironTaken;
+        out.castIronTapped = castIronTapped;
+        out.descents = descents;
+        out.blocked = blocked;
+        out.last = last;
+        return out;
+    }
+
+    /** 这种料再来几件，正好把眼下码着的这一层铺满；装不下了是 0。 */
+    public int roomInLayer(Kind kind, int height) {
+        if (!canCharge(kind, height)) return 0;
+        Layer top = !layers.isEmpty() && fits(layers.getLast(), kind) ? layers.getLast() : new Layer();
+        return switch (kind) {
+            case FUEL -> BloomeryRules.LAYER_FUEL_PIECES - top.fuel;
+            case ORE, METAL -> BloomeryRules.LAYER_ORE_PIECES - top.ore;
+            case FLUX -> BloomeryRules.LAYER_FLUX_PIECES - top.flux;
+        };
+    }
+
     private static boolean fits(Layer top, Kind kind) {
         return switch (kind) {
             // Charcoal thrown on top of ore starts the next layer.

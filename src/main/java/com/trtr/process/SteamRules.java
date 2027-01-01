@@ -193,10 +193,38 @@ public final class SteamRules {
         private int drySeconds;
         private double vented;
         private boolean heated;
+        /** 上一整秒里机器取走的汽，和送回来的冷凝水。 */
+        private double drawnJoules, returnedMb, returning;
 
         public Boiler(BoilerTier tier) {
             this.tier = tier;
         }
+
+        /** 原样抄一份：试算（{@link BoilerTrial}）从此刻接着往下推，不动真的那座。 */
+        public Boiler copy() {
+            Boiler out = new Boiler(tier);
+            out.restore(waterMb, steamJoules, gasJoules, fireWatts, scale, hardWater, safetyValve, lit, drySeconds);
+            out.recall(grate, waterK);
+            out.followWatts = followWatts;
+            out.lastDraw = lastDraw;
+            out.heated = heated;
+            out.drawnJoules = drawnJoules;
+            out.returnedMb = returnedMb;
+            return out;
+        }
+
+        /** 上一秒机器从这里取走多少汽，J。 */
+        public double drawnJoules() { return drawnJoules; }
+
+        /** 再取一遍上一秒那么多的汽，冷凝水照样回锅：试算里机器还照现在这样转着。 */
+        void drawAgain(double joules, double condensateMb) {
+            double taken = Math.min(joules, steamJoules);
+            steamJoules -= taken;
+            lastDraw += taken;
+            if (joules > 0) addWater(condensateMb * taken / joules, !hardWater, CONDENSATE_K);
+        }
+
+        double returnedMb() { return returnedMb; }
 
         public BoilerTier tier() { return tier; }
         public double waterMb() { return waterMb; }
@@ -333,6 +361,9 @@ public final class SteamRules {
         /** 烧一秒。返回这一步是否出事。 */
         public Failure step(double ambientK) {
             vented = 0;
+            drawnJoules = lastDraw;
+            returnedMb = returning;
+            returning = 0;
             flueGas = Mixture.empty(ambientK);
             if (lit && fuelJoules() <= 0) {
                 extinguish();
@@ -393,7 +424,7 @@ public final class SteamRules {
             double taken = Math.min(wanted, steamJoules);
             steamJoules -= taken;
             lastDraw += taken;
-            addWater(taken / Solutions.VAPORISATION_J_PER_MB * engine.condensateReturn(), !hardWater, CONDENSATE_K);
+            returning += addWater(taken / Solutions.VAPORISATION_J_PER_MB * engine.condensateReturn(), !hardWater, CONDENSATE_K);
             return taken / wanted;
         }
 
