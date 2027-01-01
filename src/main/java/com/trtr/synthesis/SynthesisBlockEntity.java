@@ -10,6 +10,7 @@ import com.trtr.chem.Substance;
 import com.trtr.component.Compositions;
 import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.FluidItems;
+import com.trtr.haulage.Carried;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -147,9 +148,7 @@ public abstract class SynthesisBlockEntity extends BlockEntity {
     }
 
     protected static void give(Player player, ItemStack stack) {
-        if (!stack.isEmpty() && !player.getInventory().add(stack)) {
-            player.drop(stack, false);
-        }
+        Carried.give(player, stack);
     }
 
     // —— 显示 ——

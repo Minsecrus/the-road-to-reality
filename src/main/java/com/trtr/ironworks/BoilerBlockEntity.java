@@ -115,18 +115,20 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
 
     // —— 液口（docs/027 LiquidPort）：给水管。清水，或只溶着软化用的碱、洗垢用的盐酸的水；别的溶液（盐水、酸）不收 ——
 
-    private static boolean feedWater(Solution water) {
-        if (!water.suspended().isEmpty()) {
-            return false;
-        }
-        for (var substance : water.solutes().components()) {
-            String id = substance.id();
-            if (!id.equals("sodium_carbonate") && !id.equals("potassium_carbonate") && !id.equals("hydrochloric_acid")) {
-                return false;
+    public static boolean feedWater(Solution water) {
+        double grams = 0;
+        for (Mixture part : new Mixture[] {water.solutes(), water.suspended()}) {
+            for (var entry : part.asMap().entrySet()) {
+                String id = entry.getKey().id();
+                if (id.equals("sodium_carbonate") || id.equals("potassium_carbonate") || id.equals("hydrochloric_acid")) continue;
+                grams += entry.getValue() * entry.getKey().molarMass();
             }
         }
-        return true;
+        return grams <= FRESH_GRAMS_PER_LITRE * water.waterMb() / 1000;
     }
+
+    /** 河水井水每升零点几克盐，海水三十五克：咸到这个份上，锅里的水就起沫、跟着汽跑。 */
+    private static final double FRESH_GRAMS_PER_LITRE = 2;
 
     @Override
     public double freeMb() {

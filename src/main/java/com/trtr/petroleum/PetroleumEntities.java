@@ -17,6 +17,7 @@ import com.trtr.fluid.FluidItems;
 import com.trtr.fluid.FluidTransport;
 import com.trtr.fluid.GasReceiver;
 import com.trtr.fluid.LiquidPort;
+import com.trtr.haulage.Carried;
 import com.trtr.heat.Fires;
 import com.trtr.ironworks.BoilerBlockEntity;
 import com.trtr.process.Combustion;
@@ -302,7 +303,7 @@ public final class PetroleumEntities {
                 // 掏出釜底的焦炭和砂子；糊了焦的黏土一起弃掉
                 Mixture spent = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON, cokeMol)
                         .plus(TRTRSubstances.SILICA, grit);
-                player.getInventory().placeItemBackInInventory(FluidItems.crystals(spent.filter(s -> spent.amountOf(s) > 0)));
+                Carried.give(player, FluidItems.crystals(spent.filter(s -> spent.amountOf(s) > 0)));
                 charge = charge.plus(TRTRSubstances.SILICA, -grit);
                 cokeMol = 0;
                 catalystMol = 0;

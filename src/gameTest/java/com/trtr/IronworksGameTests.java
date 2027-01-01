@@ -519,7 +519,7 @@ public class IronworksGameTests {
         double start = furnace.carbonPercent();
 
         // without regenerators coke does not get there
-        for (int i = 0; i < 4; i++) use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
+        for (int i = 0; i < 16; i++) use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
         use(helper, player, new ItemStack(Items.TORCH), CORE);
         for (int second = 0; second < 200; second++) furnace.stepSecond();
         helper.assertTrue(!furnace.hot() && furnace.seconds() == 0, "Coke alone stops short of 1900 K: " + furnace.temperature());

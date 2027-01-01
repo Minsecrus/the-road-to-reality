@@ -78,6 +78,7 @@ public class KnowledgeGameTests {
         Watchers.observe(helper.getLevel(), furnace, near);
         for (int second = 0; second < 240; second++) {
             if (second % 4 == 0) furnace.pump();
+            if (furnace.fuelCount() < 4) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
             furnace.stepSecond();
             Watchers.observe(helper.getLevel(), furnace, near);
         }

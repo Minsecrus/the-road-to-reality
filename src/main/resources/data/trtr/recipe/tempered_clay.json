@@ -12,7 +12,7 @@
       "item": "minecraft:clay_ball"
     },
     {
-      "item": "minecraft:sand"
+      "tag": "trtr:clay_temper"
     }
   ],
   "result": {

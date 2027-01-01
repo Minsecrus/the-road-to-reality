@@ -8,7 +8,9 @@ SHAPES = ['ingot', 'pickaxe', 'axe', 'shovel', 'hoe', 'knife']
 TOOLS = SHAPES[1:]
 
 # ---- recipes (all fit the 2x2 inventory grid)
-shapeless('tempered_clay', ['minecraft:clay_ball'] * 3 + ['minecraft:sand'], count=4)
+# Sand or crushed sherds: either keeps the clay from cracking as it dries and fires (grog temper is as old as pottery).
+tag('item', 'clay_temper', ['minecraft:sand', 'trtr:potsherd'])
+shapeless('tempered_clay', ['minecraft:clay_ball'] * 3 + ['#trtr:clay_temper'], count=4)
 shaped('raw_crucible', ['TT', 'TT'], {'T': 'tempered_clay'})
 shaped('mold_blank', ['TT'], {'T': 'tempered_clay'})
 shaped('kiln', ['SS', 'TT'], {'S': 'loose_stone', 'T': 'tempered_clay'})
@@ -358,8 +360,8 @@ t = {
  'message.trtr.crucible_cracked': ('坩埚裂了，拿一只新坩埚对着炉口换上', 'The crucible has cracked: use a new crucible on the furnace'),
  'message.trtr.crucible_worn': ('（坩埚起了细纹，还能冷热 %s 次）', ' (hairline cracks: the crucible will stand %s more heats)'),
  'message.trtr.kiln_bricks_lit': ('%s · 砖要等窑凉了再掏，热着掏会裂', '%s · let the kiln cool before taking bricks out: hot ones crack'),
- 'message.trtr.bricks_still_hot': ('窑还烫，砖见冷风会裂。等凉了再掏；非要现在掏就潜行', 'The kiln is still hot and cold air cracks bricks. Let it cool, or sneak to take them anyway'),
- 'message.trtr.bricks_cracked': ('细泥砖急冷，裂了 %s 块。等窑凉了再掏。', '%s bricks of fine clay cracked in the cold air. Let the kiln cool before unloading.'),
+ 'message.trtr.bricks_still_hot': ('窑还烫，砖见冷风会裂。等凉了再掏；非要现在掏就再点一次', 'The kiln is still hot and cold air cracks bricks. Let it cool, or click again to take them anyway'),
+ 'message.trtr.bricks_cracked': ('细泥砖急冷，裂了 %s 块，碎成陶片。等窑凉了再掏。', '%s bricks of fine clay cracked to sherds in the cold air. Let the kiln cool before unloading.'),
  'message.trtr.crucible_molten': ('铜液约 %s 锭，%s', 'about %s ingots of melt, %s'),
  'message.trtr.fuel_full': ('燃料已经装满', 'The firebox is full'),
  'message.trtr.needs_fuel': ('先加木柴或木炭', 'Add firewood or charcoal first'),
@@ -380,13 +382,13 @@ t = {
  'tooltip.trtr.firewood': ('持斧潜行右键去皮原木可得四份木柴，能烧窑、炼铜或码成柴堆烧炭', 'Sneak and use an axe on a stripped log for four pieces. Fuel a kiln or furnace, or stack four to burn charcoal.'),
  'tooltip.trtr.firewood_stack': ('用火把点燃，再用土石盖住六面，两分钟后成炭', 'Light with a torch, cover all six sides with earth or stone; charcoal in two minutes'),
  'message.trtr.skim_from_top': ('渣浮在上面，从炉口扒', 'The slag floats: rake it off through the mouth'),
- 'tooltip.trtr.tempered_clay': ('掺了砂的陶泥，烧制时不易开裂', 'Clay tempered with sand so it survives firing'),
+ 'tooltip.trtr.tempered_clay': ('掺了砂或碎陶片的陶泥，烧制时不易开裂', 'Clay tempered with sand or crushed sherds so it survives firing'),
  'tooltip.trtr.mold_blank': ('对着空中右键，照着轮廓刻出型腔；另一只手拿着样板（砖、石器、铜器）就直接压出来', 'Use to carve a cavity along an outline; with a pattern (a brick, a stone or copper tool) in the other hand it is pressed at once'),
  'tooltip.trtr.raw_mold': ('放进陶窑烧成陶范', 'Fire in a kiln'),
  'tooltip.trtr.mold': ('对着开盖的坩埚炉右键浇铸', 'Use on an open crucible furnace to cast'),
  'tooltip.trtr.raw_crucible': ('要烧到橙红色以上：木柴加三节砖烟囱，或用木炭', 'Needs an orange-red kiln: firewood with a three-block brick chimney, or charcoal'),
  'tooltip.trtr.kiln': ('右键装坯、加燃料，火把点火，空手取出。上方的砖块是烟囱。', 'Use to load ware and fuel, light with a torch, empty hand to unload. Bricks stacked above act as a chimney.'),
- 'tooltip.trtr.crucible_furnace': ('侧面加燃料和点火；顶面开盖、装料、扒渣（锹）、浇铸（陶范）', 'Side: fuel and ignition. Top: lid, charge, skim (shovel), cast (mold)'),
+ 'tooltip.trtr.crucible_furnace': ('空手点侧面凑近操作。侧面加燃料和点火；顶面开盖、装料、扒渣（锹）、浇铸（陶范）', 'Use the side with an empty hand to work it up close. Side: fuel and ignition. Top: lid, charge, skim (shovel), cast (mold)'),
  'tooltip.trtr.bellows': ('拿着对准炉子侧面，轮廓显出来就能接上。右键压一下', 'Aim at the side of a furnace: an outline shows where the nozzle will fit. Use to press'),
  'item.trtr.bellows_treadle': ('风箱踏板', 'Bellows Treadle'),
  'tooltip.trtr.bellows_treadle': ('装在放好的皮风箱上，站上去就一直踩', 'Fit it to a bellows in place, then stand on it to keep treading'),

@@ -25,14 +25,16 @@ import net.minecraft.world.level.block.state.BlockState;
  * 每格内膛 3 个格位、每格位 16 件；石灰岩保温 60 秒成生石灰，其余物品走陶窑的规则（30 秒）。
  * <p>
  * 竖窑的连续作业（"一层石灰岩一层木炭装料，底部出灰"）：从窑口扔进去（或漏斗送进来）的石灰岩和木炭一份一份
- * 码成料柱，每格高 4 份。窑烧到煅烧温度时每 20 秒下行一份：木炭烧掉（给窑膛续一份燃料），石头烧成石灰落到
- * 窑底，空手或漏斗取走，窑不必停火。一份木炭只烧得透跟在它后面的 4 块石头，再多的夹生，原样出来。
+ * 码成料柱。窑烧到煅烧温度，料柱就一份份往下走：木炭落进窑膛续火，石头烧成石灰落到窑底，空手或漏斗取走，
+ * 窑不必停火。火膛里的炭还没烧下去，新炭落不进来，料柱就等着：风越急，烧得越快，出灰越快。
+ * 一份木炭只烧得透跟在它后面的 {@value com.trtr.process.LimeRules#STONES_PER_CHARCOAL} 块石头，再多的夹生，原样出来。
  */
 public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements FurnaceStation, com.trtr.fluid.ItemPort.Device {
     public static final int MAX_SLOTS = 27;
     public static final int SLOTS_PER_CELL = 3;
     public static final int SLOT_LIMIT = 16;
-    private static final double[] PROBES_K = {1300, 1500, 1850};
+    /** 方铅矿只在 900～1100 K 之间脱得掉硫，所以也要问一个不太热的窑温（{@link KilnRecipes#finished}）。 */
+    private static final double[] PROBES_K = {1000, 1300, 1500, 1850};
 
     private final WareSlots ware = new WareSlots(MAX_SLOTS, SLOT_LIMIT);
     private int ash;
@@ -89,12 +91,13 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
 
     /** 料柱下行一份。 */
     private void draw(double temperature) {
-        ItemStack bottom = column.removeFirst();
-        if (bottom.is(net.minecraft.world.item.Items.CHARCOAL)) {
+        if (column.getFirst().is(net.minecraft.world.item.Items.CHARCOAL)) {
+            if (!furnace.addFuel(FurnaceFuel.CHARCOAL, params())) return; // the hearth is heaped full: the column rests on it
+            column.removeFirst();
             stonesSinceCharcoal = 0;
-            furnace.addFuel(FurnaceFuel.CHARCOAL, params());
             return;
         }
+        ItemStack bottom = column.removeFirst();
         ItemStack lime = LimeRules.layeredWell(stonesSinceCharcoal) ? result(bottom, temperature) : null;
         stonesSinceCharcoal++;
         if (lime != null && level != null) {
@@ -155,10 +158,9 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     }
 
     /**
-     * A hopper charges the column in layers, the way the kiln is meant to be charged: three stones to a piece of
-     * charcoal and never two pieces running. Without this a hopper emptied its first slot into the column, a whole
-     * column of stone with no charcoal in it, and the kiln went out half-burnt. Three, not the four a piece burns
-     * through: a piece lasts 90 s and the column moves one entry every 20 s, so with four the fire starves.
+     * A hopper charges the column in layers, the way the kiln is meant to be charged: as many stones as a piece of
+     * charcoal burns through, and never two pieces running. Without this a hopper emptied its first slot into the
+     * column, a whole column of stone with no charcoal in it, and the kiln went out half-burnt.
      */
     private boolean layered(ItemStack one) {
         int run = 0;
@@ -171,11 +173,8 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
             run++;
         }
         if (!found) run += stonesSinceCharcoal;
-        return one.is(net.minecraft.world.item.Items.CHARCOAL) ? run > 0 : run < HOPPER_STONES_PER_CHARCOAL;
+        return one.is(net.minecraft.world.item.Items.CHARCOAL) ? run > 0 : run < LimeRules.STONES_PER_CHARCOAL;
     }
-
-    /** Stones a hopper lays on each piece of charcoal. */
-    public static final int HOPPER_STONES_PER_CHARCOAL = LimeRules.STONES_PER_CHARCOAL - 1;
 
     @Override
     public ItemStack extractItem(int max, boolean simulate) {
@@ -281,7 +280,7 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         collectThrown();
         if (!column.isEmpty() && furnace.isLit() && drawnCount() < DRAWN_LIMIT
                 && LimeRules.product(LimeRules.limestone(), temperature) != LimeRules.LimeProduct.NONE) {
-            if (++drawProgress >= LimeRules.DRAW_SECONDS) {
+            if (++drawProgress >= LimeRules.drawSeconds(columnCapacity())) {
                 drawProgress = 0;
                 draw(temperature);
             }
@@ -293,6 +292,17 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
             ash++;
         }
         furnace.takeBurnt(FurnaceFuel.CHARCOAL, Integer.MAX_VALUE);
+    }
+
+    /** 服务端共用：问过的温度都记着。 */
+    private static final com.trtr.process.WareFiring<ItemStack> FIRING = new com.trtr.process.WareFiring<>(com.trtr.crafting.KilnWares.RULES);
+
+    /** 窑里一件件装着的东西，照此刻这样烧下去会怎样，缺燃料时按 fuel 补（docs/054 第 17 条）。料柱不算在内，它自己带着炭。 */
+    public com.trtr.process.FurnaceTrial.Plan trial(FurnaceFuel fuel) {
+        FurnaceParams here = stepParams();
+        com.trtr.process.FurnaceModel now = furnace.copy();
+        now.setWare(ware(), here.ambientK());
+        return com.trtr.process.FurnaceTrial.plan(now, com.trtr.process.FurnaceTrial.Setup.of(here), ware.trial(FIRING, here), fuel, null, null);
     }
 
     public int insert(ItemStack stack) {

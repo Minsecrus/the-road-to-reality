@@ -11,6 +11,7 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.ItemPort;
+import com.trtr.haulage.Carried;
 import com.trtr.heat.Fires;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.PolymerRules;
@@ -310,7 +311,7 @@ public class ExtruderBlockEntity extends MechanicalBlockEntity implements ItemPo
             return;
         }
         if (!out.isEmpty()) {
-            player.getInventory().placeItemBackInInventory(extractItem(64, false));
+            Carried.give(player, extractItem(64, false));
             return;
         }
         player.displayClientMessage(status(), true);

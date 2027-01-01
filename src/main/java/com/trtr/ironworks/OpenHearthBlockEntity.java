@@ -68,11 +68,11 @@ public class OpenHearthBlockEntity extends MultiblockCoreBlockEntity implements 
         return count;
     }
 
-    /** 有两座蓄热室时，进炉的空气是预热过的。 */
+    /** 有两座蓄热室时，进炉的空气是预热过的；再热硅砖炉顶就往下滴，炉工把风收着。 */
     @Override
     public FurnaceParams params() {
         FurnaceParams params = super.params();
-        return regenerators() >= 2 ? params.toBuilder().airAt(REGENERATED_K).build() : params;
+        return regenerators() >= 2 ? params.toBuilder().airAt(REGENERATED_K).maxTarget(Steelmaking.OPEN_HEARTH_ROOF_K).build() : params;
     }
 
     @Override

@@ -55,7 +55,7 @@ public final class FurnaceModel {
     private double liningWear;
     private Atmosphere atmosphere = Atmosphere.NEUTRAL;
 
-    /** 抄一份，试算用：推它不动真的炉子。 */
+    /** 原样抄一份：试算（{@link FurnaceTrial}）从此刻接着往下推，不动真的那座。 */
     public FurnaceModel copy() {
         FurnaceModel out = new FurnaceModel();
         out.temperature = temperature;
@@ -261,6 +261,11 @@ public final class FurnaceModel {
         ware = now;
     }
 
+    /** 此刻记着的装料，存盘用。 */
+    public Mixture ware() {
+        return ware;
+    }
+
     /** 整座炉子连料升高 1 K 要多少焦耳，不含熔化热。 */
     public double capacity() {
         return body + ware.heatCapacity() + contents.heatCapacity();
@@ -339,7 +344,7 @@ public final class FurnaceModel {
     public void step(FurnaceParams params, boolean open) {
         body = params.bodyJoulesPerK();
         double unforced = params.damper() <= 0 ? 0 : params.draughtMol() / params.damper();
-        double draught = params.draughtMol(), blast = params.blastAllowed() ? bag.release() : 0;
+        double draught = params.draughtMol() * (params.powered() || !lit ? 1 : params.draughtKept(burning, temperature)), blast = params.blastAllowed() ? bag.release() : 0;
         air = unforced <= 0 ? 0 : (draught + blast) / unforced;
         if (params.powered()) {
             burnPowered(params);

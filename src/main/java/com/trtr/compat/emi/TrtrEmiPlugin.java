@@ -8,12 +8,15 @@ import com.trtr.compat.recipes.ProcessCatalog;
 import com.trtr.compat.recipes.ProcessCategory;
 import com.trtr.compat.recipes.ProcessEntry;
 import com.trtr.compat.recipes.Stacks;
+import com.trtr.haulage.client.PackPanel;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
 import dev.emi.emi.api.recipe.EmiRecipeCategory;
 import dev.emi.emi.api.stack.EmiStack;
+import dev.emi.emi.api.widget.Bounds;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +43,11 @@ public class TrtrEmiPlugin implements EmiPlugin {
 
     @Override
     public void register(EmiRegistry registry) {
+        // 容器界面右边的背包格子，别盖住
+        registry.addGenericExclusionArea((screen, areas) -> {
+            Rect2i area = PackPanel.area(screen);
+            if (area != null) areas.accept(new Bounds(area.getX(), area.getY(), area.getWidth(), area.getHeight()));
+        });
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null) {
             return;

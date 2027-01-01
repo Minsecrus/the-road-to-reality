@@ -229,6 +229,8 @@ public class SettlerGameTests {
     private static final BlockPos FURNACE = CENTER;
     private static final BlockPos BELLOWS = CENTER.south();
     /** With two pieces of charcoal in the charge: enough copper for a knife head and an ingot (10 mol each) after the slag's share. */
+    /** 一炉要的木炭：烧热两分钟，再鼓一分钟风。 */
+    private static final int BATCH_FUEL = 10;
     private static final int CONCENTRATES = 8;
 
     /** A player's right click the way the game does it: the event first, then the block. */
@@ -289,7 +291,7 @@ public class SettlerGameTests {
         // ---- the player's batch, recorded
         click(helper, owner, FURNACE, sheet, Direction.NORTH);
         helper.assertTrue(ChargeSheets.recording(level, pos), "The sheet arms recording on a cold empty furnace");
-        for (int i = 0; i < 4; i++) click(helper, owner, FURNACE, new ItemStack(Items.CHARCOAL), Direction.EAST);
+        for (int i = 0; i < BATCH_FUEL; i++) click(helper, owner, FURNACE, new ItemStack(Items.CHARCOAL), Direction.EAST);
         click(helper, owner, FURNACE, concentrate(), Direction.UP); // lid closed: fails, must leave no trace
         click(helper, owner, FURNACE, ItemStack.EMPTY, Direction.UP);
         for (int i = 0; i < CONCENTRATES; i++) click(helper, owner, FURNACE, concentrate(), Direction.UP);
@@ -325,11 +327,11 @@ public class SettlerGameTests {
         ChargeSheetRules.Summary summary = written.summary();
         helper.assertTrue(summary.charge().equals(java.util.Map.of("trtr:ore_concentrate", CONCENTRATES, "minecraft:charcoal", 2)),
                 "Charge: " + summary.charge());
-        helper.assertTrue(summary.fuel().equals(java.util.Map.of("minecraft:charcoal", 4)), "Fuel: " + summary.fuel());
+        helper.assertTrue(summary.fuel().equals(java.util.Map.of("minecraft:charcoal", BATCH_FUEL)), "Fuel: " + summary.fuel());
         helper.assertTrue(summary.molds().equals(List.of("knife", "ingot")), "Molds: " + summary.molds());
         helper.assertTrue(summary.totalSeconds() == 168 && summary.blastSeconds() == 60 && summary.blowSeconds() == 8,
                 "168 s, blast 60 s, blow 8 s: " + summary);
-        helper.assertTrue(written.ops().size() == 4 + 1 + CONCENTRATES + 2 + 1 + 1 + 15 + 1 + 2 + 3, "Failed clicks leave no trace: " + written.ops().size());
+        helper.assertTrue(written.ops().size() == BATCH_FUEL + 1 + CONCENTRATES + 2 + 1 + 1 + 15 + 1 + 2 + 3, "Failed clicks leave no trace: " + written.ops().size());
 
         // ---- a blank batch is refused
         furnace = furnace(helper);

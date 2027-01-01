@@ -30,12 +30,14 @@ public final class FurnaceParams {
     public static final double HEARTH_LOSS_W_PER_K = 52;
     /** 一格大小的炉子要跟着热起来的那一层泥和石头，J/K：约 2.5 kg。 */
     public static final double HEARTH_BODY_J_PER_K = 2500;
-    /** 砌筑的炉子，一块砖壁跟着热起来的份量，J/K：一个砖块是四块砖，约 1 kg。 */
-    public static final double WALL_BODY_J_PER_K = 1100;
+    /** 砌筑的炉子，一块砖壁跟着热起来的份量，J/K：一格大小的炉子四面壁加一个底，合起来就是上面那个数。 */
+    public static final double WALL_BODY_J_PER_K = HEARTH_BODY_J_PER_K / 5;
 
     /** 散热里炉口和缝隙的份额；其余经炉壁散失。砌两层壁只减少炉壁那一份的 30%。 */
     public static final double OPEN_LOSS_SHARE = 0.7;
     public static final double DOUBLE_WALL_FACTOR = 0.7;
+    /** 封着顶的炉膛没有敞口，只从炉门和烟道口往外照，照出去的那一份少一半。 */
+    public static final double CLOSED_MOUTH_FACTOR = 0.5;
     /** 第一个开口之外，每多一个开口多散 5% 的热。 */
     public static final double EXTRA_OPENING_LOSS = 0.05;
     /** 干砌的缝里漏进冷风，抽力减半（docs/013 石灰）。 */
@@ -96,7 +98,8 @@ public final class FurnaceParams {
      */
     public static Builder masonry(MasonryScan scan) {
         double wall = (1 - OPEN_LOSS_SHARE) * (scan.doubleWalled() ? DOUBLE_WALL_FACTOR : 1.0);
-        double loss = (OPEN_LOSS_SHARE + wall) * (1 + EXTRA_OPENING_LOSS * Math.max(0, scan.totalOpenings() - 1));
+        double mouth = OPEN_LOSS_SHARE * (scan.totalOpenings() == 0 ? CLOSED_MOUTH_FACTOR : 1);
+        double loss = (mouth + wall) * (1 + EXTRA_OPENING_LOSS * Math.max(0, scan.totalOpenings() - 1));
         int grate = Math.max(1, scan.crossSection());
         return builder().grate(grate).stack(scan.height()).tightness(scan.mortared() ? 1.0 : DRY_DRAUGHT_FACTOR)
                 .loss(HEARTH_LOSS_W_PER_K * grate * loss).body(WALL_BODY_J_PER_K * Math.max(1, scan.wallCount()))
@@ -125,6 +128,14 @@ public final class FurnaceParams {
         double gas = pieces * fuel.gasJoulesPerK();
         double heat = pieces * burntJoules(fuel) + air * Combustion.AIR_J_PER_K * (airK() - b.ambientK);
         return Math.min(b.maxTargetK, b.ambientK + heat / (gas + b.lossWattsPerK));
+    }
+
+    /** 看着火的炉子（{@link Builder#maxTarget}）到了温度，自然抽风只留这么大一份，正好顶住散热；没到、没人看着的是 1。 */
+    double draughtKept(FurnaceFuel fuel, double temperature) {
+        if (temperature < b.maxTargetK - 1 || fuel == null || draughtMol() <= 0) return 1;
+        double perMol = (burntJoules(fuel) - fuel.gasJoulesPerK() * (b.maxTargetK - b.ambientK)) / fuel.airMol()
+                + Combustion.AIR_J_PER_K * (airK() - b.ambientK);
+        return perMol <= 0 ? 1 : Math.min(1, b.lossWattsPerK * (b.maxTargetK - b.ambientK) / perMol / draughtMol());
     }
 
     /** 一件燃料在这座炉子里实际放出的热：烧成一氧化碳的那一份碳，热没放完。 */
@@ -252,7 +263,7 @@ public final class FurnaceParams {
             return this;
         }
 
-        /** 炉子不让再热：退火窑掺冷风，水泥窑的喷煤管管着火。 */
+        /** 烧到这么热就把风收小，只烧够保住这个温度的燃料：退火窑、水泥窑、平炉都有人看着火。 */
         public Builder maxTarget(double kelvin) {
             this.maxTargetK = kelvin;
             return this;

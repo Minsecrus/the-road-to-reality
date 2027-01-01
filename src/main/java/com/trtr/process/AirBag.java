@@ -4,8 +4,8 @@ package com.trtr.process;
  * 风箱、鼓风机送进来还没用完的空气（docs/057）。风只有一个量：多少 mol，几度。两只风箱一起压，风就叠起来，更急。
  */
 public final class AirBag {
-    /** 每秒从攒着的风里送出去的那一份。 */
-    private static final double RELEASE = 0.4;
+    /** 每秒从攒着的风里送出去的那一份：压得越勤攒得越多，吹得越急。 */
+    private static final double RELEASE = 1.0 / FurnaceModel.BLAST_PER_PUMP;
 
     private double mol;
     /** NaN 是没预热过，和进炉的空气一样。 */

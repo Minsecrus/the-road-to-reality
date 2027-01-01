@@ -251,12 +251,13 @@ public class LimeGameTests {
         use(helper, player, saltGlazed, CORE);
         use(helper, player, new ItemStack(LimeModule.RAW_CROCK.get()), CORE);
         helper.assertTrue(player.getMainHandItem().isEmpty(), "Six kinds of ware fit in nine slots");
-        fuel(helper, player, CORE, Items.CHARCOAL, 8);
+        fuel(helper, player, CORE, Items.CHARCOAL, 16);
         use(helper, player, new ItemStack(Items.TORCH), CORE);
 
-        // Natural draught: 1420 K. Chamotte and the lead glaze are done; nothing that needs 1500 K is.
-        run(kiln, 200, false);
-        helper.assertTrue(kiln.temperature() > 1400 && kiln.temperature() < 1420.5, "Natural draught: " + kiln.temperature());
+        // Natural draught: a little under 1400 K. Chamotte and the lead glaze are done; nothing that needs 1500 K is.
+        run(kiln, 300, false);
+        helper.assertTrue(kiln.temperature() > 1350 && kiln.temperature() < 1420, "Natural draught: " + kiln.temperature());
+        fuel(helper, player, CORE, Items.CHARCOAL, 12);
         helper.assertTrue(kiln.furnace().liningWear() == 0, "Within the red brick's rating");
         player.getInventory().clearContent();
         use(helper, player, ItemStack.EMPTY, CORE);
@@ -282,7 +283,7 @@ public class LimeGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.getBlockState(bellows).useWithoutItem(helper.getLevel(), player, hit(helper, bellows, Direction.UP));
         helper.assertTrue(kiln.furnace().blastSeconds() == 5, "One pump, five seconds of blast");
-        run(kiln, 45, true);
+        run(kiln, 120, true);
         helper.assertTrue(kiln.temperature() > 1500, "Charcoal and bellows: " + kiln.temperature());
         helper.assertTrue(kiln.furnace().liningWear() > 0 && kiln.furnace().liningLeft(kiln.params()) > 0,
                 "Firing refractory in red brick shortens the kiln's life: " + kiln.furnace().liningWear());
@@ -324,7 +325,7 @@ public class LimeGameTests {
         helper.assertTrue(batch.isEmpty(), "Three batches charged");
         use(helper, player, new ItemStack(Items.COPPER_INGOT), CORE);
         helper.assertTrue(player.getMainHandItem().getCount() == 1, "Copper is not glass");
-        fuel(helper, player, CORE, Items.CHARCOAL, 6);
+        fuel(helper, player, CORE, Items.CHARCOAL, 16);
         use(helper, player, new ItemStack(Items.TORCH), CORE);
 
         ItemStack pipe = new ItemStack(LimeModule.BLOWPIPE.get());
@@ -332,6 +333,7 @@ public class LimeGameTests {
         helper.assertTrue(GlassRules.reacted(furnace.glass()) && !furnace.ready(), "Reacted but too cold to work at " + furnace.temperature());
         use(helper, player, pipe, CORE);
         helper.assertTrue(!BlowpipeItem.hasGather(pipe), "Nothing to gather yet");
+        fuel(helper, player, CORE, Items.CHARCOAL, 8);
         run(furnace, 120, true);
         helper.assertTrue(furnace.temperature() > 1500 && furnace.ready(), "Bellows bring it to working heat: " + furnace.temperature());
         helper.assertTrue(furnace.furnace().liningWear() == 0, "Refractory brick takes it");
