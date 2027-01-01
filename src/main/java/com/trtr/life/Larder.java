@@ -49,7 +49,7 @@ import net.neoforged.neoforge.items.IItemHandlerModifiable;
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class Larder {
     /** 每个加载的区块多久看一遍。 */
-    private static final int ROUND = 200;
+    static final int ROUND = 200;
     /** 刚加载的区块等冷库、冷藏柜先把自己补上。 */
     private static final int SETTLING_TICKS = 60;
     private static final String TAG = "trtrLarder";
@@ -123,6 +123,7 @@ public final class Larder {
             Soils.settleAll(level, chunk);
             if (fresh) Soils.show(level, chunk);
             Pasture.tend(level, chunk);
+            HayBaleBlock.weather(level, chunk);
         }
         if (!Perishables.enabled(level)) return;
         for (BlockEntity holder : List.copyOf(chunk.getBlockEntities().values())) {

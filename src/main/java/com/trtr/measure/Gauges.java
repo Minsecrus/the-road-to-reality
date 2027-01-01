@@ -47,6 +47,7 @@ public final class Gauges {
             case NITROGEN -> List.of(new Gauge(0, 20, 0.05, 0.05, 0));
             case PHOSPHORUS -> List.of(new Gauge(0, 5, 0.005, 0.004, 0));
             case POTASSIUM -> List.of(new Gauge(0, 20, 0.02, 0.03, 0));
+            case SALINITY -> List.of(new Gauge(0, 200, 0.1, 0.05, 0));
         };
     }
 
@@ -80,7 +81,7 @@ public final class Gauges {
             case TEMPERATURE -> 4;
             case LEVEL, PRESSURE, FLOW, MASS, DENSITY, ACIDITY, TURBIDITY, HUMIDITY -> 2;
             case SPEED, TORQUE, POWER, ENERGY, VOLTAGE, CURRENT, FREQUENCY, RADIATION -> 1;
-            case NITROGEN, PHOSPHORUS, POTASSIUM -> 0; // read in the laboratory, not by a probe
+            case NITROGEN, PHOSPHORUS, POTASSIUM, SALINITY -> 0; // read in the laboratory, not by a probe
         };
     }
 

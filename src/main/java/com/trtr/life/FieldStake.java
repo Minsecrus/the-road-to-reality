@@ -2,10 +2,10 @@ package com.trtr.life;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TreeMap;
 
 import com.trtr.TRTR;
 import com.trtr.TRTRBlockEntities;
@@ -69,7 +69,7 @@ import net.neoforged.neoforge.registries.DeferredItem;
 public final class FieldStake extends Block implements EntityBlock {
     /** 这么远以内的地归它，还有更近的牌就归更近的。 */
     public static final int RANGE = 16;
-    private static final VoxelShape SHAPE = Block.box(5, 0, 5, 11, 15, 11);
+    private static final VoxelShape SHAPE = Block.box(3, 0, 6, 13, 15, 9);
 
     public static final DeferredBlock<FieldStake> BLOCK = TRTRBlocks.BLOCKS.register("field_stake", () -> new FieldStake(
             BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F).sound(SoundType.WOOD).noOcclusion().noCollission()));
@@ -90,8 +90,8 @@ public final class FieldStake extends Block implements EntityBlock {
         long last;
         int plots;
         double grown;
-        final Map<String, Integer> pieces = new LinkedHashMap<>();
-        final Map<String, Integer> leaves = new LinkedHashMap<>();
+        final Map<String, Integer> pieces = new TreeMap<>();
+        final Map<String, Integer> leaves = new TreeMap<>();
         Nutrients fed = Nutrients.NONE;
         /** 这一茬已经收过的地；同一块地再收就是下一茬了。只在收的那几天用得着。 */
         final LongOpenHashSet reaped = new LongOpenHashSet();
@@ -135,7 +135,7 @@ public final class FieldStake extends Block implements EntityBlock {
             int at = plan.isEmpty() ? -1 : Math.floorMod(turn.get(plot.asLong()), plan.size());
             for (int step = 0; at >= 0 && step < plan.size(); step++) {
                 int next = (at + step) % plan.size();
-                if (!plan.get(next).equals(crop)) continue;
+                if (!plan.get(next).equals(crop.split("#")[0])) continue;
                 turn.put(plot.asLong(), (next + 1) % plan.size());
                 break;
             }
@@ -253,8 +253,12 @@ public final class FieldStake extends Block implements EntityBlock {
         }
     }
 
+    /** 庄稼的名字；自己留的种后面说明它长什么样。 */
     private static Component name(String crop) {
-        return Component.translatable(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(crop)).getDescriptionId());
+        String[] parts = crop.split("#");
+        MutableComponent name = Component.translatable(BuiltInRegistries.BLOCK.get(ResourceLocation.parse(parts[0])).getDescriptionId());
+        Component strain = parts.length > 1 ? SoilEvents.describe(com.trtr.process.Strain.parse(parts[1])) : null;
+        return strain == null ? name : Component.translatable("book.trtr.field_stake.strain", name, strain);
     }
 
     // ---- 田里的人和机器来说一声
@@ -278,7 +282,9 @@ public final class FieldStake extends Block implements EntityBlock {
     static void record(ServerLevel level, BlockPos plot, BlockState crop, List<ItemStack> kept, double grown) {
         Ledger ledger = of(level, plot);
         if (ledger == null) return;
-        ledger.reaped(plot, BuiltInRegistries.BLOCK.getKey(crop.getBlock()).toString(), kept, grown,
+        String strain = crop.getBlock() instanceof CropBlock ? Soils.get(level, plot).strain() : "";
+        String name = BuiltInRegistries.BLOCK.getKey(crop.getBlock()) + (strain.isEmpty() ? "" : "#" + strain);
+        ledger.reaped(plot, name, kept, grown,
                 FieldLooks.look(level, plot, crop).leaf().key(), Perishables.today(level));
     }
 

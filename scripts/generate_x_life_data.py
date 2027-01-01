@@ -154,6 +154,8 @@ BLOCKS.update({
     'sesame': ('芝麻', 'Sesame'), 'sugar_beet': ('甜菜', 'Sugar Beet'), 'threshing_floor': ('打谷场', 'Threshing Floor'),
     'fish_weir': ('鱼梁', 'Fish Weir'), 'irrigation_channel': ('土渠', 'Earth Channel'),
     'lined_irrigation_channel': ('衬砌的水渠', 'Lined Channel'), 'spinning_wheel': ('纺车', 'Spinning Wheel'),
+    'field_stake': ('田头牌', 'Field Stake'), 'drain_tile': ('排水暗管', 'Drain Tile'), 'sluice_gate': ('分水闸', 'Sluice Gate'),
+    'latrine': ('茅厕', 'Latrine'), 'hay_bale': ('草捆', 'Hay Bale'), 'mouldy_hay': ('发霉的草捆', 'Mouldy Hay'),
     'ice_box': ('冰窖', 'Ice Cellar'), 'bedroll': ('皮褥', 'Hide Bedroll'), 'salt_lick': ('盐块', 'Salt Lick'),
 })
 
@@ -365,14 +367,17 @@ block_model('tallow_candle', [
 
 for name in ['quern', 'bark_box', 'wicker_basket', 'clay_pot', 'tanning_pit', 'tallow_candle']:
     one_state(name)
-# The far end of the trough is the manger: hay in it while there is fodder.
-write('assets/trtr/models/block/manure_pen_fodder.json', {
-    'parent': 'minecraft:block/block', 'textures': {'hay': 'minecraft:block/hay_block_side', 'particle': 'minecraft:block/hay_block_side'},
-    'elements': [{'from': lo, 'to': hi, 'faces': {face: {'texture': '#hay'} for face in ('up', 'north', 'south', 'east', 'west')}}
-                 for lo, hi in (([2, 1, 2], [14, 6, 5]), ([3, 6, 2.5], [9, 7.5, 4.5]))]})
+# The far end of the trough is the manger: the hay in it is as high as the days it will last (PenBlock.FODDER).
+MANGER = {1: [([2, 1, 2], [14, 3, 5])], 2: [([2, 1, 2], [14, 6, 5]), ([3, 6, 2.5], [9, 7.5, 4.5])],
+          3: [([2, 1, 2], [14, 7, 6]), ([2.5, 7, 2], [13, 10, 5.5]), ([4, 10, 2.5], [11, 12, 5])]}
+for days, heap in MANGER.items():
+    write(f'assets/trtr/models/block/manure_pen_fodder_{days}.json', {
+        'parent': 'minecraft:block/block', 'textures': {'hay': 'minecraft:block/hay_block_side', 'particle': 'minecraft:block/hay_block_side'},
+        'elements': [{'from': lo, 'to': hi, 'faces': {face: {'texture': '#hay'} for face in ('up', 'north', 'south', 'east', 'west')}} for lo, hi in heap]})
+(ROOT / 'assets/trtr/models/block/manure_pen_fodder.json').unlink(missing_ok=True)
 write('assets/trtr/blockstates/manure_pen.json', {'multipart': [
     *[{'when': {'fill': str(fill)}, 'apply': {'model': 'trtr:block/manure_pen' + ('' if fill == 2 else f'_{fill}')}} for fill in range(3)],
-    {'when': {'fodder': 'true'}, 'apply': {'model': 'trtr:block/manure_pen_fodder'}}]})
+    *[{'when': {'fodder': str(days)}, 'apply': {'model': f'trtr:block/manure_pen_fodder_{days}'}} for days in MANGER]]})
 
 # What the pot and the pit hold. The pit's liquor is tinted by the block colour handler from `liquor`.
 surface_model('clay_pot_water', [5, 10.2, 5], [11, 10.2, 11], 'look/water')
@@ -523,10 +528,52 @@ for c0, r0, c1, r1, depth in [(3, 5, 11, 12, 1), (4, 4, 10, 13, 1), (5, 6, 10, 1
 Machine('salt_lick').add(lick).write('salt_lick')
 one_state('salt_lick')
 
-BLOCK_ITEMS = ['threshing_floor', 'fish_weir', 'irrigation_channel', 'lined_irrigation_channel', 'spinning_wheel', 'ice_box',
+# ---- the field, the meadow and the stack (com.trtr.life.FieldStake, DrainTileBlock, LifeGaps.SluiceGateBlock, HayBaleBlock, LatrineBlock);
+# textures by paint_field_textures.py
+TALLY = {'north': [0, 0, 10, 8], 'south': [0, 0, 10, 8], 'up': [0, 14, 10, 15], 'down': [0, 14, 10, 15], 'east': [10, 0, 11, 8], 'west': [10, 0, 11, 8]}
+block_model('field_stake', [cuboid([7, 0, 7.5], [9, 14, 9], 'wood', uv={'side': [12, 0, 14, 14], 'end': [12, 0, 14, 2]}),
+                            cuboid([3, 7, 6.5], [13, 15, 7.5], 'wood', uv=TALLY)], {'wood': 'field_stake'})
+one_state('field_stake')
+
+block_model('drain_tile', [cuboid([0, 0, 0], [16, 16, 16], {'side': 'side', 'up': 'top', 'down': 'bed'})],
+            {'side': 'drain_tile_side', 'top': 'drain_tile_top', 'bed': 'minecraft:block/gravel'})
+one_state('drain_tile')
+
+# sluice: a lined box in the run of a channel, a board on each side sliding between corner posts; up it lets the water through
+SLUICE = [cuboid([0, 0, 0], [16, 3, 16], 'lining'), *[cuboid([x, 3, z], [x + 2, 16, z + 2], 'post') for x in (0, 14) for z in (0, 14)]]
+
+
+def sluice(name, lift, water):
+    boards = turned([cuboid([2, 3 + lift, 0.5], [14, 10 + lift, 1.5], 'board', uv={'side': [2, 2, 14, 9]}),
+                     cuboid([7, 10 + lift, 0.5], [9, 10.5 + lift, 1.5], 'board')])
+    stream = [cuboid([1, 6, 1], [15, 8, 15], {'up': 'water'})] if water else []
+    block_model(name, SLUICE + boards + stream, {'lining': 'lined_irrigation_channel', 'post': 'mech_oak_boards', 'board': 'mech_wet_boards', 'water': 'look/water'})
+
+
+sluice('sluice_gate', 0, False)
+sluice('sluice_gate_open', 5.5, False)
+sluice('sluice_gate_open_wet', 5.5, True)
+variants('sluice_gate', {f'open={up},powered={powered},reach={reach}': ('sluice_gate' + ('' if up == 'false' else '_open_wet' if reach else '_open'), {})
+                         for up in ('true', 'false') for powered in ('true', 'false') for reach in range(16)})
+
+# latrine: a plank seat over a tub; what is in it rises towards the hole
+SEAT = [*ring(0, 0, 16, 16, 0, 7, 1, inner='plank', side='plank', top='plank', bottom='plank'), cuboid([1, 0, 1], [15, 0.5, 15], 'plank'),
+        cuboid([0, 7, 0], [16, 8, 5], 'plank'), cuboid([0, 7, 11], [16, 8, 16], 'plank'), cuboid([0, 7, 5], [5, 8, 11], 'plank'), cuboid([11, 7, 5], [16, 8, 11], 'plank')]
+for fill, depth in enumerate((None, 3, 5.5)):
+    block_model('latrine' + (f'_{fill}' if fill else ''), SEAT + ([cuboid([1, 0.5, 1], [15, depth, 15], {'up': 'dung'})] if depth else []),
+                {'plank': 'minecraft:block/spruce_planks', 'dung': 'manure_pen_fill'})
+variants('latrine', {f'fill={fill}': ('latrine' + (f'_{fill}' if fill else ''), {}) for fill in range(3)})
+
+LYING = {'y': {}, 'z': {'x': 90}, 'x': {'x': 90, 'y': 90}}
+for skin in ('hay_bale', 'hay_bale_damp', 'mouldy_hay'):
+    write(f'assets/trtr/models/block/{skin}.json', {'parent': 'minecraft:block/cube_column', 'textures': {'side': f'trtr:block/{skin}_side', 'end': f'trtr:block/{skin}_end'}})
+variants('hay_bale', {f'axis={axis},damp={damp}': ('hay_bale' + ('_damp' if damp == 'true' else ''), turn) for axis, turn in LYING.items() for damp in ('true', 'false')})
+variants('mouldy_hay', {f'axis={axis}': ('mouldy_hay', turn) for axis, turn in LYING.items()})
+
+BLOCK_ITEMS = ['field_stake', 'drain_tile', 'sluice_gate', 'latrine', 'hay_bale', 'mouldy_hay', 'threshing_floor', 'fish_weir', 'irrigation_channel', 'lined_irrigation_channel', 'spinning_wheel', 'ice_box',
                'bedroll', 'salt_lick', 'quern', 'bark_box', 'wicker_basket', 'boiling_pit', 'lean_to', 'grass_bed', 'meat_rack', 'clay_pot',
                'brick_oven', 'manure_pen', 'tanning_pit', 'hand_loom', 'oil_press', 'oil_lamp', 'tallow_candle']
-SHOWN = {'threshing_floor': display(1, 3.5), 'bedroll': display(1.05, 3), 'quern': display(1.1, 2), 'clay_pot': display(1.3, 2), 'manure_pen': display(1.05, 3), 'oil_lamp': display(1.9, 6),
+SHOWN = {'field_stake': display(1.1, 0), 'latrine': display(1.05, 3), 'threshing_floor': display(1, 3.5), 'bedroll': display(1.05, 3), 'quern': display(1.1, 2), 'clay_pot': display(1.3, 2), 'manure_pen': display(1.05, 3), 'oil_lamp': display(1.9, 6),
          'tallow_candle': display(1.6, 3), 'grass_bed': display(1.05, 3), 'bark_box': display(1.1, 1.5), 'boiling_pit': display(1.05, 2.5)}
 for name in BLOCK_ITEMS:
     block_item(name, shown=SHOWN.get(name))
@@ -696,6 +743,12 @@ shaped('fish_weir', ['SWS', 'SWS'], {'S': STICK, 'W': '#trtr:withes'})
 shaped('irrigation_channel', ['D D', 'DDD'], {'D': 'minecraft:dirt'}, count=4)
 shapeless('lined_irrigation_channel', ['irrigation_channel', 'tabby'])
 shapeless('lined_irrigation_channel_piped', ['irrigation_channel', 'ceramic_pipe'], output='lined_irrigation_channel')
+shapeless('sluice_gate', ['lined_irrigation_channel', PLANKS, PLANKS, STICK])
+shapeless('drain_tile', ['ceramic_pipe', 'minecraft:gravel', 'minecraft:gravel'], count=2)   # short tiles laid end to end in a bed of gravel
+shapeless('field_stake', [PLANKS, STICK, 'minecraft:charcoal'])
+shaped('latrine', ['P P', 'PPP'], {'P': PLANKS})
+shaped('hay_bale', ['FFF', 'FFF', 'FFF'], {'F': 'plant_fiber'})
+shapeless('plant_fiber_from_hay_bale', ['hay_bale'], output='plant_fiber', count=9)
 shaped('felt', ['WW', 'WW'], {'W': '#minecraft:wool'}, count=2)
 shaped('canvas', ['CC', 'HH'], {'C': 'cloth', 'H': 'hemp_fiber'}, count=2)
 shaped('asbestos_cloth', ['AA', 'AA'], {'A': '#trtr:materials/asbestos'})
@@ -743,6 +796,8 @@ for tool, (_, _, durability) in SINEW_TOOLS.items():
 
 GAP_UNLOCKS = {
     'flail': 'rope', 'threshing_floor': 'grass_bundle', 'bone_fish_hook': 'bone_needle', 'fish_weir': '#trtr:withes',
+    'sluice_gate': 'irrigation_channel', 'drain_tile': 'ceramic_pipe', 'field_stake': 'wooden_plough', 'latrine': 'manure_pen',
+    'hay_bale': 'flint_sickle', 'plant_fiber_from_hay_bale': 'hay_bale',
     'irrigation_channel': 'wooden_plough', 'lined_irrigation_channel': 'irrigation_channel',
     'lined_irrigation_channel_piped': 'irrigation_channel', 'felt': 'spindle', 'canvas': 'hemp_fiber',
     'asbestos_cloth': 'asbestos_fibre', 'spinning_wheel': 'spindle', 'butter': 'wooden_milk_bucket',
@@ -789,18 +844,20 @@ tag('item', 'hoes', ['trtr:iron_sickle'], 'minecraft')
 tag('item', 'tanning_lime', ['trtr:agricultural_lime'])     # the lime generator adds limewash, putty and slaked lime
 tag('item', 'oil_seeds', ['trtr:flax_seeds', 'trtr:rapeseed', 'trtr:sesame'])
 tag('item', 'grain', ['minecraft:wheat', 'trtr:barley', 'trtr:millet', 'trtr:rice'])
-tag('item', 'fodder', ['minecraft:hay_block', 'trtr:plant_fiber', 'minecraft:wheat', 'trtr:barley', 'trtr:millet', 'trtr:rice', 'trtr:threshed_grain',
+tag('item', 'fodder', ['minecraft:hay_block', 'trtr:hay_bale', 'trtr:plant_fiber', 'minecraft:wheat', 'trtr:barley', 'trtr:millet', 'trtr:rice', 'trtr:threshed_grain',
                       'minecraft:wheat_seeds', 'minecraft:beetroot_seeds', 'minecraft:pumpkin_seeds', 'minecraft:melon_seeds', 'trtr:flax_seeds', 'trtr:hemp_seeds',
                       'trtr:bean', 'trtr:rapeseed', 'trtr:sesame', 'minecraft:carrot', 'minecraft:potato', 'minecraft:poisonous_potato', 'minecraft:beetroot', 'trtr:sugar_beet', 'trtr:wild_root',
                       'minecraft:pumpkin', 'minecraft:melon_slice', 'minecraft:melon', 'trtr:gourd'])   # every one of them is weighed in process.PlantMatter
-tag('item', 'settler/not_tradeable', ['trtr:soil_sample'])   # a bag of somebody's field is worth nothing to anyone else
+tag('item', 'settler/not_tradeable', ['trtr:soil_sample', 'trtr:mouldy_hay'])   # a bag of somebody's field is worth nothing to anyone else, nor is hay gone bad
 tag('block', 'machines/cold_store', ['trtr:ice_box'])   # a cold source while it holds ice, see cold.ColdRooms.coldSource
 tag('item', 'cooked_meat', ['minecraft:cooked_beef', 'minecraft:cooked_porkchop', 'minecraft:cooked_mutton', 'minecraft:cooked_chicken',
                             'minecraft:cooked_rabbit', 'minecraft:cooked_cod', 'minecraft:cooked_salmon', 'trtr:fried_meat'])
 tag('item', 'materials/asbestos', ['trtr:asbestos_fibre'])   # dug from geology's asbestos_vein; traders bring it as well
 tag('item', 'protective/goggles', ['trtr:goggles'])
 tag('block', 'mineable/axe', ['trtr:fish_weir', 'trtr:spinning_wheel', 'trtr:ice_box'], 'minecraft')
-tag('block', 'mineable/shovel', ['trtr:threshing_floor', 'trtr:irrigation_channel'], 'minecraft')
+tag('block', 'mineable/axe', ['trtr:field_stake', 'trtr:sluice_gate', 'trtr:latrine'], 'minecraft')
+tag('block', 'mineable/hoe', ['trtr:hay_bale', 'trtr:mouldy_hay'], 'minecraft')
+tag('block', 'mineable/shovel', ['trtr:threshing_floor', 'trtr:irrigation_channel', 'trtr:drain_tile'], 'minecraft')
 tag('block', 'mineable/pickaxe', ['trtr:lined_irrigation_channel', 'trtr:salt_lick'], 'minecraft')
 GAP_VALUES = {'wooden_milk_bucket': 0.5, 'rice': 0.3, 'cotton_seeds': 0.15, 'cotton_fiber': 0.3, 'millet': 0.2, 'rapeseed': 0.2, 'sesame': 0.25,
               'sugar_beet': 0.3, 'threshed_grain': 0.35, 'asbestos_fibre': 3.0, 'flatbread': 0.5, 'fried_meat': 1.5,
@@ -845,6 +902,20 @@ t.update({
     'message.trtr.pot_cooking': ('还没煮好', 'Still cooking'),
     'message.trtr.pot_needs_water': ('干烧不行：先加水（只有生脂可以不加水熬）',
                                      'It needs water first (only raw fat is rendered dry)'),
+    'message.trtr.udder_thin': ('瘦得没有奶了，先让它吃几天饱的', 'Too thin to give milk: let it eat its fill for some days'),
+    'message.trtr.udder_empty': ('刚挤过，奶是吃出来的，过些时候再来', 'Milked already. Milk is made of feed: come back later'),
+    'message.trtr.field_stake_cleared': ('轮作的次序抹掉了', 'The rotation is wiped off'),
+    'book.trtr.field_stake.title': ('田头牌  %s, %s', 'Field stake  %s, %s'),
+    'book.trtr.field_stake.no_plan': ('没有排轮作。照次序拿种子点牌子，就排下了。', 'No rotation set. Touch the stake with one seed after another to set it.'),
+    'book.trtr.field_stake.plan': ('轮作的次序', 'Rotation'),
+    'book.trtr.field_stake.crop': ('第 %s～%s 天\n%s，%s 块地', 'Days %s to %s\n%s, %s plots'),
+    'book.trtr.field_stake.strain': ('%s（%s）', '%s (%s)'),
+    'book.trtr.field_stake.each': ('平均每块地收', 'From each plot'),
+    'book.trtr.field_stake.leaf': ('%s：%s 块', '%s: %s'),
+    'book.trtr.field_stake.fed': ('这一茬一共施了 氮 %s  磷 %s  钾 %s mol', 'Dressing for this crop: N %s  P %s  K %s mol'),
+    'tooltip.trtr.strain': ('自己留的种：%s', 'Seed of your own saving: %s'),
+    'strain.trtr.salt': ('叶上挂蜡粉', 'waxy, bluish leaves'), 'strain.trtr.cold': ('苗贴着地长', 'seedlings hugging the ground'),
+    'strain.trtr.early': ('抽穗早', 'in ear early'), 'strain.trtr.yield': ('秆矮穗大', 'short straw, heavy ears'),
     'message.trtr.pen_no_animals': ('附近没有牲畜', 'No livestock nearby'),
     'message.trtr.pen_nothing_yet': ('还没攒下粪肥', 'No manure has built up yet'),
     'message.trtr.pen_no_fodder': ('槽里没有草料，牲口没东西吃', 'The manger is empty: the animals have nothing to eat'),
@@ -860,6 +931,7 @@ t.update({
     'message.trtr.tanning_pit_alum': ('矾液：泡脱灰皮 1 天', 'Alum liquor: soak delimed hides for 1 day'),
     'message.trtr.pit_soaking': ('还要泡 %s 天（蹲下取回）', '%s more day(s) to go (sneak to take them back)'),
     'message.trtr.ate_spoiled': ('这东西已经坏了', 'That had gone off'),
+    'message.trtr.soil_assay': ('氮 %s  磷 %s  钾 %s mol/m²  pH %s  盐分 %s dS/m', 'N %s  P %s  K %s mol/m²  pH %s  salinity %s dS/m'),
     'message.trtr.soil_test': ('氮 %s  磷 %s  钾 %s mol/m²  pH %s', 'N %s  P %s  K %s mol/m²  pH %s'),
     'tooltip.trtr.soil_sample': ('蹲下拿锹对着耕地铲的。拿到化验台上，用一份化验试剂，数就写在袋子上', 'Dug by sneaking with a shovel on farmland. At the assay bench one dose of reagent puts the figures on the bag'),
     'gamerule.trtrSoilNumbers': ('空手摸土直接报地力的数', 'Feeling the soil gives its fertility in figures'),
@@ -915,7 +987,14 @@ TOOLTIPS = {
     'manure': ('粪槽里攒的。牲口吃了什么，里面就有什么', 'Collected from a manure trough. What the animals ate is what is in it'),
     'river_mud': ('挖掘棒从水下挖的', 'Dug from under water with a digging stick'),
     'wooden_plough': ('一次耕一行五格', 'Tills a row of five at once'),
-    'flint_sickle': ('收一株成熟作物，周围一圈成熟的一起收', 'Reaping one ripe plant reaps the ripe ones around it'),
+    'flint_sickle': ('收一株成熟作物，周围一圈成熟的一起收。对着草地右键割干草', 'Reaping one ripe plant reaps the ripe ones around it. Use it on grass to mow hay'),
+    'field_stake': ('插在地头，十六格以内的收成它都记着：种了什么、每块出多少、叶子什么样、施了什么。空手翻看；照次序拿种子点它，排下轮作',
+                    'Set it at the edge of a field. It keeps the book of every harvest within sixteen blocks: what grew, how much a plot gave, how the leaves looked, what was spread. Empty hand to read; touch it with seeds in order to set a rotation'),
+    'drain_tile': ('埋在田底下一格，一节接一节通到沟里、河里。四格之内的地，漏下去的水带着盐从这里走', 'Bury it one block under the field, tile to tile, out to a ditch or a river. From land within four blocks the seepage leaves by it and takes the salt along'),
+    'sluice_gate': ('接在渠中间。右键起落闸板，红石也管得动：放下来，下游断水', 'Set it in the run of a channel. Use it, or wire it, to lift or drop the boards; down, the channel beyond runs dry'),
+    'latrine': ('三十二格以内的人都用它。攒够了空手起，是一份好粪肥', 'Everyone within thirty-two blocks uses it. Empty it with a bare hand when it has filled: good manure'),
+    'hay_bale': ('喂牲口的。淋雨的、挨着泥地的先发暗再发霉：苫个顶，底下垫木板', 'Feed for the cattle. What the rain wets and what sits on bare earth darkens, then moulds: give the stack a roof and a floor of boards'),
+    'mouldy_hay': ('牲口不吃了。沤肥、撒在地里都行', 'No animal will eat it. Compost it or spread it on the land'),
     'manure_pen': ('放在牲畜旁边。拿干草、秸秆、谷物右键添料，吃进去多少出多少粪，空手收', 'Set it among livestock. Use hay, straw or grain on it to fill the manger; what they eat comes out as manure, empty hand to collect'),
     'leather_apron': ('穿在腿甲位。火星和溅射伤害减八成', 'Worn in the leggings slot. Sparks and spatter hurt 80% less'),
     'leather_gloves': ('穿在胸甲位。可以拿 600 K 以下的热工件', 'Worn in the chestplate slot. Lets you hold work below 600 K'),
@@ -1018,7 +1097,8 @@ for recipe, ingredient in FINAL_UNLOCKS.items():
 tag('item', 'shovels', ['trtr:bone_shovel'], 'minecraft')
 write('data/neoforge/data_maps/item/compostables.json', {'replace': False, 'values': {
     'trtr:wild_root': {'chance': 0.65}, 'trtr:withe': {'chance': 0.3}, 'trtr:pliant_twig': {'chance': 0.3}, 'trtr:bark': {'chance': 0.3},
-    'trtr:grass_bundle': {'chance': 0.5}, 'trtr:threshed_grain': {'chance': 0.65}, 'trtr:manure': {'chance': 0.85}}})
+    'trtr:grass_bundle': {'chance': 0.5}, 'trtr:threshed_grain': {'chance': 0.65}, 'trtr:manure': {'chance': 0.85},
+    'trtr:plant_fiber': {'chance': 0.3}, 'trtr:hay_bale': {'chance': 0.85}, 'trtr:mouldy_hay': {'chance': 0.85}}})
 # A loose armful of firewood (LifeFinal.FirewoodPileBlock): one to four billets lying crosswise on the ground. Lit, the
 # ends glow and embers show between them. Painted textures of the firewood stack; nothing new to paint.
 def firewood_pile(pieces, lit):
@@ -1153,6 +1233,7 @@ assert set(TOOLTIPS) == {
     'hot_stone', 'ember_jar', 'quern', 'bark_box', 'wicker_basket', 'boiling_pit', 'lean_to', 'grass_bed',
     'salt', 'meat_rack', 'clay_pot', 'raw_clay_pot', 'brine_pot', 'steamer', 'brick_oven', 'flour',
     'bean', 'manure', 'river_mud', 'wooden_plough', 'flint_sickle', 'manure_pen',
+    'field_stake', 'drain_tile', 'sluice_gate', 'latrine', 'hay_bale', 'mouldy_hay',
     'leather_apron', 'leather_gloves', 'thick_boots', 'straw_hat', 'cloth_mask', 'tanning_pit', 'alum',
     'spindle', 'hand_loom', 'filter_cloth', 'raw_fat', 'oil_press', 'oil_lamp', 'tanned_leather'}, \
     'keep TOOLTIPS in step with com.trtr.life.LifeTooltips.DESCRIBED'

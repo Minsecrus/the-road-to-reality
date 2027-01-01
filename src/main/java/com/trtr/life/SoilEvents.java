@@ -145,7 +145,7 @@ public final class SoilEvents {
         if (plot == null) return drops;
         Soil soil = Soils.get(level, plot.ground());
         if (!plot.ripe()) {
-            Soils.set(level, plot.ground(), soil.with(soil.store().minus(PlantFood.ofAll(drops)).positive()));
+            Soils.set(level, plot.ground(), soil.with(soil.store().minus(PlantFood.ofAll(drops)).positive()).sownWith(Strain.COMMON));
             Strain strain = Strain.parse(soil.strain());
             if (!strain.common()) for (ItemStack stack : drops) if (isSeedOf(level, pos, state, stack)) ofStrain(stack, strain);
             return drops;
@@ -161,7 +161,7 @@ public final class SoilEvents {
         double share = SoilRules.affords(soil.with(soil.store().minus(one).positive()), needs, PlantFood.ofAll(kept).minus(one).positive());
         if (share < 1) kept = reaped(kept, seed, state.is(Blocks.SUGAR_CANE), share, () -> 1);
         FieldStake.record(level, plot.ground(), state, kept, grown);
-        Soils.set(level, plot.ground(), SoilRules.harvest(soil, needs, PlantFood.ofAll(kept), grown));
+        Soils.set(level, plot.ground(), SoilRules.harvest(soil, needs, PlantFood.ofAll(kept), grown).sownWith(Strain.COMMON));
         for (ItemStack stack : kept) if (stack.is(seed)) ofStrain(stack, strain);
         return kept;
     }
@@ -217,26 +217,48 @@ public final class SoilEvents {
                 if (seed.isEmpty() && isSeedOf(level, event.getPos(), event.getPlacedBlock(), planter.getItemInHand(hand))) seed = planter.getItemInHand(hand);
             }
         }
-        sown(level, event.getPos(), seed);
+        sown(level, event.getPos(), seed, event.getEntity() instanceof Player);
     }
 
     private static boolean isSeedOf(ServerLevel level, BlockPos pos, BlockState crop, ItemStack stack) {
         return !stack.isEmpty() && stack.is(crop.getBlock().getCloneItemStack(level, pos, crop).getItem());
     }
 
-    /** pos 刚种上 seed：种子里的养分回到地里，长出来的是它的品种，偶尔有一株比它强。居民和机器种的也要说一声。 */
-    public static void sown(ServerLevel level, BlockPos pos, ItemStack seed) {
+    /**
+     * pos 刚种上 seed：种子里的养分回到地里，长出来的是它的品种。居民和机器种的也要说一声。
+     *
+     * @param watched 亲手种、亲手收的田里，偶尔有一株和邻居不一样，留得下来；居民和机器混着收，不挑
+     */
+    public static void sown(ServerLevel level, BlockPos pos, ItemStack seed, boolean watched) {
         BlockState crop = level.getBlockState(pos);
         BlockPos ground = pos.below();
         if (!isCrop(crop) || !level.getBlockState(ground).is(Blocks.FARMLAND) || !Soils.enabled(level)) return;
         ItemStack one = crop.getBlock().getCloneItemStack(level, pos, crop);
-        Strain strain = crop.getBlock() instanceof CropBlock ? strainOf(seed).sprout(level.random.nextDouble(), level.random.nextDouble()) : Strain.COMMON;
+        Strain strain = crop.getBlock() instanceof CropBlock ? strainOf(seed) : Strain.COMMON;
+        if (watched && crop.getBlock() instanceof CropBlock) strain = strain.sprout(level.random.nextDouble(), level.random.nextDouble());
         Soils.set(level, ground, SoilRules.apply(Soils.get(level, ground), PlantFood.dose(one)).sownWith(strain));
+    }
+
+    public static void sown(ServerLevel level, BlockPos pos, ItemStack seed) {
+        sown(level, pos, seed, false);
     }
 
     /** 同上，种的是寻常的种子。 */
     public static void sown(ServerLevel level, BlockPos pos) {
-        sown(level, pos, ItemStack.EMPTY);
+        sown(level, pos, ItemStack.EMPTY, false);
+    }
+
+    /** 这个品种长什么样：叶上挂蜡粉的耐盐，苗贴着地长的耐寒，抽穗早的早熟，秆矮穗大的多产。寻常的返回 null。 */
+    public static net.minecraft.network.chat.MutableComponent describe(Strain strain) {
+        if (strain.common()) return null;
+        var text = net.minecraft.network.chat.Component.empty();
+        for (Strain.Trait trait : Strain.Trait.values()) {
+            if (strain.of(trait) == 0) continue;
+            if (!text.getSiblings().isEmpty()) text.append(net.minecraft.network.chat.Component.translatable("describe.trtr.separator"));
+            text.append(net.minecraft.network.chat.Component.translatable("strain.trtr." + trait.name().toLowerCase(java.util.Locale.ROOT)));
+            if (strain.of(trait) > 1) text.append(" ×" + strain.of(trait));
+        }
+        return text;
     }
 
     /** 冷了长得慢，冷到头就不长；早熟的品种、暖和的地方快一点。 */

@@ -41,9 +41,9 @@ public final class Grazing {
     private static final double KEEPS = 0.2, KEEPS_K = 0.05;
     /** 一桶奶（1 L）：蛋白质 3.3%，合氮 5.3 g；磷 0.9 g，钾 1.5 g。 */
     public static final Nutrients MILK = new Nutrients(0.38, 0.03, 0.038);
-    /** 饿这么多天，膘就掉光了。 */
+    /** 膘跟着口粮走：只吃得上六成，就慢慢瘦到六成。一口不吃，这么多天掉光。 */
     public static final double ENDURES_DAYS = 5;
-    /** 掉膘快，长膘慢：吃饱了要这么多天才养回来。 */
+    /** 掉光了，吃饱要这么多天才养回来。 */
     public static final double RECOVERS_DAYS = 3;
     /** 膘剩不到一半：不发情、不下奶、不长个，宰了也没多少肉。 */
     public static final double THIN = 0.5;

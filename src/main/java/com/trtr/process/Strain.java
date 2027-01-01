@@ -11,8 +11,8 @@ public record Strain(int salt, int cold, int early, int yield) {
 
     public enum Trait { SALT, COLD, EARLY, YIELD }
 
-    /** 一茬里有多少株碰巧强出一档。真实的自然变异里，一亩地总挑得出几十株；越往上越难得。 */
-    private static final double SPORT = 0.06;
+    /** 一茬里有多少株碰巧强出一档：五十株里一株（为玩而定，真实的田里几千株挑一株）；越往上越难得。 */
+    private static final double SPORT = 0.02;
     /** 每一档多耐多少盐，dS/m：大麦、小麦的地方品种之间差到三四个单位。 */
     public static final double SALT_PER_STEP = 1.5;
     /** 每一档把起始生长的温度压低多少，K。 */

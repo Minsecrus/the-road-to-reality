@@ -73,13 +73,17 @@ public final class Pasture {
     }
 
     private static double warmth(ServerLevel level, BlockPos ground) {
-        double plains = com.trtr.process.AirTemperature.meanK(0.8);
-        return Math.max(0, Math.min(1.5, (Atmosphere.dailyK(level, ground.above()) - Grazing.GROWS_ABOVE_K) / (plains - Grazing.GROWS_ABOVE_K)));
+        return com.trtr.process.AirTemperature.growing(Atmosphere.dailyK(level, ground.above()), Grazing.GROWS_ABOVE_K);
     }
 
     /** 地里的氮供得上几成：存到一半就够草长。 */
     private static double feeds(ServerLevel level, BlockPos ground) {
         return Soils.enabled(level) ? SoilRules.satisfaction(Soils.get(level, ground).fullN(), 0.5) : 1;
+    }
+
+    /** 这一格草一天最多长出多少，kg：留茬合适、不啃过头的时候。 */
+    static double mostPerDay(ServerLevel level, BlockPos ground) {
+        return kg(level, ground) <= 0 ? 0 : Grazing.FULL_KG / 4 * warmth(level, ground) * feeds(level, ground);
     }
 
     /** 从这一格拿走最多 kg 公斤草，啃到 leave 为止；返回真拿到的。草里的养分从土里扣，扣不出来的说明草本来就长不了那么多。 */
@@ -144,8 +148,13 @@ public final class Pasture {
     /** 一件植物纤维合多少干草，kg。 */
     private static final double FIBRE_KG = PlantMatter.of("trtr:plant_fiber").dryKg();
 
+    /** 这一格的草高得值得下镰刀。 */
+    public static boolean worthMowing(ServerLevel level, BlockPos ground) {
+        return kg(level, ground) >= 2 * Grazing.STUBBLE_KG;
+    }
+
     /** 拿镰刀割一片草，半径 reach，留着茬。割下来的干草一件件交给割草的人；没草可割返回空。 */
-    static ItemStack mow(ServerLevel level, BlockPos centre, int reach) {
+    public static ItemStack mow(ServerLevel level, BlockPos centre, int reach) {
         double kg = 0;
         Nutrients perKg = PlantMatter.of("trtr:plant_fiber").nutrients().times(1 / FIBRE_KG);
         List<BlockPos> cut = new ArrayList<>();

@@ -64,7 +64,8 @@ public final class Compost {
         }
     }
 
-    private static Nutrients inside(ServerLevel level, BlockPos pos) {
+    /** 桶里这会儿沤着多少；没记过返回 null。 */
+    public static Nutrients inside(ServerLevel level, BlockPos pos) {
         LevelChunk chunk = level.getChunkAt(pos);
         return chunk.hasData(LifeModule.COMPOST_BINS.get()) ? chunk.getData(LifeModule.COMPOST_BINS.get()).bins.get(pos.asLong()) : null;
     }
@@ -77,7 +78,7 @@ public final class Compost {
     }
 
     /** 扔进去一件；没扔成（满了、不是能沤的）返回 false。 */
-    private static boolean put(ServerLevel level, BlockPos pos, Player player, ItemStack stack) {
+    public static boolean put(ServerLevel level, BlockPos pos, Player player, ItemStack stack) {
         BlockState state = level.getBlockState(pos);
         if (!state.is(Blocks.COMPOSTER) || state.getValue(ComposterBlock.LEVEL) >= ComposterBlock.READY - 1 || ComposterBlock.getValue(stack) <= 0) return false;
         Nutrients one = PlantFood.compostable(stack);
@@ -111,7 +112,7 @@ public final class Compost {
     }
 
     /** 沤好的全掏出来。 */
-    static List<ItemStack> take(ServerLevel level, BlockPos pos) {
+    public static List<ItemStack> take(ServerLevel level, BlockPos pos) {
         Nutrients pool = inside(level, pos);
         Yield yield = Yield.of(pool);
         List<ItemStack> out = new ArrayList<>();

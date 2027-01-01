@@ -68,6 +68,11 @@ public final class PenBlockEntity extends BlockEntity implements ItemPort.Device
         return left <= 0 ? 0 : appetite <= 0 ? Double.POSITIVE_INFINITY : left / appetite;
     }
 
+    /** 圈里的牲口一天吃多少干料，kg。 */
+    public double appetite() {
+        return appetite;
+    }
+
     /** 剩下的料不够圈里的牲口吃一天。 */
     public boolean shortOfFodder() {
         return appetite > 0 && daysLeft() < 1;
@@ -119,7 +124,7 @@ public final class PenBlockEntity extends BlockEntity implements ItemPort.Device
         double present = herd.stream().mapToDouble(Husbandry::appetite).sum();
         // Those who stand there now are, but for a beast or two, those who ate: each has its share of the meal.
         for (Animal animal : herd) {
-            if (fed <= 0 && Husbandry.grazes(animal)) continue; // an empty manger: it is off on the grass, see Husbandry.graze
+            if (fed <= 0) continue; // an empty manger: cattle are off on the grass (Husbandry.graze), pigs and hens find something
             double share = Husbandry.appetite(animal) / Math.max(present, appetite);
             Nutrients meal = eaten.times(share);
             pool = pool.minus(meal).plus(Husbandry.ate(animal, days, Husbandry.appetite(animal) * days * fed, meal));

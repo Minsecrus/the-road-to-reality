@@ -114,6 +114,8 @@ public final class FoodEvents {
                 && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(TRTR.MODID)) {
             lines.add(Component.translatable("tooltip.trtr." + id).withStyle(ChatFormatting.GRAY));
         }
+        Component strain = SoilEvents.describe(SoilEvents.strainOf(stack));
+        if (strain != null) lines.add(Component.translatable("tooltip.trtr.strain", strain).withStyle(ChatFormatting.GREEN));
         Player player = event.getEntity();
         if (player == null) return;
         Freshness.Kind kind = Perishables.kind(stack);

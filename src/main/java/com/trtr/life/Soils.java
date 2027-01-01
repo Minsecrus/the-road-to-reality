@@ -162,7 +162,8 @@ public final class Soils {
         if (soil == null) return biomeClass(level, pos).initial();
         if (!(level instanceof ServerLevel server) || !enabled(level) || soil.day() == Perishables.today(level)) return soil;
         settleAll(server, chunk);
-        return recorded(chunk, pos);
+        Soil settled = recorded(chunk, pos);
+        return settled == null ? biomeClass(level, pos).initial() : settled;
     }
 
     private static Soil recorded(LevelChunk chunk, BlockPos pos) {
@@ -229,8 +230,8 @@ public final class Soils {
     private static boolean asNature(ServerLevel level, BlockPos pos, Soil soil) {
         if (level.getBlockState(pos).is(Blocks.FARMLAND) || soil.burned() || soil.salt() > 0.1 || soil.blight() > 0.02) return false;
         Soil natural = biomeClass(level, pos).initial();
-        return Math.abs(soil.n() - natural.n()) < 0.05 * natural.n() && Math.abs(soil.p() - natural.p()) < 0.05 * natural.p()
-                && Math.abs(soil.k() - natural.k()) < 0.05 * natural.k() && Math.abs(soil.ph() - natural.ph()) < 0.05;
+        return Math.abs(soil.n() - natural.n()) < 0.02 * natural.n() && Math.abs(soil.p() - natural.p()) < 0.02 * natural.p()
+                && Math.abs(soil.k() - natural.k()) < 0.02 * natural.k() && Math.abs(soil.ph() - natural.ph()) < 0.05;
     }
 
     private static final Dose NOTHING = new Dose(Nutrients.NONE, 0, 0, 0);

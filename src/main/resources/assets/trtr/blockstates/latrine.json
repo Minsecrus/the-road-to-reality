@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "fill=0": {
+      "model": "trtr:block/latrine"
+    },
+    "fill=1": {
+      "model": "trtr:block/latrine_1"
+    },
+    "fill=2": {
+      "model": "trtr:block/latrine_2"
+    }
+  }
+}

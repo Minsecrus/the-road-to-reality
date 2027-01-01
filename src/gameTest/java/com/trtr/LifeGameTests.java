@@ -8,6 +8,8 @@ import com.mojang.authlib.GameProfile;
 import com.trtr.knowledge.KnowledgeModule;
 import com.trtr.life.LifeBlockEntities.VatBlockEntity;
 import com.trtr.life.Larder;
+import com.trtr.life.HayBaleBlock;
+import com.trtr.life.Husbandry;
 import com.trtr.life.LifeBlocks;
 import com.trtr.life.LifeGaps;
 import com.trtr.life.LifeItems;
@@ -241,15 +243,22 @@ public class LifeGameTests {
             ItemStack stack = item.getItem();
             if (stack.is(Items.WHEAT) || stack.is(TRTRItems.PLANT_FIBER.get())) use(helper, player, stack, penPos);
         }
-        helper.assertTrue(pen.hasFodder() && helper.getBlockState(penPos).getValue(LifeBlocks.PenBlock.FODDER), "Hay in the manger");
+        ItemStack hay = new ItemStack(Items.HAY_BLOCK);
+        start = start.plus(PlantFood.of(hay));
+        use(helper, player, hay, penPos);
+        helper.assertTrue(pen.hasFodder() && helper.getBlockState(penPos).getValue(LifeBlocks.PenBlock.FODDER) > 0, "Hay in the manger");
         pen.settle();
         var cow = helper.spawnWithNoFreeWill(EntityType.COW, penPos.north());
         pen.backdate(5 * DAY);
         pen.settle();
         helper.assertTrue(pen.pool().isEmpty(), "Five days without cattle make no dung, whoever stands there now");
+        Nutrients hers = Husbandry.carries(cow);
         pen.backdate(DAY);
         pen.settle();
         Nutrients day = pen.pool();
+        hers = Husbandry.carries(cow).minus(hers); // milk in the making
+        helper.assertTrue(hers.n() > 0.1 * day.n(), "Some of it stays in the cow: " + hers);
+        start = start.minus(hers);
         helper.assertTrue(day.n() > 1 && day.n() < 5, "One cow, one day: " + day);
         cow.discard();
         pen.backdate(40 * DAY);
@@ -269,7 +278,7 @@ public class LifeGameTests {
 
         // A month of rain takes what the ground cannot hold, and the river gets it: here by the book of days.
         Soil fed = Soils.get(level, field);
-        var washed = SoilRules.settle(fed, Nutrients.NONE, fed.day() + 30, at -> 0.5, false);
+        var washed = SoilRules.settle(fed, Nutrients.NONE, fed.day() + 30, SoilRules.Water.rainOnly(at -> 0.5));
         same(helper, fed.store(), washed.soil().store().plus(washed.washed()), "Rain carries off exactly what the field loses");
 
         // Bone meal feeds the ground instead of forcing the crop; beans leave nitrogen behind.
@@ -317,7 +326,7 @@ public class LifeGameTests {
         use(helper, player, new ItemStack(Items.HAY_BLOCK, 2), penPos);
         PenBlockEntity pen = helper.getBlockEntity(penPos);
         pen.settle();
-        pen.backdate(DAY);
+        pen.backdate(DAY * 3 / 2);
         pen.settle();
         Nutrients before = pen.pool().plus(PlantFood.ofAll(pen.fodder()));
         var saved = pen.saveWithoutMetadata(level.registryAccess());
@@ -326,6 +335,160 @@ public class LifeGameTests {
         same(helper, before, copy.pool().plus(PlantFood.ofAll(copy.fodder())), "The pen after saving");
         helper.assertTrue(copy.dung() == pen.dung() && copy.dung() > 0, "with its dung");
         cow.discard();
+        helper.succeed();
+    }
+
+    private static void field(GameTestHelper helper, BlockPos plot, Soil soil) {
+        helper.setBlock(plot, Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmBlock.MOISTURE, 7));
+        Soils.set(helper.getLevel(), helper.absolutePos(plot), soil);
+    }
+
+    /** 同样咸的三块地，都浇着水：没有沟的咸着，地面泛白；边上有沟的、埋了暗管通到外头的，盐跟着漏下去的水走了。闸一落，下游断水；暗管断一节，就排不出去。 */
+    @GameTest(template = "yard")
+    public static void theDitchAndTheTileTakeTheSaltAway(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        long today = Perishables.today(level);
+        int y = 4;
+        for (BlockPos at : BlockPos.betweenClosed(0, 1, 0, 25, y - 1, 25)) helper.setBlock(at, Blocks.DIRT);
+        BlockPos shut = new BlockPos(3, y - 1, 3), ditched = new BlockPos(3, y - 1, 20), tiled = new BlockPos(18, y - 1, 3);
+        for (BlockPos plot : List.of(shut, ditched, tiled)) helper.setBlock(plot.offset(2, 0, 0), Blocks.WATER);
+        for (int dy = -1; dy <= 0; dy++) helper.setBlock(ditched.offset(-2, dy, 0), Blocks.AIR);
+        for (int i = 0; i <= 8; i++) helper.setBlock(tiled.offset(-1, -1, i), LifeGaps.DRAIN_TILE.get());
+        helper.setBlock(tiled.offset(-1, -1, 9), Blocks.AIR);
+        Soil salted = Soil.filled(80, 80, 80, 7).withSalt(8);
+        for (BlockPos plot : List.of(shut, ditched, tiled)) field(helper, plot, salted.onDay(today - 20));
+        double[] left = new double[3];
+        int i = 0;
+        for (BlockPos plot : List.of(shut, ditched, tiled)) left[i++] = Measures.truth(level, helper.absolutePos(plot), Quantity.SALINITY, null);
+        helper.assertTrue(left[0] > 1.3 * left[1] && Math.abs(left[1] - left[2]) < 0.05, "Shut in, by the ditch, over the tile: " + java.util.Arrays.toString(left));
+        helper.assertTrue(com.trtr.life.FieldLooks.look(level, helper.absolutePos(shut)).crust() == com.trtr.life.FieldLooks.Crust.SALT, "White ground");
+        helper.assertTrue(com.trtr.life.FieldLooks.look(level, helper.absolutePos(tiled)).crust() == com.trtr.life.FieldLooks.Crust.NONE, "Clean ground");
+        helper.setBlock(tiled.offset(-1, -1, 7), Blocks.DIRT);
+        field(helper, tiled, salted.onDay(today - 20));
+        helper.assertTrue(Math.abs(Measures.truth(level, helper.absolutePos(tiled), Quantity.SALINITY, null) - left[0]) < 0.05, "One tile missing: as good as none");
+
+        // A channel with a gate in it: boards down, and everything beyond is dry.
+        BlockPos head = new BlockPos(10, y, 15);
+        helper.setBlock(head.west(), Blocks.WATER);
+        for (int step = 0; step < 5; step++) helper.setBlock(head.east(step), step == 2 ? LifeGaps.SLUICE_GATE.get() : LifeGaps.LINED_CHANNEL.get());
+        BlockPos far = head.east(4), gate = head.east(2);
+        helper.assertTrue(helper.getBlockState(far).getValue(LifeGaps.ChannelBlock.REACH) > 0, "Open: water to the end");
+        use(helper, player(helper), ItemStack.EMPTY, gate);
+        helper.assertTrue(helper.getBlockState(far).getValue(LifeGaps.ChannelBlock.REACH) == 0 && helper.getBlockState(head.east()).getValue(LifeGaps.ChannelBlock.REACH) > 0, "Shut: dry beyond it");
+        helper.succeed();
+    }
+
+    /** 田头牌自己记账：两茬各记各的，种的什么品种、施了什么都在上面；排了次序，农夫照着换茬；留的种带着它的长处，存盘不丢。 */
+    @GameTest(template = "empty")
+    public static void theStakeKeepsTheBookAndTheSeedItsStrain(GameTestHelper helper) {
+        FakePlayer player = player(helper);
+        ServerLevel level = helper.getLevel();
+        BlockPos plot = helper.absolutePos(POS), stake = POS.offset(3, 0, 0);
+        helper.setBlock(stake, com.trtr.life.FieldStake.BLOCK.get());
+        use(helper, player, new ItemStack(Items.WHEAT_SEEDS), stake);
+        use(helper, player, new ItemStack(LifeModule.BEAN.get()), stake);
+        helper.assertTrue(com.trtr.life.FieldStake.next(level, plot) == Blocks.WHEAT, "Wheat first");
+        field(helper, POS, Soil.filled(95, 95, 95, 6.8));
+        com.trtr.process.Strain tall = com.trtr.process.Strain.COMMON.better(com.trtr.process.Strain.Trait.YIELD).better(com.trtr.process.Strain.Trait.SALT);
+        ItemStack seed = new ItemStack(Items.WHEAT_SEEDS);
+        seed.set(LifeModule.STRAIN.get(), tall.code());
+        ripen(helper, POS.above(), Blocks.WHEAT);
+        SoilEvents.sown(level, plot.above(), seed);
+        Soils.fertilize(level, plot, new ItemStack(LifeModule.MANURE.get()));
+        player.gameMode.destroyBlock(plot.above());
+        ItemStack saved = helper.getEntities(EntityType.ITEM).stream().map(ItemEntity::getItem).filter(stack -> stack.is(Items.WHEAT_SEEDS)).findFirst().orElseThrow();
+        helper.assertTrue(SoilEvents.strainOf(saved).equals(tall), "Seed of its own kind: " + saved);
+        com.trtr.life.FieldStake.Ledger book = helper.getBlockEntity(stake);
+        helper.assertTrue(book.crops() == 1 && book.plots(0) == 1 && com.trtr.life.FieldStake.next(level, plot) == LifeModule.BEAN_CROP.get(), "Beans next");
+        ripen(helper, POS.above(), LifeModule.BEAN_CROP.get());
+        player.gameMode.destroyBlock(plot.above());
+        var copy = new com.trtr.life.FieldStake.Ledger(helper.absolutePos(stake), helper.getBlockState(stake));
+        copy.loadWithComponents(book.saveWithoutMetadata(level.registryAccess()), level.registryAccess());
+        helper.assertTrue(copy.crops() == 2 && copy.pages().equals(book.pages()) && copy.grown(0) > 0.9, "The same book after saving: " + copy.pages());
+        helper.assertTrue(com.trtr.life.FieldStake.next(level, plot) == Blocks.WHEAT, "and round again");
+        helper.succeed();
+    }
+
+    /** Nitrogen in the ground of the yard and in the beast that walks on it. */
+    private static double nitrogen(GameTestHelper helper, int y, net.minecraft.world.entity.animal.Animal animal) {
+        double sum = Husbandry.carries(animal).n();
+        for (BlockPos at : BlockPos.betweenClosed(0, y, 0, 25, y, 25)) sum += Soils.get(helper.getLevel(), helper.absolutePos(at)).n();
+        return sum;
+    }
+
+    /**
+     * 一小块草地养不起一头牛：啃得见了土，牛瘦了，没有奶；草里的氮都在牛身上和地里。大一点的草场离开十天回来还养着它。
+     * 槽里有干草又养回来。草捆淋雨挨地的霉，垫高苫住的不霉。
+     */
+    @GameTest(template = "yard")
+    public static void grassFeedsAsManyAsItGrowsForAndHayTheRest(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        int y = 2;
+        BlockPos middle = new BlockPos(12, y, 12);
+        for (BlockPos at : BlockPos.betweenClosed(middle.offset(-1, 0, -1), middle.offset(1, 0, 1))) helper.setBlock(at, Blocks.GRASS_BLOCK);
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, middle.above());
+        double before = nitrogen(helper, y, cow);
+        helper.assertTrue(Husbandry.hasMilk(cow), "A cow bought in full milk");
+        Husbandry.graze(level, cow);
+        for (int meal = 0; meal < 60; meal++) {
+            Husbandry.backdate(cow, DAY / 12);
+            Husbandry.graze(level, cow);
+        }
+        helper.assertTrue(Husbandry.thin(cow) && !Husbandry.hasMilk(cow) && helper.getBlockState(middle).is(Blocks.DIRT), "Nine plots of grass, five days: " + Husbandry.condition(cow));
+        helper.assertTrue(Math.abs(nitrogen(helper, y, cow) - before) < 1e-6, "Nothing lost between the grass, the cow and the ground: " + (nitrogen(helper, y, cow) - before));
+
+        for (BlockPos at : BlockPos.betweenClosed(4, y, 4, 20, y, 20)) helper.setBlock(at, Blocks.GRASS_BLOCK);
+        for (int stay = 0; stay < 2; stay++) {
+            Husbandry.backdate(cow, 5 * DAY);
+            Husbandry.graze(level, cow);
+        }
+        long bare = BlockPos.betweenClosedStream(new BlockPos(4, y, 4), new BlockPos(20, y, 20)).filter(at -> helper.getBlockState(at).is(Blocks.DIRT)).count();
+        helper.assertTrue(!Husbandry.thin(cow) && bare < 30, "Ten days on a proper meadow, nobody by: " + Husbandry.condition(cow) + ", bare " + bare);
+
+        BlockPos onEarth = new BlockPos(2, y, 2), onBoards = new BlockPos(2, y, 22);
+        helper.setBlock(onEarth.below(), Blocks.DIRT);
+        helper.setBlock(onBoards.below(), Blocks.OAK_PLANKS);
+        for (BlockPos at : List.of(onEarth, onEarth.above(), onBoards)) helper.setBlock(at, LifeModule.HAY_BALE.get());
+        helper.setBlock(onEarth.above(2), Blocks.OAK_SLAB);
+        helper.setBlock(onBoards.above(), Blocks.OAK_SLAB);
+        for (BlockPos at : List.of(onEarth, onEarth.above(), onBoards)) HayBaleBlock.backdate(level, helper.absolutePos(at), 8);
+        HayBaleBlock.weather(level, level.getChunkAt(helper.absolutePos(onEarth)));
+        HayBaleBlock.weather(level, level.getChunkAt(helper.absolutePos(onBoards)));
+        helper.assertBlockPresent(LifeModule.MOULDY_HAY.get(), onEarth);
+        helper.assertBlockPresent(LifeModule.HAY_BALE.get(), onEarth.above());
+        helper.assertBlockPresent(LifeModule.HAY_BALE.get(), onBoards);
+        cow.discard();
+        helper.succeed();
+    }
+
+    /** 桶里、茅厕里、绞盘旁边：进去多少出来多少，零头留着。 */
+    @GameTest(template = "empty")
+    public static void whatIsEatenAndWhatIsThrownAwayComesBackAsManure(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos bin = helper.absolutePos(POS);
+        helper.setBlock(POS, Blocks.COMPOSTER);
+        Nutrients thrown = Nutrients.NONE;
+        ItemStack scraps = new ItemStack(Items.BEETROOT);
+        for (int i = 0; i < 200 && com.trtr.life.Compost.put(level, bin, null, scraps); i++) thrown = thrown.plus(PlantFood.of(scraps));
+        helper.assertTrue(level.getBlockState(bin).getValue(net.minecraft.world.level.block.ComposterBlock.LEVEL) == 7, "Full");
+        Nutrients out = PlantFood.ofAll(com.trtr.life.Compost.take(level, bin));
+        Nutrients rest = com.trtr.life.Compost.inside(level, bin);
+        same(helper, thrown, rest == null ? out : out.plus(rest), "Through the composter");
+
+        BlockPos hut = POS.east(2);
+        helper.setBlock(hut, LifeModule.LATRINE.get());
+        com.trtr.life.LatrineBlock.Pit pit = helper.getBlockEntity(hut);
+        Nutrients meals = Nutrients.NONE;
+        for (int i = 0; i < 40; i++) {
+            ItemStack meal = new ItemStack(i % 2 == 0 ? Items.BREAD : Items.COOKED_BEEF);
+            meals = meals.plus(PlantFood.eaten(meal));
+            com.trtr.life.LatrineBlock.eaten(level, bin, meal, true);
+        }
+        same(helper, meals, pit.pool(), "Forty meals");
+        FakePlayer player = player(helper);
+        use(helper, player, ItemStack.EMPTY, hut);
+        helper.assertTrue(count(player, LifeModule.MANURE.get()) > 0, "Night soil");
+        same(helper, meals, pit.pool().plus(PlantFood.ofAll(player.getInventory().items)), "and out again");
         helper.succeed();
     }
 

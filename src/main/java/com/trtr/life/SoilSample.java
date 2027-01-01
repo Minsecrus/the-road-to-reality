@@ -14,9 +14,8 @@ import com.trtr.measure.Measures;
 import com.trtr.measure.Quantity;
 import com.trtr.measure.Stamps;
 import com.trtr.process.NotebookData.Stamp;
-import com.trtr.process.SoilRules;
-import com.trtr.process.SoilRules.Needs;
 import com.trtr.process.SoilRules.Soil;
+import com.trtr.process.Strain;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
@@ -29,6 +28,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -40,14 +40,15 @@ import net.neoforged.neoforge.registries.DeferredItem;
  */
 public final class SoilSample extends Item {
     /** 袋里这把土有什么。tested 之前是真值，谁也看不见；化验以后换成化验出来的数，带着化验的误差。 */
-    public record Contents(double n, double p, double k, double ph, boolean tested) {
+    public record Contents(double n, double p, double k, double ph, double salt, boolean tested) {
         private static final Codec<Contents> CODEC = RecordCodecBuilder.create(instance -> instance.group(
                 Codec.DOUBLE.fieldOf("n").forGetter(Contents::n), Codec.DOUBLE.fieldOf("p").forGetter(Contents::p),
                 Codec.DOUBLE.fieldOf("k").forGetter(Contents::k), Codec.DOUBLE.fieldOf("ph").forGetter(Contents::ph),
-                Codec.BOOL.optionalFieldOf("tested", false).forGetter(Contents::tested)).apply(instance, Contents::new));
+                Codec.DOUBLE.optionalFieldOf("salt", 0.0).forGetter(Contents::salt), Codec.BOOL.optionalFieldOf("tested", false).forGetter(Contents::tested)).apply(instance, Contents::new));
 
         private String[] written() {
-            return new String[] {write(Quantity.NITROGEN, n), write(Quantity.PHOSPHORUS, p), write(Quantity.POTASSIUM, k), Gauge.write(ph, PH.step())};
+            return new String[] {write(Quantity.NITROGEN, n), write(Quantity.PHOSPHORUS, p), write(Quantity.POTASSIUM, k), Gauge.write(ph, PH.step()),
+                    write(Quantity.SALINITY, salt)};
         }
     }
 
@@ -71,6 +72,7 @@ public final class SoilSample extends Item {
                 case NITROGEN -> soil.n();
                 case PHOSPHORUS -> soil.p();
                 case POTASSIUM -> soil.k();
+                case SALINITY -> soil.conductivity();
                 default -> Double.NaN;
             };
         });
@@ -80,7 +82,7 @@ public final class SoilSample extends Item {
     public static ItemStack dug(ServerLevel level, BlockPos pos) {
         ItemStack bag = new ItemStack(ITEM.get());
         bag.set(CONTENTS.get(), new Contents(Measures.truth(level, pos, Quantity.NITROGEN, null), Measures.truth(level, pos, Quantity.PHOSPHORUS, null),
-                Measures.truth(level, pos, Quantity.POTASSIUM, null), Measures.truth(level, pos, Quantity.ACIDITY, null), false));
+                Measures.truth(level, pos, Quantity.POTASSIUM, null), Measures.truth(level, pos, Quantity.ACIDITY, null), Measures.truth(level, pos, Quantity.SALINITY, null), false));
         bag.set(KnowledgeModule.SAMPLED.get(), Stamps.at(level, pos));
         return bag;
     }
@@ -103,11 +105,12 @@ public final class SoilSample extends Item {
         var random = player.getRandom();
         Contents read = new Contents(gauge(Quantity.NITROGEN).read(truth.n(), 0, random.nextGaussian()).value(),
                 gauge(Quantity.PHOSPHORUS).read(truth.p(), 0, random.nextGaussian()).value(),
-                gauge(Quantity.POTASSIUM).read(truth.k(), 0, random.nextGaussian()).value(), PH.read(truth.ph(), 0, random.nextGaussian()).value(), true);
+                gauge(Quantity.POTASSIUM).read(truth.k(), 0, random.nextGaussian()).value(), PH.read(truth.ph(), 0, random.nextGaussian()).value(),
+                gauge(Quantity.SALINITY).read(truth.salt(), 0, random.nextGaussian()).value(), true);
         bag.set(CONTENTS.get(), read);
         Stamp stamp = bag.getOrDefault(KnowledgeModule.SAMPLED.get(), Stamps.here(player.level(), player.blockPosition(), ""));
-        Notebook.reading(player, stamp, "assay_bench", "message.trtr.soil_test", read.written());
-        return Component.translatable("message.trtr.soil_test", (Object[]) read.written());
+        Notebook.reading(player, stamp, "assay_bench", "message.trtr.soil_assay", read.written());
+        return Component.translatable("message.trtr.soil_assay", (Object[]) read.written());
     }
 
     private static Gauge gauge(Quantity quantity) {
@@ -122,38 +125,31 @@ public final class SoilSample extends Item {
     public void appendHoverText(ItemStack stack, TooltipContext context, List<Component> lines, TooltipFlag flag) {
         Contents read = result(stack);
         lines.add((read == null ? Component.translatable("tooltip.trtr.soil_sample")
-                : Component.translatable("message.trtr.soil_test", (Object[]) read.written())).withStyle(ChatFormatting.GRAY));
+                : Component.translatable("message.trtr.soil_assay", (Object[]) read.written())).withStyle(ChatFormatting.GRAY));
     }
 
     // ---- 空手
 
-    /** 叶子上看得出缺肥的那条线：长不足九成五才显。 */
-    private static final double SYMPTOM = 0.95;
-
-    /** 抓一把土、翻一翻叶子：黑土养分多，白霜是化不开的肥，缺氮的老叶发黄，缺磷的发紫，缺钾的叶边焦枯。 */
+    /** 抓一把土、翻一翻叶子。土色、白霜、叶色和远处看到的是同一回事（{@link FieldLooks}），近处再分得出干湿、白霜是咸是苦、长的是什么品种。 */
     static Component feel(ServerLevel level, BlockPos farmland) {
         Soil soil = Soils.get(level, farmland);
-        MutableComponent text = word("tilth." + (soil.fullN() > 0.65 ? "black" : soil.fullN() > 0.35 ? "brown" : "pale"));
+        FieldLooks.Look look = FieldLooks.look(level, farmland);
+        MutableComponent text = word("tilth." + look.tilth().name().toLowerCase(java.util.Locale.ROOT));
         BlockState ground = level.getBlockState(farmland);
         int wet = ground.getOptionalValue(FarmBlock.MOISTURE).orElse(0);
         add(text, word("moisture." + (wet == FarmBlock.MAX_MOISTURE ? "wet" : wet > 0 ? "damp" : "dry")));
-        if (soil.n() > SoilRules.HOLDS.n() || soil.p() > SoilRules.HOLDS.p() || soil.k() > SoilRules.HOLDS.k()) add(text, word("crust"));
+        if (look.crust() != FieldLooks.Crust.NONE) add(text, word(look.crust() == FieldLooks.Crust.SALT ? "salt" : "crust"));
         BlockState crop = level.getBlockState(farmland.above());
-        if (SoilEvents.isCrop(crop)) add(text, word("leaf." + leaf(soil, SoilEvents.needsOf(crop), Measures.truth(level, farmland, Quantity.ACIDITY, null))));
+        if (SoilEvents.isCrop(crop)) {
+            add(text, word("leaf." + look.leaf().key()));
+            Component strain = crop.getBlock() instanceof CropBlock ? SoilEvents.describe(Strain.parse(soil.strain())) : null;
+            if (strain != null) add(text, strain);
+        }
         if (level.getGameRules().getBoolean(LifeModule.RULE_SOIL_NUMBERS)) {
             add(text, Component.translatable("message.trtr.soil", Math.round(100 * soil.fullN()), Math.round(100 * soil.fullP()), Math.round(100 * soil.fullK()),
                     Gauge.write(soil.ph(), PH.step())));
         }
         return text;
-    }
-
-    /** 叶子的样子只说最要命的那一样，和产量由最缺的那一样定是一回事。 */
-    private static String leaf(Soil soil, Needs needs, double ph) {
-        double n = SoilRules.satisfaction(soil.fullN(), needs.needN()), p = SoilRules.satisfaction(soil.fullP(), needs.needP()),
-                k = SoilRules.satisfaction(soil.fullK(), needs.needK()), sour = SoilRules.phFactor(ph, needs.phMin(), needs.phMax());
-        double worst = Math.min(Math.min(n, p), Math.min(k, sour));
-        if (worst >= SYMPTOM) return "green";
-        return worst == n ? "yellow" : worst == p ? "purple" : worst == k ? "scorched" : ph < needs.phMin() ? "stunted" : "veined";
     }
 
     private static MutableComponent word(String key) {

@@ -52,13 +52,23 @@ public final class PlantFood {
         return living ? new Dose(of(stack), 0, 0, 0) : SoilRules.dose(Compositions.of(stack));
     }
 
-    /** 一点饱食度的食物里有多少，吃下去就排出来：一个面包五点，是一件小麦磨的面。熟肉照它算也差不多（二百克牛排含氮七克）。 */
+    /** 一块肉：二百克瘦肉，含氮 3.4%、磷 0.2%、钾 0.35%。生的熟的都是这么多，烤只赶走水。 */
+    public static final Nutrients MEAT = Nutrients.ofMass(0.2, 3.4, 0.2, 0.35);
+    private static final net.minecraft.tags.TagKey<net.minecraft.world.item.Item> COOKED_MEAT = net.minecraft.tags.TagKey.create(
+            net.minecraft.core.registries.Registries.ITEM, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.trtr.TRTR.MODID, "cooked_meat"));
+
+    static boolean isMeat(ItemStack stack) {
+        return stack.is(LifeModule.RAW_MEAT) || stack.is(COOKED_MEAT);
+    }
+
+    /** 一点饱食度的别的食物里有多少，吃下去就排出来：一个面包五点，是一件小麦磨的面。 */
     private static final Nutrients PER_NUTRITION = new Nutrients(0.073, 0.0045, 0.0055);
 
     /** 一件食物吃下去以后排出来多少。 */
     public static Nutrients eaten(ItemStack food) {
         PlantMatter.Matter matter = matter(food);
         if (matter != null) return matter.nutrients();
+        if (isMeat(food)) return MEAT;
         var eaten = food.get(net.minecraft.core.component.DataComponents.FOOD);
         return eaten == null ? Nutrients.NONE : PER_NUTRITION.times(eaten.nutrition());
     }

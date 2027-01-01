@@ -33,6 +33,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
  *
  * <p>圈里的在槽边吃（{@link PenBlockEntity}），放出去的啃脚边的草（{@link Pasture}）。吃下去的留一点在身上，
  * 其余随粪还回脚下的地。没得吃就掉膘：不下奶、不发情、崽子不长，宰了也没多少肉；不会饿死，喂几天又养回来。
+ * 这里下的崽，肉要一口一口吃出来：刚长成就宰，没有几块肉。
  */
 @EventBusSubscriber(modid = TRTR.MODID)
 public final class Husbandry {
@@ -58,18 +59,50 @@ public final class Husbandry {
         return condition(animal) < Grazing.THIN;
     }
 
-    private static Nutrients kept(Animal animal) {
+    /** 身上的三份：肉里的、奶里的、肚子里还没落地的粪。 */
+    private static final String FLESH = "flesh", UDDER = "milk", DUNG = "dung";
+
+    private static Nutrients held(Animal animal, String part, Nutrients unknown) {
         CompoundTag body = body(animal);
-        return body.contains("n") ? new Nutrients(body.getDouble("n"), body.getDouble("p"), body.getDouble("k")) : Grazing.MILK;
+        return body.contains(part + "_n") ? new Nutrients(body.getDouble(part + "_n"), body.getDouble(part + "_p"), body.getDouble(part + "_k")) : unknown;
     }
 
-    private static void keep(Animal animal, Nutrients amount, double condition) {
+    private static void hold(Animal animal, String part, Nutrients amount) {
         CompoundTag body = body(animal);
-        body.putDouble("n", amount.n());
-        body.putDouble("p", amount.p());
-        body.putDouble("k", amount.k());
-        body.putDouble("condition", Math.max(0, Math.min(1, condition)));
+        body.putDouble(part + "_n", amount.n());
+        body.putDouble(part + "_p", amount.p());
+        body.putDouble(part + "_k", amount.k());
         write(animal, body);
+    }
+
+    /** 长足了的肉里有多少：牛三块肉。野的、买来的已经长足，那是它在别处吃出来的；这里下的崽从零长起。 */
+    private static Nutrients grown(Animal animal) {
+        var size = animal.getType().getDimensions();
+        return PlantFood.MEAT.times(3 * PlantMatter.feedPerDay(size.width() * size.width() * size.height()) / PlantMatter.COW_FEED_KG);
+    }
+
+    private static Nutrients flesh(Animal animal) {
+        return held(animal, FLESH, grown(animal));
+    }
+
+    private static Nutrients udder(Animal animal) {
+        return held(animal, UDDER, Grazing.MILK);
+    }
+
+    /** 身上带着的全部：肉、奶、还没落地的粪。 */
+    public static Nutrients carries(Animal animal) {
+        return flesh(animal).plus(udder(animal)).plus(held(animal, DUNG, Nutrients.NONE));
+    }
+
+    /** 测试：把上次吃草的时刻往前拨。 */
+    public static void backdate(Animal animal, long ticks) {
+        CompoundTag body = body(animal);
+        body.putLong("at", (body.contains("at") ? body.getLong("at") : animal.level().getDayTime()) - ticks);
+        write(animal, body);
+    }
+
+    private static boolean milks(Animal animal) {
+        return !animal.isBaby() && (animal instanceof Cow || animal instanceof Goat);
     }
 
     static double appetite(Animal animal) {
@@ -82,21 +115,30 @@ public final class Husbandry {
     }
 
     /**
-     * 过了 days 天，吃到了 kg 公斤、里面有 eaten。返回排出来的那一份：长个的、下奶的留一点，留够了就全排出来。
+     * 过了 days 天，吃到了 kg 公斤、里面有 eaten。返回排出来的那一份：先下奶，再长肉，留够了就全排出来。
      */
     static Nutrients ate(Animal animal, double days, double kg, Nutrients eaten) {
         double wanted = appetite(animal) * days;
         double share = wanted <= 0 ? 1 : Math.min(1, kg / wanted);
-        double condition = condition(animal) + days * (share - (1 - share) * Grazing.RECOVERS_DAYS / Grazing.ENDURES_DAYS) / Grazing.RECOVERS_DAYS;
-        Nutrients has = kept(animal);
-        boolean room = animal.isBaby() || has.n() < Grazing.MILK.n() * (animal instanceof Cow || animal instanceof Goat ? 2 : 0);
-        Nutrients keeps = room ? Grazing.kept(eaten) : Nutrients.NONE;
-        keep(animal, has.plus(keeps), condition);
+        double was = condition(animal);
+        CompoundTag body = body(animal);
+        body.putDouble("condition", was + Math.max(-days / Grazing.ENDURES_DAYS, Math.min(days / Grazing.RECOVERS_DAYS, share - was)));
+        write(animal, body);
+        Nutrients keeps = Grazing.kept(eaten);
+        String into = milks(animal) && udder(animal).n() < 2 * Grazing.MILK.n() ? UDDER : flesh(animal).n() < grown(animal).n() ? FLESH : null;
+        if (into == null) return eaten;
+        hold(animal, into, (into.equals(UDDER) ? udder(animal) : flesh(animal)).plus(keeps));
         return eaten.minus(keeps);
     }
 
-    /** 十秒一回：离开槽子的牲口就近啃草，粪落在脚下。停了一阵才算的，照过去的天数一次补上，方圆几步里有多少草吃多少。 */
-    static void graze(ServerLevel level, Animal animal) {
+    /** 隔这么多天才算的，是离开过：不能拿眼前的草去顶那么多天的口粮，草自己也长了那么多天。 */
+    private static final double AWAY_DAYS = 0.1;
+
+    /**
+     * 十秒一回：离开槽子的牲口就近啃草，粪落在脚下。离开很久回来的，先看这片草一天长得出多少、这群牲口一天要吃多少：
+     * 长得出的那几成一直有得吃；长不出的，就把剩下的草啃光。
+     */
+    public static void graze(ServerLevel level, Animal animal) {
         CompoundTag body = body(animal);
         long now = level.getDayTime();
         long last = body.contains("at") ? body.getLong("at") : now;
@@ -105,22 +147,34 @@ public final class Husbandry {
         double days = (now - last) / (double) Freshness.TICKS_PER_DAY;
         if (days <= 0 || !grazes(animal) || atManger(level, animal)) return;
         double wanted = appetite(animal) * days;
-        double eaten = 0;
-        int reach = days > 0.1 ? ROAMS : REACH;
+        double grew = 0; // the share of what it wanted that grew again while nobody looked
+        int reach = REACH;
         BlockPos feet = animal.blockPosition();
+        if (days > AWAY_DAYS) {
+            reach = ROAMS;
+            double mouths = level.getEntitiesOfClass(Animal.class, animal.getBoundingBox().inflate(ROAMS), other -> other.isAlive() && grazes(other))
+                    .stream().mapToDouble(Husbandry::appetite).sum();
+            for (BlockPos near : BlockPos.betweenClosed(feet.offset(-ROAMS, -1, -ROAMS), feet.offset(ROAMS, 0, ROAMS))) {
+                if (level.isLoaded(near)) grew += Pasture.mostPerDay(level, near);
+            }
+            grew = Math.min(1, grew / mouths);
+        }
+        double bite = grew >= 1 ? Math.min(wanted, appetite(animal)) : wanted * (1 - grew);
+        double eaten = 0;
         // Good grass first, wherever it stands within reach; only when all of it is down to the stubble do they bite to the root.
         for (double leave : new double[] {Grazing.STUBBLE_KG, 0}) {
-            for (int ring = 0; ring <= reach && eaten < wanted - 1e-9; ring++) {
+            for (int ring = 0; ring <= reach && eaten < bite - 1e-9; ring++) {
                 for (BlockPos near : BlockPos.betweenClosed(feet.offset(-ring, -1, -ring), feet.offset(ring, 0, ring))) {
                     if (Math.max(Math.abs(near.getX() - feet.getX()), Math.abs(near.getZ() - feet.getZ())) != ring || !level.isLoaded(near)) continue;
-                    eaten += Pasture.take(level, near.immutable(), wanted - eaten, leave, Grazing.nutrients(1));
-                    if (eaten >= wanted - 1e-9) break;
+                    eaten += Pasture.take(level, near.immutable(), bite - eaten, leave, Grazing.nutrients(1));
+                    if (eaten >= bite - 1e-9) break;
                 }
             }
         }
-        Nutrients dropped = ate(animal, days, eaten, Grazing.nutrients(eaten));
+        // What grew and was eaten in the meantime went back to the same ground; only what stands there now changes hands.
+        Nutrients dropped = ate(animal, days, eaten + grew * wanted, Grazing.nutrients(eaten));
         drop(level, animal, dropped);
-        if (animal.isBaby() && thin(animal)) animal.setAge(animal.getAge() - (int) Math.min(6000, now - last)); // it does not grow on nothing
+        if (animal.isBaby() && thin(animal)) animal.setAge(animal.getAge() - (int) Math.min(Larder.ROUND, now - last)); // it does not grow on nothing
         if (thin(animal) && level.random.nextInt(4) == 0) animal.playAmbientSound(); // hungry beasts do not keep quiet
     }
 
@@ -128,16 +182,12 @@ public final class Husbandry {
     private static final double PAT_N = 0.3;
 
     private static void drop(ServerLevel level, Animal animal, Nutrients dung) {
-        CompoundTag body = body(animal);
-        Nutrients held = new Nutrients(body.getDouble("dung_n"), body.getDouble("dung_p"), body.getDouble("dung_k")).plus(dung);
-        if (held.n() >= PAT_N && Soils.enabled(level)) {
-            Soils.add(level, animal.getOnPos(), new Dose(held, 0, 0, 0));
-            held = Nutrients.NONE;
+        Nutrients pat = held(animal, DUNG, Nutrients.NONE).plus(dung);
+        if (pat.n() >= PAT_N && Soils.enabled(level)) {
+            Soils.add(level, animal.getOnPos(), new Dose(pat, 0, 0, 0));
+            pat = Nutrients.NONE;
         }
-        body.putDouble("dung_n", held.n());
-        body.putDouble("dung_p", held.p());
-        body.putDouble("dung_k", held.k());
-        write(animal, body);
+        hold(animal, DUNG, pat);
     }
 
     /** 身边的粪槽里有料，它就在槽边吃，账在那边。 */
@@ -160,12 +210,12 @@ public final class Husbandry {
 
     /** 挤得出一桶奶。 */
     public static boolean hasMilk(Animal animal) {
-        return !animal.isBaby() && !thin(animal) && kept(animal).n() >= Grazing.MILK.n() - 1e-9;
+        return !animal.isBaby() && !thin(animal) && udder(animal).n() >= Grazing.MILK.n() - 1e-9;
     }
 
     /** 挤走一桶。 */
     public static void milked(Animal animal) {
-        keep(animal, kept(animal).minus(Grazing.MILK).positive(), condition(animal));
+        hold(animal, UDDER, udder(animal).minus(Grazing.MILK).positive());
     }
 
     /** 拿桶挤奶：瘦牛、刚挤过的牛没有奶。比原版的挤奶、木桶挤奶都先问。 */
@@ -188,24 +238,32 @@ public final class Husbandry {
 
     @SubscribeEvent
     public static void onMating(BabyEntitySpawnEvent event) {
-        if (event.getParentA() instanceof Animal a && event.getParentB() instanceof Animal b && (thin(a) || thin(b))) {
+        if (!(event.getParentA() instanceof Animal a) || !(event.getParentB() instanceof Animal b)) return;
+        if (thin(a) || thin(b)) {
             event.setCanceled(true);
             a.resetLove();
             b.resetLove();
+        } else if (event.getChild() instanceof Animal child && grazes(child)) {
+            hold(child, FLESH, Nutrients.NONE); // what it will weigh it has yet to eat
+            hold(child, UDDER, Nutrients.NONE);
         }
     }
 
+    /** 宰了：肉里的氮是它吃出来的，长到几成就有几成的肉，瘦的再少一半；血、下水和没长成肉的落在地上。 */
     @SubscribeEvent
     public static void onSlaughter(LivingDropsEvent event) {
-        if (!(event.getEntity() instanceof Animal animal) || !thin(animal)) return;
-        event.getDrops().removeIf(drop -> meagre(animal, drop));
-    }
-
-    private static boolean meagre(Animal animal, ItemEntity drop) {
-        ItemStack stack = drop.getItem();
-        if (!stack.is(LifeModule.RAW_MEAT) && !stack.is(LifeModule.RAW_FAT.get())) return false;
-        stack.setCount(stack.getCount() / 2);
-        return stack.isEmpty();
+        if (!(event.getEntity() instanceof Animal animal) || !(animal.level() instanceof ServerLevel level) || animal.isBaby() || !grazes(animal)) return;
+        double flesh = flesh(animal).n() / grown(animal).n() * (thin(animal) ? 0.5 : 1);
+        Nutrients left = flesh(animal).plus(udder(animal)).plus(held(animal, DUNG, Nutrients.NONE));
+        for (ItemEntity drop : java.util.List.copyOf(event.getDrops())) {
+            ItemStack stack = drop.getItem();
+            boolean meat = PlantFood.isMeat(stack);
+            if (!meat && !stack.is(LifeModule.RAW_FAT.get())) continue;
+            stack.setCount(com.trtr.process.SoilRules.scaledCount(stack.getCount(), Math.min(1, flesh), level.random.nextDouble()));
+            if (meat) left = left.minus(PlantFood.MEAT.times(stack.getCount()));
+            if (stack.isEmpty()) event.getDrops().remove(drop);
+        }
+        if (!left.positive().isEmpty() && Soils.enabled(level)) Soils.add(level, animal.getOnPos(), new Dose(left.positive(), 0, 0, 0));
     }
 
     /** 羊啃草不再把整块草皮啃成泥：草少了多少由 {@link Pasture} 记，啃过头才见土。 */

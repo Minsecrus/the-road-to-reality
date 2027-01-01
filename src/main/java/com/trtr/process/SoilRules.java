@@ -192,8 +192,10 @@ public final class SoilRules {
     public static final double SALT_PER_DS = 1.1;
     /** 电导率过了它，地面就泛白：美国盐土实验室定盐渍土的那条线，4 dS/m。 */
     public static final double SALINE_DS = 4;
-    /** 平原平均的天气，一格地一天晒掉多少水，L（4 mm，蒸发皿的中等数）。别处按干得快慢放大缩小。 */
-    public static final double EVAPORATES_L = 4;
+    /** 平原平均的天气，一格地一天晒掉多少水，L（4 mm，参考作物蒸散量的中等数）。 */
+    private static final double EVAPORATES_L = 4;
+    /** 晒掉的水大头由太阳的热定，空气干湿只管这么多（Penman 公式里的两项；两成是估计，这样利雅得比俄克拉何马城多七成）。 */
+    private static final double BY_DRYNESS = 0.2;
     /** 大水漫灌，浇下去的有六成叫太阳和庄稼用掉，四成往下漏（地面灌溉的田间效率）。 */
     public static final double IRRIGATION_EFFICIENCY = 0.6;
     /** 一整天雨落下多少，L：俄克拉何马城一年 900 mm，分在一年六分之一的雨天里。 */
@@ -202,8 +204,8 @@ public final class SoilRules {
     public static final double FLUSH_L = 62;
     /** 浇了水又没有沟排，地下水位就上来，蒸掉的水有三成是从底下吸上来的，带着底下的盐。 */
     public static final double RISES = 0.3;
-    /** 干旱地方的地下水，每升 3 g 盐；雨多的地方早淋干净了。 */
-    public static final double ARID_GROUNDWATER = 0.05;
+    /** 干旱盆地的浅层地下水，每升 6 g 盐，是估计：真实的从三克到十几克都有。雨多的地方早淋干净了。 */
+    public static final double ARID_GROUNDWATER = 0.1;
 
     /**
      * 这块地的水怎么走。
@@ -224,9 +226,14 @@ public final class SoilRules {
             return new Water(rain, 1, false, NOTHING, 0, false, 0);
         }
 
+        /** 不下雨的一天晒掉多少，L。 */
+        double evaporatesL() {
+            return EVAPORATES_L * (1 + BY_DRYNESS * (dries - 1));
+        }
+
         /** 不下雨的一天要浇多少，L。 */
         public double demandL() {
-            return irrigated ? EVAPORATES_L * dries / IRRIGATION_EFFICIENCY : 0;
+            return irrigated ? evaporatesL() / IRRIGATION_EFFICIENCY : 0;
         }
     }
 
@@ -269,13 +276,13 @@ public final class SoilRules {
             washed = washed.plus(gone);
             reached = reached.plus(gone.times(PollutionRules.decay(1, PollutionRules.NUTRIENT_HALF_LIFE_DAYS, today - 1 - day)));
             // Rain beyond what the sun takes back goes down; irrigation goes down only where it can get away.
-            double through = Math.max(0, falling * (RAIN_L - EVAPORATES_L * water.dries()));
+            double through = Math.max(0, falling * (RAIN_L - water.evaporatesL()));
             if (water.drained()) {
                 double spare = poured * (1 - IRRIGATION_EFFICIENCY);
                 through += spare;
                 drainedL += spare;
             } else if (water.irrigated()) {
-                salt += water.groundSalt() * RISES * EVAPORATES_L * water.dries() * (1 - falling);
+                salt += water.groundSalt() * RISES * water.evaporatesL() * (1 - falling);
             }
             double carried = salt * (1 - Math.exp(-through / FLUSH_L));
             salt -= carried;
@@ -321,13 +328,12 @@ public final class SoilRules {
 
     // ---- 冷热
 
-    private static final double PLAINS_K = AirTemperature.meanK(0.8);
     /** 喜凉的庄稼过了这个温度也长不动：小麦、豌豆、马铃薯在日平均 24 ℃ 以上就早衰、不结实。 */
     private static final double COOL_TOO_HOT_K = 297, COOL_STOPS_K = 308;
 
-    /** 日平均气温 dailyK 下长得多快，平原是 1；冷到起始温度就停。再暖也最多快一半：别的条件跟不上。 */
+    /** 日平均气温 dailyK 下长得多快，平原是 1（{@link AirTemperature#growing}）。 */
     public static double warmthFactor(double dailyK, Needs crop) {
-        double pace = Math.max(0, Math.min(1.5, (dailyK - crop.growsK()) / (PLAINS_K - crop.growsK())));
+        double pace = AirTemperature.growing(dailyK, crop.growsK());
         boolean cool = crop.growsK() < 280;
         return cool && dailyK > COOL_TOO_HOT_K ? pace * Math.max(0, (COOL_STOPS_K - dailyK) / (COOL_STOPS_K - COOL_TOO_HOT_K)) : pace;
     }

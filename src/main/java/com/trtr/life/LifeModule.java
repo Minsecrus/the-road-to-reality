@@ -188,6 +188,10 @@ public final class LifeModule {
 
     public static final DeferredBlock<LifeBlocks.PenBlock> MANURE_PEN = B.register("manure_pen",
             () -> new LifeBlocks.PenBlock(wood(1.0F).noOcclusion()));
+    public static final DeferredBlock<HayBaleBlock> HAY_BALE = B.register("hay_bale", () -> new HayBaleBlock(hay()));
+    /** 发霉的草捆：不能喂了，沤肥、盖地还行，里面的养分一点不少。 */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> MOULDY_HAY = B.register("mouldy_hay",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(hay()));
     public static final DeferredBlock<LatrineBlock> LATRINE = B.register("latrine", () -> new LatrineBlock(wood(1.0F).noOcclusion()));
 
     // ================= 四、衣、制革、纺织、油脂 =================
@@ -245,6 +249,8 @@ public final class LifeModule {
             () -> new LifeItems.ClayPotItem(CLAY_POT.get(), new Item.Properties().stacksTo(16)));
     public static final DeferredItem<BlockItem> BRICK_OVEN_ITEM = I.registerSimpleBlockItem(BRICK_OVEN);
     public static final DeferredItem<BlockItem> MANURE_PEN_ITEM = I.registerSimpleBlockItem(MANURE_PEN);
+    public static final DeferredItem<BlockItem> HAY_BALE_ITEM = I.registerSimpleBlockItem(HAY_BALE);
+    public static final DeferredItem<BlockItem> MOULDY_HAY_ITEM = I.registerSimpleBlockItem(MOULDY_HAY);
     public static final DeferredItem<BlockItem> LATRINE_ITEM = I.registerSimpleBlockItem(LATRINE);
     public static final DeferredItem<BlockItem> TANNING_PIT_ITEM = I.registerSimpleBlockItem(TANNING_PIT);
     public static final DeferredItem<BlockItem> HAND_LOOM_ITEM = I.registerSimpleBlockItem(HAND_LOOM);
@@ -302,6 +308,9 @@ public final class LifeModule {
     /** 各只堆肥桶里沤着什么（{@link Compost}）。 */
     public static final Supplier<AttachmentType<Compost.Map>> COMPOST_BINS = ATTACHMENTS.register("compost",
             () -> AttachmentType.builder(Compost.Map::new).serialize(Compost.Map.CODEC, map -> !map.isEmpty()).build());
+    /** 各捆干草湿了几成（{@link HayBaleBlock}）。 */
+    public static final Supplier<AttachmentType<HayBaleBlock.Stacks>> HAY = ATTACHMENTS.register("hay",
+            () -> AttachmentType.builder(HayBaleBlock.Stacks::new).serialize(HayBaleBlock.Stacks.CODEC, stacks -> !stacks.isEmpty()).build());
     /** 动过的草地上还有多少草，稀疏。读写走 {@link Pasture}。 */
     public static final Supplier<AttachmentType<Pasture.Map>> PASTURE = ATTACHMENTS.register("pasture",
             () -> AttachmentType.builder(Pasture.Map::new).serialize(Pasture.Map.CODEC, map -> !map.isEmpty()).build());
@@ -447,6 +456,10 @@ public final class LifeModule {
     private static DeferredBlock<LifeBlocks.LifeCropBlock> crop(String name, Supplier<Item> seed) {
         return B.register(name, () -> new LifeBlocks.LifeCropBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT)
                 .noCollission().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY), seed));
+    }
+
+    private static BlockBehaviour.Properties hay() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.5F).sound(SoundType.GRASS).ignitedByLava();
     }
 
     private static BlockBehaviour.Properties wood(float strength) {

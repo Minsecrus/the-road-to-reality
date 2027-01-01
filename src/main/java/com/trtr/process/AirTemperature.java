@@ -74,6 +74,24 @@ public final class AirTemperature {
         return meanK + swingK / 2 * openness * (1 - OVERCAST_DAMPING * overcast) * phase(dayTime);
     }
 
+    /** 一年里夏天比全年平均暖、冬天比它冷这么多，K：温带大陆的中等数（热带小得多，西伯利亚大得多），是估计。 */
+    private static final double YEAR_SWING_K = 12;
+
+    /** 全年里气温高出 baseK 的部分，平均每天多少 K：农学上的积温。年均低于起始温度的地方，夏天照样长一阵。 */
+    private static double degreeDays(double meanK, double baseK) {
+        double over = (meanK - baseK) / YEAR_SWING_K;
+        if (over >= 1) return meanK - baseK;
+        return over <= -1 ? 0 : YEAR_SWING_K / Math.PI * (Math.sqrt(1 - over * over) + over * Math.acos(-over));
+    }
+
+    /**
+     * 起始生长温度是 baseK 的植物在年均 meanK 的地方长得多快，平原是 1。世界里没有四季，一季就当一年，所以按全年的积温算。
+     * 再暖也最多快一半：水、肥、光跟不上。
+     */
+    public static double growing(double meanK, double baseK) {
+        return Math.min(1.5, degreeDays(meanK, baseK) / degreeDays(meanK(0.8), baseK));
+    }
+
     /** 季节的冷暖透到地下 depth 格还剩几成。一年的波比一天的透得深 √365 倍，约三米减到 1/e，所以深井冬暖夏凉。 */
     public static double seasonReaching(int depth) {
         return Math.exp(-Math.max(0, depth) / 3.0);

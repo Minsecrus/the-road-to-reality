@@ -76,9 +76,9 @@ public final class FieldPaint {
 
     private static int colour(FieldLooks.Tilth tilth) {
         return switch (tilth) {
-            case BLACK -> 0xA89E98;
-            case BROWN -> 0xE2DCD6;
-            case PALE -> 0xFFFFFF;
+            case BLACK -> 0xB4A8A0;
+            case BROWN -> 0xFFFFFF; // the ground as the texture has it; plots without an entry look like this too
+            case PALE -> 0xDCE8FF; // brown with the red taken out of it: grey
         };
     }
 

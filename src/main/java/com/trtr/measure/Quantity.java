@@ -30,7 +30,9 @@ public enum Quantity {
     /** 一格地（1 m²，耕层）里庄稼用得上的氮、磷、钾。插一支表量不出来，要取土样化验。 */
     NITROGEN("mol/m²", true),
     PHOSPHORUS("mol/m²", true),
-    POTASSIUM("mol/m²", true);
+    POTASSIUM("mol/m²", true),
+    /** 土壤浸出液的电导率：盐重不重，和酸碱是两回事。 */
+    SALINITY("dS/m", true);
 
     /** 一个大气压，kPa（国际计量大会 1954 年定的 101325 Pa）。 */
     public static final double ATM_KPA = 101.325;
