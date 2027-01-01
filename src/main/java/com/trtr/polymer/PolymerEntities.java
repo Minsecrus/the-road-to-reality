@@ -15,6 +15,7 @@ import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.GasReceiver;
 import com.trtr.fluid.ItemPort;
+import com.trtr.haulage.Carried;
 import com.trtr.petroleum.PetroleumBlocks;
 import com.trtr.process.PolymerRules;
 import com.trtr.synthesis.CompressorBlockEntity;
@@ -202,7 +203,7 @@ public final class PolymerEntities {
         public void useEmpty(Player player) {
             if (!output.isEmpty()) {
                 ItemStack taken = extractItem(64, false);
-                player.getInventory().placeItemBackInInventory(taken);
+                Carried.give(player, taken);
                 return;
             }
             player.displayClientMessage(status(), true);
@@ -475,7 +476,7 @@ public final class PolymerEntities {
             if (player.isShiftKeyDown()) {
                 ItemStack taken = extractItem(64, false);
                 if (!taken.isEmpty()) {
-                    player.getInventory().placeItemBackInInventory(taken);
+                    Carried.give(player, taken);
                     return;
                 }
             }
@@ -586,7 +587,7 @@ public final class PolymerEntities {
         public void useEmpty(Player player) {
             ItemStack taken = extractItem(64, false);
             if (!taken.isEmpty()) {
-                player.getInventory().placeItemBackInInventory(taken);
+                Carried.give(player, taken);
                 return;
             }
             player.displayClientMessage(Component.translatable("message.trtr.soot_channel",

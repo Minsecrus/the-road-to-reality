@@ -286,7 +286,7 @@ RAW = {
     'iron_ingot': {0: 14.0, 5: 12.0, 8: 1.5}, 'gold_ingot': {0: 4000.0, 5: 3000.0, 8: 2000.0}, 'paper': 0.2, 'book': 1.0,
 }
 TRTR_RAW = {
-    'sinew': 0.3, 'horn': 0.5, 'bark': 0.1, 'resin': 0.3, 'withe': 0.05, 'raw_fat': 0.3, 'river_mud': 0.02, 'manure': 0.05,
+    'sinew': 0.3, 'horn': 0.5, 'bark': 0.1, 'resin': 0.3, 'withe': 0.05, 'pliant_twig': 0.05, 'raw_fat': 0.3, 'river_mud': 0.02, 'manure': 0.05,
     'wood_ash': 0.02, 'peat': 0.2, 'lignite': 0.25, 'anthracite': 0.4, 'fireclay': 0.15, 'kaolin': 0.2, 'laterite': 0.1,
     'soft_rock': 0.08, 'shale': 0.1, 'conglomerate': 0.1, 'dolomite': 0.1, 'gypsum_rock': 0.15, 'gabbro': 0.1, 'slate': 0.12,
     'schist': 0.1, 'marble': 0.3, 'quartzite': 0.12, 'limestone': 0.1, 'marly_limestone': 0.1, 'rock_salt': 6.0,

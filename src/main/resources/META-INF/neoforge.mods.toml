@@ -12,6 +12,9 @@ description = '''
 Real inorganic chemistry and a historically grounded industrial progression, from knapped flint to electrolysis.
 '''
 
+[[mixins]]
+config = "trtr.mixins.json"
+
 [[dependencies.trtr]]
     modId = "neoforge"
     type = "required"

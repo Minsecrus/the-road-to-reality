@@ -9,9 +9,10 @@ import java.util.WeakHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 
+import com.trtr.haulage.Carried;
 import com.trtr.process.Instrument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -62,7 +63,7 @@ public final class InstrumentReach {
 
     public static Set<Instrument> compute(Player player) {
         EnumSet<Instrument> found = EnumSet.noneOf(Instrument.class);
-        Inventory inventory = player.getInventory();
+        Container inventory = Carried.of(player);
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (stack.isEmpty()) continue;

@@ -32,6 +32,7 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.forge.ForgeComponents;
 import com.trtr.forge.Workpieces;
+import com.trtr.haulage.Carried;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.power.PowerModule;
 import com.trtr.power.SourceBlockEntity;
@@ -46,7 +47,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -370,7 +371,7 @@ public final class Watchers {
 
     /** 看一遍玩家的背包：见过的物质记进笔记本，凭物品状态能判断的进度在这里发。 */
     public static void scanInventory(ServerPlayer player) {
-        Inventory inventory = player.getInventory();
+        Container inventory = Carried.of(player);
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
             ItemStack stack = inventory.getItem(slot);
             if (!stack.isEmpty()) inspect(player, stack);

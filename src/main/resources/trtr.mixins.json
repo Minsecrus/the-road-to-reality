@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.trtr.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "AbstractContainerMenuMixin",
+    "CraftingMenuMixin",
+    "InventoryMenuMixin",
+    "MenuAccessor",
+    "ServerPlayerMixin",
+    "SlotAccessor"
+  ],
+  "client": [
+    "client.AbstractContainerScreenMixin",
+    "client.EffectScreenMixin",
+    "client.MultiPlayerGameModeMixin",
+    "client.RecipeBookComponentMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

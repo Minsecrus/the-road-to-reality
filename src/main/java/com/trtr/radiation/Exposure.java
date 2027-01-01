@@ -2,6 +2,7 @@ package com.trtr.radiation;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.trtr.haulage.Carried;
 import com.trtr.life.Protection;
 import com.trtr.mineworks.MineAtmosphere;
 import com.trtr.process.ProtectionRules.Hazard;
@@ -12,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
@@ -86,7 +88,8 @@ public final class Exposure {
     public static double carried(LivingEntity body) {
         double total = 0;
         if (body instanceof Player player) {
-            for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) total += Radioactivity.of(player.getInventory().getItem(slot));
+            Container carried = Carried.of(player);
+            for (int slot = 0; slot < carried.getContainerSize(); slot++) total += Radioactivity.of(carried.getItem(slot));
         } else {
             for (ItemStack held : body.getHandSlots()) total += Radioactivity.of(held);
         }

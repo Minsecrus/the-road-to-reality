@@ -114,7 +114,13 @@ public final class MineWorksModule {
             () -> new MineBlocks.WheelbarrowBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(1.0F)
                     .sound(SoundType.WOOD).noOcclusion()));
     public static final DeferredItem<BlockItem> WHEELBARROW_ITEM = TRTRItems.ITEMS.register("wheelbarrow",
-            () -> new BlockItem(WHEELBARROW.get(), new Item.Properties().stacksTo(1)));
+            () -> new BlockItem(WHEELBARROW.get(), new Item.Properties().stacksTo(1)) {
+                /** 车里能装背包，车就不能再装进背包，免得一层套一层。 */
+                @Override
+                public boolean canFitInsideContainerItems() {
+                    return false;
+                }
+            });
     /** 废石充填：回填采空区，算支护，也不再渗水。 */
     public static final DeferredBlock<Block> WASTE_ROCK = block("waste_rock",
             () -> new Block(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.2F).sound(SoundType.GRAVEL)));
