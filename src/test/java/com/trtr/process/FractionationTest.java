@@ -21,6 +21,11 @@ class FractionationTest {
     private static final Substance BOTTOMS = Oils.register(
             TRTRSubstances.defineIfAbsent("test_bottoms", "C18H12", 373, Double.NaN, 0x111111, 1.3));
 
+    /** 一秒里火给甑的热：火温减锅温，乘锅底接火的本事。 */
+    private static double heat(double fireK, Solution pot) {
+        return Math.max(0, 120 * (fireK - pot.temperatureK()));
+    }
+
     private static Solution pot() {
         return Oils.of(Mixture.of(600, LIGHT, 10).plus(CLOSE, 10).plus(BOTTOMS, 10).atTemperature(360));
     }
@@ -29,7 +34,7 @@ class FractionationTest {
         Solution pot = pot();
         Mixture vapour = Mixture.empty(Heat.AMBIENT_K);
         for (int second = 0; second < 600; second++) {
-            Fractionation.Step step = Fractionation.step(pot, 800, 5, plates);
+            Fractionation.Step step = Fractionation.step(pot, heat(800, pot), 2500, plates);
             pot = step.pot();
             Mixture out = step.vapour();
             if (!out.isEmpty() && out.amountOf(LIGHT) < 1e-9) {
@@ -58,7 +63,7 @@ class FractionationTest {
     void bottomsNeverLeaveThePot() {
         Solution pot = pot();
         for (int second = 0; second < 1200; second++) {
-            Fractionation.Step step = Fractionation.step(pot, 800, 5, Fractionation.plates(3));
+            Fractionation.Step step = Fractionation.step(pot, heat(800, pot), 2500, Fractionation.plates(3));
             pot = step.pot();
             assertEquals(0, step.vapour().amountOf(BOTTOMS), 1e-9);
         }
@@ -69,8 +74,8 @@ class FractionationTest {
     @Test
     void waterStillDistilsAsBefore() {
         Solution brine = Solution.of(1000, Mixture.of(Heat.AMBIENT_K, com.trtr.chem.FluidSubstances.SODIUM_CHLORIDE, 1), Heat.AMBIENT_K);
-        Fractionation.Step heated = Fractionation.step(brine.atTemperature(380), 800, 5, 1);
-        Distillation.Step plain = Distillation.step(brine.atTemperature(380), 800, 5);
+        Fractionation.Step heated = Fractionation.step(brine.atTemperature(380), 5e4, 2500, 1);
+        Distillation.Step plain = Distillation.step(brine.atTemperature(380), 5e4, 2500);
         assertEquals(plain.vapour().amountOf(TRTRSubstances.WATER), heated.vapour().amountOf(TRTRSubstances.WATER), 1e-9,
                 "切点不是油时与 Distillation 完全一致");
     }

@@ -105,7 +105,8 @@ final class WaterData extends SavedData {
         readCells(tag.getList("pools", Tag.TAG_COMPOUND), data.pools);
         for (Tag each : tag.getList("uses", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) each;
-            data.ledger.restore(entry.getLong("who"), new WaterLedger.Use(entry.getLong("cell"), entry.getDouble("rate"), entry.getLong("at")));
+            data.ledger.restore(entry.getLong("who"), new WaterLedger.Use(entry.getLong("cell"), entry.getDouble("rate"), entry.getLong("at"),
+                    entry.contains("lasts") ? entry.getInt("lasts") : 50));
         }
         for (Tag each : tag.getList("ponds", Tag.TAG_COMPOUND)) {
             CompoundTag entry = (CompoundTag) each;
@@ -142,6 +143,7 @@ final class WaterData extends SavedData {
             entry.putLong("cell", use.cell());
             entry.putDouble("rate", use.rate());
             entry.putLong("at", use.at());
+            entry.putInt("lasts", use.lasts());
             uses.add(entry);
         });
         tag.put("uses", uses);

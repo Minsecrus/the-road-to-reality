@@ -268,7 +268,7 @@ public final class PolymerModule {
         TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.ETHYLBENZENE_SYNTHESIS);
         TubeFurnaceBlockEntity.registerGasReaction(PolymerReactions.STYRENE_DEHYDROGENATION);
         // 脱氢的尾气一半是氢，带出的苯乙烯当锅炉气烧掉也是去处（真实的火炬）
-        com.trtr.process.IronworksFuels.registerGasFuel(PolymerSubstances.STYRENE, 4.219e6);
+        com.trtr.process.Combustion.register(PolymerSubstances.STYRENE, 4.219e6);
 
         // 凝出来的生胶从沉淀里刮成块
         VesselBlockEntity.registerSolidForm(PolymerSubstances.NATURAL_RUBBER, RUBBER_COAGULUM, PolymerRules.COAGULUM_MOL);

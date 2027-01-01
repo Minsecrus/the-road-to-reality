@@ -102,9 +102,9 @@ final class PharmaRigs {
         rig.use(MedicineRules.NUTRIENT_SALT_PER_BATCH, 3, 1, 1, "ammonium_sulfate", UP);
         rig.use(1, 3, 1, 1, "filter_cloth", UP);
         rig.campfire(3, 0, 1); // 灭菌的那把火，一会儿撤掉
-        for (int second = 0; second <= MedicineRules.STERILISE_SECONDS; second++) vat.stepSecond();
+        for (int second = 0; second < 300 && vat.phase() != FermenterBlockEntity.Phase.STERILE; second++) vat.stepSecond();
         rig.set(3, 0, 1, "minecraft:stone_bricks");
-        for (int second = 0; second < 40; second++) vat.stepSecond(); // 冰窖边上很快就凉透
+        for (int second = 0; second < 300 && vat.broth().temperatureK() > MedicineRules.SEED_K; second++) vat.stepSecond(); // 冰窖边上很快就凉透
         rig.use(1, 3, 1, 1, "mould_culture", UP);
         for (int second = 0; second < 30; second++) vat.stepSecond();
         rig.check(vat.phase() == FermenterBlockEntity.Phase.GROWING, "fermenter growing");

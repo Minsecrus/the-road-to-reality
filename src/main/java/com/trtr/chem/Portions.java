@@ -30,6 +30,17 @@ public final class Portions {
     /** 差这么一点就到上一档的也算到了，配不满的让主料少取一点。 */
     private static final double NEARLY = 1.01;
 
+    /** 离它最近的优先数（R10）：尺寸、误差归档用。零还是零。 */
+    public static double preferred(double value) {
+        if (value <= 0) return 0;
+        double decade = Math.pow(10, Math.floor(Math.log10(value)));
+        double best = 10 * decade;
+        for (double number : PREFERRED) {
+            if (Math.abs(Math.log(number * decade / value)) < Math.abs(Math.log(best / value))) best = number * decade;
+        }
+        return best;
+    }
+
     /** 不超过这个含量（摩尔比）的最高一档。 */
     static double grade(double share) {
         if (share < LEAST) return 0;

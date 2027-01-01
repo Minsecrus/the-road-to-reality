@@ -408,6 +408,14 @@ final class Standing {
         return Math.max(0, available(body, pond, who != body.touched.asLong()) - others);
     }
 
+    /** 满着的池子这 seconds 秒里流进来又流走的水，能用上的有多少，最多要 wanted。 */
+    static double came(WaterData data, Body body, double wanted, double seconds) {
+        if (body.pond.missing > 0 || body.pond.inflow <= 0) return 0;
+        double came = Math.min(wanted, body.pond.inflow * seconds);
+        data.ground.aquifer.take(cellOf(body.touched), came * body.pond.seeping());
+        return came;
+    }
+
     /** 真的取走 milliBuckets，返回取到的。 */
     static double take(ServerLevel level, WaterData data, Body body, double milliBuckets) {
         Pond pond = pond(level, data, body);

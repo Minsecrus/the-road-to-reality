@@ -6,7 +6,6 @@ import com.trtr.block.FirewoodStackBlock;
 import com.trtr.fluid.WaterPails;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.FurnaceFuel;
-import com.trtr.process.IronworksFuels;
 import com.trtr.process.SteamRules;
 import com.trtr.process.SteamRules.Boiler;
 import net.minecraft.core.BlockPos;
@@ -33,6 +32,7 @@ public final class SteamLocomotive extends Locomotive {
     public static final int BUNKER = 4;
 
     private Boiler boiler = new Boiler(SteamRules.BoilerTier.WROUGHT_IRON);
+    private final com.trtr.heat.Flue flue = new com.trtr.heat.Flue();
     private final ItemStackHandler bunker = new ItemStackHandler(BUNKER) {
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
@@ -121,7 +121,8 @@ public final class SteamLocomotive extends Locomotive {
     @Override
     protected void second() {
         if (boiler.lit()) stoke();
-        boiler.step();
+        boiler.step(com.trtr.fluid.Atmosphere.ambientK(level(), blockPosition()));
+        if (level() instanceof net.minecraft.server.level.ServerLevel server) flue.second(server, blockPosition().above(2), boiler.flueGas());
         steam = boiler.canDrive(SteamRules.Engine.HIGH_PRESSURE);
         if (steam && regulator() != 0) {
             boiler.draw(SteamRules.Engine.HIGH_PRESSURE, Math.max(0.05, workJoules / SteamRules.Engine.HIGH_PRESSURE.watts()));
@@ -143,7 +144,7 @@ public final class SteamLocomotive extends Locomotive {
             FurnaceFuel fuel = FurnaceBlockEntity.fuelOf(bunker.getStackInSlot(slot));
             if (fuel == null) continue;
             bunker.extractItem(slot, 1, false);
-            boiler.addFuel(IronworksFuels.joules(fuel));
+            boiler.addFuel(fuel);
             return;
         }
     }
@@ -168,7 +169,9 @@ public final class SteamLocomotive extends Locomotive {
         super.addAdditionalSaveData(tag);
         tag.putDouble("Water", boiler.waterMb());
         tag.putDouble("Steam", boiler.steamJoules());
-        tag.putDouble("Fuel", boiler.fuelJoules());
+        tag.putDouble("GasFuel", boiler.gasJoules());
+        tag.put("Grate", com.trtr.component.MixtureNbt.write(boiler.grate()));
+        tag.putDouble("WaterK", boiler.storedWaterK());
         tag.putDouble("Fire", boiler.fireWatts());
         tag.putBoolean("Lit", boiler.lit());
         tag.put("Bunker", bunker.serializeNBT(registryAccess()));
@@ -177,8 +180,14 @@ public final class SteamLocomotive extends Locomotive {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         boiler = new Boiler(SteamRules.BoilerTier.WROUGHT_IRON);
-        boiler.restore(tag.getDouble("Water"), tag.getDouble("Steam"), tag.getDouble("Fuel"), tag.getDouble("Fire"), 0, false, true,
+        boiler.restore(tag.getDouble("Water"), tag.getDouble("Steam"), tag.getDouble("GasFuel"), tag.getDouble("Fire"), 0, false, true,
                 tag.getBoolean("Lit"), 0);
+        if (tag.contains("Grate")) {
+            boiler.recall(com.trtr.component.MixtureNbt.read(tag.getCompound("Grate")), tag.getDouble("WaterK"));
+        } else { // saved when the boiler only knew joules
+            boiler.recall(FurnaceFuel.COAL.made().scaled(tag.getDouble("Fuel") / FurnaceFuel.COAL.joules()),
+                    tag.getDouble("Steam") > 0 ? com.trtr.process.Solutions.BOILING_K : com.trtr.chem.Heat.AMBIENT_K);
+        }
         bunker.deserializeNBT(registryAccess(), tag.getCompound("Bunker"));
         super.readAdditionalSaveData(tag);
     }

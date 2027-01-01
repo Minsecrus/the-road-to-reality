@@ -10,8 +10,10 @@ import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidTransport;
 import com.trtr.fluid.LiquidPort;
+import com.trtr.heat.Fires;
 import com.trtr.process.Distillation;
 import com.trtr.process.FractionatingTower;
+import com.trtr.process.Solutions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -73,8 +75,8 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
             if (!holdup.isEmpty()) FluidTransport.push(this);
             return;
         }
-        double fire = PetroleumEntities.fireBelowK(level, worldPosition);
-        if (Double.isNaN(fire)) {
+        com.trtr.process.Flame flame = Fires.under(level, worldPosition);
+        if (flame == null) {
             pot = pot.atTemperature(Heat.step(pot.temperatureK(), Atmosphere.ambientK(level, worldPosition)));
             setChanged();
             if (outflowMb() > 1e-6) FluidTransport.push(this);
@@ -82,11 +84,13 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
         }
         int trays = trays();
         if (trays == 0) {
-            pot = pot.atTemperature(Heat.step(pot.temperatureK(), fire));
+            pot = pot.atTemperature(Fires.warm(level, worldPosition, pot.temperatureK(), pot.solutes(), Fires.BODY_J_PER_K + Solutions.SPECIFIC_HEAT * pot.waterMb(), Double.POSITIVE_INFINITY));
             setChanged();
             return;
         }
-        FractionatingTower.Split split = FractionatingTower.step(pot, fire, trays, FractionatingTower.STEP_MOL);
+        double fire = flame.kelvin();
+        double joules = flame.give(Math.max(0, FractionatingTower.REBOILER_W_PER_K * (fire - pot.temperatureK())));
+        FractionatingTower.Split split = FractionatingTower.step(pot, fire, trays, joules, Fires.BODY_J_PER_K);
         pot = split.bottoms();
         for (int index = 0; index < trays; index++) {
             Mixture cut = split.trays().get(index);
@@ -166,7 +170,7 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
             return holdupMb();
         }
         // 釜底只放这个火温烧不动的渣：挥发的还没蒸完，放了就是把进料偷走
-        double fire = PetroleumEntities.fireBelowK(level, worldPosition);
+        double fire = Fires.underK(level, worldPosition);
         if (Double.isNaN(fire)) return pot.volumeMb();
         Mixture residue = pot.solutes().filter(substance -> {
             double boil = Distillation.boilingPoint(substance);
@@ -183,7 +187,7 @@ public final class ColumnBlockEntity extends BlockEntity implements LiquidPort, 
             if (volume <= 1e-9) return Solution.EMPTY;
             return cut.portion(Math.min(milliBuckets, volume));
         }
-        double fire = PetroleumEntities.fireBelowK(level, worldPosition);
+        double fire = Fires.underK(level, worldPosition);
         if (Double.isNaN(fire)) {
             return pot.portion(Math.min(milliBuckets, pot.volumeMb()));
         }

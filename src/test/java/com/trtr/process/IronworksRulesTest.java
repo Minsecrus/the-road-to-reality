@@ -123,21 +123,31 @@ class IronworksRulesTest {
     void boilerFuelFollowsTheHeatValue() {
         Boiler boiler = new Boiler(BoilerTier.COPPER);
         boiler.addWater(SteamRules.WATER_CAPACITY_MB, true);
-        boiler.addFuel(1e12);
+        for (int i = 0; i < 200; i++) boiler.addFuel(FurnaceFuel.COAL);
         boiler.setSafetyValve(true);
         assertTrue(boiler.ignite());
         for (int second = 0; second < 300; second++) {
             assertEquals(SteamRules.Failure.NONE, boiler.step());
             boiler.draw(Engine.WATT, 1);
         }
-        double before = boiler.fuelJoules();
+        double before = boiler.fuelJoules(), water = boiler.waterMb();
         int running = 0;
         for (int second = 0; second < 132; second++) {
             boiler.step();
             if (boiler.draw(Engine.WATT, 1) >= 1) running++;
         }
         assertEquals(132, running);
-        // 132 s of a Watt engine = 10 pieces of coal at 3.3 MJ
-        assertEquals(10 * IronworksFuels.COAL_JOULES, before - boiler.fuelJoules(), 0.03 * 10 * IronworksFuels.COAL_JOULES);
+        // The coal burnt is the shaft work over the efficiency, and the water gone is the steam that was not condensed again.
+        double burnt = 132 * Engine.WATT.watts() / Engine.WATT.efficiency();
+        assertEquals(burnt, before - boiler.fuelJoules(), 0.09 * burnt); // a little more: the water from the hot well has to be brought back to the boil
+        double steam = burnt * BoilerTier.COPPER.heatShare() / Solutions.VAPORISATION_J_PER_MB;
+        assertEquals(steam * (1 - Engine.WATT.condensateReturn()), water - boiler.waterMb(), 0.1 * steam);
+        // What went up the chimney: its carbon is the coal's, and it carries the heat the water did not take.
+        com.trtr.chem.Mixture smoke = boiler.flueGas();
+        double coal = boiler.fireWatts() / FurnaceFuel.COAL.joules();
+        assertEquals(coal * FurnaceFuel.COAL.carbonMol(), smoke.amountOf(com.trtr.chem.TRTRSubstances.CARBON_DIOXIDE)
+                + smoke.amountOf(com.trtr.chem.TRTRSubstances.CARBON_MONOXIDE), 1e-6);
+        assertEquals(boiler.fireWatts() * (1 - BoilerTier.COPPER.heatShare()),
+                Combustion.gasJoulesPerK(smoke) * (smoke.temperatureK() - com.trtr.chem.Heat.AMBIENT_K), 0.02 * boiler.fireWatts());
     }
 }

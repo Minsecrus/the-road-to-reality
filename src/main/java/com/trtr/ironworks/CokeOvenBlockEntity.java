@@ -17,7 +17,6 @@ import com.trtr.multiblock.MultiblockCoreBlockEntity;
 import com.trtr.process.Coking;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceParams;
-import com.trtr.process.IronworksFuels;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -170,6 +169,18 @@ public class CokeOvenBlockEntity extends MultiblockCoreBlockEntity implements Fu
     @Override
     public boolean isLit() {
         return coking;
+    }
+
+    /** 炭化室自己烧自己的气，封着顶，架不了锅。 */
+    @Override
+    public com.trtr.process.Flame flame() {
+        return null;
+    }
+
+    /** 炭化室的气和一整排炉子、气柜连着，那些停着它也停着。 */
+    @Override
+    protected boolean burnsAlone() {
+        return false;
     }
 
     @Override

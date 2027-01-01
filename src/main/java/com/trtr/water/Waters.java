@@ -66,6 +66,34 @@ public final class Waters {
         return body.kind == Kind.SEA ? salted(water) : water;
     }
 
+    /**
+     * 隔很久才结一次账的用水（浇地）：把过去 seconds 秒里用掉的一起取。河里有这么多秒的流量可取，不止一秒的；
+     * 之后一天里河账上都记着平均每秒少这么多。who 是结账的那一处，各处要不一样。
+     */
+    public static Solution drawOver(ServerLevel level, BlockPos pos, double milliBuckets, double seconds, BlockPos who) {
+        if (milliBuckets <= 0 || seconds <= 0) return Solution.EMPTY;
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null) return Solution.EMPTY;
+        long now = level.getGameTime();
+        double naturalK = Atmosphere.waterK(level, pos);
+        data.setDirty();
+        if (body.kind == Kind.POND) {
+            double volume = Math.max(WaterScale.BLOCK_MB, body.volumeMb());
+            double came = Standing.came(data, body, milliBuckets, seconds);
+            double taken = came + Standing.take(level, data, body, milliBuckets - came);
+            return taken <= 1e-6 ? Solution.EMPTY : data.pools.drawStill(body.pond.key, taken, volume, body.depth(), naturalK, true, now);
+        }
+        long key = who.asLong() ^ 1L << 62; // nobody pumps from so far out: kept apart from whoever draws here by the second
+        double taken = Math.min(milliBuckets, seconds * data.ledger.flow(body.cell, key, now));
+        if (taken <= 1e-6) return Solution.EMPTY;
+        data.ledger.use(key, body.cell, taken / seconds, DAY_TICKS, now);
+        Solution water = data.ledger.drawRunning(body.cell, taken, naturalK, true, now);
+        return body.kind == Kind.SEA ? salted(water) : water;
+    }
+
+    private static final int DAY_TICKS = 24_000;
+
     private static Solution salted(Solution water) {
         return water.withSolutes(Brines.seaWater(water.waterMb()).solutes().plusAll(water.solutes()));
     }

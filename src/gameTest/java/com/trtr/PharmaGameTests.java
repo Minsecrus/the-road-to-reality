@@ -71,7 +71,7 @@ public class PharmaGameTests {
         helper.setBlock(retortAt.east(), FluidModule.CONDENSER.get());
         VesselBlockEntity receiver = vessel(helper, retortAt.east().below(), VesselKind.LARGE_BARREL);
         retort.use(player, InteractionHand.MAIN_HAND, new ItemStack(Items.OAK_LOG, WoodRetortBlockEntity.CAPACITY_LOGS));
-        for (int i = 0; i <= WoodRetortBlockEntity.SECONDS; i++) retort.stepSecond();
+        for (int i = 0; i < 600 && retort.charcoal() == 0; i++) retort.stepSecond();
         double acetic = receiver.solution().solutes().amountOf(PharmaSubstances.ACETIC_ACID);
         helper.assertTrue(acetic > 5, "The pyroligneous liquor carries acetic acid: " + acetic);
 
@@ -84,7 +84,7 @@ public class PharmaGameTests {
         tube.add(mix(com.trtr.chem.ElectricSubstances.TRICALCIUM_PHOSPHATE, 1)); // 料舟里的磷酸盐，催化剂，不消耗
         VesselBlockEntity tower = vessel(helper, tubeAt.north(), VesselKind.ABSORPTION_TOWER);
         tower.fill(Solution.of(400, mix(PharmaSubstances.ACETIC_ACID, 12), Heat.AMBIENT_K));
-        for (int i = 0; i < 60; i++) {
+        for (int i = 0; i < 150; i++) {
             tube.receiveGas(mix(PharmaSubstances.ACETIC_ACID, 1));
             tube.stepSecond();
             tower.stepSecond();
@@ -176,7 +176,7 @@ public class PharmaGameTests {
 
         charge(helper, vat, player);
         helper.setBlock(at.below(), Blocks.CAMPFIRE);
-        for (int i = 0; i <= MedicineRules.STERILISE_SECONDS; i++) vat.stepSecond();
+        for (int i = 0; i < 300 && vat.phase() != FermenterBlockEntity.Phase.STERILE; i++) vat.stepSecond();
         helper.assertTrue(vat.phase() == FermenterBlockEntity.Phase.STERILE, "Boiled long enough: " + vat.phase());
 
         helper.setBlock(at.below(), Blocks.STONE);
@@ -201,7 +201,7 @@ public class PharmaGameTests {
         helper.assertTrue(vat.coldStore(), "The ice house counts as cold");
         charge(helper, vat, player);
         helper.setBlock(at.below(), Blocks.CAMPFIRE);
-        for (int i = 0; i <= MedicineRules.STERILISE_SECONDS; i++) vat.stepSecond();
+        for (int i = 0; i < 300 && vat.phase() != FermenterBlockEntity.Phase.STERILE; i++) vat.stepSecond();
         helper.setBlock(at.below(), Blocks.STONE);
         for (int i = 0; i < 120 && vat.phase() == FermenterBlockEntity.Phase.STERILE
                 && vat.broth().temperatureK() > MedicineRules.SEED_K; i++) {

@@ -27,10 +27,10 @@ public final class BloomeryRules {
     public static final int LAYER_FLUX_PIECES = 2;
 
     // —— 温度 ——
-    /** 木炭 + 一只风箱的风口温度：FurnaceFuel.CHARCOAL 的火温加鼓风增量。 */
-    public static final double TUYERE_K = FurnaceFuel.CHARCOAL.flameK() + FurnaceFuel.CHARCOAL.blastBonusK();
-    public static final double EXTRA_BELLOWS_K = 50;
-    public static final double MAX_TUYERE_K = 1700;
+    /** 料柱把炉膛堵得密实，自然抽进来的空气只有敞开炉排的一半。一只风箱的风加上它，正好二十秒烧掉一块炭。 */
+    public static final double PACKED_GRATE = 0.53;
+    /** 炉缸小、四周是厚炉壁和料柱，每热 1 K 散 40 W；由一只风箱 1550 K 反推（复原实验的块炼炉，风口前 1450～1550 K）。 */
+    public static final double HEARTH_LOSS_W_PER_K = 40;
     /** 自风口向上每格降 250 K。 */
     public static final double SHAFT_GRADIENT_K = 250;
     /**
@@ -45,20 +45,12 @@ public final class BloomeryRules {
     public static final double COLD_BURDEN_K = 150;
     /** 渣流动的下限：已经化开的渣到这个温度凝住，放不出来。 */
     public static final double SLAG_FREEZE_K = 1350;
-    /** 点火预热（docs/013 操作）：点着火烧满 60 秒才算热透；熄火后凉到这个温度以下要重新预热。 */
-    public static final double PREHEAT_COLD_K = 500;
-    public static final int PREHEAT_SECONDS = 60;
-    /** 没热透的炉子，炉缸比热透的最多低这么多（按欠的秒数线性）：头一两层料结瘤。 */
-    public static final double COLD_START_K = 150;
+    /** 空烧到这么热炉子才算热透：再往里装矿、鼓风，头几层料才化得开。 */
+    public static final double HOT_THROUGH_K = 1000;
     /** 含锰的矿（菱铁矿里的软锰矿）：炉缸里这么大份额的 MnO2 被炭还原进铁；每 mol 锰带进 1 mol 碳。 */
     public static final double MANGANESE_TO_METAL_SHARE = 0.3;
     public static final double CARBON_PER_MANGANESE = 1.0;
 
-    /** 预热欠着时炉缸降多少度。 */
-    public static double coldStartPenaltyK(int preheatedSeconds) {
-        double missing = 1 - Math.max(0, Math.min(PREHEAT_SECONDS, preheatedSeconds)) / (double) PREHEAT_SECONDS;
-        return COLD_START_K * missing;
-    }
     /** 炉衬寿命（K·秒）：只有炉缸一格超温，按通用模型的四倍计。红砖在 1550 K 下撑 16 分钟。 */
     public static final double LINING_CAPACITY = 4 * FurnaceParams.LINING_CAPACITY;
 
@@ -122,12 +114,15 @@ public final class BloomeryRules {
     /** 能投进炉口的东西。 */
     public enum Kind { FUEL, ORE, FLUX, METAL }
 
-    /** 风口温度：一只风箱 1550 K，每多一只 +50 K，上限 1700 K；没有鼓风只有木炭的火温。 */
+    /** 竖炉炉缸那一格的参数，几何和壁材在 base 里。 */
+    public static FurnaceParams.Builder hearth(FurnaceParams.Builder base) {
+        return base.grate(PACKED_GRATE).stack(0).loss(HEARTH_LOSS_W_PER_K).blast(true).air(0, 0).reactions(null)
+                .liningCapacity(LINING_CAPACITY);
+    }
+
+    /** 几只风箱一直压着，风口前有多热。 */
     public static double tuyereK(int bellows) {
-        if (bellows <= 0) {
-            return FurnaceFuel.CHARCOAL.flameK();
-        }
-        return Math.min(MAX_TUYERE_K, TUYERE_K + EXTRA_BELLOWS_K * (bellows - 1));
+        return hearth(FurnaceParams.builder()).build().targetK(FurnaceFuel.CHARCOAL, bellows * FurnaceModel.STROKE_MOL / FurnaceModel.BLAST_PER_PUMP);
     }
 
     /** 第 layer 层料（自下而上，0 起）所在那一格的温度。 */

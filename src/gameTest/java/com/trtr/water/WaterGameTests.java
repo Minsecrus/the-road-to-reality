@@ -179,6 +179,10 @@ public class WaterGameTests {
         double first = Waters.reserve(level, water, flow, water), second = Waters.reserve(level, water, flow, water.east());
         helper.assertTrue(Math.abs(first - 0.25 * flow) < 1 && second < 1, "One user takes the rest, the next gets nothing: " + first + ", " + second);
         data.ledger.use(water.asLong(), here.toLong(), 0, now);
+        // A field settles its water once a day: it may have the whole day's stream, and the day after runs that much lower.
+        double day = Waters.drawOver(level, water, 20 * flow, 1200, water.above()).waterMb();
+        helper.assertTrue(Math.abs(day - 20 * flow) < 1 && Math.abs(Waters.flow(level, water) - (0.25 - 20 / 1200.0) * flow) < 1, "A day's irrigation: " + day);
+        data.ledger.use(water.above().asLong() ^ 1L << 62, here.toLong(), 0, now);
 
         data.ledger.put(cells.getFirst().toLong(), Solution.of(0, Mixture.of(Heat.AMBIENT_K, FluidSubstances.SULFURIC_ACID, 50), Heat.AMBIENT_K),
                 0, 5e6, false, now);

@@ -276,7 +276,8 @@ BY_HAND = {
     'anode_slime': '{copper_refining_cell}精炼粗铜，沉在槽底', 'overhead_wire': '金属、{draw_plate}和{porcelain_insulator}放进合成格，一块出八段',
     'conductor_coil': '一块金属和{draw_plate}放进合成格', 'steel_cored_coil': '八卷铝的{conductor_coil}和一卷{wire_rope}放进合成格',
     'busbar': '三块金属和{porcelain_insulator}放进合成格，出两段', 'iron_red_pigment': '两份黄铁矿烧渣放进合成格研细',
-    'plant_fiber': '打草丛和蕨，四次约有三次；收成熟的小麦得两份，剪刀剪的没有',
+    'plant_fiber': '拿{flint_sickle}对着草地割，一片割得一二十把；打草丛和蕨，四次约有三次；收成熟的小麦得两份，剪刀剪的没有',
+    'mouldy_hay': '{hay_bale}淋着雨、挨着泥地放久了',
     'sinew': '牛、马、疣猪兽、北极熊掉落', 'horn': '牛掉落，两头里约有一头', 'raw_fat': '牛、猪、羊、疣猪兽、北极熊掉落',
     'bark': '刮刀给原木去皮', 'resin': '蹲下用刮刀在云杉原木上割口，过一阵来收', 'withe': '打藤蔓和枯灌木，一半机会',
     'pliant_twig': '空手或拿普通工具打树叶，四次约有一次，剪刀剪的没有',
@@ -292,7 +293,7 @@ BY_HAND = {
     'barley': '打草，三十次约一次；种下收更多', 'bean': '打草，五十次约一次；种下收更多',
     'rice': '在河边、沼泽和丛林打草，偶尔得到；种在水田里收更多', 'millet': '打草偶尔得到；种下收更多', 'rapeseed': '打草偶尔得到；种下收更多',
     'sesame': '打草偶尔得到；种下收更多', 'sugar_beet': '打草偶尔得到；种下收更多',
-    'soil_sample': '蹲下拿锹对着耕地右键', 'manure': '给{manure_pen}添上草料，圈里的牲口吃进去多少就攒下多少', 'river_mud': '拿{digging_stick}对着水下的泥底右键', 'thomas_phosphate': '{basic_converter}吹高磷生铁倒出的渣',
+    'soil_sample': '蹲下拿锹对着耕地右键', 'manure': '给{manure_pen}添上草料，圈里的牲口吃进去多少就攒下多少；{latrine}里也起得出来', 'river_mud': '拿{digging_stick}对着水下的泥底右键', 'thomas_phosphate': '{basic_converter}吹高磷生铁倒出的渣',
     'scraped_hide': '{hide}搭在{scraping_beam}上用{flint_knife}刮净，也可以一手拿皮一手拿刀',
     'limed_hide': '刮净的皮在石灰水的{tanning_pit}里泡三天', 'delimed_hide': '{limed_hide}在清水的{tanning_pit}里过一下',
     'tawed_leather': '脱灰皮在加了{alum}和{salt}的{tanning_pit}里泡一天', 'thread': '拿纤维和{spindle}纺，或用{spinning_wheel}', 'cloth': '{hand_loom}上织',
@@ -305,8 +306,8 @@ BY_HAND = {
     'iron_girder': '{rolling_mill}换到大梁的孔型，喂三根烧热的熟铁条', 'steel_girder': '{rolling_mill}换到大梁的孔型，喂三根烧热的无渣钢条',
     'jaw_plate': '合金钢水化在{steel_ladle}里，拿颚板的砂型去浇；生铁也能在铸床上浇', 'machine_frame': '生铁浇进机架的砂型', 'washed_coal': '烟煤过一遍{ore_jig}', 'coal_refuse': '{ore_jig}洗煤时沉下来',
     'cannon_casting': '生铁浇进炮管的砂型', 'cannon_ball': '生铁浇进铁弹的砂型', 'rail_chair': '生铁浇进轨枕座的砂型',
-    'crude_lead_screw': '{treadle_lathe}车铁条', 'lead_screw': '{screw_lathe}装上{crude_lead_screw}车铁条', 'precision_lead_screw': '{screw_lathe}装上{lead_screw}车铁条',
-    'steel_shaft': '{screw_lathe}装上{precision_lead_screw}车钢条', 'cut_gear': '{planer}刨{gear_blank}', 'machined_frame': '{planer}刨{machine_frame}',
+    'crude_lead_screw': '{treadle_lathe}车铁条', 'lead_screw': '{screw_lathe}装上任一根丝杠车铁条', 'precision_lead_screw': '{screw_lathe}拿自己车的丝杠换上去再车，一根比一根匀，匀到百分之三毫米就是它',
+    'steel_shaft': '{screw_lathe}或{treadle_lathe}车钢条，潜行空手右键换到这样活', 'limit_gauge': '{iron_file}和一块熔炼过的钢轧的{iron_plate}在合成格里锉成，锉留下', 'micrometer': '{precision_lead_screw}、一锭铁和{bronze_ingot}在合成格里拼装，换成黄铜更准', 'cut_gear': '{planer}刨{gear_blank}', 'machined_frame': '{planer}刨{machine_frame}',
     'valve_gear': '{grinder}磨熔炼过的钢轧的{iron_plate}', 'balance': '合成格里用零件拼装，零件越精，读数越准', 'hydrometer': '合成格里用零件拼装，零件越精，读数越准',
     'burette': '{glass_tube}、{glass_flask}和{soda_ash}在合成格里拼装', 'spectroscope': '望远镜、{glass_lens}和{brass_ingot}在合成格里拼装',
     'microscope': '{magnifier}、{glass_lens}和{brass_ingot}在合成格里拼装',
@@ -481,7 +482,7 @@ FOOD = re.compile(r'(meat|stew|porridge|bun|bread|cheese|butter|flour|seeds|rice
                   r'superphosphate|ammonium|agricultural|thomas|river_mud|milk|cotton|saltwort|clay_pot|steamer|meat_rack|salt_lick|farm)')
 TOOL = re.compile(r'(_axe$|_pickaxe$|_shovel$|_hoe$|_knife$|_saw$|_file$|_sickle$|_hammer$|_spear|_tongs$|_chisel|_plough$|hammer$|chisel|needle|spindle$|sieve|pan$|drill$|'
                   r'punch|flail|thrower|scraper|digging_stick|hook|tongs|wedge|plug_and|plane$|bow|blowpipe|fire_drill|spyglass|magnifier|lodestone|cone|bar_kit|balance|'
-                  r'hydrometer$|burette|spectroscope|microscope|thermometer|pyrometer|barometer|dynamometer$|litmus|touchstone|flame|color_card|colour|notebook|slip|blue_glass|mask|apron|goggles|gloves|flag|blueprint|charge_sheet|deed|lamp$|candle|torch)')
+                  r'hydrometer$|burette|spectroscope|microscope|thermometer|pyrometer|barometer|dynamometer$|micrometer$|limit_gauge|litmus|touchstone|flame|color_card|colour|notebook|slip|blue_glass|mask|apron|goggles|gloves|flag|blueprint|charge_sheet|deed|lamp$|candle|torch)')
 ARMS = re.compile(r'(_sword$|_spear$|_crossbow$|_shield$|_helmet$|^quilted_|^bronze_(cuirass|greaves|boots)$|^mail_|^plate_(cuirass|leggings|boots|vest)$|^aramid_(leggings|boots)$|nylon_vest$)')
 MACHINE = re.compile(r'(furnace|kiln|hearth|oven|mill|engine|boiler|turbine|dynamo|motor|wheel|windmill|whim|crank|shaft|gearbox|belt|clutch|flywheel|camshaft|bellows|blower|'
                      r'crusher|jig$|table$|buddle|sluice|separator|flotation|cell$|bath$|pile$|battery|relay|contactor|switch|fuse|meter$|telegraph|wire$|busbar|converter|tower|'

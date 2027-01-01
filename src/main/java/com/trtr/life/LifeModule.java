@@ -188,6 +188,11 @@ public final class LifeModule {
 
     public static final DeferredBlock<LifeBlocks.PenBlock> MANURE_PEN = B.register("manure_pen",
             () -> new LifeBlocks.PenBlock(wood(1.0F).noOcclusion()));
+    public static final DeferredBlock<HayBaleBlock> HAY_BALE = B.register("hay_bale", () -> new HayBaleBlock(hay()));
+    /** 发霉的草捆：不能喂了，沤肥、盖地还行，里面的养分一点不少。 */
+    public static final DeferredBlock<net.minecraft.world.level.block.RotatedPillarBlock> MOULDY_HAY = B.register("mouldy_hay",
+            () -> new net.minecraft.world.level.block.RotatedPillarBlock(hay()));
+    public static final DeferredBlock<LatrineBlock> LATRINE = B.register("latrine", () -> new LatrineBlock(wood(1.0F).noOcclusion()));
 
     // ================= 四、衣、制革、纺织、油脂 =================
     public static final DeferredItem<LifeItems.GearItem> LEATHER_APRON = gear("leather_apron", EquipmentSlot.LEGS, Gear.APRON, 80);
@@ -244,6 +249,9 @@ public final class LifeModule {
             () -> new LifeItems.ClayPotItem(CLAY_POT.get(), new Item.Properties().stacksTo(16)));
     public static final DeferredItem<BlockItem> BRICK_OVEN_ITEM = I.registerSimpleBlockItem(BRICK_OVEN);
     public static final DeferredItem<BlockItem> MANURE_PEN_ITEM = I.registerSimpleBlockItem(MANURE_PEN);
+    public static final DeferredItem<BlockItem> HAY_BALE_ITEM = I.registerSimpleBlockItem(HAY_BALE);
+    public static final DeferredItem<BlockItem> MOULDY_HAY_ITEM = I.registerSimpleBlockItem(MOULDY_HAY);
+    public static final DeferredItem<BlockItem> LATRINE_ITEM = I.registerSimpleBlockItem(LATRINE);
     public static final DeferredItem<BlockItem> TANNING_PIT_ITEM = I.registerSimpleBlockItem(TANNING_PIT);
     public static final DeferredItem<BlockItem> HAND_LOOM_ITEM = I.registerSimpleBlockItem(HAND_LOOM);
     public static final DeferredItem<BlockItem> OIL_PRESS_ITEM = I.registerSimpleBlockItem(OIL_PRESS);
@@ -258,6 +266,8 @@ public final class LifeModule {
             TRTRBlockEntities.TYPES.register("life_vat", () -> BlockEntityType.Builder
                     .of(LifeBlockEntities.VatBlockEntity::new, CLAY_POT.get(), TANNING_PIT.get(), MANURE_PEN.get(), MEAT_RACK.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LatrineBlock.Pit>> LATRINE_PIT =
+            TRTRBlockEntities.TYPES.register("latrine", () -> BlockEntityType.Builder.of(LatrineBlock.Pit::new, LATRINE.get()).build(null));
     /** 粪槽自己的账；旧存档里的粪槽还是 life_vat，读进来以后换（{@link LifeBlocks.PenBlock#pen}）。 */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PenBlockEntity>> PEN =
             TRTRBlockEntities.TYPES.register("manure_pen", () -> BlockEntityType.Builder.of(PenBlockEntity::new, MANURE_PEN.get()).build(null));
@@ -271,6 +281,10 @@ public final class LifeModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> WATER =
             TRTRComponents.COMPONENTS.registerComponentType("vessel_water",
                     builder -> builder.persistent(Codec.intRange(0, 1000)).networkSynchronized(ByteBufCodecs.VAR_INT));
+    /** 种子的品种（{@link com.trtr.process.Strain#code}）；寻常的种子没有，所以照样叠在一起。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<String>> STRAIN =
+            TRTRComponents.COMPONENTS.registerComponentType("strain",
+                    builder -> builder.persistent(Codec.STRING).networkSynchronized(ByteBufCodecs.STRING_UTF8));
     /** 到这个游戏刻为止还热着（热石、火种罐）。惰性求值，不逐刻更新。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Long>> HOT_UNTIL =
             TRTRComponents.COMPONENTS.registerComponentType("hot_until",
@@ -291,6 +305,21 @@ public final class LifeModule {
     /** 区块里每块耕地的 N/P/K/pH，稀疏（docs/023 区块附加数据）。读写走 {@link Soils}。 */
     public static final Supplier<AttachmentType<Soils.SoilMap>> SOIL = ATTACHMENTS.register("soil",
             () -> AttachmentType.builder(Soils.SoilMap::new).serialize(Soils.SoilMap.CODEC, map -> !map.isEmpty()).build());
+    /** 各只堆肥桶里沤着什么（{@link Compost}）。 */
+    public static final Supplier<AttachmentType<Compost.Map>> COMPOST_BINS = ATTACHMENTS.register("compost",
+            () -> AttachmentType.builder(Compost.Map::new).serialize(Compost.Map.CODEC, map -> !map.isEmpty()).build());
+    /** 各捆干草湿了几成（{@link HayBaleBlock}）。 */
+    public static final Supplier<AttachmentType<HayBaleBlock.Stacks>> HAY = ATTACHMENTS.register("hay",
+            () -> AttachmentType.builder(HayBaleBlock.Stacks::new).serialize(HayBaleBlock.Stacks.CODEC, stacks -> !stacks.isEmpty()).build());
+    /** 动过的草地上还有多少草，稀疏。读写走 {@link Pasture}。 */
+    public static final Supplier<AttachmentType<Pasture.Map>> PASTURE = ATTACHMENTS.register("pasture",
+            () -> AttachmentType.builder(Pasture.Map::new).serialize(Pasture.Map.CODEC, map -> !map.isEmpty()).build());
+    /** 每块地看上去什么样，送给客户端画；从 {@link #SOIL} 重新看得出来，所以不存盘。 */
+    public static final Supplier<AttachmentType<FieldLooks.Chunked>> FIELD_LOOKS = ATTACHMENTS.register("field_looks",
+            () -> AttachmentType.builder(FieldLooks.Chunked::new).sync(new FieldLooks.Sync()).build());
+    /** 牲口的膘看上去有几成，送给客户端画（{@link Husbandry#condition}）；不存盘，吃下一口就又有了。 */
+    public static final Supplier<AttachmentType<Float>> FLESHINESS = ATTACHMENTS.register("fleshiness",
+            () -> AttachmentType.builder(() -> 1F).sync(ByteBufCodecs.FLOAT).build());
     /** 玩家最近吃过的东西。 */
     public static final Supplier<AttachmentType<List<String>>> DIET = ATTACHMENTS.register("diet",
             () -> AttachmentType.<List<String>>builder(() -> List.of()).serialize(Codec.STRING.listOf()).copyOnDeath().build());
@@ -349,13 +378,20 @@ public final class LifeModule {
 
         PlantFood.init();
         SoilSample.init();
+        FieldStake.init();
+        Soils.registerYieldModifier((level, farmland) -> SoilEvents.soddenFactor(level, farmland, level.getBlockState(farmland.above())));
         for (Supplier<? extends Item> item : List.<Supplier<? extends Item>>of(MANURE, WOOD_ASH, () -> Items.BONE_MEAL, RIVER_MUD, AGRICULTURAL_LIME,
                 GYPSUM_POWDER, SUPERPHOSPHATE, AMMONIUM_SULFATE, POTASH_FERTILIZER, NITRE_FERTILIZER, THOMAS_PHOSPHATE)) {
             Soils.registerFertilizer(item);
         }
         com.trtr.component.Compositions.registerDefault(LifeModule::fertilizerComposition);
-        modBus.addListener((net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) -> event.registerBlockEntity(
-                net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK, PEN.get(), (pen, side) -> new com.trtr.fluid.ItemPort(pen)));
+        // High priority: the composter's own port is asked before the one that comes with the game.
+        modBus.addListener(net.neoforged.bus.api.EventPriority.HIGH, (net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent event) -> {
+            var port = net.neoforged.neoforge.capabilities.Capabilities.ItemHandler.BLOCK;
+            event.registerBlockEntity(port, PEN.get(), (pen, side) -> new com.trtr.fluid.ItemPort(pen));
+            event.registerBlockEntity(port, LATRINE_PIT.get(), (pit, side) -> new com.trtr.fluid.ItemPort(pit));
+            event.registerBlock(port, (level, pos, state, entity, side) -> new Compost.Port(level, pos, side), net.minecraft.world.level.block.Blocks.COMPOSTER);
+        });
     }
 
     /** 一根骨头里的磷酸钙，mol，和骨灰同一个数（{@code leadsilver}）。 */
@@ -423,6 +459,10 @@ public final class LifeModule {
     private static DeferredBlock<LifeBlocks.LifeCropBlock> crop(String name, Supplier<Item> seed) {
         return B.register(name, () -> new LifeBlocks.LifeCropBlock(BlockBehaviour.Properties.of().mapColor(MapColor.PLANT)
                 .noCollission().randomTicks().instabreak().sound(SoundType.CROP).pushReaction(PushReaction.DESTROY), seed));
+    }
+
+    private static BlockBehaviour.Properties hay() {
+        return BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_YELLOW).strength(0.5F).sound(SoundType.GRASS).ignitedByLava();
     }
 
     private static BlockBehaviour.Properties wood(float strength) {

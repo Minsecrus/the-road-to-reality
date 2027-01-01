@@ -1,7 +1,7 @@
 {
   "replace": false,
   "values": [
-    "trtr:bearing",
-    "trtr:valve_gear"
+    "trtr:hay_bale",
+    "trtr:mouldy_hay"
   ]
 }

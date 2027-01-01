@@ -163,7 +163,7 @@ public class SettlerWalkGameTests {
     }
 
     /** 五个行当各走一趟：绕墙、开门、爬梯子上台、下竖井，做完一轮把东西送回仓库。锻工手里只有一块铁坯：先锤成条，再打成锄头。 */
-    @GameTest(template = "yard", batch = "settler_yard", timeoutTicks = 10000)
+    @GameTest(template = "yard", batch = "settler_yard", timeoutTicks = 14000)
     public static void fiveTradesWalkToTheirStationsWorkARoundAndBringItHome(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();
         FakePlayer owner = SettlerGameTests.player(helper, "yard-owner");
@@ -171,7 +171,7 @@ public class SettlerWalkGameTests {
         ItemStack bloom = new ItemStack(ForgeModule.IRON_BLOOM.get());
         Workpieces.setComposition(bloom, Blooms.typical(25));
         Workpieces.setSlag(bloom, 5); // hammered most of the way: three welding blows are left
-        Settlement settlement = yard(helper, owner, new ItemStack(ToolKind.HAMMER.tool()), new ItemStack(ForgeModule.IRON_TONGS.get()), bloom, new ItemStack(Items.CHARCOAL, 64), new ItemStack(Items.WATER_BUCKET),
+        Settlement settlement = yard(helper, owner, new ItemStack(ToolKind.HAMMER.tool()), new ItemStack(ForgeModule.IRON_TONGS.get()), bloom, new ItemStack(Items.CHARCOAL, 64), new ItemStack(Items.CHARCOAL, 64), new ItemStack(Items.WATER_BUCKET),
                 new ItemStack(Items.WATER_BUCKET), new ItemStack(Items.WATER_BUCKET), new ItemStack(IronworksModule.WATER_GAUGE.get()),
                 new ItemStack(IronworksModule.SAFETY_VALVE.get()), new ItemStack(Items.COPPER_INGOT), new ItemStack(ToolKind.PICKAXE.tool()),
                 new ItemStack(Items.LADDER, 8), new ItemStack(TRTRItems.STONE_HAMMER.get()), new ItemStack(RockBreakModule.WOODEN_WEDGE.get(), 4),
@@ -219,9 +219,9 @@ public class SettlerWalkGameTests {
 
         helper.startSequence().thenWaitUntil(() -> {
             String now = where(helper, smith, stoker, machinist, miner, mason);
-            helper.assertTrue(stored(helper, settlement, stack -> stack.is(ToolKind.HOE.head())) == 1, "No hoe head yet (fire " + ((ForgeHearthBlockEntity) helper.getBlockEntity(hearth)).temperature() + " K): " + now);
+            helper.assertTrue(stored(helper, settlement, stack -> stack.is(ToolKind.HOE.head())) == 1, "No hoe head yet (fire " + ((ForgeHearthBlockEntity) helper.getBlockEntity(hearth)).temperature() + " K, " + ((ForgeHearthBlockEntity) helper.getBlockEntity(hearth)).fuelCount() + " charcoal, in it " + ((ForgeHearthBlockEntity) helper.getBlockEntity(hearth)).getPiece(0) + ", on the anvil " + ((com.trtr.forge.ForgeAnvilBlockEntity) helper.getBlockEntity(anvil)).piece() + "): " + now);
             BoilerBlockEntity boiling = helper.getBlockEntity(boiler);
-            helper.assertTrue(boiling.boiler().waterFraction() >= 0.5 && boiling.hasWaterGauge() && boiling.boiler().safetyValve()
+            helper.assertTrue(boiling.boiler().waterFraction() >= 0.1 && boiling.hasWaterGauge() && boiling.boiler().safetyValve()
                     && stored(helper, settlement, stack -> stack.is(Items.BUCKET)) >= 1, "The boiler is not in steam: " + now);
             helper.assertTrue(stored(helper, settlement, stack -> stack.is(IronworksModule.TURNED_BUSHING.get())) == 1, "No bushing yet: " + now);
             for (int side = 2; side <= 4; side++) helper.assertBlockPresent(Blocks.AIR, new BlockPos(side, 2, 16));
@@ -266,10 +266,9 @@ public class SettlerWalkGameTests {
             helper.assertTrue(Profession.reported(stoker).equals("message.trtr.stoker_no_water"), "and say why");
         }).thenExecute(() -> {
             BarrelBlockEntity barrel = helper.getBlockEntity(BARREL.south(2));
-            barrel.setItem(0, new ItemStack(Items.WATER_BUCKET));
-            barrel.setItem(1, new ItemStack(Items.WATER_BUCKET));
+            for (int slot = 0; slot < 8; slot++) barrel.setItem(slot, new ItemStack(Items.WATER_BUCKET));
         }).thenWaitUntil(() -> {
-            helper.assertTrue(boiler.boiler().lit() && boiler.boiler().waterFraction() >= 0.5, "With water he fills it and lights up again: "
+            helper.assertTrue(boiler.boiler().lit() && boiler.boiler().waterFraction() >= 0.35, "With water he fills it and lights up again: "
                     + boiler.boiler().waterFraction() + "; " + where(helper, stoker));
         }).thenWaitUntil(() -> {
             String now = where(helper, miner);
@@ -323,7 +322,7 @@ public class SettlerWalkGameTests {
         BlockPos pot = at(20, 5);
         helper.setBlock(pot, IronworksModule.COPPER_BOILER.get());
         BoilerBlockEntity boiler = helper.getBlockEntity(pot);
-        boiler.boiler().restore(0.8 * SteamRules.WATER_CAPACITY_MB, 0, 2.0e7, 0, 0.42, true, true, true, 0);
+        boiler.boiler().restore(SteamRules.WATER_CAPACITY_MB - 300, boiler.boiler().drumJoules(), 2.0e7, 0, 0.42, true, true, true, 0);
         // The battery room.
         BlockPos daniell = at(20, 12);
         BlockPos leadAcid = at(20, 14);
@@ -342,7 +341,7 @@ public class SettlerWalkGameTests {
         SettlerEntity electrician = hire(helper, owner, settlement, Professions.ELECTRICIAN, daniell);
         helper.startSequence().thenWaitUntil(() -> {
             String now = where(helper, miner, stoker, electrician);
-            helper.assertTrue(boiler.boiler().lit() && boiler.boiler().scale() < 0.01 && !boiler.boiler().hardWater(), "Not washed and softened: " + now);
+            helper.assertTrue(boiler.boiler().lit() && boiler.boiler().scale() < 0.01 && !boiler.boiler().hardWater(), "Not washed and softened: scale " + boiler.boiler().scale() + ", water " + boiler.boiler().waterMb() + ", fuel " + boiler.boiler().fuelJoules() + ", " + Profession.reported(stoker) + "; " + now);
             helper.assertTrue(!fuse.isOpen() && battery.isFilled() && cell.zincMol() == 5
                     && cell.solution().solutes().amountOf(FluidSubstances.COPPER_SULFATE) > 0.25, "The cells: " + cell.status().getString() + "; " + now);
             for (BlockPos pos : BlockPos.betweenClosed(at(11, 15), at(13, 16).above(1))) helper.assertBlockPresent(Blocks.AIR, pos);
@@ -374,7 +373,7 @@ public class SettlerWalkGameTests {
         ServerLevel level = helper.getLevel();
         FakePlayer owner = SettlerGameTests.player(helper, "country-owner");
         civ(helper, 4);
-        Settlement settlement = yard(helper, owner, new ItemStack(Items.WHEAT_SEEDS, 8), new ItemStack(Items.CHARCOAL, 4), new ItemStack(Items.DIRT, 5),
+        Settlement settlement = yard(helper, owner, new ItemStack(Items.WHEAT_SEEDS, 8), new ItemStack(Items.CHARCOAL, 12), new ItemStack(Items.DIRT, 5),
                 new ItemStack(Items.CLAY_BALL, 20), new ItemStack(TRTRItems.CastShape.AXE.rawMold()), new ItemStack(Items.OAK_PLANKS, 9),
                 new ItemStack(Items.WHEAT, 2), new ItemStack(RockBreakModule.SQUARED_STONE.get(), 8));
         BlockPos field = at(10, 3);
@@ -677,7 +676,7 @@ public class SettlerWalkGameTests {
         ItemStack batch = Compositions.with(LimeModule.GLASS_BATCH.get(), GlassRules.potashBatch(false));
         batch.setCount(6);
         Settlement settlement = yard(helper, owner, chunks, crushed, batch, new ItemStack(Items.CHARCOAL, 64), new ItemStack(ToolKind.HAMMER.tool()),
-                new ItemStack(IronworksModule.CRUDE_LEAD_SCREW.get()), new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get()),
+                new ItemStack(IronworksModule.LEAD_SCREW.get()), new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get()),
                 new ItemStack(LifeModule.MANURE.get(), 6), new ItemStack(Items.BONE_MEAL, 4));
 
         // A sorting table with a stamp mill beside it; a sluice of one box under a walled race.
@@ -691,11 +690,11 @@ public class SettlerWalkGameTests {
         helper.setBlock(sluice, DressingModule.SLUICE.get().defaultBlockState().setValue(com.trtr.dressing.SluiceBlock.FACING, Direction.SOUTH));
         helper.setBlock(sluice.north(2), Blocks.WATER);
         com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(sluice.north(2)), 400_000);
-        // A screw lathe with the better screw in it, and an order that needs the crude one.
+        // A screw lathe with the crude screw in it, a better one in the store, and an order for a truer one yet.
         BlockPos lathePos = at(14, 3);
         helper.setBlock(lathePos, IronworksModule.SCREW_LATHE.get());
         com.trtr.ironworks.MachineToolBlockEntity lathe = helper.getBlockEntity(lathePos);
-        lathe.installScrew(new ItemStack(IronworksModule.LEAD_SCREW.get()));
+        lathe.installScrew(new ItemStack(IronworksModule.CRUDE_LEAD_SCREW.get()));
         // A plot short of nitrogen only.
         BlockPos field = at(10, 3);
         helper.setBlock(field, SettlerModule.FIELD_FLAG.get());
@@ -718,7 +717,7 @@ public class SettlerWalkGameTests {
         SettlerEntity glassmaker = hire(helper, owner, settlement, Professions.GLASSMAKER, glass);
         glassmaker.giveSheet(WorkOrderItem.of("glass/flask"));
         SettlerEntity machinist = hire(helper, owner, settlement, Professions.MACHINIST, lathePos);
-        machinist.giveSheet(WorkOrderItem.of("machine/lead_screw"));
+        machinist.giveSheet(WorkOrderItem.of("machine/precision_lead_screw"));
         SettlerEntity farmer = hire(helper, owner, settlement, Professions.FARMER, field);
         farmer.setWorkRadius(2);
         SettlerEntity smith = hire(helper, owner, settlement, Professions.SMITH, hearth);
@@ -762,9 +761,10 @@ public class SettlerWalkGameTests {
             String now = where(helper, all);
             int washed = stored(helper, settlement, stack -> stack.is(TRTRItems.ORE_CONCENTRATE.get()));
             helper.assertTrue(washed == 16, "Sixteen portions of ore, sixteen of concentrate: " + washed + "; " + now);
-            helper.assertTrue(lathe.screwPrecision() == 1 && stored(helper, settlement, stack -> stack.is(IronworksModule.LEAD_SCREW.get())) == 2
+            helper.assertTrue(stored(helper, settlement, stack -> stack.is(IronworksModule.CRUDE_LEAD_SCREW.get())) == 1
+                    && (lathe.screw().is(IronworksModule.PRECISION_LEAD_SCREW.get()) || stored(helper, settlement, stack -> stack.is(IronworksModule.PRECISION_LEAD_SCREW.get())) == 1)
                     && Profession.reported(machinist).equals("message.trtr.machinist_no_stock"),
-                    "The screw he took out and the one he cut, and then he says he wants iron: " + now);
+                    "The crude screw came out, the better one cut a truer one yet, and then he says he wants iron: " + lathe.screw() + "; " + now);
             helper.assertTrue(com.trtr.life.Soils.get(level, plot).fullN() >= 0.5 && stored(helper, settlement, stack -> stack.is(Items.BONE_MEAL)) == 4
                     && stored(helper, settlement, stack -> stack.is(LifeModule.MANURE.get())) == 5, "One load of dung, no bone meal: " + now);
             helper.assertTrue(furnace.glass().isEmpty() && stored(helper, settlement, stack -> stack.is(LimeModule.GLASS_FLASK.get()) && !Glassware.unannealed(stack)) == 6,

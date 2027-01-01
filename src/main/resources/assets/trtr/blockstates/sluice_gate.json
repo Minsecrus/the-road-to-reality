@@ -1,0 +1,196 @@
+{
+  "variants": {
+    "open=true,powered=true,reach=0": {
+      "model": "trtr:block/sluice_gate_open"
+    },
+    "open=true,powered=true,reach=1": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=2": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=3": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=4": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=5": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=6": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=7": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=8": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=9": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=10": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=11": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=12": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=13": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=14": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=true,reach=15": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=0": {
+      "model": "trtr:block/sluice_gate_open"
+    },
+    "open=true,powered=false,reach=1": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=2": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=3": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=4": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=5": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=6": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=7": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=8": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=9": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=10": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=11": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=12": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=13": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=14": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=true,powered=false,reach=15": {
+      "model": "trtr:block/sluice_gate_open_wet"
+    },
+    "open=false,powered=true,reach=0": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=1": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=2": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=3": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=4": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=5": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=6": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=7": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=8": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=9": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=10": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=11": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=12": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=13": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=14": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=true,reach=15": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=0": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=1": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=2": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=3": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=4": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=5": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=6": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=7": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=8": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=9": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=10": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=11": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=12": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=13": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=14": {
+      "model": "trtr:block/sluice_gate"
+    },
+    "open=false,powered=false,reach=15": {
+      "model": "trtr:block/sluice_gate"
+    }
+  }
+}

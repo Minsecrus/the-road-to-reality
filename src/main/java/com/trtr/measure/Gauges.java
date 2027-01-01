@@ -19,6 +19,11 @@ public final class Gauges {
      */
     public static final Gauge REVOLUTIONS = new Gauge(0, 2000, 1, 0.3, 0);
     public static final Gauge TORSION = new Gauge(0, 20_000, 1, 0.5, 0);
+    /**
+     * 千分尺，读微米：Palmer 1848 年的做法，一根半毫米螺距的细丝杠转一圈分五十格，分度 0.01 mm；拧得松紧不匀差几微米，
+     * 合拢时零线对不齐也差几微米，拿量规（标准尺寸）对一次就准了。
+     */
+    public static final Gauge MICROMETER = new Gauge(0, 25_000, 10, 3, 6);
     /** 夹在线上、并在线间的手携电表：2.5 级，零点靠表盖上的调零螺丝。 */
     public static final Gauge AMMETER = new Gauge(0, 3000, 0.1, 0.05, 0);
     public static final Gauge VOLTMETER = new Gauge(0, 15_000, 1, 0.3, 0);
@@ -47,6 +52,7 @@ public final class Gauges {
             case NITROGEN -> List.of(new Gauge(0, 20, 0.05, 0.05, 0));
             case PHOSPHORUS -> List.of(new Gauge(0, 5, 0.005, 0.004, 0));
             case POTASSIUM -> List.of(new Gauge(0, 20, 0.02, 0.03, 0));
+            case SALINITY -> List.of(new Gauge(0, 200, 0.1, 0.05, 0));
         };
     }
 
@@ -80,7 +86,7 @@ public final class Gauges {
             case TEMPERATURE -> 4;
             case LEVEL, PRESSURE, FLOW, MASS, DENSITY, ACIDITY, TURBIDITY, HUMIDITY -> 2;
             case SPEED, TORQUE, POWER, ENERGY, VOLTAGE, CURRENT, FREQUENCY, RADIATION -> 1;
-            case NITROGEN, PHOSPHORUS, POTASSIUM -> 0; // read in the laboratory, not by a probe
+            case NITROGEN, PHOSPHORUS, POTASSIUM, SALINITY -> 0; // read in the laboratory, not by a probe
         };
     }
 

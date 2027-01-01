@@ -3468,11 +3468,8 @@
   ],
   "trtr:manure_pen": [
     "trtr:manure_pen[fill=0,fodder=true]",
-    "trtr:manure_pen[fill=0,fodder=false]",
     "trtr:manure_pen[fill=1,fodder=true]",
-    "trtr:manure_pen[fill=1,fodder=false]",
-    "trtr:manure_pen[fill=2,fodder=true]",
-    "trtr:manure_pen[fill=2,fodder=false]"
+    "trtr:manure_pen[fill=2,fodder=true]"
   ],
   "trtr:marble": [
     "trtr:marble"
@@ -3961,6 +3958,14 @@
     "trtr:pile_console[facing=west,running=false]",
     "trtr:pile_console[facing=east,running=true]",
     "trtr:pile_console[facing=east,running=false]"
+  ],
+  "trtr:pipe_mouth": [
+    "trtr:pipe_mouth[facing=north,waterlogged=false]",
+    "trtr:pipe_mouth[facing=east,waterlogged=false]",
+    "trtr:pipe_mouth[facing=south,waterlogged=false]",
+    "trtr:pipe_mouth[facing=west,waterlogged=false]",
+    "trtr:pipe_mouth[facing=up,waterlogged=false]",
+    "trtr:pipe_mouth[facing=down,waterlogged=false]"
   ],
   "trtr:piston_blower": [
     "trtr:piston_blower[facing=north,running=true]",

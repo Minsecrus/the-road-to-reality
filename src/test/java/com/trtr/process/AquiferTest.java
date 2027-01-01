@@ -14,7 +14,7 @@ class AquiferTest {
         return (long) z << 32 | x & 0xFFFFFFFFL;
     }
 
-    /** Valley fill with a river along x = 5. */
+    /** Valley fill with a river along x = 2. */
     private static final class Valley implements Aquifer.Land {
         final Aquifer.Ground ground;
         double rain;
@@ -31,7 +31,7 @@ class AquiferTest {
 
         @Override
         public boolean open(long cell) {
-            return (int) cell == 5;
+            return (int) cell == 2;
         }
 
         @Override
@@ -52,7 +52,7 @@ class AquiferTest {
         Aquifer aquifer = new Aquifer(valley);
         double[] rain = new double[1], river = new double[1];
         Aquifer.Captured captured = (cell, rate) -> {
-            if ((int) cell == 5) river[0] += 5 * rate; else rain[0] += 5 * rate;
+            if ((int) cell == 2) river[0] += 5 * rate; else rain[0] += 5 * rate;
         };
         double pumped = 0;
         for (int second = 0; second < 3000; second += 5) {
@@ -60,9 +60,9 @@ class AquiferTest {
             pumped += 5 * 100;
             aquifer.step(5, captured);
         }
-        double here = aquifer.lowered(at(0, 0)), near = aquifer.lowered(at(-1, 0)), far = aquifer.lowered(at(-4, 0)), riverward = aquifer.lowered(at(3, 0));
+        double here = aquifer.lowered(at(0, 0)), near = aquifer.lowered(at(-1, 0)), far = aquifer.lowered(at(-4, 0)), riverward = aquifer.lowered(at(1, 0));
         assertTrue(here > 1 && here < 5 && here > near && near > far && far > 0.001, here + ", " + near + ", " + far);
-        assertTrue(riverward < aquifer.lowered(at(-3, 0)), "The river holds the table up: " + riverward);
+        assertTrue(riverward < 0.95 * near, "The river holds the table up: " + riverward);
         double stored = 0;
         for (double lower : aquifer.saved().values()) stored += lower * Aquifer.Ground.FILL.storage;
         assertEquals(pumped, stored + rain[0] + river[0], 0.005 * pumped, "Every bucket came out of the ground, the rain or the river");
@@ -71,9 +71,9 @@ class AquiferTest {
         Aquifer read = new Aquifer(valley);
         aquifer.saved().forEach(read::restore);
         assertEquals(here, read.lowered(at(0, 0)), 1e-9);
-        for (int second = 0; second < 1200; second += 5) read.step(5, captured);
-        assertTrue(read.lowered(at(0, 0)) < 0.3 * here, "A day later most of it is back: " + read.lowered(at(0, 0)));
-        for (int second = 0; second < 20_000; second += 5) read.step(5, captured);
+        for (int second = 0; second < 2400; second += 5) read.step(5, captured);
+        assertTrue(read.lowered(at(0, 0)) < 0.3 * here, "Two days later most of it is back: " + read.lowered(at(0, 0)));
+        for (int second = 0; second < 40_000; second += 5) read.step(5, captured);
         assertTrue(read.isEmpty(), "and in the end nobody can tell");
 
         // Tight rock: the same pump draws it much deeper.

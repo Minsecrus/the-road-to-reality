@@ -367,11 +367,11 @@ def _opt(*names):
 
 
 shaped('carbide_lamp', ['CC', 'CJ'], {'C': 'minecraft:copper_ingot', 'J': 'glazed_jar'})
-shaped('air_compressor', ['IPI', 'ICI', 'IPI'], {'I': 'minecraft:iron_ingot', 'P': 'cast_iron_pipe', 'C': 'bored_cylinder'})
+shaped('air_compressor', ['IPI', 'ICI', 'IPI'], {'I': 'minecraft:iron_ingot', 'P': 'cast_iron_pipe', 'C': '#trtr:cylinders'})
 shaped('air_receiver', ['PIP', 'P P', 'PIP'], {'P': 'iron_plate', 'I': 'cast_iron_pipe'})
 shaped('pneumatic_drill', ['D', 'C', 'P'], {'D': 'drill_steel', 'C': 'bored_cylinder', 'P': 'cast_iron_pipe'})
 shaped('screw_pump', ['LG', 'LP'], {'L': '#minecraft:logs', 'G': 'wooden_gear', 'P': 'barrel_stave'})
-shaped('piston_pump', ['R', 'C', 'P'], {'R': 'wrought_iron_bar', 'C': 'bored_cylinder', 'P': 'cast_iron_pipe'})
+shaped('piston_pump', ['R', 'C', 'P'], {'R': 'wrought_iron_bar', 'C': '#trtr:cylinders', 'P': 'cast_iron_pipe'})
 shaped('incline_winder', ['SR', 'GP'], {'S': 'wooden_shaft', 'R': 'rope', 'G': 'wooden_gear', 'P': '#minecraft:planks'})
 shaped('percussion_drill', ['LRL', 'LDL', 'L L'], {'L': '#minecraft:logs', 'R': 'rope', 'D': 'drill_steel'})
 shaped('brine_well', ['P', 'P', 'U'], {'P': 'cast_iron_pipe', 'U': 'pump'})

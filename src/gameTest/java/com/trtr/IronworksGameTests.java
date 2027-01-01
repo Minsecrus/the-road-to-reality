@@ -39,7 +39,7 @@ import com.trtr.power.ShaftBlock;
 import com.trtr.process.BlastFurnaceRules;
 import com.trtr.process.CastIron;
 import com.trtr.process.CastIron.Casting;
-import com.trtr.process.IronworksFuels;
+import com.trtr.process.FurnaceFuel;
 import com.trtr.process.Ores;
 import com.trtr.process.Rolling;
 import com.trtr.process.SteamRules;
@@ -393,8 +393,8 @@ public class IronworksGameTests {
         helper.setBlock(BELL.north(2), IronworksModule.COPPER_BOILER.get());
         BoilerBlockEntity boiler = helper.getBlockEntity(BELL.north(2));
         boiler.boiler().setSafetyValve(true);
-        boiler.boiler().addWater(SteamRules.WATER_CAPACITY_MB, true);
-        boiler.boiler().addFuel(3 * IronworksFuels.COAL_JOULES);
+        boiler.boiler().addWater(5000, true);
+        for (int i = 0; i < 12; i++) boiler.boiler().addFuel(FurnaceFuel.COAL);
         boiler.boiler().ignite();
         use(helper, player, new ItemStack(Items.TORCH), CORE);
         double coal = 0, burnt = 0;
@@ -475,18 +475,20 @@ public class IronworksGameTests {
         for (int i = 0; i < 16; i++) use(helper, player, new ItemStack(Items.COAL), CORE);
         helper.assertTrue(furnace.fuelCount() == 16, "Coal on the grate");
         use(helper, player, new ItemStack(Items.TORCH), CORE);
-        for (int second = 0; second < 80; second++) furnace.stepSecond();
+        for (int second = 0; second < 120; second++) furnace.stepSecond();
         helper.assertTrue(furnace.temperature() >= Steelmaking.PUDDLE_MIN_K, "Coal and a tall chimney reach puddling heat: " + furnace.temperature());
         helper.assertTrue(furnace.progress() == 0, "Hot but not stirred: nothing happens");
         int needed = (int) Steelmaking.puddleSeconds(furnace.bath());
         helper.assertTrue(needed == 450, "Ninety seconds of stirring per pig");
         for (int second = 0; second < needed / 2; second++) {
+            if (furnace.fuelCount() < 8) use(helper, player, new ItemStack(Items.COAL), CORE);
             if (second % 5 == 0) use(helper, player, rabble, CORE);
             furnace.stepSecond();
         }
         helper.assertTrue(rabble.getDamageValue() > 0, "The rabble wears");
         helper.assertTrue(furnace.progress() > 0.45 && furnace.progress() < 0.56, "Half way: " + furnace.progress());
         for (int second = 0; second < needed / 2 + 5; second++) {
+            if (furnace.fuelCount() < 8) use(helper, player, new ItemStack(Items.COAL), CORE);
             if (second % 5 == 0) use(helper, player, rabble, CORE);
             furnace.stepSecond();
         }
@@ -520,7 +522,7 @@ public class IronworksGameTests {
         double start = furnace.carbonPercent();
 
         // without regenerators coke does not get there
-        for (int i = 0; i < 4; i++) use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
+        for (int i = 0; i < 16; i++) use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
         use(helper, player, new ItemStack(Items.TORCH), CORE);
         for (int second = 0; second < 200; second++) furnace.stepSecond();
         helper.assertTrue(!furnace.hot() && furnace.seconds() == 0, "Coke alone stops short of 1900 K: " + furnace.temperature());
@@ -528,8 +530,10 @@ public class IronworksGameTests {
         place(helper, CORE.east(), IronworksModule.HOT_BLAST_STOVE.get().defaultBlockState());
         place(helper, CORE.west(), IronworksModule.HOT_BLAST_STOVE.get().defaultBlockState());
         helper.assertTrue(furnace.regenerators() == 2, "Two regenerators");
-        for (int i = 0; i < 12; i++) use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
-        for (int second = 0; second < 400; second++) furnace.stepSecond();
+        for (int second = 0; second < 400; second++) {
+            if (furnace.fuelCount() < 8) use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
+            furnace.stepSecond();
+        }
         helper.assertTrue(furnace.hot() && furnace.seconds() > 200, "With preheated air it does: " + furnace.temperature());
         double middle = furnace.carbonPercent();
         helper.assertTrue(middle < start - 0.5 && middle > 0.3, "Carbon comes down slowly: " + start + " -> " + middle);
@@ -543,8 +547,14 @@ public class IronworksGameTests {
                 "Marked with where and when it was taken");
         // ore hurries it along
         use(helper, player, GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM), CORE);
-        furnace.stepSecond();
-        helper.assertTrue(furnace.carbonPercent() < middle - 0.05, "A lump of ore takes carbon out at once");
+        double drop = 0;
+        for (int second = 0; second < 200 && drop < 0.05; second++) { // the cold lump chills the bath; once that is white again the ore works all at once
+            if (furnace.fuelCount() < 8) use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
+            double was = furnace.carbonPercent();
+            furnace.stepSecond();
+            drop = was - furnace.carbonPercent();
+        }
+        helper.assertTrue(drop >= 0.05, "A lump of ore takes carbon out at once: " + drop + " at " + furnace.temperature());
         use(helper, player, ItemStack.EMPTY, CORE);
         int bars = count(player, ForgeModule.WROUGHT_IRON_BAR.get());
         helper.assertTrue(bars >= 20 && bars <= 22 && furnace.bath().isEmpty(), "Tapped as steel ingots: " + bars);
@@ -590,7 +600,7 @@ public class IronworksGameTests {
         helper.assertTrue(boiler.boiler().waterMb() == 1000 && player.getMainHandItem().is(Items.BUCKET), "A bucket of water");
         use(helper, player, new ItemStack(Items.COAL, 10), boilerPos);
         for (int i = 0; i < 9; i++) use(helper, player, player.getMainHandItem(), boilerPos);
-        helper.assertTrue(Math.abs(boiler.boiler().fuelJoules() - 10 * IronworksFuels.COAL_JOULES) < 1, "Ten coal: 33 MJ");
+        helper.assertTrue(Math.abs(boiler.boiler().fuelJoules() - 10 * FurnaceFuel.COAL.joules()) < 1, "Ten coal on the grate");
         use(helper, player, new ItemStack(IronworksModule.SAFETY_VALVE.get()), boilerPos);
         use(helper, player, new ItemStack(IronworksModule.PRESSURE_GAUGE.get()), boilerPos);
         use(helper, player, new ItemStack(IronworksModule.WATER_GAUGE.get()), boilerPos);
@@ -605,7 +615,8 @@ public class IronworksGameTests {
         MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(enginePos));
         helper.assertTrue(engine.output() == 0 && engine.stopped().equals("no_flywheel"), "A Watt engine needs a flywheel: " + engine.stopped());
         place(helper, flywheelPos, PowerModule.FLYWHEEL.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.X));
-        double fuelBefore = boiler.boiler().fuelJoules();
+        boiler.addWater(com.trtr.chem.Solution.water(3000));
+        double fuelBefore = boiler.boiler().fuelJoules(), waterBefore = boiler.boiler().waterMb();
         double hardest = 0;
         for (int second = 0; second < 20; second++) {
             boiler.stepSecond();
@@ -620,7 +631,8 @@ public class IronworksGameTests {
         Mixture rail = Compositions.of(mill.output());
         helper.assertTrue(Math.abs(IronProperties.ironMol(rail) - 20) < 1e-6, "Each rail holds the iron of two bars");
         helper.assertTrue(fuelBefore - boiler.boiler().fuelJoules() > 1e6, "And coal is burnt for it");
-        helper.assertTrue(boiler.boiler().waterMb() < 1000 && boiler.boiler().waterMb() > 990, "A condensing engine uses little water");
+        double boiled = 20 * SteamRules.Engine.WATT.steamWatts() / com.trtr.process.Solutions.VAPORISATION_J_PER_MB;
+        helper.assertTrue(boiler.boiler().waterMb() > waterBefore - 0.5 * boiled, "The condenser gives most of its water back: " + (waterBefore - boiler.boiler().waterMb()) + " of " + boiled);
 
         // out of water: the engine stops (and the fire is drawn before worse happens)
         var state = boiler.boiler();

@@ -66,9 +66,19 @@ public final class FarmerJob extends Profession {
                 (pos, state) -> state.isAir() && level.getBlockState(pos.below()).is(Blocks.FARMLAND));
         BlockPos sod = Work.nearest(level, station, radius, 0, worker.blockPosition(),
                 (pos, state) -> state.isAir() && tillable(level.getBlockState(pos.below())));
+        if (bed != null) {
+            // 地头的牌子上排了轮作的次序：照它拿种子，仓库里没有那一样才有什么种什么。
+            net.minecraft.world.level.block.Block turn = com.trtr.life.FieldStake.next(level, bed.below());
+            Predicate<ItemStack> planned = SEED.and(stack -> ((BlockItem) stack.getItem()).getBlock() == turn);
+            if (turn != null) {
+                if (worker.carried(planned) > 0) return new Task(bed, 10, () -> sow(worker, level, bed, planned));
+                Task seeds = fetch(worker, level, planned, SEEDS_PER_TRIP);
+                if (seeds != null) return seeds;
+            }
+        }
         if (bed != null || sod != null) {
             if (worker.carried(SEED) > 0) {
-                return bed != null ? new Task(bed, 10, () -> sow(worker, level, bed))
+                return bed != null ? new Task(bed, 10, () -> sow(worker, level, bed, SEED))
                         : new Task(sod, 20, () -> till(level, sod.below()));
             }
             Task seeds = fetch(worker, level, SEED, SEEDS_PER_TRIP);
@@ -110,13 +120,13 @@ public final class FarmerJob extends Profession {
         }
     }
 
-    private static void sow(SettlerEntity worker, ServerLevel level, BlockPos pos) {
+    private static void sow(SettlerEntity worker, ServerLevel level, BlockPos pos, Predicate<ItemStack> which) {
         if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.below()).is(Blocks.FARMLAND)) return;
-        ItemStack seed = worker.takeCarried(SEED);
+        ItemStack seed = worker.takeCarried(which);
         CropBlock crop = cropOf(seed);
         if (crop != null) {
             level.setBlock(pos, crop.defaultBlockState(), 3);
-            com.trtr.life.SoilEvents.sown(level, pos);
+            com.trtr.life.SoilEvents.sown(level, pos, seed);
         }
     }
 

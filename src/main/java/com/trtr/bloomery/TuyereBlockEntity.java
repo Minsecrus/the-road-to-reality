@@ -1,17 +1,15 @@
 package com.trtr.bloomery;
 
 import com.trtr.forge.BlastTarget;
-import com.trtr.power.BlastReceiver;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 风口（docs/013 竖炉）：把风箱的风交给炉子。风箱认 {@link BlastTarget}，活塞鼓风机认 {@link BlastReceiver}，
- * 两边是同一个意思。每个风口各记各的风量，同时送风的风口数决定风口温度。
+ * 风口（docs/013 竖炉）：把风箱的风交给炉子。每个风口各记各的风，几只风口的风加在一起烧炉缸里的炭。
  */
-public class TuyereBlockEntity extends BlockEntity implements BlastTarget, BlastReceiver {
+public class TuyereBlockEntity extends BlockEntity implements BlastTarget {
     public TuyereBlockEntity(BlockPos pos, BlockState state) {
         super(BloomeryModule.TUYERE_ENTITY.get(), pos, state);
     }
@@ -21,14 +19,9 @@ public class TuyereBlockEntity extends BlockEntity implements BlastTarget, Blast
     }
 
     @Override
-    public boolean blast() {
+    public boolean blow(double mol, double kelvin) {
         BloomeryBlockEntity furnace = furnace();
-        return furnace != null && furnace.blast(worldPosition);
-    }
-
-    @Override
-    public void pump() {
-        blast();
+        return furnace != null && furnace.blow(worldPosition, mol, kelvin);
     }
 
     @Override

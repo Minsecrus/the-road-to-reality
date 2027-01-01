@@ -123,7 +123,11 @@ public final class WaterLedger {
     }
 
     /** 某个设备在 cell 每秒取走 rate mB（负数是放回来）。 */
-    public record Use(long cell, double rate, long at) {}
+    public record Use(long cell, double rate, long at, int lasts) {
+        public Use(long cell, double rate, long at) {
+            this(cell, rate, at, USE_EXPIRES);
+        }
+    }
 
     /** 一处水里有什么，折成 {@link #REFERENCE_MB} 那么大一片水里的量；warmerK 是比天然水温高几度。 */
     public record Reading(Mixture dissolved, Mixture solids, double nutrients, double warmerK) {}
@@ -193,7 +197,7 @@ public final class WaterLedger {
         sweptAt = now;
         for (Iterator<Use> iterator = uses.values().iterator(); iterator.hasNext();) {
             Use use = iterator.next();
-            if (now > use.at() + USE_EXPIRES || now < use.at()) {
+            if (now > use.at() + use.lasts() || now < use.at()) {
                 spread(use.cell(), use.rate(), 0);
                 iterator.remove();
             }
@@ -206,8 +210,13 @@ public final class WaterLedger {
 
     /** 记下 who 此刻在 cell 每秒取走 rate mB（负数是放回）；同一个 who 再报就是改数，不是再加一份。 */
     public void use(long who, long cell, double rate, long now) {
+        use(who, cell, rate, USE_EXPIRES, now);
+    }
+
+    /** 同上，不再报也算到 lasts 刻以后：一天结一次账的（浇地）用它。 */
+    public void use(long who, long cell, double rate, int lasts, long now) {
         expire(now);
-        Use before = rate == 0 ? uses.remove(who) : uses.put(who, new Use(cell, rate, now));
+        Use before = rate == 0 ? uses.remove(who) : uses.put(who, new Use(cell, rate, now, lasts));
         if (before != null && before.cell() == cell) {
             spread(cell, before.rate(), rate);
         } else {

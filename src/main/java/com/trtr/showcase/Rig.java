@@ -340,6 +340,8 @@ public final class Rig {
     /** A lit campfire. */
     public void campfire(int x, int y, int z) {
         set(x, y, z, net.minecraft.world.level.block.Blocks.CAMPFIRE.defaultBlockState());
+        net.minecraft.world.level.block.entity.BlockEntity fire = be(x, y, z);
+        if (fire != null) com.trtr.heat.Fires.setCampfireJoules(fire, 1e12); // nobody tends the fires in the hall
     }
 
     /**

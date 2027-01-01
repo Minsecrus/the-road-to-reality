@@ -49,24 +49,24 @@ final class CrucibleSheets {
 
     static void register(Map<String, Consumer<SceneCanvas>> sheets) {
         Die sword = mold("sword"), axe = mold("axe"), ingot = mold("ingot");
-        sheet(sheets, "raw", 293, pot(List.of(GANGUE, GREEN), .44, 69, 0, 0, false, Pal.COPPER, 2), hearth(false, false, 1, 3), 0, false, 1299, sword, axe, Die.EMPTY);
-        sheet(sheets, "black", 1290, pot(List.of(BLACKENED, BLACK), .55, 89, 0, 0, false, Pal.COPPER, 2), hearth(true, false, 3, 0), 0, false, 1299, sword, axe, ingot);
-        sheet(sheets, "beads", 1290, pot(List.of(SOOTY, COAL), .6, 49, 40, 0, false, Pal.COPPER, 0), hearth(true, false, 3, 0), 0, true, 1299,
+        sheet(sheets, "raw", 293, pot(List.of(GANGUE, GREEN), .44, 69, 0, 0, false, Pal.COPPER, 2), hearth(false, false, 1, 6), 0, false, 1239, sword, axe, Die.EMPTY);
+        sheet(sheets, "black", 1268, pot(List.of(BLACKENED, BLACK), .55, 89, 0, 0, false, Pal.COPPER, 2), hearth(true, false, 3, 0), 0, false, 1278, sword, axe, ingot);
+        sheet(sheets, "beads", 1268, pot(List.of(SOOTY, COAL), .6, 49, 40, 0, false, Pal.COPPER, 0), hearth(true, false, 3, 0), 0, true, 1278,
                 aimed("sword", 1, 1.2), aimed("axe", .9, 1.1), ingot);
-        sheet(sheets, "molten", 1500, pot(List.of(SOOTY), .55, 49, 40, 40, true, Pal.COPPER, 0), hearth(true, true, 3, 0), .4, false, 1545,
+        sheet(sheets, "molten", 1500, pot(List.of(SOOTY), .55, 49, 40, 40, true, Pal.COPPER, 0), hearth(true, true, 3, 0), .4, false, 1543,
                 cast("sword", Pal.COPPER, 1, true, true), aimed("axe", .5, .5), cast("ingot", Pal.COPPER, .4, false, true));
         sheet(sheets, "cake", 700, pot(List.of(SOOTY), .55, 49, 40, 40, false, Pal.COPPER, 0), hearth(false, false, 0, 1), -1, false, 0,
                 cast("sword", Pal.COPPER, 0, false, true), axe, cast("ingot", Pal.COPPER, 0, false, false));
-        sheet(sheets, "half_cake", 1250, pot(List.of(SOOTY, GREEN, BLACK), .6, 30, 30, 15, false, Pal.COPPER, 1), hearth(true, false, 8, 0), 0, false, 1299,
+        sheet(sheets, "half_cake", 1250, pot(List.of(SOOTY, GREEN, BLACK), .6, 30, 30, 15, false, Pal.COPPER, 1), hearth(true, false, 8, 0), 0, false, 1278,
                 mold("pickaxe"), mold("shovel"), mold("hoe"));
         Pot shut = new Pot(false, false, 4, .5, List.of(), 0, 0, 0, false, Pal.COPPER, false, 0, false);
-        sheets.put("crucible_shut", c -> CrucibleScene.paint(c, 1.3, new View(1420, shut, new Hearth(true, true, 4, 3, 0, false, 1.2, 0), Blower.SHAFT, .5, false, 1545, 1358,
+        sheets.put("crucible_shut", c -> CrucibleScene.paint(c, 1.3, new View(1420, shut, new Hearth(true, true, 4, 3, 0, false, 1.2, 0), Blower.SHAFT, .5, false, 1543, 1358,
                 List.of(mold("knife"), mold("bell"), mold("plate")))));
-        sheet(sheets, "tin", 720, pot(List.of(), .3, 2, 45, 45, true, TIN, 0), new Hearth(true, false, 0, 3, 1, true, .4, 0), 0, false, 1150,
+        sheet(sheets, "tin", 720, pot(List.of(), .3, 2, 45, 45, true, TIN, 0), new Hearth(true, false, 0, 3, 1, true, .4, 0), 0, false, 1181,
                 cast("ingot", TIN, 1, true, true), cast("knife", LEAD, 0, false, true), cast("bell", BRONZE, 0, false, false));
-        sheet(sheets, "matte", 1380, pot(List.of(SOOTY), .5, 40, 30, 0, false, MATTE, 0), hearth(true, false, 2, 0), 0, false, 1299, sword, axe, ingot);
+        sheet(sheets, "matte", 1380, pot(List.of(SOOTY), .5, 40, 30, 0, false, MATTE, 0), hearth(true, false, 2, 0), 0, false, 1278, sword, axe, ingot);
         Pot brim = new Pot(true, true, 0, 1, List.of(GANGUE, stone(0x3b2f2a, 50, false), COAL), 120, 0, 0, false, Pal.COPPER, true, 0, false);
-        sheets.put("crucible_brim", c -> CrucibleScene.paint(c, 1.3, new View(293, brim, hearth(false, false, 4, 0), Blower.TREADLE, 0, false, 1299, 1358, List.of(sword, axe, ingot))));
+        sheets.put("crucible_brim", c -> CrucibleScene.paint(c, 1.3, new View(293, brim, hearth(false, false, 4, 0), Blower.TREADLE, 0, false, 1100, 1358, List.of(sword, axe, ingot))));
     }
 
     private CrucibleSheets() {}

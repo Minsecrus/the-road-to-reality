@@ -37,6 +37,14 @@ public final class MineWater {
         return MechanicalPower.pump(head) * PISTON_MB_PER_SECOND / MechanicalPower.PUMP_MB_PER_SECOND;
     }
 
+    /**
+     * 缸不圆 form 微米，提 head 格高的水还剩几成没从活塞边上漏回去。水压把皮碗撑开贴在缸壁上，跟得上一毫米；
+     * 再宽的缝，水照 √(2gh) 冲下去（缝口收缩，打六折）。
+     */
+    public static double pistonKept(double form, int head) {
+        return Fits.kept(form, 1000, 0.6 * 1000 * Math.sqrt(2 * 9.81 * Math.max(1, head)), PISTON_MB_PER_SECOND / 1000);
+    }
+
     /** 斜井绞车一次拉一辆车，最远这么多格；功率同提升机（每 10 格高差 300 W）。 */
     public static final int INCLINE_REACH = 32;
     public static final double INCLINE_SPEED = 0.3;
@@ -44,6 +52,14 @@ public final class MineWater {
     /** 空压机：4 kW 每秒压 0.5 mol（约 7 atm，8 kJ/mol）；一只储气罐 200 mol（018 钢瓶）。 */
     public static final double AIR_COMPRESSOR_WATTS = 4000;
     public static final double AIR_MOL_PER_SECOND = 0.5;
+    /**
+     * 缸不圆 form 微米，压进罐里的气还剩几成。铁环跟得上零点一毫米；八个大气压的空气从缝里漏，每平方米每秒约 66 kmol，
+     * 一圈里只有压到头的那十分之一时间顶着这么高的压力。
+     */
+    public static double compressorKept(double form) {
+        return Fits.kept(form, 100, 66_000 * 0.1, AIR_MOL_PER_SECOND);
+    }
+
     public static final double AIR_RECEIVER_MOL = 200;
     /** 风钻的风管够得着的距离。 */
     public static final int AIR_HOSE_BLOCKS = 16;

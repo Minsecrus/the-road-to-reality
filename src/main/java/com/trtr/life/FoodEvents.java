@@ -73,6 +73,7 @@ public final class FoodEvents {
     /** 吃下一件食物之后：腐坏的给饥饿效果；记入饮食记录并结算多样性加成。 */
     public static void ate(Player player, ItemStack food) {
         if (!food.has(DataComponents.FOOD)) return;
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel level) LatrineBlock.eaten(level, player.blockPosition(), food, false);
         if (Perishables.spoiled(food, player.level())) {
             player.addEffect(new MobEffectInstance(MobEffects.HUNGER, SPOILED_HUNGER_TICKS, 1));
             player.displayClientMessage(Component.translatable("message.trtr.ate_spoiled"), true);
@@ -113,6 +114,8 @@ public final class FoodEvents {
                 && BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(TRTR.MODID)) {
             lines.add(Component.translatable("tooltip.trtr." + id).withStyle(ChatFormatting.GRAY));
         }
+        Component strain = SoilEvents.describe(SoilEvents.strainOf(stack));
+        if (strain != null) lines.add(Component.translatable("tooltip.trtr.strain", strain).withStyle(ChatFormatting.GREEN));
         Player player = event.getEntity();
         if (player == null) return;
         Freshness.Kind kind = Perishables.kind(stack);

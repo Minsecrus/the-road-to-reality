@@ -52,8 +52,8 @@ public final class Aquifer {
         void from(long cell, double milliBuckets);
     }
 
-    /** 漏斗里的雨水把它填平的时间尺度：现实里一个湿季，约合游戏里的一天。 */
-    public static final double RECOVERY_SECONDS = 1200;
+    /** 雨水把漏斗填平的时间尺度：现实里一个湿季，这里两天。漏斗也就铺开两三格（区块）远。 */
+    public static final double RECOVERY_SECONDS = 2400;
     /** 差这么几米就算平了，往外也不再铺开，米。 */
     private static final double FLAT = 0.01;
     private static final int SIDES = 4;

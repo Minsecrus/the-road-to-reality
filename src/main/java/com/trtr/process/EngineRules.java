@@ -22,7 +22,30 @@ import com.trtr.chem.TRTRSubstances;
  */
 public final class EngineRules {
     /** 点火的办法。它决定吃什么。 */
-    public enum Cycle { GAS, SPARK, DIESEL }
+    public enum Cycle {
+        /**
+         * 点火花的，压缩只是多使点劲，漏掉七成才点不着。柴油机的火是压出来的：压到十六分之一，空气升到 770 K 上下，
+         * 漏掉一成，又冷了三十度，喷进去的油来不及着。
+         */
+        GAS(0.3), SPARK(0.3), DIESEL(0.9);
+
+        /** 压缩冲程末了缸里至少要剩下几成的气，才着得了火。 */
+        public final double compression;
+
+        Cycle(double compression) {
+            this.compression = compression;
+        }
+    }
+
+    /** 活塞环跟得上气缸不圆的这么多，微米。 */
+    private static final double RINGS_FOLLOW = 50;
+    /** 缸里一份新鲜空气，kg；压缩最后那一下约 0.1 s，十来个大气压的热空气每平方米每秒漏掉 2400 kg。 */
+    private static final double CHARGE_KG = 0.033, SQUEEZE_SECONDS = 0.1, AIR_FLUX = 2400;
+
+    /** 气缸不圆 form 微米，压缩完还剩几成的气。 */
+    public static double compression(double form) {
+        return Fits.kept(form, RINGS_FOLLOW, AIR_FLUX, CHARGE_KG / SQUEEZE_SECONDS);
+    }
 
     /**
      * watts 轴功率；efficiency 满负荷有效效率；idle 空转耗油占满负荷的比例；jacket 热量进缸套水的比例；
@@ -113,7 +136,7 @@ public final class EngineRules {
         if (moles <= 0) return 0;
         double oxygen = 0.5 * gas.amountOf(TRTRSubstances.CARBON_MONOXIDE) + 0.5 * gas.amountOf(TRTRSubstances.HYDROGEN)
                 + 2 * gas.amountOf(IronworksChemistry.METHANE);
-        return IronworksFuels.gasJoules(gas) / (moles + oxygen / 0.21);
+        return Combustion.joules(gas) / (moles + oxygen / 0.21);
     }
 
     // ---- 废气
@@ -130,7 +153,7 @@ public final class EngineRules {
     /** 这份油气烧过以后的废气（水汽不计）。 */
     public static Mixture exhaust(Cycle cycle, Mixture burnt) {
         double monoxide = monoxideShare(cycle);
-        if (cycle == Cycle.GAS) return IronworksFuels.burnGas(burnt, 1 - monoxide);
+        if (cycle == Cycle.GAS) return Combustion.burnGas(burnt, 1 - monoxide);
         double carbon = 0, sulfur = 0;
         for (var entry : burnt.asMap().entrySet()) {
             var atoms = entry.getKey().formula().atoms();
@@ -147,8 +170,8 @@ public final class EngineRules {
     public static final double BOIL_K = 373;
     /** 机油结焦、活塞胀死的机身温度，K。 */
     public static final double SEIZE_K = 450;
-    private static final double WATER_J_PER_MB_K = 4.18;
-    private static final double STEAM_J_PER_MB = 2257;
+    private static final double WATER_J_PER_MB_K = Solutions.SPECIFIC_HEAT;
+    private static final double STEAM_J_PER_MB = Solutions.VAPORISATION_J_PER_MB;
     /** 散热器按满负荷时水温 90 ℃ 配，留三成余量。 */
     private static final double RADIATOR_MARGIN = 1.3;
     private static final double RADIATOR_DROP_K = 70;
@@ -185,6 +208,8 @@ public final class EngineRules {
         private double water, kelvin = Heat.AMBIENT_K, oil, wear, charge = -1, spin;
         private boolean running, radiator, starter;
         private String stopped = "cold";
+        /** 压缩完还剩几成的气：看气缸镗得多圆。装机的时候就定了，不随状态存。 */
+        private double compression = 1;
 
         public Motor(Model model) {
             this.model = model;
@@ -261,6 +286,9 @@ public final class EngineRules {
         /** 装上电瓶（剩多少电）；负数是拆下来。 */
         public void setCharge(double joules) { charge = joules < 0 ? -1 : Math.min(BATTERY_JOULES, joules); }
 
+        public void setCompression(double share) { compression = share; }
+        public double compression() { return compression; }
+
         /** 换活塞环、重浇轴瓦。 */
         public void repair() {
             wear = 0;
@@ -268,12 +296,13 @@ public final class EngineRules {
         }
 
         private double joules() {
-            return model.cycle == Cycle.GAS ? IronworksFuels.gasJoules(fuel) : Oils.joules(fuel);
+            return model.cycle == Cycle.GAS ? Combustion.joules(fuel) : Oils.joules(fuel);
         }
 
         /** 现在转不起来的原因；转得起来返回 null。 */
         public String trouble() {
             if (wear >= 1) return "seized";
+            if (compression < model.cycle.compression) return "no_compression";
             if (model.cycle == Cycle.GAS) {
                 if (fuel.totalMoles() < 0.05 * model.tankMb) return "no_gas";
                 if (chargeJoules(fuel) < LEANEST_CHARGE) return "lean_gas";
@@ -292,7 +321,7 @@ public final class EngineRules {
         /** 此刻的力气占额定的比例：气瘦、油不对都打折扣。 */
         public double strength() {
             if (!running) return 0;
-            return model.cycle == Cycle.GAS ? clamp(chargeJoules(fuel) / FULL_CHARGE) : 1 - unsuited(model.cycle, fuel);
+            return compression * (model.cycle == Cycle.GAS ? clamp(chargeJoules(fuel) / FULL_CHARGE) : 1 - unsuited(model.cycle, fuel));
         }
 
         /** 盘一把车。转得够快就试着点火，返回着了没有；没着看 {@link #stopped}。 */
@@ -356,6 +385,11 @@ public final class EngineRules {
                 stop("seized");
             }
             return gas;
+        }
+
+        /** 缸套里的热被旁边的水箱接走了这么多。 */
+        public void cooledBy(double joules) {
+            kelvin -= joules / (model.heatCapacity + WATER_J_PER_MB_K * water);
         }
 
         private void cool(double heat, double ambientK) {

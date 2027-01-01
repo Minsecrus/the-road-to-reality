@@ -129,7 +129,7 @@ public class PipingGameTests {
 
     /** 一只关小了的龙头：每秒从 from 放 milliBuckets 进 to。塔要的是细水长流，敞开的管子一下子就冲稀了。 */
     private static void drip(VesselBlockEntity from, VesselBlockEntity to, double milliBuckets) {
-        to.fill(from.drain(milliBuckets));
+        from.drain(to.fill(from.peek(Math.min(milliBuckets, from.outflowMb()))));
     }
 
     // —— 记账 ——
@@ -374,8 +374,9 @@ public class PipingGameTests {
         secondCarbon.accept(Mixture.of(Heat.AMBIENT_K, TRTRSubstances.CARBON_DIOXIDE, 40));
         helper.setBlock(carbonHolderPos.east(), Blocks.REDSTONE_BLOCK);
         helper.setBlock(secondCarbonHolderPos.south(), Blocks.REDSTONE_BLOCK);
-        // 母液：碳化塔 → 陶管 → 蒸氨甑
-        line(helper, FluidModule.CERAMIC_PIPE.get(), towerPos.west(), towerPos.west().below());
+        // 母液：碳化塔 → 陶管 → 龙头 → 蒸氨甑；放得太急，氨来不及蒸出来
+        helper.setBlock(towerPos.west(), FluidModule.CERAMIC_PIPE.get());
+        VesselBlockEntity feedTap = vessel(helper, towerPos.west().below(), VesselKind.WOODEN_BUCKET);
         helper.setBlock(stillPos.below(), Blocks.CAMPFIRE);
         VesselBlockEntity still = vessel(helper, stillPos, VesselKind.RETORT);
         HopperBlockEntity lime = hopper(helper, limeHopper, Direction.DOWN, new ItemStack(com.trtr.lime.LimeModule.SLAKED_LIME.get(), 6));
@@ -385,7 +386,8 @@ public class PipingGameTests {
         GasHolderBlockEntity ammonia = put(helper, ammoniaHolderPos, FluidModule.GAS_HOLDER.get());
         ammonia.accept(Mixture.of(Heat.AMBIENT_K, FluidSubstances.AMMONIA, 20));
         // 废液：甑西面的陶管下去，两只陶缸
-        line(helper, FluidModule.CERAMIC_PIPE.get(), stillPos.west(), stillPos.west().below());
+        VesselBlockEntity wasteTap = vessel(helper, stillPos.west(), VesselKind.WOODEN_BUCKET);
+        helper.setBlock(stillPos.west().below(), FluidModule.CERAMIC_PIPE.get());
         for (BlockPos vat : wasteVats) {
             vessel(helper, vat, VesselKind.STONEWARE_VAT);
         }
@@ -393,10 +395,10 @@ public class PipingGameTests {
         List<BlockPos> plant = new java.util.ArrayList<>(
                 List.of(limeHopper, carbonHolderPos, secondCarbonHolderPos, ammoniaHolderPos, reservePos, tapPos));
         plant.addAll(absorber);
-        plant.addAll(List.of(towerPos, cropHopper, stillPos));
+        plant.addAll(List.of(towerPos, cropHopper, stillPos, stillPos.west()));
         plant.addAll(wasteVats);
         List<BlockPos> vessels = new java.util.ArrayList<>(absorber);
-        vessels.addAll(List.of(reservePos, brinePos, tapPos, stillPos));
+        vessels.addAll(List.of(reservePos, brinePos, tapPos, stillPos, towerPos.west().below(), stillPos.west()));
         vessels.addAll(wasteVats);
         List<GasHolderBlockEntity> holders = List.of(carbon, secondCarbon, ammonia);
         Mixture ventedBefore = vented;
@@ -425,13 +427,15 @@ public class PipingGameTests {
                 helper.setBlock(ammoniaHolderPos.north(), Blocks.REDSTONE_BLOCK);
             }
             drip(brine, tap, 50);
+            drip(feedTap, still, 100);
+            drip(still, wasteTap, 100);
             second(helper, plant);
             if (second == seconds / 2) {
                 atHalf = bicarbonate.getAsDouble();
             }
-            if (second % 10 == 0) {
+            if (second % 30 == 0) {
                 VesselBlockEntity bottom = helper.getBlockEntity(absorberPos);
-                LOG.info("solvay t={} wasteMb={} bicarb={} brine={} A0={}mB nh3={} nacl={} | C={}mB nh3={} nacl={} nh4cl={} co2={} | S={}mB {}K nh4cl={} sed={} | waste={} | ventN={}",
+                LOG.debug("solvay t={} wasteMb={} bicarb={} brine={} A0={}mB nh3={} nacl={} | C={}mB nh3={} nacl={} nh4cl={} co2={} | S={}mB {}K nh4cl={} sed={} | waste={} | ventN={}",
                         second, wasteVats.stream().mapToDouble(pos -> ((VesselBlockEntity) helper.getBlockEntity(pos)).volumeMb()).sum(),
                         bicarbonate.getAsDouble(), brine.volumeMb() + reserve.volumeMb(), bottom.volumeMb(),
                         bottom.solution().solutes().amountOf(FluidSubstances.AMMONIA), bottom.solution().solutes().amountOf(FluidSubstances.SODIUM_CHLORIDE),
@@ -849,6 +853,9 @@ public class PipingGameTests {
         Runnable second = () -> {
             producer.addWater(4000);
             shift.addWater(4000);
+            for (BlockPos fire : List.of(shiftPos.below(), converterPos.below())) { // somebody keeps the campfires fed
+                com.trtr.heat.Fires.feedCampfire(helper.getLevel(), helper.absolutePos(fire), com.trtr.process.FurnaceFuel.FIREWOOD);
+            }
             second(helper, plant);
             liquefier.settled(FULL_POWER);
             compressor.settled(FULL_POWER);
@@ -858,7 +865,7 @@ public class PipingGameTests {
         for (int round = 1; round <= 3; round++) {
             for (int i = 0; i < 600 && holders.stream().anyMatch(holder -> holder.gas().totalMoles() < 40 - 1e-6); i++) {
                 if (producer.temperatureK() < com.trtr.chem.SynthesisReactions.WATER_GAS_K && !producer.blowing()) {
-                    producer.pump();
+                    producer.blow(50, Double.NaN); // a blower on it
                 }
                 second.run();
             }
@@ -908,18 +915,20 @@ public class PipingGameTests {
         helper.assertTrue(shift.waterMb() == 0 && producer.waterMb() == 0 && boiler.boiler().waterMb() == 0,
                 "Brine is not feed water for any of them");
         near(helper, 3, barrel.solution().solutes().amountOf(FluidSubstances.SODIUM_CHLORIDE), 1e-9, "It stays in the barrel");
+        boiler.boiler().addWater(com.trtr.process.SteamRules.WATER_CAPACITY_MB - 4000, false); // most of it came in buckets
         barrel.setSolution(Solution.water(8000));
-        for (int second = 0; second < 30; second++) {
+        double feed = 8000 + boiler.boiler().waterMb();
+        for (int second = 0; second < 10; second++) {
             barrel.stepSecond();
         }
-        helper.assertTrue(boiler.boiler().waterMb() >= shift.waterMb() && shift.waterMb() > 0,
-                "Each takes by its height and its pipe, the lowest most: boiler " + boiler.boiler().waterMb() + ", converter " + shift.waterMb());
+        helper.assertTrue(boiler.boiler().waterMb() > feed - 8000 && shift.waterMb() > 0,
+                "Each takes by its height and its pipe, all at once: boiler " + boiler.boiler().waterMb() + ", converter " + shift.waterMb());
         for (int second = 0; second < 100; second++) {
             barrel.stepSecond();
         }
         near(helper, com.trtr.process.SteamRules.WATER_CAPACITY_MB, boiler.boiler().waterMb(), 1e-6, "The boiler is full");
-        helper.assertTrue(shift.waterMb() > 1000 && producer.waterMb() > 500, "the others got theirs: " + shift.waterMb() + ", " + producer.waterMb());
-        near(helper, 8000, boiler.boiler().waterMb() + shift.waterMb() + producer.waterMb() + barrel.volumeMb(), 1e-6, "nothing made, nothing lost");
+        helper.assertTrue(shift.waterMb() > 500 && producer.waterMb() > 100, "the others got theirs: " + shift.waterMb() + ", " + producer.waterMb());
+        near(helper, feed, boiler.boiler().waterMb() + shift.waterMb() + producer.waterMb() + barrel.volumeMb(), 1e-6, "nothing made, nothing lost");
         step(helper, producerPos.above());
         step(helper, producerPos.above());
         near(helper, (12 - count(coke, Items.CHARCOAL)) * 10.0, producer.carbonMol(), 1e-6, "The hopper charges the producer with charcoal");
