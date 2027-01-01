@@ -253,6 +253,7 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity implements com
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
         if (held.is(IronworksModule.MILL_ROLL.get())) {
+            if (turning(player)) return;
             if (addRoll(held)) held.consume(1, player);
         } else {
             insert(held);
@@ -260,9 +261,16 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity implements com
         player.displayClientMessage(millStatus(), true);
     }
 
+    /** 辊还转着，装不上也卸不下。 */
+    private boolean turning(Player player) {
+        if (speed() > 0) player.displayClientMessage(Component.translatable("message.trtr.bearing.stop_first"), true);
+        return speed() > 0;
+    }
+
     @Override
     public void useEmpty(Player player) {
         if (player.isShiftKeyDown() && !rolls.isEmpty()) {
+            if (turning(player)) return;
             takeRolls().forEach(stack -> KnappingMenu.give(player, stack));
         } else if (!output.isEmpty()) {
             KnappingMenu.give(player, takeOutput());

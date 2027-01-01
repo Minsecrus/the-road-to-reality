@@ -120,7 +120,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
     /** 换刀那样活的名字：守床子的机工自己也会做。 */
     public static final String CUTTING = "cutter";
 
-    /** 刀钝了换一把快的；钝的那把拿去磨。丝杠磨松了多少、换哪一根，看要车多准的活，机工自己定。 */
+    /** 刀钝了换一把快的；钝的那把拿去磨。换刀时退开刀架就行，不用停整根轴。丝杠磨松了多少、换哪一根，看要车多准的活，机工自己定。 */
     @Override
     @org.jetbrains.annotations.Nullable
     protected com.trtr.upkeep.Fault ailment() {
@@ -128,7 +128,7 @@ public class MachineToolBlockEntity extends MechanicalBlockEntity {
         boolean wheel = tool() == Tool.GRINDER;
         var keen = new com.trtr.upkeep.Fault.Spare(stack -> isCutter(stack) && Workpieces.wear(stack) < 0.25, wheel ? cutter.copyWithCount(1) : new ItemStack(cutter.getItem()), 1);
         return com.trtr.upkeep.Fault.of(this, wheel ? "cutter.wheel" : "cutter.blunt", CUTTING, dull >= 1 ? com.trtr.upkeep.Fault.Urgency.BAD : com.trtr.upkeep.Fault.Urgency.SOON,
-                speed() > 0 ? com.trtr.upkeep.Fault.First.STOP : com.trtr.upkeep.Fault.First.NOTHING, 50, java.util.List.of(keen), who -> who.click(worldPosition, keen.part()));
+                com.trtr.upkeep.Fault.First.NOTHING, 50, java.util.List.of(keen), who -> who.click(worldPosition, keen.part()));
     }
 
     /** 装着的走刀丝杠；没有返回空。 */

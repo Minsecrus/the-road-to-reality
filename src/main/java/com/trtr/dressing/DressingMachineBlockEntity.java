@@ -425,6 +425,10 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
 
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (kind() == Kind.JAW_CRUSHER && isPlate(held) && speed() > 0) {
+            player.displayClientMessage(Component.translatable("message.trtr.bearing.stop_first"), true);
+            return;
+        }
         ItemStack worn = fitPlate(held);
         if (worn != null) {
             if (!worn.isEmpty()) KnappingMenu.give(player, worn);
