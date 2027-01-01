@@ -247,23 +247,27 @@ public class ElectricGameTests {
         furnace.setOn(false);
         helper.assertTrue(settle(helper, furnacePos).demand() == 0 && !fuse.isOpen(), "With the furnace off nothing trips");
 
-        // Without a fuse: the wire itself burns, and sets the planks beside it alight.
+        // Without a fuse: the wire itself burns through in one place, and sets the planks beside it alight.
         bank(helper, new BlockPos(1, 1, 5));
-        BlockPos burnt = new BlockPos(2, 1, 5);
-        wire(helper, burnt, pureCopper());
-        wire(helper, new BlockPos(3, 1, 5), pureCopper());
-        helper.setBlock(new BlockPos(2, 1, 6), Blocks.OAK_PLANKS);
+        List<BlockPos> line = List.of(new BlockPos(2, 1, 5), new BlockPos(3, 1, 5));
+        for (BlockPos span : line) {
+            wire(helper, span, pureCopper());
+            helper.setBlock(span.south(), Blocks.OAK_PLANKS);
+        }
         ElectricFurnaceBlockEntity second = place(helper, new BlockPos(4, 1, 5), ElectricModule.ARC_FURNACE.get());
         rewire(helper);
         second.insert(new ItemStack(ElectricModule.GRAPHITE_ELECTRODE.get()));
         second.setSetpoint(ElectricHeat.ARC_K);
         second.setOn(true);
         settle(helper, new BlockPos(4, 1, 5));
-        helper.assertTrue(helper.getBlockState(burnt).is(Blocks.FIRE), "The wire next to wood burns and lights it: " + helper.getBlockState(burnt));
-        helper.assertTrue(helper.getBlockState(new BlockPos(3, 1, 5)).isAir(), "The other span melts away");
+        BlockPos burnt = line.stream().filter(span -> helper.getBlockState(span).is(Blocks.FIRE)).findFirst().orElse(null);
+        helper.assertTrue(burnt != null, "The wire next to wood burns and lights it");
+        helper.assertTrue(line.stream().filter(span -> helper.getBlockState(span).is(ElectricModule.OVERHEAD_WIRE.get())).count() == 1, "Once it has parted there is no current left to burn the other");
         helper.assertTrue(settle(helper, new BlockPos(4, 1, 5)).ratio() == 0, "And the furnace is cut off");
-        helper.setBlock(burnt, Blocks.AIR);
-        helper.setBlock(new BlockPos(2, 1, 6), Blocks.AIR);
+        for (BlockPos span : line) {
+            helper.setBlock(span, Blocks.AIR);
+            helper.setBlock(span.south(), Blocks.AIR);
+        }
 
         // A switch is a fuse you work by hand; meters read what passes.
         chargedBattery(helper, new BlockPos(6, 3, 1), ElectricSources.LEAD_ACID_JOULES);

@@ -42,7 +42,9 @@ public final class FieldLooks {
         /** 盐重，叶尖焦白。 */ SALTED,
         /** 连作，长得稀，根是黑的。 */ SPARSE,
         /** 积水，根沤烂了，整株发灰黄。 */ DROWNED,
-        /** 天冷，缩着不长，叶子发红发暗。 */ CHILLED;
+        /** 天冷，缩着不长，叶子发红发暗。 */ CHILLED,
+        /** 玻璃房里闷得太潮，叶上起灰毛。 */ MOULDY,
+        /** 玻璃房里晒得太热，叶子打蔫卷边。 */ WILTED;
 
         public String key() {
             return name().toLowerCase(java.util.Locale.ROOT);
@@ -99,6 +101,8 @@ public final class FieldLooks {
         left[Leaf.SPARSE.ordinal()] = SoilRules.healthFactor(soil, needs);
         left[Leaf.DROWNED.ordinal()] = SoilEvents.soddenFactor(level, farmland, crop);
         left[Leaf.CHILLED.ordinal()] = Math.min(1, SoilRules.warmthFactor(com.trtr.fluid.Atmosphere.dailyK(level, farmland.above()), needs) * 2);
+        left[Leaf.MOULDY.ordinal()] = Greenhouses.mouldFactor(level, farmland.above());
+        left[Leaf.WILTED.ordinal()] = Greenhouses.noonFactor(level, farmland.above());
         int worst = 0;
         for (int i = 1; i < left.length; i++) if (left[i] < Math.min(SYMPTOM, left[worst])) worst = i;
         return Leaf.values()[worst];
@@ -126,6 +130,12 @@ public final class FieldLooks {
             LevelChunk chunk = level.getChunkSource().getChunkNow(ChunkPos.getX(at), ChunkPos.getZ(at));
             if (chunk != null) chunk.syncData(LifeModule.FIELD_LOOKS.get());
         }
+    }
+
+    /** 测试、摆拍：马上看一眼这块地，立刻送给看得见的人，不等下一秒。 */
+    public static void showNow(ServerLevel level, BlockPos farmland) {
+        refresh(level, farmland);
+        send(level);
     }
 
     /** 客户端收到一个区块的田以后告诉谁；由客户端那边装上。 */

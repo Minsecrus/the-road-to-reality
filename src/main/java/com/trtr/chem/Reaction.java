@@ -23,6 +23,14 @@ public final class Reaction {
 
     /** 求解结果：extent = 实际转化的"反应次数"。 */
     public record Result(Reaction reaction, double extent, Mixture output) {
+        /** 只走到一半：热不够，before 里只有 share 这一份转化了。 */
+        public Result partial(Mixture before, double share) {
+            Mixture out = before;
+            for (Map.Entry<Substance, Integer> e : reaction.reactants.entrySet()) out = out.plus(e.getKey(), -extent * share * e.getValue());
+            for (Map.Entry<Substance, Integer> e : reaction.products.entrySet()) out = out.plus(e.getKey(), extent * share * e.getValue());
+            return new Result(reaction, extent * share, out);
+        }
+
         public boolean occurred() {
             return extent > 0;
         }
@@ -89,6 +97,19 @@ public final class Reaction {
         }
         ReactionLog.record(this);
         return new Result(this, extent, out);
+    }
+
+    private double absorbs = Double.NaN;
+
+    /** 反应一次（系数那么多摩尔）要吸多少热，J；放热是负的，查不到生成焓的是 0（{@link Enthalpies}）。 */
+    public double absorbsJoules() {
+        if (Double.isNaN(absorbs)) {
+            double joules = 0;
+            for (var entry : products.entrySet()) joules += entry.getValue() * Enthalpies.formation(entry.getKey());
+            for (var entry : reactants.entrySet()) joules -= entry.getValue() * Enthalpies.formation(entry.getKey());
+            absorbs = Double.isNaN(joules) ? 0 : joules;
+        }
+        return absorbs;
     }
 
     @Override

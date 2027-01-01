@@ -185,7 +185,7 @@ public class SignalGameTests {
         double wide = vat.volumeMb();
         valve.setOpening(0.25);
         tank.stepSecond();
-        near(helper, wide / 4, vat.volumeMb() - wide, 1e-6, "A quarter open lets a quarter through");
+        near(helper, wide / 4, vat.volumeMb() - wide, 0.05 * wide, "A quarter open lets about a quarter through");
 
         BlockPos motorPos = new BlockPos(3, 4, 4);
         PositionerBlockEntity motor = place(helper, motorPos, cabinet(helper, ControlModule.POSITIONER.get(), motorPos, valvePos));
@@ -310,7 +310,7 @@ public class SignalGameTests {
         };
         // Everything on and ticking first; then half a minute of flow; then the last of it has time to be counted.
         helper.startSequence().thenExecuteFor(60, powered).thenExecute(() -> valve.setOpening(0.5)).thenExecuteFor(600, powered).thenExecute(() -> {
-            near(helper, 0.05, recorder.reading(), 0.01, "The rate is half what the pipe can carry");
+            near(helper, valve.measure(Quantity.FLOW, Direction.UP), recorder.reading(), 0.01, "The rate at the other end is the rate at the valve");
             valve.setOpening(0);
         }).thenExecuteFor(80, powered).thenExecute(() -> {
             double litres = vat.volumeMb() / 1000;

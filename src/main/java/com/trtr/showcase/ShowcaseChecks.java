@@ -63,8 +63,13 @@ final class ShowcaseChecks {
         });
         check(lines, level, Hall.MINEWORKS, "compressed_air", o -> "air in the receiver "
                 + number(((MineGearEntities.AirReceiverBlockEntity) level.getBlockEntity(o.offset(4, 0, 3))).air()) + " mol");
-        check(lines, level, Hall.MINEWORKS, "mine_pumps", o -> "screw pump: outlet " + water(level, o.offset(5, 0, 3)) + ", sump "
-                + water(level, o.offset(4, -3, 3)) + "; piston pump: outlet " + water(level, o.offset(1, 0, 3)) + ", sump " + water(level, o.offset(2, -3, 3)));
+        check(lines, level, Hall.MINEWORKS, "mine_pumps", o -> "screw pump: ditch " + water(level, o.offset(6, -1, 3)) + ", sump "
+                + water(level, o.offset(4, -3, 3)) + "; piston pump: ditch " + water(level, o.offset(0, -1, 3)) + ", sump " + water(level, o.offset(2, -3, 3)));
+        check(lines, level, Hall.FLUID, "water_works", o -> {
+            java.util.function.ToDoubleFunction<BlockPos> flow = pos -> com.trtr.measure.Measures.truth(level, pos, com.trtr.measure.Quantity.FLOW, null);
+            return "pump " + number(flow.applyAsDouble(o.offset(1, 3, 3))) + " L/s up, near tap " + number(flow.applyAsDouble(o.offset(2, 0, 5)) - flow.applyAsDouble(o.offset(5, 0, 5)))
+                    + ", far tap " + number(flow.applyAsDouble(o.offset(7, 0, 5)));
+        });
         check(lines, level, Hall.MINEWORKS, "incline", o -> {
             List<String> carts = new ArrayList<>();
             for (AbstractMinecart cart : level.getEntitiesOfClass(AbstractMinecart.class, AABB.encapsulatingFullBlocks(o, o.offset(12, 8, 4)).inflate(1))) {
@@ -186,6 +191,15 @@ final class ShowcaseChecks {
             return "controller reads " + number(controller.reading()) + "%, recorder " + number(recorder.reading()) + "%, line at "
                     + number(recorder.milliamps()) + " mA, opening wanted " + Math.round(100 * controller.output()) + "%, valve " + Math.round(100 * valve.opening()) + "% open";
         });
+        check(lines, level, Hall.AUTOMATION, "control_room", o -> {
+            var main = (com.trtr.grid.OilBreakerBlockEntity) level.getBlockEntity(o.offset(3, 0, 3));
+            var volts = (com.trtr.control.WallMeterBlockEntity) level.getBlockEntity(o.offset(11, 1, 4));
+            var events = (com.trtr.control.EventRecorderBlockEntity) level.getBlockEntity(o.offset(12, 1, 4));
+            var third = (com.trtr.electric.MotorBlockEntity) level.getBlockEntity(o.offset(9, 0, 0));
+            var running = (com.trtr.control.WallLampBlockEntity) level.getBlockEntity(o.offset(13, 2, 4));
+            return "main " + (main.isOpen() ? "open" : "closed") + ", wall reads " + number(volts.reading()) + " V, third motor at " + number(third.measuredVolts()) + " V and its lamp "
+                    + (running.closed() ? "lit" : "dark") + ", " + events.log().lanes().size() + " lanes on the record, " + (events.log().triggered() ? "first to go: " + events.first().getString() : "nothing has gone");
+        });
         check(lines, level, Hall.AUTOMATION, "unattended_batch", o -> {
             var sequencer = (com.trtr.control.SequencerBlockEntity) level.getBlockEntity(o.offset(6, 1, 4));
             var furnace = (com.trtr.electric.ElectricFurnaceBlockEntity) level.getBlockEntity(o.offset(5, 1, 4));
@@ -217,6 +231,21 @@ final class ShowcaseChecks {
             return "charcoal in the site chest " + site.countItem(net.minecraft.world.item.Items.CHARCOAL) + ", all pieces there " + count(site)
                     + "; firewood left in the barrel " + barrel.countItem(com.trtr.TRTRItems.FIREWOOD.get());
         });
+        check(lines, level, Hall.LIFE, "bolting_mill", o -> level.getBlockEntity(o.offset(3, 0, 3)) instanceof com.trtr.life.Bolter.Box box
+                ? box.reading() : "no bolting chest");
+        check(lines, level, Hall.LIFE, "glasshouse", o -> {
+            BlockPos inside = o.offset(2, 1, 2), outside = o.offset(8, 1, 7);
+            return "glasshouse=" + com.trtr.life.Greenhouses.inside(level, inside) + String.format(Locale.ROOT,
+                    ", day mean %.1f K inside against %.1f K outside, humidity %.2f against %.2f", com.trtr.fluid.Atmosphere.dailyK(level, inside),
+                    com.trtr.fluid.Atmosphere.dailyK(level, outside), com.trtr.fluid.Atmosphere.dailyHumidity(level, inside),
+                    com.trtr.fluid.Atmosphere.dailyHumidity(level, outside)) + ", leaves " + com.trtr.life.FieldLooks.look(level, o.offset(2, -1, 2)).leaf();
+        });
+        check(lines, level, Hall.LIFE, "coppice_and_tapping", o -> "stool " + value(level.getBlockState(o.offset(1, 0, 2)), "shoots")
+                + ", birch " + id(level.getBlockState(o.offset(3, 0, 2)))
+                + ", resin in the cup " + number(com.trtr.life.Woodland.inCup(level, o.offset(6, 1, 2), com.trtr.process.Tapping.Kind.RESIN)) + " kg"
+                + " (ready=" + value(level.getBlockState(o.offset(6, 1, 2)), "ready") + ", dry=" + value(level.getBlockState(o.offset(6, 1, 2)), "dry") + ")"
+                + ", latex in the cup " + number(com.trtr.life.Woodland.inCup(level, o.offset(9, 1, 2), com.trtr.process.Tapping.Kind.LATEX)) + " mL"
+                + " (ready=" + value(level.getBlockState(o.offset(9, 1, 2)), "ready") + ")");
         return lines;
     }
 

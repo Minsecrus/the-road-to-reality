@@ -5,6 +5,8 @@ RIGS = {
     'camp': ('营地', 'Camp', '晾皮架、肉架、草铺、煮坑；补给箱里有燧石和钻木取火器', 'Drying rack, meat rack, bed, boiling pit; flint and a fire drill in the chest'),
     'knapping_ground': ('打制场', 'Knapping ground', '手持燧石右键打制；松石捡起来就是石料', 'Right-click with flint to knap; loose stones are your first stone'),
     'charcoal_heap': ('炭堆', 'Charcoal heap', '左：封土燃烧中；中：待点的柴堆；右：烧成的炭堆', 'Left: burning under earth; middle: a stack to light; right: the finished heap'),
+    'drying_wood': ('晾木柴', 'Drying firewood', '湿柴垛一垛贴着烧热的窑，一垛在风里；晾架上也摊着一抱。窑顶压着换热器，断面变浅就是干了',
+                    'Green firewood against a hot kiln, on a rack beside it and out in the wind; a recuperator sits on the kiln. The ends turn pale as it dries'),
     'pottery_kiln': ('陶窑', 'Pottery kiln', '已装坯、加炭、点火；两节烟囱。空手右键取成品', 'Charged, fuelled and lit, two chimney sections. Empty hand takes the ware'),
     'crucible_furnace': ('坩埚炉', 'Crucible furnace', '已装精矿和炭并点火；右键风箱鼓风，熔化后开盖用范浇铸', 'Charged and lit; work the bellows, then open the lid and cast with a mould'),
     'bronze_melt': ('青铜熔炼', 'Bronze melt', '铜锭加砂锡精矿；旁边水下砾石床可用筛子淘锡', 'Copper with placer tin; pan the gravel bed under water with the sieve'),
@@ -39,6 +41,8 @@ RIGS = {
     'hoisting': ('提升', 'Hoisting', '水轮带绞车把矿从下面的手推车提上来，倒进溜槽滑到箱子里', 'A wheel-driven winch lifts ore from the barrow and tips it down the chute into a chest'),
     'bad_air': ('瓦斯巷（危险）', 'Bad air (hazard)', '封闭的煤巷，有人在里面（或离开不到五分钟）才积瓦斯：进门、关门，看安全灯的火焰和笼鸟，约 25 分钟到 5%。这时插一支火把就爆炸，待在里面会死', 'A sealed coal heading. Gas gathers while somebody is in it (or left it under five minutes ago): go in, shut the door, watch the lamp flame and the bird; about 25 minutes to 5 %. A torch then sets it off, and kills whoever is inside'),
     'pipe_network': ('管网', 'Pipe network', '高位桶经管道和阀门自流到槽；手摇曲柄带泵把液体提上去；各种材质的容器', 'Header barrel, pipe and valve by gravity; a pump on a hand crank lifts it back; vessels of every material'),
+    'water_works': ('小水厂', 'Water works', '水轮带泵从井里抽水到塔上的水箱，再从一根干管分给两个水口；近的流得急，远的流得慢',
+                    'A wheel drives the pump from the well to a tank on a tower; one main feeds two taps, the near one faster than the far'),
     'still_and_pans': ('蒸馏与蒸发', 'Still and pans', '曲颈甑对着冷凝器，下面是接收槽；晒盐池、蒸发锅、铅锅', 'Retort, condenser and receiver; solar ponds, evaporating pan, lead pan'),
     'towers_and_gas': ('塔与气', 'Towers and gas', '三节吸收塔从塔底进气、塔顶淋水；烟道、烟囱、储气柜和压力开关', 'A three-segment absorption tower; flue, chimney, gas holder with pressure switch'),
     'acid_in_iron': ('铁罐装酸（危险）', 'Acid in iron (hazard)', '硫酸装在铁罐里：罐壁被蚀穿后漏出来', 'Sulfuric acid in a plain iron tank eats through it and spills'),
@@ -74,7 +78,7 @@ RIGS = {
     'xray_room': ('X 光室', 'X-ray room', '空手右键 X 光机照五秒，屏前挂的是白钨矿；潜行右键换电压。别站在中间', 'An empty hand on the apparatus exposes for five seconds; scheelite hangs before the screen. Sneak to change the voltage. Keep out from between'),
     'switchgear': ('继电器与接触器', 'Relay and contactor', '发电机后面是电流继电器（过流亮灯，潜行空手换档）和接触器（拉杆合闸），再后面是两盏灯', 'After the dynamo a current relay (lamp on overcurrent, sneak to change the step) and a contactor closed by the lever, then two lamps'),
     'compressed_air': ('压缩空气', 'Compressed air', '两只水轮带空压机往储气罐打气；补给箱里的风钻在 16 格内取气打炮眼。旁边是电石灯和昏暗的火把', 'Two wheels drive the compressor into the receiver; the pneumatic drill in the chest draws from it within 16 blocks. Carbide lamp and dim torch beside it'),
-    'mine_pumps': ('排水泵', 'Mine pumps', '螺旋泵和活塞泵从各自的水仓把水提到围着的出水口；出水口有水就停，舀走再提', 'Screw pump and piston pump lift from their sumps into walled outlets; they stop while the outlet is full'),
+    'mine_pumps': ('排水泵', 'Mine pumps', '螺旋泵和活塞泵从渗水的水仓往上提，水顺着沟流走；把沟堵死，沟满了泵就停', 'Screw pump and piston pump lift from sumps that seep, and the water runs off by a ditch; dam the ditch and they stop when it is full'),
     'wells': ('钻井', 'Wells', '冲击钻架在一摞地层上往下打（潜行空手看岩芯）；卤水井打到岩盐，高位桶灌水，卤水进槽；弗拉施井打到自然硫，旁边烧煤的钢锅炉给 3 atm 以上的过热水、储气罐给压缩空气，硫磺进箱子', 'The percussion drill bores down a pile of strata (sneak to read the core); the brine well takes water from the barrel and gives brine; the Frasch well sinks to the sulfur, the coal-fired steel boiler beside it gives water superheated above 3 atm and the receiver compressed air, and sulfur runs into the chest'),
     'incline': ('斜井绞车', 'Incline winder', '坡顶的绞车把坡脚的矿车拉上来；给它红石信号就松闸', 'The winder at the top hauls the cart up from the foot; a redstone signal releases it'),
     'haulage': ('机车与牛车', 'Locomotive and ox cart', '机车挂着两辆箱子矿车，在两头通电的激活铁轨之间来回跑；前面的石板路上停着套好牛的牛车', 'The locomotive shuttles two chest carts between the live activator rails at both ends; an ox cart with its cow stands on the slab road in front'),
@@ -109,15 +113,22 @@ RIGS = {
     'circuit_bench': ('电工台与电路板', 'Bench and boards', '台上是一块再生式收音机的板子和矿石机的图纸；拿着描好线的覆铜板右键缸里的三氯化铁，就蚀成印刷板', 'On the bench a reaction receiver and the drawing of a crystal set; use the traced copper-clad board on the vat of ferric chloride to etch it'),
     'wireless': ('无线电', 'Wireless', '左边两台发射机由闪光器替人按键：近的是火花，远的是电子管，示波器贴着它。右边依次是会亮灯的收报机、矿石机、电子管收音机。空手右键开面板，发一句试试', 'On the left two senders, keyed by flashers: spark, then valve with an oscilloscope beside it. On the right a coherer set that lights a lamp, a crystal set, a valve set. Use an empty hand for the panel and send something'),
     'held_temperature': ('守住炉温', 'A held temperature',
-                         '调节器背面贴着电阻炉，正面挨着接触器，柜底进线。空手右键看趋势图：绿线是炉温，红虚线是 1350 K 的设定值，黄线是开度',
+                         '调节器背面贴着电阻炉，正面挨着接触器，柜底进线。空手右键看柜面：蓝线是炉温，红虚线是 1350 K 的设定值，黄线是开度',
                          'The controller has its back to the furnace, the contactor at its face and its supply in at the bottom. '
-                         'An empty hand shows the chart: the furnace in green, the 1350 K setpoint in red, the opening in yellow'),
+                         'An empty hand shows its face: the furnace in blue, the 1350 K setpoint in red, the opening in amber'),
     'level_by_wire': ('隔着线守液位', 'A level held by wire',
                       '左边高罐的水经手轮阀流进低罐。罐上的变送器把液位送上灰线，调节器和记录仪串在同一路上；调节器柜顶的红线把开度送回阀边的执行机构。'
                       '拿补给箱里的万用表搭灰线、红线看伏数和毫安数；挖断一格，看记录纸上怎么断的，再看阀停在哪里',
                       'Water runs from the high tank through a hand valve into the low one. The transmitter on it sends the level down the grey wire, with the '
                       'controller and the recorder in one loop; the red wire from the top of the controller takes the opening back to the actuator on the valve. '
                       'Touch the wires with the test leads from the chest to see volts and milliamps; dig out one length and see what the chart does, and where the valve stays'),
+    'control_room': ('控制室', 'The control room',
+                     '三台电动机各有一只 60 A 的熔断器，总闸整定 200 A，旁边的漏电继电器也能叫它跳。右边一面屏：红灯是三只熔断器，黄灯是漏电，表头看母线电压，绿按钮开停第三台。'
+                     '中间那台的绕组烧穿过，闸刀拉着：合上它，看只有它那一路断，屏上哪盏灯先闪，再翻开事件记录仪看先后。摇表、熔丝和一台好的电动机在补给箱里',
+                     'Three motors, each behind a 60 A fuse, a main breaker set at 200 A, and a leakage relay beside it that can trip it too. On the wall at the right the red lamps are the '
+                     'three fuses, the yellow one the leak, the meter the volts on the bar, and the green button starts and stops the third motor. The middle motor has a hole in its winding '
+                     'and its switch is open: close it, see that only its own branch goes, which lamp flashes first, and open the event recorder for the order. An insulation tester, fuse '
+                     'links and a sound motor are in the chest'),
     'unattended_batch': ('无人值守的一炉', 'A batch nobody watches',
                          '可编程控制器照卡上四步走：进料、升温、保温、冷却，再来一遍。空手右键看步序表，蹲下右键把卡抽出来',
                          'The programmable controller walks the four steps on its card: charge, heat, hold, cool, and again. '

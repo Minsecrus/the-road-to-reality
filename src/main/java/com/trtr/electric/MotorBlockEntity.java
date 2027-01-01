@@ -19,10 +19,25 @@ import net.minecraft.world.level.block.state.BlockState;
  * 通着电就转，轴上没活也要一点电顶着摩擦，不用时拉闸。
  */
 public class MotorBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint, com.trtr.measure.Wired {
-    protected class Node implements ElectricNode.Motor {
+    protected class Node implements ElectricNode.Motor, Insulated {
         @Override
         public double demandWatts() {
-            return wantedElectric;
+            return skin.sound() ? wantedElectric : 0;
+        }
+
+        @Override
+        public DeviceInsulation skin() {
+            return skin;
+        }
+
+        @Override
+        public double leakOhms() {
+            return skin.ohms();
+        }
+
+        @Override
+        public void leaking(double amperes, double earthOhms) {
+            skin.earthed(earthOhms);
         }
 
         /** 有换向器的直流电动机：接到交流上不转。 */
@@ -34,7 +49,10 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
         @Override
         public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
             electric = result;
-            electricWatts = wantedElectric * ratio;
+            electricWatts = skin.sound() ? wantedElectric * ratio : 0;
+            // Standing still it has no fan of its own: the same copper loss warms it two and a half times as much.
+            double turning = Math.clamp(MotorBlockEntity.this.ratio(), 0, 1);
+            skin.settled(level, worldPosition, result, electricWatts <= 0 ? 0 : strain * ratio / Math.sqrt(0.4 + 0.6 * turning));
         }
     }
 
@@ -42,6 +60,8 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
     private final ElectricPort port = new ElectricPort(this, node);
     private ElectricSettlement.Result electric = new ElectricSettlement.Result(0, 0, 0, 0, 0);
     protected double wantedElectric;
+    /** 绕组里的电流是额定的几倍：扭矩多大，电流就多大。 */
+    private double strain;
     private double electricWatts;
 
     /** 空载比额定快这么多：并励直流电动机和感应电动机都差 5% 上下。 */
@@ -106,6 +126,7 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
         double rated = ratedSpeed(), s = ratio();
         double wanted = lastResult().against() + lastResult().inertia() * Math.max(0, (1 + SLIP - s) * rated);
         double torque = Math.min(ElectricSources.MOTOR_SHAFT_WATTS / rated * pull(s), wanted);
+        strain = torque * rated / ElectricSources.MOTOR_SHAFT_WATTS;
         wantedElectric = Math.min(ElectricSources.MOTOR_SHAFT_WATTS / ElectricSettlement.MOTOR_EFFICIENCY, torque * Math.max(s, CRAWL) * rated / efficiency());
     }
 
@@ -150,7 +171,7 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
         var text = Component.empty().append(Component.translatable("sense.trtr.machine." + key));
         Component current = com.trtr.knowledge.Senses.current(this, measuredAmperes(), measuredVolts());
         if (!current.getString().isEmpty()) text.append(" · ").append(current);
-        player.displayClientMessage(text.append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)).append(" · ").append(status()), true);
+        player.displayClientMessage(skin.before(text).append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)).append(" · ").append(status()), true);
     }
 
     // ---- 测点：进线的端子

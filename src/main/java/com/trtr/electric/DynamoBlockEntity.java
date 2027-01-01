@@ -34,10 +34,25 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     /** 空载也转着、有电压：转子里留着这一点，J。 */
     private static final double IDLE_JOULES = 100;
 
-    protected class Node implements ElectricNode.Generator, ElectricNetwork.GridAware {
+    protected class Node implements ElectricNode.Generator, ElectricNetwork.GridAware, Insulated {
+        @Override
+        public DeviceInsulation skin() {
+            return skin;
+        }
+
+        @Override
+        public double leakOhms() {
+            return skin.ohms();
+        }
+
+        @Override
+        public void leaking(double amperes, double earthOhms) {
+            skin.earthed(earthOhms);
+        }
+
         @Override
         public ElectricSupply supply() {
-            return output();
+            return skin.sound() ? output() : null;
         }
 
         @Override
@@ -48,7 +63,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
         /** 一步一秒，转子里有多少焦耳就送得出多少瓦。 */
         @Override
         public double generationWatts() {
-            return rotor.joules();
+            return skin.sound() ? rotor.joules() : 0;
         }
 
         @Override
@@ -72,6 +87,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
             electric = result;
             sent = sending;
             sending = 0;
+            skin.settled(level, worldPosition, result, shaftWatts / ElectricSources.DYNAMO_SHAFT_WATTS);
             if (shaftWatts > 0 && result.demand() > 0) {
                 com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/induction");
             }
@@ -121,7 +137,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
 
     @Override
     public double demandWatts() {
-        return uncoupled() || brushesSpent() ? 0 : Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, rotor.lacking(wanted, IDLE_JOULES) / efficiency()));
+        return uncoupled() || !skin.sound() || brushesSpent() ? 0 : Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, rotor.lacking(wanted, IDLE_JOULES) / efficiency()));
     }
 
     /** 额定转速以上，调压器压着磁场，要多少发多少；以下磁场越来越弱，到临界转速全没了。 */
@@ -211,7 +227,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     @Override
     public void useEmpty(Player player) {
         port.refresh();
-        player.displayClientMessage(Component.empty().append(labour()).append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)).append(" · ").append(status()), true);
+        player.displayClientMessage(skin.before(labour()).append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)).append(" · ").append(status()), true);
     }
 
     /** 机器出多大力听得出来：空转嗡嗡响，带重了声音发沉。带着两只电表的人还知道送出多少。 */
@@ -225,7 +241,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
 
     /** 开口要的话拿得出多少，W：轴上的动力源最多给得出的，减去别的机器和摩擦吃掉的；几台发电机在一根轴上就几台分，谁也不把全部当成自己的。 */
     private double capacityWatts() {
-        if (ratio() < BUILDS_UP || uncoupled() || brushesSpent()) return 0;
+        if (ratio() < BUILDS_UP || uncoupled() || !skin.sound() || brushesSpent()) return 0;
         PowerSettlement.Line shaft = lastResult().line();
         double theirs = 0;
         int machines = 0;

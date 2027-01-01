@@ -5,6 +5,7 @@ import com.trtr.TRTRItems;
 import com.trtr.rockbreak.RockBreak;
 import com.trtr.rockbreak.RockBreakModule;
 import com.trtr.rockbreak.RubbleBlock;
+import com.trtr.water.Waters;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -43,11 +44,11 @@ public final class MineEvents {
         if (MineLighting.burnoutEnabled(level)) MineLighting.burnOut(level, level.getGameTime());
     }
 
-    /** 挖掉地下水位以下的岩石：登记采空区。 */
+    /** 挖掉地下水面以下的土石：登记坑道。井也是这样挖出来的。 */
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBreak(BlockEvent.BreakEvent event) {
         if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel level)) return;
-        if (RockBreak.isNaturalRock(event.getState()) || event.getState().is(MineWorksModule.FIREDAMP_SOURCE)) {
+        if (Waters.porous(event.getState()) || event.getState().is(MineWorksModule.FIREDAMP_SOURCE)) {
             MineDrainage.registerWorking(level, event.getPos());
         }
     }

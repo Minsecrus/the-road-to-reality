@@ -50,12 +50,16 @@
 | `Mixture.mixedWith / warmed / heatCapacity` | 物质 | 一切有冷热的料 |
 | `component.Weights` | 物质 | 车、船、索道、桥、吊车、搬运 |
 | `water.Waters.draw / discharge` | 水 | 水泵、锅炉、选矿、冷却、灌溉、水桶、排污 |
-| `fluid.Atmosphere.ambientK` 一组，`humidity`、`dryingPower`、`wetBulbK` | 热；湿度由土地与生命补 | 一切会凉、会干、会坏、会长的东西，冷却塔 |
+| `fluid.Atmosphere.ambientK` 一组，`humidity`、`dryingPower`、`wetBulbK` | 热；湿度和玻璃房（`setShelter`）由土地与生命补 | 一切会凉、会干、会坏、会长的东西，冷却塔 |
 | `heat.Fires.under`、`process.Flame` | 热 | 架在火上的一切：锅、甑、塔、反应器 |
 | `FurnaceModel.heat / wantedJoules` | 热 | 电炉、感应炉，和别的往炉子里送热的设备 |
-| `heat.WasteHeat.shed / offer / Taker` | 热 | 冷凝器、水套、乏汽、烟道出热，水箱、暖气、蓄热池接热 |
+| `heat.WasteHeat.shed / offer / Taker` | 热 | 冷凝器、水套、乏汽、炉子和烟囱的烟气出热，水箱、湿柴垛、暖气、蓄热池接热 |
+| `heat.Warmth.dryingBeside` | 热 | 晾在热炉子、热烟囱边上的东西：皮、木柴、茶、粮 |
+| `heat.Away.Cools` | 热 | 没有自己的火、人走开以后要凉下去的设备 |
+| `chem.Enthalpies` | 物质；热用来记反应热 | 炉子、反应器，凡是反应吸热放热的地方 |
 | `life.PlantFood.of`、`Soils.add` | 土地与生命 | 一切施到地里、吃进去、拉出来的东西 |
 | `life.Perishables.made`、`Larder` | 土地与生命 | 一切做出食物、装着食物的东西 |
+| `life.Woodland.coppice / cut / take`、`process.Tapping` | 土地与生命 | 砍树的樵夫和机器，割脂、割胶的割口 |
 | `fit.Assembly.parts`、`MechanicalBlockEntity.bearing / cylinderForm` | 成形 | 轴上的机器、动力源、泵、维修和拆解 |
 | `clay.Clays.body / wetness`、`KilnRecipes.result`（坯要多热） | 成形 | 窑、坩埚炉、陶范、渗水的罐子 |
 | `ironworks.Castings.flaw`、`MechanicalBlockEntity.strainCylinder` | 成形 | 一切受力的铸件，探伤 |
@@ -65,6 +69,8 @@
 | `fit.Parts.size`、`process.Fits` | 成形 | 零件装上去松多少：轴瓦、气缸；磨多快由力那边算 |
 | `measure.Measured` 与 `Quantity` | 看与算 | 仪器、传感器、调节器、面板、记录 |
 | `signal.SignalLines` | 电与信号 | 变送器、记录仪、调节器、执行机构，和自己想听信号、送信号的设备 |
+| `electric.Insulated` 与 `DeviceInsulation` | 电与信号 | 一切有绕组的用电机器：潮、老、漏电、击穿、摇表都由它管 |
+| `signal.Contacts` | 电与信号 | 开关一类的设备：一对报动作的触点，和从仪表线来的命令 |
 | `control.Throttled` | 阀、汽门、风门的主人：水、热、力。开到几成过多少，由它们自己算 | 执行机构 |
 
 ## 先后

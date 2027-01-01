@@ -107,6 +107,10 @@ P供 − 线损 ≥ P需：ratio = 1，富余的给蓄电池充电，充电有�
 
 **轴、线、铁芯另一侧各按自己的拍子结算，先后差一秒。** 这一秒收下没送完的记在 `Unspent` 里，下一秒先用、少收这么多。真机器里它是转子的动能（机组的惯性常数约二到九秒），所以发电机从轴上取走的功，不是上了线，就是绕组的热，或者还在转子里。从前这一段差额和发电机多要的百分之五直接消失。
 
+**漏电也在这本账里。** 节点报 `leakOhms()`（对地的绝缘电阻），接地极报 `earthOhms()`。网上有接地极，漏的电流 = 电压 ÷（绝缘电阻 + 接地电阻），沿着同一棵树从电源流过来，要有人发，也让线发热；每一段往下一共漏了多少由 `leaking(A, Ω)` 告诉它。没有接地极，漏不出电流。会潮会老的绕组和电缆把这些交给 `electric.DeviceInsulation`（规则在 `process.Insulation`），节点实现 `Insulated` 就行，摇表、触电、击穿都不用再写。
+
+**断开归 `electric.Faults` 管。** 结算之后它看谁热够了、谁先够，同一条路上先断的救下后断的；短路用 `Faults.shortCircuit(level, pos)`，从那里往电源找。会断的实现 `ElectricNetwork.Protective`：`opensAt()` 是这一秒里的先后，`letsThrough()` 是上下两级比大小用的。断的时候会收到原因（`Faults.Cause`），留一块 `Faults.Flag`。
+
 电网没有停转一说，只会越来越暗。每个节点是一段导体，自己给出这一段的电阻：`ElectricSettlement.segmentResistance(长度, 材料相对电阻, 截面系数)`，母线乘 `BUSBAR_FACTOR`。结算后 `settled(result, ratio, 流过本段的电流)` 被调用，熔断器、电流表从这里取数。
 
 | 接口 | 用途 |

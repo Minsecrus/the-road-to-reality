@@ -161,6 +161,18 @@ public final class SensoryCues {
         }
     }
 
+    /** 煤和木头要炉膛热到这里，冒出来的油烟才烧得尽。 */
+    public static final double CLEAN_FIRE_K = 950;
+
+    /** 这样烧的火冒什么烟；烧得干净、没有烟是 null。木炭、焦炭里没有油，从头到尾不冒烟。 */
+    public static Smoke fireSmoke(double temperatureK, boolean smothered, FurnaceFuel burning) {
+        if (burning == null) return null;
+        if (burning.wet()) return Smoke.WHITE_LIGHT;
+        if (smothered) return Smoke.BLACK_DENSE;
+        boolean tarry = burning.wood() || burning.made().amountOf(com.trtr.chem.TRTRSubstances.HYDROGEN) > 1;
+        return tarry && temperatureK < CLEAN_FIRE_K ? Smoke.GREY : null;
+    }
+
     /** 声音提示及其含义。 */
     public enum Sound {
         /** 木柴含水。 */

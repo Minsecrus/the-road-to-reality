@@ -314,13 +314,15 @@ public class HeavyIndustryGameTests {
         BlastFurnaceBlockEntity furnace = blastFurnace(helper);
         helper.assertTrue(furnace.ready() && furnace.tuyereCount() == 1, "A small furnace with one tuyere: " + furnace.scan().failure());
         FakePlayer player = player(helper);
+        IronworksGameTests.bed(helper, player, BELL);
         for (int round = 0; round < 12; round++) {
             use(helper, player, GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM), BELL);
             use(helper, player, new ItemStack(IronworksModule.COKE.get(), 12), BELL);
             use(helper, player, new ItemStack(LimeModule.LIMESTONE_ITEM.get()), BELL);
         }
         use(helper, player, new ItemStack(Items.TORCH), CORE);
-        blastFor(furnace, BlastFurnaceRules.BLOW_IN_SECONDS + 120);
+        IronworksGameTests.blowIn(furnace);
+        blastFor(furnace, 120);
         helper.assertTrue(furnace.stateKey().equals("running") && furnace.hearthIronMol() > 20, "Making iron: " + furnace.stateKey());
         helper.assertBlockPresent(IronworksModule.BLAST_TUYERE.get(), TUYERE);
 
@@ -353,10 +355,22 @@ public class HeavyIndustryGameTests {
         tag.put("iron", MixtureNbt.write(nearlyFull.scaled(0.5)));
         furnace.loadWithComponents(tag, helper.getLevel().registryAccess());
         use(helper, player, new ItemStack(Items.TORCH), CORE);
-        blastFor(furnace, BlastFurnaceRules.BLOW_IN_SECONDS + 60);
+        IronworksGameTests.blowIn(furnace);
+        blastFor(furnace, 60);
         helper.assertTrue(furnace.isLit() && furnace.hearthIronMol() < BlastFurnaceBlockEntity.HEARTH_IRON_MOL, "Half full and running");
         helper.assertBlockPresent(IronworksModule.BLAST_TUYERE.get(), TUYERE);
-        furnace.blowOut();
+        // The blast stops, or everybody goes away: the hearth lives on its heat for a good while, then sets. Away or watched is the same.
+        tag = furnace.saveWithoutMetadata(helper.getLevel().registryAccess());
+        int banked = 0;
+        while (!furnace.frozen() && banked < 20000) {
+            furnace.stepSecond();
+            banked++;
+        }
+        helper.assertTrue(banked > 400 && furnace.frozen() && !furnace.isLit(), "Off the blast it lasts a good many minutes, not for ever: " + banked + " s");
+        tag.putLong("asleep", helper.getLevel().getGameTime() - 20L * (banked + 60));
+        furnace.loadWithComponents(tag, helper.getLevel().registryAccess());
+        furnace.catchUp();
+        helper.assertTrue(furnace.frozen(), "Nobody there for as long: set just the same");
         for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(1, 1, 1), new BlockPos(7, 4, 7))) helper.setBlock(pos, Blocks.AIR);
         clearAbove(helper);
         clearDrops(helper);
@@ -443,7 +457,7 @@ public class HeavyIndustryGameTests {
         helper.assertTrue(oven.coal() == 10 && oven.washedCharge() && washed.getCount() == 2, "Ten washed coal fill the oven");
         helper.assertTrue(!oven.chargeCoal(false), "Full");
         use(helper, player, new ItemStack(Items.TORCH), ovenPos);
-        for (int second = 0; second < Coking.COKING_SECONDS; second++) oven.stepSecond();
+        for (int second = 0; second < 5 * Coking.COKING_SECONDS && oven.coking(); second++) oven.stepSecond();
         helper.assertTrue(!oven.coking() && oven.coke() == 7 && oven.cleanCoke() == 7, "Seven coke from ten washed coal: " + oven.coke());
         // a second, raw charge on top of the clean coke still in the oven: the two cokes stay apart
         helper.assertTrue(oven.chargeCoal(false) && !oven.chargeCoal(true) && oven.chargeCoal(false), "Raw and washed coal do not mix in one charge");

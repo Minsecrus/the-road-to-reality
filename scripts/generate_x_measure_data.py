@@ -17,7 +17,8 @@ lang({
     'quantity.trtr.turbidity': ('浑浊度', 'Turbidity'), 'quantity.trtr.humidity': ('湿度', 'Humidity'),
     'quantity.trtr.radiation': ('剂量率', 'Dose rate'), 'quantity.trtr.vibration': ('振动', 'Vibration'),
     'quantity.trtr.nitrogen': ('氮', 'Nitrogen'), 'quantity.trtr.phosphorus': ('磷', 'Phosphorus'), 'quantity.trtr.potassium': ('钾', 'Potassium'),
-    'quantity.trtr.salinity': ('盐分', 'Salinity'),
+    'quantity.trtr.salinity': ('盐分', 'Salinity'), 'quantity.trtr.leakage': ('漏电电流', 'Earth leakage'),
+    'stamp.trtr.clock': ('第 %s 天 %s', 'Day %s, %s'),
     'stamp.trtr.when': ('第 %s 天 %s（%s, %s, %s）', 'Day %s, %s (%s, %s, %s)'),
 
     # below a dull red heat: what the hand and a drop of water tell
@@ -104,8 +105,5 @@ lang({
     'message.trtr.knowledge.above_scale': ('比 %s %s 还高，指针顶到头了', 'Above %s %s: the pointer is against the stop'),
     'message.trtr.knowledge.calibrated': ('读到 %s %s，正好是 %s：零点是准的', 'Reads %s %s where it should be %s: the zero is true'),
     'message.trtr.knowledge.calibrating': ('读到 %s %s，该是 %s：零点拨正了', 'Reads %s %s where it should be %s: the zero is set right'),
-    'menu.trtr.control.range': ('量程', 'Range'),
-    'menu.trtr.control.range_hint': ('换一档满刻度。量程越小分得越细，守得越紧；超出量程指针就顶到头',
-                                     'Change the full scale. The smaller the range the finer it reads and the closer it holds; past the end the pointer just stops'),
 })
 print('Measure translations generated.')

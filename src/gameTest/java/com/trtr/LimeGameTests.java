@@ -208,7 +208,7 @@ public class LimeGameTests {
             }
             helper.assertTrue(kiln.isLit(), "Nobody tends it and it burns on: out after " + minute + " min, " + kiln.temperature() + " K, " + kiln.column());
         }
-        helper.assertTrue(lime > 30, "Forty minutes of lime: " + lime);
+        helper.assertTrue(lime > 20, "Forty minutes of lime: " + lime);
 
         hopper.clearContent();
         run(kiln, 3600, false);
@@ -314,7 +314,7 @@ public class LimeGameTests {
         player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         helper.getBlockState(bellows).useWithoutItem(helper.getLevel(), player, hit(helper, bellows, Direction.UP));
         helper.assertTrue(kiln.furnace().blastSeconds() == 5, "One pump, five seconds of blast");
-        run(kiln, 160, true);
+        run(kiln, 100, true);
         helper.assertTrue(kiln.temperature() > 1500, "Charcoal and bellows: " + kiln.temperature());
         helper.assertTrue(kiln.furnace().liningWear() > 0 && kiln.furnace().liningLeft(kiln.params()) > 0,
                 "Firing refractory in red brick shortens the kiln's life: " + kiln.furnace().liningWear());

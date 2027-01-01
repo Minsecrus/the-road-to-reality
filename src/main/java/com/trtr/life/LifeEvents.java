@@ -137,7 +137,7 @@ public final class LifeEvents {
     }
 
     public static boolean isCampfireFuel(ItemStack stack) {
-        return stack.is(TRTRItems.FIREWOOD.get()) || stack.is(ItemTags.LOGS_THAT_BURN);
+        return stack.is(TRTRItems.FIREWOOD.get()) || stack.is(com.trtr.heat.HeatModule.GREEN_FIREWOOD.get()) || stack.is(ItemTags.LOGS_THAT_BURN);
     }
 
     /** 添柴规则：燃着的篝火顺延 5 分钟；灰烬里还有火种的，添柴即复燃。返回是否用掉了柴。 */

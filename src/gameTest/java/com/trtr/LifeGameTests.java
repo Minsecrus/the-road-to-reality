@@ -160,10 +160,10 @@ public class LifeGameTests {
         ItemStack wood = new ItemStack(TRTRItems.FIREWOOD.get(), 2);
         use(helper, player, wood, POS);
         helper.assertTrue(wood.getCount() == 2, "An empty oven is not lit");
-        ItemStack flour = new ItemStack(LifeModule.FLOUR.get(), 10);
-        for (int i = 0; i < 10; i++) use(helper, player, flour, POS);
+        ItemStack flour = new ItemStack(LifeModule.FLOUR.get(), 26);
+        use(helper, player, flour, POS);
         helper.assertBlockProperty(POS, LifeBlocks.BrickOvenBlock.LOAVES, 8);
-        helper.assertTrue(flour.getCount() == 2, "Eight loaves at a time");
+        helper.assertTrue(flour.getCount() == 2, "Three measures to a loaf, eight loaves at a time, all in one go: " + flour.getCount());
         use(helper, player, ItemStack.EMPTY, POS);
         helper.assertTrue(count(player, Items.BREAD) == 0, "Unbaked");
         use(helper, player, wood, POS);
@@ -178,10 +178,12 @@ public class LifeGameTests {
         use(helper, player, ItemStack.EMPTY, POS);
         helper.assertTrue(count(player, Items.BREAD) == 8 && count(player, LifeModule.WOOD_ASH.get()) == 1, "Eight loaves and the ash");
         helper.assertBlockProperty(POS, LifeBlocks.BrickOvenBlock.LOAVES, 0);
-        // Breaking a loaded oven gives the flour back.
+        // Two measures make no loaf; breaking a loaded oven gives the flour back.
         use(helper, player, flour, POS);
+        helper.assertBlockProperty(POS, LifeBlocks.BrickOvenBlock.LOAVES, 0);
+        use(helper, player, new ItemStack(LifeModule.FLOUR.get(), 3), POS);
         player.gameMode.destroyBlock(helper.absolutePos(POS));
-        helper.assertItemEntityCountIs(LifeModule.FLOUR.get(), POS, 2, 1);
+        helper.assertItemEntityCountIs(LifeModule.FLOUR.get(), POS, 2, 3);
         helper.succeed();
     }
 
@@ -237,16 +239,17 @@ public class LifeGameTests {
         helper.setBlock(crop, Blocks.AIR);
 
         // The sheaves and the straw go to the pen. Nothing comes of fodder without a beast, nor of a herd driven in for the day.
+        // The hay goes in first and is eaten first: a day of it is what one cow eats, whatever the worn field gave.
         BlockPos penPos = POS.east(2);
         helper.setBlock(penPos, LifeModule.MANURE_PEN.get());
         PenBlockEntity pen = helper.getBlockEntity(penPos);
+        ItemStack hay = new ItemStack(Items.HAY_BLOCK);
+        start = start.plus(PlantFood.of(hay));
+        use(helper, player, hay, penPos);
         for (ItemEntity item : helper.getEntities(EntityType.ITEM)) {
             ItemStack stack = item.getItem();
             if (stack.is(Items.WHEAT) || stack.is(TRTRItems.PLANT_FIBER.get())) use(helper, player, stack, penPos);
         }
-        ItemStack hay = new ItemStack(Items.HAY_BLOCK);
-        start = start.plus(PlantFood.of(hay));
-        use(helper, player, hay, penPos);
         helper.assertTrue(pen.hasFodder() && helper.getBlockState(penPos).getValue(LifeBlocks.PenBlock.FODDER) > 0, "Hay in the manger");
         pen.settle();
         var cow = helper.spawnWithNoFreeWill(EntityType.COW, penPos.north());

@@ -1,63 +1,123 @@
 {
   "variants": {
-    "facing=north,stage=0": {
+    "facing=north,stage=0,wood=false": {
       "model": "trtr:block/drying_rack"
     },
-    "facing=east,stage=0": {
+    "facing=east,stage=0,wood=false": {
       "model": "trtr:block/drying_rack",
       "y": 90
     },
-    "facing=south,stage=0": {
+    "facing=south,stage=0,wood=false": {
       "model": "trtr:block/drying_rack",
       "y": 180
     },
-    "facing=west,stage=0": {
+    "facing=west,stage=0,wood=false": {
       "model": "trtr:block/drying_rack",
       "y": 270
     },
-    "facing=north,stage=1": {
+    "facing=north,stage=1,wood=false": {
       "model": "trtr:block/drying_rack_wet"
     },
-    "facing=east,stage=1": {
+    "facing=east,stage=1,wood=false": {
       "model": "trtr:block/drying_rack_wet",
       "y": 90
     },
-    "facing=south,stage=1": {
+    "facing=south,stage=1,wood=false": {
       "model": "trtr:block/drying_rack_wet",
       "y": 180
     },
-    "facing=west,stage=1": {
+    "facing=west,stage=1,wood=false": {
       "model": "trtr:block/drying_rack_wet",
       "y": 270
     },
-    "facing=north,stage=2": {
+    "facing=north,stage=2,wood=false": {
       "model": "trtr:block/drying_rack_half"
     },
-    "facing=east,stage=2": {
+    "facing=east,stage=2,wood=false": {
       "model": "trtr:block/drying_rack_half",
       "y": 90
     },
-    "facing=south,stage=2": {
+    "facing=south,stage=2,wood=false": {
       "model": "trtr:block/drying_rack_half",
       "y": 180
     },
-    "facing=west,stage=2": {
+    "facing=west,stage=2,wood=false": {
       "model": "trtr:block/drying_rack_half",
       "y": 270
     },
-    "facing=north,stage=3": {
+    "facing=north,stage=3,wood=false": {
       "model": "trtr:block/drying_rack_dry"
     },
-    "facing=east,stage=3": {
+    "facing=east,stage=3,wood=false": {
       "model": "trtr:block/drying_rack_dry",
       "y": 90
     },
-    "facing=south,stage=3": {
+    "facing=south,stage=3,wood=false": {
       "model": "trtr:block/drying_rack_dry",
       "y": 180
     },
-    "facing=west,stage=3": {
+    "facing=west,stage=3,wood=false": {
       "model": "trtr:block/drying_rack_dry",
+      "y": 270
+    },
+    "facing=north,stage=0,wood=true": {
+      "model": "trtr:block/drying_rack"
+    },
+    "facing=east,stage=0,wood=true": {
+      "model": "trtr:block/drying_rack",
+      "y": 90
+    },
+    "facing=south,stage=0,wood=true": {
+      "model": "trtr:block/drying_rack",
+      "y": 180
+    },
+    "facing=west,stage=0,wood=true": {
+      "model": "trtr:block/drying_rack",
+      "y": 270
+    },
+    "facing=north,stage=1,wood=true": {
+      "model": "trtr:block/drying_rack_wood_wet"
+    },
+    "facing=east,stage=1,wood=true": {
+      "model": "trtr:block/drying_rack_wood_wet",
+      "y": 90
+    },
+    "facing=south,stage=1,wood=true": {
+      "model": "trtr:block/drying_rack_wood_wet",
+      "y": 180
+    },
+    "facing=west,stage=1,wood=true": {
+      "model": "trtr:block/drying_rack_wood_wet",
+      "y": 270
+    },
+    "facing=north,stage=2,wood=true": {
+      "model": "trtr:block/drying_rack_wood_half"
+    },
+    "facing=east,stage=2,wood=true": {
+      "model": "trtr:block/drying_rack_wood_half",
+      "y": 90
+    },
+    "facing=south,stage=2,wood=true": {
+      "model": "trtr:block/drying_rack_wood_half",
+      "y": 180
+    },
+    "facing=west,stage=2,wood=true": {
+      "model": "trtr:block/drying_rack_wood_half",
+      "y": 270
+    },
+    "facing=north,stage=3,wood=true": {
+      "model": "trtr:block/drying_rack_wood_dry"
+    },
+    "facing=east,stage=3,wood=true": {
+      "model": "trtr:block/drying_rack_wood_dry",
+      "y": 90
+    },
+    "facing=south,stage=3,wood=true": {
+      "model": "trtr:block/drying_rack_wood_dry",
+      "y": 180
+    },
+    "facing=west,stage=3,wood=true": {
+      "model": "trtr:block/drying_rack_wood_dry",
       "y": 270
     }
   }

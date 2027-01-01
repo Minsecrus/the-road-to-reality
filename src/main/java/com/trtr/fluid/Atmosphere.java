@@ -417,13 +417,40 @@ public final class Atmosphere {
         coolant = service;
     }
 
+    /** 生活模块装上的实现：玻璃房、有散热管的屋子里比外面热多少、潮多少。 */
+    public interface Shelter {
+        /** 比外面热几度；allDay 是昼夜平均。不在屋里是 0。 */
+        double warmerK(ServerLevel level, BlockPos pos, boolean allDay);
+
+        /** 屋里的相对湿度；outside 是同一股空气到了屋里的温度时的湿度。 */
+        double humidity(ServerLevel level, BlockPos pos, double outside);
+    }
+
+    private static volatile Shelter shelter;
+
+    public static void setShelter(Shelter service) {
+        shelter = service;
+    }
+
+    private static double warmerK(Level level, BlockPos pos, boolean allDay) {
+        Shelter service = shelter;
+        return service != null && level instanceof ServerLevel server ? service.warmerK(server, pos, allDay) : 0;
+    }
+
+    private static double sheltered(Level level, BlockPos pos, double outside) {
+        Shelter service = shelter;
+        return service != null && level instanceof ServerLevel server ? service.humidity(server, pos, outside) : outside;
+    }
+
     /**
      * 这个地方此刻几度：自然气温（{@link #naturalK}），有冷源时是冷源那边的温度。
      * 设备向它趋近，没有温度记录的料以它为初温，温度计读的也是它。每秒问一次不贵。
      */
     public static double ambientK(Level level, BlockPos pos) {
         Coolant service = coolant;
-        return service != null && level instanceof ServerLevel server ? service.ambientK(server, pos) : naturalK(level, pos);
+        double natural = naturalK(level, pos);
+        double here = service != null && level instanceof ServerLevel server ? service.ambientK(server, pos) : natural;
+        return here == natural ? natural + warmerK(level, pos, false) : here; // a coil in the room has the last word
     }
 
     /** 自然气温：群系、海拔、昼夜、天气、遮蔽（{@link com.trtr.process.AirTemperature}），不看冷源。两端都能问。 */
@@ -438,8 +465,10 @@ public final class Atmosphere {
 
     /** 按天结算的东西（化冰、腐坏、作物）用的温度：在冷库里是库温，别处是昼夜平均，不随查看的时刻变。 */
     public static double dailyK(Level level, BlockPos pos) {
-        double here = ambientK(level, pos);
-        return here == naturalK(level, pos) ? meanK(level, pos) : here;
+        Coolant service = coolant;
+        double natural = naturalK(level, pos);
+        double here = service != null && level instanceof ServerLevel server ? service.ambientK(server, pos) : natural;
+        return here == natural ? meanK(level, pos) + warmerK(level, pos, true) : here;
     }
 
     /**
@@ -447,7 +476,12 @@ public final class Atmosphere {
      * 晾晒、腐坏、作物、冷却塔都问它。
      */
     public static double humidity(Level level, BlockPos pos) {
-        return level == null ? com.trtr.process.AirTemperature.meanHumidity(0.4) : NaturalAir.humidity(level, pos, ambientK(level, pos));
+        return level == null ? com.trtr.process.AirTemperature.meanHumidity(0.4) : sheltered(level, pos, NaturalAir.humidity(level, pos, ambientK(level, pos)));
+    }
+
+    /** 昼夜平均的湿度，不算下雨。 */
+    public static double dailyHumidity(Level level, BlockPos pos) {
+        return level == null ? com.trtr.process.AirTemperature.meanHumidity(0.4) : sheltered(level, pos, NaturalAir.meanHumidity(level, pos, dailyK(level, pos)));
     }
 
     /** 湿东西晾在这里干得多快，平原平均的天气是 1；淋着雨、泡着水的由晾的东西自己看。 */
@@ -457,8 +491,7 @@ public final class Atmosphere {
 
     /** 昼夜平均的天气晒得多快，平原是 1：一天蒸掉多少水、按天结算的都用它，不随查看的时刻变。 */
     public static double dailyDrying(Level level, BlockPos pos) {
-        double here = dailyK(level, pos);
-        return com.trtr.process.AirTemperature.drying(here, level == null ? com.trtr.process.AirTemperature.meanHumidity(0.4) : NaturalAir.meanHumidity(level, pos, here));
+        return com.trtr.process.AirTemperature.drying(dailyK(level, pos), dailyHumidity(level, pos));
     }
 
     /** 这里的水靠蒸发最多凉到几度，K。冷却塔、喷淋的底线。 */

@@ -12,6 +12,17 @@ public class OilBreakerBlock extends SwitchBlock {
         registerDefaultState(defaultBlockState().setValue(OPEN, true));
     }
 
+    /** 顶上报“断开了”，别的面听跳闸的命令。 */
+    @Override
+    protected boolean contacts() {
+        return true;
+    }
+
+    @Override
+    public boolean port(BlockState state, net.minecraft.core.Direction side) {
+        return true;
+    }
+
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());

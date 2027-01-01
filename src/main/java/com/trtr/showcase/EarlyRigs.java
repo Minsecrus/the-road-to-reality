@@ -109,6 +109,25 @@ final class EarlyRigs {
             rig.supply("minecraft:charcoal", 16);
             rig.supply("minecraft:torch", 4);
         });
+        add(Hall.FIRE, "drying_wood", 9, 4, rig -> {
+            // Green firewood drying: against a kiln with a recuperator on its back, on a rack in the same warmth, and out in the wind.
+            rig.set(2, 0, 2, "kiln");
+            rig.set(2, 1, 2, "recuperator");
+            rig.set(2, 2, 2, "chimney");
+            rig.hopper(2, 0, 3, "north", rig.charcoal());
+            rig.use(4, 2, 0, 2, "minecraft:charcoal", NORTH);
+            rig.use(2, 0, 2, new ItemStack(Items.CLAY_BALL, 16), NORTH);
+            rig.use(2, 0, 2, new ItemStack(Items.TORCH), NORTH);
+            rig.set(1, 0, 2, "green_firewood_stack[axis=x]");
+            rig.set(3, 0, 2, "drying_rack[facing=north]");
+            rig.use(3, 0, 2, rig.stack("green_firewood", 4), NORTH);
+            rig.set(6, 0, 2, "green_firewood_stack[axis=z]");
+            rig.chain(5, 1, "green_firewood", "green_firewood_stack", "firewood_stack", "firewood");
+            rig.supply("green_firewood", 32);
+            rig.supply("drying_rack", 2);
+            rig.supply("minecraft:charcoal", 32);
+            rig.supply("minecraft:torch", 4);
+        });
         add(Hall.FIRE, "crucible_furnace", 10, 3, rig -> {
             rig.set(1, 0, 1, "crucible_furnace");
             rig.set(1, 0, 2, "bellows[facing=north]");

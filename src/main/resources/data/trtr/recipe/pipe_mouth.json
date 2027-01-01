@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "SSS"
+  ],
+  "key": {
+    "P": {
+      "tag": "trtr:liquid_pipes"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "id": "trtr:pipe_mouth",
+    "count": 1
+  }
+}

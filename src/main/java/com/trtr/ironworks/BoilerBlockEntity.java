@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
  * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
  */
-public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.fit.Serviced {
+public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured, com.trtr.heat.Away.Cools, com.trtr.fit.Serviced {
     private Boiler boiler;
     private boolean pressureGauge;
     private boolean waterGauge;
@@ -382,5 +382,30 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
             case TEMPERATURE -> boiler.waterMb() <= 0 ? Double.NaN : boiler.waterK();
             default -> Double.NaN;
         };
+    }
+
+    // ---- 走远以后（heat.Away）
+
+    @Override
+    public double heldK() {
+        return boiler.waterK();
+    }
+
+    @Override
+    public void holdK(double kelvin) {}
+
+    /** 没人的时候照样烧着：没有机器要汽，火压得很小；燃料烧完就熄，汽凝回水里，水慢慢凉。 */
+    @Override
+    public void away(long seconds) {
+        double around = com.trtr.fluid.Atmosphere.ambientK(level, worldPosition);
+        for (long left = seconds; left > 0; left--) {
+            if (!boiler.lit() && boiler.steamJoules() < 1 && Math.abs(boiler.waterK() - around) < 0.1) break;
+            if (boiler.step(around) != SteamRules.Failure.NONE) {
+                explode();
+                return;
+            }
+        }
+        DeviceBlock.setLit(level, worldPosition, boiler.lit());
+        setChanged();
     }
 }

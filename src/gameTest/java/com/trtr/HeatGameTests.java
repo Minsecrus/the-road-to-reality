@@ -9,6 +9,9 @@ import com.trtr.fluid.FluidModule;
 import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.fluid.VesselKind;
 import com.trtr.heat.Fires;
+import com.trtr.heat.GreenStackBlock;
+import com.trtr.heat.GreenStackBlockEntity;
+import com.trtr.heat.HeatModule;
 import com.trtr.ironworks.BoilerBlockEntity;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.process.FurnaceFuel;
@@ -17,6 +20,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -111,10 +115,80 @@ public class HeatGameTests {
             kilns[1].catchUp();
             helper.assertTrue(Math.abs(kilns[0].temperature() - kilns[1].temperature()) < 1e-3 && kilns[0].isLit() == kilns[1].isLit()
                     && kilns[0].fuelCount() == kilns[1].fuelCount() && kilns[0].ash() == kilns[1].ash()
-                    && ItemStack.matches(kilns[0].getItem(0), kilns[1].getItem(0)), "After " + away + " s: " + kilns[0].temperature() + " K and "
-                    + kilns[0].getItem(0) + " watched, " + kilns[1].temperature() + " K and " + kilns[1].getItem(0) + " left alone");
+                    && ItemStack.matches(kilns[0].getItem(2), kilns[1].getItem(2)), "After " + away + " s: " + kilns[0].temperature() + " K and "
+                    + kilns[0].getItem(2) + " watched, " + kilns[1].temperature() + " K and " + kilns[1].getItem(2) + " left alone");
         }
-        helper.assertTrue(kilns[1].getItem(0).is(Items.BRICK) && kilns[1].temperature() < Heat.AMBIENT_K + 100, "Fired, out and cold");
+        helper.assertTrue(kilns[1].getItem(2).is(Items.BRICK) && kilns[1].temperature() < Heat.AMBIENT_K + 100, "Fired, out and cold");
+        helper.succeed();
+    }
+
+    /**
+     * 木柴里的水：湿柴垛在风里晾一天，挨着窑就几分钟，水吃掉的热一焦不差；湿柴点的窑烧不熟砖，干的烧得熟；
+     * 压一只换热器，同样的炭烧得更热，出去的烟反而更凉。
+     */
+    @GameTest(template = "empty")
+    public static void greenWoodDriesInTheWindAndByTheKiln(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos out = new BlockPos(1, 1, 1), kilnAt = new BlockPos(4, 1, 4), beside = kilnAt.west(), other = new BlockPos(7, 1, 7);
+        helper.setBlock(out, HeatModule.GREEN_STACK.get());
+        GreenStackBlockEntity aired = helper.getBlockEntity(out);
+        int hours = 0;
+        for (; helper.getBlockState(out).is(HeatModule.GREEN_STACK.get()) && hours < 400; hours++) {
+            aired.air(60);
+            if (aired.waterKg() > 0 && aired.waterKg() < com.trtr.process.WoodDrying.STACK_WATER_KG / 2) {
+                helper.assertTrue(helper.getBlockState(out).getValue(GreenStackBlock.HALF), "Half dry, and its ends are paler");
+            }
+        }
+        helper.assertTrue(helper.getBlockState(out).is(TRTRBlocks.FIREWOOD_STACK.get()) && hours > 8 && hours < 120, "A day or so of wind, not " + hours + " minutes");
+
+        helper.setBlock(beside, HeatModule.GREEN_STACK.get());
+        helper.setBlock(kilnAt, TRTRBlocks.KILN.get());
+        helper.setBlock(other, TRTRBlocks.KILN.get());
+        KilnBlockEntity kiln = helper.getBlockEntity(kilnAt), plain = helper.getBlockEntity(other);
+        for (KilnBlockEntity each : new KilnBlockEntity[] {kiln, plain}) {
+            for (int i = 0; i < 16; i++) each.addFuel(FurnaceFuel.CHARCOAL);
+            each.ignite();
+        }
+        GreenStackBlockEntity warmed = helper.getBlockEntity(beside);
+        double before = warmed.waterKg(), offered = warmed.takeHeat(1000, 1200);
+        helper.assertTrue(offered == 1000 && Math.abs((before - warmed.waterKg()) * com.trtr.process.WoodDrying.BOIL_J_PER_KG - 1000) < 1e-3, "Every joule it takes goes into steam");
+        helper.assertTrue(warmed.takeHeat(1000, 360) == 0, "Air cooler than boiling water drives nothing off this way");
+        int seconds = 0;
+        for (; helper.getBlockState(beside).is(HeatModule.GREEN_STACK.get()) && seconds < 900; seconds++) {
+            kiln.stepSecond();
+            plain.stepSecond();
+        }
+        helper.assertTrue(seconds < 300 && Math.abs(kiln.temperature() - plain.temperature()) < 1e-6, "Dry in " + seconds + " s on heat the kiln had no more use for");
+        helper.assertTrue(com.trtr.heat.Warmth.dryingBeside(level, helper.absolutePos(kilnAt.east())) > 0
+                && com.trtr.heat.Warmth.dryingBeside(level, helper.absolutePos(out)) == 0, "A rack against the kiln is in the warm");
+
+        var params = com.trtr.process.FurnaceParams.potteryKiln(0);
+        double wet = params.targetK(FurnaceFuel.GREEN_FIREWOOD, false), dry = params.targetK(FurnaceFuel.FIREWOOD, false);
+        helper.assertTrue(com.trtr.process.KilnRules.ceramicStage(wet) == com.trtr.process.KilnRules.CeramicStage.RAW
+                && com.trtr.process.KilnRules.ceramicStage(dry) != com.trtr.process.KilnRules.CeramicStage.RAW, "Green wood bakes no brick at " + wet + " K, dry wood does at " + dry);
+
+        // A vat of hot water left alone is as cool as one that was watched.
+        helper.setBlock(out, FluidModule.block(VesselKind.STONEWARE_VAT));
+        VesselBlockEntity vat = helper.getBlockEntity(out);
+        double[] kelvins = new double[2];
+        for (int i = 0; i < 2; i++) {
+            vat.setSolution(Solution.water(2000).atTemperature(360));
+            if (i == 0) for (int second = 0; second < 40; second++) vat.stepSecond(); else vat.away(40);
+            kelvins[i] = vat.solution().temperatureK();
+        }
+        helper.assertTrue(kelvins[0] < 340 && Math.abs(kelvins[0] - kelvins[1]) < 0.01, "Watched " + kelvins[0] + " K, left alone " + kelvins[1] + " K");
+
+        helper.setBlock(kilnAt.above(), HeatModule.RECUPERATOR.get());
+        helper.setBlock(other.above(), Blocks.BRICKS);
+        for (int i = 0; i < 16; i++) {
+            kiln.addFuel(FurnaceFuel.CHARCOAL);
+            plain.addFuel(FurnaceFuel.CHARCOAL);
+        }
+        for (int second = 0; second < 300; second++) {
+            kiln.stepSecond();
+            plain.stepSecond();
+        }
+        helper.assertTrue(kiln.recuperator() && kiln.temperature() > plain.temperature() + 100, "Warm air makes the hotter fire: " + kiln.temperature() + " against " + plain.temperature());
         helper.succeed();
     }
 }

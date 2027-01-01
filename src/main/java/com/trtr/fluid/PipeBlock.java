@@ -8,16 +8,17 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-/** 管道（docs/018「容器与管道」）：流量 mB/秒、材质；木槽只能自流。六面都接，接着的面伸出一段。 */
+/** 管道（docs/018「容器与管道」）：内径、材质；过多少水看落差、长短和粗细（{@link FluidTransport}）。木槽只能自流。六面都接，接着的面伸出一段。 */
 public class PipeBlock extends ConnectedBlock {
-    private final int flowMb;
+    private final com.trtr.process.PipeFlow.Bore bore;
     private final Material material;
     private final boolean gravityOnly;
 
-    public PipeBlock(Properties properties, int flowMb, Material material, boolean gravityOnly) {
+    /** millimetres 是内径。 */
+    public PipeBlock(Properties properties, int millimetres, Material material, boolean gravityOnly) {
         super(properties, gravityOnly ? box(3, 4, 3, 13, 10, 13) : box(5, 5, 5, 11, 11, 11),
                 gravityOnly ? PipeBlock::troughArm : side -> arm(side, 3));
-        this.flowMb = flowMb;
+        this.bore = new com.trtr.process.PipeFlow.Bore(millimetres / 1000.0, smoothness(material));
         this.material = material;
         this.gravityOnly = gravityOnly;
     }
@@ -33,8 +34,19 @@ public class PipeBlock extends ConnectedBlock {
         };
     }
 
-    public int flowMb() {
-        return flowMb;
+    public com.trtr.process.PipeFlow.Bore bore() {
+        return bore;
+    }
+
+    /** 管壁有多光滑：Hazen–Williams 的 C，给水手册的通值，铸铁按用过几年结了垢的。 */
+    private static double smoothness(Material material) {
+        return switch (material) {
+            case PVC, POLYETHYLENE, HDPE -> 150;
+            case LEAD -> 130;
+            case WOOD -> 120;
+            case GLAZED -> 110;
+            default -> 100;
+        };
     }
 
     public Material material() {

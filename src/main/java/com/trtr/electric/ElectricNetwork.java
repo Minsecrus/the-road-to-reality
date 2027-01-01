@@ -52,8 +52,18 @@ public final class ElectricNetwork {
 
         boolean overCurrent();
 
+        /** 这一秒走到几分之几秒时热够了的（{@link Conductors#opensAt}）。只在 {@link #overCurrent} 时问。 */
+        default double opensAt() {
+            return 0;
+        }
+
+        /** 短路时断开之前要放过去多少（{@link Conductors#letsThrough}），上下两级比的是它。 */
+        default double letsThrough() {
+            return 0;
+        }
+
         /** 熔断器跳开，或导线烧毁。 */
-        void trip();
+        void trip(Faults.Cause cause);
     }
 
     /** 电报机：一台按下电键，同一电网上其余的都收到。 */
@@ -166,23 +176,16 @@ public final class ElectricNetwork {
         dynamoFed = false;
         if (!generators.isEmpty() || !passing.isEmpty()) share(result, generators, passing, chargeWanted, unasked);
         boolean clash = result.fault() | Synchronism.check(level, graph, keys);
-        // Overload: a fuse acts before any wire burns. Two supplies that do not go together blow every fuse between them.
-        List<Protective> fuses = new ArrayList<>();
-        List<Protective> wires = new ArrayList<>();
         List<Telegraph> telegraphs = new ArrayList<>();
+        List<BlockPos> broken = new ArrayList<>();
         for (BlockPos key : keys) {
             ElectricNode node = graph.node(key);
-            if (node instanceof Protective protective && (protective.overCurrent() || clash && protective.isFuse())) {
-                (protective.isFuse() ? fuses : wires).add(protective);
-            }
             if (node instanceof Telegraph telegraph) telegraphs.add(telegraph);
-        }
-        switch (Conductors.trip(!fuses.isEmpty(), !wires.isEmpty())) {
-            case FUSE -> fuses.forEach(Protective::trip);
-            case WIRE -> wires.forEach(Protective::trip);
-            default -> { }
+            if (node instanceof Insulated device && device.skin().breaksDown()) broken.add(key);
         }
         relay(telegraphs);
+        Faults.overload(graph, keys, clash);
+        for (BlockPos key : broken) if (graph.node(key) instanceof Insulated device) device.skin().breakDown(level, key);
     }
 
     /**

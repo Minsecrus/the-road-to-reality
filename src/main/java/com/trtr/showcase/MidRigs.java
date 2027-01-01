@@ -199,6 +199,30 @@ final class MidRigs {
             rig.supply("ceramic_pipe", 16);
             rig.supply("valve", 2);
         });
+        add(Hall.FLUID, "water_works", 12, 9, rig -> {
+            // Intake in a well, a pump on the wheel's own shaft close over the water, a tank up on a tower, and a main with two
+            // taps on it that always run: the near one runs the harder.
+            rig.wheel(1, 1, 3);
+            rig.set(1, 1, 2, "wooden_shaft[axis=z]");
+            rig.spring(1, -1, 4);
+            rig.set(1, -1, 3, "pipe_mouth[facing=south,waterlogged=true]");
+            rig.set(1, 0, 3, "ceramic_pipe");
+            rig.set(1, 1, 3, "pump[facing=up]");
+            for (int y = 2; y <= 4; y++) rig.set(1, y, 3, "ceramic_pipe");
+            rig.vessel(1, 5, 3, "iron_tank", Solution.water(8000));
+            for (int z = 4; z <= 5; z++) rig.set(1, 5, z, "cast_iron_pipe");
+            for (int y = 4; y >= 0; y--) rig.set(1, y, 5, "cast_iron_pipe");
+            for (int x = 2; x <= 9; x++) rig.set(x, 0, 5, "ceramic_pipe");
+            for (int x : new int[] {3, 9}) {
+                rig.set(x, 0, 6, "pipe_mouth[facing=south]");
+                rig.stage.set(rig.p(x, -1, 7), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+            rig.supply("ceramic_pipe", 16);
+            rig.supply("cast_iron_pipe", 8);
+            rig.supply("pipe_mouth", 2);
+            rig.supply("weir", 1);
+            rig.supply("sump_gauge", 1);
+        });
         add(Hall.FLUID, "still_and_pans", 11, 5, rig -> {
             // Still: retort over a fire, beak to the condenser, receiver under it.
             rig.campfire(1, 0, 1);
@@ -318,7 +342,7 @@ final class MidRigs {
             rig.set(1, 0, 1, "quern");
             rig.set(3, 0, 1, "brick_oven[facing=north]");
             rig.use(2, 3, 0, 1, "firewood", NORTH);
-            rig.use(4, 3, 0, 1, "flour", NORTH);
+            rig.use(3, 0, 1, rig.stack("flour", 12), NORTH); // three measures to a loaf: four loaves of dough in one go
             rig.campfire(5, 0, 1);
             rig.set(5, 1, 1, "clay_pot");
             rig.set(7, 0, 1, "meat_rack");
@@ -424,6 +448,7 @@ final class MidRigs {
             rig.set(c, 8, c - 2, "gas_holder");
             MultiblockCoreBlockEntity furnace = rig.be(c, 0, c);
             rig.check(furnace.scan().valid(), "blast furnace stack: " + furnace.scan().failure());
+            rig.use(c, 8, c, rig.stack("coke", 24), UP); // the bed: it heats the hearth before the first ore comes down
             for (int round = 0; round < 10; round++) {
                 rig.use(c, 8, c, chunk(OreType.HEMATITE), UP);
                 rig.use(c, 8, c, rig.stack("coke", 12), UP);
@@ -607,11 +632,11 @@ final class MidRigs {
                 rig.bearing(x, 0, 2);
                 rig.set(x, 0, 3, tools[index] + "[facing=north]");
             }
-            // One barrel of oil over the line: a pipe along it, and a bottle over every third bearing.
-            for (int x = 3; x <= 9; x++) rig.set(x, 2, 2, "ceramic_pipe");
-            for (int x = 3; x <= 9; x += 3) rig.set(x, 1, 2, "drip_oiler");
-            rig.set(2, 1, 2, "minecraft:oak_fence");
-            rig.vessel(2, 2, 2, "large_barrel", com.trtr.chem.Oils.of(com.trtr.chem.Mixture.of(com.trtr.chem.Heat.AMBIENT_K, com.trtr.chem.PetroleumSubstances.ICOSANE, 5)));
+            // One barrel of oil beside the line: a pipe along over the tools, and a bottle to every third place, for the line and the tools both.
+            for (int x = 3; x <= 9; x++) rig.set(x, 2, 3, "ceramic_pipe");
+            for (int x = 3; x <= 9; x += 3) rig.set(x, 1, 3, "drip_oiler");
+            for (int y = 0; y <= 1; y++) rig.set(2, y, 3, "minecraft:oak_fence");
+            rig.vessel(2, 2, 3, "large_barrel", com.trtr.chem.Oils.of(com.trtr.chem.Mixture.of(com.trtr.chem.Heat.AMBIENT_K, com.trtr.chem.PetroleumSubstances.ICOSANE, 5)));
             rig.set(1, 0, 4, "treadle_lathe[facing=north]");
             rig.use(1, 0, 4, new ItemStack(Items.COPPER_INGOT), UP);
             rig.chain(0, 6, "crude_lead_screw", "lead_screw", "precision_lead_screw", "rough_cylinder", "bored_cylinder", "gear_blank", "cut_gear",

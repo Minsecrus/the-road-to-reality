@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>哪边是一次侧由哪边有电决定。一次侧像用电器一样取电，二次侧像发电机一样送电；和发电机一样，下一秒照对面这一秒的要数取。
  * 两张网各结算各的，先后差着一拍；已经过了铁芯、对面还没用的那一点记在二次侧（{@link Unspent}），下一秒就少取这么多。
  */
-public class TransformerCoilBlockEntity extends ElectricBlockEntity implements ElectricNetwork.GridAware, Synchronism.Machine {
+public class TransformerCoilBlockEntity extends ElectricBlockEntity implements ElectricNetwork.GridAware, Synchronism.Machine, Insulated {
     /** 一段导线绕几圈。 */
     public static final int TURNS_PER_WIRE = 10;
     public static final int MAX_WIRES = 64;
@@ -57,6 +57,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     private double drawn;
     private double sending, sent;
     private final Unspent coupled = new Unspent();
+    private final DeviceInsulation skin = new DeviceInsulation(com.trtr.process.Insulation.Kind.WINDING);
     /** 一次侧：这张网还余得出多少给它，W。 */
     private double spared;
 
@@ -102,6 +103,28 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
                 && other.core() == core().getOpposite() ? other : null;
     }
 
+    /** 二次侧的电是从铁芯那边哪一格来的；不在送电返回 null。 */
+    BlockPos farSide() {
+        TransformerCoilBlockEntity partner = role == Role.SECONDARY ? partner() : null;
+        return partner == null ? null : partner.worldPosition;
+    }
+
+    @Override
+    public DeviceInsulation skin() {
+        return skin;
+    }
+
+    /** 光架子上没有线，也就没有什么可漏的。 */
+    @Override
+    public double leakOhms() {
+        return wires == 0 ? Double.POSITIVE_INFINITY : skin.ohms();
+    }
+
+    @Override
+    public void leaking(double amperes, double earthOhms) {
+        skin.earthed(earthOhms);
+    }
+
     private double efficiency() {
         return Math.max(0.1, 1 - COPPER_LOSS * MaterialProperties.relativeResistance(winding.toMixture()) - IRON_LOSS * coreLoss);
     }
@@ -126,7 +149,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     /** 传到对面去的电；传不过去返回 null。 */
     private ElectricSupply passedOn(TransformerCoilBlockEntity to) {
         ElectricSupply mine = lastResult().supply();
-        if (role != Role.PRIMARY || !mine.alternating() || lastResult().fault() || saturated(mine) || to.turns() <= 0) return null;
+        if (!skin.sound() || !to.skin.sound() || role != Role.PRIMARY || !mine.alternating() || lastResult().fault() || saturated(mine) || to.turns() <= 0) return null;
         return to.shaped(new ElectricSupply(mine.volts() * to.turns() / turns(), mine.hertz()));
     }
 
@@ -221,6 +244,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         }
         received = drawn * ratio;
         drawn = 0;
+        if (wires > 0) skin.settled(level, worldPosition, result, Math.max(received, sending) / MAX_WATTS);
         if (received > 0 && partner != null) partner.coupled.take(received * partner.efficiency() * efficiency());
         sent = sending;
         sending = 0;
@@ -328,6 +352,10 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     /** 拿导线右键：绕上去，一段十圈，手里有多少绕多少；蹲着只绕一段。 */
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
+        if (!skin.sound()) {
+            player.displayClientMessage(skin.before(Component.translatable("message.trtr.transformer.strip_first")), true);
+            return;
+        }
         int added = Math.min(player.isShiftKeyDown() ? 1 : held.getCount(), MAX_WIRES - wires);
         if (added > 0) {
             Mixture metal = winding.toMixture();
@@ -345,17 +373,24 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     @Override
     public void useEmpty(Player player) {
         if (player.isShiftKeyDown() && wires > 0) {
-            KnappingMenu.give(player, unwind());
+            ItemStack wire = unwind();
+            if (!wire.isEmpty()) KnappingMenu.give(player, wire);
             setChanged();
         }
         player.displayClientMessage(status(), true);
     }
 
+    /** 拆下来的导线。烧穿的那一段不能要，烧成炭的只剩一半能用。拆空了重新绕，绝缘就是新的。 */
     private ItemStack unwind() {
         ItemStack wire = Compositions.with(ElectricModule.OVERHEAD_WIRE.asItem(), winding.toMixture().scaled(1.0 / wires));
-        wire.setCount(wires);
+        wire.setCount(switch (skin.rules().damage()) {
+            case NONE -> wires;
+            case PUNCTURED -> wires - 1;
+            case BURNT -> wires / 2;
+        });
         wires = 0;
         winding = Composition.EMPTY;
+        skin.rules().rewind();
         return wire;
     }
 
@@ -370,6 +405,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     public Component status() {
         TransformerCoilBlockEntity partner = partner();
         var text = Component.translatable("message.trtr.transformer.turns", turns());
+        if (!skin.sound()) return skin.before(text);
         if (partner == null) return text.append(" · ").append(Component.translatable("message.trtr.transformer.no_partner"));
         ElectricSupply mine = lastResult().supply();
         String state = turns() <= 0 || partner.turns() <= 0 ? "no_turns" : role == Role.PRIMARY && !mine.alternating() ? "direct_current"
@@ -378,7 +414,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         text.append(" · ").append(Component.translatable(role == Role.PRIMARY ? "message.trtr.transformer.primary" : "message.trtr.transformer.secondary"));
         Component current = com.trtr.knowledge.Senses.current(this, measuredAmperes(), measuredVolts());
         if (!current.getString().isEmpty()) text.append(" · ").append(current);
-        return text.append(" · ").append(super.status());
+        return skin.before(text).append(" · ").append(super.status());
     }
 
     @Override
@@ -396,6 +432,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         tag.putInt("role", role.ordinal());
         if (coupled.joules() > 0) tag.putDouble("coupled", coupled.joules());
         if (coreLoss != 1) tag.putDouble("core_loss", coreLoss);
+        skin.save(tag);
     }
 
     @Override
@@ -423,5 +460,6 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         winding = Composition.of(com.trtr.component.MixtureNbt.read(tag.getCompound("winding")));
         role = Role.values()[Math.floorMod(tag.getInt("role"), Role.values().length)];
         coupled.restore(tag.getDouble("coupled"));
+        skin.load(tag);
     }
 }

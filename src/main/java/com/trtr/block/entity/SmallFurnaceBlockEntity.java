@@ -30,12 +30,18 @@ public abstract class SmallFurnaceBlockEntity extends FurnaceBlockEntity {
     /** 小炉只认木柴和木炭；煤、焦炭要更大的炉子。 */
     public static FurnaceFuel smallFuelOf(ItemStack stack) {
         if (stack.is(TRTRItems.FIREWOOD.get())) return FurnaceFuel.FIREWOOD;
+        if (stack.is(com.trtr.heat.HeatModule.GREEN_FIREWOOD.get())) return FurnaceFuel.GREEN_FIREWOOD;
         if (stack.is(Items.CHARCOAL)) return FurnaceFuel.CHARCOAL;
         return null;
     }
 
+    /** 点着过的木柴，干的湿的一共几份。 */
+    public static int woodLit(com.trtr.process.FurnaceModel furnace) {
+        return furnace.litCount(FurnaceFuel.FIREWOOD) + furnace.litCount(FurnaceFuel.GREEN_FIREWOOD);
+    }
+
     public int ash() {
-        return furnace.litCount(FurnaceFuel.FIREWOOD) / FIREWOOD_PER_ASH;
+        return woodLit(furnace) / FIREWOOD_PER_ASH;
     }
 
     /** 掏出炉膛里攒下的草木灰。 */
@@ -44,7 +50,9 @@ public abstract class SmallFurnaceBlockEntity extends FurnaceBlockEntity {
         if (ash <= 0) {
             return ItemStack.EMPTY;
         }
-        furnace.takeLit(FurnaceFuel.FIREWOOD, ash * FIREWOOD_PER_ASH);
+        int green = Math.min(furnace.litCount(FurnaceFuel.GREEN_FIREWOOD), ash * FIREWOOD_PER_ASH);
+        furnace.takeLit(FurnaceFuel.GREEN_FIREWOOD, green);
+        furnace.takeLit(FurnaceFuel.FIREWOOD, ash * FIREWOOD_PER_ASH - green);
         setChanged();
         return new ItemStack(com.trtr.lime.LimeModule.WOOD_ASH.get(), ash);
     }

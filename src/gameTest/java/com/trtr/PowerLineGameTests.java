@@ -132,7 +132,7 @@ public class PowerLineGameTests {
         breaker.command();
         ItemStack rope = use(helper, player, footB, use(helper, player, footA, new ItemStack(RopewayModule.WIRE_ROPE.get(), 1)));
         helper.assertTrue(rope.is(RopewayModule.WIRE_ROPE.get()) && !span.earthed(), "Nobody works on a live line");
-        breaker.trip();
+        breaker.trip(com.trtr.electric.Faults.Cause.HAND);
         settle(helper, b);
         use(helper, player, footB, use(helper, player, footA, new ItemStack(RopewayModule.WIRE_ROPE.get(), 1)));
         helper.assertTrue(span.earthed(), "The earth wire goes up when the line is dead");

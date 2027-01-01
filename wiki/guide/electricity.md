@@ -106,10 +106,10 @@ icon: trtr:dynamo
 <Recipe id="trtr:electric_motor" />
 
 - <Item id="trtr:knife_switch" />：串在线上，空手右键开合。
-- <Item id="trtr:fuse_box" />：串在线上，额定 60 A，过载时总比导线先断，保住后面的线。电动机起步那一下它扛得住。断了以后拿 <Item id="trtr:fuse_link" /> 右键换一根。
+- <Item id="trtr:fuse_box" />：串在线上，额定 60 A，过载时总比导线先断，保住后面的线。电动机起步那一下它扛得住。断了以后拿 <Item id="trtr:fuse_link" /> 右键换一根。几只怎么配、机器漏了电怎么办，看[保护、绝缘和接地](/guide/protection)。
 - <Item id="trtr:ammeter" />、<Item id="trtr:voltmeter" />：接在线上，右键读电流、电压；比较器读得出它们的信号，可以做自动控制。带在身上更方便，空手右键哪台机器，就读到哪台的数。
 - <Item id="trtr:incandescent_lamp" /> 60 W，电不够就变暗。<Item id="trtr:arc_lamp" /> 500 W，更亮，电压不到一半点不着。
-- <Item id="trtr:electric_motor" />：把电变回轴功率，电解铜绕的 85%，最多 10 kW。在远处用电带一台锯或泵，比拉一条长轴省事。通着电它就转，轴上没活也要一点电顶着摩擦，不用时拉闸。
+- <Item id="trtr:electric_motor" />：把电变回轴功率，电解铜绕的 85%，最多 10 kW。在远处用电带一台锯或泵，比拉一条长轴省事。通着电它就转，轴上没活也要一点电顶着摩擦，不用时拉闸。别让它淋雨，也别让它堵着转不动还通着电。
 
 **电够不够，看灯。** 空手右键发电机、导线、灯或电池，状态行里都有整条线的这一句：
 
@@ -149,6 +149,6 @@ icon: trtr:dynamo
 <Recipe id="trtr:telegraph" />
 
 - <Item id="trtr:current_relay" />：串在线上，这一段电流超过设定值就输出红石信号。潜行空手右键换档（10、30、60、100、300、600 A）。
-- <Item id="trtr:contactor" />：串在线上，有红石信号就合上，没有就断开。和电流继电器配着用，就能做过载自动跳闸、按需开机。
+- <Item id="trtr:contactor" />：串在线上，有红石信号，或者旁边的[仪表线](/guide/control-room)那头有人按着按钮，就合上，没有就断开。和电流继电器配着用，就能做过载自动跳闸、按需开机。
 - <Item id="trtr:solenoid" />：贴着高炉的上料机、堵渣机、泥炮放，有红石信号就替你按一下（见高炉那篇）。用干电池或电网，20 W。
 - <Item id="trtr:telegraph" />：同一个电网上的电报机互相收到电键信号，不论多远。空手右键按下或松开电键，或者在它下面接红石输入；收报的那台发出红石信号、咔哒响。线路上没电时提示“线路上没有电”。让它在线断了、远处停了的时候响铃，接法见[断线报警](/guide/power-lines#断线报警)。

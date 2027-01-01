@@ -48,5 +48,11 @@ public final class Stamps {
         return stamp.heat() <= 0 ? text : text.append(" ").append(Component.translatable("stamp.trtr.heat", stamp.heat()));
     }
 
+    /** “第 3 天 14:05:22”：世界的钟走到 clock 时，写到秒。一刻是钟上的三点六秒，两件事差一刻也分得出先后。 */
+    public static MutableComponent clock(long clock) {
+        Stamp stamp = new Stamp(clock, "", 0, 0, 0, "", 0);
+        return Component.translatable("stamp.trtr.clock", stamp.day(), stamp.hour() + String.format(java.util.Locale.ROOT, ":%02d", clock % 24000 * 3600 / 1000 % 60));
+    }
+
     private Stamps() {}
 }

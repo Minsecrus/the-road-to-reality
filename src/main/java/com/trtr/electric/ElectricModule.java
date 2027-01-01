@@ -89,6 +89,10 @@ public final class ElectricModule {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<WoundMachineBlockEntity.Brushes>> BRUSHES =
             TRTRComponents.COMPONENTS.registerComponentType("brushes", builder -> builder.persistent(WoundMachineBlockEntity.Brushes.CODEC)
                     .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.fromCodec(WoundMachineBlockEntity.Brushes.CODEC)));
+    /** 拆下来的电机、线圈受过的潮、老到几成、烧没烧过。没有这个组件是新的。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<DeviceInsulation.State>> INSULATION_STATE =
+            TRTRComponents.COMPONENTS.registerComponentType("insulation_state",
+                    builder -> builder.persistent(DeviceInsulation.State.CODEC).networkSynchronized(DeviceInsulation.State.STREAM_CODEC));
     /** 拆下来的电池：电和酸都还在里面。 */
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<CellContents>> CELL_CONTENTS =
             TRTRComponents.COMPONENTS.registerComponentType("cell_contents",
@@ -134,6 +138,14 @@ public final class ElectricModule {
     /** 电流继电器与接触器（docs/018 自动化）。 */
     public static final DeferredBlock<ElectricBlock> CURRENT_RELAY = conductor("current_relay", ConductorBlockEntity.Kind.RELAY, METER_SHAPE, false);
     public static final DeferredBlock<ElectricBlock> CONTACTOR = interrupter("contactor", ConductorBlockEntity.Kind.CONTACTOR, SWITCH_SHAPE);
+
+    /** 漏电继电器：量来去两根线的电流差多少。 */
+    public static final DeferredBlock<ElectricBlock> LEAKAGE_RELAY = conductor("leakage_relay", ConductorBlockEntity.Kind.LEAKAGE, METER_SHAPE, false);
+    public static final DeferredBlock<ElectricBlock> EARTH_ELECTRODE = electric("earth_electrode", EarthElectrodeBlockEntity.Kind.EARTH_ELECTRODE,
+            Block.box(5, 0, 5, 11, 9, 11), EarthElectrodeBlockEntity::new);
+    /** 摇表：量绝缘电阻和接地电阻。 */
+    public static final DeferredItem<InsulationTesterItem> INSULATION_TESTER = TRTRItems.ITEMS.registerItem("insulation_tester", InsulationTesterItem::new,
+            new Item.Properties().stacksTo(1));
 
     // —— 电源 ——
     public static final DeferredBlock<ElectricBlock> VOLTAIC_PILE = electric("voltaic_pile", BatteryBlockEntity.Kind.PILE, PILE_SHAPE, BatteryBlockEntity::new);
@@ -186,7 +198,9 @@ public final class ElectricModule {
     // —— 方块实体 ——
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConductorBlockEntity>> CONDUCTOR_ENTITY =
             entity("electric_conductor", ConductorBlockEntity::new, OVERHEAD_WIRE, BUSBAR, KNIFE_SWITCH, FUSE_BOX, AMMETER, VOLTMETER,
-                    CURRENT_RELAY, CONTACTOR);
+                    CURRENT_RELAY, CONTACTOR, LEAKAGE_RELAY);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EarthElectrodeBlockEntity>> EARTH_ELECTRODE_ENTITY =
+            entity("earth_electrode", EarthElectrodeBlockEntity::new, EARTH_ELECTRODE);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BatteryBlockEntity>> BATTERY_ENTITY =
             entity("electric_battery", BatteryBlockEntity::new, VOLTAIC_PILE, DANIELL_CELL, LEAD_ACID_BATTERY);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DynamoBlockEntity>> DYNAMO_ENTITY =
@@ -230,7 +244,7 @@ public final class ElectricModule {
             "downs_cell", "magnesium_cell", "hall_heroult_cell", "plating_bath", "resistance_furnace", "arc_furnace",
             "telegraph", "incandescent_lamp", "arc_lamp", "draw_plate", "fuse_link", "green_electrode", "graphite_electrode",
             "anode_slime", "air_filled_lamp", "mercury_vacuum_pump", "filament_pack", "dry_cell", "spent_dry_cell",
-            "alternator", "induction_motor", "transformer_coil", "mercury_rectifier", "capacitor_bank", "synchroscope");
+            "alternator", "induction_motor", "transformer_coil", "mercury_rectifier", "capacitor_bank", "synchroscope", "leakage_relay", "earth_electrode");
 
     public static void init(IEventBus modBus) {
         ElectricSubstances.all();
@@ -239,7 +253,6 @@ public final class ElectricModule {
         com.trtr.knowledge.InstrumentReach.registerItem(com.trtr.process.Instrument.VOLTMETER, stack -> stack.is(VOLTMETER.asItem()));
         com.trtr.chem.Oils.bootstrap();
         ElectricReactions.all();
-        ElectricHeat.ARC.id();
         DryCells.bootstrap();
         KilnRecipes.register(new KilnRecipes.Rule() {
             @Override

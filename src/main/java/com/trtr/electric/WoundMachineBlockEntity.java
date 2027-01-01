@@ -25,6 +25,7 @@ public abstract class WoundMachineBlockEntity extends MechanicalBlockEntity {
     private Composition winding = Composition.EMPTY;
     private double coreLoss = 1;
     private Brushes brushes = Brushes.NEW;
+    protected final DeviceInsulation skin = new DeviceInsulation(com.trtr.process.Insulation.Kind.WINDING);
 
     protected WoundMachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -149,6 +150,7 @@ public abstract class WoundMachineBlockEntity extends MechanicalBlockEntity {
         if (!winding.isEmpty()) tag.put("winding", Composition.CODEC.encodeStart(NbtOps.INSTANCE, winding).getOrThrow());
         if (coreLoss != 1) tag.putDouble("core_loss", coreLoss);
         if (!brushes.equals(Brushes.NEW)) tag.put("brushes", Brushes.CODEC.encodeStart(NbtOps.INSTANCE, brushes).getOrThrow());
+        skin.save(tag);
     }
 
     @Override
@@ -158,6 +160,7 @@ public abstract class WoundMachineBlockEntity extends MechanicalBlockEntity {
         coreLoss = tag.contains("core_loss") ? tag.getDouble("core_loss") : 1;
         brushes = Brushes.CODEC.parse(NbtOps.INSTANCE, tag.getCompound("brushes")).result().orElse(Brushes.NEW);
         savedBrushes = brushes.worn;
+        skin.load(tag);
     }
 
     @Override
@@ -166,6 +169,7 @@ public abstract class WoundMachineBlockEntity extends MechanicalBlockEntity {
         winding = input.getOrDefault(ElectricModule.WINDING.get(), Composition.EMPTY);
         coreLoss = input.getOrDefault(ElectricModule.CORE_LOSS.get(), 1.0);
         brushes = input.getOrDefault(ElectricModule.BRUSHES.get(), Brushes.NEW);
+        skin.placed(input.get(ElectricModule.INSULATION_STATE.get()));
     }
 
     @Override
@@ -174,6 +178,7 @@ public abstract class WoundMachineBlockEntity extends MechanicalBlockEntity {
         if (!winding.isEmpty()) builder.set(ElectricModule.WINDING.get(), winding);
         if (coreLoss != 1) builder.set(ElectricModule.CORE_LOSS.get(), coreLoss);
         if (brushes.worn >= 0.01 || brushes.carbon) builder.set(ElectricModule.BRUSHES.get(), new Brushes(Math.round(brushes.worn * 100) / 100.0, brushes.carbon));
+        skin.carried().ifPresent(state -> builder.set(ElectricModule.INSULATION_STATE.get(), state));
     }
 
     @Override
@@ -182,5 +187,6 @@ public abstract class WoundMachineBlockEntity extends MechanicalBlockEntity {
         tag.remove("winding");
         tag.remove("core_loss");
         tag.remove("brushes");
+        tag.remove("insulation_state");
     }
 }

@@ -76,6 +76,8 @@ final class ControlRigs {
         });
         // A level held from across the room, over wire.
         add(Hall.AUTOMATION, "level_by_wire", 11, 5, ControlRigs::levelByWire);
+        // Three motors behind three fuses, a main breaker behind them all, and the wall that watches them.
+        add(Hall.AUTOMATION, "control_room", 15, 7, ControlRigs::controlRoom);
         // The same works run by a program card: charge, heat, hold, cool, over again, with nobody at it.
         add(Hall.AUTOMATION, "unattended_batch", 12, 7, rig -> {
             works(rig, "programmable_controller");
@@ -138,6 +140,69 @@ final class ControlRigs {
         rig.check(rig.be(3, 1, 1) instanceof com.trtr.control.PositionerBlockEntity motor && motor.target() != null, "the actuator has no valve behind it");
         rig.supply(new ItemStack(com.trtr.signal.SignalModule.TEST_LEADS.get()), new ItemStack(com.trtr.signal.SignalModule.SIGNAL_WIRE.get(), 16),
                 new ItemStack(net.minecraft.world.item.Items.PAPER, 4));
+    }
+
+    /**
+     * Graded protection and a wall to see it on. Dynamo - main breaker at 200 A - leakage relay that can trip it - bar - three
+     * feeders of 60 A. The middle motor has a hole burnt in its winding and waits behind an open switch: closing it is the show.
+     * Every wire to the wall has its own colour; the wall lives off the bar, and a battery on the bar keeps both up when the dynamo is off.
+     */
+    private static void controlRoom(Rig rig) {
+        rig.turbine(2, 5, 5);
+        rig.set(2, 0, 4, "iron_shaft[axis=z]");
+        rig.set(2, 0, 3, "dynamo");
+        rig.set(3, 0, 3, "oil_circuit_breaker[facing=south]");
+        rig.use(3, 0, 3, rig.stack("plant_oil", com.trtr.grid.OilBreakerBlockEntity.OIL), Direction.UP);
+        rig.wire(4, 0, 3, "leakage_relay");
+        for (int x = 5; x <= 11; x++) rig.wire(x, 0, 3, "busbar");
+        rig.wire(9, 0, 4, "busbar");
+        rig.wire(11, 1, 3, "busbar"); // up behind the voltmeter on the wall
+        rig.set(8, 0, 4, "lead_acid_battery");
+        com.trtr.electric.BatteryBlockEntity battery = rig.be(8, 0, 4);
+        battery.fill();
+        battery.setStoredJoules(battery.capacityJoules());
+        rig.set(4, -1, 4, "minecraft:clay");
+        rig.set(4, -2, 4, "minecraft:clay");
+        rig.set(4, 0, 4, "earth_electrode");
+        for (int x : new int[] {5, 7, 9}) rig.wire(x, 0, 2, "fuse_box");
+        rig.set(5, 0, 1, "electric_motor[facing=south]");
+        rig.wire(7, 0, 1, "knife_switch");
+        rig.set(7, 0, 0, "electric_motor[facing=south]");
+        rig.wire(9, 0, 1, "contactor");
+        rig.set(9, 0, 0, "electric_motor[facing=south]");
+        ((com.trtr.electric.Insulated) ((com.trtr.electric.ElectricEndpoint) rig.be(7, 0, 0)).electricNode()).skin().rules().breakDown(true);
+        ((com.trtr.electric.ConductorBlockEntity) rig.be(7, 0, 1)).toggle();
+
+        for (int x = 10; x <= 13; x++) rig.set(x, 0, 4, "mimic_panel[facing=south,up=" + (x < 13) + ",left=" + (x > 10) + ",right=" + (x < 13) + "]");
+        rig.set(10, 1, 4, "signal_lamp[facing=south,tint=yellow]");
+        rig.set(11, 1, 4, "wall_meter[facing=south]");
+        rig.set(12, 1, 4, "event_recorder[facing=south]");
+        rig.set(13, 1, 4, "wall_button[facing=south,tint=green]");
+        for (int x = 10; x <= 12; x++) rig.set(x, 2, 4, "signal_lamp[facing=south,tint=red]");
+        rig.set(13, 2, 4, "signal_lamp[facing=south,tint=green]");
+        rig.set(4, 1, 3, "signal_wire[color=white]"); // the leakage relay's contact, along over the bar
+        for (int x = 5; x <= 10; x++) rig.set(x, 1, 3, "signal_wire[color=white]");
+        pair(rig, "red", new int[][] {{5, 1, 2}, {5, 2, 2}, {5, 3, 2}, {6, 3, 2}, {7, 3, 2}, {8, 3, 2}, {9, 3, 2}, {10, 3, 2}, {10, 3, 3}, {10, 2, 3}});
+        pair(rig, "orange", new int[][] {{7, 1, 2}, {7, 2, 2}, {8, 2, 2}, {9, 2, 2}, {10, 2, 2}, {11, 2, 2}, {11, 2, 3}});
+        pair(rig, "yellow", new int[][] {{9, 1, 2}, {10, 1, 2}, {11, 1, 2}, {12, 1, 2}, {12, 2, 2}, {12, 2, 3}});
+        pair(rig, "green", new int[][] {{13, 1, 3}, {13, 1, 2}, {13, 1, 1}, {13, 0, 1}, {12, 0, 1}, {11, 0, 1}, {10, 0, 1}});
+        pair(rig, "lime", new int[][] {{9, 1, 1}, {9, 2, 1}, {10, 2, 1}, {11, 2, 1}, {12, 2, 1}, {13, 2, 1}, {13, 2, 2}, {13, 2, 3}});
+
+        com.trtr.grid.OilBreakerBlockEntity main = rig.be(3, 0, 3);
+        main.set(200);
+        rig.check(main.command() == null, "the main does not close: " + main.status().getString());
+        com.trtr.control.WallMeterBlockEntity volts = rig.be(11, 1, 4);
+        volts.settings(Quantity.VOLTAGE, 0);
+        volts.limits(0.5, 1);
+        com.trtr.control.WallButtonBlockEntity start = rig.be(13, 1, 4);
+        start.locking(true);
+        start.push();
+        rig.supply(new ItemStack(ElectricModule.INSULATION_TESTER.get()), new ItemStack(ElectricModule.FUSE_LINK.get(), 8), new ItemStack(ElectricModule.ELECTRIC_MOTOR.asItem()),
+                new ItemStack(ControlModule.WALL_LAMP.asItem(), 4), new ItemStack(com.trtr.signal.SignalModule.SIGNAL_WIRE.get(), 16));
+    }
+
+    private static void pair(Rig rig, String colour, int[][] cells) {
+        for (int[] at : cells) rig.set(at[0], at[1], at[2], "signal_wire[color=" + colour + "]");
     }
 
     private ControlRigs() {}

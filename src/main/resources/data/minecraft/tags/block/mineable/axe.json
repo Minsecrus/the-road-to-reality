@@ -3,6 +3,7 @@
   "values": [
     "trtr:drying_rack",
     "trtr:firewood_stack",
+    "trtr:green_firewood_stack",
     "trtr:bellows",
     "trtr:timber_prop",
     "trtr:timber_set",
@@ -68,6 +69,8 @@
     "trtr:sluice_gate",
     "trtr:latrine",
     "trtr:firewood_pile",
+    "trtr:bolter",
+    "trtr:coppice_stool",
     "trtr:utility_pole",
     "trtr:pole_crossarm",
     "trtr:mine_fan",
@@ -101,6 +104,7 @@
     "trtr:watchman_clock",
     "trtr:watch_drum",
     "trtr:storage_shelf",
-    "trtr:tote"
+    "trtr:tote",
+    "trtr:weir"
   ]
 }

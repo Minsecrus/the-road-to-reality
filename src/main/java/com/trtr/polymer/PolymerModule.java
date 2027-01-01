@@ -103,9 +103,7 @@ public final class PolymerModule {
 
     /** 绝缘电缆：电气模块的导线类，皮是挤出来的。 */
     public static final DeferredBlock<ElectricBlock> INSULATED_CABLE = block("insulated_cable",
-            () -> new ConductorBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.4F)
-                    .sound(SoundType.WOOL).noOcclusion(), ConductorBlockEntity.Kind.WIRE,
-                    Block.box(5, 5, 5, 11, 11, 11), InsulatedCableBlockEntity::new));
+            () -> new CableBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(0.4F).sound(SoundType.WOOL).noOcclusion()));
 
     /** 大棚膜：透光、不透雨，比玻璃便宜得多。 */
     public static final DeferredBlock<Block> FILM_SHEET = block("film_sheet",
@@ -116,11 +114,11 @@ public final class PolymerModule {
     /** PVC 管：酸、碱、盐水的管线（docs/017 耐蚀表的聚合物行）。 */
     public static final DeferredBlock<PipeBlock> PVC_PIPE = block("pvc_pipe",
             () -> new PipeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.TERRACOTTA_WHITE).strength(0.8F)
-                    .sound(SoundType.BAMBOO_WOOD).noOcclusion(), 100, Material.PVC, false));
+                    .sound(SoundType.BAMBOO_WOOD).noOcclusion(), 50, Material.PVC, false));
     /** 低压聚乙烯压力管：承十个大气压（PN10），PVC 管承不住的水头走它。 */
     public static final DeferredBlock<PipeBlock> HDPE_PIPE = block("hdpe_pipe",
             () -> new PipeBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_BLACK).strength(1.0F)
-                    .sound(SoundType.BAMBOO_WOOD).noOcclusion(), 100, Material.HDPE, false));
+                    .sound(SoundType.BAMBOO_WOOD).noOcclusion(), 63, Material.HDPE, false));
 
     // —— 物品：天然橡胶一路 ——
     public static final DeferredItem<Item> KOK_SAGHYZ_SEEDS = I("kok_saghyz_seeds",

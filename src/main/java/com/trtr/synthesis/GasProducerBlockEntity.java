@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 鼓风气从炉顶走：上面接气管、储气柜就收下来当氮源，什么都不接就放空。
  */
 public class GasProducerBlockEntity extends SynthesisBlockEntity
-        implements com.trtr.forge.BlastTarget, com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated {
+        implements com.trtr.forge.BlastTarget, com.trtr.fluid.LiquidPort, com.trtr.fluid.ItemPort.Device, com.trtr.measure.Heated, com.trtr.heat.Away.Cools {
     public static final double MAX_CARBON_MOL = 640;
     public static final double MAX_WATER_MB = 4000;
 
@@ -213,5 +213,22 @@ public class GasProducerBlockEntity extends SynthesisBlockEntity
     @Override
     public double measuredK() {
         return temperature;
+    }
+
+    // ---- 走远以后（heat.Away）
+
+    @Override
+    public double heldK() {
+        return temperature;
+    }
+
+    @Override
+    public void holdK(double kelvin) {
+        temperature = kelvin;
+    }
+
+    @Override
+    public double keptEachSecond() {
+        return 1 - SynGas.BED_LOSS / SynGas.BED_KJ_PER_K;
     }
 }

@@ -24,7 +24,7 @@ import org.jetbrains.annotations.Nullable;
  * 樵夫（docs/021 职业表）：林旗周围（默认 12 格）砍树、补种、劈柴。
  * 只砍长在土上、挨着树叶的原木（不拆木屋）；从离树根最远的一段砍起，不留悬空的木头；
  * 开了头的树记在工作记忆里，砍到只剩够不着树叶的树桩也会砍完；
- * 砍到树根时在原地补一株同种树苗（算作这棵树自己落下的）。
+ * 砍到树根时，阔叶树留下会发枝的树桩（{@link com.trtr.life.Woodland#coppice}），针叶树在原地补一株同种树苗（算作这棵树自己落下的）。
  * 原木就地劈开：一段 4 份木柴外加剥下的 2 根木棍，和玩家用刀剥皮再用斧劈一样。
  */
 public final class WoodcutterJob extends Profession {
@@ -111,9 +111,12 @@ public final class WoodcutterJob extends Profession {
         } else {
             worker.jobData().putLong(FELLING, base.asLong());
         }
-        Block sapling = saplingOf(level.getBlockState(target));
+        BlockState log = level.getBlockState(target);
+        Block sapling = saplingOf(log);
         Work.harvest(worker, level, target);
-        if (target.equals(base) && sapling != null && level.getBlockState(base.below()).is(BlockTags.DIRT)) {
+        // A broadleaf stump sprouts again by itself (life.Woodland); only a conifer needs a sapling.
+        if (target.equals(base) && !com.trtr.life.Woodland.coppice(level, base, log) && sapling != null
+                && level.getBlockState(base.below()).is(BlockTags.DIRT)) {
             level.setBlock(base, sapling.defaultBlockState(), 3);
         }
     }
@@ -136,6 +139,7 @@ public final class WoodcutterJob extends Profession {
     private static void split(SettlerEntity worker) {
         ItemStack log = worker.takeCarried(stack -> stack.is(ItemTags.LOGS));
         if (log.isEmpty()) return;
+        // He splits what was felled and stacked last year, and the log in his hands takes its place in the yard to dry.
         worker.carry(new ItemStack(TRTRItems.FIREWOOD.get(), SurvivalInteractions.FIREWOOD_PER_LOG));
         worker.carry(new ItemStack(Items.STICK, STICKS_PER_LOG));
     }

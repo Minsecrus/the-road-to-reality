@@ -25,6 +25,28 @@ public final class KilnWares implements WareFiring.Wares<ItemStack> {
         return KilnHearthBlockEntity.soakSeconds(ware);
     }
 
+    /** 石灰岩分解、矿石焙烧，按成分算。泥坯脱水在四百多到六百摄氏度就完了，那份热算在升温里（{@link #unfired}）。 */
+    @Override
+    public double heat(ItemStack before, ItemStack after) {
+        com.trtr.chem.Mixture had = Compositions.of(before), left = Compositions.of(after);
+        return had.isEmpty() || left.isEmpty() ? 0 : com.trtr.chem.Enthalpies.fired(had, left) * before.getCount();
+    }
+
+    @Override
+    public com.trtr.chem.Mixture load(ItemStack ware) {
+        return com.trtr.component.HeatLoad.of(ware);
+    }
+
+    private static final java.util.Map<net.minecraft.world.item.Item, Boolean> UNFIRED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** 还没烧过的泥坯：里头有水，升温时比烧好的多吃一份热。 */
+    public static boolean unfired(ItemStack stack) {
+        return Compositions.of(stack).isEmpty() && UNFIRED.computeIfAbsent(stack.getItem(), item -> {
+            ItemStack fired = KilnHearthBlockEntity.result(new ItemStack(item), KilnRules.HOTTEST_CLAY_K);
+            return fired != null && !fired.is(item);
+        });
+    }
+
     /** 测温锥只是跟着窑走，没有"烧成"；硅砖、镁砖这类要大窑的坯，陶窑当它到头了，这里还不算。 */
     @Override
     public boolean finished(ItemStack ware, boolean smothered) {

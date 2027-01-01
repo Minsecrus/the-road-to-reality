@@ -47,6 +47,7 @@ public final class Gauges {
             case VOLTAGE -> dials(150, 600, 3000, 15_000);
             case CURRENT -> dials(15, 100, 600, 3000);
             case FREQUENCY -> List.of(dial(45, 55), dial(0, 75));
+            case LEAKAGE -> dials(100, 1000, 10_000);
             case MASS -> dials(100, 1000, 10_000, 100_000);
             case DENSITY -> List.of(dial(1, 2), dial(0.6, 1.1));
             case ACIDITY -> dials(14);
@@ -89,7 +90,7 @@ public final class Gauges {
         return switch (quantity) {
             case TEMPERATURE -> 4;
             case LEVEL, PRESSURE, FLOW, MASS, DENSITY, ACIDITY, TURBIDITY, HUMIDITY -> 2;
-            case SPEED, TORQUE, VIBRATION, POWER, ENERGY, VOLTAGE, CURRENT, FREQUENCY, RADIATION -> 1;
+            case SPEED, TORQUE, VIBRATION, POWER, ENERGY, VOLTAGE, CURRENT, FREQUENCY, RADIATION, LEAKAGE -> 1;
             case NITROGEN, PHOSPHORUS, POTASSIUM, SALINITY -> 0; // read in the laboratory, not by a probe
         };
     }
