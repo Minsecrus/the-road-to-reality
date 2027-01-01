@@ -12,10 +12,14 @@ import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 
-/** 水的账。没有自己的物品和方块，只登记一条游戏规则和水体的测点；设备都走 {@link Waters}。 */
+/** 水的账：一条游戏规则、水体的测点，和河上的堰口；设备都走 {@link Waters}。 */
 @Module
 public final class WaterModule {
     private static GameRules.Key<GameRules.BooleanValue> finiteWater;
+    public static final net.neoforged.neoforge.registries.DeferredBlock<WeirBlock> WEIR = com.trtr.TRTRBlocks.BLOCKS.register("weir",
+            () -> new WeirBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                    .strength(2.0F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> WEIR_ITEM = com.trtr.TRTRItems.ITEMS.registerSimpleBlockItem(WEIR);
 
     /** trtrFiniteWater（默认开）：死水不会自己生出新的水源。 */
     public static boolean finite(Level level) {
@@ -32,7 +36,17 @@ public final class WaterModule {
 
     /** 水体的真值，给 {@link Measures}：流量（泉和河）、还剩几成满、水温、比重、浑浊度。酸碱由环境模块报。 */
     private static double measure(Level level, BlockPos pos, Quantity quantity) {
-        if (!(level instanceof ServerLevel server) || !level.getFluidState(pos).is(FluidTags.WATER)) return Double.NaN;
+        if (!(level instanceof ServerLevel server)) return Double.NaN;
+        if (level.getBlockState(pos).getBlock() instanceof WeirBlock) {
+            Dams.Dam dam = WaterData.get(server).dams.at(pos);
+            if (dam == null || dam.room == null) return Double.NaN;
+            return switch (quantity) {
+                case FLOW -> WaterScale.cubicMetresPerSecond(dam.spilling) * 1000;
+                case LEVEL -> dam.capacity() <= 0 ? 0 : 100 * dam.volume / dam.capacity();
+                default -> Double.NaN;
+            };
+        }
+        if (!level.getFluidState(pos).is(FluidTags.WATER)) return Double.NaN;
         return switch (quantity) {
             case FLOW -> Waters.flow(server, pos) <= 0 ? Double.NaN : WaterScale.cubicMetresPerSecond(Waters.flow(server, pos)) * 1000;
             case LEVEL -> Waters.fullness(server, pos);

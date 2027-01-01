@@ -39,6 +39,8 @@ RIGS = {
     'hoisting': ('提升', 'Hoisting', '水轮带绞车把矿从下面的手推车提上来，倒进溜槽滑到箱子里', 'A wheel-driven winch lifts ore from the barrow and tips it down the chute into a chest'),
     'bad_air': ('瓦斯巷（危险）', 'Bad air (hazard)', '封闭的煤巷，有人在里面（或离开不到五分钟）才积瓦斯：进门、关门，看安全灯的火焰和笼鸟，约 25 分钟到 5%。这时插一支火把就爆炸，待在里面会死', 'A sealed coal heading. Gas gathers while somebody is in it (or left it under five minutes ago): go in, shut the door, watch the lamp flame and the bird; about 25 minutes to 5 %. A torch then sets it off, and kills whoever is inside'),
     'pipe_network': ('管网', 'Pipe network', '高位桶经管道和阀门自流到槽；手摇曲柄带泵把液体提上去；各种材质的容器', 'Header barrel, pipe and valve by gravity; a pump on a hand crank lifts it back; vessels of every material'),
+    'water_works': ('小水厂', 'Water works', '水轮带泵从井里抽水到塔上的水箱，再从一根干管分给两个水口；近的流得急，远的流得慢',
+                    'A wheel drives the pump from the well to a tank on a tower; one main feeds two taps, the near one faster than the far'),
     'still_and_pans': ('蒸馏与蒸发', 'Still and pans', '曲颈甑对着冷凝器，下面是接收槽；晒盐池、蒸发锅、铅锅', 'Retort, condenser and receiver; solar ponds, evaporating pan, lead pan'),
     'towers_and_gas': ('塔与气', 'Towers and gas', '三节吸收塔从塔底进气、塔顶淋水；烟道、烟囱、储气柜和压力开关', 'A three-segment absorption tower; flue, chimney, gas holder with pressure switch'),
     'acid_in_iron': ('铁罐装酸（危险）', 'Acid in iron (hazard)', '硫酸装在铁罐里：罐壁被蚀穿后漏出来', 'Sulfuric acid in a plain iron tank eats through it and spills'),

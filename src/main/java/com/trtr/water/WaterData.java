@@ -78,6 +78,7 @@ final class WaterData extends SavedData {
     final Rivers rivers;
     final WaterLedger ledger;
     final Groundwater ground;
+    final Dams dams = new Dams();
     /** 每一潭死水里溶着什么，按 {@link Pond#key} 记。 */
     final WaterLedger pools = new WaterLedger(APART);
     final Long2ObjectOpenHashMap<Pond> ponds = new Long2ObjectOpenHashMap<>();
@@ -122,6 +123,7 @@ final class WaterData extends SavedData {
             pond.at = entry.getLong("at");
             data.ponds.put(pond.key, pond);
         }
+        data.dams.load(tag.getList("dams", Tag.TAG_COMPOUND));
         long[] outlets = tag.getLongArray("poured");
         for (int i = 0; i < outlets.length; i++) data.poured.put(outlets[i], tag.getDouble("poured" + i));
         long[] lowered = tag.getLongArray("lowered");
@@ -163,6 +165,7 @@ final class WaterData extends SavedData {
             standing.add(entry);
         });
         tag.put("ponds", standing);
+        tag.put("dams", dams.save());
         long[] outlets = poured.keySet().toLongArray();
         tag.putLongArray("poured", outlets);
         for (int i = 0; i < outlets.length; i++) tag.putDouble("poured" + i, poured.get(outlets[i]));

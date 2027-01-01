@@ -60,6 +60,7 @@ public class MineWaterGameTests {
 
         // a pump over a shaft: it draws it down to the last bucket and then lives on what seeps in
         helper.setBlock(new BlockPos(3, 2, 2), Blocks.AIR);
+        helper.setBlock(new BlockPos(3, 3, 2), Blocks.STONE_BRICKS); // the pump stands over the shaft, or the water would run straight back
         Waters.recheck(level);
         double lifted = 0;
         for (int second = 0; second < 300; second++) {
@@ -70,6 +71,7 @@ public class MineWaterGameTests {
                 "Three blocks and what came in: " + lifted + ", " + flooded(helper, heading) + " left");
         helper.assertTrue(MineData.get(level).at(center).pumped > 0.8 * reading.inflow(), "It knows how hard it is being pumped");
         helper.setBlock(new BlockPos(3, 2, 2), Blocks.STONE);
+        helper.setBlock(new BlockPos(3, 3, 2), Blocks.AIR);
 
         for (BlockPos cell : heading) helper.setBlock(cell, Blocks.AIR);
         helper.setBlock(new BlockPos(1, 1, 2), Blocks.AIR);

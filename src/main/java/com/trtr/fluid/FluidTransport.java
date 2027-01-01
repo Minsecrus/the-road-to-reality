@@ -363,7 +363,7 @@ public final class FluidTransport {
         }
     }
 
-    /** 管路上一格的测点：流量和压力（{@link com.trtr.measure.Measures}）；没有水经过就是零。 */
+    /** 管路上一格的测点：流量和压力（{@link com.trtr.measure.Measures}）；没有水在走，压力就是静水头：连着的最高的那片液面压下来多少。 */
     static double measure(Level level, BlockPos pos, Quantity quantity) {
         if (level.isClientSide() || quantity != Quantity.FLOW && quantity != Quantity.PRESSURE
                 || !(level.getBlockState(pos).getBlock() instanceof PipeBlock || level.getBlockState(pos).getBlock() instanceof ValveBlock)) return Double.NaN;
@@ -376,7 +376,33 @@ public final class FluidTransport {
             flow += each.milliBuckets;
             head = Math.max(head, each.head);
         }
-        return quantity == Quantity.FLOW ? WaterScale.cubicMetresPerSecond(flow) * 1000 : WaterScale.WEIGHT * head / 1000;
+        if (quantity == Quantity.FLOW) return WaterScale.cubicMetresPerSecond(flow) * 1000;
+        return WaterScale.WEIGHT * (flow > EPS ? head : standing(level, pos)) / 1000;
+    }
+
+    /** 水停着的时候 pos 这一格顶着多高的水头：顺着管子找得到的、放得出水的液面里最高的。隔着关死的阀和泵的不算。 */
+    private static double standing(Level level, BlockPos pos) {
+        Work heights = new Work();
+        double here = pos.getY() + datum(level, heights, pos);
+        double most = 0;
+        java.util.Set<BlockPos> seen = new java.util.HashSet<>();
+        Deque<BlockPos> queue = new ArrayDeque<>();
+        seen.add(pos);
+        queue.add(pos);
+        while (!queue.isEmpty() && seen.size() < MAX_CELLS) {
+            BlockPos cell = queue.poll();
+            for (Direction side : Direction.values()) {
+                BlockPos next = cell.relative(side);
+                if (!level.isLoaded(next) || !seen.add(next)) continue;
+                BlockState state = level.getBlockState(next);
+                if (state.getBlock() instanceof PipeBlock pipe ? !pipe.gravityOnly() : state.getBlock() instanceof ValveBlock && ValveBlock.opening(level, next, state) > 0) {
+                    queue.add(next);
+                } else if (level.getBlockEntity(next) instanceof LiquidPort port && port.outflowMb() > EPS) {
+                    most = Math.max(most, port.headY() + datum(level, heights, next) - here);
+                }
+            }
+        }
+        return most;
     }
 
     // ---- 送

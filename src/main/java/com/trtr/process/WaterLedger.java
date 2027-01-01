@@ -43,6 +43,11 @@ public final class WaterLedger {
     public static final double TRANSIT_SECONDS = 60;
     /** 流水里的泥渣有这么多一直浮着，其余沉下去。 */
     private static final double AFLOAT = 0.2;
+    /**
+     * 溶着的重金属粘在泥上、结成氢氧化物和碳酸盐，很快就有这么多沉到排污口一带的河底，别的才随水走。铅、汞粘得多，镉、锌少，
+     * 取偏少的（美国环保局 2005 年汇总的分配系数，在每升几十毫克泥的河水里颗粒态占四到九成；这里只算当场沉下的）。
+     */
+    private static final double SORBED = 0.3;
     /** 沉在本段和下游两段的份额；倒在陆地上的也这样一路渗下去。 */
     private static final double[] SHARES = {0.60, 0.25, 0.15};
     /** 每桶里少于这么多的溶质不随水取走，留在原处：清水里的痕量不该让一桶水算不得清水。 */
@@ -104,10 +109,11 @@ public final class WaterLedger {
             drawnHeat *= left;
         }
 
+        /** 酸碱、有机物几天就散了；重金属不会分解，只慢慢被新泥埋掉、被水带走，和汞一样。 */
         private static Mixture decay(Mixture mixture, double days) {
             if (mixture.isEmpty()) return mixture;
-            Mixture quick = mixture.filter(substance -> !mercury(substance));
-            Mixture slow = mixture.filter(WaterLedger::mercury);
+            Mixture quick = mixture.filter(substance -> !heavy(substance));
+            Mixture slow = mixture.filter(WaterLedger::heavy);
             return quick.scaled(Math.pow(0.5, days / PollutionRules.WATER_HALF_LIFE_DAYS))
                     .plusAll(slow.scaled(Math.pow(0.5, days / PollutionRules.MERCURY_HALF_LIFE_DAYS)));
         }
@@ -150,6 +156,33 @@ public final class WaterLedger {
 
     public static boolean mercury(Substance substance) {
         return substance.formula().atoms().containsKey(Element.HG);
+    }
+
+    /** 含重金属的物质。 */
+    public static boolean heavy(Substance substance) {
+        return HEAVY.computeIfAbsent(substance, each -> each.formula().atoms().keySet().stream().anyMatch(element -> PollutionRules.HEAVY_METALS.contains(element.name())));
+    }
+
+    private static final Map<Substance, Boolean> HEAVY = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * 排进河里的水先贴着自己这边的岸走，走出一段才匀到对岸：下游第 distance 格时匀开了河面的几成。
+     * 河宽随流量的平方根长（Leopold、Maddock），横向匀开的宽度随路程的平方根长（Fischer 1979），所以小溪当场就匀，大河要走几里。
+     */
+    public static double mixed(int distance, double flowMb) {
+        return Math.min(1, 0.5 * Math.sqrt((distance + 1) / Math.max(0.01, WaterScale.cubicMetresPerSecond(flowMb))));
+    }
+
+    /** from 倒进来的东西到了下游的 to，那里的岸边比匀开了浓几倍。 */
+    private double crowded(long from, long to) {
+        double flow = network.naturalMb(to);
+        int distance = 0;
+        for (long reach : path(from)) {
+            double mixed = mixed(distance++, flow);
+            if (reach == to) return 1 / mixed;
+            if (mixed >= 1) return 1;
+        }
+        return 1;
     }
 
     // ---- 水系
@@ -261,6 +294,7 @@ public final class WaterLedger {
             return;
         }
         List<Long> reaches = path(cell).stream().limit(SHARES.length).toList();
+        Mixture metal = liquid.solutes().filter(WaterLedger::heavy);
         double left = 1;
         boolean afloat = false;
         for (int i = 0; i < reaches.size(); i++) {
@@ -268,15 +302,16 @@ public final class WaterLedger {
             double share = i == reaches.size() - 1 ? left : SHARES[i];
             Cell here = cell(reach, now);
             if (running(reach) && !afloat) {
-                // The dissolved part is the river's from here on; the mud settles on the way.
+                // The dissolved part is the river's from here on; the mud settles on the way, and some of the metal with it.
                 afloat = true;
-                here.passing = here.passing.plusAll(liquid.solutes().scaled(left));
+                here.passing = here.passing.plusAll(liquid.solutes().filter(substance -> !heavy(substance)).scaled(left)).plusAll(metal.scaled((1 - SORBED) * left));
                 here.silt = here.silt.plusAll(liquid.suspended().scaled(left * AFLOAT));
                 here.passingNutrients += nutrients * left * AFLOAT;
                 here.passingHeat += heat * left;
                 loaded.add(reach);
             }
             here.solids = here.solids.plusAll(liquid.suspended().scaled(share * (afloat ? 1 - AFLOAT : 1)));
+            if (afloat) here.solids = here.solids.plusAll(metal.scaled(SORBED * share));
             here.nutrients += nutrients * share * (afloat ? 1 - AFLOAT : 1);
             if (!afloat) {
                 here.dissolved = here.dissolved.plusAll(liquid.solutes().scaled(share));
@@ -294,8 +329,9 @@ public final class WaterLedger {
         double heat;
     }
 
-    /** own：本段自己刚取走的也减掉（治理的池子用：几只池子治的是同一股水）。取水的不减，同一段里谁舀都是一样的水。 */
-    private Stream stream(long cell, boolean own, long now) {
+    /** own：本段自己刚取走的也减掉（治理的池子用：几只池子治的是同一股水）。取水的不减，同一段里谁舀都是一样的水。
+     * ashore：近岸的水最多比匀开了浓几倍，1 是只问一共流过多少。 */
+    private Stream stream(long cell, boolean own, double ashore, long now) {
         Stream stream = new Stream();
         List<Cell> intakes = new ArrayList<>();
         for (Iterator<Long> iterator = loaded.iterator(); iterator.hasNext();) {
@@ -305,10 +341,11 @@ public final class WaterLedger {
             if (source == null || !source.flowing()) {
                 iterator.remove();
             } else if (upstream(from, cell)) {
-                stream.dissolved = stream.dissolved.plusAll(source.passing);
-                stream.silt = stream.silt.plusAll(source.silt);
-                stream.nutrients += source.passingNutrients;
-                stream.heat += source.passingHeat;
+                double near = ashore <= 1 ? 1 : Math.min(ashore, crowded(from, cell));
+                stream.dissolved = stream.dissolved.plusAll(near == 1 ? source.passing : source.passing.scaled(near));
+                stream.silt = stream.silt.plusAll(near == 1 ? source.silt : source.silt.scaled(near));
+                stream.nutrients += near * source.passingNutrients;
+                stream.heat += near * source.passingHeat;
                 if (own || from != cell) intakes.add(source);
             }
         }
@@ -342,7 +379,7 @@ public final class WaterLedger {
         if (!loaded.isEmpty() && running(cell)) {
             double flow = carrying(cell, now);
             double parts = REFERENCE_MB / flow / TRANSIT_SECONDS;
-            Stream stream = stream(cell, false, now);
+            Stream stream = stream(cell, false, Double.MAX_VALUE, now);
             dissolved = dissolved.plusAll(stream.dissolved.scaled(parts));
             solids = solids.plusAll(stream.silt.scaled(parts));
             nutrients += stream.nutrients * parts;
@@ -360,7 +397,7 @@ public final class WaterLedger {
     public Solution drawRunning(long cell, double milliBuckets, double naturalK, boolean take, long now) {
         if (loaded.isEmpty()) return Solution.water(milliBuckets).atTemperature(naturalK);
         double part = Math.min(1, milliBuckets / carrying(cell, now)) / TRANSIT_SECONDS;
-        Stream stream = stream(cell, false, now);
+        Stream stream = stream(cell, false, carrying(cell, now) / milliBuckets, now);
         double trace = TRACE_MOL_PER_BUCKET * milliBuckets / WaterScale.BLOCK_MB;
         Mixture dissolved = stream.dissolved.scaled(part);
         Mixture silt = stream.silt.scaled(part);
@@ -440,7 +477,7 @@ public final class WaterLedger {
             }
         }
         if (removed < amount - 1e-12 && !loaded.isEmpty() && running(cell)) {
-            Stream stream = stream(cell, true, now);
+            Stream stream = stream(cell, true, 1, now);
             Mixture dissolved = stream.dissolved.filter(which).scaled(1 / TRANSIT_SECONDS);
             Mixture silt = stream.silt.filter(which).scaled(1 / TRANSIT_SECONDS);
             double passing = units.applyAsDouble(dissolved, silt);

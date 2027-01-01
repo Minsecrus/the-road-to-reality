@@ -58,9 +58,12 @@ public final class Waters {
             if (body.pond.springs > 0) data.ledger.use(Standing.pondKey(body.cell), body.cell, Math.min(body.pond.springs, taken), now);
             return data.pools.drawStill(body.pond.key, taken, volume, body.depth(), naturalK, true, now);
         }
-        double taken = Math.min(milliBuckets, data.ledger.flow(body.cell, who.asLong(), now));
+        Dams.Dam dam = data.dams.over(level, body.touched);
+        double stored = dam == null ? 0 : Dams.take(dam, milliBuckets);
+        double running = Math.min(milliBuckets - stored, data.ledger.flow(body.cell, who.asLong(), now));
+        double taken = stored + running;
         if (taken <= 1e-6) return Solution.EMPTY;
-        data.ledger.use(who.asLong(), body.cell, taken, now);
+        data.ledger.use(who.asLong(), body.cell, running, now);
         data.setDirty();
         Solution water = data.ledger.drawRunning(body.cell, taken, naturalK, true, now);
         return body.kind == Kind.SEA ? salted(water) : water;
@@ -119,9 +122,12 @@ public final class Waters {
         if (body == null || wanted <= 0) return 0;
         if (body.kind == Kind.POND) return Standing.claim(level, data, body, wanted, who.asLong());
         long now = level.getGameTime();
-        double granted = Math.min(wanted, data.ledger.flow(body.cell, who.asLong(), now));
-        data.ledger.use(who.asLong(), body.cell, granted, now);
-        return granted;
+        // Behind a dam there is more to be had than the river brings: what it has stored goes first.
+        Dams.Dam dam = data.dams.over(level, body.touched);
+        double stored = dam == null ? 0 : Math.min(wanted, dam.volume);
+        double running = Math.min(wanted - stored, data.ledger.flow(body.cell, who.asLong(), now));
+        data.ledger.use(who.asLong(), body.cell, running, now);
+        return stored + running;
     }
 
     /** who 这一秒最多能从 pos 取到多少。只看，不留也不取。 */
@@ -129,7 +135,9 @@ public final class Waters {
         WaterData data = WaterData.get(level);
         Body body = Standing.find(level, data, pos);
         if (body == null) return 0;
-        return body.kind == Kind.POND ? Standing.free(level, data, body, who.asLong()) : data.ledger.flow(body.cell, who.asLong(), level.getGameTime());
+        if (body.kind == Kind.POND) return Standing.free(level, data, body, who.asLong());
+        Dams.Dam dam = data.dams.over(level, body.touched);
+        return (dam == null ? 0 : dam.volume) + data.ledger.flow(body.cell, who.asLong(), level.getGameTime());
     }
 
     /** pos 那里有水、而且这一秒取得到一点。只看，不留也不取。 */
@@ -288,7 +296,7 @@ public final class Waters {
         Body body = Standing.find(level, data, pos);
         // A ditch dug off the river is full to its level, but the stream goes past its mouth. Close to the bank it still pulls:
         // the edges of a river often lie in the biome next to it.
-        if (body == null || body.kind != Kind.RIVER || body.touched.distManhattan(pos) > BANK) return 0;
+        if (body == null || body.kind != Kind.RIVER || body.touched.distManhattan(pos) > BANK || data.dams.over(level, body.touched) != null) return 0;
         return WaterScale.speed(data.rivers.meanMb(body.cell), data.ledger.flow(body.cell, WaterLedger.NOWHERE, level.getGameTime()));
     }
 
@@ -447,6 +455,12 @@ public final class Waters {
         if (body == null) return pos.getY() + datum(level, pos);
         if (body.kind != Kind.POND) {
             int sheet = data.rivers.laidAt(body.touched) ? data.rivers.laidSurface(body.touched) : level.getSeaLevel();
+            if (data.dams.over(level, body.touched) != null) {
+                // Behind a dam the water stands as high as it is seen to stand.
+                BlockPos.MutableBlockPos top = body.touched.mutable();
+                while (Standing.isWater(level, top)) top.move(Direction.UP);
+                sheet = top.getY();
+            }
             return sheet + data.rivers.rise(body.cell);
         }
         return body.top + 1 + datum(level, pos);

@@ -140,7 +140,7 @@ final class Standing {
 
     /** pos 这格水是不是河水、海水：群系是河、海、海滩，低于水面，而且从这里往上一直是水。别的都返回 null。 */
     static Kind living(ServerLevel level, WaterData data, BlockPos pos) {
-        if (data.rivers.laidAt(pos)) return Kind.RIVER;
+        if (data.rivers.laidAt(pos) || data.dams.holding(pos) != null) return Kind.RIVER;
         int sea = level.getSeaLevel();
         if (pos.getY() >= sea) return null;
         var biome = level.getBiome(pos);
@@ -222,13 +222,13 @@ final class Standing {
             long chunk = cellOf(cell);
             int living = near.get(chunk);
             if (living == 0) {
-                living = data.rivers.maybeNear(cell.getX() >> 4, cell.getZ() >> 4) || data.rivers.laidAt(cell) ? 1 : 2;
+                living = data.rivers.maybeNear(cell.getX() >> 4, cell.getZ() >> 4) || data.rivers.laidAt(cell) || !data.dams.dams.isEmpty() ? 1 : 2;
                 near.put(chunk, living);
             }
             if (living == 1 || data.rivers.laidAt(cell)) {
                 Kind kind = living(level, data, cell);
                 if (kind != null) {
-                    return new Body(kind, kind == Kind.SEA ? chunk : data.rivers.reachAt(cell), null, cell, List.of(), 0, 0, null, now);
+                    return new Body(kind, kind == Kind.SEA ? chunk : data.dams.reachAt(data.rivers, cell), null, cell, List.of(), 0, 0, null, now);
                 }
             }
             if (level.getFluidState(cell).isSource()) {
@@ -469,12 +469,12 @@ final class Standing {
 
     // ---- 往外放
 
-    private static boolean passable(ServerLevel level, BlockPos pos, BlockState state) {
+    static boolean passable(ServerLevel level, BlockPos pos, BlockState state) {
         return state.isAir() || state.getFluidState().is(FluidTags.WATER)
                 || state.getFluidState().isEmpty() && state.getCollisionShape(level, pos).isEmpty();
     }
 
-    private static boolean canFill(BlockState state) {
+    static boolean canFill(BlockState state) {
         return (state.isAir() || state.canBeReplaced()) && !state.getFluidState().isSource();
     }
 
@@ -502,6 +502,26 @@ final class Standing {
         return found;
     }
 
+    /** 水落在平地上先往近处的低处淌，和原版的水一样找四格。pos 这一层四格以内底下空着的那一格；没有返回 null。 */
+    private static BlockPos hole(ServerLevel level, BlockPos pos) {
+        if (level.getFluidState(pos).isSource()) return null;
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        LongOpenHashSet seen = new LongOpenHashSet();
+        queue.add(pos);
+        seen.add(pos.asLong());
+        while (!queue.isEmpty()) {
+            BlockPos cell = queue.poll();
+            BlockPos below = cell.below();
+            if (!cell.equals(pos) && level.isLoaded(below) && !level.isOutsideBuildHeight(below.getY()) && passable(level, below, level.getBlockState(below))
+                    && !level.getFluidState(below).isSource()) return below;
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos next = cell.relative(side);
+                if (next.distManhattan(pos) <= 4 && level.isLoaded(next) && passable(level, next, level.getBlockState(next)) && seen.add(next.asLong())) queue.add(next);
+            }
+        }
+        return null;
+    }
+
     private static Basin flood(ServerLevel level, WaterData data, BlockPos pos, int top, boolean deep, long now) {
         int range = deep ? 2 * BASIN_RANGE : BASIN_RANGE;
         if (!level.isLoaded(pos) || !passable(level, pos, level.getBlockState(pos))) {
@@ -515,6 +535,12 @@ final class Standing {
             fall.move(Direction.DOWN);
         }
         BlockPos landing = fall.immutable();
+        for (BlockPos hole = deep ? null : hole(level, landing); hole != null; hole = hole(level, landing)) {
+            fall.set(hole);
+            while (passable(level, fall.below(), level.getBlockState(fall.below())) && !level.getFluidState(fall).isSource()
+                    && !level.isOutsideBuildHeight(fall.getY() - 1)) fall.move(Direction.DOWN);
+            landing = fall.immutable();
+        }
         LongOpenHashSet seen = new LongOpenHashSet();
         List<BlockPos> free = new ArrayList<>();
         List<BlockPos> seeds = List.of(landing);
@@ -533,7 +559,7 @@ final class Standing {
                     Kind kind = living(level, data, cell);
                     if (kind != null) {
                         over = Where.RUNNING;
-                        reach = kind == Kind.SEA ? cellOf(cell) : data.rivers.reachAt(cell);
+                        reach = kind == Kind.SEA ? cellOf(cell) : data.dams.reachAt(data.rivers, cell);
                         break;
                     }
                 }
@@ -559,7 +585,8 @@ final class Standing {
             }
             if (over == Where.CLOSED) free.addAll(layer); // water this high stays; one level up it may not
         }
-        free.sort(Comparator.<BlockPos>comparingInt(cell -> -cell.getY()).thenComparingDouble(cell -> -cell.distSqr(landing)));
+        BlockPos bottom = landing;
+        free.sort(Comparator.<BlockPos>comparingInt(cell -> -cell.getY()).thenComparingDouble(cell -> -cell.distSqr(bottom)));
         return new Basin(over, landing, reach, free, top, now + (over == Where.AWAY && free.isEmpty() ? OPEN_CACHE_TICKS : CACHE_TICKS));
     }
 

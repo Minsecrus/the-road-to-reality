@@ -199,6 +199,30 @@ final class MidRigs {
             rig.supply("ceramic_pipe", 16);
             rig.supply("valve", 2);
         });
+        add(Hall.FLUID, "water_works", 12, 9, rig -> {
+            // Intake in a well, a pump on the wheel's own shaft close over the water, a tank up on a tower, and a main with two
+            // taps on it that always run: the near one runs the harder.
+            rig.wheel(1, 1, 3);
+            rig.set(1, 1, 2, "wooden_shaft[axis=z]");
+            rig.spring(1, -1, 4);
+            rig.set(1, -1, 3, "pipe_mouth[facing=south,waterlogged=true]");
+            rig.set(1, 0, 3, "ceramic_pipe");
+            rig.set(1, 1, 3, "pump[facing=up]");
+            for (int y = 2; y <= 4; y++) rig.set(1, y, 3, "ceramic_pipe");
+            rig.vessel(1, 5, 3, "iron_tank", Solution.water(8000));
+            for (int z = 4; z <= 5; z++) rig.set(1, 5, z, "cast_iron_pipe");
+            for (int y = 4; y >= 0; y--) rig.set(1, y, 5, "cast_iron_pipe");
+            for (int x = 2; x <= 9; x++) rig.set(x, 0, 5, "ceramic_pipe");
+            for (int x : new int[] {3, 9}) {
+                rig.set(x, 0, 6, "pipe_mouth[facing=south]");
+                rig.stage.set(rig.p(x, -1, 7), net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+            }
+            rig.supply("ceramic_pipe", 16);
+            rig.supply("cast_iron_pipe", 8);
+            rig.supply("pipe_mouth", 2);
+            rig.supply("weir", 1);
+            rig.supply("sump_gauge", 1);
+        });
         add(Hall.FLUID, "still_and_pans", 11, 5, rig -> {
             // Still: retort over a fire, beak to the condenser, receiver under it.
             rig.campfire(1, 0, 1);

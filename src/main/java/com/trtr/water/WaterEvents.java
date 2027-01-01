@@ -32,6 +32,7 @@ public final class WaterEvents {
         }
         Waters.grow(data);
         data.ground.step(data, level.getGameTime());
+        data.dams.step(level, data);
         Standing.refill(level, data);
         if (level.getGameTime() % 1200 == 0) {
             data.ledger.tidy(level.getGameTime());
@@ -69,6 +70,17 @@ public final class WaterEvents {
         return warmerK < -5 ? 0.6 : warmerK > 5 ? 0.8 : 1.3;
     }
 
+    /** 坝被挖开、两岸被填高：马上重新看水涨得到哪里。 */
+    @SubscribeEvent
+    public static void onBreak(net.neoforged.neoforge.event.level.BlockEvent.BreakEvent event) {
+        if (event.getLevel() instanceof ServerLevel level) WaterData.get(level).dams.disturbed(event.getPos());
+    }
+
+    @SubscribeEvent
+    public static void onPlace(net.neoforged.neoforge.event.level.BlockEvent.EntityPlaceEvent event) {
+        if (event.getLevel() instanceof ServerLevel level) WaterData.get(level).dams.disturbed(event.getPos());
+    }
+
     /**
      * 原版里两格水源夹着的地方会自己生出第三格，抽不干也用不完。河、海和通着它们的渠确实有水来补，照旧；
      * 别处的池子流进来多少才有多少。规则 trtrFiniteWater 关掉就全照原版。
@@ -76,7 +88,7 @@ public final class WaterEvents {
     @SubscribeEvent
     public static void onCreateSource(CreateFluidSourceEvent event) {
         if (event.getLevel() instanceof ServerLevel level && event.canConvert() && event.getFluidState().is(FluidTags.WATER)
-                && WaterModule.finite(level) && !Standing.replenishes(level, event.getPos())) {
+                && WaterModule.finite(level) && (WaterData.get(level).dams.beside(event.getPos()) || !Standing.replenishes(level, event.getPos()))) {
             event.setCanConvert(false);
         }
     }
