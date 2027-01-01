@@ -82,7 +82,20 @@ public abstract class ConnectedBlock extends Block implements com.trtr.block.Rec
 
     @Override
     protected BlockState updateShape(BlockState state, Direction side, BlockState neighbour, LevelAccessor level, BlockPos pos, BlockPos neighbourPos) {
+        FluidTransport.changed(level);
         return state.setValue(SIDES.get(side), connects(level, neighbourPos, neighbour, side));
+    }
+
+    @Override
+    protected void onPlace(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState old, boolean moved) {
+        super.onPlace(state, level, pos, old, moved);
+        FluidTransport.changed(level);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, BlockState next, boolean moved) {
+        super.onRemove(state, level, pos, next, moved);
+        FluidTransport.changed(level);
     }
 
     @Override

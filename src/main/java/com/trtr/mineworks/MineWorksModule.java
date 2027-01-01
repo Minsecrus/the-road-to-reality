@@ -141,6 +141,7 @@ public final class MineWorksModule {
         Atmosphere.registerInterceptor(MineAtmosphere::intercept);
         Atmosphere.registerSource(MineAtmosphere::concentration);
         RockBreak.registerShatterListener((level, pos, rock, cause) -> MineDrainage.registerWorking(level, pos));
+        com.trtr.water.Waters.registerSeeps(MineDrainage::seep);
         modBus.addListener(RegisterCapabilitiesEvent.class, event -> {
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ORE_CHUTE_ENTITY.get(), (entity, side) -> entity.buffer());
             event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, WHEELBARROW_ENTITY.get(), (entity, side) -> entity.handler());

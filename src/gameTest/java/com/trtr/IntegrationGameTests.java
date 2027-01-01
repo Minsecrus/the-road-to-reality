@@ -101,7 +101,7 @@ public class IntegrationGameTests {
 
     // ---- wiring
 
-    /** 流体泵是机械网络的负载：手摇曲柄直接接在泵侧面摇不动，中间减速三倍就摇得动，泵按转速抽液；没人摇就停。 */
+    /** 流体泵是机械网络的负载：中间减速三倍，泵转得慢，抽得也少；液体顶得越高越沉；没人摇就停。 */
     @GameTest(template = "empty")
     public static void theFluidPumpRunsOffTheMechanicalNetwork(GameTestHelper helper) {
         BlockPos pumpPos = new BlockPos(2, 2, 2);
@@ -125,20 +125,20 @@ public class IntegrationGameTests {
         FakePlayer player = player(helper);
 
         var idle = com.trtr.power.MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pumpPos));
-        helper.assertTrue(near(pump.demandWatts(), 200, 1e-9) && idle.speed() == 0 && !idle.stalled(), "The pump would take 200 W, nobody gives it any");
+        helper.assertTrue(near(pump.demandWatts(), com.trtr.process.MechanicalPower.PUMP_FRICTION_WATTS, 1e-9) && idle.speed() == 0 && !idle.stalled(), "An idle pump would only want its friction, nobody gives it any");
         low.stepSecond();
         helper.assertTrue(high.volumeMb() == 0, "Nobody at the crank: nothing is pumped");
 
         use(helper, player, ItemStack.EMPTY, crankPos);
-        helper.assertTrue(com.trtr.power.MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pumpPos)).stalled(), "Straight on the pump the crank will not turn");
         gears.setRatio(3);
         var turning = com.trtr.power.MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pumpPos), 5);
-        helper.assertTrue(turning.ratio() > 0.2 && turning.ratio() < 0.45 && near(crank.speed(), 3 * pump.speed(), 1e-9),
-                "Geared down three times it turns, a third as fast: " + turning.ratio());
+        helper.assertTrue(turning.ratio() > 0.2 && turning.ratio() < 1 && near(crank.speed(), 3 * pump.speed(), 1e-9),
+                "Geared down three times it turns a third as fast as the crank: " + turning.ratio());
         helper.assertTrue(near(pump.activeRatio(), turning.ratio(), 1e-9), "The pump runs at the shaft's speed");
         low.stepSecond();
         helper.assertTrue(near(high.volumeMb(), 100 * turning.ratio(), 1e-6), "A second's worth lifted: " + high.volumeMb());
         helper.assertTrue(near(low.volumeMb() + high.volumeMb(), 1000, 1e-6), "Liquid is conserved");
+        helper.assertTrue(pump.head() > 1.99 && pump.head() < 3 && pump.demandWatts() > 60, "Two blocks up and a little lost on the way, now it has to work: " + pump.head() + ", " + pump.demandWatts());
         helper.succeed();
     }
 

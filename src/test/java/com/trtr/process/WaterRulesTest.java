@@ -120,6 +120,28 @@ class WaterRulesTest {
         assertEquals(2, pool.read(50, 0).dissolved().totalMoles(), 1e-9, "Treatment takes out what it says");
     }
 
+    /** A big river thins what it is given, and still the bank below the outfall tells: metal stays in the mud there, acid hugs the shore. */
+    @Test
+    void aBigRiverDoesNotHideAFactory() {
+        WaterLedger river = new WaterLedger(new Straight()); // ten cubic metres a second
+        int day = PollutionRules.TICKS_PER_DAY;
+        for (long now = 0; now < 10 * day; now += 200) { // a fortieth of a mole a second of blue liquor
+            river.put(2, Solution.of(1000, Mixture.of(Heat.AMBIENT_K, FluidSubstances.COPPER_SULFATE, 0.25), Heat.AMBIENT_K), 0, 0, false, now);
+        }
+        double copper = river.read(2, 10 * day).solids().amountOf(FluidSubstances.COPPER_SULFATE);
+        assertTrue(copper > 30 && copper < 0.3 * 0.6 * 0.25 * 1200, "Ten days of it lie in the bed: " + copper);
+        assertTrue(PollutionRules.severity(PollutionRules.tailingsUnits(copper, copper), PollutionRules.WATER_ONSET, PollutionRules.WATER_FULL) > 0.5, "enough to hurt the fishing");
+        assertTrue(river.read(2, 22 * day).solids().totalMoles() > 0.45 * copper, "and half of it is still there twelve days after they stop");
+        double gone = river.remove(2, WaterLedger::heavy, (dissolved, solids) -> solids.totalMoles(), 10, 22 * day);
+        assertEquals(10, gone, 1e-9, "unless somebody takes it out");
+
+        WaterLedger fresh = new WaterLedger(new Straight());
+        fresh.put(2, Solution.of(1000, Mixture.of(Heat.AMBIENT_K, FluidSubstances.SULFURIC_ACID, 100), Heat.AMBIENT_K), 0, 0, false, 0);
+        double shore = fresh.read(2, 0).dissolved().totalMoles(), below = fresh.read(8, 0).dissolved().totalMoles();
+        assertTrue(shore > 2 * below && below > 0, "The plume hugs the bank before it is mixed: " + shore + ", " + below);
+        assertEquals(1, WaterLedger.mixed(0, WaterScale.mbPerSecond(0.2)), 1e-9, "A brook is mixed at once");
+    }
+
     /** One scale for all: whatever the height, a pump costs more than the best wheel or turbine gives back. */
     @Test
     void liftingWaterAndLettingItFallAgainAlwaysLoses() {

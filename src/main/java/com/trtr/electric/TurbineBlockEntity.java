@@ -167,7 +167,7 @@ public class TurbineBlockEntity extends MechanicalBlockEntity implements Measure
     }
 
     private static double litres(double milliBuckets) {
-        return WaterScale.cubicMetresPerSecond(milliBuckets) * 1000;
+        return WaterScale.litresPerSecond(milliBuckets);
     }
 
     // ---- 测点
