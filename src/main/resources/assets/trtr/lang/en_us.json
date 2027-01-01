@@ -2613,7 +2613,7 @@
   "substance.trtr.borax": "Borax",
   "substance.trtr.boron_trioxide": "Boron trioxide",
   "substance.trtr.manganous_oxide": "Manganous oxide",
-  "message.trtr.bloomery.state.preheating": "not hot through yet (%s/%s s): blast now and the first layers freeze",
+  "message.trtr.bloomery.state.preheating": "not hot through yet: burn charcoal alone for now, ore that comes down freezes",
   "tooltip.trtr.forge.iron_saw": "In the crafting grid with a log: five planks, and the saw only wears",
   "tooltip.trtr.forge.iron_file": "In the crafting grid with a worn iron tool: files it sharp, a quarter of its life back",
   "tooltip.trtr.forge.soak.leaked": "The luting has cracked: the charcoal is gone and the piece is scaling",
@@ -6215,7 +6215,7 @@
   "screen.trtr.kiln.scale": "Fire colours · %s",
   "screen.trtr.kiln.scale.now": "Now: %s",
   "screen.trtr.kiln.chimney": "Chimney · %s high",
-  "screen.trtr.kiln.chimney.note": "Build it up on top of the kiln, out in the world. Each block makes the kiln hotter, up to %s",
+  "screen.trtr.kiln.chimney.note": "Build it up on top of the kiln, out in the world. The taller it is the harder it draws: a hotter kiln that burns its wood faster, each block adding less than the last",
   "screen.trtr.kiln.empty": "The kiln is empty",
   "screen.trtr.kiln.done": "Fired and ready to take",
   "screen.trtr.kiln.done.cooling": "Fired. In about %s the bricks can come out without cracking",
@@ -6402,5 +6402,6 @@
   "message.trtr.engine.no_compression": "No compression: the cylinder leaks",
   "message.trtr.engine.blows_by": "gas blows past the piston",
   "message.trtr.machine_tool.nothing": "nothing",
-  "message.trtr.machine_tool.needs_screw": "It has no lead screw to feed the tool: fit one"
+  "message.trtr.machine_tool.needs_screw": "It has no lead screw to feed the tool: fit one",
+  "message.trtr.fit.no_better": "The bearing in it is sound, and this one is no truer"
 }

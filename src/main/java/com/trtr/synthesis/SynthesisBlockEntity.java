@@ -40,8 +40,6 @@ public abstract class SynthesisBlockEntity extends BlockEntity {
     public static final int STEP_TICKS = 20;
     /** 设备进气口的缓冲：常压一格。 */
     public static final double BUFFER_MOL = 40;
-    public static final double CAMPFIRE_K = 900;
-    public static final double FURNACE_K = 1100;
 
     protected SynthesisBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
         super(type, pos, state);
@@ -109,29 +107,6 @@ public abstract class SynthesisBlockEntity extends BlockEntity {
         if (level != null) {
             level.playSound(null, worldPosition, event, SoundSource.BLOCKS, 0.7F, pitch);
         }
-    }
-
-    /** 设备下面的火的温度；没有火返回 NaN。与容器的规则相同：篝火 900 K，炉窑取炉温，其余点着的炉子 1100 K。 */
-    public static double fireBelowK(Level level, BlockPos pos) {
-        if (level == null) {
-            return Double.NaN;
-        }
-        BlockPos below = pos.below();
-        BlockState state = level.getBlockState(below);
-        if (level.getBlockEntity(below) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
-            return small.isLit() ? small.temperature() : Double.NaN;
-        }
-        if (state.is(BlockTags.FIRE) || state.getFluidState().is(FluidTags.LAVA)) {
-            return CAMPFIRE_K;
-        }
-        if (state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)) {
-            return state.is(BlockTags.CAMPFIRES) ? CAMPFIRE_K : FURNACE_K;
-        }
-        return Double.NaN;
-    }
-
-    protected double fireBelowK() {
-        return fireBelowK(level, worldPosition);
     }
 
     // —— 手里的东西 ——

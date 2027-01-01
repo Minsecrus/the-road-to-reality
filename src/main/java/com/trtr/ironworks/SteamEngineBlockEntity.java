@@ -151,13 +151,19 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
         BoilerBlockEntity boiler = boiler();
         if (!stopped.equals("running") || boiler == null) return;
         double torque = lastResult().torque() * ratedSpeed() / (engine().watts() * kept()); // what leaks past the piston is boiled all the same
+        double admitted = EngineGoverning.steamFraction(governed(), throttle, ratio(), torque);
+        double steam = boiler.boiler().draw(engine(), admitted) * engine().steamWatts() * Math.min(1, admitted);
         if (kept() < LEAKS && ratio() > 0 && level instanceof ServerLevel server) {
             server.sendParticles(net.minecraft.core.particles.ParticleTypes.CLOUD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5,
                     (int) Math.ceil(8 * (1 - kept())), 0.25, 0.1, 0.25, 0.03);
             level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, (float) (0.5 * (1 - kept())), 1.6F);
         }
-        boiler.boiler().draw(engine(), EngineGoverning.steamFraction(governed(), throttle, ratio(), torque));
         boiler.setChanged();
+        // All the heat that did not become work leaves with the exhaust, or with the jet water of the condenser.
+        double spent = steam - output();
+        if (spent > 0 && level instanceof ServerLevel server) {
+            com.trtr.heat.WasteHeat.shed(server, worldPosition, spent, engine().condensateReturn() > 0 ? SteamRules.CONDENSATE_K : com.trtr.process.Solutions.BOILING_K);
+        }
         if (trip.step(ratio())) {
             setChanged();
         }

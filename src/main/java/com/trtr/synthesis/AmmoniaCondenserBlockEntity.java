@@ -23,15 +23,17 @@ public class AmmoniaCondenserBlockEntity extends MechanicalBlockEntity {
         super(SynthesisModule.CONDENSER_ENTITY.get(), pos, state);
     }
 
+    /** 冷却水出来时的温度。 */
+    private static final double COOLANT_LEAVES_K = 310;
+
     /** 合成塔每秒来问一次：回路里有这么多氨，这一秒凝得下多少 mol。 */
     public double condense(double ammonia) {
         ensureJoined();
         offered = ammonia;
-        BlockPos water = coolant();
-        condensed = Math.min(ammonia, AmmoniaLoop.condensingMol(running, water != null));
-        if (water != null && level instanceof net.minecraft.server.level.ServerLevel server) {
-            // Whatever the ammonia and the compressor give off goes into that water.
-            com.trtr.water.Waters.heat(server, water, condensed * AmmoniaLoop.CONDENSATION_J_PER_MOL + running * AmmoniaLoop.REFRIGERATION_WATTS);
+        condensed = Math.min(ammonia, AmmoniaLoop.condensingMol(running, coolant() != null));
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            // Whatever the ammonia and the refrigerator give off goes to whoever can use it, to that water, or to the air.
+            com.trtr.heat.WasteHeat.shed(server, worldPosition, condensed * AmmoniaLoop.CONDENSATION_J_PER_MOL + running * AmmoniaLoop.REFRIGERATION_WATTS, COOLANT_LEAVES_K);
         }
         return condensed;
     }

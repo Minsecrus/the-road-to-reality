@@ -2613,7 +2613,7 @@
   "substance.trtr.borax": "硼砂",
   "substance.trtr.boron_trioxide": "氧化硼",
   "substance.trtr.manganous_oxide": "氧化亚锰",
-  "message.trtr.bloomery.state.preheating": "炉子还没热透（%s/%s 秒）：这时鼓风，头几层料会结瘤",
+  "message.trtr.bloomery.state.preheating": "炉子还没热透：先只烧木炭，这时落下来的矿会结瘤",
   "tooltip.trtr.forge.iron_saw": "合成格里和一根原木放在一起：锯出 5 块板，锯只磨损",
   "tooltip.trtr.forge.iron_file": "合成格里和一件磨钝的铁工具放在一起：锉利，补回四分之一耐久",
   "tooltip.trtr.forge.soak.leaked": "泥封裂了：炭烧光，工件在起氧化皮",
@@ -6215,7 +6215,7 @@
   "screen.trtr.kiln.scale": "火色标尺 · %s",
   "screen.trtr.kiln.scale.now": "现在%s",
   "screen.trtr.kiln.chimney": "烟囱 · %s 节",
-  "screen.trtr.kiln.chimney.note": "在世界里往窑顶上叠。每节都让窑更热，最多算 %s 节",
+  "screen.trtr.kiln.chimney.note": "在世界里往窑顶上叠。越高抽风越急，窑越热，柴也烧得越快；一节比一节添得少",
   "screen.trtr.kiln.empty": "窑是空的",
   "screen.trtr.kiln.done": "已烧成，可以取",
   "screen.trtr.kiln.done.cooling": "已烧成。再等约 %s，砖就不怕裂",
@@ -6402,5 +6402,6 @@
   "message.trtr.engine.no_compression": "气缸漏气，压不起来",
   "message.trtr.engine.blows_by": "活塞边上窜气",
   "message.trtr.machine_tool.nothing": "无",
-  "message.trtr.machine_tool.needs_screw": "没有丝杠走不了刀：装一根"
+  "message.trtr.machine_tool.needs_screw": "没有丝杠走不了刀：装一根",
+  "message.trtr.fit.no_better": "现在的轴瓦还好，换上这一副也不会更准"
 }

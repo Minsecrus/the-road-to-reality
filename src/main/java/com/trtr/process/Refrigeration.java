@@ -172,7 +172,7 @@ public final class Refrigeration {
     /** 冰的熔化潜热 kJ/kg。 */
     public static final double FUSION_KJ_PER_KG = 333.55;
     /** 水的比热 kJ/(kg·K)。 */
-    public static final double WATER_HEAT_KJ = 4.18;
+    public static final double WATER_HEAT_KJ = WaterScale.HEAT_J_PER_MB_K;
     /** 一块冰 = 一只 12.5 kg 的冰桶（25 磅，小厂的标准桶；大厂用 25～150 kg 的）。 */
     public static final double ICE_CAN_KG = 12.5;
     /** 制冰机一桶装多少水 mB（1 mB = 1 mL，水按 1 g/mL）。 */

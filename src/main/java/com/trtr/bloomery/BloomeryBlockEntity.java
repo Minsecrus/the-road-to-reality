@@ -90,7 +90,7 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
 
     @Override
     protected FurnaceParams paramsFor(MasonryScan scan, FurnaceParams.Builder fromGeometry) {
-        return ShaftFurnace.params(fromGeometry.build(), 1);
+        return com.trtr.process.BloomeryRules.hearth(fromGeometry).build();
     }
 
     @Override
@@ -172,12 +172,12 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
         return shaft;
     }
 
-    /** 某个风口的风箱压了一次。炉子没砌好时风进不去，返回 false。 */
-    public boolean blast(BlockPos tuyere) {
+    /** 某个风口进来 mol 的空气。炉子没砌好时风进不去，返回 false。 */
+    public boolean blow(BlockPos tuyere, double mol, double kelvin) {
         if (!operable()) {
             return false;
         }
-        shaft.pump(tuyere.asLong());
+        shaft.blow(tuyere.asLong(), mol, kelvin);
         setChanged();
         return true;
     }
@@ -189,7 +189,7 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
     }
 
     @Override
-    public boolean pump() {
+    public boolean blow(double mol, double kelvin) {
         return false;
     }
 
@@ -503,9 +503,8 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
             state = Component.translatable("message.trtr.bloomery.state.door_open");
         } else if (shaft.layerCount() == 0 && shaft.hasBloom()) {
             state = Component.translatable("message.trtr.bloomery.state.done");
-        } else if (furnace.isLit() && !shaft.isPreheated()) {
-            state = Component.translatable("message.trtr.bloomery.state.preheating", shaft.preheatedSeconds(),
-                    BloomeryRules.PREHEAT_SECONDS);
+        } else if (furnace.isLit() && furnace.temperature() < BloomeryRules.HOT_THROUGH_K) {
+            state = Component.translatable("message.trtr.bloomery.state.preheating");
         } else if (shaft.activeBellows() > 0) {
             state = Component.translatable("message.trtr.bloomery.state.blast", shaft.activeBellows());
         } else {
@@ -541,7 +540,6 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
         data.putDouble("iron_taken", shaft.ironTaken());
         data.putDouble("cast_tapped", shaft.castIronTapped());
         data.putInt("descents", shaft.descents());
-        data.putInt("preheated", shaft.preheatedSeconds());
         CompoundTag blast = new CompoundTag();
         shaft.blastTimers().forEach((tuyere, seconds) -> blast.putInt(Long.toString(tuyere), seconds));
         data.put("blast", blast);
@@ -573,7 +571,6 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity implements Fu
                 MixtureNbt.read(data.getCompound("slag")), data.getInt("progress"), data.getDouble("iron_charged"),
                 data.getDouble("iron_taken"), data.getDouble("cast_tapped"), data.getInt("descents"), blast);
         // Saves from before the pre-heat rule: a furnace that was running counts as hot.
-        shaft.setPreheatedSeconds(data.contains("preheated") ? data.getInt("preheated") : BloomeryRules.PREHEAT_SECONDS);
     }
 
     /** 铁坯的含碳量（质量百分数），供提示用。 */

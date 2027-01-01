@@ -33,7 +33,7 @@ class ChargeLookTest {
         }
 
         Fire preheat() {
-            for (int i = 0; i < 4; i++) furnace.addFuel(FurnaceFuel.CHARCOAL, params);
+            for (int i = 0; i < 16; i++) furnace.addFuel(FurnaceFuel.CHARCOAL, params);
             assertTrue(furnace.ignite());
             return run(120);
         }
@@ -99,7 +99,7 @@ class ChargeLookTest {
         assertTrue(charged.kind() == Kind.LOOSE && green(charged) && holds(charged, Shape.COAL) && !holds(charged, Shape.BEAD), charged.toString());
 
         // 没拌炭：烧到化得开铜的温度也只是黑的。
-        Fire bare = new Fire(ore, 2, 0).preheat().blow(45);
+        Fire bare = new Fire(ore, 2, 0).preheat().blow(120);
         ChargeLook black = bare.shoot("black_hot");
         assertTrue(black.kind() == Kind.LOOSE && !green(black) && !holds(black, Shape.BEAD), black.toString());
         bare.coolTo(300).shoot("black_cold");
@@ -110,10 +110,10 @@ class ChargeLookTest {
         assertTrue(beads.kind() == Kind.LOOSE && holds(beads, Shape.BEAD) && !green(beads) && fire.crucible.onceMolten() == 0, beads.toString());
         new Fire(ore, 4, 2).preheat().coolTo(300).shoot("beads_cold");
 
-        ChargeLook melt = fire.blow(45).shoot("melt_4");
+        ChargeLook melt = fire.blow(120).shoot("melt_4");
         assertEquals(Kind.MELT, melt.kind());
-        ChargeLook low = new Fire(ore, 1, 1).preheat().blow(45).shoot("melt_1");
-        ChargeLook full = new Fire(OreDressing.wash(ore), 10, 5).preheat().blow(45).shoot("melt_10");
+        ChargeLook low = new Fire(ore, 1, 1).preheat().blow(120).shoot("melt_1");
+        ChargeLook full = new Fire(OreDressing.wash(ore), 10, 5).preheat().blow(120).shoot("melt_10");
         assertTrue(low.kind() == Kind.MELT && low.level() < melt.level() && melt.level() < full.level(), "the level follows the metal");
 
         // 离开一会儿回来，凝住了：看得出化过；浇掉的跟着减，加新料不清零，铲走清零。

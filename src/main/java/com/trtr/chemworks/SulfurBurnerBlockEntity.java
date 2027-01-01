@@ -28,7 +28,7 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public class SulfurBurnerBlockEntity extends com.trtr.multiblock.FurnaceBlockEntity
         implements FurnaceStation, com.trtr.fluid.ItemPort.Device {
-    public static final FurnaceParams PARAMS = FurnaceParams.builder().stack(0, 0).build();
+    public static final FurnaceParams PARAMS = FurnaceParams.builder().build();
     public static final double CAPACITY_MOL = 40;
 
     private Mixture charge = Mixture.empty(Heat.AMBIENT_K);
@@ -98,6 +98,11 @@ public class SulfurBurnerBlockEntity extends com.trtr.multiblock.FurnaceBlockEnt
             setChanged();
         }
         return residue;
+    }
+
+    @Override
+    protected com.trtr.chem.Mixture ware() {
+        return charge;
     }
 
     @Override

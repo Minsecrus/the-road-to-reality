@@ -35,7 +35,9 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class GlassmakerJob extends Profession {
     public static final int BATCHES = 3;
-    public static final int FUEL_PER_FIRING = 6;
+    public static final int FUEL_PER_FIRING = 16;
+    /** 窑里还有活，火膛里剩到这么多就去添：玻璃窑断了火，料就凝在坩埚里。 */
+    private static final int LOW_FUEL = 8;
     public static final int OVEN_FUEL = 4;
     public static final int OVEN_RANGE = 4;
     private static final String ANNEALING = "annealing";
@@ -158,7 +160,10 @@ public final class GlassmakerJob extends Profession {
         }
         if (furnace.isLit()) {
             // Tend the bellows: one stroke when the last is nearly spent.
-            return melt && furnace.furnace().blastSeconds() <= 1 ? new Task(station, 10, () -> com.trtr.block.Bellows.tend(level, station, furnace)) : null;
+            if (melt && furnace.furnace().blastSeconds() <= 1) return new Task(station, 10, () -> com.trtr.block.Bellows.tend(level, station, furnace));
+            if (!melt || furnace.fuelCount() > LOW_FUEL) return null;
+            return worker.carried(FUEL) > 0 ? new Task(station, 10, () -> stoke(worker, furnace, FUEL_PER_FIRING))
+                    : fetch(worker, level, FUEL, FUEL_PER_FIRING - furnace.fuelCount());
         }
         if (furnace.fuelCount() >= FUEL_PER_FIRING) {
             return new Task(station, 10, furnace::ignite);

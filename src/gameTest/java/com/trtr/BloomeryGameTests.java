@@ -183,14 +183,16 @@ public class BloomeryGameTests {
         return pieces.copyWithCount(1);
     }
 
-    /** Light a piece of charcoal and preheat for a minute, all through the tap hole block. */
+    /** Light six pieces of charcoal and preheat for a few minutes, all through the tap hole block. */
     private static void lightAndPreheat(GameTestHelper helper, FakePlayer player, BloomeryBlockEntity furnace, BlockPos tap) {
-        use(helper, player, tap, new ItemStack(Items.CHARCOAL));
-        helper.assertTrue(player.getMainHandItem().isEmpty() && furnace.shaft().layerCount() == 1, "Charcoal goes in as burden");
+        for (int piece = 0; piece < 6; piece++) {
+            use(helper, player, tap, new ItemStack(Items.CHARCOAL));
+            helper.assertTrue(player.getMainHandItem().isEmpty() && furnace.shaft().layerCount() > 0, "Charcoal goes in as burden");
+        }
         use(helper, player, tap, new ItemStack(Items.TORCH));
         helper.assertBlockProperty(tap, FurnaceCoreBlock.LIT, true);
-        for (int i = 0; i < 60; i++) furnace.stepSecond();
-        helper.assertTrue(furnace.temperature() > 1250, "Preheated: " + furnace.temperature());
+        for (int i = 0; i < 400 && furnace.temperature() < 1050; i++) furnace.stepSecond();
+        helper.assertTrue(furnace.temperature() >= 1050, "Preheated: " + furnace.temperature());
     }
 
     /** Fill the shaft with layers of `fuel` charcoal and `ore` ore, directly on the block entity. */
@@ -303,13 +305,14 @@ public class BloomeryGameTests {
         BloomeryBlockEntity furnace = standard(helper, 4);
         lightAndPreheat(helper, player, furnace, TAP);
         fill(furnace, 1, 1, roastedOre(helper));
+        int filled = furnace.shaft().layerCount();
         int second = 0;
         for (; second < 400 && !furnace.shaft().choked(); second++) {
             if (second % 5 == 0) pressBellows(helper, player, BELLOWS);
             furnace.stepSecond();
         }
-        helper.assertTrue(furnace.shaft().choked() && furnace.shaft().layerCount() > 4,
-                "Without tapping the slag reaches the tuyere with most of the burden still up: " + furnace.shaft().layerCount());
+        helper.assertTrue(furnace.shaft().choked() && furnace.shaft().layerCount() > 2,
+                "Without tapping the slag reaches the tuyere with burden still up: " + furnace.shaft().layerCount() + " of " + filled + " after " + second + " s");
         helper.assertTrue(stateKey(furnace).equals("message.trtr.bloomery.state.choked"), "The status says so: " + stateKey(furnace));
         int stuck = furnace.shaft().layerCount();
         for (int i = 0; i < 120; i++) {

@@ -68,7 +68,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
 
         @Override
         public Mixture receiveGas(Mixture gas) {
-            if (com.trtr.process.IronworksFuels.gasJoules(gas) <= 0) return gas;
+            if (com.trtr.process.Combustion.joules(gas) <= 0) return gas;
             Mixture left = motor().takeGas(gas);
             setChanged();
             return left;
@@ -167,6 +167,9 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         return speed -> torque * EngineGoverning.torque(governed, open, speed / rated, STALL_TORQUE);
     }
 
+    /** 缸套水凉到这个温度就不再往外送热，机器要热着才好用。 */
+    private static final double JACKET_WARM_K = 340;
+
     @Override
     protected void work(double ratio) {
         if (!(level instanceof ServerLevel server)) return;
@@ -175,6 +178,8 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         double torque = strength <= 0 ? 0 : lastResult().torque() * ratedSpeed() / (motor.model.watts * strength);
         double load = EngineGoverning.steamFraction(governor, throttle, ratio(), torque) * strength / motor.compression(); // what blows by is burnt for nothing
         Mixture exhaust = motor.step(load, Atmosphere.ambientK(level, worldPosition));
+        // A tank of water against the cylinder takes the jacket's heat before it boils the jacket dry.
+        motor.cooledBy(com.trtr.heat.WasteHeat.offer(server, worldPosition, com.trtr.heat.Fires.SIDE_W_PER_K * Math.max(0, motor.kelvin() - JACKET_WARM_K), motor.kelvin()));
         if (!turning) return;
         Atmosphere.releaseUp(server, worldPosition, exhaust);
         if (!motor.running()) {

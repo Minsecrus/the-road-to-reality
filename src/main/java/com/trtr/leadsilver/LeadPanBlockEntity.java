@@ -12,6 +12,7 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
+import com.trtr.heat.Fires;
 import com.trtr.multiblock.FurnaceBlockEntity;
 import com.trtr.process.ChronicLoad;
 import com.trtr.process.LeadSmelting;
@@ -32,7 +33,6 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source, com.trtr.measure.Heated {
     public static final int STEP_TICKS = 20;
     /** 篝火和明火上的锅温：暗红，与堆烧同温，刚好落在方铅矿焙烧的窗口里。 */
-    public static final double CAMPFIRE_K = 950;
 
     /** 刮出来的残料里铜占到这个份额（摩尔），就算熔析剩下的粗铜。 */
     public static final double LIQUATED_COPPER_PURITY = 0.9;
@@ -60,19 +60,6 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source, com
         return temperature;
     }
 
-    /** 锅底的火：篝火与明火 950 K；架在窑、炉上取它们的炉温；没有火就是当地气温。 */
-    public double heatSourceK() {
-        if (level == null) return Heat.AMBIENT_K;
-        BlockPos below = worldPosition.below();
-        BlockState state = level.getBlockState(below);
-        if (state.getBlock() instanceof CampfireBlock && state.getValue(CampfireBlock.LIT) || state.is(BlockTags.FIRE)) {
-            return CAMPFIRE_K;
-        }
-        BlockEntity entity = level.getBlockEntity(below);
-        if (entity instanceof FurnaceBlockEntity furnace) return furnace.temperature();
-        return state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT) ? CAMPFIRE_K : Atmosphere.ambientK(level, worldPosition);
-    }
-
     /** 能投进锅里的东西：木炭，或带铅、锡、银成分的物品。 */
     public static boolean accepts(ItemStack stack) {
         if (stack.is(Items.CHARCOAL)) {
@@ -95,7 +82,7 @@ public class LeadPanBlockEntity extends BlockEntity implements Fumes.Source, com
 
     /** 一步 = 一秒。测试直接调用。 */
     public void stepSecond() {
-        temperature = Heat.step(temperature, heatSourceK());
+        temperature = Fires.warm(level, worldPosition, temperature, contents);
         LeadSmelting.PanStep step = LeadSmelting.panStep(contents, temperature);
         contents = step.contents();
         boolean roasting = step.gases().amountOf(TRTRSubstances.SULFUR_DIOXIDE) > 1e-9;

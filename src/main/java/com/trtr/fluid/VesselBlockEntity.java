@@ -8,6 +8,7 @@ import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Composition;
 import com.trtr.component.MixtureNbt;
+import com.trtr.heat.Fires;
 import com.trtr.process.Absorption;
 import com.trtr.process.Corrosion;
 import com.trtr.process.Distillation;
@@ -41,14 +42,11 @@ import net.minecraft.world.phys.AABB;
  * 每秒一步：溶解与反应 → 受热或冷却（蒸发、蒸馏）→ 降温析晶 → 按用途的额外动作 → 腐蚀 → 沿管道自流。
  * 全部规则在 com.trtr.process 里，这里只保存状态并把结果落到世界上。
  */
-public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPort.Device, com.trtr.measure.Filled {
+public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPort.Device, com.trtr.measure.Filled,
+        com.trtr.heat.WasteHeat.Taker {
     public static final int STEP_TICKS = 20;
     /** 日晒蒸发 mB/秒。 */
     public static final double SOLAR_MB = 2;
-    /** 沸腾蒸发 mB/秒。 */
-    public static final double BOIL_MB = 20;
-    /** 甑每秒蒸出的 mol。 */
-    public static final double STILL_MOL = 5;
     /** 滤布架每秒滤过的 mB。 */
     public static final double FILTER_MB = 50;
     /** 一块滤布能用的次数（每截下一次滤饼算一次）。 */
@@ -62,8 +60,6 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
     public static final double TRICKLE_MB = 100;
     /** 结晶池冷到这个温度就算冷透，按常温出晶。 */
     public static final double POND_COLD_K = 300;
-    public static final double CAMPFIRE_K = 900;
-    public static final double FURNACE_K = 1100;
     public static final double CONDENSER_K = 310;
     /** 漏斗往溶解槽、甑里添固体料，沉底的存到这么多 mol 为止。 */
     public static final double SOLIDS_PORT_MOL = 40;
@@ -218,7 +214,7 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         if (level.getBlockEntity(worldPosition.above()) instanceof LiquidPort.Gate gate && gate.holdsLiquor(this)) {
             return 0;
         }
-        if (kind().role() == VesselKind.Role.STILL && !Double.isNaN(heatSourceK())
+        if (kind().role() == VesselKind.Role.STILL && Fires.under(level, worldPosition) != null
                 && solution.temperatureK() < Solutions.BOILING_K - 1e-6) {
             return 0;
         }
@@ -401,25 +397,6 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         bottom.setChanged();
     }
 
-    /** 容器下面的火的温度；没有火返回 NaN。篝火 900 K，炉窑取它自己的炉温，其余点着的炉子 1100 K。 */
-    public double heatSourceK() {
-        if (level == null) {
-            return Double.NaN;
-        }
-        BlockPos below = worldPosition.below();
-        BlockState state = level.getBlockState(below);
-        if (level.getBlockEntity(below) instanceof com.trtr.block.entity.SmallFurnaceBlockEntity small) {
-            return small.isLit() ? small.temperature() : Double.NaN;
-        }
-        if (state.is(BlockTags.FIRE) || state.getFluidState().is(FluidTags.LAVA)) {
-            return CAMPFIRE_K;
-        }
-        if (state.hasProperty(BlockStateProperties.LIT) && state.getValue(BlockStateProperties.LIT)) {
-            return state.is(BlockTags.CAMPFIRES) ? CAMPFIRE_K : FURNACE_K;
-        }
-        return Double.NaN;
-    }
-
     /** 露天、白天、没下雨：能晒。 */
     public boolean sunlit() {
         return level != null && level.canSeeSky(worldPosition.above()) && level.isDay() && !level.isRainingAt(worldPosition.above());
@@ -502,40 +479,59 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
         }
     }
 
+    /** 容器自己的那层壁，J/K。 */
+    private static final double WALL_J_PER_K = Fires.BODY_J_PER_K;
+
+    /** 冷热：下面有火就从火里取热，开了的水按汽化热蒸掉；没有火就朝当地气温凉下去。 */
     private void thermal(VesselKind.Role role) {
-        double source = heatSourceK();
-        boolean heated = !Double.isNaN(source);
         if (solution.isEmpty()) {
             solution = solution.atTemperature(Atmosphere.liquorK(level, worldPosition));
             return;
         }
-        if (role == VesselKind.Role.STILL && heated) {
+        double kelvin = solution.temperatureK();
+        boolean watery = solution.waterMb() > 0;
+        com.trtr.process.Flame flame = Fires.under(level, worldPosition);
+        boolean heated = flame != null && flame.kelvin() > kelvin;
+        double around = watery ? Atmosphere.liquorK(level, worldPosition) : Atmosphere.ambientK(level, worldPosition);
+        if (!heated) {
+            solution = solution.atTemperature(Heat.step(kelvin, flame == null ? around : Math.max(around, flame.kelvin())));
+            if (role == VesselKind.Role.PAN && sunlit()) evaporate(SOLAR_MB, false);
+        } else if (role == VesselKind.Role.STILL) {
             // 混着油的料要靠柱子才分得开（docs/038）：裸甑的一步与 Distillation 完全相同。
+            double joules = flame.give(Fires.POT_W_PER_K * (flame.kelvin() - kelvin));
             com.trtr.process.Fractionation.Step step = com.trtr.process.Fractionation.step(
-                    solution, source, STILL_MOL, com.trtr.process.Fractionation.plates(columnSections()));
+                    solution, joules, WALL_J_PER_K, com.trtr.process.Fractionation.plates(columnSections()));
             solution = step.pot();
             if (!step.vapour().isEmpty()) {
                 sendVapour(step.vapour());
             }
-            return;
+        } else if (role == VesselKind.Role.PAN && watery) {
+            double capacity = Solutions.heatCapacity(solution) + WALL_J_PER_K;
+            double spare = flame.give(Fires.POT_W_PER_K * (flame.kelvin() - kelvin)) - capacity * (Solutions.BOILING_K - kelvin);
+            solution = solution.atTemperature(Solutions.BOILING_K + Math.min(0, spare) / capacity);
+            if (spare > 0) evaporate(spare / Solutions.VAPORISATION_J_PER_MB, true);
+        } else {
+            // 盖着盖：水开了就只补散掉的那一点热，不往干里烧。
+            double capacity = Solutions.heatCapacity(solution) + WALL_J_PER_K;
+            double wanted = kelvin + Math.min(0.5, Fires.POT_W_PER_K / capacity) * (flame.kelvin() - kelvin);
+            solution = solution.atTemperature(flame.warm(kelvin, watery ? Math.min(wanted, Solutions.BOILING_K) : wanted, capacity, around));
         }
-        double next = Heat.step(solution.temperatureK(), heated ? source
-                : solution.waterMb() > 0 ? Atmosphere.liquorK(level, worldPosition) : Atmosphere.ambientK(level, worldPosition));
-        if (solution.waterMb() > 0) {
-            next = Math.min(next, Solutions.BOILING_K);
-        }
-        solution = solution.atTemperature(next);
-        if (role == VesselKind.Role.PAN) {
-            if (heated) {
-                double rate = BOIL_MB * Math.max(0, Math.min(1, (next - Heat.AMBIENT_K) / (Solutions.BOILING_K - Heat.AMBIENT_K)));
-                evaporate(rate, true);
-            } else if (sunlit()) {
-                evaporate(SOLAR_MB, false);
-            }
-        }
-        if (next > 330) {
+        if (solution.temperatureK() > 330) {
             cropTaken = false;
         }
+    }
+
+    /** 隔着一面壁从旁边的冷凝器、烟道、乏汽管接过来的热：到水开为止。 */
+    @Override
+    public double takeHeat(double joules, double kelvin) {
+        if (solution.isEmpty()) return 0;
+        double here = solution.temperatureK(), to = solution.waterMb() > 0 ? Math.min(kelvin, Solutions.BOILING_K) : kelvin;
+        if (to <= here) return 0;
+        double capacity = Solutions.heatCapacity(solution) + WALL_J_PER_K;
+        double taken = Math.min(joules, Math.min(Fires.SIDE_W_PER_K * (kelvin - here), capacity * (to - here)));
+        solution = solution.atTemperature(here + taken / capacity);
+        setChanged();
+        return taken;
     }
 
     /** 蒸掉一些水，析出的晶体沉底。蒸发锅每步调用；测试也可以直接推进。 */
@@ -586,6 +582,9 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
             if (level.getBlockState(condenser).is(FluidModule.CONDENSER.get())
                     && level.getBlockEntity(condenser.below()) instanceof VesselBlockEntity receiver && receiver != this) {
                 Solution condensed = Distillation.condense(vapour, CONDENSER_K);
+                if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                    com.trtr.heat.WasteHeat.shed(server, condenser, Distillation.condensingJoules(vapour, CONDENSER_K), vapour.temperatureK());
+                }
                 double accepted = receiver.fill(condensed);
                 double volume = condensed.volumeMb();
                 if (volume > EPS && accepted < volume - EPS) {

@@ -9,8 +9,10 @@ import com.trtr.chem.SynthesisSubstances;
 import com.trtr.component.MixtureNbt;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
+import com.trtr.heat.Fires;
 import com.trtr.process.Corrosion;
 import com.trtr.process.MaterialCompatibility;
+import com.trtr.process.Solutions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -111,8 +113,8 @@ public class LeadRetortBlockEntity extends SynthesisBlockEntity implements com.t
             drain(100);
         }
         if (!solution.isEmpty()) {
-            double fire = fireBelowK();
-            double temperature = Heat.step(solution.temperatureK(), Double.isNaN(fire) ? Atmosphere.liquorK(level, worldPosition) : Math.min(fire, CHARGE_MAX_K));
+            double temperature = Math.max(Math.min(solution.temperatureK(), Atmosphere.liquorK(level, worldPosition)),
+                    Fires.warm(level, worldPosition, solution.temperatureK(), solids, Fires.BODY_J_PER_K + Solutions.heatCapacity(solution), CHARGE_MAX_K));
             solution = solution.atTemperature(temperature);
             double batch = Math.min(FLUORITE_MOL_PER_SECOND, Math.min(solids.amountOf(SynthesisSubstances.FLUORITE),
                     solution.solutes().amountOf(FluidSubstances.SULFURIC_ACID)));

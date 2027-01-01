@@ -26,14 +26,20 @@ public final class LimeRules {
     public static final int MORTAR_CURE_TICKS = 12_000;
 
     // ---- 竖窑分层装料（docs/013："一层石灰岩一层木炭装料，底部出灰"）
-    /** 料柱每这么多秒下行一格，最底下那份出窑（石头）或烧掉（木炭）。 */
-    public static final int DRAW_SECONDS = 20;
-    /** 一份木炭烧得透紧跟在它后面的这么多块石头；再多的夹生，原样出来。 */
-    public static final int STONES_PER_CHARCOAL = 4;
+    /**
+     * 一份木炭烧得透紧跟在它后面的这么多块石头；再多的夹生，原样出来。混装竖窑每千克石灰岩要一两兆焦，
+     * 一块石头 2 kg，一份木炭 3.9 MJ；热气往上走时顺便把上面的石头烘热，所以比一窑一窑烧省一半燃料。
+     */
+    public static final int STONES_PER_CHARCOAL = 2;
     /** 每格内膛高装 4 份料。 */
     public static final int COLUMN_ENTRIES_PER_CELL = 4;
 
-    /** 料柱里这块石头烧不烧得透：离上一份木炭不超过 4 块。 */
+    /** 料柱每这么多秒下行一份：从窑口走到窑底，正好是烧透一块石头要的工夫。 */
+    public static int drawSeconds(int columnCapacity) {
+        return Math.max(1, CALCINE_SECONDS / Math.max(1, columnCapacity));
+    }
+
+    /** 料柱里这块石头烧不烧得透：离上一份木炭不太远。 */
     public static boolean layeredWell(int stonesSinceCharcoal) {
         return stonesSinceCharcoal < STONES_PER_CHARCOAL;
     }

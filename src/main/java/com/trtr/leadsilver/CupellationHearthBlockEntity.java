@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 铅氧化成密陀僧被灰皿吸走。铅吹尽时方块状态 FLASH 置真，空手取下银扣和吃饱的灰皿。
  */
 public class CupellationHearthBlockEntity extends FurnaceBlockEntity implements FurnaceStation, Fumes.Source {
-    public static final FurnaceParams PARAMS = FurnaceParams.builder().stack(0, 0).blast(true).build();
+    public static final FurnaceParams PARAMS = FurnaceParams.builder().blast(true).build();
 
     private Mixture cupel = Mixture.empty(Heat.AMBIENT_K);
     private double absorbed;
@@ -61,6 +61,11 @@ public class CupellationHearthBlockEntity extends FurnaceBlockEntity implements 
 
     private double room() {
         return hasCupel() ? Cupellation.CUPEL_CAPACITY_MOL - absorbed : 0;
+    }
+
+    @Override
+    protected com.trtr.chem.Mixture ware() {
+        return metal.plusAll(cupel);
     }
 
     @Override

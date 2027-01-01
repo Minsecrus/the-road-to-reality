@@ -2,7 +2,6 @@ package com.trtr.block.entity;
 
 import com.trtr.TRTR;
 import com.trtr.TRTRBlockEntities;
-import com.trtr.chem.Heat;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.crafting.KilnWares;
 import com.trtr.process.FurnaceFuel;
@@ -40,12 +39,17 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         super(TRTRBlockEntities.KILN.get(), pos, state);
     }
 
+    /** 砌到这么高就看得出烟囱的好处了（进度树）；再高还有用，只是一节不如一节。 */
+    public static final int TALL_CHIMNEY = 3;
+    /** 试算说"这座窑改到最好也不行"之前，先试到这么高。再往上每节只多几度，不劝人砌；真砌了照样抽风。 */
+    public static final int WORTH_BUILDING = 12;
+
     /** 窑正上方连续的烟囱方块数。 */
     public int chimneyHeight() {
         if (level == null) return 0;
         int height = 0;
         BlockPos.MutableBlockPos cursor = worldPosition.mutable().move(0, 1, 0);
-        while (height < Heat.MAX_CHIMNEY && level.getBlockState(cursor).is(CHIMNEY)) {
+        while (level.getBlockState(cursor).is(CHIMNEY)) {
             height++;
             cursor.move(0, 1, 0);
         }
@@ -61,6 +65,11 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
     @Override
     public boolean takesBlast() {
         return false;
+    }
+
+    @Override
+    protected com.trtr.chem.Mixture ware() {
+        return com.trtr.component.HeatLoad.of(items);
     }
 
     @Override
@@ -187,7 +196,10 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         java.util.List<ItemStack> wares = new java.util.ArrayList<>();
         for (ItemStack stack : load) wares.add(stack.isEmpty() ? null : stack.copy());
         var charge = firing.load(wares, soak, params);
-        FurnaceParams best = params.toBuilder().stack(Heat.MAX_CHIMNEY, Heat.MAX_CHIMNEY).damper(com.trtr.furnacegear.DamperBlock.air(com.trtr.furnacegear.DamperBlock.WIDE_OPEN)).build();
+        // The cold ware may have gone in since the last step; the fire has to warm it, so the trial must know of it.
+        furnace = furnace.copy();
+        furnace.setWare(com.trtr.component.HeatLoad.of(load), params.ambientK());
+        FurnaceParams best = params.toBuilder().stack(Math.max(WORTH_BUILDING, params.stackCells())).damper(com.trtr.furnacegear.DamperBlock.air(com.trtr.furnacegear.DamperBlock.WIDE_OPEN)).build();
         return new Trial(com.trtr.process.FurnaceTrial.plan(furnace, com.trtr.process.FurnaceTrial.Setup.of(params), charge, fuel,
                 com.trtr.process.FurnaceTrial.Setup.of(best), FurnaceFuel.CHARCOAL), charge.goals(), charge.endless());
     }
@@ -197,7 +209,7 @@ public class KilnBlockEntity extends SmallFurnaceBlockEntity {
         if (level == null) return null;
         java.util.List<BlockPos> cells = new java.util.ArrayList<>();
         for (net.minecraft.core.Direction side : net.minecraft.core.Direction.Plane.HORIZONTAL) cells.add(worldPosition.relative(side));
-        for (int cell = 1; cell <= Heat.MAX_CHIMNEY + 1 && level.getBlockState(worldPosition.above(cell)).is(CHIMNEY); cell++) cells.add(worldPosition.above(cell));
+        for (int cell = 1; level.getBlockState(worldPosition.above(cell)).is(CHIMNEY); cell++) cells.add(worldPosition.above(cell));
         BlockPos narrowest = null;
         double air = Double.NaN;
         for (BlockPos cell : cells) {
