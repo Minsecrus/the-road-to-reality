@@ -39,6 +39,11 @@ public record Nutrients(double n, double p, double k) {
         return new Nutrients(n * factor, p * factor, k * factor);
     }
 
+    /** 三样各乘各的份。 */
+    public Nutrients scaled(double nShare, double pShare, double kShare) {
+        return new Nutrients(n * nShare, p * pShare, k * kShare);
+    }
+
     /** 每一样都不低于 0。 */
     public Nutrients positive() {
         return new Nutrients(Math.max(0, n), Math.max(0, p), Math.max(0, k));

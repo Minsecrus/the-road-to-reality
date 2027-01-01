@@ -89,3 +89,39 @@ def dry_face(name: str, cut_from: int, crust) -> None:
 
 dry_face('tapped_spruce_log', 120, ((176, 172, 160), (140, 134, 122)))
 dry_face('tapped_jungle_log', 160, ((168, 164, 150), (126, 120, 106)))
+
+
+# ---- the brewing crock and what comes out of it
+def noise(seed: str, base, spread=10, specks=None, speck=None, clear=False) -> Image.Image:
+    rng = random.Random(seed)
+    img = Image.new('RGBA', (16, 16))
+    for y in range(16):
+        for x in range(16):
+            colour = speck if specks and rng.random() < specks else base
+            lift = rng.randint(-spread, spread)
+            img.putpixel((x, y), (*(max(0, min(255, c + lift)) for c in colour), 255))
+    return img
+
+
+save(noise('crock side', (150, 92, 58), 8, 0.05, (120, 70, 42)), BLOCK / 'brewing_crock_side.png')
+save(noise('crock inner', (96, 58, 36), 6), BLOCK / 'brewing_crock_inner.png')
+TOPS = {'water': ((70, 110, 160), None), 'mash': ((170, 132, 70), (120, 90, 44)), 'ale': ((214, 186, 120), (240, 228, 196)),
+        'vinegar': ((196, 170, 96), (220, 210, 180)), 'milk': ((236, 234, 224), None), 'cheese': ((232, 206, 110), (210, 180, 80)),
+        'rot': ((120, 130, 96), (70, 86, 60))}
+for name, (base, speck) in TOPS.items():
+    save(noise('crock ' + name, base, 8, 0.25 if speck else None, speck), BLOCK / f'brewing_crock_{name}.png')
+bubbles = Image.new('RGBA', (16, 16), (0, 0, 0, 0))
+rng = random.Random('bubbles')
+for _ in range(14):
+    x, y = rng.randrange(1, 15), rng.randrange(1, 15)
+    bubbles.putpixel((x, y), (250, 246, 230, 230))
+    bubbles.putpixel((x + 1 if x < 15 else x, y), (220, 214, 196, 180))
+save(bubbles, BLOCK / 'brewing_crock_bubbles.png')
+
+oil = Image.open(ITEM / 'plant_oil.png').convert('RGBA')
+save(recolour(oil, lambda lum, x, y: scale((206, 140, 50), lum)), ITEM / 'ale.png')
+save(recolour(oil, lambda lum, x, y: scale((214, 196, 150), lum)), ITEM / 'vinegar.png')
+save(recolour(oil, lambda lum, x, y: scale((214, 222, 170), lum)), ITEM / 'whey.png')
+save(recolour(flour, lambda lum, x, y: scale((222, 196, 140), lum)), ITEM / 'yeast.png')
+husk = {(x, y) for x in range(16) for y in range(16) if random.Random('draff').random() < 0.0} | {(x, y) for x in range(16) for y in range(16) if (x * 7 + y * 3) % 5 == 0}
+save(recolour(flour, lambda lum, x, y: scale((150, 104, 60) if (x, y) in husk else (112, 76, 44), lum)), ITEM / 'spent_grain.png')

@@ -32,6 +32,13 @@ public final class PlantMatter {
         for (Milling.Fraction fraction : Milling.Fraction.values()) {
             put(fraction.item(), 0.27, 0.87, 1.9 * fraction.nTimes(), 0.35 * fraction.pTimes(), 0.4 * fraction.kTimes());
         }
+        // 酿：两件大麦和一升水出两瓶酒、一份酒糟、一团酵母；氮磷钾大半留在酒糟里，酵母带走一份，酒里只有一点。
+        brewed("trtr:ale", 0.5, 0.07, 2, 0.1, 0.2, 0.3);
+        brewed("trtr:yeast", 0.05, 0.2, 1, 0.14, 0.1, 0.05);
+        brewed("trtr:spent_grain", 0.3, 0.25, 1, 0.76, 0.7, 0.65);
+        // 奶酪：四桶奶做一块，酪蛋白和脂肪进奶酪，乳糖和大半的钾随乳清走（干酪一成的出品率）。
+        curdled("trtr:cheese", 0.4, 0.6, 0.75, 0.6, 0.15);
+        curdled("trtr:whey", 3.6, 0.065, 0.25, 0.4, 0.85);
         // 豆和油料
         put("trtr:bean", 0.1, 0.87, 3.8, 0.45, 1.3);
         put("trtr:rapeseed", 0.08, 0.92, 3.3, 0.65, 0.8);
@@ -71,6 +78,16 @@ public final class PlantMatter {
         put("trtr:compost", 0.5, 0.5, 1.4, 0.19, 1.2);
         put("trtr:guano", 0.15, 0.8, 9, 4, 1.5);
         put("trtr:river_mud", 2, 0.5, 0.15, 0.016, 0.02);
+    }
+
+    /** 两件大麦里有几份落在这样东西上，一缸出 count 件。 */
+    private static void brewed(String item, double kg, double dry, int count, double n, double p, double k) {
+        TABLE.put(item, new Matter(kg, dry, TABLE.get("trtr:barley").nutrients().times(2).scaled(n, p, k).times(1.0 / count)));
+    }
+
+    /** 四桶奶（{@link Grazing#MILK}）里有几份落在这样东西上，一缸一件。 */
+    private static void curdled(String item, double kg, double dry, double n, double p, double k) {
+        TABLE.put(item, new Matter(kg, dry, Grazing.MILK.times(4).scaled(n, p, k)));
     }
 
     private static void put(String item, double kg, double dry, double n, double p, double k) {

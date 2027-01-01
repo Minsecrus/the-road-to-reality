@@ -92,4 +92,42 @@ class LandToTableTest {
         assertTrue(Glasshouse.carbonFactor(1, 0) < 1 && Glasshouse.carbonFactor(0, 0) == 1 && Glasshouse.carbonFactor(1, 0.05) > 1,
                 "a shut house runs short of carbon dioxide, flue gas feeds it");
     }
+    /** 酿缸：留着的酵母干净利落，野酵母在暖处叫杂菌抢了、在凉处赢；没烫的缸做出的奶酪看着好，吃了闹肚子；隔多久算都一样。 */
+    @Test
+    void theRightGermWinsWhenItStartsAheadAndTheCrockIsCool() {
+        double warm = 293, cool = 285;
+        Culture.Batch pitched = Culture.step(new Culture.Batch(Culture.PITCHED, Culture.SCALDED, 0), Culture.ALE, warm, 24 * 14);
+        Culture.Batch wildWarm = Culture.step(new Culture.Batch(Culture.WILD, Culture.SCALDED, 0), Culture.ALE, warm, 24 * 14);
+        Culture.Batch wildCool = Culture.step(new Culture.Batch(Culture.WILD, Culture.SCALDED, 0), Culture.ALE, cool, 24 * 30);
+        assertTrue(pitched.finished() && !pitched.spoiled() && pitched.sickness() == 0, "pitched: " + pitched);
+        assertTrue(wildWarm.spoiled(), "wild yeast in the warm loses to the germs: " + wildWarm);
+        assertFalse(wildCool.spoiled(), "in a cool cellar it wins: " + wildCool);
+
+        double milkInDirt = Math.log10(Math.pow(10, Culture.FRESH_MILK) + Math.pow(10, Culture.DIRTY));
+        Culture.Batch clean = Culture.step(new Culture.Batch(Culture.PITCHED, Culture.FRESH_MILK, 0), Culture.CHEESE, warm, 48);
+        Culture.Batch dirty = Culture.step(new Culture.Batch(Culture.PITCHED, milkInDirt, 0), Culture.CHEESE, warm, 48);
+        assertTrue(clean.finished() && clean.sickness() == 0, "clean: " + clean);
+        assertTrue(dirty.finished() && !dirty.spoiled() && dirty.sickness() > 0, "a dirty crock makes cheese that looks right and is not: " + dirty);
+
+        Culture.Batch once = Culture.step(new Culture.Batch(Culture.WILD, 2, 0), Culture.ALE, warm, 100), often = new Culture.Batch(Culture.WILD, 2, 0);
+        for (int hour = 0; hour < 100; hour++) often = Culture.step(often, Culture.ALE, warm, 1);
+        assertEquals(once, often, "away or at home");
+    }
+
+    /** 鱼塘：喂肥了鱼多，肥过了头、天热、水不流就翻塘；流水撑得住；打空了按年头长回来，隔多久算都一样。 */
+    @Test
+    void aFedPondHoldsMoreFishUntilItRunsOutOfAir() {
+        Fishery.Kind kind = Fishery.Kind.WARM;
+        double summer = 300;
+        double lean = Fishery.capacity(kind, summer, 0, false, 1), fed = Fishery.capacity(kind, summer, 40, false, 1);
+        double rank = Fishery.capacity(kind, summer, PollutionRules.ALGAE_FULL, false, 1), flowing = Fishery.capacity(kind, summer, PollutionRules.ALGAE_FULL, true, 1);
+        assertTrue(fed > 2 * lean, "fed " + fed + " against " + lean);
+        assertEquals(0, rank, 1e-9, "too rich, too warm, too still: the pond turns over");
+        assertTrue(flowing > lean, "running water carries its air");
+        assertTrue(Fishery.oxygenSaturation(278) > Fishery.oxygenSaturation(303), "cold water holds more");
+
+        double back = Fishery.grow(Fishery.FISH_KG, lean, 4, 1);
+        assertTrue(back > 0.9 * lean, "four years and the stock is back: " + back);
+        assertEquals(Fishery.grow(Fishery.grow(1, lean, 0.4, 1), lean, 0.6, 1), Fishery.grow(1, lean, 1, 1), 1e-9, "away or at home");
+    }
 }

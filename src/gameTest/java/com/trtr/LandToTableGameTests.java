@@ -5,7 +5,10 @@ import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.FluidItems;
+import com.trtr.knowledge.KnowledgeModule;
 import com.trtr.life.Bolter;
+import com.trtr.life.Crock;
+import com.trtr.life.LifeGaps;
 import com.trtr.life.CoppiceStoolBlock;
 import com.trtr.life.Greenhouses;
 import com.trtr.life.HeatingPipe;
@@ -211,6 +214,84 @@ public class LandToTableGameTests {
         double before = Atmosphere.dailyK(level, inside);
         ((HeatingPipe.Entity) helper.getBlockEntity(new BlockPos(1, 2, 3))).takeHeat(5000, 373);
         helper.assertTrue(Atmosphere.dailyK(level, inside) > before, "The pipe warms the room");
+        helper.succeed();
+    }
+    /** 酿缸：煮开、投酵母、放着，舀出酒，剩下酒糟和酵母；没烫的缸做的奶酪贴着签，看着好，吃了闹肚子。小树看得出年纪。 */
+    @GameTest(template = "empty")
+    public static void aCrockBrewsCleanAleAndADirtyOneMakesCheeseThatSickens(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        FakePlayer player = player(helper);
+        BlockPos at = new BlockPos(4, 2, 4);
+        helper.setBlock(at.below(), Blocks.CAMPFIRE);
+        helper.setBlock(at, LifeWorks.CROCK.get());
+        Crock.Pot pot = (Crock.Pot) helper.getBlockEntity(at);
+        use(helper, player, new ItemStack(Items.WATER_BUCKET), at);
+        use(helper, player, new ItemStack(LifeModule.BARLEY.get(), 2), at);
+        use(helper, player, new ItemStack(LifeWorks.YEAST.get()), at);
+        helper.assertTrue(pot.content() == Crock.Content.MASH, "Water and barley: " + pot.content());
+        for (int second = 0; second < Crock.BOIL_SECONDS; second++) pot.stepSecond(level);
+        helper.setBlock(at.below(), Blocks.STONE);
+        pot.stepSecond(level);
+        helper.assertTrue(pot.content() == Crock.Content.ALE && pot.batch() != null, "Off the fire it starts: " + pot.content());
+        pot.backdate(21 * 24000);
+        pot.stepSecond(level);
+        helper.assertTrue(pot.batch().finished() && !pot.batch().spoiled(), "Boiled and pitched, three weeks on: " + pot.batch());
+        for (int bottle = 0; bottle < Crock.BOTTLES; bottle++) use(helper, player, new ItemStack(Items.GLASS_BOTTLE), at);
+        use(helper, player, ItemStack.EMPTY, at);
+        helper.assertTrue(player.getInventory().countItem(LifeWorks.ALE.get()) == Crock.BOTTLES && player.getInventory().countItem(LifeWorks.SPENT_GRAIN.get()) == 1
+                && player.getInventory().countItem(LifeWorks.YEAST.get()) == 1, "Ale, the grain and the yeast");
+        helper.assertTrue(pot.dirty() && pot.content() == Crock.Content.EMPTY, "Used, and not washed");
+
+        // Cheese in the crock as it stands, labelled: it sets, it looks right, and it carries what the crock carried.
+        use(helper, player, new ItemStack(KnowledgeModule.SAMPLE_TAG.get()), at);
+        for (int pail = 0; pail < Crock.MILK; pail++) use(helper, player, new ItemStack(Items.MILK_BUCKET), at);
+        ItemStack whey = new ItemStack(LifeWorks.WHEY.get());
+        use(helper, player, whey, at);
+        use(helper, player, new ItemStack(LifeModule.SALT.get()), at);
+        pot.backdate(3 * 24000);
+        pot.stepSecond(level);
+        helper.assertTrue(pot.content() == Crock.Content.CHEESE, "Three days on: " + pot.content() + " " + pot.batch());
+        player.getInventory().clearContent();
+        use(helper, player, ItemStack.EMPTY, at);
+        ItemStack cheese = player.getInventory().items.stream().filter(stack -> stack.is(LifeGaps.CHEESE.get())).findFirst().orElseThrow();
+        helper.assertTrue(cheese.getOrDefault(LifeWorks.GERMS.get(), 0) > 0 && cheese.has(KnowledgeModule.SAMPLED.get()), "Sound to look at, labelled: " + cheese.getComponents());
+        NeoForge.EVENT_BUS.post(new net.neoforged.neoforge.event.entity.living.LivingEntityUseItemEvent.Finish(player, cheese, 0, ItemStack.EMPTY));
+        helper.assertTrue(player.hasEffect(net.minecraft.world.effect.MobEffects.HUNGER), "and whoever eats it is ill");
+
+        // A sapling planted six years ago stands as a young tree, and grows taller with its years.
+        BlockPos sapling = new BlockPos(1, 2, 1);
+        helper.setBlock(sapling.below(), Blocks.DIRT);
+        helper.setBlock(sapling, Blocks.OAK_SAPLING.defaultBlockState().setValue(SaplingBlock.STAGE, 1));
+        Woodland.plantedYearsAgo(level, helper.absolutePos(sapling), 6);
+        ((SaplingBlock) Blocks.OAK_SAPLING).advanceTree(level, helper.absolutePos(sapling), helper.getBlockState(sapling), level.random);
+        helper.assertBlockPresent(LifeWorks.YOUNG_TREE.get(), sapling);
+        helper.assertBlockProperty(sapling, com.trtr.life.YoungTreeBlock.SIZE, 2);
+        Woodland.backdate(level, helper.absolutePos(sapling), (long) (2 * Forestry.YEAR_TICKS));
+        helper.getBlockState(sapling).randomTick(level, helper.absolutePos(sapling), level.random);
+        helper.assertBlockProperty(sapling, com.trtr.life.YoungTreeBlock.SIZE, 3);
+        helper.succeed();
+    }
+
+    /** 鱼塘：喂肥了养得多，肥过了头翻塘，鱼浮上来；打走的少了，梁里就难得进鱼。 */
+    @GameTest(template = "empty")
+    public static void aFedPondHoldsMoreFishAndAnOverfedOneTurnsOver(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        for (int x = 2; x <= 6; x++) for (int z = 2; z <= 6; z++) {
+            helper.setBlock(new BlockPos(x, 1, z), Blocks.DIRT);
+            helper.setBlock(new BlockPos(x, 2, z), Blocks.WATER);
+        }
+        BlockPos water = helper.absolutePos(new BlockPos(4, 2, 4));
+        double lean = com.trtr.life.Fisheries.capacity(level, water);
+        com.trtr.environment.Pollution.addNutrients(level, water, 30);
+        double fed = com.trtr.life.Fisheries.capacity(level, water);
+        helper.assertTrue(fed > lean, "Fed, the pond holds more: " + fed + " against " + lean);
+        com.trtr.environment.Pollution.addNutrients(level, water, 4 * com.trtr.process.PollutionRules.ALGAE_FULL);
+        com.trtr.life.Fisheries.stock(level, water, 20);
+        double left = com.trtr.life.Fisheries.settle(level, water);
+        helper.assertTrue(left < 1, "Overfed and still, it turned over: " + left);
+        helper.assertTrue(!helper.getEntities(net.minecraft.world.entity.EntityType.ITEM).isEmpty(), "Dead fish float up");
+        helper.assertTrue(com.trtr.life.Fisheries.catchChance(1) < com.trtr.life.Fisheries.catchChance(com.trtr.process.Fishery.NATURAL_KG) / 2,
+                "An emptied water gives few fish to the weir");
         helper.succeed();
     }
 }
