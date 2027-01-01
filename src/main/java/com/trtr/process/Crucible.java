@@ -5,6 +5,7 @@ import java.util.Set;
 import com.trtr.chem.Heat;
 import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
+import com.trtr.chem.Portions;
 import com.trtr.chem.ReactionRegistry;
 import com.trtr.chem.Substance;
 import com.trtr.chem.TRTRReactions;
@@ -51,14 +52,8 @@ public final class Crucible {
         return REACTIONS;
     }
 
-    private static volatile java.util.function.ToDoubleFunction<Mixture> LIQUIDUS = MaterialProperties::copperLiquidus;
-
-    /** 扩展点：模块替换金属相的液相线公式（默认是铜的）。新公式对纯铜、含铁铜应给出相同结果。 */
-    public static void setLiquidus(java.util.function.ToDoubleFunction<Mixture> model) {
-        LIQUIDUS = model;
-    }
-
     private final FurnaceModel furnace;
+    private final Portions ladle = new Portions();
     /** 见 {@link #onceMolten()}。 */
     private double fused;
 
@@ -175,7 +170,7 @@ public final class Crucible {
     }
 
     public double liquidus() {
-        return LIQUIDUS.applyAsDouble(metal());
+        return MaterialProperties.liquidus(metal());
     }
 
     public boolean molten(double temperatureK) {
@@ -186,10 +181,9 @@ public final class Crucible {
         return molten(temperatureK) && pourable() + 1e-9 >= mol;
     }
 
-    /** 倒出指定量的金属相，成分按比例。调用前先用 canPour 判断。 */
+    /** 倒出指定量的金属相：杂质取到档上，零头留在锅里（{@link Portions}）。调用前先用 canPour 判断。 */
     public Mixture pour(double mol) {
-        Mixture metal = metal();
-        Mixture poured = metal.scaled(mol / metal.totalMoles()).atTemperature(Heat.AMBIENT_K);
+        Mixture poured = ladle.pour(metal(), mol).atTemperature(Heat.AMBIENT_K);
         remove(poured);
         return poured;
     }
@@ -214,10 +208,6 @@ public final class Crucible {
 
     private void remove(Mixture part) {
         fused = Math.max(0, onceMolten() - part.filter(METAL_PHASE::contains).totalMoles());
-        Mixture out = contents();
-        for (var entry : part.asMap().entrySet()) {
-            out = out.plus(entry.getKey(), -entry.getValue());
-        }
-        furnace.setContents(out);
+        furnace.setContents(contents().minus(part));
     }
 }

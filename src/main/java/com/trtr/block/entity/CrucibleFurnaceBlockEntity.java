@@ -2,7 +2,7 @@ package com.trtr.block.entity;
 
 import com.trtr.TRTRBlockEntities;
 import com.trtr.TRTRItems;
-import com.trtr.chem.MaterialProperties;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.component.MixtureNbt;
@@ -79,7 +79,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         heats = 0;
         hot = temperature() > HOT_K;
         setChanged();
-        return lumps(rest);
+        return hot(lumps(rest), Double.MAX_VALUE);
     }
 
     public CrucibleFurnaceBlockEntity(BlockPos pos, BlockState state) {
@@ -202,16 +202,25 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
         return !cracked() && crucible.canPour(temperature(), shape.metalMol());
     }
 
-    /** 浇铸一件。锭范出铜锭（铜 ≥ 98%）或粗铜；其余出带成分的工具头。 */
+    /** 浇铸一件，带着锅里的成分，出范时还是烫的。锭范出铜锭（铜 ≥ 98%）或粗铜；其余出工具头。 */
     public ItemStack cast(TRTRItems.CastShape shape) {
         Mixture poured = crucible.pour(shape.metalMol());
         setChanged();
+        return hot(solidified(shape, poured), com.trtr.chem.MaterialProperties.liquidus(poured));
+    }
+
+    /** 刚离开这座炉子的东西：和炉子一样热，金属至多热到刚凝住，从这一刻起在周围的空气里凉。 */
+    private ItemStack hot(ItemStack stack, double atMostK) {
+        return com.trtr.forge.Workpieces.hot(stack, Math.min(temperature(), atMostK), level, worldPosition);
+    }
+
+    private static ItemStack solidified(TRTRItems.CastShape shape, Mixture poured) {
         for (var rule : CAST_RESULTS) {
             ItemStack result = rule.apply(shape, poured);
             if (result != null) return result;
         }
         if (shape == TRTRItems.CastShape.INGOT) {
-            return MaterialProperties.isIngotGrade(poured) ? new ItemStack(Items.COPPER_INGOT)
+            return CopperAlloy.isIngotGrade(poured) ? Compositions.ingot(Items.COPPER_INGOT, poured)
                     : Compositions.with(TRTRItems.CRUDE_COPPER.get(), poured);
         }
         // 没有工具头的范（钟范）而没有模块接手：浇出来的东西只能回炉。
@@ -229,7 +238,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
     public ItemStack skim() {
         Mixture removed = crucible.molten(temperature()) ? crucible.skim() : crucible.dump();
         setChanged();
-        return lumps(removed);
+        return hot(lumps(removed), Double.MAX_VALUE);
     }
 
     /**
@@ -247,7 +256,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
             }
         }
         if (main == null || main == com.trtr.chem.TRTRSubstances.COPPER
-                || MaterialProperties.weightPercent(metal, com.trtr.chem.Element.CU) >= 50) {
+                || metal.weightPercent(com.trtr.chem.Element.CU) >= 50) {
             return Component.translatable("message.trtr.crucible_molten", amount,
                     Component.translatable("tooltip.trtr.copper." + com.trtr.chem.CopperAlloy.appearance(metal)));
         }
@@ -274,7 +283,7 @@ public class CrucibleFurnaceBlockEntity extends SmallFurnaceBlockEntity {
     }
 
     public void dropContents() {
-        drop(lumps(crucible.dump()));
+        drop(hot(lumps(crucible.dump()), Double.MAX_VALUE));
         dropFuel();
     }
 

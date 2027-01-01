@@ -60,6 +60,18 @@ public final class TRTRSubstances {
         return BY_ID.get(id);
     }
 
+    private static final Map<String, Substance> UNKNOWN = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * 读存档用：登记过的照给；不认识的 id（拿掉了的附属模组、脚本）给一个占位的物质。它没有化学式，不参加反应，
+     * 也称不出重量，但跟着料走，写回存档还是原来的 id 和数量，把模组装回来就又认得了。
+     */
+    public static Substance orUnknown(String id) {
+        Substance known = BY_ID.get(id);
+        return known != null ? known
+                : UNKNOWN.computeIfAbsent(id, key -> new Substance(key, Formula.UNKNOWN, Double.NaN, Double.NaN, 0x808080));
+    }
+
     public static Collection<Substance> all() {
         return Collections.unmodifiableCollection(BY_ID.values());
     }

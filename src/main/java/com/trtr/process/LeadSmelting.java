@@ -10,7 +10,6 @@ import com.trtr.chem.Element;
 import com.trtr.chem.Heat;
 import com.trtr.chem.LeadAlloys;
 import com.trtr.chem.LeadSilverReactions;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Reaction;
 import com.trtr.chem.ReactionRegistry;
@@ -137,7 +136,7 @@ public final class LeadSmelting {
     }
 
     static double percent(Mixture metal, Element element) {
-        return MaterialProperties.weightPercent(metal, element);
+        return metal.weightPercent(element);
     }
 
     private LeadSmelting() {}

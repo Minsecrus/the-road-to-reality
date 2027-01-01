@@ -6,8 +6,8 @@ import java.util.Locale;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.trtr.chem.MaterialProperties;
 import com.trtr.component.Compositions;
-import com.trtr.process.Conductors;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
@@ -298,7 +298,7 @@ public enum Making implements StringRepresentable {
                 if (!stack.is(cost.tag)) continue;
                 int taken = Math.min(left, stack.getCount());
                 if (cost.tag == WIRE) {
-                    sum += taken * Conductors.relativeResistance(Compositions.of(stack));
+                    sum += taken * MaterialProperties.relativeResistance(Compositions.of(stack));
                     spools += taken;
                 }
                 stack.shrink(taken);

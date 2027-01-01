@@ -10,7 +10,6 @@ import java.util.OptionalDouble;
 
 import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Element;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.component.Compositions;
@@ -279,8 +278,8 @@ public class InstrumentItem extends Item {
             return new Reading(PREFIX + "sample.not_metal", List.of());
         }
         double tin = CopperAlloy.tin(sample);
-        double iron = MaterialProperties.weightPercent(sample, Element.FE);
-        double copper = MaterialProperties.weightPercent(sample, Element.CU);
+        double iron = sample.weightPercent(Element.FE);
+        double copper = sample.weightPercent(Element.CU);
         boolean bronze = tin >= 5;
         String verdict = bronze ? Describing.compareToStandard(copper - 90, tin - 10, iron)
                 : Describing.compareToStandard(copper - 100, tin, iron);
@@ -290,8 +289,8 @@ public class InstrumentItem extends Item {
 
     /** 试金石：金、银的成色，取整到 5%。 */
     public static Reading touchstone(Mixture sample) {
-        double gold = MaterialProperties.weightPercent(sample, Element.AU);
-        double silver = MaterialProperties.weightPercent(sample, Element.AG);
+        double gold = sample.weightPercent(Element.AU);
+        double silver = sample.weightPercent(Element.AG);
         if (gold <= 0 && silver <= 0) {
             return new Reading(PREFIX + "touchstone.none", List.of());
         }

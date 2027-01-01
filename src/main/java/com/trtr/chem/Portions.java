@@ -1,0 +1,101 @@
+package com.trtr.chem;
+
+import java.util.Map;
+
+/**
+ * 从一大份料里取一份：取走多少，原处就少多少，一点不差。
+ *
+ * <p>每炉金属的杂质都差千分之几，照原样浇出来，两炉的锭永远叠不到一起（docs/012）。这里不抹掉杂质，而是按标准的档去取：
+ * 不到 1% 的取到 R10 优先数（ISO 3，相邻两档差四分之一），1% 以上的每 0.25% 一档，都取不超过锅里有的那一档。
+ * 零头留在锅里，跟着下一炉走，所以长久下来既不多也不少。锭上记的就是它真有的：化验、拉线、回炉都是这个数。
+ *
+ * <p>一个实例管一只锅接连地浇（{@link #pour}）：头一件定下成分，只要锅没加过料、没再炼过，后面的都照它，一锅浇出来叠成一摞。
+ */
+public final class Portions {
+    /** 物品和容器上记账的最小一格，mol：铁是十万分之六克，比分析天平的感量还细。 */
+    public static final double QUANTUM = 1e-6;
+    private static final double QUANTA_PER_MOL = 1e6;
+
+    private static final double[] PREFERRED = {1, 1.25, 1.6, 2, 2.5, 3.15, 4, 5, 6.3, 8};
+    /** 含量到了这么多就按等差的档取，档距见下。 */
+    private static final double LINEAR_FROM = 0.01, LINEAR_STEP = 0.0025;
+    /** 再少就留在锅里不取。 */
+    private static final double LEAST = 1e-7;
+
+    /** 抹掉浮点的尾数。 */
+    public static double rounded(double mol) {
+        return Math.round(mol * QUANTA_PER_MOL) / QUANTA_PER_MOL;
+    }
+
+    /** 不超过这个含量（摩尔比）的最高一档。 */
+    static double grade(double share) {
+        if (share < LEAST) return 0;
+        if (share >= LINEAR_FROM) return Math.floor(share / LINEAR_STEP + 1e-6) * LINEAR_STEP;
+        double decade = Math.pow(10, Math.floor(Math.log10(share) + 1e-9));
+        double best = PREFERRED[0];
+        for (double number : PREFERRED) {
+            if (number * decade <= share * (1 + 1e-6)) best = number;
+        }
+        return best * decade;
+    }
+
+    /** 整锅里成分取到档上的那部分：主料全在，杂质的零头不算。从它里面按比例取多少份都是一个成分。 */
+    public static Mixture graded(Mixture pool) {
+        return graded(pool, main(pool));
+    }
+
+    /** 同上，含量按占 base 的比例算（一锭生铁、一根钢条都是 10 mol 铁，碳、硅、锰另外跟着）。 */
+    public static Mixture graded(Mixture pool, Substance base) {
+        double held = base == null ? 0 : pool.amountOf(base);
+        if (held <= 0) return pool;
+        Mixture out = Mixture.of(pool.temperatureK(), base, held);
+        for (Map.Entry<Substance, Double> entry : pool.asMap().entrySet()) {
+            if (entry.getKey() != base) out = out.plus(entry.getKey(), grade(entry.getValue() / held) * held);
+        }
+        return out;
+    }
+
+    /** 最多的那种物质；空的返回 null。 */
+    public static Substance main(Mixture mixture) {
+        Substance main = null;
+        double most = 0;
+        for (Map.Entry<Substance, Double> entry : mixture.asMap().entrySet()) {
+            if (entry.getValue() > most) {
+                most = entry.getValue();
+                main = entry.getKey();
+            }
+        }
+        return main;
+    }
+
+    // ---- 一只锅接连地浇
+
+    private Mixture cast;
+    private Mixture left;
+
+    /** 浇出 mol 这么多，调用的人从锅里 {@link Mixture#minus} 掉。锅里配不出整档的了（见底了）就照原样的比例取。 */
+    public Mixture pour(Mixture pool, double mol) {
+        double total = pool.totalMoles();
+        if (total <= mol) return pool;
+        if (cast == null || !same(pool, left)) cast = graded(pool);
+        Mixture piece = cast.scaled(mol / cast.totalMoles());
+        if (!holds(pool, piece)) piece = pool.scaled(mol / total);
+        left = pool.minus(piece);
+        return piece;
+    }
+
+    private static boolean holds(Mixture pool, Mixture piece) {
+        for (Map.Entry<Substance, Double> entry : piece.asMap().entrySet()) {
+            if (entry.getValue() > pool.amountOf(entry.getKey()) + QUANTUM / 2) return false;
+        }
+        return true;
+    }
+
+    /** 锅还是上次浇完的样子：没加料，也没再炼。 */
+    private static boolean same(Mixture pool, Mixture before) {
+        for (Map.Entry<Substance, Double> entry : pool.asMap().entrySet()) {
+            if (Math.abs(entry.getValue() - before.amountOf(entry.getKey())) > QUANTUM + 1e-3 * entry.getValue()) return false;
+        }
+        return pool.components().containsAll(before.components());
+    }
+}

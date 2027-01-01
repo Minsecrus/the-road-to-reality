@@ -26,7 +26,6 @@ import com.trtr.fluid.VesselBlockEntity;
 import com.trtr.network.ElectricNode;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.SeriesCellGroup;
-import com.trtr.process.Conductors;
 import com.trtr.process.Electrolysis;
 import com.trtr.process.Electrolysis.Process;
 import com.trtr.process.Plating;
@@ -505,7 +504,7 @@ public class CellBlockEntity extends ElectricBlockEntity implements ElectricNode
     public boolean wants(ItemStack held) {
         Mixture mixture = Compositions.of(held);
         return switch (kind()) {
-            case COPPER_REFINING -> Conductors.massPercent(mixture, com.trtr.chem.Element.CU) >= 50
+            case COPPER_REFINING -> mixture.weightPercent(com.trtr.chem.Element.CU) >= 50
                     && !held.is(ElectricModule.OVERHEAD_WIRE.asItem()) && !held.is(ElectricModule.BUSBAR.asItem());
             case MERCURY -> share(mixture, ElectricSubstances.MERCURY) >= 0.9;
             case HALL_HEROULT -> isCarbon(mixture) || isCharge(mixture);

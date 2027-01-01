@@ -102,7 +102,7 @@ public final class Steelmaking {
     }
 
     public static double percent(Mixture bath, Element element) {
-        return CastIron.massPercent(bath, element);
+        return IronProperties.metalWeightPercent(bath, element);
     }
 
     /** 钢水里溶的 FeO 占钢水（金属 + FeO）的质量百分数。 */

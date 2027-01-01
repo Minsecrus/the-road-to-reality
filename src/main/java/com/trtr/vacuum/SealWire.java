@@ -8,7 +8,6 @@ import com.trtr.chem.SynthesisSubstances;
 import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.electric.ElectricModule;
-import com.trtr.process.Conductors;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
@@ -42,7 +41,7 @@ public record SealWire(String metal, double expansion) {
         }
         if (!core.is(ElectricModule.METAL_BUTTON.get())) return null;
         if (metal.amountOf(SynthesisSubstances.PLATINUM) >= Math.max(PLATINUM_MOL, 0.8 * total)) return of("platinum", ValveRules.PLATINUM_EXPANSION);
-        double nickel = Conductors.massPercent(metal, Element.NI), iron = Conductors.massPercent(metal, Element.FE);
+        double nickel = metal.weightPercent(Element.NI), iron = metal.weightPercent(Element.FE);
         if (metal.amountOf(TRTRSubstances.IRON) + metal.amountOf(SynthesisSubstances.NICKEL) < IRON_MOL || nickel + iron < 95) return null;
         return of("nickel_iron", ValveRules.sheathedExpansion(ValveRules.nickelIronExpansion(100 * nickel / (nickel + iron))));
     }

@@ -149,6 +149,11 @@ public final class KnappingMenu extends AbstractContainerMenu {
     /** 放进随身，装不下就掉在脚边。人死了或者断了线，随身已经掉完、存好了，再放进去就没了：也掉在脚边。 */
     public static void give(Player player, ItemStack stack) {
         boolean here = player.isAlive() && !(player instanceof ServerPlayer server && server.hasDisconnected());
+        if (here && com.trtr.forge.HotItems.scalds(player, stack)) {
+            com.trtr.forge.HotItems.grip(player, stack); // 烫手的用钳子夹，夹不下的搁在地上凉着
+            if (!stack.isEmpty()) player.drop(stack, false);
+            return;
+        }
         if (!here || !player.getInventory().add(stack)) player.drop(stack, false);
     }
 

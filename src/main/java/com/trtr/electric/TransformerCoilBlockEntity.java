@@ -1,12 +1,12 @@
 package com.trtr.electric;
 
+import com.trtr.chem.MaterialProperties;
 import com.trtr.component.Composition;
 import com.trtr.chem.Mixture;
 import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.ElectricSupply;
-import com.trtr.process.Conductors;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -95,7 +95,7 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
     }
 
     private double efficiency() {
-        return Math.max(0.1, 1 - COPPER_LOSS * Conductors.relativeResistance(winding.toMixture()) - IRON_LOSS * coreLoss);
+        return Math.max(0.1, 1 - COPPER_LOSS * MaterialProperties.relativeResistance(winding.toMixture()) - IRON_LOSS * coreLoss);
     }
 
     // ---- electric side

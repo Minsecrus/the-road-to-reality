@@ -23,7 +23,6 @@ import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Element;
 import com.trtr.chem.Heat;
 import com.trtr.chem.IronProperties;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.Reaction;
 import com.trtr.chem.Substance;
@@ -230,8 +229,8 @@ public final class Watchers {
         Mixture metal = crucible.metal();
         if (watch.wasMolten && watch.previousMetal.totalMoles() - metal.totalMoles() >= POUR_MOL) {
             watch.product = CopperAlloy.appearance(watch.previousMetal);
-            watch.purity = Math.max(MaterialProperties.weightPercent(watch.previousMetal, Element.CU),
-                    MaterialProperties.weightPercent(watch.previousMetal, Element.SN));
+            watch.purity = Math.max(watch.previousMetal.weightPercent(Element.CU),
+                    watch.previousMetal.weightPercent(Element.SN));
         }
         if (now.isEmpty()) {
             if (watch.active && !watch.charge.isEmpty() && watch.peakK >= SensoryCues.Glow.DARK_RED.fromK()) {
@@ -259,13 +258,13 @@ public final class Watchers {
                 near.forEach(player -> Milestones.award(player, Milestones.RED_METAL));
             }
             if (furnace.lidOpen()) watch.blown = true;
-            double iron = MaterialProperties.weightPercent(metal, Element.FE);
+            double iron = metal.weightPercent(Element.FE);
             if (iron > 3.0) watch.highIron = true;
             if (watch.highIron && watch.blown && iron < 1.0) {
                 near.forEach(player -> Milestones.award(player, Milestones.BLOWING));
             }
             if (!watch.blown && crucible.pourable() >= Compositions.INGOT_MOL
-                    && MaterialProperties.weightPercent(metal, Element.CU) >= 99.5) {
+                    && metal.weightPercent(Element.CU) >= 99.5) {
                 near.forEach(player -> Milestones.award(player, Milestones.ZERO_SLAG_COPPER));
             }
         }

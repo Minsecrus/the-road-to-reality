@@ -1,7 +1,5 @@
 package com.trtr.grid;
 
-import com.trtr.TRTRComponents;
-import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
 import com.trtr.electric.ConductorRecipe;
 import com.trtr.electric.ElectricModule;
@@ -22,14 +20,14 @@ import net.minecraft.world.level.Level;
  * 拉架空线。瓷瓶在杆上，不用搭在线里：
  *
  * <pre>
- * 1 块金属 + 拉丝板         → 1 卷架空线（拉丝板留下），线带着金属的成分
+ * 1 块金属 + 拉丝板         → 1 卷架空线（拉丝板留下），线带着金属的成分和重量，至少要一锭
  * 8 卷铝线 + 1 卷钢丝绳     → 8 卷钢芯铝线
  * </pre>
  */
 public class CoilRecipe extends CustomRecipe {
-    /** 一卷钢丝绳绞进几卷铝线。Mink 线里钢占三成二的重量，一卷铝线 270 g，要 127 g 钢；一卷钢丝绳是两锭铁，正好分给八卷。 */
+    /** 一卷钢丝绳绞进几卷铝线：六股铝包一股钢的线里钢占三成多的重量，一卷铝线 270 g，一卷钢丝绳两锭铁分给八卷，每卷 140 g。 */
     public static final int CORED = 8;
-    private static final double CORE_IRON_MOL = 2.3;
+    private static final double CORE_IRON_MOL = 2 * Compositions.INGOT_MOL / CORED;
 
     public CoilRecipe(CraftingBookCategory category) {
         super(category);
@@ -37,7 +35,7 @@ public class CoilRecipe extends CustomRecipe {
 
     /** 一块料拉出的一卷线。 */
     public static ItemStack coil(ItemStack stock) {
-        return Compositions.with(GridModule.CONDUCTOR_COIL.get(), ConductorRecipe.stockMetal(stock));
+        return Compositions.with(GridModule.CONDUCTOR_COIL.get(), Compositions.of(stock));
     }
 
     /** 八卷铝线绞上钢芯。 */
@@ -60,7 +58,8 @@ public class CoilRecipe extends CustomRecipe {
             } else if (stack.is(GridModule.CONDUCTOR_COIL.get()) && (coil.isEmpty() || ItemStack.isSameItemSameComponents(coil, stack))) {
                 coil = stack;
                 coils++;
-            } else if (!stack.is(GridModule.CONDUCTOR_COIL.get()) && !stack.is(GridModule.STEEL_CORED_COIL.get()) && ConductorRecipe.isConductorStock(stack)) {
+            } else if (!stack.is(GridModule.CONDUCTOR_COIL.get()) && !stack.is(GridModule.STEEL_CORED_COIL.get()) && ConductorRecipe.isConductorStock(stack)
+                    && Compositions.of(stack).totalMoles() >= Compositions.INGOT_MOL - 0.01) {
                 stock = stack;
                 metal++;
             } else {

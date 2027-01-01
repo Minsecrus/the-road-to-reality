@@ -24,7 +24,7 @@ public final class LeadAlloys {
     public enum Cast { LEAD, CRUDE_LEAD, SOLDER, SILVER, ZINC, BRASS, LIQUATION_CAKE, OTHER }
 
     private static double percent(Mixture metal, Element element) {
-        return MaterialProperties.weightPercent(metal, element);
+        return metal.weightPercent(element);
     }
 
     /** Pb-Sn 液相线：自纯铅 600 K 线性降到 62% Sn 的共晶 456 K，再线性升到纯锡 505 K。tinPercent 是锡占铅锡之和的百分数。 */

@@ -2,9 +2,7 @@ package com.trtr.process;
 
 import com.trtr.chem.Atoms;
 import com.trtr.chem.BronzeSubstances;
-import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Element;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.ReactionRegistry;
 import com.trtr.chem.TRTRReactions;
@@ -27,13 +25,11 @@ class BronzeSmeltingTest {
         savedReactions = Crucible.reactions();
         Crucible.setReactions(BronzeSmelting.crucibleRegistry(TRTRReactions.crucibleRegistry()));
         Crucible.registerMetalPhase(BronzeSubstances.COPPER_ARSENIDE);
-        Crucible.setLiquidus(CopperAlloy::liquidus);
     }
 
     @AfterAll
     static void unwire() {
         Crucible.setReactions(savedReactions);
-        Crucible.setLiquidus(MaterialProperties::copperLiquidus);
     }
 
     /** 铜比锡先夺炭：炭不够时锡留在渣里，铜先出来。 */

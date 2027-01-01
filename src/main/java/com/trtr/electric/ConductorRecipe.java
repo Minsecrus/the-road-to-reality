@@ -2,12 +2,9 @@ package com.trtr.electric;
 
 import com.trtr.TRTRComponents;
 import com.trtr.chem.Element;
-import com.trtr.chem.Heat;
 import com.trtr.chem.Mixture;
-import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
-import com.trtr.process.Conductors;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
@@ -22,7 +19,7 @@ import net.minecraft.world.level.Level;
  * 拉线与打母线（docs/018 电：导线电阻按材料）。金属带着成分进来，导线带着同样的成分出去：
  *
  * <pre>
- * 1 块金属 + 拉丝板 + 瓷瓶  → 8 段瓷瓶导线（拉丝板留下）
+ * 1 块金属 + 拉丝板 + 瓷瓶  → 一锭 8 段瓷瓶导线，块大的多出、块小的少出（拉丝板留下）
  * 3 块同样的金属 + 瓷瓶     → 2 段母线
  * </pre>
  *
@@ -38,10 +35,6 @@ public class ConductorRecipe extends CustomRecipe {
     public static final int BUSBAR_METAL = 3;
     /** 够做导体的金属至少这么多 mol（一锭 10 mol）。 */
     public static final double MIN_METAL_MOL = 5;
-    /** 一锭坩埚铜：铜里带质量 1% 的铁。 */
-    private static final Mixture CRUCIBLE_COPPER = Mixture.of(Heat.AMBIENT_K, TRTRSubstances.COPPER, 9.886)
-            .plus(TRTRSubstances.IRON, 0.114);
-
     public ConductorRecipe(CraftingBookCategory category) {
         super(category);
     }
@@ -51,20 +44,12 @@ public class ConductorRecipe extends CustomRecipe {
         if (stack.isEmpty() || stack.is(ElectricModule.OVERHEAD_WIRE.asItem()) || stack.is(ElectricModule.BUSBAR.asItem())) {
             return false;
         }
-        Mixture metal = stockMetal(stack);
+        Mixture metal = Compositions.of(stack);
         if (metal.totalMoles() < MIN_METAL_MOL) return false;
-        double conductor = Conductors.massPercent(metal, Element.CU) + Conductors.massPercent(metal, Element.AL)
-                + Conductors.massPercent(metal, Element.FE);
+        double conductor = metal.weightPercent(Element.CU) + metal.weightPercent(Element.AL)
+                + metal.weightPercent(Element.FE);
         // Ores hold these elements too, but bound to sulfur, oxygen and carbon: a conductor is mostly metal.
         return conductor >= 90;
-    }
-
-    /**
-     * 拉线时一块料的成分。坩埚浇出的铜锭不记成分（好堆叠），拉成线就按坩埚铜算：含铁 1%（docs/017），相对电阻 7；
-     * 电解槽出的锭记着成分。
-     */
-    public static Mixture stockMetal(ItemStack stack) {
-        return stack.is(Items.COPPER_INGOT) && !stack.has(TRTRComponents.COMPOSITION.get()) ? CRUCIBLE_COPPER : Compositions.of(stack);
     }
 
     private static ItemStack make(net.minecraft.world.level.ItemLike item, int count, Mixture each) {
@@ -73,42 +58,16 @@ public class ConductorRecipe extends CustomRecipe {
         return stack;
     }
 
-    /**
-     * 每段导体分到的金属：按比例分，再照成分表的精度（0.001 mol）取整。主金属之外的杂质向下取整，零头归主金属——
-     * 四舍五入会把电解铜锭里万分之几的铁在每段线上进成 0.001 mol，拉出的线反而不如锭纯，电解就白做了。
-     */
-    static Mixture share(Mixture stock, double factor) {
-        Mixture scaled = stock.scaled(factor);
-        com.trtr.chem.Substance main = null;
-        double most = 0;
-        for (var entry : scaled.asMap().entrySet()) {
-            if (entry.getValue() > most) {
-                most = entry.getValue();
-                main = entry.getKey();
-            }
-        }
-        if (main == null) return scaled;
-        Mixture each = Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
-        double minor = 0;
-        for (var entry : scaled.asMap().entrySet()) {
-            if (entry.getKey() == main) continue;
-            double kept = Math.floor(entry.getValue() * 1000.0 + 1e-6) / 1000.0;
-            if (kept > 0) {
-                each = each.plus(entry.getKey(), kept);
-                minor += kept;
-            }
-        }
-        return each.plus(main, scaled.totalMoles() - minor);
-    }
-
-    /** 一块金属拉出的导线。 */
+    /** 一块金属拉出的导线：一段要一锭的八分之一，拉完这块料一点不剩。 */
     public static ItemStack wires(ItemStack stock) {
-        return make(ElectricModule.OVERHEAD_WIRE, WIRES, share(stockMetal(stock), 1.0 / WIRES));
+        Mixture metal = Compositions.of(stock);
+        int count = Math.clamp((int) Math.floor(metal.totalMoles() * WIRES / Compositions.INGOT_MOL + 1e-6), 1, 64);
+        return make(ElectricModule.OVERHEAD_WIRE, count, metal.scaled(1.0 / count));
     }
 
     /** 三块金属打出的母线。 */
     public static ItemStack busbars(ItemStack stock) {
-        return make(ElectricModule.BUSBAR, BUSBARS, share(stockMetal(stock), (double) BUSBAR_METAL / BUSBARS));
+        return make(ElectricModule.BUSBAR, BUSBARS, Compositions.of(stock).scaled((double) BUSBAR_METAL / BUSBARS));
     }
 
     private static ItemStack result(CraftingInput input) {

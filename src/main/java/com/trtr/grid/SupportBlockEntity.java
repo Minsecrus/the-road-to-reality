@@ -286,7 +286,7 @@ public class SupportBlockEntity extends BlockEntity implements ElectricEndpoint,
     }
 
     private static Component limit(LineSpan span) {
-        double limit = PowerLines.iceLimit(span.conductor, span.length);
+        double limit = PowerLines.iceLimit(span.wire, span.length);
         return Double.isInfinite(limit) ? say("ice_safe") : say("ice_limit", number(limit));
     }
 

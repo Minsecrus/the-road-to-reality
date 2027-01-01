@@ -449,10 +449,10 @@ public class FluidGameTests {
         // the glazed jar is an ash-glazed jar fired hot
         ItemStack unfired = new ItemStack(FluidModule.UNFIRED_GLAZED_JAR.get(), 2);
         helper.assertTrue(com.trtr.crafting.KilnRecipes.accepts(unfired), "The kiln must take the glazed blank");
-        helper.assertTrue(com.trtr.crafting.KilnRecipes.result(unfired, 1100) == null, "The glaze does not melt at earthenware heat");
-        ItemStack fired = com.trtr.crafting.KilnRecipes.result(unfired, 1300);
+        helper.assertTrue(com.trtr.crafting.KilnRecipes.result(unfired, 1300) == null, "The ash glaze does not melt at earthenware heat");
+        ItemStack fired = com.trtr.crafting.KilnRecipes.result(unfired, 1500);
         helper.assertTrue(fired != null && fired.is(FluidModule.item(VesselKind.GLAZED_JAR)) && fired.getCount() == 2,
-                "At 1250 K and above it becomes a glazed jar");
+                "At the heat of an ash glaze it becomes a glazed jar");
         helper.assertTrue(FluidItems.capacity(fired) == 250, "which holds 250 mB");
         helper.succeed();
     }

@@ -3,6 +3,7 @@ package com.trtr;
 import java.util.List;
 
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
+import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Element;
 import com.trtr.chem.ElectricSubstances;
 import com.trtr.chem.FluidSubstances;
@@ -16,7 +17,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import com.trtr.block.CrucibleFurnaceBlock;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.electric.CellBlockEntity;
 import com.trtr.electric.ElectricFurnaceBlockEntity;
@@ -205,13 +205,13 @@ public class LateChemGameTests {
                 "Silver, gold and platinum are in the metal, not the slag: " + melt.asMap());
         // Blow the iron out with the lid open until the melt is ingot grade; the noble metals do not burn.
         helper.getLevel().setBlock(helper.absolutePos(furnacePos), helper.getBlockState(furnacePos).setValue(CrucibleFurnaceBlock.OPEN, true), 3);
-        for (int second = 0; second < 600 && !MaterialProperties.isIngotGrade(furnace.crucible().metal()); second++) {
+        for (int second = 0; second < 600 && !CopperAlloy.isIngotGrade(furnace.crucible().metal()); second++) {
             if (second % 4 == 0) furnace.pump();
             if (furnace.fuelCount() < 4) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
             furnace.stepSecond();
         }
         melt = furnace.crucible().metal();
-        helper.assertTrue(MaterialProperties.isIngotGrade(melt) && near(melt.amountOf(ElectricSubstances.PLATINUM), minedPlatinum, 1e-9),
+        helper.assertTrue(CopperAlloy.isIngotGrade(melt) && near(melt.amountOf(ElectricSubstances.PLATINUM), minedPlatinum, 1e-9),
                 "Blown clean, platinum still there: " + melt.asMap());
         List<ItemStack> ingots = new java.util.ArrayList<>();
         for (int i = 0; i < 20; i++) {

@@ -232,8 +232,12 @@ public final class AlloySteel {
 
     /** 液相线（017 熔点与液相线）：1811 K，C 每 1% −90 K，至 4.3% 共晶 1420 K；P 每 1% −30 K。 */
     public static double liquidusK(Mixture steel) {
-        return Math.max(1420, 1811 - 90 * Math.min(4.3, IronProperties.carbonPercent(steel)))
-                - 30 * metalWeightPercent(steel, Element.P);
+        return liquidusK(IronProperties.carbonPercent(steel)) - 30 * metalWeightPercent(steel, Element.P);
+    }
+
+    /** 只含碳的铁。 */
+    public static double liquidusK(double carbonPercent) {
+        return Math.max(1420, TRTRSubstances.IRON.meltK() - 90 * Math.max(0, Math.min(4.3, carbonPercent)));
     }
 
     private AlloySteel() {}

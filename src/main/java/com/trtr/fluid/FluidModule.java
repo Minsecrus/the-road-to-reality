@@ -9,7 +9,6 @@ import com.trtr.TRTRComponents;
 import com.trtr.TRTRItems;
 import com.trtr.chem.FluidReactions;
 import com.trtr.chem.FluidSubstances;
-import com.trtr.component.Compositions;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.module.Module;
 import com.trtr.process.Brines;
@@ -112,9 +111,6 @@ public final class FluidModule {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FeederBlock.Entity>> FEEDER_ENTITY =
             TRTRBlockEntities.TYPES.register("feeder", () -> BlockEntityType.Builder.of(FeederBlock.Entity::new, FEEDER.get()).build(null));
 
-    /** 釉陶罐要烧到这个温度釉才熔（灰釉）。 */
-    public static final double GLAZE_K = 1250;
-
     public static VesselBlock block(VesselKind kind) {
         return VESSELS.get(kind).get();
     }
@@ -159,7 +155,7 @@ public final class FluidModule {
         KilnRecipes.register(new StonewareFiring());
     }
 
-    /** 上了灰釉的陶罐坯烧到 1250 K 成釉陶罐。 */
+    /** 炻器缸、陶管的坯：烧到炻器温度。 */
     private static final class StonewareFiring implements KilnRecipes.Rule {
         @Override
         public boolean accepts(ItemStack stack) {
@@ -173,6 +169,7 @@ public final class FluidModule {
         }
     }
 
+    /** 上了灰釉的陶罐坯：烧到灰釉成熟的温度（process.LimeRules.Glaze）成釉陶罐，和上灰釉的缸同一个数。 */
     private static final class GlazedJarFiring implements KilnRecipes.Rule {
         @Override
         public boolean accepts(ItemStack stack) {
@@ -181,7 +178,7 @@ public final class FluidModule {
 
         @Override
         public ItemStack result(ItemStack stack, double temperatureK) {
-            return temperatureK < GLAZE_K ? null : new ItemStack(item(VesselKind.GLAZED_JAR), stack.getCount());
+            return !com.trtr.process.LimeRules.wareMatures(com.trtr.process.LimeRules.Glaze.ASH, temperatureK) ? null : new ItemStack(item(VesselKind.GLAZED_JAR), stack.getCount());
         }
     }
 

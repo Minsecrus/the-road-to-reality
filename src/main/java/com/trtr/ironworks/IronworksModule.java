@@ -345,7 +345,7 @@ public final class IronworksModule {
 
     /** 一锭生铁；含锰 8% 以上的是镜铁。 */
     public static ItemStack pigIngot(Mixture mixture) {
-        Item item = CastIron.massPercent(mixture, Element.MN) >= 8 ? SPIEGELEISEN.get() : PIG_IRON_ITEM.get();
+        Item item = IronProperties.metalWeightPercent(mixture, Element.MN) >= 8 ? SPIEGELEISEN.get() : PIG_IRON_ITEM.get();
         return Compositions.with(item, mixture.atTemperature(Heat.AMBIENT_K).withoutGases());
     }
 

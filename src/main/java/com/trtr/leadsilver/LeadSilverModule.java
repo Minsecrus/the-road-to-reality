@@ -10,7 +10,6 @@ import com.trtr.TRTRItems;
 import com.trtr.TRTRRecipes;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.chem.Heat;
-import com.trtr.chem.LeadAlloys;
 import com.trtr.chem.LeadSilverSubstances;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
@@ -138,9 +137,6 @@ public final class LeadSilverModule {
         for (var metal : new com.trtr.chem.Substance[] {LEAD, SILVER, ZINC, BETA_BRASS}) {
             Crucible.registerMetalPhase(metal);
         }
-        // The liquidus hook is a single slot: take it after every module has had its turn at it.
-        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> Crucible.setLiquidus(LeadAlloys::liquidus)));
-
         Compositions.registerDefault(LeadSilverModule::defaultComposition);
         CrucibleFurnaceBlockEntity.registerChargeable(LeadSilverModule::chargeable);
         CrucibleFurnaceBlockEntity.registerCastResult((shape, poured) ->

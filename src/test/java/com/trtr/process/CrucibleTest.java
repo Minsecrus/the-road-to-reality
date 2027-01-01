@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.trtr.chem.Atoms;
 import com.trtr.chem.Element;
-import com.trtr.chem.MaterialProperties;
 import com.trtr.chem.Mixture;
 import com.trtr.chem.TRTRSubstances;
 import org.junit.jupiter.api.Test;
@@ -61,18 +60,33 @@ class CrucibleTest {
         assertEquals(inSlag, second.metal().amountOf(TRTRSubstances.COPPER), 1e-9, "oxide and trapped metal are both recovered");
     }
 
+    /** 浇铸：一锅浇出来的锭一个成分，杂质在档上；锭加锅里剩的等于浇之前的，一个原子也不差。 */
     @Test
-    void pouringTakesMetalInProportionAndRespectsEntrainment() {
-        Crucible crucible = charged(concentrate(), 2, 1);
+    void oneHeatGivesOneKindOfIngotAndNothingIsLost() {
+        Crucible crucible = charged(concentrate(), 10, 5);
         crucible.step(HOT, false);
-        double pourable = crucible.pourable();
-        assertFalse(crucible.canPour(HOT, pourable + 0.5));
+        crucible.skim();
+        crucible.setContents(crucible.contents().plus(TRTRSubstances.IRON, 0.8137).plus(TRTRSubstances.TIN, 0.0123));
+        assertFalse(crucible.canPour(HOT, crucible.pourable() + 0.5));
         assertFalse(crucible.canPour(1300, 10), "not molten");
-        Mixture ingot = crucible.pour(10);
-        assertEquals(10, ingot.totalMoles(), 1e-9);
-        assertEquals(pourable - 10, crucible.pourable(), 1e-6);
-        assertEquals(MaterialProperties.weightPercent(ingot, Element.FE),
-                MaterialProperties.weightPercent(crucible.metal(), Element.FE), 1e-6);
+        Mixture before = crucible.contents();
+        Mixture poured = Mixture.empty(293);
+        Mixture first = null;
+        int alike = 0, ingots = 0;
+        for (; crucible.canPour(HOT, 10); ingots++) {
+            Mixture ingot = crucible.pour(10);
+            assertEquals(10, ingot.totalMoles(), 1e-9);
+            if (first == null) first = ingot;
+            if (Math.abs(ingot.amountOf(TRTRSubstances.IRON) - first.amountOf(TRTRSubstances.IRON)) < 1e-9) alike++;
+            poured = poured.plusAll(ingot);
+        }
+        assertTrue(ingots >= 4 && alike >= ingots - 1, alike + " of " + ingots + " alike");
+        double iron = before.weightPercent(Element.FE);
+        assertTrue(first.weightPercent(Element.FE) <= iron + 1e-9 && first.weightPercent(Element.FE) > 0.75 * iron, "the grade is near what is in the pot");
+        Mixture all = poured.plusAll(crucible.contents());
+        for (Element element : new Element[] {Element.CU, Element.FE, Element.SN}) {
+            assertEquals(Atoms.of(before).get(element), Atoms.of(all).get(element), 1e-9, element.symbol());
+        }
     }
 
     /** 只装矿、装到装不下，再烧黑：还原用的木炭照样进得去，炼得出铜。 */
