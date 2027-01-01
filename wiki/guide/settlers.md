@@ -80,7 +80,7 @@ icon: trtr:market_stall
 | 石灰窑、玻璃窑 | 石灰工、玻璃匠 | |
 | 化验台 | 化验员 | 给仓库里的东西写化验单，提示里就有成分数字 |
 | 锅炉 | 司炉 | 加水、加煤、点火；水没了、压力太高、水垢太厚就撤火 |
-| 机床 | 机工 | 有订单只做订单上的东西，没有就把装得上的都加工了；丝杠、刀具自己换 |
+| 机床 | 机工 | 有订单只做订单上的东西，没有就把装得上的都加工了；丝杠、刀具自己换，床子缺油就从仓库拿牛油、植物油来抹 |
 | <Item id="trtr:mine_flag" /> | 矿工 | 掘进、放炮、出渣、支护、提水；坏空气里不进去 |
 | <Item id="trtr:quarry_flag" /> | 石匠 | 劈石、修方石，照图纸砌墙、勾缝 |
 | 锻炉 | 铁匠 | 照订单锻，钢工具还会淬火、回火；不穿围裙会烫伤 |
@@ -125,7 +125,7 @@ icon: trtr:market_stall
 | 石匠 | <Item id="trtr:stone_hammer" />、<Item id="trtr:wooden_wedge" />、一桶水、凿子（硬石头要钢凿） | <Item id="trtr:drill_steel" /> 加 <Item id="trtr:plug_and_feathers" />，花岗岩也能劈；<Item id="trtr:lime_mortar" /> |
 | 铁匠 | 锤、<Item id="trtr:iron_tongs" />、木炭；打镐头、斧头、锤头还要 <Item id="trtr:punch" /> | 钢条；锻炉 4 格内放一锅水或 <Item id="trtr:quench_oil" /> |
 | 司炉 | 煤或木炭、水（桶装，或锅炉旁边就有）、<Item id="trtr:safety_valve" /> | <Item id="trtr:water_gauge" />、<Item id="trtr:pressure_gauge" />；纯碱；稀盐酸（洗水垢） |
-| 机工 | 毛坯 | 备用丝杠；高速钢的凿头当刀具 |
+| 机工 | 毛坯 | 备用丝杠；高速钢的凿头当刀具；<Item id="trtr:tallow" /> 或植物油抹轴承 |
 | 电工 | 阳极、氧化铝 | <Item id="trtr:fuse_link" />、锌、硫酸铜溶液和一只空 <Item id="trtr:jar" />（丹尼尔电池用乏了先舀掉废液）、30% 以上的硫酸（铅酸电池，一格一满罐） |
 | 灯管匠 | 制管台：退过火的芯柱、阴极、钼丝、阳极、消气剂、烧瓶。排气台：没抽气的管子和灯 | 制管台要通煤气，排气台旁边要有真空计 |
 | 装配工 | 空电路板，图上的每一种元件 | |

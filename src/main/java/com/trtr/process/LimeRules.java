@@ -27,17 +27,12 @@ public final class LimeRules {
 
     // ---- 竖窑分层装料（docs/013："一层石灰岩一层木炭装料，底部出灰"）
     /**
-     * 一份木炭烧得透这么多块石头；炭没烧够，石头在窑里等着。混装竖窑每千克石灰岩要一两兆焦，
-     * 一块石头 2 kg，一份木炭 3.9 MJ；热气往上走时顺便把上面的石头烘热，所以比一窑一窑烧省一半燃料。
+     * 混装竖窑每块石头配几份木炭。一块石头 2 kg，分解要吸 3.4 MJ，连散掉的、烟气带走的一共要八兆焦上下，合两份木炭：
+     * 真实的混装竖窑每千克石灰岩烧两三兆焦，这座小窑费一些。炭配少了，火接不上就灭。
      */
-    public static final int STONES_PER_CHARCOAL = 2;
+    public static final int CHARCOAL_PER_STONE = 2;
     /** 每格内膛高装 4 份料。 */
     public static final int COLUMN_ENTRIES_PER_CELL = 4;
-
-    /** 料柱每这么多秒下行一份：从窑口走到窑底，正好是烧透一块石头要的工夫。 */
-    public static int drawSeconds(int columnCapacity) {
-        return Math.max(1, CALCINE_SECONDS / Math.max(1, columnCapacity));
-    }
 
     // ---- 生灰砂浆（未陈伏的石灰膏砌墙会爆裂）
     /** 勾缝后这么多刻之内爆裂：2～5 分钟。 */

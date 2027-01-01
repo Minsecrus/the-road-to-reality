@@ -235,7 +235,6 @@ public final class ElectricModule {
         com.trtr.knowledge.InstrumentReach.registerItem(com.trtr.process.Instrument.VOLTMETER, stack -> stack.is(VOLTMETER.asItem()));
         com.trtr.chem.Oils.bootstrap();
         ElectricReactions.all();
-        ElectricHeat.ARC.id();
         DryCells.bootstrap();
         KilnRecipes.register(new KilnRecipes.Rule() {
             @Override

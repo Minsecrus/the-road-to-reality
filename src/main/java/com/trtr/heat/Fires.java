@@ -39,6 +39,8 @@ public final class Fires {
     public static final double CAMPFIRE_JOULES = 12 * FurnaceFuel.FIREWOOD.joules() + FurnaceFuel.CHARCOAL.joules();
     /** 点着的原版炉子：1100 K，八十秒烧一块煤，约 45 kW，三分之二烘得到炉顶。 */
     private static final double FURNACE_K = 1100, FURNACE_WATTS = 30_000;
+    /** 一垛四份木柴两分钟烧完，一百七十千瓦；一半烤着四周。 */
+    private static final double STACK_WATTS = 4 * FurnaceFuel.FIREWOOD.joules() / (com.trtr.process.CharcoalHeap.STEPS * com.trtr.process.CharcoalHeap.STEP_TICKS / 20.0) * CAMPFIRE_SHARE;
     /** 地上的一团明火。 */
     private static final double FLAME_WATTS = 10_000;
     /** 玄武岩浆 1100～1200 ℃；面上结着壳，传上来的热不多。一格约 2.7 t，凝透要放出 2 GJ。 */
@@ -70,6 +72,9 @@ public final class Fires {
         if (state.getFluidState().is(FluidTags.LAVA)) return new Open(level, pos, LAVA_K, LAVA_WATTS, LAVA_JOULES, Blocks.BASALT.defaultBlockState());
         if (state.getBlock() instanceof LifeFinal.FirewoodPileBlock) {
             return state.getValue(LifeFinal.FirewoodPileBlock.LIT) ? new Steady(CAMPFIRE_K, CAMPFIRE_WATTS) : null; // it burns away on its own clock
+        }
+        if (state.getBlock() instanceof com.trtr.block.FirewoodStackBlock) {
+            return state.getValue(com.trtr.block.FirewoodStackBlock.LIT) ? new Steady(CAMPFIRE_K, STACK_WATTS) : null;
         }
         if (state.getBlock() instanceof AbstractFurnaceBlock) {
             return state.getValue(AbstractFurnaceBlock.LIT) ? new Steady(FURNACE_K, FURNACE_WATTS) : null; // its own fuel runs down by itself

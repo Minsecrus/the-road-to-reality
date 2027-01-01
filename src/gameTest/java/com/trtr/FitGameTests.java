@@ -132,7 +132,7 @@ public final class FitGameTests {
         click(helper, player, at, file);
         helper.assertTrue(engine.bearing().fit().gap() == fitted, "and not one more, or it would be loose");
 
-        for (int second = 0; second < 600; second++) engine.settled(turning(engine, 0.5));
+        for (int second = 0; second < 3600; second++) engine.settled(turning(engine, 0.5));
         double worn = engine.bearing().fit().gap();
         helper.assertTrue(worn > fitted + 1 && !engine.bearingStuck(), "It wears as it runs: " + fitted + " to " + worn);
         engine.loadWithComponents(engine.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
@@ -151,10 +151,14 @@ public final class FitGameTests {
         // Worn out, it takes a bearing in the bored-out seat.
         engine.refit(new Fits.Bearing(new Fits.Running(Fits.WORN_OUT, 0), engine.bearing().journal(), 1, 293));
         helper.assertTrue(engine.bearingFeel().equals("worn_out") && engine.bearingStuck(), "Worn right through it stops");
-        ItemStack gauged = sized(IronworksModule.BEARING.get(), 0, 5);
+        ItemStack gauged = sized(IronworksModule.BEARING.get(), 0, 5), hammer = new ItemStack(ToolKind.HAMMER.tool());
+        click(helper, player, at, gauged.copy());
+        helper.assertTrue(engine.bearingStuck() && !player.getMainHandItem().isEmpty(), "The cap has to come off first");
+        click(helper, player, at, hammer);
         click(helper, player, at, gauged.copy());
         // The shaft in it is the one turned 0.3 mm full, so even a true bearing wants the file here; to a true shaft it goes straight in.
-        helper.assertTrue(player.getMainHandItem().isEmpty() && Math.abs(engine.bearing().fit().gap() - (Fits.CLEARANCE - 300)) < 1e-6, "A new bearing meets the old shaft: " + engine.bearing().fit());
+        helper.assertTrue(!player.getMainHandItem().is(gauged.getItem()) && Math.abs(engine.bearing().fit().gap() - (Fits.CLEARANCE - 300)) < 1e-6, "A new bearing meets the old shaft: " + engine.bearing().fit());
+        double filings = player.getInventory().items.stream().filter(stack -> stack.is(ForgeModule.IRON_SCRAP.get())).mapToDouble(Weights::kg).sum();
         player.setShiftKeyDown(true);
         click(helper, player, at, new ItemStack(ToolKind.HAMMER.tool()));
         player.setShiftKeyDown(false);
@@ -163,8 +167,8 @@ public final class FitGameTests {
         for (Item part : new Item[] {shaft.getItem(), frame.getItem(), gear.getItem(), cylinder.getItem()}) {
             helper.assertTrue(apart.stream().filter(stack -> stack.is(part)).mapToInt(ItemStack::getCount).sum() == 1, part + " comes back: " + apart);
         }
-        double metal = apart.stream().filter(stack -> Parts.feature(stack) != null && !stack.is(gauged.getItem())).mapToDouble(Weights::kg).sum();
-        helper.assertTrue(Math.abs(metal - weight) < 1e-6, "and weighs what went in: " + metal + " of " + weight);
+        double metal = apart.stream().filter(stack -> Parts.feature(stack) != null && !stack.is(gauged.getItem())).mapToDouble(Weights::kg).sum() + filings;
+        helper.assertTrue(Math.abs(metal - weight) < 1e-3, "and with what was filed and worn off weighs what went in: " + metal + " of " + weight);
         helper.assertTrue(apart.stream().anyMatch(stack -> ItemStack.isSameItemSameComponents(stack, gauged)), "and so does the new bearing: " + apart);
         helper.succeed();
     }
@@ -220,6 +224,7 @@ public final class FitGameTests {
         helper.assertTrue(first.setup(1).form() == shaken && player.getMainHandItem().getCount() == 1, "One bushing does not do for two");
         click(helper, player, second, sized(IronworksModule.TURNED_BUSHING.get(), 0, 50).copyWithCount(2));
         helper.assertTrue(first.setup(1).form() == shaken && player.getMainHandItem().getCount() == 2, "Standard ones are too wide for a shaft turned down to odd ones");
+        click(helper, player, second, new ItemStack(ToolKind.HAMMER.tool()));
         click(helper, player, second, better.copyWithCount(2));
         helper.assertTrue(first.setup(1).form() < 0.8 * shaken && player.getInventory().countItem(IronworksModule.TURNED_BUSHING.get()) == 2
                 && player.getInventory().items.stream().anyMatch(stack -> Parts.size(stack).equals(Parts.size(crude)) && stack.is(crude.getItem())), "The better pair goes in and the old pair comes out: " + shaken + " to " + first.setup(1).form());

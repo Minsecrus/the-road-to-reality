@@ -14,6 +14,13 @@ import net.minecraft.world.level.block.state.BlockState;
 public class FirewoodStackBlockEntity extends BlockEntity {
     private Mixture heap = CharcoalHeap.fresh();
     private int steps;
+    /** 湿柴里还没赶走的水，kg。 */
+    private double waterKg;
+
+    public void wet(double kilograms) {
+        waterKg = kilograms;
+        setChanged();
+    }
 
     public FirewoodStackBlockEntity(BlockPos pos, BlockState state) {
         super(TRTRBlockEntities.FIREWOOD_STACK.get(), pos, state);
@@ -21,6 +28,13 @@ public class FirewoodStackBlockEntity extends BlockEntity {
 
     /** 烧一步，返回是否已烧满。 */
     public boolean burn(int openFaces) {
+        if (waterKg > 1e-9) { // white steam first; the wood that drives it off is lost to the charcoal
+            double gone = Math.min(waterKg, CharcoalHeap.DRIED_PER_STEP_KG);
+            waterKg -= gone;
+            heap = CharcoalHeap.driedOut(heap, gone);
+            setChanged();
+            return false;
+        }
         heap = CharcoalHeap.burnStep(heap, openFaces);
         steps++;
         setChanged();
@@ -58,6 +72,7 @@ public class FirewoodStackBlockEntity extends BlockEntity {
         super.saveAdditional(tag, registries);
         tag.put("heap", MixtureNbt.write(heap));
         tag.putInt("steps", steps);
+        if (waterKg > 0) tag.putDouble("water", waterKg);
         tag.putBoolean("jar", jar);
     }
 
@@ -68,6 +83,7 @@ public class FirewoodStackBlockEntity extends BlockEntity {
             heap = MixtureNbt.read(tag.getCompound("heap"));
         }
         steps = tag.getInt("steps");
+        waterKg = tag.getDouble("water");
         jar = tag.getBoolean("jar");
     }
 }

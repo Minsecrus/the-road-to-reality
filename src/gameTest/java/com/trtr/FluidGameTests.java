@@ -112,19 +112,20 @@ public class FluidGameTests {
         use(helper, player, ItemStack.EMPTY, valvePos);
         helper.assertTrue(helper.getBlockState(valvePos).getValue(ValveBlock.OPEN), "Right-clicking the valve must open it");
         run(barrel, 3);
-        near(helper, 300, vat.volumeMb(), 1e-6, "A ceramic pipe carries 100 mB a second");
+        double sent = vat.volumeMb();
+        helper.assertTrue(sent > 200 && sent < 1900, "A short pipe with a small fall runs briskly: " + sent);
         near(helper, total, barrel.volumeMb() + vat.volumeMb(), 1e-6, "Nothing may be lost or duplicated in the pipe");
-        near(helper, 0.6 * 2 * 300 / total, vat.solution().solutes().amountOf(SODIUM_CHLORIDE), 1e-6, "The salt travels with the water");
+        near(helper, 0.6 * 2 * sent / total, vat.solution().solutes().amountOf(SODIUM_CHLORIDE), 1e-6, "The salt travels with the water");
         run(vat, 3);
-        near(helper, 300, vat.volumeMb(), 1e-6, "Liquid must not run back uphill");
+        near(helper, sent, vat.volumeMb(), 1e-6, "Liquid must not run back uphill");
 
-        // a level trough carries less, and a trough cannot climb
+        // a trough is open on top: it cannot climb, nor stand higher than the water that feeds it
         VesselBlockEntity bucket = vessel(helper, new BlockPos(2, 2, 6), VesselKind.WOODEN_BUCKET);
         helper.setBlock(new BlockPos(3, 2, 6), FluidModule.WOODEN_TROUGH.get());
         VesselBlockEntity low = vessel(helper, new BlockPos(3, 1, 6), VesselKind.WOODEN_BUCKET);
         bucket.fill(Solution.water(1000));
         run(bucket, 2);
-        near(helper, 100, low.volumeMb(), 1e-6, "A wooden trough carries 50 mB a second");
+        helper.assertTrue(low.volumeMb() > 100, "A wooden trough leads it down: " + low.volumeMb());
         helper.setBlock(new BlockPos(3, 2, 6), Blocks.AIR);
         VesselBlockEntity far = vessel(helper, new BlockPos(4, 1, 6), VesselKind.WOODEN_BUCKET);
         helper.setBlock(new BlockPos(2, 3, 6), FluidModule.WOODEN_TROUGH.get());
@@ -135,7 +136,11 @@ public class FluidGameTests {
         helper.assertTrue(far.volumeMb() == 0, "A trough cannot carry liquid upwards out of a vessel");
         helper.setBlock(new BlockPos(2, 3, 6), FluidModule.CERAMIC_PIPE.get());
         run(bucket, 2);
-        near(helper, 100, far.volumeMb(), 1e-6, "A closed pipe can siphon over the rim; the troughs beyond limit it to 50 mB a second");
+        helper.assertTrue(far.volumeMb() == 0, "nor can a pipe lift it into a trough");
+        for (int x = 3; x <= 4; x++) helper.setBlock(new BlockPos(x, 3, 6), FluidModule.CERAMIC_PIPE.get());
+        bucket.setSolution(Solution.water(1000));
+        run(bucket, 2);
+        helper.assertTrue(far.volumeMb() > 50, "Closed all the way over the rim it is a siphon: " + far.volumeMb());
         helper.succeed();
     }
 
@@ -269,10 +274,12 @@ public class FluidGameTests {
         run(upper, 1);
         helper.assertTrue(helper.getBlockState(pipePos).isAir(), "Dilute sulfuric acid must burst a cast iron pipe");
         helper.assertTrue(lower.volumeMb() == 0, "What was in the pipe is spilt, not delivered");
-        near(helper, full - 300, upper.volumeMb(), 1e-6, "One second's flow is lost");
+        double left = upper.volumeMb();
+        helper.assertTrue(left < full && left > 0, "One second's flow is lost: " + left);
         helper.setBlock(pipePos, FluidModule.CERAMIC_PIPE.get());
         run(upper, 1);
-        near(helper, 100, lower.volumeMb(), 1e-6, "A ceramic pipe carries the acid");
+        helper.assertTrue(lower.volumeMb() > 100, "A ceramic pipe carries the acid: " + lower.volumeMb());
+        near(helper, left, upper.volumeMb() + lower.volumeMb(), 1e-6, "all of it");
 
         // a wooden bucket does not belong on a fire
         helper.setBlock(new BlockPos(2, 1, 6), Blocks.CAMPFIRE);

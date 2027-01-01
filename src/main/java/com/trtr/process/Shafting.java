@@ -76,6 +76,27 @@ public final class Shafting {
      * 合每厘米 72 N，双层约 1.6 倍。
      */
     public static final double LEATHER_BELT_PULL = 2070;
+    // ---- 拧得断的地方
+
+    /**
+     * 75 mm 的熟铁轴，剪应力过了 150 MPa 就拧过去不再弹回来：τ·π·d³ ÷ 16。一台机器直接带不到这么大，
+     * 几级减速叠起来、后面又卡住的时候才会。
+     */
+    public static final double IRON_SHAFT_TORQUE = 150e6 * Math.PI * Math.pow(0.075, 3) / 16;
+    /** 硬木轮齿根部能受约 20 kN（齿距 7.5 cm、齿宽 12 cm 的角木，弯到一百兆帕上下打个四五折算冲击），大轮的节圆半径 0.45 m。 */
+    public static final double GEARBOX_TORQUE = 20_000 * 0.45;
+    /** 法兰联轴器一圈八个眼，眼心离轴心 6 cm，两片法兰合厚 10 cm。 */
+    public static final int PIN_HOLES = 8;
+    private static final double PIN_ARM = 0.06, PIN_CM = 10;
+
+    /**
+     * 一根钉子穿过法兰当剪切销，传得了多大的扭矩：粗细由它的分量定，抗剪取抗拉的六成。拧过这么多它先断，轴和齿轮都没事。
+     */
+    public static double pinTorque(com.trtr.chem.Mixture nail) {
+        double squareCm = com.trtr.chem.MaterialProperties.volumeCm3(nail) / PIN_CM;
+        return 0.6 * com.trtr.chem.MaterialProperties.tensileMPa(nail, false) * 100 * squareCm * PIN_ARM;
+    }
+
     /** 一条皮带最多跨的格数。 */
     public static final int BELT_SPAN = 8;
     /** 塔轮三档的半径，米。两头的塔轮大小相对，带在哪一档都一样长，不用换带。 */

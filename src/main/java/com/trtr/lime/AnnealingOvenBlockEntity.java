@@ -23,6 +23,28 @@ public class AnnealingOvenBlockEntity extends FurnaceBlockEntity implements Furn
     public static final double MAX_K = 900;
     public static final FurnaceParams PARAMS = FurnaceParams.builder().maxTarget(MAX_K).build();
 
+    private static final com.trtr.process.WareFiring.Wares<ItemStack> ANNEALING = new com.trtr.process.WareFiring.Wares<>() {
+        @Override
+        public ItemStack fired(ItemStack glass, double kelvin, boolean smothered) {
+            return GlassRules.annealing(kelvin) && Glassware.unannealed(glass) ? Glassware.annealed(glass) : null;
+        }
+
+        @Override
+        public int soakSeconds(ItemStack glass) {
+            return GlassRules.ANNEAL_SECONDS;
+        }
+
+        @Override
+        public boolean finished(ItemStack glass, boolean smothered) {
+            return !Glassware.unannealed(glass);
+        }
+
+        @Override
+        public boolean same(ItemStack a, ItemStack b) {
+            return ItemStack.matches(a, b);
+        }
+    };
+
     private final WareSlots ware = new WareSlots(SLOTS, SLOT_LIMIT);
 
     public AnnealingOvenBlockEntity(BlockPos pos, BlockState state) {
@@ -41,9 +63,7 @@ public class AnnealingOvenBlockEntity extends FurnaceBlockEntity implements Furn
 
     @Override
     protected void process() {
-        boolean hot = GlassRules.annealing(furnace.temperature());
-        ware.step(stack -> hot && Glassware.unannealed(stack) ? Glassware.annealed(stack) : null,
-                stack -> GlassRules.ANNEAL_SECONDS);
+        ware.step(furnace, slot -> 0, false, ANNEALING, (before, after) -> {});
     }
 
     @Override

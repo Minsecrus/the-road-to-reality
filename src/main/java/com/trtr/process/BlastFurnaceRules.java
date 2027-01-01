@@ -79,10 +79,28 @@ public final class BlastFurnaceRules {
     public static final double VANADIUM_RECOVERY = 0.85;
     /** 出铁周期，秒；炉缸最多存两个周期的铁，再多铁面升到风口。 */
     public static final int TAP_SECONDS = 300;
-    /** 烘炉：点火后到能出铁的秒数。 */
-    public static final int BLOW_IN_SECONDS = 120;
-    /** 炉缸连续偏冷这么多秒后冻结。 */
-    public static final int CHILL_SECONDS = 60;
+    /** 炉缸每热 1 K 经炉壁散多少瓦。 */
+    public static final double HEARTH_LOSS_W_PER_K = WALL_LOSS_KW * 1000 / (1730 - Heat.AMBIENT_K);
+    /** 要先热透才存得住铁水的是炉底和最下面一圈砖，往上都凉。 */
+    public static final int HEARTH_COURSES = 2;
+    /** 低于生铁的凝固点这么多，炉缸里的铁和渣就结成一块，冻住了。 */
+    public static final double FREEZE_K = PIG_MELT_K - 30;
+    /** 每 mol 在风口烧掉的碳，生成的煤气升高 1 K 要多少焦。 */
+    private static final double TUYERE_GAS_J_PER_K = (1 + 0.5 * (AIR_PER_O2 - 1)) * GAS_CP * 1000;
+
+    /** 炉缸走一秒。capacity 是它的热容，J/K；watts 是添进来的热；另有热容流 flow（W/K）的东西带着 flowK 流过，出去时和炉缸一样热。 */
+    public static double hearthStep(double hearthK, double capacity, double watts, double flow, double flowK, double lossWattsPerK, double ambientK) {
+        return (capacity * hearthK + watts + flow * flowK + lossWattsPerK * ambientK) / (capacity + flow + lossWattsPerK);
+    }
+
+    /** 每 mol 碳在风口前烧成一氧化碳给炉缸的热，J；焦炭下来时已经烘热，热风另外带热进来。 */
+    public static double tuyereJoules(double blastK) {
+        return 1000 * (CO_HEAT + COKE_SENSIBLE + 0.5 * AIR_PER_O2 * AIR_CP * (blastK - Heat.AMBIENT_K));
+    }
+
+    public static double tuyereGasJoulesPerK() {
+        return TUYERE_GAS_J_PER_K;
+    }
 
     // —— 热风炉 ——
     public static final double STOVE_MAX_K = 1200;
@@ -133,10 +151,10 @@ public final class BlastFurnaceRules {
      */
     public record Result(State state, double fraction, Mixture hotMetal, Mixture slag, Mixture topGas,
             double siliconPercent, double carbonPercent, double basicity, double recovery, double hearthK,
-            double cokeRate, double ingotsPerDay, double directReduction) {
+            double cokeRate, double ingotsPerDay, double directReduction, double heatKW) {
         static Result idle(State state, double basicity) {
             Mixture none = Mixture.empty(Heat.AMBIENT_K);
-            return new Result(state, 0, none, none, none, 0, 0, basicity, 0, Heat.AMBIENT_K, 0, 0, 0);
+            return new Result(state, 0, none, none, none, 0, 0, basicity, 0, Heat.AMBIENT_K, 0, 0, 0, 0);
         }
     }
 
@@ -392,7 +410,7 @@ public final class BlastFurnaceRules {
         double pigMass = hotMetal.totalMass();
         return new Result(state, fraction, hotMetal, slag, topGas, silicon, carbonPercent(silicon), basicity, recovery,
                 state == State.COLD ? PIG_MELT_K + 100 : metalK, pigMass <= 0 ? 0 : cokeMass / pigMass,
-                ironOut * DAY_SECONDS / INGOT_FE_MOL, direct);
+                ironOut * DAY_SECONDS / INGOT_FE_MOL, direct, settled.surplus() * ironInRate);
     }
 
     /** 给定含硅量下炉缸的热平衡；量都按每 mol 入炉铁计。 */

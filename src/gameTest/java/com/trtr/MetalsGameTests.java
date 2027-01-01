@@ -95,7 +95,7 @@ public class MetalsGameTests {
         arc.setSetpoint(2000);
         arc.setOn(true);
         arc.supply(1);
-        for (int i = 0; i < 150; i++) arc.stepSecond();
+        for (int i = 0; i < 400; i++) arc.stepSecond();
         arc.setOn(false);
         use(helper, player, pos, ItemStack.EMPTY);
         return carried(player, ElectricModule.METAL_BUTTON.get());
@@ -202,7 +202,7 @@ public class MetalsGameTests {
                 Mixture.of(Heat.AMBIENT_K, ElectricSubstances.SILVER, 0.2).plus(RareMetals.COPPER_SELENIDE, 0.3)));
         roaster.setOn(true);
         roaster.supply(1);
-        for (int i = 0; i < 150; i++) roaster.stepSecond();
+        for (int i = 0; i < 400; i++) roaster.stepSecond();
         trap.stepSecond();
         helper.assertTrue(near(trap.solution().solutes().amountOf(RareMetals.SELENIUM_DIOXIDE), 0.3), "The water holds the selenium: " + trap.solution());
         trap.fill(Solution.of(500, TRTRSubstances.SULFUR_DIOXIDE, 0.7));

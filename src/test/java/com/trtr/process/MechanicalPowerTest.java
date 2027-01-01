@@ -28,9 +28,9 @@ class MechanicalPowerTest {
             done += (int) step[1];
         }
         assertEquals(1, done);
-        // The trip hammer strikes once a second.
-        assertArrayEquals(new double[] {0, 1}, MechanicalPower.advance(0, 1.0, MechanicalPower.TRIP_HAMMER_SECONDS), 1e-9);
-        assertArrayEquals(new double[] {0.6, 0}, MechanicalPower.advance(0, 0.6, MechanicalPower.TRIP_HAMMER_SECONDS), 1e-9);
-        assertArrayEquals(new double[] {0.2, 1}, MechanicalPower.advance(0.6, 0.6, MechanicalPower.TRIP_HAMMER_SECONDS), 1e-9);
+        // One that takes a second a piece.
+        assertArrayEquals(new double[] {0, 1}, MechanicalPower.advance(0, 1.0, 1), 1e-9);
+        assertArrayEquals(new double[] {0.6, 0}, MechanicalPower.advance(0, 0.6, 1), 1e-9);
+        assertArrayEquals(new double[] {0.2, 1}, MechanicalPower.advance(0.6, 0.6, 1), 1e-9);
     }
 }

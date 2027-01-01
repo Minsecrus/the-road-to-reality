@@ -1689,22 +1689,7 @@
     "trtr:drill_hole[facing=down,lit=false,tamped=false]"
   ],
   "trtr:drying_rack": [
-    "trtr:drying_rack[facing=north,stage=0]",
-    "trtr:drying_rack[facing=north,stage=1]",
-    "trtr:drying_rack[facing=north,stage=2]",
-    "trtr:drying_rack[facing=north,stage=3]",
-    "trtr:drying_rack[facing=south,stage=0]",
-    "trtr:drying_rack[facing=south,stage=1]",
-    "trtr:drying_rack[facing=south,stage=2]",
-    "trtr:drying_rack[facing=south,stage=3]",
-    "trtr:drying_rack[facing=west,stage=0]",
-    "trtr:drying_rack[facing=west,stage=1]",
-    "trtr:drying_rack[facing=west,stage=2]",
-    "trtr:drying_rack[facing=west,stage=3]",
-    "trtr:drying_rack[facing=east,stage=0]",
-    "trtr:drying_rack[facing=east,stage=1]",
-    "trtr:drying_rack[facing=east,stage=2]",
-    "trtr:drying_rack[facing=east,stage=3]"
+    "trtr:drying_rack[facing=north,stage=0]"
   ],
   "trtr:dynamo": [
     "trtr:dynamo[facing=north,running=true]",

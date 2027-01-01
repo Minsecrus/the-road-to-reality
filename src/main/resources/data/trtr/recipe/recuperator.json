@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PR",
+    "RP"
+  ],
+  "key": {
+    "P": {
+      "item": "trtr:ceramic_pipe"
+    },
+    "R": {
+      "item": "trtr:refractory_brick"
+    }
+  },
+  "result": {
+    "id": "trtr:recuperator",
+    "count": 1
+  }
+}

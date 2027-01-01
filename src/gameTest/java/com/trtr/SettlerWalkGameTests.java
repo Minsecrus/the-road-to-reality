@@ -471,7 +471,7 @@ public class SettlerWalkGameTests {
         Settlement settlement = yard(helper, owner, new ItemStack(TRTRItems.SCRAPED_HIDE.get(), 2), new ItemStack(LifeModule.AGRICULTURAL_LIME.get()),
                 new ItemStack(LifeModule.BARK.get(), 4), skin, new ItemStack(LifeModule.FLAX_FIBER.get(), 6), new ItemStack(LifeModule.THREAD.get(), 3),
                 chunks, new ItemStack(KnowledgeModule.ASSAY_REAGENT.get()), new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 4), batch,
-                new ItemStack(Items.CHARCOAL, 64));
+                new ItemStack(Items.CHARCOAL, 64), new ItemStack(Items.CHARCOAL, 64));
         BlockPos pit = at(10, 3);
         helper.setBlock(pit, LifeModule.TANNING_PIT.get());
         VatBlockEntity vat = helper.getBlockEntity(pit);

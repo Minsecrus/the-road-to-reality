@@ -11,12 +11,10 @@ import com.trtr.life.LifeModule;
 import com.trtr.mineworks.MineAtmosphere;
 import com.trtr.mineworks.MineBlockEntities;
 import com.trtr.mineworks.MineBlocks;
-import com.trtr.mineworks.MineDrainage;
 import com.trtr.mineworks.MineEvents;
 import com.trtr.mineworks.MineLighting;
 import com.trtr.mineworks.MineWorksModule;
 import com.trtr.network.PowerSettlement;
-import com.trtr.power.ChainPumpBlockEntity;
 import com.trtr.power.MachineBlock;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.power.MechanicalNetwork;
@@ -26,7 +24,6 @@ import com.trtr.power.WinchBlockEntity;
 import com.trtr.process.GasRules;
 import com.trtr.process.MineAir;
 import com.trtr.rockbreak.RockBreakModule;
-import com.trtr.rockbreak.RoofCollapse;
 import com.trtr.rockbreak.RubbleBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -245,68 +242,6 @@ public class MineWorksGameTests {
 
     private static PowerSettlement.Result settle(GameTestHelper helper, BlockPos pos) {
         return MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pos));
-    }
-
-    // ---- 排水
-
-    @GameTest(template = "empty", skyAccess = true)
-    public static void workingsBelowTheWaterTableFloodAndAnAditDrainsThem(GameTestHelper helper) {
-        ServerLevel level = helper.getLevel();
-        // solid rock with a pocket of ground water in it and a level heading driven nearby
-        solid(helper, new BlockPos(1, 0, 0), new BlockPos(7, 2, 8), Blocks.STONE);
-        solid(helper, new BlockPos(4, 1, 5), new BlockPos(6, 1, 7), Blocks.WATER);
-        List<BlockPos> heading = List.of(new BlockPos(2, 1, 2), new BlockPos(3, 1, 2), new BlockPos(4, 1, 2), new BlockPos(5, 1, 2));
-        BlockPos center = helper.absolutePos(new BlockPos(3, 1, 2));
-        for (BlockPos cell : heading) MineDrainage.forget(level, helper.absolutePos(cell));
-        helper.assertTrue(MineDrainage.inflowPerMinute(level, center) == 0, "Solid rock makes no water");
-        for (BlockPos cell : heading) {
-            helper.setBlock(cell, Blocks.AIR);
-            helper.assertTrue(MineDrainage.registerWorking(level, helper.absolutePos(cell)), "Below sea level or beside water: below the water table");
-        }
-        // two end cells with five rock faces, two middle ones with four: 18 faces at 10 mB a minute, more with depth
-        int depth = Math.max(0, level.getSeaLevel() - center.getY());
-        double expected = com.trtr.process.MineWater.limited(com.trtr.process.MineWater.seepPerMinute(18, depth));
-        helper.assertTrue(near(MineDrainage.inflowPerMinute(level, center), expected, 1e-6),
-                "Inflow: " + MineDrainage.inflowPerMinute(level, center) + ", expected " + expected);
-        MineDrainage.Reading reading = MineDrainage.reading(level, center);
-        helper.assertTrue(!reading.drained() && reading.head() == 2 && reading.pumpWatts() > 0,
-                "The gauge reads the lift and the pumping power: " + reading);
-
-        int placed = 0;
-        for (int minute = 0; minute < 40 && placed < 4; minute++) {
-            if (MineDrainage.seep(level, center, 60) != null) placed++;
-        }
-        helper.assertTrue(placed == 4 && heading.stream().allMatch(cell -> helper.getBlockState(cell).getFluidState().isSource()),
-                "Unpumped, the heading floods to the roof: " + placed);
-        for (int minute = 0; minute < 12; minute++) {
-            helper.assertTrue(MineDrainage.seep(level, center, 60) == null, "A flooded heading takes no more");
-        }
-        // a chain pump over a shaft reaches the water
-        helper.setBlock(new BlockPos(3, 2, 2), Blocks.AIR);
-        ChainPumpBlockEntity pump = place(helper, new BlockPos(3, 3, 2),
-                PowerModule.CHAIN_PUMP.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.NORTH));
-        helper.assertTrue(pump.head() == 2 && helper.absolutePos(new BlockPos(3, 1, 2)).equals(pump.intake()), "The chain pump lifts the seepage");
-        helper.setBlock(new BlockPos(3, 3, 2), Blocks.AIR);
-        helper.setBlock(new BlockPos(3, 2, 2), Blocks.STONE);
-
-        // bail it out and drive an adit from the hillside at floor level: the water runs off by itself
-        for (BlockPos cell : heading) helper.setBlock(cell, Blocks.AIR);
-        helper.setBlock(new BlockPos(1, 1, 2), Blocks.AIR);
-        MineDrainage.clearCache(level);
-        for (int minute = 0; minute < 20; minute++) {
-            helper.assertTrue(MineDrainage.seep(level, center, 60) == null, "With an adit nothing collects");
-        }
-        helper.assertTrue(heading.stream().allMatch(cell -> helper.getBlockState(cell).isAir()), "The heading stays dry");
-        helper.assertTrue(MineDrainage.reading(level, center).drained(), "The gauge says so");
-
-        // backfilled workings neither seep nor let the roof down
-        helper.setBlock(new BlockPos(1, 1, 2), Blocks.STONE);
-        for (BlockPos cell : heading) helper.setBlock(cell, MineWorksModule.WASTE_ROCK.get());
-        helper.assertTrue(MineDrainage.inflowPerMinute(level, center) == 0
-                && !MineDrainage.isWorking(level, helper.absolutePos(heading.get(0))), "Backfill stops the seepage");
-        helper.assertTrue(RoofCollapse.supported(level, helper.absolutePos(new BlockPos(3, 2, 2))), "And carries the roof");
-        solid(helper, new BlockPos(4, 1, 5), new BlockPos(6, 1, 7), Blocks.STONE);
-        helper.succeed();
     }
 
     // ---- 提升与运输

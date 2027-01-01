@@ -97,6 +97,11 @@ public final class Rig {
         return (T) entity;
     }
 
+    /** 架在快轴上的木齿轮箱：镶一副磨出来的轴承，木瓦的牛油二十来分钟就甩光了。 */
+    public void bearing(int x, int y, int z) {
+        this.<com.trtr.power.MechanicalBlockEntity>be(x, y, z).journal().install(stack("bearing"));
+    }
+
     private BlockHitResult hit(BlockPos pos, Direction face) {
         return new BlockHitResult(Vec3.atCenterOf(pos), face, pos, false);
     }

@@ -59,7 +59,7 @@ MasonryScan scan = MasonryScanner.scan(cellLookup, seeds, options);
 1 供气    自然抽风（炉排、烟囱、风门）+ 鼓风（pump() 一个冲程，blow(mol, K) 任意多、可以是热风）
 2 燃烧    进来多少空气烧多少燃料，火焰最热的先烧；烧完的件数记入 burntCount
 3 热平衡  燃料放的热 + 外来的热 − 烟气带走的 − 散掉的，剩下的加热炉体、装料（ware）和内容物
-4 化学    内容物在 T 和进入炉料的 O2 下用 params.reactions 求解到稳态
+4 化学    内容物在 T 和进入炉料的 O2 下用 params.reactions 求解，吸多少热、放多少热当场记进炉子
 5 相分离  炉料放的气进 offGas()，燃料的烟气进 flueGas()；phase(SOLID/LIQUID/GAS) 按熔沸点分相
 6 炉衬    超过耐温、或与炉料酸碱相克，都损耗
 ```
@@ -69,8 +69,10 @@ MasonryScan scan = MasonryScanner.scan(cellLookup, seeds, options);
 - **燃料**只有一份定义 `FurnaceFuel`：一件的成分和送多少空气。热值、火焰温度、烧多久、烟气都由成分算出来，锅炉和炉窑用的是同一块木柴。新燃料用 `FurnaceFuel.register` 登记，再用 `FurnaceBlockEntity.registerFuel(燃料, 物品)` 接上物品。能烧的物质（煤气、油气）在 `Combustion.register(物质, J/mol)` 登记热值。
 - **装料的热容**由方块实体的 `ware()` 报：炉膛内容物以外还装着什么（坯、工件、坩埚里另记的料）。基类每步称一次，多出来的当冷料算，炉温跟着掉。成分记不全的东西用 `component.HeatLoad` 换算。
 - **外来的热**用 `FurnaceModel.heat(焦)`：电热、弧光、别处送来的余热。`wantedJoules(params, K)` 说这一秒要多少热才顶到 K，电炉照它要电。不抽风的炉子把 `grate` 设成 0。
+- **反应热**由生成焓相减得来（`chem.Enthalpies`，J/mol；别的模块用 `Enthalpies.register` 报自己的物质），不给每条反应另写一个数。吸热的反应要从炉子里取热：热只够转化一部分就只走那么多，炉温停在反应起头的那一点上，石灰岩分解、矿石还原因此会把炉温拖住一阵。查不到生成焓的物质不编，它参加的反应不计热。一件件保温的东西走 `WareFiring.Wares.heat`，同一个道理：给不出热，保温的进度就走得慢，不会白变。
+- **窑膛分层**：`params.tiers(n)`，第 0 层挨着火，烟气逐层往上走，把热留给窑壁和坯，越高越凉、越晚热。陶窑两层，砌筑的窑每格高一层。一件东西在第几层由设备说（`soak` 的 `tiers`），读炉温用 `temperature(层)`，烟出窑时的温度是 `exhaustK()`。不分层的炉子照旧。
 - **架在上面的东西**用 `FurnaceModel.draw(焦, 最低 K)` 取热，方块实体对外给的是 `flame()`，由 `heat.Fires` 找到。
-- **没人在场**：存档记着时刻，回来时 `FurnaceBlockEntity.catchUp` 把中间那段按同一个模型走完。靠别的机器撑着的炉子（高炉、焦炉、电炉）把 `burnsAlone()` 改成 false，和整座厂一起停着。
+- **没人在场**：存档记着时刻，回来时 `FurnaceBlockEntity.catchUp` 把中间那段按同一个模型走完。没人时电网和鼓风机也停着：电炉断着电凉下去，高炉靠炉缸里存的热撑着，撑不住就冻住。自己没有火、凭余温待着的设备（锅、反应器、锅炉）实现 `heat.Away.Cools`，区块读回来时按隔了多久一次凉到位。
 
 环境由 `FurnaceParams.ambientK()` 给：默认 293 K，方块实体每秒换成当地气温，试算可以用 `withAmbient(K)` 填任意值。
 
@@ -119,7 +121,7 @@ FurnaceParams.masonry(scan)              // 自由砌筑：返回 Builder，几�
 - **高炉** `BlastTrial`：一层一层问 `BlastFurnaceRules.solve`。已经下去的改不动，要紧的是最上面那一批差几块焦、几块石灰石，这两样互相牵着（焦里的灰要石灰石，石灰石分解要热），来回配两三轮就定下来。
 - **锅炉** `BoilerTrial`：抄一份 `SteamRules.Boiler`，机器照上一秒那样取汽，看水和煤哪个先完；再假设机器忽然停下推一遍，没有安全阀会炸的在点火前就看得出来。
 
-够不着要分开说，玩家的对策不同：`SHORT` 添柴就行，`TOO_COOL` 要改窑或换燃料，`TOO_HOT` 是只在一段炉温里焙得动的矿（方铅矿、辉铜矿）和再热就升华的焙砂（三氧化钼），`NO_AIR` 要开风门，`BEYOND` 要换炉子。界面上的话由 `scene.client.TrialWords` 统一说。
+够不着要分开说，玩家的对策不同：`SHORT` 添柴就行，`LONG` 是火色够、料吃热太多，要边烧边添或者少装，`TOO_COOL` 要改窑、换燃料，或者从凉的那一层挪下来，`TOO_HOT` 是只在一段炉温里焙得动的矿（方铅矿、辉铜矿）和再热就升华的焙砂（三氧化钼），`NO_AIR` 要开风门，`BEYOND` 要换炉子。界面上的话由 `scene.client.TrialWords` 统一说。
 
 界面在客户端算，炉子用 `FurnaceNbt` 发过去，和存档是同一份写法。工人也问它：陶工、石灰工按试算添柴，烧不到就不点火。
 
@@ -138,7 +140,6 @@ protected boolean isOpen()                  // 炉门或盖是否开着，默认
 protected boolean canRun()                  // 返回 false 时炉子熄灭冷却
 protected Mixture ware()                    // 炉膛内容物以外还装着什么，要吃多少热
 protected BlockPos flueAt()                 // 烟气从哪一格出去，默认是炉子自己
-protected boolean burnsAlone()              // 没人在场时自己接着烧、接着凉，默认 true
 ```
 
 对外：`addFuel(fuel)`、`ignite()`、`pump()`、`stepSecond()`（测试直接调用）、`temperature()`、`fireColorText()`、`dropFuel()`。方块必须带 `BlockStateProperties.LIT`。
@@ -190,5 +191,5 @@ public class BloomeryBlockEntity extends MultiblockCoreBlockEntity {
 |---|---|
 | 散热按表面积 × 壁材导热 | 散热按炉排大小算，单双层壁、封不封顶和开口数已经分得出好坏。要细化时，`MasonryScan` 已经给出 `surfaceArea`、`volume`，只改 `FurnaceParams.masonry` 一处 |
 | 气氛按 O₂ : C 计算 | 三档够用；需要更细的炉子（块炼炉、高炉）自己逐层求解 |
-| 反应热 | 焙烧放热、石灰分解吸热都不进炉子的热账，只有燃料、熔化和升温进。要加时给物质补生成焓，在 `FurnaceModel.react` 一处扣 |
+| 窑膛一层之内的冷热 | 一层里处处一样热。真窑同一层也有几十度的差别，可是玩家看不出也调不了，分上下已经够说明“火口近的先熟” |
 | 按材料强度限制高度 | 见 [017](017-materials.md) |

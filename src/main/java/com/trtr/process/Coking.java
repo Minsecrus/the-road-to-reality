@@ -45,7 +45,9 @@ public final class Coking {
 
     /** 炼焦温度。 */
     public static final double COKING_K = 1300;
-    /** 一炉的保温时间，秒。 */
+    /** 煤在这个温度以上才结成焦。 */
+    public static final double CAKING_K = 1000;
+    /** 一炉热透以后要焖多久，秒；冷炉先要烘热，更久。 */
     public static final int COKING_SECONDS = 120;
     /** 堆焦闷烧的时间，秒。 */
     public static final int HEAP_SECONDS = 180;
@@ -110,6 +112,11 @@ public final class Coking {
                 .plus(OrganicSubstances.ANTHRACENE, 0.002)
                 .plus(OrganicSubstances.PHENOL, 0.002)
                 .plus(OrganicSubstances.TOLUENE, 0.001);
+    }
+
+    /** 一块煤干馏出来的气全烧掉放多少热，J。炉子就靠它自己的气烧热。 */
+    public static double gasJoules(int coalBlocks) {
+        return coalBlocks * Combustion.joules(gasPerCoal());
     }
 
     public static Batch batch(int coalBlocks, Method method) {

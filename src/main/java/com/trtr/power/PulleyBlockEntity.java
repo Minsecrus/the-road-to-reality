@@ -69,7 +69,7 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
     @Override
     protected void addRemoteLinks(Map<BlockPos, MechLink> links) {
         PulleyBlockEntity other = partnerEntity();
-        if (other != null && engaged() && other.engaged()) {
+        if (other != null && engaged() && other.engaged() && !other.apart()) {
             links.put(partner, MechLink.BELT);
         }
     }

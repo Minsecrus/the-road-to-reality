@@ -128,9 +128,9 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
                 !crucible.isEmpty() && !crucible.fits(ONE_MORE), room, now - askedAt < ASKED);
         CrucibleScene.Hearth hearth = new CrucibleScene.Hearth(furnace.isLit(), model.blastSeconds() > 0,
                 model.fuelCount(FurnaceFuel.CHARCOAL) + (model.burning() == FurnaceFuel.CHARCOAL ? 1 : 0),
-                model.fuelCount(FurnaceFuel.FIREWOOD) + (model.burning() == FurnaceFuel.FIREWOOD ? 1 : 0),
-                plan.fuelShort(), plan.fuel() == FurnaceFuel.FIREWOOD,
-                model.litCount(FurnaceFuel.FIREWOOD) / (double) SmallFurnaceBlockEntity.FIREWOOD_PER_ASH, Math.max(0, 1 - (now - flareAt) / (double) FLARE));
+                model.fuelCount(FurnaceFuel.FIREWOOD) + model.fuelCount(FurnaceFuel.GREEN_FIREWOOD) + (model.burning() != null && model.burning().wood() ? 1 : 0),
+                plan.fuelShort(), plan.fuel().wood(),
+                SmallFurnaceBlockEntity.woodLit(model) / (double) SmallFurnaceBlockEntity.FIREWOOD_PER_ASH, Math.max(0, 1 - (now - flareAt) / (double) FLARE));
         List<Die> dies = new ArrayList<>();
         for (int i = 0; i < CastingDies.COUNT; i++) dies.add(die(i, now));
         BlockState bellows = menu.bellows();
@@ -210,7 +210,7 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
         parts.add(new Part(CrucibleMenu.COALS, 140, 90, 70, 48, title("hearth")).noting(hearthNote())
                 .taking(stack -> SmallFurnaceBlockEntity.smallFuelOf(stack) != null && furnace.fuelCount() < SmallFurnaceBlockEntity.FUEL_CAPACITY
                         || FirewoodStackBlock.isTorch(stack) && !furnace.isLit() && furnace.fuelCount() > 0));
-        if (furnace.furnace().litCount(FurnaceFuel.FIREWOOD) > 0) {
+        if (SmallFurnaceBlockEntity.woodLit(furnace.furnace()) > 0) {
             parts.add(new Part(CrucibleMenu.ASH, 210, 130, 29, 18, title("ash")).noting(furnace.ash() > 0 ? text("ash.ready", furnace.ash()) : text("ash.little")));
         }
         Component[] notes = potNote();
@@ -281,7 +281,7 @@ public final class CrucibleScreen extends SceneScreen<CrucibleMenu> {
     }
 
     private Component fuelShort() {
-        return text(plan.fuel() == FurnaceFuel.FIREWOOD ? "hearth.short_wood" : "hearth.short_coal", plan.fuelShort());
+        return text(plan.fuel().wood() ? "hearth.short_wood" : "hearth.short_coal", plan.fuelShort());
     }
 
     private Component[] hearthNote() {

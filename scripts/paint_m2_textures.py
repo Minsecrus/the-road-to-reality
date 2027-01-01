@@ -74,6 +74,13 @@ SPLIT_WOOD = {
           b=(116, 86, 58), B=(86, 60, 38), D=(58, 39, 25)),
 }
 
+# The same billets before they have dried: the ends are dark with sap, the bark nearly black.
+GREEN_WOOD = {
+    "k": K,
+    **pal(a=(186, 148, 92), p=(158, 118, 68), q=(126, 90, 50), r=(98, 68, 38),
+          b=(82, 60, 42), B=(60, 42, 28), D=(40, 27, 18)),
+}
+
 
 # ---------------------------------------------------------------------------
 # Map helpers
@@ -767,6 +774,41 @@ def paint_billet_ends(palette: Palette) -> Image.Image:
     return img
 
 
+def damp(img: Image.Image, light: float) -> Image.Image:
+    """The same wood wet: darker, and a little redder, as sapwood is."""
+    out = img.copy()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = out.getpixel((x, y))
+            out.putpixel((x, y), (round(r * light), round(g * light * 0.95), round(b * light * 0.9), a))
+    return out
+
+
+def paint_recuperator(bricks: Image.Image) -> Image.Image:
+    """Brick casing with a slot on each side where the cold air is drawn in over the fireclay pipes."""
+    img = bricks.copy()
+    for x0 in (2, 6, 10):
+        for y in range(3, 13):
+            for x in range(x0, x0 + 4):
+                edge = x == x0 or y in (3, 12)
+                img.putpixel((x, y), (38, 28, 24, 255) if edge else [(214, 142, 104, 255), (188, 116, 82, 255), (142, 84, 60, 255)][x - x0 - 1])
+    return img
+
+
+def paint_recuperator_top(bricks: Image.Image) -> Image.Image:
+    """Seen from above: the mouths of nine fireclay pipes, black with soot."""
+    img = bricks.copy()
+    for cx in (1, 6, 11):
+        for cy in (1, 6, 11):
+            for dy in range(4):
+                for dx in range(4):
+                    corner = dx in (0, 3) and dy in (0, 3)
+                    rim = dx in (0, 3) or dy in (0, 3)
+                    if not corner:
+                        img.putpixel((cx + dx, cy + dy), (196, 128, 94, 255) if rim else (22, 18, 18, 255))
+    return img
+
+
 CHARCOAL = pal(_1=(98, 103, 118), _2=(64, 66, 77), _3=(48, 48, 57), _4=(31, 30, 35), _0=(13, 12, 14))
 COAL_LUMPS = {
     "A": (".1223.", "122334", "123344", "233344", ".3444."),
@@ -1118,6 +1160,7 @@ def paint_malachite_float() -> Image.Image:
 def build_items() -> dict[str, Image.Image]:
     items = {
         "firewood": paint(SPLIT_WOOD, FIREWOOD),
+        "green_firewood": paint(GREEN_WOOD, FIREWOOD),
         "tempered_clay": paint(RAW_CLAY, TEMPERED_CLAY),
         "raw_crucible": paint(RAW_CLAY, CRUCIBLE),
         "crucible": paint(STONEWARE, CRUCIBLE),
@@ -1161,6 +1204,11 @@ def build_blocks() -> dict[str, Image.Image]:
         "firewood_stack_side": paint(STACK, FIREWOOD_STACK_SIDE),
         "firewood_stack_end": paint_billet_ends(STACK),
         "firewood_stack_end_lit": paint_billet_ends(STACK_LIT),
+        "green_firewood_stack_end": damp(paint_billet_ends(STACK), 0.62),
+        "green_firewood_stack_end_half": damp(paint_billet_ends(STACK), 0.82),
+        "green_firewood_stack_side": damp(paint(STACK, FIREWOOD_STACK_SIDE), 0.78),
+        "recuperator_side": paint_recuperator(bricks),
+        "recuperator_top": paint_recuperator_top(bricks),
         "charcoal_heap": paint_charcoal(),
         "kiln_side": kiln_side,
         "kiln_top": over(kiln_wall(KILN_TOP_STONES), KILN, KILN_FLUE),

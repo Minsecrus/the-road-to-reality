@@ -197,6 +197,21 @@ public class IronworksGameTests {
         return helper.getBlockEntity(CORE);
     }
 
+    /** The bed: coke alone, to heat the hearth before the first ore comes down. */
+    static void bed(GameTestHelper helper, FakePlayer player, BlockPos bell) {
+        use(helper, player, new ItemStack(IronworksModule.COKE.get(), 24), bell);
+    }
+
+    /** Blows until the hearth is hot enough to make iron; how many seconds that took. */
+    static int blowIn(BlastFurnaceBlockEntity furnace) {
+        int seconds = 0;
+        for (; seconds < 900 && !furnace.blownIn(); seconds++) {
+            furnace.blast(1, 293);
+            furnace.stepSecond();
+        }
+        return seconds;
+    }
+
     /** One round at the bell: an ore, twelve coke, a limestone. */
     private static void chargeRound(GameTestHelper helper, FakePlayer player) {
         use(helper, player, GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM), BELL);
@@ -225,8 +240,9 @@ public class IronworksGameTests {
         int rounds = 10;
         double orePerRound = BlastFurnaceRules.ironMol(Compositions.of(GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM)));
         helper.assertTrue(orePerRound > 10, "Hematite ore carries iron");
+        bed(helper, player, BELL);
         for (int round = 0; round < rounds; round++) chargeRound(helper, player);
-        helper.assertTrue(furnace.column().size() == rounds, "Each round is a layer, got " + furnace.column().size());
+        helper.assertTrue(furnace.column().size() == rounds + 1, "The bed and each round is a layer, got " + furnace.column().size());
         use(helper, player, new ItemStack(IronworksModule.COKE.get()), CORE);
         helper.assertTrue(player.getMainHandItem().getCount() == 1, "Coke goes in at the bell, not at the hearth");
         double inCoke = furnace.column().stream().mapToDouble(layer -> layer.coke().amountOf(TRTRSubstances.TROILITE)).sum();
@@ -238,11 +254,8 @@ public class IronworksGameTests {
         // without blast nothing happens
         for (int second = 0; second < 30; second++) furnace.stepSecond();
         helper.assertTrue(!furnace.blownIn() && furnace.hearthIronMol() == 0, "No blast, no iron");
-        for (int second = 0; second < BlastFurnaceRules.BLOW_IN_SECONDS; second++) {
-            furnace.blast(1, 293);
-            furnace.stepSecond();
-        }
-        helper.assertTrue(furnace.blownIn() && furnace.hearthIronMol() == 0, "Blown in after two minutes of blast");
+        int blowingIn = blowIn(furnace);
+        helper.assertTrue(blowingIn > 60 && blowingIn < 300 && furnace.hearthIronMol() == 0, "The hearth is hot enough to run after some minutes of blast, not " + blowingIn + " s");
         for (int second = 0; second < 240; second++) {
             furnace.blast(1, 293);
             furnace.stepSecond();
@@ -379,18 +392,19 @@ public class IronworksGameTests {
         ItemStack dead = pull.cell();
         helper.assertTrue(dead.is(com.trtr.electric.ElectricModule.SPENT_DRY_CELL.get())
                 && com.trtr.process.RetortRules.distillable(Compositions.of(dead)), "Run down, it is good only for the zinc retort: " + dead);
-        // Six batches: the first from the skip, the rest from the bins, all alike.
+        // The bed by hand; then six batches, the first from the skip, the rest from the bins, all alike.
+        bed(helper, player, BELL);
         int sent = 0;
         for (int second = 0; second < 200; second++) {
             for (ItemStack one : new ItemStack[] {GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM), new ItemStack(IronworksModule.COKE.get()),
                     new ItemStack(LimeModule.LIMESTONE_ITEM.get())}) hoist.insertItem(one, false);
-            if (furnace.column().size() < 6) pull.settled(LIVE, 1, 1);
+            if (furnace.column().size() < 7) pull.settled(LIVE, 1, 1);
             hoist.settled(FULL);
             sent = furnace.column().size();
         }
-        helper.assertTrue(sent >= 6, "Six skips went up: " + sent);
-        for (BlastFurnaceRules.Burden layer : furnace.column()) {
-            helper.assertTrue(Math.abs(layer.coke().totalMoles() - furnace.column().getFirst().coke().totalMoles()) < 1e-6
+        helper.assertTrue(sent >= 7, "Six skips went up: " + sent);
+        for (BlastFurnaceRules.Burden layer : furnace.column().subList(1, sent)) {
+            helper.assertTrue(Math.abs(layer.coke().totalMoles() - furnace.column().get(1).coke().totalMoles()) < 1e-6
                     && BlastFurnaceRules.ironMol(layer.ore()) > 10, "Every layer is the batch that was loaded by hand");
         }
 
@@ -403,13 +417,19 @@ public class IronworksGameTests {
         for (int i = 0; i < 12; i++) boiler.boiler().addFuel(FurnaceFuel.COAL);
         boiler.boiler().ignite();
         use(helper, player, new ItemStack(Items.TORCH), CORE);
-        double coal = 0, burnt = 0;
-        for (int second = 0; second < BlastFurnaceRules.BLOW_IN_SECONDS + 260; second++) {
+        for (int second = 0; second < 900 && !furnace.blownIn(); second++) {
             furnace.blast(1, 293);
             furnace.stepSecond();
-            if (second == BlastFurnaceRules.BLOW_IN_SECONDS + 5) coal = boiler.boiler().fuelJoules();
             boiler.stepSecond();
-            if (second > BlastFurnaceRules.BLOW_IN_SECONDS + 5) burnt += boiler.boiler().fireWatts();
+        }
+        double coal = 0, burnt = 0;
+        for (int second = 0; second < 260; second++) {
+            furnace.blast(1, 293);
+            furnace.stepSecond();
+            if (second == 5) coal = boiler.boiler().fuelJoules();
+            boiler.boiler().bleed(40_000); // something draws steam
+            boiler.stepSecond();
+            if (second > 5) burnt += boiler.boiler().fireWatts();
         }
         double used = coal - boiler.boiler().fuelJoules();
         helper.assertTrue(burnt > 0 && used < 0.1 * burnt, "Top gas keeps the boiler hot, the coal stays: burnt " + burnt + " J, of it coal " + used);
@@ -586,9 +606,10 @@ public class IronworksGameTests {
         FakePlayer player = player(helper);
 
         // the mill: two rolls, hot steel, the rail pass
-        use(helper, player, new ItemStack(IronworksModule.MILL_ROLL.get(), 2), millPos);
-        use(helper, player, player.getMainHandItem(), millPos);
+        use(helper, player, new ItemStack(IronworksModule.MILL_ROLL.get()), millPos);
+        use(helper, player, IronworksModule.castItem(com.trtr.process.CastForm.ROLL, Steelmaking.pig(com.trtr.process.CastForm.ROLL.mol(), 3, 2, 0.5, 0)), millPos);
         helper.assertTrue(mill.rolls() == 2 && player.getMainHandItem().isEmpty(), "Two rolls fitted");
+        helper.assertTrue(Math.abs(mill.rollWear()) < 1e-6, "Both are new, whatever iron they were cast of: " + mill.rollWear());
         Mixture steel = Steelmaking.steel(IronProperties.withCarbonPercent(Mixture.of(1800, TRTRSubstances.IRON, 60), 0.2));
         long now = helper.getLevel().getGameTime();
         ItemStack cold = IronworksModule.steelBars(steel, 293, now, 293).getFirst();

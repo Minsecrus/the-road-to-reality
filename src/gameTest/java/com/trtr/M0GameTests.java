@@ -111,12 +111,12 @@ public class M0GameTests {
         helper.assertFalse(click.isCanceled(), "Normal axe use must pass through");
         helper.assertBlockPresent(Blocks.STRIPPED_OAK_LOG, POS);
         helper.assertTrue(axe.getDamageValue() == 0, "Normal click must not wear the axe");
-        helper.assertItemEntityNotPresent(TRTRItems.FIREWOOD.get(), POS, 2);
+        helper.assertItemEntityNotPresent(com.trtr.heat.HeatModule.GREEN_FIREWOOD.get(), POS, 2);
 
         player.setShiftKeyDown(true);
         NeoForge.EVENT_BUS.post(new PlayerInteractEvent.RightClickBlock(player, InteractionHand.MAIN_HAND, helper.absolutePos(POS), hit(helper)));
         helper.assertBlockPresent(Blocks.AIR, POS);
-        helper.assertItemEntityCountIs(TRTRItems.FIREWOOD.get(), POS, 2, 4);
+        helper.assertItemEntityCountIs(com.trtr.heat.HeatModule.GREEN_FIREWOOD.get(), POS, 2, 4);
         helper.assertTrue(axe.getDamageValue() == 1, "Splitting costs one durability");
         helper.succeed();
     }

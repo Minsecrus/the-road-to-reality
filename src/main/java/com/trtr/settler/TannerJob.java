@@ -74,6 +74,7 @@ public final class TannerJob extends Profession {
 
     @Nullable
     private Task rack(SettlerEntity worker, ServerLevel level, BlockPos station) {
+        if (level.getBlockState(station).getValue(DryingRackBlock.WOOD)) return null; // somebody's firewood is drying on it
         int stage = level.getBlockState(station).getValue(DryingRackBlock.STAGE);
         if (stage == 3) {
             return new Task(station, 10, () -> Hands.click(worker, level, station, null));

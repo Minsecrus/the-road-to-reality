@@ -433,8 +433,17 @@ final class ProgressionSmoke {
         player.setShiftKeyDown(true);
         check(click(LOG_POS, axe, Direction.UP), "The flint axe splits the peeled log while sneaking");
         player.setShiftKeyDown(false);
+        List<ItemStack> green = pickUp(com.trtr.heat.HeatModule.GREEN_FIREWOOD.get());
+        check(green.size() == 1 && green.getFirst().getCount() == 4, "Four pieces of green firewood: " + green);
+        ItemStack sap = green.getFirst();
+        check(craft("green stack", 2, 2, sap, sap, sap, sap).is(com.trtr.heat.HeatModule.GREEN_STACK.get().asItem()), "Green wood is stacked to dry");
+        helper.setBlock(LOG_POS, com.trtr.heat.HeatModule.GREEN_STACK.get());
+        // Fallback (block entity method): a synchronous test cannot wait for the wind; he does something else that day.
+        for (int minute = 0; minute < 200 && helper.getBlockEntity(LOG_POS) instanceof com.trtr.heat.GreenStackBlockEntity drying; minute++) drying.air(60);
+        helper.assertBlockPresent(TRTRBlocks.FIREWOOD_STACK.get(), LOG_POS);
+        player.gameMode.destroyBlock(helper.absolutePos(LOG_POS));
         List<ItemStack> firewood = pickUp(TRTRItems.FIREWOOD.get());
-        check(firewood.size() == 1 && firewood.getFirst().getCount() == 4, "Four pieces of firewood: " + firewood);
+        check(firewood.size() == 1 && firewood.getFirst().getCount() == 4, "Dry, it comes apart into four pieces of firewood: " + firewood);
         ItemStack wood = firewood.getFirst();
         ItemStack stack = craft("firewood stack", 2, 2, wood, wood, wood, wood);
         check(stack.getItem() == TRTRBlocks.FIREWOOD_STACK.get().asItem(), "Four firewood make the stack that the heap is built of");
@@ -503,7 +512,7 @@ final class ProgressionSmoke {
         // The same kiln roasts the iron ore the bloomery will want: rich hematite as geology drops it, lump for lump.
         ItemStack lumps = GeoOres.drop(OreType.HEMATITE, Ores.Grade.RICH).copyWithCount(3);
         check(lumps.is(Items.RAW_IRON) && use(KILN, lumps).isEmpty(), "Lump iron ore goes into the kiln");
-        fire(KILN, kiln, 180);
+        fire(KILN, kiln, 300);
         for (int i = 0; i < 4; i++) unload(KILN);
         ItemStack roastedLumps = need(BloomeryModule.ROASTED_IRON_ORE.get(), "The kiln roasts the ore");
         check(roastedLumps.getCount() == 3, "Three roasted lumps: " + roastedLumps);
@@ -610,12 +619,14 @@ final class ProgressionSmoke {
         }
         KilnHearthBlockEntity kiln = helper.getBlockEntity(LIME_KILN);
         check(kiln.scan().valid() && kiln.slots() == 9, "A three-high brick shaft: " + kiln.scan().failure());
-        check(use(LIME_KILN, new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 12)).isEmpty(), "Limestone goes into the kiln");
-        for (int i = 0; i < 3; i++) check(use(LIME_KILN, charcoal()).isEmpty(), "The lime kiln burns the heap's charcoal");
+        for (int i = 0; i < 6; i++) check(use(LIME_KILN, charcoal()).isEmpty(), "The lime kiln burns the heap's charcoal");
         use(LIME_KILN, torch);
         helper.assertBlockProperty(LIME_KILN, FurnaceCoreBlock.LIT, true);
-        for (int second = 0; second < 900 && (second % 10 > 0 || kiln.trial(com.trtr.process.FurnaceFuel.CHARCOAL).state() != com.trtr.process.FurnaceTrial.State.IDLE); second++) {
-            while (kiln.fuelCount() < 2) check(use(LIME_KILN, charcoal()).isEmpty(), "More of it as it burns down");
+        // Stone and charcoal go in at the mouth, two pieces of charcoal to a stone, as the column goes down.
+        ItemStack stone = new ItemStack(LimeModule.LIMESTONE_ITEM.get(), 12), coal = new ItemStack(Items.CHARCOAL);
+        for (int second = 0; second < 3600 && kiln.drawnCount() < 12; second++) {
+            if (!stone.isEmpty() && kiln.insertItem(stone.copyWithCount(1), false)) stone.shrink(1);
+            else if (kiln.insertItem(coal, true)) kiln.insertItem(charcoal(), false);
             kiln.stepSecond();
             Pacing.seconds(1);
         }
@@ -815,11 +826,11 @@ final class ProgressionSmoke {
         KilnBlockEntity kiln = helper.getBlockEntity(STEEL_KILN);
         check(use(STEEL_KILN, packed).isEmpty(), "The pottery kiln takes the packed box");
         int seconds = 0;
-        while (CarburisingBoxItem.state(kiln.getItem(0)).seconds() < 240 && seconds < 600) {
+        while (CarburisingBoxItem.state(kiln.getItem(2)).seconds() < 240 && seconds < 600) {
             fire(STEEL_KILN, kiln, 1);
             seconds++;
         }
-        check(CarburisingBoxItem.state(kiln.getItem(0)).seconds() == 240, "Four minutes at heat, after " + seconds + " s");
+        check(CarburisingBoxItem.state(kiln.getItem(2)).seconds() == 240, "Four minutes at heat, after " + seconds + " s");
         unload(STEEL_KILN);
         ItemStack soaked = need(ForgeModule.CARBURISING_BOX.get(), "The box comes out of the kiln");
         player.setItemInHand(InteractionHand.MAIN_HAND, soaked);
@@ -869,23 +880,25 @@ final class ProgressionSmoke {
         CokeOvenBlockEntity oven = helper.getBlockEntity(core);
         VesselBlockEntity barrel = helper.getBlockEntity(condenser.below());
         check(oven.structureValid() && oven.capacity() == 10, "A by-product oven: " + oven.scan().failure());
-        // 120 coke for ten rounds at the blast furnace and 8 for the anode: nineteen charges of ten coal.
-        int charges = 19;
+        // 144 coke for the bed and ten rounds at the blast furnace and 8 for the anode: twenty-two charges of ten coal.
+        int charges = 22;
         for (int charge = 0; charge < charges; charge++) {
             for (int i = 0; i < 10; i++) check(oven.chargeCoal(), "Coal " + i);
             use(core, torch);
             check(oven.coking(), "The torch lights the charge");
-            for (int second = 0; second < Coking.COKING_SECONDS; second++) oven.stepSecond();
+            for (int second = 0; second < 5 * Coking.COKING_SECONDS && oven.coking(); second++) oven.stepSecond();
             use(core, ItemStack.EMPTY);
             for (ItemStack drawn = take(IronworksModule.COKE.get()); !drawn.isEmpty(); drawn = take(IronworksModule.COKE.get())) coke += drawn.getCount();
+            if (charge != 18) continue;
+            // The barrel is full of liquor: it is emptied before the last charges.
+            double tar = 10 * (charge + 1) * Coking.tarPerCoal().amountOf(IronworksChemistry.COAL_TAR); // 沉底的只是沥青；馏分留在液里（docs/038）
+            for (int i = 0; i < 600 && barrel.sediment().amountOf(IronworksChemistry.COAL_TAR) < tar - 0.01; i++) barrel.stepSecond();
+            check(near(barrel.sediment().amountOf(IronworksChemistry.COAL_TAR), tar, 0.01), "The tar settles under the liquor: " + barrel.sediment());
+            use(condenser.below(), ItemStack.EMPTY);
+            pitch = need(IronworksModule.COAL_TAR_PITCH.get(), "Pitch from the tar");
+            check(pitch.getCount() == (int) Math.floor(tar / IronworksModule.PITCH_TAR_MOL), "A lump of pitch per mol of tar: " + pitch);
         }
         check(coke == 7 * charges, "Seven coke from every ten coal: " + coke);
-        double tar = 10 * charges * Coking.tarPerCoal().amountOf(IronworksChemistry.COAL_TAR); // 沉底的只是沥青；馏分留在液里（docs/038）
-        for (int i = 0; i < 600 && barrel.sediment().amountOf(IronworksChemistry.COAL_TAR) < tar - 0.01; i++) barrel.stepSecond();
-        check(near(barrel.sediment().amountOf(IronworksChemistry.COAL_TAR), tar, 0.01), "The tar settles under the liquor: " + barrel.sediment());
-        use(condenser.below(), ItemStack.EMPTY);
-        pitch = need(IronworksModule.COAL_TAR_PITCH.get(), "Pitch from the tar");
-        check(pitch.getCount() == (int) Math.floor(tar / IronworksModule.PITCH_TAR_MOL), "A lump of pitch per mol of tar: " + pitch);
     }
 
     /** n pieces of the oven's coke. */
@@ -936,21 +949,23 @@ final class ProgressionSmoke {
         check(BlastFurnaceBlockEntity.chargeKind(coke(1)) == 1, "The oven's coke is the furnace's fuel");
         coke++;
         int rounds = 10;
+        for (int i = 0; i < 2; i++) check(use(bell, coke(12)).isEmpty(), "A bed of coke to heat the hearth");
         for (int round = 0; round < rounds; round++) {
             check(use(bell, GeoOres.chunk(OreType.HEMATITE, Ores.Grade.MEDIUM)).isEmpty(), "Ore down the bell");
             check(use(bell, coke(12)).isEmpty(), "Twelve coke down the bell");
             check(use(bell, new ItemStack(LimeModule.LIMESTONE_ITEM.get())).isEmpty(), "Limestone down the bell");
         }
-        check(furnace.column().size() == rounds, "Ten rounds, ten layers: " + furnace.column().size());
+        check(furnace.column().size() == rounds + 1, "The bed and ten rounds, eleven layers: " + furnace.column().size());
         use(core, torch);
         check(furnace.isLit() && !furnace.blownIn(), "The torch lights it");
         // Fallback (block entity method): the blowers are fed their settlement directly; the steam engine that would turn
         // them is the ironworks' own test and too much to build beside the furnace here.
         PistonBlowerBlockEntity blower = place(tuyere.east(), IronworksModule.PISTON_BLOWER.get().defaultBlockState().setValue(MachineBlock.FACING, Direction.WEST));
         check(blower.demandWatts() == 2000, "The blower sees the lit furnace: " + blower.demandWatts());
-        for (int second = 0; second < BlastFurnaceRules.BLOW_IN_SECONDS + 240; second++) {
+        for (int second = 0, running = 0; second < 900 && running < 240; second++) {
             blower.settled(FULL_POWER);
             furnace.stepSecond();
+            if (furnace.blownIn()) running++;
         }
         check(furnace.blownIn() && furnace.stateKey().equals("running"), "Blown in and running: " + furnace.stateKey());
         double made = furnace.hearthIronMol();
@@ -1130,7 +1145,7 @@ final class ProgressionSmoke {
         KilnBlockEntity kiln = helper.getBlockEntity(kilnPos);
         check(use(kilnPos, green).isEmpty(), "The pottery kiln takes the green anode");
         int baked = 0;
-        while (!kiln.getItem(0).is(SynthesisModule.CARBON_ANODE.get()) && baked < 400) {
+        while (!kiln.getItem(2).is(SynthesisModule.CARBON_ANODE.get()) && baked < 400) {
             fire(kilnPos, kiln, 1);
             baked++;
         }
@@ -1209,12 +1224,10 @@ final class ProgressionSmoke {
         check(near(rotary.charge().amountOf(SynthesisSubstances.GIBBSITE), precipitated, 0.01), "All of it is in the kiln");
         // Fallback (block entity method): the kiln's shaft power is fed as its settlement.
         PowerSettlement.Result turning = PowerSettlement.Result.turning(1);
-        for (int i = 0; i < 600 && rotary.charge().contains(SynthesisSubstances.GIBBSITE); i++) {
-            if (rotary.fuelKJ() < Bayer.KILN_FUEL_KW) check(use(rotaryPos, charcoal(), Direction.UP).isEmpty(), "The rotary kiln burns the heap's charcoal");
-            rotary.settled(turning);
-        }
+        for (int i = 0; i < 5; i++) check(use(rotaryPos, charcoal(), Direction.UP).isEmpty(), "The rotary kiln burns the heap's charcoal");
+        for (int i = 0; i < 600 && rotary.charge().contains(SynthesisSubstances.GIBBSITE); i++) rotary.settled(turning);
         check(near(rotary.product().amountOf(ElectricSubstances.ALUMINA), shovelled / 2, 1e-6) && !rotary.charge().contains(SynthesisSubstances.GIBBSITE),
-                "Calcined to alumina at " + rotary.temperatureK() + " K: " + rotary.product().asMap() + " left " + rotary.charge().asMap());
+                "Calcined to alumina, " + shovelled / 2 + " mol, with " + rotary.fuelKJ() + " kJ of charcoal left, at " + rotary.temperatureK() + " K: " + rotary.product().asMap() + " left " + rotary.charge().asMap());
         use(rotaryPos, ItemStack.EMPTY, Direction.UP);
         ItemStack alumina = need(FluidModule.CRYSTALS.get(), "Alumina out of the kiln");
         double aluminaMol = Compositions.of(alumina).amountOf(ElectricSubstances.ALUMINA) * alumina.getCount();

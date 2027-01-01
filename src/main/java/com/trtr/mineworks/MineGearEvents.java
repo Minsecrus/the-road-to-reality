@@ -3,6 +3,7 @@ package com.trtr.mineworks;
 import java.util.UUID;
 
 import com.trtr.TRTR;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionResult;
@@ -84,6 +85,48 @@ public final class MineGearEvents {
             return;
         }
         pull(animal, cart);
+    }
+
+    private static final String ROPE_X = "trtr_rope_x", ROPE_Z = "trtr_rope_z", ROPE_UNTIL = "trtr_rope_until";
+    /** 坡上的车每刻自己往下溜快这么多（原版矿车的斜坡加速度），绳子先把它抵住。 */
+    private static final double SLIDES = 0.0078125;
+
+    /** 绞车的绳子拴着这辆车，往 way 那边每秒走 speed 米；零是棘爪卡着不动。管到下一秒，绞车每秒续一次。 */
+    public static void rope(AbstractMinecart cart, net.minecraft.core.Direction way, double speed) {
+        net.minecraft.nbt.CompoundTag data = cart.getPersistentData();
+        data.putDouble(ROPE_X, way.getStepX() * speed / 20);
+        data.putDouble(ROPE_Z, way.getStepZ() * speed / 20);
+        data.putLong(ROPE_UNTIL, cart.level().getGameTime() + 21);
+    }
+
+    @SubscribeEvent
+    public static void onCartTick(EntityTickEvent.Pre event) {
+        if (!(event.getEntity() instanceof AbstractMinecart cart) || cart.level().isClientSide() || !cart.getPersistentData().contains(ROPE_UNTIL)) return;
+        net.minecraft.nbt.CompoundTag data = cart.getPersistentData();
+        if (cart.level().getGameTime() > data.getLong(ROPE_UNTIL)) {
+            data.remove(ROPE_X);
+            data.remove(ROPE_Z);
+            data.remove(ROPE_UNTIL);
+            return;
+        }
+        double x = data.getDouble(ROPE_X), z = data.getDouble(ROPE_Z);
+        BlockPos at = cart.blockPosition();
+        net.minecraft.world.level.block.state.BlockState rail = cart.level().getBlockState(at);
+        if (!net.minecraft.world.level.block.BaseRailBlock.isRail(rail)) rail = cart.level().getBlockState(at = at.below());
+        if (!(rail.getBlock() instanceof net.minecraft.world.level.block.BaseRailBlock track)) return;
+        net.minecraft.world.level.block.state.properties.RailShape shape = track.getRailDirection(rail, cart.level(), at, cart);
+        if (shape.isAscending()) {
+            double level = Math.sqrt(0.5); // along a slope of forty-five degrees
+            x *= level;
+            z *= level;
+            switch (shape) {
+                case ASCENDING_EAST -> x += SLIDES;
+                case ASCENDING_WEST -> x -= SLIDES;
+                case ASCENDING_NORTH -> z -= SLIDES;
+                default -> z += SLIDES;
+            }
+        }
+        cart.setDeltaMovement(x, cart.getDeltaMovement().y, z);
     }
 
     /** 车离牲口超过两格半就朝它拉一把。返回是否拉了。 */

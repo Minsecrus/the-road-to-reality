@@ -28,6 +28,14 @@ public final class WaterScale {
         return mbPerSecond / BLOCK_MB / DAY_COMPRESSION;
     }
 
+    /**
+     * 流量计上的升每秒：看得见的一秒里过去多少，一千毫桶一升，和桶、缸、管子上写的同一把尺。井、河、管子、阀、水轮机都按它报，
+     * 一处的读数才比得过另一处。它不是现实的升每秒，乘压力不等于瓦特，那个由 {@link #watts} 换算。
+     */
+    public static double litresPerSecond(double mbPerSecond) {
+        return mbPerSecond / 1000;
+    }
+
     /** 每游戏秒 mbPerSecond 的水落下（或提起）headBlocks 格，水本身给出（或得到）多少瓦。 */
     public static double watts(double mbPerSecond, double headBlocks) {
         return WEIGHT * cubicMetresPerSecond(mbPerSecond) * headBlocks;
