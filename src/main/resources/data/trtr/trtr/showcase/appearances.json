@@ -916,6 +916,16 @@
     "trtr:charging_bell[facing=east,lit=true]",
     "trtr:charging_bell[facing=east,lit=false]"
   ],
+  "trtr:chart_recorder": [
+    "trtr:chart_recorder[facing=north,running=true]",
+    "trtr:chart_recorder[facing=north,running=false]",
+    "trtr:chart_recorder[facing=south,running=true]",
+    "trtr:chart_recorder[facing=south,running=false]",
+    "trtr:chart_recorder[facing=west,running=true]",
+    "trtr:chart_recorder[facing=west,running=false]",
+    "trtr:chart_recorder[facing=east,running=true]",
+    "trtr:chart_recorder[facing=east,running=false]"
+  ],
   "trtr:chimney": [
     "trtr:chimney"
   ],
@@ -1655,6 +1665,9 @@
     "trtr:downs_cell[facing=east,running=true]",
     "trtr:downs_cell[facing=east,running=false]"
   ],
+  "trtr:drain_tile": [
+    "trtr:drain_tile"
+  ],
   "trtr:drill_hole": [
     "trtr:drill_hole[facing=north,lit=true,tamped=true]",
     "trtr:drill_hole[facing=north,lit=false,tamped=true]",
@@ -1884,6 +1897,9 @@
     "trtr:field_flag[facing=south]",
     "trtr:field_flag[facing=west]",
     "trtr:field_flag[facing=east]"
+  ],
+  "trtr:field_stake": [
+    "trtr:field_stake"
   ],
   "trtr:film_sheet": [
     "trtr:film_sheet"
@@ -2446,6 +2462,14 @@
     "trtr:hand_loom[facing=east,fill=3,kind=0]",
     "trtr:hand_loom[facing=east,fill=4,kind=0]"
   ],
+  "trtr:hay_bale": [
+    "trtr:hay_bale[axis=x,damp=true]",
+    "trtr:hay_bale[axis=x,damp=false]",
+    "trtr:hay_bale[axis=y,damp=true]",
+    "trtr:hay_bale[axis=y,damp=false]",
+    "trtr:hay_bale[axis=z,damp=true]",
+    "trtr:hay_bale[axis=z,damp=false]"
+  ],
   "trtr:hdpe_pipe": [
     "trtr:hdpe_pipe[down=true,east=true,north=true,south=true,up=true,west=true]",
     "trtr:hdpe_pipe[down=true,east=true,north=true,south=true,up=true,west=false]",
@@ -2606,6 +2630,20 @@
     "trtr:ice_plant[facing=west,running=false]",
     "trtr:ice_plant[facing=east,running=true]",
     "trtr:ice_plant[facing=east,running=false]"
+  ],
+  "trtr:impulse_sender": [
+    "trtr:impulse_sender[facing=north,powered=true]",
+    "trtr:impulse_sender[facing=north,powered=false]",
+    "trtr:impulse_sender[facing=east,powered=true]",
+    "trtr:impulse_sender[facing=east,powered=false]",
+    "trtr:impulse_sender[facing=south,powered=true]",
+    "trtr:impulse_sender[facing=south,powered=false]",
+    "trtr:impulse_sender[facing=west,powered=true]",
+    "trtr:impulse_sender[facing=west,powered=false]",
+    "trtr:impulse_sender[facing=up,powered=true]",
+    "trtr:impulse_sender[facing=up,powered=false]",
+    "trtr:impulse_sender[facing=down,powered=true]",
+    "trtr:impulse_sender[facing=down,powered=false]"
   ],
   "trtr:incandescent_lamp": [
     "trtr:incandescent_lamp[facing=north,level=0]",
@@ -3202,6 +3240,11 @@
   "trtr:laterite": [
     "trtr:laterite"
   ],
+  "trtr:latrine": [
+    "trtr:latrine[fill=0]",
+    "trtr:latrine[fill=1]",
+    "trtr:latrine[fill=2]"
+  ],
   "trtr:lattice_mast": [
     "trtr:lattice_mast[foot=true]",
     "trtr:lattice_mast[foot=false]"
@@ -3485,9 +3528,18 @@
     "trtr:malachite_ore[grade=rich]"
   ],
   "trtr:manure_pen": [
-    "trtr:manure_pen[fill=0,fodder=true]",
-    "trtr:manure_pen[fill=1,fodder=true]",
-    "trtr:manure_pen[fill=2,fodder=true]"
+    "trtr:manure_pen[fill=0,fodder=0]",
+    "trtr:manure_pen[fill=0,fodder=1]",
+    "trtr:manure_pen[fill=0,fodder=2]",
+    "trtr:manure_pen[fill=0,fodder=3]",
+    "trtr:manure_pen[fill=1,fodder=0]",
+    "trtr:manure_pen[fill=1,fodder=1]",
+    "trtr:manure_pen[fill=1,fodder=2]",
+    "trtr:manure_pen[fill=1,fodder=3]",
+    "trtr:manure_pen[fill=2,fodder=0]",
+    "trtr:manure_pen[fill=2,fodder=1]",
+    "trtr:manure_pen[fill=2,fodder=2]",
+    "trtr:manure_pen[fill=2,fodder=3]"
   ],
   "trtr:marble": [
     "trtr:marble"
@@ -3663,6 +3715,11 @@
     "trtr:moulding_press[facing=west,running=false]",
     "trtr:moulding_press[facing=east,running=true]",
     "trtr:moulding_press[facing=east,running=false]"
+  ],
+  "trtr:mouldy_hay": [
+    "trtr:mouldy_hay[axis=x]",
+    "trtr:mouldy_hay[axis=y]",
+    "trtr:mouldy_hay[axis=z]"
   ],
   "trtr:multiple_hearth_roaster": [
     "trtr:multiple_hearth_roaster[facing=north,running=true]",
@@ -4080,6 +4137,16 @@
     "trtr:pole_crossarm[insulators=3,turn=1]",
     "trtr:pole_crossarm[insulators=3,turn=2]",
     "trtr:pole_crossarm[insulators=3,turn=3]"
+  ],
+  "trtr:positioner": [
+    "trtr:positioner[facing=north,running=true]",
+    "trtr:positioner[facing=north,running=false]",
+    "trtr:positioner[facing=south,running=true]",
+    "trtr:positioner[facing=south,running=false]",
+    "trtr:positioner[facing=west,running=true]",
+    "trtr:positioner[facing=west,running=false]",
+    "trtr:positioner[facing=east,running=true]",
+    "trtr:positioner[facing=east,running=false]"
   ],
   "trtr:powered_bellows": [
     "trtr:powered_bellows[bag=full,facing=north,joined=true,running=true]",
@@ -4963,6 +5030,72 @@
     "trtr:siemens_reactor[facing=east,fitted=false,running=true]",
     "trtr:siemens_reactor[facing=east,fitted=false,running=false]"
   ],
+  "trtr:signal_wire": [
+    "trtr:signal_wire[color=white,down=true,east=true,north=true,south=true,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=true,south=true,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=true,south=true,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=true,south=true,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=true,south=false,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=true,south=false,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=true,south=false,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=true,south=false,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=false,south=true,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=false,south=true,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=false,south=true,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=false,south=true,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=false,south=false,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=false,south=false,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=false,south=false,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=false,south=false,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=true,east=false,north=false,south=false,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=true,south=true,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=true,south=true,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=true,south=true,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=true,south=true,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=true,south=false,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=true,south=false,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=true,south=false,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=true,south=false,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=false,south=true,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=false,south=true,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=false,south=true,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=false,south=true,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=false,south=false,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=false,south=false,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=false,south=false,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=true,north=false,south=false,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=true,south=true,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=true,south=true,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=true,south=true,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=true,south=true,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=true,south=false,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=true,south=false,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=true,south=false,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=true,south=false,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=false,south=true,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=false,south=true,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=false,south=true,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=false,south=true,up=false,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=false,south=false,up=true,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=false,south=false,up=true,west=false]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=false,south=false,up=false,west=true]",
+    "trtr:signal_wire[color=white,down=false,east=false,north=false,south=false,up=false,west=false]"
+  ],
   "trtr:silica_bricks": [
     "trtr:silica_bricks"
   ],
@@ -5069,6 +5202,11 @@
   ],
   "trtr:slate": [
     "trtr:slate"
+  ],
+  "trtr:sluice_gate": [
+    "trtr:sluice_gate[open=true,powered=true,reach=0]",
+    "trtr:sluice_gate[open=true,powered=true,reach=1]",
+    "trtr:sluice_gate[open=false,powered=true,reach=0]"
   ],
   "trtr:smithsonite_ore": [
     "trtr:smithsonite_ore[grade=poor]",
@@ -5266,6 +5404,12 @@
     "trtr:storage_flag[facing=west]",
     "trtr:storage_flag[facing=east]"
   ],
+  "trtr:storage_shelf": [
+    "trtr:storage_shelf[facing=north]",
+    "trtr:storage_shelf[facing=south]",
+    "trtr:storage_shelf[facing=west]",
+    "trtr:storage_shelf[facing=east]"
+  ],
   "trtr:sugar_beet": [
     "trtr:sugar_beet[age=0]",
     "trtr:sugar_beet[age=2]",
@@ -5418,6 +5562,16 @@
     "trtr:timber_set[axis=z,propped=true,tarred=true]",
     "trtr:timber_set[axis=z,propped=false,tarred=true]"
   ],
+  "trtr:tote": [
+    "trtr:tote[facing=north,labelled=true]",
+    "trtr:tote[facing=north,labelled=false]",
+    "trtr:tote[facing=south,labelled=true]",
+    "trtr:tote[facing=south,labelled=false]",
+    "trtr:tote[facing=west,labelled=true]",
+    "trtr:tote[facing=west,labelled=false]",
+    "trtr:tote[facing=east,labelled=true]",
+    "trtr:tote[facing=east,labelled=false]"
+  ],
   "trtr:tower_crossarm": [
     "trtr:tower_crossarm[insulators=0,turn=0]",
     "trtr:tower_crossarm[insulators=0,turn=1]",
@@ -5469,6 +5623,14 @@
     "trtr:transformer_coil[facing=east,fill=0]",
     "trtr:transformer_coil[facing=east,fill=1]",
     "trtr:transformer_coil[facing=east,fill=2]"
+  ],
+  "trtr:transmitter": [
+    "trtr:transmitter[facing=north,powered=true]",
+    "trtr:transmitter[facing=east,powered=true]",
+    "trtr:transmitter[facing=south,powered=true]",
+    "trtr:transmitter[facing=west,powered=true]",
+    "trtr:transmitter[facing=up,powered=true]",
+    "trtr:transmitter[facing=down,powered=true]"
   ],
   "trtr:treadle_lathe": [
     "trtr:treadle_lathe[facing=north,running=true]",

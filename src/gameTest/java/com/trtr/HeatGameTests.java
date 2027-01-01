@@ -167,6 +167,17 @@ public class HeatGameTests {
         helper.assertTrue(com.trtr.process.KilnRules.ceramicStage(wet) == com.trtr.process.KilnRules.CeramicStage.RAW
                 && com.trtr.process.KilnRules.ceramicStage(dry) != com.trtr.process.KilnRules.CeramicStage.RAW, "Green wood bakes no brick at " + wet + " K, dry wood does at " + dry);
 
+        // A vat of hot water left alone is as cool as one that was watched.
+        helper.setBlock(out, FluidModule.block(VesselKind.STONEWARE_VAT));
+        VesselBlockEntity vat = helper.getBlockEntity(out);
+        double[] kelvins = new double[2];
+        for (int i = 0; i < 2; i++) {
+            vat.setSolution(Solution.water(2000).atTemperature(360));
+            if (i == 0) for (int second = 0; second < 40; second++) vat.stepSecond(); else vat.away(40);
+            kelvins[i] = vat.solution().temperatureK();
+        }
+        helper.assertTrue(kelvins[0] < 340 && Math.abs(kelvins[0] - kelvins[1]) < 0.01, "Watched " + kelvins[0] + " K, left alone " + kelvins[1] + " K");
+
         helper.setBlock(kilnAt.above(), HeatModule.RECUPERATOR.get());
         helper.setBlock(other.above(), Blocks.BRICKS);
         for (int i = 0; i < 16; i++) {

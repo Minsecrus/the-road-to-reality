@@ -359,7 +359,18 @@ public class HeavyIndustryGameTests {
         blastFor(furnace, 60);
         helper.assertTrue(furnace.isLit() && furnace.hearthIronMol() < BlastFurnaceBlockEntity.HEARTH_IRON_MOL, "Half full and running");
         helper.assertBlockPresent(IronworksModule.BLAST_TUYERE.get(), TUYERE);
-        furnace.blowOut();
+        // The blast stops, or everybody goes away: the hearth lives on its heat for a good while, then sets. Away or watched is the same.
+        tag = furnace.saveWithoutMetadata(helper.getLevel().registryAccess());
+        int banked = 0;
+        while (!furnace.frozen() && banked < 20000) {
+            furnace.stepSecond();
+            banked++;
+        }
+        helper.assertTrue(banked > 400 && furnace.frozen() && !furnace.isLit(), "Off the blast it lasts a good many minutes, not for ever: " + banked + " s");
+        tag.putLong("asleep", helper.getLevel().getGameTime() - 20L * (banked + 60));
+        furnace.loadWithComponents(tag, helper.getLevel().registryAccess());
+        furnace.catchUp();
+        helper.assertTrue(furnace.frozen(), "Nobody there for as long: set just the same");
         for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(1, 1, 1), new BlockPos(7, 4, 7))) helper.setBlock(pos, Blocks.AIR);
         clearAbove(helper);
         clearDrops(helper);

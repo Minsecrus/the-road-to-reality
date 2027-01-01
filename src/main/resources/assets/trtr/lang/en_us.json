@@ -6577,5 +6577,7 @@
   "jade.trtr.drying_rack.wood.3": "Firewood dry, ready to take down",
   "trial.trtr.long": "Hot enough (%s), but this load drinks heat: a hearth full of %s will not see it through. Keep feeding the fire, use bellows, or load less",
   "screen.trtr.kiln.try.dry": "dry the firewood first",
-  "screen.trtr.kiln.try.lower_shelf": "move what needs the hotter fire to the lower shelf"
+  "screen.trtr.kiln.try.lower_shelf": "move what needs the hotter fire to the lower shelf",
+  "showcase.trtr.rig.drying_wood": "Drying firewood",
+  "showcase.trtr.rig.drying_wood.hint": "Green firewood against a hot kiln, on a rack beside it and out in the wind; a recuperator sits on the kiln\nThe ends turn pale as it dries"
 }

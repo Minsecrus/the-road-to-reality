@@ -285,10 +285,9 @@ public abstract class FurnaceBlockEntity extends BlockEntity implements com.trtr
         if (capacity <= 0) return;
         double kelvin = smoke.temperatureK() - here.draughtMol() * com.trtr.process.Combustion.AIR_J_PER_K * (here.airK() - here.ambientK()) / capacity;
         double left = capacity * (kelvin - com.trtr.process.Solutions.BOILING_K);
-        for (BlockPos at = worldPosition; left > 0; at = at.above()) {
+        if (left > 0) left -= com.trtr.heat.WasteHeat.offer(server, worldPosition, left, kelvin);
+        for (BlockPos at = flueAt().above(); left > 0 && server.getBlockState(at).is(com.trtr.block.entity.KilnBlockEntity.CHIMNEY); at = at.above()) {
             left -= com.trtr.heat.WasteHeat.offer(server, at, left, kelvin);
-            BlockState next = server.getBlockState(at.above());
-            if (!next.is(com.trtr.block.entity.KilnBlockEntity.CHIMNEY)) return;
         }
     }
 

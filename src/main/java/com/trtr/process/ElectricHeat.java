@@ -27,7 +27,8 @@ public final class ElectricHeat {
     public static final double SLIME_HOLD_K = 1350;
     /** 石墨化：生电极在电阻炉里自己当电阻，烧到 2800 K。 */
     public static final double GRAPHITISING_K = 2800;
-    public static final double GRAPHITISING_WATTS = 20_000;
+    /** 料自己当电阻，电流走得进去多少是炉子定的，和电弧炉一样大：碳化硅每千克要吃近二十 MJ，小了一炉要烧半个钟头。 */
+    public static final double GRAPHITISING_WATTS = 60_000;
 
     /** 阿奇逊炉（docs/014 M4e 碳化硅）：电阻炉装砂和焦炭，2500 K 保温同样的 60 秒。 */
     public static final double CARBORUNDUM_K = 2500;

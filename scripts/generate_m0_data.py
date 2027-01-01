@@ -68,11 +68,11 @@ def drying_rack(hide=None):
                  u=('fire/pole', [0, 0, 1.5, 16], 90), d=('fire/pole', [3, 0, 4.5, 16], 90))
         for x in (1, 13):
             rack.box(x - 0.25, y - 0.5, 6.25, x + 2.25, y + 2, 9.25, 'trim:rope')
-    if hide in ('green', 'pale', 'firewood'):  # four split billets leaning across the frame
+    if hide in ('green', 'pale', 'firewood'):  # four split billets leaning in front of the frame, the split face out
         end = {'green': 'green_firewood_stack_end', 'pale': 'green_firewood_stack_end_half', 'firewood': 'firewood_stack_end'}[hide]
-        side = 'green_firewood_stack_side' if hide == 'green' else 'firewood_stack_side'
-        for n, x in enumerate((3, 5.75, 8.5, 11)):
-            rack.box(x, 2, 8, x + 2, 13.5 - n % 2, 10, side, u=(end, [1, 1, 3, 3]), d=(end, [1, 1, 3, 3]))
+        face = {'green': 'trim:dark_oak', 'pale': ('green_firewood_stack_side', [0, 11, 12, 15], 90), 'firewood': ('firewood_stack_side', [0, 11, 12, 15], 90)}[hide]
+        for n, x in enumerate((3, 5.5, 8, 10.5)):
+            rack.box(x, 1, 4.5 + n % 2 * 0.25, x + 2.25, 13 - n % 3, 6.5, 'trim:dark_oak', n=face, s=face, u=(end, [1, 1, 4, 4]), d=(end, [1, 1, 4, 4]))
     elif hide:
         rack.box(2.5, 2, 7.5, 13.5, 13.5, 7.5, f'fire/hide_{hide}', only='ns', n=(f'fire/hide_{hide}', [0, 0, 16, 16]),
                  s=(f'fire/hide_{hide}', [16, 0, 0, 16]))

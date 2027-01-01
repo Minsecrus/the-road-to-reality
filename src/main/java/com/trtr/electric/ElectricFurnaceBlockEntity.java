@@ -41,7 +41,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <pre>
  * 电阻炉  设定 400～1500 K，设多少保持多少。处理阳极泥（≥1300 K：银、金、少量铂，硒进相邻有水的容器）；
- *         装的全是生电极时改作石墨化炉，20 kW、2800 K，保持 60 秒成石墨电极
+ *         装的全是生电极时改作石墨化炉，60 kW、2800 K，保持 60 秒成石墨电极
  * 电弧炉  要石墨电极（一根烧 10 分钟）；设定 1500～3300 K；炉料按成分装入，
  *         铬、锰、镍、铁的矿和磷灰石在里面被碳还原，炭给够了硅石也还原（硅铁）；CO 排到空气里，
  *         磷蒸气进相邻有水的容器冷凝。正下方放着钢包时，出炉的金属直接流进钢包
@@ -57,6 +57,8 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
     public static final int MAX_ELECTRODES = 3;
     /** 漏斗口：阿奇逊炉一炉至多添这么多 mol 二氧化硅，炭按 1:3 跟上；电弧炉添到容量的一半。 */
     public static final double SILICA_PORT_MOL = 40;
+    /** 漏斗口：阳极泥和生电极一次至多存这么多件。冷料堆满了，这点功率半天也烧不热。 */
+    public static final int PORT_PIECES = 16;
 
     private final class Node implements ElectricNode {
         @Override
@@ -396,7 +398,9 @@ public class ElectricFurnaceBlockEntity extends FurnaceBlockEntity implements El
         if (!accepts(one) || one.isDamageableItem() || com.trtr.fluid.FluidItems.capacity(one) > 0) return false;
         if (kind() == Kind.ARC) {
             if (!one.is(ElectricModule.GRAPHITE_ELECTRODE.get()) && furnace.contents().totalMoles() > ElectricHeat.ARC_CAPACITY_MOL / 2) return false;
-        } else if (!one.is(ElectricModule.ANODE_SLIME.get()) && !one.is(ElectricModule.GREEN_ELECTRODE.get())) {
+        } else if (one.is(ElectricModule.ANODE_SLIME.get()) || one.is(ElectricModule.GREEN_ELECTRODE.get())) {
+            if (inputs.stream().mapToInt(ItemStack::getCount).sum() >= PORT_PIECES) return false;
+        } else {
             Mixture charge = chargeMixture();
             Mixture added = Compositions.of(one);
             double silica = charge.amountOf(TRTRSubstances.SILICA);
