@@ -8,6 +8,7 @@ import com.trtr.TRTR;
 import com.trtr.civ.CivModule;
 import com.trtr.civ.Civilization;
 import com.trtr.process.SettlerRules;
+import com.trtr.process.TownRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -180,7 +181,15 @@ public final class Settlements {
         int settled = 0;
         boolean unsalted = false;
         boolean attended = attended(level, settlement);
-        java.util.Set<String> taught = away == null && survey.school()
+        // Water by the pail (Amenities): who has not been to the well gets his from what the others bring; the well may have less than that.
+        Amenities places = Amenities.of(level, settlement);
+        boolean springs = survey.water() && !places.water().isEmpty();
+        int waiting = springs ? (int) present.stream().filter(resident -> resident.settledDay() < day && !resident.drankOn(day - 1)).count() : 0;
+        int served = waiting == 0 ? 0 : (int) Math.round(places.fetch(level, waiting * TownRules.WATER_MB) / TownRules.WATER_MB);
+        boolean freezing = !household.warm() && com.trtr.fluid.Atmosphere.meanK(level, settlement.center()) < TownRules.COLD_SICK_K;
+        int parched = 0;
+        // Books are read in the evening: by no light, not at all.
+        java.util.Set<String> taught = away == null && survey.school() && household.lit()
                 ? ScribeBooks.taught(level, settlement) : java.util.Set.of();
         if (away != null) away.wouldLeave = false; // only how things stand on the last day counts
         for (SettlerEntity resident : present) {
@@ -195,6 +204,12 @@ public final class Settlements {
                     survey.mercury(), away != null);
             // 脏了的地方也一样：烟尘、酸雨每天放倒一部分人，不是所有人一起倒下。
             if (polluted && !sick && (index + day) % SettlerRules.FOUL_AIR_SHARE == 0) resident.fallIll();
+            boolean dry = springs && !resident.drankOn(day - 1) && served-- <= 0;
+            if (dry) parched++;
+            if (!sick && (dry && (index + day) % TownRules.DRY_SICK_SHARE == 0 || freezing && (index + day) % TownRules.COLD_SICK_SHARE == 0)) {
+                resident.fallIll();
+                sick = true;
+            }
             if (sick) ill++;
             boolean fed = settlement.eatRation(level, day);
             if (!fed) hungry++;
@@ -206,7 +221,9 @@ public final class Settlements {
                     polluted || resident.poisonedToday(), resident.attackedToday(), door, survey.water(),
                     survey.safe(), household.market(), household.choice(), household.warm());
             if (resident.profession() != null && taught.contains(resident.profession().id())) resident.study();
-            boolean leaving = resident.endDay(needs, settlement.moralePenalty(), paid, infirmary);
+            int hardship = (household.lit() ? 0 : TownRules.DARK_PENALTY) + (dry ? TownRules.DRY_PENALTY : 0);
+            boolean leaving = resident.endDay(needs, settlement.moralePenalty() + hardship, paid, infirmary);
+            leaving |= resident.night(!household.warm(), !household.lit(), dry) && away == null;
             resident.settled(day, housed);
             if (away != null) {
                 away.wouldLeave |= resident.holdOut();
@@ -222,7 +239,10 @@ public final class Settlements {
             away.ill += ill;
             if (hungry > 0) away.hungryDays++;
             if (unsalted) away.unsaltedDays++;
-        } else if (ill > 0 && day - settlement.waterWarnedDay >= SettlerRules.WATER_WARNING_DAYS) {
+        } else if (parched > 0 && day - settlement.waterWarnedDay >= SettlerRules.WATER_WARNING_DAYS) {
+            settlement.waterWarnedDay = day;
+            notify(level, settlement, Component.translatable("message.trtr.water_short", parched));
+        } else if (survey.badWell() != null && ill > 0 && day - settlement.waterWarnedDay >= SettlerRules.WATER_WARNING_DAYS) {
             settlement.waterWarnedDay = day;
             BlockPos well = survey.badWell();
             notify(level, settlement, Component.translatable(survey.foulWater() ? "message.trtr.water_foul" : "message.trtr.water_mercury",
@@ -395,7 +415,7 @@ public final class Settlements {
     }
 
     private static void leave(ServerLevel level, Settlement settlement, SettlerEntity resident) {
-        String reason = resident.hungryDays() >= SettlerRules.STARVE_DAYS ? "settler_left_hungry" : "settler_left_unhappy";
+        String reason = resident.hungryDays() >= SettlerRules.STARVE_DAYS ? "settler_left_hungry" : resident.thirsty() ? "settler_left_thirsty" : "settler_left_unhappy";
         notify(level, settlement, Component.translatable("message.trtr." + reason, resident.getName()));
         takeShare(level, settlement);
         settlement.removeResident(resident.getUUID());

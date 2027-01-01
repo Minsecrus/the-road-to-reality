@@ -342,6 +342,7 @@
     "trtr:mimic_panel",
     "trtr:auxiliary_relay",
     "trtr:leakage_relay",
-    "trtr:earth_electrode"
+    "trtr:earth_electrode",
+    "trtr:standpipe"
   ]
 }

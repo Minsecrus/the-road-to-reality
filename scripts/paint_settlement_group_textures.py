@@ -212,6 +212,31 @@ def blueprint() -> Image.Image:
     )
 
 
+def survey_drawing() -> Image.Image:
+    """A flat sheet with a house in plan and the two corners it was measured from, a measuring cord across it."""
+    img = item(
+        PAPER,
+        "................",
+        "................",
+        ".pppppppppppppa.",
+        ".pkppppppppppqa.",
+        ".ppcccccccccpqa.",
+        ".ppcppppcpppcqa.",
+        ".ppcppppcpppcqa.",
+        ".ppcppppppppcqa.",
+        ".ppcpppccccccqa.",
+        ".ppcppppppppcqa.",
+        ".ppcppppcpppcqa.",
+        ".ppccccpcccccqa.",
+        ".ppppppppppppka.",
+        ".qqqqqqqqqqqqqa.",
+        ".aaaaaaaaaaaaaa.",
+        "................",
+    )
+    clip(img, {"y": ROPE["a"], "Y": ROPE["b"]}, ("y.........", ".yY.......", "...yY.....", ".....yY...", ".......yY.", ".........y"), 3, 5)
+    return img
+
+
 RING = ("..hhhl..", ".hl..lm.", "hl....lm", "h......m", "l......m", "lm....md", ".lm.....", "..mmd...")
 
 
@@ -1286,6 +1311,7 @@ def build_items() -> dict[str, Image.Image]:
         "blueprint": blueprint(),
         "copper_ring": copper_ring(),
         "brake_gear": brake_gear(),
+        "survey_drawing": survey_drawing(),
         "raw_coin_mold": paint_coin_mold(RAW_CLAY),
         "coin_mold": paint_coin_mold(FIRED_CLAY),
         **{f"{kind}_flag": flag_item(kind) for kind in FLAGS},

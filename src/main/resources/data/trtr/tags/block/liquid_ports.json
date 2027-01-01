@@ -79,6 +79,7 @@
     {
       "id": "trtr:pipe_mouth",
       "required": false
-    }
+    },
+    "trtr:standpipe"
   ]
 }

@@ -17,7 +17,7 @@ public enum Hall {
     GRID("grid"), ORGANIC("organic"), PETROLEUM("petroleum", "polymer", "engine"), ELECTRONICS("circuit", "vacuum", "semiconductor"),
     AUTOMATION("control", "signal"),
     NUCLEAR("radiation", "reactor"),
-    ENVIRONMENT("environment"), SETTLER("settler", "civ", "barge", "storage", "upkeep"), KNOWLEDGE("knowledge", "arms"),
+    ENVIRONMENT("environment"), SETTLER("settler", "civ", "barge", "storage", "upkeep", "town"), KNOWLEDGE("knowledge", "arms"),
     /** Whatever belongs to a module no hall claims: content added after this layout was written. */
     ANNEX;
 
