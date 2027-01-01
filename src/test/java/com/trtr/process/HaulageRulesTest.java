@@ -19,6 +19,28 @@ class HaulageRulesTest {
         return Double.POSITIVE_INFINITY;
     }
 
+    /** 人和牲口只有那么大的劲：路越好装得越多，超载不划算；行商和自己的牛车是同一头牛。 */
+    @Test
+    void aBeastPullsWhatTheRoadLetsItPull() {
+        double field = EngineRules.rolling(RoadRules.Surface.NONE), earth = EngineRules.rolling(RoadRules.Surface.EARTH), paved = EngineRules.rolling(RoadRules.Surface.PAVED);
+        for (Muscle.Beast beast : new Muscle.Beast[] {Muscle.Beast.OX, Muscle.Beast.HORSE, Muscle.Beast.DONKEY}) {
+            double best = HaulageRules.cartBest(earth, beast), moved = best * HaulageRules.cartSpeed(earth, beast, best);
+            for (double kg : new double[] {0.5 * best, 2 * best}) assertTrue(kg * HaulageRules.cartSpeed(earth, beast, kg) < moved, beast + " moves more with " + best + " kg than with " + kg);
+            assertEquals(Muscle.STRIDE * beast.pace, HaulageRules.cartSpeed(earth, beast, best), 1e-9, "There it walks the pace it can keep all day");
+            assertTrue(HaulageRules.cartBest(paved, beast) > 3.5 * best && HaulageRules.cartBest(field, beast) < 0.5 * best, "A road is worth several beasts");
+        }
+        assertEquals(1000, HaulageRules.cartBest(earth, Muscle.Beast.OX), 100, "One ox draws about a tonne on a dirt road");
+        Way road = new Way(0, 1000, 0, 0, 0, 0), street = new Way(0, 0, 0, 1000, 0, 0);
+        assertEquals(HaulageRules.cartBest(earth, Muscle.Beast.OX), Freight.cheapest(road).capacityKg(), 1e-9, "The carrier's ox is no stronger than yours");
+        assertTrue(Freight.cheapest(street).perKg() < 0.4 * Freight.cheapest(road).perKg());
+        assertEquals(earth, RoadRules.rolling(RoadRules.Surface.EARTH.quality()), 1e-9);
+        assertTrue(RoadRules.rolling(0.5) < earth && RoadRules.rolling(0.5) > EngineRules.rolling(RoadRules.Surface.GRAVEL) && RoadRules.rolling(1) == paved && RoadRules.rolling(0) == field);
+        // A man with a barrow: a couple of hundredweight on dirt, most of a tonne on flags; what he pushes he pays for by the metre.
+        assertTrue(HaulageRules.barrowPace(earth, 215) > 0.45 && HaulageRules.barrowPace(earth, 215) < 0.55 && HaulageRules.barrowPace(paved, 900) > 0.45);
+        assertTrue(HaulageRules.barrowPace(earth, 1300) <= 0.051, "Overloaded it only creeps");
+        assertEquals(120, HaulageRules.barrowJoules(earth, 215), 5);
+    }
+
     @Test
     void aTrainIsAsLongAsItsEngineCanPullAndStop() {
         double cart = HaulageRules.CART_TONNES + 2;

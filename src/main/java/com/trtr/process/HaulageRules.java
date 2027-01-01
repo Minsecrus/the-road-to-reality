@@ -19,7 +19,7 @@ public final class HaulageRules {
         return Muscle.STRIDE * beast.paceAgainst(draught(rolling, CART_KG + kg));
     }
 
-    /** 这样的路上装多少一天运得最多，千克：拉起来正好是它拉得住一整天的那个力，再多就慢得不划算了。 */
+    /** 这样的路上装多少合适，千克：拉起来正好是它拉得住一整天的那个力。一天运得最多的也就在这附近，再多就慢得不划算了。 */
     public static double cartBest(double rolling, Muscle.Beast beast) {
         return Math.max(0, beast.pull / (rolling * GRAVITY) - CART_KG);
     }

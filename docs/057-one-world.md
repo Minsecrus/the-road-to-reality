@@ -61,6 +61,7 @@
 | `ironworks.Castings.flaw`、`MechanicalBlockEntity.strainCylinder` | 成形 | 一切受力的铸件，探伤 |
 | `network.PowerNode` | 力 | 水轮、风车、蒸汽机、电动机和所有工作机 |
 | `process.Wear`、`power.Journal`、`process.Muscle` | 力 | 一切会磨的东西，一切要上油的机器，一切靠人和牲口使劲的活 |
+| `fit.Serviced.due`、`process.Vibration` | 力 | 检修牌和维修工、一切会坏的设备；听棒、变送器、记录仪 |
 | `fit.Parts.size`、`process.Fits` | 成形 | 零件装上去松多少：轴瓦、气缸；磨多快由力那边算 |
 | `measure.Measured` 与 `Quantity` | 看与算 | 仪器、传感器、调节器、面板、记录 |
 | `signal.SignalLines` | 电与信号 | 变送器、记录仪、调节器、执行机构，和自己想听信号、送信号的设备 |

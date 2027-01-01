@@ -324,6 +324,7 @@
     "trtr:fluoroscope",
     "trtr:tungsten_lamp",
     "trtr:gas_filled_lamp",
-    "trtr:fluorescent_lamp"
+    "trtr:fluorescent_lamp",
+    "trtr:drip_oiler"
   ]
 }

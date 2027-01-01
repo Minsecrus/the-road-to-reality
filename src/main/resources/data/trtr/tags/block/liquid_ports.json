@@ -75,6 +75,7 @@
     "trtr:etching_sink",
     "trtr:heavy_water_cell",
     "trtr:fermenter",
-    "trtr:ice_plant"
+    "trtr:ice_plant",
+    "trtr:drip_oiler"
   ]
 }

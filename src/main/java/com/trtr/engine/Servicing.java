@@ -153,12 +153,14 @@ final class Servicing {
             return taken;
         }
         if (liquid.waterMb() > 0.01 * volume) return 0;
-        if (all(solutes, EngineRules::isLubricant)) {
+        // What the column cuts is never quite clean: mostly lubricant goes to the sump, fuel with a little of it in to the tank.
+        boolean oils = all(solutes, oil -> EngineRules.isFuel(oil) || EngineRules.isLubricant(oil));
+        if (oils && com.trtr.process.PetroleumRules.lubricant(solutes) || all(solutes, EngineRules::isLubricant)) {
             double taken = Math.min(volume, motor.freeOilMb());
             motor.addOil(taken);
             return taken;
         }
-        if (motor.model.cycle == Cycle.GAS || !all(solutes, EngineRules::isFuel)) return 0;
+        if (motor.model.cycle == Cycle.GAS || !oils) return 0;
         double taken = Math.min(volume, motor.freeFuelMb());
         motor.addFuel(solutes.scaled(taken / volume));
         return taken;

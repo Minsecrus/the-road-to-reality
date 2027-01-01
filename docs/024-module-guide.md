@@ -186,6 +186,10 @@ public final class BronzeModule {
 | 新皮带拉得动多少 | `PulleyBlockEntity.registerBelt(物品 id, N)`，物品另加标签 `trtr:drive_belts` |
 | 会磨的东西 | 规律只在 `process.Wear`：滑动 `rubbed`，啃料 `ground`，炉衬 `brick`；机器自己只记失去了多少。刀刃钝了写 `forge.Workpieces.setWear`，有尺寸的零件磨松了直接改它的尺寸 `fit.Parts.sized` |
 | 接轴机器的轴承：上油、磨损、拆修 | 继承 `MechanicalBlockEntity` 就有（`journal()`）。泵和气缸覆写 `leaks()`，松了就少出活；自己有油底壳的覆写 `sump()`。铁机器换得上的瓦加标签 `trtr:bearing_shells`，滚动的再加 `trtr:rolling_bearings` |
+| 哪台机器该修、修什么、要什么 | 问 `fit.Serviced.due(方块实体)`，返回 `Repair`：样子、做什么、多急、先要停机还是放空、要哪样东西几件、`work().by(拿着东西的人)`。轴上的机器自己还有别的会坏，覆写 `ailment()`；不在轴上的直接实现 `Serviced`。只说看得见听得见的毛病 |
+| 机器自己会抖（锤、单缸机） | 覆写 `beat()`，合轴跳几毫米；听棒和振动测点（`Quantity.VIBRATION`）都从 `MechanicalBlockEntity.heard()` 来 |
+| 直流电机的电刷 | 继承 `WoundMachineBlockEntity`，`commutated()` 返回 true，每秒调 `wearBrushes()`，`brushesSpent()` 时断电 |
+| 靠人推、牲口拉的东西走多快、费多少饭 | `process.Muscle.Beast.paceAgainst(阻力)`，乘 `Muscle.STRIDE` 是格每秒；功换疲劳用 `Muscle.exhaustion`；哪种动物是哪种牲口问 `SourceBlockEntity.beast(实体)` |
 | 凸轮轴带的机器 | `pushedBy()` 是顶着它的凸块，`lifted(ratio)` 是这一秒顶了几次，阻力用 `Cam.torque` |
 | 被腐蚀的金属容器能补 | 实现 `fluid.Patching.Walled` |
 | 人手、牲口干的活累多少 | `process.Muscle.exhaustion(焦, 手臂或腿)`；牲口的力和步子在 `Muscle.Beast` |

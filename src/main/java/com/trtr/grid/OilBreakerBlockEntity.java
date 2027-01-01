@@ -126,7 +126,37 @@ public class OilBreakerBlockEntity extends ElectricBlockEntity implements Electr
 
     @Override
     public boolean wants(ItemStack held) {
-        return held.is(GridModule.INSULATING_OIL);
+        return held.is(GridModule.INSULATING_OIL) || held.getItem() instanceof com.trtr.petroleum.OilCanItem || !lubricating(held).isEmpty();
+    }
+
+    /** 一份油多少，mB：一件矿物油、一壶、一陶罐都是这么多。 */
+    private static final double SHARE_MB = com.trtr.process.PetroleumRules.LAMP_TANK_MB;
+
+    /** 罐子里装的润滑油；别的是空的。 */
+    private static com.trtr.chem.Solution lubricating(ItemStack held) {
+        com.trtr.chem.Solution inside = com.trtr.fluid.FluidItems.capacity(held) > 0 ? com.trtr.fluid.FluidItems.content(held) : com.trtr.chem.Solution.EMPTY;
+        return inside.waterMb() <= 0.01 * inside.volumeMb() && com.trtr.process.PetroleumRules.lubricant(com.trtr.chem.Oils.layer(inside)) ? inside : com.trtr.chem.Solution.EMPTY;
+    }
+
+    /** 从手里的东西倒出至多 shares 份油，不够一份的不倒。返回倒了几份。 */
+    private static int pour(Player player, ItemStack held, int shares) {
+        if (held.is(GridModule.INSULATING_OIL)) {
+            int poured = Math.min(shares, held.getCount());
+            held.consume(poured, player);
+            return poured;
+        }
+        if (held.getItem() instanceof com.trtr.petroleum.OilCanItem) {
+            int poured = Math.min(shares, (int) ((com.trtr.petroleum.OilCanItem.oilMb(held) + 1) / SHARE_MB));
+            com.trtr.petroleum.OilCanItem.pourOut(held, poured * SHARE_MB);
+            return poured;
+        }
+        com.trtr.chem.Solution inside = lubricating(held);
+        int poured = Math.min(shares, (int) ((inside.volumeMb() + 1) / SHARE_MB));
+        if (poured > 0 && !player.hasInfiniteMaterials()) {
+            double left = Math.max(0, 1 - poured * SHARE_MB / inside.volumeMb());
+            com.trtr.fluid.FluidItems.setContent(held, left * inside.volumeMb() < 1 ? com.trtr.chem.Solution.EMPTY : inside.scaled(left));
+        }
+        return poured;
     }
 
     /** 灌油；油里炭多了，新油灌进去，旧的放掉。 */
@@ -140,12 +170,15 @@ public class OilBreakerBlockEntity extends ElectricBlockEntity implements Electr
             player.displayClientMessage(status(), true);
             return;
         }
+        int poured = pour(player, held, oil >= OIL ? OIL : OIL - oil);
+        if (poured <= 0) {
+            player.displayClientMessage(status(), true);
+            return;
+        }
         if (oil >= OIL) {
             oil = 0;
             breaks = 0;
         }
-        int poured = Math.min(OIL - oil, held.getCount());
-        held.consume(poured, player);
         oil += poured;
         setChanged();
         level.playSound(null, worldPosition, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 1.0F, 0.8F);
