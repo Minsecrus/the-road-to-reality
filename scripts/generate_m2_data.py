@@ -226,6 +226,7 @@ t = {
  'message.trtr.not_enough_metal': ('铜液不够浇这一件', 'Not enough melt for this mold'),
  'message.trtr.nothing_to_skim': ('没有渣可扒', 'Nothing to skim'),
  'message.trtr.crucible_full': ('坩埚装满了', 'The crucible is full'),
+ 'message.trtr.crucible_needs_charcoal': ('剩下的地方要留给木炭：这锅矿还缺 %s 块，从顶面加', 'The room left is for charcoal: this charge still wants %s pieces, added from the top'),
  'message.trtr.fuel_goes_in_side': ('木柴从侧面的炉膛加', 'Firewood goes in the firebox on the side'),
  'message.trtr.charge_goes_on_top': ('炉料从顶面的炉口装', 'Charge goes in through the mouth on top'),
  'message.trtr.bellows_no_furnace': ('出风口前面没有坩埚炉', 'There is no crucible furnace in front of the nozzle'),
