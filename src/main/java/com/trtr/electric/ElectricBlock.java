@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 电气方块：种类（kind）决定方块实体的行为，方块本身只管朝向、外形和把交互转给方块实体。
  * FACING 朝向放置它的人；电解槽的阴极在它的左手边、阳极在右手边。
  */
-public class ElectricBlock extends Block implements EntityBlock {
+public class ElectricBlock extends Block implements EntityBlock, com.trtr.signal.SignalPort {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 
     private final Enum<?> kind;
@@ -120,7 +120,19 @@ public class ElectricBlock extends Block implements EntityBlock {
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof Handler handler) handler.dropContents();
+        if (level instanceof net.minecraft.server.level.ServerLevel server && !state.is(newState.getBlock()) && contacts()) com.trtr.signal.SignalLines.get(server).detach(pos);
         super.onRemove(state, level, pos, newState, moved);
+    }
+
+    /** 有没有报动作的触点。 */
+    protected boolean contacts() {
+        return kind == ConductorBlockEntity.Kind.FUSE || kind == ConductorBlockEntity.Kind.RELAY || kind == ConductorBlockEntity.Kind.LEAKAGE || kind == ConductorBlockEntity.Kind.CONTACTOR;
+    }
+
+    /** 熔断器、继电器顶上有一对报动作的触点；接触器别的面还听命令。 */
+    @Override
+    public boolean port(BlockState state, Direction side) {
+        return contacts() && (side == Direction.UP || kind == ConductorBlockEntity.Kind.CONTACTOR);
     }
 
     @Override
@@ -130,7 +142,7 @@ public class ElectricBlock extends Block implements EntityBlock {
 
     @Override
     protected boolean isSignalSource(BlockState state) {
-        return kind == ApplianceBlockEntity.Kind.TELEGRAPH || kind == ConductorBlockEntity.Kind.RELAY;
+        return kind == ApplianceBlockEntity.Kind.TELEGRAPH || kind == ConductorBlockEntity.Kind.RELAY || kind == ConductorBlockEntity.Kind.LEAKAGE;
     }
 
     @Override

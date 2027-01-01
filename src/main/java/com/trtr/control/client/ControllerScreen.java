@@ -1,100 +1,107 @@
 package com.trtr.control.client;
 
-import java.util.Locale;
+import static com.trtr.scene.ControllerScene.*;
 
-import static com.trtr.control.ControlModule.plain;
+import java.util.ArrayList;
+import java.util.List;
 
-import com.trtr.control.ControlPayloads;
+import com.trtr.circuit.CircuitModule;
+import com.trtr.control.ControlMenu;
+import com.trtr.control.Panel;
+import com.trtr.process.ControlRules;
+import com.trtr.scene.ControllerScene;
+import com.trtr.scene.PanelArt;
+import com.trtr.scene.SceneCanvas;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
-/**
- * 过程调节器的表盘：左边两分钟的趋势图（绿线是测得的值，黄线是开度），右边七只旋钮。
- * 设定值那条横线和测量线之间的距离就是偏差，调不好的时候这张图自己会说话。
- */
-final class ControllerScreen extends ControlScreen {
-    private static final int CHART_X = 8, CHART_Y = 40, CHART_W = 180, CHART_H = 120;
-    /** 七只旋钮上下排满图的高度。 */
-    private static final int KNOB = 17;
-    /** 旋钮窄一点，右边的数才有地方写。 */
-    private static final int BUTTON = 80;
+/** 过程调节器的柜面：画面见 {@link ControllerScene}。 */
+public final class ControllerScreen extends PanelScreen {
+    private static final int[] KNOBS = {Panel.BAND, Panel.RESET, Panel.CYCLE};
+    /** 只给人看的部件：记录纸、开度表、继电器。 */
+    private static final int PAPER = 101, OPENING = 102, RELAY = 103;
 
-    ControllerScreen(BlockPos pos, CompoundTag data) {
-        super(Component.translatable("block.trtr.process_controller"), pos, data);
+    private final Glide needle = new Glide(), valve = new Glide();
+
+    public ControllerScreen(ControlMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title);
     }
 
     @Override
-    String layout() {
-        return data.getBoolean("on") + "/" + data.getString("measure") + data.getInt("range");
+    boolean offered(ItemStack stack) {
+        return stack.is(Items.PAPER) || stack.is(CircuitModule.RELAY.get()) && data().getInt("life") < 100;
     }
 
     @Override
-    protected void init() {
-        super.init();
-        tearButton();
-        int x = left + CHART_X + CHART_W + 10;
-        int y = top + CHART_Y;
-        knob(x, y, "measure", press -> send(ControlPayloads.MEASURE, 0, 1));
-        knob(x, y + KNOB, "range", press -> send(ControlPayloads.RANGE, 0, 1));
-        knob(x, y + 2 * KNOB, "setpoint", press -> send(ControlPayloads.SETPOINT, 0, by()));
-        knob(x, y + 3 * KNOB, "band", press -> send(ControlPayloads.BAND, 0, by()));
-        knob(x, y + 4 * KNOB, "reset", press -> send(ControlPayloads.RESET, 0, by()));
-        knob(x, y + 5 * KNOB, "cycle", press -> send(ControlPayloads.CYCLE, 0, by()));
-        knob(x, y + 6 * KNOB, "action", press -> send(ControlPayloads.ACTION, 0, 1));
+    protected void paint(SceneCanvas canvas, double t) {
+        CompoundTag data = data();
+        double[] knobs = {held(Panel.BAND, ControlRules.bandTurn(Math.max(1, data.getDouble("band")))), held(Panel.RESET, ControlRules.resetTurn(data.getDouble("reset"))),
+                held(Panel.CYCLE, ControlRules.cycleTurn(Math.max(2, data.getInt("cycle"))))};
+        ControllerScene.paint(canvas, new View(needle.to(fraction(read("reading")), t), setpoint(), valve.to(data.getDouble("output"), t), data.getByteArray("trend"),
+                data.getByteArray("opening"), knobs, held(Panel.ACTION, data.getBoolean("reverse") ? 1 : 0) > .5, data.getBoolean("contact"), 1 - data.getInt("life") / 100.0,
+                data.getBoolean("by_wire"), data.getBoolean("powered"), data.getBoolean("on"), data.getDouble("low"), data.getDouble("high")), t);
     }
 
-    private void knob(int x, int y, String name, Button.OnPress press) {
-        addRenderableWidget(Button.builder(Component.translatable("menu.trtr.control." + name), press).bounds(x, y, BUTTON, 16)
-                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.translatable("menu.trtr.control." + name + "_hint"))).build());
-    }
-
-    private String number(double value, int digits) {
-        return String.format(Locale.ROOT, "%." + digits + "f", value);
+    private double setpoint() {
+        return held(Panel.SETPOINT, fraction(data().getDouble("setpoint")));
     }
 
     @Override
-    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        super.renderBackground(g, mouseX, mouseY, partialTick);
-        int x = left + CHART_X, y = top + CHART_Y;
+    protected void overlay(GuiGraphics graphics, double t) {
+        CompoundTag data = data();
         double low = data.getDouble("low"), high = data.getDouble("high");
-        double reading = data.getDouble("reading"), setpoint = data.getDouble("setpoint");
-        String unit = data.getString("unit");
-        int digits = data.getInt("digits");
+        fitted(graphics, number(read("reading")), SIDE + 6, READ_Y + 4, 50, 0, GLOW);
+        fitted(graphics, number(low + (high - low) * setpoint()), SIDE + 60, READ_Y + 4, 50, 1, RED);
+        double band = ControlRules.band(held(Panel.BAND, ControlRules.bandTurn(Math.max(1, data.getDouble("band"))))), reset = data.getDouble("reset");
+        String[] values = {Math.round(band) + "%", reset <= 0 ? "--" : Math.round(reset) + " s", data.getInt("cycle") + " s"};
+        for (int k = 0; k < 3; k++) fitted(graphics, Component.literal(values[k]), KNOB_X[k] - 18, KNOB_Y + 18, 36, .5, 0xFFF3EFE2);
+        plates(graphics, SIDE, QUANTITY_Y, SIDE, RANGE_Y, SIDE_W, SIDE_W);
+    }
 
-        // 表头：读数、设定值、开度。
-        fitted(g, Component.translatable("menu.trtr.control.reading",
-                Double.isNaN(reading) ? "--" : number(reading, digits) + " " + unit), x, top + 22, 88, ControlClient.INK);
-        fitted(g, Component.translatable("menu.trtr.control.setpoint_is", number(setpoint, digits) + " " + unit),
-                x + 92, top + 22, 94, ControlClient.INK);
-        g.drawString(font, Component.translatable("menu.trtr.control.output_is", (int) Math.round(100 * data.getDouble("output"))),
-                x + CHART_W + 10, top + 22, data.getBoolean("contact") ? 0xFF2C7A3F : ControlClient.INK, false);
-        g.drawString(font, Component.translatable("menu.trtr.control.contact_life", data.getInt("life")),
-                x + CHART_W + 10, top + CHART_Y + CHART_H + 8, data.getInt("life") < 25 ? 0xFFB04A3A : 0xFF6A6355, false);
+    @Override
+    protected List<Part> parts() {
+        CompoundTag data = data();
+        List<Part> parts = new ArrayList<>();
+        List<Component> lines = lines();
+        parts.add(new Part(PAPER, CHART_X, CHART_Y, CHART_W, CHART_H, say("paper")).noting(say("paper_hint")).taking(this::taken));
+        parts.add(part(Panel.TEAR, CHART_X, TEAR_Y, CHART_W, 12, "tear"));
+        parts.add(part(Panel.SETPOINT, RULE_X, CHART_Y, RULE_W + 9, CHART_H, "setpoint"));
+        parts.add(new Part(OPENING, SIDE, OUTPUT_Y, SIDE_W, 24, say("opening")).noting(lines.toArray(Component[]::new)));
+        String[] names = {"band", "reset", "cycle"};
+        for (int k = 0; k < 3; k++) parts.add(part(KNOBS[k], KNOB_X[k] - 18, KNOB_Y - 18, 36, 46, names[k]));
+        parts.add(part(Panel.MEASURE, SIDE, QUANTITY_Y, SIDE_W, 17, "measure"));
+        parts.add(part(Panel.RANGE, SIDE, RANGE_Y, SIDE_W, 17, "range"));
+        parts.add(part(Panel.SWITCH, POWER_X - 2, LOW_Y, 27, 26, "power"));
+        parts.add(new Part(RELAY, RELAY_X, LOW_Y, 58, 24, say("relay", data.getInt("life"))).noting(say(data.getBoolean("by_wire") ? "relay_rests" : "relay_hint")).taking(this::taken));
+        parts.add(new Part(Panel.ACTION, SENSE_X, LOW_Y - 1, 54, 27, say("action")).noting(say(data.getBoolean("reverse") ? "reverse_hint" : "direct_hint")));
+        return parts;
+    }
 
-        // 趋势图。
-        ControlClient.grid(g, x, y, CHART_W, CHART_H, ControlClient.DARK, 0xFF23402E);
-        int mark = y + CHART_H - 1 - (int) Math.round((CHART_H - 2) * Math.clamp((setpoint - low) / Math.max(1e-9, high - low), 0, 1));
-        for (int px = x; px < x + CHART_W; px += 4) g.fill(px, mark, px + 2, mark + 1, 0xFFE0604A);
-        ControlClient.plot(g, x, y, CHART_W, CHART_H, data.getByteArray("opening"), ControlClient.OPENING);
-        ControlClient.plot(g, x, y, CHART_W, CHART_H, data.getByteArray("trend"), ControlClient.TRACE);
-        g.drawString(font, plain(high), x + CHART_W - font.width(plain(high)) - 2, y + 2, 0xFF6E9C7E, false);
-        g.drawString(font, plain(low), x + CHART_W - font.width(plain(low)) - 2, y + CHART_H - 10, 0xFF6E9C7E, false);
-        g.drawString(font, Component.translatable("menu.trtr.control.two_minutes"), x + 2, y + CHART_H - 10, 0xFF6E9C7E, false);
+    @Override
+    double turn(int what, double x, double y) {
+        return switch (what) {
+            case Panel.SETPOINT -> PanelArt.ruleAt(CHART_Y, CHART_H, y);
+            case Panel.BAND -> knob(KNOB_X[0], KNOB_Y, x, y);
+            case Panel.RESET -> knob(KNOB_X[1], KNOB_Y, x, y);
+            case Panel.CYCLE -> knob(KNOB_X[2], KNOB_Y, x, y);
+            case Panel.ACTION -> x < SENSE_X + 27 ? 0 : 1;
+            default -> Double.NaN;
+        };
+    }
 
-        // 旋钮此刻的数，写在按钮右边。
-        int px = left + CHART_X + CHART_W + 10 + BUTTON + 3, py = top + CHART_Y + 4;
-        Component[] values = {Component.translatable("quantity.trtr." + data.getString("measure")), Component.literal(plain(low) + "–" + plain(high)),
-                Component.literal(number(setpoint, digits)), Component.literal(number(data.getDouble("band"), 0) + "%"),
-                Component.literal(data.getDouble("reset") <= 0 ? "--" : number(data.getDouble("reset"), 0) + " s"), Component.literal(data.getInt("cycle") + " s"),
-                Component.translatable(data.getBoolean("reverse") ? "menu.trtr.control.reverse" : "menu.trtr.control.direct")};
-        for (int k = 0; k < values.length; k++) fitted(g, values[k], px, py + k * KNOB, left + WIDTH - 4 - px, ControlClient.INK);
+    @Override
+    int stops(int what) {
+        return what == Panel.ACTION ? 2 : 0;
+    }
 
-        // The first line of the report is what the head of the panel already says; the rest is the tuning and the faults.
-        java.util.List<Component> lines = ControlPayloads.texts(data, minecraft.level.registryAccess());
-        text(g, lines.subList(Math.min(1, lines.size()), lines.size()), left + 8, top + CHART_Y + CHART_H + 8, WIDTH - 16,
-                top + HEIGHT - 6, ControlClient.INK);
+    @Override
+    boolean click(int what, int button) {
+        if (what == Panel.SWITCH) send(what, 0, data().getBoolean("on") ? 0 : 1);
+        else if (what < PAPER) send(what, 0, 1);
+        return false;
     }
 }

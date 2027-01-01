@@ -63,7 +63,7 @@ class SteelAndGlazeTest {
         assertEquals(Strand.LIQUID, SteelCasting.strand(2, 1.1 * two, 80, 1, 0));
         assertEquals(Strand.THIN, SteelCasting.strand(40, 1.1 * many, 80, 1, 0));
         assertEquals(Strand.THIN, SteelCasting.strand(8, 0.25, 80, 1, 1), "steel that still boils leaks");
-        assertTrue(SteelCasting.fastest(2, 120, 1) > com.trtr.steel.StrandRollsBlockEntity.SPEEDS[1], "as it is set when new, two lengths hold whatever a converter pours");
+        assertTrue(SteelCasting.fastest(2, 120, 1) > SteelCasting.SPEEDS[SteelCasting.NEW_SPEED], "as it is set when new, two lengths hold whatever a converter pours");
         double barsPerSecond = two * SteelCasting.IRON_PER_METRE / 10, seconds = 95 / Thermite.ladleCooling(1000);
         assertTrue(barsPerSecond > 1 && barsPerSecond < 2 && barsPerSecond * seconds > 60 && barsPerSecond * seconds < 120, "two lengths of roll just about empty a converter's ladle before it freezes: " + barsPerSecond * seconds);
         assertFalse(SteelCasting.centre(30).voids() > 0);

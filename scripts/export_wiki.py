@@ -473,10 +473,11 @@ def deposits() -> list:
 GROUPS = ['工具', '武器与盔甲', '机器', '零件', '容器与管道', '矿石与岩石', '材料', '建材', '种植与食物', '聚落', '植物与地貌']
 EXACT = {  # what the patterns below would sort wrongly
     '机器': 'ammonia_condenser ventilation_door deacon_reactor regenerator firewood_stack pulley percussion_drill saw trip_hammer water_electrolyser barrel_bellows '
+            'event_recorder hand_station signal_lamp wall_button mimic_panel earth_electrode '
             'caged_bird fuse_box gearbox bell_jar quench_oil thermite_pot carburising_box dross_hole slag_notch water_level_gauge',
     '植物与地貌': 'calamine_violet copper_flower ironwort leadwort thrift saltwort salt_spring loose_stone waste_rock_dump rubble soft_rock sulfide_waste',
     '建材': 'gravel_road packed_road rammed_road slag_road slag_paving wooden_track lean_to gob_fill',
-    '工具': 'chainsaw saw_blade notebook wheelbarrow grass_satchel back_basket ox_cart steam_locomotive barge',
+    '工具': 'insulation_tester chainsaw saw_blade notebook wheelbarrow grass_satchel back_basket ox_cart steam_locomotive barge',
     '零件': 'gauge pressure_gauge water_gauge safety_valve valve_gear barrel_hoop barrel_stave gear_blank cut_gear',
     '材料': 'mercury_flask brine_pot flask_glass red_mud ink_stick'}
 EXACT = {name: group for group, names in EXACT.items() for name in names.split()}

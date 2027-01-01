@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/leakage_relay"
+    },
+    "facing=east": {
+      "model": "trtr:block/leakage_relay",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/leakage_relay",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/leakage_relay",
+      "y": 270
+    }
+  }
+}

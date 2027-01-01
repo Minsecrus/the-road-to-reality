@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/event_recorder"
+    },
+    "facing=east": {
+      "model": "trtr:block/event_recorder",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/event_recorder",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/event_recorder",
+      "y": 270
+    }
+  }
+}

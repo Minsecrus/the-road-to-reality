@@ -70,6 +70,8 @@
 | `fit.Parts.size`、`process.Fits` | 成形 | 零件装上去松多少：轴瓦、气缸；磨多快由力那边算 |
 | `measure.Measured` 与 `Quantity` | 看与算 | 仪器、传感器、调节器、面板、记录 |
 | `signal.SignalLines` | 电与信号 | 变送器、记录仪、调节器、执行机构，和自己想听信号、送信号的设备 |
+| `electric.Insulated` 与 `DeviceInsulation` | 电与信号 | 一切有绕组的用电机器：潮、老、漏电、击穿、摇表都由它管 |
+| `signal.Contacts` | 电与信号 | 开关一类的设备：一对报动作的触点，和从仪表线来的命令 |
 | `control.Throttled` | 阀、汽门、风门的主人：水、热、力。开到几成过多少，由它们自己算 | 执行机构 |
 
 ## 先后

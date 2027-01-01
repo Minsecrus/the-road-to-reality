@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "W",
+    "C",
+    "I"
+  ],
+  "key": {
+    "W": {
+      "item": "trtr:overhead_wire"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "id": "trtr:earth_electrode",
+    "count": 1
+  }
+}

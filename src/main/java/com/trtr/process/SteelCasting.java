@@ -75,6 +75,9 @@ public final class SteelCasting {
     public static final double WATER_PER_BAR = 120;
     /** 拉速至多，m/s：小方坯机的实际上限每分钟七八米，这种细坯能到二十几米。 */
     public static final double MAX_SPEED = 0.45;
+    /** 空手换的几档拉速，m/s。出厂在第二档：两段夹辊、刚出转炉的钢也漏不了。 */
+    public static final double[] SPEEDS = {0.05, 0.10, 0.15, 0.22, 0.32, MAX_SPEED};
+    public static final int NEW_SPEED = 1;
     /** 中间包的水口要高出液相线这么多度才不冻。 */
     public static final double NOZZLE_K = 8;
     /**

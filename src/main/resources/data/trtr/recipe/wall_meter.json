@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IAI",
+    "IBI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "A": {
+      "item": "trtr:ammeter"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    }
+  },
+  "result": {
+    "id": "trtr:wall_meter",
+    "count": 1
+  }
+}

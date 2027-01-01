@@ -140,6 +140,10 @@ public final class BronzeModule {
 | 进口和出口读数不一样的设备 | 覆写 `Heated.measuredK(side)`，或在 `Measured.quantities / measure` 里看 `side`；只用模型里本来就有的数 |
 | 能停在半开的东西（阀、汽门、油门、风门），让执行机构拨得动 | 方块实体实现 `control.Throttled`；没有方块实体的用 `control.Throttles.register` |
 | 往仪表线上送、从仪表线上收 | 方块实现 `signal.SignalPort` 说哪一面有端子，方块实体每秒用 `SignalLines.set` 报它在圈里当什么，用 `milliamps` 读；方块拆掉时 `SignalLines.detach`。要听触点的再实现 `SignalLines.Listener`。数值的规矩在 `process.CurrentLoop`、`Impulses` |
+| 开关一类的设备，顶上报动作、旁边听命令 | `signal.Contacts.tell(level, pos, 合没合)`，状态一变就叫；`Contacts.told` 问有没有哪条线那头按着 |
+| 新的用电机器，绕组会潮、会老、会漏电 | 电网节点实现 `electric.Insulated`，带一份 `DeviceInsulation`：每次结算叫 `settled`，`leakOhms` 交给它，坏了（`!sound()`）就不出力；物品带 `trtr:insulation_state` |
+| 装进控制屏、上事件记录 | 方块实体实现 `control.Watched`（铭牌、此刻的百分数）；会报警的另给一份 `Alarm` |
+| 仪表柜面 | 服务端实现 `control.Panel`，菜单共用 `ControlMenu`；画面用 `scene.PanelArt`，界面继承 `control.client.PanelScreen`（旋钮、指针、横杆的手法都在里面） |
 | 用万用表调得准零点的仪表 | 方块实体实现 `signal.TestLeadsItem.Trimmed` |
 | 放电有限度的储能 | `network.EnergyBuffer.dischargeWatts()` |
 | 不是设备、也量得出来的东西（河水、土、冰） | `measure.Measures.register((level, pos, 量) -> 值或 NaN)`，后登记的先问 |

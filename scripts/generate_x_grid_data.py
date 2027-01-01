@@ -202,7 +202,7 @@ for name in BLOCKS:
     if name in WOUND:
         block_loot(name, [{'rolls': 1, 'conditions': [{'condition': 'minecraft:survives_explosion'}], 'entries': [{
             'type': 'minecraft:item', 'name': f'trtr:{name}', 'functions': [{
-                'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:winding', 'trtr:core_loss']}]}]}])
+                'function': 'minecraft:copy_components', 'source': 'block_entity', 'include': ['trtr:winding', 'trtr:core_loss', 'trtr:insulation_state']}]}]}])
     elif name == 'transformer_coil':
         block_loot(name, [{'rolls': 1, 'conditions': [{'condition': 'minecraft:survives_explosion'}], 'entries': [{
             'type': 'minecraft:item', 'name': f'trtr:{name}', 'functions': [{
@@ -233,8 +233,8 @@ lang({
     'tooltip.trtr.induction_motor': ('只吃 110 V 交流，最多 10 kW；没有电刷。磁场要占电流，旁边配电容器组',
                                      '110 V alternating current only, 10 kW at most; no brushes. Its field takes current of its own: put capacitors beside it'),
     'block.trtr.transformer_coil': ('变压器线圈', 'Transformer Coil'),
-    'tooltip.trtr.transformer_coil': ('两只铁芯对铁芯放，就是一台变压器；拿导线右键绕线，一段 10 圈，蹲下只绕一段；电压比等于圈数比',
-                                      'Two of them, core to core, make a transformer; use wire on it to wind it, ten turns a length, one length at a time while sneaking; the volts go as the turns'),
+    'tooltip.trtr.transformer_coil': ('两只铁芯对铁芯放，就是一台变压器；拿导线右键绕线，一段 10 圈，蹲下只绕一段；电压比等于圈数比。高压的那只淋透了雨会击穿，要搭棚',
+                                      'Two of them, core to core, make a transformer; use wire on it to wind it, ten turns a length, one length at a time while sneaking; the volts go as the turns. A high-voltage one breaks down when the rain has soaked it: keep it under a roof'),
     'block.trtr.mercury_rectifier': ('汞弧整流器', 'Mercury Arc Rectifier'),
     'tooltip.trtr.mercury_rectifier': ('铁芯对着一只变压器线圈放，绕上导线，送出直流；汞弧掉 20 V，圈数要多绕些',
                                        'Core to core with a transformer coil, and wound like one, it gives direct current; the arc takes 20 V, so give it more turns'),

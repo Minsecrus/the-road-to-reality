@@ -48,8 +48,6 @@ import org.jetbrains.annotations.Nullable;
 public class StrandRollsBlockEntity extends MechanicalBlockEntity {
     /** 夹着坯往下拉、剪断，W。 */
     public static final double WATTS = 2000;
-    /** 空手换的几档拉速，m/s。出厂在第二档：两段夹辊、刚出转炉的钢也漏不了。 */
-    public static final double[] SPEEDS = {0.05, 0.10, 0.15, 0.22, 0.32, SteelCasting.MAX_SPEED};
     /** 凝透了的坯到剪子那里，心比皮热，平均一千一百八十摄氏度：比浇锭再开坯的热得多，直接进轧机。 */
     private static final double CUT_K = 1450;
     /** 漏出来的凝在机器里，凉多久才凿得下手，刻。 */
@@ -60,7 +58,7 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
     /** 从拉矫辊往上找到的一整台：几段夹辊，铜模在哪，上面的钢包。 */
     private record Line(int guides, BlockPos mould, @Nullable LadleBlockEntity ladle) {}
 
-    private int setting = 1;
+    private int setting = SteelCasting.NEW_SPEED;
     /** 凑不满一根的钢，和剪下来还没推出去的那根：它后面不再有坯，就是坯尾。 */
     private Mixture pending = Mixture.empty(Heat.AMBIENT_K);
     private ItemStack last = ItemStack.EMPTY;
@@ -95,11 +93,11 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
     /** 人定的，或者红石定的拉速，m/s。红石信号 15 是最快。 */
     public double speed() {
         int signal = level == null ? 0 : level.getBestNeighborSignal(worldPosition);
-        return signal > 0 ? SteelCasting.MAX_SPEED * signal / 15 : SPEEDS[setting];
+        return signal > 0 ? SteelCasting.MAX_SPEED * signal / 15 : SteelCasting.SPEEDS[setting];
     }
 
     public void setSpeed(int step) {
-        setting = Math.floorMod(step, SPEEDS.length);
+        setting = Math.floorMod(step, SteelCasting.SPEEDS.length);
         setChanged();
     }
 
@@ -334,7 +332,7 @@ public class StrandRollsBlockEntity extends MechanicalBlockEntity {
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        setting = Math.floorMod(tag.getInt("speed"), SPEEDS.length);
+        setting = Math.floorMod(tag.getInt("speed"), SteelCasting.SPEEDS.length);
         pending = MixtureNbt.read(tag.getCompound("pending"));
         last = ItemStack.parseOptional(registries, tag.getCompound("last"));
         running = tag.getBoolean("casting");

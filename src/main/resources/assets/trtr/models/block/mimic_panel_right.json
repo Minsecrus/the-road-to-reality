@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "trtr:block/control/wall_side",
+    "trim": "trtr:block/fire/trim"
+  },
+  "elements": [
+    {"from": [0, 7, -0.25], "to": [7, 9, 0.25], "faces": {"north": {"texture": "#trim", "uv": [0, 4, 4, 6]}, "east": {"texture": "#trim", "uv": [0, 4, 0.5, 6]}, "west": {"texture": "#trim", "uv": [0, 4, 0.5, 6], "cullface": "west"}, "up": {"texture": "#trim", "uv": [0, 4, 4, 4.5]}, "down": {"texture": "#trim", "uv": [0, 4, 4, 4.5]}}}
+  ]
+}
