@@ -42,6 +42,8 @@ public final class FurnaceParams {
     public static final double EXTRA_OPENING_LOSS = 0.05;
     /** 干砌的缝里漏进冷风，抽力减半（docs/013 石灰）。 */
     public static final double DRY_DRAUGHT_FACTOR = 0.5;
+    /** 砌筑的炉子，炉排一格见方堆得下一整叠燃料：烧透一窑石灰岩要几十份，不能逼人守着一份份添。 */
+    public static final int MASONRY_FUEL_PER_CELL = 64;
     /** 炉衬寿命，单位 K·秒：超温 40 K 可以撑 5 分钟。 */
     public static final double LINING_CAPACITY = 12000;
     /** 渣开始侵蚀炉衬的温度。 */
@@ -103,7 +105,7 @@ public final class FurnaceParams {
         int grate = Math.max(1, scan.crossSection());
         return builder().grate(grate).stack(scan.height()).tightness(scan.mortared() ? 1.0 : DRY_DRAUGHT_FACTOR)
                 .loss(HEARTH_LOSS_W_PER_K * grate * loss).body(WALL_BODY_J_PER_K * Math.max(1, scan.wallCount()))
-                .fuelCapacity(16 * grate).lining(scan.minRatingK(), scan.lining());
+                .fuelCapacity(MASONRY_FUEL_PER_CELL * grate).lining(scan.minRatingK(), scan.lining());
     }
 
     /** 自然抽风每秒进来的空气，mol，风门算在内。 */
@@ -122,10 +124,10 @@ public final class FurnaceParams {
     public double targetK(FurnaceFuel fuel, double blastMol) {
         if (fuel == null) return b.ambientK;
         if (b.powered) return Math.max(b.ambientK, b.maxTargetK);
-        double air = draughtMol() + (b.blastAllowed ? blastMol : 0);
+        double blast = b.blastAllowed ? blastMol : 0, air = draughtMol() + blast;
         if (air <= 0) return b.ambientK;
-        double pieces = air / fuel.airMol();
-        double gas = pieces * fuel.gasJoulesPerK();
+        double slipped = blast * (1 - fuel.blastShare()), pieces = (air - slipped) / fuel.airMol();
+        double gas = pieces * fuel.gasJoulesPerK() + slipped * Combustion.AIR_J_PER_K;
         double heat = pieces * burntJoules(fuel) + air * Combustion.AIR_J_PER_K * (airK() - b.ambientK);
         return Math.min(b.maxTargetK, b.ambientK + heat / (gas + b.lossWattsPerK));
     }

@@ -90,7 +90,12 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.
     protected void work(double ratio) {
         boolean burning = ratio > 0 && fuelKJ > 0 && charge.contains(SynthesisSubstances.GIBBSITE);
         if (burning) {
+            double carbon = Math.min(fuelKJ, Bayer.KILN_FUEL_KW * ratio) / KJ_PER_CARBON_MOL;
             fuelKJ = Math.max(0, fuelKJ - Bayer.KILN_FUEL_KW * ratio);
+            if (level instanceof net.minecraft.server.level.ServerLevel server) {
+                flue.second(server, worldPosition, com.trtr.process.Combustion.flueGas(Mixture.of(temperature, TRTRSubstances.CARBON, carbon),
+                        carbon / com.trtr.process.Combustion.OXYGEN_IN_AIR * 1.3, 0.03)); // three tenths more air than it needs, like any hand-fired grate
+            }
         }
         temperature = Bayer.kilnStep(temperature, ratio, burning, Atmosphere.ambientK(level, worldPosition));
         Bayer.Calcination result = Bayer.calcine(charge, temperature, ratio);
@@ -193,6 +198,7 @@ public class RotaryKilnBlockEntity extends MechanicalBlockEntity implements com.
     }
 
     private boolean shownBurning;
+    private final com.trtr.heat.Flue flue = new com.trtr.heat.Flue();
 
     /** 回转窑的 running 是“烧着”，不只是转着。 */
     @Override

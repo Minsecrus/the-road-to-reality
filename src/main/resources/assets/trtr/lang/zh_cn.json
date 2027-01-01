@@ -2613,7 +2613,7 @@
   "substance.trtr.borax": "硼砂",
   "substance.trtr.boron_trioxide": "氧化硼",
   "substance.trtr.manganous_oxide": "氧化亚锰",
-  "message.trtr.bloomery.state.preheating": "炉子还没热透（%s/%s 秒）：这时鼓风，头几层料会结瘤",
+  "message.trtr.bloomery.state.preheating": "炉子还没热透：先只烧木炭，这时落下来的矿会结瘤",
   "tooltip.trtr.forge.iron_saw": "合成格里和一根原木放在一起：锯出 5 块板，锯只磨损",
   "tooltip.trtr.forge.iron_file": "合成格里和一件磨钝的铁工具放在一起：锉利，补回四分之一耐久",
   "tooltip.trtr.forge.soak.leaked": "泥封裂了：炭烧光，工件在起氧化皮",

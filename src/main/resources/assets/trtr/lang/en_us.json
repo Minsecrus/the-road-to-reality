@@ -2613,7 +2613,7 @@
   "substance.trtr.borax": "Borax",
   "substance.trtr.boron_trioxide": "Boron trioxide",
   "substance.trtr.manganous_oxide": "Manganous oxide",
-  "message.trtr.bloomery.state.preheating": "not hot through yet (%s/%s s): blast now and the first layers freeze",
+  "message.trtr.bloomery.state.preheating": "not hot through yet: burn charcoal alone for now, ore that comes down freezes",
   "tooltip.trtr.forge.iron_saw": "In the crafting grid with a log: five planks, and the saw only wears",
   "tooltip.trtr.forge.iron_file": "In the crafting grid with a worn iron tool: files it sharp, a quarter of its life back",
   "tooltip.trtr.forge.soak.leaked": "The luting has cracked: the charcoal is gone and the piece is scaling",

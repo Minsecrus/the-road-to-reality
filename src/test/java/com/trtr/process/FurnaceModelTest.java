@@ -89,7 +89,7 @@ class FurnaceModelTest {
             for (int height = 1; height <= 12; height++) {
                 double natural = kiln(height, true).targetK(fuel, false);
                 double blown = kiln(height, true).targetK(fuel, true);
-                assertTrue(natural > previous && blown > natural && blown < fuel.flameK(), fuel + " " + height);
+                assertTrue(natural > previous && (blown > natural || fuel == FurnaceFuel.FIREWOOD) && blown < fuel.flameK(), fuel + " " + height);
                 assertTrue(kiln(height, false).targetK(fuel, false) < natural, "dry-laid masonry leaks");
                 assertTrue(kiln(height, true).withAmbient(260).targetK(fuel, false) < natural);
                 previous = natural;
@@ -102,6 +102,9 @@ class FurnaceModelTest {
         }
         assertTrue(FurnaceParams.potteryKiln(0).targetK(FurnaceFuel.FIREWOOD, false) < 1250
                 && FurnaceParams.potteryKiln(3).targetK(FurnaceFuel.FIREWOOD, false) > 1250, "wood fires crucibles only under a chimney");
+        FurnaceParams pot = FurnaceParams.crucibleFurnace();
+        assertTrue(pot.targetK(FurnaceFuel.FIREWOOD, 3 * FurnaceModel.STROKE_MOL / FurnaceModel.BLAST_PER_PUMP) < 1358 && pot.targetK(FurnaceFuel.CHARCOAL, true) > 1500,
+                "no bellows makes firewood melt copper; one does it with charcoal");
     }
 
     /** 每秒的热账：燃料放的 = 炉体和料多存的 + 烟气带走的 + 炉壁散的。料在中途化开，风箱也压着，账都要平。 */

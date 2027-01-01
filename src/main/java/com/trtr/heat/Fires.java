@@ -124,6 +124,12 @@ public final class Fires {
         return data.contains(FUEL) ? data.getDouble(FUEL) : CAMPFIRE_JOULES;
     }
 
+    /** 把这堆篝火的柴定成这么多：样机馆里要它一直烧着。 */
+    public static void setCampfireJoules(BlockEntity campfire, double joules) {
+        campfire.getPersistentData().putDouble(FUEL, joules);
+        campfire.setChanged();
+    }
+
     /** 往篝火里添一份燃料；柴还堆得满满的就不收。 */
     public static boolean feedCampfire(ServerLevel level, BlockPos pos, FurnaceFuel fuel) {
         if (!(level.getBlockEntity(pos) instanceof CampfireBlockEntity campfire)) return false;

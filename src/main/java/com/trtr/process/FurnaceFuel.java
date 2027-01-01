@@ -18,8 +18,14 @@ import com.trtr.process.geo.GeoMaterials;
 public final class FurnaceFuel {
     private static final Map<String, FurnaceFuel> BY_ID = new ConcurrentHashMap<>();
 
+    /**
+     * 劈柴块大、缝宽，风嘴吹进去的风有三成没碰着炭就穿过去，反倒把火吹凉。木炭、焦炭碎而密，吹进去的都烧掉。
+     * 所以压着风箱烧木柴也化不开铜。
+     */
+    private static final double WOOD_BLAST_SHARE = 0.7;
+
     /** 一份木柴 = 2 mol 纤维素当量 = 12 mol C（docs/012 计量约定）。 */
-    public static final FurnaceFuel FIREWOOD = register(new FurnaceFuel("firewood", of(TRTRSubstances.CELLULOSE, 2), 1.58));
+    public static final FurnaceFuel FIREWOOD = register(new FurnaceFuel("firewood", of(TRTRSubstances.CELLULOSE, 2), 1.58, WOOD_BLAST_SHARE));
     public static final FurnaceFuel CHARCOAL = register(new FurnaceFuel("charcoal", of(TRTRSubstances.CARBON, CharcoalHeap.CHARCOAL_PIECE_MOL), 1.37));
     /** 焦炭火最硬，撑得住高料柱。 */
     public static final FurnaceFuel COKE = register(new FurnaceFuel("coke", of(TRTRSubstances.CARBON, 10), 1.18));
@@ -29,6 +35,7 @@ public final class FurnaceFuel {
     private final String id;
     private final Mixture made;
     private final double excessAir;
+    private final double blastShare;
     private final double joules;
     private final double airMol;
     private final Mixture flueGas;
@@ -36,6 +43,12 @@ public final class FurnaceFuel {
 
     /** @param made 一件的成分；excessAir 实际送的空气是理论量的几倍 */
     public FurnaceFuel(String id, Mixture made, double excessAir) {
+        this(id, made, excessAir, 1);
+    }
+
+    /** @param blastShare 风箱吹进来的风里用得上的那一份，其余从缝里穿过去 */
+    public FurnaceFuel(String id, Mixture made, double excessAir, double blastShare) {
+        this.blastShare = blastShare;
         this.id = id;
         this.made = made;
         this.excessAir = excessAir;
@@ -93,6 +106,11 @@ public final class FurnaceFuel {
 
     public double excessAir() {
         return excessAir;
+    }
+
+    /** 风箱吹进来的风里用得上的那一份。 */
+    public double blastShare() {
+        return blastShare;
     }
 
     /** 一件烧尽放的热，J。 */

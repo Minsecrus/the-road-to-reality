@@ -90,20 +90,6 @@ public final class ShaftFurnace {
     private int descents;
     private boolean blocked;
     private Descent last;
-    private int preheated;
-
-    /** 炉膛已经在预热温度以上烧了多少秒（封顶 60）。熄火凉透后清零。 */
-    public int preheatedSeconds() {
-        return preheated;
-    }
-
-    public boolean isPreheated() {
-        return preheated >= BloomeryRules.PREHEAT_SECONDS;
-    }
-
-    public void setPreheatedSeconds(int seconds) {
-        preheated = Math.max(0, Math.min(BloomeryRules.PREHEAT_SECONDS, seconds));
-    }
 
     // ---- burden
 
@@ -247,18 +233,13 @@ public final class ShaftFurnace {
     /** 模型步进之后：下行或闷烧，风箱余量减一秒，把渣交给模型算炉衬侵蚀。 */
     public Descent afterStep(FurnaceModel model) {
         model.takeBurnt(FurnaceFuel.CHARCOAL, Integer.MAX_VALUE);
-        if (model.isLit()) {
-            preheated = Math.min(BloomeryRules.PREHEAT_SECONDS, preheated + 1);
-        } else if (model.temperature() < BloomeryRules.PREHEAT_COLD_K) {
-            preheated = 0;
-        }
         Descent result = null;
         if (model.isLit() && !layers.isEmpty()) {
             if (activeBellows() > 0) {
                 progress += model.burntPieces();
                 if (progress >= descentPieces()) {
                     progress = 0;
-                    result = descend(model.temperature() - BloomeryRules.coldStartPenaltyK(preheated));
+                    result = descend(model.temperature());
                 }
             } else {
                 smoulder(model.burntPieces() * CharcoalHeap.CHARCOAL_PIECE_MOL);

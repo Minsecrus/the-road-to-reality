@@ -45,20 +45,12 @@ public final class BloomeryRules {
     public static final double COLD_BURDEN_K = 150;
     /** 渣流动的下限：已经化开的渣到这个温度凝住，放不出来。 */
     public static final double SLAG_FREEZE_K = 1350;
-    /** 点火预热（docs/013 操作）：点着火烧满 60 秒才算热透；熄火后凉到这个温度以下要重新预热。 */
-    public static final double PREHEAT_COLD_K = 500;
-    public static final int PREHEAT_SECONDS = 60;
-    /** 没热透的炉子，炉缸比热透的最多低这么多（按欠的秒数线性）：头一两层料结瘤。 */
-    public static final double COLD_START_K = 150;
+    /** 空烧到这么热炉子才算热透：再往里装矿、鼓风，头几层料才化得开。 */
+    public static final double HOT_THROUGH_K = 1000;
     /** 含锰的矿（菱铁矿里的软锰矿）：炉缸里这么大份额的 MnO2 被炭还原进铁；每 mol 锰带进 1 mol 碳。 */
     public static final double MANGANESE_TO_METAL_SHARE = 0.3;
     public static final double CARBON_PER_MANGANESE = 1.0;
 
-    /** 预热欠着时炉缸降多少度。 */
-    public static double coldStartPenaltyK(int preheatedSeconds) {
-        double missing = 1 - Math.max(0, Math.min(PREHEAT_SECONDS, preheatedSeconds)) / (double) PREHEAT_SECONDS;
-        return COLD_START_K * missing;
-    }
     /** 炉衬寿命（K·秒）：只有炉缸一格超温，按通用模型的四倍计。红砖在 1550 K 下撑 16 分钟。 */
     public static final double LINING_CAPACITY = 4 * FurnaceParams.LINING_CAPACITY;
 

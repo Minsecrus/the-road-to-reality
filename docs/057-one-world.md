@@ -51,6 +51,9 @@
 | `component.Weights` | 物质 | 车、船、索道、桥、吊车、搬运 |
 | `water.Waters.draw / discharge` | 水 | 水泵、锅炉、选矿、冷却、灌溉、水桶、排污 |
 | `fluid.Atmosphere.ambientK` 一组 | 热 | 一切会凉、会干、会坏、会长的东西 |
+| `heat.Fires.under`、`process.Flame` | 热 | 架在火上的一切：锅、甑、塔、反应器 |
+| `FurnaceModel.heat / wantedJoules` | 热 | 电炉、感应炉，和别的往炉子里送热的设备 |
+| `heat.WasteHeat.shed / offer / Taker` | 热 | 冷凝器、水套、乏汽、烟道出热，水箱、暖气、蓄热池接热 |
 | `network.PowerNode` | 力 | 水轮、风车、蒸汽机、电动机和所有工作机 |
 | `measure.Measured` 与 `Quantity` | 看与算 | 仪器、传感器、调节器、面板、记录 |
 

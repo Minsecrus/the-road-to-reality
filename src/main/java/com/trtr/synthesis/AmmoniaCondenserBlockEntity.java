@@ -25,11 +25,18 @@ public class AmmoniaCondenserBlockEntity extends MechanicalBlockEntity {
         super(SynthesisModule.CONDENSER_ENTITY.get(), pos, state);
     }
 
+    /** 冷却水出来时的温度。 */
+    private static final double COOLANT_LEAVES_K = 310;
+
     /** 合成塔每秒来问一次：回路里有这么多氨，这一秒凝得下多少 mol。 */
     public double condense(double ammonia) {
         ensureJoined();
         offered = ammonia;
         condensed = Math.min(ammonia, AmmoniaLoop.condensingMol(running, watered()));
+        // Every mole that turns to liquid gives up its heat of vaporisation: to the water running past, or to the air.
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            com.trtr.heat.WasteHeat.shed(server, worldPosition, condensed * com.trtr.chem.FluidSubstances.AMMONIA.vaporisationJoules(), COOLANT_LEAVES_K);
+        }
         return condensed;
     }
 

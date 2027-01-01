@@ -120,7 +120,10 @@ public final class FurnaceTrial {
         if (fires.test(room)) {
             missing = least(room, fires); // a full hearth is not too much, so neither is anything less: halve the distance
         } else if (with[room].peakK >= need && !charge.starved(setup.params)) {
-            for (int extra = 1; extra < room && missing == 0; extra++) if (fires.test(extra)) missing = extra; // a small fire may do what a full hearth overshoots
+            for (int extra = 1; extra < room && missing == 0; extra++) { // a small fire may do what a full hearth overshoots
+                if (fires.test(extra)) missing = extra;
+                else if (with[extra].peakK > with[room].peakK - 1) break; // as hot as it gets already: more of it only burns longer
+            }
         }
         if (missing > 0) return new Plan(needs, State.SHORT, fuel, missing, with[missing], coolNow);
         State state = with[room].peakK < need ? State.TOO_COOL : charge.starved(setup.params) ? State.NO_AIR : State.TOO_HOT;

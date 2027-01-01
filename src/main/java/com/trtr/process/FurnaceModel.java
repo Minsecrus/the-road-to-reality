@@ -411,13 +411,16 @@ public final class FurnaceModel {
     /** 第 1～3 步：进来的空气烧掉多少燃料，热往哪里去。 */
     private void burn(FurnaceParams params, double draught, double blast) {
         double ambient = params.ambientK();
-        double airIn = draught + blast, joules = given, gas = 0;
+        double drawn = draught, blown = blast, joules = given, gas = 0;
         given = 0;
         flueGas = Mixture.empty(temperature);
         burntPieces = 0;
-        while (lit && airIn > 1e-9 && feed()) {
-            double pieces = Math.min(left, airIn / burning.airMol());
-            airIn -= pieces * burning.airMol();
+        while (lit && drawn + blown > 1e-9 && feed()) {
+            double useful = drawn + blown * burning.blastShare();
+            double pieces = Math.min(left, useful / burning.airMol()), share = pieces * burning.airMol() / useful;
+            gas += blown * share * (1 - burning.blastShare()) * Combustion.AIR_J_PER_K; // what slips through the gaps only cools
+            drawn *= 1 - share;
+            blown *= 1 - share;
             left -= pieces;
             burntPieces += pieces;
             joules += pieces * params.burntJoules(burning);
@@ -426,7 +429,7 @@ public final class FurnaceModel {
             if (left <= 1e-9) finishPiece();
         }
         // Air that met no fuel still goes through the kiln and cools it: this is why a dead kiln is shut up to cool slowly.
-        gas += airIn * Combustion.AIR_J_PER_K;
+        gas += (drawn + blown) * Combustion.AIR_J_PER_K;
         // The gas leaves as hot as the kiln; what the air brought in warmer than outside is heat gained.
         joules += Combustion.AIR_J_PER_K * (draught * (params.airK() - ambient) + blast * (bag.kelvin(params.airK()) - ambient));
         double conductance = gas + params.lossWattsPerK();
