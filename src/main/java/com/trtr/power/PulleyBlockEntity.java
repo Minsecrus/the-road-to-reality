@@ -133,13 +133,24 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
         if (engaged()) return false;
         PulleyBlockEntity other = partnerEntity();
         level.setBlock(worldPosition, getBlockState().setValue(PulleyBlock.STEP, step), 3);
-        if (other != null) level.setBlock(partner, other.getBlockState().setValue(PulleyBlock.STEP, Shafting.facingStep(step)), 3);
+        if (other != null) other.face(this);
         return true;
+    }
+
+    /** 配合皮带那一头：塔轮掉头对着它，带绕在对着的一级上。 */
+    private void face(PulleyBlockEntity other) {
+        level.setBlock(worldPosition, getBlockState().setValue(PulleyBlock.STEP, Shafting.facingStep(other.step()))
+                .setValue(PulleyBlock.FLIPPED, !other.getBlockState().getValue(PulleyBlock.FLIPPED)), 3);
     }
 
     @Override
     protected boolean turnsInView() {
         return true;
+    }
+
+    @Override
+    protected boolean hasPace() {
+        return false;
     }
 
     /** 客户端要画皮带：挂上、摘下时把另一头告诉它。 */
@@ -187,7 +198,7 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
         if (partner != null || other.partner != null || other == this) return false;
         partner = other.worldPosition;
         other.partner = worldPosition;
-        level.setBlock(other.worldPosition, other.getBlockState().setValue(PulleyBlock.STEP, Shafting.facingStep(step())), 3);
+        other.face(this);
         showBelt();
         other.showBelt();
         rejoinNetwork();
@@ -254,7 +265,7 @@ public class PulleyBlockEntity extends MechanicalBlockEntity {
             if (partner != null && shiftBelt((step() + 1) % Shafting.CONE_STEPS)) {
                 level.playSound(null, worldPosition, SoundEvents.LEASH_KNOT_PLACE, SoundSource.BLOCKS, 0.6F, 1.1F);
             }
-            player.displayClientMessage(Component.translatable(engaged() ? "message.trtr.pulley.step" : "message.trtr.pulley.shifted",
+            player.displayClientMessage(Component.translatable(engaged() ? "message.trtr.pulley.tight" : "message.trtr.pulley.shifted",
                     Component.translatable("message.trtr.pulley.step." + step())).append(" · ").append(status()), true);
             return;
         }

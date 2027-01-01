@@ -24,6 +24,8 @@ public final class EngineGoverning {
     public static final int RACE_SECONDS = 60;
     /** 调速器的静差：空载比满载快这么多。瓦特的重球摆要差百分之几，十九世纪末加了弹簧的做得到百分之半，发电才用得上。 */
     public static final double DROOP = 0.005;
+    /** 汽门、油门全关了还被轴带着转：活塞的摩擦、压气、鼓风反过来拖着轴，约额定扭矩的一成。 */
+    public static final double DRAGGING = 0.1;
     /** 蒸汽机停着时汽缸里是满压的汽，顶得出额定扭矩的两倍。 */
     public static final double STEAM_STALL = 2;
     public static final double[] THROTTLES = {1.0, 0.75, 0.5, 0.25};
@@ -49,14 +51,14 @@ public final class EngineGoverning {
     }
 
     /**
-     * 机器此刻使得出的扭矩，占额定扭矩的比例。
+     * 机器此刻使得出的扭矩，占额定扭矩的比例；轴转得比调速器许的还快，就是负的。
      *
      * @param speed 转速比额定转速
      * @param stall 慢转时最多使得出额定的几倍
      */
     public static double torque(boolean governed, double throttle, double speed, double stall) {
         double full = Math.max(0, Math.min(stall, 2 - speed));
-        return governed ? Math.max(0, Math.min(full, (1 + DROOP - speed) / DROOP)) : clamp(throttle) * full;
+        return governed ? Math.max(-DRAGGING, Math.min(full, (1 + DROOP - speed) / DROOP)) : clamp(throttle) * full;
     }
 
     /**

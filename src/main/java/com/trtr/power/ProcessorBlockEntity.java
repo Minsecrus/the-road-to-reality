@@ -85,6 +85,11 @@ public class ProcessorBlockEntity extends MechanicalBlockEntity implements IItem
     }
 
     @Override
+    protected boolean turnsInView() {
+        return kind() == Kind.MILLSTONE;
+    }
+
+    @Override
     public boolean connects(Direction side, MechanicalBlockEntity other) {
         return isReciprocating() ? other.isCamshaft() : super.connects(side, other) && !other.isReciprocating();
     }

@@ -145,10 +145,10 @@ final class LateRigs {
 
         // ---- electricity
         add(Hall.ELECTRIC, "power_station", 13, 6, rig -> {
-            // A four-block wheel on the dynamo; switch, fuse, meters, lamps, a battery, and a refining cell over its tank.
+            // A four-block wheel geared up five times to the dynamo; switch, fuse, meters, lamps, a battery, and a refining cell over its tank.
             rig.wheel(1, 1, 4);
-            rig.set(1, 0, 2, "wooden_shaft[axis=z]");
-            rig.set(1, 0, 3, "dynamo");
+            rig.set(1, 0, 2, "gearbox[axis=z,ratio=5]");
+            rig.set(2, 0, 2, "dynamo");
             rig.wire(2, 0, 3, "overhead_wire");
             rig.wire(3, 0, 3, "knife_switch[open=false]");
             rig.wire(4, 0, 3, "fuse_box");

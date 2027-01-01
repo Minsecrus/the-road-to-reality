@@ -26,6 +26,11 @@ public class FlywheelBlockEntity extends MechanicalBlockEntity {
     }
 
     @Override
+    protected boolean hasPace() {
+        return false;
+    }
+
+    @Override
     public void useEmpty(Player player) {
         player.displayClientMessage(Component.translatable("message.trtr.flywheel_status", String.format(Locale.ROOT, "%.1f", joules() / 1000), status()), true);
     }

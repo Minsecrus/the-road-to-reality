@@ -76,12 +76,12 @@ public class AlternatingCurrentGameTests {
     /** 轴上有 100 kW 可用，转速足。 */
     private static void turn(MechanicalBlockEntity machine) {
         double asked = machine.demandWatts();
-        machine.settled(new PowerSettlement.Result(100_000, asked, asked, 0, 1));
+        machine.settled(PowerSettlement.Result.turning(1, asked));
     }
 
-    /** 电动机轴上挂着这么多负载。 */
+    /** 电动机轴上挂着这么多负载：满载正好是额定转速，空载快 5%。 */
     private static void load(MechanicalBlockEntity motor, double watts) {
-        motor.settled(new PowerSettlement.Result(motor.supplyWatts(), watts, watts, 0, 1));
+        motor.settled(PowerSettlement.Result.turning(1 + 0.05 * (1 - watts / com.trtr.process.ElectricSources.MOTOR_SHAFT_WATTS)));
     }
 
     @GameTest(template = "empty")
@@ -109,7 +109,7 @@ public class AlternatingCurrentGameTests {
         helper.assertTrue(up.role() == TransformerCoilBlockEntity.Role.PRIMARY && down.role() == TransformerCoilBlockEntity.Role.SECONDARY, "Power goes one way");
         helper.assertTrue(Math.abs(high.supply().volts() - 1100) < 1 && Math.abs(low.supply().volts() - 110) < 1 && Math.abs(low.supply().hertz() - 50) < 1e-6,
                 "Ten times the turns, ten times the volts, and back: " + high.supply() + " " + low.supply());
-        helper.assertTrue(motor.supplyWatts() > 4900 && low.ratio() > 0.99, "The motor pulls its five kilowatts: " + motor.supplyWatts());
+        helper.assertTrue(motor.output() > 4900 && low.ratio() > 0.99, "The motor pulls its five kilowatts: " + motor.output());
         helper.assertTrue(line.amperes() > 4 && line.amperes() < 8 && house.amperes() > 9 * line.amperes(), "A tenth of the current on the line: "
                 + line.amperes() + " A against " + house.amperes() + " A");
         double pf = low.powerFactor();
@@ -147,7 +147,7 @@ public class AlternatingCurrentGameTests {
             settle(helper, at(8, 1));
             load(motor, 5000);
         }
-        helper.assertTrue(high.sources() == 0 && motor.supplyWatts() == 0 && battery.storedJoules() > 99_000, "A battery feeds nothing through a transformer");
+        helper.assertTrue(high.sources() == 0 && motor.output() == 0 && battery.storedJoules() > 99_000, "A battery feeds nothing through a transformer");
         helper.succeed();
     }
 

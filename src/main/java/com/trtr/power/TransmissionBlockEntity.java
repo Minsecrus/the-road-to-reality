@@ -43,6 +43,11 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity {
         return true;
     }
 
+    @Override
+    protected boolean hasPace() {
+        return false;
+    }
+
     /** 换大齿轮；连着的轴从此按新的齿比转。 */
     public void setRatio(int ratio) {
         if (!gearbox() || getBlockState().getValue(GearboxBlock.RATIO) == ratio) return;

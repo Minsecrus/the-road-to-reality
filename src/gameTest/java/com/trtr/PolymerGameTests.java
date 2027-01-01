@@ -36,7 +36,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class PolymerGameTests {
-    private static final PowerSettlement.Result FULL = new PowerSettlement.Result(10_000, 5_000, 5_000, 0, 1);
+    private static final PowerSettlement.Result FULL = PowerSettlement.Result.turning(1);
 
     private static void steps(com.trtr.petroleum.PetroleumBlocks.Device device, int seconds) {
         for (int i = 0; i < seconds; i++) device.stepSecond();

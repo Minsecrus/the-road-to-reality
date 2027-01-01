@@ -1,52 +1,104 @@
 {
   "variants": {
-    "axis=y,engaged=true,running=false": {
+    "axis=y,engaged=true,flipped=false,running=false": {
       "model": "trtr:block/pulley"
     },
-    "axis=y,engaged=true,running=true": {
-      "model": "trtr:block/pulley_running"
+    "axis=y,engaged=true,flipped=false,running=true": {
+      "model": "trtr:block/pulley_frame"
     },
-    "axis=x,engaged=true,running=false": {
+    "axis=x,engaged=true,flipped=false,running=false": {
       "model": "trtr:block/pulley",
       "x": 90,
       "y": 90
     },
-    "axis=x,engaged=true,running=true": {
-      "model": "trtr:block/pulley_running",
+    "axis=x,engaged=true,flipped=false,running=true": {
+      "model": "trtr:block/pulley_frame",
       "x": 90,
       "y": 90
     },
-    "axis=z,engaged=true,running=false": {
+    "axis=z,engaged=true,flipped=false,running=false": {
       "model": "trtr:block/pulley",
       "x": 90
     },
-    "axis=z,engaged=true,running=true": {
-      "model": "trtr:block/pulley_running",
+    "axis=z,engaged=true,flipped=false,running=true": {
+      "model": "trtr:block/pulley_frame",
       "x": 90
     },
-    "axis=y,engaged=false,running=false": {
+    "axis=y,engaged=true,flipped=true,running=false": {
+      "model": "trtr:block/pulley",
+      "x": 180
+    },
+    "axis=y,engaged=true,flipped=true,running=true": {
+      "model": "trtr:block/pulley_frame",
+      "x": 180
+    },
+    "axis=x,engaged=true,flipped=true,running=false": {
+      "model": "trtr:block/pulley",
+      "x": 270,
+      "y": 90
+    },
+    "axis=x,engaged=true,flipped=true,running=true": {
+      "model": "trtr:block/pulley_frame",
+      "x": 270,
+      "y": 90
+    },
+    "axis=z,engaged=true,flipped=true,running=false": {
+      "model": "trtr:block/pulley",
+      "x": 270
+    },
+    "axis=z,engaged=true,flipped=true,running=true": {
+      "model": "trtr:block/pulley_frame",
+      "x": 270
+    },
+    "axis=y,engaged=false,flipped=false,running=false": {
       "model": "trtr:block/pulley_released"
     },
-    "axis=y,engaged=false,running=true": {
-      "model": "trtr:block/pulley_released_running"
+    "axis=y,engaged=false,flipped=false,running=true": {
+      "model": "trtr:block/pulley_released_frame"
     },
-    "axis=x,engaged=false,running=false": {
+    "axis=x,engaged=false,flipped=false,running=false": {
       "model": "trtr:block/pulley_released",
       "x": 90,
       "y": 90
     },
-    "axis=x,engaged=false,running=true": {
-      "model": "trtr:block/pulley_released_running",
+    "axis=x,engaged=false,flipped=false,running=true": {
+      "model": "trtr:block/pulley_released_frame",
       "x": 90,
       "y": 90
     },
-    "axis=z,engaged=false,running=false": {
+    "axis=z,engaged=false,flipped=false,running=false": {
       "model": "trtr:block/pulley_released",
       "x": 90
     },
-    "axis=z,engaged=false,running=true": {
-      "model": "trtr:block/pulley_released_running",
+    "axis=z,engaged=false,flipped=false,running=true": {
+      "model": "trtr:block/pulley_released_frame",
       "x": 90
+    },
+    "axis=y,engaged=false,flipped=true,running=false": {
+      "model": "trtr:block/pulley_released",
+      "x": 180
+    },
+    "axis=y,engaged=false,flipped=true,running=true": {
+      "model": "trtr:block/pulley_released_frame",
+      "x": 180
+    },
+    "axis=x,engaged=false,flipped=true,running=false": {
+      "model": "trtr:block/pulley_released",
+      "x": 270,
+      "y": 90
+    },
+    "axis=x,engaged=false,flipped=true,running=true": {
+      "model": "trtr:block/pulley_released_frame",
+      "x": 270,
+      "y": 90
+    },
+    "axis=z,engaged=false,flipped=true,running=false": {
+      "model": "trtr:block/pulley_released",
+      "x": 270
+    },
+    "axis=z,engaged=false,flipped=true,running=true": {
+      "model": "trtr:block/pulley_released_frame",
+      "x": 270
     }
   }
 }

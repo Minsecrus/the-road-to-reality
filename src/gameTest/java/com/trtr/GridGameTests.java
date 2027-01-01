@@ -52,9 +52,9 @@ public class GridGameTests {
     private static void second(GameTestHelper helper, AlternatorBlockEntity first, AlternatorBlockEntity other, InductionMotorBlockEntity motor) {
         for (AlternatorBlockEntity machine : new AlternatorBlockEntity[] {first, other}) {
             double asked = machine.demandWatts();
-            machine.settled(new PowerSettlement.Result(100_000, asked, asked, 0, 1));
+            machine.settled(PowerSettlement.Result.turning(1, asked));
         }
-        motor.settled(new PowerSettlement.Result(motor.supplyWatts(), 5000, 5000, 0, 1));
+        motor.settled(PowerSettlement.Result.turning(1 + 0.05 * (1 - 5000 / com.trtr.process.ElectricSources.MOTOR_SHAFT_WATTS)));
         ElectricNetwork.settle(helper.getLevel(), helper.absolutePos(at(2, 4)));
         ElectricNetwork.settle(helper.getLevel(), helper.absolutePos(at(6, 4)));
     }

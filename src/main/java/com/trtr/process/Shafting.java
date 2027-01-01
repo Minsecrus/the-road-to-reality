@@ -64,7 +64,7 @@ public final class Shafting {
     /** 停着的机器要比转着时多费这些劲才动得起来：轴承里的油挤干了，料压着刀和磨盘。 */
     public static final double BREAKAWAY = 1.3;
 
-    /** 机器造的时候留的余量。轴比这还快，料来不及喂、锤来不及落、刀刃发红，活不再变快，多转的都成了抖动和热。 */
+    /** 机器造的时候留的余量。轴比这还快，料来不及喂、锤来不及落、刀刃发红，活不再变快。 */
     public static final double USEFUL_OVERSPEED = 1.25;
 
     // ---- 皮带

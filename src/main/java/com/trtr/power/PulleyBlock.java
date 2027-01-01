@@ -16,15 +16,18 @@ public class PulleyBlock extends ShaftBlock {
     /** 皮带绕在塔轮的第几级：0 最大，2 最小。两头的塔轮大小相对，那一头总在对着的一级上。 */
     public static final IntegerProperty STEP = IntegerProperty.create("step", 0, Shafting.CONE_STEPS - 1);
 
+    /** 塔轮掉了个头，只管外观：一条皮带两头的塔轮大小相对，皮带才是正的。 */
+    public static final BooleanProperty FLIPPED = BooleanProperty.create("flipped");
+
     public PulleyBlock(Properties properties) {
         super(properties, Shafting.PULLEY_DRAG, Shafting.PULLEY_INERTIA, false, 7, 4, 13, PulleyBlockEntity::new);
-        registerDefaultState(defaultBlockState().setValue(ENGAGED, true).setValue(STEP, Shafting.MIDDLE_STEP));
+        registerDefaultState(defaultBlockState().setValue(ENGAGED, true).setValue(STEP, Shafting.MIDDLE_STEP).setValue(FLIPPED, false));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(ENGAGED, STEP);
+        builder.add(ENGAGED, STEP, FLIPPED);
     }
 
     @Override

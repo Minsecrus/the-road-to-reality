@@ -36,7 +36,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder(TRTR.MODID)
 @PrefixGameTestTemplate(false)
 public class ColdGameTests {
-    private static final PowerSettlement.Result FULL = new PowerSettlement.Result(20_000, 10_000, 10_000, 0, 1);
+    private static final PowerSettlement.Result FULL = PowerSettlement.Result.turning(1);
 
     private static void line(GameTestHelper helper, int... cells) {
         BlockState line = ColdModule.REFRIGERANT_LINE.get().defaultBlockState();

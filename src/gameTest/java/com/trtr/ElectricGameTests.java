@@ -192,12 +192,14 @@ public class ElectricGameTests {
             helper.setBlock(pos, Blocks.WATER);
             water.add(pos);
         }
-        place(helper, new BlockPos(1, 1, 2), PowerModule.WOODEN_SHAFT.get().defaultBlockState().setValue(ShaftBlock.AXIS, Direction.Axis.Z));
+        // the wheel turns slowly and a dynamo wants to be quick: a five-to-one pair of gears between them
+        place(helper, new BlockPos(1, 1, 2), PowerModule.GEARBOX.get().defaultBlockState().setValue(com.trtr.power.GearboxBlock.AXIS, Direction.Axis.Z)
+                .setValue(com.trtr.power.GearboxBlock.RATIO, 5));
         place(helper, DYNAMO, ElectricModule.DYNAMO.get());
         return water;
     }
 
-    private static final BlockPos DYNAMO = new BlockPos(1, 1, 3);
+    private static final BlockPos DYNAMO = new BlockPos(2, 1, 2);
 
     private static void drain(GameTestHelper helper, List<BlockPos> water) {
         for (BlockPos pos : water) helper.setBlock(pos, Blocks.AIR);
@@ -307,7 +309,7 @@ public class ElectricGameTests {
                 ElectricSources.LEAD_ACID_FILL_MB, 1), "250 mB of 37% acid fills it");
 
         double absorbed = 0;
-        for (int i = 0; i < 12; i++) {
+        for (int i = 0; i < 40; i++) {
             spin(helper, DYNAMO);
             absorbed += Math.max(0, -settle(helper, batteryPos).battery());
         }
@@ -316,9 +318,9 @@ public class ElectricGameTests {
                 "Three quarters of what went in is stored: " + battery.storedJoules() + " of " + absorbed);
         helper.assertTrue(lamp.light() == 0, "The lamp is still off");
 
-        // The river stops; the battery carries the lamp.
+        // The river stops, the wheel and the dynamo run down; the battery carries the lamp.
         drain(helper, water);
-        spin(helper, DYNAMO);
+        for (int i = 0; i < 60; i++) spin(helper, DYNAMO);
         use(helper, player, switchPos, ItemStack.EMPTY);
         double stored = battery.storedJoules();
         ElectricSettlement.Result night = settle(helper, lampPos);
@@ -341,11 +343,14 @@ public class ElectricGameTests {
         rewire(helper);
         helper.assertTrue(saw.insert(new ItemStack(Items.OAK_LOG, 2)) == 2, "Logs on the saw");
         helper.assertTrue(spin(helper, motorPos).ratio() == 0, "Nothing turns before the motor has current");
-        ElectricSettlement.Result grid = settle(helper, motorPos);
-        helper.assertTrue(near(grid.demand(), MechanicalPower.SAW_WATTS / 0.85, 1e-6), "The motor asks the grid for load / 85%: " + grid.demand());
-        PowerSettlement.Result shaft = spin(helper, motorPos);
-        helper.assertTrue(near(shaft.supply(), MechanicalPower.SAW_WATTS, 1e-6) && shaft.ratio() > 0.999, "And turns the saw at full speed: " + shaft);
-        helper.assertTrue(near(motor.electricWatts(), MechanicalPower.SAW_WATTS / 0.85, 1e-6), "Electric power in");
+        for (int i = 0; i < 10; i++) {
+            settle(helper, motorPos);
+            spin(helper, motorPos);
+        }
+        PowerSettlement.Result shaft = motor.lastResult();
+        helper.assertTrue(shaft.ratio() > 1 && shaft.ratio() < 1.05 && saw.output().getCount() > 0, "It comes up to speed and saws: " + shaft);
+        helper.assertTrue(shaft.watts() > MechanicalPower.SAW_WATTS && shaft.watts() <= motor.electricWatts() * 0.85 + 1e-6,
+                "The shaft gets 85% of the current's power and no more: " + shaft.watts() + " W of " + motor.electricWatts());
         helper.succeed();
     }
 

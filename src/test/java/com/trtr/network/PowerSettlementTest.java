@@ -186,7 +186,11 @@ class PowerSettlementTest {
                 if (second % 7 == 6) {
                     Part part = graph.node(random.nextInt(parts));
                     if (part.load != null) part.load = TorqueCurve.steady(random.nextInt(400));
-                    else if (part.drive != null) part.drive = random.nextInt(3) == 0 ? TorqueCurve.steady(0) : Part.wheel(random.nextInt(3000)).drive;
+                    else if (part.drive != null) part.drive = switch (random.nextInt(4)) {
+                        case 0 -> TorqueCurve.steady(0);
+                        case 1 -> TorqueCurve.steady(-5); // throttle shut, it drags
+                        default -> Part.wheel(random.nextInt(3000)).drive;
+                    };
                 }
                 double before = stored(parts);
                 settle(1);
@@ -195,7 +199,7 @@ class PowerSettlementTest {
                 for (int key = 0; key < parts; key++) {
                     Part part = graph.node(key);
                     lines.put(part.result.line(), true);
-                    if (part.drive != null) given += part.result.watts();
+                    if (part.drive != null) given += Math.max(0, part.result.watts());
                     if (part.load != null) taken += part.result.watts();
                 }
                 double heat = 0, through = 0;

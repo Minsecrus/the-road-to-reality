@@ -129,7 +129,6 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         return kind().inertia;
     }
 
-    /** 一只只水斗连成的长圈转不成圆，仍旧画成模糊的一片；别的都按转速画。 */
     @Override
     protected boolean turnsInView() {
         return true;

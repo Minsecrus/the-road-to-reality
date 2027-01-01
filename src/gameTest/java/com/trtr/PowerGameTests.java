@@ -5,7 +5,12 @@ import java.util.List;
 import java.util.UUID;
 import com.mojang.authlib.GameProfile;
 import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
+import com.trtr.component.Compositions;
+import com.trtr.dressing.DressingMachineBlockEntity;
+import com.trtr.dressing.DressingModule;
+import com.trtr.measure.Quantity;
 import com.trtr.network.PowerSettlement;
+import com.trtr.power.GearboxBlock;
 import com.trtr.power.MachineBlock;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.power.MechanicalNetwork;
@@ -15,12 +20,14 @@ import com.trtr.power.PulleyBlock;
 import com.trtr.power.PulleyBlockEntity;
 import com.trtr.power.ShaftBlock;
 import com.trtr.power.SourceBlockEntity;
+import com.trtr.power.TransmissionBlockEntity;
 import com.trtr.power.WheelBlock;
-import com.trtr.process.MechanicalPower;
+import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
@@ -89,7 +96,7 @@ public class PowerGameTests {
 
     /**
      * An overshot wheel at WHEEL with its axle along Z: `head` blocks tall, fed by a row of `sources` water
-     * sources running east from the top. 400 W per block of head at 8 sources. Returns the water positions.
+     * sources running east from the top. 400 W per block of head at 8 sources, at 30 turns a minute. Returns the water positions.
      */
     private static List<BlockPos> wheel(GameTestHelper helper, BlockPos base, int head, int sources) {
         for (int i = 0; i < head; i++) {
@@ -110,8 +117,9 @@ public class PowerGameTests {
         for (BlockPos pos : water) helper.setBlock(pos, Blocks.AIR);
     }
 
-    private static PowerSettlement.Result settle(GameTestHelper helper, BlockPos pos) {
-        return MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pos));
+    /** Run the network at pos for some seconds and return what the part there did in the last one. */
+    private static PowerSettlement.Result settle(GameTestHelper helper, BlockPos pos, int seconds) {
+        return MechanicalNetwork.settle(helper.getLevel(), helper.absolutePos(pos), seconds);
     }
 
     private static int networkSize(GameTestHelper helper, BlockPos pos) {
@@ -123,11 +131,16 @@ public class PowerGameTests {
         return Math.abs(actual - expected) < 1e-6;
     }
 
+    private static PoweredBellowsBlockEntity bellows(GameTestHelper helper, BlockPos pos, Direction facing) {
+        helper.setBlock(pos.relative(facing), TRTRBlocks.CRUCIBLE_FURNACE.get());
+        return place(helper, pos, facing(PowerModule.POWERED_BELLOWS.get(), facing));
+    }
+
     @GameTest(template = "empty")
     public static void overshotWheelDrivesBellowsThroughAShaftLine(GameTestHelper helper) {
         List<BlockPos> water = wheel(helper, WHEEL, 2, 8);
         place(helper, new BlockPos(1, 1, 2), shaft(PowerModule.WOODEN_SHAFT.get(), Direction.Axis.Z));
-        place(helper, new BlockPos(1, 1, 3), shaft(PowerModule.WOODEN_SHAFT.get(), Direction.Axis.Z));
+        MechanicalBlockEntity shaft = place(helper, new BlockPos(1, 1, 3), shaft(PowerModule.WOODEN_SHAFT.get(), Direction.Axis.Z));
         place(helper, new BlockPos(1, 1, 4), shaft(PowerModule.CAMSHAFT.get(), Direction.Axis.Z));
         BlockPos bellowsPos = new BlockPos(2, 1, 4);
         PoweredBellowsBlockEntity bellows = place(helper, bellowsPos, facing(PowerModule.POWERED_BELLOWS.get(), Direction.EAST));
@@ -136,100 +149,123 @@ public class PowerGameTests {
         CrucibleFurnaceBlockEntity furnace = (CrucibleFurnaceBlockEntity) helper.getBlockEntity(new BlockPos(3, 1, 4));
         helper.assertTrue(networkSize(helper, WHEEL) == 6, "Two wheel blocks, two shafts, camshaft and bellows are one network");
 
-        PowerSettlement.Result result = settle(helper, bellowsPos);
-        helper.assertTrue(near(result.supply(), 800), "Two blocks of head at full flow give 800 W, got " + result.supply());
-        helper.assertTrue(near(result.ratedDemand(), MechanicalPower.BELLOWS_WATTS), "Bellows ask for 150 W");
-        helper.assertTrue(near(result.grossDemand(), 150 / Math.pow(0.99, 3)),
-                "Two shafts and a camshaft each lose 1 %, got " + result.grossDemand());
-        helper.assertTrue(result.ratio() == 1.0 && bellows.ratio() == 1.0, "Ample power runs at rated speed");
-        helper.assertTrue(bellows.strokes() >= 1 && furnace.blastSeconds() > 0, "The first stroke blows into the furnace");
-        for (int i = 0; i < 5; i++) settle(helper, bellowsPos);
-        helper.assertTrue(bellows.strokes() >= 2, "At full speed a stroke comes every five seconds");
-
-        // Half the upstream water: half the flow, half the power.
-        for (int i = 4; i < 8; i++) helper.setBlock(water.get(i), Blocks.AIR);
+        PowerSettlement.Result result = settle(helper, bellowsPos, 15);
         SourceBlockEntity lower = (SourceBlockEntity) helper.getBlockEntity(WHEEL);
         SourceBlockEntity upper = (SourceBlockEntity) helper.getBlockEntity(WHEEL.above());
+        helper.assertTrue(near(lower.supplyWatts() + upper.supplyWatts(), 800), "Two blocks of head at full flow give 800 W at their best speed");
+        helper.assertTrue(result.ratio() > 1 && shaft.speed() == bellows.speed() && shaft.speed() == lower.speed(), "One shaft, one speed: " + result);
+        helper.assertTrue(near(result.line().sourceWatts(), lower.lastResult().watts() + upper.lastResult().watts())
+                && result.line().sourceWatts() >= result.watts() + result.line().lossWatts() - 1e-3, "The wheel does no more work than is used up: " + result);
+        helper.assertTrue(bellows.strokes() >= 3 && furnace.blastSeconds() > 0, "A stroke every few seconds blows into the furnace: " + bellows.strokes());
+        helper.assertTrue(near(shaft.measure(Quantity.SPEED, null), Shafting.toRpm(shaft.speed()))
+                && near(shaft.measure(Quantity.TORQUE, null) * shaft.speed(), shaft.measure(Quantity.POWER, null)), "An instrument finds speed, torque and power");
+
+        // Half the upstream water: half the flow, half the power; the light work still goes on, slower.
+        for (int i = 4; i < 8; i++) helper.setBlock(water.get(i), Blocks.AIR);
         lower.recheckWater();
         upper.recheckWater();
-        helper.assertTrue(near(settle(helper, bellowsPos).supply(), 400), "Four sources upstream halve the output");
-        // No water on the wheel: everything stops.
+        double full = shaft.speed();
+        settle(helper, bellowsPos, 10);
+        helper.assertTrue(near(lower.supplyWatts() + upper.supplyWatts(), 400) && shaft.speed() < full && shaft.speed() > 0, "Four sources upstream halve the output");
+        // No water on the wheel: it runs down and stops.
         drain(helper, water);
         lower.recheckWater();
         upper.recheckWater();
-        PowerSettlement.Result dry = settle(helper, bellowsPos);
-        helper.assertTrue(dry.supply() == 0 && bellows.ratio() == 0, "A dry wheel gives nothing");
+        int strokes = bellows.strokes();
+        PowerSettlement.Result dry = settle(helper, bellowsPos, 20);
+        helper.assertTrue(dry.speed() == 0 && !dry.stalled() && shaft.speed() == 0, "A dry wheel stands still: " + dry);
+        helper.assertTrue(bellows.strokes() <= strokes + 2, "and so do the bellows");
         helper.succeed();
     }
 
+    /** A man at a crank cannot move a pair of bellows; geared down he can, slower. */
     @GameTest(template = "empty")
-    public static void overloadSlowsEverythingAndBelowThirtyPercentStops(GameTestHelper helper) {
+    public static void gearsLetAWeakArmMoveAHeavyMachine(GameTestHelper helper) {
         FakePlayer player = player(helper);
         BlockPos crankPos = new BlockPos(3, 1, 1);
+        BlockPos gearsPos = new BlockPos(3, 1, 2);
         SourceBlockEntity crank = place(helper, crankPos, PowerModule.HAND_CRANK.get());
-        place(helper, new BlockPos(3, 1, 2), shaft(PowerModule.CAMSHAFT.get(), Direction.Axis.Z));
-        PoweredBellowsBlockEntity first = place(helper, new BlockPos(4, 1, 2), facing(PowerModule.POWERED_BELLOWS.get(), Direction.EAST));
-        helper.setBlock(new BlockPos(5, 1, 2), TRTRBlocks.CRUCIBLE_FURNACE.get());
+        TransmissionBlockEntity gears = place(helper, gearsPos, PowerModule.GEARBOX.get().defaultBlockState().setValue(GearboxBlock.AXIS, Direction.Axis.X));
+        place(helper, new BlockPos(4, 1, 2), shaft(PowerModule.CAMSHAFT.get(), Direction.Axis.X));
+        PoweredBellowsBlockEntity first = bellows(helper, new BlockPos(4, 1, 3), Direction.SOUTH);
 
-        helper.assertTrue(settle(helper, crankPos).supply() == 0, "Nobody at the crank: no power");
+        helper.assertTrue(settle(helper, crankPos, 1).push() == 0, "Nobody at the crank");
         float before = player.getFoodData().getExhaustionLevel();
         use(helper, player, crankPos, ItemStack.EMPTY);
         helper.assertTrue(player.getFoodData().getExhaustionLevel() > before, "Cranking costs hunger");
-        PowerSettlement.Result slowed = settle(helper, crankPos);
-        helper.assertTrue(near(slowed.supply(), MechanicalPower.CRANK_WATTS), "A crank gives 75 W while it is turned");
-        helper.assertTrue(near(slowed.ratio(), 75 / (150 / 0.99)) && near(first.ratio(), slowed.ratio()),
-                "75 W against 150 W runs at half speed, got " + slowed.ratio());
-        helper.assertTrue(first.strokes() >= 1, "Half speed still works");
-        helper.assertTrue(near(crank.ratio(), slowed.ratio()), "The ratio is written back to every endpoint");
+        PowerSettlement.Result stuck = settle(helper, crankPos, 1);
+        helper.assertTrue(stuck.stalled() && first.strokes() == 0, "Straight on the bellows the crank will not turn: " + stuck);
 
-        PoweredBellowsBlockEntity second = place(helper, new BlockPos(2, 1, 2), facing(PowerModule.POWERED_BELLOWS.get(), Direction.WEST));
-        helper.setBlock(new BlockPos(1, 1, 2), TRTRBlocks.CRUCIBLE_FURNACE.get());
-        CrucibleFurnaceBlockEntity furnace = (CrucibleFurnaceBlockEntity) helper.getBlockEntity(new BlockPos(1, 1, 2));
-        use(helper, player, crankPos, ItemStack.EMPTY);
-        PowerSettlement.Result stopped = settle(helper, crankPos);
-        helper.assertTrue(near(stopped.ratedDemand(), 300) && stopped.ratio() == 0,
-                "75 W against 300 W is 25 %: below 30 % everything stops, got " + stopped.ratio());
-        helper.assertTrue(first.ratio() == 0 && second.ratio() == 0, "Both bellows stand still");
-        helper.assertTrue(second.strokes() == 0 && furnace.blastSeconds() == 0, "A stalled network does no work");
+        player.setShiftKeyDown(true);
+        for (int i = 0; i < 2; i++) use(helper, player, gearsPos, ItemStack.EMPTY);
+        player.setShiftKeyDown(false);
+        helper.assertTrue(helper.getBlockState(gearsPos).getValue(GearboxBlock.RATIO) == 3, "Two bigger wheels later it is three to one");
+        PowerSettlement.Result turning = settle(helper, crankPos, 10);
+        helper.assertTrue(turning.speed() > 0 && near(crank.speed(), 3 * first.speed()) && first.strokes() >= 1, "Geared down the bellows go, three times slower: " + turning);
+        helper.assertTrue(first.lastResult().torque() > 2 * turning.torque() && first.lastResult().watts() < turning.watts(), "more torque, no more power");
+
+        PoweredBellowsBlockEntity second = bellows(helper, new BlockPos(4, 2, 2), Direction.EAST);
+        CompoundTag saved = gears.saveWithoutMetadata(helper.getLevel().registryAccess());
+        helper.assertTrue(near(saved.getDouble("shaft_speed"), gears.speed()), "How fast a shaft turns is saved with it");
+        PowerSettlement.Result heavy = settle(helper, crankPos, 20);
+        helper.assertTrue(second.networkComponent() == first.networkComponent() && heavy.speed() < turning.speed(), "A second pair makes it harder: " + heavy);
         helper.succeed();
     }
 
+    /** Parallel shafts joined by a belt: hung, slackened, shifted on its cones; jammed behind, it slips, smokes and burns, and the front shaft runs on. */
     @GameTest(template = "empty")
-    public static void beltLinksParallelShaftsAndItsLeverReleasesIt(GameTestHelper helper) {
+    public static void aBeltCarriesShiftsSlipsAndBurns(GameTestHelper helper) {
         FakePlayer player = player(helper);
-        List<BlockPos> water = wheel(helper, WHEEL, 1, 8);
+        List<BlockPos> water = wheel(helper, WHEEL, 4, 8);
         BlockPos nearPos = new BlockPos(1, 1, 2);
         BlockPos farPos = new BlockPos(5, 1, 2);
         PulleyBlockEntity near = place(helper, nearPos, shaft(PowerModule.PULLEY.get(), Direction.Axis.Z));
         PulleyBlockEntity far = place(helper, farPos, shaft(PowerModule.PULLEY.get(), Direction.Axis.Z));
         place(helper, new BlockPos(5, 1, 3), shaft(PowerModule.CAMSHAFT.get(), Direction.Axis.Z));
         BlockPos bellowsPos = new BlockPos(6, 1, 3);
-        PoweredBellowsBlockEntity bellows = place(helper, bellowsPos, facing(PowerModule.POWERED_BELLOWS.get(), Direction.EAST));
-        helper.setBlock(new BlockPos(7, 1, 3), TRTRBlocks.CRUCIBLE_FURNACE.get());
-        helper.assertTrue(settle(helper, bellowsPos).supply() == 0, "Parallel shafts are not connected by themselves");
+        PoweredBellowsBlockEntity bellows = bellows(helper, bellowsPos, Direction.EAST);
+        helper.assertTrue(settle(helper, bellowsPos, 2).speed() == 0, "Parallel shafts are not connected by themselves");
 
         ItemStack belts = new ItemStack(PowerModule.DRIVE_BELT.get(), 2);
         use(helper, player, nearPos, belts);
         helper.assertTrue(belts.getCount() == 1 && helper.absolutePos(farPos).equals(near.partner())
                 && helper.absolutePos(nearPos).equals(far.partner()), "A belt joins the two pulleys and is used up");
-        helper.assertTrue(networkSize(helper, bellowsPos) == 5, "Wheel, two pulleys, camshaft and bellows are one network");
-        PowerSettlement.Result result = settle(helper, bellowsPos);
-        helper.assertTrue(near(result.grossDemand(), 150 / (0.95 * 0.99)) && result.ratio() == 1.0,
-                "The belt costs 5 % and the camshaft 1 %, got " + result.grossDemand());
+        helper.assertTrue(networkSize(helper, bellowsPos) == 8, "Four wheels, two pulleys, camshaft and bellows are one network");
+        settle(helper, bellowsPos, 20);
+        helper.assertTrue(far.speed() < near.speed() && far.speed() > 0.98 * near.speed(), "It creeps a little: " + near.speed() + " against " + far.speed());
         use(helper, player, nearPos, belts);
         helper.assertTrue(belts.getCount() == 1, "One belt per pulley");
 
         use(helper, player, nearPos, ItemStack.EMPTY);
         helper.assertTrue(!helper.getBlockState(nearPos).getValue(PulleyBlock.ENGAGED) && networkSize(helper, bellowsPos) == 3,
                 "The lever slackens the belt and cuts the far side off");
-        helper.assertTrue(settle(helper, bellowsPos).supply() == 0 && bellows.ratio() == 0, "A slack belt carries nothing");
+        player.setShiftKeyDown(true);
+        for (int i = 0; i < 2; i++) use(helper, player, nearPos, ItemStack.EMPTY); // from the middle step past the smallest to the largest
+        player.setShiftKeyDown(false);
+        helper.assertTrue(near.step() == 0 && far.step() == 2, "Shifted to the big step here and the small one there");
         use(helper, player, nearPos, ItemStack.EMPTY);
-        helper.assertTrue(networkSize(helper, bellowsPos) == 5 && settle(helper, bellowsPos).ratio() == 1.0,
-                "Tightened, it carries power again");
+        settle(helper, bellowsPos, 20);
+        helper.assertTrue(far.speed() > 1.9 * near.speed() && far.speed() < 2 * near.speed(), "Now the far shaft turns nearly twice as fast: " + far.speed() + " / " + near.speed());
+
+        // A crusher full of ore on the far shaft is more than the small step can pull: the belt slips, the near shaft does not stop.
+        DressingMachineBlockEntity crusher = place(helper, new BlockPos(5, 1, 4), facing(DressingModule.JAW_CRUSHER.get(), Direction.NORTH));
+        helper.assertTrue(crusher.insert(Compositions.with(TRTRItems.MALACHITE_CHUNK.get(), com.trtr.chem.Mixture.of(293, com.trtr.chem.TRTRSubstances.MALACHITE, 4)).copyWithCount(8)) > 0, "Ore in the crusher");
+        helper.assertTrue(crusher.demandWatts() >= 1500, "The crusher has work");
+        settle(helper, bellowsPos, 20);
+        helper.assertTrue(far.speed() == 0 && bellows.speed() == 0 && far.lastResult().stalled(), "Everything behind the belt stands: " + far.lastResult());
+        helper.assertTrue(near.speed() > 0 && near.beltKelvin() > com.trtr.fluid.Atmosphere.ambientK(helper.getLevel(), helper.absolutePos(nearPos)) + 1,
+                "The wheel turns on and the belt rubs itself warm: " + near.beltKelvin());
+
+        // A quick shaft would burn it: ten kilowatts of rubbing for a few minutes.
+        int seconds = 0;
+        while (near.partner() != null && seconds++ < 1200) {
+            near.beltRan(5, 20_000, true);
+            if (near.beltKelvin() > Shafting.BELT_BURNS_K) settle(helper, nearPos, 1);
+        }
+        helper.assertTrue(near.partner() == null && far.partner() == null && seconds > 30, "Scorched through, the belt is gone after " + seconds + " s");
 
         helper.setBlock(farPos, Blocks.AIR);
-        helper.assertTrue(near.partner() == null && networkSize(helper, nearPos) == 2, "Breaking one pulley takes the belt off");
-        helper.assertItemEntityPresent(PowerModule.DRIVE_BELT.get(), farPos, 2);
+        helper.assertTrue(helper.getEntities(net.minecraft.world.entity.EntityType.ITEM).stream().noneMatch(item -> item.getItem().is(PowerModule.DRIVE_BELT.get())), "and leaves nothing to pick up");
         drain(helper, water);
         helper.succeed();
     }

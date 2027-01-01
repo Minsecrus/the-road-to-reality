@@ -35,12 +35,12 @@ public interface PowerNode {
     }
 
     /**
-     * 手上这点活的阻力矩；没活干返回 null。默认是转快转慢一样重，大小由 {@link #demandWatts} 和额定转速算出。
+     * 手上这点活的阻力矩；没活干返回 null。默认是每件活的功一定，转快转慢一样重，大小由 {@link #demandWatts} 和额定转速算出。
      * 慢转反而更省力的（风扇、发电机）覆写它。每次结算只问一次。
      */
     default TorqueCurve resistance() {
         double watts = demandWatts();
-        return watts > 0 ? TorqueCurve.steady(watts / ratedSpeed()) : null;
+        return watts > 0 ? TorqueCurve.work(watts / ratedSpeed(), ratedSpeed(), Shafting.USEFUL_OVERSPEED) : null;
     }
 
     /** 停着时要比转着时多费几倍的劲才动得起来。 */

@@ -65,9 +65,10 @@ final class CircuitRigs {
         });
         add(Hall.ELECTRONICS, "wireless", 26, 6, rig -> {
             // One dynamo feeds two senders, each keyed by a flasher; three receivers at the other end, on masts of their own.
+            // The wheel is slow, a dynamo wants five times its speed: a pair of gears between them.
             rig.wheel(1, 1, 3);
-            rig.set(1, 0, 2, "wooden_shaft[axis=z]");
-            rig.set(1, 0, 3, "dynamo");
+            rig.set(1, 0, 2, "gearbox[axis=z,ratio=5]");
+            rig.set(2, 0, 2, "dynamo");
             for (int x = 2; x <= 10; x++) rig.wire(x, 0, 3, "overhead_wire");
             ItemStack key = new ItemStack(CircuitModule.MORSE_KEY.get());
             rig.set(3, 0, 4, "control_cabinet[facing=east]");

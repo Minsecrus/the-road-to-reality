@@ -67,7 +67,8 @@ public final class PowerSettlement {
      * @param gear   它的转速是这根轴基准转速的几倍
      * @param speed  它自己的转速，rad/s
      * @param ratio  转速比额定转速
-     * @param torque 它给出或吃掉的扭矩，N·m；停着时是它正在顶的、或要顶过它的那么大。只传动的和没活干的为 0
+     * @param torque 它给出或吃掉的扭矩，N·m；停着时是它正在顶的、或要顶过它的那么大。只传动的和没活干的为 0，
+     *               关了油汽、反过来拖着轴的动力源为负
      */
     public record Result(Line line, double gear, double speed, double ratio, double torque) {
         public static final Result IDLE = new Result(Line.REST, 1, 0, 0, 0);
@@ -216,7 +217,8 @@ public final class PowerSettlement {
             after[shaft] += 0.5 * node.inertia() * own * own;
             if (drives[i] != null) {
                 torque[i] = drives[i].at(own);
-                given[shaft] += torque[i] * own;
+                if (torque[i] >= 0) given[shaft] += torque[i] * own;
+                else heat[shaft] -= torque[i] * own; // an engine with its throttle shut drags on the shaft
             }
             if (loads[i] != null) {
                 double pull = loads[i].at(own) * (start[shaft] < firm[shaft] ? node.breakaway() : 1);

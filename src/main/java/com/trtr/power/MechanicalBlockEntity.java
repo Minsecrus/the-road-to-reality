@@ -219,9 +219,14 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         turnedAt = at;
     }
 
+    /** 客户端：从上一次报数起一共转了多少，rad，不折回。 */
+    public final double shownTurn(float partialTick) {
+        return level == null ? 0 : shownAngle + shownSpeed * (level.getGameTime() - turnedAt + partialTick) / 20;
+    }
+
     /** 客户端：此刻转到的角度，rad。 */
     public final float shownAngle(float partialTick) {
-        return level == null ? 0 : (float) Math.IEEEremainder(shownAngle + shownSpeed * (level.getGameTime() - turnedAt + partialTick) / 20, 2 * Math.PI);
+        return (float) Math.IEEEremainder(shownTurn(partialTick), 2 * Math.PI);
     }
 
     /** 客户端：此刻的转速，rad/s。 */
@@ -290,10 +295,16 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         PowerSettlement.Line line = last.line();
         if (line.jammed()) return Component.translatable("message.trtr.shaft.jammed");
         if (speed > 0) {
-            return Component.translatable("message.trtr.shaft.turning", rpm(speed), watts(line.throughWatts()), watts(line.lossWatts()), line.parts());
+            return hasPace() ? Component.translatable("message.trtr.shaft.machine", rpm(speed), rpm(ratedSpeed()), watts(line.throughWatts()), watts(line.lossWatts()), line.parts())
+                    : Component.translatable("message.trtr.shaft.turning", rpm(speed), watts(line.throughWatts()), watts(line.lossWatts()), line.parts());
         }
         return last.stalled() ? Component.translatable("message.trtr.shaft.stalled", watts(last.push()), watts(last.hold()), line.parts())
                 : Component.translatable("message.trtr.shaft.idle", line.parts());
+    }
+
+    /** 有没有自己的额定转速：动力源和机器有，只传动的部件转多快都行。 */
+    protected boolean hasPace() {
+        return true;
     }
 
     protected static String rpm(double speed) {
