@@ -87,6 +87,12 @@ public abstract class MultiblockCoreBlockEntity extends FurnaceBlockEntity {
         return Double.isNaN(air) ? 1 : air;
     }
 
+    /** 没砌好时参数是空的，看不出收不收风：先当作收，风送不进去时炉况会说哪里没砌好。 */
+    @Override
+    public boolean takesBlast() {
+        return !structureValid() || super.takesBlast();
+    }
+
     public boolean structureValid() {
         MasonryScan current = scan();
         return current != null && current.valid();

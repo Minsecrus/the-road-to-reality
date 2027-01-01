@@ -136,8 +136,8 @@ public final class ChemistJob extends Profession implements ChargeSheets.Replaye
             Op op = ops.get(next++);
             if (op.kind() == Kind.PUMP) {
                 // A stroke of the bellows that blow into the device, straight or through a tuyere, if they are still there.
-                com.trtr.forge.BlastTarget nozzle = ChargeSheets.nozzle(level, station, op.face());
-                if (nozzle != null) nozzle.blast();
+                BlockPos bellows = ChargeSheets.bellows(level, station, op.face());
+                if (bellows != null) com.trtr.block.Bellows.stroke(level, bellows, null, 0);
                 continue;
             }
             if (op.kind() != Kind.CLICK) continue;

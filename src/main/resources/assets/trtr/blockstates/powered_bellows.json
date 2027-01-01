@@ -1,33 +1,123 @@
 {
   "variants": {
-    "facing=north,running=false": {
+    "bag=full,facing=north,joined=false": {
       "model": "trtr:block/powered_bellows"
     },
-    "facing=east,running=false": {
+    "bag=full,facing=east,joined=false": {
       "model": "trtr:block/powered_bellows",
       "y": 90
     },
-    "facing=south,running=false": {
+    "bag=full,facing=south,joined=false": {
       "model": "trtr:block/powered_bellows",
       "y": 180
     },
-    "facing=west,running=false": {
+    "bag=full,facing=west,joined=false": {
       "model": "trtr:block/powered_bellows",
       "y": 270
     },
-    "facing=north,running=true": {
-      "model": "trtr:block/powered_bellows_running"
+    "bag=full,facing=north,joined=true": {
+      "model": "trtr:block/powered_bellows_joined"
     },
-    "facing=east,running=true": {
-      "model": "trtr:block/powered_bellows_running",
+    "bag=full,facing=east,joined=true": {
+      "model": "trtr:block/powered_bellows_joined",
       "y": 90
     },
-    "facing=south,running=true": {
-      "model": "trtr:block/powered_bellows_running",
+    "bag=full,facing=south,joined=true": {
+      "model": "trtr:block/powered_bellows_joined",
       "y": 180
     },
-    "facing=west,running=true": {
-      "model": "trtr:block/powered_bellows_running",
+    "bag=full,facing=west,joined=true": {
+      "model": "trtr:block/powered_bellows_joined",
+      "y": 270
+    },
+    "bag=sinking,facing=north,joined=false": {
+      "model": "trtr:block/powered_bellows_half"
+    },
+    "bag=sinking,facing=east,joined=false": {
+      "model": "trtr:block/powered_bellows_half",
+      "y": 90
+    },
+    "bag=sinking,facing=south,joined=false": {
+      "model": "trtr:block/powered_bellows_half",
+      "y": 180
+    },
+    "bag=sinking,facing=west,joined=false": {
+      "model": "trtr:block/powered_bellows_half",
+      "y": 270
+    },
+    "bag=filling,facing=north,joined=false": {
+      "model": "trtr:block/powered_bellows_half"
+    },
+    "bag=filling,facing=east,joined=false": {
+      "model": "trtr:block/powered_bellows_half",
+      "y": 90
+    },
+    "bag=filling,facing=south,joined=false": {
+      "model": "trtr:block/powered_bellows_half",
+      "y": 180
+    },
+    "bag=filling,facing=west,joined=false": {
+      "model": "trtr:block/powered_bellows_half",
+      "y": 270
+    },
+    "bag=sinking,facing=north,joined=true": {
+      "model": "trtr:block/powered_bellows_half_joined"
+    },
+    "bag=sinking,facing=east,joined=true": {
+      "model": "trtr:block/powered_bellows_half_joined",
+      "y": 90
+    },
+    "bag=sinking,facing=south,joined=true": {
+      "model": "trtr:block/powered_bellows_half_joined",
+      "y": 180
+    },
+    "bag=sinking,facing=west,joined=true": {
+      "model": "trtr:block/powered_bellows_half_joined",
+      "y": 270
+    },
+    "bag=filling,facing=north,joined=true": {
+      "model": "trtr:block/powered_bellows_half_joined"
+    },
+    "bag=filling,facing=east,joined=true": {
+      "model": "trtr:block/powered_bellows_half_joined",
+      "y": 90
+    },
+    "bag=filling,facing=south,joined=true": {
+      "model": "trtr:block/powered_bellows_half_joined",
+      "y": 180
+    },
+    "bag=filling,facing=west,joined=true": {
+      "model": "trtr:block/powered_bellows_half_joined",
+      "y": 270
+    },
+    "bag=flat,facing=north,joined=false": {
+      "model": "trtr:block/powered_bellows_flat"
+    },
+    "bag=flat,facing=east,joined=false": {
+      "model": "trtr:block/powered_bellows_flat",
+      "y": 90
+    },
+    "bag=flat,facing=south,joined=false": {
+      "model": "trtr:block/powered_bellows_flat",
+      "y": 180
+    },
+    "bag=flat,facing=west,joined=false": {
+      "model": "trtr:block/powered_bellows_flat",
+      "y": 270
+    },
+    "bag=flat,facing=north,joined=true": {
+      "model": "trtr:block/powered_bellows_flat_joined"
+    },
+    "bag=flat,facing=east,joined=true": {
+      "model": "trtr:block/powered_bellows_flat_joined",
+      "y": 90
+    },
+    "bag=flat,facing=south,joined=true": {
+      "model": "trtr:block/powered_bellows_flat_joined",
+      "y": 180
+    },
+    "bag=flat,facing=west,joined=true": {
+      "model": "trtr:block/powered_bellows_flat_joined",
       "y": 270
     }
   }

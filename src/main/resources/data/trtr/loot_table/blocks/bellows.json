@@ -8,10 +8,23 @@
           "type": "minecraft:item",
           "name": "trtr:bellows"
         }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "trtr:bellows_treadle"
+        }
       ],
       "conditions": [
         {
-          "condition": "minecraft:survives_explosion"
+          "condition": "minecraft:block_state_property",
+          "block": "trtr:bellows",
+          "properties": {
+            "treadle": "true"
+          }
         }
       ]
     }
