@@ -17,7 +17,7 @@ final class LandRigs {
             rig.set(3, 0, 3, "bolter[facing=north]");
             rig.use(3, 0, 3, rig.stack("cloth"), Direction.UP);
             rig.use(2, 0, 3, new ItemStack(Items.WHEAT, 64), Direction.UP);
-            rig.chain(5, 1, "minecraft:wheat", "flour", "white_flour", "middlings", "bran");
+            rig.chain(5, 4, "minecraft:wheat", "flour", "white_flour", "middlings", "bran");
             rig.supply("minecraft:wheat", 64);
             rig.supply("cloth", 2);
         });
@@ -52,11 +52,17 @@ final class LandRigs {
             rig.set(3, -1, 2, "minecraft:dirt");
             rig.loose(3, 0, 2, "minecraft:birch_sapling");
             com.trtr.life.Woodland.plantedYearsAgo(level, rig.p(3, 0, 2), 0);
-            // A spruce and a jungle tree, each cut once with a knife: resin and latex run into their cups through the show.
+            // A spruce and a jungle tree, each cut once with a knife some days ago (the hall's clock stands still): what ran is in the cups.
             tree(rig, 6, 2, "minecraft:spruce_log", "minecraft:spruce_leaves");
             rig.sneakUse(6, 1, 2, rig.stack("flint_knife"), Direction.NORTH);
             tree(rig, 9, 2, "minecraft:jungle_log", "minecraft:jungle_leaves");
             rig.sneakUse(9, 1, 2, rig.stack("flint_knife"), Direction.NORTH);
+            long days = (long) (3 * com.trtr.process.Tapping.DAY_TICKS);
+            for (int x : new int[] {6, 9}) {
+                com.trtr.life.Woodland.backdate(level, rig.p(x, 1, 2), days);
+                com.trtr.life.Woodland.backdate(level, rig.p(x, 0, 2), days);
+                rig.state(x, 1, 2).tick(level, rig.p(x, 1, 2), level.random);
+            }
             rig.supply("flint_knife", 2);
             rig.supply("jar", 2);
         });
