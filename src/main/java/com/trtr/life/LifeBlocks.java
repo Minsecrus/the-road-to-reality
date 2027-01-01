@@ -660,16 +660,18 @@ public final class LifeBlocks {
         public static final BooleanProperty BAKED = BooleanProperty.create("baked");
         /** 这一炉揉的是白面。 */
         public static final BooleanProperty WHITE = BooleanProperty.create("white");
+        /** 一个面团是三件面粉揉的；旧存档里放进去的是一件一个，拆炉时照那时的还。 */
+        public static final BooleanProperty MEASURED = BooleanProperty.create("measured");
 
         public BrickOvenBlock(Properties properties) {
             super(properties, Shapes.block());
-            registerDefaultState(defaultBlockState().setValue(LOAVES, 0).setValue(LIT, false).setValue(BAKED, false).setValue(WHITE, false));
+            registerDefaultState(defaultBlockState().setValue(LOAVES, 0).setValue(LIT, false).setValue(BAKED, false).setValue(WHITE, false).setValue(MEASURED, false));
         }
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             super.createBlockStateDefinition(builder);
-            builder.add(LOAVES, LIT, BAKED, WHITE);
+            builder.add(LOAVES, LIT, BAKED, WHITE, MEASURED);
         }
 
         private static Item flour(boolean white) {
@@ -689,14 +691,15 @@ public final class LifeBlocks {
             int loaves = state.getValue(LOAVES);
             boolean idle = !state.getValue(LIT) && !state.getValue(BAKED);
             boolean white = stack.is(LifeWorks.WHITE_FLOUR.get());
-            if (idle && (white || stack.is(LifeModule.FLOUR.get())) && loaves < CAPACITY && (loaves == 0 || white == state.getValue(WHITE))) {
+            boolean same = loaves == 0 || white == state.getValue(WHITE) && state.getValue(MEASURED);
+            if (idle && (white || stack.is(LifeModule.FLOUR.get())) && loaves < CAPACITY && same) {
                 if (!level.isClientSide()) {
                     int made = Math.min(CAPACITY - loaves, stack.getCount() / com.trtr.process.Milling.FLOUR_PER_LOAF);
                     if (made <= 0) {
                         say(player, "oven_needs_flour", com.trtr.process.Milling.FLOUR_PER_LOAF);
                     } else {
                         stack.consume(made * com.trtr.process.Milling.FLOUR_PER_LOAF, player);
-                        level.setBlock(pos, state.setValue(LOAVES, loaves + made).setValue(WHITE, white), 3);
+                        level.setBlock(pos, state.setValue(LOAVES, loaves + made).setValue(WHITE, white).setValue(MEASURED, true), 3);
                     }
                 }
                 return itemDone(level);
@@ -721,7 +724,7 @@ public final class LifeBlocks {
             if (!level.isClientSide()) {
                 KnappingMenu.give(player, new ItemStack(Items.BREAD, state.getValue(LOAVES)));
                 KnappingMenu.give(player, new ItemStack(LifeModule.WOOD_ASH.get()));
-                level.setBlock(pos, state.setValue(LOAVES, 0).setValue(BAKED, false).setValue(WHITE, false), 3);
+                level.setBlock(pos, state.setValue(LOAVES, 0).setValue(BAKED, false).setValue(WHITE, false).setValue(MEASURED, false), 3);
             }
             return done(level);
         }
@@ -737,7 +740,7 @@ public final class LifeBlocks {
         protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
             if (!state.is(newState.getBlock()) && state.getValue(LOAVES) > 0) {
                 Block.popResource(level, pos, state.getValue(BAKED) ? new ItemStack(Items.BREAD, state.getValue(LOAVES))
-                        : new ItemStack(flour(state.getValue(WHITE)), state.getValue(LOAVES) * com.trtr.process.Milling.FLOUR_PER_LOAF));
+                        : new ItemStack(flour(state.getValue(WHITE)), state.getValue(LOAVES) * (state.getValue(MEASURED) ? com.trtr.process.Milling.FLOUR_PER_LOAF : 1)));
             }
             super.onRemove(state, level, pos, newState, moved);
         }

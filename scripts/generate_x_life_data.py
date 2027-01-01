@@ -297,9 +297,9 @@ def oven(load, lit, baked):
     return 'brick_oven_' + ('lit' if lit else 'baked' if baked else 'dough') + ('_half' if load <= 4 else '_full')
 
 
-variants('brick_oven', {f'facing={facing},loaves={load},lit={str(lit).lower()},baked={str(baked).lower()},white={white}': (oven(load, lit, baked), turn)
+variants('brick_oven', {f'facing={facing},loaves={load},lit={str(lit).lower()},baked={str(baked).lower()},measured={measured},white={white}': (oven(load, lit, baked), turn)
                         for facing, turn in FACING_FLAT.items() for load in range(9) for lit in (False, True) for baked in (False, True)
-                        for white in ('false', 'true')})
+                        for white in ('false', 'true') for measured in ('false', 'true')})
 
 # manure trough, tanning vat
 # The trough shows how much has gathered (`fill`): bare boards, a layer, a heap.
