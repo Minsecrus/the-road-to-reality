@@ -115,7 +115,14 @@ public final class LineSupport implements ElectricNode, ElectricNetwork.Protecti
     }
 
     @Override
-    public void trip() {
+    public double opensAt() {
+        double first = 1;
+        for (LineSpan span : spans) if (span.a == this && span.parting()) first = Math.min(first, com.trtr.process.Conductors.opensAt(span.heat, span.amperes(), com.trtr.process.Conductors.WIRE_AMPACITY, com.trtr.process.Conductors.WIRE_HEAT));
+        return first;
+    }
+
+    @Override
+    public void trip(com.trtr.electric.Faults.Cause cause) {
         for (LineSpan span : List.copyOf(spans)) if (span.a == this && span.parting()) data.burnThrough(span);
     }
 

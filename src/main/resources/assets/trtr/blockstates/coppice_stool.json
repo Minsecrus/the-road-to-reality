@@ -1,0 +1,88 @@
+{
+  "variants": {
+    "shoots=0,wood=oak": {
+      "model": "trtr:block/coppice_stool_oak_0"
+    },
+    "shoots=1,wood=oak": {
+      "model": "trtr:block/coppice_stool_oak_1"
+    },
+    "shoots=2,wood=oak": {
+      "model": "trtr:block/coppice_stool_oak_2"
+    },
+    "shoots=3,wood=oak": {
+      "model": "trtr:block/coppice_stool_oak_3"
+    },
+    "shoots=0,wood=birch": {
+      "model": "trtr:block/coppice_stool_birch_0"
+    },
+    "shoots=1,wood=birch": {
+      "model": "trtr:block/coppice_stool_birch_1"
+    },
+    "shoots=2,wood=birch": {
+      "model": "trtr:block/coppice_stool_birch_2"
+    },
+    "shoots=3,wood=birch": {
+      "model": "trtr:block/coppice_stool_birch_3"
+    },
+    "shoots=0,wood=acacia": {
+      "model": "trtr:block/coppice_stool_acacia_0"
+    },
+    "shoots=1,wood=acacia": {
+      "model": "trtr:block/coppice_stool_acacia_1"
+    },
+    "shoots=2,wood=acacia": {
+      "model": "trtr:block/coppice_stool_acacia_2"
+    },
+    "shoots=3,wood=acacia": {
+      "model": "trtr:block/coppice_stool_acacia_3"
+    },
+    "shoots=0,wood=dark_oak": {
+      "model": "trtr:block/coppice_stool_dark_oak_0"
+    },
+    "shoots=1,wood=dark_oak": {
+      "model": "trtr:block/coppice_stool_dark_oak_1"
+    },
+    "shoots=2,wood=dark_oak": {
+      "model": "trtr:block/coppice_stool_dark_oak_2"
+    },
+    "shoots=3,wood=dark_oak": {
+      "model": "trtr:block/coppice_stool_dark_oak_3"
+    },
+    "shoots=0,wood=cherry": {
+      "model": "trtr:block/coppice_stool_cherry_0"
+    },
+    "shoots=1,wood=cherry": {
+      "model": "trtr:block/coppice_stool_cherry_1"
+    },
+    "shoots=2,wood=cherry": {
+      "model": "trtr:block/coppice_stool_cherry_2"
+    },
+    "shoots=3,wood=cherry": {
+      "model": "trtr:block/coppice_stool_cherry_3"
+    },
+    "shoots=0,wood=jungle": {
+      "model": "trtr:block/coppice_stool_jungle_0"
+    },
+    "shoots=1,wood=jungle": {
+      "model": "trtr:block/coppice_stool_jungle_1"
+    },
+    "shoots=2,wood=jungle": {
+      "model": "trtr:block/coppice_stool_jungle_2"
+    },
+    "shoots=3,wood=jungle": {
+      "model": "trtr:block/coppice_stool_jungle_3"
+    },
+    "shoots=0,wood=mangrove": {
+      "model": "trtr:block/coppice_stool_mangrove_0"
+    },
+    "shoots=1,wood=mangrove": {
+      "model": "trtr:block/coppice_stool_mangrove_1"
+    },
+    "shoots=2,wood=mangrove": {
+      "model": "trtr:block/coppice_stool_mangrove_2"
+    },
+    "shoots=3,wood=mangrove": {
+      "model": "trtr:block/coppice_stool_mangrove_3"
+    }
+  }
+}

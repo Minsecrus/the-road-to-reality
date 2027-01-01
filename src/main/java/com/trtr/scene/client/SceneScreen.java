@@ -148,6 +148,17 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
         graphics.drawString(font, text, x - font.width(text), y - 8, missing ? 0xFFFFE7A8 : 0xFFFFF5DA, true);
     }
 
+    /** 一行字写进 wide 这么宽的地方：写不下就整行缩小，不伸出框，也不截断。align 是 0 靠左、0.5 居中、1 靠右。 */
+    protected final void fitted(GuiGraphics graphics, Component text, double x, double y, int wide, double align, int colour) {
+        int needed = font.width(text);
+        float scale = needed <= wide ? 1 : (float) wide / needed;
+        graphics.pose().pushPose();
+        graphics.pose().translate(x + Math.round((wide - needed * scale) * align), y + (1 - scale) * font.lineHeight / 2, 0);
+        graphics.pose().scale(scale, scale, 1);
+        graphics.drawString(font, text, 0, 0, colour, false);
+        graphics.pose().popPose();
+    }
+
     /** 半透明的物品图标：这里还缺它。 */
     protected static void ghost(GuiGraphics graphics, ItemStack stack, int x, int y) {
         graphics.renderFakeItem(stack, x, y);
@@ -229,6 +240,7 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
         if (grid.size() != packSize) rebuildWidgets(); // a pack put on or taken off
         parts = parts();
         hovered = partAt(mouseX, mouseY);
+        mouseAt(mouseX - sceneX(), mouseY - topPos);
         super.render(graphics, mouseX, mouseY, partialTick);
         explain(graphics, mouseX, mouseY);
     }
@@ -318,6 +330,10 @@ public abstract class SceneScreen<M extends SceneMenu> extends AbstractContainer
     }
 
     // ---- 鼠标
+
+    /** 每帧一次：鼠标在画面的哪里。要跟着鼠标画点什么的界面用。 */
+    protected void mouseAt(double x, double y) {
+    }
 
     private Part partAt(double mouseX, double mouseY) {
         double x = mouseX - sceneX(), y = mouseY - topPos;

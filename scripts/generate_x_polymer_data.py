@@ -78,12 +78,14 @@ for name in ['kok_saghyz_seeds', 'rubber_root', 'crushed_rubber_root', 'rubber_c
 item_model('nylon_fishing_rod', parent='minecraft:item/handheld_rod')
 
 # ---------------------------------------------------------------- the tapped trunk and the crop
-for suffix, description in (('', 'cut, empty cup'), ('_ready', 'cut, cup full of white latex')):
+# A dry panel (over-tapped, life.Woodland) shows its grey crust whether or not the cup still holds some.
+for suffix, description in (('', 'cut, empty cup'), ('_ready', 'cut, cup full of white latex'), ('_dry', 'a dry grey panel, nothing runs')):
     block_model('tapped_jungle_log' + suffix, [cuboid([0, 0, 0], [16, 16, 16], {'north': 'cut', 'side': 'side', 'end': 'end'})],
                 {'cut': 'tapped_jungle_log' + suffix, 'side': 'minecraft:block/jungle_log', 'end': 'minecraft:block/jungle_log_top'})
 write('assets/trtr/blockstates/tapped_jungle_log.json', {'variants': {
-    f'facing={facing},ready={str(ready).lower()}': {'model': f'trtr:block/tapped_jungle_log' + ('_ready' if ready else ''), 'y': turn}
-    for ready in (False, True) for facing, turn in {'north': 0, 'east': 90, 'south': 180, 'west': 270}.items()}})
+    f'facing={facing},ready={str(ready).lower()},dry={str(dry).lower()}':
+        {'model': f'trtr:block/tapped_jungle_log' + ('_dry' if dry else '_ready' if ready else ''), 'y': turn}
+    for dry in (False, True) for ready in (False, True) for facing, turn in {'north': 0, 'east': 90, 'south': 180, 'west': 270}.items()}})
 block_loot('tapped_jungle_log', [pool('minecraft:jungle_log', SURVIVES)])
 
 STAGE_OF_AGE = [0, 0, 1, 1, 2, 2, 2, 3]
@@ -190,24 +192,26 @@ mech_facing_states('calender', {(('running', False),): 'calender', (('running', 
 item_from_block('calender')
 
 # ---------------------------------------------------------------- the insulated cable (a sheathed cross, like the wire)
-CABLE_TEXTURES = {'sheath': 'trtr:block/insulated_cable'}
-write('assets/trtr/models/block/insulated_cable_core.json', {'parent': 'minecraft:block/block', 'textures': {
-    **CABLE_TEXTURES, 'particle': 'trtr:block/insulated_cable'}, 'elements': [
-    {'from': [6, 6, 6], 'to': [10, 10, 10], 'faces': {face: {'texture': '#sheath'} for face in
-                                                      ['north', 'south', 'east', 'west', 'up', 'down']}}]})
-write('assets/trtr/models/block/insulated_cable_arm.json', {'parent': 'minecraft:block/block', 'textures': {
-    **CABLE_TEXTURES, 'particle': 'trtr:block/insulated_cable'}, 'elements': [
-    {'from': [6.5, 6.5, 0], 'to': [9.5, 9.5, 6], 'faces': {face: {'texture': '#sheath'} for face in
-                                                           ['north', 'east', 'west', 'up', 'down']}}]})
+CABLE_LOOKS = ('', '_crazed', '_cracked')  # the sheath sound, finely cracked, open to the copper
+for look in CABLE_LOOKS:
+    sheath = {'sheath': f'trtr:block/insulated_cable{look}', 'particle': f'trtr:block/insulated_cable{look}'}
+    write(f'assets/trtr/models/block/insulated_cable_core{look}.json', {'parent': 'minecraft:block/block', 'textures': sheath, 'elements': [
+        {'from': [6, 6, 6], 'to': [10, 10, 10], 'faces': {face: {'texture': '#sheath'} for face in
+                                                          ['north', 'south', 'east', 'west', 'up', 'down']}}]})
+    write(f'assets/trtr/models/block/insulated_cable_arm{look}.json', {'parent': 'minecraft:block/block', 'textures': sheath, 'elements': [
+        {'from': [6.5, 6.5, 0], 'to': [9.5, 9.5, 6], 'faces': {face: {'texture': '#sheath'} for face in
+                                                               ['north', 'east', 'west', 'up', 'down']}}]})
 ARM_TURNS = {'north': {}, 'east': {'y': 90}, 'south': {'y': 180}, 'west': {'y': 270}, 'up': {'x': 270}, 'down': {'x': 90}}
-write('assets/trtr/blockstates/insulated_cable.json', {'multipart': [{'apply': {'model': 'trtr:block/insulated_cable_core'}}] + [
-    {'when': {side: 'true'}, 'apply': {'model': 'trtr:block/insulated_cable_arm', **turn}} for side, turn in ARM_TURNS.items()]})
+write('assets/trtr/blockstates/insulated_cable.json', {'multipart': [
+    {'when': {'cracks': str(k)}, 'apply': {'model': f'trtr:block/insulated_cable_core{look}'}} for k, look in enumerate(CABLE_LOOKS)] + [
+    {'when': {side: 'true', 'cracks': str(k)}, 'apply': {'model': f'trtr:block/insulated_cable_arm{look}', **turn}}
+    for k, look in enumerate(CABLE_LOOKS) for side, turn in ARM_TURNS.items()]})
 write('assets/trtr/models/item/insulated_cable.json', {'parent': 'minecraft:item/generated',
                                                        'textures': {'layer0': 'trtr:item/insulated_cable'}})
 block_loot('insulated_cable', [{'rolls': 1, 'conditions': SURVIVES, 'entries': [{
     'type': 'minecraft:item', 'name': 'trtr:insulated_cable', 'functions': [{
         'function': 'minecraft:copy_components', 'source': 'block_entity',
-        'include': ['trtr:composition', 'trtr:insulation']}]}]}])
+        'include': ['trtr:composition', 'trtr:insulation', 'trtr:insulation_state']}]}]}])
 
 # ---------------------------------------------------------------- the film sheet
 write('assets/trtr/models/block/film_sheet.json', {'parent': 'minecraft:block/cube_all',
@@ -569,7 +573,9 @@ lang({
     'tooltip.trtr.film': ('吹出来的薄膜：盖棚、包物', 'Blown film: roofs and wrappings'),
     'tooltip.trtr.coil_former': ('不吸潮的线圈骨架：绕出来的线圈雨天不跑调', 'A former that takes no damp: coils wound on it hold their tune in rain'),
     'tooltip.trtr.ptfe_sheet': ('耐 530 K、耐氢氟酸的板；覆铜可作高频电路板', 'Stands 530 K and hydrofluoric acid; copper-clad it carries high-frequency circuits'),
-    'tooltip.trtr.tapped_jungle_log': ('潜行拿刀割口，一分钟攒一杯胶乳；拿罐接走', 'Sneak with a knife to cut; a cupful of latex a minute, caught in a jar'),
+    'tooltip.trtr.tapped_jungle_log': ('潜行拿刀割口，以后拿刀再割一刀，胶乳滴进杯里，拿罐接走。隔半分钟割一刀最合算，割得太勤割面发干，再割树就死',
+                                      'Sneak with a knife to cut; cut again with a knife and the latex drips into the cup, to be caught in a jar. '
+                                      'A cut every half minute gives most; cut too often and the panel goes dry, and then the tree dies'),
     'tooltip.trtr.vulcanising_pan': ('蒸汽夹层把锅压在 410～445 K：胶片配硫保温二十秒', 'A steam jacket holds 410–445 K: sheet and sulfur, twenty seconds'),
     'tooltip.trtr.autoclave': ('压缩机对着进气口打；乙烯要一千二百大气压和痕量氧——氧多了飞温',
                                'The compressor drives into the inlet; ethylene wants 1200 atm and a trace of oxygen — more runs away'),
@@ -577,8 +583,9 @@ lang({
     'tooltip.trtr.extruder': ('轴带动、机筒下生火；潜行空手换口模：包线、管、吹膜、胶管',
                               'Shaft-driven, fire under the barrel; sneak to change the die: cable, pipe, film, hose'),
     'tooltip.trtr.calender': ('轴带动的辊子：生胶轧片，胶片贴布', 'Shaft-driven rolls: coagulum to sheet, sheet onto cloth'),
-    'tooltip.trtr.insulated_cable': ('裹了皮的线：躺在地上、埋在墙里都不电人；过载烧穿时 PVC 皮冒毒烟',
-                                     'Covered wire: harmless on the floor or in a wall; burnt through, a PVC skin gives off poison smoke'),
+    'tooltip.trtr.insulated_cable': ('裹了皮的线：躺在地上、埋在墙里都不电人。橡胶皮晒几个月就裂，露天要用聚乙烯或 PVC 的；过载烧穿时 PVC 皮冒毒烟',
+                                     'Covered wire: harmless on the floor or in a wall. Months of sun crack a rubber skin, so outdoors it wants polyethylene or PVC; burnt '
+                                     'through, a PVC skin gives off poison smoke'),
     'tooltip.trtr.film_sheet': ('透光不透雨，比玻璃便宜；盖在田上冬天也长', 'Lets light through and keeps rain out, cheaper than glass; crops under it grow through winter'),
     'tooltip.trtr.pvc_pipe': ('酸、碱、盐水的管线，承 4 atm；别走热的', 'The line for acid, lye and brine, to 4 atm; nothing hot'),
     'tooltip.trtr.plastic_pail': ('轻得多的提桶，酸碱不蚀；别架在火上', 'A far lighter pail that no acid touches; keep it off the fire'),

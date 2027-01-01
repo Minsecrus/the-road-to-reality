@@ -334,7 +334,7 @@ public class SettlerWalkGameTests {
         cell.pour(Solution.of(1000, ElectricSubstances.ZINC_SULFATE, 1.2));
         BatteryBlockEntity battery = helper.getBlockEntity(leadAcid);
         ConductorBlockEntity fuse = helper.getBlockEntity(fuseBox);
-        fuse.trip();
+        fuse.trip(com.trtr.electric.Faults.Cause.OVERLOAD);
 
         SettlerEntity miner = hire(helper, owner, settlement, Professions.MINER, mine);
         SettlerEntity stoker = hire(helper, owner, settlement, Professions.STOKER, pot);
@@ -439,7 +439,7 @@ public class SettlerWalkGameTests {
             for (BlockPos plot : plots) {
                 helper.assertTrue(!(helper.getBlockState(plot).getBlock() instanceof CropBlock crop) || !crop.isMaxAge(helper.getBlockState(plot)), "Ripe wheat stands");
             }
-            helper.assertBlockPresent(Blocks.OAK_SAPLING, stump);
+            helper.assertBlockPresent(com.trtr.life.LifeWorks.COPPICE_STOOL.get(), stump); // an oak felled at the root sprouts again (life.Woodland)
             helper.assertBlockPresent(Blocks.SPRUCE_LOG, at(20, 5));
             helper.assertTrue(stored(helper, settlement, stack -> stack.is(Items.CHARCOAL)) >= 3 && stored(helper, settlement, stack -> stack.is(Items.OAK_LOG)) == 0,
                     "Three charcoal out of the heap: " + now);

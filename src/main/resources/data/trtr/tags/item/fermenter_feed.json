@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "trtr:flour"
+    "trtr:flour",
+    "trtr:middlings",
+    "trtr:white_flour"
   ]
 }

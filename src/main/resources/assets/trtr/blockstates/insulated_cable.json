@@ -1,13 +1,33 @@
 {
   "multipart": [
     {
+      "when": {
+        "cracks": "0"
+      },
       "apply": {
         "model": "trtr:block/insulated_cable_core"
       }
     },
     {
       "when": {
-        "north": "true"
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_core_crazed"
+      }
+    },
+    {
+      "when": {
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_core_cracked"
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "cracks": "0"
       },
       "apply": {
         "model": "trtr:block/insulated_cable_arm"
@@ -15,7 +35,8 @@
     },
     {
       "when": {
-        "east": "true"
+        "east": "true",
+        "cracks": "0"
       },
       "apply": {
         "model": "trtr:block/insulated_cable_arm",
@@ -24,7 +45,8 @@
     },
     {
       "when": {
-        "south": "true"
+        "south": "true",
+        "cracks": "0"
       },
       "apply": {
         "model": "trtr:block/insulated_cable_arm",
@@ -33,7 +55,8 @@
     },
     {
       "when": {
-        "west": "true"
+        "west": "true",
+        "cracks": "0"
       },
       "apply": {
         "model": "trtr:block/insulated_cable_arm",
@@ -42,7 +65,8 @@
     },
     {
       "when": {
-        "up": "true"
+        "up": "true",
+        "cracks": "0"
       },
       "apply": {
         "model": "trtr:block/insulated_cable_arm",
@@ -51,10 +75,129 @@
     },
     {
       "when": {
-        "down": "true"
+        "down": "true",
+        "cracks": "0"
       },
       "apply": {
         "model": "trtr:block/insulated_cable_arm",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_crazed"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_crazed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_crazed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_crazed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_crazed",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "cracks": "1"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_crazed",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "north": "true",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_cracked"
+      }
+    },
+    {
+      "when": {
+        "east": "true",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_cracked",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "south": "true",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_cracked",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "west": "true",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_cracked",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "up": "true",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_cracked",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true",
+        "cracks": "2"
+      },
+      "apply": {
+        "model": "trtr:block/insulated_cable_arm_cracked",
         "x": 90
       }
     }

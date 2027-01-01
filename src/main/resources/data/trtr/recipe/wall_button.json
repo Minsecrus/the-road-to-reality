@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IAI",
+    "IBI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "A": {
+      "tag": "minecraft:buttons"
+    },
+    "B": {
+      "item": "trtr:brass_fitting"
+    }
+  },
+  "result": {
+    "id": "trtr:wall_button",
+    "count": 1
+  }
+}

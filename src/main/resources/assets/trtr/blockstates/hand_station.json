@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "trtr:block/hand_station"
+    },
+    "facing=east": {
+      "model": "trtr:block/hand_station",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "trtr:block/hand_station",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "trtr:block/hand_station",
+      "y": 270
+    }
+  }
+}

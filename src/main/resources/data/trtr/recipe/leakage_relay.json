@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IWI",
+    "WRW",
+    "IWI"
+  ],
+  "key": {
+    "I": {
+      "item": "trtr:iron_plate"
+    },
+    "W": {
+      "item": "trtr:magnet_wire"
+    },
+    "R": {
+      "item": "trtr:relay"
+    }
+  },
+  "result": {
+    "id": "trtr:leakage_relay",
+    "count": 1
+  }
+}

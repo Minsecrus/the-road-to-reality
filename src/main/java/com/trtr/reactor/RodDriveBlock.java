@@ -32,6 +32,17 @@ public class RodDriveBlock extends ElectricBlock implements Looks.Source {
         return entity instanceof RodDriveBlockEntity drive ? state.setValue(RAISED, (int) Math.ceil(drive.withdrawn() * 3 - 1e-6)) : state;
     }
 
+    /** 顶上和正面各有一只仪表线端子。 */
+    @Override
+    protected boolean contacts() {
+        return true;
+    }
+
+    @Override
+    public boolean port(BlockState state, Direction side) {
+        return side == Direction.UP || side == state.getValue(FACING);
+    }
+
     @Override
     public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction) {
         return direction != null;

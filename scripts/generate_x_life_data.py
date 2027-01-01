@@ -43,7 +43,7 @@ ITEMS = {
     'dried_meat': ('肉干', 'Dried Meat', 'A dark red-brown shrivelled strip of meat.'),
     'smoked_meat': ('熏肉', 'Smoked Meat', 'A strip of meat like dried_meat but nearly black-brown with a golden rind.'),
     'salted_meat': ('咸肉', 'Salted Meat', 'A pink-grey slab of meat crusted with white salt grains.'),
-    'flour': ('面粉', 'Flour', 'A small heap of off-white flour.'),
+    'flour': ('全麦粉', 'Wholemeal Flour', 'A small heap of off-white flour.'),
     'stew': ('炖菜', 'Stew', 'A wooden bowl of brown stew with chunks, like vanilla rabbit stew.'),
     'porridge': ('粥', 'Porridge', 'A wooden bowl of pale beige porridge.'),
     'steamed_bun': ('蒸饼', 'Steamed Bun', 'A round white steamed bun with a soft highlight.'),
@@ -165,12 +165,15 @@ POLE = tex('meat_rack', 'Peeled pole wood, pale brown with knots; every pole, be
 
 # tapped spruce log: the cut is on the side that was tapped
 for suffix, description in [('', 'Spruce log side (match vanilla spruce_log) with a pale V-shaped cut in the bark.'),
-                            ('_ready', 'The same cut with a bead and a run of amber resin below it.')]:
+                            ('_ready', 'The same cut with a bead and a run of amber resin below it.'),
+                            ('_dry', 'The same cut crusted grey-white and cracked: an over-tapped face that no longer runs.')]:
     tex('tapped_spruce_log' + suffix, description)
     block_model('tapped_spruce_log' + suffix, [cuboid([0, 0, 0], [16, 16, 16], {'north': 'cut', 'side': 'side', 'end': 'end'})],
                 {'cut': 'tapped_spruce_log' + suffix, 'side': 'minecraft:block/spruce_log', 'end': 'minecraft:block/spruce_log_top'})
-variants('tapped_spruce_log', {f'facing={facing},ready={ready}': ('tapped_spruce_log' + suffix, turn)
-                               for facing, turn in FACING_FLAT.items() for ready, suffix in [('false', ''), ('true', '_ready')]})
+# A dry face (over-tapped, life.Woodland) shows its crust whether or not the cup still holds some.
+variants('tapped_spruce_log', {f'facing={facing},ready={ready},dry={dry}': ('tapped_spruce_log' + ('_dry' if dry == 'true' else suffix), turn)
+                               for facing, turn in FACING_FLAT.items() for ready, suffix in [('false', ''), ('true', '_ready')]
+                               for dry in ('false', 'true')})
 block_loot('tapped_spruce_log', [pool('minecraft:spruce_log', [{'condition': 'minecraft:survives_explosion'}])])
 
 
@@ -294,8 +297,9 @@ def oven(load, lit, baked):
     return 'brick_oven_' + ('lit' if lit else 'baked' if baked else 'dough') + ('_half' if load <= 4 else '_full')
 
 
-variants('brick_oven', {f'facing={facing},loaves={load},lit={str(lit).lower()},baked={str(baked).lower()}': (oven(load, lit, baked), turn)
-                        for facing, turn in FACING_FLAT.items() for load in range(9) for lit in (False, True) for baked in (False, True)})
+variants('brick_oven', {f'facing={facing},loaves={load},lit={str(lit).lower()},baked={str(baked).lower()},measured={measured},white={white}': (oven(load, lit, baked), turn)
+                        for facing, turn in FACING_FLAT.items() for load in range(9) for lit in (False, True) for baked in (False, True)
+                        for white in ('false', 'true') for measured in ('false', 'true')})
 
 # manure trough, tanning vat
 # The trough shows how much has gathered (`fill`): bare boards, a layer, a heap.
@@ -945,10 +949,12 @@ t.update({
 TOOLTIPS = {
     'sinew': ('代替绳绑工具，耐久多两成；做弓、缝皮', 'Lash tools with it instead of rope for a fifth more durability; bows and sewing'),
     'horn': ('压制剥片器：带在身上，打制燧石时可撤销一次', 'A pressure flaker: carry it to undo one flake while knapping'),
-    'bark': ('刮刀给原木去皮时得到。做盒、火种罐，泡鞣液', 'Comes off when a knife strips a log. Boxes, ember jars, tanning liquor'),
-    'resin': ('蹲下用刮刀在云杉原木上割口，过一阵来收', 'Sneak and cut a spruce log with a knife, then come back for it'),
+    'bark': ('刮刀给原木去皮时得到，长成椽子的栎树萌条也剥得下。做盒、火种罐，泡鞣液', 'Comes off when a knife strips a log, or off oak coppice grown to poles. Boxes, ember jars, tanning liquor'),
+    'resin': ('蹲下用刮刀在云杉上割口，以后拿刀再割一刀，脂慢慢渗进杯里，空手取。隔一分半钟割一刀最合算，割得太勤割面发灰，再割树就枯死',
+               'Sneak and cut a spruce with a knife; cut it again with a knife and the resin seeps into the cup, to be taken by hand. '
+               'A cut every minute and a half gives most; cut too often and the face goes grey, and then the tree dies'),
     'ochre': ('红沙和陶瓦里偶尔挖到。石磨盘碾成红颜料', 'Turns up in red sand and terracotta. Grind it on a quern for red pigment'),
-    'withe': ('藤蔓和枯灌木上折的，编筐用', 'Broken off vines and dead bushes; for basketry'),
+    'withe': ('藤蔓和枯灌木上折的，也是树桩上刚发的萌条。编筐用', 'Broken off vines and dead bushes, or cut from the first shoots of a felled stump; for basketry'),
     'pitch_glue': ('树脂和木炭粉熬的胶', 'Resin cooked with charcoal powder'),
     'hand_axe': ('不用柄。砍、挖、割都行，都慢；也能刮皮', 'No haft. Chops, digs and cuts, all slowly; scrapes hides too'),
     'flint_scraper': ('一手拿它右键，另一只手里的生皮刮净、骨头削成针',
@@ -965,7 +971,7 @@ TOOLTIPS = {
     'gourd': ('装半个皮囊的水', 'Holds half as much as a water skin'),
     'hot_stone': ('趁热丢进灌了水的煮食坑，另一只手拿生食', 'Drop it hot into a filled boiling pit, raw food in the other hand'),
     'ember_jar': ('对着燃着的篝火取火种，一天之内可以点燃别的篝火', 'Take embers from a lit campfire; they light another within a day'),
-    'quern': ('拿着谷物、赭石、木炭、骨头右键来碾', 'Use grain, ochre, charcoal or bone on it'),
+    'quern': ('拿着麦子、赭石、木炭、骨头右键来碾', 'Use wheat, ochre, charcoal or bone on it'),
     'bark_box': ('五格', 'Five slots'), 'wicker_basket': ('九格', 'Nine slots'),
     'boiling_pit': ('灌水，再丢进热石：没有锅也能煮', 'Fill with water, then drop in hot stones: boiling without a pot'),
     'lean_to': ('架在上方挡雨：下面的晾架不淋雨', 'Put it overhead: racks beneath it stay dry'),
@@ -977,8 +983,8 @@ TOOLTIPS = {
     'raw_clay_pot': ('放进陶窑烧成陶釜', 'Fire in a kiln'),
     'brine_pot': ('对着燃着的篝火右键，熬出盐', 'Use on a lit campfire to boil it down to salt'),
     'steamer': ('放到加了水的陶釜上，蒸面粉', 'Set on a pot of water to steam flour'),
-    'brick_oven': ('放面粉，添一份柴或炭，烤好后空手取', 'Load flour, add one piece of wood or charcoal, take the bread when done'),
-    'flour': ('进砖烤炉烤面包，或上甑蒸', 'Bake it in a brick oven or steam it'),
+    'brick_oven': ('三件面粉一个面包，添一份柴或炭，烤好后空手取。全麦粉、白面各烤一炉', 'Three measures of flour to a loaf; add one piece of wood or charcoal, take the bread when done. Wholemeal and white each in a batch of their own'),
+    'flour': ('连皮磨的，一件麦子一件。三件烤一个面包，一件蒸一个饼；进筛粉箱分出白面、次粉、麸皮', 'Ground whole, one measure to a measure of wheat. Three bake a loaf, one steams a bun; a bolting chest parts it into white flour, middlings and bran'),
     'bean': ('豆不耗氮，反而养地：和粮食轮着种', 'Beans put nitrogen back: rotate them with grain'),
     'manure': ('粪槽里攒的。牲口吃了什么，里面就有什么', 'Collected from a manure trough. What the animals ate is what is in it'),
     'river_mud': ('挖掘棒从水下挖的', 'Dug from under water with a digging stick'),
@@ -1014,7 +1020,7 @@ GAP_TOOLTIPS = {
     'rapeseed': ('四份进榨机出一份油', 'Four measures in the press give one of oil'),
     'sesame': ('四份进榨机出一份油', 'Four measures in the press give one of oil'),
     'sugar_beet': ('在篝火上熬成糖', 'Boil it down over a campfire for sugar'),
-    'threshed_grain': ('上磨出的面粉多一份', 'Gives one more measure of flour at the mill'),
+    'threshed_grain': ('打下来的麦粒，秸秆另给一束。上磨一件出一件粉', 'Wheat beaten from the ear, the straw apart. One measure of flour to a measure'),
     'flail': ('拿着它右键打谷场，另一只手拿谷物', 'Use on a threshing floor with grain in the other hand'),
     'threshing_floor': ('连枷在这里打谷：一次四份，另得秸秆。水力的捣矿机也能脱粒', 'Thresh here with a flail: four measures a swing, and straw. A water-driven stamp mill threshes too'),
     'bone_fish_hook': ('对着水右键垂钓', 'Use on water to fish'),
