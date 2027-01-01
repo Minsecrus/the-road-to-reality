@@ -22,6 +22,7 @@
     "trtr:civ/bronze_castings",
     "trtr:civ/copper_tools",
     "trtr:civ/fired_pottery",
+    "trtr:clay_temper",
     "trtr:drive_belts",
     "trtr:fermenter_feed",
     "trtr:protective/apron",
@@ -39,6 +40,7 @@
     "trtr:settler/priced_by_contents",
     "trtr:settler/salt",
     "trtr:settler/small_change",
-    "trtr:waste/fouls_water"
+    "trtr:waste/fouls_water",
+    "trtr:withes"
   ]
 }

@@ -48,8 +48,17 @@ public final class ElectricSources {
     public static boolean fillsLeadAcid(double volumeMb, double acidFraction) {
         return acidFraction >= LEAD_ACID_MIN_ACID && volumeMb > LEAD_ACID_FILL_MB - 1;
     }
-    /** 充电时每块蓄电池最多吃的功率，W；发电机按它估计要多发多少。 */
+    /** 充电时每块蓄电池最多吃的功率，W。 */
     public static final double LEAD_ACID_CHARGE_WATTS = 2000;
+    /** 充到这么满，极板开始分解水冒气（单格 2.4 V 上下，约九成）。 */
+    public static final double LEAD_ACID_GASSING = 0.9;
+    /** 酸的比重，放空和充满时：比重计读它就知道还剩多少电。 */
+    public static final double LEAD_ACID_FLAT_DENSITY = 1.10, LEAD_ACID_FULL_DENSITY = 1.28;
+
+    /** 存了几成电时酸的比重，g/cm³。放电 Pb + PbO₂ + 2H₂SO₄ → 2PbSO₄ + 2H₂O，用掉的酸和放出的电成正比。 */
+    public static double leadAcidDensity(double charged) {
+        return LEAD_ACID_FLAT_DENSITY + (LEAD_ACID_FULL_DENSITY - LEAD_ACID_FLAT_DENSITY) * Math.clamp(charged, 0, 1);
+    }
 
     // ---- dynamo and motor ratings
 

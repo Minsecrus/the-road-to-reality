@@ -72,6 +72,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
@@ -995,6 +996,7 @@ public final class ClientCheck {
         plan.add(waitTicks(5));
 
         planMold(plan);
+        planCrucible(plan);
 
         // 笔记本：先空的，再记上几样东西，每章一张。
         plan.add(onServer("open the empty notebook", server -> Notebook.open(server.getPlayerList().getPlayers().getFirst())));
@@ -1051,6 +1053,54 @@ public final class ClientCheck {
             plan.addAll(shot("screen_notebook_" + (chapter + 2) + ".png", "screen", "knowledge", array("NotebookScreen, chapter " + name)));
         }
         plan.add(act("close the notebook", () -> minecraft.setScreen(HOLD)));
+
+        // 背着装了东西的背篓按 E：427×240 的逻辑分辨率，先看开头，再滚到第 81 格；然后是单独的界面。
+        plan.add(onServer("wear a loaded basket", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+            com.trtr.haulage.WornPack.wear(player, new ItemStack(com.trtr.haulage.HaulageModule.BACK_BASKET.get()));
+            var pack = com.trtr.haulage.PackContainer.of(player);
+            for (int slot = 0; slot < 20; slot++) pack.setItem(slot, new ItemStack(slot % 2 == 0 ? Items.COBBLESTONE : Items.RAW_COPPER, 64 - slot));
+            pack.setItem(80, new ItemStack(Items.DIAMOND, 3));
+        }));
+        plan.add(act("gui scale 3", () -> {
+            minecraft.options.guiScale().set(3);
+            minecraft.resizeDisplay();
+        }));
+        plan.add(waitTicks(20));
+        plan.add(act("open the inventory", () -> minecraft.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(minecraft.player))));
+        plan.add(waitTicks(5));
+        plan.addAll(shot("screen_pack_1.png", "screen", "haulage", array("InventoryScreen with a worn back basket, 427 x 240")));
+        plan.add(act("scroll to the last slot", () -> {
+            for (GuiEventListener child : minecraft.screen.children()) {
+                if (child instanceof com.trtr.haulage.client.ScrollSlots grid) grid.scrollTo(Integer.MAX_VALUE);
+            }
+        }));
+        plan.addAll(shot("screen_pack_2.png", "screen", "haulage", array("The same, scrolled to slot 81")));
+        plan.add(act("open the pack on its own", () -> {
+            minecraft.setScreen(HOLD);
+            net.neoforged.neoforge.network.PacketDistributor.sendToServer(new com.trtr.haulage.HaulagePayloads.OpenPack());
+        }));
+        plan.add(await("pack screen", () -> minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> open
+                && open.getMenu() instanceof com.trtr.haulage.PackMenu, 20 * 20));
+        plan.addAll(shot("screen_pack_3.png", "screen", "haulage", array("PackScreen of the worn back basket, 427 x 240")));
+        plan.add(onServer("open a chest beside it", server -> server.getPlayerList().getPlayers().getFirst().openMenu(new net.minecraft.world.SimpleMenuProvider(
+                (id, inventory, who) -> net.minecraft.world.inventory.ChestMenu.threeRows(id, inventory, new net.minecraft.world.SimpleContainer(27)),
+                net.minecraft.network.chat.Component.translatable("container.chest")))));
+        plan.add(await("chest screen", () -> minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.ContainerScreen, 20 * 20));
+        plan.addAll(shot("screen_pack_4.png", "screen", "haulage", array("A chest with the worn back basket beside it, 427 x 240")));
+        plan.add(act("close the pack", () -> {
+            if (minecraft.player != null) minecraft.player.closeContainer();
+            minecraft.setScreen(HOLD);
+            minecraft.options.guiScale().set(2);
+            minecraft.resizeDisplay();
+        }));
+        plan.add(onServer("take the basket off", server -> {
+            ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+            com.trtr.haulage.WornPack.wear(player, ItemStack.EMPTY);
+            player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+        }));
+        plan.add(waitTicks(10));
 
         // 创造模式物品栏里模组自己的那一页（原版界面，看图标、页名和排布）。
         plan.add(act("open the creative tab", () -> {
@@ -1115,6 +1165,7 @@ public final class ClientCheck {
                 com.trtr.civ.Civilization.set(server, com.trtr.process.CivLedger.SERVER, civBefore[0])));
         plan.add(waitTicks(5));
 
+        planKiln(plan);
         planCircuits(plan);
 
         // 进度树：把模组的进度全部授予，每个标签页一张。
@@ -1235,6 +1286,71 @@ public final class ClientCheck {
         plan.add(waitTicks(5));
     }
 
+    /** 陶窑的界面：冷窑缺柴、正在烧、烧成还烫（点了一下通红的砖，露出裂纹）。 */
+    private static void planKiln(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        for (String stage : new String[] {"short_of_fuel", "firing", "done_hot"}) {
+            plan.add(act("point away", () -> pointAt(0, 0)));
+            // One of them with a loaded basket on the back, in the narrow window: the pack's cells sit beside the carried ones.
+            // The pack reaches the client with the inventory, so it goes on before the screen opens.
+            plan.add(onServer("the basket on or off", server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                boolean packed = stage.equals("firing");
+                com.trtr.haulage.WornPack.wear(player, packed ? new ItemStack(com.trtr.haulage.HaulageModule.BACK_BASKET.get()) : ItemStack.EMPTY);
+                for (int slot = 0; packed && slot < 50; slot++) {
+                    com.trtr.haulage.PackContainer.of(player).setItem(slot, new ItemStack(slot % 2 == 0 ? Items.CLAY_BALL : Items.CHARCOAL, 64 - slot));
+                }
+            }));
+            plan.add(waitTicks(5));
+            plan.add(onServer("a kiln, " + stage, server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                ServerLevel level = player.serverLevel();
+                BlockPos at = player.blockPosition().above(3);
+                for (BlockPos pos : List.of(at, at.above(), at.above(2), at.west())) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
+                level.setBlock(at, com.trtr.TRTRBlocks.KILN.get().defaultBlockState(), 3);
+                if (!(level.getBlockEntity(at) instanceof com.trtr.block.entity.KilnBlockEntity kiln)) return;
+                kiln.insert(new ItemStack(com.trtr.bronze.BronzeModule.RAW_JAR.get(), 2));
+                kiln.insert(new ItemStack(net.minecraft.world.item.Items.CLAY_BALL, 16));
+                kiln.insert(new ItemStack(TRTRItems.CastShape.SWORD.rawMold()));
+                kiln.insert(new ItemStack(com.trtr.life.LifeModule.RAW_OIL_LAMP.get(), 3));
+                player.getInventory().clearContent();
+                player.getInventory().add(new ItemStack(TRTRItems.FIREWOOD.get(), 24));
+                player.getInventory().add(new ItemStack(net.minecraft.world.item.Items.TORCH));
+                if (!stage.equals("short_of_fuel")) {
+                    level.setBlock(at.west(), com.trtr.furnacegear.FurnaceGearModule.DAMPER.get().defaultBlockState(), 3);
+                    for (int cell = 1; cell <= 2; cell++) level.setBlock(at.above(cell), Blocks.BRICKS.defaultBlockState(), 3);
+                    for (int piece = 0; piece < 2; piece++) kiln.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+                    kiln.addFuel(com.trtr.process.FurnaceFuel.FIREWOOD);
+                    kiln.ignite();
+                    int seconds = stage.equals("firing") ? 42 : 225;
+                    for (int second = 0; second < seconds; second++) kiln.stepSecond();
+                }
+                player.openMenu(com.trtr.scene.KilnMenu.of(kiln));
+            }));
+            plan.add(act("gui scale", () -> {
+                minecraft.options.guiScale().set(stage.equals("firing") ? 3 : 2);
+                minecraft.resizeDisplay();
+            }));
+            plan.add(await("the kiln's screen", () -> minecraft.screen instanceof com.trtr.scene.client.KilnScreen, 20 * 20));
+            plan.add(waitTicks(10));
+            if (stage.equals("done_hot")) {
+                plan.add(act("touch the glowing bricks", () -> {
+                    if (minecraft.screen instanceof com.trtr.scene.client.KilnScreen screen) {
+                        double x = (screen.width - com.trtr.scene.SceneCanvas.WIDTH) / 2.0 + com.trtr.scene.KilnScene.SLOTS[1][0];
+                        double y = screen.getGuiTop() + com.trtr.scene.KilnScene.SLOTS[1][1];
+                        screen.mouseClicked(x, y, 0);
+                    }
+                }));
+                plan.add(waitTicks(6));
+            }
+            plan.addAll(shot("screen_kiln_" + stage + ".png", "screen", "scene", array("KilnScreen, " + stage.replace('_', ' '))));
+            plan.add(act("close the kiln", () -> {
+                if (minecraft.player != null) minecraft.player.closeContainer();
+            }));
+            plan.add(waitTicks(3));
+        }
+    }
+
     /** 记下来，不从玩家的位置推：居民会把人挤开。 */
     private static BlockPos scribeDesk;
 
@@ -1261,6 +1377,67 @@ public final class ClientCheck {
     }
 
     /** 电工台上摆几块搭好的板子各拍一张（攻略里的图就是这几张），再拍做元件的一页、机器面板和示波器。 */
+    /** 坩埚炉界面：同一锅四份碎矿，冷的缺炭、出了铜粒、化开、凝住，各拍一张。后三张指着斧范，看得见能浇到哪里。 */
+    private static void planCrucible(List<Step> plan) {
+        Minecraft minecraft = Minecraft.getInstance();
+        BlockPos[] spot = new BlockPos[1];
+        for (String stage : List.of("raw", "beads", "molten", "set")) {
+            plan.add(onServer("crucible: " + stage, server -> {
+                ServerPlayer player = server.getPlayerList().getPlayers().getFirst();
+                var level = player.serverLevel();
+                if (spot[0] == null) spot[0] = player.blockPosition().above(3);
+                BlockPos at = spot[0];
+                var open = com.trtr.block.CrucibleFurnaceBlock.OPEN;
+                if (stage.equals("raw")) {
+                    level.setBlock(at, com.trtr.TRTRBlocks.CRUCIBLE_FURNACE.get().defaultBlockState(), 3);
+                    level.setBlock(at.south(), com.trtr.TRTRBlocks.BELLOWS.get().defaultBlockState()
+                            .setValue(com.trtr.block.BellowsBlock.FACING, net.minecraft.core.Direction.NORTH), 3);
+                }
+                if (!(level.getBlockEntity(at) instanceof com.trtr.block.entity.CrucibleFurnaceBlockEntity furnace)) return;
+                level.setBlock(at, level.getBlockState(at).setValue(open, false), 3);
+                ItemStack charcoal = new ItemStack(net.minecraft.world.item.Items.CHARCOAL);
+                switch (stage) {
+                    case "raw" -> {
+                        for (int i = 0; i < 4; i++) furnace.charge(com.trtr.component.Compositions.with(TRTRItems.CRUSHED_ORE.get(),
+                                com.trtr.process.Ores.malachite(com.trtr.process.Ores.Grade.MEDIUM)));
+                        furnace.dies().place(0, new ItemStack(TRTRItems.CastShape.SWORD.mold()));
+                        furnace.dies().place(1, new ItemStack(TRTRItems.CastShape.AXE.mold()));
+                    }
+                    case "beads" -> {
+                        for (int i = 0; i < 2; i++) furnace.charge(charcoal);
+                        for (int i = 0; i < 4; i++) furnace.addFuel(com.trtr.process.FurnaceFuel.CHARCOAL);
+                        furnace.ignite();
+                        for (int second = 0; second < 120; second++) furnace.stepSecond();
+                    }
+                    case "molten" -> {
+                        for (int second = 0; second < 45; second++) {
+                            if (second % 5 == 0) furnace.pump();
+                            furnace.stepSecond();
+                        }
+                        level.setBlock(at, level.getBlockState(at).setValue(open, true), 3);
+                        furnace.castInto(0, level, null, () -> { });
+                    }
+                    default -> {
+                        for (int second = 0; second < 600 && furnace.crucible().molten(furnace.temperature()); second++) furnace.stepSecond();
+                    }
+                }
+                level.setBlock(at, level.getBlockState(at).setValue(open, true), 3);
+                com.trtr.scene.CrucibleMenu.open(player, at);
+            }));
+            plan.add(await("crucible screen", () -> minecraft.screen instanceof com.trtr.scene.client.CrucibleScreen screen && screen.getMenu().version() > 0, 20 * 20));
+            plan.add(act("point at the axe mould", () -> {
+                if (!stage.equals("raw")) pointAt(minecraft.screen.width / 2 + 120, (minecraft.screen.height - 234) / 2 + 74);
+            }));
+            plan.add(waitTicks(20));
+            plan.addAll(shot("screen_crucible_" + stage + ".png", "screen", "core", array("CrucibleScreen, four pieces of crushed ore: " + stage)));
+            plan.add(act("close the crucible", () -> {
+                if (minecraft.player != null) minecraft.player.closeContainer();
+                pointAt(0, 0);
+            }));
+            plan.add(waitTicks(5));
+        }
+    }
+
     private static void planCircuits(List<Step> plan) {
         Minecraft minecraft = Minecraft.getInstance();
         record Shown(String name, java.util.function.Supplier<com.trtr.circuit.Board> board, com.trtr.circuit.Trial.Use use) {}
@@ -1349,13 +1526,13 @@ public final class ClientCheck {
                     for (int second = 0; second < 90; second++) furnace.stepSecond();
                 }
                 if (level.getBlockEntity(at) instanceof com.trtr.control.ProcessControllerBlockEntity controller) {
-                    controller.settings(com.trtr.control.Measure.TEMPERATURE, 1300, 20, 60, 10, false);
+                    controller.settings(com.trtr.measure.Quantity.TEMPERATURE, 1300, 20, 60, 10, false);
                     for (int second = 0; second < 200; second++) controller.settled(
                             new com.trtr.network.ElectricSettlement.Result(400, 25, 0, 0, 1), 1, 1);
                     com.trtr.control.ControlPayloads.open(player, controller);
                 }
                 if (level.getBlockEntity(at) instanceof com.trtr.control.SequencerBlockEntity sequencer) {
-                    sequencer.setMeasure(com.trtr.control.Measure.TEMPERATURE);
+                    sequencer.setQuantity(com.trtr.measure.Quantity.TEMPERATURE);
                     sequencer.load(new com.trtr.control.Program(List.of(
                             new com.trtr.control.Program.Step(0, com.trtr.process.ControlRules.Test.WAIT, 8, 1),
                             new com.trtr.control.Program.Step(0b011, com.trtr.process.ControlRules.Test.ABOVE, 1350, 2),

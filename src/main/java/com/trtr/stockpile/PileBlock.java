@@ -2,6 +2,7 @@ package com.trtr.stockpile;
 
 import com.mojang.serialization.MapCodec;
 import com.trtr.TRTR;
+import com.trtr.haulage.Carried;
 import com.trtr.life.LifeFinal;
 import com.trtr.process.StockpileRules;
 import net.minecraft.core.BlockPos;
@@ -187,7 +188,7 @@ public class PileBlock extends BaseEntityBlock {
     private static void give(ServerLevel level, Player player, BlockPos pos, ItemStack taken) {
         if (taken.isEmpty()) return;
         Component name = taken.getHoverName();
-        player.getInventory().placeItemBackInInventory(taken);
+        Carried.give(player, taken);
         level.playSound(null, pos, SoundEvents.GRAVEL_HIT, SoundSource.BLOCKS, 0.8F, 1.0F);
         double hottest = 0;
         int left = 0;

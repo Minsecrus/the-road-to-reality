@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * <p>贴着好几样时按上面的次序只认一样，状态行里说的就是它认的那一样。一间库里摆一台盘管；
  * 摆两台各算各的，不叠加。
  */
-public class EvaporatorBlockEntity extends ColdBlockEntity {
+public class EvaporatorBlockEntity extends ColdBlockEntity implements com.trtr.measure.Heated {
     /** 一间库的轮廓十秒重扫一次就够了。 */
     private static final int SCAN_TICKS = 200;
     /** 超过两秒没来冷量就算停了。 */
@@ -235,12 +235,12 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
         Component served = Component.translatable("message.trtr.cold_serves." + what.key());
         if (what == Serves.ROOM) {
             ColdRooms.Room here = level instanceof ServerLevel server ? room(server) : null;
-            return Component.translatable("message.trtr.cold_store_status", served, Math.round(roomK()),
+            return Component.translatable("message.trtr.cold_store_status", served, com.trtr.knowledge.Senses.dial(this, com.trtr.measure.Quantity.TEMPERATURE, roomK(), 200),
                     String.format(Locale.ROOT, "%.1f", Refrigeration.spoilageFactor(roomK())),
                     here == null ? 0 : here.size(), Math.round(here == null ? 0 : here.insulatedFaces()),
                     Math.round(here == null ? 0 : here.plainFaces()), String.format(Locale.ROOT, "%.1f", lastJoules / 1000));
         }
-        return Component.translatable("message.trtr.evaporator_coil", served, Math.round(fed() && !Double.isNaN(coldK) ? coldK : Atmosphere.naturalK(level, worldPosition)),
+        return Component.translatable("message.trtr.evaporator_coil", served, com.trtr.knowledge.Senses.heat(this, fed() && !Double.isNaN(coldK) ? coldK : Atmosphere.naturalK(level, worldPosition)),
                 String.format(Locale.ROOT, "%.1f", lastJoules / 1000));
     }
 
@@ -256,5 +256,11 @@ public class EvaporatorBlockEntity extends ColdBlockEntity {
         super.loadAdditional(tag, registries);
         roomK = tag.contains("room") ? tag.getDouble("room") : Double.NaN;
         coldK = tag.contains("cold") ? tag.getDouble("cold") : Double.NaN;
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return Double.isNaN(roomK()) ? coldK : roomK();
     }
 }

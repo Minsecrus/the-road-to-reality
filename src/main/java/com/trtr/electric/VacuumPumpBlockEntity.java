@@ -1,6 +1,7 @@
 package com.trtr.electric;
 
 import com.trtr.fluid.ItemPort;
+import com.trtr.haulage.Carried;
 import com.trtr.power.MechanicalBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -114,7 +115,7 @@ public class VacuumPumpBlockEntity extends MechanicalBlockEntity implements Item
     @Override
     public void useEmpty(Player player) {
         ItemStack lamps = extractItem(CAPACITY, false);
-        if (!lamps.isEmpty()) player.getInventory().placeItemBackInInventory(lamps);
+        if (!lamps.isEmpty()) Carried.give(player, lamps);
         player.displayClientMessage(status(), true);
     }
 

@@ -32,7 +32,8 @@ public class KilnHearthBlockEntity extends MultiblockCoreBlockEntity implements 
     public static final int MAX_SLOTS = 27;
     public static final int SLOTS_PER_CELL = 3;
     public static final int SLOT_LIMIT = 16;
-    private static final double[] PROBES_K = {1300, 1500, 1850};
+    /** 方铅矿只在 900～1100 K 之间脱得掉硫，所以也要问一个不太热的窑温（{@link KilnRecipes#finished}）。 */
+    private static final double[] PROBES_K = {1000, 1300, 1500, 1850};
 
     private final WareSlots ware = new WareSlots(MAX_SLOTS, SLOT_LIMIT);
     private int ash;

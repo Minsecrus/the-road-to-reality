@@ -30,6 +30,7 @@ public class AssaySlipItem extends Item {
         }
         lines.add(Component.translatable("tooltip.trtr.knowledge.assay_slip", Component.translatable(report.sample()))
                 .withStyle(ChatFormatting.GRAY));
+        if (report.stamp().known()) lines.add(com.trtr.measure.Stamps.text(report.stamp()).withStyle(ChatFormatting.DARK_GRAY));
         lines.addAll(Descriptor.composition(report.composition(), InfoLevel.ANALYSIS));
     }
 }

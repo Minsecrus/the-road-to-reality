@@ -453,7 +453,7 @@ public final class MineBlocks {
         }
     }
 
-    /** 手推车：18 格的容器，连货一起拆走、一起放下；装着货拿在手里走不快。 */
+    /** 手推车：18 格的容器，连货一起拆走、一起放下；装着货带在身上走不快（{@link com.trtr.haulage.HaulageEvents#carrySpares}）。 */
     public static final class WheelbarrowBlock extends Block implements EntityBlock {
         /** 车轮的一头；放下时轮子在前、车把朝着玩家。 */
         public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;

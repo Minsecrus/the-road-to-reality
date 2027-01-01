@@ -9,7 +9,7 @@ import com.trtr.chem.TRTRSubstances;
 import com.trtr.component.Compositions;
 import com.trtr.control.ControlBlock;
 import com.trtr.control.ControlModule;
-import com.trtr.control.Measure;
+import com.trtr.measure.Quantity;
 import com.trtr.control.ProcessControllerBlockEntity;
 import com.trtr.control.Program;
 import com.trtr.control.SequencerBlockEntity;
@@ -111,13 +111,13 @@ public class ControlGameTests {
         helper.assertTrue(controller.measuredPos().equals(helper.absolutePos(FURNACE)), "The cabinet reads the furnace behind it");
 
         // Proportional only: it climbs, then settles short of the setpoint. That droop is what the integral is for.
-        controller.settings(Measure.TEMPERATURE, 1300, 20, 0, 10, false);
+        controller.settings(Quantity.TEMPERATURE, 1300, 20, 0, 10, false);
         for (int tick = 0; tick < 600; tick++) second(helper, furnace);
         double droop = furnace.temperature();
         helper.assertTrue(droop > 800 && droop < 1270, "Pure proportional holds the furnace short of 1300 K, at " + Math.round(droop));
 
         // With reset it closes the gap and holds there; the contactor works away all the while.
-        controller.settings(Measure.TEMPERATURE, 1300, 20, 60, 10, false);
+        controller.settings(Quantity.TEMPERATURE, 1300, 20, 60, 10, false);
         int flips = 0;
         boolean open = contactor.isOpen();
         double low = Double.MAX_VALUE, high = -Double.MAX_VALUE;
@@ -175,7 +175,7 @@ public class ControlGameTests {
     public static void aSequencerRunsTheBatchByItself(GameTestHelper helper) {
         ElectricFurnaceBlockEntity furnace = plant(helper, ControlModule.PROGRAMMABLE_CONTROLLER.get());
         SequencerBlockEntity sequencer = helper.getBlockEntity(CABINET);
-        sequencer.setMeasure(Measure.TEMPERATURE);
+        sequencer.setQuantity(Quantity.TEMPERATURE);
         // Charge, heat, hold, cool, over again: the four steps a player now does by hand.
         ItemStack card = new Program(List.of(
                 new Program.Step(0, ControlRules.Test.WAIT, 5, 1),

@@ -177,7 +177,7 @@ public class PondBlockEntity extends BlockEntity {
         if (neutralizing()) {
             double mercury = level instanceof ServerLevel server ? Pollution.at(server, worldPosition).mercury() : 0;
             net.minecraft.network.chat.MutableComponent text = Component.translatable("message.trtr.neutralization_pond", (int) Math.round(lime / PollutionRules.LIME_UNITS * 100) / 100.0,
-                    String.format(java.util.Locale.ROOT, "%.1f", level == null ? 7.0 : Pollution.waterPh(level, worldPosition)));
+                    com.trtr.knowledge.Senses.acidity(this, level == null ? 7.0 : Pollution.waterPh(level, worldPosition)));
             if (mercury >= 0.001 || sulfur > 0) {
                 text.append(Component.translatable("message.trtr.pond_mercury", String.format(java.util.Locale.ROOT, "%.2f", mercury),
                         String.format(java.util.Locale.ROOT, "%.1f", sulfur / com.trtr.leadsilver.LeadSilverModule.SULFUR_MOL)));

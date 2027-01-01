@@ -86,7 +86,7 @@ public final class ControlRules {
      * @param inputs  输入的红石强度
      * @param seconds 这一步已经走了几秒
      */
-    public static boolean satisfied(Test test, int value, double reading, int[] inputs, int seconds) {
+    public static boolean satisfied(Test test, double value, double reading, int[] inputs, int seconds) {
         return switch (test) {
             case WAIT -> seconds >= value;
             case ABOVE -> !Double.isNaN(reading) && reading >= value;

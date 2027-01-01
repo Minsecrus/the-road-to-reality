@@ -3,6 +3,7 @@ package com.trtr.ordnance;
 import java.util.UUID;
 
 import com.trtr.component.Compositions;
+import com.trtr.haulage.Carried;
 import com.trtr.process.Gunnery;
 import com.trtr.rockbreak.DrillHoleBlock;
 import com.trtr.rockbreak.RockBreakModule;
@@ -136,7 +137,7 @@ public class GunCarriageBlockEntity extends BlockEntity {
     }
 
     private static void give(Player player, ItemStack stack) {
-        if (!stack.isEmpty()) player.getInventory().placeItemBackInInventory(stack);
+        if (!stack.isEmpty()) Carried.give(player, stack);
     }
 
     /** 开火。炸膛的话炮管、炮架和装的弹都没了。 */

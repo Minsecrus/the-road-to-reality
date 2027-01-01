@@ -33,7 +33,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 右键加燃料、火把点火、水桶或盛水的容器加水（溶了纯碱的水是软水；稀盐酸洗垢）；纯碱直接投进去也能软化。
  * 安全阀、压力表、水位计是装上去的零件：没有压力表看不到压力，没有水位计看不到水位，没有安全阀负载一掉就炸。
  */
-public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver {
+public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.fluid.LiquidPort, com.trtr.fluid.GasReceiver, com.trtr.measure.Measured {
     private Boiler boiler;
     private boolean pressureGauge;
     private boolean waterGauge;
@@ -269,10 +269,10 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
         return Component.translatable("message.trtr.boiler.status",
                 Component.translatable(boiler.lit() ? "message.trtr.boiler.fired" : "message.trtr.boiler.cold"),
                 String.format(Locale.ROOT, "%.0f", boiler.fuelJoules() / 1e6),
-                pressureGauge ? String.format(Locale.ROOT, "%.2f", boiler.gaugeAtm()) : "?",
-                waterGauge ? String.format(Locale.ROOT, "%.0f%%", boiler.waterFraction() * 100) : "?",
+                pressureGauge ? com.trtr.knowledge.Senses.atmText(level, boiler.gaugeAtm(), boiler.tier().ratedGaugeAtm()) : Component.literal("?"),
+                waterGauge ? Math.round(boiler.waterFraction() * 20) * 5 + "%" : "?",
                 Component.translatable(boiler.safetyValve() ? "message.trtr.boiler.valve" : "message.trtr.boiler.no_valve"),
-                String.format(Locale.ROOT, "%.0f", boiler.scale() * 100));
+                Component.translatable("sense.trtr.scale." + (boiler.scale() < 0.02 ? "clean" : boiler.scale() < 0.15 ? "thin" : boiler.scale() < 0.35 ? "thick" : "caked")));
     }
 
     @Override
@@ -324,5 +324,22 @@ public class BoilerBlockEntity extends BlockEntity implements Device, com.trtr.f
     public void setChanged() {
         super.setChanged();
         com.trtr.block.Looks.refresh(this);
+    }
+
+    // ---- 测点
+
+    @Override
+    public java.util.Set<com.trtr.measure.Quantity> quantities(net.minecraft.core.Direction side) {
+        return java.util.Set.of(com.trtr.measure.Quantity.LEVEL, com.trtr.measure.Quantity.PRESSURE, com.trtr.measure.Quantity.TEMPERATURE);
+    }
+
+    @Override
+    public double measure(com.trtr.measure.Quantity quantity, net.minecraft.core.Direction side) {
+        return switch (quantity) {
+            case LEVEL -> 100 * boiler.waterFraction();
+            case PRESSURE -> com.trtr.measure.Quantity.ATM_KPA * boiler.gaugeAtm();
+            case TEMPERATURE -> boiler.waterMb() <= 0 ? Double.NaN : boiler.waterK();
+            default -> Double.NaN;
+        };
     }
 }

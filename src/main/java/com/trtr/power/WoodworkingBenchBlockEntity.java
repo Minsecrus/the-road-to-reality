@@ -2,6 +2,7 @@ package com.trtr.power;
 
 import java.util.List;
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.haulage.Carried;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -9,6 +10,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -81,9 +83,9 @@ public class WoodworkingBenchBlockEntity extends BlockEntity {
         return tools;
     }
 
-    private static ItemStack carried(Player player, String kind) {
-        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
-            ItemStack stack = player.getInventory().getItem(slot);
+    private static ItemStack carried(Container items, String kind) {
+        for (int slot = 0; slot < items.getContainerSize(); slot++) {
+            ItemStack stack = items.getItem(slot);
             if (stack.is(WoodworkingRecipes.toolTag(kind))) return stack;
         }
         return ItemStack.EMPTY;
@@ -92,15 +94,16 @@ public class WoodworkingBenchBlockEntity extends BlockEntity {
     /** 当前样板还缺哪一种工具（台子上和身上都没有）；不缺返回 null。 */
     public String missingTool(Player player) {
         for (String kind : recipe().tools()) {
-            if (tool(kind).isEmpty() && carried(player, kind).isEmpty()) return kind;
+            if (tool(kind).isEmpty() && carried(Carried.of(player), kind).isEmpty()) return kind;
         }
         return null;
     }
 
     private void wear(Player player) {
+        Container items = Carried.of(player);
         for (String kind : recipe().tools()) {
             ItemStack onRack = tool(kind);
-            ItemStack used = onRack.isEmpty() ? carried(player, kind) : onRack;
+            ItemStack used = onRack.isEmpty() ? carried(items, kind) : onRack;
             if (used.isEmpty() || !used.isDamageableItem()) continue;
             used.setDamageValue(used.getDamageValue() + 1);
             if (used.getDamageValue() >= used.getMaxDamage()) {
@@ -109,6 +112,7 @@ public class WoodworkingBenchBlockEntity extends BlockEntity {
                 level.playSound(null, worldPosition, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 0.8F, 1.0F);
             }
         }
+        items.setChanged();
         setChanged();
     }
 
@@ -120,7 +124,7 @@ public class WoodworkingBenchBlockEntity extends BlockEntity {
                     Component.translatable("message.trtr.woodworking_tool." + lacking)), true);
             return false;
         }
-        ItemStack made = recipe().craft(player.getInventory());
+        ItemStack made = recipe().craft(Carried.of(player));
         if (made.isEmpty()) {
             player.displayClientMessage(Component.translatable("message.trtr.woodworking_missing", describe()), true);
             return false;
