@@ -99,19 +99,43 @@ public final class HaulageRules {
     }
 
     /**
-     * 踩着闸过 seconds 秒以后的速度，格/秒，往前为正。矿车没有闸，全列只有机车自己的轮子在制动，车越多停得越慢；
-     * 停在没通电的动力铁轨上的每一辆都被铁轨抱住，所以重车要长站台。坡太陡、车太重，闸就抱不住，列车往下溜。
+     * 踩着闸过 seconds 秒以后的速度，格/秒，往前为正。坡太陡、车太重，闸就抱不住，列车往下溜。
      *
-     * @param held 全列里站在这种制动轨上的吨数，不算机车
+     * @param grip 抱着轨的轮子合起来顶多少吨：机车自己的轮子、装了闸的矿车（{@link #SHOES}）、站在没通电的动力铁轨上的每一辆
+     *             （{@link #ADHESION}，铁轨从两边夹住它）。没闸的矿车只添重量，所以车越多停得越慢
      */
-    public static double braked(double speed, double tonnes, double held, double climbing, double seconds) {
+    public static double braked(double speed, double tonnes, double grip, double climbing, double seconds) {
         double downhill = -climbing * GRAVITY * GRADE;
-        double grip = ((LOCOMOTIVE_TONNES + held) * ADHESION + tonnes * ROLLING) * GRAVITY;
+        grip = (grip + tonnes * ROLLING) * GRAVITY;
         if (speed == 0 && Math.abs(downhill) <= grip) return 0;
         double way = speed != 0 ? Math.signum(speed) : Math.signum(downhill);
         double next = speed + HASTE * (downhill - way * grip) / tonnes * seconds;
         return next * way <= 0 && Math.abs(downhill) <= grip ? 0 : next;
     }
+
+    /** 装了闸的矿车，闸瓦抱得住的力是车重的多少：早年的木闸瓦压着铁轮，压力用到车重的六成不到，摩擦系数两成半。 */
+    public static final double SHOES = 0.14;
+
+    /** 照这样刹下去还要走多远，格；刹不住是正无穷。参数同 {@link #braked}。 */
+    public static double stoppingDistance(double speed, double tonnes, double grip, double climbing) {
+        double slowing = HASTE * ((grip + tonnes * ROLLING) + Math.signum(speed) * climbing * GRADE) * GRAVITY / tonnes;
+        return slowing <= 0 ? Double.POSITIVE_INFINITY : speed * speed / 2 / slowing;
+    }
+
+    /**
+     * 木头在铁轮上磨：磨去的体积 = k × 压力 × 滑过的路 ÷ 硬度，刹掉的动能 = 摩擦系数 × 压力 × 路，所以磨多少只看刹掉多少动能，
+     * 每兆焦约 0.4 立方厘米。四块闸瓦各磨得掉四百立方厘米。时间按世界的钟折，和别的磨损一样。
+     */
+    private static final double WORN_CM3_PER_MEGAJOULE = 0.4, SHOES_CM3 = 1600;
+    private static final double CLOCK = 3600 / MedicineRules.SECONDS_PER_HOUR;
+
+    /** 刹掉 joules 焦，一副闸瓦磨掉几成。 */
+    public static double shoeWear(double joules) {
+        return joules * CLOCK / 1e6 * WORN_CM3_PER_MEGAJOULE / SHOES_CM3;
+    }
+
+    /** 一辆车撞出轨道要吃掉多少动能，千焦每吨：车轮爬过一个轮缘，再在道砟上犁几米。 */
+    public static final double DERAIL_KJ_PER_TONNE = 15;
 
     /**
      * 列车的加速度，格/秒²。

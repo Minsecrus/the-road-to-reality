@@ -111,6 +111,29 @@ public abstract class Locomotive extends AbstractMinecart {
     public float frontYaw() { return entityData.get(FRONT); }
     /** 挂着几辆车。 */
     public int trainLength() { return train.size(); }
+
+    /** 这一秒称出来的：全列多重、抱得住的合多少吨、上坡减下坡多少吨。 */
+    private double tonnes = HaulageRules.LOCOMOTIVE_TONNES, grip, climbing;
+    private int brakes;
+
+    /** 前面那座路签架离这列车的头几格；没有挡着的是 -1。 */
+    private double gate = -1;
+
+    /** 现在关上汽门，还要滑多远才停，格。 */
+    public double stoppingDistance() {
+        return HaulageRules.stoppingDistance(speed * 20, tonnes, grip, climbing);
+    }
+
+    /** 说给司机听的：挂几辆，几辆有闸，这时候关汽门要滑多远。 */
+    public Component trainNote() {
+        double far = stoppingDistance();
+        return Component.translatable("message.trtr.locomotive.brakes", train.size(), brakes, Double.isInfinite(far) ? "∞" : String.valueOf(Math.round(far)));
+    }
+
+    /** 别人叫得出的名字：起了名字用名字，再加上挂着几辆。 */
+    private Component trainName() {
+        return Component.translatable("message.trtr.locomotive.name", getDisplayName(), train.size());
+    }
     /** 现在的速度，格/秒，往车头方向为正。 */
     public double speed() { return speed * 20; }
 
@@ -138,9 +161,10 @@ public abstract class Locomotive extends AbstractMinecart {
             entityData.set(FIRED, live());
         } else if (player.isSecondaryUseActive()) {
             if (train.isEmpty()) couple();
-            else train.clear();
+            else uncouple(0);
+            weigh(carts());
             playSound(SoundEvents.CHAIN_PLACE, 1.0F, 0.8F);
-            player.displayClientMessage(Component.translatable("message.trtr.locomotive.train", train.size()), true);
+            player.displayClientMessage(trainNote(), true);
             return InteractionResult.CONSUME;
         } else if (!isVehicle()) {
             player.startRiding(this);
@@ -160,7 +184,15 @@ public abstract class Locomotive extends AbstractMinecart {
             }
             if (next == null) return;
             train.add(next.getUUID());
+            Brakes.park(next, false);
             last = next;
+        }
+    }
+
+    /** 从第 from 辆起都摘下来；装了闸的当场抱死。 */
+    private void uncouple(int from) {
+        while (train.size() > from) {
+            if (((ServerLevel) level()).getEntity(train.removeLast()) instanceof AbstractMinecart cart) Brakes.park(cart, true);
         }
     }
 
@@ -206,6 +238,8 @@ public abstract class Locomotive extends AbstractMinecart {
             return;
         }
         List<AbstractMinecart> carts = carts();
+        weigh(carts);
+        look(carts);
         run(rail, track, carts);
         double x = getX();
         double z = getZ();
@@ -218,6 +252,7 @@ public abstract class Locomotive extends AbstractMinecart {
         else if (Math.abs(speed) > 0.05) speed = 0; // against a buffer
         haul(carts);
         turnBeforeTheCartsRunOff(carts);
+        strike(carts);
         if (Math.abs(speed) > 0.02 && tickCount % Math.max(4, (int) (1.6 / Math.abs(speed))) == 0) {
             puff();
         }
@@ -225,36 +260,181 @@ public abstract class Locomotive extends AbstractMinecart {
 
     /** 汽门、坡度、载重定这一刻的速度。 */
     private void run(BlockPos rail, BlockState track, List<AbstractMinecart> carts) {
-        int regulator = braking(track) ? 0 : regulator();
+        boolean driven = getFirstPassenger() instanceof Player;
+        // Nobody on the footplate: it obeys the arm. A driver sees it for himself, and can run past it.
+        boolean held = braking(track) || gate >= 0 && !driven && gate <= stoppingDistance() + 1.5;
+        int regulator = held ? 0 : regulator();
         if (turnedAt != null && !turnedAt.equals(rail)) turnedAt = null;
-        double tonnes = HaulageRules.LOCOMOTIVE_TONNES;
-        double climbing = tonnes * climb(this, front());
-        double held = 0;
-        AbstractMinecart next = this;
-        for (AbstractMinecart cart : carts) {
-            double weight = tonnes(cart);
-            tonnes += weight;
-            // a cart on a slope climbs when the train moves it towards the raised end
-            climbing += weight * climb(cart, next.position().subtract(cart.position()));
-            if (regulator == 0 && braking(level().getBlockState(cart.getCurrentRailPosition()))) held += weight;
-            next = cart;
-        }
         double top = getMaxSpeedWithRail() * TOP;
         double drive = pulling() ? regulator : 0;
         if (regulator == 0) {
-            speed = Mth.clamp(HaulageRules.braked(speed * 20, tonnes, held, climbing, 0.05) / 20, -top, top);
+            double before = speed;
+            speed = Mth.clamp(HaulageRules.braked(speed * 20, tonnes, grip, climbing, 0.05) / 20, -top, top);
+            rub(carts, before);
             return;
         }
         double watts = watts();
         double before = speed;
         speed += HaulageRules.trainAcceleration(drive, speed * 20, tonnes, climbing, watts) / 400;
         if (before * regulator >= 0 && speed * regulator < 0) { // too much for it: the brake holds the train, if it can
-            speed = HaulageRules.braked(before * 20, tonnes, 0, climbing, 0.05) / 20;
+            speed = HaulageRules.braked(before * 20, tonnes, grip, climbing, 0.05) / 20;
         }
         speed = Mth.clamp(speed, -top, top);
         workJoules += Math.abs(drive * HaulageRules.tractiveForce(speed * 20, watts) * 1000 * speed)
                 * (Math.abs(speed) >= top - 1e-6 ? cruisingShare(tonnes, climbing, regulator, watts) : 1);
         if (drive != 0 && Math.abs(speed) < 0.001 && HaulageRules.resistance(tonnes, climbing * regulator) >= HaulageRules.adhesion()) slip();
+    }
+
+    /** 全列多重，几辆有闸。 */
+    private void weigh(List<AbstractMinecart> carts) {
+        tonnes = HaulageRules.LOCOMOTIVE_TONNES;
+        grip = tonnes * HaulageRules.ADHESION;
+        climbing = tonnes * climb(this, front());
+        brakes = 0;
+        AbstractMinecart next = this;
+        for (AbstractMinecart cart : carts) {
+            double weight = tonnes(cart);
+            tonnes += weight;
+            // a cart on a slope climbs when the train moves it towards the raised end
+            climbing += weight * climb(cart, next.position().subtract(cart.position()));
+            double shoes = Brakes.grip(cart, weight);
+            if (shoes > 0) brakes++;
+            grip += Math.max(shoes, braking(level().getBlockState(cart.getCurrentRailPosition())) ? HaulageRules.ADHESION * weight : 0);
+            next = cart;
+        }
+    }
+
+    /** 这一刻刹掉的动能，闸瓦各按自己抱住的那一份磨。 */
+    private void rub(List<AbstractMinecart> carts, double before) {
+        double lost = 0.5 * tonnes * 1000 * (before * before - speed * speed) * 400;
+        if (lost <= 0 || brakes == 0) return;
+        for (AbstractMinecart cart : carts) {
+            double shoes = Brakes.grip(cart, tonnes(cart));
+            if (shoes > 0) Brakes.rub(cart, lost * shoes / (grip + tonnes * HaulageRules.ROLLING));
+        }
+    }
+
+    /** 朝哪边走、打头的是哪一辆：倒着开时是最后一辆矿车。 */
+    private int way() {
+        return speed != 0 ? (int) Math.signum(speed) : regulator();
+    }
+
+    private AbstractMinecart lead(List<AbstractMinecart> carts) {
+        return way() < 0 && !carts.isEmpty() ? carts.getLast() : this;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private Track.Step ahead(List<AbstractMinecart> carts) {
+        AbstractMinecart lead = lead(carts);
+        Vec3 heading = lead == this ? front().scale(way())
+                : lead.position().subtract(carts.size() > 1 ? carts.get(carts.size() - 2).position() : position());
+        return Track.under(lead, heading);
+    }
+
+    /** 往前看到刹得住的地方：路签架放不放行。每秒再看一遍自己在哪个区间里。 */
+    private void look(List<AbstractMinecart> carts) {
+        ServerLevel level = (ServerLevel) level();
+        Sections sections = Sections.get(level);
+        if (sections.isEmpty()) {
+            gate = -1;
+            return;
+        }
+        boolean driven = getFirstPassenger() instanceof Player;
+        if (tickCount % 4 == 0) {
+            Track.Step ahead = way() == 0 ? null : ahead(carts);
+            double before = gate;
+            // a train that cannot stop at all still has to know where the next post is
+            gate = ahead == null ? -1 : sections.ahead(level, getUUID(), trainName(), ahead, Math.min(512, stoppingDistance()) + (driven ? 24 : 4), true);
+            if (driven && gate >= 0 && (before < 0 || tickCount % 40 == 0)) say("message.trtr.locomotive.gate", Math.round(gate), Math.round(Math.min(999, stoppingDistance())));
+        }
+        if (tickCount % 20 == 0) {
+            Sections.Section trespassing = sections.moved(level, this, trainName(), carts);
+            if (trespassing != null && driven) say("message.trtr.locomotive.trespassing");
+        }
+    }
+
+    private void say(String key, Object... args) {
+        if (getFirstPassenger() instanceof Player driver) driver.displayClientMessage(Component.translatable(key, args), true);
+    }
+
+    /**
+     * 打头的车撞上了别的车：两边没来得及停下的动能，一辆一辆地把车掀出轨道，从撞的地方往两头数，直到用完。
+     * 慢慢靠上去的掀不动，只是推着走。掀下来的车停在轨道旁，货都在，推回轨上还能用。
+     */
+    private void strike(List<AbstractMinecart> carts) {
+        if (Math.abs(speed) < 0.05) return;
+        AbstractMinecart lead = lead(carts);
+        Track.Step ahead = ahead(carts);
+        if (ahead == null) return;
+        Vec3 way = Vec3.atLowerCornerOf(ahead.heading().getNormal());
+        for (AbstractMinecart hit : level().getEntitiesOfClass(AbstractMinecart.class, lead.getBoundingBox().expandTowards(way.scale(0.6 + Math.abs(speed))))) {
+            if (hit == this || train.contains(hit.getUUID()) || !onARail(hit) || hit.position().subtract(lead.position()).dot(way) <= 0) continue;
+            Locomotive other = hit instanceof Locomotive engine ? engine : engineOf(hit);
+            List<AbstractMinecart> theirs = other == null ? List.of() : other.carts();
+            double closing = (Math.abs(speed) - (hit instanceof Locomotive engine ? engine.front().scale(engine.speed) : hit.getDeltaMovement()).dot(way)) * 20;
+            double mass = other == null ? tonnes(hit) : other.tonnes;
+            double energy = closing <= 0 ? 0 : 0.5 * tonnes * mass / (tonnes + mass) * closing * closing;
+            List<AbstractMinecart> mine = line(this, carts, lead), others = other == null ? List.of(hit) : line(other, theirs, hit);
+            if (energy < 0.5 * HaulageRules.DERAIL_KJ_PER_TONNE * tonnes(hit)) continue;
+            crash(energy, mine, others);
+            for (Locomotive engine : other == null ? List.of(this) : List.of(this, other)) {
+                engine.speed = 0;
+                engine.setRegulator(0);
+                engine.setDeltaMovement(Vec3.ZERO);
+            }
+            Component said = other == null ? Component.translatable("message.trtr.locomotive.ran_into", trainName(), hit.getDisplayName())
+                    : Component.translatable("message.trtr.locomotive.collided", trainName(), other.trainName());
+            for (Player near : level().getEntitiesOfClass(Player.class, lead.getBoundingBox().inflate(48))) near.displayClientMessage(said, false);
+            return;
+        }
+    }
+
+    /** 从 first 那辆往后数的一列。 */
+    private static List<AbstractMinecart> line(Locomotive engine, List<AbstractMinecart> carts, AbstractMinecart first) {
+        List<AbstractMinecart> line = new ArrayList<>(List.of((AbstractMinecart) engine));
+        line.addAll(carts);
+        line.sort(java.util.Comparator.comparingDouble(cart -> cart.distanceToSqr(first)));
+        return line;
+    }
+
+    @org.jetbrains.annotations.Nullable
+    private static Locomotive engineOf(AbstractMinecart cart) {
+        for (Locomotive engine : cart.level().getEntitiesOfClass(Locomotive.class, cart.getBoundingBox().inflate(64, 32, 64))) {
+            if (engine.train.contains(cart.getUUID())) return engine;
+        }
+        return null;
+    }
+
+    private void crash(double energy, List<AbstractMinecart> mine, List<AbstractMinecart> theirs) {
+        ServerLevel level = (ServerLevel) level();
+        level.playSound(null, blockPosition(), SoundEvents.ANVIL_LAND, net.minecraft.sounds.SoundSource.NEUTRAL, 2, 0.5F);
+        level.playSound(null, blockPosition(), SoundEvents.IRON_GOLEM_DAMAGE, net.minecraft.sounds.SoundSource.NEUTRAL, 2, 0.6F);
+        for (int i = 0; energy > 0 && i < Math.max(mine.size(), theirs.size()); i++) {
+            for (List<AbstractMinecart> line : List.of(theirs, mine)) {
+                double needs = i < line.size() ? HaulageRules.DERAIL_KJ_PER_TONNE * tonnes(line.get(i)) : Double.POSITIVE_INFINITY;
+                if (energy < needs / 2) continue;
+                energy -= needs;
+                derail(level, line.get(i));
+            }
+        }
+    }
+
+    private static void derail(ServerLevel level, AbstractMinecart cart) {
+        Track.Step on = Track.under(cart, cart.getDeltaMovement());
+        level.sendParticles(net.minecraft.core.particles.ParticleTypes.CAMPFIRE_COSY_SMOKE, cart.getX(), cart.getY() + 0.5, cart.getZ(), 6, 0.5, 0.3, 0.5, 0.02);
+        for (Entity rider : cart.getPassengers()) rider.hurt(level.damageSources().flyIntoWall(), 6);
+        if (cart instanceof Locomotive engine) engine.uncouple(0);
+        cart.setDeltaMovement(Vec3.ZERO);
+        if (on == null) return;
+        Direction aside = level.random.nextBoolean() ? on.heading().getClockWise() : on.heading().getCounterClockWise();
+        for (Direction side : new Direction[] {aside, aside.getOpposite()}) {
+            for (double far = 1.3; far < 3; far += 0.5) {
+                Vec3 off = new Vec3(on.rail().getX() + 0.5 + side.getStepX() * far, on.rail().getY(), on.rail().getZ() + 0.5 + side.getStepZ() * far);
+                if (BaseRailBlock.isRail(level, BlockPos.containing(off)) || !level.noCollision(cart, cart.getDimensions(cart.getPose()).makeBoundingBox(off))) continue;
+                cart.teleportTo(off.x, off.y, off.z);
+                return;
+            }
+        }
     }
 
     /** 没通电的动力铁轨是站台：压在上面的车都被它抱住。 */
@@ -309,9 +489,7 @@ public abstract class Locomotive extends AbstractMinecart {
         for (UUID id : train) {
             Entity entity = ((ServerLevel) level()).getEntity(id);
             if (!(entity instanceof AbstractMinecart cart) || cart.isRemoved() || cart.distanceTo(last) > BREAK_AWAY) {
-                if (tickCount > 100) {
-                    while (train.size() > carts.size()) train.removeLast();
-                }
+                if (tickCount > 100) uncouple(carts.size());
                 break;
             }
             carts.add(cart);
@@ -405,6 +583,16 @@ public abstract class Locomotive extends AbstractMinecart {
     @Override
     protected Vec3 getPassengerAttachmentPoint(Entity passenger, EntityDimensions dimensions, float scale) {
         return front().scale(-0.75).add(0, 0.6, 0);
+    }
+
+    /** 拆了、毁了：车摘开，路签挂回去。 */
+    @Override
+    public void remove(RemovalReason reason) {
+        if (reason.shouldDestroy() && level() instanceof ServerLevel level) {
+            uncouple(0);
+            Sections.get(level).gone(level, this);
+        }
+        super.remove(reason);
     }
 
     // ---------------------------------------------------------------- 掉落与存档
