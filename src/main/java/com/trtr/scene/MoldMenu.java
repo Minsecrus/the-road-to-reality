@@ -181,8 +181,9 @@ public final class MoldMenu extends SceneMenu {
 
     private void take(ServerPlayer player) {
         clay.smooth();
+        ItemStack carved = com.trtr.clay.Clays.shaped(blank, new ItemStack(shape.rawMold()), player.level(), player.blockPosition());
         if (!player.hasInfiniteMaterials()) blank = ItemStack.EMPTY;
-        give(player, new ItemStack(shape.rawMold()));
+        give(player, carved);
         sound(SoundEvents.MUD_BREAK, 0.7F);
     }
 

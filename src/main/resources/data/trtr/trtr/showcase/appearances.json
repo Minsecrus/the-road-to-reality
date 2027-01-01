@@ -4066,6 +4066,16 @@
     "trtr:pole_crossarm[insulators=3,turn=2]",
     "trtr:pole_crossarm[insulators=3,turn=3]"
   ],
+  "trtr:potters_wheel": [
+    "trtr:potters_wheel[facing=north,running=true]",
+    "trtr:potters_wheel[facing=north,running=false]",
+    "trtr:potters_wheel[facing=south,running=true]",
+    "trtr:potters_wheel[facing=south,running=false]",
+    "trtr:potters_wheel[facing=west,running=true]",
+    "trtr:potters_wheel[facing=west,running=false]",
+    "trtr:potters_wheel[facing=east,running=true]",
+    "trtr:potters_wheel[facing=east,running=false]"
+  ],
   "trtr:powered_bellows": [
     "trtr:powered_bellows[bag=full,facing=north,joined=true,running=true]",
     "trtr:powered_bellows[bag=full,facing=north,joined=false,running=true]",

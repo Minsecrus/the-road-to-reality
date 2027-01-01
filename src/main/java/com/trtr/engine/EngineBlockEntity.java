@@ -192,6 +192,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
             run(server);
         }
         if (motor.running() && lastResult().line().loadWatts() > 0) prove(server);
+        strainCylinder(motor.model.cycle.pressureAtm());
         setChanged();
     }
 

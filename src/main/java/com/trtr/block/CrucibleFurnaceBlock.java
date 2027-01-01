@@ -122,7 +122,7 @@ public class CrucibleFurnaceBlock extends Block implements EntityBlock, Looks.So
         boolean chargeable = CrucibleFurnaceBlockEntity.chargeable(stack);
         if (furnace.cracked() && stack.is(TRTRItems.CRUCIBLE.get())) {
             if (level.isClientSide()) return ItemInteractionResult.SUCCESS;
-            ItemStack rest = furnace.replaceCrucible();
+            ItemStack rest = furnace.replaceCrucible(stack);
             if (!rest.isEmpty()) KnappingMenu.give(player, rest);
             KnappingMenu.give(player, com.trtr.handwork.Sherds.crucible());
             stack.consume(1, player);

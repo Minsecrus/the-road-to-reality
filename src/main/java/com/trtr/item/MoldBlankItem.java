@@ -33,8 +33,9 @@ public class MoldBlankItem extends Item {
         if (shape == null) {
             if (player instanceof ServerPlayer server) MoldMenu.open(server, hand);
         } else if (!level.isClientSide()) {
+            ItemStack pressed = com.trtr.clay.Clays.shaped(blank, new ItemStack(shape.rawMold()), level, player.blockPosition());
             blank.consume(1, player);
-            KnappingMenu.give(player, new ItemStack(shape.rawMold()));
+            KnappingMenu.give(player, pressed);
             level.playSound(null, player.blockPosition(), SoundEvents.MUD_PLACE, SoundSource.PLAYERS, 0.7F, 1.1F);
         }
         return InteractionResultHolder.sidedSuccess(player.getItemInHand(hand), level.isClientSide());

@@ -68,5 +68,19 @@ public final class Carried {
         if (!stack.isEmpty() && (gone || !player.hasInfiniteMaterials())) player.drop(stack, false);
     }
 
+    /** 刚凉透、刚晾干的这一格并进身上同样的一摞；正拿在手里的、背包里的不动。slot 是 {@link #of} 里的格号，前面的就是物品栏。 */
+    public static void regroup(Player player, int slot) {
+        Inventory inventory = player.getInventory();
+        if (slot == inventory.selected || slot >= inventory.items.size()) return;
+        ItemStack stack = inventory.getItem(slot);
+        for (int other = 0; other < inventory.items.size() && !stack.isEmpty(); other++) {
+            ItemStack pile = inventory.getItem(other);
+            if (other == slot || !ItemStack.isSameItemSameComponents(pile, stack)) continue;
+            int moved = Math.min(stack.getCount(), pile.getMaxStackSize() - pile.getCount());
+            pile.grow(moved);
+            stack.shrink(moved);
+        }
+    }
+
     private Carried() {}
 }

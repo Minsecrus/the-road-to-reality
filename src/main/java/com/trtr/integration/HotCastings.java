@@ -7,7 +7,7 @@ import com.trtr.TRTRItems;
 import com.trtr.bronze.BronzeModule;
 import com.trtr.ironworks.IronworksModule;
 import com.trtr.leadsilver.LeadSilverModule;
-import com.trtr.process.CastIron.Casting;
+import com.trtr.process.CastForm;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -22,9 +22,10 @@ public final class HotCastings {
         for (TRTRItems.CastShape shape : TRTRItems.CastShape.values()) {
             if (shape.head() != null) all.add(shape.head());
         }
-        for (Casting casting : Casting.values()) {
+        for (CastForm casting : CastForm.values()) {
+            if (!casting.sand()) continue;
             Item item = IronworksModule.castingItem(casting);
-            if (casting != Casting.PIG && !(item instanceof BlockItem) && !all.contains(item)) all.add(item);
+            if (!(item instanceof BlockItem) && !all.contains(item)) all.add(item);
         }
         return all.toArray(Item[]::new);
     }

@@ -159,6 +159,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
             level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH, net.minecraft.sounds.SoundSource.BLOCKS, (float) (0.5 * (1 - kept())), 1.6F);
         }
         boiler.setChanged();
+        if (ratio() > 0) strainCylinder(engine().gaugeAtm());
         // All the heat that did not become work leaves with the exhaust, or with the jet water of the condenser.
         double spent = steam - output();
         if (spent > 0 && level instanceof ServerLevel server) {
