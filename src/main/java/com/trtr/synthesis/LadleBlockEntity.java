@@ -27,7 +27,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 钢水还是液态时把铁合金、金属料右键加进去，熔进钢里，每加一次钢水降一点温；每秒自然降 2 K，
  * 降到液相线以下就凝住，不能再加。拿颚板的砂型来浇一副颚板。空手右键浇成合金钢锭（每锭 10 mol 金属，成分就是这包钢的成分）。
  */
-public class LadleBlockEntity extends SynthesisBlockEntity {
+public class LadleBlockEntity extends SynthesisBlockEntity implements com.trtr.measure.Heated {
     public static final double INGOT_MOL = Compositions.INGOT_MOL;
 
     private Mixture melt = Mixture.empty(Heat.AMBIENT_K);
@@ -175,8 +175,7 @@ public class LadleBlockEntity extends SynthesisBlockEntity {
 
     @Override
     public Component status() {
-        return top(Component.translatable("message.trtr.ladle", number(melt.totalMoles()), Math.round(temperature),
-                melt.isEmpty() ? 0 : Math.round(AlloySteel.liquidusK(melt)),
+        return top(Component.translatable("message.trtr.ladle", number(melt.totalMoles()), com.trtr.knowledge.Senses.heat(this, temperature),
                 Component.translatable(molten() ? "message.trtr.ladle_molten" : "message.trtr.ladle_frozen")), melt);
     }
 
@@ -192,5 +191,11 @@ public class LadleBlockEntity extends SynthesisBlockEntity {
         super.loadAdditional(tag, registries);
         melt = MixtureNbt.read(tag.getCompound("melt"));
         temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return melt.isEmpty() ? Double.NaN : temperature;
     }
 }

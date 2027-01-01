@@ -334,6 +334,55 @@ public class ElectricGameTests {
         helper.succeed();
     }
 
+    /** One second of a dynamo on a shaft that has this much to give. */
+    private static double turn(com.trtr.electric.DynamoBlockEntity dynamo, double shaft) {
+        double asked = dynamo.demandWatts();
+        dynamo.settled(PowerSettlement.Result.turning(1, Math.min(shaft, asked), shaft));
+        return dynamo.shaftWatts();
+    }
+
+    /** 弱的一台先到顶，差的由强的补上；没人用电，轴上就不收功；蓄电池拆下来搬走，电和酸都还在。 */
+    @GameTest(template = "empty")
+    public static void theStrongDynamoMakesUpForTheWeakAndTheBatteryKeepsItsCharge(GameTestHelper helper) {
+        com.trtr.electric.DynamoBlockEntity weak = place(helper, new BlockPos(1, 1, 1), ElectricModule.DYNAMO.get());
+        com.trtr.electric.DynamoBlockEntity strong = place(helper, new BlockPos(1, 1, 4), ElectricModule.DYNAMO.get());
+        for (int z = 1; z <= 4; z++) wire(helper, new BlockPos(2, 1, z), pureCopper());
+        for (int z = 0; z < 6; z++) place(helper, new BlockPos(3, 1, z), ElectricModule.BUSBAR.get());
+        for (int z = 0; z < 6; z++) place(helper, new BlockPos(4, 1, z), ElectricModule.ARC_LAMP.get());
+        rewire(helper);
+        BlockPos line = new BlockPos(2, 1, 2);
+        double shaft = 0, sent = 0;
+        ElectricSettlement.Result result = null;
+        for (int second = 0; second < 30; second++) {
+            shaft += turn(weak, 1000) * weak.efficiency() + turn(strong, 50_000) * strong.efficiency();
+            result = settle(helper, line);
+            sent += weak.sentWatts() + strong.sentWatts();
+        }
+        helper.assertTrue(result.demand() == 3000 && result.ratio() == 1.0, "Six arc lamps burn at full: " + result);
+        helper.assertTrue(weak.sentWatts() > 20 && weak.sentWatts() < 1000 * weak.efficiency() && strong.sentWatts() > 2000,
+                "Each gives by what it can: " + weak.sentWatts() + " W and " + strong.sentWatts() + " W");
+        helper.assertTrue(shaft >= sent - 1e-6 && shaft - sent < 0.2 * 3000, "What the shafts gave went out on the line: " + shaft + " J in, " + sent + " J out");
+        for (int z = 0; z < 6; z++) helper.setBlock(new BlockPos(4, 1, z), Blocks.AIR);
+        for (int second = 0; second < 3; second++) {
+            turn(weak, 1000);
+            turn(strong, 50_000);
+            settle(helper, line);
+        }
+        helper.assertTrue(turn(weak, 1000) == 0 && turn(strong, 50_000) == 0 && settle(helper, line).live(), "Nobody draws: the shafts turn free, the line stays live");
+
+        BlockPos at = new BlockPos(6, 1, 6);
+        BatteryBlockEntity battery = chargedBattery(helper, at, 123_400);
+        List<ItemStack> drops = net.minecraft.world.level.block.Block.getDrops(helper.getBlockState(at), helper.getLevel(), helper.absolutePos(at), battery);
+        helper.assertTrue(drops.size() == 1, "One battery comes up: " + drops);
+        helper.setBlock(at, Blocks.AIR);
+        helper.setBlock(at, ElectricModule.LEAD_ACID_BATTERY.get());
+        BatteryBlockEntity again = helper.getBlockEntity(at);
+        again.applyComponentsFromItemStack(drops.getFirst());
+        helper.assertTrue(again.isFilled() && near(again.storedJoules(), 123_400, 100) && near(again.acidDensity(), ElectricSources.leadAcidDensity(0.617), 1e-3),
+                "Set down elsewhere it has its acid and its charge: " + again.storedJoules() + " J, " + again.acidDensity());
+        helper.succeed();
+    }
+
     @GameTest(template = "empty")
     public static void motorTurnsElectricityBackIntoShaftPower(GameTestHelper helper) {
         chargedBattery(helper, new BlockPos(1, 1, 1), ElectricSources.LEAD_ACID_JOULES);

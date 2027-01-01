@@ -1,5 +1,9 @@
 package com.trtr.power;
 
+import java.util.EnumSet;
+import java.util.Set;
+import com.trtr.measure.Measured;
+import com.trtr.measure.Quantity;
 import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -10,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** 纯传动件：木轴、铁轴、齿轮箱、凸轮轴、离合器。没有自己的状态，几何、齿比和损耗都在方块上。 */
-public class TransmissionBlockEntity extends MechanicalBlockEntity {
+public class TransmissionBlockEntity extends MechanicalBlockEntity implements Measured {
     public TransmissionBlockEntity(BlockPos pos, BlockState state) {
         super(PowerModule.TRANSMISSION_ENTITY.get(), pos, state);
     }
@@ -46,6 +50,17 @@ public class TransmissionBlockEntity extends MechanicalBlockEntity {
     @Override
     protected boolean hasPace() {
         return false;
+    }
+
+    /** 齿轮箱各面转得不一样快，要看量的是哪一面。别的传动件两头一样，由 {@link com.trtr.measure.Turning} 报。 */
+    @Override
+    public Set<Quantity> quantities(Direction side) {
+        return gearbox() && side != null ? EnumSet.of(Quantity.SPEED, Quantity.TORQUE) : Set.of();
+    }
+
+    @Override
+    public double measure(Quantity quantity, Direction side) {
+        return quantity == Quantity.SPEED ? measuredRpm() * faceRatio(side) : quantity == Quantity.TORQUE ? measuredTorque() / faceRatio(side) : Double.NaN;
     }
 
     /** 换大齿轮；连着的轴从此按新的齿比转。 */

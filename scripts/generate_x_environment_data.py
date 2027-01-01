@@ -91,7 +91,7 @@ lang({
     'item.trtr.iron_red_pigment': ('铁红', 'Iron Red'),
     'substance.trtr.hydrogen_sulfide': ('硫化氢', 'Hydrogen sulfide'),
     'substance.trtr.calcium_sulfide': ('硫化钙', 'Calcium sulfide'),
-    'message.trtr.neutralization_pond': ('石灰 %s 份；这里的水 pH %s', 'Lime: %s charges; the water here is pH %s'),
+    'message.trtr.neutralization_pond': ('石灰 %s 份；这里的水%s', 'Lime: %s charges; the water here: %s'),
     'block.trtr.red_mud': ('赤泥', 'Red Mud'),
     'item.trtr.raw_red_mud_brick': ('赤泥砖坯', 'Raw Red Mud Brick'),
     'tooltip.trtr.red_mud': ('稀的，会往低处淌：堆在坑里或坝后面。土坝每两块深要一格厚，石坝四块深一格',

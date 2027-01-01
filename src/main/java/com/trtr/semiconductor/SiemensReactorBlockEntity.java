@@ -181,7 +181,7 @@ public class SiemensReactorBlockEntity extends LabBlockEntity implements GasRece
 
     @Override
     public Component status() {
-        var text = Component.translatable("message.trtr.siemens_reactor", kelvin(temperature),
+        var text = Component.translatable("message.trtr.siemens_reactor", furnaceDial(),
                 Math.round(100 * rod / (Crystal.LENGTH * Crystal.SILICON_CELL_MOL)), bottles.size(), Math.round(Oils.volumeMb(tails)));
         String lacking = lacking();
         return lacking == null ? text : text.append(" · ").append(Component.translatable("message.trtr." + lacking));

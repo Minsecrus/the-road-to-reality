@@ -846,6 +846,9 @@
     "trtr:pyrometer": {
       "0": 6.0
     },
+    "trtr:dynamometer": {
+      "0": 10.0
+    },
     "trtr:burette": {
       "0": 2.0
     },

@@ -1,12 +1,10 @@
 package com.trtr.power;
 
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
-import com.trtr.measure.Measured;
-import com.trtr.measure.Quantity;
+import com.trtr.knowledge.Senses;
+import com.trtr.measure.Turning;
 import com.trtr.network.NetworkNodeBlockEntity;
 import com.trtr.network.NetworkType;
 import com.trtr.network.PowerNode;
@@ -27,11 +25,10 @@ import net.minecraft.world.level.block.state.BlockState;
 /**
  * 机械网络里的方块实体：轴、齿轮箱、动力源、负载都从这里派生。加入、退出网络和转速由基类管。
  * 机器给出 {@link #demandWatts}（手上这点活按额定转速干要多少功率）和 {@link #ratedSpeed}，在 {@link #work} 里干一秒的活；
- * 动力源给出 {@link #drive}。轴速、扭矩、功率三个测点人人都有。
+ * 动力源给出 {@link #drive}。轴速、扭矩、功率三个测点人人都有（{@link Turning}）。
  */
 public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<MechanicalBlockEntity, MechLink>
-        implements PowerNode, Measured {
-    private static final Set<Quantity> MEASURES = EnumSet.of(Quantity.SPEED, Quantity.TORQUE, Quantity.POWER);
+        implements PowerNode, Turning {
     /** 转不动的时候，隔这么多秒吱嘎一声。 */
     private static final int STRAIN_SECONDS = 4;
     /** 转速变了这么多才告诉客户端、才记着要存盘。 */
@@ -245,24 +242,22 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         return tag;
     }
 
-    // ---- 测点
+    // ---- 测点。动力源、机器报自己的那份；只传动的部件报经过这根轴的
 
     @Override
-    public Set<Quantity> quantities(Direction side) {
-        return MEASURES;
+    public double measuredRpm() {
+        return Shafting.toRpm(speed);
     }
 
-    /** 扭矩和功率：动力源、机器报自己的那份；只传动的部件报经过这根轴的。 */
     @Override
-    public double measure(Quantity quantity, Direction side) {
-        double turns = speed * (side == null ? 1 : faceRatio(side));
-        double watts = last.torque() > 0 ? last.watts() : last.line().throughWatts();
-        return switch (quantity) {
-            case SPEED -> Shafting.toRpm(turns);
-            case POWER -> watts;
-            case TORQUE -> turns > 0 ? watts / turns : last.stalled() ? last.torque() > 0 ? last.torque() : last.push() : 0;
-            default -> Double.NaN;
-        };
+    public double measuredShaftWatts() {
+        return last.torque() > 0 ? last.watts() : last.line().throughWatts();
+    }
+
+    /** 停着时量到的是轴上拧着的劲。 */
+    @Override
+    public double measuredTorque() {
+        return speed > 0 ? measuredShaftWatts() / speed : last.stalled() ? last.torque() > 0 ? Math.min(last.torque(), last.push()) : last.push() : 0;
     }
 
     public PowerSettlement.Result lastResult() {
@@ -288,6 +283,7 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         player.displayClientMessage(status(), true);
     }
 
+    /** 先写看得见的：转得多快，合不合它的脾气，转不动差多少；带着测功仪的人后面才有数（{@link Senses}）。 */
     public Component status() {
         if (networkRefused()) {
             return Component.translatable("message.trtr.network_too_large", com.trtr.network.NetworkGraph.MAX_NODES);
@@ -295,11 +291,18 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         PowerSettlement.Line line = last.line();
         if (line.jammed()) return Component.translatable("message.trtr.shaft.jammed");
         if (speed > 0) {
-            return hasPace() ? Component.translatable("message.trtr.shaft.machine", rpm(speed), rpm(ratedSpeed()), watts(line.throughWatts()), watts(line.lossWatts()), line.parts())
-                    : Component.translatable("message.trtr.shaft.turning", rpm(speed), watts(line.throughWatts()), watts(line.lossWatts()), line.parts());
+            Component turns = Senses.turning(this, measuredRpm(), measuredTorque());
+            return hasPace() ? Component.translatable("message.trtr.shaft.machine", turns, pace(), rpm(ratedSpeed()), line.parts())
+                    : Component.translatable("message.trtr.shaft.turning", turns, line.parts());
         }
-        return last.stalled() ? Component.translatable("message.trtr.shaft.stalled", watts(last.push()), watts(last.hold()), line.parts())
+        return last.stalled() ? Component.translatable("message.trtr.shaft.stalled", Senses.straining(this, last.hold() / last.push(), measuredTorque()), line.parts())
                 : Component.translatable("message.trtr.shaft.idle", line.parts());
+    }
+
+    /** 机器转得合不合适，看它干活的样子就知道。 */
+    private Component pace() {
+        double ratio = last.ratio();
+        return Component.translatable("sense.trtr.pace." + (ratio < 0.5 ? "crawling" : ratio < 0.9 ? "slow" : ratio < 1.5 ? "right" : "fast"));
     }
 
     /** 有没有自己的额定转速：动力源和机器有，只传动的部件转多快都行。 */
@@ -307,9 +310,8 @@ public abstract class MechanicalBlockEntity extends NetworkNodeBlockEntity<Mecha
         return true;
     }
 
-    protected static String rpm(double speed) {
-        double turns = Shafting.toRpm(speed);
-        return String.format(Locale.ROOT, turns < 10 ? "%.1f" : "%.0f", turns);
+    private static String rpm(double speed) {
+        return String.format(Locale.ROOT, "%.0f", Shafting.toRpm(speed));
     }
 
     protected static String watts(double value) {

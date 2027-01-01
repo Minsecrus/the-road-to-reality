@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 调速和蒸汽机一样（{@link EngineGoverning}）：装了离心调速器油门跟着负荷走，没装就是手定的油门。
  * 废气只从头顶走，要接烟囱、烟道；水、油从管子来，煤气从气管来（{@link Gas}）。
  */
-public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPort {
+public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPort, com.trtr.measure.Heated {
     private final Motor motor;
     /** 每个冲程吸进的油气就那么多，慢转也挤不出多大劲：带不动重载起步，要先空转起来再合上离合。 */
     private static final double STALL_TORQUE = 1.15;
@@ -108,7 +108,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
     private boolean hasFlywheel() {
         var component = networkComponent();
         if (component == null || level == null) return false;
-        return component.kept("trtr:flywheel", () -> {
+        return component.cached("trtr:flywheel", () -> {
             for (BlockPos pos : component.nodes()) {
                 if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof FlywheelBlockEntity) return true;
             }
@@ -268,8 +268,9 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         if (networkRefused()) return super.status();
         MutableComponent line = Servicing.status(motor);
         if (motor.running()) {
-            line.append(" · ").append(governor ? Component.translatable("message.trtr.engine.governed", watts(output()), rpm(speed()))
-                    : Component.translatable("message.trtr.engine.hand_throttle", watts(output()), percent(throttle), rpm(speed())));
+            line.append(" · ").append(governor ? Component.translatable("message.trtr.engine.governed")
+                    : Component.translatable("message.trtr.engine.hand_throttle", percent(throttle)))
+                    .append(" · ").append(com.trtr.knowledge.Senses.turning(this, measuredRpm(), measuredTorque()));
         }
         return line;
     }
@@ -305,5 +306,11 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         trip.restore(tag.getInt("racing"), false);
         firing = tag.getInt("firing");
         powered = tag.getBoolean("powered");
+    }
+
+    /** 测点：冷却水的温度。 */
+    @Override
+    public double measuredK() {
+        return motor.kelvin();
     }
 }

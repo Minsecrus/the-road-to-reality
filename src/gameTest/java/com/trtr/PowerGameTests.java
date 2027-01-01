@@ -8,6 +8,9 @@ import com.trtr.block.entity.CrucibleFurnaceBlockEntity;
 import com.trtr.component.Compositions;
 import com.trtr.dressing.DressingMachineBlockEntity;
 import com.trtr.dressing.DressingModule;
+import com.trtr.knowledge.KnowledgeModule;
+import com.trtr.knowledge.Senses;
+import com.trtr.measure.Measures;
 import com.trtr.measure.Quantity;
 import com.trtr.network.PowerSettlement;
 import com.trtr.power.GearboxBlock;
@@ -157,8 +160,15 @@ public class PowerGameTests {
         helper.assertTrue(near(result.line().sourceWatts(), lower.lastResult().watts() + upper.lastResult().watts())
                 && result.line().sourceWatts() >= result.watts() + result.line().lossWatts() - 1e-3, "The wheel does no more work than is used up: " + result);
         helper.assertTrue(bellows.strokes() >= 3 && furnace.blastSeconds() > 0, "A stroke every few seconds blows into the furnace: " + bellows.strokes());
-        helper.assertTrue(near(shaft.measure(Quantity.SPEED, null), Shafting.toRpm(shaft.speed()))
-                && near(shaft.measure(Quantity.TORQUE, null) * shaft.speed(), shaft.measure(Quantity.POWER, null)), "An instrument finds speed, torque and power");
+        BlockPos at = shaft.getBlockPos();
+        helper.assertTrue(near(Measures.truth(helper.getLevel(), at, Quantity.SPEED, null), Shafting.toRpm(shaft.speed())) && near(
+                Measures.truth(helper.getLevel(), at, Quantity.TORQUE, null) * shaft.speed(), Measures.truth(helper.getLevel(), at, Quantity.POWER, null)),
+                "An instrument finds speed, torque and power");
+        FakePlayer player = player(helper);
+        String seen = Senses.askedBy(player, shaft::status).getString();
+        player.getInventory().add(new ItemStack(KnowledgeModule.DYNAMOMETER.get()));
+        String read = Senses.askedBy(player, shaft::status).getString();
+        helper.assertTrue(!seen.contains("r/min") && read.contains(" r/min") && read.contains(" W"), "The eye counts turns, the dynamometer gives the numbers: " + seen + " / " + read);
 
         // Half the upstream water: half the flow, half the power; the light work still goes on, slower.
         for (int i = 4; i < 8; i++) helper.setBlock(water.get(i), Blocks.AIR);
@@ -202,6 +212,8 @@ public class PowerGameTests {
         helper.assertTrue(helper.getBlockState(gearsPos).getValue(GearboxBlock.RATIO) == 3, "Two bigger wheels later it is three to one");
         PowerSettlement.Result turning = settle(helper, crankPos, 10);
         helper.assertTrue(turning.speed() > 0 && near(crank.speed(), 3 * first.speed()) && first.strokes() >= 1, "Geared down the bellows go, three times slower: " + turning);
+        double slow = Measures.truth(helper.getLevel(), helper.absolutePos(gearsPos), Quantity.SPEED, Direction.EAST);
+        helper.assertTrue(near(Measures.truth(helper.getLevel(), helper.absolutePos(gearsPos), Quantity.SPEED, Direction.NORTH), 3 * slow), "Each face of the box is read for itself: " + slow);
         helper.assertTrue(first.lastResult().torque() > 2 * turning.torque() && first.lastResult().watts() < turning.watts(), "more torque, no more power");
 
         PoweredBellowsBlockEntity second = bellows(helper, new BlockPos(4, 2, 2), Direction.EAST);

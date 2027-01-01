@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 蓄热室（docs/014 热风炉）：一肚子格子砖。两座挨着活塞鼓风机放：一座烧炉顶煤气把砖烧热，另一座让冷风穿过去，
  * 轮流换。它自己不做事，温度由鼓风机每秒结算。平炉也用它预热空气。
  */
-public class HotBlastStoveBlockEntity extends BlockEntity implements Device {
+public class HotBlastStoveBlockEntity extends BlockEntity implements Device, com.trtr.measure.Heated {
     private double temperature = Heat.AMBIENT_K;
 
     public HotBlastStoveBlockEntity(BlockPos pos, BlockState state) {
@@ -45,7 +45,7 @@ public class HotBlastStoveBlockEntity extends BlockEntity implements Device {
 
     @Override
     public void useEmpty(Player player) {
-        player.displayClientMessage(Component.translatable("message.trtr.hot_blast_stove", (int) temperature), true);
+        player.displayClientMessage(Component.translatable("message.trtr.hot_blast_stove", com.trtr.knowledge.Senses.heat(this, temperature)), true);
     }
 
     @Override
@@ -58,5 +58,11 @@ public class HotBlastStoveBlockEntity extends BlockEntity implements Device {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return temperature;
     }
 }

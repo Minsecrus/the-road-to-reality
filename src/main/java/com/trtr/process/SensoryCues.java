@@ -54,6 +54,48 @@ public final class SensoryCues {
         }
     }
 
+    /** 不发光的时候靠手和水滴分辨冷热。每一档都是随手试得出来的事。 */
+    public enum Touch {
+        /** 结霜。 */
+        FROSTED(0),
+        /** 冰手。 */
+        COLD(274),
+        /** 不冷不热。 */
+        MILD(286),
+        /** 温手，约四十度。 */
+        WARM(303),
+        /** 手放不住：五十度往上，皮肤几秒就受不了。 */
+        HOT(323),
+        /** 冒热气。 */
+        STEAMING(345),
+        /** 水滴上去滋滋响：过了沸点。 */
+        HISSING(374),
+        /** 水滴成珠乱跑（莱顿弗罗斯特现象，金属面上约二百度起）；还没发红。 */
+        DANCING(470);
+
+        private final double fromK;
+
+        Touch(double fromK) {
+            this.fromK = fromK;
+        }
+
+        public static Touch of(double temperatureK) {
+            Touch result = FROSTED;
+            for (Touch touch : values()) if (temperatureK >= touch.fromK) result = touch;
+            return result;
+        }
+
+        public String key() {
+            return name().toLowerCase(Locale.ROOT);
+        }
+    }
+
+    /** 这么热的东西看上去、摸上去怎样，语言键：发红以上是火色，以下是手感。 */
+    public static String heatKey(double temperatureK) {
+        Glow glow = Glow.of(temperatureK);
+        return glow == Glow.NONE ? "sense.trtr.heat." + Touch.of(temperatureK).key() : "fire.trtr." + glow.key();
+    }
+
     public static int fireLight(double temperatureK) {
         return Glow.of(temperatureK).light();
     }

@@ -13,9 +13,11 @@ import java.util.Set;
  * <pre>
  * 每个用电器的电流 = √(需求² + 无功²) ÷ 线电压，沿电阻最小的路径从最近的发电机取电；有功无功各加各的
  * 线损 = Σ（每段电流² × 该段电阻），共用的线段电流相加
- * P供 − 线损 ≥ P需：正常；富余的给蓄电池充电（效率 75%）
+ * P供 − 线损 ≥ P需：正常；富余的给蓄电池充电（效率 75%），再富余就没人要，电源少出力
  * 否则：全部用电器按同一比例 r 降电流，r 满足 r·P需 + r²·线损 = P供
  * </pre>
+ *
+ * 每个电源只报它给得出多少；真正送出去的恰好等于用掉的、线上发热的和存进电池的，由各电源按给得出的多少分摊。
  *
  * 电不够时谁也不停：电灯变暗，电流按同一比例减小。
  */
@@ -29,7 +31,7 @@ public final class ElectricSettlement {
     public static final double BUSBAR_FACTOR = 1.0 / 20;
 
     /**
-     * @param generation 发电功率，W
+     * @param generation 各电源真正送上线的功率，W
      * @param demand     额定需求，W
      * @param lineLoss   本秒实际线损，W
      * @param battery    蓄电池本秒放出（正）或吸收（负）的功率，W（母线侧）
@@ -38,11 +40,17 @@ public final class ElectricSettlement {
      * @param sources    网上报了电源的节点数（没在出力的也算）
      * @param reactive   用电器和电容器抵消以后剩下的无功功率，var
      * @param fault      两种合不来的电碰到了一起：直流碰交流、电压差太多，这一秒谁也送不出电
+     * @param available  电源和电池这一秒最多给得出多少，W
      */
     public record Result(double generation, double demand, double lineLoss, double battery, double ratio, ElectricSupply supply,
-            int sources, double reactive, boolean fault) {
+            int sources, double reactive, boolean fault, double available) {
         public Result(double generation, double demand, double lineLoss, double battery, double ratio) {
-            this(generation, demand, lineLoss, battery, ratio, ElectricSupply.DC, 1, 0, false);
+            this(generation, demand, lineLoss, battery, ratio, ElectricSupply.DC, 1, 0, false, generation + Math.max(0, battery));
+        }
+
+        /** 线上有没有电压。没人用电时也可以有；交流的电源只在转着时才报，报了就是有。 */
+        public boolean live() {
+            return !fault && (available > 0 || supply.alternating() && sources > 0);
         }
 
         /** 功率因数：做功的占电流里的几成。 */
@@ -123,12 +131,17 @@ public final class ElectricSettlement {
         Map<K, Double> reactive = new HashMap<>();
         Map<K, Double> current = new HashMap<>();
         double vars = 0;
+        // What each source could give this second; what it does give is settled at the end.
+        Map<K, Double> offers = new HashMap<>();
+        double free = 0;
         List<EnergyBuffer> batteries = new ArrayList<>();
         for (K key : keys) {
             N node = graph.node(key);
             double generates = node.generationWatts();
             if (generates > 0) {
                 generation += generates;
+                if (node.unregulated()) free += generates;
+                offers.put(key, generates);
                 sources.add(key);
             }
             double wants = node.accepts(supply) ? node.demandWatts() : 0;
@@ -149,6 +162,7 @@ public final class ElectricSettlement {
         }
         if (fault[0]) {
             generation = 0;
+            free = 0;
             batteries.clear();
             sources.clear();
         }
@@ -182,13 +196,13 @@ public final class ElectricSettlement {
         double room = 0;
         for (EnergyBuffer battery : batteries) {
             stored += battery.storedJoules();
-            room += battery.capacityJoules() - battery.storedJoules();
+            room += chargeRoom(battery);
         }
         double needed = demand + lossAtFull;
         double fromBattery = 0;
         if (generation >= needed) {
             // Surplus charges the batteries; a quarter of it is lost on the way in.
-            fromBattery = -Math.min(generation - needed, room / BATTERY_EFFICIENCY);
+            fromBattery = -Math.min(generation - needed, room);
         } else {
             fromBattery = Math.min(stored, needed - generation);
         }
@@ -198,19 +212,32 @@ public final class ElectricSettlement {
                 battery.setStoredJoules(battery.storedJoules() - fromBattery * battery.storedJoules() / stored);
             }
         } else if (fromBattery < 0) {
-            for (EnergyBuffer battery : batteries) {
-                double share = (battery.capacityJoules() - battery.storedJoules()) / room;
-                battery.setStoredJoules(battery.storedJoules() - fromBattery * BATTERY_EFFICIENCY * share);
-            }
+            double perWatt = -fromBattery * BATTERY_EFFICIENCY / room;
+            for (EnergyBuffer battery : batteries) battery.setStoredJoules(battery.storedJoules() + perWatt * chargeRoom(battery));
         }
-        Result result = new Result(generation, demand, lossAtFull * ratio * ratio, fromBattery, ratio,
-                supply, declared[0], vars, fault[0]);
+        // Exactly what was used, lost in the wires and stored: the rest was never made. Whatever cannot be throttled goes first.
+        double loss = lossAtFull * ratio * ratio;
+        double made = Math.min(generation, Math.max(0, demand * ratio + loss - fromBattery));
+        double fromFree = Math.min(free, made);
+        double regulated = generation - free;
+        for (Map.Entry<K, Double> offer : offers.entrySet()) {
+            N node = graph.node(offer.getKey());
+            double share = node.unregulated() ? free <= 0 ? 0 : fromFree / free : regulated <= 0 ? 0 : (made - fromFree) / regulated;
+            node.supplied(offer.getValue() * share);
+        }
+        Result result = new Result(made, demand, loss, fromBattery, ratio,
+                supply, declared[0], vars, fault[0], generation + stored);
         lines.forEach((line, amperes) -> line.carried(amperes * ratio));
         for (K key : keys) {
             N node = graph.node(key);
             if (node != null) node.settled(result, node.accepts(supply) ? ratio : 0, current.getOrDefault(key, 0.0) * ratio);
         }
         return result;
+    }
+
+    /** 这一块电池这一秒最多从线上吃多少，W：充电器的上限，和装得下的（路上丢掉四分之一）。 */
+    public static double chargeRoom(EnergyBuffer battery) {
+        return Math.min(battery.chargeWatts(), Math.max(0, battery.capacityJoules() - battery.storedJoules()) / BATTERY_EFFICIENCY);
     }
 
     private ElectricSettlement() {}

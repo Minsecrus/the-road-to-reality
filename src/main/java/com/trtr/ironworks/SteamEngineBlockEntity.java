@@ -83,7 +83,7 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
     private boolean networkHas(Class<?> type, String key) {
         var component = networkComponent();
         if (component == null || level == null) return false;
-        return component.kept(key, () -> {
+        return component.cached(key, () -> {
             for (BlockPos pos : component.nodes()) {
                 if (level.isLoaded(pos) && type.isInstance(level.getBlockEntity(pos))) return true;
             }
@@ -178,19 +178,18 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
             return;
         }
         player.displayClientMessage(Component.translatable("message.trtr.steam_engine.status",
-                Component.translatable("message.trtr.steam_engine." + stopped), watts(output()),
+                Component.translatable("message.trtr.steam_engine." + stopped),
                 Component.empty().append(governing()).append(" · ").append(status())), true);
     }
 
-    /** 调速那一段状态：调速器或手定汽门，转速。 */
+    /** 调速那一段状态：调速器或手定汽门。 */
     public Component governing() {
-        String percent = String.format(java.util.Locale.ROOT, "%.0f", ratio() * 100);
         if (!EngineGoverning.needsGovernor(engine())) {
             return Component.translatable("message.trtr.steam_engine.self_acting");
         }
-        return governor ? Component.translatable("message.trtr.steam_engine.governed", percent)
+        return governor ? Component.translatable("message.trtr.steam_engine.governed")
                 : Component.translatable("message.trtr.steam_engine.hand_throttle",
-                        String.format(java.util.Locale.ROOT, "%.0f", throttle * 100), percent);
+                        String.format(java.util.Locale.ROOT, "%.0f", throttle * 100));
     }
 
     @Override

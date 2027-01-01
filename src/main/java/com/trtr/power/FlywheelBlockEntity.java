@@ -1,6 +1,7 @@
 package com.trtr.power;
 
 import java.util.Locale;
+import com.trtr.knowledge.Senses;
 import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -32,7 +33,9 @@ public class FlywheelBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public void useEmpty(Player player) {
-        player.displayClientMessage(Component.translatable("message.trtr.flywheel_status", String.format(Locale.ROOT, "%.1f", joules() / 1000), status()), true);
+        double turns = Shafting.rpm(Senses.rpm(this, measuredRpm())); // what it holds is reckoned from the speed one can read
+        player.displayClientMessage(Double.isNaN(turns) ? status() : Component.translatable("message.trtr.flywheel_status",
+                String.format(Locale.ROOT, "%.1f", 0.5 * inertia() * turns * turns / 1000), status()), true);
     }
 
     /** 旧存档里飞轮记的是焦耳，和转速无关：换成存着这么多功的转速。 */

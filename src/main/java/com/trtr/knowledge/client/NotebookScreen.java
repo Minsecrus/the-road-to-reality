@@ -173,6 +173,9 @@ public class NotebookScreen extends Screen {
                     entries.add(Component.translatable("screen.trtr.notebook.reading",
                             Component.translatable("instrument.trtr." + reading.instrument()),
                             Notebook.render(reading.key(), reading.args())).withStyle(ChatFormatting.WHITE));
+                    if (reading.stamp().known()) {
+                        entries.add(Component.literal("  ").append(com.trtr.measure.Stamps.text(reading.stamp())).withStyle(ChatFormatting.GRAY));
+                    }
                 }
             }
             case CRAFTS -> {

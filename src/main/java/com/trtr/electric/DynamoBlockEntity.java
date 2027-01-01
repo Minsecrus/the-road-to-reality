@@ -1,12 +1,19 @@
 package com.trtr.electric;
 
+import java.util.ArrayList;
+import java.util.List;
+import com.trtr.network.Unspent;
 import com.trtr.network.ElectricNode;
 import com.trtr.network.ElectricSettlement;
 import com.trtr.network.ElectricSupply;
+import com.trtr.network.NetworkType;
+import com.trtr.network.PowerSettlement;
 import com.trtr.network.TorqueCurve;
 import com.trtr.process.ElectricSources;
 import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -18,10 +25,14 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * 它只取电网用得上的那么多轴功率（需求 + 线损 + 蓄电池充电）。磁场靠自己发的电撑着，转得慢了就撑不住：
  * 一只水轮带不动满负荷的电解车间时，轴慢下来两三成，磁场弱了，发电机自己就卸掉一部分负荷，不会把轴拖停。
+ *
+ * 没人用的电从来没有发出来过：线上用得少，转子就少受力，轴上少取功。一秒里收下没送完的留在转子里（{@link Unspent}），下一秒先用。
  */
-public class DynamoBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint {
+public class DynamoBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint, com.trtr.measure.Wired {
     /** 转到额定转速的这个比例以下，自己撑不起磁场，不发电（自励发电机的临界转速，大多在额定的六到八成）。 */
     public static final double BUILDS_UP = 0.7;
+    /** 空载也转着、有电压：转子里留着这一点，J。 */
+    private static final double IDLE_JOULES = 100;
 
     protected class Node implements ElectricNode.Generator, ElectricNetwork.GridAware {
         @Override
@@ -34,19 +45,33 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
             return shaftWatts;
         }
 
+        /** 一步一秒，转子里有多少焦耳就送得出多少瓦。 */
         @Override
         public double generationWatts() {
-            return shaftWatts * efficiency();
+            return rotor.joules();
+        }
+
+        @Override
+        public void supplied(double watts) {
+            sending = watts;
+            rotor.give(watts);
         }
 
         @Override
         public void gridWants(double watts) {
-            wantedShaft = watts / efficiency();
+            wanted = watts;
+        }
+
+        @Override
+        public double capacityWatts() {
+            return DynamoBlockEntity.this.capacityWatts();
         }
 
         @Override
         public void settled(ElectricSettlement.Result result, double ratio, double amperes) {
             electric = result;
+            sent = sending;
+            sending = 0;
             if (shaftWatts > 0 && result.demand() > 0) {
                 com.trtr.integration.ProgressLinks.near(level, worldPosition, "electric/induction");
             }
@@ -56,8 +81,10 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     private final Node node = createNode();
     private final ElectricPort port = new ElectricPort(this, node);
     private ElectricSettlement.Result electric = new ElectricSettlement.Result(0, 0, 0, 0, 0);
+    private final Unspent rotor = new Unspent();
     private double shaftWatts;
-    private double wantedShaft;
+    private double sending, sent;
+    private double wanted;
 
     public DynamoBlockEntity(BlockPos pos, BlockState state) {
         this(ElectricModule.DYNAMO_ENTITY.get(), pos, state);
@@ -81,6 +108,11 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
         return shaftWatts;
     }
 
+    /** 上一秒真正送上线的电，W。 */
+    public double sentWatts() {
+        return sent;
+    }
+
     public ElectricSettlement.Result electricResult() {
         return electric;
     }
@@ -89,7 +121,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
 
     @Override
     public double demandWatts() {
-        return Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, wantedShaft));
+        return uncoupled() ? 0 : Math.max(0, Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, rotor.lacking(wanted, IDLE_JOULES) / efficiency()));
     }
 
     /** 额定转速以上，调压器压着磁场，要多少发多少；以下磁场越来越弱，到临界转速全没了。 */
@@ -108,9 +140,31 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
         return Shafting.rotor(ElectricSources.DYNAMO_SHAFT_WATTS, ratedSpeed(), 0.1);
     }
 
+    /** 被甩出来、还没重新并上的时候不从轴上取力。 */
+    protected boolean uncoupled() {
+        return false;
+    }
+
     @Override
     protected void work(double ratio) {
         shaftWatts = lastResult().watts();
+        rotor.take(shaftWatts * efficiency());
+        if (ratio < BUILDS_UP) rotor.stop(); // too slow to hold its field: what was still in it is heat
+    }
+
+    /** 同一根轴上的发电机。 */
+    private List<DynamoBlockEntity> onThisShaft() {
+        var component = networkComponent();
+        if (component == null) return List.of(this);
+        PowerSettlement.Line shaft = lastResult().line();
+        List<BlockPos> places = component.cached("trtr:dynamos", () -> component.nodes().stream()
+                .filter(pos -> level.isLoaded(pos) && level.getBlockEntity(pos) instanceof DynamoBlockEntity).toList());
+        List<DynamoBlockEntity> machines = new ArrayList<>();
+        for (BlockPos pos : places) {
+            if (NetworkType.awake(level, pos) && level.getBlockEntity(pos) instanceof DynamoBlockEntity machine
+                    && machine.lastResult().line() == shaft) machines.add(machine);
+        }
+        return machines.isEmpty() ? List.of(this) : machines;
     }
 
     // ---- electric side
@@ -151,7 +205,64 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     @Override
     public void useEmpty(Player player) {
         port.refresh();
-        player.displayClientMessage(Component.translatable("message.trtr.dynamo", watts(shaftWatts),
-                watts(node.generationWatts()), efficiencyPercent()).append(" · ").append(ElectricBlockEntity.gridStatus(electric)), true);
+        player.displayClientMessage(Component.empty().append(labour()).append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)).append(" · ").append(status()), true);
+    }
+
+    /** 机器出多大力听得出来：空转嗡嗡响，带重了声音发沉。带着两只电表的人还知道送出多少。 */
+    protected Component labour() {
+        double most = Math.max(capacityWatts(), sent);
+        String key = ratio() <= 0 ? "still" : ratio() < BUILDS_UP ? "dead" : sent < 1 ? "idle" : sent < 0.5 * most ? "easy" : sent < 0.95 * most ? "working" : "straining";
+        var text = Component.translatable("sense.trtr.machine." + key);
+        Component current = com.trtr.knowledge.Senses.current(this, measuredAmperes(), measuredVolts());
+        return current.getString().isEmpty() ? text : text.append(" · ").append(current);
+    }
+
+    /** 开口要的话拿得出多少，W：轴上的动力源最多给得出的，减去别的机器和摩擦吃掉的；几台发电机在一根轴上就几台分，谁也不把全部当成自己的。 */
+    private double capacityWatts() {
+        if (ratio() < BUILDS_UP || uncoupled()) return 0;
+        PowerSettlement.Line shaft = lastResult().line();
+        double theirs = 0;
+        int machines = 0;
+        for (DynamoBlockEntity machine : onThisShaft()) {
+            theirs += machine.shaftWatts;
+            machines++;
+        }
+        double left = Math.max(0, shaft.potentialWatts() - shaft.lossWatts() - Math.max(0, shaft.loadWatts() - theirs));
+        double mine = left >= theirs || theirs <= 0 ? shaftWatts + (left - theirs) / machines : shaftWatts * left / theirs;
+        return Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, mine) * efficiency();
+    }
+
+    // ---- 测点：出线的端子
+
+    @Override
+    public double measuredVolts() {
+        return ratio() < BUILDS_UP ? 0 : ElectricBlockEntity.volts(electric);
+    }
+
+    @Override
+    public double measuredAmperes() {
+        return ElectricSettlement.amperes(sent, 0, electric.supply().volts());
+    }
+
+    @Override
+    public double measuredHertz() {
+        return 0;
+    }
+
+    @Override
+    public double measuredWatts() {
+        return sent;
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        if (rotor.joules() > 0) tag.putDouble("rotor", rotor.joules());
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        rotor.restore(tag.getDouble("rotor"));
     }
 }

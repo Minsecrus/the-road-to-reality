@@ -41,6 +41,7 @@ public final class PowerSettlement {
      * 一根轴这一秒的账。扭矩按基准转速算，用 {@link Result} 折到各自的轴上。
      *
      * @param sourceWatts  动力源做的功
+     * @param potentialWatts 动力源此刻最多给得出的，连皮带那头还余的；带着的机器再要，就从这里来
      * @param loadWatts    机器吃的功
      * @param lossWatts    变成热的
      * @param beltWatts    皮带送进来的（负的是送出去的）
@@ -51,9 +52,9 @@ public final class PowerSettlement {
      * @param parts        这根轴上有几个部件
      * @param jammed       齿轮别死了：一圈轴两条路算出来的转速对不上
      */
-    public record Line(double sourceWatts, double loadWatts, double lossWatts, double beltWatts, double storedJoules,
+    public record Line(double sourceWatts, double potentialWatts, double loadWatts, double lossWatts, double beltWatts, double storedJoules,
             double inertia, double push, double hold, int parts, boolean jammed) {
-        public static final Line REST = new Line(0, 0, 0, 0, 0, 0, 0, 0, 1, false);
+        public static final Line REST = new Line(0, 0, 0, 0, 0, 0, 0, 0, 0, 1, false);
 
         /** 经过这根轴的功率，W：自己的动力源做的，加上皮带送进来的。 */
         public double throughWatts() {
@@ -79,10 +80,15 @@ public final class PowerSettlement {
             return turning(ratio, 0);
         }
 
-        /** 同上，轴上还给它（或它给轴上）watts 瓦。 */
+        /** 同上，轴上还给它（或它给轴上）watts 瓦，要多少有多少。 */
         public static Result turning(double ratio, double watts) {
+            return turning(ratio, watts, Double.POSITIVE_INFINITY);
+        }
+
+        /** 同上，轴上最多给得出 potential 瓦。 */
+        public static Result turning(double ratio, double watts, double potential) {
             double speed = ratio * Shafting.LINE;
-            return new Result(new Line(watts, watts, 0, 0, 0, 0, 1, 0, 2, false), 1, speed, ratio, watts / speed);
+            return new Result(new Line(watts, potential, watts, 0, 0, 0, 0, 1, 0, 2, false), 1, speed, ratio, watts / speed);
         }
 
         /** 它给出或吃掉的功率，W。 */
@@ -125,7 +131,7 @@ public final class PowerSettlement {
     /** @param awake 这个节点能不能干活；不能的只当一段轴跟着转，不出力、不吃功，也不知道结果 */
     public static <K, N extends PowerNode, E extends PowerLink> void settle(NetworkGraph<K, N, E> graph,
             NetworkGraph.Component<K> component, Faces<K, N> faces, Predicate<K> awake) {
-        ShaftLayout<K, N> layout = component.kept("trtr:shafts", () -> new ShaftLayout<>(graph, component, faces));
+        ShaftLayout<K, N> layout = component.cached("trtr:shafts", () -> new ShaftLayout<>(graph, component, faces));
         int count = layout.nodes.size();
         boolean[] works = new boolean[count];
         boolean any = false;
@@ -218,7 +224,7 @@ public final class PowerSettlement {
 
         // The books of each shaft, and of each belt.
         double[] given = new double[shafts], taken = new double[shafts], heat = new double[shafts], carried = new double[shafts];
-        double[] after = new double[shafts];
+        double[] after = new double[shafts], most = new double[shafts];
         double[] torque = new double[count];
         for (int shaft = 0; shaft < shafts; shaft++) heat[shaft] = drag[shaft] * speed[shaft];
         for (int i = 0; i < count; i++) {
@@ -228,6 +234,7 @@ public final class PowerSettlement {
             after[shaft] += 0.5 * node.inertia() * own * own;
             if (drives[i] != null) {
                 torque[i] = drives[i].at(own);
+                most[shaft] += peak(drives[i], node.ratedSpeed());
                 if (torque[i] >= 0) given[shaft] += torque[i] * own;
                 else heat[shaft] -= torque[i] * own; // an engine with its throttle shut drags on the shaft
             }
@@ -253,11 +260,20 @@ public final class PowerSettlement {
             push[belt.b()] += speed[belt.a()] > 0 ? belt.pull() * belt.radiusB() : 0;
             push[belt.a()] += speed[belt.b()] > 0 ? belt.pull() * belt.radiusA() : 0;
         }
+        double[] through = new double[shafts];
+        for (int i = 0; i < belts.size(); i++) {
+            // Over a belt comes what it brings now, and as much more as its far end has to spare and its grip allows.
+            ShaftSolver.Belt belt = belts.get(i);
+            double brings = belt.force(slip[i]) * belt.radiusB() * speed[belt.b()];
+            int from = brings >= 0 ? belt.a() : belt.b(), to = brings >= 0 ? belt.b() : belt.a();
+            double grip = belt.pull() * Math.min(belt.radiusA() * speed[belt.a()], belt.radiusB() * speed[belt.b()]);
+            through[to] += Math.abs(brings) + Math.min(Math.max(0, most[from] - given[from]), Math.max(0, grip - Math.abs(brings)));
+        }
         Line[] lines = new Line[shafts];
         for (int shaft = 0; shaft < shafts; shaft++) {
             // What meshing and stopping took out of the turning masses is heat too.
             heat[shaft] += Math.max(0, given[shaft] + carried[shaft] - taken[shaft] - heat[shaft] - (after[shaft] - before[shaft]));
-            lines[shaft] = new Line(given[shaft], taken[shaft], heat[shaft], carried[shaft], after[shaft],
+            lines[shaft] = new Line(given[shaft], most[shaft] + through[shaft], taken[shaft], heat[shaft], carried[shaft], after[shaft],
                     layout.jammed[shaft] ? 0 : inertia[shaft], push[shaft], hold[shaft],
                     (int) parts[shaft], layout.jammed[shaft]);
         }
@@ -280,6 +296,13 @@ public final class PowerSettlement {
             double own = speed[layout.shaft[i]] * layout.gear[i];
             node.settled(new Result(lines[layout.shaft[i]], layout.gear[i], own, own / node.ratedSpeed(), torque[i]));
         }
+    }
+
+    /** 这台动力源在它合用的转速上最多出多少功率：额定转速以下隔四分之一看一处，风小的风车合用的转速低。 */
+    private static double peak(TorqueCurve drive, double rated) {
+        double best = 0;
+        for (int quarter = 1; quarter <= 4; quarter++) best = Math.max(best, drive.at(rated * quarter / 4) * rated * quarter / 4);
+        return best;
     }
 
     private static <K, N extends PowerNode> ShaftSolver.Belt hang(ShaftLayout<K, N> layout, ShaftLayout.Belt belt, double[] start,

@@ -30,7 +30,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * <p>电流从机器自带的变压器来，对电网是一个大用电器。断了氢，红热的条马上烧成氧化物，还能还原重来。
  */
-public class SinteringBottleBlockEntity extends ElectricBlockEntity implements GasReceiver, ItemPort.Device {
+public class SinteringBottleBlockEntity extends ElectricBlockEntity implements GasReceiver, ItemPort.Device, com.trtr.measure.Heated {
     /**
      * 0.6 cm 见方、20 cm 长的钨条，表面 51 cm²，烧到 3200 K 辐射掉 11 kW（ε 0.35）。钼的熔点低，2500 K 就够，3.5 kW。
      */
@@ -200,7 +200,7 @@ public class SinteringBottleBlockEntity extends ElectricBlockEntity implements G
         if (!done.isEmpty()) return Component.translatable("message.trtr.sintering.done", done.getHoverName());
         if (bar.isEmpty()) return Component.translatable("message.trtr.sintering.empty", number(hydrogen));
         if (hydrogen < HYDROGEN_MOL_PER_SECOND) return Component.translatable("message.trtr.sintering.no_hydrogen");
-        return Component.translatable("message.trtr.sintering.running", Math.round(temperature), Math.round(DENSE * fullK()),
+        return Component.translatable("message.trtr.sintering.running", com.trtr.knowledge.Senses.heat(this, temperature), Math.round(DENSE * fullK()),
                 Math.round(100.0 * soak / SECONDS), number(hydrogen)).append(" · ").append(super.status());
     }
 
@@ -235,5 +235,11 @@ public class SinteringBottleBlockEntity extends ElectricBlockEntity implements G
         hydrogen = tag.getDouble("hydrogen");
         temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
         soak = tag.getInt("soak");
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return temperature;
     }
 }

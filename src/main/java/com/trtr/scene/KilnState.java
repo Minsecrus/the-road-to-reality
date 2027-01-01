@@ -10,7 +10,6 @@ import com.trtr.chem.Heat;
 import com.trtr.component.FurnaceNbt;
 import com.trtr.crafting.KilnWares;
 import com.trtr.furnacegear.DamperBlock;
-import com.trtr.knowledge.Descriptor;
 import com.trtr.process.Describing;
 import com.trtr.process.FurnaceFuel;
 import com.trtr.process.FurnaceModel;
@@ -49,7 +48,7 @@ public record KilnState(FurnaceModel furnace, double ambient, int chimney, doubl
             soaked[slot] = kiln.soaked(slot);
         }
         BlockPos plate = kiln.narrowestDamper();
-        Describing.FireReading reading = Describing.fire(kiln.temperature(), Descriptor.instruments(viewer));
+        Describing.FireReading reading = com.trtr.knowledge.Senses.fire(viewer, kiln.temperature());
         boolean read = reading.kind() != Describing.FireKind.COLOUR;
         return new KilnState(kiln.furnace().copy(), ambient, here.stackCells(), here.air(false),
                 plate == null ? KilnScene.NO_DAMPER : kiln.getLevel().getBlockState(plate).getValue(DamperBlock.SETTING),

@@ -385,9 +385,23 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
                     return;
                 }
                 recheckWater();
-                player.displayClientMessage(Component.translatable("message.trtr.source_status", watts(supplyWatts()), status()), true);
+                player.displayClientMessage(Component.translatable("message.trtr.source_status", strength(), status()), true);
             }
         }
+    }
+
+    /** 水斗满不满、帆绷得紧不紧，看得出它使得上多大劲。 */
+    private Component strength() {
+        double most = switch (kind()) {
+            case CRANK -> MechanicalPower.CRANK_WATTS;
+            case WHIM -> MechanicalPower.WHIM_WATTS;
+            case UNDERSHOT -> MechanicalPower.UNDERSHOT_WATTS;
+            case OVERSHOT -> MechanicalPower.OVERSHOT_WATTS_PER_HEAD;
+            case WINDMILL -> MechanicalPower.WINDMILL_MAX_WATTS;
+        };
+        double share = supplyWatts() / most;
+        return Component.translatable("sense.trtr." + (kind() == Kind.WINDMILL ? "sails." : "wheel.")
+                + (share <= 0 ? "none" : share < 0.3 ? "weak" : share < 0.75 ? "half" : "full"));
     }
 
     @Override

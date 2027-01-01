@@ -420,7 +420,7 @@ final class LateRigs {
             rig.set(3, 0, 1, "kiln");
             rig.use(3, 0, 1, rig.stack("pyrometric_cone"), NORTH);
             rig.chain(0, 2, "fire_colour_card", "touchstone", "balance", "litmus_paper", "flame_test_wire", "blowpipe_kit", "hydrometer",
-                    "mercury_thermometer", "pyrometer", "pyrometric_cone", "sample_bars", "notebook");
+                    "mercury_thermometer", "pyrometer", "dynamometer", "pyrometric_cone", "sample_bars", "notebook");
             for (String item : new String[] {"notebook", "assay_reagent", "assay_slip", "balance", "blowpipe_kit", "fire_colour_card",
                     "flame_test_wire", "hydrometer", "litmus_paper", "mercury_thermometer", "pyrometer", "pyrometric_cone", "sample_bars",
                     "touchstone"}) {

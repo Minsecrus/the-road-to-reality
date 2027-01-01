@@ -44,6 +44,15 @@ public final class InstrumentReach {
         ITEMS.add(new ItemRule(instrument, test));
     }
 
+    /** 这件物品算不算这种仪器。 */
+    public static boolean is(ItemStack stack, Instrument instrument) {
+        if (stack.isEmpty()) return false;
+        for (ItemRule rule : ITEMS) {
+            if (rule.instrument() == instrument && rule.test().test(stack)) return true;
+        }
+        return false;
+    }
+
     /** 扩展点：这种方块在 4 格内时等于手边有这些仪器（化验台带天平）。 */
     public static void registerBlock(Predicate<BlockState> test, Instrument... instruments) {
         BLOCKS.add(new BlockRule(test, EnumSet.copyOf(List.of(instruments))));

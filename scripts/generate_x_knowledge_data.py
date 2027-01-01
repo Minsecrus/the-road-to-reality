@@ -26,7 +26,7 @@ for recipe, ingredient in {'sample_bars': 'bronze_ingot', 'blowpipe_kit': 'iron_
 
 # ---- models
 INSTRUMENTS = ['sample_bars', 'touchstone', 'blowpipe_kit', 'flame_test_wire', 'fire_colour_card', 'balance',
-               'hydrometer', 'litmus_paper', 'mercury_thermometer', 'pyrometer']
+               'hydrometer', 'litmus_paper', 'mercury_thermometer', 'pyrometer', 'dynamometer']
 for name in INSTRUMENTS + ['pyrometric_cone', 'assay_reagent', 'assay_slip', 'notebook']:
     item_model(name)
 # Assay bench: a table with a drawer cabinet (front north), a pan balance, a cupel on its tile and three reagent bottles.
@@ -430,13 +430,13 @@ T.update({
  'item.trtr.fire_colour_card': ('火色卡', 'Fire-Colour Card'), 'item.trtr.pyrometric_cone': ('测温锥', 'Pyrometric Cone'),
  'item.trtr.balance': ('天平', 'Balance'), 'item.trtr.hydrometer': ('比重计', 'Hydrometer'),
  'item.trtr.litmus_paper': ('石蕊试纸', 'Litmus Paper'), 'item.trtr.mercury_thermometer': ('水银温度计', 'Mercury Thermometer'),
- 'item.trtr.pyrometer': ('高温计', 'Pyrometer'), 'item.trtr.assay_reagent': ('化验试剂', 'Assay Reagent'),
+ 'item.trtr.pyrometer': ('高温计', 'Pyrometer'), 'item.trtr.dynamometer': ('测功仪', 'Dynamometer'), 'item.trtr.assay_reagent': ('化验试剂', 'Assay Reagent'),
  'item.trtr.assay_slip': ('化验单', 'Assay Slip'), 'item.trtr.notebook': ('笔记本', 'Notebook'),
  'block.trtr.assay_bench': ('化验台', 'Assay Bench'),
  'instrument.trtr.sample_bars': ('样品条', 'Sample bars'), 'instrument.trtr.touchstone': ('试金石', 'Touchstone'),
  'instrument.trtr.blowpipe_kit': ('吹管', 'Blowpipe'), 'instrument.trtr.flame_test_wire': ('焰色丝', 'Flame test'),
  'instrument.trtr.hydrometer': ('比重计', 'Hydrometer'), 'instrument.trtr.litmus_paper': ('石蕊', 'Litmus'),
- 'instrument.trtr.mercury_thermometer': ('温度计', 'Thermometer'), 'instrument.trtr.pyrometer': ('高温计', 'Pyrometer'),
+ 'instrument.trtr.mercury_thermometer': ('温度计', 'Thermometer'), 'instrument.trtr.pyrometer': ('高温计', 'Pyrometer'), 'instrument.trtr.dynamometer': ('测功仪', 'Dynamometer'),
  'instrument.trtr.pyrometric_cone': ('测温锥', 'Pyrometric cone'), 'instrument.trtr.assay_bench': ('化验', 'Assay'),
 
  'tooltip.trtr.knowledge.sample_bars': ('一组留样的金属条。带在身上能分辨少量与微量的成分；拿着它右键，和另一只手里的金属比颜色',
@@ -451,13 +451,13 @@ T.update({
                                              'Glazed tiles each fired at a known heat. Carried, it turns a fire colour into a temperature range (±50 K)'),
  'tooltip.trtr.knowledge.balance': ('带在身上或放在四格之内，成分显示为百分数',
                                     'Carried or within four blocks, compositions read as percentages'),
- 'tooltip.trtr.knowledge.hydrometer': ('对着液体右键，读出比重', 'Use on a liquid to read its density'),
+ 'tooltip.trtr.knowledge.hydrometer': ('对着液体右键，读出比重。对着清水量一次就把零点对准了', 'Use on a liquid to read its density. One reading in clean water sets its zero'),
  'tooltip.trtr.knowledge.litmus_paper': ('对着液体右键，看它是酸是碱。用一张少一张',
                                          'Use on a liquid to see whether it is acid or alkali. Each strip is used once'),
- 'tooltip.trtr.knowledge.mercury_thermometer': ('对着设备右键读它的温度，对着空处右键读这里的气温。只在 240～630 K 之间有读数',
-                                                'Use on a device to read its temperature, or in the open to read the air. It only reads between 240 and 630 K'),
- 'tooltip.trtr.knowledge.pyrometer': ('带在身上，炉况直接显示炉温（±5 K）；也可以对着炉子右键',
-                                      'Carried, furnace status shows the temperature (±5 K); or use it on a furnace'),
+ 'tooltip.trtr.knowledge.mercury_thermometer': ('对着设备右键读它的温度，对着空处右键读这里的气温。只在 240～630 K 之间有读数。对着正在化的冰量一次就把零点对准了', 'Use on a device to read its temperature, or in the open to read the air. It only reads between 240 and 630 K. One reading on melting ice sets its zero'),
+ 'tooltip.trtr.knowledge.pyrometer': ('对着炉子右键读炉温；带在身上，炉况里也读得到。冷端不在冰点上就有偏差：对着正在化的冰量一次', 'Use on a furnace to read its temperature; carried, furnace status shows it too. It is off while its cold end is not at the ice point: take one reading on melting ice'),
+ 'tooltip.trtr.knowledge.dynamometer': ('夹在轴、齿轮箱或机器的轴头上右键，读转速和扭矩，两样相乘就是功率；带在身上，看轴时后面也有数',
+                                          'Use on a shaft, a gearbox or a machine to read its speed and torque, and the power the two make; carried, it adds them to whatever you look at'),
  'tooltip.trtr.knowledge.pyrometric_cone': ('放进陶窑一起烧，事后看它记下的最高窑温',
                                             'Fire it in a kiln with the ware; afterwards it tells the hottest the kiln got'),
  'tooltip.trtr.knowledge.assay_slip': ('%s 的化验结果', 'Assay of %s'),
@@ -497,8 +497,8 @@ T.update({
  'message.trtr.knowledge.litmus.unchanged': ('试纸不变色', 'The paper does not change'),
  'message.trtr.knowledge.thermometer': ('%s K', '%s K'),
  'message.trtr.knowledge.thermometer_air': ('这里的气温 %s K', 'The air here: %s K'),
- 'message.trtr.knowledge.thermometer_out_of_range': ('超出量程（240～630 K）', 'Off the scale (240–630 K)'),
  'message.trtr.knowledge.pyrometer': ('%s K（±%s K）', '%s K (±%s K)'),
+ 'message.trtr.knowledge.dynamometer': ('%s r/min · %s N·m · %s W', '%s r/min · %s N·m · %s W'),
  'message.trtr.knowledge.cone_straight': ('还直立着：没到过 800 K', 'Still upright: never reached 800 K'),
  'message.trtr.knowledge.cone_bent': ('弯倒了：到过约 %s K（±%s K）', 'Bent over: reached about %s K (±%s K)'),
  'message.trtr.knowledge.assayed': ('化验了%s', 'Assayed %s'),
@@ -530,7 +530,7 @@ shapeless('touchstone', ['minecraft:flint', 'minecraft:flint', 'squared_stone'])
 shapeless('litmus_paper', ['minecraft:paper', 'minecraft:glow_lichen'], count=4)
 shapeless('blue_glass', ['minecraft:blue_stained_glass_pane', 'flint_shard'])
 shapeless('barometer', ['glass_tube', 'mercury_flask', '#minecraft:planks'])
-# balance, hydrometer, mercury thermometer, pyrometer: assembled from three parts each, the quality follows the parts
+# balance, hydrometer, mercury thermometer, pyrometer, dynamometer: assembled from three parts each, the quality follows the parts
 write('data/trtr/recipe/instrument_assembly.json', {'type': 'trtr:instrument_assembly', 'category': 'misc'})
 for recipe, ingredient in {'touchstone': 'squared_stone', 'litmus_paper': 'minecraft:paper', 'blue_glass': 'flint_shard',
                            'barometer': 'glass_tube', 'instrument_assembly': 'glass_tube'}.items():

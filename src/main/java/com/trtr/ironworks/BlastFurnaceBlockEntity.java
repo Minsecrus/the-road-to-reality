@@ -695,11 +695,20 @@ public class BlastFurnaceBlockEntity extends MultiblockCoreBlockEntity implement
             return Component.translatable("message.trtr.blast_furnace.bad_shape");
         }
         return Component.translatable("message.trtr.blast_furnace.status",
-                Component.translatable("message.trtr.blast_furnace.state." + stateKey()), (int) hearthK,
+                Component.translatable("message.trtr.blast_furnace.state." + stateKey()), com.trtr.knowledge.Senses.heat(this, hearthK),
                 String.format(Locale.ROOT, "%.1f", hearthIronMol() / BlastFurnaceRules.INGOT_FE_MOL),
                 (int) slag.totalMoles(), (int) Math.round(100 * columnMol() / Math.max(1, capacityMol())),
-                last.basicity() == Double.POSITIVE_INFINITY || Double.isNaN(last.basicity()) ? "-"
-                        : String.format(Locale.ROOT, "%.2f", last.basicity()));
+                Component.translatable("sense.trtr.slag." + slagLook()));
+    }
+
+    /**
+     * 渣的样子。酸渣（碱度约 0.8 以下）粘，拉得出长丝，冷了像玻璃；碱渣（约 1.3 以上）丝短，冷了像石头，放几天自己散成粉
+     * （硅酸二钙转变）；居中的流得顺。炉前工就是用铁钎挑渣丝调石灰的。要准数，扒一块渣去化验。
+     */
+    private String slagLook() {
+        double basicity = last.basicity();
+        if (slag.isEmpty() || Double.isNaN(basicity)) return "none";
+        return basicity < 0.8 ? "glassy" : basicity <= 1.3 ? "runny" : "stony";
     }
 
     @Override

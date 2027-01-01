@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 空载时转得比额定快一点，负载越重转得越慢、劲越大，向电网要的电也越多；电不够就没那么大的劲，轴跟着慢下来。
  * 通着电就转，轴上没活也要一点电顶着摩擦，不用时拉闸。
  */
-public class MotorBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint {
+public class MotorBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint, com.trtr.measure.Wired {
     protected class Node implements ElectricNode.Motor {
         @Override
         public double demandWatts() {
@@ -135,7 +135,33 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
     @Override
     public void useEmpty(Player player) {
         port.refresh();
-        player.displayClientMessage(Component.translatable("message.trtr.motor", watts(electricWatts), watts(output()), efficiencyPercent())
-                .append(" · ").append(status()), true);
+        double rated = ElectricSources.MOTOR_SHAFT_WATTS / ElectricSettlement.MOTOR_EFFICIENCY;
+        String key = electricWatts <= 0 ? "still" : electricWatts < 0.02 * rated ? "idle" : electricWatts < 0.5 * rated ? "easy" : electricWatts < 0.95 * rated ? "working" : "straining";
+        var text = Component.empty().append(Component.translatable("sense.trtr.machine." + key));
+        Component current = com.trtr.knowledge.Senses.current(this, measuredAmperes(), measuredVolts());
+        if (!current.getString().isEmpty()) text.append(" · ").append(current);
+        player.displayClientMessage(text.append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)).append(" · ").append(status()), true);
+    }
+
+    // ---- 测点：进线的端子
+
+    @Override
+    public double measuredVolts() {
+        return ElectricBlockEntity.volts(electric);
+    }
+
+    @Override
+    public double measuredAmperes() {
+        return ElectricSettlement.amperes(electricWatts, electric.supply().alternating() ? node.reactiveVars() * electric.ratio() : 0, electric.supply().volts());
+    }
+
+    @Override
+    public double measuredHertz() {
+        return electric.live() ? electric.supply().hertz() : 0;
+    }
+
+    @Override
+    public double measuredWatts() {
+        return electricWatts;
     }
 }
