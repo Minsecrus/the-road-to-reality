@@ -116,7 +116,7 @@ class FurnaceModelTest {
         while (!model.liningFailed(params) && seconds < 16 * 90) {
             model.step(params, true);
             seconds++;
-            expected += Math.max(0, model.temperature() - 1500);
+            expected += Wear.brick(model.temperature() - 1500, 0);
             assertEquals(expected, model.liningWear(), 1e-6);
         }
         assertTrue(model.liningFailed(params), "A red-brick kiln run at 1540 K does not last");

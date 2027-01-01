@@ -525,7 +525,7 @@ public final class IronworksModule {
             }
             case PLANER -> input.is(GEAR_BLANK.get()) ? cut(input, CUT_GEAR.get(), MachineTools.GEAR_KEPT)
                     : input.is(MACHINE_FRAME.get()) ? cut(input, MACHINED_FRAME.get(), MachineTools.FRAME_KEPT) : Machined.NOTHING;
-            case GRINDER -> input.is(STEEL_SHAFT.get()) ? cut(input, BEARING.get(), MachineTools.BEARING_KEPT)
+            case GRINDER -> isBlunt(input) ? sharpened(input) : input.is(STEEL_SHAFT.get()) ? cut(input, BEARING.get(), MachineTools.BEARING_KEPT)
                     : Workpieces.isPlate(input) ? cut(input, VALVE_GEAR.get(), MachineTools.VALVE_KEPT) : Machined.NOTHING;
         };
     }
@@ -569,6 +569,20 @@ public final class IronworksModule {
         Mixture stock = Compositions.of(blank).withoutGases();
         Mixture made = stock.scaled(kept);
         return new Machined(Compositions.ingot(part, made), List.of(chips(stock.minus(made))));
+    }
+
+    /** 钝了的车刀，磨床上磨一道就又快了。 */
+    public static boolean isBlunt(ItemStack stack) {
+        return com.trtr.forge.ToolKind.ofHead(stack) == com.trtr.forge.ToolKind.CHISEL && TRTRComponents.wear(stack) > 0;
+    }
+
+    /** 磨快一把刀：刃口让进去一点，还是那块钢、那样的热处理。 */
+    private static Machined sharpened(ItemStack blunt) {
+        ItemStack keen = blunt.copyWithCount(1);
+        TRTRComponents.wear(keen, 0);
+        Mixture steel = Compositions.of(blunt);
+        Workpieces.setComposition(keen, steel.scaled(MachineTools.EDGE_KEPT));
+        return new Machined(keen, List.of(chips(steel.minus(Compositions.of(keen)))));
     }
 
     /** 切下来的屑。 */
@@ -647,6 +661,10 @@ public final class IronworksModule {
         Casting mold = moldKind(stack);
         if (mold != null) {
             event.getToolTip().add(Component.translatable("casting.trtr." + mold.key()).withStyle(ChatFormatting.GRAY));
+        }
+        if (stack.has(TRTRComponents.WEAR.get())) {
+            event.getToolTip().add(Component.translatable("tooltip.trtr.wear." + (isBlunt(stack) ? "edge" : "thread"),
+                    stack.get(TRTRComponents.WEAR.get())).withStyle(ChatFormatting.GRAY));
         }
         if (stack.is(JAW_PLATE.get())) {
             event.getToolTip().add(Component.translatable("tooltip.trtr.jaw_plate_life",

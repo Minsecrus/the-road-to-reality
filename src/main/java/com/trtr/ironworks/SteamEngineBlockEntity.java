@@ -137,7 +137,8 @@ public class SteamEngineBlockEntity extends MechanicalBlockEntity {
         BoilerBlockEntity boiler = boiler();
         if (!stopped.equals("running") || boiler == null) return;
         double torque = lastResult().torque() * ratedSpeed() / engine().watts();
-        boiler.boiler().draw(engine(), EngineGoverning.steamFraction(governed(), throttle, ratio(), torque));
+        // A slack piston lets steam blow by: the same work takes more of it.
+        boiler.boiler().draw(engine(), EngineGoverning.steamFraction(governed(), throttle, ratio(), torque) / journal().tight());
         boiler.setChanged();
         if (trip.step(ratio())) {
             setChanged();

@@ -41,7 +41,7 @@ import net.minecraft.world.phys.AABB;
  * 每秒一步：溶解与反应 → 受热或冷却（蒸发、蒸馏）→ 降温析晶 → 按用途的额外动作 → 腐蚀 → 沿管道自流。
  * 全部规则在 com.trtr.process 里，这里只保存状态并把结果落到世界上。
  */
-public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPort.Device, com.trtr.measure.Filled {
+public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPort.Device, com.trtr.measure.Filled, Patching.Walled {
     public static final int STEP_TICKS = 20;
     /** 日晒蒸发 mB/秒。 */
     public static final double SOLAR_MB = 2;
@@ -704,6 +704,22 @@ public class VesselBlockEntity extends BlockEntity implements LiquidPort, ItemPo
                 server.playSound(null, worldPosition, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 0.3F, 1.6F);
             }
         }
+        setChanged();
+    }
+
+    @Override
+    public com.trtr.process.MaterialCompatibility.Material wall() {
+        return kind().material();
+    }
+
+    @Override
+    public boolean drained() {
+        return solution.isEmpty();
+    }
+
+    @Override
+    public void mend(int points) {
+        integrity = Math.min(Corrosion.FULL_INTEGRITY, integrity + points);
         setChanged();
     }
 

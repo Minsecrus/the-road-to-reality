@@ -160,10 +160,13 @@ public final class EngineRules {
     public static final double SUMP_MB = 1000;
     /** 早期机器的机油烧一路漏一路：每千瓦时约 5 g。 */
     private static final double OIL_MB_PER_JOULE = 5 / 0.9 / 3.6e6;
-    /** 缺油的轴瓦撑这么久。 */
-    private static final double DRY_SECONDS = 60;
-    /** 敲到底（{@link #REFUSED}）撑这么久。 */
-    private static final double KNOCK_SECONDS = 300;
+    /**
+     * 活塞环在缸里来回蹭：平均每秒三米，燃气把环往缸壁上顶，合 0.3 MPa。环径向磨去三分之一毫米就漏气、拉缸，
+     * 大修换环正是这个数。磨多快由 {@link Wear} 算：有油的跑两百天，缺油的一两分钟。
+     */
+    private static final double RING_SPEED = 3, RING_PASCALS = 0.3e6, RING_LIMIT = 0.3e-3;
+    /** 敲到底（{@link #REFUSED}）的爆震把油膜打穿这么多。 */
+    private static final double KNOCK_BREAKS_FILM = 0.8;
 
     /** 起动用的小铅酸电池：一锭铅做成正负极板，5 mol 极板放两个电子，用得上三成，2.05 V。 */
     public static final double BATTERY_JOULES = 5 * 2 * 96485 * 0.3 * ElectricSources.LEAD_ACID_VOLTS;
@@ -328,6 +331,12 @@ public final class EngineRules {
             stopped = why;
         }
 
+        /** 一秒磨掉活塞环的几成。dryness 是油膜断了几成；断了的地方蹭出来的热水套带不走。 */
+        private double ringWear(double dryness) {
+            double rubs = Wear.friction(true, dryness), local = kelvin + dryness * Wear.warming(rubs, RING_PASCALS, RING_SPEED);
+            return Wear.rubbed(Wear.coefficient(true, dryness), Wear.pascals(CastIron.HARDNESS), RING_PASCALS, RING_SPEED, local) / RING_LIMIT;
+        }
+
         /** 过一秒。load 是轴上的负荷占额定的几成；返回这一秒的废气。 */
         public Mixture step(double load, double ambientK) {
             spin *= 0.75;
@@ -343,9 +352,8 @@ public final class EngineRules {
                     gas = exhaust(model.cycle, fuel.scaled(share));
                     fuel = fuel.scaled(1 - share);
                     oil = Math.max(0, oil - OIL_MB_PER_JOULE * model.watts * Math.max(model.idle, clamp(load)));
-                    if (oil <= 0) wear += 1 / DRY_SECONDS;
                     double wrong = unsuited(model.cycle, fuel);
-                    if (wrong > TOLERATED) wear += (wrong - TOLERATED) / (REFUSED - TOLERATED) / KNOCK_SECONDS;
+                    wear += ringWear(oil <= 0 ? 1 : KNOCK_BREAKS_FILM * clamp((wrong - TOLERATED) / (REFUSED - TOLERATED)));
                     if (charge >= 0) charge = Math.min(BATTERY_JOULES, charge + DYNAMO_WATTS);
                 }
             }

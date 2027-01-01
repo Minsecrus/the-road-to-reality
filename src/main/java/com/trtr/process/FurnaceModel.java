@@ -265,12 +265,8 @@ public final class FurnaceModel {
         // 4-5 chemistry and phase separation
         react(params, temperature, open);
         // 6 lining
-        if (temperature > params.ratingK()) {
-            liningWear += temperature - params.ratingK();
-        }
-        if (temperature >= params.slagAttackK()) {
-            liningWear += params.slagWearPerMol() * SlagChemistry.attackMol(contents, params.lining());
-        }
+        liningWear += Wear.brick(temperature - params.ratingK(), temperature >= params.slagAttackK()
+                ? params.slagWearPerMol() * SlagChemistry.attackMol(contents, params.lining()) : 0);
     }
 
     /** 第 4、5 步单独做一次：给定温度下进空气、反应到稳态、排走气体。算例和配方查看器用它看"这个温度下一秒会怎样"。 */

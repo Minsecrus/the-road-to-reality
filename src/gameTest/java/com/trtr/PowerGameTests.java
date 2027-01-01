@@ -19,6 +19,7 @@ import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.power.MechanicalNetwork;
 import com.trtr.power.PowerModule;
 import com.trtr.power.PoweredBellowsBlockEntity;
+import com.trtr.power.ProcessorBlockEntity;
 import com.trtr.power.PulleyBlock;
 import com.trtr.power.PulleyBlockEntity;
 import com.trtr.power.ShaftBlock;
@@ -134,6 +135,13 @@ public class PowerGameTests {
         return Math.abs(actual - expected) < 1e-6;
     }
 
+    private static ProcessorBlockEntity stamps(GameTestHelper helper, BlockPos pos) {
+        ProcessorBlockEntity stamps = place(helper, pos, PowerModule.STAMP_MILL.get());
+        helper.assertTrue(stamps.insert(Compositions.with(TRTRItems.MALACHITE_CHUNK.get(),
+                com.trtr.chem.Mixture.of(293, com.trtr.chem.TRTRSubstances.MALACHITE, 4)).copyWithCount(32)) == 32, "Ore under the stamps");
+        return stamps;
+    }
+
     private static PoweredBellowsBlockEntity bellows(GameTestHelper helper, BlockPos pos, Direction facing) {
         helper.setBlock(pos.relative(facing), TRTRBlocks.CRUCIBLE_FURNACE.get());
         return place(helper, pos, facing(PowerModule.POWERED_BELLOWS.get(), facing));
@@ -181,14 +189,15 @@ public class PowerGameTests {
         drain(helper, water);
         lower.recheckWater();
         upper.recheckWater();
-        int strokes = bellows.strokes();
         PowerSettlement.Result dry = settle(helper, bellowsPos, 20);
         helper.assertTrue(dry.speed() == 0 && !dry.stalled() && shaft.speed() == 0, "A dry wheel stands still: " + dry);
-        helper.assertTrue(bellows.strokes() <= strokes + 2, "and so do the bellows");
+        int strokes = bellows.strokes();
+        settle(helper, bellowsPos, 10);
+        helper.assertTrue(bellows.strokes() == strokes, "and so do the bellows");
         helper.succeed();
     }
 
-    /** A man at a crank cannot move a pair of bellows; geared down he can, slower. */
+    /** A man at a crank cannot lift a row of stamps; geared down he can, slower. */
     @GameTest(template = "empty")
     public static void gearsLetAWeakArmMoveAHeavyMachine(GameTestHelper helper) {
         FakePlayer player = player(helper);
@@ -197,26 +206,26 @@ public class PowerGameTests {
         SourceBlockEntity crank = place(helper, crankPos, PowerModule.HAND_CRANK.get());
         TransmissionBlockEntity gears = place(helper, gearsPos, PowerModule.GEARBOX.get().defaultBlockState().setValue(GearboxBlock.AXIS, Direction.Axis.X));
         place(helper, new BlockPos(4, 1, 2), shaft(PowerModule.CAMSHAFT.get(), Direction.Axis.X));
-        PoweredBellowsBlockEntity first = bellows(helper, new BlockPos(4, 1, 3), Direction.SOUTH);
+        ProcessorBlockEntity first = stamps(helper, new BlockPos(4, 1, 3));
 
         helper.assertTrue(settle(helper, crankPos, 1).push() == 0, "Nobody at the crank");
         float before = player.getFoodData().getExhaustionLevel();
         use(helper, player, crankPos, ItemStack.EMPTY);
         helper.assertTrue(player.getFoodData().getExhaustionLevel() > before, "Cranking costs hunger");
         PowerSettlement.Result stuck = settle(helper, crankPos, 1);
-        helper.assertTrue(stuck.stalled() && first.strokes() == 0, "Straight on the bellows the crank will not turn: " + stuck);
+        helper.assertTrue(stuck.stalled() && first.speed() == 0, "Straight on the stamps the crank will not turn: " + stuck);
 
         player.setShiftKeyDown(true);
-        for (int i = 0; i < 2; i++) use(helper, player, gearsPos, ItemStack.EMPTY);
+        for (int i = 0; i < 3; i++) use(helper, player, gearsPos, ItemStack.EMPTY);
         player.setShiftKeyDown(false);
-        helper.assertTrue(helper.getBlockState(gearsPos).getValue(GearboxBlock.RATIO) == 3, "Two bigger wheels later it is three to one");
-        PowerSettlement.Result turning = settle(helper, crankPos, 10);
-        helper.assertTrue(turning.speed() > 0 && near(crank.speed(), 3 * first.speed()) && first.strokes() >= 1, "Geared down the bellows go, three times slower: " + turning);
+        helper.assertTrue(helper.getBlockState(gearsPos).getValue(GearboxBlock.RATIO) == 4, "Three bigger wheels later it is four to one");
+        PowerSettlement.Result turning = settle(helper, crankPos, 40);
+        helper.assertTrue(turning.speed() > 0 && near(crank.speed(), 4 * first.speed()) && first.output().getCount() >= 1, "Geared down the stamps go, four times slower: " + turning);
         double slow = Measures.truth(helper.getLevel(), helper.absolutePos(gearsPos), Quantity.SPEED, Direction.EAST);
-        helper.assertTrue(near(Measures.truth(helper.getLevel(), helper.absolutePos(gearsPos), Quantity.SPEED, Direction.NORTH), 3 * slow), "Each face of the box is read for itself: " + slow);
+        helper.assertTrue(near(Measures.truth(helper.getLevel(), helper.absolutePos(gearsPos), Quantity.SPEED, Direction.NORTH), 4 * slow), "Each face of the box is read for itself: " + slow);
         helper.assertTrue(first.lastResult().torque() > 2 * turning.torque() && first.lastResult().watts() < turning.watts(), "more torque, no more power");
 
-        PoweredBellowsBlockEntity second = bellows(helper, new BlockPos(4, 2, 2), Direction.EAST);
+        ProcessorBlockEntity second = stamps(helper, new BlockPos(4, 2, 2));
         CompoundTag saved = gears.saveWithoutMetadata(helper.getLevel().registryAccess());
         helper.assertTrue(near(saved.getDouble("shaft_speed"), gears.speed()), "How fast a shaft turns is saved with it");
         com.trtr.power.FlywheelBlockEntity flywheel = place(helper, new BlockPos(6, 1, 6), shaft(PowerModule.FLYWHEEL.get(), Direction.Axis.Z));
@@ -225,7 +234,7 @@ public class PowerGameTests {
         flywheel.loadWithComponents(old, helper.getLevel().registryAccess());
         helper.assertTrue(near(flywheel.joules(), 12_000), "A flywheel from before shafts had a speed keeps its twelve kilojoules: " + flywheel.joules());
         PowerSettlement.Result heavy = settle(helper, crankPos, 20);
-        helper.assertTrue(second.networkComponent() == first.networkComponent() && heavy.speed() < turning.speed(), "A second pair makes it harder: " + heavy);
+        helper.assertTrue(second.networkComponent() == first.networkComponent() && heavy.speed() < turning.speed(), "A second row makes it harder: " + heavy);
         helper.succeed();
     }
 

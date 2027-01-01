@@ -224,12 +224,10 @@ public final class PetroleumRules {
     /** 煤油炉烧到的温度：火焰约 1200 K，锅底拿到的少些——够蒸发、蒸馏，不够烧陶。 */
     public static final double HEATER_K = 900;
 
-    /** 一罐润滑油给油壶装的次数（油壶一壶 250 mB，一次注一个轴承）。 */
-    public static final int OIL_CAN_USES = 16;
-    /** 注过油的轴承和齿轮损耗减半：滑动轴承从边界润滑到油膜润滑，摩擦系数差好几倍，传动件上折半。 */
-    public static final double OILED_LOSS_FACTOR = 0.5;
-    /** 一次注油管一个游戏日。 */
-    public static final long OILED_TICKS = 24000;
+    /** 一壶油加得满几副干透的轴承。 */
+    public static final int OIL_CAN_FILLS = (int) (LAMP_TANK_MB / Bearing.OIL_MB);
+    /** 矿物油的摩擦是牛油的几成：滑动轴承从边界润滑到油膜润滑。 */
+    public static final double OILED_LOSS_FACTOR = Wear.FLOODED_FRICTION / Wear.GREASED_FRICTION;
 
     /** 燃油喷嘴每秒喂给锅炉的油，mB。 */
     public static final double BURNER_MB_PER_SECOND = 2.0;

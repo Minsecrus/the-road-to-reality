@@ -164,13 +164,10 @@ public class BellowsGameTests {
                     stoke.run();
                 })
                 .thenExecute(() -> helper.assertTrue(molten.getAsBoolean(), "Two cranks melt it, at " + furnace.temperature()))
-                // One crank alone has not the strength for the beam: it stands. A second bellows, pressed by hand, keeps the fire going.
-                .thenExecuteFor(40 * 20, () -> {
-                    if (helper.getTick() % 10 == 0) click(helper, smith, CAMSHAFT.north(), Direction.UP, ItemStack.EMPTY);
-                    listen.run();
-                })
+                // Nobody at the cranks: the shaft runs down. A second bellows, pressed by hand, keeps the fire going.
+                .thenExecuteFor(40 * 20, listen)
                 .thenExecute(() -> {
-                    helper.assertTrue(gaps[0] > 200, "One crank stands and leaves the fire without wind, for " + gaps[0] + " ticks of 800");
+                    helper.assertTrue(gaps[0] > 400, "The shaft stands and leaves the fire without wind, for " + gaps[0] + " ticks of 800");
                     gaps[0] = 0;
                     mate.setYRot(0);
                     spend(helper, mate, FURNACE, Direction.EAST, TRTRItems.BELLOWS);
@@ -179,7 +176,6 @@ public class BellowsGameTests {
                     helper.assertBlockProperty(FURNACE, CrucibleFurnaceBlock.OPEN, false);
                 })
                 .thenExecuteFor(40 * 20, () -> {
-                    if (helper.getTick() % 10 == 0) click(helper, smith, CAMSHAFT.north(), Direction.UP, ItemStack.EMPTY);
                     if (helper.getTick() % 80 == 0) click(helper, mate, FURNACE.east(), Direction.UP, ItemStack.EMPTY);
                     listen.run();
                 })

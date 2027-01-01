@@ -74,7 +74,7 @@ public final class MotorLocomotive extends Locomotive {
         if (held.is(EngineModule.STARTING_HANDLE.get())) {
             if (!motor.running() && level().getGameTime() - pulled >= Servicing.PULL_TICKS) {
                 pulled = level().getGameTime();
-                player.causeFoodExhaustion(0.2F);
+                player.causeFoodExhaustion(Servicing.PULL_EXHAUSTION);
                 playSound(motor.crank(Servicing.PULL_JOULES) ? SoundEvents.FIREWORK_ROCKET_BLAST : SoundEvents.PISTON_CONTRACT, 0.5F, 0.6F);
             }
         } else if (Servicing.wants(held)) {

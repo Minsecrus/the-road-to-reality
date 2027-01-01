@@ -25,13 +25,14 @@ public final class Ropeway {
     private static final double GRAVITY = 9.81;
 
     /**
-     * 满速时要的功率：拖动缆绳的一份，加上把吊斗里的货提上去的一份（重量 × 每秒升高）。
+     * 满速时要的功率：拖动缆绳的一份，加上把吊斗里的货提上去的一份（重量 × 每秒升高）。货往下走时这一份是负的：
+     * 货重、坡陡，拖着缆绳还有剩，就反过来带着轴转，剩多少还多少。
      *
-     * @param climb 这一趟要升的格数；下坡给 0
+     * @param climb 这一趟要升的格数；下坡是负的
      * @param kg    吊斗里的货重
      */
     public static double watts(double span, int climb, double kg) {
-        return WATTS_PER_COIL * coils(span) + kg * GRAVITY * SPEED * Math.max(0, climb) / Math.max(1, span);
+        return WATTS_PER_COIL * coils(span) + kg * GRAVITY * SPEED * climb / Math.max(1, span);
     }
 
     /** 离一头 part（0～1）处，缆绳比两头的连线低多少格。 */

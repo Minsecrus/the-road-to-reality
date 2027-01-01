@@ -23,5 +23,21 @@ public final class TRTRComponents {
             COMPONENTS.registerComponentType("work_hardening",
                     builder -> builder.persistent(Codec.intRange(0, 64)).networkSynchronized(ByteBufCodecs.VAR_INT));
 
+    /** 刀刃钝了、丝杠的牙磨松了十分之几；没磨过的不带。磨多快由 process.Wear 算。 */
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> WEAR =
+            COMPONENTS.registerComponentType("wear",
+                    builder -> builder.persistent(Codec.intRange(1, 10)).networkSynchronized(ByteBufCodecs.VAR_INT));
+
+    /** 磨掉了几成。 */
+    public static double wear(net.minecraft.world.item.ItemStack stack) {
+        return stack.getOrDefault(WEAR.get(), 0) / 10.0;
+    }
+
+    public static void wear(net.minecraft.world.item.ItemStack stack, double share) {
+        int tenths = (int) Math.round(10 * Math.clamp(share, 0, 1));
+        if (tenths == 0) stack.remove(WEAR.get());
+        else stack.set(WEAR.get(), tenths);
+    }
+
     private TRTRComponents() {}
 }

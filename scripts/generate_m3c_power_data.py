@@ -102,15 +102,29 @@ for lo in (0, 14.5):
 m.save()
 axis_states('iron_shaft')
 
-m = Shape('camshaft', 'mech_dark_boards')
-m.log('y')
-for y, turn in ((1.5, 0), (6.5, 45), (11.5, -45)):
-    side = {0: 1, 45: 3, -45: 3}[turn]
-    m.disc('y', CENTRE, 8, y, y + 3, 'mech_dark_round', Band(DARK, 'y'))
-    m.lobe('y', CENTRE, -1.9, 1.9, 3, 6.5, y + 0.25, y + 2.75, side, turn, DARK)
-    m.lobe('y', CENTRE, -1.7, 1.7, 6.5, 7.5, y + 0.5, y + 2.5, side, turn, IRON, along='t')
-m.save()
+# The lobes are wedged into mortises round the hub; how many, how high and where is carved by hand, so power.client.ShaftClient
+# draws them (camshaft_lobe, pointing along +Z). The item shows the shaft as it leaves the bench: two, facing away from each other.
+def cam_hub(shape):
+    shape.log('y')
+    shape.disc('y', CENTRE, 8, 4, 12, 'mech_dark_round', Band(DARK, 'y'))
+    for lo in (0.5, 14):
+        shape.hoop('y', 6, lo, lo + 1.5)
+
+
+def cam_lobe(shape, side):
+    shape.lobe('y', CENTRE, -1.9, 1.9, 3, 6.5, 5, 11, side, 0, DARK)
+    shape.lobe('y', CENTRE, -1.7, 1.7, 6.5, 7.5, 5.25, 10.75, side, 0, IRON, along='t')
+
+
+for name, sides in {'camshaft': (), 'camshaft_lobe': (0,), 'camshaft_plain': (0, 2)}.items():
+    m = Shape(name, 'mech_dark_boards')
+    if name != 'camshaft_lobe':
+        cam_hub(m)
+    for side in sides:
+        cam_lobe(m, side)
+    m.save()
 axis_states('camshaft')
+item_from_block('camshaft', 'camshaft_plain')
 
 # The two jaws carry four teeth each; engaged they interlock, released the shaft is parted.
 for name, low, high in (('clutch', 3, 13), ('clutch_open', 0.5, 15.5)):
@@ -590,6 +604,9 @@ WOODEN = ['wooden_shaft', 'gearbox', 'camshaft', 'clutch', 'pulley', 'flywheel',
           'undershot_wheel', 'overshot_wheel', 'windmill', 'powered_bellows', 'trip_hammer', 'stamp_mill', 'saw',
           'chain_pump', 'winch', 'woodworking_bench', 'barrel']
 STONY = ['iron_shaft', 'millstone']
+# What goes into an iron machine in place of its worn-out brass: a turned bush, or a ground bearing that rolls.
+tag('item', 'bearing_shells', ['trtr:turned_bushing', 'trtr:bearing'])
+tag('item', 'rolling_bearings', ['trtr:bearing'])
 for name in WOODEN + STONY:
     drops_self(name)
 tag('block', 'mineable/axe', [f'trtr:{name}' for name in WOODEN], 'minecraft')
@@ -658,20 +675,21 @@ t = {
  'message.trtr.woodworking_item': ('%s ×%s', '%s ×%s'),
  'message.trtr.woodworking_separator': ('、', ', '),
  'message.trtr.woodworking_missing': ('材料不够。%s', 'Not enough material. %s'),
- 'tooltip.trtr.wooden_shaft': ('直线传动；每格的轴承都磨掉一点力', 'Carries rotation in a straight line; the bearings of every block rub a little of it away'),
- 'tooltip.trtr.iron_shaft': ('直线传动；比木轴轻，磨掉的力少一半', 'Carries rotation in a straight line; lighter than a wooden one, its bearings take half as much'),
+ 'tooltip.trtr.wooden_shaft': ('直线传动；每格的轴承都磨掉一点力。一周抹一次牛油', 'Carries rotation in a straight line; the bearings of every block rub a little of it away. Grease them once a week'),
+ 'tooltip.trtr.iron_shaft': ('直线传动；比木轴轻，磨掉的力少一半，一次油管一个月。拿铁钉右键穿进法兰当剪切销，劲太大时销先断',
+                             'Carries rotation in a straight line; lighter than a wooden one, takes half as much, and one oiling lasts a month. Use iron nails on it as shear pins in the flange: overloaded, the pins go first'),
  'tooltip.trtr.gearbox': ('六面相接，拐弯、分流、变速。停着时蹲下空手右键换大齿轮：大齿轮在放下时点着的那根轴上，四周四面快几倍，扭矩小几倍；反过来传就是减速',
                           'Connects on all six sides to turn corners, split and change speed. Sneak-use it at rest to fit a bigger wheel: the wheel sits on the axis you placed it against, the other four sides turn that much faster with that much less torque; driven from those sides it gears down'),
- 'tooltip.trtr.camshaft': ('把转动变成往复：风箱、锻锤、捣矿机接在它的侧面',
-                           'Turns rotation into strokes: bellows, hammers and stamps attach to its sides'),
+ 'tooltip.trtr.camshaft': ('把转动变成往复：风箱、锻锤、捣矿机接在它的侧面。停着时拿凿右键改凸块数，拿刨右键改高矮，蹲下空手右键换方位',
+                           'Turns rotation into strokes: bellows, hammers and stamps attach to its sides. At rest, use a chisel to change the number of lobes, a plane to change their height, and sneak-use to shift them round'),
  'tooltip.trtr.clutch': ('串在轴上；接到红石信号时断开', 'Sits in a shaft line; disengages on a redstone signal'),
  'tooltip.trtr.pulley': ('用传动皮带连到 8 格内的另一只皮带轮；空手右键扳拉杆，松着时蹲下右键把皮带拨到另一级，变快或变慢一倍',
                          'Link to another pulley within 8 blocks with a drive belt; empty hand works the lever, and sneak-use with the belt slack shifts it to another step, twice or half the speed'),
  'tooltip.trtr.drive_belt': ('对着皮带轮右键挂上。拉不动时打滑，磨得发烫冒烟，久了烧断', 'Use on a pulley to hang it. Pulled too hard it slips, rubs itself hot, smokes, and in the end burns through'),
  'tooltip.trtr.flywheel': ('一大块转动惯量：转速翻倍，存的功是四倍，所以装在快轴上', 'A great turning mass: twice the speed holds four times the work, so put it on a quick shaft'),
  'tooltip.trtr.hand_crank': ('75 W，每分钟三十转：按住右键摇，消耗饥饿。重的活先用齿轮减速', '75 W at thirty turns a minute: hold use to crank; costs hunger. Gear down for heavy work'),
- 'tooltip.trtr.animal_whim': ('400 W：附近拴一头牛或马，并喂小麦或干草块',
-                              '400 W: leash an ox or horse nearby and feed it wheat or hay bales'),
+ 'tooltip.trtr.animal_whim': ('附近拴上牲口，喂小麦或干草块：牛 400 W，马 750 W，骡 500 W，驴 250 W；几头一起拴就一起推',
+                              'Leash animals nearby and feed wheat or hay bales: an ox gives 400 W, a horse 750, a mule 500, a donkey 250; several push together'),
  'tooltip.trtr.undershot_wheel': ('400 W：轮底浸在流水里', '400 W: set its foot in flowing water'),
  'tooltip.trtr.overshot_wheel': ('每格落差 400 W：可上下叠 4 格，顶上引水；功率随上游水源数（至多 8）',
                                  '400 W per block of head: stack up to 4, feed water on top; scales with upstream sources (max 8)'),
@@ -687,13 +705,13 @@ t = {
  'message.trtr.on_running_machine': ('机器转着，别站在上面', 'The machine is running: get off it'),
  'gamerule.trtrMachineHazards': ('热炉膛、铁水和重型机械伤人', 'Hot furnaces, molten iron and heavy machines hurt'),
  'gamerule.trtrMachineHazards.description': ('站进热炉膛、踩上刚出的铁或转着的破碎机、捣矿机、锻锤、锯、轧机会受轻伤；雷雨里不收帆，风车的帆会破。', 'Standing in a hot furnace shaft, on fresh iron or on a running crusher, stamp mill, trip hammer, saw or rolling mill hurts a little; sails left set in a thunderstorm tear.'),
- 'tooltip.trtr.powered_bellows': ('150 W：接在凸轮轴侧面，风嘴对着炉子，等于连续手拉。轴停着时也能用手压',
-                                  '150 W: beside a camshaft, nozzle against a furnace; as good as pumping without pause. With the shaft at rest it can be pressed by hand'),
+ 'tooltip.trtr.powered_bellows': ('接在凸轮轴侧面，风嘴对着炉子：凸块顶一次压一程，压足一程管五秒，和手压费一样的功。轴停着时也能用手压',
+                                  'Beside a camshaft, nozzle against a furnace: each lobe presses it once; a full stroke blows for five seconds and takes as much work as by hand. With the shaft at rest it can be pressed by hand'),
  'item.trtr.bellows_beam': ('风箱摇梁', 'Bellows Beam'),
  'tooltip.trtr.bellows_beam': ('装在放好的皮风箱上，旁边接凸轮轴就由轴带着压', 'Fit it to a leather bellows in place, and a camshaft beside it does the pressing'),
- 'tooltip.trtr.trip_hammer': ('300 W：接在凸轮轴侧面，每秒一锤；把矿块放在锤下敲碎',
-                              '300 W: beside a camshaft, one blow a second; lay ore under the head to crush it'),
- 'tooltip.trtr.stamp_mill': ('400 W：接在凸轮轴侧面，4 秒碎一块矿', '400 W: beside a camshaft; crushes one ore chunk every 4 seconds'),
+ 'tooltip.trtr.trip_hammer': ('接在凸轮轴侧面，凸块顶一次砸一锤：两块凸块、每分钟三十转是每秒一锤、300 W。转得太快，锤头落不到底。把矿块放在锤下敲碎',
+                              'Beside a camshaft, one blow for every lobe that passes: two lobes at thirty turns a minute strike once a second and take 300 W. Turned too fast the head never lands. Lay ore under it to crush it'),
+ 'tooltip.trtr.stamp_mill': ('接在凸轮轴侧面，四下碎一块矿：两块凸块、每分钟三十转是 400 W、4 秒一块', 'Beside a camshaft; four drops crush an ore chunk: two lobes at thirty turns a minute take 400 W, 4 seconds a chunk'),
  'tooltip.trtr.millstone': ('300 W：4 秒磨一份', '300 W: grinds one portion every 4 seconds'),
  'tooltip.trtr.saw': ('300 W：6 秒锯一根原木，出 6 块板', '300 W: saws a log into 6 planks every 6 seconds'),
  'tooltip.trtr.chain_pump': ('每 8 格扬程 200 W：把正下方的水提到出水口', '200 W per 8 blocks of head: lifts the water below to its spout'),
@@ -701,6 +719,36 @@ t = {
                         'Hoists items out of a container at the shaft bottom, one every 2 seconds; deeper and heavier takes more, about 300 W for a kilogram over ten blocks'),
  'tooltip.trtr.woodworking_bench': ('空手右键翻样板，拿着材料右键制作；锯、刨、凿右键挂到台子上（或带在身上）',
                                     'Empty hand flips the pattern; use with materials in hand to make it. Hang a saw, a plane and a chisel on it (or carry them)'),
+ 'message.trtr.cam': ('一圈 %s 块凸块，顶起 %s 厘米，楔在第 %s / %s 个方位', '%s lobes a turn, lifting %s cm, wedged in place %s of %s'),
+ 'message.trtr.shear_pin.none': ('法兰拿整圈螺栓上死了', 'The flange is bolted up solid'),
+ 'message.trtr.shear_pin.fitted': ('法兰里穿着 %s 根剪切销，拧到 %s N·m 就断', '%s shear pins in the flange, good for %s N·m'),
+ 'message.trtr.shear_pin.sheared': ('剪切销断了：清掉卡住的东西，停车，再拿铁钉换上（原来 %s 根，%s N·m）', 'The shear pins have gone: clear what jammed it, stop the shaft and put in fresh nails (there were %s, good for %s N·m)'),
+ 'sense.trtr.bearing.low': ('轴承缺油，隔一会儿叫一声', 'the bearing wants oil and squeaks now and then'),
+ 'sense.trtr.bearing.dry': ('轴承干了，吱吱尖叫', 'the bearing is dry and squeals'),
+ 'sense.trtr.bearing.loose': ('轴在瓦里晃，咚咚地敲', 'the shaft knocks in a slack bearing'),
+ 'sense.trtr.bearing.bad': ('轴瓦快磨穿了，晃得厉害', 'the bearing is nearly through and rattles badly'),
+ 'sense.trtr.bearing.hot': ('轴承烫手', 'the bearing is too hot to touch'),
+ 'sense.trtr.bearing.smoking': ('轴承冒烟了', 'the bearing is smoking'),
+ 'sense.trtr.bearing.off': ('粉笔蹭在%s侧：轴偏向那边', 'the chalk marks the %s side: the shaft sits off that way'),
+ 'sense.trtr.bearing.open': ('轴承拆开着，缺%s', 'the bearing is open and wants %s'),
+ 'sense.trtr.bearing.broken': ('轴瓦磨穿，轴掉了下来：换%s', 'the bearing has worn through and dropped the shaft: fit %s'),
+ 'sense.trtr.bearing.needs.wood': ('一块木板做的瓦', 'a block cut from a plank'),
+ 'sense.trtr.bearing.needs.metal': ('一只铜轴套或轴承', 'a turned bush or a bearing'),
+ 'sense.trtr.bearing.needs.gear': ('一只木齿轮', 'a wooden gear'),
+ 'sense.trtr.side.up': ('上', 'upper'), 'sense.trtr.side.down': ('下', 'lower'), 'sense.trtr.side.east': ('东', 'east'),
+ 'sense.trtr.side.west': ('西', 'west'), 'sense.trtr.side.north': ('北', 'north'), 'sense.trtr.side.south': ('南', 'south'),
+ 'message.trtr.bearing.stop_first': ('先让轴停下来', 'Stop the shaft first'),
+ 'message.trtr.bearing.sound': ('轴承还紧，不用拆', 'The bearing is still tight; leave it be'),
+ 'message.trtr.bearing.opened': ('拆开了，旧瓦取了出来。换上%s', 'Opened up, the old brass taken out. Now fit %s'),
+ 'message.trtr.bearing.open_first': ('先拿锤子把轴承拆开；还紧的不用换', 'Open the bearing with a hammer first; a tight one needs no new brass'),
+ 'message.trtr.bearing.fitted': ('装上了，油还没上，轴也没正。粉笔蹭在%s侧：拿锤子敲那一面', 'Fitted: no oil in it yet, and the shaft is not true. The chalk marks the %s side: tap that face with a hammer'),
+ 'message.trtr.bearing.tap_side': ('敲轴承座的侧面，别敲轴头。粉笔蹭在%s侧', 'Tap the side of the housing, not the end of the shaft. The chalk marks the %s side'),
+ 'message.trtr.bearing.aligned': ('正了：粉笔绕着轴蹭出匀匀的一圈', 'True: the chalk leaves an even ring all round'),
+ 'message.trtr.bearing.greased': ('给够得着的 %s 副轴承抹了油', 'Greased the %s bearings within reach'),
+ 'message.trtr.bearing.oiled_enough': ('够得着的轴承都还油着', 'Every bearing within reach has oil enough'),
+ 'tooltip.trtr.bearing.loose': ('轴瓦松了', 'Its bearing is slack'), 'tooltip.trtr.bearing.bad': ('轴瓦快磨穿了', 'Its bearing is nearly worn through'),
+ 'tooltip.trtr.bearing.worn_through': ('轴瓦磨穿了，放下去先修', 'Its bearing is worn through: mend it where you set it down'),
+ 'tooltip.trtr.bearing.without': ('轴承里没有瓦', 'There is no brass in its bearing'), 'tooltip.trtr.bearing.dry': ('轴承干了', 'Its bearing is dry'),
  'item.trtr.hand_plane': ('刨', 'Plane'),
  'message.trtr.woodworking_needs_tool': ('这个样板要用%s：挂到台子上，或带在身上', 'This pattern needs %s: hang one on the bench or carry it'),
  'message.trtr.woodworking_tool.saw': ('锯', 'a saw'), 'message.trtr.woodworking_tool.plane': ('刨', 'a plane'),

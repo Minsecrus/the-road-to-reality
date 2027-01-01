@@ -1,6 +1,14 @@
 package com.trtr.ironworks;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import com.trtr.TRTRComponents;
+import com.trtr.chem.Heat;
+import com.trtr.chem.Mixture;
+import com.trtr.component.Composition;
 import com.trtr.component.Compositions;
+import com.trtr.component.MixtureNbt;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.forge.ForgeModule;
 import com.trtr.forge.Workpieces;
@@ -9,10 +17,13 @@ import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.MechanicalPower;
 import com.trtr.process.Rolling;
 import com.trtr.process.Rolling.Product;
+import com.trtr.process.Wear;
 import com.trtr.rockbreak.RockBreakModule;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -31,7 +42,10 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
     private ItemStack input = ItemStack.EMPTY;
     private ItemStack output = ItemStack.EMPTY;
     private Product product = Product.PLATE;
-    private int rolls;
+    /** 装着的轧辊，一根一件。磨掉多少看它轻了多少。 */
+    private final List<ItemStack> rolls = new ArrayList<>();
+    /** 辊上磨下来的铁，混在氧化皮里落到机座底下。 */
+    private Mixture filings = Mixture.empty(Heat.AMBIENT_K);
     private double progress;
 
     public RollingMillBlockEntity(BlockPos pos, BlockState state) {
@@ -62,7 +76,34 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
     }
 
     public int rolls() {
-        return rolls;
+        return rolls.size();
+    }
+
+    /** 最薄的那根辊磨去了许可的几成。 */
+    public double rollWear() {
+        double fresh = Compositions.of(new ItemStack(IronworksModule.MILL_ROLL.get())).totalMass(), worn = 0;
+        for (ItemStack roll : rolls) worn = Math.max(worn, (1 - Compositions.of(roll).totalMass() / fresh) / Rolling.ROLL_ALLOWANCE);
+        return worn;
+    }
+
+    /** 轧 joules 焦的活，烧红的钢把两根辊各磨掉一点。 */
+    private void wearRolls(double joules) {
+        for (ItemStack roll : rolls) {
+            Mixture iron = Compositions.of(roll);
+            double lost = 1000 * Wear.ground(Wear.ROLL_KG_PER_KWH, joules, Wear.hardness(iron)) / rolls.size();
+            roll.set(TRTRComponents.COMPOSITION.get(), Composition.of(iron.scaled(1 - lost / iron.totalMass())));
+            filings = filings.plusAll(iron.minus(Compositions.of(roll)));
+        }
+    }
+
+    /** 卸下轧辊，连同磨下来的铁屑。磨薄了的回炉重铸。 */
+    private List<ItemStack> takeRolls() {
+        List<ItemStack> out = new ArrayList<>(rolls);
+        rolls.clear();
+        if (filings.totalMoles() > 1e-3) out.add(IronworksModule.chips(filings));
+        filings = Mixture.empty(Heat.AMBIENT_K);
+        setChanged();
+        return out;
     }
 
     public ItemStack input() {
@@ -75,8 +116,9 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
 
     public Rolling.Refusal refusal() {
         if (input.isEmpty()) return Rolling.Refusal.TOO_FEW;
+        if (rolls() >= Rolling.ROLLS && rollWear() >= 1) return Rolling.Refusal.WORN_ROLLS;
         return Rolling.check(product, input.getCount(), Workpieces.temperature(input, level.getGameTime()),
-                Workpieces.slag(input), rolls);
+                Workpieces.slag(input), rolls());
     }
 
     private boolean canWork() {
@@ -121,6 +163,7 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         for (int i = 0; i < (int) step[1] && canWork(); i++) {
             ItemStack rolled = rolled();
             input.shrink(product.bars());
+            wearRolls(Rolling.WATTS * product.bars() * Rolling.SECONDS);
             if (output.isEmpty()) output = rolled; else output.grow(rolled.getCount());
             if (level instanceof ServerLevel server) {
                 Milestones.awardNear(server, worldPosition, 16, "steam/rolling");
@@ -144,9 +187,9 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         return moved;
     }
 
-    public boolean addRoll() {
-        if (rolls >= Rolling.ROLLS) return false;
-        rolls++;
+    public boolean addRoll(ItemStack roll) {
+        if (rolls() >= Rolling.ROLLS) return false;
+        rolls.add(roll.copyWithCount(1));
         setChanged();
         return true;
     }
@@ -166,7 +209,7 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
     @Override
     public void use(Player player, InteractionHand hand, ItemStack held) {
         if (held.is(IronworksModule.MILL_ROLL.get())) {
-            if (addRoll()) held.consume(1, player);
+            if (addRoll(held)) held.consume(1, player);
         } else {
             insert(held);
         }
@@ -175,7 +218,9 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
 
     @Override
     public void useEmpty(Player player) {
-        if (!output.isEmpty()) {
+        if (player.isShiftKeyDown() && !rolls.isEmpty()) {
+            takeRolls().forEach(stack -> KnappingMenu.give(player, stack));
+        } else if (!output.isEmpty()) {
             KnappingMenu.give(player, takeOutput());
         } else if (!input.isEmpty()) {
             KnappingMenu.give(player, input);
@@ -190,7 +235,7 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
     public Component millStatus() {
         Rolling.Refusal refusal = input.isEmpty() ? Rolling.Refusal.NONE : refusal();
         return Component.translatable("message.trtr.rolling_mill.status",
-                Component.translatable("rolling.trtr." + product.key()), rolls, input.getCount(), output.getCount(),
+                Component.translatable("rolling.trtr." + product.key()), rolls(), input.getCount(), output.getCount(),
                 Component.translatable("message.trtr.rolling_mill." + (refusal == Rolling.Refusal.NONE && !input.isEmpty() && blocked() ? "blocked"
                         : refusal.name().toLowerCase(java.util.Locale.ROOT))));
     }
@@ -199,10 +244,9 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
     public void dropContents() {
         drop(input);
         drop(output);
-        drop(new ItemStack(IronworksModule.MILL_ROLL.get(), rolls));
+        takeRolls().forEach(this::drop);
         input = ItemStack.EMPTY;
         output = ItemStack.EMPTY;
-        rolls = 0;
     }
 
     @Override
@@ -211,7 +255,10 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         if (!input.isEmpty()) tag.put("input", input.save(registries));
         if (!output.isEmpty()) tag.put("output", output.save(registries));
         tag.putString("product", product.key());
-        tag.putInt("rolls", rolls);
+        ListTag fitted = new ListTag();
+        rolls.forEach(roll -> fitted.add(roll.save(registries)));
+        tag.put("fitted_rolls", fitted);
+        if (!filings.isEmpty()) tag.put("filings", MixtureNbt.write(filings));
         tag.putDouble("progress", progress);
     }
 
@@ -224,7 +271,10 @@ public class RollingMillBlockEntity extends MechanicalBlockEntity {
         for (Product candidate : Product.values()) {
             if (candidate.key().equals(tag.getString("product"))) product = candidate;
         }
-        rolls = tag.getInt("rolls");
+        rolls.clear();
+        for (Tag roll : tag.getList("fitted_rolls", Tag.TAG_COMPOUND)) ItemStack.parse(registries, roll).ifPresent(rolls::add);
+        for (int i = tag.getInt("rolls"); i > 0; i--) rolls.add(new ItemStack(IronworksModule.MILL_ROLL.get())); // from before rolls wore
+        filings = MixtureNbt.read(tag.getCompound("filings"));
         progress = tag.getDouble("progress");
     }
 }

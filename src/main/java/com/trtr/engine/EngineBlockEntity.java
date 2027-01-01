@@ -255,7 +255,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
             }
         } else if (!player.isShiftKeyDown() && !electricStart() && level.getGameTime() - pulled >= Servicing.PULL_TICKS) {
             pulled = level.getGameTime();
-            player.causeFoodExhaustion(0.2F);
+            player.causeFoodExhaustion(Servicing.PULL_EXHAUSTION);
             level.playSound(null, worldPosition, SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.4F, 0.7F);
             pull(Servicing.PULL_JOULES);
             setChanged();

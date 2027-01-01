@@ -63,7 +63,7 @@ public final class Steelmaking {
     public static final double HEAT_PER_SILICON_PERCENT = 100;
     public static final double HEAT_PER_CARBON_PERCENT = 50;
     public static final double HEAT_PER_PHOSPHORUS_PERCENT = 150;
-    /** 炉衬寿命：与炉衬相克的渣量累计到这么多 mol 就穿了（每 mol 铁的装入量按 1000 mol 折算）。 */
+    /** 炉衬有多少砖，mol：被相克的渣吃掉这么多就穿了（每 mol 铁的装入量按 1000 mol 折算）。 */
     public static final double CONVERTER_LINING_MOL = 600;
 
     // —— 平炉 ——
@@ -250,8 +250,7 @@ public final class Steelmaking {
     /** 这一秒的渣对炉衬的侵蚀，mol：酸性衬怕石灰，碱性衬怕没被石灰中和的硅石。 */
     public static double liningAttack(Mixture bath, Cell.Lining lining, Mixture before) {
         if (lining == Cell.Lining.ACIDIC) {
-            return bath.amountOf(TRTRSubstances.CALCIUM_OXIDE) > 1e-9
-                    ? Math.max(0, bath.amountOf(TRTRSubstances.CALCIUM_OXIDE)) * 0.01 : 0;
+            return Wear.brick(0, bath.amountOf(TRTRSubstances.CALCIUM_OXIDE));
         }
         if (lining == Cell.Lining.BASIC) {
             double fresh = Math.max(0, bath.amountOf(TRTRSubstances.SILICA) - before.amountOf(TRTRSubstances.SILICA));

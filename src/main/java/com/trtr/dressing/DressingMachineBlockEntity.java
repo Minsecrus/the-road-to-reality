@@ -1,6 +1,8 @@
 package com.trtr.dressing;
 
 import java.util.Locale;
+import com.trtr.chem.Mixture;
+import com.trtr.component.Compositions;
 import com.trtr.crafting.KnappingMenu;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.Dressing;
@@ -33,7 +35,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         /** 碾：石碾盘，400 W 正好是一头牲口；碎到中粒。 */
         EDGE_RUNNER(400, 4, false),
         /** 颚式破碎机：只吃整块矿，出粗粒。 */
-        JAW_CRUSHER(1500, 1, false),
+        JAW_CRUSHER(com.trtr.process.JawPlates.CHUNK_JOULES, 1, false),
         /** 球磨机：磨到细粒。 */
         BALL_MILL(2000, 2, false),
         BUDDLE(200, 4, false),
@@ -158,14 +160,39 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         return old;
     }
 
-    /** 碎一块，颚板磨掉一分；磨完就没了，退回自带的光板。 */
+    /** 碎一块，矿石啃掉颚板一点；齿平了就拆下来当碎铁，退回自带的光板。 */
     private void wearPlate() {
         if (plate.isEmpty()) return;
+        Mixture metal = Compositions.of(plate);
         plate.setDamageValue(plate.getDamageValue() + 1);
         if (plate.getDamageValue() >= plate.getMaxDamage()) {
+            filings = filings.plusAll(metal);
             plate = ItemStack.EMPTY;
             level.playSound(null, worldPosition, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 0.8F, 0.6F);
+        } else if (!metal.isEmpty()) {
+            Mixture left = metal.scaled(1 - 1000 * com.trtr.process.JawPlates.chunkKg(metal) / metal.totalMass());
+            plate.set(com.trtr.TRTRComponents.COMPOSITION.get(), com.trtr.component.Composition.of(left));
+            filings = filings.plusAll(metal.minus(Compositions.of(plate)));
         }
+    }
+
+    /** 磨下来的钢混在料里，出料口的磁铁拣出来攒在这里。 */
+    private Mixture filings = Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+    /** 攒够这么多 mol 才拣出来给人，合半根铁条。 */
+    private static final double HANDFUL_MOL = com.trtr.process.Forging.BAR_MOL / 2.0;
+
+    private ItemStack takeFilings() {
+        if (filings.totalMoles() < 1e-3) return ItemStack.EMPTY;
+        ItemStack scrap = com.trtr.ironworks.IronworksModule.chips(filings);
+        filings = Mixture.empty(com.trtr.chem.Heat.AMBIENT_K);
+        return scrap;
+    }
+
+    /** 跳汰机的隔膜由凸块一下下顶：一圈多顶几次、顶得高些，水就多冲几回。别的机器一圈一圈都一样。 */
+    private double strokes() {
+        if (!isReciprocating()) return 1;
+        com.trtr.process.Cam cam = pushedBy(), plain = com.trtr.process.Cam.PLAIN;
+        return cam.lobes() * cam.height() / (plain.lobes() * plain.height());
     }
 
     /** 主产物：碎好的料或精矿。 */
@@ -307,7 +334,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
 
     @Override
     public double demandWatts() {
-        return canWork() ? kind().watts() * (plate.isEmpty() ? 1 : com.trtr.process.JawPlates.SPEED) : 0;
+        return canWork() ? kind().watts() * strokes() * (plate.isEmpty() ? 1 : com.trtr.process.JawPlates.SPEED) : 0;
     }
 
     private static ItemStack merge(ItemStack slot, ItemStack result) {
@@ -322,11 +349,15 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         if (ratio <= 0 || !canWork()) {
             return;
         }
-        double[] step = MechanicalPower.advance(progress, plate.isEmpty() ? ratio : ratio * com.trtr.process.JawPlates.SPEED, kind().seconds());
+        double pace = ratio * strokes() * (plate.isEmpty() ? 1 : com.trtr.process.JawPlates.SPEED);
+        double[] step = MechanicalPower.advance(progress, pace, kind().seconds());
         progress = step[0];
         for (int i = 0; i < (int) step[1] && canWork(); i++) {
             Products products = process(input);
-            if (kind() == Kind.BALL_MILL) grindingMedia.consume(this, false);
+            if (kind() == Kind.BALL_MILL) {
+                grindingMedia.consume(this, false);
+                filings = filings.plusAll(Compositions.of(new ItemStack(DressingModule.GRINDING_BALLS.get())).scaled(1.0 / BALL_PORTIONS));
+            }
             if (kind() == Kind.FLOTATION_CELL) reagent--;
             wearPlate();
             drawWater();
@@ -427,6 +458,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         if (!primary.isEmpty() || !secondary.isEmpty()) {
             if (!primary.isEmpty()) KnappingMenu.give(player, primary);
             if (!secondary.isEmpty()) KnappingMenu.give(player, secondary);
+            if (filings.totalMoles() >= HANDFUL_MOL) KnappingMenu.give(player, takeFilings());
             primary = ItemStack.EMPTY;
             secondary = ItemStack.EMPTY;
         } else if (!input.isEmpty()) {
@@ -452,6 +484,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         drop(primary);
         drop(secondary);
         drop(plate);
+        drop(takeFilings());
         plate = ItemStack.EMPTY;
         input = ItemStack.EMPTY;
         primary = ItemStack.EMPTY;
@@ -518,6 +551,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         tag.putDouble("cut", cut);
         tag.putInt("reagent", reagent);
         tag.putInt("balls", balls);
+        if (!filings.isEmpty()) tag.put("filings", com.trtr.component.MixtureNbt.write(filings));
         if (!plate.isEmpty()) tag.put("plate", plate.save(registries));
     }
 
@@ -531,6 +565,7 @@ public class DressingMachineBlockEntity extends MechanicalBlockEntity implements
         cut = tag.contains("cut") ? Dressing.clampCut(tag.getDouble("cut")) : Dressing.DEFAULT_CUT;
         reagent = tag.getInt("reagent");
         balls = tag.getInt("balls");
+        filings = com.trtr.component.MixtureNbt.read(tag.getCompound("filings"));
         plate = read(tag, "plate", registries);
     }
 

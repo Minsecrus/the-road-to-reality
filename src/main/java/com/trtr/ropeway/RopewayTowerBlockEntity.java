@@ -1,5 +1,6 @@
 package com.trtr.ropeway;
 
+import com.trtr.network.TorqueCurve;
 import com.trtr.power.MachineBlock;
 import com.trtr.power.MechanicalBlockEntity;
 import com.trtr.process.Ropeway;
@@ -227,7 +228,15 @@ public class RopewayTowerBlockEntity extends MechanicalBlockEntity {
     @Override
     public double demandWatts() {
         RopewayTowerBlockEntity owner = homeTower();
-        return owner == null || owner.partnerTower() == null || owner.heading == 0 ? 0 : owner.watts();
+        return owner == null || owner.partnerTower() == null || owner.heading == 0 ? 0 : Math.max(0, owner.watts());
+    }
+
+    /** 满斗往坡下走，货自己往下坠，带着绳轮转。 */
+    @Override
+    public TorqueCurve drive() {
+        RopewayTowerBlockEntity owner = homeTower();
+        double given = owner == null || owner.partnerTower() == null || owner.heading == 0 ? 0 : -owner.watts();
+        return given > 0 ? TorqueCurve.lowered(given / ratedSpeed(), ratedSpeed()) : null;
     }
 
     private double watts() {
@@ -390,7 +399,8 @@ public class RopewayTowerBlockEntity extends MechanicalBlockEntity {
         if (owner.obstacle != null) return blockedAt(owner.obstacle);
         Component state = Component.translatable(owner.heading != 0 ? "message.trtr.cableway_moving"
                 : !owner.unloaded ? "message.trtr.cableway_unload" : "message.trtr.cableway_waiting");
-        return Component.translatable("message.trtr.cableway_status", state, watts(owner.watts()), status());
+        double needs = owner.watts();
+        return Component.translatable(needs < 0 ? "message.trtr.cableway_gives" : "message.trtr.cableway_status", state, watts(Math.abs(needs)), status());
     }
 
     private static Component blockedAt(BlockPos pos) {

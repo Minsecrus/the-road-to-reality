@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 import com.trtr.network.TorqueCurve;
 import com.trtr.process.MechanicalPower;
+import com.trtr.process.Muscle;
 import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +21,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.animal.horse.Donkey;
+import net.minecraft.world.entity.animal.horse.Mule;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -72,6 +75,8 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
     private long crankedUntil = Long.MIN_VALUE;
     private long crankPaidUntil = Long.MIN_VALUE;
     private int fodder;
+    /** 还没凑够一份的草料。 */
+    private double eaten;
     private int flow;
     private boolean flowKnown;
     private long flowCheckedAt;
@@ -106,7 +111,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
     public double supplyWatts() {
         output = level == null ? 0 : switch (kind()) {
             case CRANK -> level.getGameTime() <= crankedUntil ? MechanicalPower.CRANK_WATTS : 0;
-            case WHIM -> fodder > 0 && hasDraughtAnimal() ? MechanicalPower.WHIM_WATTS : 0;
+            case WHIM -> fodder > 0 ? draughtWatts() : 0;
             case UNDERSHOT -> MechanicalPower.undershot(inFlowingWater(), frozen());
             case OVERSHOT -> overshotWatts();
             case WINDMILL -> furled || torn ? 0 : windmillWatts();
@@ -140,7 +145,9 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
     protected void work(double ratio) {
         if (output <= 0) return;
         if (kind() == Kind.WHIM) {
-            fodder--;
+            eaten += output / Muscle.Beast.OX.watts(); // what does twice the work eats twice as much
+            fodder = Math.max(0, fodder - (int) eaten);
+            eaten -= (int) eaten;
             setChanged();
         }
         if (kind() == Kind.UNDERSHOT || kind() == Kind.OVERSHOT) {
@@ -168,10 +175,30 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
 
     // —— 畜力绞盘 ——
 
-    private boolean hasDraughtAnimal() {
-        AABB area = new AABB(worldPosition).inflate(ANIMAL_RANGE);
-        return !level.getEntitiesOfClass(Mob.class, area,
-                mob -> (mob instanceof Cow || mob instanceof AbstractHorse) && mob.isAlive() && mob.isLeashed()).isEmpty();
+    /** 拴在杠上的牲口一起推，各出各的力。一头牲口一刻只推一座绞盘。 */
+    private double draughtWatts() {
+        double watts = 0;
+        long now = level.getGameTime();
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(worldPosition).inflate(ANIMAL_RANGE), mob -> mob.isAlive() && mob.isLeashed() && !mob.isBaby())) {
+            Muscle.Beast beast = beast(mob);
+            if (beast == null) continue;
+            CompoundTag mark = mob.getPersistentData();
+            boolean elsewhere = mark.getLong(HARNESSED) != worldPosition.asLong() && mark.contains(HARNESSED) && Math.abs(now - mark.getLong(HARNESSED_AT)) <= 40;
+            if (elsewhere) continue;
+            mark.putLong(HARNESSED, worldPosition.asLong());
+            mark.putLong(HARNESSED_AT, now);
+            watts += beast.watts();
+        }
+        return watts;
+    }
+
+    private static final String HARNESSED = "trtr_whim", HARNESSED_AT = "trtr_whim_at";
+
+    /** 这是哪种大牲口；拉不了东西的返回 null。 */
+    @org.jetbrains.annotations.Nullable
+    public static Muscle.Beast beast(net.minecraft.world.entity.Entity animal) {
+        return animal instanceof Cow ? Muscle.Beast.OX : animal instanceof Mule ? Muscle.Beast.MULE : animal instanceof Donkey ? Muscle.Beast.DONKEY
+                : animal instanceof AbstractHorse ? Muscle.Beast.HORSE : null;
     }
 
     /** 加草料；装不下返回 false。 */
@@ -371,7 +398,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
         switch (kind()) {
             case CRANK -> crank(player);
             case WHIM -> player.displayClientMessage(Component.translatable(
-                    hasDraughtAnimal() ? "message.trtr.whim_fodder" : "message.trtr.whim_no_animal", fodder / 60), true);
+                    draughtWatts() > 0 ? "message.trtr.whim_fodder" : "message.trtr.whim_no_animal", fodder / 60).append(" · ").append(status()), true);
             default -> {
                 if (torn) {
                     player.displayClientMessage(Component.translatable("message.trtr.windmill_torn"), true);
@@ -394,7 +421,7 @@ public class SourceBlockEntity extends MechanicalBlockEntity {
     private Component strength() {
         double most = switch (kind()) {
             case CRANK -> MechanicalPower.CRANK_WATTS;
-            case WHIM -> MechanicalPower.WHIM_WATTS;
+            case WHIM -> Muscle.Beast.OX.watts();
             case UNDERSHOT -> MechanicalPower.UNDERSHOT_WATTS;
             case OVERSHOT -> MechanicalPower.OVERSHOT_WATTS_PER_HEAD;
             case WINDMILL -> MechanicalPower.WINDMILL_MAX_WATTS;

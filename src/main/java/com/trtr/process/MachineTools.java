@@ -53,7 +53,7 @@ public final class MachineTools {
      * 铸好孔的气缸和机架只刮掉表皮，炮管从实心铸件里镗出膛来，齿槽占去齿坯的一小半圆周，轴承是一段轴切开磨出来的。
      */
     public static final double SHAFT_KEPT = 0.85, SCREW_KEPT = 0.7, BUSHING_KEPT = 0.5, CYLINDER_KEPT = 0.9, FRAME_KEPT = 0.93,
-            BARREL_KEPT = 0.75, GEAR_KEPT = 0.8, BEARING_KEPT = 0.6, VALVE_KEPT = 0.7;
+            BARREL_KEPT = 0.75, GEAR_KEPT = 0.8, BEARING_KEPT = 0.6, VALVE_KEPT = 0.7, EDGE_KEPT = 0.97;
     /** 车一件轴套夹上这么多 mol 的铜料，大块的先锯下这一截。 */
     public static final double BUSHING_MOL = 10;
 
@@ -62,6 +62,13 @@ public final class MachineTools {
         return metal.totalMoles() >= BUSHING_MOL - 1e-6 && metal.weightPercent(com.trtr.chem.Element.CU) >= 60
                 && com.trtr.chem.CopperAlloy.toughness(metal) >= 0.5;
     }
+
+    /**
+     * 丝杠和螺母：牙面上受着 2 MPa，车一刀慢慢走，每秒两厘米。牙磨去十丝，车出来的螺距就差一档。
+     */
+    public static final double SCREW_PASCALS = 2e6, SCREW_SPEED = 0.02, SCREW_LIMIT = 1e-4;
+    /** 丝杠磨过一半，当低一档的用。 */
+    public static final double SCREW_SPOILT = 0.5;
 
     /** 设备所需的精度（docs/014）。 */
     public static final int WATT_ENGINE_PRECISION = 2;

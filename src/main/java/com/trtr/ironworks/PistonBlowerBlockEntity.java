@@ -95,6 +95,12 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements co
                 ? BlastFurnaceRules.COLD_BLAST_WATTS : 0;
     }
 
+    /** 活塞和缸、叶轮和壳之间的缝跟着轴瓦一起松。 */
+    @Override
+    protected boolean leaks() {
+        return true;
+    }
+
     @Override
     protected void work(double ratio) {
         if (ratio <= 0) return;

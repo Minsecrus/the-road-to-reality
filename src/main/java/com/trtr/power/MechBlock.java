@@ -1,5 +1,6 @@
 package com.trtr.power;
 
+import java.util.List;
 import java.util.function.BiFunction;
 import com.trtr.process.Shafting;
 import net.minecraft.core.BlockPos;
@@ -15,6 +16,8 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 
 /**
@@ -66,13 +69,35 @@ public abstract class MechBlock extends Block implements EntityBlock {
                 && !entity.ensureJoined() && entity.networkRefused() && placer instanceof Player player) {
             player.displayClientMessage(entity.status(), true);
         }
+        Journal.Worn worn = stack.get(PowerModule.WORN.get());
+        if (worn != null && !level.isClientSide() && level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity && entity.journal() != null) {
+            entity.journal().restore(worn);
+        }
+    }
+
+    /** 拆下来的机器带着自己那副轴承：磨了多少、油还有多少、换过什么瓦。 */
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        List<ItemStack> drops = super.getDrops(state, params);
+        if (params.getOptionalParameter(LootContextParams.BLOCK_ENTITY) instanceof MechanicalBlockEntity entity && entity.journal() != null) {
+            Journal.Worn worn = entity.journal().worn();
+            for (ItemStack drop : drops) {
+                if (worn != null && drop.is(asItem())) drop.set(PowerModule.WORN.get(), worn);
+            }
+        }
+        return drops;
     }
 
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity) || !entity.wants(stack)) {
+        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity)) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        if (!entity.wants(stack)) {
+            if (entity.journal() == null || !entity.journal().serves(stack)) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+            if (!level.isClientSide()) player.displayClientMessage(entity.journal().service(player, stack, hit.getDirection()), true);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide());
         }
         if (!level.isClientSide()) {
             entity.use(player, hand, stack);

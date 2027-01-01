@@ -19,8 +19,8 @@ public final class FurnaceParams {
     public static final double EXTRA_OPENING_LOSS = 0.05;
     /** 干砌漏风：抽风加成减半（docs/013 石灰）。 */
     public static final double DRY_DRAUGHT_FACTOR = 0.5;
-    /** 炉衬寿命，单位 K·秒：超温 40 K 可以撑 5 分钟。 */
-    public static final double LINING_CAPACITY = 12000;
+    /** 炉衬贴着火的那一层有多少砖，mol（七公斤上下），吃光就塌。超温 40 K 可以撑 5 分钟；吃多快见 {@link Wear#brick}。 */
+    public static final double LINING_CAPACITY = 120;
     /** 渣开始侵蚀炉衬的温度。 */
     public static final double SLAG_ATTACK_K = 1500;
 
@@ -289,8 +289,8 @@ public final class FurnaceParams {
             return this;
         }
 
-        public Builder liningCapacity(double kelvinSeconds) {
-            this.liningCapacity = kelvinSeconds;
+        public Builder liningCapacity(double brickMol) {
+            this.liningCapacity = brickMol;
             return this;
         }
 
