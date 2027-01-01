@@ -33,30 +33,26 @@ public class PipeMouthBlockEntity extends BlockEntity implements LiquidPort {
     /** 水放到哪一格。 */
     private BlockPos outlet() {
         BlockPos water = water();
-        return water == null ? front() : water;
+        return water == null ? front() : Waters.over((ServerLevel) level, water);
     }
 
     void stepSecond() {
         if (water() != null) FluidTransport.push(this);
     }
 
-    /** 水面，按方块坐标（{@link FluidTransport} 会再加上这一带的海拔）。 */
-    private double surface(BlockPos water) {
-        ServerLevel server = (ServerLevel) level;
-        return Waters.surface(server, water) - Waters.datum(server, water);
-    }
+    // 水面，按方块坐标（FluidTransport 会再加上这一带的海拔）。
 
     @Override
     public double headY() {
         BlockPos water = water();
-        return water == null ? worldPosition.getY() + 0.5 : surface(water);
+        return water == null ? worldPosition.getY() + 0.5 : Waters.leaves((ServerLevel) level, water) - Waters.datum((ServerLevel) level, water);
     }
 
     @Override
     public double inletY() {
         BlockPos water = water();
         double mouth = worldPosition.getY() + 0.5;
-        return water == null ? mouth : Math.max(mouth, surface(water));
+        return water == null ? mouth : Math.max(mouth, Waters.lands((ServerLevel) level, water) - Waters.datum((ServerLevel) level, water));
     }
 
     @Override

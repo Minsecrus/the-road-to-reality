@@ -6708,5 +6708,17 @@
   "sense.trtr.weir.hopeless": "这里两岸太低，拦不住，换一处河窄岸高的",
   "sense.trtr.weir.cave": "抬高了 %s 格，再涨，水就从%s灌进地洞：先把那个洞口堵上",
   "sense.trtr.weir.beyond": "沿着坝的这条线，水一直伸到看不见的地方，照这个方向围不住：换一处，或者拆下来换个朝向再放",
-  "sense.trtr.weir.cost": "；只抬 %s 格差 %s 格"
+  "sense.trtr.weir.cost": "；只抬 %s 格差 %s 格",
+  "block.trtr.lock_gate": "船闸门",
+  "tooltip.trtr.lock_gate": "一格一格拼成一扇门，把水道拦断。两边水面不平推不开：蹲下右键提起小闸漏水，漏平了右键开门。给红石信号它自己放平、自己开",
+  "message.trtr.lock_gate.pressed": "两边水面差 %s 格，水压着推不开。蹲下右键提起小闸，放平了再开",
+  "message.trtr.lock_gate.paddle_up": "小闸提起来了，水在漏",
+  "message.trtr.lock_gate.paddle_down": "小闸放下了",
+  "message.trtr.lock_gate.already": "门开着",
+  "message.trtr.turbine_no_source": "要当水泵使：底下或旁边要挨着水",
+  "message.trtr.turbine_lasts": "；上池的水照这样还能放 %s 分钟",
+  "message.trtr.turbine_balance": "；抽水吃掉 %s MJ，放水还回 %s MJ",
+  "sense.trtr.turbine.lifting": "倒着转，把水往上压",
+  "sense.trtr.turbine.too_slow": "倒着转，可是太慢，压不上去：给它动力，转快些",
+  "sense.trtr.turbine.brimful": "倒着转，上池满了或者下池空了"
 }

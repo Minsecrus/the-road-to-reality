@@ -1,5 +1,5 @@
 """Water (docs/058): what the wheels, pumps and vessels say about the water they stand in; the weir on a dam."""
-from model_kit.world import FACING_FLAT, block_item, block_model, cuboid, variants
+from model_kit.world import FACING_FLAT, block_item, block_model, cuboid, multipart, variants
 from trtr_gen import drops_self, lang, shaped, tag
 
 # ---- the weir: a sill of squared timber between two posts, and a board in the slot, down or drawn up. Downstream is north.
@@ -15,12 +15,42 @@ drops_self('weir')
 tag('block', 'mineable/axe', ['trtr:weir'], 'minecraft')
 shaped('weir', ['LPL', 'LPL'], {'L': '#minecraft:logs', 'P': '#minecraft:planks'})
 
+# ---- lock gate: planks on heavy rails; open, each end of the gate is a leaf folded back against the wall. Modelled along X.
+GATE = {'wood': 'mech_wet_boards', 'beam': 'mech_wet_beam'}
+BOARDS = [cuboid([0, 0, 6], [16, 16, 10], 'wood'), *[cuboid([0, y, 5], [16, y + 3, 11], 'beam') for y in (2, 11)]]
+block_model('lock_gate', BOARDS, GATE, particle='mech_wet_boards')
+block_model('lock_gate_paddle', [cuboid([6, 1, 4.5], [10, 9, 11.5], 'beam')], GATE, particle='mech_wet_boards')
+block_model('lock_gate_sill', [cuboid([0, 0, 5], [16, 1, 11], 'beam')], GATE, particle='mech_wet_boards')
+LEAF = [cuboid([0, 0, 0], [3, 16, 16], 'wood')]
+block_model('lock_gate_leaf', LEAF, GATE, particle='mech_wet_boards')
+block_model('lock_gate_leaf_far', [cuboid([13, 0, 0], [16, 16, 16], 'wood')], GATE, particle='mech_wet_boards')
+QUARTER = {'x': {}, 'z': {'y': 90}}
+multipart('lock_gate', [part for axis, turn in QUARTER.items() for part in (
+    ('lock_gate', turn, {'axis': axis, 'open': 'false'}),
+    ('lock_gate_paddle', turn, {'axis': axis, 'open': 'false', 'paddle': 'true'}),
+    ('lock_gate_sill', turn, {'axis': axis, 'open': 'true'}),
+    # Turned a quarter about y the low x end comes to lie at the low z end.
+    ('lock_gate_leaf', turn, {'axis': axis, 'open': 'true', 'low': 'true'}),
+    ('lock_gate_leaf_far', turn, {'axis': axis, 'open': 'true', 'high': 'true'}))])
+block_item('lock_gate')
+drops_self('lock_gate')
+tag('block', 'mineable/axe', ['trtr:lock_gate'], 'minecraft')
+shaped('lock_gate', ['PIP', 'PPP', 'PIP'], {'I': 'minecraft:iron_ingot', 'P': '#minecraft:planks'}, count=4)
+
 lang({
     'gamerule.trtrFiniteWater': ('死水有限', 'Still water is finite'),
     'gamerule.trtrFiniteWater.description': (
         '开启后，只有河、海和通着它们的渠会自己续水；池塘、水槽和矿坑里的水取一格少一格。关闭后两格水源照原版生出第三格。',
         'When on, only rivers, the sea and ditches open to them refill; ponds, troughs and flooded pits hold what they hold. '
         'When off, two sources make a third as in vanilla.'),
+    'block.trtr.lock_gate': ('船闸门', 'Lock Gate'),
+    'tooltip.trtr.lock_gate': ('一格一格拼成一扇门，把水道拦断。两边水面不平推不开：蹲下右键提起小闸漏水，漏平了右键开门。给红石信号它自己放平、自己开',
+                               'Several make one gate across a channel. It will not open against a head of water: sneak to draw the paddles, and when the water is level push it open. '
+                               'On a redstone signal it does both by itself'),
+    'message.trtr.lock_gate.pressed': ('两边水面差 %s 格，水压着推不开。蹲下右键提起小闸，放平了再开', 'The water stands %s blocks higher on one side and holds it shut. Sneak to draw the paddles and wait till it is level'),
+    'message.trtr.lock_gate.paddle_up': ('小闸提起来了，水在漏', 'The paddles are up and the water is running through'),
+    'message.trtr.lock_gate.paddle_down': ('小闸放下了', 'The paddles are down'),
+    'message.trtr.lock_gate.already': ('门开着', 'The gate stands open'),
     'block.trtr.weir': ('堰口', 'Weir'),
     'tooltip.trtr.weir': ('放在拦河坝的墙头。坝用什么砌都行，要从河底到坝头、从这岸到那岸都拦住；水涨到堰口就漫过去。右键看水情，蹲下右键提闸放水',
                           'Goes in the top of a wall across a river. Build the wall of anything, from the bed up and from bank to bank; the water rises to '
@@ -54,6 +84,12 @@ lang({
     'message.trtr.turbine_no_tail': ('用过的水没处去：底下或旁边要放得出水', 'Nowhere for the spent water: open a way out below or beside it'),
     'message.trtr.turbine_no_head': ('两头的水一样高，没有落差', 'The water stands as high on both sides: no head'),
     # The casing hides the water: what is left is the sound of it and what the tail race looks like.
+    'message.trtr.turbine_no_source': ('要当水泵使：底下或旁边要挨着水', 'To work as a pump it needs water below or beside it'),
+    'message.trtr.turbine_lasts': ('；上池的水照这样还能放 %s 分钟', '; at this rate the upper pool lasts %s minutes'),
+    'message.trtr.turbine_balance': ('；抽水吃掉 %s MJ，放水还回 %s MJ', '; %s MJ spent pumping, %s MJ given back'),
+    'sense.trtr.turbine.lifting': ('倒着转，把水往上压', 'Running backwards and driving the water up'),
+    'sense.trtr.turbine.too_slow': ('倒着转，可是太慢，压不上去：给它动力，转快些', 'Running backwards, too slowly to lift: it needs more power on the shaft'),
+    'sense.trtr.turbine.brimful': ('倒着转，上池满了或者下池空了', 'Running backwards, with the upper pool full or the lower one empty'),
     'sense.trtr.turbine.shut': ('闸门关着，尾水静静的', 'The gates are shut, the tail race is still'),
     'sense.trtr.turbine.part': ('闸门半开，水声平稳', 'Gates half open, a steady rush'),
     'sense.trtr.turbine.open': ('闸门大开，尾水翻着白沫', 'Gates wide open, the tail race runs white'),

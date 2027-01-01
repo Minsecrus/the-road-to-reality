@@ -276,14 +276,17 @@ final class Dams {
     private static void settle(ServerLevel level, Dam dam) {
         int wanted = (int) Math.floor(dam.volume / WaterScale.BLOCK_MB + 1e-6);
         int moves = 0;
+        List<BlockPos> risen = new ArrayList<>();
         for (int i = dam.held.size(); dam.room != null && i < wanted && i < dam.room.size() && moves < MOVES_AT_ONCE; i++) {
             BlockPos next = dam.room.get(i);
             if (!level.isLoaded(next)) break;
             if (Standing.canFill(level.getBlockState(next))) level.setBlock(next, Blocks.WATER.defaultBlockState(), QUIETLY);
             dam.held.add(next.asLong());
             dam.index.add(next.asLong());
+            risen.add(next);
             moves++;
         }
+        Standing.lift(level, risen);
         while (dam.held.size() > wanted && moves++ < MOVES_AT_ONCE) {
             BlockPos last = BlockPos.of(dam.held.getLong(dam.held.size() - 1));
             if (!level.isLoaded(last)) break;

@@ -20,6 +20,13 @@ public final class WaterModule {
             () -> new WeirBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                     .strength(2.0F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()));
     public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> WEIR_ITEM = com.trtr.TRTRItems.ITEMS.registerSimpleBlockItem(WEIR);
+    public static final net.neoforged.neoforge.registries.DeferredBlock<LockGateBlock> LOCK_GATE = com.trtr.TRTRBlocks.BLOCKS.register("lock_gate",
+            () -> new LockGateBlock(net.minecraft.world.level.block.state.BlockBehaviour.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                    .strength(2.0F).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()));
+    public static final net.neoforged.neoforge.registries.DeferredItem<net.minecraft.world.item.BlockItem> LOCK_GATE_ITEM = com.trtr.TRTRItems.ITEMS.registerSimpleBlockItem(LOCK_GATE);
+    public static final net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.world.level.block.entity.BlockEntityType<?>,
+            net.minecraft.world.level.block.entity.BlockEntityType<LockGateBlockEntity>> LOCK_GATE_ENTITY = com.trtr.TRTRBlockEntities.TYPES.register("lock_gate",
+                    () -> net.minecraft.world.level.block.entity.BlockEntityType.Builder.of(LockGateBlockEntity::new, LOCK_GATE.get()).build(null));
 
     /** trtrFiniteWater（默认开）：死水不会自己生出新的水源。 */
     public static boolean finite(Level level) {

@@ -21,7 +21,7 @@ record OpenWater(ServerLevel level, BlockPos at, BlockPos who) implements Liquid
     /** 水面；{@link FluidTransport} 会再加上这一带的海拔，所以这里只要方块坐标。 */
     @Override
     public double headY() {
-        return Waters.surface(level, at) - Waters.datum(level, at);
+        return Waters.leaves(level, at) - Waters.datum(level, at);
     }
 
     @Override

@@ -6708,5 +6708,17 @@
   "sense.trtr.weir.hopeless": "The banks are too low to hold anything here: find a narrower place between higher banks",
   "sense.trtr.weir.cave": "Raised %s blocks; any higher and it pours down a cave %s: stop that hole first",
   "sense.trtr.weir.beyond": "Along the line of this wall the water runs on out of sight: try another place, or set the weir facing another way",
-  "sense.trtr.weir.cost": "; for %s only, %s"
+  "sense.trtr.weir.cost": "; for %s only, %s",
+  "block.trtr.lock_gate": "Lock Gate",
+  "tooltip.trtr.lock_gate": "Several make one gate across a channel. It will not open against a head of water: sneak to draw the paddles, and when the water is level push it open. On a redstone signal it does both by itself",
+  "message.trtr.lock_gate.pressed": "The water stands %s blocks higher on one side and holds it shut. Sneak to draw the paddles and wait till it is level",
+  "message.trtr.lock_gate.paddle_up": "The paddles are up and the water is running through",
+  "message.trtr.lock_gate.paddle_down": "The paddles are down",
+  "message.trtr.lock_gate.already": "The gate stands open",
+  "message.trtr.turbine_no_source": "To work as a pump it needs water below or beside it",
+  "message.trtr.turbine_lasts": "; at this rate the upper pool lasts %s minutes",
+  "message.trtr.turbine_balance": "; %s MJ spent pumping, %s MJ given back",
+  "sense.trtr.turbine.lifting": "Running backwards and driving the water up",
+  "sense.trtr.turbine.too_slow": "Running backwards, too slowly to lift: it needs more power on the shaft",
+  "sense.trtr.turbine.brimful": "Running backwards, with the upper pool full or the lower one empty"
 }

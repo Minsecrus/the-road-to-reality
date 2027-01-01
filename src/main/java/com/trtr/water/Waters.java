@@ -225,7 +225,7 @@ public final class Waters {
     public static double room(ServerLevel level, BlockPos pos) {
         WaterData data = WaterData.get(level);
         Basin basin = Standing.basin(level, data, pos);
-        return basin.over() == Where.CLOSED ? Standing.room(data, basin) : UNBOUNDED;
+        return basin.over() == Where.CLOSED ? Standing.room(level, data, basin) : UNBOUNDED;
     }
 
     /** 尾水从 pos 走得掉：那里有水接着，或者一路淌得出去。关着门的屋里地面上不算，水轮不该把屋子淹了。 */
@@ -306,6 +306,45 @@ public final class Waters {
         Body body = Standing.find(level, data, pos);
         if (body == null || body.kind == Kind.SEA) return 0;
         return body.kind == Kind.POND ? body.inflow : data.ledger.flow(body.cell, WaterLedger.NOWHERE, level.getGameTime());
+    }
+
+    /** pos 那片水里蓄着多少，mB：池子有几格算几格，坝后是抬起来的那些；没蓄着的河、海是 0。 */
+    public static double stored(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null) return 0;
+        if (body.kind == Kind.POND) return Math.max(0, body.volumeMb() + body.pond.extra - body.pond.debt);
+        Dams.Dam dam = data.dams.over(level, body.touched);
+        return dam == null ? 0 : dam.volume;
+    }
+
+    /** pos 那片水的水面在哪（方块坐标；池子最上面一层不满，按满了几成算），水面有几格大；河、海、水库取多少都不落，是无穷大。 */
+    public static double[] gauge(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null || body.kind != Kind.POND || body.sources.isEmpty()) return new double[] {surface(level, pos) - datum(level, pos), Double.POSITIVE_INFINITY};
+        double layer = body.sources.stream().filter(source -> source.getY() == body.top).count() + (body.pond.extra - body.pond.debt) / WaterScale.BLOCK_MB;
+        return new double[] {body.top + Math.max(0, layer) / body.columns, body.columns};
+    }
+
+    /**
+     * 淹在水里的出口（尾水管、管口）：出来的水把整片水面往上顶，不受出口高低的限制。返回那片水面上头的一格，放水就放在那里；
+     * 到处都封着顶就是最高的那格水。pos 没有水就是它自己。
+     */
+    public static BlockPos over(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null || body.kind != Kind.POND || body.sources.isEmpty()) return pos;
+        for (int i = body.sources.size() - 1; i >= 0; i--) {
+            BlockPos above = body.sources.get(i).above();
+            if (open(level, above)) return above;
+        }
+        return body.sources.getLast();
+    }
+
+    /** 水进得去的一格：空着、有水，或者只有草之类不挡路的东西。 */
+    public static boolean open(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) && Standing.passable(level, pos, level.getBlockState(pos));
     }
 
     /** 死水池还剩几成，按抽走以前算，%；活水没有这个数，是 NaN。 */
@@ -464,6 +503,31 @@ public final class Waters {
             return sheet + data.rivers.rise(body.cell);
         }
         return body.top + 1 + datum(level, pos);
+    }
+
+    /**
+     * 从 pos 取水时，水平均在多高的地方离开（同 {@link #surface} 一样算海拔）。河和海取多少都是那个水面；池子的水一层一层少，
+     * 取走的那一层平均比水面低半格。差这半格不算，就能把水在两个小池子之间倒来倒去，倒出功来。
+     */
+    public static double leaves(ServerLevel level, BlockPos pos) {
+        return surface(level, pos) - (layered(level, pos) ? 0.5 : 0);
+    }
+
+    /** 往 pos 那片水里放水时，水平均落在多高的地方：池子是下一格要填的那一层的正中。 */
+    public static double lands(ServerLevel level, BlockPos pos) {
+        if (!layered(level, pos)) return surface(level, pos);
+        WaterData data = WaterData.get(level);
+        Basin basin = Standing.basin(level, data, over(level, pos));
+        return basin.over() != Where.CLOSED || basin.free().isEmpty() ? surface(level, pos) + 0.5
+                : basin.free().getLast().getY() + 0.5 + datum(level, pos);
+    }
+
+    /** pos 的水是一层一层涨落的：池子、水库。有泉水顶着的池子和河、海不落。 */
+    private static boolean layered(ServerLevel level, BlockPos pos) {
+        WaterData data = WaterData.get(level);
+        Body body = Standing.find(level, data, pos);
+        if (body == null) return false;
+        return body.kind == Kind.POND ? body.pond.inflow <= 0 : data.dams.over(level, body.touched) != null;
     }
 
     /** 这一带的地面要加上多少才是真的海拔：附近那段河画在海平面上，真的却要高这么多。 */

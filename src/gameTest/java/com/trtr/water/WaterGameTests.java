@@ -353,6 +353,85 @@ public class WaterGameTests {
         helper.succeed();
     }
 
+    /**
+     * Two walled ponds, one five blocks over the other, and one machine between them. Driven backwards it takes the lower pond up
+     * to the upper; let go it gives back a little over three quarters of what it took, and every block of water is where it was.
+     */
+    @GameTest(template = "plant", batch = "water_storage")
+    public static void waterPumpedUpComesBackForThreeQuarters(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(8, 9, 6), Blocks.STONE_BRICKS);
+        BlockPos lowFrom = new BlockPos(1, 1, 1), lowTo = new BlockPos(3, 2, 5), highFrom = new BlockPos(4, 7, 1), highTo = new BlockPos(7, 9, 5);
+        BlockPos machine = new BlockPos(4, 1, 3), shaft = machine.above();
+        fill(helper, lowFrom, lowTo, Blocks.WATER);
+        helper.setBlock(new BlockPos(3, 2, 3), Blocks.STONE_BRICKS); // the draught hole is at the bottom, under the wall of the shaft
+        fill(helper, highFrom, highTo, Blocks.AIR);
+        fill(helper, shaft, new BlockPos(4, 6, 3), Blocks.WATER);
+        com.trtr.electric.TurbineBlockEntity set = place(helper, machine, com.trtr.electric.ElectricModule.WATER_TURBINE.get().defaultBlockState());
+        Waters.recheck(level);
+        int below = sources(helper, lowFrom, lowTo), above = sources(helper, new BlockPos(4, 2, 1), highTo);
+        helper.assertTrue(below == 29 && above == 5, "A full pond below, a full shaft and nothing in the pond above: " + below + ", " + above);
+        helper.setBlock(machine.below(), Blocks.REDSTONE_BLOCK);
+        helper.assertTrue(set.pumping() && set.demandWatts() > 0, "Told to pump, it asks for power");
+        int seconds = 0;
+        for (; seconds < 200 && sources(helper, lowFrom, lowTo) > 2; seconds++) {
+            double watts = set.demandWatts();
+            set.settled(PowerSettlement.Result.turning(1, watts));
+            Waters.recheck(level);
+        }
+        int lifted = sources(helper, new BlockPos(4, 2, 1), highTo) - above;
+        helper.assertTrue(lifted > 20 && lifted + sources(helper, lowFrom, lowTo) >= 28, "It is all upstairs: " + lifted + " after " + seconds + " s");
+        helper.setBlock(machine.below(), Blocks.STONE_BRICKS);
+        for (seconds = 0; seconds < 200 && sources(helper, new BlockPos(4, 2, 1), highTo) > above; seconds++) {
+            double watts = set.supplyWatts();
+            // A light load: a block or so a second, as a pond this small allows.
+            set.settled(PowerSettlement.Result.turning(1, Math.min(watts, 1500)));
+            Waters.recheck(level);
+        }
+        double part = set.returned() / set.spent();
+        helper.assertTrue(part > 0.7 && part < 0.8, "Of " + set.spent() + " J it gave back " + set.returned() + ": " + part);
+        helper.assertTrue(sources(helper, lowFrom, lowTo) >= 28 && sources(helper, new BlockPos(4, 2, 1), highTo) <= above, "and the water lies below again: " + sources(helper, lowFrom, lowTo));
+        helper.succeed();
+    }
+
+    /**
+     * A lock between an upper and a lower pound. The gate will not move against the water; the paddles level it, the boat in the
+     * chamber rises with it, the gate opens, and after the boat has gone down the other way not a block of water is made or lost.
+     */
+    @GameTest(template = "plant", batch = "water_lock")
+    public static void aLockLiftsABoat(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        fill(helper, new BlockPos(0, 0, 0), new BlockPos(15, 5, 4), Blocks.STONE_BRICKS);
+        fill(helper, new BlockPos(1, 1, 1), new BlockPos(14, 5, 3), Blocks.AIR);
+        fill(helper, new BlockPos(1, 1, 1), new BlockPos(4, 3, 3), Blocks.WATER);
+        fill(helper, new BlockPos(6, 1, 1), new BlockPos(9, 1, 3), Blocks.WATER);
+        fill(helper, new BlockPos(11, 1, 1), new BlockPos(14, 1, 3), Blocks.WATER);
+        BlockState gate = WaterModule.LOCK_GATE.get().defaultBlockState().setValue(LockGateBlock.AXIS, Direction.Axis.Z);
+        for (int x : new int[] {5, 10}) for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(x, 1, 1), new BlockPos(x, 4, 3))) helper.setBlock(pos, gate);
+        BlockPos upper = helper.absolutePos(new BlockPos(5, 1, 1)), lower = helper.absolutePos(new BlockPos(10, 1, 1)), from = new BlockPos(1, 1, 1), to = new BlockPos(14, 4, 3);
+        int all = sources(helper, from, to);
+        var boat = helper.spawn(net.minecraft.world.entity.EntityType.BOAT, new net.minecraft.world.phys.Vec3(7.5, 1.55, 2.5));
+        helper.assertTrue(all == 60 && LockGateBlock.swing(level, upper, true) != 0 && !helper.getBlockState(new BlockPos(5, 1, 1)).getValue(LockGateBlock.OPEN),
+                "Two blocks of water hold the gate shut");
+        int seconds = 0;
+        while (seconds < 60 && !LockGateBlock.leak(level, upper, 1)) seconds++;
+        helper.assertTrue(seconds > 0 && seconds < 20 && sources(helper, new BlockPos(6, 1, 1), new BlockPos(9, 3, 3)) == 24 && sources(helper, from, to) == all,
+                "The chamber fills in a few seconds from the upper pound: " + seconds + " s, " + sources(helper, new BlockPos(6, 1, 1), new BlockPos(9, 3, 3)) + " in it, " + sources(helper, from, to) + " in all");
+        helper.assertTrue(boat.getY() > helper.absoluteVec(new net.minecraft.world.phys.Vec3(0, 2.4, 0)).y, "and the boat is up with it: " + boat.getY());
+        helper.assertTrue(LockGateBlock.swing(level, upper, true) == 0 && helper.getBlockState(new BlockPos(5, 2, 2)).getValue(LockGateBlock.WATERLOGGED)
+                && sources(helper, from, to) == all, "Level, it swings, and the water in the gateway came from beside it: " + sources(helper, from, to));
+        LockGateBlock.swing(level, upper, false);
+        while (seconds < 120 && !LockGateBlock.leak(level, lower, 1)) seconds++;
+        double still = LockGateBlock.swing(level, lower, true);
+        helper.assertTrue(still == 0, "Down again on the other side: " + still + " " + java.util.Arrays.toString(Waters.gauge(level, lower.west())) + java.util.Arrays.toString(Waters.gauge(level, lower.east())) + seconds);
+        LockGateBlock.swing(level, lower, false);
+        LockGateBlock.swing(level, upper, false);
+        for (int x : new int[] {5, 10}) for (BlockPos pos : BlockPos.betweenClosed(new BlockPos(x, 1, 1), new BlockPos(x, 4, 3))) helper.setBlock(pos, Blocks.STONE_BRICKS);
+        helper.assertTrue(sources(helper, from, to) == all, "Gates gone, the water they stood in is given back: " + sources(helper, from, to) + " of " + all);
+        boat.discard();
+        helper.succeed();
+    }
+
     /** On the real overworld generator, no chunk loaded: every river finds the sea, and the big ones carry what their width promises. */
     @GameTest(template = "empty", timeoutTicks = 400)
     public static void realRiversRunToTheSea(GameTestHelper helper) {
