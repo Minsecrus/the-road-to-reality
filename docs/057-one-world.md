@@ -63,6 +63,7 @@
 | `clay.Clays.body / wetness`、`KilnRecipes.result`（坯要多热） | 成形 | 窑、坩埚炉、陶范、渗水的罐子 |
 | `ironworks.Castings.flaw`、`MechanicalBlockEntity.strainCylinder` | 成形 | 一切受力的铸件、锻轧件，探伤；齿轮、轴、机架在基类里自己裂 |
 | `process.Fusing`、`VesselBlockEntity.wall` | 成形 | 釉、搪瓷、电子管封接、装酸的罐子 |
+| `steel.Threading.joined` | 成形 | 液路；以后别的管路、管件 |
 | `steel.Tapping`、`steel.HotStock` | 成形 | 炼钢炉、电弧炉，轧机、落锤 |
 | `network.PowerNode` | 力 | 水轮、风车、蒸汽机、电动机和所有工作机 |
 | `process.Wear`、`power.Journal`、`process.Muscle` | 力 | 一切会磨的东西，一切要上油的机器，一切靠人和牲口使劲的活 |

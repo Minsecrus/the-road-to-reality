@@ -290,6 +290,8 @@ BY_HAND = {
     'ore_chunk': '挖矿石方块掉落，或敲地上的转石', 'fireclay': '煤层底下和高岭土坑', 'salt_spring': '岩盐丘上方的地面',
     'slaked_lime': '{quicklime}受潮，或丢进水里', 'glassmakers_soap': '软锰矿{ore_chunk}单独放进合成格', 'magnifier': '一片{glass_lens}和木棍合成',
     'test_tile': '{raw_test_tile}晾干，放进{kiln}烧', 'enamelled_tank': '{unfired_enamelled_tank}放进{kiln}烧到 1100 K',
+    'supply_contract': '别的镇子的摊位上，货架后面白拿',
+    'taps_and_dies': '{screw_lathe}上拿好钢条车，或者照着旧的再攻一副', 'screwed_pipe': '{iron_pipe}和{taps_and_dies}放进合成格',
     'die_blank': '四根没有渣的钢条和一件样品放进合成格', 'forging_die': '{die_blank}上{planer}刻',
     'grog': '一手{stone_hammer}，一手{chamotte}，右键砸碎', 'flint_chips': '打制燧石时敲坏了，剩下一把碎片', 'marly_limestone': '石灰岩地带，和石灰岩混在一起',
     'whitewashed_bricks': '拿{limewash}刷砖墙', 'whitewashed_stone': '拿{limewash}刷石墙', 'whitewashed_planks': '拿{limewash}刷木板',
