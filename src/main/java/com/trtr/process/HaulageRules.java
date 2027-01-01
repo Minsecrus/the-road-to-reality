@@ -9,9 +9,11 @@ public final class HaulageRules {
     public static final double OX_SPEED = 2.2;
     /** 马比牛快。 */
     public static final double HORSE_FACTOR = 1.5;
-    /** 54 格寻常货物（每件一公斤多）约四吨。装这么重时慢两成，再重再慢，轻的就快。 */
+    /** 54 格寻常货物（每件一公斤多）约四吨。装这么重时慢两成。 */
     public static final double CART_LOAD_KG = 4000;
-    private static final double CART_DRAG = 0.25;
+    private static final double CART_DRAG = 0.2;
+    /** 再重也还能一点一点挪，不会钉在原地。 */
+    private static final double CREEP = 0.05;
 
     /** 车轮比脚更吃路面：石板路上是野地的两倍多。 */
     public static double roadFactor(RoadRules.Surface surface) {
@@ -23,9 +25,27 @@ public final class HaulageRules {
         };
     }
 
+    /**
+     * 人和牲口使的劲越大走得越慢，劲用到头就走不动：快慢大致随重量一条直线降下来。
+     * 所以超载不划算：装到走不动的一半，一天运得最多（{@link #best}）。rated 是慢掉 drag 那么多时的载重。
+     */
+    public static double pace(double kg, double rated, double drag) {
+        return Math.max(CREEP, 1 - drag * Math.max(0, kg) / rated);
+    }
+
+    /** 一天里运得最多的装载量。 */
+    public static double best(double rated, double drag) {
+        return rated / drag / 2;
+    }
+
     /** 装着 kg 千克货时的快慢，空车是 1。 */
     public static double cartPace(double kg) {
-        return 1 / (1 + CART_DRAG * Math.max(0, kg) / CART_LOAD_KG);
+        return pace(kg, CART_LOAD_KG, CART_DRAG);
+    }
+
+    /** 车夫往牛车上最多装这么重。 */
+    public static double cartBest() {
+        return best(CART_LOAD_KG, CART_DRAG);
     }
 
     /** 车速，格/秒；kg 是货重。 */
@@ -34,10 +54,10 @@ public final class HaulageRules {
     }
 
     /** 独轮车装满寻常货物（18 格，一吨三）时慢三成，路上推得动。 */
-    public static final double BARROW_KG = 3100;
+    private static final double BARROW_LOAD_KG = 1300, BARROW_DRAG = 0.3;
 
     public static double barrowPace(double kg) {
-        return 1 / (1 + Math.max(0, kg) / BARROW_KG);
+        return pace(kg, BARROW_LOAD_KG, BARROW_DRAG);
     }
 
     /**

@@ -205,18 +205,25 @@ public final class Trading {
      * 所得先换成他们的出产，几样轮着各买一件，不够的从车上带的铸币里出；剩下的对方付铸币，找不开的零头记在主人名下。
      * 不要的、没花掉的原样带回。
      *
+     * @param crates 买来的装不装进车上的周转箱
      * @return 带回了多少件出产
      */
-    public static int caravan(ServerLevel level, Settlement settlement, Container inventory) {
+    public static int caravan(ServerLevel level, Settlement settlement, Container inventory, boolean crates) {
         Town town = settlement.neighbour();
         if (town == null) return 0;
         UUID owner = settlement.owner();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) { // crates are unpacked on their counter and go home empty
+        List<ItemStack> coins = new ArrayList<>();
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) { // crates are unpacked on their counter
             if (!ToteItem.open(inventory.getItem(slot))) continue;
             ToteItem.rewrite(inventory.getItem(slot), stack -> {
-                if (!stack.isEmpty() && !stack.is(SettlerModule.COIN.get())) Towns.sell(level, town, owner, stack);
-                return stack;
+                if (stack.is(SettlerModule.COIN.get())) coins.add(stack);
+                else if (!stack.isEmpty()) Towns.sell(level, town, owner, stack);
+                return stack.is(SettlerModule.COIN.get()) ? ItemStack.EMPTY : stack;
             });
+        }
+        for (ItemStack money : coins) { // in hand, to pay with; what there is no pocket for they take on account
+            ItemStack rest = ItemHandlerHelper.insertItemStacked(new InvWrapper(inventory), money, false);
+            if (!rest.isEmpty()) Towns.sell(level, town, owner, rest);
         }
         for (boolean sheets : new boolean[] {true, false}) { // a sheet is worth more to them than one more bar of metal
             for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
@@ -229,12 +236,12 @@ public final class Trading {
         int bought = 0;
         // What the store at home runs short of comes before what is merely cheap here.
         for (String good : town.goods()) {
-            for (int lacking = settlement.store(level).shortOf(Towns.stackOf(good)); lacking > 0 && fetch(level, town, owner, good, inventory); lacking--) bought++;
+            for (int lacking = settlement.store(level).shortOf(Towns.stackOf(good)); lacking > 0 && fetch(level, town, owner, good, inventory, crates); lacking--) bought++;
         }
         for (boolean any = true; any;) {
             any = false;
             for (String good : town.goods()) {
-                if (!fetch(level, town, owner, good, inventory)) continue;
+                if (!fetch(level, town, owner, good, inventory, crates)) continue;
                 bought++;
                 any = true;
             }
@@ -248,13 +255,12 @@ public final class Trading {
     }
 
     /** 买一件装上车，名下的钱不够就从车上掏铸币。太贵、买不起、装不下返回 false。 */
-    private static boolean fetch(ServerLevel level, Town town, UUID owner, String good, Container inventory) {
-        InvWrapper hold = new InvWrapper(inventory);
-        if (!worthBuying(level, town, good) || !ItemHandlerHelper.insertItemStacked(hold, Towns.stackOf(good), true).isEmpty()) return false;
+    private static boolean fetch(ServerLevel level, Town town, UUID owner, String good, Container inventory, boolean crates) {
+        if (!worthBuying(level, town, good) || !Haul.stow(inventory, Towns.stackOf(good), crates, true).isEmpty()) return false;
         double price = Towns.ask(level, town, good);
         while (town.owed(owner) + 1e-9 < price && handOver(level, town, owner, inventory)) {}
         ItemStack goods = Towns.buy(level, town, owner, good);
-        return !goods.isEmpty() && ItemHandlerHelper.insertItemStacked(hold, goods, false).isEmpty();
+        return !goods.isEmpty() && Haul.stow(inventory, goods, crates, false).isEmpty();
     }
 
     /** 从车上掏一枚铸币给他们。 */

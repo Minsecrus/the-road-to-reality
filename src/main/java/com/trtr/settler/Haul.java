@@ -8,9 +8,13 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 import com.trtr.barge.BargeEntity;
+import com.trtr.component.Weights;
 import com.trtr.engine.Chauffeur;
 import com.trtr.engine.Lorry;
 import com.trtr.haulage.OxCart;
+import com.trtr.process.EngineRules;
+import com.trtr.process.HaulageRules;
+import com.trtr.process.RoadRules;
 import com.trtr.storage.ToteItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -151,27 +155,37 @@ final class Haul {
         }
     }
 
-    /** 照单子往货舱里装。simulate 只问装不装得进一件。返回装了（装得进）没有。 */
-    static boolean load(List<Store.Free> from, Container hold, Order order, boolean simulate) {
+    /** 装多重就不再装了，千克：牛和船装到一天运得最多的那个数，汽车照额定的载重。背着走的看占几格，不看重量。 */
+    private static double rated(@Nullable Entity vehicle) {
+        return vehicle instanceof OxCart ? HaulageRules.cartBest() : vehicle instanceof BargeEntity ? RoadRules.bargeBest()
+                : vehicle instanceof Lorry ? 1000 * EngineRules.LORRY_RATED_TONNES : Double.POSITIVE_INFINITY;
+    }
+
+    /** 照单子往货舱里装，装到 vehicle 该装的重量为止。simulate 只问装不装得进一件。返回装了（装得进）没有。 */
+    static boolean load(List<Store.Free> from, Container hold, @Nullable Entity vehicle, Order order, boolean simulate) {
         boolean any = false;
+        double left = rated(vehicle) - (vehicle == null ? 0 : Weights.kg(hold));
         for (Store.Free free : from) {
             ItemStack present = free.stack();
             int wanted = present.isEmpty() ? 0 : Math.min(free.count(), order.wants(present));
-            int room = wanted <= 0 ? 0 : wanted - stow(hold, present.copyWithCount(wanted), true).getCount();
+            int bearable = (int) Math.min(wanted, left / Weights.kgEach(present));
+            if (bearable <= 0 && wanted > 0 && !laden(hold)) bearable = 1; // one thing heavier than the whole load still has to go
+            int room = bearable <= 0 ? 0 : bearable - stow(hold, present.copyWithCount(bearable), vehicle != null, true).getCount();
             ItemStack taken = room <= 0 ? ItemStack.EMPTY : free.chest().extractItem(free.slot(), room, simulate);
             if (taken.isEmpty()) continue;
             any = true;
             if (simulate) return true;
             order.loaded(taken);
-            stow(hold, taken, false);
+            left -= Weights.kg(taken);
+            stow(hold, taken, vehicle != null, false);
         }
         return any;
     }
 
-    /** 装进货舱：车上有没封的周转箱就先装箱，一箱一卸。返回装不下的。 */
-    private static ItemStack stow(Container hold, ItemStack stack, boolean simulate) {
+    /** 装进货舱：车船上有没封的周转箱就先装箱（crates），一箱一卸；背着走的不装，一个人抱不动几箱。返回装不下的。 */
+    static ItemStack stow(Container hold, ItemStack stack, boolean crates, boolean simulate) {
         ItemStack rest = stack;
-        for (int slot = 0; slot < hold.getContainerSize() && !rest.isEmpty(); slot++) {
+        for (int slot = 0; slot < hold.getContainerSize() && crates && !rest.isEmpty(); slot++) {
             if (!ToteItem.open(hold.getItem(slot))) continue;
             rest = ToteItem.insert(hold.getItem(slot), rest, simulate);
             if (!simulate) hold.setChanged();

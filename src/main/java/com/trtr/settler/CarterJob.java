@@ -198,7 +198,7 @@ public class CarterJob extends Profession {
             case OUT:
                 return underway(worker, level, station, wayTicks(way, vehicle), () -> {
                     if (vehicle instanceof Lorry lorry) lorry.burnTrip(way.length(), way.quality());
-                    Trading.caravan(level, settlement, hold);
+                    Trading.caravan(level, settlement, hold, vehicle != null);
                     data.putInt(CARAVAN, HOMEWARD);
                 });
             case HOMEWARD:
@@ -222,11 +222,11 @@ public class CarterJob extends Profession {
         Haul.Order order = Contracts.shipment(level, settlement, wayTicks(way, vehicle) / 24000.0);
         Haul.Order goods = Haul.Order.of(stack -> Trading.worthCarrying(level, town, stack));
         List<Store.Free> kept = settlement.store(level).shipping().shelves();
-        if (Haul.load(kept, hold, order, true) || Haul.load(loads(worker, level, station), hold, goods, true)) {
+        if (Haul.load(kept, hold, vehicle, order, true) || Haul.load(loads(worker, level, station), hold, vehicle, goods, true)) {
             return new Task(station, 20, () -> {
                 if (vehicle != null) Haul.claim(vehicle, worker);
-                Haul.load(settlement.store(level).shipping().shelves(), hold, order, false);
-                Haul.load(loads(worker, level, station), hold, goods, false);
+                Haul.load(settlement.store(level).shipping().shelves(), hold, vehicle, order, false);
+                Haul.load(loads(worker, level, station), hold, vehicle, goods, false);
             });
         }
         if (!Haul.laden(hold)) return null;
@@ -270,10 +270,10 @@ public class CarterJob extends Profession {
     private Task trip(SettlerEntity worker, ServerLevel level, BlockPos station, BlockPos end, @Nullable Entity vehicle, Container hold) {
         var data = worker.jobData();
         int trip = data.getInt(TRIP);
-        boolean laden = Haul.laden(hold), far = reached(worker, vehicle, end, station);
+        boolean laden = Haul.laden(hold);
         if (vehicle != null) Haul.claim(vehicle, worker);
-        if (trip == IDLE && far) trip = laden ? OUT : BACK; // an old save, or a cart found at the other end
-        if (trip == IDLE && !reached(worker, vehicle, station, end)) trip = BACK;
+        // An old save, or a cart found at the other end or on the way.
+        if (trip == IDLE && !reached(worker, vehicle, station, end)) trip = laden && reached(worker, vehicle, end, station) ? OUT : BACK;
         if (trip == OUT && !laden) trip = BACK; // unloaded there, by him or by somebody else
         if (trip == BACK && !laden && reached(worker, vehicle, station, end)) {
             arrived(worker, level, station);
@@ -281,8 +281,8 @@ public class CarterJob extends Profession {
         }
         data.putInt(TRIP, trip);
         if (trip == IDLE) {
-            if (Haul.load(loads(worker, level, station), hold, Haul.Order.EVERYTHING, true)) {
-                return new Task(station, vehicle == null ? 20 : 40, () -> Haul.load(loads(worker, level, station), hold, Haul.Order.EVERYTHING, false));
+            if (Haul.load(loads(worker, level, station), hold, vehicle, Haul.Order.EVERYTHING, true)) {
+                return new Task(station, vehicle == null ? 20 : 40, () -> Haul.load(loads(worker, level, station), hold, vehicle, Haul.Order.EVERYTHING, false));
             }
             if (!laden) return null;
             data.putInt(TRIP, trip = OUT);
@@ -294,16 +294,16 @@ public class CarterJob extends Profession {
         boolean there = reached(worker, vehicle, goal, from);
         if (there || joined(worker, level, goal)) {
             if (there && laden && !Haul.unload(hold, landing(worker, level, goal), true)) { // no room for any of it: he waits with it
-                if (trip == OUT || !Haul.load(loads(worker, level, station), hold, Haul.Order.EVERYTHING, true)) return null;
+                if (trip == OUT || !Haul.load(loads(worker, level, station), hold, vehicle, Haul.Order.EVERYTHING, true)) return null;
                 data.putInt(TRIP, IDLE); // what is to go out is what fills the store: he takes that away first
                 return trip(worker, level, station, end, vehicle, hold);
             }
             return new Task(goal, laden ? 20 + 2 * Haul.stacks(hold) : 1, () -> {
-                if (vehicle == null || Haul.near(vehicle, goal)) discharge(worker, level, station, goal, hold);
+                if (vehicle == null || Haul.near(vehicle, goal)) discharge(worker, level, station, goal, vehicle, hold);
             });
         }
-        return boat ? sail(worker, level, from, goal, vehicle, () -> discharge(worker, level, station, goal, hold))
-                : overland(worker, level, from, goal, vehicle, () -> discharge(worker, level, station, goal, hold));
+        return boat ? sail(worker, level, from, goal, vehicle, () -> discharge(worker, level, station, goal, vehicle, hold))
+                : overland(worker, level, from, goal, vehicle, () -> discharge(worker, level, station, goal, vehicle, hold));
     }
 
     /** 人和车船是不是到了 flag 那头。背着走的、驾船的看离哪一头近，车要真的停在旗边。 */
@@ -319,7 +319,7 @@ public class CarterJob extends Profession {
     }
 
     /** 到了一头：卸货。在那一头卸完了，这头仓库的常备牌还缺什么，那边又拿得出来的，就捎回去，省得空跑。 */
-    private static void discharge(SettlerEntity worker, ServerLevel level, BlockPos station, BlockPos at, Container hold) {
+    private static void discharge(SettlerEntity worker, ServerLevel level, BlockPos station, BlockPos at, @Nullable Entity vehicle, Container hold) {
         var data = worker.jobData();
         Haul.unload(hold, landing(worker, level, at), false);
         if (Haul.laden(hold)) return;
@@ -331,7 +331,7 @@ public class CarterJob extends Profession {
         data.putInt(TRIP, BACK);
         Store home = landed(worker, level, station);
         if (home == null) return;
-        Haul.load(loads(worker, level, at), hold, Haul.lacking(home, hold), false);
+        Haul.load(loads(worker, level, at), hold, vehicle, Haul.lacking(home, hold), false);
         data.putDouble(KG_BACK, Haul.laden(hold) ? Weights.kg(hold) : 0);
     }
 
