@@ -11,7 +11,7 @@
       "item": "trtr:wrought_iron_bar"
     },
     "C": {
-      "item": "trtr:bored_cylinder"
+      "tag": "trtr:cylinders"
     },
     "P": {
       "item": "trtr:cast_iron_pipe"

@@ -71,7 +71,20 @@ public abstract class MechBlock extends Block implements EntityBlock {
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
             InteractionHand hand, BlockHitResult hit) {
-        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity) || !entity.wants(stack)) {
+        if (stack.isEmpty() || !(level.getBlockEntity(pos) instanceof MechanicalBlockEntity entity)) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        }
+        // A file or a bushing in hand is for the machine's own bearing; what the bearing has no use for may still be its work.
+        boolean bearings = com.trtr.fit.FitModule.isFile(stack) || com.trtr.fit.Parts.feature(stack) == com.trtr.fit.Parts.Feature.SEAT;
+        if (bearings && !level.isClientSide()) {
+            net.minecraft.network.chat.Component done = com.trtr.fit.FitModule.mend(entity, player, hand, stack);
+            if (done != null) {
+                player.displayClientMessage(done, true);
+                return ItemInteractionResult.CONSUME;
+            }
+        }
+        if (!entity.wants(stack)) {
+            if (bearings) return ItemInteractionResult.sidedSuccess(level.isClientSide());
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         if (!level.isClientSide()) {

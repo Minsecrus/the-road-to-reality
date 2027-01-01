@@ -26,6 +26,7 @@ import net.minecraft.world.level.Level;
  * 比重计    玻璃管 + 麻线 + 压载：铅皮 标准 / 汞 精
  * 水银温度计 玻璃管 + 汞 + 刻度：木棍 标准 / 黄铜锭 精
  * 高温计    电流表 + 铜环 + 热电偶的另一极：铁钉 标准 / 铂网 精
+ * 千分尺    精密丝杠 + 铁锭（弓架）+ 套筒：青铜 标准 / 黄铜 精
  * 滴定管    玻璃管 + 玻璃瓶 + 纯碱（标准溶液）
  * 分光镜    望远镜 + 玻璃透镜（磨成棱镜）+ 黄铜锭
  * 显微镜    放大镜 + 玻璃透镜 + 黄铜锭
@@ -69,6 +70,9 @@ public class InstrumentRecipe extends CustomRecipe {
             // a worm wheel to count the turns, a clock to time them, and a spring for the pull
             new Plan(KnowledgeModule.DYNAMOMETER, List.of(Part.of("trtr:wooden_gear"), Part.of("minecraft:clock"),
                     graded("minecraft:iron_ingot", Quality.STANDARD, "trtr:brass_ingot", Quality.FINE))),
+            // a fine screw in a bow: the screw is the instrument
+            new Plan(KnowledgeModule.MICROMETER, List.of(Part.of("trtr:precision_lead_screw"), Part.of("minecraft:iron_ingot"),
+                    graded("trtr:bronze_ingot", Quality.STANDARD, "trtr:brass_ingot", Quality.FINE))),
             new Plan(KnowledgeModule.BURETTE, List.of(Part.of("trtr:glass_tube"), Part.of("trtr:glass_flask"), Part.of("trtr:soda_ash"))),
             new Plan(KnowledgeModule.SPECTROSCOPE, List.of(Part.of("minecraft:spyglass"), Part.of("trtr:glass_lens"), Part.of("trtr:brass_ingot"))),
             new Plan(KnowledgeModule.MICROSCOPE, List.of(Part.of("trtr:magnifier"), Part.of("trtr:glass_lens"), Part.of("trtr:brass_ingot"))));

@@ -13,7 +13,7 @@
       "item": "trtr:refrigerant_line"
     },
     "X": {
-      "tag": "trtr:precision/3"
+      "item": "trtr:valve_gear"
     }
   },
   "result": {

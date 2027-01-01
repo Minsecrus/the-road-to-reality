@@ -14,7 +14,7 @@
       "item": "trtr:cast_iron_pipe"
     },
     "C": {
-      "item": "trtr:bored_cylinder"
+      "tag": "trtr:cylinders"
     }
   },
   "result": {

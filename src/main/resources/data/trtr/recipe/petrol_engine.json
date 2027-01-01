@@ -20,7 +20,7 @@
       "item": "trtr:engine_piston"
     },
     "C": {
-      "item": "trtr:bored_cylinder"
+      "tag": "trtr:cylinders"
     },
     "B": {
       "item": "trtr:bearing"

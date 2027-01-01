@@ -76,6 +76,7 @@ public class InstrumentItem extends Item {
             case AMMETER -> Gauges.AMMETER;
             case VOLTMETER -> Gauges.VOLTMETER;
             case DYNAMOMETER -> Gauges.REVOLUTIONS;
+            case MICROMETER -> Gauges.MICROMETER;
             default -> null;
         };
     }
@@ -149,6 +150,10 @@ public class InstrumentItem extends Item {
         ItemStack held = player.getItemInHand(hand);
         if (instrument == Instrument.MERCURY_THERMOMETER) {
             if (player instanceof ServerPlayer server) report(server, player.blockPosition(), gauged(level, player.blockPosition(), held, Atmosphere.ambientK(level, player.blockPosition()), true));
+            return InteractionResultHolder.sidedSuccess(held, level.isClientSide());
+        }
+        if (instrument == Instrument.MICROMETER) {
+            if (player instanceof ServerPlayer server) report(server, null, micrometer(held, player.getItemInHand(other(hand)), player.getRandom()));
             return InteractionResultHolder.sidedSuccess(held, level.isClientSide());
         }
         if (instrument != Instrument.SAMPLE_BARS && instrument != Instrument.TOUCHSTONE
@@ -277,6 +282,24 @@ public class InstrumentItem extends Item {
         if (pull.state() == Gauge.State.NOTHING) return new Reading(PREFIX + "nothing_to_measure", List.of());
         return new Reading(PREFIX + "dynamometer", List.of(Gauge.write(turns.value(), turns.step()), Gauge.write(pull.value(), pull.step()),
                 String.valueOf(Math.round(com.trtr.process.Shafting.rpm(turns.value()) * pull.value()))));
+    }
+
+    /** 千分尺卡在另一只手的零件上：比标准尺寸多了少了多少，不圆多少。卡在量规上是对零：量规的尺寸是知道的。 */
+    private static Reading micrometer(ItemStack held, ItemStack part, net.minecraft.util.RandomSource random) {
+        com.trtr.fit.Parts.Feature feature = com.trtr.fit.Parts.feature(part);
+        if (feature == null) return new Reading(PREFIX + "micrometer.no_sample", List.of());
+        Gauge gauge = gauge(Instrument.MICROMETER, held);
+        double zero = settleZero(held, gauge, random);
+        if (part.is(com.trtr.fit.FitModule.LIMIT_GAUGE.get())) {
+            held.set(KnowledgeModule.INSTRUMENT_ZERO.get(), 0.0);
+            return new Reading(PREFIX + "micrometer.zeroed", List.of());
+        }
+        com.trtr.process.Size size = com.trtr.fit.Parts.size(part);
+        String form = Senses.millimetres(gauge.rounded(Math.max(0, size.form() + gauge.scatter() * random.nextGaussian())));
+        if (!feature.mates()) return new Reading(PREFIX + "micrometer.form", List.of("#" + part.getDescriptionId(), form));
+        double off = gauge.rounded(size.spare() + zero + gauge.scatter() * random.nextGaussian());
+        String way = feature == com.trtr.fit.Parts.Feature.JOURNAL == off >= 0 ? "over" : "under";
+        return new Reading(PREFIX + "micrometer." + way, List.of("#" + part.getDescriptionId(), Senses.millimetres(Math.abs(off)), form));
     }
 
     /** 读一次刻度：超出量程就说超出，量到真值人人知道的东西就顺手把零点对准。 */

@@ -42,8 +42,8 @@ for form in PRODUCT_FORMS:
 product_item_model('metal_button', 'button')
 
 # ---- tags
-# The green electrode's binder is #trtr:materials/pitch (ironworks `coal_tar_pitch`); the dynamo's precision-4 part is
-# #trtr:precision/4 (ironworks `bearing`, `valve_gear`).
+# The green electrode's binder is #trtr:materials/pitch (ironworks `coal_tar_pitch`); the dynamo's rotor turns in any
+# of #trtr:journal_bearings (com.trtr.fit).
 # Cores: wrought iron, or plate; plate of steel with 3% silicon halves the core loss (WoundMachineRecipe).
 tag('item', 'porcelain_clays', ['trtr:fireclay_ball', 'trtr:kaolin'])
 tag('item', 'machine_core', ['minecraft:iron_ingot', 'trtr:iron_plate'])
@@ -87,7 +87,7 @@ for name, (pattern, key, count) in SHAPED.items():
     shaped(name, pattern, key, count=count)
 # The wires in the grid are the winding: their metal goes into the machine (WoundMachineRecipe). A finished machine under
 # three wires is rewound.
-shaped('dynamo', ['IWI', 'WXW', 'ICI'], {'I': '#trtr:machine_core', 'W': W, 'X': '#trtr:precision/4', 'C': C}, kind='trtr:wound_machine')
+shaped('dynamo', ['IWI', 'WXW', 'ICI'], {'I': '#trtr:machine_core', 'W': W, 'X': '#trtr:journal_bearings', 'C': C}, kind='trtr:wound_machine')
 shaped('electric_motor', ['IWI', 'WIW', 'ICI'], {'I': '#trtr:machine_core', 'W': W, 'C': C}, kind='trtr:wound_machine')
 for name in ('dynamo', 'electric_motor'):
     shaped(f'{name}_rewinding', ['WWW', ' M '], {'W': W, 'M': name}, output=name, kind='trtr:wound_machine')

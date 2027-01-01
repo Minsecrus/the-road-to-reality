@@ -155,7 +155,7 @@ public final class MineGearEntities {
         @Override
         protected void work(double ratio) {
             AirReceiverBlockEntity receiver = target();
-            if (ratio > 0 && receiver != null) receiver.charge(MineWater.AIR_MOL_PER_SECOND * ratio);
+            if (ratio > 0 && receiver != null) receiver.charge(MineWater.AIR_MOL_PER_SECOND * ratio * MineWater.compressorKept(cylinderForm()));
         }
 
         @Override
@@ -241,7 +241,7 @@ public final class MineGearEntities {
             if (ratio <= 0) return;
             BlockPos intake = intake();
             if (intake == null || !outletFree()) return;
-            collected += (piston() ? MineWater.PISTON_MB_PER_SECOND : MechanicalPower.PUMP_MB_PER_SECOND) * ratio;
+            collected += (piston() ? MineWater.PISTON_MB_PER_SECOND * MineWater.pistonKept(cylinderForm(), head()) : MechanicalPower.PUMP_MB_PER_SECOND) * ratio;
             if (collected >= MineWater.BUCKET_MB) {
                 collected -= MineWater.BUCKET_MB;
                 level.setBlock(intake, Blocks.AIR.defaultBlockState(), 3);

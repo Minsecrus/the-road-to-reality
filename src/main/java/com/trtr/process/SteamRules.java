@@ -45,27 +45,27 @@ public final class SteamRules {
     }
 
     public enum Engine {
-        ATMOSPHERIC(4_000, 0.01, 0, BoilerTier.COPPER, 0, false, 0.0),
-        WATT(10_000, 0.04, 0.5, BoilerTier.COPPER, 2, true, 0.9),
-        HIGH_PRESSURE(30_000, 0.08, 5, BoilerTier.WROUGHT_IRON, 3, true, 0.0),
-        COMPOUND(60_000, 0.12, 10, BoilerTier.STEEL, 3, true, 0.9),
-        TURBINE(150_000, 0.18, 15, BoilerTier.STEEL, 4, false, 0.9);
+        ATMOSPHERIC(4_000, 0.01, 0, BoilerTier.COPPER, 12_000, false, 0.0),
+        WATT(10_000, 0.04, 0.5, BoilerTier.COPPER, 1_500, true, 0.9),
+        HIGH_PRESSURE(30_000, 0.08, 5, BoilerTier.WROUGHT_IRON, 100, true, 0.0),
+        COMPOUND(60_000, 0.12, 10, BoilerTier.STEEL, 100, true, 0.9),
+        TURBINE(150_000, 0.18, 15, BoilerTier.STEEL, 0, false, 0.9);
 
         private final double watts;
         private final double efficiency;
         private final double gaugeAtm;
         private final BoilerTier boiler;
-        private final int precision;
+        private final double packing;
         private final boolean needsFlywheel;
         private final double condensateReturn;
 
-        Engine(double watts, double efficiency, double gaugeAtm, BoilerTier boiler, int precision, boolean needsFlywheel,
+        Engine(double watts, double efficiency, double gaugeAtm, BoilerTier boiler, double packing, boolean needsFlywheel,
                 double condensateReturn) {
             this.watts = watts;
             this.efficiency = efficiency;
             this.gaugeAtm = gaugeAtm;
             this.boiler = boiler;
-            this.precision = precision;
+            this.packing = packing;
             this.needsFlywheel = needsFlywheel;
             this.condensateReturn = condensateReturn;
         }
@@ -88,9 +88,13 @@ public final class SteamRules {
             return boiler;
         }
 
-        /** 所需精度（docs/014 机床）。 */
-        public int precision() {
-            return precision;
+        /**
+         * 气缸不圆 form 微米，还剩几成的汽在做功，其余从活塞边上漏掉。活塞的填料一代比一代硬：纽科门机在皮圈上盖一层水，
+         * 缸差一厘米也封得住，只是汽压不能高过大气；瓦特机的缸要保持滚烫，不能放水，用麻丝浸牛油，跟得上一毫米半；
+         * 高压的汽把麻丝烤焦，换成开口的铁环（Ramsbottom，1854），只跟得上零点一毫米。汽轮机没有活塞。
+         */
+        public double kept(double form) {
+            return this == TURBINE ? 1 : Fits.kept(form, packing, Fits.steamFlux(gaugeAtm), steamWatts() / STEAM_J_PER_KG);
         }
 
         public boolean needsFlywheel() {
@@ -116,6 +120,11 @@ public final class SteamRules {
             return name().toLowerCase(java.util.Locale.ROOT);
         }
     }
+
+    /** 一公斤汽从给水烧起来带多少热，J。 */
+    private static final double STEAM_J_PER_KG = 2.7e6;
+    /** 汽轮机的动叶和汽封离机壳只有这么远，微米：轴瓦旷过了它，叶片就擦到壳上。 */
+    public static final double TURBINE_RUBS = 400;
 
     public static final double WATER_CAPACITY_MB = 4000;
     /** 每兆焦蒸汽耗水 2 mB（游戏比例）；冷凝式机器把九成送回来。 */

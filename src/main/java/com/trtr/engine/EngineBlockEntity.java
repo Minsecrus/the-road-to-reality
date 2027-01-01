@@ -133,6 +133,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
     }
 
     private boolean ready() {
+        motor.setCompression(EngineRules.compression(cylinderForm()));
         if (motor.model.needsFlywheel && !hasFlywheel()) {
             motor.stop("no_flywheel");
             return false;
@@ -152,6 +153,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
 
     @Override
     public TorqueCurve drive() {
+        motor.setCompression(EngineRules.compression(cylinderForm()));
         boolean signal = level.hasNeighborSignal(worldPosition);
         if (signal != powered) {
             powered = signal;
@@ -171,7 +173,7 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
         boolean turning = motor.running();
         double strength = motor.strength();
         double torque = strength <= 0 ? 0 : lastResult().torque() * ratedSpeed() / (motor.model.watts * strength);
-        double load = EngineGoverning.steamFraction(governor, throttle, ratio(), torque) * strength;
+        double load = EngineGoverning.steamFraction(governor, throttle, ratio(), torque) * strength / motor.compression(); // what blows by is burnt for nothing
         Mixture exhaust = motor.step(load, Atmosphere.ambientK(level, worldPosition));
         if (!turning) return;
         Atmosphere.releaseUp(server, worldPosition, exhaust);
@@ -272,7 +274,8 @@ public class EngineBlockEntity extends MechanicalBlockEntity implements LiquidPo
                     : Component.translatable("message.trtr.engine.hand_throttle", percent(throttle)))
                     .append(" · ").append(com.trtr.knowledge.Senses.turning(this, measuredRpm(), measuredTorque()));
         }
-        return line;
+        if (motor.running() && motor.compression() < 0.9) line.append(" · ").append(Component.translatable("message.trtr.engine.blows_by"));
+        return bearingStuck() ? line.append(" · ").append(Component.translatable("sense.trtr.fit." + bearingFeel())) : line.append(bearingNote());
     }
 
     private static String percent(double fraction) {
