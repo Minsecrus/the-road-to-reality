@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "trtr:item/tile/body_0",
+    "layer1": "trtr:item/tile/edge_0"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "trtr:tile": 0.0
+      },
+      "model": "trtr:item/raw_test_tile_00"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.03
+      },
+      "model": "trtr:item/raw_test_tile_10"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.06
+      },
+      "model": "trtr:item/raw_test_tile_20"
+    },
+    {
+      "predicate": {
+        "trtr:tile": 0.09
+      },
+      "model": "trtr:item/raw_test_tile_30"
+    }
+  ]
+}

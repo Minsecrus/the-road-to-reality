@@ -100,7 +100,7 @@ public class PigCasterBlockEntity extends MechanicalBlockEntity implements HotMe
         if (cast > 0) {
             idle = 0;
             level.playSound(null, worldPosition, SoundEvents.LAVA_EXTINGUISH, SoundSource.BLOCKS, 0.4F, 1.3F);
-        } else if (++idle >= CastIron.SOLIDIFY_SECONDS) {
+        } else if (++idle >= com.trtr.process.CastForm.PIG.solidifySeconds()) {
             frozen = true; // no shaft or no water: the metal sets in the trough
         }
         setChanged();
