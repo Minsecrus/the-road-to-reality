@@ -56,7 +56,8 @@ public class CapacitorBankBlockEntity extends ElectricBlockEntity {
     @Override
     public void useEmpty(Player player) {
         if (player.isShiftKeyDown()) nextStep();
-        player.displayClientMessage(Component.translatable("message.trtr.capacitor", STEPS[step], number(lastResult().powerFactor())), true);
+        player.displayClientMessage(Component.translatable("message.trtr.capacitor", STEPS[step],
+                String.format(java.util.Locale.ROOT, "%.2f", lastResult().powerFactor())), true);
     }
 
     @Override

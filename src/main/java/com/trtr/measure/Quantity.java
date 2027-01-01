@@ -28,6 +28,9 @@ public enum Quantity {
     HUMIDITY("%"),
     RADIATION("µSv/h");
 
+    /** 一个大气压，kPa（国际计量大会 1954 年定的 101325 Pa）。 */
+    public static final double ATM_KPA = 101.325;
+
     public final String unit;
 
     Quantity(String unit) {

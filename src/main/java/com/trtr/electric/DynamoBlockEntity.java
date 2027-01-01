@@ -26,7 +26,7 @@ import net.minecraft.world.level.block.state.BlockState;
  *
  * 没人用的电从来没有发出来过：线上用得少，转子就少受力，轴上少取功。一秒里收下没送完的留在转子里（{@link Carried}），下一秒先用。
  */
-public class DynamoBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint {
+public class DynamoBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint, com.trtr.measure.Wired {
     /** 轴上的余量留一点，免得刚好压在供需相等的线上。 */
     private static final double MARGIN = 0.97;
     /** 空载也转着、有电压：转子里留着这一点，J。 */
@@ -62,7 +62,7 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
 
         @Override
         public double capacityWatts() {
-            return Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, availableShaft) * efficiency();
+            return DynamoBlockEntity.this.capacityWatts();
         }
 
         @Override
@@ -192,8 +192,42 @@ public class DynamoBlockEntity extends WoundMachineBlockEntity implements Electr
     @Override
     public void useEmpty(Player player) {
         port.refresh();
-        player.displayClientMessage(Component.translatable("message.trtr.dynamo", watts(shaftWatts),
-                watts(sent), efficiencyPercent()).append(" · ").append(ElectricBlockEntity.gridStatus(electric)), true);
+        player.displayClientMessage(Component.empty().append(labour()).append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)), true);
+    }
+
+    /** 机器出多大力听得出来：空转嗡嗡响，带重了声音发沉。带着两只电表的人还知道送出多少。 */
+    protected Component labour() {
+        double most = Math.max(capacityWatts(), sent);
+        String key = ratio() <= 0 ? "still" : sent < 1 ? "idle" : sent < 0.5 * most ? "easy" : sent < 0.95 * most ? "working" : "straining";
+        var text = Component.translatable("sense.trtr.machine." + key);
+        Component current = com.trtr.knowledge.Senses.current(this, measuredAmperes(), measuredVolts());
+        return current.getString().isEmpty() ? text : text.append(" · ").append(current);
+    }
+
+    private double capacityWatts() {
+        return Math.min(ElectricSources.DYNAMO_SHAFT_WATTS, availableShaft) * efficiency();
+    }
+
+    // ---- 测点：出线的端子
+
+    @Override
+    public double measuredVolts() {
+        return ratio() <= 0 ? 0 : ElectricBlockEntity.volts(electric);
+    }
+
+    @Override
+    public double measuredAmperes() {
+        return ElectricSettlement.amperes(sent, 0, electric.supply().volts());
+    }
+
+    @Override
+    public double measuredHertz() {
+        return 0;
+    }
+
+    @Override
+    public double measuredWatts() {
+        return sent;
     }
 
     @Override

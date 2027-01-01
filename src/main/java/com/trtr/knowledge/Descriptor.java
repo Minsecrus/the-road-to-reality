@@ -15,7 +15,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * 描述器（docs/022 一）：所有带成分的物品都存着完整数据，玩家看到哪一层由这里统一决定。
@@ -26,9 +25,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
  * </pre>
  */
 public final class Descriptor {
-    /** 炉况里找"看炉子的人"的距离。 */
-    public static final double VIEWER_RANGE = 6;
-
     private static final ThreadLocal<Player> VIEWER = new ThreadLocal<>();
 
     /** 玩家手边的仪器（背包里或 4 格内）。player 为 null 时没有仪器。 */
@@ -98,7 +94,7 @@ public final class Descriptor {
         lines.addAll(describe(stack, viewer()));
     }
 
-    /** 炉温的呈现：没有仪器是火色词，火色卡给区间，温度计和高温计给数值。 */
+    /** 配方查看器里工艺温度的呈现：没有仪器是火色词，火色卡给区间，温度计和高温计给数值。世界里的设备此刻几度见 {@link Senses#heat}。 */
     public static Component fire(Set<Instrument> reach, double temperatureK, Component colourWord) {
         Describing.FireReading reading = Describing.fire(temperatureK, reach);
         return switch (reading.kind()) {
@@ -106,16 +102,6 @@ public final class Descriptor {
             case RANGE -> Component.translatable("fire.trtr.range", colourWord, reading.lowK(), reading.highK());
             case EXACT -> Component.translatable("fire.trtr.exact", colourWord, reading.lowK());
         };
-    }
-
-    /** 登记给 StatusDecorators 的修饰器：按离炉子最近的玩家手边的仪器改写火色。 */
-    static Component decorateFire(BlockEntity furnace, double temperatureK, Component text) {
-        if (furnace.getLevel() == null) {
-            return text;
-        }
-        Player viewer = furnace.getLevel().getNearestPlayer(furnace.getBlockPos().getX() + 0.5,
-                furnace.getBlockPos().getY() + 0.5, furnace.getBlockPos().getZ() + 0.5, VIEWER_RANGE, false);
-        return viewer == null ? text : fire(instruments(viewer), temperatureK, text);
     }
 
     /** 把规则层给出的"语言键 + 参数"变成界面文字。 */

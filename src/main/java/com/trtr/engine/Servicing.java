@@ -145,7 +145,7 @@ final class Servicing {
         line.append(" · ").append(Component.translatable(motor.model.cycle == Cycle.GAS ? "message.trtr.engine.bag" : "message.trtr.engine.tank",
                 percent(motor.fuelFraction())));
         line.append(" · ").append(Component.translatable("message.trtr.engine.water", percent(motor.water() / motor.model.waterMb),
-                String.format(Locale.ROOT, "%.0f", motor.kelvin() - 273)));
+                String.valueOf(5 * Math.round((motor.kelvin() - 273) / 5))));
         line.append(" · ").append(motor.oil() > 0 ? Component.translatable("message.trtr.engine.oil", percent(motor.oil() / EngineRules.SUMP_MB))
                 : Component.translatable("message.trtr.engine.no_oil"));
         if (motor.hasBattery()) {

@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * （电解铜绕组 85%，见 {@link com.trtr.process.MachineLosses}），电解铜绕的最多 10 kW。绕组只散得掉那么多热，所以吃进的电有上限，铜差轴功率就小。
  * 轴上的负载要多少它就向电网要多少；电网吃紧时按比例降速。
  */
-public class MotorBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint {
+public class MotorBlockEntity extends WoundMachineBlockEntity implements ElectricEndpoint, com.trtr.measure.Wired {
     protected class Node implements ElectricNode.Motor {
         @Override
         public double demandWatts() {
@@ -110,7 +110,33 @@ public class MotorBlockEntity extends WoundMachineBlockEntity implements Electri
     @Override
     public void useEmpty(Player player) {
         port.refresh();
-        player.displayClientMessage(Component.translatable("message.trtr.motor", watts(electricWatts), watts(output), efficiencyPercent())
-                .append(" · ").append(status()), true);
+        double rated = ElectricSources.MOTOR_SHAFT_WATTS / ElectricSettlement.MOTOR_EFFICIENCY;
+        String key = wantedElectric <= 0 ? "idle" : electricWatts <= 0 ? "still" : electricWatts < 0.5 * rated ? "easy" : electricWatts < 0.95 * rated ? "working" : "straining";
+        var text = Component.empty().append(Component.translatable("sense.trtr.machine." + key));
+        Component current = com.trtr.knowledge.Senses.current(this, measuredAmperes(), measuredVolts());
+        if (!current.getString().isEmpty()) text.append(" · ").append(current);
+        player.displayClientMessage(text.append(" · ").append(ElectricBlockEntity.gridStatus(this, electric)).append(" · ").append(status()), true);
+    }
+
+    // ---- 测点：进线的端子
+
+    @Override
+    public double measuredVolts() {
+        return ElectricBlockEntity.volts(electric);
+    }
+
+    @Override
+    public double measuredAmperes() {
+        return ElectricSettlement.amperes(electricWatts, electric.supply().alternating() ? node.reactiveVars() * electric.ratio() : 0, electric.supply().volts());
+    }
+
+    @Override
+    public double measuredHertz() {
+        return electric.live() ? electric.supply().hertz() : 0;
+    }
+
+    @Override
+    public double measuredWatts() {
+        return electricWatts;
     }
 }

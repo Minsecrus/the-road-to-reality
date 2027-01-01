@@ -38,7 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 拆下来，存着的电、灌过的酸和隔筒里的溶液都跟着物品走（{@link CellContents}）。
  */
 public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuffer, com.trtr.fluid.ItemPort.Device,
-        com.trtr.fluid.LiquidPort {
+        com.trtr.fluid.LiquidPort, com.trtr.measure.Measured {
     public enum Kind { PILE, DANIELL, LEAD_ACID }
 
     private double zinc;
@@ -335,11 +335,14 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
     @Override
     public Component status() {
         return switch (kind()) {
-            case PILE -> Component.translatable("message.trtr.pile", number(zinc), number(factor * 100));
+            case PILE -> Component.translatable("message.trtr.pile", number(zinc),
+                    Component.translatable("sense.trtr.pile." + (factor > 0.8 ? "fresh" : factor > 0.3 ? "filmed" : "smothered")));
             case DANIELL -> Component.translatable("message.trtr.daniell", number(zinc),
                     number(solution.solutes().amountOf(FluidSubstances.COPPER_SULFATE)), number(copper));
-            case LEAD_ACID -> filled ? Component.translatable("message.trtr.battery", number(stored / 1000),
-                    number(capacityJoules() / 1000)) : Component.translatable("message.trtr.battery_needs_acid");
+            case LEAD_ACID -> !filled ? Component.translatable("message.trtr.battery_needs_acid")
+                    : Component.translatable("sense.trtr.battery." + (gassing() ? "gassing" : flow > 0.5 ? "charging" : flow < -0.5 ? "giving"
+                            : stored < 0.02 * capacityJoules() ? "flat" : "resting")).append(com.trtr.knowledge.Senses.density(this, acidDensity()))
+                            .append(" · ").append(super.status());
         };
     }
 
@@ -403,5 +406,20 @@ public class BatteryBlockEntity extends ElectricBlockEntity implements EnergyBuf
     @Override
     public void removeComponentsFromTag(CompoundTag tag) {
         for (String key : new String[] {"stored", "filled", "water", "solutes"}) tag.remove(key);
+    }
+
+    // ---- 测点
+
+    @Override
+    public java.util.Set<com.trtr.measure.Quantity> quantities(net.minecraft.core.Direction side) {
+        return java.util.Set.of(com.trtr.measure.Quantity.DENSITY);
+    }
+
+    @Override
+    public double measure(com.trtr.measure.Quantity quantity, net.minecraft.core.Direction side) {
+        return switch (quantity) {
+            case DENSITY -> acidDensity();
+            default -> Double.NaN;
+        };
     }
 }

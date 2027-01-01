@@ -307,6 +307,17 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         if (source != null) source.thrownOut();
     }
 
+    /** 自己这只线圈里的功率，不是线上别人的。 */
+    @Override
+    public double measuredWatts() {
+        return role == Role.PRIMARY ? received : sent;
+    }
+
+    @Override
+    public double measuredAmperes() {
+        return ElectricSettlement.amperes(measuredWatts(), role == Role.PRIMARY ? reactiveVars() : wantedVars, lastResult().supply().volts());
+    }
+
     // ---- winding
 
     @Override
@@ -364,8 +375,10 @@ public class TransformerCoilBlockEntity extends ElectricBlockEntity implements E
         String state = turns() <= 0 || partner.turns() <= 0 ? "no_turns" : role == Role.PRIMARY && !mine.alternating() ? "direct_current"
                 : role == Role.PRIMARY && saturated(mine) ? "saturated" : role == Role.IDLE ? "idle" : null;
         if (state != null) return text.append(" · ").append(Component.translatable("message.trtr.transformer." + state));
-        return text.append(" · ").append(Component.translatable(role == Role.PRIMARY ? "message.trtr.transformer.primary" : "message.trtr.transformer.secondary",
-                number(mine.volts()), number(role == Role.PRIMARY ? received : sent)));
+        text.append(" · ").append(Component.translatable(role == Role.PRIMARY ? "message.trtr.transformer.primary" : "message.trtr.transformer.secondary"));
+        Component current = com.trtr.knowledge.Senses.current(this, measuredAmperes(), measuredVolts());
+        if (!current.getString().isEmpty()) text.append(" · ").append(current);
+        return text.append(" · ").append(super.status());
     }
 
     @Override

@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 夹层把平台温度压在 {@value #JACKET_K} K 上（数是为玩法选的：真实压模 420～460 K，蒸汽恒温）。
  * 到了 {@value #MIN_K} K 树脂在模里交联固化：出来的电木板不再熔化——这是它和沥青、虫胶的根本区别。
  */
-public class MouldingPressBlockEntity extends SynthesisBlockEntity {
+public class MouldingPressBlockEntity extends SynthesisBlockEntity implements com.trtr.measure.Heated {
     /** 固化开始的平台温度。 */
     public static final double MIN_K = 410;
     /** 蒸汽夹层压住的平台温度上限。 */
@@ -139,7 +139,7 @@ public class MouldingPressBlockEntity extends SynthesisBlockEntity {
     @Override
     public Component status() {
         String state = resin < moulding().perPressing() ? "empty" : temperature < MIN_K ? "cold" : "pressing";
-        return Component.translatable("message.trtr.moulding_press.status", Math.round(temperature), resin, sheets,
+        return Component.translatable("message.trtr.moulding_press.status", com.trtr.knowledge.Senses.heat(this, temperature), resin, sheets,
                 Component.translatable("message.trtr.moulding_press." + state));
     }
 
@@ -168,5 +168,11 @@ public class MouldingPressBlockEntity extends SynthesisBlockEntity {
         seconds = tag.getInt("seconds");
         temperature = tag.contains("temperature") ? tag.getDouble("temperature") : Heat.AMBIENT_K;
         charge = tag.contains("charge") ? tag.getString("charge") : "";
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return temperature;
     }
 }

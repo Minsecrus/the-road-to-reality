@@ -3,6 +3,7 @@ package com.trtr.control;
 import java.util.List;
 
 import com.trtr.crafting.KnappingMenu;
+import com.trtr.measure.Quantity;
 import com.trtr.process.ControlRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -34,7 +35,7 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
     private int seconds;
     private int outputs;
     private double reading = Double.NaN;
-    private Measure measure = Measure.TEMPERATURE;
+    private final Channel channel = new Channel();
     private final int[] inputs = new int[Program.INPUTS];
     /** 走完一整圈的次数：看得出它真在跑。 */
     private int rounds;
@@ -64,8 +65,8 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
         return rounds;
     }
 
-    public Measure measure() {
-        return measure;
+    public Quantity quantity() {
+        return channel.quantity();
     }
 
     /** 摆鸡架和游戏测试用：插一张写好的卡。 */
@@ -77,25 +78,19 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
         setChanged();
     }
 
-    public void setMeasure(Measure measure) {
-        this.measure = measure;
+    public void setQuantity(Quantity quantity) {
+        channel.set(quantity);
         setChanged();
     }
 
     /** 放下去的时候看一眼背后是什么。 */
     public void pickMeasure() {
-        for (Measure option : Measure.values()) {
-            if (!Double.isNaN(option.read(level, measuredPos()))) {
-                measure = option;
-                setChanged();
-                return;
-            }
-        }
+        if (channel.pick(level, measuredPos(), measuredSide())) setChanged();
     }
 
     @Override
     protected void second(boolean powered) {
-        reading = measure.read(level, measuredPos());
+        reading = channel.now(level, measuredPos(), measuredSide());
         for (int k = 0; k < inputs.length; k++) inputs[k] = readInput(k);
         Program program = program();
         if (!powered || program.isEmpty()) {
@@ -161,7 +156,7 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
         }
         Program.Step step = program.step(Math.min(at, program.steps().size() - 1));
         lines.add(Component.translatable("message.trtr.control.at_step", at + 1, program.steps().size(),
-                ControlModule.describe(step, measure), seconds));
+                ControlModule.describe(step, channel), seconds));
         if (!isOn()) lines.add(Component.translatable("message.trtr.control.switched_off"));
     }
 
@@ -170,8 +165,7 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
         CompoundTag tag = common(registries);
         tag.putString("screen", "sequencer");
         tag.put("card", card.saveOptional(registries));
-        tag.putString("measure", measure.getSerializedName());
-        tag.putString("unit", measure.unit);
+        channel.panel(tag);
         tag.putDouble("reading", reading);
         tag.putInt("at", at);
         tag.putInt("seconds", seconds);
@@ -192,7 +186,7 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
                     ControlRules.Test.values()[Math.floorMod(step.test().ordinal() + action.value(), ControlRules.Test.values().length)],
                     step.value(), step.next()));
             case ControlPayloads.STEP_VALUE -> step == null ? program : program.with(action.index(),
-                    new Program.Step(step.outputs(), step.test(), Math.clamp(step.value() + action.value() * stepBy(step), 0, 2000), step.next()));
+                    new Program.Step(step.outputs(), step.test(), dialled(step, action.value()), step.next()));
             case ControlPayloads.STEP_OUTPUT -> step == null ? program : program.with(action.index(), step.toggle(Math.clamp(action.value(), 0, Program.OUTPUTS - 1)));
             case ControlPayloads.STEP_NEXT -> step == null ? program : program.with(action.index(), new Program.Step(step.outputs(), step.test(),
                     step.value(), Math.floorMod(step.next() + action.value(), Math.max(1, program.steps().size()))));
@@ -213,7 +207,8 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
                 seconds = 0;
                 rounds = 0;
             }
-            case ControlPayloads.MEASURE -> measure = Measure.values()[Math.floorMod(measure.ordinal() + 1, Measure.values().length)];
+            case ControlPayloads.MEASURE -> channel.next(level, measuredPos(), measuredSide());
+            case ControlPayloads.RANGE -> channel.nextRange();
             default -> {
                 return;
             }
@@ -221,11 +216,11 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
         setChanged();
     }
 
-    /** 拨一下这一步的那个数走多少：秒数和红石强度走 1，读数走量程的一档。 */
-    private int stepBy(Program.Step step) {
+    /** 把这一步的那个数拨几下：秒数和红石强度一下走 1，读数一下走表盘的一小格，不出量程。 */
+    private double dialled(Program.Step step, int clicks) {
         return switch (step.test()) {
-            case ABOVE, BELOW -> measure.stepBy;
-            default -> 1;
+            case ABOVE, BELOW -> Math.clamp(step.value() + clicks * channel.knob(), channel.dial().low(), channel.dial().high());
+            default -> Math.max(0, step.value() + clicks);
         };
     }
 
@@ -275,7 +270,7 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("card", card.saveOptional(registries));
-        tag.putString("measure", measure.getSerializedName());
+        channel.save(tag);
         tag.putInt("at", at);
         tag.putInt("seconds", seconds);
         tag.putInt("outputs", outputs);
@@ -286,9 +281,7 @@ public class SequencerBlockEntity extends ControllerBlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         card = ItemStack.parseOptional(registries, tag.getCompound("card"));
-        for (Measure option : Measure.values()) {
-            if (option.getSerializedName().equals(tag.getString("measure"))) measure = option;
-        }
+        channel.load(tag);
         at = tag.getInt("at");
         seconds = tag.getInt("seconds");
         outputs = tag.getInt("outputs");

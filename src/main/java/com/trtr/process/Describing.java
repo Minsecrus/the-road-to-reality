@@ -58,19 +58,21 @@ public final class Describing {
 
     private record Share(String id, double percent) {}
 
+    /** 各组分占多少，按重量：天平称的是重量，青铜的“一成锡”、钢的“千分之几碳”说的也都是重量。 */
     private static List<Share> shares(Map<String, Double> amounts) {
+        Map<String, Double> masses = new java.util.LinkedHashMap<>();
         double total = 0;
-        for (double amount : amounts.values()) {
-            total += Math.max(0, amount);
+        for (Map.Entry<String, Double> entry : amounts.entrySet()) {
+            if (entry.getValue() <= 0) continue;
+            com.trtr.chem.Substance substance = com.trtr.chem.TRTRSubstances.byId(entry.getKey());
+            // A substance this version does not know has no molar mass: a middling one keeps it from vanishing off the list.
+            double mass = entry.getValue() * (substance == null ? 100 : substance.molarMass());
+            masses.put(entry.getKey(), mass);
+            total += mass;
         }
         List<Share> shares = new ArrayList<>();
-        if (total <= 0) {
-            return shares;
-        }
-        for (Map.Entry<String, Double> entry : amounts.entrySet()) {
-            if (entry.getValue() > 0) {
-                shares.add(new Share(entry.getKey(), 100.0 * entry.getValue() / total));
-            }
+        for (Map.Entry<String, Double> entry : masses.entrySet()) {
+            shares.add(new Share(entry.getKey(), 100.0 * entry.getValue() / total));
         }
         shares.sort(Comparator.comparingDouble(Share::percent).reversed().thenComparing(Share::id));
         return shares;

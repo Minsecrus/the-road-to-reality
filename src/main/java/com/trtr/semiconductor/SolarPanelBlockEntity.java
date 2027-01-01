@@ -83,7 +83,8 @@ public class SolarPanelBlockEntity extends ElectricBlockEntity {
 
     @Override
     public Component status() {
-        return Component.translatable("message.trtr.solar_panel", cells.size(), CELLS, number(100 * efficiency()), number(SUN_WATTS * efficiency() * sun()))
+        return Component.translatable("message.trtr.solar_panel", cells.size(), CELLS, number(100 * efficiency()),
+                Component.translatable("sense.trtr.sun." + (sun() <= 0 ? "dark" : sun() < 0.3 ? "dull" : sun() < 0.8 ? "slant" : "full")))
                 .append(" · ").append(super.status());
     }
 

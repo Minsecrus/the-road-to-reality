@@ -102,7 +102,7 @@ public final class SteamLocomotive extends Locomotive {
         String gear = regulator() > 0 ? "forward" : regulator() < 0 ? "reverse" : "shut";
         return Component.translatable("message.trtr.locomotive.status",
                 Component.translatable(boiler.lit() ? "message.trtr.boiler.fired" : "message.trtr.boiler.cold"),
-                String.format(Locale.ROOT, "%.1f", boiler.gaugeAtm()), String.format(Locale.ROOT, "%.0f", boiler.waterFraction() * 100), fuel,
+                com.trtr.knowledge.Senses.atmText(level(), boiler.gaugeAtm(), boiler.tier().ratedGaugeAtm()), String.format(Locale.ROOT, "%.0f", boiler.waterFraction() * 100), fuel,
                 Component.translatable("message.trtr.locomotive." + gear));
     }
 

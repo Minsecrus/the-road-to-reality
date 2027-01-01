@@ -1,6 +1,5 @@
 package com.trtr.environment;
 
-import java.util.OptionalDouble;
 import java.util.function.Supplier;
 
 import com.trtr.TRTR;
@@ -12,7 +11,8 @@ import com.trtr.chem.EnvironmentSubstances;
 import com.trtr.crafting.KilnRecipes;
 import com.trtr.fluid.Atmosphere;
 import com.trtr.fluid.VesselBlockEntity;
-import com.trtr.knowledge.Probes;
+import com.trtr.measure.Measures;
+import com.trtr.measure.Quantity;
 import com.trtr.life.Quern;
 import com.trtr.life.SoilEvents;
 import com.trtr.life.Soils;
@@ -157,12 +157,9 @@ public final class EnvironmentModule {
                 ? new ItemStack(GROUND_SLAG.get(), MILLED_SLAG) : ItemStack.EMPTY);
 
         // 读数：石蕊对着水和耕地。放到公共初始化里登记，保证排在知识模块那条"水是中性"之前被问到。
-        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> {
-            Probes.registerAcidity((level, pos) -> level.getFluidState(pos).is(FluidTags.WATER)
-                    ? OptionalDouble.of(Pollution.waterPh(level, pos)) : OptionalDouble.empty());
-            Probes.registerAcidity((level, pos) -> level.getBlockState(pos).is(Blocks.FARMLAND)
-                    ? OptionalDouble.of(soilPh(level, pos)) : OptionalDouble.empty());
-        }));
+        modBus.addListener(FMLCommonSetupEvent.class, event -> event.enqueueWork(() -> Measures.register((level, pos, quantity) ->
+                quantity != Quantity.ACIDITY ? Double.NaN : level.getFluidState(pos).is(FluidTags.WATER) ? Pollution.waterPh(level, pos)
+                        : level.getBlockState(pos).is(Blocks.FARMLAND) ? soilPh(level, pos) : Double.NaN)));
     }
 
     /** 这块耕地现在的 pH：土壤自己的，加上污染造成的漂移。 */

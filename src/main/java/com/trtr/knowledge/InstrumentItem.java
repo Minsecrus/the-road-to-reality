@@ -6,7 +6,6 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.OptionalDouble;
 
 import com.trtr.chem.CopperAlloy;
 import com.trtr.chem.Element;
@@ -15,6 +14,11 @@ import com.trtr.chem.Mixture;
 import com.trtr.chem.Substance;
 import com.trtr.component.Compositions;
 import com.trtr.fluid.Atmosphere;
+import com.trtr.measure.Gauge;
+import com.trtr.measure.Gauges;
+import com.trtr.measure.Measures;
+import com.trtr.measure.Quantity;
+import com.trtr.measure.Stamps;
 import com.trtr.process.Describing;
 import com.trtr.process.Instrument;
 import net.minecraft.ChatFormatting;
@@ -60,6 +64,66 @@ public class InstrumentItem extends Item {
         return instrument;
     }
 
+    // ---- 这件仪器自己
+
+    /** 标准做工的这一种仪器；不给数字的（石蕊、试金石……）返回 null。 */
+    public static Gauge gaugeOf(Instrument instrument) {
+        return switch (instrument) {
+            case MERCURY_THERMOMETER -> Gauges.THERMOMETER;
+            case PYROMETER -> Gauges.PYROMETER;
+            case HYDROMETER -> Gauges.HYDROMETER;
+            case AMMETER -> Gauges.AMMETER;
+            case VOLTMETER -> Gauges.VOLTMETER;
+            default -> null;
+        };
+    }
+
+    /** 手里这一件：做工粗的分度宽、每次读得不一样；精的都减半。 */
+    static Gauge gauge(Instrument instrument, ItemStack held) {
+        Gauge standard = gaugeOf(instrument);
+        return standard.made(quality(held).factor(), standard.step() / 2);
+    }
+
+    /** 这件仪器的零点偏差；还没用过的按没有偏差算。 */
+    static double zero(ItemStack held) {
+        return held.getOrDefault(KnowledgeModule.INSTRUMENT_ZERO.get(), 0.0);
+    }
+
+    /** 第一次用：出厂时零点差多少，这时才看得出来。 */
+    private static double settleZero(ItemStack held, Gauge gauge, net.minecraft.util.RandomSource random) {
+        if (gauge.bias() > 0 && !held.has(KnowledgeModule.INSTRUMENT_ZERO.get())) {
+            held.set(KnowledgeModule.INSTRUMENT_ZERO.get(), gauge.bias() * random.nextGaussian());
+        }
+        return zero(held);
+    }
+
+    /** 这个人身上的那一件：先看手里，再翻背包。 */
+    static ItemStack carried(Player player, Instrument instrument) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            if (InstrumentReach.is(player.getItemInHand(hand), instrument)) return player.getItemInHand(hand);
+        }
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            ItemStack stack = player.getInventory().getItem(slot);
+            if (InstrumentReach.is(stack, instrument)) return stack;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    /** 量的是哪一种量；不对着方块用的返回 null。 */
+    private Quantity quantity() {
+        return switch (instrument) {
+            case HYDROMETER -> Quantity.DENSITY;
+            case LITMUS_PAPER -> Quantity.ACIDITY;
+            case MERCURY_THERMOMETER, PYROMETER -> Quantity.TEMPERATURE;
+            default -> null;
+        };
+    }
+
+    /** 石蕊只分三档：pH &lt; 6 变红，&gt; 8 变蓝，其间不变色。返回语言键后缀。 */
+    public static String litmus(double ph) {
+        return ph < 6 ? "red" : ph > 8 ? "blue" : "unchanged";
+    }
+
     private static InteractionHand other(InteractionHand hand) {
         return hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
     }
@@ -68,7 +132,7 @@ public class InstrumentItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
         if (instrument == Instrument.MERCURY_THERMOMETER) {
-            if (player instanceof ServerPlayer server) report(server, thermometer(Atmosphere.ambientK(level, player.blockPosition()), true, held));
+            if (player instanceof ServerPlayer server) report(server, player.blockPosition(), gauged(level, player.blockPosition(), held, Atmosphere.ambientK(level, player.blockPosition()), true));
             return InteractionResultHolder.sidedSuccess(held, level.isClientSide());
         }
         if (instrument != Instrument.SAMPLE_BARS && instrument != Instrument.TOUCHSTONE
@@ -81,7 +145,7 @@ public class InstrumentItem extends Item {
             Mixture mixture = Compositions.of(sample);
             if (instrument == Instrument.SPECTROSCOPE && sample.isEmpty() && level.isDay() && !level.isRaining()
                     && level.canSeeSky(player.blockPosition().above()) && player.getXRot() < -20) {
-                report(server, new Reading(PREFIX + "spectrum.sun", List.of()));
+                report(server, null, new Reading(PREFIX + "spectrum.sun", List.of()));
             } else if (sample.isEmpty() || mixture.isEmpty()) {
                 server.displayClientMessage(Component.translatable(PREFIX + "no_sample"), true);
             } else {
@@ -92,7 +156,7 @@ public class InstrumentItem extends Item {
                     case MICROSCOPE -> LabReadings.microscope(sample, mixture, quality(held));
                     default -> blowpipe(mixture);
                 };
-                report(server, reading);
+                report(server, null, reading);
                 Notebook.sawSubstances(server, mixture);
             }
         }
@@ -105,9 +169,8 @@ public class InstrumentItem extends Item {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         boolean reads = level.getBlockEntity(pos) != null && switch (instrument) {
-            case HYDROMETER -> Probes.density(level, pos).isPresent();
-            case LITMUS_PAPER -> Probes.acidity(level, pos).isPresent();
-            case MERCURY_THERMOMETER, PYROMETER -> Probes.temperature(level, pos).isPresent();
+            case HYDROMETER, LITMUS_PAPER, MERCURY_THERMOMETER, PYROMETER ->
+                    Measures.quantities(level, pos, context.getClickedFace()).contains(quantity());
             case BURETTE -> level.getBlockEntity(pos) instanceof com.trtr.fluid.VesselBlockEntity;
             case SPECTROSCOPE -> level.getBlockEntity(pos) instanceof com.trtr.ironworks.ConverterBlockEntity;
             default -> false;
@@ -123,6 +186,14 @@ public class InstrumentItem extends Item {
             return InteractionResult.PASS;
         }
         Reading reading;
+        BlockPos at = context.getClickedPos();
+        if (quantity() != null) {
+            if (player instanceof ServerPlayer server) {
+                at = aim(level, context, quantity());
+                report(server, at, pointed(level, at, context));
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide());
+        }
         switch (instrument) {
             case FLAME_TEST_WIRE -> {
                 if (!isFlame(level.getBlockState(context.getClickedPos()))) {
@@ -132,34 +203,6 @@ public class InstrumentItem extends Item {
                 Mixture mixture = Compositions.of(sample);
                 reading = sample.isEmpty() || mixture.isEmpty() ? new Reading(PREFIX + "no_sample", List.of())
                         : flameTest(mixture, player.getInventory().contains(new ItemStack(KnowledgeModule.BLUE_GLASS.get())));
-            }
-            case HYDROMETER -> {
-                OptionalDouble density = probeValue(level, context, Probes::density);
-                double step = Describing.step(Describing.HYDROMETER_STEP, 0.005, quality(context.getItemInHand()));
-                reading = density.isEmpty() ? new Reading(PREFIX + "nothing_to_measure", List.of())
-                        : new Reading(PREFIX + "hydrometer", List.of(String.format(Locale.ROOT, step < 0.01 ? "%.3f" : "%.2f",
-                                Describing.rounded(density.getAsDouble(), step))));
-            }
-            case LITMUS_PAPER -> {
-                OptionalDouble ph = probeValue(level, context, Probes::acidity);
-                reading = ph.isEmpty() ? new Reading(PREFIX + "nothing_to_measure", List.of())
-                        : new Reading(PREFIX + "litmus." + Probes.litmus(ph.getAsDouble()), List.of());
-                if (ph.isPresent() && !level.isClientSide()) {
-                    context.getItemInHand().consume(1, player);
-                }
-            }
-            case MERCURY_THERMOMETER -> {
-                OptionalDouble kelvin = probeValue(level, context, Probes::temperature);
-                // 没有设备可量，量的就是那里的空气。
-                reading = thermometer(kelvin.orElseGet(() -> Atmosphere.ambientK(level, context.getClickedPos().relative(context.getClickedFace()))),
-                        kelvin.isEmpty(), context.getItemInHand());
-            }
-            case PYROMETER -> {
-                OptionalDouble kelvin = probeValue(level, context, Probes::temperature);
-                double step = Describing.step(Describing.PYROMETER_STEP_K, 1, quality(context.getItemInHand()));
-                reading = kelvin.isEmpty() ? new Reading(PREFIX + "nothing_to_measure", List.of())
-                        : new Reading(PREFIX + "pyrometer", List.of(String.valueOf(Math.round(Describing.rounded(kelvin.getAsDouble(), step))),
-                                step == Math.rint(step) ? String.valueOf((int) step) : String.valueOf(step)));
             }
             case BURETTE -> {
                 if (!(level.getBlockEntity(context.getClickedPos()) instanceof com.trtr.fluid.VesselBlockEntity vessel)
@@ -181,7 +224,7 @@ public class InstrumentItem extends Item {
             }
         }
         if (player instanceof ServerPlayer server) {
-            report(server, reading);
+            report(server, at, reading);
             if (instrument == Instrument.FLAME_TEST_WIRE) {
                 SubstanceNotes.fromFlame(Notebook.of(server), Compositions.of(player.getItemInHand(other(context.getHand()))));
             }
@@ -189,15 +232,49 @@ public class InstrumentItem extends Item {
         return InteractionResult.sidedSuccess(level.isClientSide());
     }
 
-    /** 水银温度计的一次读数；air：量的是空气，不是设备。 */
-    public static Reading thermometer(double kelvin, boolean air, ItemStack held) {
-        if (!Describing.thermometerReads(kelvin)) {
-            return new Reading(PREFIX + "thermometer_out_of_range", List.of());
+    /** 仪器凑到哪里：被点的方块报得出这个量就量它，否则量点中那一面外侧的一格（液面、空气）。 */
+    private static BlockPos aim(Level level, UseOnContext context, Quantity quantity) {
+        return Double.isNaN(Measures.truth(level, context.getClickedPos(), quantity, context.getClickedFace()))
+                ? context.getClickedPos().relative(context.getClickedFace()) : context.getClickedPos();
+    }
+
+    /** 对着一处量一次。 */
+    private Reading pointed(Level level, BlockPos at, UseOnContext context) {
+        ItemStack held = context.getItemInHand();
+        double truth = Measures.truth(level, at, quantity(), context.getClickedFace());
+        // 没有设备可量，温度计量的就是那里的空气。
+        boolean air = instrument == Instrument.MERCURY_THERMOMETER && Double.isNaN(truth);
+        if (air) truth = Atmosphere.ambientK(level, at);
+        if (Double.isNaN(truth)) return new Reading(PREFIX + "nothing_to_measure", List.of());
+        if (instrument == Instrument.LITMUS_PAPER) {
+            held.consume(1, context.getPlayer());
+            return new Reading(PREFIX + "litmus." + litmus(truth), List.of());
         }
-        double step = Describing.step(Describing.THERMOMETER_STEP_K, 0.5, quality(held));
-        double shown = Describing.rounded(kelvin, step);
-        return new Reading(PREFIX + (air ? "thermometer_air" : "thermometer"),
-                List.of(step < 1 ? String.format(Locale.ROOT, "%.1f", shown) : String.valueOf(Math.round(shown))));
+        return gauged(level, at, held, truth, air);
+    }
+
+    /** 读一次刻度：超出量程就说超出，量到真值人人知道的东西就顺手把零点对准。 */
+    private Reading gauged(Level level, BlockPos at, ItemStack held, double truth, boolean air) {
+        Gauge gauge = gauge(instrument, held);
+        double zero = settleZero(held, gauge, level.getRandom());
+        Gauge.Reading shown = gauge.read(truth, zero, level.getRandom().nextGaussian());
+        String unit = quantity().unit;
+        if (shown.state() != Gauge.State.READS) {
+            return new Reading(PREFIX + (shown.state() == Gauge.State.BELOW ? "below_scale" : "above_scale"), List.of(Gauge.write(shown.value(), gauge.step()), unit));
+        }
+        double known = air ? Double.NaN : Standards.known(level, at, quantity());
+        String value = Gauge.write(shown.value(), gauge.step());
+        if (!Double.isNaN(known)) {
+            double off = shown.value() - known;
+            held.set(KnowledgeModule.INSTRUMENT_ZERO.get(), zero - off);
+            boolean true_ = Math.abs(off) < gauge.step() * 0.75;
+            return new Reading(PREFIX + (true_ ? "calibrated" : "calibrating"), List.of(value, unit, Gauge.write(gauge.rounded(known), gauge.step())));
+        }
+        return switch (instrument) {
+            case HYDROMETER -> new Reading(PREFIX + "hydrometer", List.of(value));
+            case PYROMETER -> new Reading(PREFIX + "pyrometer", List.of(value, Gauge.write(gauge.step(), gauge.step())));
+            default -> new Reading(PREFIX + (air ? "thermometer_air" : "thermometer"), List.of(value));
+        };
     }
 
     /** 滴定要指示剂：用掉一张石蕊试纸。 */
@@ -213,28 +290,14 @@ public class InstrumentItem extends Item {
         return false;
     }
 
-    private void report(ServerPlayer player, Reading reading) {
+    /** at 是量的那一处；拿着样品比对、看天色的读数没有，记人站的地方。 */
+    private void report(ServerPlayer player, BlockPos at, Reading reading) {
         player.displayClientMessage(reading.text(), true);
         if (!reading.key().endsWith("no_sample") && !reading.key().endsWith("nothing_to_measure")
                 && !reading.key().endsWith("no_indicator") && !reading.key().endsWith("microscope.nothing")) {
-            Notebook.reading(player, instrument.id(), reading.key(), reading.args().toArray(String[]::new));
+            Notebook.reading(player, at == null ? Stamps.here(player.level(), player.blockPosition(), "") : Stamps.at(player.level(), at),
+                    instrument.id(), reading.key(), reading.args().toArray(String[]::new));
         }
-    }
-
-    private interface ProbeCall {
-        OptionalDouble read(Level level, BlockPos pos);
-    }
-
-    /** 先问被点的方块，再问它点中那一面外侧的一格（液面）。 */
-    private static OptionalDouble probeValue(Level level, UseOnContext context, ProbeCall call) {
-        OptionalDouble value = call.read(level, context.getClickedPos());
-        return value.isPresent() ? value : call.read(level, context.getClickedPos().relative(context.getClickedFace()));
-    }
-
-    private static Reading probe(Level level, UseOnContext context, ProbeCall call, String name, String format) {
-        OptionalDouble value = probeValue(level, context, call);
-        return value.isEmpty() ? new Reading(PREFIX + "nothing_to_measure", List.of())
-                : new Reading(PREFIX + name, List.of(String.format(Locale.ROOT, format, value.getAsDouble())));
     }
 
     private static boolean isFlame(BlockState state) {
@@ -244,15 +307,15 @@ public class InstrumentItem extends Item {
 
     // ---- 读数规则（静态，测试直接调用）
 
-    /** 各元素的重量百分数，从多到少。 */
+    /** 各元素的重量百分数，从多到少：天平、吹管、分光镜说的都是重量。 */
     static List<Map.Entry<Element, Double>> elements(Mixture mixture) {
         Map<Element, Double> atoms = new EnumMap<>(Element.class);
         double total = 0;
         for (Map.Entry<Substance, Double> entry : mixture.asMap().entrySet()) {
             for (Map.Entry<Element, Integer> atom : entry.getKey().formula().atoms().entrySet()) {
-                double count = atom.getValue() * entry.getValue();
-                atoms.merge(atom.getKey(), count, Double::sum);
-                total += count;
+                double mass = atom.getValue() * entry.getValue() * atom.getKey().atomicMass();
+                atoms.merge(atom.getKey(), mass, Double::sum);
+                total += mass;
             }
         }
         List<Map.Entry<Element, Double>> sorted = new ArrayList<>();

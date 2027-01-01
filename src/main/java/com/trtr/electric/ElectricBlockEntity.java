@@ -20,7 +20,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 电气方块不逐刻运行，每秒结算后在 {@link #work} 里干一秒的活。
  */
 public abstract class ElectricBlockEntity extends NetworkNodeBlockEntity<ElectricNode, ElectricLink>
-        implements ElectricNode, ElectricEndpoint, ElectricBlock.Handler {
+        implements ElectricNode, ElectricEndpoint, ElectricBlock.Handler, com.trtr.measure.Wired {
     private static final ElectricSettlement.Result IDLE = new ElectricSettlement.Result(0, 0, 0, 0, 0);
 
     private ElectricSettlement.Result last = IDLE;
@@ -110,13 +110,40 @@ public abstract class ElectricBlockEntity extends NetworkNodeBlockEntity<Electri
         player.displayClientMessage(status(), true);
     }
 
-    public Component status() {
-        return gridStatus(last);
+    // ---- 测点：这一段的端子
+
+    /** 端子间的电压：供电不足时按比例下垂。 */
+    @Override
+    public double measuredVolts() {
+        return volts(last);
     }
 
-    public static Component gridStatus(ElectricSettlement.Result result) {
-        return Component.translatable("message.trtr.grid_status", number(result.generation()), number(result.demand()),
-                number(result.ratio() * 100), number(result.lineLoss()));
+    @Override
+    public double measuredAmperes() {
+        return amperes;
+    }
+
+    @Override
+    public double measuredHertz() {
+        return last.live() ? last.supply().hertz() : 0;
+    }
+
+    @Override
+    public double measuredWatts() {
+        return measuredVolts() * amperes * last.powerFactor();
+    }
+
+    static double volts(ElectricSettlement.Result result) {
+        return result.live() ? result.supply().volts() * (result.demand() > 0 ? result.ratio() : 1) : 0;
+    }
+
+    public Component status() {
+        return gridStatus(this, last);
+    }
+
+    /** 线上的电怎么样：灯亮不亮看得出来；带着电压表的人读得到伏数。 */
+    public static Component gridStatus(net.minecraft.world.level.block.entity.BlockEntity at, ElectricSettlement.Result result) {
+        return com.trtr.knowledge.Senses.line(at, result.live(), result.demand() > 0 ? result.ratio() : 1, volts(result));
     }
 
     protected static String number(double value) {

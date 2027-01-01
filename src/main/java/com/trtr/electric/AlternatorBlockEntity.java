@@ -125,6 +125,11 @@ public class AlternatorBlockEntity extends DynamoBlockEntity {
     }
 
     @Override
+    public double measuredHertz() {
+        return output() == null ? 0 : hertz();
+    }
+
+    @Override
     protected ElectricSupply output() {
         return level == null || ratio() <= 0 || thrown > 0 ? null : new ElectricSupply(ElectricSupply.LOW_VOLTS, hertz());
     }
@@ -158,8 +163,8 @@ public class AlternatorBlockEntity extends DynamoBlockEntity {
         }
         super.useEmpty(player);
         if (thrown > 0) player.displayClientMessage(Component.translatable("message.trtr.alternator.thrown"), true);
-        else player.displayClientMessage(Component.translatable("message.trtr.alternator", String.format(java.util.Locale.ROOT, "%.2f", hertz()),
-                watts(shaftWatts()), watts(sentWatts()), efficiencyPercent()), true);
+        else player.displayClientMessage(Component.translatable("message.trtr.alternator", String.format(java.util.Locale.ROOT, "%.2f", hertz())).append(" · ")
+                .append(labour()).append(" · ").append(ElectricBlockEntity.gridStatus(this, electricResult())), true);
     }
 
     @Override

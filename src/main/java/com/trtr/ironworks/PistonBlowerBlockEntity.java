@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * 旁边挨着两座蓄热室时风从热的那座穿过去（3 kW，风温 700 K），另一座烧炉顶煤气，凉了就换。
  * 对着别的炉子时等于一直在拉的风箱。
  */
-public class PistonBlowerBlockEntity extends MechanicalBlockEntity {
+public class PistonBlowerBlockEntity extends MechanicalBlockEntity implements com.trtr.measure.Heated {
     private int onBlast;
     private double lastBlastK = Heat.AMBIENT_K;
 
@@ -129,6 +129,12 @@ public class PistonBlowerBlockEntity extends MechanicalBlockEntity {
     public void useEmpty(Player player) {
         player.displayClientMessage(furnace() == null && other() == null
                 ? Component.translatable("message.trtr.piston_blower.no_target")
-                : Component.translatable("message.trtr.piston_blower.status", (int) lastBlastK, status()), true);
+                : Component.translatable("message.trtr.piston_blower.status", com.trtr.knowledge.Senses.heat(this, lastBlastK), status()), true);
+    }
+
+    /** 测点：温度。 */
+    @Override
+    public double measuredK() {
+        return lastBlastK;
     }
 }

@@ -254,7 +254,7 @@ public class ChlorinationBedBlockEntity extends LabBlockEntity implements GasRec
 
     @Override
     public Component status() {
-        return top(Component.translatable("message.trtr.chlorination_bed", kelvin(temperature), kelvin(setpoint()), number(silicon),
+        return top(Component.translatable("message.trtr.chlorination_bed", furnaceDial(), kelvin(setpoint()), number(silicon),
                 Math.round(Oils.volumeMb(product))), product.plus(SILICON_TETRACHLORIDE, recycled).plus(GERMANIUM_DIOXIDE, residue.amountOf(GERMANIUM_DIOXIDE)));
     }
 

@@ -60,6 +60,11 @@ public abstract class ControllerBlockEntity extends ElectricBlockEntity {
         return worldPosition.relative(facing().getOpposite());
     }
 
+    /** 表贴着设备的哪一面。 */
+    public Direction measuredSide() {
+        return facing();
+    }
+
     /** 左手边、右手边：人站在正面看，和控制柜一个规矩。 */
     public Direction side(int k) {
         return k == 0 ? facing().getClockWise() : facing().getCounterClockWise();

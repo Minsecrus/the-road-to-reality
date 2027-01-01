@@ -228,7 +228,7 @@ public class CrystalPullerBlockEntity extends LabBlockEntity {
         if (made != null) return Component.translatable("message.trtr.crystal_puller.done", made.length(),
                 Component.translatable(made.single() ? "message.trtr.crystal_puller.single" : "message.trtr.crystal_puller.poly"));
         String lacking = cells < MIN_CELLS ? "charge" : needsCrucible() ? "crucible" : seed.isEmpty() ? "seed" : "melting";
-        return Component.translatable("message.trtr.crystal_puller.loading", cells, MAX_CELLS, pelletCount(), kelvin(temperature))
+        return Component.translatable("message.trtr.crystal_puller.loading", cells, MAX_CELLS, pelletCount(), furnaceDial())
                 .append(" · ").append(Component.translatable("message.trtr.crystal_puller.needs_" + lacking)).append(" · ").append(knobs);
     }
 
