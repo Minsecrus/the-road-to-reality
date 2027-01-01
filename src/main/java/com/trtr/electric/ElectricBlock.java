@@ -107,11 +107,17 @@ public class ElectricBlock extends Block implements EntityBlock, com.trtr.signal
             if (handler instanceof ElectricEndpoint endpoint) endpoint.ensureElectricJoined();
             handler.useEmpty(player);
             if (handler instanceof ElectricBlockEntity device && !device.working() && !(device instanceof TransformerCoilBlockEntity)) {
-                player.displayClientMessage(device.skin().before(net.minecraft.network.chat.Component.translatable("message.trtr.insulation.needs_wire",
-                        device.skin().rules().damage() == com.trtr.process.Insulation.Damage.BURNT ? 2 : 1)), true);
+                player.displayClientMessage(device.skin().needsWire(), true);
             }
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    protected java.util.List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder params) {
+        java.util.List<ItemStack> drops = super.getDrops(state, params);
+        if (params.getOptionalParameter(net.minecraft.world.level.storage.loot.parameters.LootContextParams.BLOCK_ENTITY) instanceof ElectricBlockEntity device && device.carries()) device.skin().drop(drops, this);
+        return drops;
     }
 
     @Override

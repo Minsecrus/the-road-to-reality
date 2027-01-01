@@ -9,6 +9,7 @@ import com.trtr.network.NetworkType;
 import com.trtr.process.Insulation;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Containers;
@@ -53,20 +54,26 @@ public abstract class ElectricBlockEntity extends NetworkNodeBlockEntity<Electri
         return demandWatts() > 0 ? ratio : 0;
     }
 
-    /** 里头烧坏了的，拿导线重绕：穿了一点用一段，烧成炭的用两段。收下返回 true。变压器线圈自己有绕法。 */
+    /** 拿导线重绕（{@link DeviceInsulation#rewound}）。变压器线圈自己有绕法。 */
     boolean rewind(Player player, ItemStack held) {
-        if (working() || this instanceof TransformerCoilBlockEntity || !held.is(ElectricModule.OVERHEAD_WIRE.asItem())) return false;
-        int lengths = skin.rules().damage() == Insulation.Damage.BURNT ? 2 : 1;
-        if (held.getCount() < lengths && !player.hasInfiniteMaterials()) {
-            player.displayClientMessage(skin.before(Component.translatable("message.trtr.insulation.needs_wire", lengths)), true);
-            return true;
-        }
-        held.consume(lengths, player);
-        skin.rules().rewind();
-        setChanged();
-        level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.WOOL_PLACE, net.minecraft.sounds.SoundSource.BLOCKS, 0.7F, 1.2F);
-        player.displayClientMessage(Component.translatable("message.trtr.insulation.rewound"), true);
-        return true;
+        return skin != null && !(this instanceof TransformerCoilBlockEntity) && skin.rewound(level, worldPosition, player, held);
+    }
+
+    /** 烧坏了的绕组拆下来还是坏的。变压器线圈拆下来是光架子，电缆各记各的皮。 */
+    boolean carries() {
+        return skin != null && insulatedAs().breaks() && !(this instanceof TransformerCoilBlockEntity);
+    }
+
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        if (carries()) skin.placed(input.get(ElectricModule.INSULATION_STATE.get()));
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder builder) {
+        super.collectImplicitComponents(builder);
+        if (carries()) skin.carried().ifPresent(state -> builder.set(ElectricModule.INSULATION_STATE.get(), state));
     }
 
     @Override

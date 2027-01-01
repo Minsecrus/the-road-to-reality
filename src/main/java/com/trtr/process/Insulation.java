@@ -48,6 +48,10 @@ public final class Insulation {
             this.surface = surface;
             this.breaks = breaks;
         }
+
+        public boolean breaks() {
+            return breaks;
+        }
     }
 
     /**

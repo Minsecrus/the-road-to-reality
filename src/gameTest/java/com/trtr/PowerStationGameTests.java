@@ -197,6 +197,22 @@ public class PowerStationGameTests {
             hand.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, cell);
             helper.assertTrue(dynamo.wants(cell), "A dry cell is of use here");
             dynamo.use(hand, net.minecraft.world.InteractionHand.MAIN_HAND, cell);
+
+            // Any other winding: burnt it is burnt in the hand too, and two lengths of wire put it right where it stands.
+            BlockPos at = new BlockPos(1, 2, 6);
+            com.trtr.control.PositionerBlockEntity actuator = place(helper, at, ControlModule.POSITIONER.get().defaultBlockState());
+            actuator.skin().rules().breakDown(true);
+            var level = helper.getLevel();
+            var won = net.minecraft.world.level.block.Block.getDrops(actuator.getBlockState(), level, actuator.getBlockPos(), actuator).getFirst();
+            helper.assertTrue(won.has(ElectricModule.INSULATION_STATE.get()) && !actuator.working(), "Taken up it is no better: " + won);
+            actuator.skin().rules().rewind();
+            actuator.applyComponentsFromItemStack(won);
+            helper.assertTrue(!actuator.working(), "nor put down again");
+            var wire = new net.minecraft.world.item.ItemStack(ElectricModule.OVERHEAD_WIRE.get(), 3);
+            hand.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, wire);
+            actuator.getBlockState().useItemOn(wire, level, hand, net.minecraft.world.InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(actuator.getBlockPos().getCenter(), Direction.UP, actuator.getBlockPos(), false));
+            helper.assertTrue(actuator.working() && wire.getCount() == 1, "Rewound: " + wire);
             helper.assertTrue(dynamo.magnetised(), "Touched with the cell it has a field again");
         }).thenExecuteAfter(100, () -> {
             helper.assertTrue(lamp.light() > 12, "and the lamp burns: " + lamp.light());

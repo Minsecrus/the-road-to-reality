@@ -33,6 +33,12 @@ public class MagneticSeparatorBlockEntity extends BlockEntity implements IItemHa
         return skin;
     }
 
+    @Override
+    protected void applyImplicitComponents(DataComponentInput input) {
+        super.applyImplicitComponents(input);
+        skin.placed(input.get(com.trtr.electric.ElectricModule.INSULATION_STATE.get()));
+    }
+
     public static final double WATTS = 500;
     public static final double SECONDS_PER_PORTION = 2;
 
