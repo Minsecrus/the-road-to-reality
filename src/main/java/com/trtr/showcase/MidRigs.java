@@ -299,6 +299,7 @@ final class MidRigs {
             rig.set(8, 0, 1, "minecraft:stone");
             rig.set(8, 1, 1, "tallow_candle");
             rig.set(10, 0, 1, "manure_pen");
+            rig.use(10, 0, 1, rig.stack("plant_fiber", 16), UP);
             rig.chain(0, 3, "hide", "scraped_hide", "limed_hide", "delimed_hide", "bark", "tanned_leather", "alum", "tawed_leather");
             rig.chain(8, 3, "flax_fiber", "spindle", "thread", "cloth");
             rig.supply("scraped_hide", 8);

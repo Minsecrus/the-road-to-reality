@@ -26,6 +26,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.NbtOps;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
@@ -216,11 +218,12 @@ public class LifeGameTests {
         same(helper, start.plus(sown), held(helper, player, null), "The seed went into the ground");
         player.gameMode.destroyBlock(helper.absolutePos(crop));
         same(helper, start.plus(sown), held(helper, player, null), "and came out of it with the green plant");
-        double first = SoilEvents.yieldFactor(level, helper.absolutePos(crop.above()));
         for (int harvest = 0; harvest < 12; harvest++) {
             ripen(helper, crop, Blocks.WHEAT);
+            SoilEvents.sown(level, helper.absolutePos(crop)); // somebody put a seed in for each of them
             player.gameMode.destroyBlock(helper.absolutePos(crop));
         }
+        start = start.plus(sown.times(12));
         same(helper, start.plus(sown), held(helper, player, null), "Twelve harvests");
         ripen(helper, crop, Blocks.WHEAT);
         helper.assertTrue(SoilEvents.yieldFactor(level, helper.absolutePos(crop)) < 0.3, "The field is worn out: " + Soils.get(level, field));
@@ -276,6 +279,49 @@ public class LifeGameTests {
         double nitrogen = Soils.get(level, field).n();
         player.gameMode.destroyBlock(helper.absolutePos(crop));
         helper.assertTrue(Soils.get(level, field).n() > nitrogen, "Beans take their nitrogen from the air and leave some");
+        helper.succeed();
+    }
+
+    /** 旧存档：点数记的地按存得下的量换成 mol，休耕从记着的那天接着算；粪槽从前是只桶，攒下的粪结清，以后照吃进去的算。存了再读，一点不差。 */
+    @GameTest(template = "empty")
+    public static void soilAndDungOfOldSavesAreKept(GameTestHelper helper) throws Exception {
+        ServerLevel level = helper.getLevel();
+        BlockPos plot = helper.absolutePos(POS);
+        helper.setBlock(POS, Blocks.FARMLAND);
+        long today = Perishables.today(level);
+        var old = TagParser.parseTag("{soils:[{pos:" + plot.asLong() + "L,n:80.0d,p:50.0d,k:25.0d,ph:6.2d,burned:1b,fallow_since:" + (today - 2) + "L}]}").get("soils");
+        Soils.SoilMap read = Soils.SoilMap.CODEC.parse(NbtOps.INSTANCE, old).getOrThrow();
+        var again = Soils.SoilMap.CODEC.encodeStart(NbtOps.INSTANCE, read).getOrThrow();
+        helper.assertTrue(Soils.SoilMap.CODEC.encodeStart(NbtOps.INSTANCE, Soils.SoilMap.CODEC.parse(NbtOps.INSTANCE, again).getOrThrow()).getOrThrow().equals(again),
+                "Saved and read again unchanged: " + again);
+        level.getChunkAt(plot).setData(LifeModule.SOIL.get(), read);
+        Soil soil = Soils.get(level, plot);
+        helper.assertTrue(soil.burned() && soil.ph() == 6.2 && soil.day() == today && Math.abs(soil.fullN() - 0.8) < 0.15 && Math.abs(soil.fullP() - 0.5) < 0.05
+                && soil.fullK() >= 0.24 && soil.fullK() < 0.35, "Two days further on from what was written down: " + soil);
+
+        BlockPos penPos = POS.east(2);
+        helper.setBlock(penPos, LifeModule.MANURE_PEN.get());
+        BlockPos at = helper.absolutePos(penPos);
+        level.removeBlockEntity(at);
+        VatBlockEntity barrel = new VatBlockEntity(at, level.getBlockState(at));
+        level.setBlockEntity(barrel);
+        barrel.setStart(level.getGameTime() - 3 * DAY);
+        var cow = helper.spawnWithNoFreeWill(EntityType.COW, penPos.north());
+        FakePlayer player = player(helper);
+        use(helper, player, ItemStack.EMPTY, penPos);
+        helper.assertTrue(count(player, LifeModule.MANURE.get()) == 3 && helper.getBlockEntity(penPos) instanceof PenBlockEntity, "Three days of one cow, by the old count, once");
+        use(helper, player, new ItemStack(Items.HAY_BLOCK, 2), penPos);
+        PenBlockEntity pen = helper.getBlockEntity(penPos);
+        pen.settle();
+        pen.backdate(DAY);
+        pen.settle();
+        Nutrients before = pen.pool().plus(PlantFood.ofAll(pen.fodder()));
+        var saved = pen.saveWithoutMetadata(level.registryAccess());
+        PenBlockEntity copy = new PenBlockEntity(at, level.getBlockState(at));
+        copy.loadWithComponents(saved, level.registryAccess());
+        same(helper, before, copy.pool().plus(PlantFood.ofAll(copy.fodder())), "The pen after saving");
+        helper.assertTrue(copy.dung() == pen.dung() && copy.dung() > 0, "with its dung");
+        cow.discard();
         helper.succeed();
     }
 

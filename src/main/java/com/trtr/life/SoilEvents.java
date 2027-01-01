@@ -6,6 +6,7 @@ import java.util.List;
 import com.trtr.TRTR;
 import com.trtr.TRTRItems;
 import com.trtr.process.CropNeeds;
+import com.trtr.process.Nutrients;
 import com.trtr.process.SoilRules;
 import com.trtr.process.SoilRules.Needs;
 import com.trtr.process.SoilRules.Soil;
@@ -128,22 +129,23 @@ public final class SoilEvents {
         }
         double factor = SoilRules.yieldFactor(soil, plot.needs()) * Soils.yieldMultiplier(level, plot.ground());
         Item seed = state.getBlock() instanceof CropBlock crop ? crop.getCloneItemStack(level, pos, state).getItem() : Items.AIR;
-        List<ItemStack> kept = reaped(level, drops, seed, state.is(Blocks.SUGAR_CANE), factor);
-        // 庄稼要的总是比带走的多，平常够；时运多掉出来的、地里只剩一点的，以地里真有的为限。
-        double share = SoilRules.affords(soil, plot.needs(), PlantFood.ofAll(kept));
-        if (share < 1) kept = reaped(level, kept, seed, state.is(Blocks.SUGAR_CANE), share);
+        List<ItemStack> kept = reaped(drops, seed, state.is(Blocks.SUGAR_CANE), factor, level.random::nextDouble);
+        // 庄稼要的总是比带走的多，平常够；零头进位进出来的、时运多掉出来的，以地里除了那一粒种子真还有的为限。
+        Nutrients one = drops.stream().anyMatch(stack -> stack.is(seed)) ? PlantFood.of(new ItemStack(seed)) : Nutrients.NONE;
+        double share = SoilRules.affords(soil.with(soil.store().minus(one).positive()), plot.needs(), PlantFood.ofAll(kept).minus(one).positive());
+        if (share < 1) kept = reaped(kept, seed, state.is(Blocks.SUGAR_CANE), share, () -> 1);
         Soils.set(level, plot.ground(), SoilRules.harvest(soil, plot.needs(), PlantFood.ofAll(kept), factor));
         return kept;
     }
 
     /** 掉落物按 factor 折算。种下去的那一粒总收得回来；地再贫，砍下的这一节甘蔗也还在手里（它的肥一半来自水边的水）。 */
-    private static List<ItemStack> reaped(ServerLevel level, List<ItemStack> drops, Item seed, boolean cane, double factor) {
+    private static List<ItemStack> reaped(List<ItemStack> drops, Item seed, boolean cane, double factor, java.util.function.DoubleSupplier roll) {
         List<ItemStack> kept = new ArrayList<>();
         boolean sown = false;
         for (ItemStack stack : drops) {
             int sure = cane || stack.is(seed) && !sown ? 1 : 0;
             sown |= stack.is(seed);
-            int count = sure + SoilRules.scaledCount(stack.getCount() - sure, factor, level.random.nextDouble());
+            int count = sure + SoilRules.scaledCount(stack.getCount() - sure, factor, roll.getAsDouble());
             if (count > 0) kept.add(stack.copyWithCount(count));
         }
         return kept;

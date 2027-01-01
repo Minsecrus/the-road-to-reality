@@ -42,7 +42,7 @@ RIGS = {
     'still_and_pans': ('蒸馏与蒸发', 'Still and pans', '曲颈甑对着冷凝器，下面是接收槽；晒盐池、蒸发锅、铅锅', 'Retort, condenser and receiver; solar ponds, evaporating pan, lead pan'),
     'towers_and_gas': ('塔与气', 'Towers and gas', '三节吸收塔从塔底进气、塔顶淋水；烟道、烟囱、储气柜和压力开关', 'A three-segment absorption tower; flue, chimney, gas holder with pressure switch'),
     'acid_in_iron': ('铁罐装酸（危险）', 'Acid in iron (hazard)', '硫酸装在铁罐里：罐壁被蚀穿后漏出来', 'Sulfuric acid in a plain iron tank eats through it and spills'),
-    'fields': ('农田', 'Fields', '每种作物从播种到成熟各一株；远端四块地：肥、瘦、酸、休耕', 'Every crop at every age; four plots at the end: rich, poor, acid, fallow'),
+    'fields': ('农田', 'Fields', '每种作物从播种到成熟各一株；远端四块地：肥、瘦、酸、平常', 'Every crop at every age; four plots at the end: rich, poor, acid, middling'),
     'tannery_and_weaving': ('鞣皮与纺织', 'Tannery and weaving', '鞣池里泡着灰浆和皮；织机上了线；榨油机、油灯、蜡烛、粪槽', 'Hides in lime liquor; a threaded loom; oil press, lamp, candle, manure pen'),
     'kitchen': ('厨房', 'Kitchen', '石磨、已生火装面的砖烤炉、篝火上的陶釜、肉架', 'Quern, a fired and loaded brick oven, a pot over the fire, a meat rack'),
     'specimen_wall': ('标本墙', 'Specimen wall', '每行一种地质环境，从地表（左）到深部（右）；指示植物和转石排在最前', 'One setting per row, surface (left) to depth (right); indicator plants and float first'),
