@@ -351,6 +351,7 @@ public final class Waters {
     /** 这一格（区块）的水里有什么，见 {@link WaterLedger.Reading}。 */
     public static WaterLedger.Reading read(ServerLevel level, ChunkPos chunk) {
         WaterData data = WaterData.get(level);
+        if (data.ledger.cells().isEmpty() && data.pools.cells().isEmpty()) return CLEAN;
         long cell = chunk.toLong();
         long reach = data.rivers.reach(cell);
         long now = level.getGameTime();
@@ -366,6 +367,9 @@ public final class Waters {
         return new WaterLedger.Reading(here.dissolved().plusAll(stream.dissolved()), here.solids().plusAll(stream.solids()),
                 here.nutrients() + stream.nutrients(), here.warmerK() + stream.warmerK());
     }
+
+    private static final WaterLedger.Reading CLEAN = new WaterLedger.Reading(Mixture.empty(com.trtr.chem.Heat.AMBIENT_K),
+            Mixture.empty(com.trtr.chem.Heat.AMBIENT_K), 0, 0);
 
     /** 这个区块里记过东西的死水。 */
     private static long[] pools(WaterData data, ChunkPos chunk) {

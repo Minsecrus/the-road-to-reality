@@ -72,6 +72,7 @@
 | 水面多高、两处差多少 | `surface`、`lift` |
 | 流量、流速、往哪边流 | `flow`、`speed`、`direction`、`running` |
 | 一处的水会不会流过另一处 | `upstream` |
+| 让仪器读到 | 不用另做：水体的流量、剩几成、水温、比重、酸碱、浑浊度都从 `measure.Measures` 问得到 |
 | 布置一眼泉、一段河（测试、展览） | `openSpring`、`layRiver` |
 
 ## 现在没有做的
