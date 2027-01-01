@@ -13,7 +13,7 @@
       "item": "trtr:condenser"
     },
     "B": {
-      "item": "trtr:bored_cylinder"
+      "tag": "trtr:cylinders"
     },
     "F": {
       "item": "trtr:machine_frame"

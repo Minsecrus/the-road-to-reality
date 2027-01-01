@@ -676,7 +676,7 @@ public class SettlerWalkGameTests {
         ItemStack batch = Compositions.with(LimeModule.GLASS_BATCH.get(), GlassRules.potashBatch(false));
         batch.setCount(6);
         Settlement settlement = yard(helper, owner, chunks, crushed, batch, new ItemStack(Items.CHARCOAL, 64), new ItemStack(ToolKind.HAMMER.tool()),
-                new ItemStack(IronworksModule.CRUDE_LEAD_SCREW.get()), new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get()),
+                new ItemStack(IronworksModule.LEAD_SCREW.get()), new ItemStack(ForgeModule.WROUGHT_IRON_BAR.get()),
                 new ItemStack(LifeModule.MANURE.get(), 6), new ItemStack(Items.BONE_MEAL, 4));
 
         // A sorting table with a stamp mill beside it; a sluice of one box under a walled race.
@@ -690,11 +690,11 @@ public class SettlerWalkGameTests {
         helper.setBlock(sluice, DressingModule.SLUICE.get().defaultBlockState().setValue(com.trtr.dressing.SluiceBlock.FACING, Direction.SOUTH));
         helper.setBlock(sluice.north(2), Blocks.WATER);
         com.trtr.water.Waters.openSpring(helper.getLevel(), helper.absolutePos(sluice.north(2)), 400_000);
-        // A screw lathe with the better screw in it, and an order that needs the crude one.
+        // A screw lathe with the crude screw in it, a better one in the store, and an order for a truer one yet.
         BlockPos lathePos = at(14, 3);
         helper.setBlock(lathePos, IronworksModule.SCREW_LATHE.get());
         com.trtr.ironworks.MachineToolBlockEntity lathe = helper.getBlockEntity(lathePos);
-        lathe.installScrew(new ItemStack(IronworksModule.LEAD_SCREW.get()));
+        lathe.installScrew(new ItemStack(IronworksModule.CRUDE_LEAD_SCREW.get()));
         // A plot short of nitrogen only.
         BlockPos field = at(10, 3);
         helper.setBlock(field, SettlerModule.FIELD_FLAG.get());
@@ -717,7 +717,7 @@ public class SettlerWalkGameTests {
         SettlerEntity glassmaker = hire(helper, owner, settlement, Professions.GLASSMAKER, glass);
         glassmaker.giveSheet(WorkOrderItem.of("glass/flask"));
         SettlerEntity machinist = hire(helper, owner, settlement, Professions.MACHINIST, lathePos);
-        machinist.giveSheet(WorkOrderItem.of("machine/lead_screw"));
+        machinist.giveSheet(WorkOrderItem.of("machine/precision_lead_screw"));
         SettlerEntity farmer = hire(helper, owner, settlement, Professions.FARMER, field);
         farmer.setWorkRadius(2);
         SettlerEntity smith = hire(helper, owner, settlement, Professions.SMITH, hearth);
@@ -761,9 +761,10 @@ public class SettlerWalkGameTests {
             String now = where(helper, all);
             int washed = stored(helper, settlement, stack -> stack.is(TRTRItems.ORE_CONCENTRATE.get()));
             helper.assertTrue(washed == 16, "Sixteen portions of ore, sixteen of concentrate: " + washed + "; " + now);
-            helper.assertTrue(lathe.screwPrecision() == 1 && stored(helper, settlement, stack -> stack.is(IronworksModule.LEAD_SCREW.get())) == 2
+            helper.assertTrue(stored(helper, settlement, stack -> stack.is(IronworksModule.CRUDE_LEAD_SCREW.get())) == 1
+                    && (lathe.screw().is(IronworksModule.PRECISION_LEAD_SCREW.get()) || stored(helper, settlement, stack -> stack.is(IronworksModule.PRECISION_LEAD_SCREW.get())) == 1)
                     && Profession.reported(machinist).equals("message.trtr.machinist_no_stock"),
-                    "The screw he took out and the one he cut, and then he says he wants iron: " + now);
+                    "The crude screw came out, the better one cut a truer one yet, and then he says he wants iron: " + lathe.screw() + "; " + now);
             helper.assertTrue(com.trtr.life.Soils.get(level, plot).fullN() >= 0.5 && stored(helper, settlement, stack -> stack.is(Items.BONE_MEAL)) == 4
                     && stored(helper, settlement, stack -> stack.is(LifeModule.MANURE.get())) == 5, "One load of dung, no bone meal: " + now);
             helper.assertTrue(furnace.glass().isEmpty() && stored(helper, settlement, stack -> stack.is(LimeModule.GLASS_FLASK.get()) && !Glassware.unannealed(stack)) == 6,

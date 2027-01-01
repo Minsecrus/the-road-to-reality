@@ -24,6 +24,9 @@ public enum Instrument {
     VOLTMETER(null),
     /** 测功仪：夹在轴上，读转速和扭矩。 */
     DYNAMOMETER(null),
+    /** 千分尺：零件的直径、不圆，轴瓦的间隙，读到百分之一毫米。极限量规：不读数，只说过不过。 */
+    MICROMETER(null),
+    LIMIT_GAUGE(null),
     /** 点着的安全灯、笼中鸟：4 格内有它们，井下的坏空气才会报到动作栏（docs/022 六·警告）。 */
     SAFETY_LAMP(null),
     CAGED_BIRD(null);

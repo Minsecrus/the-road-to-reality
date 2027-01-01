@@ -1007,6 +1007,7 @@ final class ProgressionSmoke {
         ItemStack shaft = ItemStack.EMPTY;
         for (Item product : cut) {
             check(use(lathePos, screw).isEmpty(), "The screw is fitted");
+            if (product == IronworksModule.STEEL_SHAFT.get()) lathe.choose(product);
             check(use(lathePos, steelBars.removeFirst()).isEmpty() && lathe.demandWatts() == 500, "A converter bar on the screw lathe");
             run(lathe);
             use(lathePos, ItemStack.EMPTY);
@@ -1017,7 +1018,7 @@ final class ProgressionSmoke {
         run(grinder);
         use(grinderPos, ItemStack.EMPTY);
         bearing = need(IronworksModule.BEARING.get(), "The grinder makes a bearing");
-        check(bearing.is(IronworksModule.precisionTag(4)), "A precision-4 part");
+        check(com.trtr.fit.Parts.size(bearing).form() <= 10, "Ground true to a hundredth of a millimetre: " + com.trtr.fit.Parts.size(bearing));
     }
 
     // ---- stage 8: the dynamo, built round that bearing with the crucible's copper, refines the crude copper

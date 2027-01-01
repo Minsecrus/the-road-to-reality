@@ -1,0 +1,78 @@
+package com.trtr.fit;
+
+import com.trtr.chem.CopperAlloy;
+import com.trtr.chem.Element;
+import com.trtr.chem.Mixture;
+import com.trtr.component.Compositions;
+import com.trtr.ironworks.IronworksModule;
+import com.trtr.process.Size;
+import net.minecraft.world.item.ItemStack;
+import org.jetbrains.annotations.Nullable;
+
+/** 哪些零件有要配合的尺寸，是哪一种配合，做成了什么样。 */
+public final class Parts {
+    public enum Feature {
+        /** 轴颈。 */
+        JOURNAL,
+        /** 轴瓦的孔。 */
+        SEAT,
+        /** 机架上刨平、镗正的轴承座：没有轴瓦时轴直接转在里面，有轴瓦时它歪多少轴就歪多少。 */
+        FRAME,
+        /** 气缸：只看圆不圆，活塞是照着它配的。 */
+        CYLINDER,
+        GEAR, SCREW,
+        /** 阀面、量规：只看平不平。 */
+        FACE;
+
+        /** 尺寸要和别的零件对得上；别的只看形状。 */
+        public boolean mates() {
+            return this == JOURNAL || this == SEAT || this == FRAME;
+        }
+    }
+
+    /** 不是要配合的零件返回 null。 */
+    @Nullable
+    public static Feature feature(ItemStack stack) {
+        if (stack.is(IronworksModule.STEEL_SHAFT.get())) return Feature.JOURNAL;
+        if (stack.is(IronworksModule.TURNED_BUSHING.get()) || stack.is(IronworksModule.BEARING.get())) return Feature.SEAT;
+        if (stack.is(IronworksModule.MACHINED_FRAME.get())) return Feature.FRAME;
+        if (stack.is(IronworksModule.ROUGH_CYLINDER.get()) || stack.is(IronworksModule.BORED_CYLINDER.get())) return Feature.CYLINDER;
+        if (stack.is(IronworksModule.CUT_GEAR.get())) return Feature.GEAR;
+        if (IronworksModule.isScrew(stack)) return Feature.SCREW;
+        if (stack.is(IronworksModule.VALVE_GEAR.get()) || stack.is(FitModule.LIMIT_GAUGE.get())) return Feature.FACE;
+        return null;
+    }
+
+    /** 做成了什么样。没有记录的（旧存档、行商、战利品箱）按从前的做法折算：尺寸是合的，形状看它当年要哪一档机床。 */
+    public static Size size(ItemStack stack) {
+        Size made = stack.get(FitModule.SIZE.get());
+        return made != null ? made : new Size(0, usualForm(stack));
+    }
+
+    private static int usualForm(ItemStack stack) {
+        // Smeaton found a cast cylinder out of round by more than a finger's breadth; eight millimetres on this smaller one.
+        if (stack.is(IronworksModule.ROUGH_CYLINDER.get())) return 8000;
+        if (stack.is(IronworksModule.TURNED_BUSHING.get()) || stack.is(IronworksModule.CRUDE_LEAD_SCREW.get())) return 250;
+        if (stack.is(IronworksModule.BORED_CYLINDER.get())) return 125;
+        if (stack.is(IronworksModule.LEAD_SCREW.get())) return 80;
+        if (stack.is(FitModule.LIMIT_GAUGE.get())) return 20; // filed by hand, as Hall's were at Harpers Ferry
+        if (stack.is(IronworksModule.BEARING.get()) || stack.is(IronworksModule.VALVE_GEAR.get())) return 5;
+        return 32;
+    }
+
+    /** 写上尺寸；和没有记录的一样就不写，好和旧的叠在一起。 */
+    public static ItemStack sized(ItemStack stack, Size size) {
+        stack.remove(FitModule.SIZE.get());
+        if (!size(stack).equals(size)) stack.set(FitModule.SIZE.get(), size);
+        return stack;
+    }
+
+    /** 轴在这样的瓦里转，瓦比纯铜耐磨几倍：青铜、黄铜看硬度，磨出来的钢瓦、铸铁孔硬得多。 */
+    public static double hardness(ItemStack seat) {
+        Mixture metal = Compositions.of(seat);
+        if (metal.isEmpty() || metal.weightPercent(Element.CU) < 50) return 3;
+        return CopperAlloy.hardness(metal, 0) / CopperAlloy.BASE_HARDNESS;
+    }
+
+    private Parts() {}
+}

@@ -1,42 +1,35 @@
 package com.trtr.process;
 
 /**
- * 机床（docs/014 机床）。精度是 M4 的隐藏资源：零件带精度档位，设备有所需精度。
- *
- * <pre>
- * 机床        动力     精度
- * 脚踏车床    人力     1
- * 镗床        600 W    2
- * 丝杠车床    500 W    装着的丝杠的精度 + 1，至多 3（用自己车出的丝杠换上去，精度逐代提高）
- * 刨床、铣床  800 W    3
- * 磨床        500 W    4
- * </pre>
+ * 机床（docs/014 机床）。机床的误差原样传到零件上，所以零件有多准，要看床身、走刀、转速、刀、主轴和量具（{@link Setup}）。
+ * 哪一样差得最多，就先改哪一样。
  */
 public final class MachineTools {
     /** 每件的加工时间，秒。 */
     public static final double SECONDS = 8;
     /** 脚踏车床踩一下顶多少秒。 */
     public static final int TREADLE_HOLD_SECONDS = 2;
-    public static final int MAX_PRECISION = 4;
 
+    /**
+     * bed 床身和导轨自己不直、刚性不够带来的；hand 没装丝杠时手摇、手握走刀带来的；chatter 额定转速下刀具颤动带来的，都是微米。
+     * 木床身的车床手握车刀，差零点二几毫米；威尔金森 1774 年的镗床把五十英寸的缸镗到差“一枚旧先令的厚度”，约一毫米；
+     * 铸铁床身的车床百分之几毫米；磨床几微米（诺顿，1903）。
+     */
     public enum Tool {
-        TREADLE_LATHE(0, 1), BORING_MILL(600, 2), SCREW_LATHE(500, 3), PLANER(800, 3), GRINDER(500, 4);
+        TREADLE_LATHE(0, 60, 250, 20), BORING_MILL(600, 90, 800, 20), SCREW_LATHE(500, 12, 250, 12),
+        PLANER(800, 20, 120, 15), GRINDER(500, 3, 10, 2);
 
-        private final double watts;
-        private final int precision;
+        private final double watts, bed, hand, chatter;
 
-        Tool(double watts, int precision) {
+        Tool(double watts, double bed, double hand, double chatter) {
             this.watts = watts;
-            this.precision = precision;
+            this.bed = bed;
+            this.hand = hand;
+            this.chatter = chatter;
         }
 
         public double watts() {
             return watts;
-        }
-
-        /** 这种机床能达到的最高精度。 */
-        public int precision() {
-            return precision;
         }
 
         public boolean humanPowered() {
@@ -48,12 +41,98 @@ public final class MachineTools {
         }
     }
 
+    /** 装着丝杠走刀，丝杠的误差有这么多传到零件上：开合螺母抱住好几圈牙，一圈一圈的不匀互相抵掉大半。 */
+    public static final double SCREW_COPIED = 0.3;
+    /** 砂轮一次只咬掉几微米，丝杠只管送进，传过去的少得多。 */
+    private static final double SCREW_COPIED_GRINDING = 0.1;
+
+    /** 误差从哪里来。 */
+    public enum Cause { BED, FEED, SPEED, SPINDLE }
+
+    /** 拿什么量。卡钳和钢尺靠手感，差一两张纸；千分尺靠一根细丝杠（Palmer，1848）；量规不读数，只问过不过。 */
+    public enum Measuring {
+        CALLIPERS(150, 0), MICROMETER(5, 0.5), GAUGE(10, 0.1);
+
+        private final double error, time;
+
+        Measuring(double error, double time) {
+            this.error = error;
+            this.time = time;
+        }
+
+        /** 每件要多花的时间，占加工时间的比例：停车、擦净、量、读数；量规套一下就知道。 */
+        public double time() {
+            return time;
+        }
+    }
+
+    /**
+     * 一台机床此刻的样子。
+     *
+     * @param screw 走刀丝杠的误差，微米；没装是 NaN
+     * @param speed 切削比这把刀合适的快几倍：轴转得快就大，刀好就小
+     * @param play  主轴在轴承里最多晃多少，微米
+     */
+    public record Setup(Tool tool, double screw, double speed, double play) {
+        private double error(Cause cause) {
+            return switch (cause) {
+                case BED -> tool.bed;
+                case FEED -> Double.isNaN(screw) ? tool.hand : screw * (tool == Tool.GRINDER ? SCREW_COPIED_GRINDING : SCREW_COPIED);
+                // The cutting force rises with the speed, and the tool springs away from it twice over.
+                case SPEED -> tool.chatter * speed * speed;
+                case SPINDLE -> Math.max(0, play - Fits.CLEARANCE) / 3;
+            };
+        }
+
+        /** 出来的零件形状误差多大：几样各不相干，按平方和算。 */
+        public double form() {
+            double sum = 0;
+            for (Cause cause : Cause.values()) sum += error(cause) * error(cause);
+            return Math.sqrt(sum);
+        }
+
+        /** 哪一样占得最多：先改它才有用。 */
+        public Cause worst() {
+            Cause worst = Cause.BED;
+            for (Cause cause : Cause.values()) if (error(cause) > error(worst)) worst = cause;
+            return worst;
+        }
+    }
+
+    /** 量规的通端和止端差这么多，微米：75 mm 的轴按八级公差（ISO 286 的 IT8 是 46）。 */
+    public static final double TOLERANCE = 50;
+
+    /** 量规管不管得住这样的误差。量规自己的误差要从公差里扣掉：做量规的老规矩是比零件准十倍。 */
+    public static boolean passes(double form, double gaugeForm) {
+        return form + gaugeForm <= TOLERANCE;
+    }
+
+    /**
+     * 切一件出来是什么尺寸。切过头补不回来，所以操作的人总往有料的一边留：量得越糙，留得越多，配的时候就要锉得越多。
+     *
+     * @param left  毛坯上还剩多少料可切，微米；光坯是正无穷，已经车过的是它的余量
+     * @param gauge 量规自己的误差，微米；没用量规是 NaN
+     * @param luck  标准正态分布里抽的一个数
+     */
+    public static Size cut(Setup setup, Measuring measuring, double left, double gauge, double luck) {
+        double form = setup.form();
+        // Every piece that goes the gauge is taken for the same piece; what does not go is cut again until it does.
+        if (measuring == Measuring.GAUGE && passes(form, gauge) && left >= form / 2) return Size.of(0, form);
+        double spread = Math.hypot(measuring.error, form / 3);
+        double step = com.trtr.measure.Gauges.nice(spread / 2); // finer than he can measure, sizes are not told apart
+        double aim = Math.max(0, 2 * spread - TOLERANCE / 2);
+        double spare = Math.round((aim + spread * Math.clamp(luck, -2, 2)) / step) * step;
+        return Size.of(Math.min(spare, left - form / 2), form); // at least the high spots have to come off
+    }
+
     /**
      * 切完以后零件占毛坯的重量，其余成切屑，一克不少。车轴只光一刀外圆，丝杠要车出牙槽，轴套从实心锭里车成一圈，
      * 铸好孔的气缸和机架只刮掉表皮，炮管从实心铸件里镗出膛来，齿槽占去齿坯的一小半圆周，轴承是一段轴切开磨出来的。
      */
     public static final double SHAFT_KEPT = 0.85, SCREW_KEPT = 0.7, BUSHING_KEPT = 0.5, CYLINDER_KEPT = 0.9, FRAME_KEPT = 0.93,
             BARREL_KEPT = 0.75, GEAR_KEPT = 0.8, BEARING_KEPT = 0.6, VALVE_KEPT = 0.7;
+    /** 车过的零件再磨一刀、镗过的缸再镗一刀，只去掉一层皮。 */
+    public static final double FINISHING_KEPT = 0.98;
     /** 车一件轴套夹上这么多 mol 的铜料，大块的先锯下这一截。 */
     public static final double BUSHING_MOL = 10;
 
@@ -63,15 +142,8 @@ public final class MachineTools {
                 && com.trtr.chem.CopperAlloy.toughness(metal) >= 0.5;
     }
 
-    /** 设备所需的精度（docs/014）。 */
-    public static final int WATT_ENGINE_PRECISION = 2;
-    public static final int HIGH_PRESSURE_PRECISION = 3;
-    public static final int TURBINE_PRECISION = 4;
-
-    /** 丝杠车床的出品精度：装着的丝杠精度 + 1，至多 3；没装丝杠不能干活（0）。 */
-    public static int screwLathePrecision(int installedScrewPrecision) {
-        return installedScrewPrecision <= 0 ? 0 : Math.min(Tool.SCREW_LATHE.precision(), installedScrewPrecision + 1);
-    }
+    /** 丝杠准到这个程度才叫精密丝杠，微米：千分尺、拉晶炉、对准机都要它。 */
+    public static final double PRECISE_SCREW = 35;
 
     private MachineTools() {}
 }

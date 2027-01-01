@@ -56,6 +56,7 @@
 | `heat.WasteHeat.shed / offer / Taker` | 热 | 冷凝器、水套、乏汽、烟道出热，水箱、暖气、蓄热池接热 |
 | `life.PlantFood.of`、`Soils.add` | 土地与生命 | 一切施到地里、吃进去、拉出来的东西 |
 | `life.Perishables.made`、`Larder` | 土地与生命 | 一切做出食物、装着食物的东西 |
+| `fit.Assembly.parts`、`MechanicalBlockEntity.bearing / cylinderForm` | 成形 | 轴上的机器、动力源、泵、维修和拆解 |
 | `network.PowerNode` | 力 | 水轮、风车、蒸汽机、电动机和所有工作机 |
 | `measure.Measured` 与 `Quantity` | 看与算 | 仪器、传感器、调节器、面板、记录 |
 
