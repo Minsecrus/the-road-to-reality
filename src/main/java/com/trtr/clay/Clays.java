@@ -145,7 +145,7 @@ public final class Clays {
     /** 从此刻、在这里开始晾：天越干、风越大干得越快。已经在晾的不动。 */
     public static void startDrying(ItemStack stack, Level level, BlockPos pos) {
         if (stack.getOrDefault(ClayModule.DRYING.get(), 0L) != JUST_MADE) return;
-        double ticks = Math.min(20 * fullTicks(stack), fullTicks(stack) / Math.max(1e-3, Atmosphere.dryingPower(level, pos)));
+        double ticks = fullTicks(stack) / Math.max(0.05, Atmosphere.dryingPower(level, pos)); // in air as wet as it can be it still dries, in an hour
         stack.set(ClayModule.DRYING.get(), (long) Math.ceil((level.getGameTime() + ticks) / BATCH_TICKS) * BATCH_TICKS);
     }
 

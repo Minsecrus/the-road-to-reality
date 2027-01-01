@@ -105,7 +105,7 @@ public class PottersWheelBlockEntity extends MechanicalBlockEntity {
 
     @Override
     protected boolean showsRunning(double ratio) {
-        return ratio > 0 || kicked();
+        return canWork() && (ratio > 0 || kicked()); // the running model has a pot on the wheel
     }
 
     @Override

@@ -139,6 +139,8 @@ public final class ClayGameTests {
         ServerLevel level = helper.getLevel();
         ItemStack pattern = com.trtr.ironworks.PatternItem.of(CastForm.CYLINDER), flask = new ItemStack(IronworksModule.MOLDING_FLASK.get()), sand = new ItemStack(IronworksModule.MOLDING_SAND.get());
         ItemStack green = MatterGameTests.craft(level, 2, 2, List.of(flask, sand, pattern, new ItemStack(Items.STICK)));
+        ItemStack baked = KilnRecipes.result(green, 700);
+        helper.assertTrue(baked != null && Clays.wetness(baked, level.getGameTime()) == 0 && Castings.risers(baked) == 1 && KilnRecipes.finished(baked), "A gentle fire bakes the mould dry");
         helper.assertTrue(Castings.risers(green) == 1 && Clays.wetness(green, level.getGameTime()) == 1, "A stick in the sand makes a riser; the sand is green");
         helper.assertTrue(com.trtr.ironworks.PatternItem.copied(new ItemStack(IronworksModule.ROUGH_CYLINDER.get())) == CastForm.CYLINDER
                 && com.trtr.ironworks.PatternItem.copied(new ItemStack(TRTRItems.CastShape.AXE.head())) == CastForm.AXE

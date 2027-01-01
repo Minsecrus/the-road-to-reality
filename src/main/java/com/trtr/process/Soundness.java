@@ -1,6 +1,5 @@
 package com.trtr.process;
 
-import com.trtr.chem.Element;
 import com.trtr.chem.IronProperties;
 import com.trtr.chem.Mixture;
 
@@ -24,18 +23,13 @@ public final class Soundness {
     public static final double SOUND = 0.5;
 
     /**
-     * 这种金属从液体到凝住缩多少。白口铁约 5%；灰口铁每 1% 碳析成石墨，胀回 1.25；钢连同过热约 6%；铜 4.9%，黄铜 6%，锡青铜 4.5%。
+     * 这种铁从液体到凝住缩多少。白口铁约 5%；灰口铁每 1% 碳析成石墨，胀回 1.25；钢连同过热约 6%。铜件浇在敞口的陶范里，从上面补缩，不用它。
      */
     public static double shrinkage(Mixture metal) {
-        if (metal.weightPercent(Element.FE) >= 50) {
-            double carbon = IronProperties.carbonPercent(metal);
-            if (carbon < 2) return 6;
-            double grey = Math.clamp((CastIron.siliconPercent(metal) - 0.5) / (Gunnery.SOUND_SILICON_PERCENT - 0.5), 0, 1);
-            return Math.max(0, 5 - 1.25 * carbon * grey);
-        }
-        double copper = metal.weightPercent(Element.CU);
-        if (copper < 50) return 5;
-        return 4.9 + 0.035 * metal.weightPercent(Element.ZN) - 0.04 * metal.weightPercent(Element.SN);
+        double carbon = IronProperties.carbonPercent(metal);
+        if (carbon < 2) return 6;
+        double grey = Math.clamp((CastIron.siliconPercent(metal) - 0.5) / (Gunnery.SOUND_SILICON_PERCENT - 0.5), 0, 1);
+        return Math.max(0, 5 - 1.25 * carbon * grey);
     }
 
     /** risers 只冒口补得上多少。冒口自己也在缩，缩得越多的金属，越要大冒口。 */

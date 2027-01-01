@@ -241,7 +241,7 @@ public final class KilnScreen extends SceneScreen<KilnMenu> {
         if (goal != null) {
             if (goal.airless()) return say("slot.airless");
             int soaked = state.soaked()[slot];
-            if (soaked == 0 && com.trtr.clay.Clays.wetness(stack, menu.player().level().getGameTime()) > 0) return say("slot.wet");
+            if (soaked == 0 && com.trtr.clay.Clays.wetness(stack, net.minecraft.client.Minecraft.getInstance().level.getGameTime()) > 0) return say("slot.wet");
             return soaked > 0 ? say("slot.soaking", 100 * soaked / KilnWares.RULES.soakSeconds(stack)) : goal.endless() ? say("slot.endless") : say("slot.raw");
         }
         if (state.cracks(slot)) return say("slot.cracks");
